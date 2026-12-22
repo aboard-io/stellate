@@ -142,7 +142,7 @@ interface SongEntry { name: string; modified: number; png: string }
 interface UserPreset { name: string; json: string | object }
 /** a preset (presets/*.json, L.builtin): one of these fields by kind */
 interface PresetRec {
-  name: string; cat?: string;
+  name: string; cat?: string; group?: string; tags?: string[]; about?: string;
   patch?: Init; kit?: Init[] | null; slot?: Record<string, any>; insert?: Record<string, any>;
   modes?: number[]; mangles?: Mangle[]; mode?: number; pattern?: { name: string; len: number; notes: Note[] };
   feel?: string;
@@ -169,6 +169,7 @@ interface LocalStandIns {
 }
 
 interface S88LibApi {
+  /** a preset of a loaded kind by name, in any case */ presetNamed(kind: string, name: string): PresetRec | undefined;
   /** an SPL script filed in a subfolder: its id (kind/name) to its path (kind/folder/name) */ splPaths: Record<string, string>;
   splUrl?(path: string): string;
   /** every api call, for the tests */
@@ -919,6 +920,8 @@ interface S88SplApi {
 /** what a console keeps from line to line: names, functions, libraries loaded, the random source */
 interface SplSession { origins?: WeakMap<object,number>; vars: Map<string, any>; defs: Record<string, any>; loaded: Set<string>; rng: number }
 declare var S88Spl: S88SplApi;
+/** the preset library's index (ui/library.js, docs/PRESET-LIBRARY.md) */
+declare var S88Library: { named<T extends { name: string }>(list: T[], name: string | undefined): T | undefined; [k: string]: any };
 /** a mangle written in SPL (ui/os/core/spl-mangle.js, docs 55): a block of formulas read into MANGLER DESIGN's graph, and a graph written back as its block */
 interface S88MangleApi { READS: Record<string, string>; ENDS: string[]; FNS: Record<string, [string, number, number]>; read(name: string, makes: boolean, lines: { line: number, text: string }[], at: number): { name: string, about: string, makes: boolean, graph: MicroGraph }; calls(r: { name: string, about: string, makes: boolean, graph: MicroGraph }, spl?: string): any[][]; text(graph: MicroGraph, name: string, about?: string, defaults?: number[]): string[] }
 declare var S88Mangle: S88MangleApi;

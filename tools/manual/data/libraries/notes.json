@@ -1,0 +1,114 @@
+{
+ "about": "The `notes` library makes lists of notes, moves them, and reads them from text. Its results go into the pattern with the command `note.add`.",
+ "intro": "A note is a map with four parts. In it, `s` is the step it starts on, counted from 0, and `n` is the key or the pad. The length in steps is `l`, and `v` is the velocity from 1 to 127. A step is a sixteenth, so a bar of 4/4 has 16 steps and a pattern of four bars has 64. These functions do not check the range of a value, and they do not change the lists they are given.",
+ "guide": [
+  "notes",
+  "drum-kits",
+  "rhythm",
+  "spl-notation"
+ ],
+ "functions": {
+  "note_at": {
+   "about": "Returns one note.",
+   "params": {
+    "s": "(number) The step it starts on, counted from 0.",
+    "p": "(number) The key, from 0 to 127, or the pad of a drum track, from 0 to 7.",
+    "l": "(number) The length in steps.",
+    "v": "(number) The velocity, from 1 to 127."
+   },
+   "returns": "a map with `s`, `n`, `l` and `v`",
+   "example": "use \"notes\"\ntrack.select t=2\nnote.add notes=[note_at(0, 60, 4, 96), note_at(4, 67, 4, 80)]",
+   "see": [
+    "note_rows",
+    "note.add"
+   ]
+  },
+  "note_rows": {
+   "about": "Returns notes from short rows, all with the same velocity.",
+   "params": {
+    "rows": "(list) A list of rows, each `[step, key, length]`.",
+    "v": "(number) The velocity of every note, from 1 to 127."
+   },
+   "returns": "a list of notes, in the order of the rows. An empty list gives an empty list",
+   "example": "use \"notes\"\nlet tune = [[0, 60, 4], [4, 64, 4], [8, 67, 8]]\ntrack.select t=2\nnote.add notes=note_rows(tune, 96)",
+   "see": [
+    "note_at",
+    "parse_line",
+    "note.add"
+   ]
+  },
+  "shift_notes": {
+   "about": "Returns the notes moved in time.",
+   "params": {
+    "notes": "(list) Notes, each a map with at least `s`, the step, and `n`, the key.",
+    "steps": "(number) How many steps later. Below 0 they move earlier."
+   },
+   "returns": "a new list. Every other part of a note stays",
+   "notes": "A note can move before step 0. Take it out with `notes_between` before you add the list.",
+   "example": "use \"notes\"\nlet tune = note_rows([[0, 60, 4], [4, 64, 4]], 96)\nsay shift_notes(tune, 16)\nsay shift_notes(tune, -4)[0].s",
+   "see": [
+    "transpose_notes",
+    "notes_between"
+   ]
+  },
+  "transpose_notes": {
+   "about": "Returns the notes moved up or down by semitones.",
+   "params": {
+    "notes": "(list) Notes, each a map with at least `s`, the step, and `n`, the key.",
+    "semitones": "(number) How far up. Below 0 they move down, and 12 is an octave."
+   },
+   "returns": "a new list. Every other part of a note stays",
+   "notes": "A key can pass 127 or fall below 0, because the result is not checked.",
+   "example": "use \"notes\"\nlet tune = note_rows([[0, 60, 4], [4, 64, 4]], 96)\nsay transpose_notes(tune, 12)\nsay transpose_notes([], 12)",
+   "see": [
+    "shift_notes",
+    "theory:transpose"
+   ]
+  },
+  "notes_between": {
+   "about": "Returns the notes that start in a range of steps, moved so that the range starts at step 0. Use it to cut a long part into patterns.",
+   "params": {
+    "notes": "(list) Notes, each a map with at least `s`, the step, and `n`, the key.",
+    "from": "(number) The first step of the range, which is in it.",
+    "to": "(number) The end of the range, which is not in it."
+   },
+   "returns": "a new list. A note that starts before the range is left out, also when it sounds into it, and no length is cut",
+   "example": "use \"notes\"\nlet part = note_rows([[0, 60, 8], [16, 64, 4], [30, 67, 8]], 96)\nsay notes_between(part, 16, 32)\nsay notes_between(part, 64, 128)",
+   "see": [
+    "shift_notes",
+    "songs:four"
+   ]
+  },
+  "drum_grid": {
+   "about": "Returns drum hits from lines of text, with one line for a pad and one character for a step.",
+   "params": {
+    "lines": "(map) A line of characters for each pad. The names are `K` KICK, `S` SNARE, `C` CLAP, `H` HAT, `O` OPEN, `T` TOM, `R` RIM and `B` BELL. A `|` between bars is left out of the count.",
+    "feel": "(map) What each character plays: a velocity, as in `{x: 100}`, or a map of the parts of a note, as in `{X: {v: 120, a: 1}}`. A character that is not in it is a rest. `hat` is the velocity of `x` on the `H` line. `steps` is the length in steps that every line is repeated or cut to.",
+    "start": "(number) The step of the first character."
+   },
+   "returns": "a list of notes, each 1 step long. `n` is the number of the pad, from 0 for `K` to 7 for `B`",
+   "notes": "Write the pads as capital letters. Any other name for a pad gives hits on pad -1, and there is no error.",
+   "example": "use \"notes\"\nlet beat = {K: \"x...x...|x...x...\", S: \"....X...|....X...\", H: \"..x...x.\"}\nlet feel = {x: 100, X: {v: 120, a: 1}, hat: 70, steps: 16}\ntrack.select t=0\nnote.add notes=drum_grid(beat, feel, 0)",
+   "see": [
+    "writing:groove",
+    "songs:kit",
+    "note.add"
+   ]
+  },
+  "parse_line": {
+   "about": "Returns the words of a line of notes, each with its step and its length. The names stay as text, and `pitch` of the library `pitch` turns one into a key.",
+   "params": {
+    "text": "(string) Words with spaces between them. `c4` is a note, `c3,e4,g4` is a chord and `~` is a rest. `c4/2` is half a unit long, and `c4@3` or `c4*3` is three units. `!` marks an accent and `^` a slide.",
+    "unit": "(number) The length in steps of a word that has no length of its own."
+   },
+   "returns": "a list of maps: `s` is the step, `l` the length, `names` the list of names, and `rest`, `accent` and `slide` are true or false. Empty text gives an empty list",
+   "errors": "`DIVIDED BY 0` for a length of `/0`. It gives `NOT A NUMBER: x` when the text after `/`, `@` or `*` is not a number",
+   "example": "use \"notes\"\nfor w in parse_line(\"c4 e4/2 g4@2! ~ c3,g3\", 4)\n  say w.s + \" for \" + w.l + \": \" + join(w.names, \" \")\nend",
+   "see": [
+    "note_rows",
+    "course:voice",
+    "writing:bassline"
+   ]
+  }
+ }
+}

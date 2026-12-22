@@ -19,7 +19,7 @@ drums({K: "x.......x.x.....", S: "....x.......x..x", H: "x.xxx.xxx.xxx.x.", O: "
 themes(themes_afrobeat())
 
 drummer("DRUM:DRUM KIT", "STD", 0, 0)
-bass("PATCH:FINGER BASS", "FINGER BASS", 0, -1, 0)
+bass("PATCH:Finger bass, sampled", "FINGER BASS", 0, -1, 0)
 chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 14, 1)
 lead("FM6:BRASS", "HORNS", "HORN", "HOLD", "CLEAN", 1, 0)
 colour(0, "SOFT", 40, 70, 0, 0, 15, "NONE", 0, "FREE", 0)

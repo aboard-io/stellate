@@ -19,7 +19,7 @@ drums({K: "x.......x.......", S: "..x.x.x...x.x.x.", T: "......x.......x."})
 themes(themes_polka())
 
 drummer("DRUM:DRUM KIT", "STD", -6, 0)
-bass("PATCH:TUBA", "TUBA", 0, 18, 0)
+bass("PATCH:Tuba, sampled", "TUBA", 0, 18, 0)
 chair3("ANALOG:CLARINET", "CLARINET", "HORN", "STAB", -7, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -20, 2)
 colour(0, "OFF", 0, 0, 0, 0, 15, "NONE", 0, "FREE", 0)

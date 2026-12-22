@@ -203,7 +203,7 @@ It takes 1 to 64 steps, written as beats, bars or `"7 steps"`. For an outside in
 
 ### Wire a studio tool
 
-A new tool is a [patch](../EFFECTS.md) with four `KNOB` nodes and four starting values. Copy [tool-tape-loop.spl](tool-tape-loop.spl). The three `Cx` nodes in it put the first three heads a quarter, a half and three quarters of the way round the tape. `units: {len: "ms", fb: "%"}` says how a knob reads. Then add its name to a card in `editorstudios()` in [the studios library](../libraries/studios.spl), with two settings to compare:
+A new tool is a [patch](../../docs/effects.md) with four `KNOB` nodes and four starting values. Copy [tool-tape-loop.spl](tool-tape-loop.spl). The three `Cx` nodes in it put the first three heads a quarter, a half and three quarters of the way round the tape. `units: {len: "ms", fb: "%"}` says how a knob reads. Then add its name to a card in `editorstudios()` in [the studios library](../libraries/studios.spl), with two settings to compare:
 
 ```spl part
 {name: "TAPE LOOP", knob: "LENGTH", values: [20, 80], labels: ["Short gaps", "Long gaps"],

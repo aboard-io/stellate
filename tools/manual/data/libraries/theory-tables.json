@@ -1,0 +1,52 @@
+{
+ "about": "The `theory-tables` library holds the scales and the chord qualities of the program as maps and lists. The library `theory` reads them, and most scripts use the functions there.",
+ "guide": [
+  "chords",
+  "tunings"
+ ],
+ "functions": {
+  "scale_table": {
+   "about": "Returns every scale with its steps.",
+   "params": {},
+   "returns": "a map of 25 names. Each holds a list of semitones from the root",
+   "notes": "The names from `ION` on are short names for scales that are in the map already.",
+   "example": "use \"theory-tables\"\nlet all = scale_table()\nsay all.HIJAZ\nsay all[\"PENTA MINOR\"]\nsay len(all)",
+   "see": [
+    "theory:scale",
+    "theory:scale_names"
+   ]
+  },
+  "chord_qualities": {
+   "about": "Returns the names of the chord qualities, in the order in which the song numbers them.",
+   "params": {},
+   "returns": "a list of 18 strings",
+   "notes": "The place in this list is the value of the command `chord.q`.",
+   "example": "use \"theory-tables\"\nsay chord_qualities()\nchord.q i=0 p=0 value=index(chord_qualities(), \"MAJ7\")\nsay song.progs[0].chords[0].q",
+   "see": [
+    "chord_table",
+    "chord.q",
+    "theory:chord_tones"
+   ]
+  },
+  "chord_table": {
+   "about": "Returns every chord quality with its notes.",
+   "params": {},
+   "returns": "a map of 18 names. Each holds a list of semitones from the root",
+   "example": "use \"theory-tables\"\nsay chord_table().MIN9\nsay chord_table()[\"7\"]",
+   "see": [
+    "theory:chord_tones",
+    "chord_symbols"
+   ]
+  },
+  "chord_symbols": {
+   "about": "Returns every chord quality with the text that stands after the root in a chord symbol.",
+   "params": {},
+   "returns": "a map of 18 names. Each holds a string, which is empty for `MAJ`",
+   "example": "use \"theory-tables\"\nsay \"A\" + chord_symbols().M7\nsay \"A\" + chord_symbols().MAJ7\nsay \"A\" + chord_symbols().MAJ",
+   "see": [
+    "theory:chord_quality",
+    "theory:chord_symbol"
+   ]
+  }
+ }
+}

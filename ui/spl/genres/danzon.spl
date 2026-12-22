@@ -20,7 +20,7 @@ themes(["...134....3.513.", "..3...3...5.....", "1.2-.......12..."])
 
 drummer("DRUM:DRUM KIT", "STD", 5, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 14, 0)
-chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "STAB", -16, 1)
+chair3("PATCH:Violin, sampled", "SOLO VIOLIN", "HORN", "STAB", -16, 1)
 lead("ANALOG:CLARINET", "CLARINET", "HORN", "VARY", "NONE", -12, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

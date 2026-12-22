@@ -9,8 +9,8 @@ song.name value="FUGUE ON A SUBJECT"
 song.bpm value=72
 song.key value=2
 song.scale value="MINOR"
-preset.load for="fx" slot=0 name="SMALL HALL"
-preset.load for="fx" slot=2 name="LONG HALL"
+preset.load for="fx" slot=0 name="Small hall"
+preset.load for="fx" slot=2 name="Long hall"
 # Keep the answering echo on bus B between the two halls.
 fx.type k=1 value=5
 fx.sync k=1
@@ -20,7 +20,7 @@ fx.param k=1 j=0 value=50
 fx.param k=1 j=1 value=40
 fx.param k=1 j=2 value=50
 fx.param k=1 j=3 value=20
-let voices = [[2, "FM6 HARPSI", "HARPSICHORD"], [5, "CUBE VIOLIN", "VIOLIN"], [3, "CHURCH ORGAN", "ORGAN"], [1, "CUBE CELLO", "CELLO"]]
+let voices = [[2, "Harpsichord, sampled", "HARPSICHORD"], [5, "Violin, model", "VIOLIN"], [3, "Church organ, sampled", "ORGAN"], [1, "Cello, model", "CELLO"]]
 let order = []
 for v in voices
   preset.load for="patch" name=v[1] t=v[0]
@@ -29,6 +29,7 @@ for v in voices
   push(order, v[0])
 end
 track.level t=3 value=58
+track.level t=5 value=100
 
 # the subject: D, up to F and E, back to D, a leap to A held; then down the scale to the leading note, and home
 phrase.put t=2 bar=1 bars=2 text="d4@4 f4@2 e4@2 d4@2 a4@6 | g4@2 f4@2 e4@2 d4@2 c#4@4 d4@4"

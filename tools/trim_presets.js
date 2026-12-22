@@ -11,11 +11,11 @@ for (const arg of process.argv.slice(2)) {
   const m = arg.match(/^(.+)=([+-]?[\d.]+)$/);
   if (!m) throw new Error('NAME=+dB: ' + arg);
   const name = m[1], d = +m[2];
-  const hits = patches.filter(p => p.name === name);
+  const hits = [require('../ui/library.js').named(patches, name)].filter(Boolean);
   if (!hits.length) throw new Error('no preset ' + name);
   for (const p of hits) { p.patch.gain = round((p.patch.gain || 0) + d); if ("level" in p) p.level = p.patch.gain; }
-  const holder = Object.values(levels).find(o => o && typeof o === 'object' && name in o) || levels;
-  if (name in holder) holder[name] = round(holder[name] + d);
+  const holder = Object.values(levels).find(o => o && typeof o === 'object' && hits[0].name in o) || levels;
+  if (hits[0].name in holder) holder[hits[0].name] = round(holder[hits[0].name] + d);
   console.log(name, (d >= 0 ? '+' : '') + d, '->', hits[0].patch.gain);
 }
 fs.writeFileSync(levelsPath, JSON.stringify(levels) + '\n');

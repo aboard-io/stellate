@@ -20,7 +20,7 @@ themes(themes_bachata())
 
 drummer("DRUM:PERC KIT", "PERC", -12, 0)
 bass("PHYS:PLUCK", "BASS", 0, 13, 0)
-chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "LINE", 18, 0)
+chair3("PATCH:Ringing nylon guitar", "NYLON GUITAR", "GUITAR", "LINE", 18, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NYLON", -24, 0)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)

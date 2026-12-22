@@ -1,0 +1,144 @@
+{
+ "about": "The `step-compose` library holds the decisions of the guided composer: its steps, the genres near a genre, and the variations it offers at each step. It returns plans and does not change the song.",
+ "guide": [
+  "genres",
+  "first-song",
+  "timeline"
+ ],
+ "functions": {
+  "guide_steps": {
+   "about": "Returns the six steps of the guided composer, with the text that each shows.",
+   "params": {},
+   "returns": "a list of maps with `id`, `title`, `q` and `hint`",
+   "example": "use \"step-compose\"\nfor s in guide_steps()\n  say s.id + \": \" + s.title\nend",
+   "see": [
+    "step_variation_plan",
+    "pro-compose:pro_steps"
+   ]
+  },
+  "quick_genres": {
+   "about": "Returns the names of the genres that the first step offers without a search.",
+   "params": {},
+   "returns": "a list of 12 strings",
+   "example": "use \"step-compose\"\nsay quick_genres()",
+   "see": [
+    "find_sibling_genres"
+   ]
+  },
+  "_sort_by_bpm": {
+   "row": true,
+   "about": "Returns genres in order of the distance of their tempo from `target_bpm`, the nearest first. `find_sibling_genres` calls it"
+  },
+  "find_sibling_genres": {
+   "about": "Returns the names of the genres that are nearest to a genre. Its own list of kin comes first, then its family, then all the others. Inside the last two the nearest tempo comes first.",
+   "params": {
+    "genre": "(map) The genre, with `name`, `family`, `bpm` and `kin`, a list of names. Without a tempo it counts as 120 BPM.",
+    "all_genres": "(list) The genres to choose from, each a map of the same form.",
+    "count": "(number) How many names to return at most."
+   },
+   "returns": "a list of names, without the genre itself. It is empty when `genre` is `none` or there are no genres",
+   "example": "use \"step-compose\"\nlet all = [{name: \"DUB\", family: \"JAMAICA\", bpm: 75, kin: [\"SKA\"]}, {name: \"SKA\", family: \"JAMAICA\", bpm: 150}, {name: \"ROOTS\", family: \"JAMAICA\", bpm: 80}, {name: \"ROCK\", family: \"ROCK\", bpm: 74}]\nsay find_sibling_genres(all[0], all, 2)\nsay find_sibling_genres(all[0], all, 9)",
+   "see": [
+    "quick_genres",
+    "step_variation_plan"
+   ]
+  },
+  "section_start_bar": {
+   "about": "Returns the bar at which a section starts.",
+   "params": {
+    "sections": "(list) Sections, each a map. `bars` is the length, 4 when it is left out, and `repeat` is how many times it plays, 1 when it is left out.",
+    "sec_idx": "(number) The section, counted from 0."
+   },
+   "returns": "a bar, counted from 0. For a section past the last one it is the length of the whole song",
+   "example": "use \"step-compose\"\nlet form = [{bars: 4}, {bars: 8, repeat: 2}, {bars: 4}]\nsay section_start_bar(form, 2)\nsay section_start_bar(form, 9)\nsay section_start_bar(song.sections, 0)",
+   "see": [
+    "compact_sections",
+    "chord_at_bar_index"
+   ]
+  },
+  "featured_section_index": {
+   "about": "Returns the section that shows a song best. Sections with more tracks playing score higher, and so do those with VERSE, CHORUS, DROP or HEAD in the name.",
+   "params": {
+    "sections": "(list) The sections, each a map with `scene`, the id of its scene. `song.sections` works.",
+    "scenes": "(list) The scenes, each a map with `id`, `name` and `pats`, the pattern of each track. `song.scenes` works."
+   },
+   "returns": "a section, counted from 0. With no sections it returns 0",
+   "example": "use \"step-compose\"\nlet scenes = [{id: 1, name: \"INTRO\", pats: [0, 0]}, {id: 2, name: \"CHORUS\", pats: [0, 0]}]\nsay featured_section_index([{scene: 1}, {scene: 2}], scenes)\nsay featured_section_index(song.sections, song.scenes)",
+   "see": [
+    "section_start_bar"
+   ]
+  },
+  "role_track_index": {
+   "about": "Returns the track that plays a role in the band.",
+   "params": {
+    "tracks": "(list) The tracks. `song.tracks` works.",
+    "band_members": "(list) The track of each role, when it is known. With `none` the function finds a track by its mode and its name.",
+    "role_idx": "(number) The role: 0 drums, 1 bass, 2 keys, 3 lead."
+   },
+   "returns": "a track, counted from 0, or -1 when no track fits",
+   "example": "use \"step-compose\"\nfor role in range(4)\n  let t = role_track_index(song.tracks, none, role)\n  say song.tracks[t].name\nend\nsay role_track_index([], none, 0)",
+   "see": [
+    "step_variation_plan",
+    "track.select"
+   ]
+  },
+  "chord_at_bar_index": {
+   "about": "Returns the chord that sounds at the start of a bar. The chords repeat when they are over.",
+   "params": {
+    "chords": "(list) The chords, each a map with `beats`, its length. Without it a chord lasts 4 beats.",
+    "bar_idx": "(number) The bar, counted from 0. A bar has 4 beats."
+   },
+   "returns": "a place in the list, counted from 0, or -1 when the list is empty",
+   "example": "use \"step-compose\"\nlet chords = [{beats: 4}, {beats: 8}]\nsay chord_at_bar_index(chords, 2)\nsay chord_at_bar_index(chords, 3)\nsay chord_at_bar_index([], 0)",
+   "see": [
+    "section_start_bar"
+   ]
+  },
+  "compact_sections": {
+   "about": "Returns the first sections of a song, until a number of bars is reached.",
+   "params": {
+    "sections": "(list) Sections, each a map. `bars` is the length, 4 when it is left out, and `repeat` is how many times it plays, 1 when it is left out.",
+    "max_bars": "(number) The number of bars at which to stop. The last section stays whole, so the result can be longer."
+   },
+   "returns": "a new list",
+   "example": "use \"step-compose\"\nlet form = [{bars: 4}, {bars: 8}, {bars: 8}]\nsay compact_sections(form, 10)\nsay compact_sections(form, 0)",
+   "see": [
+    "section_start_bar",
+    "step_variation_plan"
+   ]
+  },
+  "rising_lift_curve": {
+   "about": "Returns values for the lane `trans` that lift a melody toward the end of a section.",
+   "params": {
+    "num_bars": "(number) How many bars, 1 or more."
+   },
+   "returns": "a list with 0 for the first half, 1 from the middle on, and 2 for the last bar",
+   "example": "use \"step-compose\"\nsay rising_lift_curve(8)\nsay rising_lift_curve(4)",
+   "see": [
+    "transform-lanes:apply_lanes_pattern"
+   ]
+  },
+  "step_variation_plan": {
+   "about": "Returns the choices that the guided composer offers at a step.",
+   "params": {
+    "step_id": "(string) The step: `\"mood\"`, `\"drums\"`, `\"bass\"`, `\"keys\"`, `\"lead\"` or `\"finish\"`.",
+    "genre_name": "(string) The name of the genre.",
+    "siblings": "(list) Names of genres near it, as `find_sibling_genres` returns them.",
+    "base_seed": "(number) The seed of the song, a whole number. Each choice gets a seed made from it.",
+    "roll": "(number) How many times other choices were asked for. It picks the next name in `siblings`.",
+    "has_alt_prog": "(true or false) True when there is another chord progression to offer. It counts at the step `\"keys\"` only.",
+    "alt_prog_name": "(string) The name of that progression.",
+    "alt_prog_text": "(string) Its chords as text."
+   },
+   "returns": "a list of maps. `kind` says how a choice is made, `label` or `badge` names it, and a choice of the kind `\"transform\"` has its changes in `ops`. A step that is not known gives an empty list",
+   "example": "use \"step-compose\"\nfor x in step_variation_plan(\"bass\", \"HOUSE\", [\"DUB\"], 88, 0, false, \"\", \"\")\n  say x.kind + \": \" + x.label\nend",
+   "see": [
+    "guide_steps",
+    "motif-ops:motif_run_ops"
+   ]
+  }
+ },
+ "tableTitle": "Inside the library",
+ "tableIntro": "This function serves the others. A script has no need to call it.",
+ "tableExample": "use \"step-compose\"\nsay _sort_by_bpm([{name: \"DUB\", bpm: 75}, {name: \"HOUSE\", bpm: 124}], 120)"
+}

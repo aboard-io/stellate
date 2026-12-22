@@ -1,6 +1,6 @@
 # BIRDSONG: a melody said the way a bird would say it. A tune is rows of [step, key, length]; the song is a line of
 # signs, one a note, going round again when there are more notes than signs. For a sound of the WILD kind on SYRINX, its
-# PHRASE at HOLD ("Small bird" and "Two in one throat"): the signs become notes, and lanes that move each syllable.
+# PHRASE at HOLD ("Small bird" and "Two-voice bird"): the signs become notes, and lanes that move each syllable.
 #   use "birdsong"
 #   let song = birdsong([[0, "G5", 4], [4, "E5", 4], [8, "D5", 8]], "- / t6", 16)
 #   # song.notes for note.add or a pattern's notes, song.lanes for its lanes

@@ -1,6 +1,7 @@
 // node tools/genre-review.js > docs/GENRES.tsv
 // Resolve both casting layers. A row describes this machine's interpretation.
 'use strict';
+const { named } = require('../ui/library.js');
 const assert = require('node:assert/strict');
 const B = require('../ui/stellate.js');
 const { genres } = require('../ui/genres.json');
@@ -15,7 +16,7 @@ for (const raw of [...genres].sort((a, b) => a.name < b.name ? -1 : a.name > b.n
   assert(g.tradition && B.MODES[g.mode] && B.MODES[g.subj] && meter[g.meter], g.name);
   assert(B.FORMS[g.form || g.plan], g.name + ' unknown form');
   sounds.forEach((sound, m) => {
-    assert((m ? patches : kits).some(p => p.name === sound), g.name + ' missing ' + sound);
+    assert(named((m ? patches : kits), sound), g.name + ' missing ' + sound);
     if (g.sounds[m].startsWith('PATCH:')) assert.equal(sound, g.sounds[m].slice(6), g.name);
   });
   if (!Object.keys(g.drums).length || g.flags.includes('NOKIT')) sounds[0] = '';

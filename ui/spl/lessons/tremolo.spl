@@ -10,7 +10,7 @@ song.name value="PULSE"
 song.bpm value=90
 track.select t=2
 track.rename t=2 value="ORGAN"
-preset.load for="patch" name="CHURCH ORGAN" t=2
+preset.load for="patch" name="Church organ, sampled" t=2
 note.add notes=[{s: 0, n: 60, l: 16, v: 74}, {s: 0, n: 67, l: 16, v: 72}]
 say "Count four steady beats over the organ. Can you keep counting with your eyes closed?"
 

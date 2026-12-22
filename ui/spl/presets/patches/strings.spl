@@ -1,51 +1,180 @@
-# PATCHES: STRINGS (18), each written as what differs from patch()'s default
-# (ui/spl/libraries/presets.spl). Made into ui/presets/patches.json by node tools/presets.js
+# PATCHES: STRINGS: bowed and plucked sections, soloists, string machines. A bowed instrument goes in its own group:
+# Violin, Viola, Cello, Double bass.
+# Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
 let presets = []
 
+# ---- violin
+
 push(presets, patch({
-  name: "CUBE VIOLIN", cat: "STRINGS",
+  name: "Violin, model", cat: "Strings", group: "Violin", home: 67, tags: ["arco"],
+  about: "A bow that sticks and slips on four strings and a body in front; a line slurs.",
   patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 7, detune: 8, vel: 60, env: {a: 80, s: 92, r: 250}, table: "VIOLIN CUBE", posY: 0,
-        posZ: 40,
-      },
-      {type: "SAMPLE", level: 25, sample: "VIOLIN", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
-    ],
-    lfo: [{rate: 87, delay: 350}],
-    mod: [
-      {src: 6, dst: "TABLE X", amt: 62},
-      {src: 5, dst: "TABLE Y", amt: 100},
-      {src: 7, dst: "TABLE Z", amt: 87},
-      {src: 2, dst: "PITCH", amt: 0.67},
-    ],
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 9, vel: 85, pos: 48, posY: 54, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
-  card: "STRINGS",
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
 
 push(presets, patch({
-  name: "CUBE CELLO", cat: "STRINGS",
+  name: "Violin, sampled", cat: "Strings", group: "Violin", home: 67, tags: ["arco"],
+  about: "A recorded violin with late vibrato.",
   patch: {
-    filter: 0,
-    ops: [
-      {type: "TABLE", pos: 78, detune: 8, vel: 60, env: {a: 100, s: 92}, table: "CELLO CUBE", posY: 0, posZ: 40},
-      {type: "SAMPLE", level: 25, sample: "CELLO", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
+    cut: 81, keytrack: 40, fenv: 12, menv: {a: 60, d: 800, s: 60, r: 400}, glide: 40, glideMode: 1,
+    ops: [{type: "SAMPLE", sample: "VIOLIN", env: {a: 60, d: 2500, s: 90, r: 400}}],
+    lfo: [
+      {rate: 87, delay: 350, depth: 33},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
     ],
-    lfo: [{rate: 85, delay: 350}],
-    mod: [
-      {src: 6, dst: "TABLE X", amt: 71},
-      {src: 5, dst: "TABLE Y", amt: 100},
-      {src: 7, dst: "TABLE Z", amt: 87},
-      {src: 2, dst: "PITCH", amt: 0.58},
-    ],
+    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "LFO 1 AMOUNT", amt: 67}],
   },
-  card: "STRINGS",
+}))
+
+# ---- viola
+
+push(presets, patch({
+  name: "Viola, model", cat: "Strings", group: "Viola", tags: ["arco"],
+  about: "A bowed viola: a fifth below the violin, and darker.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 10, vel: 85, pos: 98, posY: 54, posZ: 105, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
+}))
+
+# ---- cello
+
+push(presets, patch({
+  name: "Cello, model", cat: "Strings", group: "Cello", tags: ["arco"],
+  about: "A bowed cello: the violin's bow on longer strings and a bigger body.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 11, vel: 85, pos: 114, posY: 18, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
 
 push(presets, patch({
-  name: "CUBE STRING SECTION", cat: "STRINGS",
+  name: "Cello, sampled", cat: "Strings", group: "Cello", tags: ["arco"],
+  about: "A recorded cello with late vibrato.",
+  patch: {
+    cut: 75, keytrack: 35, fenv: 12, menv: {a: 80, d: 800, s: 60, r: 500},
+    ops: [{type: "SAMPLE", sample: "CELLO", env: {a: 80, d: 2500, s: 90, r: 500}}],
+    lfo: [
+      {rate: 85, delay: 400, depth: 50},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}],
+  },
+}))
+
+# ---- double bass
+
+push(presets, patch({
+  name: "Double bass, model", cat: "Strings", group: "Double bass", tags: ["arco"],
+  about: "A bowed double bass; it speaks more slowly at the bottom.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 12, vel: 85, pos: 48, posY: 72, posZ: 118, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
+}))
+
+push(presets, patch({
+  name: "Low cello, sampled", cat: "Strings", group: "Double bass", tags: ["arco"],
+  about: "The recorded cello played low as a bowed bass, without vibrato.",
+  patch: {
+    cut: 70, keytrack: 35, fenv: 8, menv: {a: 60, d: 800, s: 60},
+    ops: [{type: "SAMPLE", sample: "CELLO", vel: 55, env: {a: 30, d: 2000, s: 85}}],
+    lfo: [
+      {rate: 84, delay: 400, depth: 0},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 16}, {src: 2, dst: "PITCH", amt: 1.04}, {src: 7, dst: "LFO 1 AMOUNT", amt: 100}],
+  },
+}))
+
+# ---- fiddles
+
+push(presets, patch({
+  name: "Erhu, synth", cat: "Strings", group: "Fiddles", home: 67, tags: ["arco", "vibrato"],
+  about: "A synthesised bowed string with a slow vibrato, thin and vocal.",
+  patch: {
+    filter: 3, cut: 78, res: 20, keytrack: 35, fenv: 15, menv: {a: 80, d: 600, s: 50}, glide: 80, glideMode: 1,
+    ops: [
+      {type: "PLUCK", wave: 3, pos: 80, env: {a: 80, d: 2000, s: 85}, damp: 95},
+      {type: "TABLE", pos: 60, level: 40, env: {a: 80, d: 2000}, table: "STRINGS"},
+    ],
+    lfo: [
+      {rate: 87, delay: 250, depth: 83},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 12}, {src: 7, dst: "LFO 1 AMOUNT", amt: 17}],
+  },
+}))
+
+push(presets, patch({
+  name: "Fiddle, sampled", cat: "Strings", group: "Fiddles", home: 67, tags: ["arco"],
+  about: "A recorded fiddle, quick to speak and dry.",
+  patch: {
+    cut: 97, keytrack: 40, fenv: 12, menv: {a: 20, d: 600, s: 60},
+    ops: [{type: "SAMPLE", sample: "FIDDLE", env: {a: 20, d: 2000, s: 90}}],
+    lfo: [
+      {rate: 87, delay: 300, depth: 27},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "LFO 1 AMOUNT", amt: 73}],
+  },
+}))
+
+# ---- section
+
+push(presets, patch({
+  name: "Pizzicato, sampled", cat: "Strings", group: "Section", tags: ["pizzicato"],
+  about: "A recorded string section plucked, with an echo.",
+  patch: {
+    cut: 97, keytrack: 40, fenv: 12, menv: {a: 0, d: 200, r: 250}, panMode: 3, width: 35,
+    ops: [{type: "SAMPLE", sample: "PIZZICATO", vel: 60, env: {a: 0, d: 1000, s: 0, r: 250}}],
+    lfo: [
+      {rate: 86, delay: 100, depth: 0},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.63}, {src: 7, dst: "LFO 1 AMOUNT", amt: 100}],
+  },
+}))
+
+push(presets, patch({
+  name: "String quartet, model", cat: "Strings", group: "Section", tags: ["arco"],
+  about: "Two violins, a viola and a cello on one line, a little apart in tuning and bow.",
+  patch: {
+    filter: 0, slop: 5, player: 58, width: 70,
+    ops: [
+      {type: "PHYS", wave: 9, level: 60, fine: -4, pan: -34, vel: 85, pos: 48, posY: 54, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}},
+      {type: "PHYS", wave: 9, level: 56, fine: 5, pan: -12, vel: 85, pos: 44, posY: 60, posZ: 88, damp: 18, snap: 0, env: {a: 34, d: 300, s: 100, r: 180}},
+      {type: "PHYS", wave: 10, level: 58, fine: -2, pan: 14, vel: 85, pos: 98, posY: 56, posZ: 105, damp: 18, snap: 0, env: {a: 30, d: 300, s: 100, r: 180}},
+      {type: "PHYS", wave: 11, level: 60, fine: 3, pan: 34, vel: 85, pos: 114, posY: 18, posZ: 88, damp: 18, snap: 0, env: {a: 28, d: 300, s: 100, r: 180}},
+    ],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
+}))
+
+push(presets, patch({
+  name: "String section, cube", cat: "Strings", group: "Section",
+  tags: ["arco", "held"],
+  about: "A string section as a cube of waves, two voices wide.",
   patch: {
     filter: 0,
     ops: [
@@ -67,23 +196,8 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "CUBE PIZZICATO", cat: "STRINGS",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 59, unison: 2, detune: 3, vel: 75, env: {a: 0, d: 900, s: 10, r: 120}, table: "PIZZ CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 600, s: 30, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 50, sample: "PIZZICATO", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 39}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "STRINGS",
-}))
-
-push(presets, patch({
-  name: "STRING SECTION", cat: "STRINGS",
+  name: "String section, sampled", cat: "Strings", group: "Section", tags: ["arco", "held"],
+  about: "A recorded string section, bowed.",
   patch: {
     cut: 79, keytrack: 45, fenv: 12, menv: {a: 150, d: 1500, s: 60, r: 600}, panMode: 3, width: 35,
     ops: [{type: "SAMPLE", sample: "STRINGS", vel: 45, env: {a: 120, d: 2500, s: 90, r: 600}}],
@@ -98,7 +212,8 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "SLOW STRINGS", cat: "STRINGS",
+  name: "Slow strings, sampled", cat: "Strings", group: "Section", tags: ["arco", "held"],
+  about: "A recorded string section with a slow bow.",
   patch: {
     cut: 80, keytrack: 45, fenv: 10, menv: {a: 500, d: 3000, s: 60, r: 1200}, panMode: 3, width: 35,
     ops: [{type: "SAMPLE", sample: "SLOW STRINGS", vel: 45, env: {a: 500, d: 3000, s: 90, r: 1200}}],
@@ -113,7 +228,9 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "TREMOLO STRINGS", cat: "STRINGS",
+  name: "Tremolo strings, sampled", cat: "Strings", group: "Section",
+  tags: ["tremolo", "held"],
+  about: "A recorded string section with the bows shaking.",
   patch: {
     cut: 88, keytrack: 45, fenv: 10, menv: {a: 80, d: 1500, s: 60, r: 600}, panMode: 3, width: 35,
     ops: [{type: "SAMPLE", sample: "TREMOLO STRINGS", vel: 45, env: {a: 80, d: 2500, s: 90, r: 600}}],
@@ -127,53 +244,52 @@ push(presets, patch({
   },
 }))
 
+# ---- synth strings
+
 push(presets, patch({
-  name: "SOLO VIOLIN", cat: "STRINGS",
+  name: "String machine", cat: "Strings", group: "Synth strings", tags: ["held"],
+  about: "Two saws in unison, the thin even strings of an ensemble keyboard.",
   patch: {
-    cut: 81, keytrack: 40, fenv: 12, menv: {a: 60, d: 800, s: 60, r: 400}, glide: 40, glideMode: 1,
-    ops: [{type: "SAMPLE", sample: "VIOLIN", env: {a: 60, d: 2500, s: 90, r: 400}}],
+    cut: 75, keytrack: 40, fenv: 10, menv: {a: 400, d: 2000, s: 70, r: 1200}, width: 100,
+    ops: [
+      {type: "OSC", wave: 2, unison: 4, detune: 22, vel: 30, env: {a: 300, d: 2000, s: 90, r: 1200}},
+      {
+        type: "OSC", wave: 2, ratio: 5, level: 50, unison: 2, detune: 18, vel: 30,
+        env: {a: 400, d: 2000, s: 90, r: 1200},
+      },
+    ],
     lfo: [
-      {rate: 87, delay: 350, depth: 33},
-      {},
+      {rate: 86, depth: 24},
+      {shape: 1, rate: 40},
       {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
       {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
     ],
-    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "LFO 1 AMOUNT", amt: 67}],
+    mod: [
+      {src: 2, dst: "PITCH", amt: 1.04},
+      {src: 3, dst: "DETUNE", amt: 20},
+      {src: 5, dst: "CUTOFF", amt: 8},
+      {src: 7, dst: "LFO 1 AMOUNT", amt: 76},
+    ],
   },
 }))
 
 push(presets, patch({
-  name: "FIDDLE", cat: "STRINGS",
+  name: "Pulse-width strings", cat: "Strings", group: "Synth strings", tags: ["held"],
+  about: "Moving pulse widths that shimmer like a section.",
   patch: {
-    cut: 97, keytrack: 40, fenv: 12, menv: {a: 20, d: 600, s: 60},
-    ops: [{type: "SAMPLE", sample: "FIDDLE", env: {a: 20, d: 2000, s: 90}}],
-    lfo: [
-      {rate: 87, delay: 300, depth: 27},
-      {},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    filter: 2, cut: 78, res: 15, keytrack: 40, width: 90,
+    ops: [
+      {type: "TABLE", pos: 64, unison: 2, detune: 16, vel: 30, env: {a: 400, d: 2000, s: 90, r: 1300}, table: "PWM"},
+      {type: "OSC", wave: 2, level: 50, vel: 30, env: {a: 500, d: 2000, s: 85, r: 1300}},
     ],
-    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "LFO 1 AMOUNT", amt: 73}],
+    lfo: [{shape: 1, rate: 34}],
+    mod: [{src: 2, dst: "TABLE X", amt: 45}, {src: 5, dst: "CUTOFF", amt: 8}, {src: 7, dst: "CUTOFF", amt: 25}],
   },
 }))
 
 push(presets, patch({
-  name: "CELLO", cat: "STRINGS",
-  patch: {
-    cut: 75, keytrack: 35, fenv: 12, menv: {a: 80, d: 800, s: 60, r: 500},
-    ops: [{type: "SAMPLE", sample: "CELLO", env: {a: 80, d: 2500, s: 90, r: 500}}],
-    lfo: [
-      {rate: 85, delay: 400, depth: 50},
-      {},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}],
-  },
-}))
-
-push(presets, patch({
-  name: "SYNTH STRINGS", cat: "STRINGS",
+  name: "Synth strings, sampled", cat: "Strings", group: "Synth strings", tags: ["held"],
+  about: "Recorded synthesiser strings over a string wave.",
   patch: {
     cut: 91, keytrack: 40, fenv: 10, menv: {a: 200, d: 2500, s: 70, r: 1000}, panMode: 3,
     ops: [
@@ -191,84 +307,4 @@ push(presets, patch({
     ],
     mod: [{src: 5, dst: "CUTOFF", amt: 14}, {src: 2, dst: "PITCH", amt: 0.83}, {src: 7, dst: "LFO 1 AMOUNT", amt: 100}],
   },
-}))
-
-push(presets, patch({
-  name: "BOWED STRING", cat: "STRINGS",
-  patch: {
-    cut: 86, keytrack: 40, fenv: 10, menv: {a: 150, d: 1500, s: 60, r: 600},
-    ops: [{type: "PLUCK", wave: 3, pos: 100, env: {a: 150, d: 3000, s: 85, r: 600}, damp: 96}],
-    lfo: [
-      {rate: 86, delay: 300, depth: 47},
-      {},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 16}, {src: 7, dst: "LFO 1 AMOUNT", amt: 53}],
-  },
-}))
-
-push(presets, patch({
-  name: "ROSIN STRING", cat: "STRINGS",
-  patch: {
-    ops: [{type: "PHYS", wave: 2, pos: 64, env: {a: 60, d: 500, s: 100, r: 250}, posY: 30, posZ: 0, dens: 50}],
-    lfo: [{rate: 86, delay: 300}],
-    mod: [{src: 2, dst: "PITCH", amt: 0.42}, {src: 5, dst: "TABLE X", amt: 25}, {src: 7, dst: "TABLE Y", amt: 30}],
-  },
-  note: "a bow sticking and slipping on a string",
-}))
-
-# A violin simulated: a bow that sticks and slips on four strings, and a body in front of them. Play a line and it slurs.
-push(presets, patch({
-  name: "MODEL VIOLIN", cat: "STRINGS",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "PHYS", wave: 9, vel: 85, pos: 48, posY: 54, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as the bow draws the string"},
-}))
-
-# A viola simulated: a fifth below the violin, darker.
-push(presets, patch({
-  name: "MODEL VIOLA", cat: "STRINGS",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "PHYS", wave: 10, vel: 85, pos: 98, posY: 54, posZ: 105, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as the bow draws the string"},
-}))
-
-# A cello simulated.
-push(presets, patch({
-  name: "MODEL CELLO", cat: "STRINGS",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "PHYS", wave: 11, vel: 85, pos: 114, posY: 18, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as the bow draws the string"},
-}))
-
-# A double bass simulated, bowed. It speaks more slowly at the bottom.
-push(presets, patch({
-  name: "MODEL DOUBLE BASS", cat: "STRINGS",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "PHYS", wave: 12, vel: 85, pos: 48, posY: 72, posZ: 118, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as the bow draws the string"},
-}))
-
-# Four players on one line: two violins, a viola and a cello, each a little apart in tuning, bow and place.
-push(presets, patch({
-  name: "MODEL STRING QUARTET", cat: "STRINGS",
-  patch: {
-    filter: 0, slop: 5, player: 58, width: 70,
-    ops: [
-      {type: "PHYS", wave: 9, level: 60, fine: -4, pan: -34, vel: 85, pos: 48, posY: 54, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}},
-      {type: "PHYS", wave: 9, level: 56, fine: 5, pan: -12, vel: 85, pos: 44, posY: 60, posZ: 88, damp: 18, snap: 0, env: {a: 34, d: 300, s: 100, r: 180}},
-      {type: "PHYS", wave: 10, level: 58, fine: -2, pan: 14, vel: 85, pos: 98, posY: 56, posZ: 105, damp: 18, snap: 0, env: {a: 30, d: 300, s: 100, r: 180}},
-      {type: "PHYS", wave: 11, level: 60, fine: 3, pan: 34, vel: 85, pos: 114, posY: 18, posZ: 88, damp: 18, snap: 0, env: {a: 28, d: 300, s: 100, r: 180}},
-    ],
-  },
-  flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))

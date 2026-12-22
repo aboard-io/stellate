@@ -29,6 +29,8 @@ import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fft, findPartials, noteStart, track, NOTE } from './piano_measure.mjs';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary;
 
 const TWO_PI = 2 * Math.PI;
 const dbp = p => 10 * Math.log10(Math.max(p, 1e-30));
@@ -178,7 +180,7 @@ export async function modelEngine(rate = 48000) {
   m._s88_init(rate, 128);
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
-  const GRAND = JSON.parse(read('presets/patches.json')).find(p => p.name === 'MODEL GRAND').patch;
+  const GRAND = named(JSON.parse(read('presets/patches.json')), 'Grand piano, model').patch;
   // a script of events at times (s): [t, 'on', key, vel] | [t, 'off', key] | [t, 'cc', num, value]; seconds long, mono
   const play = (events, seconds, patch = GRAND) => {
     call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));

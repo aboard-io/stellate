@@ -106,8 +106,8 @@ module.exports = (H, assert) => {
     // the kind's own sounds: one loaded is the outline
     kindOn('PIANO');
     assert.strictEqual(A.opRef(0).name, '', 'another kind: its defaults are the outline');
-    C.exec('preset.load', { for: 'op', name: 'SOFT PEDAL', op: 0 }); H.page('sound');
-    assert.strictEqual(A.opRef(0).name, 'SOFT PEDAL');
+    C.exec('preset.load', { for: 'op', name: 'Soft-pedal grand', op: 0 }); H.page('sound');
+    assert.strictEqual(A.opRef(0).name, 'Soft-pedal grand');
     assert(V.kindSpokes(V.patch().ops[0], 0).every(s => s.ghost === s.get()), 'loaded: the outline is the sound');
   };
 

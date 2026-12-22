@@ -1,0 +1,384 @@
+{
+ "about": "A path is a list of places that a point visits by itself, with a time for each. It can move an operator through a cube of waves, move the filter, or be the source of any modulation route.",
+ "intro": "There are two kinds. The commands that start with `path` act on the paths of the selected sound. A sound has up to 4, and the MOD page calls them PATH 1 to PATH 4. The commands that start with `paths` act on the library of the song, which holds up to 32 paths with names. A path of the library can be laid on many sounds, and each of them follows a change to it.\n\nPaths and places are counted from 0. A place has three numbers, X, Y and Z, each from 0 to 127, and the time that the point takes to reach it from the place before.",
+ "guide": [
+  "cubes#a-walk-through-it",
+  "modulation#a-walk-through-places",
+  "modulation#a-route-on-a-route"
+ ],
+ "args": {
+  "i": "The path in the song's library, counted from 0.",
+  "n": "The path of the sound, counted from 0. 0 is PATH 1.",
+  "x": "The place along X, 0 to 127.",
+  "y": "The place along Y, 0 to 127.",
+  "z": "The place along Z, 0 to 127.",
+  "loop": "The place that the path goes back to at its end, counted from 0. Without it, the path stops at the last place.",
+  "rel": "The place where the path waits while the key is down, counted from 0. Without it, there is no wait."
+ },
+ "commands": {
+  "path.add": {
+   "about": "Adds a path to the sound, with two places: from the first corner of the cube to the last one in a second.",
+   "needs": "fewer than 4 paths on the sound",
+   "notes": "A new path moves nothing by itself. Set `drive` of an operator with `op.value`, or make a route from PATH 1 X, Y or Z with `mod.wire`.",
+   "example": "track.select t=2\npath.add",
+   "see": [
+    "path.set",
+    "path.addPlace",
+    "mod.wire",
+    "paths.lay"
+   ]
+  },
+  "path.remove": {
+   "about": "Removes a path from the sound. The operators that followed it stand still, and the paths after it move down one number.",
+   "needs": "a path on the sound",
+   "example": "track.select t=2\npath.add\npath.remove n=0",
+   "see": [
+    "path.add",
+    "paths.delete"
+   ]
+  },
+  "path.place": {
+   "about": "Changes one value of a place on a path.",
+   "args": {
+    "i": "The place, counted from 0.",
+    "key": "`\"x\"`, `\"y\"` or `\"z\"` for the point, `\"time\"` for the time to reach it, `\"sync\"` for a note length, or `\"smooth\"` for a rounded movement.",
+    "value": "The new value. A `\"sync\"` of 0 uses the time, 3 is a bar, 5 is 1/4 and 6 is 1/8. A `\"smooth\"` of 1 eases in and out."
+   },
+   "ranges": {
+    "value": "0 to 127 for a point, 0 to 600000 for `\"time\"`, 0 to 12 for `\"sync\"`, 0 or 1 for `\"smooth\"`"
+   },
+   "needs": "a path on the sound",
+   "example": "track.select t=2\npath.add\npath.place n=0 i=1 key=\"time\" value=2000",
+   "see": [
+    "path.addPlace",
+    "path.set",
+    "paths.place"
+   ]
+  },
+  "path.addPlace": {
+   "about": "Adds a place to a path. A value that you leave out is the same as in the place before.",
+   "args": {
+    "time": "The time to reach the place. Without it, the time of the place before.",
+    "at": "Where the new place goes in the list, counted from 0. Without it, at the end."
+   },
+   "units": {
+    "time": "ms"
+   },
+   "needs": "a path on the sound",
+   "example": "track.select t=2\npath.add\npath.addPlace n=0 x=0 y=127 z=64 time=1000",
+   "see": [
+    "path.delPlace",
+    "path.place"
+   ]
+  },
+  "path.delPlace": {
+   "about": "Removes a place from a path.",
+   "args": {
+    "i": "The place, counted from 0."
+   },
+   "needs": "a path with 2 places or more",
+   "example": "track.select t=2\npath.add\npath.delPlace n=0 i=1",
+   "see": [
+    "path.addPlace",
+    "path.set"
+   ]
+  },
+  "path.point": {
+   "about": "Sets where a path loops, or where it waits for the key to go up.",
+   "args": {
+    "key": "`\"loop\"` for the place that the path goes back to at its end. `\"rel\"` for the place where it waits while the key is down.",
+    "value": "The place, counted from 0. -1 turns the point off."
+   },
+   "ranges": {
+    "value": "-1 to the last place"
+   },
+   "needs": "a path on the sound",
+   "example": "track.select t=2\npath.add\npath.point n=0 key=\"loop\" value=0",
+   "see": [
+    "path.place",
+    "paths.point"
+   ]
+  },
+  "path.set": {
+   "about": "Writes a whole path of the sound at once. It replaces the path that has the number, or adds one after the last.",
+   "args": {
+    "places": "The places: a list of maps with `x`, `y`, `z`, `time` in milliseconds, `sync` and `smooth`. What you leave out is 0 for the point.",
+    "n": "The path, counted from 0. It can be the first number that is not used yet."
+   },
+   "ranges": {
+    "n": "0 to 3"
+   },
+   "example": "track.select t=2\npath.set n=0 places=[{x: 0, time: 0}, {x: 127, y: 64, time: 1000}, {x: 40, y: 127, time: 500}] loop=0",
+   "see": [
+    "path.add",
+    "paths.save",
+    "path.point"
+   ]
+  },
+  "path.tool": {
+   "about": "Changes a whole path of the sound in one step.",
+   "args": {
+    "how": "`\"slower\"` doubles the times, and `\"faster\"` halves them. `\"smooth\"` rounds the movement, or makes it straight again. `\"simpler\"` removes a third of the places. `\"even\"` gives each leg the same time and keeps the length of the whole."
+   },
+   "needs": "a path on the sound. `\"simpler\"` and `\"even\"` need 3 places or more",
+   "example": "track.select t=2\npath.add\npath.tool n=0 how=\"faster\"",
+   "see": [
+    "paths.tool",
+    "path.place"
+   ]
+  },
+  "paths.new": {
+   "about": "Adds a path to the library of the song. It has two smooth places, a second apart, and it loops.",
+   "args": {
+    "name": "The name, up to 16 characters. Without it, PATH and a number."
+   },
+   "needs": "fewer than 32 paths in the library",
+   "example": "paths.new name=\"RISE\"",
+   "see": [
+    "paths.lay",
+    "paths.addPlace",
+    "paths.save",
+    "paths.edit"
+   ]
+  },
+  "paths.name": {
+   "about": "Names a path of the library. The sounds that follow it keep following it.",
+   "args": {
+    "value": "The new name, up to 16 characters. A name that another path has changes nothing."
+   },
+   "needs": "a path in the library",
+   "example": "paths.new name=\"RISE\"\npaths.name i=0 value=\"SLOW RISE\"",
+   "see": [
+    "paths.new",
+    "paths.colour"
+   ]
+  },
+  "paths.colour": {
+   "about": "Chooses the color of a path in the library.",
+   "args": {
+    "value": "One of eight colors, counted from 0."
+   },
+   "needs": "a path in the library",
+   "example": "paths.new name=\"RISE\"\npaths.colour i=0 value=5",
+   "see": [
+    "paths.name"
+   ]
+  },
+  "paths.copy": {
+   "about": "Adds a copy of a path to the library. A change to the copy does not change the first one.",
+   "needs": "a path in the library, and fewer than 32 of them",
+   "example": "paths.new name=\"RISE\"\npaths.copy i=0",
+   "see": [
+    "paths.derive",
+    "paths.new"
+   ]
+  },
+  "paths.delete": {
+   "about": "Deletes a path from the library. A sound that has it laid on keeps its own copy.",
+   "needs": "a path in the library",
+   "example": "paths.new name=\"RISE\"\npaths.delete i=0",
+   "see": [
+    "path.remove",
+    "paths.new"
+   ]
+  },
+  "paths.clock": {
+   "about": "Sets how long a path of the library takes, in bars or as a multiple of its speed.",
+   "args": {
+    "key": "`\"bars\"` for the length of one round, or `\"ratio\"` for the speed.",
+    "value": "The number of bars, where 0 keeps the times of the places. For `\"ratio\"`, 2 is twice as fast."
+   },
+   "ranges": {
+    "value": "0 to 64 for `\"bars\"`, 0.125 to 8 for `\"ratio\"`"
+   },
+   "needs": "a path in the library",
+   "example": "paths.new name=\"RISE\"\npaths.clock i=0 key=\"bars\" value=2",
+   "see": [
+    "paths.free",
+    "paths.tool"
+   ]
+  },
+  "paths.free": {
+   "about": "Chooses whether each note starts a path from its first place, or goes on from where the last note left it. The command switches between the two.",
+   "needs": "a path in the library",
+   "example": "paths.new name=\"RISE\"\npaths.free i=0",
+   "see": [
+    "paths.clock",
+    "paths.point"
+   ]
+  },
+  "paths.derive": {
+   "about": "Adds a new path to the library, made from another one. The first path does not change.",
+   "args": {
+    "how": "`\"mirror\"`, `\"reverse\"`, `\"slide\"`, `\"stretch\"`, `\"delay\"` or `\"quantise\"`, which moves each place to an even grid.",
+    "axes": "The axes to turn over for `\"mirror\"`, such as `\"x\"` or `\"xy\"`. Without it, `\"y\"`.",
+    "by": "How far to move for `\"slide\"`, as `[x, y, z]`. Without it, `[16, 0, 0]`.",
+    "k": "How many times longer for `\"stretch\"`. Less than 1 makes it shorter. Without it, 2.",
+    "ms": "The rest at the start for `\"delay\"`. Without it, a bar.",
+    "n": "The number of grid places on each side for `\"quantise\"`. Without it, 4."
+   },
+   "ranges": {
+    "k": "0.0625 to 16",
+    "n": "2 to 16"
+   },
+   "units": {
+    "ms": "ms"
+   },
+   "needs": "a path in the library, and fewer than 32 of them",
+   "example": "paths.new name=\"RISE\"\npaths.derive i=0 how=\"slide\" by=[0, 20, 0]",
+   "see": [
+    "paths.copy",
+    "paths.tool"
+   ]
+  },
+  "paths.tool": {
+   "about": "Changes a whole path of the library in one step. Every sound that follows it changes too.",
+   "args": {
+    "how": "`\"slower\"` doubles the times, and `\"faster\"` halves them. `\"smooth\"` rounds the movement, or makes it straight again. `\"simpler\"` removes a third of the places. `\"even\"` gives each leg the same time and keeps the length of the whole."
+   },
+   "needs": "a path in the library. `\"simpler\"` and `\"even\"` need 3 places or more",
+   "example": "paths.save name=\"WALK\" places=[{x: 0}, {x: 64, y: 30, time: 500}, {x: 127, time: 500}, {x: 30, y: 90, time: 1000}]\npaths.tool i=0 how=\"even\"",
+   "see": [
+    "path.tool",
+    "paths.derive",
+    "paths.clock"
+   ]
+  },
+  "paths.place": {
+   "about": "Moves a place on a path of the library, or changes the time to reach it. What you leave out stays.",
+   "args": {
+    "k": "The place, counted from 0.",
+    "time": "The time to reach the place from the one before. The first place has none.",
+    "smooth": "1 eases the movement in and out. 0 makes it straight."
+   },
+   "units": {
+    "time": "ms"
+   },
+   "needs": "a path in the library",
+   "example": "paths.new name=\"RISE\"\npaths.place i=0 k=1 y=127 time=2000",
+   "see": [
+    "paths.addPlace",
+    "path.place"
+   ]
+  },
+  "paths.addPlace": {
+   "about": "Adds a place to a path of the library, between two others or at the end. Between two others, the path keeps its length.",
+   "args": {
+    "at": "Where the new place goes, counted from 0. It is 1 or more, because the first place stays the first.",
+    "f": "How far along the way between the two places it goes, from 0.02 to 0.98. Without it, 0.5."
+   },
+   "needs": "a path in the library",
+   "notes": "Without `x`, `y` and `z`, the new place is on the line between its neighbors.",
+   "example": "paths.new name=\"RISE\"\npaths.addPlace i=0 at=1 f=0.5 y=127",
+   "see": [
+    "paths.delPlace",
+    "paths.place"
+   ]
+  },
+  "paths.delPlace": {
+   "about": "Removes a place from a path of the library.",
+   "args": {
+    "k": "The place, counted from 0."
+   },
+   "needs": "a path with 3 places or more",
+   "example": "paths.save name=\"WALK\" places=[{x: 0}, {x: 64, y: 30, time: 500}, {x: 127, time: 500}, {x: 30, y: 90, time: 1000}]\npaths.delPlace i=0 k=1",
+   "see": [
+    "paths.addPlace",
+    "paths.tool"
+   ]
+  },
+  "paths.point": {
+   "about": "Sets where a path of the library loops, or where it waits for the key to go up.",
+   "args": {
+    "key": "`\"loop\"` for the place that the path goes back to at its end. `\"rel\"` for the place where it waits while the key is down.",
+    "k": "The place, counted from 0. -1 turns the point off, and so does the place that has it already."
+   },
+   "needs": "a path in the library",
+   "example": "paths.new name=\"RISE\"\npaths.point i=0 key=\"rel\" k=1",
+   "see": [
+    "paths.free",
+    "path.point"
+   ]
+  },
+  "paths.edit": {
+   "about": "Opens the chosen path of the library as a graph, with time across and the place up. Used again, it closes the graph.",
+   "needs": "a path in the library",
+   "example": "paths.new name=\"RISE\"\npaths.edit",
+   "see": [
+    "paths.pick",
+    "paths.place"
+   ]
+  },
+  "paths.pick": {
+   "about": "Chooses the path of the library that the page shows and `paths.edit` opens.",
+   "needs": "a path in the library",
+   "example": "paths.new name=\"RISE\"\npaths.pick i=0",
+   "see": [
+    "paths.edit",
+    "paths.new"
+   ]
+  },
+  "paths.lay": {
+   "about": "Lays a path of the library on the selected sound. The sound follows every later change to the path.",
+   "args": {
+    "k": "The operator that the path moves through its cube: 0 for A to 3 for D. Without it, the path is a source on the MOD page and moves nothing yet."
+   },
+   "needs": "a path in the library, and fewer than 4 paths on the sound",
+   "example": "track.select t=2\npaths.new name=\"RISE\"\npaths.lay i=0 k=0",
+   "see": [
+    "filter.lay",
+    "paths.new",
+    "path.add"
+   ]
+  },
+  "paths.keep": {
+   "about": "Puts a path of the sound into the library, with the name KEPT, so that other sounds can use it.",
+   "needs": "a path on the sound that did not come from the library, and fewer than 32 in the library",
+   "example": "track.select t=2\npath.add\npaths.keep n=0",
+   "see": [
+    "paths.lay",
+    "paths.save"
+   ]
+  },
+  "paths.save": {
+   "about": "Writes a path into the library from a script. A path that has the name already is replaced.",
+   "args": {
+    "name": "The name, up to 16 characters.",
+    "places": "The places: a list of maps with `x`, `y`, `z`, `time` in milliseconds, `sync` and `smooth`."
+   },
+   "example": "paths.save name=\"WALK\" places=[{x: 0}, {x: 64, y: 30, time: 500}, {x: 127, time: 500}] loop=0",
+   "see": [
+    "paths.new",
+    "path.set",
+    "paths.lay"
+   ]
+  },
+  "paths.record": {
+   "about": "Keeps a movement of an operator's point as a path that loops, and lays it on the operator. The page uses it when you record a drag.",
+   "args": {
+    "k": "The operator: 0 for A to 3 for D.",
+    "places": "The movement: a list of 2 or more maps with `x`, `y`, `z` and `t`, the time in milliseconds.",
+    "name": "The name of the path. Without it, the program chooses one."
+   },
+   "needs": "a TABLE operator, on a track that is not in DRUMS",
+   "example": "track.select t=2\npaths.record k=0 places=[{x: 0, t: 0}, {x: 100, y: 40, t: 500}, {x: 30, t: 1100}]",
+   "see": [
+    "cube.rec",
+    "cube.wander",
+    "filter.record"
+   ]
+  },
+  "paths.fromMorph": {
+   "about": "Turns the AUTOMORPH of an operator into a path of the library, and lays the path on the operator. The AUTOMORPH turns off.",
+   "args": {
+    "k": "The operator: 0 for A to 3 for D."
+   },
+   "needs": "an operator whose AUTOMORPH has a leg",
+   "example": "track.select t=2\ntable.set value=36\nmorph.aimPoint x=127 y=64 z=0\npaths.fromMorph k=0",
+   "see": [
+    "morph.aimPoint",
+    "paths.lay"
+   ]
+  }
+ }
+}

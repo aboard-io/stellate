@@ -108,6 +108,18 @@
    ]
   },
   {
+   "name": "library",
+   "dir": "..",
+   "about": "The library (library.js): one index of every sound, kit, effect, phrase and part, by the names they have and the ones they had (docs/PRESET-LIBRARY.md).",
+   "exports": [
+    "S88Library"
+   ],
+   "uses": [],
+   "files": [
+    "library.js"
+   ]
+  },
+  {
    "name": "core",
    "dir": "core",
    "about": "The machine's core: the command registry (every action as a command, C.describe and C.act for any surface), the screen's state store, the tables, the transport's statechart, the floppy PNG, FM voices as bank files, instruments from files, files and presets.",
@@ -135,7 +147,8 @@
     "engine",
     "host",
     "music",
-    "doc"
+    "doc",
+    "library"
    ],
    "files": [
     "state.js",
@@ -177,6 +190,7 @@
     "host",
     "music",
     "doc",
+    "library",
     "core"
    ],
    "files": [
@@ -467,6 +481,7 @@
   "os/doc/schema.js",
   "os/doc/edits.js",
   "os/doc/store.js",
+  "library.js",
   "os/core/state.js",
   "os/core/defs.js",
   "os/core/transport.js",

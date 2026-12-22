@@ -1,7 +1,7 @@
 // The engine as a DAW's: what docs/ENGINE-MODERN.md quotes. No pass or fail here (s88limits, s88mpe and the goldens are
 // the tests): every number is printed as "M <key> <value>", so two runs diff cleanly.
-//   s88survey            everything but the songs
-//   s88survey songs      which songs the pool of slots and the effects' cycles change: each rendered as it is and with a free pool
+//   s88figures           everything but the songs
+//   s88figuressongs      which songs the pool of slots and the effects' cycles change: each rendered as it is and with a free pool
 #include "../src/stellate88/Studio.h"
 #include <algorithm>
 #include <chrono>

@@ -3,7 +3,7 @@ let study = {
   name: "POLONAISE", family: "BAROQUE DANCE", title: "Polonaise in G minor", author: "Anonymous · BWV Anh. 119",
   edition: "Waldersee, Bach-Gesellschaft 43.2, Leipzig 1894, p. 30, X",
   url: "https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=25",
-  year: 1894, place: "Leipzig", key: 7, mode: "AEO", meter: "34", bpm: 92, instrument: "DOUBLE HARPSI",
+  year: 1894, place: "Leipzig", key: 7, mode: "AEO", meter: "34", bpm: 92, instrument: "Double harpsichord",
   accents: [5, 6, 1],
   listen: "Tap three steady beats. Hear how the dotted opening figure leans into the second beat.",
   cue: 31, returnCue: "The second half is three times as long as the first. Listen for two short answers just before the close.",

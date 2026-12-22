@@ -2,6 +2,8 @@
 # the keys as a cloud of grains, its place in the recording drifting from the breath to the held vowel over four bars;
 # under it the varispeed keyboard plays a bell at half and quarter speed; above, a bell scattered into struck grains.
 # RUN starts from an empty machine (song.init); headless: node tools/spl.js ui/spl/studios/grain-keys.spl
+# @icon studioGrains
+# @about A choir and two bells played from the keys as clouds of grains.
 use "studios"
 
 song.init

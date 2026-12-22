@@ -11,7 +11,7 @@ song.name value="ONE NOTE"
 song.bpm value=88
 track.select t=2
 track.rename t=2 value="PLUCK"
-preset.load for="patch" name="HARPSICHORD" t=2
+preset.load for="patch" name="Harpsichord, sampled" t=2
 phrase.put t=2 bar=1 text="c4 ~ ~ ~"
 say "Tap along with the pluck. Count four beats before it comes back."
 # @try note.edit i=0 n=67
@@ -51,7 +51,7 @@ say "Listen to the start of each note. A slower attack softens the pluck."
 step("An answer")
 track.select t=3
 track.rename t=3 value="ANSWER"
-preset.load for="patch" name="PERC ORGAN" t=3
+preset.load for="patch" name="Jazz organ, synth" t=3
 note.add notes=pulse(transpose(pitches(home, [0, 7]), -12), 2, 8, 2, 72)
 say "An organ answers between the plucks. Try following just the lower voice."
 

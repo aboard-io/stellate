@@ -20,7 +20,7 @@ themes(["11...........6-4", "3..2..7.....2...", "55..5.636.5--5.5"])
 
 drummer("DRUM:DRUM KIT", "STD", -2, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 19, 0)
-chair3("PATCH:ALTO SAX PLAYED", "ALTO SAX", "HORN", "STAB", 5, 0)
+chair3("PATCH:Scooped alto, sampled", "ALTO SAX", "HORN", "STAB", 5, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -12, 0)
 colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)

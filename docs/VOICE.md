@@ -725,8 +725,8 @@ G's burst, F's noise shaped lower, and for high voices the formants read from th
 
 ### 8.1 Two root causes
 
-1. **UI and preset routing.** Choir presets (`CHOIR 1..4`, `VOX LEAD`, `SOPRANO`) used `SE_SUNG` (`engine: 5`), while
-   `ROBOT CHOIR`, `ROBOT VOX`, `WHISPER`, and Neural9's `Voice` action (`vox_enable_track`) defaulted to `SE_CUBE`
+1. **UI and preset routing.** Choir presets (`CHOIR 1..4`, `Lead singer, sung`, `Soprano, sung`) used `SE_SUNG` (`engine: 5`), while
+   `Robot choir, sung`, `Robot, spoken`, `WHISPER`, and Neural9's `Voice` action (`vox_enable_track`) defaulted to `SE_CUBE`
    (`engine: 3`), which ignored `spoken` mode and kept singing 5-vowel wavetable grains (`78.9 %` test / `81.8 %`
    held-out WER). Neural9's `LYRICS` module had no engine selector, and `vox_audition_phrase` always sang a C4–A4
    ascending scale split by words instead of syllables.
@@ -765,9 +765,9 @@ G's burst, F's noise shaped lower, and for high voices the formants read from th
   (`+0.7 st` voiceless, `-0.4 st` voiced).
 - **UI & presets (`ui/spl-ui.js`, `ui/spl/libraries/ui-voice.spl`, `ui/spl/presets/patches/vox.spl`, `lead.spl`):**
   `vox_enable_track` defaults to `SE_SUNG` (`engine: 5`); Neural9 `LYRICS` now exposes the engine selector;
-  `vox_audition_phrase` splits by syllables and speaks at natural pitch/timing in `FLAT`/`SPOKEN`/`ROBOT`; `ROBOT CHOIR`,
-  `ROBOT VOX`, and `WHISPER` moved off `SE_CUBE`; added `SPEECH NARRATOR`, `SPEECH ALTO`, `SPEECH SYNTH 88`, and
-  `SPEECH ROBOT`.
+  `vox_audition_phrase` splits by syllables and speaks at natural pitch/timing in `FLAT`/`SPOKEN`/`ROBOT`; `Robot choir, sung`,
+  `Robot, spoken`, and `WHISPER` moved off `SE_CUBE`; added `Narrator, spoken`, `Narrator, spoken`, `Speech synth, spoken`, and
+  `Robot, spoken`.
 
 ### 8.3 Results (`tools/model_lab/speech_bench.py`, offline `faster-whisper` `small`)
 

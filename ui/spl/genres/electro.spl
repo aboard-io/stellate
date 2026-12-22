@@ -19,8 +19,8 @@ drums({K: "x.....x.x.....x.", C: backbeat(), H: "xxxxxxxxxxxxxx.x", O: "........
 themes(["1.56..4..84..65.", "...5.......1....", "1.31.5-..64...56"])
 
 drummer("DRUM:TIGHT KIT", "80", 6, 0)
-bass("PATCH:SYNTH BASS", "SYNTH BASS", 0, 7, 0)
-chair3("PATCH:POLY SYNTH", "POLY SYNTH", "KEYS", "STAB", -12, 0)
+bass("PATCH:Synth bass, sampled", "SYNTH BASS", 0, 7, 0)
+chair3("PATCH:Poly synth", "POLY SYNTH", "KEYS", "STAB", -12, 0)
 lead("VOICE:WHISPER", "VOX", "SINGER", "VARY", "NONE", 3, 0)
 colour(0, "HARD", 50, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
 colour(1, "FUZZ", 50, 60, 0, 0, 0, "NONE", 0, "FREE", 0)

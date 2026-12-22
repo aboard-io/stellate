@@ -5,7 +5,12 @@
 //   ```spl staff      the same, opened on one view of it: roll, staff, scope
 //   ```repl           lines as they are typed at the REPL, a line an entry
 //   ```repl new       the same, from an empty song
+//   ```spl alone      a cell that hangs on nothing: a reference entry's example. It runs when RUN is pressed, not on sight
+//   ```result         what the example above it leaves, as the generator saw it (tools/manual)
 //   ``` anything else is text to read
+//
+// Prose, as docs/MANUAL-STANDARD.md sets it: a numbered step's indented line is its result; "> **Note:**", "> **Warning:**"
+// and "> **Tip:**" are boxes; "Table: words" above a table and "![words](img/x.png)" are its caption and a figure.
 //
 // A cell runs after the cells above it that it needs, and no others:
 //   - a name it uses (LET, DEF) comes from the nearest cell above that makes it
@@ -23,10 +28,10 @@ const hash = s => { let h = 5381; for (let i = 0; i < s.length; ++i) h = (Math.i
 
 // ---------------------------------------------------------------- the text
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-/** a link's address in the Studio: another document (acid.md#the-filter), a place in the Studio (#/...), or a web page; '' where it is none of them */
+/** a link's address in the Studio: another document (acid.md#the-filter, ref/functions.md#clamp), a place in the Studio (#/...), or a web page; '' where it is none of them */
 const link = (to, here) => {
   if (/^#\//.test(to) || /^https:\/\//.test(to)) return to;
-  const m = /^(?:([\w-]+)\.md)?(?:#([\w-]+))?$/.exec(to);
+  const m = /^(?:(?:\.\.\/|ref\/)?([\w-]+)\.md)?(?:#([\w-]+))?$/.exec(to);
   return m && (m[1] || m[2]) ? '#/docs/' + (m[1] || here) + (m[2] ? '/' + m[2] : '') : '';
 };
 /** a line of prose as HTML */
@@ -45,7 +50,7 @@ function read(text, here = '') {
   const doc = { title: '', about: '', group: '', order: 0, blocks, heads, cells };
   const html = h => blocks.push({ kind: 'html', html: h });
   const unique = id => { let k = id, n = 2; while (ids.has(k)) k = id + '-' + n++; ids.add(k); return k; };
-  let para = [];
+  let para = [], caption = '';
   const flush = () => { if (!para.length) return; const t = para.join(' '); para = []; if (!doc.about) doc.about = t.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*]/g, ''); html('<p>' + inline(t, here) + '</p>'); };
   for (let n = 0; n < lines.length; ++n) {
     const l = lines[n]; let m;
@@ -53,27 +58,33 @@ function read(text, here = '') {
       flush(); const body = [], first = n + 2;
       for (++n; n < lines.length && !/^```\s*$/.test(lines[n]); ++n) body.push(lines[n]);
       const src = body.join('\n'), words = m[2].trim().split(/\s+/).filter(Boolean);
+      if (m[1] === 'result') { html('<div class="doc-result"><span>Result</span><pre>' + esc(src) + '</pre></div>'); continue; }
       if (m[1] !== 'spl' && m[1] !== 'repl') { html('<pre>' + esc(src) + '</pre>'); continue; }
       const h = m[1] + '-' + hash(src), again = seen[h] = (seen[h] || 0) + 1, i = cells.length;
-      const cell = { i, lang: m[1], src, line: first, view: words.find(w => VIEWS.includes(w)) || '', fresh: words.includes('new'), id: unique('cell-' + (i + 1)), key: h + (again > 1 ? '.' + again : ''),
-        odd: words.filter(w => !VIEWS.includes(w) && !(w === 'new' && m[1] === 'repl')) };
+      const cell = { i, lang: m[1], src, line: first, view: words.find(w => VIEWS.includes(w)) || '', fresh: words.includes('new'), alone: words.includes('alone'), id: unique('cell-' + (i + 1)), key: h + (again > 1 ? '.' + again : ''),
+        odd: words.filter(w => !VIEWS.includes(w) && !(w === 'new' && m[1] === 'repl') && !(w === 'alone' && m[1] === 'spl')) };
       cells.push(cell); blocks.push({ kind: 'cell', cell });
     } else if ((m = /^<!--\s*(.*?)\s*-->$/.exec(l))) { const g = /^(.*?)\s+(\d+)$/.exec(m[1]); if (g && !doc.group) { doc.group = g[1]; doc.order = +g[2]; } }
-    else if ((m = /^(#{1,3})\s+(.*?)\s*$/.exec(l))) {
+    else if ((m = /^(#{1,4})\s+(.*?)\s*$/.exec(l))) {
       flush();
       if (m[1].length === 1 && !doc.title) { doc.title = m[2]; continue; }
       const h = { level: m[1].length, text: m[2], html: inline(m[2], here), id: unique(slug(m[2])) }; heads.push(h); blocks.push({ kind: 'head', ...h });
     } else if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
-      flush(); const ordered = /^\s*\d/.test(l), items = [];
-      for (; n < lines.length && lines[n].trim(); ++n) { const it = /^\s*(?:[-*]|\d+\.)\s+(.*)$/.exec(lines[n]); if (it) items.push(it[1]); else items[items.length - 1] += ' ' + lines[n].trim(); }
-      --n; const t = ordered ? 'ol' : 'ul'; html('<' + t + '>' + items.map(x => '<li>' + inline(x, here) + '</li>').join('') + '</' + t + '>');
+      flush(); const ordered = /^\s*\d/.test(l), items = [], after = [];
+      for (; n < lines.length && lines[n].trim(); ++n) { const it = /^\s*(?:[-*]|\d+\.)\s+(.*)$/.exec(lines[n]); if (it) items.push(it[1]); else if (ordered && /^\s{2,}/.test(lines[n])) { const k = items.length - 1; after[k] = (after[k] ? after[k] + ' ' : '') + lines[n].trim(); } else items[items.length - 1] += ' ' + lines[n].trim(); }
+      --n; const t = ordered ? 'ol' : 'ul'; html('<' + t + (after.length ? ' class="doc-steps-list"' : '') + '>' + items.map((x, k) => '<li>' + inline(x, here) + (after[k] ? '<span class="doc-step-result">' + inline(after[k], here) + '</span>' : '') + '</li>').join('') + '</' + t + '>');
     } else if (/^\|.*\|\s*$/.test(l) && /^\|[\s:|-]+\|\s*$/.test(lines[n + 1] || '')) {
       flush(); const row = s => s.trim().slice(1, -1).split('|').map(c => inline(c.trim(), here)), top = row(l), out = [];
       for (n += 2; n < lines.length && /^\|.*\|\s*$/.test(lines[n]); ++n) out.push('<tr>' + row(lines[n]).map(c => '<td>' + c + '</td>').join('') + '</tr>');
-      --n; html('<div class="doc-table"><table><thead><tr>' + top.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + out.join('') + '</tbody></table></div>');
+      --n; const named = caption; caption = ''; if (named) doc.tables = (doc.tables || 0) + 1;
+      html('<div class="doc-table"><table>' + (named ? '<caption>' + inline(named, here) + '</caption>' : '') + '<thead><tr>' + top.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + out.join('') + '</tbody></table></div>');
+    } else if ((m = /^Table: (.+)$/.exec(l)) && /^\|/.test(lines[n + 1] || lines[n + 2] || '')) { flush(); caption = m[1]; }
+    else if ((m = /^!\[([^\]]+)\]\((img\/[\w-]+\.png)\)$/.exec(l))) {
+      flush(); html('<figure class="doc-figure"><img src="docs/' + m[2] + '" alt="' + esc(m[1]) + '"><figcaption>' + inline(m[1], here) + '</figcaption></figure>');
     } else if (/^>\s?/.test(l)) {
       flush(); const q = []; for (; n < lines.length && /^>/.test(lines[n]); ++n) q.push(lines[n].replace(/^>\s?/, '')); --n;
-      html('<blockquote>' + inline(q.join(' '), here) + '</blockquote>');
+      const box = /^\*\*(Note|Warning|Tip):\*\*\s*(.*)$/.exec(q.join(' '));
+      html(box ? '<div class="doc-note doc-note-' + box[1].toLowerCase() + '" role="note"><b>' + box[1] + '</b><p>' + inline(box[2], here) + '</p></div>' : '<blockquote>' + inline(q.join(' '), here) + '</blockquote>');
     } else if (!l.trim()) flush(); else para.push(l.trim());
   }
   flush(); return doc;
@@ -137,7 +148,7 @@ function doing(defs, known = new Map()) {
 function plan(cells, parse, libs = () => new Map()) {
   const out = [], uses = []; let song = -1; const maker = {}; let known = new Map();
   for (const c of cells) {
-    const f = facts(c, parse); for (const l of f.libs) if (!uses.includes(l)) { uses.push(l); known = new Map([...known, ...libs(l)]); }
+    const f = facts(c, parse); if (c.alone) { out.push({ facts: f, changes: f.blocks.length > 0 || f.cmds.length > 0 || [...f.calls].some(n => f.libs.some(l => libs(l).get(n) === 'acts')), touches: true, starts: true, from: -1, names: {}, needs: [], libs: f.libs.slice() }); continue; } for (const l of f.libs) if (!uses.includes(l)) { uses.push(l); known = new Map([...known, ...libs(l)]); }
     known = doing(f.defs, known);
     const does = [...f.calls].map(n => known.get(n)), changes = f.blocks.length > 0 || f.cmds.length > 0 || does.includes('acts'), touches = changes || f.reads || does.includes('reads');
     const starts = changes && !!f.first && !f.blocks.some(b => !f.ok || b.line < cellLine(c, f)) && STARTS.includes(f.first.cmd);

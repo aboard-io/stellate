@@ -40,19 +40,19 @@ wren.patterns = [
   pattern_of("SAID AGAIN", birdsong(rows(tune, 0), "t8 / \\! ~ < - 3 ^! t6, >", 64)),
   pattern_of("A LITTLE", birdsong([[8, "A6", 4], [40, "D7", 4], [46, "B6", 2]], "3 /! t6", 64)),
 ]
-let thrush = {name: "THRUSH", mode: "MONO", role: "LEAD", sound: "Two in one throat", level: 100, pan: 34, sends: [26, 0, 44], follow: "OFF"}
+let thrush = {name: "THRUSH", mode: "MONO", role: "LEAD", sound: "Two-voice bird", level: 100, pan: 34, sends: [26, 0, 44], follow: "OFF"}
 thrush.patterns = [
   pattern_of("ANSWER", birdsong([[12, "A5", 4], [28, "F#5", 4], [44, "B5", 4], [58, "A5", 6]], "^ v / 3", 64)),
   pattern_of("UNDER", birdsong(rows(tune, -12), "- . ^ . v - . \\", 64)),
 ]
-let night = {name: "FAR BIRD", mode: "MONO", role: "OTHER", sound: "Night song", level: 48, pan: 60, sends: [0, 0, 70], follow: "OFF"}
+let night = {name: "FAR BIRD", mode: "MONO", role: "OTHER", sound: "Night bird", level: 48, pan: 60, sends: [0, 0, 70], follow: "OFF"}
 night.patterns = [{name: "SINGS", len: 64, notes: [[2, "D7", 20, 84], [36, "A6", 22, 78]]}]
 
 let cello = {name: "CELLO", mode: "MONO", role: "BASS", sound: "Bird on a cello", level: 84, sends: [0, 0, 24], follow: "OFF"}
 cello.patterns = [
   {name: "D A B G", len: 64, notes: [[0, "D3", 15, 96], [16, "A2", 15, 92], [32, "B2", 15, 94], [48, "G2", 8, 92], [56, "A2", 8, 96]]},
 ]
-let swarm = {name: "SWARM", mode: "POLY", role: "PAD", sound: "Swarm", level: 40, sends: [0, 0, 50], follow: "OFF"}
+let swarm = {name: "SWARM", mode: "POLY", role: "PAD", sound: "Insect swarm", level: 40, sends: [0, 0, 50], follow: "OFF"}
 swarm.patterns = [
   {name: "HELD", len: 64, notes: [
     [0, "D4", 32, 70], [0, "A4", 32, 62], [0, "F#4", 16, 60], [16, "E4", 16, 60], [32, "D4", 32, 70], [32, "B4", 16, 62],

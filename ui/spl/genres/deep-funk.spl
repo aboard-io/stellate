@@ -19,7 +19,7 @@ drums({K: "x..x......x.....", S: ".x..x..x.x..xx.x", H: "xxxxxxxxxxxxxxx.", O: "
 themes(["17...656.53533..", "..5...3...3...3.", "1.........1....1"])
 
 drummer("DRUM:DRUM KIT", "STD", 3, 0)
-bass("PATCH:FINGER BASS", "FINGER BASS", 0, 1, 0)
+bass("PATCH:Finger bass, sampled", "FINGER BASS", 0, 1, 0)
 chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 32, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "CLEAN", -7, 0)
 colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)

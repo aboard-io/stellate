@@ -193,7 +193,7 @@ function drawBandstand(x, y, w, h, sx, sw) {
 
       // draw each real song track as a draggable musician token (+ live Jam peer presence badges!)
       const jam = AA.jam, jamPeers = jam && jam.state.connected ? jam.peersList() : [];
-      const n = Math.min(8, M.song.tracks.length);
+      const n = M.song.tracks.length;
       /** @type {{ t: number, px: number, py: number, rad: number }[]} */ const players = [];
       for (let t = 0; t < n; ++t) {
         const tr = M.song.tracks[t], pos = api.stageCoord(t);
@@ -279,7 +279,7 @@ function drawBandstand(x, y, w, h, sx, sw) {
   const ey = y + sh + 8, eh = Math.max(120, h - sh - 8);
   const ep = K.Panel(sx, ey, sw, eh, 'ENSEMBLE', { own: 'mB', icon: 'vidStadium' });
   let yy = ep.y;
-  M.song.tracks.slice(0, 8).forEach((tr, t) => {
+  M.song.tracks.forEach((tr, t) => {
     if (yy + K.H > ep.y + ep.h) return;
     const en = tr.mute ? 0 : (bd.energy[t] != null ? bd.energy[t] : 2);
     const bw = ep.w - 64;

@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const B = require('../ui/stellate.js');
+const B = require('../ui/stellate.js'), { named } = require('../ui/library.js');
 const { genres } = require('../ui/genres.json');
 B.setGenres(genres);
 B.usePresets({ patches: require('../ui/presets/patches.json'), kits: require('../ui/presets/kits.json') });
@@ -15,11 +15,11 @@ assert.equal(B.genre('BOOGIEWOOGIE').scale, 'BLUES');
 assert.equal(B.genre('CARNATIC').tradition, 'CARNATIC');
 assert.equal(B.genre('VARNAM').tradition, 'CARNATIC');
 assert.equal(B.genre('KHYAL').tradition, 'HINDUSTANI');
-assert.equal(B.soundFor(B.genre('CARNATIC'), 2), 'SOLO VIOLIN');
+assert.equal(B.soundFor(B.genre('CARNATIC'), 2), 'Violin, sampled');
 assert.equal(B.castAmp(B.genre('BOSSA')), 'NYLON');
 assert.deepEqual(B.castRange(B.genre('JAZZ'), 3), [44, 75]);
 for (const name of ['PIANO SONATA', 'NOCTURNE', 'ETUDE'])
-  assert(B.castOf(name).sounds.slice(1).every(s => s === 'CONCERT GRAND'));
+  assert(B.castOf(name).sounds.slice(1).every(s => s === 'Layered grand, sampled'));
 const expected = { GAMELAN: 'PELOG', VARNAM: 'PENTA MAJOR', GUQIN: 'PENTA MAJOR',
   TAQSIM: 'HIJAZ', KHYAL: 'LYDIAN', DASTGAH: 'SHUR', TASNIF: 'HOMAYUN', KRITI: 'MAJOR' };
 let checked = 0;
@@ -33,7 +33,7 @@ for (const { name } of genres) {
     assert.equal(song.band.lift, null, name);
     for (const m of [1, 2, 3]) {
       const track = song.tracks[song.band.members[m]];
-      assert.equal(track.patch.name, B.soundFor(g, m), name);
+      assert.equal(track.patch.name, named(B.presets().patches, B.soundFor(g, m)).name, name);
       const notes = track.patterns.flatMap(p => p.notes);
       assert(notes.length && notes.every(x => pitches.includes((x.n - song.key + 120) % 12)), name + ' part ' + m + ' seed ' + seed);
     }

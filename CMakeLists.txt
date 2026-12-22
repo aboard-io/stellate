@@ -24,7 +24,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Glottis.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Mangles.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
-  src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp src/stellate88/Bbd.cpp src/stellate88/Spatial.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
+  src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp src/stellate88/Bbd.cpp src/stellate88/Spatial.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
   src/stellate88/Prof.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Reverb.cpp src/stellate88/Remix.cpp src/stellate88/Eq.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartEq.cpp src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp
   src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/FmVoice.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
   src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Tonewheel.cpp src/stellate88/Organ.cpp # (WIND: docs/WIND.md)
@@ -353,10 +353,10 @@ endforeach()
 
 # The ISD-88 measured (spec section 12): aliasing, THD, filters, CPU per voice and per song, voice spread, preset
 # loudness. Not a test (it times things): run it before and after a change to the voice and compare the M lines.
-add_executable(s88survey tests/s88survey.cpp) # (docs/ENGINE-MODERN.md's numbers)
-target_link_libraries(s88survey PRIVATE s88_engine)
-target_compile_definitions(s88survey PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
-target_compile_options(s88survey PRIVATE -O2)
+add_executable(s88figures tests/s88survey.cpp) # (docs/ENGINE-MODERN.md's numbers)
+target_link_libraries(s88figures PRIVATE s88_engine)
+target_compile_definitions(s88figures PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
+target_compile_options(s88figures PRIVATE -O2)
 add_executable(s88measure tests/s88measure.cpp)
 target_link_libraries(s88measure PRIVATE s88_engine)
 target_compile_definitions(s88measure PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
@@ -459,6 +459,9 @@ endforeach()
 # MXA-88's leveller: presets to a common loudness, the demo songs balanced (build/s88level presets|songs [ui] [--write])
 add_executable(s88level tools/level_presets.cpp)
 target_link_libraries(s88level PRIVATE s88_engine)
+# The library's sounds in numbers: loudness, pitch, tone, cost (build/s88survey; tools/library.js reads what it prints)
+add_executable(s88survey tools/preset_survey.cpp)
+target_link_libraries(s88survey PRIVATE s88_engine)
 add_test(NAME s88levels COMMAND s88level presets ${CMAKE_SOURCE_DIR}/ui --check)
 
 # The ISD-88's budget against the demo songs (section 22): peak slots, time over the pool, notes taken (build/s88budget [ui] [songs])
@@ -584,6 +587,9 @@ add_test(NAME s88midiout COMMAND s88midiout WORKING_DIRECTORY ${CMAKE_BINARY_DIR
 add_executable(s88audio tests/s88audio.cpp)
 target_link_libraries(s88audio PRIVATE s88_engine)
 add_test(NAME s88audio COMMAND s88audio WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+add_executable(s88clips tests/s88clips.cpp)
+target_link_libraries(s88clips PRIVATE s88_engine)
+add_test(NAME s88clips COMMAND s88clips WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 # the tempo curve: notes on its integral whatever the blocks, each pass alike, PLAY from a bar, clips, takes, the host
 add_executable(s88tempo tests/s88tempo.cpp)
 target_link_libraries(s88tempo PRIVATE s88_engine)

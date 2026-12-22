@@ -1129,7 +1129,7 @@ module.exports = (H, assert) => {
       const song = await A.bandMake(name, 3);
       assert.strictEqual(song.band.form.length, 20);
       const guests = song.band.added.map(a => song.tracks[a.track]);
-      assert.deepStrictEqual(guests.map(t => [t.name, t.sound]), [['BELLS', 'FM BELL'], ['CHOIR', 'CHOIR 1']]);
+      assert.deepStrictEqual(guests.map(t => [t.name, t.sound]), [['BELLS', 'FM bell'], ['CHOIR', 'Alto, sung']]);
       const guestAt = (bar, i) => window.S88Edits.sceneOf(song, song.band.units.findIndex(u => u.start === bar)).pats[song.band.added[i].track];
       assert.strictEqual(guestAt(36, 0), -1);
       assert(guestAt(40, 0) >= 0);
@@ -1161,7 +1161,7 @@ module.exports = (H, assert) => {
   };
   T['design: eight musicians play independent parts and the four role switches govern their families'] = async () => {
     const b = L.band(), g = b.genre('SYNTHPOP');
-    const list = ['{name:"RIM", role:"DRUMS", sound:"CLUB"}', '{name:"LOW", role:"BASS", theme:"1-------5-------"}', '{name:"AIR", role:"KEYS", sound:"HARP"}', '{name:"HIGH", role:"LEAD", sound:"FM BELL"}'];
+    const list = ['{name:"RIM", role:"DRUMS", sound:"Club kit"}', '{name:"LOW", role:"BASS", theme:"1-------5-------"}', '{name:"AIR", role:"KEYS", sound:"Harp, sampled"}', '{name:"HIGH", role:"LEAD", sound:"FM bell"}'];
     const read = parts => A.genreRules({ ...g, code: 'def players()\n return [' + parts.join(',') + ']\nend' }, 27);
     const record = { ...g, code: 'def players()\n return [' + list.join(',') + ']\nend' };
     const preview = A.band.lineup(record), seed = U.band.seed;

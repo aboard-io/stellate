@@ -90,7 +90,7 @@ function checkOrder(w, o) { if (o != null && !(Array.isArray(o) && o.length === 
 
 // presets
 const patches = J('presets/patches.json');
-if (patches[0].name !== 'INIT') err('patches', 'INIT is not first');
+if (patches[0].name !== 'Init') err('patches', 'Init is not first');
 const names = new Set(); patches.forEach(p => { if (names.has(p.name)) err('patches', 'two called ' + p.name); names.add(p.name); checkPatch('patch ' + p.name, p.patch); });
 // the factory programming (docs/STELLATE88.md section 36; now in the presets' scripts, ui/spl/presets): a pitched patch answers velocity in its
 // timbre, not only its level (a VELOCITY route, or a modulator that follows velocity); a lead, pad, strings, brass or
@@ -115,8 +115,8 @@ function programming(e) {
   const timbre = d => !['PITCH', 'BEND', 'VOICE PAN', 'VOICE VOLUME', 'PATCH LEVEL'].includes(dstName(d));
   const env = (p.filter > 0 && p.fenv) || routes.some(r => srcIs(r, 'MOD ENV') && timbre(r.dst)) || mods.some(x => x.o.env.s < 100 || x.o.env.a >= 10) || fmv.length > 0;
   if (!vel && !flat.vel) err(w, 'no velocity response (a VELOCITY route or a modulator with vel; or flat.vel and why)');
-  if (['LEAD', 'PAD', 'STRINGS', 'BRASS', 'VOX'].includes(e.cat) && !wheel && !flat.wheel) err(w, 'a ' + e.cat + ' with no MOD WHEEL route (or flat.wheel and why)');
-  if (['LEAD', 'BRASS', 'PLUCK'].includes(e.cat) && !env && !flat.env) err(w, 'a ' + e.cat + ' with no filter or brightness envelope (or flat.env and why)');
+  if ((['Strings', 'Brass', 'Woodwind', 'Voice'].includes(e.cat) || ['Lead', 'Pad'].includes(e.group)) && !wheel && !flat.wheel) err(w, e.cat + ', ' + e.group + ', with no MOD WHEEL route (or flat.wheel and why)');
+  if ((e.cat === 'Brass' || ['Lead', 'Pluck and stab', 'Lutes', 'Harps and zithers'].includes(e.group)) && !env && !flat.env) err(w, e.cat + ', ' + e.group + ', with no filter or brightness envelope (or flat.env and why)');
 }
 patches.forEach(programming);
 const kits = J('presets/kits.json');

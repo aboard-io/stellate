@@ -20,7 +20,7 @@ themes(["1....5.11.5..11.", "..1.............", "52...1.23..2..33"])
 
 drummer("DRUM:PERC KIT", "PERC", -4, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 10, 0)
-chair3("PATCH:BANJO", "BANJO", "GUITAR", "LINE", -2, 0)
+chair3("PATCH:Banjo, sampled", "BANJO", "GUITAR", "LINE", -2, 0)
 lead("ANALOG:VIOLIN", "FIDDLE", "HORN", "LONG", "NONE", -13, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)

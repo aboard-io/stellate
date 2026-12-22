@@ -1,33 +1,27 @@
 {
  "patches": [
   "init",
-  "bass",
-  "lead",
-  "pad",
   "keys",
-  "pluck",
   "guitar",
-  "brass",
+  "bass",
   "strings",
-  "organ",
-  "bell",
-  "vox",
-  "fx",
+  "brass",
+  "woodwind",
+  "voice",
+  "mallets",
+  "synth",
   "texture",
-  "s84",
   "chip",
   "six-op",
   "four-op",
-  "built",
-  "struck", "winds", "wild", "wild-joined"
+  "built", "wild", "wild-joined"
  ],
  "kits": [
   "init",
-  "analog",
-  "sampled",
-  "chip",
-  "gm-set",
-  "modeled"
+  "acoustic",
+  "electronic",
+  "percussion",
+  "chip"
  ],
  "fx": [
   "fx"
@@ -46,5 +40,20 @@
  ],
  "ops": [
   "kinds"
+ ],
+ "programs": [
+  "programs"
+ ],
+ "models": [
+  "models"
+ ],
+ "gm": [
+  "gm"
+ ],
+ "drones": [
+  "drones"
+ ],
+ "recipes": [
+  "recipes"
  ]
 }

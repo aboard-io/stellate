@@ -1,0 +1,310 @@
+{
+ "items": {
+  "OUT": {
+   "about": "Ends the design and gives the note that comes out. An input that is not wired leaves that part of the note as it came.",
+   "notes": "A pitch outside 0 to 127, or a velocity of 0, removes the note",
+   "see": [
+    "note:MAKE",
+    "note:COPY",
+    "words-mangle"
+   ]
+  },
+  "MAKE": {
+   "about": "Makes a new note on this step, in a design that writes its own notes.",
+   "notes": "A pitch outside 0 to 127, or a velocity of 0, leaves the step empty",
+   "see": [
+    "note:OUT",
+    "note:INDEX",
+    "words-mangle"
+   ]
+  },
+  "NOTE": {
+   "about": "Gives the pitch of the note. On a drum track it is the pad.",
+   "see": [
+    "note:VELOCITY",
+    "note:SNAP",
+    "note:OUT"
+   ]
+  },
+  "VELOCITY": {
+   "about": "Gives the velocity of the note, from 1 to 127.",
+   "see": [
+    "note:ACCENT",
+    "note:FADE",
+    "note:OUT"
+   ]
+  },
+  "START": {
+   "about": "Gives where the note starts in the bar, in twelfths of a step.",
+   "see": [
+    "note:LENGTH",
+    "note:STEPS",
+    "note:MOD"
+   ]
+  },
+  "LENGTH": {
+   "about": "Gives the length of the note, in twelfths of a step.",
+   "see": [
+    "note:START",
+    "note:OUT"
+   ]
+  },
+  "INDEX": {
+   "about": "Gives which note of the bar this is, counted from 0. In a design that makes notes it is the step.",
+   "see": [
+    "note:COUNT",
+    "note:DICE",
+    "note:MAKE"
+   ]
+  },
+  "COUNT": {
+   "about": "Gives how many notes the bar has. In a design that makes notes it is the number of steps.",
+   "see": [
+    "note:INDEX",
+    "note:STEPS"
+   ]
+  },
+  "ACCENT": {
+   "about": "Gives 1 for an accented note and 0 for any other.",
+   "see": [
+    "note:VELOCITY",
+    "note:PICK"
+   ]
+  },
+  "COPY": {
+   "about": "Gives which copy of the note this is, counted from 0. The **copies** input of the last node sets how many there are.",
+   "see": [
+    "note:OUT",
+    "note:FADE",
+    "note:MULT"
+   ]
+  },
+  "BAR": {
+   "about": "Gives the number of the bar, counted from the start. With **MOD** it makes a change every few bars.",
+   "see": [
+    "note:MOD",
+    "note:STEPS",
+    "note:DICE"
+   ]
+  },
+  "STEPS": {
+   "about": "Gives the number of steps in the bar.",
+   "see": [
+    "note:COUNT",
+    "note:START"
+   ]
+  },
+  "ROOT": {
+   "about": "Gives the root of the chord at that place, from 0 for C to 11 for B.",
+   "see": [
+    "note:TONE",
+    "note:DEGREES"
+   ]
+  },
+  "SETTING": {
+   "about": "Gives one of the four settings of the mangle, from 0 to 127.",
+   "params": {
+    "k": "Sets which setting it is, counted from 0."
+   },
+   "see": [
+    "note:NUMBER",
+    "mangles:USER"
+   ]
+  },
+  "NUMBER": {
+   "about": "Gives a number that does not change.",
+   "params": {
+    "v": "Sets the number."
+   },
+   "see": [
+    "note:SETTING",
+    "note:ADD"
+   ]
+  },
+  "ADD": {
+   "about": "Adds two numbers. A pitch plus 12 is an octave higher.",
+   "see": [
+    "note:SUB",
+    "note:DEGREES"
+   ]
+  },
+  "SUB": {
+   "about": "Takes the second number away from the first.",
+   "see": [
+    "note:ADD",
+    "note:ABS"
+   ]
+  },
+  "MULT": {
+   "about": "Multiplies two numbers.",
+   "see": [
+    "note:DIV",
+    "note:FADE"
+   ]
+  },
+  "DIV": {
+   "about": "Divides the first number by the second and drops the fraction. A division by 0 gives 0.",
+   "see": [
+    "note:MULT",
+    "note:MOD"
+   ]
+  },
+  "MOD": {
+   "about": "Gives what is left when the first number is divided by the second. A pitch with **b** at 12 gives the note name without its octave.",
+   "see": [
+    "note:DIV",
+    "note:SAME"
+   ]
+  },
+  "MIN": {
+   "about": "Gives the smaller of two numbers.",
+   "see": [
+    "note:MAX",
+    "note:PICK"
+   ]
+  },
+  "MAX": {
+   "about": "Gives the larger of two numbers.",
+   "see": [
+    "note:MIN",
+    "note:PICK"
+   ]
+  },
+  "ABS": {
+   "about": "Gives the number without its sign.",
+   "see": [
+    "note:SUB",
+    "note:MAX"
+   ]
+  },
+  "DIGIT": {
+   "about": "Gives one digit of a number, so that one number holds a row of values from 0 to 9.",
+   "params": {
+    "a": "Sets the number that is read.",
+    "b": "Sets which digit it is, with 0 for the ones."
+   },
+   "see": [
+    "note:MOD",
+    "note:INDEX"
+   ]
+  },
+  "LESS": {
+   "about": "Gives 1 when the first number is below the second, and 0 if not.",
+   "see": [
+    "note:SAME",
+    "note:PICK",
+    "note:DICE"
+   ]
+  },
+  "SAME": {
+   "about": "Gives 1 when the two numbers are equal, and 0 if not.",
+   "see": [
+    "note:LESS",
+    "note:PICK"
+   ]
+  },
+  "PICK": {
+   "about": "Chooses between two numbers. It gives **a** when **if** is not 0, and **b** when it is.",
+   "params": {
+    "if": "Sets the test when nothing is wired to it."
+   },
+   "see": [
+    "note:LESS",
+    "note:SAME"
+   ]
+  },
+  "AND": {
+   "about": "Gives the bits that both numbers have. For numbers that are 0 or 1 it means both.",
+   "see": [
+    "note:OR",
+    "note:XOR"
+   ]
+  },
+  "OR": {
+   "about": "Gives the bits that either number has. For numbers that are 0 or 1 it means at least one.",
+   "see": [
+    "note:AND",
+    "note:XOR"
+   ]
+  },
+  "XOR": {
+   "about": "Gives the bits that only one of the numbers has.",
+   "see": [
+    "note:AND",
+    "note:OR"
+   ]
+  },
+  "SHIFT": {
+   "about": "Moves the bits of a number, which doubles or halves it for each place.",
+   "params": {
+    "n": "Sets how many places. Above 0 is to the left, and below 0 is to the right."
+   },
+   "see": [
+    "note:MULT",
+    "note:DIV"
+   ]
+  },
+  "DICE": {
+   "about": "Gives a random number from 0 to 99. The same inputs in the same bar give the same number, so the bar plays the same each time.",
+   "see": [
+    "note:LESS",
+    "note:INDEX",
+    "note:BAR"
+   ]
+  },
+  "SNAP": {
+   "about": "Moves a pitch to the nearest note in the scale of the song. Between two notes at the same distance it goes down.",
+   "see": [
+    "note:DEGREES",
+    "note:TONE",
+    "mangles:SCALE"
+   ]
+  },
+  "DEGREES": {
+   "about": "Moves a pitch by steps of the scale.",
+   "params": {
+    "a": "Sets the pitch when nothing is wired to it.",
+    "b": "Sets how many steps, below 0 for down."
+   },
+   "see": [
+    "note:SNAP",
+    "note:TONE",
+    "mangles:HARMONY"
+   ]
+  },
+  "TONE": {
+   "about": "Gives a tone of the chord at or above a pitch.",
+   "params": {
+    "a": "Sets the pitch it starts from.",
+    "b": "Sets which tone, with 0 for the root and the others in order above it."
+   },
+   "see": [
+    "note:ROOT",
+    "note:DEGREES",
+    "mangles:CHORD"
+   ]
+  },
+  "FADE": {
+   "about": "Gives 1000 made softer by a percentage, a number of times over. Multiply a velocity by it and divide by 1000 to fade a row of copies.",
+   "params": {
+    "a": "Sets how much softer each time, in percent.",
+    "b": "Sets how many times."
+   },
+   "see": [
+    "note:COPY",
+    "note:MULT",
+    "mangles:ECHO"
+   ]
+  }
+ },
+ "about": "Lists the nodes of a mangle design, the boxes you wire together to rewrite or make notes.",
+ "intro": "A design runs once for each note of the bar, or once for each step when it ends in **MAKE**. Numbers are whole, and time is counted in twelfths of a step. Every node here has a word with the same work in the text form of a mangle.",
+ "params": {
+  "a": "Sets the first number when nothing is wired to it.",
+  "b": "Sets the second number when nothing is wired to it."
+ },
+ "guide": [
+  "mangles",
+  "generative"
+ ]
+}

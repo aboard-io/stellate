@@ -12,6 +12,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace fz {
 
@@ -48,6 +49,19 @@ inline s88::Studio& studio(int block = 256) {
         return s;
     }();
     return *st;
+}
+
+// the takes a song's clips play: 1 stereo at the engine's rate over two parts, 2 at 44.1 kHz, 3 only a few frames
+// (put back if the song before let them go)
+inline void takes(s88::Studio& st) {
+    const struct { int id, rate; size_t n; } want[] = { { 1, 48000, 70000 }, { 2, 44100, 30000 }, { 3, 96000, 5 } };
+    for (const auto& w : want) {
+        if (st.media().find(w.id) != nullptr) continue;
+        std::vector<float> x(w.n * 2);
+        for (size_t i = 0; i < w.n; ++i) { const double e = std::exp(-double(i % 6000) / 900); x[i * 2] = float(0.7 * e * std::sin(double(i) * 0.03)); x[i * 2 + 1] = float(-0.5 * e * std::sin(double(i) * 0.011)); }
+        s88::Json m = s88::Json::object(); m.set("name", "FUZZ"); m.set("bpm", 120.0); m.set("rate", double(w.rate));
+        if (st.takePut(w.id, m, x.data(), w.n) != w.id) { std::fprintf(stderr, "take %d not put in\n", w.id); std::abort(); }
+    }
 }
 
 // a block out of the engine must be finite and in bounds (the limiter holds the master under 1)

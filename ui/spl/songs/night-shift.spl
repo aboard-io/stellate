@@ -23,7 +23,7 @@ gears.patterns = [
     [32, "A#1", 6, 112], [38, "A#1", 6, 98], [44, "D2", 4, 106], [48, "C2", 6, 110], [54, "C2", 6, 98], [60, "E2", 4, 110],
   ]},
 ]
-let press = {name: "PRESS", mode: "MONO", role: "DRUMS", sound: "Press line", level: 70, sends: [0, 10, 0], follow: "OFF"}
+let press = {name: "PRESS", mode: "MONO", role: "DRUMS", sound: "Stamping press", level: 70, sends: [0, 10, 0], follow: "OFF"}
 press.patterns = [{name: "ON THE BEAT", len: 64, notes: [[0, "D3", 64, 112]]}]
 let steam = {name: "STEAM", mode: "MONO", role: "OTHER", sound: "Steam engine", level: 58, pan: -30, sends: [0, 0, 18], follow: "OFF"}
 steam.patterns = [{name: "BREATH", len: 64, notes: [[0, "D3", 64, 92]]}]

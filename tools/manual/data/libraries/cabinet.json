@@ -1,0 +1,189 @@
+{
+ "about": "The cabinet library adds the numbered modules of a large studio modular. This page holds its oscillators, noise, keyboard, ribbon and envelopes.",
+ "intro": "The library brings the rest of the cabinet with it: [filters and the amplifier](lib-cabinet-filters.md), [mixers and routing](lib-cabinet-control.md) and [sequencers](lib-cabinet-sequence.md). It brings [east](lib-east.md) and [racks](lib-racks.md) too, so one `use \"cabinet\"` is enough. To get a whole cabinet at once, use [cabinet-systems](lib-cabinet-systems.md).\n\nEvery oscillator already follows the key. A pitch is a multiple of the note, and an input named FREQ counts in octaves away from it. A trigger is a gate: 1 while on, and 0 while off.",
+ "guide": [
+  "racks",
+  "racks#cabinet"
+ ],
+ "functions": {
+  "drift921": {
+   "about": "Adds the wander of an old oscillator to a module of your own: a small offset for each note, and a slow drift while it holds.",
+   "params": {
+    "m": "(map) The module that `module` returned",
+    "cents": "(number) The furthest it goes to each side, in cents. -1 leaves the amount to a cable"
+   },
+   "returns": "(string) The id of the node that gives the drift, in octaves. Wire it to the pitch input of an oscillator",
+   "example": "use \"cabinet\"\nlet r = rack(\"OLD OSC\")\nlet m = module(r, \"OLD OSC\")\nlet osc = node(m, \"osc\", \"VCO\", {}, {saw: \"SAW\"}, {})\nset(osc, \"hz\", 1)\nwire(drift921(m, 6), osc, 1)\npatch(jack(osc, 0), r.out)",
+   "see": [
+    "cabinet:vco921",
+    "cabinet-systems:cabdrift"
+   ]
+  },
+  "vco921": {
+   "about": "Adds an oscillator of its own, with four waves and five inputs.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "tune": "(number) Its pitch as a multiple of the note: 1 is the note, 2 an octave up, 0.5 an octave down"
+   },
+   "returns": "(map) A map of jacks: inputs `freq1` and `freq2` in octaves, `linfm`, `sync` and `width`, and outputs `sine`, `tri`, `saw` and `pulse`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"921\")\nlet osc = vco921(r, \"VCO\", 1)\nlet slow = lfo901(r, \"LFO\", 0.5)\nlet less = attenuators995(r, \"LESS\")\npatch(slow.tri, less.in1)\npatch(less.out1, osc.width)\npatch(osc.pulse, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet:driver921a",
+    "east:oscillator"
+   ],
+   "notes": "Knobs: RANGE, FREQUENCY in octaves, WIDTH, FM DEPTH and DRIFT in cents."
+  },
+  "driver921a": {
+   "about": "Adds a driver: one pitch and one pulse width for a whole bank of oscillators.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `freq1` and `freq2` in octaves and `width`, and outputs `freqout` and `widthout`. The entry `drift` is the id of the node that sets the drift, in cents",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"BANK OF TWO\")\nlet drv = driver921a(r, \"DRIVER\")\nlet a = bank921b(r, \"OSC 1\", drv, 1)\nlet b = bank921b(r, \"OSC 2\", drv, 1.5)\nlet mix = mixercp3(r, \"MIX\")\nset(drv.drift, \"v\", 5)\npatch(a.saw, mix.in1)\npatch(b.saw, mix.in2)\npatch(mix.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet:bank921b",
+    "cabinet:osc921b"
+   ],
+   "notes": "DRIFT starts at 2 cents. Each oscillator of the bank wanders its own way."
+  },
+  "osc921b": {
+   "about": "Adds an oscillator that takes its pitch and pulse width from a driver. It comes without the cables.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "tune": "(number) Its pitch as a multiple of the note: 1 is the note, 2 an octave up, 0.5 an octave down"
+   },
+   "returns": "(map) A map of jacks: inputs `freqin`, `widthin`, `linfm` and `sync`, and outputs `sine`, `tri`, `saw` and `pulse`. The entry `drift` is the id of its drift node",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"BY HAND\")\nlet drv = driver921a(r, \"DRIVER\")\nlet osc = osc921b(r, \"OSC\", 1)\npatch(drv.freqout, osc.freqin)\npatch(drv.widthout, osc.widthin)\npatch(osc.pulse, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet:bank921b",
+    "cabinet:driver921a"
+   ],
+   "notes": "Use `bank921b` to have the cables put in."
+  },
+  "bank921b": {
+   "about": "Adds an oscillator to the bank of a driver, with its cables in place.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "d": "(map) The driver that `driver921a` returned",
+    "tune": "(number) Its pitch as a multiple of the note: 1 is the note, 2 an octave up, 0.5 an octave down"
+   },
+   "returns": "(map) A map of jacks: the same as `osc921b` returns",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"THREE OCTAVES\")\nlet drv = driver921a(r, \"DRIVER\")\nlet low = bank921b(r, \"OSC 1\", drv, 0.5)\nlet high = bank921b(r, \"OSC 2\", drv, 2)\nlet mix = mixercp3(r, \"MIX\")\npatch(low.pulse, mix.in1)\npatch(high.tri, mix.in2)\npatch(mix.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet:driver921a",
+    "cabinet:osc921b"
+   ]
+  },
+  "lfo901": {
+   "about": "Adds a slow oscillator at a speed in hertz, with four waves. Its swing is full, so put an attenuator after it.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "rate": "(number) Cycles in a second"
+   },
+   "returns": "(map) A map of jacks: inputs `ratecv` in octaves and `reset`, which starts the cycle again, and outputs `sine`, `tri`, `saw` and `pulse`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"SLOW FILTER\")\nlet osc = vco921(r, \"VCO\", 1)\nlet lp = lowpass904a(r, \"LOW PASS\")\nlet slow = lfo901(r, \"LFO\", 0.3)\npatch(osc.saw, lp.input)\npatch(slow.sine, lp.cv2)\npatch(lp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "east:lfo2",
+    "cabinet-control:attenuators995"
+   ]
+  },
+  "noise903a": {
+   "about": "Adds white noise and pink noise. Pink falls by 3 dB an octave and sounds even to the ear.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: outputs `white` and `pink`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"SURF\")\nlet sea = noise903a(r, \"NOISE\")\nlet swell = envelope911(r, \"ENV\", 900, 600, 0.5, 900)\nlet amp1 = vca902(r, \"VCA\")\npatch(sea.pink, amp1.in1)\npatch(swell.out, amp1.cv1)\npatch(amp1.out, r.out)\nplay(r, 300)",
+   "see": [
+    "east:noisesource",
+    "cabinet-filters:filterbank914"
+   ]
+  },
+  "keyboard951": {
+   "about": "Adds the gate of the key, and a control that transposes.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: outputs `pitch`, which carries the TRANSPOSE knob in octaves, and `gate`, 1 while the key is held",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"HELD\")\nlet keyb = keyboard951(r, \"KEYBOARD\")\nlet osc = vco921(r, \"VCO\", 1)\nlet amp1 = vca902(r, \"VCA\")\npatch(osc.tri, amp1.in1)\npatch(keyb.gate, amp1.cv1)\npatch(amp1.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet:ribbon956",
+    "cabinet:envelope911"
+   ],
+   "notes": "The oscillators follow the key without it."
+  },
+  "ribbon956": {
+   "about": "Adds a ribbon that bends the pitch. The ribbon is one of the four knobs of the voice.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "k": "(whole number) The knob, 0 to 3. 0 is the SHAPE knob of the operator"
+   },
+   "returns": "(map) A map of jacks: outputs `pitch` in octaves and `gate`, 1 while the key is held",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"SIREN\")\nlet rib = ribbon956(r, \"RIBBON\", 0)\nlet osc = vco921(r, \"VCO\", 1)\npatch(rib.pitch, osc.freq1)\npatch(osc.saw, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet:keyboard951",
+    "racks:panel"
+   ],
+   "notes": "The bottom of the knob leaves the pitch alone, and the top adds RANGE octaves, 1 at first."
+  },
+  "envelope911": {
+   "about": "Adds an envelope with three times and a held level. The key fires it, until a cable goes into its trigger.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "t1": "(number) The time up, in milliseconds",
+    "t2": "(number) The time down to the held level, in milliseconds",
+    "esus": "(number) The held level, 0 to 1",
+    "t3": "(number) The time down to nothing after the key lifts, in milliseconds"
+   },
+   "returns": "(map) A map of jacks: the input `trigger` and the output `out`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"BRASS\")\nlet osc = vco921(r, \"VCO\", 1)\nlet lp = lowpass904a(r, \"LOW PASS\")\nlet env1 = envelope911(r, \"ENV\", 60, 300, 0.6, 200)\npatch(osc.saw, lp.input)\npatch(env1.out, lp.cv1)\npatch(lp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "east:adsr",
+    "cabinet:trigdelay911a",
+    "cabinet-filters:vca902"
+   ],
+   "notes": "The knobs T1, T2 and T3 are in seconds, though the function takes milliseconds."
+  },
+  "trigdelay911a": {
+   "about": "Adds two triggers that arrive late, so that an envelope can wait before it opens.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "d1": "(number) The first delay, in seconds",
+    "d2": "(number) The second delay, in seconds"
+   },
+   "returns": "(map) A map of jacks: inputs `trig1` and `trig2`, which the key fires until they are cabled, and outputs `out1` and `out2`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"LATE FIFTH\")\nlet osc = vco921(r, \"VCO\", 1.5)\nlet late = trigdelay911a(r, \"DELAY\", 0.3, 0.6)\nlet env1 = envelope911(r, \"ENV\", 5, 200, 0.6, 100)\nlet amp1 = vca902(r, \"VCA\")\npatch(late.out1, env1.trigger)\npatch(osc.tri, amp1.in1)\npatch(env1.out, amp1.cv1)\npatch(amp1.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet:envelope911",
+    "cabinet-sequence:triggers993"
+   ],
+   "notes": "PARALLEL at 1 fires both from the first trigger. SERIES at 1 starts the second delay as the first ends."
+  },
+  "follower912": {
+   "about": "Follows the loudness of a signal as a control, and gives a gate while it is loud.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "response": "(number) How slowly it follows, in milliseconds",
+    "threshold": "(number) The level that turns the gate on, 0 to 1"
+   },
+   "returns": "(map) A map of jacks: the input `input`, and outputs `out`, the loudness, and `trigger`, the gate",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"AUTO WAH\")\nlet osc = vco921(r, \"VCO\", 1)\nlet hum = follower912(r, \"FOLLOWER\", 20, 0.1)\nlet lp = lowpass904a(r, \"LOW PASS\")\npatch(osc.pulse, hum.input)\npatch(osc.pulse, lp.input)\npatch(hum.out, lp.cv1)\npatch(lp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-control:interface961",
+    "west200-generators:detector208"
+   ],
+   "notes": "GAIN starts at 2."
+  }
+ }
+}

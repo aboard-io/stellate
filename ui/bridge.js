@@ -108,8 +108,8 @@
 //   audioImport(base64 of a file, name) -> id (-1: not a WAV or AIFF; the platform decodes it: the browser's decoder,
 //                                     JUCE's readers)   audioImportPcm(base64 float32 interleaved, rate, channels, name) -> id
 //   audioList() -> [{id, kind, name, frames, bytes, rate, bpm, used, loaded, pts, dims}]
-//   audioPeaks(id, from, to, cols) -> [lo, hi, ...]    audioPcm(id, from, to) -> base64 (16-bit; a take stereo)
-//   audioPut(id, {kind, name, bpm, pts, dims}, base64) -> id (0: a new id)    audioHash(id) -> FNV-1a of the bytes
+//   audioPeaks(id, from, to, cols) -> [lo, hi, ...]    audioPcm(id, from, to) -> base64 (a take: float32, stereo; a cube: 16-bit)
+//   audioPut(id, {name, bpm, rate, more, open} or {kind: 'CUBE', name, pts, dims}, base64) -> id (0: a new id)    audioHash(id) -> a hash of its sound
 //   audioEdit(id, op, from, to, {gain, effect, track, at}) -> the new take's id (-1 refused)    audioClipboard() -> frames
 //   audioRecord(t, inBar, outBar (-1: STOP), countBars) -> bool   audioRecStop()   audioGc(ids kept) -> how many went
 //   audioInput(on) -> bool             (the browser's microphone into the worklet; the plugin's input is the host's)
@@ -577,7 +577,7 @@ M.refreshTakes = refreshTakes;
 M.audioPeaks = (id, from, to, cols) => call('audioPeaks', id, from, to, cols);
 M.audioImport = (b64, name) => call('audioImport', b64, name || 'TAKE');
 M.audioEdit = (id, op, from, to, opts) => { M.flush(); return call('audioEdit', id, op, from, to, opts || {}); };
-M.audioRecord = (t, inBar, outBar, count) => { M.flush(); return call('audioRecord', t, inBar, outBar == null ? -1 : outBar, count == null ? 1 : count); };
+M.audioRecord = (t, inBar, outBar, count) => { M.flush(); return call('audioRecord', t, inBar, outBar == null ? -1 : outBar, count == null ? 1 : count); }; // (at the engine's rate, an hour at most, 44.12)
 M.audioRecStop = () => call('audioRecStop');
 M.audioInput = on => web ? call('audioInput', !!on) : Promise.resolve(true);
 M.audioGc = ids => call('audioGc', ids || []);
@@ -625,18 +625,27 @@ M.audioCubeTake = async (id, from, to, name) => { const c = await call('audioCub
 M.audioCubePicture = id => call('audioCubePicture', id);
 // ADD RESYNTH's analysis kept (spec 57.8): the sample group's, measured once by the engine, for the operator's `rs`
 M.resynthOf = group => call('resynthOf', group);
+// takes as a song's file carries them (44.12): a take's sound in pieces of 65536 frames, each its base64; a cube's whole.
+// M.mediaPuts(m): the audioPut calls that put one back, [meta, base64] each, in order, all under the id the first gives
 M.audioOut = async ids => {
   const out = [];
   for (const id of ids) {
-    const t = M.takes.find(x => x.id === id), pcm = await call('audioPcm', id); if (!t || !pcm) continue;
-    out.push(Object.assign({ id, kind: t.kind, name: t.name, pcm }, t.bpm ? { bpm: t.bpm } : {}, t.kind === 'CUBE' ? { pts: t.pts, dims: t.dims } : {}));
+    const t = M.takes.find(x => x.id === id); if (!t) continue;
+    if (t.kind === 'CUBE') { const pcm = await call('audioPcm', id); if (pcm) out.push({ id, kind: t.kind, name: t.name, pcm, pts: t.pts, dims: t.dims }); continue; }
+    const pcm = []; for (let f = 0; f < t.frames; f += 65536) pcm.push(await call('audioPcm', id, f, Math.min(t.frames, f + 65536)));
+    out.push({ id, kind: t.kind, name: t.name, bpm: t.bpm || 0, rate: t.rate, pcm });
   }
   return out;
 };
+M.mediaPuts = ({ id: _, pcm, ...meta }) => (Array.isArray(pcm) ? pcm.map((p, k) => [{ ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < pcm.length ? { open: 1 } : {}) }, p]) : [[meta, pcm]]);
 M.audioIn = async list => {
   /** @type {Record<number, number>} */
   const map = {};
-  for (const m of list || []) { if (!m || !m.pcm) continue; const id = await call('audioPut', 0, { kind: m.kind, name: m.name, bpm: m.bpm, pts: m.pts, dims: m.dims }, m.pcm); if (id > 0) map[m.id] = id; }
+  for (const m of list || []) {
+    if (!m || !m.pcm) continue;
+    let id = 0; for (const [meta, pcm] of M.mediaPuts(m)) if (id >= 0) id = await call('audioPut', id, meta, pcm);
+    if (id > 0) map[m.id] = id;
+  }
   await refreshTakes();
   return map;
 };
@@ -844,7 +853,7 @@ M.ready = (async () => {
   if (juce) B.done('audio', 'THE HOST' + (settings.sampleRate > 0 ? ', ' + (settings.sampleRate | 0) + ' HZ' : ''), { rate: settings.sampleRate | 0 });
   // the sound chips answered (the engine's settings): how many ISD-88s it holds, the DSP-88's effects, the MXA-88
   B.note('isd', 'ISD-88 x' + (settings.maxTracks || M.MAX_TRACKS), (M.OPTYPES.length - 1) + ' OPERATOR KINDS', { icon: 'bt:isd' });
-  B.note('dsp', 'DSP-88', (M.FX_TYPES.length - 1) + ' EFFECTS, ' + (M.INSERT_TYPES.length - 1) + ' INSERTS', { icon: 'bt:dsp' });
+  B.note('dsp', 'EFFECTS', (M.FX_TYPES.length - 1) + ' EFFECTS, ' + (M.INSERT_TYPES.length - 1) + ' INSERTS', { icon: 'bt:dsp' });
   B.note('mxa', 'MXA-88', 'MIX AND MASTER', { icon: 'bt:mxa' });
   T.mode = settings.mode; T.rec = settings.rec; T.metro = settings.metro; T.quant = settings.quant;
   if (settings.sampleRate) rate = settings.sampleRate;

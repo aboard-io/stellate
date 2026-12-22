@@ -20,7 +20,7 @@ themes(["56..51...5.656..", "..5.......6...3.", "3.65.3356-265353"])
 
 drummer("DRUM:DRUM KIT", "STD", -2, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 22, 0)
-chair3("PATCH:STRING SECTION", "STRING SECTION", "SYNTH", "STAB", 7, 0)
+chair3("PATCH:String section, sampled", "STRING SECTION", "SYNTH", "STAB", 7, 0)
 lead("FM6:TRUMPET", "TRUMPET", "HORN", "VARY", "NONE", 5, 1)
 colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)

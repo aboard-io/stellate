@@ -46,7 +46,7 @@ end
 bass.patterns = [low("F", [29, 29, 29, 29]), low("MOVE", [29, 29, 32, 27])]
 
 # the hook: one "yeah", played as a sampler would play it, the throat going up with the key
-let hook = {name: "YEAH", mode: "MONO", role: "LEAD", sound: "Yeah, short", level: 78, pan: 0, sends: [34, 18, 0], follow: "OFF"}
+let hook = {name: "YEAH", mode: "MONO", role: "LEAD", sound: "Short yeah", level: 78, pan: 0, sends: [34, 18, 0], follow: "OFF"}
 hook.patterns = [
   {name: "ONE", len: 64, notes: [[0, "F3", 3, 118], [6, "F3", 2, 104], [38, "D#3", 2, 104], [48, "F3", 4, 118]]},
   {name: "HOOK", len: 64, notes: [
@@ -63,19 +63,19 @@ hook.patterns = [
 ]
 
 # a gang of twelve on the off-beats, and twice as a call
-let gang = {name: "GANG", mode: "MONO", role: "OTHER", sound: "Hey, gang", level: 58, pan: 0, sends: [0, 22, 14], follow: "OFF"}
+let gang = {name: "GANG", mode: "MONO", role: "OTHER", sound: "Gang hey", level: 58, pan: 0, sends: [0, 22, 14], follow: "OFF"}
 gang.patterns = [
   {name: "OFF BEAT", len: 32, notes: [[4, "F3", 2, 108], [12, "F3", 2, 112], [20, "F3", 2, 108], [28, "F3", 2, 116], [30, "C4", 1.5, 116]]},
   {name: "CALL", len: 32, notes: [[0, "F3", 3, 118], [16, "G#3", 3, 118], [24, "C4", 3, 120]]},
 ]
 
-let crowd = {name: "CROWD", mode: "POLY", role: "PAD", sound: "Crowd, loose", level: 56, sends: [0, 0, 26], follow: "OFF",
+let crowd = {name: "CROWD", mode: "POLY", role: "PAD", sound: "Loose crowd", level: 56, sends: [0, 0, 26], follow: "OFF",
   inserts: [{type: "COMPRESSOR", p: [70, 80, 20, 45], steps: 65535, mix: 100, on: 1, key: 0}]}
 crowd.patterns = [
   {name: "FAR", len: 64, notes: [[0, "F3", 64, 74]]},
   {name: "NEAR", len: 64, notes: [[0, "F3", 64, 118]]},
 ]
-let chanting = {name: "CHANT", mode: "MONO", role: "PAD", sound: "Crowd, chanting", level: 42, sends: [0, 0, 22], follow: "OFF"}
+let chanting = {name: "CHANT", mode: "MONO", role: "PAD", sound: "Chanting crowd", level: 42, sends: [0, 0, 22], follow: "OFF"}
 chanting.patterns = [{name: "HEY", len: 64, notes: [[0, "F3", 32, 112], [32, "G#3", 16, 114], [48, "D#3", 16, 118]]}]
 
 # the machines: a press where the clap would be, and a motor for the riser
@@ -83,7 +83,7 @@ let press = {name: "PRESS", mode: "MONO", role: "OTHER", sound: "Press hit", lev
 press.patterns = [
   {name: "TWO AND FOUR", len: 32, notes: [[4, "F3", 3, 112], [12, "F3", 3, 116], [20, "F3", 3, 112], [27, "C4", 1, 96], [28, "F3", 3, 118]]},
 ]
-let motor = {name: "MOTOR", mode: "MONO", role: "OTHER", sound: "Motor, spinning up", level: 28, sends: [0, 0, 20], follow: "OFF"}
+let motor = {name: "MOTOR", mode: "MONO", role: "OTHER", sound: "Rising motor", level: 28, sends: [0, 0, 20], follow: "OFF"}
 motor.patterns = [{name: "UP", len: 64, notes: [[0, "F3", 62, 112]]}]
 
 # ---- scenes: the pattern each track plays (-1 a rest): drums, bass, hook, gang, crowd, chant, press, motor

@@ -2,11 +2,14 @@
 // the screen into a view and puts a view on the screen (readView, applyView).
 //   #/                                  the timeline
 //   #/track/2   #/track/2/pad/3         one track, one drum pad, filling the timeline
-//   #/row/video                         another row, filling it
+//   #/row/buses                         another row, filling it
+//   #/video/2   #/video/2/thing/3       the video: a scene, a thing in it (#/video/2/change: how the scene comes in)
 //   #/score                             the score
-//   #/modules/songs/song:river.json     SYS: a category and the module picked in it
+//   #/overview                          the whole song, every track one line
+//   #/library/songs/song:river          the Library: a kind (or a list in it, effects.aging) and what is in hand
 //   #/open/room/acid-line               a module, running
-//   #/source/micro/fuzz-2x/effect:NAME  SYS: a file's source, and the part of it shown (none: the whole file)
+//   #/open/course/drums/3               a course, at its third lesson
+//   #/source/effects/fuzz-2x/effect:NAME a file's source, and the part of it shown (none: the whole file)
 //   #/docs/acid/the-filter               a document, and a heading or a cell (cell-3) in it
 //   #/rack   #/components               SYS: the rack, the component library
 // then ?section=3&track=2 (counted from 1), view=sound (every row's view), rows=2.sound,5.ops, and what is open over
@@ -15,7 +18,7 @@
 (function (root) {
 'use strict';
 const VIEWS = ['lanes', 'ops', 'sound'];
-const PAGES = ['', 'track', 'row', 'score', 'modules', 'open', 'source', 'docs', 'rack', 'components'];
+const PAGES = ['', 'track', 'row', 'score', 'overview', 'video', 'library', 'open', 'source', 'docs', 'rack', 'components'];
 const enc = s => encodeURIComponent(String(s)).replace(/%3A/gi, ':').replace(/%20/g, '+').replace(/%2C/gi, ',');
 const dec = s => { try { return decodeURIComponent(String(s).replace(/\+/g, ' ')); } catch (e) { return ''; } };
 const whole = (v, lo) => (/^\d+$/.test(String(v)) && Number(v) >= lo ? Number(v) : null);

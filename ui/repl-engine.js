@@ -80,6 +80,9 @@ const CMD_SPECS = [
   { cmd: 'tuning', cat: 'SESSION', syntax: 'tuning <name|equal|list>', desc: 'Set song alternate tuning or temperament (just, pythagorean, meantone, 19 equal, rast, pelog, slendro)', example: 'tuning just', takesArgs: true },
   { cmd: 'play', cat: 'SESSION', syntax: 'play', desc: 'Start song playback', example: 'play', takesArgs: false },
   { cmd: 'stop', cat: 'SESSION', syntax: 'stop', desc: 'Stop song playback', example: 'stop', takesArgs: false },
+  { cmd: 'clips', cat: 'SESSION', syntax: 'clips [open <track> | list]', desc: 'Open the audio clip page, or list the track\'s clips', example: 'clips list', takesArgs: true },
+  { cmd: 'clip', cat: 'SESSION', syntax: 'clip <n> gain <dB> | semi <n> | rev | mute | mode <beats|tones|texture|full|repitch|auto> | move <bar> | split <bar> | loops <n> | tempo <bpm|find> | straighten | delete', desc: 'Edit an audio clip on the active track', example: 'clip 1 semi -5', takesArgs: true },
+  { cmd: 'export', cat: 'SESSION', syntax: 'export [mix] [stems] [midi | midi written] [all] [16|24|32f] [44.1|48|96] [section <n> | loop | bars <a>-<b>] [tail <seconds>] | export stop', desc: 'Save the song as sound files, stems, a MIDI file, or all of them in a zip', example: 'export stems midi 24 48', takesArgs: true },
   { cmd: 'undo', cat: 'SESSION', syntax: 'undo', desc: 'Undo the last edit', example: 'undo', takesArgs: false },
   { cmd: 'redo', cat: 'SESSION', syntax: 'redo', desc: 'Redo the previously undone edit', example: 'redo', takesArgs: false },
   { cmd: 'in', cat: 'SESSION', syntax: 'in <track> [s <n>] [m <from-to>] | in /', desc: 'Enter a track, section, measure range, or compound scope', example: 'in b s 4 m 1-4', takesArgs: true },
@@ -107,6 +110,8 @@ const CMD_SPECS = [
   { cmd: 'song.scale', cat: 'SPL', syntax: 'song.scale value="<SCALE>"', desc: 'SPL command: set song scale', example: 'song.scale value="DORIAN"', takesArgs: true },
   { cmd: 'transport.play', cat: 'SPL', syntax: 'transport.play', desc: 'SPL command: start playback', example: 'transport.play', takesArgs: false },
   { cmd: 'transport.stop', cat: 'SPL', syntax: 'transport.stop', desc: 'SPL command: stop playback', example: 'transport.stop', takesArgs: false },
+  { cmd: 'song.export', cat: 'SPL', syntax: 'song.export what="<as the export command>"', desc: 'SPL command: save the song as sound, stems or MIDI', example: 'song.export what="stems midi 24"', takesArgs: true },
+  { cmd: 'track.clip', cat: 'SPL', syntax: 'track.clip what="<as the clip command>" [t=<idx>]', desc: 'SPL command: edit an audio clip', example: 'track.clip what="1 semi -5"', takesArgs: true },
   { cmd: 'track.select', cat: 'SPL', syntax: 'track.select t=<idx> | name="<name>"', desc: 'SPL command: switch active track', example: 'track.select t=0', takesArgs: true },
   { cmd: 'track.mute', cat: 'SPL', syntax: 'track.mute t=<idx> value=<true|false>', desc: 'SPL command: mute or unmute track', example: 'track.mute t=0 value=true', takesArgs: true },
   { cmd: 'track.solo', cat: 'SPL', syntax: 'track.solo t=<idx> value=<true|false>', desc: 'SPL command: solo or unsolo track', example: 'track.solo t=0 value=true', takesArgs: true },
@@ -797,6 +802,9 @@ function create(host) {
     if (links.length) push('out', links.map((l, i) => '[' + (i + 1) + '] ' + l.label).join('  '));
   }
 
+  // (an export takes a while: it says how it ended when it has)
+  const startExport = (o, tell) => { root.S88ExportPage.run(o).then(r => tell(root.S88ExportPage.says(r)), e => tell('Not exported. ' + (e && e.message || e))); };
+
   function ensureSpl() {
     if (splSess) return splSess;
     const P = root.S88Spl;
@@ -818,6 +826,8 @@ function create(host) {
         host.dispatch([O().set(['scale'], sc)], 'SPL SCALE ' + sc);
         return true;
       },
+      'song.export': args => { const c = root.S88ExportPage && root.S88ExportPage.command(String(args.what || args.value || '').split(/\s+/).filter(Boolean)); if (!c || c.error) return false; startExport(c.o, line => root.S88SplHome && root.S88SplHome.toast(line)); return true; },
+      'track.clip': args => { try { root.S88ClipPage.command(String(args.what || args.value || '').split(/\s+/).filter(Boolean), typeof args.t === 'number' ? args.t : undefined); return true; } catch (e) { return false; } },
       'transport.play': () => { if (!host.isPlaying()) host.togglePlay(); return true; },
       'transport.stop': () => { if (host.isPlaying()) host.togglePlay(); return true; },
       'track.select': args => {
@@ -1893,6 +1903,20 @@ function create(host) {
         push('out', ((n.tempo || []).map(p => 'bar ' + (p.bar + 1) + ' ' + p.bpm + ' ' + (p.to || 'HOLD')).join(' · ') || 'One tempo, ' + n.bpm + ' BPM') + (n.swell ? ' · swell ' + n.swell : ''));
         return { prefill: null, adjust: { kind: 'tempo' } };
       }
+      if (cmd === 'clip' || cmd === 'clips') {
+        try { push('out', root.S88ClipPage.command(args)); } catch (e) { push('err', e.message); }
+        return { prefill: null };
+      }
+      if (cmd === 'export') {
+        const X = root.S88ExportPage;
+        if (!X) { push('err', 'Export is not loaded.'); return { prefill: null }; }
+        if (args[0] === 'stop') { X.stop(); push('out', 'Stopping.'); return { prefill: null }; }
+        const c = X.command(args);
+        if (c.error) { push('err', c.error); return { prefill: null }; }
+        push('out', 'Exporting. export stop gives up.');
+        startExport(c.o, line => { push('out', line); if (root.S88SplHome) root.S88SplHome.toast(line); });
+        return { prefill: null };
+      }
       if (cmd === 'swing') {
         const sw = clamp(Math.round(Number(args[0])), 50, 75);
         if (!Number.isFinite(sw)) { push('err', 'Usage: swing <50..75>'); return { prefill: null, adjust: { kind: 'tempo' } }; }
@@ -2241,7 +2265,7 @@ function create(host) {
         if (!restStr) { push('err', 'Usage: preset <name>'); return { prefill: null, adjust: null }; }
         const list = getPresetList();
         const q = restStr.toLowerCase();
-        const hit = list.find(p => String(p.name || '').toLowerCase() === q) || list.find(p => String(p.name || '').toLowerCase().includes(q));
+        const hit = (host.presetNamed && host.presetNamed(restStr)) || list.find(p => String(p.name || '').toLowerCase() === q) || list.find(p => String(p.name || '').toLowerCase().includes(q));
         if (!hit) { push('err', 'No preset matching: ' + restStr); return { prefill: null, adjust: null }; }
         await host.applyPreset(trackIdx(), hit);
         push('out', 'Loaded preset: ' + hit.name + ' → ' + (song().tracks[trackIdx()].name || 'Track'));
@@ -2485,8 +2509,8 @@ function create(host) {
         label: String(p.name || ''),
         insert: 'preset ' + String(p.name || ''),
         cat: String(p.cat || 'PRESET'),
-        desc: p.note ? String(p.note).slice(0, 48) : (p.cat ? p.cat + ' preset' : 'Load preset'),
-        match: String(p.name || '') + ' ' + String(p.cat || ''),
+        desc: p.about || p.note ? String(p.about || p.note).slice(0, 60) : (p.cat ? p.cat + ' preset' : 'Load preset'),
+        match: [p.name, p.cat, p.group].filter(Boolean).join(' '),
       })), q, 12);
       baseHelp.live = list.length ? (list.length + ' presets · target: ' + trName + (q ? (' · ' + hits.length + ' shown') : '')) : 'Loading presets…';
       return { help: baseHelp, items: hits };
@@ -2532,7 +2556,7 @@ function create(host) {
     if (rawCmd === 'in') {
       const kind = (tokens[1] || '').toLowerCase();
       if (argParts.length <= 1) {
-        const direct = trackList.slice(0, 8).map(t => ({ label: t.name, insert: 'in ' + t.name.toLowerCase(), cat: 'TRACK', desc: 'Track #' + (t.idx + 1) + ' (add s <n> / m <a-b>)', match: t.name }));
+        const direct = trackList.map(t => ({ label: t.name, insert: 'in ' + t.name.toLowerCase(), cat: 'TRACK', desc: 'Track #' + (t.idx + 1) + ' (add s <n> / m <a-b>)', match: t.name }));
         const kinds = [
           { label: 's <n>', insert: 'in s ', cat: 'CTX', desc: 'Enter a song section (1..N)', match: 'section s' },
           { label: 'm <a-b>', insert: 'in m ', cat: 'CTX', desc: 'Scope to measure range (e.g. 1-4)', match: 'measures m' },

@@ -53,7 +53,7 @@ People in SHOUT and CROWD each have their own pitch, throat, start, pace and pla
 
 **The dance-record shout.** Three things made a shout sound that way: it was short, it was pitched with the key, and it was
 coarse. Here each is a control. The envelope cuts it. TAPE moves the throat and the speed with the key, as playing a
-recording faster does. The patch's BITS and RATE make it coarse. "Yeah, short" and "Go, gated" set all three.
+recording faster does. The patch's BITS and RATE make it coarse. "Short yeah" sets all three.
 
 ### Birds
 
@@ -95,7 +95,7 @@ WILD operator is a push:
 | BODY | Rings it. Once fed, BODY makes no blow of its own |
 
 The matrix works both ways, so a bird can blow a string that pushes the bird back ("Bird on a cello"). "Kick shouts", "Press in a
-throat", "Choir in a bell" and "Piano, answered" are the others.
+throat", "Choir in a bell" and "Answered piano" are the others.
 
 **Fingers.** SLIDE is a new modulation source: controller 74, kept apart for each key when every key has its own channel, as an
 MPE keyboard sends it. On the sounds tagged `mpe` slide goes to effort or its like and pressure to roughness. A keyboard that
@@ -120,9 +120,8 @@ the sample: what a mouth is held to changes what the mouth can say.
 A law makes no sound alone: join it to a `body` or a string. The thirteen models are also units, as `WILD:SHOUT` and so on, but those
 have no ports.
 
-Twelve sounds are made of them (`ui/spl/presets/patches/wild-joined.spl`): "Yeah, held to a piano", "Chant in a piano", "Bell,
-shouted at", "Bird blows a string", "Two birds, one string", "Press on a throat", "Gearbox in a growing bell", "Comb over anything",
-"Drum under ice", "Shout under ice", "Startled crickets" and "Person into bird".
+Eight sounds are made of them (`ui/spl/presets/patches/wild-joined.spl`): "Shout into a piano", "Chant in a piano", "Two birds on one
+string", "Gears in a growing bell", "Comb over anything", "Drum under ice", "Startled crickets" and "Person into bird".
 
 ## How close
 

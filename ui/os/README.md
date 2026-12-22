@@ -31,7 +31,8 @@ and those are its whole public API. It may use only the packages it names. `pack
 | [music](music/README.md) | `music/` | `S88Chords` | engine | Music theory: chords, degrees, spellings, what comes next. |
 | [doc](doc/README.md) | `doc/` | `S88Ops`, `S88Schema`, `S88Doc`, `S88Edits`, `S88Names`, `S88Fold` | engine, music | The song as a document: its schema, its ops, undo. |
 | composer | `ui/` | (adds `S88.band`) | engine, doc | The Stellate band composer, `stellate.js`. It is optional: a build without it still starts. |
-| [core](core/README.md) | `core/` | `S88C`, `S88App`, `S88State`, `S88D`, `S88Transport`, `S88PNG`, `S88Inst`, `S88L` | engine, host, music, doc | The command registry, the screen's state, tables, the transport, files. |
+| library | `ui/` | `S88Library` | nothing | Every sound, kit, effect and phrase in one index, by the name it has or one it had, `library.js` (docs/PRESET-LIBRARY.md). |
+| [core](core/README.md) | `core/` | `S88C`, `S88App`, `S88State`, `S88D`, `S88Transport`, `S88PNG`, `S88Inst`, `S88L` | engine, host, music, doc, library | The command registry, the screen's state, tables, the transport, files. |
 | [app](app/README.md) | `app/` | (on `S88App`) | the core | Each page's logic and commands, with no drawing. |
 | [video](video/README.md) | `video/` | `S88Vse` | engine | The VSE-88 video chip's interface. |
 | [toolkit](toolkit/README.md) | `toolkit/` | `S88G`, `S88K`, `S88Text` | engine, host, music, core | The retro surfaces' graphics and widgets. |

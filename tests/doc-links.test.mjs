@@ -18,15 +18,16 @@ const prose = text => text
   .replace(/^( *)(```|~~~)[\s\S]*?^ *\2 *$/gm, m => m.replace(/[^\n]/g, ''))
   .replace(/`[^`\n]*`/g, m => ' '.repeat(m.length));
 
-/** the anchors a file's headings make, as GitHub makes them, and the ones written by hand */
-function anchors(text) {
+/** the anchors a file's headings make, as GitHub makes them, and the ones written by hand. The manual's own (ui/docs) are made
+ *  by its reader (ui/doc-cells.js), where a run of other signs is one dash */
+function anchors(text, manual) {
   const out = new Set(), seen = new Map();
   const body = text.replace(/^( *)(```|~~~)[\s\S]*?^ *\2 *$/gm, '');
   for (const m of body.matchAll(/^#{1,6}\s+(.+?)\s*#*$/gm)) {
-    const slug = m[1].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '').toLowerCase()
+    const slug = manual ? m[1].toLowerCase().replace(/`/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part' : m[1].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '').toLowerCase()
       .replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
     const n = seen.get(slug) || 0; seen.set(slug, n + 1);
-    out.add(n ? slug + '-' + n : slug);
+    out.add(n ? slug + '-' + (manual ? n + 1 : n) : slug);
   }
   for (const m of body.matchAll(/<a\s+(?:id|name)="([^"]+)"/g)) out.add(m[1]);
   return out;
@@ -47,7 +48,7 @@ for (const file of files) {
     const at = path ? join(root, dirname(file), decodeURIComponent(path)) : join(root, file);
     if (!existsSync(at)) { say('no such file'); continue; }
     if (!hash || LOOSE.has(file) || !/\.md$/.test(at) || statSync(at).isDirectory()) continue;
-    if (!made.has(at)) made.set(at, anchors(readFileSync(at, 'utf8')));
+    if (!made.has(at)) made.set(at, anchors(readFileSync(at, 'utf8'), at.startsWith(join(root, 'ui/docs/'))));
     if (!made.get(at).has(decodeURIComponent(hash).toLowerCase())) say('no such heading in ' + relative(root, at));
   }
 }

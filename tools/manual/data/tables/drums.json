@@ -1,0 +1,46 @@
+{
+ "items": {
+  "BOOM KICK": {
+   "about": "Plays a long, low sine near 52 Hz with a soft click. A long decay turns it into a bass note."
+  },
+  "CLUB KICK": {
+   "about": "Plays a kick near 55 Hz that starts high and drops fast, with drive and a click of noise."
+  },
+  "BOOM SNARE": {
+   "about": "Plays two tones, near 180 and 330 Hz, with a short noise."
+  },
+  "CLUB SNARE": {
+   "about": "Plays two tones that bend down, with a longer and louder noise than BOOM SNARE."
+  },
+  "TOM": {
+   "about": "Plays a tone near 120 Hz that falls as it fades."
+  },
+  "CONGA": {
+   "about": "Plays a short tone near 330 Hz."
+  },
+  "RIM": {
+   "about": "Plays a very short click made of two high tones."
+  },
+  "CLAP": {
+   "about": "Plays four quick bursts of noise around 1 kHz and then a tail."
+  },
+  "CLOSED HAT": {
+   "about": "Plays a cluster of six high square waves for a very short time."
+  },
+  "OPEN HAT": {
+   "about": "Plays the same metal cluster as CLOSED HAT with a longer decay."
+  },
+  "CYMBAL": {
+   "about": "Plays the metal cluster in three bands that fade at different speeds, for a long wash."
+  },
+  "COWBELL": {
+   "about": "Plays two square waves, near 540 and 800 Hz."
+  }
+ },
+ "about": "Lists the synthesized drums that a drum operator plays, and what each one is made of.",
+ "intro": "All twelve share four controls. **TUNE** moves the pitch, **TONE** changes the brightness, **SNAP** changes the attack, and **DECAY** sets the length. They follow the drums of two classic drum machines, and no recordings are used.",
+ "guide": [
+  "drum-kits",
+  "sound"
+ ]
+}

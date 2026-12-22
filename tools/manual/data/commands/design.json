@@ -1,0 +1,713 @@
+{
+ "commands": {
+  "design.tool": {
+   "about": "Chooses the design tool, and so the kind of design that `design.new` makes.",
+   "args": {
+    "value": "0 genre, 1 video effect, 2 music effect, 3 mangler, 4 wipe, 5 voice or 6 script."
+   },
+   "example": "design.tool value=5",
+   "see": [
+    "design.new",
+    "design.open",
+    "design.genre.blank"
+   ]
+  },
+  "design.prog": {
+   "about": "Opens another design of the song, for the other commands to change.",
+   "args": {
+    "value": "The design, counted from 0 in the order they were made."
+   },
+   "needs": "a design in the song.",
+   "example": "design.open tool=2 value=16\ndesign.open tool=2 value=32\ndesign.prog value=0",
+   "see": [
+    "design.edit",
+    "design.open"
+   ]
+  },
+  "design.palette": {
+   "about": "Chooses the colors that a picture design draws in.",
+   "args": {
+    "value": "0 OWN, 1 FIRE, 2 ICE, 3 ACID, 4 MONO, 5 SUNSET, 6 RAINBOW, 7 MIAMI or 8 EARTH."
+   },
+   "needs": "an open design that draws a picture of its own. A design that changes a picture has no palette.",
+   "example": "design.open tool=1 value=2\ndesign.palette value=5",
+   "see": [
+    "design.pixel",
+    "vid.prog"
+   ]
+  },
+  "design.instrument": {
+   "about": "Gives an operator an instrument that a script has built from parts: a bow and a plate, a reed and a tube. The operator then plays by the physics of those parts.",
+   "args": {
+    "inst": "The instrument, a map made with the `instrument` or the `parts` library.",
+    "k": "The operator, counted from 0. Left out, the selected operator."
+   },
+   "ranges": {
+    "k": "0 to 3"
+   },
+   "needs": "a selected synth track.",
+   "errors": "Refused with the reason when the parts cannot be built, for example when there are more than 32.",
+   "example": "use \"parts\"\nlet i = build(\"BOWED PLATE\", [bow({force: 1}), plate({}), air({})])\ntouch(i, 0.02, 1)\nknob(i, \"BOW\", \"How hard the bow presses\", \"bow.force\", 0.6, 1.6)\ntrack.select t=1\ndesign.instrument inst=i",
+   "see": [
+    "design.use",
+    "instrument:instrument",
+    "instrument:part"
+   ]
+  },
+  "design.dsp": {
+   "about": "Makes a music effect from a list of nodes and a list of cables, all at once.",
+   "args": {
+    "name": "The name of the effect, up to 24 characters.",
+    "about": "One sentence about what it does. Left out, none.",
+    "knobs": "The names of its knobs, a list of 4 to 16 labels of up to 10 characters.",
+    "defaults": "A list of where each knob starts. Left out, every knob starts at 50.",
+    "nodes": "A list of nodes. Each is a list of the node's name, its type, its x and its y. A map of settings can follow.",
+    "wires": "A list of cables. Each is a list of a node, its output, a node and its input, by name."
+   },
+   "example": "design.dsp name=\"DARKER\" knobs=[\"TONE\", \"K2\", \"K3\", \"K4\"] nodes=[[\"in\", \"IN\", 30, 150], [\"low\", \"LOWPASS\", 130, 150, {hz: 900}], [\"out\", \"OUT\", 240, 150]] wires=[[\"in\", \"L\", \"low\", \"in\"], [\"low\", \"out\", \"out\", \"L\"], [\"low\", \"out\", \"out\", \"R\"]]",
+   "see": [
+    "design.new",
+    "design.add",
+    "design.wire",
+    "design.use"
+   ],
+   "ranges": {
+    "defaults": "0 to 100"
+   }
+  },
+  "design.pixel": {
+   "about": "Makes a picture design from a list of nodes. The program works out the color of each point of the picture.",
+   "args": {
+    "name": "The name of the design.",
+    "nodes": "A list of nodes. Each is a list of the node's name, its type, its x and its y, then a map of its inputs. An input names another node or holds a number.",
+    "palette": "The palette by name or number, as in `design.palette`. Left out, OWN.",
+    "black": "`true` keeps color 0 black. Left out, the palette decides.",
+    "knobs": "The names of its knobs, a list of up to eight.",
+    "wipe": "`true` makes a wipe and not a picture. Left out, a picture."
+   },
+   "example": "design.pixel name=\"WEAVE\" palette=\"ICE\" nodes=[[\"x\", \"X\", 30, 30], [\"y\", \"Y\", 30, 90], [\"mix\", \"XOR\", 95, 60, {a: \"x\", b: \"y\"}], [\"out\", \"OUT\", 160, 60, {v: \"mix\"}]]",
+   "see": [
+    "design.palette",
+    "design.new",
+    "vid.prog"
+   ]
+  },
+  "design.new": {
+   "about": "Makes a design of the chosen tool and opens it. A music effect starts with its input joined to its output, and a voice starts with a sine wave.",
+   "args": {
+    "factory": "For the mangler, 0 makes a design that changes notes and 1 makes one that writes them. For any other tool, the number of a ready-made music effect to copy, from 0 to 16. Left out, a plain start."
+   },
+   "needs": "fewer than 64 designs in the song.",
+   "example": "design.tool value=2\ndesign.new",
+   "see": [
+    "design.open",
+    "design.tool",
+    "design.add",
+    "design.wire"
+   ]
+  },
+  "design.newMenu": {
+   "about": "Opens the menu for a new design on the design page. A script uses `design.new`.",
+   "example": "go.design\ndesign.newMenu",
+   "see": [
+    "design.new"
+   ]
+  },
+  "design.openMenu": {
+   "about": "Opens the menu of ready-made designs on the design page. A script uses `design.open`.",
+   "example": "go.design\ndesign.openMenu",
+   "see": [
+    "design.open"
+   ]
+  },
+  "design.open": {
+   "about": "Copies a ready-made design into the song and opens it. The copy can be changed freely.",
+   "args": {
+    "value": "The design, counted from 0 in the menu of the tool. Voices run from 0 SINE and 1 SAW to 7 ORGAN. Music effects begin with 0 TRANCE GATE, 1 CHOPPER and 2 FILTER.",
+    "tool": "1 video effect, 2 music effect, 3 mangler, 4 wipe or 5 voice. Left out, the chosen tool."
+   },
+   "needs": "fewer than 64 designs in the song.",
+   "errors": "A number past the last design opens the last one.",
+   "example": "design.open tool=2 value=34",
+   "see": [
+    "design.new",
+    "design.use",
+    "design.text"
+   ]
+  },
+  "design.source": {
+   "about": "Stores a script with the open design, as the text that the SPL view shows. The design itself does not change; `design.text` changes both.",
+   "args": {
+    "value": "The script, up to 20,000 characters."
+   },
+   "needs": "an open design.",
+   "example": "design.open tool=2 value=0\ndesign.source value=\"# The gate from the second verse\"",
+   "see": [
+    "design.text",
+    "design.textDraft"
+   ]
+  },
+  "design.program": {
+   "about": "Adds a music effect that a script has already compiled to the instructions of the effect chip.",
+   "args": {
+    "prog": "The program, a map with `name`, `knobs`, `defaults`, `lines`, `init` and `code`."
+   },
+   "errors": "Refused with the reason when the program does not pass the check of the chip.",
+   "notes": "An `effect` block in a script makes such a program. Few scripts write one by hand.",
+   "example": "design.program prog={mc: 4, name: \"HALF\", knobs: [\"LEVEL\", \"P2\", \"P3\", \"P4\"], defaults: [50, 50, 50, 50], lines: [], init: [0, 0, 0, 0, 0, 0, 0, 0], code: []}",
+   "see": [
+    "design.dsp",
+    "design.open"
+   ]
+  },
+  "design.rename": {
+   "about": "Names the open design.",
+   "args": {
+    "value": "The name, up to 24 characters. It turns into capitals.",
+    "about": "One sentence about the design, up to 160 characters. It turns into capitals. Left out, the sentence stays."
+   },
+   "needs": "an open design.",
+   "example": "design.open tool=5 value=0\ndesign.rename value=\"NIGHT FLUTE\" about=\"A soft sine for the verse\"",
+   "see": [
+    "design.new",
+    "design.knob"
+   ]
+  },
+  "design.remove": {
+   "about": "Deletes the open design. Tracks, layers and patterns that used it let go of it.",
+   "needs": "an open design.",
+   "notes": "The designs after it move up by one, and what used them follows.",
+   "example": "design.open tool=2 value=0\ndesign.remove",
+   "see": [
+    "design.prog",
+    "design.new"
+   ]
+  },
+  "design.add": {
+   "about": "Adds a node to the open design and selects it.",
+   "args": {
+    "type": "The type of node, such as \"LOWPASS\", \"DELAY\", \"LFO\", \"MIX\" or \"EXPR\" in a sound design. Pictures and manglers have types of their own.",
+    "x": "The place from the left edge of the board. Left out, near the middle.",
+    "y": "The place from the top edge of the board. Left out, near the middle.",
+    "id": "A name for the node, up to 24 letters, digits, dots and underscores. Left out, a name made from its type.",
+    "mod": "The module of the rack that the node belongs to. Up to 16 characters. Left out, a module of its own.",
+    "ins": "The inputs that show as jacks on the module, a map from each input to the name on its jack, such as `{in: \"AUDIO\"}`. Left out, none.",
+    "outs": "The outputs that show as jacks on the module, as a map of the same kind. Left out, none.",
+    "knobs": "The settings that show as knobs on the module, as a map of the same kind. Left out, none.",
+    "face": "The style in which the rack draws the module, such as \"east\". Left out, a plain face.",
+    "row": "The row of the rack that the module stands in, up to 32. Left out, the first row."
+   },
+   "needs": "an open design with a board. A few ready-made effects are written as a script and have none.",
+   "errors": "Refused when the tool has no such type of node.",
+   "example": "design.tool value=2\ndesign.new\ndesign.add type=\"LOWPASS\" id=\"tone\" x=130 y=150",
+   "see": [
+    "design.wire",
+    "design.param",
+    "design.removeNode",
+    "design.module"
+   ],
+   "ranges": {
+    "x": "0 to 2000",
+    "y": "0 to 2000"
+   }
+  },
+  "design.look": {
+   "about": "Gives the rack of the open design a set of colors that it can wear.",
+   "args": {
+    "name": "The name of the set, up to 12 letters, digits and spaces.",
+    "style": "The style of drawing, in up to 8 small letters, such as \"east\".",
+    "value": "A map of colors, such as `{plate: \"#223\", ink: \"#fff\"}`.",
+    "wear": "`true` puts the colors on at once. Left out, `design.rackLook` does it later."
+   },
+   "needs": "an open design with a board.",
+   "example": "design.open tool=5 value=0\ndesign.look name=\"NIGHT\" style=\"east\" value={plate: \"#223\", ink: \"#fff\"} wear=true",
+   "see": [
+    "design.rackLook",
+    "design.view"
+   ]
+  },
+  "design.addMenu": {
+   "about": "Opens the menu of nodes on the design page. A script uses `design.add`.",
+   "needs": "an open design with a board.",
+   "example": "go.design\ndesign.open tool=5 value=0\ndesign.addMenu",
+   "see": [
+    "design.add"
+   ]
+  },
+  "design.select": {
+   "about": "Selects a node, so that the design page shows its settings.",
+   "args": {
+    "id": "The node, by its name. An empty string selects none."
+   },
+   "example": "design.open tool=5 value=0\ndesign.select id=\"s\"",
+   "see": [
+    "design.param",
+    "design.move"
+   ]
+  },
+  "design.move": {
+   "about": "Moves a node to another place on the board. The sound stays the same.",
+   "example": "design.tool value=2\ndesign.new\ndesign.add type=\"LOWPASS\" id=\"tone\"\ndesign.move id=\"tone\" x=140 y=60",
+   "see": [
+    "design.add",
+    "design.select"
+   ]
+  },
+  "design.block.save": {
+   "about": "Keeps the open sound design on this computer as a block, which other designs can use as one node.",
+   "args": {
+    "value": "The name of the block, up to 24 characters. It turns into capitals."
+   },
+   "needs": "an open voice or music effect with a board and no error.",
+   "notes": "The block is not part of the song, but a design that uses it holds a copy.",
+   "example": "design.tool value=2\ndesign.new\ndesign.block.save value=\"PLAIN PATH\"",
+   "see": [
+    "design.block.add",
+    "design.block.remove"
+   ]
+  },
+  "design.block.add": {
+   "about": "Adds a saved block to the open design as one node.",
+   "args": {
+    "name": "The name of the block.",
+    "x": "The place from the left edge of the board. Left out, 200.",
+    "y": "The place from the top edge of the board. Left out, below the others."
+   },
+   "needs": "an open voice or music effect with a board.",
+   "example": "design.tool value=2\ndesign.new\ndesign.block.save value=\"PLAIN PATH\"\ndesign.block.add name=\"PLAIN PATH\" x=140 y=60",
+   "see": [
+    "design.block.save",
+    "design.add"
+   ]
+  },
+  "design.block.remove": {
+   "about": "Deletes a block from this computer. Designs that use it keep their copy.",
+   "args": {
+    "name": "The name of the block."
+   },
+   "example": "design.tool value=2\ndesign.new\ndesign.block.save value=\"PLAIN PATH\"\ndesign.block.remove name=\"PLAIN PATH\"",
+   "see": [
+    "design.block.save"
+   ]
+  },
+  "design.removeNode": {
+   "about": "Deletes a node and its cables.",
+   "errors": "The input and the output of a design stay: \"IN\", \"OUT\" and \"MAKE\" nodes are refused.",
+   "example": "design.tool value=2\ndesign.new\ndesign.add type=\"LOWPASS\" id=\"tone\"\ndesign.removeNode id=\"tone\"",
+   "see": [
+    "design.add",
+    "design.unwire"
+   ]
+  },
+  "design.formula": {
+   "about": "Sets the sum that an EXPR node works out.",
+   "args": {
+    "value": "The formula, up to 200 characters. `A` and `B` are its inputs, and `K1` to `K4` are the knobs of the design."
+   },
+   "needs": "a node of the type \"EXPR\".",
+   "example": "design.tool value=2\ndesign.new\ndesign.add type=\"EXPR\" id=\"level\"\ndesign.formula id=\"level\" value=\"A * K1\"",
+   "see": [
+    "design.add",
+    "design.wire"
+   ]
+  },
+  "design.param": {
+   "about": "Sets one of a node's own numbers.",
+   "args": {
+    "name": "The setting, such as \"hz\" and \"q\" of a LOWPASS, \"secs\" of a DELAY or \"depth\" of an LFO.",
+    "value": "The number. Its range depends on the setting: \"hz\" of a LOWPASS runs from 10 to 20000."
+   },
+   "errors": "Refused when the node has no such setting.",
+   "example": "design.tool value=2\ndesign.new\ndesign.add type=\"LOWPASS\" id=\"tone\"\ndesign.param id=\"tone\" name=\"hz\" value=900",
+   "see": [
+    "design.add",
+    "design.select",
+    "design.knob"
+   ]
+  },
+  "design.wire": {
+   "about": "Joins an output of one node to an input of another with a cable.",
+   "args": {
+    "from": "The node that the cable leaves, by its name.",
+    "out": "The output, counted from 0.",
+    "to": "The node that the cable reaches, by its name.",
+    "in": "The input, counted from 0."
+   },
+   "notes": "A cable that is in the input already is replaced.",
+   "errors": "Refused when a node has no such output or input, or when both ends are the same node.",
+   "example": "design.tool value=2\ndesign.new\ndesign.add type=\"LOWPASS\" id=\"tone\"\ndesign.wire from=\"in\" out=0 to=\"tone\" in=0",
+   "see": [
+    "design.unwire",
+    "design.add",
+    "design.dsp"
+   ]
+  },
+  "design.unwire": {
+   "about": "Pulls the cable out of an input.",
+   "args": {
+    "to": "The node, by its name.",
+    "in": "The input, counted from 0."
+   },
+   "needs": "a cable in that input.",
+   "example": "design.tool value=2\ndesign.new\ndesign.unwire to=\"out\" in=1",
+   "see": [
+    "design.wire"
+   ]
+  },
+  "design.control": {
+   "about": "Describes a knob as the panel of the design shows it: its label, its group, its range and its unit. The sound does not change.",
+   "args": {
+    "start": "Where the knob of a picture design starts. Left out, it stays. Other designs refuse it.",
+    "label": "The label, up to 16 characters.",
+    "group": "The name of the group the knob stands in. Up to 16 characters. Left out, none.",
+    "scale": "How the numbers run from `low` to `high`: \"linear\" evenly, \"exp\" on a curve for frequencies, \"steps\" in whole numbers, \"powers\" in doublings, \"choice\" or \"switch\". Left out, \"linear\".",
+    "low": "The number shown at the bottom of the knob. Left out, 0.",
+    "high": "The number shown at the top of the knob. Left out, 100.",
+    "unit": "The unit shown after the number, such as \"Hz\", up to 5 characters. Left out, none.",
+    "tip": "One sentence about what the knob does, up to 140 characters. Left out, none."
+   },
+   "needs": "an open voice, music effect or video effect with a board.",
+   "errors": "Refused when `high` is not above `low`, or when an \"exp\" range starts at 0 or below. A \"switch\" takes no range and no unit.",
+   "example": "design.open tool=5 value=0\ndesign.control k=0 label=\"Bend\" group=\"Shape\" low=0 high=100 unit=\"%\"",
+   "see": [
+    "design.knob",
+    "design.param"
+   ],
+   "ranges": {
+    "start": "0 to 255"
+   }
+  },
+  "design.knob": {
+   "about": "Names a knob of the open design.",
+   "args": {
+    "value": "The name, up to 10 characters. It turns into capitals.",
+    "start": "Where the knob starts in a mangler. Left out, it stays. Other designs leave it unused."
+   },
+   "needs": "an open design with a board.",
+   "example": "design.open tool=5 value=0\ndesign.knob k=0 value=\"BEND\"",
+   "see": [
+    "design.control",
+    "design.setting"
+   ],
+   "ranges": {
+    "start": "0 to 127"
+   }
+  },
+  "design.setting": {
+   "about": "Sets where a knob of a voice design stands. The first knob is the shape a note starts with, and the other three are built into the wave.",
+   "args": {
+    "value": "The place of the knob."
+   },
+   "ranges": {
+    "k": "0 to 3"
+   },
+   "needs": "an open voice design.",
+   "example": "design.open tool=5 value=0\ndesign.setting k=0 value=70",
+   "see": [
+    "design.knob",
+    "design.use"
+   ]
+  },
+  "design.use": {
+   "about": "Puts the open design to work in the song. A music effect goes on the selected track, a voice on the selected operator, a mangler on the shown pattern, and a picture on the selected video layer.",
+   "needs": "an open design without an error, and room for it. A track holds three inserts and a pattern holds 16 mangles.",
+   "example": "design.open tool=2 value=16\ntrack.select t=1\ndesign.use",
+   "see": [
+    "design.open",
+    "design.edit",
+    "vid.prog"
+   ]
+  },
+  "design.edit": {
+   "about": "Opens the design page on a design of the song, with the tool it was made with.",
+   "args": {
+    "value": "The design, counted from 0."
+   },
+   "example": "design.open tool=2 value=16\ndesign.edit value=0",
+   "see": [
+    "design.prog",
+    "design.view"
+   ]
+  },
+  "design.view": {
+   "about": "Chooses how the design page shows the open design.",
+   "args": {
+    "value": "0 the board of nodes, 1 a rack of modules with jacks and knobs, or 2 the design as an SPL script."
+   },
+   "needs": "a voice or a music effect for the rack.",
+   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1",
+   "see": [
+    "design.rackZoom",
+    "design.text"
+   ]
+  },
+  "design.rackZoom": {
+   "about": "Sets how large the rack is drawn.",
+   "args": {
+    "value": "The size in percent."
+   },
+   "needs": "the rack showing.",
+   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1\ndesign.rackZoom value=75",
+   "see": [
+    "design.rackFit",
+    "design.rackWide"
+   ]
+  },
+  "design.rackFit": {
+   "about": "Sizes the rack so that all of it fits in the window.",
+   "needs": "the rack showing.",
+   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1\ndesign.rackFit",
+   "see": [
+    "design.rackZoom",
+    "design.rackWide"
+   ]
+  },
+  "design.rackWide": {
+   "about": "Gives the rack the full width of the design page, or gives the space back to the panels beside it.",
+   "needs": "the rack showing on the design page.",
+   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1\ndesign.rackWide",
+   "see": [
+    "design.rackFit",
+    "design.rackZoom"
+   ]
+  },
+  "design.rackLook": {
+   "about": "Chooses the set of colors that the rack wears.",
+   "args": {
+    "value": "The name of a set from `design.look`."
+   },
+   "needs": "the rack showing.",
+   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1\ndesign.look name=\"NIGHT\" style=\"east\" value={plate: \"#223\", ink: \"#fff\"}\ndesign.rackLook value=\"NIGHT\"",
+   "see": [
+    "design.look"
+   ]
+  },
+  "design.rackTake": {
+   "about": "Takes hold of a cable at an output, so that the next press on an input joins the two. A second use at the same output lets go.",
+   "args": {
+    "from": "The node of the output, by its name.",
+    "out": "The output, counted from 0."
+   },
+   "needs": "the rack showing.",
+   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1\ndesign.rackTake from=\"s\" out=0",
+   "see": [
+    "design.wire"
+   ]
+  },
+  "design.rackFindMenu": {
+   "about": "Opens the list of modules on the design page, to go to one of them.",
+   "needs": "the rack showing.",
+   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1\ndesign.rackFindMenu",
+   "see": [
+    "design.rackFind"
+   ]
+  },
+  "design.rackFind": {
+   "about": "Scrolls the rack to a module and opens its knobs and jacks.",
+   "args": {
+    "name": "The name on the module, in capitals or not."
+   },
+   "needs": "the rack showing.",
+   "example": "go.design\ndesign.open tool=5 value=0\ndesign.module lib=\"east\" fn=\"oscillator\"\ndesign.view value=1\ndesign.rackFind name=\"OSCILLATOR\"",
+   "see": [
+    "design.rackFindMenu",
+    "design.module"
+   ]
+  },
+  "design.textDraft": {
+   "about": "Changes the script in the SPL view without applying it. `design.text` makes the design from it.",
+   "args": {
+    "value": "The script, up to 20,000 characters."
+   },
+   "needs": "an open design that can be shown as SPL.",
+   "example": "design.open tool=5 value=0\ndesign.textDraft value=\"# A quieter reed\"",
+   "see": [
+    "design.text",
+    "design.textRevert"
+   ]
+  },
+  "design.text": {
+   "about": "Makes the open design from its script. On an error the design stays as it was, and the page marks the line.",
+   "args": {
+    "value": "The script. Left out, the text in the SPL view.",
+    "only": "`true` accepts only a script of one music effect. Left out, any script that makes a design is taken."
+   },
+   "needs": "an open design that can be shown as SPL.",
+   "example": "design.open tool=2 value=0\ndesign.view value=2\ndesign.text",
+   "see": [
+    "design.textDraft",
+    "design.textRevert",
+    "design.script"
+   ]
+  },
+  "design.textRevert": {
+   "about": "Throws away the changes to the script in the SPL view and shows the design as it is.",
+   "needs": "a script with changes that are not applied.",
+   "example": "design.open tool=5 value=0\ndesign.textDraft value=\"# A quieter reed\"\ndesign.textRevert",
+   "see": [
+    "design.textDraft",
+    "design.text"
+   ]
+  },
+  "design.script": {
+   "about": "Copies the open design as a script into the script editor and opens the editor.",
+   "needs": "an open design that can be shown as SPL.",
+   "example": "design.open tool=5 value=0\ndesign.script",
+   "see": [
+    "design.text",
+    "design.tool"
+   ]
+  },
+  "design.signal": {
+   "about": "Repeats the test sound of an effect or a voice through the chip, or stops it.",
+   "args": {
+    "n": "The note to play. Left out, the test sound as it is.",
+    "sweep": "`true` slides the pitch from low to high. Left out, one pitch."
+   },
+   "needs": "a test sound open on the design page.",
+   "why": "A test sound opens only when the design page is drawn, and the machine that made this page has no screen.",
+   "see": [
+    "design.preview",
+    "design.listen",
+    "design.hear"
+   ],
+   "ranges": {
+    "n": "0 to 127"
+   }
+  },
+  "design.listen": {
+   "about": "Switches the design page between the effect on the track and a test sound of its own.",
+   "needs": "an open design that holds a script.",
+   "example": "go.design\ndesign.open tool=2 value=0\ndesign.listen",
+   "see": [
+    "design.signal",
+    "design.preview"
+   ]
+  },
+  "design.code": {
+   "about": "Shows or hides the chip instructions that the script of an effect was compiled to.",
+   "example": "go.design\ndesign.open tool=2 value=0\ndesign.code",
+   "see": [
+    "design.path"
+   ]
+  },
+  "design.path": {
+   "about": "Shows or hides a drawing of the way the sound takes through an effect. A press on a box goes to its line in the script.",
+   "example": "go.design\ndesign.open tool=2 value=0\ndesign.path",
+   "see": [
+    "design.code",
+    "design.view"
+   ]
+  },
+  "design.hear": {
+   "about": "Plays the open design. A voice plays one note, and an effect plays a test sound through itself.",
+   "args": {
+    "note": "The note of a voice, where 60 is middle C. Left out, the last note heard this way, or 48 the first time."
+   },
+   "ranges": {
+    "note": "24 to 96"
+   },
+   "needs": "an open voice or music effect without an error.",
+   "example": "design.open tool=5 value=7\ndesign.hear note=48",
+   "see": [
+    "design.hearOn",
+    "design.preview"
+   ]
+  },
+  "design.hearOn": {
+   "about": "Plays the open design again after each change to a knob or a cable, or stops doing so.",
+   "example": "design.hearOn",
+   "see": [
+    "design.hear"
+   ]
+  },
+  "design.preview": {
+   "about": "Plays a test sound through a music effect that is written in SPL, before the effect goes on a track. A knob that is turned at the same time changes the script of the design.",
+   "args": {
+    "k": "The knob to turn, counted from 0. Left out, none.",
+    "value": "Where to turn the knob.",
+    "hit": "`true` sends one short hit. `false` sends a sound that lasts. Left out, the one that suits the effect.",
+    "side": "`true` also feeds the side input of the effect. Left out, as before.",
+    "note": "The note of the test sound. Left out, as before.",
+    "hold": "How long the note is held, in percent of the test sound. Left out, as before.",
+    "velocity": "How hard the note is struck. Left out, as before.",
+    "dry": "`true` plays the test sound without the effect, to compare.",
+    "band": "The band of a many-band effect to listen to, counted from 0. Left out, all of them."
+   },
+   "ranges": {
+    "hold": "0 to 100",
+    "value": "0 to 100",
+    "note": "0 to 127",
+    "velocity": "1 to 127"
+   },
+   "needs": "the test sound of the open effect on the design page.",
+   "why": "The test sound opens only when the design page is drawn, and the machine that made this page has no screen.",
+   "see": [
+    "design.hear",
+    "design.signal",
+    "design.use"
+   ]
+  },
+  "design.studioMenu": {
+   "about": "Opens the menu of studio tools and pieces on the design page. A script uses `design.studio` and `design.studioPiece`.",
+   "example": "go.design\ndesign.studioMenu",
+   "see": [
+    "design.studio",
+    "design.studioPiece"
+   ]
+  },
+  "design.studio": {
+   "about": "Adds a tool from one of the studios to the song as a music effect, and opens it.",
+   "args": {
+    "name": "The tool: \"TAPE LOOP\", \"WOW AND FLUTTER\", \"GENERATION LOSS\", \"OSCILLATOR BANK\", \"WOBBULATOR\", \"RING MODULATOR\", \"OCTAVE FILTERS\", \"ECHO CHAMBER\", \"PLATE\" or \"GRAIN CLOUD\".",
+    "card": "The studio, counted from 0: 0 tape, 1 oscillators or 2 grains. It is used when there is no `name`.",
+    "tool": "The tool of that studio, counted from 0."
+   },
+   "example": "design.studio name=\"TAPE LOOP\"",
+   "see": [
+    "design.studioPiece",
+    "design.use"
+   ]
+  },
+  "design.studioPiece": {
+   "about": "Loads a piece from one of the studios into the script editor. Running the script builds the piece on an empty song.",
+   "args": {
+    "card": "The studio, counted from 0: 0 tape, 1 oscillators or 2 grains.",
+    "k": "The piece of that studio, counted from 0."
+   },
+   "example": "design.studioPiece card=0 k=0",
+   "see": [
+    "design.studio",
+    "design.tool"
+   ]
+  },
+  "design.module": {
+   "about": "Adds a module from a library to the rack of the open voice design. A second module of the same kind gets a number after its name.",
+   "args": {
+    "lib": "The library, such as \"east\".",
+    "fn": "The function of that library that makes the module, such as \"oscillator\"."
+   },
+   "needs": "an open voice design.",
+   "example": "design.open tool=5 value=0\ndesign.module lib=\"east\" fn=\"oscillator\"",
+   "see": [
+    "design.rackFind",
+    "design.view",
+    "design.wire"
+   ]
+  }
+ },
+ "about": "The `design` commands make instruments, sound effects, pictures, wipes and pattern changes from small parts joined by cables. A finished design belongs to the song.",
+ "intro": "A design is a board of **nodes**. Each node does one thing, such as a filter or a sum, and has inputs and outputs that are counted from 0. A **cable** carries a signal from an output to an input. There are five kinds of design, each made with its own design tool: 1 video effect, 2 music effect, 3 mangler, 4 wipe and 5 voice. Tool 0 designs genres, which [has its own page](cmd-design-genre.md), and tool 6 is the script editor. Make a design with `design.new`, or take a ready-made one with `design.open`; the other commands then change the design that is open. A song holds up to 64 designs, counted from 0.",
+ "guide": [
+  "effects",
+  "voices",
+  "spl-mangles",
+  "spl-pictures"
+ ],
+ "args": {
+  "k": "The knob, counted from 0.",
+  "id": "The node, by its name.",
+  "x": "The place from the left edge of the board, from 0 to 2000.",
+  "y": "The place from the top edge of the board, from 0 to 2000."
+ }
+}

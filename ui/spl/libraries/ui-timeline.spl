@@ -50,11 +50,13 @@ def _render_tl_track_rows(song_d, st, ctx, show_staff, bar_w, display_bars, gban
           p_slider("VOL", 0, 100, 1, tr_lvl, str(tr_lvl), {do: "mix_track_level", track: ti, quiet: true}, {col: col, def: 80, cls: "raw-head-vol m-trlvl-" + str(ti), mod: {track: ti, pad: 0, dst: "VOICE VOLUME"}}),
           p_el("div", "raw-head-vu", [p_el_a("div", "track-vu-fill", {"data-vu-track": str(ti), style: "background:" + col}, [])])
         ]),
-        p_el("div", "raw-mode-seg", mode_tabs),
-        p_el("div", "raw-head-lfos", [
-          p_lfo_wave(ti, 0, 38, 20, _raw_lfo_mod_cnt(lfo_pch, 0), _raw_lfo_is_cube(lfo_pch, 0)),
-          p_lfo_wave(ti, 1, 38, 20, _raw_lfo_mod_cnt(lfo_pch, 1), _raw_lfo_is_cube(lfo_pch, 1)),
-          p_lfo_wave(ti, 2, 38, 20, _raw_lfo_mod_cnt(lfo_pch, 2), _raw_lfo_is_cube(lfo_pch, 2))
+        p_el("div", "raw-head-tools", [
+          p_el("div", "raw-mode-seg", mode_tabs),
+          p_el("div", "raw-head-lfos", [
+            p_lfo_wave(ti, 0, 22, 22, _raw_lfo_mod_cnt(lfo_pch, 0), _raw_lfo_is_cube(lfo_pch, 0)),
+            p_lfo_wave(ti, 1, 22, 22, _raw_lfo_mod_cnt(lfo_pch, 1), _raw_lfo_is_cube(lfo_pch, 1)),
+            p_lfo_wave(ti, 2, 22, 22, _raw_lfo_mod_cnt(lfo_pch, 2), _raw_lfo_is_cube(lfo_pch, 2))
+          ])
         ])
       ])
     ]
@@ -119,7 +121,7 @@ def _render_tl_track_rows(song_d, st, ctx, show_staff, bar_w, display_bars, gban
       row_cls = row_cls + " silenced"
     end
     push(t_rows, p_el_a("div", row_cls, {"data-track": str(ti)}, [_raw_head_wrap("", head_ch), body_node]))
-    if tr.mode == 3 and (rv == "sound" or rv == "mix")
+    if tr.mode == 3 and (rv == "sound" or rv == "mix" or (len(zr) > 4 and slice(zr, 0, 4) == "pad:")) # (a pad on its own page shows whatever its track shows)
       let pad_rows = _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
       for pr_el in pad_rows
         push(t_rows, pr_el)
@@ -154,7 +156,7 @@ def render_raw_timeline(song_d, st, ctx)
   let top_res = _render_tl_top_rows(song_d, st, ctx, bar_w, display_bars, gbanks, zr)
   let rows = top_res[0]
   let gq_row = top_res[1]
-  for vr_el in _render_tl_video_rows(st, ctx, bar_w, gbanks, zr)
+  for vr_el in [render_video_row(st, ctx, bar_w, gbanks)]
     push(rows, vr_el)
   end
   for tr_el in _render_tl_track_rows(song_d, st, ctx, show_staff, bar_w, display_bars, gbanks, zr)
@@ -179,14 +181,6 @@ def render_raw_timeline(song_d, st, ctx)
     if zr == "genre"
       push(z_rows, ruler_r)
       push(z_rows, gq_row)
-      push(z_rows, playhead_el)
-    elif zr == "video"
-      push(z_rows, ruler_r)
-      for r_el in rows
-        if r_el.c != none and (r_el.c == "lane-row row-video is-zoomed" or r_el.c == "lane-row raw-vid-stage-row is-zoomed")
-          push(z_rows, r_el)
-        end
-      end
       push(z_rows, playhead_el)
     elif zr == "buses"
       push(z_rows, buses_row)
@@ -250,4 +244,4 @@ def render_raw_timeline(song_d, st, ctx)
   ])
 end
 
-# ---- 4. HORIZONTAL BUSES, SEND FX & FINAL MIX ROWS (full DSP-88 FX controls!)
+# ---- 4. HORIZONTAL BUSES, SEND FX & FINAL MIX ROWS 

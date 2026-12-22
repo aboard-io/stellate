@@ -20,7 +20,7 @@ themes([".....11..112.5..", "..7.......5...7.", "..63....1.15.6-3"])
 
 drummer("DRUM:DRUM KIT", "STD", -4, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 17, 0)
-chair3("PATCH:BANJO", "BANJO", "GUITAR", "STAB", 5, 0)
+chair3("PATCH:Banjo, sampled", "BANJO", "GUITAR", "STAB", 5, 0)
 lead("FM6:TRUMPET", "TRUMPET", "HORN", "AABB", "NONE", 7, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)

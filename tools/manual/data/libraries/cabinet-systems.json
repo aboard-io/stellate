@@ -1,0 +1,129 @@
+{
+ "about": "The cabinet-systems library builds a whole cabinet of modules with one call, in three sizes, ready for you to patch.",
+ "intro": "Each builder fills an empty rack and returns its modules under short names, so `c.osc1.saw` is the saw of the first oscillator and `c.lp.input` the input of the low pass. Nothing is cabled to the output. The only cables in place are those behind the panels: each driver to its bank, and the coupler to its two filters.\n\nThe low pass and the high pass start under the coupler, so their own CUTOFF knobs are at 0 in `cabinet35` and `cabinet55`. Patch through `c.cpl`, or free the low pass with `ladderalone`. Make one system to a rack.",
+ "guide": [
+  "racks",
+  "racks#cabinet"
+ ],
+ "functions": {
+  "unpatch": {
+   "about": "Pulls the cable out of an input.",
+   "params": {
+    "b": "(map) The input jack"
+   },
+   "example": "use \"cabinet-systems\"\ntrack.select t=2\nlet r = rack(\"BARE LADDER\")\nlet c = cabinet35(r)\nunpatch(c.lp.cv3)\nsay \"The low pass is free of the coupler\"",
+   "see": [
+    "racks:patch",
+    "cabinet-systems:ladderalone",
+    "design.unwire"
+   ]
+  },
+  "cabnode": {
+   "about": "Gives the id of a node inside a system, from the name of its module and the name of the part.",
+   "params": {
+    "name": "(string) The name on the faceplate, such as \"CP3 MIXER\"",
+    "p": "(string) The part, such as \"g3\" for the third level of a mixer"
+   },
+   "returns": "(string) The id, for `set`",
+   "example": "use \"cabinet-systems\"\nsay cabnode(\"904A LOW PASS\", \"ladder\")",
+   "see": [
+    "racks:set",
+    "cabinet-systems:seqtune"
+   ]
+  },
+  "cabdrift": {
+   "about": "Sets how far the oscillators of a system wander, as they do with age.",
+   "params": {
+    "c": "(map) The system that `cabinet15`, `cabinet35` or `cabinet55` returned",
+    "cents": "(number) The furthest each goes to each side, in cents. 0 stops the drift",
+    "vcos": "(list of strings) The faceplate names of the oscillators outside the bank: [\"921 VCO\"] in the 15 and the 55, [\"921 VCO 1\", \"921 VCO 2\"] in the 35"
+   },
+   "example": "use \"cabinet-systems\"\ntrack.select t=2\nlet r = rack(\"OLD 15\")\nlet c = cabinet15(r)\ncabdrift(c, 12, [\"921 VCO\"])\npatch(c.osc1.saw, r.out)\nplay(r, 200)",
+   "see": [
+    "cabinet:drift921",
+    "cabinet:driver921a"
+   ],
+   "notes": "The 15 is made with 5 cents and the 35 with 3.5. In the 55 only the first driver is reached."
+  },
+  "cabinet15": {
+   "about": "Builds the small cabinet: three oscillators, noise, a mixer, the low pass, two envelopes and one amplifier.",
+   "params": {
+    "r": "(map) The rack that `rack` returned, with nothing else in it"
+   },
+   "returns": "(map) The modules: `drv`, `osc1`, `osc2`, `vco`, `noise`, `mix`, `lp`, `env1`, `env2`, `dly`, `vca`, `att`, `mult` and `keys`. Each is the map of jacks of that module",
+   "example": "use \"cabinet-systems\"\ntrack.select t=2\nlet r = rack(\"FIFTEEN\")\nlet c = cabinet15(r)\npatch(c.osc1.saw, c.mix.in1)\npatch(c.vco.pulse, c.mix.in2)\npatch(c.mix.out, c.lp.input)\npatch(c.env2.out, c.lp.cv1)\npatch(c.lp.out, c.vca.in1)\npatch(c.env1.out, c.vca.cv1)\npatch(c.vca.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-systems:cabinet35",
+    "cabinet-systems:cabnode",
+    "racks:patch"
+   ]
+  },
+  "cabinet35": {
+   "about": "Builds the middle cabinet: five oscillators, an LFO, two mixers, the coupled filters, three envelopes, two amplifiers and a spring reverb.",
+   "params": {
+    "r": "(map) The rack that `rack` returned, with nothing else in it"
+   },
+   "returns": "(map) The modules: `drv`, `osc1` to `osc3`, `vco1`, `vco2`, `lfo` and `noise`. Row two is `mix`, `mix2`, `lp`, `hp`, `cpl`, `fixed` and `att`. Row three is `keys`, `rib`, `env1` to `env3`, `dly`, `vca1`, `vca2`, `mult`, `mult2` and `rev`",
+   "example": "use \"cabinet-systems\"\ntrack.select t=2\nlet r = rack(\"THIRTY FIVE\")\nlet c = cabinet35(r)\npatch(c.osc1.saw, c.mix.in1)\npatch(c.osc3.pulse, c.mix.in2)\npatch(c.mix.out, c.cpl.input)\npatch(c.env3.out, c.cpl.cv)\npatch(c.cpl.out, c.vca1.in1)\npatch(c.env1.out, c.vca1.cv1)\npatch(c.vca1.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-systems:cabinet15",
+    "cabinet-systems:cabinet55",
+    "cabinet-systems:ladderalone"
+   ],
+   "notes": "The reverb puts a SPRING insert on the selected track."
+  },
+  "cabinet55": {
+   "about": "Builds the large cabinet: two sequencers, seven oscillators in two banks, all the filters, the frequency shifter, three envelopes and three amplifiers.",
+   "params": {
+    "r": "(map) The rack that `rack` returned, with nothing else in it",
+    "rate": "(number) Steps in a second for both sequencers"
+   },
+   "returns": "(map) The modules. Row one is `keys`, `rib`, `seq`, `seq2`, `sw`, `face`, `trigs` and `mults`. Row two is `drv`, `osc1` to `osc3`, `drv2`, `osc4` to `osc6`, `vco`, `lfo`, `noise` and `att`. Row three is `mix`, `mix2`, `mx`, `lp`, `hp`, `cpl`, `bank` and `fixed`. Row four is `shift`, `env1` to `env3`, `dly`, `fol`, `vca1` to `vca3`, `mult`, `mult2` and `rev`",
+   "example": "use \"cabinet-systems\"\ntrack.select t=2\nlet r = rack(\"FIFTY FIVE\")\nlet c = cabinet55(r, 6)\nseqrow(\"a\", [0, 0.583, 1, 0.25, 0, 1, 0.583, 1.25])\npatch(c.seq.rowa, c.drv.freq1)\nladderalone(c, 5, 0.5)\npatch(c.osc1.saw, c.lp.input)\npatch(c.lp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-systems:seqrow",
+    "cabinet-systems:ladderalone",
+    "west200-cabinet:cabinet200"
+   ],
+   "notes": "A module with no cables costs nothing, so leave the rest in the rack. The reverb puts a SPRING insert on the selected track."
+  },
+  "seqrow": {
+   "about": "Sets the eight knobs of a row on the first sequencer of `cabinet55`.",
+   "params": {
+    "row": "(string) The row: \"a\", \"b\" or \"c\"",
+    "tune": "(list of numbers) One value for each step, up to eight, in octaves above the key. A semitone is 1/12"
+   },
+   "example": "use \"cabinet-systems\"\ntrack.select t=2\nlet r = rack(\"ROW\")\nlet c = cabinet55(r, 8)\nseqrow(\"a\", [0, 0, 1, 0, 0.583, 0, 1, 0.25])\npatch(c.seq.rowa, c.vco.freq1)\npatch(c.vco.saw, r.out)\nplay(r, 200)",
+   "see": [
+    "cabinet-systems:seqtune",
+    "cabinet-sequence:sequencer960"
+   ]
+  },
+  "seqtune": {
+   "about": "Sets the knobs of a row on any sequencer, by the name of its module.",
+   "params": {
+    "name": "(string) The name on the faceplate of a `sequencer960`, such as \"960 SEQUENCER 2\"",
+    "row": "(string) The row: \"a\", \"b\" or \"c\"",
+    "tune": "(list of numbers) One value for each step, up to eight, in octaves above the key"
+   },
+   "example": "use \"cabinet-systems\"\nlet r = rack(\"RIFF\")\nlet osc = vco921(r, \"VCO\", 1)\nlet seq = sequencer960(r, \"RIFF\", 7)\nseqtune(\"RIFF\", \"a\", [0, 3 / 12, 5 / 12, 7 / 12, 1, 7 / 12, 5 / 12, 3 / 12])\npatch(seq.rowa, osc.freq1)\npatch(osc.pulse, r.out)",
+   "see": [
+    "cabinet-systems:seqrow",
+    "cabinet-sequence:sequencer960"
+   ]
+  },
+  "ladderalone": {
+   "about": "Frees the low pass of `cabinet35` or `cabinet55` from its coupler, and sets its cutoff and resonance.",
+   "params": {
+    "c": "(map) The system that `cabinet15`, `cabinet35` or `cabinet55` returned",
+    "cut": "(number) The cutoff, as a harmonic of the note",
+    "regen": "(number) The resonance, 0 to about 1. Past 1 the filter sings"
+   },
+   "example": "use \"cabinet-systems\"\ntrack.select t=2\nlet r = rack(\"LADDER ONLY\")\nlet c = cabinet35(r)\nladderalone(c, 6, 0.7)\npatch(c.osc1.saw, c.lp.input)\npatch(c.env1.out, c.lp.cv1)\npatch(c.lp.out, r.out)\nplay(r, 250)",
+   "see": [
+    "cabinet-systems:unpatch",
+    "cabinet-filters:coupler904c"
+   ]
+  }
+ }
+}

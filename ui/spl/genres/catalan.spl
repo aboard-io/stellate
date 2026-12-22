@@ -19,7 +19,7 @@ themes(["...6....5....63-", "..3...3...5...5.", ".33.2-231-2.1-21"])
 
 drummer("DRUM:DRUM KIT", "STD", -1, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 9, 0)
-chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 29, 1)
+chair3("PATCH:Ringing nylon guitar", "NYLON GUITAR", "GUITAR", "STAB", 29, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NYLON", -19, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

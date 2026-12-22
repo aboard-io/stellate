@@ -212,7 +212,7 @@ end
 # a singer: the track a VOX LEAD, one voice of the type WHO
 def singer(t, name, who, level, pan, sends)
   setup(t, 1, name, level, sends)
-  preset.load for="patch" name="VOX LEAD" t=t
+  preset.load for="patch" name="Lead singer, sung" t=t
   op.select k=0
   voice.type value=who
   track.pan t=t value=pan

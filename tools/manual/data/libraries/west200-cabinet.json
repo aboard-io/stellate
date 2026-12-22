@@ -1,0 +1,48 @@
+{
+ "about": "The west200-cabinet library builds a whole West Coast system with one call: the full cabinet of 25 modules, or the small suitcase.",
+ "intro": "Each builder fills an empty rack and returns its modules under short names, so `c.osc.out` is the oscillator of the suitcase and `c.gates.in1` the input of its first gate. No cables are in place. Set a knob by the id of its node, which starts with the name on the faceplate in small letters without spaces: \"208oscillator.timbre\".\n\nStart with the suitcase. It has one of everything a patch needs.",
+ "guide": [
+  "racks",
+  "racks#west"
+ ],
+ "functions": {
+  "cabinet200": {
+   "about": "Builds the full cabinet in four rows: controllers, voltages, oscillators and shapers.",
+   "params": {
+    "r": "(map) The rack that `rack` returned, with nothing else in it"
+   },
+   "returns": "(map) The modules. Row one is `keys`, `fn1`, `fn2`, `any`, `det` and `env`. Row two is `seq`, `long`, `dice`, `proc`, `cvs`, `shift` and `dly`. Row three is `cx1`, `cx2`, `cx3`, `duo1`, `duo2`, `comb` and `dodeca`. Row four is `lpg1`, `lpg2`, `filt`, `pair`, `spec`, `mix` and `face`",
+   "example": "use \"west200-cabinet\"\ntrack.select t=2\nlet r = rack(\"STRUCK BAR\")\nlet c = cabinet200(r)\nnorepeats()\nset(\"259complex1.mod\", \"hz\", 1.4)\npatch(c.cx1.out, c.lpg1.in1)\npatch(c.keys.pulse, c.lpg1.cv1)\npatch(c.lpg1.out1, r.out)\nplay(r, 1000)",
+   "see": [
+    "west200-cabinet:suitcase208",
+    "west200-cabinet:norepeats",
+    "cabinet-systems:cabinet55"
+   ],
+   "notes": "It puts a BBD delay and a SPRING reverb on the selected track. A module with no cables costs nothing."
+  },
+  "suitcase208": {
+   "about": "Builds the suitcase: keys, a clock, a sequencer, an envelope, random voltages, a complex oscillator, two gates, a preamplifier and a mixer with springs.",
+   "params": {
+    "r": "(map) The rack that `rack` returned, with nothing else in it",
+    "period": "(number) The time from one pulse of the clock to the next, in seconds"
+   },
+   "returns": "(map) The modules `keys`, `pulser`, `seq`, `env`, `dice`, `osc`, `gates`, `pre` and `mix`",
+   "example": "use \"west200-cabinet\"\ntrack.select t=2\nlet r = rack(\"BONGOS\")\nlet c = suitcase208(r, 0.14)\npatch(c.pulser.pulse, c.dice.pulsein)\npatch(c.dice.stored, c.osc.pitch)\npatch(c.osc.out, c.gates.in1)\npatch(c.pulser.pulse, c.gates.cv1)\npatch(c.gates.out1, r.out)\nplay(r, 500)",
+   "see": [
+    "west200-cabinet:cabinet200",
+    "west200:complex208",
+    "west200-shapers:gates208"
+   ],
+   "notes": "The mixer puts a SPRING insert on the selected track."
+  },
+  "norepeats": {
+   "about": "Removes the first BBD insert from the selected track. Use it after `cabinet200` when the patch has no use for the delay.",
+   "example": "use \"west200-cabinet\"\nlet r = rack(\"DRY\")\nlet dly = delay277(r, \"DELAY\")\nsay len(song.tracks[here.track].inserts)\nnorepeats()\nsay len(song.tracks[here.track].inserts)",
+   "see": [
+    "west200-shapers:delay277",
+    "insert.remove"
+   ],
+   "notes": "Without a BBD insert it does nothing."
+  }
+ }
+}

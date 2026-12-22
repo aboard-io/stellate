@@ -95,7 +95,6 @@ const ui = {
   floppy_density: 'AUTO',
   floppy_meta: null,
   floppy_err: '',
-  viz_open: false,
   viz_mode: 'vse',     // 'vse' | 'photo' | 'scope'
   viz_gen: 'GLOBE',
   viz_backdrop: '01-the-news.json',
@@ -103,13 +102,12 @@ const ui = {
   viz_scan: true,
   viz_scope_ov: true,
   vid_sel_scene: 0,
-  vid_sel_layer: 1,
   vid_sel_obj: '',
-  vid_insp_tab: 'object',    // 'object' | 'trans' | 'scene'
+  vid_part: '',              // 'change': the change into the scene is chosen, not a thing in it
+  vid_dialog: '',            // 'add' | 'swap' | 'change'
   vid_pose_mode: 'start',    // 'start' | 'end'
   vid_sync_playhead: true,
   vid_scrub: 0,
-  vid_obj_filter: -1,
   hub_open: false,
   hub_tab: 'songs',
   hub_filter: 'all',
@@ -136,13 +134,12 @@ const ui = {
   wb_cat: 'ui',
   wb_sel_id: '',
   wb_sel_name: '',
-  wb_proto: '-- all --',
   wb_method: '',
   wb_view_mode: 'method',
   wb_query: '',
   wb_pane: 1,
-  wb_help_open: true,
-  wb_console_open: true,
+  wb_step: 'tree', // (on a phone the source browser shows one at a time: tree, code, side)
+  wb_console_open: false,
   wb_repl_inp: '',
   wb_paint_tool: 'draw',
   wb_paint_col: '#38d9ff',
@@ -381,7 +378,7 @@ function ensureUnifiedLibIndex() {
         for (const x of splScripts.examples || []) { x.id = 'example-' + x.id; P[x.id] = x.path; }
       }
       if (data && window.S88SysModules) data.manual = (data.manual || []).filter(m => !window.S88SysModules.manualDoc(m.id)); // (a chapter a document has replaced: the document is listed)
-      if (data) for (const x of data.micro || []) { const e = (splScripts.effects || []).find(y => y.makes === x.name || y.name === x.name); if (e) x.path = e.path; } // (the script that makes it)
+      if (data) for (const x of data.micro || []) { const E = splScripts.effects || [], e = E.find(y => y.id === x.id) || E.find(y => y.makes === x.name || y.name === x.name); if (e) Object.assign(x, { path: e.path, icon: e.icon, folder: e.folder, about: e.about || x.about }); } // (the script that makes it)
       for (const k of ['studios', 'racks', 'pictures']) if (data && data[k]) data[k] = data[k].map(x => Object.assign({}, x, (splScripts[k] || []).find(y => y.id === x.id))); // (their own names and words)
       unifiedLibRuntime.loading = false;
       if (data) {
@@ -518,7 +515,7 @@ const WB_UI_LIBS = [
   'ui-desk-strips', 'ui-desk-final', 'ui-desk',
   'ui-editor-grid', 'ui-editor-docks', 'ui-editor',
   'ui-browser',
-  'ui-modals-a', 'ui-modals-b', 'ui-modals-c', 'ui-modals-hub', 'ui-modals-d', 'ui-modals-e',
+  'ui-dialogs', 'ui-dialogs-b', 'ui-modals-b', 'ui-modals-c', 'ui-modals-hub', 'ui-modals-d', 'ui-modals-e', 'ui-compose',
   'ui-home',
 ];
 const WB_MUSIC_LIBS = [
@@ -535,8 +532,7 @@ const WB_SPL_LIBS = [
   'widgets', 'writing',
 ];
 const WB_PATCH_BANKS = [
-  'bass', 'bell', 'brass', 'built', 'chip', 'four-op', 'fx', 'guitar', 'init',
-  'keys', 'lead', 'organ', 'pad', 'pluck', 's84', 'six-op', 'strings', 'texture', 'vox',
+  'init', 'keys', 'guitar', 'bass', 'strings', 'brass', 'woodwind', 'voice', 'mallets', 'synth', 'texture', 'chip', 'six-op', 'four-op', 'built',
 ];
 const WB_SPL_KEYWORDS = new Set([
   'def', 'let', 'end', 'if', 'else', 'elif', 'for', 'in', 'while', 'repeat',
@@ -588,32 +584,12 @@ function getWbCmdSpecs() {
 }
 
 function getWbPackages() {
-  const idx = unifiedLibRuntime.index;
-  return [
-    { id: 'studios', label: 'Studios', count: idx?.studios?.length || 0 },
-    { id: 'racks', label: 'Racks', count: idx?.racks?.length || 0 },
-    { id: 'songs', label: 'Songs', count: idx?.songs?.length || 0 },
-    { id: 'repertoire', label: 'Repertoire', count: idx?.repertoire?.length || 0 },
-    { id: 'genres', label: 'Genres', count: genreScripts.length },
-    { id: 'tutorials', label: 'Tutorials', count: (idx?.tutorials?.length || LEARN_TUTORIALS.length) },
-    { id: 'courses', label: 'Courses', count: LEARN_COURSES.length },
-    { id: 'examples', label: 'Examples', count: splScripts.examples?.length || 0 },
-    { id: 'lessons', label: 'Lessons', count: splScripts.lessons?.length || 0 },
-    { id: 'effects', label: 'Effects', count: splScripts.effects?.length || 0 },
-    { id: 'mangles', label: 'Mangles', count: splScripts.mangles?.length || 0 },
-    { id: 'clip-mangles', label: 'Picture mangles', count: splScripts['clip-mangles']?.length || 0 },
-    { id: 'panels', label: 'Panels', count: splScripts.panels?.length || 0 },
-    { id: 'ui', label: 'UI Libraries', count: WB_UI_LIBS.length },
-    { id: 'music', label: 'Music & Theory', count: WB_MUSIC_LIBS.length },
-    { id: 'spllib', label: 'SPL Core Libs', count: WB_SPL_LIBS.length },
-    { id: 'instruments', label: 'Instruments', count: splScripts.instruments?.length || 0 },
-    { id: 'voices', label: 'Voices', count: splScripts.voices?.length || 0 },
-    { id: 'patches', label: 'Patch Banks', count: WB_PATCH_BANKS.length },
-    { id: 'commands', label: 'Commands', count: getWbCmdSpecs().length },
-    { id: 'pictures', label: 'Video Scenes', count: idx?.pictures?.length || 0 },
-    { id: 'wipes', label: 'Wipes', count: idx?.wipes?.length || 0 },
-    { id: 'manual', label: 'Manual', count: idx?.manual?.length || 0 },
-  ];
+  const idx = unifiedLibRuntime.index || {}, n = x => (Array.isArray(x) ? x.length : 0);
+  const counts = { songs: n(idx.songs) + 1, genres: genreScripts.length, tutorials: n(idx.tutorials) || LEARN_TUTORIALS.length, courses: LEARN_COURSES.length, ui: WB_UI_LIBS.length, music: WB_MUSIC_LIBS.length,
+    spllib: WB_SPL_LIBS.length, patches: WB_PATCH_BANKS.length, commands: getWbItems('commands').length };
+  for (const k of ['studios', 'racks', 'repertoire', 'pictures', 'wipes', 'manual']) counts[k] = n(idx[k]);
+  for (const k of ['examples', 'lessons', 'effects', 'mangles', 'clip-mangles', 'panels', 'instruments', 'voices']) counts[k] = n(splScripts[k]);
+  return window.S88Source.kinds(counts);
 }
 
 function getWbItems(cat) {
@@ -632,11 +608,11 @@ function getWbItems(cat) {
       const k = String(s.cat || 'SESSION');
       counts.set(k, (counts.get(k) || 0) + 1);
     }
-    return [...counts.entries()].map(([k, cnt]) => ({ id: k, name: k, sub: cnt + ' commands', path: '', kind: 'commands', modified: false }));
+    return [...counts.entries()].map(([k, cnt]) => ({ id: k, name: k, sub: cnt + ' commands', words: getWbCmdSpecs().filter(s => String(s.cat || 'SESSION') === k).map(s => s.cmd).join(' '), path: '', kind: 'commands', modified: false }));
   }
   if (!idx) return [];
   if (SCRIPT_CATS.includes(cat)) return (splScripts[cat] || []).slice().sort((a, b) => cat === 'lessons' ? 0 : a.name.localeCompare(b.name)).map(x => ({ id: x.id, name: x.name, sub: (x.folder ? x.folder + ', ' : '') + x.about, path: x.path, kind: cat, modified: isSongCat(cat) ? window.S88Songs.edited(x.id) : mod(x.id) }));
-  if (cat === 'micro') return (idx.micro || []).map(x => ({ id: x.id, name: x.name, file: x.file, sub: x.cost + ' cyc · DSP-88 FX', path: 'micro/' + x.file, kind: 'micro', modified: mod(x.id) }));
+  if (cat === 'micro') return (idx.micro || []).map(x => ({ id: x.id, name: x.name, file: x.file, sub: x.cost + ' cycles · effect', path: 'micro/' + x.file, kind: 'micro', modified: mod(x.id) }));
   if (cat === 'studios') return (idx.studios || []).map(x => ({ id: x.id, name: x.name, sub: 'Interactive Studio (dbl-click to run)', path: x.path, kind: 'studios', modified: mod(x.id) }));
   if (cat === 'racks') return (idx.racks || []).map(x => ({ id: x.id, name: x.name, sub: 'Modular Rack (dbl-click to open)', path: x.path, kind: 'racks', modified: mod(x.id) }));
   if (cat === 'songs') {
@@ -1080,7 +1056,6 @@ function wbApplyLoadedSource(txt, kind, modId, opts) {
   wbRuntime.symbols = wbExtractSymbols(wbRuntime.code);
   const keepMethod = opts && (opts.methodId || (opts.part && wbPartId(opts.part)));
   const targetLine = opts && opts.line;
-  ui.wb_proto = '-- all --';
   if (keepMethod && wbRuntime.parsed.methods.some(m => m.id === keepMethod)) {
     ui.wb_method = keepMethod;
     ui.wb_view_mode = (opts && opts.viewMode) || 'method';
@@ -1105,26 +1080,21 @@ function wbApplyLoadedSource(txt, kind, modId, opts) {
 }
 
 function wbGetFilteredItems() {
-  const all = getWbItems(ui.wb_cat || 'ui');
-  const q = String(ui.wb_query || '').trim().toLowerCase();
-  if (!q) return all;
-  const matched = all.filter(it =>
-    String(it.name || '').toLowerCase().includes(q) ||
-    String(it.id || '').toLowerCase().includes(q) ||
-    String(it.sub || '').toLowerCase().includes(q)
-  );
-  if (matched.length) return matched;
-  const methodHits = wbGetFilteredMethods().length > 0;
-  return methodHits ? all : matched;
+  const q = String(ui.wb_query || '').trim();
+  return q ? window.S88Source.search(getWbPackages().flatMap(k => getWbItems(k.id)), q) : getWbItems(ui.wb_cat || 'ui');
+}
+
+/** the source browser's tree, and the file in hand (nothing when it is not on the page) */
+function wbTreeCtx() {
+  if (ui.raw_drawer !== 'browser' || ui.wb_tab !== 'browser') return { wb_items: [] };
+  const S = window.S88Source, M = window.S88SysModules;
+  if (window.S88Shelf && M && unifiedLibRuntime.index) window.S88Shelf.take(M.buildCatalog(moduleSources())); // (its names and icons are the Library's)
+  const it = S.dress(getWbItems(ui.wb_cat).filter(x => x.id === ui.wb_sel_id))[0];
+  return { wb_items: S.dress(wbGetFilteredItems()), wb_verb: S.verb(ui.wb_cat), wb_label: it ? it.label : String(ui.wb_sel_name || ''), wb_icon: it ? it.icon : 'studyCode' };
 }
 
 function wbGetFilteredMethods() {
-  const proto = ui.wb_proto || '-- all --';
-  const q = String(ui.wb_query || '').trim().toLowerCase();
-  const all = wbRuntime.parsed.methods || [];
-  return all
-    .filter(m => proto === '-- all --' || m.protocol === proto)
-    .filter(m => !q || String(m.name || '').toLowerCase().includes(q) || String(m.sig || '').toLowerCase().includes(q) || String(m.protocol || '').toLowerCase().includes(q))
+  return (wbRuntime.parsed.methods || [])
     .map(m => ({
       id: m.id,
       name: m.name,
@@ -1427,7 +1397,12 @@ function wbSyncIdeDom(opts) {
     wbRuntime.scrollActiveRow = false;
     const activeRow = document.querySelector('.wb-st-pane[data-pane="' + (ui.wb_pane ?? 1) + '"] .wb-st-row.active');
     if (activeRow && activeRow.scrollIntoView) activeRow.scrollIntoView({ block: 'nearest' });
+    const at = document.activeElement;
+    if (activeRow && at && (at === document.body || at.classList.contains('wb-st-row'))) activeRow.focus({ preventScroll: true });
   }
+
+  const file = getWbItems(ui.wb_cat).find(x => x.id === ui.wb_sel_id);
+  window.S88Source.picture(document.getElementById('wb-picture'), file && file.path, { getSources: moduleSources });
 
   const text = ta.value || '';
   const m = wbGetActiveMethod();
@@ -1453,16 +1428,12 @@ function wbSyncIdeDom(opts) {
     pbar.className = 'wb-parse-bar ' + (ok ? 'ok' : 'err');
     if (ok) {
       pbar.innerHTML =
-        '<div class="raw-cluster"><span class="wb-parse-pill status">PARSE OK</span>' +
-        '<span class="wb-parse-pill">' + esc(lang.toUpperCase()) + '</span>' +
-        (an ? '<span>' + an.lineCount + 'L · ' + an.parseMs + 'ms</span>' : '') + '</div>' +
-        '<div>LN ' + caretInfo.line + ', COL ' + caretInfo.col + (caretInfo.word ? ' · ' + esc(caretInfo.word) : '') + '</div>';
+        '<span>' + (an ? an.lineCount + (an.lineCount === 1 ? ' line' : ' lines') + ', reads well' : '') + '</span>' +
+        '<span>' + (caretInfo.word ? esc(caretInfo.word) + ', ' : '') + 'line ' + caretInfo.line + ', column ' + caretInfo.col + '</span>';
       pbar.onclick = null;
     } else {
       pbar.innerHTML =
-        '<div class="raw-cluster"><span class="wb-parse-pill status">PARSE ERROR</span>' +
-        '<span>Line ' + an.fullLine + ': ' + esc(an.error) + '</span></div>' +
-        '<div>CLICK TO JUMP</div>';
+        '<button type="button" class="src-fault" aria-label="Go to the error on line ' + an.fullLine + '">Error on line ' + an.fullLine + ': ' + esc(an.error) + '</button>';
       pbar.onclick = () => dispatchAction({ do: 'wb_jump_line', line: an.fullLine }, null, null);
     }
   }
@@ -1540,20 +1511,11 @@ function wbMovePaneSelection(pane, delta) {
   }
   if (pane === 1) {
     const items = wbGetFilteredItems();
-    const cur = items.findIndex(x => x.id === ui.wb_sel_id);
+    const cur = items.findIndex(x => x.id === ui.wb_sel_id && x.kind === ui.wb_cat);
     const next = stepTo(items, cur);
     if (next >= 0) {
       const it = items[next];
       if (it.id !== ui.wb_sel_id) dispatchAction({ do: 'wb_select_item', id: it.id, name: it.name, path: it.path, kind: it.kind, fromKey: true }, null, null);
-    }
-    return true;
-  }
-  if (pane === 2) {
-    const protos = wbRuntime.parsed.protocols || [];
-    const cur = protos.findIndex(p => p.id === (ui.wb_proto || '-- all --'));
-    const next = stepTo(protos, cur);
-    if (next >= 0 && protos[next].id !== ui.wb_proto) {
-      dispatchAction({ do: 'wb_set_proto', proto: protos[next].id }, null, null);
     }
     return true;
   }
@@ -1570,6 +1532,7 @@ function wbMovePaneSelection(pane, delta) {
 }
 
 function wbHandleBrowserKeydown(e) {
+  if (ui.wb_tab !== 'browser') return false;
   const modK = e.metaKey || e.ctrlKey;
   const kl = String(e.key || '').toLowerCase();
   if (modK && kl === 's') { e.preventDefault(); dispatchAction({ do: 'wb_accept' }, null, null); return true; }
@@ -1581,6 +1544,8 @@ function wbHandleBrowserKeydown(e) {
     return true;
   }
   if (modK || e.altKey) return false;
+  // Enter on a control belongs to the control: a jack, a tab, a button in the pane.
+  if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('button, a[href], summary, [role="button"], [role="slider"], [role="option"], [role="application"]')) return false;
   if (e.key === '/') {
     e.preventDefault();
     e.stopPropagation();
@@ -1591,7 +1556,7 @@ function wbHandleBrowserKeydown(e) {
   const pane = ui.wb_pane ?? 1;
   if (e.key === 'ArrowLeft') {
     e.preventDefault();
-    ui.wb_pane = Math.max(0, pane - 1);
+    ui.wb_pane = pane === 3 ? 1 : 0;
     wbRuntime.scrollActiveRow = true;
     scheduleRender();
     return true;
@@ -1602,7 +1567,7 @@ function wbHandleBrowserKeydown(e) {
       const ta = document.getElementById('wb-code-area');
       if (ta) ta.focus();
     } else {
-      ui.wb_pane = pane + 1;
+      ui.wb_pane = pane === 0 ? 1 : 3;
       wbRuntime.scrollActiveRow = true;
       scheduleRender();
     }
@@ -1615,9 +1580,17 @@ function wbHandleBrowserKeydown(e) {
   if (e.key === 'Home') { e.preventDefault(); return wbMovePaneSelection(pane, -999); }
   if (e.key === 'End') { e.preventDefault(); return wbMovePaneSelection(pane, 999); }
   if (e.key === 'Enter') {
+    if (e.target && e.target.closest && e.target.closest('button:not(.wb-st-row)')) return false; // (a button is pressed)
     e.preventDefault();
     const ta = document.getElementById('wb-code-area');
-    if (ta) ta.focus();
+    if (ui.wb_step === 'tree') dispatchAction({ do: 'wb_step', step: 'code' }, null, null);
+    else if (ta) ta.focus();
+    return true;
+  }
+  if (e.key.length === 1 && e.key !== ' ') { // (typing searches: the letter lands in the field)
+    const s = document.getElementById('wb-search-inp');
+    if (!s || !s.offsetParent) return false;
+    s.focus(); s.select();
     return true;
   }
   if (e.key === 'Escape' && wbRuntime.xref) {
@@ -1734,6 +1707,7 @@ function ensureReplEngine() {
       }
       return list;
     },
+    presetNamed: name => { const t = song().tracks[ui.active_track || 0]; return window.S88Library.named(t && t.mode === 3 ? presetCache.kits : presetCache.patches, name); },
     applyPreset: (ti, p) => applyPresetToTrack(ti, p),
   });
   return replEngine;
@@ -2686,7 +2660,6 @@ function saveUiStateSync() {
       selected_sec: ui.selected_sec,
       sound_tab: ui.sound_tab,
       mix_tab: ui.mix_tab,
-      viz_open: !!ui.viz_open,
       viz_mode: ui.viz_mode,
       viz_gen: ui.viz_gen,
       viz_backdrop: ui.viz_backdrop,
@@ -2695,7 +2668,6 @@ function saveUiStateSync() {
       viz_scope_ov: ui.viz_scope_ov !== false,
       vid_sel_scene: ui.vid_sel_scene,
       vid_sel_obj: ui.vid_sel_obj,
-      vid_insp_tab: ui.vid_insp_tab,
       vid_pose_mode: ui.vid_pose_mode,
       vid_sync_playhead: ui.vid_sync_playhead !== false,
     }));
@@ -2794,7 +2766,6 @@ function restoreUiState(s) {
       ui.mix_tab = Object.assign(ui.mix_tab, saved.mix_tab);
       ui.mix_tab.track = clamp(ui.mix_tab.track || 0, 0, Math.max(0, (s.tracks || []).length - 1));
     }
-    if (typeof saved.viz_open === 'boolean') ui.viz_open = saved.viz_open;
     if (saved.viz_mode === 'vse' || saved.viz_mode === 'photo' || saved.viz_mode === 'scope') ui.viz_mode = saved.viz_mode;
     if (typeof saved.viz_gen === 'string' && saved.viz_gen) ui.viz_gen = saved.viz_gen;
     if (typeof saved.viz_backdrop === 'string') ui.viz_backdrop = saved.viz_backdrop;
@@ -2803,7 +2774,6 @@ function restoreUiState(s) {
     if (typeof saved.viz_scope_ov === 'boolean') ui.viz_scope_ov = saved.viz_scope_ov;
     if (typeof saved.vid_sel_scene === 'number') ui.vid_sel_scene = Math.max(0, Math.floor(saved.vid_sel_scene));
     if (typeof saved.vid_sel_obj === 'string') ui.vid_sel_obj = saved.vid_sel_obj;
-    if (saved.vid_insp_tab === 'object' || saved.vid_insp_tab === 'trans' || saved.vid_insp_tab === 'scene') ui.vid_insp_tab = saved.vid_insp_tab;
     if (saved.vid_pose_mode === 'start' || saved.vid_pose_mode === 'end') ui.vid_pose_mode = saved.vid_pose_mode;
     if (typeof saved.vid_sync_playhead === 'boolean') ui.vid_sync_playhead = saved.vid_sync_playhead;
     restoreVideoProject();
@@ -3061,7 +3031,7 @@ function previewTrackIndex(s) {
   return Math.max(0, s.tracks.findIndex(t => t && t.mode !== 3 && t.mode !== 4));
 }
 
-function previewNote(track, midi, ms = 260) {
+function previewNote(track, midi, ms = 260, vel = 104) {
   try {
     if (M.start) M.start();
     const sNow = song();
@@ -3070,7 +3040,7 @@ function previewNote(track, midi, ms = 260) {
       ? zones.filter(z => midi >= (z.lo || 0) && midi <= (z.hi == null ? 127 : z.hi)).map(z => z.t)
       : [track];
     const finalTargets = targets.length ? Array.from(new Set(targets)) : [track];
-    if (M.noteOn) finalTargets.forEach(t => M.noteOn(t, midi, 104));
+    if (M.noteOn) finalTargets.forEach(t => M.noteOn(t, midi, vel));
     setTimeout(() => { try { if (M.noteOff) finalTargets.forEach(t => M.noteOff(t, midi)); } catch (e) {} }, ms);
   } catch (e) {}
 }
@@ -3260,8 +3230,8 @@ async function applyBandPalette(songObj, onlyTrack = -1) {
       continue;
     }
     if (tr.mode !== 3 && wantsExpMorph && ti >= 2 && tr.patch && Array.isArray(tr.patch.ops)) {
-      const isVox = /\b(CHOIR|CHORAL|VOX|VOICE|VOCAL|SING|SINGER)\b/.test(nmUpper);
-      const isAcousticLead = palette !== 'experimental' && /\b(PIANO|GRAND|VIOLIN|CELLO|FLUTE|SAX|TRUMPET|GUITAR)\b/.test(nmUpper);
+      const isVox = /\b(CHOIR|CHORAL|VOX|VOICE|VOCAL|SING|SINGER|SUNG|SPOKEN|VOWEL)\b/.test(nmUpper);
+      const isAcousticLead = palette !== 'experimental' && /\b(PIANO|GRAND|VIOLIN|CELLO|FLUTE|SAX|TRUMPET|GUITAR)\b/.test(nmUpper) && !/, (FM|CUBE|6-OP|4-OP)$|\b(TINE|REED|BELL) PIANO\b/.test(nmUpper);
       if (!isVox && !isAcousticLead) {
         await applyExperimentalMorphLayer(tr, arch, palette, ti, nmUpper);
       }
@@ -3483,6 +3453,7 @@ function seedGenreOpsLanes(songObj) {
 }
 
 function loadPresetsFor(isDrums) {
+  window.S88Library.ready().catch(() => {}); // (the index, for the programs' places in the menu)
   const key = isDrums ? 'kits' : 'patches';
   const loadKey = isDrums ? 'loadingKits' : 'loadingPatches';
   if (presetCache[key] || presetCache[loadKey]) return;
@@ -3621,6 +3592,8 @@ function setPatchField(trackIdx, padIdx, relPath, value, label, mergeKey, quiet 
   else Doc.dispatch(ops, opts);
 }
 
+// (a track is named in capitals, as the composer names them: the mix reads BASS, PAD, KEYS in it, Mix.cpp inferRole)
+const trackNameOf = preset => String(preset.name).toUpperCase().slice(0, 24);
 function applyPresetToTrack(trackIdx, preset) {
   const s = song();
   const tr = s.tracks[trackIdx];
@@ -3630,13 +3603,13 @@ function applyPresetToTrack(trackIdx, preset) {
     const kit = clone(preset.kit || preset.pads || preset);
     if (Array.isArray(kit)) {
       ops.push(O.set(['tracks', trackIdx, 'kit'], kit));
-      if (preset.name) ops.push(O.set(['tracks', trackIdx, 'name'], String(preset.name).slice(0, 24)));
+      if (preset.name) ops.push(O.set(['tracks', trackIdx, 'name'], trackNameOf(preset)));
     }
   } else {
     const patch = clone(preset.patch || preset);
     if (preset.name && !patch.name) patch.name = preset.name;
     ops.push(O.set(['tracks', trackIdx, 'patch'], patch));
-    if (preset.name) ops.push(O.set(['tracks', trackIdx, 'name'], String(preset.name).slice(0, 24)));
+    if (preset.name) ops.push(O.set(['tracks', trackIdx, 'name'], trackNameOf(preset)));
     const pOp0 = patch && Array.isArray(patch.ops) && patch.ops[0];
     const isVoxPatch = !!(pOp0 && pOp0.type === 'VOICE');
     // MODE_AUDIO (4) rejects all notes in Engine.cpp; voice tracks must run in MODE_POLY (0) or MODE_MONO (1)
@@ -3825,17 +3798,28 @@ function moveChord(progIdx, from, to, dragId) {
   return ok;
 }
 
+/** the note grid's column of names: a drum's name, mute, solo and menu; on a phone its name and the menu */
+const neKeyW = isDrums => (window.innerWidth <= 768 ? (isDrums ? 104 : 52) : (isDrums ? 184 : 68));
+/** the pattern in the editor, made first when the cell is empty; its number, or -1 */
+function ensureEditorPattern() {
+  const ed = ui.editor, s0 = song(), tr = s0.tracks[ed.track];
+  if (ed.pat >= 0) return ed.pat;
+  if (!tr || tr.patterns.length >= E.PATTERNS_MAX) return -1;
+  const idx = tr.patterns.length, add = O.insert(['tracks', ed.track, 'patterns'], idx, { name: E.nextPatternName(tr), len: ed.draft_len || 16, notes: [], mangles: [], lanes: [] });
+  if (Doc.dispatch([add].concat(E.setCell(O.applyAll(s0, [add]), ed.sec, ed.track, idx, false)), { label: 'NEW PATTERN' })) ed.pat = idx;
+  return ed.pat;
+}
 function computeEditorFit(isDrums, steps) {
   const neBody = document.querySelector('.ne-body');
   const mob = window.innerWidth <= 768;
   const bodyW = (neBody && neBody.clientWidth > 120) ? neBody.clientWidth : Math.max(320, window.innerWidth - (mob ? 18 : 46));
   const bodyH = (neBody && neBody.clientHeight > 120) ? neBody.clientHeight : Math.max(240, window.innerHeight - 280);
-  const keyW = isDrums ? 248 : 68;
+  const keyW = neKeyW(isDrums);
   const sbPad = (neBody && neBody.clientWidth > 120) ? 0 : (isDrums ? 4 : 16);
   const availW = Math.max(160, bodyW - keyW - sbPad);
   const rawStep = availW / Math.max(1, steps || 16);
-  const step_w = clamp(Math.floor(rawStep * 100) / 100, 14, 240);
-  const row_h = isDrums ? clamp(Math.floor((bodyH - 28) / 8), 32, 76) : 24;
+  const step_w = clamp(Math.floor(rawStep * 100) / 100, mob ? 24 : 14, 240); // (24: a step a finger can find; the rest scrolls)
+  const row_h = isDrums ? clamp(Math.floor((bodyH - (mob ? 40 : 28)) / 8), 32, 76) : 24;
   return { step_w, row_h };
 }
 
@@ -4002,14 +3986,14 @@ async function buildGuideCandidates() {
       const fSec = await SPL.featuredSectionIndex(built.sections, built.scenes);
       const startBar = await SPL.sectionStartBar(built.sections, fSec);
       const pr = built.progs && built.progs[0];
-      const chText = pr && pr.chords ? pr.chords.slice(0, 4).map(c => H.name(c, built)).join(' · ') : '';
-      const palTag = item.palette === 'reharm' ? 'Modeled'
-        : (item.palette === 'fusion' && item.kinGenre ? ('+' + item.kinGenre)
-        : (item.palette === 'experimental' ? 'Wavecube XY' : 'Original'));
+      const chText = pr && pr.chords ? pr.chords.slice(0, 4).map(c => window.S88MotifBuilder.roman(H.name(c, built))).join(' ') : '';
+      const palTag = item.palette === 'reharm' ? 'other chords'
+        : (item.palette === 'fusion' && item.kinGenre ? (item.kinGenre + ' drums')
+        : (item.palette === 'experimental' ? 'wavecube sounds' : ''));
       const preview = await buildSongPreviewData(built, fSec, null, true);
       cands.push({
         label: `${keyName} ${built.scale || 'MAJOR'} · ${built.bpm} BPM`,
-        sub: (chText ? chText + ' · ' : '') + palTag,
+        sub: [chText, palTag].filter(Boolean).join(', '),
         badge: item.badge, song: built, secIdx: fSec, startBar, preview,
       });
     } else if (item.kind === 'modeled_kit' && base && baseTrackIdx >= 0) {
@@ -4190,7 +4174,8 @@ async function resolveProRoleTracks(s) {
 function extractGenreBar1Motif(genreSong, trackIdx, isDrums) {
   if (!genreSong || trackIdx < 0 || !genreSong.tracks[trackIdx]) return [];
   const tr = genreSong.tracks[trackIdx];
-  const pat = (tr.patterns || []).find(p => p && p.notes && p.notes.length);
+  const full = p => new Set(((p && p.notes) || []).filter(n => n.s < 16).map(n => n.n)).size; // (an intro may leave the bass drum out)
+  const pat = (tr.patterns || []).filter(p => p && p.notes && p.notes.length).sort((a, b) => full(b) - full(a))[0];
   if (!pat) return [];
   const out = [];
   const seen = new Set();
@@ -4221,7 +4206,7 @@ async function initProGenre(genreName, preserveMotifs = false) {
   const seqs = B.genreSequences ? (B.genreSequences(genreName, built) || []) : [];
   const nativeChords = (built.progs && built.progs[0] && built.progs[0].chords) || [];
   const nativeText = H && H.toText ? H.toText(nativeChords) : '';
-  const opts = [{ name: genreName + ' Native', text: nativeText, chords: clone(nativeChords) }];
+  const opts = [{ name: 'As the genre has it', text: nativeText, chords: clone(nativeChords) }];
   for (const sq of seqs) {
     if (sq && sq.chords && sq.chords.length && sq.text !== nativeText) {
       opts.push({ name: sq.name || 'Progression', text: sq.text || '', chords: clone(sq.chords) });
@@ -4629,6 +4614,8 @@ function buildSongSnapshot(s) {
         p: Array.isArray(f.p) ? f.p.slice(0, 4) : [50, 50, 50, 50],
       };
     }),
+    fxOrder: Array.isArray(s.fxOrder) ? s.fxOrder.slice(0, 3) : null,
+    zones: (Array.isArray(s.zones) ? s.zones : []).map(z => ({ t: z.t | 0, ch: z.ch | 0, lo: z.lo | 0, hi: z.hi != null ? z.hi | 0 : 127 })),
     groups: (Array.isArray(s.groups) ? s.groups.slice(0, 4) : []).map((g, gi) => ({
       name: (g && g.name) || ('SUB ' + (gi + 1)),
       level: g && g.level != null ? g.level : 80,
@@ -4726,6 +4713,7 @@ function buildSongSnapshot(s) {
           mix: ins && ins.mix != null ? ins.mix : 100,
           mode: ins && ins.mode != null ? ins.mode : 0,
           p: ins && Array.isArray(ins.p) ? ins.p.slice(0, 16) : [50, 50, 50, 50],
+          key: ins && ins.key != null ? ins.key | 0 : -1,
         })),
         follow: tr.follow || 'DEGREE',
         lyric: tr.lyric || '',
@@ -4866,6 +4854,8 @@ function buildHostContext(s) {
     scale_steps: scaleSteps,
     scale_notes_str: scaleNotesStr,
     ne_root_pc: curKey,
+    ne_narrow: window.innerWidth <= 768,
+    ne_key_w: ui.editor ? neKeyW(!!(s.tracks[ui.editor.track] && s.tracks[ui.editor.track].mode === 3)) : 68,
     ne_scale_pcs: scaleSteps.map(iv => mod(curKey + iv, 12)),
     ...(() => {
       const fallbackPcs = [curKey, mod(curKey + (scaleSteps[2] ?? 4), 12), mod(curKey + (scaleSteps[4] ?? 7), 12)];
@@ -5148,16 +5138,7 @@ function buildHostContext(s) {
     home_spl_text: '',
     viz_backdrops: VIZ_BACKDROPS,
     viz_photos: vizRuntime.photos,
-    video_proj: ensureVideoProject(),
-    vid_photos: vizRuntime.photos,
-    vid_clips: (Array.isArray(vizRuntime.clips) && vizRuntime.clips.length)
-      ? vizRuntime.clips
-      : ((window.S88VideoEngine && window.S88VideoEngine.BUILTIN_CLIPS) || []),
-    vid_solid_folders: (window.S88SolidLib && Array.isArray(window.S88SolidLib.FOLDERS))
-      ? window.S88SolidLib.FOLDERS
-      : ['CREATURES', 'FOOD', 'VEHICLES', 'PRIMITIVES'],
-    vid_solids: getSolidLibCatalog(),
-    vid_trans_modes: (window.S88VideoEngine && window.S88VideoEngine.TRANS_MODES) || [],
+    video: window.S88Video.context(),
     bus_track_opts: (s.tracks || []).map((t2, i2) => ({
       v: 5 + i2,
       label: 'IN:T' + (i2 + 1) + (t2 && t2.name ? '·' + String(t2.name).slice(0, 3).toUpperCase() : ''),
@@ -5168,7 +5149,7 @@ function buildHostContext(s) {
     custom_genres: ui.hub_open && ui.hub_tab==='genres'
       ? loadCustomGenres().map(({name,family,bpm,scale})=>({name,family,bpm,scale})) : [],
     tuning_names: BUILT_IN_TUNINGS.map(t => t.name),
-    tuning_builtins: BUILT_IN_TUNINGS.map(t => ({ name: t.name, group: t.group, tip: t.tip })),
+    tuning_builtins: BUILT_IN_TUNINGS.map(t => ({ name: t.name, group: t.group, tip: t.tip, scale: t.t ? t.t.scale : null })),
     tuning_active: getActiveLabTuning(s),
     tuning_degrees: computeTuningDegrees(getActiveLabTuning(s)),
     tuning_err: ui.tuning_err || '',
@@ -5214,8 +5195,7 @@ function buildHostContext(s) {
     local_sample_cds: localSamples.cds,
     local_sample_files: localSamples.files,
     wb_packages: getWbPackages(),
-    wb_items: wbGetFilteredItems(),
-    wb_protocols: wbRuntime.parsed.protocols || [],
+    ...wbTreeCtx(),
     wb_methods: wbGetFilteredMethods(),
     wb_max_lines: (() => {
       const ms = wbRuntime.parsed.methods || [];
@@ -5576,9 +5556,9 @@ function buildHostContext(s) {
     let cats = ['ALL'];
     let items = [];
     if (list) {
-      cats = ['ALL'].concat(Array.from(new Set(list.map(x => x.cat || 'OTHER'))).sort((a, b) => a.localeCompare(b)));
+      cats = ['ALL'].concat(Array.from(new Set(list.map(x => x.cat || 'OTHER'))));
       if (!cats.includes(tSt.cat)) tSt.cat = 'ALL';
-      const filtered = tSt.cat === 'ALL' ? list : list.filter(x => (x.cat || 'OTHER') === tSt.cat);
+      const filtered = list.filter(x => (tSt.cat === 'ALL' || (x.cat || 'OTHER') === tSt.cat));
       items = filtered
         .slice()
         .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }))
@@ -5708,6 +5688,8 @@ function buildHostContext(s) {
         mine: !!v.mine,
         playing: ci === playIdx,
         notes_lbl: notesLbl,
+        notes: (v.notes || []).slice(),
+        tones: M.CHORD_TONES && M.CHORD_TONES[q] ? M.CHORD_TONES[q].length : 3,
       };
     });
     ctx.cof_total_beats = chords.reduce((sum, ch) => sum + (ch.beats != null ? Number(ch.beats) : 4), 0);
@@ -5723,6 +5705,8 @@ function buildHostContext(s) {
         label: chordLetters(sg, s),
         deg: String(sg.deg || sg.root || 'I'),
       }));
+      ctx.cof_walks = [['P', 'major and minor change places on the same root'], ['R', 'its relative, two notes in common'], ['L', 'one note moves a semitone']]
+        .map(([move, why]) => ({ move, why, label: chordLetters(H.walk(chords[sel], s, move), s) }));
     }
   }
 
@@ -5730,22 +5714,16 @@ function buildHostContext(s) {
   if (ui.guide && bandState.ready && M.band) {
     const allG = M.band.genres();
     ctx.genre_count = allG.length;
-    ctx.genre_options = buildGenrePickerOptions(allG, ui.guide.search);
-    ctx.guide_cands = (guideRuntime ? guideRuntime.cands : []).map(c => ({
-      label: c.label, sub: c.sub || '', badge: c.badge || '', preview: c.preview,
-    }));
+    ctx.guide_cands = (guideRuntime ? guideRuntime.cands : []).map(c => ({ label: c.label, sub: c.sub || '', badge: c.badge || '' }));
   }
 
   if (ui.pro && proRuntime) {
     if (bandState.ready && M.band) {
       const allG = M.band.genres();
       ctx.genre_count = allG.length;
-      ctx.genre_options = buildGenrePickerOptions(allG, ui.pro.search);
     }
-    ctx.pro_prog_options = (proRuntime.progOptions || []).map(o => ({
-      label: o.name + (o.text ? ' — ' + o.text : ''),
-    }));
     const gs = proRuntime.genreSong || s;
+    ctx.pro_prog_options = (proRuntime.progOptions || []).map(o => ({ name: o.name, chords: window.S88MotifBuilder.chordWords(o.chords, gs) }));
     const pr0 = gs.progs && gs.progs[0];
     const chs = (pr0 && pr0.chords) || [];
     const barLabels = [];
@@ -5869,6 +5847,7 @@ function canPatchNode(oldV, newV) {
   if (!!oldV.infoSlider !== !!newV.infoSlider) return false;
   if (Boolean(oldV.picker) !== Boolean(newV.picker)) return false;
   if (Boolean(oldV.drag) !== Boolean(newV.drag)) return false;
+  if ((oldV.kit || {}).name !== (newV.kit || {}).name) return false;
   const oa = oldV.a || null;
   const na = newV.a || null;
   for (let i = 0; i < PATCH_KEY_ATTRS.length; i++) {
@@ -5974,6 +5953,7 @@ function patchNode(domEl, oldV, newV, parentSvg = false) {
   }
   syncNodeEvents(domEl, newV.on);
   if (newV.picker) domEl._s88PickerSpec = newV.picker;
+  if (newV.kit) { window.S88Kit.update(domEl, newV.kit); return domEl; }
   if (newV.drag && typeof domEl.updateInfoSpec === 'function') { // (a slider, a knob)
     domEl.updateInfoSpec(newV.drag);
   }
@@ -6059,6 +6039,7 @@ function mountNode(node, parentSvg = false) {
   if (node.on) syncNodeEvents(el, node.on);
   if (node.drag) attachDrag(el, node.drag);
   if (node.picker) attachPicker(el, node.picker);
+  if (node.kit) window.S88Kit.mount(el, node.kit); // (a shared component: ui/kit)
   return el;
 }
 
@@ -6465,6 +6446,7 @@ function fmtEqHz(hz) {
 }
 
 function formatInfoSliderVal(v, fmt, unit) {
+  if (fmt === 'note') return ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][mod(Math.round(v), 12)] + (Math.floor(Math.round(v) / 12) - 1);
   if (fmt === 'time') {
     return fmtMs(v);
   }
@@ -6797,10 +6779,7 @@ function attachDrag(el, spec) {
           }
         }
         if (mode === 'a' || mode === 'g') stEl.classList.toggle('off', !val);
-        if (mode === 'v') {
-          const noteEl = document.querySelector('.ne-note[data-note-idx="' + idx + '"]');
-          if (noteEl) noteEl.style.opacity = (0.42 + (val / 127) * 0.58).toFixed(2);
-        }
+        window.S88Editors.showValue(idx, mode, val);
       };
 
       const applyAt = (ev, isInitialClick) => {
@@ -6815,11 +6794,16 @@ function attachDrag(el, spec) {
           }
         }
         if (!targetIdxs.length) return;
+        // notes that start together each have a value of their own: what is selected of them moves, and they keep their differences
+        const chosen = targetIdxs.filter(i => ui.editor && (ui.editor.sel || []).includes(i));
+        if (chosen.length && targetIdxs.length > 1) targetIdxs.splice(0, targetIdxs.length, ...chosen);
+        const dflt = mode === 'v' || mode === 'p' ? 100 : (mode === 'r' ? 1 : 0), first = i => Number(pat0.notes[i][mode] ?? dflt);
+        const together = targetIdxs.length > 1 && 'vpor'.includes(mode) ? Math.max(...targetIdxs.map(first)) : null;
         let lastVal = null;
         for (const ni of targetIdxs) {
           const curNote = workingNotes[ni];
           const prev = curNote[mode] != null ? Number(curNote[mode]) : (mode === 'v' ? 100 : (mode === 'p' ? 100 : (mode === 'r' ? 1 : (mode === 'rv' ? 64 : 0))));
-          const nextVal = computeVal(ev.clientY, isInitialClick, prev);
+          const aim = computeVal(ev.clientY, isInitialClick, prev), nextVal = together == null ? aim : window.S88Editors.fit(mode, first(ni) + aim - together);
           if (curNote[mode] !== nextVal) {
             curNote[mode] = nextVal;
             changed = true;
@@ -7020,6 +7004,7 @@ function attachDrag(el, spec) {
       const ed = ui.editor;
       if (!ed) return;
       if (ed.tool === 'erase' || ed.tool === 'slice') return;
+      if (spec.setting || e.metaKey || e.ctrlKey) { window.S88Editors.dragValue(e, spec, bindPointerDrag); return; } // (the note's own velocity, or what the lane shows)
       const idx = spec.note_idx;
       if (!e.shiftKey) {
         const nowT = performance.now();
@@ -7177,11 +7162,11 @@ function attachDrag(el, spec) {
       if (e.button != null && e.button !== 0 && e.pointerType !== 'touch') return;
       const ed = ui.editor;
       if (!ed) return;
-      const tool = spec.tool || ed.tool || 'draw';
+      const tool = (spec.tool || ed.tool || 'draw').replace('value', 'select'); // (beside the notes, a box round some)
       if (e.target && e.target.closest && e.target.closest('.ne-key, .ne-step-head, .ne-sub-tag, .ne-sub-edge')) return;
       if (tool !== 'erase' && tool !== 'slice' && e.target && e.target.closest && e.target.closest('.ne-note')) return;
       e.preventDefault();
-      const keyW = spec.key_w || (spec.is_drums ? 248 : 68);
+      const keyW = spec.key_w || neKeyW(spec.is_drums);
       const headH = el.querySelector('.ne-step-head')?.getBoundingClientRect().height || 24;
       const stepW = spec.step_w || 34;
       const rowH = el.querySelector('.ne-row')?.getBoundingClientRect().height || spec.row_h || 20;
@@ -7201,22 +7186,7 @@ function attachDrag(el, spec) {
       const startPt = coordsAt(e.clientX, e.clientY);
       if (e.clientX - rect.left < keyW || e.clientY - rect.top < headH) return;
 
-      const ensurePatForEdit = () => {
-        if (ed.pat >= 0) return ed.pat;
-        const s0 = song();
-        const tr0 = s0.tracks[ed.track];
-        if (!tr0 || tr0.patterns.length >= E.PATTERNS_MAX) return -1;
-        const newPat = { name: E.nextPatternName(tr0), len: ed.draft_len || 16, notes: [], mangles: [], lanes: [] };
-        const newIdx = tr0.patterns.length;
-        const addOp = O.insert(['tracks', ed.track, 'patterns'], newIdx, newPat);
-        const s1 = O.applyAll(s0, [addOp]);
-        const ops = [addOp].concat(E.setCell(s1, ed.sec, ed.track, newIdx, false));
-        if (Doc.dispatch(ops, { label: 'NEW PATTERN' })) {
-          ed.pat = newIdx;
-          return newIdx;
-        }
-        return -1;
-      };
+      const ensurePatForEdit = ensureEditorPattern;
 
       if (tool === 'erase') {
         if (ed.pat < 0) return;
@@ -7878,6 +7848,9 @@ async function dispatchAction(act, ev, el) {
     if (wbRuntime.macroSteps.length > 60) wbRuntime.macroSteps.shift();
   }
   if (window.S88SplHome && window.S88SplHome.watch) window.S88SplHome.watch(act); // (the walk: tests/browser/studio-walk.mjs)
+  const composing = ui.guide || ui.pro; // (something was chosen there: closing keeps it)
+  if (composing && /^(guide|pro)_(pick|random|new_seed|seed|more|select|jump|next|set|toggle_(note|role)|starter|clear|open)/.test(act.do || '')) composing.touched = true;
+  if (window.S88Video.act(act)) { saveUiStateSync(); return; } // (the video's own: ui/kit/video.js)
   const s = song();
   switch (act.do) {
     case 'toggle_arr_notation': {
@@ -7886,6 +7859,7 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'lib_none': case 'lib_set': window.S88Library?.set(act); return; // (the component library's own settings)
     case 'raw_toggle_kbd': {
       ui.raw_kbd_open = !ui.raw_kbd_open;
       saveUiStateSync();
@@ -7952,7 +7926,8 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'wb_toggle_console': {
-      ui.wb_console_open = ui.wb_console_open === false ? true : false;
+      ui.wb_console_open = !ui.wb_console_open;
+      if (ui.wb_console_open) pendingFocusId = 'wb-repl-inp';
       saveUiStateSync();
       scheduleRender();
       return;
@@ -8660,8 +8635,13 @@ async function dispatchAction(act, ev, el) {
       }).catch(err => showS88Toast('Share URL failed: ' + (err && err.message || err)));
       return;
     }
+    case 'open_export': return window.S88ExportPage.open();
+    case 'close_export': return window.S88ExportPage.close();
+    case 'open_clips': return window.S88ClipPage.open(act.track);
+    case 'close_clips': return window.S88ClipPage.close();
     case 'export_song_json': {
-      const cur = song();
+      if (!song()) return;
+      const cur = await window.S88Takes.file(song()).catch(e => { showS88Toast('Not saved. ' + e.message); return null; }); // (its recordings in it)
       if (!cur) return;
       const slug = String(cur.name || 'stellate-song').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'stellate-song';
       const blob = new Blob([JSON.stringify(cur, null, 2)], { type: 'application/json' });
@@ -8684,7 +8664,7 @@ async function dispatchAction(act, ev, el) {
         if (!file) return;
         try {
           const txt = await file.text();
-          const parsed = JSON.parse(txt);
+          const parsed = await window.S88Takes.open(JSON.parse(txt));
           if (!parsed || !Array.isArray(parsed.tracks) || !parsed.tracks.length) return;
           const clean = (window.S88Schema && window.S88Schema.migrate) ? window.S88Schema.migrate(parsed) : parsed;
           stopPlayback();
@@ -8825,7 +8805,7 @@ async function dispatchAction(act, ev, el) {
     }
 
     // Cell Picker & Note Editor
-    case 'open_cell_editor': openCellEditor(act.sec, act.track, !!act.force_new, act.pat != null ? act.pat : null); return;
+    case 'open_cell_editor': if (s.tracks[act.track] && s.tracks[act.track].mode === 4) return window.S88ClipPage.open(act.track); openCellEditor(act.sec, act.track, !!act.force_new, act.pat != null ? act.pat : null); return;
     case 'close_editor': {
       ui.editor = null;
       if (ui.guide && ui.guide.suspended) await resumeGuideFromSubEditor();
@@ -9163,6 +9143,7 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'ne_sel_set': window.S88Editors.run(act, ev, el); return;
     case 'ne_toggle_fold': {
       if (!ui.editor) return;
       ui.editor.scale_fold = !ui.editor.scale_fold;
@@ -9527,11 +9508,24 @@ async function dispatchAction(act, ev, el) {
       previewNote(act.track, 60, 420);
       return;
     }
+    case 'overview_go': { // from the song overview: to one track, or to a place on the timeline
+      const trk = clamp(Number(act.track) || 0, 0, Math.max(0, s.tracks.length - 1));
+      ui.active_track = trk;
+      ui.zoom_row = act.only ? 'track:' + trk : null;
+      if (act.sec != null) ui.selected_sec = clamp(Number(act.sec) || 0, 0, Math.max(0, s.sections.length - 1));
+      await renderNow();
+      if (!act.only) requestAnimationFrame(() => {
+        const aw = document.querySelector('.arrange-wrap'), cell = aw && aw.querySelector(`.track-cell[data-sec="${ui.selected_sec}"][data-track="${trk}"]`);
+        if (!cell) return;
+        const a = aw.getBoundingClientRect(), c = cell.getBoundingClientRect(), hw = (aw.querySelector('.lane-head') || { offsetWidth: 0 }).offsetWidth;
+        aw.scrollLeft += c.left - a.left - hw; aw.scrollTop += c.top - a.top - Math.max(0, (a.height - c.height) / 2);
+      });
+      return;
+    }
     case 'toggle_row_zoom': {
       const targetRow = String(act.row || '');
       if (!targetRow) return;
       ui.zoom_row = (ui.zoom_row === targetRow) ? null : targetRow;
-      if (ui.zoom_row === 'video') ui.viz_open = true;
       const aw = document.querySelector('.arrange-wrap');
       if (aw) { aw.scrollTop = 0; aw.scrollLeft = 0; }
       scheduleRender();
@@ -9549,14 +9543,13 @@ async function dispatchAction(act, ev, el) {
     }
     case 'step_row_zoom': {
       const nTr = (s.tracks && Array.isArray(s.tracks)) ? s.tracks.length : 0;
-      const order = ['repl', 'genre', 'video'];
+      const order = ['repl', 'genre'];
       for (let i = 0; i < nTr; i++) order.push('track:' + i);
       order.push('buses', 'fx', 'final');
       const curIdx = order.indexOf(String(ui.zoom_row || ''));
       const delta = Number(act.delta) || 1;
       const nextIdx = curIdx < 0 ? 0 : mod(curIdx + delta, order.length);
       ui.zoom_row = order[nextIdx];
-      if (ui.zoom_row === 'video') ui.viz_open = true;
       const aw = document.querySelector('.arrange-wrap');
       if (aw) { aw.scrollTop = 0; aw.scrollLeft = 0; }
       scheduleRender();
@@ -10578,7 +10571,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'open_hub': {
       const tab = String(act.tab || 'songs');
-      const map = { songs: 'songs', samples: 'samples', micro: 'racks', studios: 'studios', genres: 'genres', aging: 'samples', guide: 'manual' };
+      const map = { songs: 'songs', samples: 'effects.aging', micro: 'effects', studios: 'studios', genres: 'genres', aging: 'effects.aging', guide: 'learn.docs' };
       if (tab === 'genres') return dispatchAction({ do: 'open_genre_editor' }, null, null);
       ui.hub_open = false;
       ui.perf_open = false;
@@ -10621,16 +10614,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'hub_apply_loss': {
       const id = String(act.id || 'tape');
-      const presetMap = {
-        tape:     [{ type: 'DRIVE', on: true, mix: 65, p: [38, 46, 30, 72] }, { type: 'FILTER', on: true, mix: 55, p: [62, 18, 20, 40] }],
-        film:     [{ type: 'CRUSHER', on: true, mix: 45, p: [72, 48, 28, 52] }, { type: 'FILTER', on: true, mix: 60, p: [54, 24, 10, 28] }],
-        disc:     [{ type: 'CRUSHER', on: true, mix: 52, p: [64, 58, 32, 48] }, { type: 'DRIVE', on: true, mix: 40, p: [28, 50, 18, 70] }],
-        digital:  [{ type: 'CRUSHER', on: true, mix: 70, p: [38, 32, 22, 65] }],
-        machines: [{ type: 'CHOPPER', on: true, mix: 35, p: [45, 35, 18, 20] }, { type: 'DRIVE', on: true, mix: 55, p: [52, 40, 45, 68] }],
-        motion:   [{ type: 'AUTOPAN', on: true, mix: 65, p: [32, 58, 25, 40] }, { type: 'FILTER', on: true, mix: 45, p: [66, 34, 48, 52] }],
-        room:     [{ type: 'COMPRESSOR', on: true, mix: 70, p: [56, 48, 32, 64] }, { type: 'FILTER', on: true, mix: 40, p: [68, 12, 10, 20] }],
-      };
-      const chain = presetMap[id] || presetMap.tape;
+      const all = window.S88SysModules.AGING_CHAINS, chain = (all.find(x => x.id === id) || all[0]).units; // (the Library draws the same)
       if (act.target === 'master') {
         const curFx = Array.isArray(s.fx) ? s.fx.slice() : [];
         curFx[0] = { type: id === 'room' ? 'ROOM' : 'TAPE ECHO', on: true, p: [42, 48, 56, 52] };
@@ -10746,8 +10730,13 @@ async function dispatchAction(act, ev, el) {
     }
     case 'perf_loop_cmd': {
       try {
+        const cmd = String(act.cmd || 'PLAY').toUpperCase();
         if (M.start) M.start();
-        if (typeof M.loop === 'function') M.loop(act.idx || 0, String(act.cmd || 'play'));
+        if (cmd === 'REC' && !unifiedLibRuntime.micOn) { // (the browser asks the first time)
+          unifiedLibRuntime.micOn = !!(await M.audioInput(true));
+          if (!unifiedLibRuntime.micOn) { showS88Toast('No microphone. Allow it in the browser, then record again'); return; }
+        }
+        await M.loop(act.idx || 0, cmd);
       } catch (e) { console.warn('Looper cmd:', e); }
       scheduleRender();
       return;
@@ -10755,17 +10744,18 @@ async function dispatchAction(act, ev, el) {
     case 'perf_loop_param': {
       try {
         const val = act.val != null ? Number(act.val) : (el ? Number(el.value) : 0);
-        if (typeof M.loop === 'function') {
-          M.loop(act.idx || 0, act.field + ':' + Math.round(val || 0));
-        }
+        const k = act.idx || 0, key = act.field === 'level' ? 'level' : 'fade';
+        if (M.looper.loops[k]) M.looper.loops[k][key] = Math.round(val || 0);
+        M.loopSet(k, key, Math.round(val || 0));
       } catch (e) {}
       if (!act.quiet) scheduleRender();
       return;
     }
     case 'perf_toggle_mic': {
       const want = !unifiedLibRuntime.micOn;
-      unifiedLibRuntime.micOn = want;
-      try { if (M.audioInput) M.audioInput(want); } catch (e) {}
+      if (want && M.start) M.start();
+      unifiedLibRuntime.micOn = !!(await M.audioInput(want)) && want;
+      if (want && !unifiedLibRuntime.micOn) showS88Toast('No microphone. Allow it in the browser, then try again');
       scheduleRender();
       return;
     }
@@ -11141,7 +11131,6 @@ async function dispatchAction(act, ev, el) {
       ui.wb_pane = 0;
       ui.wb_sel_id = '';
       ui.wb_sel_name = '';
-      ui.wb_proto = '-- all --';
       ui.wb_method = '';
       ui.wb_query = '';
       wbRuntime.xref = null;
@@ -11152,12 +11141,13 @@ async function dispatchAction(act, ev, el) {
       wbRuntime.msg = ''; wbRuntime.err = '';
       wbRuntime.scrollActiveRow = true;
       const first = getWbItems(ui.wb_cat)[0];
-      if (first) dispatchAction({ do: 'wb_select_item', id: first.id, path: first.path, name: first.name, kind: first.kind }, null, null);
+      if (first) dispatchAction({ do: 'wb_select_item', id: first.id, path: first.path, name: first.name, kind: first.kind, stay: true }, null, null);
       else { wbRuntime.code = ''; wbRuntime.editBuf = ''; wbRuntime.parsed = { protocols: [], methods: [] }; scheduleRender(); }
       return;
     }
-    case 'wb_toggle_help': {
-      ui.wb_help_open = ui.wb_help_open === false ? true : false;
+    case 'wb_step': {
+      ui.wb_step = act.step === 'code' || act.step === 'side' ? act.step : 'tree';
+      pendingFocusId = ui.wb_step === 'tree' ? 'wb-tree' : 'wb-' + ui.wb_step + '-back';
       scheduleRender();
       return;
     }
@@ -11198,6 +11188,8 @@ async function dispatchAction(act, ev, el) {
       }
       const catalogItem = getWbItems(kind).find(x => x.id === id);
       const path = String(act.path || (catalogItem && catalogItem.path) || '');
+      if (kind !== ui.wb_cat && getWbPackages().some(p => p.id === kind)) ui.wb_cat = kind; // (one that was searched for)
+      if (!act.stay && !act.fromKey) ui.wb_step = 'code';
       ui.wb_sel_id = id;
       ui.wb_sel_name = String(act.name || (catalogItem && catalogItem.name) || id);
       if (act.fromKey) ui.wb_pane = 1;
@@ -11299,25 +11291,10 @@ async function dispatchAction(act, ev, el) {
         });
       return;
     }
-    case 'wb_set_proto': {
-      ui.wb_proto = String(act.proto || '-- all --');
-      ui.wb_pane = 2;
-      const all = wbRuntime.parsed.methods || [];
-      const matching = all.filter(m => ui.wb_proto === '-- all --' || m.protocol === ui.wb_proto);
-      if (!matching.some(m => m.id === ui.wb_method)) {
-        const next = matching.find(m => m.id !== '__header__') || matching[0];
-        ui.wb_method = next ? next.id : '';
-      }
-      wbRuntime.editBuf = wbComputeEditBuf();
-      wbRuntime.dirty = false;
-      wbRuntime.ac.open = false;
-      wbRuntime.scrollActiveRow = true;
-      scheduleRender();
-      return;
-    }
     case 'wb_select_method': {
       const mid = String(act.id || '');
       ui.wb_pane = 3;
+      ui.wb_step = 'code';
       if (wbRuntime.dirty && ui.wb_view_mode === 'method') {
         const prevM = wbGetActiveMethod();
         if (prevM && prevM.kind !== 'cmd') {
@@ -11335,34 +11312,6 @@ async function dispatchAction(act, ev, el) {
       wbRuntime.scrollActiveRow = true;
       scheduleRender();
       if (ui.wb_view_mode === 'full' && mid) {
-        const m = wbGetActiveMethod();
-        if (m) wbScrollEditorToLine(m.line);
-      }
-      return;
-    }
-    case 'wb_set_view_mode': {
-      const nextMode = (act.mode === 'full' || act.mode === 'file') ? 'full' : 'method';
-      if (nextMode === ui.wb_view_mode) return;
-      if (wbRuntime.dirty && ui.wb_view_mode === 'method') {
-        const m = wbGetActiveMethod();
-        if (m && m.kind !== 'cmd') {
-          wbRuntime.code = wbSpliceMethod(wbRuntime.code, m, wbRuntime.editBuf);
-          wbRuntime.parsed = wbParseModule(wbRuntime.code, ui.wb_cat || 'ui', ui.wb_sel_id);
-        }
-      } else if (wbRuntime.dirty && ui.wb_view_mode === 'full') {
-        wbRuntime.code = wbRuntime.editBuf;
-        wbRuntime.parsed = wbParseModule(wbRuntime.code, ui.wb_cat || 'ui', ui.wb_sel_id);
-      }
-      ui.wb_view_mode = nextMode;
-      if (nextMode === 'method' && !ui.wb_method) {
-        const firstReal = (wbRuntime.parsed.methods || []).find(m => m.id !== '__header__') || wbRuntime.parsed.methods[0];
-        if (firstReal) ui.wb_method = firstReal.id;
-      }
-      wbRuntime.editBuf = wbComputeEditBuf();
-      wbRuntime.dirty = false;
-      wbRuntime.ac.open = false;
-      scheduleRender();
-      if (nextMode === 'full') {
         const m = wbGetActiveMethod();
         if (m) wbScrollEditorToLine(m.line);
       }
@@ -11885,7 +11834,7 @@ async function dispatchAction(act, ev, el) {
         if (slot < curG[idx].inserts.length) curG[idx].inserts[slot] = nextIns;
         else curG[idx].inserts.push(nextIns);
       }
-      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' DSP-88 ' + tp });
+      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' ' + tp });
       scheduleRender();
       return;
     }
@@ -12647,7 +12596,7 @@ async function dispatchAction(act, ev, el) {
       if (!ch) return;
       const tones = (M.CHORD_TONES && ch.q && M.CHORD_TONES[ch.q]) || (H.intervals ? H.intervals(ch.q) : [0, 4, 7]);
       const maxInv = Math.max(2, Math.min(3, tones.length - 1));
-      const nextInv = ((ch.inv || 0) + 1) % (maxInv + 1);
+      const nextInv = act.inv != null ? clamp(Number(act.inv), 0, maxInv) : ((ch.inv || 0) + 1) % (maxInv + 1);
       updateChordAt(act.prog_idx, act.idx, { inv: nextInv, voicing: null }, 'CHORD INVERSION');
       return;
     }
@@ -12746,7 +12695,7 @@ async function dispatchAction(act, ev, el) {
     case 'cof_clear': setProgChords(act.prog_idx, [], 'CLEAR CHORDS'); return;
 
     // Step-by-Step Composer
-    case 'guide_close': closeGuide(!!act.keep); return;
+    case 'guide_close': closeGuide(!!act.keep && !!(ui.guide && ui.guide.touched)); return; // (opened and closed again: your song is as it was)
     case 'guide_toggle_play': {
       if (isPlaying()) { stopPlayback(); scheduleRender(); }
       else if (ui.guide && guideRuntime) {
@@ -12841,7 +12790,7 @@ async function dispatchAction(act, ev, el) {
     }
 
     // Pro Note-by-Note Motif Composer
-    case 'pro_close': closePro(!!act.keep); return;
+    case 'pro_close': closePro(!!act.keep && !!(ui.pro && ui.pro.touched)); return;
     case 'pro_toggle_play': {
       if (isPlaying()) { stopPlayback(); scheduleRender(); }
       else { playFromBar(0); scheduleRender(); }
@@ -13186,6 +13135,7 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'doc_ask': if (window.S88DocHelp) window.S88DocHelp.pick(true); return; // (doc-help.js)
     case 'toggle_cpu': {
       ui.cpu_open = !ui.cpu_open;
       if (ui.cpu_open) {
@@ -13279,8 +13229,8 @@ async function dispatchAction(act, ev, el) {
         return;
       }
       const curTier = clamp(Math.round((sNow.machine && sNow.machine.expanded) || 0), 0, 2);
-      const nextTier = (curTier + 1) % 3;
-      const tierNames = ['256 OPERATORS', '512 OPERATORS', '2048 OPERATORS'];
+      const nextTier = act.tier != null ? clamp(Number(act.tier) || 0, 0, 2) : (curTier + 1) % 3;
+      const tierNames = ['256 VOICES', '512 VOICES', '2048 VOICES'];
       const nextM = Object.assign({}, sNow.machine || {}, { expanded: nextTier });
       Doc.dispatch([O.set(['machine'], nextM)], { label: tierNames[nextTier] });
       cpuMon.budgetAt = 0;
@@ -13340,214 +13290,11 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'video_full':
-      window.S88Studio.fullVideo();
+      window.S88Studio.fullVideo(scheduleRender);
+      scheduleRender();
       renderVideoFrameNow(performance.now());
       return;
-    case 'toggle_viz': {
-      ui.viz_open = !ui.viz_open;
-      if (ui.viz_open) {
-        ensureVideoProject();
-        ensureVizLoaded();
-        ensureVseStarted();
-      }
-      saveUiStateSync();
-      scheduleRender();
-      return;
-    }
-    // ----- Collapsible Multi-Layer Video Track Editor actions -----
-    case 'vid_scene_select': {
-      const vp = ensureVideoProject();
-      if (!vp) return;
-      const si = clamp(Math.round(Number(act.scene || 0)), 0, vp.scenes.length - 1);
-      ui.vid_sel_scene = si;
-      const sc = vp.scenes[si];
-      ui.vid_sel_obj = (sc && sc.objects && sc.objects.length) ? sc.objects[0].id : '';
-      saveUiStateSync();
-      scheduleRender();
-      return;
-    }
-    case 'vid_scene_add': {
-      const vp = ensureVideoProject();
-      const VE = window.S88VideoEngine;
-      if (!vp || !VE) return;
-      const nsc = VE.makeScene(vp.scenes.length);
-      vp.scenes.push(nsc);
-      ui.vid_sel_scene = vp.scenes.length - 1;
-      ui.vid_sel_obj = nsc.objects.length ? nsc.objects[0].id : '';
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_scene_dup': {
-      const vp = ensureVideoProject();
-      const VE = window.S88VideoEngine;
-      if (!vp || !VE) return;
-      const si = clamp(Math.round(Number(act.scene != null ? act.scene : ui.vid_sel_scene)), 0, vp.scenes.length - 1);
-      const copySc = VE.cloneScene(vp.scenes[si]);
-      vp.scenes.splice(si + 1, 0, copySc);
-      ui.vid_sel_scene = si + 1;
-      ui.vid_sel_obj = copySc.objects.length ? copySc.objects[0].id : '';
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_scene_del': {
-      const vp = ensureVideoProject();
-      if (!vp || vp.scenes.length <= 1) return;
-      const si = clamp(Math.round(Number(act.scene != null ? act.scene : ui.vid_sel_scene)), 0, vp.scenes.length - 1);
-      vp.scenes.splice(si, 1);
-      ui.vid_sel_scene = clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1);
-      const sc = vp.scenes[ui.vid_sel_scene];
-      ui.vid_sel_obj = (sc && sc.objects && sc.objects.length) ? sc.objects[0].id : '';
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_scene_bars_delta': {
-      const vp = ensureVideoProject();
-      if (!vp) return;
-      const si = clamp(Math.round(Number(act.scene || 0)), 0, vp.scenes.length - 1);
-      vp.scenes[si].bars = clamp((vp.scenes[si].bars || 4) + (Number(act.delta) || 0), 1, 32);
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_layer_toggle': {
-      const vp = ensureVideoProject();
-      if (!vp) return;
-      const sc = vp.scenes[clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1)];
-      const l = sc && sc.layers && sc.layers[clamp(Number(act.layer || 0), 0, 3)];
-      if (!l) return;
-      if (act.field === 'solo') l.solo = !l.solo;
-      else l.mute = !l.mute;
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_add':
-    case 'vid_obj_add_in_scene': {
-      const vp = ensureVideoProject();
-      const VE = window.S88VideoEngine;
-      if (!vp || !VE) return;
-      if (act.scene != null) ui.vid_sel_scene = clamp(Math.round(Number(act.scene)), 0, vp.scenes.length - 1);
-      const sc = vp.scenes[clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1)];
-      const kind = act.kind || 'BOX';
-      const lyr = act.layer != null ? clamp(Math.round(Number(act.layer)), 0, 3) : undefined;
-      const o = VE.makeObject(kind, lyr);
-      sc.objects.push(o);
-      ui.vid_sel_obj = o.id;
-      ui.vid_insp_tab = 'object';
-      if (kind === 'PHOTO') ensureVizLoaded();
-      if (kind === 'VSE') ensureVseStarted();
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_select': {
-      ui.vid_sel_obj = String(act.obj || '');
-      ui.vid_insp_tab = 'object';
-      saveUiStateSync();
-      renderVideoFrameNow(performance.now());
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_toggle_vis': {
-      const vp = ensureVideoProject();
-      const o = vp && findVideoObj(vp, act.obj);
-      if (!o) return;
-      o.visible = !o.visible;
-      saveVideoProject();
-      renderVideoFrameNow(performance.now());
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_dup': {
-      const vp = ensureVideoProject();
-      const VE = window.S88VideoEngine;
-      if (!vp || !VE) return;
-      const sc = vp.scenes[clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1)];
-      const idx = sc.objects.findIndex(x => x.id === act.obj);
-      if (idx < 0) return;
-      const copyO = VE.cloneObject(sc.objects[idx]);
-      sc.objects.splice(idx + 1, 0, copyO);
-      ui.vid_sel_obj = copyO.id;
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_del': {
-      const vp = ensureVideoProject();
-      if (!vp) return;
-      const sc = vp.scenes[clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1)];
-      const idx = sc.objects.findIndex(x => x.id === act.obj);
-      if (idx < 0) return;
-      sc.objects.splice(idx, 1);
-      if (ui.vid_sel_obj === act.obj) {
-        ui.vid_sel_obj = sc.objects.length ? sc.objects[Math.min(idx, sc.objects.length - 1)].id : '';
-      }
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_move_z': {
-      const vp = ensureVideoProject();
-      if (!vp) return;
-      const sc = vp.scenes[clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1)];
-      const idx = sc.objects.findIndex(x => x.id === act.obj);
-      if (idx < 0) return;
-      const ni = idx + (Number(act.dir) > 0 ? 1 : -1);
-      if (ni < 0 || ni >= sc.objects.length) return;
-      const tmp = sc.objects[idx];
-      sc.objects[idx] = sc.objects[ni];
-      sc.objects[ni] = tmp;
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_pose_field': {
-      const vp = ensureVideoProject();
-      const o = vp && findVideoObj(vp, act.obj);
-      if (!o) return;
-      const pk = act.pose === 'end' ? 'end' : 'start';
-      if (!o[pk]) o[pk] = window.S88VideoEngine.makePose();
-      o[pk][act.field] = Number(el.value);
-      saveVideoProject();
-      renderVideoFrameNow(performance.now());
-      if (!act.quiet) scheduleRender();
-      return;
-    }
-    case 'vid_obj_color': {
-      const vp = ensureVideoProject();
-      const o = vp && findVideoObj(vp, act.obj);
-      if (!o) return;
-      o.color = String(act.color || '#55ddff');
-      saveVideoProject();
-      renderVideoFrameNow(performance.now());
-      scheduleRender();
-      return;
-    }
-    case 'vid_trans_mode': {
-      const vp = ensureVideoProject();
-      if (!vp) return;
-      const si = clamp(Math.round(Number(act.scene != null ? act.scene : ui.vid_sel_scene)), 0, vp.scenes.length - 1);
-      vp.scenes[si].trans.mode = String(act.mode || 'CROSSFADE');
-      saveVideoProject();
-      startVideoTransPreview(si);
-      scheduleRender();
-      return;
-    }
-    case 'vid_toggle_sync': {
-      ui.vid_sync_playhead = ui.vid_sync_playhead === false;
-      saveUiStateSync();
-      scheduleRender();
-      return;
-    }
-    case 'vid_scrub': {
-      ui.vid_scrub = clamp(Number(el.value) / 100, 0, 1);
-      videoRuntime.previewTrans = null;
-      renderVideoFrameNow(performance.now());
-      return;
-    }
+    case 'video_full_close': document.querySelector('.video-screen')?.close(); return;
   }
 }
 
@@ -13576,6 +13323,10 @@ async function resumeProFromCof() {
     proRuntime.genreSong.scale = M.song.scale || 'MAJOR';
     proRuntime.genreSong.progs[0].chords = clone(M.song.progs[0].chords);
     if (M.song.prog) proRuntime.genreSong.prog = clone(M.song.prog);
+    const text = H.toText(M.song.progs[0].chords), opts = proRuntime.progOptions;
+    let at = opts.findIndex(o => o.text === text);
+    if (at < 0) at = opts.push({ name: 'Yours', text, chords: clone(M.song.progs[0].chords) }) - 1;
+    ui.pro.prog_pick = at;
   }
   await syncProLiveSong();
 }
@@ -13592,6 +13343,8 @@ function scheduleRender() {
   });
 }
 
+window.S88Kit.host((act, ev, el) => dispatchAction(act, ev, el));
+window.S88Editors.host({ ui, song, Doc, E, dispatchAction, dispatchQuiet, previewNote, render: scheduleRender, ensurePattern: ensureEditorPattern, barSteps: () => getSongMeter(song()).barSteps });
 let prevRenderedTree = null;
 let renderInFlight = false;
 let renderDirty = false;
@@ -13799,6 +13552,7 @@ async function renderNow() {
     if (ui.raw_drawer === 'score' || appEl.querySelector('.score-room')) hydrateScoreRoom();
     if (ui.editor) hydrateNoteEditorStaff();
     if (ui.arr_notation) hydrateArrangeNotation();
+    if (window.S88ClipPage && appEl.querySelector('.arrange-wrap')) window.S88ClipPage.timeline(appEl.querySelector('.arrange-wrap'), activeBarW());
     if (ui.cof || ui.chord_pop || appEl.querySelector('.cof-modal')) hydrateHarmonyLab();
     if (ui.raw_drawer === 'sys' || ui.learn_open || appEl.querySelector('.sys-drawer, .wb-shell')) {
       hydrateLearnPreview();
@@ -13811,11 +13565,9 @@ async function renderNow() {
     bindTimelineScrollShrink();
     bindAutoLanePointer();
     bindTempoPointer();
-    bindVideoStagePointer();
     bindVecPadPointer();
     bindWavecubePointer();
     bindEqSvgPointer();
-    bindFxVisPointer();
     bindSceneStretchPointer();
     if (!canPatch) {
       const phEl = document.getElementById('playhead');
@@ -13836,7 +13588,7 @@ async function renderNow() {
     }
     if (ui.pro) hydrateProMotifBuilder();
     if (ui.guide) hydrateGuidePreviews();
-    if (ui.viz_open) {
+    if (ui.zoom_row === 'video') {
       ensureVizLoaded();
       ensureVseStarted();
     }
@@ -13885,7 +13637,7 @@ async function paintFloppyPreview() {
     const statEl = document.querySelector('.floppy-stat');
     if (statEl && res && res.meta) {
       statEl.className = 'floppy-stat';
-      statEl.textContent = `${res.meta.rawBytes} B song (from ${res.meta.jsonBytes} B JSON) · ${res.meta.cellPx}×${res.meta.cellPx} ${res.meta.mode} · RS ${res.meta.fecPct}% (${res.meta.blocks} blk) · ${res.meta.fillPct}% full`;
+      statEl.textContent = `${res.meta.fillPct}% of the picture is used`;
     }
   } catch (e) {
     ui.floppy_err = String(e && e.message || e);
@@ -13928,23 +13680,6 @@ const videoRuntime = {
   lastBadge: '',
   composeSeed: 1,
 };
-
-let _solidCatalogCache = null;
-function getSolidLibCatalog() {
-  if (_solidCatalogCache) return _solidCatalogCache;
-  const LIB = window.S88SolidLib;
-  if (!LIB || typeof LIB.items !== 'function') return [];
-  try {
-    _solidCatalogCache = LIB.items().map(it => ({
-      id: it.id,
-      folder: it.folder,
-      name: String(it.name || String(it.id).split('/').pop() || it.id),
-    }));
-    return _solidCatalogCache;
-  } catch (e) {
-    return [];
-  }
-}
 
 function composeAndSetVideo(s, genreName, seed) {
   const VE = window.S88VideoEngine;
@@ -14057,25 +13792,7 @@ function saveVideoProject() {
   saveUiStateSync();
 }
 
-function findVideoObj(vp, oid) {
-  if (!vp || !oid) return null;
-  const sc = vp.scenes[clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1)];
-  if (!sc || !Array.isArray(sc.objects)) return null;
-  return sc.objects.find(x => x && x.id === oid) || null;
-}
-
-function startVideoTransPreview(sceneIdx) {
-  const vp = ensureVideoProject();
-  if (!vp) return;
-  const si = clamp(sceneIdx, 0, vp.scenes.length - 1);
-  ui.vid_sel_scene = si;
-  const sc = vp.scenes[si];
-  const bpm = (song() && song().bpm) || 120;
-  const beats = (sc && sc.trans && sc.trans.beats) || 2;
-  const durMs = clamp((beats * 60000) / Math.max(40, bpm), 650, 3200);
-  videoRuntime.previewTrans = { active: true, scene: si, startMs: performance.now(), durMs, progress: 0, hold: false };
-}
-
+window.S88Video.host({ ui, runtime: videoRuntime, project: ensureVideoProject, save: saveVideoProject, render: scheduleRender, paint: () => renderVideoFrameNow(performance.now()), playing: isPlaying, song, Doc, O, load: () => { ensureVizLoaded(); ensureVseStarted(); } });
 function currentSongBarFloat() {
   const s = song();
   if (!s || !isPlaying()) return 0;
@@ -14142,90 +13859,7 @@ function renderVideoFrameNow(nowMs, samples, bins) {
     },
   }, stageCvs, miniCvs);
 
-  if (info && stageCvs) {
-    const badge = document.getElementById('vid-stage-badge');
-    if (badge) {
-      const txt = info.inTrans
-        ? `${info.transMode} ${Math.round(info.transProg * 100)}% → ${info.sceneName}`
-        : `${info.sceneName} · ${Math.round(info.localFrac * 100)}%`;
-      if (txt !== videoRuntime.lastBadge) {
-        videoRuntime.lastBadge = txt;
-        badge.textContent = txt;
-      }
-    }
-    const gBadge = document.getElementById('vid-gpu-badge');
-    if (gBadge && info.backend) {
-      const bTxt = info.backend;
-      if (gBadge.textContent !== bTxt) {
-        videoRuntime.lastGpuBadge = bTxt;
-        gBadge.textContent = bTxt;
-        gBadge.className = 'vid-gpu-badge ' + bTxt.toLowerCase();
-        const gi = window.S88VideoGPU && window.S88VideoGPU.getInfo ? window.S88VideoGPU.getInfo() : null;
-        if (gi) gBadge.title = `Video Compositor: ${bTxt} · ${gi.width}×${gi.height} HD · ${gi.adapterName || 'GPU'}`;
-      }
-    }
-  }
-}
-
-function bindVideoStagePointer() {
-  if (videoRuntime.pointerBound) return;
-  videoRuntime.pointerBound = true;
-  document.addEventListener('pointerdown', ev => {
-    const cvs = ev.target && ev.target.closest ? ev.target.closest('#vid-stage-cvs') : null;
-    if (!cvs) return;
-    const VE = window.S88VideoEngine;
-    const vp = ensureVideoProject();
-    if (!VE || !vp) return;
-    const rect = cvs.getBoundingClientRect();
-    const sx = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * VE.W;
-    const sy = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * VE.H;
-    const si = clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1);
-    const hit = VE.hitTestObject(vp, si, clamp(Number(ui.vid_scrub || 0), 0, 1), sx, sy);
-    if (!hit) return;
-    ev.preventDefault();
-    ui.vid_sel_obj = hit.obj.id;
-    ui.vid_insp_tab = 'object';
-    const pk = ui.vid_pose_mode === 'end' ? 'end' : 'start';
-    const pose = hit.obj[pk] || VE.makePose();
-    videoRuntime.drag = {
-      obj: hit.obj,
-      handle: hit.handle,
-      poseKey: pk,
-      startX: sx,
-      startY: sy,
-      origX: pose.x,
-      origY: pose.y,
-      origScale: pose.scale,
-      cvs,
-    };
-    renderVideoFrameNow(performance.now());
-  });
-  document.addEventListener('pointermove', ev => {
-    const d = videoRuntime.drag;
-    if (!d) return;
-    const VE = window.S88VideoEngine;
-    if (!VE) return;
-    const rect = d.cvs.getBoundingClientRect();
-    const sx = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * VE.W;
-    const sy = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * VE.H;
-    const dx = sx - d.startX;
-    const dy = sy - d.startY;
-    const pose = d.obj[d.poseKey];
-    if (d.handle === 'scale') {
-      pose.scale = clamp(Math.round(d.origScale + (dx + dy) * 0.8), 10, 300);
-    } else {
-      pose.x = clamp(Math.round(d.origX + (dx / VE.W) * 100), 0, 100);
-      pose.y = clamp(Math.round(d.origY + (dy / VE.H) * 100), 0, 100);
-    }
-    videoRuntime.previewTrans = null;
-    renderVideoFrameNow(performance.now());
-  });
-  document.addEventListener('pointerup', () => {
-    if (!videoRuntime.drag) return;
-    videoRuntime.drag = null;
-    saveVideoProject();
-    scheduleRender();
-  });
+  if (info) window.S88Video.onFrame(info);
 }
 
 // ======================================================================= VSE-88 VISUALS, IMAGERY, CLIPART & METERS
@@ -14683,89 +14317,6 @@ function computeChipStats(s) {
   };
 }
 
-function drawCpuHistory(cvs) {
-  if (!cvs) return;
-  const g = cvs.getContext('2d');
-  if (!g) return;
-  const w = cvs.width, h = cvs.height;
-  const isPx = document.body && document.body.classList.contains('pixel');
-  g.clearRect(0, 0, w, h);
-  g.fillStyle = isPx ? '#161622' : '#090b10';
-  g.fillRect(0, 0, w, h);
-
-  // Horizontal guide grid (25 / 50 / 75 / 100%)
-  g.strokeStyle = isPx ? 'rgba(130, 145, 190, 0.22)' : 'rgba(148, 163, 184, 0.16)';
-  g.lineWidth = 1;
-  for (let p = 25; p <= 75; p += 25) {
-    const y = Math.round(h - (p / 100) * (h - 6) - 3) + 0.5;
-    g.beginPath();
-    g.moveTo(0, y);
-    g.lineTo(w, y);
-    g.stroke();
-  }
-
-  const hist = cpuMon.hist;
-  if (!hist.length) {
-    g.fillStyle = isPx ? '#8b93ad' : '#64748b';
-    g.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
-    g.textAlign = 'center';
-    g.fillText('Press Play to record live Audio Thread CPU history', w / 2, h / 2 + 4);
-    g.textAlign = 'left';
-    return;
-  }
-
-  const nMax = 60;
-  const xFor = i => (w - 4) * ((nMax - hist.length + i) / Math.max(1, nMax - 1)) + 2;
-  const yFor = v => h - 3 - (clamp(v, 0, 100) / 100) * (h - 8);
-
-  // Chip slots % curve (cyan dashed/thin)
-  g.strokeStyle = '#38bdf8';
-  g.lineWidth = 1.4;
-  g.beginPath();
-  for (let i = 0; i < hist.length; i++) {
-    const x = xFor(i), y = yFor(hist[i].chip || 0);
-    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
-  }
-  g.stroke();
-
-  // Host load filled area
-  const lastLoad = hist[hist.length - 1].load || 0;
-  const loadCol = lastLoad < 50 ? '#34d399' : (lastLoad < 80 ? '#fbbf24' : '#f87171');
-  const fillCol = lastLoad < 50 ? 'rgba(52, 211, 153, 0.22)' : (lastLoad < 80 ? 'rgba(251, 191, 36, 0.22)' : 'rgba(248, 113, 113, 0.26)');
-  g.beginPath();
-  g.moveTo(xFor(0), h - 2);
-  for (let i = 0; i < hist.length; i++) g.lineTo(xFor(i), yFor(hist[i].load || 0));
-  g.lineTo(xFor(hist.length - 1), h - 2);
-  g.closePath();
-  g.fillStyle = fillCol;
-  g.fill();
-
-  g.strokeStyle = loadCol;
-  g.lineWidth = 1.8;
-  g.beginPath();
-  for (let i = 0; i < hist.length; i++) {
-    const x = xFor(i), y = yFor(hist[i].load || 0);
-    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
-  }
-  g.stroke();
-
-  // Peak line (amber)
-  g.strokeStyle = 'rgba(251, 191, 36, 0.85)';
-  g.lineWidth = 1.1;
-  g.beginPath();
-  for (let i = 0; i < hist.length; i++) {
-    const x = xFor(i), y = yFor(hist[i].peak || 0);
-    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
-  }
-  g.stroke();
-
-  // Right-edge scale hint
-  g.fillStyle = 'rgba(226, 232, 240, 0.55)';
-  g.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
-  g.fillText('100%', 4, 10);
-  g.fillText('50%', 4, Math.round(h / 2) + 2);
-}
-
 function setHeatBar(el, pctVal, baseCls) {
   if (!el) return;
   el.style.width = clamp(pctVal, 0, 100).toFixed(1) + '%';
@@ -14821,26 +14372,26 @@ function updateCpuMonitorDom(nowMs, force) {
   if (eb) eb.textContent = M.backend === 'web' ? 'WASM · AudioWorklet' : 'Native C++ · Audio Thread';
   const vd = document.querySelector('[data-cpu-m="verdict"]');
   if (vd) {
-    if (!r) { vd.textContent = 'IDLE · START PLAY'; vd.className = 'cpu-verdict-pill'; }
+    if (!r) { vd.textContent = 'Stopped'; vd.className = 'cpu-verdict-pill'; }
     else if (cpuMon.lateAll > 0 && performance.now() - cpuMon.lateAt < 10000) {
-      vd.textContent = `XRUN · ${cpuMon.lateAll} LATE`; vd.className = 'cpu-verdict-pill heat-hot';
+      vd.textContent = 'The sound broke up'; vd.className = 'cpu-verdict-pill heat-hot';
     } else if (load < 35 && peak < 65) {
-      vd.textContent = 'HEALTHY HEADROOM'; vd.className = 'cpu-verdict-pill heat-ok';
+      vd.textContent = 'Plenty of room'; vd.className = 'cpu-verdict-pill heat-ok';
     } else if (load < 65 && peak < 90) {
-      vd.textContent = 'MODERATE LOAD'; vd.className = 'cpu-verdict-pill heat-warn';
+      vd.textContent = 'Getting busy'; vd.className = 'cpu-verdict-pill heat-warn';
     } else {
-      vd.textContent = 'HIGH CPU LOAD'; vd.className = 'cpu-verdict-pill heat-hot';
+      vd.textContent = 'Near the limit'; vd.className = 'cpu-verdict-pill heat-hot';
     }
   }
 
   // ---- Left Column: Real Host CPU
   const hlNum = document.querySelector('[data-cpu-m="host-load"]');
   if (hlNum) {
-    hlNum.textContent = r ? cpuFmtPct(load) : 'IDLE';
+    hlNum.textContent = r ? cpuFmtPct(load) : '0%';
     hlNum.className = 'cpu-kpi-val ' + (r ? cpuHeatClass(load) : '');
   }
   const hpkNum = document.querySelector('[data-cpu-m="host-peak"]');
-  if (hpkNum) hpkNum.textContent = r ? `${cpuFmtPct(peak)} / ${cpuFmtPct(cpuMon.peakHold)}` : '—';
+  if (hpkNum) hpkNum.textContent = r ? cpuFmtPct(cpuMon.peakHold) : '—';
   const hltNum = document.querySelector('[data-cpu-m="host-late"]');
   if (hltNum) {
     hltNum.textContent = String(cpuMon.lateAll);
@@ -14856,7 +14407,7 @@ function updateCpuMonitorDom(nowMs, force) {
     hpm.style.opacity = r ? '1' : '0';
   }
 
-  drawCpuHistory(document.getElementById('cpu-hist-cvs'));
+  window.S88Dialogs.load(document.getElementById('cpu-hist-cvs'), cpuMon.hist);
 
   const voicesMs = r ? cpuSum(r.voices) : 0;
   const deskMs = r ? (cpuSum(r.inserts) + (Number(r.strips) || 0) + (Number(r.groups) || 0)) : 0;
@@ -14903,19 +14454,19 @@ function updateCpuMonitorDom(nowMs, force) {
     const blkMs = r && r.blockMs ? `${Number(r.blockMs).toFixed(2)} ms` : `${(blk * 1000 / sr).toFixed(2)} ms`;
     const slowCmd = (r && r.worklet && r.worklet.slow) ? `${r.worklet.slow.cmd} (${r.worklet.slow.ms} ms)` : 'None';
     const specs = [
-      ['Sample Rate', `${sr} Hz · ${blk} smp (${blkMs})`],
-      ['Output Latency', lat],
-      ['WASM Heap', r && r.heap ? cpuFmtBytes(r.heap) : 'Native'],
-      ['Clock', (r && r.clock) || 'steady_clock'],
-      ['Slowest Call', slowCmd],
-      ['Host Cores', `${nav.hardwareConcurrency || '?'}${nav.deviceMemory ? ` · ${nav.deviceMemory} GB` : ''} · ${window.devicePixelRatio || 1}×`],
+      ['Sample rate', `${sr} Hz`],
+      ['Each block', `${blk} samples, ${blkMs}`],
+      ['Delay to the speaker', lat],
+      ['Memory in use', r && r.heap ? cpuFmtBytes(r.heap) : 'Not known'],
+      ['Slowest request', slowCmd],
+      ['Processor cores', String(nav.hardwareConcurrency || '?')],
     ];
     specsEl.innerHTML = specs.map(([k, v]) => `<div class="cpu-spec"><span class="cpu-spec-k">${escHtml(k)}</span><span class="cpu-spec-v">${escHtml(v)}</span></div>`).join('');
   }
 
-  // ---- Right Column: Fake Stellate 88 Hardware Chips
+  // ---- Right Column: What the engine is running, part by part
   const isdSlotsEl = document.querySelector('[data-cpu-m="isd-slots"]');
-  if (isdSlotsEl) isdSlotsEl.textContent = `${ch.slots} / ${ch.pool}`;
+  if (isdSlotsEl) isdSlotsEl.textContent = `${ch.slots} of ${ch.pool}`;
   const isdPkEl = document.querySelector('[data-cpu-m="isd-peak"]');
   if (isdPkEl) isdPkEl.textContent = String(ch.slotsPeak);
   const isdStEl = document.querySelector('[data-cpu-m="isd-stolen"]');
@@ -14962,7 +14513,7 @@ function updateCpuMonitorDom(nowMs, force) {
   const nSub = (s && Array.isArray(s.groups)) ? s.groups.length : 0;
   const dspCards = 1 + nSub;
   updateChipCard('dsp', ch.dspPct,
-    `${dspCards} DSP-88 card(s) (${dspCards * 1536} cyc) · ${ch.dspInserts} ins · ${ch.dspSends}/3 sends`, 'chip');
+    `${dspCards} effect unit(s) (${dspCards * 1536} cyc) · ${ch.dspInserts} ins · ${ch.dspSends}/3 sends`, 'chip');
   updateChipCard('mxa', ch.mxaPct,
     `${ch.mxaUnmuted} strips · ${ch.mxaEqOn} EQ · LIM ${ch.limDb.toFixed(1)} dB${ch.lufsM > -90 ? ` · ${ch.lufsM.toFixed(1)} LUFS` : ''}`, 'chip');
   updateChipCard('vse', ch.vse.pct, ch.vse.text, ch.vse.active ? 'n9' : 'chip');
@@ -14999,240 +14550,9 @@ function updateCpuMonitorDom(nowMs, force) {
       return `<div class="cpu-tr-row${stolenFlash ? ' stolen' : ''}"><span class="cpu-tr-dot" style="background:${col}"></span><span class="cpu-tr-name">${escHtml(nm)}</span><span class="cpu-bar-track"><span class="cpu-bar-fill ${stolenFlash ? 'heat-hot' : 'chip'}" style="width:${pctW.toFixed(1)}%"></span></span><span class="cpu-tr-val">${sl} sl${stolenFlash ? '!' : ''}</span></div>`;
     }).join('');
   }
-  drawSiliconBoard(s, r, ch, nowMs);
 }
 
-function drawSiliconBoard(s, r, ch, nowMs) {
-  const svg = document.getElementById('cpu-silicon-svg');
-  if (!svg) return;
-  const playing = isPlaying();
-  const load = r ? cpuHostLoad(r) : 0;
-  const peak = r ? cpuHostPeak(r) : 0;
-  const bud = cpuMon.lastBudget || {};
-  const romPct = bud.rom ? clamp((100 * (bud.romUsed || 0)) / Math.max(1, bud.rom), 0, 100) : 0;
-  const ramCap = bud.ram || (ch.ex ? (8 << 20) : (2 << 20));
-  const ramPct = clamp((100 * (bud.ramUsed || 0)) / Math.max(1, ramCap), 0, 100);
-  const diskPct = bud.disk ? clamp((100 * (bud.diskUsed || 0)) / Math.max(1, bud.disk), 0, 100) : 0;
-  const seqMs = r ? Math.max(0, (Number(r.total) || 0) - (cpuSum(r.voices) + cpuSum(r.inserts) + (Number(r.strips) || 0) + (Number(r.groups) || 0) + (Number(r.sends) || 0) + (Number(r.master) || 0))) : 0;
-  const seqPct = r ? clamp((100 * seqMs) / Math.max(1, cpuWinMs(r)), 0, 100) : (playing ? 12 : 0);
-  const nSub = (s && Array.isArray(s.groups)) ? s.groups.length : 0;
-  const dspCards = 1 + nSub;
-  const sr = (r && r.sampleRate) || (M.sampleRate ? M.sampleRate() : 48000);
-  const blk = (r && r.block) || 128;
-  const lr = M.masterLR || [0, 0];
-  const vuL = clamp(Number(lr[0] || 0) * 140, 0, 100);
-  const vuR = clamp(Number(lr[1] || 0) * 140, 0, 100);
-  const heatCol = !r ? '#00A859' : (load >= 65 ? '#E52521' : (load >= 35 ? '#D99B00' : '#00A859'));
-  const isdCol = ch.isdPct >= 85 ? '#E52521' : (ch.isdPct >= 60 ? '#D99B00' : '#1D5BFF');
-  const tracks = (s && Array.isArray(s.tracks)) ? s.tracks : [];
-  const bar = (x, y, w, h, pct, col) => {
-    const fw = Math.round(clamp(pct, 0, 100) * (w - 2) / 100);
-    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="var(--rec)" stroke="var(--ink)" stroke-width="1.5"/>' +
-      (fw > 0 ? '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + fw + '" height="' + (h - 2) + '" fill="' + col + '"/>' : '');
-  };
-  const chipFrame = (x, y, w, h, col, title, badge, darkText) => {
-    const ink = darkText ? '#111111' : '#FFFFFF';
-    const pins = [];
-    for (let py = y + 32; py < y + h - 8; py += 16) {
-      pins.push('<rect x="' + (x - 4) + '" y="' + py + '" width="4" height="5" fill="var(--ink)"/>');
-      pins.push('<rect x="' + (x + w) + '" y="' + py + '" width="4" height="5" fill="var(--ink)"/>');
-    }
-    return pins.join('') +
-      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="var(--surf)" stroke="var(--ink)" stroke-width="2.5"/>' +
-      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="22" fill="' + col + '" stroke="var(--ink)" stroke-width="2"/>' +
-      '<text x="' + (x + 8) + '" y="' + (y + 14.5) + '" font-size="10" font-weight="900" fill="' + ink + '">' + escHtml(title) + '</text>' +
-      (badge ? '<text x="' + (x + w - 8) + '" y="' + (y + 14.5) + '" font-size="9" font-weight="900" text-anchor="end" fill="' + ink + '">' + escHtml(badge) + '</text>' : '');
-  };
-  const busWire = (id, d, live, col, lbl, lx, ly, speed) =>
-    '<path d="' + d + '" class="cpu-bus-wire' + (live ? ' live' : '') + '"/>' +
-    '<path d="' + d + '" class="cpu-bus-pulse' + (live ? ' active' : '') + '" stroke="' + col + '" data-pulse-speed="' + speed + '" data-pulse-id="' + id + '"/>' +
-    '<text x="' + lx + '" y="' + ly + '" class="cpu-bus-lbl' + (live ? ' live' : '') + '" text-anchor="middle">' + escHtml(lbl) + '</text>';
-
-  // Subtle schematic dot grid
-  const dots = [];
-  for (let gx = 20; gx < 1120; gx += 40) {
-    for (let gy = 20; gy < 340; gy += 40) {
-      dots.push('<rect x="' + gx + '" y="' + gy + '" width="2" height="2" fill="var(--line)"/>');
-    }
-  }
-
-  // Orthogonal PCB signal traces (rendered behind chips)
-  const seqLive = playing || ch.activeVoices > 0;
-  const isdLive = ch.slots > 0 && (playing || ch.activeVoices > 0);
-  const n9Live = ch.n9Instances > 0 && (playing || ch.coreFire.some(Boolean));
-  const dspLive = (ch.dspInserts > 0 || ch.dspSends > 0) && playing;
-  const mxaLive = ch.mxaUnmuted > 0 && (playing || vuL > 1 || vuR > 1);
-  const vseLive = !!(ch.vse && ch.vse.active);
-
-  const wires = [
-    busWire('seq-isd', 'M 200 72 L 242 72', seqLive, '#FFB800', 'MIDI', 221, 66, 38),
-    busWire('seq-n9',  'M 200 120 L 220 120 L 220 202 L 242 202', seqLive && ch.n9Instances > 0, '#7B2CBF', 'GATES', 221, 162, 34),
-    busWire('mem-isd', 'M 200 220 L 228 220 L 228 110 L 242 110', isdLive, '#1D5BFF', 'WAV', 216, 214, 24),
-    busWire('mem-vse', 'M 200 296 L 242 296', vseLive, '#0099CC', 'TEX', 221, 290, 28),
-    busWire('isd-dsp', 'M 466 98 L 490 98 L 490 132 L 512 132', isdLive, '#1D5BFF', 'VOICES', 490, 91, 44),
-    busWire('isd-dry', 'M 466 50 L 710 50 L 710 92 L 730 92', isdLive, '#00A859', 'DRY MIX BUS', 598, 44, 48),
-    busWire('n9-dsp',  'M 466 196 L 512 196', n9Live, '#7B2CBF', 'NEURAL', 489, 190, 52),
-    busWire('dsp-mxa', 'M 690 154 L 730 154', dspLive, '#0099CC', 'FX RET', 710, 148, 46),
-    busWire('mxa-dac', 'M 894 154 L 934 154', mxaLive, '#00A859', 'L / R', 914, 148, 60),
-    busWire('vse-dac', 'M 466 298 L 934 298', vseLive, '#0099CC', 'VSE-88 FRAME SYNC', 700, 292, 32),
-  ].join('');
-
-  // ---- Col 1: DMAOS · SEQ & MEM BUS
-  const seqChip = chipFrame(14, 18, 186, 142, '#FFB800', 'DMAOS · SEQ', playing ? 'RUN' : 'IDLE', true) +
-    '<circle cx="28" cy="54" r="5" fill="' + (playing ? '#00A859' : 'var(--mut)') + '" stroke="var(--ink)" stroke-width="1.5"/>' +
-    '<text x="39" y="58" font-size="11" font-weight="900" fill="var(--ink)">' + (playing ? 'PLAYING' : 'STOPPED') + '</text>' +
-    '<text x="190" y="58" font-size="10" font-weight="900" text-anchor="end" fill="var(--ink)">' + Math.round((s && s.bpm) || 120) + ' BPM</text>' +
-    '<text x="24" y="84" font-size="9" font-weight="800" fill="var(--mut)">SEQ / MANGLES</text>' +
-    '<text x="190" y="84" font-size="9" font-weight="900" text-anchor="end" fill="var(--ink)">' + cpuFmtPct(seqPct) + '</text>' +
-    bar(24, 90, 166, 11, seqPct, '#FFB800') +
-    '<text x="24" y="122" font-size="9" font-weight="800" fill="var(--mut)">TRACKS</text>' +
-    '<text x="190" y="122" font-size="10" font-weight="900" text-anchor="end" fill="var(--ink)">' + tracks.length + ' TRK</text>' +
-    '<text x="24" y="142" font-size="9" font-weight="800" fill="var(--mut)">ACTIVE VOICES</text>' +
-    '<text x="190" y="142" font-size="10" font-weight="900" text-anchor="end" fill="var(--ink)">' + ch.activeVoices + ' VX</text>';
-
-  const memChip = chipFrame(14, 184, 186, 138, '#222222', 'MEM BUS', ch.ex ? 'EXP' : 'STD', false) +
-    '<text x="24" y="224" font-size="9" font-weight="800" fill="var(--mut)">ROM</text>' +
-    '<text x="190" y="224" font-size="9" font-weight="900" text-anchor="end" fill="var(--ink)">' + escHtml(cpuFmtBytes(bud.romUsed || 0) + '/' + cpuFmtBytes(bud.rom || (16 << 20))) + '</text>' +
-    bar(24, 229, 166, 10, romPct, '#1D5BFF') +
-    '<text x="24" y="258" font-size="9" font-weight="800" fill="var(--mut)">RAM</text>' +
-    '<text x="190" y="258" font-size="9" font-weight="900" text-anchor="end" fill="var(--ink)">' + escHtml(cpuFmtBytes(bud.ramUsed || 0) + '/' + cpuFmtBytes(ramCap)) + '</text>' +
-    bar(24, 263, 166, 10, ramPct, ramPct >= 85 ? '#E52521' : '#00A859') +
-    '<text x="24" y="292" font-size="9" font-weight="800" fill="var(--mut)">DISK</text>' +
-    '<text x="190" y="292" font-size="9" font-weight="900" text-anchor="end" fill="var(--ink)">' + escHtml(bud.disk ? cpuFmtBytes(bud.diskUsed || 0) : 'NO CARD') + '</text>' +
-    bar(24, 297, 166, 10, diskPct, '#0099CC');
-
-  // ---- Col 2: ISD-88 SOUND, NEURAL-9 / VOX, VSE-88 VIDEO
-  const miniSlotW = tracks.length ? Math.max(8, Math.floor((204 - (tracks.length - 1) * 3) / tracks.length)) : 16;
-  const miniSlots = tracks.slice(0, 12).map((tr, ti) => {
-    const sl = Number((M.pool && M.pool[ti]) || 0);
-    const sx = 252 + ti * (miniSlotW + 3);
-    const sh = Math.round(clamp((sl / Math.max(1, ch.pool / 8)) * 22, 0, 22));
-    return '<rect x="' + sx + '" y="106" width="' + miniSlotW + '" height="22" fill="var(--rec)" stroke="var(--ink)" stroke-width="1"/>' +
-      (sh > 0 ? '<rect x="' + (sx + 1) + '" y="' + (127 - sh) + '" width="' + (miniSlotW - 2) + '" height="' + sh + '" fill="' + trackCol(ti) + '"/>' : '');
-  }).join('');
-
-  const isdChip = chipFrame(242, 18, 224, 124, isdCol, 'ISD-88 SOUND', ch.tierLabel, false) +
-    '<text x="252" y="60" font-size="18" font-weight="900" fill="var(--ink)">' + ch.slots + '<tspan font-size="11" fill="var(--mut)"> / ' + ch.pool + ' sl</tspan></text>' +
-    '<text x="456" y="58" font-size="10" font-weight="900" text-anchor="end" fill="' + isdCol + '">' + Math.round(ch.isdPct) + '%</text>' +
-    bar(252, 68, 204, 13, ch.isdPct, isdCol) +
-    '<text x="252" y="97" font-size="9" font-weight="800" fill="var(--mut)">PEAK ' + ch.slotsPeak + ' · STOLEN ' + ch.stolenTotal + '</text>' +
-    miniSlots;
-
-  // 12-core die grid (4x3) for NEURAL-9 / VOX
-  const n9Meta = (SPL && SPL.meta && Array.isArray(SPL.meta.n9Cores)) ? SPL.meta.n9Cores : [];
-  const corePads = [];
-  for (let ci = 0; ci < 12; ci++) {
-    const colIdx = ci % 4;
-    const rowIdx = Math.floor(ci / 4);
-    const px = 252 + colIdx * 51;
-    const py = 198 + rowIdx * 18;
-    const cfg = !!ch.coreCfg[ci];
-    const fire = !!ch.coreFire[ci];
-    const tag = (n9Meta[ci] && n9Meta[ci].tag) ? String(n9Meta[ci].tag).slice(0, 5) : ('C' + (ci + 1));
-    const fill = fire ? '#FFB800' : (cfg ? '#7B2CBF' : 'var(--rec)');
-    const ink = fire ? '#111111' : (cfg ? '#FFFFFF' : 'var(--mut)');
-    corePads.push(
-      '<rect x="' + px + '" y="' + py + '" width="48" height="15" fill="' + fill + '" stroke="var(--ink)" stroke-width="1.2"/>' +
-      '<text x="' + (px + 24) + '" y="' + (py + 10.5) + '" font-size="8" font-weight="900" text-anchor="middle" fill="' + ink + '">' + escHtml(tag) + '</text>'
-    );
-  }
-  const n9Chip = chipFrame(242, 154, 224, 106, '#7B2CBF', 'NEURAL-9 / VOX', Math.round(ch.n9Pct) + '%', false) +
-    bar(252, 182, 204, 10, ch.n9Pct, '#7B2CBF') +
-    corePads.join('');
-
-  const vseText = (ch.vse && ch.vse.text) ? String(ch.vse.text).slice(0, 26) : 'IDLE';
-  const vseChip = chipFrame(242, 272, 224, 52, '#0099CC', 'VSE-88 VIDEO', Math.round((ch.vse && ch.vse.pct) || 0) + '%', false) +
-    bar(252, 300, 118, 9, (ch.vse && ch.vse.pct) || 0, '#0099CC') +
-    '<text x="456" y="308" font-size="8.5" font-weight="900" text-anchor="end" fill="var(--ink)">' + escHtml(vseText) + '</text>';
-
-  // ---- Col 3: DSP-88 FX
-  const fxSlots = (s && Array.isArray(s.fx)) ? s.fx : [];
-  const fxBadges = [0, 1, 2].map(fi => {
-    const f = fxSlots[fi];
-    const fnm = (f && f.type && f.type !== 'OFF') ? String(f.type).slice(0, 12) : 'EMPTY';
-    const on = f && f.type && f.type !== 'OFF';
-    const fy = 170 + fi * 21;
-    return '<rect x="522" y="' + fy + '" width="158" height="17" fill="' + (on ? '#DDF4FC' : 'var(--rec)') + '" stroke="var(--ink)" stroke-width="1.3"/>' +
-      '<text x="528" y="' + (fy + 11.5) + '" font-size="8.5" font-weight="900" fill="#111111">FX ' + (fi + 1) + '</text>' +
-      '<text x="674" y="' + (fy + 11.5) + '" font-size="8.5" font-weight="900" text-anchor="end" fill="#111111">' + escHtml(fnm) + '</text>';
-  }).join('');
-  const dspChip = chipFrame(512, 68, 178, 174, '#0099CC', 'DSP-88 FX', Math.round(ch.dspPct) + '%', false) +
-    '<text x="522" y="109" font-size="13" font-weight="900" fill="var(--ink)">' + (dspCards * 1536) + ' <tspan font-size="9" fill="var(--mut)">cyc</tspan></text>' +
-    '<text x="680" y="109" font-size="9" font-weight="800" text-anchor="end" fill="var(--mut)">' + ch.dspInserts + ' INS · ' + ch.dspSends + '/3 SND</text>' +
-    bar(522, 118, 158, 13, ch.dspPct, ch.dspPct >= 80 ? '#E52521' : '#0099CC') +
-    '<text x="522" y="156" font-size="8.5" font-weight="900" fill="var(--mut)">SEND BUSES (' + dspCards + ' CARD' + (dspCards > 1 ? 'S' : '') + ')</text>' +
-    fxBadges;
-
-  // ---- Col 4: MXA-88 MIXER
-  const limPct = clamp(Math.abs(ch.limDb || 0) * 8, 0, 100);
-  const mxaChip = chipFrame(730, 68, 164, 174, '#00A859', 'MXA-88 MIXER', Math.round(ch.mxaPct) + '%', false) +
-    '<text x="740" y="109" font-size="10" font-weight="900" fill="var(--ink)">' + ch.mxaUnmuted + ' CH · ' + ch.mxaEqOn + ' EQ</text>' +
-    '<text x="740" y="127" font-size="9" font-weight="800" fill="var(--mut)">LIMITER GR</text>' +
-    '<text x="884" y="127" font-size="9" font-weight="900" text-anchor="end" fill="var(--ink)">' + (ch.limDb || 0).toFixed(1) + ' dB</text>' +
-    bar(740, 132, 144, 10, limPct, limPct > 40 ? '#E52521' : '#FFB800') +
-    '<text x="740" y="162" font-size="9" font-weight="800" fill="var(--mut)">LUFS</text>' +
-    '<text x="884" y="162" font-size="11" font-weight="900" text-anchor="end" fill="var(--ink)">' + (ch.lufsM > -90 ? ch.lufsM.toFixed(1) : '--') + '</text>' +
-    '<text x="740" y="185" font-size="8.5" font-weight="900" fill="var(--mut)">STEREO OUT L / R</text>' +
-    '<rect x="740" y="191" width="144" height="14" fill="var(--rec)" stroke="var(--ink)" stroke-width="1.5"/>' +
-    '<rect id="cpu-sig-vu-l" x="741" y="192" width="' + Math.round(vuL * 1.42) + '" height="12" fill="#00A859"/>' +
-    '<rect x="740" y="210" width="144" height="14" fill="var(--rec)" stroke="var(--ink)" stroke-width="1.5"/>' +
-    '<rect id="cpu-sig-vu-r" x="741" y="211" width="' + Math.round(vuR * 1.42) + '" height="12" fill="#00A859"/>';
-
-  // ---- Col 5: HOST DAC · WASM (with live SVG history sparkline!)
-  const hist = Array.isArray(cpuMon.hist) ? cpuMon.hist : [];
-  let spark = '<rect x="944" y="138" width="152" height="114" fill="var(--rec)" stroke="var(--ink)" stroke-width="1.5"/>';
-  spark += '<line x1="944" y1="166" x2="1096" y2="166" stroke="var(--line)" stroke-width="1"/>';
-  spark += '<line x1="944" y1="195" x2="1096" y2="195" stroke="var(--line)" stroke-width="1"/>';
-  spark += '<line x1="944" y1="224" x2="1096" y2="224" stroke="var(--line)" stroke-width="1"/>';
-  if (hist.length >= 2) {
-    const nMax = 60;
-    const xAt = i => 946 + ((nMax - hist.length + i) / Math.max(1, nMax - 1)) * 148;
-    const yAt = v => 250 - (clamp(v, 0, 100) / 100) * 108;
-    const cPts = hist.map((pt, i) => xAt(i).toFixed(1) + ',' + yAt(pt.chip || 0).toFixed(1)).join(' ');
-    const hLine = hist.map((pt, i) => xAt(i).toFixed(1) + ',' + yAt(pt.load || 0).toFixed(1)).join(' ');
-    const hArea = 'M ' + xAt(0).toFixed(1) + ',250 ' + hist.map((pt, i) => 'L ' + xAt(i).toFixed(1) + ',' + yAt(pt.load || 0).toFixed(1)).join(' ') + ' L ' + xAt(hist.length - 1).toFixed(1) + ',250 Z';
-    spark += '<path d="' + hArea + '" fill="' + heatCol + '" fill-opacity="0.22"/>';
-    spark += '<polyline points="' + cPts + '" fill="none" stroke="#1D5BFF" stroke-width="1.6"/>';
-    spark += '<polyline points="' + hLine + '" fill="none" stroke="' + heatCol + '" stroke-width="2.2"/>';
-  } else {
-    spark += '<text x="1020" y="199" font-size="9" font-weight="800" text-anchor="middle" fill="var(--mut)">PRESS PLAY</text>';
-  }
-  const peakX = Math.round(944 + clamp(r ? cpuMon.peakHold : 0, 0, 100) * 1.52);
-  const hostChip = chipFrame(934, 18, 172, 306, heatCol, 'HOST DAC', M.backend === 'web' ? 'WASM' : 'C++', false) +
-    '<text x="944" y="72" font-size="28" font-weight="900" fill="' + (r ? heatCol : 'var(--ink)') + '">' + (r ? cpuFmtPct(load) : 'IDLE') + '</text>' +
-    bar(944, 84, 152, 16, r ? load : 0, heatCol) +
-    (r ? '<line x1="' + peakX + '" y1="82" x2="' + peakX + '" y2="102" stroke="var(--ink)" stroke-width="2.5"/>' : '') +
-    '<text x="944" y="118" font-size="9" font-weight="800" fill="var(--mut)">PEAK ' + (r ? cpuFmtPct(peak) : '--') + ' · HOLD ' + (r ? cpuFmtPct(cpuMon.peakHold) : '--') + '</text>' +
-    '<text x="944" y="133" font-size="8.5" font-weight="900" fill="var(--mut)">CPU (COLOR) · ISD (BLUE)</text>' +
-    spark +
-    '<circle cx="952" cy="272" r="4.5" fill="' + (cpuMon.lateAll > 0 ? '#E52521' : '#00A859') + '" stroke="var(--ink)" stroke-width="1.2"/>' +
-    '<text x="962" y="275.5" font-size="9.5" font-weight="900" fill="var(--ink)">XRUN: ' + cpuMon.lateAll + '</text>' +
-    '<text x="944" y="297" font-size="9" font-weight="800" fill="var(--mut)">' + Math.round(sr / 1000) + ' kHz · ' + blk + ' smp</text>' +
-    '<text x="944" y="313" font-size="9" font-weight="800" fill="var(--mut)">UI: ' + (cpuMon.uiPerf.fps > 0 ? Math.round(cpuMon.uiPerf.fps) + ' FPS' : '--') + '</text>';
-
-  svg.innerHTML = dots.join('') + wires + seqChip + memChip + isdChip + n9Chip + vseChip + dspChip + mxaChip + hostChip;
-}
-
-function animateSiliconBoard(nowMs) {
-  if (!ui.cpu_open) return;
-  const pulses = document.querySelectorAll('#cpu-silicon-svg .cpu-bus-pulse.active');
-  if (pulses.length) {
-    const t = nowMs * 0.001;
-    pulses.forEach(p => {
-      const spd = Number(p.getAttribute('data-pulse-speed')) || 40;
-      p.style.strokeDashoffset = (-(t * spd)).toFixed(1);
-    });
-  }
-  const lr = M.masterLR;
-  if (lr) {
-    const vl = document.getElementById('cpu-sig-vu-l');
-    const vr = document.getElementById('cpu-sig-vu-r');
-    if (vl) vl.setAttribute('width', String(Math.round(clamp(Number(lr[0] || 0) * 140, 0, 100) * 1.42)));
-    if (vr) vr.setAttribute('width', String(Math.round(clamp(Number(lr[1] || 0) * 140, 0, 100) * 1.42)));
-  }
-}
-
-const TRACK_COLS = ['#ff6633', '#ffbb22', '#99dd44', '#33ccbb', '#55aaff', '#8877ff', '#cc66ee', '#ff77bb'];
+const TRACK_COLS = ['#E52521', '#F07C00', '#D4A000', '#00A859', '#0099CC', '#1D5BFF', '#7B2CBF', '#D91E85']; // (raw_track_color in ui-prim.spl)
 function trackCol(ti) { return TRACK_COLS[((ti | 0) % 8 + 8) % 8]; }
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -16758,615 +16078,14 @@ function applyCoreStylePrefs(prefs, persist) {
   if (persist) {
     try { localStorage.setItem(LS_STYLE_PREFS, JSON.stringify(p)); } catch {}
   }
-  document.querySelectorAll('svg.p-fx-svg[data-fx-vis]').forEach(svg => { delete svg.dataset.fxSig; });
 }
 
 ui.style_prefs = loadCoreStylePrefs();
 applyCoreStylePrefs(ui.style_prefs, false);
 
-// ======================================================================= HARDWARE FX VISUALIZERS
-const FX_FAM_COLORS = {
-  delay: '#0099CC',
-  space: '#7B2CBF',
-  mod: '#00A859',
-  dyn: '#D99B00',
-  filter: '#1D5BFF',
-  drive: '#E52521',
-  util: '#111111',
-};
-
-function fxFamForType(ft) {
-  const t = String(ft || 'OFF').toUpperCase();
-  if (['ECHO', 'PING-PONG', 'TAPE ECHO', 'FIR ECHO', 'CLOUD', 'PING-PONG II', 'MAIL ECHO', 'BBD'].includes(t)) return 'delay';
-  if (['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING', 'CONVOLVER', 'HALL 16', 'TANK', 'SHOEBOX', 'SPACE', 'GRANULAR'].includes(t)) return 'space';
-  if (['HARMONIZER'].includes(t)) return 'harmony';
-  if (['ENSEMBLE', 'FLANGER', 'PHASER', 'TREMOLO', 'AUTOPAN', 'ROTARY', 'TRANCE GATE', 'CHOPPER', 'SPONSOR DUCK'].includes(t)) return 'mod';
-  if (['COMPRESSOR', 'LIMITER', 'NOISE GATE', 'MULTIBAND', 'DE-ESSER', 'TRANSIENT'].includes(t)) return 'dyn';
-  if (['FILTER', 'MULTIMODE', 'WAH', 'FORMANT', 'EXCITER', 'LO-FI', 'RESONATOR', 'VOCODER'].includes(t)) return 'filter';
-  if (['DRIVE', 'FUZZ', 'CRUSHER', 'TAPE', 'DIODE CLIP', 'AMP', 'VHS', 'VINYL'].includes(t)) return 'drive';
-  return 'util';
-}
-
-function fxKindForFam(fam) {
-  if (fam === 'delay') return 'taps';
-  if (fam === 'space') return 'space';
-  if (fam === 'mod') return 'cycle';
-  if (fam === 'dyn' || fam === 'drive') return 'transfer';
-  if (fam === 'filter') return 'response';
-  if (fam === 'harmony') return 'harmony';
-  return 'field';
-}
-
-function fxVisHandleIndices(ft, fam, pdefs, labels) {
-  const t = String(ft || '').toUpperCase();
-  const findBy = names => {
-    for (const nm of names) {
-      for (let i = 0; i < Math.min(4, Math.max(pdefs.length, labels.length)); i++) {
-        const l = String((pdefs[i] && (pdefs[i].label || pdefs[i].id)) || labels[i] || '').toUpperCase();
-        if (l === nm || l.includes(nm)) return i;
-      }
-    }
-    return -1;
-  };
-  let xi = -1, yi = -1;
-  if (fam === 'delay') {
-    xi = findBy(['TIME', 'DELAY']);
-    yi = findBy(['FEEDBACK', 'DECAY', 'REGEN']);
-  } else if (fam === 'space') {
-    xi = findBy(['SIZE', 'DECAY', 'LENGTH', 'GATE TIME', 'TIME']);
-    yi = findBy(['DAMPING', 'SHIMMER', 'DRIP', 'EARLY', 'SWELL', 'HIGH CUT']);
-  } else if (fam === 'mod') {
-    xi = findBy(['RATE', 'SLICE', 'EVERY', 'SPEED']);
-    yi = findBy(['DEPTH', 'CHANCE', 'DRIVE', 'FEEDBACK']);
-  } else if (t === 'TRANSIENT') {
-    xi = findBy(['ATTACK']);
-    yi = findBy(['SUSTAIN']);
-  } else if (fam === 'dyn') {
-    xi = findBy(['THRESHOLD', 'INPUT', 'FREQ']);
-    yi = findBy(['RATIO', 'CEILING', 'RANGE']);
-  } else if (fam === 'drive') {
-    xi = findBy(['DRIVE', 'SUSTAIN', 'BITS', 'TRACKING', 'WEAR']);
-    yi = findBy(['BITE', 'TONE', 'RATE', 'ASYM', 'WOW', 'DROPOUTS', 'WARP']);
-  } else if (fam === 'filter') {
-    xi = findBy(['CUTOFF', 'POSITION', 'VOWEL', 'FREQ', 'TONE', 'NOTE']);
-    yi = findBy(['RESONANCE', 'Q', 'AMOUNT', 'FEEDBACK', 'DRIVE']);
-  } else {
-    xi = findBy(['SPREAD', 'WIDTH', 'INTERVAL', 'SHIFT', 'FREQ', 'P1']);
-    yi = findBy(['DEPTH', 'TIME', 'DETUNE', 'FEEDBACK', 'P2']);
-  }
-  if (xi < 0) xi = 0;
-  if (yi < 0 || yi === xi) yi = xi === 0 ? 1 : 0;
-  const maxIdx = Math.max(0, Math.min(3, Math.max(pdefs.length, labels.length) - 1));
-  if (xi > maxIdx) xi = 0;
-  if (yi > maxIdx) yi = Math.min(1, maxIdx);
-  return { xi, yi };
-}
-
-function readFxVisTarget(visId) {
-  const s = song();
-  if (!s || !visId) return null;
-  const parts = String(visId).split(':');
-  const scope = parts[0];
-  let obj = null, type = 'OFF', pdefs = [], labels = [], modes = null, syncKind = null, divList = null;
-  let ti = -1, si = -1, fi = -1, gi = -1;
-  if (scope === 'ins') {
-    ti = Number(parts[1]); si = Number(parts[2]);
-    const tr = s.tracks && s.tracks[ti];
-    obj = tr && Array.isArray(tr.inserts) ? tr.inserts[si] : null;
-    if (!obj) return null;
-    type = String(obj.type || 'OFF').toUpperCase();
-    const spec = insertSpec(s, obj);
-    pdefs = spec && Array.isArray(spec.params) ? spec.params : [];
-    modes = spec && Array.isArray(spec.modes) ? spec.modes : null;
-    labels = pdefs.map(d => d.label || d.id || 'P');
-  } else if (scope === 'send') {
-    fi = Number(parts[1]);
-    obj = Array.isArray(s.fx) ? s.fx[fi] : null;
-    if (!obj) return null;
-    type = String(obj.type || 'OFF').toUpperCase();
-    pdefs = (M.FX_PARAM_DEFS && Array.isArray(M.FX_PARAM_DEFS[type])) ? M.FX_PARAM_DEFS[type] : [];
-    labels = (M.FX_PARAMS && Array.isArray(M.FX_PARAMS[type])) ? M.FX_PARAMS[type] : [];
-    syncKind = (M.FX_SYNC && M.FX_SYNC[type]) || null;
-    if (syncKind === 'ECHO') divList = M.ECHO_SYNC || ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'];
-    else if (syncKind === 'RATE') divList = M.RATE_SYNC || ['4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32'];
-  } else if (scope === 'padins') {
-    ti = Number(parts[1]); si = clamp(Number(parts[2]) || 0, 0, 7);
-    const kp = s.tracks && s.tracks[ti] && s.tracks[ti].kit && s.tracks[ti].kit[si];
-    obj = kp && kp.strip ? kp.strip.insert : null;
-    if (!obj) return null;
-    type = String(obj.type || 'OFF').toUpperCase();
-    const spec = insertSpec(s, obj);
-    pdefs = spec && Array.isArray(spec.params) ? spec.params : [];
-    modes = spec && Array.isArray(spec.modes) ? spec.modes : null;
-    labels = pdefs.map(d => d.label || d.id || 'P');
-  } else if (scope === 'bus') {
-    gi = Number(parts[1]);
-    si = parts[2] != null ? Number(parts[2]) : 0;
-    const gp = Array.isArray(s.groups) ? s.groups[gi] : null;
-    obj = gp && Array.isArray(gp.inserts) ? gp.inserts[si] : null;
-    if (!obj) return null;
-    type = String(obj.type || 'OFF').toUpperCase();
-    const spec = insertSpec(s, obj);
-    pdefs = spec && Array.isArray(spec.params) ? spec.params : [];
-    modes = spec && Array.isArray(spec.modes) ? spec.modes : null;
-    labels = pdefs.map(d => d.label || d.id || 'P');
-  } else {
-    return null;
-  }
-  if (!type || type === 'OFF' || type === 'NO FX') return null;
-  const fam = fxFamForType(type);
-  const kind = fxKindForFam(fam);
-  const p = Array.isArray(obj.p) ? obj.p.slice() : [50, 50, 50, 50]; // (all of them: an insert may have more than four)
-  while (p.length < 4) p.push(50);
-  const { xi, yi } = fxVisHandleIndices(type, fam, pdefs, labels);
-  const useSyncDiv = (scope === 'send' && syncKind && !!obj.sync && divList);
-  const xDefObj = pdefs[xi] || null;
-  const yDefObj = pdefs[yi] || null;
-  const xMin = useSyncDiv ? 0 : (xDefObj && xDefObj.min != null ? Number(xDefObj.min) : 0);
-  const xMax = useSyncDiv ? Math.max(1, divList.length - 1) : (xDefObj && xDefObj.max != null ? Number(xDefObj.max) : 100);
-  const yMin = yDefObj && yDefObj.min != null ? Number(yDefObj.min) : 0;
-  const yMax = yDefObj && yDefObj.max != null ? Number(yDefObj.max) : 100;
-  const xVal = useSyncDiv ? clamp(Math.round(obj.div != null ? obj.div : (syncKind === 'ECHO' ? 3 : 2)), xMin, xMax) : clamp(Number(p[xi] != null ? p[xi] : 50), xMin, xMax);
-  const yVal = clamp(Number(p[yi] != null ? p[yi] : 50), yMin, yMax);
-  const xDef = useSyncDiv ? (syncKind === 'ECHO' ? 3 : 2) : (xDefObj && xDefObj.def != null ? Number(xDefObj.def) : 50);
-  const yDef = yDefObj && yDefObj.def != null ? Number(yDefObj.def) : 50;
-  const xLabel = useSyncDiv ? 'DIV' : String((xDefObj && xDefObj.label) || labels[xi] || ('P' + (xi + 1)));
-  const yLabel = String((yDefObj && yDefObj.label) || labels[yi] || ('P' + (yi + 1)));
-  const isOn = scope === 'send' ? true : (obj.on !== 0 && obj.on !== false);
-  const isDark = document.documentElement.dataset.theme === 'obsidian' || document.documentElement.dataset.fxLook === 'solid';
-  const col = (fam === 'util' && isDark) ? '#F4F3EE' : (FX_FAM_COLORS[fam] || '#1D5BFF');
-  return {
-    visId, scope, ti, si, fi, gi, type, fam, kind, on: isOn,
-    mode: clamp(Math.round(obj.mode || 0), 0, Math.max(0, (modes ? modes.length : 1) - 1)),
-    modes, modeName: modes ? String(modes[clamp(Math.round(obj.mode || 0), 0, modes.length - 1)] || '') : '',
-    sync: !!obj.sync, syncKind, divList, useSyncDiv,
-    div: obj.div != null ? Math.round(obj.div) : 3,
-    mix: obj.mix != null ? Number(obj.mix) : 100,
-    ret: obj.ret != null ? Number(obj.ret) : 70,
-    p, pdefs, labels, col, isDark,
-    xi, yi, xMin, xMax, yMin, yMax, xVal, yVal, xDef, yDef, xLabel, yLabel,
-    xList: useSyncDiv ? divList : (xDefObj && Array.isArray(xDefObj.list) ? xDefObj.list : null),
-    yList: yDefObj && Array.isArray(yDefObj.list) ? yDefObj.list : null,
-  };
-}
-
-function fxFormatShortVal(v, list) {
-  const r = Math.round(v);
-  if (list && list[r] != null) return String(list[r]);
-  return String(r);
-}
-
-function fxUpdateSiblingSlider(svg, label, val, list) {
-  const unit = svg.closest ? svg.closest('.p-fx-unit') : null;
-  if (!unit) return;
-  const want = String(label || '').toUpperCase();
-  unit.querySelectorAll('.p-slider[data-name]').forEach(sl => {
-    if (String(sl.getAttribute('data-name') || '').toUpperCase() !== want) return;
-    const lo = Number(sl.getAttribute('aria-valuemin')) || 0;
-    const hi = Number(sl.getAttribute('aria-valuemax')) || 100;
-    const pct = clamp(((val - lo) / Math.max(0.0001, hi - lo)) * 100, 0, 100);
-    sl.setAttribute('aria-valuenow', String(Math.round(val)));
-    sl.setAttribute('data-isl-pct', pct.toFixed(1));
-    const fill = sl.querySelector('.isl-fill');
-    if (fill) {
-      if (sl.getAttribute('data-isl-mode') === 'spread') {
-        fill.style.left = (50 - pct * 0.5).toFixed(1) + '%';
-        fill.style.width = pct.toFixed(1) + '%';
-      } else {
-        fill.style.width = pct.toFixed(1) + '%';
-      }
-    }
-    const valEl = sl.querySelector('.isl-val');
-    if (valEl) valEl.textContent = fxFormatShortVal(val, list);
-  });
-}
-
-function writeFxVisTarget(st, quiet) {
-  const s = song();
-  if (!s || !st) return;
-  if (st.scope === 'ins') {
-    const tr = s.tracks && s.tracks[st.ti];
-    if (!tr || !Array.isArray(tr.inserts) || !tr.inserts[st.si]) return;
-    const list = clone(tr.inserts);
-    list[st.si].p = st.p.slice();
-    const ops = [O.set(['tracks', st.ti, 'inserts'], list)];
-    if (quiet) dispatchQuiet(ops, { label: st.type + ' GRAPH', merge: 'fxg:ins:' + st.ti + ':' + st.si });
-    else Doc.dispatch(ops, { label: st.type + ' GRAPH', merge: 'fxg:ins:' + st.ti + ':' + st.si });
-  } else if (st.scope === 'send') {
-    const ops = [O.set(['fx', st.fi, 'p'], st.p.slice(0, 4))];
-    if (st.useSyncDiv) {
-      ops.push(O.set(['fx', st.fi, 'sync'], 1));
-      ops.push(O.set(['fx', st.fi, 'div'], Math.round(st.xVal)));
-    }
-    if (quiet) dispatchQuiet(ops, { label: st.type + ' GRAPH', merge: 'fxg:send:' + st.fi });
-    else Doc.dispatch(ops, { label: st.type + ' GRAPH', merge: 'fxg:send:' + st.fi });
-  } else if (st.scope === 'padins') {
-    const kp = s.tracks && s.tracks[st.ti] && s.tracks[st.ti].kit && s.tracks[st.ti].kit[st.si];
-    if (!kp || !kp.strip || !kp.strip.insert) return;
-    const stp = defaultPadStrip(kp.strip);
-    stp.insert.p = st.p.slice();
-    const ops = [O.set(['tracks', st.ti, 'kit', st.si, 'strip'], stp)];
-    if (quiet) dispatchQuiet(ops, { label: st.type + ' GRAPH', merge: 'fxg:pad:' + st.ti + ':' + st.si });
-    else Doc.dispatch(ops, { label: st.type + ' GRAPH', merge: 'fxg:pad:' + st.ti + ':' + st.si });
-  } else if (st.scope === 'bus') {
-    const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-    const slot = st.si >= 0 ? st.si : 0;
-    if (!curG[st.gi] || !Array.isArray(curG[st.gi].inserts) || !curG[st.gi].inserts[slot]) return;
-    curG[st.gi].inserts[slot].p = st.p.slice();
-    const ops = [O.set(['groups'], curG)];
-    if (quiet) dispatchQuiet(ops, { label: st.type + ' GRAPH', merge: 'fxg:bus:' + st.gi + ':' + slot });
-    else Doc.dispatch(ops, { label: st.type + ' GRAPH', merge: 'fxg:bus:' + st.gi + ':' + slot });
-  }
-}
-
-function drawFxVisSvg(svg, st, nowMs) {
-  if (!svg || !st) return;
-  const W = 200, H = 56, pad = 5;
-  const iW = W - pad * 2, iH = H - pad * 2;
-  const xn = clamp((st.xVal - st.xMin) / Math.max(0.0001, st.xMax - st.xMin), 0, 1);
-  const yn = clamp((st.yVal - st.yMin) / Math.max(0.0001, st.yMax - st.yMin), 0, 1);
-  const col = st.col;
-  const inkCol = st.isDark ? '#F4F3EE' : '#111111';
-  const gridCol = st.isDark ? '#2E323C' : '#DFDDD4';
-  const p0 = clamp(Number(st.p[0] ?? 50) / 100, 0, 1);
-  const p1 = clamp(Number(st.p[1] ?? 50) / 100, 0, 1);
-  const p2 = clamp(Number(st.p[2] ?? 50) / 100, 0, 1);
-  const p3 = clamp(Number(st.p[3] ?? 50) / 100, 0, 1);
-  const tSec = (nowMs || performance.now()) * 0.001;
-  const parts = [];
-  const line = (x1, y1, x2, y2, sw, sc, dash) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${sc}" stroke-width="${sw}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
-  const rect = (x, y, w, h, f, op, sc, sw) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0, w).toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" fill="${f}"${op != null ? ` fill-opacity="${op}"` : ''}${sc ? ` stroke="${sc}" stroke-width="${sw || 1.5}"` : ''}/>`;
-  const pathStr = pts => pts.map((pt, i) => (i === 0 ? 'M' : 'L') + pt[0].toFixed(1) + ',' + pt[1].toFixed(1)).join(' ');
-
-  // Crisp flat background grid
-  for (let gx = 1; gx < 4; gx++) parts.push(line(pad + (iW * gx) / 4, 0, pad + (iW * gx) / 4, H, 1, gridCol));
-  parts.push(line(0, H * 0.5, W, H * 0.5, 1, gridCol, '3 3'));
-
-  const ft = st.type;
-  if (st.kind === 'taps') {
-    const isPP = ft === 'PING-PONG' || ft === 'PING-PONG II' || ft === 'MAIL ECHO';
-    const isBbd = ft === 'BBD' || ft === 'TAPE ECHO' || ft === 'CLOUD';
-    const spacing = 14 + xn * 28;
-    const fb = 0.14 + yn * 0.78;
-    const barW = Math.max(4, Math.min(11, 5 + (1 - p2) * 4 + (isBbd ? 2 : 0)));
-    const baseY = isPP ? H * 0.5 : (H - pad);
-    if (isPP) parts.push(line(pad, baseY, W - pad, baseY, 1.5, inkCol));
-    else parts.push(line(pad, baseY, W - pad, baseY, 1.5, inkCol));
-    let x = pad + 8;
-    let amp = 1.0;
-    for (let k = 0; k < 10 && x < W - pad - 2; k++) {
-      const h = Math.max(2, amp * (isPP ? (H * 0.42) : (iH * 0.94)));
-      const y = isPP ? (k % 2 === 0 ? baseY - h : baseY) : (baseY - h);
-      const fillOp = k === 0 ? 1 : clamp(0.28 + amp * 0.72, 0.25, 0.95);
-      parts.push(rect(x - barW * 0.5, y, barW, h, col, fillOp.toFixed(2), inkCol, 1.2));
-      if (ft === 'MAIL ECHO' && k % 3 === 1) x += spacing * 0.65;
-      else x += spacing;
-      amp *= fb;
-    }
-  } else if (st.kind === 'space') {
-    const preX = pad + (ft === 'CONVOLVER' ? p0 : (ft === 'HALL' ? p1 : 0.08)) * iW * 0.22;
-    const lenPx = (0.25 + xn * 0.72) * (W - pad - preX);
-    const baseY = H - pad;
-    parts.push(line(pad, baseY, W - pad, baseY, 1.5, inkCol));
-    if (ft === 'REVERSE' || ft === 'SHOEBOX') {
-      const pts = [[preX, baseY]];
-      for (let i = 0; i <= 20; i++) {
-        const u = i / 20;
-        pts.push([preX + u * lenPx, baseY - Math.pow(u, 1.4 + yn * 1.4) * iH * 0.9]);
-      }
-      pts.push([preX + lenPx, baseY]);
-      parts.push(`<path d="${pathStr(pts)} Z" fill="${col}" fill-opacity="0.26" stroke="${col}" stroke-width="2.2"/>`);
-    } else if (ft === 'GATED') {
-      const topY = pad + (1 - (0.5 + yn * 0.45)) * iH;
-      const gX = preX + lenPx;
-      const pts = [[preX, baseY], [preX + 6, topY], [gX, topY + (1 - yn) * 8], [gX, baseY]];
-      parts.push(`<path d="${pathStr(pts)} Z" fill="${col}" fill-opacity="0.28" stroke="${col}" stroke-width="2.2"/>`);
-    } else if (ft === 'SPRING') {
-      const pts = [];
-      const coils = 5 + Math.round(xn * 9);
-      for (let i = 0; i <= 48; i++) {
-        const u = i / 48;
-        const env = Math.exp(-u * (2.6 - xn * 1.6));
-        const y = baseY - (0.45 + 0.42 * Math.sin(u * Math.PI * 2 * coils) * env * (0.4 + yn * 0.6)) * iH;
-        pts.push([preX + u * lenPx, y]);
-      }
-      parts.push(`<path d="${pathStr(pts)}" fill="none" stroke="${col}" stroke-width="2.2"/>`);
-    } else {
-      const pts = [[preX, baseY], [preX + 5, pad + 4]];
-      const decayRate = 1.15 + (1 - xn) * 2.6 + (1 - yn) * 0.8;
-      for (let i = 1; i <= 22; i++) {
-        const u = i / 22;
-        const y = baseY - Math.exp(-u * decayRate) * (iH - 2);
-        pts.push([preX + 5 + u * (lenPx - 5), y]);
-      }
-      pts.push([preX + lenPx, baseY]);
-      parts.push(`<path d="${pathStr(pts)} Z" fill="${col}" fill-opacity="0.24" stroke="${col}" stroke-width="2.2"/>`);
-      if (ft === 'SHIMMER') {
-        const shPts = pts.slice(1, -1).map(([px, py]) => [px, Math.max(pad + 2, py - (4 + yn * 8))]);
-        parts.push(`<path d="${pathStr(shPts)}" fill="none" stroke="${inkCol}" stroke-width="1.4" stroke-dasharray="3 2"/>`);
-      }
-      // Early reflection impulse ticks
-      for (let e = 0; e < 5; e++) {
-        const ex = preX + 3 + e * 6;
-        if (ex < W - pad) parts.push(line(ex, baseY, ex, baseY - (iH * (0.85 - e * 0.13)), 2, inkCol));
-      }
-    }
-  } else if (st.kind === 'cycle') {
-    const rateHz = 0.25 + xn * 3.2;
-    const phase = tSec * rateHz * Math.PI * 2;
-    if (ft === 'TRANCE GATE' || ft === 'CHOPPER') {
-      const steps = 16;
-      const sw = iW / steps;
-      const prob = 0.25 + yn * 0.7;
-      for (let k = 0; k < steps; k++) {
-        const patOn = ((k * 5 + 3) % 11) / 11 < prob;
-        const playIdx = Math.floor((tSec * (2 + xn * 6)) % steps);
-        const h = patOn ? iH * (0.3 + yn * 0.62) : 4;
-        parts.push(rect(pad + k * sw + 1, H - pad - h, sw - 2, h, k === playIdx ? inkCol : col, patOn ? '0.82' : '0.2', null, 0));
-      }
-    } else {
-      const cycles = 1.2 + xn * 4.5;
-      const amp = (0.14 + yn * 0.36) * H;
-      const pts1 = [], pts2 = [];
-      const voices = ft === 'ENSEMBLE' ? 3 : (ft === 'AUTOPAN' || ft === 'ROTARY' || ft === 'PHASER' ? 2 : 1);
-      for (let i = 0; i <= 48; i++) {
-        const u = i / 48;
-        const x = pad + u * iW;
-        const a1 = u * Math.PI * 2 * cycles - phase;
-        pts1.push([x, H * 0.5 - Math.sin(a1) * amp]);
-        if (voices >= 2) pts2.push([x, H * 0.5 - Math.sin(a1 + (ft === 'AUTOPAN' || ft === 'ROTARY' ? Math.PI : 1.1)) * amp * 0.85]);
-      }
-      if (voices >= 2) parts.push(`<path d="${pathStr(pts2)}" fill="none" stroke="${inkCol}" stroke-width="1.5" stroke-dasharray="3 2"/>`);
-      parts.push(`<path d="${pathStr(pts1)}" fill="none" stroke="${col}" stroke-width="2.4"/>`);
-    }
-  } else if (st.kind === 'transfer') {
-    const isDyn = st.fam === 'dyn';
-    if (isDyn) {
-      parts.push(line(pad, H - pad, W - pad, pad, 1.3, gridCol, '3 3'));
-      if (ft === 'TRANSIENT') {
-        const atk = 0.4 + xn * 0.58;
-        const sus = 0.15 + yn * 0.72;
-        const pts = [[pad, H - pad], [pad + iW * 0.12, H - pad - atk * iH * 0.96], [pad + iW * 0.28, H - pad - sus * iH * 0.65], [pad + iW * 0.78, H - pad - sus * iH * 0.45], [W - pad, H - pad]];
-        parts.push(`<path d="${pathStr(pts)} Z" fill="${col}" fill-opacity="0.25" stroke="${col}" stroke-width="2.3"/>`);
-      } else if (ft === 'NOISE GATE') {
-        const tx = pad + xn * iW * 0.82;
-        const drop = (1 - yn * 0.88);
-        const pts = [[pad, H - pad * drop], [tx, H - pad - (tx - pad) * (iH / iW) * (1 - yn)], [tx, H - pad - (tx - pad) * (iH / iW)], [W - pad, pad]];
-        parts.push(`<path d="${pathStr(pts)}" fill="none" stroke="${col}" stroke-width="2.4"/>`);
-        parts.push(line(tx, pad, tx, H - pad, 1.2, inkCol, '2 2'));
-      } else {
-        const thr = 0.18 + xn * 0.68;
-        const ratio = 1 + yn * 14;
-        const pts = [];
-        for (let i = 0; i <= 32; i++) {
-          const u = i / 32;
-          const outU = u <= thr ? u : thr + (u - thr) / ratio;
-          pts.push([pad + u * iW, H - pad - outU * iH]);
-        }
-        const fillPts = [...pts, [W - pad, pad], [pad + thr * iW, H - pad - thr * iH]];
-        parts.push(`<path d="${pathStr(fillPts)} Z" fill="${col}" fill-opacity="0.2"/>`);
-        parts.push(`<path d="${pathStr(pts)}" fill="none" stroke="${col}" stroke-width="2.4"/>`);
-      }
-    } else {
-      // Drive / Fuzz / Crusher / Tape / Diode / Vinyl
-      parts.push(line(pad, H - pad, W - pad, pad, 1.2, gridCol, '3 3'));
-      const pts = [];
-      const isCrush = ft === 'CRUSHER' || ft === 'VHS' || ft === 'VINYL';
-      const gain = 1 + xn * (ft === 'FUZZ' ? 12 : 6.5);
-      const bias = (yn - 0.5) * 0.55;
-      const steps = Math.max(2, Math.round(2 + (1 - xn) * 18));
-      for (let i = 0; i <= 40; i++) {
-        const x = (i / 40) * 2 - 1;
-        let y = Math.tanh((x + bias) * gain);
-        if (isCrush) y = Math.round(x * steps) / steps;
-        if (ft === 'DIODE CLIP') y = clamp(Math.tanh((x + bias * 0.8) * gain) * 1.12, -0.92, 0.92);
-        pts.push([pad + (i / 40) * iW, H * 0.5 - y * (iH * 0.45)]);
-      }
-      parts.push(`<path d="${pathStr(pts)}" fill="none" stroke="${col}" stroke-width="2.4"/>`);
-    }
-  } else if (st.kind === 'response') {
-    const midY = H * 0.52;
-    if (ft === 'VOCODER') {
-      for (let b = 0; b < 16; b++) {
-        const bu = b / 15;
-        const bw = iW / 16 - 1;
-        const d = Math.abs(bu - xn);
-        const amp = Math.max(0.1, Math.exp(-d * d * (6 + yn * 12)));
-        const h = amp * iH * 0.88;
-        parts.push(rect(pad + b * (iW / 16), H - pad - h, bw, h, col, '0.8', inkCol, 0.8));
-      }
-    } else if (ft === 'FORMANT') {
-      const pts = [];
-      const q = 4 + yn * 14;
-      const f1 = clamp(0.16 + xn * 0.25, 0.1, 0.45);
-      const f2 = clamp(0.38 + (1 - xn) * 0.35, 0.25, 0.78);
-      const f3 = clamp(0.68 + xn * 0.22, 0.6, 0.92);
-      for (let i = 0; i <= 56; i++) {
-        const u = i / 56;
-        const r = Math.exp(-Math.pow((u - f1) * q, 2)) + 0.8 * Math.exp(-Math.pow((u - f2) * q, 2)) + 0.55 * Math.exp(-Math.pow((u - f3) * q, 2));
-        pts.push([pad + u * iW, H - pad - Math.min(1, r * 0.82) * iH * 0.92]);
-      }
-      parts.push(`<path d="M${pad},${H - pad} ${pathStr(pts).slice(1)} L${W - pad},${H - pad} Z" fill="${col}" fill-opacity="0.24" stroke="${col}" stroke-width="2.2"/>`);
-    } else if (ft === 'RESONATOR') {
-      const pts = [];
-      const base = 0.08 + xn * 0.16;
-      const sharp = 10 + yn * 28;
-      for (let i = 0; i <= 64; i++) {
-        const u = i / 64;
-        const comb = Math.pow(Math.abs(Math.cos((u / base) * Math.PI)), sharp * 0.25);
-        pts.push([pad + u * iW, H - pad - comb * iH * 0.88]);
-      }
-      parts.push(`<path d="${pathStr(pts)}" fill="none" stroke="${col}" stroke-width="2.1"/>`);
-    } else {
-      const pts = [];
-      const fMode = ft === 'WAH' || ft === 'LO-FI' ? 1 : (st.mode % 3);
-      const cut = 0.08 + xn * 0.84;
-      const resDb = yn * 13;
-      for (let i = 0; i <= 56; i++) {
-        const u = i / 56;
-        const d = u - cut;
-        let db = 0;
-        if (fMode === 1) db = -18 + Math.exp(-Math.pow(d * (4 + yn * 6), 2)) * (16 + resDb);
-        else if (fMode === 2) db = (d < 0 ? d * 42 : 0) + Math.exp(-Math.pow(d * 10, 2)) * resDb;
-        else db = (d > 0 ? -d * 42 : 0) + Math.exp(-Math.pow(d * 10, 2)) * resDb;
-        if (ft === 'EXCITER') db = d > 0 ? (yn * 14 * Math.min(1, d * 4)) : 0;
-        const y = clamp(midY - db * 1.15, pad + 2, H - pad - 1);
-        pts.push([pad + u * iW, y]);
-      }
-      parts.push(`<path d="M${pad},${H - pad} ${pathStr(pts).slice(1)} L${W - pad},${H - pad} Z" fill="${col}" fill-opacity="0.24" stroke="${col}" stroke-width="2.2"/>`);
-    }
-  } else if (st.kind === 'harmony') {
-    // Stacked interval pitch voices (root + harmony intervals)
-    const bars = 4;
-    const baseY = H - pad - 8;
-    const bw = (iW - (bars - 1) * 8) / bars;
-    const shifts = [0, (xn - 0.5) * 0.9, (xn - 0.5) * 1.4 + 0.35, -0.35 * (1 - yn)];
-    for (let i = 0; i < bars; i++) {
-      const bx = pad + i * (bw + 8);
-      const lift = clamp(0.45 + shifts[i] * 0.42, 0.14, 0.92);
-      const bh = Math.max(8, lift * iH);
-      const fillOp = i === 0 ? '0.68' : (0.28 + yn * 0.5).toFixed(2);
-      parts.push(rect(bx, H - pad - bh, bw, bh, i === 0 ? inkCol : col, fillOp, inkCol, 1.8));
-      parts.push(line(bx, baseY - lift * iH * 0.5, bx + bw, baseY - lift * iH * 0.5, 1.4, col, '2 2'));
-    }
-  } else {
-    // Field / Stereo / Pitch utility
-    parts.push(line(W * 0.5, pad, W * 0.5, H - pad, 1.4, inkCol, '3 2'));
-    const half = Math.max(8, (0.08 + xn * 0.88) * iW * 0.48);
-    const barH = Math.max(8, (0.28 + yn * 0.65) * iH);
-    const y0 = H * 0.5 - barH * 0.5;
-    parts.push(rect(W * 0.5 - half, y0, half * 2, barH, col, '0.28', col, 2.2));
-    parts.push(rect(W * 0.5 - half, y0, 4, barH, inkCol, '1', null, 0));
-    parts.push(rect(W * 0.5 + half - 4, y0, 4, barH, inkCol, '1', null, 0));
-  }
-
-  // Interactive crisp CSS square handle (never stretched by SVG preserveAspectRatio="none")
-  const screen = svg.parentElement;
-  if (screen) {
-    let hd = screen.querySelector('.p-fx-handle');
-    if (!hd) {
-      hd = document.createElement('div');
-      hd.className = 'p-fx-handle';
-      screen.appendChild(hd);
-    }
-    const leftPct = ((pad + xn * iW) / W) * 100;
-    const topPct = ((pad + (1 - yn) * iH) / H) * 100;
-    hd.style.left = leftPct.toFixed(1) + '%';
-    hd.style.top = topPct.toFixed(1) + '%';
-    hd.style.background = col;
-  }
-
-  svg.innerHTML = parts.join('');
-  const ro = screen ? screen.querySelector('.p-fx-readout') : null;
-  if (ro) {
-    const modeTag = st.modeName ? (st.modeName + ' · ') : '';
-    ro.textContent = modeTag + st.xLabel + ' ' + fxFormatShortVal(st.xVal, st.xList) + ' · ' + st.yLabel + ' ' + fxFormatShortVal(st.yVal, st.yList);
-  }
-}
-
-let _fxVisAnimAt = 0;
-function drawAllFxVisualizers(nowMs) {
-  const t = nowMs || performance.now();
-  const playingNow = isPlaying();
-  const animOk = playingNow && (t - _fxVisAnimAt >= 33);
-  if (animOk) _fxVisAnimAt = t;
-  const thKey = (document.documentElement.dataset.theme || 'paper') + ':' + (document.documentElement.dataset.fxLook || 'tinted');
-  document.querySelectorAll('svg.p-fx-svg[data-fx-vis]').forEach(svg => {
-    if (svg.dataset.fxDragging === '1') return;
-    const visId = svg.getAttribute('data-fx-vis') || '';
-    const st = readFxVisTarget(visId);
-    if (!st) return;
-    const sig = `${thKey}|${st.type}|${st.mode}|${st.sync ? 1 : 0}|${st.div}|${st.on ? 1 : 0}|${st.p.join(',')}`;
-    if (st.kind === 'cycle') {
-      if (svg.dataset.fxSig !== sig || animOk) {
-        if (svg.dataset.fxSig !== sig) svg.dataset.fxSig = sig;
-        drawFxVisSvg(svg, st, t);
-      }
-      return;
-    }
-    if (svg.dataset.fxSig === sig) return;
-    svg.dataset.fxSig = sig;
-    drawFxVisSvg(svg, st, t);
-  });
-}
-
-let _fxVisPointerBound = false;
-function bindFxVisPointer() {
-  if (_fxVisPointerBound) return;
-  _fxVisPointerBound = true;
-  let drag = null;
-  const apply = (ev, quiet) => {
-    if (!drag) return;
-    const rect = drag.svg.getBoundingClientRect();
-    const nx = clamp((ev.clientX - rect.left - 5) / Math.max(1, rect.width - 10), 0, 1);
-    const ny = clamp(1 - (ev.clientY - rect.top - 5) / Math.max(1, rect.height - 10), 0, 1);
-    const st = drag.st;
-    const xv = Math.round(st.xMin + nx * (st.xMax - st.xMin));
-    const yv = Math.round(st.yMin + ny * (st.yMax - st.yMin));
-    st.xVal = xv;
-    st.yVal = yv;
-    if (st.useSyncDiv) st.div = xv;
-    else st.p[st.xi] = xv;
-    st.p[st.yi] = yv;
-    drag.svg.dataset.fxSig = '';
-    drawFxVisSvg(drag.svg, st, performance.now());
-    fxUpdateSiblingSlider(drag.svg, st.xLabel, xv, st.xList);
-    fxUpdateSiblingSlider(drag.svg, st.yLabel, yv, st.yList);
-    writeFxVisTarget(st, quiet);
-  };
-  document.addEventListener('pointerdown', ev => {
-    const svg = ev.target && ev.target.closest ? ev.target.closest('svg.p-fx-svg[data-fx-vis]') : null;
-    if (!svg) return;
-    const st = readFxVisTarget(svg.getAttribute('data-fx-vis') || '');
-    if (!st) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    drag = { svg, st, ptrId: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false, cap: false };
-    svg.dataset.fxDragging = '1';
-  });
-  window.addEventListener('pointermove', ev => {
-    if (!drag) return;
-    if (!drag.moved && Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) > 3) {
-      drag.moved = true;
-      try { drag.svg.setPointerCapture(drag.ptrId); drag.cap = true; } catch {}
-    }
-    if (drag.moved) apply(ev, true);
-  });
-  window.addEventListener('pointerup', ev => {
-    if (!drag) return;
-    const endSvg = drag.svg;
-    const didMove = drag.moved;
-    if (drag.cap) { try { endSvg.releasePointerCapture(drag.ptrId); } catch {} }
-    if (didMove) apply(ev, false);
-    delete endSvg.dataset.fxDragging;
-    drag = null;
-    if (didMove) scheduleRender();
-  });
-  window.addEventListener('pointercancel', () => {
-    if (!drag) return;
-    delete drag.svg.dataset.fxDragging;
-    drag = null;
-  });
-  document.addEventListener('dblclick', ev => {
-    const svg = ev.target && ev.target.closest ? ev.target.closest('svg.p-fx-svg[data-fx-vis]') : null;
-    if (!svg) return;
-    const st = readFxVisTarget(svg.getAttribute('data-fx-vis') || '');
-    if (!st) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    st.xVal = st.xDef;
-    st.yVal = st.yDef;
-    if (st.useSyncDiv) st.div = st.xDef;
-    else st.p[st.xi] = st.xDef;
-    st.p[st.yi] = st.yDef;
-    svg.dataset.fxSig = '';
-    drawFxVisSvg(svg, st, performance.now());
-    fxUpdateSiblingSlider(svg, st.xLabel, st.xDef, st.xList);
-    fxUpdateSiblingSlider(svg, st.yLabel, st.yDef, st.yList);
-    writeFxVisTarget(st, false);
-    scheduleRender();
-  });
-}
+// The pictures on the effects: ui/kit/fx-pictures.js, told what it needs of the Studio.
+const fxPictures = window.S88FxPictures;
+fxPictures.host({ song, insertSpec, clone, O, padStrip: defaultPadStrip, render: () => scheduleRender(), dispatch: (ops, o, quiet) => (quiet ? dispatchQuiet(ops, o) : Doc.dispatch(ops, o)) });
 
 let _neZoomBound = false;
 function bindNeZoomGestures() {
@@ -17393,6 +16112,7 @@ function bindNeZoomGestures() {
   }, { passive: false });
   let rTimer = null;
   window.addEventListener('resize', () => {
+    const ph = document.getElementById('playhead'); if (ph) ph._headW = 0; // (the track heads are narrower on a narrow screen)
     if (!ui.editor || !ui.editor.auto_fit) return;
     clearTimeout(rTimer);
     rTimer = setTimeout(() => {
@@ -17513,7 +16233,7 @@ function drawAllLfoCanvases(nowMs) {
     if (!ctx) return;
     const w = Math.max(22, Math.round(parseInt(cvs.style.width, 10) || cvs.clientWidth || 132));
     const h = Math.max(14, Math.round(parseInt(cvs.style.height, 10) || cvs.clientHeight || 22));
-    const col = LFO_COLORS[li] || '#1D5BFF';
+    const col = !moving ? '#76736A' : LFO_COLORS[li] || '#1D5BFF'; // (grey until it moves something)
     const uni = !!lfo.uni;
     const depth = clamp(Number(lfo.depth != null ? lfo.depth : 100), 0, 100) / 100;
     const sig = !moving
@@ -17529,11 +16249,11 @@ function drawAllLfoCanvases(nowMs) {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Flat crisp white surface + light zero axis
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, w, h);
+    const clear = w < 40; // (a square in a row head is only its line, on the paper behind it)
+    ctx.clearRect(0, 0, w, h);
+    if (!clear) { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h); }
     const midY = uni ? h - 3 : h * 0.5;
-    ctx.strokeStyle = '#D4D1C7';
+    ctx.strokeStyle = clear ? 'transparent' : '#D4D1C7';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
 
@@ -19309,12 +18029,11 @@ function updateLiveMetersAndVisuals(nowMs) {
   drawAllEqSvgs();
   drawAllModulatedInfosliders(nowMs);
   stepGlobalLfoAudio(nowMs);
-  drawAllFxVisualizers(nowMs);
+  fxPictures.tick(nowMs);
   if (playingNow) stepVectorOrbits(nowMs);
   if (activeVid || !_idleCanvasPainted) renderVideoFrameNow(nowMs, samples, bins);
   _idleCanvasPainted = true;
   updateCpuMonitorDom(nowMs, false);
-  if (playingNow) animateSiliconBoard(nowMs);
 }
 
 // ======================================================================= PLAYHEAD & KEYBOARD SHORTCUTS
@@ -19323,7 +18042,7 @@ function tick(nowMs) {
   const s = song();
   const ph = document.getElementById('playhead');
   const location=document.querySelector('.ds-location');
-  if ((ph||location) && s && M.transport) {
+  if ((ph||location||ui.zoom_row==='overview') && s && M.transport) {
     const playing = isPlaying();
     const totalBars = (s.sections || []).reduce((a, sec) => a + (sec.bars || 4) * (sec.repeat || 1), 0);
     if (totalBars > 0) {
@@ -19344,6 +18063,7 @@ function tick(nowMs) {
         const le = Math.max(ls + 1, Math.ceil(ui.loop.end_bar));
         if (bar >= le && bar < le + 0.15) bar = ls + (bar - le);
       }
+      window.S88SplHome.barNow = bar;
       if(location){
         const beat=Math.floor(bar*4);
         if(location.beat!==beat){
@@ -19411,9 +18131,8 @@ function tick(nowMs) {
       steps = statusClock.steps + dtSec * ((statusClock.bpm / 60) * 4);
     }
     const localStep = mod(steps, patLen);
-    const neKeyW = (tr && tr.mode === 3) ? 248 : 68;
     const neStepW = ui.editor.step_w || 34;
-    const neLeft = neKeyW + localStep * neStepW;
+    const neLeft = neKeyW(tr && tr.mode === 3) + localStep * neStepW;
     if (Math.abs(neLeft - (nePh._lastLeft ?? -1)) >= 0.25) {
       nePh._lastLeft = neLeft;
       nePh.style.left = neLeft + 'px';
@@ -19487,6 +18206,7 @@ window.addEventListener('keydown', e => {
       return;
     }
   }
+  if (e.key.toLowerCase() === 'o' && !e.metaKey && !e.ctrlKey && !e.altKey && !ui.raw_drawer && !readView().over.length) { e.preventDefault(); dispatchAction({ do: 'toggle_row_zoom', row: 'overview' }); return; }
   if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
   else if (ui.editor && !activePicker) {
     const kl = e.key.toLowerCase();
@@ -19558,11 +18278,12 @@ window.addEventListener('keydown', e => {
     e.preventDefault();
     if (e.shiftKey) { if (Doc.canRedo && Doc.canRedo()) { Doc.redo(); scheduleRender(); } }
     else { if (Doc.canUndo && Doc.canUndo()) { Doc.undo(); scheduleRender(); } }
-  } else if ((e.key === 'Delete' || e.key === 'Backspace') && !ui.editor && !ui.cell_pop && !ui.chord_pop && !ui.sound_editor && !ui.tf && !ui.guide && !ui.pro && !ui.home_spl && !ui.cpu_open && !ui.scope_open) {
+  } else if ((e.key === 'Delete' || e.key === 'Backspace') && !ui.editor && !ui.cell_pop && !ui.chord_pop && !ui.sound_editor && !ui.tf && !ui.guide && !ui.pro && !ui.home_spl && !ui.cpu_open && !ui.scope_open && !ui.vid_dialog && ui.zoom_row !== 'video') {
     if (song() && song().sections && song().sections.length) { e.preventDefault(); removeScene(ui.selected_sec); }
   } else if (e.key === 'Escape') {
     if (activePicker) { closeStellatePicker(); return; }
-    if (ui.vcheck_open) { ui.vcheck_open = false; scheduleRender(); }
+    if (ui.vid_dialog) dispatchAction({ do: 'video_dialog' }, null, null);
+    else if (ui.vcheck_open) { ui.vcheck_open = false; scheduleRender(); }
     else if (ui.meter_open) { ui.meter_open = false; scheduleRender(); }
     else if (ui.tuning_open) { ui.tuning_open = false; scheduleRender(); }
     else if (ui.patchbay_open) { ui.patchbay_open = false; scheduleRender(); }
@@ -19671,7 +18392,8 @@ async function boot() {
           const loopEnd = Math.max(loopStart + 1, Math.ceil(ui.loop.end_bar));
           const lastBarIdx = loopEnd - 1;
           // Detect sample-accurate wrap back to loopStart
-          if (prevLoopBar >= 0 && curBar < prevLoopBar - 0.3) {
+          // (or the song has come into the loop from before it, a count-in: the jump armed out there is spent)
+          if (prevLoopBar >= 0 && (curBar < prevLoopBar - 0.3 || (prevLoopBar < loopStart - 0.05 && curBar >= loopStart - 0.05))) {
             loopArmedForWrap = false;
           }
           // C++ locate() executes at the END of the current bar ((floor(pos16/16)+1)*16),
@@ -19752,6 +18474,11 @@ const OVERLAYS = {
   scope: [() => ui.scope_open, { do: 'toggle_scope_modal' }, { do: 'close_scope_modal' }],
   cpu: [() => ui.cpu_open, { do: 'toggle_cpu' }, { do: 'close_cpu' }],
   floppy: [() => ui.floppy_open, { do: 'open_floppy' }, { do: 'close_floppy' }],
+  export: [() => window.S88ExportPage.isOpen(), { do: 'open_export' }, { do: 'close_export' }],
+  clips: [() => window.S88ClipPage.isOpen(), { do: 'open_clips' }, { do: 'close_clips' }],
+  'full-screen': [() => !!document.querySelector('.video-screen'), { do: 'video_full' }, { do: 'video_full_close' }],
+  'add-to-scene': [() => ui.vid_dialog === 'add' || ui.vid_dialog === 'swap', { do: 'video_dialog', open: 'add' }, { do: 'video_dialog' }],
+  'scene-change': [() => ui.vid_dialog === 'change', { do: 'video_dialog', open: 'change' }, { do: 'video_dialog' }],
 };
 
 // a part of a source file by its kind and name (its line moves as the file is edited); :2 the second of a name
@@ -19773,13 +18500,15 @@ function readView() {
       const part = ui.wb_view_mode === 'method' && ui.wb_sel_id ? wbPartName(ui.wb_method) : '';
       if (part) v.at.push(part);
     } else if (mods && mods.workspace && mods.workspace.type === 'workspace_doc') v.at = ['docs', mods.workspace.id, mods.docAt].filter(Boolean);
-    else if (mods && mods.workspace) v.at = ['open', mods.workspace.type.replace('workspace_', ''), mods.workspace.id];
-    else if (mods) v.at = ['modules', mods.cat, mods.selUid].filter(Boolean);
+    else if (mods && mods.workspace) v.at = ['open', mods.workspace.type.replace('workspace_', ''), mods.workspace.id].concat(window.S88Course ? window.S88Course.lesson(mods.workspace) : []);
+    else if (mods) v.at = ['library', mods.cat, mods.selUid].filter(Boolean);
   } else {
     const z = String(ui.zoom_row || '').split(':');
     if (ui.raw_drawer === 'score') v.at = ['score'];
+    else if (z[0] === 'overview') v.at = ['overview'];
     else if (z[0] === 'track') v.at = ['track', Number(z[1]) + 1];
     else if (z[0] === 'pad') v.at = ['track', Number(z[1]) + 1, 'pad', Number(z[2]) + 1];
+    else if (z[0] === 'video') v.at = window.S88Video.at();
     else if (z[0]) v.at = ['row', z[0]];
     v.section = (ui.selected_sec || 0) + 1;
     if (v.at[0] !== 'track') v.track = (ui.active_track || 0) + 1;
@@ -19787,7 +18516,7 @@ function readView() {
     for (const k of Object.keys(ui.row_views || {})) v.rows[Number(k) + 1] = effectiveRowView(k);
   }
   const open = Object.keys(OVERLAYS).find(k => OVERLAYS[k][0]());
-  if (open) v.over = open === 'perform' ? [open, ui.perf_tab] : [open];
+  if (open) v.over = open === 'perform' ? [open, ui.perf_tab] : open === 'clips' ? [open, window.S88ClipPage.track() + 1] : [open];
   else if (ui.tf) v.over = ['transforms', ui.tf.sec + 1, ui.tf.track + 1, ui.tf.tab];
   else if (ui.chord_pop) v.over = ['chords', ui.chord_pop.sec + 1, ui.chord_pop.sel + 1];
   else if (ui.editor) v.over = ['notes', ui.editor.sec + 1, ui.editor.track + 1, ui.editor.pat >= 0 ? ui.editor.pat + 1 : 'new'];
@@ -19810,7 +18539,7 @@ function syncAddress() {
 async function openAddress(hash) {
   const view = window.S88Routes.parse(hash);
   if (!view) return tryImportFromHash(hash);
-  const doc = view.at[1] === 'manual' && window.S88SysModules && window.S88SysModules.manualDoc(view.at[2]); // (#/open/manual/mix, #/modules/manual/manual:mix)
+  const doc = view.at[1] === 'manual' && window.S88SysModules && window.S88SysModules.manualDoc(view.at[2]); // (#/open/manual/mix, #/library/manual/manual:mix)
   if (doc) view.at = ['docs', doc];
   if (hash === lastAddress) return true;
   routing++;
@@ -19842,27 +18571,27 @@ async function applyView(v) {
   if (page === 'docs' && window.S88DocPage) { // (a part of the document that is open: there, and the music goes on)
     const D = window.S88DocPage, S = window.S88SysModules, w = S.runtime.workspace;
     S.runtime.docAt = b || '';
-    if (ui.raw_drawer === 'browser' && ui.wb_tab === 'modules' && w && w.type === 'workspace_doc' && w.id === a && D.now) { D.go(b); return; }
+    if (ui.raw_drawer === 'browser' && ui.wb_tab === 'modules' && w && w.type === 'workspace_doc' && w.id === (a || '') && D.now) { D.go(b); return; }
     await D.ready;
     S.stopAll();
     ui.raw_drawer = 'browser';
     ui.wb_tab = 'modules';
     await ensureUnifiedLibIndex();
-    const ws = a && S.findWorkspace(moduleSources(), 'doc', a);
+    const ws = S.findWorkspace(moduleSources(), 'doc', a || '');
     if (ws) S.openWorkspace(ws);
-    else { S.setCategory('docs'); if (a) showS88Toast('There is no document called ' + a); }
-  } else if (page === 'modules' || page === 'open' || page === 'source' || page === 'rack' || page === 'components') {
+    else { S.openWorkspace(S.findWorkspace(moduleSources(), 'doc', '')); if (a) showS88Toast('There is no document called ' + a); }
+  } else if (page === 'library' || page === 'open' || page === 'source' || page === 'rack' || page === 'components') {
     const S = window.S88SysModules;
     if (S) S.stopAll();
     ui.raw_drawer = 'browser';
-    ui.wb_tab = page === 'source' ? 'browser' : page === 'open' ? 'modules' : page;
+    ui.wb_tab = page === 'source' ? 'browser' : page === 'open' || page === 'library' ? 'modules' : page;
     await ensureUnifiedLibIndex();
-    if (page === 'modules' && S) {
-      S.setCategory(S.CATEGORIES.some(k => k.id === a) ? a : 'studios');
-      if (b) S.runtime.selUid = a === 'songs' ? b.replace(/\.json$/, '') : b;
+    if (page === 'library' && S) {
+      S.setCategory(S.hasCategory(a) ? a : 'studios');
+      if (b) S.runtime.selUid = b;
     } else if (page === 'open' && S) {
       const ws = S.findWorkspace(moduleSources(), a, b);
-      if (ws) { if (a === 'manual') S.runtime.manualChapter = ws.id; S.openWorkspace(ws); }
+      if (ws) { if (a === 'manual') S.runtime.manualChapter = ws.id; if (c && window.S88Course) window.S88Course.lesson(ws, c); S.openWorkspace(ws); }
       else { S.setCategory('studios'); showS88Toast('There is no module called ' + b); }
     } else if (page === 'source') await openSource(a, b, c);
   } else {
@@ -19876,13 +18605,15 @@ async function applyView(v) {
     ui.active_track = inSong(page === 'track' ? a : v.track, s.tracks);
     ui.zoom_row = null;
     if (page === 'track' && s.tracks[a - 1]) ui.zoom_row = b === 'pad' && c >= 1 && c <= 8 ? 'pad:' + (a - 1) + ':' + (c - 1) : 'track:' + (a - 1);
-    else if (page === 'row' && ['repl', 'genre', 'video', 'buses', 'fx', 'final'].includes(a)) ui.zoom_row = a;
-    if (ui.zoom_row === 'video') ui.viz_open = true;
+    else if (page === 'row' && ['repl', 'genre', 'buses', 'fx', 'final'].includes(a)) ui.zoom_row = a;
+    else if (page === 'overview') ui.zoom_row = 'overview';
+    else if (page === 'video') { ui.zoom_row = 'video'; window.S88Video.go(a, b, c); }
   }
 
   if (OVERLAYS[over]) {
     if (over === 'perform' && x) ui.perf_tab = x;
-    if (!OVERLAYS[over][0]()) await act(OVERLAYS[over][1]);
+    if (over === 'clips') await act({ do: 'open_clips', track: inSong(x, s.tracks) });
+    else if (!OVERLAYS[over][0]()) await act(OVERLAYS[over][1]);
   } else if (over === 'notes' && s.sections.length && s.tracks.length) {
     const sec = inSong(x, s.sections), trk = inSong(y, s.tracks), pat = Number(z) - 1;
     openCellEditor(sec, trk, z === 'new', s.tracks[trk].patterns[pat] ? pat : null);
@@ -19910,12 +18641,6 @@ const moduleSources = () => ({
 });
 
 async function openSource(cat, id, part) {
-  // (addresses from before: effects were listed as the programs built from them, the oldest scores by a shorter name)
-  if (cat === 'micro') {
-    const x = ((unifiedLibRuntime.index && unifiedLibRuntime.index.micro) || []).find(i => i.id === id), e = x && (splScripts.effects || []).find(i => i.path === x.path);
-    cat = 'effects'; if (e) id = e.id;
-  }
-  if (cat === 'repertoire' && id) { const x = ((unifiedLibRuntime.index && unifiedLibRuntime.index.repertoire) || []).find(i => i.was === id); if (x) id = x.id; }
   const known = getWbPackages().some(p => p.id === cat);
   if (known && cat === ui.wb_cat && id === ui.wb_sel_id && wbRuntime.code) { // (already here: a part of the same file)
     dispatchAction({ do: 'wb_select_method', id: part ? wbPartId(part) : '' }, null, null);
@@ -19923,7 +18648,6 @@ async function openSource(cat, id, part) {
   }
   ui.wb_cat = known ? cat : 'studios';
   ui.wb_sel_id = '';
-  if (ui.wb_cat === 'songs' && id) id = window.S88Songs.idOf(id); // (an address from when the songs were JSON files)
   const items = getWbItems(ui.wb_cat), it = items.find(i => i.id === id) || (id ? null : items[0]);
   if (!it) { if (id) showS88Toast('There is no source called ' + id); return; }
   await dispatchAction({ do: 'wb_select_item', id: it.id, path: it.path, name: it.name, kind: it.kind, skipDbl: true, part: part || '', whole: !part && !!id }, null, null);
@@ -20065,8 +18789,8 @@ function applyVoiceEngineToTrack(ti, opts) {
 function rawAddTrackKind(kind) {
   const s = song();
   if (!M.newTrack || !Array.isArray(s.tracks)) return;
-  if (s.tracks.length >= 8) {
-    showS88Toast('Maximum 8 tracks reached');
+  if (s.tracks.length >= M.MAX_TRACKS) {
+    showS88Toast('A song has ' + M.MAX_TRACKS + ' tracks at most');
     return;
   }
   const idx = s.tracks.length;
@@ -20106,132 +18830,35 @@ function rawAddTrackKind(kind) {
   scheduleRender();
 }
 
-const VOICE_FAMILY_ORDER = [
-  'Voice & Choir',
-  'Acoustic & Physical',
-  'Analog & Virtual Analog',
-  'Wavecube & Wavetable',
-  'FM & Cross-Mod',
-  'Sampled & Spectral',
-  'Chiptune & Retro',
-];
-
-const INST_TYPE_ORDER = [
-  'Neural Voice (VOX-ML)',
-  'Sung & Choir',
-  'Speech & Formant',
-  '3D Wavecubes',
-  'Keys & Piano',
-  'Organ',
-  'Guitar & Plucked',
-  'Strings',
-  'Brass',
-  'Woodwind',
-  'Bass',
-  'Lead',
-  'Pad',
-  'Bells & Mallets',
-  'Chords & Arps',
-  'Voice & Choir',
-  'FX & Texture',
-  'Init',
-];
-
-const DRUM_FAMILY_ORDER = [
-  'Acoustic & Studio',
-  'Analog & Electronic',
-  'Sampled & Percussion',
-  'Chiptune & Retro',
-  'Init',
-];
-
-function classifyPatchVoiceFamily(p) {
-  const cat = String((p && p.cat) || '').toUpperCase();
-  const ops = (p && p.patch && Array.isArray(p.patch.ops)) ? p.patch.ops : ((p && Array.isArray(p.ops)) ? p.ops : []);
-  const op0 = String((ops[0] && ops[0].type) || '').toUpperCase();
-  if (cat === 'CHIP' || cat === 'S84' || op0 === 'CHAOS') return 'Chiptune & Retro';
-  if (op0 === 'VOICE' || op0 === 'FORMANT' || (op0 === 'BUILT' && cat === 'VOX')) return 'Voice & Choir';
-  if (op0 === 'PIANO' || op0 === 'GUITAR' || op0 === 'STRUCK' || op0 === 'BRASS' || op0 === 'WIND' || op0 === 'PHYS' || op0 === 'PLUCK' || op0 === 'BUILT' || op0 === 'WILD') return 'Acoustic & Physical';
-  if (op0 === 'TABLE' || op0 === 'VECTOR' || op0 === 'ADD') return 'Wavecube & Wavetable';
-  if (op0 === 'FM6' || op0 === 'FM4' || op0 === 'FM') return 'FM & Cross-Mod';
-  if (op0 === 'SAMPLE' || op0 === 'SPLICE' || op0 === 'SPECTRA') return 'Sampled & Spectral';
-  return 'Analog & Virtual Analog';
-}
-
-function classifyInstrumentType(name, rawCat, op0Type, voiceFamily) {
-  const nm = String(name || '');
-  const c = String(rawCat || '').toUpperCase();
-  const op0 = String(op0Type || '').toUpperCase();
-
-  if (voiceFamily === 'Voice & Choir') {
-    if (c === 'BASS') return 'Bass';
-    if (op0 === 'FORMANT' || /robot|whisper|talk|speech|narrat|vocod|klatt/i.test(nm)) return 'Speech & Formant';
-    return 'Sung & Choir';
+// presets as menus: by family then group (by: 'cat'), or by group alone, in the library's order; first: a family's own
+// entries before its groups
+function libraryGroups(list, by, item, first = {}) {
+  const top = new Map();
+  for (const p of list) {
+    const fam = p[by] || 'Other', grp = by === 'cat' ? p.group || 'Other' : '';
+    if (!top.has(fam)) top.set(fam, new Map());
+    const g = top.get(fam);
+    if (!g.has(grp)) g.set(grp, []);
+    g.get(grp).push(item(p));
   }
-  if (c === 'INIT' || /^init\b/i.test(nm)) return 'Init';
-
-  const isInstCat = ['BASS', 'LEAD', 'PAD', 'KEYS', 'PLUCK', 'GUITAR', 'BRASS', 'STRINGS', 'ORGAN', 'BELL', 'VOX', 'FX', 'TEXTURE'].includes(c);
-  if (isInstCat) {
-    if (c !== 'ORGAN' && (op0 === 'WIND' || /\b(flute|sax|clarinet|oboe|bassoon|recorder|reed|whistle|pan\s*flute|ocarina|pipe)\b/i.test(nm)) && !/\b(organ|plenum)\b/i.test(nm)) {
-      return 'Woodwind';
+  const byAlpha = (a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }), out = [];
+  for (const [fam, groups] of top) {
+    let n = 0;
+    const kids = (first[fam] || []).slice();
+    for (const [grp, entries] of groups) {
+      n += entries.length; entries.sort(byAlpha);
+      if (!grp) kids.push(...entries); else kids.push({ label: grp + ' (' + entries.length + ')', children: entries });
     }
-    if (c === 'KEYS') return 'Keys & Piano';
-    if (c === 'ORGAN') return 'Organ';
-    if (c === 'GUITAR' || c === 'PLUCK') return 'Guitar & Plucked';
-    if (c === 'STRINGS') return 'Strings';
-    if (c === 'BRASS') return 'Brass';
-    if (c === 'BASS') return 'Bass';
-    if (c === 'LEAD') return 'Lead';
-    if (c === 'PAD') return 'Pad';
-    if (c === 'BELL') return 'Bells & Mallets';
-    if (c === 'VOX') return 'Voice & Choir';
-    return 'FX & Texture';
+    out.push({ label: fam + ' (' + n + ')', children: kids });
   }
-
-  if (/3d wavecube|\bcube\b/i.test(nm) && /wavecube|3d/i.test(c + ' ' + nm)) return '3D Wavecubes';
-  if (/\b(choir|vox|voice|vocal|sing)\b/i.test(nm)) return 'Voice & Choir';
-  if (/\b(organ|plenum|b3|drawbar|tonewheel|pipe organ)\b/i.test(nm)) return 'Organ';
-  if (/\b(ep|e\.?piano|piano|wurly|tine|reed ep|clav|harpsi|keys|celeste|toy piano)\b/i.test(nm)) return 'Keys & Piano';
-  if (/\b(guitar|gtr|nylon|pluck|harp|koto|sitar|banjo|kalimba)\b/i.test(nm)) return 'Guitar & Plucked';
-  if (/\b(violin|viola|cello|string|strings|bow)\b/i.test(nm)) return 'Strings';
-  if (/\b(flute|sax|clarinet|oboe|woodwind)\b/i.test(nm)) return 'Woodwind';
-  if (/\b(brass|trumpet|horns?|trombone|tuba)\b/i.test(nm)) return 'Brass';
-  if (/\b(bell|vibe|vibraphone|marimba|wood bars|chimes?|gong|mallet|ring|clang|wood drum)\b/i.test(nm)) return 'Bells & Mallets';
-  if (/\b(bass|sub|303|squelch)\b/i.test(nm)) return 'Bass';
-  if (/\b(arp|chord)\b/i.test(nm)) return 'Chords & Arps';
-  if (/\b(pad|cloud|shimmer|swell|hollow)\b/i.test(nm)) return 'Pad';
-  if (/\b(lead|ld|saw|sync|stab|square|pulse|duty|fold|console)\b/i.test(nm)) return 'Lead';
-  return 'FX & Texture';
-}
-
-function classifyN9Preset(np) {
-  const cat = String((np && np.cat) || '');
-  const name = String((np && np.name) || '');
-  const v0 = np && Array.isArray(np.voices) && np.voices[0] ? np.voices[0] : null;
-  const core = v0 && v0.core != null ? Number(v0.core) : -1;
-  if (/^init\b/i.test(name) || /utility/i.test(cat)) return { family: 'Analog & Virtual Analog', type: 'Init' };
-  if (core === 7 || /lyric choir/i.test(name)) return { family: 'Voice & Choir', type: 'Sung & Choir' };
-  if (core === 11 || /3d wavecubes/i.test(cat)) return { family: 'Wavecube & Wavetable', type: '3D Wavecubes' };
-  if (core === 10 || /additive church/i.test(name)) return { family: 'Wavecube & Wavetable', type: 'Organ' };
-  if (/classic analog/i.test(cat)) return { family: 'Analog & Virtual Analog', type: classifyInstrumentType(name, '', '', 'Analog & Virtual Analog') };
-  if (core === 4 || core === 9 || /granular|pcm hybrid/i.test(name)) return { family: 'Sampled & Spectral', type: classifyInstrumentType(name, '', '', 'Sampled & Spectral') };
-  if (/fm|wc|cross-patch/i.test(cat)) return { family: 'FM & Cross-Mod', type: classifyInstrumentType(name, '', '', 'FM & Cross-Mod') };
-  return { family: 'Acoustic & Physical', type: classifyInstrumentType(name, '', '', 'Acoustic & Physical') };
-}
-
-function classifyDrumKitFamily(k) {
-  const cat = String((k && k.cat) || '').toUpperCase();
-  const nm = String((k && k.name) || '');
-  if (cat === 'INIT' || /^init\b/i.test(nm)) return 'Init';
-  if (cat === 'CHIP' || /\b(chip|s84)\b/i.test(nm)) return 'Chiptune & Retro';
-  if (cat === 'ANALOG' || /\b(boom|club|electro|rhythm box)\b/i.test(nm)) return 'Analog & Electronic';
-  if (/\b(acoustic|standard|room|power|jazz|brush|orchestra|big room)\b/i.test(nm)) return 'Acoustic & Studio';
-  return 'Sampled & Percussion';
+  return out;
 }
 
 function buildRawMenuTree(act) {
   const s = song();
   const menu = act.menu || '';
+  const own = window.S88Editors.menu(menu, act) || window.S88Dialogs.menu(menu, act); // (the editors' and the dialogs' menus: ui/kit)
+  if (own) return own;
   const ti = clamp(Number(act.track ?? ui.active_track ?? 0), 0, Math.max(0, s.tracks.length - 1));
   const tr = s.tracks[ti];
   const selSec = clamp(ui.selected_sec || 0, 0, Math.max(0, s.sections.length - 1));
@@ -20241,18 +18868,30 @@ function buildRawMenuTree(act) {
       { label: 'Melodic / Acoustic Model', onSelect: () => rawAddTrackKind('melodic') },
       { label: 'Neural Voice (VOX-ML)', onSelect: () => rawAddTrackKind('voice') },
       { label: 'Drums & Percussion', onSelect: () => rawAddTrackKind('drums') },
+      { label: 'Audio: recordings and sound files', onSelect: () => { const t = window.S88ClipPage.addTrack(); if (t >= 0) window.S88ClipPage.open(t); } },
+    ];
+  }
+
+  if (menu === 'gq_more') {
+    return [
+      { label: 'Another shape', onSelect: () => dispatchAction({ do: 'gq_preset' }) },
+      { label: 'Apply while drawing', radio: true, active: !!ui.gq_live, onSelect: () => dispatchAction({ do: 'gq_toggle_live' }) },
+      { label: 'Start again', onSelect: () => dispatchAction({ do: 'gq_reset' }) },
     ];
   }
 
   if (menu === 'mobile_more') {
     const curD = ui.raw_drawer || '';
     return [
+      { label: 'Overview of the song', radio: true, active: ui.zoom_row === 'overview', onSelect: () => dispatchAction({ do: 'toggle_row_zoom', row: 'overview' }) },
       { label: 'Staff in the tracks', radio: true, active: !!ui.arr_notation, onSelect: () => dispatchAction({ do: 'toggle_arr_notation' }) },
       { label: 'Score', radio: true, active: curD === 'score', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: curD === 'score' ? '' : 'score' }) },
       { label: 'Library', radio: true, active: curD === 'browser', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: curD === 'browser' ? '' : 'browser' }) },
       { label: 'Keyboard', radio: true, active: !!ui.raw_kbd_open, onSelect: () => dispatchAction({ do: 'raw_toggle_kbd' }) },
       { label: 'Look', radio: true, active: !!ui.style_open, onSelect: () => dispatchAction({ do: 'toggle_style_pop' }) },
       { label: 'Processor load', radio: true, active: !!ui.cpu_open, onSelect: () => dispatchAction({ do: 'toggle_cpu' }) },
+      { label: 'Manual', onSelect: () => { location.hash = '#/docs'; } },
+      { label: 'Help with a control', onSelect: () => dispatchAction({ do: 'doc_ask' }) },
     ];
   }
 
@@ -20334,6 +18973,8 @@ function buildRawMenuTree(act) {
         go('As a picture', { do: 'open_floppy' }),
         go('As a link (copied)', { do: 'share_song_url' }),
       ] },
+      go('Export: sound, stems, MIDI', { do: 'open_export' }),
+      go('Audio clips: record, edit, warp', { do: 'open_clips' }),
       { label: 'Compose', children: [
         { label: 'Step by step, from a genre', onSelect: () => openGuide() },
         { label: 'From a motif', onSelect: () => openPro() },
@@ -20368,35 +19009,6 @@ function buildRawMenuTree(act) {
       })) },
       { label: 'Clear Transition', onSelect: () => dispatchAction({ do: 'clear_section_trans', sec: si }) },
     ];
-  }
-
-  if (menu === 'vid_trans') {
-    const vProj = ensureVideoProject();
-    const si = clamp(Number(act.sec) || 0, 0, Math.max(0, ((vProj && vProj.scenes) || []).length - 1));
-    const curMode = (vProj && vProj.scenes && vProj.scenes[si] && vProj.scenes[si].trans && vProj.scenes[si].trans.mode) || 'CUT';
-    const modes = (window.S88VideoEngine && window.S88VideoEngine.TRANS_MODES) || ['CUT', 'FADE', 'WIPE_L', 'WIPE_R', 'WIPE_U', 'WIPE_D', 'IRIS', 'ZOOM'];
-    return modes.map(md => {
-      const val = typeof md === 'string' ? md : (md.id || String(md));
-      return {
-        label: typeof md === 'string' ? md : (md.label || val),
-        radio: true,
-        active: curMode === val,
-        onSelect: () => {
-          dispatchAction({ do: 'vid_scene_select', scene: si });
-          dispatchAction({ do: 'vid_trans_mode', mode: val, scene: si });
-        },
-      };
-    });
-  }
-
-  if (menu === 'vid_add') {
-    const VE = window.S88VideoEngine;
-    return ((VE && VE.OBJ_KINDS) || []).map(k => ({ label: k.label, onSelect: () => dispatchAction({ do: 'vid_obj_add', kind: k.id }) }));
-  }
-
-  if (menu === 'vid_color') {
-    const VE = window.S88VideoEngine;
-    return ((VE && VE.SWATCH_COLORS) || []).map((c, i) => ({ label: ['White', 'Pale blue', 'Amber', 'Pink', 'Lime', 'Violet', 'Orange', 'Sky blue', 'Red', 'Night'][i] || c, onSelect: () => dispatchAction({ do: 'vid_obj_color', obj: act.obj, color: c }) }));
   }
 
   if (menu === 'pad_source') {
@@ -20604,21 +19216,21 @@ function buildRawMenuTree(act) {
     const kp = tr && tr.kit && tr.kit[pi];
     const curType = (kp && kp.strip && kp.strip.insert && kp.strip.insert.type) || 'OFF';
     const names = (M.INSERT_TYPES || []).map(x => x.name).filter(n => n && n !== 'CHOPPER');
-    return names.map(ft => ({
+    return fxPictures.menu(names.map(ft => ({
       label: ft,
       radio: true,
       active: curType === ft,
       onSelect: () => {
         dispatchAction({ do: 'pad_ins_type', track: ti, pad: pi, type: ft });
       },
-    }));
+    })));
   }
 
   if (menu === 'ins_slot_pick') {
     const slot = Math.max(0, Number(act.slot) || 0);
     const curType = (tr && Array.isArray(tr.inserts) && tr.inserts[slot] && tr.inserts[slot].type) || 'OFF';
     const names = (M.INSERT_TYPES || []).map(x => x.name).filter(x => x && x !== 'USER' && (x !== 'OFF' || curType !== 'OFF'));
-    return splInsertItems(s, ti, slot, tr && Array.isArray(tr.inserts) ? tr.inserts[slot] : null).concat(names.map(ft => ({
+    return fxPictures.menu(splInsertItems(s, ti, slot, tr && Array.isArray(tr.inserts) ? tr.inserts[slot] : null).concat(names.map(ft => ({
       label: ft,
       radio: true,
       active: curType === ft,
@@ -20626,7 +19238,7 @@ function buildRawMenuTree(act) {
         dispatchAction({ do: 'mix_ins_type', track: ti, slot }, null, { value: ft });
         scheduleRender();
       },
-    })));
+    }))));
   }
 
   if (menu === 'cof_prog_pick') {
@@ -20734,7 +19346,7 @@ function buildRawMenuTree(act) {
     const fi = clamp(Number(act.idx) || 0, 0, 2);
     const fxTypes = M.FX_TYPES || ['OFF', 'HALL', 'PLATE', 'ROOM', 'ECHO', 'PING-PONG', 'ENSEMBLE'];
     const cur = (s.fx && s.fx[fi] && s.fx[fi].type) || 'OFF';
-    return fxTypes.map(ft => ({
+    return fxPictures.menu(fxTypes.map(ft => ({
       label: ft,
       radio: true,
       active: cur === ft,
@@ -20742,7 +19354,7 @@ function buildRawMenuTree(act) {
         dispatchAction({ do: 'mix_fx_type', idx: fi }, null, { value: ft });
         scheduleRender();
       },
-    }));
+    })));
   }
 
   if (menu === 'sub_fx_pick') {
@@ -20752,22 +19364,22 @@ function buildRawMenuTree(act) {
     const fxTypes = insNames.length ? (insNames.includes('OFF') ? insNames : ['OFF'].concat(insNames)) : ['OFF', 'COMPRESSOR', 'DRIVE', 'FILTER', 'CHORUS', 'BBD'];
     const g = Array.isArray(s.groups) && s.groups[bi];
     const cur = (g && Array.isArray(g.inserts) && g.inserts[slot] && g.inserts[slot].type) || 'OFF';
-    return fxTypes.map(ft => ({
+    return fxPictures.menu(fxTypes.map(ft => ({
       label: ft,
       radio: true,
       active: cur === ft,
       onSelect: () => dispatchAction({ do: 'sub_ins_type', idx: bi, slot }, null, { value: ft }),
-    }));
+    })));
   }
 
   if (menu === 'sub_fx_add') {
     const bi = clamp(Number(act.idx) || 0, 0, 3);
     const insNames = (M.INSERT_TYPES || []).map(x => x && x.name).filter(x => x && x !== 'OFF');
     const fxTypes = insNames.length ? insNames : ['COMPRESSOR', 'DRIVE', 'FILTER', 'CHORUS', 'BBD', 'PHASER', 'BITCRUSH', 'TREMOLO'];
-    return fxTypes.map(ft => ({
+    return fxPictures.menu(fxTypes.map(ft => ({
       label: ft,
       onSelect: () => dispatchAction({ do: 'sub_ins_add', idx: bi, type: ft }),
-    }));
+    })));
   }
 
   if (menu === 'sub_out_pick') {
@@ -20901,7 +19513,7 @@ function buildRawMenuTree(act) {
       return (g && g.name) ? String(g.name) : ('SUB ' + oi);
     });
     const items = [
-      { label: 'Add Insert FX', children: splInsertItems(s, ti, null, null).concat(fxTypes.map(ft => ({
+      { label: 'Add Insert FX', children: fxPictures.menu(splInsertItems(s, ti, null, null).concat(fxTypes.map(ft => ({
         label: ft,
         onSelect: () => {
           const liveTr = song().tracks && song().tracks[ti];
@@ -20914,7 +19526,7 @@ function buildRawMenuTree(act) {
           showS88Toast('Added ' + ft);
           scheduleRender();
         },
-      }))) },
+      })))) },
       { label: 'Route Output (' + (outOpts[tr.out || 0] || 'MASTER') + ')', children: outOpts.map((nm, oi) => ({
         label: nm,
         radio: true,
@@ -20940,37 +19552,19 @@ function buildRawMenuTree(act) {
 
   if (menu === 'track_inst') {
     const isDrums = tr.mode === 3;
-    const byAlpha = (a, b) => String(a.label || '').localeCompare(String(b.label || ''), undefined, { sensitivity: 'base' });
     if (isDrums) {
       loadPresetsFor(true);
       const kits = presetCache.kits || [];
       const acoustic = (SPL.meta && SPL.meta.acousticDrums) || [];
-      const byFam = new Map();
-      const addDrum = (fam, item) => {
-        if (!byFam.has(fam)) byFam.set(fam, []);
-        byFam.get(fam).push(item);
-      };
-      for (const k of kits) {
-        addDrum(classifyDrumKitFamily(k), {
-          label: k.name || 'Kit',
-          radio: true,
-          active: (tr.name || '') === (k.name || ''),
-          onSelect: () => { applyPresetToTrack(ti, k); previewNote(ti, 0, 220); },
-        });
-      }
-      for (const a of acoustic) {
-        addDrum('Acoustic & Studio', {
-          label: a.name || a.label || String(a),
-          onSelect: () => dispatchAction({ do: 'set_row_view', view: 'sound', track: ti }),
-        });
-      }
-      const items = [];
-      for (const fam of DRUM_FAMILY_ORDER) {
-        const list = byFam.get(fam);
-        if (!list || !list.length) continue;
-        list.sort(byAlpha);
-        items.push({ label: fam + ' (' + list.length + ')', children: list });
-      }
+      const isNow = k => window.S88Library.named([k], tr.name || '') === k;
+      const items = libraryGroups(kits, 'group', k => ({
+        label: k.name, radio: true, active: isNow(k),
+        onSelect: () => { applyPresetToTrack(ti, k); previewNote(ti, 0, 220); },
+      }));
+      if (acoustic.length) items.push({ label: 'Modelled drums (' + acoustic.length + ')', children: acoustic.map(a => ({
+        label: a.name || a.label || String(a),
+        onSelect: () => dispatchAction({ do: 'set_row_view', view: 'sound', track: ti }),
+      })) });
       if (!kits.length) items.push({ label: 'Loading drum kits…', onSelect: () => {} });
       items.push({ label: 'Open the sound', onSelect: () => dispatchAction({ do: 'set_row_view', view: 'sound', track: ti }) });
       return items;
@@ -20983,15 +19577,7 @@ function buildRawMenuTree(act) {
     const op0 = (tr && tr.patch && Array.isArray(tr.patch.ops) && tr.patch.ops[0]) || {};
     const isVoxOp = op0.type === 'VOICE';
 
-    // family -> type -> { pinnedTop: [], items: [], pinnedBottom: [] }
-    const tree = new Map();
-    const bucket = (fam, typ) => {
-      if (!tree.has(fam)) tree.set(fam, new Map());
-      const tMap = tree.get(fam);
-      if (!tMap.has(typ)) tMap.set(typ, { pinnedTop: [], items: [], pinnedBottom: [] });
-      return tMap.get(typ);
-    };
-
+    const engines = [];
     // 1. Direct voice engines matching Speech.h: enum SingEngine { SE_KLATT=0, SE_TUBE=1, SE_FOF=2, SE_CUBE=3, SE_VOX_ML=4, SE_SUNG=5 }
     const neuralVoices = [
       { label: 'VOX-ML · Alto (Neural)', engine: 4, voiceType: 2, style: 1, choir: 1, name: 'VOX-ML ALTO' },
@@ -21001,38 +19587,38 @@ function buildRawMenuTree(act) {
       { label: 'VOX-ML · Speech / Narrator', engine: 4, voiceType: 1, style: 9, choir: 1, name: 'VOX-ML SPEECH' },
       { label: 'VOX-ML · Tenor (Neural)', engine: 4, voiceType: 1, style: 1, choir: 1, name: 'VOX-ML TENOR' },
     ];
-    const nvB = bucket('Voice & Choir', 'Neural Voice (VOX-ML)');
+    const nv = [];
     for (const ve of neuralVoices) {
-      nvB.pinnedTop.push({
+      nv.push({
         label: ve.label,
         radio: true,
         active: isVoxOp && (op0.engine === ve.engine) && ((op0.voiceType ?? 1) === ve.voiceType) && ((op0.style ?? 1) === ve.style) && ((op0.choir ?? 1) === ve.choir),
         onSelect: () => applyVoiceEngineToTrack(ti, ve),
       });
     }
-    nvB.pinnedBottom.push({ label: 'Open VOX-ML Voice Lab', onSelect: () => dispatchAction({ do: 'open_vcheck' }) });
+    nv.push({ label: 'Open VOX-ML Voice Lab', onSelect: () => dispatchAction({ do: 'open_vcheck' }) });
 
-    const scB = bucket('Voice & Choir', 'Sung & Choir');
+    const sc = [];
     for (const ve of [
       { label: 'SUNG · Lyric Singer', engine: 5, voiceType: 1, style: 1, choir: 1, name: 'SUNG LYRIC' },
       { label: 'SUNG · Choir Ensemble (4V)', engine: 5, voiceType: 2, style: 0, choir: 4, name: 'SUNG CHOIR' },
       { label: 'CUBE · Sung Vowel Cube', engine: 3, voiceType: 2, style: 0, choir: 2, name: 'CUBE VOWEL' },
     ]) {
-      scB.pinnedTop.push({
+      sc.push({
         label: ve.label,
         radio: true,
         active: isVoxOp && (op0.engine === ve.engine) && ((op0.voiceType ?? 1) === ve.voiceType) && ((op0.choir ?? 1) === ve.choir),
         onSelect: () => applyVoiceEngineToTrack(ti, ve),
       });
     }
-    const sfB = bucket('Voice & Choir', 'Speech & Formant');
+    const sf = [];
     for (const ve of [
       { label: 'KLATT · Speech / Formant', engine: 0, voiceType: 1, style: 9, choir: 1, name: 'KLATT SPEECH' },
       { label: 'KLATT · Choir Ensemble (4V)', engine: 0, voiceType: 2, style: 0, choir: 4, name: 'KLATT CHOIR' },
       { label: 'TUBE · Articulatory Tract', engine: 1, voiceType: 1, style: 0, choir: 1, name: 'TUBE TRACT' },
       { label: 'FOF · Formant Grains', engine: 2, voiceType: 2, style: 0, choir: 2, name: 'FOF GRAINS' },
     ]) {
-      sfB.pinnedTop.push({
+      sf.push({
         label: ve.label,
         radio: true,
         active: isVoxOp && (op0.engine === ve.engine) && ((op0.style ?? 0) === ve.style) && ((op0.choir ?? 1) === ve.choir),
@@ -21040,59 +19626,18 @@ function buildRawMenuTree(act) {
       });
     }
 
-    // 2. Neural9 & fitted model whole-sound presets
-    n9Presets.forEach((np, idx) => {
-      const { family, type } = classifyN9Preset(np);
-      const label = np.name || np.label || ('Preset ' + (idx + 1));
-      bucket(family, type).items.push({
-        label,
-        radio: true,
-        active: curPatchName === (np.name || ''),
-        onSelect: () => {
-          dispatchAction({ do: 'snd_n9_load_sound_preset', track: ti }, null, { value: String(idx) });
-        },
-      });
+    engines.push({ label: 'Neural voice engine (' + (nv.length - 1) + ')', children: nv }, { label: 'Singing engine (' + sc.length + ')', children: sc }, { label: 'Speech engine (' + sf.length + ')', children: sf });
+
+    // 2. every sound, by its place in the library (docs/PRESET-LIBRARY.md): the presets, and the Neural 9 programs beside them
+    const programs = n9Presets.map((np, idx) => {
+      const at = window.S88Library.find(np.name, 'programs');
+      return { name: np.name, cat: at ? at.family : 'Neural 9', group: at ? at.group : 'Programs', n9: idx };
     });
-
-    // 3. All patches.json presets classified by voice kind -> instrument type
-    for (const p of patches) {
-      const family = classifyPatchVoiceFamily(p);
-      const ops = (p && p.patch && Array.isArray(p.patch.ops)) ? p.patch.ops : ((p && Array.isArray(p.ops)) ? p.ops : []);
-      const op0Type = (ops[0] && ops[0].type) || '';
-      const type = classifyInstrumentType(p.name, p.cat, op0Type, family);
-      bucket(family, type).items.push({
-        label: p.name || 'Patch',
-        radio: true,
-        active: curPatchName === (p.name || ''),
-        onSelect: () => { applyPresetToTrack(ti, p); previewNote(ti, 60, 420); },
-      });
-    }
-
-    const items = [];
-    for (const fam of VOICE_FAMILY_ORDER) {
-      const tMap = tree.get(fam);
-      if (!tMap) continue;
-      const typeChildren = [];
-      let famCount = 0;
-      const seenTypes = new Set();
-      const emitType = typ => {
-        const b = tMap.get(typ);
-        if (!b) return;
-        b.items.sort(byAlpha);
-        const list = b.pinnedTop.concat(b.items, b.pinnedBottom);
-        if (!list.length) return;
-        famCount += b.pinnedTop.length + b.items.length;
-        typeChildren.push({ label: typ + ' (' + (b.pinnedTop.length + b.items.length) + ')', children: list });
-        seenTypes.add(typ);
-      };
-      for (const typ of INST_TYPE_ORDER) emitType(typ);
-      for (const typ of Array.from(tMap.keys()).sort((a, b) => a.localeCompare(b))) {
-        if (!seenTypes.has(typ)) emitType(typ);
-      }
-      if (typeChildren.length) {
-        items.push({ label: fam + ' (' + famCount + ')', children: typeChildren });
-      }
-    }
+    const items = libraryGroups(patches.concat(programs), 'cat', p => ({
+      label: p.name, radio: true, active: !!curPatchName && window.S88Library.named([p], curPatchName) === p,
+      onSelect: p.n9 != null ? () => { dispatchAction({ do: 'snd_n9_load_sound_preset', track: ti }, null, { value: String(p.n9) }); }
+        : () => { applyPresetToTrack(ti, p); previewNote(ti, 60, 420); },
+    }), { Voice: engines });
     if (!patches.length) {
       items.push({ label: 'Loading presets…', onSelect: () => {} });
     }
@@ -21149,7 +19694,9 @@ function renderRawDeepMenuCols(items, anchorRect, anchorEl) {
       const lbl = document.createElement('span');
       lbl.className = 'raw-menu-lbl';
       lbl.textContent = it.label || '';
+      if (it.icon) { const ic = document.createElement('span'); ic.className = 'k-ico raw-menu-ico'; window.S88Icons.draw(ic, it.icon, 16); btn.appendChild(ic); }
       btn.appendChild(lbl);
+      if (it.colour) fxPictures.dress(btn, it);
 
       const clearSibs = () => {
         col.querySelectorAll('.raw-menu-item.open').forEach(x => {
@@ -21170,11 +19717,12 @@ function renderRawDeepMenuCols(items, anchorRect, anchorEl) {
           btn.setAttribute('aria-expanded', 'true');
           const br = btn.getBoundingClientRect();
           const narrow = window.innerWidth <= 640;
+          if (narrow) col.style.left = '8px'; // (its icons stay in reach beside the one that opens over it)
           const childCol = showCol(
             it.children,
             depth + 1,
-            narrow ? Math.min(br.left + 16, window.innerWidth - 220) : br.right - 2,
-            narrow ? br.bottom + 2 : br.top,
+            narrow ? 60 + depth * 16 : br.right - 2,
+            br.top,
             btn
           );
           if (focusFirst && childCol) {
@@ -21256,9 +19804,9 @@ function rawOpenDeepMenu(act, anchorEl) {
     return;
   }
   const items = buildRawMenuTree(act);
-  rawDeepMenuAct = act;
   const rect = anchorEl && anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : { left: 40, bottom: 56 };
   renderRawDeepMenuCols(items, rect, anchorEl);
+  rawDeepMenuAct = act; // (after: opening closes the last one, which forgets its own)
 }
 
 // ============================================================================
@@ -21646,7 +20194,7 @@ function makeStudioHost() {
       ui.raw_drawer = 'browser';
       ui.wb_tab = 'modules';
       if (window.S88SysModules) {
-        window.S88SysModules.openWorkspace({ type: 'workspace_fux', id: 'fux', title: 'FUX COUNTERPOINT', badge: 'FUX', path: 'spl/courses/counterpoint.spl', splCat: 'courses' });
+        window.S88SysModules.openWorkspace({ type: 'workspace_course', id: 'counterpoint', title: 'COUNTERPOINT', badge: 'COURSE', path: 'spl/courses/counterpoint.spl', splCat: 'courses' });
       }
       saveUiStateSync();
       scheduleRender();
@@ -21655,24 +20203,9 @@ function makeStudioHost() {
       lHost.loadPatternToTimeline([{ name, notes, len }], 'STUDIO ' + name);
     },
     sendImageToVideo: (dataUrl, name, dve) => {
-      const proj = ensureVideoProject();
-      const si = clamp(ui.vid_sel_scene || 0, 0, Math.max(0, proj.scenes.length - 1));
-      if (proj.scenes[si]) {
-        const rz = dve ? (dve.rz || 0) : 0;
-        const ry = dve ? (dve.ry || 0) : 0;
-        proj.scenes[si].objects.push({
-          id: 'studio_' + Date.now(),
-          name: String(name || 'VISUAL LAB'),
-          k: 'PHOTO',
-          layer: 2,
-          src: dataUrl,
-          s: { x: 0.5, y: 0.5, sc: 0.85, rot: rz, a: 1 },
-          e: { x: 0.5, y: 0.5, sc: 0.92, rot: rz + ry * 0.2, a: 1 },
-        });
-      }
       if (window.S88SysModules && window.S88SysModules.stopAll) window.S88SysModules.stopAll();
-      ui.viz_open = true;
       ui.raw_drawer = '';
+      window.S88Video.addPhoto(dataUrl, name || 'VISUAL LAB', dve ? dve.rz || 0 : 0);
       saveUiStateSync();
       scheduleRender();
     },
@@ -21689,7 +20222,7 @@ function makeStudioHost() {
     setTrackMix: (ti, pan, level) => {
       const sNow = song();
       if (!sNow || !sNow.tracks[ti]) return;
-      Doc.dispatch([O.set(['tracks', ti, 'pan'], clamp(pan, -100, 100)), O.set(['tracks', ti, 'level'], clamp(level, 0, 100))], { label: 'BANDSTAND MIX' });
+      Doc.dispatch([O.set(['tracks', ti, 'pan'], clamp(pan, -100, 100)), O.set(['tracks', ti, 'level'], clamp(level, 0, 100))], { label: 'BANDSTAND MIX', merge: 'bandstand-' + ti });
     },
     setTrackFilter: (cut, res, rev, label) => {
       const ti = clamp(ui.active_track || 0, 0, Math.max(0, (song()?.tracks?.length || 1) - 1));
@@ -21954,7 +20487,7 @@ function hydrateProMotifBuilder() {
       scaleSteps,
       chordRoot: c0Info.root,
       chordTones: c0Info.tones,
-      chordLabels: barLabels,
+      chords: MB.chordWords(barLabels.map((_, b) => chs[b % Math.max(1, chs.length)]).filter(Boolean), gs, true),
       noteDur: ui.pro.note_dur || 2,
       scaleOnly: ui.pro.scale_only !== false,
       onSetDur: dur => dispatchAction({ do: 'pro_set_dur', dur }, null, null),
@@ -21995,21 +20528,18 @@ function hydrateProMotifBuilder() {
       motifs: proRuntime.motifs || { bass: [], lead: [], drums: [] },
       sections: proRuntime.sections || [],
       onPlay: () => dispatchAction({ do: 'pro_toggle_play' }, null, null),
-      onOpenTransforms: () => dispatchAction({ do: 'pro_finish_transforms' }, null, null),
-      onOpenArrange: () => dispatchAction({ do: 'pro_close', keep: true }, null, null),
     });
   }
 }
 
 function hydrateGuidePreviews() {
   if (!ui.guide || ui.guide.suspended || !guideRuntime || !window.S88MotifBuilder) return;
-  const MB = window.S88MotifBuilder;
+  const step = Math.round(ui.guide.step || 0);
   document.querySelectorAll('.raw-cand-preview[data-cand-idx]').forEach(el => {
-    const idx = Number(el.getAttribute('data-cand-idx'));
-    const cand = guideRuntime.cands && guideRuntime.cands[idx];
-    if (!cand) return;
-    const isDrum = Number(ui.guide.step) === 2;
-    el.innerHTML = MB.renderMiniPreviewSvg(cand.preview || [], { width: 200, height: 48, isDrum, role: isDrum ? 'drums' : (Number(ui.guide.step) === 3 ? 'bass' : (Number(ui.guide.step) === 4 ? 'keys' : 'lead')) });
+    const cand = guideRuntime.cands && guideRuntime.cands[Number(el.getAttribute('data-cand-idx'))];
+    if (!cand || (el._cand === cand && el._prev === cand.preview)) return;
+    el._cand = cand; el._prev = cand.preview;
+    el.innerHTML = window.S88MotifBuilder.renderCandidateSvg(cand, step);
   });
 }
 
@@ -22486,6 +21016,12 @@ window.S88Abc.onStyle = css => {
   st.textContent = css;
   document.head.appendChild(st);
 };
-window.S88SplHome = { render: scheduleRender, ui, openGuide, openTransforms, toast: showToast };
+/** draw nodes in an element of a page's own, and again when they change (ui/kit/library.js) */
+function paintInto(el, nodes) {
+  const tree = { t: 'div', ch: nodes }, was = el._tree;
+  if (was && canPatchNode(was, tree)) patchNode(el, was, tree, false); else el.replaceChildren(...nodes.map(n => mountNode(n)).filter(Boolean));
+  el._tree = tree; _idleCanvasPainted = false; // (its canvases are painted once, playing or not)
+}
+window.S88SplHome = { render: scheduleRender, ui, openGuide, openTransforms, toast: showToast, paint: paintInto, automation: { eval: evalAutoLane, params: AUTO_PARAMS, engineParam: findEngineParamIdx } };
 boot();
 })();

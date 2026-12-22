@@ -1,0 +1,265 @@
+{
+ "items": {
+  "HALL": {
+   "about": "Adds the reverb of a hall, the longest of the plain reverbs.",
+   "params": {
+    "SIZE": "Sets the size of the hall and the length of its tail, from about 0.5 to 3.2 seconds.",
+    "PRE-DELAY": "Sets the time before the reverb starts, from 0 to 200 ms. A longer one keeps the start of a note clear."
+   },
+   "see": [
+    "effects:PLATE",
+    "effects:ROOM",
+    "effects:SHIMMER",
+    "inserts:HALL 16"
+   ]
+  },
+  "PLATE": {
+   "about": "Adds the dense, bright reverb of a metal plate, with no separate first reflections.",
+   "params": {
+    "DECAY": "Sets the length of the tail, from about 0.3 to 2.1 seconds.",
+    "PRE-DELAY": "Sets the time before the reverb starts, from 0 to 100 ms."
+   },
+   "see": [
+    "effects:HALL",
+    "effects:SPRING",
+    "inserts:TANK"
+   ]
+  },
+  "ROOM": {
+   "about": "Adds the short reverb of a small room, with its first reflections.",
+   "params": {
+    "SIZE": "Sets the size of the room and the length of its tail, up to about 0.6 seconds.",
+    "EARLY": "Raises the first reflections from the walls and brings the tail closer to the sound."
+   },
+   "see": [
+    "effects:HALL",
+    "effects:GATED",
+    "inserts:CONVOLVER"
+   ]
+  },
+  "GATED": {
+   "about": "Adds a dense reverb that stops short in place of dying away. On a snare drum it is one loud burst.",
+   "params": {
+    "GATE TIME": "Sets how long the reverb sounds before it is cut, from about 120 to 620 ms.",
+    "DENSITY": "Sets how smooth the burst is. Low values are grainy.",
+    "DAMPING": "Makes the burst darker."
+   },
+   "see": [
+    "effects:REVERSE",
+    "effects:ROOM"
+   ]
+  },
+  "ECHO": {
+   "about": "Repeats the sound, each repeat quieter and darker.",
+   "params": {
+    "TIME": "Sets the time between repeats, from 60 to 960 ms, while **SYNC** is off. With **SYNC** on, the note length replaces it.",
+    "FEEDBACK": "Sets how much of each repeat comes back, from one repeat at 0 to 85 percent at 100.",
+    "TONE": "Sets how bright the repeats are, from 1.5 to 15.5 kHz.",
+    "WOW": "Bends the pitch of the repeats up and down slowly."
+   },
+   "see": [
+    "effects:PING-PONG",
+    "effects:TAPE ECHO",
+    "fx.sync",
+    "fx.div"
+   ],
+   "example": "fx.type k=1 value=5"
+  },
+  "PING-PONG": {
+   "about": "Repeats the sound on the left and the right in turn.",
+   "params": {
+    "TIME": "Sets the time between repeats, from 60 to 960 ms, while **SYNC** is off. With **SYNC** on, the note length replaces it.",
+    "FEEDBACK": "Sets how much of each repeat comes back, up to 85 percent.",
+    "TONE": "Sets how bright the repeats are, from 1.5 to 15.5 kHz.",
+    "SPREAD": "Sets how far to the sides the repeats are. At 0 they are all in the middle."
+   },
+   "see": [
+    "effects:ECHO",
+    "fx.sync",
+    "fx.div"
+   ]
+  },
+  "ENSEMBLE": {
+   "about": "Mixes several copies of the sound, each with a slightly moving pitch, so that one voice sounds like a group.",
+   "params": {
+    "RATE": "Sets how fast the copies move.",
+    "DEPTH": "Sets how far the pitch of the copies moves.",
+    "WIDTH": "Sets how far apart the two sides are. At 0 the effect is mono.",
+    "TONE": "Sets how bright the copies are, from 2 to 18 kHz."
+   },
+   "see": [
+    "effects:SPACE",
+    "effects:FLANGER",
+    "inserts:DOUBLER"
+   ]
+  },
+  "FLANGER": {
+   "about": "Adds a copy with a very short delay that moves, so that a series of notches sweeps through the sound.",
+   "params": {
+    "RATE": "Sets the speed of the sweep, from 0.05 to 3 Hz.",
+    "DEPTH": "Sets how far the delay moves, from 0.5 to 3.5 ms.",
+    "FEEDBACK": "Sends the output back in, which makes the sweep sharper and more like a tube.",
+    "MANUAL": "Sets the delay the sweep moves around, from 1 to 7 ms."
+   },
+   "see": [
+    "effects:PHASER",
+    "effects:ENSEMBLE",
+    "inserts:BBD"
+   ]
+  },
+  "PHASER": {
+   "about": "Moves a small number of unevenly spaced notches through the sound, which is softer than a flanger.",
+   "params": {
+    "RATE": "Sets the speed of the sweep, from 0.05 to 4 Hz.",
+    "DEPTH": "Sets how far the notches move around 700 Hz.",
+    "FEEDBACK": "Sends the output back in, which sharpens the peaks between the notches.",
+    "STAGES": "Sets the number of stages, from 2 to 10 in steps of 2. Two stages make one notch."
+   },
+   "see": [
+    "effects:FLANGER",
+    "filters"
+   ]
+  },
+  "CRUSHER": {
+   "about": "Lowers the resolution and the sample rate of the sound, which adds grit, hiss and false tones.",
+   "params": {
+    "BITS": "Takes resolution away, from about 13 bits at 0 to about 3 at 100.",
+    "RATE": "Holds each sample for longer, from 1 sample at 0 to 25 at 100. High values add tones that are not in tune with the note.",
+    "DRIVE": "Sets the gain into the crusher, from 1 to 11 times.",
+    "TONE": "Sets a low-pass filter after the crusher, from 1.2 to 17.2 kHz."
+   },
+   "see": [
+    "effects:DRIVE",
+    "inserts:CRUSHER"
+   ]
+  },
+  "DRIVE": {
+   "about": "Overdrives the sound into a soft limit, which adds harmonics. As a send, it adds the driven sound to the clean one.",
+   "params": {
+    "GAIN": "Sets the gain into the limit, from 1 to 11 times.",
+    "TONE": "Sets a low-pass filter after the drive, from 1.5 to 16.5 kHz.",
+    "BITE": "Lowers the driven sound, by up to 30 percent.",
+    "LEVEL": "Sets the output level, from silence at 0 to 1.4 times at 100."
+   },
+   "see": [
+    "effects:CRUSHER",
+    "inserts:DRIVE",
+    "inserts:FUZZ"
+   ]
+  },
+  "TAPE ECHO": {
+   "about": "Repeats the sound through a model of a tape loop. The repeats are darker, saturate as they build up, and waver in pitch.",
+   "params": {
+    "TIME": "Sets the time between repeats, from 60 to 960 ms, while **SYNC** is off. With **SYNC** on, the note length replaces it.",
+    "FEEDBACK": "Sets how much of each repeat comes back, up to 95 percent.",
+    "TONE": "Sets how bright the repeats are, from 1.2 to 8.2 kHz.",
+    "WOW": "Sets how unsteady the tape is."
+   },
+   "see": [
+    "effects:ECHO",
+    "inserts:TAPE",
+    "fx.sync",
+    "fx.div"
+   ]
+  },
+  "SHIMMER": {
+   "about": "Adds a hall reverb whose tail is sent back in an octave higher. A held chord grows a high, sustained layer.",
+   "params": {
+    "SIZE": "Sets the size of the hall and the length of its tail.",
+    "SHIMMER": "Sets how much of the tail returns an octave up. At 0 it is a plain hall."
+   },
+   "see": [
+    "effects:HALL",
+    "inserts:SHOEBOX"
+   ]
+  },
+  "REVERSE": {
+   "about": "Adds a reverb that swells up after each note and then stops.",
+   "params": {
+    "TIME": "Sets how long the swell takes, from 0.15 to 1 second.",
+    "DENSITY": "Sets how smooth the swell is.",
+    "DAMPING": "Makes the swell darker."
+   },
+   "see": [
+    "effects:GATED",
+    "effects:HALL"
+   ]
+  },
+  "SPRING": {
+   "about": "Models a spring reverb. Each echo runs through the springs again and arrives as a short falling chirp.",
+   "params": {
+    "TANKS": "Sets how many springs there are. Two or more give a different sound on each side.",
+    "LENGTH": "Sets how long the springs are. The tail lasts from 1.2 to 4.5 seconds.",
+    "DRIP": "Sets how much the highs run ahead of the lows. High values give each hit a liquid chirp.",
+    "BOING": "Drives the springs harder and adds a ring at 110 Hz, as when the tank is kicked."
+   },
+   "see": [
+    "effects:PLATE",
+    "effects:TAPE ECHO"
+   ]
+  },
+  "HARMONIZER": {
+   "about": "Shifts the pitch of the sound. **SHIFT** moves it by a fixed interval. **HARMONY** keeps the interval in the key. **DETUNE** plays two copies, a little sharp and a little flat.",
+   "params": {
+    "INTERVAL": "Sets how far the pitch moves, in semitones. In **HARMONY** it is a step count in the scale. In **DETUNE** it has no effect.",
+    "MODE": "Chooses a fixed shift, a harmony in the key or a detuned pair.",
+    "DETUNE": "Adds up to 30 cents to the shift. In the **DETUNE** mode it sets the pair from 3 to 33 cents apart from the note.",
+    "SPREAD": "Moves the shifted voice to the right. In the **DETUNE** mode it moves the two copies apart."
+   },
+   "notes": "A slot does not know the notes of the tracks. **HARMONY** measures the interval from the root of the key",
+   "see": [
+    "inserts:HARMONIZER",
+    "effects:ENSEMBLE"
+   ]
+  },
+  "ROTARY": {
+   "about": "Models a speaker cabinet with a turning horn for the highs and a turning drum for the lows. The pitch, the level and the brightness move as they turn.",
+   "params": {
+    "SPEED": "Sets the speed. **SLOW** is a little under one turn a second, **FAST** is six to seven, and **BRAKE** stops both. The horn takes about a second to change speed, and the drum about five.",
+    "DRIVE": "Overdrives the amplifier of the cabinet.",
+    "SPREAD": "Moves the two microphones apart, which widens the sound.",
+    "BALANCE": "Sets the balance between the drum at 0 and the horn at 100."
+   },
+   "see": [
+    "inserts:ROTARY",
+    "effects:PHASER"
+   ]
+  },
+  "SPACE": {
+   "about": "Widens the sound with a slow chorus that is added to one side and taken from the other. The chorus cancels when the two sides are summed to mono.",
+   "params": {
+    "MODE": "Chooses one of four movements, from slow and shallow at 1 to fast and deep at 4.",
+    "WIDTH": "Sets how much chorus is on the sides.",
+    "TONE": "Sets how bright the chorus is, from 3 to 12 kHz."
+   },
+   "see": [
+    "effects:ENSEMBLE",
+    "inserts:WIDER"
+   ]
+  },
+  "RESONATOR": {
+   "about": "Rings the sound in up to four short delays that are tuned to notes, so drums and noise take on a pitch.",
+   "params": {
+    "MODE": "Sets the notes. **KEY** uses the root, the fifth and the octave of the key of the song. **NOTE** uses the note of **NOTE** and its octave. **CHORD** follows the chord that is playing.",
+    "NOTE": "Chooses the note for the **NOTE** mode. In the other modes it has no effect.",
+    "FEEDBACK": "Sets how long the notes ring.",
+    "DAMPING": "Makes the highs of the ring die away sooner, which is darker."
+   },
+   "see": [
+    "inserts:RESONATOR",
+    "filters"
+   ]
+  }
+ },
+ "about": "The send effects are three effect slots, A, B and C, that all tracks share. Each track has a send for each slot, which sets how much of the track goes into the effect. The original sound stays, and the effect is added to it.",
+ "intro": "A slot has a **RETURN** besides the controls below. It sets how much of the effect reaches the mix. The slots form a chain: a slot can feed part of its output into the next one with **FEED**.\n\nAll controls run from 0 to 100. A control that is a list, such as **MODE**, stores the number of the choice, counted from 0. **ECHO**, **PING-PONG** and **TAPE ECHO** take their time from a note length while **SYNC** is on, and **ENSEMBLE**, **FLANGER** and **PHASER** can take their speed from it.\n\nIn a script a slot is `k`, counted from 0. Slot A is 0. `fx.type` takes the number of the effect in the list on this page, counted from 1. The number 0 turns the slot off.",
+ "guide": [
+  "effects",
+  "mixing",
+  "effects-rack"
+ ],
+ "params": {
+  "WIDTH": "Sets how wide the effect is.",
+  "DAMPING": "Makes the highs die away sooner than the lows. High values are darker."
+ }
+}

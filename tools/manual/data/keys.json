@@ -1,0 +1,427 @@
+{
+ "about": "Lists the keyboard shortcuts of the Studio, by the window they work in, and those of the full machine.",
+ "intro": "A shortcut works when the pointer is not in a text field. \"Command or Control\" means Command on a Mac and Control on other computers.",
+ "guide": [
+  "commands",
+  "repl",
+  "timeline"
+ ],
+ "groups": [
+  {
+   "title": "Anywhere in the Studio",
+   "about": "These keys work on the timeline and in most windows.",
+   "keys": [
+    [
+     "Space",
+     "Starts the song, or stops it."
+    ],
+    [
+     "Command or Control-Z",
+     "Takes back the last change."
+    ],
+    [
+     "Command or Control-Shift-Z",
+     "Makes the change again after you take it back."
+    ],
+    [
+     "Escape",
+     "Closes the window or the list that is on top. With nothing open, it ends the loop."
+    ],
+    [
+     "F1",
+     "Shows what the control under the pointer does. Away from a control it opens the manual."
+    ],
+    [
+     "Backquote",
+     "Goes to the console of the timeline. In a window without one, it opens or closes a small console."
+    ],
+    [
+     "Command or Control-/",
+     "Does the same as Backquote."
+    ],
+    [
+     "1",
+     "Shows the score."
+    ],
+    [
+     "2",
+     "Shows the timeline."
+    ],
+    [
+     "3",
+     "Shows the sounds."
+    ],
+    [
+     "4",
+     "Shows the mixer."
+    ],
+    [
+     "5",
+     "Shows the documents."
+    ],
+    [
+     "6",
+     "Shows the console."
+    ]
+   ]
+  },
+  {
+   "title": "The timeline",
+   "about": "These keys work when no window is open over the timeline.",
+   "keys": [
+    [
+     "Delete or Backspace",
+     "Removes the selected section, with no question first. Take it back with Command or Control-Z."
+    ]
+   ]
+  },
+  {
+   "title": "The note editor",
+   "about": "The keys act on the selected notes. With nothing selected, the arrows move every note.",
+   "keys": [
+    [
+     "D",
+     "Chooses the drawing tool."
+    ],
+    [
+     "S",
+     "Chooses the selecting tool."
+    ],
+    [
+     "B",
+     "Chooses the tool that marks steps to change as the pattern repeats."
+    ],
+    [
+     "Up or Down",
+     "Moves the notes by one semitone."
+    ],
+    [
+     "Shift-Up or Shift-Down",
+     "Moves the notes by one octave."
+    ],
+    [
+     "Left or Right",
+     "Moves the notes by one step."
+    ],
+    [
+     "Command or Control-A",
+     "Selects every note of the pattern."
+    ],
+    [
+     "Command or Control-C",
+     "Copies the notes."
+    ],
+    [
+     "Command or Control-V",
+     "Pastes the copied notes one step later than they were."
+    ],
+    [
+     "Command or Control-D",
+     "Copies the notes to the place after them, or one step later when there is no room."
+    ],
+    [
+     "Delete or Backspace",
+     "Removes the notes."
+    ],
+    [
+     "Escape",
+     "Clears the selection. With nothing selected, it closes the editor."
+    ],
+    [
+     "Return in the length field",
+     "Sets the length of the pattern to the number you typed."
+    ]
+   ]
+  },
+  {
+   "title": "Knobs",
+   "about": "Click a knob or reach it with Tab first.",
+   "keys": [
+    [
+     "Up or Right",
+     "Turns it up a little."
+    ],
+    [
+     "Down or Left",
+     "Turns it down a little."
+    ],
+    [
+     "Shift with an arrow",
+     "Turns it by its smallest step."
+    ],
+    [
+     "Page Up or Page Down",
+     "Turns it by a tenth of its range."
+    ],
+    [
+     "Home or End",
+     "Sets it to its lowest or its highest value."
+    ],
+    [
+     "Delete or Backspace",
+     "Sets it back to its first value."
+    ],
+    [
+     "Return",
+     "Opens a field to type a value."
+    ],
+    [
+     "A digit, a minus or a dot",
+     "Opens the field with that character in it."
+    ],
+    [
+     "Escape in the field",
+     "Leaves the value as it was."
+    ]
+   ]
+  },
+  {
+   "title": "Sliders",
+   "about": "Click a slider or reach it with Tab first.",
+   "keys": [
+    [
+     "Up or Right",
+     "Raises it by one step."
+    ],
+    [
+     "Down or Left",
+     "Lowers it by one step."
+    ],
+    [
+     "Shift with an arrow",
+     "Moves it by ten steps."
+    ],
+    [
+     "Home or End",
+     "Sets it to its lowest or its highest value."
+    ]
+   ]
+  },
+  {
+   "title": "The cube of a sound",
+   "about": "Click the cube of a table operator first.",
+   "keys": [
+    [
+     "Up or Right",
+     "Goes to the next wave set."
+    ],
+    [
+     "Down or Left",
+     "Goes to the wave set before."
+    ]
+   ]
+  },
+  {
+   "title": "Lists and menus",
+   "about": "",
+   "keys": [
+    [
+     "Up or Down",
+     "Goes to the next or the previous line of a menu."
+    ],
+    [
+     "Home or End",
+     "Goes to the first or the last line."
+    ],
+    [
+     "Right",
+     "Opens the menu inside the line."
+    ],
+    [
+     "Left",
+     "Goes back to the menu before."
+    ],
+    [
+     "Return or Space",
+     "Chooses the line or the card."
+    ],
+    [
+     "Return in the search field of a list",
+     "Chooses the first match."
+    ],
+    [
+     "Escape",
+     "Closes the list."
+    ]
+   ]
+  },
+  {
+   "title": "The lyrics of a voice",
+   "about": "",
+   "keys": [
+    [
+     "Return",
+     "Sings the words you typed."
+    ],
+    [
+     "Shift-Return",
+     "Starts a new line."
+    ]
+   ]
+  },
+  {
+   "title": "The console",
+   "about": "The keys work in the input line.",
+   "keys": [
+    [
+     "Return",
+     "Runs the line."
+    ],
+    [
+     "Up or Down",
+     "Brings back the lines you typed before."
+    ],
+    [
+     "Tab",
+     "Completes the word, and goes on to the next suggestion."
+    ],
+    [
+     "Shift-Tab",
+     "Goes to the suggestion before."
+    ],
+    [
+     "Escape",
+     "Closes the suggestions and brings back what you typed."
+    ]
+   ]
+  },
+  {
+   "title": "The source browser",
+   "about": "The four columns are reached with the arrows when the text is not active.",
+   "keys": [
+    [
+     "Left or Right",
+     "Goes to the column on that side. From the last column, Right goes into the text."
+    ],
+    [
+     "Up or Down",
+     "Selects the line above or below."
+    ],
+    [
+     "Page Up or Page Down",
+     "Moves the selection by six lines."
+    ],
+    [
+     "Home or End",
+     "Selects the first or the last line."
+    ],
+    [
+     "Return",
+     "Goes into the text."
+    ],
+    [
+     "/ or Command or Control-F",
+     "Goes to the search field."
+    ],
+    [
+     "Command or Control-S",
+     "Accepts the text you changed."
+    ],
+    [
+     "Command or Control-Return",
+     "Runs the selected text."
+    ],
+    [
+     "Escape",
+     "Closes the list of places that use a name. In the search field, it empties the field."
+    ]
+   ]
+  },
+  {
+   "title": "The text of the source browser",
+   "about": "",
+   "keys": [
+    [
+     "Command or Control-S",
+     "Accepts the text you changed."
+    ],
+    [
+     "Command or Control-Return",
+     "Runs the selected text."
+    ],
+    [
+     "Command or Control-Shift-N",
+     "Lists the places that use the selected name."
+    ],
+    [
+     "Command or Control-Shift-M",
+     "Lists the places that define the selected name."
+    ],
+    [
+     "Control-Space",
+     "Suggests names that fit."
+    ],
+    [
+     "Up or Down",
+     "Moves through the suggestions."
+    ],
+    [
+     "Return or Tab",
+     "Takes the suggestion."
+    ],
+    [
+     "Tab",
+     "Indents the line when there are no suggestions."
+    ],
+    [
+     "Shift-Tab",
+     "Removes one indent."
+    ]
+   ]
+  },
+  {
+   "title": "The boxes of the documents",
+   "about": "The keys work inside the text of a box.",
+   "keys": [
+    [
+     "Command or Control-Return",
+     "Runs the box."
+    ],
+    [
+     "Tab",
+     "Adds two spaces. At the very start of the text it goes to the next control."
+    ],
+    [
+     "Escape",
+     "Leaves the text."
+    ]
+   ]
+  },
+  {
+   "title": "The manual",
+   "about": "",
+   "keys": [
+    [
+     "/",
+     "Goes to the search field."
+    ],
+    [
+     "Up or Down in the search field",
+     "Moves through the results."
+    ],
+    [
+     "Return in the search field",
+     "Opens the result, or the list of all results."
+    ],
+    [
+     "Escape in the search field",
+     "Closes the results."
+    ]
+   ]
+  },
+  {
+   "title": "The rack",
+   "about": "",
+   "keys": [
+    [
+     "Tab",
+     "Turns the rack around, to show its front or its cables."
+    ],
+    [
+     "Escape",
+     "Closes the menu of a socket, the list of patches or the menu of the sequencer."
+    ]
+   ]
+  }
+ ]
+}

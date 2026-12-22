@@ -1,0 +1,309 @@
+// EXPORT, the parts with no screen (docs/machine/export.md): the song played by an engine of its own, faster than it
+// sounds, and written as WAV files, a MIDI file, or a folder of both in one zip. Runs in a Worker (export-worker.js), on
+// the page, and in node (tests/export.test.mjs). Defines S88Export.
+//   openEngine(factory, roms, rate)        an engine with the machine's sounds, for one export
+//   render(eng, job, io)                   plays the job's bars; the files, as Blobs, and what was measured
+//   wavHeader, encoder, crc32, zip         the formats, written from their published descriptions
+//   midiFile, midiFromSong, midiFromEvents the MIDI file: the notes as written, or as the engine played them
+(function (root) {
+'use strict';
+const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
+const BLOCK = 128, PPQ = 960, STEP = PPQ / 4;
+const text = (/** @type {string} */ s) => new TextEncoder().encode(s);
+/** a file's name with nothing a disk refuses in it @param {unknown} s @param {string} [or] */
+const safe = (s, or = 'Untitled') => String(s == null ? '' : s).replace(/[\u0000-\u001f\/\\:*?"<>|]/g, ' ').replace(/\s+/g, ' ').replace(/^[ .]+|[ .]+$/g, '').slice(0, 60) || or;
+
+// ======================================================================= WAV
+/** a format's name -> its bits; floating point or not */
+const FORMATS = { '16': { bits: 16, float: false }, '24': { bits: 24, float: false }, '32f': { bits: 32, float: true } };
+/** the bytes before the samples: PCM or IEEE float, stereo @param {{rate:number, bits:number, float:boolean, frames:number}} o */
+function wavHeader(o) {
+  const align = o.bits / 4, data = o.frames * align, extra = o.float ? 14 : 0, h = new Uint8Array(44 + extra), v = new DataView(h.buffer);
+  if (data + 36 + extra > 0xFFFFFFFF) throw new Error('a WAV file holds 4 GB at most. Export fewer bars, or a lower rate');
+  const put = (/** @type {number} */ at, /** @type {string} */ s) => { for (let i = 0; i < 4; ++i) h[at + i] = s.charCodeAt(i); };
+  put(0, 'RIFF'); v.setUint32(4, 36 + extra + data, true); put(8, 'WAVE');
+  put(12, 'fmt '); v.setUint32(16, o.float ? 18 : 16, true); v.setUint16(20, o.float ? 3 : 1, true); v.setUint16(22, 2, true);
+  v.setUint32(24, o.rate, true); v.setUint32(28, o.rate * align, true); v.setUint16(32, align, true); v.setUint16(34, o.bits, true);
+  let at = 36;
+  if (o.float) { put(38, 'fact'); v.setUint32(42, 4, true); v.setUint32(46, o.frames, true); at = 50; }
+  put(at, 'data'); v.setUint32(at + 4, data, true);
+  return h;
+}
+/** a writer of stereo samples as bytes. dither: triangular noise two steps wide, added before a sample is rounded to 16
+ * bits, so quiet sound fades into hiss and not into distortion. over: how many samples were past full scale
+ * @param {{bits:number, float:boolean, dither?:boolean, seed?:number}} o */
+function encoder(o) {
+  let s = (o.seed || 0x9E3779B9) >>> 0;
+  const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  const me = { over: 0, peak: 0, /** @param {Float32Array} L @param {Float32Array} R */ write(L, R) {
+    const n = L.length, out = new Uint8Array(n * o.bits / 4), v = new DataView(out.buffer), full = o.bits === 16 ? 32768 : 8388608;
+    for (let i = 0, at = 0; i < n; ++i) for (let c = 0; c < 2; ++c) {
+      const x = c ? R[i] : L[i], a = Math.abs(x);
+      if (a > me.peak) me.peak = a;
+      if (o.float) { v.setFloat32(at, x, true); at += 4; continue; }
+      let q = x * full;
+      if (o.bits === 16 && o.dither !== false) q += rnd() - rnd();
+      q = Math.round(q);
+      if (q > full - 1 || q < -full) { me.over++; q = q < 0 ? -full : full - 1; }
+      if (o.bits === 16) { v.setInt16(at, q, true); at += 2; } else { out[at++] = q & 255; out[at++] = (q >> 8) & 255; out[at++] = (q >> 16) & 255; }
+    }
+    return out;
+  } };
+  return me;
+}
+
+// ======================================================================= ZIP (stored, not packed: sound does not shrink)
+const CRC = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; ++k) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+/** @param {Uint8Array} b @param {number} [was] the sum so far, for a file in pieces */
+function crc32(b, was = 0) { let c = ~was >>> 0; for (let i = 0; i < b.length; ++i) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return ~c >>> 0; }
+/** the files of a zip as the parts of a Blob @param {{name:string, parts:any[], size:number, crc:number}[]} files @param {Date} [when] */
+function zip(files, when = new Date()) {
+  const parts = /** @type {any[]} */ ([]), dir = /** @type {Uint8Array[]} */ ([]);
+  const time = when.getHours() << 11 | when.getMinutes() << 5 | when.getSeconds() >> 1, date = Math.max(0, when.getFullYear() - 1980) << 9 | (when.getMonth() + 1) << 5 | when.getDate();
+  let at = 0;
+  for (const f of files) {
+    const nm = text(f.name), common = (/** @type {DataView} */ v, /** @type {number} */ o) => { v.setUint16(o, 20, true); v.setUint16(o + 2, 0x0800, true); v.setUint16(o + 6, time, true); v.setUint16(o + 8, date, true); v.setUint32(o + 10, f.crc, true); v.setUint32(o + 14, f.size, true); v.setUint32(o + 18, f.size, true); v.setUint16(o + 22, nm.length, true); };
+    const h = new Uint8Array(30 + nm.length), hv = new DataView(h.buffer); hv.setUint32(0, 0x04034B50, true); common(hv, 4); h.set(nm, 30);
+    const d = new Uint8Array(46 + nm.length), dv = new DataView(d.buffer); dv.setUint32(0, 0x02014B50, true); dv.setUint16(4, 20, true); common(dv, 6); dv.setUint32(42, at, true); d.set(nm, 46);
+    parts.push(h, ...f.parts); dir.push(d); at += h.length + f.size;
+    if (at > 0xFFFFFFFF) throw new Error('the zip would pass 4 GB. Export fewer bars, or 24-bit');
+  }
+  const size = dir.reduce((a, d) => a + d.length, 0), e = new Uint8Array(22), ev = new DataView(e.buffer);
+  ev.setUint32(0, 0x06054B50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, size, true); ev.setUint32(16, at, true);
+  return [...parts, ...dir, e];
+}
+
+// ======================================================================= MIDI (a Standard MIDI File, format 1)
+const vlq = (/** @type {number} */ n) => { const b = [n & 127]; while ((n = Math.floor(n / 128)) > 0) b.unshift(n & 127 | 128); return b; };
+/** tracks of events { at (ticks), b: bytes, o: an order among events at one tick }, as a file
+ * @param {{name:string, events:{at:number, b:number[], o?:number}[]}[]} tracks */
+function midiFile(tracks) {
+  const u32 = (/** @type {number} */ n) => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], out = [...text('MThd'), ...u32(6), 0, 1, tracks.length >> 8, tracks.length & 255, PPQ >> 8, PPQ & 255];
+  const chunks = [Uint8Array.from(out)];
+  for (const t of tracks) {
+    const nm = text(t.name), b = [0, 0xFF, 3, ...vlq(nm.length), ...nm]; let was = 0;
+    const evs = t.events.map((e, i) => ({ ...e, at: Math.max(0, Math.round(e.at)), i })).sort((x, y) => x.at - y.at || (x.o || 0) - (y.o || 0) || x.i - y.i);
+    for (const e of evs) { for (const x of vlq(e.at - was)) b.push(x); for (const x of e.b) b.push(x); was = e.at; }
+    b.push(0, 0xFF, 0x2F, 0);
+    chunks.push(Uint8Array.from([...text('MTrk'), ...u32(b.length)]), Uint8Array.from(b));
+  }
+  const all = new Uint8Array(chunks.reduce((a, c) => a + c.length, 0)); let at = 0;
+  for (const c of chunks) { all.set(c, at); at += c.length; }
+  return all;
+}
+/** the first track: the tempo of every sixteenth where it changes, and the time signature. times: the seconds at each
+ * sixteenth of the song, from its first @param {ArrayLike<number>} times @param {number} from @param {number} to @param {{num:number, den:number}} meter */
+function conductor(times, from, to, meter) {
+  const ev = [{ at: 0, o: -2, b: [0xFF, 0x58, 4, clamp(meter.num | 0, 1, 255), Math.round(Math.log2(meter.den || 4)), 24, 8] }];
+  let was = 0;
+  for (let s = from; s < to; ++s) { const us = Math.round((times[s + 1] - times[s]) * 4e6); if (us !== was) ev.push({ at: (s - from) * STEP, o: -1, b: [0xFF, 0x51, 3, us >> 16 & 255, us >> 8 & 255, us & 255] }); was = us; }
+  return ev;
+}
+/** seconds from the song's start -> sixteenths, by the table of times (and on at its last tempo) @param {ArrayLike<number>} times @param {number} t */
+function stepAt(times, t) {
+  const n = times.length - 1; let lo = 0, hi = n;
+  if (t >= times[n]) return n + (t - times[n]) / Math.max(1e-9, times[n] - times[n - 1]);
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (times[m] <= t) lo = m; else hi = m; }
+  return lo + (t - times[lo]) / Math.max(1e-12, times[lo + 1] - times[lo]);
+}
+/** The song as it is written: each section's patterns repeated over its bars, on the grid, with no mangles, chords,
+ * swing or chance. [from, to): sixteenths @param {any} song @param {number} from @param {number} to @param {(t:number)=>boolean} [wants] */
+function midiFromSong(song, from, to, wants = () => true) {
+  const out = /** @type {{name:string, events:any[], t:number}[]} */ ([]);
+  (song.tracks || []).forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
+    if (tr.mode === 4 || !wants(t)) return;
+    const ev = /** @type {any[]} */ ([]), ch = t % 16;
+    let at = 0;
+    for (const sec of song.sections || []) {
+      const len = (sec.bars || 4) * (sec.repeat || 1) * 16, sc = (song.scenes || []).find((/** @type {any} */ x) => x.id === sec.scene), p = sc && sc.pats ? sc.pats[t] : -1, pat = p != null && p >= 0 ? (tr.patterns || [])[p] : null;
+      const plen = pat ? Math.max(1, pat.len || 16) : 0;
+      if (pat && !tr.mute) for (let b = 0; b < len; b += plen) for (const n of pat.notes || []) {
+        if (!(n.s < plen) || b + n.s >= len) continue;
+        const s = at + b + n.s, e = Math.min(at + len, s + Math.max(0.05, n.l || 1));
+        if (s < from || s >= to) continue;
+        const key = clamp(Math.round(tr.mode === 3 ? 36 + n.n : n.n), 0, 127);
+        ev.push({ at: (s - from) * STEP, o: 2, b: [0x90 | ch, key, clamp(Math.round(n.v == null ? 100 : n.v), 1, 127)] }, { at: (Math.min(e, to) - from) * STEP, o: 1, b: [0x80 | ch, key, 64] });
+      }
+      at += len;
+    }
+    out.push({ name: tr.name || 'Track ' + (t + 1), events: ev, t });
+  });
+  return out;
+}
+/** The song as it was played: the engine's own MIDI out, each event at its sample. evs: { t, frame, b }
+ * @param {any} song @param {{t:number, frame:number, b:number[]}[]} evs @param {number} rate @param {ArrayLike<number>} times @param {number} from */
+function midiFromEvents(song, evs, rate, times, from) {
+  const by = new Map();
+  for (const e of evs) { if (!by.has(e.t)) by.set(e.t, []); const hi = e.b[0] & 0xF0; by.get(e.t).push({ at: Math.max(0, (stepAt(times, times[from] + e.frame / rate) - from) * STEP), o: hi === 0x80 || (hi === 0x90 && !e.b[2]) ? 1 : hi === 0x90 ? 2 : 0, b: [hi | e.t % 16, ...e.b.slice(1)] }); }
+  return (song.tracks || []).map((/** @type {any} */ tr, /** @type {number} */ t) => ({ name: tr.name || 'Track ' + (t + 1), t, events: by.get(t) || [], audio: tr.mode === 4 })).filter((/** @type {any} */ x) => !x.audio);
+}
+
+// ======================================================================= the engine
+/** @param {(o:any)=>Promise<any>} factory s88engine.js's @param {{wasm:ArrayBuffer, lib?:{json:string, buf:ArrayBuffer}, tables?:{json:string, buf:ArrayBuffer}, cards?:{name:string, json?:string, buf:ArrayBuffer}[]}} roms @param {number} rate */
+async function openEngine(factory, roms, rate) {
+  const m = await factory({ wasmBinary: roms.wasm, print() {}, printErr() {} });
+  const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); if (!p) throw new Error('no memory for the song'); m.stringToUTF8(s, p, n); return p; };
+  const bytes = (/** @type {ArrayBuffer} */ b) => { const u = new Uint8Array(b), p = m._malloc(Math.max(1, u.length)); if (!p) throw new Error('no memory for the sounds'); m.HEAPU8.set(u, p); return p; };
+  m._s88_init(rate, BLOCK);
+  for (const [fn, r] of [[m._s88_load_library, roms.lib], [m._s88_load_tables, roms.tables]]) if (r) { const j = str(r.json), p = bytes(r.buf); fn(j, p, r.buf.byteLength); m._free(j); m._free(p); }
+  for (const c of roms.cards || []) { const n = str(c.name), j = str(c.json || '{}'), p = bytes(c.buf); m._s88_load_card(n, j, p, c.buf.byteLength); m._free(n); m._free(j); m._free(p); }
+  let stems = 0;
+  return {
+    rate,
+    call: (/** @type {string} */ cmd, /** @type {any[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } },
+    status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))),
+    process: (/** @type {number} */ n) => { m._s88_process(n); const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2, H = m.HEAPF32; return [H.subarray(l, l + n), H.subarray(r, r + n)]; },
+    /** the block's stems: on once, then stem(k) -> [left, right] */
+    openStems: () => { if (!m._s88_stems) throw new Error('this engine is too old to make stems'); stems = m._s88_stems(1); return { tracks: m._s88_stem_layout(0), groups: m._s88_stem_layout(1), sends: m._s88_stem_layout(2) }; },
+    stem: (/** @type {number} */ k, /** @type {number} */ n) => { const p = (stems >> 2) + k * 2 * BLOCK, H = m.HEAPF32; return [H.subarray(p, p + n), H.subarray(p + BLOCK, p + BLOCK + n)]; },
+    midi: () => { const n = m._s88_midi_out(), out = /** @type {{frame:number, port:number, b:number[]}[]} */ ([]); if (n > 0) { const p = m._s88_midi_out_data() >> 2; for (let i = 0; i < n; ++i) { const [f, h, x] = m.HEAP32.subarray(p + i * 3, p + i * 3 + 3); out.push({ frame: f, port: h >> 8, b: [x >> 16 & 255, x >> 8 & 255, x & 255].slice(0, h & 255) }); } } return out; },
+  };
+}
+
+// ======================================================================= the render
+/** What to render. times: the seconds at each sixteenth of the song (one more than there are); from, to: sixteenths, on
+ * the bars. tail: seconds after the last bar at most, 0 for none (it ends sooner once 0.5 s is under -90 dB).
+ * auto: the Studio's automation, [[step, command, ...arguments]] in order
+ * @typedef {{song:any, name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, times:ArrayLike<number>, from:number, to:number,
+ *   tail?:number, mix?:boolean, stems?:boolean, midi?:''|'played'|'written', pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
+
+/** a file being written: bytes gathered into Blobs as it goes, so a long one need not sit in memory */
+class Writer {
+  /** @param {string} name @param {number} rate @param {string} format @param {boolean} dither @param {number} seed */
+  constructor(name, rate, format, dither, seed) { const f = FORMATS[/** @type {'16'} */ (format)] || FORMATS['24']; this.name = name; this.rate = rate; this.f = f; this.enc = encoder({ ...f, dither, seed }); this.blobs = /** @type {Blob[]} */ ([]); this.now = /** @type {Uint8Array[]} */ ([]); this.held = 0; this.frames = 0; }
+  /** @param {Float32Array} L @param {Float32Array} R */
+  add(L, R) { const b = this.enc.write(L, R); this.now.push(b); this.held += b.length; this.frames += L.length; if (this.held > 1 << 22) this.flush(); }
+  flush() { if (this.now.length) this.blobs.push(new Blob(/** @type {any} */ (this.now))); this.now = []; this.held = 0; }
+  /** the finished file, cut to so many frames: its parts, its size, and its checksum when a zip will want it @param {boolean} sum @param {number} frames */
+  async end(sum, frames) {
+    this.flush(); this.frames = Math.min(this.frames, frames);
+    for (let left = this.frames * this.f.bits / 4, i = 0; i < this.blobs.length; ++i) { if (this.blobs[i].size > left) this.blobs[i] = this.blobs[i].slice(0, left); left -= this.blobs[i].size; } const h = wavHeader({ rate: this.rate, ...this.f, frames: this.frames }), parts = [h, ...this.blobs]; let crc = 0;
+    if (sum) { crc = crc32(h); for (const b of this.blobs) crc = crc32(new Uint8Array(await b.arrayBuffer()), crc); }
+    return { name: this.name, parts, size: h.length + this.frames * this.f.bits / 4, crc, peak: this.enc.peak, over: this.enc.over, frames: this.frames };
+  }
+}
+
+/** the song ready in an engine: its takes and its own samples in it, a second of silence run (an engine new to a song
+ * glides to its tempo) @param {any} eng @param {ExportJob} job */
+function load(eng, job) {
+  for (const { id, pcm, ...meta } of job.media || []) for (let k = 0, l = Array.isArray(pcm) ? pcm : [pcm]; k < l.length; ++k) if (eng.call('audioPut', id, { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < l.length ? { open: 1 } : {}) }, l[k]) !== id) throw new Error('could not load the take ' + (meta.name || id));
+  for (const s of job.samples || []) { const i = eng.call('importPcm', s.pcm, s.rate, s.name); if (i >= 0 && s.zone) eng.call('sampleZone', i, s.zone); }
+  const song = JSON.parse(JSON.stringify(job.song));
+  if (job.midi === 'played') (song.tracks || []).forEach((/** @type {any} */ t, /** @type {number} */ k) => { if (t.mode !== 4) { t.midiPort = 1 + (k >> 4); t.midiOutCh = 1 + k % 16; } });
+  if (eng.call('setSong', JSON.stringify(song)) !== true) throw new Error('the engine would not take the song');
+  if (job.pdc === false) eng.call('settings', { pdc: 0 });
+  for (let i = 0; i < eng.rate; i += BLOCK) { eng.process(BLOCK); if (i % (BLOCK * 64) === 0) eng.status(); }
+}
+
+/** Plays the job. io.progress(0..1), io.stopped() -> true to give up, io.rest() -> a promise: a moment for messages.
+ * Resolves to null when stopped, else { files: [{name, parts, size, crc, peak, over, frames}], midi, stems, seconds, info }
+ * @param {any} eng @param {ExportJob} job @param {{progress?:(p:number)=>void, stopped?:()=>boolean, rest?:()=>Promise<void>, sum?:boolean}} [io] */
+async function render(eng, job, io = {}) {
+  load(eng, job);
+  const rate = eng.rate, song = job.song, name = safe(job.name || song.name), times = job.times, secs = times[job.to] - times[job.from], stopAt = Math.round(secs * rate);
+  const lay = job.stems ? eng.openStems() : null, dither = job.dither !== false, w = new Map(), evs = /** @type {{t:number, frame:number, b:number[]}[]} */ ([]);
+  const st = eng.status().mix || {}, late = st.latency || 0, pdc = (st.pdc && st.pdc.total) || 0; // (how late the engine's output is: taken off, so bar 1 is at 0)
+  const mixW = job.mix !== false ? new Writer(name + '.wav', rate, job.format, dither, 1) : null;
+  // the stems: a track or a GROUP that goes to the mix by itself, each send, and what is left of the mix (the loops, a
+  // coloured desk's bend, the click): these add up to it. What goes through a GROUP is there too, apart: it is in the GROUP's
+  const labels = /** @type {{k:number, name:string, sum:boolean}[]} */ ([]);
+  if (lay) {
+    const tr = song.tracks || [], gr = song.groups || [], fx = song.fx || [], two = (/** @type {number} */ n) => String(n).padStart(2, '0'), cased = (/** @type {any} */ s, /** @type {string} */ or) => safe(s, or);
+    for (let t = 0; t < Math.min(tr.length, lay.tracks); ++t) { const g = tr[t].out | 0, sub = g > 0 && g <= gr.length; labels.push({ k: t, sum: !sub, name: (sub ? 'Stems/In groups/' : 'Stems/') + two(t + 1) + ' ' + cased(tr[t].name, 'Track') + '.wav' }); }
+    for (let g = 0; g < Math.min(gr.length, lay.groups); ++g) { const o = gr[g].out | 0, sub = o > g + 1 && o <= gr.length; labels.push({ k: lay.tracks + g, sum: !sub, name: (sub ? 'Stems/In groups/' : 'Stems/') + 'Group ' + (g + 1) + ' ' + cased(gr[g].name, '') .replace(/^Untitled$/, '') + '.wav' }); }
+    for (let k = 0; k < lay.sends; ++k) labels.push({ k: lay.tracks + lay.groups + k, sum: true, name: 'Stems/Send ' + 'ABC'[k] + ' ' + cased(fx[k] && fx[k].type, 'FX') + '.wav' });
+    for (const l of labels) { l.name = l.name.replace(/ +\.wav$/, '.wav'); w.set(l, new Writer(l.name, rate, job.format, dither, 10 + l.k)); }
+  }
+  const pre = lay ? new Writer('Stems/Mix before the master.wav', rate, job.format, dither, 5) : null, rest = lay ? new Writer('Stems/Rest of the mix.wav', rate, job.format, dither, 6) : null;
+  let restPeak = 0;
+  const SIZE = 4096, big = () => [new Float32Array(SIZE), new Float32Array(SIZE)];
+  const mixB = big(), stemB = labels.map(big), preB = big(), restB = big();
+  let mixN = 0, stemN = 0;
+  // `late` samples of the mix and `pdc` of the stems go before the first that counts
+  let mixSkip = late, stemSkip = pdc, quiet = 0;
+  const flushMix = () => { if (mixN && mixW) mixW.add(mixB[0].slice(0, mixN), mixB[1].slice(0, mixN)); mixN = 0; };
+  const flushStems = () => { if (stemN) { labels.forEach((l, i) => w.get(l).add(stemB[i][0].slice(0, stemN), stemB[i][1].slice(0, stemN))); if (pre && rest) { pre.add(preB[0].slice(0, stemN), preB[1].slice(0, stemN)); rest.add(restB[0].slice(0, stemN), restB[1].slice(0, stemN)); } } stemN = 0; };
+  // one block, up to n frames; returns its peak
+  const block = (/** @type {number} */ n, /** @type {number} */ done, /** @type {number} */ endMix, /** @type {number} */ endStem) => {
+    const o = eng.process(n); let pk = 0;
+    for (let c = 0; c < 2; ++c) for (let i = 0; i < n; ++i) { const a = Math.abs(o[c][i]); if (a > pk) pk = a; }
+    { let a = Math.min(mixSkip, n); mixSkip -= a; const e = Math.min(n, endMix - (done - late)); // (frame i of this block is frame done - late + i of the file)
+      while (a < e) { const m = Math.min(e - a, SIZE - mixN); mixB[0].set(o[0].subarray(a, a + m), mixN); mixB[1].set(o[1].subarray(a, a + m), mixN); mixN += m; a += m; if (mixN === SIZE) flushMix(); } }
+    if (lay) {
+      let a = Math.min(stemSkip, n); stemSkip -= a; const e = Math.min(n, endStem - (done - pdc)), src = labels.map(l => eng.stem(l.k, n)), all = eng.stem(lay.tracks + lay.groups + lay.sends, n);
+      while (a < e) {
+        const m = Math.min(e - a, SIZE - stemN);
+        for (let c = 0; c < 2; ++c) {
+          labels.forEach((_, i) => stemB[i][c].set(src[i][c].subarray(a, a + m), stemN)); preB[c].set(all[c].subarray(a, a + m), stemN);
+          for (let i = 0; i < m; ++i) { let v = all[c][a + i]; for (let q = 0; q < labels.length; ++q) if (labels[q].sum) v -= src[q][c][a + i]; restB[c][stemN + i] = v; if (Math.abs(v) > restPeak) restPeak = Math.abs(v); }
+        }
+        stemN += m; a += m; if (stemN === SIZE) flushStems();
+      }
+    }
+    if (job.midi === 'played') for (const e of eng.midi()) if (e.b[0] < 0xF0) evs.push({ t: (e.port - 1) * 16 + (e.b[0] & 15), frame: done + e.frame, b: e.b });
+    return pk;
+  };
+  const auto = job.auto || [], tail = Math.max(0, job.tail == null ? 10 : job.tail), most = stopAt + Math.round(tail * rate), t0 = Date.now();
+  let ai = 0, done = 0, lastStatus = 0, stopped = false, end = stopAt;
+  eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play');
+  const chores = async () => {
+    if (done - lastStatus < rate / 30) return true;
+    lastStatus = done; eng.status(); // (the engine's chores, as often as the page has them done)
+    if (io.stopped && io.stopped()) return false;
+    if (io.rest) await io.rest();
+    if (io.progress) io.progress(Math.min(1, done / Math.max(1, stopAt + (tail ? rate : 0))));
+    return true;
+  };
+  const more = Math.max(late, pdc);
+  while (true) {
+    if (!stopped && done >= stopAt) { eng.call('stop'); stopped = true; }
+    if (stopped) { if (!tail) { if (done >= stopAt + more) break; } else if (done >= most + more) { end = most; break; } }
+    if (ai < auto.length) { const pos = stepAt(times, times[job.from] + done / rate); while (ai < auto.length && auto[ai][0] <= pos + 1e-6) { const a = auto[ai++]; eng.call(a[1], ...a.slice(2)); } }
+    const left = (stopped ? most + more : stopAt) - done, n = Math.min(BLOCK, stopped && !tail ? stopAt + more - done : left);
+    const pk = block(n, done, tail ? most : stopAt, tail ? most : stopAt);
+    done += n;
+    if (stopped && tail) { quiet = pk < 3.2e-5 ? quiet + n : 0; if (quiet >= rate / 2 + more) { end = Math.max(stopAt, done - more); break; } }
+    if (!await chores()) return null;
+  }
+  flushMix(); flushStems();
+  // (every file the same length)
+  const files = [], sum = !!io.sum;
+  if (mixW) files.push(await mixW.end(sum, end));
+  let stems = null;
+  if (lay && pre && rest) {
+    const kept = []; for (const l of labels) { const x = w.get(l); if (x.enc.peak > 0) kept.push({ sum: l.sum, f: await x.end(sum, end) }); }
+    const residue = restPeak > 1e-5; // (under -100 dB it is the rounding of the sum: no file)
+    if (residue) kept.push({ sum: true, f: await rest.end(sum, end) });
+    stems = { files: kept.map(x => x.f), adds: kept.filter(x => x.sum).map(x => x.f.name), pre: await pre.end(sum, end), rest: restPeak };
+  }
+  const T = job.midi ? [{ name: name, events: conductor(times, job.from, job.to, job.meter || { num: 4, den: 4 }) }, ...(job.midi === 'played' ? midiFromEvents(song, evs, rate, times, job.from) : midiFromSong(song, job.from, job.to))] : null;
+  if (io.progress) io.progress(1);
+  return { name, files, stems, midi: T ? midiFile(T) : null, seconds: end / rate, took: (Date.now() - t0) / 1000, rate, format: job.format, late, pdc };
+}
+
+/** the folder of an export in one zip: the mix, the stems, the MIDI file, the tempo and what is what
+ * @param {any} r what render() gave, its files with their sums @param {ExportJob} job */
+function folder(r, job) {
+  const top = r.name + '/', files = /** @type {any[]} */ ([]), put = (/** @type {any} */ f) => files.push({ ...f, name: top + f.name }), add = (/** @type {string} */ name, /** @type {Uint8Array} */ b) => put({ name, parts: [b], size: b.length, crc: crc32(b) });
+  r.files.forEach(put);
+  if (r.stems) { r.stems.files.forEach(put); put(r.stems.pre); }
+  if (r.midi) add(r.name + '.mid', r.midi);
+  const lines = []; let was = 0;
+  for (let s = job.from; s < job.to; ++s) { const bpm = 15 / (job.times[s + 1] - job.times[s]); if (Math.abs(bpm - was) > 0.0005) lines.push((job.times[s] - job.times[job.from]).toFixed(6) + '\t' + ((s - job.from) / 4 + 1).toFixed(2) + '\t' + bpm.toFixed(3)); was = bpm; }
+  const m = job.meter || { num: 4, den: 4 };
+  add('Tempo.txt', text('Time signature ' + m.num + '/' + m.den + '\nSeconds\tQuarter note\tBPM\n' + lines.join('\n') + '\n'));
+  add('Read me.txt', text([r.name, '', 'Every file starts at bar ' + (job.from / 16 + 1) + ' of the song. Put them all at the same place.', r.rate + ' Hz, ' + (r.format === '32f' ? '32-bit floating point' : r.format + '-bit') + '.',
+    ...(r.stems ? ['', 'Each stem is taken after its own fader. These add up to "Mix before the master.wav":', ...r.stems.adds.map((/** @type {string} */ x) => '  ' + x), 'A track in "In groups" is already in its group.', 'The song\'s own file is after the master: its fader, transitions, compressor and limiter.'] : []), ''].join('\n')));
+  return zip(files);
+}
+
+/** what a render hands over: the one file it made, or the folder as a zip; and what to say of it @param {any} r @param {ExportJob} job */
+function packed(r, job) {
+  const names = [...r.files.map((/** @type {any} */ f) => f.name), ...(r.stems ? [...r.stems.files.map((/** @type {any} */ f) => f.name), r.stems.pre.name] : []), ...(r.midi ? [r.name + '.mid'] : [])];
+  const one = names.length === 1, f = r.files[0];
+  const blob = one ? r.midi ? new Blob([r.midi], { type: 'audio/midi' }) : new Blob(f.parts, { type: 'audio/wav' }) : new Blob(folder(r, job), { type: 'application/zip' });
+  return { name: one ? names[0] : r.name + '.zip', blob, files: names, seconds: r.seconds, took: r.took, peak: f ? f.peak : 0, over: f ? f.over : 0 };
+}
+
+root.S88Export = { packed, FORMATS, BLOCK, PPQ, safe, wavHeader, encoder, crc32, zip, midiFile, midiFromSong, midiFromEvents, conductor, stepAt, openEngine, load, render, folder };
+})(typeof globalThis !== 'undefined' ? globalThis : /** @type {any} */ (self));

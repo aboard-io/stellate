@@ -1,0 +1,82 @@
+{
+ "chips-page": {
+  "address": "",
+  "machine": true,
+  "do": [
+   "wait:600",
+   "eval:(S88C.exec('track.select',{t:1}),S88C.exec('go.chip'),S88C.exec('chip.start',{name:'MAJOR ARP'}),1)",
+   "wait:700"
+  ],
+  "part": [
+   236,
+   142,
+   1010,
+   608
+  ],
+  "pad": 0,
+  "marks": [
+   [
+    600,
+    193
+   ],
+   [
+    560,
+    330
+   ],
+   [
+    720,
+    723
+   ],
+   [
+    1070,
+    193
+   ],
+   [
+    1100,
+    147
+   ]
+  ]
+ },
+ "chips-driver": {
+  "address": "",
+  "machine": true,
+  "do": [
+   "wait:600",
+   "eval:(S88C.exec('track.select',{t:1}),S88C.exec('go.driver'),S88C.exec('drv.preset',{name:'CHORD ARP'}),1)",
+   "wait:700"
+  ],
+  "part": [
+   236,
+   142,
+   1010,
+   608
+  ],
+  "pad": 0,
+  "marks": [
+   [
+    420,
+    193
+   ],
+   [
+    465,
+    320
+   ],
+   [
+    360,
+    480
+   ],
+   [
+    865,
+    300
+   ],
+   [
+    395,
+    712
+   ],
+   [
+    1100,
+    712
+   ]
+  ]
+ }
+}

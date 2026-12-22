@@ -1,0 +1,9 @@
+{
+ "mangles-transforms": {
+  "address": "#/?section=3&track=2&over=transforms/3/2",
+  "do": ["click:OCTAVE", "wait:700", "click:TIME", "wait:500"],
+  "part": [22, 22, 1236, 500],
+  "pad": 0,
+  "marks": [[740, 41], [470, 84], [480, 166], [1240, 190], [1240, 240], [1240, 330]]
+ }
+}

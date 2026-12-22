@@ -1,0 +1,134 @@
+{
+ "items": {
+  "OFF": {
+   "about": "Lets the sound through with no filter."
+  },
+  "LOW 12": {
+   "about": "Removes the sound above the cutoff at 12 dB an octave."
+  },
+  "LOW 24": {
+   "about": "Removes the sound above the cutoff at 24 dB an octave, for a darker result than LOW 12 at the same cutoff."
+  },
+  "BAND": {
+   "about": "Keeps the sound around the cutoff and removes both the bass and the treble. Resonance narrows the band."
+  },
+  "HIGH": {
+   "about": "Removes the sound below the cutoff at 12 dB an octave."
+  },
+  "NOTCH": {
+   "about": "Removes a narrow band at the cutoff and keeps the rest. A moving cutoff gives a hollow sweep."
+  },
+  "ACID 24": {
+   "about": "Removes the sound above the cutoff with a four-stage ladder at 24 dB an octave. High resonance squelches as the cutoff moves."
+  },
+  "LOW 6": {
+   "about": "Removes the treble gently, at 6 dB an octave."
+  },
+  "HIGH 24": {
+   "about": "Removes the sound below the cutoff at 24 dB an octave."
+  },
+  "BAND 24": {
+   "about": "Keeps a narrower band around the cutoff than BAND does, with steeper sides."
+  },
+  "PEAK": {
+   "about": "Raises or lowers a band around the cutoff and leaves the rest alone. SHAPE sets the change, up to 18 dB each way."
+  },
+  "TILT": {
+   "about": "Raises the sound on one side of the cutoff and lowers the other, up to 6 dB each. SHAPE sets which side rises."
+  },
+  "LADDER 24": {
+   "about": "Removes the sound above the cutoff with four stages that each distort when driven. SHAPE takes the output from an earlier stage, from 24 down to 6 dB an octave."
+  },
+  "DIODE 24": {
+   "about": "Removes the sound above the cutoff with four stages that load each other. SHAPE takes bass out of the resonance loop, up to 0.6 of the cutoff."
+  },
+  "OTA 24": {
+   "about": "Removes the sound above the cutoff at 24 dB an octave. SHAPE returns the bass that resonance takes away."
+  },
+  "POLE MIX": {
+   "about": "Mixes the outputs of four stages. SHAPE moves from a 24 dB low-pass through band-pass and notch to a 24 dB high-pass."
+  },
+  "SVF MORPH": {
+   "about": "Moves between types at 12 dB an octave. SHAPE goes from low-pass through notch to high-pass."
+  },
+  "SVF 24": {
+   "about": "Moves between types at 24 dB an octave. SHAPE goes from low-pass through band-pass to high-pass."
+  },
+  "MULTI 12": {
+   "about": "Filters with two stages whose diodes clip hard, for a rough resonance. SHAPE goes from low-pass through band-pass to high-pass."
+  },
+  "CLIP 12": {
+   "about": "Removes the sound above the cutoff at 12 dB an octave with a clipped resonance. SHAPE drives the clipping."
+  },
+  "DUAL 12": {
+   "about": "Runs a high-pass filter into a low-pass filter with a clipped resonance. SHAPE sets the high-pass cutoff, from 20 Hz to 10 kHz."
+  },
+  "LPG": {
+   "about": "Lowers the brightness and the level together, as a low-pass gate does. It opens in about 4 ms and closes over 50 to 700 ms, more slowly as it darkens. SHAPE sets how much the level follows."
+  },
+  "PHASER": {
+   "about": "Shifts the phase in several stages and mixes the result with the sound, which cuts notches. SHAPE sets the number of stages, from 2 to 12, and resonance feeds them back."
+  },
+  "SLOPE": {
+   "about": "Removes the sound above the cutoff at the slope you choose. SHAPE sets it from 0 to 24 dB an octave."
+  },
+  "VOWEL": {
+   "about": "Gives the sound the three resonances of a vowel. SHAPE moves through \"A E I O U\", and the cutoff moves all three up or down."
+  },
+  "THROAT": {
+   "about": "Gives the sound four resonances in a row, as a mouth does. SHAPE moves through \"U O I E A\"."
+  },
+  "COMB +": {
+   "about": "Adds a short delay tuned to the cutoff, which rings at that pitch and its harmonics. Resonance makes it ring longer, and SHAPE darkens the ring."
+  },
+  "COMB -": {
+   "about": "Rings as COMB + does but on the odd harmonics alone, for a hollow tone. SHAPE darkens the ring."
+  },
+  "FLANGE": {
+   "about": "Mixes the sound with a copy a very short time later. SHAPE sets how much of the copy, added or subtracted."
+  },
+  "RESONATOR": {
+   "about": "Sends the sound through four tuned resonators. SHAPE changes the pitches between them, from harmonic through odd, bar and bell to drum skin."
+  },
+  "FOLD 24": {
+   "about": "Removes the sound above the cutoff and folds the resonance back on itself, which adds harmonics. SHAPE folds it harder."
+  },
+  "RING 24": {
+   "about": "Removes the sound above the cutoff and multiplies the resonance by a tone. SHAPE sets that tone from 1/8 to 8 times the cutoff."
+  },
+  "CHAOS": {
+   "about": "Runs two filters that move the cutoff of each other. High resonance makes them unstable, and SHAPE sets the second cutoff from 1/4 to 4 times the first."
+  },
+  "FM CUT": {
+   "about": "Moves the cutoff with the sound itself, at the speed of the sound. SHAPE sets how far, which adds rough side tones."
+  },
+  "CRUSH 24": {
+   "about": "Removes the sound above the cutoff with stages of low resolution. SHAPE lowers it from 4096 steps to 4, for more noise and grit."
+  },
+  "CHIP 12": {
+   "about": "Works as the filter of an 8-bit sound chip. The cutoff moves in steps from 30 Hz to 12 kHz, and resonance lowers the rest of the sound. SHAPE picks low, band or high and their mixtures."
+  },
+  "LED 12": {
+   "about": "Works as the fixed output filter of a 16-bit computer, a soft roll-off from 4.4 kHz. SHAPE over half adds a steeper one at 3.3 kHz. CUTOFF and RESONANCE do nothing."
+  },
+  "BUTTER": {
+   "about": "Removes the sound above the cutoff with a flat response below it. SHAPE sets 2, 4, 6 or 8 poles, and each pole adds 6 dB an octave."
+  },
+  "RIPPLE": {
+   "about": "Removes the sound above the cutoff with a sharper corner than BUTTER. It leaves a ripple in the level below it, which SHAPE sets from 0.1 to 3 dB."
+  },
+  "ELLIPTIC": {
+   "about": "Removes the sound above the cutoff with the sharpest corner of the models. SHAPE sets how far down the rest goes, from 38 to 84 dB."
+  },
+  "SCREAM 12": {
+   "about": "Removes the sound above the cutoff at 12 dB an octave, with diodes in the resonance that distort. SHAPE drives them harder."
+  }
+ },
+ "about": "Lists the filter models, what each one lets through and what its SHAPE control sets.",
+ "intro": "Every filter has a **CUTOFF**, the pitch where it starts to work, and a **RESONANCE**, which raises the sound at the cutoff. **SHAPE** does a different thing in each model, and the table names it. A slope of 12 dB an octave halves the level of a sound twice for each octave past the cutoff.\n\n**Cost** compares how much of the processor each model takes. The filter sits after the operators of a sound, and each note has its own.",
+ "guide": [
+  "filters",
+  "sound",
+  "modulation"
+ ]
+}

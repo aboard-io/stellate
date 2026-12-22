@@ -19,7 +19,7 @@ themes(themes_ballad())
 
 drummer("DRUM:DRUM KIT", "STD", 1, 0)
 bass("PHYS:PLUCK", "BASS", 0, 23, 0)
-chair3("PATCH:HARP", "HARP", "KEYS", "LINE", -10, 0)
+chair3("PATCH:Harp, sampled", "HARP", "KEYS", "LINE", -10, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -21, 1)
 colour(0, "OFF", 0, 0, 0, 0, 18, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

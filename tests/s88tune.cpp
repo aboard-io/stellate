@@ -22,6 +22,7 @@
 #include "../src/stellate88/Speech.h"
 #include "../src/stellate88/Reverb.h"
 #include "Loudness.h"
+#include "../tools/preset_names.h"
 #include <cstdio>
 #include <cstdlib>
 #include <dirent.h>
@@ -150,7 +151,7 @@ int main(int argc, char** argv) {
     for (const auto& item : list.items()) {
         const Json& p = item["patch"];
         const std::string name = item["name"].str("?"), cat = item["cat"].str("");
-        if (cat == "FX") continue;
+        if (cat == "Texture") continue;
         for (const auto& r : p["mod"].items()) {
             const int src = int(r["src"].integer(0));
             const bool pitch = r["dst"].str("") == "PITCH"; // (a route names its destination)
@@ -164,9 +165,9 @@ int main(int argc, char** argv) {
         }
     }
     check(vibs >= 20, "the factory vibratos were looked at (" + std::to_string(vibs) + ")");
-    for (const char* nm : { "TENOR SAX", "ALTO SAX", "FM SAX", "SOLO VIOLIN", "CELLO", "OUD", "FLUTE", "SAW LEAD", "LEAD GUITAR", "TRUMPET", "OBOE", "SQUARE LEAD" }) {
+    for (const char* nm : { "Tenor sax, sampled", "Alto sax, sampled", "Violin, sampled", "Cello, sampled", "Oud, sampled", "Flute, sampled", "Saw lead", "Gliding lead guitar", "Trumpet, sampled", "Oboe, sampled", "Square lead" }) {
         for (const auto& item : list.items()) {
-            if (item["name"].str("") != nm) continue;
+            if (!presetIs(item, nm)) continue;
             const auto o = play(item["patch"], 0, { { 0, 60, true, 0 }, { 2.0, 60, false, 0 } }, 2.1);
             const auto fr = pitch::track(o.mono, SR);
             std::vector<double> c;
@@ -191,7 +192,7 @@ int main(int argc, char** argv) {
         const std::string name = item["name"].str("?"), cat = item["cat"].str("");
         const double g = p["glide"].num(0);
         const int gm = int(p["glideMode"].integer(0));
-        const int n = cat == "BASS" ? 36 : 60;
+        const int n = cat == "Bass" ? 36 : 60;
         // detached, a gap between: no glide (ALWAYS may glide from a note still ringing out: it says so)
         for (int mode : { 0, 1 }) {
             const auto d = play(p, mode, { { 0, n, true, 0 }, { 0.3, n, false, 0 }, { 0.8, n + 4, true, 0 }, { 1.0, n + 4, false, 0 } }, 1.0);
@@ -220,7 +221,7 @@ int main(int argc, char** argv) {
         }
         glided += lg.glides > 0;
         // the time: an exponential approach whose 5% point (20 cents of a major third) is the glide time
-        if (want && cat != "VOX" && cat != "FX") {
+        if (want && cat != "Voice" && cat != "Texture") {
             const double ms = arrival(pitch::track(lg.mono, SR), 0.5, n + 4, 20);
             if (ms >= 0) {
                 ++timed;
@@ -282,7 +283,7 @@ int main(int argc, char** argv) {
         // The singer's pitch by its own periods (ENGINE-REVIEW 5, step 1): the ground truth, read through the period tap,
         // with CHOIR 1's filter, its sweep and its vibrato on. Nothing folded: an octave anywhere fails.
         Json base;
-        for (const auto& item : list.items()) if (item["name"].str("") == "CHOIR 1") base = item["patch"];
+        for (const auto& item : list.items()) if (presetIs(item, "Alto, sung")) base = item["patch"];
         double sum[5] = {}, cnt[5] = {};
         int wild = 0, trackerOff = 0, trackerFrames = 0, seedN = 0;
         std::string wildAt;

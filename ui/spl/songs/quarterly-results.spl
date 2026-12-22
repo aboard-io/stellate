@@ -34,15 +34,15 @@ song.key value=2
 song.scale value="MAJOR"
 # verse: I V vi IV; chorus: IV V iii vi
 sequence(0, [["I", "MAJ"], ["V", "MAJ"], ["VI", "MIN"], ["IV", "MAJ"]])
-preset.load for="fx" slot=0 name="GATED 80S"
-preset.load for="fx" slot=1 name="PING-PONG 1/8"
-preset.load for="fx" slot=2 name="LUSH ENSEMBLE"
+preset.load for="fx" slot=0 name="Gated room"
+preset.load for="fx" slot=1 name="Eighth ping-pong"
+preset.load for="fx" slot=2 name="Deep ensemble"
 # the gated room last in the chain, after the echo and the ensemble (as the song was made, when the presets put a reverb last)
 fx.reverbLast
 tracks(6)
 
 # ---- the kit: ELECTRO, the snare through the gated room
-drums(0, "KIT", "ELECTRO", 78, [34, 0, 0])
+drums(0, "KIT", "Electro kit", 78, [34, 0, 0])
 pattern("VERSE BEAT", 16, kit(0, {K: "x.......x.x.....", S: "....X.......X...", H: "x.x.x.x.x.x.x.x."}))
 pattern.new
 pattern("CHORUS BEAT", 16, kit(0, {K: "x...x...x...x...", S: "....X.......X...", C: "....x.......x..x", H: "xxxxxxxxxxxxxxxx", O: "..x...x...x...x."}))
@@ -50,7 +50,7 @@ pattern.new
 pattern("FILL", 16, kit(0, {K: "x...............", T: "........x.x.x.xx", S: "....X...xxxxXXXX"}))
 
 # ---- the bass: the SHAPER folding, eighths on the roots (D A B G, then G A F# B)
-one(1, 1, "BASS", "FM BASS", ["SHAPER", "FM FOLD BASS"], 70, [0, 6, 0])
+one(1, 1, "BASS", "FM bass", ["SHAPER", "FM fold bass"], 70, [0, 6, 0])
 let vroots = [38, 33, 35, 31]
 let croots = [31, 33, 30, 35]
 def eighths(roots)
@@ -71,7 +71,7 @@ pattern.new
 pattern("CHORUS EIGHTHS", 64, eighths(croots))
 
 # ---- the choir: an ADD on RESYNTH, the found partials of CHOIR AAH, held chords
-one(2, 0, "CHOIR", "WARM PAD", ["ADD", "CHOIR FOUND"], 42, [10, 0, 34])
+one(2, 0, "CHOIR", "Warm pad, sampled", ["ADD", "Choir partials"], 42, [10, 0, 34])
 env.value where="menv" k=0 key="d" value=1500   # (the filter envelope a pad's, so ENV on PERFORM opens the choir on its
                                                 #  long chords; at ENV 0, as written, it moves nothing)
 def held(chords)
@@ -88,7 +88,7 @@ pattern.new
 pattern("CHORUS CHORDS", 64, held([[62, 67, 71], [61, 64, 69], [61, 66, 69], [62, 66, 71]]))
 
 # ---- the arpeggio: the chord's tones in sixteenths, an FM EP through the ping-pong
-voice(3, 0, "ARP", "FM EP", 36, [0, 30, 0])
+voice(3, 0, "ARP", "FM piano, sampled", 36, [0, 30, 0])
 def arp(chords)
   let out = []
   for c in chords as b
@@ -107,7 +107,7 @@ pattern.new
 pattern("CHORUS ARP", 64, arp([[62, 67, 71], [61, 64, 69], [61, 66, 69], [62, 66, 71]]))
 
 # ---- the lead: the chorus's tune, a SYNC LEAD; the second time a third higher at the end
-voice(4, 1, "LEAD", "SYNC LEAD", 46, [6, 18, 12])
+voice(4, 1, "LEAD", "Sync lead", 46, [6, 18, 12])
 let tune = [{s: 0, n: 74, l: 4}, {s: 4, n: 76, l: 2}, {s: 6, n: 78, l: 6}, {s: 12, n: 76, l: 4},
   {s: 16, n: 76, l: 4}, {s: 20, n: 78, l: 2}, {s: 22, n: 81, l: 6}, {s: 28, n: 78, l: 4},
   {s: 32, n: 78, l: 6}, {s: 38, n: 76, l: 2}, {s: 40, n: 73, l: 8},
@@ -118,7 +118,7 @@ end
 pattern("THE TUNE", 64, tune)
 
 # ---- a riser into each chorus
-voice(5, 1, "RISER", "RISER", 30, [0, 0, 40])
+voice(5, 1, "RISER", "Riser", 30, [0, 0, 40])
 pattern("RISE", 16, [{s: 0, n: 62, l: 16, v: 90}])
 
 # ---- the arrangement:     KIT BASS CHOIR ARP LEAD RISER

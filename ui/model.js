@@ -35,7 +35,7 @@ if (!BOOT.lines) {
   BOOT.set = (id, o) => { const l = line(id); if (l) { Object.assign(l, o); BOOT.version++; } return l; };
   BOOT.failed = () => BOOT.lines.filter(l => l.state === 'fail');
 }
-// bytes as a 1988 screen says them
+// bytes, said short
 M.bytesText = n => n >= 1 << 20 ? (n / (1 << 20)).toFixed(n >= 10 << 20 ? 0 : 1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : (n | 0) + ' BYTES';
 // The memory map (spec 13.2, stage 3's 24-bit bus): what the start-up screen's memory test counts. One place for the
 // sizes; the sample ROM and RAM are the chip budget's (section 22, M.BUDGET below: 16 MB of ROM, 2 MB of RAM, 8 MB

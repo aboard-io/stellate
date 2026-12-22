@@ -614,7 +614,7 @@ C.defs('design', [
     when: (c, a) => {
       const sound = String(a.sound || '');
       if (!has() || a.m < 0 || a.m >= 4 || (a.who !== undefined && a.m < 1) || (a.look !== undefined && a.m < 2)) return false;
-      if (sound.startsWith('PATCH:')) return a.m > 0 && band().presets().patches.some((/** @type {{name:string}} */ p) => p.name === sound.slice(6));
+      if (sound.startsWith('PATCH:')) return a.m > 0 && !!window.S88Library.named(band().presets().patches, sound.slice(6));
       return a.sound === undefined || /^[A-Z0-9]+:\S/.test(sound);
     },
     tip: 'A band member: its sound, its chair, its look, its level trim and its tone',
@@ -1004,9 +1004,9 @@ const genreOfSong = s => {
   g.cycles = [0, 1, 2].map(i => b.progBars(progs[Math.min(i, progs.length - 1)], meter).degs); g.cycleNames = [null, null, null];
   g.themes = tunes.map(l => l[0].text); g.drums = clone(beats[0].lanes);
   // its sounds, by preset where the song's tracks name one the machine has
-  const have = new Set(((L.presets && L.presets.patches) || []).map((/** @type {any} */ p) => p.name));
+  const have = (/** @type {string} */ n) => !!window.S88Library.named((L.presets && L.presets.patches) || [], n);
   g.sounds = (g.sounds || BLANK().sounds).slice();
-  for (let c = 1; c < 4; ++c) { const t = ch[c], nm = t >= 0 && tracks[t] && tracks[t].patch ? String(tracks[t].patch.name || '') : ''; if (nm && have.has(nm)) g.sounds[c] = 'PATCH:' + nm; }
+  for (let c = 1; c < 4; ++c) { const t = ch[c], nm = t >= 0 && tracks[t] && tracks[t].patch ? String(tracks[t].patch.name || '') : ''; if (nm && have(nm)) g.sounds[c] = 'PATCH:' + nm; }
   return /** @type {BandGenre} */ (g); };
 A.designGenreOfSong = genreOfSong;
 

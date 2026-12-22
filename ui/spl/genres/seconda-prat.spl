@@ -19,7 +19,7 @@ drums({})
 themes(["1.........1....1", "1...........1...", "6.551.1...3-13.."])
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:CELLO", "CELLO", 0, 11, 0)
+bass("PATCH:Cello, sampled", "CELLO", 0, 11, 0)
 chair3("FM6:PLUCK", "HARPSI", "KEYS", "STAB", 6, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -17, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

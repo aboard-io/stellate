@@ -1,9 +1,9 @@
-// STELLATE 85's sound and song, with no screen in it (docs/STELLATE-85.md). Three tracks: CHIP, FM and SPEECH. A sound is
-// eight digits 0..F, one a control, so a sound can be read out, typed and compared. This file turns digits into the
-// engine's own patches (CHIP, section 63; FM operators; the singer's RESON throat), a piece into a song the engine plays,
-// and a piece into three ordinary tracks (KEEP). ui/stellate-85.js is its page. Defines window.S88S85.
-//   a piece      { v: 1, name, bpm, tracks: [{ code, level 0..15, mute }] x 3, pats: [{ len, notes: [[chip], [fm], [speech]] }], chain: [pattern ...] }
-//   a note       { s: step, n: key, l: steps, a: 1 loud, h: 1 a hit (CHIP's noise), w: its syllable (SPEECH) }
+// STELLATE 85's sound and song, with no screen in it (docs/STELLATE-85.md). Four tracks: CHIP, FM, SPEECH and DRUMS. A sound is
+// eight digits 0..F, one a control (DRUMS: one a pad), so a sound can be read out, typed and compared. This file turns digits into the
+// engine's own patches (CHIP, section 63; FM operators; the singer's RESON throat; a kit of CHIP pads), a piece into a song the engine plays,
+// and a piece into four ordinary tracks (KEEP). ui/stellate-85.js is its page. Defines window.S88S85.
+//   a piece      { v: 1, name, bpm, tracks: [{ code, level 0..15, mute }] x 4, pats: [{ len, notes: [[chip], [fm], [speech], [drums]] }], chain: [pattern ...] }
+//   a note       { s: step, n: key (DRUMS: pad 0..7), l: steps, a: 1 loud, w: its syllable (SPEECH) }
 'use strict';
 (function (root) {
 const D = {};
@@ -55,15 +55,31 @@ const VOICES = [['ROBOT', 4], ['MAN', 1], ['WOMAN', 2], ['CHILD', 6], ['GIANT', 
 const TUNES = [['FLAT TALK', 8, 0, 0, 0], ['TALK', 9, 0, 0, 0], ['STEPPED', 1, 0, 0, 0], ['SLIDING', 1, 0, 60, 0], ['LONG SLIDE', 1, 0, 100, 0], ['SCOOP', 1, 50, 30, 0], ['DEEP SCOOP', 1, 100, 40, 0], ['SING', 1, 15, 40, 25], ['SING WIDE', 1, 20, 50, 50], ['OPERA', 1, 30, 60, 80], ['WAVER', 1, 0, 0, 100], ['STEPS, WAVER', 1, 0, 0, 40],
   ['OCTAVES', 1, 0, 0, 0, 1], ['FIFTHS', 1, 0, 0, 0, 2], ['CHOIR', 1, 15, 40, 25, 0], ['CROWD TALK', 9, 0, 0, 0, 0]];
 
+// DRUMS: eight pads of CHIP voices. A digit is one of four kinds and one of four lengths (ms). A kind: [name, key, tone (an
+// index in WAVES, or -1), its level, the noise's level, its ratio to the key, its colour (0 hiss, 1 metal), cents a tick, bursts]
+const fall = (from, n, by) => Array.from({ length: n }, (_, i) => Math.round(from * Math.exp(-i / by))).concat(0), slide = (n, by) => Array.from({ length: n }, (_, i) => -by * i);
+const PADS = [
+  ['KICK', [90, 160, 280, 480], [['THUD', 33, 3, 100, 0, 1, 0, fall(2600, 14, 2.5)], ['KNOCK', 36, 2, 90, 25, 8, 0, fall(3000, 10, 1.8)], ['BOOM', 29, 5, 100, 0, 1, 0, fall(3400, 24, 4)], ['CRUNCH', 33, 3, 100, 60, 4, 0, fall(2400, 14, 3)]]],
+  ['SNARE', [70, 120, 200, 340], [['CRACK', 54, 3, 80, 85, 4, 0, fall(900, 8, 2)], ['FIZZ', 60, -1, 0, 100, 3, 0, [0]], ['WOOD', 57, 2, 60, 65, 4, 0, fall(700, 6, 1.5)], ['STEEL', 60, 3, 60, 85, 5, 1, fall(500, 8, 2)]]],
+  ['CLAP', [90, 150, 240, 400], [['HANDS', 60, -1, 0, 100, 4, 0, [0], 3], ['TIGHT', 76, -1, 0, 100, 4, 0, [0], 2], ['CROWD', 60, -1, 0, 100, 3, 0, [0], 5], ['SNAP', 84, 2, 45, 85, 4, 0, fall(1200, 4, 1), 1]]],
+  ['HAT', [25, 45, 75, 120], [['TICK', 96, -1, 0, 100, 8, 0, [0]], ['TIN', 84, -1, 0, 100, 6, 1, [0]], ['SHAKE', 90, -1, 0, 100, 6, 0, [0], 2], ['BIT', 103, 1, 80, 30, 4, 0, [0, 700]]]],
+  ['OPEN HAT', [150, 260, 420, 700], [['TICK', 96, -1, 0, 100, 8, 0, [0]], ['TIN', 84, -1, 0, 100, 6, 1, [0]], ['SHAKE', 90, -1, 0, 100, 6, 0, [0], 3], ['BIT', 103, 1, 60, 60, 4, 0, [0, 700, 300, 1100]]]],
+  ['TOM', [130, 220, 360, 600], [['LOW', 41, 3, 100, 12, 8, 0, slide(30, 22)], ['MIDDLE', 48, 3, 100, 12, 8, 0, slide(30, 22)], ['HIGH', 55, 3, 100, 12, 8, 0, slide(30, 22)], ['SQUARE', 48, 2, 90, 0, 1, 0, slide(30, 40)]]],
+  ['CRASH', [500, 900, 1500, 2600], [['WASH', 72, -1, 0, 100, 4, 0, [0]], ['STEEL', 79, -1, 0, 100, 5, 1, [0]], ['SPLASH', 96, -1, 0, 100, 8, 0, [0], 2], ['ROCKET', 60, -1, 0, 100, 4, 0, [0].concat(slide(30, 60))]]],
+  ['BLIP', [40, 80, 160, 320], [['BLOCK', 84, 2, 100, 0, 1, 0, fall(500, 3, 1)], ['BELL', 80, 1, 100, 0, 1, 0, [0, 700]], ['LASER', 96, 2, 90, 0, 1, 0, slide(24, 200)], ['COIN', 83, 2, 100, 0, 1, 0, [0, 0, 0, 0, 500]]]],
+];
+D.PADS = PADS.map(p => p[0]);
+
 const amount = i => String(i);
 const named = list => i => list[i][0];
 const ms = v => v < 1000 ? Math.round(v) + ' ms' : (v / 1000).toFixed(1) + ' s';
 const ticks = list => i => ms(list[i] * 1000 / 60);
-/** the three tracks: their voices, keys, and the eight controls behind the eight digits */
+/** the four tracks: their voices, keys, and the eight controls behind the eight digits */
 D.TRACKS = [
   { id: 'chip', name: 'CHIP', voices: 4, lo: 24, hi: 95, controls: [['WAVE', named(WAVES)], ['WIDTH', named(WIDTHS)], ['ARP', named(ARPS)], ['MOVE', named(MOVES)], ['ATTACK', i => ms(MS[i])], ['DECAY', i => ms(FALL[i])], ['SUSTAIN', amount], ['RELEASE', i => ms(FALL[i])]] },
   { id: 'fm', name: 'FM', voices: 4, lo: 24, hi: 95, controls: [['RATIO', named(RATIOS)], ['DEPTH', amount], ['BITE', i => ms(FALL[i])], ['FEEDBACK', amount], ['ATTACK', i => ms(MS[i])], ['DECAY', i => ms(FALL[i])], ['SUSTAIN', amount], ['RELEASE', i => ms(FALL[i])]] },
   { id: 'speech', name: 'SPEECH', voices: 2, lo: 36, hi: 83, controls: [['VOICE', named(VOICES)], ['SIZE', i => Math.round(60 + 5.34 * i) + ' %'], ['SPEED', i => Math.round(60 + 10 * i) + ' %'], ['TUNE', named(TUNES)], ['BREATH', amount], ['GROWL', amount], ['BUZZ', amount], ['RELEASE', ticks(RELEASE)]] },
+  { id: 'drums', name: 'DRUMS', voices: 4, lo: 0, hi: 7, controls: PADS.map(([name, lens, kinds]) => [name, i => kinds[i >> 2][0] + ' ' + ms(lens[i & 3])]) },
 ];
 
 // ---------------------------------------------------------------- the sounds that come with it
@@ -71,6 +87,7 @@ D.SOUNDS = [
   [['LEAD', '14031873'], ['BASS', '200006A2'], ['CHORDS', '13001971'], ['MINOR ARP', '10A00992'], ['MAJOR ARP', '10900992'], ['PLUCK', '01000703'], ['ORGAN', '600020F2'], ['FLUTE', '500348C4'], ['BELL', '81000B08'], ['REED', '94022AA3'], ['MOUTH', 'B50239B3'], ['BUZZ BASS', 'D0000983'], ['LASER', '200B0702'], ['DRUM', '300A0602'], ['SIREN', '24053AA6'], ['GAME', '27C00813'], ['SHIMMER', 'A5106BA9'], ['METAL', 'F0000704']],
   [['BASS', '06502954'], ['ELECTRIC KEYS', 'A4702B46'], ['BELL', 'C7D01D0C'], ['BRASS', '08C46AA5'], ['CLAV', '27404803'], ['MALLET', '35300A06'], ['ORGAN', '93F000F4'], ['GLASS PAD', 'B5E0AEBC'], ['SOLID BASS', 'D7612A73'], ['LEAD', '15E646C6'], ['GONG', 'FAE22F0E'], ['KICK', '0B000500'], ['WOOD', '54100602'], ['GROWL', 'E9C839A5'], ['HARP', '92601C09']],
   [['ROBOT', '08400084'], ['ANNOUNCER', '18810003'], ['TALKER', '27810003'], ['SINGER', '27470005'], ['GIANT', '4F200233'], ['MOUSE', '50820002'], ['WHISPER', '6881F004'], ['GHOST', 'C9378007'], ['MONK', '8B240126'], ['GOBLIN', 'B2814843'], ['OPERA', 'D8490007'], ['BEAST', 'FE210C65'], ['OCTAVE ROBOT', '084C0084'], ['CHOIR', '274E0008'], ['ALARM', '34A60042']],
+  [['PLAIN KIT', '11111111'], ['BIG KIT', '3B2222A1'], ['SMALL KIT', '04400404'], ['TIN KIT', '58455559'], ['BIT KIT', '490CC0DE'], ['CRUNCH', 'DD95552E'], ['DEEP', '9A11069D'], ['PAPER', '05489488'], ['WOOD SHOP', '4849980B'], ['ARCADE', '6E4DDEDD'], ['CROWD', '229116A5'], ['SPACE', 'BF7A6BFB']],
 ].map(list => list.map(([name, code]) => ({ name, code: code.replace(/ /g, '') })));
 D.isCode = c => /^[0-9A-F]{8}$/.test(c);
 D.digits = code => [...(D.isCode(code) ? code : '00000000')].map(c => HEX.indexOf(c));
@@ -85,8 +102,8 @@ const table = ([, list, n = 1, loop = 0]) => { const v = held(list, n); return m
 // the singer's 4-bit volume: full while the key is down, then off, a value a tick
 const letGo = r => { const off = RELEASE[r], v = [15]; for (let i = 1; i <= off; ++i) v.push(Math.round(15 * (1 - i / (off + 1)))); v.push(0); return macro(v, -1, 0); };
 // an operator's level: at most twelve steps down to where it holds (section 64's points, each held, then dropped)
-function steps(a, d, s, r) {
-  const n = 11, top = 100, floor = Math.max(1, s), pts = [[a, top, 0]];
+function steps(a, d, s, r, n = 11) {
+  const top = 100, floor = Math.max(1, s), pts = [[a, top, 0]];
   for (let i = 1; i <= n; ++i) pts.push([d / n, i === n ? s : Math.round(1000 * top * Math.pow(floor / top, i / n)) / 1000, -100]);
   return { a, d, s, r, pts, sus: n, ls: -1, le: -1, loop: 'NONE', inv: 0 };
 }
@@ -98,11 +115,20 @@ function chipPatch(q, name) {
     vol: { v: [] }, duty: table(duty), noise: { v: [] }, pitch: Object.assign(macro(MOVES[q[3]][1], MOVES[q[3]][2]), { mode: 1 }), arp: ARPS[q[2]][1].length ? table(ARPS[q[2]]) : { v: [] } };
   if (q[0] === 15) chip.noise = { v: [2] };
   if (voice === 5) chip.duty = macro(held([0, 1, 2, 3].map(x => w[1][x % w[1].length] & 3), w[2] || 1), w[3] == null ? 0 : -1);
-  // a note is a TONE (velocity 127: operator A) or a HIT (velocity 1: the noise, operator B, with a fall of its own)
   return m.patch({ ...BASE, name, algo: 11, rate: 1, level: 90, gain: D.TRIM.chip[q[0]], chip,
-    ops: [m.op({ type: 'OSC', wave: 0, ratio: R(1), level: 100, vel: 100, env: steps(MS[q[4]], FALL[q[5]], sus, FALL[q[7]]) }), m.op({ type: 'OSC', wave: 0, ratio: R(1), level: 100, vel: 0, env: steps(0, 170, 0, 40) })],
-    mod: [m.route({ src: 5, dst: 'OP B LEVEL', amt: -100 })] });
+    ops: [m.op({ type: 'OSC', wave: 0, ratio: R(1), level: 100, vel: 0, env: steps(MS[q[4]], FALL[q[5]], sus, FALL[q[7]]) })] });
 }
+/** pad k of a kit: a tone, a noise, or both, that falls and is gone; the two hats cut each other off */
+function padPatch(k, digit) {
+  const m = M(), [pad, lens, kinds] = PADS[k], kind = digit >> 2, [name, note, tone, tl, nl, ratio, metal, cents, bursts = 1] = kinds[kind], d = lens[digit & 3], [, voice, w, waves] = WAVES[Math.max(0, tone)];
+  const env = len => { const e = steps(0, len, 0, 30, bursts > 1 ? 7 : 11); for (let i = 1; i < bursts; ++i) e.pts.unshift([0, 100, 0], [10, 10, 0]); e.sus = e.pts.length - 1; return e; };
+  const chip = { rate: 1, sync: 6, clock: 1, mix: 0, blep: 0, voice: [voice, 4, 0, 0], buzz: 0, ratio: 1, sq: 50, semi: 0, wram: waves || [levels(t => Math.sin(2 * Math.PI * t))],
+    vol: { v: [] }, duty: { v: [w] }, noise: metal ? { v: [2] } : { v: [] }, pitch: Object.assign(macro(cents), { mode: 1 }), arp: { v: [] } };
+  return m.patch({ ...BASE, name: pad + ' ' + name, note, choke: k === 3 || k === 4 ? 1 : 0, algo: 11, rate: 1, level: Math.min(127, Math.round(90 * Math.pow(10, D.TRIM.drums[k][kind] / 20))), chip, // (a pad's own level: the engine takes a patch's gain for a whole track only)
+    ops: [m.op(tl ? { type: 'OSC', wave: 0, ratio: R(1), level: tl, vel: 0, env: env(d) } : { type: 'OFF' }), m.op(nl ? { type: 'OSC', wave: 0, ratio: R(ratio), level: nl, vel: 0, env: env(tl ? d * 0.7 : d) } : { type: 'OFF' })] });
+}
+/** a kit's eight patches */
+D.kit = code => D.digits(code).map((v, k) => padPatch(k, v));
 function fmPatch(q, name) {
   const m = M(), [, c1, m1, c2, m2, stack] = RATIOS[q[0]], sus = Math.round(q[6] / 15 * 100), d = DEPTH[q[1]], bite = FALL[q[2]];
   const carrier = steps(MS[q[4]], FALL[q[5]], sus, FALL[q[7]]), mod = steps(0, bite, 25, FALL[q[7]]);
@@ -123,12 +149,13 @@ function speechPatch(q, name) {
 }
 // the loudness of each wave, ratio and voice, evened (dB; measured with a K-weighted meter on a held note)
 D.TRIM = { chip: [-5.2, -7.4, -8.5, -4, -4.1, -5.2, -2.6, -3.2, -3, -4.3, -4.3, -2.6, -6, -1.8, -10, -5.1], fm: [-2.2, -6.5, -5.4, -5.7, -4.7, -6.4, -6.7, -6.5, -5.5, -5.1, -5.9, -7.7, -6.4, -6.1, -4.1, -6.2],
-  speech: [-10.1, -7.7, -6.8, -7.8, -6.2, -10.7, 0, -8.2, -7.8, -8.1, -7.2, -8.2, -7.3, -9, -10.7, -9.3] };
+  speech: [-10.1, -7.7, -6.8, -7.8, -6.2, -10.7, 0, -8.2, -7.8, -8.1, -7.2, -8.2, -7.3, -9, -10.7, -9.3],
+  drums: [[3, 0.8, 3.2, -1.8], [-3.7, -0.5, -2.4, -3.7], [-1.1, -1, -1.1, -3.7], [-5.7, -5.7, -6, -7], [-7.1, -8.6, -7.1, -10.1], [0.3, 0.2, 0, 0], [-4.1, -6.4, -4.2, -4.5], [-3.3, -6.7, -3.3, -3.5]] }; // (DRUMS: by peak, each pad at its place in a kit)
 D.patch = (t, code, name) => [chipPatch, fmPatch, speechPatch][t](D.digits(code), String(name || D.soundName(t, code) || code).slice(0, 24));
 
 // ---------------------------------------------------------------- a piece
-D.blankPattern = (len = 16) => ({ len, notes: [[], [], []] });
-D.blank = () => ({ v: 1, name: 'NEW PIECE', bpm: 120, tracks: [0, 1, 2].map(t => ({ code: D.SOUNDS[t][0].code, level: 12, mute: 0 })), pats: [D.blankPattern()], chain: [0] });
+D.blankPattern = (len = 16) => ({ len, notes: [[], [], [], []] });
+D.blank = () => ({ v: 1, name: 'NEW PIECE', bpm: 120, tracks: [0, 1, 2, 3].map(t => ({ code: D.SOUNDS[t][0].code, level: 12, mute: 0 })), pats: [D.blankPattern()], chain: [0] });
 const whole = (v, lo, hi, def) => Number.isFinite(+v) && v !== null && v !== '' ? clamp(Math.round(+v), lo, hi) : def;
 /** any object made a whole piece: what a song or a script holds may be older, or wrong */
 D.clean = x => {
@@ -137,7 +164,10 @@ D.clean = x => {
   p.tracks = p.tracks.map((d, t) => { const q = (x.tracks || [])[t] || {}; return { code: D.codeOf(t, q.code), level: whole(q.level, 0, 15, 12), mute: q.mute ? 1 : 0 }; });
   const pats = (Array.isArray(x.pats) ? x.pats : []).slice(0, D.MAX_PATS).map(q => {
     const len = D.LENS.includes(+(q && q.len)) ? +q.len : 16, out = D.blankPattern(len);
-    out.notes = [0, 1, 2].map(t => D.fit(t, (Array.isArray(q && q.notes && q.notes[t]) ? q.notes[t] : []).filter(n => n && typeof n === 'object'), len));
+    const all = [0, 1, 2, 3].map(t => (Array.isArray(q && q.notes && q.notes[t]) ? q.notes[t] : []).filter(n => n && typeof n === 'object'));
+    // (a piece from before DRUMS had its hits, h, on CHIP: a kick, a snare, a crash or a hat, by the key)
+    all[3] = all[3].concat(all[0].filter(n => n.h).map(n => ({ ...n, n: n.n < 50 ? 0 : n.n < 75 ? 1 : n.n < 90 ? 6 : 3 }))); all[0] = all[0].filter(n => !n.h);
+    out.notes = all.map((list, t) => D.fit(t, list, len));
     return out; });
   if (pats.length) p.pats = pats;
   const chain = (Array.isArray(x.chain) ? x.chain : []).map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < p.pats.length).slice(0, D.MAX_CHAIN);
@@ -149,7 +179,7 @@ D.fit = (t, notes, len) => {
   const T = D.TRACKS[t], out = [];
   for (const q of notes) {
     const s = whole(q.s, 0, 255, -1), n = whole(q.n, 0, 127, -1); if (s < 0 || s >= len || n < T.lo || n > T.hi) continue;
-    const o = { s, n, l: clamp(whole(q.l, 1, 256, 1), 1, len - s) }; if (q.a) o.a = 1; if (t === 0 && q.h) o.h = 1;
+    const o = { s, n, l: t === 3 ? 1 : clamp(whole(q.l, 1, 256, 1), 1, len - s) }; if (q.a) o.a = 1;
     if (t === 2 && typeof q.w === 'string' && q.w.trim()) o.w = q.w.trim().slice(0, 24);
     if (D.room(t, out, o)) out.push(o);
   }
@@ -183,19 +213,19 @@ D.tokens = text => String(text || '').trim().split(/\s+/).filter(Boolean).flatMa
 // ---------------------------------------------------------------- the engine's song
 const VOLUME = i => i ? Math.round(100 * Math.pow(10, -(15 - i) * 1.5 / 20)) : 0; // (16 steps, a decibel and a half each)
 D.volumeOf = VOLUME;
-const engineNote = (t, q) => { const o = { s: q.s, n: q.n, l: q.l, v: t === 0 ? (q.h ? 1 : 127) : 100 }; if (q.a) o.a = 1; if (t === 2) o.w = q.w || (undefined); if (o.w === undefined) delete o.w; return M().note(o); };
-/** the piece's three as ordinary tracks, at place `base` of a song: every pattern, the 8-bit converter */
+const engineNote = (t, q) => M().note(Object.assign({ s: q.s, n: q.n, l: q.l, v: 100 }, q.a ? { a: 1 } : {}, t === 2 && q.w ? { w: q.w } : {}));
+/** the piece's four as ordinary tracks, at place `base` of a song: every pattern, the 8-bit converter */
 D.tracks = (p, E, base = 0) => D.TRACKS.map((T, t) => {
-  const m = M(), x = p.tracks[t], tr = m.newTrack(base + t, { name: T.name + ' 85', mode: 0, patch: D.patch(t, x.code), follow: 'OFF' });
-  tr.dac = '8-BIT'; tr.level = VOLUME(x.level); tr.mute = x.mute ? 1 : 0; tr.pan = 0; tr.sends = [0, 0, 0]; tr.inserts = []; tr.color = ['CYAN', 'AMBER', 'RED'][t]; tr.cur = 0;
+  const m = M(), x = p.tracks[t], tr = m.newTrack(base + t, { name: T.name + ' 85', follow: 'OFF', ...(t === 3 ? { mode: 3, kit: D.kit(x.code) } : { mode: 0, patch: D.patch(t, x.code) }) });
+  tr.dac = '8-BIT'; tr.level = VOLUME(x.level); tr.mute = x.mute ? 1 : 0; tr.pan = 0; tr.sends = [0, 0, 0]; tr.inserts = []; tr.color = ['SKY', 'YELLOW', 'PINK', 'GREEN'][t]; tr.cur = 0;
   if (t === 2) tr.lang = 'EN';
   tr.patterns = p.pats.map((q, i) => { const o = m.newPattern(D.letter(i), q.len); o.notes = q.notes[t].map(n => engineNote(t, n)); return E ? E.pattern3(o) : o; });
   return tr;
 });
 /** the piece alone, a scene a pattern and a section a place in the chain */
 D.song = (p, E, only) => {
-  const m = M(), g = m.initSong(3), pats = p.pats;
-  const scene = (i, k) => ({ id: 's' + (k + 1), name: 'PATTERN ' + D.letter(i), color: 't' + (i % 8), pats: [i, i, i] });
+  const m = M(), g = m.initSong(4), pats = p.pats;
+  const scene = (i, k) => ({ id: 's' + (k + 1), name: 'PATTERN ' + D.letter(i), color: 't' + (i % 8), pats: [i, i, i, i] });
   const scenes = pats.map((_, i) => scene(i, i)), chain = only == null ? p.chain : [only];
   return Object.assign(g, { name: p.name, bpm: p.bpm, swing: 50, scale: 'CHROMATIC', fx: g.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 })), tracks: D.tracks(p, E), scenes, curScene: chain[0],
     sections: chain.map(i => ({ scene: 's' + (i + 1), bars: pats[i].len / 16, repeat: 1 })), master: 85,
@@ -203,12 +233,12 @@ D.song = (p, E, only) => {
 };
 /** a new main song of it */
 D.newSong = (p, E) => { const g = D.song(p, E); g.id = M().newId(); return g; };
-/** ops that add its tracks to the open song (one undo step), or { error }. The scene shown plays pattern `at`; the others leave the three silent */
+/** ops that add its tracks to the open song (one undo step), or { error }. The scene shown plays pattern `at`; the others leave them silent */
 D.keep = (p, song, O, E, at = 0) => {
   const max = M().MAX_TRACKS || 8, n = song.tracks.length;
-  if (n + 3 > max) return { full: true, error: 'It needs three free tracks. Your song has ' + (max - n) + '.' };
+  if (n + 4 > max) return { full: true, error: 'It needs four free tracks. Your song has ' + (max - n) + '.' };
   const ops = D.tracks(p, E, n).map((tr, k) => { tr.cur = at; tr.midiCh = Math.min(16, n + k + 1); return O.insert(['tracks'], n + k, tr); });
-  song.scenes.forEach((sc, k) => { const on = k === (song.curScene || 0) ? at : -1; ops.push(O.set(['scenes', k, 'pats'], Array.from({ length: n }, (_, t) => sc.pats[t] ?? -1).concat([on, on, on]))); });
+  song.scenes.forEach((sc, k) => { const on = k === (song.curScene || 0) ? at : -1; ops.push(O.set(['scenes', k, 'pats'], Array.from({ length: n }, (_, t) => sc.pats[t] ?? -1).concat([on, on, on, on]))); });
   return { ops };
 };
 

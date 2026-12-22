@@ -20,7 +20,7 @@ themes(["1..4...6..4.....", "5..2......2.3...", "555.54...52--3.."])
 
 drummer("DRUM:DRUM KIT", "STD", -9, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", 0, 0)
+chair3("PATCH:Layered grand, sampled", "CONCERT GRAND", "KEYS", "STAB", 0, 0)
 lead("FM6:TRUMPET", "TRUMPET", "HORN", "VARY", "NONE", 5, 0)
 colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)

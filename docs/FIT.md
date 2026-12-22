@@ -469,6 +469,17 @@ What it cannot judge, and was set by hand after looking: `HISS` on the harmonica
 recordings' noise is the room's), `EVEN` (a keyboard's slope in level, which one filter for all keys cannot level),
 `GROW` on the harmonium (its onset). The results are in `docs/WIND.md` 11 to 15.
 
+## 10. The second score, and listening
+
+The losses above measure mostly the harmonics. `tools/model_lab/hearing_score.py` scores the whole sound as an ear might: tone, attack,
+each partial's course, noise, unsteadiness, release, level, pitch, joins between notes and modulation, each on its own,
+beside the distance between two real takes. Run it before and after a fit, and read the terms:
+
+    build/work/py tools/model_lab/hearing_score.py rank trombone
+
+Its weights are guesses until enough people's choices move them. `node tools/listen.mjs` collects those choices.
+Both are in [Listening tests](LISTENING-TESTS.md), with every instrument ranked.
+
 ## Sources
 
 - N. Hansen, "The CMA Evolution Strategy: A Tutorial", arXiv:1604.00772, 2016. The search.

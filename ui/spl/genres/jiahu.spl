@@ -18,7 +18,7 @@ drums({})
 themes(themes_ragtime())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, -14, 0)
+bass("PATCH:Swelling string drone", "DRONE STRING", 0, -14, 0)
 chair3("FM6:FLUTE", "SHAKU", "HORN", "LINE", -34, 0)
 lead("FM6:FLUTE", "SHAKU", "HORN", "AABB", "NONE", -27, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

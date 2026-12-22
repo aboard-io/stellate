@@ -3,7 +3,7 @@ let study = {
   name: "SARABANDE", family: "BAROQUE DANCE", title: "Sarabande, English Suite No. 2", author: "J. S. Bach",
   edition: "BWV 807, Bach-Gesellschaft 45.1, ed. Naumann, Leipzig 1895, pp. 16–29",
   url: "https://imslp.org/wiki/English_Suite_No.2,_BWV_807_(Bach,_Johann_Sebastian)",
-  year: 1895, place: "Leipzig", key: 9, mode: "AEO", meter: "34", bpm: 58, instrument: "HARPSICHORD",
+  year: 1895, place: "Leipzig", key: 9, mode: "AEO", meter: "34", bpm: 58, instrument: "Harpsichord, sampled",
   accents: [1, 6, 0], room: 30, related: "MINUET",
   listen: "Listen to beat two in the first bar. E and F rub together. E moves down to D while F stays.",
   cue: 56, returnCue: "Listen for the return to A minor at the end of the second strain. The last chord lasts two beats.",

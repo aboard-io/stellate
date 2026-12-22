@@ -1,0 +1,831 @@
+{
+ "about": "The `genres` library holds the words that a genre is written in: its tempo and key, its chords, the bar of the drummer, three themes, and the players. The band then writes songs from it.",
+ "intro": "Start with `genre`, which opens a blank one, and say the rest in any order after it. Every function works on the genre that is open on the page GENRE DESIGN. To hear the result, run `design.genre.make`, which writes a song from the genre.\n\nA genre has four players. Player 0 is the drummer, 1 the bass, 2 the keys and 3 the lead.",
+ "guide": [
+  "genres",
+  "generative",
+  "spl"
+ ],
+ "functions": {
+  "genre": {
+   "about": "Opens a new genre with nothing in the bar of the drummer.",
+   "params": {
+    "name": "(string) The name, 24 characters at most. It is kept in capitals.",
+    "family": "(string) The family it belongs to. With an empty string it has a family of its own."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.name REFUSED: OPEN A GENRE FIRST, when the name is empty",
+   "example": "use \"genres\"\ngenre(\"BACK ROOM\", \"HOUSE\")\ntempo(122, 10)\nlane(\"K\", four())\ndesign.genre.make\nsay song.name",
+   "see": [
+    "fromsong",
+    "tempo",
+    "design.genre.make"
+   ]
+  },
+  "tradition": {
+   "about": "Names the group of music under which the catalogue lists the genre.",
+   "params": {
+    "group": "(string) The group, such as `\"JAZZ\"`. An empty string removes it."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ntradition(\"HOUSE\")",
+   "see": [
+    "genre",
+    "tags"
+   ]
+  },
+  "tempo": {
+   "about": "Sets the tempo and the swing.",
+   "params": {
+    "bpm": "(number) Beats a minute. It is held between 40 and 240.",
+    "swing": "(number) How late the steps between the beats come, from 0 for straight to 90."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ntempo(124, 0)\ndesign.genre.make\nsay song.bpm",
+   "see": [
+    "tempos",
+    "meter"
+   ]
+  },
+  "motion_insert": {
+   "about": "Puts an insert effect on a player and lets its mix follow the filter sweep or the level of the part.",
+   "params": {
+    "m": "(number) The player, from 0 to 3.",
+    "device": "(string) The type of a built-in insert, such as `\"DIODE CLIP\"`. With `\"OFF\"` it is removed.",
+    "low": "(number) The mix when the part is closed or soft, from 0 to 100.",
+    "high": "(number) The mix when it is open or loud, from 0 to 100. A lower number here than in `low` fades the effect out."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.motion REFUSED: CHOOSE A MEMBER FROM 0 TO 3, A BUILT-IN INSERT AND TWO MIX AMOUNTS FROM 0 TO 100",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nmotion_insert(3, \"DIODE CLIP\", 5, 16)",
+   "see": [
+    "colour",
+    "design.genre.motion"
+   ]
+  },
+  "dice_score": {
+   "about": "Lets the genre play a printed dice game of 1793 in place of its own writing.",
+   "params": {
+    "id": "(string) The name of the score, such as `\"waltz-1793\"`."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.score REFUSED: CHOOSE A SCORE FROM THE SCORES FOLDER",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nmeter(\"3/4\")\ndice_score(\"waltz-1793\")",
+   "see": [
+    "design.genre.score",
+    "scores"
+   ]
+  },
+  "temperament": {
+   "about": "Sets the tuning of the songs by its name.",
+   "params": {
+    "name": "(string) The name of a tuning preset, such as `\"MEANTONE\"` or `\"PYTHAGOREAN\"`."
+   },
+   "returns": "`none`",
+   "errors": "DESIGN.GENRE.TUNING: VALUE IS \"X\", NOT INT, for a name that is not known",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ntemperament(\"MEANTONE\")",
+   "see": [
+    "key",
+    "tunings"
+   ]
+  },
+  "practice": {
+   "about": "Says how the players share the space between them.",
+   "params": {
+    "name": "(string) `\"AUTO\"` for the usual parts, `\"DRONE\"` for a lowest part that holds the home note, `\"RESPONSE\"` for lead and keys in turns, `\"INTERLOCK\"` for eighth notes divided between the two, or `\"FLEXIBLE\"` for players who lean round the beat together."
+   },
+   "returns": "`none`",
+   "errors": "DESIGN.GENRE.PRACTICE: VALUE IS \"X\", NOT INT, for a name that is not known",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\npractice(\"DRONE\")",
+   "see": [
+    "rules",
+    "design.genre.practice"
+   ]
+  },
+  "meter": {
+   "about": "Sets the meter. Say it before the drums and the themes, since they are cut to its length.",
+   "params": {
+    "m": "(string) `\"2/4\"`, `\"3/4\"`, `\"4/4\"`, `\"5/4\"`, `\"3/8\"`, `\"5/8\"`, `\"6/8\"`, `\"7/8\"`, `\"9/8\"` or `\"12/8\"`."
+   },
+   "returns": "`none`",
+   "errors": "DESIGN.GENRE.PICK: VALUE IS \"X\", NOT INT, for a meter that is not there",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nmeter(\"5/4\")\nlane(\"K\", \"x.........x.........\")\ndesign.genre.make\nsay song.tracks[0].patterns[0].len",
+   "see": [
+    "tempo",
+    "themes"
+   ]
+  },
+  "key": {
+   "about": "Sets the key, the mode of the chords and the scale of the themes.",
+   "params": {
+    "note": "(string) The home note, `\"C\"` to `\"B\"`, with sharps such as `\"C#\"`.",
+    "mode": "(string) The mode of the chords, such as `\"ION\"` for major, `\"AEO\"` for minor, or `\"DOR\"`, `\"PHR\"`, `\"LYD\"`, `\"MIX\"` and `\"HAR\"`.",
+    "scale": "(string) The scale of the themes: one of the modes, or `\"PENT\"` or `\"BLUES\"`."
+   },
+   "returns": "`none`",
+   "errors": "DESIGN.GENRE.PICK: VALUE IS \"X\", NOT INT, for a name that is not known",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nkey(\"A\", \"AEO\", \"BLUES\")\ndesign.genre.make\nsay song.key",
+   "see": [
+    "harmony",
+    "verse",
+    "themes"
+   ]
+  },
+  "harmony": {
+   "about": "Says how rich the chords are and how the themes move with them.",
+   "params": {
+    "chords": "(string) `\"PLAIN\"`, `\"SEVENS\"`, `\"NINE\"`, `\"DOM7\"` or `\"JAZZ\"`.",
+    "follow": "(string) `\"DEG\"` moves the themes by degrees of the scale, `\"SEMI\"` by semitones, and `\"NONE\"` leaves them where they are."
+   },
+   "returns": "`none`",
+   "errors": "DESIGN.GENRE.PICK: VALUE IS \"X\", NOT INT, for a name that is not known",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nverse(\"II V I I\")\nharmony(\"SEVENS\", \"DEG\")\ndesign.genre.make\nsay song.progs[0].chords[0]",
+   "see": [
+    "key",
+    "changes"
+   ]
+  },
+  "form": {
+   "about": "Sets the plan of a song and the length of a full section.",
+   "params": {
+    "plan": "(string) `\"SONG\"`, `\"DANCE\"`, `\"HEAD\"`, `\"BLUES\"`, `\"DUB\"` or `\"ARC\"`.",
+    "bars": "(number) 8, 12 or 16."
+   },
+   "returns": "`none`",
+   "errors": "DESIGN.GENRE.PICK: VALUE IS \"10 BARS\", NOT INT, for another length",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nform(\"DANCE\", 16)\ndesign.genre.make\nfor sc in slice(song.scenes, 0, 4)\n  say sc.name\nend",
+   "see": [
+    "section",
+    "songlength"
+   ]
+  },
+  "changes": {
+   "about": "Sets the chords of a kind of section.",
+   "params": {
+    "c": "(number) The section: 0 verse, 1 chorus, 2 bridge.",
+    "x": "(string) The chords, or a map with `name` and `chords` from `named` or `cycle`. As text they are numerals of the mode with spaces between them, a bar each, 16 at most."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.chords REFUSED for text that is not numerals",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nchanges(0, \"I VI IV V\")\nchanges(1, named(\"LIFT\", \"IV V I VI\"))",
+   "see": [
+    "verse",
+    "named",
+    "grooves:cycle"
+   ]
+  },
+  "named": {
+   "about": "Returns chords with a name of their own.",
+   "params": {
+    "name": "(string) The name.",
+    "chords": "(string) The chords, numerals with spaces between them."
+   },
+   "returns": "a map for `verse`, `chorus`, `bridge` or `changes`",
+   "example": "use \"genres\"\nlet blues = named(\"TWELVE\", \"I I I I IV IV I I V IV I I\")\nsay blues\nverse(blues)",
+   "see": [
+    "verse",
+    "grooves:cycle"
+   ]
+  },
+  "verse": {
+   "about": "Sets the chords of the verse.",
+   "params": {
+    "x": "(string) The chords, or a map with `name` and `chords` from `named` or `cycle`. As text they are numerals of the mode with spaces between them, a bar each, 16 at most."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.chords REFUSED for text that is not numerals",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nverse(\"I VI IV V\")\ndesign.genre.make\nsay song.progs[0].chords[1]",
+   "see": [
+    "chorus",
+    "bridge",
+    "prog"
+   ]
+  },
+  "chorus": {
+   "about": "Sets the chords of the chorus.",
+   "params": {
+    "x": "(string) The chords, or a map with `name` and `chords` from `named` or `cycle`. As text they are numerals of the mode with spaces between them, a bar each, 16 at most."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.chords REFUSED for text that is not numerals",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nverse(\"I I IV IV\")\nchorus(\"IV V I VI\")",
+   "see": [
+    "verse",
+    "bridge"
+   ]
+  },
+  "bridge": {
+   "about": "Sets the chords of the bridge.",
+   "params": {
+    "x": "(string) The chords, or a map with `name` and `chords` from `named` or `cycle`. As text they are numerals of the mode with spaces between them, a bar each, 16 at most."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.chords REFUSED for text that is not numerals",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nbridge(\"VI III IV V\")",
+   "see": [
+    "verse",
+    "chorus"
+   ]
+  },
+  "drums": {
+   "about": "Writes the whole bar of the drummer. The drums that were there are removed.",
+   "params": {
+    "lanes": "(map) A line for each drum by its letter: K kick, S snare, C clap, H hat, O open hat, T tom, R rim, B bell. `x` is a hit, `X` an accent and a dot a rest."
+   },
+   "returns": "`none`",
+   "notes": "A letter that is not a drum is left out with no error.",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ndrums({K: four(), C: backbeat(), H: offbeats()})\ndesign.genre.make",
+   "see": [
+    "lane",
+    "four",
+    "drumbar"
+   ]
+  },
+  "lane": {
+   "about": "Writes one drum of the bar and leaves the others alone.",
+   "params": {
+    "letter": "(string) The letter of the drum, one of K, S, C, H, O, T, R and B.",
+    "line": "(string) The bar as text: `x` is a hit, `X` an accent and a dot a rest. An empty string removes the drum."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.lane REFUSED for another letter or another character",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nlane(\"K\", \"x...x...x...x...\")\nlane(\"S\", \"....x.......x...\")\nlane(\"H\", \"..x...x...x...x.\")",
+   "see": [
+    "drums",
+    "spread"
+   ]
+  },
+  "four": {
+   "params": {},
+   "returns": "a string of 16 characters",
+   "about": "Returns a hit on each of the four beats.",
+   "example": "use \"genres\"\nsay four()\ngenre(\"MINE\", \"\")\nlane(\"K\", four())",
+   "see": [
+    "backbeat",
+    "eighths",
+    "lane"
+   ]
+  },
+  "backbeat": {
+   "params": {},
+   "returns": "a string of 16 characters",
+   "about": "Returns a hit on beats 2 and 4.",
+   "example": "use \"genres\"\nsay backbeat()\ngenre(\"MINE\", \"\")\nlane(\"S\", backbeat())",
+   "see": [
+    "four",
+    "lane"
+   ]
+  },
+  "offbeats": {
+   "params": {},
+   "returns": "a string of 16 characters",
+   "about": "Returns a hit halfway between the beats.",
+   "example": "use \"genres\"\nsay offbeats()\ngenre(\"MINE\", \"\")\nlane(\"O\", offbeats())",
+   "see": [
+    "four",
+    "eighths"
+   ]
+  },
+  "eighths": {
+   "params": {},
+   "returns": "a string of 16 characters",
+   "about": "Returns a hit on every eighth note.",
+   "example": "use \"genres\"\nsay eighths()\ngenre(\"MINE\", \"\")\nlane(\"H\", eighths())",
+   "see": [
+    "sixteenths",
+    "offbeats"
+   ]
+  },
+  "sixteenths": {
+   "params": {},
+   "returns": "a string of 16 characters",
+   "about": "Returns a hit on every step.",
+   "example": "use \"genres\"\nsay sixteenths()\ngenre(\"MINE\", \"\")\nlane(\"H\", sixteenths())",
+   "see": [
+    "eighths",
+    "spread"
+   ]
+  },
+  "spread": {
+   "about": "Returns a line with its hits spread as evenly as the steps allow.",
+   "params": {
+    "n": "(number) How many hits.",
+    "steps": "(number) How many steps.",
+    "rot": "(number) How many steps to turn it by, 0 for none."
+   },
+   "returns": "a string",
+   "example": "use \"genres\"\nsay spread(5, 16, 0)\nsay spread(3, 8, 1)\ngenre(\"MINE\", \"\")\nlane(\"R\", spread(5, 16, 0))",
+   "see": [
+    "euclid:picture",
+    "lane"
+   ]
+  },
+  "themes": {
+   "about": "Writes the three themes at once.",
+   "params": {
+    "three": "(list) The themes of the bass, the keys and the lead, each a string as `tune` takes it."
+   },
+   "returns": "`none`",
+   "notes": "A character that a theme does not know is left out with no error.",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nthemes([\"1...5...1...5...\", \"..5...5...5...5.\", \"5-4-3---2-1-----\"])\ndesign.genre.make",
+   "see": [
+    "bassline",
+    "comp",
+    "tune",
+    "grooves:themes_house"
+   ]
+  },
+  "bassline": {
+   "about": "Writes the theme of the bass.",
+   "params": {
+    "line": "(string) The theme, a character for each step: 1 to 9 for a degree of the scale, `a`, `b` and `c` for the three below 1, a dot for a rest, and `-` to hold the note before. It lasts one bar or two."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nkey(\"A\", \"AEO\", \"AEO\")\nbassline(\"1..1..5.7..5.1..\")",
+   "see": [
+    "comp",
+    "tune",
+    "bass"
+   ]
+  },
+  "comp": {
+   "about": "Writes the theme of the keys.",
+   "params": {
+    "line": "(string) The theme, a character for each step: 1 to 9 for a degree of the scale, `a`, `b` and `c` for the three below 1, a dot for a rest, and `-` to hold the note before. It lasts one bar or two."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ncomp(\"..5...5...5..5..\")",
+   "see": [
+    "bassline",
+    "keyplayer"
+   ]
+  },
+  "tune": {
+   "about": "Writes the theme of the lead.",
+   "params": {
+    "line": "(string) The theme, a character for each step: 1 to 9 for a degree of the scale, `a`, `b` and `c` for the three below 1, a dot for a rest, and `-` to hold the note before. It lasts one bar or two."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ntune(\"5-4-3---2-1-----\")",
+   "see": [
+    "bassline",
+    "lead",
+    "theme"
+   ]
+  },
+  "drummer": {
+   "about": "Sets the sound of the drummer and the character of the kit.",
+   "params": {
+    "sound": "(string) The sound, such as `\"DRUM:DRUM KIT\"`.",
+    "kit": "(string) `\"10\"`, `\"TIGHT\"`, `\"DEEP\"`, `\"80\"`, `\"STD\"` or `\"PERC\"`.",
+    "level": "(number) The level, in half decibels above or below the usual one, from -60 to 60.",
+    "tone": "(number) A low-pass filter on the sound, from 0 for open to 3 for dark."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.member REFUSED for text that is not a sound. DESIGN.GENRE.PICK: VALUE IS \"X\", NOT INT, for a kit that is not known",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ndrums({K: four(), S: backbeat()})\ndrummer(\"DRUM:DRUM KIT\", \"DEEP\", 6, 0)",
+   "see": [
+    "bass",
+    "colour",
+    "drums"
+   ]
+  },
+  "bass": {
+   "about": "Sets the sound of the bass player.",
+   "params": {
+    "sound": "(string) The sound: an engine and its preset, such as `\"ANALOG:ACID\"`, or `PATCH:` and the name of a patch preset.",
+    "who": "(string) The player, such as `\"PIANO\"`. It counts for the style of playing.",
+    "walk": "(number) 1 lets the bass walk in solos, 0 does not.",
+    "level": "(number) The level, in half decibels above or below the usual one, from -60 to 60.",
+    "tone": "(number) A low-pass filter on the sound, from 0 for open to 3 for dark."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.member REFUSED for a patch that is not there",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nbass(\"ANALOG:ACID\", \"ACID\", 0, 6, 0)\nbassline(\"1.18.1.13.1.6b1.\")",
+   "see": [
+    "bassline",
+    "drummer",
+    "keyplayer"
+   ]
+  },
+  "keyplayer": {
+   "about": "Sets the sound of the keys and the way they play their theme.",
+   "params": {
+    "sound": "(string) The sound: an engine and its preset, such as `\"ANALOG:ACID\"`, or `PATCH:` and the name of a patch preset.",
+    "who": "(string) The player, such as `\"PIANO\"`. It counts for the style of playing.",
+    "look": "(string) How the player looks on the stage, such as `\"KEYS\"`.",
+    "plays": "(string) `\"STAB\"` plays the theme as chords, `\"LINE\"` as single notes.",
+    "level": "(number) The level, in half decibels above or below the usual one, from -60 to 60.",
+    "tone": "(number) A low-pass filter on the sound, from 0 for open to 3 for dark."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.member REFUSED for a patch that is not there",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nkeyplayer(\"SAMPLE:PIANO\", \"PIANO\", \"KEYS\", \"STAB\", -15, 0)\ncomp(\"..5...5...5..5..\")",
+   "see": [
+    "comp",
+    "bass",
+    "lead"
+   ]
+  },
+  "chair3": {
+   "about": "Does the same as `keyplayer`. The genres of the factory use this name.",
+   "params": {
+    "sound": "(string) The sound: an engine and its preset, such as `\"ANALOG:ACID\"`, or `PATCH:` and the name of a patch preset.",
+    "who": "(string) The player, such as `\"PIANO\"`. It counts for the style of playing.",
+    "look": "(string) How the player looks on the stage, such as `\"KEYS\"`.",
+    "plays": "(string) `\"STAB\"` or `\"LINE\"`.",
+    "level": "(number) The level, in half decibels above or below the usual one, from -60 to 60.",
+    "tone": "(number) A low-pass filter on the sound, from 0 for open to 3 for dark."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nchair3(\"SAMPLE:PIANO\", \"PIANO\", \"KEYS\", \"LINE\", -15, 0)",
+   "see": [
+    "keyplayer"
+   ]
+  },
+  "lead": {
+   "about": "Sets the sound of the lead, its phrases and its amplifier.",
+   "params": {
+    "sound": "(string) The sound: an engine and its preset, such as `\"ANALOG:ACID\"`, or `PATCH:` and the name of a patch preset.",
+    "who": "(string) The player, such as `\"PIANO\"`. It counts for the style of playing.",
+    "look": "(string) How the player looks on the stage, such as `\"KEYS\"`.",
+    "sentence": "(string) The way its phrases go: `\"VARY\"`, `\"LONG\"`, `\"HOLD\"` or `\"AABB\"`.",
+    "amp": "(string) `\"NONE\"`, `\"CLEAN\"`, `\"WAH\"`, `\"JAZZ\"`, `\"DRIVE\"`, `\"CRUNCH\"`, `\"FUZZ\"`, `\"NYLON\"` or `\"WASH\"`.",
+    "level": "(number) The level, in half decibels above or below the usual one, from -60 to 60.",
+    "tone": "(number) A low-pass filter on the sound, from 0 for open to 3 for dark."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.member REFUSED for a patch that is not there",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nlead(\"PATCH:ACID BOX\", \"ACID BOX\", \"KEYS\", \"VARY\", \"NONE\", -18, 0)\ntune(\"....5-------4---\")",
+   "see": [
+    "tune",
+    "colour"
+   ]
+  },
+  "colour": {
+   "about": "Sets the effects of a player, its slow movement and its place from left to right.",
+   "params": {
+    "m": "(number) The player, from 0 to 3.",
+    "insert": "(string) `\"OFF\"`, `\"SOFT\"`, `\"HARD\"`, `\"FUZZ\"`, `\"CRUSH\"`, `\"CHOR\"`, `\"PHASR\"` or `\"FLANG\"`.",
+    "amount": "(number) The amount of the insert, from 0 to 100.",
+    "mix": "(number) The mix of the insert, from 0 to 100.",
+    "chorus": "(number) The send to the chorus, from 0 to 127.",
+    "delay": "(number) The send to the delay, from 0 to 127.",
+    "reverb": "(number) The send to the reverb, from 0 to 127.",
+    "lfo": "(string) `\"NONE\"`, `\"TREM\"` for the level, `\"WOB\"` for the filter or `\"VIB\"` for the pitch.",
+    "depth": "(number) The depth of that movement, from 0 to 100.",
+    "sync": "(string) Its speed: `\"FREE\"`, a division `\"8\"`, `\"4\"`, `\"2\"` or `\"1\"`, or `\"2BAR\"` or `\"4BAR\"`.",
+    "pan": "(number) The place, from -64 for left to 64 for right."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.colour REFUSED for a name that is not known",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ncolour(1, \"HARD\", 55, 70, 0, 25, 0, \"WOB\", 45, \"4BAR\", 0)\ncolour(3, \"OFF\", 0, 0, 0, 40, 40, \"NONE\", 0, \"FREE\", 10)",
+   "see": [
+    "motion_insert",
+    "lead"
+   ]
+  },
+  "rules": {
+   "about": "Sets how the band plays together.",
+   "params": {
+    "hold": "(number) 1 holds chords that change every bar for two bars each, 0 does not.",
+    "anchor": "(number) 1 moves long notes that are not in the chord onto it, 0 does not.",
+    "glue": "(number) How hard the band is pressed together, from 0 to 9.",
+    "habits": "(list) Habits by name: ACID, HARM, HUMAN, LOCK, SQUARE, LEADGTR, LEAN, SPLIT, NOKIT, TREM, ROLLS. The list can be empty."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.flag REFUSED for a habit that is not known",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nrules(1, 0, 5, [\"LOCK\", \"HUMAN\"])",
+   "see": [
+    "practice",
+    "must"
+   ]
+  },
+  "began": {
+   "about": "Says when and where the genre began.",
+   "params": {
+    "year": "(number) The year. A year BC is below 0.",
+    "place": "(string) The place, or an empty string when nobody agrees on one.",
+    "source": "(string) Whose date it is: `\"stellate\"`, `\"common\"` or `\"parent\"`."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.origin REFUSED for another source",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nbegan(1984, \"Chicago\", \"common\")",
+   "see": [
+    "placed",
+    "notes"
+   ]
+  },
+  "placed": {
+   "about": "Puts the genre on the map of the page COMPOSE and names the genres nearest to it.",
+   "params": {
+    "x": "(number) The place from left to right, 0 to 1.",
+    "y": "(number) The place from bottom to top, 0 to 1.",
+    "how": "(string) How the place was found, such as `\"map\"`.",
+    "kin": "(list) Names of genres."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nplaced(0.78, 0.74, \"map\", [\"HOUSE\", \"DEEP HOUSE\"])",
+   "see": [
+    "began",
+    "step-compose:find_sibling_genres"
+   ]
+  },
+  "notes": {
+   "about": "Writes a note about the genre, 400 characters at most.",
+   "params": {
+    "text": "(string) The text."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nnotes(\"Keep the bass low and leave beat 4 empty.\")",
+   "see": [
+    "tags",
+    "began"
+   ]
+  },
+  "tags": {
+   "about": "Sets the words by which the genre is found.",
+   "params": {
+    "words": "(list) Strings, 12 at most."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ntags([\"DARK\", \"SLOW\"])",
+   "see": [
+    "notes",
+    "tradition"
+   ]
+  },
+  "tempos": {
+   "about": "Sets a range of tempos. Each song gets one inside it, by its seed.",
+   "params": {
+    "lo": "(number) The slowest, from 40 to 240.",
+    "hi": "(number) The fastest, from 40 to 240."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ntempo(122, 0)\ntempos(118, 126)\ndesign.genre.make\nsay song.bpm",
+   "see": [
+    "tempo"
+   ]
+  },
+  "variation": {
+   "about": "Adds a variation of a theme, made by a rule.",
+   "params": {
+    "t": "(number) The part: 0 bass, 1 keys, 2 lead, 3 drums.",
+    "kind": "(string) `\"UP\"` moves the theme up by degrees and `\"SHIFT\"` makes it later. `\"THIN\"` keeps every nth beat, `\"ORN\"` puts a neighbour after every nth note, and `\"REV\"` turns it round. The drums know `\"SHIFT\"`, `\"THIN\"`, `\"REV\"` and `\"FILL\"`, which rolls through the last beats.",
+    "n": "(number) The degrees, the steps, the beats or the notes that the kind counts.",
+    "w": "(number) How often it plays beside the others, from 0 for never to 9."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.var.add REFUSED: SIX AT MOST. The same text comes for a kind that the part does not know",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ntune(\"5-4-3---2-1-----\")\nvariation(2, \"UP\", 2, 3)\nvariation(3, \"FILL\", 1, 2)\nvary(40)",
+   "see": [
+    "edited",
+    "vary",
+    "each"
+   ]
+  },
+  "edited": {
+   "about": "Adds a variation of a theme that you write out.",
+   "params": {
+    "t": "(number) The part: 0 bass, 1 keys, 2 lead, 3 drums.",
+    "line": "(string) The theme, a character for each step: 1 to 9 for a degree of the scale, `a`, `b` and `c` for the three below 1, a dot for a rest, and `-` to hold the note before. It lasts one bar or two. For the drums it is the letter of each drum and its steps.",
+    "w": "(number) How often it plays beside the others, from 0 to 9.",
+    "name": "(string) The name, 12 characters at most."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.var.add REFUSED: SIX AT MOST",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nedited(2, \"5-4-3---2-1-----\", 2, \"TURN\")\nedited(3, \"Kx...x...x.x.x.x.\", 1, \"PUSH\")",
+   "see": [
+    "variation",
+    "theme"
+   ]
+  },
+  "vary": {
+   "about": "Sets how often a section plays a variation in place of the theme.",
+   "params": {
+    "pct": "(number) The chance in per cent. It is held between 0 and 100."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nvariation(0, \"SHIFT\", 2, 1)\nvary(25)",
+   "see": [
+    "variation",
+    "each"
+   ]
+  },
+  "section": {
+   "about": "Adds a section to a form of your own. The first one replaces the plan that `form` chose.",
+   "params": {
+    "role": "(string) The kind of section: INTRO, VERSE, CHORUS, BRIDGE, BUILD, DROP, BREAK, HEAD, SOLO, TAG or OUTRO.",
+    "bars": "(number) The length in bars, from 0 to 64. With 0 it has the length that `form` gives.",
+    "reps": "(number) How many times it plays in a row, from 1 to 8.",
+    "keep": "(number) The chance that the song has it, in per cent.",
+    "low": "(number) What the bass plays: -1 for any, 0 for the theme, or the number of a variation.",
+    "mid": "(number) What the keys plays: -1 for any, 0 for the theme, or the number of a variation.",
+    "top": "(number) What the lead plays: -1 for any, 0 for the theme, or the number of a variation."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.sec.add REFUSED: OPEN A GENRE FIRST, for a kind of section that is not known and after 24 sections",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nsection(\"INTRO\", 4, 1, 100, -1, -1, -1)\nsection(\"VERSE\", 8, 2, 100, 0, 0, 0)\ndesign.genre.make\nfor sc in song.scenes\n  say sc.name\nend",
+   "see": [
+    "sectiondrums",
+    "sectionplays",
+    "form"
+   ]
+  },
+  "sectiondrums": {
+   "about": "Adds a section and also says what the drums play in it.",
+   "params": {
+    "role": "(string) The kind of section: INTRO, VERSE, CHORUS, BRIDGE, BUILD, DROP, BREAK, HEAD, SOLO, TAG or OUTRO.",
+    "bars": "(number) The length in bars, from 0 to 64. With 0 it has the length that `form` gives.",
+    "reps": "(number) How many times it plays in a row, from 1 to 8.",
+    "keep": "(number) The chance that the song has it, in per cent.",
+    "low": "(number) What the bass plays: -1 for any, 0 for the theme, or the number of a variation.",
+    "mid": "(number) What the keys plays: -1 for any, 0 for the theme, or the number of a variation.",
+    "top": "(number) What the lead plays: -1 for any, 0 for the theme, or the number of a variation.",
+    "drums": "(number) What the drums play: -1 for any, 0 for their bar, or the number of a variation."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.sec.add REFUSED: OPEN A GENRE FIRST, for a kind of section that is not known",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nvariation(3, \"FILL\", 1, 2)\nsectiondrums(\"BUILD\", 4, 1, 100, 0, 0, 0, 1)",
+   "see": [
+    "section",
+    "variation"
+   ]
+  },
+  "each": {
+   "about": "Sets how long a part stays with one variation.",
+   "params": {
+    "n": "(number) 1, 2 or 4 bars, or 0 for a whole section. Another number counts as 0."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nvariation(2, \"UP\", 2, 3)\neach(2)",
+   "see": [
+    "variation",
+    "vary"
+   ]
+  },
+  "songlength": {
+   "about": "Sets the shortest and the longest song.",
+   "params": {
+    "lo": "(number) The fewest bars, up to 512, or 0 for any.",
+    "hi": "(number) The most bars, up to 512, or 0 for any."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nsonglength(32, 64)\ndesign.genre.make\nlet bars = 0\nfor s in song.sections\n  bars = bars + s.bars\nend\nsay bars",
+   "see": [
+    "form",
+    "must"
+   ]
+  },
+  "must": {
+   "about": "Names the sections that every song has.",
+   "params": {
+    "roles": "(list) Kinds of section, as `section` takes them."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.must REFUSED for a kind that is not known",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nmust([\"CHORUS\", \"OUTRO\"])",
+   "see": [
+    "section",
+    "norepeat"
+   ]
+  },
+  "norepeat": {
+   "about": "Keeps the same section from coming twice in a row.",
+   "params": {},
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nmust([\"BRIDGE\"])\nnorepeat()",
+   "see": [
+    "must",
+    "section"
+   ]
+  },
+  "energy": {
+   "about": "Sets how full the song is from its start to its end.",
+   "params": {
+    "curve": "(string) `\"AUTO\"`, `\"RISE\"`, `\"FALL\"`, `\"ARC\"`, `\"WAVE\"` or `\"FLAT\"`. Any other text counts as `\"AUTO\"`."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nenergy(\"RISE\")",
+   "see": [
+    "keychange",
+    "form"
+   ]
+  },
+  "keychange": {
+   "about": "Sets the change of key at the peak of the song.",
+   "params": {
+    "n": "(number) 1, 2 or 3 moves the song up by that many semitones, -1 never moves it, and 0 moves it now and then. Another number counts as 0."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nkeychange(2)",
+   "see": [
+    "energy",
+    "key"
+   ]
+  },
+  "rulescode": {
+   "about": "Gives the genre rules of its own, written in SPL.",
+   "params": {
+    "text": "(string) A script, with `\\n` between its lines, that has any of these functions: `players()`, `sections(form)`, `variation(part, section, bar, now)` and `bar(part, section, bar, steps)`. An empty string removes the rules."
+   },
+   "returns": "`none`",
+   "notes": "The rules run when a song is written, so an error in them comes then. The text `use \"river-form\"` is enough to take the rules of that library.",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nrulescode(\"def sections(form)\\n  return slice(form, 0, 2)\\nend\")\ndesign.genre.make\nsay len(song.sections)",
+   "see": [
+    "river-form:sections",
+    "section"
+   ]
+  },
+  "prog": {
+   "about": "Writes a chord progression of the genre, with qualities and lengths.",
+   "params": {
+    "i": "(number) The progression, counted from 0. The first three are for the verse, the chorus and the bridge. The next free number makes a new one, 16 at most.",
+    "name": "(string) The name.",
+    "chords": "(string) Numerals with spaces between them. A colon gives a quality and a star a length in beats, as in `\"IV V:7*2\"`."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.prog.set REFUSED: NUMERALS OF THE MODE, AS `I IV V`. A number too high gives the same text",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nprog(0, \"VERSE\", \"I VI:MIN IV V:7\")\nprog(3, \"TAG\", \"II:M7*2 V:7*2 I\")\ndesign.genre.make\nsay song.progs[0].chords[3]",
+   "see": [
+    "dropprog",
+    "verse",
+    "sectionplays"
+   ]
+  },
+  "dropprog": {
+   "about": "Removes a progression. Those after it move up by one.",
+   "params": {
+    "i": "(number) The progression, counted from 0."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.prog.remove REFUSED: A GENRE KEEPS ONE AT LEAST. A number that is not there gives the same text",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nprog(3, \"TAG\", \"II:M7 V:7\")\ndropprog(3)",
+   "see": [
+    "prog"
+   ]
+  },
+  "theme": {
+   "about": "Writes one of several themes of a player.",
+   "params": {
+    "chair": "(string) `\"bass\"`, `\"keys\"` or `\"lead\"`.",
+    "i": "(number) The theme, counted from 0. The next free number makes a new one, 16 at most.",
+    "name": "(string) The name.",
+    "line": "(string) The theme, a character for each step: 1 to 9 for a degree of the scale, `a`, `b` and `c` for the three below 1, a dot for a rest, and `-` to hold the note before. It lasts one bar or two."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.tune.set REFUSED: PICK A THEME, for another player or a number too high",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ntheme(\"bass\", 0, \"MAIN\", \"1...5...1...5...\")\ntheme(\"bass\", 1, \"CLIMB\", \"1.2.3.4.5.6.7.8.\")",
+   "see": [
+    "themes",
+    "sectionplays"
+   ]
+  },
+  "drumbar": {
+   "about": "Writes one of several bars of the drummer.",
+   "params": {
+    "i": "(number) The bar, counted from 0. The next free number makes a new one, 16 at most.",
+    "name": "(string) The name.",
+    "lanes": "(map) A line for each drum by its letter, as `drums` takes it."
+   },
+   "returns": "`none`",
+   "errors": "design.genre.beat.set REFUSED: PICK A DRUM BAR, for a number too high",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ndrumbar(0, \"MAIN\", {K: four(), S: backbeat()})\ndrumbar(1, \"FILL\", {K: four(), S: \"....x...x.x.xxxx\"})",
+   "see": [
+    "drums",
+    "sectionplays"
+   ]
+  },
+  "sectionplays": {
+   "about": "Says by name what the last section plays.",
+   "params": {
+    "changes": "(string) The name of a progression.",
+    "low": "(string) The name of a theme of the bass.",
+    "mid": "(string) The name of a theme of the keys.",
+    "top": "(string) The name of a theme of the lead.",
+    "kit": "(string) The name of a drum bar."
+   },
+   "returns": "`none`",
+   "notes": "For each of them an empty string stands for the usual one, and `\"ANY\"` lets the seed choose.",
+   "errors": "design.genre.sec.parts REFUSED: NAME PARTS THE GENRE HAS, OR ANY",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ntheme(\"bass\", 1, \"CLIMB\", \"1.2.3.4.5.6.7.8.\")\nsection(\"CHORUS\", 8, 1, 100, -1, -1, -1)\nsectionplays(\"CHORUS\", \"CLIMB\", \"\", \"ANY\", \"\")",
+   "see": [
+    "section",
+    "prog",
+    "theme",
+    "drumbar"
+   ]
+  },
+  "fromsong": {
+   "about": "Opens a new genre made from the song: its sections, chords, themes and drum bars. Use it in place of `genre`.",
+   "params": {},
+   "returns": "`none`",
+   "notes": "Write some notes in the song first. From a song with no notes `design.genre.make` writes nothing.",
+   "example": "use \"genres\"\ntrack.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4, v: 96}, {s: 8, n: 67, l: 4, v: 96}]\nfromsong()\ntempo(140, 0)\ndesign.genre.make\nsay song.name\nsay song.bpm",
+   "see": [
+    "genre",
+    "design.genre.fromSong"
+   ]
+  }
+ }
+}

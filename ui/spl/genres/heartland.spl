@@ -20,7 +20,7 @@ themes(["...1..11.1...686", "..5...4...5...4.", "55....4........."])
 
 drummer("DRUM:DEEP KIT", "DEEP", 5, 0)
 bass("TRIO:FAT BASS", "BASS", 0, 13, 0)
-chair3("PATCH:TENOR SAX PLAYED", "TENOR SAX", "HORN", "STAB", -2, 0)
+chair3("PATCH:Scooped tenor, sampled", "TENOR SAX", "HORN", "STAB", -2, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -14, 0)
 colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)

@@ -19,7 +19,7 @@ drums({K: "x.........xx....", S: "....x..x....x.x.", H: eighths()})
 themes(["1---------1-----", "1---------------", "5-------3---2---"])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 9, 1)
-bass("PATCH:REESE BASS", "REESE BASS", 0, -11, 0)
+bass("PATCH:Reese bass", "REESE BASS", 0, -11, 0)
 chair3("ANALOG:SOFT PAD", "PAD", "KEYS", "STAB", -20, 0)
 lead("FM6:BELL", "BELLS", "KEYS", "LONG", "NONE", 4, 2)
 colour(0, "SOFT", 50, 90, 0, 0, 15, "NONE", 0, "FREE", 0)
