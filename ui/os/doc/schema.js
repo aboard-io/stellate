@@ -86,6 +86,8 @@ function build(M) {
     // BUILT (docs/INSTRUMENT.md 11): the user's own instrument, its description as design.instrument gave it (the engine
     // checks it, Instrument.h); none: the shipped one its wave picks
     inst: nul(obj({}, { open: true })),
+    // NET (docs/MODELLER-GUIDE.md): its own patch, or cube of patches, as design.net gave it; none: the shipped one its wave picks
+    net: nul(obj({}, { open: true })),
     out: int(0, M.MAX_GROUPS || 4, 0), // Per-Instance Split Routing: 0=parent track, 1..4=SUB 1–4
   });
   // the music driver (section 24): a row lasts t ticks; c 0 a value, 1 LOOP to row v, 2 END; m, v, f, r by the table

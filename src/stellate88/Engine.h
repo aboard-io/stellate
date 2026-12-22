@@ -19,6 +19,7 @@
 #include "Master.h"
 #include "Spatial.h"
 #include "Built.h"
+#include "Net.h"
 #include "Led.h"
 #include "Mix.h"
 #include "Remix.h"
@@ -530,6 +531,7 @@ private:
         float renderGroup(Voice* const* vs, int nv, int i0, int i1);
     };
     void voiceFlush(Voice& v);
+    ExprValues expression(const Voice& v) const; // (Expr.h)
     void kindStart(struct OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now); // KindVoice.cpp (section 57): a kind's note and control block
     void kindBlock(struct OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed);
     kind::Lfo* kindLfo(const struct OpState& s, const Op& o, const Voice& v); // (70.1: the instrument's one LFO, FM6 and FM4)
@@ -591,6 +593,7 @@ private:
     int maxBlock = 0;
     Snapshot* cur = nullptr;
     std::atomic<Snapshot*> pending { nullptr };
+    graph::Registry netPools;   // (NET: its voices, the same way; Net.h)
     built::Registry builtPools; // (BUILT: the modelled instruments' voices, made by setSnapshot off the audio thread)
     Fifo<Snapshot*, 64> retired;
     Fifo<Command, 1024> commands;

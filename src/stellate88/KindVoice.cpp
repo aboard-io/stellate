@@ -219,6 +219,16 @@ static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
         c.posY = kind::clip(c.posY + .12f*lanes[LD_VIBRATO]/127.f*float(s88m::sin(33.3*double(c.now)/c.sr)),0,1);
 }
 
+// the note's finger (Expr.h): the track's bend, the greater of the channel's and the key's pressure, the key's release. With the
+// engine's per-note curves (Mpe.h, VoiceExpr) this is where they come in: bend and pressure added, SLIDE's 0..127 over 127
+ExprValues Engine::expression(const Voice& v) const {
+    ExprValues x;
+    if (v.t < 0 || v.t >= numTracks) return x;
+    const auto& rt = trk[size_t(v.t)];
+    x.bend = rt.bend; x.press = std::max(rt.pressure, rt.polyPressure[v.note & 127]); x.lift = v.held ? 0.f : v.relVel;
+    return x;
+}
+
 void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now) {
     kind::Ctl c;
     c.lfo = kindLfo(s, o, v);
@@ -240,6 +250,8 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.posY = kind::clip(o.posY / 127, 0, 1);
     c.posZ = kind::clip(o.posZ / 127, 0, 1);
     c.drum = (v.pad >= 0);
+    c.track = v.t;
+    c.x = expression(v);
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
@@ -296,6 +308,8 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.env = s.env;
     c.held = s.st == 1 || s.st == 2;
     c.drum = (v.pad >= 0);
+    c.track = v.t;
+    c.x = expression(v);
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];

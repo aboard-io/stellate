@@ -168,6 +168,7 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     }
     // ---- BUILT (Built.h): each modelled instrument the song plays, its pool of voices made here
     if (s) builtPools.provision(s->song, sr);
+    if (s) netPools.provision(s->song, sr); // (Net.h)
     // Lazily allocate Choir state only on tracks/ops that actually sing (saves ~389 MB of RAM on 256-voice builds!)
     if (s) {
         for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t) {
@@ -962,7 +963,21 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             else renderVoice(v, begin, end);
         }
     };
-    if(!family)renderSpan(i0,i1);
+    // a NET operator's shared units (Net.h): sixteen samples of the voices, then the instrument they all play
+    if(!tr.nets.empty() || trk[size_t(t)].nets.at[0].pool) {
+        auto& nets=trk[size_t(t)].nets;
+        for(int begin=i0;begin<i1;begin+=graph::lag) {
+            const int end=std::min(i1,begin+graph::lag);
+            const uint64_t now=sampleClock+uint64_t(begin);
+            nets.before(tr.nets,t,now,end-begin);
+            plate.start=begin;
+            renderSpan(begin,end);
+            if(family)plate.finish(end-begin);
+            float* left=&trackBuf[size_t(t*2*maxBlock+begin)];
+            any|=nets.after(tr.nets,t,now,end-begin,tr.sound(tr.soundOk(trk[size_t(t)].snd)).level/100*.3f,left,left+maxBlock);
+        }
+    }
+    else if(!family)renderSpan(i0,i1);
     else for(int begin=i0;begin<i1;begin+=strings::Body::span) {
         const int end=std::min(i1,begin+strings::Body::span);
         plate.start=begin;

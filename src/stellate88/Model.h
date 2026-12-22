@@ -26,7 +26,7 @@
 #include "Maths.h"
 #include "MicroProg.h"
 
-namespace s88 { namespace built { struct Pool; } }
+namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; } }
 
 namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
@@ -52,6 +52,7 @@ enum OpType { OP_OFF, OP_OSC, OP_FM, OP_TABLE, OP_PD, OP_PLUCK, OP_SAMPLE, OP_VO
               OP_BUILT, // (BUILT: an instrument built of parts and joins from a description, Built.h; docs/INSTRUMENT.md 11)
               OP_GUITAR, // (GUITAR: plucked strings by physical model, fitted to recordings, Guitar.h; docs/GUITAR.md)
               OP_STRUCK, // (STRUCK: struck and plucked keyboards, bars and bells by physical model, StruckKeys.h; docs/STRUCK.md)
+              OP_NET, // (NET: Neural 9's graph, units joined two-way, a patch or a cube of them; Net.h, docs/MODELLER.md)
               OP_TYPE_COUNT };
 // PULSE&TRI and PULSE&TRI&SAW (section 24): the STELLATE 84's other AND-ed waves, at 11 and 12 (8..10 were version 1's tables:
 // an OSC with one of those loads as a TABLE)
@@ -350,6 +351,10 @@ struct Op {
     std::string inst;
     std::shared_ptr<built::Pool> built;
     int builtSlots = 0;
+    // NET (Net.h): its own patch as text (null: the shipped one at wave), what the engine made for it, a voice's price
+    std::shared_ptr<const std::string> net;
+    std::shared_ptr<graph::Use> netUse;
+    int netSlots = 0;
     int builtVoxMask = 0; // bit 0: Neural9 Core A is VOX (7), bit 1: Core B is VOX (7)
     int out = 0;          // 0 = parent track strip, 1..numGroups = split directly to Submix Chip SUB 1–4
 };
@@ -695,6 +700,7 @@ struct Clip {
 };
 
 struct Track {
+    std::vector<std::shared_ptr<graph::Use>> nets; // (the engine's: its NET operators that have an instrument's shared units)
     std::string name;
     int mode = MODE_POLY;
     Patch patch;

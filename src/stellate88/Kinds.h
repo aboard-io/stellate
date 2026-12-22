@@ -7,6 +7,8 @@
 // Maths.h's functions (s88m::) so the plugin and the browser compute alike.
 #pragma once
 #include "BuiltLib.h"
+#include "Expr.h"
+#include "Net.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -82,6 +84,8 @@ struct Ctl {
     float player = 0, connection = 0, shift = 0, air = 1, supply = 1, bowMotion = 1;
     int previous = -1;
     float tongue = -1, growl = -1, flutter = -1, brassMute = -1;
+    ExprValues x;                      // the note's finger now (Expr.h)
+    int track = -1;                    // the track it plays on
     float soft = 0;                    // the track's soft pedal (CC67), 0..1: a kind with an action reads it (PIANO)
     uint32_t seed = 1;
     // its unison (57.2): the copies of the model wanted (a model that takes none plays one) and each one's pitch over hz;
@@ -191,6 +195,8 @@ extern const Model STRUCK_TINE, STRUCK_REED, STRUCK_PIANET, STRUCK_CLAVINET, STR
 extern const Model GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT,
     GUITAR_HARP, GUITAR_UKULELE, GUITAR_BANJO, GUITAR_SITAR, GUITAR_MANDOLIN, GUITAR_OUD, GUITAR_KOTO, GUITAR_DULCIMER; // Guitar.cpp (GUITAR, docs/GUITAR.md)
 #define S88_BUILT_COUNT_ONE(name) +1
+#define S88_NET_COUNT_ONE(name) + 1
+extern const Model NET_MODELS[0 S88_NET_MODEL_NAMES(S88_NET_COUNT_ONE)]; // NetKind.cpp (NET)
 extern const Model BUILT_MODELS[0 S88_BUILT_MODEL_NAMES(S88_BUILT_COUNT_ONE)]; // BuiltKind.cpp (BUILT): one a shipped instrument
 #undef S88_BUILT_COUNT_ONE
 

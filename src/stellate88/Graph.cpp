@@ -233,7 +233,7 @@ bool compile(const Cube& cube, Program& P, Numbers& N, std::string* why) {
 // ---------------------------------------------------------------- the ends of the line between a voice and the instrument
 // Waves a sample, in the root of a watt: effort = (out + in) / sqrt Y, flow = (out - in) sqrt Y, so effort * flow = out^2 - in^2.
 struct Runtime::LinkEnd : Unit { // a voice's end
-    Shared* to = nullptr; int bus = 0, age = 0; double Y = 1, rY = 1, A = 0; float sent[ring] = {}; uint64_t* clock = nullptr; bool on = true;
+    Shared* to = nullptr; int joint = 0, bus = 0, age = 0; double Y = 1, rY = 1, A = 0; float sent[ring] = {}; uint64_t* clock = nullptr; bool on = true;
     void reset() override { age = 0; A = 0; effort[0] = 0; for (float& x : sent) x = 0; line[0] = { 0, Y }; }
     void start(const NoteOn&) override {}
     void control(const Block&) override {}
@@ -252,14 +252,15 @@ struct Runtime::LinkEnd : Unit { // a voice's end
 };
 struct Runtime::BundleEnd : Unit { // the instrument's: every voice's line at one port, as one
     Shared* at = nullptr; int bus = 0, n = 0; double Y = 1, rY = 1; uint64_t* clock = nullptr;
-    void reset() override { n = 0; effort[0] = 0; line[0] = { 0, Y }; }
+    void reset() override { n = 0; effort[0] = 0; line[0] = { 0, Y * 1e6 }; lineMoved = true; }
     void start(const NoteOn&) override {}
     void control(const Block&) override {}
     double nominalY(int) const override { return Y; }
     void begin(const float*) override {
         auto& B = at->bus[size_t(bus)]; const size_t i = size_t(*clock & (ring - 1));
         const int now = B.n[i];
-        if (now != n) { n = now; line[0].Y = Y / std::max(1, n); lineMoved = true; }
+        if (now != n) { // (nobody there: a free end, nothing drawn from it)
+            n = now; line[0].Y = n > 0 ? Y / n : Y * 1e6; lineMoved = true; }
         line[0].f0 = n > 0 ? 2 * rY * B.sum[i] / n : 0;
         B.sum[i] = 0; B.n[i] = 0;
     }
@@ -304,7 +305,7 @@ bool Runtime::build(const Program& prog, double rate, bool whose, std::string* w
         int ap = j.ap, bp = j.bp;
         if (sa || sb) {
             auto e = std::make_unique<LinkEnd>(); e->decl = &lineDecl(); e->sr = sr; e->clock = &clock;
-            e->bus = int(k); // (which bus: known when the voice is attached)
+            e->joint = int(k); // (which bus: known when the voice is attached)
             (sa ? a : b) = e.get(); (sa ? ap : bp) = 0;
             ends.push_back(std::move(e));
         }
@@ -316,9 +317,10 @@ bool Runtime::build(const Program& prog, double rate, bool whose, std::string* w
 
 void Runtime::attach(Shared* s) {
     shared = s;
-    for (auto& e : ends) { // each line to the bus its joint reaches (its place in the joints until now)
-        auto* l = dynamic_cast<LinkEnd*>(e.get()); if (l == nullptr || l->to != nullptr) continue;
-        const auto& j = P->joints[size_t(l->bus)]; const bool sa = P->slots[size_t(j.a)].shared;
+    if (side) return;
+    for (auto& e : ends) { // each line to the bus its joint reaches
+        auto* l = static_cast<LinkEnd*>(e.get());
+        const auto& j = P->joints[size_t(l->joint)]; const bool sa = P->slots[size_t(j.a)].shared;
         const int slot = sa ? j.a : j.b, port = sa ? j.ap : j.bp;
         l->bus = s->busOf[size_t(slot * maxPort + port)]; l->to = s;
         l->Y = s->run.st[size_t(slot)].u->nominalY(port); l->rY = std::sqrt(l->Y); l->reset(); l->lineMoved = true;
@@ -386,6 +388,11 @@ void Runtime::take(Runtime& w, const Context& at) {
         for (size_t i = 0; i < A.joints.size(); ++i) { const auto& e = A.joints[i]; if (e.a != a || e.b != b || e.ap != j.ap || e.bp != j.bp || e.kind != j.kind) continue;
             for (int n = 0; n < 4; ++n) cur[size_t(j.num + n)] = w.cur[size_t(e.num + n)];
             if (jointOf[k] >= 0 && w.jointOf[i] >= 0) joints.keep(jointOf[k], w.joints.kept(w.jointOf[i])); }
+    }
+    if (!side) for (auto& e : ends) for (auto& f : w.ends) { // what is on its way along the lines goes on
+        auto *n = static_cast<LinkEnd*>(e.get()), *o = static_cast<LinkEnd*>(f.get());
+        const auto &j = B.joints[size_t(n->joint)], &i = A.joints[size_t(o->joint)];
+        if (i.a == was(j.a) && i.b == was(j.b) && i.ap == j.ap && i.bp == j.bp) { std::copy(o->sent, o->sent + ring, n->sent); n->age = o->age; n->A = o->A; }
     }
     for (int i = 0; i < S_COUNT; ++i) src[i] = w.src[i];
     note = w.note; still = w.still; age = w.age; clock = w.clock; peak = w.peak; fresh = 0; tail = w.tail;
@@ -583,6 +590,19 @@ bool Shared::build(const Program& prog, double sr, std::string* why) {
     }
     run.reset(); quiet = 1 << 30;
     return true;
+}
+
+void Shared::take(Shared& was, const Context& c) {
+    run.reset(); run.take(was.run, c);
+    for (size_t s = 0; s < P->slots.size(); ++s) for (size_t o = 0; o < was.P->slots.size(); ++o) {
+        if (P->slots[s].key != was.P->slots[o].key || !run.st[s].mine) continue;
+        for (int k = 0; k < unit::maxOut; ++k) std::copy(was.run.st[o].gone[k], was.run.st[o].gone[k] + ring, run.st[s].gone[k]);
+        for (size_t p = 0; p < size_t(maxPort); ++p) {
+            const int a = busOf[s * size_t(maxPort) + p], b = was.busOf[o * size_t(maxPort) + p];
+            if (a >= 0 && b >= 0) { bus[size_t(a)] = was.bus[size_t(b)]; was.bus[size_t(b)] = {}; }
+        }
+    }
+    quiet = was.quiet; level = was.level; was.quiet = 1 << 30; was.run.reset();
 }
 
 void Shared::render(const Context& c, float* L, float* R, int n) {

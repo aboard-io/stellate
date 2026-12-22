@@ -431,6 +431,13 @@ const BUILT_KEYS = ['pos', 'posY', 'posZ', 'damp', 'snap', 'cons', 'breath'];
 // the engine's last refusal and the description it refused, in its words (why design.instrument did not run, and does
 // not for that description again)
 let builtRefused = { key: '', why: '' };
+/** @type {{ key: string, why: string }} */ let netRefused = { key: '', why: '' };
+A.netIssue = d => { // (its shape; the engine says the rest)
+  if (netRefused.why && d && JSON.stringify(d) === netRefused.key) return netRefused.why;
+  if (!d || typeof d !== 'object' || Array.isArray(d) || !(Array.isArray(d.slots) || Array.isArray(d.cube))) return 'Give a patch: slots, cables and joints, or a cube of patches';
+  if (JSON.stringify(d).length > 60000) return 'The patch is too long to keep in the song';
+  return '';
+};
 A.builtIssue = d => {
   if (builtRefused.why && d && JSON.stringify(d) === builtRefused.key) return builtRefused.why;
   if (!d || typeof d !== 'object' || Array.isArray(d)) return 'Give an instrument: use "instrument" and build one';
@@ -482,6 +489,21 @@ C.defs('design', [
       (inst.controls || []).slice(0, 7).forEach((/** @type {unknown} */ _ct, /** @type {number} */ i) => { ops.push(O.set(at.concat(BUILT_KEYS[i]), i < 3 ? 64 : 50)); });
       Host.say(String(inst.instrument).toUpperCase() + ' ON OPERATOR ' + 'ABCD'[k] + (inst.slots ? ', ' + inst.slots + ' SLOTS A NOTE' : ''));
       return ops; } },
+  { id: 'design.net', args: { net: 'obj', k: 'int?' }, label: 'NET', icon: 'link',
+    tip: 'Give the selected operator a patch of units, cables and joints',
+    gen: () => null,
+    when: (c, a) => !!c.tr && !!A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] && !A.netIssue(a.net),
+    whyNot: (c, a) => !c.tr || !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? 'Choose an operator' : A.netIssue(a.net),
+    run: async (c, a) => { // (docs/MODELLER-GUIDE.md; the engine's word on it, net.check)
+      const k = a.k != null ? clamp(a.k | 0, 0, 3) : U.op | 0, net = JSON.parse(JSON.stringify(a.net));
+      if (net.v == null) net.v = 2;
+      /** @type {any} */ let r = null;
+      try { r = await L.api('net.check', net); } catch (e) { r = null; }
+      if (r && !r.ok) { netRefused = { key: JSON.stringify(a.net), why: String(r.why || 'The patch cannot be played') }; Host.say(netRefused.why); return false; }
+      await C.exec('op.kind', { k, type: 'NET' });
+      const tr = A.tr(), at = tr.mode === 3 && tr.kit ? ['tracks', U.track, 'kit', Math.min(U.pad, tr.kit.length - 1), 'ops', k] : ['tracks', U.track, 'patch', 'ops', k];
+      Host.say(String(net.name || 'NET').toUpperCase() + ' ON OPERATOR ' + 'ABCD'[k] + (r && r.slots ? ', ' + r.slots + ' SLOTS A NOTE' : ''));
+      return [O.set(at.concat('net'), net)]; } },
   { id: 'design.dsp', args: { name:'str', about:'str?', knobs:'list', defaults:'list?', nodes:'list', wires:'list' }, label:'DSP PATCH', icon:'link',
     tip:'Build an editable DSP patch from nodes and cables.',
     gen:()=>({name:'THRU',knobs:['P1','P2','P3','P4'],nodes:[['in','IN',30,150],['out','OUT',240,150]],wires:[['in','L','out','L'],['in','R','out','R']]}),

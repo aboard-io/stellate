@@ -90,7 +90,7 @@ class Runtime {
 public:
     // whose: false, a voice's own slots; true, the slots of the instrument. Off the audio thread; false: a unit refused
     bool build(const Program&, double sr, bool whose, std::string* why);
-    void attach(Shared* s);
+    void attach(Shared* s); // (a voice may be another track's next note: each time it is claimed)
     void reset();
     void start(const unit::NoteOn&, const Context&);   // a note (its slur: the player goes on)
     void control(const Context&);
@@ -99,6 +99,7 @@ public:
     // under a sounding note, another program: what it lacks begins to fade; ready() when that is over, and take() then
     // moves the units both have into the new runtime (audio thread: pointers only)
     void leave(const Program& next);
+    void stay() { leaving = false; } // (the change undone before it was over)
     bool ready() const { return leaving && fade <= 0; }
     void take(Runtime& was, const Context&);
     double energy() const, work() const, lost() const;
@@ -158,6 +159,8 @@ struct Shared {
     bool build(const Program&, double sr, std::string* why);
     // after every voice has run its samples up to now + n: the instrument's own, added to L and R
     void render(const Context&, float* L, float* R, int n);
+    // another program's instrument under sounding voices (its run.ready()): the units both have, and what is on the lines
+    void take(Shared& was, const Context&);
     bool sounding() const { return quiet < 48000; }
 };
 

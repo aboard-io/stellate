@@ -1,0 +1,234 @@
+// NET (Net.h): the graph as an operator kind: the shipped patches, the pools, a voice's part and the track's.
+#include "Net.h"
+#include "Kinds.h"
+#include "Model.h"
+#include <algorithm>
+#include <cstring>
+#include <map>
+#include <mutex>
+#include <type_traits>
+
+namespace s88 {
+namespace graph {
+
+namespace {
+const char* const LIB[] = {
+    // BOWED STRING: a bow on a string on a violin's body, two-way all the way
+    R"J({"v":2,"name":"BOWED STRING","slots":[{"unit":"bow"},{"unit":"string","level":0.6},{"unit":"body","level":4,"set":{"shape":5}}],"cables":[["note.press","bow.force",0.3],["knob.x","bow.force",0.4],["knob.y","string.place",0.3]],"joints":[["bow.hair","string.contact"],["string.bridge","body.mount"]]})J",
+    // REED CELLO: a reed blowing the fitted cello
+    R"J({"v":2,"name":"REED CELLO","slots":[{"unit":"reed"},{"unit":"cello"}],"cables":[["note.press","reed.breath",0.3],["knob.x","reed.breath",0.3]],"joints":[["reed.mouth","cello.contact","turn"]]})J",
+    // CROWD PIANO: a crowd in front of a piano's open strings, one set of strings for every voice
+    R"J({"v":2,"name":"CROWD PIANO","slots":[{"unit":"crowd","level":0.3},{"unit":"open_strings","level":4}],"joints":[["crowd.air","open_strings.bridge","turn"]]})J",
+    // GROWING DRUM: a skin that grows while the key is pressed harder
+    R"J({"v":2,"name":"GROWING DRUM","slots":[{"unit":"hammer"},{"unit":"body","level":2,"set":{"shape":3}}],"cables":[["note.press","body.size",0.4],["knob.x","body.size",0.4]],"joints":[["hammer.head","body.strike"]]})J",
+    // DOUBLE VOICE: two folds of a syrinx in one windpipe
+    R"J({"v":2,"name":"DOUBLE VOICE","slots":[{"name":"left","unit":"fold"},{"name":"right","unit":"fold","set":{"tune":7}},{"unit":"tube","level":4}],"cables":[["knob.y","right.tune",0.25],["note.slide","right.tune",0.25]],"joints":[["left.mouth","tube.mouth"],["right.mouth","tube.mouth"]]})J",
+    // GONG LION: lips that growl into a metal plate
+    R"J({"v":2,"name":"GONG LION","slots":[{"unit":"lips"},{"unit":"tube","set":{"cone":1}},{"unit":"body","set":{"shape":4}}],"joints":[["lips.mouth","tube.mouth"],["tube.mouth","body.strike","turn",{"ratio":0.3}]]})J",
+    // EIGHT CORNERS: a cube of eight patches of one bow and string; the finger's slide, its press and the knobs move in it
+    R"J({"v":2,"name":"EIGHT CORNERS","cube":[)J"
+    R"J({"slots":[{"unit":"bow"},{"unit":"string"}],"joints":[["bow.hair","string.contact"]]},)J"
+    R"J({"slots":[{"unit":"bow"},{"unit":"string","set":{"place":0.05,"bright":0.9}}],"joints":[["bow.hair","string.contact"]]},)J"
+    R"J({"slots":[{"unit":"bow"},{"unit":"string"},{"unit":"body","set":{"shape":5}}],"joints":[["bow.hair","string.contact"],["string.bridge","body.mount"]]},)J"
+    R"J({"slots":[{"unit":"bow"},{"unit":"string","level":0},{"unit":"body","set":{"shape":3}}],"joints":[["bow.hair","string.contact"],["string.bridge","body.mount"]]},)J"
+    R"J({"slots":[{"unit":"bow"},{"unit":"string"},{"unit":"osc","level":0.2}],"joints":[["bow.hair","string.contact"]]},)J"
+    R"J({"slots":[{"unit":"osc","level":0.3},{"unit":"bow"},{"unit":"string","level":0.3}],"joints":[["bow.hair","string.contact"]]},)J"
+    R"J({"slots":[{"unit":"osc","level":0.3}]},)J"
+    R"J({"slots":[{"unit":"osc","level":0.2},{"unit":"noise","level":0.02}]})J"
+    R"J(],"place":[0,0,0],"paths":[["note.slide","x",0.5],["note.press","y",1],["knob.x","x",1],["knob.y","y",1],["knob.z","z",1]]})J",
+    R"J({"v":2,"name":"PLAIN","slots":[{"unit":"osc","level":0.5}]})J",
+};
+} // namespace
+
+int libraryCount() { return int(sizeof LIB / sizeof LIB[0]); }
+const std::string& libraryText(int i) {
+    static const std::vector<std::string> l(LIB, LIB + libraryCount());
+    return l[size_t(std::min(libraryCount() - 1, std::max(0, i)))];
+}
+const std::string& textOf(const Op& o) { return o.net ? *o.net : libraryText(o.wave); }
+
+Checked check(const std::string& text) {
+    static std::mutex mu; static std::map<std::string, Checked> seen;
+    const std::lock_guard<std::mutex> lock(mu);
+    const auto it = seen.find(text); if (it != seen.end()) return it->second;
+    if (seen.size() > 128) seen.clear();
+    Checked c; bool good = false; const Json j = Json::parse(text, &good); Cube cube;
+    auto p = std::make_shared<Program>(); auto n = std::make_shared<Numbers>();
+    if (!good) c.why = "The patch is not JSON.";
+    else if (Cube::read(j, cube, &c.why) && compile(cube, *p, *n, &c.why)) {
+        // (made once here, so that a slot whose settings are refused is refused in words and not in silence)
+        Runtime r; Shared s;
+        if (r.build(*p, 48000, false, &c.why) && (!p->anyShared || s.build(*p, 48000, &c.why))) { c.ok = true; c.prog = p; c.num = n; }
+    }
+    seen.emplace(text, c);
+    return c;
+}
+
+Voice* Pool::claim(const void* owner, uint64_t now) {
+    const int k = n.load(std::memory_order_acquire);
+    Voice* best = nullptr;
+    for (int i = 0; i < k; ++i) {
+        Voice& v = voice[i];
+        if (v.owner == nullptr || now > v.used + 4096) { best = &v; break; }
+        if (best == nullptr || v.taken < best->taken) best = &v;
+    }
+    if (best == nullptr) return nullptr;
+    best->owner = owner; ++best->gen; best->used = best->taken = now;
+    return best;
+}
+
+void Registry::provision(Song& s, double sr) {
+    struct Want { int voices = 0; std::vector<bool> tracks; };
+    std::map<Pool*, Want> want;
+    std::vector<std::shared_ptr<Use>> uses;
+    for (int t = 0; t < s.nTracks && t < numTracks; ++t) {
+        Track& tr = s.tracks[size_t(t)];
+        tr.nets.clear();
+        std::map<Pool*, int> most;
+        auto patch = [&](s88::Patch& p) {
+            std::map<Pool*, int> here;
+            for (Op& o : p.ops) {
+                o.netUse.reset();
+                if (o.type != OP_NET) continue;
+                const Checked c = check(textOf(o));
+                o.netSlots = c.ok ? c.prog->cost : 1;
+                if (!c.ok) continue; // (refused: it plays nothing; the command net.check says why)
+                std::shared_ptr<Pool> pool;
+                for (auto& q : pools) if (q->sr == sr && q->prog->key == c.prog->key) { pool = q; break; }
+                if (!pool) { pool = std::make_shared<Pool>(); pool->prog = c.prog; pool->sr = sr; pool->shared.resize(size_t(numTracks)); pools.push_back(pool); }
+                auto u = std::make_shared<Use>();
+                u->pool = pool; u->num = c.num; u->text = o.net; u->level = o.level / 100;
+                u->knob[0] = o.pos / 127; u->knob[1] = o.posY / 127; u->knob[2] = o.posZ / 127;
+                o.netUse = u; uses.push_back(u);
+                ++here[pool.get()];
+                Want& w = want[pool.get()]; w.tracks.resize(size_t(numTracks)); w.tracks[size_t(t)] = true;
+                bool there = false; for (const auto& q : tr.nets) there = there || q->pool == pool;
+                if (pool->prog->anyShared && !there && int(tr.nets.size()) < TrackNets::most) tr.nets.push_back(u);
+            }
+            for (const auto& h : here) most[h.first] = std::max(most[h.first], h.second);
+        };
+        patch(tr.patch); for (auto& p : tr.kit) patch(p);
+        for (auto& d : tr.sounds) { patch(d.patch); for (auto& p : d.kit) patch(p); for (auto& l : d.layers) patch(l.patch); }
+        for (auto& l : tr.layers) patch(l.patch);
+        for (const auto& m : most) want[m.first].voices += m.second * (numVoices * (tr.layers.empty() ? 1 : 2) + 2); // (two for the notes a steal fades out)
+    }
+    const auto now = std::chrono::steady_clock::now();
+    auto still = std::make_shared<std::vector<std::shared_ptr<Pool>>>();
+    for (size_t i = 0; i < pools.size();) {
+        Pool& p = *pools[i]; const auto w = want.find(&p); const uint64_t u = p.used.load(std::memory_order_relaxed);
+        if (w != want.end()) {
+            for (int k = p.n.load(std::memory_order_relaxed); k < std::min(maxVoicesNet, w->second.voices); ++k) {
+                p.voice[k].run = std::make_unique<Runtime>(); p.voice[k].run->build(*p.prog, sr, false, nullptr); p.voice[k].run->reset();
+                p.n.store(k + 1, std::memory_order_release);
+            }
+            if (p.prog->anyShared) for (int t = 0; t < numTracks; ++t) if (w->second.tracks[size_t(t)] && !p.shared[size_t(t)]) { p.shared[size_t(t)] = std::make_unique<Shared>(); p.shared[size_t(t)]->build(*p.prog, sr, nullptr); }
+        }
+        if (w != want.end() || p.inSong || u != p.seenUsed) p.seenAt = now; // (in the song until now: a note may have begun on it just before)
+        p.inSong = w != want.end(); p.seenUsed = u;
+        if (now - p.seenAt > std::chrono::seconds(2)) { pools.erase(pools.begin() + long(i)); continue; } // (a snapshot not yet let go keeps it as long as it needs)
+        still->push_back(pools[i]); ++i;
+    }
+    kept.erase(std::remove_if(kept.begin(), kept.end(), [](const std::shared_ptr<Use>& u) { return u.use_count() == 1; }), kept.end());
+    for (auto& u : uses) { u->peers = still; kept.push_back(u); }
+}
+
+void TrackNets::before(const List& l, int t, uint64_t now, int n) {
+    for (int i = 0; i < most; ++i) {
+        At& a = at[i]; const Use* u = i < int(l.size()) ? l[size_t(i)].get() : nullptr; Pool* p = u ? u->pool.get() : nullptr;
+        if (a.pool == p) { if (a.next) { if (Shared* s = p->sharedOf(t)) s->run.stay(); a.next = nullptr; } continue; }
+        Shared* was = a.pool != nullptr && u != nullptr && u->knows(a.pool) && a.pool->sr == p->sr ? a.pool->sharedOf(t) : nullptr;
+        Shared* is = p ? p->sharedOf(t) : nullptr;
+        if (was == nullptr || is == nullptr) { a.pool = p; a.next = nullptr; continue; }
+        if (a.next != p) { was->run.leave(*p->prog); a.next = p; continue; }
+        if (!was->run.ready()) continue;
+        Context c; c.num = u->num.get(); c.now = now; c.n = n; std::copy(u->knob, u->knob + 3, c.knob);
+        is->take(*was, c);
+        a.pool = p; a.next = nullptr;
+    }
+}
+
+bool TrackNets::after(const List& l, int t, uint64_t now, int n, float gain, float* L, float* R) {
+    bool any = false;
+    for (int i = 0; i < most && i < int(l.size()); ++i) {
+        Pool* p = at[i].pool; const Use& u = *l[size_t(i)];
+        if (p == nullptr || !(p == u.pool.get() || u.knows(p))) continue;
+        Shared* s = p->sharedOf(t); if (s == nullptr || !(s->sounding() || at[i].next)) continue;
+        p->used.store(now, std::memory_order_relaxed);
+        Context c; c.num = u.num.get(); c.now = now; c.n = n; c.held = true; std::copy(u.knob, u.knob + 3, c.knob);
+        float a[lag] = {}, b[lag] = {};
+        s->render(c, a, b, n);
+        for (int k = 0; k < n; ++k) { L[k] += a[k] * gain * u.level; R[k] += b[k] * gain * u.level; }
+        any = true;
+    }
+    return any;
+}
+
+} // namespace graph
+
+// ---------------------------------------------------------------- the kind
+namespace kind {
+namespace {
+struct St {
+    graph::Pool* pool; graph::Voice* v; uint32_t gen; const graph::Pool* next; int track, note; bool dead; Expr x;
+};
+static_assert(sizeof(St) <= stateBytes && std::is_trivially_copyable<St>::value, "a NET note's state is the voice's to copy");
+
+graph::Runtime* runOf(const St& S) { return !S.dead && S.v != nullptr && S.v->gen == S.gen ? S.v->run.get() : nullptr; }
+graph::Context told(const St& S, const Ctl& c, const graph::Use& u) {
+    graph::Context k; k.num = u.num.get(); k.expr = &S.x; k.hz = c.hz; k.key = c.note; k.vel = clip(c.vel, 0, 1); k.held = c.held; k.now = c.now; k.n = c.n > 0 ? c.n : 16;
+    k.knob[0] = c.pos; k.knob[1] = c.posY; k.knob[2] = c.posZ;
+    return k;
+}
+unit::NoteOn noteOf(const Ctl& c, bool slur) { unit::NoteOn n; n.hz = c.hz; n.key = c.note; n.vel = clip(c.vel, 0, 1); n.seed = c.seed; n.slur = slur; return n; }
+bool claim(St& S, graph::Pool* p, const Ctl& c, const void* owner) {
+    graph::Voice* v = p->claim(owner, c.now); if (v == nullptr) return false;
+    S.pool = p; S.v = v; S.gen = v->gen; S.next = nullptr;
+    v->run->reset(); if (graph::Shared* s = p->sharedOf(S.track)) v->run->attach(s);
+    return true;
+}
+void start(Mem m, const Ctl& c) {
+    St& S = state<St>(m); S = St {}; S.track = c.track; S.note = c.note;
+    const graph::Use* u = c.op ? c.op->netUse.get() : nullptr;
+    if (u == nullptr || u->pool->sr != c.sr || !claim(S, u->pool.get(), c, m.st)) { S.dead = true; return; }
+    S.x.start(c.x);
+    S.v->run->start(noteOf(c, false), told(S, c, *u));
+}
+void block(Mem m, const Ctl& c) {
+    St& S = state<St>(m); if (S.dead) return;
+    const graph::Use* u = c.op ? c.op->netUse.get() : nullptr;
+    if (u == nullptr || (u->pool.get() != S.pool && (!u->knows(S.pool) || u->pool->sr != c.sr))) { S.dead = true; return; } // (before S.v is looked at: its pool may be gone)
+    graph::Runtime* r = runOf(S); if (r == nullptr) return;
+    S.x.feed(c.x, double(c.n) / c.sr);
+    const graph::Context k = told(S, c, *u);
+    if (u->pool.get() != S.pool) { // (the patch has other units or other cables now)
+        if (S.next != u->pool.get()) { S.next = u->pool.get(); r->leave(*u->pool->prog); }
+        else if (r->ready()) {
+            graph::Voice* was = S.v;
+            if (!claim(S, u->pool.get(), c, m.st)) { S.dead = true; return; }
+            S.v->run->take(*r, k); r = S.v->run.get();
+            was->owner = nullptr;
+        }
+    } else if (S.next) { S.next = nullptr; r->stay(); } // (changed back before it had left)
+    S.v->used = c.now; S.pool->used.store(c.now, std::memory_order_relaxed);
+    if (c.note != S.note) { S.note = c.note; r->start(noteOf(c, true), k); } // (a MONO track's next note under the last: a slur)
+    r->control(k);
+}
+float tick(Mem m, float pm) {
+    St& S = state<St>(m); graph::Runtime* r = runOf(S); if (r == nullptr) return 0;
+    float L, R; r->tick(pm, L, R);
+    if (m.side) *m.side = .5f * (R - L);
+    return .5f * (L + R);
+}
+bool done(Mem m) {
+    St& S = state<St>(m); const graph::Runtime* r = runOf(S);
+    if (r != nullptr && !r->done()) return false;
+    if (r != nullptr && S.v->owner == m.st) S.v->owner = nullptr;
+    S.dead = true;
+    return true;
+}
+} // namespace
+#define S88_NET_MODEL(name) { name, start, block, tick, false, done },
+const Model NET_MODELS[] = { S88_NET_MODEL_NAMES(S88_NET_MODEL) };
+#undef S88_NET_MODEL
+} // namespace kind
+} // namespace s88

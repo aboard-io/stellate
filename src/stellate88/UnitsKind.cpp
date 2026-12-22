@@ -124,7 +124,7 @@ std::deque<KindDecl>& table() {
         std::deque<KindDecl> v;
         for (int type = OP_PHYS; type < OP_TYPE_COUNT; ++type) {
             // (a kind that reads the song's samples or tables is an operator still; BUILT's parts are units of their own)
-            if (type == OP_BUILT || type == OP_SPLICE || type == OP_SPECTRA || type == OP_VECTOR) continue;
+            if (type == OP_BUILT || type == OP_NET || type == OP_SPLICE || type == OP_SPECTRA || type == OP_VECTOR) continue;
             const kind::Def& def = *kind::defOf(type);
             Op base; applyTypeDefaults(base, type);
             for (int m = 0; m < def.nModels; ++m) {
