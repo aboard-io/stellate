@@ -22202,6 +22202,12 @@ const moduleSources = () => ({
 });
 
 async function openSource(cat, id, part) {
+  // (addresses from before: effects were listed as the programs built from them, the oldest scores by a shorter name)
+  if (cat === 'micro') {
+    const x = ((unifiedLibRuntime.index && unifiedLibRuntime.index.micro) || []).find(i => i.id === id), e = x && (splScripts.effects || []).find(i => i.path === x.path);
+    cat = 'effects'; if (e) id = e.id;
+  }
+  if (cat === 'repertoire' && id) { const x = ((unifiedLibRuntime.index && unifiedLibRuntime.index.repertoire) || []).find(i => i.was === id); if (x) id = x.id; }
   const known = getWbPackages().some(p => p.id === cat);
   if (known && cat === ui.wb_cat && id === ui.wb_sel_id && wbRuntime.code) { // (already here: a part of the same file)
     dispatchAction({ do: 'wb_select_method', id: part ? wbPartId(part) : '' }, null, null);

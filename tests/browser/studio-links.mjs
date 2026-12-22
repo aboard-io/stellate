@@ -14,8 +14,8 @@ try {
   // each address, opened from nothing, is where the page is and stays
   const moved=[];
   for (const h of ['#/track/2','#/row/video','#/score?section=2&track=3','#/?view=sound','#/?rows=2.ops,3.sound','#/rack','#/components',
-    '#/modules/songs/song:river.json','#/modules/manual','#/open/room/acid-line','#/open/lab/gravity','#/open/tutorial/acid',
-    '#/source/micro/fuzz-2x/effect:FUZZ+2X','#/source/ui/ui-prim','#/source/ui/ui-prim/def:p_btn',
+    '#/modules/songs/song:river','#/modules/manual','#/open/room/acid-line','#/open/lab/gravity','#/open/tutorial/acid',
+    '#/source/effects/fuzz-2x/effect:FUZZ+2X','#/source/ui/ui-prim','#/source/ui/ui-prim/def:p_btn',
     '#/?over=scope','#/?over=cpu','#/?over=tuning','#/?over=floppy','#/?over=machine','#/?over=style','#/?over=meter','#/?over=voices','#/?over=perform/looper',
     '#/?section=5&over=chords/5/1','#/?section=5&over=notes/5/1/1','#/?over=transforms/1/2/lanes','#/track/2?over=scope']) {
     await open(h);
@@ -23,6 +23,10 @@ try {
     if (got!==h&&!(h==='#/modules/manual'&&got.startsWith(h+'/'))) moved.push(h+' became '+got);
     }
   assert.deepEqual(moved,[]);
+  // addresses from before still arrive, at the names things have now
+  for (const [was,now] of [['#/modules/songs/song:river.json','#/modules/songs/song:river'],['#/source/micro/fuzz-2x','#/source/effects/fuzz-2x'],['#/source/repertoire/maple-leaf-rag','#/source/repertoire/joplin-maple-leaf-rag']]) {
+    await open(was); assert((await hash()).startsWith(now),was+' became '+await hash());
+  }
   // moving about writes the address, and Back and Forward follow it
   await open('#/');
   await p.evaluate(()=>{window.kept=1;});
@@ -39,7 +43,7 @@ try {
   assert.equal(await p.locator('[data-sys-act="spl"]').count(),0);
 
   // what ships is shown without a mistake marked in it
-  const all=await p.evaluate(()=>fetch('library-index.json').then(r=>r.json()).then(x=>[...x.micro.map(i=>'micro/'+i.id),...x.studios.slice(0,8).map(i=>'studios/'+i.id),...x.tutorials.map(i=>'tutorials/'+i.id)]));
+  const all=await p.evaluate(()=>Promise.all(['library-index.json','spl/scripts.json'].map(f=>fetch(f).then(r=>r.json()))).then(([x,s])=>[...['effects','examples','lessons','mangles','clip-mangles','panels'].flatMap(k=>s[k].map(i=>k+'/'+i.id)),...x.studios.slice(0,8).map(i=>'studios/'+i.id),...x.tutorials.map(i=>'tutorials/'+i.id)]));
   const wrong=[];
   for (const id of all) {
     await p.evaluate(x=>{location.hash='#/source/'+x;},id);

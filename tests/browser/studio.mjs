@@ -22,7 +22,7 @@ try {
     await page.waitForFunction(tab=>S88.song.tracks.every((t,i)=>(S88SplHome.ui.row_views[i]||'arrange')===tab),tab);
   }
   // the panels, each closed by Escape
-  for (const [title,panel] of [['Full Score','.raw-drawer'],['Unified SPL IDE','.sys-drawer-bar'],['CPU & Silicon','.cpu-modal'],['Key, scale','.raw-deep-menu']]) {
+  for (const [title,panel] of [['Full score','.raw-drawer'],['Songs, sounds, rooms','.sys-drawer-bar'],['CPU & Silicon','.cpu-modal'],['Key, scale','.raw-deep-menu']]) {
     await press(title);
     await page.locator(panel).first().waitFor();
     await page.keyboard.press('Escape');
@@ -30,7 +30,7 @@ try {
   }
 
   // SYS fills the window to the bottom in every tab
-  await press('Unified SPL IDE');
+  await press('Songs, sounds, rooms');
   for (const [tab,part] of [['MODULES','.sys-mod-pane'],['RACK','#sys-eurorack-stage'],['SYSTEM','.wb-st-browser'],['COMPONENTS','#sys-components-frame']]) {
     await page.locator('.sys-drawer-bar button',{hasText:tab}).click();
     await page.locator(part).first().waitFor();

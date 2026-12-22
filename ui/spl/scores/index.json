@@ -1630,7 +1630,8 @@
   "about": "Tap along with the left hand. Hear the right hand enter between taps and hold across the next beat.",
   "licence": "Public domain; transcribed from the edition",
   "source": "https://blogs.loc.gov/loc/2024/11/scott-joplin-the-magical-maple-leaf-rag/",
-  "edition": "John Stark & Son, Sedalia, 1899"
+  "edition": "John Stark & Son, Sedalia, 1899",
+  "was": "maple-leaf-rag"
  },
  {
   "id": "tchaikovsky-mazurka-in-d-minor",
@@ -1647,7 +1648,8 @@
   "about": "Follow the low D. The left hand leaves beat two empty, then answers on beat three.",
   "licence": "Public domain; transcribed from the edition",
   "source": "https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP1052567-PMLP19418-ChildrensAlbum_F.pdf#page=21",
-  "edition": "Children's Album, Op. 39 No. 10, P. Jurgenson, Moscow 1878, plate 3347, pp. 15–16"
+  "edition": "Children's Album, Op. 39 No. 10, P. Jurgenson, Moscow 1878, plate 3347, pp. 15–16",
+  "was": "mazurka"
  },
  {
   "id": "anon-musette-in-d",
@@ -1664,7 +1666,8 @@
   "about": "The left hand jumps between two Ds an octave apart. Listen for the switch to A in the middle.",
   "licence": "Public domain; transcribed from the edition",
   "source": "https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=30",
-  "edition": "Waldersee, Bach-Gesellschaft 43.2, Leipzig 1894, p. 35, XXII"
+  "edition": "Waldersee, Bach-Gesellschaft 43.2, Leipzig 1894, p. 35, XXII",
+  "was": "musette"
  },
  {
   "id": "anon-polonaise-in-g-minor",
@@ -1681,7 +1684,8 @@
   "about": "Tap three steady beats. Hear how the dotted opening figure leans into the second beat.",
   "licence": "Public domain; transcribed from the edition",
   "source": "https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=25",
-  "edition": "Waldersee, Bach-Gesellschaft 43.2, Leipzig 1894, p. 30, X"
+  "edition": "Waldersee, Bach-Gesellschaft 43.2, Leipzig 1894, p. 30, X",
+  "was": "polonaise"
  },
  {
   "id": "bach-sarabande-english-suite-no-2",
@@ -1698,7 +1702,8 @@
   "about": "Listen to beat two in the first bar. E and F rub together. E moves down to D while F stays.",
   "licence": "Public domain; transcribed from the edition",
   "source": "https://imslp.org/wiki/English_Suite_No.2,_BWV_807_(Bach,_Johann_Sebastian)",
-  "edition": "BWV 807, Bach-Gesellschaft 45.1, ed. Naumann, Leipzig 1895, pp. 16–29"
+  "edition": "BWV 807, Bach-Gesellschaft 45.1, ed. Naumann, Leipzig 1895, pp. 16–29",
+  "was": "sarabande"
  },
  {
   "id": "gunn-teetotal",
@@ -1715,7 +1720,8 @@
   "about": "Count ONE two three, TWO two three, THREE two three. The dotted figure starts each descent.",
   "licence": "Public domain; transcribed from the edition",
   "source": "https://s9.imslp.org/files/imglnks/usimg/a/a6/IMSLP893209-PMLP1405808-ryans-mammoth-collection.pdf#page=136",
-  "edition": "Ryan's Mammoth Collection, Elias Howe, Boston 1883, p. 136"
+  "edition": "Ryan's Mammoth Collection, Elias Howe, Boston 1883, p. 136",
+  "was": "slip-jig"
  },
  {
   "id": "schumann-the-wild-rider",
@@ -1732,6 +1738,7 @@
   "about": "Let the first short note go by. Start counting on the next note, in two groups of three.",
   "licence": "Public domain; transcribed from the edition",
   "source": "https://imslp.org/wiki/Album_f%C3%BCr_die_Jugend_Op.68_(Schumann,_Robert)",
-  "edition": "Album for the Young, Op. 68 No. 8, Schuberth, Hamburg, plate 1232, c. 1848"
+  "edition": "Album for the Young, Op. 68 No. 8, Schuberth, Hamburg, plate 1232, c. 1848",
+  "was": "wild-rider"
  }
 ]

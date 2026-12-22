@@ -10,7 +10,7 @@ try {
   await page.goto(studio());
   await page.waitForFunction(()=>window.S88SplHome?.ui.ready,null,{timeout:60000});
   const song=()=>page.evaluate(()=>JSON.stringify(S88.song)), original=await song();
-  await page.locator('button[title^="Unified SPL IDE"]').click();
+  await page.locator('button[title^="Songs, sounds, rooms"]').click();
   await page.locator('[data-sys-cat="learn"]').click();
   const lessons=await page.locator('.sys-mod-row').evaluateAll(rows=>rows.map(r=>r.dataset.sysUid));
   assert(lessons.length>=10,'the lessons are listed');
