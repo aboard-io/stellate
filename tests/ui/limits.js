@@ -1,4 +1,4 @@
-// LIMITS (ui/os/doc/limits.js, ui/os/app/limits.js; src/stellate88/Limits.h, tested by tests/s88limits.cpp): the commands, each one undo step
+// LIMITS (ui/os/doc/limits.js, ui/os/app/limits.js; src/stellate88/SongLimits.h, tested by tests/s88limits.cpp): the commands, each one undo step
 // on a valid song; a song from before limits starts from the rules it had; a new song is free; the presets the engine's.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -38,8 +38,8 @@ module.exports = (H, assert) => {
     assert.strictEqual(M.song.machine.dsp, 'D');
     Doc.load(start);
   };
-  T['limits: the presets and the ranges are the engine\'s (src/stellate88/Limits.cpp)'] = async () => {
-    const src = fs.readFileSync(path.join(__dirname, '../../src/stellate88/Limits.cpp'), 'utf8');
+  T['limits: the presets and the ranges are the engine\'s (src/stellate88/SongLimits.cpp)'] = async () => {
+    const src = fs.readFileSync(path.join(__dirname, '../../src/stellate88/SongLimits.cpp'), 'utf8');
     const list = [...src.matchAll(/^ {4}\{ "([^"]+)", "([^"]+)", "((?:[^"\\]|\\.)*)" \},$/gm)].map(m => ({ name: m[1], about: m[2], limits: JSON.parse(JSON.parse('"' + m[3] + '"')) }));
     assert.deepStrictEqual(JSON.parse(JSON.stringify(L.PRESETS)), list);
     const keys = [...src.matchAll(/^ {4}\{ "(\w+)", &Limits::/gm)].map(m => m[1]);

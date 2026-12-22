@@ -53,7 +53,7 @@ interface Group { name?: string; level?: number; pan?: number; sends?: number[];
 interface SongFx { type: string; p: number[]; ret?: number; sync?: number; div?: number; feed?: number; [k: string]: unknown }
 /** a table set of the song's own (song.tables): its frames as text, its cube's sides, the design it was printed from */
 interface SongTable { name: string; frames: string[]; dims?: number[]; design?: number }
-/** what a song may use of the engine, each a number or free (os/app/limits.js; src/stellate88/Limits.h) */
+/** what a song may use of the engine, each a number or free (os/app/limits.js; src/stellate88/SongLimits.h) */
 interface SongLimits { tracks?: number; voices?: number; operators?: number; effects?: number; rate?: number; bits?: number; memory?: number; converter?: string }
 interface LimitField { key: string; name: string; lo: number; hi: number; unit: string; tip: string }
 interface LimitPreset { name: string; about: string; limits: SongLimits }

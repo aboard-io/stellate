@@ -312,7 +312,7 @@ public:
     // settings (any thread)
     std::atomic<bool> follow { true }, syncToHost { true };
     std::atomic<int> poolOverride { 0 }; // tests and tools: a pool of this many slots (0: the machine's)
-    // the operator slots the voices share, and the notes at once (0: as many as there are voices): Limits.h
+    // the operator slots the voices share, and the notes at once (0: as many as there are voices): SongLimits.h
     int poolSize() const {
         const int o = poolOverride.load(std::memory_order_relaxed);
         return o > 0 ? o : cur == nullptr ? poolSmall : operatorPool(cur->song);

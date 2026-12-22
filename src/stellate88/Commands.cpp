@@ -181,7 +181,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         r.set("sampleRate", eng->sampleRate());
         return r;
     }
-    if (cmd == "limits") { if ((a[0].isObject() || a[0].isString()) && !setLimits(a[0])) return false; return limitsJson(); } // song.limits: shown, or set (Limits.h)
+    if (cmd == "limits") { if ((a[0].isObject() || a[0].isString()) && !setLimits(a[0])) return false; return limitsJson(); } // song.limits: shown, or set (SongLimits.h)
     if (cmd == "budget") return budgetJson(); // section 22: the pool, the costs, ROM and RAM
     if (cmd == "cpu") { // MEMORY's CPU (Prof.h): the last second of audio, each part's ms of work in it
         CpuReport c;

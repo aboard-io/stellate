@@ -1,5 +1,5 @@
 // STELLATE 88 song kernel: LIMITS (docs/ENGINE-MODERN.md), what a song may use of the engine: song.limits, each a number
-// or free (left out). The engine reads the same object (src/stellate88/Limits.h, which says what each one does) and
+// or free (left out). The engine reads the same object (src/stellate88/SongLimits.h, which says what each one does) and
 // answers M.call('limits') with what is used of each. A song without limits keeps the rules it was made under; the first
 // limit set on it starts from those, so nothing else about it changes. Pure: ops for the caller to dispatch (the
 // commands: os/app/limits.js). Defines window.S88Limits.
@@ -7,7 +7,7 @@
 'use strict';
 const M = window.S88, O = window.S88Ops;
 const L = window.S88Limits = /** @type {S88LimitsApi} */ ({});
-/** each limit: its key, name, range, unit and what it does (the ranges: Limits.cpp LIMIT_FIELDS) */
+/** each limit: its key, name, range, unit and what it does (the ranges: SongLimits.cpp LIMIT_FIELDS) */
 L.FIELDS = [
   { key: 'tracks', name: 'TRACKS', lo: 1, hi: M.MAX_TRACKS, unit: '', tip: 'Tracks past this number are silent. They stay in the song' },
   { key: 'voices', name: 'VOICES', lo: 1, hi: 1024, unit: '', tip: 'Notes sounding at once. One more takes the quietest' },
@@ -17,7 +17,7 @@ L.FIELDS = [
   { key: 'bits', name: 'BITS', lo: 1, hi: 24, unit: '', tip: 'The mix in words this long' },
   { key: 'memory', name: 'MEMORY', lo: 64, hi: 1048576, unit: 'KB', tip: 'Samples, drawn tables, takes and cubes together' },
 ];
-/** the starting points, by what they do (Limits.cpp LIMIT_PRESETS: tests/ui/limits.js holds the two equal) @type {LimitPreset[]} */
+/** the starting points, by what they do (SongLimits.cpp LIMIT_PRESETS: tests/ui/limits.js holds the two equal) @type {LimitPreset[]} */
 L.PRESETS = [
   { name: 'FREE', about: 'No limits', limits: {} },
   { name: '16 BIT 44 KHZ', about: 'The mix at 44.1 kHz in 16 bits. Nothing else is limited', limits: { rate: 44100, bits: 16 } },
@@ -29,7 +29,7 @@ L.PRESETS = [
 ];
 L.CONVERTERS = ['SONG', 'CLEAN', 'LADDER', '8-BIT'];
 const own = (/** @type {any} */ s) => !!(s && s.limits && typeof s.limits === 'object' && !Array.isArray(s.limits));
-/** the limits a song plays under: its own, or the rules before them (Limits.cpp limitsBefore) @param {any} [s] @returns {SongLimits} */
+/** the limits a song plays under: its own, or the rules before them (SongLimits.cpp limitsBefore) @param {any} [s] @returns {SongLimits} */
 L.of = s => {
   s = s || M.song;
   if (own(s)) return s.limits;

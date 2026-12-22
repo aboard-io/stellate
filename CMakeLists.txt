@@ -32,7 +32,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/BuiltKind.cpp # (BUILT: docs/INSTRUMENT.md 11)
   src/stellate88/Vintage.cpp src/stellate88/FirEcho.cpp)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Chip.cpp) # CHIP (spec 63)
-list(APPEND S88_ENGINE_SOURCES src/stellate88/Limits.cpp) # LIMITS, song.limits (docs/ENGINE-MODERN.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/SongLimits.cpp) # LIMITS, song.limits (docs/ENGINE-MODERN.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Mpe.cpp) # per-note expression: MPE in, a note's curves (Mpe.h)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Tempo.cpp) # the tempo curve (docs/STELLATE88.md, "The tempo curve")
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp src/stellate88/AmpFx.cpp) # the grains' (57.11, 71.1)

@@ -96,7 +96,7 @@
 //   remixStop(now)                                   a held one ends at the next grid point (now: at once, crossfaded)
 //   bake(t, p) -> [notes]                            (the old name of render's notes: the screen asks render)
 //   mangles() -> M.MANGLES   params() -> M.PARAMS   dests() -> M.DESTS (everything modulatable)    the engine's tables (model.js has the same)
-//   limits() -> {limits, use, presets: what the song may use and does (Limits.h)}    limits(a preset's name | {...} | null: none)
+//   limits() -> {limits, use, presets: what the song may use and does (SongLimits.h)}    limits(a preset's name | {...} | null: none)
 //   mpe() -> {lower, upper: the member channels, bend, masterBend}    mpe({...}): set (Mpe.h)
 //   voices() -> M.VOICES (every factory voice, every value: tests/s88voicedesign.cpp holds model.js to it)
 // Capture and samples

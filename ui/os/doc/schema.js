@@ -317,7 +317,7 @@ function build(M) {
     sampleLoops: obj({}, { open: true }), importEra: int(0, 4, 0), // (62.5) library loops moved for this song (a name to [start, end]); the ERA an imported sample takes (0 none)
     fold: nul(any(null)), // what the fold-down did to a song of more tracks than there are (section 22; ui/os/doc/fold.js)
     machine: obj({ expanded: int(0, 2, 0), gm: bit(0), archive: bit(0), dac: oneOf(['LADDER', 'CLEAN', '8-BIT'], 'CLEAN'), dsp: oneOf(['B', 'C', 'D'], 'B'), led: bit(0) }), // expanded: 256, 512 or 2048 slots
-    // what the song may use of the engine (src/stellate88/Limits.h), each a number or free (left out); no limits at all: a
+    // what the song may use of the engine (src/stellate88/SongLimits.h), each a number or free (left out); no limits at all: a
     // song from before them, on the rules it was made under
     limits: nul(obj({ tracks: int(0, 16, 0), voices: int(0, 1024, 0), operators: int(0, 65535, 0), effects: int(0, 65535, 0), rate: int(0, 192000, 0), bits: int(0, 24, 0), memory: int(0, 1048576, 0), converter: oneOf(['CLEAN', 'LADDER', '8-BIT'], 'CLEAN') })),
     // MXA-88 (src/stellate88/Mix.h, Master.h): the master section; every field optional (an old arbiter is ignored)

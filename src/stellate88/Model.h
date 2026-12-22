@@ -1,7 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
-#include "Limits.h"
+#include "SongLimits.h"
 #include "Mpe.h"
 #include "Tempo.h"
 #include "Chip.h"
@@ -168,7 +168,7 @@ extern const double ECHO_BEATS[6]; // v1's echo divisions, for migration
 extern const char* const FX_NAMES[FX_COUNT];
 extern const char* const OP_TYPE_NAMES[OP_TYPE_COUNT];
 
-// ---- the budget: the operator slots and the sample memory a song may use. A song with `limits` says each itself (Limits.h:
+// ---- the budget: the operator slots and the sample memory a song may use. A song with `limits` says each itself (SongLimits.h:
 // a number, or free); one without has these, by its machine.expanded 0, 1 or 2.
 // A sounding operator costs OP_COST of its kind for each of its unison voices (a VOICE: each singer). The whole machine
 // shares the pool; a note that would go past it steals the least audible voice anywhere. EXPANDED (1) has a disk as well.
@@ -962,7 +962,7 @@ struct Song {
     MixSettings mix;             // ---- MXA-88
     int expanded = 0;            // song.machine.expanded, a song without limits: 256, 512 or 2048 operator slots
     MachineSettings machine;     // the converter (section 20)
-    Limits limits;               // song.limits (Limits.h)
+    Limits limits;               // song.limits (SongLimits.h)
     RemixSettings remix;         // ---- DSP-88 REMIX
     std::map<std::string, std::string> pron; // the song's own pronunciations: a word to ARPAbet (song.pron)
     std::map<std::string, std::array<int, 2>> sampleLoops; // (62.5) a library sample's loop moved for this song: its name to [start, end)

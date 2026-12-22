@@ -1,5 +1,5 @@
-// LIMITS: song.limits read, its named starting points, and the output at a limited rate and word length (Limits.h)
-#include "Limits.h"
+// LIMITS: song.limits read, its named starting points, and the output at a limited rate and word length (SongLimits.h)
+#include "SongLimits.h"
 #include "Model.h"
 #include <algorithm>
 #include <cmath>

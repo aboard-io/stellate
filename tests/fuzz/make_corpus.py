@@ -63,7 +63,7 @@ for i, t in enumerate(x for x in tabs if 'dims' in x):
           'morph': {'on': 1, 'from': 0, 'loop': i % 3, 'stages': [{'to': t['frames'] - 1, 'time': 300}, {'x': 1, 'y': 0.5, 'z': 2, 'time': 200, 'sync': i % 2}]}}
     put('song', song([track(patch={'name': 'C', 'algo': 11, 'ops': [op], 'mod': [{'src': 2, 'dst': 21, 'amt': 50}, {'src': 1, 'dst': 22, 'amt': -40}]})],
                      tables=[{'name': 'USER 1', 'dims': [2, 2, 1], 'frames': ['AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=' * 8] * 4}]))
-# LIMITS (src/stellate88/Limits.h), and a song of sixteen tracks
+# LIMITS (src/stellate88/SongLimits.h), and a song of sixteen tracks
 for i, l in enumerate([{}, {'voices': 3, 'tracks': 2}, {'operators': 5, 'effects': 100, 'rate': 26040, 'bits': 12, 'memory': 768, 'converter': 'LADDER'},
                        {'rate': 1000, 'bits': 1, 'converter': '8-BIT'}, {'voices': -1, 'rate': 1e300, 'bits': 'x', 'memory': 1e9}]):
     put('song', song([track(patch=patches[(i + k) % len(patches)]['patch']) for k in range(16 if i == 1 else 3)], limits=l))
