@@ -8,7 +8,7 @@ New to SPL? Start with [the language guide](../ui/spl/README.md).
 
 Put four notes in a pattern. Open DESIGN, SCRIPT, paste this and press Run. Every other note jumps an octave.
 
-```spl
+```spl panel
 use "panels"
 let title = "Octave partners"
 let amount = slider("oct", "Octaves", -2, 2, 1)
@@ -73,7 +73,7 @@ A panel cannot run commands or move a hit to another drum.
 
 Drums in one pattern may have loops of different lengths. Use `here.lengths[note]` to go round, not `here.length`:
 
-```spl
+```spl panel
 use "panels"
 let title = "One step later"
 let changes = []
@@ -85,9 +85,9 @@ let panel = [roll("A step later"), button("after", "Listen"), button("apply", "K
 
 ## Make it a cycle
 
-A panel can keep the original and store variations beside it, to play on later times round. Drift does this: the hats move a step further each time and come back to where they started.
+A panel can keep the original and store variations beside it, to play on later times round. Drift does this: the hats move a step further each time and come back to where they started. Added to the first example, these lines play the octaves on every fourth loop.
 
-```spl keep
+```spl part
 let answer = {rep: 1, changes: changes}
 push(panel, button("sequence", "Hear all of it"))
 push(panel, loopbutton("Answer every fourth loop", 3, [answer]))
@@ -105,7 +105,7 @@ use "pitch"
 let title = "Same keys?"
 let pair = interval("C4", "Gb4")
 let panel = [keylights(pair.name, pitch("C4"), pair.keys)]
-say pair.name, pair.semitones
+say pair.name + ": " + pair.semitones
 ```
 
 ## Find a broken control
@@ -135,4 +135,4 @@ They appear in the order of the lines, whatever their numbers. `low`, `high`, `u
 
 ## Add yours
 
-Save it in [ui/spl/panels](../ui/spl/panels) with `@title` and `@about`, and `@pitched` if it is not for drums. Then follow [Adding a script](../ui/spl/CONTRIBUTING.md).
+Save it in [ui/spl/panels](../ui/spl/panels) with a comment that says what it does on the first line, and `# @pitched` if it is not for drums. Then follow [Adding a script](../ui/spl/CONTRIBUTING.md).
