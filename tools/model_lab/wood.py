@@ -2,6 +2,7 @@
 
     wood.py fit PLAY PATCHES.json GAP.pkl   writes the table
     wood.py gap PLAY PATCHES.json GAP.pkl   measures afresh what the recordings have and the bare model lacks
+    wood.py tame [VIOLIN]                   takes the worst holes and peaks out of one body in the table
     wood.py match PLAY PATCHES.json DIR     the clips of DIR/wav played by the engine, and how near they come to it
     wood.py score PLAY PATCHES.json         unevenness of the harmonics, their movement under a vibrato, the spectrum's distance
 
@@ -11,9 +12,9 @@ then the whole is levelled by the third octave, since Radiation.h has the balanc
 note's unevenness, so nothing here follows a single note. Four open strings hang from the same bridge, 25 partials each.
 
 The table in use was fitted to the gap.pkl of ~/dev/stellate-ref/listening/wooden-strings-2026-12-22, whose clips the owner
-heard and called about right (22 December 2026). Its amount of wood stays as heard.
+heard and called about right (22 December 2026). Its amount of wood stays as heard. The violin's was then tamed: once its top came down, one key stood 17 dB over the last.
 """
-import json, os, pickle, sys
+import json, os, pickle, re, sys
 os.environ.setdefault('VECLIB_MAXIMUM_THREADS', '4'); os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
@@ -116,6 +117,24 @@ def fit(bin_, P, gaps):
     OUT.write_text('\n'.join(txt) + '\n')
 
 
+def tame(name='VIOLIN', up=5., down=9., top=3000):
+    """The wood's extremes brought in: no peak more than `up` dB over its own trend (most of an octave wide), no hole more than
+    `down` under it, by the least change of the modes' heights. Chance places had left the violin a 20 dB hole from F#4
+    to A4 beside a peak at Bb4, which is one key 17 dB louder than the last. Written into the table; the rest stays."""
+    from scipy.optimize import least_squares
+    t = OUT.read_text(); a = t.index(f'constexpr Mode {name}[]'); b = t.index('};', a); head = t[a:t.index('\n', a)]
+    M = np.array([[float(q) for q in m] for m in re.findall(r'\{ ([-\d.e]+),([-\d.e]+),([-\d.e]+),([-\d.e]+) \}', t[a:b])]); n = int(re.search(rf'\{{ {name}, (\d+)', t)[1])
+    f = np.geomspace(M[:n, 0][M[:n, 1] > 8].min() * .7, top, 1400); lb = np.log2(f); w0 = 2 * np.pi * M[:n, 0]; d = w0 / (2 * M[:n, 1]); A = 2 * d * w0 / ((2j * np.pi * f[:, None] + d) ** 2 + w0 ** 2)
+    db = lambda h: 20 * np.log10(np.abs(A @ h + through(f)) + 1e-4); was = M[:n, 2].copy(); on = M[:n, 0] < top * 1.17
+    y = db(was); K = np.exp(-.5 * ((lb[:, None] - lb) / .45) ** 2); trend = 10 * np.log10(K @ 10 ** (y / 10) / K.sum(1))
+    def full(v): h = was.copy(); h[on] = v; return h
+    def cost(v): e = db(full(v)) - trend; return np.r_[np.maximum(e - up, 0) + np.minimum(e + down, 0), .12 * np.clip(e - (y - trend), -6, 6), 2 * (v - was[on])]
+    M[:n, 2] = full(least_squares(cost, was[on], max_nfev=60).x); z = db(M[:n, 2])
+    print(f'{name}: about its trend {(y - trend).min():.0f} to {(y - trend).max():.0f} dB before, {(z - trend).min():.0f} to {(z - trend).max():.0f} after; half of it moved under {np.median(np.abs(z - y)):.1f} dB')
+    rows = ['    ' + ' '.join('{ %.5g,%.4g,%.4g,%.3g },' % tuple(m) for m in M[i:i + 6]) for i in range(0, len(M), 6)]
+    OUT.write_text(t[:a] + '\n'.join([head] + rows) + '\n' + t[b:])
+
+
 def uneven(H, top, hz):
     H = np.asarray(H)[:max(4, int(top / hz))]; i = np.log(np.arange(1, len(H) + 1)); return float(np.std(H - np.polyval(np.polyfit(i, H, 2), i)))
 
@@ -163,4 +182,5 @@ def match(bin_, P, folder, to='build/listen/wood'):
 
 
 if __name__ == '__main__':
+    if sys.argv[1] == 'tame': sys.exit(tame(*sys.argv[2:3]))
     {'gap': gap, 'fit': fit, 'score': score, 'match': match}[sys.argv[1]](sys.argv[2], json.load(open(sys.argv[3])), *sys.argv[4:])
