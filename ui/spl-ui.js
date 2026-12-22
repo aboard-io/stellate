@@ -8089,6 +8089,7 @@ async function dispatchAction(act, ev, el) {
             badge: cat === 'racks' ? 'RACK' : 'STUDIO',
             path: it.path || ('spl/' + cat + '/' + id + '.spl'),
             splCat: cat,
+            source: ui.wb_sel_id === id && wbRuntime.dirty ? wbWholeSource() : '', // (edited: what the editor shows is what runs)
           });
         }
         saveUiStateSync();
@@ -8454,7 +8455,7 @@ async function dispatchAction(act, ev, el) {
       const rawV = act.view === 'mix' ? 'sound' : act.view;
       const nextView = (rawV === 'lanes' || rawV === 'ops' || rawV === 'sound') ? rawV : 'arrange';
       ui.active_track = ti;
-      if (nextView === 'arrange') delete ui.row_views[String(ti)];
+      if (nextView === (['lanes', 'ops', 'sound'].includes(ui.tab) ? ui.tab : ui.tab === 'mix' ? 'sound' : 'arrange')) delete ui.row_views[String(ti)]; // (the page's own)
       else ui.row_views[String(ti)] = nextView;
       ui.cell_pop = null;
       if (nextView === 'sound' && s.tracks[ti]) {
@@ -23979,6 +23980,7 @@ function ensureLearnDataLoaded() {
 function makeStudioHost() {
   const lHost = getLearnHost();
   return {
+    toast: showS88Toast,
     getSong: () => song(),
     melodicTrack: lHost.melodicTrack,
     playNote: lHost.playNote,

@@ -1063,7 +1063,8 @@ async function mountRoom(container, roomInfo, host) {
   const id = sanitizeId((roomInfo && roomInfo.id) || 'acid');
   const path = (roomInfo && roomInfo.path) || ('spl/studios/' + id + '.spl');
   const title = (roomInfo && roomInfo.title) || id.toUpperCase();
-  const key = id + '|' + path;
+  const edited = (roomInfo && roomInfo.source) || '';
+  const key = id + '|' + path + (edited ? '|' + edited : '');
 
   // Guard against remounting the exact same studio on unrelated host renders
   if (runtime.activeKey === key && container.querySelector('.sr-wrap, .mf-wrap')) {
@@ -1077,10 +1078,10 @@ async function mountRoom(container, roomInfo, host) {
 
   let spec = runtime.specCache.get(key);
   if (!spec) {
-    const src = (await fetchText(path).catch(() => null)) || '';
+    const src = edited || (await fetchText(path).catch(() => null)) || '';
     spec = await parseStudioSource(id, src, defaultLibLoader, root.S88Spl);
     if (!spec.title) spec.title = title;
-    runtime.specCache.set(key, spec);
+    if (!edited) runtime.specCache.set(key, spec);
   }
   // Bail if user navigated away while fetching
   if (runtime.activeKey !== key) return;
@@ -1090,7 +1091,8 @@ async function mountRoom(container, roomInfo, host) {
   if (spec.kind === 'sdk') renderSdkStudio(container, spec, host, path);
   else if (spec.kind === 'dsp') renderDspToolStudio(container, spec, host, path);
   else if (spec.kind === 'study') renderSketch(container, spec, host, source);
-  else { // (the machine's own room, with its engine and its lesson)
+  else { // (the machine's own room, with its engine and its lesson: it opens the room as shipped)
+    if (edited && host && host.toast) host.toast('This studio opens as shipped, without your edits');
     root.S88MachineFrame.mount(container, { kind: spec.kind === 'loop' ? 'studio' : 'room', id, title: spec.title, about: spec.about },
       { keep: host && host.keepSong, source });
     runtime.activeCleanup.push(root.S88MachineFrame.close);

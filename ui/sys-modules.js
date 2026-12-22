@@ -638,7 +638,7 @@ function renderWorkspace(container, host) {
         mount(container, host, { force: true });
       }
     };
-    root.S88StudioRunner.mountRoom(stage, { id: ws.id, path: ws.path, title: ws.title }, sHost);
+    root.S88StudioRunner.mountRoom(stage, { id: ws.id, path: ws.path, title: ws.title, source: ws.source || '' }, sHost);
   } else if (ws.type === 'workspace_fux' && root.S88Learn) {
     const lHost = host && host.makeLearnHost ? host.makeLearnHost() : {};
     const hasCourse = !!(root.S88Learn.state && root.S88Learn.state.courses && root.S88Learn.state.courses.counterpoint && root.S88Learn.state.courses.counterpoint.phases && root.S88Learn.state.courses.counterpoint.phases.length);
