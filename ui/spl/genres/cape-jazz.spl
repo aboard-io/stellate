@@ -29,8 +29,11 @@ let genre = {
     level: -15, pan: -16, grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    sound: "Scooped alto, sampled", player: "ALTO SAX",
-    line: [[0, 5, 1], [1, 4, 1], [5, 3, 1], [6, 2, 1], [8, 5, 1], [10, 4, 1]],
-    phrases: "vary", pan: 24,
+    sound: "Scooped alto, sampled", player: "ALTO SAX", phrases: "vary", pan: 24,
+  },
+  melody: {
+    style: "hymn", by: {song: 2, riff: 1}, solo: {line: 2, song: 2}, notes: [3, 7],
+    rhythms: [[0, 3, 6, 8, 12], [0, 4, 6, 10, 12], [0, 3, 4, 8, 11]], offbeat: 40, held: 90,
+    repeats: 26,
   },
 }

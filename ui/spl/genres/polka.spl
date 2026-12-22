@@ -29,10 +29,10 @@ let genre = {
     grows: {type: "HALL 16", low: 5, high: 14},
   },
   lead: {
-    sound: "Clarinet, sampled", player: "REEDS",
-    line: [[0, 1, 1], [1, 8, 1], [2, 5, 1], [4, 5, 1], [8, 0, 8]],
-    phrases: "pairs", in_thirds: true, sings: "FOLK", level: 4, dark: 2, pan: 10, echo: 10,
-    reverb: 30, moves: {shape: "vibrato", depth: 1},
+    sound: "Clarinet, sampled", player: "REEDS", phrases: "pairs", in_thirds: true,
+    sings: "FOLK", level: 4, dark: 2, pan: 10, echo: 10, reverb: 30,
+    moves: {shape: "vibrato", depth: 1},
   },
+  melody: {style: "polka"},
   style: {sound: "folk", mix: "POLKA"},
 }

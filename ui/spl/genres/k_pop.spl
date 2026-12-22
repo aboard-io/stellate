@@ -30,9 +30,12 @@ let genre = {
     grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 4], [12, 1, 2], [14, 3, 2]],
     phrases: "vary", in_thirds: false, sings: "IDOL", level: -19, pan: 8, chorus: 20, echo: 25,
     reverb: 35, effect: none, grows: none,
+  },
+  melody: {
+    notes: [5, 11], triplets: 10, leaps: 26, phrases: {abac: 1, abab: 2, aaab: 1},
+    chorus: {new: 4, higher: 2},
   },
   style: {mix: "POP"},
 }

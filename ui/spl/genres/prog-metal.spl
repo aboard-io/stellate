@@ -27,9 +27,12 @@ let genre = {
     plays: "chords", pan: -11,
   },
   lead: {
-    sound: {"Lead singer, sung": 3, "Soaring sync lead": 2},
-    line: [[[0, 5, 4], [4, 4, 2], [6, 3, 4], [10, 2, 4]], [[2, 8, 6], [8, 7, 2], [10, 5, 4]]],
-    sings: "METAL TENOR", level: -13, pan: 11, reverb: 21,
+    sound: {"Lead singer, sung": 3, "Soaring sync lead": 2}, sings: "METAL TENOR", level: -13,
+    pan: 11, reverb: 21,
+  },
+  melody: {
+    style: "prog theme", by: {sequence: 2, riff: 2, line: 1}, solo: {line: 2, arpeggio: 2},
+    notes: [6, 12], chromatic: 14,
   },
   texture: {sound: "String machine", level: -16},
   style: {sound: "metal"},

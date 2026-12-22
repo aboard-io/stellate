@@ -34,9 +34,9 @@ let genre = {
     grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
-    sound: {"Flute, sampled": 3, "Lead singer, sung": 5}, player: "FLUTE",
-    line: [[0, 5, 1], [1, 5, 1], [7, 4, 1], [8, 1, 1], [9, 1, 1], [13, 3, 1], [14, 4, 2]],
-    level: -27, pan: 12, echo: 30, reverb: 45, grows: none,
+    sound: {"Flute, sampled": 3, "Lead singer, sung": 5}, player: "FLUTE", level: -27, pan: 12,
+    echo: 30, reverb: 45, grows: none,
   },
+  melody: {style: "trap hook"},
   style: {sound: "trap", glue: 6},
 }

@@ -25,9 +25,9 @@ let genre = {
     level: -5, dark: 1, pan: -1, reverb: 16, grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
-    line: [[3, 2, 1], [5, 1, 1], [9, 2, 1], [12, 3, 1], [14, 2, 1], [15, 3, 1]],
     phrases: "vary", in_thirds: true, level: -17, dark: 1, pan: -5, echo: 15, reverb: 32,
     moves: {shape: "vibrato", depth: 1}, grows: none,
   },
+  melody: {notes: [5, 9], offbeat: 34, triplets: 6, rests: 20, repeats: 28},
   style: {glue: 4},
 }

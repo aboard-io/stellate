@@ -26,9 +26,11 @@ let genre = {
     amp: none, level: -2, pan: -4, echo: 25, reverb: 31,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 4], [10, 3, 2], [12, 1, 4]],
-    level: -4, pan: 0, echo: 25, reverb: 37,
+    sound: "Lead singer, sung", player: "SINGER", level: -4, pan: 0, echo: 25, reverb: 37,
+  },
+  melody: {
+    style: "roots reggae", notes: [4, 8], held: 82, rests: 32, shape: {arch: 2, falls: 2},
+    leaps: 28,
   },
   style: {mix: "REGGAE"},
 }

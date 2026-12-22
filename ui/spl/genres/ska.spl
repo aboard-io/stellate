@@ -27,10 +27,10 @@ let genre = {
     grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    sound: {"Brass section, sampled": 3, "Trombone, sampled": 2, "Tenor sax, sampled": 2}, player: "HORNS",
-    line: [[0, 6, 1], [4, 5, 1], [6, 6, 1]],
-    sings: "REGGAE", level: 4, dark: 0, pan: 12, echo: 20, reverb: 35,
+    sound: {"Brass section, sampled": 3, "Trombone, sampled": 2, "Tenor sax, sampled": 2},
+    player: "HORNS", sings: "REGGAE", level: 4, dark: 0, pan: 12, echo: 20, reverb: 35,
     effect: {type: "warm", amount: 40, mix: 60}, moves: none,
   },
+  melody: {style: "ska horns"},
   style: {mix: "SKA", glue: 5},
 }

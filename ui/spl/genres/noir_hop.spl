@@ -28,8 +28,10 @@ let genre = {
     level: -8, pan: -18, echo: 23, reverb: 45, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung",
-    line: [[0, 5, 1], [1, 5, 1], [2, 5, 1], [6, 4, 1], [9, 5, 1], [11, 4, 2], [13, 5, 2]],
-    level: -21, pan: 7, reverb: 42, grows: {type: "TANK", low: 10, high: 26},
+    sound: "Lead singer, sung", level: -21, pan: 7, reverb: 42,
+    grows: {type: "TANK", low: 10, high: 26},
+  },
+  melody: {
+    style: "lounge", notes: [2, 6], rests: 50, range: [-5, 7], shape: {falls: 4, dips: 1},
   },
 }

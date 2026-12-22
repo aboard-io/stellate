@@ -16,7 +16,8 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 12, 14, 15],
     tom: [],
     rim: [11],
-    with_bass: true, kit: "Twelve-bit kit, sampled", reverb: 12, effect: {type: "hard", amount: 45, mix: 60},
+    with_bass: true, kit: "Twelve-bit kit, sampled", reverb: 12,
+    effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
     line: [[0, 1, 1], [1, 1, 1], [5, 4, 1], [6, 6, 1], [7, 5, 1], [8, 8, 1], [11, 8, 1], [12, 1, 1], [13, 1, 1], [14, 6, 1]],
@@ -29,10 +30,12 @@ let genre = {
     moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    line: [[0, 1, 1], [5, 1, 1], [6, 2, 1], [8, 2, 1], [9, 4, 1], [10, 3, 1], [11, 3, 1], [12, 3, 1], [13, 4, 1], [14, 4, 1]],
     sings: "SOFT ROCK", level: -5, pan: 1, echo: 28, reverb: 26,
     effect: {type: "fuzz", amount: 80, mix: 100}, moves: {shape: "vibrato", depth: 1},
     grows: none,
+  },
+  melody: {
+    style: "smooth jazz", notes: [4, 7], held: 88, range: [-4, 8], chorus: {higher: 3, new: 2},
   },
   style: {mix: "SOFT ROCK", glue: 6},
 }

@@ -25,10 +25,13 @@ let genre = {
     level: -13, dark: 1, pan: -1, reverb: 15,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 1, 1], [4, 1, 1]],
-    in_thirds: true, sings: "LATIN", level: -13, dark: 1, pan: -5, echo: 15, reverb: 27,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "BBD", low: 8, high: 24},
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "LATIN", level: -13,
+    dark: 1, pan: -5, echo: 15, reverb: 27, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "BBD", low: 8, high: 24},
+  },
+  melody: {
+    style: "clave song", by: {answer: 4, recite: 1}, triplets: 20, rests: 45, shape: "falls",
+    repeats: 36,
   },
   style: {sound: "latin", mix: "LATIN"},
 }

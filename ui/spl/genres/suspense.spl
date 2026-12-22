@@ -24,9 +24,8 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "Violin, sampled", player: "VIOLIN",
-    line: [[1, 3, 1], [3, 5, 1], [4, 3, 1], [7, 5, 1], [9, 6, 1], [11, 5, 1], [12, 5, 1]],
-    phrases: "vary", level: -11, dark: 1, pan: 9, chorus: 30, reverb: 39,
-    grows: {type: "TAPE", low: 6, high: 18},
+    sound: "Violin, sampled", player: "VIOLIN", phrases: "vary", level: -11, dark: 1, pan: 9,
+    chorus: 30, reverb: 39, grows: {type: "TAPE", low: 6, high: 18},
   },
+  melody: {style: "suspense"},
 }

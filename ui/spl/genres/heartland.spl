@@ -29,10 +29,13 @@ let genre = {
     amp: none, level: -2, pan: -1, chorus: 15, reverb: 34, effect: none, moves: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [1, 5, 1], [6, 4, 1]],
-    sings: "ARENA", level: -14, pan: -2, echo: 15, reverb: 37,
-    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+    sound: "Lead singer, sung", player: "SINGER", sings: "ARENA", level: -14, pan: -2, echo: 15,
+    reverb: 37, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "vibrato", depth: 2},
+  },
+  melody: {
+    style: "anthem", notes: [4, 7], offbeat: 28, shape: {level: 1, falls: 2, late: 1},
+    leaps: 22, repeats: 34,
   },
   style: {glue: 4},
 }

@@ -33,9 +33,11 @@ let genre = {
     effect: {type: "chorus", amount: 50, mix: 80}, moves: none, grows: none,
   },
   lead: {
-    line: [[0, 5, 2], [2, 5, 2], [4, 4, 2], [6, 3, 4], [10, 1, 2], [12, 3, 4]],
     phrases: "hold", in_thirds: false, level: -15, dark: 1, pan: 10, chorus: 20, echo: 23,
     reverb: 30, moves: {shape: "vibrato", depth: 1}, grows: {type: "BBD", low: 8, high: 24},
+  },
+  melody: {
+    by: {riff: 2, song: 2}, range: [-2, 8], repeats: 26, chorus: {higher: 2, new: 2},
   },
   style: {sound: "dance-pop", glue: 5},
 }

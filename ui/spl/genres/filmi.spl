@@ -29,10 +29,9 @@ let genre = {
     level: -13, dark: 1, pan: 13, reverb: 12, grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 1, 1], [4, 2, 1], [6, 1, 5], [11, 2, 1], [12, 3, 1], [14, 2, 1]],
-    in_thirds: true, sings: "RAGA", level: -18, dark: 1, pan: 4, echo: 15, reverb: 37,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "RAGA", level: -18,
+    dark: 1, pan: 4, echo: 15, reverb: 37, moves: {shape: "vibrato", depth: 1},
   },
+  melody: {style: "film song"},
   style: {sound: "world", mix: "INDIAN"},
 }

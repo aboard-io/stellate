@@ -15,9 +15,10 @@ let genre = {
     level: -10, pan: -22, echo: 10,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[[0, 8, 6], [6, 9, 1], [7, 8, 1], [8, 5, 8]], [[0, 5, 1], [1, 8, 5], [6, 7, 1], [7, 6, 1], [8, 5, 2], [10, 3, 6]]],
-    sings: "FOLK", level: -21, dark: 1, pan: -8, chorus: 20, echo: 20, reverb: 27,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", sings: "FOLK", level: -21, dark: 1, pan: -8,
+    chorus: 20, echo: 20, reverb: 27, moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    by: {song: 3, riff: 1}, notes: [3, 7], shape: {falls: 3, arch: 1}, leaps: 26,
   },
 }

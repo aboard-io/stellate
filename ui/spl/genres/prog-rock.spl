@@ -31,9 +31,9 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 60}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Saw lead", player: "SYNTH",
-    line: [[0, 5, 3], [6, 6, 1], [8, 3, 1], [9, 2, 1], [15, 3, 1]],
-    level: -8, dark: 0, pan: 12, chorus: 0, echo: 25, reverb: 35, grows: none,
+    sound: "Saw lead", player: "SYNTH", level: -8, dark: 0, pan: 12, chorus: 0, echo: 25,
+    reverb: 35, grows: none,
   },
+  melody: {style: "prog theme"},
   style: {mix: "PROG ROCK"},
 }

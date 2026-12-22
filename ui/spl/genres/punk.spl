@@ -27,10 +27,10 @@ let genre = {
     effect: {type: "hard", amount: 75, mix: 100}, grows: none,
   },
   lead: {
-    line: [[0, 3, 2], [2, 3, 2], [4, 3, 2], [6, 2, 2], [8, 1, 4], [12, 1, 2], [14, 2, 2]],
     level: -15, dark: 1, pan: 12, reverb: 20, effect: {type: "warm", amount: 50, mix: 60},
     moves: {shape: "wobble", depth: 15, every: "1 bar"},
     grows: {type: "HALL 16", low: 4, high: 12},
   },
+  melody: {style: "punk shout"},
   style: {glue: 6},
 }

@@ -35,10 +35,12 @@ let genre = {
     grows: {type: "CLOUD", low: 10, high: 28},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[2, 2, 2], [4, 3, 1], [5, 3, 2], [7, 2, 1], [13, 1, 1], [15, 2, 1]],
-    phrases: "long", sings: "AIRY", level: -22, dark: 1, pan: 13, chorus: 40, echo: 30,
-    reverb: 60, effect: none, moves: {shape: "wobble", depth: 10, every: "2 bars"},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "AIRY", level: -22,
+    dark: 1, pan: 13, chorus: 40, echo: 30, reverb: 60, effect: none,
+    moves: {shape: "wobble", depth: 10, every: "2 bars"},
+  },
+  melody: {
+    style: "long tones", by: {song: 2, riff: 2}, notes: [2, 6], offbeat: 40, leaps: 34,
   },
   style: {sound: "chill", glue: 4},
 }

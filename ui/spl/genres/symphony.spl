@@ -26,9 +26,12 @@ let genre = {
     plays: "line", level: -14, pan: -5, chorus: 0, reverb: 36,
   },
   lead: {
-    sound: "Violin, sampled", player: "VIOLIN",
-    line: [[0, 5, 1], [1, 5, 2], [3, 5, 1], [4, 5, 1], [6, 5, 1], [8, 3, 1], [11, 4, 1], [13, 2, 2], [15, 1, 1]],
-    in_thirds: false, level: -13, pan: 13, reverb: 46, moves: {shape: "vibrato", depth: 2},
+    sound: "Violin, sampled", player: "VIOLIN", in_thirds: false, level: -13, pan: 13,
+    reverb: 46, moves: {shape: "vibrato", depth: 2},
+  },
+  melody: {
+    style: "classical", by: {riff: 2, sequence: 2, song: 2}, notes: [3, 9], offbeat: 20,
+    leaps: 42,
   },
   style: {glue: 3},
 }

@@ -29,9 +29,12 @@ let genre = {
     level: 4, pan: 3, echo: 15, reverb: 36, grows: none,
   },
   lead: {
-    sound: "Saw lead", player: "SAW LEAD",
-    line: [[0, 1, 1], [3, 2, 1], [14, 2, 1]],
-    level: -8, pan: 15, echo: 40, reverb: 41, grows: {type: "DIODE CLIP", low: 4, high: 16},
+    sound: "Saw lead", player: "SAW LEAD", level: -8, pan: 15, echo: 40, reverb: 41,
+    grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+  melody: {
+    style: "trance lead", by: "riff", notes: [4, 8], held: 56, range: [1, 8], leaps: 30,
+    repeats: 44,
   },
   style: {sound: "trance"},
 }

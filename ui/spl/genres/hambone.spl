@@ -14,7 +14,8 @@ let genre = {
     snare: [10, 12],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     tom: [0, 3, 6, 10, 12],
-    kit: "Room kit, sampled", level: -2, reverb: 19, effect: {type: "warm", amount: 35, mix: 70},
+    kit: "Room kit, sampled", level: -2, reverb: 19,
+    effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
     sound: "Upright bass, sampled", player: "UPRIGHT",
@@ -27,11 +28,14 @@ let genre = {
     amp: "clean", level: 27, dark: 1, pan: -17, chorus: 15, reverb: 25,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[1, 5, 1], [2, 4, 1], [4, 4, 1], [5, 5, 1], [6, 2, 1], [13, 1, 1], [14, 2, 1]],
-    sings: "BLUES", level: -12, pan: 15, echo: 15, reverb: 30,
-    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
-    grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Lead singer, sung", player: "SINGER", sings: "BLUES", level: -12, pan: 15, echo: 15,
+    reverb: 30, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  melody: {
+    style: "nursery", by: {answer: 3, recite: 1},
+    rhythms: [[0, 3, 6, 8, 10], [0, 3, 6, 10, 12], [0, 2, 3, 6, 8, 12]], offbeat: 40,
+    range: [1, 5], repeats: 48,
   },
   style: {sound: "blues", mix: "BLUES"},
 }

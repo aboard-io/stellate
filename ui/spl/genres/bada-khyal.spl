@@ -20,8 +20,6 @@ let genre = {
     line: [[0, 3, 4], [4, 3, 4], [8, 3, 4], [12, 3, 4]],
     level: 24, pan: -19, reverb: 38,
   },
-  lead: {
-    line: [[[0, 5, 6], [6, 4, 1], [7, 5, 1], [8, 3, 4], [12, 2, 2], [14, 3, 2]], [[0, 1, 4], [4, 2, 1], [5, 3, 3], [8, 4, 2], [10, 3, 1], [11, 2, 1], [12, 1, 4]]],
-    sings: "RAGA", level: -7, pan: 24, reverb: 47,
-  },
+  lead: {sings: "RAGA", level: -7, pan: 24, reverb: 47},
+  melody: {style: "raga", notes: [3, 9], triplets: 14, rests: 38},
 }

@@ -15,7 +15,8 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
     rim: [2, 6, 10, 14],
     then: [{kick: [0, 3, 7, 10]}],
-    with_bass: false, kit: "Hand drum kit, sampled", level: 4, dark: 1, reverb: 16, effect: none,
+    with_bass: false, kit: "Hand drum kit, sampled", level: 4, dark: 1, reverb: 16,
+    effect: none,
   },
   bass: {
     sound: "Sub bass",
@@ -29,9 +30,13 @@ let genre = {
     effect: {type: "chorus", amount: 40, mix: 60},
   },
   lead: {
-    line: [[0, 5, 1], [4, 5, 1], [9, 5, 1], [11, 5, 1], [13, 5, 2], [15, 6, 1]],
     phrases: "vary", in_thirds: false, sings: "LATIN", level: -18, pan: 16, reverb: 35,
     effect: none, moves: {shape: "vibrato", depth: 2},
+  },
+  melody: {
+    style: "smooth soul", notes: [4, 8],
+    rhythms: [[0, 3, 6, 8, 11], [2, 3, 6, 7, 10, 12], [0, 3, 4, 6, 11, 14]], triplets: 8,
+    repeats: 30,
   },
   style: {glue: 3},
 }

@@ -28,9 +28,10 @@ let genre = {
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung",
-    line: [[0, 8, 2], [2, 9, 2], [4, 8, 2], [6, 6, 2], [8, 5, 2], [10, 4, 2], [12, 5, 2], [14, 6, 2]],
-    phrases: "long", in_thirds: false, sings: "THROAT", level: -11, dark: 2, pan: 12, chorus: 0,
-    echo: 15, reverb: 35, moves: none,
+    sound: "Lead singer, sung", phrases: "long", in_thirds: false, sings: "THROAT", level: -11,
+    dark: 2, pan: 12, chorus: 0, echo: 15, reverb: 35, moves: none,
+  },
+  melody: {
+    style: "brass dance", by: {line: 3, song: 2}, range: [-3, 12], leaps: 24, chromatic: 22,
   },
 }

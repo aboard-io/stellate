@@ -38,9 +38,11 @@ let genre = {
     grows: {type: "FIR ECHO", low: 8, high: 22},
   },
   lead: {
-    line: [[0, 1, 1], [2, 3, 1], [3, 1, 1], [5, 5, 2], [9, 6, 1], [10, 4, 1], [14, 5, 1], [15, 6, 1]],
     sings: "RAP", level: 3, dark: 0, pan: -2, chorus: 0, echo: 30, reverb: 32,
     effect: {type: "flanger", amount: 40, mix: 70}, moves: none,
+  },
+  melody: {
+    style: "machine pattern", notes: [4, 9], held: 44, range: [-2, 7], leaps: 34, repeats: 42,
   },
   style: {sound: "breakbeat", mix: "ELECTRO", glue: 6},
 }

@@ -20,10 +20,7 @@ let genre = {
     line: [[2, 2, 1], [6, 5, 1], [10, 3, 1], [14, 3, 1]],
     level: 6, reverb: 27,
   },
-  lead: {
-    sound: "Clarinet, sampled", player: "CLARINET",
-    line: [[0, 5, 1], [3, 6, 1], [5, 5, 1], [8, 3, 1], [11, 1, 1], [12, 3, 1], [14, 6, 1]],
-    level: 5, pan: -4,
-  },
+  lead: {sound: "Clarinet, sampled", player: "CLARINET", level: 5, pan: -4},
+  melody: {by: "song", notes: [4, 8], repeats: 24, chromatic: 12},
   style: {sound: "jazz"},
 }

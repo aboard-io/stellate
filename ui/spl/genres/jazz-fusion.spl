@@ -30,10 +30,10 @@ let genre = {
     moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
   lead: {
-    sound: "Scooped alto, sampled", player: "ALTO SAX",
-    line: [[2, 5, 1], [5, 3, 1], [6, 5, 1], [12, 3, 1]],
-    phrases: "hold", sings: "JAZZ", level: -19, pan: 22, chorus: 20, echo: 15, reverb: 27,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "HALL 16", low: 4, high: 14},
+    sound: "Scooped alto, sampled", player: "ALTO SAX", phrases: "hold", sings: "JAZZ",
+    level: -19, pan: 22, chorus: 20, echo: 15, reverb: 27, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "HALL 16", low: 4, high: 14},
   },
+  melody: {style: "fusion"},
   style: {sound: "jazz", mix: "JAZZ"},
 }

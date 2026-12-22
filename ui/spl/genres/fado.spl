@@ -23,9 +23,9 @@ let genre = {
     plays: "line", level: 18, pan: -12, reverb: 30, grows: none,
   },
   lead: {
-    line: [[0, 5, 2], [4, 5, 1], [7, 4, 1], [8, 4, 1], [14, 5, 1]],
     phrases: "long", level: -27, pan: 10, echo: 10, reverb: 40,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
   },
+  melody: {style: "fado"},
   style: {sound: "folk", mix: "FADO", glue: 3},
 }

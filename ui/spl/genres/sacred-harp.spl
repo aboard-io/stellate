@@ -19,8 +19,6 @@ let genre = {
     line: [[0, 1, 1], [3, 1, 1], [9, 3, 1], [12, 1, 1]],
     level: -30, pan: 0, reverb: 40, grows: {type: "HALL 16", low: 5, high: 14},
   },
-  lead: {
-    line: [[0, 5, 1], [2, 5, 1], [3, 5, 1], [4, 6, 1], [5, 5, 1], [6, 5, 1], [8, 5, 1], [13, 5, 1], [14, 5, 1]],
-    sings: "SACRED HARP", pan: -1, reverb: 37, grows: none,
-  },
+  lead: {sings: "SACRED HARP", pan: -1, reverb: 37, grows: none},
+  melody: {style: "shape note"},
 }

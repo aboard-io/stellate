@@ -12,7 +12,8 @@ let genre = {
     kick: [0, 8, 10],
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    kit: "Twelve-bit kit, sampled", level: 4, echo: 20, reverb: 60, effect: {type: "warm", amount: 30, mix: 60},
+    kit: "Twelve-bit kit, sampled", level: 4, echo: 20, reverb: 60,
+    effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
     sound: "Sub bass",
@@ -25,10 +26,13 @@ let genre = {
     amp: "wash", level: 6, grows: {type: "BBD", low: 9, high: 21},
   },
   lead: {
-    sound: "Whisper", player: "SINGER",
-    line: [[0, 3, 8], [8, 2, 4], [12, 1, 4]],
-    phrases: "long", sings: "AIRY", level: -5, dark: 1, pan: 10, chorus: 40, echo: 30,
-    reverb: 90, moves: {shape: "wobble", depth: 10, every: "2 bars"},
+    sound: "Whisper", player: "SINGER", phrases: "long", sings: "AIRY", level: -5, dark: 1,
+    pan: 10, chorus: 40, echo: 30, reverb: 90,
+    moves: {shape: "wobble", depth: 10, every: "2 bars"},
+  },
+  melody: {
+    style: "guitar haze", by: {song: 3, tones: 1}, notes: [2, 5], shape: {falls: 3, arch: 1},
+    leaps: 32,
   },
   style: {sound: "shoegaze", mix: "DREAM POP"},
 }

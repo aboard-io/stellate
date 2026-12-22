@@ -25,7 +25,10 @@ let genre = {
     level: -4, pan: 0, reverb: 15, grows: none,
   },
   lead: {
-    line: [[2, 4, 1], [5, 5, 1], [6, 4, 1], [8, 3, 1], [10, 1, 1], [12, 3, 1], [14, 1, 1], [15, 4, 1]],
     sings: "SMOOTH", level: -16, pan: 0, reverb: 21, grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  melody: {
+    style: "horn riff", by: {song: 2, answer: 2}, notes: [4, 9], triplets: 12, held: 60,
+    rests: 30,
   },
 }

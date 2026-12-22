@@ -31,10 +31,12 @@ let genre = {
     effect: {type: "chorus", amount: 60, mix: 100}, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "VOX",
-    line: [[2, 4, 2], [4, 5, 1], [7, 3, 1], [8, 3, 1], [9, 4, 1], [12, 5, 1], [14, 5, 1]],
-    phrases: "hold", in_thirds: true, sings: "ROCK", level: 0, pan: -1, chorus: 8, echo: 23,
-    reverb: 29, effect: {type: "warm", amount: 50, mix: 80},
-    grows: {type: "DIODE CLIP", low: 4, high: 16},
+    sound: "Lead singer, sung", player: "VOX", phrases: "hold", in_thirds: true, sings: "ROCK",
+    level: 0, pan: -1, chorus: 8, echo: 23, reverb: 29,
+    effect: {type: "warm", amount: 50, mix: 80}, grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+  melody: {
+    style: "rock riff", by: {riff: 2, song: 2}, offbeat: 52, held: 52, rests: 28,
+    range: [-1, 7],
   },
 }

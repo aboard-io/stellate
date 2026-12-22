@@ -25,11 +25,10 @@ let genre = {
     effect: {type: "crush", amount: 75, mix: 80},
   },
   lead: {
-    sound: "Square lead", player: "SQUARE",
-    line: [[0, 1, 2], [2, 3, 2], [4, 5, 2], [6, 8, 4], [10, 7, 2], [12, 5, 4]],
-    sings: "RAP", level: -6, dark: 2, pan: 12, echo: 25, reverb: 10,
-    effect: {type: "crush", amount: 60, mix: 60}, moves: {shape: "vibrato", depth: 2},
-    grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Square lead", player: "SQUARE", sings: "RAP", level: -6, dark: 2, pan: 12, echo: 25,
+    reverb: 10, effect: {type: "crush", amount: 60, mix: 60},
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
   },
+  melody: {style: "chip"},
   style: {sound: "chip", mix: "CHIP"},
 }

@@ -25,5 +25,10 @@ let genre = {
     line: [[2, 1, 1], [6, 3, 1], [10, 5, 1], [14, 6, 1]],
     amp: "nylon", level: 27, pan: 1, reverb: 19,
   },
-  lead: {line: [[1, 1, 1], [5, 1, 1], [9, 8, 1]], level: -22, pan: 6, reverb: 28},
+  lead: {level: -22, pan: 6, reverb: 28},
+  melody: {
+    style: "folk song",
+    rhythms: [[0, 4, 6, 8, 10, 12], [2, 4, 6, 8, 10, 12], [0, 2, 4, 6, 8, 12, 14]], pickups: 75,
+    leaps: 30, repeats: 28, phrases: {abcd: 2, abab: 1}, chorus: "same",
+  },
 }

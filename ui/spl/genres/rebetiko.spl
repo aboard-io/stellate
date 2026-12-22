@@ -24,10 +24,13 @@ let genre = {
     grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[1, 4, 1], [2, 2, 1], [10, 3, 1], [12, 4, 1], [14, 2, 1]],
-    phrases: "long", sings: "FADO", level: -24, pan: 11, echo: 10, reverb: 36,
-    moves: {shape: "vibrato", depth: 2},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -24,
+    pan: 11, echo: 10, reverb: 36, moves: {shape: "vibrato", depth: 2},
+  },
+  melody: {
+    style: "tarab", solo: {unfold: 2, line: 2}, notes: [4, 9],
+    rhythms: [[0, 2, 3, 4, 6, 8, 12], [0, 4, 6, 8, 10, 11, 12], [0, 3, 4, 6, 8, 10, 12]],
+    range: [-2, 7], leaps: 14, phrases: {abab: 2, abac: 2},
   },
   style: {sound: "world", mix: "BALKAN", glue: 3},
 }

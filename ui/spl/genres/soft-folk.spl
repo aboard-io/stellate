@@ -22,8 +22,8 @@ let genre = {
     line: [[2, 4, 1], [6, 4, 1], [10, 4, 1], [14, 5, 1]],
     level: 28, pan: -1, reverb: 12,
   },
-  lead: {
-    line: [[3, 2, 1], [5, 3, 1], [10, 2, 1], [11, 1, 1], [12, 2, 1], [13, 1, 1]],
-    level: -17,
+  lead: {level: -17},
+  melody: {
+    style: "folk song", notes: [4, 6], held: 94, rests: 28, range: [-2, 6], leaps: 18,
   },
 }

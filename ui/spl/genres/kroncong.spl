@@ -23,10 +23,12 @@ let genre = {
     grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 4, 1], [1, 5, 1], [4, 4, 1], [10, 5, 1], [14, 3, 2]],
-    phrases: "long", sings: "FADO", level: -24, pan: 17, echo: 10, reverb: 36,
-    moves: {shape: "vibrato", depth: 2},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -24,
+    pan: 17, echo: 10, reverb: 36, moves: {shape: "vibrato", depth: 2},
+  },
+  melody: {
+    style: "bolero", notes: [3, 7], triplets: 30, rests: 20, leaps: 36,
+    figures: [[1, -1, -1, 1], [-1, -1, 1]],
   },
   style: {sound: "world", mix: "SE ASIAN", glue: 3},
 }

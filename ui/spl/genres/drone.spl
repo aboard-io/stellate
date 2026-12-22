@@ -8,7 +8,9 @@ let genre = {
   },
   form: {plan: "arc"},
   dials: {room: 30, drone: 80, layers: 30, clusters: 20, swells: 40, space: 72},
-  drums: {plays: false, kit: "Hand drum kit, sampled", level: 9, echo: 30, reverb: 60},
+  drums: {
+    plays: false, kit: "Hand drum kit, sampled", level: 9, echo: 30, reverb: 60,
+  },
   bass: {
     sound: "Swelling string drone", player: "DRONE STRING",
     line: [[0, 1, 1], [1, 4, 1], [7, 6, 2]],
@@ -22,10 +24,10 @@ let genre = {
     moves: {shape: "wobble", depth: 25, every: "4 bars"},
   },
   lead: {
-    sound: "Glass pad", player: "SINGER",
-    line: [[0, 3, 5], [9, 2, 4], [13, 5, 2]],
-    phrases: "long", sings: "AIRY", level: -25, dark: 2, pan: 4, echo: 58, reverb: 60,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 10, high: 25},
+    sound: "Glass pad", player: "SINGER", phrases: "long", sings: "AIRY", level: -25, dark: 2,
+    pan: 4, echo: 58, reverb: 60, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "TANK", low: 10, high: 25},
   },
+  melody: {style: "ambient", notes: [1, 1], rests: 80, range: [-7, 5], repeats: 30},
   style: {sound: "ambient", mix: "AMBIENT", glue: 2},
 }

@@ -18,7 +18,8 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [7],
     then: [{snare: [4, 12, 14]}],
-    kit: "Twelve-bit kit, sampled", level: 5, dark: 0, reverb: 22, effect: {type: "warm", amount: 40, mix: 80},
+    kit: "Twelve-bit kit, sampled", level: 5, dark: 0, reverb: 22,
+    effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
     sound: "Ladder bass", player: "ACID",
@@ -31,9 +32,9 @@ let genre = {
     level: -14, pan: 0, echo: 23, reverb: 35, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    line: [[0, 5, 1], [4, 4, 1], [5, 5, 1], [11, 4, 1], [14, 3, 1], [15, 2, 1]],
     phrases: "vary", in_thirds: false, sings: "DEADPAN", level: -14, pan: 1, chorus: 8,
     echo: 33, reverb: 39, effect: {type: "warm", amount: 40, mix: 70}, grows: none,
   },
+  melody: {by: {riff: 3, song: 1}, held: 56, repeats: 50},
   style: {sound: "synthpop", mix: "SYNTHPOP"},
 }

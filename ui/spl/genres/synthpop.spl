@@ -24,10 +24,10 @@ let genre = {
     moves: none,
   },
   lead: {
-    sound: "Saw lead", player: "SYNTH",
-    line: [[0, 5, 1], [3, 4, 1], [5, 3, 1], [8, 2, 1], [11, 5, 1], [12, 2, 1]],
-    sings: "DEADPAN", level: -5, dark: 0, pan: 12, chorus: 0, echo: 40, reverb: 40,
-    effect: {type: "warm", amount: 40, mix: 70}, grows: {type: "BBD", low: 7, high: 18},
+    sound: "Saw lead", player: "SYNTH", sings: "DEADPAN", level: -5, dark: 0, pan: 12,
+    chorus: 0, echo: 40, reverb: 40, effect: {type: "warm", amount: 40, mix: 70},
+    grows: {type: "BBD", low: 7, high: 18},
   },
+  melody: {style: "synth hook"},
   style: {glue: 5},
 }

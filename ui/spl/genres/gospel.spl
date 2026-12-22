@@ -37,12 +37,12 @@ let genre = {
     moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: none,
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[0, 1, 6], [6, 2, 2], [8, 3, 6], [14, 2, 2]],
-    in_thirds: true, sings: "GOSPEL", level: -18, dark: 1, pan: 8, chorus: 20, reverb: 70,
+    sound: "Soprano quartet, sung", player: "CHOIR", in_thirds: true, sings: "GOSPEL",
+    level: -18, dark: 1, pan: 8, chorus: 20, reverb: 70,
     moves: {shape: "wobble", depth: 12, every: "1 bar"},
     grows: {type: "HALL 16", low: 5, high: 14},
   },
+  melody: {style: "gospel"},
   voice: {sound: "Lead singer, sung", line: [[8, 5, 2], [10, 6, 2], [12, 8, 4]]},
   style: {glue: 4},
 }

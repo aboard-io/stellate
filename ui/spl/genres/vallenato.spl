@@ -27,8 +27,10 @@ let genre = {
     amp: none, level: 6, pan: -23, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 3, 1], [1, 5, 1], [2, 4, 1], [4, 5, 2], [8, 4, 1]],
-    level: -8, pan: 3, reverb: 25, grows: {type: "BBD", low: 8, high: 24},
+    sound: "Lead singer, sung", player: "SINGER", level: -8, pan: 3, reverb: 25,
+    grows: {type: "BBD", low: 8, high: 24},
+  },
+  melody: {
+    by: {song: 3, line: 1}, notes: [6, 10], triplets: 12, pickups: 45, leaps: 32,
   },
 }

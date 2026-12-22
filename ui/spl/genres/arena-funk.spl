@@ -34,10 +34,11 @@ let genre = {
     moves: {shape: "tremolo", depth: 30, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[9, 2, 1], [12, 4, 1], [14, 3, 1]],
-    phrases: "vary", sings: "ARENA", level: -4, pan: 5, echo: 35, reverb: 25,
-    effect: {type: "fuzz", amount: 80, mix: 100},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", sings: "ARENA", level: -4,
+    pan: 5, echo: 35, reverb: 25, effect: {type: "fuzz", amount: 80, mix: 100},
+  },
+  melody: {
+    style: "anthem", by: {song: 2, riff: 2}, notes: [4, 7], offbeat: 48, repeats: 34,
   },
   style: {glue: 6},
 }

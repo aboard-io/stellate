@@ -32,8 +32,10 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    line: [[0, 5, 1], [1, 6, 1], [2, 5, 1], [5, 5, 1], [6, 6, 1], [11, 5, 1], [12, 5, 1]],
     level: -20, pan: 6, echo: 25, effect: none, moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "prog theme", by: {riff: 3, song: 2}, notes: [4, 10], range: [-5, 7], chromatic: 16,
   },
   style: {sound: "rock"},
 }

@@ -31,10 +31,10 @@ let genre = {
     level: -16, echo: 30, reverb: 41, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[2, 5, 1], [4, 4, 1], [5, 5, 1], [6, 2, 1], [9, 3, 1], [12, 2, 1], [13, 1, 1]],
-    phrases: "vary", in_thirds: false, level: -16, pan: 3, echo: 38, reverb: 40,
-    effect: {type: "warm", amount: 40, mix: 70}, grows: {type: "DIODE CLIP", low: 4, high: 16},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", in_thirds: false, level: -16,
+    pan: 3, echo: 38, reverb: 40, effect: {type: "warm", amount: 40, mix: 70},
+    grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  melody: {style: "synth hook", notes: [6, 11], held: 48, leaps: 42, repeats: 26},
   style: {sound: "trance"},
 }

@@ -6,7 +6,7 @@
 // No screen and no engine: tools/genres.js, the Studio's genre page and the tests all use it.
 (function (root) {
 'use strict';
-const { DIALS } = root.S88GenreDials || require('./genre-dials.js');
+const { DIALS } = root.S88GenreDials || require('./genre-dials.js'), Melody = root.S88Melody || require('./generators/melody.js');
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const flip = o => Object.fromEntries(Object.entries(o).map(([a, b]) => [b, a]));
 const isMap = x => x != null && typeof x === 'object' && !Array.isArray(x);
@@ -153,6 +153,8 @@ flagged('bass.slides', 'ACID', 'It slides into notes and leans on the beats');
 F('chords.plays', word(WORDS.plays), r => uncode(WORDS.plays, r.keys), (r, v) => { r.keys = code(WORDS.plays, v); }, 'Its line as chords, or as single notes', WORDS.plays);
 F('chords.amp', word(WORDS.amp), r => uncode(WORDS.amp, r.amp), (r, v) => { r.amp = code(WORDS.amp, v); }, 'The guitar\'s amplifier', WORDS.amp);
 F('lead.phrases', word(WORDS.phrases), r => uncode(WORDS.phrases, r.sent), (r, v) => { r.sent = code(WORDS.phrases, v); }, 'How its phrases go', WORDS.phrases);
+// how its tunes are made: the melody engine's parameters (melody.js)
+for (const [k, [kind, about, words]] of Object.entries(Melody.FIELDS)) F('melody.' + k, (v, f, c) => Melody.check(k, v, c.steps), r => r.melody?.[k], (r, v) => { (r.melody ||= {})[k] = k === 'style' ? v.toLowerCase() : copy(v); }, about, kind === 'style' ? Melody.STYLES : kind === 'words' ? words : undefined);
 flagged('lead.in_thirds', 'HARM', 'A second voice in the choruses');
 flagged('lead.tremolo', 'TREM', 'Long notes are picked over and over');
 F('lead.sings', text, r => r.voice, (r, v) => { r.voice = v.toUpperCase(); }, 'How the singer sings', 'voice');
@@ -202,9 +204,9 @@ const set = (m, path, v) => { const ks = path.split('.'), last = ks.pop(); let o
 function read(r) { r = Object.assign({ flags: [] }, r); if (!r.feel) r.feel = { swing: Math.max(50, Math.min(75, 50 + Math.round((r.swing | 0) / 4))), div: r.walk || r.plan === 'HEAD' || r.plan === 'BLUES' || r.meter === '128' ? 8 : 16 };
   const m = {}; for (const f of FIELDS) { const v = f.read(r); if (v !== undefined) set(m, f.path, copy(v)); } return m; }
 /** b laid over a: a role's fields one by one, everything else whole; `none` takes a field away */
-const over = (a, b) => { const o = copy(a) || {}; for (const k of Object.keys(b || {})) { if (GROUPS.includes(k) && isMap(b[k])) { o[k] = isMap(o[k]) ? o[k] : {}; for (const q of Object.keys(b[k])) if (b[k][q] === null) delete o[k][q]; else o[k][q] = copy(b[k][q]); } else if (b[k] === null) delete o[k]; else o[k] = copy(b[k]); } return o; };
+const over = (a, b) => { const o = copy(a) || {}; if (b?.melody?.style) delete o.melody; if (isMap(b?.melody) && o.lead) delete o.lead.line; if (b?.lead?.line && !b.melody) delete o.melody; for (const k of Object.keys(b || {})) { if (GROUPS.includes(k) && isMap(b[k])) { o[k] = isMap(o[k]) ? o[k] : {}; for (const q of Object.keys(b[k])) if (b[k][q] === null) delete o[k][q]; else o[k][q] = copy(b[k][q]); } else if (b[k] === null) delete o[k]; else o[k] = copy(b[k]); } return o; };
 /** what b says that a does not: over(a, differ(a, b)) is b */
-const differ = (a, b) => { const o = {}; for (const f of FIELDS) { const x = get(a, f.path), y = get(b, f.path); if (!same(x, y)) set(o, f.path, y === undefined ? null : copy(y)); } return o; };
+const differ = (a, b) => { const o = {}; if (b.melody && !same(a.melody?.style, b.melody.style)) a = Object.assign({}, a, { melody: undefined }); if (b.melody) { a = copy(a); if (a.lead) delete a.lead.line; b = copy(b); if (b.lead) delete b.lead.line; } else a = Object.assign({}, a, { melody: undefined }); for (const f of FIELDS) { const x = get(a, f.path), y = get(b, f.path); if (!same(x, y)) set(o, f.path, y === undefined ? null : copy(y)); } if (o.melody && Object.values(o.melody).includes(null)) o.melody = copy(b.melody); return o; };
 const OWN = ['name', 'from', 'blend', 'about', 'tags', 'score'];   // (a child does not take these from its parent)
 /** a map with everything its parent and its blends give it. of(name) is another genre's whole map */
 function resolve(m, of) {
@@ -221,7 +223,7 @@ const problem = (path, say) => Object.assign(new Error(path + ' ' + say), { path
 function blend(a, b, amount) {
   const t = Math.max(0, Math.min(100, amount)) / 100, o = copy(a), mid = (x, y) => Math.round(x + (y - x) * t), ends = v => [].concat(v), N = METERS[a.meter] || 16, M = METERS[b.meter] || 16;
   const lerp = (x, y) => { if (x === undefined || y === undefined) return t < 0.5 ? x : y; const p = ends(x), q = ends(y), r = [mid(p[0], q[0]), mid(p[p.length - 1], q[q.length - 1])]; return r[0] === r[1] ? r[0] : r; };
-  if (t >= 0.5) for (const p of ['meter', 'scale', 'tune_scale', 'harmony', 'form', 'practice', 'tuning']) if (b[p] === undefined) delete o[p]; else o[p] = copy(b[p]);
+  if (t >= 0.5) for (const p of ['meter', 'scale', 'tune_scale', 'harmony', 'form', 'practice', 'tuning', 'melody']) if (b[p] === undefined) delete o[p]; else o[p] = copy(b[p]);
   o.tempo = lerp(a.tempo, b.tempo); o.feel = Object.assign({}, (t < 0.5 ? a : b).feel, { swing: lerp(a.feel.swing, b.feel.swing) });
   const n = METERS[o.meter] || 16, hits = (d, k, w, len, into) => { for (const h of d?.[k] || []) { const at = Math.floor((isMap(h) ? h.at : h) * n / len); const [c, hard] = into.get(at) || [0, 0], more = w * ((isMap(h) && h.chance) || 100); into.set(at, [c + more, hard + (isMap(h) && h.hard ? more : 0)]); } };
   o.drums = {}; for (const f of FIELDS) if (/^(drums|bass|chords|lead)\./.test(f.path)) { const x = get(a, f.path), y = get(b, f.path), key = f.path.split('.')[1];
@@ -233,6 +235,7 @@ function blend(a, b, amount) {
   const turned = new Set([...Object.keys(a.dials || {}), ...Object.keys(b.dials || {})]); delete o.dials;
   for (const k of turned) set(o, 'dials.' + k, lerp(a.dials?.[k] ?? DIALS[k].rest, b.dials?.[k] ?? DIALS[k].rest));
   if (t >= 0.5) { o.style = copy(b.style); }
+  if (o.melody && o.lead) delete o.lead.line;
   return o;
 }
 const mixNames = (x, y, t) => { const o = {}, add = (v, w) => { const m = isMap(v) ? v : { [v]: 1 }, sum = Object.values(m).reduce((p, q) => p + q, 0); for (const k in m) o[k] = (o[k] || 0) + Math.round(100 * w * m[k] / sum); }; if (x) add(x, 1 - t); if (y) add(y, t); for (const k in o) if (o[k] < 1) delete o[k]; return o; };
@@ -337,6 +340,8 @@ function traits(m) {
   const n = METERS[m.meter] || 16, grid = {}, onto = at => Math.min(15, Math.floor(at * 16 / n)), one = v => deep(v) ? v[0] : v || [];
   for (const k in LANES) { const g = Array(16).fill(0); if (m.drums?.plays !== false) for (const h of m.drums?.[k] || []) g[onto(isMap(h) ? h.at : h)] = (isMap(h) && h.chance ? h.chance : 100) / 100; grid[k] = g; }
   const lines = ['bass', 'chords', 'lead'].map(w => { const g = Array(16).fill(0), d = Array(8).fill(0); for (const [s, x, l] of one(m[w]?.line)) { if (!x) continue; g[onto(s % n)] = Math.max(g[onto(s % n)], Math.min(1, 0.6 + l / n)); d[(Math.abs(x) - 1) % 7] += 1; } return { g, d }; });
+  if (m.melody) { const T = Melody.params(m.melody, n), g = Array(16).fill(0), l = T.rhythms || []; if (l.length) for (const c of l) for (const s of c) g[onto(s % n)] += 1 / l.length; else g.fill((T.notes[0] + T.notes[1]) / 2 / n);
+    lines[2] = { g: g.map(x => Math.min(1, x)), d: [T.leaps / 60, T.repeats / 60, T.offbeat / 80, T.held / 100, T.rests / 60, T.chromatic / 40, T.triplets / 40, (T.range[0] + T.range[1] + 8) / 20] }; }
   const chords = Array(7).fill(0); for (const [p, w] of [['verse', 2], ['chorus', 2], ['bridge', 1]]) { const v = m.harmony?.[p] || []; for (const d of Array.isArray(v[0]) ? v[0] : v) chords[degreeOf(d) - 1] += w / (Array.isArray(v[0]) ? v[0] : v).length; }
   return { grid, lines, chords, tempo: Math.log2([].concat(m.tempo).reduce((a, b) => a + b, 0) / [].concat(m.tempo).length), n, swing: ([].concat(m.feel?.swing ?? 50)[0] - 50) / 20 * (m.feel?.on === 8 ? 1.3 : 1), scale: new Set(SEMIS[m.scale] || SEMIS.minor), tune: new Set(SEMIS[m.tune_scale] || SEMIS.minor), voicing: m.harmony?.voicing,
     sounds: [m.drums?.plays === false ? new Set() : nameWords(m.drums?.kit), nameWords(m.bass?.sound), nameWords(m.chords?.sound), nameWords(m.lead?.sound)], plan: heaviest(m.form?.plan || 'song'), mix: m.style?.mix, sound: m.style?.sound };
@@ -352,7 +357,7 @@ function likeness(a, b) {
 /** the genres nearest a map: [[name, distance]...]. all: name to traits */
 const nearest = (m, all, n = 5) => { const t = traits(m); return [...all].filter(([k]) => k !== m.name).map(([k, x]) => [k, likeness(t, x)]).sort((a, b) => a[1] - b[1]).slice(0, n); };
 
-const API = { WORDS, SEMIS, PLANS, LANES, ROLES, METERS, MEMBERS, EXTRAS, FIELDS, GROUPS, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near, QUALITIES, degreeOf };
+const API = { WORDS, SEMIS, PLANS, LANES, ROLES, METERS, MEMBERS, EXTRAS, FIELDS, GROUPS, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near, QUALITIES, degreeOf, lineOf };
 root.S88GenreSpl = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

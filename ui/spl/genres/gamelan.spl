@@ -31,9 +31,9 @@ let genre = {
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "Gamelan, FM", player: "BONANG",
-    line: [[0, 5, 1], [2, 3, 1], [4, 2, 1], [6, 1, 1], [8, 2, 1], [10, 3, 1], [12, 5, 1], [14, 6, 1]],
-    phrases: "long", sings: "ANCIENT", level: 5, dark: 2, pan: 12, echo: 15, reverb: 45,
+    sound: "Gamelan, FM", player: "BONANG", phrases: "long", sings: "ANCIENT", level: 5,
+    dark: 2, pan: 12, echo: 15, reverb: 45,
   },
+  melody: {style: "gong cycle"},
   style: {sound: "world", mix: "GAMELAN", glue: 2},
 }

@@ -29,8 +29,11 @@ let genre = {
     moves: {shape: "tremolo", depth: 22, every: "1/8"},
   },
   lead: {
-    line: [[0, 1, 1], [1, 2, 1], [4, 1, 1], [5, 1, 1], [8, 3, 1], [10, 2, 1], [12, 1, 1], [13, 3, 1]],
     level: -17, pan: -2, chorus: 20, echo: 0, reverb: 54,
     moves: {shape: "wobble", depth: 12, every: "1 bar"},
+  },
+  melody: {
+    style: "soul", by: "song", offbeat: 34, triplets: 4, pickups: 45, leaps: 28,
+    phrases: {abab: 3, abac: 1},
   },
 }

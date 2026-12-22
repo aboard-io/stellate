@@ -26,8 +26,9 @@ let genre = {
     line: [[10, 1, 1], [14, 1, 1]],
     amp: none, level: -4, pan: -17, reverb: 28, grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {
-    line: [[0, 5, 1], [2, 5, 1], [5, 5, 1], [6, 4, 2], [8, 3, 1], [14, 2, 1], [15, 1, 1]],
-    level: -12, pan: 0, reverb: 32, grows: none,
+  lead: {level: -12, pan: 0, reverb: 32, grows: none},
+  melody: {
+    style: "music hall", by: {song: 3, sequence: 1}, notes: [4, 8], leaps: 44, chromatic: 18,
+    chorus: "new",
   },
 }

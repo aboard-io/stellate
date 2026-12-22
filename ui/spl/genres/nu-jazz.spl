@@ -31,10 +31,11 @@ let genre = {
     moves: {shape: "tremolo", depth: 25, every: "1/8"}, grows: {type: "BBD", low: 6, high: 20},
   },
   lead: {
-    sound: "Trumpet, sampled", player: "TRUMPET",
-    line: [[1, 2, 1], [6, 1, 1], [8, 2, 1], [10, 5, 1], [12, 5, 1], [15, 1, 1]],
-    phrases: "vary", sings: "JAZZ", level: 12, pan: 9, echo: 38, reverb: 31,
-    effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
+    sound: "Trumpet, sampled", player: "TRUMPET", phrases: "vary", sings: "JAZZ", level: 12,
+    pan: 9, echo: 38, reverb: 31, effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
+  },
+  melody: {
+    style: "smooth jazz", by: {riff: 3, line: 1}, offbeat: 68, rests: 36, repeats: 28,
   },
   style: {sound: "chill", mix: "JAZZ", glue: 5},
 }

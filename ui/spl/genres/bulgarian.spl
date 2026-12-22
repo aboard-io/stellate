@@ -27,10 +27,12 @@ let genre = {
     plays: "line", level: -13, pan: 1, echo: 10, reverb: 30,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 3, 4], [4, 2, 2], [6, 1, 2], [8, 2, 4], [12, 5, 4]],
-    phrases: "long", sings: "THROAT", level: -21, dark: 1, pan: 20, chorus: 20, echo: 20,
-    reverb: 35, moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "THROAT", level: -21,
+    dark: 1, pan: 20, chorus: 20, echo: 20, reverb: 35, moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "brass dance", notes: [5, 10], range: [-1, 5], leaps: 10,
+    phrases: {aabb: 3, abab: 1},
   },
   style: {sound: "world", mix: "BALKAN", glue: 3},
 }

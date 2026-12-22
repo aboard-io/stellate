@@ -27,8 +27,10 @@ let genre = {
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    line: [[0, 3, 2], [3, 2, 1], [4, 1, 2], [8, 2, 1], [9, 1, 1], [10, 2, 1], [12, 1, 1]],
     sings: "GOTH", level: -13, pan: 6, chorus: 5, echo: 20, reverb: 35, grows: none,
+  },
+  melody: {
+    style: "cold song", by: {recite: 2, riff: 2}, offbeat: 34, rests: 40, leaps: 24,
   },
   style: {sound: "goth", mix: "GOTH"},
 }

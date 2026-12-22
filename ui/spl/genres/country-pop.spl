@@ -29,9 +29,12 @@ let genre = {
     effect: {type: "chorus", amount: 60, mix: 100}, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    line: [[0, 5, 1], [2, 5, 3], [5, 5, 1], [6, 5, 1], [7, 4, 1], [9, 3, 1], [11, 2, 1], [13, 1, 1], [14, 1, 1]],
     in_thirds: false, level: -11, dark: 0, pan: 7, echo: 40, reverb: 37,
     effect: {type: "warm", amount: 40, mix: 70}, grows: none,
+  },
+  melody: {
+    style: "pop hook", pickups: 55, leaps: 28, figures: [[1, -1, -2], [-1, -1, -2]],
+    chorus: {higher: 4, new: 1},
   },
   voice: {sound: none, line: none},
   style: {glue: 5},

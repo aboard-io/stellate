@@ -30,10 +30,11 @@ let genre = {
     level: -6, pan: 3, echo: 8, reverb: 34, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[1, 5, 2], [3, 5, 1], [4, 3, 1], [6, 5, 1], [9, 5, 1], [11, 5, 1], [12, 5, 1], [14, 4, 1], [15, 3, 1]],
-    level: -5, pan: 22, chorus: 8, echo: 23, reverb: 27,
-    grows: {type: "DIODE CLIP", low: 4, high: 16},
+    sound: "Lead singer, sung", player: "SINGER", level: -5, pan: 22, chorus: 8, echo: 23,
+    reverb: 27, grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+  melody: {
+    style: "synth hook", held: 60, range: [1, 10], shape: {falls: 3, arch: 1}, leaps: 30,
   },
   style: {sound: "synthpop"},
 }

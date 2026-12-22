@@ -20,9 +20,12 @@ let genre = {
     plays: "line", level: -3, pan: -19, reverb: 24, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [4, 4, 1], [8, 5, 1], [9, 4, 1], [10, 3, 1], [11, 2, 2], [13, 5, 1]],
-    phrases: "long", level: -24, pan: 22, chorus: 0, echo: 10, reverb: 29, effect: none,
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "BBD", low: 8, high: 24},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", level: -24, pan: 22,
+    chorus: 0, echo: 10, reverb: 29, effect: none, moves: {shape: "vibrato", depth: 2},
+    grows: {type: "BBD", low: 8, high: 24},
+  },
+  melody: {
+    style: "recitative", by: {recite: 1, song: 3}, rests: 26,
+    shape: {arch: 2, rises: 2, falls: 1}, repeats: 34, phrases: {aabc: 2, abab: 2},
   },
 }

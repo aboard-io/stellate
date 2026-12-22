@@ -18,8 +18,11 @@ let genre = {
     level: -10, pan: 0, reverb: 49,
   },
   lead: {
-    line: [[[0, 1, 2], [2, 2, 2], [4, 3, 4], [8, 5, 2], [10, 4, 2], [12, 3, 4]], [[0, 5, 2], [2, 6, 2], [4, 5, 4], [8, 3, 1], [9, 4, 1], [10, 2, 2], [12, 1, 4]]],
     phrases: "long", level: -19, pan: 19, chorus: 10, reverb: 56,
     moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "chant", by: "song", triplets: 0, range: [-3, 8], shape: {arch: 3, falls: 1},
+    leaps: 14,
   },
 }

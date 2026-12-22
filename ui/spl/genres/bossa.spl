@@ -21,7 +21,8 @@ let genre = {
     rim: [0, 3, 6, 10, 13],
     bell: [],
     then: [{rim: [2, 6, 9, 12, 14]}],
-    kit: "Brush kit, sampled", level: 1, reverb: 25, effect: {type: "warm", amount: 25, mix: 50},
+    kit: "Brush kit, sampled", level: 1, reverb: 25,
+    effect: {type: "warm", amount: 25, mix: 50},
   },
   bass: {
     sound: "Upright bass, sampled", player: "UPRIGHT",
@@ -36,8 +37,8 @@ let genre = {
   },
   lead: {
     sound: {"Flute, sampled": 2, "Lead singer, sung": 4, "Tenor sax, sampled": 2},
-    line: [[6, 5, 1], [7, 3, 2], [9, 2, 7]],
     phrases: "hold", level: -27, echo: 30, reverb: 45, grows: none,
   },
+  melody: {style: "bossa"},
   style: {sound: "jazz"},
 }

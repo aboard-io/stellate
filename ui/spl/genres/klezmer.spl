@@ -28,10 +28,10 @@ let genre = {
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },
   lead: {
-    sound: "Clarinet, sampled", player: "CLARINET",
-    line: [[0, 1, 1], [5, 1, 2], [10, 1, 1], [13, 2, 1]],
-    phrases: "pairs", sings: "FOLK", level: -11, pan: 10, echo: 10, reverb: 30,
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Clarinet, sampled", player: "CLARINET", phrases: "pairs", sings: "FOLK", level: -11,
+    pan: 10, echo: 10, reverb: 30, moves: {shape: "vibrato", depth: 2},
+    grows: {type: "TAPE", low: 4, high: 12},
   },
+  melody: {style: "klezmer"},
   style: {sound: "world", mix: "KLEZMER", glue: 3},
 }

@@ -29,9 +29,12 @@ let genre = {
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    line: [[1, 1, 1], [6, 2, 1], [12, 1, 1], [15, 1, 1]],
     in_thirds: false, level: -12, dark: 0, pan: 5, reverb: 33,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
     grows: none,
+  },
+  melody: {
+    style: "folk song", offbeat: 28, held: 82, rests: 26, phrases: {abab: 2, abac: 2},
+    chorus: {higher: 3, new: 1},
   },
 }

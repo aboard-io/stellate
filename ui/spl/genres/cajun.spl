@@ -26,10 +26,12 @@ let genre = {
     grows: {type: "HALL 16", low: 5, high: 14},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[1, 3, 4], [6, 4, 1], [7, 5, 1], [8, 1, 1], [14, 2, 1]],
-    phrases: "pairs", sings: "COUNTRY", level: -17, pan: 19, echo: 10, reverb: 30,
-    moves: {shape: "vibrato", depth: 2},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "COUNTRY",
+    level: -17, pan: 19, echo: 10, reverb: 30, moves: {shape: "vibrato", depth: 2},
+  },
+  melody: {
+    style: "polka", notes: [5, 9], range: [-1, 8], shape: {falls: 3, level: 1}, leaps: 26,
+    repeats: 36,
   },
   style: {sound: "folk", mix: "CAJUN", glue: 3},
 }

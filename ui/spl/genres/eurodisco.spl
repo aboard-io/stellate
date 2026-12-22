@@ -34,10 +34,13 @@ let genre = {
     moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 1, 1], [5, 1, 1], [6, 1, 1], [8, 1, 1], [9, 3, 1], [10, 1, 1], [14, 3, 1]],
-    in_thirds: false, level: -10, pan: 25, echo: 25, reverb: 24,
-    effect: {type: "warm", amount: 60, mix: 90}, grows: {type: "DIODE CLIP", low: 4, high: 16},
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: false, level: -10, pan: 25,
+    echo: 25, reverb: 24, effect: {type: "warm", amount: 60, mix: 90},
+    grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+  melody: {
+    style: "synth hook", by: {sequence: 3, riff: 1}, offbeat: 34, held: 80,
+    shape: {rises: 2, falls: 2},
   },
   style: {glue: 4},
 }

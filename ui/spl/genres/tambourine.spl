@@ -28,8 +28,11 @@ let genre = {
     level: -17, chorus: 0, echo: 10, effect: none, moves: none, grows: none,
   },
   lead: {
-    line: [[0, 3, 2], [2, 5, 2], [4, 6, 2], [6, 5, 4], [10, 3, 2], [12, 2, 2], [14, 1, 2]],
     level: -22, chorus: 15, echo: 15, reverb: 40, moves: {shape: "vibrato", depth: 1},
     grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  melody: {
+    style: "pop hook", by: {song: 2, answer: 2}, offbeat: 34, pickups: 45, repeats: 28,
+    figures: [[1, -1, -1], [-1, -1]],
   },
 }

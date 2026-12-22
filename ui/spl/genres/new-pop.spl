@@ -28,8 +28,10 @@ let genre = {
     pan: -19, reverb: 36, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: {"Lead singer, sung": 5, "Alto sax, sampled": 1},
-    line: [[0, 3, 1], [1, 5, 1], [2, 3, 1], [6, 2, 1], [9, 3, 1], [13, 3, 1], [14, 1, 1]],
-    sings: "DEADPAN", level: -15, pan: 15, reverb: 38, grows: none,
+    sound: {"Lead singer, sung": 5, "Alto sax, sampled": 1}, sings: "DEADPAN", level: -15,
+    pan: 15, reverb: 38, grows: none,
+  },
+  melody: {
+    style: "pop hook", offbeat: 50, held: 84, rests: 24, leaps: 30, chorus: {new: 3, higher: 2},
   },
 }

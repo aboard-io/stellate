@@ -24,9 +24,9 @@ let genre = {
     amp: none, level: -22, pan: -3, chorus: 20, reverb: 28,
     grows: {type: "CLOUD", low: 10, high: 28},
   },
-  lead: {
-    sound: "Glass pad",
-    line: [[0, 3, 1], [2, 1, 2], [4, 2, 1], [5, 1, 4]],
-    level: -22, pan: 11, chorus: 30, reverb: 60,
+  lead: {sound: "Glass pad", level: -22, pan: 11, chorus: 30, reverb: 60},
+  melody: {
+    style: "guitar haze", by: {song: 2, tones: 2}, range: [1, 12], leaps: 40,
+    figures: [[1, -1, 1], [1, -1, -1]],
   },
 }

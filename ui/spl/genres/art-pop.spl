@@ -27,10 +27,12 @@ let genre = {
     level: -8, pan: -14, chorus: 15, echo: 5, effect: none, moves: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [1, 4, 1], [2, 3, 1], [4, 2, 1], [5, 2, 2], [7, 3, 1], [8, 4, 1], [10, 5, 1], [13, 5, 1]],
-    sings: "POP", level: -8, dark: 0, pan: 15, chorus: 0, reverb: 37,
-    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
-    grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Lead singer, sung", player: "SINGER", sings: "POP", level: -8, dark: 0, pan: 15,
+    chorus: 0, reverb: 37, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  melody: {
+    style: "prog theme", by: {song: 4, sequence: 1}, notes: [4, 8], leaps: 40,
+    phrases: {abac: 2, abcd: 2},
   },
 }

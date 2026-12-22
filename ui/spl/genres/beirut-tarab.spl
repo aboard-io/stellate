@@ -22,8 +22,8 @@ let genre = {
     line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
     level: -10, pan: -21, reverb: 36,
   },
-  lead: {
-    line: [[0, 5, 2], [2, 4, 2], [4, 2, 2], [6, 1, 2], [8, -1, 2], [10, 1, 2], [12, 2, 2], [14, 4, 2]],
-    phrases: "long", pan: 2, reverb: 34,
+  lead: {phrases: "long", pan: 2, reverb: 34},
+  melody: {
+    style: "tarab", notes: [4, 8], pickups: 40, leaps: 26, chorus: {higher: 3, new: 1},
   },
 }

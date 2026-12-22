@@ -32,9 +32,12 @@ let genre = {
     moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    line: [[3, 2, 1], [4, 3, 1], [5, 3, 1], [10, 2, 1]],
     phrases: "hold", in_thirds: true, level: -20, dark: 1, pan: 22, chorus: 20, echo: 13,
     reverb: 52, effect: none, moves: {shape: "wobble", depth: 12, every: "1 bar"},
+  },
+  melody: {
+    style: "pop hook", held: 78, leaps: 28, figures: [[-1, -1, -1], [1, -1]],
+    chorus: {higher: 3, new: 2},
   },
   style: {glue: 4},
 }

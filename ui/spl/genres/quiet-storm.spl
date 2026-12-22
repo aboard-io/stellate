@@ -22,9 +22,7 @@ let genre = {
     level: 30, reverb: 0,
   },
   chords: {sound: "Gospel organ, sampled", line: [[10, 5, 2]], level: -12, pan: -3},
-  lead: {
-    line: [[7, 2, 1], [8, 2, 1]],
-    sings: "SMOOTH", level: -19, pan: 3, reverb: 53,
-  },
+  lead: {sings: "SMOOTH", level: -19, pan: 3, reverb: 53},
+  melody: {style: "soul", notes: [3, 7], offbeat: 40, held: 92, rests: 42},
   style: {mix: "R&B"},
 }

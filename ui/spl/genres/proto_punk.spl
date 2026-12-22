@@ -26,9 +26,11 @@ let genre = {
     amp: none, level: -12, pan: -6, reverb: 24, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[2, 3, 1], [7, 2, 1], [10, 4, 1], [14, 5, 2]],
-    level: -9, reverb: 25, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", level: -9, reverb: 25, grows: none,
+  },
+  melody: {
+    style: "punk shout", notes: [4, 8], offbeat: 28, rests: 30, range: [-1, 6], leaps: 20,
+    repeats: 46,
   },
   style: {sound: "punk"},
 }

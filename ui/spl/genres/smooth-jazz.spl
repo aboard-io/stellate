@@ -23,8 +23,7 @@ let genre = {
   },
   chords: {line: [[3, 3, 1]], level: -10, pan: -2, reverb: 26},
   lead: {
-    sound: "Scooped tenor, sampled", player: "TENOR SAX",
-    line: [[0, 3, 1], [2, 5, 1], [6, 3, 1], [9, 2, 1], [12, 1, 1], [15, 3, 1]],
-    level: -17, pan: 4,
+    sound: "Scooped tenor, sampled", player: "TENOR SAX", level: -17, pan: 4,
   },
+  melody: {style: "smooth jazz"},
 }

@@ -29,10 +29,9 @@ let genre = {
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[0, 5, 1], [4, 2, 1], [8, 2, 1], [10, 1, 1], [12, 3, 1]],
-    level: -26, pan: 20, reverb: 29, effect: none, moves: none,
-    grows: {type: "BBD", low: 8, high: 24},
+    sound: "Soprano quartet, sung", player: "CHOIR", level: -26, pan: 20, reverb: 29,
+    effect: none, moves: none, grows: {type: "BBD", low: 8, high: 24},
   },
+  melody: {style: "mbaqanga"},
   style: {glue: 4},
 }

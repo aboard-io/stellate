@@ -28,11 +28,14 @@ let genre = {
     amp: "crunch", level: 13, pan: 0, chorus: 0, reverb: 0, effect: none, moves: none,
   },
   lead: {
-    sound: "Drawbar and pipe organ", player: "ORGAN",
-    line: [[0, 5, 8], [8, 6, 8]],
-    phrases: "long", sings: "DEADPAN", level: 3, dark: 2, chorus: 40, echo: 30, reverb: 40,
+    sound: "Drawbar and pipe organ", player: "ORGAN", phrases: "long", sings: "DEADPAN",
+    level: 3, dark: 2, chorus: 40, echo: 30, reverb: 40,
     effect: {type: "warm", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
+  },
+  melody: {
+    style: "guitar haze", by: {riff: 2, tones: 1, recite: 1}, notes: [3, 8], repeats: 34,
+    phrases: {aaaa: 2, aaab: 2},
   },
   style: {mix: "KRAUTROCK", glue: 5},
 }

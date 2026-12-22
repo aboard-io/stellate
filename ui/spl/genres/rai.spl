@@ -14,7 +14,8 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [2, 3, 5, 10, 11, 13, 15],
     then: [{kick: [0, 3, 8, 11]}],
-    kit: "Twelve-bit kit, sampled", level: 9, reverb: 25, effect: {type: "warm", amount: 40, mix: 80},
+    kit: "Twelve-bit kit, sampled", level: 9, reverb: 25,
+    effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
     sound: "Ladder bass", player: "UPRIGHT",
@@ -28,11 +29,13 @@ let genre = {
     effect: {type: "chorus", amount: 60, mix: 100},
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[1, 4, 1], [2, 1, 1], [4, 2, 1], [9, 3, 1], [12, 2, 1], [13, 3, 2], [15, 5, 1]],
-    sings: "MAQAM", level: -14, pan: 10, echo: 40, reverb: 33,
-    effect: {type: "warm", amount: 40, mix: 70}, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "TAPE", low: 6, high: 18},
+    sound: "Soprano quartet, sung", player: "CHOIR", sings: "MAQAM", level: -14, pan: 10,
+    echo: 40, reverb: 33, effect: {type: "warm", amount: 40, mix: 70},
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 6, high: 18},
+  },
+  melody: {
+    style: "arab pop", by: {song: 3, unfold: 1}, triplets: 18, held: 70, rests: 28,
+    shape: {falls: 4, late: 1},
   },
   style: {sound: "world", mix: "ARABIC", glue: 5},
 }

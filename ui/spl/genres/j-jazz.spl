@@ -30,9 +30,8 @@ let genre = {
     level: -14, pan: -22, reverb: 28,
   },
   lead: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND",
-    line: [[0, 5, 1], [3, 4, 1], [7, 5, 1], [8, 5, 1], [9, 5, 1], [11, 4, 1], [12, 4, 1], [15, 5, 1]],
-    phrases: "vary", level: -8, pan: 2, reverb: 34, moves: none,
-    grows: {type: "HALL 16", low: 4, high: 14},
+    sound: "Layered grand, sampled", player: "CONCERT GRAND", phrases: "vary", level: -8,
+    pan: 2, reverb: 34, moves: none, grows: {type: "HALL 16", low: 4, high: 14},
   },
+  melody: {notes: [4, 9], rests: 34, range: [-4, 12], leaps: 48},
 }

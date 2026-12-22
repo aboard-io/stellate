@@ -21,10 +21,10 @@ let genre = {
     plays: "chords", level: -4, pan: 4, reverb: 37,
   },
   lead: {
-    line: [[0, 5, 1], [4, 4, 1], [9, 3, 1], [10, 4, 1], [14, 3, 1]],
     phrases: "pairs", level: -12, pan: -1, chorus: 20, echo: 0, reverb: 40,
     effect: {type: "warm", amount: 30, mix: 50},
     moves: {shape: "tremolo", depth: 14, every: "1/8"},
     grows: {type: "HALL 16", low: 4, high: 14},
   },
+  melody: {notes: [3, 8], leaps: 44, chorus: {simpler: 1, higher: 3}},
 }

@@ -25,9 +25,9 @@ let genre = {
     plays: "line", level: -8, reverb: 30, grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    line: [[3, 5, 1], [4, 4, 1], [6, 3, 1], [9, 4, 1], [11, 2, 1]],
     phrases: "long", sings: "BELT", level: -23, pan: 18, echo: 10, reverb: 35,
     moves: {shape: "vibrato", depth: 2},
   },
+  melody: {style: "show tune"},
   style: {mix: "SHOW TUNE", glue: 3},
 }

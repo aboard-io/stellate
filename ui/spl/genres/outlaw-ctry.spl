@@ -28,9 +28,11 @@ let genre = {
     plays: "chords", amp: none, level: -11, dark: 0, pan: -15, chorus: 15, reverb: 29,
   },
   lead: {
-    line: [[0, 5, 3], [5, 5, 1], [6, 5, 1], [7, 4, 1], [8, 5, 1], [12, 4, 1], [13, 5, 1], [15, 4, 1]],
     phrases: "vary", level: -12, pan: 18, echo: 15, reverb: 37,
     effect: {type: "warm", amount: 45, mix: 60},
+  },
+  melody: {
+    style: "country", offbeat: 24, rests: 38, range: [-5, 5], shape: {falls: 4, level: 1},
   },
   style: {glue: 4},
 }

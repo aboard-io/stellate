@@ -30,8 +30,7 @@ let genre = {
     level: -14, pan: -6, reverb: 22,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[4, 3, 3], [7, 3, 1], [10, 1, 1], [13, 3, 1], [15, 1, 1]],
-    level: -15, pan: 19, reverb: 29,
+    sound: "Lead singer, sung", player: "SINGER", level: -15, pan: 19, reverb: 29,
   },
+  melody: {style: "rap hook", by: {riff: 3, recite: 1}, triplets: 26, repeats: 44},
 }

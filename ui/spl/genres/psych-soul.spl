@@ -29,9 +29,11 @@ let genre = {
     moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: none,
   },
   lead: {
-    line: [[0, 1, 1], [1, 1, 1], [6, 2, 1], [7, 1, 2], [9, 2, 1], [11, 3, 1]],
     pan: 3, chorus: 20, echo: 0, reverb: 52,
     moves: {shape: "wobble", depth: 12, every: "1 bar"},
     grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  melody: {
+    by: {answer: 3, riff: 1}, rests: 34, shape: {falls: 2, level: 2}, repeats: 28,
   },
 }

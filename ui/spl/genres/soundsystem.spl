@@ -28,10 +28,10 @@ let genre = {
     level: 5, pan: -5, echo: 38, reverb: 30, effect: {type: "chorus", amount: 50, mix: 80},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [5, 4, 1], [11, 4, 1], [14, 1, 1]],
-    phrases: "hold", sings: "RAP", level: -8, dark: 1, pan: 11, chorus: 20, echo: 35,
-    reverb: 35, moves: {shape: "vibrato", depth: 1}, grows: {type: "BBD", low: 8, high: 24},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "RAP", level: -8,
+    dark: 1, pan: 11, chorus: 20, echo: 35, reverb: 35, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "BBD", low: 8, high: 24},
   },
+  melody: {style: "deejay", triplets: 16, rests: 32, repeats: 56},
   style: {sound: "dub", mix: "REGGAE", glue: 5},
 }

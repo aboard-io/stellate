@@ -27,10 +27,12 @@ let genre = {
     amp: "clean", level: 21, dark: 1, pan: -12, reverb: 28, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [5, 4, 1], [6, 3, 1], [14, 1, 1], [15, 2, 1]],
-    phrases: "long", sings: "OUTLAW", level: -25, pan: 1, reverb: 31,
-    grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "OUTLAW", level: -25,
+    pan: 1, reverb: 31, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  melody: {
+    style: "country", triplets: 12, rests: 36, range: [-3, 7], shape: {falls: 4, arch: 1},
+    repeats: 30,
   },
   voice: {sound: none, line: none, level: none},
   style: {mix: "COUNTRY"},

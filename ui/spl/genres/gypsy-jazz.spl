@@ -30,11 +30,11 @@ let genre = {
     amp: "jazz", level: 40, dark: 1, pan: -13, reverb: 23, grows: none,
   },
   lead: {
-    sound: "Jazz guitar, sampled", player: "JAZZ GUITAR",
-    line: [[0, 1, 1], [4, 1, 1], [6, 5, 1], [9, 3, 1], [11, 1, 1], [12, 1, 1], [13, 3, 1], [15, 8, 1]],
-    phrases: "pairs", in_thirds: false, level: 13, dark: 2, pan: 27, echo: 0, reverb: 23,
-    effect: none, moves: none, grows: {type: "HALL 16", low: 4, high: 14},
+    sound: "Jazz guitar, sampled", player: "JAZZ GUITAR", phrases: "pairs", in_thirds: false,
+    level: 13, dark: 2, pan: 27, echo: 0, reverb: 23, effect: none, moves: none,
+    grows: {type: "HALL 16", low: 4, high: 14},
   },
+  melody: {style: "gypsy jazz"},
   voice: {sound: none, line: none},
   style: {sound: "jazz", mix: "JAZZ", glue: 2},
 }

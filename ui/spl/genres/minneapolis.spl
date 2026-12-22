@@ -37,10 +37,13 @@ let genre = {
     grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [2, 3, 1], [4, 4, 1], [9, 5, 2], [11, 5, 1], [12, 4, 1], [14, 3, 1], [15, 2, 1]],
-    phrases: "vary", sings: "FALSETTO", level: -12, pan: 16, chorus: 8, echo: 33, reverb: 32,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", sings: "FALSETTO",
+    level: -12, pan: 16, chorus: 8, echo: 33, reverb: 32,
     effect: {type: "warm", amount: 40, mix: 70}, grows: none,
+  },
+  melody: {
+    style: "synth hook", by: {riff: 2, answer: 2}, offbeat: 64, held: 46, repeats: 34,
+    figures: [[1, -1, -1], [-1, -1, 1]],
   },
   style: {sound: "synthpop", glue: 5},
 }

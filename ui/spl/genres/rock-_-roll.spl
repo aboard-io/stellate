@@ -27,10 +27,10 @@ let genre = {
     level: -13, pan: -2, chorus: 15, reverb: 30, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    line: [[0, 5, 1], [5, 2, 2], [11, 3, 1], [13, 2, 2]],
     in_thirds: false, sings: "BLUES", level: -11, pan: 6, echo: 15, reverb: 39,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
     grows: none,
   },
+  melody: {style: "rock and roll"},
   style: {sound: "rock", mix: "ROCKABILLY", glue: 4},
 }

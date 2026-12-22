@@ -35,10 +35,13 @@ let genre = {
     grows: {type: "BBD", low: 10, high: 32},
   },
   lead: {
-    sound: "Gliding lead guitar", player: "LEAD GTR",
-    line: [[0, 3, 1], [2, 3, 2], [4, 3, 2], [6, 3, 2], [8, 5, 7]],
-    phrases: "long", level: 23, dark: 2, pan: 24, echo: 53, reverb: 60, effect: none,
-    moves: {shape: "vibrato", depth: 1}, grows: none,
+    sound: "Gliding lead guitar", player: "LEAD GTR", phrases: "long", level: 23, dark: 2,
+    pan: 24, echo: 53, reverb: 60, effect: none, moves: {shape: "vibrato", depth: 1},
+    grows: none,
+  },
+  melody: {
+    style: "guitar haze", by: {riff: 2, tones: 2}, notes: [2, 6], repeats: 26,
+    phrases: {aaaa: 2, aaab: 1},
   },
   style: {sound: "post-rock", mix: "POST-ROCK", glue: 2},
 }

@@ -34,11 +34,10 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[7, 5, 2], [9, 6, 2], [11, 5, 2], [13, 3, 3]],
-    sings: "SOUL", chorus: 0, echo: 20, reverb: 45,
-    moves: {shape: "wobble", depth: 18, every: "1 bar"}, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", sings: "SOUL", chorus: 0, echo: 20,
+    reverb: 45, moves: {shape: "wobble", depth: 18, every: "1 bar"}, grows: none,
   },
+  melody: {style: "soul"},
   voice: {sound: none, line: none},
   style: {sound: "soul", mix: "SOUL"},
 }

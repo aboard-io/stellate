@@ -17,8 +17,8 @@ let genre = {
     line: [[0, 1, 3], [3, 2, 1], [4, 4, 4], [8, 3, 2], [10, 2, 2], [12, 1, 4]],
     level: -9, pan: 0, reverb: 37,
   },
-  lead: {
-    line: [[[0, 1, 3], [3, 2, 1], [4, 4, 6], [10, 3, 2], [12, 1, 4]], [[0, 5, 6], [6, 4, 2], [8, 2, 2], [10, 1, 6]]],
-    level: -11, reverb: 40,
+  lead: {level: -11, reverb: 40},
+  melody: {
+    style: "opera china", by: {song: 2, answer: 2}, notes: [4, 9], repeats: 24,
   },
 }

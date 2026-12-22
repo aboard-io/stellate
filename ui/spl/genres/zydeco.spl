@@ -27,9 +27,12 @@ let genre = {
     level: -4, pan: -17, chorus: 15, reverb: 32, effect: none, moves: none, grows: none,
   },
   lead: {
-    line: [[0, 5, 1], [5, 4, 1], [6, 5, 1], [7, 5, 1], [9, 5, 1], [10, 2, 1], [14, 1, 1], [15, 1, 1]],
     phrases: "vary", level: -11, pan: 7, echo: 15, reverb: 36,
     effect: {type: "warm", amount: 45, mix: 60}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  melody: {
+    style: "cumbia", triplets: 18, range: [-2, 7], shape: {level: 2, falls: 2}, repeats: 40,
+    phrases: {aaab: 2, aaba: 2},
   },
   style: {glue: 4},
 }

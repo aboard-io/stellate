@@ -18,8 +18,8 @@ let genre = {
     plays: "chords", level: -10, pan: -8, reverb: 51,
   },
   lead: {
-    line: [[[0, 3, 4], [4, 4, 2], [6, 3, 2], [8, 2, 4]], [[0, 5, 6], [6, 4, 2], [8, 3, 4]]],
     phrases: "long", in_thirds: true, level: -19, pan: 11, chorus: 10, reverb: 54,
   },
+  melody: {style: "old polyphony", notes: [2, 5], range: [-2, 9], leaps: 30},
   style: {sound: "early", glue: 2},
 }

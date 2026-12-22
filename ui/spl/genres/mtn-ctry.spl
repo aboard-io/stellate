@@ -30,10 +30,13 @@ let genre = {
     plays: "chords", level: 27, dark: 1, pan: 2, reverb: 14,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 1, 1], [1, 2, 1], [5, 1, 1], [9, 2, 1], [10, 3, 1], [14, 2, 1], [15, 3, 1]],
-    phrases: "vary", in_thirds: true, sings: "OUTLAW", level: -15, dark: 1, pan: 3, echo: 15,
-    reverb: 27, moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", in_thirds: true,
+    sings: "OUTLAW", level: -15, dark: 1, pan: 3, echo: 15, reverb: 27,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "country", by: "song", range: [1, 9], leaps: 38,
+    figures: [[2, -1, -1], [-1, -1, -2]], phrases: "abac",
   },
   voice: {sound: none, line: none, level: none},
   style: {mix: "COUNTRY", glue: 4},

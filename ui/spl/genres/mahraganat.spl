@@ -28,9 +28,12 @@ let genre = {
     plays: "line", level: -1, pan: -13, chorus: 0, echo: 25, reverb: 33, effect: none,
   },
   lead: {
-    line: [[4, 5, 2], [6, 4, 2], [8, 3, 4], [12, 1, 4]],
     phrases: "vary", in_thirds: false, sings: "RAP", level: -12, pan: 6, echo: 25, reverb: 34,
     effect: none, moves: {shape: "vibrato", depth: 2}, grows: none,
+  },
+  melody: {
+    style: "deejay", by: {recite: 3, riff: 3}, offbeat: 66, leaps: 8,
+    figures: [[1, -1, -1], [-1, 1]],
   },
   style: {sound: "trap", glue: 6},
 }

@@ -14,7 +14,8 @@ let genre = {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     rim: [],
     then: [{kick: [0, 3, 7, 10, 14, 15]}],
-    kit: "Electronic kit, sampled", level: 2, reverb: 10, effect: {type: "hard", amount: 55, mix: 80},
+    kit: "Electronic kit, sampled", level: 2, reverb: 10,
+    effect: {type: "hard", amount: 55, mix: 80},
   },
   bass: {
     sound: "Rave chord stab", player: "BASS",
@@ -28,9 +29,12 @@ let genre = {
     effect: {type: "crush", amount: 75, mix: 60}, grows: {type: "CLOUD", low: 12, high: 30},
   },
   lead: {
-    line: [[0, 8, 2], [2, 7, 2], [4, 5, 2], [6, 3, 4], [10, 5, 2], [12, 8, 4]],
     sings: "TUNED", level: -16, pan: 10, chorus: 0, echo: 30, reverb: 30,
     effect: {type: "chorus", amount: 50, mix: 70}, moves: {shape: "vibrato", depth: 2},
+  },
+  melody: {
+    style: "dance pop", notes: [6, 12], triplets: 16, range: [-1, 12],
+    shape: {wave: 2, rises: 1, level: 1}, leaps: 44,
   },
   style: {mix: "POP", glue: 6},
 }

@@ -25,9 +25,9 @@ let genre = {
     level: -5, pan: -20, reverb: 23, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
-    line: [[2, 6, 1], [4, 3, 1], [6, 5, 1], [13, 6, 1], [14, 3, 1]],
-    phrases: "pairs", sings: "BLUES", level: -8, pan: -6, reverb: 20,
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", phrases: "pairs", sings: "BLUES",
+    level: -8, pan: -6, reverb: 20,
   },
+  melody: {style: "boogie"},
   style: {sound: "vintage", mix: "BLUES", glue: 2},
 }

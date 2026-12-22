@@ -28,8 +28,9 @@ let genre = {
     line: [[0, 3, 1]],
     level: -9, pan: 1, reverb: 29,
   },
-  lead: {
-    line: [[0, 1, 1], [7, 1, 1], [8, 2, 1], [11, 3, 1], [14, 2, 1]],
-    sings: "SMOOTH", level: -16, pan: 18, reverb: 53,
+  lead: {sings: "SMOOTH", level: -16, pan: 18, reverb: 53},
+  melody: {
+    style: "dance pop", notes: [6, 11], triplets: 20, leaps: 16,
+    figures: [[-1, -1, -1], [1, -1, -1]],
   },
 }

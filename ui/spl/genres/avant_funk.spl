@@ -32,9 +32,11 @@ let genre = {
     grows: {type: "CLOUD", low: 12, high: 30},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[1, 5, 1], [2, 1, 1], [3, 1, 1], [7, 1, 1], [11, 3, 2], [13, 4, 2]],
-    in_thirds: true, level: -12, pan: -4, echo: 15, reverb: 19,
-    effect: {type: "warm", amount: 40, mix: 60}, moves: none, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, level: -12, pan: -4,
+    echo: 15, reverb: 19, effect: {type: "warm", amount: 40, mix: 60}, moves: none, grows: none,
+  },
+  melody: {
+    style: "horn riff", notes: [3, 9], leaps: 46, repeats: 28, chromatic: 26,
+    phrases: {aaaa: 1, aaab: 2},
   },
 }

@@ -23,9 +23,11 @@ let genre = {
     plays: "line", level: 8, pan: -12, reverb: 30, grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
-    line: [[0, 5, 1], [2, 1, 1], [10, 1, 1], [11, 2, 3]],
     phrases: "long", sings: "OPERA TENOR", level: -20, pan: -3, echo: 10, reverb: 35,
     moves: {shape: "vibrato", depth: 2}, grows: none,
+  },
+  melody: {
+    style: "baroque run", by: {sequence: 3, song: 2}, notes: [5, 10], rests: 12,
   },
   style: {sound: "classical", mix: "BAROQUE"},
 }

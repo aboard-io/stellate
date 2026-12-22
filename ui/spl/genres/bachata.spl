@@ -29,8 +29,11 @@ let genre = {
     plays: "line", level: 18, dark: 0, pan: -12, echo: 20, reverb: 30, grows: none,
   },
   lead: {
-    line: [[0, 5, 2], [2, 4, 2], [4, 3, 4], [8, 2, 2], [10, 1, 6]],
     phrases: "hold", in_thirds: false, level: -24, dark: 0, chorus: 15, echo: 20, reverb: 35,
     grows: {type: "TAPE", low: 4, high: 12},
+  },
+  melody: {
+    notes: [5, 9], offbeat: 52, triplets: 8, leaps: 18, repeats: 32,
+    chorus: {higher: 2, new: 2},
   },
 }

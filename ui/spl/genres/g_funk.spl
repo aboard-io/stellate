@@ -31,9 +31,12 @@ let genre = {
     moves: {shape: "tremolo", depth: 15, every: "1/8"},
   },
   lead: {
-    sound: "Saw lead", player: "SYNTH",
-    line: [[0, 8, 2], [13, 7, 1], [15, 5, 1]],
-    level: -9, echo: 30, reverb: 35, effect: none, moves: {shape: "vibrato", depth: 3},
+    sound: "Saw lead", player: "SYNTH", level: -9, echo: 30, reverb: 35, effect: none,
+    moves: {shape: "vibrato", depth: 3},
+  },
+  melody: {
+    style: "synth hook", by: {riff: 2, song: 1}, notes: [3, 7], held: 100, range: [3, 12],
+    leaps: 26, figures: [[1, -1, -1], [-1, -1]],
   },
   style: {glue: 5},
 }

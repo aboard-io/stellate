@@ -16,9 +16,6 @@ let genre = {
     line: [[0, 1, 2], [4, 1, 2], [8, 1, 2], [12, 1, 2]],
     level: -17, pan: -29, reverb: 60,
   },
-  lead: {
-    sound: "Shehnai, sampled", player: "SHENAI",
-    line: [[0, -1, 4], [4, -1, 2], [6, 1, 2], [8, 2, 2], [10, 1, 2], [12, -1, 2], [14, -3, 2]],
-    level: -14, pan: 4,
-  },
+  lead: {sound: "Shehnai, sampled", player: "SHENAI", level: -14, pan: 4},
+  melody: {style: "court winds"},
 }

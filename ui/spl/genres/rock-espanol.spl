@@ -15,7 +15,8 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
     rim: [2, 5, 10, 13],
-    kit: "Standard kit, sampled", level: 2, reverb: 23, effect: {type: "warm", amount: 35, mix: 70},
+    kit: "Standard kit, sampled", level: 2, reverb: 23,
+    effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
     sound: "Picked bass, sampled", player: "BASS",
@@ -29,8 +30,11 @@ let genre = {
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    line: [[0, 5, 1], [1, 4, 1], [6, 5, 2], [11, 5, 4], [15, 4, 1]],
     sings: "LATIN", level: -9, dark: 0, pan: 19, chorus: 0, reverb: 38,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+  },
+  melody: {
+    style: "rock song", offbeat: 44, held: 72, shape: {falls: 3, arch: 1}, leaps: 24,
+    figures: [[-1, -1, -1], [1, -1]],
   },
 }

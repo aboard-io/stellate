@@ -24,10 +24,12 @@ let genre = {
     amp: "nylon", level: 29, dark: 1, pan: -10, reverb: 13,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 1, 1], [4, 2, 1], [5, 1, 1], [6, 2, 1], [7, 3, 2], [9, 3, 1], [12, 2, 1]],
-    in_thirds: true, sings: "AFRO", level: -14, dark: 1, pan: 9, echo: 15, reverb: 37,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "AFRO", level: -14,
+    dark: 1, pan: 9, echo: 15, reverb: 37, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "TAPE", low: 4, high: 12},
+  },
+  melody: {
+    style: "highlife guitar", by: {sequence: 2, song: 2}, notes: [5, 9], offbeat: 44, leaps: 34,
   },
   style: {sound: "world", mix: "AFRO"},
 }

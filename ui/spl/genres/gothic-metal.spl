@@ -26,9 +26,9 @@ let genre = {
     line: [[2, 1, 1], [10, 1, 1], [14, 1, 1]],
     level: -17, pan: -15, reverb: 28, grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {
-    line: [[0, 5, 1], [11, 4, 1], [12, 3, 1], [14, 4, 1], [15, 3, 1]],
-    sings: "METAL TENOR", level: -9, pan: 22, reverb: 31, grows: none,
+  lead: {sings: "METAL TENOR", level: -9, pan: 22, reverb: 31, grows: none},
+  melody: {
+    style: "metal song", notes: [2, 5], range: [-5, 6], shape: {arch: 3, falls: 1}, leaps: 24,
   },
   style: {sound: "metal"},
 }

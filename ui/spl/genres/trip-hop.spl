@@ -18,7 +18,8 @@ let genre = {
     snare: [4, 12],
     open_hat: [6],
     then: [{kick: [0, 7, 10], snare: [4, 12, 15]}],
-    kit: "Room kit, sampled", level: 1, reverb: 20, effect: {type: "crush", amount: 70, mix: 50},
+    kit: "Room kit, sampled", level: 1, reverb: 20,
+    effect: {type: "crush", amount: 70, mix: 50},
   },
   bass: {
     sound: "Sub bass",
@@ -32,10 +33,12 @@ let genre = {
     grows: {type: "VINYL", low: 6, high: 16},
   },
   lead: {
-    sound: "Whisper", player: "SINGER",
-    line: [[9, 3, 7]],
-    phrases: "long", sings: "SMOKY", level: -3, chorus: 20, echo: 30, reverb: 55,
-    moves: {shape: "wobble", depth: 10, every: "2 bars"}, grows: none,
+    sound: "Whisper", player: "SINGER", phrases: "long", sings: "SMOKY", level: -3, chorus: 20,
+    echo: 30, reverb: 55, moves: {shape: "wobble", depth: 10, every: "2 bars"}, grows: none,
+  },
+  melody: {
+    style: "quiet song", by: {song: 3, riff: 1}, rests: 45, shape: {falls: 4, dips: 1},
+    chromatic: 10,
   },
   style: {sound: "chill", mix: "TRIP HOP", glue: 4},
 }

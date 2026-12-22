@@ -26,10 +26,11 @@ let genre = {
     amp: "crunch", level: 1, pan: -12, chorus: 0, echo: 40, reverb: 20, grows: none,
   },
   lead: {
-    sound: "Gliding lead guitar", player: "LEAD GTR",
-    line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 2], [10, 1, 6]],
-    level: 11, dark: 2, pan: 12, echo: 45, reverb: 25, effect: none, moves: none,
-    grows: {type: "HALL 16", low: 4, high: 12},
+    sound: "Gliding lead guitar", player: "LEAD GTR", level: 11, dark: 2, pan: 12, echo: 45,
+    reverb: 25, effect: none, moves: none, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  melody: {
+    by: {answer: 3, riff: 1}, triplets: 24, rests: 42, range: [-3, 6], leaps: 38,
   },
   style: {glue: 5},
 }

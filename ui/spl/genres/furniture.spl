@@ -19,8 +19,8 @@ let genre = {
     plays: "chords", level: -9, pan: -26, echo: 15, reverb: 43, grows: none,
   },
   lead: {
-    line: [[[4, 5, 4], [8, 7, 4]], [[0, 6, 2], [2, 5, 2], [4, 4, 2], [6, 1, 2], [8, 2, 4]], [[0, 3, 12]]],
     level: -5, pan: 10, echo: 25, reverb: 47, grows: {type: "TAPE", low: 4, high: 12},
   },
+  melody: {style: "plain waltz"},
   style: {sound: "ambient"},
 }

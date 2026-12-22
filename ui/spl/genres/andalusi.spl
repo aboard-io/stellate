@@ -14,15 +14,19 @@ let genre = {
     rim: [],
     plays: false, kit: "World kit, sampled", level: -4, reverb: 8,
   },
-  bass: {sound: "Swelling string drone", line: [[0, 1, 12]], level: 17, reverb: 16},
+  bass: {
+    sound: "Swelling string drone",
+    line: [[0, 1, 12]],
+    level: 17, reverb: 16,
+  },
   chords: {
     sound: {"Oud, sampled": 3, "Fiddle, sampled": 2},
     line: [[0, 5, 2], [2, 4, 2], [4, 3, 2], [6, 2, 2], [8, 1, 4]],
     level: 26, pan: -9, reverb: 30,
   },
-  lead: {
-    line: [[[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 4, 4]], [[0, 1, 2], [2, 2, 2], [4, 3, 4], [8, 2, 4]]],
-    level: -23, pan: 16, reverb: 36,
+  lead: {level: -23, pan: 16, reverb: 36},
+  melody: {
+    style: "tarab", notes: [4, 8], triplets: 0, leaps: 16, phrases: {abab: 2, abac: 1},
   },
   style: {sound: "world"},
 }

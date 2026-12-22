@@ -32,10 +32,12 @@ let genre = {
     level: 9, pan: 0, chorus: 0, reverb: 0, effect: none, moves: none, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [4, 5, 1], [8, 5, 1]],
-    level: -15, dark: 1, pan: 10, echo: 25, reverb: 30,
-    effect: {type: "hard", amount: 60, mix: 60}, grows: {type: "DIODE CLIP", low: 4, high: 16},
+    sound: "Lead singer, sung", player: "SINGER", level: -15, dark: 1, pan: 10, echo: 25,
+    reverb: 30, effect: {type: "hard", amount: 60, mix: 60},
+    grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+  melody: {
+    by: {song: 3, answer: 1}, triplets: 10, rests: 32, chorus: {higher: 2, busier: 1},
   },
   style: {mix: "UK GARAGE", glue: 6},
 }

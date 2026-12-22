@@ -21,8 +21,8 @@ let genre = {
     line: [[2, 1, 1], [6, 5, 1], [10, 6, 1], [14, 1, 1]],
     level: 9, pan: 0, reverb: 34,
   },
-  lead: {
-    line: [[0, 3, 1], [1, 1, 1], [2, 2, 1], [4, 6, 1], [5, 2, 1], [6, 6, 1], [7, 2, 1], [8, 2, 1], [10, 1, 1], [11, 3, 1], [14, 1, 1]],
-    level: -6, pan: 2, reverb: 39,
+  lead: {level: -6, pan: 2, reverb: 39},
+  melody: {
+    style: "synth hook", notes: [4, 8], offbeat: 26, held: 62, range: [1, 8], repeats: 36,
   },
 }

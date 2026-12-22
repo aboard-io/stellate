@@ -29,10 +29,10 @@ let genre = {
     level: 19, dark: 1,
   },
   lead: {
-    sound: {"Tin whistle, sampled": 3, "Fiddle, sampled": 3, "Flute, sampled": 2}, player: "WHISTLE",
-    line: [[[0, 1, 2], [2, 3, 2], [4, 5, 2], [6, 8, 2], [8, 5, 2], [10, 3, 2]], [[0, 5, 2], [2, 4, 2], [4, 3, 2], [6, 4, 2], [8, 2, 2], [10, 7, 2]], [[0, 8, 2], [2, 7, 2], [4, 6, 2], [6, 5, 4], [10, 3, 2]]],
-    phrases: "pairs", sings: "FOLK", level: -26, pan: 10, echo: 10, reverb: 35,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+    sound: {"Tin whistle, sampled": 3, "Fiddle, sampled": 3, "Flute, sampled": 2},
+    player: "WHISTLE", phrases: "pairs", sings: "FOLK", level: -26, pan: 10, echo: 10,
+    reverb: 35, moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
+  melody: {style: "jig"},
   style: {sound: "folk", mix: "CELTIC"},
 }

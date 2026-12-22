@@ -28,10 +28,11 @@ let genre = {
     grows: {type: "CLOUD", low: 10, high: 28},
   },
   lead: {
-    sound: "Flute, sampled", player: "FLUTE",
-    line: [[0, 5, 2], [2, 6, 2], [4, 5, 2], [6, 3, 2], [8, 2, 4], [12, 1, 4]],
-    phrases: "long", sings: "CROONER", level: -27, pan: 12, echo: 30, reverb: 55,
-    moves: {shape: "vibrato", depth: 2},
+    sound: "Flute, sampled", player: "FLUTE", phrases: "long", sings: "CROONER", level: -27,
+    pan: 12, echo: 30, reverb: 55, moves: {shape: "vibrato", depth: 2},
+  },
+  melody: {
+    style: "lounge", triplets: 14, range: [1, 12], leaps: 48, figures: [[1, -1, -1], [-1, 1]],
   },
   style: {sound: "jazz", mix: "EXOTICA", glue: 2},
 }

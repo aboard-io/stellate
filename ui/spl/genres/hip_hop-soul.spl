@@ -32,10 +32,12 @@ let genre = {
     moves: {shape: "tremolo", depth: 22, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[1, 2, 1], [2, 1, 1], [6, 1, 1], [7, 1, 1], [10, 1, 1]],
-    phrases: "hold", in_thirds: true, sings: "SOUL", level: -21, dark: 1, pan: 13, chorus: 20,
-    echo: 0, reverb: 52, moves: {shape: "wobble", depth: 12, every: "1 bar"},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", in_thirds: true,
+    sings: "SOUL", level: -21, dark: 1, pan: 13, chorus: 20, echo: 0, reverb: 52,
+    moves: {shape: "wobble", depth: 12, every: "1 bar"},
+  },
+  melody: {
+    style: "smooth soul", range: [-3, 7], leaps: 16, repeats: 30, phrases: {aaba: 1, abab: 3},
   },
   style: {sound: "soul", mix: "R&B", glue: 4},
 }

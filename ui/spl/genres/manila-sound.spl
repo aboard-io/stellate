@@ -35,10 +35,12 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 3, 1], [1, 2, 1], [2, 6, 1], [5, 5, 1], [6, 3, 1], [8, 3, 1], [9, 5, 1], [10, 3, 1], [13, 1, 1], [14, 5, 1], [15, 3, 1]],
-    phrases: "vary", in_thirds: false, sings: "IDOL", level: -16, dark: 1, chorus: 30,
-    reverb: 31, effect: none, grows: {type: "DIODE CLIP", low: 4, high: 16},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", in_thirds: false,
+    sings: "IDOL", level: -16, dark: 1, chorus: 30, reverb: 31, effect: none,
+    grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+  melody: {
+    style: "ballad", notes: [5, 8], offbeat: 44, leaps: 26, chorus: "higher",
   },
   style: {mix: "SE ASIAN", glue: 4},
 }

@@ -30,10 +30,12 @@ let genre = {
     grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 1, 1], [3, 1, 1], [5, 5, 1], [11, 3, 1], [12, 5, 3]],
-    phrases: "pairs", in_thirds: true, sings: "CROONER", level: -16, dark: 2, pan: 11, echo: 10,
-    reverb: 27, moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", in_thirds: true,
+    sings: "CROONER", level: -16, dark: 2, pan: 11, echo: 10, reverb: 27,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "music hall", notes: [5, 8], held: 80, leaps: 38, chorus: {higher: 2, simpler: 2},
   },
   style: {sound: "folk", mix: "SCHLAGER"},
 }

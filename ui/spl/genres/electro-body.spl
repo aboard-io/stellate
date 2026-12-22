@@ -33,10 +33,13 @@ let genre = {
     effect: {type: "crush", amount: 70, mix: 60}, moves: none, grows: none,
   },
   lead: {
-    line: [[0, 1, 1], [1, 2, 1], [5, 4, 1], [6, 7, 1], [8, 8, 1], [15, 7, 1]],
     sings: "GOTH", level: 1, dark: 0, pan: 24, chorus: 0, echo: 35, reverb: 37,
     effect: {type: "flanger", amount: 40, mix: 90},
     grows: {type: "DIODE CLIP", low: 3, high: 10},
+  },
+  melody: {
+    style: "harsh voice", by: {riff: 3, recite: 2}, notes: [4, 8], offbeat: 40, held: 46,
+    rests: 34,
   },
   style: {sound: "techno", mix: "INDUSTRIAL", glue: 5},
 }

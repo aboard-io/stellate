@@ -22,7 +22,8 @@ let genre = {
     rim: [8],
     grooves: [{chance: 25, kick: [0, 8]}, {chance: 20, kick: [0, 4, 8, 12]}],
     then: none,
-    with_bass: false, kit: "Standard kit, sampled", echo: 30, effect: {type: "warm", amount: 40, mix: 80},
+    with_bass: false, kit: "Standard kit, sampled", echo: 30,
+    effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
     sound: "Sub bass", player: "BASS",
@@ -30,7 +31,8 @@ let genre = {
     level: -16, effect: {type: "warm", amount: 55, mix: 90},
   },
   chords: {
-    sound: {"Clean guitar, sampled": 4, "Drawbar and pipe organ": 3, "Upright piano, sampled": 2}, player: "GUITAR",
+    sound: {"Clean guitar, sampled": 4, "Drawbar and pipe organ": 3, "Upright piano, sampled": 2},
+    player: "GUITAR",
     line: [[[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]], [[2, 3, 1], [5, 3, 1], [6, 3, 1], [10, 3, 1], [13, 3, 1], [14, 3, 1]]],
     amp: "clean", level: 18, dark: 1, pan: -12, chorus: 0, echo: 20, reverb: 25,
     effect: {type: "phaser", amount: 50, mix: 90},
@@ -38,10 +40,10 @@ let genre = {
     grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    sound: {"Melodica, sampled": 2, "Lead singer, sung": 5, "Trombone, sampled": 1}, player: "MELODICA",
-    line: [[0, 1, 2], [2, 3, 2], [4, 4, 4], [8, 3, 2], [10, 1, 6]],
-    in_thirds: false, sings: "REGGAE", level: -24, dark: 0, pan: 12, echo: 70, reverb: 50,
-    moves: {shape: "vibrato", depth: 1},
+    sound: {"Melodica, sampled": 2, "Lead singer, sung": 5, "Trombone, sampled": 1},
+    player: "MELODICA", in_thirds: false, sings: "REGGAE", level: -24, dark: 0, pan: 12,
+    echo: 70, reverb: 50, moves: {shape: "vibrato", depth: 1},
   },
+  melody: {style: "roots reggae"},
   style: {sound: "reggae", mix: "REGGAE"},
 }

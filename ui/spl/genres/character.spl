@@ -21,5 +21,9 @@ let genre = {
     line: [[2, 5, 1], [10, 4, 1]],
     level: -10, pan: -4, reverb: 30, grows: {type: "HALL 16", low: 4, high: 12},
   },
-  lead: {line: [[7, 4, 1], [9, 5, 1]], pan: -2, reverb: 35, grows: none},
+  lead: {pan: -2, reverb: 35, grows: none},
+  melody: {
+    by: {song: 3, sequence: 2}, notes: [3, 7], triplets: 10, leaps: 34,
+    phrases: {aaba: 3, abac: 1},
+  },
 }

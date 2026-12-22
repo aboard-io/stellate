@@ -30,10 +30,11 @@ let genre = {
     moves: none, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Poly brass", player: "SYNTH",
-    line: [[3, 4, 1], [8, 4, 3], [11, 3, 2], [13, 2, 1]],
-    sings: "OPERA SOPRANO", level: -2, dark: 0, pan: 16, chorus: 8, echo: 33, reverb: 31,
-    effect: {type: "warm", amount: 40, mix: 70}, grows: none,
+    sound: "Poly brass", player: "SYNTH", sings: "OPERA SOPRANO", level: -2, dark: 0, pan: 16,
+    chorus: 8, echo: 33, reverb: 31, effect: {type: "warm", amount: 40, mix: 70}, grows: none,
+  },
+  melody: {
+    style: "action pulse", by: {riff: 3, sequence: 2}, notes: [7, 13], leaps: 32, chromatic: 26,
   },
   style: {mix: "SCORE", glue: 5},
 }

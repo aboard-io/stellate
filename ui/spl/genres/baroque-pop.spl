@@ -28,10 +28,13 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[0, 3, 1], [2, 5, 3], [11, 6, 1], [12, 2, 1], [15, 1, 1]],
-    sings: "AIRY", level: -22, dark: 1, pan: 3, chorus: 30, echo: 18, reverb: 38,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 6, high: 18},
+    sound: "Soprano quartet, sung", player: "CHOIR", sings: "AIRY", level: -22, dark: 1, pan: 3,
+    chorus: 30, echo: 18, reverb: 38, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "TAPE", low: 6, high: 18},
+  },
+  melody: {
+    style: "classical", by: {song: 4, sequence: 1}, offbeat: 24, rests: 18,
+    chorus: {higher: 2, new: 2},
   },
   style: {sound: "pop", mix: "INDIE POP"},
 }

@@ -23,8 +23,8 @@ let genre = {
     level: -8, reverb: 17,
   },
   lead: {
-    sound: "Sync lead", player: "SYNTH",
-    line: [[0, 1, 1], [1, 2, 1], [3, 6, 1], [6, 5, 1], [8, 5, 1], [10, 7, 1], [11, 2, 1], [15, 4, 1]],
-    level: -1, pan: 3, reverb: 39, grows: {type: "DIODE CLIP", low: 8, high: 23},
+    sound: "Sync lead", player: "SYNTH", level: -1, pan: 3, reverb: 39,
+    grows: {type: "DIODE CLIP", low: 8, high: 23},
   },
+  melody: {style: "machine pattern", held: 60, rests: 40, leaps: 34, chromatic: 26},
 }

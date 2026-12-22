@@ -31,10 +31,12 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 3, 1], [1, 5, 1], [3, 3, 1], [4, 5, 1], [6, 6, 1], [10, 2, 1], [11, 1, 1], [14, 5, 1], [15, 3, 1]],
-    sings: "LATIN", level: -18, dark: 1, pan: 4, chorus: 30, echo: 15, reverb: 37,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 6, high: 18},
+    sound: "Lead singer, sung", player: "SINGER", sings: "LATIN", level: -18, dark: 1, pan: 4,
+    chorus: 30, echo: 15, reverb: 37, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "TAPE", low: 6, high: 18},
+  },
+  melody: {
+    style: "samba", notes: [4, 8], offbeat: 50, leaps: 34, chromatic: 10, chorus: "new",
   },
   style: {sound: "latin", mix: "BRAZIL"},
 }

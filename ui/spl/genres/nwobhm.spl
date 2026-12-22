@@ -26,10 +26,12 @@ let genre = {
     amp: none, level: -6, pan: -20, reverb: 22, effect: {type: "hard", amount: 75, mix: 100},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 3, 1], [1, 3, 2], [4, 2, 1], [5, 2, 1], [6, 1, 1], [9, 1, 1], [13, 3, 1]],
-    in_thirds: true, level: -14, dark: 1, pan: 20, echo: 15, reverb: 29,
-    effect: {type: "warm", amount: 50, mix: 60},
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, level: -14, dark: 1, pan: 20,
+    echo: 15, reverb: 29, effect: {type: "warm", amount: 50, mix: 60},
     moves: {shape: "wobble", depth: 15, every: "1 bar"},
+  },
+  melody: {
+    style: "metal song", by: {song: 3, sequence: 2}, solo: {line: 3, sequence: 1},
+    notes: [4, 8],
   },
 }

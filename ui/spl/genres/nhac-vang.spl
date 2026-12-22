@@ -25,10 +25,13 @@ let genre = {
     level: -15, dark: 1, pan: -6, reverb: 9,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 2, 4], [4, 3, 1], [5, 3, 1], [6, 3, 1], [7, 1, 2], [9, 1, 1], [10, 2, 1], [15, 1, 1]],
-    in_thirds: true, sings: "ENKA", level: -15, dark: 1, pan: 9, echo: 15, reverb: 30,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "ENKA", level: -15,
+    dark: 1, pan: 9, echo: 15, reverb: 30, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "TAPE", low: 4, high: 12},
+  },
+  melody: {
+    style: "bolero", rests: 34, range: [-5, 7], shape: {falls: 3, wave: 1}, leaps: 34,
+    figures: [[1, -1, 1], [-1, 1, -1]],
   },
   style: {sound: "world", mix: "SE ASIAN"},
 }

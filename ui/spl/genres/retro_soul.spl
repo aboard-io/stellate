@@ -28,9 +28,9 @@ let genre = {
     moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: none,
   },
   lead: {
-    line: [[0, 1, 1], [5, 3, 1], [12, 2, 4]],
     level: -23, pan: 5, chorus: 20, echo: 0, reverb: 53,
     moves: {shape: "wobble", depth: 12, every: "1 bar"},
     grows: {type: "TAPE", low: 6, high: 18},
   },
+  melody: {notes: [4, 7], triplets: 8, rests: 38, range: [-4, 6], repeats: 26},
 }

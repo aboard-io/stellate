@@ -27,10 +27,12 @@ let genre = {
     moves: {shape: "tremolo", depth: 18, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 3, 1], [1, 3, 1], [4, 5, 1], [6, 2, 1], [7, 6, 1], [9, 1, 1], [12, 2, 1], [14, 1, 1]],
-    phrases: "hold", sings: "MAQAM", level: -19, pan: 16, chorus: 20, echo: 15, reverb: 30,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "MAQAM", level: -19,
+    pan: 16, chorus: 20, echo: 15, reverb: 30, moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "film song", triplets: 26, held: 80, leaps: 8, repeats: 32,
+    figures: [[1, -1, 1, -1], [1, -1, -1]], chorus: {higher: 3, new: 1},
   },
   style: {sound: "world", mix: "PERSIAN"},
 }

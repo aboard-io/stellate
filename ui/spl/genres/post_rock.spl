@@ -20,9 +20,9 @@ let genre = {
   chords: {
     player: "STRINGS", level: -21, pan: -20, grows: {type: "CLOUD", low: 6, high: 22},
   },
-  lead: {
-    sound: "Glass pad", player: "SINGER",
-    line: [[3, 3, 4], [7, 2, 1], [8, 2, 1]],
-    level: -21, pan: 23,
+  lead: {sound: "Glass pad", player: "SINGER", level: -21, pan: 23},
+  melody: {
+    style: "guitar haze", by: {tones: 1, arpeggio: 2}, notes: [3, 8], held: 100,
+    shape: {rises: 3, level: 1}, chorus: {busier: 3, higher: 2},
   },
 }

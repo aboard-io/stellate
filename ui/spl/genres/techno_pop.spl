@@ -13,7 +13,8 @@ let genre = {
     kick: [0, 4, 8, 12],
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 11, 12, 14],
-    kit: "Twelve-bit kit, sampled", level: 9, dark: 1, reverb: 22, effect: {type: "warm", amount: 30, mix: 60},
+    kit: "Twelve-bit kit, sampled", level: 9, dark: 1, reverb: 22,
+    effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
     sound: "Ladder bass", player: "ACID",
@@ -27,10 +28,13 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 3, 2], [5, 6, 1], [7, 5, 1], [8, 3, 1], [9, 3, 1], [11, 2, 1], [12, 6, 1], [14, 2, 1], [15, 6, 1]],
-    sings: "ROBOT", level: -19, dark: 1, chorus: 23, echo: 20, reverb: 33,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "DIODE CLIP", low: 6, high: 20},
+    sound: "Lead singer, sung", player: "SINGER", sings: "ROBOT", level: -19, dark: 1,
+    chorus: 23, echo: 20, reverb: 33, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "DIODE CLIP", low: 6, high: 20},
+  },
+  melody: {
+    style: "synth hook", by: {riff: 2, sequence: 2}, notes: [6, 11], held: 56, leaps: 38,
+    chromatic: 6,
   },
   style: {sound: "synthpop", mix: "SYNTHPOP"},
 }

@@ -31,9 +31,12 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    line: [[1, 5, 1], [2, 6, 1], [4, 5, 1], [9, 3, 1], [12, 3, 1]],
     sings: "ROCK", level: -21, dark: 1, pan: 2, chorus: 30, reverb: 33, effect: none,
     moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "pop hook", by: {song: 2, answer: 1}, offbeat: 24, triplets: 10, leaps: 26,
+    repeats: 26,
   },
   style: {mix: "ROCK"},
 }

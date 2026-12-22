@@ -31,9 +31,8 @@ let genre = {
     grows: none,
   },
   lead: {
-    sound: "Acid bass", player: "ACID BOX",
-    line: [[4, 5, 8], [12, 4, 4]],
-    level: -18, pan: 10, echo: 40, reverb: 40, effect: none,
-    grows: {type: "DIODE CLIP", low: 5, high: 16},
+    sound: "Acid bass", player: "ACID BOX", level: -18, pan: 10, echo: 40, reverb: 40,
+    effect: none, grows: {type: "DIODE CLIP", low: 5, high: 16},
   },
+  melody: {style: "acid"},
 }

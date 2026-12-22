@@ -27,9 +27,12 @@ let genre = {
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[[0, 5, 3], [3, 6, 3], [6, 5, 2], [8, 4, 4], [12, 3, 4]], [[0, 1, 2], [2, 2, 1], [3, 3, 3], [6, 4, 2], [8, 5, 4], [12, 3, 4]]],
-    phrases: "pairs", level: -16, dark: 2, pan: 3, echo: 15, moves: none,
+    sound: "Soprano quartet, sung", player: "CHOIR", phrases: "pairs", level: -16, dark: 2,
+    pan: 3, echo: 15, moves: none,
+  },
+  melody: {
+    style: "tarab", by: {song: 2, answer: 2}, notes: [3, 7], triplets: 0, rests: 20,
+    phrases: {aabb: 2, abab: 1},
   },
   style: {glue: 2},
 }

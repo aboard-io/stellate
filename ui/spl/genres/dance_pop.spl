@@ -28,8 +28,8 @@ let genre = {
     level: -2, pan: -7, echo: 8, reverb: 37, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [2, 5, 1], [5, 4, 1], [7, 3, 1], [9, 3, 1], [10, 4, 1], [13, 3, 2]],
-    level: -4, pan: 21, echo: 23, reverb: 32, grows: {type: "DIODE CLIP", low: 4, high: 16},
+    sound: "Lead singer, sung", player: "SINGER", level: -4, pan: 21, echo: 23, reverb: 32,
+    grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  melody: {style: "dance pop"},
 }

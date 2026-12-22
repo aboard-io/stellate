@@ -21,13 +21,15 @@ let genre = {
     slides: true, level: -15, effect: {type: "warm", amount: 55, mix: 80},
   },
   chords: {
-    sound: {"Upright piano, sampled": 3, "String section, sampled": 3, "Soprano quartet, sung": 1}, player: "PIANO",
+    sound: {"Upright piano, sampled": 3, "String section, sampled": 3, "Soprano quartet, sung": 1},
+    player: "PIANO",
     line: [[0, 5, 4], [4, 4, 4], [8, 3, 4], [12, 2, 4]],
     plays: "chords", level: -19, echo: 20, reverb: 35,
   },
-  lead: {
-    sound: "Flute, sampled",
-    line: [[0, 5, 1], [2, 5, 1], [4, 4, 1], [6, 3, 1], [9, 1, 1], [11, 3, 1], [13, 4, 1]],
-    level: -26, echo: 25, reverb: 35,
+  lead: {sound: "Flute, sampled", level: -26, echo: 25, reverb: 35},
+  melody: {
+    by: {riff: 2, recite: 3},
+    rhythms: [[0, 3, 6, 8, 11, 14], [0, 3, 6, 7, 10, 13], [0, 2, 3, 6, 9, 11, 14]],
+    range: [-4, 5], leaps: 26, chromatic: 24,
   },
 }

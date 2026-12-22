@@ -29,10 +29,10 @@ let genre = {
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[2, 1, 1], [10, 3, 1]],
-    phrases: "hold", in_thirds: true, sings: "AFRO", level: -11, pan: 14, echo: 15, reverb: 26,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", in_thirds: true,
+    sings: "AFRO", level: -11, pan: 14, echo: 15, reverb: 26,
     effect: {type: "warm", amount: 40, mix: 60},
   },
+  melody: {style: "mande"},
   style: {sound: "world", mix: "AFRO"},
 }

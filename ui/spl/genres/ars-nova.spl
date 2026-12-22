@@ -24,10 +24,11 @@ let genre = {
     level: -39, pan: -24, reverb: 39,
   },
   lead: {
-    sound: "Soprano quartet, sung",
-    line: [[[0, 8, 1], [1, 7, 2], [3, 6, 1], [4, 7, 2], [6, 8, 2], [8, 5, 4]], [[0, 5, 2], [2, 6, 1], [3, 7, 3], [6, 6, 1], [7, 5, 1], [8, 6, 1], [9, 7, 3]]],
-    phrases: "hold", in_thirds: false, sings: "CHORAL", level: -23, pan: 3, chorus: 0,
-    reverb: 40, grows: {type: "TANK", low: 6, high: 16},
+    sound: "Soprano quartet, sung", phrases: "hold", in_thirds: false, sings: "CHORAL",
+    level: -23, pan: 3, chorus: 0, reverb: 40, grows: {type: "TANK", low: 6, high: 16},
+  },
+  melody: {
+    style: "old polyphony", notes: [3, 6], offbeat: 34, figures: [[-1, -1, 1], [1, 1, -1]],
   },
   style: {sound: "choral", mix: "EARLY MUSIC", glue: 3},
 }

@@ -35,10 +35,12 @@ let genre = {
     moves: none, grows: {type: "BBD", low: 6, high: 20},
   },
   lead: {
-    sound: {"Brass section, sampled": 3, "Lead singer, sung": 4, "String section, sampled": 2}, player: "BRASS",
-    line: [[7, 5, 2], [9, 4, 3], [12, 3, 4]],
-    sings: "DIVA", level: 6, dark: 0, pan: 8, chorus: 0, echo: 20, reverb: 30,
+    sound: {"Brass section, sampled": 3, "Lead singer, sung": 4, "String section, sampled": 2},
+    player: "BRASS", sings: "DIVA", level: 6, dark: 0, pan: 8, chorus: 0, echo: 20, reverb: 30,
     effect: {type: "warm", amount: 50, mix: 80}, moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "strings", by: {song: 3, sequence: 1}, rests: 25, chorus: {new: 3, higher: 2},
   },
   style: {sound: "dance-pop", mix: "DISCO", glue: 5},
 }

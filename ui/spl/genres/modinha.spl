@@ -24,9 +24,12 @@ let genre = {
     amp: "nylon", level: 39, pan: -1, reverb: 24, grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 1, 1], [1, 3, 1], [4, 1, 1], [5, 3, 1], [6, 1, 1], [9, 6, 1], [14, 5, 1]],
-    phrases: "pairs", sings: "FADO", level: -15, pan: 14, reverb: 29,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "FADO", level: -15,
+    pan: 14, reverb: 29,
+  },
+  melody: {
+    style: "bolero", notes: [3, 7], triplets: 14, range: [1, 9], leaps: 40,
+    chorus: {higher: 1, new: 2},
   },
   style: {sound: "latin", mix: "BRAZIL", glue: 2},
 }

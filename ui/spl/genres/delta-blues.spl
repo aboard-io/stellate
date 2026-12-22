@@ -27,9 +27,11 @@ let genre = {
     level: 26, dark: 1, pan: -16, reverb: 24, grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
-    line: [[2, 4, 1], [3, 5, 1], [6, 5, 1], [7, 5, 1], [8, 3, 1], [9, 4, 1], [10, 3, 1], [15, 2, 1]],
     phrases: "long", in_thirds: false, level: -21, pan: -3, chorus: 0, echo: 10, reverb: 29,
     moves: {shape: "vibrato", depth: 2},
+  },
+  melody: {
+    style: "blues", by: {riff: 2, answer: 2}, held: 70, range: [-5, 6], repeats: 34,
   },
   style: {glue: 3},
 }

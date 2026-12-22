@@ -33,10 +33,11 @@ let genre = {
     moves: {shape: "tremolo", depth: 40, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[1, 3, 1], [3, 4, 1], [4, 3, 1], [5, 4, 1], [6, 3, 1], [7, 4, 1], [8, 3, 1], [12, 3, 1], [13, 4, 1]],
-    phrases: "long", level: -13, pan: 13, chorus: 8, echo: 60, reverb: 54, effect: none,
-    grows: none,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", level: -13, pan: 13,
+    chorus: 8, echo: 60, reverb: 54, effect: none, grows: none,
+  },
+  melody: {
+    by: {song: 3, riff: 1}, notes: [2, 5], offbeat: 20, held: 98, shape: {arch: 2, late: 2},
   },
   style: {glue: 4},
 }

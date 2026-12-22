@@ -30,10 +30,13 @@ let genre = {
     effect: {type: "chorus", amount: 70, mix: 100}, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Saw lead", player: "SYNTH",
-    line: [[0, 5, 4], [4, 3, 4], [8, 4, 4], [12, 2, 4]],
-    sings: "DEADPAN", level: -7, dark: 0, pan: 12, chorus: 0, echo: 35, reverb: 40,
-    effect: {type: "chorus", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
+    sound: "Saw lead", player: "SYNTH", sings: "DEADPAN", level: -7, dark: 0, pan: 12,
+    chorus: 0, echo: 35, reverb: 40, effect: {type: "chorus", amount: 40, mix: 60},
+    moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "pop hook", offbeat: 34, held: 56, range: [-2, 9], leaps: 34, repeats: 36,
+    chorus: {new: 3, higher: 1},
   },
   style: {sound: "synthpop", mix: "NEW WAVE", glue: 5},
 }

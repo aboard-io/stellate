@@ -31,10 +31,11 @@ let genre = {
     moves: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [1, 5, 1], [2, 5, 3], [5, 4, 1], [9, 5, 1], [10, 5, 1], [13, 4, 1], [15, 3, 1]],
-    level: -11, pan: 23, echo: 15, reverb: 31, effect: {type: "warm", amount: 45, mix: 60},
-    moves: {shape: "vibrato", depth: 2},
+    sound: "Lead singer, sung", player: "SINGER", level: -11, pan: 23, echo: 15, reverb: 31,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+  },
+  melody: {
+    by: {song: 2, line: 2}, solo: "line", triplets: 10, rests: 24, leaps: 28,
   },
   style: {glue: 4},
 }

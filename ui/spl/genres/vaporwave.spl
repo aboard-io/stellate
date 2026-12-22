@@ -34,10 +34,12 @@ let genre = {
     moves: {shape: "wobble", depth: 25, every: "4 bars"},
   },
   lead: {
-    sound: "Tine piano, FM",
-    line: [[0, 3, 1], [4, 3, 1], [6, 3, 3], [9, 3, 3]],
-    sings: "SMOKY", level: 15, dark: 2, pan: 19, echo: 53, reverb: 60, effect: none,
-    grows: {type: "VHS", low: 14, high: 32},
+    sound: "Tine piano, FM", sings: "SMOKY", level: 15, dark: 2, pan: 19, echo: 53, reverb: 60,
+    effect: none, grows: {type: "VHS", low: 14, high: 32},
+  },
+  melody: {
+    style: "sampled loop", notes: [2, 5], offbeat: 34, held: 100, shape: {falls: 3, arch: 1},
+    phrases: {aaaa: 2, abab: 2},
   },
   style: {sound: "chill", mix: "LO-FI", glue: 2},
 }

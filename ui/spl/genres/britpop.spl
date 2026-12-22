@@ -28,10 +28,13 @@ let genre = {
     effect: none, moves: none, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    line: [[2, 1, 1], [7, 2, 1], [9, 4, 1], [10, 5, 1], [11, 5, 1], [14, 4, 1]],
     sings: "ROCK", level: -8, pan: 13, echo: 15, reverb: 32,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
     grows: none,
+  },
+  melody: {
+    style: "pop hook", offbeat: 28, held: 80, shape: {falls: 2, arch: 2}, leaps: 32,
+    phrases: {abab: 2, abac: 2},
   },
   style: {mix: "ROCK", glue: 4},
 }

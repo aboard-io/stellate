@@ -23,8 +23,9 @@ let genre = {
     line: [[0, 1, 1], [4, 3, 1], [10, 3, 2]],
     plays: "chords", amp: "fuzz", level: 16, pan: -24, reverb: 16,
   },
-  lead: {
-    line: [[0, 3, 1], [7, 3, 1], [8, 2, 1]],
-    sings: "SCREAM", level: -16, pan: 13, reverb: 17,
+  lead: {sings: "SCREAM", level: -16, pan: 13, reverb: 17},
+  melody: {
+    style: "harsh voice", by: {recite: 2, song: 2}, range: [-2, 8], repeats: 50,
+    chorus: {higher: 3, new: 2},
   },
 }

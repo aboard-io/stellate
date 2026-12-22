@@ -22,9 +22,10 @@ let genre = {
     line: [[2, 7, 1], [6, 7, 1], [10, 1, 1], [14, 7, 1]],
     amp: "drive", level: 13, pan: -20, reverb: 13,
   },
-  lead: {
-    line: [[0, 3, 1], [1, 3, 1], [3, 3, 1], [4, 1, 1], [5, 1, 2], [7, 1, 1], [9, 1, 1], [11, 2, 1], [13, 3, 1], [14, 3, 1]],
-    sings: "PUNK", level: -12, pan: 17, reverb: 21,
+  lead: {sings: "PUNK", level: -12, pan: 17, reverb: 21},
+  melody: {
+    style: "pop punk", notes: [7, 10], held: 90, shape: {wave: 3, rises: 1}, leaps: 20,
+    repeats: 22,
   },
   style: {sound: "punk"},
 }

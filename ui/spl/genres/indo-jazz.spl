@@ -19,9 +19,8 @@ let genre = {
     line: [[0, 3, 6], [6, 5, 2]],
     pan: -26, reverb: 29,
   },
-  lead: {
-    sound: "Sitar, sampled", player: "SITAR",
-    line: [[2, 5, 1], [5, 4, 1], [6, 3, 4], [10, 4, 1], [13, 3, 1], [14, 2, 2]],
-    phrases: "vary", pan: 19,
+  lead: {sound: "Sitar, sampled", player: "SITAR", phrases: "vary", pan: 19},
+  melody: {
+    style: "raga", by: {unfold: 2, line: 2}, notes: [4, 11], rests: 36, leaps: 28,
   },
 }

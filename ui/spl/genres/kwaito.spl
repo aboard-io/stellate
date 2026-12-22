@@ -30,9 +30,8 @@ let genre = {
     level: -2, pan: 2, echo: 8, reverb: 32, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [2, 5, 1], [3, 5, 1], [5, 5, 1], [6, 5, 1], [8, 2, 1], [10, 5, 1], [12, 1, 1], [13, 5, 1], [15, 2, 1]],
-    sings: "RAP", level: -2, pan: 8, echo: 38, reverb: 33,
-    grows: {type: "DIODE CLIP", low: 4, high: 16},
+    sound: "Lead singer, sung", player: "SINGER", sings: "RAP", level: -2, pan: 8, echo: 38,
+    reverb: 33, grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  melody: {by: {recite: 2, answer: 2}, notes: [3, 6], range: [-3, 4], repeats: 40},
 }

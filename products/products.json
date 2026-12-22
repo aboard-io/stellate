@@ -7,7 +7,7 @@
    "name": "Composer",
    "does": "Pick a genre, turn the dials, get a song",
    "uses": ["song", "engine", "presets", "design", "spl"],
-   "files": ["ui/kit/compose.css", "ui/kit/genre-picks.js", "ui/stellate.js", "ui/genre*", "ui/cast.json", "ui/motif-builder.js", "ui/chord-editor.js", "ui/spl/genres/**", "docs/GENRE*", "docs/genre-eval.html", "docs/compose/**", "docs/composer-depth.txt", "tools/*genre*", "tools/test_band.js", "tools/cast_render*", "tests/genre*", "tests/compose*", "tests/motif*", "tests/chord*", "tests/harmony*", "tests/bassline*", "tests/counterpoint*", "tests/phrase*", "tests/drums.test.mjs", "tests/browser/genre*", "tests/ui/chords-voices.js", "tests/fixtures/band/**", "tests/chart*", "tests/performer.test.mjs", "tests/parts.test.mjs", "tools/band*", "tools/cast_check.js", "tools/chordlib_shots.s88"]
+   "files": ["ui/kit/compose.css", "ui/kit/genre-picks.js", "ui/stellate.js", "ui/genre*", "ui/generators/**", "tests/melody*", "ui/cast.json", "ui/motif-builder.js", "ui/chord-editor.js", "ui/spl/genres/**", "docs/GENRE*", "docs/genre-eval.html", "docs/compose/**", "docs/composer-depth.txt", "tools/*genre*", "tools/test_band.js", "tools/cast_render*", "tests/genre*", "tests/compose*", "tests/motif*", "tests/chord*", "tests/harmony*", "tests/bassline*", "tests/counterpoint*", "tests/phrase*", "tests/drums.test.mjs", "tests/browser/genre*", "tests/ui/chords-voices.js", "tests/fixtures/band/**", "tests/chart*", "tests/performer.test.mjs", "tests/parts.test.mjs", "tools/band*", "tools/cast_check.js", "tools/chordlib_shots.s88"]
   },
   "voice": {
    "kind": "product",

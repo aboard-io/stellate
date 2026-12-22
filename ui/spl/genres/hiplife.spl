@@ -31,8 +31,10 @@ let genre = {
     grows: {type: "HALL 16", low: 5, high: 14},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 3, 1], [4, 3, 1], [7, 5, 1], [8, 3, 1], [12, 6, 1], [13, 5, 1], [14, 6, 1]],
-    sings: "RAP", level: -10, pan: -4, reverb: 26, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", sings: "RAP", level: -10, pan: -4, reverb: 26,
+    grows: none,
+  },
+  melody: {
+    style: "afropop voice", by: {recite: 2, song: 2}, notes: [6, 11], leaps: 14, repeats: 48,
   },
 }

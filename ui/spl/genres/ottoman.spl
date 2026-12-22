@@ -29,10 +29,12 @@ let genre = {
     plays: "line", level: -17, pan: -9, reverb: 43,
   },
   lead: {
-    sound: "Pan flute, sampled", player: "OUD",
-    line: [[[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 4, 4], [12, 2, 4]], [[0, 1, 2], [2, 3, 2], [4, 4, 2], [6, 5, 2], [8, 6, 2], [10, 5, 2], [12, 4, 4]]],
-    phrases: "pairs", sings: "MAQAM", level: 27, dark: 2, chorus: 10, reverb: 46,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Pan flute, sampled", player: "OUD", phrases: "pairs", sings: "MAQAM", level: 27,
+    dark: 2, chorus: 10, reverb: 46, moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "maqam", by: {song: 3, unfold: 2}, notes: [4, 9], rests: 16,
+    phrases: {abac: 2, abcd: 2},
   },
   style: {sound: "world", mix: "ARABIC", glue: 2},
 }

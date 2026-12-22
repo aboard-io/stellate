@@ -22,9 +22,9 @@ let genre = {
     level: -4, pan: -8, reverb: 21, grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[3, 6, 1], [4, 1, 1], [6, 3, 2], [9, 6, 1]],
-    phrases: "pairs", sings: "BELT", level: -15, pan: 17, reverb: 26,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "BELT", level: -15,
+    pan: 17, reverb: 26,
   },
+  melody: {style: "music hall"},
   style: {sound: "vintage", mix: "SHOW TUNE", glue: 2},
 }

@@ -28,10 +28,13 @@ let genre = {
     level: -5, dark: 1, pan: -9, reverb: 6,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[2, 1, 1], [5, 1, 1], [7, 1, 1], [8, 2, 1], [9, 1, 1], [13, 2, 1]],
-    in_thirds: true, sings: "FOLK", level: -19, dark: 1, pan: 16, echo: 15, reverb: 26,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "FOLK", level: -19,
+    dark: 1, pan: 16, echo: 15, reverb: 26, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "TAPE", low: 4, high: 12},
+  },
+  melody: {
+    style: "folk song", offbeat: 38, triplets: 12, rests: 18,
+    figures: [[1, -1, 1], [-1, 1, -1]],
   },
   style: {sound: "folk", mix: "FOLK"},
 }

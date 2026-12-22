@@ -28,8 +28,10 @@ let genre = {
     effect: {type: "chorus", amount: 60, mix: 100}, grows: {type: "CLOUD", low: 12, high: 30},
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[3, 4, 1], [5, 5, 1], [7, 5, 1], [8, 1, 1]],
-    level: -11, pan: -2, reverb: 36, effect: {type: "warm", amount: 40, mix: 70}, grows: none,
+    sound: "Soprano quartet, sung", player: "CHOIR", level: -11, pan: -2, reverb: 36,
+    effect: {type: "warm", amount: 40, mix: 70}, grows: none,
+  },
+  melody: {
+    style: "synth hook", held: 56, range: [-2, 7], leaps: 24, repeats: 34, chromatic: 22,
   },
 }

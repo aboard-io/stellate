@@ -29,8 +29,11 @@ let genre = {
     grows: {type: "HALL 16", low: 8, high: 22},
   },
   lead: {
-    line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 4], [12, 1, 4]],
     level: -20, dark: 1, pan: 8, chorus: 20, echo: 25, reverb: 35, effect: none, grows: none,
+  },
+  melody: {
+    style: "synth hook", shape: {falls: 3, wave: 1}, leaps: 26, repeats: 30,
+    chorus: {higher: 3, new: 1},
   },
   style: {glue: 6},
 }

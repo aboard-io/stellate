@@ -29,10 +29,12 @@ let genre = {
     amp: none, level: -9, pan: -18, chorus: 15, reverb: 28, effect: none, moves: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [7, 4, 1], [9, 5, 2]],
-    sings: "BLUES", level: -13, pan: -4, echo: 15, reverb: 33,
-    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+    sound: "Lead singer, sung", player: "SINGER", sings: "BLUES", level: -13, pan: -4, echo: 15,
+    reverb: 33, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "vibrato", depth: 2},
+  },
+  melody: {
+    by: {song: 3, answer: 1}, triplets: 14, rests: 38, figures: [[-1, -1, 1], [1, -1, -2]],
   },
   style: {sound: "hard-rock", glue: 4},
 }

@@ -33,9 +33,9 @@ let genre = {
   },
   lead: {
     sound: {"Lead singer, sung": 5, "Flute, sampled": 2, "Trombone, sampled": 1},
-    line: [[0, 5, 2], [2, 3, 2], [4, 5, 2], [6, 6, 2], [8, 5, 4], [12, 3, 4]],
     in_thirds: false, level: -26, dark: 0, pan: 12, reverb: 35,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "BBD", low: 8, high: 24},
   },
+  melody: {style: "samba"},
   style: {glue: 3},
 }

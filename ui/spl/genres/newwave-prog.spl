@@ -28,8 +28,10 @@ let genre = {
     amp: "clean", level: 16, pan: -3, reverb: 29,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [1, 6, 1], [4, 5, 1], [9, 5, 1], [10, 6, 1], [12, 5, 1], [14, 1, 1]],
-    sings: "DEADPAN", level: -16, pan: 26, reverb: 32,
+    sound: "Lead singer, sung", player: "SINGER", sings: "DEADPAN", level: -16, pan: 26,
+    reverb: 32,
+  },
+  melody: {
+    style: "jangle", by: {arpeggio: 2, song: 2}, notes: [5, 9], offbeat: 44, leaps: 40,
   },
 }

@@ -29,8 +29,8 @@ let genre = {
     level: 34, pan: -20, reverb: 17, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[0, 1, 1], [4, 5, 1], [5, 4, 1], [8, 4, 1], [11, 5, 1], [12, 1, 1]],
-    level: -10, pan: 2, reverb: 22, grows: none,
+    sound: "Soprano quartet, sung", player: "CHOIR", level: -10, pan: 2, reverb: 22,
+    grows: none,
   },
+  melody: {style: "rap hook", by: {riff: 3, recite: 2}, range: [-2, 7], leaps: 20},
 }

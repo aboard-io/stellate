@@ -28,10 +28,10 @@ let genre = {
     plays: "chords", amp: none, level: 18, pan: 0, reverb: 0,
   },
   lead: {
-    line: [[0, 1, 1], [2, 2, 1], [5, 3, 1], [6, 3, 4], [12, 2, 2]],
     phrases: "vary", in_thirds: true, sings: "COUNTRY", level: -19, dark: 1, pan: 8, echo: 15,
     reverb: 35, moves: {shape: "vibrato", depth: 1},
   },
+  melody: {style: "country"},
   voice: {sound: "Fiddle, sampled", line: [[10, 8, 2], [12, 9, 2], [14, 8, 2]]},
   style: {glue: 4},
 }

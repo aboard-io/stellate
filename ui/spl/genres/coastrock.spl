@@ -26,9 +26,12 @@ let genre = {
     moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    line: [[0, 1, 1], [6, 2, 1], [7, 4, 1], [8, 3, 1], [9, 1, 2], [11, 1, 1], [13, 1, 1], [15, 3, 1]],
     in_thirds: true, level: -3, dark: 0, pan: -1, chorus: 0, echo: 35, reverb: 26,
     effect: {type: "fuzz", amount: 80, mix: 100},
+  },
+  melody: {
+    style: "city lights", notes: [4, 7], offbeat: 34, held: 90, range: [-3, 7], leaps: 22,
+    repeats: 26,
   },
   style: {glue: 6},
 }

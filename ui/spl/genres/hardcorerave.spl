@@ -30,9 +30,6 @@ let genre = {
     line: [[2, 5, 1], [10, 1, 1], [13, 1, 1]],
     level: -4, pan: -17, echo: 38, reverb: 22, grows: {type: "HALL 16", low: 8, high: 22},
   },
-  lead: {
-    sound: "Sync lead",
-    line: [[0, 1, 1], [3, 3, 1], [4, 1, 1], [9, 3, 1], [12, 4, 1], [14, 7, 1]],
-    pan: 4, echo: 35, reverb: 39, grows: none,
-  },
+  lead: {sound: "Sync lead", pan: 4, echo: 35, reverb: 39, grows: none},
+  melody: {style: "rave stab"},
 }

@@ -28,8 +28,11 @@ let genre = {
     level: -20, pan: 1, echo: 23, reverb: 46, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung",
-    line: [[0, 5, 4], [4, 4, 2], [6, 3, 6], [12, 2, 4]],
-    level: -21, reverb: 43, grows: {type: "TANK", low: 10, high: 26},
+    sound: "Lead singer, sung", level: -21, reverb: 43,
+    grows: {type: "TANK", low: 10, high: 26},
+  },
+  melody: {
+    style: "dub", by: {recite: 2, answer: 2}, notes: [3, 7], rests: 55, range: [-4, 4],
+    repeats: 44,
   },
 }

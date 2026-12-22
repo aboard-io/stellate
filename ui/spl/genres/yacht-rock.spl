@@ -29,8 +29,8 @@ let genre = {
     moves: {shape: "tremolo", depth: 18, every: "1/8"}, grows: none,
   },
   lead: {
-    line: [[0, 3, 2], [3, 3, 1], [4, 5, 1], [5, 3, 1], [8, 2, 1], [9, 6, 1], [11, 2, 2], [15, 1, 1]],
     phrases: "hold", level: -18, dark: 0, pan: 8, chorus: 20, reverb: 35,
     grows: {type: "HALL 16", low: 4, high: 12},
   },
+  melody: {style: "city lights", held: 70, rests: 32, leaps: 26, repeats: 28},
 }

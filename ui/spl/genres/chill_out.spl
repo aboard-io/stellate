@@ -27,8 +27,10 @@ let genre = {
     level: -8, pan: 1, echo: 23, reverb: 45, effect: none, moves: none,
   },
   lead: {
-    line: [[0, 5, 1], [1, 4, 6], [7, 4, 4], [11, 4, 1], [15, 5, 1]],
     level: -20, pan: 10, chorus: 20, echo: 30, reverb: 48,
     moves: {shape: "wobble", depth: 10, every: "2 bars"},
+  },
+  melody: {
+    style: "ambient", by: {tones: 2, riff: 1, song: 1}, notes: [2, 5], rests: 45, leaps: 26,
   },
 }

@@ -29,8 +29,9 @@ let genre = {
     line: [[2, 3, 1], [14, 3, 1]],
     level: -12, pan: -10, reverb: 26, grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {
-    line: [[2, 3, 1], [6, 2, 2], [10, 3, 3], [13, 3, 1], [14, 2, 1]],
-    sings: "SMOOTH", level: -21, pan: 6, grows: none,
+  lead: {sings: "SMOOTH", level: -21, pan: 6, grows: none},
+  melody: {
+    notes: [3, 7], rests: 50, range: [-4, 9], shape: {falls: 3, dips: 1}, repeats: 32,
+    chromatic: 8,
   },
 }

@@ -29,9 +29,9 @@ let genre = {
     level: -9, pan: -13, reverb: 23, grows: none,
   },
   lead: {
-    sound: "Clarinet, sampled", player: "CLARINET",
-    line: [[2, 5, 1], [7, 6, 1], [8, 5, 1], [9, 5, 1], [14, 3, 1]],
-    level: -7, pan: 6, reverb: 27, grows: {type: "HALL 16", low: 4, high: 14},
+    sound: "Clarinet, sampled", player: "CLARINET", level: -7, pan: 6, reverb: 27,
+    grows: {type: "HALL 16", low: 4, high: 14},
   },
+  melody: {by: {riff: 2, line: 2}, solo: "line", notes: [5, 8]},
   voice: {sound: none, line: none},
 }

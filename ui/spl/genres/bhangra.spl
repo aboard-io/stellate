@@ -29,9 +29,9 @@ let genre = {
     grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 2], [2, 6, 2], [4, 5, 2], [6, 3, 2], [8, 1, 2], [10, 2, 2], [12, 3, 4]],
-    in_thirds: true, sings: "RAGA", level: -22, pan: -4, echo: 10, reverb: 32,
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "RAGA", level: -22,
+    pan: -4, echo: 10, reverb: 32,
   },
+  melody: {style: "bhangra"},
   style: {sound: "world", mix: "INDIAN"},
 }

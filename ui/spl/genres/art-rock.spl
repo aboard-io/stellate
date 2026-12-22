@@ -28,10 +28,13 @@ let genre = {
     moves: {shape: "wobble", depth: 25, every: "4 bars"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[8, 3, 1], [10, 3, 3], [14, 3, 1], [15, 2, 1]],
-    phrases: "long", sings: "ROCK", level: -21, dark: 2, pan: 11, echo: 75, reverb: 60,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 10, high: 26},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ROCK", level: -21,
+    dark: 2, pan: 11, echo: 75, reverb: 60, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "TANK", low: 10, high: 26},
+  },
+  melody: {
+    style: "prog theme", by: {song: 3, riff: 1}, notes: [3, 8], rests: 22, chromatic: 16,
+    phrases: {abac: 2, aabc: 1},
   },
   style: {sound: "rock", mix: "ROCK", glue: 2},
 }

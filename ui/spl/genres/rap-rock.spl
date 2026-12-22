@@ -13,7 +13,8 @@ let genre = {
     snare: [4, 12],
     hat: [0, 4, 8, 12],
     then: [{kick: [0, 3, 8, 10]}],
-    kit: "Power kit, sampled", level: 7, reverb: 23, effect: {type: "warm", amount: 35, mix: 70},
+    kit: "Power kit, sampled", level: 7, reverb: 23,
+    effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
     sound: "Picked bass, sampled", player: "UPRIGHT",
@@ -26,11 +27,13 @@ let genre = {
     amp: "fuzz", level: 18, chorus: 15, reverb: 29,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [7, 2, 1], [8, 1, 2], [11, 2, 1], [12, 1, 2]],
-    sings: "RAP", level: -9, pan: 2, echo: 15, reverb: 32,
-    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
-    grows: {type: "TAPE", low: 8, high: 22},
+    sound: "Lead singer, sung", player: "SINGER", sings: "RAP", level: -9, pan: 2, echo: 15,
+    reverb: 32, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 8, high: 22},
+  },
+  melody: {
+    style: "rap hook", solo: {riff: 2, line: 1}, triplets: 4, repeats: 60,
+    chorus: {simpler: 2, new: 2},
   },
   style: {sound: "hard-rock", mix: "METAL"},
 }

@@ -4202,8 +4202,8 @@ function extractGenreBar1Motif(genreSong, trackIdx, isDrums) {
   return out.sort((a, b) => a.s - b.s || a.n - b.n);
 }
 
-async function composerSong(genre,curve,seed){
-  const built=M.band.build(null,{genre,curve,seed});
+async function composerSong(genre,curve,seed,tune){
+  const built=M.band.build(null,{genre,curve,seed,tune});
   await applyBandPalette(built);
   return built;
 }
@@ -20210,7 +20210,7 @@ function makeStudioHost() {
   return {
     toast: showS88Toast,
     ready: ensureBandReady, // (the genre page's: genre-page.js)
-    composeGenre: (genre, seed) => composerSong(genre, undefined, seed),
+    composeGenre: (genre, seed, tune) => composerSong(genre, undefined, seed, tune),
     openComposed: (made, name, hear) => { Doc.load(clone(made), { undoable: true, label: 'NEW ' + name }); if (hear) { if (!isPlaying()) dispatchAction({ do: 'toggle_play' }, null, null); } else ui.raw_drawer = ''; saveUiStateSync(); flushDraftSync(); scheduleRender(); },
     getSong: () => song(),
     melodicTrack: lHost.melodicTrack,

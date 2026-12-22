@@ -31,11 +31,11 @@ let genre = {
     level: -10, pan: -12, reverb: 30,
   },
   lead: {
-    sound: "Brass section, sampled", player: "HORNS",
-    line: [[0, 5, 2], [2, 6, 2], [4, 5, 2], [6, 3, 2], [8, 1, 4], [12, 2, 2], [14, 3, 2]],
-    phrases: "vary", in_thirds: true, sings: "JAZZ", level: 7, pan: 12, echo: 10, reverb: 35,
+    sound: "Brass section, sampled", player: "HORNS", phrases: "vary", in_thirds: true,
+    sings: "JAZZ", level: 7, pan: 12, echo: 10, reverb: 35,
     effect: {type: "warm", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
   },
+  melody: {style: "swing riff"},
   voice: {sound: "Clarinet, sampled", line: [[8, 8, 2], [10, 6, 2], [12, 5, 3]]},
   style: {glue: 3},
 }

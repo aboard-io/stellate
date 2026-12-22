@@ -26,9 +26,7 @@ let genre = {
     line: [[2, 3, 1], [10, 7, 1]],
     plays: "chords", level: 20, pan: -14, reverb: 13,
   },
-  lead: {
-    line: [[2, 5, 1], [6, 1, 1], [7, 1, 1], [9, 5, 1], [10, 4, 1], [11, 5, 1]],
-    level: -12, pan: 17, reverb: 27,
-  },
+  lead: {level: -12, pan: 17, reverb: 27},
+  melody: {by: {riff: 2, sequence: 2}, notes: [9, 15], range: [1, 11], leaps: 34},
   voice: {sound: none, line: none},
 }

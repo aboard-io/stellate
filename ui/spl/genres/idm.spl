@@ -21,8 +21,8 @@ let genre = {
     rim: [],
     bell: [],
     then: [{kick: [0, 5, 10, 11], snare: [4, 7, 12]}, {kick: [0, 3, 9, 12]}, {kick: [1, 6, 14], snare: [3, 8, 9, 13]}],
-    rolls: true, with_bass: false, kit: "Electronic kit, sampled", level: -2, echo: 25, reverb: 20,
-    effect: {type: "crush", amount: 60, mix: 50},
+    rolls: true, with_bass: false, kit: "Electronic kit, sampled", level: -2, echo: 25,
+    reverb: 20, effect: {type: "crush", amount: 60, mix: 50},
   },
   bass: {
     sound: "FM bass", player: "BASS",
@@ -36,10 +36,13 @@ let genre = {
     grows: {type: "FIR ECHO", low: 4, high: 17},
   },
   lead: {
-    sound: "Ring-mod bell", player: "SYNTH",
-    line: [[0, 5, 4], [4, 3, 4], [8, 6, 4], [12, 2, 4]],
-    phrases: "long", sings: "AIRY", level: 16, dark: 2, pan: 14, echo: 45, reverb: 40,
-    effect: {type: "flanger", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
+    sound: "Ring-mod bell", player: "SYNTH", phrases: "long", sings: "AIRY", level: 16, dark: 2,
+    pan: 14, echo: 45, reverb: 40, effect: {type: "flanger", amount: 40, mix: 60},
+    moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "process", by: {additive: 2, riff: 2, arpeggio: 1}, notes: [5, 12], offbeat: 66,
+    rests: 16, leaps: 46,
   },
   style: {mix: "IDM", glue: 4},
 }

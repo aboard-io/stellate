@@ -26,10 +26,10 @@ let genre = {
     level: -21, pan: -10, chorus: 20, reverb: 60, grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
-    sound: "Brass section, sampled", player: "HORNS",
-    line: [[0, 5, 4], [4, 3, 4], [8, 4, 4], [12, 1, 4]],
-    phrases: "long", in_thirds: true, sings: "ART SONG", level: 5, pan: 10, echo: 10,
-    reverb: 60, moves: {shape: "vibrato", depth: 1},
+    sound: "Brass section, sampled", player: "HORNS", phrases: "long", in_thirds: true,
+    sings: "ART SONG", level: 5, pan: 10, echo: 10, reverb: 60,
+    moves: {shape: "vibrato", depth: 1},
   },
+  melody: {style: "romantic", by: {song: 3, sequence: 2}, leaps: 36, chromatic: 12},
   style: {sound: "orchestral", mix: "CLASSICAL", glue: 2},
 }

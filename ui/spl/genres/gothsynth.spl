@@ -30,10 +30,12 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[[0, 1, 4], [4, 3, 2], [6, 2, 2], [8, 1, 8]], [[2, 5, 2], [4, 5, 2], [6, 4, 2], [8, 3, 6]]],
-    sings: "GOTH", level: -16, dark: 1, pan: 0, chorus: 23, echo: 20, reverb: 38, effect: none,
-    grows: {type: "TAPE", low: 6, high: 18},
+    sound: "Lead singer, sung", player: "SINGER", sings: "GOTH", level: -16, dark: 1, pan: 0,
+    chorus: 23, echo: 20, reverb: 38, effect: none, grows: {type: "TAPE", low: 6, high: 18},
+  },
+  melody: {
+    style: "cold song", by: {song: 3, riff: 1}, held: 88, range: [-3, 7], leaps: 26,
+    chromatic: 6,
   },
   style: {glue: 4},
 }

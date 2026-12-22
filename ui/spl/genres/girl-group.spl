@@ -33,10 +33,13 @@ let genre = {
     grows: none,
   },
   lead: {
-    line: [[3, 4, 1], [7, 4, 2], [11, 5, 1], [12, 5, 1], [13, 5, 1]],
     phrases: "hold", sings: "SOUL", level: -6, dark: 0, pan: 18, chorus: 0, echo: 20,
     reverb: 29, effect: {type: "warm", amount: 50, mix: 80},
     grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+  melody: {
+    style: "pop hook", by: {song: 2, answer: 2}, offbeat: 14, pickups: 50, repeats: 30,
+    phrases: {aaba: 3, abab: 1},
   },
   style: {mix: "SOUL", glue: 5},
 }

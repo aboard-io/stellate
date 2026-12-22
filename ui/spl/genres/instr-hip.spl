@@ -28,8 +28,11 @@ let genre = {
     level: -15, pan: -7, reverb: 23, grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
-    sound: "FM piano, sampled", player: "E.PIANO",
-    line: [[0, 1, 1], [3, 3, 1], [8, 2, 3], [13, 2, 1]],
-    level: 0, pan: 8, reverb: 26, grows: none,
+    sound: "FM piano, sampled", player: "E.PIANO", level: 0, pan: 8, reverb: 26, grows: none,
+  },
+  melody: {
+    notes: [3, 8],
+    rhythms: [[0, 3, 6, 10, 11], [0, 1, 3, 7, 10], [2, 5, 6, 10, 13], [0, 6, 7, 9, 14]],
+    offbeat: 60,
   },
 }

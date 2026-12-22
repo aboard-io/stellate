@@ -28,8 +28,11 @@ let genre = {
     level: -13, pan: -15, reverb: 28, grows: none,
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[0, 5, 1], [5, 6, 1], [9, 5, 2], [11, 5, 1], [12, 2, 1]],
-    sings: "ARENA", level: -20, pan: 17, grows: {type: "TANK", low: 6, high: 16},
+    sound: "Soprano quartet, sung", player: "CHOIR", sings: "ARENA", level: -20, pan: 17,
+    grows: {type: "TANK", low: 6, high: 16},
+  },
+  melody: {
+    style: "show tune", by: {song: 4, recite: 1}, solo: "line", offbeat: 22, leaps: 42,
+    chorus: {higher: 3, new: 2},
   },
 }

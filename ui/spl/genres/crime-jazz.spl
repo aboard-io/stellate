@@ -27,9 +27,11 @@ let genre = {
     level: -31, pan: -6, reverb: 28, effect: none,
   },
   lead: {
-    sound: "Muted trumpet, sampled", player: "MUTED TRUMPET",
-    line: [[0, 5, 1], [1, 6, 1], [10, 5, 1], [11, 6, 1]],
-    in_thirds: true, level: 7, pan: 0, echo: 10, reverb: 32,
-    effect: {type: "warm", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
+    sound: "Muted trumpet, sampled", player: "MUTED TRUMPET", in_thirds: true, level: 7, pan: 0,
+    echo: 10, reverb: 32, effect: {type: "warm", amount: 40, mix: 60},
+    moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "spy theme", by: {riff: 2, song: 2}, offbeat: 46, triplets: 14, rests: 40,
   },
 }

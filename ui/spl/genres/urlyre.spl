@@ -19,9 +19,11 @@ let genre = {
     plays: "line", level: 29, pan: -1, reverb: 37,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[[0, 5, 1], [1, 5, 1], [2, 5, 2], [4, 5, 1], [5, 6, 1], [6, 5, 2], [8, 3, 6]], [[2, 3, 2], [4, 3, 1], [5, 4, 1], [6, 5, 4], [10, 3, 2], [12, 1, 4]]],
-    sings: "ANCIENT", level: -14, pan: 22, reverb: 37,
+    sound: "Lead singer, sung", player: "SINGER", sings: "ANCIENT", level: -14, pan: 22,
+    reverb: 37,
+  },
+  melody: {
+    style: "jangle", by: {arpeggio: 3, riff: 2}, notes: [3, 7], held: 100, range: [1, 8],
   },
   style: {sound: "early", mix: "ANCIENT", glue: 2},
 }

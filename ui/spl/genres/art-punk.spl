@@ -25,8 +25,8 @@ let genre = {
     amp: "clean", level: 22, dark: 1, pan: -3, reverb: 16,
     grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {
-    line: [[4, 3, 1], [5, 2, 2], [7, 3, 1], [9, 1, 1], [11, 1, 1], [13, 2, 1]],
-    level: -13, reverb: 14, grows: none,
+  lead: {level: -13, reverb: 14, grows: none},
+  melody: {
+    style: "rock riff", by: {riff: 2, recite: 2}, held: 50, rests: 38, leaps: 44, chromatic: 14,
   },
 }

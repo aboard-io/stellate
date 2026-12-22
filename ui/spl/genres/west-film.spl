@@ -26,8 +26,12 @@ let genre = {
     pan: -8, reverb: 38, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "French horn, sampled", player: "FRENCH HORN",
-    line: [[2, 6, 1], [3, 2, 1], [5, 1, 1], [6, 3, 1], [9, 5, 1], [11, 3, 1], [14, 1, 2]],
-    level: -14, pan: 20, reverb: 41, grows: none,
+    sound: "French horn, sampled", player: "FRENCH HORN", level: -14, pan: 20, reverb: 41,
+    grows: none,
+  },
+  melody: {
+    style: "film theme", notes: [3, 6],
+    rhythms: [[0, 6, 8], [0, 3, 4, 8, 12], [0, 4, 6, 8, 12], [0, 10, 12]], offbeat: 26,
+    leaps: 60,
   },
 }

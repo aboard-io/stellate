@@ -32,8 +32,11 @@ let genre = {
   },
   lead: {
     sound: {"Lead singer, sung": 5, "Flute, sampled": 2, "Tin whistle, sampled": 1},
-    line: [[0, 5, 2], [5, 4, 2], [7, 3, 2], [12, 1, 4]],
     phrases: "hold", sings: "AFRO", level: -2, echo: 25, moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "club voice", by: {riff: 2, song: 2}, notes: [4, 8], offbeat: 70, held: 60,
+    rests: 36, leaps: 28,
   },
   style: {glue: 5},
 }

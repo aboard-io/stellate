@@ -28,9 +28,11 @@ let genre = {
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[[0, 8, 4], [4, 7, 2], [6, 5, 2], [8, 4, 1], [9, 5, 1], [10, 7, 2], [12, 5, 4]], [[0, 5, 1], [1, 7, 1], [2, 8, 6], [8, 7, 1], [9, 5, 1], [10, 4, 2], [12, 1, 4]]],
-    phrases: "long", sings: "ENKA", level: -12, dark: 2, pan: 25, echo: 15, reverb: 41,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ENKA", level: -12,
+    dark: 2, pan: 25, echo: 15, reverb: 41,
+  },
+  melody: {
+    style: "opera china", held: 92, range: [1, 12], shape: {falls: 5, late: 1}, leaps: 38,
   },
   style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

@@ -29,9 +29,9 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    line: [[1, 5, 1], [2, 6, 1], [4, 2, 1], [6, 1, 1], [8, 5, 3], [11, 3, 1], [12, 5, 1]],
     phrases: "vary", sings: "POP", level: -20, dark: 1, pan: 10, chorus: 30, reverb: 40,
     grows: {type: "TAPE", low: 6, high: 18},
   },
+  melody: {style: "city lights"},
   style: {sound: "dance-pop", mix: "CITY POP"},
 }

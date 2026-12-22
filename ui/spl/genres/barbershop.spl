@@ -25,10 +25,11 @@ let genre = {
     level: -29, pan: -12, reverb: 35,
   },
   lead: {
-    sound: "Lead singer, sung",
-    line: [[0, 5, 1], [2, 6, 1], [5, 1, 1], [6, 3, 1], [7, 6, 2], [10, 1, 1], [11, 6, 1]],
-    phrases: "hold", sings: "BARBERSHOP", level: -16, pan: 10, reverb: 35,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Lead singer, sung", phrases: "hold", sings: "BARBERSHOP", level: -16, pan: 10,
+    reverb: 35, moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  melody: {
+    style: "music hall", notes: [4, 7], held: 92, pickups: 55, chromatic: 20,
   },
   style: {sound: "choral", mix: "BARBERSHOP", glue: 3},
 }

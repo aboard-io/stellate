@@ -23,10 +23,13 @@ let genre = {
     plays: "line", level: -9, pan: -16, reverb: 36,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[[0, 5, 2], [2, 3, 2], [4, 4, 3], [7, 5, 1], [8, 5, 2], [10, 4, 1], [11, 3, 1], [12, 2, 4]], [[2, 1, 2], [4, 3, 2], [6, 5, 2], [8, 8, 4], [12, 7, 2], [14, 5, 2]]],
-    phrases: "long", sings: "ART SONG", level: -19, pan: 15, echo: 10, reverb: 42,
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "BBD", low: 8, high: 24},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ART SONG",
+    level: -19, pan: 15, echo: 10, reverb: 42, moves: {shape: "vibrato", depth: 2},
+    grows: {type: "BBD", low: 8, high: 24},
+  },
+  melody: {
+    style: "romantic", notes: [3, 8], triplets: 12, leaps: 36, chromatic: 14,
+    phrases: {abac: 2, aabc: 2},
   },
   style: {sound: "opera", mix: "CLASSICAL", glue: 3},
 }

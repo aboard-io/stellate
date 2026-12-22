@@ -19,9 +19,12 @@ let genre = {
     plays: "line", level: -14, pan: -19, reverb: 32,
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[[0, 1, 4], [4, 5, 2], [6, 4, 4]], [[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 4, 2]], [[0, 8, 4], [4, 7, 2], [6, 5, 4]]],
-    sings: "ANCIENT", level: -14, pan: 1, reverb: 36,
+    sound: "Soprano quartet, sung", player: "CHOIR", sings: "ANCIENT", level: -14, pan: 1,
+    reverb: 36,
+  },
+  melody: {
+    style: "chant", by: "song", notes: [3, 6], range: [-4, 8], shape: {arch: 3, wave: 2},
+    leaps: 22,
   },
   style: {sound: "early", mix: "ANCIENT", glue: 2},
 }

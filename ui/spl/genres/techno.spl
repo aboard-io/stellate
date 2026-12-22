@@ -34,11 +34,10 @@ let genre = {
     effect: {type: "crush", amount: 70, mix: 60}, moves: none, grows: none,
   },
   lead: {
-    sound: {"Sync lead": 2, "Bowed metal, sampled": 2, "FM bell": 1},
-    line: [[[4, 5, 8], [12, 4, 4]], [[0, 1, 1], [3, 5, 1], [6, 1, 1], [9, 5, 1], [12, 1, 1], [15, 5, 1]], [[7, 1, 1], [15, 2, 1]]],
-    sings: "DEADPAN", level: -2, pan: 10, echo: 40, reverb: 50,
-    effect: {type: "flanger", amount: 40, mix: 90}, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "DIODE CLIP", low: 6, high: 20},
+    sound: {"Sync lead": 2, "Bowed metal, sampled": 2, "FM bell": 1}, sings: "DEADPAN",
+    level: -2, pan: 10, echo: 40, reverb: 50, effect: {type: "flanger", amount: 40, mix: 90},
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "DIODE CLIP", low: 6, high: 20},
   },
+  melody: {style: "machine pattern"},
   style: {sound: "techno", mix: "TECHNO"},
 }

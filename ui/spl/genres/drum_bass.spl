@@ -35,10 +35,12 @@ let genre = {
     grows: {type: "FIR ECHO", low: 8, high: 22},
   },
   lead: {
-    sound: {"Tubular bells, sampled": 3, "Lead singer, sung": 3, "Synth pluck": 2}, player: "BELLS",
-    line: [[0, 5, 8], [8, 3, 4], [12, 2, 4]],
-    sings: "DIVA", level: 4, dark: 2, pan: 14, echo: 60, reverb: 80, effect: none, moves: none,
-    grows: none,
+    sound: {"Tubular bells, sampled": 3, "Lead singer, sung": 3, "Synth pluck": 2},
+    player: "BELLS", sings: "DIVA", level: 4, dark: 2, pan: 14, echo: 60, reverb: 80,
+    effect: none, moves: none, grows: none,
+  },
+  melody: {
+    style: "long tones", by: {tones: 2, song: 2}, notes: [2, 6], rests: 34, range: [1, 9],
   },
   style: {mix: "DRUM+BASS"},
 }

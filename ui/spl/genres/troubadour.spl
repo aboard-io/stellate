@@ -19,10 +19,13 @@ let genre = {
     plays: "line", level: 19, pan: -21, reverb: 49,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[[0, 1, 2], [2, 2, 1], [3, 3, 2], [5, 4, 1], [6, 5, 3], [9, 4, 1], [10, 3, 1], [11, 2, 1]], [[0, 5, 2], [2, 6, 1], [3, 8, 3], [6, 7, 1], [7, 6, 1], [8, 5, 1], [9, 5, 3]]],
-    phrases: "pairs", in_thirds: true, sings: "ANCIENT", level: -11, pan: 9, chorus: 10,
-    reverb: 53, moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", in_thirds: true,
+    sings: "ANCIENT", level: -11, pan: 9, chorus: 10, reverb: 53,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "medieval dance", by: "song", held: 95, rests: 24, shape: "arch", leaps: 14,
+    phrases: {abab: 2, abac: 2},
   },
   style: {sound: "early", mix: "EARLY MUSIC", glue: 2},
 }

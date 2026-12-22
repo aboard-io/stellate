@@ -32,8 +32,11 @@ let genre = {
     moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
   lead: {
-    line: [[2, 5, 2], [4, 3, 2], [6, 2, 2], [8, 1, 4], [12, 3, 2], [14, 2, 2]],
     in_thirds: false, sings: "SMOOTH", level: -20, dark: 0, pan: 10, echo: 20, reverb: 45,
     moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    by: {song: 3, answer: 1}, triplets: 30, rests: 42, shape: {wave: 2, falls: 2}, leaps: 28,
+    chromatic: 12,
   },
 }

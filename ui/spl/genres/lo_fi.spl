@@ -34,10 +34,9 @@ let genre = {
     grows: {type: "VINYL", low: 12, high: 26},
   },
   lead: {
-    sound: "Grand piano, sampled", player: "PIANO",
-    line: [[2, 5, 2], [5, 3, 3], [10, 2, 2], [12, 1, 4]],
-    phrases: "long", sings: "SMOKY", level: 0, effect: {type: "crush", amount: 80, mix: 40},
-    grows: none,
+    sound: "Grand piano, sampled", player: "PIANO", phrases: "long", sings: "SMOKY", level: 0,
+    effect: {type: "crush", amount: 80, mix: 40}, grows: none,
   },
+  melody: {by: {riff: 2, song: 2}, triplets: 10, held: 90, rests: 40, leaps: 38},
   style: {sound: "chill", mix: "LO-FI"},
 }

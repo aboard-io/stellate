@@ -25,12 +25,14 @@ let genre = {
     level: -16, pan: -7, reverb: 28,
   },
   lead: {
-    sound: "Violin, sampled", player: "VIOLIN",
-    line: [[0, 5, 1], [1, 5, 1], [2, 6, 1], [4, 5, 2], [6, 6, 2], [8, 5, 1], [9, 5, 1], [11, 5, 2], [13, 6, 1], [14, 5, 1]],
-    phrases: "pairs", sings: "LATIN", level: -7, pan: 5, chorus: 20, reverb: 29,
-    effect: {type: "warm", amount: 30, mix: 50},
+    sound: "Violin, sampled", player: "VIOLIN", phrases: "pairs", sings: "LATIN", level: -7,
+    pan: 5, chorus: 20, reverb: 29, effect: {type: "warm", amount: 30, mix: 50},
     moves: {shape: "tremolo", depth: 14, every: "1/8"},
     grows: {type: "HALL 16", low: 4, high: 14},
+  },
+  melody: {
+    style: "danza", rhythms: [[0, 2, 4, 6, 8, 12], [0, 3, 4, 6, 8, 10, 12], [0, 4, 6, 8, 12]],
+    offbeat: 28, leaps: 40,
   },
   style: {sound: "latin", mix: "LATIN", glue: 3},
 }

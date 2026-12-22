@@ -29,9 +29,8 @@ let genre = {
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "Scooped tenor, sampled",
-    line: [[0, 5, 2], [2, 7, 2], [4, 8, 2], [6, 7, 2], [8, 6, 2], [10, 5, 2], [12, 4, 4]],
-    level: 8, dark: 2, pan: 6, reverb: 37, moves: none,
+    sound: "Scooped tenor, sampled", level: 8, dark: 2, pan: 6, reverb: 37, moves: none,
   },
+  melody: {notes: [1, 5], held: 100, rests: 58, range: [-4, 8], leaps: 34},
   style: {glue: 2},
 }

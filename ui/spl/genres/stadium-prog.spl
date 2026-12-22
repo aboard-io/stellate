@@ -14,7 +14,8 @@ let genre = {
     kick: [0, 8],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [11],
-    kit: "Power kit, sampled", level: 5, reverb: 22, effect: {type: "warm", amount: 30, mix: 60},
+    kit: "Power kit, sampled", level: 5, reverb: 22,
+    effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
     sound: "Finger bass, sampled",
@@ -28,8 +29,10 @@ let genre = {
     moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
   lead: {
-    line: [[0, 3, 1], [6, 3, 1], [10, 5, 1], [14, 6, 1]],
     phrases: "hold", sings: "ARENA", level: -17, pan: 11, chorus: 20, echo: 15, reverb: 33,
+  },
+  melody: {
+    style: "anthem", by: {song: 3, sequence: 1}, notes: [3, 7], offbeat: 26, leaps: 40,
   },
   style: {sound: "hard-rock"},
 }

@@ -34,10 +34,9 @@ let genre = {
     amp: none, level: -1, dark: 0, echo: 30, reverb: 30, effect: none, moves: none, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 2], [2, 5, 2], [5, 4, 2], [7, 3, 2], [11, 1, 2], [13, 3, 2]],
-    sings: "RAP", level: -13, pan: 8, echo: 30, reverb: 35,
-    grows: {type: "BBD", low: 8, high: 24},
+    sound: "Lead singer, sung", player: "SINGER", sings: "RAP", level: -13, pan: 8, echo: 30,
+    reverb: 35, grows: {type: "BBD", low: 8, high: 24},
   },
+  melody: {style: "deejay"},
   style: {glue: 5},
 }

@@ -26,10 +26,9 @@ let genre = {
     moves: {shape: "wobble", depth: 25, every: "4 bars"},
   },
   lead: {
-    sound: "Tubular bells, sampled", player: "BELLS",
-    line: [[0, 1, 2], [2, 5, 2], [4, 4, 2], [6, 3, 2], [8, 2, 2], [10, 1, 4], [14, 2, 2]],
-    phrases: "long", sings: "ENKA", level: 11, dark: 2, pan: 12, echo: 75, reverb: 60,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Tubular bells, sampled", player: "BELLS", phrases: "long", sings: "ENKA", level: 11,
+    dark: 2, pan: 12, echo: 75, reverb: 60, moves: {shape: "vibrato", depth: 1},
   },
+  melody: {style: "court winds", by: {song: 3, tones: 1}, notes: [2, 4], held: 90},
   style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

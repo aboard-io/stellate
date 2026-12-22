@@ -28,10 +28,10 @@ let genre = {
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },
   lead: {
-    sound: {"Accordion, sampled": 3, "Alto sax, sampled": 3, "Lead singer, sung": 3}, player: "TENOR SAX",
-    line: [[1, 6, 3], [4, 1, 1], [6, 2, 1], [13, 3, 1], [14, 6, 2]],
-    in_thirds: true, sings: "LATIN", level: 1, pan: 10, echo: 10, reverb: 30,
-    grows: {type: "BBD", low: 8, high: 24},
+    sound: {"Accordion, sampled": 3, "Alto sax, sampled": 3, "Lead singer, sung": 3},
+    player: "TENOR SAX", in_thirds: true, sings: "LATIN", level: 1, pan: 10, echo: 10,
+    reverb: 30, grows: {type: "BBD", low: 8, high: 24},
   },
+  melody: {style: "merengue"},
   style: {sound: "latin", mix: "LATIN"},
 }

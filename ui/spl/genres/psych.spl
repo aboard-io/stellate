@@ -31,9 +31,12 @@ let genre = {
     effect: {type: "phaser", amount: 60, mix: 90}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Sitar, sampled", player: "SITAR",
-    line: [[0, 5, 2], [2, 6, 2], [4, 5, 2], [6, 3, 2], [8, 2, 2], [10, 1, 6]],
-    phrases: "long", level: 18, dark: 2, pan: 14, echo: 40, reverb: 45,
-    effect: {type: "flanger", amount: 40, mix: 60}, moves: none, grows: none,
+    sound: "Sitar, sampled", player: "SITAR", phrases: "long", level: 18, dark: 2, pan: 14,
+    echo: 40, reverb: 45, effect: {type: "flanger", amount: 40, mix: 60}, moves: none,
+    grows: none,
+  },
+  melody: {
+    style: "guitar haze", by: {song: 2, riff: 1, tones: 1}, notes: [3, 7], offbeat: 30,
+    triplets: 10,
   },
 }

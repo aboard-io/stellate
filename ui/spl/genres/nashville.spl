@@ -26,10 +26,9 @@ let genre = {
     line: [[2, 3, 1], [6, 5, 1], [10, 4, 1], [14, 5, 1]],
     level: -14, pan: -12, reverb: 9,
   },
-  lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[1, 1, 1], [5, 1, 1], [7, 2, 2], [13, 1, 1]],
-    level: -21, reverb: 30,
+  lead: {sound: "Soprano quartet, sung", player: "CHOIR", level: -21, reverb: 30},
+  melody: {
+    by: {song: 3, sequence: 1}, notes: [4, 6], held: 92, pickups: 45, chromatic: 10,
   },
   voice: {sound: none, line: none},
 }

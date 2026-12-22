@@ -30,8 +30,10 @@ let genre = {
     level: -6, pan: 2, reverb: 10,
   },
   lead: {
-    sound: "Trumpet, sampled", player: "TRUMPET",
-    line: [[[4, 8, 1], [6, 8, 1], [7, 6, 1], [10, 5, 4]], [[0, 5, 1], [2, 6, 1], [3, 8, 3], [10, 8, 1], [11, 8, 1]], [[8, 8, 8]]],
-    level: 0, pan: 17, reverb: 28,
+    sound: "Trumpet, sampled", player: "TRUMPET", level: 0, pan: 17, reverb: 28,
+  },
+  melody: {
+    style: "montuno", by: {riff: 4, answer: 1}, held: 40, rests: 24, range: [-1, 10],
+    shape: {level: 2, wave: 2},
   },
 }

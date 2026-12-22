@@ -22,8 +22,11 @@ let genre = {
     level: -20, pan: -6,
   },
   lead: {
-    sound: "Cello, sampled", player: "CELLO",
-    line: [[3, 3, 4], [7, 3, 2]],
-    level: -14, pan: 29, moves: {shape: "vibrato", depth: 1},
+    sound: "Cello, sampled", player: "CELLO", level: -14, pan: 29,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "long tones", notes: [1, 3], range: [-4, 6], leaps: 22,
+    phrases: {"a-b-": 2, abac: 1},
   },
 }

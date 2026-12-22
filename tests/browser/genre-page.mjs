@@ -37,6 +37,13 @@ try {
   await k('bassSub bass').click(); await k('find').fill('acid'); await k('pickAcid bass').click(); assert.equal(await whole('bass.sound'), 'Acid bass'); await k('bass+').click(); await k('pickFM bass').click(); assert.deepEqual(await whole('bass.sound'), { 'Acid bass': 1, 'FM bass': 1 });
   ok('a line drawn, a sound picked, and a second one for some songs');
 
+  // the melody engine: other tunes, the kind of tune, a rhythm, how far it leaps, and a line written in its place
+  const T = () => now(() => window.S88GenrePage.now.song.tracks[window.S88GenrePage.now.song.band.members[3]].patterns.map(p => p.notes.map(n => [n.s, n.n]))), lead = await T(), drums = await now(() => JSON.stringify(window.S88GenrePage.now.song.tracks[0].patterns)); await now(() => { window.__song = window.S88GenrePage.now.song; });
+  await k('tune3').click(); await page.waitForFunction(() => window.S88GenrePage.now.song !== window.__song); assert.notDeepEqual(await T(), lead); assert.equal(await now(() => JSON.stringify(window.S88GenrePage.now.song.tracks[0].patterns)), drums);
+  await k('leaps').fill('70'); assert.equal(await whole('melody.leaps'), 70); await k('by line').click(); assert.ok((await whole('melody.by')).line); await k('r0-1').click(); assert.ok((await whole('melody.rhythms'))[0].includes(1)); await k('tunestyle').selectOption('acid'); assert.deepEqual(await whole('melody'), { style: 'acid' });
+  await k('leadwrite').click(); assert.ok((await whole('lead.line')).length); assert.equal(await whole('melody'), undefined); await k('maketunes').click(); assert.equal(await whole('melody.style'), 'song');
+  ok('the melody engine: another tune under the same song, its parameters, and a written line in its place');
+
   await page.waitForFunction(() => window.S88GenrePage.now.on && window.S88GenrePage.now.player.peak() > 0.01, null, { timeout: 60000 });
   await k('snare3').click(); // (with NEVER on: a tap marks it)
   await k('hit').click(); await now(() => { window.__sent = 0; const p = window.S88GenrePage.now.player, f = p.engine.call.bind(p.engine); p.engine.call = (n, ...a) => { if (n === 'setSong' && !window.__sent && JSON.parse(a[0]).tracks[0].patterns.some(x => x.notes.some(y => y.s % 16 === 6 && y.n === 1))) window.__sent = performance.now(); return f(n, ...a); }; window.__t = performance.now(); });

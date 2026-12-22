@@ -28,9 +28,11 @@ let genre = {
     effect: {type: "warm", amount: 50, mix: 80}, grows: {type: "FIR ECHO", low: 8, high: 22},
   },
   lead: {
-    sound: "Rave chord stab",
-    line: [[0, 5, 10], [10, 3, 6]],
-    phrases: "vary", level: -3, echo: 30, reverb: 30,
+    sound: "Rave chord stab", phrases: "vary", level: -3, echo: 30, reverb: 30,
     effect: {type: "flanger", amount: 40, mix: 70}, moves: none, grows: none,
+  },
+  melody: {
+    style: "rock riff", held: 48, repeats: 40, phrases: {aaab: 3, aaaa: 1},
+    chorus: {busier: 2, same: 1},
   },
 }

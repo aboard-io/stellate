@@ -31,8 +31,10 @@ let genre = {
     level: -4, pan: -11, echo: 8,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 1, 1], [1, 2, 1], [4, 5, 1], [5, 5, 1], [10, 2, 1], [12, 1, 1]],
-    level: -5, pan: 14, echo: 38, reverb: 37,
+    sound: "Lead singer, sung", player: "SINGER", level: -5, pan: 14, echo: 38, reverb: 37,
+  },
+  melody: {
+    style: "synth hook", notes: [4, 8], held: 84, rests: 16, shape: {wave: 2, falls: 2},
+    leaps: 38,
   },
 }

@@ -30,9 +30,9 @@ let genre = {
     level: 3, reverb: 25, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 1], [4, 5, 1], [6, 2, 1], [7, 2, 1], [8, 2, 1], [11, 2, 1], [12, 1, 1], [15, 2, 1]],
-    level: -15, pan: 14, reverb: 27, grows: {type: "HALL 16", low: 4, high: 14},
+    sound: "Lead singer, sung", player: "SINGER", level: -15, pan: 14, reverb: 27,
+    grows: {type: "HALL 16", low: 4, high: 14},
   },
+  melody: {by: {song: 3, riff: 2}, triplets: 12, rests: 18, leaps: 38},
   voice: {sound: none, line: none},
 }

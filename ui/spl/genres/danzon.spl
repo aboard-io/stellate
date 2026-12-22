@@ -28,8 +28,9 @@ let genre = {
     amp: none, level: -16, pan: -14, reverb: 8,
   },
   lead: {
-    sound: "Clarinet, sampled", player: "CLARINET",
-    line: [[0, 1, 1], [2, 2, 2], [11, 1, 1], [12, 2, 1]],
-    level: -12, pan: -6, reverb: 26,
+    sound: "Clarinet, sampled", player: "CLARINET", level: -12, pan: -6, reverb: 26,
+  },
+  melody: {
+    style: "danza", notes: [5, 10], held: 84, pickups: 45, leaps: 38, chromatic: 16,
   },
 }

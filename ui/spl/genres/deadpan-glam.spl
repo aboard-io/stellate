@@ -26,7 +26,9 @@ let genre = {
     amp: "clean", level: 27, dark: 1, pan: 2, reverb: 31, grows: none,
   },
   lead: {
-    line: [[0, 4, 1], [1, 5, 1], [2, 4, 1], [4, 5, 1], [7, 4, 1], [9, 5, 1], [10, 3, 1], [12, 3, 3], [15, 4, 1]],
     level: -8, pan: 21, reverb: 35, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  melody: {
+    style: "quiet song", by: {recite: 2, song: 1}, held: 74, range: [-5, 3], repeats: 44,
   },
 }

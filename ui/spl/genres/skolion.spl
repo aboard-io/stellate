@@ -16,9 +16,12 @@ let genre = {
     level: -30, pan: -12, reverb: 37,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 4], [12, 1, 4]],
-    phrases: "hold", level: -15, pan: -3, reverb: 35, moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", level: -15, pan: -3,
+    reverb: 35, moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "folk song", rhythms: [[0, 6, 8, 12], [0, 4, 6, 12], [0, 2, 4, 8, 12]], pickups: 20,
+    range: [-3, 6], leaps: 24, phrases: {aabc: 3, abab: 1},
   },
   style: {glue: 3},
 }

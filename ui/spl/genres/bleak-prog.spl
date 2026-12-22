@@ -27,8 +27,9 @@ let genre = {
     level: -13, pan: -9, reverb: 25,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 3, 4], [12, 2, 2], [14, 1, 2]],
-    level: -12, pan: 11, reverb: 34,
+    sound: "Lead singer, sung", player: "SINGER", level: -12, pan: 11, reverb: 34,
+  },
+  melody: {
+    notes: [3, 7], held: 95, rests: 26, shape: {falls: 3, arch: 1}, leaps: 30,
   },
 }

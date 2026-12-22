@@ -13,7 +13,8 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     tom: [0, 8],
-    kit: "Twelve-bit kit, sampled", level: -8, reverb: 14, effect: {type: "crush", amount: 80, mix: 80},
+    kit: "Twelve-bit kit, sampled", level: -8, reverb: 14,
+    effect: {type: "crush", amount: 80, mix: 80},
   },
   bass: {
     sound: "Ladder bass", player: "UPRIGHT",
@@ -27,11 +28,10 @@ let genre = {
     effect: {type: "crush", amount: 75, mix: 80},
   },
   lead: {
-    sound: "Brass section, sampled", player: "HORNS",
-    line: [[0, 3, 1], [1, 7, 1], [3, 8, 1], [5, 7, 1], [7, 8, 1], [8, 5, 1], [9, 3, 1]],
-    sings: "OPERA SOPRANO", level: -4, dark: 2, pan: 4, echo: 25, reverb: 26,
-    effect: {type: "crush", amount: 60, mix: 60}, moves: {shape: "vibrato", depth: 2},
-    grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Brass section, sampled", player: "HORNS", sings: "OPERA SOPRANO", level: -4,
+    dark: 2, pan: 4, echo: 25, reverb: 26, effect: {type: "crush", amount: 60, mix: 60},
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
   },
+  melody: {style: "fanfare"},
   style: {sound: "orchestral", mix: "SCORE"},
 }

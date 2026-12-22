@@ -26,9 +26,11 @@ let genre = {
     level: 6, pan: -22, reverb: 23,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 6, 1], [5, 3, 1], [10, 1, 1], [13, 3, 3]],
-    sings: "CROONER", level: -14, pan: 8, reverb: 26,
+    sound: "Lead singer, sung", player: "SINGER", sings: "CROONER", level: -14, pan: 8,
+    reverb: 26,
+  },
+  melody: {
+    style: "swing riff", by: {riff: 4, answer: 1}, triplets: 14, range: [-1, 8], repeats: 46,
   },
   style: {mix: "SWING"},
 }

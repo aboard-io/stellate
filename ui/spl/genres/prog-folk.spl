@@ -26,7 +26,10 @@ let genre = {
     level: -9, pan: -12, grows: none,
   },
   lead: {
-    line: [[0, 5, 1], [4, 4, 1], [5, 5, 1], [13, 5, 1]],
     level: -9, pan: 8, reverb: 35, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  melody: {
+    style: "folk song", by: {song: 3, sequence: 2}, offbeat: 28, leaps: 36,
+    figures: [[1, -1, 1, -1], [-1, -1, 1]], phrases: "abcd",
   },
 }

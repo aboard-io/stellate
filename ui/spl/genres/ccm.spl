@@ -27,10 +27,13 @@ let genre = {
     effect: {type: "chorus", amount: 60, mix: 100}, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 2], [2, 4, 2], [4, 3, 6], [10, 2, 2], [12, 1, 4]],
-    sings: "GOSPEL", level: -11, pan: 19, echo: 40, reverb: 44,
-    effect: {type: "warm", amount: 40, mix: 70}, moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", sings: "GOSPEL", level: -11, pan: 19,
+    echo: 40, reverb: 44, effect: {type: "warm", amount: 40, mix: 70},
+    moves: {shape: "vibrato", depth: 1},
+  },
+  melody: {
+    style: "pop hook", offbeat: 34, held: 86, shape: {arch: 2, late: 2}, repeats: 24,
+    chorus: "higher",
   },
   style: {sound: "gospel", mix: "GOSPEL", glue: 5},
 }

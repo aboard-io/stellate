@@ -33,8 +33,8 @@ let genre = {
     grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
-    line: [[0, 8, 8], [8, 7, 4], [12, 5, 4]],
     phrases: "hold", sings: "SCREWED", level: -19, pan: 7, echo: 30, reverb: 25,
     moves: {shape: "vibrato", depth: 3}, grows: none,
   },
+  melody: {style: "trap hook", notes: [3, 6], triplets: 24, held: 95, rests: 40},
 }

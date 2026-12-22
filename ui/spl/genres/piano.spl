@@ -32,9 +32,12 @@ let genre = {
     grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    line: [[0, 1, 1], [6, 1, 1], [9, 2, 1], [11, 3, 1], [13, 1, 1], [15, 2, 1]],
     in_thirds: true, sings: "SOUL", level: -21, dark: 1, chorus: 20, echo: 0, reverb: 46,
     effect: none, moves: {shape: "wobble", depth: 12, every: "1 bar"}, grows: none,
+  },
+  melody: {
+    style: "song", offbeat: 36, held: 76, rests: 26, pickups: 45, leaps: 28,
+    phrases: {abac: 2, abab: 1}, chorus: {higher: 3, new: 2},
   },
   style: {sound: "soul", mix: "SOUL"},
 }

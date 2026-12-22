@@ -36,11 +36,11 @@ let genre = {
     moves: {shape: "tremolo", depth: 25, every: "1/8"}, grows: none,
   },
   lead: {
-    line: [[0, 5, 1], [2, 2, 1], [8, 5, 1], [11, 1, 2], [13, 1, 2]],
     phrases: "vary", in_thirds: false, level: 0, pan: 26, echo: 38, reverb: 29,
     effect: {type: "chorus", amount: 60, mix: 100},
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  melody: {by: {riff: 3, recite: 1}, notes: [6, 11], leaps: 24, repeats: 34},
   voice: {sound: none, line: none},
   style: {sound: "house", glue: 5},
 }

@@ -27,8 +27,11 @@ let genre = {
     amp: none, level: -14, pan: -7, reverb: 27, grows: none,
   },
   lead: {
-    line: [[0, 5, 1], [8, 5, 1], [11, 5, 1], [14, 4, 1], [15, 4, 1]],
     sings: "DOOM", level: -5, pan: 12, reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  melody: {
+    style: "metal song", notes: [2, 4], held: 100, rests: 40, range: [-4, 6],
+    shape: {falls: 4, level: 1},
   },
   style: {sound: "extreme-metal"},
 }

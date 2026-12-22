@@ -30,10 +30,10 @@ let genre = {
     amp: "nylon", level: 18, pan: -12, reverb: 25,
   },
   lead: {
-    sound: "Lead singer, sung", player: "CANTE",
-    line: [[[0, 5, 2], [2, 4, 2], [4, 3, 2], [6, 2, 2], [8, 1, 4]], [[0, 1, 1], [1, 2, 1], [2, 3, 3], [6, 2, 2], [8, 1, 4]]],
-    sings: "CANTE", level: -26, pan: 10, echo: 10, reverb: 35,
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "DIODE CLIP", low: 6, high: 18},
+    sound: "Lead singer, sung", player: "CANTE", sings: "CANTE", level: -26, pan: 10, echo: 10,
+    reverb: 35, moves: {shape: "vibrato", depth: 2},
+    grows: {type: "DIODE CLIP", low: 6, high: 18},
   },
+  melody: {style: "flamenco"},
   style: {sound: "world", mix: "FLAMENCO"},
 }

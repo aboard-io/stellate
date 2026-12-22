@@ -30,8 +30,11 @@ let genre = {
     effect: {type: "chorus", amount: 60, mix: 100},
   },
   lead: {
-    line: [[1, 5, 1], [2, 4, 1], [4, 5, 1], [7, 1, 1], [10, 4, 1], [11, 1, 1], [13, 1, 1], [14, 2, 1]],
     level: 0, pan: 19, reverb: 35, effect: {type: "warm", amount: 40, mix: 70},
     grows: {type: "VHS", low: 10, high: 28},
+  },
+  melody: {
+    style: "harsh voice", by: {recite: 2, riff: 2}, notes: [5, 9], held: 60, range: [-1, 6],
+    chorus: {simpler: 2, higher: 2},
   },
 }

@@ -25,10 +25,10 @@ let genre = {
     amp: "nylon", level: 23, pan: -12, reverb: 30,
   },
   lead: {
-    sound: "Brass section, sampled", player: "TRUMPETS",
-    line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 2], [10, 1, 2]],
-    phrases: "pairs", in_thirds: true, sings: "LATIN", pan: 12, echo: 10, reverb: 35,
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Brass section, sampled", player: "TRUMPETS", phrases: "pairs", in_thirds: true,
+    sings: "LATIN", pan: 12, echo: 10, reverb: 35, moves: {shape: "vibrato", depth: 2},
+    grows: {type: "TAPE", low: 4, high: 12},
   },
+  melody: {style: "ranch song", notes: [3, 6], held: 86, shape: {arch: 2, late: 2}},
   style: {sound: "latin", mix: "MEXICAN", glue: 3},
 }

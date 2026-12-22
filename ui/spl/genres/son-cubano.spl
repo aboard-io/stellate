@@ -30,11 +30,14 @@ let genre = {
     plays: "line", level: 28, dark: 1, pan: -4, reverb: 15,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 1, 1], [11, 3, 1], [15, 2, 1]],
-    in_thirds: true, sings: "LATIN", level: -16, dark: 1, pan: -5, echo: 15, reverb: 29,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "BBD", low: 8, high: 24},
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "LATIN", level: -16,
+    dark: 1, pan: -5, echo: 15, reverb: 29, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "BBD", low: 8, high: 24},
   },
-  voice: {sound: "Muted trumpet, sampled", line: [[8, 8, 2], [10, 9, 1], [12, 8, 4]]},
+  melody: {style: "clave song", by: {answer: 2, song: 2}},
+  voice: {
+    sound: "Muted trumpet, sampled",
+    line: [[8, 8, 2], [10, 9, 1], [12, 8, 4]],
+  },
   style: {sound: "latin", mix: "LATIN"},
 }

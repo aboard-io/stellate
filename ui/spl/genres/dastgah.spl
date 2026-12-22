@@ -17,17 +17,18 @@ let genre = {
     pauses: 30,
   },
   drums: {plays: false, kit: "World kit, sampled", reverb: 11},
-  bass: {sound: "Swelling string drone", player: "DRONE STRING", level: -13, reverb: 21},
+  bass: {
+    sound: "Swelling string drone", player: "DRONE STRING", level: -13, reverb: 21,
+  },
   chords: {
     sound: "Oud, sampled", player: "OUD",
     line: [[4, 2, 1], [5, 3, 1], [6, 4, 1], [7, 3, 1], [8, 2, 1], [9, 1, 3]],
     plays: "line", level: 23, pan: -14, reverb: 43,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[[0, 2, 1], [1, 3, 1], [2, 4, 1], [3, 3, 1], [4, 2, 1], [5, 1, 5]], [[0, 4, 3], [3, 5, 1], [4, 4, 1], [5, 5, 1], [6, 4, 1], [7, 5, 1], [8, 4, 4]], [[0, 1, 2], [2, 1, 1], [3, 2, 1], [4, 1, 6]]],
-    sings: "MAQAM", level: -13, pan: 14, chorus: 10, reverb: 50,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", sings: "MAQAM", level: -13, pan: 14,
+    chorus: 10, reverb: 50, moves: {shape: "vibrato", depth: 1},
   },
+  melody: {style: "radif"},
   style: {sound: "world", mix: "PERSIAN", glue: 2},
 }

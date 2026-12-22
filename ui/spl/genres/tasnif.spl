@@ -24,9 +24,11 @@ let genre = {
     level: 22, pan: -11, reverb: 31,
   },
   lead: {
-    line: [[[0, 5, 4], [4, 4, 2], [6, 3, 4], [10, 2, 2]], [[0, 1, 2], [2, 2, 2], [4, 3, 2], [6, 4, 6]]],
     phrases: "pairs", level: -25, pan: 5, chorus: 0, echo: 10, reverb: 31,
     moves: {shape: "vibrato", depth: 2},
+  },
+  melody: {
+    by: {song: 3, unfold: 1}, rests: 24, repeats: 22, phrases: {abab: 2, abac: 2},
   },
   style: {glue: 3},
 }

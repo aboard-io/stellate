@@ -27,9 +27,8 @@ let genre = {
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "Dulcimer, sampled", player: "DULCIMER",
-    line: [[0, 3, 2], [2, 3, 2], [4, 4, 2], [6, 5, 2], [8, 4, 2], [10, 3, 4], [14, 1, 2]],
-    phrases: "long", in_thirds: false, sings: "CHORAL", level: 16, dark: 2, pan: -1, chorus: 0,
-    echo: 15, reverb: 41, moves: none,
+    sound: "Dulcimer, sampled", player: "DULCIMER", phrases: "long", in_thirds: false,
+    sings: "CHORAL", level: 16, dark: 2, pan: -1, chorus: 0, echo: 15, reverb: 41, moves: none,
   },
+  melody: {style: "estampie"},
 }

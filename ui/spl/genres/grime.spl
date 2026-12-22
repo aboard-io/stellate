@@ -34,9 +34,13 @@ let genre = {
     effect: {type: "crush", amount: 70, mix: 50}, grows: {type: "FIR ECHO", low: 8, high: 22},
   },
   lead: {
-    sound: "Robot, spoken", player: "MC",
-    line: [[0, 5, 1], [2, 5, 1], [4, 5, 1], [6, 4, 1], [8, 5, 1], [10, 5, 1], [12, 3, 1]],
-    sings: "RAP", level: -18, pan: 8, chorus: 0, echo: 20, reverb: 25, grows: none,
+    sound: "Robot, spoken", player: "MC", sings: "RAP", level: -18, pan: 8, chorus: 0, echo: 20,
+    reverb: 25, grows: none,
+  },
+  melody: {
+    style: "rave stab", notes: [3, 8],
+    rhythms: [[0, 3, 6, 8, 11, 14], [0, 6, 7, 10, 14], [0, 3, 4, 8, 11, 12]], held: 60,
+    leaps: 32, chromatic: 16,
   },
   style: {sound: "hip-hop", mix: "HIP HOP", glue: 6},
 }

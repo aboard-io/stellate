@@ -31,9 +31,9 @@ let genre = {
     moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
   lead: {
-    sound: {"Whisper": 3, "Lead singer, sung": 2, "Flute, sampled": 1}, player: "SINGER",
-    line: [[4, 5, 2], [6, 4, 2], [8, 3, 8]],
+    sound: {Whisper: 3, "Lead singer, sung": 2, "Flute, sampled": 1}, player: "SINGER",
     phrases: "long", level: 2, pan: 10, chorus: 20, echo: 35, reverb: 45, effect: none,
   },
+  melody: {by: {song: 2, riff: 2}, held: 84, rests: 52, leaps: 30, chromatic: 8},
   style: {glue: 4},
 }

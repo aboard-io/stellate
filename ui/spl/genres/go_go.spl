@@ -32,8 +32,7 @@ let genre = {
     amp: "clean", level: 35, pan: -14, reverb: 12, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[2, 5, 1], [5, 3, 1], [6, 1, 1], [8, 5, 1], [9, 4, 1], [11, 1, 1], [14, 1, 2]],
-    level: -6, pan: 17, reverb: 17, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", level: -6, pan: 17, reverb: 17, grows: none,
   },
+  melody: {by: {answer: 4, riff: 1}, offbeat: 52, rests: 40, phrases: "abab"},
 }

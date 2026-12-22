@@ -12,7 +12,8 @@ let genre = {
   drums: {
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14],
     open_hat: [2],
-    with_bass: true, kit: "Power kit, sampled", reverb: 18, effect: {type: "hard", amount: 45, mix: 60},
+    with_bass: true, kit: "Power kit, sampled", reverb: 18,
+    effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
     sound: "Picked bass, sampled", player: "BASS",
@@ -27,9 +28,12 @@ let genre = {
     moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: none,
   },
   lead: {
-    line: [[0, 1, 1], [1, 2, 1], [2, 2, 1], [5, 4, 1], [8, 4, 1], [9, 4, 1], [11, 3, 3]],
     level: -7, dark: 0, pan: 0, chorus: 0, echo: 35, reverb: 27,
     effect: {type: "fuzz", amount: 80, mix: 100}, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  melody: {
+    style: "pop hook", notes: [5, 8], offbeat: 20, held: 76, shape: {arch: 2, falls: 1},
+    leaps: 34, chorus: "higher",
   },
   style: {glue: 6},
 }

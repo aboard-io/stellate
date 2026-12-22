@@ -33,9 +33,12 @@ let genre = {
     grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    line: [[0, 5, 1], [4, 3, 1], [6, 6, 1], [10, 6, 1], [13, 6, 1]],
     phrases: "vary", sings: "LATIN", level: -22, pan: 23, echo: 18, effect: none, moves: none,
     grows: none,
+  },
+  melody: {
+    rhythms: [[0, 3, 6, 8, 11, 14], [0, 2, 3, 6, 7, 10, 12], [2, 3, 6, 8, 10, 11, 14]],
+    shape: {falls: 3, level: 1}, leaps: 14, figures: [[-1, -1, -1], [1, -1, -1]],
   },
   style: {mix: "LATIN", glue: 3},
 }

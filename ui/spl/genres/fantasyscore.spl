@@ -26,8 +26,8 @@ let genre = {
     level: -7, pan: -9, reverb: 38, grows: none,
   },
   lead: {
-    sound: "Fiddle, sampled", player: "FIDDLE",
-    line: [[0, 3, 1], [1, 3, 1], [2, 5, 1], [4, 3, 1], [12, 3, 1], [13, 3, 1], [14, 3, 1], [15, 5, 1]],
-    level: -11, pan: 12, reverb: 47, grows: {type: "TAPE", low: 6, high: 18},
+    sound: "Fiddle, sampled", player: "FIDDLE", level: -11, pan: 12, reverb: 47,
+    grows: {type: "TAPE", low: 6, high: 18},
   },
+  melody: {notes: [3, 7], triplets: 14, range: [-3, 9], shape: "arch", leaps: 32},
 }

@@ -27,9 +27,10 @@ let genre = {
     pan: -18, echo: 23, reverb: 34,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[5, 1, 1], [6, 1, 1], [12, 2, 1], [13, 5, 1], [14, 4, 1]],
-    sings: "POP", level: -13, pan: 21, chorus: 8, echo: 33, reverb: 33,
-    grows: {type: "TAPE", low: 6, high: 18},
+    sound: "Lead singer, sung", player: "SINGER", sings: "POP", level: -13, pan: 21, chorus: 8,
+    echo: 33, reverb: 33, grows: {type: "TAPE", low: 6, high: 18},
+  },
+  melody: {
+    style: "city lights", by: {riff: 1, song: 2}, held: 66, leaps: 34, repeats: 28,
   },
 }

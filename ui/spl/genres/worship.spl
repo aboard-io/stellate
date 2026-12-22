@@ -29,9 +29,13 @@ let genre = {
     amp: "clean", level: 27, dark: 1, pan: -2, chorus: 15, echo: 0, effect: none, grows: none,
   },
   lead: {
-    line: [[1, 4, 1], [5, 4, 1], [6, 3, 1], [8, 4, 1]],
     level: -13, pan: 2, echo: 15, reverb: 37, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  melody: {
+    style: "anthem", notes: [3, 6],
+    rhythms: [[0, 6, 8, 12], [2, 4, 6, 8, 12], [0, 3, 6, 8], [0, 6, 10, 12]], offbeat: 34,
+    leaps: 24, repeats: 32,
   },
   style: {glue: 4},
 }

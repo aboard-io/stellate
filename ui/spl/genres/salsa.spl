@@ -31,9 +31,11 @@ let genre = {
     level: -8, dark: 0, pan: -12, reverb: 30,
   },
   lead: {
-    sound: {"Brass section, sampled": 3, "Trombone, sampled": 3, "Lead singer, sung": 4}, player: "HORNS",
-    line: [[0, 5, 2], [3, 5, 2], [6, 3, 2], [8, 5, 2], [10, 6, 2], [12, 5, 4]],
-    level: 6, dark: 0, pan: 12, echo: 10, reverb: 35, moves: none,
+    sound: {"Brass section, sampled": 3, "Trombone, sampled": 3, "Lead singer, sung": 4},
+    player: "HORNS", level: 6, dark: 0, pan: 12, echo: 10, reverb: 35, moves: none,
+  },
+  melody: {
+    by: {song: 2, answer: 3}, notes: [6, 10], leaps: 28, chorus: {new: 2, higher: 2},
   },
   voice: {sound: none, line: none},
   style: {glue: 3},

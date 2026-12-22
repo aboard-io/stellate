@@ -32,11 +32,14 @@ let genre = {
     moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: none,
   },
   lead: {
-    sound: "Gliding lead guitar", player: "LEAD GTR",
-    line: [[0, 1, 1], [2, 3, 1], [3, 5, 1], [4, 3, 1], [5, 1, 1], [6, 4, 1], [7, 5, 1], [15, 4, 1]],
-    phrases: "hold", sings: "JAZZ", level: 27, dark: 2, pan: 14, echo: 25,
-    effect: {type: "warm", amount: 60, mix: 90}, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "HALL 16", low: 5, high: 14},
+    sound: "Gliding lead guitar", player: "LEAD GTR", phrases: "hold", sings: "JAZZ", level: 27,
+    dark: 2, pan: 14, echo: 25, effect: {type: "warm", amount: 60, mix: 90},
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  melody: {
+    by: {riff: 2, line: 1, answer: 1},
+    rhythms: [[0, 3, 4, 6, 7, 10, 12], [0, 2, 3, 6, 8, 10, 11], [0, 3, 6, 8, 11, 12, 14]],
+    rests: 24, leaps: 38, repeats: 26,
   },
   style: {sound: "funk", mix: "JAZZ", glue: 4},
 }

@@ -16,7 +16,8 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14],
     open_hat: [],
     then: [{snare: [4, 12, 15]}],
-    kit: "Power kit, sampled", level: 1, reverb: 19, effect: {type: "warm", amount: 35, mix: 70},
+    kit: "Power kit, sampled", level: 1, reverb: 19,
+    effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
     sound: "Picked bass, sampled",
@@ -30,9 +31,12 @@ let genre = {
     grows: none,
   },
   lead: {
-    line: [[0, 5, 1], [4, 4, 1], [11, 3, 1], [12, 1, 1], [13, 2, 1]],
     level: -9, dark: 0, chorus: 0, reverb: 35, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  melody: {
+    style: "rock song", triplets: 10, shape: {wave: 2, falls: 1}, leaps: 32,
+    figures: [[1, -1, 1], [-1, 1, -1]], phrases: {aaba: 1, abab: 2},
   },
   style: {mix: "PSYCH ROCK"},
 }

@@ -28,8 +28,7 @@ let genre = {
     amp: "clean", level: 32, pan: -4, reverb: 12,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 1, 1], [10, 1, 1], [15, 1, 1]],
-    level: -7, pan: 0, reverb: 16,
+    sound: "Lead singer, sung", player: "SINGER", level: -7, pan: 0, reverb: 16,
   },
+  melody: {style: "horn riff", notes: [4, 8], rests: 38, repeats: 50},
 }

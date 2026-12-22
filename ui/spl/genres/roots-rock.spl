@@ -28,10 +28,12 @@ let genre = {
     grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[1, 2, 1], [2, 1, 1], [8, 2, 1], [9, 3, 1], [12, 4, 1], [14, 3, 2]],
-    level: -12, pan: 11, echo: 15, reverb: 39, effect: {type: "warm", amount: 45, mix: 60},
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 12},
+    sound: "Lead singer, sung", player: "SINGER", level: -12, pan: 11, echo: 15, reverb: 39,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+    grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  melody: {
+    offbeat: 24, rests: 36, range: [-3, 6], leaps: 20, figures: [[1, -1, -2], [-1, -1]],
   },
   style: {glue: 4},
 }

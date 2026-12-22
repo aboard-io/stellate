@@ -29,10 +29,9 @@ let genre = {
     level: 1, pan: -11, reverb: 31, effect: {type: "chorus", amount: 35, mix: 50},
   },
   lead: {
-    sound: "Trumpet, sampled", player: "TRUMPET",
-    line: [[0, 5, 1], [1, 4, 1], [3, 3, 1], [4, 2, 1], [7, 3, 1], [10, 2, 2]],
-    sings: "THROAT", level: -20, pan: -1, echo: 15, reverb: 40,
-    moves: {shape: "vibrato", depth: 2},
+    sound: "Trumpet, sampled", player: "TRUMPET", sings: "THROAT", level: -20, pan: -1,
+    echo: 15, reverb: 40, moves: {shape: "vibrato", depth: 2},
   },
+  melody: {style: "brass dance"},
   style: {sound: "world", mix: "BALKAN", glue: 3},
 }

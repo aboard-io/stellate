@@ -24,8 +24,8 @@ let genre = {
     line: [[0, 1, 1], [4, 4, 2], [6, 5, 1], [12, 1, 1], [14, 5, 1]],
     level: 22, pan: -3, reverb: 26,
   },
-  lead: {
-    line: [[0, 3, 1], [1, 3, 1], [4, 3, 1], [8, 2, 1], [10, 3, 1]],
-    level: -11, pan: 12, reverb: 29,
+  lead: {level: -11, pan: 12, reverb: 29},
+  melody: {
+    style: "cold song", by: {riff: 2, song: 2}, notes: [3, 6], held: 66, rests: 44,
   },
 }

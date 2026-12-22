@@ -29,8 +29,8 @@ let genre = {
     level: 1, pan: -18, echo: 8, reverb: 37, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[2, 3, 1], [9, 3, 1], [11, 3, 1], [13, 4, 1], [14, 3, 1]],
-    level: -3, pan: -2, echo: 23, reverb: 32, grows: {type: "DIODE CLIP", low: 4, high: 16},
+    sound: "Lead singer, sung", player: "SINGER", level: -3, pan: -2, echo: 23, reverb: 32,
+    grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  melody: {style: "smooth soul", notes: [4, 8], triplets: 8, held: 58, repeats: 34},
 }

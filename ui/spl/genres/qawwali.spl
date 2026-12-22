@@ -31,10 +31,9 @@ let genre = {
     level: -6, dark: 1, reverb: 9,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 1, 2], [2, 2, 2], [4, 3, 4], [8, 3, 2], [10, 2, 2], [12, 1, 4]],
-    in_thirds: true, sings: "QAWWALI", level: -16, dark: 1, pan: 13, echo: 15, reverb: 29,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "QAWWALI", level: -16,
+    dark: 1, pan: 13, echo: 15, reverb: 29, moves: {shape: "vibrato", depth: 1},
   },
+  melody: {style: "qawwali"},
   style: {sound: "world", mix: "INDIAN"},
 }

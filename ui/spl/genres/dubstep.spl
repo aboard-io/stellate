@@ -36,10 +36,11 @@ let genre = {
     level: -21, pan: -6, chorus: 0, echo: 0, reverb: 11,
   },
   lead: {
-    sound: "Sync lead", player: "SYNC LEAD",
-    line: [[0, 5, 2], [2, 5, 2], [4, 4, 2], [6, 3, 2], [8, 1, 4], [12, 3, 4]],
-    level: -14, dark: 1, pan: 22, chorus: 0, echo: 25, reverb: 32,
-    effect: {type: "hard", amount: 60, mix: 60},
+    sound: "Sync lead", player: "SYNC LEAD", level: -14, dark: 1, pan: 22, chorus: 0, echo: 25,
+    reverb: 32, effect: {type: "hard", amount: 60, mix: 60},
+  },
+  melody: {
+    style: "dub", by: {riff: 3, tones: 1}, rests: 55, range: [-4, 5], chromatic: 12,
   },
   style: {sound: "breakbeat", mix: "DUBSTEP", glue: 6},
 }
