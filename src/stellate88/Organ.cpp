@@ -35,7 +35,7 @@ struct Pipes {
     bool held;
     double sr;
     Rng rng;
-    radiation::Radiator radi;
+    radiation::Radiator radi[2]; // the stopped pipes', the open ones'
 };
 static_assert(sizeof(Pipes) <= stateBytes, "the pipe organ's state fits an operator's");
 
@@ -63,8 +63,8 @@ void control(Mem m, const Ctl& c, bool first) {
         if (i == 4) while (c.note + up > 110) up -= 12;
         const double key = c.note + up, hz = c.hz * s88m::pow(2.0, up / 12.0);
         const bool can = hz < sr * .24 && hz > 14;
-        const double only = FITP("only", -1.); // (the fitter hears one rank)
-        R.gT = only >= 0 ? (int(only) == i && can ? 1.f : 0.f) : can ? DRAWN[s0][i] + (DRAWN[s0 + 1][i] - DRAWN[s0][i]) * sf : 0;
+        const double only = FITP("only", -1.); // (the fitter hears one rank, or, from 10, the open ones)
+        R.gT = only >= 0 ? (int(only) == i && can ? 1.f : only > 9 && D.row && can ? DRAWN[s0][i] + (DRAWN[s0 + 1][i] - DRAWN[s0][i]) * sf : 0.f) : can ? DRAWN[s0][i] + (DRAWN[s0 + 1][i] - DRAWN[s0][i]) * sf : 0;
         if (first) { R.on = R.gT > .01f; R.g = R.gT; }
         if (!R.on && R.gT > .01f && !first) { R.on = true; R.g = 0; }
         if (!R.on) continue;
@@ -74,7 +74,7 @@ void control(Mem m, const Ctl& c, bool first) {
         const double hair = ((h & 255) / 255.0 - .5) * 4.4 * clip(o.snap / 50, 0, 2);
         const double cents = FITP(row ? "tune1" : "tune0", fitted::keyAt(fitted::ORGAN_TUNE, row, (key - 24) / 2)) + hair;
         const double radius = D.radius * s88m::pow(2.0, -(c.note - 60) / 16.0); // (halved every sixteenth pipe, as Toepfer scaled them)
-        R.vol = float(s88m::pow(262 / hz, 1.0)); // (a mouth radiates its flow's rise: the voicer evens the rank by the wind let into each foot)
+        R.vol = float(s88m::pow(262 / hz, 1 - FITP(row ? "even1" : "even0", fit(fitted::ORGAN_EVEN, row, key)) / 6.02)); // (a mouth radiates its flow's rise: the voicer evens the rank by the wind let into each foot)
         R.a.pipe = D.pipe; R.a.jet = D.jet; R.a.stopped = D.stopped;
         R.a.jg = float(FITP(row ? "jg1" : "jg0", fit(fitted::ORGAN_JG, row, key))); R.a.kd = float(FITP(row ? "kd1" : "kd0", fit(fitted::ORGAN_KD, row, key))); R.a.kv = float(FITP(row ? "kv1" : "kv0", fit(fitted::ORGAN_KV, row, key)));
         R.a.d = R.a.tune(hz, cents, FITP(row ? "fc1" : "fc0", fit(fitted::ORGAN_FC, row, key)) * .25 * C_AIR / (2 * PI * radius) , radius, sr);
@@ -95,7 +95,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.kOff = rate(.012); S.kMouth = rate(.004); S.kSag = rate(.05); S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
     S.dcR = float(s88m::exp(-2 * PI * 10 / sr));
     S.out = 1.5f;
-    if (first) { S.radi.set(radiation::ORGAN_RAD[0], sr); S.wind = S.windT; S.trem = S.rng.uni(); }
+    if (first) { for (int i = 0; i < 2; ++i) S.radi[i].set(radiation::ORGAN_RAD[i], sr); S.wind = S.windT; S.trem = S.rng.uni(); }
 }
 void start(Mem m, const Ctl& c) { state<Pipes>(m).rng.s = c.seed | 1; control(m, c, true); }
 void block(Mem m, const Ctl& c) { control(m, c, false); }
@@ -107,7 +107,7 @@ float core(Pipes& S, float* b) {
     S.sag += (S.load - S.sag) * S.kSag; // (the wind a chord of pipes takes as they fill)
     const float wind = S.wind * shake * (1 - .02f * S.sag);
     const float n = S.rng.bi();
-    float sum = 0; S.load = 0;
+    float row[2] = { 0, 0 }; S.load = 0;
     for (int i = 0; i < RANKS; ++i) {
         auto& R = S.r[i];
         if (!R.on) continue;
@@ -124,12 +124,13 @@ float core(Pipes& S, float* b) {
         R.a.feel(b, S.w, v);
         const float mv = v + R.mixE * tx;
         R.hp = snap0(R.hp + (mv - R.hp) * S.hpK);
-        sum += R.g * R.vol * (mv - R.hp + (R.nd + .15f * burst) * u * eddy);
+        row[RANK[i].row] += R.g * R.vol * (mv - R.hp + (R.nd + .15f * burst) * u * eddy);
     }
     S.w = (S.w + 1) & 4095;
+    const float sum = S.radi[0].run(row[0]) + S.radi[1].run(row[1]);
     const float dc = sum - S.dcX + S.dcR * S.dcY;
     S.dcX = sum; S.dcY = snap0(dc);
-    const float o = S.radi.run(dc * S.out);
+    const float o = dc * S.out;
     return o == o ? clip(o, -4, 4) : 0.f;
 }
 float tick(Mem m, float) {

@@ -44,6 +44,8 @@ INST |= {
 }
 org = lambda i: {n + i: v for n, v in {'jg': (.8, 6, 1), 'tj': (.03, .2, 0), 'off': (0, 1, 0), 'kd': (.2, 1.5, 0), 'kv': (0, 1.5, 0), 'fj': (.8, 4, 1), 'fc': (.3, 3, 1), 'nj': (0, .1, 0)}.items()}
 INST |= {'organ8': dict(table='ORGAN', rad='ORGAN_RAD', row=0, radrow=0, low=36, hi=108, params=org('0')), 'organ4': dict(table='ORGAN', rad='ORGAN_RAD', row=0, radrow=0, low=36, hi=108, params=org('0'))}
+# (the principals: the chorus of them alone, against a church organ's open diapasons)
+INST |= {'principal': dict(table='ORGAN', rad='ORGAN_RAD', row=1, radrow=1, low=36, hi=108, params=org('1'), ref='churchloud', const={'only': 10})}
 KNOTS = np.log2(np.geomspace(60, 14000, 13))
 
 
@@ -85,7 +87,7 @@ class Fit:
         s.inst, s.c, s.pool, s.bin = inst, INST[inst], pool, bin_
         s.patch = json.load(open(PATCHES))[ws.PRESETS[inst]]
         for k, v in s.c.get('op', {}).items(): s.patch['ops'][0][k] = v  # (the recording's registration: one bank of an accordion's two)
-        s.refs = [r for r in ws.notes_of(inst, w.refs()) if s.c['low'] <= r['key'] <= s.c['hi'] + 2]
+        s.refs = [r for r in ws.notes_of(s.c.get('ref', inst), w.refs()) if s.c['low'] <= r['key'] <= s.c['hi'] + 2]
         keys = sorted({r['key'] for r in s.refs})
         s.train_keys = set(keys[1::3]) | {keys[0], keys[-1], keys[-2]}  # (and the ends, where a note first fails to speak)
         s.train = [r for r in s.refs if r['key'] in s.train_keys]
@@ -109,7 +111,7 @@ class Fit:
 
     def setting(s, v, key):
         x = np.clip((key - s.c['low']) / (s.c['hi'] - s.c['low']), 0, 1)
-        return {n: a + (b - a) * x for n, (a, b) in s.values(v).items()} | {'radoff': 1}
+        return {n: a + (b - a) * x for n, (a, b) in s.values(v).items()} | {'radoff': 1} | s.c.get('const', {})
 
     def render(s, vs, refs, off=True):
         jobs = [{'patch': s.patch, 'notes': [[.05, r['key'], ws.VEL[r['dyn']], 1.0]], 'secs': 1.03, 'set': s.setting(v, r['key']) if v is not None else {}} for v in vs for r in refs]
