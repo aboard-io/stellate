@@ -25,6 +25,7 @@ struct Syr {
     float motif[3][4];   // (WARBLE and THREES: a syllable's shape, sweep, lift and length)
     float shape, sweep, lift, len; // this syllable's
     float t;
+    bool rest;                     // a breath instead
     Svf pipe[2], throat;
     float noise, brAmp, pf, follow, pmK;
     Wander drift, press;
@@ -35,12 +36,16 @@ struct Syr {
 
 void newSyllable(Syr& s, int phrase) { // what the next syllable is
     const auto dice = [&](float* q) { q[0] = s.rng.uni(); q[1] = 0.35f + 1.1f * s.rng.uni(); q[2] = 0.55f * s.rng.bi(); q[3] = 0.6f + 0.9f * s.rng.uni(); };
-    s.shape = 0; s.sweep = 1; s.lift = 0; s.len = 1;
+    s.shape = 0; s.sweep = 1; s.lift = 0; s.len = 1; s.rest = false;
     switch (phrase) {
-    case ACCEL: s.len = std::max(0.16f, 1.6f * s88m::exp(-0.17f * float(s.syl))); s.lift = -0.02f * float(std::min(s.syl, 14)); break;
+    case ACCEL: { // (each sooner than the last and a little lower, then a breath, then again)
+        const int k = s.syl % 21;
+        s.rest = k == 20; s.len = s.rest ? 1.8f : std::max(0.2f, 1.6f * s88m::exp(-0.15f * float(k))); s.lift = -0.02f * float(std::min(k, 14));
+        break;
+    }
     case TWO_NOTE: s.lift = (s.syl & 1) ? -0.30f : 0.f; s.len = (s.syl & 1) ? 1.35f : 1; break; // (a falling third, as a cuckoo's)
     case WARBLE: { float q[4]; dice(q); s.shape = q[0]; s.sweep = q[1]; s.lift = q[2]; s.len = q[3]; break; }
-    case FLOURISH: if (s.syl % 12 >= 8) { float q[4]; dice(q); s.shape = q[0]; s.sweep = 1.5f * q[1]; s.lift = q[2] + 0.15f; s.len = 1.4f * q[3]; } break;
+    case FLOURISH: if (s.syl % 13 == 12) { s.rest = true; s.len = 1.5f; } else if (s.syl % 13 >= 8) { float q[4]; dice(q); s.shape = q[0]; s.sweep = 1.5f * q[1]; s.lift = q[2] + 0.15f; s.len = 1.4f * q[3]; } break;
     case THREES: { // a motif sung three times over, then another
         if (s.syl % 9 == 0) for (auto& q : s.motif) dice(q);
         const float* q = s.motif[(s.syl / 3) % 3];
@@ -80,6 +85,7 @@ void set(Mem m, const Ctl& c) {
     if (phrase == HOLD) press = open * 1.75f - 0.42f + 0.62f * std::min(1.f, up + 0.4f);
     if (phrase == BUZZ) press = open * 1.6f - 0.1f + 0.5f * sin1(g); // (the buzz is the rate itself, at any speed)
     // (a dip at 0, a rise at a quarter, an arch at a half, a fall at three quarters; the key is the pitch at the loudest moment)
+    if (s.rest) press = -1;
     const float pull = phrase == HOLD ? -sin1(shape) * (1 - 2 * g) : cos1(g + shape) - cos1(0.5f + shape);
     const float oct = clip(c.posZ, 0, 1) * clip(c.posZ, 0, 1) * 1.8f * s.sweep * pull * 0.5f + s.lift * (0.35f + 0.65f * clip(c.posZ, 0, 1));
     const float two = clip(o.sub / 100, 0, 1);
@@ -106,7 +112,7 @@ void set(Mem m, const Ctl& c) {
     s.throat.set(std::max(300.f, s.side[0].hz * 1.05f), std::max(300.f, 0.75f * s.side[0].hz), sr);
     s.brAmp = 0.30f * clip(o.breath / 100, 0, 1);
     s.follow = poleK(700, sr);
-    s.level = 0.62f;
+    s.level = 0.27f;
     s.per = 1 / sr;
 }
 void start(Mem m, const Ctl& c) { set(m, c); }

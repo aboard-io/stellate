@@ -65,7 +65,7 @@ void setGears(Mem m, const Ctl& c) {
     // the casing: a cast box's first modes, by its size (Weyl's law keeps them this crowded)
     static const float AT[CASE] = { 1, 1.63f, 2.21f, 3.13f, 4.37f, 6.05f };
     const float first = 950 * s88m::exp2(-3.3f * size);
-    for (int i = 0; i < CASE; ++i) s.box[i].set(first * AT[i], (0.03f + 0.55f * ring * ring) * s88m::exp2(-0.35f * float(i)), sr, 0.055f / (1 + 0.35f * float(i)));
+    for (int i = 0; i < CASE; ++i) s.box[i].set(first * AT[i], (0.03f + 0.55f * ring * ring) * s88m::exp2(-0.35f * float(i)), sr, 0.040f / (1 + 0.35f * float(i)));
     s.race[0].set(3150, 0.012f + 0.03f * ring, sr, 0.5f); s.race[1].set(5230, 0.008f + 0.02f * ring, sr, 0.4f);
     s.tapK = clip(o.snap / 100, 0, 1);
     s.belt = clip(o.cons / 100, 0, 1);
@@ -107,7 +107,7 @@ float tickGears(Mem m, float pm) {
     float y = 0.30f * mesh + 0.35f * hum + rub;
     for (int i = 0; i < CASE; ++i) y += s.box[i].tick(force);
     y += s.race[0].tick(tap) + s.race[1].tick(tap);
-    return knee(s.out.high(0.50f * y));
+    return knee(s.out.high(0.20f * y));
 }
 
 // ---------------------------------------------------------------- PRESS
@@ -326,7 +326,7 @@ float tickBrake(Mem m, float pm) {
     if (s.stick >= 1) { s.stick -= 1; jerk = s.groan * (0.4f + 0.9f * s.press) * (0.7f + 0.3f * s.rng.uni()) * 2.6f; }
     const float moan = s.shoe[0].tick(jerk) + s.shoe[1].tick(jerk);
     const float rub = s.scrape.band(white) * s.grit * (0.1f + 0.9f * s.speed) * std::min(1.f, s.press * 2) * hold * 0.42f;
-    return knee(s.out.high(0.55f * y + 0.6f * moan + rub));
+    return knee(s.out.high(0.24f * y + 0.32f * moan + 0.6f * rub));
 }
 } // namespace
 

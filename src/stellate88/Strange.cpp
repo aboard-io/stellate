@@ -89,7 +89,7 @@ float tickSwarm(Mem m, float pm) {
         float gate = 1;
         if (s.chirp > 0.01f) { // three pulses to a chirp, as a field cricket's
             const float u = b.chirp / s.chirpDuty;
-            const float three = u < 1 ? std::max(0.f, sin1(1.5f * u - std::floor(1.5f * u) < 0.5f ? 1.5f * u : 0.f)) + std::max(0.f, sin1(1.5f * u + 0.5f)) : 0.f;
+const float three = u < 1 ? std::fabs(sin1(1.5f * u)) : 0.f;
             gate = 1 - std::min(1.f, s.chirp * 4) * (1 - std::min(1.f, three));
             b.r += 0.012f * (gate - b.r); gate = b.r; // (a wing takes a moment to start)
         }
@@ -136,7 +136,7 @@ void setScrape(Mem m, const Ctl& c) {
     static const float WOOD[TONES] = { 1, 2.57f, 3.94f, 5.31f, 6.86f, 8.2f, 9.9f, 11.7f, 13.2f, 15.1f }, STEEL[TONES] = { 1, 1.51f, 2.32f, 2.98f, 3.77f, 4.61f, 5.7f, 6.63f, 7.9f, 9.3f };
     for (int i = 0; i < TONES; ++i)
         s.mode[i].set(hz * (WOOD[i] + (STEEL[i] - WOOD[i]) * x), ring * (0.35f + 1.3f * x) / (1 + (0.55f - 0.42f * x) * float(i)), sr, 0.20f / (1 + 0.18f * float(i)));
-    s.level = 1.f / std::sqrt(0.25f + 5 * ring);
+    s.level = 0.75f / std::sqrt(0.25f + 5 * ring) * s88m::pow(clip(262 / hz, 0.06f, 8), 1.2f); // (faster ridges push harder: the keys even)
     s.dustK = poleK(1500 + 7000 * s.press, sr);
 }
 float tickScrape(Mem m, float pm) {

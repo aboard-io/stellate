@@ -61,6 +61,7 @@ struct Svf {
         bp = v1;
         return v2;
     }
+    float peak(float x, float over) { const float l = low(x); return l + 1.3f * over * bp + over * (x - k * bp - l); } // (a resonance with something left above it)
     float band(float x) { low(x); return bp * k; } // (one at its middle)
 };
 

@@ -60,7 +60,7 @@ struct Person {
         cents = rng.bi() + 0.35f * rng.bi();
         size = rng.bi(); late = rng.uni(); pace = rng.bi(); rough = rng.uni(); near = rng.uni();
         pan = of > 1 ? clip((float(who) + 0.5f) / float(of) * 2 - 1 + 0.25f * rng.bi(), -1, 1) * ((who * 7 & 1) ? 1.f : -1.f) : 0.f;
-        if (who == 0) { cents = 0; size = 0; late = 0; pace = 0; } // (the first is as the knobs say, so one person is in tune)
+        if (who == 0) { cents = 0; size = 0; late = 0; pace = 0; pan = 0; } // (the first is as the knobs say, so one person is in tune)
         tremPh = rng.uni(); tremHz = 4.5f + 2.5f * rng.uni();
         drift.b = rng.bi(); sway.b = rng.bi();
         word = -1; on = false;
@@ -113,7 +113,7 @@ void control(Person& p, const How& h, float cents, float gain) {
     // the glottis
     const float oq = 0.74f - 0.40f * e;
     p.dOq = h.n > 0 ? (oq - p.oq) / float(h.n) : 0; if (h.n <= 0) p.oq = oq;
-    p.tiltK = poleK(700 * s88m::exp2(4.4f * e), h.sr);
+    p.tiltK = poleK(1300 * s88m::exp2(3.6f * e), h.sr);
     p.jitter = 0.0022f + 0.010f * h.age + 0.012f * h.rough;
     p.shimmer = 0.015f + 0.06f * h.age + 0.05f * h.rough;
     const float r = clip(h.rough * (0.8f + 0.4f * p.rough), 0, 1);
@@ -131,12 +131,14 @@ void control(Person& p, const How& h, float cents, float gain) {
         p.a1o = open.a1; p.a2o = open.a2; p.a3o = open.a3;
     }
     p.f[1].set(f2, 75 + 0.03f * f2, h.sr);
-    p.f[2].set(f3, 90 + 0.035f * f3, h.sr);
-    p.f[3].set(std::max(3300 * s, f3 * 1.08f), 240, h.sr);
-    p.f[4].set(std::max(4000 * s, f3 * 1.25f), 330, h.sr);
+    // the ring of a voice that carries: as it is raised, the resonances over the second draw together round 3 kHz
+    const float ring = 0.30f + 0.70f * e, f4 = std::max((3400 - 480 * ring) * s, f3 * 1.10f), f5 = std::max((4200 - 850 * ring) * s, f4 * 1.10f);
+    p.f[2].set(f3, 80 + 0.02f * f3, h.sr);
+    p.f[3].set(f4, 130, h.sr);
+    p.f[4].set(f5, 190, h.sr);
     const float level = s88m::exp2(-3.2f * (1 - e)); // (19 dB from a murmur to a yell)
     p.amp.to(gain * level * p.vNow, h.n);
-    p.air.to(gain * (0.16f * p.bNow * (0.3f + 0.7f * level) + level * p.vNow * (0.012f + 0.09f * (1 - e) * (1 - e) + 0.10f * h.age)), h.n);
+    p.air.to(gain * (0.16f * p.bNow * (0.3f + 0.7f * level) + level * p.vNow * (0.034f + 0.09f * (1 - e) * (1 - e) + 0.10f * h.age)), h.n);
 }
 
 inline float tick(Person& p, float pm) {
@@ -178,9 +180,18 @@ inline float tick(Person& p, float pm) {
         f.s1 = snap0(2 * v1 - f.s1); f.s2 = snap0(2 * v2 - f.s2);
         y = v2;
     }
-    for (int i = 1; i < 5; ++i) y = p.f[i].low(y);
+    y = p.f[1].low(y);
+    for (int i = 2; i < 5; ++i) y = p.f[i].peak(y, i == 2 ? 0.5f : 0.88f);
     return y;
 }
+
+// A throat has resonances without end, and only the first five are worked out: what the rest would lift above 2 kHz (by
+// about 28 dB at 4 kHz, for a tube) is put back here, for everybody at once
+struct Rest {
+    float a[5], g;
+    void set(float scale, float sr) { g = sr / (TAU * 2300 * std::max(scale, 0.4f)); }
+    float run(float x) { for (float& q : a) { const float d = x - q; q = x; x += g * d; } return x; }
+};
 
 int wordOf(float cons) { return std::clamp(int(clip(cons, 0, 100) / 100 * float(nWords - 1) + 0.5f), 0, nWords - 1); }
 
@@ -190,6 +201,7 @@ struct Shout {
     Person p[MOST];
     Ramp gain[MOST], fold;
     Pole farL, farR;
+    Rest restL, restR;
     NoDc outL, outR;
     float farK, farGain, pf, follow;
     float pan[MOST];
@@ -228,7 +240,7 @@ void blockShout(Mem m, const Ctl& c) {
         }
     }
     s.run = 0;
-    const float level = 1.45f / s88m::pow(float(people), 0.42f);
+    const float level = 0.16f / s88m::pow(float(people), 0.42f);
     for (int i = 0; i < MOST; ++i) {
         const bool in = i < people;
         s.gain[i].to(in ? 1.f : 0.f, c.n);
@@ -243,6 +255,7 @@ void blockShout(Mem m, const Ctl& c) {
     s.farK = poleK(18000 * s88m::exp2(-3.6f * far), h.sr);
     s.farGain = s88m::exp2(-1.5f * far);
     s.follow = poleK(12, h.sr);
+    s.restL.set(h.scale, h.sr); s.restR.set(h.scale, h.sr);
 }
 void startShout(Mem m, const Ctl& c) { Ctl q = c; q.held = true; blockShout(m, q); }
 
@@ -260,8 +273,8 @@ float tickShout(Mem m, float pm) {
         const float y = tick(s.p[i], in) * s.gain[i].next();
         l += y * (1 - 0.7f * s.pan[i]); r += y * (1 + 0.7f * s.pan[i]);
     }
-    l = s.farL.low(knee(s.outL.high(l) * s.farGain), s.farK);
-    r = s.farR.low(knee(s.outR.high(r) * s.farGain), s.farK);
+    l = s.farL.low(knee(s.outL.high(s.restL.run(l)) * s.farGain), s.farK);
+    r = s.farR.low(knee(s.outR.high(s.restR.run(r)) * s.farGain), s.farK);
     float out;
     send(m, l, r, out);
     return out;
@@ -278,9 +291,12 @@ struct Crowd {
     float lastL, lastR, farK, farGain, pf, follow, beat, bedF1, bedF2, mood;
     Ramp bed;
     Pole farL, farR;
+    Rest restL, restR;
     NoDc outL, outR;
     Wander surge;
     int lastBeat;
+    Pole hushL, hushR;
+    float held; // (a roar takes a moment to swell, and dies away)
     bool said;
 };
 
@@ -301,13 +317,14 @@ void blockCrowd(Mem m, const Ctl& c) {
             s.gain[i] = 0.45f + 0.55f * s.rng.uni();
         }
         s.lastBeat = -1;
+        s.held = together;
         s.surge.b = 0.4f;
     }
     s.beat += h.dt * float(c.bpm) / 60;
     const bool struck = int(s.beat + 1e-4f) != s.lastBeat;
     if (struck) s.lastBeat = int(s.beat + 1e-4f);
     s.people = std::clamp(3 + int(many * 1.6f * FACES), 3, FACES);
-    const float lvl = 1.0f / s88m::pow(float(s.people), 0.42f) * (1 - 0.45f * many);
+    const float lvl = 0.17f / s88m::pow(float(s.people), 0.42f) * (1 - 0.45f * many);
     for (int i = 0; i < s.people; ++i) {
         Person& p = s.p[i];
         const bool chanting = p.late * 0.999f < together; // (each joins in at a point of their own)
@@ -337,11 +354,13 @@ void blockCrowd(Mem m, const Ctl& c) {
     }
     const float phase = s.beat - std::floor(s.beat), pulse = s88m::exp(-7 * phase) * (1 - s88m::exp(-60 * phase));
     const float surge = 1 + 0.35f * s.surge.step(s.rng, h.dt * 0.7f);
-    s.bed.to((h.held ? 1.f : 0.f) * 2.7f * many * std::sqrt(many) * s88m::exp2(-2.4f * (1 - h.effort)) * surge * (1 - together + together * (0.12f + 1.7f * pulse)), c.n);
+    s.held += ((h.held ? 1.f : 0.f) - s.held) * (1 - s88m::exp(-h.dt / (h.held ? 0.12f : 0.45f)));
+    s.bed.to(s.held * 2.6f * many * std::sqrt(many) * s88m::exp2(-2.4f * (1 - h.effort)) * surge * (1 - together + together * (0.12f + 1.7f * pulse)), c.n);
     const float far = clip(o.damp / 100, 0, 1);
     s.farK = poleK(18000 * s88m::exp2(-3.6f * far), h.sr);
     s.farGain = s88m::exp2(-1.5f * far);
     s.follow = poleK(12, h.sr);
+    s.restL.set(h.scale, h.sr); s.restR.set(h.scale, h.sr);
 }
 void startCrowd(Mem m, const Ctl& c) { Ctl q = c; q.held = true; blockCrowd(m, q); }
 float tickCrowd(Mem m, float pm) {
@@ -353,11 +372,12 @@ float tickCrowd(Mem m, float pm) {
         const float y = tick(s.p[i], in);
         l += y * (1 - 0.75f * s.p[i].pan); r += y * (1 + 0.75f * s.p[i].pan);
     }
+    l = s.restL.run(l); r = s.restR.run(r);
     const float b = s.bed.next() * clip(1 + 0.8f * in, 0, 3);
-    if (b > 1e-5f) {
-        const float nl = s.rng.bi(), nr = s.rng.bi();
-        l += b * (s.bedL[0].band(nl) + 0.55f * s.bedL[1].band(nl) + 0.16f * s.bedL[2].band(nl));
-        r += b * (s.bedR[0].band(nr) + 0.55f * s.bedR[1].band(nr) + 0.16f * s.bedR[2].band(nr));
+    if (b > 1e-5f) { // (pink enough: a crowd's roar falls away over its throats' second resonance)
+        const float nl = s.hushL.low(s.rng.bi(), 0.16f), nr = s.hushR.low(s.rng.bi(), 0.16f);
+        l += b * (s.bedL[0].band(nl) + 0.6f * s.bedL[1].band(nl) + 0.3f * s.bedL[2].band(nl));
+        r += b * (s.bedR[0].band(nr) + 0.6f * s.bedR[1].band(nr) + 0.3f * s.bedR[2].band(nr));
     }
     l = s.farL.low(knee(s.outL.high(l) * s.farGain), s.farK);
     r = s.farR.low(knee(s.outR.high(r) * s.farGain), s.farK);
@@ -374,6 +394,7 @@ struct Answer {
     float heard[EARS], up, down, sens;
     bool said, fed;
     Pole farL, farR;
+    Rest restL, restR;
     NoDc outL, outR;
     float farK, farGain;
 };
@@ -398,11 +419,12 @@ void blockAnswer(Mem m, const Ctl& c) {
         How q = h;
         q.held = true;
         q.effort = clip(h.effort * (0.35f + 0.65f * std::min(1.f, want)), 0, 1);
-        control(s.p[i], q, s.p[i].cents * (6 + 90 * apart), 0.75f * std::min(1.2f, want) * (i ? 0.75f : 1.f));
+        control(s.p[i], q, s.p[i].cents * (6 + 90 * apart), 0.13f * std::min(1.2f, want) * (i ? 0.75f : 1.f));
     }
     s.sens = 0.012f * s88m::exp2(5 * clip(o.dens / 100, 0, 1));
     s.up = poleK(9, h.sr); s.down = poleK(3 * s88m::exp2(-4 * hold), h.sr);
     s.farK = poleK(14000, h.sr); s.farGain = 1;
+    s.restL.set(h.scale, h.sr); s.restR.set(h.scale, h.sr);
 }
 void startAnswer(Mem m, const Ctl& c) { blockAnswer(m, c); }
 float tickAnswer(Mem m, float pm) {
@@ -419,8 +441,8 @@ float tickAnswer(Mem m, float pm) {
         const float y = tick(s.p[i], 0);
         l += y * (1 - 0.7f * s.p[i].pan); r += y * (1 + 0.7f * s.p[i].pan);
     }
-    l = s.farL.low(knee(s.outL.high(l)), s.farK);
-    r = s.farR.low(knee(s.outR.high(r)), s.farK);
+    l = s.farL.low(knee(s.outL.high(s.restL.run(l))), s.farK);
+    r = s.farR.low(knee(s.outR.high(s.restR.run(r))), s.farK);
     float out;
     send(m, l, r, out);
     return out;
