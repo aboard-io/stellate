@@ -464,6 +464,37 @@ void Machine::reset() {
     since = 0;
 }
 
+namespace {
+// the same registers, whatever its number (an immediate may name some)
+bool sameReach(const Ins& x, const Ins& y) {
+    int r[2][16], w[2][16], nr[2], nw[2];
+    blockAccess(x, r[0], nr[0], w[0], nw[0]);
+    blockAccess(y, r[1], nr[1], w[1], nw[1]);
+    return spanOf(x) == spanOf(y) && nr[0] == nr[1] && nw[0] == nw[1] && std::equal(r[0], r[0] + nr[0], r[1]) && std::equal(w[0], w[0] + nw[0], w[1]);
+}
+}
+
+bool Machine::retune(const Prog& p) {
+    if (!live || !pr.ok || p.hash == pr.hash) return live && pr.ok;
+    if (p.hash == refused) return false;
+    refused = p.hash;
+    if (!liveOk(p) || p.rate || pr.rate || p.code.size() != pr.code.size() || p.tables.size() != pr.tables.size()) return false;
+    for (size_t i = 0; i < p.code.size(); ++i) {
+        const Ins &x = pr.code[i], &y = p.code[i];
+        if (x.op != y.op || x.d != y.d || x.a != y.a || x.b != y.b || x.f != y.f) return false;
+        // (an immediate that names registers, as a block's second operand: the same, or it is another patch)
+        if (x.imm != y.imm && !sameReach(x, y)) return false;
+    }
+    for (size_t i = 0; i < p.tables.size(); ++i) if (pr.tables[i].data != p.tables[i].data) return false;
+    std::copy(p.code.begin(), p.code.end(), pr.code.begin());
+    for (int r = 0; r < NK; ++r) if (pr.init[r] != p.init[r]) pr.init[r] = K[r] = p.init[r];
+    pr.hash = p.hash; pr.cost = p.cost;
+    decode();
+    for (Dec& x : dec) x.c[0] = std::numeric_limits<double>::quiet_NaN();
+    fresh = true;
+    return true;
+}
+
 // ---- decoding (docs/STELLATE88.md 49.5). Nothing allocated (bindLive decodes on the audio thread, into the room
 // reserveLive made). What each instruction reads and writes of the scalar registers and the biquads' designs (a
 // biquad's design is resource NK + q) decides what may be hoisted: a scalar instruction of the pure kinds whose result

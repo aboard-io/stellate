@@ -8229,7 +8229,7 @@ Integrated with 49.8 to 49.10 (2026-12-15): `cabinet200` makes three rows (contr
 cream cabinet of two rows with a fold and coloured jacks. On LO-RES a rack module's row counts its knobs and jacks
 in the singular for one.
 
-What bounds a patch is not the instructions (the cabinet's default voice is 240 of 512) but a voice's 192 values: the
+What bounds a patch is not the instructions (the cabinet's default voice is 240 of 512) but a voice's 256 values (192 until 2026-12-22): the
 knobs, constants and block memories (a 245 takes about 38, a 246 about 49, each gate of a 292 7, a 291 15). Two
 complex voices with the 245, the 266, the 285 and the 257 take 169, so the default voice leaves the 246 and the second
 voice of `west-200.spl` out. A voice has 32 filters, and the 296's sixteen bands take half of them.
@@ -10402,7 +10402,7 @@ refused ("NATIVE ON A ONE-SAMPLE LOOP" and so on). A loop with no Z1 is still re
   takes 1 to 16, DESIGN shows as many knobs as the design reads (4 at least), and a USER insert's card shows the knobs
   past 4 under the names its design gives them, four to a row on HI-RES (INSERT SETTING up to 16). Knobs 5 to 16
   start at 50. The engine's InsertSlot keeps 16, ramped as the first four (62.3); songs without them read 50.
-- 192 scalar registers (`NK`; 128 in version 3).
+- 256 scalar registers (`NK`; 128 in version 3).
 - 8 delay lines (4 before), up to 25.6 seconds in all (6.4 before). The first 6.4 seconds are free, as before, and
   each further 0.4 second costs one cycle a sample (`linePrice`).
 - 1024 instructions (256 before), 256 for a LIVE voice (`MAXLIVE`; 512 since 49.7).

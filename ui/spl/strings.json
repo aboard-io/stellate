@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4133,
+ "count": 4157,
  "strings": [
   {
    "id": "001698d357",
@@ -1074,6 +1074,13 @@
    ]
   },
   {
+   "id": "09c03a01d7",
+   "text": "WEST SUITCASE BONGOS: ",
+   "at": [
+    "racks/west-suitcase-bongos:39 say"
+   ]
+  },
+  {
    "id": "09c3fa85b6",
    "text": "Try idiomatic chord progressions for this genre, arpeggios, or sibling voicings — or open the Circle of Fifths.",
    "at": [
@@ -1114,14 +1121,6 @@
    "at": [
     "lessons/space:13 say"
    ]
-  },
-  {
-   "id": "0a1db0d26f",
-   "text": "Thirty modules of a big cabinet: a sequencer, a filter coupler, a fixed filter bank.",
-   "at": [
-    "racks/cabinet-55:10 @about"
-   ],
-   "max": 180
   },
   {
    "id": "0a20ac61f1",
@@ -2379,6 +2378,14 @@
    ]
   },
   {
+   "id": "13b5664dd7",
+   "text": "Two sequencers and two oscillator banks: a lead and the bass under it.",
+   "at": [
+    "racks/cabinet-55-duet:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "13bfebf1a7",
    "text": "Chord down semitone",
    "at": [
@@ -3055,6 +3062,14 @@
    "at": [
     "libraries/ui-editor-docks:43 p_btn(tip)"
    ]
+  },
+  {
+   "id": "195d543245",
+   "text": "Cabinet 55 Duet",
+   "at": [
+    "racks/cabinet-55-duet:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "19639d1981",
@@ -4987,7 +5002,7 @@
    "id": "291a64ba12",
    "text": "WEST SUITCASE: ",
    "at": [
-    "racks/west-suitcase:63 say"
+    "racks/west-suitcase:56 say"
    ]
   },
   {
@@ -5704,6 +5719,13 @@
    "at": [
     "libraries/ui-modals-d:207 p_menu(tip)",
     "libraries/ui-tl-head:147 p_menu(tip)"
+   ]
+  },
+  {
+   "id": "2ed3cf344d",
+   "text": "CABINET 35 CHOIR: ",
+   "at": [
+    "racks/cabinet-35-choir:39 say"
    ]
   },
   {
@@ -7110,6 +7132,14 @@
    ]
   },
   {
+   "id": "39416da727",
+   "text": "West Suitcase Tides",
+   "at": [
+    "racks/west-suitcase-tides:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "394ba8a556",
    "text": "A multiple: one signal to four jacks, to send a gate or a pitch to several modules. Jacks: IN; OUT 1 to OUT 4.",
    "at": [
@@ -8042,6 +8072,14 @@
    ]
   },
   {
+   "id": "419c62ede5",
+   "text": "Three sawtooths that swell open: the ladder follows a slow envelope.",
+   "at": [
+    "racks/cabinet-35-brass:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "419d914358",
    "text": "Tape deck",
    "at": [
@@ -8258,6 +8296,14 @@
    "at": [
     "libraries/ui-modals-b:218 p_btn(tip)"
    ]
+  },
+  {
+   "id": "43a0b3568e",
+   "text": "Cabinet 35 Brass",
+   "at": [
+    "racks/cabinet-35-brass:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "43a7c06cc9",
@@ -8676,6 +8722,14 @@
    "at": [
     "studios/west-200:80 step(ask)"
    ]
+  },
+  {
+   "id": "47247bd2de",
+   "text": "A slow envelope, a wandering voltage and a fold that rises and falls.",
+   "at": [
+    "racks/west-suitcase-tides:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "476844e215",
@@ -10061,6 +10115,13 @@
    ]
   },
   {
+   "id": "5355810194",
+   "text": "CABINET 15 WIND: ",
+   "at": [
+    "racks/cabinet-15-wind:36 say"
+   ]
+  },
+  {
    "id": "5356d18758",
    "text": "Doors Out",
    "at": [
@@ -11320,6 +11381,13 @@
    ]
   },
   {
+   "id": "5e3d84bb32",
+   "text": "WEST SUITCASE TIDES: ",
+   "at": [
+    "racks/west-suitcase-tides:36 say"
+   ]
+  },
+  {
    "id": "5e3ec0f288",
    "text": "Write your own piece",
    "at": [
@@ -11452,14 +11520,6 @@
    ]
   },
   {
-   "id": "5f9512ddef",
-   "text": "The suitcase instrument whole, played from its touch keys with its springs.",
-   "at": [
-    "racks/west-suitcase:10 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "5fa78d2582",
    "text": "Modulate down a fifth",
    "at": [
@@ -11486,6 +11546,14 @@
    "at": [
     "libraries/ui-tl-top:45 p_btn(tip)"
    ]
+  },
+  {
+   "id": "5fd5d7bd9b",
+   "text": "West Cabinet Arcs",
+   "at": [
+    "racks/west-cabinet-arcs:7 @title"
+   ],
+   "max": 40
   },
   {
    "id": "5fdf865cae",
@@ -11604,6 +11672,13 @@
    ]
   },
   {
+   "id": "6105a00e4e",
+   "text": "CABINET 35 BRASS: ",
+   "at": [
+    "racks/cabinet-35-brass:37 say"
+   ]
+  },
+  {
    "id": "6117fffa22",
    "text": "SOUND STAGE · {state.cue}",
    "at": [
@@ -11714,6 +11789,14 @@
    "at": [
     "libraries/ui-modals-d:74 p_btn(tip)"
    ]
+  },
+  {
+   "id": "61f99ec952",
+   "text": "Noise through a whistling filter: wind with a note in it.",
+   "at": [
+    "racks/cabinet-15-wind:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "61ffed5c8c",
@@ -12685,6 +12768,14 @@
    ]
   },
   {
+   "id": "6968ef4ebd",
+   "text": "West Suitcase Bongos",
+   "at": [
+    "racks/west-suitcase-bongos:6 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "699ee697bc",
    "text": "How far the wind rises and falls",
    "at": [
@@ -12819,6 +12910,14 @@
    "at": [
     "courses/bass:69 task(text)"
    ]
+  },
+  {
+   "id": "6aa99dd696",
+   "text": "Short strikes through a low pass gate, pitched by chance.",
+   "at": [
+    "racks/west-suitcase-bongos:7 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6acab4e961",
@@ -13126,6 +13225,14 @@
    "at": [
     "lessons/acid:40 say"
    ]
+  },
+  {
+   "id": "6cd7ad9cb9",
+   "text": "Cabinet 15 Wind",
+   "at": [
+    "racks/cabinet-15-wind:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6cf4cfc02d",
@@ -13448,6 +13555,14 @@
    "at": [
     "courses/drums:52 card(text)"
    ]
+  },
+  {
+   "id": "6f6c2244ad",
+   "text": "The arbitrary function generator drawing a melody, its curves and its times.",
+   "at": [
+    "racks/west-cabinet-arcs:8 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6f815d2132",
@@ -14718,16 +14833,24 @@
    "id": "7a1e02b157",
    "text": " cycles",
    "at": [
+    "racks/cabinet-15-bass:31 say",
+    "racks/cabinet-15-wind:36 say",
+    "racks/cabinet-35-brass:37 say",
+    "racks/cabinet-35-choir:39 say",
     "racks/cabinet-55-bass:34 say",
     "racks/cabinet-55-bell:37 say",
     "racks/cabinet-55-burble:36 say",
     "racks/cabinet-55-drone:42 say",
+    "racks/cabinet-55-duet:47 say",
     "racks/cabinet-55-sequence:48 say",
     "racks/cabinet-55-sync:44 say",
+    "racks/west-cabinet-arcs:49 say",
     "racks/west-cabinet-bell:41 say",
     "racks/west-cabinet-bongos:49 say",
     "racks/west-cabinet-drift:50 say",
-    "racks/west-cabinet-vocoder:46 say"
+    "racks/west-cabinet-vocoder:46 say",
+    "racks/west-suitcase-bongos:39 say",
+    "racks/west-suitcase-tides:36 say"
    ]
   },
   {
@@ -16494,7 +16617,7 @@
     "racks/west-cabinet-drift:50 say",
     "racks/west-cabinet-vocoder:46 say",
     "racks/west-cabinet:68 say",
-    "racks/west-suitcase:63 say"
+    "racks/west-suitcase:56 say"
    ]
   },
   {
@@ -17196,6 +17319,13 @@
     "pictures/80-rally:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "90a8d1ddad",
+   "text": "CABINET 15 BASS: ",
+   "at": [
+    "racks/cabinet-15-bass:31 say"
+   ]
   },
   {
    "id": "90cc018084",
@@ -19680,6 +19810,14 @@
    "max": 140
   },
   {
+   "id": "a57016b25c",
+   "text": "Forty modules: two banks of oscillators, two sequencers, a fixed filter bank.",
+   "at": [
+    "racks/cabinet-55:10 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a57223caa0",
    "text": "Select KEYS. This track will play the harpsichord.",
    "at": [
@@ -19737,7 +19875,7 @@
     "racks/west-208:54 say",
     "racks/west-cabinet:68 say",
     "racks/west-coast:33 say",
-    "racks/west-suitcase:63 say"
+    "racks/west-suitcase:56 say"
    ]
   },
   {
@@ -22788,7 +22926,7 @@
     "racks/west-208:54 say",
     "racks/west-cabinet:68 say",
     "racks/west-coast:33 say",
-    "racks/west-suitcase:63 say"
+    "racks/west-suitcase:56 say"
    ]
   },
   {
@@ -22889,6 +23027,13 @@
    "text": "THE HATS' SHAPE",
    "at": [
     "courses/drums:65 phase(title)"
+   ]
+  },
+  {
+   "id": "c082725c72",
+   "text": "WEST CABINET ARCS: ",
+   "at": [
+    "racks/west-cabinet-arcs:49 say"
    ]
   },
   {
@@ -23855,6 +24000,14 @@
    "at": [
     "studios/pocket-canvas:51 panel_col(title)"
    ]
+  },
+  {
+   "id": "c93f97ee9b",
+   "text": "Cabinet 15 Bass",
+   "at": [
+    "racks/cabinet-15-bass:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c95c5cf871",
@@ -25503,6 +25656,14 @@
    "max": 180
   },
   {
+   "id": "d5cc34b028",
+   "text": "A held chord tone through fixed bands, wavering slowly.",
+   "at": [
+    "racks/cabinet-35-choir:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d5d8448090",
    "text": "Your own",
    "at": [
@@ -26711,6 +26872,14 @@
    "at": [
     "tutorials/rock:132 map:touch"
    ]
+  },
+  {
+   "id": "df3f23c980",
+   "text": "Cabinet 35 Choir",
+   "at": [
+    "racks/cabinet-35-choir:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "df45c74527",
@@ -27987,6 +28156,14 @@
    ]
   },
   {
+   "id": "eb6f2e43ee",
+   "text": "Two square waves into a ladder near singing: a bass that quacks.",
+   "at": [
+    "racks/cabinet-15-bass:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "eb7dc58621",
    "text": "Audition ",
    "at": [
@@ -28076,6 +28253,13 @@
    "text": "Tap the start of each bar. Keep tapping through the gaps.",
    "at": [
     "libraries/genre-room:449 step(recap)"
+   ]
+  },
+  {
+   "id": "ec36a803c9",
+   "text": "CABINET 55 DUET: ",
+   "at": [
+    "racks/cabinet-55-duet:47 say"
    ]
   },
   {
@@ -29122,6 +29306,14 @@
    "at": [
     "lessons/echo:27 say"
    ]
+  },
+  {
+   "id": "f54f52a27c",
+   "text": "The suitcase instrument whole: nine panels, played from its touch keys.",
+   "at": [
+    "racks/west-suitcase:10 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f55130e922",

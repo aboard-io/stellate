@@ -6,7 +6,7 @@
 (function () {
 'use strict';
 const Host = window.S88Host;
-const M = window.S88, A = window.S88App, U = window.S88State.U, C = window.S88C, O = window.S88Ops, E = window.S88Edits, MC = window.S88Micro, PX = window.S88Pix, NOTE = window.S88Note, D = window.S88D, L = window.S88L;
+const M = window.S88, A = window.S88App, U = window.S88State.U, C = window.S88C, O = window.S88Ops, E = window.S88Edits, MC = window.S88Micro, PX = window.S88Pix, R88 = window.S88Racks, NOTE = window.S88Note, D = window.S88D, L = window.S88L;
 const clamp = Host.clamp;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 
@@ -61,19 +61,7 @@ A.designEntry = (g, name, about, tool) => {
     if (!r.ok) e.error = r.error;
     return e;
   }
-  if (tool === 'VOICE') { // a wave (section 49, VOICE DESIGN): its DSP-88 program kept as `wave`, to print it; no insert's
-    // program (code empty: an insert pointed at it plays dry), and no machine block (the core prints it)
-    const r = MC.compile(g, name), knobs = (g.knobs || VOICE_KNOBS).slice(0, 4);
-    /** @type {MicroProg} */
-    const e = { mc: MC.VERSION, name: String(name).toUpperCase().slice(0, 24), knobs, tool, graph: g, cost: r.cost, lines: [], init: [], code: [],
-      defaults: (g.defaults || [0, 50, 50, 50]).slice(0, 4) };
-    if (r.prog) e.wave = { mc: r.prog.mc, name: e.name, lines: r.prog.lines, init: r.prog.init, code: r.prog.code };
-    if (about) e.about = about;
-    const err = !r.ok ? r.error : r.prog && r.prog.natives && r.prog.natives.length ? 'A VOICE CALLS NO MACHINE BLOCK' : '';
-    if (err) { e.error = err; e.cost = 0; delete e.wave; }
-    else if (e.wave) e.gain = +MC.voiceGain(e.wave, MC.readsShape(g), e.defaults.slice(1)).toPrecision(6); // (52, LIVE: played as loud as the print)
-    return e;
-  }
+  if (tool === 'VOICE') return R88.entry(g, name, about); // a wave (section 49, VOICE DESIGN)
   if (tool && tool !== 'MUSIC EFFECT') { // a picture design (43.20): its pixel program beside the graph; no DSP program (code empty: an insert pointed at it plays dry)
     const r = PX.compile(g, name, tool === 'WIPE' ? 'WIPE' : undefined);
     /** @type {MicroProg} */
@@ -163,14 +151,7 @@ const reprint = (/** @type {Song} */ s, /** @type {number} */ i, /** @type {Micr
 };
 const nodeOf = (/** @type {MicroGraph | null} */ g, /** @type {string} */ id) => g ? g.nodes.find(n => n.id === id) || null : null;
 const NODE_ID = /^[A-Za-z0-9_.]{1,24}$/;
-// {hz: "FM", depth: "LEVEL"}: names by what they name (scripts from before maps wrote "hz=FM,depth=LEVEL")
-const namedPairs = (/** @type {unknown} */ spec) => /** @type {[string, string][]} */ (spec && typeof spec === 'object' ? Object.entries(spec).map(([k, v]) => [k, String(v ?? '').trim()])
-  : String(spec || '').split(',').map(p => { const [k, v] = p.split('='); return [k.trim(), (v || '').trim()]; }));
-// a node's sockets or settings named on its module's faceplate (those the node has; a name 10 long)
-const faceNames = (/** @type {unknown} */ spec, /** @type {string[]} */ have) => { /** @type {Record<string, string>} */ const o = {};
-  for (const [k, v] of namedPairs(spec)) { if (k && have.includes(k)) o[k] = String(v || k).toUpperCase().slice(0, 10); }
-  return Object.keys(o).length ? o : null; };
-const newId = (/** @type {MicroGraph} */ g, /** @type {string} */ type) => { const base = type.toLowerCase().replace(/[^a-z]/g, '') || 'n'; let k = 1; while (g.nodes.some(n => n.id === base + k)) ++k; return base + k; };
+const newId = R88.newId;
 
 /** @param {CommandCtx} c @param {CommandArgs} a */
 function patchIssue(c,a) {
@@ -277,8 +258,7 @@ const mangleNew = (/** @type {boolean} */ makes) => /** @type {MicroGraph} */ ({
 const MANGLE_FACTORY = /** @type {Record<string, { graph: MicroGraph, about: string, defaults: number[], spl?: string }>} */ (Object.assign({}, NOTE.OWN, NOTE.PORTS)); // (the seven patched, then the five written in SPL that the machine plays: 55)
 const MANGLE_OWN = Object.keys(MANGLE_FACTORY);
 /** a new voice: the phase into a SINE, to start from */
-const voiceNew = () => /** @type {MicroGraph} */ ({ knobs: VOICE_KNOBS.slice(), defaults: [0, 50, 50, 50], nodes: [{ id: 'in', type: 'IN', x: 30, y: 150 }, { id: 's', type: 'SINE', x: 250, y: 150 }, { id: 'out', type: 'OUT', x: 480, y: 150 }],
-  wires: [{ from: 'in', out: 'L', to: 's', in: 'in' }, { from: 's', out: 'out', to: 'out', in: 'L' }] });
+const voiceNew = R88.blank;
 const VOICE_OWN = Object.keys(MC.VOICES);
 A.DESIGN_MANGLE_OWN = MANGLE_OWN;
 /** Normalize verified DSP programs the same way on Run and Apply.
@@ -586,22 +566,14 @@ C.defs('design', [
     when: (c, a) => okPatch(c) && Object.hasOwn(NT(c),a.type) && a.type !== 'IN' && a.type !== 'OUT' && a.type !== 'MAKE' && (a.id == null || (NODE_ID.test(String(a.id)) && !nodeOf(patchOf(c), String(a.id)))),
     whyNot: (c, a) => !okProg(c) ? 'No design' : !okPatch(c) ? NO_PATCH : a.id != null && !NODE_ID.test(String(a.id)) ? 'Letters, digits, a dot' : a.id != null && NT(c)[a.type] ? a.id + ' exists' : 'No such node', tip: (c, a) => NT(c)[a.type] ? 'Add ' + a.type : 'Add node',
     gen: (c, r) => ({ type: nodeTypesOf()[rnd(r, nodeTypesOf().length)], x: 20 + rnd(r, 500), y: 20 + rnd(r, 300) }),
-    run: (c, a) => editGraph(c, g => { const id = a.id != null ? String(a.id) : newId(g, a.type), T = NT(c)[a.type];
-      /** @type {MicroNode} */ const n = Object.assign({ id, type: a.type, x: a.x != null ? a.x : 200 + (g.nodes.length % 5) * 20, y: a.y != null ? a.y : 60 + (g.nodes.length % 7) * 30, p: {} }, a.type === 'EXPR' ? { f: 'A' } : {});
-      if (a.mod) n.mod = String(a.mod).toUpperCase().slice(0, 16);
-      if (a.face && /^[a-z]{0,8}(:[a-z]{1,8})?$/.test(String(a.face))) n.face = String(a.face);
-      if ((a.row | 0) > 0) n.row = Math.min(32, a.row | 0); // (the cabinet's row its module is on, after the first: racks.spl's row)
-      const ji = faceNames(a.ins, T.ins.map(q => String(q[0]))), jo = faceNames(a.outs, T.outs.map(q => String(q[0]))), kn = faceNames(a.knobs, (T.params || []).map(q => String(q[0])));
-      if (ji) n.jin = ji; if (jo) n.jout = jo; if (kn) n.knobs = kn;
-      g.nodes.push(n); c.U.design.sel = id; }) },
+    run: (c, a) => editGraph(c, g => { c.U.design.sel = R88.add(g, NT(c), a).id; }) },
   // (THE RACKS' colourways, 49.12) a look the rack may wear, declared by its SPL (racks.spl's style): NAME, the STYLE
   // it belongs to (east, west) and VALUE {plate: "#111", ink: "#fff", knob: "silver"}: its colours and its knob and jack kinds.
   // Kept with the rack (g.looks); the first is worn until design.rackLook picks another
   { id: 'design.look', args: { name: 'str', style: 'str', value: 'obj|str', wear: 'bool?' }, label: 'COLOURWAY', noIcon: 'script declaration', tip: 'Declare a colourway the rack can wear',
     when: (c, a) => okPatch(c) && /^[A-Z0-9 ]{1,12}$/.test(String(a.name || '').toUpperCase()) && /^[a-z]{1,8}$/.test(String(a.style || '')), whyNot: c => okPatch(c) ? 'A name of 12 letters and a style' : NO_PATCH,
     gen: () => ({ name: 'GREY', style: 'east', value: { plate: '#333', ink: '#fff' } }),
-    run: (c, a) => editGraph(c, g => { const look = A.rackLookParse(a.value), name = String(a.name).toUpperCase();
-      g.looks = (g.looks || []).filter(l => l.name !== name).concat([Object.assign(look, { name, style: String(a.style) })]).slice(-8); if (a.wear) g.look = name; }) },
+    run: (c, a) => editGraph(c, g => R88.addLook(g, a)) },
   { id: 'design.addMenu', args: { open: 'fn?' }, label: 'ADD NODE', icon: 'plus', when: okPatch, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Add node', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'design.select', args: { id: 'str' }, label: 'NODE', icon: 'hand', when: (c, a) => !a.id || okNode(c, a), tip: 'Select node', gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id } : null; },
     run: (c, a) => { U.design.sel = String(a.id || ''); } },
@@ -625,7 +597,7 @@ C.defs('design', [
     run: (c, a) => L.api('deletePreset', 'blocks', String(a.name)).then(() => L.refreshUser('blocks')).then(() => { Host.say('Deleted the block ' + a.name); }) },
   { id: 'design.removeNode', args: { id: 'str' }, label: 'REMOVE NODE', icon: 'trash', when: (c, a) => okNode(c, a) && !/^(IN|OUT|MAKE)$/.test((nodeOf(patchOf(c), a.id) || { type: '' }).type), whyNot: () => 'IN and OUT stay', tip: 'Remove node',
     gen: (c, r) => { const n = someNode(c, r, m => m.type !== 'IN' && m.type !== 'OUT' && m.type !== 'MAKE'); return n ? { id: n.id } : null; },
-    run: (c, a) => editGraph(c, g => { g.nodes = g.nodes.filter(n => n.id !== a.id); g.wires = g.wires.filter(w => w.from !== a.id && w.to !== a.id); if (c.U.design.sel === a.id) c.U.design.sel = ''; }) },
+    run: (c, a) => editGraph(c, g => { R88.remove(g, a.id); if (c.U.design.sel === a.id) c.U.design.sel = ''; }) },
   // EXPR (roadmap 5): the formula a node stands for, written in SPL's expressions (S88Micro.formula)
   { id: 'design.formula', args: { id: 'str' }, label: 'FORMULA', icon: 'shText', when: (c, a) => okNode(c, a) && (nodeOf(patchOf(c), a.id) || { type: '' }).type === 'EXPR', whyNot: () => 'Pick a FORMULA node',
     tip: 'Edit formula',
@@ -639,18 +611,14 @@ C.defs('design', [
     tip: (c, a) => a.id + ' ' + a.name,
     get: (c, a) => { const n = nodeOf(patchOf(c), a.id), q = n && NT(c)[n.type].params.find(x => x[0] === a.name); return n && n.p && n.p[a.name] != null ? n.p[a.name] : q ? q[1] : 0; },
     gen: (c, r) => { const n = someNode(c, r, m => NT(c)[m.type].params.length > 0); if (!n) return null; const qs = NT(c)[n.type].params, q = qs[rnd(r, qs.length)]; return { id: n.id, name: q[0], value: q[2] + r() * (q[3] - q[2]) }; },
-    run: (c, a) => editGraph(c, g => { const n = nodeOf(g, a.id), q = n && NT(c)[n.type].params.find(x => x[0] === a.name); if (n && q) {
-      const value=n.slider ? clamp(Math.round(a.value),n.slider[1],n.slider[2]) : clamp(+a.value,q[2],q[3]);
-      n.p={...n.p,[a.name]:value};
-    } }) },
+    run: (c, a) => editGraph(c, g => R88.param(g, NT(c), a)) },
   { id: 'design.wire', args: { from: 'str', out: 'int', to: 'str', in: 'int' }, label: 'CABLE', icon: 'link', tip: 'Plug cable',
     when: (c, a) => { const g = patchOf(c), f = nodeOf(g, a.from), t = nodeOf(g, a.to); return !!f && !!t && a.from !== a.to && a.out >= 0 && a.out < NT(c)[f.type].outs.length && a.in >= 0 && a.in < NT(c)[t.type].ins.length; },
     gen: (c, r) => { const f = someNode(c, r, n => NT(c)[n.type].outs.length > 0), t = someNode(c, r, n => NT(c)[n.type].ins.length > 0); return f && t && f !== t ? { from: f.id, out: rnd(r, NT(c)[f.type].outs.length), to: t.id, in: rnd(r, NT(c)[t.type].ins.length) } : null; },
-    run: (c, a) => editGraph(c, g => { const t = /** @type {MicroNode} */ (nodeOf(g, a.to)), inName = NT(c)[t.type].ins[a.in][0], f = /** @type {MicroNode} */ (nodeOf(g, a.from)), outName = NT(c)[f.type].outs[a.out][0];
-      g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === inName))); g.wires.push({ from: a.from, out: outName, to: a.to, in: inName }); c.U.design.wire = null; }) },
+    run: (c, a) => editGraph(c, g => { R88.wire(g, NT(c), a); c.U.design.wire = null; }) },
   { id: 'design.unwire', args: { to: 'str', in: 'int' }, label: 'UNPLUG', icon: 'del', when: (c, a) => { const g = patchOf(c), t = nodeOf(g, a.to); return !!t && !!g && g.wires.some(w => w.to === a.to && (w.in === a.in || w.in === (NT(c)[t.type].ins[a.in] || [])[0])); },
     tip: 'Unplug', gen: (c, r) => { const g = patchOf(c); if (!g || !g.wires.length) return null; const w = g.wires[rnd(r, g.wires.length)], t = nodeOf(g, w.to); return t ? { to: w.to, in: typeof w.in === 'number' ? w.in : NT(c)[t.type].ins.findIndex(q => q[0] === w.in) } : null; },
-    run: (c, a) => editGraph(c, g => { const t = nodeOf(g, a.to), nm = t ? (NT(c)[t.type].ins[a.in] || [])[0] : ''; g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === nm))); }) },
+    run: (c, a) => editGraph(c, g => R88.unwire(g, NT(c), a)) },
   // Display metadata lives beside the graph. Changing it never recompiles the signal or prints a table.
   { id: 'design.control', args: { k: 'int', start: 'int?', label: 'str', group: 'str?', scale: 'str?', low: 'num?', high: 'num?', unit: 'str?', tip: 'str?' },
     label: 'PANEL CONTROL', noIcon: 'script declaration', tip: 'Describe a knob on the playing surface',
@@ -728,68 +696,10 @@ C.defs('design', [
 // sockets its nodes name, `jin` and `jout`, and any socket a cable from another module reaches) and knobs (the settings
 // they name, `knobs`), and the cables between modules. A view draws it; what it changes goes through design.wire,
 // design.unwire and design.param, by the node and socket each jack and knob stands for.
-/** @typedef {{ name: string, dir: 'in' | 'out', node: string, port: number, kind: string, wired: boolean }} RackJack */
-/** @typedef {{ name: string, node: string, param: string, value: number, min: number, max: number, def: number }} RackKnob */
-/** @typedef {{ name: string, nodes: string[], jacks: RackJack[], knobs: RackKnob[], face?: string, row?: number }} RackModule */
-/** @typedef {{ from: RackJack, to: RackJack, a: string, b: string, kind: string }} RackCable */
-/** @type {(g: MicroGraph | null | undefined, tool?: string) => { modules: RackModule[], cables: RackCable[] }} */
-A.rackOf = (g, tool = toolNow()) => {
-  /** @type {RackModule[]} */ const modules = []; /** @type {RackCable[]} */ const cables = [];
-  if (!g) return { modules, cables };
-  const NTs = kitOf(tool).NODES, voice = tool === 'VOICE', at = /** @type {Map<string, RackModule>} */ (new Map()), by = new Map(g.nodes.map(n => [n.id, n]));
-  const up = (/** @type {unknown} */ x) => String(x).toUpperCase();
-  const nameOf = (/** @type {MicroNode} */ n) => n.mod || (n.type === 'IN' ? (voice ? 'KEYS' : 'IN') : n.type === 'OUT' ? 'OUT' : up(n.id));
-  const modOf = (/** @type {MicroNode} */ n) => { const nm = nameOf(n); let m = modules.find(x => x.name === nm); if (!m) { m = { name: nm, nodes: [], jacks: [], knobs: [] }; modules.push(m); } at.set(n.id, m); return m; };
-  /** a module's jack for a node's socket: the one there, or made (named as the socket, or as the faceplate names it) */
-  const jack = (/** @type {MicroNode} */ n, /** @type {'in' | 'out'} */ dir, /** @type {number} */ port, as = '') => {
-    const m = /** @type {RackModule} */ (at.get(n.id)), have = m.jacks.find(j => j.node === n.id && j.dir === dir && j.port === port); if (have) return have;
-    const T = NTs[n.type], q = (dir === 'in' ? T.ins : T.outs)[port]; let name = as || (voice && n.type === 'IN' && port === 0 ? 'PHASE' : up(q[0])), k = 1;
-    const base = name; while (m.jacks.some(j => j.name === name && j.dir === dir)) name = base + ' ' + (++k);
-    /** @type {RackJack} */ const j = { name, dir, node: n.id, port, kind: String(q[1]), wired: false }; m.jacks.push(j); return j;
-  };
-  for (const n of g.nodes) {
-    const T = NTs[n.type]; if (!T) continue;
-    const m = modOf(n), own = !n.mod; m.nodes.push(n.id); if (n.face && !m.face) m.face = n.face; if (n.row && m.row == null) m.row = n.row;
-    T.ins.forEach((q, i) => { const as = n.jin && n.jin[String(q[0])]; if (as || (own && !(voice && n.type === 'OUT' && i > 0))) jack(n, 'in', i, as || ''); });
-    T.outs.forEach((q, i) => { const as = n.jout && n.jout[String(q[0])]; if (as || (own && !(voice && n.type === 'IN' && i > 0))) jack(n, 'out', i, as || ''); });
-    for (const q of T.params || []) { const as = n.knobs && n.knobs[String(q[0])]; if (as || (own && n.type !== 'IN' && n.type !== 'OUT'))
-      m.knobs.push({ name: as || up(q[0]), node: n.id, param: String(q[0]), value: n.p && n.p[q[0]] != null ? +n.p[q[0]] : +q[1], min: +q[2], max: +q[3], def: +q[1] }); }
-  }
-  for (const w of g.wires) {
-    const a = by.get(w.from), b = by.get(w.to); if (!a || !b || !NTs[a.type] || !NTs[b.type]) continue;
-    const oi = typeof w.out === 'number' ? w.out : NTs[a.type].outs.findIndex(q => q[0] === w.out), ii = typeof w.in === 'number' ? w.in : NTs[b.type].ins.findIndex(q => q[0] === w.in);
-    if (oi < 0 || ii < 0) continue;
-    const ma = /** @type {RackModule} */ (at.get(a.id)), mb = /** @type {RackModule} */ (at.get(b.id));
-    if (ma === mb) { const j = mb.jacks.find(x => x.node === b.id && x.dir === 'in' && x.port === ii); if (j) j.wired = true; continue; } // (a cable inside the module: behind the faceplate)
-    // (between two modules' nodes neither of whose faceplates names that socket: behind the panels, as the 962 reads its
-    // 960 or a 921B its driver's DRIFT, so not a jack and not a cable)
-    if (a.mod && b.mod && !(a.jout && a.jout[String(NTs[a.type].outs[oi][0])]) && !(b.jin && b.jin[String(NTs[b.type].ins[ii][0])])) continue;
-    const from = jack(a, 'out', oi), to = jack(b, 'in', ii); from.wired = to.wired = true;
-    cables.push({ from, to, a: ma.name, b: mb.name, kind: from.kind });
-  }
-  const o = modules.findIndex(m => m.name === 'OUT' && m.nodes.some(id => (by.get(id) || { type: '' }).type === 'OUT')); if (o >= 0) modules.push(modules.splice(o, 1)[0]); // (OUT at the end of the rails)
-  return { modules, cables };
-};
-// THE RACKS' colourways (49.12): a look a rack wears, as its SPL declared it (racks.spl's style: design.look), each
-// one of LOOK_KEYS; a colour as #rgb or #rrggbb, KNOB silver (a silver cap on a black skirt, a chicken-head
-// pointer for a switch), caps (a coloured cap by the knob's job) or plain, JACK ring (quarter-inch, silver) or banana
-// (coloured by the signal: CV, PULSE, small black AUDIO)
-const LOOK_KEYS = ['plate', 'ink', 'head', 'rail', 'knob', 'skirt', 'cap', 'pointer', 'jack', 'ring', 'out', 'outInk', 'pitch', 'timbre', 'time', 'level', 'cv', 'pulse', 'audio'];
-/** @type {(spec: unknown) => Record<string, string>} */
-A.rackLookParse = spec => { /** @type {Record<string, string>} */ const o = {};
-  for (const [k, v] of namedPairs(spec)) { if (!LOOK_KEYS.includes(k) || !v) continue;
-    if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v) || /^[a-z]{1,8}$/.test(v)) o[k] = v.toLowerCase(); }
-  return o; };
-// (a rack that declares none: its style's first look, as racks.spl declares it)
-const LOOK_BASE = /** @type {Record<string, Record<string, string>>} */ ({
-  east: { name: 'BLACK', style: 'east', plate: '#141518', ink: '#f2f1ea', head: '#1d1f23', rail: '#8d9096', knob: 'silver', skirt: '#050505', cap: '#c9ccd2', pointer: '#ffffff', jack: 'ring', ring: '#b9bcc2', out: '#2b2d32', outInk: '#f2f1ea' },
-  west: { name: 'CREAM', style: 'west', plate: '#ece3c9', ink: '#1c2d6b', head: '#e1d5b3', rail: '#8d9096', knob: 'caps', skirt: '#1a1a1a', cap: '#f4f2ea', pointer: '#111111', jack: 'banana', ring: '#d8d2c0', out: '#d9ccaa', outInk: '#1c2d6b', pitch: '#2c5ad0', timbre: '#cf3326', time: '#eea21b', level: '#f4f2ea', cv: '#2c5ad0', pulse: '#d42a20', audio: '#141414' },
-});
-/** the look a rack wears for a module's STYLE: the one picked (g.look) if it is of that style, else the style's first
- * @type {(g: MicroGraph | null | undefined, style?: string) => Record<string, string>} */
-A.rackLook = (g, style) => { const ls = (g && g.looks) || [], st = style || (ls[0] && ls[0].style) || '';
-  const mine = ls.filter(l => !st || l.style === st), pick = mine.find(l => l.name === (g && g.look)) || mine[0];
-  return pick || LOOK_BASE[st] || { name: '', style: st }; };
+/** @typedef {import('../core/racks.js').RackModule} RackModule */
+A.rackOf = (g, tool = toolNow()) => R88.rackOf(g, kitOf(tool).NODES, tool === 'VOICE');
+A.rackLookParse = R88.lookParse;
+A.rackLook = R88.lookOf;
 /** the rack read aloud, a line a cable: "VCO 1 SAW INTO MIXER IN 1" @type {(g: MicroGraph | null | undefined, tool?: string) => string[]} */
 A.rackSay = (g, tool) => A.rackOf(g, tool).cables.map(c => c.a + ' ' + c.from.name + ' INTO ' + c.b + ' ' + c.to.name);
 /** @param {MicroGraph} g @param {string} name @param {boolean} wipe */

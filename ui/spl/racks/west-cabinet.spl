@@ -1,10 +1,10 @@
-# WEST CABINET: a full cabinet of the cream panels, twenty of them, patched as a voice that plays by itself. One key
+# WEST CABINET: a full cabinet of the cream panels, thirty-one of them, patched as a voice that plays by itself. One key
 # held and the cabinet makes the music. The first 281 cycles five times a second: its peak moves the 245 on a stage
 # and strikes the first 292, so the first complex oscillator plays row A's tune with row B's fold, the 266 wandering
 # in its FM and the 285 clanging it a few Hz. The second complex oscillator, an octave down, plays row C as a bass
 # struck on stages 1 and 3, the 257 adding their two gates. The 207 mixes them and the 277 repeats them. The rest (the
 # 246, the second 281, both 258s, the second 292, the 291, the 296, the 280, the touch keys) waits for cables: a
-# voice holds 192 values, and these two voices take 169 of them.
+# voice holds 256 values, and these two voices take most of them.
 # Run from an empty machine: node tools/spl.js ui/spl/racks/west-cabinet.spl
 # @icon studioWest
 # @title West Cabinet

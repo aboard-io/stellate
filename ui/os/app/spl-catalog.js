@@ -505,12 +505,17 @@ window.S88App.splFiles = {
     "acid-box",
     "acid-pair",
     "cabinet-15",
+    "cabinet-15-bass",
+    "cabinet-15-wind",
     "cabinet-35",
+    "cabinet-35-brass",
+    "cabinet-35-choir",
     "cabinet-55",
     "cabinet-55-bass",
     "cabinet-55-bell",
     "cabinet-55-burble",
     "cabinet-55-drone",
+    "cabinet-55-duet",
     "cabinet-55-sequence",
     "cabinet-55-sync",
     "dnb-rig",
@@ -520,12 +525,15 @@ window.S88App.splFiles = {
     "west-200",
     "west-208",
     "west-cabinet",
+    "west-cabinet-arcs",
     "west-cabinet-bell",
     "west-cabinet-bongos",
     "west-cabinet-drift",
     "west-cabinet-vocoder",
     "west-coast",
-    "west-suitcase"
+    "west-suitcase",
+    "west-suitcase-bongos",
+    "west-suitcase-tides"
   ],
   "pictures": [
     "80-cassette",
@@ -2690,10 +2698,30 @@ window.S88App.splMetadata = {
     "title": "Acid pair",
     "about": "Two saws through two diode filters, each with its own knobs: a line and its answer."
   },
+  "racks/cabinet-15-bass": {
+    "icon": "T_OSC",
+    "title": "Cabinet 15 Bass",
+    "about": "Two square waves into a ladder near singing: a bass that quacks."
+  },
+  "racks/cabinet-15-wind": {
+    "icon": "T_OSC",
+    "title": "Cabinet 15 Wind",
+    "about": "Noise through a whistling filter: wind with a note in it."
+  },
   "racks/cabinet-15": {
     "icon": "T_OSC",
     "title": "Cabinet 15",
     "about": "The small cabinet: three oscillators, the ladder, two envelopes, one amplifier."
+  },
+  "racks/cabinet-35-brass": {
+    "icon": "T_OSC",
+    "title": "Cabinet 35 Brass",
+    "about": "Three sawtooths that swell open: the ladder follows a slow envelope."
+  },
+  "racks/cabinet-35-choir": {
+    "icon": "T_OSC",
+    "title": "Cabinet 35 Choir",
+    "about": "A held chord tone through fixed bands, wavering slowly."
   },
   "racks/cabinet-35": {
     "icon": "T_OSC",
@@ -2720,6 +2748,11 @@ window.S88App.splMetadata = {
     "title": "Cabinet 55 Drone",
     "about": "A slow drone of three oscillators and noise through the fixed filter bank."
   },
+  "racks/cabinet-55-duet": {
+    "icon": "T_OSC",
+    "title": "Cabinet 55 Duet",
+    "about": "Two sequencers and two oscillator banks: a lead and the bass under it."
+  },
   "racks/cabinet-55-sequence": {
     "icon": "T_OSC",
     "title": "Cabinet 55 Sequence",
@@ -2733,7 +2766,7 @@ window.S88App.splMetadata = {
   "racks/cabinet-55": {
     "icon": "T_OSC",
     "title": "Cabinet 55",
-    "about": "Thirty modules of a big cabinet: a sequencer, a filter coupler, a fixed filter bank."
+    "about": "Forty modules: two banks of oscillators, two sequencers, a fixed filter bank."
   },
   "racks/dnb-rig": {
     "icon": "studioDnb",
@@ -2759,6 +2792,11 @@ window.S88App.splMetadata = {
     "icon": "studioWest",
     "title": "West 208",
     "about": "The suitcase instrument: a pulser, a sequencer, a complex oscillator, two gates."
+  },
+  "racks/west-cabinet-arcs": {
+    "icon": "studioWest",
+    "title": "West Cabinet Arcs",
+    "about": "The arbitrary function generator drawing a melody, its curves and its times."
   },
   "racks/west-cabinet-bell": {
     "icon": "studioWest",
@@ -2790,10 +2828,20 @@ window.S88App.splMetadata = {
     "title": "West Coast cabinet",
     "about": "A complex oscillator, two function generators, uncertainty and a low pass gate."
   },
+  "racks/west-suitcase-bongos": {
+    "icon": "studioWest",
+    "title": "West Suitcase Bongos",
+    "about": "Short strikes through a low pass gate, pitched by chance."
+  },
+  "racks/west-suitcase-tides": {
+    "icon": "studioWest",
+    "title": "West Suitcase Tides",
+    "about": "A slow envelope, a wandering voltage and a fold that rises and falls."
+  },
   "racks/west-suitcase": {
     "icon": "studioWest",
     "title": "West Suitcase",
-    "about": "The suitcase instrument whole, played from its touch keys with its springs."
+    "about": "The suitcase instrument whole: nine panels, played from its touch keys."
   },
   "racks/west": {
     "icon": "studioWest",

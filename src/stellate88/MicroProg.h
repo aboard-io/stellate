@@ -31,9 +31,9 @@ constexpr int VERSION = 4;         // 2: KNOTE (THE RACKS: a voice's gate and ve
                                  // 4 (spec 72): SAMPLE ... END, sixteen knobs, more registers, lines and instructions
 constexpr int CHUNK = 64;        // the samples an instruction works on at once (a block is cut into chunks)
 constexpr int NBUF = 16;         // block registers B0..B15: B0, B1 are the input (left, right) and, at the end, the output
-constexpr int NK = 192;          // scalar registers K0..K191 (version 1: K0..K63, NK1; versions 2 and 3: K0..K127, NK3); inputs read-only
+constexpr int NK = 256;          // scalar registers K0..K255 (version 1: K0..K63, NK1; versions 2 and 3: K0..K127, NK3); inputs read-only
 constexpr int NK1 = 64;          //   (version 2 doubled them: a rack's blocks each keep their memory in a run of them)
-constexpr int NK3 = 128;         //   (version 4 added K128..K191, the knobs P5..P16 first)
+constexpr int NK3 = 128;         //   (version 4 added K128..K255, the knobs P5..P16 first)
 constexpr int KIN = 8;           //   K0..K3 P1..P4 (the slot's first four knobs, 0..1), K4 SR, K5 BPM, K6 1/SR, K7 POS (sixteenths)
 constexpr int NKNOB = 16;        // (version 4) a slot's knobs: P1..P4 in K0..K3, P5..P16 in K128..K139 (KP5)
 constexpr int KP5 = 128;

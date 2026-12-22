@@ -1,13 +1,13 @@
-# CABINET 55: the big cabinet, thirty modules in the order of its rows (the word cabinet55 builds them). A driver and
-# three slave oscillators (the key, a fifth up, an octave down) under one pitch; the 960 sequencer playing them through
-# an attenuator, its clock firing the envelopes; the pair of filters coupled into a band that an envelope sweeps; the
-# 914 filter bank and the spring's chirp after the amplifier. The rest (a second 921, the LFO, noise, the matrix, the
-# follower, the trigger delay, the switch that chains the rows) waits on the rails for cables. Its classic patches are
-# the racks cabinet-55-bass, -sequence, -drone, -burble and -sync.
+# CABINET 55: the big cabinet, forty modules in four rows (the word cabinet55 builds them). A driver and three slave
+# oscillators (the key, a fifth up, an octave down) under one pitch; the 960 sequencer playing them through an
+# attenuator, its clock firing the envelopes; the pair of filters coupled into a band that an envelope sweeps; the 914
+# filter bank and the spring's chirp after the amplifier. The rest (a second bank with its driver, a second 960, the 921,
+# the LFO, noise, the matrix, the follower, the trigger delay) waits on the rails for cables. Its patches are the racks
+# cabinet-55-bass, -sequence, -duet, -drone, -burble, -sync and -bell.
 # Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-55.spl
 # @icon T_OSC
 # @title Cabinet 55
-# @about Thirty modules of a big cabinet: a sequencer, a filter coupler, a fixed filter bank.
+# @about Forty modules: two banks of oscillators, two sequencers, a fixed filter bank.
 use "cabinet-systems"
 
 track.select t=1

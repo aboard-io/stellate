@@ -143,8 +143,8 @@
     return { frames: fr, data: Float32Array.from(pts, x => typeof x === 'number' ? x : 0) };
   });
   const NVEC = 4, NLANE = 32; // (49.4) the vector registers V0..V3, each up to 32 lanes
-  // (version 4, spec 72: SAMPLE ... END; sixteen knobs, P5..P16 in K128..K139; 192 registers, 8 lines, 1024 instructions)
-  const VERSION = 4, CHUNK = 64, NBUF = 16, NK = 192, NK1 = 64, NK3 = 128, KIN = 8, KP5 = 128, NKNOB = 16, NBQ = 16, NLINE = 8, NLINE3 = 4, LINE_SECS = 25.6, LINE_FREE = 6.4, LINE_STEP = 0.4;
+  // (version 4, spec 72: SAMPLE ... END; sixteen knobs, P5..P16 in K128..K139; 256 registers, 8 lines, 1024 instructions)
+  const VERSION = 4, CHUNK = 64, NBUF = 16, NK = 256, NK1 = 64, NK3 = 128, KIN = 8, KP5 = 128, NKNOB = 16, NBQ = 16, NLINE = 8, NLINE3 = 4, LINE_SECS = 25.6, LINE_FREE = 6.4, LINE_STEP = 0.4;
   const MAXCODE = 1024, MAXCODE3 = 256, MAXLIVE = 512, REGION_STEP = 2, SCALAR_PER_CYCLE = 8, CAPACITY = 1536;
   const IDX = Object.fromEntries(OPS.map((o, i) => [o[0], i]));
   // KEY can be unwired, and a spectrum block can read B implicitly.
@@ -844,7 +844,9 @@
    * A graph compiled: { ok, prog, error, cost }. graph: { name, knobs, nodes: [{ id, type, x, y, p }], wires: [{ from, out,
    * to, in }] } (out and in: a port's name or its place). The program: { mc, name, knobs, lines, init, code }.
    */
-  function compile(graph, name) {
+  /** @param {any} graph @param {string} [name] @param {boolean} [share] (a rack's knobs that are the same number in one register: when it runs out of them) */
+  function compile(graph, name, share = false) {
+    const given = graph;
     const err = e => ({ ok: false, error: e, prog: null, cost: 0 });
     if (!graph || !Array.isArray(graph.nodes)) return err('NO GRAPH');
     const flat = flatten(graph); if (typeof flat === 'string') return err(flat);
@@ -981,6 +983,9 @@
     const give = (/** @type {number} */ r) => { if (inRegion) later.push(r); else bFree.push(r); };
     const kConst = new Map();
     const constK = v => { if (!kConst.has(v)) { const k = kNew(); emit('KSET', k, 0, 0, v); kConst.set(v, k); } return kConst.get(v); };
+    // a setting not wired: its number, one register for all that are the same. A knob on a rack's faceplate keeps one of
+    // its own, so that turning it changes numbers only and the program can go on under a held note (Machine::retune)
+    const paramK = (/** @type {any} */ n, /** @type {string} */ nm) => { if (share || !(n.mod && n.knobs && n.knobs[nm])) return constK(P(n, nm)); const k = kNew(); emit('KSET', k, 0, 0, P(n, nm)); return k; };
     // (spec 74) a biquad of its own designed (QLP, QHP) at the Hz in K hk and run from register a into d
     const biquad2 = (/** @type {string} */ kind, /** @type {number} */ hk, /** @type {number} */ q, /** @type {number} */ a, /** @type {number} */ d) => {
       if (nextQ >= NBQ * 2) throw new Error('32 FILTERS AT MOST');
@@ -1011,8 +1016,8 @@
         const [nm, kind] = NODES[n.type].ins[i];
         const f = feeds.get(n.id + ':' + i);
         if (!f) {
-          if (kind === 'c') return { c: constK(P(n, nm)) };
-          if (NODES[n.type].params.some(p => p[0] === nm)) { const b = bTake(); emit('BK', b, constK(P(n, nm))); return { a: b, temp: true }; }
+          if (kind === 'c') return { c: paramK(n, nm) };
+          if (NODES[n.type].params.some(p => p[0] === nm)) { const b = bTake(); emit('BK', b, paramK(n, nm)); return { a: b, temp: true }; }
           if (kind === 'v') throw new Error(n.type + ' HAS NO BANDS IN');
           if (inUp) { const b = bTake(); emit('BSET', b, 0, 0, 0); return { a: b, temp: true }; } // (twice the rate: a silence of its own, all of its samples)
           if (zero < 0) { zero = bTake(); emit('BSET', zero, 0, 0, 0); readers.set('zero', Infinity); }
@@ -1075,7 +1080,7 @@
           else { emit('KMULI', k, knob, 0, hi - lo); emit('KADDI', k, k, 0, lo); }
           out(0, { c: k }); continue;
         }
-        if (T === 'NUMBER') { out(0, { c: constK(P(n, 'v')) }); continue; }
+        if (T === 'NUMBER') { out(0, { c: paramK(n, 'v') }); continue; }
         if (T === 'GATE' || T === 'VELOCITY') { const k = kNew(); emit('KNOTE', k, 0, 0, T === 'GATE' ? 0 : 1); out(0, { c: k }); continue; }
         if (T === 'HERTZ') { // (its Hz times the samples a cycle over 48000: K4 is the rate, a voice's samples a cycle)
           const k = kNew();
@@ -1374,7 +1379,7 @@
       if (l.a === 1 && r.a === 0) { const t = bTake(); emit('BMOV', t, 1); emit('BMOV', 1, 0); emit('BMOV', 0, t); }
       else if (r.a === 0) { emit('BMOV', 1, 0); if (l.a !== 0) emit('BMOV', 0, l.a); }
       else { if (l.a !== 0) emit('BMOV', 0, l.a); if (r.a !== 1) emit('BMOV', 1, r.a); }
-    } catch (e) { return err(e.message); }
+    } catch (e) { return !share && e.message === 'TOO MANY VALUES' ? compile(given, name, true) : err(e.message); }
     let used = init.length;
     while (used > KIN && init[used - 1] === 0) --used;
     // (the version: the earliest whose instructions and registers it uses, so an engine of that version plays it)

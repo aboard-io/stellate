@@ -84,6 +84,10 @@ public:
         reset();
         return true;
     }
+    // (THE RACKS) a knob turned under a held note: P is the program running with other numbers in it (the same
+    // instructions on the same registers; init values and immediates may differ), taken as it runs, its memory kept.
+    // False when it is another program, which the next note binds. Nothing allocated: the audio thread's, between blocks
+    bool retune(const Prog& p);
     // (THE RACKS) which voice this machine is (DRIFT wanders differently in each), and the song's scale for QUANT (a
     // bit a pitch class from the key; the key 0..11)
     void setVoice(uint32_t v) { salt = v; }
@@ -160,6 +164,7 @@ private:
     bool coldK[NK] = {};           // (a hoisted instruction's result: gone to NaN and zeroed, it is worked out again)
     double seen[KIN + 3 + NKNOB - 4] = {}; // the inputs when the hoisted last ran (and the gate, the velocity, the track's note, P5..P16)
     bool fresh = true;             // (all of them to run)
+    uint64_t refused = 0;          // (retune: the last program it was offered and could not take)
     int since = 0;                 // (the samples run since the registers were last looked at)
     bool hasOs = false;            // (a program with BUP: chunks of 32, so twice that fits a block register)
     int upShift = 0;               // (spec 74) its highest rate up, a power of two: chunks of CHUNK >> upShift

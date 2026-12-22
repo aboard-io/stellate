@@ -1,0 +1,31 @@
+# CABINET 15 BASS: two oscillators, one an octave under the other, into the ladder with its REGEN high and its cutoff
+# low, and a quick envelope snapping it open. The amplifier's envelope lets go fast, so the notes stay apart.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-15-bass.spl
+# @icon T_OSC
+# @title Cabinet 15 Bass
+# @about Two square waves into a ladder near singing: a bass that quacks.
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("CABINET 15 BASS")
+style(r, "east")
+let c = cabinet15(r)
+
+set(cabnode("921B OSC 2", "range"), "v", 0.5)
+patch(c.osc1.pulse, c.mix.in1)
+patch(c.osc2.saw, c.mix.in2)
+patch(c.mix.out, c.lp.input)
+set(c.lp.cut, "b", 1.5)
+set(cabnode("904A LOW PASS", "ladder"), "res", 0.7)
+set(cabnode("911 ENVELOPE 2", "fall"), "fall", 0.14)
+set(cabnode("911 ENVELOPE 2", "esus"), "v", 0)
+patch(c.env2.out, c.lp.cv1)
+patch(c.lp.out, c.vca.in1)
+set(cabnode("911 ENVELOPE 1", "hold"), "fall", 0.06)
+patch(c.env1.out, c.vca.cv1)
+patch(c.vca.out, r.out)
+
+play(r, 120)
+pattern.len value=16
+note.add notes=[{s: 0, n: 33, l: 2, v: 118}, {s: 3, n: 33, l: 1, v: 90}, {s: 4, n: 45, l: 1, v: 104}, {s: 6, n: 36, l: 2, v: 110}, {s: 9, n: 33, l: 1, v: 96}, {s: 10, n: 40, l: 2, v: 112}, {s: 13, n: 43, l: 1, v: 100}, {s: 14, n: 31, l: 2, v: 112}]
+say "CABINET 15 BASS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
