@@ -1,0 +1,452 @@
+{
+ "about": "The `songs` library holds the words that the demo songs are written in: tracks, chord sequences, sections, lanes, and notes from short lists. A script that defines one of these names for itself uses its own.",
+ "intro": "Some functions change the song, such as `setup` and `part`. The others, such as `line`, `comp` and `bassline`, return notes for `pattern` or for `note.add`.",
+ "guide": [
+  "first-song",
+  "timeline",
+  "spl",
+  "grand-tour"
+ ],
+ "functions": {
+  "setup": {
+   "about": "Selects a track and sets its kind, its name, its level and its sends.",
+   "params": {
+    "t": "(number) The track, counted from 0.",
+    "mode": "(number) The kind of track: 0 POLY, 1 MONO, 2 DRUMS, 3 AUDIO.",
+    "name": "(string) The name.",
+    "level": "(number) The level, from 0 to 100.",
+    "sends": "(list) Three amounts from 0 to 100, for the sends A, B and C."
+   },
+   "returns": "`none`",
+   "errors": "track.select REFUSED for a track that is not there",
+   "example": "use \"songs\"\nsetup(2, 0, \"PIANO\", 70, [0, 10, 30])",
+   "see": [
+    "drums",
+    "singer",
+    "track.mode"
+   ]
+  },
+  "tracks": {
+   "about": "Removes the last tracks until a number of them is left. It adds none.",
+   "params": {
+    "n": "(number) How many tracks to keep, 1 or more."
+   },
+   "returns": "`none`",
+   "errors": "track.remove REFUSED: A SONG KEEPS AT LEAST ONE TRACK, when `n` is 0",
+   "example": "use \"songs\"\ntracks(4)\nsay len(song.tracks)\ntracks(9)\nsay len(song.tracks)",
+   "see": [
+    "setup",
+    "track.remove"
+   ]
+  },
+  "sequence": {
+   "about": "Writes the chords of a chord sequence, each 4 beats long.",
+   "params": {
+    "p": "(number) The sequence, counted from 0. It has to be there.",
+    "chords": "(list) The chords, each `[numeral, quality]`, such as `[\"vi\", \"MIN\"]`."
+   },
+   "returns": "`none`",
+   "example": "use \"songs\"\nsequence(0, [[\"I\", \"MAJ\"], [\"vi\", \"MIN\"], [\"IV\", \"MAJ\"], [\"V\", \"7\"]])\nsay song.prog.text",
+   "see": [
+    "progression",
+    "changes",
+    "prog.chords"
+   ]
+  },
+  "beat": {
+   "about": "Names the drum pattern shown, makes it 16 steps long and adds the drums of one bar.",
+   "params": {
+    "name": "(string) The name of the pattern.",
+    "lines": "(map) A line for each pad by its letter: K kick, S snare, C clap, H hat, O open hat, T tom, R rim, B bell. `x` is a hit, `X` a loud one and `.` a rest.",
+    "level": "(number) The velocity, from 1 to 127. It is for `x`.",
+    "hat": "(number) The velocity, from 1 to 127. It is for `x` on the closed hat.",
+    "loud": "(number) The velocity, from 1 to 127. It is for `X`.",
+    "accent": "(true or false) True to give `X` an accent as well."
+   },
+   "returns": "`none`",
+   "errors": "note.add REFUSED when the lines hold no hit",
+   "example": "use \"songs\"\ntrack.select t=0\nbeat(\"MAIN\", {K: \"x...x...x...x...\", S: \"....X.......X...\", H: \"..x...x...x...x.\"}, 104, 78, 122, true)",
+   "see": [
+    "kit",
+    "drumbars",
+    "notes:drum_grid"
+   ]
+  },
+  "part": {
+   "about": "Makes a section of the song and says which pattern each track plays in it. Write the sections in order, from 0.",
+   "params": {
+    "k": "(number) The section, counted from 0.",
+    "name": "(string) The name of its scene.",
+    "bars": "(number) How many bars.",
+    "pats": "(list) The pattern of each track, counted from 0. With -1 the track is silent."
+   },
+   "returns": "`none`",
+   "example": "use \"songs\"\npart(0, \"INTRO\", 4, [0, -1, 0, -1, -1, -1, -1, -1])\npart(1, \"VERSE\", 8, [0, 0, 0, -1, -1, -1, -1, -1])\nsay song.sections",
+   "see": [
+    "again",
+    "changes",
+    "section.add"
+   ]
+  },
+  "again": {
+   "about": "Plays a scene once more, as a section of its own.",
+   "params": {
+    "k": "(number) The place of the new section, counted from 0.",
+    "i": "(number) The scene to repeat, counted from 0.",
+    "bars": "(number) How many bars."
+   },
+   "returns": "`none`",
+   "example": "use \"songs\"\npart(0, \"VERSE\", 8, [0, 0, 0, -1, -1, -1, -1, -1])\npart(1, \"CHORUS\", 8, [0, 0, 0, 0, -1, -1, -1, -1])\nagain(2, 0, 4)\nsay song.sections",
+   "see": [
+    "part",
+    "section.append"
+   ]
+  },
+  "lane": {
+   "about": "Adds an automation lane to the pattern shown and draws it.",
+   "params": {
+    "dst": "(string) What the lane moves, such as `\"CUTOFF\"` or `\"LEVEL\"`.",
+    "vals": "(list) The values, from 0 to 127, one for each step."
+   },
+   "returns": "`none`",
+   "errors": "lane.add REFUSED: A PATTERN HOLDS 32 LANES AT MOST. A name that is not known gives the same text",
+   "example": "use \"songs\"\ntrack.select t=1\nlane(\"CUTOFF\", range(0, 128, 8))",
+   "see": [
+    "fade",
+    "ramp",
+    "lane.add"
+   ]
+  },
+  "sub": {
+   "about": "Adds a SUB to the pattern shown: a part of it that plays something else on later passes.",
+   "params": {
+    "s": "(number) The first step.",
+    "steps": "(number) The length in steps.",
+    "lo": "(number) The lowest key it covers.",
+    "hi": "(number) The highest key it covers.",
+    "rep": "(number) How many times the notes already there play before the first variant, from 1 to 16.",
+    "vars": "(list) The variants, each a list of notes. Their steps count from the start of the SUB, and each plays once."
+   },
+   "returns": "`none`",
+   "example": "use \"songs\"\ntrack.select t=2\nnote.add notes=line([[0, 60, 4], [8, 64, 4]], 96)\nsub(8, 8, 60, 72, 3, [line([[0, 67, 2], [4, 72, 4]], 100)])",
+   "see": [
+    "line",
+    "sub.add",
+    "sub.addVar"
+   ]
+  },
+  "fade": {
+   "about": "Adds an automation lane that plays once and then holds its last value.",
+   "params": {
+    "dst": "(string) What the lane moves, such as `\"CUTOFF\"` or `\"LEVEL\"`.",
+    "vals": "(list) The values, from 0 to 127, one for each step."
+   },
+   "returns": "`none`",
+   "example": "use \"songs\"\ntrack.select t=2\nfade(\"LEVEL\", ramp(16, 100, 0))\nsay song.tracks[2].patterns[0].lanes[0].play",
+   "see": [
+    "lane",
+    "ramp",
+    "lane.play"
+   ]
+  },
+  "ramp": {
+   "about": "Returns values that go evenly from one number to another, rounded to whole ones.",
+   "params": {
+    "n": "(number) How many values, 2 or more.",
+    "a": "(number) The first value.",
+    "b": "(number) The last value."
+   },
+   "returns": "a list of `n` numbers",
+   "errors": "DIVIDED BY 0 when `n` is 1",
+   "example": "use \"songs\"\nsay ramp(5, 0, 100)\nsay ramp(3, 127, 0)",
+   "see": [
+    "lane",
+    "fade",
+    "lane_levels"
+   ]
+  },
+  "n": {
+   "about": "Returns one note.",
+   "params": {
+    "s": "(number) The step it starts at.",
+    "p": "(number) The pitch as a MIDI key, 60 for middle C.",
+    "l": "(number) The length in steps.",
+    "v": "(number) The velocity, from 1 to 127."
+   },
+   "returns": "a note for `note.add`",
+   "example": "use \"songs\"\ntrack.select t=2\nnote.add notes=[n(0, 60, 4, 96), n(4, 64, 4, 80)]",
+   "see": [
+    "slide",
+    "line",
+    "note.add"
+   ]
+  },
+  "slide": {
+   "about": "Returns one note that slides from the note before it.",
+   "params": {
+    "s": "(number) The step it starts at.",
+    "p": "(number) The pitch as a MIDI key.",
+    "l": "(number) The length in steps.",
+    "v": "(number) The velocity, from 1 to 127."
+   },
+   "returns": "a note with `g: 1`",
+   "example": "use \"songs\"\ntrack.select t=1\nnote.add notes=[n(0, 36, 4, 110), slide(4, 48, 2, 96)]",
+   "see": [
+    "n",
+    "line"
+   ]
+  },
+  "line": {
+   "about": "Returns the notes of a melody that all have one velocity.",
+   "params": {
+    "notes": "(list) The notes, each `[step, pitch, length]`.",
+    "v": "(number) The velocity, from 1 to 127."
+   },
+   "returns": "a list of notes",
+   "example": "use \"songs\"\ntrack.select t=2\nnote.add notes=line([[0, 60, 4], [4, 64, 4], [8, 67, 8]], 96)",
+   "see": [
+    "pattern",
+    "four",
+    "n"
+   ]
+  },
+  "kit": {
+   "about": "Returns the drums of one bar.",
+   "params": {
+    "bar": "(number) The bar, counted from 0.",
+    "lines": "(map) A line for each pad by its letter: K kick, S snare, C clap, H hat, O open hat, T tom, R rim, B bell. `x` is a hit, `X` a loud one and `.` a rest. They sound at the velocities 104 and 120, and at 74 for `x` on the closed hat."
+   },
+   "returns": "a list of notes, their steps counted from the start of the pattern",
+   "example": "use \"songs\"\ntrack.select t=0\npattern.len value=32\nnote.add notes=kit(0, {K: \"x...x...\"}) + kit(1, {K: \"x...x...\", S: \"............X.XX\"})",
+   "see": [
+    "drumbars",
+    "beat"
+   ]
+  },
+  "drumbars": {
+   "about": "Returns a drum part, bar after bar.",
+   "params": {
+    "bars": "(list) The bars, each a map of lines as `kit` takes it."
+   },
+   "returns": "a list of notes",
+   "example": "use \"songs\"\nlet main = {K: \"x...x...x...x...\", H: \"..x...x...x...x.\"}\nlet turn = {K: \"x...x...x...x...\", S: \"........x.x.XXXX\"}\ntrack.select t=0\npattern(\"DRUMS\", 64, drumbars([main, main, main, turn]))",
+   "see": [
+    "kit",
+    "beat",
+    "pattern"
+   ]
+  },
+  "bassline": {
+   "about": "Returns a bass that plays one figure in each bar, from the root of that bar.",
+   "params": {
+    "roots": "(list) The root of each bar as a MIDI key.",
+    "figure": "(list) The figure: `[step, length, velocity, semitones]` for each note, with the semitones counted from the root."
+   },
+   "returns": "a list of notes",
+   "example": "use \"songs\"\ntrack.select t=1\npattern(\"BASS\", 32, bassline([36, 41], [[0, 4, 100, 0], [8, 4, 90, 12]]))",
+   "see": [
+    "comp",
+    "writing:bassline"
+   ]
+  },
+  "comp": {
+   "about": "Returns chords, one for each bar, struck in a rhythm.",
+   "params": {
+    "chords": "(list) The chords, each a list of MIDI keys.",
+    "hits": "(list) The rhythm: `[step, length, velocity]` for each strike.",
+    "up": "(number) Semitones to add to every note."
+   },
+   "returns": "a list of notes",
+   "example": "use \"songs\"\nlet chords = [[60, 64, 67], [57, 60, 64]]\ntrack.select t=2\npattern(\"KEYS\", 32, comp(chords, [[0, 2, 90], [6, 2, 70], [10, 4, 80]], 0))",
+   "see": [
+    "bassline",
+    "theory:voice_lead"
+   ]
+  },
+  "four": {
+   "about": "Returns four bars out of a longer part, with their steps counted from 0.",
+   "params": {
+    "notes": "(list) The notes of the whole part.",
+    "from": "(number) The first bar to take, counted from 0."
+   },
+   "returns": "a list of notes",
+   "example": "use \"songs\"\nlet tune = line([[0, 60, 4], [64, 64, 4], [130, 67, 4]], 96)\nsay four(tune, 0)\nsay four(tune, 4)",
+   "see": [
+    "pattern",
+    "notes:notes_between"
+   ]
+  },
+  "pattern": {
+   "about": "Names the pattern shown, sets its length and adds notes to it.",
+   "params": {
+    "name": "(string) The name.",
+    "steps": "(number) The length in steps, from 1 to 256.",
+    "notes": "(list) The notes, at least one."
+   },
+   "returns": "`none`",
+   "errors": "note.add REFUSED when there are no notes",
+   "example": "use \"songs\"\ntrack.select t=2\npattern(\"THEME\", 32, line([[0, 60, 4], [16, 64, 4]], 96))",
+   "see": [
+    "line",
+    "four",
+    "pattern.len"
+   ]
+  },
+  "sing": {
+   "about": "Adds a sung line to the pattern shown, with a syllable for each note.",
+   "params": {
+    "notes": "(list) The notes.",
+    "words": "(string) The syllables with spaces between them. A hyphen at the end of one joins it to the next."
+   },
+   "returns": "`none`",
+   "example": "use \"songs\"\ntrack.select t=6\nsing(line([[0, 60, 4], [4, 64, 4], [8, 62, 8]], 96), \"wea- ther man\")\nfor note in song.tracks[6].patterns[0].notes\n  say note.w\nend",
+   "see": [
+    "singer",
+    "note.add"
+   ]
+  },
+  "arp": {
+   "about": "Adds an ARP mangle to the pattern shown and sets it to go up and down in eighths.",
+   "params": {},
+   "returns": "`none`",
+   "notes": "It sets the first mangle of the pattern, so use it before you add others.",
+   "example": "use \"songs\"\ntrack.select t=2\nnote.add notes=[n(0, 60, 16, 96), n(0, 64, 16, 96), n(0, 67, 16, 96)]\narp()",
+   "see": [
+    "mangle.add",
+    "mangle.param"
+   ]
+  },
+  "drums": {
+   "about": "Makes a track a drum track and gives it a kit.",
+   "params": {
+    "t": "(number) The track, counted from 0.",
+    "name": "(string) The name of the track.",
+    "kit": "(string) The name of a kit preset, such as `\"BOOM\"`.",
+    "level": "(number) The level, from 0 to 100.",
+    "sends": "(list) Three amounts from 0 to 100, for the sends A, B and C."
+   },
+   "returns": "`none`",
+   "errors": "preset.load REFUSED for a kit that is not there",
+   "example": "use \"songs\"\ndrums(0, \"KIT\", \"BOOM\", 80, [0, 0, 20])\nsay song.tracks[0].kit[0].name",
+   "see": [
+    "setup",
+    "beat",
+    "preset.load"
+   ]
+  },
+  "singer": {
+   "about": "Makes a track a singer, with the patch VOX LEAD.",
+   "params": {
+    "t": "(number) The track, counted from 0.",
+    "name": "(string) The name of the track.",
+    "who": "(number) The voice, as `voice.type` counts it, such as 0 BASS, 1 TENOR, 2 ALTO and 3 SOPRANO.",
+    "level": "(number) The level, from 0 to 100.",
+    "pan": "(number) The place from left to right, -100 to 100.",
+    "sends": "(list) Three amounts from 0 to 100, for the sends A, B and C."
+   },
+   "returns": "`none`",
+   "example": "use \"songs\"\nsinger(6, \"ANNA\", 3, 80, -20, [0, 0, 30])\nsay song.tracks[6].patch.name",
+   "see": [
+    "sing",
+    "voice.type"
+   ]
+  },
+  "changes": {
+   "about": "Sets the chord sequence that a section plays.",
+   "params": {
+    "k": "(number) The section, counted from 0.",
+    "p": "(number) The sequence, counted from 0."
+   },
+   "returns": "`none`",
+   "errors": "scene.prog REFUSED for a sequence that is not there",
+   "example": "use \"songs\"\nlet p = progression(\"CHORUS\", [{deg: \"IV\", beats: 4}, {deg: \"V\", beats: 4}])\nchanges(0, p)",
+   "see": [
+    "changes_named",
+    "progression",
+    "scene.prog"
+   ]
+  },
+  "cue": {
+   "about": "Adds a cue to the picture, a cut or a wipe on one of its layers.",
+   "params": {
+    "bar": "(number) The bar it starts on, counted from 0.",
+    "ch": "(number) The layer, counted from 0.",
+    "what": "(number) 0 cuts the layer in, 1 cuts it out, 2 wipes it in and 3 wipes it out.",
+    "wipe": "(number) The number of the wipe, counted from 0.",
+    "beats": "(number) How many beats a wipe takes."
+   },
+   "returns": "`none`",
+   "example": "use \"songs\"\ncue(4, 0, 2, 5, 4)\nsay song.video.cues",
+   "see": [
+    "vid.cueAdd",
+    "vid.cueWipe"
+   ]
+  },
+  "lane_levels": {
+   "about": "Returns the values of a LEVEL lane from fractions of the level of a track.",
+   "params": {
+    "vals": "(list) The fractions, in per cent.",
+    "level": "(number) The level of the track, from 0 to 100."
+   },
+   "returns": "a list of whole numbers, 127 at most",
+   "example": "use \"songs\"\ntrack.select t=2\nsay lane_levels([0, 50, 100], 80)\nfade(\"LEVEL\", lane_levels(ramp(16, 0, 100), song.tracks[2].level))",
+   "see": [
+    "fade",
+    "ramp"
+   ]
+  },
+  "progression": {
+   "about": "Writes the chord sequence that has a name. When the song has none of that name it makes one.",
+   "params": {
+    "name": "(string) The name.",
+    "chords": "(list) The chords, each a map. `deg` is a numeral and `root` a note name, and a chord needs one of the two. The others can be left out: `q`, `beats`, `inv`, `bass`, `add_bass`, `pedal`, `span` and `voicing`."
+   },
+   "returns": "the number of the sequence, counted from 0",
+   "example": "use \"songs\"\nlet p = progression(\"VERSE\", [{deg: \"I\", beats: 4}, {deg: \"vi\", q: \"M7\", beats: 4}])\nsay p\nsay song.progs[p].chords",
+   "see": [
+    "changes_named",
+    "progression_named",
+    "prog.chords"
+   ]
+  },
+  "progression_named": {
+   "about": "Returns the number of the chord sequence that has a name.",
+   "params": {
+    "name": "(string) The name."
+   },
+   "returns": "a number counted from 0, or -1 when there is none",
+   "example": "use \"songs\"\nprogression(\"VERSE\", [{deg: \"I\", beats: 4}])\nsay progression_named(\"VERSE\")\nsay progression_named(\"BRIDGE\")",
+   "see": [
+    "progression",
+    "changes_named"
+   ]
+  },
+  "changes_named": {
+   "about": "Sets the chord sequence that a section plays, by its name.",
+   "params": {
+    "k": "(number) The section, counted from 0.",
+    "name": "(string) The name of the sequence."
+   },
+   "returns": "`none`",
+   "errors": "scene.prog REFUSED when no sequence has that name",
+   "example": "use \"songs\"\nprogression(\"VERSE\", [{deg: \"ii\"}, {deg: \"V\"}])\nchanges_named(0, \"VERSE\")",
+   "see": [
+    "changes",
+    "progression"
+   ]
+  },
+  "keep_progression": {
+   "about": "Keeps a chord sequence in a set of your library, for use in any song.",
+   "params": {
+    "name": "(string) The name of the sequence.",
+    "set": "(string) The name of the set. A new name makes a new set."
+   },
+   "returns": "`none`",
+   "example": "use \"songs\"\nprogression(\"VERSE\", [{deg: \"I\"}, {deg: \"V\"}])\nkeep_progression(\"VERSE\", \"MY CHANGES\")",
+   "see": [
+    "progression",
+    "prog.set.keep"
+   ]
+  }
+ }
+}

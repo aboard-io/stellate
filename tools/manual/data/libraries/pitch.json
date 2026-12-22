@@ -1,0 +1,66 @@
+{
+ "about": "The `pitch` library reads the names of notes. It turns a name such as \"F#3\" into a key number and back, and names the interval between two notes.",
+ "intro": "A key number is a whole number from 0 to 127. Middle C is `C4`, key 60. One semitone is 1. An error from a function of a library ends with the place in the library, as in `(IN PITCH, LINE 9)`.",
+ "guide": [
+  "notes",
+  "chords",
+  "spl-notation"
+ ],
+ "functions": {
+  "pitch": {
+   "about": "Returns the key number of a note from its name.",
+   "params": {
+    "word": "(string) The name of a note: a letter from A to G, then `#` or `b` if there is one, then the octave from -1 to 9. Capital letters do not matter."
+   },
+   "returns": "a whole number from 0 to 127",
+   "errors": "`Start with A to G, as in C4. Check H4` when the first letter is not a note, or when the value is a number. It gives `Give the octave after the name, as in F#3 or Bb4. Check C` when the octave is missing or wrong. It gives `Choose a key from C-1 to G9. Check G#9` when the key is not from 0 to 127",
+   "notes": "It takes one `#` or `b`, not two. For a name without an octave, use `pitch_class` of the library `theory`.",
+   "example": "use \"pitch\"\nsay pitch(\"C4\")\nsay pitch(\"f#3\")\nsay pitch(\"Db4\") == pitch(\"C#4\")",
+   "see": [
+    "notename",
+    "theory:pitch_class",
+    "theory:note_number"
+   ]
+  },
+  "notename": {
+   "about": "Returns the name of a key as a phrase line writes it, in small letters. A black key is always named with `#`.",
+   "params": {
+    "n": "(number) A key number, a whole number from 0 to 127."
+   },
+   "returns": "a string, such as `\"c4\"` for 60 and `\"c#4\"` for 61",
+   "errors": "`Give a whole key number from 0 to 127.` when the value is not a number, is not whole or is out of range",
+   "example": "use \"pitch\"\nsay notename(60)\nsay notename(61)\nsay join(map([57, 60, 64], notename), \" \")",
+   "see": [
+    "pitch",
+    "spelling"
+   ]
+  },
+  "spelling": {
+   "about": "Returns the key of a note and its place on the staff. Two names for the same key, such as \"C#4\" and \"Db4\", have different places.",
+   "params": {
+    "word": "(string) The name of a note: a letter from A to G, then `#` or `b` if there is one, then the octave from -1 to 9. Capital letters do not matter."
+   },
+   "returns": "a map: `key` is the key number, and `staff` counts the letters from C-1, which is 0, so that C4 is 35",
+   "errors": "`Start with A to G, as in C4. Check H4` when the first letter is not a note, or when the value is a number. It gives `Give the octave after the name, as in F#3 or Bb4. Check C` when the octave is missing or wrong. It gives `Choose a key from C-1 to G9. Check G#9` when the key is not from 0 to 127",
+   "example": "use \"pitch\"\nsay spelling(\"C#4\")\nsay spelling(\"Db4\")",
+   "see": [
+    "pitch",
+    "interval"
+   ]
+  },
+  "interval": {
+   "about": "Returns the interval from one note to another, with its name. The name follows the letters: C to F# is an augmented fourth, and C to Gb is a diminished fifth.",
+   "params": {
+    "first": "(string) The name of a note: a letter from A to G, then `#` or `b` if there is one, then the octave from -1 to 9. Capital letters do not matter.",
+    "second": "(string) The name of the note it goes to, written the same way."
+   },
+   "returns": "a map: `keys` holds the two key numbers, and `semitones` the distance, below 0 when the second note is lower. In it, `number` counts the letters (a third is 3), `quality` is a word such as `\"minor\"`, and `name` is the whole name",
+   "errors": "`Start with A to G, as in C4. Check H4` when the first letter is not a note, or when the value is a number. It gives `Give the octave after the name, as in F#3 or Bb4. Check C` when the octave is missing or wrong. It gives `Choose a key from C-1 to G9. Check G#9` when the key is not from 0 to 127",
+   "example": "use \"pitch\"\nsay interval(\"C4\", \"F#4\").name\nsay interval(\"C4\", \"Gb4\").name\nsay interval(\"G4\", \"C4\").semitones\nsay interval(\"C4\", \"C4\").name",
+   "see": [
+    "intervals:tonalquality",
+    "spelling"
+   ]
+  }
+ }
+}

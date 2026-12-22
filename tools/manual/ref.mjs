@@ -81,7 +81,7 @@ export async function pages() {
       body.push(need('command', c.id, w.about, c.tip || c.label), '');
       if (c.args.length) body.push(...rows('Arguments of ' + c.id, ['Argument', 'Type', 'Needed', 'Range', 'Default', 'Description'], c.args.map(([k, t]) => {
         const a = (w.args || {})[k] || (W.args || {})[k] || words.args[k], q = k === 'value' && c.range ? c.range : null, unit = (w.units || {})[k];
-        return ['`' + k + '`', typeOf(t), /\?$/.test(t) ? 'No' : 'Yes', (w.ranges || {})[k] || (q ? choicesOr(q, unit) : ''), q && q.def != null && given ? q.def : '', need('argument', c.id + ' ' + k, a, '')]; })));
+        return ['`' + k + '`', q && q.opts && q.min == null && t !== 'str' ? 'string' : typeOf(t), /\?$/.test(t) ? 'No' : 'Yes', (w.ranges || {})[k] || (q ? choicesOr(q, unit) : ''), q && q.def != null && given ? q.def : '', need('argument', c.id + ' ' + k, a, '')]; })));
       if (w.needs || w.changes) body.push([w.needs && 'Needs: ' + stop(w.needs), w.changes && 'Changes: ' + stop(w.changes)].filter(Boolean).join(' '), '');
       if (c.confirm) body.push('> **Note:** On the screen this command asks before it acts. In a script it acts at once.', '');
       if (w.errors) body.push('Errors: ' + stop(w.errors), '');
@@ -163,7 +163,9 @@ function tablePage(t) { return t.words ? 'words-' + t.name.replace(/-words$/, ''
 const sentence = s => (/[a-z]/.test(s) ? s : s[0] + s.slice(1).toLowerCase());
 const pageTitle = p => p.name || (/^THE /.test(p.title) ? sentence(p.title) : 'The ' + p.title + ' page');
 const short = t => String(t).replace(/\?$/, '').replace(/\bnum\b/, 'NUMBER').replace(/\bint\b/, 'WHOLE').replace(/\bstr\b/, 'TEXT').replace(/\bbool\b/, 'TRUE').replace(/\blist\b/, 'LIST').replace(/\bobj\b/, 'MAP').toUpperCase();
-const choicesOr = (q, unit) => (Array.isArray(q.choices) && q.choices.length ? choices(q.choices.map(c => (Array.isArray(c) ? c[1] : c && c.label) ?? c)) : q.min != null ? q.min + ' to ' + q.max + (unit ? ' ' + unit : '') : '');
+/** a value picked from a list: by its name, or (where the range has numbers) by its number, which the names are given beside */
+const optsOf = q => (Array.isArray(q.opts) ? q.opts.map(c => (Array.isArray(c) ? c[1] : c && c.label) ?? c) : null);
+const choicesOr = (q, unit) => { const o = optsOf(q); return o && o.length ? (q.min != null ? o.length <= 12 ? o.map((x, i) => (q.min + i) + ' ' + x).join(', ') : q.min + ' to ' + q.max : choices(o)) : q.min != null ? q.min + ' to ' + q.max + (unit ? ' ' + unit : '') : ''; };
 const firstSentence = s => { const m = /^.*?[.!?](?=\s|$)/.exec(s || ''); return m ? m[0] : s || ''; };
 const near = (id, all) => { const at = all.findIndex(c => c.id === id), fam = id.split('.').slice(0, -1).join('.'); return all.filter((c, i) => c.id !== id && c.id.startsWith(fam + '.') && Math.abs(i - at) <= 2).map(c => c.id); };
 const relatedPages = (W, chapters) => { const l = (W.guide || []).filter(n => chapters.has(n.split('#')[0])); return l.length ? ['## Related topics', '', ...l.map(n => { const [c, h] = n.split('#'); return '- [' + chapters.get(c) + '](' + (existsSync(join(root, 'ui/docs', c + '.md')) ? '../' : '') + c + '.md' + (h ? '#' + h : '') + ')'; }), ''] : []; };

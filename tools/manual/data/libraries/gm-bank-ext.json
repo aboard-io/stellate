@@ -1,0 +1,74 @@
+{
+ "about": "The gm-bank-ext library builds the second half of the General MIDI programs, 64 to 127: reeds, pipes, synthesizers, world instruments, percussion and sound effects.",
+ "intro": "You rarely need it by itself. `gm_program` of the [gm-bank](lib-gm-bank.md) library brings it in and picks the function for a program number. Call a function here to give a sound a name of your own.",
+ "guide": [
+  "models"
+ ],
+ "functions": {
+  "_b2": {
+   "about": "Turns true into 1 and false into 0, for a setting that wants a number.",
+   "params": {
+    "x": "(true or false) The value"
+   },
+   "returns": "(number) 1 or 0",
+   "example": "use \"gm-bank-ext\"\nsay _b2(3 > 2)",
+   "see": [
+    "gm-bank-ext:_gm_reed_pipe"
+   ]
+  },
+  "_gm_reed_pipe": {
+   "about": "Builds the reeds, programs 64 to 71, and the pipes, programs 72 to 79.",
+   "params": {
+    "fam": "(whole number) 8 for the reeds, 9 for the pipes",
+    "sub": "(whole number) The sound in the family, 0 to 7. In the reeds, 0 to 3 are soprano, alto, tenor and baritone saxophone",
+    "name": "(string) The name to show on the instrument"
+   },
+   "returns": "(map) The instrument, ready for `design.instrument`",
+   "example": "use \"gm-bank-ext\"\ntrack.select t=2\ndesign.instrument inst=_gm_reed_pipe(8, 1, \"MY ALTO SAX\")",
+   "see": [
+    "gm-bank:gm_program",
+    "design.instrument"
+   ]
+  },
+  "_gm_synth_lead": {
+   "about": "Builds the synth leads, programs 80 to 87.",
+   "params": {
+    "sub": "(whole number) The sound in the family, 0 to 7. 0 is the square lead and 1 the saw lead",
+    "name": "(string) The name to show on the instrument"
+   },
+   "returns": "(map) The instrument, ready for `design.instrument`",
+   "example": "use \"gm-bank-ext\"\ntrack.select t=2\ndesign.instrument inst=_gm_synth_lead(1, \"SAW LEAD\")",
+   "see": [
+    "gm-bank-ext:_gm_synth_pad",
+    "gm-bank:gm_program"
+   ]
+  },
+  "_gm_synth_pad": {
+   "about": "Builds the synth pads, programs 88 to 95.",
+   "params": {
+    "sub": "(whole number) The sound in the family, 0 to 7. 0 is the new age pad and 1 the warm pad",
+    "name": "(string) The name to show on the instrument"
+   },
+   "returns": "(map) The instrument, ready for `design.instrument`",
+   "example": "use \"gm-bank-ext\"\ntrack.select t=2\ndesign.instrument inst=_gm_synth_pad(1, \"WARM PAD\")",
+   "see": [
+    "gm-bank-ext:_gm_synth_lead",
+    "gm-bank:gm_program"
+   ]
+  },
+  "_gm_fx_ethnic_perc": {
+   "about": "Builds the last four families: synth effects, world instruments, percussion and sound effects, programs 96 to 127.",
+   "params": {
+    "fam": "(whole number) 12 for synth effects, 13 for world instruments, 14 for percussion, 15 for sound effects",
+    "sub": "(whole number) The sound in the family, 0 to 7. In family 13, 0 is the sitar and 1 the banjo",
+    "name": "(string) The name to show on the instrument"
+   },
+   "returns": "(map) The instrument, ready for `design.instrument`",
+   "example": "use \"gm-bank-ext\"\ntrack.select t=2\ndesign.instrument inst=_gm_fx_ethnic_perc(13, 0, \"SITAR\")",
+   "see": [
+    "gm-bank:gm_program",
+    "design.instrument"
+   ]
+  }
+ }
+}

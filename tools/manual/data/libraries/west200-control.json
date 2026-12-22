@@ -1,0 +1,190 @@
+{
+ "about": "The west200-control library holds what makes voltages and time in the West Coast system: function generators, envelopes, a pulser, sequencers and voltage mixers.",
+ "intro": "`use \"west200\"` brings this library with the others, and the examples here do that. Times are in seconds. A pulse input is fired by the key until a cable goes into it, except on the sequencers, which wait for a pulse.\n\nA sequencer has no clock of its own. Patch a pulser or a cycling function into its `pulsein`. `cvleave`, `channel` and `stepper` are for building modules of your own.",
+ "guide": [
+  "racks",
+  "rhythm"
+ ],
+ "functions": {
+  "cvleave": {
+   "about": "Adds an output to a module of your own that carries a control, read from the first output of a node.",
+   "params": {
+    "m": "(map) The module that `module` returned",
+    "part": "(string) The name of the new node inside the module",
+    "src": "(string) The id of the node to read",
+    "name": "(string) The name on the jack"
+   },
+   "returns": "(string) The id of the new node",
+   "example": "use \"west200\"\nlet r = rack(\"TOUCH\")\nlet m = module(r, \"TOUCH\")\nlet v = node(m, \"v\", \"VELOCITY\", {}, {}, {})\nsay cvleave(m, \"out\", v, \"TOUCH\")",
+   "see": [
+    "west200:cvout",
+    "racks:node"
+   ]
+  },
+  "channel": {
+   "about": "Adds one function generator to a module of your own.",
+   "params": {
+    "m": "(map) The module that `module` returned",
+    "c": "(string) The number of the channel, such as \"1\". It ends the names of the nodes, jacks and knobs",
+    "key": "(string) The id of the node that fires it, such as a GATE",
+    "mode": "(whole number) 0 runs once for each pulse, 1 repeats, 2 holds at the top while the pulse is on",
+    "attack": "(number) The time up, in seconds",
+    "decay": "(number) The time down, in seconds",
+    "lead": "(string) The id of the FUNC node of another channel, which a QUAD knob can follow by half its rise. \"\" leaves it out"
+   },
+   "returns": "(map) `f`, the id of its FUNC node, and the jacks `trig`, `out` and `peak`",
+   "example": "use \"west200\"\nlet r = rack(\"TWO SLOPES\")\nlet m = module(r, \"TWO SLOPES\")\nlet key = node(m, \"key\", \"GATE\", {}, {}, {})\nlet a = channel(m, \"1\", key, 0, 0.01, 0.4, \"\")\nlet b = channel(m, \"2\", key, 0, 0.5, 1, a.f)\nsay keys(b)",
+   "see": [
+    "west200-control:functions281",
+    "west200-control:envelope208"
+   ]
+  },
+  "functions281": {
+   "about": "Adds four function generators, each a rise and a fall, fired by the key or by its own pulse.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `trig1` to `trig4`, and outputs `out1` to `out4`, 0 to 1, and `peak1` to `peak4`, a pulse at each top",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"SELF PLAYING\")\nlet osc = complex259(r, \"COMPLEX\")\nlet fn = functions281(r, \"FUNCS\")\nlet lp = gates292(r, \"GATES\")\nset(\"funcs.f1\", \"mode\", 1)\nset(\"funcs.f1\", \"fall\", 0.3)\npatch(osc.out, lp.in1)\npatch(fn.peak1, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
+   "see": [
+    "west:function",
+    "west200-control:envelope208",
+    "west200-control:channel"
+   ],
+   "notes": "MODE 0 runs once, 1 repeats and 2 holds while the pulse is on. QUAD 2 and QUAD 4 at 1 start the second of a pair when the first is half way up."
+  },
+  "envelope208": {
+   "about": "Adds one function generator: a rise and a fall, fired by the key or by a pulse.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "attack": "(number) The time up, in seconds",
+    "decay": "(number) The time down, in seconds"
+   },
+   "returns": "(map) A map of jacks: the input `trig`, and outputs `out`, 0 to 1, and `peak`, a pulse at the top",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"DROP\")\nlet osc = complex208(r, \"OSC\")\nlet env = envelope208(r, \"ENV\", 0.001, 0.15)\npatch(env.out, osc.pitch)\npatch(osc.sine, r.out)\nplay(r, 300)",
+   "see": [
+    "west200-control:functions281",
+    "west200-control:envelope280",
+    "cabinet:envelope911"
+   ],
+   "notes": "MODE 1 at 1 makes it repeat, and at 2 it holds while the pulse is on."
+  },
+  "envelope280": {
+   "about": "Adds an envelope that rises, stays at the top for a set time, and falls.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "attack": "(number) The time up, in seconds",
+    "sustain": "(number) How long it stays at the top after the pulse ends, in seconds",
+    "decay": "(number) The time down, in seconds"
+   },
+   "returns": "(map) A map of jacks: the input `trig` and the output `out`, 0 to 1",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"LONG NOTE\")\nlet osc = complex259(r, \"COMPLEX\")\nlet env = envelope280(r, \"ENV\", 0.05, 0.4, 1)\nlet lp = gates292(r, \"GATES\")\npatch(osc.out, lp.in1)\npatch(env.out, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
+   "see": [
+    "west200-control:envelope208",
+    "racks:env"
+   ]
+  },
+  "pulser208": {
+   "about": "Adds a clock: one pulse in every period.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "period": "(number) The time from pulse to pulse, in seconds"
+   },
+   "returns": "(map) A map of jacks: the input `trig`, and outputs `pulse` and `ramp`, which falls from 1 to 0 across each period",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"RATTLE\")\nlet osc = complex208(r, \"OSC\")\nlet clock = pulser208(r, \"PULSER\", 0.12)\nlet lp = gates208(r, \"GATES\")\npatch(osc.out, lp.in1)\npatch(clock.pulse, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
+   "see": [
+    "west200-control:seq208",
+    "west200-control:functions281"
+   ],
+   "notes": "MODE at 0 stops the clock and gives one pulse each time it is fired. The pulse is the last tenth of the period."
+  },
+  "stepper": {
+   "about": "Puts a step sequencer into a module of your own. The three sequencers here are made with it.",
+   "params": {
+    "m": "(map) The module that `module` returned",
+    "stages": "(whole number) How many steps, 2 or more",
+    "rows": "(whole number) How many rows of knobs, 1 to 3"
+   },
+   "returns": "(map) A map of jacks: inputs `pulsein` and `reset`, and outputs `pulse`, the list `stages`, and `rowa` up to `rowc`",
+   "example": "use \"west200\"\nlet r = rack(\"THREE STEPS\")\nlet m = module(r, \"THREE STEPS\")\nlet seq = stepper(m, 3, 1)\nsay keys(seq)",
+   "see": [
+    "west200-control:seq245",
+    "cabinet-sequence:stagegates"
+   ],
+   "notes": "The knob for step 2 of row A is the setting `amt` of the node \"a2\"."
+  },
+  "seq245": {
+   "about": "Adds a sequencer of five steps and three rows. Each pulse moves it on by one step.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `pulsein` and `reset`, and outputs `rowa`, `rowb`, `rowc`, `pulse` and the list `stages`, one gate for each step",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"FIVE STEPS\")\nlet osc = complex259(r, \"COMPLEX\")\nlet clock = pulser208(r, \"PULSER\", 0.2)\nlet seq = seq245(r, \"SEQ\")\nfor v in [0, 0.25, 0.583, 1, 0.833] as k\n  set(\"seq.a\" + str(k + 1), \"amt\", v)\nend\npatch(clock.pulse, seq.pulsein)\npatch(seq.rowa, osc.pitch)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west200-control:seq246",
+    "west200-control:pulser208",
+    "cabinet-sequence:sequencer960"
+   ],
+   "notes": "A value is 0 to 1 for a level, or octaves into a pitch input. STAGES sets how many steps it goes round."
+  },
+  "seq246": {
+   "about": "Adds a sequencer of sixteen steps and two rows. Each pulse moves it on by one step.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `pulsein` and `reset`, and outputs `rowa`, `rowb`, `pulse` and the list `stages`",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"SIXTEEN STEPS\")\nlet osc = complex259(r, \"COMPLEX\")\nlet clock = pulser208(r, \"PULSER\", 0.125)\nlet seq = seq246(r, \"SEQ\")\nfor k in range(16)\n  set(\"seq.a\" + str(k + 1), \"amt\", (k * 5 % 12) / 12)\nend\npatch(clock.pulse, seq.pulsein)\npatch(seq.rowa, osc.pitch)\npatch(osc.sine, r.out)\nplay(r, 300)",
+   "see": [
+    "west200-control:seq245",
+    "west200-control:seq208"
+   ]
+  },
+  "seq208": {
+   "about": "Adds the sequencer of the suitcase, five steps and two rows. Each pulse moves it on by one step.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `pulsein` and `reset`, and outputs `rowa`, `rowb`, `pulse` and the list `stages`",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"ACCENTS\")\nlet osc = complex208(r, \"OSC\")\nlet clock = pulser208(r, \"PULSER\", 0.15)\nlet seq = seq208(r, \"SEQ\")\nset(\"seq.b1\", \"amt\", 0.8)\npatch(clock.pulse, seq.pulsein)\npatch(seq.rowb, osc.timbre)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west200-control:seq245",
+    "west200-control:pulser208"
+   ]
+  },
+  "processor257": {
+   "about": "Adds two voltage processors. Each scales two controls, adds an offset, and slows the changes.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `in1a`, `in1b`, `in2a` and `in2b`, and outputs `out1`, `inv1`, `out2` and `inv2`. An `inv` output is 1 less the other",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"OPPOSITES\")\nlet osc = complex259(r, \"COMPLEX\")\nlet env = envelope208(r, \"ENV\", 0.2, 1)\nlet volts = processor257(r, \"VOLTS\")\npatch(env.out, volts.in1a)\npatch(volts.out1, osc.timbre)\npatch(volts.inv1, osc.fm)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west200-control:cvmixer256",
+    "east:lag",
+    "east:attenuator"
+   ],
+   "notes": "A SCALE below 0 turns its input upside down. RISE and FALL are seconds for each unit of change."
+  },
+  "cvmixer256": {
+   "about": "Adds four controls together, each with its own level, and an offset.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `in1` to `in4`, and the output `out`",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"TWO MOVES\")\nlet osc = complex259(r, \"COMPLEX\")\nlet fn = functions281(r, \"FUNCS\")\nlet sum = cvmixer256(r, \"SUM\")\npatch(fn.out1, sum.in1)\npatch(fn.out3, sum.in2)\npatch(sum.out, osc.timbre)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west200-control:processor257",
+    "cabinet-control:matrix984"
+   ]
+  }
+ }
+}

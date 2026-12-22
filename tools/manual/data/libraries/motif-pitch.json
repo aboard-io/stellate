@@ -1,0 +1,249 @@
+{
+ "about": "The `motif-pitch` library changes the pitch and the shape of the notes in one bar. Each function takes a list of notes in motif form and returns a new list.",
+ "intro": "A note in motif form is a map. Its start is `t`, in steps from the start of the bar, and its length is `d`, in steps. Its place in the scale is `st`. This counts scale steps from the lowest octave, so in C major `C4` is 28, `D4` is 29 and `C5` is 35.\n\nA note can also have `acc`, the semitones above or below its scale step, and `vel`, the velocity from 0 to 1. Without `vel` it counts as 0.8. The parts `p`, `r`, `o`, `a`, `g` and `rv` are those of a note of the song: chance, ratchet, offset, accent, glide and release velocity.\n\nThe examples use the bar C, E, G in C major: two quarter notes and a half note. To run a function on notes of the song, use `motif_run_ops` of the library `motif-ops`, which knows each function by a short name.",
+ "guide": [
+  "notes",
+  "counterpoint",
+  "generative"
+ ],
+ "functions": {
+  "op_trans": {
+   "about": "Moves the notes by steps of the scale.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "v": "(number) How many scale steps up. Below 0 they move down."
+   },
+   "returns": "a new list of notes in motif form",
+   "example": "use \"motif-pitch\"\nlet bar = [{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}, {t: 8, d: 8, st: 32}]\nsay op_trans(bar, 1)\nsay op_trans(bar, -2)",
+   "see": [
+    "op_chroma",
+    "op_oct"
+   ]
+  },
+  "op_chroma": {
+   "about": "Moves the notes by semitones, also outside the scale.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "v": "(number) How many semitones up. Below 0 they move down."
+   },
+   "returns": "a new list of notes in motif form. The change is in `acc`, and `st` stays",
+   "example": "use \"motif-pitch\"\nlet bar = [{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}, {t: 8, d: 8, st: 32}]\nsay op_chroma(bar, 1)",
+   "see": [
+    "op_trans"
+   ]
+  },
+  "op_oct": {
+   "about": "Moves the notes by octaves.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "v": "(number) How many octaves up. Below 0 they move down.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new list of notes in motif form",
+   "example": "use \"motif-pitch\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nlet bar = [{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}, {t: 8, d: 8, st: 32}]\nsay op_oct(bar, 1, c)",
+   "see": [
+    "op_trans",
+    "motif-time:op_fold"
+   ]
+  },
+  "op_invert": {
+   "about": "Turns the melody upside down around one pitch. A step up becomes a step down.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "axis": "(string) The pitch to turn around: `\"first note\"`, `\"chord root\"` for the root nearest to the first note, or `\"middle\"` for halfway between the lowest and the highest note. Any other text counts as `\"first note\"`.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new list of notes in motif form",
+   "example": "use \"motif-pitch\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nlet bar = [{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}, {t: 8, d: 8, st: 32}]\nsay op_invert(bar, \"first note\", c)\nsay op_invert(bar, \"middle\", c)",
+   "see": [
+    "op_widen",
+    "motif-time:op_revp"
+   ]
+  },
+  "op_widen": {
+   "about": "Makes the intervals from the first note larger or smaller.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "v": "(number) The factor. 2 doubles each interval, 0 puts every note on the first pitch, and below 0 the melody is also upside down."
+   },
+   "returns": "a new list of notes in motif form",
+   "example": "use \"motif-pitch\"\nlet bar = [{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}, {t: 8, d: 8, st: 32}]\nsay op_widen(bar, 2)\nsay op_widen(bar, 0)",
+   "see": [
+    "op_invert",
+    "motif-time:op_fold"
+   ]
+  },
+  "op_snap": {
+   "about": "Moves notes to the nearest note of the chord.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "who": "(string) `\"all notes\"`, or `\"strong beats\"` for the notes that start on a beat, which is every 4 steps. Any other text counts as `\"strong beats\"`.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new list of notes in motif form",
+   "example": "use \"motif-pitch\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nlet bar = [{t: 0, d: 4, st: 29}, {t: 5, d: 1, st: 29}]\nsay op_snap(bar, \"all notes\", c)\nsay op_snap(bar, \"strong beats\", c)",
+   "see": [
+    "motif-scale:motif_near_ct",
+    "op_pedal"
+   ]
+  },
+  "op_penta": {
+   "about": "Moves the notes of a scale of seven notes to its pentatonic scale. Two degrees go one step down: the 4th and 7th in major, the 2nd and 6th in minor.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new list of notes in motif form. In a scale that does not have seven notes nothing changes",
+   "example": "use \"motif-pitch\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay op_penta([{t: 0, d: 4, st: 31}, {t: 4, d: 4, st: 34}, {t: 8, d: 4, st: 32}], c)",
+   "see": [
+    "op_snap",
+    "theory:snap"
+   ]
+  },
+  "op_pedal": {
+   "about": "Moves every second note to the root of the chord below it.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new list of notes in motif form",
+   "example": "use \"motif-pitch\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay op_pedal([{t: 0, d: 4, st: 32}, {t: 4, d: 4, st: 33}, {t: 8, d: 4, st: 34}], c)",
+   "see": [
+    "motif-scale:motif_root_below",
+    "op_snap"
+   ]
+  },
+  "op_frag": {
+   "about": "Plays one half of the bar twice.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "part_name": "(string) `\"tail\"` for the second half. Any other text takes the first half, usually written `\"head\"`.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new list of notes in motif form",
+   "example": "use \"motif-pitch\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nlet bar = [{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}, {t: 8, d: 8, st: 32}]\nsay op_frag(bar, \"head\", c)\nsay op_frag(bar, \"tail\", c)",
+   "see": [
+    "op_seqs",
+    "op_loop"
+   ]
+  },
+  "op_seqs": {
+   "about": "Plays the bar at double speed, then again on other steps of the scale.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "v": "(number) How many scale steps up the second time is. Below 0 it is lower.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new list of notes in motif form",
+   "example": "use \"motif-pitch\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nlet bar = [{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}, {t: 8, d: 8, st: 32}]\nfor x in op_seqs(bar, -1, c)\n  say x\nend",
+   "see": [
+    "op_frag",
+    "op_trans"
+   ]
+  },
+  "op_liquid": {
+   "about": "Thins out the second half of the bar: every second note there is left out.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new list of notes in motif form",
+   "example": "use \"motif-pitch\"\ndef hit(t)\n  return {t: t, d: 2, st: 28}\nend\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nlet bar = map([0, 4, 8, 10, 12, 14], hit)\nfor x in op_liquid(bar, c)\n  say x.t\nend",
+   "see": [
+    "op_simplify",
+    "motif-time:op_keepevery"
+   ]
+  },
+  "op_simplify": {
+   "about": "Keeps the first note and the notes that start on a beat. Each lasts until the next one.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new list of notes in motif form",
+   "example": "use \"motif-pitch\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay op_simplify([{t: 0, d: 1, st: 28}, {t: 2, d: 1, st: 29}, {t: 8, d: 2, st: 30}], c)",
+   "see": [
+    "op_liquid",
+    "motif-ops:op_dense"
+   ]
+  },
+  "op_passing": {
+   "about": "Fills each leap of a third with the note between. The first note of the leap becomes half as long.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed."
+   },
+   "returns": "a new list of notes in motif form. The two notes have to touch, and the first has to be 2 steps or longer",
+   "example": "use \"motif-pitch\"\nlet bar = [{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}, {t: 8, d: 8, st: 32}]\nfor x in op_passing(bar)\n  say x\nend",
+   "see": [
+    "op_neighbor",
+    "motif-ops:op_dense"
+   ]
+  },
+  "op_neighbor": {
+   "about": "Adds a turn to each note of 4 steps or more: the note, its neighbor in the scale, and the note again.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "v": "(number) From 0 up the neighbor is the step above, and below 0 the step below."
+   },
+   "returns": "a new list of notes in motif form",
+   "example": "use \"motif-pitch\"\nsay op_neighbor([{t: 0, d: 4, st: 28}], 1)\nsay op_neighbor([{t: 0, d: 2, st: 28}], 1)",
+   "see": [
+    "op_trill",
+    "op_passing"
+   ]
+  },
+  "op_trill": {
+   "about": "Turns each note of 4 steps or more into a trill with the next scale step above.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed."
+   },
+   "returns": "a new list of notes in motif form. Each note of the trill is 1 step long",
+   "example": "use \"motif-pitch\"\nsay op_trill([{t: 0, d: 4, st: 28}])",
+   "see": [
+    "op_neighbor",
+    "op_arp"
+   ]
+  },
+  "op_arp": {
+   "about": "Turns each note of 4 steps or more into a rising arpeggio of the chord. It starts on the chord note nearest to the note.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new list of notes in motif form. Each note of the arpeggio is 2 steps long at most",
+   "example": "use \"motif-pitch\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nfor x in op_arp([{t: 0, d: 8, st: 28}], c)\n  say motif_note_midi(x, c)\nend",
+   "see": [
+    "op_trill",
+    "op_snap"
+   ]
+  },
+  "op_canon": {
+   "about": "Adds a second voice that follows the first, softer and on other steps of the scale.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "delay_steps": "(number) How many steps later the second voice starts.",
+    "v": "(number) How many scale steps higher it is. 0 repeats the same notes. On a drum track it always repeats them.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new list of notes in motif form. What passes the end of the bar is left out",
+   "example": "use \"motif-pitch\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay op_canon([{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}], 2, 2, c)",
+   "see": [
+    "motif-time:op_echo",
+    "motif-time:op_harm"
+   ]
+  },
+  "op_loop": {
+   "about": "Repeats a short motif until the bar is full. The motif takes the shortest of 1, 2, 4, 8 and 16 steps that holds it.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new list of notes in motif form",
+   "example": "use \"motif-pitch\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nlet motif = [{t: 0, d: 2, st: 28}, {t: 3, d: 1, st: 30}]\nfor x in op_loop(motif, c)\n  say x\nend",
+   "see": [
+    "op_frag",
+    "motif-time:op_stretch"
+   ]
+  }
+ }
+}
