@@ -448,6 +448,14 @@ one place in the LIBRARY and an address.
 own velocity as a line along its foot, and a drag on the note changes that note alone. A lane below shows them all.
 Things chosen together keep their differences.
 
+**An instrument opens in the window** (`ui/kit/window.js`), over the timeline and never instead of it: the song goes on,
+and the page above a docked window ends where the window begins. A tab for each open instrument. What is inside fits any
+width from 390 px.
+
+**What joins what** (`ui/kit/patch.js`). A signal goes one way: a thin line with an arrow, as thick as it is strong. A
+joint goes both ways: a double line between two diamonds. The two are told apart by their form, not only their colour. A
+line never passes behind a part it is not joined to. The same patch is also a list, where everything can be done.
+
 **Keys.** Tab goes from group to group; the arrows move inside one (`k-rove`). Enter or Space does it, Escape closes the
 top thing and gives the focus back. Focus is a 3 px blue line. A thing that can be dragged can be moved by keys too.
 

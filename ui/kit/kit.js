@@ -30,7 +30,7 @@ function reduced() { return !!(root.matchMedia && root.matchMedia('(prefers-redu
 function define(name, kind) { kinds.set(name, kind); if (doc) for (const el of doc.querySelectorAll('[data-kit="' + name + '"]')) if (!el._kit) mount(el, el._kitSpec); }
 function mount(el, spec) {
   if (!spec) return;
-  el._kitSpec = spec;
+  el._kitSpec = spec; el._kitWas = JSON.stringify(spec);
   el.setAttribute('data-kit', spec.name);
   const kind = kinds.get(spec.name);
   if (!kind) return; // (its script has not come yet: define mounts it)
@@ -43,7 +43,8 @@ function update(el, spec) {
   if (!el._kit || (was && was.name !== spec.name)) { if (el._kit && el._kit.drop) el._kit.drop(el); el.replaceChildren(); el._kit = null; mount(el, spec); return; }
   el._kitSpec = spec;
   if (!el._kit.update) return;
-  if (JSON.stringify(was) !== JSON.stringify(spec)) try { el._kit.update(el, spec, api); } catch (e) { console.error('kit ' + spec.name, e); }
+  const says = JSON.stringify(spec), same = says === el._kitWas; el._kitWas = says; // (as text: the lists in a spec may be the same ones, changed in place)
+  if (!same) try { el._kit.update(el, spec, api); } catch (e) { console.error('kit ' + spec.name, e); }
 }
 
 // ---- one Tab stop a group, the arrows inside it (role radiogroup, tablist, toolbar, listbox: WAI-ARIA's patterns)

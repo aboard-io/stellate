@@ -19,3 +19,4 @@ html, body { height: 100%; margin: 0; } body.lib-page { overflow: hidden; backgr
 @media (max-width: 760px) { .lib { grid-template: "top" 52px "main" minmax(0, 1fr) / minmax(0, 1fr); } .lib-nav, .lib-top strong { display: none; } .lib-pick { display: block; flex: 1; min-width: 0; min-height: 40px; font-size: 16px; } .lib-main { padding: 12px 10px 32px; } .lib-facts dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .lib-facts dd { margin-bottom: 10px; } }
 .lane-head-card.is-loose { width: auto; max-width: none; height: auto; background: none; border: 0; padding: 0; animation: none; }
 .lib-icon { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; padding: 6px 2px; } .lib-icon > span:last-child { font: 10px/12px var(--mono); max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+.lib-patch { height: 470px; } .lib-stage.is-live .lib-pins, body > .lib-pins { z-index: 7900; }

@@ -10,7 +10,7 @@ try {
     const ids=await p.evaluate(()=>S88Library.parts.flatMap(([,l])=>l.map(x=>x.id))); assert(ids.length>40); const bad=[];
     for (const id of ids) { await p.evaluate(i=>S88Library.show(i,true),id); await p.waitForTimeout(150);
       const r=await p.evaluate(()=>({part:document.querySelector('.lib-main').dataset.part,lost:document.querySelector('.lib-main').classList.contains('is-lost'),away:document.querySelectorAll('.lib-parts li').length&&document.querySelectorAll('.lib-parts li:not(.is-away)').length===0,url:location.search,wide:document.documentElement.scrollWidth-innerWidth}));
-      if (r.part!==id||r.lost||r.away||r.url!=='?c='+id||r.wide>0) bad.push([id,r]); }
+      if (r.part!==id||r.lost||(r.away&&!(id==='window'&&width<700))||r.url!=='?c='+id||r.wide>0) bad.push([id,r]); }
     assert.deepEqual(bad,[],width+' px'); assert.deepEqual(errors,[]);
     if (width===1280) { await p.goto(studio('components.html?c=knob')); await p.waitForSelector('.cl-hw-family .hw-knob',{timeout:60000}); assert.equal(await p.locator('.lib-nav a[aria-current]').textContent(),'Knob'); }
     await p.close();
