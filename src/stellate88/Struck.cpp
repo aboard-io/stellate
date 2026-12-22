@@ -163,6 +163,7 @@ void render(Hit& h) {
                 h.grainAmp = std::min(h.grainAmp + std::fabs(h.in[t]), std::max(h.grainAmp, 4.f)); // (and stirred by what pushes)
                 gate = h.grainAmp; h.grainAmp *= h.grainMul;
             }
+            else if (h.nM == 0) gate *= 1 + std::fabs(h.in[t]); // (nothing but a rush of noise: the push shakes it harder)
             const float w = dice(h) * 1.7320508f;
             for (int i = 0; i < n; ++i) {
                 const int b = live[i];
