@@ -1,7 +1,7 @@
 // RadiationTables.h: written by tools/model_lab/tonefit.py from tools/fit/radiation.json. Not edited by hand.
 constexpr Table REED_RAD[10] = { // soprano, alto, tenor, baritone, oboe, englishhorn, bassoon, contrabassoon, clarinet, bassclarinet
-    { 0, 1.f, {  } },
-    { 0, 1.f, {  } },
+    { 6, 0.2383f, { { 1, 360.f, 18.16f, 0.7f }, { 2, 11990.f, -10.26f, 0.7f }, { 0, 582.6f, 6.47f, 1.17f }, { 0, 920.2f, 9.46f, 1.29f }, { 0, 1459.f, -1.53f, 1.46f }, { 0, 3596.f, 5.66f, 1.7f } } },
+    { 6, 0.2448f, { { 1, 535.3f, 11.49f, 0.7f }, { 2, 5921.f, -2.1f, 0.7f }, { 0, 384.3f, 4.12f, 0.754f }, { 0, 2034.f, 9.45f, 0.565f }, { 0, 8699.f, -3.43f, 1.38f }, { 0, 5622.f, -3.34f, 1.66f } } },
     { 0, 1.f, {  } },
     { 0, 1.f, {  } },
     { 0, 1.f, {  } },

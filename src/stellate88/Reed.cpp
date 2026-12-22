@@ -195,6 +195,9 @@ void control(Mem m, const Ctl& c, bool first) {
         const double b1 = 18.5 + (first ? 0 : S.mode > 1 ? -up : up), b2 = 37.5 + (first ? 0 : S.mode > 2 ? -up : up);
         mode = d < b1 ? 1 : d < b2 ? 2 : 3;
     }
+    // Over its range with the throat at rest the horn did not speak at all. Without the tract's help it goes on up the
+    // second register, as on a shorter horn; THROAT tuned to the note (0.6 and over) is the altissimo proper.
+    if (mode > 2 && c.posZ < .6f) mode = 2;
     const int fromMode = S.mode;
     S.mode = mode;
     S.part = S.cyl ? 2 * mode - 1 : mode;
