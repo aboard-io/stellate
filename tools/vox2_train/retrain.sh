@@ -16,5 +16,5 @@ done
 venv=$root/build/vox-venv
 [ -x "$venv/bin/python" ] || python3 -m venv "$venv"
 "$venv/bin/python" -c 'import torch, numpy' 2>/dev/null || "$venv/bin/pip" install -q torch numpy
-"$venv/bin/python" "$root/tools/vox2_train/train_vox_v4.py" --corpus-root "$corpus" --cache "$corpus/v5_cache.pt" --out-card "$out"
+"$venv/bin/python" "$root/tools/vox2_train/train_vox_v5.py" --corpus-root "$corpus" --cache "$corpus/v6_cache.pt" --out-card "$out"
 echo "wrote $out"

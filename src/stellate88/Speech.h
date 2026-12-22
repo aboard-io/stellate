@@ -320,12 +320,12 @@ private:
     Tube tube;
     // VOX-ML v4 phrase encoder state (allocated once inside lazily-owned Choir; zero audio-thread heap alloc)
     static constexpr int MAX_VOX4_PH = 256;
-    struct Vox4Phone { int segStart = 0, segEnd = 0; float durMs = 70.f; bool isPause = false, isVoiced = false; };
+    struct Vox4Phone { int segStart = 0, segEnd = 0; float durMs = 70.f; bool isPause = false, isVoiced = false, isStop = false; float burst = 1.f; };
     Vox4Phone vox4Ph[MAX_VOX4_PH];
     int vox4SegToPh[1024] = {};
     int vox4Count = 0;
     int vox4Spk = 0;
-    float vox4Proj[MAX_VOX4_PH * pnet::VOX4_PROJ_MAX] = {};
+    float vox4Proj[MAX_VOX4_PH * pnet::VOX5_PROJ_MAX] = {};
     float vox4ScratchA[MAX_VOX4_PH * pnet::VOX4_ENC_MAX] = {};
     float vox4ScratchB[MAX_VOX4_PH * pnet::VOX4_ENC_MAX] = {};
     Singer sg[maxSingers];

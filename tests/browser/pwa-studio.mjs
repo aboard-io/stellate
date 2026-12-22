@@ -33,7 +33,7 @@ try {
   await up();
   assert.equal(await page.evaluate(()=>S88.song.sections.length),scenes);
   assert.equal(await page.evaluate(async()=>{await S88Web.banks();return (await S88.tableBytes()).byteLength>0;}),true);
-  assert.equal(await page.evaluate(async()=>(await (await fetch('cards/vox-ml.bin')).arrayBuffer()).byteLength),1273724,'the big voice model is there offline');
+  assert.equal(await page.evaluate(async()=>(await (await fetch('cards/vox-ml.bin')).arrayBuffer()).byteLength),3594316,'the big voice model is there offline');
   await page.locator('button[title^="Unified SPL IDE"]').click();
   await page.locator('[data-sys-cat="learn"]').click();
   await page.locator('[data-sys-uid="learn:fux"]').click();

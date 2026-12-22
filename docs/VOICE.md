@@ -825,7 +825,7 @@ Acoustic checks: `sha` `2865–2909 Hz` < `fa` `4052–4188 Hz` < `sa` `6421–6
 
 ## 10. VOX-ML v4, and its card mended
 
-VOX-ML (engine 4) speaks from a learned card, `ui/cards/vox-ml.bin` (1.27 MB; `tools/vox2_train/train_vox_v4.py`, five
+(Version 4 was replaced by version 5, section 11.) VOX-ML (engine 4) speaks from a learned card, `ui/cards/vox-ml.bin` (1.27 MB; `tools/vox2_train/train_vox_v4.py`, five
 CMU Arctic speakers): four dilated convolutions over the phrase's phonemes, two GRUs of 256 at 100 Hz, and out of them
 36 bands of voice, 12 of noise, level, breath, pitch and voicing. Without the card it falls back to the small one.
 
@@ -868,3 +868,32 @@ sentences a speaker kept back:
 
 It is nearly as wrong on what it has seen as on what it has not, so it is short of information or size, not of
 sentences. Every sentence is spoken: the input that says "sung" was 0 throughout.
+
+## 11. VOX-ML version 5
+
+The shipped card since 2026-12-21 (3.6 MB, `tools/vox2_train/train_vox_v5.py`; 60 rounds, 85 minutes). New in it: a pitch
+net of its own, and a decoder that hears the pitch; each sound's place in its phrase and word; a stop's burst learned as
+a place in the stop; a decoder of 512. Still speech only: it has heard no singing. Said by the engine and by the trainer,
+the bands are 0.15 dB apart (`check/parity.py`).
+
+As trained it was clear and scratchy. Against the recordings (28 sentences, the same speakers and words), its unvoiced
+sounds were 6 to 11 dB too loud and its vowels 2 to 3 dB too bright over 3 kHz. From frame to frame it moved less than
+the speakers do, so blurring it was no cure. The card's header now corrects it in the engine (`cal`, set by ear from there):
+
+- the unvoiced noise at 0.22
+- the voice's top down 4 dB an octave over 1 kHz, which is darker than the recordings, and preferred
+- the upper harmonics wander (`DdspParams::airy`, 0.75): each is part steady and part a narrow noise about it, more so
+  the higher it is, all of it by 5 kHz. How alike one cycle is to the next, by band:
+
+| kHz | 1-2 | 2-3 | 3-4.5 | 4.5-6 | 6-7.6 |
+|---|---|---|---|---|---|
+| the speakers | 0.51 | 0.28 | 0.16 | 0.07 | 0.03 |
+| without it | 0.68 | 0.52 | 0.40 | 0.23 | 0.15 |
+| shipped | 0.66 | 0.45 | 0.30 | 0.14 | 0.08 |
+
+A recogniser picking which sentence was said:
+
+| | version 4 | version 5 as trained | shipped |
+|---|---|---|---|
+| the usual 76 | 65 | 73 | 70 |
+| 60 new ones | 51 | 60 | 60 |

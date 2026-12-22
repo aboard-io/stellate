@@ -44,6 +44,11 @@ constexpr int VOX4_CONV_LAYERS = 4;
 constexpr int VOX4_H_MAX = 36;
 constexpr int VOX4_N_MAX = 12;
 constexpr int VOX4_MAX_SPK = 8;
+constexpr int VOX5_HID_MAX = 512; // (version 5's: a wider decoder, a pitch net, whole-number arithmetic)
+constexpr int VOX5_PIT_MAX = 160;
+constexpr int VOX5_PROJ_MAX = 128;
+constexpr int VOX5_CONV_LAYERS = 5;
+constexpr int VOX5_IN_MAX = VOX5_PROJ_MAX + 16;
 
 enum Role : uint16_t {
     ROLE_VOX = 0,
@@ -327,13 +332,63 @@ struct Runner {
 //                        wih[l][0..2], whh[l][0..2], bh[l][0..2]
 //                      QMat wout [outDim, decHid], float32 bout[outDim]
 //                      float32 outMin[outDim], float32 outMax[outDim]
+// Version 5 (tools/vox2_train/train_vox_v5.py) has the same header, then uint16 pitHid, frameExtra, 0, 0 and float32
+// cal[4] (the consonants' level, the unvoiced noise's, how far the voice's top comes down in dB an octave over 1 kHz, how
+// much its upper harmonics wander, 0..1). Every matrix is a RowMat (a scale a row: float32
+// scale[rows], int8 q[rows * cols]); durW has 2 rows (log length, and where in a stop its burst falls); then a pitch net
+// (one GRU of pitHid on the decoder's input less its last two, and pitW [1, pitHid], float32 pitB[1]); then the decoder,
+// whose last two inputs are the pitch: semitones from the speaker's own / 6, and octaves from 150 Hz.
+// Its GRUs reset after the product (n = tanh(Wx + b + r * (Uh + c))): a layer is wih [3H, in], whh [3H, H], b [3H], c [H].
 // =========================================================================
 struct Vox4Runner {
-    float h[MAX_LAYERS][MAX_HID] = {};
+    float h[MAX_LAYERS][VOX5_HID_MAX] = {};
+    float p[VOX5_PIT_MAX] = {};
     float y[MAX_OUT] = {};
     void reset() {
-        for (int l = 0; l < MAX_LAYERS; ++l) std::fill(h[l], h[l] + MAX_HID, 0.f);
+        for (int l = 0; l < MAX_LAYERS; ++l) std::fill(h[l], h[l] + VOX5_HID_MAX, 0.f);
+        std::fill(p, p + VOX5_PIT_MAX, 0.f);
         std::fill(y, y + MAX_OUT, 0.f);
+    }
+};
+
+// A matrix with a scale a row, multiplied in whole numbers (the vector as Q12): the sums vectorise as written and come
+// out the same on every machine. A sum cannot pass 32 bits: 127 * 4096 * 1024 for a state (within +-1), 127 * 32767 * 160
+// for an input
+struct RowMat {
+    int rows = 0, cols = 0;
+    std::vector<float> scale;
+    std::vector<int8_t> q;
+    static void fix(const float* x, int n, int16_t* out) {
+        for (int i = 0; i < n; ++i) out[i] = int16_t(std::max(-32767.f, std::min(32767.f, x[i] * 4096.f)));
+    }
+    void add(const int16_t* x, float* y) const {
+        const int8_t* p = q.data();
+        for (int r = 0; r < rows; ++r, p += cols) {
+            int32_t acc = 0;
+            for (int c = 0; c < cols; ++c) acc += int32_t(p[c]) * int32_t(x[c]);
+            y[r] += float(acc) * (scale[size_t(r)] * (1.f / 4096.f));
+        }
+    }
+};
+
+struct Gru5 {
+    int in = 0, hid = 0;
+    RowMat wih, whh;
+    std::vector<float> b, c;
+    void step(const float* x, float* h) const {
+        float g[3 * VOX5_HID_MAX], u[3 * VOX5_HID_MAX] = {};
+        int16_t xq[VOX5_HID_MAX], hq[VOX5_HID_MAX];
+        const int H = hid;
+        RowMat::fix(x, in, xq);
+        RowMat::fix(h, H, hq);
+        std::copy(b.begin(), b.end(), g);
+        wih.add(xq, g);
+        whh.add(hq, u);
+        for (int i = 0; i < H; ++i) {
+            const float r = fastSigmoid(g[i] + u[i]), z = fastSigmoid(g[H + i] + u[H + i]); // (r, z, n: the trainer's order)
+            const float n = fastTanh(g[2 * H + i] + r * (u[2 * H + i] + c[size_t(i)]));
+            h[i] = (1.f - z) * n + z * h[i];
+        }
     }
 };
 
@@ -358,6 +413,93 @@ struct Vox4Model {
     QMat wout;
     std::vector<float> bout, outMin, outMax;
 
+    // version 5's
+    int pitHid = 0, extra = 8;
+    float cal[4] = { 1.f, 1.f, 0.f, 0.f };
+    RowMat conv5[VOX5_CONV_LAYERS], proj5, dur5, pit5, wout5;
+    std::vector<float> conv5B[VOX5_CONV_LAYERS], pitB;
+    Gru5 pitch, dec5[MAX_LAYERS];
+
+    static bool readRowMat(const uint8_t*& p, const uint8_t* end, int rows, int cols, RowMat& m) {
+        m.rows = rows; m.cols = cols;
+        if (!Model::readFVec(p, end, rows, m.scale)) return false;
+        m.q.resize(size_t(rows) * size_t(cols));
+        return Model::readBytes(p, end, m.q.data(), m.q.size());
+    }
+    static bool readGru5(const uint8_t*& p, const uint8_t* end, int in, int hid, Gru5& g) {
+        g.in = in; g.hid = hid;
+        return readRowMat(p, end, 3 * hid, in, g.wih) && readRowMat(p, end, 3 * hid, hid, g.whh) && Model::readFVec(p, end, 3 * hid, g.b) && Model::readFVec(p, end, hid, g.c);
+    }
+    bool load5(const uint8_t* p, const uint8_t* end) {
+        uint16_t more[4] = {};
+        for (int i = 0; i < 4; ++i) if (!Model::readU16(p, end, more[i])) return false;
+        pitHid = more[0]; extra = more[1];
+        if (pDim < 27 || pDim > VOX4_PDIM_MAX || encDim < 1 || encDim > VOX4_ENC_MAX || projDim < 1 || projDim > VOX5_PROJ_MAX || nConv < 1 || nConv > VOX5_CONV_LAYERS ||
+            kSize < 1 || kSize > 9 || (kSize & 1) == 0 || extra != 10 || decIn != projDim + extra + 2 || decHid < 1 || decHid > VOX5_HID_MAX || pitHid < 1 || pitHid > VOX5_PIT_MAX ||
+            decLayers < 1 || decLayers > MAX_LAYERS || nHBands < 2 || nHBands > VOX4_H_MAX || nNBands < 2 || nNBands > VOX4_N_MAX || outDim != nHBands + nNBands + 4 ||
+            nSpk < 1 || nSpk > VOX4_MAX_SPK) return false;
+        if (!Model::readBytes(p, end, cal, sizeof(cal)) || !Model::readBytes(p, end, hHz, size_t(nHBands) * 4) || !Model::readBytes(p, end, nHz, size_t(nNBands) * 4) || !Model::readBytes(p, end, spkF0, size_t(nSpk) * 4)) return false;
+        for (int l = 0; l < nConv; ++l)
+            if (!readRowMat(p, end, encDim, kSize * (l == 0 ? pDim : encDim), conv5[l]) || !Model::readFVec(p, end, encDim, conv5B[l])) return false;
+        if (!readRowMat(p, end, projDim, encDim, proj5) || !Model::readFVec(p, end, projDim, projB) || !readRowMat(p, end, 2, encDim, dur5) || !Model::readFVec(p, end, 2, durB)) return false;
+        if (!readGru5(p, end, decIn - 2, pitHid, pitch) || !readRowMat(p, end, 1, pitHid, pit5) || !Model::readFVec(p, end, 1, pitB)) return false;
+        for (int l = 0; l < decLayers; ++l) if (!readGru5(p, end, l == 0 ? decIn : decHid, decHid, dec5[l])) return false;
+        if (!readRowMat(p, end, outDim, decHid, wout5) || !Model::readFVec(p, end, outDim, bout) || !Model::readFVec(p, end, outDim, outMin) || !Model::readFVec(p, end, outDim, outMax)) return false;
+        loaded = p == end;
+        return loaded;
+    }
+    // the phrase, as encodePhrase below; burst: where in each phoneme its burst falls, 0..1 (a stop's)
+    void encode5(const float* pFeat, int nPhones, float* bufA, float* bufB, float* projOut, float* durMsOut, float* burst) const {
+        const int E = encDim, K = kSize;
+        const float* curIn = pFeat;
+        float* curOut = bufA;
+        int16_t win[9 * VOX4_ENC_MAX];
+        for (int l = 0; l < nConv; ++l) {
+            const int inC = l == 0 ? pDim : E, dil = 1 << l;
+            for (int t = 0; t < nPhones; ++t) {
+                for (int k = 0; k < K; ++k) {
+                    const int ti = t + (k - K / 2) * dil;
+                    if (ti < 0 || ti >= nPhones) std::fill(win + k * inC, win + (k + 1) * inC, int16_t(0));
+                    else RowMat::fix(curIn + size_t(ti) * size_t(inC), inC, win + k * inC);
+                }
+                float* dst = curOut + size_t(t) * size_t(E);
+                std::copy(conv5B[l].begin(), conv5B[l].end(), dst);
+                conv5[l].add(win, dst);
+                for (int o = 0; o < E; ++o) dst[o] = fastTanh(dst[o]) + (l >= 1 ? curIn[size_t(t) * size_t(E) + size_t(o)] : 0.f);
+            }
+            curIn = curOut;
+            curOut = curOut == bufA ? bufB : bufA;
+        }
+        for (int t = 0; t < nPhones; ++t) {
+            float* pr = projOut + size_t(t) * size_t(projDim);
+            RowMat::fix(curIn + size_t(t) * size_t(E), E, win);
+            std::copy(projB.begin(), projB.end(), pr);
+            proj5.add(win, pr);
+            for (int i = 0; i < projDim; ++i) pr[i] = fastTanh(pr[i]);
+            float d[2] = { durB[0], durB[1] };
+            dur5.add(win, d);
+            durMsOut[t] = std::max(18.f, std::min(420.f, float(s88m::exp(double(std::max(2.8f, std::min(6.1f, d[0])))))));
+            burst[t] = fastSigmoid(d[1]);
+        }
+    }
+    // a frame's pitch, semitones from the speaker's own (x: the decoder's input less its last two)
+    float stepPitch(Vox4Runner& rn, const float* x) const {
+        pitch.step(x, rn.p);
+        int16_t hq[VOX5_PIT_MAX];
+        RowMat::fix(rn.p, pitHid, hq);
+        float y = pitB[0];
+        pit5.add(hq, &y);
+        return std::max(-9.f, std::min(9.f, y));
+    }
+    void step5(Vox4Runner& rn, const float* x) const {
+        for (int l = 0; l < decLayers; ++l) dec5[l].step(l == 0 ? x : rn.h[l - 1], rn.h[l]);
+        int16_t hq[VOX5_HID_MAX];
+        RowMat::fix(rn.h[decLayers - 1], decHid, hq);
+        for (int i = 0; i < outDim; ++i) rn.y[i] = bout[size_t(i)];
+        wout5.add(hq, rn.y);
+        for (int i = 0; i < outDim; ++i) rn.y[i] = std::max(outMin[size_t(i)], std::min(outMax[size_t(i)], rn.y[i]));
+    }
+
     bool loadBinary(const uint8_t* data, size_t size) {
         loaded = false;
         if (!data || size < 40 || std::memcmp(data, "S88VOX4", 7) != 0) return false;
@@ -369,6 +511,7 @@ struct Vox4Model {
         pDim = hdr[2]; encDim = hdr[3]; projDim = hdr[4]; nConv = hdr[5]; kSize = hdr[6];
         decIn = hdr[7]; decHid = hdr[8]; decLayers = hdr[9]; outDim = hdr[10];
         nHBands = hdr[11]; nNBands = hdr[12]; nSpk = hdr[13]; rateHz = std::max(10, int(hdr[14])); flags = hdr[15];
+        if (version == 5) return load5(p, end);
         if (version != 4 || pDim < 1 || pDim > VOX4_PDIM_MAX || encDim < 1 || encDim > VOX4_ENC_MAX ||
             projDim < 1 || projDim > VOX4_PROJ_MAX || nConv < 1 || nConv > VOX4_CONV_LAYERS ||
             kSize < 1 || kSize > 9 || (kSize & 1) == 0 ||
@@ -582,6 +725,7 @@ struct DdspParams {
     float bodyDamp = 0.42f;       // 0.12..0.85: chamber wall damping (wood/throat vs brass/glass)
     float formantOverlay = 0.f;   // 0..1: cascaded all-pole vocal formant sculpt on top of Bark bands
     float noisePulse = 0.f;       // 0..1: glottal/cycle pulsing of stochastic noise bands
+    float airy = 0.f;             // 0..1: the upper harmonics wander as a real voice's do, more of each the higher it is
     float brightTrimDb = 0.f;     // -12..+12 dB spectral tilt user trim around 1 kHz
 
     // Unified Physical-Neural Continuum v3 ("all sound is one physical field")
@@ -626,6 +770,7 @@ struct DdspVoice {
     double ph = 0.0;
     double ph2 = 0.37;
     uint32_t rng = 0x58812345u;
+    uint32_t airRng = 0x2545F491u; // (its own, so a voice without it sounds as it did)
 
     // Smoothed minimum-phase harmonic weights (cos/sin components, updated at 100 Hz)
     float hCos[MAX_HARMS] = {};
@@ -1040,9 +1185,18 @@ struct DdspVoice {
             for (int k = 0; k < activeHarms; ++k) mag[k] *= inv;
 
             if (p.glottalPhase) {
+                auto rnd = [&] { airRng = airRng * 1664525u + 1013904223u; return float(int32_t(airRng)) / 2147483648.f; };
                 for (int k = 0; k < activeHarms; ++k) {
-                    hCosTgt[k] = mag[k] * L.glotCos[k];
-                    hSinTgt[k] = mag[k] * L.glotSin[k];
+                    float c = mag[k] * L.glotCos[k], q = mag[k] * L.glotSin[k];
+                    // a harmonic is part steady, part a narrow noise about it (a new draw a frame, smoothed between): from
+                    // 1 kHz, all of `airy` by 5 kHz. The power stays as it was (each sum of two draws has a variance of 2/3)
+                    const float m = p.airy > 0.f ? std::min(0.95f, p.airy) * std::max(0.f, std::min(1.f, (f0Tgt * float(k + 1) - 1000.f) / 4000.f)) : 0.f;
+                    if (m > 0.f) {
+                        const float a = std::sqrt(1.f - m), n = std::sqrt(m * 0.75f), u = a + n * (rnd() + rnd()), v = n * (rnd() + rnd()), c0 = c;
+                        c = c0 * u - q * v; q = q * u + c0 * v;
+                    }
+                    hCosTgt[k] = c;
+                    hSinTgt[k] = q;
                     if (snap) { hCos[k] = hCosTgt[k]; hSin[k] = hSinTgt[k]; }
                 }
             } else if (p.purePhase) {

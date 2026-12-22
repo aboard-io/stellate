@@ -523,7 +523,36 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
                 }
                 if (20 + vox4Spk < PD) row[20 + vox4Spk] = 1.f;
             }
-            v4.encodePhrase(pFeat, vox4Count, vox4ScratchA, vox4ScratchB, vox4Proj, durOut);
+            if (v4.version == 5) {
+                // where each phoneme is in its phrase (between pauses) and its word, as train_vox_v5.py's phrase_place has it
+                for (int a = 0; a < vox4Count;) {
+                    if (vox4Ph[a].isPause) { ++a; continue; }
+                    int z = a;
+                    while (z < vox4Count && !vox4Ph[z].isPause) ++z;
+                    auto at = [&](int p, int k) -> float& { return pFeat[size_t(p) * size_t(PD) + size_t(k)]; };
+                    int words = 0, lastStress = -1;
+                    for (int p = a; p < z; ++p) { if (p == a || at(p, 13) > 0.5f) ++words; if (at(p, 12) > 0.5f) lastStress = p; }
+                    int w = -1;
+                    for (int p = a; p < z;) {
+                        int q = p + 1;
+                        while (q < z && at(q, 13) < 0.5f) ++q;
+                        ++w;
+                        for (int i = p; i < q; ++i) {
+                            at(i, 25) = std::min(1.f, float(i - a) / 30.f);
+                            at(i, 26) = std::min(1.f, float(z - 1 - i) / 30.f);
+                            at(i, 27) = std::min(1.f, float(q - p) / 10.f);
+                            at(i, 28) = std::min(1.f, float(w) / 10.f);
+                            at(i, 29) = std::min(1.f, float(words - 1 - w) / 10.f);
+                        }
+                        p = q;
+                    }
+                    for (int p = lastStress; p >= a && at(p, 12) > 0.5f; --p) { at(p, 30) = 1.f; if (at(p, 15) > 0.5f) break; }
+                    a = z;
+                }
+                float burst[MAX_VOX4_PH] = {};
+                v4.encode5(pFeat, vox4Count, vox4ScratchA, vox4ScratchB, vox4Proj, durOut, burst);
+                for (int p = 0; p < vox4Count; ++p) { vox4Ph[p].isStop = pFeat[size_t(p) * size_t(PD) + 4] > 0.5f; vox4Ph[p].burst = burst[p]; }
+            } else v4.encodePhrase(pFeat, vox4Count, vox4ScratchA, vox4ScratchB, vox4Proj, durOut);
             for (int p = 0; p < vox4Count; ++p) {
                 vox4Ph[p].durMs = vox4Ph[p].isPause ? std::clamp(durOut[p], 40.f, 220.f) : std::clamp(durOut[p], 22.f, 360.f);
             }
@@ -1891,7 +1920,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
     const pnet::Vox4Model& v4 = pnet::registry().vox4;
     if (v4.loaded && vox4Count > 0) {
         int pIdx = 0;
-        float pProg = prog;
+        float pProg = prog, lenMs = 0;
         if (spoken && hold < 0) {
             pIdx = std::clamp(s.vox4Idx, 0, vox4Count - 1);
             pProg = clampf(float(s.vox4T / std::max(18.0, double(vox4Ph[pIdx].durMs))), 0.f, 1.f);
@@ -1904,10 +1933,11 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
                 tot += segs[k].dur;
             }
             pProg = clampf((bef + float(s.t)) / std::max(1.f, tot), 0.f, 1.f);
+            lenMs = tot;
         }
         const Vox4Phone& vp = vox4Ph[pIdx];
         const int PD = v4.projDim;
-        float x[pnet::MAX_IN] = {};
+        float x[pnet::VOX5_IN_MAX] = {}; // (the wider of the two versions')
         std::memcpy(x, vox4Proj + size_t(pIdx) * size_t(PD), size_t(PD) * sizeof(float));
         constexpr double PI_D = 3.14159265358979323846;
         x[PD + 0] = pProg;
@@ -1919,7 +1949,21 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         x[PD + 6] = vp.isVoiced ? 1.f : 0.f;
         x[PD + 7] = spoken ? 0.f : 1.f;
 
-        v4.stepFrame(s.vox4Runner, x);
+        if (v4.version == 5) {
+            x[PD + 7] = 0.f; // (no card of this version has heard singing)
+            if (vp.isStop) { // the closure, then the burst: how far off it is, and its dying away
+                const float ms = (pProg - vp.burst) * (lenMs > 0 ? lenMs : std::max(18.f, vp.durMs));
+                x[PD + 8] = clampf(ms / 40.f, -1.f, 1.f);
+                x[PD + 9] = ms >= 0 ? float(s88m::exp(-double(ms) / 12.0)) : 0.f;
+            }
+            const float own = v4.spkF0[std::clamp(vox4Spk, 0, std::max(0, v4.nSpk - 1))], said = v4.stepPitch(s.vox4Runner, x);
+            // the pitch it speaks at is its own; sung, the note's, within the speaker's range as it was learned
+            const float st = spoken && hold < 0 ? said : clampf(12.f * float(s88m::log2(std::max(30.0, double(s.hz)) / double(own))), -9.f, 9.f);
+            x[PD + 10] = st / 6.f;
+            x[PD + 11] = float(s88m::log2(double(own) / 150.0)) + st / 12.f;
+            v4.step5(s.vox4Runner, x);
+            s.vox4Runner.y[v4.nHBands + v4.nNBands + 2] = said;
+        } else v4.stepFrame(s.vox4Runner, x);
         const float* y = s.vox4Runner.y;
         const int NH = v4.nHBands, NN = v4.nNBands;
         const float rawAmp = clampf(y[NH + NN], 0.f, 1.2f);
@@ -1931,7 +1975,8 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         if (snapNow) {
             s.vox4AmpSm = rawAmp; s.vox4ApSm = rawAp; s.vox4VuvSm = rawVuv;
         } else {
-            s.vox4AmpSm += (rawAmp - s.vox4AmpSm) * (rawAmp > s.vox4AmpSm ? 0.65f : 0.36f);
+            const bool crisp = v4.version == 5 && vp.isStop; // (its burst was learned where it is: not smoothed away)
+            s.vox4AmpSm += (rawAmp - s.vox4AmpSm) * (crisp ? 0.95f : rawAmp > s.vox4AmpSm ? 0.65f : 0.36f);
             s.vox4ApSm += (rawAp - s.vox4ApSm) * 0.45f;
             s.vox4VuvSm += (rawVuv - s.vox4VuvSm) * 0.48f;
         }
@@ -1942,7 +1987,11 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
 
         dp.useBands = true;
         dp.glottalPhase = true;
-        dp.hiHBandDb = y;
+        float hTilted[pnet::VOX4_H_MAX]; // (version 5's card says how far to bring its top down, dB an octave over 1 kHz)
+        if (v4.version == 5 && v4.cal[2] != 0.f && NH <= pnet::VOX4_H_MAX)
+            for (int b = 0; b < NH; ++b) hTilted[b] = y[b] - v4.cal[2] * std::max(0.f, float(s88m::log2(double(v4.hHz[b]) / 1000.0)));
+        dp.hiHBandDb = v4.version == 5 && v4.cal[2] != 0.f && NH <= pnet::VOX4_H_MAX ? hTilted : y;
+        dp.airy = v4.version == 5 ? v4.cal[3] : 0.f;
         dp.hiHHz = v4.hHz;
         dp.hiHBands = NH;
         dp.hiNBandDb = y + NH;
@@ -1962,13 +2011,13 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
             dp.noiseAmp = 0.f;
         } else {
             const float velK = 0.72f + 0.28f * vel;
-            const float totalAmp = (vp.isPause ? predAmp * 0.15f : std::pow(std::max(0.f, predAmp), 0.90f)) * velK;
+            const float totalAmp = (vp.isPause ? predAmp * 0.15f : std::pow(std::max(0.f, predAmp), 0.90f)) * velK * (v4.version == 5 && !vp.isPause && !vowelish(sgN.kind) && sgN.kind != 'S' && sgN.kind != 'N' ? v4.cal[0] : 1.f);
             const float voShare = std::sqrt(std::max(0.f, 1.f - predAp * 0.72f)) * vuvGate;
             const float noiseShare = std::sqrt(std::max(0.01f, std::max(predAp, 1.f - vuvGate)));
             // Normalize harmonic+noise split power so total RMS stays matched to totalAmp (exact v4 Python match)
             const float mixNorm = 1.f / std::sqrt(std::max(0.25f, voShare * voShare + noiseShare * noiseShare * 0.55f));
             dp.amp = clampf(totalAmp * voShare * mixNorm, 0.f, 1.35f);
-            dp.noiseAmp = clampf(totalAmp * noiseShare * mixNorm * 0.78f + breathAmt * 0.28f, 0.01f, 1.45f);
+            dp.noiseAmp = clampf(totalAmp * noiseShare * mixNorm * 0.78f * (v4.version == 5 ? 1.f + (v4.cal[1] - 1.f) * (1.f - vuvGate) : 1.f) + breathAmt * 0.28f, 0.01f, 1.45f);
         }
         dp.aperiodicity = clampf(predAp * 0.52f + breathAmt * 0.16f, 0.02f, 0.75f);
         dp.brightTrimDb = spoken ? 1.8f : ((eff - 0.5f) * 2.4f + ringAmt * 0.8f);
