@@ -1,8 +1,55 @@
 {
- "spl-tools-system": {
+ "spl-tools-source": {
   "address": "#/source/spllib/euclid",
-  "part": [0, 86, 1280, 814],
+  "do": [
+   "wait:2000",
+   "eval:(()=>{const f=[...document.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+50&&e.getBoundingClientRect().width<240&&e.getBoundingClientRect().x<5&&getComputedStyle(e).overflowY!=='visible')[0];const k=[...f.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent==='Studios')[0];f.scrollTop+=k.getBoundingClientRect().top-160})()",
+   "wait:300"
+  ],
+  "part": [
+   0,
+   86,
+   1280,
+   814
+  ],
   "pad": 0,
-  "marks": [[170, 128], [600, 128], [1230, 128], [440, 381], [660, 381], [600, 413], [700, 640], [1240, 440], [700, 733]]
+  "marks": [
+   [
+    214,
+    109
+   ],
+   [
+    170,
+    175
+   ],
+   [
+    180,
+    403
+   ],
+   [
+    362,
+    109
+   ],
+   [
+    408,
+    95
+   ],
+   [
+    900,
+    420
+   ],
+   [
+    400,
+    887
+   ],
+   [
+    1180,
+    131
+   ],
+   [
+    1180,
+    287
+   ]
+  ]
  }
 }

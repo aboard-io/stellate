@@ -28,12 +28,11 @@ Table: Commands on this page
 | [`group.solo`](#group-solo) | Solos a group, or stops soloing it. |
 | [`midi.clock`](#midi-clock) | Turns the MIDI clock on a port on or off. |
 | [`midi.clockIn`](#midi-clockin) | Chooses the MIDI input that the clock comes from, when the tempo follows MIDI. |
-| [`midi.mpe`](#midi-mpe) | Each finger bends, presses and slides its own note. The notes go to the track on channel 1, or 16 for the upper zone. |
-| [`midi.mpeBend`](#midi-mpebend) | Semitones a finger bends at most. Set the same on the controller. |
+| [`midi.mpe`](#midi-mpe) | Sets the zones for an MPE keyboard, where each finger bends, presses and slides its own note. |
+| [`midi.mpeBend`](#midi-mpebend) | Sets how far a finger on an MPE keyboard bends its note at most. |
 | [`midi.offset`](#midi-offset) | Sends everything on a MIDI port later or earlier, to make up for equipment that is slow or fast to answer. |
 | [`midi.port`](#midi-port) | Chooses the MIDI output of the computer that a port sends to. |
 | [`midi.source`](#midi-source) | Chooses which tempo leads: the song's own, or one from outside. |
-| [`midi.tab`](#midi-tab) | Chooses the tab that shows on the MIDI page of the full machine. |
 | [`midi.web`](#midi-web) | Turns on MIDI in the browser, so that a MIDI keyboard plays STELLATE. |
 | [`track.add`](#track-add) | Adds a track at the end of the song and selects it. |
 | [`track.addPreset`](#track-addpreset) | Adds a track that plays a sound or a drum kit from the library. |
@@ -447,15 +446,25 @@ See also: [`midi.source`](cmd-track.md#midi-source), [`midi.web`](cmd-track.md#m
 midi.mpe [value=WHOLE]
 ```
 
-Each finger bends, presses and slides its own note. The notes go to the track on channel 1, or 16 for the upper zone.
+Sets the zones for an MPE keyboard, where each finger bends, presses and slides its own note.
 
 Table: Arguments of midi.mpe
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | No |  |  |  |
+| `value` | whole number | No | 0 to 3 |  | 0 is OFF. 1 is LOWER, with channel 1 as the master and channels 2 to 16 for the fingers. 2 is UPPER, with channel 16 as the master and channels 1 to 15. 3 is TWO ZONES, of 7 fingers each. Without it, 0. |
 
-See also: [`midi.clock`](cmd-track.md#midi-clock), [`midi.clockIn`](cmd-track.md#midi-clockin), [`midi.mpeBend`](cmd-track.md#midi-mpebend), [`midi.offset`](cmd-track.md#midi-offset).
+Changes: the setup of this computer, not the song.
+
+> **Note:** The notes of a zone play the track that listens to its master channel, or the selected track. A keyboard that sends the MPE configuration message sets its zone itself.
+
+```spl alone
+midi.mpe value=1
+```
+
+The song does not change.
+
+See also: [`midi.mpeBend`](cmd-track.md#midi-mpebend), [Modulation](../modulation.md), [MIDI](../midi.md).
 
 ## midi.mpeBend
 
@@ -463,15 +472,25 @@ See also: [`midi.clock`](cmd-track.md#midi-clock), [`midi.clockIn`](cmd-track.md
 midi.mpeBend [value=WHOLE]
 ```
 
-Semitones a finger bends at most. Set the same on the controller.
+Sets how far a finger on an MPE keyboard bends its note at most.
 
 Table: Arguments of midi.mpeBend
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | No |  |  |  |
+| `value` | whole number | No | 0 to 4 |  | The range: 0 is 2 semitones, 1 is 12, 2 is 24, 3 is 48 and 4 is 96. Without it, 0. |
 
-See also: [`midi.clockIn`](cmd-track.md#midi-clockin), [`midi.mpe`](cmd-track.md#midi-mpe), [`midi.offset`](cmd-track.md#midi-offset), [`midi.port`](cmd-track.md#midi-port).
+Changes: the setup of this computer, not the song.
+
+> **Note:** The keyboard has a setting for the same range. When the two differ, a slide between two keys ends on the wrong pitch.
+
+```spl alone
+midi.mpeBend value=3
+```
+
+The song does not change.
+
+See also: [`midi.mpe`](cmd-track.md#midi-mpe), [Modulation](../modulation.md), [MIDI](../midi.md).
 
 ## midi.offset
 
@@ -544,28 +563,6 @@ midi.source value=0
 The song does not change.
 
 See also: [`midi.clockIn`](cmd-track.md#midi-clockin), [`midi.clock`](cmd-track.md#midi-clock).
-
-## midi.tab
-
-```text
-midi.tab v=WHOLE
-```
-
-Chooses the tab that shows on the MIDI page of the full machine.
-
-Table: Arguments of midi.tab
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 2 |  | 0 is ZONES, which divides the keyboard. 1 is OUT, which sends tracks to other equipment. 2 is CLOCK, which keeps time with it. |
-
-```spl alone
-midi.tab v=1
-```
-
-The song does not change.
-
-See also: [`zone.add`](cmd-track.md#zone-add), [`track.midiPort`](cmd-track.md#track-midiport), [`midi.clock`](cmd-track.md#midi-clock).
 
 ## midi.web
 
@@ -1067,7 +1064,7 @@ Table: Arguments of track.mode
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 3 |  | 0 is POLY, with up to eight voices. 1 is MONO, with one note at a time and glide. 2 is a drum track with eight pads, and 3 is an audio track. |
+| `v` | whole number | Yes | 0 to 3 |  | 0 is POLY, with up to 32 voices. 1 is MONO, with one note at a time and glide. 2 is a drum track with eight pads, and 3 is an audio track. |
 
 > **Note:** The numbers are not those of `track.add`, where a drum track is 3. The song keeps them as in `track.add`, with 4 for audio.
 

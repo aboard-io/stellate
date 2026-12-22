@@ -2,132 +2,164 @@
 
 <!-- guide -->
 
-Video is the picture that goes with a song. The Studio has a video row, where you put scenes in order and place objects on a stage. A script can also give the song a picture of its own, with four layers and cues.
+Video is the picture that goes with a song. The Studio has a video of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.
 
 ## Purpose
 
-Use the video row to make a film that follows the bars of the song: titles, shapes, words, photographs and moving backgrounds. Use a script when the picture must come from the notes, or when it must be part of the song.
+Use the scenes to make a film that follows the bars: words, shapes, solids, photographs, clips and moving patterns. Use a script when the picture must come from the notes, or when it must be part of the song.
 
-The two are separate. The video row is kept in this browser and is the same for every song. The picture that a script makes is kept in the song. It appears under the cell that made it and on the VID page of the full machine, and not in the video row.
+The two are separate. The scenes are kept in this browser and are the same for every song. The picture that a script makes is kept in the song, and appears under the cell that made it.
 
 ## The video row
 
-[The video row](#/video) is on the timeline, under the lines of energy. Each scene is a block with a length in bars. When the song plays, the scenes play from left to right.
+The video row is on the timeline, under the curves. Each scene is a block as long as its bars. When the song plays, the scenes play from left to right. After the last one, the first plays again.
 
-![The video stage: (1) buttons of the row, (2) a scene and how it enters, (3) the stage, (4) tools of the scene, (5) the objects of the scene, (6) settings of the selected object](img/video-stage.png)
-
-Table: Controls at the left of the row
+Table: Controls of the video row
 
 | Control | Function |
 | --- | --- |
 | Small picture | Shows the picture at the playhead. |
-| **STAGE** | Opens the stage under the row. The button then says **HIDE** and closes it. |
-| **FULL** | Shows the picture on the whole screen. **Exit full screen** or Escape goes back. |
-| + | Adds a scene of four bars after the last one. |
+| + | Adds a scene of four bars after the chosen one. |
+| Square with corners | Opens the page of the video. |
+| Four corners | Shows the picture on the whole screen. |
+| A scene | Opens the scene on the page of the video. |
+| Right edge of a scene | Changes the length of the scene, 1 to 32 bars, by a drag. |
+| Small picture between two scenes | Opens the change from one to the other. |
 
-Table: Controls of a scene in the row
+With a scene focused, + and − change its length by a bar. Alt with the left or right arrow moves the scene, and Delete takes it out.
 
-| Control | Function |
-| --- | --- |
-| The name | Selects the scene. |
-| `4b · 4 obj` | The bars and the objects of the scene. |
-| **ENTER** | The transition into the scene. |
+## The page of the video
 
-### The stage
+[The page of the video](#/video) shows the scenes in order, the picture of the chosen scene, what is in the scene, and the settings of what you choose.
 
-The stage shows the selected scene. While the song plays, it shows the scene at the playhead.
+![The page of the video: 1 the scenes, 2 a change between two scenes, 3 the picture, 4 the place in the scene, 5 what is in the scene, 6 the settings of the chosen thing, 7 its place at the start and at the end, 8 its movement and its blend](img/video-stage.png)
 
-Table: Tools of the scene
+Table: Controls of the page
 
-| Control | Range | Start | Function |
+| Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **OBJECT** | A menu |  | Adds an object. |
-| **DUP** |  |  | Copies the scene and puts the copy after it. |
-| − and + | 1 to 32 bars | 4 | Makes the scene a bar shorter or longer. |
-| **SYNC ON** | On, off | On | On: the picture follows the song. Off: the stage stays on the selected scene. |
-| The bin |  |  | Deletes the scene. The last scene cannot be deleted. |
-| **SCRUB** | 0 to 100 % | 0 | The moment of the scene that the stage shows while the song is stopped. |
-| **SCENE TRANSITION** | A menu | **CROSSFADE** | The change from the scene before. Choosing one plays it on the stage. |
-| **L1** to **L4** | On, off | On | Shows or hides a layer. **L1** is in front and **L4** is at the back. |
+| **TIMELINE** | Button | None | Goes back to the timeline. |
+| **FOLLOW THE SONG** | ON, OFF | ON | Shows the picture at the playhead while the song plays. When it is off, the page keeps the chosen scene. |
+| **FULL SCREEN** | Button | None | Shows the picture on the whole screen. |
+| **+ SCENE** | Button | None | Adds a scene after the chosen one. |
+| **PLACE IN THE SCENE** | 0 to 100% | 0% | Chooses the moment that the picture shows while the song is stopped. |
+| **ADD** | Button | None | Opens the list of things for the scene. |
+| Eye | Shown, hidden | Shown | Hides a layer, or one thing. |
 
-Table: Objects
+A scene has four layers. Layer 1 covers the others, and Layer 4 is behind them. The list has the front things first.
 
-| Object | What it draws |
-| --- | --- |
-| **VSE Synth** | A moving background. |
-| **Video Clip**, **Photo** | A clip or a photograph. |
-| **3D Model**, **3D Cube**, **3D Torus**, **3D Sphere**, **3D Pyramid** | A solid shape that turns. |
-| **Lyrics** | The words of the song. |
-| **Title Text** | A title. |
-| **Box**, **Circle**, **Ring**, **Star**, **Polygon**, **Beam Line** | A flat shape. |
-| **Waveform**, **FFT Bars** | The sound of the song as a line or as bars. |
+When nothing in the scene is chosen, the settings are those of the scene.
 
-Table: Settings of the selected object
+Table: Settings of a scene
 
-| Control | Range | Start | Function |
+| Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **SHOWN** | Shown, hidden | Shown | Hides the object without deleting it. |
-| **BACK**, **FRONT** |  |  | Moves the object one place back or forward. |
-| **COPY** |  |  | Copies the object. |
-| The bin |  |  | Deletes the object. |
-| **X** | 0 to 100 | 50 | The place across at the start of the scene. |
-| **Y** | 0 to 100 | 50 | The place down at the start of the scene. |
-| **SIZE** | 0 to 300 | 100 | The size at the start of the scene, in per cent. |
-| **OPACITY** | 0 to 100 | 100 | How solid the object is at the start of the scene. 0 is invisible. |
-
-An object has a place at the start of the scene and a place at the end. The settings change the start. During the scene the object moves to its end place, which is where it stood when you added it.
+| Four buttons at the top | Buttons | None | Move the scene earlier or later, copy it, or take it out. The last scene stays. |
+| Name | 28 characters | None | Names the scene. |
+| Length | 1 to 32 bars | 4 bars | Sets how long the scene is. |
+| Background | Eight colours | **Night** | Sets the colour behind everything. |
 
 ## Adding a scene
 
-A new scene has a moving background and nothing else.
-
 To add a scene:
 
-1. Click **STAGE** in the video row.
-   The stage opens under the row.
-2. Click + in the video row.
-   A scene of four bars appears after the last one, and the stage shows it.
-3. Click + beside the number of bars until the scene has the length that you want.
-   The block in the row gets longer.
+1. Open [the page of the video](#/video).
+2. Click the scene that the new one comes after.
+3. Click **+ SCENE**.
+   A scene of four bars appears, with a moving pattern in it.
+4. Click + beside the length until the scene has the bars that you want.
+5. Write a name for the scene.
 
-## Adding an object and moving it
+## Adding a thing and moving it
 
-To add a star that moves across the scene:
+To make a star that moves across the scene:
 
-1. Click the name of a scene in the video row.
-2. Click **OBJECT**.
-3. Choose **Star**.
-   The star appears in the middle of the stage with a dashed line around it.
-4. Drag the star to the left side of the stage.
-   **X** shows the new place.
-5. Drag the small square at the corner of the dashed line.
+1. Click **ADD**.
+   A list opens, with a small picture of each thing.
+2. Click **Star**.
+   The star appears in the middle of the picture, with a dashed line around it.
+3. Drag the star to the left.
+   **ACROSS** follows.
+4. Drag the small square at the corner of the dashed line.
    The star changes its size.
-6. Drag **SCRUB** from left to right.
-   The star moves from the left to the middle, and goes back to its first size.
+5. Drag **PLACE IN THE SCENE** from left to right.
+   The star moves from the left to the middle, which is its place at the end.
+6. Click **AT THE END**, and set where the star goes.
 
-To select another object, click it on the stage or click its name among the tools.
+Table: Things for a scene
 
-## Choosing a transition
-
-To change how a scene enters:
-
-1. Click the scene in the video row.
-2. Click **SCENE TRANSITION**.
-3. Choose **IRIS IN**.
-   The stage plays the change, and the block in the row says `ENTER: IRIS IN`.
-
-Table: Transitions
-
-| Transition | What happens |
+| Group | Things |
 | --- | --- |
-| **CUT** | The picture changes at once. |
-| **CROSSFADE** | One picture fades into the other. |
-| **DIP BLACK**, **DIP WHITE** | The picture goes to black or white and comes back. |
-| **WIPE L**, **WIPE R**, **WIPE U**, **WIPE D**, **WIPE DIAG** | An edge moves across. |
-| **IRIS IN**, **IRIS OUT**, **DIAMOND**, **STAR** | A shape opens or closes. |
-| **CLOCK**, **SPIRAL** | An edge turns around the middle. |
-| **BARN DOOR**, **BLINDS H**, **BLINDS V**, **CHECKER** | Parts of the picture change together. |
-| **SLIDE L**, **ZOOM** | The new picture moves in or grows. |
+| Moving patterns | Twelve patterns that fill the screen, such as a road or stars. |
+| Clips, Photos | Moving pictures and photographs. |
+| Words | Your words with one of five looks, or the lyrics of the song. |
+| Shapes | Flat shapes such as a box, a ring, a star and a beam, and simple solids. |
+| The sound | The sound of the song, as a line or as bars. |
+| Solids | Models of objects that turn. |
+
+Table: Settings of a thing
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| Four buttons at the top | Buttons | None | Move the thing forward or back, copy it, or take it out. |
+| **CHANGE** | Button | None | Puts another thing in its place. |
+| Colour | Ten colours | From the thing | Sets the colour. |
+| **AT THE START**, **AT THE END** | One of two | **AT THE START** | Chooses which end of the scene the next five controls set. |
+| **ACROSS** | 0 to 100 | 50 | Sets the place from left to right. |
+| **DOWN** | 0 to 100 | 50 | Sets the place from top to bottom. |
+| **SIZE** | 10 to 300 | 100 | Sets the size in per cent. |
+| **TURN** | −180 to 180 | 0 | Turns the thing, in degrees. |
+| **STRENGTH** | 0 to 100 | 100 | Sets how solid the thing is. 0 hides it. |
+
+Words also have the text and a typeface. A clip has a look, and plays forwards, backwards, or there and back.
+
+**MOVES AND BLENDS** opens the rest of the settings. A control appears only for the things that use it.
+
+Table: Moves and blends
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **SPEED** | 0 to 255, or 2 to 30 pictures a second for a clip | 64, or 12 | Sets how fast a pattern or a clip moves. |
+| **SPIN** | −240 to 240 | 45 | Sets how fast a solid turns. |
+| **FADE IN**, **FADE OUT** | 0 to 16 beats | 0 | Lets the thing appear and disappear slowly. |
+| Drawn | Filled, Wire, Neon, Outline | Filled | Chooses how a shape or a solid is drawn. |
+| With the sound | Nothing, Grows, Glows, Turns, Brightens | Nothing | Lets the thing follow the loudness of the song. |
+| Over what is behind | Covers it, Adds light, Adds light softly, Darkens, Turns it over | Covers it | Chooses how the colours join those behind. |
+| Comes in | At once, from a side, as an iris, as blinds | At once | Chooses how the thing appears. |
+| Moves | Steadily, Slow then fast, Fast then slow, Smoothly, Bounces, Jumps halfway | Smoothly | Sets the speed on the way from the start to the end. |
+
+## Changing how a scene comes in
+
+To choose a change:
+
+1. Click the small picture between two scenes.
+   The settings say which scene the change leads into.
+2. Click **CHANGE**.
+   A list of the 21 changes opens.
+3. Click **Clock hand**.
+   The small picture between the scenes shows the new change.
+4. Choose the number of beats that it takes: 1, 2, 3, 4 or 8.
+5. Click **SHOW IT** to see it.
+
+Table: Kinds of change
+
+| Group | Changes |
+| --- | --- |
+| At once | Cut |
+| Fades | Crossfade, Through black, Through white |
+| Wipes | Wipe left, Wipe right, Wipe up, Wipe down, Wipe on a slant, Barn doors |
+| Shapes | Iris opens, Iris closes, Diamond, Clock hand, Star, Spiral |
+| Patterns | Blinds across, Blinds down, Checkers |
+| Movement | Slide, Zoom |
+
+Table: Settings of a wipe or a shape
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **SOFT EDGE** | 0 to 100 | 24 | Softens the edge between the two pictures. |
+| **LINE** | 0 to 24 | 2 | Draws a line on the edge, in a colour that you choose. 0 draws none. |
+| **SLANT** | 0 to 360 | 35 | Sets the direction of a wipe on a slant. |
+| **FORWARD**, **BACKWARD** | One of two | **FORWARD** | Sets which way the edge moves. |
 
 ## Watching the film
 
@@ -136,7 +168,7 @@ To watch the film with the song:
 1. Click the button at the start of the top bar to return to the start.
 2. Click **PLAY**.
    The song plays, and the scenes follow it.
-3. Click **FULL** in the video row.
+3. Click **FULL SCREEN** on the page of the video.
    The picture fills the screen, and the song goes on.
 4. Press Escape to go back.
 
@@ -338,9 +370,9 @@ Watch the changes at bars 2, 5 and 8.
 
 ## Notes
 
-- After the last scene of the video row, the first one plays again.
-- The video row is not saved in a song file. Clearing the data of the browser for this page deletes it.
-- **Undo** does not bring back a scene or an object of the video row.
+- The scenes are not saved in a song file. Clearing the data of the browser for this page deletes them.
+- Composing a song from a genre or a motif makes scenes for that song, in place of the ones that are there.
+- The undo arrow in the top bar takes back each change to a scene.
 - The words of the song appear at the bottom of the picture when the song has words.
 
 ## Related topics
@@ -348,5 +380,4 @@ Watch the changes at bars 2, 5 and 8.
 - [Pictures](pictures.md): shapes that move and pictures made by a formula.
 - [Picture programs](spl-pictures.md): every rule, node and setting.
 - [Video commands](ref/cmd-video.md): layers, cues, titles and clips.
-- [The VID page](ref/page-vid.md): the video page of the full machine.
 - [Follow along: One picture](play-mirror.md): a mark and its reflection.

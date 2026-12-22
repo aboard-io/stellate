@@ -347,17 +347,6 @@
     "motion.set"
    ]
   },
-  "motion.tool": {
-   "about": "Chooses what a drag on the stage of the motion page does.",
-   "args": {
-    "key": "\"MOVE\" moves the shape, \"PATH\" draws a path for it, and \"DRAW\" draws the corners of a new shape."
-   },
-   "example": "go.vid\nvid.view value=9\nmotion.tool key=\"PATH\"",
-   "see": [
-    "motion.path",
-    "motion.points"
-   ]
-  },
   "motion.tab": {
    "about": "Chooses the panel of settings beside the stage on the motion page.",
    "args": {
@@ -366,8 +355,7 @@
    "errors": "\"SHAPE\" is refused when no shape is selected.",
    "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.tab key=\"SHAPE\"",
    "see": [
-    "motion.layer",
-    "motion.tool"
+    "motion.layer"
    ]
   },
   "motion.layer": {

@@ -15,19 +15,19 @@ Table: Kinds of command
 
 The short words are made for typing: they take values without names, and work on the place chosen with `in`. [The command line](repl.md) teaches them, and [REPL commands](ref/ref-repl.md) lists every one.
 
-The commands of SPL cover every control of the program. Each has a dot in its name, and takes its values as `name=value`. [Commands in a script](spl-commands.md) has the rules for writing them.
+The commands of SPL cover the whole song. Each has a dot in its name, and takes its values as `name=value`. [Commands in a script](spl-commands.md) has the rules for writing them.
 
 ## Two consoles
 
-The Studio and the full machine each have a console. They accept different things.
+The Studio has a console, and so has the program for the terminal. They accept different things.
 
 Table: The consoles
 
-| | Studio | Full machine |
+| | Studio | Terminal |
 | --- | --- | --- |
-| Where | The REPL row over the timeline, and the foot of the [SYSTEM page](spl-tools.md#the-system-page) | `node tools/spl.js --repl` in a terminal |
+| Where | The REPL row over the timeline, and the foot of the [SOURCE page](spl-tools.md#the-source-page) | `node tools/spl.js --repl` |
 | Short words | Those in [REPL commands](ref/ref-repl.md) | A few: `help`, `where`, `alias`, `history`, `undo`, `redo` |
-| Commands of SPL | The 13 listed below | All |
+| Commands of SPL | Those listed below | All |
 | Libraries | Those that the Studio has loaded, such as `pitch` and `theory` | All |
 | A block, such as `repeat` | On one line | On one line or several |
 | Information on a command | `help WORD` | `? COMMAND` |
@@ -42,9 +42,11 @@ Table: Commands of SPL in the Studio console
 | `track.vol` | `t`, `value` |
 | `note.add` | `step`, `pitch`, `len`, `vel` |
 | `phrase.put` | `text`, `step` |
-| `view.set` | A page |
+| `track.clip` | `what`, `t` |
+| `song.export` | `what` |
+| `view.set` | `name` |
 
-A script on the SYSTEM page or in this manual runs in the full program, and can use every command.
+A script on the SOURCE page or in this manual can use every command.
 
 ## Running lines in the console
 
@@ -115,11 +117,7 @@ Table: Short words by task
 
 ## Finding a command of SPL
 
-There are four ways, and each suits another question.
-
-### By the control on the screen
-
-The reference has an entry for each page of the full machine, such as [NOTES](ref/page-notes.md), [SOUND](ref/page-sound.md) and [MIX](ref/page-mix.md). It names the commands that the controls of the page send. Use this way when you know where the work is done on the screen.
+There are three ways, and each suits another question.
 
 ### By the name
 
@@ -170,7 +168,7 @@ A greater depth makes the chord waver more. [A report on the song](spl-song.md#a
 
 ### By a script that does it
 
-The scripts of the program use the same commands. The [SYSTEM page](spl-tools.md#the-system-page) shows them, and **CALLERS** lists the lines that use a function. In a terminal, `node tools/spl.js --commands` prints the names of all commands, and a word after it chooses those that have the word in them.
+The scripts of the program use the same commands. The [SOURCE page](spl-tools.md#the-source-page) shows them. It has a list of all the commands under **Commands**, and **USES** lists the lines that use a function. In a terminal, `node tools/spl.js --commands` prints the names of all commands, and a word after it chooses those that have the word in them.
 
 ## Reading an entry
 

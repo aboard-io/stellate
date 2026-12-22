@@ -14,39 +14,40 @@ The unit is the cent. A semitone in equal temperament is 100 cents, and an octav
 
 ## The tuning window
 
-![The tuning window: 1 what the tuning applies to, 2 the ruler, 3 the degrees, 4 the built-in tunings, 5 the commands for files, 6 the scale as text](img/tunings-window.png)
+![The tuning window: 1 what the tuning applies to, 2 the ruler, 3 the degrees, 4 the button that plays the scale, 5 the built-in tunings, 6 the fold for Scala files](img/tunings-window.png)
 
-The ruler shows one period of the tuning, which is an octave in most of them. Each mark is a degree. The number under a degree button is its difference from equal temperament.
+The ruler shows one period of the tuning, which is an octave in most of them. The grey marks are the semitones of equal temperament, and the blue marks are the degrees of the tuning. The number under a degree is its difference from equal temperament in cents.
 
 Table: The controls of the tuning window
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **SONG**, **TRACK** | Button | **SONG** | Chooses whether the tuning applies to the song or to the selected track. |
+| **SONG**, or the name of the track | Button | **SONG** | Chooses whether the tuning applies to the song or to the selected track. |
+| **PLAY THE SCALE** | Button | none | Plays every degree, from the lowest. |
 | The degrees | Button | none | Plays the degree. |
-| **RESET EQUAL** | Button | none | Returns to equal temperament. |
 | The built-in tunings | [the list of tunings](ref/ref-tunings.md) | **EQUAL** | Sets the tuning. |
-| **INHERIT SONG** | Button | ON | Gives a track the tuning of the song. |
-| **IMPORT .SCL / .KBM** | Button | none | Opens a Scala file from your computer. |
-| **EXPORT .SCL** | Button | none | Saves the tuning as a Scala file. |
-| **APPLY .SCL** | Button | none | Uses the text in the field as the tuning. |
+| **THE SONG'S** | Button | ON | Gives a track the tuning of the song. It appears when the window tunes a track. |
+| **SCALA FILE** | Fold | closed | Shows the tuning as text, and the three commands for files. |
+| **USE THIS TEXT** | Button | none | Uses the text in the field as the tuning. |
+| **OPEN A FILE** | Button | none | Opens a Scala file or a keyboard file from your computer. |
+| **SAVE AS A FILE** | Button | none | Saves the tuning as a Scala file. |
 
 Table: The built-in tunings
 
 | Group | Tunings | What they are |
 | --- | --- | --- |
-| **HISTORICAL / JUST** | **EQUAL**, **JUST**, **PYTHAGOREAN**, **MEANTONE** | Twelve notes to the octave, as in most Western music. |
-| **EDO / XEN** | **19 EQUAL**, **24 EQUAL**, **31 EQUAL**, **BOHLEN-PIERCE** | Equal divisions into other numbers of steps. The last one divides an octave and a fifth into 13. |
-| **MAQAM / DASTGAH** | **RAST**, **BAYATI**, **SHUR**, **HOMAYUN**, **CHAHARGAH** | Modes of Arab and Persian music, with intervals between a semitone and a tone. |
-| **Gamelan, FM** | **SLENDRO**, **PELOG** | The five-note and seven-note tunings of Java and Bali. Real gamelans differ from one another. |
+| **Twelve notes** | **EQUAL**, **JUST**, **PYTHAGOREAN**, **MEANTONE** | Twelve notes to the octave, as in most Western music. |
+| **Other numbers of equal steps** | **19 EQUAL**, **24 EQUAL**, **31 EQUAL**, **BOHLEN-PIERCE** | Equal divisions into other numbers of steps. The last one divides an octave and a fifth into 13. |
+| **Maqam and dastgah** | **RAST**, **BAYATI**, **SHUR**, **HOMAYUN**, **CHAHARGAH** | Modes of Arab and Persian music, with intervals between a semitone and a tone. |
+| **Gamelan** | **SLENDRO**, **PELOG** | The five-note and seven-note tunings of Java and Bali. Real gamelans differ from one another. |
 
 ## Choosing a tuning
 
 To change the tuning of the song:
 
 1. Click the key button in the top bar, which shows the key and scale.
-2. Choose **Tuning** at the foot of the menu.
-   The tuning window opens.
+2. Choose the second **Tuning**, near the foot of the menu.
+   The tuning window opens. The first **Tuning** in the menu is a list of the built-in tunings.
 3. Click **JUST**.
    The ruler moves, and the top bar shows the name of the tuning after the scale.
 4. Click a degree to hear it.
@@ -55,11 +56,11 @@ To give one track a tuning of its own:
 
 1. Select the track on the timeline.
 2. Open the tuning window.
-3. Click **TRACK**.
-   The button also shows the name of the track.
+3. Click the name of the track, beside **SONG**.
+   **THE SONG'S** appears before the built-in tunings.
 4. Click a tuning.
    The rest of the song keeps its own tuning.
-5. Click **INHERIT SONG** when the track must follow the song again.
+5. Click **THE SONG'S** when the track must follow the song again.
 
 ## Making a tuning from text
 
@@ -80,9 +81,11 @@ five notes
 To use a tuning written as text:
 
 1. Open the tuning window.
-2. Replace the text in the field at the bottom with your own.
-3. Click **APPLY .SCL**.
-   The ruler shows the new degrees.
+2. Click **SCALA FILE**.
+   The text of the tuning and three buttons appear.
+3. Replace the text in the field with your own.
+4. Click **USE THIS TEXT**.
+   The ruler shows the new degrees, and the description becomes the name of the tuning.
 
 A Scala file can be up to 64 KiB. A keyboard file, with the ending `.kbm`, says which key plays which degree.
 
@@ -173,7 +176,7 @@ phrase.put t=3 bar=1 bars=2 text="c3@8 g3@8 | f3@8 c3@8"
 
 - A built-in tuning starts from the key of the song. When the key changes, the tuning moves with it.
 - A track with its own tuning keeps it when the tuning of the song changes.
-- The full machine has every tuning in the list except **31 EQUAL** and **BOHLEN-PIERCE**. A song carries its tuning, so one made in the Studio plays there.
+- A song carries its tuning, so a song with a tuning of your own sounds the same in another browser.
 
 ## Related topics
 

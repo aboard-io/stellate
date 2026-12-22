@@ -9,7 +9,7 @@ import { open } from './drive.mjs';
 const dir = new URL('./figures/', import.meta.url), want = process.argv.slice(2), out = root + '/ui/docs/img/'; mkdirSync(out, { recursive: true });
 let bad = 0;
 for (const f of readdirSync(dir).filter(f => f.endsWith('.json') && (!want.length || want.includes(f.slice(0, -5))))) for (const [name, x] of Object.entries(JSON.parse(readFileSync(new URL(f, dir), 'utf8')))) {
-  const d = await open({ size: x.size || [1280, 900], scale: 1, machine: !!x.machine });
+  const d = await open({ size: x.size || [1280, 900], scale: 1 });
   try {
     await d.go(x.address); for (const a of x.do || []) await d.act(a);
     const box = async t => (Array.isArray(t) ? { x: t[0], y: t[1], width: t[2] || 0, height: t[3] || 0 } : (await d.find(t)).boundingBox()), at = [];

@@ -27,7 +27,7 @@ Table: Commands on this page
 | [`room.chords.play`](#room-chords-play) | Plays the chords of the chords studio in a loop, or stops them. |
 | [`room.coach`](#room-coach) | Chooses how much help the counterpoint studio gives while you write. |
 | [`room.compare`](#room-compare) | Plays the step as it was before your changes. |
-| [`room.copy`](#room-copy) | Copies the script of the studio to the SCRIPT page, so that you can change it and run it as a studio of your own. |
+| [`room.copy`](#room-copy) | Copies the script of the studio, so that you can change it and run it as a studio of your own. |
 | [`room.counts`](#room-counts) | Shows how many touches and seconds you used for each step, or hides them. |
 | [`room.ear.pick`](#room-ear-pick) | Answers the question in the ear studio. |
 | [`room.ear.play`](#room-ear-play) | Plays the question in the ear studio, or plays it again. |
@@ -44,7 +44,6 @@ Table: Commands on this page
 | [`room.melody.bed`](#room-melody-bed) | Puts the next set of chords under the tune. |
 | [`room.melody.clear`](#room-melody-clear) | Takes every note out of the tune. |
 | [`room.melody.copy`](#room-melody-copy) | Makes the tune 8 bars long and copies bars 1 to 4 into bars 5 to 8. |
-| [`room.melody.half`](#room-melody-half) | Chooses which half of an 8-bar tune the grid shows. |
 | [`room.melody.len`](#room-melody-len) | Makes the selected note longer or shorter by an eighth note. |
 | [`room.melody.minor`](#room-melody-minor) | Changes the tune and its chords from major to minor on the same home note, or back. |
 | [`room.melody.pick`](#room-melody-pick) | Selects a note of the tune, so that you can move it or change its length. |
@@ -60,16 +59,8 @@ Table: Commands on this page
 | [`room.roll`](#room-roll) | Writes a new random line for the bass that you chose, in the style of the studio. |
 | [`room.show`](#room-show) | Makes the studio do the step of the lesson once, while you watch and listen. |
 | [`room.step`](#room-step) | Goes to one step of the lesson. |
-| [`room.tab`](#room-tab) | Chooses which studios the STUDIOS page lists. |
 | [`room.try`](#room-try) | Ends the demonstration, so that you can try the step yourself. |
-| [`setup.boot`](#setup-boot) | Chooses what the program shows when it starts. |
-| [`setup.look`](#setup-look) | Chooses the look of the letters and lines. |
-| [`setup.workspace`](#setup-workspace) | Chooses how the pages are arranged: 5 large ones, or 12 tabs. |
-| [`studio.fresh`](#studio-fresh) | Builds the studio again from its first pattern. |
-| [`studio.keep`](#studio-keep) | Leaves the studio and keeps its song in place of yours, so that you can work on it with every page. |
 | [`studio.keys`](#studio-keys) | Makes the sound of a track from a recording: played at a different speed on each key, or as a cloud of grains. |
-| [`studio.leave`](#studio-leave) | Leaves the studio and brings your song back. |
-| [`studio.open`](#studio-open) | Opens a studio of loops or tools, or a page to play. |
 | [`studio.put`](#studio-put) | Adds a tool from one of the studios to a track, as a USER insert. |
 
 ## room.another
@@ -103,10 +94,10 @@ room.apply
 ```
 
 ```result
+song.limits: was null, now {}
 song.bpm: was 126, now 120
 song.tracks[0].kit[0].name: was "BOOM KICK", now "PAD 1"
 song.tracks[0].kit[0].filter: was 0, now 1
-song.tracks[0].kit[0].gain: was -1.64, now 0
 and 197 more changes
 ```
 
@@ -275,9 +266,7 @@ room.open name="fux"
 room.coach mode="hint"
 ```
 
-```result
-song.tracks[2].patterns[0].notes length: changed
-```
+The song does not change.
 
 See also: [`room.hearFix`](cmd-room.md#room-hearfix), [`room.backtrack`](cmd-room.md#room-backtrack), [Counterpoint](../counterpoint.md).
 
@@ -310,7 +299,7 @@ See also: [`room.roll`](cmd-room.md#room-roll), [`mix.ab`](cmd-mix.md#mix-ab).
 room.copy
 ```
 
-Copies the script of the studio to the SCRIPT page, so that you can change it and run it as a studio of your own. The studio closes and your song comes back.
+Copies the script of the studio, so that you can change it and run it as a studio of your own. The studio closes and your song comes back.
 
 Needs: a studio that is open. Changes: the script, not the song.
 
@@ -320,10 +309,10 @@ room.copy
 ```
 
 ```result
+song.limits: was null, now {}
 song.bpm: was 126, now 120
 song.tracks[0].kit[0].name: was "BOOM KICK", now "PAD 1"
 song.tracks[0].kit[0].filter: was 0, now 1
-song.tracks[0].kit[0].gain: was -1.64, now 0
 and 197 more changes
 ```
 
@@ -471,7 +460,7 @@ room.fresh
 
 The song does not change.
 
-See also: [`room.leave`](cmd-room.md#room-leave), [`studio.fresh`](cmd-room.md#studio-fresh).
+See also: [`room.leave`](cmd-room.md#room-leave).
 
 ## room.genre
 
@@ -584,7 +573,7 @@ song.tracks[3].patterns[0].len: was 64, now 128
 song.sections[0].bars: was 4, now 8
 ```
 
-See also: [`room.melody.half`](cmd-room.md#room-melody-half), [`room.melody.copy`](cmd-room.md#room-melody-copy).
+See also: [`room.melody.copy`](cmd-room.md#room-melody-copy).
 
 ## room.melody.bed
 
@@ -655,33 +644,7 @@ song.tracks[3].patterns[0].notes length: was 4, now 8
 song.sections[0].bars: was 4, now 8
 ```
 
-See also: [`room.melody.bars`](cmd-room.md#room-melody-bars), [`room.melody.half`](cmd-room.md#room-melody-half).
-
-## room.melody.half
-
-```text
-room.melody.half h=WHOLE
-```
-
-Chooses which half of an 8-bar tune the grid shows.
-
-Table: Arguments of room.melody.half
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `h` | whole number | Yes |  |  | The half: 0 is bars 1 to 4 and 1 is bars 5 to 8. |
-
-Needs: a tune of 8 bars. Changes: the screen, not the song.
-
-```spl alone
-room.open name="melody"
-room.melody.bars n=8
-room.melody.half h=1
-```
-
-The song does not change.
-
-See also: [`room.melody.bars`](cmd-room.md#room-melody-bars), [`lo.melody.bar`](cmd-lores.md#lo-melody-bar).
+See also: [`room.melody.bars`](cmd-room.md#room-melody-bars).
 
 ## room.melody.len
 
@@ -927,7 +890,7 @@ say song.bpm
 126
 ```
 
-See also: [`room.leave`](cmd-room.md#room-leave), [`room.edit`](cmd-room.md#room-edit), [`studio.open`](cmd-room.md#studio-open), [`room.lesson`](cmd-room.md#room-lesson).
+See also: [`room.leave`](cmd-room.md#room-leave), [`room.edit`](cmd-room.md#room-edit), [`room.lesson`](cmd-room.md#room-lesson).
 
 ## room.part
 
@@ -1060,31 +1023,6 @@ The song does not change.
 
 See also: [`room.next`](cmd-room.md#room-next), [`room.back`](cmd-room.md#room-back).
 
-## room.tab
-
-```text
-room.tab tab=TEXT
-```
-
-Chooses which studios the STUDIOS page lists.
-
-Table: Arguments of room.tab
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `tab` | string | Yes |  |  | The kind: `"ALL"`, `"PLAY"`, `"LESSON"`, `"LOOPS"`, `"TOOLS"` or `"MINE"`. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.studios
-room.tab tab="LESSON"
-```
-
-The song does not change.
-
-See also: [`room.open`](cmd-room.md#room-open), [`studio.open`](cmd-room.md#studio-open).
-
 ## room.try
 
 ```text
@@ -1098,124 +1036,6 @@ Needs: a step that the studio is showing you. Changes: the lesson, not the song.
 This command has no example here. A studio that opens from a script starts with your turn, so there is nothing to end.
 
 See also: [`room.show`](cmd-room.md#room-show), [`room.next`](cmd-room.md#room-next).
-
-## setup.boot
-
-```text
-setup.boot [value=TEXT]
-```
-
-Chooses what the program shows when it starts.
-
-Table: Arguments of setup.boot
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | No |  |  | The start-up screen: `"full"`, `"short"` or `"off"`. Without it, the command goes to the next one. |
-
-Changes: the program, from the next start.
-
-```spl alone
-setup.boot value="off"
-```
-
-The song does not change.
-
-See also: [`setup.look`](cmd-room.md#setup-look), [`setup.workspace`](cmd-room.md#setup-workspace).
-
-## setup.look
-
-```text
-setup.look [value=TEXT]
-```
-
-Chooses the look of the letters and lines.
-
-Table: Arguments of setup.look
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | No |  |  | The look: `"pixel"` or `"smooth"`. Without it, the command changes from one to the other. |
-
-Changes: the program, not the song.
-
-```spl alone
-setup.look value="smooth"
-setup.look value="pixel"
-```
-
-The song does not change.
-
-See also: [`setup.workspace`](cmd-room.md#setup-workspace), [`setup.boot`](cmd-room.md#setup-boot).
-
-## setup.workspace
-
-```text
-setup.workspace [value=TEXT]
-```
-
-Chooses how the pages are arranged: 5 large ones, or 12 tabs.
-
-Table: Arguments of setup.workspace
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | No |  |  | The arrangement: `"lenses"` has PLAY, COMPOSE, SOUND, MIX and VIDEO, and `"classic"` has the 12 tabs. Without it, the command changes from one to the other. |
-
-Changes: the program, not the song.
-
-```spl alone
-setup.workspace value="lenses"
-setup.workspace value="classic"
-```
-
-The song does not change.
-
-See also: [`setup.look`](cmd-room.md#setup-look), [`arrange.view`](cmd-arrange.md#arrange-view).
-
-## studio.fresh
-
-```text
-studio.fresh
-```
-
-Builds the studio again from its first pattern. What you made in it is lost.
-
-Needs: a studio of loops or tools. The Loss studio and the pages to play have no song of their own.
-
-```spl alone
-studio.open name="acid"
-studio.fresh
-```
-
-```result
-song.name: was "UNTITLED", now "ACID"
-song.tracks[0].kit[0].name: was "PAD 1", now "BOOM KICK"
-song.tracks[0].kit[0].filter: was 1, now 0
-song.tracks[0].kit[0].gain: was 0, now -1.64
-and 197 more changes
-```
-
-See also: [`studio.open`](cmd-room.md#studio-open), [`room.fresh`](cmd-room.md#room-fresh).
-
-## studio.keep
-
-```text
-studio.keep
-```
-
-Leaves the studio and keeps its song in place of yours, so that you can work on it with every page.
-
-Needs: a studio from `studio.open`. Changes: the whole song. The old one comes back with undo.
-
-```spl alone
-studio.open name="acid"
-studio.keep
-```
-
-The song does not change.
-
-See also: [`studio.leave`](cmd-room.md#studio-leave), [`room.edit`](cmd-room.md#room-edit).
 
 ## studio.keys
 
@@ -1233,7 +1053,7 @@ Table: Arguments of studio.keys
 | `card` | whole number | No |  |  | The studio, in place of `name`: 0 is tape and 2 is grains. |
 | `k` | whole number | No |  |  | The sound of that studio, counted from 0, with `card`. |
 | `t` | whole number | No |  |  | The track, counted from 0. Without it, the sound goes on the selected track. |
-| `group` | string | No |  |  | The name of the recording. Without it, the command uses the one chosen on the SAMPLE page. |
+| `group` | string | No |  |  | The name of the recording. Without it, the command uses the one that `sample.audition` chose. |
 
 ```spl alone
 studio.keys name="GRAINS" t=3
@@ -1248,55 +1068,6 @@ and 8 more changes
 ```
 
 See also: [`studio.put`](cmd-room.md#studio-put), [Samples](../samples.md).
-
-## studio.leave
-
-```text
-studio.leave
-```
-
-Leaves the studio and brings your song back. The studio keeps its song for the next time.
-
-Needs: a studio from `studio.open`.
-
-```spl alone
-studio.open name="acid"
-studio.leave
-say song.bpm
-```
-
-```result
-120
-```
-
-See also: [`studio.keep`](cmd-room.md#studio-keep), [`studio.open`](cmd-room.md#studio-open).
-
-## studio.open
-
-```text
-studio.open name=TEXT
-```
-
-Opens a studio of loops or tools, or a page to play.
-
-Table: Arguments of studio.open
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  | The studio. The loops are `"acid"` and `"pulse"`. The tools are `"tape"`, `"osc"`, `"grains"` and `"loss"`. The pages to play are `"solar"`, `"bandstand"`, `"garden"`, `"storyboard"`, `"pocket"`, `"jam"`, `"subway"` and `"duet"`. |
-
-Changes: the song in the program, until you leave.
-
-```spl alone
-studio.open name="acid"
-say song.name
-```
-
-```result
-UNTITLED
-```
-
-See also: [`studio.leave`](cmd-room.md#studio-leave), [`studio.keep`](cmd-room.md#studio-keep), [`room.open`](cmd-room.md#room-open).
 
 ## studio.put
 
@@ -1326,7 +1097,7 @@ song.tracks[2].inserts length: was 0, now 1
 song.micro: added a list of 1
 ```
 
-See also: [`insert.duration`](cmd-insert.md#insert-duration), [`insert.param`](cmd-insert.md#insert-param), [`studio.keys`](cmd-room.md#studio-keys), [`studio.open`](cmd-room.md#studio-open).
+See also: [`insert.duration`](cmd-insert.md#insert-duration), [`insert.param`](cmd-insert.md#insert-param), [`studio.keys`](cmd-room.md#studio-keys).
 
 ## Related topics
 

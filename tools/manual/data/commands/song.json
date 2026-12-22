@@ -1,14 +1,24 @@
 {
  "about": "These commands set what every track shares: the tempo, the key, the scale and the tuning. They also start, save, open and export songs, and take back changes.",
- "intro": "A song starts at 120 beats per minute in C minor. `song.key` and `song.scale` change what the chords and the scale tools follow. The notes in the patterns stay where they are. `song.modulate` and `song.mode` move the notes and the chords too.\n\nEach command in a script is one step of **UNDO**. `song.init`, `song.put` and `disk.open` replace the whole song, and `edit.undo` brings the old one back.\n\nThe commands that start with `file`, `files` and `disk` belong to the full machine. The disk box holds the songs you saved, and the demos.",
- "guide": ["first-song", "chords", "tunings", "files", "documents"],
+ "intro": "A song starts at 120 beats per minute in C minor. `song.key` and `song.scale` change what the chords and the scale tools follow. The notes in the patterns stay where they are. `song.modulate` and `song.mode` move the notes and the chords too.\n\nEach command in a script is one step of **UNDO**. `song.init`, `song.put` and `disk.open` replace the whole song, and `edit.undo` brings the old one back.\n\nThe commands that start with `disk` work on the disk box, which holds the demos and songs that were saved by name.",
+ "guide": [
+  "first-song",
+  "chords",
+  "tunings",
+  "files",
+  "documents"
+ ],
  "commands": {
   "disk.delete": {
    "about": "Deletes a saved song from the disk box. The song that is open stays open.",
-   "args": { "name": "The name of the saved song." },
+   "args": {
+    "name": "The name of the saved song."
+   },
    "notes": "`edit.undo` does not bring the disk back.",
-   "example": "file.saveAs value=\"SKETCH\"\ndisk.delete name=\"SKETCH\"",
-   "see": ["file.saveAs", "disk.open"]
+   "example": "disk.delete name=\"SKETCH\"",
+   "see": [
+    "disk.open"
+   ]
   },
   "disk.open": {
    "about": "Opens a song from the disk box in place of the one that is open.",
@@ -17,117 +27,176 @@
     "kind": "`\"demo\"` for a song that comes with STELLATE, or `\"song\"` for one you saved.",
     "name": "The name of the song."
    },
-   "ranges": { "kind": "demo, song" },
+   "ranges": {
+    "kind": "demo, song"
+   },
    "changes": "the whole song, as one step of undo",
    "example": "disk.open kind=\"demo\" file=\"river.json\" name=\"RIVER\"",
-   "see": ["file.save", "file.open", "song.put"]
+   "see": [
+    "song.put"
+   ]
   },
   "edit.redo": {
    "about": "Makes the last change again after `edit.undo` took it back.",
    "needs": "a change that was undone, and no new change since",
    "example": "song.bpm value=96\nedit.undo\nedit.redo",
-   "see": ["edit.undo"]
+   "see": [
+    "edit.undo"
+   ]
   },
   "edit.undo": {
    "about": "Takes back the last change to the song. Use it again to go further back.",
    "example": "song.bpm value=96\nedit.undo",
-   "see": ["edit.redo", "documents"]
+   "see": [
+    "edit.redo",
+    "documents"
+   ]
   },
   "file.export": {
    "about": "Saves the song as a file: a picture of a floppy disk, in PNG format, with the whole song inside it.",
    "example": "song.name value=\"NIGHT TRAIN\"\nfile.export",
-   "see": ["file.import", "file.save", "files"]
-  },
-  "file.import": {
-   "about": "Asks for a file and opens the song in it: a floppy PNG, or a song in JSON format.",
-   "example": "file.import",
-   "see": ["file.export", "disk.open"]
-  },
-  "file.new": {
-   "about": "Opens the FILES page at the disk box, where the first disk is an empty song. The song does not change until you choose one.",
-   "example": "file.new",
-   "see": ["song.init", "file.open"]
-  },
-  "file.open": {
-   "about": "Opens the FILES page at the disk box, with your songs and the demos.",
-   "example": "file.open",
-   "see": ["disk.open", "file.import"]
+   "see": [
+    "files"
+   ]
   },
   "file.rename": {
    "about": "Changes the name of the song. A saved copy under the old name stays in the disk box.",
-   "args": { "value": "The new name, up to 24 characters. A longer name changes nothing." },
-   "example": "file.rename value=\"NIGHT TRAIN\"",
-   "see": ["song.name", "file.saveAs"]
-  },
-  "file.save": {
-   "about": "Saves the song in the disk box under its own name, in place of an older copy with that name.",
-   "example": "song.name value=\"NIGHT TRAIN\"\nfile.save",
-   "see": ["file.saveAs", "file.export", "files"]
-  },
-  "file.saveAs": {
-   "about": "Saves the song in the disk box under a new name. The open song takes that name.",
    "args": {
-    "value": "The new name, up to 24 characters.",
-    "checkName": "`true` asks before it replaces a saved song with the same name. Without it, the old copy is replaced."
+    "value": "The new name, up to 24 characters. A longer name changes nothing."
    },
-   "example": "file.saveAs value=\"NIGHT TRAIN SLOW\"",
-   "see": ["file.save", "file.rename"]
-  },
-  "files.tab": {
-   "about": "Chooses a tab of the FILES page.",
-   "args": { "v": "1 is the disk box, 2 the presets, and 3 the parts of a song that can be started again." },
-   "ranges": { "v": "1 to 3" },
-   "example": "go.files\nfiles.tab v=2",
-   "see": ["file.open", "init.part", "preset.load"]
+   "example": "file.rename value=\"NIGHT TRAIN\"",
+   "see": [
+    "song.name"
+   ]
   },
   "init.part": {
    "about": "Puts one part of the song back to its empty state: a track, a pattern, a sound, the effects or the arrangement.",
-   "args": { "i": "The part. 0 is the song, 1 the selected track, 2 its pattern, 3 all its patterns, 4 its sound or the selected pad, and 5 a kit of 8 plain pads. 6 is the operator, 7 the send effects, 8 the inserts of the track, 9 its mangles, 10 the arrangement and 11 the scenes. 12 is the levels, places and sends of every track, and 13 the drawn wavetables." },
-   "ranges": { "i": "0 to 13" },
+   "args": {
+    "i": "The part. 0 is the song, 1 the selected track, 2 its pattern, 3 all its patterns, 4 its sound or the selected pad, and 5 a kit of 8 plain pads. 6 is the operator, 7 the send effects, 8 the inserts of the track, 9 its mangles, 10 the arrangement and 11 the scenes. 12 is the levels, places and sends of every track, and 13 the drawn wavetables."
+   },
+   "ranges": {
+    "i": "0 to 13"
+   },
    "notes": "Part 9 leaves the mangles of a pattern in place. Use `mangle.remove` for those.",
    "example": "track.select t=1\nphrase.put text=\"c2 eb g c3\"\ninit.part i=2",
-   "see": ["song.init", "pattern.clear"]
+   "see": [
+    "song.init",
+    "pattern.clear"
+   ]
   },
-  "memory.view": {
-   "about": "Chooses what the MEMORY page shows.",
-   "args": { "value": "0 is the memory, 1 the work of the processor, and 2 the whole system." },
-   "ranges": { "value": "0 to 2" },
-   "example": "go.memory\nmemory.view value=1",
-   "see": ["go.memory", "memory"]
+  "limits.converter": {
+   "about": "Sets the converter for every track that has none of its own.",
+   "args": {
+    "value": "`\"SONG\"` leaves the choice to the song. `\"CLEAN\"` adds nothing, `\"LADDER\"` is 16 bits at 39 kHz, and `\"8-BIT\"` is 8 bits at 32 kHz."
+   },
+   "ranges": {
+    "value": "SONG, CLEAN, LADDER, 8-BIT"
+   },
+   "changes": "the field `limits.converter` of the song",
+   "errors": "`A CONVERTER IS ONE OF SONG, CLEAN, LADDER, 8-BIT` for any other name",
+   "example": "limits.converter value=\"LADDER\"",
+   "see": [
+    "limits.set",
+    "track.dac",
+    "limits"
+   ]
+  },
+  "limits.preset": {
+   "about": "Replaces all the limits of the song with a named set.",
+   "args": {
+    "name": "The set: `\"FREE\"`, `\"16 BIT 44 KHZ\"`, `\"256 OPERATORS\"`, `\"32 OPERATORS\"`, `\"12 BIT 26 KHZ\"`, `\"8 BIT 22 KHZ\"` or `\"3 VOICES\"`."
+   },
+   "changes": "the field `limits` of the song",
+   "errors": "`LIMITS START FROM` and the list of names, for any other name",
+   "notes": "[Limits](../limits.md#named-sets-of-limits) has a table of what each set holds. `\"FREE\"` removes every limit.",
+   "example": "limits.preset name=\"3 VOICES\"\nsay song.limits",
+   "see": [
+    "limits.set",
+    "limits.converter",
+    "limits"
+   ]
+  },
+  "limits.set": {
+   "about": "Sets one limit on what the song may use of the engine, or removes it.",
+   "args": {
+    "key": "The limit: `tracks`, `voices`, `operators`, `slots`, `effects`, `rate`, `bits` or `memory`.",
+    "value": "The number. 0 removes the limit. A number out of the range goes to the nearest end of it."
+   },
+   "changes": "the field `limits` of the song",
+   "errors": "`A LIMIT IS ONE OF` and the list of names, for any other key",
+   "notes": "[Limits](../limits.md#what-a-song-may-use) has the range of each limit. A song without `limits` starts from the rules that it plays under, so the other limits do not change.",
+   "example": "limits.set key=\"voices\" value=8\nlimits.set key=\"bits\" value=12\nsay song.limits",
+   "see": [
+    "limits.preset",
+    "limits.converter",
+    "limits"
+   ]
   },
   "song.bpm": {
    "about": "Sets the tempo in beats per minute.",
-   "args": { "value": "The tempo. The control on the screen stops at 40 and 240, and a script can go from 20 to 300. Parts of a beat work, such as 92.5." },
-   "ranges": { "value": "20 to 300" },
+   "args": {
+    "value": "The tempo. The control on the screen stops at 40 and 240, and a script can go from 20 to 300. Parts of a beat work, such as 92.5."
+   },
+   "ranges": {
+    "value": "20 to 300"
+   },
    "example": "song.bpm value=92",
-   "see": ["song.swing", "track.div", "clocks"]
+   "see": [
+    "song.swing",
+    "track.div",
+    "clocks"
+   ]
   },
   "song.init": {
    "about": "Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor.",
    "changes": "the whole song, as one step of undo",
    "example": "song.init\nsay len(song.tracks)",
-   "see": ["song.put", "init.part", "edit.undo"]
+   "see": [
+    "song.put",
+    "init.part",
+    "edit.undo"
+   ]
   },
   "song.key": {
    "about": "Sets the note that the scale and the chords start from. The notes of the patterns stay where they are.",
-   "args": { "value": "The key, by name or by number: 0 is C, 1 is C#, and 11 is B." },
-   "ranges": { "value": "0 to 11, or C to B" },
+   "args": {
+    "value": "The key, by name or by number: 0 is C, 1 is C#, and 11 is B."
+   },
+   "ranges": {
+    "value": "0 to 11, or C to B"
+   },
    "example": "song.key value=\"D\"\nsong.scale value=\"DORIAN\"",
-   "see": ["song.modulate", "song.scale", "chords"]
+   "see": [
+    "song.modulate",
+    "song.scale",
+    "chords"
+   ]
   },
   "song.master": {
    "about": "Sets the level of the whole song.",
-   "args": { "value": "The level. 0 is silence." },
+   "args": {
+    "value": "The level. 0 is silence."
+   },
    "example": "song.master value=70",
-   "see": ["track.level", "mixing"]
+   "see": [
+    "track.level",
+    "mixing"
+   ]
   },
   "song.mode": {
    "about": "Moves the song into another scale on the same key, with its chords and its notes.",
-   "args": { "value": "The scale, by its place in the list of `song.scale`: 0 is MAJOR, 1 MINOR and 2 DORIAN." },
-   "ranges": { "value": "0 to 15" },
+   "args": {
+    "value": "The scale, by its place in the list of `song.scale`: 0 is MAJOR, 1 MINOR and 2 DORIAN."
+   },
+   "ranges": {
+    "value": "0 to 15"
+   },
    "changes": "the scale, the chords, and the notes of every melodic track",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsong.mode value=0",
-   "see": ["song.modulate", "song.scale"]
+   "see": [
+    "song.modulate",
+    "song.scale"
+   ]
   },
   "song.modulate": {
    "about": "Moves the song to another key or scale, with its chords and its notes. Drum and audio tracks stay as they are.",
@@ -136,45 +205,87 @@
     "move": "A move in place of `key` and `scale`. `\"UP\"` and `\"DOWN\"` go a fifth up or down. `\"RELATIVE\"` goes to the relative major or minor, and `\"PARALLEL\"` changes between major and minor on the same key.",
     "scale": "The name of the new scale. Without it, the scale stays."
    },
-   "ranges": { "key": "0 to 11", "move": "UP, DOWN, RELATIVE, PARALLEL" },
+   "ranges": {
+    "key": "0 to 11",
+    "move": "UP, DOWN, RELATIVE, PARALLEL"
+   },
    "changes": "the key, the scale, the chords, and the notes of every melodic track",
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsong.modulate key=2 scale=\"MINOR\"",
-   "see": ["song.key", "song.mode", "notes.transpose"]
+   "see": [
+    "song.key",
+    "song.mode",
+    "notes.transpose"
+   ]
   },
   "song.name": {
    "about": "Sets the name of the song.",
-   "args": { "value": "The name, in double quotes, up to 24 characters. A longer name changes nothing." },
-   "ranges": { "value": "24 characters" },
+   "args": {
+    "value": "The name, in double quotes, up to 24 characters. A longer name changes nothing."
+   },
+   "ranges": {
+    "value": "24 characters"
+   },
    "example": "song.name value=\"NIGHT TRAIN\"",
-   "see": ["file.rename", "file.save"]
+   "see": [
+    "file.rename"
+   ]
   },
   "song.put": {
    "about": "Replaces the song with one written as a map: its tempo, tracks, scenes and sounds. A field that is left out takes its starting value.",
-   "args": { "value": "The song: a map with a list of `tracks`, which is the one field it needs." },
+   "args": {
+    "value": "The song: a map with a list of `tracks`, which is the one field it needs."
+   },
    "changes": "the whole song, as one step of undo",
    "errors": "`song.put REFUSED` with the reason, such as `A SONG NEEDS A LIST OF TRACKS`",
    "example": "song.put value={name: \"SKETCH\", bpm: 90, tracks: [{name: \"BASS\", mode: \"MONO\"}, {name: \"KEYS\"}]}\nsay song.tracks[0].name",
-   "see": ["song.init", "files#a-song-as-a-script", "track.add"]
+   "see": [
+    "song.init",
+    "files#a-song-as-a-script",
+    "track.add"
+   ]
   },
   "song.scale": {
    "about": "Sets the scale of the song. The notes of the patterns stay where they are.",
-   "args": { "value": "The scale, by name or by its place in this list, counted from 0." },
-   "ranges": { "value": "MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN, PENTA MAJOR, PENTA MINOR, BLUES, HIJAZ, SHUR, HOMAYUN, CHAHARGAH, PELOG, CHROMATIC" },
+   "args": {
+    "value": "The scale, by name or by its place in this list, counted from 0."
+   },
+   "ranges": {
+    "value": "MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN, PENTA MAJOR, PENTA MINOR, BLUES, HIJAZ, SHUR, HOMAYUN, CHAHARGAH, PELOG, CHROMATIC"
+   },
    "example": "song.key value=\"A\"\nsong.scale value=\"PENTA MINOR\"",
-   "see": ["song.mode", "song.modulate", "track.snap", "tunings"]
+   "see": [
+    "song.mode",
+    "song.modulate",
+    "track.snap",
+    "tunings"
+   ]
   },
   "song.swing": {
    "about": "Plays every second step late, for a rhythm that swings.",
-   "args": { "value": "The part of each pair of steps that the first step takes, in percent. 50 is straight, and 66 is the feel of a triplet." },
+   "args": {
+    "value": "The part of each pair of steps that the first step takes, in percent. 50 is straight, and 66 is the feel of a triplet."
+   },
    "example": "song.bpm value=94\nsong.swing value=58",
-   "see": ["song.bpm", "rhythm.feel", "track.human"]
+   "see": [
+    "song.bpm",
+    "rhythm.feel",
+    "track.human"
+   ]
   },
   "song.tuning": {
    "about": "Chooses the tuning of the whole song from the list that comes with STELLATE.",
-   "args": { "value": "The tuning: 0 is twelve equal steps, 1 pure intervals, 2 Pythagorean, 3 meantone. 4 and 5 are 19 and 24 equal steps. 6 is Rast, 7 Bayati, 8 Shur, 9 Homayun, 10 Chahargah, 11 slendro and 12 pelog." },
-   "ranges": { "value": "0 to 12" },
+   "args": {
+    "value": "The tuning: 0 is twelve equal steps, 1 pure intervals, 2 Pythagorean, 3 meantone. 4 and 5 are 19 and 24 equal steps. 6 is Rast, 7 Bayati, 8 Shur, 9 Homayun, 10 Chahargah, 11 slendro and 12 pelog."
+   },
+   "ranges": {
+    "value": "0 to 12"
+   },
    "example": "song.tuning value=1",
-   "see": ["tuning.set", "tuning.import", "tunings"]
+   "see": [
+    "tuning.set",
+    "tuning.import",
+    "tunings"
+   ]
   }
  }
 }

@@ -12,12 +12,10 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`cube.focus`](#cube-focus) | Shows the picture of a cube large over the page. |
 | [`cube.make`](#cube-make) | Runs one of the four example scripts that compute a cube, adds the cube to the song and plays it on the selected operator. |
 | [`cube.path`](#cube-path) | Starts a new path at the point where the operator stands in its cube. |
 | [`cube.rec`](#cube-rec) | Arms the recording of a cube's point, or disarms it. |
 | [`cube.try`](#cube-try) | Puts the selected operator on a cube, or on any wavetable set, and plays a note. |
-| [`cube.view`](#cube-view) | Changes how the picture of a cube looks, or turns it. |
 | [`cube.wander`](#cube-wander) | Makes a path of eight places that wanders around the operator's point in the cube, and comes back to it in a loop. |
 | [`fm.bankSave`](#fm-banksave) | Saves the bank of 32 voices as a `.syx` file. |
 | [`fm.export`](#fm-export) | Saves an FM voice as a `.syx` file, which the hardware synths of its kind can read. |
@@ -35,7 +33,6 @@ Table: Commands on this page
 | [`fm.slotStore`](#fm-slotstore) | Stores the FM voice of the selected sound in a slot of the bank. |
 | [`fm.value`](#fm-value) | Sets one number of an FM voice. |
 | [`fm.view`](#fm-view) | Chooses what the FM page shows. |
-| [`fm.wide`](#fm-wide) | Opens an FM voice across the whole SOUND page, or puts the four cards back. |
 | [`op.chorus`](#op-chorus) | Tunes the unison of an operator by a ratio in place of cents. |
 | [`op.copy`](#op-copy) | Copies an operator to the one after it: A to B, B to C, C to D and D to A. |
 | [`op.face`](#op-face) | Turns the card of a TABLE operator to its other side. |
@@ -45,11 +42,7 @@ Table: Commands on this page
 | [`op.live`](#op-live) | Switches an operator between its voice design and the waves printed from it. |
 | [`op.modular`](#op-modular) | Turns an operator into a modular synth: it builds one of the ready racks, prints its waves and plays the rack itself on each note. |
 | [`op.morph`](#op-morph) | Turns the AUTOMORPH of a TABLE operator on or off. |
-| [`op.morphAxis`](#op-morphaxis) | Chooses the axis of the set along which the envelope moves the operator. |
-| [`op.morphDepth`](#op-morphdepth) | Sets how far the envelope moves the operator through its set. |
-| [`op.morphMode`](#op-morphmode) | Chooses what moves a TABLE operator through its wavetable set. |
 | [`op.partial`](#op-partial) | Sets how loud one partial of a drawn additive sound is. |
-| [`op.rack`](#op-rack) | Opens the rack that an operator plays on the DESIGN page, with its modules, knobs and cables. |
 | [`op.rackKnob`](#op-rackknob) | Turns one of the knobs that a rack gives to its operator. |
 | [`op.resynth`](#op-resynth) | Analyses the recording of an ADD operator, and keeps its partials in the song so that you can change them. |
 | [`op.rsPartial`](#op-rspartial) | Sets how loud one partial of an analysed recording is. |
@@ -59,32 +52,8 @@ Table: Commands on this page
 | [`op.slice`](#op-slice) | Chooses which slice of a chopped recording an operator plays. |
 | [`op.tab`](#op-tab) | Shows the sound of an operator on its card, or its own mangles. |
 | [`op.table`](#op-table) | Chooses the wavetable set of an operator by its number. |
-| [`op.toTable`](#op-totable) | Opens the wavetable set of an operator on the TABLE page, and selects the operator. |
 | [`op.trick`](#op-trick) | Ties the wave of an operator to another operator, as sound chips do. |
 | [`op.value`](#op-value) | Sets one value of an operator. |
-
-## cube.focus
-
-```text
-cube.focus id=TEXT
-```
-
-Shows the picture of a cube large over the page. Used again, it puts the page back.
-
-Table: Arguments of cube.focus
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  | The name of the cube's picture on the page, such as `"tb.k.wire"` for the one on TABLE. |
-
-```spl alone
-go.table
-cube.focus id="tb.k.wire"
-```
-
-The song does not change.
-
-See also: [`cube.view`](cmd-op.md#cube-view), [`table.view`](cmd-table.md#table-view).
 
 ## cube.make
 
@@ -160,13 +129,12 @@ Table: Arguments of cube.rec
 
 ```spl alone
 track.select t=2
-go.table
 cube.rec id="tb.k.wire"
 ```
 
 The song does not change.
 
-See also: [`paths.record`](cmd-paths.md#paths-record), [`cube.view`](cmd-op.md#cube-view).
+See also: [`paths.record`](cmd-paths.md#paths-record).
 
 ## cube.try
 
@@ -180,7 +148,7 @@ Table: Arguments of cube.try
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  | The name of the set. `"HARMONY"` opens the CHORDS page in place of a set. |
+| `name` | string | Yes |  |  | The name of the set. |
 | `lfo` | true or false | No |  |  | `true` gives the set to LFO 1 as its shape, in place of the operator. |
 
 Needs: a track that is not in AUDIO.
@@ -195,32 +163,6 @@ song.tracks[2].patch.ops[0].table: was "BASICS", now "HORN CUBE"
 ```
 
 See also: [`op.shape`](cmd-op.md#op-shape), [`cube.make`](cmd-op.md#cube-make), [Cubes](../cubes.md).
-
-## cube.view
-
-```text
-cube.view id=TEXT [v=TEXT] [yaw=NUMBER] [pitch=NUMBER]
-```
-
-Changes how the picture of a cube looks, or turns it.
-
-Table: Arguments of cube.view
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  | The name of the cube's picture on the page, such as `"tb.k.wire"` for the one on TABLE. |
-| `v` | string | No |  |  | The picture: `"wire"`, `"slices"`, `"frames"`, `"ribbon"` or `"torus"`. Without it, the picture stays the same kind. |
-| `yaw` | number | No |  |  | The turn around the upright axis. |
-| `pitch` | number | No |  |  | The tilt. |
-
-```spl alone
-go.table
-cube.view id="tb.k.wire" v="slices"
-```
-
-The song does not change.
-
-See also: [`cube.focus`](cmd-op.md#cube-focus), [`table.view`](cmd-table.md#table-view).
 
 ## cube.wander
 
@@ -412,7 +354,7 @@ fm.op k=0 op=2
 
 The song does not change.
 
-See also: [`fm.value`](cmd-op.md#fm-value), [`fm.wide`](cmd-op.md#fm-wide).
+See also: [`fm.value`](cmd-op.md#fm-value).
 
 ## fm.send
 
@@ -651,32 +593,6 @@ The song does not change.
 
 See also: [`fm.op`](cmd-op.md#fm-op), [`fm.slot`](cmd-op.md#fm-slot).
 
-## fm.wide
-
-```text
-fm.wide k=WHOLE
-```
-
-Opens an FM voice across the whole SOUND page, or puts the four cards back.
-
-Table: Arguments of fm.wide
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-
-Needs: an FM6 or FM4 operator.
-
-```spl alone
-track.select t=2
-op.kind k=0 type="FM6"
-fm.wide k=0
-```
-
-The song does not change.
-
-See also: [`fm.op`](cmd-op.md#fm-op), [`fm.view`](cmd-op.md#fm-view).
-
 ## op.chorus
 
 ```text
@@ -758,7 +674,7 @@ op.face k=0 v=1
 
 The song does not change.
 
-See also: [`op.tab`](cmd-op.md#op-tab), [`op.toTable`](cmd-op.md#op-totable).
+See also: [`op.tab`](cmd-op.md#op-tab).
 
 ## op.init
 
@@ -875,7 +791,7 @@ op.live k=0
 song.tracks[2].patch.ops[0].live: was 1, now 0
 ```
 
-See also: [`op.modular`](cmd-op.md#op-modular), [`op.rack`](cmd-op.md#op-rack).
+See also: [`op.modular`](cmd-op.md#op-modular).
 
 ## op.modular
 
@@ -907,7 +823,7 @@ song.tracks[2].patch.ops[0].table: was "BASICS", now "ACID BOX"
 and 3 more changes
 ```
 
-See also: [`op.rackKnob`](cmd-op.md#op-rackknob), [`op.rack`](cmd-op.md#op-rack), [`op.live`](cmd-op.md#op-live).
+See also: [`op.rackKnob`](cmd-op.md#op-rackknob), [`op.live`](cmd-op.md#op-live).
 
 ## op.morph
 
@@ -915,7 +831,7 @@ See also: [`op.rackKnob`](cmd-op.md#op-rackknob), [`op.rack`](cmd-op.md#op-rack)
 op.morph k=WHOLE
 ```
 
-Turns the AUTOMORPH of a TABLE operator on or off. On, each note follows the path that the TABLE page shows.
+Turns the AUTOMORPH of a TABLE operator on or off. On, each note follows the path that the `morph` commands made.
 
 Table: Arguments of op.morph
 
@@ -935,96 +851,7 @@ song.tracks[2].patch.ops[0].morph.on: was 0, now 1
 song.tracks[2].patch.ops[0].morph.mode: added "AUTO"
 ```
 
-See also: [`morph.on`](cmd-sound.md#morph-on), [`op.morphMode`](cmd-op.md#op-morphmode), [`morph.aimPoint`](cmd-sound.md#morph-aimpoint).
-
-## op.morphAxis
-
-```text
-op.morphAxis k=WHOLE value=WHOLE
-```
-
-Chooses the axis of the set along which the envelope moves the operator.
-
-Table: Arguments of op.morphAxis
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-| `value` | whole number | Yes | 0 to 2 |  | 0 for X, 1 for Y, 2 for Z. |
-
-Needs: a TABLE operator with `op.morphMode` at 1.
-
-```spl alone
-track.select t=2
-op.morphMode k=0 value=1
-op.morphAxis k=0 value=1
-```
-
-```result
-song.tracks[2].patch.ops[0].morph.axis: was "X", now "Y"
-```
-
-See also: [`op.morphDepth`](cmd-op.md#op-morphdepth), [`op.morphMode`](cmd-op.md#op-morphmode).
-
-## op.morphDepth
-
-```text
-op.morphDepth k=WHOLE value=WHOLE
-```
-
-Sets how far the envelope moves the operator through its set.
-
-Table: Arguments of op.morphDepth
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-| `value` | whole number | Yes | -100 to 100 % |  | The distance at the top of the envelope, in percent of the set. Less than 0 moves it back. |
-
-Needs: a TABLE operator with `op.morphMode` at 1.
-
-```spl alone
-track.select t=2
-op.morphMode k=0 value=1
-op.morphDepth k=0 value=60
-```
-
-```result
-song.tracks[2].patch.ops[0].morph.depth: was 100, now 60
-```
-
-See also: [`op.morphMode`](cmd-op.md#op-morphmode), [`op.morphAxis`](cmd-op.md#op-morphaxis).
-
-## op.morphMode
-
-```text
-op.morphMode k=WHOLE value=WHOLE
-```
-
-Chooses what moves a TABLE operator through its wavetable set.
-
-Table: Arguments of op.morphMode
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-| `value` | whole number | Yes | 0 to 2 |  | 0 is OFF, 1 is ENV, an envelope for each note, and 2 is AUTO, the path on the TABLE page. |
-
-Needs: a TABLE operator.
-
-```spl alone
-track.select t=2
-op.morphMode k=0 value=1
-```
-
-```result
-song.tracks[2].patch.ops[0].morph.on: was 0, now 1
-song.tracks[2].patch.ops[0].morph.mode: added "ENV"
-song.tracks[2].patch.ops[0].morph.env: added {"a":0,"d":2000,"s":40,"r":300}
-song.tracks[2].patch.ops[0].morph.depth: added 100
-```
-
-See also: [`op.morphDepth`](cmd-op.md#op-morphdepth), [`op.morphAxis`](cmd-op.md#op-morphaxis), [`op.morph`](cmd-op.md#op-morph).
+See also: [`morph.on`](cmd-sound.md#morph-on), [`morph.aimPoint`](cmd-sound.md#morph-aimpoint).
 
 ## op.partial
 
@@ -1056,32 +883,6 @@ song.tracks[2].patch.ops[0].partials[2]: was 0, now 70
 
 See also: [`op.rsPartial`](cmd-op.md#op-rspartial), [`table.harmonics`](cmd-table.md#table-harmonics), [The sound of a track](../sound.md).
 
-## op.rack
-
-```text
-op.rack k=WHOLE
-```
-
-Opens the rack that an operator plays on the DESIGN page, with its modules, knobs and cables.
-
-Table: Arguments of op.rack
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-
-Needs: an operator that plays a voice design, which `op.modular` makes.
-
-```spl alone
-track.select t=2
-op.modular k=0 name="acid-box"
-op.rack k=0
-```
-
-The song does not change.
-
-See also: [`op.modular`](cmd-op.md#op-modular), [`op.rackKnob`](cmd-op.md#op-rackknob).
-
 ## op.rackKnob
 
 ```text
@@ -1111,7 +912,7 @@ song.micro[0].graph.defaults[1]: was 50, now 80
 song.micro[0].defaults[1]: was 50, now 80
 ```
 
-See also: [`op.modular`](cmd-op.md#op-modular), [`op.rack`](cmd-op.md#op-rack).
+See also: [`op.modular`](cmd-op.md#op-modular).
 
 ## op.resynth
 
@@ -1167,7 +968,7 @@ Table: Arguments of op.sample
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `group` | string | Yes |  |  | The name of the instrument, as the SAMPLE page lists it, such as `"CELLO"`. |
+| `group` | string | Yes |  |  | The name of the instrument, as [the Library](../library.md) has it, such as `"CELLO"`. |
 | `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 > **Note:** The kind of the operator does not change. Use `op.kind` with `"SAMPLE"` first.
@@ -1220,7 +1021,7 @@ Table: Arguments of op.shape
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-| `table` | string | Yes |  |  | The name of the set, such as `"BASICS"`, or `"CHIP RAM"` for the waves drawn on the CHIP page. |
+| `table` | string | Yes |  |  | The name of the set, such as `"BASICS"`, or `"CHIP RAM"` for the waves drawn for a chip. |
 | `x` | whole number | No |  |  | The wave in the set, counted from 0. In `"BASICS"`, 0 is the sine, and 2 is the saw. Without it, the place in the set stays. |
 
 ```spl alone
@@ -1317,32 +1118,7 @@ op.table k=0 value=30
 song.tracks[2].patch.ops[0].table: was "BASICS", now "RESO SWEEP"
 ```
 
-See also: [`op.shape`](cmd-op.md#op-shape), [`op.toTable`](cmd-op.md#op-totable), [`table.set`](cmd-table.md#table-set).
-
-## op.toTable
-
-```text
-op.toTable k=WHOLE
-```
-
-Opens the wavetable set of an operator on the TABLE page, and selects the operator.
-
-Table: Arguments of op.toTable
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-
-Needs: a TABLE operator.
-
-```spl alone
-track.select t=2
-op.toTable k=0
-```
-
-The song does not change.
-
-See also: [`op.table`](cmd-op.md#op-table), [`table.set`](cmd-table.md#table-set), [`table.view`](cmd-table.md#table-view).
+See also: [`op.shape`](cmd-op.md#op-shape), [`table.set`](cmd-table.md#table-set).
 
 ## op.trick
 

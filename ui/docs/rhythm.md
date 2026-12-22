@@ -12,19 +12,23 @@ To draw a beat step by step, use [the note editor](notes.md). To make a rhythm w
 
 ## The meter window
 
-![The meter window: 1 the number of beats, 2 the beat unit, 3 the common meters, 4 the swing, 5 the command for the patterns](img/rhythm-meter.png)
+![The meter window: 1 the picture of a bar, 2 the swing, 3 the common meters, 4 any other meter](img/rhythm-meter.png)
 
-The program counts in steps, and a step is a sixteenth note. A bar of 4/4 has 16 steps, a bar of 3/4 has 12 and a bar of 7/8 has 14. The title of the window gives the number.
+The program counts in steps, and a step is a sixteenth note. A bar of 4/4 has 16 steps, a bar of 3/4 has 12 and a bar of 7/8 has 14.
+
+The picture at the top shows one bar. Each block is a beat, and the first beat is the tallest. The blue marks under the blocks are the sixteenths that swing moves.
 
 Table: The controls of the meter window
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **NUM** | 1 to 32 | 4 | Sets how many beats the bar has. |
-| **DEN** | **1**, **2**, **4**, **8**, **16** | 4 | Sets the length of a beat: 4 is a quarter note. |
-| The common meters | Button | **4/4** | Sets both numbers at once. |
 | **SWING** | 50 to 75% | 50% | Delays the second sixteenth of each pair. 50% is straight, and 66% is close to a triplet. |
-| **MAKE PATTERNS ONE BAR LONG** | Button | none | Sets the length of this section's patterns to one bar of the meter. |
+| The common meters | 14 buttons | **4/4** | Sets the number of beats and the length of a beat at once. |
+| **−**, **+** | 1 to 32 beats | 4 | Sets how many beats the bar has. You can also type the number. |
+| **over** | **1**, **2**, **4**, **8**, **16** | 4 | Sets the length of a beat: 4 is a quarter note. |
+| **DONE** | Button | none | Closes the window. |
+
+The common meters are in three groups: **In twos, threes and fours**, **Beats of three** and **Uneven**.
 
 ## Setting the meter and swing
 
@@ -35,7 +39,8 @@ To change the meter:
 2. Choose a meter.
    The bars on the timeline change width.
 3. Open the menu again.
-4. Choose the last item, for patterns one bar long, if the patterns must start again at each bar.
+4. If the patterns must start again at each bar, choose the last item, for patterns one bar long.
+   The patterns of the selected section get the length of one bar of the meter.
 
 To set the swing:
 

@@ -2,11 +2,11 @@
 
 <!-- reference -->
 
-These commands work with recorded sound that goes round. They are for the LOOPER page, the Loss studio, the two DJ decks and the tape studio.
+These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks and the tape studio.
 
 There are four groups of commands here.
 
-- `loop`: the 4 loops on the LOOPER page. They record the audio input, such as a microphone or a guitar, in time with the song.
+- `loop`: the 4 loops. They record the audio input, such as a microphone or a guitar, in time with the song.
 - `loss`: the same 4 loops fed by the tracks. Each pass can be a copy of the last one, on a machine that loses some of the sound.
 - `dj`: two decks, A and B, that each play a whole song, with a mixer between them.
 - `tape`: the tape studio, which slows, cuts and loops a phrase. Open it first with `room.open name="tape"`. Only `tape.grab` works without it.
@@ -56,11 +56,9 @@ Table: Commands on this page
 | [`loop.undo`](#loop-undo) | Takes off the last layer that you added to a loop. |
 | [`loss.age`](#loss-age) | Starts to wear a loop out. |
 | [`loss.capture`](#loss-capture) | Records all the empty loops that the tracks feed at the same moment. |
-| [`loss.deck`](#loss-deck) | Shows the controls of the machine that copies a loop, or goes back to the track sends. |
 | [`loss.dry`](#loss-dry) | Sets how loud the song is under the loops. |
 | [`loss.grid`](#loss-grid) | Chooses whether a loop starts on the next beat or on the next bar. |
 | [`loss.length`](#loss-length) | Sets the length of a loop that the tracks feed. |
-| [`loss.lfo`](#loss-lfo) | Shows the LFO controls of a loop, or hides them. |
 | [`loss.listen`](#loss-listen) | Turns one way of listening to a loop on or off. |
 | [`loss.phase`](#loss-phase) | Starts the LFO of a loop again from the beginning of its cycle. |
 | [`loss.reset`](#loss-reset) | Throws away the copies of a loop and goes back to the first recording. |
@@ -68,7 +66,6 @@ Table: Commands on this page
 | [`loss.set`](#loss-set) | Sets the machine that copies a loop, or one of its controls. |
 | [`loss.source`](#loss-source) | Feeds a loop from the tracks, or from the audio input again. |
 | [`loss.stopAll`](#loss-stopall) | Stops every loop that the tracks feed, and any recording that is not finished. |
-| [`loss.view`](#loss-view) | Shows the Loss studio on the LOOPER page, or goes back to the loops. |
 | [`tape.cut`](#tape-cut) | Cuts the tape in two at a place. |
 | [`tape.feedback`](#tape-feedback) | Sets how much of the echo goes back on the tape, which sets how many times it repeats. |
 | [`tape.fresh`](#tape-fresh) | Puts a new copy of the phrase on the tape, with no cuts, loop or wear. |
@@ -673,7 +670,6 @@ Table: Arguments of loop.pick
 Changes: the looper, not the song.
 
 ```spl alone
-go.looper
 loop.pick k=1
 ```
 
@@ -896,33 +892,6 @@ The song does not change.
 
 See also: [`loss.send`](cmd-loop.md#loss-send), [`loop.rec`](cmd-loop.md#loop-rec), [`loss.stopAll`](cmd-loop.md#loss-stopall).
 
-## loss.deck
-
-```text
-loss.deck k=WHOLE
-```
-
-Shows the controls of the machine that copies a loop, or goes back to the track sends.
-
-Table: Arguments of loss.deck
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
-
-Needs: a loop with a machine other than Digital. Changes: the screen, not the song.
-
-```spl alone
-go.looper
-loss.send k=0 t=2 value=100
-loss.set k=0 key="medium" value="Tape"
-loss.deck k=0
-```
-
-The song does not change.
-
-See also: [`loss.set`](cmd-loop.md#loss-set), [`loss.view`](cmd-loop.md#loss-view).
-
 ## loss.dry
 
 ```text
@@ -1007,32 +976,6 @@ song.loss[0].length: added 12
 
 See also: [`loss.grid`](cmd-loop.md#loss-grid), [`loop.length`](cmd-loop.md#loop-length).
 
-## loss.lfo
-
-```text
-loss.lfo k=WHOLE
-```
-
-Shows the LFO controls of a loop, or hides them.
-
-Table: Arguments of loss.lfo
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.looper
-loss.send k=0 t=2 value=100
-loss.lfo k=0
-```
-
-The song does not change.
-
-See also: [`loss.phase`](cmd-loop.md#loss-phase), [`loss.set`](cmd-loop.md#loss-set).
-
 ## loss.listen
 
 ```text
@@ -1085,7 +1028,7 @@ loss.phase k=0
 
 The song does not change.
 
-See also: [`loss.lfo`](cmd-loop.md#loss-lfo), [`loss.set`](cmd-loop.md#loss-set).
+See also: [`loss.set`](cmd-loop.md#loss-set).
 
 ## loss.reset
 
@@ -1171,7 +1114,7 @@ loss.set k=0 key="wow" value="25%"
 song.loss[0].wow: added 25
 ```
 
-See also: [`loss.age`](cmd-loop.md#loss-age), [`loss.deck`](cmd-loop.md#loss-deck), [`loss.lfo`](cmd-loop.md#loss-lfo), [Ageing and loss](../aging.md).
+See also: [`loss.age`](cmd-loop.md#loss-age), [Ageing and loss](../aging.md).
 
 ## loss.source
 
@@ -1217,25 +1160,6 @@ loss.stopAll
 The song does not change.
 
 See also: [`loss.capture`](cmd-loop.md#loss-capture), [`loop.stop`](cmd-loop.md#loop-stop).
-
-## loss.view
-
-```text
-loss.view
-```
-
-Shows the Loss studio on the LOOPER page, or goes back to the loops.
-
-Changes: the screen, not the song.
-
-```spl alone
-go.looper
-loss.view
-```
-
-The song does not change.
-
-See also: [`loss.source`](cmd-loop.md#loss-source), [`loss.deck`](cmd-loop.md#loss-deck), [Ageing and loss](../aging.md).
 
 ## tape.cut
 

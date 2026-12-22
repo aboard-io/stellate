@@ -20,6 +20,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 8}]
 }
+preset.load for="patch" name="Fat saw bass" t=0
 ```
 
 ### How to read the tables
@@ -63,7 +64,7 @@ A sound is a patch. A patch holds up to four operators, one filter, the envelope
 
 The song object is the outermost one. It holds the tempo, the key, the tracks, the arrangement and the settings of the mixer.
 
-@@ song skip=prog,fold
+@@ song skip=prog,fold,s85
 v = The version of the format
 name = The name of the song
 id = An identifier that the program gives the song
@@ -96,6 +97,7 @@ pron = The pronunciations of the song: a word and its sounds
 sampleLoops = Loop points moved for this song: a sample's name and its start and end
 importEra = The conversion that a brought in sample takes: 0 none, then the list in [Samples](samples.md)
 machine = The cards, the converter and the effects processor: see [Machine](#machine)
+limits = What the song may use of the engine: see [Limits of the song](#limits-of-the-song). An empty object limits nothing
 mix = The master strip: see [Master strip](#master-strip)
 video = The picture: see [Video](#video). None is no picture
 zones = The key zones of the keyboard: see [Key zone](#key-zone)
@@ -138,6 +140,22 @@ gm = The card of General MIDI sounds
 archive = The card of archive sounds
 dac = The converter of the main output
 led = The low-pass filter after the converter
+@@end
+
+### Limits of the song
+
+Each limit is a number. A limit that is left out, or is 0, is free. [Limits](limits.md#what-a-song-may-use) says what happens at each one.
+
+@@ limits
+tracks = How many tracks sound. Later tracks are silent and stay in the song
+voices = How many notes sound at once in the whole song
+operators = How many places for operators the sounding notes share
+slots = How many operators of each patch sound
+effects = The cycles for the send effects and the inserts
+rate = The sample rate of the mix, in hertz
+bits = The length of the words of the mix, in bits
+memory = The room for samples, tables, takes and cubes together, in KB
+converter = The converter of every track that has none of its own
 @@end
 
 ### Master strip
@@ -292,6 +310,7 @@ vecY = The stick from bottom to top
 vecOrbit = Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 from side to side
 vid = The video layer that the notes play: 0 none
 clips = The recordings of an AUDIO track: see [Audio clip](#audio-clip)
+comps = The comps of an AUDIO track: see [Comp](#comp)
 @@end
 
 ### Track sound
@@ -326,6 +345,51 @@ fadeOut = The length of the fade out, in frames
 gain = The gain, in decibels
 lock = Follows the tempo of the song and keeps the pitch
 bpm = The tempo that the clip was recorded at
+mute = Silences the clip
+rev = Plays the clip backwards
+pitch = Transposes the clip, in semitones. Its length stays the same, except in the mode REPITCH
+curve = The shape of the fades: 0 smooth, 1 equal power, 2 straight
+mode = How the clip follows the tempo: see [Recording audio](recording.md)
+grain = The length of a grain in the mode TEXTURE, in milliseconds
+flux = How far the grains scatter in the mode TEXTURE, in percent
+marks = The markers. Each is a list of a frame of the take and the place it is tied to, in sixteenths from the start of the clip
+hits = The attacks that were found in the take, in frames
+passes = In a recording round a loop, the frames where the later passes begin
+name = The name on the clip
+col = The colour of the clip: 0 blue, 1 green, 2 amber, 3 red, 4 violet, 5 cyan, 6 grey, 7 black. Left out, it is the colour of the track
+comp = The comp that made the clip, by its `id`. Empty is none
+@@end
+
+### Comp
+
+A comp makes one performance out of parts of several takes. The program makes clips from it, and each of them carries the `id` of the comp.
+
+@@ tracks.[].comps.[]
+id = The name that its clips refer to
+name = The name on the screen
+at = Where the comp starts, in sixteenths from the start of the song
+len = Its length in sixteenths
+fade = The length of the crossfade at each join, in milliseconds
+lock = Keeps the comp on its bars when the tempo changes
+bpm = The tempo at which the takes were recorded
+lanes = The takes to choose from
+parts = The parts that play, in order
+@@end
+
+A lane is one take.
+
+@@ tracks.[].comps.[].lanes.[]
+media = The take, by its number
+from = The first frame of the take that belongs to the lane
+name = The name of the lane
+col = The colour of the lane
+@@end
+
+A part plays one lane until the next part begins.
+
+@@ tracks.[].comps.[].parts.[]
+lane = The lane that plays, counted from 0
+q = Where the part begins, in sixteenths from the start of the comp
 @@end
 
 ### Tuning
@@ -666,6 +730,7 @@ codec = How a sample is coded: 0 NONE, 1 BLOCK 4, 2 ADPCM 4, 3 MU-LAW 8, 4 LINEA
 xfade = The crossfade over the end of the loop, in milliseconds
 rs = The analysis of a sample that ADD plays: see [Analysis](#analysis)
 inst = The description of the user's own instrument, for the type BUILT
+net = The patch of a NET operator, with its slots, cables and joints: see [Models](models.md)
 out = Where the operator goes: 0 the track, 1 to 4 a group
 @@end
 
@@ -779,12 +844,13 @@ p = The chance that the note plays, in percent
 c = When the note plays: 0 ALWAYS, 1 1 IN 2, 2 1 IN 3, 3 1 IN 4, 4 FILL, 5 NOT FILL
 r = How many times the note repeats inside its length
 o = Early or late, in percent of a step
-g = Slides into the note from the last one
+g = Slides into the note from the last one, when `glideMode` is 2, SLIDE
 a = Accents the note
 w = The syllable that the note sings. `hal-` goes on in the next note, `-` holds the vowel, `_` is a breath
 ph = The sounds of the syllable, in ARPAbet
 cl = How long before the beat the consonants start, in milliseconds. -1 is as long as they are
 rv = The release velocity
+x = What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time
 @@end
 
 This cell writes notes with these fields. A hat plays every second step, and one in the bar has a chance of 50 percent and three repeats.
@@ -803,6 +869,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 4}]
 }
+preset.load for="kit" name="Club kit" t=0
 ```
 
 ## Mangle

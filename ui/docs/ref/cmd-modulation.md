@@ -48,7 +48,7 @@ Table: Commands on this page
 | [`mod.dst`](#mod-dst) | Sets the destination of a route. |
 | [`mod.group`](#mod-group) | Sets the destination of a route to the first one of a group. |
 | [`mod.init`](#mod-init) | Resets the four LFOs, the MOD ENV and all the routes of the sound. |
-| [`mod.modulate`](#mod-modulate) | Adds a route from an LFO to a destination, and opens the MOD page on it. |
+| [`mod.modulate`](#mod-modulate) | Adds a route from an LFO to a destination. |
 | [`mod.remove`](#mod-remove) | Removes a route. |
 | [`mod.src`](#mod-src) | Sets the source of a route. |
 | [`mod.via`](#mod-via) | Sets a second source that scales a route. |
@@ -913,7 +913,7 @@ Table: Arguments of mod.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group of destinations, counted from 0, in the order of the list on the MOD page. |
+| `g` | whole number | Yes |  |  | The group of destinations, counted from 0, in the order of [the list of destinations](ref-destinations.md). |
 
 Needs: a free route.
 
@@ -997,7 +997,7 @@ Table: Arguments of mod.group
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The route, counted from 0. |
-| `value` | whole number | Yes | a group in the list |  | The group, counted from 0, in the order of the list on the MOD page. |
+| `value` | whole number | Yes | a group in the list |  | The group, counted from 0, in the order of [the list of destinations](ref-destinations.md). |
 
 ```spl alone
 track.select t=2
@@ -1039,7 +1039,7 @@ See also: [`mod.remove`](cmd-modulation.md#mod-remove), [`sound.init`](cmd-sound
 mod.modulate dst=TEXT t=WHOLE [src=WHOLE] [stay=TRUE]
 ```
 
-Adds a route from an LFO to a destination, and opens the MOD page on it. The amount is 25, or 10 cents for a pitch.
+Adds a route from an LFO to a destination. The amount is 25, or 10 cents for a pitch.
 
 Table: Arguments of mod.modulate
 

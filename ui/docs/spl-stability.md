@@ -35,7 +35,7 @@ To check a script:
 
 1. Run the [verifier](spl-tools.md#the-verifier) on the file.
    It lists unknown commands and names without running the script.
-2. Run the script with [`tools/spl.js`](spl-tools.md#running-a-script-from-a-terminal), or press **RUN / OPEN** in the Studio.
+2. Run the script with [`tools/spl.js`](spl-tools.md#running-a-script-from-a-terminal), or in a cell of [a document](documents.md).
    The first error stops it. Correct that line and run the script again.
 3. Look at the song.
    A value that a command does not know [can be ignored](spl-commands.md#values-and-ranges) without an error.

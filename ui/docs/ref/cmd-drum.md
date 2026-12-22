@@ -24,7 +24,7 @@ Table: Commands on this page
 | [`drum.hit`](#drum-hit) | Adds a hit on a step of the pattern, or removes the hit that is there. |
 | [`drum.length`](#drum-length) | Gives one pad a loop of its own length inside the pattern, so that it moves against the other pads. |
 | [`drum.pad`](#drum-pad) | Selects a pad and plays it. |
-| [`drum.sound`](#drum-sound) | Selects a pad and opens its sound on the SOUND page. |
+| [`drum.sound`](#drum-sound) | Selects a pad, so that the commands for sounds act on it. |
 | [`drum.velocity`](#drum-velocity) | Sets how hard a hit is played. |
 | [`pad.eq`](#pad-eq) | Sets one value of the EQ of a pad. |
 | [`pad.eqOn`](#pad-eqon) | Turns the EQ of a pad on or off. |
@@ -329,7 +329,7 @@ See also: [`sound.pad`](cmd-sound.md#sound-pad), [`drum.sound`](cmd-drum.md#drum
 drum.sound pad=WHOLE
 ```
 
-Selects a pad and opens its sound on the SOUND page.
+Selects a pad, so that the commands for sounds act on it.
 
 Table: Arguments of drum.sound
 

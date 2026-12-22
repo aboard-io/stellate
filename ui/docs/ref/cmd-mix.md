@@ -8,7 +8,7 @@ A song has three shared effects, A, B and C. A track sends some of its sound to 
 
 The effects are OFF, HALL, PLATE, ROOM, GATED, ECHO, PING-PONG, ENSEMBLE, FLANGER, PHASER, CRUSHER, DRIVE, TAPE ECHO, SHIMMER, REVERSE, SPRING, HARMONIZER, ROTARY, SPACE and RESONATOR. [The list of send effects](ref-effects.md) shows what each one does and its settings.
 
-The `mix` commands set the master strip and the MIX page. The settings that are only for listening, such as `mix.mono`, are not part of the song.
+The `mix` commands set the master strip. The settings that are only for listening, such as `mix.mono`, are not part of the song.
 
 Table: Commands on this page
 
@@ -38,16 +38,12 @@ Table: Commands on this page
 | [`mix.mono`](#mix-mono) | Plays the mix in mono, to check how it sounds on one speaker, or goes back to stereo. |
 | [`mix.monoBass`](#mix-monobass) | Turns mono bass on or off. |
 | [`mix.monoHz`](#mix-monohz) | Sets the frequency below which the mix is mono. |
-| [`mix.pads`](#mix-pads) | Shows a strip for each pad of a drum track on the MIX page, or hides them. |
 | [`mix.path`](#mix-path) | Moves the selected track across the stage in each pass of its pattern. |
 | [`mix.pdc`](#mix-pdc) | Turns delay compensation on or off. |
-| [`mix.scroll`](#mix-scroll) | Scrolls the strips on the MIX page. |
-| [`mix.slot`](#mix-slot) | Selects an insert on the MIX page and shows its settings. |
 | [`mix.smart`](#mix-smart) | Sets the level, EQ and dynamics of every track from its notes and its job in the song. |
 | [`mix.smartClose`](#mix-smartclose) | Closes the window that `mix.smart` opens, and keeps the new mix. |
 | [`mix.smartUndo`](#mix-smartundo) | Puts back the mix from before `mix.smart`. |
 | [`mix.tape`](#mix-tape) | Sets how much tape saturation the master strip adds. |
-| [`mix.view`](#mix-view) | Chooses what the MIX page shows: a strip for each track, or a stage with each track as a point. |
 | [`mix.wander`](#mix-wander) | Moves the selected track across the stage by a random path, once in each pass of its pattern. |
 
 ## fx.div
@@ -618,32 +614,6 @@ song.mix.monoHz: was 120, now 100
 
 See also: [`mix.monoBass`](cmd-mix.md#mix-monobass).
 
-## mix.pads
-
-```text
-mix.pads [pad=WHOLE] t=WHOLE
-```
-
-Shows a strip for each pad of a drum track on the MIX page, or hides them.
-
-Table: Arguments of mix.pads
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `pad` | whole number | No |  |  | A pad, counted from 0. The command does not use it. |
-| `t` | whole number | Yes |  |  | The drum track, counted from 0. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.mix
-mix.pads t=0
-```
-
-The song does not change.
-
-See also: [`mix.view`](cmd-mix.md#mix-view), [`pad.mute`](cmd-drum.md#pad-mute).
-
 ## mix.path
 
 ```text
@@ -669,7 +639,7 @@ mix.path places=[{x: 10, y: 60, z: 20, t: 0}, {x: 64, y: 100, z: 60, t: 1000}, {
 song.tracks[5].patterns[0].lanes length: was 0, now 3
 ```
 
-See also: [`mix.wander`](cmd-mix.md#mix-wander), [`mix.view`](cmd-mix.md#mix-view), [`place.path`](cmd-arrange.md#place-path).
+See also: [`mix.wander`](cmd-mix.md#mix-wander), [`place.path`](cmd-arrange.md#place-path).
 
 ## mix.pdc
 
@@ -688,60 +658,6 @@ mix.pdc
 The song does not change.
 
 See also: [`insert.add`](cmd-insert.md#insert-add).
-
-## mix.scroll
-
-```text
-mix.scroll by=WHOLE
-```
-
-Scrolls the strips on the MIX page.
-
-Table: Arguments of mix.scroll
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  | The number of strips. A negative number goes left. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.mix
-mix.scroll by=2
-```
-
-The song does not change.
-
-See also: [`mix.view`](cmd-mix.md#mix-view), [`mix.slot`](cmd-mix.md#mix-slot).
-
-## mix.slot
-
-```text
-mix.slot slot=WHOLE [t=WHOLE] [pad=WHOLE] [g=WHOLE]
-```
-
-Selects an insert on the MIX page and shows its settings.
-
-Table: Arguments of mix.slot
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The insert, counted from 0. There are 3. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
-| `pad` | whole number | No |  |  | A pad of the drum track, counted from 0, to select one of its inserts. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.mix
-insert.add t=2 type="DRIVE"
-mix.slot t=2 slot=0
-```
-
-The song does not change.
-
-See also: [`insert.add`](cmd-insert.md#insert-add), [`insert.param`](cmd-insert.md#insert-param).
 
 ## mix.smart
 
@@ -830,31 +746,6 @@ song.mix.tape: was 20, now 35
 ```
 
 See also: [`mix.glue`](cmd-mix.md#mix-glue), [`mix.gain`](cmd-mix.md#mix-gain).
-
-## mix.view
-
-```text
-mix.view v=WHOLE
-```
-
-Chooses what the MIX page shows: a strip for each track, or a stage with each track as a point.
-
-Table: Arguments of mix.view
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  | The view: 0 is STRIPS and 1 is STAGE. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.mix
-mix.view v=1
-```
-
-The song does not change.
-
-See also: [`mix.path`](cmd-mix.md#mix-path), [`mix.scroll`](cmd-mix.md#mix-scroll), [Mixing](../mixing.md).
 
 ## mix.wander
 

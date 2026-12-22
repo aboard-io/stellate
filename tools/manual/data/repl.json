@@ -91,6 +91,11 @@
   "note.add": "Adds one note at a step, counted from 0, with its pitch, its length in steps and its velocity.",
   "phrase.put": "Writes a phrase into the current place, from the step you give.",
   "view.set": "Opens another window by its name. This name works in the console only.",
-  "genre": "Chooses a genre, changes one field of its script, or plays a song in it. `genre minuet` chooses, `genre dials.trills 60` changes, and `genre hear` plays."
+  "genre": "Chooses a genre, changes one field of its script, or plays a song in it. `genre minuet` chooses, `genre dials.trills 60` changes, and `genre hear` plays.",
+  "clips": "Opens the Audio clips page on a track, or lists the clips of the active track.",
+  "clip": "Changes one audio clip of the active track by its number: its level, pitch, place, tempo or way of stretching.",
+  "export": "Saves the song, or some of its bars, as a sound file, stems or a MIDI file.",
+  "song.export": "Exports the song from a script, with the words of `export` as text in `what`.",
+  "track.clip": "Changes an audio clip of the active track from a script, with the words of `clip` as text in `what`."
  }
 }

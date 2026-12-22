@@ -23,7 +23,7 @@
   "audio.sample": {
    "about": "Puts a recording from the library on the track as a take, with a clip on the next free bar.",
    "args": {
-    "group": "The name of the instrument, such as `\"GRAND PIANO\"`. Without it, the one chosen on the SAMPLE page."
+    "group": "The name of the instrument, such as `\"GRAND PIANO\"`. Without it, the one that `sample.audition` chose."
    },
    "needs": "an AUDIO track with fewer than 256 clips",
    "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nsay len(song.tracks[7].clips)",

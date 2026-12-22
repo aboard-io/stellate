@@ -1,24 +1,6 @@
 {
- "app.about": {
-  "src": "app.about"
- },
- "arrange.follow": {
-  "src": "arrange.follow"
- },
  "arrange.locate": {
   "src": "arrange.locate bar=6"
- },
- "arrange.picture": {
-  "src": "arrange.picture"
- },
- "arrange.scroll": {
-  "src": "arrange.scroll by=5.4069"
- },
- "arrange.view": {
-  "src": "arrange.view v=2"
- },
- "arrange.zoom": {
-  "src": "arrange.zoom d=1"
  },
  "aud.kind": {
   "src": "aud.kind value=2"
@@ -59,9 +41,6 @@
  "auto.rec": {
   "src": "auto.rec"
  },
- "auto.show": {
-  "src": "auto.show"
- },
  "band.dice": {
   "src": "band.pick name=\"WALTZ\"\nband.dice"
  },
@@ -80,20 +59,8 @@
  "band.newSong": {
   "src": "band.newSong genre=\"SITCOM THEME\""
  },
- "band.pick": {
-  "src": "band.pick name=\"SITCOM THEME\""
- },
  "band.play": {
   "src": "band.play name=\"SITCOM THEME\""
- },
- "band.search": {
-  "src": "band.search value=\"X\""
- },
- "band.sort": {
-  "src": "band.sort col=\"MODE\""
- },
- "band.toArrange": {
-  "src": "band.toArrange"
  },
  "band.undo": {
   "src": "band.newSong genre=\"SITCOM THEME\"\nband.undo"
@@ -121,9 +88,6 @@
  },
  "chip.clear": {
   "src": "chip.add\nchip.tick mac=6 d=1\nchip.clear mac=6"
- },
- "chip.mac": {
-  "src": "chip.mac mac=6"
  },
  "chip.mode": {
   "src": "chip.add\nchip.mode mac=1 value=1"
@@ -194,9 +158,6 @@
  "chord.root": {
   "src": "chord.root p=0 i=2 value=4"
  },
- "chord.select": {
-  "src": "chord.select p=0 i=2"
- },
  "chord.semitone": {
   "src": "chord.semitone p=0 i=2 d=-1"
  },
@@ -209,15 +170,6 @@
  "chord.walk": {
   "src": "chord.walk p=0 i=2 move=\"L\""
  },
- "chords.inspect": {
-  "src": "chords.inspect step=1"
- },
- "chords.pick": {
-  "src": "chords.pick value=0"
- },
- "chords.view": {
-  "src": "chords.view v=1"
- },
  "course.map": {
   "src": "course.open name=\"counterpoint\"\ncourse.map"
  },
@@ -226,9 +178,6 @@
  },
  "course.visit": {
   "src": "course.open name=\"counterpoint\"\ncourse.visit phase=1 cantus=1"
- },
- "cube.focus": {
-  "src": "cube.focus id=\"test\""
  },
  "cube.path": {
   "src": "cube.path k=0"
@@ -239,14 +188,8 @@
  "cube.try": {
   "src": "cube.try name=\"HORN CUBE\""
  },
- "cube.view": {
-  "src": "cube.view id=\"test\" v=\"torus\""
- },
  "cube.wander": {
   "src": "cube.wander k=0 seed=2843"
- },
- "design.code": {
-  "src": "design.code"
  },
  "design.dsp": {
   "src": "design.dsp name=\"THRU\" knobs=[\"P1\", \"P2\", \"P3\", \"P4\"] nodes=[[\"in\", \"IN\", 30, 150], [\"out\", \"OUT\", 240, 150]] wires=[[\"in\", \"L\", \"out\", \"L\"], [\"in\", \"R\", \"out\", \"R\"]]"
@@ -332,12 +275,6 @@
  "design.new": {
   "src": "design.new factory=11"
  },
- "design.newMenu": {
-  "src": "design.newMenu"
- },
- "design.openMenu": {
-  "src": "design.openMenu"
- },
  "design.program": {
   "src": "design.program prog={mc: 4, name: \"HALF\", knobs: [\"LEVEL\", \"P2\", \"P3\", \"P4\"], defaults: [50, 50, 50, 50], lines: [], init: [0, 0, 0, 0, 0, 0, 0, 0], code: [[\"SAMPLE\", 0, 0, 0], [\"KLAST\", 8, 0, 0], [\"KLAST\", 9, 1, 0], [\"BK\", 2, 8, 0], [\"BK\", 3, 9, 0], [\"END\", 0, 0, 0], [\"BMULK\", 0, 2, 0], [\"BMULK\", 1, 3, 0]], tool: \"MUSIC EFFECT\", cost: 22, spl: \"effect \\\"HALF\\\"\\n  knob LEVEL = 50\\n  left = left * LEVEL\\n  right = right * LEVEL\\nend\"}"
  },
@@ -349,9 +286,6 @@
  },
  "design.tool": {
   "src": "design.tool value=5"
- },
- "design.view": {
-  "src": "design.view value=1"
  },
  "dialog.answer": {
   "src": "dialog.answer"
@@ -425,23 +359,8 @@
  "file.export": {
   "src": "file.export"
  },
- "file.new": {
-  "src": "file.new"
- },
- "file.open": {
-  "src": "file.open"
- },
  "file.rename": {
   "src": "file.rename value=\"NAME 7\""
- },
- "file.save": {
-  "src": "file.save"
- },
- "file.saveAs": {
-  "src": "file.saveAs value=\"COPY 7\""
- },
- "files.tab": {
-  "src": "files.tab v=3"
  },
  "filter.lay": {
   "src": "paths.new\nfilter.lay i=0"
@@ -488,9 +407,6 @@
  "fm.value": {
   "src": "op.kind k=0 type=\"FM6\"\nfm.value k=0 i=121 value=68"
  },
- "fm.wide": {
-  "src": "op.kind k=0 type=\"FM6\"\nfm.wide k=0"
- },
  "follow.all": {
   "src": "track.follow t=1 value=0\nfollow.all"
  },
@@ -526,57 +442,6 @@
  },
  "fx.type": {
   "src": "fx.type k=2 value=13"
- },
- "go.arrange": {
-  "src": "go.arrange"
- },
- "go.audio": {
-  "src": "go.audio"
- },
- "go.band": {
-  "src": "go.band"
- },
- "go.chip": {
-  "src": "go.chip"
- },
- "go.chords": {
-  "src": "go.chords"
- },
- "go.dj": {
-  "src": "go.dj"
- },
- "go.driver": {
-  "src": "go.driver"
- },
- "go.files": {
-  "src": "go.files"
- },
- "go.help": {
-  "src": "go.help"
- },
- "go.looper": {
-  "src": "go.looper"
- },
- "go.memory": {
-  "src": "go.memory"
- },
- "go.notes": {
-  "src": "go.notes"
- },
- "go.place": {
-  "src": "go.place"
- },
- "go.sample": {
-  "src": "go.sample"
- },
- "go.studios": {
-  "src": "go.studios"
- },
- "go.table": {
-  "src": "go.table"
- },
- "go.vid": {
-  "src": "go.vid"
  },
  "groove.save": {
   "src": "groove.save value=\"G82\""
@@ -616,15 +481,6 @@
  },
  "group.solo": {
   "src": "group.add\ngroup.solo g=0"
- },
- "icon.ink": {
-  "src": "icon.edit name=\"play\"\nicon.ink colour=\"ink\""
- },
- "icon.stroke": {
-  "src": "icon.edit name=\"play\"\nicon.stroke pts=[[1, 1]]"
- },
- "icon.tool": {
-  "src": "icon.edit name=\"play\"\nicon.tool tool=\"LINE\""
  },
  "insert.add": {
   "src": "insert.add t=6 type=\"SPONSOR DUCK\""
@@ -677,12 +533,6 @@
  "lane.set": {
   "src": "lane.set j=-1 s=10 v=50"
  },
- "lane.tab": {
-  "src": "lane.tab j=-1"
- },
- "lane.zoom": {
-  "src": "lane.zoom d=1"
- },
  "lfo.delay": {
   "src": "lfo.delay k=3 value=3429"
  },
@@ -728,41 +578,8 @@
  "lfo.wander": {
   "src": "lfo.wander k=3 seed=6860"
  },
- "library.open": {
-  "src": "library.open"
- },
  "list.choose": {
   "src": "list.choose"
- },
- "lo.alone": {
-  "src": "lo.alone"
- },
- "lo.fx": {
-  "src": "lo.fx k=2"
- },
- "lo.len": {
-  "src": "lo.len v=4"
- },
- "lo.lfo": {
-  "src": "lo.lfo k=3"
- },
- "lo.scroll": {
-  "src": "lo.scroll axis=\"y\" d=1"
- },
- "lo.set": {
-  "src": "lo.set v=5"
- },
- "lo.sheet": {
-  "src": "lo.sheet kind=\"genreBeat\""
- },
- "lo.tab": {
-  "src": "lo.tab tab=\"more\""
- },
- "lo.track": {
-  "src": "lo.track d=1"
- },
- "lo.view": {
-  "src": "lo.view page=\"dj\" v=\"mixer\""
  },
  "loop.cycle": {
   "src": "loop.cycle"
@@ -797,9 +614,6 @@
  "loss.source": {
   "src": "loss.source k=3"
  },
- "loss.view": {
-  "src": "loss.view"
- },
  "machine.archive": {
   "src": "machine.archive"
  },
@@ -820,12 +634,6 @@
  },
  "mangle.saveSet": {
   "src": "mangle.add type=\"THIN\"\nmangle.saveSet value=\"SET 39\""
- },
- "mangle.select": {
-  "src": "mangle.add type=\"THIN\"\nmangle.select i=0"
- },
- "memory.view": {
-  "src": "memory.view value=2"
  },
  "midi.clock": {
   "src": "midi.clock p=3"
@@ -875,17 +683,11 @@
  "mix.monoHz": {
   "src": "mix.monoHz value=258"
  },
- "mix.pads": {
-  "src": "mix.pads t=4 pad=5"
- },
  "mix.path": {
   "src": "mix.path places=[{x: 107, y: 87, z: 64, t: 0}, {x: 50, y: 47, z: 47, t: 467}, {x: 66, y: 64, z: 64, t: 1400}]"
  },
  "mix.pdc": {
   "src": "mix.pdc"
- },
- "mix.scroll": {
-  "src": "mix.scroll by=2"
  },
  "mix.smart": {
   "src": "mix.smart"
@@ -898,9 +700,6 @@
  },
  "mix.tape": {
   "src": "mix.tape value=84"
- },
- "mix.view": {
-  "src": "mix.view v=1"
  },
  "mix.wander": {
   "src": "mix.wander seed=8378"
@@ -1061,15 +860,6 @@
  "op.morph": {
   "src": "op.morph k=0"
  },
- "op.morphAxis": {
-  "src": "track.select t=7\ntrack.remove\nop.morphMode k=0 value=1\nop.morphAxis k=0 value=2"
- },
- "op.morphDepth": {
-  "src": "track.select t=7\ntrack.remove\nop.morphMode k=0 value=1\nop.morphDepth k=0 value=60"
- },
- "op.morphMode": {
-  "src": "op.morphMode k=0 value=2"
- },
  "op.resynth": {
   "src": "op.kind k=0 type=\"ADD\"\nop.value k=0 key=\"wave\" value=1\nop.resynth k=0"
  },
@@ -1087,9 +877,6 @@
  },
  "op.table": {
   "src": "op.table k=0 value=28"
- },
- "op.toTable": {
-  "src": "op.toTable k=0"
  },
  "op.trick": {
   "src": "op.trick k=3 key=\"ring\" value=1"
@@ -1379,27 +1166,6 @@
  "pattern.queue": {
   "src": "pattern.queue t=6 value=0"
  },
- "perform.expand": {
-  "src": "perform.expand t=6"
- },
- "perform.gesture": {
-  "src": "perform.gesture t=5 k=\"EQMID\" value=50 final=true record=0 play=1"
- },
- "perform.hold": {
-  "src": "perform.hold v=1"
- },
- "perform.master": {
-  "src": "perform.master k=\"RETURNC\" value=69 final=true"
- },
- "perform.play": {
-  "src": "perform.play v=2"
- },
- "perform.set": {
-  "src": "perform.set v=3"
- },
- "perform.smooth": {
-  "src": "perform.smooth v=6"
- },
  "phrase.fugue": {
   "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nphrase.fugue voices=4 stage=5"
  },
@@ -1481,26 +1247,8 @@
  "play.subwayLine": {
   "src": "play.subwayLine line=\"GOLD\""
  },
- "pop.open": {
-  "src": "pop.open id=\"kind3\""
- },
  "preset.delete": {
   "src": "preset.delete kind=\"grooves\" name=\"G82\""
- },
- "preset.hear": {
-  "src": "preset.hear for=\"grooves\" name=\"FUNK\""
- },
- "presets.cat": {
-  "src": "presets.cat cat=\"LEAD\""
- },
- "presets.feel": {
-  "src": "library.open\npresets.feel value=2"
- },
- "presets.kind": {
-  "src": "presets.kind v=6"
- },
- "presets.pick": {
-  "src": "presets.pick i=1630"
  },
  "prog.chords": {
   "src": "prog.chords p=0 chords=[{deg: \"I\", q: \"MAJ\", beats: 4}, {deg: \"V\", q: \"MIN\", beats: 4}]"
@@ -1586,9 +1334,6 @@
  "remix.mix": {
   "src": "remix.mix value=84"
  },
- "remix.pad": {
-  "src": "remix.pad mode=\"TRIPWIRE\" on=false"
- },
  "remix.seed": {
   "src": "remix.seed value=838"
  },
@@ -1603,9 +1348,6 @@
  },
  "rhythm.path": {
   "src": "rhythm.path sweep=true pad=6"
- },
- "rhythm.show": {
-  "src": "rhythm.show"
  },
  "roll.chord": {
   "src": "roll.chord value=5"
@@ -1640,23 +1382,11 @@
  "room.step": {
   "src": "room.step k=0"
  },
- "room.tab": {
-  "src": "room.tab tab=\"ALL\""
- },
- "sample.cat": {
-  "src": "sample.cat cat=\"SYNTH\""
- },
  "sample.chopBy": {
   "src": "sample.chopBy value=6"
  },
- "sample.clearSearch": {
-  "src": "sample.search value=\"FLUTE\"\nsample.clearSearch"
- },
  "sample.codec": {
   "src": "op.kind k=0 type=\"SAMPLE\"\nsample.codec value=1"
- },
- "sample.import": {
-  "src": "sample.import"
  },
  "sample.importEra": {
   "src": "sample.importEra value=4"
@@ -1666,12 +1396,6 @@
  },
  "sample.loopNext": {
   "src": "sample.loopFind\nsample.loopNext"
- },
- "sample.next": {
-  "src": "sample.next"
- },
- "sample.search": {
-  "src": "sample.search value=\"\""
  },
  "sample.toKeys": {
   "src": "track.select t=7\ntrack.remove\nsample.toKeys"
@@ -1769,12 +1493,6 @@
  "sel.velocity": {
   "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.velocity v=51"
  },
- "setup.boot": {
-  "src": "setup.boot value=\"off\""
- },
- "setup.look": {
-  "src": "setup.look value=\"smooth\""
- },
  "solid.add": {
   "src": "motion.new\nsolid.add item=\"FOOD/CANDY\""
  },
@@ -1862,9 +1580,6 @@
  "sound.pad": {
   "src": "sound.pad pad=6"
  },
- "sound.toChip": {
-  "src": "sound.toChip"
- },
  "step.accent": {
   "src": "track.select t=1\nstep.accent s=13"
  },
@@ -1882,9 +1597,6 @@
  },
  "studio.keys": {
   "src": "studio.keys card=2 k=0"
- },
- "studio.open": {
-  "src": "studio.open name=\"acid\""
  },
  "sub.add": {
   "src": "sub.add s=13 len=3 lo=3 hi=4"
@@ -1919,9 +1631,6 @@
  "table.aimAt": {
   "src": "table.aimAt f=7"
  },
- "table.back": {
-  "src": "table.back"
- },
  "table.draw": {
   "src": "table.draw f=0 data=\"AAkMExkQNisZNh9wR0x9cVp5Njk8cEFzWklHdFElZn8Af37bfXt6aGqelm1wZuGCgVWDTK9BPJ59r37EfoTn9IF/f39+in6RlmJ7eq96eKum2H3qcJMGjVpRRzMxYF5TWlhmglGFTHqLRJB/i4aDM4GCbbQlv8QcR6/bxAwcEwMADO0TMTzKK+diat5HTJN+f17KeoLBgXO5UUd7kCV+qACkftvEe3qvdXOTbZAWH16LiohJUZA8nqavJR96E4H0AAz0fII8R1FqYl6GdYd9OYuMjZqWA5DwWpiahcSgtKQAgYKCr4yIr7melpOLg4WHz4+TtLmkq+Smwe3S5/fn9w==\""
  },
@@ -1954,9 +1663,6 @@
  },
  "table.open": {
   "src": "table.open t=7"
- },
- "table.page": {
-  "src": "table.set value=36\ntable.page d=1 per=16"
  },
  "table.place": {
   "src": "table.place x=107 y=87"
@@ -2132,9 +1838,6 @@
  "vid.blend": {
   "src": "vid.blend ch=3 value=3"
  },
- "vid.blocksAir": {
-  "src": "vid.blocksAir"
- },
  "vid.boxAdd": {
   "src": "vid.boxAdd"
  },
@@ -2161,9 +1864,6 @@
  },
  "vid.boxMusic": {
   "src": "vid.boxMusic n=0 value=360"
- },
- "vid.boxPage": {
-  "src": "vid.boxAdd\nvid.boxPage value=0"
  },
  "vid.boxPick": {
   "src": "vid.boxPick n=3"
@@ -2336,9 +2036,6 @@
  "vid.loopB": {
   "src": "vid.loopB ch=3 value=44"
  },
- "vid.more": {
-  "src": "vid.more"
- },
  "vid.mute": {
   "src": "vid.mute ch=3"
  },
@@ -2387,14 +2084,8 @@
  "vid.sel": {
   "src": "vid.sel ch=3"
  },
- "vid.snapshot": {
-  "src": "vid.snapshot"
- },
  "vid.speed": {
   "src": "vid.speed ch=3 value=175"
- },
- "vid.timeMenu": {
-  "src": "vid.timeMenu"
  },
  "vid.timeZoom": {
   "src": "vid.timeZoom bars=16"
@@ -2408,17 +2099,11 @@
  "vid.trig": {
   "src": "vid.trig ch=3 value=1"
  },
- "vid.view": {
-  "src": "vid.view value=10"
- },
  "vid.visible": {
   "src": "vid.visible ch=3 on=1"
  },
  "vid.wipeFam": {
   "src": "vid.wipeFam value=14"
- },
- "vid.wipePage": {
-  "src": "vid.wipePage value=3"
  },
  "vid.wipeTry": {
   "src": "vid.wipeTry value=26"
@@ -2431,9 +2116,6 @@
  },
  "vid.zoom": {
   "src": "vid.zoom ch=3 value=713"
- },
- "view.lores": {
-  "src": "view.lores on=1"
  },
  "view.scroll": {
   "src": "view.scroll"

@@ -288,6 +288,8 @@
         "zone.thru",
         "track.midiCh",
         "midi.web",
+        "midi.mpe",
+        "midi.mpeBend",
         "midi.tab"
       ]
     },

@@ -1,9 +1,49 @@
 {
  "counterpoint-course": {
-  "address": "#/open/course/counterpoint",
-  "do": ["wait:1200", "click:css=.raw-fux-steps button:nth-child(2)", "wait:400"],
-  "part": [0, 86, 1280, 690],
+  "address": "#/open/course/counterpoint/2",
+  "do": [
+   "wait:1000",
+   "eval:(()=>{const put=(bar,n)=>{const e=[...document.querySelectorAll('.crs-names span')].find(e=>e.textContent===n).getBoundingClientRect(),g=document.querySelector('.crs-grid'),b=g.getBoundingClientRect();g.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b.x+b.width*(bar-.5)/8,clientY:e.y+e.height/2}))};put(1,'C5');put(2,'G4');put(3,'C5')})()",
+   "wait:400",
+   "click:MORE",
+   "wait:300"
+  ],
+  "part": [
+   0,
+   86,
+   1280,
+   754
+  ],
   "pad": 0,
-  "marks": [[1156, 166], [620, 230], [1072, 208], [730, 269], [1130, 500], [620, 751]]
+  "marks": [
+   [
+    1105,
+    174
+   ],
+   [
+    296,
+    224
+   ],
+   [
+    940,
+    230
+   ],
+   [
+    1100,
+    420
+   ],
+   [
+    468,
+    273
+   ],
+   [
+    640,
+    659
+   ],
+   [
+    700,
+    774
+   ]
+  ]
  }
 }

@@ -13,22 +13,16 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`sample.audition`](#sample-audition) | Plays an instrument and chooses it for the other commands. |
-| [`sample.cat`](#sample-cat) | Shows the instruments of one category, and clears the search. |
 | [`sample.chop`](#sample-chop) | Cuts the chosen recording into slices. |
 | [`sample.chopBy`](#sample-chopby) | Sets how `sample.chop` finds its slices. |
-| [`sample.clearSearch`](#sample-clearsearch) | Clears the search, so that the list shows every instrument again. |
 | [`sample.codec`](#sample-codec) | Plays a recording as if it was stored in fewer bits, with the noise that this adds. |
 | [`sample.era`](#sample-era) | Sets the interpolation, the codec, the bits and the rate together, to sound like one kind of machine. |
-| [`sample.import`](#sample-import) | Opens the computer's file window to choose recordings, an SFZ instrument or a SoundFont, and adds them to the song's samples. |
 | [`sample.importEra`](#sample-importera) | Chooses the era that the song gives to every sample you import from now on. |
 | [`sample.interp`](#sample-interp) | Chooses how a recording is read between its frames when it plays at another pitch. |
 | [`sample.loopFind`](#sample-loopfind) | Looks for loop points in the chosen recording where the wave joins without a click, and sets the best pair. |
 | [`sample.loopNext`](#sample-loopnext) | Sets the next pair of loop points that `sample.loopFind` found. |
-| [`sample.next`](#sample-next) | Plays the next instrument in the list and chooses it. |
 | [`sample.play`](#sample-play) | Puts the chosen instrument on the selected operator or pad, and plays a note. |
-| [`sample.prev`](#sample-prev) | Plays the previous instrument in the list and chooses it. |
 | [`sample.resample`](#sample-resample) | Records two bars of the song's output into a new sample, from the start of the next bar. |
-| [`sample.search`](#sample-search) | Shows only the instruments whose name contains a text. |
 | [`sample.toKeys`](#sample-tokeys) | Puts the slices on the selected operator, one on each key from C4 up. |
 | [`sample.toKit`](#sample-tokit) | Makes the slices the drum kit of the selected track, one on each pad. |
 | [`sample.use`](#sample-use) | Puts an instrument on the selected operator, which becomes a SAMPLE operator, or on the selected pad. |
@@ -53,30 +47,7 @@ sample.audition group="CELLO"
 
 The song does not change.
 
-See also: [`sample.use`](cmd-sample.md#sample-use), [`sample.next`](cmd-sample.md#sample-next), [`sample.chop`](cmd-sample.md#sample-chop).
-
-## sample.cat
-
-```text
-sample.cat cat=TEXT
-```
-
-Shows the instruments of one category, and clears the search.
-
-Table: Arguments of sample.cat
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `cat` | string | Yes |  |  | `"PIANO"`, `"KEYS"`, `"GUITAR"`, `"BASS"`, `"STRINGS"`, `"BRASS"`, `"WIND"`, `"VOX"`, `"SYNTH"`, `"FOUND"`, `"DRUM"` or `"PERC"`. |
-
-```spl alone
-go.sample
-sample.cat cat="STRINGS"
-```
-
-The song does not change.
-
-See also: [`sample.search`](cmd-sample.md#sample-search), [`sample.audition`](cmd-sample.md#sample-audition).
+See also: [`sample.use`](cmd-sample.md#sample-use), [`sample.chop`](cmd-sample.md#sample-chop).
 
 ## sample.chop
 
@@ -124,25 +95,6 @@ sample.chopBy value=5
 The song does not change.
 
 See also: [`sample.chop`](cmd-sample.md#sample-chop).
-
-## sample.clearSearch
-
-```text
-sample.clearSearch
-```
-
-Clears the search, so that the list shows every instrument again.
-
-Needs: a search.
-
-```spl alone
-sample.search value="cello"
-sample.clearSearch
-```
-
-The song does not change.
-
-See also: [`sample.search`](cmd-sample.md#sample-search).
 
 ## sample.codec
 
@@ -203,22 +155,6 @@ song.tracks[2].patch.ops[0].codec: added 0
 
 See also: [`sample.importEra`](cmd-sample.md#sample-importera), [`sample.interp`](cmd-sample.md#sample-interp), [`sample.codec`](cmd-sample.md#sample-codec).
 
-## sample.import
-
-```text
-sample.import
-```
-
-Opens the computer's file window to choose recordings, an SFZ instrument or a SoundFont, and adds them to the song's samples.
-
-Needs: a person to choose the files. A script cannot name them.
-
-> **Note:** Files whose names hold a note become one instrument over the keyboard.
-
-This command has no example here. It opens the computer's file window, and a script cannot choose the file.
-
-See also: [`sample.importEra`](cmd-sample.md#sample-importera), [`sample.use`](cmd-sample.md#sample-use), [Songs and files](../files.md).
-
 ## sample.importEra
 
 ```text
@@ -241,7 +177,7 @@ sample.importEra value=4
 song.importEra: added 4
 ```
 
-See also: [`sample.era`](cmd-sample.md#sample-era), [`sample.import`](cmd-sample.md#sample-import).
+See also: [`sample.era`](cmd-sample.md#sample-era).
 
 ## sample.interp
 
@@ -314,23 +250,6 @@ song.sampleLoops.CELLO[1]: was 19088, now 19157
 
 See also: [`sample.loopFind`](cmd-sample.md#sample-loopfind).
 
-## sample.next
-
-```text
-sample.next
-```
-
-Plays the next instrument in the list and chooses it. The song does not change.
-
-```spl alone
-go.sample
-sample.next
-```
-
-The song does not change.
-
-See also: [`sample.prev`](cmd-sample.md#sample-prev), [`sample.audition`](cmd-sample.md#sample-audition).
-
 ## sample.play
 
 ```text
@@ -354,24 +273,6 @@ song.tracks[2].patch.ops[0].sample: was "", now "CELLO"
 
 See also: [`sample.use`](cmd-sample.md#sample-use), [`sample.audition`](cmd-sample.md#sample-audition).
 
-## sample.prev
-
-```text
-sample.prev
-```
-
-Plays the previous instrument in the list and chooses it. The song does not change.
-
-```spl alone
-go.sample
-sample.next
-sample.prev
-```
-
-The song does not change.
-
-See also: [`sample.next`](cmd-sample.md#sample-next), [`sample.audition`](cmd-sample.md#sample-audition).
-
 ## sample.resample
 
 ```text
@@ -387,29 +288,6 @@ sample.resample
 The song does not change.
 
 See also: [`table.cube`](cmd-table.md#table-cube), [`audio.record`](cmd-audio.md#audio-record), [Samples](../samples.md).
-
-## sample.search
-
-```text
-sample.search value=TEXT
-```
-
-Shows only the instruments whose name contains a text.
-
-Table: Arguments of sample.search
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  | The text to look for. An empty text shows all. |
-
-```spl alone
-go.sample
-sample.search value="cello"
-```
-
-The song does not change.
-
-See also: [`sample.clearSearch`](cmd-sample.md#sample-clearsearch), [`sample.cat`](cmd-sample.md#sample-cat).
 
 ## sample.toKeys
 

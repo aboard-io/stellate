@@ -1,0 +1,108 @@
+{
+ "about": "The `s85` library writes a piece for the STELLATE 85, the 8-bit studio in the Library. A piece is a map with four sounds, some patterns, and the order that they play in.",
+ "intro": "The functions return data and do not change the song. A script for the studio puts its piece in a variable with the name `piece`, and the studio plays it. A step is a sixteenth note.\n\nThe four tracks are always CHIP, FM, SPEECH and DRUMS, in that order.",
+ "guide": [
+  "studios",
+  "spl-notation"
+ ],
+ "functions": {
+  "key85": {
+   "about": "Returns the key number of a note name.",
+   "params": {
+    "word": "(string) A note, such as `\"c4\"`, `\"f#3\"` or `\"bb2\"`, in capitals or not."
+   },
+   "returns": "a key number, where C4 is 60",
+   "example": "use \"s85\"\nsay key85(\"f#3\")",
+   "see": [
+    "notes85"
+   ]
+  },
+  "notes85": {
+   "about": "Returns notes from a line of words, one after another.",
+   "params": {
+    "unit": "(number) The length of one note, in steps.",
+    "text": "(string) The notes. `c4,e4,g4` is a chord, `c4@3` lasts three units, `c4/2` half of one, `~` is a rest and `c4!` is loud. A `|` has no effect."
+   },
+   "returns": "a list of maps with `s`, `n` and `l`, and `a` for a loud note",
+   "example": "use \"s85\"\nsay notes85(2, \"c4 e4,g4 ~ c5!@2\")",
+   "see": [
+    "said85",
+    "hits85",
+    "pattern85"
+   ]
+  },
+  "hits85": {
+   "about": "Returns hits for the DRUMS track from a line with one letter for each step.",
+   "params": {
+    "steps": "(number) How many steps to fill. A short line starts again.",
+    "text": "(string) `k` kick, `s` snare, `c` clap, `h` hat, `o` open hat, `t` tom, `m` crash, `b` blip. A capital is loud, and any other sign is a rest."
+   },
+   "returns": "a list of maps where `n` is the pad, 0 to 7",
+   "example": "use \"s85\"\nsay hits85(8, \"K.h.s.h.\")",
+   "see": [
+    "pattern85",
+    "notes85"
+   ]
+  },
+  "said85": {
+   "about": "Returns the notes with a syllable on each, for the SPEECH track.",
+   "params": {
+    "notes": "(list) Notes from `notes85`. The notes of a chord share one syllable.",
+    "words": "(string) The syllables with spaces between them. `hel- lo` is one word on two notes, and `-` holds the vowel."
+   },
+   "returns": "a new list of notes, with the syllable in `w`",
+   "example": "use \"s85\"\nsay said85(notes85(4, \"c3 e3 g3\"), \"hel- lo there\")",
+   "see": [
+    "notes85",
+    "pattern85"
+   ]
+  },
+  "sound85": {
+   "about": "Returns the sound of one track.",
+   "params": {
+    "name": "(string) The name of a sound of that track, or its eight digits, such as `\"14031873\"`.",
+    "level": "(number) The volume, 0 to 15."
+   },
+   "returns": "a map with `code` and `level`",
+   "example": "use \"s85\"\nsay sound85(\"PLUCK\", 14)",
+   "see": [
+    "piece85"
+   ],
+   "notes": "The name is looked up when the studio opens the piece. A name that is not known gives the first sound of the track."
+  },
+  "pattern85": {
+   "about": "Returns a pattern with the notes of the four tracks.",
+   "params": {
+    "steps": "(number) The length: 16, 32, 48 or 64 steps.",
+    "chip": "(list) The notes of CHIP, from `notes85`.",
+    "fm": "(list) The notes of FM.",
+    "speech": "(list) The notes of SPEECH, from `said85`.",
+    "drums": "(list) The hits of DRUMS, from `hits85`."
+   },
+   "returns": "a map with `len` and `notes`",
+   "example": "use \"s85\"\nlet p = pattern85(16, notes85(4, \"c4 e4 g4 c5\"), notes85(8, \"c2 g2\"), [], hits85(16, \"k...s...\"))\nsay p.len\nsay len(p.notes)",
+   "see": [
+    "piece85",
+    "notes85",
+    "said85",
+    "hits85"
+   ]
+  },
+  "piece85": {
+   "about": "Returns a whole piece.",
+   "params": {
+    "name": "(string) Its name.",
+    "bpm": "(number) The tempo.",
+    "sounds": "(list) Four sounds from `sound85`: CHIP, FM, SPEECH and DRUMS.",
+    "patterns": "(list) The patterns, from `pattern85`.",
+    "chain": "(list) The order that they play in. 0 is the first pattern."
+   },
+   "returns": "a map that the STELLATE 85 can open",
+   "example": "use \"s85\"\nlet p = pattern85(16, notes85(4, \"c4 e4 g4 c5\"), notes85(8, \"c2 g2\"), [], hits85(16, \"k...s...\"))\nlet piece = piece85(\"ONE BAR\", 120, [sound85(\"PLUCK\", 14), sound85(\"HARP\", 13), sound85(\"CHOIR\", 9), sound85(\"WOOD SHOP\", 11)], [p], [0, 0])\nsay piece.name + \": \" + len(piece.chain) + \" bars\"",
+   "see": [
+    "pattern85",
+    "sound85"
+   ]
+  }
+ }
+}

@@ -13,7 +13,7 @@ Table: Programs written in SPL
 | Effect | A block, `effect NAME` | For each sample of the sound | [The effect block](effects.md) |
 | Mangle | A block, `mangle NAME` | For each note, while a pattern plays | [The mangle block](spl-mangles.md) |
 | Picture mangle | A script with [`vid.mangle`](ref/cmd-video.md) | Once, to set a clip | [Changing a clip of video](spl-mangles.md#changing-a-clip-of-video) |
-| Panel | A script with `use "panels"` that makes a `panel` | When a control changes | [Panels and controls](panels.md) |
+| Controls | A cell with `use "widgets"` | Again when a control changes | [Panels and controls](panels.md) |
 | Picture | A script with drawing commands | Once, to make the picture | [Picture programs](spl-pictures.md) |
 | Rack | A script with a library such as [`east`](ref/lib-east.md) | Once, to build the instrument | [Racks](racks.md) |
 | Voice | A script with [`design` commands](ref/cmd-design.md) | Once, to build the program | [Models of instruments](models.md) |
@@ -160,10 +160,6 @@ Table: Details of a file
 
 A detail that is repeated is reported as `Duplicate @title`, and one of the wrong length as `@title needs 1 to 40 characters`, by the lists that read it.
 
-## Panels run as a session
-
-A [note tool](panels.md#a-note-tool) is run again each time a control changes. It runs as a [console session](spl-evaluation.md#the-console-session) does, so a `let` in it can make a name again. It cannot run commands. What it changes is written in its variables, and the program reads those when it ends.
-
 ## Tutorials
 
 A tutorial is a file that names a list of actions for a person to do. The program shows each instruction and waits for the action.
@@ -198,7 +194,7 @@ watch("song.bpn", "Set the tempo to 96", {args: {value: 96}})
 Line 2: Did you mean song.bpm?
 ```
 
-The file is checked like a script, and [its errors](spl-errors.md#errors-of-a-tutorial-file) name the line. It has a result only in the full machine, where [the lesson page](ref/cmd-lesson.md) shows it.
+The file is checked like a script, and [its errors](spl-errors.md#errors-of-a-tutorial-file) name the line.
 
 ## Related topics
 

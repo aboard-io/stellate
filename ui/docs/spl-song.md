@@ -150,7 +150,6 @@ Table: Parts of here
 | `here.section` | The selected section, from 0 |
 | `here.pad` | The selected pad of a kit, from 0 |
 | `here.op` | The selected operator of the sound, from 0 |
-| `here.page` | The page of the full machine, by its short name, as in `notes` |
 | `here.values` | The settings of the controls in a document. The [`widgets`](ref/lib-widgets.md) library reads them. |
 | `here.tapeTimes` | A map from written durations, as in `"1/8"`, to steps |
 

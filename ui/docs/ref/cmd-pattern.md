@@ -43,7 +43,6 @@ Table: Commands on this page
 | [`rhythm.feel`](#rhythm-feel) | Sets the timing and velocity of every note in the pattern from a feel, or from a mix of two feels. |
 | [`rhythm.make`](#rhythm-make) | Writes the hits of one pad, or of one key, from a place in the rhythm cube. |
 | [`rhythm.path`](#rhythm-path) | Writes the hits of one pad, or of one key, with a different place in the rhythm cube for each bar. |
-| [`rhythm.show`](#rhythm-show) | Shows the rhythm cube in the note editor of the full machine, or hides it if it shows. |
 | [`roll.chord`](#roll-chord) | Chooses what the drawing tool of the note editor adds at each click: one note or a chord. |
 | [`roll.draw`](#roll-draw) | Selects the drawing tool of the note editor. |
 | [`roll.fold`](#roll-fold) | Chooses which rows the note editor shows. |
@@ -894,22 +893,6 @@ song.tracks[0].patterns[0].padSteps: added [0,0,0,64,0,0,0,0]
 ```
 
 See also: [`rhythm.make`](cmd-pattern.md#rhythm-make), [`rhythm.density`](cmd-pattern.md#rhythm-density).
-
-## rhythm.show
-
-```text
-rhythm.show
-```
-
-Shows the rhythm cube in the note editor of the full machine, or hides it if it shows.
-
-```spl alone
-rhythm.show
-```
-
-The song does not change.
-
-See also: [`rhythm.make`](cmd-pattern.md#rhythm-make), [Cubes](../cubes.md).
 
 ## roll.chord
 

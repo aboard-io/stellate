@@ -19,7 +19,6 @@ Table: Commands on this page
 | [`vid.artSize`](#vid-artsize) | Sets how large the selected icon is when it is used. |
 | [`vid.backdrop`](#vid-backdrop) | Saves a scene drawn by a generator among the scenes of the song. |
 | [`vid.blend`](#vid-blend) | Sets how a layer mixes with the layers behind it. |
-| [`vid.blocksAir`](#vid-blocksair) | Runs the playlist around and around with its pictures and music, or stops it. |
 | [`vid.boxAd`](#vid-boxad) | Chooses the advertisement that an item plays. |
 | [`vid.boxAdd`](#vid-boxadd) | Adds an item to the end of the playlist: a picture with words over it and music under it. |
 | [`vid.boxBars`](#vid-boxbars) | Sets how many bars an item lasts, when `vid.boxLen` counts bars. |
@@ -34,7 +33,6 @@ Table: Commands on this page
 | [`vid.boxLook`](#vid-boxlook) | Chooses how the letters of an item are finished. |
 | [`vid.boxMove`](#vid-boxmove) | Moves an item one place earlier or later in the playlist. |
 | [`vid.boxMusic`](#vid-boxmusic) | Chooses the music of an item. |
-| [`vid.boxPage`](#vid-boxpage) | Chooses which page of the playlist is shown. |
 | [`vid.boxPick`](#vid-boxpick) | Selects an item of the playlist, so that its settings are shown. |
 | [`vid.boxPre`](#vid-boxpre) | Sets the picture of an item to one of its ready-made looks. |
 | [`vid.boxRandom`](#vid-boxrandom) | Gives an item a new picture by chance: another generator with other settings. |
@@ -113,7 +111,6 @@ Table: Commands on this page
 | [`vid.loopA`](#vid-loopa) | Sets the frame at which the loop of a clip starts. |
 | [`vid.loopB`](#vid-loopb) | Sets the frame at which the loop of a clip ends. |
 | [`vid.mangle`](#vid-mangle) | Changes how a scene plays at one cue, without changing the scene. |
-| [`vid.more`](#vid-more) | Opens the menu of the video page that leads to the clip slots, the cue list, the generator settings and the playlist. |
 | [`vid.mute`](#vid-mute) | Hides a layer and keeps its fader where it is, or shows it again. |
 | [`vid.photoCat`](#vid-photocat) | Chooses which group of photos the library shows. |
 | [`vid.photoPaint`](#vid-photopaint) | Opens the selected photo on the paint page, where its colors can be changed. |
@@ -122,8 +119,6 @@ Table: Commands on this page
 | [`vid.ping`](#vid-ping) | Makes the loop of a clip run forward and then backward, or forward only. |
 | [`vid.place`](#vid-place) | Puts a scene or a clip on a layer from a bar on. |
 | [`vid.preset`](#vid-preset) | Sets the generator of a layer to one of its ready-made looks. |
-| [`vid.previewLoop`](#vid-previewloop) | Plays a scene in a short loop on the video page, without placing it in the song. |
-| [`vid.previewMix`](#vid-previewmix) | Shows the scene that is being tried together with all layers, or shows it alone again. |
 | [`vid.prog`](#vid-prog) | Chooses which picture design of the song a USER layer draws. |
 | [`vid.pulse`](#vid-pulse) | Makes the whole picture a little brighter in time with the song. |
 | [`vid.r`](#vid-r) | Sets the release of the layer's envelope: the time from the end of a note until the layer is gone. |
@@ -135,29 +130,24 @@ Table: Commands on this page
 | [`vid.s`](#vid-s) | Sets the sustain of the layer's envelope: how strongly the layer shows while a note is held. |
 | [`vid.saveVariation`](#vid-savevariation) | Saves the scene of a cue, with the changes from `vid.mangle`, as a new scene. |
 | [`vid.scan`](#vid-scan) | Darkens every second line of the picture, as a television tube shows it. |
-| [`vid.scenes`](#vid-scenes) | Opens the menu of the song's scenes on the video page, where a new scene can be started too. |
 | [`vid.screen`](#vid-screen) | Chooses how the pixels of the picture are drawn on the screen. |
 | [`vid.scrub`](#vid-scrub) | Shows the picture as it is at one moment of the song. |
 | [`vid.seed`](#vid-seed) | Sets the number from which a generator draws its colors and shapes. |
 | [`vid.sel`](#vid-sel) | Selects a layer, so that its settings are shown. |
 | [`vid.showMusic`](#vid-showmusic) | Shows the notes of the song above the layers in the sequence, or hides them. |
-| [`vid.snapshot`](#vid-snapshot) | Saves the picture that is shown as a PNG file. |
 | [`vid.social`](#vid-social) | Frames the picture for the place where the film is shown. |
 | [`vid.solo`](#vid-solo) | Shows a layer alone, or ends that. |
 | [`vid.source`](#vid-source) | Opens the settings and the ready-made looks of a layer's generator. |
 | [`vid.speed`](#vid-speed) | Sets how fast the generator of a layer moves. |
 | [`vid.text`](#vid-text) | Sets the words that a WORDS layer shows from the start of the song. |
-| [`vid.timeMenu`](#vid-timemenu) | Opens the menu for the number of bars that the sequence shows. |
 | [`vid.timeZoom`](#vid-timezoom) | Sets how many bars of the sequence fit in the window. |
 | [`vid.title`](#vid-title) | Saves a scene of words among the scenes of the song. |
 | [`vid.titleCard`](#vid-titlecard) | Shows the title, the key and the tempo of the song in the frame from `vid.social`, or hides them. |
 | [`vid.trails`](#vid-trails) | Sets how much of the last picture stays while the next is drawn, so that movement leaves a smear. |
 | [`vid.trig`](#vid-trig) | Chooses what starts the envelope of a layer. |
-| [`vid.view`](#vid-view) | Chooses which part of the video page is shown. |
 | [`vid.visible`](#vid-visible) | Shows or hides a layer. |
 | [`vid.wide`](#vid-wide) | Sets the size of the picture. |
 | [`vid.wipeFam`](#vid-wipefam) | Chooses the family of wipes that the sheet of wipes shows. |
-| [`vid.wipePage`](#vid-wipepage) | Chooses the page of the sheet of wipes, for a family that has more wipes than fit on one. |
 | [`vid.wipeSheet`](#vid-wipesheet) | Opens the sheet of all wipes to choose one for a cue. |
 | [`vid.wipeTry`](#vid-wipetry) | Runs a wipe once over the picture, to see it. |
 | [`vid.wprog`](#vid-wprog) | Chooses the wipe design that a layer uses for cues whose wipe is -2. |
@@ -373,22 +363,6 @@ song.video: added a map
 
 See also: [`vid.fader`](cmd-video.md#vid-fader), [`paint.key`](cmd-paint.md#paint-key).
 
-## vid.blocksAir
-
-```text
-vid.blocksAir
-```
-
-Runs the playlist around and around with its pictures and music, or stops it. The open song comes back when it stops.
-
-```spl alone
-vid.blocksAir
-```
-
-The song does not change.
-
-See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxEvery`](cmd-video.md#vid-boxevery).
-
 ## vid.boxAd
 
 ```text
@@ -431,7 +405,7 @@ vid.boxAdd
 
 The song does not change.
 
-See also: [`vid.boxText`](cmd-video.md#vid-boxtext), [`vid.boxBg`](cmd-video.md#vid-boxbg), [`vid.boxMusic`](cmd-video.md#vid-boxmusic), [`vid.blocksAir`](cmd-video.md#vid-blocksair).
+See also: [`vid.boxText`](cmd-video.md#vid-boxtext), [`vid.boxBg`](cmd-video.md#vid-boxbg), [`vid.boxMusic`](cmd-video.md#vid-boxmusic).
 
 ## vid.boxBars
 
@@ -571,7 +545,7 @@ vid.boxEvery n=0 value=2
 
 The song does not change.
 
-See also: [`vid.boxSkip`](cmd-video.md#vid-boxskip), [`vid.blocksAir`](cmd-video.md#vid-blocksair).
+See also: [`vid.boxSkip`](cmd-video.md#vid-boxskip).
 
 ## vid.boxFont
 
@@ -714,34 +688,6 @@ The song does not change.
 
 See also: [`vid.boxLen`](cmd-video.md#vid-boxlen), [`vid.boxBars`](cmd-video.md#vid-boxbars).
 
-## vid.boxPage
-
-```text
-vid.boxPage value=WHOLE
-```
-
-Chooses which page of the playlist is shown. A page holds six items.
-
-Table: Arguments of vid.boxPage
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | The page, counted from 0. |
-
-Needs: a playlist of more than six items.
-
-```spl alone
-vid.boxAdd
-vid.boxAdd
-vid.boxAdd
-vid.boxAdd
-vid.boxPage value=0
-```
-
-The song does not change.
-
-See also: [`vid.boxPick`](cmd-video.md#vid-boxpick), [`vid.boxAdd`](cmd-video.md#vid-boxadd).
-
 ## vid.boxPick
 
 ```text
@@ -762,7 +708,7 @@ vid.boxPick n=0
 
 The song does not change.
 
-See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.blocksAir`](cmd-video.md#vid-blocksair).
+See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd).
 
 ## vid.boxPre
 
@@ -1868,7 +1814,7 @@ vid.findClip k=0 ch=1
 
 The song does not change.
 
-See also: [`vid.timeZoom`](cmd-video.md#vid-timezoom), [`vid.view`](cmd-video.md#vid-view).
+See also: [`vid.timeZoom`](cmd-video.md#vid-timezoom).
 
 ## vid.font
 
@@ -2650,24 +2596,7 @@ vid.mangle k=0 rate=50 mirror=1
 song.video.cues[0].mangle: added a map
 ```
 
-See also: [`vid.saveVariation`](cmd-video.md#vid-savevariation), [`vid.independent`](cmd-video.md#vid-independent), [`vid.previewLoop`](cmd-video.md#vid-previewloop).
-
-## vid.more
-
-```text
-vid.more
-```
-
-Opens the menu of the video page that leads to the clip slots, the cue list, the generator settings and the playlist.
-
-```spl alone
-go.vid
-vid.more
-```
-
-The song does not change.
-
-See also: [`vid.view`](cmd-video.md#vid-view), [`vid.scenes`](cmd-video.md#vid-scenes).
+See also: [`vid.saveVariation`](cmd-video.md#vid-savevariation), [`vid.independent`](cmd-video.md#vid-independent).
 
 ## vid.mute
 
@@ -2848,56 +2777,6 @@ song.video: added a map
 
 See also: [`vid.knob`](cmd-video.md#vid-knob), [`vid.random`](cmd-video.md#vid-random), [`vid.gen`](cmd-video.md#vid-gen).
 
-## vid.previewLoop
-
-```text
-vid.previewLoop [backdrop=TEXT] [slot=WHOLE] [generator=WHOLE] [k=WHOLE] [value=WHOLE] [before=WHOLE]
-```
-
-Plays a scene in a short loop on the video page, without placing it in the song. With no arguments it loops up to four seconds of the sequence from the selected cut, and a second use stops it.
-
-Table: Arguments of vid.previewLoop
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `backdrop` | string | No |  |  | The name of a ready-made scene, such as "THE NEWS", "SUNRISE" or "WAVES". |
-| `slot` | whole number | No |  |  | A painting, a motion scene or a clip, by its slot. |
-| `generator` | whole number | No |  |  | A saved scene of the song, counted from 0. |
-| `k` | whole number | No |  |  | A cue to try a change on. |
-| `value` | whole number | No |  |  | The ready-made change to try on the cue, from 1 to 23, as in `vid.mangle`. |
-| `before` | whole number | No |  |  | 1 shows the cue without the change, to compare. 0 shows it with the change. |
-
-Needs: the video page, with the song stopped.
-
-```spl alone
-go.vid
-vid.previewLoop backdrop="THE NEWS"
-```
-
-The song does not change.
-
-See also: [`vid.previewMix`](cmd-video.md#vid-previewmix), [`vid.place`](cmd-video.md#vid-place), [`vid.mangle`](cmd-video.md#vid-mangle).
-
-## vid.previewMix
-
-```text
-vid.previewMix
-```
-
-Shows the scene that is being tried together with all layers, or shows it alone again.
-
-Needs: a scene that `vid.previewLoop` is trying, with the song stopped.
-
-```spl alone
-go.vid
-vid.previewLoop backdrop="SUNRISE"
-vid.previewMix
-```
-
-The song does not change.
-
-See also: [`vid.previewLoop`](cmd-video.md#vid-previewloop).
-
 ## vid.prog
 
 ```text
@@ -3018,7 +2897,7 @@ vid.render
 
 The song does not change.
 
-See also: [`vid.snapshot`](cmd-video.md#vid-snapshot), [`vid.social`](cmd-video.md#vid-social).
+See also: [`vid.social`](cmd-video.md#vid-social).
 
 ## vid.rotX
 
@@ -3174,23 +3053,6 @@ song.video: added a map
 
 See also: [`vid.screen`](cmd-video.md#vid-screen), [`vid.aa`](cmd-video.md#vid-aa).
 
-## vid.scenes
-
-```text
-vid.scenes
-```
-
-Opens the menu of the song's scenes on the video page, where a new scene can be started too.
-
-```spl alone
-go.vid
-vid.scenes
-```
-
-The song does not change.
-
-See also: [`vid.place`](cmd-video.md#vid-place), [`vid.more`](cmd-video.md#vid-more).
-
 ## vid.screen
 
 ```text
@@ -3282,7 +3144,7 @@ vid.sel ch=2
 
 The song does not change.
 
-See also: [`vid.source`](cmd-video.md#vid-source), [`vid.view`](cmd-video.md#vid-view).
+See also: [`vid.source`](cmd-video.md#vid-source).
 
 ## vid.showMusic
 
@@ -3298,26 +3160,7 @@ vid.showMusic
 
 The song does not change.
 
-See also: [`vid.timeZoom`](cmd-video.md#vid-timezoom), [`vid.view`](cmd-video.md#vid-view).
-
-## vid.snapshot
-
-```text
-vid.snapshot
-```
-
-Saves the picture that is shown as a PNG file. Its shape follows `vid.social`: 1280 by 720, 720 by 1280 or 1080 by 1080 pixels.
-
-> **Note:** The browser puts the file in its folder of downloads.
-
-```spl alone
-vid.social format="1:1"
-vid.snapshot
-```
-
-The song does not change.
-
-See also: [`vid.social`](cmd-video.md#vid-social), [`vid.render`](cmd-video.md#vid-render).
+See also: [`vid.timeZoom`](cmd-video.md#vid-timezoom).
 
 ## vid.social
 
@@ -3339,7 +3182,7 @@ vid.social format="9:16"
 
 The song does not change.
 
-See also: [`vid.wide`](cmd-video.md#vid-wide), [`vid.titleCard`](cmd-video.md#vid-titlecard), [`vid.snapshot`](cmd-video.md#vid-snapshot).
+See also: [`vid.wide`](cmd-video.md#vid-wide), [`vid.titleCard`](cmd-video.md#vid-titlecard).
 
 ## vid.solo
 
@@ -3385,7 +3228,7 @@ vid.source ch=1
 
 The song does not change.
 
-See also: [`vid.knob`](cmd-video.md#vid-knob), [`vid.preset`](cmd-video.md#vid-preset), [`vid.view`](cmd-video.md#vid-view).
+See also: [`vid.knob`](cmd-video.md#vid-knob), [`vid.preset`](cmd-video.md#vid-preset).
 
 ## vid.speed
 
@@ -3436,25 +3279,6 @@ song.video: added a map
 ```
 
 See also: [`vid.cueWords`](cmd-video.md#vid-cuewords), [`vid.font`](cmd-video.md#vid-font), [`vid.look`](cmd-video.md#vid-look), [`vid.title`](cmd-video.md#vid-title).
-
-## vid.timeMenu
-
-```text
-vid.timeMenu
-```
-
-Opens the menu for the number of bars that the sequence shows.
-
-> **Note:** The menu opens on the video page. A script uses `vid.timeZoom`.
-
-```spl alone
-go.vid
-vid.timeMenu
-```
-
-The song does not change.
-
-See also: [`vid.timeZoom`](cmd-video.md#vid-timezoom).
 
 ## vid.timeZoom
 
@@ -3523,7 +3347,7 @@ vid.titleCard
 
 The song does not change.
 
-See also: [`vid.social`](cmd-video.md#vid-social), [`vid.snapshot`](cmd-video.md#vid-snapshot).
+See also: [`vid.social`](cmd-video.md#vid-social).
 
 ## vid.trails
 
@@ -3573,29 +3397,6 @@ song.video: added a map
 ```
 
 See also: [`vid.env`](cmd-video.md#vid-env), [`vid.from`](cmd-video.md#vid-from).
-
-## vid.view
-
-```text
-vid.view value=WHOLE
-```
-
-Chooses which part of the video page is shown.
-
-Table: Arguments of vid.view
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | 0 the layers, 1 the settings of the whole picture, 2 clip slots, 3 cue list, 4 wipes, 5 playlist, 6 generator settings, 7 film library, 8 paint, 9 motion, 10 solids or 11 the sequence. |
-
-```spl alone
-go.vid
-vid.view value=3
-```
-
-The song does not change.
-
-See also: [`vid.source`](cmd-video.md#vid-source), [`vid.wipeSheet`](cmd-video.md#vid-wipesheet), [`vid.libOpen`](cmd-video.md#vid-libopen).
 
 ## vid.visible
 
@@ -3668,29 +3469,7 @@ vid.wipeFam value=2
 
 The song does not change.
 
-See also: [`vid.wipePage`](cmd-video.md#vid-wipepage), [`vid.wipeSheet`](cmd-video.md#vid-wipesheet), [`vid.cueWipe`](cmd-video.md#vid-cuewipe).
-
-## vid.wipePage
-
-```text
-vid.wipePage value=WHOLE
-```
-
-Chooses the page of the sheet of wipes, for a family that has more wipes than fit on one.
-
-Table: Arguments of vid.wipePage
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | The page, counted from 0. |
-
-```spl alone
-vid.wipePage value=1
-```
-
-The song does not change.
-
-See also: [`vid.wipeFam`](cmd-video.md#vid-wipefam), [`vid.wipeSheet`](cmd-video.md#vid-wipesheet).
+See also: [`vid.wipeSheet`](cmd-video.md#vid-wipesheet), [`vid.cueWipe`](cmd-video.md#vid-cuewipe).
 
 ## vid.wipeSheet
 

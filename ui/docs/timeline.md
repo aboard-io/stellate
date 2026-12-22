@@ -20,7 +20,7 @@ A song has up to 512 sections and 64 scenes. A section lasts from 1 to 64 bars.
 
 ## The rows
 
-![The timeline: 1 the top bar, 2 the bars, 3 the sections, 4 the chords, 5 the transitions, 6 the energy curves, 7 the pictures, 8 the first track, 9 the four views of a track](img/timeline-rows.png)
+![The timeline: 1 the top bar, 2 the bars, 3 the sections, 4 the chords, 5 the transitions, 6 the curves, 7 the pictures, 8 the first track, 9 the four views of a track](img/timeline-rows.png)
 
 Table: The rows of the timeline, from top to bottom
 
@@ -28,13 +28,13 @@ Table: The rows of the timeline, from top to bottom
 | --- | --- |
 | **REPL** | Takes [commands that you type](repl.md). |
 | **BARS** | Shows the bar numbers. A click moves the playback position, and a double-click repeats the bar. |
-| **TEMPO** | Holds changes of tempo. The **TEMPO** button opens and closes it. |
+| **TEMPO** | Holds changes of tempo. The button "Tempo curve" in the **BARS** row opens and closes it. |
 | **SECTIONS** | Holds the sections in order. |
 | **CHORDS** | Shows the chord of each stretch of bars. A click opens [the chord window](chords.md). |
 | **TRANSITIONS** | Holds the change of sound at the end of each section. |
-| Energy | Holds six curves that change the notes of the whole song. |
+| **CURVES** | Holds six curves that change the notes of the whole song. |
 | **VIDEO** | Holds [the scenes of the picture](video.md). |
-| Tracks | Holds one row for each track, with its patterns. |
+| Tracks | Holds one row for each track, with its patterns, or with [its audio clips](recording.md). |
 | **BUSES** | Holds the groups that tracks play through. |
 | **FX** | Holds the three effects that the tracks share. |
 | **FINAL MIX** | Holds a strip for each track, and the master. |
@@ -53,7 +53,8 @@ Table: Controls of the top bar
 | **OUT** | 0 to 100% | 85% | Sets the output level of the song. |
 | Key | 12 keys, with scales and tunings | C major | Sets the key, the scale and [the tuning](tunings.md). |
 | **SONG** | Menu | None | Opens, saves, composes, performs and routes. |
-| **TRACK** | Menu | None | Adds [a track](tracks.md). |
+| **TRACK** | Menu | None | Adds [a track](tracks.md). A song has 16 at most. |
+| **OVERVIEW** | ON, OFF | OFF | Shows [the whole song on one screen](studio-window.md). The key O does the same. |
 | **STAFF** | ON, OFF | OFF | Shows the patterns on staves, in wider bars. |
 | **SCORE** | Button | None | Opens [the score](score.md). |
 | **LIBRARY** | Button | None | Opens [the Library](library.md). |
@@ -67,7 +68,7 @@ To repeat one section while you work on it:
 2. Press Escape to stop repeating.
    The song plays on into the next section.
 
-To repeat one bar, double-click its number in the **BARS** row. To start from another place, click a bar number once.
+To repeat one bar, double-click its number in the **BARS** row. To start from another place, click a bar number once. Without a pointer, [the arrow keys](access.md#moving-on-the-timeline) do the same work.
 
 ## Building the form of a song
 
@@ -96,7 +97,7 @@ To repeat a section with changes:
    A copy appears after it, with a new scene. "INTRO" becomes "INTRO 2".
 3. Click a pattern in the copy.
    The note editor opens.
-4. In the note editor, click **DUP** in the top row before you change the notes.
+4. In the note editor, choose **PATTERN > Duplicate the pattern** before you change the notes.
    The copy now has a pattern of its own, and the first section keeps the original.
 
 To remove a section, select it and click its cross, or press Delete.
@@ -124,7 +125,7 @@ To add a transition:
    The block becomes 2 bars long.
 4. Double-click the name of the section to hear it.
 
-Choose **Clear Transition** in the same menu to remove it. **ECHO OUT** is the other transition of the menu that changes the sound.
+Choose **Clear Transition** in the same menu to remove it. The menu has nine modes. Of these, **STUTTER** and **ECHO OUT** change the sound.
 
 The engine has 24 transitions. [The list](ref/ref-transitions.md) says what each one does, and `section.transition` sets any of them from a script.
 
@@ -132,7 +133,7 @@ The engine has 24 transitions. [The list](ref/ref-transitions.md) says what each
 
 To slow down or speed up:
 
-1. Click **TEMPO** at the head of the **BARS** row.
+1. Click "Tempo curve", the button at the head of the **BARS** row.
    The **TEMPO** row opens.
 2. Click the row at the bar where the tempo changes, higher for faster.
    A point appears. The first click also adds a point at bar 1 with the tempo of the song.
@@ -169,16 +170,18 @@ Table: Controls of the meter window
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| Beats | 1 to 32 | 4 | Sets the number of beats in a bar. |
-| Size of a beat | 1, 2, 4, 8, 16 | 4 | Sets the note that is one beat. |
 | **SWING** | 50 to 75% | 50% | Sets how late every other sixteenth note is. At 50%, all are even. |
-| **MAKE PATTERNS ONE BAR LONG** | Button | None | Makes the patterns of the section as long as a bar of the meter. |
+| Pictures of meters | 14 meters | 4/4 | Chooses a meter: in twos, threes and fours, in beats of three, or uneven. |
+| **Any other** | 1 to 32 beats | 4 | Sets the number of beats in a bar. |
+| **over** | 1, 2, 4, 8, 16 | 4 | Sets the note that is one beat. |
+
+The meter does not change the patterns that are there. To fit the patterns of a section to it, select the section and choose the last command of the meter menu, "Make this section's patterns one bar long".
 
 > **Note:** The bars of the timeline always have 16 steps. The meter changes the grid of the note editor, the score, the chords and the length of new patterns.
 
 ## Shaping the song with the energy curves
 
-The six curves are **ENERGY**, **COMPLEXITY**, **TENSION**, **GROOVE**, **SPACE** and **WARMTH**. They rewrite the notes of the song from a copy of the original, so you can apply them again and again.
+The six curves of the **CURVES** row are **ENERGY**, **COMPLEXITY**, **TENSION**, **GROOVE**, **SPACE** and **WARMTH**. They rewrite the notes of the song from a copy of the original, so you can apply them again and again.
 
 Table: Effect of the energy curves
 
@@ -193,14 +196,24 @@ Table: Effect of the energy curves
 
 To make a song grow towards its end:
 
-1. Click **ENERGY** at the head of the energy row.
-2. Click the line to add a point, and drag it.
+1. Click **ENERGY** at the head of the **CURVES** row.
+2. Click the thick line to add a point.
+3. Drag the point up or down.
    The line bends. The notes do not change yet.
-3. Click **APPLY**.
-   The notes of every track change. This is one step to undo.
-4. Click **RST** to go back to the original notes.
+4. Click the green tick.
+   The notes of every track change, and each section has patterns of its own. This is one step to undo.
 
-**LIVE** applies each change when you release the mouse. The button that says **WAVE** replaces the curve with a ready shape: **WAVE**, **BUILD**, **DROP**, **CLIMAX** or **FLAT**. Double-click a point to remove it.
+The arrow beside the tick opens a menu.
+
+Table: The menu of the curves
+
+| Command | Function |
+| --- | --- |
+| **Another shape** | Replaces the six curves with the next ready shape: wave, build, drop, climax or flat. |
+| **Apply while drawing** | Applies each change when you release the mouse. |
+| **Start again** | Makes the curves flat, and brings back the original notes. |
+
+Double-click a point to remove it.
 
 ## Choosing what a track shows
 
@@ -300,7 +313,7 @@ Table: Commands for sections
 ## Notes
 
 - The **REPL** field has commands for the tempo: `tempo 5 90` sets 90 beats per minute at bar 5, and `tempo off` removes the changes. [The list of its commands](ref/ref-repl.md) has the others.
-- **RST** restores the notes as they were before the first **APPLY**. Edits that you made after it are lost.
+- **Start again** in the menu of the curves restores the notes as they were before you first applied them. Edits that you made after that are lost.
 - Removing a section does not remove its patterns. They stay on their tracks.
 
 ## Related topics

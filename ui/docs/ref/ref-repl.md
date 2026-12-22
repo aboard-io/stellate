@@ -78,9 +78,9 @@ Table: Session commands
 | `tuning` | `tuning <name/equal/list>` | Sets the tuning of the song by name. The word alone prints the names. | `tuning just` |
 | `play` | `play` | Starts the song. | `play` |
 | `stop` | `stop` | Stops the song. | `stop` |
-| `clips` | `clips [open <track> / list]` | Open the audio clip page, or list the track's clips. | `clips list` |
-| `clip` | `clip <n> gain <dB> / semi <n> / rev / mute / mode <beats/tones/texture/full/repitch/auto> / move <bar> / split <bar> / loops <n> / tempo <bpm/find> / straighten / delete` | Edit an audio clip on the active track. | `clip 1 semi -5` |
-| `export` | `export [mix] [stems] [midi / midi written] [all] [16/24/32f] [44.1/48/96] [section <n> / loop / bars <a>-<b>] [tail <seconds>] / export stop` | Save the song as sound files, stems, a MIDI file, or all of them in a zip. | `export stems midi 24 48` |
+| `clips` | `clips [open <track> / list]` | Opens the Audio clips page on a track, or lists the clips of the active track. | `clips list` |
+| `clip` | `clip <n> gain <dB> / pitch <semitones> / rev / mute / mode <beats/tones/texture/full/repitch> / move <bar> / split <bar> / loops <n> / tempo <bpm/find> / straighten / delete` | Changes one audio clip of the active track by its number: its level, pitch, place, tempo or way of stretching. | `clip 1 pitch -5` |
+| `export` | `export [mix] [stems] [midi / midi written] [all] [16/24/32f] [44.1/48/96] [section <n> / loop / bars <a>-<b>] [tail <seconds>] / export stop` | Saves the song, or some of its bars, as a sound file, stems or a MIDI file. | `export stems midi 24 48` |
 | `undo` | `undo` | Takes back the last change to the song. | `undo` |
 | `redo` | `redo` | Makes the change that `undo` took back again. | `redo` |
 | `in` | `in <track> [s <n>] [m <from-to>] / in /` | Goes to a track, a section, some bars or all three. The commands after it work there. | `in b s 4 m 1-4` |
@@ -130,8 +130,8 @@ Table: Spl commands
 | `song.scale` | `song.scale value="<SCALE>"` | Sets the scale of the song, written as an SPL command. | `song.scale value="DORIAN"` |
 | `transport.play` | `transport.play` | Starts the song, written as an SPL command. | `transport.play` |
 | `transport.stop` | `transport.stop` | Stops the song, written as an SPL command. | `transport.stop` |
-| `song.export` | `song.export what="<as the export command>"` | SPL command: save the song as sound, stems or MIDI. | `song.export what="stems midi 24"` |
-| `track.clip` | `track.clip what="<as the clip command>" [t=<idx>]` | SPL command: edit an audio clip. | `track.clip what="1 semi -5"` |
+| `song.export` | `song.export what="<as the export command>"` | Exports the song from a script, with the words of `export` as text in `what`. | `song.export what="stems midi 24"` |
+| `track.clip` | `track.clip what="<as the clip command>" [t=<idx>]` | Changes an audio clip of the active track from a script, with the words of `clip` as text in `what`. | `track.clip what="1 pitch -5"` |
 | `track.select` | `track.select t=<idx> / name="<name>"` | Selects a track by its number, counted from 0, or by its name. | `track.select t=0` |
 | `track.mute` | `track.mute t=<idx> value=<true/false>` | Silences a track or lets it sound. Without a value it switches between the two. | `track.mute t=0 value=true` |
 | `track.solo` | `track.solo t=<idx> value=<true/false>` | Plays a track alone or ends that. Without a value it switches between the two. | `track.solo t=0 value=true` |

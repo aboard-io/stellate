@@ -12,15 +12,6 @@
   "y": "The place from the bottom of the square, 0 to 127."
  },
  "commands": {
-  "voice.wide": {
-   "about": "Opens a VOICE operator across the whole SOUND page, or puts the four cards back.",
-   "needs": "a VOICE operator",
-   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.wide k=0",
-   "see": [
-    "voice.show",
-    "voice.values"
-   ]
-  },
   "voice.singers": {
    "about": "Sets how many singers each voice has.",
    "args": {
@@ -1113,7 +1104,6 @@
    "needs": "a VOICE operator",
    "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.values",
    "see": [
-    "voice.wide",
     "voice.show"
    ]
   },
@@ -1128,7 +1118,6 @@
    "needs": "a VOICE operator",
    "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.show v=1",
    "see": [
-    "voice.wide",
     "voice.square"
    ]
   },

@@ -1,0 +1,22 @@
+{
+ "exporting-window": {
+  "address": "#/",
+  "do": [
+   "eval:(HTMLDialogElement.prototype.showModal=function(){this.show();Object.assign(this.style,{position:'fixed',inset:'0',margin:'auto',zIndex:'99999'})},1)",
+   "go:#/?over=export",
+   "wait:600"
+  ],
+  "part": "css=.export-sheet",
+  "pad": 12,
+  "marks": [
+   "css=.export-sheet [name=mix]",
+   "css=.export-sheet [name=stems]",
+   "css=.export-sheet [name=midi]",
+   "css=.export-sheet [name=range]",
+   "css=.export-sheet [name=tail]",
+   "css=.export-sheet [name=format]",
+   "css=.export-sheet [name=rate]",
+   "css=.export-sheet [data-go]"
+  ]
+ }
+}

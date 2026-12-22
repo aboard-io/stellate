@@ -63,7 +63,9 @@
         "design.genre.kin",
         "design.genre.tradition",
         "design.genre.score",
-        "design.genre.motion"
+        "design.genre.motion",
+        "design.genre.feel",
+        "design.genre.idiom"
       ]
     },
     {
