@@ -146,7 +146,7 @@ end
 def render_raw_timeline(song_d, st, ctx)
   let show_staff = st.arr_notation == true
   let zr = (st.zoom_row != none and str(st.zoom_row) != "") ? str(st.zoom_row) : ""
-  let bar_w = show_staff ? 240 : 112
+  let bar_w = show_staff ? (st.staff_bar_w > 0 ? st.staff_bar_w : 240) : 112
   let gbanks = (type(ctx.global_lfo_banks) == "map") ? ctx.global_lfo_banks : {}
   let total_bars = 0
   for sec in song_d.sections

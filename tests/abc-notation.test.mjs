@@ -134,36 +134,50 @@ test('renderAbc2Svg delegates to window.abc2svg when loaded and falls back clean
   delete ctx.abc2svg;
 });
 
-test('engraveTimelineGutter & engraveTimelineStrip render measure-by-measure abc2svg bars without duplicate id="stdef"', () => {
-  const vendorSrc = fs.readFileSync(path.join(ROOT, 'ui/vendor/abc2svg-1.js'), 'utf8');
-  vm.runInContext(vendorSrc, ctx);
+const vendored = fn => () => { vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui/vendor/abc2svg-1.js'), 'utf8'), ctx); try { fn(); } finally { delete ctx.abc2svg; } };
+const lit = svg => [...svg.matchAll(/class="score-note" data-s0="(\d+)" data-s1="(\d+)"/g)].map(m => [+m[1], +m[2]]);
 
-  const gutter = Abc.engraveTimelineGutter({ width: 54, height: 78, clef: 'treble', key: 'G' });
-  assert.ok(gutter.svg.includes('<svg') && !gutter.svg.includes('id="stdef"'));
+test('engraveLine: staves on one line, the clefs and the key apart from the music, every note with its time', vendored(() => {
+  const right = { notes: [{ s: 0, n: 67, l: 4 }, { s: 4, n: 71, l: 12 }, { s: 16, n: 70, l: 16 }] }, left = { clef: 'bass', notes: [{ s: 0, n: 43, l: 32 }] };
+  const r = Abc.engraveLine([right, left], { steps: 32, key: 'G', meter: '4/4' });
+  assert.equal((r.svg.match(/<svg/g) || []).length, 1); assert.equal(r.staves.length, 2);
+  assert.ok(r.sigWidth > 30 && r.sig.includes('<text') && !r.svg.includes('<!--sig'), 'the signature is a drawing of its own');
+  assert.ok(+/viewBox="([\d.]+)/.exec(r.svg)[1] <= r.sigWidth + 0.1, 'the music starts where the signature ends');
+  assert.deepEqual(lit(r.svg).sort((a, b) => a[0] - b[0] || a[1] - b[1]), [[0, 4], [0, 16], [4, 16], [16, 32], [16, 32]], 'a tied note is lit in the bar that is playing');
+  assert.ok(r.marks.every((m, i) => !i || m[1] > r.marks[i - 1][1]) && r.marks[0][1] >= 0);
+  const longer = Abc.engraveLine([{ notes: right.notes.concat(right.notes.map(n => ({ ...n, s: n.s + 32 }))) }, left], { steps: 64, key: 'G' });
+  assert.ok(longer.width > r.width * 1.5, 'as wide as the music needs');
+}));
 
-  const pat = {
-    name: 'Theme',
-    len: 32,
-    notes: [
-      { s: 0, n: 67, l: 4, v: 96 },
-      { s: 4, n: 71, l: 4, v: 96 },
-      { s: 8, n: 74, l: 4, v: 96 },
-      { s: 12, n: 79, l: 4, v: 96 },
-      { s: 16, n: 76, l: 8, v: 102 },
-      { s: 24, n: 74, l: 8, v: 90 },
-    ],
-  };
-  const strip = Abc.engraveTimelineStrip(pat, { bars: 2, barWidth: 112, height: 78, startBar: 0, key: 'G', clef: 'treble' });
-  assert.equal(strip.engine, 'abc2svg');
-  assert.equal((strip.svg.match(/class="arr-bar-svg/g) || []).length, 2, 'should emit 1 SVG per bar');
-  assert.ok(!strip.svg.includes('id="stdef"'), 'inlined staff lines must avoid duplicate id="stdef"');
-  assert.ok(strip.svg.includes('data-abs-s0="0"') && strip.svg.includes('data-abs-s0="16"'), 'should tag playhead note rects with absolute step offsets');
+test('engraveLine on a grid: a bar is exactly as wide as it is told, from the section\'s own place in the song', vendored(() => {
+  const notes = [{ s: 32, n: 60, l: 4 }, { s: 32, n: 64, l: 8 }, { s: 40, n: 66, l: 4 }, { s: 48, n: 67, l: 4 }];
+  const r = Abc.engraveLine([{ notes }], { start: 32, steps: 32, barWidth: 300 });
+  assert.equal(r.width, 600); assert.equal(r.sig, '');
+  assert.deepEqual([...r.marks].map(m => m[0]).filter(s => notes.some(n => n.s === s)), [32, 40, 48]);
+  assert.ok(r.marks.find(m => m[0] === 48)[1] > 300 && r.marks.find(m => m[0] === 40)[1] < 300);
+  assert.deepEqual(lit(r.svg).slice(0, 2), [[32, 40], [32, 36]], 'a chord\'s shorter note has its own end');
+  assert.ok(Abc.lineStep([{ notes }], { start: 32, steps: 32 }) > 0);
+  const drums = Abc.engraveLine([{ isDrums: true, notes: [{ s: 0, n: 0, l: 2 }, { s: 4, n: 1, l: 2 }, { s: 8, n: 3, l: 2 }] }], { steps: 16, barWidth: 240 });
+  assert.deepEqual(lit(drums.svg), [[0, 2], [4, 6], [8, 10]]);
+  const kit = { isDrums: true, notes: [{ s: 0, n: 0, l: 2 }] }, tune = { notes: [{ s: 0, n: 66, l: 4 }] };
+  const sharps = r => [...r.sig.matchAll(/\n>([^<]*)<\/text>/g)].map(m => m[1].length);
+  assert.deepEqual(sharps(Abc.engraveLine([kit, tune], { key: 'D' })), [1, 1, 2], 'drums have no key, and the staff under them has its own');
+  assert.deepEqual(sharps(Abc.engraveLine([tune, kit], { key: 'D' })), [1, 2, 1]);
+}));
 
-  const drumStrip = Abc.engraveTimelineStrip({ len: 16, notes: [{ s: 0, n: 0, l: 2 }, { s: 4, n: 1, l: 2 }, { s: 8, n: 3, l: 2 }] }, { bars: 1, barWidth: 112, height: 78, isDrums: true });
-  assert.equal(drumStrip.engine, 'abc2svg');
-  assert.equal((drumStrip.svg.match(/class="arr-bar-svg/g) || []).length, 1);
-
-  delete ctx.abc2svg;
+test('a note held over a bar line is tied, alone and in a chord, and reads back as one note', () => {
+  const notes = [{ s: 8, n: 60, l: 16 }, { s: 8, n: 64, l: 8 }, { s: 24, n: 67, l: 8 }];
+  const text = Abc.patternToAbc({ len: 32, notes }, { key: 'C' }), back = Abc.abcToPattern(text).notes;
+  assert.match(text, /\[C-E\]8/);
+  assert.deepEqual([...back].map(n => [n.s, n.n, n.l]), [[8, 60, 16], [8, 64, 8], [24, 67, 8]]);
 });
+
+test('svgFile: a score of many lines is one SVG', vendored(() => {
+  const notes = Array.from({ length: 128 }, (_, i) => ({ s: i * 2, n: 60 + i % 12, l: 2 }));
+  const svg = Abc.svgFile(Abc.patternToAbc({ len: 256, notes }, {}), { width: 600 });
+  assert.ok((svg.match(/<svg /g) || []).length > 3); assert.ok(/^<svg [^>]*viewBox/.test(svg) && svg.endsWith('</svg>'));
+  let depth = 0; for (const m of svg.matchAll(/<(\/?)svg\b/g)) { depth += m[1] ? -1 : 1; assert.ok(depth > 0 || m.index > svg.length - 10, 'one root'); }
+  assert.equal((svg.match(/@font-face/g) || []).length, 1, 'with the music font, once');
+}));
 
 console.log(`${passed} passed`);

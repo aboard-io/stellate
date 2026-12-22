@@ -245,7 +245,7 @@ def render_raw_score(song_d, st, ctx)
       p_btn("repl", "ABC", abc_open, "amber", "Toggle ABC 2.2 editor", {do: "score_toggle_abc"}),
       p_btn("export", "SVG", false, "green", "Export SVG", {do: "ne_export_svg"})
     ]),
-    p_el_a("div", "raw-score-paper", {id: "score-staff-paper"}, [p_txt("div", "raw-grp-lbl", "Rendering score...")])
+    p_el_a("div", "raw-score-paper", {id: "score-staff-paper"}, [])
   ]
   if abc_open
     push(stage, p_el("div", "raw-card", [

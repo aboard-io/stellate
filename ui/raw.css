@@ -966,10 +966,6 @@ button, input, textarea, select {
   min-width: 100%;
 }
 
-.timeline.is-staff {
-  --bar-w: 240px;
-}
-
 .lane-row {
   display: flex;
   align-items: stretch;
@@ -1226,21 +1222,25 @@ button, input, textarea, select {
 }
 
 .arr-clef-gutter {
-  flex: 0 0 54px;
-  width: 54px;
+  flex: 0 0 calc(var(--sig-w, 54px) + 1px);
   display: flex;
   align-items: center;
-  justify-content: center;
+  overflow: hidden;
   background: var(--surf);
   border-left: var(--b2);
-  margin: -4px -6px -4px 4px;
-  overflow: hidden;
+  margin: -4px -6px -4px 0;
+  padding-top: 3px; /* (the cells' own line) */
 }
 
 .arr-clef-gutter svg {
   display: block;
-  width: 54px;
-  height: 78px;
+  flex: none;
+}
+
+/* the clefs and the key have room of their own beside the track's controls */
+.arrange-wrap.is-staff {
+  --head-w: calc(212px + var(--sig-w, 54px));
+  --head-vis-w: calc(212px + var(--sig-w, 54px));
 }
 
 .lane-body {
@@ -1835,35 +1835,26 @@ body.is-sec-resizing {
 }
 
 .arr-staff-mount {
-  display: flex;
-  align-items: stretch;
+  flex: none;
   width: 100%;
-  height: 78px;
   overflow: hidden;
 }
 
-.arr-bar-svg {
+.arr-staff-mount svg {
   display: block;
-  flex: 0 0 var(--bar-w, 112px);
-  width: var(--bar-w, 112px);
-  height: 78px;
-  border-right: 1px solid #C8C5BA;
 }
 
-.arr-bar-svg:last-child {
-  border-right: 0;
+/* a note that sounds: its head, stem, flag and accidental, where they are */
+.score-note.is-playing {
+  color: var(--blue);
 }
 
-.arr-note-g {
-  fill: transparent;
-  stroke: none;
-  pointer-events: none;
+html[data-theme="obsidian"] .score-note.is-playing {
+  color: var(--amber);
 }
 
-.arr-note-g.is-playing {
-  fill: rgba(29, 91, 255, 0.28);
-  stroke: var(--blue);
-  stroke-width: 1.5;
+.score-note.is-playing .score-note:not(.is-playing) {
+  color: var(--ink);
 }
 
 .playhead {
@@ -6405,18 +6396,89 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
 }
 
 .raw-score-grid {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--sp-2);
-  align-items: start;
 }
 
+.raw-score-grid > * {
+  min-width: 0;
+}
+
+.raw-score-grid > aside {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 6px 8px;
+}
+
+.raw-score-grid > aside > .raw-card-title {
+  flex: none;
+  width: auto;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.raw-score-grid > aside > .raw-col {
+  flex: 1 1 0;
+  width: auto;
+  flex-flow: row wrap;
+  gap: 4px 14px;
+}
+
+.raw-score-grid .raw-part-row {
+  flex-wrap: nowrap;
+}
+
+/* one line of music, scrolled sideways under its names, clefs and key */
 .raw-score-paper {
+  display: flex;
+  align-items: flex-start;
   border: var(--b3);
   background: var(--surf);
-  padding: 10px;
-  overflow-x: auto;
-  min-height: 200px;
+  overflow: auto hidden;
+  min-height: 120px;
+}
+
+.raw-score-paper > svg {
+  flex: none;
+  display: block;
+}
+
+.raw-score-paper::after {
+  content: '';
+  flex: 0 0 24px;
+}
+
+.score-sig {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  background: var(--surf);
+}
+
+.score-sig > svg {
+  display: block;
+}
+
+.score-names {
+  position: relative;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 12px;
+}
+
+.score-names > span {
+  position: absolute;
+  right: 6px;
+  transform: translateY(-50%);
+  width: min-content;
+  text-align: right;
 }
 
 .raw-abc-ta {
@@ -6911,9 +6973,33 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
     }
   }
 
+  /* on staves the clef and the key stay, whatever the rest of the head does */
+  .arrange-wrap.is-staff {
+    --head-w: calc(168px + var(--sig-w, 54px));
+    --head-vis-w: calc(168px + var(--sig-w, 54px));
+    --head-mob-full: calc(168px + var(--sig-w, 54px));
+  }
+  .arrange-wrap.is-staff .lane-head-card {
+    animation-name: mob-head-shrink-staff;
+  }
+  @keyframes mob-head-shrink-staff {
+    from { width: calc(168px + var(--sig-w, 54px)); }
+    to   { width: calc(56px + var(--sig-w, 54px)); }
+  }
+  .arrange-wrap.is-staff .mob-compact-badge {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .arrange-wrap.is-staff.is-x-scrolled .arr-clef-gutter {
+    align-self: stretch;
+    margin: -3px -4px -3px 0;
+  }
+  .arrange-wrap.is-staff.is-x-scrolled .lane-head-card .raw-head-lfos {
+    display: none;
+  }
+
   /* When scrolled past 40px, swap full track controls for crisp compact badge */
   .arrange-wrap.is-x-scrolled .lane-head-card > .track-head-inner,
-  .arrange-wrap.is-x-scrolled .lane-head-card > .arr-clef-gutter,
   .arrange-wrap.is-x-scrolled .lane-head-card > .raw-vid-mini-wrap,
   .arrange-wrap.is-x-scrolled .lane-head-card > .raw-vid-meta,
   .arrange-wrap.is-x-scrolled .lane-head-card > .raw-all-seg,
@@ -7016,7 +7102,7 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
     inset: 6px;
   }
 
-  .cof-stage, .raw-score-grid, .raw-learn-grid {
+  .cof-stage, .raw-learn-grid {
     grid-template-columns: 1fr;
   }
 

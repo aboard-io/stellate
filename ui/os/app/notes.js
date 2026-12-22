@@ -429,9 +429,9 @@ C.defs('notes', [
       const Abc = /** @type {any} */ (window).S88Abc;
       if (!Abc || !Host.exportFile) return;
       const text = Abc.patternToAbc(c.pat, { bpm: c.s.bpm || 120, key: c.s.key || 0, minor: String(c.s.scale || '').toLowerCase().includes('min') || Number(c.s.scale) === 1 });
-      const r = Abc.renderAbc2Svg(text, { width: 900 });
-      if (!r || !r.svg) return;
-      let bin = ''; for (const b of new TextEncoder().encode(r.svg)) bin += String.fromCharCode(b);
+      const svg = Abc.svgFile(text, { width: 900 });
+      if (!svg) return;
+      let bin = ''; for (const b of new TextEncoder().encode(svg)) bin += String.fromCharCode(b);
       Host.exportFile((c.pat.name || 'score').replace(/[^a-z0-9_-]/gi, '_') + '.svg', btoa(bin), 'image/svg+xml');
       Host.say('Saved the score as SVG');
     } },
