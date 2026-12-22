@@ -1,0 +1,333 @@
+{
+ "items": {
+  "EUCLID": {
+   "about": "Adds a number of hits spread as evenly as possible over a cycle of steps. Many dance and folk rhythms are such patterns, such as 3 hits in 8 steps.",
+   "params": {
+    "STEPS": "Sets the length of the cycle. A cycle that is not the length of the bar moves against it.",
+    "HITS": "Sets how many hits are in the cycle.",
+    "ROTATE": "Moves the start of the cycle, so the same rhythm begins on another hit.",
+    "NOTE": "Sets the note it plays. On a drum track, 36 to 43 are pads 1 to 8.",
+    "ACCENT": "Accents one hit in this many. At 0 there are no accents.",
+    "LENGTH": "Sets the length of each note in steps."
+   },
+   "see": [
+    "mangles:GROOVE",
+    "mangles:ACID",
+    "words-mangle",
+    "rhythm"
+   ]
+  },
+  "GROOVE": {
+   "about": "Plays the drum pattern of a genre on the pads of a drum kit.",
+   "params": {
+    "KICK": "Sets the pad for the kick.",
+    "SNARE": "Sets the pad for the snare.",
+    "CLAP": "Sets the pad for the clap.",
+    "HAT": "Sets the pad for the closed hat.",
+    "OPEN HAT": "Sets the pad for the open hat.",
+    "TOM": "Sets the pad for the tom.",
+    "RIDE": "Sets the pad for the ride cymbal.",
+    "BELL": "Sets the pad for the bell."
+   },
+   "see": [
+    "mangle.param",
+    "mangles:EUCLID",
+    "mangles:HUMANIZE",
+    "drum-kits"
+   ]
+  },
+  "ARP": {
+   "about": "Plays the held notes one at a time, from the pattern or from a keyboard.",
+   "params": {
+    "MODE": "Sets the order of the notes. CHORD plays them all at once on each step.",
+    "RATE": "Sets how fast the notes follow each other.",
+    "OCTAVES": "Repeats the notes over this many octaves.",
+    "GATE": "Sets the length of each note, in percent of the time to the next one.",
+    "LATCH": "Keeps the last notes going after the keys are up."
+   },
+   "see": [
+    "mangles:PROGRESSION",
+    "mangles:STRUM",
+    "mangles:CHORD",
+    "live"
+   ]
+  },
+  "PROGRESSION": {
+   "about": "Writes the chords of a progression. A mono track plays the roots.",
+   "params": {
+    "BARS": "Sets how many bars each chord lasts, when you write your own chords.",
+    "STYLE": "Sets how the chords are played, such as held, short, on the offbeat or as an arpeggio.",
+    "LOW NOTE": "Sets the lowest note the chord can use.",
+    "SPREAD": "Opens the chord over more octaves."
+   },
+   "notes": "The text names the chords. SONG follows the chord track, and you can also write numerals such as i VI III VII or names such as Dm7",
+   "see": [
+    "mangle.param",
+    "mangles:FOLLOW",
+    "chord.add",
+    "chords"
+   ]
+  },
+  "ACID": {
+   "about": "Writes a bass line in the scale of the song, with slides and accents. The low root, the fifth and the seventh come up most often.",
+   "params": {
+    "SEED": "Picks the line. Another number gives another line.",
+    "STEPS": "Sets the length of the line before it repeats.",
+    "DENSITY": "Sets how many steps have a note, in percent.",
+    "SLIDE": "Sets how many notes slide in from the one before, in percent.",
+    "ACCENT": "Sets how many notes are accented, in percent.",
+    "RANGE": "Sets how many octaves the line uses.",
+    "LOCK": "Repeats the same line until the seed changes. When it is off, the line goes on changing.",
+    "ROOT": "Sets the note near which the line starts."
+   },
+   "example": "track.select t=1\nmangle.add type=\"ACID\"",
+   "see": [
+    "mangles:SLIDE",
+    "mangles:EUCLID",
+    "filters",
+    "acid"
+   ]
+  },
+  "THEME": {
+   "about": "Plays a melody that you write as text and moves it with the chords. A digit from 1 to 9 is a step of the scale, a dot is a rest and a hyphen holds the note.",
+   "params": {
+    "OCTAVE NOTE": "Sets the octave of step 1.",
+    "FOLLOW": "Sets how the melody follows the chords: by steps of the scale, by semitones or not at all.",
+    "GATE": "Sets the length of each note, in percent of its written length."
+   },
+   "notes": "The letters a to i are the steps below step 1. On a drum track the text is a row of hits for each drum",
+   "see": [
+    "mangle.param",
+    "mangles:FOLLOW",
+    "mangles:DEVELOP",
+    "chords"
+   ]
+  },
+  "FOLLOW": {
+   "about": "Moves notes that you wrote for the first chord of the key so that they fit each chord of the chord track.",
+   "params": {
+    "HOW": "Sets how the notes move. DEGREE moves them in the scale, and SEMITONE keeps the exact shape."
+   },
+   "see": [
+    "mangles:PROGRESSION",
+    "mangles:SCALE",
+    "chord.add",
+    "chords"
+   ]
+  },
+  "SCALE": {
+   "about": "Keeps the notes in the scale of the song.",
+   "params": {
+    "HOW": "Sets what happens to a note outside the scale. SNAP moves it to the nearest note, and DROP removes it."
+   },
+   "see": [
+    "song.scale",
+    "ref-scales",
+    "mangles:FOLLOW",
+    "mangles"
+   ]
+  },
+  "CHORD": {
+   "about": "Builds a chord on every note, with notes from the scale.",
+   "params": {
+    "KIND": "Sets the chord it builds.",
+    "INVERSION": "Moves this many of the lowest notes up an octave.",
+    "SPREAD": "Opens the chord over more octaves."
+   },
+   "see": [
+    "mangles:HARMONY",
+    "mangles:STRUM",
+    "mangles:SCALE",
+    "chords"
+   ]
+  },
+  "HARMONY": {
+   "about": "Adds a second voice at a fixed distance in the scale.",
+   "params": {
+    "INTERVAL": "Sets the distance to the second voice, below or above.",
+    "CHANCE": "Sets how many notes get a second voice, in percent."
+   },
+   "see": [
+    "mangles:CHORD",
+    "inserts:HARMONIZER",
+    "song.scale",
+    "counterpoint"
+   ]
+  },
+  "STRUM": {
+   "about": "Spreads the notes of a chord in time, as a hand does across the strings.",
+   "params": {
+    "TIME MS": "Sets the time between two notes, in milliseconds.",
+    "DIRECTION": "Sets the order: low to high, high to low, or each in turn."
+   },
+   "see": [
+    "mangles:CHORD",
+    "mangles:HUMANIZE",
+    "operators:GUITAR",
+    "mangles"
+   ]
+  },
+  "OCTAVE": {
+   "about": "Moves some notes up or down by octaves.",
+   "params": {
+    "CHANCE": "Sets how many notes move, in percent.",
+    "RANGE": "Sets how many octaves they move. At 0 each one moves up or down by one."
+   },
+   "see": [
+    "mangles:THIN",
+    "mangles:ROLL",
+    "mangles:ACID",
+    "mangles"
+   ]
+  },
+  "SLIDE": {
+   "about": "Adds slides and accents to the notes of a mono track.",
+   "params": {
+    "SLIDE": "Sets how many notes slide in from the one before, in percent.",
+    "ACCENT": "Sets how many notes are accented, in percent."
+   },
+   "example": "track.select t=1\nmangle.add type=\"SLIDE\"",
+   "see": [
+    "mangles:ACID",
+    "mangles:VELOCITY",
+    "acid"
+   ]
+  },
+  "VELOCITY": {
+   "about": "Changes how hard the notes are played.",
+   "params": {
+    "CURVE": "Makes quiet notes quieter below 0 and louder above 0. The loudest notes stay.",
+    "ACCENT EVERY": "Accents the notes that fall on one step in this many. At 0 there are no accents.",
+    "ACCENT": "Sets how much louder an accent is.",
+    "RANDOM": "Varies each note by chance. At 100 the change is up to half its velocity."
+   },
+   "see": [
+    "mangles:HUMANIZE",
+    "lane.add",
+    "mangles:THIN",
+    "rhythm"
+   ]
+  },
+  "HUMANIZE": {
+   "about": "Moves each note a little in time and in force, so the part sounds less even.",
+   "params": {
+    "TIME MS": "Sets the most a note can be early or late, in milliseconds.",
+    "VELOCITY %": "Sets the most a note can be softer or harder, in percent."
+   },
+   "notes": "Notes played live can only be late, since they have not been played before the key is down",
+   "see": [
+    "mangles:VELOCITY",
+    "mangles:STRUM",
+    "rhythm"
+   ]
+  },
+  "THIN": {
+   "about": "Removes some of the notes.",
+   "params": {
+    "CHANCE": "Sets how many notes go, in percent.",
+    "KEEP BEATS": "Keeps every note that falls on a beat."
+   },
+   "see": [
+    "mangles:ROLL",
+    "mangles:JOIN",
+    "mangles:EUCLID",
+    "generative"
+   ]
+  },
+  "ROLL": {
+   "about": "Turns some notes into quick repeats inside one step, as in a drum roll.",
+   "params": {
+    "CHANCE": "Sets how many notes become rolls, in percent.",
+    "COUNT": "Sets how many hits a roll has.",
+    "DECAY": "Sets how much softer each hit is than the one before, in percent."
+   },
+   "see": [
+    "mangles:SPLIT",
+    "mangles:ECHO",
+    "mangles:THIN",
+    "rhythm"
+   ]
+  },
+  "ECHO": {
+   "about": "Repeats each note as new notes, which play the sound again.",
+   "params": {
+    "TIME": "Sets the time between repeats.",
+    "REPEATS": "Sets how many repeats there are.",
+    "DECAY": "Sets how much softer each repeat is, in percent.",
+    "PITCH": "Moves each repeat by this many semitones from the one before."
+   },
+   "notes": "An echo from an effect repeats the finished sound. This one repeats the notes, so it can change their pitch",
+   "see": [
+    "mangles:ROLL",
+    "inserts:ECHO",
+    "effects:ECHO",
+    "mangles"
+   ]
+  },
+  "DEVELOP": {
+   "about": "Changes one bar in a cycle in a way a player might, so a loop does not stay the same.",
+   "params": {
+    "WORD": "Sets what happens to the bar, such as moving up, turning backwards or getting busier.",
+    "EVERY": "Sets the length of the cycle in bars.",
+    "ON BAR": "Sets which bar of the cycle changes."
+   },
+   "see": [
+    "mangles:THEME",
+    "mangles:THIN",
+    "generative"
+   ]
+  },
+  "JOIN": {
+   "about": "Joins repeated or neighboring notes into longer ones.",
+   "params": {
+    "GAP": "Sets the longest rest it can close, in steps. At 0 only notes that touch are joined.",
+    "PITCH": "Sets which notes join: the same pitch, up to two semitones apart, or any.",
+    "VELOCITY": "Sets the velocity of the joined note, from the first note or the loudest."
+   },
+   "see": [
+    "mangles:SPLIT",
+    "mangles:THIN",
+    "mangles"
+   ]
+  },
+  "SPLIT": {
+   "about": "Divides each note into shorter repeats.",
+   "params": {
+    "HOW": "Sets how it divides. COUNT makes a fixed number of pieces, and GRID cuts at every step.",
+    "COUNT": "Sets the number of pieces.",
+    "VELOCITY": "Sets how the force changes over the pieces.",
+    "GATE": "Sets the length of each piece, in percent."
+   },
+   "see": [
+    "mangles:ROLL",
+    "mangles:JOIN",
+    "mangles"
+   ]
+  },
+  "USER": {
+   "about": "Runs a mangle that you write as a short program.",
+   "params": {
+    "K1": "Sets the first setting, `k1` in the program.",
+    "K2": "Sets the second setting, `k2` in the program.",
+    "K3": "Sets the third setting, `k3` in the program.",
+    "K4": "Sets the fourth setting, `k4` in the program."
+   },
+   "example": "track.select t=2\nmangle \"FALL AWAY\"\n  vel = vel * fade(20, index) / 1000\nend",
+   "see": [
+    "words-note",
+    "words-mangle",
+    "mangles"
+   ]
+  }
+ },
+ "about": "Lists the mangles, which write the notes of a track or change them on the way to the sound.",
+ "intro": "A track has a row of mangles, and the notes pass through them in order. The first six make notes of their own. The rest rewrite the notes they receive, and the pattern itself does not change.\n\nA mangle with chance gives the same result each time the song plays. *Steps* are the steps of the pattern, which are sixteenths unless the grid says otherwise.",
+ "params": {
+  "VELOCITY": "Sets how hard the notes are played."
+ },
+ "guide": [
+  "mangles",
+  "generative",
+  "rhythm"
+ ]
+}

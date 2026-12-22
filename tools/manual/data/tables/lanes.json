@@ -1,0 +1,152 @@
+{
+ "items": {
+  "VELOCITY": {
+   "about": "Sets how hard the notes on each step are played, before the mangles of the track."
+  },
+  "LEVEL": {
+   "about": "Sets the level of the track."
+  },
+  "PAN": {
+   "about": "Sets the place of the track from left to right. A value of 64 is the middle."
+  },
+  "CUTOFF": {
+   "about": "Sets the cutoff of the filter."
+  },
+  "RESONANCE": {
+   "about": "Sets the resonance of the filter."
+  },
+  "DRIVE": {
+   "about": "Sets the drive into the filter."
+  },
+  "ENV": {
+   "about": "Sets how far the modulation envelope opens the filter."
+  },
+  "DECAY": {
+   "about": "Sets the length of the envelopes. A value of 64 leaves them about as written."
+  },
+  "AGE": {
+   "about": "Sets how old the converters of the track sound, with fewer bits and a lower rate as it rises."
+  },
+  "SEND A": {
+   "about": "Sets how much of the track goes to effect A."
+  },
+  "SEND B": {
+   "about": "Sets how much of the track goes to effect B."
+  },
+  "SEND C": {
+   "about": "Sets how much of the track goes to effect C."
+  },
+  "TABLE X": {
+   "about": "Moves every operator that reads a wave set along the X side of the set."
+  },
+  "TABLE Y": {
+   "about": "Moves every operator that reads a wave set along the Y side of the set."
+  },
+  "TABLE Z": {
+   "about": "Moves every operator that reads a wave set along the Z side of the set."
+  },
+  "FM AMOUNT": {
+   "about": "Changes how strongly the modulators act on the operators they feed, from none at 0 to double at 127."
+  },
+  "BEND": {
+   "about": "Bends the shape of the waves of the operators."
+  },
+  "VOWEL": {
+   "about": "Moves the vowel of a singing voice."
+  },
+  "EQ LOW": {
+   "about": "Sets the bass of the track equalizer."
+  },
+  "EQ MID": {
+   "about": "Sets the middle band of the track equalizer."
+  },
+  "EQ MID FREQ": {
+   "about": "Sets the frequency of the middle band."
+  },
+  "EQ HIGH": {
+   "about": "Sets the treble of the track equalizer."
+  },
+  "HAMMER STRIKE": {
+   "about": "Hits the string of a fused string model again each time the value rises from rest."
+  },
+  "STRING PLUCK": {
+   "about": "Plucks the string of a fused string model each time the value rises from rest."
+  },
+  "CONTACT HARDNESS": {
+   "about": "Sets how hard the hammer, pick or finger is. A harder one gives a brighter attack."
+  },
+  "PICKUP POSITION": {
+   "about": "Sets where along the string the pickup listens, which changes the balance of the harmonics."
+  },
+  "BOW PRESSURE": {
+   "about": "Sets how hard the bow presses on the string."
+  },
+  "BOW SPEED": {
+   "about": "Sets how fast the bow moves. A value of 64 stops it, and the two sides move it in opposite directions."
+  },
+  "CONTACT POINT": {
+   "about": "Sets where along the string or skin it is touched."
+  },
+  "CONTACT DAMPING": {
+   "about": "Mutes the string by touch. A higher value fades it faster."
+  },
+  "REED BANK": {
+   "about": "Changes the mix of the banks of reeds in a free-reed instrument, such as an accordion."
+  },
+  "REED GAP": {
+   "about": "Sets the gap between a free reed and its frame."
+  },
+  "HAND STRIKE": {
+   "about": "Hits a drum again by hand, harder at a higher value."
+  },
+  "HEAD PRESSURE": {
+   "about": "Presses the other hand on the skin of a drum."
+  },
+  "HAND ROLL": {
+   "about": "Rolls on the skin with repeated strokes."
+  },
+  "SHAKE ENERGY": {
+   "about": "Shakes an instrument with loose parts, harder at a higher value."
+  },
+  "WIND BREATH": {
+   "about": "Sets how hard the player blows."
+  },
+  "EMBOUCHURE": {
+   "about": "Sets how tight the lips are on the mouthpiece."
+  },
+  "WIND TONGUE": {
+   "about": "Stops the air with the tongue. A high value cuts it, and a drop starts a new attack."
+  },
+  "VIBRATO": {
+   "about": "Sets the depth of the vibrato, at about 5 times a second."
+  },
+  "WIND GROWL": {
+   "about": "Adds a growl from the throat to a wind instrument."
+  },
+  "SLIDE": {
+   "about": "Moves the slide of a trombone. A value of 64 is the written pitch, and the ends are half an octave away."
+  },
+  "FLUTTER": {
+   "about": "Adds a flutter of the tongue to a brass instrument."
+  },
+  "BRASS MUTE": {
+   "about": "Puts a mute in the bell of a brass instrument, further in at a higher value."
+  },
+  "SUSTAIN PEDAL": {
+   "about": "Holds the sustain pedal of a piano. The notes ring on from a value of 64."
+  },
+  "SOSTENUTO": {
+   "about": "Holds only the notes that are down when the value reaches 64, and leaves later ones free."
+  },
+  "SOFT PEDAL": {
+   "about": "Presses the soft pedal of a piano, for a softer and darker strike."
+  }
+ },
+ "about": "Lists what a lane of a pattern can move, step by step.",
+ "intro": "A lane is a row of values drawn under a pattern, one for each step, from 0 to 127. A step without a value holds the one before it. When the pattern repeats, the lane repeats with it.\n\nA lane that writes a control replaces its setting while the lane plays. The table, vowel and FM lanes move the sound about its own setting instead, and 64 leaves it alone. The BEND lane adds its value to the setting, and 0 leaves it alone. The second half of the table has the gestures of the modelled instruments.",
+ "example": "lane.add dst=\"CUTOFF\"\nlane.set j=0 s=0 v=30\nlane.set j=0 s=8 v=110",
+ "guide": [
+  "automation",
+  "rhythm"
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "items": {
+  "SINE": {
+   "about": "Swings smoothly up and down, for vibrato and slow sweeps."
+  },
+  "TRIANGLE": {
+   "about": "Moves in straight lines up and down."
+  },
+  "SAW UP": {
+   "about": "Rises in a line, then drops back at once."
+  },
+  "SAW DOWN": {
+   "about": "Jumps up at once, then falls in a line. On a level it repeats like a series of plucks."
+  },
+  "SQUARE": {
+   "about": "Stays up for half the cycle and down for the other half. On the pitch it trills between two notes."
+  },
+  "PULSE": {
+   "about": "Stays up for a fifth of the cycle and down for the rest."
+  },
+  "SAMPLE & HOLD": {
+   "about": "Jumps to a new random level each cycle and stays there."
+  },
+  "SMOOTH RANDOM": {
+   "about": "Glides from one random level to the next, with no jumps."
+  },
+  "STEPS": {
+   "about": "Steps through a fixed pattern of eight uneven levels."
+  },
+  "BOUNCE": {
+   "about": "Rises in an arch and turns sharply at the bottom, as a ball does."
+  },
+  "EXPO RISE": {
+   "about": "Rises slowly and then fast, and drops back at the end."
+  },
+  "DRAWN": {
+   "about": "Follows the steps you draw. GLIDE smooths the move into each step."
+  },
+  "GLIDE S&H": {
+   "about": "Moves to a new random level each cycle. GLIDE sets how much of the cycle the move takes."
+  },
+  "CUBE": {
+   "about": "Reads a frame of a wave set as its shape. SHAPE moves between the frames."
+  }
+ },
+ "about": "Lists the shapes of an LFO, the slow wave that moves a control for you.",
+ "intro": "An LFO goes round its shape again and again at its rate. Most shapes go from -1 to 1, so a routed control moves both above and below its own setting. With **UNI** on, the shape goes from 0 to 1 and moves the control one way.",
+ "example": "lfo.shape k=0 value=1\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=55",
+ "guide": [
+  "modulation",
+  "cubes"
+ ]
+}

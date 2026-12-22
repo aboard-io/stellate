@@ -46,7 +46,7 @@ const typeOf = t => String(t).replace(/\?$/, '').split('|').map(x => TYPES[x] ||
 const cell = s => String(s == null ? '' : s).replace(/\|/g, '/').replace(/\n/g, ' ');
 const rows = (caption, head, list) => ['Table: ' + caption, '', '| ' + head.join(' | ') + ' |', '|' + head.map(() => ' --- |').join(''), ...list.map(r => '| ' + r.map(cell).join(' | ') + ' |'), ''];
 const range = (q, unit) => (q.list ? choices(q.list) : q.min == null ? '' : q.min + ' to ' + q.max + (unit ? ' ' + unit : ''));
-const choices = l => (l.length <= 12 ? l.join(', ') : l.length + ' choices: ' + l.slice(0, 5).join(', ') + ' and on to ' + l[l.length - 1]);
+const choices = l => ((l = l.filter(x => x !== '')).length <= 12 ? l.join(', ') : l.length + ' choices: ' + l.slice(0, 5).join(', ') + ' and on to ' + l[l.length - 1]);
 const deflt = q => (q.def == null ? '' : q.list ? q.list[q.def - (q.min || 0)] ?? q.def : q.def);
 /** the program's own words made a sentence, where nobody has written one yet */
 const plain = s => { s = String(s || '').trim(); if (!s) return ''; if (/^[^a-z]*$/.test(s)) s = s.toLowerCase(); s = s[0].toUpperCase() + s.slice(1); return /[.!?]$/.test(s) ? s : s + '.'; };
@@ -131,15 +131,15 @@ export async function pages() {
     const about = i => need(t.name, i.name, of(i).about, i.tip);
     if (t.flat) {
       const groups = t.grouped ? [...new Set(t.items.map(i => i.group))] : [''], extra = columns(t.name);
-      for (const g of groups) { if (g) body.push('## ' + g, ''); const l = t.items.filter(i => !t.grouped || i.group === g); body.push(...rows((g ? g + ': ' : '') + t.title.toLowerCase(), ['Name', ...extra.map(x => x[0]), 'Description'], l.map(i => [t.words ? '`' + i.name + '`' : '**' + i.name + '**', ...extra.map(x => x[1](i)), about(i)]))); }
+      for (const g of groups) { if (g) body.push('## ' + g, ''); const l = t.items.filter(i => i.name.trim() && (!t.grouped || i.group === g)); body.push(...rows((g ? g + ': ' : '') + t.title.toLowerCase(), ['Name', ...extra.map(x => x[0]), 'Description'], l.map(i => [t.words ? '`' + i.name + '`' : '**' + i.name + '**', ...extra.map(x => x[1](i)), about(i)]))); }
       for (const [h, l] of t.extra || []) body.push('## ' + h, '', l.join(', ') + '.', '');
     } else for (const i of t.items) {
-      const w = of(i); body.push('## ' + i.name, '', about(i), '');
-      if (i.models) body.push('Models: ' + i.models.join(', ') + '.', ''); if (i.modes) body.push(t.name === 'mangles' ? 'Works on: ' + i.modes.map(m => ['poly', 'mono', 'chord', 'drum', 'chord', 'audio'][m] || m).join(', ') + ' tracks.' : 'Modes: ' + i.modes.join(', ') + '.', '');
+      const w = of(i); body.push('## ' + (i.name || 'OFF'), '', about(i), '');
+      if (i.models) body.push('Models: ' + i.models.filter(Boolean).join(', ') + '.', ''); if (i.modes) body.push(t.name === 'mangles' ? 'Works on: ' + i.modes.map(m => ['poly', 'mono', 'chord', 'drum', 'chord', 'audio'][m] || m).join(', ') + ' tracks.' : 'Modes: ' + i.modes.join(', ') + '.', '');
       if (i.side) body.push('It listens to a second track, its key track.', '');
       if (t.words && (i.ins.length || i.outs.length)) body.push([i.ins.length && 'Inputs: ' + i.ins.map(x => '`' + x[0] + '`').join(', ') + '.', i.outs.length && 'Outputs: ' + i.outs.map(x => '`' + x[0] + '`').join(', ') + '.'].filter(Boolean).join(' '), '');
       if (i.names) body.push(...rows(i.name + ' sets', ['Name', 'Frames'], i.names));
-      if (i.params && i.params.length) body.push(...rows((t.words ? 'Parameters of ' : 'Controls of ') + i.name, ['Control', 'Range', ...(i.params.some(q => q.def != null) ? ['Default'] : []), ...(i.params.some(q => q.need) ? ['Needs'] : []), 'Function'], i.params.map(q => [t.words ? '`' + q.label + '`' : '**' + q.label + '**' + (q.models ? ' ' + modelNote(q.models) : ''), range(q, (w.units || {})[q.label]) || '0 to 127', ...(i.params.some(q => q.def != null) ? [deflt(q)] : []), ...(i.params.some(q => q.need) ? [q.need ? '**' + q.need + '** operator' : ''] : []), need(t.name + ' control', i.name + ' ' + q.id, (w.params || {})[q.id] || (w.params || {})[q.label] || (W.params || {})[q.label] || (t.name === 'destinations' ? destination(q) : ''), q.tip)])));
+      if (i.params && i.params.length) body.push(...rows((t.words ? 'Parameters of ' : 'Controls of ') + (i.name || 'OFF'), ['Control', 'Range', ...(i.params.some(q => q.def != null) ? ['Default'] : []), ...(i.params.some(q => q.need) ? ['Needs'] : []), 'Function'], i.params.map(q => [t.words ? '`' + q.label + '`' : '**' + q.label + '**' + (q.models ? ' ' + modelNote(q.models) : ''), range(q, (w.units || {})[q.label]) || '0 to 127', ...(i.params.some(q => q.def != null) ? [deflt(q)] : []), ...(i.params.some(q => q.need) ? [q.need ? '**' + q.need + '** operator' : ''] : []), need(t.name + ' control', i.name + ' ' + q.id, (w.params || {})[q.id] || (w.params || {})[q.label] || (W.params || {})[q.label] || (t.name === 'destinations' ? destination(q) : ''), q.tip)])));
       if (w.notes) for (const n of [].concat(w.notes)) body.push('> **Note:** ' + stop(n), '');
       const auto = TEMPLATES[t.name] && TEMPLATES[t.name](i, F); if (w.example || auto) body.push(...await example(w.example || auto, t.name + ' ' + i.name)); body.push(...related(w.see || [], t.name + ' ' + i.name));
     }
