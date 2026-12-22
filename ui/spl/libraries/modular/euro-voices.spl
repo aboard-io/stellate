@@ -1,0 +1,347 @@
+# EURORACK modules: whole voices behind one panel, patched inside and open to a cord. A library (use "euro-systems" brings them
+# all). MONO32, POLY SUB, DRUM88 and ACID BOX were a rig of the browser's own oscillators; here they are the engine's.
+use "euro"
+
+# a cutoff with an envelope and an input inside it: CUTOFF times the key, ENV AMT and CV octaves
+def filtered(m, src, env, start, amt, kind, res, drive)
+  let f = pot(m, "cut", "CUTOFF", start, "x", 0.1, 60)
+  let ec = node(m, "ec", "CONTROL", {}, {}, {})
+  let ea = node(m, "fea", "Cx", {}, {}, {b: "ENV AMT"})
+  dialed(ea, "b", amt, "oct", -8, 8)
+  wire(env, ec, 0)
+  wire(ec, ea, 0)
+  let cv = node(m, "fcv", "CONTROL", {in: "CUTOFF"}, {}, {})
+  let hz = two(m, "fhz", "Cx", f, octaves(m, "fup", two(m, "fs", "C+", ea, cv)))
+  let k = node(m, "vcf", kind, {}, {out: "VCF"}, {res: "RES"})
+  dialed(k, "res", res, "%", 0, 110)
+  set(k, "drive", drive)
+  wire(src, k, 0)
+  wire(hz, k, 1)
+  return {out: k, cv: jack(cv, 0)}
+end
+
+# @module EURO MONO32
+# A voice complete: saw or pulse mixed with noise or a cord, the ladder, an envelope for the filter and the level, and a
+# slow wave to MOD the pitch. In: V/OCT, GATE, CUTOFF, EXT. Out: VCO, VCF, ENV, LFO, OUT.
+def mono32(r, name)
+  let m = unit(r, name, "VOICE", 35, 230, 180, "#25211d")
+  let hz = pitched(m, 1, 5)
+  let g = gatein(m, "gate", "GATE")
+  let l = node(m, "lhz", "HERTZ", {}, {}, {hz: "LFO"})
+  dialed(l, "hz", 3.4, "Hz", 0.05, 100)
+  let lf = node(m, "lfo", "LFO", {}, {out: "LFO"}, {})
+  wire(l, lf, 0)
+  let mo = node(m, "mo", "GAIN", {}, {}, {amt: "MOD"})
+  dialed(mo, "amt", 0, "oct", 0, 2)
+  wire(lf, mo, 0)
+  let v = node(m, "voct", "GAIN", {in: "V/OCT"}, {}, {})
+  let osc = node(m, "osc", "VCO", {}, {}, {width: "WIDTH"})
+  dialed(osc, "width", 0.5, "%", 2, 98)
+  wire(hz, osc, 0)
+  wire(two(m, "p2", "ADD", v, two(m, "p1", "ADD", mo, drifting(m))), osc, 1)
+  let wv = node(m, "wave", "MIX", {}, {out: "VCO"}, {x: "WAVE"})
+  dialed(wv, "x", 0, "SAW/PULSE", 0, 1)
+  wire(osc, wv, 0)
+  design.wire from=osc out=1 to=wv in=1
+  let n = node(m, "n", "NOISE", {}, {}, {})
+  let ex = node(m, "ext", "GAIN", {in: "EXT"}, {}, {})
+  wire(n, ex, 0)
+  let mx = node(m, "mix", "MIX", {}, {}, {x: "MIX"})
+  dialed(mx, "x", 0.05, "%", 0, 100)
+  wire(wv, mx, 0)
+  wire(ex, mx, 1)
+  let e = shaped(m, "e", g, ["ATTACK", "DECAY", "SUSTAIN", "RELEASE"], [4, 350, 0.4, 200], "ENV")
+  let f = filtered(m, mx, e, 2.5, 3, "LADDER", 0.4, 1.6)
+  let a = two(m, "vca", "MULT", f.out, e)
+  let o = level(m, "out", a, "OUT", 0.9)
+  return {voct: jack(v, 0), gate: jack(g, 0), cutoff: f.cv, ext: jack(ex, 0), out: jack(o, 0), env: jack(e, 0), lfo: jack(lf, 0)}
+end
+
+# @module EURO ACID BOX
+# One oscillator, the diode filter, a short envelope. A hard key is an accent: it opens the filter and is louder.
+def acidbox(r, name)
+  let m = unit(r, name, "VOICE", 30, 150, 110, "#d9dce2")
+  let hz = pitched(m, 1, 5)
+  let g = gatein(m, "gate", "GATE")
+  let v = node(m, "voct", "GAIN", {in: "V/OCT"}, {}, {})
+  let osc = node(m, "osc", "VCO", {}, {}, {})
+  wire(hz, osc, 0)
+  wire(v, osc, 1)
+  let wv = node(m, "wave", "MIX", {}, {}, {x: "WAVE"})
+  dialed(wv, "x", 0, "SAW/SQUARE", 0, 1)
+  wire(osc, wv, 0)
+  design.wire from=osc out=1 to=wv in=1
+  let vel = node(m, "vel", "VELOCITY", {}, {}, {})
+  let ac = node(m, "ac", "GAIN", {in: "ACCENT"}, {}, {amt: "ACCENT"})
+  dialed(ac, "amt", 0.6, "%", 0, 100)
+  wire(vel, ac, 0)
+  let fe = fallen(m, "fe", g, "DECAY", 300)
+  let push = formula(m, "push", "A * (0.6 + B)", {out: "ENV"})
+  wire(fe, push, 0)
+  wire(ac, push, 1)
+  let f = filtered(m, wv, push, 1.6, 3.5, "DIODE", 0.75, 1.6)
+  let h = node(m, "hold", "FUNC", {}, {}, {})
+  set(h, "mode", 2)
+  set(h, "rise", 0.002)
+  set(h, "fall", 0.02)
+  wire(g, h, 0)
+  let amp = formula(m, "amp", "A * (0.5 + B * 0.7)", {})
+  wire(h, amp, 0)
+  wire(ac, amp, 1)
+  let d = node(m, "d", "DRIVE", {}, {}, {drive: "DRIVE"})
+  dialed(d, "drive", 1.6, "x", 0.5, 12)
+  wire(two(m, "vca", "MULT", f.out, amp), d, 0)
+  let o = level(m, "out", d, "OUT", 0.8)
+  return {voct: jack(v, 0), gate: jack(g, 0), accent: jack(ac, 0), cutoff: f.cv, out: jack(o, 0)}
+end
+
+# @module EURO POLY SUB
+# Two oscillators, each with two more a whole number of times slower under it, so every chord is a set of undertones;
+# and two rows of four steps, moved on by four counters that divide one clock by different numbers. SUB: the divisor,
+# 1 to 16. EVERY 1 and EVERY 2 move the first row, 3 and 4 the second.
+def polysub(r, name)
+  let m = unit(r, name, "VOICE", 35, 260, 200, "#22304a")
+  let hz = pitched(m, 1, 5)
+  let c = clockin(m, 0.25)
+  let fires = []
+  for k in range(4)
+    let n = str(k + 1)
+    let s = node(m, "k" + n, "STEPS", {}, {}, {stages: "EVERY " + n})
+    dialed(s, "stages", [3, 4, 5, 7][k], "", 1, 16)
+    design.dial id=s name="stages" unit="" low=1 high=16 whole=true
+    set(s, "hz", 0)
+    wire(c, s, 1)
+    let g = node(m, "kg" + n, "STAGE", {}, {}, {})
+    set(g, "stage", 1)
+    wire(s, g, 0)
+    fires = fires + [g]
+  end
+  let sum = ""
+  let any = []
+  let j = {clock: jack(c, 0)}
+  for p in range(2)
+    let n = str(p + 1)
+    let f = two(m, "or" + n, "OR", fires[p * 2], fires[p * 2 + 1])
+    any = any + [f]
+    let s = node(m, "q" + n, "STEPS", {}, {}, {})
+    set(s, "stages", 4)
+    set(s, "hz", 0)
+    wire(f, s, 1)
+    let kn = {}
+    for i in range(4)
+      kn["v" + str(i + 1)] = ["A ", "B "][p] + str(i + 1)
+    end
+    let row = node(m, "row" + n, "ROW", {}, {v: "SEQ " + n}, kn)
+    set(row, "stages", 4)
+    for i in range(4)
+      dialed(row, "v" + str(i + 1), [[0, 0.25, 0.4167, 0.5833], [0, 0.5833, 0.25, 0.8333]][p][i], "st", -24, 24)
+      design.dial id=row name=("v" + str(i + 1)) unit="st" low=-24 high=24 kind="slider"
+    end
+    wire(s, row, 0)
+    let t = pot(m, "tu" + n, "OSC " + n, [1, 1.5][p], "x", 0.25, 4)
+    let base = two(m, "b" + n, "Cx", two(m, "bt" + n, "Cx", hz, t), octaves(m, "u" + n, row))
+    for i in range(3)
+      let q = n + str(i)
+      let osc = node(m, "o" + q, "VCO", {}, {}, {})
+      let lv = 0.3
+      if i == 0
+        wire(base, osc, 0)
+      else
+        let dv = pot(m, "d" + q, "SUB " + str(p * 2 + i), [[2, 3], [4, 5]][p][i - 1], "", 1, 16)
+        design.dial id=dv name="v" unit="" low=1 high=16 whole=true
+        wire(two(m, "h" + q, "C/", base, dv), osc, 0)
+        lv = 0.24
+      end
+      let g = node(m, "g" + q, "GAIN", {}, {}, {})
+      set(g, "amt", lv)
+      wire(osc, g, 0)
+      if sum == ""
+        sum = g
+      else
+        sum = two(m, "t" + q, "ADD", sum, g)
+      end
+    end
+    j["seq" + n] = jack(row, 0)
+  end
+  let fire = node(m, "fire", "OR", {}, {out: "TRIG"}, {})
+  wire(any[0], fire, 0)
+  wire(any[1], fire, 1)
+  let fe = fallen(m, "fe", fire, "VCF DECAY", 320)
+  let ae = fallen(m, "ae", fire, "VCA DECAY", 520)
+  let f = filtered(m, sum, fe, 3, 2.5, "LADDER", 0.35, 1.3)
+  let o = level(m, "out", two(m, "vca", "MULT", f.out, ae), "OUT", 0.9)
+  j.cutoff = f.cv
+  j.trig = jack(fire, 0)
+  j.out = jack(o, 0)
+  return j
+end
+
+# @module EURO DRUM88
+# Two oscillators whose pitch falls with the blow, one bending the other, noise, the ladder, and eight steps of pitch and
+# strength on the song's beat. TRIG plays it by hand in place of the steps.
+def drum88(r, name)
+  let m = unit(r, name, "VOICE", 35, 210, 170, "#1a1c20")
+  let c = clockin(m, 0.25)
+  let s = node(m, "seq", "STEPS", {}, {}, {})
+  set(s, "stages", 8)
+  set(s, "hz", 0)
+  wire(c, s, 1)
+  let kp = {}
+  let kv = {}
+  for i in range(8)
+    kp["v" + str(i + 1)] = "PITCH " + str(i + 1)
+    kv["v" + str(i + 1)] = "VEL " + str(i + 1)
+  end
+  let pit = node(m, "pit", "ROW", {}, {v: "PITCH"}, kp)
+  let vel = node(m, "vel", "ROW", {}, {v: "VEL"}, kv)
+  for i in range(8)
+    let v = "v" + str(i + 1)
+    dialed(pit, v, [0, 0, 0.5833, 0, -0.1667, 0, 0.8333, 0.25][i], "st", -24, 24)
+    design.dial id=pit name=v unit="st" low=-24 high=24 kind="slider"
+    dialed(vel, v, [1, 0.3, 0.7, 0, 0.9, 0.35, 0.8, 0.5][i], "%", 0, 100)
+    design.dial id=vel name=v unit="%" low=0 high=100 kind="slider"
+  end
+  wire(s, pit, 0)
+  wire(s, vel, 0)
+  let g = node(m, "trig", "GAIN", {in: "TRIG"}, {}, {})
+  wire(c, g, 0)
+  let pe = fallen(m, "pe", g, "VCO DECAY", 90)
+  let ae = fallen(m, "ae", g, "VCA DECAY", 220)
+  let fe = fallen(m, "fe", g, "VCF DECAY", 160)
+  let oscs = []
+  for k in [0, 1]
+    let n = str(k + 1)
+    let h = node(m, "hz" + n, "HERTZ", {}, {}, {hz: "VCO " + n})
+    dialed(h, "hz", [96, 184][k], "Hz", 20, 2000)
+    let ea = node(m, "e" + n, "GAIN", {}, {}, {amt: "BEND " + n})
+    dialed(ea, "amt", [2, 1][k], "oct", -4, 4)
+    wire(pe, ea, 0)
+    let o = node(m, "o" + n, "VCO", {}, {tri: "VCO " + n}, {})
+    wire(h, o, 0)
+    wire(two(m, "p" + n, "ADD", pit, ea), o, 1)
+    oscs = oscs + [o]
+  end
+  let fm = node(m, "fm", "GAIN", {}, {}, {amt: "FM"})
+  dialed(fm, "amt", 0.6, "%", 0, 400)
+  design.wire from=oscs[0] out=2 to=fm in=0
+  wire(fm, oscs[1], 2)
+  let a = node(m, "a", "ADD", {}, {}, {})
+  design.wire from=oscs[0] out=2 to=a in=0
+  design.wire from=oscs[1] out=2 to=a in=1
+  let n = node(m, "n", "NOISE", {}, {}, {})
+  let ng = node(m, "ng", "GAIN", {}, {}, {amt: "NOISE"})
+  dialed(ng, "amt", 0.35, "%", 0, 100)
+  wire(n, ng, 0)
+  let fh = node(m, "fh", "HERTZ", {}, {}, {hz: "CUTOFF"})
+  dialed(fh, "hz", 700, "Hz", 40, 12000)
+  let fea = node(m, "fea", "GAIN", {}, {}, {amt: "ENV AMT"})
+  dialed(fea, "amt", 3, "oct", -6, 6)
+  wire(fe, fea, 0)
+  let fc = node(m, "fc", "CONTROL", {}, {}, {})
+  wire(fea, fc, 0)
+  let f = node(m, "vcf", "LADDER", {}, {}, {res: "RES"})
+  dialed(f, "res", 0.4, "%", 0, 110)
+  set(f, "drive", 1.6)
+  wire(two(m, "mx", "ADD", a, ng), f, 0)
+  wire(two(m, "fz", "Cx", fh, octaves(m, "fup", fc)), f, 1)
+  let am = two(m, "am", "MULT", ae, vel)
+  let o = level(m, "out", two(m, "vca", "MULT", f, am), "OUT", 0.9)
+  return {clock: jack(c, 0), trig: jack(g, 0), pitch: jack(pit, 0), vel: jack(vel, 0), out: jack(o, 0)}
+end
+
+# @module EURO KICK
+# A sine that falls to TUNE as fast as BEND lets it, with a click. TUNE is in Hz, whatever the key.
+def kick(r, name)
+  let m = unit(r, name, "VOICE", 25, 50, 40, "#1d2126")
+  let g = gatein(m, "trig", "TRIG")
+  let h = node(m, "hz", "HERTZ", {}, {}, {hz: "TUNE"})
+  dialed(h, "hz", 52, "Hz", 25, 200)
+  let pe = fallen(m, "pe", g, "BEND", 70)
+  let ae = fallen(m, "ae", g, "DECAY", 420)
+  let p = formula(m, "p", "A * A * 2.4", {})
+  wire(pe, p, 0)
+  let o = node(m, "o", "VCO", {}, {}, {})
+  wire(h, o, 0)
+  wire(p, o, 1)
+  let s = node(m, "s", "DRIVE", {}, {}, {drive: "DRIVE"})
+  dialed(s, "drive", 1.8, "x", 0.5, 12)
+  design.wire from=o out=2 to=s in=0
+  let ck = node(m, "ck", "FUNC", {}, {}, {})
+  set(ck, "rise", 0.0002)
+  set(ck, "fall", 0.003)
+  wire(g, ck, 0)
+  let cg = node(m, "cg", "GAIN", {}, {}, {amt: "CLICK"})
+  dialed(cg, "amt", 0.3, "%", 0, 100)
+  wire(ck, cg, 0)
+  let o2 = level(m, "out", two(m, "sum", "ADD", two(m, "vca", "MULT", s, ae), cg), "OUT", 1)
+  return {trig: jack(g, 0), out: jack(o2, 0)}
+end
+
+# @module EURO SNARE
+# Two tones for the drum and a burst of noise for the wires; SNAP is how much of the second.
+def snare(r, name)
+  let m = unit(r, name, "VOICE", 25, 50, 40, "#1d2126")
+  let g = gatein(m, "trig", "TRIG")
+  let ts = fallen(m, "te", g, "BODY", 120)
+  let ns = fallen(m, "ne", g, "WIRES", 180)
+  let h = node(m, "hz", "HERTZ", {}, {}, {hz: "TUNE"})
+  dialed(h, "hz", 185, "Hz", 80, 500)
+  let a = node(m, "a", "VCO", {}, {}, {})
+  let b = node(m, "b", "VCO", {}, {}, {})
+  let up = node(m, "up", "Cx", {}, {}, {})
+  set(up, "b", 1.78)
+  wire(h, a, 0)
+  wire(h, up, 0)
+  wire(up, b, 0)
+  let mx = node(m, "mx", "MIX", {}, {}, {})
+  design.wire from=a out=2 to=mx in=0
+  design.wire from=b out=2 to=mx in=1
+  let n = node(m, "n", "NOISE", {}, {}, {})
+  let hh = node(m, "hh", "HERTZ", {}, {}, {})
+  set(hh, "hz", 1400)
+  let hp = node(m, "hp", "HIGHPASS", {}, {}, {})
+  wire(n, hp, 0)
+  wire(hh, hp, 1)
+  let s = node(m, "s", "MIX", {}, {}, {x: "SNAP"})
+  dialed(s, "x", 0.5, "%", 0, 100)
+  wire(two(m, "va", "MULT", mx, ts), s, 0)
+  wire(two(m, "vb", "MULT", hp, ns), s, 1)
+  let o = level(m, "out", s, "OUT", 1)
+  return {trig: jack(g, 0), out: jack(o, 0)}
+end
+
+# @module EURO HATS
+# Four square waves out of tune with each other and noise, above TONE. SHUT is short, OPEN long; a shut hat cuts an
+# open one.
+def hats(r, name)
+  let m = unit(r, name, "VOICE", 25, 50, 40, "#1d2126")
+  let g = gatein(m, "shut", "SHUT")
+  let op = node(m, "open", "GAIN", {in: "OPEN"}, {}, {})
+  let se = fallen(m, "se", g, "SHUT", 45)
+  let oe = fallen(m, "oe", op, "OPEN", 320)
+  let cut = formula(m, "cut", "A * (1 - B)", {})
+  wire(oe, cut, 0)
+  wire(se, cut, 1)
+  let e = two(m, "e", "ADD", se, cut)
+  let sum = node(m, "n", "NOISE", {}, {}, {})
+  for q in [205, 369, 540, 800] as k
+    let h = node(m, "h" + str(k), "HERTZ", {}, {}, {})
+    set(h, "hz", q * 1.6)
+    let o = node(m, "o" + str(k), "VCO", {}, {}, {})
+    wire(h, o, 0)
+    let t = node(m, "t" + str(k), "ADD", {}, {}, {})
+    wire(sum, t, 0)
+    design.wire from=o out=1 to=t in=1
+    sum = t
+  end
+  let hz = node(m, "hz", "HERTZ", {}, {}, {hz: "TONE"})
+  dialed(hz, "hz", 7000, "Hz", 2000, 14000)
+  let f = node(m, "f", "HIGHPASS", {}, {}, {})
+  let f2 = node(m, "f2", "HIGHPASS", {}, {}, {})
+  wire(sum, f, 0)
+  wire(hz, f, 1)
+  wire(f, f2, 0)
+  wire(hz, f2, 1)
+  let o = level(m, "out", two(m, "vca", "MULT", f2, e), "OUT", 0.7)
+  return {shut: jack(g, 0), open: jack(op, 0), out: jack(o, 0)}
+end

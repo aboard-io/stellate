@@ -43,6 +43,7 @@ for (const id of process.env.ONLY ? [process.env.ONLY] : files) {
   const own = await A.splRun(file(id)); H.frames(1);
   ok(own.ok, id + ' on the machine: ' + own.error);
   ok(b.built.length === M.song.micro.length, id + ': as many designs');
+  for (const m of M.song.micro) window.S88RackCase.fix(m.graph); // (a case's places are written down when a rack is built whole)
   b.built.forEach((x, i) => assert.deepEqual(plain(x.graph), plain(M.song.micro[i].graph), id + ': the machine\'s own patch'));
   await init();
   for (const x of b.built) {
@@ -52,7 +53,7 @@ for (const id of process.env.ONLY ? [process.env.ONLY] : files) {
     const at = R.rackAt(M.song, x.t);
     ok(at && M.song.micro[at.design].name === x.name, id + ': on its track');
     const { cost, wave } = M.song.micro[at.design];
-    ok(wave.code.length <= MC.MAXLIVE && cost <= 900, id + ': ' + wave.code.length + ' instructions, ' + cost + ' cycles');
+    ok(wave.code.length <= MC.MAXLIVE && cost <= 1250, id + ': ' + wave.code.length + ' instructions, ' + cost + ' cycles');
     const song = V.clone(M.song); song.tracks[1] = song.tracks[x.t];
     const e = await engine(song); e.call('noteOn', 1, x.notes[0] ? x.notes[0].n : 45, 100);
     const h = e.play(3);

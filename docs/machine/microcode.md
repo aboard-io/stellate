@@ -185,7 +185,7 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 | BSH | 6 | sample and hold |
 | BQUANT | 8 | to the nearest note of a scale |
 | BSTEP | 10 | a sequencer of up to 16 stages: which stage it is on, and how far through it. A pulse moves it on, a reset sends it to the first, and a stage switched out is skipped |
-| BPICK | 3 | a value for each stage of a BSTEP, stepped or gliding; or a gate on one stage; or a clock |
+| BPICK | 3 | a value for each stage of a BSTEP, stepped or gliding; or a gate on one stage; or a switch a stage; or a clock |
 
 **Filters.**
 
@@ -271,9 +271,9 @@ The nodes are `S88Micro.NODES` in `ui/os/core/micro.js`, each with its sockets, 
 | FILTER | LOWPASS, HIGHPASS, ALLPASS, BANDPASS, BUTTER, ELLIPTIC, XOVER, LADDER, SVF, DIODE, COMB, LPG |
 | TIME | DELAY, Z1, TAPE, CLOCK, FEEDBACK |
 | SOURCE | LFO, NOISE, KEY, VCO, FUNC, STEPS, DRIFT, RAMP |
-| SHAPE | DRIVE, SATURATE, CLIP, SINE, RECTIFY, FOLLOW, SMOOTH, FOLD, SH, SLEW, QUANT, TABLE |
+| SHAPE | DRIVE, SATURATE, CLIP, SINE, RECTIFY, FLOOR, FOLLOW, SMOOTH, FOLD, SH, SLEW, QUANT, TABLE |
 | SPACE | ENCODE, ROTATE, DECODE |
-| LOGIC | STAGE, AND, OR, GREATER |
+| LOGIC | STAGE, GATES, AND, OR, GREATER |
 | SPECTRAL | FFT, IFFT, FREEZE, BLUR, SHIFT, MORPH, KEEP, ROBOT, VOCODE, BINS, CURVE, CONV |
 | RATE | UP, DOWN |
 | BANK | BANK, ENVS, TIMES, TURN, SUM, SPREAD, BAND |

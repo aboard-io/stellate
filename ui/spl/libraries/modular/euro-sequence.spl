@@ -1,0 +1,212 @@
+# EURORACK modules: clocks and sequencers. A library (use "euro-systems" brings them all). A clock here is a gate; every
+# CLOCK input runs on the song's beat, one gate each BEATS, until a cord takes its place.
+use "euro"
+
+# @module EURO CLOCK
+# The song's beat as gates: BEATS is the length of one (a quarter: sixteenths). Half as fast, a quarter, an eighth.
+def clocks(r, name)
+  let m = unit(r, name, "SEQUENCE", 22, 40, 5, "#1d2126")
+  let g = node(m, "beat", "CLOCK", {}, {}, {beats: "BEATS"})
+  dialed(g, "beats", 0.25, "beat", 0.125, 4)
+  let half = node(m, "half", "NUMBER", {}, {}, {})
+  set(half, "v", 0.5)
+  let c = node(m, "x1", "GREATER", {}, {out: "CLOCK"}, {})
+  wire(half, c, 0)
+  wire(g, c, 1)
+  let j = {clock: jack(c, 0)}
+  for q in [2, 4, 8]
+    let s = node(m, "s" + str(q), "STEPS", {}, {}, {})
+    dialed(s, "stages", q, "", 1, 16)
+    set(s, "hz", 0)
+    let o = node(m, "o" + str(q), "STAGE", {}, {out: "DIV " + str(q)}, {})
+    set(o, "stage", 1)
+    wire(c, s, 1)
+    wire(s, o, 0)
+    j["div" + str(q)] = jack(o, 0)
+  end
+  return j
+end
+
+# @module EURO SEQUENCER
+# Eight steps: a pitch and a switch each. CV is the step's pitch, GLIDE the same sloping to the next, GATE on while a
+# step that is switched on starts. STEPS is how many it plays.
+def sequencer8(r, name)
+  let m = unit(r, name, "SEQUENCE", 30, 80, 20, "")
+  let c = clockin(m, 0.25)
+  let rs = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
+  let s = node(m, "seq", "STEPS", {}, {}, {stages: "STEPS"})
+  dialed(s, "stages", 8, "", 1, 8)
+  design.dial id=s name="stages" unit="" low=1 high=8 whole=true
+  set(s, "hz", 0)
+  wire(c, s, 1)
+  wire(rs, s, 2)
+  let cv = {}
+  let on = {}
+  for k in range(8)
+    cv["v" + str(k + 1)] = "CV " + str(k + 1)
+    on["v" + str(k + 1)] = "ON " + str(k + 1)
+  end
+  let row = node(m, "cv", "ROW", {}, {v: "CV", glide: "GLIDE"}, cv)
+  let sw = node(m, "on", "GATES", {}, {}, on)
+  for k in range(8)
+    let v = "v" + str(k + 1)
+    design.dial id=row name=v unit="st" low=-24 high=24 kind="slider"
+    set(sw, v, 1)
+    design.dial id=sw name=v unit="switch"
+  end
+  wire(s, row, 0)
+  wire(s, sw, 0)
+  let g = node(m, "gate", "AND", {}, {out: "GATE"}, {})
+  wire(c, g, 0)
+  wire(sw, g, 1)
+  return {clock: jack(c, 0), reset: jack(rs, 0), cv: jack(row, 0), glide: jack(row, 1), gate: jack(g, 0)}
+end
+
+# The steps of the sequencer NAME: VALUES in semitones, a "-" for a step that is off. As many steps as there are
+def notes(name, values)
+  for v in values as k
+    if str(v) == "-"
+      turn(name, "on", "v" + str(k + 1), 0)
+    else
+      turn(name, "cv", "v" + str(k + 1), v / 12)
+    end
+  end
+  turn(name, "seq", "stages", len(values))
+end
+
+# rows of switches on one clock
+def buttons(m, rows, steps)
+  let c = clockin(m, 0.25)
+  let rs = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
+  let s = node(m, "seq", "STEPS", {}, {}, {})
+  set(s, "stages", steps)
+  set(s, "hz", 0)
+  wire(c, s, 1)
+  wire(rs, s, 2)
+  let j = {clock: jack(c, 0), reset: jack(rs, 0)}
+  for l in rows
+    let k = {}
+    for i in range(steps)
+      k["v" + str(i + 1)] = l + " " + str(i + 1)
+    end
+    let row = node(m, lower(l), "GATES", {}, {}, k)
+    for i in range(steps)
+      design.dial id=row name=("v" + str(i + 1)) unit="switch"
+    end
+    wire(s, row, 0)
+    let g = node(m, lower(l) + "g", "AND", {}, {out: l}, {})
+    wire(c, g, 0)
+    wire(row, g, 1)
+    j[lower(l)] = jack(g, 0)
+  end
+  return j
+end
+
+# @module EURO TRIGGERS
+# Four rows of eight switches, a gate from each.
+def triggers8(r, name)
+  return buttons(unit(r, name, "SEQUENCE", 30, 60, 10, "#1d2126"), ["A", "B", "C", "D"], 8)
+end
+
+# @module EURO BIG TRIGGERS
+# Three rows of sixteen switches, a bar of sixteenths: a drum machine's buttons.
+def triggers16(r, name)
+  return buttons(unit(r, name, "SEQUENCE", 30, 90, 10, "#1d2126"), ["A", "B", "C"], 16)
+end
+
+# The switches of row L ("a" to "d") of the module NAME: a text of x and anything else
+def beats(name, l, text)
+  for i in range(len(text))
+    if slice(text, i, i + 1) == "x"
+      turn(name, l, "v" + str(i + 1), 1)
+    else
+      turn(name, l, "v" + str(i + 1), 0)
+    end
+  end
+end
+
+# @module EURO SPREAD BEATS
+# HITS gates spread as evenly as they can be over STEPS steps, from three in eight to seven in sixteen. TURN starts the
+# pattern later. REST is every step that has no hit.
+def spreadbeats(r, name)
+  let m = unit(r, name, "SEQUENCE", 25, 50, 5, "#f0c33c")
+  let c = clockin(m, 0.25)
+  let rs = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
+  let s = node(m, "seq", "STEPS", {}, {}, {stages: "STEPS"})
+  dialed(s, "stages", 8, "", 1, 16)
+  design.dial id=s name="stages" unit="" low=1 high=16 whole=true
+  set(s, "hz", 0)
+  wire(c, s, 1)
+  wire(rs, s, 2)
+  let hits = pot(m, "hits", "HITS", 3, "", 0, 16)
+  design.dial id=hits name="v" unit="" low=0 high=16 whole=true
+  let of = pot(m, "of", "OF", 8, "", 1, 16)
+  design.dial id=of name="v" unit="" low=1 high=16 whole=true
+  let tn = pot(m, "turn", "TURN", 0, "", 0, 15)
+  design.dial id=tn name="v" unit="" low=0 high=15 whole=true
+  # the step's number, a quarter of it: a row of knobs goes no further than 5
+  let row = node(m, "row", "ROW", {}, {}, {})
+  set(row, "stages", 16)
+  for i in range(16)
+    set(row, "v" + str(i + 1), i / 4)
+  end
+  wire(s, row, 0)
+  let part = two(m, "part", "C/", hits, of)
+  let at = formula(m, "at", "A * 4 + B", {})
+  wire(row, at, 0)
+  wire(tn, at, 1)
+  let ph = formula(m, "ph", "A * B + 0.001", {})
+  wire(at, ph, 0)
+  wire(part, ph, 1)
+  # what is left of it past the whole
+  let u = formula(m, "u", "A - floor(A)", {})
+  wire(ph, u, 0)
+  let hit = two(m, "hit", "GREATER", part, u)
+  let g = node(m, "g", "AND", {}, {out: "HITS"}, {})
+  let no = formula(m, "no", "A * (1 - B)", {out: "REST"})
+  wire(c, g, 0)
+  wire(hit, g, 1)
+  wire(c, no, 0)
+  wire(hit, no, 1)
+  return {clock: jack(c, 0), reset: jack(rs, 0), hits: jack(g, 0), rest: jack(no, 0)}
+end
+
+# @module EURO SWITCH
+# Four in, one out: each CLOCK moves on to the next. STEPS is how many it goes through.
+def switch4(r, name)
+  let m = unit(r, name, "SEQUENCE", 22, 30, 20, "")
+  let c = clockin(m, 1)
+  let s = node(m, "seq", "STEPS", {}, {}, {stages: "STEPS"})
+  design.dial id=s name="stages" unit="" low=1 high=4 whole=true
+  set(s, "stages", 4)
+  set(s, "hz", 0)
+  wire(c, s, 1)
+  let j = {clock: jack(c, 0)}
+  let sum = ""
+  for k in range(4)
+    let n = str(k + 1)
+    let g = node(m, "g" + n, "STAGE", {}, {}, {})
+    set(g, "stage", k + 1)
+    wire(s, g, 0)
+    let soft = node(m, "f" + n, "SMOOTH", {}, {}, {})
+    set(soft, "ms", 0.5)
+    wire(g, soft, 0)
+    let x = node(m, "x" + n, "MULT", {a: "IN " + n}, {}, {})
+    wire(soft, x, 1)
+    j["in" + n] = jack(x, 0)
+    if k == 0
+      sum = x
+    else
+      let outs = {}
+      if k == 3
+        outs = {out: "OUT"}
+      end
+      let t = node(m, "t" + n, "ADD", {}, outs, {})
+      wire(sum, t, 0)
+      wire(x, t, 1)
+      sum = t
+    end
+  end
+  j.out = jack(sum, 0)
+  return j
+end

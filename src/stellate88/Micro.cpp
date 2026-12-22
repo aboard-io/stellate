@@ -253,7 +253,7 @@ bool verify(Prog& p, int capacity) {
         if (o.since > p.version) return fail(at + "AN INSTRUCTION OF A LATER MICROCODE");
         if (o.immMax > 0 && !(in.imm >= 0 && in.imm <= double(o.immMax) && in.imm == std::floor(in.imm))) return fail(at + "A CONSTANT OUT OF RANGE");
         if (o.span > 0 && in.b + spanOf(in) > nk) return fail(at + "AN OPERAND OUT OF RANGE");
-        if (in.op == BPICK && in.imm > 48) return fail(at + "A CONSTANT OUT OF RANGE");
+        if (in.op == BPICK && in.imm > 49) return fail(at + "A CONSTANT OUT OF RANGE");
         const bool inside = rate >= 0;
         if (in.op == SAMPLE) { // (spec 74: inside an UP, a sample of its rate at a time)
             if (region >= 0) return fail(at + "A SAMPLE REGION INSIDE A SAMPLE REGION");
@@ -1318,7 +1318,8 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             const int q = int(im), n = (q & 15) + 1;
             for (int i = 0; i < m; ++i) {
                 const double x = a[i], fl = std::floor(x);
-                if (q >= 48) { d[i] = x - fl < 0.5 ? 1 : 0; continue; }
+                if (q == 49) { d[i] = fl >= 0 && fl < 16 ? (int(k[0]) >> int(fl)) & 1 : 0; continue; } // (a switch a stage, 16 in one number)
+                if (q == 48) { d[i] = x - fl < 0.5 ? 1 : 0; continue; }
                 if (q >= 32) { d[i] = fl == q - 32 ? 1 : 0; continue; }
                 const int s = !(fl > 0) ? 0 : fl > n - 1 ? n - 1 : int(fl);
                 d[i] = q < 16 ? k[s] : k[s] + (k[s + 1 < n ? s + 1 : 0] - k[s]) * (x - fl);

@@ -603,7 +603,7 @@ function renderLabPreviewHtml(item) {
   const id = item ? item.id : 'lab';
   const tags = [chipHtml('TYPE', (item && item.badge) || 'LAB', 't-amber')];
   if (id === 'eurorack') {
-    tags.push(chipHtml('MODS', '6 RACKS', 't-red'), chipHtml('PATCH', 'VIRTUAL BAY', 't-cyan'));
+    tags.push(chipHtml('MODULES', '50', 't-red'), chipHtml('PATCHES', '11', 't-cyan'));
   } else if (id === 'components') {
     tags.push(chipHtml('UI', '7 PRIMS', 't-blue'), chipHtml('ICONS', '32', 't-green'));
   } else {

@@ -1,145 +1,61 @@
-// Pure Node unit tests for STELLATE RACK (ui/eurorack-dsp.js)
-//   node tests/eurorack.test.mjs
+// A Eurorack case (ui/os/core/rack-case.js, docs/EURORACK.md): modules stood in rows of HP, what each row holds, a case kept
+// through its script, a preset and an undo, a module of one's own, every module built and compiled, every patch heard.
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
+import test from 'node:test';
+import { readFileSync, readdirSync } from 'node:fs';
+import { A, Doc, Hosts, M, MC, R, SR, clone, engine, file, init, lib, peak, pitchOf, rms, root } from './hosts-kit.mjs';
+const K = window.S88RackCase, data = JSON.parse(readFileSync(new URL('ui/spl/racks.json', root))), euro = data.modules.filter(m => m.lib.startsWith('euro-')), def = t => euro.find(m => m.title === 'EURO ' + t);
+const blank = async (rows = 2, hp = 84) => (await R.run(`use "euro"\nlet r = eurorack("T", ${rows}, ${hp})`, { lib })).built[0].graph;
+const built = async id => { const b = await R.run(file(id), { lib }); assert(b.ok, id + ' line ' + b.line + ': ' + b.error); return b.built[0]; };
+const at = g => Object.fromEntries(K.places(g).list.map(m => [m.name, [m.row, m.x]]));
 
-const src = fs.readFileSync(new URL('../ui/eurorack-dsp.js', import.meta.url), 'utf8');
-const ctx = vm.createContext({ window: {}, globalThis: {} });
-vm.runInContext(src, ctx);
-const ER = ctx.window.S88EurorackDsp;
-assert.ok(ER, 'S88EurorackDsp exported');
-
-// 1. Default Berlin Trilogy rig contains Master + DFAM + Subharmonicon + Mother-32
-const rig = ER.createRigFromPreset('berlin');
-assert.deepEqual([...rig.modules.map(m => m.type)], ['master', 'dfam', 'subh', 'm32']);
-assert.equal(rig.cables.length, 6);
-assert.equal(rig.bpm, 124);
-
-// 2. All 6 module specs have distinct flat colorways and typed jacks
-const bgs = new Set(Object.values(ER.MODULE_SPECS).map(s => s.colorway.bg));
-assert.equal(bgs.size, 6, 'all 6 modules should have distinct faceplate colors');
-for (const spec of Object.values(ER.MODULE_SPECS)) {
-  assert.ok(spec.jacks.length >= 9, spec.type + ' should have >= 9 jacks');
-  for (const j of spec.jacks) {
-    assert.ok(j.dir === 'in' || j.dir === 'out');
-    assert.ok(['cv', 'trig', 'audio'].includes(j.sig));
+test('every module makes a panel of whole HP, says what it takes, and each of its outputs compiles', async () => {
+  const g0 = await blank(3, 104);
+  for (const d of euro) {
+    const r = await R.addModule(g0, d, 0, lib); assert(r.ok, d.title + ': ' + r.error);
+    const p = K.places(r.graph).list[0], m = K.faces(r.graph).modules[0], look = K.panel(m, k => R.dial(k, r.graph.nodes.find(n => n.id === k.node).type, m.name));
+    assert(p.hp >= 4 && p.hp <= 42 && Math.abs(look.w - p.hp * K.HP) < 0.01, d.title + ' ' + p.hp + ' HP'); assert(p.depth >= 20 && p.plus > 0 && p.group && d.about.length > 20, d.title);
+    for (const c of look.cells) assert(c.x >= -1 && c.x + c.w <= look.w + 1 && c.y + c.h <= K.BODY + 1, d.title + ' ' + c.part.name + ' is on its panel');
+    assert(m.jacks.length + m.knobs.length === look.cells.length + look.tables.reduce((n, t) => n + t.rows.reduce((q, w) => q + w.cells.filter(Boolean).length, 0), 0), d.title + ' shows all its parts');
+    for (const j of m.jacks.filter(q => q.dir === 'out')) { const g = clone(r.graph); R.wire(g, MC.NODES, { from: j.node, out: j.port, to: 'out', in: 0 }); const e = R.entry(g, 'T'); assert(!e.error, d.title + ' ' + j.name + ': ' + e.error); }
   }
-}
-
-// 3. All 5 factory presets instantiate cleanly with valid cables
-assert.equal(ER.PRESET_RIGS.length, 5);
-for (const pr of ER.PRESET_RIGS) {
-  const r = ER.createRigFromPreset(pr.id);
-  assert.ok(r.modules.length >= 3, pr.id + ' has >= 3 modules');
-  assert.equal(r.cables.length, pr.cables.length, pr.id + ' cables all valid');
-}
-
-// 4. Add, reorder, and remove ACID BOX & BOOM BOX (master pinned at index 0)
-const m303 = ER.addModule(rig, 'acid303');
-const m808 = ER.addModule(rig, 'tr808');
-assert.equal(rig.modules.at(-2).type, 'acid303');
-assert.equal(rig.modules.at(-1).type, 'tr808');
-assert.ok(ER.moveModule(rig, m808.id, -1));
-assert.equal(rig.modules.at(-2).type, 'tr808');
-assert.equal(ER.moveModule(rig, rig.modules[0].id, 1), false, 'master cannot be moved');
-assert.equal(ER.removeModule(rig, rig.modules[0].id), false, 'master cannot be removed');
-assert.ok(ER.removeModule(rig, m303.id));
-assert.ok(!rig.cables.some(c => c.fromMod === m303.id || c.toMod === m303.id), 'removing module clears its cables');
-
-// 5. Cable validation: auto-normalizes IN->OUT, rejects OUT->OUT and IN->IN
-const bad1 = ER.addCable(rig, 'df1', 'audio_out', 'sb1', 'audio_out');
-assert.equal(bad1.ok, false);
-const bad2 = ER.addCable(rig, 'df1', 'vco1_cv', 'sb1', 'vcf_in');
-assert.equal(bad2.ok, false);
-const rev = ER.addCable(rig, 'df1', 'pitch_in', 'sb1', 'seq1_out');
-assert.equal(rev.ok, true, 'auto-normalizes IN->OUT');
-assert.equal(rev.cable.fromMod, 'sb1');
-assert.equal(rev.cable.toMod, 'df1');
-assert.ok(ER.removeCable(rig, rev.cable.id));
-
-// 6. Subharmonicon polyrhythm & Just Intonation math
-const sb = rig.modules.find(m => m.type === 'subh');
-const p0 = ER.stepPolyrhythm(sb, 0);
-assert.deepEqual([...p0.fired], [true, true, true, true]);
-assert.equal(p0.s1Trig, true);
-assert.equal(p0.s2Trig, true);
-const p3 = ER.stepPolyrhythm(sb, 3);
-assert.equal(p3.fired[0], true); // ÷3
-assert.equal(p3.fired[1], false); // ÷4
-const base = 130.81;
-const fifth = ER.quantizeSubFreq(base * 1.498, 2, base); // Just Maj snaps to exact 3/2
-assert.ok(Math.abs(fifth / base - 1.5) < 1e-6, 'Just Maj fifth should be exact 3/2: ' + fifth / base);
-const twelveEt = ER.quantizeSubFreq(442, 1, 440);
-assert.ok(Math.abs(twelveEt - 440) < 1e-6, '12-ET snaps 442 to 440');
-
-// 7. Cross-module CV / Clock / Trigger evaluation
-const rInit = ER.createRigFromPreset('berlin');
-const tick0 = ER.evaluateRackTick(rInit, 0);
-const tick1 = ER.evaluateRackTick(rInit, 1);
-assert.equal(tick0.signals['mst:div2_out'], 1);
-assert.equal(tick1.signals['mst:div2_out'], 0);
-assert.ok(tick0.triggers.some(t => t.type === 'dfam'), 'DFAM fires on even div/2 tick');
-assert.ok(!tick1.triggers.some(t => t.type === 'dfam'), 'DFAM holds on odd tick when clocked by DIV /2');
-assert.ok(tick0.triggers.some(t => t.type === 'subh'), 'POLY-SUB fires on tick 0');
-assert.ok(tick0.triggers.some(t => t.type === 'm32'), 'MONO-32 fires on step 0');
-
-// 8. Adaptive Hardware Controls Library (ui/hw-controls.js)
-const hwSrc = fs.readFileSync(new URL('../ui/hw-controls.js', import.meta.url), 'utf8');
-vm.runInContext(hwSrc, ctx);
-const HW = ctx.window.S88HwControls;
-assert.ok(HW, 'S88HwControls exported');
-assert.equal(Object.keys(HW.SKINS).length, 6, 'all 6 modular device skins defined');
-assert.equal(HW.knobAngleFor(0, 0, 100), -135);
-assert.equal(HW.knobAngleFor(50, 0, 100), 0);
-assert.equal(HW.knobAngleFor(100, 0, 100), 135);
-assert.ok(HW.arcPathFor(27, 27, 23, -135, 45).includes('A23,23'));
-for (const sk of Object.values(HW.SKINS)) {
-  const kHtml = HW.renderKnobHtml({ skin: sk.id, size: 'md', label: 'CUT', min: 0, max: 100, value: 60, valueText: '60%' });
-  assert.ok(kHtml.includes('hw-skin-' + sk.id) && kHtml.includes('hw-knob-rotor'), sk.id + ' knob SVG');
-  const tHtml = HW.renderToggleHtml({ skin: sk.id, label: 'WAVE', on: true, offLabel: 'TRI', onLabel: 'SQR' });
-  assert.ok(tHtml.includes('hw-tog-' + sk.toggleStyle), sk.id + ' toggle SVG');
-  const jHtml = HW.renderJackHtml({ skin: sk.id, sig: 'audio', patched: true });
-  assert.ok(jHtml.includes('polygon'), sk.id + ' hex-nut jack SVG');
-  // Multi-option spinners: <=4 lights up active option LED, >4 shows changing label readout
-  const spLed = HW.renderSpinnerHtml({ skin: sk.id, label: 'FILTER', options: ['LP', 'BP', 'HP'], index: 1 });
-  assert.ok(spLed.includes('hw-spin-leds'), sk.id + ' <=4 options renders LED bank');
-  assert.equal((spLed.match(/data-hw-opt-idx=/g) || []).length, 3, sk.id + ' renders all 3 LED options');
-  assert.equal((spLed.match(/is-active/g) || []).length, 1, sk.id + ' lights exactly 1 option');
-  const spRead = HW.renderSpinnerHtml({ skin: sk.id, label: 'QUANT', options: ['OFF', '12-ET', 'JUST MAJ', 'JUST MIN', '8-ET'], index: 2 });
-  assert.ok(spRead.includes('hw-spin-readout'), sk.id + ' >4 options renders readout spinner');
-  assert.ok(spRead.includes('>JUST MAJ<') && spRead.includes('>3/5<'), sk.id + ' readout shows active label + counter');
-  assert.equal((spRead.match(/data-hw-opt-idx=/g) || []).length, 0, sk.id + ' readout does not render LED option bank');
-}
-
-// MONO-32's sequencer menu: length, speed, order, and the edits
-{
-  const plain = x => JSON.parse(JSON.stringify(x));
-  const rig = ER.createRigFromPreset('berlin'), m = rig.modules.find(x => x.type === 'm32');
-  rig.modules = [m]; rig.cables = [];
-  const steps = k => Array.from({ length: k }, (_, t) => { ER.evaluateRackTick(rig, t); return m.step; });
-  const first = plain(m.seq);
-  assert.deepEqual(steps(18).slice(14), [14, 15, 0, 1], 'sixteen steps as before');
-  assert.ok(ER.seqEdit(m, 'len', 5)); assert.deepEqual(steps(7), [0, 1, 2, 3, 4, 0, 1]);
-  ER.seqEdit(m, 'len', 16); assert.deepEqual(plain(m.seq), first, 'shorter and longer again: nothing lost');
-  ER.seqEdit(m, 'extend'); assert.equal(m.len, 32); assert.deepEqual(plain(m.seq.slice(16)), first);
-  ER.seqEdit(m, 'extend'); assert.equal(ER.seqEdit(m, 'extend'), false, 'no further than 64');
-  ER.seqEdit(m, 'len', 4); ER.seqEdit(m, 'dir', 'bounce'); assert.deepEqual(steps(8), [0, 1, 2, 3, 2, 1, 0, 1]);
-  ER.seqEdit(m, 'dir', 'rev'); assert.deepEqual(steps(5), [3, 2, 1, 0, 3]);
-  ER.seqEdit(m, 'dir', 'random'); assert.deepEqual(steps(20), steps(20)); assert.ok(steps(40).every(i => i >= 0 && i < 4));
-  ER.seqEdit(m, 'dir', 'fwd'); ER.seqEdit(m, 'div', 2);
-  m.seq.forEach((c, i) => { c.on = i === 0 || i === 3; c.n = 36 + i; });
-  const fired = Array.from({ length: 8 }, (_, t) => ER.evaluateRackTick(rig, t).triggers.length);
-  assert.deepEqual(fired, [1, 0, 0, 0, 0, 0, 1, 0], 'at eighths a step sounds once');
-  m.selStep = 0; for (let i = 0; i < 9; i++) ER.seqEdit(m, 'hold', 1);
-  assert.equal(ER.evaluateRackTick(rig, 0).triggers[0].ticks, 6, 'a held note lasts up to the next one');
-  assert.deepEqual(plain(ER.seqNotes(m)), { len: 8, notes: [{ n: 36, s: 0, l: 6, v: 118 }, { n: 39, s: 6, l: 2, v: 118 }] });
-  const clip = {}; ER.seqEdit(m, 'copy', 0, clip); ER.seqEdit(m, 'rotate', 1); assert.equal(m.seq[1].n, 36); ER.seqEdit(m, 'rotate', -1); assert.equal(m.seq[0].n, 36);
-  ER.seqEdit(m, 'transpose', 12); assert.equal(m.seq[0].n, 48); assert.equal(ER.seqEdit(m, 'transpose', 60), false, 'out of range: the tune stays whole');
-  ER.seqEdit(m, 'clear'); assert.ok(m.seq.slice(0, 4).every(c => !c.on)); assert.ok(m.seq[4], 'the cells past the length are kept');
-  ER.seqEdit(m, 'paste', 0, clip); assert.equal(m.seq[0].n, 36); assert.ok(m.seq[0].on && m.seq[3].on);
-  ER.seqEdit(m, 'insert'); assert.equal(m.len, 5); assert.equal(m.seq[1].n, 36); ER.seqEdit(m, 'delete'); assert.equal(m.len, 4); assert.equal(m.seq[0].n, 36);
-  for (let i = 0; i < 9; i++) ER.seqEdit(m, 'delete'); assert.equal(m.len, 1);
-}
-
-console.log('EURORACK DSP TESTS PASSED');
+});
+test('modules make way for one set down among them, and a row that is full refuses', async () => {
+  let g = await blank(2, 40); for (const t of ['LADDER', 'VCA', 'LFO', 'FOLDER', 'SWARM']) { const r = await R.addModule(g, def(t), 0, lib); g = r.graph; }
+  assert.deepEqual(at(g), { LADDER: [0, 0], VCA: [0, 8], LFO: [0, 16], FOLDER: [0, 20], SWARM: [0, 24] });
+  assert(K.move(g, 'LFO', 0, 0)); assert.equal(at(g).LFO[1], 0); assert.equal(at(g).LADDER[1], 4); const xs = K.places(g).list.map(m => [m.x, m.x + m.hp]).sort((a, b) => a[0] - b[0]); xs.reduce((e, [a, b]) => (assert(a >= e, 'none over another'), b), 0);
+  assert(K.move(g, 'SWARM', 1, 90)); assert.deepEqual(at(g).SWARM, [1, 32], 'as far right as the case goes');
+  const r = await R.addModule(g, def('SEQUENCER'), 0, lib); g = r.graph; assert.equal(at(g).SEQUENCER[0], 1, 'the first room there is'); const was = JSON.stringify(g); assert.equal(K.move(g, 'SEQUENCER', 0, 0), false); assert.equal(JSON.stringify(g), was, 'refused, and nothing moved');
+  assert.equal(K.move(g, 'LFO', 2, 0), false, 'no third row');
+  const u = K.usage(g); assert.equal(u[0].hp, 24); assert.equal(u[1].hp, 27); assert.deepEqual(u[0].over, []); K.start(g, { depth: 20, plus: 50 }); assert.deepEqual(K.usage(g)[0].over, ['depth', 'plus']);
+  K.start(g, { rows: 1 }); const { rows } = K.places(g); assert(rows.length > 1 && rows[1].length, 'a smaller case: what has no room is outside it, not lost'); assert(K.usage(g)[1].over.includes('case'));
+  R.removeModule(g, 'LFO'); assert(!g.case.mods.LFO);
+});
+test('a case comes back from its script, from a preset and from an undo', async () => {
+  await init(2); const x = await built('eurorack-pipes'); Doc.dispatch(R.mountOps(M.song, 1, x), { label: 'RACK' }); const g = M.song.micro[0].graph;
+  K.move(g, 'SPRINGS', 0, 66); K.start(g, { rows: 3, depth: 60 });
+  const b = await R.run(A.rackScript(M.song.micro[0]), { lib }); assert(b.ok, b.line + ' ' + b.error); assert.deepEqual(b.built[0].graph.case, g.case); assert.deepEqual(b.built[0].graph.nodes.map(n => n.dial), g.nodes.map(n => n.dial)); assert.deepEqual(b.built[0].entry.wave.code, R.entry(g, 'T').wave.code);
+  const p = await Hosts.read(Hosts.write(M.song, 1)); assert(!p.error, p.error); assert.deepEqual(p.data.graph.case, g.case);
+  const before = JSON.stringify(M.song.micro[0].graph.case), n = clone(M.song.micro[0].graph); K.move(n, 'KEYS', 1, 0); const e = R.editOps(M.song, R.rackAt(M.song, 1), n); assert(!e.error); Doc.dispatch(e.ops, { label: 'MOVE' }); assert.notEqual(JSON.stringify(M.song.micro[0].graph.case), before); Doc.undo(); assert.equal(JSON.stringify(M.song.micro[0].graph.case), before);
+});
+test('a rack without a case has none, and is as it was', async () => { const x = await built('cabinet-15-bass'); assert(!x.graph.case); assert.deepEqual(K.script(x.graph), []); });
+test('a module of one\'s own: its source is kept with the rack, and a mistake in it is said', async () => {
+  assert.match(K.own('let a = 1').error, /@module/); assert.match(K.own('# @module my thing\ndef x(r, name)\nend').error, /Line 1/); assert.match(K.own('# @module MY THING\nlet a = 1').error, /Line 2/);
+  const src = 'use "euro"\n\n# @module MY FOLD\n# Folds.\ndef myfold(r, name)\n  let m = unit(r, name, "SHAPE", 25, 40, 30, "#123456")\n  let f = node(m, "f", "FOLD", {in: "IN"}, {out: "OUT"}, {fold: "FOLD"})\n  dialed(f, "fold", 2, "x", 0, 10)\n  return {input: jack(f, 0), out: jack(f, 0)}\nend\n';
+  const o = K.own(src); assert.equal(o.error, ''); const r = await R.addModule(await blank(), o.defs[0], 0, lib); assert(r.ok, r.error); assert.equal(r.graph.case.own['MY FOLD'], src); assert.equal(r.graph.case.mods['MY FOLD'].plate, '#123456');
+  const b = await R.run(A.rackScript({ ...R.entry(r.graph, 'T'), graph: r.graph }), { lib }); assert(b.ok, b.error); assert.equal(b.built[0].graph.case.own['MY FOLD'], src);
+});
+test('an empty input costs a voice nothing, and a turned knob is the same program', async () => {
+  const x = await built('eurorack'), code = g => R.entry(g, 'T').wave.code.map(c => c.slice(0, 4).join()).join(';'), was = code(x.graph), g = clone(x.graph);
+  for (const n of g.nodes) for (const [k, d] of Object.entries(n.dial || {})) if (!d.whole && !['switch'].includes(d.unit) && !d.unit.includes('/')) { const h = clone(x.graph), q = h.nodes.find(i => i.id === n.id); q.p[k] = (q.p[k] || 0) * 0.9 + 0.013; assert.equal(code(h), was, n.id + ' ' + k); }
+  const plain = clone(x.graph); delete plain.case; const e = R.entry(plain, 'T'); assert(e.error || e.wave.code.length > R.entry(x.graph, 'T').wave.code.length + 20, 'leaner in a case');
+});
+test('every patch is heard, below full, silent after its key, and in tune where it holds the key\'s note', async () => {
+  const tuned = { eurorack: 0.5, 'eurorack-empty': 1, 'eurorack-swarm': 1, 'eurorack-choir': 0.5 };
+  for (const id of readdirSync(new URL('ui/spl/racks', root)).map(f => f.slice(0, -4)).filter(f => f.startsWith('eurorack'))) {
+    await init(2); const x = await built(id); assert(!K.usage(x.graph).some(u => u.over.length), id + ' fits its case'); Doc.dispatch(R.mountOps(M.song, 1, x), { label: 'RACK' });
+    const e = await engine(M.song); e.call('noteOn', 1, 57, 110); const y = e.play(2.5), p = peak(y), v = rms(y); assert(v > 0.015 && p < 0.9, id + ' rms ' + v + ' peak ' + p); assert(y.every(Number.isFinite), id);
+    if (tuned[id]) { const q = pitchOf(y.subarray(SR / 2, SR)), c = 1200 * Math.log2(q.hz / (220 * tuned[id])); assert(Math.abs(c) < 15, id + ' ' + c.toFixed(1) + ' cents'); }
+    e.call('noteOff', 1, 57); const t = e.play(5); assert(rms(t.subarray(t.length - 4800)) < 1e-3, id + ' ends');
+  }
+});

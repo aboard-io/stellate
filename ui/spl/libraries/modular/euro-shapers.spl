@@ -1,0 +1,321 @@
+# EURORACK modules: the filters and what else a sound goes through. A library (use "euro-systems" brings them all).
+use "euro"
+
+# @module EURO LADDER
+# The four-pole ladder. CUTOFF is times the key; CV 1 and CV 2 move it in octaves. RES sings on its own past 100.
+def ladder(r, name)
+  let m = unit(r, name, "FILTER", 30, 60, 60, "#1d2126")
+  let c = cutoff(m, 4)
+  let f = node(m, "f", "LADDER", {in: "IN"}, {out: "OUT"}, {res: "RES", drive: "DRIVE"})
+  dialed(f, "res", 0.3, "%", 0, 120)
+  dialed(f, "drive", 1.4, "x", 0.1, 8)
+  wire(c.hz, f, 1)
+  return {input: jack(f, 0), cv1: c.cv1, cv2: c.cv2, out: jack(f, 0)}
+end
+
+# @module EURO STATE FILTER
+# One cutoff, three filters at it: LOW, BAND and HIGH out at once, 12 dB an octave.
+def statefilter(r, name)
+  let m = unit(r, name, "FILTER", 28, 50, 50, "")
+  let c = cutoff(m, 6)
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let q = pot(m, "res", "RES", 0.3, "%", 0, 100)
+  let j = {input: jack(i, 0), cv1: c.cv1, cv2: c.cv2}
+  for l in ["LOW", "BAND", "HIGH"] as k
+    let f = node(m, lower(l), "SVF", {}, {out: l}, {})
+    set(f, "mode", k)
+    wire(i, f, 0)
+    wire(c.hz, f, 1)
+    wire(q, f, 2)
+    j[lower(l)] = jack(f, 0)
+  end
+  return j
+end
+
+# @module EURO DIODE FILTER
+# The diode ladder, the rubbery one. THIN takes the bass out as RES comes up; ACCENT opens it and turns it up together.
+def diodefilter(r, name)
+  let m = unit(r, name, "FILTER", 28, 45, 45, "#b9d94a")
+  let c = cutoff(m, 3)
+  let ac = node(m, "ac", "GAIN", {in: "ACCENT"}, {}, {})
+  set(ac, "amt", 0.6)
+  let f = node(m, "f", "DIODE", {in: "IN"}, {}, {res: "RES", drive: "DRIVE", thin: "THIN"})
+  dialed(f, "res", 0.6, "%", 0, 100)
+  dialed(f, "drive", 1.5, "x", 0.1, 8)
+  dialed(f, "thin", 0.3, "%", 0, 100)
+  let open = formula(m, "open", "A * (1 + B * 2)", {})
+  wire(c.hz, open, 0)
+  wire(ac, open, 1)
+  wire(open, f, 1)
+  let o = formula(m, "o", "A * (1 + B)", {out: "OUT"})
+  wire(f, o, 0)
+  wire(ac, o, 1)
+  return {input: jack(f, 0), cv1: c.cv1, cv2: c.cv2, accent: jack(ac, 0), out: jack(o, 0)}
+end
+
+# @module EURO LOW PASS GATE
+# Two gates that open a filter and a level together and let go slowly, as a lamp cools: wood, water, plucked strings. A
+# short trigger at CV is enough. FALL is how long the lamp takes.
+def lowpassgate(r, name)
+  let m = unit(r, name, "FILTER", 32, 40, 30, "#e7dfc8")
+  let j = {}
+  for k in [1, 2]
+    let n = " " + str(k)
+    let c = att(m, "c" + str(k), "CV" + n, "OPEN" + n, 1)
+    let g = node(m, "g" + str(k), "LPG", {in: "IN" + n}, {out: "OUT" + n}, {fall: "FALL" + n, mode: "MODE" + n})
+    dialed(g, "fall", 300, "ms", 5, 5000)
+    design.dial id=g name="fall" unit="ms" low=5 high=5000 kind="knob"
+    dialed(g, "mode", 0, "BOTH/LEVEL/TONE", 0, 2)
+    wire(c, g, 1)
+    j["in" + str(k)] = jack(g, 0)
+    j["cv" + str(k)] = jack(c, 0)
+    j["out" + str(k)] = jack(g, 0)
+  end
+  return j
+end
+
+# @module EURO VCA
+# Two amplifiers. CV turns each up, by CV AMT; BIAS holds it open. SUM is the two together.
+def amplifiers(r, name)
+  let m = unit(r, name, "SHAPE", 25, 40, 40, "")
+  let j = {}
+  let outs = []
+  for k in [1, 2]
+    let n = " " + str(k)
+    let b = pot(m, "b" + str(k), "BIAS" + n, 0, "%", 0, 100)
+    let c = att(m, "c" + str(k), "CV" + n, "CV AMT" + n, 1)
+    let g = node(m, "g" + str(k), "MULT", {a: "IN" + n}, {out: "OUT" + n}, {})
+    wire(two(m, "s" + str(k), "ADD", b, c), g, 1)
+    outs = outs + [g]
+    j["in" + str(k)] = jack(g, 0)
+    j["cv" + str(k)] = jack(c, 0)
+    j["out" + str(k)] = jack(g, 0)
+  end
+  let s = node(m, "sum", "ADD", {}, {out: "SUM"}, {})
+  wire(outs[0], s, 0)
+  wire(outs[1], s, 1)
+  j.sum = jack(s, 0)
+  return j
+end
+
+# @module EURO FOLDER
+# The wavefolder: past the top the wave turns back, and again. LEAN folds one side sooner. CV adds folds.
+def wavefolder(r, name)
+  let m = unit(r, name, "SHAPE", 25, 35, 35, "#e0563f")
+  let a = pot(m, "fold", "FOLD", 1.5, "x", 0, 12)
+  let l = pot(m, "lean", "LEAN", 0, "%", -100, 100)
+  let c = att(m, "cv", "CV", "CV AMT", 0.5)
+  let by = node(m, "by", "GAIN", {}, {}, {})
+  set(by, "amt", 8)
+  wire(c, by, 0)
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let f = node(m, "f", "FOLD", {}, {out: "OUT"}, {})
+  let push = formula(m, "push", "A + B * 0.5", {})
+  wire(i, push, 0)
+  wire(l, push, 1)
+  wire(push, f, 0)
+  wire(two(m, "fs", "ADD", a, by), f, 1)
+  return {input: jack(i, 0), cv: jack(c, 0), out: jack(f, 0)}
+end
+
+# @module EURO RING
+# Two signals multiplied. CARRIER lets A through beside them.
+def ring(r, name)
+  let m = unit(r, name, "SHAPE", 20, 20, 20, "")
+  let a = node(m, "a", "GAIN", {in: "A"}, {}, {})
+  let x = node(m, "x", "MULT", {b: "B"}, {}, {})
+  let c = node(m, "c", "GAIN", {}, {}, {amt: "CARRIER"})
+  dialed(c, "amt", 0, "%", 0, 100)
+  let o = node(m, "o", "ADD", {}, {out: "OUT"}, {})
+  wire(a, x, 0)
+  wire(a, c, 0)
+  wire(x, o, 0)
+  wire(c, o, 1)
+  return {a: jack(a, 0), b: jack(x, 1), out: jack(o, 0)}
+end
+
+# @module EURO MIXER
+# Four in, each a slider, and MASTER. Sounds or voltages.
+def mixer4(r, name)
+  let m = unit(r, name, "UTILITY", 25, 30, 30, "")
+  let j = {}
+  let sum = ""
+  for k in range(4)
+    let n = str(k + 1)
+    let g = node(m, "g" + n, "GAIN", {in: "IN " + n}, {}, {amt: "LEVEL " + n})
+    dialed(g, "amt", 0.6, "%", 0, 100)
+    design.dial id=g name="amt" unit="%" low=0 high=100 kind="slider"
+    j["in" + n] = jack(g, 0)
+    if k == 0
+      sum = g
+    else
+      sum = two(m, "t" + n, "ADD", sum, g)
+    end
+  end
+  let o = node(m, "o", "GAIN", {}, {out: "OUT"}, {amt: "MASTER"})
+  dialed(o, "amt", 1, "%", 0, 200)
+  wire(sum, o, 0)
+  j.out = jack(o, 0)
+  return j
+end
+
+# @module EURO DRIVE
+# Pushed into a soft clip, then its highs taken down by TONE. BLEND keeps some of it clean.
+def driver(r, name)
+  let m = unit(r, name, "SHAPE", 25, 30, 30, "#e0563f")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let d = node(m, "d", "DRIVE", {}, {}, {drive: "DRIVE"})
+  dialed(d, "drive", 4, "x", 0.5, 60)
+  let hz = node(m, "hz", "HERTZ", {}, {}, {hz: "TONE"})
+  dialed(hz, "hz", 5000, "Hz", 200, 16000)
+  let f = node(m, "f", "LOWPASS", {}, {}, {})
+  let mix = node(m, "mix", "MIX", {}, {out: "OUT"}, {x: "BLEND"})
+  dialed(mix, "x", 1, "%", 0, 100)
+  wire(i, d, 0)
+  wire(d, f, 0)
+  wire(hz, f, 1)
+  wire(i, mix, 0)
+  wire(f, mix, 1)
+  return {input: jack(i, 0), out: jack(mix, 0)}
+end
+
+# @module EURO CRUSHER
+# Fewer samples: the sound caught RATE times a second and held, dirt below its own pitch. CV moves the rate in octaves.
+def crusher(r, name)
+  let m = unit(r, name, "SHAPE", 22, 25, 15, "#22304a")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let p = pace(m, "RATE", 6000, 100, 16000)
+  let w = node(m, "w", "RAMP", {}, {}, {})
+  let s = node(m, "s", "SH", {}, {}, {})
+  let mix = node(m, "mix", "MIX", {}, {out: "OUT"}, {x: "BLEND"})
+  dialed(mix, "x", 1, "%", 0, 100)
+  wire(p.id, w, 0)
+  wire(i, s, 0)
+  wire(w, s, 1)
+  wire(i, mix, 0)
+  wire(s, mix, 1)
+  return {input: jack(i, 0), ratecv: p.cv, out: jack(mix, 0)}
+end
+
+# @module EURO PHASER
+# Six all-pass stages swept together by a slow sine: notches that move. FREQ is the middle of the sweep, DEPTH its reach
+# in octaves; CV moves it too.
+def phaser(r, name)
+  let m = unit(r, name, "SHAPE", 28, 50, 40, "#6b4fa0")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let hz = node(m, "hz", "HERTZ", {}, {}, {hz: "FREQ"})
+  dialed(hz, "hz", 700, "Hz", 60, 8000)
+  let rate = node(m, "rate", "HERTZ", {}, {}, {hz: "RATE"})
+  dialed(rate, "hz", 0.3, "Hz", 0.02, 10)
+  let l = node(m, "l", "LFO", {}, {}, {})
+  wire(rate, l, 0)
+  let lc = node(m, "lc", "CONTROL", {}, {}, {})
+  wire(l, lc, 0)
+  let dep = node(m, "dep", "Cx", {}, {}, {b: "DEPTH"})
+  dialed(dep, "b", 1.5, "oct", 0, 4)
+  wire(lc, dep, 0)
+  let c = octin(m, "cv", "CV", "CV AMT", 1)
+  let f = two(m, "fq", "Cx", hz, octaves(m, "up", two(m, "su", "C+", dep, c.amt)))
+  let prev = i
+  for k in range(6)
+    let a = node(m, "a" + str(k + 1), "ALLPASS", {}, {}, {})
+    set(a, "q", 0.5)
+    wire(prev, a, 0)
+    wire(f, a, 1)
+    prev = a
+  end
+  let mix = node(m, "mix", "MIX", {}, {out: "OUT"}, {x: "BLEND"})
+  dialed(mix, "x", 0.5, "%", 0, 100)
+  wire(i, mix, 0)
+  wire(prev, mix, 1)
+  return {input: jack(i, 0), cv: jack(c.id, 0), out: jack(mix, 0)}
+end
+
+# @module EURO THREE BANDS
+# LOW, MID and HIGH, each from nothing to twice as loud, split at 250 Hz and 2.5 kHz.
+def threebands(r, name)
+  let m = unit(r, name, "SHAPE", 25, 30, 30, "")
+  let j = {}
+  let x1 = node(m, "x1", "XOVER", {in: "IN"}, {}, {})
+  let x2 = node(m, "x2", "XOVER", {}, {}, {})
+  for q in [[x1, 250], [x2, 2500]] as k
+    let h = node(m, "h" + str(k + 1), "HERTZ", {}, {}, {})
+    set(h, "hz", q[1])
+    wire(h, q[0], 1)
+  end
+  design.wire from=x1 out=1 to=x2 in=0
+  let gs = []
+  for q in [["LOW", x1, 0], ["MID", x2, 0], ["HIGH", x2, 1]]
+    let g = node(m, lower(q[0]), "GAIN", {}, {}, {amt: q[0]})
+    dialed(g, "amt", 1, "%", 0, 200)
+    design.wire from=q[1] out=q[2] to=g in=0
+    gs = gs + [g]
+  end
+  let o = node(m, "o", "ADD", {}, {out: "OUT"}, {})
+  wire(two(m, "t", "ADD", gs[0], gs[1]), o, 0)
+  wire(gs[2], o, 1)
+  return {input: jack(x1, 0), out: jack(o, 0)}
+end
+
+# @module EURO ECHO
+# An echo. A voice keeps no tape, so the repeats are the machine's BBD insert, put on the rack's track after OUTPUT when
+# this is added (its time and feedback are on that insert). Here is what goes to it: TONE darkens, SEND turns it up.
+def echo(r, name)
+  let m = unit(r, name, "SHAPE", 30, 60, 30, "#2f7f79")
+  let f = node(m, "f", "SMOOTH", {in: "IN"}, {}, {ms: "TONE"})
+  dialed(f, "ms", 0.1, "", 0.02, 2)
+  let g = node(m, "g", "GAIN", {}, {out: "OUT"}, {amt: "SEND"})
+  dialed(g, "amt", 0.8, "%", 0, 100)
+  wire(f, g, 0)
+  insert.add t=here.track type="BBD"
+  return {input: jack(f, 0), out: jack(g, 0)}
+end
+
+# @module EURO SPRINGS
+# A spring tank. The tail is the machine's SPRING insert, put on the rack's track after OUTPUT when this is added; here
+# are the springs' chirp and its amount.
+def springs(r, name)
+  let m = unit(r, name, "SHAPE", 35, 40, 40, "#2f7f79")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let prev = i
+  for q in [350, 900, 2200] as k
+    let h = node(m, "h" + str(k), "HERTZ", {}, {}, {})
+    let a = node(m, "a" + str(k), "ALLPASS", {}, {}, {})
+    set(h, "hz", q)
+    set(a, "q", 0.6)
+    wire(prev, a, 0)
+    wire(h, a, 1)
+    prev = a
+  end
+  let mix = node(m, "mix", "MIX", {}, {out: "OUT"}, {x: "CHIRP"})
+  dialed(mix, "x", 0.4, "%", 0, 100)
+  wire(i, mix, 0)
+  wire(prev, mix, 1)
+  insert.add t=here.track type="SPRING"
+  return {input: jack(i, 0), out: jack(mix, 0)}
+end
+
+# @module EURO SCOPE
+# Draws what is at IN, as this patch plays it when a key is struck. TIME is how much of it. THRU passes it on.
+def scope(r, name)
+  let m = unit(r, name, "UTILITY", 25, 60, 20, "#1d2126")
+  let g = node(m, "tap", "GAIN", {in: "IN"}, {out: "THRU"}, {})
+  let t = pot(m, "time", "TIME", 20, "ms", 2, 1000)
+  design.dial id=t name="v" unit="ms" low=2 high=1000 kind="knob"
+  return {input: jack(g, 0), thru: jack(g, 0)}
+end
+
+# @module EURO OUTPUT
+# The way out of the case, to the track. DRIVE rounds the top off. One case has one.
+def output2(r, name)
+  let m = unit(r, name, "UTILITY", 25, 30, 30, "#1d2126")
+  let l = node(m, "l", "GAIN", {in: "IN 1"}, {}, {amt: "LEVEL 1"})
+  let h = node(m, "h", "GAIN", {in: "IN 2"}, {}, {amt: "LEVEL 2"})
+  dialed(l, "amt", 0.7, "%", 0, 100)
+  dialed(h, "amt", 0.7, "%", 0, 100)
+  let d = node(m, "d", "DRIVE", {}, {}, {drive: "DRIVE"})
+  dialed(d, "drive", 1, "x", 0.5, 8)
+  wire(two(m, "s", "ADD", l, h), d, 0)
+  design.wire from=d out=0 to="out" in=0
+  return {in1: jack(l, 0), in2: jack(h, 0)}
+end

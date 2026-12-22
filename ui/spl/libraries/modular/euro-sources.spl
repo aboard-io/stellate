@@ -1,0 +1,189 @@
+# EURORACK modules: the sources. A library (use "euro-systems" brings them all).
+use "euro"
+
+# @module EURO KEYS
+# The key you play. GATE is held while it is, VELOCITY how hard it was struck. The oscillators follow the key
+# already, so PITCH is TRANSPOSE alone. MACRO 1 to MACRO 3 are the design's own three knobs.
+def keyed(r, name)
+  let m = unit(r, name, "CONTROL", 25, 40, 10, "#1d2126")
+  let g = node(m, "gate", "GATE", {}, {v: "GATE"}, {})
+  let v = node(m, "vel", "VELOCITY", {}, {v: "VELOCITY"}, {})
+  let p = node(m, "pitch", "NUMBER", {}, {v: "PITCH"}, {v: "TRANSPOSE"})
+  dialed(p, "v", 0, "st", -24, 24)
+  let j = {gate: jack(g, 0), velocity: jack(v, 0), pitch: jack(p, 0)}
+  for k in range(3)
+    let n = str(k + 1)
+    let kn = node(m, "k" + n, "KNOB", {}, {v: "MACRO " + n}, {})
+    set(kn, "knob", k + 1)
+    j["macro" + n] = jack(kn, 0)
+  end
+  return j
+end
+
+# @module EURO OSCILLATOR 1
+# Four waves at once from one oscillator. TUNE is times the key; KEYS off runs it at RATE. V/OCT and FM move its pitch in
+# octaves, PWM its pulse's width, SYNC starts it over.
+def oscillator(r, name, tune)
+  let m = unit(r, name, "SOURCE", 28, 70, 60, "")
+  let hz = pitched(m, tune, 5)
+  let fine = pot(m, "fine", "FINE", 0, "st", -1, 1)
+  design.dial id=fine name="v" unit="oct" low=-0.1 high=0.1
+  let fm = att(m, "fm", "FM", "FM AMT", 0)
+  let p1 = node(m, "p1", "ADD", {b: "V/OCT"}, {}, {})
+  let p = two(m, "p2", "ADD", two(m, "p3", "ADD", fine, drifting(m)), p1)
+  wire(fm, p1, 0)
+  let w = pot(m, "w", "WIDTH", 0.5, "%", 2, 98)
+  let osc = node(m, "osc", "VCO", {sync: "SYNC"}, {saw: "SAW", pulse: "PULSE", tri: "TRI"}, {})
+  let pwm = att(m, "pwm", "PWM", "PWM AMT", 0.3)
+  let sine = node(m, "sine", "DRIVE", {}, {out: "SINE"}, {})
+  set(sine, "drive", 1.6)
+  wire(hz, osc, 0)
+  wire(p, osc, 1)
+  wire(two(m, "pw", "ADD", w, pwm), osc, 4)
+  design.wire from=osc out=2 to=sine in=0
+  return {voct: jack(p1, 1), fm: jack(fm, 0), pwm: jack(pwm, 0), sync: jack(osc, 3), saw: jack(osc, 0), pulse: jack(osc, 1), tri: jack(osc, 2), sine: jack(sine, 0)}
+end
+
+# @module EURO COMPLEX OSC 2
+# A sine whose phase a second oscillator pushes, then folded. RATIO tunes the second, INDEX how far it pushes, FOLD how
+# many times the wave turns back on itself; each has an input. MOD is the second alone.
+def complexosc(r, name, ratio)
+  let m = unit(r, name, "SOURCE", 32, 110, 90, "#e7dfc8")
+  let hz = pitched(m, 1, 5)
+  let rt = pot(m, "ratio", "RATIO", ratio, "x", 0.0625, 16)
+  let v = node(m, "voct", "GAIN", {in: "V/OCT"}, {}, {})
+  let mod = node(m, "mod", "VCO", {}, {tri: "MOD"}, {})
+  let ix = pot(m, "index", "INDEX", 0.2, "%", 0, 200)
+  let ic = att(m, "ic", "INDEX CV", "INDEX AMT", 0.5)
+  let car = node(m, "car", "VCO", {}, {}, {})
+  let fo = pot(m, "fold", "FOLD", 0.3, "%", 0, 200)
+  let fc = att(m, "fc", "FOLD CV", "FOLD AMT", 0.5)
+  let f = node(m, "f", "FOLD", {}, {out: "OUT"}, {})
+  let sine = node(m, "sine", "DRIVE", {}, {out: "SINE"}, {})
+  set(sine, "drive", 1.6)
+  set(car, "fmamt", 1)
+  wire(two(m, "mhz", "Cx", hz, rt), mod, 0)
+  wire(hz, car, 0)
+  wire(v, car, 1)
+  wire(v, mod, 1)
+  let dev = node(m, "dev", "MULT", {}, {}, {})
+  design.wire from=mod out=2 to=dev in=0
+  wire(two(m, "is", "ADD", ix, ic), dev, 1)
+  let deep = node(m, "deep", "GAIN", {}, {}, {})
+  set(deep, "amt", 4)
+  wire(dev, deep, 0)
+  wire(deep, car, 2)
+  design.wire from=car out=2 to=sine in=0
+  wire(sine, f, 0)
+  let by = node(m, "by", "GAIN", {}, {}, {})
+  set(by, "amt", 4)
+  wire(two(m, "fs", "ADD", fo, fc), by, 0)
+  let base = formula(m, "base", "A + 0.9", {})
+  wire(by, base, 0)
+  wire(base, f, 1)
+  return {voct: jack(v, 0), index: jack(ic, 0), fold: jack(fc, 0), out: jack(f, 0), sine: jack(sine, 0), mod: jack(mod, 2)}
+end
+
+# @module EURO HARMONICS
+# Six sines at the key's first six harmonics, a slider each. ODD EVEN leans to one set or the other, and CV moves it.
+def harmonics(r, name)
+  let m = unit(r, name, "SOURCE", 28, 90, 40, "#22304a")
+  let hz = pitched(m, 1, 5)
+  let ph = node(m, "ph", "RAMP", {}, {}, {})
+  wire(hz, ph, 0)
+  let lean = pot(m, "lean", "ODD EVEN", 0.5, "%", 0, 100)
+  let cv = node(m, "cv", "CONTROL", {in: "CV"}, {}, {})
+  let even = two(m, "even", "C+", lean, cv)
+  let no = node(m, "flip", "Cx", {}, {}, {})
+  let odd = node(m, "odd", "C+", {}, {}, {})
+  set(no, "b", -1)
+  set(odd, "b", 1)
+  wire(even, no, 0)
+  wire(no, odd, 0)
+  let sum = ""
+  for k in range(6)
+    let n = str(k + 1)
+    let s = formula(m, "s" + n, "sine(A * " + n + ")", {})
+    let g = node(m, "g" + n, "GAIN", {}, {}, {amt: "H " + n})
+    dialed(g, "amt", [0.8, 0.5, 0.35, 0.25, 0.2, 0.15][k], "%", 0, 100)
+    design.dial id=g name="amt" unit="%" low=0 high=100 kind="slider"
+    let b = node(m, "b" + n, "GAIN", {}, {}, {})
+    wire(ph, s, 0)
+    wire(s, g, 0)
+    wire(g, b, 0)
+    if k % 2 == 0
+      wire(odd, b, 1)
+    else
+      wire(even, b, 1)
+    end
+    if k == 0
+      sum = b
+    else
+      sum = two(m, "t" + n, "ADD", sum, b)
+    end
+  end
+  let o = level(m, "out", sum, "OUT", 0.8)
+  return {cv: jack(cv, 0), out: jack(o, 0)}
+end
+
+# @module EURO SWARM
+# Five saws spread round the key: SPREAD is how far the outer two stand, and CV opens it. A chorus with no chorus.
+def swarm(r, name)
+  let m = unit(r, name, "SOURCE", 28, 110, 80, "#f0c33c")
+  let hz = pitched(m, 1, 5)
+  let v = node(m, "voct", "GAIN", {in: "V/OCT"}, {}, {})
+  let sp = pot(m, "spread", "SPREAD", 0.25, "%", 0, 100)
+  let cv = att(m, "cv", "CV", "CV AMT", 0.5)
+  let s = two(m, "ss", "ADD", sp, cv)
+  let sum = ""
+  for k in range(5)
+    let n = str(k + 1)
+    let osc = node(m, "o" + n, "VCO", {}, {}, {})
+    let p = formula(m, "p" + n, "A + B * " + ["0", "0.021", "-0.019", "0.041", "-0.043"][k], {})
+    wire(v, p, 0)
+    wire(s, p, 1)
+    wire(p, osc, 1)
+    wire(hz, osc, 0)
+    if k == 0
+      sum = osc
+    else
+      sum = two(m, "t" + n, "ADD", sum, osc)
+    end
+  end
+  let half = node(m, "half", "GAIN", {}, {}, {})
+  set(half, "amt", 0.42)
+  wire(sum, half, 0)
+  let o = level(m, "out", half, "OUT", 0.8)
+  return {voct: jack(v, 0), cv: jack(cv, 0), out: jack(o, 0)}
+end
+
+# @module EURO NOISE
+# White noise, pink (the highs falling as the lows are left), and DUST: now and then a single click, RATE a second.
+def noises(r, name)
+  let m = unit(r, name, "SOURCE", 20, 20, 15, "")
+  let n = node(m, "n", "NOISE", {}, {out: "WHITE"}, {})
+  let a = node(m, "a", "SMOOTH", {}, {}, {})
+  let b = node(m, "b", "SMOOTH", {}, {}, {})
+  let pink = formula(m, "pink", "A * 3.5 + B * 6", {out: "PINK"})
+  set(a, "ms", 0.15)
+  set(b, "ms", 2.4)
+  wire(n, a, 0)
+  wire(n, b, 0)
+  wire(a, pink, 0)
+  wire(b, pink, 1)
+  let hz = node(m, "hz", "HERTZ", {}, {}, {hz: "RATE"})
+  dialed(hz, "hz", 12, "Hz", 0.5, 200)
+  let d = node(m, "ramp", "RAMP", {}, {}, {})
+  let far = node(m, "far", "DRIFT", {}, {}, {})
+  set(far, "rate", 18)
+  set(far, "depth", 1)
+  let w = formula(m, "w", "A + B * 0.8", {})
+  let f = node(m, "f", "FUNC", {}, {out: "DUST"}, {})
+  set(f, "rise", 0.0002)
+  set(f, "fall", 0.002)
+  wire(hz, d, 0)
+  wire(d, w, 0)
+  wire(far, w, 1)
+  wire(w, f, 0)
+  return {white: jack(n, 0), pink: jack(pink, 0), dust: jack(f, 0)}
+end

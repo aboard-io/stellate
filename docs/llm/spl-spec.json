@@ -1071,6 +1071,140 @@
         "velocity"
       ]
     },
+    "modular/euro": {
+      "uses": [
+        "matrix"
+      ],
+      "exports": [
+        "att",
+        "clockin",
+        "cutoff",
+        "dialed",
+        "drifting",
+        "eurorack",
+        "fallen",
+        "level",
+        "octin",
+        "pace",
+        "pitched",
+        "pot",
+        "shaped",
+        "turn",
+        "two",
+        "unit"
+      ]
+    },
+    "modular/euro-control": {
+      "uses": [
+        "euro"
+      ],
+      "exports": [
+        "envelope",
+        "follower",
+        "glide",
+        "lfo4",
+        "logic",
+        "offsets",
+        "quantiser",
+        "randoms",
+        "samplehold",
+        "shape_env",
+        "slopes"
+      ]
+    },
+    "modular/euro-models": {
+      "uses": [
+        "euro"
+      ],
+      "exports": [
+        "bar",
+        "bell",
+        "pipe",
+        "skin",
+        "struck",
+        "throat"
+      ]
+    },
+    "modular/euro-sequence": {
+      "uses": [
+        "euro"
+      ],
+      "exports": [
+        "beats",
+        "buttons",
+        "clocks",
+        "notes",
+        "sequencer8",
+        "spreadbeats",
+        "switch4",
+        "triggers16",
+        "triggers8"
+      ]
+    },
+    "modular/euro-shapers": {
+      "uses": [
+        "euro"
+      ],
+      "exports": [
+        "amplifiers",
+        "crusher",
+        "diodefilter",
+        "driver",
+        "echo",
+        "ladder",
+        "lowpassgate",
+        "mixer4",
+        "output2",
+        "phaser",
+        "ring",
+        "scope",
+        "springs",
+        "statefilter",
+        "threebands",
+        "wavefolder"
+      ]
+    },
+    "modular/euro-sources": {
+      "uses": [
+        "euro"
+      ],
+      "exports": [
+        "complexosc",
+        "harmonics",
+        "keyed",
+        "noises",
+        "oscillator",
+        "swarm"
+      ]
+    },
+    "modular/euro-systems": {
+      "uses": [
+        "euro-sources",
+        "euro-shapers",
+        "euro-control",
+        "euro-sequence",
+        "euro-models",
+        "euro-voices"
+      ],
+      "exports": [
+        "cords"
+      ]
+    },
+    "modular/euro-voices": {
+      "uses": [
+        "euro"
+      ],
+      "exports": [
+        "acidbox",
+        "drum88",
+        "filtered",
+        "hats",
+        "kick",
+        "mono32",
+        "polysub",
+        "snare"
+      ]
+    },
     "modular/matrix": {
       "uses": [
         "racks"
@@ -2995,6 +3129,15 @@
     "design.block.save": [
       "value"
     ],
+    "design.case": [
+      "rows",
+      "hp",
+      "depth",
+      "plus",
+      "minus",
+      "five",
+      "value"
+    ],
     "design.code": [
       "value"
     ],
@@ -3008,6 +3151,16 @@
       "high",
       "unit",
       "tip",
+      "value"
+    ],
+    "design.dial": [
+      "id",
+      "name",
+      "unit",
+      "low",
+      "high",
+      "kind",
+      "whole",
       "value"
     ],
     "design.dsp": [
@@ -3570,6 +3723,9 @@
       "open",
       "value"
     ],
+    "design.own": [
+      "value"
+    ],
     "design.palette": [
       "value"
     ],
@@ -3588,6 +3744,18 @@
       "black",
       "knobs",
       "wipe",
+      "value"
+    ],
+    "design.place": [
+      "mod",
+      "row",
+      "x",
+      "depth",
+      "plus",
+      "minus",
+      "five",
+      "group",
+      "plate",
       "value"
     ],
     "design.preview": [

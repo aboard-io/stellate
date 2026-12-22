@@ -6,7 +6,7 @@
 // Studio's rack page (ui/rack-studio.js) both use it, so the two never read a rack two ways.
 (function () {
 'use strict';
-const MC = () => window.S88Micro, D = () => window.S88D, M = () => window.S88, X = () => window.S88RackMatrix;
+const MC = () => window.S88Micro, D = () => window.S88D, M = () => window.S88, X = () => window.S88RackMatrix, K = () => window.S88RackCase;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 /** @typedef {Record<string, MicroNodeType>} Types */
@@ -36,7 +36,7 @@ const rackOf = (g, NTs = MC().NODES, voice = true) => {
     T.ins.forEach((q, i) => { const as = n.jin && n.jin[String(q[0])]; if (as || (own && !(voice && n.type === 'OUT' && i > 0))) jack(n, 'in', i, as || ''); });
     T.outs.forEach((q, i) => { const as = n.jout && n.jout[String(q[0])]; if (as || (own && !(voice && n.type === 'IN' && i > 0))) jack(n, 'out', i, as || ''); });
     for (const q of T.params || []) { const as = n.knobs && n.knobs[String(q[0])]; if (as || (own && n.type !== 'IN' && n.type !== 'OUT'))
-      m.knobs.push({ name: as || up(q[0]), node: n.id, param: String(q[0]), value: n.p && n.p[q[0]] != null ? +n.p[q[0]] : +q[1], min: +q[2], max: +q[3], def: +q[1] }); }
+      m.knobs.push({ name: as || up(q[0]), node: n.id, param: String(q[0]), value: n.p && n.p[q[0]] != null ? +n.p[q[0]] : +q[1], min: +q[2], max: +q[3], def: +q[1], ...(n.dial && n.dial[String(q[0])] ? { dial: n.dial[String(q[0])] } : {}) }); }
   }
   for (const w of g.wires) {
     const a = by.get(w.from), b = by.get(w.to); if (!a || !b || !NTs[a.type] || !NTs[b.type]) continue;
@@ -86,7 +86,7 @@ const dial = (/** @type {RackKnob} */ k, /** @type {string} */ type, moduleName 
   /** @type {(o: Partial<Dial>) => Dial} */
   const as = o => { const d = Object.assign({ kind: 'knob', min: 0, max: 1, step: 0.01, scale: 1, curve: 'lin', unit: '' }, o), s = v * d.scale;
     if (d.kind === 'knob' || d.kind === 'slider') { if (s > d.max) d.max = Math.ceil(s); if (s < d.min) d.min = d.curve === 'log' ? s : Math.floor(s); } return /** @type {Dial} */ (d); };
-  const own = X().dial(n, type, M0); if (own) return as(own);
+  const own = /** @type {any} */ (k).dial ? K().dial(/** @type {any} */ (k).dial) : X().dial(n, type, M0); if (own) return as(own);
   const secs = (/** @type {number} */ scale) => as({ kind: 'slider', min: 1, max: 10000, step: 1, scale, curve: 'log', unit: 'ms' });
   const pct = (o = {}) => as({ max: 100, step: 1, scale: 100, unit: '%', ...o });
   if (k.param === 'mode' || n === 'CYCLE') return as({ kind: 'choice', max: 2, step: 1, names: type === 'FUNC' ? ['ONCE', 'CYCLE', 'HOLD'] : type === 'LPG' ? ['BOTH', 'GATE', 'TONE'] : ['LOW', 'BAND', 'HIGH'] });
@@ -154,7 +154,7 @@ const wire = (g, NTs, a) => { const t = /** @type {MicroNode} */ (nodeOf(g, a.to
 /** @param {MicroGraph} g @param {Types} NTs @param {any} a */
 const unwire = (g, NTs, a) => { const t = nodeOf(g, a.to), nm = t ? (NTs[t.type].ins[a.in] || [])[0] : ''; g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === nm))); };
 /** a module and every cable of it out of the rack @param {MicroGraph} g @param {string} name */
-const removeModule = (g, name) => { const ids = new Set(g.nodes.filter(n => n.mod === name).map(n => n.id)); g.nodes = g.nodes.filter(n => !ids.has(n.id)); g.wires = g.wires.filter(w => !ids.has(w.from) && !ids.has(w.to)); X().prune(g); return ids.size > 0; };
+const removeModule = (g, name) => { const ids = new Set(g.nodes.filter(n => n.mod === name).map(n => n.id)); g.nodes = g.nodes.filter(n => !ids.has(n.id)); g.wires = g.wires.filter(w => !ids.has(w.from) && !ids.has(w.to)); X().prune(g); K().prune(g); return ids.size > 0; };
 /** a module set down on ROW (0 the top) before the module BEFORE, or at the row's end @param {MicroGraph} g @param {string} name @param {number} row @param {string} [before] */
 const moveModule = (g, name, row, before) => {
   const mine = g.nodes.filter(n => n.mod === name); if (!mine.length || before === name) return false;
@@ -235,6 +235,8 @@ const run = async (src, o) => {
       if (!b || !f || !to || f === to || !NTs[f.type].outs[a.out] || !NTs[to.type].ins[a.in]) { reason = 'No such jack'; return false; } wire(b.graph, NTs, a); },
     'design.matrix': () => { if (!b) return false; X().start(b.graph); },
     'design.side': a => !!b && X().side(b.graph, a), 'design.slider': a => { reason = 'No such slider'; return !!b && X().slider(b.graph, a); }, 'design.link': a => !!b && X().link(b.graph, a),
+    'design.case': a => { if (!b) return false; K().start(b.graph, a); }, 'design.place': a => !!b && K().place(b.graph, a), 'design.own': a => { if (!b) return false; reason = K().keep(b.graph, String(a.value)); return !reason; },
+    'design.dial': a => { if (!b) return false; const q = K().setDial(b.graph, a); if (q !== true) reason = String(q); return q === true; },
     'design.unwire': a => { if (!b || !nodeOf(b.graph, a.to)) return false; unwire(b.graph, MC().NODES, a); },
     'design.knob': a => { if (!b) return false; const k = (b.graph.knobs || KNOBS).slice(0, 4); k[clamp(a.k | 0, 0, 3)] = String(a.value).toUpperCase().slice(0, 10); b.graph.knobs = k; },
     'design.setting': a => { if (!b) return false; const d = (b.graph.defaults || [0, 50, 50, 50]).slice(0, 4); d[clamp(a.k | 0, 0, 3)] = clamp(Math.round(a.value), 0, 100); b.graph.defaults = d; },
@@ -246,17 +248,18 @@ const run = async (src, o) => {
       if (!on[id]) { other.push(id); return true; }
       if (b && /^design\./.test(id) && id !== 'design.use') delete b.entry;
       return on[id](a) !== false; } });
-  for (const x of built) { const n = track(x.t); Object.assign(x, { patch: n.patch, inserts: n.inserts, len: n.len, notes: n.notes, trackName: n.name }); compiled(x); }
+  for (const x of built) { const n = track(x.t); Object.assign(x, { patch: n.patch, inserts: n.inserts, len: n.len, notes: n.notes, trackName: n.name }); K().fix(x.graph); compiled(x); }
   return { ok: result.ok, error: result.error || '', line: result.line || 0, out: result.out || [], built, other, song };
 };
 /** a module of the catalogue (ui/spl/racks.json: { lib, fn, title, args }) made on graph G by its own SPL function: a new
  * graph with it, on ROW, its name numbered when the rack has one @param {MicroGraph} g @param {any} def @param {number} row @param {(name: string) => any} lib */
 const addModule = async (g, def, row, lib) => {
-  const have = new Set(g.nodes.map(n => n.mod)), base = def.title.replace(/^(CABINET|MATRIX|WEST(?= \d{3} ))\s+/, '').slice(0, 16); let name = base;
+  const have = new Set(g.nodes.map(n => n.mod)), base = def.title.replace(/^(CABINET|MATRIX|EURO|WEST(?= \d{3} ))\s+/, '').slice(0, 16); let name = base;
   for (let k = 2; have.has(name); ++k) name = base.slice(0, 16 - String(k).length - 1) + ' ' + k;
   const g2 = clone(g), style = /^west/.test(def.lib) ? 'west' : 'east', want = '[' + (def.args || []).join(', ') + ']';
   const r = await run('use ' + JSON.stringify(def.lib) + '\nlet r = {name: "", x: 200, row: ' + (row | 0) + ', style: ' + JSON.stringify(style) + ', role: "", keys: "in", out: "out"}\nlet a = ' + want + '\n' +
-    def.fn + '(r, ' + JSON.stringify(name) + (def.args || []).map((/** @type {any} */ _, /** @type {number} */ i) => ', a[' + i + ']').join('') + ')\n', { lib, graph: g2 });
+    def.fn + '(r, ' + JSON.stringify(name) + (def.args || []).map((/** @type {any} */ _, /** @type {number} */ i) => ', a[' + i + ']').join('') + ')\n', { lib: (/** @type {string} */ q) => (def.src && q === def.lib ? def.src : lib(q)), graph: g2 });
+  if (r.ok && def.src && g2.case) K().keep(r.built[0].graph, def.src);
   return r.ok ? { ok: true, graph: r.built[0].graph, name, inserts: r.built[0].inserts } : { ok: false, error: r.error };
 };
 

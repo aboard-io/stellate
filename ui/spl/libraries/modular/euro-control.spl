@@ -1,0 +1,211 @@
+# EURORACK modules: what moves the others. A library (use "euro-systems" brings them all).
+use "euro"
+
+# @module EURO ENVELOPE
+# Attack, decay, sustain, release. The key holds it until something is patched to GATE. INV is the same upside down, 1
+# to 0.
+def envelope(r, name)
+  let m = unit(r, name, "CONTROL", 25, 30, 20, "")
+  let g = gatein(m, "gate", "GATE")
+  let o = shaped(m, "e", g, ["ATTACK", "DECAY", "SUSTAIN", "RELEASE"], [3, 400, 0.6, 250], "OUT")
+  let i = formula(m, "inv", "1 - A", {out: "INV"})
+  wire(o, i, 0)
+  return {gate: jack(g, 0), out: jack(o, 0), inv: jack(i, 0)}
+end
+
+# The four times and levels of the envelope NAME, in ms and 0 to 1
+def shape_env(name, a, d, s, r)
+  turn(name, "ea", "v", a)
+  turn(name, "ed", "v", d)
+  turn(name, "es", "v", s)
+  turn(name, "er", "v", r)
+end
+
+# @module EURO SLOPES
+# Two rises and falls. ONCE: fired by TRIG, up over RISE, down over FALL. CYCLE: round and round, a slow wave or a fast
+# one. HOLD: up while TRIG is held. TIME CV makes both longer or shorter, in octaves. The key fires them until something
+# else does.
+def slopes(r, name)
+  let m = unit(r, name, "CONTROL", 32, 90, 70, "#e7dfc8")
+  let j = {}
+  for k in [1, 2]
+    let q = str(k)
+    let n = " " + q
+    let g = gatein(m, "t" + q, "TRIG" + n)
+    let c = node(m, "c" + q, "CONTROL", {in: "TIME CV" + n}, {}, {})
+    let up = octaves(m, "u" + q, c)
+    let f = node(m, "f" + q, "FUNC", {}, {out: "OUT" + n}, {mode: "MODE" + n})
+    dialed(f, "mode", 0, "ONCE/CYCLE/HOLD", 0, 2)
+    let ports = [1, 2]
+    for w in ["RISE", "FALL"] as i
+      let v = pot(m, lower(w) + q, w + n, [[5, 400], [80, 900]][k - 1][i], "ms", 1, 10000)
+      design.dial id=v name="v" unit="ms" low=1 high=10000 kind="knob"
+      let s = node(m, lower(w) + "s" + q, "Cx", {}, {}, {})
+      set(s, "b", 0.001)
+      wire(v, s, 0)
+      wire(two(m, lower(w) + "x" + q, "Cx", s, up), f, ports[i])
+    end
+    wire(g, f, 0)
+    j["trig" + q] = jack(g, 0)
+    j["time" + q] = jack(c, 0)
+    j["out" + q] = jack(f, 0)
+  end
+  return j
+end
+
+# @module EURO LFO
+# A slow wave in four shapes at once, -1 to 1, SQUARE 0 to 1. RATE CV moves it in octaves. RATE goes up into the audible.
+def lfo4(r, name)
+  let m = unit(r, name, "CONTROL", 20, 30, 20, "")
+  let p = pace(m, "RATE", 2, 0.02, 200)
+  let ph = node(m, "ph", "RAMP", {}, {}, {})
+  wire(p.id, ph, 0)
+  let j = {ratecv: p.cv}
+  for q in [["SINE", "sine(A)"], ["TRI", "1 - abs(A * 4 - 2)"], ["SAW", "A * 2 - 1"]]
+    let f = formula(m, lower(q[0]), q[1], {out: q[0]})
+    wire(ph, f, 0)
+    j[lower(q[0])] = jack(f, 0)
+  end
+  let half = node(m, "half", "NUMBER", {}, {}, {})
+  set(half, "v", 0.5)
+  let sq = node(m, "sq", "GREATER", {}, {out: "SQUARE"}, {})
+  wire(half, sq, 0)
+  wire(ph, sq, 1)
+  j.square = jack(sq, 0)
+  return j
+end
+
+# @module EURO RANDOM
+# STEPS: a new value RATE times a second, or at each TRIG. SMOOTH glides between them. WANDER drifts on its own. COIN is
+# a gate that comes up as often as ODDS says.
+def randoms(r, name)
+  let m = unit(r, name, "RANDOM", 28, 60, 40, "#22304a")
+  let p = pace(m, "RATE", 6, 0.1, 100)
+  let half = node(m, "half", "NUMBER", {}, {}, {})
+  set(half, "v", 0.5)
+  let ph = node(m, "ph", "RAMP", {}, {}, {})
+  wire(p.id, ph, 0)
+  let t = node(m, "trig", "GAIN", {in: "TRIG"}, {}, {})
+  wire(two(m, "tg", "GREATER", half, ph), t, 0)
+  let n = node(m, "n", "NOISE", {}, {}, {})
+  let h = node(m, "h", "SH", {}, {}, {})
+  wire(n, h, 0)
+  wire(t, h, 1)
+  let o = node(m, "o", "GAIN", {}, {out: "STEPS"}, {amt: "AMOUNT"})
+  dialed(o, "amt", 1, "%", 0, 100)
+  wire(h, o, 0)
+  let s = node(m, "s", "SMOOTH", {}, {out: "SMOOTH"}, {ms: "GLIDE"})
+  dialed(s, "ms", 80, "ms", 1, 2000)
+  design.dial id=s name="ms" unit="ms" low=1 high=2000 kind="knob"
+  wire(o, s, 0)
+  let d = node(m, "d", "DRIFT", {}, {out: "WANDER"}, {})
+  set(d, "rate", 1.5)
+  set(d, "depth", 1)
+  let odds = pot(m, "odds", "ODDS", 0.5, "%", 0, 100)
+  let uni = formula(m, "uni", "A * 0.5 + 0.5", {})
+  wire(h, uni, 0)
+  let up = two(m, "cg", "GREATER", odds, uni)
+  let c = node(m, "coin", "AND", {}, {out: "COIN"}, {})
+  wire(up, c, 0)
+  wire(t, c, 1)
+  return {ratecv: p.cv, trig: jack(t, 0), steps: jack(o, 0), smooth: jack(s, 0), wander: jack(d, 0), coin: jack(c, 0)}
+end
+
+# @module EURO SAMPLE HOLD
+# Two: what is at IN when TRIG rises, kept until it rises again.
+def samplehold(r, name)
+  let m = unit(r, name, "RANDOM", 20, 20, 20, "")
+  let j = {}
+  for k in ["1", "2"]
+    let h = node(m, "h" + k, "SH", {in: "IN " + k, trig: "TRIG " + k}, {out: "OUT " + k}, {})
+    j["in" + k] = jack(h, 0)
+    j["trig" + k] = jack(h, 1)
+    j["out" + k] = jack(h, 0)
+  end
+  return j
+end
+
+# @module EURO QUANTISER
+# A pitch moved to the nearest note of the song's key and scale. RANGE is how much of what comes in; TRANSPOSE after it.
+def quantiser(r, name)
+  let m = unit(r, name, "SEQUENCE", 25, 40, 10, "")
+  let a = att(m, "a", "IN", "RANGE", 1)
+  let q = node(m, "q", "QUANT", {}, {}, {})
+  let t = pot(m, "t", "TRANSPOSE", 0, "st", -24, 24)
+  let o = node(m, "o", "ADD", {}, {out: "OUT"}, {})
+  wire(a, q, 0)
+  wire(q, o, 0)
+  wire(t, o, 1)
+  return {input: jack(a, 0), out: jack(o, 0)}
+end
+
+# @module EURO OFFSETS
+# Three times: AMOUNT turns a signal up, off or upside down, OFFSET adds a steady voltage. With nothing in, the offset
+# is what comes out.
+def offsets(r, name)
+  let m = unit(r, name, "UTILITY", 20, 25, 25, "")
+  let j = {}
+  for k in ["1", "2", "3"]
+    let a = att(m, "a" + k, "IN " + k, "AMOUNT " + k, 1)
+    let f = pot(m, "f" + k, "OFFSET " + k, 0, "%", -100, 100)
+    let o = node(m, "o" + k, "ADD", {}, {out: "OUT " + k}, {})
+    wire(a, o, 0)
+    wire(f, o, 1)
+    j["in" + k] = jack(a, 0)
+    j["out" + k] = jack(o, 0)
+  end
+  return j
+end
+
+# @module EURO GLIDE
+# A voltage that takes its time: UP and DOWN are how long it needs to move by 1, an octave of pitch.
+def glide(r, name)
+  let m = unit(r, name, "UTILITY", 20, 15, 15, "")
+  let s = node(m, "s", "SLEW", {in: "IN"}, {out: "OUT"}, {up: "UP", down: "DOWN"})
+  for q in ["up", "down"]
+    dialed(s, q, 0.08, "s", 0.001, 10)
+  end
+  return {input: jack(s, 0), out: jack(s, 0)}
+end
+
+# @module EURO LOGIC
+# Two gates. BOTH, EITHER, ONE of them and not the other, and NOT A. OVER is on while A is more than LEVEL, so any signal can be a
+# gate.
+def logic(r, name)
+  let m = unit(r, name, "UTILITY", 20, 25, 5, "")
+  let a = node(m, "a", "GAIN", {in: "A"}, {}, {})
+  let b = node(m, "b", "GAIN", {in: "B"}, {}, {})
+  let both = node(m, "both", "AND", {}, {out: "BOTH"}, {})
+  let any = node(m, "any", "OR", {}, {out: "EITHER"}, {})
+  for q in [both, any]
+    wire(a, q, 0)
+    wire(b, q, 1)
+  end
+  let one = formula(m, "one", "A - B", {out: "ONE"})
+  wire(any, one, 0)
+  wire(both, one, 1)
+  let l = pot(m, "l", "LEVEL", 0.5, "%", -100, 100)
+  let over = node(m, "over", "GREATER", {}, {out: "OVER"}, {})
+  wire(a, over, 0)
+  wire(l, over, 1)
+  let no = formula(m, "no", "1 - A", {out: "NOT A"})
+  wire(over, no, 0)
+  return {a: jack(a, 0), b: jack(b, 0), both: jack(both, 0), either: jack(any, 0), one: jack(one, 0), over: jack(over, 0), nota: jack(no, 0)}
+end
+
+# @module EURO FOLLOWER
+# A sound's loudness as a voltage, and a gate while it is over LEVEL.
+def follower(r, name)
+  let m = unit(r, name, "CONTROL", 20, 25, 20, "")
+  let g = node(m, "g", "GAIN", {in: "IN"}, {}, {amt: "GAIN"})
+  dialed(g, "amt", 2, "x", 0, 16)
+  let f = node(m, "f", "FOLLOW", {}, {out: "OUT"}, {ms: "SPEED"})
+  dialed(f, "ms", 12, "ms", 1, 1000)
+  design.dial id=f name="ms" unit="ms" low=1 high=1000 kind="knob"
+  let l = pot(m, "l", "LEVEL", 0.2, "%", 0, 100)
+  let o = node(m, "o", "GREATER", {}, {out: "GATE"}, {})
+  wire(g, f, 0)
+  wire(f, o, 0)
+  wire(l, o, 1)
+  return {input: jack(g, 0), out: jack(f, 0), gate: jack(o, 0)}
+end

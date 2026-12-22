@@ -1,0 +1,14 @@
+# EURORACK, whole: every module, for a rack's script. A library (use "euro-systems").
+use "euro-sources"
+use "euro-shapers"
+use "euro-control"
+use "euro-sequence"
+use "euro-models"
+use "euro-voices"
+
+# cords, each [from, to]
+def cords(pairs)
+  for c in pairs
+    patch(c[0], c[1])
+  end
+end

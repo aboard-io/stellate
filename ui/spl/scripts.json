@@ -1509,6 +1509,72 @@
    "about": "Two oscillators and noise through a swept four-pole filter: a classic bass."
   },
   {
+   "id": "eurorack-acid",
+   "name": "ACID CASE",
+   "path": "spl/racks/eurorack-acid.spl",
+   "about": "Eight steps, a diode filter that talks, drive and an echo."
+  },
+  {
+   "id": "eurorack-bells",
+   "name": "TEMPLE",
+   "path": "spl/racks/eurorack-bells.spl",
+   "about": "A bell on the key, a bar finding its own notes in the scale, a skin beneath."
+  },
+  {
+   "id": "eurorack-choir",
+   "name": "MOUTHS",
+   "path": "spl/racks/eurorack-choir.spl",
+   "about": "Two throats on the key, their vowels moved by slow slopes."
+  },
+  {
+   "id": "eurorack-drums",
+   "name": "BUTTONS",
+   "path": "spl/racks/eurorack-drums.spl",
+   "about": "A drum machine: three rows of sixteen buttons, kick, snare and hats, driven."
+  },
+  {
+   "id": "eurorack-empty",
+   "name": "EMPTY CASE",
+   "path": "spl/racks/eurorack-empty.spl",
+   "about": "The key, an oscillator to hear, the way out, and three empty rows."
+  },
+  {
+   "id": "eurorack-pipes",
+   "name": "PIPES AND SKINS",
+   "path": "spl/racks/eurorack-pipes.spl",
+   "about": "A breathy pipe on the key, a stopped one answering in steps, a skin drum."
+  },
+  {
+   "id": "eurorack-plucks",
+   "name": "WOOD AND WATER",
+   "path": "spl/racks/eurorack-plucks.spl",
+   "about": "Plucks through low-pass gates, struck in threes and fives, no two alike."
+  },
+  {
+   "id": "eurorack-semis",
+   "name": "TWO SEMIS",
+   "path": "spl/racks/eurorack-semis.spl",
+   "about": "A bass and a drum, two whole voices on one clock, the drum bending the bass."
+  },
+  {
+   "id": "eurorack-swarm",
+   "name": "SWARM",
+   "path": "spl/racks/eurorack-swarm.spl",
+   "about": "Five saws opening through a filter and a phaser: a wide chord pad."
+  },
+  {
+   "id": "eurorack-undertones",
+   "name": "UNDERTONES",
+   "path": "spl/racks/eurorack-undertones.spl",
+   "about": "One clock divided four ways, six oscillators under the key, an echo."
+  },
+  {
+   "id": "eurorack",
+   "name": "EURORACK",
+   "path": "spl/racks/eurorack.spl",
+   "about": "A case of your own: one voice from single modules, and room for more."
+  },
+  {
    "id": "matrix-cabinet-bass",
    "name": "MATRIX BASS",
    "path": "spl/racks/matrix-cabinet-bass.spl",

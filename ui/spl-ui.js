@@ -8227,7 +8227,7 @@ async function dispatchAction(act, ev, el) {
     case 'raw_close_drawer': {
       stopLearnAudio();
       if (window.S88StudioLabs && window.S88StudioLabs.stopAll) window.S88StudioLabs.stopAll();
-      if (window.S88Eurorack && window.S88Eurorack.stopAll) window.S88Eurorack.stopAll();
+      if (window.S88RackStudio && window.S88RackStudio.stopAll) window.S88RackStudio.stopAll();
       closeRawDeepMenu();
       ui.raw_drawer = '';
       ui.wb_open = false;
@@ -11073,7 +11073,7 @@ async function dispatchAction(act, ev, el) {
     case 'wb_set_tab': {
       const next = String(act.tab || 'modules');
       if (next !== 'modules' && window.S88SysModules && window.S88SysModules.stopAll) window.S88SysModules.stopAll();
-      if (next !== 'rack' && window.S88Eurorack && window.S88Eurorack.stopAll) window.S88Eurorack.stopAll();
+      if (next !== 'rack' && window.S88RackStudio && window.S88RackStudio.stopAll) window.S88RackStudio.stopAll();
       ui.wb_tab = next;
       ensureUnifiedLibIndex();
       if (ui.wb_tab === 'browser' && !ui.wb_sel_id) {
@@ -13805,7 +13805,7 @@ async function renderNow() {
       hydrateStudioLabs();
       hydrateWorkbenchWidgets();
       hydrateSysModules();
-      hydrateSysEurorack();
+      hydrateSysRack();
       wbSyncIdeDom();
     }
     bindTimelineScrollShrink();
@@ -21754,88 +21754,13 @@ function makeStudioHost() {
   };
 }
 
-function hydrateSysEurorack() {
-  if (ui.raw_drawer !== 'browser' || ui.wb_tab !== 'rack' || !window.S88Eurorack) return;
+function hydrateSysRack() {
+  if (ui.raw_drawer !== 'browser' || ui.wb_tab !== 'rack' || !window.S88RackStudio) return;
   const el = document.getElementById('sys-eurorack-stage');
   if (!el) return;
-  (window.S88RackStudio || window.S88Eurorack).mount(el, {
+  window.S88RackStudio.mount(el, {
     melodicTrack: () => getLearnHost().melodicTrack(),
     changed: ti => { if (ti >= 0) ui.active_track = ti; flushDraftSync(); scheduleRender(); },
-    commitRigToSong: rig => {
-      try {
-        const s = song();
-        if (!s || !Array.isArray(s.tracks) || !rig || !Array.isArray(rig.modules)) return { ok: false, msg: 'NO SONG' };
-        const ops = [O.set(['bpm'], clamp(Math.round(rig.bpm || 120), 40, 220))];
-        const tracks = s.tracks;
-        const drumTi = tracks.findIndex(t => t && t.mode === 3);
-        const bassTi = tracks.findIndex((t, i) => i !== drumTi && t && /bass|sub/i.test(t.name || '')) >= 0
-          ? tracks.findIndex((t, i) => i !== drumTi && t && /bass|sub/i.test(t.name || ''))
-          : tracks.findIndex((t, i) => i !== drumTi && t && t.mode !== 3);
-        const padTi = tracks.findIndex((t, i) => i !== drumTi && i !== bassTi && t && /pad|key|chord|poly/i.test(t.name || '')) >= 0
-          ? tracks.findIndex((t, i) => i !== drumTi && i !== bassTi && t && /pad|key|chord|poly/i.test(t.name || ''))
-          : tracks.findIndex((t, i) => i !== drumTi && i !== bassTi && t && t.mode !== 3);
-        let committed = 0;
-
-        for (const m of rig.modules) {
-          if (m.type === 'tr808' && drumTi >= 0) {
-            const notes = [];
-            const map = { BD: 0, SD: 1, CP: 2, CH: 3, OH: 4, RM: 5, TM: 6, CB: 7 };
-            for (const [vn, row] of Object.entries(m.grid || {})) {
-              const pad = map[vn] ?? 0;
-              for (let i = 0; i < 16; i++) if (row[i]) notes.push({ n: pad, s: i, l: 1, v: 108 });
-            }
-            if (notes.length) {
-              ops.push(O.set(['tracks', drumTi, 'patterns', 0, 'len'], 16));
-              ops.push(O.set(['tracks', drumTi, 'patterns', 0, 'notes'], notes));
-              committed++;
-            }
-          } else if (m.type === 'dfam' && drumTi >= 0 && !rig.modules.some(x => x.type === 'tr808')) {
-            const notes = [];
-            for (let i = 0; i < 8; i++) {
-              if (m.seq.on[i]) notes.push({ n: i % 2 === 0 ? 0 : 1, s: i * 2, l: 1, v: clamp(Math.round(m.seq.vel[i] || 96), 1, 127) });
-            }
-            if (notes.length) {
-              ops.push(O.set(['tracks', drumTi, 'patterns', 0, 'len'], 16));
-              ops.push(O.set(['tracks', drumTi, 'patterns', 0, 'notes'], notes));
-              committed++;
-            }
-          } else if (m.type === 'm32' && bassTi >= 0) {
-            const { len, notes } = window.S88EurorackDsp.seqNotes(m);
-            if (notes.length) {
-              ops.push(O.set(['tracks', bassTi, 'patterns', 0, 'len'], len));
-              ops.push(O.set(['tracks', bassTi, 'patterns', 0, 'notes'], notes));
-              committed++;
-            }
-          } else if (m.type === 'acid303' && bassTi >= 0) {
-            const notes = [];
-            for (let i = 0; i < 16; i++) {
-              const cell = m.seq[i];
-              if (cell && cell.on) notes.push({ n: clamp(Math.round(cell.n || 36), 24, 96), s: i, l: 1, v: cell.acc ? 118 : 92 });
-            }
-            if (notes.length) {
-              ops.push(O.set(['tracks', bassTi, 'patterns', 0, 'len'], 16));
-              ops.push(O.set(['tracks', bassTi, 'patterns', 0, 'notes'], notes));
-              committed++;
-            }
-          } else if (m.type === 'subh' && padTi >= 0) {
-            const notes = [];
-            for (let i = 0; i < 4; i++) {
-              notes.push({ n: clamp(48 + Math.round(m.seq1[i] || 0), 24, 84), s: i * 4, l: 3, v: 90 });
-              notes.push({ n: clamp(60 + Math.round(m.seq2[i] || 0), 36, 96), s: i * 4, l: 3, v: 82 });
-            }
-            ops.push(O.set(['tracks', padTi, 'patterns', 0, 'len'], 16));
-            ops.push(O.set(['tracks', padTi, 'patterns', 0, 'notes'], notes));
-            committed++;
-          }
-        }
-        Doc.dispatch(ops, { label: 'COMMIT STELLATE RACK' });
-        flushDraftSync();
-        scheduleRender();
-        return { ok: true, msg: 'COMMITTED ' + committed + ' PART' + (committed === 1 ? '' : 'S') };
-      } catch (e) {
-        return { ok: false, msg: 'ERR' };
-      }
-    },
   });
 }
 

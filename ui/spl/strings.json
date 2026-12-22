@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4264,
+ "count": 4468,
  "strings": [
   {
    "id": "001698d357",
@@ -135,6 +135,14 @@
    "text": "Set hands to 3 for three clockwise blades. Change it to -3 to reverse them.",
    "at": [
     "wipes/146-clock:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "018711ba3b",
+   "text": "A breathy pipe on the key, a stopped one answering in steps, a skin drum.",
+   "at": [
+    "racks/eurorack-pipes:5 @about"
    ],
    "max": 180
   },
@@ -367,6 +375,13 @@
    ]
   },
   {
+   "id": "034f142068",
+   "text": "RATIO",
+   "at": [
+    "libraries/euro-sources:53 pot(label)"
+   ]
+  },
+  {
    "id": "034f1965cc",
    "text": "XY",
    "at": [
@@ -535,6 +550,13 @@
    ]
   },
   {
+   "id": "043d3d16f0",
+   "text": "VCO DECAY",
+   "at": [
+    "libraries/euro-voices:208 fallen(label)"
+   ]
+  },
+  {
    "id": "04b2fefccf",
    "text": "New notes in green",
    "at": [
@@ -651,6 +673,13 @@
     "effects/patch-steep-band:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "0590166b2a",
+   "text": "MOUTHS: ",
+   "at": [
+    "racks/eurorack-choir:41 say"
+   ]
   },
   {
    "id": "05a69f6175",
@@ -798,6 +827,13 @@
    "max": 140
   },
   {
+   "id": "071c0cce70",
+   "text": "A pitch moved to the nearest note of the song's key and scale. RANGE is how much of what comes in; TRANSPOSE after it.",
+   "at": [
+    "libraries/euro-control:129 @module about"
+   ]
+  },
+  {
    "id": "071c9f376d",
    "text": "FOF formant grain synthesis (SE_FOF)",
    "at": [
@@ -816,6 +852,13 @@
    "text": "PITCH (octaves). Out: FINAL (folded), SINE (the principal, round), MOD (the modulator alone).",
    "at": [
     "libraries/west:10 @module about"
+   ]
+  },
+  {
+   "id": "075c83c679",
+   "text": "TWO SEMIS: ",
+   "at": [
+    "racks/eurorack-semis:29 say"
    ]
   },
   {
@@ -986,6 +1029,13 @@
     "racks/matrix-cabinet-strings:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "086bfb42cb",
+   "text": "ENV",
+   "at": [
+    "libraries/euro-voices:53 shaped(label)"
+   ]
   },
   {
    "id": "087f313add",
@@ -1233,6 +1283,13 @@
    "max": 40
   },
   {
+   "id": "0af497508f",
+   "text": "EURO DRIVE",
+   "at": [
+    "libraries/euro-shapers:162 @module"
+   ]
+  },
+  {
    "id": "0b000ef32e",
    "text": "Key shadow",
    "at": [
@@ -1245,6 +1302,13 @@
    "text": "Change insert FX type",
    "at": [
     "libraries/ui-track-mix:69 p_menu(tip)"
+   ]
+  },
+  {
+   "id": "0b21d728f7",
+   "text": "else does.",
+   "at": [
+    "libraries/euro-control:27 @module about"
    ]
   },
   {
@@ -1427,6 +1491,14 @@
    ]
   },
   {
+   "id": "0c88b9abb0",
+   "text": "Five saws opening through a filter and a phaser: a wide chord pad.",
+   "at": [
+    "racks/eurorack-swarm:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "0c90ab46d1",
    "text": "Across four bars, put a kick on each beat, a clap on two and four, and a hat on every offbeat.",
    "at": [
@@ -1466,6 +1538,13 @@
    "text": "Shift →2",
    "at": [
     "libraries/transform-lanes:43 map:title"
+   ]
+  },
+  {
+   "id": "0cf81c47ab",
+   "text": "OF",
+   "at": [
+    "libraries/euro-sequence:143 pot(label)"
    ]
   },
   {
@@ -1553,6 +1632,13 @@
    ]
   },
   {
+   "id": "0d5b8930df",
+   "text": "EURO OFFSETS",
+   "at": [
+    "libraries/euro-control:142 @module"
+   ]
+  },
+  {
    "id": "0d6b47cff2",
    "text": "Jacks in: PULSE IN. Out: OUT. Knobs: ATTACK, SUSTAIN, DECAY.",
    "at": [
@@ -1579,6 +1665,13 @@
    "text": "Turn 921B OSC 2 FREQUENCY up a little and OSC 3 FREQUENCY down a little.",
    "at": [
     "studios/cabinet:62 step(ask)"
+   ]
+  },
+  {
+   "id": "0db12dbf71",
+   "text": "TURN",
+   "at": [
+    "libraries/euro-sequence:145 pot(label)"
    ]
   },
   {
@@ -2125,6 +2218,13 @@
    "max": 180
   },
   {
+   "id": "1127ccbfa2",
+   "text": "PLACE",
+   "at": [
+    "libraries/euro-models:16 pot(label)"
+   ]
+  },
+  {
    "id": "11327b2535",
    "text": "Reed pressure and bite",
    "at": [
@@ -2480,6 +2580,13 @@
    ]
   },
   {
+   "id": "13e917036e",
+   "text": "One cutoff, three filters at it: LOW, BAND and HIGH out at once, 12 dB an octave.",
+   "at": [
+    "libraries/euro-shapers:17 @module about"
+   ]
+  },
+  {
    "id": "13e992aecb",
    "text": "Listens for the note, then rings it against a sine tuned from what it heard.",
    "at": [
@@ -2586,6 +2693,13 @@
    ]
   },
   {
+   "id": "14ca736b33",
+   "text": "EURO PIPE",
+   "at": [
+    "libraries/euro-models:158 @module"
+   ]
+  },
+  {
    "id": "14dbd8c0e4",
    "text": "THE MISSING BEAT",
    "at": [
@@ -2649,6 +2763,13 @@
     "studios/acid-line:21 knobrange(label)",
     "studios/acid:24 takebar(label)",
     "studios/east-coast:19 knobrange(label)"
+   ]
+  },
+  {
+   "id": "15be408423",
+   "text": "Draws what is at IN, as this patch plays it when a key is struck. TIME is how much of it. THRU passes it on.",
+   "at": [
+    "libraries/euro-shapers:299 @module about"
    ]
   },
   {
@@ -2855,6 +2976,13 @@
    ]
   },
   {
+   "id": "1713d4abf9",
+   "text": "TRANSPOSE",
+   "at": [
+    "libraries/euro-control:134 pot(label)"
+   ]
+  },
+  {
    "id": "1737c116e9",
    "text": "Folder 2X",
    "at": [
@@ -2959,6 +3087,13 @@
    "text": "Experimental XY Morph",
    "at": [
     "libraries/step-compose:447 map:label"
+   ]
+  },
+  {
+   "id": "1805974844",
+   "text": "short trigger at CV is enough. FALL is how long the lamp takes.",
+   "at": [
+    "libraries/euro-shapers:58 @module about"
    ]
   },
   {
@@ -3189,6 +3324,13 @@
    ]
   },
   {
+   "id": "19e78f43bc",
+   "text": "EURO CLOCK",
+   "at": [
+    "libraries/euro-sequence:5 @module"
+   ]
+  },
+  {
    "id": "19e8681617",
    "text": "Short and long",
    "at": [
@@ -3215,6 +3357,20 @@
    "text": "Choose Write. Change one pitch where the perfect intervals repeat. Listen again.",
    "at": [
     "courses/counterpoint:109 task(text)"
+   ]
+  },
+  {
+   "id": "1a03958c5b",
+   "text": "Two gates that open a filter and a level together and let go slowly, as a lamp cools: wood, water, plucked strings. A",
+   "at": [
+    "libraries/euro-shapers:57 @module about"
+   ]
+  },
+  {
+   "id": "1a05b8707e",
+   "text": "A spring tank. The tail is the machine's SPRING insert, put on the rack's track after OUTPUT when this is added; here",
+   "at": [
+    "libraries/euro-shapers:275 @module about"
    ]
   },
   {
@@ -3287,6 +3443,13 @@
    "text": "Keep each neighboring pair of upper voices within an octave. Give the bass more space if it needs it.",
    "at": [
     "courses/harmony:52 card(text)"
+   ]
+  },
+  {
+   "id": "1a6ba01102",
+   "text": "already, so PITCH is TRANSPOSE alone. MACRO 1 to MACRO 3 are the design's own three knobs.",
+   "at": [
+    "libraries/euro-sources:6 @module about"
    ]
   },
   {
@@ -3693,6 +3856,14 @@
    ]
   },
   {
+   "id": "1df6880da8",
+   "text": "The key, an oscillator to hear, the way out, and three empty rows.",
+   "at": [
+    "racks/eurorack-empty:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1df78c7237",
    "text": "EAST: ",
    "at": [
@@ -3720,6 +3891,13 @@
     "wipes/08-iris-out:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "1e4735419a",
+   "text": "EURO COMPLEX OSC",
+   "at": [
+    "libraries/euro-sources:47 @module"
+   ]
   },
   {
    "id": "1e5b3fc474",
@@ -3814,6 +3992,13 @@
    "max": 180
   },
   {
+   "id": "1f3b918dea",
+   "text": "EURO KEYS",
+   "at": [
+    "libraries/euro-sources:4 @module"
+   ]
+  },
+  {
    "id": "1f5ba56aac",
    "text": "Edit bar one of Keys and run phrase.fugue tracks=[2, 3, 1] to hear another version.",
    "at": [
@@ -3846,6 +4031,13 @@
    "text": "HUE",
    "at": [
     "studios/synth-drop-lab:41 song_knob(label)"
+   ]
+  },
+  {
+   "id": "1f8aec437c",
+   "text": "EURO KICK",
+   "at": [
+    "libraries/euro-voices:252 @module"
    ]
   },
   {
@@ -4161,6 +4353,13 @@
    ]
   },
   {
+   "id": "21837163bd",
+   "text": "HITS",
+   "at": [
+    "libraries/euro-sequence:141 pot(label)"
+   ]
+  },
+  {
    "id": "218e6c6576",
    "text": "Matrix Sequence",
    "at": [
@@ -4417,6 +4616,13 @@
     "racks/acid-pair:6 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "23a8220073",
+   "text": "Two tones for the drum and a burst of noise for the wires; SNAP is how much of the second.",
+   "at": [
+    "libraries/euro-voices:281 @module about"
+   ]
   },
   {
    "id": "23a9180eca",
@@ -4851,6 +5057,13 @@
    ]
   },
   {
+   "id": "2704c1d8c3",
+   "text": "INDEX",
+   "at": [
+    "libraries/euro-sources:56 pot(label)"
+   ]
+  },
+  {
    "id": "270e04692d",
    "text": "MATRIX STRINGS: ",
    "at": [
@@ -5117,6 +5330,13 @@
    ]
   },
   {
+   "id": "2950beb948",
+   "text": "The key you play. GATE is held while it is, VELOCITY how hard it was struck. The oscillators follow the key",
+   "at": [
+    "libraries/euro-sources:5 @module about"
+   ]
+  },
+  {
    "id": "29556d67c6",
    "text": "HOLD 2, CLOCK 1, CLOCK 2.",
    "at": [
@@ -5299,6 +5519,13 @@
    ]
   },
   {
+   "id": "2a9f84fa08",
+   "text": "The song's beat as gates: BEATS is the length of one (a quarter: sixteenths). Half as fast, a quarter, an eighth.",
+   "at": [
+    "libraries/euro-sequence:6 @module about"
+   ]
+  },
+  {
    "id": "2ab665c20a",
    "text": "Wave curve",
    "at": [
@@ -5478,6 +5705,13 @@
    "at": [
     "repertoire/mazurka:3 map:title",
     "scores/tchaikovsky-mazurka-in-d-minor:206 map:title"
+   ]
+  },
+  {
+   "id": "2b8962f918",
+   "text": "EURO LADDER",
+   "at": [
+    "libraries/euro-shapers:4 @module"
    ]
   },
   {
@@ -5688,12 +5922,26 @@
    ]
   },
   {
+   "id": "2d2c9cc13d",
+   "text": "Four square waves out of tune with each other and noise, above TONE. SHUT is short, OPEN long; a shut hat cuts an",
+   "at": [
+    "libraries/euro-voices:314 @module about"
+   ]
+  },
+  {
    "id": "2d2cb022bc",
    "text": "Speed",
    "at": [
     "loss/disc:8 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "2d307d34e3",
+   "text": "EURO NOISE",
+   "at": [
+    "libraries/euro-sources:160 @module"
+   ]
   },
   {
    "id": "2d409a89ce",
@@ -5892,6 +6140,13 @@
    "max": 40
   },
   {
+   "id": "2ee43a1b7f",
+   "text": "and two rows of four steps, moved on by four counters that divide one clock by different numbers. SUB: the divisor,",
+   "at": [
+    "libraries/euro-voices:100 @module about"
+   ]
+  },
+  {
    "id": "2ef5e4452a",
    "text": ", and ",
    "at": [
@@ -5997,6 +6252,13 @@
    ]
   },
   {
+   "id": "2f809d0fbf",
+   "text": "EURO RANDOM",
+   "at": [
+    "libraries/euro-control:78 @module"
+   ]
+  },
+  {
    "id": "2f8dfe26c1",
    "text": "Jet travel and register",
    "at": [
@@ -6038,6 +6300,13 @@
    "text": "Semi +1",
    "at": [
     "libraries/transform-lanes:59 map:title"
+   ]
+  },
+  {
+   "id": "2ff50c4f0f",
+   "text": "FINE",
+   "at": [
+    "libraries/euro-sources:29 pot(label)"
    ]
   },
   {
@@ -6643,9 +6912,18 @@
    ]
   },
   {
+   "id": "338a8b6ea5",
+   "text": "Four in, one out: each CLOCK moves on to the next. STEPS is how many it goes through.",
+   "at": [
+    "libraries/euro-sequence:175 @module about"
+   ]
+  },
+  {
    "id": "33906a7dfd",
    "text": "OPEN",
    "at": [
+    "libraries/euro-shapers:64 att(label)",
+    "libraries/euro-voices:321 fallen(label)",
     "studios/perform-desk:20 pad_rect(label)"
    ]
   },
@@ -6762,6 +7040,14 @@
    "max": 40
   },
   {
+   "id": "3448c26ce8",
+   "text": "Plucks through low-pass gates, struck in threes and fives, no two alike.",
+   "at": [
+    "racks/eurorack-plucks:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "344c776cd7",
    "text": "Toggle bus pan automation",
    "at": [
@@ -6822,6 +7108,13 @@
    ]
   },
   {
+   "id": "34ca2fbbca",
+   "text": "EURO HATS",
+   "at": [
+    "libraries/euro-voices:313 @module"
+   ]
+  },
+  {
    "id": "34de019006",
    "text": "Each note returns one beat later. How many notes can you see?",
    "at": [
@@ -6870,6 +7163,13 @@
    "text": "Write I, vi, IV, V, I with the root lowest. Keep the voices in order.",
    "at": [
     "courses/harmony:72 guide(prompt)"
+   ]
+  },
+  {
+   "id": "351c9992bd",
+   "text": "EURO LFO",
+   "at": [
+    "libraries/euro-control:56 @module"
    ]
   },
   {
@@ -7051,6 +7351,13 @@
    "text": "steps_path: a list of places, one a step",
    "at": [
     "libraries/cube-paths:249 fail"
+   ]
+  },
+  {
+   "id": "3678d98fd6",
+   "text": "EURO SNARE",
+   "at": [
+    "libraries/euro-voices:280 @module"
    ]
   },
   {
@@ -7265,6 +7572,13 @@
    "text": "Multiply the input by a moving wave. Each frequency in the input produces a sum and a difference.",
    "at": [
     "effects/ring-mod:6 about"
+   ]
+  },
+  {
+   "id": "38062e44f5",
+   "text": "CV 2 AMT",
+   "at": [
+    "libraries/euro:69 octin(label)"
    ]
   },
   {
@@ -7502,6 +7816,14 @@
    ]
   },
   {
+   "id": "3961dd2ad3",
+   "text": "Two semis",
+   "at": [
+    "racks/eurorack-semis:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3964995d71",
    "text": "Count to three. On which beat does the left hand answer the bass?",
    "at": [
@@ -7513,6 +7835,13 @@
    "text": "Editing the shared pattern changes both ends. Copy its notes to change just the return.",
    "at": [
     "tutorials/return:98 map:guide"
+   ]
+  },
+  {
+   "id": "398a25c724",
+   "text": "EURO MONO32",
+   "at": [
+    "libraries/euro-voices:23 @module"
    ]
   },
   {
@@ -7662,6 +7991,13 @@
    "max": 180
   },
   {
+   "id": "3a9454f0b4",
+   "text": "BREATH",
+   "at": [
+    "libraries/euro-models:174 pot(label)"
+   ]
+  },
+  {
    "id": "3a9c736b31",
    "text": "Rate",
    "at": [
@@ -7722,10 +8058,31 @@
    "max": 40
   },
   {
+   "id": "3adabc139c",
+   "text": "One oscillator, the diode filter, a short envelope. A hard key is an accent: it opens the filter and is louder.",
+   "at": [
+    "libraries/euro-voices:61 @module about"
+   ]
+  },
+  {
    "id": "3adabcd6ab",
    "text": "Play or stop (Space)",
    "at": [
     "libraries/ui-tl-head:14 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "3ae81d69fb",
+   "text": "Three rows of sixteen switches, a bar of sixteenths: a drum machine's buttons.",
+   "at": [
+    "libraries/euro-sequence:112 @module about"
+   ]
+  },
+  {
+   "id": "3aecf6b41b",
+   "text": "Six sines at the key's first six harmonics, a slider each. ODD EVEN leans to one set or the other, and CV moves it.",
+   "at": [
+    "libraries/euro-sources:88 @module about"
    ]
   },
   {
@@ -7909,6 +8266,13 @@
    "text": "PAD GAIN",
    "at": [
     "libraries/ui-track-mix:266 map:label"
+   ]
+  },
+  {
+   "id": "3c53951774",
+   "text": "FM AMT",
+   "at": [
+    "libraries/euro-sources:31 att(label)"
    ]
   },
   {
@@ -8318,6 +8682,13 @@
    ]
   },
   {
+   "id": "407e72adcb",
+   "text": "EURO BIG TRIGGERS",
+   "at": [
+    "libraries/euro-sequence:111 @module"
+   ]
+  },
+  {
    "id": "4088ab2571",
    "text": "Soften fast changes in the groove",
    "at": [
@@ -8548,6 +8919,13 @@
    "max": 80
   },
   {
+   "id": "429cd245a5",
+   "text": "Three times: AMOUNT turns a signal up, off or upside down, OFFSET adds a steady voltage. With nothing in, the offset",
+   "at": [
+    "libraries/euro-control:143 @module about"
+   ]
+  },
+  {
    "id": "42a1992c8c",
    "text": "Reset custom voicing back to automatic voice leading",
    "at": [
@@ -8687,6 +9065,13 @@
    "text": "Toggle L2 → Wavecube Y LFO",
    "at": [
     "libraries/ui-sound-src:183 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "43afedd10f",
+   "text": "EURO FOLDER",
+   "at": [
+    "libraries/euro-shapers:101 @module"
    ]
   },
   {
@@ -8907,6 +9292,13 @@
    ]
   },
   {
+   "id": "4567e3abaf",
+   "text": "forward (oo to ee). PRESSURE is breath, TENSION tightens the folds, SIZE is how long the throat is.",
+   "at": [
+    "libraries/euro-models:91 @module about"
+   ]
+  },
+  {
    "id": "4572287ef1",
    "text": "Neo-Riemannian harmonic triangle lattice built purely with SDK canvas_view, automation, and live keys.",
    "at": [
@@ -9035,6 +9427,15 @@
    "max": 40
   },
   {
+   "id": "467a3b737d",
+   "text": "RATE",
+   "at": [
+    "libraries/euro-control:60 pace(label)",
+    "libraries/euro-control:83 pace(label)",
+    "libraries/euro-shapers:187 pace(label)"
+   ]
+  },
+  {
    "id": "468426daed",
    "text": "Growing chart",
    "at": [
@@ -9063,6 +9464,13 @@
    "text": "The 208's envelope generator: up over ATTACK, down over DECAY, fired by the key or a pulse. MODE 0 transient, 1",
    "at": [
     "libraries/west200-control:79 @module about"
+   ]
+  },
+  {
+   "id": "46b9fd971f",
+   "text": "EURO SCOPE",
+   "at": [
+    "libraries/euro-shapers:298 @module"
    ]
   },
   {
@@ -9209,6 +9617,21 @@
    "at": [
     "tutorials/acid:91 map:done"
    ]
+  },
+  {
+   "id": "483c6cb4e0",
+   "text": "TONGUE",
+   "at": [
+    "libraries/euro-models:127 pot(label)"
+   ]
+  },
+  {
+   "id": "484c946f2a",
+   "text": "A bell on the key, a bar finding its own notes in the scale, a skin beneath.",
+   "at": [
+    "racks/eurorack-bells:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "484de1cd03",
@@ -9393,6 +9816,8 @@
    "id": "49f37bf2cf",
    "text": "CUTOFF",
    "at": [
+    "libraries/euro-voices:7 pot(label)",
+    "libraries/euro:67 pot(label)",
     "libraries/ui-sound-drums:54 map:label",
     "libraries/ui-track-mix:263 map:label",
     "libraries/ui-track-sound:149 map:label"
@@ -9572,6 +9997,13 @@
    "max": 80
   },
   {
+   "id": "4b582e5e8f",
+   "text": "EURO VCA",
+   "at": [
+    "libraries/euro-shapers:77 @module"
+   ]
+  },
+  {
    "id": "4b59dea1a2",
    "text": "KEYTRACK",
    "at": [
@@ -9694,6 +10126,13 @@
    "text": "Make it squelch",
    "at": [
     "studios/acid-line:55 step(goal)"
+   ]
+  },
+  {
+   "id": "4c34ca1aca",
+   "text": "AMOUNT ",
+   "at": [
+    "libraries/euro-control:149 att(label)"
    ]
   },
   {
@@ -9973,6 +10412,13 @@
    ]
   },
   {
+   "id": "4ee9fb2e1a",
+   "text": "A voice: folds that open and shut at the key, and a mouth of four resonances. JAW opens it (ee to ah), TONGUE brings it",
+   "at": [
+    "libraries/euro-models:90 @module about"
+   ]
+  },
+  {
    "id": "4f1e8068f6",
    "text": "Key from ",
    "at": [
@@ -10128,6 +10574,13 @@
    "max": 180
   },
   {
+   "id": "5022f63ce6",
+   "text": "to 0.",
+   "at": [
+    "libraries/euro-control:6 @module about"
+   ]
+  },
+  {
    "id": "50246993de",
    "text": "Row spacing",
    "at": [
@@ -10141,6 +10594,14 @@
     "wipes/91-heart:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "503d46db37",
+   "text": "Buttons",
+   "at": [
+    "racks/eurorack-drums:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "504e493386",
@@ -10413,6 +10874,13 @@
    ]
   },
   {
+   "id": "527e86a506",
+   "text": "gate.",
+   "at": [
+    "libraries/euro-control:173 @module about"
+   ]
+  },
+  {
    "id": "528b94613c",
    "text": "Kick, snare or hat",
    "at": [
@@ -10666,6 +11134,21 @@
    "text": "Where it is plucked, near the bridge or toward the middle",
    "at": [
     "instruments/plucked-string:11 control(tip)"
+   ]
+  },
+  {
+   "id": "548e9457a5",
+   "text": "Wood and water",
+   "at": [
+    "racks/eurorack-plucks:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "5493c72c15",
+   "text": "HARDNESS",
+   "at": [
+    "libraries/euro-models:17 pot(label)"
    ]
   },
   {
@@ -10940,6 +11423,13 @@
    ]
   },
   {
+   "id": "56d9f511b7",
+   "text": "Two rises and falls. ONCE: fired by TRIG, up over RISE, down over FALL. CYCLE: round and round, a slow wave or a fast",
+   "at": [
+    "libraries/euro-control:25 @module about"
+   ]
+  },
+  {
    "id": "56dd9ca238",
    "text": "Land on a consonance on one. Try a turn called a cambiata. Step down to a clash, drop a third, then step back up.",
    "at": [
@@ -10973,10 +11463,32 @@
    "max": 180
   },
   {
+   "id": "56fab6c59b",
+   "text": "A case of your own: one voice from single modules, and room for more.",
+   "at": [
+    "racks/eurorack:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "56fedd420a",
+   "text": "JAW",
+   "at": [
+    "libraries/euro-models:124 pot(label)"
+   ]
+  },
+  {
    "id": "5704e53def",
    "text": "Play the sample backwards",
    "at": [
     "libraries/ui-track-sound:164 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "572687158a",
+   "text": "Breath over the end of a pipe: noise and a tone locked to it, ringing at the pipe's lengths. PRESSURE is the breath,",
+   "at": [
+    "libraries/euro-models:159 @module about"
    ]
   },
   {
@@ -11047,6 +11559,20 @@
    "text": "Add a hat every other step. Keep the gaps even.",
    "at": [
     "tutorials/rock:52 watch(text)"
+   ]
+  },
+  {
+   "id": "578e6dad8d",
+   "text": "RANGE",
+   "at": [
+    "libraries/euro-control:132 att(label)"
+   ]
+  },
+  {
+   "id": "579a9b58de",
+   "text": "TEMPLE: ",
+   "at": [
+    "racks/eurorack-bells:32 say"
    ]
   },
   {
@@ -11234,6 +11760,14 @@
    ]
   },
   {
+   "id": "591a417e80",
+   "text": "VCF DECAY",
+   "at": [
+    "libraries/euro-voices:169 fallen(label)",
+    "libraries/euro-voices:210 fallen(label)"
+   ]
+  },
+  {
    "id": "594b0cae53",
    "text": "Whichever edge arrives first wins. Try MAX to make a box.",
    "at": [
@@ -11362,6 +11896,14 @@
    "at": [
     "studios/cubes:37 cubestep(recap)"
    ]
+  },
+  {
+   "id": "5ad7adb902",
+   "text": "Eight steps, a diode filter that talks, drive and an echo.",
+   "at": [
+    "racks/eurorack-acid:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5adbca1032",
@@ -11579,6 +12121,14 @@
    ]
   },
   {
+   "id": "5c7e3aec1f",
+   "text": "Swarm",
+   "at": [
+    "racks/eurorack-swarm:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "5c800be996",
    "text": ") — presets & custom",
    "at": [
@@ -11781,6 +12331,25 @@
    ]
   },
   {
+   "id": "5d84eb9e92",
+   "text": "OUT",
+   "at": [
+    "libraries/euro-control:10 shaped(label)",
+    "libraries/euro-models:67 level(label)",
+    "libraries/euro-models:154 level(label)",
+    "libraries/euro-models:206 level(label)",
+    "libraries/euro-sources:125 level(label)",
+    "libraries/euro-sources:156 level(label)",
+    "libraries/euro-voices:56 level(label)",
+    "libraries/euro-voices:94 level(label)",
+    "libraries/euro-voices:172 level(label)",
+    "libraries/euro-voices:248 level(label)",
+    "libraries/euro-voices:276 level(label)",
+    "libraries/euro-voices:309 level(label)",
+    "libraries/euro-voices:345 level(label)"
+   ]
+  },
+  {
    "id": "5d8ed30e58",
    "text": "CABINET 994 MULTIPLES",
    "at": [
@@ -11827,6 +12396,13 @@
    "text": "BUILD INSTRUMENT",
    "at": [
     "studios/build-instrument:7 map:title"
+   ]
+  },
+  {
+   "id": "5e3d4c8c33",
+   "text": "WIDTH",
+   "at": [
+    "libraries/euro-sources:35 pot(label)"
    ]
   },
   {
@@ -11877,6 +12453,14 @@
    "at": [
     "libraries/ui-sound-src:59 p_btn(tip)"
    ]
+  },
+  {
+   "id": "5e83789be8",
+   "text": "Temple",
+   "at": [
+    "racks/eurorack-bells:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "5e8abbee67",
@@ -11996,6 +12580,13 @@
    "text": "Hear the backbeat?",
    "at": [
     "tutorials/rock:62 map:done"
+   ]
+  },
+  {
+   "id": "5fb7505fc8",
+   "text": "slow wave to MOD the pitch. In: V/OCT, GATE, CUTOFF, EXT. Out: VCO, VCF, ENV, LFO, OUT.",
+   "at": [
+    "libraries/euro-voices:25 @module about"
    ]
   },
   {
@@ -12137,6 +12728,13 @@
    ]
   },
   {
+   "id": "60e8aed8b6",
+   "text": "EURO SPREAD BEATS",
+   "at": [
+    "libraries/euro-sequence:128 @module"
+   ]
+  },
+  {
    "id": "60fe8d300b",
    "text": "Give wrap_at a list with something in it.",
    "at": [
@@ -12148,6 +12746,13 @@
    "text": "CABINET 35 BRASS: ",
    "at": [
     "racks/cabinet-35-brass:37 say"
+   ]
+  },
+  {
+   "id": "6111610a89",
+   "text": "EURO STATE FILTER",
+   "at": [
+    "libraries/euro-shapers:16 @module"
    ]
   },
   {
@@ -12271,6 +12876,13 @@
    "max": 180
   },
   {
+   "id": "61fbed3ea7",
+   "text": "EURO SPRINGS",
+   "at": [
+    "libraries/euro-shapers:274 @module"
+   ]
+  },
+  {
    "id": "61ffed5c8c",
    "text": "Ending on V asks a question. Ending on I answers it. That pull is what makes chords move.",
    "at": [
@@ -12306,6 +12918,13 @@
    "at": [
     "libraries/ui-desk-strips:35 p_btn(tip)",
     "libraries/ui-track-mix:105 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "6229f78f58",
+   "text": "ODDS",
+   "at": [
+    "libraries/euro-control:104 pot(label)"
    ]
   },
   {
@@ -12462,6 +13081,13 @@
    ]
   },
   {
+   "id": "634cd50a15",
+   "text": "White noise, pink (the highs falling as the lows are left), and DUST: now and then a single click, RATE a second.",
+   "at": [
+    "libraries/euro-sources:161 @module about"
+   ]
+  },
+  {
    "id": "6374fa61d0",
    "text": "Alternate squares start halfway through. The sum of two remainders sweeps across each square.",
    "at": [
@@ -12562,6 +13188,13 @@
    "text": "Chord down fifth",
    "at": [
     "libraries/ui-modals-b:107 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "64269f9bd2",
+   "text": "TIME",
+   "at": [
+    "libraries/euro-shapers:303 pot(label)"
    ]
   },
   {
@@ -12692,6 +13325,13 @@
    "max": 80
   },
   {
+   "id": "64ff928e93",
+   "text": "EURO ENVELOPE",
+   "at": [
+    "libraries/euro-control:4 @module"
+   ]
+  },
+  {
    "id": "650eab80fe",
    "text": "Count to four with the kick. Clap on two and four. Keep both going for a bar.",
    "at": [
@@ -12755,6 +13395,14 @@
    "at": [
     "lessons/three:37 say"
    ]
+  },
+  {
+   "id": "659ba76058",
+   "text": "One clock divided four ways, six oscillators under the key, an echo.",
+   "at": [
+    "racks/eurorack-undertones:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "65a26e59c3",
@@ -12952,6 +13600,13 @@
    "text": "Count",
    "at": [
     "panels/accent:5 choice(label)"
+   ]
+  },
+  {
+   "id": "66e9c6e951",
+   "text": "WOOD AND WATER: ",
+   "at": [
+    "racks/eurorack-plucks:36 say"
    ]
   },
   {
@@ -13299,6 +13954,13 @@
    ]
   },
   {
+   "id": "6a0b2efcbf",
+   "text": "Pushed into a soft clip, then its highs taken down by TONE. BLEND keeps some of it clean.",
+   "at": [
+    "libraries/euro-shapers:163 @module about"
+   ]
+  },
+  {
    "id": "6a0dfddbb4",
    "text": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty.",
    "at": [
@@ -13412,6 +14074,13 @@
    ]
   },
   {
+   "id": "6aa70a13a8",
+   "text": "WIRES",
+   "at": [
+    "libraries/euro-voices:286 fallen(label)"
+   ]
+  },
+  {
    "id": "6aa99dd696",
    "text": "Short strikes through a low pass gate, pitched by chance.",
    "at": [
@@ -13513,6 +14182,13 @@
    "text": "Blowing harder steepens the air wave in a brass bore, lighting up upper harmonics on the swell.",
    "at": [
     "studios/horns:21 step(recap)"
+   ]
+  },
+  {
+   "id": "6b5426d5ad",
+   "text": "Two: what is at IN when TRIG rises, kept until it rises again.",
+   "at": [
+    "libraries/euro-control:115 @module about"
    ]
   },
   {
@@ -13807,6 +14483,13 @@
    ]
   },
   {
+   "id": "6d79eaf504",
+   "text": "A sound's loudness as a voltage, and a gate while it is over LEVEL.",
+   "at": [
+    "libraries/euro-control:197 @module about"
+   ]
+  },
+  {
    "id": "6d80759738",
    "text": "Choose how many colours to move through each beat. Keep index zero for keying.",
    "at": [
@@ -14040,6 +14723,15 @@
    "max": 40
   },
   {
+   "id": "6f56dc8387",
+   "text": "TENSION",
+   "at": [
+    "libraries/euro-models:33 att(label)",
+    "libraries/euro-models:110 pot(label)",
+    "libraries/euro-models:180 pot(label)"
+   ]
+  },
+  {
    "id": "6f62a78cae",
    "text": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle.",
    "at": [
@@ -14131,6 +14823,13 @@
    ]
   },
   {
+   "id": "7001ca8a97",
+   "text": "EURO FOLLOWER",
+   "at": [
+    "libraries/euro-control:196 @module"
+   ]
+  },
+  {
    "id": "700adee472",
    "text": "Two waves tug the outline. Shift the slower one by changing 40 and watch the lobes move.",
    "at": [
@@ -14189,6 +14888,13 @@
     "wipes/238-block-dissolve:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "70e63f809c",
+   "text": "octaves, PWM its pulse's width, SYNC starts it over.",
+   "at": [
+    "libraries/euro-sources:25 @module about"
+   ]
   },
   {
    "id": "70e6fab13c",
@@ -14308,6 +15014,13 @@
    ]
   },
   {
+   "id": "71918e2e11",
+   "text": "SWARM CASE: ",
+   "at": [
+    "racks/eurorack-swarm:30 say"
+   ]
+  },
+  {
    "id": "7196e7c29d",
    "text": "START",
    "at": [
@@ -14377,6 +15090,14 @@
    "at": [
     "libraries/transform-lanes:101 map:title"
    ]
+  },
+  {
+   "id": "71d892154a",
+   "text": "Eurorack",
+   "at": [
+    "racks/eurorack:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "71d8df2a00",
@@ -14587,10 +15308,24 @@
    ]
   },
   {
+   "id": "7383d29b51",
+   "text": "1 to 16. EVERY 1 and EVERY 2 move the first row, 3 and 4 the second.",
+   "at": [
+    "libraries/euro-voices:101 @module about"
+   ]
+  },
+  {
    "id": "73be2b59e6",
    "text": "Bass clef",
    "at": [
     "libraries/ui-modals-b:220 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "73ccf312e2",
+   "text": "pattern later. REST is every step that has no hit.",
+   "at": [
+    "libraries/euro-sequence:130 @module about"
    ]
   },
   {
@@ -14640,6 +15375,13 @@
    "text": "Write I, IV, V, I. Double each root. Put two voices on each track.",
    "at": [
     "courses/harmony:57 guide(prompt)"
+   ]
+  },
+  {
+   "id": "741d424e06",
+   "text": "EURO BELL",
+   "at": [
+    "libraries/euro-models:83 @module"
    ]
   },
   {
@@ -15014,6 +15756,13 @@
    ]
   },
   {
+   "id": "779165e74b",
+   "text": "PWM AMT",
+   "at": [
+    "libraries/euro-sources:37 att(label)"
+   ]
+  },
+  {
    "id": "7793ff047b",
    "text": "Each tile opens from its own centre. Change columns to 8 for five rows of eight diamonds.",
    "at": [
@@ -15346,6 +16095,13 @@
    "max": 180
   },
   {
+   "id": "79f434a606",
+   "text": "are the springs' chirp and its amount.",
+   "at": [
+    "libraries/euro-shapers:276 @module about"
+   ]
+  },
+  {
    "id": "7a1aa90ddc",
    "text": "TECHNO",
    "at": [
@@ -15367,6 +16123,17 @@
     "racks/cabinet-55-duet:47 say",
     "racks/cabinet-55-sequence:48 say",
     "racks/cabinet-55-sync:44 say",
+    "racks/eurorack-acid:26 say",
+    "racks/eurorack-bells:32 say",
+    "racks/eurorack-choir:41 say",
+    "racks/eurorack-drums:38 say",
+    "racks/eurorack-empty:19 say",
+    "racks/eurorack-pipes:37 say",
+    "racks/eurorack-plucks:36 say",
+    "racks/eurorack-semis:29 say",
+    "racks/eurorack-swarm:30 say",
+    "racks/eurorack-undertones:20 say",
+    "racks/eurorack:33 say",
     "racks/matrix-cabinet-bass:24 say",
     "racks/matrix-cabinet-bell:29 say",
     "racks/matrix-cabinet-brass:41 say",
@@ -15452,6 +16219,13 @@
    ]
   },
   {
+   "id": "7acdeefa89",
+   "text": "ODD EVEN",
+   "at": [
+    "libraries/euro-sources:94 pot(label)"
+   ]
+  },
+  {
    "id": "7aebb18122",
    "text": "Whole progression up fifth",
    "at": [
@@ -15508,6 +16282,13 @@
    "at": [
     "libraries/cube-paths:59 fail",
     "libraries/cube-paths:317 fail"
+   ]
+  },
+  {
+   "id": "7ba252d27f",
+   "text": "EURO DRUM88",
+   "at": [
+    "libraries/euro-voices:179 @module"
    ]
   },
   {
@@ -15649,6 +16430,13 @@
    ]
   },
   {
+   "id": "7cd4d0efbb",
+   "text": "EURO GLIDE",
+   "at": [
+    "libraries/euro-control:160 @module"
+   ]
+  },
+  {
    "id": "7cd7b91ba8",
    "text": "The 208's dual low pass gate: two of the 292's. Jacks in: IN 1, IN 2, CV 1, CV 2. Out: OUT 1, OUT 2.",
    "at": [
@@ -15697,6 +16485,13 @@
    "text": "Randomize transform chain",
    "at": [
     "libraries/ui-modals-d:248 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "7d64ee5f00",
+   "text": "DAMPING",
+   "at": [
+    "libraries/euro-models:18 pot(label)"
    ]
   },
   {
@@ -15888,6 +16683,13 @@
    ]
   },
   {
+   "id": "7fa0aa038d",
+   "text": "Fewer samples: the sound caught RATE times a second and held, dirt below its own pitch. CV moves the rate in octaves.",
+   "at": [
+    "libraries/euro-shapers:183 @module about"
+   ]
+  },
+  {
    "id": "7fc26d5cba",
    "text": "Four corners",
    "at": [
@@ -15900,6 +16702,13 @@
    "text": "Decode PNG/JPG/WebP floppy",
    "at": [
     "libraries/ui-modals-a:307 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "7fd6aca6f5",
+   "text": "A sine whose phase a second oscillator pushes, then folded. RATIO tunes the second, INDEX how far it pushes, FOLD how",
+   "at": [
+    "libraries/euro-sources:48 @module about"
    ]
   },
   {
@@ -15959,6 +16768,13 @@
    "text": "Listen for where the kick comes through on its own. Move a gate if you want more space.",
    "at": [
     "tutorials/acid:98 map:done"
+   ]
+  },
+  {
+   "id": "801323a189",
+   "text": "Four waves at once from one oscillator. TUNE is times the key; KEYS off runs it at RATE. V/OCT and FM move its pitch in",
+   "at": [
+    "libraries/euro-sources:24 @module about"
    ]
   },
   {
@@ -16251,6 +17067,13 @@
    "max": 16
   },
   {
+   "id": "829a3925de",
+   "text": "CV 1 AMT",
+   "at": [
+    "libraries/euro:68 octin(label)"
+   ]
+  },
+  {
    "id": "82e9c7d633",
    "text": "path: a list of places and times, as [\"low\", 1, \"high\", 2]",
    "at": [
@@ -16333,6 +17156,13 @@
    "text": "Toggle pan automation lane",
    "at": [
     "libraries/ui-desk-strips:43 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "8373bc1a73",
+   "text": "Two signals multiplied. CARRIER lets A through beside them.",
+   "at": [
+    "libraries/euro-shapers:122 @module about"
    ]
   },
   {
@@ -16695,6 +17525,13 @@
    "max": 40
   },
   {
+   "id": "8647fa3232",
+   "text": "open one.",
+   "at": [
+    "libraries/euro-voices:315 @module about"
+   ]
+  },
+  {
    "id": "86648e60c2",
    "text": "Two loops",
    "at": [
@@ -16810,6 +17647,14 @@
    ]
   },
   {
+   "id": "88087292ed",
+   "text": "SIZE",
+   "at": [
+    "libraries/euro-models:15 pot(label)",
+    "libraries/euro-models:130 pot(label)"
+   ]
+  },
+  {
    "id": "88216f1f1b",
    "text": "The two bass patterns now stress different notes.",
    "at": [
@@ -16860,6 +17705,13 @@
    "text": "Backwards, two bars a place. A tune run backwards is a retrograde; one played slower is augmented.",
    "at": [
     "lessons/cube:49 say"
+   ]
+  },
+  {
+   "id": "88c8cbdd0a",
+   "text": "A bell's hum, prime, tierce, quint and nominal, a long ring.",
+   "at": [
+    "libraries/euro-models:84 @module about"
    ]
   },
   {
@@ -17130,6 +17982,13 @@
    ]
   },
   {
+   "id": "8a991865a6",
+   "text": "SPREAD",
+   "at": [
+    "libraries/euro-sources:135 pot(label)"
+   ]
+  },
+  {
    "id": "8a9f34f94f",
    "text": "The kick is low and round, the snare a crack in the middle, the hat a tick up high. A beat is these three taking turns.",
    "at": [
@@ -17283,6 +18142,13 @@
    "text": "Sweep FORMANT up to shift the resonant vocal cluster higher.",
    "at": [
     "studios/sing-a-line:24 step(ask)"
+   ]
+  },
+  {
+   "id": "8b9d985f08",
+   "text": "INDEX AMT",
+   "at": [
+    "libraries/euro-sources:57 att(label)"
    ]
   },
   {
@@ -17502,6 +18368,13 @@
    ]
   },
   {
+   "id": "8d1d133691",
+   "text": "a gate that comes up as often as ODDS says.",
+   "at": [
+    "libraries/euro-control:80 @module about"
+   ]
+  },
+  {
    "id": "8d5a94bf8a",
    "text": "cube: a side is a whole number, 1 or more, not ",
    "at": [
@@ -17558,6 +18431,21 @@
     "libraries/studios:155 map:labels"
    ],
    "max": 14
+  },
+  {
+   "id": "8dd2a359fe",
+   "text": "LEAN",
+   "at": [
+    "libraries/euro-shapers:106 pot(label)"
+   ]
+  },
+  {
+   "id": "8ddd5fb683",
+   "text": "Mouths",
+   "at": [
+    "racks/eurorack-choir:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "8de561a85b",
@@ -17810,6 +18698,13 @@
    ]
   },
   {
+   "id": "8fa626c908",
+   "text": "STEPS: a new value RATE times a second, or at each TRIG. SMOOTH glides between them. WANDER drifts on its own. COIN is",
+   "at": [
+    "libraries/euro-control:79 @module about"
+   ]
+  },
+  {
    "id": "8fcb33bdbd",
    "text": "THE EPISODE",
    "at": [
@@ -17843,6 +18738,13 @@
    "text": "Delete current variation",
    "at": [
     "libraries/ui-editor-docks:33 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "901462aed6",
+   "text": "EURO THROAT",
+   "at": [
+    "libraries/euro-models:89 @module"
    ]
   },
   {
@@ -18032,6 +18934,13 @@
    ]
   },
   {
+   "id": "9157abc9e9",
+   "text": "SHUT",
+   "at": [
+    "libraries/euro-voices:320 fallen(label)"
+   ]
+  },
+  {
    "id": "9181e5bbcd",
    "text": "Open CUT and choose DISSOLVE. Look for both marks halfway through the change.",
    "at": [
@@ -18088,6 +18997,13 @@
    "text": "Opposite directions",
    "at": [
     "lessons/voices:29 step(title)"
+   ]
+  },
+  {
+   "id": "91f66c9f9e",
+   "text": "one. HOLD: up while TRIG is held. TIME CV makes both longer or shorter, in octaves. The key fires them until something",
+   "at": [
+    "libraries/euro-control:26 @module about"
    ]
   },
   {
@@ -18590,6 +19506,13 @@
    ]
   },
   {
+   "id": "949666c377",
+   "text": "Two amplifiers. CV turns each up, by CV AMT; BIAS holds it open. SUM is the two together.",
+   "at": [
+    "libraries/euro-shapers:78 @module about"
+   ]
+  },
+  {
    "id": "94a0fd9987",
    "text": "Set Cutoff near 500 Hz. Sweep Poles from 2 to 4 and listen for the top of the buzz to soften.",
    "at": [
@@ -18913,6 +19836,14 @@
    ]
   },
   {
+   "id": "978b38a09a",
+   "text": "Undertones",
+   "at": [
+    "racks/eurorack-undertones:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "978d81592b",
    "text": "Low and dark, the reese sits under the break instead of fighting it.",
    "at": [
@@ -19032,6 +19963,13 @@
    "text": "WEST COAST",
    "at": [
     "studios/west-coast:7 map:title"
+   ]
+  },
+  {
+   "id": "987751f164",
+   "text": "Two oscillators, each with two more a whole number of times slower under it, so every chord is a set of undertones;",
+   "at": [
+    "libraries/euro-voices:99 @module about"
    ]
   },
   {
@@ -19270,6 +20208,14 @@
    ]
   },
   {
+   "id": "9a4e316dc0",
+   "text": "FOLD",
+   "at": [
+    "libraries/euro-shapers:105 pot(label)",
+    "libraries/euro-sources:59 pot(label)"
+   ]
+  },
+  {
    "id": "9a6403f319",
    "text": "FIFTH SPECIES",
    "at": [
@@ -19283,6 +20229,13 @@
     "instruments/supersaw-board:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "9a71d29614",
+   "text": "EURO LOW PASS GATE",
+   "at": [
+    "libraries/euro-shapers:56 @module"
+   ]
   },
   {
    "id": "9a82be5a5d",
@@ -19437,6 +20390,14 @@
    "at": [
     "studios/fux:41 map:ask"
    ]
+  },
+  {
+   "id": "9c4263294c",
+   "text": "Acid case",
+   "at": [
+    "racks/eurorack-acid:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9c44effb4a",
@@ -19627,6 +20588,13 @@
     "studios/harmony-lab:39 tab(label)",
     "studios/mix:8 map:title",
     "tutorials/acid:137 map:touch"
+   ]
+  },
+  {
+   "id": "9dbc5f940f",
+   "text": "x.xxx.x.x.xxx.x.",
+   "at": [
+    "racks/eurorack-drums:22 beats(text)"
    ]
   },
   {
@@ -20080,6 +21048,13 @@
    ]
   },
   {
+   "id": "a12e363015",
+   "text": "EURO ACID BOX",
+   "at": [
+    "libraries/euro-voices:60 @module"
+   ]
+  },
+  {
    "id": "a12ff53cbe",
    "text": "CABINET 904B HIGH PASS",
    "at": [
@@ -20503,6 +21478,13 @@
    ]
   },
   {
+   "id": "a4a884e1f4",
+   "text": "EURO SKIN",
+   "at": [
+    "libraries/euro-models:77 @module"
+   ]
+  },
+  {
    "id": "a4ad92dece",
    "text": "Your piece",
    "at": [
@@ -20650,6 +21632,13 @@
     "pictures/solid:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "a59e35f7e3",
+   "text": "STOPPED",
+   "at": [
+    "libraries/euro-models:181 pot(label)"
+   ]
   },
   {
    "id": "a5a2ef3f44",
@@ -20822,6 +21811,13 @@
    "text": "The 921 oscillator: sine, triangle, sawtooth and rectangular at RANGE times the key (1 is 8 feet, 0.5 16 feet,",
    "at": [
     "libraries/cabinet:40 @module about"
+   ]
+  },
+  {
+   "id": "a6e7263ab6",
+   "text": "ACID CASE: ",
+   "at": [
+    "racks/eurorack-acid:26 say"
    ]
   },
   {
@@ -21056,6 +22052,16 @@
    "text": "Three beats of four steps. The grid now fits one turn of the dance.",
    "at": [
     "tutorials/minuet:47 map:done"
+   ]
+  },
+  {
+   "id": "a88a3e54d0",
+   "text": "CV AMT",
+   "at": [
+    "libraries/euro-shapers:86 att(label)",
+    "libraries/euro-shapers:107 att(label)",
+    "libraries/euro-shapers:217 octin(label)",
+    "libraries/euro-sources:136 att(label)"
    ]
   },
   {
@@ -21476,6 +22482,13 @@
    ]
   },
   {
+   "id": "acafd55ad4",
+   "text": "Two gates. BOTH, EITHER, ONE of them and not the other, and NOT A. OVER is on while A is more than LEVEL, so any signal can be a",
+   "at": [
+    "libraries/euro-control:172 @module about"
+   ]
+  },
+  {
    "id": "accf3daf87",
    "text": "at GATE 1 or GATE 2. Out: ENV 1, ENV 2.",
    "at": [
@@ -21634,6 +22647,13 @@
    "text": "Shape a sound with the resonances of a singing voice. Move sweeps across the vowels once a bar.",
    "at": [
     "effects/formant:6 about"
+   ]
+  },
+  {
+   "id": "ae0d9fceec",
+   "text": "is what comes out.",
+   "at": [
+    "libraries/euro-control:144 @module about"
    ]
   },
   {
@@ -22036,6 +23056,13 @@
    ]
   },
   {
+   "id": "b0f7f346d9",
+   "text": "in octaves; CV moves it too.",
+   "at": [
+    "libraries/euro-shapers:202 @module about"
+   ]
+  },
+  {
    "id": "b15136f5ac",
    "text": "An answer",
    "at": [
@@ -22159,6 +23186,13 @@
    ]
   },
   {
+   "id": "b2588402cf",
+   "text": "OFFSET ",
+   "at": [
+    "libraries/euro-control:150 pot(label)"
+   ]
+  },
+  {
    "id": "b26acaf36d",
    "text": "Your echoes, delivered. Not necessarily in the order sent",
    "at": [
@@ -22252,6 +23286,13 @@
     "wipes/141-cloud:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "b2f463e421",
+   "text": "step that is switched on starts. STEPS is how many it plays.",
+   "at": [
+    "libraries/euro-sequence:32 @module about"
+   ]
   },
   {
    "id": "b302aae383",
@@ -22656,6 +23697,13 @@
    ]
   },
   {
+   "id": "b580996869",
+   "text": "EURO THREE BANDS",
+   "at": [
+    "libraries/euro-shapers:234 @module"
+   ]
+  },
+  {
    "id": "b5b0ecd939",
    "text": "Tempo-synced window",
    "at": [
@@ -22856,6 +23904,13 @@
    ]
   },
   {
+   "id": "b7067d5827",
+   "text": "The four-pole ladder. CUTOFF is times the key; CV 1 and CV 2 move it in octaves. RES sings on its own past 100.",
+   "at": [
+    "libraries/euro-shapers:5 @module about"
+   ]
+  },
+  {
    "id": "b7152342a2",
    "text": "Size",
    "at": [
@@ -22911,6 +23966,14 @@
    "at": [
     "studios/west-200:18 knobrange(label)"
    ]
+  },
+  {
+   "id": "b7c6aae3d8",
+   "text": "Two throats on the key, their vowels moved by slow slopes.",
+   "at": [
+    "racks/eurorack-choir:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b7d3972698",
@@ -23077,6 +24140,14 @@
    ]
   },
   {
+   "id": "b92482785e",
+   "text": "Empty case",
+   "at": [
+    "racks/eurorack-empty:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b93365b661",
    "text": "Join every ring to its neighbour.",
    "at": [
@@ -23134,6 +24205,13 @@
    ]
   },
   {
+   "id": "b97f0397d3",
+   "text": "EURORACK: ",
+   "at": [
+    "racks/eurorack:33 say"
+   ]
+  },
+  {
    "id": "b98382f432",
    "text": "Turn one note into a little rhythm. The first switch keeps the original.",
    "at": [
@@ -23163,6 +24241,20 @@
    ]
   },
   {
+   "id": "b9dcb6804f",
+   "text": "HITS gates spread as evenly as they can be over STEPS steps, from three in eight to seven in sixteen. TURN starts the",
+   "at": [
+    "libraries/euro-sequence:129 @module about"
+   ]
+  },
+  {
+   "id": "b9e48376e4",
+   "text": "EURO QUANTISER",
+   "at": [
+    "libraries/euro-control:128 @module"
+   ]
+  },
+  {
    "id": "b9e6c03d99",
    "text": "Draw a note in the lit strip near the end. Try ending higher or lower than you began.",
    "at": [
@@ -23174,6 +24266,13 @@
    "text": "Hear the change",
    "at": [
     "libraries/genre-room:455 step(goal)"
+   ]
+  },
+  {
+   "id": "ba25f7a530",
+   "text": "Attack, decay, sustain, release. The key holds it until something is patched to GATE. INV is the same upside down, 1",
+   "at": [
+    "libraries/euro-control:5 @module about"
    ]
   },
   {
@@ -23301,6 +24400,13 @@
     "studios/tonnetz-lattice:14 canvas_view(title)"
    ],
    "max": 40
+  },
+  {
+   "id": "bb4a9d519d",
+   "text": "EURO OSCILLATOR",
+   "at": [
+    "libraries/euro-sources:23 @module"
+   ]
   },
   {
    "id": "bb4ee2dfbc",
@@ -23583,6 +24689,13 @@
    "text": "DIODE FILTER",
    "at": [
     "libraries/east:120 @module"
+   ]
+  },
+  {
+   "id": "bd83d501ae",
+   "text": "Five saws spread round the key: SPREAD is how far the outer two stand, and CV opens it. A chorus with no chorus.",
+   "at": [
+    "libraries/euro-sources:130 @module about"
    ]
   },
   {
@@ -24338,6 +25451,13 @@
    "max": 180
   },
   {
+   "id": "c3d962dcfc",
+   "text": "EURO HARMONICS",
+   "at": [
+    "libraries/euro-sources:87 @module"
+   ]
+  },
+  {
    "id": "c3f21215cf",
    "text": "Write note against note",
    "at": [
@@ -24465,6 +25585,13 @@
    "text": "Follow the bass leaps. Listen for smaller steps in the upper parts.",
    "at": [
     "courses/harmony:66 card(text)"
+   ]
+  },
+  {
+   "id": "c4c51eeb13",
+   "text": "BODY",
+   "at": [
+    "libraries/euro-voices:285 fallen(label)"
    ]
   },
   {
@@ -24653,6 +25780,13 @@
    "vars": [
     "beat",
     "rms"
+   ]
+  },
+  {
+   "id": "c6a8da8dcb",
+   "text": "EURO CRUSHER",
+   "at": [
+    "libraries/euro-shapers:182 @module"
    ]
   },
   {
@@ -24928,12 +26062,26 @@
    ]
   },
   {
+   "id": "c93b29cd17",
+   "text": "EURO TRIGGERS",
+   "at": [
+    "libraries/euro-sequence:105 @module"
+   ]
+  },
+  {
    "id": "c93f97ee9b",
    "text": "Cabinet 15 Bass",
    "at": [
     "racks/cabinet-15-bass:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "c9594f0442",
+   "text": "A voltage that takes its time: UP and DOWN are how long it needs to move by 1, an octave of pitch.",
+   "at": [
+    "libraries/euro-control:161 @module about"
+   ]
   },
   {
    "id": "c95c5cf871",
@@ -25086,6 +26234,13 @@
    ]
   },
   {
+   "id": "ca9babf400",
+   "text": "strength on the song's beat. TRIG plays it by hand in place of the steps.",
+   "at": [
+    "libraries/euro-voices:181 @module about"
+   ]
+  },
+  {
    "id": "cac5c51651",
    "text": "A whole decade of slow dances. V at the end wants to go round again.",
    "at": [
@@ -25146,6 +26301,13 @@
    "max": 180
   },
   {
+   "id": "cb125ea58d",
+   "text": "BIAS",
+   "at": [
+    "libraries/euro-shapers:85 pot(label)"
+   ]
+  },
+  {
    "id": "cb4aaf18d3",
    "text": "A resistor and a capacitor feed two opposing diodes. Each diode limits one half of the wave.",
    "at": [
@@ -25188,6 +26350,13 @@
     "pictures/surf:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "cb873a0c05",
+   "text": "many times the wave turns back on itself; each has an input. MOD is the second alone.",
+   "at": [
+    "libraries/euro-sources:49 @module about"
+   ]
   },
   {
    "id": "cb87bcaf1b",
@@ -25520,6 +26689,20 @@
    "max": 40
   },
   {
+   "id": "cda82c6954",
+   "text": "SUB ",
+   "at": [
+    "libraries/euro-voices:150 pot(label)"
+   ]
+  },
+  {
+   "id": "cdba85b7d9",
+   "text": "UNDERTONES: ",
+   "at": [
+    "racks/eurorack-undertones:20 say"
+   ]
+  },
+  {
    "id": "cdbb2e9cc0",
    "text": "Hear the band play any genre, a part at a time",
    "at": [
@@ -25765,6 +26948,20 @@
    ]
   },
   {
+   "id": "cfb20dc62c",
+   "text": "Two oscillators whose pitch falls with the blow, one bending the other, noise, the ladder, and eight steps of pitch and",
+   "at": [
+    "libraries/euro-voices:180 @module about"
+   ]
+  },
+  {
+   "id": "cfb650283b",
+   "text": "Four in, each a slider, and MASTER. Sounds or voltages.",
+   "at": [
+    "libraries/euro-shapers:138 @module about"
+   ]
+  },
+  {
    "id": "cfc3bd36aa",
    "text": "The Wild Rider",
    "at": [
@@ -25799,6 +26996,13 @@
    "text": "Press WRAP X. Then drag the point right, past the last wave.",
    "at": [
     "studios/cubes:23 cubestep(ask)"
+   ]
+  },
+  {
+   "id": "cfe8eb7bb2",
+   "text": "EURO BAR",
+   "at": [
+    "libraries/euro-models:71 @module"
    ]
   },
   {
@@ -25860,6 +27064,14 @@
    "at": [
     "studios/fux:35 map:ask"
    ]
+  },
+  {
+   "id": "d083e6b120",
+   "text": "Pipes and skins",
+   "at": [
+    "racks/eurorack-pipes:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d084a889bf",
@@ -25965,6 +27177,13 @@
    "max": 104
   },
   {
+   "id": "d17add03e8",
+   "text": "The diode ladder, the rubbery one. THIN takes the bass out as RES comes up; ACCENT opens it and turns it up together.",
+   "at": [
+    "libraries/euro-shapers:36 @module about"
+   ]
+  },
+  {
    "id": "d17bffafba",
    "text": "Hard hammers excite high harmonics briefly; softer felt lets the fundamental and middle partials linger.",
    "at": [
@@ -25999,6 +27218,13 @@
     "wipes/364-staircase:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d1d07d58ff",
+   "text": "EURO SLOPES",
+   "at": [
+    "libraries/euro-control:24 @module"
+   ]
   },
   {
    "id": "d1e35d5cf9",
@@ -26213,6 +27439,7 @@
    "id": "d32124d137",
    "text": "RES",
    "at": [
+    "libraries/euro-shapers:22 pot(label)",
     "studios/gravity-arp:27 track_knob(label)"
    ]
   },
@@ -26468,6 +27695,13 @@
    ]
   },
   {
+   "id": "d4fda5507b",
+   "text": "Six all-pass stages swept together by a slow sine: notches that move. FREQ is the middle of the sweep, DEPTH its reach",
+   "at": [
+    "libraries/euro-shapers:201 @module about"
+   ]
+  },
+  {
    "id": "d502de43b4",
    "text": "PULSE",
    "at": [
@@ -26527,6 +27761,13 @@
    "max": 40
   },
   {
+   "id": "d56fd0605b",
+   "text": "BUTTONS: ",
+   "at": [
+    "racks/eurorack-drums:38 say"
+   ]
+  },
+  {
    "id": "d571b388e5",
    "text": "Tap here for Steps.",
    "at": [
@@ -26545,6 +27786,13 @@
    "text": "Env mod",
    "at": [
     "studios/acid-line:22 knobrange(label)"
+   ]
+  },
+  {
+   "id": "d59ce26327",
+   "text": "EURO SAMPLE HOLD",
+   "at": [
+    "libraries/euro-control:114 @module"
    ]
   },
   {
@@ -26643,6 +27891,13 @@
    ]
   },
   {
+   "id": "d679011fd4",
+   "text": "A bar on two cords, struck: wood when DAMPING is up, metal when it is down.",
+   "at": [
+    "libraries/euro-models:72 @module about"
+   ]
+  },
+  {
    "id": "d681c1faa2",
    "text": "A melody is notes going up and down. You can hear which way before you can name how far.",
    "at": [
@@ -26699,6 +27954,13 @@
    "max": 40
   },
   {
+   "id": "d715be8f4c",
+   "text": "EURO PHASER",
+   "at": [
+    "libraries/euro-shapers:200 @module"
+   ]
+  },
+  {
    "id": "d73bb2d2cf",
    "text": "IV steps away. V pulls hard back to I. Folk, blues and rock and roll are built on these three.",
    "at": [
@@ -26717,6 +27979,13 @@
    "text": "Sweep the SWEEP orb to open the filter",
    "at": [
     "studios/pendulum-clock:39 sdk_step(goal)"
+   ]
+  },
+  {
+   "id": "d76927cbcb",
+   "text": "The way out of the case, to the track. DRIVE rounds the top off. One case has one.",
+   "at": [
+    "libraries/euro-shapers:309 @module about"
    ]
   },
   {
@@ -26843,6 +28112,13 @@
    "text": "Frequency modulation: one oscillator pushing another's pitch faster than you can hear it wobble. The deeper, the brighter.",
    "at": [
     "studios/west-coast:33 step(recap)"
+   ]
+  },
+  {
+   "id": "d8043971ca",
+   "text": "BEND",
+   "at": [
+    "libraries/euro-voices:259 fallen(label)"
    ]
   },
   {
@@ -26995,6 +28271,13 @@
    "text": "A PULSE INSIDE A NOTE",
    "at": [
     "lessons/tremolo:5 lesson(title)"
+   ]
+  },
+  {
+   "id": "d9614e6243",
+   "text": "this is added (its time and feedback are on that insert). Here is what goes to it: TONE darkens, SEND turns it up.",
+   "at": [
+    "libraries/euro-shapers:262 @module about"
    ]
   },
   {
@@ -27419,6 +28702,13 @@
    ]
   },
   {
+   "id": "dc6dd2e4d0",
+   "text": "EURO SWITCH",
+   "at": [
+    "libraries/euro-sequence:174 @module"
+   ]
+  },
+  {
    "id": "dc717b80a1",
    "text": "Bend it with the modulator",
    "at": [
@@ -27473,6 +28763,13 @@
     "racks/matrix-cabinet-stepper:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "dcba42de2f",
+   "text": "EURO DIODE FILTER",
+   "at": [
+    "libraries/euro-shapers:35 @module"
+   ]
   },
   {
    "id": "dcd52570a9",
@@ -28254,6 +29551,13 @@
    "max": 140
   },
   {
+   "id": "e2ee7a2c20",
+   "text": "Eight steps: a pitch and a switch each. CV is the step's pitch, GLIDE the same sloping to the next, GATE on while a",
+   "at": [
+    "libraries/euro-sequence:31 @module about"
+   ]
+  },
+  {
    "id": "e30a98ad44",
    "text": "Stop the colours cycling so you can follow a single crest.",
    "at": [
@@ -28406,6 +29710,13 @@
    ]
   },
   {
+   "id": "e47f0fb449",
+   "text": "EURO SEQUENCER",
+   "at": [
+    "libraries/euro-sequence:30 @module"
+   ]
+  },
+  {
    "id": "e496fd2013",
    "text": "Bar",
    "at": [
@@ -28529,6 +29840,13 @@
    "max": 180
   },
   {
+   "id": "e5d30ac1d3",
+   "text": "and past the middle of TENSION it jumps the octave. STOPPED shuts the far end: only the odd harmonics.",
+   "at": [
+    "libraries/euro-models:160 @module about"
+   ]
+  },
+  {
    "id": "e5d840200a",
    "text": "Evening news",
    "at": [
@@ -28588,6 +29906,13 @@
    ]
   },
   {
+   "id": "e63c9cd34f",
+   "text": "A slow wave in four shapes at once, -1 to 1, SQUARE 0 to 1. RATE CV moves it in octaves. RATE goes up into the audible.",
+   "at": [
+    "libraries/euro-control:57 @module about"
+   ]
+  },
+  {
    "id": "e6615b9a01",
    "text": "Pick a depth that leaves room for a melody and play over the chord.",
    "at": [
@@ -28636,6 +29961,14 @@
    "at": [
     "libraries/cabinet-filters:133 @module"
    ]
+  },
+  {
+   "id": "e6b4f67a7d",
+   "text": "A drum machine: three rows of sixteen buttons, kick, snare and hats, driven.",
+   "at": [
+    "racks/eurorack-drums:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e6b9265e06",
@@ -28859,6 +30192,13 @@
    ]
   },
   {
+   "id": "e93c84d515",
+   "text": "EURO MIXER",
+   "at": [
+    "libraries/euro-shapers:137 @module"
+   ]
+  },
+  {
    "id": "e93eb84486",
    "text": "Patch a cable from CP3 MIXER OUT to 904A LOW PASS IN.",
    "at": [
@@ -29048,6 +30388,13 @@
    ]
   },
   {
+   "id": "eaab5e9da8",
+   "text": "EURO SWARM",
+   "at": [
+    "libraries/euro-sources:129 @module"
+   ]
+  },
+  {
    "id": "eab4b7ebc4",
    "text": "Give each print a fresh grain pattern",
    "at": [
@@ -29109,6 +30456,13 @@
    ]
   },
   {
+   "id": "eb3957b9a3",
+   "text": "EURO POLY SUB",
+   "at": [
+    "libraries/euro-voices:98 @module"
+   ]
+  },
+  {
    "id": "eb3ddd0a23",
    "text": "Count the empty beats. Where does the kick arrive between beats?",
    "at": [
@@ -29156,6 +30510,14 @@
    "text": "MATRIX BASS: ",
    "at": [
     "racks/matrix-cabinet-bass:24 say"
+   ]
+  },
+  {
+   "id": "eb866db585",
+   "text": "DECAY",
+   "at": [
+    "libraries/euro-voices:78 fallen(label)",
+    "libraries/euro-voices:260 fallen(label)"
    ]
   },
   {
@@ -29707,6 +31069,13 @@
    "max": 40
   },
   {
+   "id": "efcdc7b185",
+   "text": "EURO LOGIC",
+   "at": [
+    "libraries/euro-control:171 @module"
+   ]
+  },
+  {
    "id": "efdce2f2e9",
    "text": "Drag the LEAD reverb up a little, until it sounds like a room and not a cave.",
    "at": [
@@ -29732,6 +31101,13 @@
    "text": "The chip moves the point a tick at a time, with no glide. Old sound chips changed their waves this way.",
    "at": [
     "studios/cubes:45 cubestep(recap)"
+   ]
+  },
+  {
+   "id": "f03c8704af",
+   "text": "FOLD AMT",
+   "at": [
+    "libraries/euro-sources:60 att(label)"
    ]
   },
   {
@@ -29785,6 +31161,13 @@
    ]
   },
   {
+   "id": "f0c5b1d077",
+   "text": "An echo. A voice keeps no tape, so the repeats are the machine's BBD insert, put on the rack's track after OUTPUT when",
+   "at": [
+    "libraries/euro-shapers:261 @module about"
+   ]
+  },
+  {
    "id": "f0c8dd204f",
    "text": "Songs, sounds, rooms, lessons, and the scripts behind them",
    "at": [
@@ -29803,6 +31186,13 @@
    "text": "Drag the amber DUB ORB to the right or press STAMP SWEEP.",
    "at": [
     "studios/dub-cartridge:75 sdk_step(hint)"
+   ]
+  },
+  {
+   "id": "f0f35ec492",
+   "text": "EMPTY CASE: ",
+   "at": [
+    "racks/eurorack-empty:19 say"
    ]
   },
   {
@@ -29951,6 +31341,13 @@
    "max": 180
   },
   {
+   "id": "f284f6b1cf",
+   "text": "The wavefolder: past the top the wave turns back, and again. LEAN folds one side sooner. CV adds folds.",
+   "at": [
+    "libraries/euro-shapers:102 @module about"
+   ]
+  },
+  {
    "id": "f285e2bc8b",
    "text": "Wow and Flutter",
    "at": [
@@ -30030,6 +31427,13 @@
    "text": "QUAD 4 at 1 fire the second as the first is half way up: cycling together, a quarter cycle apart.",
    "at": [
     "libraries/west200-control:55 @module about"
+   ]
+  },
+  {
+   "id": "f30a3d73fc",
+   "text": "A sine that falls to TUNE as fast as BEND lets it, with a click. TUNE is in Hz, whatever the key.",
+   "at": [
+    "libraries/euro-voices:253 @module about"
    ]
   },
   {
@@ -30154,6 +31558,14 @@
    ]
   },
   {
+   "id": "f3daa9df41",
+   "text": "A bass and a drum, two whole voices on one clock, the drum bending the bass.",
+   "at": [
+    "racks/eurorack-semis:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f3e7619dec",
    "text": "Clear loop",
    "at": [
@@ -30215,6 +31627,14 @@
    "max": 180
   },
   {
+   "id": "f481cc60f1",
+   "text": "LEVEL",
+   "at": [
+    "libraries/euro-control:187 pot(label)",
+    "libraries/euro-control:205 pot(label)"
+   ]
+  },
+  {
    "id": "f486f58159",
    "text": "How strongly the tape compresses peaks",
    "at": [
@@ -30260,10 +31680,24 @@
    ]
   },
   {
+   "id": "f4d2c290f6",
+   "text": "OSC ",
+   "at": [
+    "libraries/euro-voices:141 pot(label)"
+   ]
+  },
+  {
    "id": "f4d304d230",
    "text": "MATRIX CABINET: ",
    "at": [
     "racks/matrix-cabinet:28 say"
+   ]
+  },
+  {
+   "id": "f4d81ce4b7",
+   "text": "Four rows of eight switches, a gate from each.",
+   "at": [
+    "libraries/euro-sequence:106 @module about"
    ]
   },
   {
@@ -30306,6 +31740,13 @@
    "text": "Choose CHIP to find FEEDBACK in the two write lines.",
    "at": [
     "lessons/echo:27 say"
+   ]
+  },
+  {
+   "id": "f54aa611a3",
+   "text": "EURO ECHO",
+   "at": [
+    "libraries/euro-shapers:260 @module"
    ]
   },
   {
@@ -30637,6 +32078,13 @@
    ]
   },
   {
+   "id": "f7bac783cf",
+   "text": "A drum's skin. The blow stretches it, so it starts sharp and falls; TENSION tunes it.",
+   "at": [
+    "libraries/euro-models:78 @module about"
+   ]
+  },
+  {
    "id": "f7cb5fbdbe",
    "text": "Feel the pulse",
    "at": [
@@ -30803,6 +32251,14 @@
    "max": 40
   },
   {
+   "id": "f939d4ef42",
+   "text": "VCA DECAY",
+   "at": [
+    "libraries/euro-voices:170 fallen(label)",
+    "libraries/euro-voices:209 fallen(label)"
+   ]
+  },
+  {
    "id": "f9542cbd7b",
    "text": "Say ONE two three, ONE two three. Each group is a triplet.",
    "at": [
@@ -30864,6 +32320,13 @@
    "text": "Hear three ways to space C major. Follow the top note while the lower voices change places.",
    "at": [
     "courses/harmony:54 card(text)"
+   ]
+  },
+  {
+   "id": "f9eacbe50a",
+   "text": "PIPES AND SKINS: ",
+   "at": [
+    "racks/eurorack-pipes:37 say"
    ]
   },
   {
@@ -31003,6 +32466,13 @@
    ]
   },
   {
+   "id": "facdcbbfde",
+   "text": "LOW, MID and HIGH, each from nothing to twice as loud, split at 250 Hz and 2.5 kHz.",
+   "at": [
+    "libraries/euro-shapers:235 @module about"
+   ]
+  },
+  {
    "id": "fae0cb44c2",
    "text": "The drums enter after four bars. When do they drop out?",
    "at": [
@@ -31078,6 +32548,13 @@
    "text": "Undo that change. Choose REST in row 3 of section 1.",
    "at": [
     "tutorials/rock:127 map:miss"
+   ]
+  },
+  {
+   "id": "fb3f41018a",
+   "text": "A voice complete: saw or pulse mixed with noise or a cord, the ladder, an envelope for the filter and the level, and a",
+   "at": [
+    "libraries/euro-voices:24 @module about"
    ]
   },
   {
@@ -31389,6 +32866,13 @@
    "max": 16
   },
   {
+   "id": "fda5b121c5",
+   "text": "EURO RING",
+   "at": [
+    "libraries/euro-shapers:121 @module"
+   ]
+  },
+  {
    "id": "fdaf668dc5",
    "text": "Cycle repeat length (ALL / 1B / 2B / 4B)",
    "at": [
@@ -31551,6 +33035,13 @@
    "text": "Count across the join.",
    "at": [
     "tutorials/minuet:133 map:touch"
+   ]
+  },
+  {
+   "id": "ff2552d226",
+   "text": "EURO OUTPUT",
+   "at": [
+    "libraries/euro-shapers:308 @module"
    ]
   },
   {

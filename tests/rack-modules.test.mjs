@@ -95,7 +95,7 @@ const asGate = jack => 'let o = vco921(r, "921 VCO", 1)\nlet a = vca902(r, "902 
     init[21] = init[22] = 1; init[23] = -1; init[25] = rnd(65536); init[26] = rnd(3) - 1; // (K19 on: the last pulse and reset, what stage its pace is for, the stages played, the timing)
     for (let k = 0; k < 16; ++k) { init[27 + k] = (rnd(400) - 200) / 100; init[50 + k] = (rnd(400) - 200) / 100; }
     const code = [[X.BK, 5, 8, 0, 0, 0], [X.BIN, 1, 0, 0, 0, 0], [X.BIN, 2, 1, 0, 0, 0],
-      [X.BSTEP, 3, 5, 19, 1 + 16 * 2 + 256 * (stages - 1) + 4096 * rnd(2), 0], [X.BPICK, 4, 3, 50, stages - 1 + 16 * rnd(2), 0], [X.BPICK, 6, 3, 50, 32 + rnd(17), 0],
+      [X.BSTEP, 3, 5, 19, 1 + 16 * 2 + 256 * (stages - 1) + 4096 * rnd(2), 0], [X.BPICK, 4, 3, 50, stages - 1 + 16 * rnd(2), 0], [X.BPICK, 6, 3, 50, 32 + rnd(18), 0],
       [X.BMOV, 0, rnd(2) ? 4 : 3, 0, 0, 0], [X.BMOV, 1, 6, 0, 0, 0]];
     const p = { mc: MC.VERSION, name: 'S', lines: [], init, code: code.filter(c => c[0] !== undefined), tables: [] }, v = MC.verify(p);
     if (!v.ok) { bad = 'refused: ' + v.error; break; }

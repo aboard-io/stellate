@@ -57,9 +57,9 @@ async function load(src, ti = W.t) {
   const r = H().presetOps(song(), ti, d.data); if (r.error) return say(r.error, true), false;
   dispatch(r.ops, 'INSTRUMENT ' + (d.data.name || '')); return true;
 }
-function save(name) {
-  const src = H().write(song(), W.t), list = saved().filter(p => p.name !== name); if (!name || !src) return;
-  list.push({ name, id: W.id, src: src.replace(/(\bname: )"[^"]*"/, (_, a) => a + JSON.stringify(name)) });
+function save(name, t = W.t) {
+  const src = H().write(song(), t), a = H().at(song(), t), list = saved().filter(p => p.name !== name); if (!name || !src) return;
+  list.push({ name, id: a.id, src: src.replace(/(\bname: )"[^"]*"/, (_, a) => a + JSON.stringify(name)) });
   try { localStorage.setItem(KEY, JSON.stringify(list)); say(name + ' saved'); } catch (e) { say('This browser has no room for it. Copy its script instead.', true); }
 }
 function presetList() {

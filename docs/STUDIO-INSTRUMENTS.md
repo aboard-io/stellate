@@ -76,7 +76,7 @@ Not instruments, and why:
 | `tool-*` | effects. They go in a track's inserts |
 | Chord Compass | it sends chords to the song's own tracks |
 | Granular pages (`grain-*`) | the engine's grain operator already is a sound in the picker |
-| MONO 32 and the old Web Audio modules | they made sound in the browser, out of the song's reach. Rebuilt as engine modules in the Eurorack builder |
+| MONO 32 and the old Web Audio modules | they made sound in the browser, out of the song's reach. Rebuilt as engine modules in the [Eurorack builder](EURORACK.md) |
 
 ## Limits
 

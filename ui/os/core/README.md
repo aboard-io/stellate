@@ -27,6 +27,8 @@ headless (`tests/core.test.mjs`).
   knobs for lanes and controllers, and the parts a studio of several plays the engine as (`expand`).
 - **`S88RackPasses`**: what a rack's knobs, matrix and corners become before it is compiled (`prepare`).
 - **`S88RackMatrix`**: a rack's matrix switches (docs/MATRIX-CABINET.md): sliders, sides, links, and what each line joins.
+- **`S88RackCase`**: a rack's Eurorack case (docs/EURORACK.md): its rows, HP, depth and supply, where its modules stand, what a
+  module of your own is, and the layout of every panel from what its module declares.
 - **`S88Racks`**: a rack as data (docs/RACKS.md): its modules, jacks and knobs read from a design (`rackOf`), and the edits
   that wire, turn, add, move and remove them (`editOps`, `mountOps`). DESIGN and the Studio's rack page share it.
 - **`S88MicroFrame`**: the microcode's frame instructions (spec 49.6): spectra on a hop (FFT, IFFT, the bin

@@ -145,7 +145,7 @@ enum Op : uint8_t {
     DCUBIC,     // four-point fractional delay, three samples back or more
     BQGATE,     // process only while the gate is positive, otherwise bypass and freeze history
     BSTEP,      // THE RACKS' sequencer: up to sixteen stages, by its own pace and by pulses, each stage's length its own
-    BPICK,      // a knob a stage, read at BSTEP's stage (or gliding to the next); or a gate a stage
+    BPICK,      // a knob a stage, read at BSTEP's stage (or gliding to the next); or a gate a stage, or 16 switches in one number
     OP_COUNT
 };
 

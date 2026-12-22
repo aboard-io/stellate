@@ -292,7 +292,7 @@
       if ((o[9] || 1) > v) return fail(at + 'AN INSTRUCTION OF A LATER MICROCODE');
       if ((o[8] || 0) > 0 && !(Number.isInteger(imm) && imm >= 0 && imm <= (o[8] || 0))) return fail(at + 'A CONSTANT OUT OF RANGE');
       if ((o[7] || 0) > 0 && (c[3] || 0) + spanOf(o, imm) > nk) return fail(at + 'AN OPERAND OUT OF RANGE');
-      if (o[0] === 'BPICK' && imm > 48) return fail(at + 'A CONSTANT OUT OF RANGE');
+      if (o[0] === 'BPICK' && imm > 49) return fail(at + 'A CONSTANT OUT OF RANGE');
       const inside = rate >= 0;
       if (o[0] === 'SAMPLE') { // (spec 74: inside an UP, a sample of its rate at a time)
         if (region >= 0) return fail(at + 'A SAMPLE REGION INSIDE A SAMPLE REGION');
@@ -447,6 +447,7 @@
     CLIP: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['level', 1, 0, 16]], about: 'CLIPPED HARD AT LEVEL' },
     SINE: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: 'SIN(2 PI x IN): A CYCLE EACH TIME THE SIGNAL CLIMBS 1 (BHASKARA\'S, WITHIN 0.2%)' },
     RECTIFY: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: 'THE SIGNAL\'S SIZE (ABS)' },
+    FLOOR: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: 'THE WHOLE NUMBER AT OR BELOW THE SIGNAL: STEPS FROM A SLOPE' },
     FOLLOW: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['ms', 10, 0.1, 2000]], about: 'AN ENVELOPE: THE SIZE, SMOOTHED OVER MS' },
     CONTROL: { group: 'CONTROL', ins: [['in', 'a']], outs: [['v', 'c']], params: [], about: 'A SIGNAL READ AS A CONTROL (ITS LAST VALUE, EVERY 64 SAMPLES): AN ENVELOPE STEERING A FILTER' },
     SMOOTH: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['ms', 10, 0.1, 2000]], about: 'A ONE-POLE LOW-PASS OVER MS' },
@@ -485,6 +486,8 @@
       about: 'A SEQUENCER\'S STAGES, UP TO SIXTEEN: HZ STAGES A CYCLE OF THE NOTE (HERTZ IN: A SECOND), OR A STAGE EACH TIME PULSE RISES OVER A HALF; RESET BACK TO THE FIRST. AT: THE STAGE AND ITS PLACE IN IT, INTO ROW AND STAGE. PLAY 0 SKIPS A STAGE, ONCE STOPS AT THE LAST. V: A KNOB A STAGE; TIMING, OCTAVES OF PACE A UNIT OF IT' },
     ROW: { group: 'CONTROL', ins: [['at', 'a']], outs: [['v', 'c'], ['glide', 'c']], params: [['stages', 8, 1, 16], ...STAGES.map(k => ['v' + k, 0, -5, 5])],
       about: 'A ROW OF KNOBS, ONE A STAGE OF THE SEQUENCER CABLED TO AT. V: THE STAGE\'S. GLIDE: EACH SLOPING TO THE NEXT' },
+    GATES: { group: 'LOGIC', ins: [['at', 'a']], outs: [['out', 'a']], params: STAGES.map(k => ['v' + k, 0, 0, 1]),
+      about: 'A ROW OF SWITCHES, ONE A STAGE OF THE SEQUENCER CABLED TO AT: 1 WHILE A STAGE THAT IS ON PLAYS' },
     STAGE: { group: 'LOGIC', ins: [['at', 'a']], outs: [['out', 'a']], params: [['stage', 0, 0, 16]],
       about: 'A GATE FROM A SEQUENCER: 1 WHILE STAGE PLAYS, ELSE 0. STAGE 0 IS ITS CLOCK, 1 FOR THE FIRST HALF OF EVERY STAGE' },
     QUANT: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['scale', 0, 0, 4095], ['key', 0, 0, 11]],
@@ -560,7 +563,7 @@
   // fold(x, fold, bias), slew(x, up, down: up if left out), quant(x, scale, key), sh(x, trig), lpg(x, ctl, fall),
   // func(trig, rise, fall, mode), vco(hz) (its saw), drift(rate, depth); and, in a voice, gate() and velocity()
   const FORMULA_FNS = /** @type {Record<string, [string, string[], string[]]>} */ ({
-    sine: ['SINE', ['a'], []], abs: ['RECTIFY', ['a'], []], saturate: ['SATURATE', ['a'], []], noise: ['NOISE', [], []],
+    sine: ['SINE', ['a'], []], abs: ['RECTIFY', ['a'], []], floor: ['FLOOR', ['a'], []], saturate: ['SATURATE', ['a'], []], noise: ['NOISE', [], []],
     drive: ['DRIVE', ['a', 'c'], []], clip: ['CLIP', ['a', 'p'], ['', 'level']],
     lowpass: ['LOWPASS', ['a', 'c', 'p'], ['', '', 'q']], highpass: ['HIGHPASS', ['a', 'c', 'p'], ['', '', 'q']], allpass: ['ALLPASS', ['a', 'c', 'p'], ['', '', 'q']],
     delay: ['DELAY', ['a', 'c', 'p'], ['', '', 'max']], smooth: ['SMOOTH', ['a', 'p'], ['', 'ms']], follow: ['FOLLOW', ['a', 'p'], ['', 'ms']],
@@ -1173,7 +1176,9 @@
           const hz = input(n, 0, 'c'), pu = input(n, 1, 'a'), rs = input(n, 2, 'a'), count = Math.round(P(n, 'stages')), on = STAGES.slice(0, count);
           const play = on.reduce((/** @type {number} */ m, k) => m + (P(n, 'play' + k) >= 0.5 ? 1 << (k - 1) : 0), 0);
           // (a pulse high as the note starts is not a step: the last one read as high)
-          const k0 = kRun([0, 0, 1, 1, -1, 1, play, P(n, 'timing'), ...on.map(k => P(n, 'v' + k))]), pace = kNew(), r = bTake(), b = bTake();
+          // (its row takes no values where nothing reads it: they are left to others, within the span the machine checks)
+          const all = P(n, 'timing') !== 0 || readers.get(n.id + ':1') > 0 || nextK + 8 + count > NK || (nextK < KP5 && nextK + 8 + count > KP5);
+          const k0 = kRun([0, 0, 1, 1, -1, 1, play, P(n, 'timing'), ...(all ? on.map(k => P(n, 'v' + k)) : [])]), pace = kNew(), r = bTake(), b = bTake();
           emit('KMUL', pace, hz.c, 6); emit('BK', r, pace);
           emit('BSTEP', b, r, k0, pu.a + 16 * rs.a + 256 * (count - 1) + (P(n, 'once') >= 0.5 ? 4096 : 0));
           give(r); done(pu, rs);
@@ -1185,6 +1190,9 @@
           const x = input(n, 0, 'a'), count = Math.round(P(n, 'stages')), k0 = kRun(STAGES.slice(0, count).map(k => P(n, 'v' + k)));
           for (const o of [0, 1]) if (readers.get(n.id + ':' + o) > 0) { const v = bTake(), k = kNew(); emit('BPICK', v, x.a, k0, count - 1 + 16 * o); emit('KLAST', k, v); give(v); out(o, { c: k }); }
           done(x); continue;
+        }
+        if (T === 'GATES') { // (sixteen switches in one value)
+          const x = input(n, 0, 'a'), k0 = kRun([STAGES.reduce((m, k) => m + (P(n, 'v' + k) >= 0.5 ? 1 << (k - 1) : 0), 0)]), b = bTake(); emit('BPICK', b, x.a, k0, 49); done(x); out(0, { a: b }); continue;
         }
         if (T === 'STAGE') { const x = input(n, 0, 'a'), s = Math.round(P(n, 'stage')), b = bTake(); emit('BPICK', b, x.a, 8, s > 0 ? 31 + s : 48); done(x); out(0, { a: b }); continue; }
         if (T === 'DRIFT') {
@@ -1364,6 +1372,7 @@
         else if (T === 'SATURATE') emit('BSAT', b, x.a);
         else if (T === 'CLIP') emit('BCLIP', b, x.a, 0, P(n, 'level'));
         else if (T === 'RECTIFY') emit('BABS', b, x.a);
+        else if (T === 'FLOOR') emit('BFLOOR', b, x.a);
         else if (T === 'SINE') emit('BSIN', b, x.a);
         else if (T === 'FOLLOW' || T === 'SMOOTH') {
           const k = kNew(), coef = 1 - Math.exp(-1 / (P(n, 'ms') * 0.001 * 48000)); // (at 48 kHz)
@@ -1819,7 +1828,8 @@
             const n = (im & 15) + 1;
             for (let i = 0; i < m; ++i) {
               const x = a[i], fl = Math.floor(x);
-              if (im >= 48) { d[i] = x - fl < 0.5 ? 1 : 0; continue; }
+              if (im === 49) { d[i] = fl >= 0 && fl < 16 ? (Math.trunc(K[bi]) >> fl) & 1 : 0; continue; }
+              if (im === 48) { d[i] = x - fl < 0.5 ? 1 : 0; continue; }
               if (im >= 32) { d[i] = fl === im - 32 ? 1 : 0; continue; }
               const s = !(fl > 0) ? 0 : fl > n - 1 ? n - 1 : fl, k = K[bi + s];
               d[i] = im < 16 ? k : k + (K[bi + (s + 1 < n ? s + 1 : 0)] - k) * (x - fl);

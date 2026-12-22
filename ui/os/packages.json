@@ -137,6 +137,7 @@
     "S88Racks",
     "S88Fm",
     "S88RackMatrix",
+    "S88RackCase",
     "S88RackPasses",
     "S88Hosts"
    ],
@@ -165,6 +166,7 @@
     "spl-effect.js",
     "spl-path.js",
     "rack-matrix.js",
+    "rack-case.js",
     "rack-passes.js",
     "racks.js",
     "hosts.js",

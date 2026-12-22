@@ -1,0 +1,41 @@
+# MOUTHS: two throats, their jaws and tongues moved by two slow slopes.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-choir.spl
+# @icon T_OSC
+# @title Mouths
+# @about Two throats on the key, their vowels moved by slow slopes.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("MOUTHS", 2, 84)
+let k = keyed(r, "KEYS")
+let a = throat(r, "THROAT")
+let b = throat(r, "THROAT 2")
+let s = slopes(r, "SLOPES")
+let e = envelope(r, "ENVELOPE")
+row(r)
+let n = randoms(r, "RANDOM")
+let t = offsets(r, "OFFSETS")
+let x = mixer4(r, "MIXER")
+let p = phaser(r, "PHASER")
+let g = springs(r, "SPRINGS")
+let y = output2(r, "OUTPUT")
+cords([[k.gate, e.gate], [e.out, a.pressure], [e.out, b.pressure], [s.out1, t.in1], [s.out2, t.in2], [t.out1, a.jaw], [t.out2, b.tongue], [n.wander, t.in3], [t.out3, a.tongue]])
+cords([[a.out, x.in1], [b.out, x.in2], [x.out, p.input], [p.out, g.input], [g.out, y.in1]])
+shape_env("ENVELOPE", 120, 600, 0.85, 500)
+turn("SLOPES", "f1", "mode", 1)
+turn("SLOPES", "f2", "mode", 1)
+turn("SLOPES", "rise1", "v", 1700)
+turn("SLOPES", "fall1", "v", 2100)
+turn("SLOPES", "rise2", "v", 2900)
+turn("SLOPES", "fall2", "v", 1300)
+turn("OFFSETS", "a1", "amt", -0.5)
+turn("OFFSETS", "a2", "amt", 0.5)
+turn("OFFSETS", "a3", "amt", 0.3)
+turn("THROAT 2", "size", "v", 1.18)
+turn("THROAT 2", "tune", "v", 0.5)
+turn("PHASER", "mix", "x", 0.25)
+
+play(r, 700)
+pattern.len value=32
+note.add notes=[{s: 0, n: 57, l: 7, v: 96}, {s: 8, n: 60, l: 7, v: 96}, {s: 16, n: 64, l: 7, v: 96}, {s: 24, n: 62, l: 7, v: 96}]
+say "MOUTHS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

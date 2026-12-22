@@ -1,0 +1,91 @@
+# The Eurorack builder
+
+`#/rack` opens it. Choose a patch or an empty case, put modules in, patch them with cords, and play the result from a track.
+A rack is an instrument like any other: it opens in a window over the timeline, its knobs take lanes and controllers, and it is
+saved with the song. [Racks and studios as instruments](STUDIO-INSTRUMENTS.md) covers that part.
+
+![A case with the module drawer open](pictures/eurorack-1280.png)
+
+Nobody has listened to these patches or modules yet. The tests measure them: heard, not clipped, in tune where they hold the key.
+
+## The case
+
+A case has rows, a width in HP, a depth in mm and a supply for each row in mA at +12 V, −12 V and +5 V. There are six to begin
+from, 1 × 84 HP to 4 × 126 HP, and every number can be typed. Under each row is what it holds: HP, depth and current. A meter
+goes red when a module is too deep or the row draws too much. The rack still plays. A module with no room is refused; when a
+case is made smaller, what no longer fits stays below it, marked, until it is moved or taken out.
+
+The panels are to scale. An HP is 5.08 mm, 14.55 px where a row is 368 px. A module's width follows from its panel, and its
+panel from its declaration, so no width is typed by hand. Depth and current are made up, in the range real modules have.
+
+## The modules
+
+Fifty, all engine parts. Search looks through names and descriptions. Drag one into a row, or click it to put it in the first
+room there is. The cabinets', the matrix's and the west modules stand in the same case.
+
+| Group | Modules |
+|---|---|
+| Control | ENVELOPE, SLOPES, LFO, FOLLOWER, KEYS |
+| Random | RANDOM, SAMPLE HOLD |
+| Sequence | QUANTISER, CLOCK, SEQUENCER, TRIGGERS, BIG TRIGGERS, SPREAD BEATS, SWITCH |
+| Utility | OFFSETS, GLIDE, LOGIC, MIXER, SCOPE, OUTPUT |
+| Model | BAR, SKIN, BELL, THROAT, PIPE |
+| Filter | LADDER, STATE FILTER, DIODE FILTER, LOW PASS GATE |
+| Shape | VCA, FOLDER, RING, DRIVE, CRUSHER, PHASER, THREE BANDS, ECHO, SPRINGS |
+| Source | OSCILLATOR, COMPLEX OSC, HARMONICS, SWARM, NOISE |
+| Voice | MONO32, ACID BOX, POLY SUB, DRUM88, KICK, SNARE, HATS |
+
+BAR, SKIN, BELL, THROAT and PIPE are small models made here from resonators. Their inputs use the names the modeller's design
+gives them: pitch, force, pressure, place, tension, size, damping. [The fitted models](MODELLER.md) are not modules yet.
+
+SCOPE draws what goes into it. The drawing is worked out by the page from the patch, on the key held or on A, not taken from
+the sound playing.
+
+## A module of your own
+
+NEW in the drawer. Its panel is drawn as you type.
+
+```
+use "euro"
+
+# @module MY FOLD
+# Folds what goes in.
+def myfold(r, name)
+  let m = unit(r, name, "SHAPE", 25, 40, 30, "#123456")
+  let f = node(m, "f", "FOLD", {in: "IN"}, {out: "OUT"}, {fold: "FOLD"})
+  dialed(f, "fold", 2, "x", 0, 10)
+  return {input: jack(f, 0), out: jack(f, 0)}
+end
+```
+
+`unit` takes the group, the depth, the current at +12 V and −12 V, and the plate's colour. A node's three maps name its inputs,
+outputs and knobs on the panel. `dialed` gives a knob its start, unit and reach: `%`, `st`, `Hz`, `ms`, `s`, `oct`, `x`,
+`beat`, `switch`, or names such as `SAW/PULSE`. The source is kept in the song with the rack.
+[euro.spl](../ui/spl/libraries/modular/euro.spl) has the rest.
+
+## Limits
+
+- One voice holds 512 instructions, 256 values and 32 filters. The page shows the instructions. The largest patch here takes
+  463. A jack with no cord costs nothing. A module nothing listens to costs nothing.
+- MONO32, DRUM88 and POLY SUB together are too many values for one voice. Put one of them on another track.
+- No feedback: a cord that makes a loop is refused, because a voice has no delay to run it through.
+- ECHO and SPRINGS stand at the end of a chain. They are the track's own echo and spring, so what is after them is not.
+- Each key held is another whole case. The sequencers of two keys follow the same clock.
+
+## CPU
+
+A voice, on the computer it was made on, by `eurorack` 1.1 % of a core, `empty` 0.3 %, `acid` 0.7 %, `undertones` 0.7 %,
+`swarm` 0.9 %, `plucks` 0.9 %, `semis` 1.0 %, `pipes` 1.0 %, `bells` 1.0 %, `drums` 1.4 %, `choir` 2.1 %.
+
+## Where it is
+
+| What | Where |
+|---|---|
+| The case: places, panels, what a row holds, a module of your own | `ui/os/core/rack-case.js` |
+| The drawer, the rails, the scope | `ui/rack-case.js`, on the rack page `ui/rack-studio.js` |
+| Empty jacks and fixed sums folded away before compiling | `lean` in `ui/os/core/rack-passes.js` |
+| The modules | `ui/spl/libraries/modular/euro*.spl` |
+| The patches | `ui/spl/racks/eurorack*.spl` |
+| Tests | `tests/eurorack.test.mjs`, `tests/browser/eurorack.mjs` |
+
+It replaces the rig of Web Audio modules that was at this address.

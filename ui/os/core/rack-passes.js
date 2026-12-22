@@ -119,11 +119,55 @@ const cube = (/** @type {any} */ g) => {
   }
 };
 
+// ---- a case (os/core/rack-case.js) is full of inputs nothing is patched to and numbers that only feed numbers. What they
+// come to is worked out here, once, so an empty jack costs the voice nothing. What is folded follows from what is wired and
+// from numbers with a panel's own switch or sum, never from an amount knob, so that a turned knob is the same program
+const lean = (/** @type {any} */ g) => {
+  const by = nodeMap(g), into = /** @type {Map<string, any>} */ (new Map()), at = (/** @type {any} */ n, /** @type {number} */ i) => n.id + '|' + i;
+  for (const w of g.wires) { const n = by.get(w.to); if (n && by.has(w.from) && T(n.type)) into.set(at(n, inPort(n, w.in)), { from: w.from, port: outPort(by.get(w.from), w.out) }); }
+  const own = (/** @type {any} */ n, /** @type {string} */ k) => { const q = T(n.type).params.find((/** @type {any} */ x) => x[0] === k); return n.p && n.p[k] != null ? +n.p[k] : q ? +q[1] : 0; };
+  /** what node ID comes to: a number, { same: another's output }, or null: itself @type {Map<string, any>} */ const done = new Map();
+  /** @param {any} n @param {number} i @returns {any} */
+  const input = (n, i) => { const w = into.get(at(n, i)); if (!w) return null; const v = worth(w.from); return typeof v === 'number' || v === 'none' ? v : v && v.same ? v.same : w; };
+  /** a knob of the panel's own: it turns, so it is never folded */ const turns = (/** @type {any} */ n, /** @type {string} */ k) => !!(n.knobs && n.knobs[k]);
+  /** what a control input reads: a number, another's output, or its own knob ('knob') */ const read = (/** @type {any} */ n, /** @type {any} */ w, /** @type {string} */ k) => w === 'none' ? 0 : w != null ? w : turns(n, k) ? 'knob' : own(n, k);
+  /** @param {string} id @returns {any} */
+  const worth = id => {
+    if (done.has(id)) return done.get(id); done.set(id, null); // (a loop: itself)
+    const n = by.get(id), k = n.type, a = () => input(n, 0), b = () => input(n, 1); let v = /** @type {any} */ (null);
+    if (k === 'NUMBER') v = turns(n, 'v') ? null : own(n, 'v');
+    else if (k === 'CONTROL') { const x = a(); if (x == null || x === 'none') v = 0; else if (typeof x === 'number') v = x; }
+    else if (k === 'C+' || k === 'Cx' || k === 'C/') {
+      const x = read(n, a(), 'a'), y = read(n, b(), 'b'), wire = (/** @type {any} */ q) => q && typeof q === 'object' ? { same: q } : null;
+      if (typeof x === 'number' && typeof y === 'number') v = k === 'C+' ? x + y : k === 'Cx' ? x * y : y ? x / y : 0;
+      else if (k === 'Cx' && (x === 0 || y === 0)) v = 0;
+      else if (x === (k === 'C+' ? 0 : 1) && k !== 'C/') v = wire(y);
+      else if (y === (k === 'C+' ? 0 : 1)) v = wire(x);
+    } else if (k === 'KNOB') { const x = a(); if (typeof x === 'number' && !['lo', 'hi', 'curve'].some(q => turns(n, q))) { const lo = own(n, 'lo'), hi = own(n, 'hi'), u = clamp(x, -1e9, 1e9); v = own(n, 'curve') >= 0.5 && lo > 0 && hi > 0 ? lo * Math.pow(hi / lo, u) : null; } }
+    else if (k === 'GAIN' && a() == null) v = 'none';
+    else if (k === 'GAIN' && (a() === 'none' || b() === 0)) v = 'none';
+    else if (k === 'MULT' && (a() == null || b() == null || a() === 'none' || b() === 'none')) v = 'none';
+    else if (k === 'ADD') { const x = a(), y = b(), no = (/** @type {any} */ q) => q == null || q === 'none' || q === 0; if (no(x) && no(y)) v = 'none'; else if (no(y) && typeof x === 'object') v = { same: x }; else if (no(x) && typeof y === 'object') v = { same: y }; }
+    done.set(id, v); return v;
+  };
+  /** @type {Map<number, string>} */ const made = new Map(); const wires = /** @type {any[]} */ ([]), extra = /** @type {any[]} */ ([]);
+  const number = (/** @type {number} */ v) => { let id = made.get(v); if (!id) { id = '_n' + made.size; made.set(v, id); extra.push({ id, type: 'NUMBER', x: 0, y: 0, p: { v } }); } return id; };
+  for (const w of g.wires) {
+    const n = by.get(w.to); if (!n || !by.has(w.from) || !T(n.type)) { wires.push(w); continue; }
+    const i = inPort(n, w.in), v = worth(w.from), q = T(n.type).ins[i];
+    if (v === 'none') { if (!T(n.type).params.some((/** @type {any} */ p) => p[0] === q[0])) continue; wires.push({ from: number(0), out: 0, to: n.id, in: i }); continue; }
+    if (typeof v === 'number') wires.push({ from: number(v), out: 0, to: n.id, in: i });
+    else if (v && v.same) wires.push({ from: v.same.from, out: v.same.port, to: n.id, in: i });
+    else wires.push(w);
+  }
+  g.wires = wires; g.nodes = g.nodes.concat(extra);
+};
+
 /** the graph the compiler gets @param {any} g @returns {any} */
 const prepare = g => {
-  if (!g || !Array.isArray(g.nodes) || !(g.matrix || g.cube || (g.moves && g.moves.length))) return g;
-  const { matrix: m, cube: c, moves: v, ...rest } = g, out = { ...rest, matrix: m, cube: c, moves: v, nodes: g.nodes.map((/** @type {any} */ n) => ({ ...n, p: { ...n.p } })), wires: (g.wires || []).slice() };
-  moves(out); matrix(out); cube(out);
+  if (!g || !Array.isArray(g.nodes) || !(g.matrix || g.cube || g.case || (g.moves && g.moves.length))) return g;
+  const { matrix: m, cube: c, moves: v, case: k, ...rest } = g, out = { ...rest, matrix: m, cube: c, moves: v, nodes: g.nodes.map((/** @type {any} */ n) => ({ ...n, p: { ...n.p } })), wires: (g.wires || []).slice() };
+  moves(out); matrix(out); cube(out); if (k) lean(out);
   delete out.matrix; delete out.cube; delete out.moves; return out;
 };
 /** where a value stands on a move's reach, 0 to 100, and back (CURVE: even in octaves) */
