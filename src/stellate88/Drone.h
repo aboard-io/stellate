@@ -1,7 +1,7 @@
 // THE DRONE LAB'S INSTRUMENT (docs/DRONE.md; its page is ui/drone-lab.js, its settings ui/drone-voices.js): four voices, each a
 // wave cube; twelve LFOs that move any control; a circle of eight feedback modules with lines between them and the voices; two
 // trays of eight inserts with a bank of bands between them, and lines from the voices, the feedback, the bank and the inserts to
-// one another and to OUT; a hall and a level.
+// one another and to OUT; a delay, a hall and a level.
 // It lives in an insert, as a rack does (NetInsert.h): the track's newest note is its root and its gate. The slot's `drone` is
 // the page's own state, as text. Read once off the audio thread (Spec), its wave sets found by resolveTables.
 //
@@ -36,14 +36,14 @@ extern const char* const KIND_NAMES[KINDS];
 enum { V_RATIO, V_FINE, V_LEVEL, V_PAN, V_NOISE, V_COLOR, V_X, V_Y, V_Z, V_COUNT };
 enum { F_TUNE, F_TONE, F_LEVEL, F_COUNT };
 enum { L_RATE, L_DEPTH, L_PHASE, L_X, L_Y, L_Z, L_COUNT };
-enum { O_DRIVE = BANDS, O_SPACE, O_LEVEL, O_FEED, O_COUNT };
+enum { O_DRIVE = BANDS, O_SPACE, O_LEVEL, O_FEED, O_TIME, O_BACK, O_TONE, O_ECHO, O_COUNT }; // (the last four: the delay's time, feedback, tone and mix)
 constexpr int I_COUNT = KNOBS + 1; // (its knobs, then its mix)
 constexpr int AT_V = 0, AT_F = AT_V + VOICES * V_COUNT, AT_L = AT_F + MODULES * F_COUNT, AT_O = AT_L + LFOS * L_COUNT, AT_I = AT_O + O_COUNT,
               AT_TIE = AT_I + INSERTS * I_COUNT, AT_WIRE = AT_TIE + NODES * NODES, COUNT = AT_WIRE + SOURCES * SINKS;
 inline int tieAt(int from, int to) { return AT_TIE + from * NODES + to; }
 inline int wireAt(int from, int to) { return AT_WIRE + from * SINKS + to; }
 void range(int at, float& lo, float& hi); // a control's own units, at 0 and at 1 (a ratio's is its place in the tuning)
-// a control's name in the song: v1.ratio, f3.tune, lfo2.rate, bank.4, drive, i5.p2, i5.mix, v1>f3 (a feedback line), v1:i2, fb:bank, bank:i9, i9:out (an insert's). -1: none
+// a control's name in the song: v1.ratio, f3.tune, lfo2.rate, bank.4, drive, delay.time, i5.p2, i5.mix, v1>f3 (a feedback line), v1:i2, fb:bank, bank:i9, i9:out (an insert's). -1: none
 int place(const std::string& name);
 
 struct Route { int lfo = 0, to = 0; float amt = 0; };
@@ -51,6 +51,7 @@ struct Lfo { int shape = 0, div = 0; std::string table; const WaveSet* set = nul
 struct Insert { int type = 0, mode = 0; bool on = true, used = false; };
 struct Spec {
     std::array<float, COUNT> value {};      // each control, 0..1
+    int echoDiv = 0;                        // the delay's time in the song's: 0 free
     std::array<bool, VOICES> heard {};
     std::array<std::string, VOICES> cube;
     std::array<const WaveSet*, VOICES> set {};

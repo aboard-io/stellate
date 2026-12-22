@@ -53,6 +53,7 @@ const VOICE = { ratio: ['RATIO', 0, null, 1], fine: ['FINE', -50, 50, 0.5, v => 
 const MODULE = { tune: ['TUNE', -36, 36, 1, st, 0], tone: ['TONE', 0, 100, 1, pct, 60], level: ['LEVEL', 0, 100, 1, pct, 50] };
 const LFO = { rate: ['RATE', D.SLOWEST, D.FASTEST, 1, v => D.lfoTime({ rate: v }), 20], depth: ['DEPTH', 0, 100, 1, pct, 100], phase: ['PHASE', 0, 360, 5, v => Math.round(v) + '°', 0], x: ['CUBE X', 0, 127, 1, v => pct(v / 1.27), 0], y: ['CUBE Y', 0, 127, 1, v => pct(v / 1.27), 0], z: ['CUBE Z', 0, 127, 1, v => pct(v / 1.27), 0] };
 const ALL = { drive: ['DRIVE', 0, 100, 1, pct, 0], space: ['SPACE', 0, 100, 1, pct, 50], level: ['LEVEL', 0, 100, 1, pct, 80], feed: ['FEEDBACK', 0, 100, 1, pct, 80] };
+const DELAY = { time: ['TIME', 0, 100, 0.5, v => D.delayTime(v), 62], feedback: ['FEEDBACK', 0, 100, 1, pct, 45], tone: ['TONE', 0, 100, 1, pct, 55], mix: ['MIX', 0, 100, 1, pct, 0] };
 const make = (o, key, id, who, [name, lo, hi, step, show, def]) => ({ id, name: (who ? who + ' ' : '') + name, label: name, lo, hi, step, show: show || String, def, get: () => o[key], set: v => { o[key] = clamp(v, lo, hi); } });
 const lineOf = (s, a, b) => (s.ties || []).find(x => x.from === a && x.to === b), wireOf = (s, a, b) => (s.wires || []).find(x => x.from === a && x.to === b);
 D.label = id => { const m = /^([vfi])(\d+)$/.exec(id); return m ? ({ v: 'VOICE ', f: 'FEEDBACK ', i: 'INSERT ' })[m[1]] + m[2] : ({ fb: 'FEEDBACK', bank: 'FILTER BANK', out: 'OUT' })[id] || id; };
@@ -63,6 +64,7 @@ D.control = (s, id) => {
   const line = /^(\w+)([>:])(\w+)$/.exec(id);
   if (line) { const x = (line[2] === '>' ? lineOf : wireOf)(s, line[1], line[3]); return x ? make(x, 'amt', id, '', [D.label(line[1]) + ' TO ' + D.label(line[3]), 0, 100, 1, pct, 60]) : null; }
   const m = /^([a-z]+)(\d*)\.(\w+)$/.exec(id); if (!m) return null; const n = +m[2] - 1, key = m[3];
+  if (m[1] === 'delay') return !m[2] && DELAY[key] ? make(s.delay, key, id, 'DELAY', DELAY[key]) : null;
   if (m[1] === 'bank') { const b = +key - 1; return b >= 0 && b < 12 ? make(s.bank, b, id, '', [D.BANDS[b] < 1000 ? D.BANDS[b] + ' Hz' : D.BANDS[b] / 1000 + ' kHz', 0, 100, 1, pct, 50]) : null; }
   if (m[1] === 'v' && s.voices[n] && VOICE[key]) { const d = VOICE[key].slice(), v = s.voices[n]; if (key === 'ratio') { const p = D.tuning(s).pitches; d[2] = p.length - 1; d[4] = i => p[clamp(Math.round(i), 0, p.length - 1)][0]; d[5] = D.tuning(s).home; } return make(v, key, id, 'VOICE ' + (n + 1), d); }
   if (m[1] === 'f' && s.modules[n] && MODULE[key]) return make(s.modules[n], key, id, 'FEEDBACK ' + (n + 1), MODULE[key]);
@@ -103,7 +105,7 @@ D.removeInsert = (s, id) => { const me = 'i' + id; less(s, 'inserts', x => x.id 
 // ---------------------------------------------------------------- the state, whole and in range, from any part of one
 D.state = o => {
   o = o || {};
-  const s = { preset: o.preset || '', root: 2, oct: 2, tuning: 'just', glide: 30, drive: 0, space: 50, level: 80, feed: 80, spread: 0 };
+  const s = { preset: o.preset || '', root: 2, oct: 2, tuning: 'just', glide: 30, drive: 0, space: 50, level: 80, feed: 80, spread: 0, delay: D.delay(o.delay) };
   for (const k of ['root', 'oct', 'glide', 'drive', 'space', 'level', 'feed', 'spread']) if (Number.isFinite(o[k])) s[k] = o[k];
   s.root = clamp(Math.round(s.root), 0, 11); s.oct = clamp(Math.round(s.oct), 0, 5); s.tuning = T.get(o.tuning).id;
   s.bank = Array.from({ length: 12 }, (_, i) => clamp((o.bank || [])[i] ?? 50, 0, 100));
@@ -114,6 +116,11 @@ D.state = o => {
   for (const x of o.ties || []) D.tie(s, x.from, x.to, x.amt); for (const x of o.wires || []) D.wire(s, x.from, x.to, x.amt); for (const x of o.routes || []) D.connect(s, x.lfo, x.to, x.amt);
   return s;
 };
+// the delay on the way out: time 0..100 (20 ms to 6 s) or a division of the bar, feedback, tone, mix
+D.DELAY_DIVS = 15; // (the longest it is offered: two bars)
+D.delay = o => { const d = { time: 62, div: 0, feedback: 45, tone: 55, mix: 0 }; for (const k in d) if (o && Number.isFinite(o[k])) d[k] = clamp(o[k], 0, k === 'div' ? D.DELAY_DIVS : 100); d.div = Math.round(d.div); return d; };
+D.delayTime = v => { const t = 0.02 * Math.pow(300, v / 100); return t < 1 ? Math.round(t * 1000) + ' ms' : t.toFixed(1) + ' s'; };
+D.delayAt = secs => clamp(Math.round(1000 * Math.log(secs / 0.02) / Math.log(300)) / 10, 0, 100);
 /** what the engine's drone unit is given: the state, and the tuning's ratios */
 D.spec = s => JSON.stringify(Object.assign({}, s, { ratios: D.tuning(s).pitches.map(p => +p[1].toFixed(8)) }));
 

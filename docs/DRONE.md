@@ -13,6 +13,7 @@ after it. A value moved on the page is `setValues` on that text: the engine read
 ## The state
 
     { preset, root, oct, tuning, glide, drive, space, level, feed, spread, bank: [12],
+      delay:   { time, div, feedback, tone, mix },
       voices:  [{ cube, x, y, z, ratio, fine, level, pan, noise, color, mute, solo }] x 4,
       lfos:    [{ shape, rate, div, depth, phase, table, x, y, z }] x 12,
       modules: [{ kind, tune, tone, level }] x 8,
@@ -25,7 +26,7 @@ after it. A value moved on the page is `setValues` on that text: the engine read
 
 ## What an LFO can move
 
-Everything with an id: `v1.ratio`, `f3.tune`, `lfo4.rate`, `bank.5`, `drive`, `i2.p1`, `i2.mix`, a feedback line `v1>f2`, a wire
+Everything with an id: `v1.ratio`, `f3.tune`, `lfo4.rate`, `bank.5`, `drive`, `delay.time`, `i2.p1`, `i2.mix`, a feedback line `v1>f2`, a wire
 `v1:i2`. An amount is a share of the control's whole range at the LFO's peak. Each voice hears its own copy of every LFO, `spread`
 degrees behind the voice before; what belongs to no voice hears the first voice's.
 
@@ -40,6 +41,14 @@ much of it is heard, as the source `fb`. FEEDBACK scales every line; 80 is as dr
 
 Sound that is not wired goes onward: voices, feedback and tray one into the filter bank, the bank and tray two to OUT. A wire from a
 source replaces that, even at 0. A line that closes a loop is a delay of 64 samples, bent the same way, so a loop is bounded.
+
+## The delay
+
+On everything that leaves, before the hall. A line a side, up to 6 s, each side's feedback into the other. `time` is 0 to 100 for
+20 ms to 6 s, or `div` is a division of the bar (`LFO_DIVS`; one too long is halved until it fits). The time slides, by at most 3/4 of
+a second a second, so what is in the line bends in pitch and does not click. FEEDBACK at its most gives back 0.96, less once the key is
+let go; the loop is bent under full scale and loses its lowest end, so it stays bounded. The engine's own echoes move their time in
+steps, which is why it is not one of them.
 
 ## Checks
 

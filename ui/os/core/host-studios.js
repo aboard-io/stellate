@@ -11,7 +11,7 @@ const put = (/** @type {any} */ o, /** @type {string} */ path, /** @type {any} *
 // ---- THE DRONE LAB: one part, the engine's drone unit. The key played is the root; each voice is at its ratio to it
 const D = root.S88DroneVoices;
 if (D) {
-  const ids = ['level', 'drive', 'space', 'feed'].concat([1, 2, 3, 4].flatMap(v => ['ratio', 'fine', 'level', 'pan', 'noise', 'color', 'x', 'y', 'z'].map(k => 'v' + v + '.' + k)), [1, 2, 3, 4, 5, 6, 7, 8].flatMap(f => ['tune', 'tone', 'level'].map(k => 'f' + f + '.' + k)),
+  const ids = ['level', 'drive', 'delay.time', 'delay.feedback', 'delay.tone', 'delay.mix', 'space', 'feed'].concat([1, 2, 3, 4].flatMap(v => ['ratio', 'fine', 'level', 'pan', 'noise', 'color', 'x', 'y', 'z'].map(k => 'v' + v + '.' + k)), [1, 2, 3, 4, 5, 6, 7, 8].flatMap(f => ['tune', 'tone', 'level'].map(k => 'f' + f + '.' + k)),
     Array.from({ length: 12 }, (_, i) => 'lfo' + (i + 1)).flatMap(l => ['rate', 'depth', 'phase'].map(k => l + '.' + k)), Array.from({ length: 12 }, (_, i) => 'bank.' + (i + 1)));
   const card = (/** @type {any} */ s, /** @type {string} */ id) => { const c = D.control(s, id); return c && { key: id, name: id.startsWith('bank.') ? 'BAND ' + c.name : c.name, unit: '', min: c.lo, max: c.hi, def: c.def, value: c.get() }; };
   H.define({ id: 'drone', v: 2, title: 'DRONE LAB', about: 'Four voices, a circle of feedback, twelve LFOs and two trays of inserts with a filter bank between them. A key moves all four voices, each at its ratio.', face: 'drone', parts: 1, ownMod: true,

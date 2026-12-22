@@ -85,6 +85,17 @@ void lines() {
     const std::string two = "\"inserts\":[{\"id\":1,\"type\":\"CRUSHER\",\"p\":[80,80,50,50],\"mix\":100},{\"id\":2,\"type\":\"CRUSHER\",\"p\":[30,60,50,50],\"mix\":100}],\"wires\":[";
     differs("another tuning", "\"ratios\":[0.5,0.75,0.9,1,1.1,1.21,1.33,1.46,1.61,1.77,1.95,2.14]");
     { const std::string hiss = "{\"ratio\":4,\"level\":70,\"noise\":100,\"color\":", tail = ",\"cube\":\"SAW\"}"; const auto a = play(state("", hiss + "0" + tail)), b = play(state("", hiss + "4" + tail)); check(apart(a, b, 0.7) > 0.1 * loud, "brown noise and violet"); }
+    differs("the delay", "\"delay\":{\"time\":40,\"feedback\":60,\"tone\":70,\"mix\":50}");
+    differs("the delay in the song's time", "\"delay\":{\"div\":6,\"feedback\":60,\"tone\":70,\"mix\":50}");
+    { // at its most, for a long time; and moved from end to end while it sounds
+        const auto with = [&](int time, int mix) { return state(mods + ",\"drive\":100,\"delay\":{\"time\":" + std::to_string(time) + ",\"feedback\":100,\"tone\":100,\"mix\":" + std::to_string(mix) + "}"); };
+        Rig g(with(0, 100)); g.key(true); g.run(20); check(peak(g.l) < 1 && rms(g.l, 18, 20) > 0.01, "the delay at full feedback: peak " + n2(peak(g.l)));
+        g.key(false); g.run(12); check(rms(g.l, 31, 32) < 1e-3, "and it dies when the key goes: " + n2(rms(g.l, 31, 32)));
+        const auto corner = [](const std::vector<float>& x, double a, double b) { double m = 0; for (size_t i = size_t(a * 48000) + 3; i < size_t(b * 48000) && i < x.size(); ++i) m = std::max(m, std::fabs(double(x[i]) - 3 * double(x[i - 1]) + 3 * double(x[i - 2]) - double(x[i - 3]))); return m; };
+        const std::string sine = "{\"ratio\":4,\"level\":70,\"cube\":\"BASICS\",\"x\":0,\"y\":0,\"z\":0}", d0 = "\"delay\":{\"feedback\":70,\"tone\":60,\"mix\":60,\"time\":";
+        Rig q(state(d0 + "70}", sine)); q.key(true); q.run(5); q.set(state(d0 + "30}", sine)); q.run(3); q.set(state(d0 + "90}", sine)); q.run(3);
+        check(corner(q.l, 5, 11) < 2.5 * corner(q.l, 3, 5) + 0.002, "its time moves without a click: " + n2(corner(q.l, 5, 11)) + " beside " + n2(corner(q.l, 3, 5)));
+    }
     differs("a voice past the bank", "\"wires\":[{\"from\":\"v1\",\"to\":\"out\",\"amt\":100}]");
     differs("the bank through the second tray, and back into the first", "\"inserts\":[{\"id\":1,\"type\":\"DRIVE\",\"p\":[90,60,50,60]},{\"id\":9,\"type\":\"CRUSHER\",\"p\":[70,60,50,50]}],\"wires\":[{\"from\":\"bank\",\"to\":\"i9\",\"amt\":100},{\"from\":\"i9\",\"to\":\"i1\",\"amt\":100},{\"from\":\"i9\",\"to\":\"out\",\"amt\":80}]");
     differs("a voice through an insert", two + "{\"from\":\"v1\",\"to\":\"i1\",\"amt\":100}]");
@@ -99,7 +110,7 @@ std::string wildState() {
     auto num = [&](int lo, int hi) { const int k = below(4); return std::to_string(k == 0 ? lo : k == 1 ? hi : lo + below(hi - lo + 1)); };
     static const char* const SETS[] = { "SAW", "SQUARE", "DRAWN", "BASICS", "NOISE", "NOT THERE" };
     static const char* const INS[] = { "FILTER", "DRIVE", "CRUSHER", "FUZZ", "COMPRESSOR", "HARMONIZER", "RESONATOR", "HALL", "SHIMMER", "ECHO", "TAPE ECHO", "PHASER", "RING MOD", "MULTIMODE", "GRANULAR", "FREQ SHIFT", "LIMITER", "CHOPPER", "VHS", "CONVOLVER" };
-    std::string o = "{\"drive\":" + num(0, 100) + ",\"space\":" + num(0, 100) + ",\"level\":" + num(0, 100) + ",\"feed\":" + num(0, 100) + ",\"spread\":" + num(0, 360);
+    std::string o = "{\"drive\":" + num(0, 100) + ",\"space\":" + num(0, 100) + ",\"level\":" + num(0, 100) + ",\"feed\":" + num(0, 100) + ",\"delay\":{\"time\":" + num(0, 100) + ",\"div\":" + std::to_string(below(2) ? 0 : below(21)) + ",\"feedback\":" + num(0, 100) + ",\"tone\":" + num(0, 100) + ",\"mix\":" + num(0, 100) + "},\"spread\":" + num(0, 360);
     auto list = [&](const char* name, int n, auto f) { o += std::string(",\"") + name + "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; o += f(i); } o += ']'; };
     const auto node = [&] { const int k = below(12); return k < 4 ? "v" + std::to_string(k + 1) : "f" + std::to_string(k - 3); };
     const auto src = [&] { const int k = below(12); return k < 4 ? "v" + std::to_string(k + 1) : k == 4 ? std::string("fb") : k == 5 ? std::string("bank") : "i" + std::to_string(1 + below(12)); };
@@ -110,7 +121,7 @@ std::string wildState() {
     list("ties", below(60), [&](int) { return "{\"from\":\"" + node() + "\",\"to\":\"" + node() + "\",\"amt\":" + num(0, 100) + "}"; });
     list("inserts", below(12), [&](int i) { return "{\"id\":" + std::to_string(i + 1) + ",\"type\":\"" + INS[below(20)] + "\",\"mode\":" + std::to_string(below(4)) + ",\"on\":" + std::to_string(below(5) > 0) + ",\"mix\":" + num(0, 100) + ",\"p\":[" + num(0, 100) + "," + num(0, 100) + "," + num(0, 100) + "," + num(0, 100) + "," + num(0, 100) + "]}"; });
     list("wires", below(30), [&](int) { return "{\"from\":\"" + src() + "\",\"to\":\"" + (below(4) ? "i" + std::to_string(1 + below(12)) : std::string(below(2) ? "bank" : "out")) + "\",\"amt\":" + num(0, 100) + "}"; });
-    list("routes", below(40), [&](int) { static const char* const V[] = { ".ratio", ".fine", ".level", ".x", ".pan" }; const int k = below(6); return "{\"lfo\":" + std::to_string(1 + below(12)) + ",\"to\":\"" + (k == 0 ? "v" + std::to_string(1 + below(4)) + V[below(5)] : k == 1 ? "f" + std::to_string(1 + below(8)) + ".tune" : k == 2 ? "lfo" + std::to_string(1 + below(12)) + ".rate" : k == 3 ? node() + ">" + node() : k == 4 ? src() + ":i" + std::to_string(1 + below(8)) : std::string("feed")) + "\",\"amt\":" + num(-100, 100) + "}"; });
+    list("routes", below(40), [&](int) { static const char* const V[] = { ".ratio", ".fine", ".level", ".x", ".pan" }; const int k = below(7); return "{\"lfo\":" + std::to_string(1 + below(12)) + ",\"to\":\"" + (k == 0 ? "v" + std::to_string(1 + below(4)) + V[below(5)] : k == 1 ? "f" + std::to_string(1 + below(8)) + ".tune" : k == 2 ? "lfo" + std::to_string(1 + below(12)) + ".rate" : k == 3 ? node() + ">" + node() : k == 4 ? src() + ":i" + std::to_string(1 + below(8)) : k == 5 ? std::string("delay.time") : std::string("feed")) + "\",\"amt\":" + num(-100, 100) + "}"; });
     return o + "}";
 }
 void wild(int seeds) {

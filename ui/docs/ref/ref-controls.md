@@ -1127,6 +1127,11 @@ Table: Controls: drone lab
 | **Octave** | 1 to 4 | Sets the octave of the note. |
 | **GLIDE** | 0 to 4 minutes | Sets how long the drone takes to reach a new note. |
 | **DRIVE** | 0 to 100 % | Adds distortion to the whole drone. |
+| **DELAY TIME** | 20 ms to 6 s | Sets how long after the sound its echo comes. A change slides, and bends the pitch of the echo. |
+| **DELAY IN TIME** | Button | Sets the time of the delay in beats of the song. |
+| **DELAY FEEDBACK** | 0 to 100 % | Sets how much of the echo is repeated. |
+| **DELAY TONE** | 0 to 100 % | Sets how bright the echo is. |
+| **DELAY MIX** | 0 to 100 % | Sets how loud the echo is. |
 | **SPACE** | 0 to 100 % | Adds reverberation to the whole drone. |
 | **LEVEL of the drone** | 0 to 100 % | Sets how loud the whole drone is. |
 | **LFO 1 to 12** | Button | Selects an LFO. Drag it onto a control to join them, or hold it to choose its shape. |

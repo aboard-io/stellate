@@ -20,6 +20,8 @@ const char* const V_NAMES[V_COUNT] = { "ratio", "fine", "level", "pan", "noise",
 const char* const F_NAMES[F_COUNT] = { "tune", "tone", "level" };
 const char* const L_NAMES[L_COUNT] = { "rate", "depth", "phase", "x", "y", "z" };
 const char* const O_NAMES[4] = { "drive", "space", "level", "feed" };
+const char* const D_NAMES[4] = { "time", "feedback", "tone", "mix" };
+constexpr double ECHO_MOST = 6; // seconds
 constexpr float V_LO[V_COUNT] = { 0, -50, 0, -100, 0, 0, 0, 0, 0 }, V_HI[V_COUNT] = { 1, 50, 100, 100, 100, 4, 127, 127, 127 };
 constexpr double JUST[26] = { 1. / 4, 1. / 2, 3. / 4, 7. / 8, 1, 16. / 15, 9. / 8, 6. / 5, 5. / 4, 4. / 3, 45. / 32, 3. / 2, 8. / 5, 5. / 3, 7. / 4, 15. / 8, 2, 9. / 4, 5. / 2, 3, 7. / 2, 4, 5, 6, 7, 8 }; // (with no tuning given)
 constexpr float F_LO[F_COUNT] = { -36, 0, 0 }, F_HI[F_COUNT] = { 36, 100, 100 };
@@ -56,6 +58,7 @@ int place(const std::string& s) {
     p = s.find('.');
     if (p == std::string::npos) { const int k = which(s, O_NAMES, 4); return k < 0 ? -1 : AT_O + O_DRIVE + k; }
     const std::string a = s.substr(0, p), b = s.substr(p + 1);
+    if (a == "delay") { const int k = which(b, D_NAMES, 4); return k < 0 ? -1 : AT_O + O_TIME + k; }
     if (a == "bank") { const int k = numberIn(b, 0, BANDS); return k < 0 ? -1 : AT_O + k; }
     if (a.compare(0, 3, "lfo") == 0) { const int i = numberIn(a, 3, LFOS), k = which(b, L_NAMES, L_COUNT); return i < 0 || k < 0 ? -1 : AT_L + i * L_COUNT + k; }
     if (a.empty()) return -1;
@@ -101,6 +104,9 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     for (int k = 0; k < BANDS; ++k) put(AT_O + k, j["bank"][size_t(k)], 50);
     static const float O_DEF[4] = { 0, 30, 80, 80 };
     for (int k = 0; k < 4; ++k) put(AT_O + O_DRIVE + k, j[O_NAMES[k]], O_DEF[k]);
+    static const float D_DEF[4] = { 62, 45, 55, 0 };
+    for (int k = 0; k < 4; ++k) put(AT_O + O_TIME + k, j["delay"][D_NAMES[k]], D_DEF[k]);
+    s.echoDiv = std::clamp(j["delay"]["div"].integer(0), 0, numLfoDivs - 1);
     s.glide = clampf(float(j["glide"].num(20)), 0, 600);
     s.spread = clampf(float(j["spread"].num(0)), 0, 360) / 360;
     for (const Json& x : j["inserts"].items()) {
@@ -188,10 +194,14 @@ struct Unit::State {
     float buf[SOURCES][2][BLOCK] = {}, hist[PARTS][2][2 * LAG] = {}, sum[2][BLOCK] = {}, mix[2][BLOCK] = {};
     struct Band { float a1 = 0, a2 = 0, a3 = 0, k = 1, ic[2][2] = {}; } band[BANDS];
     float env0 = 0, env1 = 0;
+    // the delay: a line a side, each side's feedback into the other. Its time slides, at no more than 3/4 of a second a second,
+    // so what is in it bends in pitch and never jumps. In the loop: under 1 in gain, and bent under full scale
+    struct Echo { std::vector<float> line[2]; int w = 0; double len = 0, len1 = 0, speed = 0; float back = 0, back1 = 0, lpK = 1, lpK1 = 1, lp[2] = {}, dc[2] = {}; } echo;
 
     ~State() { for (auto& p : ins) delete p.exchange(nullptr); delete hall.exchange(nullptr); }
     void prepare(double rate) {
         sr = rate;
+        for (auto& l : echo.line) l.assign(size_t(sr * ECHO_MOST) + 8, 0.f);
         for (auto& m : mod) m.line.assign(size_t(sr * 1.6) + 8, 0.f);
         for (int k = 0; k < VOICES; ++k) voice[k].rs = hash32(0xD20Eu, uint32_t(k)) | 1u;
         for (int k = 0; k < BANDS; ++k) { const double g = s88m::tan(TAU / 2 * std::min(double(BAND_HZ[k]) / sr, 0.45)), q = 0.3125; band[k].k = float(q); band[k].a1 = float(1 / (1 + g * (g + q))); band[k].a2 = float(g * band[k].a1); band[k].a3 = float(g * band[k].a2); }
@@ -200,6 +210,8 @@ struct Unit::State {
     }
     void empty() { // everything it was sounding, let go
         for (auto& m : mod) { std::fill(m.line.begin(), m.line.end(), 0.f); m.dc = m.lp = m.env = m.ic1 = m.ic2 = m.apLag = 0; m.gain = 1; std::memset(m.ap, 0, sizeof m.ap); }
+        for (auto& l : echo.line) std::fill(l.begin(), l.end(), 0.f);
+        echo.lp[0] = echo.lp[1] = echo.dc[0] = echo.dc[1] = 0;
         std::memset(out, 0, sizeof out); std::memset(hist, 0, sizeof hist);
         for (auto& v : voice) v.pm = v.brown = v.p0 = v.p1 = v.p2 = v.lastP = v.lastW = 0;
         for (auto& b : band) std::memset(b.ic, 0, sizeof b.ic);
@@ -278,9 +290,42 @@ struct Unit::State {
             const size_t i = size_t(tieAt(a, b)); const float x = was[i] * feedWas, y = val[i] * feed;
             if (x > 1e-5f || y > 1e-5f) tie[ties++] = { a, b, x * 1.1f, y * 1.1f };
         }
+        echoControl(s, clk);
         feedWas = feed; begun = true;
     }
     float feedWas = 0;
+
+    void echoControl(const Spec& s, const Clock& clk) {
+        Echo& e = echo; const float* v = &val[size_t(AT_O)];
+        double secs = 0.02 * s88m::pow(300.0, double(v[O_TIME]));
+        if (s.echoDiv) { // in the song's time: an LFO on it still bends it, from there
+            double beat = LFO_DIV_BEATS[s.echoDiv] * 60 / std::max(1.0, double(clk.bpm)); while (beat > ECHO_MOST - 0.1) beat /= 2;
+            secs = beat * s88m::pow(300.0, double(v[O_TIME]) - double(base[size_t(AT_O + O_TIME)]));
+        }
+        const double want = std::clamp(secs, 0.01, ECHO_MOST - 0.01) * sr;
+        if (!begun) { e.len1 = want; e.speed = 0; }
+        e.speed += (std::clamp((want - e.len1) * 0.01 * 48000 / sr, -0.75 * BLOCK, 0.75 * BLOCK) - e.speed) * 0.1;
+        e.len = e.len1; e.len1 = std::clamp(e.len + e.speed, 0.01 * sr, (ECHO_MOST - 0.01) * sr);
+        const float back = v[O_BACK] * 0.96f * (0.7f + 0.3f * amp), k = float(1 - s88m::exp(-TAU * std::min(sr * 0.45, 300 * s88m::pow(50.0, double(v[O_TONE]))) / sr)); // (the key let go, it dies sooner)
+        e.back = begun ? e.back1 : back; e.back1 = back; e.lpK = begun ? e.lpK1 : k; e.lpK1 = k;
+    }
+    void delay(int n, int at0) { // over mix, in place
+        Echo& e = echo; const int N = int(e.line[0].size());
+        const float m0 = was[size_t(AT_O + O_ECHO)], m1 = val[size_t(AT_O + O_ECHO)];
+        for (int j = 0; j < n; ++j) {
+            const float u = float(at0 + j + 1) * (1.f / BLOCK), m = m0 + (m1 - m0) * u, dry = std::min(1.f, 2 - 2 * m), wet = std::min(1.f, 2 * m), back = e.back + (e.back1 - e.back) * u, k = e.lpK + (e.lpK1 - e.lpK) * u;
+            const double d = e.len + (e.len1 - e.len) * double(u); const int i = int(d); const float f = float(d - i);
+            float y[2];
+            for (int ch = 0; ch < 2; ++ch) {
+                const float* l = e.line[ch].data(); const auto at = [&](int back_) { int q = e.w - back_; if (q < 0) q += N; return l[q]; };
+                const float a = at(i - 1), b = at(i), c = at(i + 1), g = at(i + 2), c1 = 0.5f * (c - a), c3 = 0.5f * (g - a) + 1.5f * (b - c), c2 = a - b + c1 - c3;
+                const float x = ((c3 * f + c2) * f + c1) * f + b;
+                e.lp[ch] += (x - e.lp[ch]) * k; e.dc[ch] += (e.lp[ch] - e.dc[ch]) * 0.005f; y[ch] = e.lp[ch] - e.dc[ch]; // (and no low end that piles up)
+            }
+            for (int ch = 0; ch < 2; ++ch) { const float x = mix[ch][j]; e.line[ch][size_t(e.w)] = 1.5f * bend((x + y[1 - ch] * back) / 1.5f); mix[ch][j] = x * dry + y[ch] * wet; }
+            if (++e.w >= N) e.w = 0;
+        }
+    }
 
     void voiceControl(const Spec& s, int k, double root, float dt, float feed) {
         Voice& v = voice[k]; const float* p = &val[size_t(AT_V + k * V_COUNT)]; const float* q = &was[size_t(AT_V + k * V_COUNT)];
@@ -469,6 +514,7 @@ struct Unit::State {
     void output(const Spec& s, float* L, float* R, int n, int at0, const Clock& clk, const FxCtx& c) {
         gather(s, OUT, n, at0); for (int ch = 0; ch < 2; ++ch) for (int j = 0; j < n; ++j) mix[ch][j] = clampf(sum[ch][j], -8, 8);
         const float* v = &val[size_t(AT_O)]; const float* w = &was[size_t(AT_O)];
+        delay(n, at0);
         hallSlot.mix = v[O_SPACE] * 60;
         if (InsertProc* h = hall.load(std::memory_order_acquire)) h->process(hallSlot, mix[0], mix[1], n, clk, 0xD0Eu, &c);
         float pk = 0;

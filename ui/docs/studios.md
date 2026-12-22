@@ -152,6 +152,11 @@ Table: The controls of Drone Lab
 | Octave | 1 to 4 | 2 | Sets the octave of that note. |
 | **GLIDE** | 0 to 4 minutes | 30 s | Sets how long the drone takes to reach a new note. |
 | **DRIVE** | 0 to 100% | The program | Adds distortion. |
+| **DELAY**, **TIME** | 20 ms to 6 s | The program | Sets how long after the sound its echo comes. |
+| **DELAY**, **IN TIME** | ON, OFF | OFF | Sets the time in beats of the song. |
+| **DELAY**, **FEEDBACK** | 0 to 100% | The program | Sets how much of the echo is repeated. |
+| **DELAY**, **TONE** | 0 to 100% | The program | Sets how bright the echo is. |
+| **DELAY**, **MIX** | 0 to 100% | The program | Sets how loud the echo is. At 100% only the echo is heard. |
 | **SPACE** | 0 to 100% | The program | Adds reverberation. |
 | **LEVEL** | 0 to 100% | The program | Sets the level of the drone. |
 
