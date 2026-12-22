@@ -60,16 +60,6 @@
       ]
     },
     {
-      "name": "DISPLAY SETTINGS",
-      "where": "The foot of the song menu",
-      "text": "These commands set a display that the Studio does not use. They change nothing you see.",
-      "cmds": [
-        "view.lores",
-        "setup.boot",
-        "setup.look"
-      ]
-    },
-    {
       "name": "THE WORKSPACE",
       "where": "The song menu, and the foot of the window",
       "text": "WORKSPACE chooses how the tabs are laid out. CLASSIC, the default, shows twelve tabs, and the button in the status line is ALL TABS. 5-LENS groups the pages under PLAY, COMPOSE, SOUND, MIX and VIDEO. The song does not change.",
