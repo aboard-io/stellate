@@ -251,9 +251,9 @@ bool Studio::setValues(const Json& edits) {
             if (onParamFromSong) {
                 int pi = -1;
                 if (mc.a == MIX_MASTER) pi = P_MASTER;
-                else if (mc.a == MIX_TRK_LEVEL) pi = mc.b * TP_COUNT + TP_LEVEL;
-                else if (mc.a == MIX_TRK_PAN) pi = mc.b * TP_COUNT + TP_PAN;
-                else if (mc.a == MIX_TRK_SEND) pi = mc.b * TP_COUNT + TP_SENDA + mc.c;
+                else if (mc.a == MIX_TRK_LEVEL) pi = trackParam(mc.b, TP_LEVEL);
+                else if (mc.a == MIX_TRK_PAN) pi = trackParam(mc.b, TP_PAN);
+                else if (mc.a == MIX_TRK_SEND) pi = trackParam(mc.b, TP_SENDA + mc.c);
                 else if (mc.a == MIX_FX_RET) pi = P_RETURN + mc.b;
                 else if (mc.a == MIX_GRP_LEVEL) pi = P_GROUP + mc.b * GP_COUNT + GP_LEVEL;
                 else if (mc.a == MIX_GRP_PAN) pi = P_GROUP + mc.b * GP_COUNT + GP_PAN;
@@ -276,7 +276,7 @@ bool Studio::setValues(const Json& edits) {
     if (onParamFromSong) // the host parameters a patch holds (CUTOFF, RES, DRIVE, ENV, AGE)
         for (int t : tracks)
             for (int k = 0; k < TP_COUNT; ++k) {
-                const int i = t * TP_COUNT + k;
+                const int i = trackParam(t, k);
                 const float v = paramFromSong(s, i);
                 if (std::fabs(v - paramFromSong(*last, i)) > 1e-4f) onParamFromSong(i, v);
             }

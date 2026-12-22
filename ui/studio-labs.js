@@ -1102,7 +1102,7 @@ function mountSubway(container, host) {
 // ============================================================================
 function mountBandstand(container, host) {
   const song = host && host.getSong ? host.getSong() : null;
-  const tracks = (song && Array.isArray(song.tracks)) ? song.tracks.slice(0, 8) : [];
+  const tracks = (song && Array.isArray(song.tracks)) ? song.tracks : [];
   const pucks = tracks.map((tr, i) => {
     const pan = Number(tr.pan) || 0;
     const lv = Number(tr.level != null ? tr.level : 80);

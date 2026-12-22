@@ -179,7 +179,8 @@ M.FILTER_LIB = [
   ['SCREAM 12', 'CHARACTER', 2, 'SCREAM', 'Two poles, diodes in the feedback that scream. SHAPE drives them']];
 M.FILTERS = M.FILTER_LIB.map(f => f[0]);
 M.TMODES = ['POLY', 'MONO', '', 'DRUMS', 'AUDIO']; // by track.mode (2 is not used; 4: clips, section 44)
-M.MAX_TRACKS = 8; // a song has 1..8 tracks (docs/STELLATE88.md 22; an older song of more is folded: ui/os/doc/fold.js)
+M.MAX_TRACKS = 16; // a song has 1..16 tracks (the engine's numTracks; a song of more is folded: ui/os/doc/fold.js)
+M.FIRST_TRACKS = 8; // the tracks whose host parameters come first; later ones' are appended, so no index moves (Model.h firstTracks)
 // the budget (section 22; src/stellate88/Model.h): slots a sounding operator takes from the ISD-88's shared pool, by kind
 // (per unison voice, per singer), the pool, and the sample memory. EXPANDED is the memory card.
 M.OP_COST = { OFF: 0, OSC: 1, FM: 1, TABLE: 3, PD: 1, PLUCK: 2, SAMPLE: 2, VOICE: 6, DRUM: 6, MANGLE: 0, PHYS: 4, ADD: 6, SPECTRA: 12, VECTOR: 4, SPLICE: 3, SHAPER: 2, FORMANT: 6, CHAOS: 2, FM6: 4, FM4: 3, PIANO: 6, WIND: 3, BRASS: 3, BUILT: 8, GUITAR: 4, STRUCK: 4 }; // (MANGLE: version 3's, as the engine keeps it; no kind now)
@@ -858,7 +859,7 @@ M.REMIX_DEFAULTS = () => ({ mode: 'STUTTER', length: '1 BAR', quant: 'END', mix:
 // MXA-88, the track trim and the master section (src/stellate88/Mix.h, Master.h): song.mix, all on at gentle settings
 M.ROLES = ['AUTO', 'DRUMS', 'BASS', 'LEAD', 'VOICE', 'PAD', 'KEYS', 'OTHER']; // track.role (AUTO: from the mode, name and notes)
 M.MIX_DEFAULTS = () => ({ consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 });
-// Host parameters (what the host automates), by index: per track slot (8 x 11), then the master's; after them the
+// Host parameters (what the host automates), by index: per track slot (the first 8 x 11), then the master's; after them the
 // perform-only targets (each slot's MUTE). key: where it lives in the song (track / patch / sends / song / perform).
 M.TRACK_PARAMS = [
   { id: 'level', name: 'LEVEL', min: 0, max: 100, def: 80, at: ['level'] }, { id: 'pan', name: 'PAN', min: -100, max: 100, def: 0, at: ['pan'] },
@@ -868,7 +869,8 @@ M.TRACK_PARAMS = [
   { id: 'sendA', name: 'SEND A', min: 0, max: 100, def: 0, at: ['sends', 0] }, { id: 'sendB', name: 'SEND B', min: 0, max: 100, def: 0, at: ['sends', 1] },
   { id: 'sendC', name: 'SEND C', min: 0, max: 100, def: 0, at: ['sends', 2] }];
 M.PARAMS = [];
-for (let t = 0; t < M.MAX_TRACKS; ++t) M.TRACK_PARAMS.forEach(q => M.PARAMS.push({ id: 't' + (t + 1) + '_' + q.id, name: 'T' + (t + 1) + ' ' + q.name, min: q.min, max: q.max, def: q.def, track: t, at: q.at }));
+const stripParams = (/** @type {number} */ t) => M.TRACK_PARAMS.forEach(q => M.PARAMS.push({ id: 't' + (t + 1) + '_' + q.id, name: 'T' + (t + 1) + ' ' + q.name, min: q.min, max: q.max, def: q.def, track: t, at: q.at }));
+for (let t = 0; t < M.FIRST_TRACKS; ++t) stripParams(t);
 M.PARAMS.push({ id: 'master', name: 'MASTER', min: 0, max: 100, def: 85, at: ['master'] });
 for (let k = 0; k < 3; ++k) M.PARAMS.push({ id: 'return' + 'ABC'[k], name: 'RETURN ' + 'ABC'[k], min: 0, max: 100, def: 0, at: ['fx', k, 'ret'] });
 M.PARAMS.push({ id: 'stutter', name: 'STUTTER', min: 0, max: 1, def: 0, at: ['perform', 'stutter'] }, { id: 'stutterLen', name: 'STUTTER LEN', min: 0, max: 4, def: 2, at: ['perform', 'stutterLen'] });
@@ -881,7 +883,8 @@ M.PARAMS.push({ id: 'remixMode', name: 'TRANSITION MODE', min: 0, max: M.REMIX_M
 M.EQ_DEFAULTS = () => ({ on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90 }); // 100 Hz, 1 kHz, Q 1, 8 kHz exactly
 M.EQ_PARAMS = [{ id: 'eqLow', name: 'EQ LOW', key: 'low', def: 64 }, { id: 'eqMid', name: 'EQ MID', key: 'mid', def: 64 },
   { id: 'eqMidF', name: 'EQ MID FREQ', key: 'midF', def: 55 }, { id: 'eqHigh', name: 'EQ HIGH', key: 'high', def: 64 }];
-for (let t = 0; t < M.MAX_TRACKS; ++t) M.EQ_PARAMS.forEach(q => M.PARAMS.push({ id: 't' + (t + 1) + '_' + q.id, name: 'T' + (t + 1) + ' ' + q.name, min: 0, max: 127, def: q.def, track: t, at: ['eq', q.key] }));
+const eqParams = (/** @type {number} */ t) => M.EQ_PARAMS.forEach(q => M.PARAMS.push({ id: 't' + (t + 1) + '_' + q.id, name: 'T' + (t + 1) + ' ' + q.name, min: 0, max: 127, def: q.def, track: t, at: ['eq', q.key] }));
+for (let t = 0; t < M.FIRST_TRACKS; ++t) eqParams(t);
 // the values as heard: gain in dB, frequencies in Hz, the bell's Q (src/stellate88/Eq.h)
 M.eqDb = v => v >= 64 ? (v - 64) / 63 * 15 : (v - 64) / 64 * 15;
 // a log scale lo (0) .. hi (127) through mid at the default d (two log segments): the defaults land exactly (src/stellate88/Eq.h)
@@ -894,7 +897,9 @@ M.GROUP_PARAMS = [{ id: 'level', name: 'LEVEL', min: 0, max: 100, def: 80, at: [
   { id: 'sendA', name: 'SEND A', min: 0, max: 100, def: 0, at: ['sends', 0] }, { id: 'sendB', name: 'SEND B', min: 0, max: 100, def: 0, at: ['sends', 1] }, { id: 'sendC', name: 'SEND C', min: 0, max: 100, def: 0, at: ['sends', 2] }];
 for (let g = 0; g < M.MAX_GROUPS; ++g) M.GROUP_PARAMS.forEach(q => M.PARAMS.push({ id: 'g' + (g + 1) + '_' + q.id, name: 'GROUP ' + (g + 1) + ' ' + q.name, min: q.min, max: q.max, def: q.def, group: g, at: ['groups', g].concat(q.at) }));
 M.EQ_PARAMS.forEach(q => M.PARAMS.push({ id: 'masterEq' + q.id.slice(2), name: 'MASTER ' + q.name, min: 0, max: 127, def: q.def, at: ['mix', 'eq', q.key] }));
-M.NUM_PARAMS = M.PARAMS.length; // 153: 97, then 8 x 4 EQ, 4 x 5 GROUP, 4 MASTER EQ
+// appended: tracks 9 and on, each its strip's then its EQ's
+for (let t = M.FIRST_TRACKS; t < M.MAX_TRACKS; ++t) { stripParams(t); eqParams(t); }
+M.NUM_PARAMS = M.PARAMS.length; // 273: 97, then 8 x 4 EQ, 4 x 5 GROUP, 4 MASTER EQ, then 8 x 15 for tracks 9 to 16
 for (let t = 0; t < M.MAX_TRACKS; ++t) M.PARAMS.push({ id: 't' + (t + 1) + '_mute', name: 'T' + (t + 1) + ' MUTE', min: 0, max: 1, def: 0, track: t, at: ['mute'], perform: true });
 // by id ('t3_cutoff', 'master'), or by track and key as the perform page names them (t -1: the master's)
 /** @type {Record<string, string>} */

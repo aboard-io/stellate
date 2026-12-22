@@ -5158,7 +5158,7 @@ function buildHostContext(s) {
       : ['CREATURES', 'FOOD', 'VEHICLES', 'PRIMITIVES'],
     vid_solids: getSolidLibCatalog(),
     vid_trans_modes: (window.S88VideoEngine && window.S88VideoEngine.TRANS_MODES) || [],
-    bus_track_opts: (s.tracks || []).slice(0, 8).map((t2, i2) => ({
+    bus_track_opts: (s.tracks || []).map((t2, i2) => ({
       v: 5 + i2,
       label: 'IN:T' + (i2 + 1) + (t2 && t2.name ? '·' + String(t2.name).slice(0, 3).toUpperCase() : ''),
     })),

@@ -660,7 +660,7 @@ private:
     StripEq eqs[numTracks]; // MXA-88 strip EQ (14.1), after the inserts
     isd::Ladder ladders[numTracks];    // each chip's converter (Converter.h): its ladder's own errors
     isd::Ladder ladders8[numTracks];   // and as an ISD-86 (8-BIT)
-    int convMode[numTracks] = { -1, -1, -1, -1, -1, -1, -1, -1 }; // each track's converter last block (a change wakes it clean)
+    int convMode[numTracks];                 // (-1: none yet) each track's converter last block (a change wakes it clean)
     isd::Converter convs[numTracks];   // after the voices (and their DC blocker), before the inserts
     consoleColor::Ramp consoleRamp;
     std::vector<float> consoleControl;

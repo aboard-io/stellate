@@ -182,7 +182,7 @@ interface S88Model {
   /** (docs/CUBE.md, the LFO cube) the closed-form shapes, in their order as the places of LFO SHAPES; a shape's place (-1: a generator); a place's X */
   LFO_PLACE_SHAPES: number[]; lfoPlace(shape: number): number; lfoPlacePos(i: number): number;
   lfoDivOfSync(sync: number): number;
-  FILTERS: string[]; TMODES: string[]; MAX_TRACKS: number;
+  FILTERS: string[]; TMODES: string[]; MAX_TRACKS: number; FIRST_TRACKS: number;
   /** the filter library (section 50): [name, group, slots, shape label, tip] for each type */
   FILTER_LIB: [string, string, number, string, string][];
 

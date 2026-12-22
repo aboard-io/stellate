@@ -31,7 +31,12 @@ namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
 constexpr double PI = 3.14159265358979323846;
 
-constexpr int numTracks = 8, numVoices = 32, numOps = 4; // 8 tracks x 32 voices = 256 simultaneous main voices!
+#ifndef S88_TRACKS
+#define S88_TRACKS 16
+#endif
+constexpr int numTracks = S88_TRACKS, numVoices = 32, numOps = 4; // tracks x 32 voices, and as many for the MANGLE operators' layers
+constexpr int firstTracks = 8; // the tracks whose host parameters come first (their ids and places never move); later ones are appended
+static_assert(numTracks >= firstTracks && numTracks <= 32, "bit masks over the tracks are ints");
 constexpr int numFx = 3;
 
 // the ISD-88's operator types (spec section 1), by their names in the song
@@ -994,10 +999,10 @@ int unisonOf(const Op& o);
 int opCost(const Op& o);       // one sounding operator's slots a unison voice (OP_COST; an OSC's SUPERSAW and ADDITIVE more: section 31)
 int voiceCost(const Patch& p); // the voice's own parts' slots: its filter, drive and DAC grit (section 22.10)
 int patchCost(const Patch& p); // the slots one note of the patch takes (OP_COST; a driver, sync and ring a slot more: section 24)
-// A song of more than 8 tracks folded into 8 (section 22): a drum track onto another kit's free pads, a track that rests
+// A song of more tracks than `most` folded into that many (section 22): a drum track onto another kit's free pads, a track that rests
 // where another plays onto that one as one of its sounds (a section-level sound change), else the quietest part dropped.
-// What happened is in song.fold. A song of 8 or fewer comes back as it is. (ui/os/doc/schema.js S.fold does the same.)
-Json foldTracks(const Json& v3);
+// What happened is in song.fold. A song of that many or fewer comes back as it is. (ui/os/doc/schema.js S.fold does the same.)
+Json foldTracks(const Json& v3, int most = numTracks);
 // Points every TABLE operator at its set: the song's own by name, then the ROM, then the ROM's first.
 void resolveTables(Song& s, const TableRom* rom);
 // the song's scale as semitones from the key (MAJOR when unknown), for the choir's TRIAD
@@ -1007,20 +1012,35 @@ int insertTypeIndex(const std::string& name);
 bool mangleFromJson(const Json& j, int key, const std::string& scale, MangleDef& out); // Mangles.cpp
 
 
-// Host parameters that map into the song: per track (8 x 11), then MASTER, RETURN A-C, STUTTER, STUTTER LEN, then
+// Host parameters that map into the song: per track (the first 8 x 11), then MASTER, RETURN A-C, STUTTER, STUTTER LEN, then
 // (appended, so the numbering above holds) TRANSITION MODE, LEN, MIX (ids remixMode, remixLen, remixMix): 97. STUTTER
 // holds the TRANSITION, at once.
 enum TrackParam { TP_LEVEL, TP_PAN, TP_CUTOFF, TP_RES, TP_DRIVE, TP_ENV, TP_DECAY, TP_AGE, TP_SENDA, TP_SENDB, TP_SENDC, TP_COUNT };
-constexpr int P_MASTER = numTracks * TP_COUNT, P_RETURN = P_MASTER + 1, P_STUTTER = P_RETURN + numFx, P_STUTTER_LEN = P_STUTTER + 1;
+constexpr int P_MASTER = firstTracks * TP_COUNT, P_RETURN = P_MASTER + 1, P_STUTTER = P_RETURN + numFx, P_STUTTER_LEN = P_STUTTER + 1;
 constexpr int P_REMIX_MODE = P_STUTTER_LEN + 1, P_REMIX_LEN = P_REMIX_MODE + 1, P_REMIX_MIX = P_REMIX_LEN + 1;
 // appended (the numbering above holds): each track's strip EQ, 4 a track: EQ LOW, EQ MID, EQ MID FREQ, EQ HIGH (0..127)
 enum EqParam { EP_LOW, EP_MID, EP_MIDF, EP_HIGH, EP_COUNT };
 constexpr int P_EQ = P_REMIX_MIX + 1;
 // appended (section 35): each GROUP's LEVEL, PAN, SEND A..C, then the master EQ's LOW, MID, MID FREQ, HIGH
 enum GroupParam { GP_LEVEL, GP_PAN, GP_SENDA, GP_SENDB, GP_SENDC, GP_COUNT };
-constexpr int P_GROUP = P_EQ + numTracks * EP_COUNT;
+constexpr int P_GROUP = P_EQ + firstTracks * EP_COUNT;
 constexpr int P_MEQ = P_GROUP + numGroups * GP_COUNT;
-constexpr int numParams = P_MEQ + EP_COUNT;
+// appended: tracks 9 and on, each its TrackParams and then its strip EQ, so every number above holds
+constexpr int P_MORE = P_MEQ + EP_COUNT, moreStride = TP_COUNT + EP_COUNT;
+constexpr int numParams = P_MORE + (numTracks - firstTracks) * moreStride;
+constexpr int trackParam(int t, int k) { return t < firstTracks ? t * TP_COUNT + k : P_MORE + (t - firstTracks) * moreStride + k; }
+constexpr int trackEqParam(int t, int k) { return t < firstTracks ? P_EQ + t * EP_COUNT + k : P_MORE + (t - firstTracks) * moreStride + TP_COUNT + k; }
+// which track and which of its parameters i is: k a TrackParam, or (eq) an EqParam; t -1 when i is not a track's
+struct TrackParamAt { int t = -1, k = 0; bool eq = false; };
+constexpr TrackParamAt trackParamAt(int i) {
+    if (i >= 0 && i < P_MASTER) return { i / TP_COUNT, i % TP_COUNT, false };
+    if (i >= P_EQ && i < P_GROUP) return { (i - P_EQ) / EP_COUNT, (i - P_EQ) % EP_COUNT, true };
+    if (i >= P_MORE && i < numParams) {
+        const int t = firstTracks + (i - P_MORE) / moreStride, k = (i - P_MORE) % moreStride;
+        return k < TP_COUNT ? TrackParamAt { t, k, false } : TrackParamAt { t, k - TP_COUNT, true };
+    }
+    return {};
+}
 // Perform-only targets after the host parameters: a track's MUTE (ramp only; not automatable)
 constexpr int P_MUTE = numParams, numPerformTargets = numParams + numTracks;
 int paramIndex(const std::string& id); // "t1_level" .. "stutterLen", "t3_mute"; -1 if unknown

@@ -95,18 +95,18 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(S.chordFromToken('V65', 8), { deg: 'V', q: '7', inv: 1, beats: 8 });
     assert.deepStrictEqual(S.chordFromToken('Bb/D', 4), { root: 'Bb', q: 'MAJ', inv: 0, bass: 'D', beats: 4 });
   };
-  T['fold: a song of more than eight tracks folds into eight as the engine folds it (tests/fixtures/fold); a song of eight is left'] = async () => {
+  T['fold: a song folded into eight tracks comes out as the engine folds it (tests/fixtures/fold); a song of eight is left'] = async () => {
     const F = path.join(__dirname, '../fixtures/fold/'), sortk = x => Array.isArray(x) ? x.map(sortk) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sortk(x[k])])) : x;
     const Fold = window.S88Fold;
     for (const f of ['river11', 'euclid10']) {
       const input = JSON.parse(fs.readFileSync(F + f + '.json', 'utf8')), engine = JSON.parse(fs.readFileSync(F + f + '.folded.json', 'utf8'));
-      const out = Fold.fold(input);
+      const out = Fold.fold(input, 8);
       assert.strictEqual(out.tracks.length, 8, f + ': eight tracks');
       assert.deepStrictEqual(sortk(out), sortk(engine), f + ': the screen folds it as the engine does (src/stellate88/Fold.cpp)');
-      const m = S.migrate(input); assert.strictEqual(m.tracks.length, 8, f + ': migrate folds it'); assert.deepStrictEqual(S.validate(m), [], f + ': and it is a valid song');
-      assert(Array.isArray(m.fold) && m.fold.length === input.tracks.length - 8, f + ': song.fold says what went where');
+      const m = S.migrate(input); assert.strictEqual(m.tracks.length, input.tracks.length, f + ': migrate folds none of them, sixteen fit'); assert.deepStrictEqual(S.validate(m), [], f + ': and it is a valid song');
+      assert(Array.isArray(out.fold) && out.fold.length === input.tracks.length - 8, f + ': song.fold says what went where');
     }
-    for (const f of SONGS) { const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8')); assert(raw.tracks.length <= 8, f + ': eight tracks at most'); assert.strictEqual(Fold.fold(raw), raw, f + ': not folded'); }
+    for (const f of SONGS) { const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8')); assert(raw.tracks.length <= 8, f + ': eight tracks at most'); assert.strictEqual(Fold.fold(raw, 8), raw, f + ': not folded'); }
   };
   T['sounds: add a track sound, a section changes to it, edit it at the front, remove it; each one undo; a removed track takes its sound changes'] = async () => {
     const before = json(M.song), t = 1, E = window.S88Edits;

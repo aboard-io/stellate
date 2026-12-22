@@ -132,8 +132,9 @@ public:
         for (int i = 0; i < s88::numParams; ++i) {
             char id[32], name[32];
             const auto info = s88::paramInfo(i, id, name);
+            // (the version hint: 2 for tracks 9 and on, so an AU host lists them after the ones it knows)
             const float step = i == s88::P_STUTTER || i == s88::P_STUTTER_LEN || i == s88::P_REMIX_MODE || i == s88::P_REMIX_LEN ? 1.f : 0.f;
-            auto* p = new juce::AudioParameterFloat(juce::ParameterID { id, 1 }, name, juce::NormalisableRange<float>(info.min, info.max, step), info.def);
+            auto* p = new juce::AudioParameterFloat(juce::ParameterID { id, i < s88::P_MORE ? 1 : 2 }, name, juce::NormalisableRange<float>(info.min, info.max, step), info.def);
             params[size_t(i)] = p;
             addParameter(p);
         }
@@ -178,8 +179,8 @@ public:
     }
     bool isBusesLayoutSupported(const BusesLayout& l) const override {
         if (l.getMainOutputChannelSet() != juce::AudioChannelSet::stereo()) return false;
-        // The standalone app keeps all nine outputs on: JUCE's player would turn the track outputs off (it opens one
-        // bus as wide as the device), so it is refused that, and the app opens 18 channels (CMakeLists.txt); a device
+        // The standalone app keeps every output on: JUCE's player would turn the track outputs off (it opens one
+        // bus as wide as the device), so it is refused that, and the app opens 34 channels (CMakeLists.txt); a device
         // with fewer plays the first ones (the mix on 1-2).
         if (wrapperType == wrapperType_Standalone) {
             if (l.outputBuses.size() != s88::numTracks + 1) return false;

@@ -338,6 +338,10 @@ endforeach()
 
 # The ISD-88 measured (spec section 12): aliasing, THD, filters, CPU per voice and per song, voice spread, preset
 # loudness. Not a test (it times things): run it before and after a change to the voice and compare the M lines.
+add_executable(s88survey tests/s88survey.cpp) # (docs/ENGINE-MODERN.md's numbers)
+target_link_libraries(s88survey PRIVATE s88_engine)
+target_compile_definitions(s88survey PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
+target_compile_options(s88survey PRIVATE -O2)
 add_executable(s88measure tests/s88measure.cpp)
 target_link_libraries(s88measure PRIVATE s88_engine)
 target_compile_definitions(s88measure PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
@@ -381,10 +385,10 @@ target_link_libraries(STELLATE88 PRIVATE s88_engine STELLATE88Data juce::juce_au
 target_include_directories(STELLATE88 PRIVATE src/stellate88 third_party/mts-esp)
 set_source_files_properties(third_party/mts-esp/libMTSClient.cpp PROPERTIES COMPILE_OPTIONS "-w") # (ODDSound's code as it comes: its warnings are not ours)
 
-# the standalone app opens the mix and every track's output on the device (18 channels: 1-2 the mix, 3-4 track 1, ...),
+# the standalone app opens the mix and every track's output on the device (34 channels: 1-2 the mix, 3-4 track 1, ...),
 # and two inputs (JUCE's settings mute them until the user turns them on)
 if(TARGET STELLATE88_Standalone)
-  target_compile_definitions(STELLATE88_Standalone PRIVATE "JucePlugin_PreferredChannelConfigurations={2,18}") # (the input: the AUDIO track's recorder)
+  target_compile_definitions(STELLATE88_Standalone PRIVATE "JucePlugin_PreferredChannelConfigurations={2,34}") # (the input: the AUDIO track's recorder)
 endif()
 
 # the big audio into Resources, for every bundle (the plugin reads it from there; BinaryData is the fallback)

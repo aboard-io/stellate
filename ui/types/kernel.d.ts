@@ -106,7 +106,7 @@ interface S88NamesApi {
 }
 
 /** ui/os/doc/fold.js: window.S88Fold */
-interface S88FoldApi { fold<T extends RawSong | null | undefined>(s: T): T; MAX: number }
+interface S88FoldApi { fold<T extends RawSong | null | undefined>(s: T, most?: number): T; MAX: number }
 /** what the fold-down did to a song (song.fold) */
 interface FoldReport { name: string; how: string; into: string; sound?: number }
 

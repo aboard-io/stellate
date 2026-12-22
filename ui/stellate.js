@@ -64,7 +64,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 /** @param {number} a @param {number} b */
 const idiv = (a, b) => Math.floor(a / b);
 B.MODES = MODES; B.SCALE_NAME = SCALE_NAME;
-const MAX_TRACKS = 8; // the machine's (docs/STELLATE88.md 22)
+const MAX_TRACKS = 16; // the machine's (M.MAX_TRACKS)
 
 // the dice: a hash for the decisions that must come out the same each time round, and a seeded stream
 /** @param {...number} _ the values @returns {number} */
@@ -695,7 +695,7 @@ const PART_NAMES = ['DRUMS', 'BASS', 'KEYS', 'LEAD'];
 // Roles describe how a musician plays. Names identify separate players in a score.
 B.players = (list, steps) => {
   if (!Array.isArray(list)) throw Error('players() needs a list of musicians');
-  if (list.length > MAX_TRACKS - PART_NAMES.length) throw Error('Eight tracks fit on the machine, including the four starting players');
+  if (list.length > MAX_TRACKS - PART_NAMES.length) throw Error('Sixteen tracks is the most, including the four starting players');
   const names = new Set(PART_NAMES);
   return list.map((p, i) => {
     const name = String(p?.name || '').trim().toUpperCase(), role = String(p?.role || '').trim().toUpperCase();
@@ -3428,7 +3428,7 @@ B.build = (song, o) => {
     const written = how && againstHome(K, units, H, progs, ofSec, music.bars[m], K.key, scale, how, player.name, cued);
     const line = writeMember(out, K, units, t, written || music.bars[m], cued ? i => !!units.secs[i].parts?.[player.name] : null, null, { part: player.name, drum: !m });
     if (!tr.patterns.length) { out.tracks.pop(); continue; }
-    if (t >= MAX_TRACKS) throw Error('Eight tracks fit on the machine');
+    if (t >= MAX_TRACKS) throw Error('Sixteen tracks is the most');
     perTrack.set(t, line);
     dress(out, t, m, g, own, o, player.sound);
     tr.name = player.name; tr.follow = written ? 'DEGREE' : 'OFF';
@@ -3598,7 +3598,7 @@ B.addMember = (song, o) => {
   }
   if (lift && m) applyLift(res.bars, lift, [m], () => B.castRange(g, m));
   const t = trackFor(out, o.track == null ? 'new' : o.track, m);
-  if (t < 0) throw new Error('Eight tracks is the most');
+  if (t < 0) throw new Error('Sixteen tracks is the most');
   const tr = out.tracks[t];
   tr.patterns = []; tr.cur = 0; tr.div = K.meter === '128' ? 3 : 1;
   const units = out.band.units ? { secs: out.band.units.map(u => Object.assign({}, form2.secs[u.si], { start: u.start, bars: u.bars, si: u.si })), total: form.total } : unitsOf(K, form2);
