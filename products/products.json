@@ -1,0 +1,97 @@
+{
+ "about": "Every tracked file has one home. tools/products.mjs checks it. The first product whose pattern matches owns the file, in the order of `order`; a more particular pattern wins by being asked first (`first`).",
+ "order": ["composer", "voice", "rack", "modeler", "play", "spl", "machine", "studio", "design", "presets", "song", "engine", "repo"],
+ "products": {
+  "composer": {
+   "kind": "product",
+   "name": "Composer",
+   "does": "Pick a genre, turn the dials, get a song",
+   "uses": ["song", "engine", "presets", "design", "spl"],
+   "files": ["ui/stellate.js", "ui/genre*", "ui/cast.json", "ui/motif-builder.js", "ui/chord-editor.js", "ui/spl/genres/**", "docs/GENRE*", "docs/genre-eval.html", "docs/compose/**", "docs/composer-depth.txt", "tools/*genre*", "tools/test_band.js", "tools/cast_render*", "tests/genre*", "tests/compose*", "tests/motif*", "tests/chord*", "tests/harmony*", "tests/bassline*", "tests/counterpoint*", "tests/phrase*", "tests/drums.test.mjs", "tests/browser/genre*", "tests/ui/chords-voices.js", "tests/fixtures/band/**", "tests/chart*", "tests/performer.test.mjs", "tests/parts.test.mjs", "tools/band*", "tools/cast_check.js", "tools/chordlib_shots.s88"]
+  },
+  "voice": {
+   "kind": "product",
+   "name": "Voice",
+   "does": "Type words, get a singer or a speaker",
+   "uses": ["song", "engine", "presets", "design", "spl"],
+   "files": ["src/stellate88/Speech*", "src/stellate88/Voice*", "src/stellate88/Vox*", "ui/spl/voices/**", "docs/VOICE*", "docs/words/**", "tools/vox*/**", "tools/voice*", "tests/voice*", "tests/s88voice*", "tests/s88words*", "tests/karaoke*", "tests/Formants.h", "tools/cmudict/**", "tools/cmudict_rules.cpp", "tools/make_cmudict.js", "tools/make_sung_cube.py", "tools/sing_*", "tools/tract_fit.cpp", "tools/words_*"]
+  },
+  "rack": {
+   "kind": "product",
+   "name": "Rack",
+   "does": "Patch cables: the 2500, the System 55, the Buchla, and a Eurorack of your own",
+   "uses": ["song", "engine", "presets", "design", "spl"],
+   "files": ["ui/rack*", "ui/eurorack*", "ui/spl/racks/**", "docs/RACK*", "tests/*rack*", "tests/moog*", "tests/buchla*", "tests/browser/rack*", "tests/ui/racks.js"]
+  },
+  "modeler": {
+   "kind": "product",
+   "name": "Modeler",
+   "does": "Build an instrument and play it: Neural 9, cubes, the physical models, joints",
+   "uses": ["song", "engine", "presets", "design", "spl"],
+   "files": ["ui/neural9*", "ui/n9*", "ui/model-kit.js", "ui/model-tuning.js", "ui/material*", "ui/wavecube.js", "ui/spl/instruments/**", "docs/MODEL*", "docs/INSTRUMENT.md", "docs/CUBE.md", "docs/FIT.md", "docs/GUITAR.md", "docs/PIANO.md", "docs/piano-survey.json", "docs/PLAYER.md", "docs/STRUCK.md", "docs/WIND.md", "docs/WILD.md", "docs/BOWED*", "docs/LISTENING*", "docs/STUDY*", "docs/DRUM_CAL*", "docs/measure/**", "tools/pluck/**", "tools/fit/**", "tools/guitar/**", "tools/model_lab/**", "tools/wild/**", "tools/*piano*", "tools/listen*", "tests/*-model.test.mjs", "tests/neural9*", "tests/cube*", "tests/fit*", "tests/material*", "tests/string-*", "tests/cello*", "tests/wind_*", "tests/piano*", "tests/grand*", "tests/listening*", "tests/cymbals*", "tests/reference/**", "tests/ui/cube*", "tests/ui/song-cubes.js", "tests/ui/spl-cube.js", "tests/browser/wild.mjs", "tests/browser/studio-net.mjs", "tests/browser/studio-patch.mjs", "tools/listen/**", "tools/brass*", "tools/guitar_*", "tools/instrument_*", "tools/wind_measure.mjs", "tools/playernet_train/**", "tools/make_cube.py", "tools/cube_limits.mjs", "tools/contact.mjs", "tools/pitch_check.cpp", "tools/port_render.cpp", "tools/audio.py", "tools/import_study.py"]
+  },
+  "play": {
+   "kind": "product",
+   "name": "Play",
+   "does": "Pick it up and make a noise: STELLATE 85, Drone Lab, Acid Line, tape and loop toys",
+   "uses": ["song", "engine", "presets", "design", "spl"],
+   "files": ["ui/stellate-85*", "ui/drone*", "ui/loss/**", "ui/scope-engine.js", "ui/spl/stellate-85/**", "docs/STELLATE-85.md", "docs/SCENES-AND-LOSS.md", "docs/IPHONE.md", "docs/ios/**", "tests/drone*", "tests/browser/acid*", "tests/browser/*phone*", "tests/browser/stellate-85.mjs", "tests/browser/pads*", "tests/browser/pad-*", "tests/ui/looper.js", "tools/drone/**", "tools/acid_subs.js", "tools/make_drone_programs.mjs", "ui/studios/loss.js", "ui/studios/loop.js", "tools/jam_relay.mjs"]
+  },
+  "spl": {
+   "kind": "product",
+   "name": "SPL",
+   "does": "Music as code: the language, the command line, notebooks, the manual, courses",
+   "uses": ["song", "engine", "presets", "design"],
+   "files": ["ui/os/core/spl*", "ui/os/app/spl*", "ui/os/app/sdk-builder.js", "ui/repl-engine.js", "ui/spl-bridge.js", "ui/wb-ide.js", "ui/learn-engine.js", "ui/doc*", "ui/docs/**", "ui/manual/**", "ui/tutorials/**", "ui/spl/courses/**", "ui/spl/lessons/**", "ui/spl/examples/**", "ui/spl/libraries/**", "ui/spl/*", "docs/MANUAL*", "docs/llm/**", "tools/manual/**", "tools/spl*", "tools/docs_*", "tests/spl*", "tests/doc-*", "tests/manual*", "tests/repl*", "tests/learn*", "tests/command-graph*", "tests/ui/spl.js", "tests/ui/course*", "tests/ui/help.js", "tests/browser/docs.mjs", "tests/browser/tutorial*", "tests/browser/studio-learn.mjs", "tests/browser/studio-courses.mjs", "tests/browser/studio-guide.mjs", "tools/spl/**", "tools/command_graph_audit.mjs", "tools/compare_studio_languages.mjs", "tools/idiom_check.js", "tools/instructions.mjs", "tools/sdk_verify.mjs"]
+  },
+  "machine": {
+   "kind": "old",
+   "name": "The full machine",
+   "does": "The first interface, drawn on a canvas: a second whole Studio",
+   "uses": ["song", "engine", "presets", "design", "spl", "composer"],
+   "files": ["ui/machine.html", "ui/machine-frame.js", "ui/os/app/**", "ui/os/hires/**", "ui/os/lores/**", "ui/os/toolkit/**", "ui/os/host/**", "ui/os/*", "src/machine/**", "docs/lores/**", "docs/machine/**", "docs/boot/**", "docs/budget/**", "docs/drivecube/**", "docs/padmute/**", "docs/pages2/**", "docs/opmangle/**", "docs/subseq/**", "docs/HIG.md", "tools/hig.mjs", "tools/os_*", "tests/ui/**", "ui/os/shell/**", "ui/os/video/**", "tools/lores_phone.mjs", "tools/phone_shots.mjs", "tools/mixdesk_shots.s88", "tools/opmangle_shots.s88", "tools/minify_lite.mjs", "tests/budget-zones*", "tests/archive_card*"]
+  },
+  "studio": {
+   "kind": "product",
+   "name": "Studio",
+   "does": "Arrange, edit notes, record, mix, export",
+   "uses": ["song", "engine", "presets", "design", "spl", "composer", "voice", "rack", "modeler", "play"],
+   "files": ["ui/index.html", "ui/spl-ui.js", "ui/raw.css", "ui/studio*", "ui/sys-*", "ui/routes.js", "ui/console.js", "ui/clip*", "ui/export*", "ui/takes.js", "ui/articulation-lanes.js", "ui/video*", "ui/vse88*", "ui/clockin.js", "ui/library*", "ui/s88-floppy.js", "ui/sw.js", "ui/manifest*", "ui/_headers", "ui/spl/studios/**", "ui/spl/panels/**", "ui/spl/pictures/**", "ui/wipes/**", "ui/transitions/**", "ui/backdrops/**", "ui/photos/**", "src/vse88/**", "docs/STUDIO*", "docs/PICTURES.md", "docs/ux/**", "tests/daw/**", "tests/browser/**", "tests/studio*", "tests/clip*", "tests/export*", "tests/paint*", "tests/picture*", "tests/vse88*", "tests/routes*", "tests/sys-*", "tests/shelf*", "tests/console*", "ui/clips/**", "tools/*clip*", "tools/ffmpeg-encoder.mjs", "tools/make_photos.mjs", "tools/photos.json", "tools/make_vse_disk.js", "tools/*vse*", "tools/three-solid.mjs", "tools/shelf_thumbs.mjs", "tests/clockin*", "tests/capture*", "tests/articulation*", "tests/motion*", "tests/solidlib*"]
+  },
+  "design": {
+   "kind": "shared",
+   "name": "Design system",
+   "does": "The parts every screen is made of: controls, colours, type, icons, windows, and the page that shows them all",
+   "uses": [],
+   "files": ["ui/kit/**", "ui/components.html", "ui/hw-controls*", "ui/infoslider.js", "ui/drag-lock.js", "ui/fonts/**", "ui/icons/**", "docs/icons/**", "docs/ACCESSIBLE.md", "tools/icons/**", "tools/fonts/**", "tools/clipart/**", "tests/drag-lock*", "tests/icons*", "ui/clipart/**", "tools/hig-baseline.json", "tools/*icon*", "tools/bake_fonts.sh", "tools/fontbake.cpp", "tools/sans_widths.mjs", "tools/check_copy.js", "tools/ui_*"]
+  },
+  "presets": {
+   "kind": "shared",
+   "name": "Presets and sounds",
+   "does": "One library of sounds, kits, songs and scores, by name",
+   "uses": ["spl"],
+   "files": ["ui/presets/**", "ui/spl/**", "ui/songs/**", "ui/cards/**", "ui/samples*", "ui/tables*", "docs/PRESET*", "tools/preset*", "tools/level*", "tools/make_songs.js", "tools/*song*", "tests/preset*", "tests/scores*", "tests/repertoire*", "tests/library*", "ui/CREDITS.txt", "ui/scores/**", "tools/*library*", "tools/check_content.js", "tools/import_midi.mjs", "tools/repertoire.json", "tools/make_gm_card.py", "tools/make_archive_card.py", "tools/make_tables.py", "tools/sf2.py", "tools/gm_audit.mjs", "tools/trim_presets.js", "tools/test_morelike.js", "tools/real_names.js", "tests/gm_card*", "tests/patch-fields*", "tests/insert-levels*"]
+  },
+  "song": {
+   "kind": "shared",
+   "name": "Song",
+   "does": "The song file: its schema, its edits, its SPL form, and note and score formats",
+   "uses": [],
+   "files": ["ui/os/doc/**", "ui/os/music/**", "ui/os/core/**", "ui/model.js", "ui/song-runner.js", "ui/midi-io.js", "ui/types/**", "ui/vendor/**", "tests/midi*", "tests/abc*", "tests/note*", "tests/tempomap*", "tests/fixtures/fold/**", "tests/fixtures/v2/**", "tests/fixtures/v3/**", "tests/fixtures/names.json", "tests/renamed*", "tests/core*"]
+  },
+  "engine": {
+   "kind": "shared",
+   "name": "Engine",
+   "does": "The sound: native and in the browser",
+   "uses": [],
+   "files": ["src/**", "wasm/**", "third_party/**", "CMakeLists.txt", "ui/s88engine*", "ui/bridge.js", "ui/web-backend.js", "ui/worklet.js", "ui/compute.js", "ui/micro/**", "docs/ENGINE*", "docs/native/**", "docs/driver/**", "docs/archive/**", "tests/*.cpp", "tests/*.h", "tests/fuzz/**", "tests/golden/**", "tests/native/**", "tests/wasm*", "tests/bridge*", "cmake/**", ".clang-*", "tests/fixtures/micro/**", "tests/fixtures/smarteq/**", "tests/chip*", "tests/fm.test.mjs", "tests/micro*", "tests/mangle*", "tests/dsp-patches*", "tests/fx-pictures*", "tests/render*", "tests/worklet*", "tests/tuning-reference.mjs", "tests/s88*.mjs", "tools/*.cpp", "tools/dsp_registry_audit.mjs", "tools/make_fx_pictures.mjs", "tools/make_micro_ports.mjs", "tools/mangle_progs.mjs", "tools/microbench_wasm.sh", "tools/musl_prefix.sh", "tools/validate_plugin.sh", "tools/golden_diff.py", "tools/mix_levels.js"]
+  },
+  "repo": {
+   "kind": "shared",
+   "name": "The repository",
+   "does": "Building, checking and publishing",
+   "uses": [],
+   "files": ["tests/together/**", "products/**", ".github/**", ".editorconfig", ".gitignore", "*.md", "LICENSE", "*.json", "*.mjs", "docs/*", "ops/**", "scripts/**", "tools/products.mjs", "tools/test.mjs", "tools/check.sh", "tools/cache*", "tools/code_quality_check.mjs", "tools/build_pwa.mjs", "tools/deploy/**", "tools/shots.mjs", "tools/tsc*", "tests/spec-sections*"]
+  }
+ }
+}

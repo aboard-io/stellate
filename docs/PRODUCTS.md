@@ -1,0 +1,61 @@
+# The products
+
+STELLATE is seven products that work together, on six shared parts. Each can be opened, tested and improved without the others. SPL is what passes between them: whatever one product makes, it can write as SPL, and any other can run it.
+
+The list of who owns what is [products/products.json](../products/products.json). Every tracked file has one home there.
+
+| Product | What you do there |
+| --- | --- |
+| Composer | Pick a genre, turn the dials, get a song |
+| Studio | Arrange, edit notes, record, mix, export. Video belongs here |
+| Modeler | Build an instrument and play it: Neural 9, cubes, the physical models, joints |
+| Rack | Patch cables: the 2500, the System 55, the Buchla, a Eurorack of your own |
+| Voice | Type words, get a singer or a speaker |
+| SPL | Music as code: the language, the command line, notebooks, the manual, courses |
+| Play | Pick it up and make a noise: STELLATE 85, Drone Lab, Acid Line, tape and loop toys |
+
+| Shared part | What it is |
+| --- | --- |
+| Design system | Controls, colours, type, icons, windows, and the page that shows them all (`ui/components.html`) |
+| Song | The song file: its schema, its edits, its SPL form, notes and scores |
+| Presets and sounds | One library, by name |
+| Engine | The sound, native and in the browser |
+| The repository | Building, checking, publishing |
+| The full machine | The first interface, drawn on a canvas. Old: see below |
+
+There are no plugins to make.
+
+## Rules
+
+1. A product may use the shared parts, SPL, and what its `uses` names. Only the Studio opens other products.
+2. A shared part never uses a product.
+3. What passes between products is SPL, or a song.
+4. A fault is fixed in the product that owns it, with a test there.
+
+`node tools/products.mjs --check` holds the first two. The reaches that broke them on the day it was written are in `products/reaches.json`. That list may only get shorter: a new reach fails, and so does one that has gone and is still listed.
+
+## Testing
+
+    node tools/test.mjs rack        one product's own tests: unit, engine, screen, browser
+    node tools/test.mjs together    the products with each other
+    node tools/products.mjs --check every file has a home, and no new reaches
+
+`tests/together/spl.test.mjs` has each product make something, writes it as SPL, runs that, checks that the song is the same, and plays it in the browser's engine. Then one song holds a track from each.
+
+## The order of the work
+
+1. **Homes and tests.** Done with this page.
+2. **The design system stands alone.** It reaches into the Studio, the song, SPL and the racks. What needs a song or a product moves out to that product; what is left needs nothing.
+3. **The Studio's one large file.** `ui/spl-ui.js` is 21,000 lines, and holds the parts of every product's page. Each product takes its own.
+4. **A page each.** Every product opens at its own address and loads only its own files and the shared parts.
+5. **Folders.** `products/NAME/` holds a product's page code, SPL, docs and tests. The files move once their reaches are gone, so that a move changes no code.
+6. **Hardening.** For each product: its own fuzzer or random walk, its failures shown in words, a phone width check, and a time and memory budget.
+
+## What each product needs first
+
+- **Play:** a STELLATE 85 script makes a piece, which only its own page can turn into a song. It needs an SPL step that does it.
+- **SPL, Play, Song, Studio:** they use the full machine's screen code. That has to end before the machine can go.
+
+## The full machine
+
+It is a second whole interface: about 95,000 lines, more than any product. Songs whose scripts do more than put a song still run inside it, in a hidden page (`ui/song-runner.js`), so its commands are in use even where its screens are not. Whether to retire the screens is Paul's decision. The commands would move to Song first.
