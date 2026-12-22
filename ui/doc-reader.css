@@ -3,7 +3,7 @@
 .doc-layout { --doc-top: 53px; display: grid; grid-template-columns: 268px minmax(0, 1fr); align-items: start; background: var(--surf); border: var(--b2); color: var(--ink); }
 .doc-layout.has-toc { grid-template-columns: 268px minmax(0, 1fr) 216px; }
 .doc-top { grid-column: 1 / -1; position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 8px; height: var(--doc-top); padding: 0 12px; box-sizing: border-box; background: var(--rec); border-bottom: var(--b2); }
-.doc-top::before { content: ''; position: absolute; left: -2px; right: -2px; bottom: calc(100% + 2px); height: 12px; background: var(--bg); } /* (what has scrolled past does not show above the bar) */
+.doc-top::before { content: ''; position: absolute; left: -2px; right: -2px; bottom: 100%; height: 16px; box-sizing: border-box; border-bottom: var(--b2); background: var(--bg); } /* (what has scrolled past does not show above the bar) */
 .doc-show { display: none; }
 .doc-print { margin-left: auto; }
 
@@ -76,7 +76,7 @@
 .doc-page code { font: .87em/1.4 var(--mono); padding: 1px 4px; background: var(--rec); }
 .doc-page > pre { margin: 0 0 16px; padding: 10px 12px; border: var(--b1); background: var(--bg); font: 13px/19px var(--mono); overflow-x: auto; }
 .doc-page a { color: var(--blue); }
-html[data-theme="obsidian"] .doc-page a { color: #6FA3FF; }
+:where(html[data-theme="obsidian"]) .doc-page a { color: #6FA3FF; }
 .doc-page a.doc-anchor, .doc-page a.doc-num { color: inherit; text-decoration: none; }
 .doc-page a.doc-anchor:hover { text-decoration: underline; }
 .doc-here { animation: doc-here 1.4s ease-out; }
@@ -158,6 +158,8 @@ html[data-theme="obsidian"] .doc-page a { color: #6FA3FF; }
   .doc-paper { display: block; --ink: #000; --mut: #333; --surf: #fff; --bg: #fff; --rec: #f1f1f1; --line: #bbb; --blue: #000; }
   .doc-paper .doc-page { max-width: none; font-size: 10.5pt; line-height: 1.45; }
   .doc-paper h2, .doc-paper h3, .doc-paper h4, .doc-paper caption { break-after: avoid; }
+  .doc-paper canvas { max-width: 100%; height: auto; }
+  .doc-paper .doc-figure canvas { border: 1px solid #000; }
   .doc-paper .doc-figure, .doc-paper .doc-note, .doc-paper tr, .doc-paper .doc-result, .doc-paper .doc-view { break-inside: avoid; }
   .doc-paper .doc-pager, .doc-paper .doc-bar .p-btn, .doc-paper .doc-tabs, .doc-paper textarea, .doc-paper .doc-hint { display: none !important; }
   .doc-paper .doc-code { height: auto !important; }
