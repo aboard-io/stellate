@@ -409,6 +409,7 @@ M.songJSON = () => JSON.stringify(M.song);
 /** @param {string} [why] */
 async function fetchSong(why) {
   const json = await call('getSong');
+  if (!json || json === 'null') return; // (it has none yet)
   if (M.onEngineSong && M.song) { M.onEngineSong(typeof json === 'string' ? JSON.parse(json) : json, why); return; }
   loadSong(json);
   M.onSongChanged && M.onSongChanged(M.song);

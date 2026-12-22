@@ -1259,6 +1259,10 @@ as JSON, tuned key by key. Copy one, change it and RUN it to play your own. The 
 (docs/INSTRUMENT.md 12): `build("SLAP TUBE", [slap({}), pipe({}), room({})])` is a whole instrument; `slap-tube`,
 `bowed-plate`, `wind-harp` and `prepared-string` are written with it.
 
+`scores` holds the public-domain repertoire, a song a file with its source and licence at the top. `node
+tools/import_midi.mjs` writes them and `scores/index.json` from `tools/repertoire.json`. `scripts.json` lists the other
+folders for the Studio's library; `node tools/spl_scripts.mjs` writes it.
+
 What is data, not a script, lives beside this folder as JSON: the ROM wipes ([ui/wipes](../wipes)), the transition
 pads ([ui/transitions](../transitions)), the factory backdrops ([ui/backdrops](../backdrops)), the Loss Studio
 panels ([ui/loss](../loss)) and the tutorials ([ui/tutorials](../tutorials)). Script still opens

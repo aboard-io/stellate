@@ -373,13 +373,13 @@ function buildCatalog(sources) {
       badge: (fx.cost || 0) + ' CYC',
       sub: 'DSP-88 custom Micro-FX',
       about: String(fx.about || 'Double-click to install onto the active track.'),
-      path: 'micro/' + (fx.file || (fx.id + '.json')),
-      splCat: 'micro',
+      path: fx.path || 'micro/' + (fx.file || (fx.id + '.json')),
+      splCat: fx.path ? 'effects' : 'micro',
       tone: 'cyan',
     });
   }
 
-  // 6. Samples & Aging
+  // 6. Samples and aging
   for (const ls of lossList) {
     byCat.samples.push({
       uid: 'aging:' + ls.id,

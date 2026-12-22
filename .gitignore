@@ -4,7 +4,9 @@ node_modules/
 
 # the walks write these reports each run (tests/ui/walk.js); read them locally, never committed
 tests/ui/commands-covered.json
+/tests/ui/studio-covered.json
 tests/ui/commands-covered-lores.json
+/tests/ui/studio-covered.json
 tests/ui/commands.dot
 
 # Local engine renders and object files

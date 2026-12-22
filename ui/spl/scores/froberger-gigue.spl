@@ -1,0 +1,144 @@
+# Suite VII in E minor: Gigue
+# Johann Jakob Froberger (1616-1667), 1656
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=353
+# Licence: Public Domain (Mutopia Project). Encoded by Alexandre Benéteau, Mutopia-2013/02/21-353.
+#
+# GIGUE IN E MINOR: 100 BPM, E MINOR, 2 tracks, 19 bars
+# The gigue of an early keyboard suite. Its short theme starts in one hand and is taken up by the other.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "GIGUE IN E MINOR", bpm: 100, key: 4, id: "score-froberger-gigue", meter: {"num": 6, den: 4},
+  fx: [
+    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
+    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
+  ],
+  prog: {text: "i VI III VII", bars: 2},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {id: "p1", name: "HOME", chords: [{deg: "I", q: "MIN", inv: 0, beats: 16}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0]},
+  {id: "s2", name: "BARS 9-12", color: "SKY", pats: [1, 1]},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 12}, # BARS 1-8
+  {scene: "s2", bars: 7}, # BARS 9-12
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {
+  name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 72, pan: 10, sends: [0, 0, 24], follow: "OFF",
+}
+right_hand.patterns = [
+  {name: "1-8", "len": 192, notes: [
+    [2, "G4", 2, 76], [4, "B3", 4, 77], [4, "E4", 4, 79], [4, "G4", 6, 80], [10, "A4", 2, 77],
+    [12, "G4", 2, 80], [14, "F#4", 2, 76],
+    [16, "E4", 4, 79], [20, "D#4", 8, 79], [20, "B4", 6, 82], [26, "B4", 2, 78], [28, "E4", 12, 79],
+    [28, "G4", 12, 80], [28, "B4", 12, 82],
+    [40, "G4", 4, 80], [40, "E5", 4, 85], [44, "A4", 8, 81], [44, "E5", 6, 85],
+    [50, "D#5", 2, 80], [52, "E5", 4, 85], [56, "B4", 8, 82], [62, "D5", 6, 80],
+    [64, "E4", 10, 79], [68, "C5", 6, 83], [74, "G4", 2, 76], [74, "B4", 2, 78], [76, "F#4", 12, 80],
+    [76, "A4", 6, 81],
+    [82, "A4", 2, 77], [84, "B4", 2, 82], [86, "C#5", 2, 79], [88, "F#4", 4, 80], [88, "D5", 10, 84],
+    [92, "G4", 12, 80],
+    [98, "C#5", 2, 79], [100, "C#5", 9, 83], [104, "F#4", 12, 80], [109, "C#5", 1, 79], [110, "B4", 1, 78],
+    [111, "A#4", 1, 78],
+    [112, "B4", 4, 82], [116, "E4", 8, 79], [116, "B4", 6, 82], [122, "A#4", 2, 78], [124, "B4", 12, 82],
+    [136, "D#4", 8, 79], [136, "F#4", 8, 80], [136, "B4", 8, 82],
+    [146, "F#4", 2, 76], [148, "F#4", 6, 80], [154, "F#4", 2, 76], [156, "G4", 4, 80],
+    [160, "C4", 4, 77], [160, "E4", 2, 79], [160, "A4", 4, 81], [162, "F#4", 2, 76], [164, "D4", 4, 78],
+    [164, "G#4", 4, 81], [164, "B4", 4, 82], [168, "E4", 4, 84], [168, "A4", 4, 86], [168, "C5", 4, 88],
+    [172, "D4", 4, 78], [172, "A4", 10, 81], [172, "C5", 6, 83],
+    [178, "C5", 2, 79], [180, "B4", 2, 82], [182, "A4", 2, 77], [184, "G4", 4, 80], [184, "B4", 4, 82],
+    [188, "G4", 6, 80], [188, "A4", 8, 81],
+  ]},
+  {name: "9-12", "len": 112, notes: [
+    [2, "F#4", 2, 76], [4, "G4", 8, 80], [10, "C5", 4, 79], [12, "G4", 4, 80], [14, "B4", 4, 78],
+    [16, "F#4", 4, 80], [18, "B4", 2, 78], [20, "E4", 8, 79], [20, "B4", 6, 82], [26, "A4", 2, 77],
+    [28, "D#4", 6, 79], [28, "B4", 6, 82],
+    [34, "B4", 8, 78], [34, "D#5", 2, 80], [36, "E5", 8, 85], [42, "B4", 2, 78], [44, "B4", 4, 82],
+    [44, "C5", 6, 83],
+    [48, "A4", 4, 86], [50, "C5", 2, 79], [52, "D#4", 6, 79], [52, "A4", 8, 81], [52, "B4", 8, 82],
+    [58, "D#4", 2, 75], [60, "E4", 8, 79], [60, "G4", 8, 80],
+    [68, "E4", 6, 79], [68, "F#4", 8, 80], [74, "D#4", 2, 75], [76, "E4", 12, 79],
+    [88, "G#3", 8, 76], [88, "B3", 8, 77], [88, "E4", 8, 79],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", level: 72, pan: -10, sends: [0, 0, 24], follow: "OFF",
+}
+left_hand.patterns = [
+  {name: "1-8", "len": 192, notes: [
+    [4, "E3", 16, 72], [8, "E2", 8, 67],
+    [16, "C3", 4, 71], [20, "B2", 8, 70], [20, "F#3", 8, 73], [28, "E3", 16, 72],
+    [32, "E2", 12, 67], [44, "F#2", 8, 68],
+    [52, "G#2", 12, 69], [60, "E3", 8, 72],
+    [64, "A2", 12, 69], [68, "A3", 12, 75], [76, "D3", 8, 72],
+    [80, "A3", 8, 75], [84, "C#3", 4, 71], [88, "B2", 4, 70], [88, "B3", 8, 76], [92, "E3", 8, 72],
+    [96, "E4", 5, 83], [100, "F#3", 16, 73], [101, "E4", 1, 74], [102, "D4", 1, 73], [103, "C#4", 1, 73],
+    [104, "D4", 12, 77],
+    [116, "F#3", 8, 73], [116, "C#4", 8, 77], [124, "B3", 8, 76],
+    [128, "B2", 16, 70], [132, "F#3", 4, 73], [136, "B3", 8, 76],
+    [148, "B3", 8, 76], [152, "B2", 4, 70], [156, "E3", 2, 72], [156, "B3", 4, 76], [158, "D3", 2, 68],
+    [160, "C3", 4, 71], [164, "B2", 4, 70], [168, "A2", 2, 74], [170, "B2", 1, 66], [171, "C3", 1, 67],
+    [172, "F#2", 12, 68],
+    [176, "D3", 12, 72], [184, "G2", 4, 68], [188, "D2", 8, 66], [188, "D3", 8, 72],
+  ]},
+  {name: "9-12", "len": 112, notes: [
+    [4, "E2", 4, 67], [8, "E3", 8, 72],
+    [16, "D3", 4, 72], [20, "C3", 8, 71], [24, "E3", 4, 77], [28, "B2", 8, 70], [28, "F#3", 8, 73],
+    [36, "G#2", 8, 69], [36, "E3", 12, 72], [44, "A2", 8, 69],
+    [48, "F#3", 4, 78], [52, "B2", 24, 70], [52, "F#3", 8, 73], [60, "G3", 6, 74],
+    [66, "A3", 2, 71], [68, "B3", 8, 76], [76, "E3", 8, 72],
+    [80, "E2", 16, 67], [84, "B2", 4, 70], [88, "E3", 8, 72],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "DOUBLE HARPSI", cut: 115, res: 0, keytrack: 42, panMode: 3, width: 26, gain: -3.26, slop: 0, board: 44,
+  ops: [
+    {
+      "type": "SAMPLE", level: 93, sample: "HARPSICHORD", vel: 6, env: {a: 0, d: 3500, s: 0, r: 106}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", ratio: 5, fine: -2, level: 42, pan: 9, sample: "HARPSICHORD", vel: 5,
+      env: {d: 1450, s: 0, r: 68}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 6, dst: "OP A ENV D", amt: -12}],
+}
+
+# LEFT HAND
+left_hand.patch = {
+  name: "DOUBLE HARPSI", cut: 115, res: 0, keytrack: 42, panMode: 3, width: 26, gain: -3.26, slop: 0, board: 44,
+  ops: [
+    {
+      "type": "SAMPLE", level: 93, sample: "HARPSICHORD", vel: 6, env: {a: 0, d: 3500, s: 0, r: 106}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", ratio: 5, fine: -2, level: 42, pan: 9, sample: "HARPSICHORD", vel: 5,
+      env: {d: 1450, s: 0, r: 68}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 6, dst: "OP A ENV D", amt: -12}],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

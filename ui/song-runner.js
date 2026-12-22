@@ -50,8 +50,8 @@ const ready = () => machine || (machine = new Promise((resolve, reject) => {
 const run = src => { const next = last.then(() => play(String(src || '')), () => play(String(src || ''))); last = next.catch(() => {}); return next; };
 async function play(/** @type {string} */ src) {
   const P = root.S88Spl, X = root.S88SongSpl;
-  const read = P.parse(src); if (read && read.ok === false) return { ok: false, error: read.error || 'It does not read as SPL', line: read.line || 0 };
-  if (X.alone(src)) {
+  if (X.alone(src)) { // (the machine reads the others: it knows the blocks this page does not, as effect and mangle)
+    const read = P.parse(src); if (read && read.ok === false) return { ok: false, error: read.error || 'It does not read as SPL', line: read.line || 0 };
     /** @type {any} */ let song = null, why = '';
     const r = await P.run(src, {
       song: () => song || root.S88.song || {}, here: () => ({}), has: (/** @type {string} */ id) => id === 'song.put', check: () => [], lib: () => null, whyNot: () => why,

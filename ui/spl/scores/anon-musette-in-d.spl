@@ -1,0 +1,128 @@
+# Musette in D
+# Anonymous · BWV Anh. 126
+# Edition: Waldersee, Bach-Gesellschaft 43.2, Leipzig 1894, p. 35, XXII
+# Score: https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=30
+# The left hand jumps between two Ds an octave apart. Listen for the switch to A in the middle.
+#
+# MUSETTE: 102 BPM, D MAJOR, 1 tracks, 18 bars
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "MUSETTE", bpm: 102, key: 2, scale: "MAJOR",
+  fx: [
+    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
+    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
+  ],
+  machine: {dsp: "C"}, prog: {text: "i VI III VII", bars: 2},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "CHORDS",
+    chords: [
+      {deg: "I", q: "MIN", inv: 0, beats: 8}, {deg: "VI", q: "MAJ", inv: 0, beats: 8},
+      {deg: "III", q: "MAJ", inv: 0, beats: 8}, {deg: "VII", q: "MAJ", inv: 0, beats: 8},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {name: "A", id: "s1", color: "ORANGE", pats: [0]},
+  {name: "B", id: "s2", color: "SKY", pats: [1]},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 4}, # A
+  {scene: "s1", bars: 4}, # A
+  {scene: "s2", bars: 6}, # B
+  {scene: "s1", bars: 4}, # A
+]
+
+# ---- 1 DOUBLE HARPSI
+let double_harpsi = {
+  name: "DOUBLE HARPSI", mode: "POLY", level: 74, sends: [0, 0, 18], follow: "OFF", sound: "DOUBLE HARPSI",
+}
+double_harpsi.patterns = [
+  {name: "A", "len": 64, notes: [
+    [0, "D2", 2, 84], [0, "A5", 4, 92], [2, "D3", 2, 71], [4, "D2", 2, 77], [4, "G5", 1, 85], [5, "F#5", 1, 79],
+    [6, "D3", 2, 71], [6, "E5", 1, 79], [7, "D5", 1, 79], [8, "D2", 2, 83], [8, "A5", 4, 91], [10, "D3", 2, 71],
+    [12, "D2", 2, 76], [12, "G5", 1, 84], [13, "F#5", 1, 79], [14, "D3", 2, 71], [14, "E5", 1, 79],
+    [15, "D5", 1, 79],
+    [16, "F#3", 1, 85], [16, "F#4", 1, 93], [17, "G3", 1, 73], [17, "G4", 1, 81], [18, "A3", 2, 73],
+    [18, "A4", 2, 81], [20, "G3", 2, 79], [20, "G4", 2, 87], [22, "F#3", 2, 73], [22, "F#4", 2, 81],
+    [24, "E3", 2, 84], [24, "E4", 2, 92], [26, "A3", 2, 72], [26, "A4", 2, 80], [28, "F#3", 2, 77],
+    [28, "F#4", 2, 85], [30, "D3", 2, 72], [30, "D4", 2, 80],
+    [32, "D2", 2, 82], [32, "A5", 4, 90], [34, "D3", 2, 69], [36, "D2", 2, 75], [36, "G5", 1, 83],
+    [37, "F#5", 1, 77], [38, "D3", 2, 69], [38, "E5", 1, 77], [39, "D5", 1, 77], [40, "D2", 2, 82],
+    [40, "A5", 4, 90], [42, "D3", 2, 69], [44, "D2", 2, 75], [44, "G5", 1, 83], [45, "F#5", 1, 77],
+    [46, "D3", 2, 69], [46, "E5", 1, 77], [47, "D5", 1, 77],
+    [48, "F#3", 1, 82], [48, "F#4", 1, 90], [49, "G3", 1, 69], [49, "G4", 1, 77], [50, "A3", 2, 69],
+    [50, "A4", 2, 77], [52, "G3", 2, 75], [52, "G4", 2, 83], [54, "F#3", 2, 69], [54, "F#4", 2, 77],
+    [56, "E3", 2, 84], [56, "E4", 2, 92], [58, "A3", 2, 72], [58, "A4", 2, 80], [60, "D3", 4, 77],
+    [60, "D4", 4, 85],
+  ]},
+  {name: "B", "len": 96, notes: [
+    [0, "A2", 2, 82], [0, "C#5", 1, 90], [1, "D5", 1, 78], [2, "A3", 2, 70], [2, "E5", 2, 78], [4, "A2", 2, 75],
+    [4, "C#5", 1, 83], [5, "D5", 1, 78], [6, "A3", 2, 70], [6, "E5", 2, 78], [8, "A2", 2, 83], [8, "A5", 2, 91],
+    [10, "A3", 2, 71], [10, "E5", 2, 79], [12, "A2", 2, 76], [12, "E5", 4, 84], [14, "A3", 2, 71],
+    [16, "A2", 2, 84], [16, "A5", 2, 92], [18, "A3", 2, 71], [18, "E5", 2, 79], [20, "A2", 2, 77],
+    [20, "A5", 2, 85], [22, "A3", 2, 71], [22, "E5", 2, 79], [24, "A2", 2, 83], [24, "D5", 1, 91],
+    [25, "C#5", 1, 78], [26, "A3", 2, 70], [26, "B4", 1, 78], [27, "A4", 1, 78], [28, "E2", 2, 76],
+    [28, "B4", 2, 84], [30, "E3", 2, 70], [30, "E4", 2, 78],
+    [32, "E2", 2, 86], [32, "E5", 2, 94], [34, "E3", 2, 73], [34, "D#5", 2, 81], [36, "E2", 2, 79],
+    [36, "E4", 2, 87], [38, "E3", 2, 73], [38, "D5", 4, 81], [40, "E2", 2, 86], [42, "E3", 2, 73],
+    [42, "C#5", 2, 81], [44, "E2", 2, 79], [44, "A5", 2, 87], [46, "E3", 2, 73], [46, "G#5", 2, 81],
+    [48, "E2", 2, 86], [48, "E5", 2, 94], [50, "E3", 2, 73], [50, "D#5", 2, 81], [52, "E2", 2, 79],
+    [52, "E4", 2, 87], [54, "E3", 2, 73], [54, "D5", 4, 81], [56, "E2", 2, 86], [58, "E3", 2, 73],
+    [58, "C#5", 2, 81], [60, "E2", 2, 79], [60, "A5", 2, 87], [62, "E3", 2, 73], [62, "G#5", 2, 81],
+    [64, "E2", 2, 85], [64, "E5", 1, 93], [65, "D#5", 1, 81], [66, "E3", 2, 73], [66, "C#5", 1, 81],
+    [67, "D#5", 1, 81], [68, "E2", 2, 78], [68, "E5", 1, 86], [69, "D#5", 1, 81], [70, "E3", 2, 73],
+    [70, "C#5", 1, 81], [71, "D#5", 1, 81], [72, "E2", 2, 84], [72, "E5", 2, 92], [74, "D3", 2, 71],
+    [74, "G#4", 2, 79], [76, "C#3", 2, 77], [76, "A4", 2, 85], [78, "D3", 2, 71], [78, "D5", 2, 79],
+    [80, "E3", 4, 81], [80, "C#5", 1, 89], [81, "D5", 1, 76], [82, "E5", 2, 76], [84, "A2", 2, 74],
+    [84, "A4", 2, 82], [86, "D3", 2, 68], [86, "D4", 2, 76], [88, "C#3", 1, 85], [88, "C#4", 1, 93],
+    [89, "D3", 1, 73], [89, "D4", 1, 81], [90, "E3", 2, 73], [90, "E4", 2, 81], [92, "A2", 4, 78],
+    [92, "A3", 4, 86],
+  ]},
+]
+
+# ---- the sounds
+# DOUBLE HARPSI
+double_harpsi.patch = {
+  name: "DOUBLE HARPSI", cut: 115, res: 0, keytrack: 42, panMode: 3, width: 26, gain: -3.26, slop: 0, board: 44,
+  ops: [
+    {
+      "type": "SAMPLE", level: 93, sample: "HARPSICHORD", vel: 6, env: {a: 0, d: 3500, s: 0, r: 106}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", ratio: 5, fine: -2, level: 42, pan: 9, sample: "HARPSICHORD", vel: 5,
+      env: {d: 1450, s: 0, r: 68}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 6, dst: "OP A ENV D", amt: -12}],
+}
+
+# ---- what the band composer keeps, to write this song again or carry it on
+data.band = {
+  genre: "MUSETTE", "seed": 1, meter: "24", members: [-1, -1, -1, 0], bars: 36,
+  units: [
+    {start: 0, bars: 8, si: 0}, {start: 8, bars: 8, si: 0}, {start: 16, bars: 12, si: 1},
+    {start: 28, bars: 8, si: 0},
+  ],
+  study: {
+    title: "Musette in D", author: "Anonymous · BWV Anh. 126",
+    edition: "Waldersee, Bach-Gesellschaft 43.2, Leipzig 1894, p. 35, XXII",
+    url: "https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=30",
+    encoding: "Mutopia 79 (public domain)",
+    source: "https://www.mutopiaproject.org/ftp/BachJS/BWVAnh126/anna-magdalena-22/anna-magdalena-22.mid",
+  },
+}
+
+data.tracks = [double_harpsi]
+song.put value=data

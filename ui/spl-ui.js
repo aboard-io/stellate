@@ -364,19 +364,25 @@ const unifiedLibRuntime = {
 /** @returns {Promise<void>} once the index is in, or could not be read */
 /** the genres' scripts (ui/spl/genres) @type {string[]} */
 let genreScripts = [];
+/** the scripts listed by folder (ui/spl/scripts.json, by tools/spl_scripts.mjs) @type {Record<string, { id: string, name: string, path: string, about: string, folder?: string, makes?: string }[]>} */
+let splScripts = {};
 function ensureUnifiedLibIndex() {
   if (unifiedLibRuntime.index) return Promise.resolve();
   if (unifiedLibRuntime.loading) return unifiedLibRuntime.wait;
   unifiedLibRuntime.loading = true;
   const json = file => fetch(file).then(r => (r.ok ? r.json() : null)).catch(() => null);
-  return unifiedLibRuntime.wait = Promise.all([json('library-index.json'), json('spl/scores/index.json'), json('spl/genres/index.json')])
-    .then(([data, scores, genres]) => {
+  return unifiedLibRuntime.wait = Promise.all([json('library-index.json'), json('spl/scores/index.json'), json('spl/genres/index.json'), json('spl/scripts.json')])
+    .then(([data, scores, genres, scripts]) => {
+      splScripts = scripts || {};
       genreScripts = (genres && genres.genres) || [];
       if (data && window.S88Songs) { // (scripts that make a song are opened as songs, wherever they are filed)
         const P = window.S88Songs.places;
         if (Array.isArray(scores) && scores.length) data.repertoire = scores.map(x => Object.assign({ name: x.title, path: 'spl/scores/' + x.id + '.spl' }, x));
         for (const x of data.repertoire || []) P[x.id] = x.path;
+        for (const x of splScripts.examples || []) { x.id = 'example-' + x.id; P[x.id] = x.path; }
       }
+      if (data) for (const x of data.micro || []) { const e = (splScripts.effects || []).find(y => y.makes === x.name || y.name === x.name); if (e) x.path = e.path; } // (the script that makes it)
+      for (const k of ['studios', 'racks', 'pictures']) if (data && data[k]) data[k] = data[k].map(x => Object.assign({}, x, (splScripts[k] || []).find(y => y.id === x.id))); // (their own names and words)
       unifiedLibRuntime.loading = false;
       if (data) {
         unifiedLibRuntime.index = data;
@@ -600,7 +606,12 @@ function getWbPackages() {
     { id: 'genres', label: 'Genres', count: genreScripts.length },
     { id: 'tutorials', label: 'Tutorials', count: (idx?.tutorials?.length || LEARN_TUTORIALS.length) },
     { id: 'courses', label: 'Courses', count: LEARN_COURSES.length },
-    { id: 'micro', label: 'Custom FX', count: idx?.micro?.length || 0 },
+    { id: 'examples', label: 'Examples', count: splScripts.examples?.length || 0 },
+    { id: 'lessons', label: 'Lessons', count: splScripts.lessons?.length || 0 },
+    { id: 'effects', label: 'Effects', count: splScripts.effects?.length || 0 },
+    { id: 'mangles', label: 'Mangles', count: splScripts.mangles?.length || 0 },
+    { id: 'clip-mangles', label: 'Picture mangles', count: splScripts['clip-mangles']?.length || 0 },
+    { id: 'panels', label: 'Panels', count: splScripts.panels?.length || 0 },
     { id: 'ui', label: 'UI Libraries', count: WB_UI_LIBS.length },
     { id: 'music', label: 'Music & Theory', count: WB_MUSIC_LIBS.length },
     { id: 'spllib', label: 'SPL Core Libs', count: WB_SPL_LIBS.length },
@@ -633,6 +644,7 @@ function getWbItems(cat) {
     return [...counts.entries()].map(([k, cnt]) => ({ id: k, name: k, sub: cnt + ' commands', path: '', kind: 'commands', modified: false }));
   }
   if (!idx) return [];
+  if (SCRIPT_CATS.includes(cat)) return (splScripts[cat] || []).map(x => ({ id: x.id, name: x.name, sub: (x.folder ? x.folder + ', ' : '') + x.about, path: x.path, kind: cat, modified: isSongCat(cat) ? window.S88Songs.edited(x.id) : mod(x.id) }));
   if (cat === 'micro') return (idx.micro || []).map(x => ({ id: x.id, name: x.name, file: x.file, sub: x.cost + ' cyc · DSP-88 FX', path: 'micro/' + x.file, kind: 'micro', modified: mod(x.id) }));
   if (cat === 'studios') return (idx.studios || []).map(x => ({ id: x.id, name: x.name, sub: 'Interactive Studio (dbl-click to run)', path: x.path, kind: 'studios', modified: mod(x.id) }));
   if (cat === 'racks') return (idx.racks || []).map(x => ({ id: x.id, name: x.name, sub: 'Modular Rack (dbl-click to open)', path: x.path, kind: 'racks', modified: mod(x.id) }));
@@ -1267,7 +1279,9 @@ const loadPix = () => pixWait || (pixWait = new Promise((ok, no) => {
   document.head.append(s);
 }));
 
-const isSongCat = cat => cat === 'songs' || cat === 'repertoire';
+const isSongCat = cat => cat === 'songs' || cat === 'repertoire' || cat === 'examples';
+/** the kinds that are only a folder of scripts */
+const SCRIPT_CATS = ['examples', 'lessons', 'effects', 'mangles', 'clip-mangles', 'panels'];
 async function openSongSpl(file, name, leave) {
   const SR = window.S88Songs, id = SR.idOf(file);
   const shown = isSongCat(ui.wb_cat) && ui.wb_sel_id === id && !!wbRuntime.code;
@@ -3999,6 +4013,7 @@ async function buildGuideCandidates() {
   const B = M.band;
   const gName = ui.guide.genre;
   const steps = SPL.meta.steps;
+  ui.guide.step = clamp(ui.guide.step, 0, steps.length - 1); // (two quick presses can pass the end)
   const stepId = steps[ui.guide.step].id;
   if (ui.guide.seedGenre !== gName) {
     ui.guide.seedGenre = gName;
@@ -7928,6 +7943,7 @@ async function dispatchAction(act, ev, el) {
     wbRuntime.macroSteps.push({ do: act.do, label: String(act.do), detail: act.val != null ? ('val=' + act.val) : (act.track != null ? ('track=' + act.track) : '') });
     if (wbRuntime.macroSteps.length > 60) wbRuntime.macroSteps.shift();
   }
+  if (window.S88SplHome && window.S88SplHome.watch) window.S88SplHome.watch(act); // (the walk: tests/browser/studio-walk.mjs)
   const s = song();
   switch (act.do) {
     case 'rerender': scheduleRender(); return;
@@ -8064,6 +8080,17 @@ async function dispatchAction(act, ev, el) {
         const flat = x => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '');
         const g = M.band && M.band.genres().find(x => flat(x.name) === flat(id));
         openGuide(g ? g.name : name);
+        return;
+      }
+      if (cat === 'effects') { // (built from what the editor shows, and put on the track)
+        const src = ui.wb_sel_id === id && wbRuntime.code ? wbWholeSource() : await fetch(it.path).then(r => r.text());
+        const r = await makeStudioHost().installScript(src, name, false);
+        if (r && !r.ok) { wbRuntime.err = r.error; showS88Toast(name + ': ' + r.error); }
+        scheduleRender();
+        return;
+      }
+      if (cat === 'mangles' || cat === 'clip-mangles' || cat === 'panels' || cat === 'lessons') {
+        showS88Toast({ mangles: 'A mangle works on a pattern, in the machine', 'clip-mangles': 'The video page of the machine uses it on a clip', panels: 'It is the panel of a command: change a control and the command changes', lessons: 'Type lesson ' + id + ' at the console of the machine' }[cat]);
         return;
       }
       if (cat === 'micro') {

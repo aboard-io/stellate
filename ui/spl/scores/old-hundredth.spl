@@ -1,0 +1,152 @@
+# Old Hundredth
+# Loys Bourgeois (c.1510-1560), 1551
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=90
+# Licence: Public Domain (Mutopia Project). Encoded by Peter Chubb, Mutopia-2015/01/17-90.
+# John Dowland's four-part setting, from A Pilgrimes Solace, 1612.
+#
+# OLD HUNDREDTH: 168 BPM, G MAJOR, 2 tracks, 25 bars
+# A psalm tune of four lines. Every line ends on a held note where the singers breathe.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "OLD HUNDREDTH", bpm: 168, key: 7, scale: "MAJOR", id: "score-old-hundredth", meter: {"num": 4, den: 2},
+  fx: [
+    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
+    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
+  ],
+  prog: {text: "i VI III VII", bars: 2},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {id: "p1", name: "HOME", chords: [{deg: "I", q: "MAJ", inv: 0, beats: 16}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0]},
+  {id: "s2", name: "BARS 9-12", color: "SKY", pats: [1, 1]},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 16}, # BARS 1-8
+  {scene: "s2", bars: 9}, # BARS 9-12
+]
+
+# ---- 1 SOPRANO ALTO
+let soprano_alto = {
+  name: "SOPRANO ALTO", mode: "POLY", color: "ORANGE", level: 70, pan: -14, sends: [0, 0, 28], follow: "OFF",
+}
+soprano_alto.patterns = [
+  {name: "1-8", "len": 256, notes: [
+    [0, "D4", 16, 83], [0, "B4", 16, 87],
+    [16, "D4", 8, 78], [16, "B4", 8, 82], [24, "D4", 8, 78], [24, "A4", 8, 81],
+    [32, "E4", 4, 84], [32, "C5", 8, 88], [36, "F#4", 4, 80], [40, "G4", 8, 80], [40, "B4", 8, 82],
+    [48, "G4", 16, 80], [48, "B4", 16, 82],
+    [64, "F#4", 16, 85], [64, "D5", 16, 89],
+    [80, "G4", 16, 80], [80, "D5", 16, 84],
+    [96, "G4", 16, 85], [96, "D5", 16, 89],
+    [112, "G4", 8, 80], [112, "D5", 8, 84], [120, "G4", 8, 80], [120, "D5", 8, 84],
+    [128, "F#4", 8, 85], [128, "D5", 8, 89], [136, "E4", 8, 79], [136, "B4", 8, 82],
+    [144, "G4", 16, 80], [144, "E5", 16, 84],
+    [160, "G4", 16, 85], [160, "D5", 16, 89],
+    [176, "F#4", 16, 80], [176, "D5", 16, 84],
+    [192, "D4", 16, 83], [192, "B4", 16, 87],
+    [208, "F#4", 8, 80], [208, "A4", 8, 81], [216, "D4", 8, 78], [216, "G4", 8, 80],
+    [224, "D4", 12, 83], [224, "F#4", 8, 85], [232, "D5", 8, 84], [236, "D4", 4, 78],
+    [240, "E4", 16, 79], [240, "C5", 16, 83],
+  ]},
+  {name: "9-12", "len": 144, notes: [
+    [0, "D4", 16, 83], [0, "A4", 16, 86],
+    [16, "D4", 16, 78], [16, "B4", 16, 82],
+    [32, "G4", 16, 85], [32, "B4", 16, 87],
+    [48, "D4", 8, 78], [48, "G4", 8, 80], [56, "G4", 4, 80], [60, "G4", 4, 80],
+    [64, "F#4", 8, 85], [64, "D5", 8, 89], [72, "G4", 8, 80], [72, "E5", 8, 84],
+    [80, "G4", 16, 80], [80, "D5", 16, 84],
+    [96, "F#4", 16, 85], [96, "D5", 12, 89], [108, "C5", 4, 83],
+    [112, "G4", 16, 80], [112, "B4", 16, 82],
+  ]},
+]
+
+# ---- 2 TENOR BASS
+let tenor_bass = {
+  name: "TENOR BASS", mode: "POLY", color: "SKY", level: 70, pan: 14, sends: [0, 0, 28], follow: "OFF",
+}
+tenor_bass.patterns = [
+  {name: "1-8", "len": 256, notes: [
+    [0, "G2", 16, 82], [0, "G3", 16, 87],
+    [16, "G2", 8, 77], [16, "G3", 8, 82], [24, "D3", 8, 80], [24, "F#3", 8, 81],
+    [32, "A2", 8, 82], [32, "E3", 8, 86], [40, "B2", 8, 78], [40, "D3", 8, 80],
+    [48, "E3", 16, 81], [48, "G3", 16, 82],
+    [64, "D3", 16, 85], [64, "A3", 16, 88],
+    [80, "G2", 16, 77], [80, "B3", 16, 84],
+    [96, "G3", 16, 87], [96, "B3", 16, 89],
+    [112, "G3", 8, 82], [112, "B3", 8, 84], [120, "G3", 8, 82], [120, "B3", 8, 84],
+    [128, "D3", 8, 85], [128, "A3", 8, 88], [136, "E3", 8, 81], [136, "G3", 8, 82],
+    [144, "C3", 16, 79], [144, "C4", 16, 84],
+    [160, "G3", 16, 87], [160, "B3", 16, 89],
+    [176, "D3", 16, 80], [176, "A3", 16, 83],
+    [192, "G2", 16, 82], [192, "G3", 16, 87],
+    [208, "D3", 8, 80], [208, "A3", 8, 83], [216, "G2", 8, 77], [216, "B3", 8, 84],
+    [224, "D3", 8, 85], [224, "A3", 8, 88], [232, "B2", 8, 78], [232, "G3", 8, 82],
+    [240, "C3", 16, 79], [240, "E3", 16, 81],
+  ]},
+  {name: "9-12", "len": 144, notes: [
+    [0, "D3", 16, 85], [0, "F#3", 16, 86],
+    [16, "G2", 16, 77], [16, "G3", 16, 82],
+    [32, "G3", 16, 87], [32, "D4", 16, 90],
+    [48, "G3", 8, 82], [48, "B3", 8, 84], [56, "E3", 8, 81], [56, "G3", 8, 82],
+    [64, "D3", 8, 85], [64, "A3", 8, 88], [72, "C3", 8, 79], [72, "C4", 8, 84],
+    [80, "G3", 16, 82], [80, "B3", 16, 84],
+    [96, "D3", 16, 85], [96, "A3", 16, 88],
+    [112, "G2", 16, 77], [112, "G3", 16, 82],
+  ]},
+]
+
+# ---- the sounds
+# SOPRANO ALTO
+soprano_alto.patch = {
+  name: "SAMPLED CHOIR", cut: 92, keytrack: 35, width: 70, gain: -0.78,
+  ops: [
+    {
+      "type": "SAMPLE", sample: "CHOIR AAH", vel: 40, env: {a: 200, d: 3000, s: 90, r: 1200}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", level: 50, sample: "VOICE OOH", vel: 40, env: {a: 300, d: 3000, s: 90, r: 1200},
+      table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  lfo: [{rate: 84, delay: 400, depth: 0}],
+  mod: [
+    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.83},
+    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
+  ],
+}
+
+# TENOR BASS
+tenor_bass.patch = {
+  name: "SAMPLED CHOIR", cut: 92, keytrack: 35, width: 70, gain: -0.78,
+  ops: [
+    {
+      "type": "SAMPLE", sample: "CHOIR AAH", vel: 40, env: {a: 200, d: 3000, s: 90, r: 1200}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", level: 50, sample: "VOICE OOH", vel: 40, env: {a: 300, d: 3000, s: 90, r: 1200},
+      table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  lfo: [{rate: 84, delay: 400, depth: 0}],
+  mod: [
+    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.83},
+    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
+  ],
+}
+
+data.tracks = [soprano_alto, tenor_bass]
+song.put value=data

@@ -540,12 +540,12 @@ function playDrumHit(pad, gain = 0.28) {
 
 function bindDrag(el, onMove, onStart, onEnd) {
   let active = false;
-  let token = 0;
+  /** @type {(() => void) | null} */ let token = null;
   const finish = () => {
     if (!active) return;
     active = false;
-    if (token && root.S88DragLock) root.S88DragLock.release(token);
-    token = 0;
+    if (token) token(); // (acquire gives back what lets go)
+    token = null;
     if (onEnd) onEnd();
   };
   el.addEventListener('pointerdown', ev => {

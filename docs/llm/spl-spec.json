@@ -2048,7 +2048,11 @@
         "ui-prim"
       ],
       "exports": [
-        "render_raw_hub",
+        "genre_amount",
+        "genre_families",
+        "genre_pick",
+        "genre_row",
+        "render_raw_genre",
         "render_raw_perform"
       ]
     },

@@ -168,9 +168,9 @@ def render_raw_guide(song_d, st, ctx)
       p_txt("span", "ne-title", "STEP-BY-STEP COMPOSE · " + str(g.genre ?? "GENRE")),
       p_el("div", "raw-cluster", [
         p_btn(ctx.playing == true ? "stop" : "play", ctx.playing == true ? "STOP" : "PLAY", ctx.playing == true, "green", "Audition draft", {do: "guide_toggle_play"}),
-        p_btn("", "BACK", false, "", "Previous step", {do: "guide_back"}),
+        (g.step ?? 0) > 0 ? p_btn("", "BACK", false, "", "Previous step", {do: "guide_back"}) : none,
         p_btn("", "ROLL", false, "", "More variations", {do: "guide_more"}),
-        p_btn("", "NEXT", true, "blue", "Next step", {do: "guide_next"}),
+        (g.step ?? 0) < len(step_btns) - 1 ? p_btn("", "NEXT", true, "blue", "Next step", {do: "guide_next"}) : p_btn("", "KEEP THIS SONG", true, "green", "Finish, with this as your song", {do: "guide_close", keep: true}),
         p_btn("close", "", false, "", "Close", {do: "guide_close", keep: true})
       ])
     ]),

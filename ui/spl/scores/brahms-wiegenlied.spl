@@ -1,0 +1,204 @@
+# Wiegenlied, Op. 49 No. 4
+# Johannes Brahms (1833-1897), 1868
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1037
+# Licence: Public Domain (Mutopia Project). Encoded by 森 章吾, Mutopia-2007/11/04-1037.
+#
+# WIEGENLIED: 72 BPM, Eb MAJOR, 3 tracks, 14 bars
+# The cradle song. The piano right hand plays a second tune, a little behind the beat.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "WIEGENLIED", bpm: 72, key: 3, scale: "MAJOR", id: "score-brahms-wiegenlied", meter: {"num": 3, den: 4},
+  fx: [
+    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
+    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
+  ],
+  prog: {text: "i VI III VII", bars: 2},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {id: "p1", name: "HOME", chords: [{deg: "I", q: "MAJ", inv: 0, beats: 16}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 0-7", color: "ORANGE", pats: [0, 0, 0]},
+  {id: "s2", name: "BARS 8-18", color: "SKY", pats: [1, 1, 1]},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 6}, # BARS 0-7
+  {scene: "s2", bars: 8}, # BARS 8-18
+]
+
+# ---- 1 VOICE
+let voice = {name: "VOICE", mode: "POLY", color: "ORANGE", level: 70, sends: [0, 0, 38], follow: "OFF"}
+voice.patterns = [
+  {name: "0-7", "len": 96, notes: [
+    [30, "G4", 2, 76],
+    [32, "G4", 2, 80], [34, "A#4", 6, 78], [40, "G4", 2, 80], [42, "G4", 4, 76], [46, "A#4", 4, 78],
+    [54, "G4", 2, 76], [56, "A#4", 2, 82], [58, "D#5", 4, 80], [62, "D5", 6, 79],
+    [68, "C5", 2, 83], [70, "C5", 4, 79], [74, "A#4", 4, 78], [78, "F4", 2, 75],
+    [80, "G4", 2, 80], [82, "G#4", 4, 77], [86, "F4", 4, 75], [90, "F4", 2, 75], [92, "G4", 2, 80],
+    [94, "G#4", 4, 77],
+  ]},
+  {name: "8-18", "len": 128, notes: [
+    [6, "F4", 2, 75], [8, "G#4", 2, 81], [10, "D5", 2, 79], [12, "C5", 2, 88], [14, "A#4", 4, 78],
+    [18, "D5", 4, 79], [22, "D#5", 4, 80], [30, "D#4", 2, 75],
+    [32, "D#4", 2, 79], [34, "D#5", 8, 80], [42, "C5", 2, 79], [44, "G#4", 2, 81], [46, "A#4", 8, 78],
+    [54, "G4", 2, 76], [56, "D#4", 2, 79], [58, "G#4", 4, 77], [62, "A#4", 4, 78],
+    [66, "C5", 3.542, 79], [70, "G4", 0.448, 76, {o: -46}], [70, "A#4", 8, 78], [78, "D#4", 2, 75],
+    [80, "D#4", 2, 79], [82, "D#5", 8, 80], [90, "C5", 2, 79], [92, "G#4", 2, 81], [94, "A#4", 8, 78],
+    [102, "G4", 2, 76], [104, "D#4", 2, 79], [106, "G#4", 3.542, 77], [110, "A#4", 0.219, 78, {o: -46}],
+    [110, "G#4", 0.219, 77, {o: -23}], [110, "G4", 4, 76],
+    [114, "F4", 4, 75], [118, "D#4", 8, 75],
+  ]},
+]
+
+# ---- 2 PIANO RIGHT HAND
+let piano_right_hand = {
+  name: "PIANO RIGHT HAND", mode: "POLY", color: "SKY", level: 74, pan: 14, sends: [0, 0, 26], follow: "OFF",
+}
+piano_right_hand.patterns = [
+  {name: "0-7", "len": 96, notes: [
+    [8, "G4", 4, 72], [8, "A#4", 4, 73], [12, "D#4", 2, 75], [12, "G4", 2, 77], [14, "G4", 6, 68],
+    [14, "A#4", 6, 69],
+    [20, "G4", 4, 72], [20, "A#4", 4, 73], [24, "D#4", 2, 75], [24, "G4", 2, 77], [26, "G4", 6, 68],
+    [26, "A#4", 6, 69],
+    [32, "G4", 4, 72], [32, "A#4", 4, 73], [36, "D#4", 4, 75], [36, "G4", 4, 77], [40, "A#3", 4, 68],
+    [44, "G4", 4, 72], [44, "A#4", 4, 73],
+    [48, "D#4", 4, 75], [48, "G4", 4, 77], [52, "A#3", 4, 68], [56, "G4", 4, 72], [56, "A#4", 4, 73],
+    [60, "D#5", 4, 80], [60, "G5", 4, 82],
+    [64, "D#5", 4, 75], [64, "G5", 4, 77], [68, "D#5", 4, 75], [68, "G5", 4, 77], [72, "D5", 4, 80],
+    [72, "G#5", 4, 82], [76, "G#4", 4, 72], [76, "D5", 4, 75],
+    [80, "G4", 4, 72], [80, "A#4", 4, 73], [84, "F4", 4, 76], [84, "G#4", 4, 77], [88, "A#3", 4, 68],
+    [88, "F4", 4, 71], [92, "G#4", 4, 72], [92, "C5", 4, 74],
+  ]},
+  {name: "8-18", "len": 128, notes: [
+    [0, "F4", 4, 76], [0, "G#4", 4, 77], [4, "A#3", 4, 68], [4, "F4", 4, 71], [8, "G#4", 4, 72],
+    [8, "C5", 4, 74], [12, "F4", 4, 76], [12, "G#4", 4, 77],
+    [16, "G#4", 4, 72], [16, "D5", 4, 75], [20, "G#4", 4, 72], [20, "F5", 4, 76], [24, "G4", 4, 77],
+    [24, "D#5", 4, 80], [28, "G4", 4, 72], [28, "A#4", 4, 73],
+    [32, "D#4", 4, 70], [32, "C#5", 4, 74], [32, "D#5", 4, 75], [36, "G#4", 2, 77], [36, "C5", 2, 79],
+    [38, "C5", 6, 70], [38, "D#5", 6, 71], [44, "G#4", 2, 72], [44, "C5", 2, 74], [46, "G4", 2, 68],
+    [46, "A#4", 2, 69],
+    [48, "D#4", 2, 75], [48, "G4", 2, 77], [50, "G4", 6, 68], [50, "A#4", 6, 69], [56, "D#4", 2, 70],
+    [56, "G4", 2, 72], [58, "D4", 2, 65], [58, "F4", 2, 67], [60, "A#3", 2, 73], [60, "D4", 2, 74],
+    [62, "D4", 2, 65], [62, "F4", 2, 67],
+    [64, "G#3", 2, 67], [64, "C4", 2, 68], [66, "D4", 2, 65], [66, "F4", 2, 67], [68, "G3", 2, 66],
+    [68, "A#3", 2, 68], [70, "D#4", 8, 66], [70, "G4", 8, 68],
+    [80, "D#4", 4, 70], [80, "C#5", 4, 74], [80, "D#5", 4, 75], [84, "G#4", 2, 77], [84, "C5", 2, 79],
+    [86, "C5", 6, 70], [86, "D#5", 6, 71], [92, "G#4", 2, 72], [92, "C5", 2, 74], [94, "G4", 2, 68],
+    [94, "A#4", 2, 69],
+    [96, "D#4", 2, 75], [96, "G4", 2, 77], [98, "G4", 6, 68], [98, "A#4", 6, 69], [104, "D#4", 2, 70],
+    [104, "G4", 2, 72], [106, "D4", 2, 65], [106, "F4", 2, 67], [108, "A#4", 2, 78], [110, "D#4", 2, 66],
+    [110, "G4", 2, 68],
+    [112, "C5", 2, 74], [114, "F4", 2, 67], [114, "G#4", 2, 68], [116, "D5", 2, 75], [118, "G4", 8, 68],
+    [118, "A#4", 8, 69], [118, "D#5", 8, 71],
+  ]},
+]
+
+# ---- 3 PIANO LEFT HAND
+let piano_left_hand = {
+  name: "PIANO LEFT HAND", mode: "POLY", level: 74, pan: -14, sends: [0, 0, 26], follow: "OFF",
+}
+piano_left_hand.patterns = [
+  {name: "0-7", "len": 96, notes: [
+    [10, "D#2", 4, 64], [14, "G3", 4, 72],
+    [18, "A#2", 4, 68], [22, "D#2", 4, 64], [26, "G3", 4, 72], [30, "A#2", 4, 68],
+    [34, "D#2", 4, 64], [38, "G3", 4, 72], [42, "A#2", 4, 68], [46, "D#2", 4, 64],
+    [50, "G3", 4, 72], [54, "A#2", 4, 68], [58, "D#2", 4, 64], [62, "A#3", 4, 73],
+    [66, "A#2", 4, 68], [70, "D#2", 4, 64], [74, "F3", 4, 71], [78, "A#2", 4, 68],
+    [82, "D#2", 4, 64], [86, "F3", 4, 71], [90, "A#2", 4, 68], [94, "D#2", 4, 64],
+  ]},
+  {name: "8-18", "len": 128, notes: [
+    [2, "F3", 4, 71], [6, "A#2", 4, 68], [10, "D#2", 4, 64], [14, "A#3", 4, 73],
+    [18, "A#2", 4, 68], [22, "D#2", 4, 64], [26, "A#3", 4, 73], [30, "D#3", 4, 70],
+    [34, "D#2", 4, 64], [38, "G#3", 4, 72], [42, "G#2", 4, 67], [46, "D#2", 4, 64],
+    [50, "G3", 4, 72], [54, "A#2", 4, 68], [58, "D#2", 4, 64], [62, "F3", 4, 71],
+    [66, "A#2", 4, 68], [70, "D#2", 4, 64], [74, "G3", 4, 72], [78, "A#2", 4, 68],
+    [82, "D#2", 4, 64], [86, "G#3", 4, 72], [90, "G#2", 4, 67], [94, "D#2", 4, 64],
+    [98, "G3", 4, 72], [102, "A#2", 4, 68], [106, "D#2", 4, 64], [110, "A#3", 4, 73],
+    [114, "A#2", 4, 68], [118, "D#2", 4, 64], [122, "A#2", 4, 68], [122, "D#3", 4, 70], [122, "G3", 4, 72],
+  ]},
+]
+
+# ---- the sounds
+# VOICE
+voice.patch = {
+  name: "FOF SOPRANO", "filter": 0, gain: 3.89,
+  ops: [
+    {
+      "type": "FORMANT", env: {a: 80, d: 500, s: 100}, table: "", posY: 80, posZ: 50, morph: {stages: []},
+      damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  lfo: [{rate: 86, delay: 250}],
+  mod: [
+    {src: 2, dst: "PITCH", amt: 0.75}, {src: 5, dst: "TABLE Z", amt: 25}, {src: 7, dst: "TABLE X", amt: 60},
+  ],
+}
+
+# PIANO RIGHT HAND
+piano_right_hand.patch = {
+  name: "CONCERT GRAND", cut: 64, res: 3, keytrack: 60, fenv: 12, menv: {a: 0, d: 950}, panMode: 3, width: 45,
+  gain: -4.28, slop: 0, board: 32, sympathy: 38, hammerNoise: 56,
+  ops: [
+    {
+      "type": "SAMPLE", level: 96, sample: "GRAND PIANO", vel: 100, env: {a: 3, d: 14000, s: 0, r: 445},
+      table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", sample: "WARM GRAND", vel: 60, env: {a: 0, d: 7400, s: 0, r: 425}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", fine: -2, level: 61, pan: -18, sample: "GRAND PIANO", vel: 100,
+      env: {a: 9, d: 4800, s: 0, r: 390}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", fine: 2, level: 75, pan: 18, sample: "WARM GRAND", vel: 60,
+      env: {a: 12, d: 5300, s: 0, r: 430}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+  ],
+  mod: [
+    {src: 5, dst: "CUTOFF", amt: 70}, {src: 6, dst: "OP A ENV D", amt: -20},
+    {src: 6, dst: "OP B ENV D", amt: -20},
+  ],
+}
+
+# PIANO LEFT HAND
+piano_left_hand.patch = {
+  name: "CONCERT GRAND", cut: 64, res: 3, keytrack: 60, fenv: 12, menv: {a: 0, d: 950}, panMode: 3, width: 45,
+  gain: -4.28, slop: 0, board: 32, sympathy: 38, hammerNoise: 56,
+  ops: [
+    {
+      "type": "SAMPLE", level: 96, sample: "GRAND PIANO", vel: 100, env: {a: 3, d: 14000, s: 0, r: 445},
+      table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", sample: "WARM GRAND", vel: 60, env: {a: 0, d: 7400, s: 0, r: 425}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", fine: -2, level: 61, pan: -18, sample: "GRAND PIANO", vel: 100,
+      env: {a: 9, d: 4800, s: 0, r: 390}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", fine: 2, level: 75, pan: 18, sample: "WARM GRAND", vel: 60,
+      env: {a: 12, d: 5300, s: 0, r: 430}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+  ],
+  mod: [
+    {src: 5, dst: "CUTOFF", amt: 70}, {src: 6, dst: "OP A ENV D", amt: -20},
+    {src: 6, dst: "OP B ENV D", amt: -20},
+  ],
+}
+
+data.tracks = [voice, piano_right_hand, piano_left_hand]
+song.put value=data
