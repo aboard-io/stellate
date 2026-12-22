@@ -11,20 +11,15 @@ let genre = {
     runs: 15, thirds: 20, chugs: none, fills: 25, half_time: none, double_time: 30,
     hurries: none, dirt: 20,
   },
-  drums: {level: 0, reverb: 2},
-  bass: {
-    player: "BASS",
-    line: [[0, 1, 1], [2, 1, 1], [4, 3, 1], [6, 3, 1], [8, 5, 1], [10, 5, 1], [12, 8, 1], [14, 8, 1], [16, 6, 1], [18, 6, 1], [20, 5, 1], [22, 5, 1], [24, 3, 1], [26, 3, 1], [28, 2, 1], [30, 2, 1]],
-    level: 10, effect: {type: "fuzz", amount: 60, mix: 70},
-  },
-  chords: {
-    sound: "Driven guitar, sampled",
-    line: [[2, 7, 1], [6, 7, 1], [10, 1, 1], [14, 7, 1]],
-    amp: "drive", level: 13, pan: -20, reverb: 13,
-  },
-  lead: {
-    line: [[0, 3, 1], [1, 3, 1], [3, 3, 1], [4, 1, 1], [5, 1, 2], [7, 1, 1], [9, 1, 1], [11, 2, 1], [13, 3, 1], [14, 3, 1]],
-    sings: "PUNK", level: -12, pan: 17, reverb: 21,
+  drums: {reverb: 2},
+  beat: {style: "hard and simple"},
+  bass: {player: "BASS", effect: {type: "fuzz", amount: 60, mix: 70}},
+  chords: {sound: "Driven guitar, sampled", amp: "drive", pan: -20, reverb: 13},
+  lead: {sings: "PUNK", pan: 17, reverb: 21},
+  bassline: {style: "melodic pop"},
+  melody: {
+    style: "pop punk", notes: [7, 10], held: 90, shape: {wave: 3, rises: 1}, leaps: 20,
+    repeats: 22,
   },
   style: {sound: "punk"},
 }

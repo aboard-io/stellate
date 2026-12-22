@@ -2,7 +2,7 @@
 # comes down.
 let genre = {
   name: "TAQSIM", from: "OTTOMAN", group: "ARAB MAQAM", year: 1932, place: "Cairo",
-  tempo: [50, 66], scale: "hijaz", tune_scale: "hijaz",
+  tempo: [50, 66], meter: "4/4", scale: "hijaz", tune_scale: "hijaz",
   form: {plan: "arc", energy: "rise"},
   practice: "flexible",
   dials: {
@@ -11,15 +11,14 @@ let genre = {
   },
   drums: {
     kick: [],
+    hat: [],
     rim: [],
     then: none,
     plays: false, kit: "World kit, sampled", level: 0,
   },
-  bass: {sound: "Swelling string drone", line: [[0, 1, 16]], level: -22, reverb: 25},
-  chords: {sound: "Violin, sampled", line: [], level: -18, pan: -15, reverb: 41},
-  lead: {
-    sound: "Oud, sampled",
-    line: [[[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 4, 5]], [[0, 4, 1], [1, 5, 1], [2, 4, 1], [3, 3, 1], [4, 2, 1], [5, 1, 4]], [[2, 5, 1], [3, 6, 1], [4, 7, 1], [5, 8, 6]], [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 2, 1], [4, 3, 1], [5, 2, 1], [6, 1, 3]]],
-    phrases: "vary", level: 26, pan: 13, reverb: 49,
-  },
+  bass: {sound: "Swelling string drone", level: -2, reverb: 25},
+  chords: {sound: "Violin, sampled", line: [], pan: -15, reverb: 41},
+  lead: {sound: "Oud, sampled", phrases: "vary", pan: 13, reverb: 49},
+  bassline: {style: "drone"},
+  melody: {style: "maqam"},
 }

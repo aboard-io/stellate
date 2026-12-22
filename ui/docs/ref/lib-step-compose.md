@@ -331,11 +331,11 @@ end
 ```
 
 ```result
-native: Native Bass
-member: Alternate Bass
-member: DUB Feel
-transform: Syncopated Push
-transform: Anchored Pedal
+native: As it is
+member: Another take
+member: Like DUB
+transform: Off the beat
+transform: Long notes
 ```
 
 See also: [`guide_steps`](lib-step-compose.md#guide-steps), [`motif_run_ops`](lib-motif-ops.md#motif-run-ops).

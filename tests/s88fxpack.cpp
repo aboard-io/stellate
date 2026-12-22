@@ -130,7 +130,7 @@ Stereo throughFx(int type, std::initializer_list<float> p, const Stereo& in, con
     Stereo o { std::vector<float>(in.L.size()), std::vector<float>(in.L.size()) };
     for (size_t i = 0; i < in.L.size(); i += BLOCK) {
         const int n = int(std::min<size_t>(BLOCK, in.L.size() - i));
-        fx.set(s, 120, DSP_REV_C);
+        fx.set(s, 120);
         fx.setClock(double(i) / SR * 8, 8 / SR);
         fx.setCtx(ctx);
         fx.process(&in.L[i], &in.R[i], &o.L[i], &o.R[i], n);
@@ -544,7 +544,7 @@ int main() {
     // ================================================================ the cost
     {
         const Stereo nz = noise(2, 0.1);
-        std::printf("     cost, ns a stereo sample (native) and the price, cycles a sample of %d:\n", dspCapacity);
+        std::printf("     cost, ns a stereo sample (native) and the price, cycles a sample:\n");
         auto ns = [&](const std::function<void()>& f) { const auto t0 = std::chrono::steady_clock::now(); f(); return std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() / double(nz.L.size()); };
         for (int t = INS_HARMONIZER; t < INS_COUNT; ++t) {
             Run r;
@@ -582,7 +582,7 @@ int main() {
                 o[on] = { std::vector<float>(N), std::vector<float>(N) };
                 for (size_t i = 0; i < N; i += BLOCK) {
                     const int m = int(std::min<size_t>(BLOCK, N - i));
-                    fx.set(sl, 120, DSP_REV_C);
+                    fx.set(sl, 120);
                     fx.setClock(double(i) / SR * 8, 8 / SR);
                     if (on && i + BLOCK > B && i <= B) asleep = fx.sleeping(); // (before the block the burst wakes it in)
                     fx.process(&in.L[i], &in.R[i], &o[on].L[i], &o[on].R[i], m);

@@ -11,6 +11,7 @@
 
 let data = {
   name: "LA REJOUISSANCE", bpm: 108, key: 2, scale: "MAJOR", id: "score-handel-rejouissance",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

@@ -107,6 +107,7 @@
       "text": "Lists the instructions that the design becomes, with the number of steps and cycles. HIDE folds it away. In an effect written in SPL, each instruction has the number of its line. PATH, over such an effect, draws the way of the sound. Click a box in it to find its line.",
       "cmds": [
         "design.code",
+        "design.net",
         "design.path"
       ]
     },

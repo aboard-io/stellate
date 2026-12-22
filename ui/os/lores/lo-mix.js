@@ -311,8 +311,8 @@ function effects(r, p) {
     D.FX_SYNC[fx.type] ? { row: [B('fx.sync', A, 'SYNC', 'metro', { col: 'select' }), fx.sync ? { pick: 'fx.div', args: A, label: 'TIME', w: '2fr' } : { label: 'FREE TIME', col: 'g5', w: '2fr' }] } : null,
     ...(D.FX_PARAMS[fx.type] || []).slice(0, 4).map((nm, j) => fxDef({ k, j }) && fxDef({ k, j }).list ? { pick: 'fx.param', args: { k, j }, label: nm } : { bar: 'fx.param', args: { k, j }, label: nm, col: SEND_COL[k] }),
     { head: 'THE CHAIN' },
-    { row: [B('fx.reverbLast', {}, 'REVERB LAST', 'mixReverbLast', { col: 'select', w: '2fr' }), B('machine.dsp', {}, 'REV D', null, { col: 'select' })] },
-    { text: 'DSP-88 ' + Math.round(d.load / d.cap * 100) + '%' + (d.bypassed ? ' · ' + d.bypassed + ' INSERT' + (d.bypassed > 1 ? 'S' : '') + ' OFF' : ''), col: d.bypassed ? 'rec' : 'g4' },
+    { row: [B('fx.reverbLast', {}, 'REVERB LAST', 'mixReverbLast', { col: 'select' })] },
+    { text: 'EFFECTS ' + M.dspText(d) + (d.bypassed ? ' · ' + d.bypassed + ' INSERT' + (d.bypassed > 1 ? 'S' : '') + ' OFF' : ''), col: d.bypassed ? 'rec' : 'g4' },
   ];
   LO.form('lo.mx.fx', b, rows);
 }
@@ -374,7 +374,7 @@ LO.add({ key: 'mix', name: 'MIX', icon: 'pMix', tab: 'mix', hi: 'mix', covers: [
     { key: 'source', name: 'EFFECT SOURCE', linked:true, parent:'inserts', covers:['design.prog','design.textDraft','design.text','design.textRevert'] },
     { key: 'pads', name: 'PADS', covers: ['pad.level', 'pad.pan', 'pad.send', 'pad.sendPre', 'pad.eq', 'pad.eqOn', 'pad.select', 'pad.reset', 'pad.mute', 'pad.solo'] },
     { key: 'groups', name: 'GROUPS', covers: ['group.*'] },
-    { key: 'fx', name: 'EFFECTS', covers: ['lo.fx', 'fx.*', 'preset.load', 'machine.dsp'] },
+    { key: 'fx', name: 'EFFECTS', covers: ['lo.fx', 'fx.*', 'preset.load'] },
     { key: 'master', name: 'MASTER', covers: ['mix.*', 'song.master', 'fx.ret'] }],
   draw(r, p) { const v = LO.viewOf('mix'); if (v === 'source') source(r,p); else if (v === 'inserts') inserts(r, p); else if (v === 'pads') pads(r, p); else if (v === 'groups') groupsView(r, p); else if (v === 'fx') effects(r, p); else if (v === 'master') master(r, p); else strip(r, p); } });
 })();

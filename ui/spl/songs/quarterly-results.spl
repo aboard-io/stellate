@@ -31,6 +31,8 @@ song.name value="QUARTERLY RESULTS"
 song.bpm value=112
 song.swing value=50
 song.key value=2
+mix.glue value=30
+mix.tape value=20
 song.scale value="MAJOR"
 # verse: I V vi IV; chorus: IV V iii vi
 sequence(0, [["I", "MAJ"], ["V", "MAJ"], ["VI", "MIN"], ["IV", "MAJ"]])

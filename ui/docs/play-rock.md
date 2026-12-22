@@ -2,7 +2,7 @@
 
 <!-- tutorial -->
 
-This page makes the song of the [ROCK tutorial](#/open/tutorial/rock) with scripts. The song has a drum beat, a bass and a guitar that enters after eight bars.
+This page makes a rock song with scripts. The song has a drum beat, a bass and a guitar that enters after eight bars.
 
 ## What you make
 
@@ -83,7 +83,7 @@ Listen for the guitar at bar 9. To compare, rest the drums instead: change the f
 
 ## Where to go next
 
-- [ROCK](#/open/tutorial/rock): the tutorial, by hand.
+- [The lessons on drums](#/open/course/drums/2): write a backbeat, and have it checked.
 - [Follow along: The return](play-return.md): another song that uses a rest.
 - [Chords](chords.md): how chords are built.
 - [Timeline](timeline.md): sections in the Studio.

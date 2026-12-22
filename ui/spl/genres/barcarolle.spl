@@ -16,21 +16,21 @@ let genre = {
     kick: [],
     tom: [],
     rim: [],
-    plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 15,
+    plays: false, kit: "Hand drum kit, sampled", level: 0, reverb: 15,
   },
-  bass: {
-    sound: "Cello, sampled", player: "CELLO",
-    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
-    level: 15, reverb: 25,
-  },
+  bass: {sound: "Cello, sampled", player: "CELLO", reverb: 25},
   chords: {
-    player: "STRING SECTION",
-    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 3, 1], [8, 1, 1], [10, 3, 1], [12, 5, 1], [14, 3, 1]],
-    plays: "line", level: 4, pan: -7, reverb: 32, grows: {type: "HALL 16", low: 6, high: 18},
+    player: "STRING SECTION", plays: "line", pan: -7, reverb: 32,
+    grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
-    line: [[0, 5, 4], [4, 4, 2], [6, 3, 2], [8, 2, 4], [12, 1, 4]],
-    phrases: "long", level: -22, pan: 9, chorus: 0, echo: 10, reverb: 39, effect: none,
+    phrases: "long", level: -2, pan: 9, chorus: 0, echo: 10, reverb: 39, effect: none,
     moves: {shape: "vibrato", depth: 2}, grows: none,
+  },
+  bassline: {style: "jig"},
+  comping: {style: "nocturne hand"},
+  melody: {
+    style: "waltz", rhythms: [[0, 4, 6, 10], [0, 6], [0, 4, 6, 8, 10], [0, 3, 4, 6]], held: 95,
+    range: [1, 9], shape: {wave: 3, arch: 1}, leaps: 32,
   },
 }

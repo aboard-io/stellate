@@ -10,6 +10,7 @@
 
 let data = {
   name: "TOCCATA AND FUGUE", bpm: 66, key: 2, id: "score-bach-toccata-fugue", meter: {"num": 4, den: 4},
+  mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},

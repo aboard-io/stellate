@@ -6,82 +6,51 @@ A sample is a recording that an operator plays. The key sets how fast it plays, 
 
 ## Purpose
 
-Use samples for the sound of a real instrument, for noises, and for loops that you cut into pieces. This chapter covers the SAMPLE page of the full machine, where you choose, cut, import and record samples. It then shows samples in a script.
+Use samples for the sound of a real instrument, for noises, and for loops that you cut into pieces. This chapter shows how to put a sampled instrument on a track and how to set where it starts. It then shows, in scripts, how to cut a recording into slices.
 
-The full machine is the page `machine.html` at the address of the Studio. For a recording that runs along the timeline and does not follow the keys, see [Recording](recording.md).
-
-## The SAMPLE page
-
-![The SAMPLE page of the full machine: 1 the categories, 2 the search, 3 the list, 4 the waveform, 5 the sample on this track, 6 the tape, 7 the buttons for sound from outside](img/samples-page.png)
-
-Table: The controls of the page
-
-| Control | Function |
-| --- | --- |
-| Categories | Lists the instruments of one family. **USER** has those that you made or brought in. |
-| Search | Finds instruments by name in every category. |
-| List | Plays an instrument when you click it. |
-| **USE** | Puts the instrument on the operator of the track. |
-| **PLAY** | Plays the sample. |
-| **ROOT** | Sets the key at which the sample has its recorded pitch. |
-| **CHOP BY** | Chooses where the cuts go: at the hits, at the beats or in equal parts. |
-| **CHOP** | Cuts the sample into slices. |
-| **TO KEYS** | Puts one slice on each key. |
-| **TO PADS** | Makes a drum kit of the first 8 slices. |
-| **FIND LOOP** | Finds a part that can repeat while the key is down. |
-| **NEXT** | Tries the next loop. |
-| **XFADE** | Blends the two ends of the loop, 0 to 1000 ms. |
-| **TAPE** | Holds the last 30 seconds that the machine played. |
-| **RESAMPLE TO CUBE** | Makes a [cube](cubes.md) of waves from the sound of the track, and adds a track that plays it. |
-| **AUDIO** | Puts the sample on an audio track. |
-| **IMPORT** | Reads sound files from your computer. |
-| **RESAMPLE** | Records two bars of the song into a new sample. |
+The Studio has a library of sampled instruments. It cannot make an instrument from a file of yours. To use a recording of your own, put it on an audio track: see [Recording audio](recording.md).
 
 ## Putting a sample on a track
 
+The presets whose names end in "sampled" play recordings. Each family of instruments has some of them.
+
 To play a sampled instrument:
 
-1. Click the track in the list at the left. Choose one that is not a drum track.
-2. Click the tab **SAMPLE**.
-3. Click a category.
-4. Click an instrument to hear it.
-5. Click **USE**.
-   The track plays the instrument. The panel shows the operator that has it.
+1. Click **Sound & Mix** on a melodic track.
+   The row shows the sound of the track.
+2. Click the name of the sound, at the left of the row.
+   The families appear, with the number of presets in each.
+3. Point to **Strings**.
+4. Point to **Cello**.
+5. Click **Cello, sampled**.
+   The track plays one note with the new sound, and the panel of the sample appears in the row.
 
-A track in the Studio gets a sampled instrument in another way: choose a preset in the family **Sampled & Spectral**. See [Choosing a sound](tracks.md#choosing-a-sound).
+In the console, `preset Cello, sampled` does the same for the active track. [The preset library](ref/lib-presets.md) lists every name.
 
-## Cutting a sample into slices
+A drum track has sampled kits, such as **Acoustic kit, sampled**. See [Drum kits](drum-kits.md).
 
-A slice is a part of a sample, from one cut to the next.
+## Changing where a sample starts
 
-To play the slices of a sample from the keys:
+The panel of the sample is between the envelopes and the effects of the row.
 
-1. Put the sample on a melodic track with **USE**.
-2. Choose **TRANSIENTS** at **CHOP BY** to cut at each hit.
-3. Click **CHOP**.
-   Lines with numbers show the slices in the waveform.
-4. Click **TO KEYS**.
-   Middle C plays the first slice, and each key above it plays the next one.
+![The panel of a sample: 1 the name of the recording, 2 plays it backwards, 3 how much of the start is left out](img/samples-panel.png)
 
-> **Warning:** **TO PADS** changes the track into a drum track, and its kit into the slices. Use it on a drum track, or on a track whose sound you do not need.
+Table: The controls of the panel
 
-## Making a sample of your own
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **REVERSE** | ON, OFF | OFF | Plays the recording backwards. |
+| **START** | 0 to 99% | 0% | Leaves out the start of the recording. |
 
-To bring a sound file in:
+To take the attack off a sampled sound:
 
-1. Click **IMPORT**.
-2. Choose one or more files from your computer.
-3. Click **USER** in the categories.
-   The new samples are in the list.
+1. Click **Sound & Mix** on the track.
+2. Scroll to the right until you see **SAMPLE**, with the name of the recording.
+3. Drag **START** to 10%.
+4. Click **PLAY** at the left of the row.
+   The note starts inside the sound, without its attack.
 
-To record the song into a sample:
-
-1. Click **RESAMPLE**.
-   The recording starts at the next bar and lasts two bars.
-2. Click **USER** in the categories.
-   The recording is in the list.
-
-A sample of your own stays in this browser, and a song file takes the samples that it needs: see [Files](files.md).
+The filter, the envelopes and the effects of the row work on a sample as on any other sound. [Sound](sound.md) describes them.
 
 ## A sample in a script
 
@@ -137,9 +106,11 @@ if bend_.value > 0
 end
 ```
 
-The last slider makes each note start at another place. On a SAMPLE operator, the Studio has **START** and **REVERSE** in the sound row.
+The last slider makes each note start at another place.
 
-## Slices in a script
+## Cutting a sample into slices
+
+A slice is a part of a sample, from one cut to the next. A script makes the cuts.
 
 The key `slices` is a list of places in the recording, in frames from its start. A `slice` of −2 gives each key its own piece. The recording in the next cells has 52920 frames.
 
@@ -224,17 +195,18 @@ Table: The values of a SAMPLE operator
 | `slice` | −2, −1, 0 and up | Plays a slice for each key, the whole sample, or one slice. |
 | `slices` | A list | Gives the places of the cuts. |
 
-[The sample commands](ref/cmd-sample.md) do what the buttons of the page do.
+A cell puts them in the song as `set_sample` does. **OPEN IN THE TIMELINE** under the cell takes the song to the Studio, where the track plays its slices.
 
 ## Notes
 
-- **MORE** in the panel on the SAMPLE page has a menu named ERA, which gives a sample the rough tone of an early sampler. [Aging](aging.md) wears a sound down in other ways.
-- An instrument that has several recordings for one key can take them in turn. The setting is **ROUND ROBIN** on the card of the operator.
+- [Ageing and loss](aging.md) gives a sample the rough tone of an early sampler, or of tape.
+- The samples arrive after the page opens. Until then, a sampled track is silent.
+- An instrument that has several recordings for one key can take them in turn. Each repeated note then differs a little.
 
 ## Related topics
 
-- [The SAMPLE page](ref/page-sample.md): every part of the page.
+- [Recording audio](recording.md): your own recordings, on the bars.
 - [Drum kits](drum-kits.md): sounds on pads.
 - [Models of instruments](models.md): instruments without recordings.
 - [Cubes](cubes.md): waves made from the sound of a track.
-- [The sample commands](ref/cmd-sample.md): every command, with its arguments.
+- [The song format](song-format.md): every key of an operator.

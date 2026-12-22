@@ -34,12 +34,87 @@ Table: Parameters of KNOB
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `knob` | 0 to 15 | 0 | Sets which knob it reads, counted from 0. |
+| `knob` | 0 to 21 | 0 | Sets which knob it reads, counted from 0. |
 | `lo` | -100000 to 100000 | 0 | Sets the value with the knob at its lowest. |
 | `hi` | -100000 to 100000 | 1 | Sets the value with the knob at its highest. |
 | `curve` | 0 to 1 | 0 | Sets the spacing. At 0 it is even, and at 1 it is exponential, which suits frequencies. |
 
 See also: [`NUMBER`](words-dsp.md#number), [`Cx`](words-dsp.md#cx).
+
+## SEND
+
+Out to the patch this rack is a slot of, by one of eight.
+
+Inputs: `in`.
+
+Table: Parameters of SEND
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `port` | 0 to 7 | 0 |  |
+
+## RECEIVE
+
+What the patch round this rack sends it, by one of eight.
+
+Outputs: `out`.
+
+Table: Parameters of RECEIVE
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `port` | 0 to 7 | 0 |  |
+
+## MODEL
+
+A model of the engine, beside the rack's own program.
+
+Table: Parameters of MODEL
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `patch` | 0 to 63 | 0 |  |
+
+## MODEL IN
+
+One of a model's inputs: its knob, and how far a cord moves it.
+
+Inputs: `in`.
+
+Table: Parameters of MODEL IN
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `v` | -1000000000000 to 1000000000000 | 0 |  |
+| `amt` | -16 to 16 | 1 |  |
+
+## MODEL OUT
+
+One of a model's outputs.
+
+Outputs: `out`.
+
+## JOINT IN
+
+Where a model is joined: each end feels the other.
+
+Inputs: `joint`.
+
+Table: Parameters of JOINT IN
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `kind` | 0 to 3 | 0 |  |
+| `amount` | 0 to 1 | 1 |  |
+| `ratio` | 0.01 to 100 | 1 |  |
+| `stiff` | 0 to 1 | 0.5 |  |
+| `loss` | 0 to 1 | 0.1 |  |
+
+## JOINT OUT
+
+What a model is joined to another by.
+
+Outputs: `joint`.
 
 ## NUMBER
 
@@ -365,6 +440,12 @@ Inputs: `in`. Outputs: `out`.
 
 See also: [`FOLLOW`](words-dsp.md#follow), [`SMOOTH`](words-dsp.md#smooth).
 
+## FLOOR
+
+The whole number at or below the signal: steps from a slope.
+
+Inputs: `in`. Outputs: `out`.
+
 ## FOLLOW
 
 Gives the loudness of the sound as a smooth curve.
@@ -686,6 +767,33 @@ Table: Parameters of ROW
 > **Note:** The **glide** output slopes from each value to the next.
 
 See also: [`STEPS`](words-dsp.md#steps), [`STAGE`](words-dsp.md#stage).
+
+## GATES
+
+A row of switches, one a stage of the sequencer cabled to at: 1 while a stage that is on plays.
+
+Inputs: `at`. Outputs: `out`.
+
+Table: Parameters of GATES
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `v1` | 0 to 1 | 0 |  |
+| `v2` | 0 to 1 | 0 |  |
+| `v3` | 0 to 1 | 0 |  |
+| `v4` | 0 to 1 | 0 |  |
+| `v5` | 0 to 1 | 0 |  |
+| `v6` | 0 to 1 | 0 |  |
+| `v7` | 0 to 1 | 0 |  |
+| `v8` | 0 to 1 | 0 |  |
+| `v9` | 0 to 1 | 0 |  |
+| `v10` | 0 to 1 | 0 |  |
+| `v11` | 0 to 1 | 0 |  |
+| `v12` | 0 to 1 | 0 |  |
+| `v13` | 0 to 1 | 0 |  |
+| `v14` | 0 to 1 | 0 |  |
+| `v15` | 0 to 1 | 0 |  |
+| `v16` | 0 to 1 | 0 |  |
 
 ## STAGE
 

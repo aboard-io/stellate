@@ -40,7 +40,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled g
 list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Shout.cpp src/stellate88/Syrinx.cpp src/stellate88/Machine.cpp src/stellate88/Strange.cpp) # WILD (docs/WILD.md; its units are found below)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
-list(APPEND S88_ENGINE_SOURCES src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/NetKind.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/NetKind.cpp src/stellate88/NetInsert.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
 # its units: a new model is one file, Unit*.cpp, with S88_UNIT(name) in it. The list is read from the files as they are built
 file(GLOB S88_UNIT_SOURCES CONFIGURE_DEPENDS src/stellate88/Unit*.cpp)
 list(APPEND S88_ENGINE_SOURCES ${S88_UNIT_SOURCES})

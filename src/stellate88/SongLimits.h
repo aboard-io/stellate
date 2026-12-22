@@ -11,12 +11,10 @@
 //   rate       the mix at this sample rate: low-passed at 0.45 of it; with a converter other than CLEAN the samples
 //              are also held, as such a converter holds them, so the images above the rate are heard
 //   bits       the mix in a word this long, dithered with MIX's DITHER on
-//   memory     samples, drawn tables, takes and cubes together
+//   memory     samples, drawn tables and cubes together
 //   converter  every track's converter, unless the track has its own
 //
-// A song with no "limits" (every song before them) keeps the rules it was made under: 256 operator slots (512 or 2048 by
-// machine.expanded), 1536 cycles of effects and as many again a group, 2 MB of memory (8 and a 40 MB disk). A new song
-// has "limits": {}: everything free.
+// A song with none has everything free.
 #pragma once
 #include "Json.h"
 #include <string>
@@ -26,7 +24,6 @@ namespace s88 {
 struct Song;
 
 struct Limits {
-    bool on = false; // the song has limits (an empty object too); false: the rules before them
     int tracks = 0, voices = 0, operators = 0, slots = 0, effects = 0, rate = 0, bits = 0, memory = 0; // 0: free
     int converter = -1; // DAC_*, -1: the song's own (machine.dac)
 };
@@ -44,23 +41,19 @@ struct LimitField { const char* key; int Limits::*at; int lo, hi; const char* un
 constexpr int numLimitFields = 8;
 extern const LimitField LIMIT_FIELDS[numLimitFields];
 
-Limits limitsFromJson(const Json& j);           // song.limits (not an object: off)
+Limits limitsFromJson(const Json& j);           // song.limits (not an object: all free)
 Json limitsClean(const Json& j);                // the same with only what is known, in range; what is free left out
 int operatorPool(const Song& s);                // the operator slots the song's voices share
 int effectsPool(const Song& s);                 // the cycles its sends and inserts share
 inline bool trackOpen(const Limits& l, int t) { return l.tracks == 0 || t < l.tracks; }
 
-// the memory a document's own samples, tables, takes and cubes share: one store, or two (ram, disk) as machine.expanded had
-struct MemoryRules { bool disk = false; long ram = 0, diskBytes = 0, sampleSecs = 0; };
-MemoryRules memoryRules(const Json& doc);
+long memoryPool(const Json& doc);                // the bytes a document's own samples, tables and cubes share
 
 // named starting points, by what they do. A preset is the whole object: what it leaves out is free
 struct LimitPreset { const char* name; const char* about; const char* json; };
 extern const LimitPreset LIMIT_PRESETS[];
 extern const int numLimitPresets;
 const LimitPreset* limitPreset(const std::string& name);
-// the rules a song without limits plays under, as limits (what a first limit set on it starts from)
-Json limitsBefore(const Json& doc);
 
 // the output at a limited rate and word length: the last stage (Process.cpp, mix)
 struct OutputLimit {

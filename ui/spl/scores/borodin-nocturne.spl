@@ -10,6 +10,7 @@
 
 let data = {
   name: "NOTTURNO", bpm: 64, key: 9, scale: "MAJOR", id: "score-borodin-nocturne", meter: {"num": 3, den: 4},
+  mix: {glue: 30, tape: 20},
   tempo: [
     {bar: 0, bpm: 64}, {bar: 33.75, bpm: 57.6}, {bar: 34.5, bpm: 64}, {bar: 35.25, bpm: 85.33},
     {bar: 82.5, bpm: 64},

@@ -4,8 +4,8 @@
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "ACID HOUSE BAND", bpm: 124, swing: 53, key: 9, machine: {dsp: "C"},
-  mix: {gain: 3.25, monoHz: 118, glue: 55},
+  name: "ACID HOUSE BAND", bpm: 124, swing: 53, key: 9,
+  mix: {gain: 3.25, monoHz: 118, glue: 55, tape: 20},
   fx: [
     {type: "PING-PONG", p: [50, 78, 55, 75], ret: 55, sync: 1, div: 5, feed: 0},
     {type: "FLANGER", p: [35, 55, 50, 50], ret: 30, sync: 1, div: 1},

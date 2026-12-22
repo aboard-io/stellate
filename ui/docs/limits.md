@@ -5,11 +5,59 @@ A limit is the largest or smallest value that the program accepts. This page lis
 
 When you pass a limit of a song, the command does nothing, or it stops at the limit and says so. When you pass a limit of a script, the script ends with an error.
 
+## What a song may use
+
+A song can carry limits of its own, for a piece that has to stay small or sound rough. A new song has none, and is free to use all that the computer can do.
+
+Table: The limits of a song
+
+| Name | Range | What happens past it |
+| --- | --- | --- |
+| `tracks` | 1 to 16 | Later tracks are silent. They stay in the song. |
+| `voices` | 1 to 1,024 | A new note ends the least audible one. |
+| `operators` | 1 to 65,535 | The same, counted in [places](#voices-that-sound-at-once). |
+| `slots` | 1 to 4 | Later operators of each sound are silent. They stay in the song. |
+| `effects` | 1 to 65,535 cycles | An insert that does not fit passes its sound through unchanged. |
+| `rate` | 1,000 to 192,000 Hz | The mix has this sample rate, so higher sounds are lost. |
+| `bits` | 1 to 24 | The mix has words of this length. Few bits add noise. |
+| `memory` | 64 to 1,048,576 KB | A sample, table, take or cube that does not fit is refused. |
+| `converter` | CLEAN, LADDER, 8-BIT | Every track uses it, unless the track has its own. |
+
+A `rate` above the rate of the computer's sound has no effect. No page of the Studio sets these limits. Use [`limits.set`](ref/cmd-song.md#limits-set) and [`limits.converter`](ref/cmd-song.md#limits-converter) in a script or at the console:
+
+```spl
+song.init
+limits.set key="voices" value=8
+limits.set key="bits" value=12
+limits.converter value="LADDER"
+say song.limits
+```
+
+A `value` of 0 removes a limit, and `limits.converter value="SONG"` removes the converter.
+
+### Named sets of limits
+
+[`limits.preset`](ref/cmd-song.md#limits-preset) replaces all the limits with a set.
+
+| Set | Holds |
+| --- | --- |
+| FREE | No limits |
+| 16 BIT 44 KHZ | `rate` 44,100 and `bits` 16 |
+| 256 OPERATORS | `operators` 256, `effects` 1,536 and `memory` 2,048 |
+| 32 OPERATORS | `voices` 16 and `operators` 32 |
+| 12 BIT 26 KHZ | `tracks` 8, `voices` 8, `rate` 26,040, `bits` 12, `memory` 768 and `converter` LADDER |
+| 8 BIT 22 KHZ | `tracks` 4, `voices` 4, `rate` 22,050, `bits` 8, `memory` 512 and `converter` 8-BIT |
+| 3 VOICES | `tracks` 3 and `voices` 3 |
+
+### A song without the field
+
+Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 cycles for effects with 1,536 more for each group, and 2 MB for samples and tables. [The processor window](memory.md#choosing-how-many-notes-sound-at-once) can raise the places to 512 or 2,048, and the memory is then 8 MB with 40 MB more for long samples. The first limit that you set on the song keeps these amounts as limits.
+
 ## Song
 
 | What | Limit |
 | --- | --- |
-| Tracks | 1 to 8 |
+| Tracks | 1 to 16 |
 | Tempo | 20 to 300 beats per minute |
 | Swing | 50 to 75 percent |
 | Points in the tempo curve | 256 |
@@ -81,13 +129,7 @@ When you pass a limit of a song, the command does nothing, or it stops at the li
 
 ## Voices that sound at once
 
-Each operator of a note takes places from one pool. When the pool is empty, the program fades out the least audible voice. [Memory](memory.md) describes the pool and how to stay inside it.
-
-| Memory card | Places |
-| --- | --- |
-| PERIOD | 256 |
-| EXPANDED | 512 |
-| ULTRA | 2,048 |
+Each operator of a note takes places from one pool. When the pool is empty, the program fades out the least audible voice. The pool has the size of the limit `operators`. [Memory](memory.md) describes how to stay inside it.
 
 One track can play at most 32 voices.
 
@@ -98,7 +140,9 @@ One track can play at most 32 voices.
 | TABLE, SPLICE, FM4, WIND, BRASS | 3 |
 | PHYS, VECTOR, FM6, GUITAR, STRUCK | 4 |
 | VOICE for each singer, DRUM, ADD, FORMANT, PIANO | 6 |
+| WILD | 6 |
 | BUILT | 8 or more, by the instrument |
+| NET | The sum of the models in its patch |
 | SPECTRA | 12 |
 
 These things change the number of places:
@@ -117,29 +161,28 @@ These things change the number of places:
 | Inserts on a pad | 1 |
 | Groups | 4 |
 | Controls of an insert | 16 |
-| Processing | 1,536 units, and 1,536 more for each group |
+| Cycles for effects | The limit `effects` |
 | Delay that is made up between tracks | 16,383 samples |
 
-The program pays for the three send effects first, then the inserts of the groups, then the inserts of the tracks in order. An insert that does not fit passes its sound through unchanged. [Inserts](ref/ref-inserts.md) and [Effects](ref/ref-effects.md) have the cost of each.
+A song can also have a limit on the processing of its effects. The program then pays for the three send effects first, then the inserts of the groups, then the inserts of the tracks in order. An insert that does not fit passes its sound through unchanged. [Inserts](ref/ref-inserts.md) and [Effects](ref/ref-effects.md) have the cost of each.
 
 ## Recordings and memory
 
-| What | PERIOD | EXPANDED and ULTRA |
-| --- | --- | --- |
-| Memory for samples and drawn tables | 2 MB | 8 MB |
-| Disk for long recordings | None | 40 MB |
-| Longest sample | 12 seconds | 60 seconds |
-
-The memory also has to have room for the sample. The samples that come with the program do not count.
-
 | What | Limit |
 | --- | --- |
-| Longest recording on an AUDIO track | 5 minutes |
+| Memory for samples, drawn tables and cubes | The limit `memory`, or 512 MB in a browser and 1 GB in the plugin |
+| Longest sample | 10 minutes |
+| Memory for the takes of AUDIO tracks | 1 GB, about 46 minutes in stereo at 48 kHz |
+| Longest take | 1 hour |
 | Clips on an AUDIO track | 256 |
 | Times that a clip repeats | 64 |
+| Comps on an AUDIO track | 64, each of 64 lanes |
+| Takes saved in a song file | 300 MB |
 | Loops in the looper | 4, each of 30 seconds |
 | Layers that the looper can undo | 8, or fewer in a long loop |
 | Impulse of a CONVOLVER | 8 seconds |
+
+The samples that come with the program do not count.
 
 ## MIDI
 
@@ -201,4 +244,4 @@ An effect and a mangle written in SPL have limits of their own.
 - [The song format](song-format.md) for the range of every field
 - [SPL evaluation](spl-evaluation.md) for the limits of a run
 
-<!-- Song, Patterns, Chords, Sounds, Wavetables, Video, Words: ui/os/doc/schema.js and ui/model.js (MAX_*, BUDGET, DSP_CAPACITY). Undo: ui/os/doc/store.js (LIMIT). Voices: src/stellate88/Model.h (numVoices, poolPeriod, poolExpanded, poolUltra) and Model.cpp (OP_COST, opCost, unisonOf). Memory: src/stellate88/Model.h (ramPeriod, ramExpanded, diskExpanded, sampleSecsPeriod, sampleSecsExpanded). Recording: ui/os/app/audio.js, src/stellate88/Looper.h (loopSecs), docs/machine/recording.md. Delay: docs/machine/mix.md 69. MIDI: ui/os/app/zones.js. Scripts: ui/os/core/spl.js (MAX_*), ui/os/core/spl-effect.js, ui/os/core/spl-mangle.js, ui/os/core/micro.js (LINE_SECS). -->
+<!-- Song, Patterns, Chords, Sounds, Wavetables, Video, Words: ui/os/doc/schema.js and ui/model.js (MAX_*, BUDGET, DSP_CAPACITY). Undo: ui/os/doc/store.js (LIMIT). Limits: src/stellate88/SongLimits.h and .cpp, ui/os/doc/limits.js. Voices: src/stellate88/Model.h (numVoices, poolSmall, poolMedium, poolLarge) and Model.cpp (OP_COST, opCost, unisonOf). Memory: SongLimits.cpp memoryRules, docs/machine/recording.md 44.4 and 44.12. Recording: ui/os/app/audio.js, src/stellate88/Looper.h (loopSecs), docs/machine/recording.md. Delay: docs/machine/mix.md 69. MIDI: ui/os/app/zones.js. Scripts: ui/os/core/spl.js (MAX_*), ui/os/core/spl-effect.js, ui/os/core/spl-mangle.js, ui/os/core/micro.js (LINE_SECS). -->

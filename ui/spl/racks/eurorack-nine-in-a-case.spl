@@ -1,0 +1,26 @@
+# NINE IN A CASE: a whole Neural 9 patch as one module, its X turned by a slow wave, through a folder and a phaser.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-nine-in-a-case.spl
+# @icon T_OSC
+# @title Nine in a case
+# @about A Neural 9 patch as one module, folded and phased. PATCH on the module picks another.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("NINE IN A CASE", 1, 126)
+let k = keyed(r, "KEYS")
+let l = lfo4(r, "LFO")
+let n = neural9(r, "NEURAL 9")
+let w = wavefolder(r, "FOLDER")
+let p = phaser(r, "PHASER")
+let a = amplifiers(r, "VCA")
+let y = output2(r, "OUTPUT")
+cords([[l.tri, n.x], [n.sound, w.input], [w.out, p.input], [p.out, a.in1], [k.gate, a.cv1], [a.out1, y.in1]])
+turn("NEURAL 9", "model", "patch", 6)
+turn("NEURAL 9", "i_x", "v", 0.5)
+turn("NEURAL 9", "i_x", "amt", 0.5)
+turn("LFO", "hz", "hz", 0.2)
+
+play(r, 500)
+pattern.len value=32
+note.add notes=[{s: 0, n: 45, l: 15, v: 96}, {s: 0, n: 52, l: 15, v: 90}, {s: 16, n: 43, l: 15, v: 96}, {s: 16, n: 55, l: 15, v: 90}]
+say "NINE IN A CASE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

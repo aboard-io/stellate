@@ -15,20 +15,15 @@ let genre = {
     rim: [],
     echo: 30, reverb: 60,
   },
-  bass: {
-    sound: "Low cello, sampled", player: "UPRIGHT",
-    line: [[0, 1, 4], [4, 5, 1], [7, 5, 2], [12, 1, 3], [15, 1, 1]],
-    level: 31, reverb: 42,
-  },
+  bass: {sound: "Low cello, sampled", player: "UPRIGHT", level: 3, reverb: 42},
   chords: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND",
-    line: [[0, 1, 2]],
-    level: -21, pan: -21, reverb: 60, grows: {type: "CLOUD", low: 10, high: 28},
+    sound: "Layered grand, sampled", player: "CONCERT GRAND", level: -2, pan: -21, reverb: 60,
+    grows: {type: "CLOUD", low: 10, high: 28},
   },
   lead: {
-    sound: "Glass pad", player: "SINGER",
-    line: [[0, 3, 1], [3, 2, 1], [4, 3, 1], [8, 2, 1], [9, 2, 6]],
-    level: -25, pan: 12, echo: 58, reverb: 60,
+    sound: "Glass pad", player: "SINGER", level: -2, pan: 12, echo: 58, reverb: 60,
   },
-  texture: {sound: none, level: none},
+  bassline: {style: "romantic"},
+  comping: {style: "minimal"},
+  melody: {style: "soft piano"},
 }

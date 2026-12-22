@@ -119,16 +119,16 @@ function buildCatalog(sources) {
     tone: 'violet',
   });
 
-  // 0b. Built-in STELLATE RACK — Scrollable Eurorack Studio
+  // 0b. Built-in The Eurorack builder
   const eurorackEntry = {
     uid: 'sys:eurorack',
     cat: 'studios',
     kind: 'eurorack',
     id: 'eurorack',
-    title: 'STELLATE RACK · EURORACK STUDIO',
+    title: 'EURORACK',
     badge: 'RACK',
-    sub: 'Scrollable semi-modular rack (DRUM-88, POLY-SUB 88, MONO-32, ACID BOX, BOOM BOX)',
-    about: 'Vertically scrollable Eurorack studio with distinct module colorways, live SVG patch cables, Tab rear-patchbay flip, polyrhythm Just-Intonation subharmonics, and Commit to Song.',
+    sub: 'Build a modular in a case of your own',
+    about: 'Choose a case, put modules in it, patch them with cords, and play it from a track. Fifty modules, and your own in SPL.',
     path: '',
     splCat: 'racks',
     tone: 'red',
@@ -527,7 +527,7 @@ function stopAll() {
   if (root.S88GenrePage) root.S88GenrePage.stop();
   if (root.S88StudioLabs && root.S88StudioLabs.stopAll) root.S88StudioLabs.stopAll();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
-  if (root.S88Eurorack && root.S88Eurorack.stopAll) root.S88Eurorack.stopAll();
+  if (root.S88RackStudio && root.S88RackStudio.stopAll) root.S88RackStudio.stopAll();
   if (root.S88MachineFrame) root.S88MachineFrame.close();
   if (root.S88SysPreviews && root.S88SysPreviews.stopAudition) root.S88SysPreviews.stopAudition();
 }

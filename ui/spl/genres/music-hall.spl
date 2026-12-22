@@ -11,20 +11,17 @@ let genre = {
   form: {even: true},
   dials: {answers: 25, claps: 0, pauses: 15, hurries: 10, slows: 20, accents: 20},
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 13},
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[5, 3, 1], [12, 4, 1], [13, 6, 1]],
-    level: 16, reverb: 13,
-  },
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1, reverb: 13},
   chords: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
-    line: [[2, 3, 1], [6, 5, 1], [10, 7, 1], [14, 2, 1]],
-    level: -4, pan: -8, reverb: 21, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", pan: -8, reverb: 21,
+    grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[3, 6, 1], [4, 1, 1], [6, 3, 2], [9, 6, 1]],
-    phrases: "pairs", sings: "BELT", level: -15, pan: 17, reverb: 26,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "BELT", level: -1,
+    pan: 17, reverb: 26,
   },
+  bassline: {style: "oompah"},
+  comping: {style: "stride"},
+  melody: {style: "music hall"},
   style: {sound: "vintage", mix: "SHOW TUNE", glue: 2},
 }

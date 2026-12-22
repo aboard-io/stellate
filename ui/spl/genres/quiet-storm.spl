@@ -15,16 +15,13 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
     then: [{kick: [0, 7, 10]}],
-    kit: "Brush kit, sampled", level: 10, reverb: 26,
+    kit: "Brush kit, sampled", level: 1, reverb: 26,
   },
-  bass: {
-    line: [[0, 1, 6], [6, 5, 2], [10, 8, 2], [12, 7, 2], [14, 5, 1], [16, 1, 6], [22, 5, 2], [26, 3, 2], [28, 4, 2], [30, 5, 1]],
-    level: 30, reverb: 0,
-  },
-  chords: {sound: "Gospel organ, sampled", line: [[10, 5, 2]], level: -12, pan: -3},
-  lead: {
-    line: [[7, 2, 1], [8, 2, 1]],
-    sings: "SMOOTH", level: -19, pan: 3, reverb: 53,
-  },
+  bass: {level: 2, reverb: 0},
+  chords: {sound: "Gospel organ, sampled", pan: -3},
+  lead: {sings: "SMOOTH", pan: 3, reverb: 53},
+  bassline: {style: "smooth soul"},
+  comping: {style: "smooth keys"},
+  melody: {style: "soul", notes: [3, 7], offbeat: 40, held: 92, rests: 42},
   style: {mix: "R&B"},
 }

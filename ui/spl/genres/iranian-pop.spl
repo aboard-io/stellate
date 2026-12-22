@@ -1,6 +1,6 @@
 # IRANIAN POP
 let genre = {
-  name: "IRANIAN POP", group: "PERSIAN", year: 1974, place: "Tehran", tempo: 100,
+  name: "IRANIAN POP", group: "PERSIAN", year: 1974, place: "Tehran", tempo: 112, meter: "6/8",
   feel: {swing: 52, loose: true},
   key: "D", scale: "harmonic minor", tune_scale: "minor",
   harmony: {
@@ -9,28 +9,32 @@ let genre = {
   },
   dials: {trills: 15, slides: 15, unison: 15, claps: 15, lilt: 15, swells: 15},
   drums: {
-    kick: [0, 6, 8],
-    snare: [4, 12],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    rim: [2, 3, 5, 7, 10, 11, 13, 15],
-    level: 2, reverb: 17, effect: {type: "warm", amount: 30, mix: 60},
+    kick: [{at: 0, hard: true}, 6],
+    snare: [6],
+    hat: [0, 2, 4, 6, 8, 10],
+    rim: [2, 3, 4, 8, 9, 10],
+    reverb: 17, effect: {type: "warm", amount: 30, mix: 60},
   },
+  beat: {style: "hand drums"},
   bass: {
-    player: "UPRIGHT",
-    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 1, 1], [11, 1, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 4, 1], [27, 3, 1], [30, 2, 1]],
-    level: 27, reverb: 3, effect: {type: "warm", amount: 35, mix: 60},
+    player: "UPRIGHT", level: 2, reverb: 3, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[0, 1, 1], [4, 3, 1], [6, 5, 1], [12, 4, 1]],
-    level: -22, pan: -21, chorus: 40, echo: 15, reverb: 26,
-    moves: {shape: "tremolo", depth: 18, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
+    sound: "String section, sampled", player: "STRINGS", level: -2, pan: -21, chorus: 40,
+    echo: 15, reverb: 26, moves: {shape: "tremolo", depth: 18, every: "1/8"},
+    grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 3, 1], [1, 3, 1], [4, 5, 1], [6, 2, 1], [7, 6, 1], [9, 1, 1], [12, 2, 1], [14, 1, 1]],
-    phrases: "hold", sings: "MAQAM", level: -19, pan: 16, chorus: 20, echo: 15, reverb: 30,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "MAQAM", level: -2,
+    pan: 16, chorus: 20, echo: 15, reverb: 30, moves: {shape: "vibrato", depth: 1},
   },
+  bassline: {style: "pop bass"},
+  comping: {style: "arab strings"},
+  melody: {
+    style: "film song", triplets: 26, held: 80, leaps: 8, repeats: 32,
+    figures: [[1, -1, 1, -1], [1, -1, -1]], chorus: {higher: 3, new: 1},
+  },
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
+  counter: {sound: "String section, sampled", plays: "answers", level: 0},
   style: {sound: "world", mix: "PERSIAN"},
 }

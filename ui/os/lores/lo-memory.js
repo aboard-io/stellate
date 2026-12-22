@@ -1,34 +1,32 @@
-// STELLATE 88: LO-RES MEMORY (docs/STELLATE88.md section 45; HI-RES's MEMORY). The ROM, the RAM and the disk as they
-// fill, the EXPANDED card in its slot (a tap puts it in or takes it out), the ROM cards, and what the song holds that
-// would not fit without the card. CPU and SYSTEM, HI-RES's two other views: the audio thread's load, its parts and
+// STELLATE 88: LO-RES MEMORY (docs/STELLATE88.md section 45; HI-RES's MEMORY). The ROM and the RAM as they fill, the ROM
+// cards, and what did not fit. CPU and SYSTEM, HI-RES's two other views: the audio thread's load, its parts and
 // tracks; the machine as it runs, a line each, and what it comes to.
 (function () {
 'use strict';
 const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, LO = /** @type {S88LoRes} */ (V.lo), A = window.S88App;
 const B = (/** @type {number | undefined} */ n) => M.bytesText(n || 0);
-LO.add({ key: 'memory', name: 'MEMORY', icon: 'mMEMORY', tab: 'more', hi: 'memory', tip: 'The ROM, the RAM and the card\'s disk as they fill',
-  views: [{ key: 'mem', name: 'MEMORY', covers: ['machine.expanded', 'machine.gm', 'machine.archive'] }, { key: 'cpu', name: 'CPU', covers: [] }, { key: 'sys', name: 'SYSTEM', covers: [] }],
+LO.add({ key: 'memory', name: 'MEMORY', icon: 'mMEMORY', tab: 'more', hi: 'memory', tip: 'The ROM and the RAM as they fill',
+  views: [{ key: 'mem', name: 'MEMORY', covers: ['machine.gm', 'machine.archive'] }, { key: 'cpu', name: 'CPU', covers: [] }, { key: 'sys', name: 'SYSTEM', covers: [] }],
   draw(r, p) {
     const v = LO.viewOf('memory');
     if (v === 'cpu' || v === 'sys') { A.memPoll(); const b = LO.header(r, p); LO.form('lo.' + v, b, v === 'cpu' ? cpuRows() : sysRows()); return; }
-    const b = LO.header(r, p), R = V.budgetRaw(), ex = !!(M.song && M.song.machine && M.song.machine.expanded), gm = !!(M.song && M.song.machine && M.song.machine.gm), ar = !!(M.song && M.song.machine && M.song.machine.archive);
-    /** @type {(st: 'rom' | 'ram' | 'disk') => LoRow} */
+    const b = LO.header(r, p), R = V.budgetRaw(), gm = !!(M.song && M.song.machine && M.song.machine.gm), ar = !!(M.song && M.song.machine && M.song.machine.archive);
+    /** @type {(st: 'rom' | 'ram') => LoRow} */
     const store = st => ({ h: 16, draw: (x, y, w, h) => {
-      const size = R[st] || 0, used = R[/** @type {'romUsed' | 'ramUsed' | 'diskUsed'} */ (st + 'Used')] || 0;
+      const size = R[st] || 0, used = R[/** @type {'romUsed' | 'ramUsed'} */ (st + 'Used')] || 0;
       G.well(x, y, w, h, 'well');
       if (size) G.fill(x + 1, y + 1, Math.round((w - 2) * Math.min(1, used / size)), h - 2, used / size > 0.95 ? 'amber' : st === 'rom' ? 'g5' : 'select');
       K.elide('lo.mem.' + st, x + 4, y + h / 2, w - 8, st.toUpperCase() + ' ' + (size ? B(used) + ' / ' + B(size) : 'NONE'), size && used / size > 0.95 ? 'ink' : 'wellText', 'small'); // (a full one is amber: its words dark on it)
     } });
-    const unl = R.unloaded || [], without = V.memWithout ? V.memWithout(R) : [];
+    const unl = R.unloaded || [];
     LO.form('lo.mem', b, [
-      store('rom'), store('ram'), store('disk'),
-      { row: [{ btn: { cmd: 'machine.expanded', label: ex ? 'EXPANDED: IN' : 'EXPANDED: OUT', icon: null, on: ex, col: 'select' } }] },
+      store('rom'), store('ram'),
       { row: [{ btn: { cmd: 'machine.gm', label: gm ? 'THE GM CARD: IN' : 'THE GM CARD: OUT', icon: null, on: gm, col: 'select' } }] },
       { row: [{ btn: { cmd: 'machine.archive', label: ar ? 'THE ARCHIVE CARD: IN' : 'THE ARCHIVE CARD: OUT', icon: null, on: ar, col: 'select' } }] },
       { head: 'ROM CARDS' },
       ...(R.cards || []).map(c => ({ text: c.name + ' ' + B(c.bytes) + (c.used ? ' · PLAYING' : ''), col: c.used ? 'white' : 'g5' })),
-      { head: ex ? (without.length ? 'WITHOUT THE CARD' : 'FITS WITHOUT THE CARD') : (unl.length ? 'NOT LOADED' : 'IT ALL FITS') },
-      ...(ex ? without : unl.map(u => u.name + ' ' + B(u.bytes))).slice(0, 8).map((/** @type {string} */ t) => ({ text: t, col: 'amber' })),
+      { head: unl.length ? 'NOT LOADED' : 'IT ALL FITS' },
+      ...unl.map(u => u.name + ' ' + B(u.bytes)).slice(0, 8).map((/** @type {string} */ t) => ({ text: t, col: 'amber' })),
     ]);
   } });
 const MP = A.memoryParts;
@@ -51,7 +49,7 @@ function cpuRows() {
   return rows;
 }
 function sysRows() {
-  const R = V.budgetRaw(), ex = !!(M.song && M.song.machine && M.song.machine.expanded), { lines, verdict } = A.memSystem(R, ex, V.perf && V.perf.last), rows = /** @type {LoRow[]} */ ([{ head: 'WHAT IT COMES TO' }]);
+  const R = V.budgetRaw(), { lines, verdict } = A.memSystem(R, V.perf && V.perf.last), rows = /** @type {LoRow[]} */ ([{ head: 'WHAT IT COMES TO' }]);
   verdict.forEach(([t, c]) => rows.push({ text: t, col: c === 'wellText' ? 'ink' : c })); // (a form wraps its words)
   rows.push({ head: 'THE MACHINE AS IT RUNS' });
   lines.forEach(([k, v]) => { rows.push({ text: k, col: 'g5' }); rows.push({ text: v }); });

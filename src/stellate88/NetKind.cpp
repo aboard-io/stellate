@@ -101,6 +101,7 @@ void Registry::provision(Song& s, double sr) {
                 auto u = std::make_shared<Use>();
                 u->pool = pool; u->num = c.num; u->text = o.net; u->level = o.level / 100;
                 u->knob[0] = o.pos / 127; u->knob[1] = o.posY / 127; u->knob[2] = o.posZ / 127;
+                for (int i = 0; i < 12; ++i) u->knob[3 + i] = p.rack[i] / 100;
                 o.netUse = u; uses.push_back(u);
                 ++here[pool.get()];
                 Want& w = want[pool.get()]; w.tracks.resize(size_t(numTracks)); w.tracks[size_t(t)] = true;
@@ -143,7 +144,7 @@ void TrackNets::before(const List& l, int t, uint64_t now, int n, const unit::So
         if (was == nullptr || is == nullptr) { a.pool = p; a.next = nullptr; continue; }
         if (a.next != p) { was->run.leave(*p->prog); a.next = p; continue; }
         if (!was->run.ready()) continue;
-        Context c; c.num = u->num.get(); c.now = now; c.n = n; c.song = song; std::copy(u->knob, u->knob + 3, c.knob);
+        Context c; c.num = u->num.get(); c.now = now; c.n = n; c.song = song; std::copy(u->knob, u->knob + 15, c.knob);
         is->take(*was, c);
         a.pool = p; a.next = nullptr;
     }
@@ -156,7 +157,7 @@ bool TrackNets::after(const List& l, int t, uint64_t now, int n, const unit::Son
         if (p == nullptr || !(p == u.pool.get() || u.knows(p))) continue;
         Shared* s = p->sharedOf(t); if (s == nullptr || !(s->sounding() || at[i].next)) continue;
         p->used.store(now, std::memory_order_relaxed);
-        Context c; c.num = u.num.get(); c.now = now; c.n = n; c.song = song; c.held = true; std::copy(u.knob, u.knob + 3, c.knob);
+        Context c; c.num = u.num.get(); c.now = now; c.n = n; c.song = song; c.held = true; std::copy(u.knob, u.knob + 15, c.knob);
         float a[lag] = {}, b[lag] = {};
         s->render(c, a, b, n);
         for (int k = 0; k < n; ++k) { L[k] += a[k] * gain * u.level; R[k] += b[k] * gain * u.level; }
@@ -180,6 +181,8 @@ graph::Context told(const St& S, const Ctl& c, const graph::Use& u) {
     graph::Context k; k.num = u.num.get(); k.expr = &S.x; k.hz = c.hz; k.key = c.note; k.vel = clip(c.vel, 0, 1); k.held = c.held; k.now = c.now; k.n = c.n > 0 ? c.n : 16;
     k.song = { c.beat, c.bpm / 60 / c.sr, c.bpm, c.running };
     k.knob[0] = c.pos; k.knob[1] = c.posY; k.knob[2] = c.posZ;
+    for (int i = 0; i < 12; ++i) k.knob[3 + i] = c.rack ? clip(c.rack[i] / 100, 0, 1) : .5f;
+    k.track = c.n > 0 ? c.side : nullptr;
     return k;
 }
 unit::NoteOn noteOf(const Ctl& c, bool slur) { unit::NoteOn n; n.hz = c.hz; n.key = c.note; n.vel = clip(c.vel, 0, 1); n.seed = c.seed; n.slur = slur; return n; }

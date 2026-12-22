@@ -126,7 +126,8 @@ const editGraph = (c, fn) => {
   return [O.set(['micro', i], e)].concat(toolOfProg(p) === 'VOICE' ? reprint(c.s, i, e) : []);
 };
 // the edits a script made to a voice, while they were held, into the song
-const HELD = /^design\.(add|removeNode|move|wire|unwire|knob|setting|param|formula|look)$/;
+const K88 = () => window.S88RackCase, X88 = () => window.S88RackMatrix, NO_LINES = 'This rack has no matrix';
+const HELD = /^design\.(add|removeNode|move|wire|unwire|knob|setting|param|formula|look|matrix|side|slider|link|case|place|own|dial)$/;
 A.designHold = on => { if (!on) A.designFlush(); holding = on; };
 /** @param {string} [id] the command about to run: a graph edit leaves them held */
 A.designFlush = id => {
@@ -150,7 +151,7 @@ const reprint = (/** @type {Song} */ s, /** @type {number} */ i, /** @type {Micr
   return ops;
 };
 const nodeOf = (/** @type {MicroGraph | null} */ g, /** @type {string} */ id) => g ? g.nodes.find(n => n.id === id) || null : null;
-const NODE_ID = /^[A-Za-z0-9_.]{1,24}$/;
+const NODE_ID = /^[A-Za-z0-9_.]{1,40}$/;
 const newId = R88.newId;
 
 /** @param {CommandCtx} c @param {CommandArgs} a */
@@ -198,9 +199,7 @@ A.designPatchIssue=(parsed,hints)=>{
 const FACTORY = A.DESIGN_FACTORY = /** @type {S88AppApi['DESIGN_FACTORY']} */ ([]);
 /** @param {string} name */
 function insertProgram(name) {
-  const revision=M.song.machine?.dsp;
-  const variant=revision==='C' || revision==='D' || revision===1 || revision===2 ? MC.REV_C?.[name] : undefined;
-  return variant || MC.PORTED?.[name];
+  return MC.PORTED?.[name];
 }
 // Factory effects open as editable SPL. Other inserts open as native
 // blocks wired to the insert's own control ranges and defaults.
@@ -584,7 +583,7 @@ C.defs('design', [
   // (THE RACKS, roadmap 6: a module's node, added by its SPL function, says so. id: the node's own name, where the script
   // wants to cable it without reading the song; mod: the module it belongs to; ins, outs: its sockets that are jacks on
   // the faceplate, {hz: "FM", depth: "LEVEL"} (a socket and its name); knobs: its settings that are knobs there, the same way)
-  { id: 'design.add', args: { type: 'str', x: 'int?', y: 'int?', id: 'str?', mod: 'str?', ins: 'obj|str?', outs: 'obj|str?', knobs: 'obj|str?', face: 'str?', row: 'int?' }, label: 'ADD NODE', icon: 'plus',
+  { id: 'design.add', args: { type: 'str', x: 'int?', y: 'int?', id: 'str?', mod: 'str?', ins: 'obj|str?', outs: 'obj|str?', knobs: 'obj|str?', face: 'str?', row: 'int?', unit: 'str?', port: 'str?', config: 'obj?' }, label: 'ADD NODE', icon: 'plus',
     when: (c, a) => okPatch(c) && Object.hasOwn(NT(c),a.type) && a.type !== 'IN' && a.type !== 'OUT' && a.type !== 'MAKE' && (a.id == null || (NODE_ID.test(String(a.id)) && !nodeOf(patchOf(c), String(a.id)))),
     whyNot: (c, a) => !okProg(c) ? 'No design' : !okPatch(c) ? NO_PATCH : a.id != null && !NODE_ID.test(String(a.id)) ? 'Letters, digits, a dot' : a.id != null && NT(c)[a.type] ? a.id + ' exists' : 'No such node', tip: (c, a) => NT(c)[a.type] ? 'Add ' + a.type : 'Add node',
     gen: (c, r) => ({ type: nodeTypesOf()[rnd(r, nodeTypesOf().length)], x: 20 + rnd(r, 500), y: 20 + rnd(r, 300) }),
@@ -641,6 +640,27 @@ C.defs('design', [
   { id: 'design.unwire', args: { to: 'str', in: 'int' }, label: 'UNPLUG', icon: 'del', when: (c, a) => { const g = patchOf(c), t = nodeOf(g, a.to); return !!t && !!g && g.wires.some(w => w.to === a.to && (w.in === a.in || w.in === (NT(c)[t.type].ins[a.in] || [])[0])); },
     tip: 'Unplug', gen: (c, r) => { const g = patchOf(c); if (!g || !g.wires.length) return null; const w = g.wires[rnd(r, g.wires.length)], t = nodeOf(g, w.to); return t ? { to: w.to, in: typeof w.in === 'number' ? w.in : NT(c)[t.type].ins.findIndex(q => q[0] === w.in) } : null; },
     run: (c, a) => editGraph(c, g => R88.unwire(g, NT(c), a)) },
+  // (THE RACKS' matrix switches, os/core/rack-matrix.js) sliders that join a module's jacks to lines, in place of cords
+  { id: 'design.matrix', args: {}, label: 'MATRIX', noIcon: 'script declaration', tip: 'Give the rack its matrix lines', when: okPatch, whyNot: NO_PATCH, gen: () => ({}), run: c => editGraph(c, g => X88().start(g)) },
+  { id: 'design.side', args: { id: 'str', dir: 'str', port: 'int', side: 'str' }, label: 'SLIDER SIDE', noIcon: 'script declaration', tip: 'Where a jack has its slider: above, below or both', when: okNode,
+    gen: () => null, run: (c, a) => editGraph(c, g => { X88().side(g, a); }) },
+  { id: 'design.slider', args: { id: 'str', dir: 'str', port: 'int', side: 'str', line: 'int' }, label: 'SLIDER', icon: 'link', tip: 'Move a slider to a line: 1 to 10, 0 off', when: (c, a) => okNode(c, a) && !!patchOf(c)?.matrix, whyNot: NO_LINES,
+    gen: () => null, run: (c, a) => editGraph(c, g => { X88().slider(g, a); }) },
+  { id: 'design.link', args: { row: 'int', side: 'str', line: 'int', on: 'bool?' }, label: 'LINK LINES', icon: 'link', tip: 'Join a line to the same one in the cabinet below', when: c => okPatch(c) && !!patchOf(c)?.matrix, whyNot: NO_LINES,
+    gen: () => null, run: (c, a) => editGraph(c, g => { X88().link(g, a); }) },
+  // (A EURORACK CASE, os/core/rack-case.js) its size, where a module stands and what it takes, a module's own source
+  { id: 'design.case', args: { rows: 'int?', hp: 'int?', depth: 'int?', plus: 'int?', minus: 'int?', five: 'int?' }, label: 'CASE', noIcon: 'script declaration', tip: 'Give the rack a Eurorack case: rows, HP, depth and supply', when: okPatch, whyNot: NO_PATCH, gen: () => ({ rows: 2, hp: 84 }), run: (c, a) => editGraph(c, g => { K88().start(g, a); }) },
+  { id: 'design.place', args: { mod: 'str', row: 'int?', x: 'int?', depth: 'int?', plus: 'int?', minus: 'int?', five: 'int?', group: 'str?', plate: 'str?' }, label: 'PLACE', noIcon: 'script declaration', tip: 'Where a module stands in its case, and the depth and current it takes', when: okPatch, whyNot: NO_PATCH,
+    gen: () => null, run: (c, a) => editGraph(c, g => { K88().place(g, a); }) },
+  { id: 'design.own', args: { value: 'str' }, label: 'OWN MODULE', noIcon: 'script declaration', tip: 'Keep the script of a module of your own with the rack', when: c => okPatch(c) && !!patchOf(c)?.case, whyNot: 'This rack has no case', gen: () => null, run: (c, a) => editGraph(c, g => { K88().keep(g, a.value); }) },
+  { id: 'design.dial', args: { id: 'str', name: 'str', unit: 'str?', low: 'num?', high: 'num?', kind: 'str?', whole: 'bool?', curve: 'str?', size: 'str?', cap: 'str?' }, label: 'DIAL', noIcon: 'script declaration', tip: 'The unit and reach a knob of a module shows, its size and its cap', when: okNode,
+    gen: () => null, run: (c, a) => editGraph(c, g => { K88().setDial(g, a); }) },
+  // (A RACK AMONG THE MODELS, os/core/rack-net.js) a module that is one of the engine's models: its knobs and jacks are the unit's own
+  { id: 'design.model', args: { unit: 'str', mod: 'str', id: 'str', patch: 'int?', config: 'obj?', x: 'int?', y: 'int?', face: 'str?', row: 'int?' }, label: 'MODEL', noIcon: 'script declaration', tip: 'A module that is a model: a bow, a string, a whole patch', when: (c, a) => okPatch(c) && toolNow() === 'VOICE' && !!window.S88NetUnits.get(String(a.unit)), whyNot: c => okPatch(c) ? 'No such model, or this is no voice' : NO_PATCH, gen: () => null,
+    run: (c, a) => editGraph(c, g => { const why = window.S88RackNet.add(g, a); if (why) Host.say(why); }) },
+  // (A RACK AS A CUBE, os/core/rack-cube.js) the knobs and cords of each of its eight corners
+  { id: 'design.cube', args: { value: 'obj|str' }, label: 'CORNERS', noIcon: 'script declaration', tip: 'Eight patches of this rack, one a corner of a cube', when: okPatch, whyNot: NO_PATCH, gen: () => null,
+    run: (c, a) => editGraph(c, g => { window.S88RackCube.read(g, a.value); }) },
   // Display metadata lives beside the graph. Changing it never recompiles the signal or prints a table.
   { id: 'design.control', args: { k: 'int', start: 'int?', label: 'str', group: 'str?', scale: 'str?', low: 'num?', high: 'num?', unit: 'str?', tip: 'str?' },
     label: 'PANEL CONTROL', noIcon: 'script declaration', tip: 'Describe a knob on the playing surface',
@@ -792,7 +812,8 @@ A.rackScript = p => {
     if ((n.mod || '') !== mod) { mod = n.mod || ''; if (mod) out.push('', rem('---- ' + mod)); }
     if (n.type === 'IN' || n.type === 'OUT') out.push('design.move id=' + q(n.id) + ' x=' + (n.x || 0) + ' y=' + (n.y || 0));
     else if (n.type === 'BLOCK') { out.push(rem('(the block ' + (n.block ? n.block.name : '') + ': one of your own, added from ADD A NODE)')); continue; }
-    else out.push('design.add type=' + q(n.type) + ' id=' + q(n.id) + ' x=' + (n.x || 0) + ' y=' + (n.y || 0) + (n.mod ? ' mod=' + q(n.mod) : '') + (n.jin ? ' ins=' + face(n.jin) : '') + (n.jout ? ' outs=' + face(n.jout) : '') + (n.knobs ? ' knobs=' + face(n.knobs) : '') + (n.face ? ' face=' + q(n.face) : '') + (n.row ? ' row=' + n.row : ''));
+    else out.push('design.add type=' + q(n.type) + ' id=' + q(n.id) + ' x=' + (n.x || 0) + ' y=' + (n.y || 0) + (n.mod ? ' mod=' + q(n.mod) : '') + (n.jin ? ' ins=' + face(n.jin) : '') + (n.jout ? ' outs=' + face(n.jout) : '') + (n.knobs ? ' knobs=' + face(n.knobs) : '') + (/** @type {any} */ (n).unit ? ' unit=' + q(/** @type {any} */ (n).unit) : '') + (/** @type {any} */ (n).port ? ' port=' + q(/** @type {any} */ (n).port) : '') + (/** @type {any} */ (n).config ? ' config=' + window.S88SongSpl.value(/** @type {any} */ (n).config, 0) : '') + (n.face ? ' face=' + q(n.face) : '') + (n.row ? ' row=' + n.row : ''));
+    for (const [k, d] of Object.entries(/** @type {any} */ (n).dial || {})) out.push('design.dial id=' + q(n.id) + ' name=' + q(k) + (/** @type {any} */ (d).high == null ? '' : ' unit=' + q(/** @type {any} */ (d).unit) + ' low=' + /** @type {any} */ (d).low + ' high=' + /** @type {any} */ (d).high) + ['size', 'cap'].map(z => (/** @type {any} */ (d)[z] ? ' ' + z + '=' + q(/** @type {any} */ (d)[z]) : '')).join('') + (/** @type {any} */ (d).kind ? ' kind=' + q(/** @type {any} */ (d).kind) : '') + (/** @type {any} */ (d).curve ? ' curve=' + q(/** @type {any} */ (d).curve) : '') + (/** @type {any} */ (d).whole ? ' whole=true' : ''));
     if (n.type === 'EXPR' && n.f) out.push('design.formula id=' + q(n.id) + ' value=' + q(n.f));
     for (const d of T.params || []) if (n.p && n.p[d[0]] != null) out.push('design.param id=' + q(n.id) + ' name=' + q(d[0]) + ' value=' + num(n.p[d[0]]));
   }
@@ -806,8 +827,8 @@ A.rackScript = p => {
     const s = said.get(b.id + ':' + ii);
     lines.push([!!s, 'design.wire from=' + q(a.id) + ' out=' + oi + ' to=' + q(b.id) + ' in=' + ii + (s ? '   ' + rem(s) : '')]);
   }
-  // (behind the faceplates first, then the cables you see)
-  return out.concat(lines.filter(l => !l[0]).map(l => l[1]), lines.filter(l => l[0]).map(l => l[1])).join('\n') + '\n';
+  // (behind the faceplates first, then the cables you see, then the matrix)
+  return out.concat(lines.filter(l => !l[0]).map(l => l[1]), lines.filter(l => l[0]).map(l => l[1]), X88().script(g), K88().script(g), g.cube ? ['let corners = ' + window.S88SongSpl.value(g.cube, 14), 'design.cube value=corners'] : []).join('\n') + '\n';
 };
 /** a design as the SPL that makes it: one made by a block (a `mangle`, an `effect`) as that block was written, its
  * comments too (p.spl, kept until the design is edited); else a mangle as its block of formulas (spec 55), any other as its commands */

@@ -7,26 +7,22 @@ let genre = {
     chorus: [[1, 5, 1, 5, 2, 5, 1, 1], [1, {chord: 1, as: "7"}, 4, 4, 1, 5, 1, 1]],
   },
   dials: {
-    trills: 15, graces: 15, turns: 10, answers: none, broken: 15, strum: none, pushes: 20,
-    claps: none, cross: none,
+    trills: 15, graces: 15, turns: 10, answers: none, broken: 15, pushes: 20, claps: none,
+    cross: none, accents: none,
   },
   drums: {
     kick: [0, 3, 6, 8, 11, 14],
     rim: [2, 4, 7, 10, 12, 15],
-    level: -3,
+    level: 0,
   },
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2], [16, 1, 2], [20, 5, 2], [24, 3, 2], [28, 2, 2]],
-    level: 12,
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT"},
+  chords: {amp: none, level: -3, pan: -4, reverb: 13},
+  lead: {sound: "Flute, sampled", player: "FLUTE", level: -3, pan: 9, reverb: 31},
+  comping: {style: "tango"},
+  melody: {
+    style: "danza", notes: [6, 11],
+    rhythms: [[0, 1, 3, 4, 6, 8, 10, 12], [0, 2, 3, 5, 6, 8, 9, 11, 12], [2, 3, 4, 6, 8, 10, 12, 14]],
+    offbeat: 56, leaps: 42, chromatic: 18,
   },
-  chords: {
-    line: [[2, 1, 1], [6, 3, 1], [10, 1, 1], [14, 1, 1]],
-    amp: none, level: -34, pan: -4, reverb: 13,
-  },
-  lead: {
-    sound: "Flute, sampled", player: "FLUTE",
-    line: [[0, 1, 1], [4, 2, 1], [6, 3, 1], [10, 3, 2], [12, 3, 1], [14, 3, 1], [15, 2, 1]],
-    level: -30, pan: 9, reverb: 31,
-  },
+  counter: {sound: "Clarinet, sampled", plays: "thirds", level: -3},
 }

@@ -1,0 +1,228 @@
+// STELLATE 88: A EURORACK CASE ON THE RACK PAGE (docs/EURORACK.md). What ui/rack-studio.js shows for a rack that has a
+// case: its rows to scale at so many HP, what each holds of its width, depth and current, a drawer of modules with their
+// panels drawn, a module dragged into its place, the case's size, a module of your own written in SPL, and the rack saved
+// or passed on as SPL. What a case is, and what may stand in it, is ui/os/core/rack-case.js. Defines window.S88CasePage.
+(function (root) {
+'use strict';
+const K = () => root.S88RackCase, R = () => root.S88Racks, H = () => root.S88Hosts, MC = () => root.S88Micro;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+/** the page's hooks, from ui/rack-studio.js: { state, rackNow, edit, addModule, panelHtml, say, lib, draw, song, mountRack, scale } */
+let P = null;
+const C = { open: '', q: '', group: '', shown: new Map(), watch: null, src: '', wrote: null, name: '', spl: '', scope: 0 };
+
+const GROUPS = ['VOICE', 'SOURCE', 'FILTER', 'SHAPE', 'CONTROL', 'SEQUENCE', 'RANDOM', 'MODEL', 'UTILITY', 'YOURS', 'CABINET', 'MATRIX', 'WEST'];
+const NAMES = { VOICE: 'Voices', SOURCE: 'Oscillators', FILTER: 'Filters', SHAPE: 'Shapers', CONTROL: 'Control', SEQUENCE: 'Sequence', RANDOM: 'Random', MODEL: 'Models', UTILITY: 'Utility', YOURS: 'Yours', CABINET: 'Cabinet', MATRIX: 'Matrix', WEST: 'West' };
+const PLATES = { VOICE: '#25211d', SOURCE: '#d9dce2', FILTER: '#22304a', SHAPE: '#b8432f', CONTROL: '#e8e2d2', SEQUENCE: '#1d2126', RANDOM: '#5a4a78', MODEL: '#8a5a33', UTILITY: '#9aa0a8', YOURS: '#1f5c4a' };
+const groupOf = d => d.group && GROUPS.includes(d.group) ? d.group : d.lib === 'own' ? 'YOURS' : /^cabinet/.test(d.lib) ? 'CABINET' : /^matrix/.test(d.lib) ? 'MATRIX' : /^west/.test(d.lib) ? 'WEST' : 'UTILITY';
+const titleOf = d => d.title.replace(/^(EURO|CABINET|MATRIX|WEST(?= \d{3} )) /, '');
+/** every module there is: the catalogue's, and this case's own */
+const defs = g => (P.state.data.modules || []).filter(d => d.lib !== 'east').concat([...new Set(Object.values((g && g.case && g.case.own) || {}))].flatMap(src => K().own(src).defs));
+const keyOf = d => d.lib + '/' + d.fn + '/' + d.title + (d.src ? '/' + d.src.length + d.src.slice(-60) : '');
+
+/** ink that reads on a plate, and the look of a module that wears its own */
+const luma = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+function look(base, place) {
+  const plate = (place && place.plate) || PLATES[place && place.group] || '#141518', light = luma(plate) > 0.2;
+  return { ...base, style: light ? 'west' : 'east', plate, head: plate, ink: light ? '#101114' : '#f4f1ea', out: plate, outInk: light ? '#101114' : '#f4f1ea', ring: light ? '#6a6d74' : '#b9bcc2', cap: '#e4e6ea', skirt: '#1a1a1a' };
+}
+
+// ======================================================================= the case
+const METERS = [['hp', 'HP', ''], ['depth', 'Depth', ' mm'], ['plus', '+12 V', ' mA'], ['minus', '−12 V', ' mA'], ['five', '+5 V', ' mA']];
+function meters(u, c, r) {
+  if (r >= c.rows) return `<div class="rc-use is-over"><b>No room in the case</b></div>`;
+  return `<div class="rc-use" data-rc-use="${r}">${METERS.filter(([k]) => k !== 'five' || u.five).map(([k, name, unit]) => `<span class="${u.over.includes(k) ? 'is-over' : ''}">${name} <b>${u[k]}</b> of ${c[k]}${unit}<i><u style="width:${clamp(100 * u[k] / c[k], 0, 100).toFixed(0)}%"></u></i></span>`).join('')}</div>`;
+}
+/** the rows, each module at its HP @param {any} g @param {any} rack */
+function rails(g, rack) {
+  const at = K().places(g), use = K().usage(g), c = g.case, HP = K().HP, w = Math.round(c.hp * HP), base = R().lookOf(g, 'east');
+  return at.rows.map((list, r) => `<div class="rk-rail rc-rail${r >= c.rows ? ' is-out' : ''}" data-rk-row="${r}" style="width:${w}px">${list.map(p => { const m = rack.modules.find(q => q.name === p.name); return m ? `<div class="rc-at" style="left:${(p.x * HP).toFixed(2)}px">${P.panelHtml(m, look(base, p), g)}</div>` : ''; }).join('')}</div>${meters(use[r], c, r)}`).join('');
+}
+
+// ======================================================================= the drawer
+function drawer(g) {
+  if (C.open === 'case') return caseHtml(g); if (C.open === 'write') return writeHtml(); if (C.open === 'spl') return P.state.only ? '' : splHtml(); if (C.open !== 'modules') return '';
+  const have = new Set(defs(g).map(groupOf));
+  return `<aside class="rc-drawer" aria-label="Modules"><div class="rc-find"><input type="search" data-rc-q placeholder="Find a module" aria-label="Find a module" value="${esc(C.q)}"><button type="button" data-rc-act="write">New</button></div>
+    <div class="rc-groups">${['', ...GROUPS.filter(k => have.has(k))].map(k => `<button type="button" data-rc-group="${k}" aria-pressed="${C.group === k}">${k ? NAMES[k] : 'All'}</button>`).join('')}</div><div class="rc-list">${cards(g)}</div></aside>`;
+}
+function cards(g) {
+  const named = d => (words.length && words.every(w => titleOf(d).toLowerCase().includes(w)) ? 0 : 1); // (a module of that name before one that only mentions it)
+  const words = C.q.toLowerCase().split(/\s+/).filter(Boolean), list = defs(g).map((d, i) => ({ d, i })).filter(({ d }) => (!C.group || groupOf(d) === C.group) && words.every(w => (titleOf(d) + ' ' + d.about + ' ' + (NAMES[groupOf(d)] || '')).toLowerCase().includes(w)))
+    .sort((a, b) => named(a.d) - named(b.d) || GROUPS.indexOf(groupOf(a.d)) - GROUPS.indexOf(groupOf(b.d)));
+  return list.map(({ d, i }) => `<button type="button" class="rc-card" data-rc-def="${i}" title="${esc(d.about)}"><b>${esc(titleOf(d))}</b><span class="rc-facts"></span><span class="rc-pic"></span><small>${esc(d.about.split('. ')[0].replace(/\.$/, ''))}</small></button>`).join('') || '<p class="rc-none">No module has that in its name</p>';
+}
+/** a module's panel and what it takes, made once by its own function in a case of its own */
+function shown(d) {
+  const key = keyOf(d); if (!C.shown.has(key)) C.shown.set(key, (async () => {
+    const g0 = { nodes: [{ id: 'in', type: 'IN', x: 0, y: 0, p: {} }, { id: 'out', type: 'OUT', x: 0, y: 0, p: {} }], wires: [], looks: [] }; K().start(g0, { rows: 1, hp: 208 });
+    const r = await R().addModule(g0, d, 0, P.lib); if (!r.ok) return { error: r.error };
+    const p = K().places(r.graph).list.find(q => q.name === r.name); return { graph: r.graph, name: r.name, place: p, hp: p.hp };
+  })().catch(e => ({ error: String(e && e.message || e) }))); return C.shown.get(key);
+}
+function picture(x) {
+  const was = P.state.types, sel = P.state.sel; P.state.types = new Map(x.graph.nodes.map(n => [n.id, n.type])); P.state.sel = '';
+  try { return P.panelHtml(K().faces(x.graph).modules.find(m => m.name === x.name), look(R().lookOf(x.graph, 'east'), x.place), x.graph).replace(/<button /g, '<span ').replace(/<\/button>/g, '</span>').replace(/ (tabindex|data-rk-[a-z]+|role|aria-[a-z]+|id)="[^"]*"/g, ''); } finally { P.state.types = was; P.state.sel = sel; }
+}
+const facts = p => `${p.hp} HP · ${p.depth} mm · ${p.plus} mA`;
+/** the cards on the screen get their panels as they come into it */
+function look1() {
+  if (C.watch) C.watch.disconnect(); C.watch = null; const el = P.state.el, list = el && el.querySelector('.rc-list'); if (!list) return; const now = P.rackNow(), all = defs(now && now.graph);
+  const fill = async b => { const d = all[Number(b.dataset.rcDef)], x = d && await shown(d); if (!x || !b.isConnected) return; const pic = b.querySelector('.rc-pic'); if (x.error) { pic.textContent = x.error; return; } b.querySelector('.rc-facts').textContent = facts(x.place); const w = x.hp * K().HP, s = Math.min(0.46, (b.clientWidth - 12) / w); pic.style.height = Math.round(K().H * s) + 'px'; pic.innerHTML = `<span class="rc-mini" aria-hidden="true" style="width:${w}px;transform:scale(${s.toFixed(3)})">${picture(x)}</span>`; };
+  C.watch = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { C.watch.unobserve(e.target); fill(e.target); } }), { root: list, rootMargin: '200px' });
+  list.querySelectorAll('.rc-card').forEach(b => C.watch.observe(b));
+}
+
+// ---- the case's size
+const FIELDS = [['rows', 'Rows', ''], ['hp', 'Width', 'HP'], ['depth', 'Depth', 'mm'], ['plus', '+12 V', 'mA'], ['minus', '−12 V', 'mA'], ['five', '+5 V', 'mA']];
+function caseHtml(g) {
+  const c = g.case, is = q => FIELDS.every(([k]) => q[k] === c[k]);
+  return `<aside class="rc-drawer" aria-label="Case"><div class="rc-cases">${K().CASES.map((q, i) => `<button type="button" data-rc-case="${i}" aria-pressed="${is(q)}"><i style="width:${Math.round(q.hp / 1.6)}px;height:${q.rows * 13}px;--n:${q.rows}">${'<u></u>'.repeat(q.rows)}</i><b>${q.name}</b><small>${q.rows} × ${q.hp} HP, ${q.depth} mm</small></button>`).join('')}</div>
+    <div class="rc-fields">${FIELDS.map(([k, name, unit]) => { const [lo, hi] = K().SIZES[k]; return `<label>${name}<input type="number" min="${lo}" max="${hi}" value="${c[k]}" data-rc-size="${k}"><span>${unit}</span></label>`; }).join('')}</div></aside>`;
+}
+
+// ---- a module of your own
+const FIRST = `use "euro"
+
+# @module TWO TONE
+# A sine and a square an octave under it, balanced by BLEND.
+def twotone(r, name)
+  let m = unit(r, name, "SOURCE", 25, 40, 30, "#1f5c4a")
+  let hz = pitched(m, 1, 5)
+  let low = two(m, "low", "Cx", hz, pot(m, "sub", "UNDER", 0.5, "x", 0.125, 1))
+  let a = node(m, "a", "VCO", {}, {}, {})
+  let b = node(m, "b", "VCO", {}, {}, {})
+  wire(hz, a, 0)
+  wire(low, b, 0)
+  let x = node(m, "mix", "MIX", {}, {}, {x: "BLEND"})
+  dialed(x, "x", 0.4, "%", 0, 100)
+  design.wire from=a out=2 to=x in=0
+  design.wire from=b out=1 to=x in=1
+  let o = level(m, "out", x, "OUT", 0.8)
+  return {out: jack(o, 0)}
+end
+`;
+function writeHtml() {
+  return `<aside class="rc-drawer is-wide" aria-label="A module of your own"><div class="rc-find"><b>A module in SPL</b><button type="button" data-rc-act="modules">Back</button></div><textarea data-rc-src spellcheck="false" aria-label="The module's SPL">${esc(C.src || FIRST)}</textarea><div class="rc-made"><span class="rc-pic"></span><span class="rc-facts"></span></div><div class="rc-find"><button type="button" data-rc-act="put" ${C.wrote ? '' : 'disabled'}>Add to the case</button></div></aside>`;
+}
+/** the source as it stands: its first module's panel, drawn from what it declares */
+async function wrote() {
+  const el = P.state.el, t = el && el.querySelector('[data-rc-src]'); if (!t) return; C.src = t.value; C.wrote = null; const src = C.src, o = K().own(src), x = o.error ? { error: o.error } : await shown(o.defs[0]); if (C.src !== src) return;
+  const box = P.state.el.querySelector('.rc-made'); if (!box) return; const pic = box.querySelector('.rc-pic'), f = box.querySelector('.rc-facts'), put = P.state.el.querySelector('[data-rc-act="put"]');
+  if (x.error) { f.textContent = x.error; f.classList.add('is-bad'); put.disabled = true; return; }
+  f.classList.remove('is-bad'); f.textContent = facts(x.place); const w = x.hp * K().HP; pic.style.width = Math.round(w * 0.6) + 'px'; pic.style.height = Math.round(K().H * 0.6) + 'px'; pic.innerHTML = `<span class="rc-mini" aria-hidden="true" style="width:${w}px;transform:scale(0.6)">${picture(x)}</span>`; C.wrote = o.defs; put.disabled = false;
+}
+
+// ---- the whole rack as SPL, and by name
+function splHtml() {
+  const mine = H().saved().filter(p => p.id === 'rack');
+  return `<aside class="rc-drawer is-wide" aria-label="Save and share"><div class="rc-find"><input data-rc-name aria-label="Name" value="${esc(C.name || P.rackNow().entry.name)}"><button type="button" data-rc-act="save">Save</button></div>${mine.length ? `<div class="rc-saved">${mine.map((p, i) => `<button type="button" data-rc-load="${i}">${esc(p.name)}</button>`).join('')}</div>` : ''}<textarea data-rc-spl spellcheck="false" aria-label="This rack as SPL">${esc(C.spl)}</textarea><div class="rc-find"><button type="button" data-rc-act="copy">Copy</button><button type="button" data-rc-act="use">Use this SPL</button></div></aside>`;
+}
+
+// ======================================================================= where to begin: the patches and the empty cases
+function start(patches) {
+  return `<div class="rc-start"><h2>Patches</h2><div class="rc-begin">${patches.map(p => `<button type="button" data-rc-patch="${esc(p.id)}"><b>${esc(p.title)}</b><small>${esc(p.about)}</small></button>`).join('')}</div>
+    <h2>Empty cases</h2><div class="rc-begin">${K().CASES.map((q, i) => `<button type="button" data-rc-empty="${i}"><b>${q.name}</b><small>${q.rows} × ${q.hp} HP</small></button>`).join('')}</div></div>`;
+}
+
+// ======================================================================= scopes
+/** what goes into each SCOPE, drawn: the patch run by the core's own machine for as long as its TIME says, on the note held or the A below the middle */
+function scopes() {
+  const now = P.rackNow(), el = P.state.el; if (!now || !now.graph.case || !el) return;
+  for (const n of now.graph.nodes.filter(q => q.id.endsWith('.tap') && q.type === 'GAIN')) {
+    const mod = el.querySelector(`.rc-at [data-rk-module="${CSS.escape(n.mod)}"] .rk-body`); if (!mod) continue; let cv = mod.querySelector('canvas'); if (!cv) { cv = document.createElement('canvas'); cv.className = 'rc-scope'; mod.appendChild(cv); }
+    const w = cv.width = 100, h = cv.height = 180, x = cv.getContext('2d'); x.fillStyle = '#07130d'; x.fillRect(0, 0, w, h); x.strokeStyle = '#1d4a35'; x.beginPath(); x.moveTo(0, h / 2); x.lineTo(w, h / 2); x.stroke();
+    if (!now.graph.wires.some(q => q.to === n.id)) continue;
+    try {
+      const g = JSON.parse(JSON.stringify(now.graph)), out = g.nodes.find(q => q.type === 'OUT').id; g.wires = g.wires.filter(q => q.to !== out); R().wire(g, MC().NODES, { from: n.id, out: 0, to: out, in: 0 });
+      const e = R().entry(g, 'SCOPE'); if (!e.wave) continue; const tm = now.graph.nodes.find(q => q.id === n.id.replace(/tap$/, 'time')), ms = clamp(Number(tm && tm.p.v) || 20, 2, 1000), key = P.state.key || 57, hz = 440 * Math.pow(2, (key - 69) / 12), rate = 48000, bpm = P.song().bpm || 120, lead = Math.round(rate * 0.06), N = lead + Math.round(rate * ms / 1000), ph = new Float32Array(N); for (let i = 0; i < N; ++i) ph[i] = (i * hz / rate) % 1;
+      const m = MC().machine(e.wave, rate / hz, { note: key, running: true }), y = m.run(ph, ph, [0, 50, 50, 50], bpm, 0, bpm / 15 / rate).L; let from = lead; for (let i = 1; i < lead; ++i) if (y[i - 1] <= 0 && y[i] > 0) from = i;
+      const n2 = N - lead; x.strokeStyle = '#62f2a2'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i < n2; ++i) { const v = clamp(y[from + i] || 0, -1.2, 1.2); x[i ? 'lineTo' : 'moveTo'](i / n2 * w, h / 2 - v * h * 0.4); } x.stroke();
+    } catch (_) { /* a patch the core's machine does not run: the line stays flat */ }
+  }
+}
+
+// ======================================================================= the hands
+const spotAt = (e, hp, off = 0) => { const rail = [...P.state.el.querySelectorAll('.rc-rail')].find(r => { const b = r.getBoundingClientRect(); return e.clientY >= b.top - 20 && e.clientY <= b.bottom + 20 && e.clientX >= b.left - 60 && e.clientX <= b.right + 60; }); if (!rail) return null; const b = rail.getBoundingClientRect(), s = b.width / rail.offsetWidth, g = P.rackNow().graph; return { rail, row: Number(rail.dataset.rkRow), x: clamp(Math.round(((e.clientX - b.left) / s - off) / K().HP), 0, Math.max(0, g.case.hp - hp)), s }; };
+function mark(spot, hp) {
+  const box = P.state.el.querySelector('.rk-case'); if (!box) return; let m = box.querySelector('.rc-mark'); if (!spot) { if (m) m.remove(); return; }
+  if (!m || m.parentElement !== spot.rail) { if (m) m.remove(); m = document.createElement('div'); m.className = 'rc-mark'; spot.rail.appendChild(m); } m.style.left = spot.x * K().HP + 'px'; m.style.width = hp * K().HP + 'px'; m.dataset.x = spot.x;
+}
+/** a press that becomes a drag: MOVE at each step, DROP at its end, TAP when it never moved */
+function drag(ev, { move, drop, tap }) {
+  const at = { x: ev.clientX, y: ev.clientY }, id = ev.pointerId; let on = false;
+  const go = e => { if (e.pointerId !== id) return; if (!on && Math.hypot(e.clientX - at.x, e.clientY - at.y) < 6) return; on = true; e.preventDefault(); move(e); };
+  const end = e => { if (e.pointerId !== id) return; for (const [k, f] of [['pointermove', go], ['pointerup', end], ['pointercancel', stop]]) document.removeEventListener(k, f); mark(null); if (on) drop(e); else tap(); };
+  const stop = e => { if (e.pointerId !== id) return; on = false; for (const [k, f] of [['pointermove', go], ['pointerup', end], ['pointercancel', stop]]) document.removeEventListener(k, f); mark(null); P.draw(); };
+  document.addEventListener('pointermove', go, { passive: false }); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', stop);
+}
+/** a module by its title: picked by a tap, carried to another HP by a drag */
+function dragModule(ev, b) {
+  const name = b.dataset.rkTitle, g = P.rackNow().graph, m = K().places(g).list.find(q => q.name === name), card = b.closest('.rc-at'), r = card.getBoundingClientRect(), s = r.width / card.offsetWidth, off = (ev.clientX - r.left) / s; if (!m) return; let spot = null;
+  drag(ev, { move: e => { card.style.transform = `translate(${(e.clientX - ev.clientX) / s}px,${(e.clientY - ev.clientY) / s}px)`; card.classList.add('is-held'); spot = spotAt(e, m.hp, off); mark(spot && spot.row < g.case.rows ? spot : null, m.hp); },
+    drop: () => { if (!spot || spot.row >= g.case.rows) { P.draw(); return; } put(name, spot.row, spot.x); }, tap: () => { P.state.sel = P.state.sel === name ? '' : name; P.draw(); } });
+}
+const put = (name, row, x) => { if (!P.edit('MOVE ' + name, g => K().move(g, name, row, x), `${name} at row ${row + 1}, HP ${x + 1}`)) { P.say(`Row ${row + 1} has no room for ${name}`, true); P.draw(); } };
+/** a module from the drawer: tapped, it goes where there is room; dragged, where it is let go */
+function dragCard(ev, b) {
+  const d = defs(P.rackNow().graph)[Number(b.dataset.rcDef)]; let ghost = null, spot = null, hp = 8; shown(d).then(x => { if (x.hp) hp = x.hp; }); const touch = ev.pointerType === 'touch';
+  if (touch) return; // (a finger scrolls the list; a tap on it adds: the click)
+  ev.preventDefault();
+  drag(ev, { move: e => { if (!ghost) { ghost = document.createElement('div'); ghost.className = 'rc-ghost'; ghost.textContent = titleOf(d); document.body.appendChild(ghost); } ghost.style.transform = `translate(${e.clientX + 8}px,${e.clientY + 8}px)`; spot = spotAt(e, hp, hp * K().HP / 2); mark(spot && spot.row < P.rackNow().graph.case.rows ? spot : null, hp); },
+    drop: () => { if (ghost) ghost.remove(); if (spot) P.addModule(d, spot); }, tap: () => P.addModule(d) });
+}
+/** where a new module goes: SPOT if it was carried there, else the first room there is. False: the case has none */
+function settle(g, name, spot) { if (spot && !K().move(g, name, spot.row, spot.x)) return false; const m = K().places(g).list.find(q => q.name === name); if (m.row >= g.case.rows) return false; K().fix(g); return true; }
+/** the module picked, by the bar's arrows or the keyboard's */
+function shift(way) {
+  const n = P.state.sel, m = K().places(P.rackNow().graph).list.find(q => q.name === n); if (!m) return;
+  put(n, m.row + (way === 'up' ? -1 : way === 'down' ? 1 : 0), m.x + (way === 'left' ? -1 : way === 'right' ? 1 : 0));
+}
+
+const toggle = k => { C.open = C.open === k ? '' : k; if (C.open === 'spl') C.spl = root.S88Hosts.write(P.song(), P.state.track); P.draw(); };
+const ACTS = {
+  modules: () => { C.open = C.open === 'write' ? 'modules' : C.open === 'modules' ? '' : 'modules'; P.draw(); }, case: () => toggle('case'), spl: () => toggle('spl'), write: () => { C.open = 'write'; P.draw(); },
+  put: async () => { if (C.wrote) { C.open = 'modules'; for (const d of C.wrote) await P.addModule(d); } },
+  save: () => { const i = P.state.el.querySelector('[data-rc-name]'), name = i.value.trim().slice(0, 24); if (!name) { i.focus(); return; } C.name = name; const no = H().save(P.song(), P.state.track, name); P.say(no || name + ' saved', !!no); P.draw(); },
+  copy: async () => { try { await navigator.clipboard.writeText(P.state.el.querySelector('[data-rc-spl]').value); P.say('Copied'); } catch (_) { P.say('This browser does not let a page copy. Select the text instead.', true); } },
+  use: async () => { const src = P.state.el.querySelector('[data-rc-spl]').value; use(src); },
+};
+async function use(src) {
+  const d = await root.S88Hosts.read(src); if (d.error) { P.say(d.error, true); return; } if (d.data.id !== 'rack') { P.say('That is a studio, not a rack', true); return; }
+  const r = root.S88Hosts.presetOps(P.song(), P.state.track, d.data); if (r.error) { P.say(r.error, true); return; }
+  root.S88Doc.dispatch(r.ops, { label: 'RACK ' + (d.data.name || '') }); C.name = d.data.name || ''; P.state.sel = ''; P.say(''); if (C.open === 'spl') C.spl = root.S88Hosts.write(P.song(), P.state.track); P.draw();
+}
+async function begin(i) { const q = K().CASES[i]; if (await P.mountRack('eurorack-empty', { fresh: true })) { P.edit('CASE', g => { K().start(g, q); return true; }, ''); C.open = 'modules'; P.draw(); } }
+
+function bind(el, page) {
+  P = page; if (el._rcBound) return; el._rcBound = true; let typing = 0;
+  el.addEventListener('pointerdown', ev => { if (ev.button > 0) return; const b = ev.target.closest('.rc-card'); if (b) dragCard(ev, b); });
+  el.addEventListener('click', ev => {
+    const q = s => ev.target.closest(s), act = q('[data-rc-act]'), grp = q('[data-rc-group]'), card = q('.rc-card'), cs = q('[data-rc-case]'), ld = q('[data-rc-load]'), pt = q('[data-rc-patch]'), em = q('[data-rc-empty]');
+    if (act) { const k = act.dataset.rcAct, over = P.state.side; P.state.side = ''; if (over && C.open === k) P.draw(); else ACTS[k](); }
+    else if (grp) { C.group = grp.dataset.rcGroup; P.draw(); }
+    else if (card && (ev.detail === 0 || ev.pointerType === 'touch')) P.addModule(defs(P.rackNow().graph)[Number(card.dataset.rcDef)]);
+    else if (cs) P.edit('CASE', g => { K().start(g, K().CASES[Number(cs.dataset.rcCase)]); return true; }, K().CASES[Number(cs.dataset.rcCase)].name);
+    else if (ld) use(H().saved().filter(p => p.id === 'rack')[Number(ld.dataset.rcLoad)].src);
+    else if (pt) P.mountRack(pt.dataset.rcPatch, { fresh: true });
+    else if (em) begin(Number(em.dataset.rcEmpty));
+  });
+  el.addEventListener('input', ev => {
+    if (ev.target.matches('[data-rc-q]')) { C.q = ev.target.value; const l = el.querySelector('.rc-list'); l.innerHTML = cards(P.rackNow().graph); look1(); }
+    else if (ev.target.matches('[data-rc-src]')) { clearTimeout(typing); typing = setTimeout(wrote, 250); }
+    else if (ev.target.matches('[data-rc-name]')) C.name = ev.target.value;
+  });
+  el.addEventListener('change', ev => { const s = ev.target.closest('[data-rc-size]'); if (s) P.edit('CASE', g => { K().start(g, { [s.dataset.rcSize]: Number(s.value) }); return true; }, ''); });
+  el.addEventListener('keydown', ev => {
+    if (!P.state.sel || !P.rackNow() || !P.rackNow().graph.case || !/^Arrow/.test(ev.key) || !ev.target.closest('.rk-title')) return;
+    ev.preventDefault(); ev.stopPropagation(); shift(ev.key.slice(5).toLowerCase());
+  });
+}
+/** after each drawing of the page */
+function drawn() { look1(); if (C.open === 'write') wrote(); clearTimeout(C.scope); C.scope = setTimeout(scopes, 60); }
+/** the bar's own buttons */
+const buttons = () => [['modules', 'MODULES'], ['case', 'CASE'], ['spl', 'SAVE']].filter(([k]) => k !== 'spl' || !P.state.only).map(([k, name]) => [k, name, !P.state.side && (C.open === k || k === 'modules' && C.open === 'write')]).map(([k, name, on]) => `<button type="button" class="p-btn${on ? ' active' : ''}" data-rc-act="${k}" aria-pressed="${on}">${name}</button>`).join('');
+/** how much of a voice the patch takes */
+const engine = e => { const n = e.wave.code.length; return `<span class="rc-voice" title="What a voice of the engine can hold">Voice <b>${n}</b> of 512<i><u style="width:${clamp(n / 5.12, 0, 100).toFixed(0)}%"></u></i></span>`; };
+root.S88CasePage = { look, rails, drawer, start, bind, drawn, buttons, engine, dragModule, shift, settle, scopes, state: C, shown };
+})(typeof window !== 'undefined' ? window : globalThis);

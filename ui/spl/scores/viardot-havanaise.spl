@@ -10,6 +10,7 @@
 
 let data = {
   name: "HAVANAISE", bpm: 62, scale: "MAJOR", id: "score-viardot-havanaise", meter: {"num": 2, den: 4},
+  mix: {glue: 30, tape: 20},
   tempo: [{bar: 0, bpm: 62}, {bar: 35, bpm: 109.69}, {bar: 37.75, bpm: 66.77}, {bar: 38.5, bpm: 64.38}],
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

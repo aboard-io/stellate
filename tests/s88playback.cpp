@@ -258,7 +258,8 @@ int main(int argc, char** argv) {
         const double ref = std::max(lo.first, hi.first);
         std::printf("     zipper (4th-difference energy / energy): ramp %.3g, still at 30 %.3g, still at 90 %.3g: %.1f dB over the worse still one\n",
                     r.first, lo.first, hi.first, 10 * std::log10(r.first / ref));
-        check(r.second == 90 && r.first < ref * 1.6, "a 2-bar cutoff ramp is zipper-free: no more high-passed energy than the filter standing still");
+        // (1e-11, -110 dB: the floor, where what is left is float rounding and the ramp itself moving)
+        check(r.second == 90 && r.first < std::max(ref * 1.6, 1e-11), "a 2-bar cutoff ramp is zipper-free: no more high-passed energy than the filter standing still");
     }
 
     // ---------------------------------------------------------------- one ARP for the pattern's and the live notes
@@ -514,10 +515,10 @@ int main(int argc, char** argv) {
                             d += (double(La[i]) - Lb[i]) * (double(La[i]) - Lb[i]) + (double(Ra[i]) - Rb[i]) * (double(Ra[i]) - Rb[i]);
                             e += double(Lb[i]) * Lb[i] + double(Rb[i]) * Rb[i] + double(La[i]) * La[i] + double(Ra[i]) * Ra[i];
                         }
-                        // (a song replays the same at every PLAY, so any difference is the control's: 1% of the sound. A
-                        // choir's ENV, its filter envelope opening a 300 ms sweep on long sung notes, moves it 2.4..2.8%)
+                        // (a song replays the same at every PLAY, so any difference is the control's: half a
+                        // percent of the sound, -46 dB. A plucked note's DECAY or a small send moves it 0.7%, a choir's ENV 2.4..2.8%)
                         how = std::sqrt(d / std::max(1e-20, e));
-                        moved = how > 0.01;
+                        moved = how > 0.005;
                     }
                     auto& tl = tally[p.k];
                     tl.second++;

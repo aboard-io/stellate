@@ -1,0 +1,160 @@
+# EURORACK (docs/EURORACK.md): what a module for a case is made with. A case is rows of HP with a depth and a supply; a
+# module is a function that names its knobs and jacks, and its panel is laid out from them. A library (use "euro"), over
+# "matrix" and "racks". The modules are euro-sources, euro-shapers, euro-control, euro-sequence, euro-models, euro-voices.
+#
+# What the cords carry: a sound is -1 to 1; an envelope, a gate or a trigger 0 to 1; a pitch octaves (0.25 is three
+# semitones). The oscillators follow the key already, so V/OCT adds to it. A frequency knob in x is times the key.
+use "matrix"
+
+# a new rack in a case of ROWS rows, HP wide
+def eurorack(name, rows, hp)
+  let r = rack(name)
+  r.style = "east"
+  let knobs = {knob: "silver", skirt: "#0b0c0e", cap: "#e8eaec", pointer: "#111111", jack: "ring"}
+  design.look name="ALUMINIUM" style="east" value=fill({plate: "#d4d6d8", ink: "#15181c", head: "#c2c5c8", rail: "#8f9499", ring: "#54585d", out: "#15181c", outInk: "#d4d6d8"}, knobs)
+  design.case rows=rows hp=hp
+  return r
+end
+
+# a module begun: GROUP is where the drawer keeps it, DEPTH in mm, PLUS and MINUS the mA it takes from +12 V and -12 V,
+# PLATE its panel's colour ("" plain aluminium)
+def unit(r, name, group, depth, plus, minus, plate)
+  let m = module(r, name)
+  design.place mod=name group=group depth=depth plus=plus minus=minus five=0 plate=plate
+  return m
+end
+
+# a knob called LABEL: a number to wire from, START in the module's own numbers. UNIT "%" (0 to 1), "st" (octaves, shown in
+# semitones), "Hz", "ms", "oct", "x", "" or "switch", or its places' names "SAW/PULSE"; LOW and HIGH as they are shown
+def pot(m, part, label, start, unit, low, high)
+  let id = node(m, part, "NUMBER", {}, {}, {v: label})
+  set(id, "v", start)
+  design.dial id=id name="v" unit=unit low=low high=high
+  return id
+end
+
+# the unit and reach of a knob that is a node's own setting
+def dialed(id, param, start, unit, low, high)
+  set(id, param, start)
+  design.dial id=id name=param unit=unit low=low high=high
+end
+
+# how a knob looks: SIZE "sm", "md" or "lg"; CAP "skirt", "bar", "dial", "mini", "black", "pale", or a colour, "red", "orange",
+# "yellow", "green", "navy", "violet". The case's own way: resonance red, drive orange, a decay green, how far a cord moves
+# something yellow, a level black, a number of steps a bar. A knob that does not say has its drawer's cap
+def capped(id, param, size, cap)
+  design.dial id=id name=param size=size cap=cap
+end
+
+# an input with a knob that turns it up, off, or upside down
+def att(m, part, input, label, start)
+  let id = node(m, part, "GAIN", {in: input}, {}, {amt: label})
+  dialed(id, "amt", start, "%", -100, 100)
+  capped(id, "amt", "sm", "yellow")
+  return id
+end
+
+# an input of octaves with an amount, as a control
+def octin(m, part, input, label, start)
+  let c = node(m, part, "CONTROL", {in: input}, {}, {})
+  let a = node(m, part + "a", "Cx", {}, {}, {b: label})
+  dialed(a, "b", start, "oct", -8, 8)
+  capped(a, "b", "sm", "yellow")
+  wire(c, a, 0)
+  return {id: c, amt: a}
+end
+
+def two(m, part, kind, a, b)
+  let s = node(m, part, kind, {}, {}, {})
+  wire(a, s, 0)
+  wire(b, s, 1)
+  return s
+end
+
+# a filter's CUTOFF, times the key, with two inputs of octaves
+def cutoff(m, start)
+  let f = pot(m, "cut", "CUTOFF", start, "x", 0.1, 60)
+  capped(f, "v", "lg", "navy")
+  let c1 = octin(m, "c1", "CV 1", "CV 1 AMT", 3)
+  let c2 = octin(m, "c2", "CV 2", "CV 2 AMT", 1)
+  let up = octaves(m, "up", two(m, "cs", "C+", c1.amt, c2.amt))
+  return {hz: two(m, "hz", "Cx", f, up), cv1: jack(c1.id, 0), cv2: jack(c2.id, 0)}
+end
+
+# an oscillator's frequency: TUNE times the key, or RATE Hz with KEYS off
+def pitched(m, tune, rate)
+  let hz = tuned(m, "", "", tune, rate)
+  design.dial id=(m.p + ".tune") name="v" unit="x" low=0.0625 high=16
+  capped(m.p + ".tune", "v", "lg", "skirt")
+  design.dial id=(m.p + ".rate") name="hz" unit="Hz" low=0.02 high=5000
+  design.dial id=(m.p + ".keys") name="v" unit="switch"
+  return hz
+end
+
+# a rate in Hz called LABEL, moved by an input of octaves
+def pace(m, label, start, low, high)
+  let hz = node(m, "hz", "HERTZ", {}, {}, {hz: label})
+  dialed(hz, "hz", start, "Hz", low, high)
+  capped(hz, "hz", "md", "pale")
+  let c = node(m, "rc", "CONTROL", {in: "RATE CV"}, {}, {})
+  return {id: two(m, "pace", "Cx", hz, octaves(m, "up", c)), cv: jack(c, 0)}
+end
+
+# a clock input: the song's beat, a gate every BEATS, until a cord takes its place
+def clockin(m, beats)
+  let c = node(m, "beat", "CLOCK", {}, {}, {beats: "BEATS"})
+  dialed(c, "beats", beats, "beat", 0.125, 4)
+  let half = node(m, "half", "NUMBER", {}, {}, {})
+  set(half, "v", 0.5)
+  let g = node(m, "clkin", "GAIN", {in: "CLOCK"}, {}, {})
+  wire(two(m, "beatg", "GREATER", half, c), g, 0)
+  return g
+end
+
+# attack, decay, sustain and release on a gate, as knobs
+def shaped(m, p, gate, names, at, label)
+  let o = adsr(m, p, gate, names, at, label)
+  for q in ["a", "d", "r"]
+    design.dial id=(m.p + "." + p + q) name="v" unit="ms" low=1 high=10000
+  end
+  design.dial id=(m.p + "." + p + "s") name="v" unit="%" low=0 high=100 kind="slider"
+  return o
+end
+
+# a fall from 1 over a knob of milliseconds, fired by a gate
+def fallen(m, p, gate, label, ms)
+  let d = pot(m, p + "ms", label, ms, "ms", 5, 5000)
+  design.dial id=d name="v" unit="ms" low=5 high=5000 kind="knob"
+  capped(d, "v", "sm", "green")
+  let s = node(m, p + "s", "Cx", {}, {}, {})
+  let f = node(m, p, "FUNC", {}, {}, {})
+  set(s, "b", 0.001)
+  set(f, "rise", 0.0005)
+  set(f, "shape", -0.7)
+  wire(d, s, 0)
+  wire(gate, f, 0)
+  wire(s, f, 2)
+  return f
+end
+
+# an old oscillator's drift, in octaves
+def drifting(m)
+  let d = node(m, "drift", "DRIFT", {}, {}, {})
+  set(d, "depth", 0.0012)
+  set(d, "mode", 1)
+  return d
+end
+
+# outputs level LVL, named LABEL
+def level(m, part, from, label, start)
+  let g = node(m, part, "GAIN", {}, {out: label}, {amt: "LEVEL"})
+  dialed(g, "amt", start, "%", 0, 100)
+  capped(g, "amt", "sm", "black")
+  wire(from, g, 0)
+  return g
+end
+
+# The knob PARAM of node PART in module NAME, set
+def turn(name, part, param, value)
+  set(lower(join(split(name, " "), "")) + "." + part, param, value)
+end

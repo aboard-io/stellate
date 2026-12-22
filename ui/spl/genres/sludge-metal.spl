@@ -17,18 +17,12 @@ let genre = {
     open_hat: [6],
     rim: [],
     then: [{kick: [0, 3, 10, 11], snare: [8]}],
-    level: 12, reverb: 11,
+    reverb: 11,
   },
-  bass: {
-    line: [[0, 1, 4], [8, 1, 2], [12, 2, 2], [16, 1, 4], [24, 1, 2], [28, 7, 2], [30, 5, 2]],
-    level: 29, reverb: 0,
-  },
-  chords: {
-    line: [[6, 5, 1], [10, 1, 1], [14, 5, 1]],
-    pan: -21, reverb: 24, grows: {type: "TAPE", low: 5, high: 16},
-  },
-  lead: {
-    line: [[0, 5, 1], [2, 5, 1], [5, 2, 1], [6, 3, 1], [11, 2, 1], [13, 1, 1]],
-    level: -4, pan: 3, reverb: 28, grows: none,
+  bass: {level: 2, reverb: 0},
+  chords: {pan: -21, reverb: 24, grows: {type: "TAPE", low: 5, high: 16}},
+  lead: {pan: 3, reverb: 28, grows: none},
+  melody: {
+    style: "harsh voice", notes: [2, 5], held: 95, rests: 36, range: [-3, 4], shape: "falls",
   },
 }

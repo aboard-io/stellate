@@ -1,0 +1,349 @@
+# THE MATRIX CABINET modules, the ones that move the others: the 1003, 1033 and 1046 envelopes, the 1036 sample and hold,
+# the 1027 and 1050 sequencers, the 1045 voice, the keyboard and the way out. A library (use "matrix-systems" brings it
+# with the rest); its lines are "matrix".
+use "matrix"
+
+# ---- the envelopes
+
+# @module MATRIX 1003 ENVELOPES
+# The 1003: two envelopes, each with its attack, decay, sustain and release. The key fires both until something stands
+# at GATE 1 or GATE 2. Out: ENV 1, ENV 2.
+def envelopes1003(r, name)
+  return envelopes(r, name, 2, 0)
+end
+
+# @module MATRIX 1033 DELAYED
+# The 1033: the 1003 with a wait before each envelope starts, DELAY 1 and DELAY 2 (a key let go sooner starts none).
+def envelopes1033(r, name)
+  return envelopes(r, name, 2, 2)
+end
+
+# @module MATRIX 1046 FOUR ENVS
+# The 1046: four envelopes on one panel, the last two with a wait before they start.
+def envelopes1046(r, name)
+  return envelopes(r, name, 4, 2)
+end
+
+# HOW MANY envelopes on a panel, the last LATE of them delayed
+def envelopes(r, name, many, late)
+  role(r, "env")
+  let m = module(r, name)
+  let j = {}
+  for k in range(many)
+    let q = str(k + 1)
+    let g = gatein(m, "g" + q, "GATE " + q)
+    let gate = g
+    if k >= many - late
+      let w = node(m, "w" + q, "SLEW", {}, {}, {up: "DELAY " + q})
+      let e = node(m, "e" + q, "NUMBER", {}, {}, {})
+      let d = node(m, "on" + q, "GREATER", {}, {}, {})
+      set(w, "up", 0.2)
+      set(w, "down", 0)
+      set(e, "v", 0.99)
+      wire(g, w, 0)
+      wire(w, d, 0)
+      wire(e, d, 1)
+      gate = d
+    end
+    let o = adsr(m, "e" + q, gate, ["ATTACK " + q, "DECAY " + q, "SUSTAIN " + q, "RELEASE " + q], [[3, 400, 0.7, 250], [2, 250, 0.2, 250], [300, 800, 0.6, 600], [2, 120, 0, 120]][k], "ENV " + q)
+    j["gate" + q] = into(g, 0, "below")
+    j["env" + q] = out(o, 0, "both")
+  end
+  return j
+end
+
+# The knobs of envelope N of the module NAME set at once, in milliseconds and 0 to 1
+def shape(name, n, a, d, s, r)
+  let p = lower(join(split(name, " "), "")) + ".e" + str(n)
+  set(p + "a", "v", a)
+  set(p + "d", "v", d)
+  set(p + "s", "v", s)
+  set(p + "r", "v", r)
+end
+
+# ---- random and the sequencers
+
+# @module MATRIX 1036 SAMPLE HOLD
+# The 1036: two sample and holds, each with a noise to catch and a clock to catch it by, until something stands at its
+# SIGNAL or TRIG. RATE is catches a second, moved by RATE CV in octaves; LAG slides from one to the next. Out: HOLD 1,
+# HOLD 2, CLOCK 1, CLOCK 2.
+def hold1036(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let j = {}
+  for p in ["a", "b"] as k
+    let q = str(k + 1)
+    let n = node(m, p + "n", "NOISE", {}, {}, {})
+    let sig = node(m, p + "sig", "GAIN", {in: "SIGNAL " + q}, {}, {})
+    let rc = node(m, p + "rc", "CONTROL", {in: "RATE CV " + q}, {}, {})
+    let up = octaves(m, p + "up", rc)
+    let hz = node(m, p + "hz", "HERTZ", {}, {}, {hz: "RATE " + q})
+    let pace = node(m, p + "pace", "Cx", {}, {}, {})
+    let clk = node(m, p + "clk", "STEPS", {}, {}, {})
+    let gate = node(m, p + "gate", "STAGE", {}, {out: "CLOCK " + q}, {})
+    let trig = node(m, p + "trig", "GAIN", {in: "TRIG " + q}, {}, {})
+    let h = node(m, p + "h", "SH", {}, {}, {})
+    let lag = node(m, p + "lag", "SMOOTH", {}, {}, {ms: "LAG " + q})
+    let o = node(m, p + "out", "GAIN", {}, {out: "HOLD " + q}, {amt: "LEVEL " + q})
+    set(hz, "hz", 6 - k * 3)
+    set(clk, "stages", 2)
+    set(lag, "ms", 0.5)
+    set(o, "amt", 1)
+    wire(n, sig, 0)
+    wire(hz, pace, 0)
+    wire(up, pace, 1)
+    wire(pace, clk, 0)
+    wire(clk, gate, 0)
+    wire(gate, trig, 0)
+    wire(sig, h, 0)
+    wire(trig, h, 1)
+    wire(h, lag, 0)
+    wire(lag, o, 0)
+    j["signal" + q] = into(sig, 0, "both")
+    j["trig" + q] = into(trig, 0, "below")
+    j["ratecv" + q] = into(rc, 0, "below")
+    j["hold" + q] = out(o, 0, "below")
+    j["clock" + q] = out(gate, 0, "below")
+  end
+  return j
+end
+
+# @module MATRIX 1027 SEQUENCER 4
+# The 1027: ten steps, three rows of a knob each (octaves into a pitch, so 0.25 is three semitones), RATE steps a second,
+# 20 to 400 a minute as the first ones ran and well past it. STEP moves it on from another clock when RUN is off; RESET
+# goes back to step 1; STEPS is how many it plays. Out: ROW A, ROW B, ROW C, CLOCK (a gate a step), and a gate while
+# each step plays.
+def sequencer1027(r, name, rate)
+  role(r, "mod")
+  let m = module(r, name)
+  let rc = node(m, "rc", "CONTROL", {in: "RATE CV"}, {}, {})
+  let up = octaves(m, "up", rc)
+  let hz = node(m, "hz", "HERTZ", {}, {}, {hz: "RATE"})
+  let pace = node(m, "pace", "Cx", {}, {}, {})
+  let run = node(m, "run", "Cx", {}, {}, {b: "RUN"})
+  let step = node(m, "step", "GAIN", {in: "STEP"}, {}, {})
+  let reset = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
+  let seq = node(m, "seq", "STEPS", {}, {}, {stages: "STEPS"})
+  let clock = node(m, "clock", "STAGE", {}, {out: "CLOCK"}, {})
+  set(hz, "hz", rate)
+  set(run, "b", 1)
+  set(seq, "stages", 10)
+  wire(rc, up, 0)
+  wire(hz, pace, 0)
+  wire(up, pace, 1)
+  wire(pace, run, 0)
+  wire(run, seq, 0)
+  wire(step, seq, 1)
+  wire(reset, seq, 2)
+  wire(seq, clock, 0)
+  let j = {ratecv: into(rc, 0, "below"), step: into(step, 0, "below"), reset: into(reset, 0, "below"), clock: out(clock, 0, "below")}
+  for l in ["A", "B", "C"]
+    let knobs = {}
+    for k in range(10)
+      knobs["v" + str(k + 1)] = l + str(k + 1)
+    end
+    let row = node(m, lower(l), "ROW", {}, {v: "ROW " + l}, knobs)
+    set(row, "stages", 10)
+    wire(seq, row, 0)
+    j["row" + lower(l)] = out(row, 0, "below")
+  end
+  for k in range(10)
+    let n = str(k + 1)
+    let g = node(m, "g" + n, "STAGE", {}, {out: "GATE " + n}, {})
+    set(g, "stage", k + 1)
+    wire(seq, g, 0)
+    j["gate" + n] = out(g, 0, "below")
+  end
+  return j
+end
+
+# Row L ("a", "b" or "c") of the 1027 NAME set to VALUES, in octaves, and it plays as many steps as there are
+def steps(name, l, values)
+  let p = lower(join(split(name, " "), "")) + "."
+  for v in values as k
+    set(p + l, "v" + str(k + 1), v)
+  end
+  set(p + "seq", "stages", len(values))
+end
+
+# @module MATRIX 1050 MIXSEQ 4
+# The 1050: eight inputs in two mixers of four, and a sequencer that opens one input at a time. ON holds an input open
+# whatever the sequencer does; ONE ROW runs the eight as one row instead of two of four side by side. RATE steps a
+# second, or a gate at STEP with RUN off. In: CH 1 to CH 8, STEP, RESET. Out: MIX 1, MIX 2, BOTH, CLOCK.
+def mixsequencer1050(r, name, rate)
+  role(r, "mix")
+  let m = module(r, name)
+  let hz = node(m, "hz", "HERTZ", {}, {}, {hz: "RATE"})
+  let run = node(m, "run", "Cx", {}, {}, {b: "RUN"})
+  let step = node(m, "step", "GAIN", {in: "STEP"}, {}, {})
+  let reset = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
+  let seq = node(m, "seq", "STEPS", {}, {}, {})
+  let clock = node(m, "clock", "STAGE", {}, {out: "CLOCK"}, {})
+  let one = node(m, "one", "NUMBER", {}, {}, {v: "ONE ROW"})
+  set(hz, "hz", rate)
+  set(run, "b", 1)
+  set(seq, "stages", 8)
+  wire(hz, run, 0)
+  wire(run, seq, 0)
+  wire(step, seq, 1)
+  wire(reset, seq, 2)
+  wire(seq, clock, 0)
+  let j = {step: into(step, 0, "below"), reset: into(reset, 0, "below"), clock: out(clock, 0, "below"), seq: seq}
+  let rest = node(m, "rest", "Cx", {}, {}, {})
+  let two = node(m, "two", "C+", {}, {}, {})
+  set(rest, "b", -1)
+  set(two, "b", 1)
+  wire(one, rest, 0)
+  wire(rest, two, 0)
+  let steps8 = []
+  for k in range(8)
+    let g = node(m, "g" + str(k + 1), "STAGE", {}, {}, {})
+    let gc = node(m, "gc" + str(k + 1), "CONTROL", {}, {}, {})
+    set(g, "stage", k + 1)
+    wire(seq, g, 0)
+    wire(g, gc, 0)
+    steps8 = steps8 + [gc]
+  end
+  let mixes = []
+  for half in [0, 1]
+    let sum = ""
+    for i in range(4)
+      let k = half * 4 + i
+      let n = str(k + 1)
+      # (its own step, the other row's when the two run side by side, or ON)
+      let side = node(m, "side" + n, "Cx", {}, {}, {})
+      let step1 = node(m, "a" + n, "C+", {}, {}, {})
+      let open = node(m, "open" + n, "C+", {}, {}, {b: "ON " + n})
+      let ch = node(m, "ch" + n, "GAIN", {in: "CH " + n}, {}, {amt: "LEVEL " + n})
+      let soft = node(m, "soft" + n, "SMOOTH", {}, {}, {})
+      let through = node(m, "thru" + n, "MULT", {}, {}, {})
+      set(soft, "ms", 1.5)
+      set(ch, "amt", 0.7)
+      wire(steps8[(k + 4) % 8], side, 0)
+      wire(two, side, 1)
+      wire(steps8[k], step1, 0)
+      wire(side, step1, 1)
+      wire(step1, open, 0)
+      wire(ch, through, 0)
+      wire(open, soft, 0)
+      wire(soft, through, 1)
+      j["ch" + n] = into(ch, 0, "both")
+      if i == 0
+        sum = through
+      else
+        let outs = {}
+        if i == 3
+          outs = {out: "MIX " + str(half + 1)}
+        end
+        let s = node(m, "s" + n, "ADD", {}, outs, {})
+        wire(sum, s, 0)
+        wire(through, s, 1)
+        sum = s
+      end
+    end
+    mixes = mixes + [sum]
+    j["mix" + str(half + 1)] = out(sum, 0, "both")
+  end
+  let b = node(m, "both", "ADD", {}, {out: "BOTH"}, {})
+  wire(mixes[0], b, 0)
+  wire(mixes[1], b, 1)
+  j.both = out(b, 0, "both")
+  return j
+end
+
+# ---- a whole voice on a panel, the key and the way out
+
+# @module MATRIX 1045 VOICE
+# The 1045: a voice complete behind one panel: an oscillator with its saw and pulse mixed, the ladder, an amplifier and
+# two envelopes, the first for the amplifier, the second for the cutoff. The key plays it until something stands at
+# GATE; PITCH moves it in octaves, and F CV the cutoff. Out: VOICE, ENV 1, ENV 2.
+def voice1045(r, name)
+  role(r, "osc")
+  let m = module(r, name)
+  let hz = tuned(m, "", "", 1, 5)
+  let dr = node(m, "drift", "DRIFT", {}, {}, {})
+  let pit = node(m, "pit", "ADD", {b: "PITCH"}, {}, {})
+  let osc = node(m, "osc", "VCO", {}, {}, {width: "WIDTH"})
+  let mix = node(m, "mix", "MIX", {}, {}, {x: "SAW PULSE"})
+  let g = gatein(m, "gate", "GATE")
+  let e1 = adsr(m, "e1", g, ["ATTACK 1", "DECAY 1", "SUSTAIN 1", "RELEASE 1"], [3, 500, 0.7, 250], "ENV 1")
+  let e2 = adsr(m, "e2", g, ["ATTACK 2", "DECAY 2", "SUSTAIN 2", "RELEASE 2"], [3, 300, 0.2, 250], "ENV 2")
+  let cut = node(m, "cut", "NUMBER", {}, {}, {v: "CUTOFF"})
+  let ec = node(m, "ec", "CONTROL", {}, {}, {})
+  let ea = node(m, "ea", "Cx", {}, {}, {b: "ENV 2 AMT"})
+  let fc = node(m, "fc", "CONTROL", {in: "F CV"}, {}, {})
+  let fa = node(m, "fa", "Cx", {}, {}, {b: "F CV AMT"})
+  let fs = node(m, "fs", "C+", {}, {}, {})
+  let up = octaves(m, "up", fs)
+  let fhz = node(m, "fhz", "Cx", {}, {}, {})
+  let f = node(m, "ladder", "LADDER", {}, {}, {res: "RES"})
+  let amp = node(m, "amp", "MULT", {}, {}, {})
+  let lvl = node(m, "lvl", "GAIN", {}, {out: "VOICE"}, {amt: "LEVEL"})
+  set(dr, "depth", 0.0015)
+  set(dr, "mode", 1)
+  set(osc, "width", 0.4)
+  set(mix, "x", 0.3)
+  set(cut, "v", 2)
+  set(ea, "b", 3)
+  set(fa, "b", 1)
+  set(f, "res", 0.35)
+  set(f, "drive", 1.4)
+  set(lvl, "amt", 0.8)
+  wire(dr, pit, 0)
+  wire(hz, osc, 0)
+  wire(pit, osc, 1)
+  wire(osc, mix, 0)
+  design.wire from=osc out=1 to=mix in=1
+  wire(e2, ec, 0)
+  wire(ec, ea, 0)
+  wire(fc, fa, 0)
+  wire(ea, fs, 0)
+  wire(fa, fs, 1)
+  wire(cut, fhz, 0)
+  wire(up, fhz, 1)
+  wire(mix, f, 0)
+  wire(fhz, f, 1)
+  wire(f, amp, 0)
+  wire(e1, amp, 1)
+  wire(amp, lvl, 0)
+  return {pitch: into(pit, 1, "below"), gate: into(g, 0, "below"), fcv: into(fc, 0, "below"), voice: out(lvl, 0, "above"), env1: out(e1, 0, "below"), env2: out(e2, 0, "below")}
+end
+
+# @module MATRIX KEYBOARD
+# The keyboard's own jacks. The oscillators play the key already, so PITCH is TRANSPOSE alone, in
+# octaves. GATE is held while the key is; VELOCITY how hard it was struck.
+# KNOB 1 to KNOB 3 are the instrument's own knobs as controls.
+def keyboard(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let p = node(m, "pitch", "NUMBER", {}, {v: "PITCH"}, {v: "TRANSPOSE"})
+  set(p, "v", 0)
+  let g = node(m, "gate", "GATE", {}, {v: "GATE"}, {})
+  let v = node(m, "vel", "VELOCITY", {}, {v: "VELOCITY"}, {})
+  let j = {pitch: out(p, 0, "below"), gate: out(g, 0, "below"), velocity: out(v, 0, "below")}
+  for k in range(3)
+    let n = str(k + 1)
+    let kn = node(m, "k" + n, "KNOB", {}, {v: "KNOB " + n}, {})
+    set(kn, "knob", k + 1)
+    j["knob" + n] = out(kn, 0, "below")
+  end
+  return j
+end
+
+# @module MATRIX OUTPUT
+# The way out: two inputs, a level each, and a soft ceiling. What stands at IN 1 or IN 2 is what is heard. A rack has one.
+def output(r, name)
+  role(r, "mix")
+  let m = module(r, name)
+  let i1 = node(m, "i1", "GAIN", {in: "IN 1"}, {}, {amt: "LEVEL 1"})
+  let i2 = node(m, "i2", "GAIN", {in: "IN 2"}, {}, {amt: "LEVEL 2"})
+  let s = node(m, "s", "ADD", {}, {}, {})
+  let lim = node(m, "lim", "SATURATE", {}, {}, {})
+  set(i1, "amt", 0.6)
+  set(i2, "amt", 0.6)
+  wire(i1, s, 0)
+  wire(i2, s, 1)
+  wire(s, lim, 0)
+  wire(lim, "out", 0)
+  return {in1: into(i1, 0, "above"), in2: into(i2, 0, "above")}
+end

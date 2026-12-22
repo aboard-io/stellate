@@ -7,7 +7,7 @@ use "notes"
 
 let data = {
   name: "TURNSTILE", bpm: 128, swing: 53, key: 5, scale: "MINOR", id: "demo-turnstile",
-  mix: {gain: 3.5, monoHz: 110, glue: 40},
+  mix: {gain: 3.5, monoHz: 110, glue: 40, tape: 20},
   fx: [
     {type: "PING-PONG", p: [50, 60, 55, 70], ret: 45, sync: 1, div: 5, feed: 0},
     {type: "PLATE", p: [40, 45, 30, 80], ret: 60, sync: 0},

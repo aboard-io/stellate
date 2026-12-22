@@ -1,94 +1,44 @@
 {
  "midi-zones": {
-  "machine": true,
-  "address": "",
+  "address": "#/",
   "do": [
-   "eval:S88V.go('zones')",
-   "wait:600",
-   "eval:S88C.exec('zone.add')",
-   "wait:600",
-   "eval:S88C.exec('zone.add')",
-   "wait:1200"
+   "eval:(S88Doc.dispatch([S88Ops.set(['zones'],[{t:1,ch:0,lo:0,hi:59},{t:2,ch:0,lo:60,hi:127}])],{label:'X'}),1)",
+   "wait:300",
+   "click:Open, save, compose",
+   "click:Perform: looper, decks and zones",
+   "click:KEY ZONES",
+   "wait:600"
   ],
   "part": [
-   232,
-   140,
-   1016,
-   300
+   205,
+   14,
+   870,
+   290
   ],
   "pad": 0,
   "marks": [
    [
-    640,
-    193
+    660,
+    72
    ],
    [
-    570,
-    284
+    238,
+    166
    ],
    [
-    455,
-    361
+    364,
+    166
    ],
    [
-    884,
-    158
+    632,
+    166
    ],
    [
-    1121,
-    158
-   ]
-  ]
- },
- "midi-out": {
-  "machine": true,
-  "address": "",
-  "do": [
-   "eval:S88V.go('zones')",
-   "wait:600",
-   "eval:S88C.exec('midi.tab',{v:1})",
-   "wait:1200"
-  ],
-  "part": [
-   232,
-   140,
-   1016,
-   320
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    526,
-    158
+    900,
+    166
    ],
-   [
-    545,
-    204
-   ],
-   [
-    725,
-    204
-   ],
-   [
-    850,
-    204
-   ],
-   [
-    236,
-    380
-   ],
-   [
-    236,
-    407
-   ],
-   [
-    236,
-    434
-   ],
-   [
-    1104,
-    158
-   ]
+   "Remove zone 1",
+   "Give some keys to the chosen track"
   ]
  }
 }

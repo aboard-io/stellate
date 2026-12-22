@@ -105,7 +105,7 @@ function bench(e) {
   };
   const song = (u, bpm, job, id, n) => {
     const ins = u && !u.send ? { type: u.type, p: u.p, mode: u.mode || 0, mix: u.mix == null ? 100 : u.mix, gain: u.gain || 0, steps: u.steps == null ? 0xffff : u.steps, on: 1, fir: u.fir, ir: u.ir, prog: u.micro ? 0 : -1 } : null;
-    return { v: 3, bpm, key: job.key || 0, scale: job.scale || 'MAJOR', master: 20, mix: MIX, machine: { dsp: job.dsp || 'C' }, micro: u && u.micro ? [u.micro] : [],
+    return { v: 3, bpm, key: job.key || 0, scale: job.scale || 'MAJOR', master: 20, mix: MIX, micro: u && u.micro ? [u.micro] : [],
       scenes: [{ id: 'A', name: 'A', pats: [0] }], sections: [{ scene: 0, bars: 64, repeat: 1 }], fx: [u && u.send ? { type: u.type, ret: 100, feed: 0, p: u.p, sync: u.sync ? 1 : 0, div: u.div == null ? 3 : u.div } : { type: 'OFF' }],
       tracks: [{ mode: 4, level: u && u.send ? 0 : 100, pan: 0, sends: [u && u.send ? 100 : 0, 0, 0], sendPre: [1, 0, 0], inserts: ins ? [ins] : [], clips: id > 0 ? [{ media: id, at: 0, len: n, lock: 0 }] : [] }] };
   };
@@ -240,7 +240,7 @@ function remembers(play) {
 }
 /** job: { type, p, mode, mix, send, sync, div, steps, fir, micro, picture, bpm, key, scale } -> { kind, ... } */
 function measure(e, job) {
-  const b = bench(e), u = Object.assign({}, job, { p: (job.p || []).map(Number) }), j = { bpm: clamp(+job.bpm || 120, 20, 300), key: job.key, scale: job.scale, dsp: job.dsp };
+  const b = bench(e), u = Object.assign({}, job, { p: (job.p || []).map(Number) }), j = { bpm: clamp(+job.bpm || 120, 20, 300), key: job.key, scale: job.scale };
   const play = (name, f, secs, v, bpm) => b.play(v || u, bpm || j.bpm, j, name, f, secs);
   let kind = kindOf(u); if (kind === 'transfer' && u.type === 'USER' && remembers(play)) kind = 'level';
   return Object.assign({ kind }, MEASURE[kind](play, u, j, round(u)));

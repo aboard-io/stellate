@@ -10,6 +10,7 @@
 
 let data = {
   name: "MOUNTAIN KING", bpm: 138, key: 11, id: "score-grieg-mountain-king", meter: {"num": 4, den: 4},
+  mix: {glue: 30, tape: 20},
   tempo: [{bar: 0, bpm: 138}, {bar: 49, bpm: 154}],
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

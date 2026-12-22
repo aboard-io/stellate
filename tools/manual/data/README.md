@@ -67,5 +67,8 @@ A page is done when the last line says 0 missing, 0 not there, 0 broken, 0 again
 ## The rest
 
 `repl.json` is `{about, intro, guide, commands: {word: sentence}}`. `keys.json` is `{about, intro, guide, groups: [{title, about, keys: [[key, what it does]]}]}`.
-`controls.json` is `{about, intro, guide, screens: [{title, about, address, controls: [{name, range, about, tip}]}]}`.
+`controls.json` is `{about, intro, guide, screens: [NAME, ...]}`, and each window of the Studio is `controls/NAME.json`,
+`{title, about, address, controls: [{name, range, about, tip}]}`. `tip` is what the program says of the control: its tip, or its name
+for a screen reader. `node tools/manual/screens.mjs NAME` (Playwright by NODE_PATH) opens the window and lists what is on it and not in the
+file, and the other way round.
 `explained.json` lists what is left out on purpose: `[{kind, match, why}]`. `examples.json` and `results.json` are written by the tools.

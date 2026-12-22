@@ -1,7 +1,12 @@
 {
- "about": "A mangle changes the notes of a pattern each time it plays, and leaves the written notes as they are. The commands that start with `mangle` build a chain of mangles. The commands that start with `sdk` work the studio builder, a tool of the full machine for making a studio of your own.",
+ "about": "A mangle changes the notes of a pattern each time it plays, and leaves the written notes as they are. The commands that start with `mangle` build a chain of mangles. The commands that start with `sdk` work the studio builder, a tool for making a studio of your own.",
  "intro": "Mangles belong to the pattern shown now: the current pattern of the selected track. They act in order, and each one changes what the one before it gives. A pattern holds up to 16. An operator of the sound can have its own chain of 2, which changes the notes that this operator hears: give its number as `op`.\n\n[Mangles](ref-mangles.md) lists every kind with its settings.\n\nA studio is a page of panels, such as a mixer, a keyboard or a pad, described by an SPL script. Except for `sdk.list`, `sdk.copySpec` and `sdk.builder`, the `sdk` commands need the builder or a studio to be open, and answer `STUDIO BUILDER IS NOT OPEN` when it is not. They do not change the song, apart from the sounds that a studio brings with it.",
- "guide": ["mangles", "generative", "panels", "studios"],
+ "guide": [
+  "mangles",
+  "generative",
+  "panels",
+  "studios"
+ ],
  "args": {
   "i": "The mangle, counted from 0 in its chain.",
   "op": "The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern.",
@@ -10,52 +15,75 @@
  "commands": {
   "mangle.add": {
    "about": "Adds a mangle at the end of the chain, with its first settings.",
-   "args": { "type": "The kind of mangle, in capitals, such as `\"ARP\"` or `\"EUCLID\"`." },
+   "args": {
+    "type": "The kind of mangle, in capitals, such as `\"ARP\"` or `\"EUCLID\"`."
+   },
    "errors": "`mangle.add REFUSED` when there is no such kind, when it does not work on this kind of track, or when the chain is full",
    "example": "track.select t=2\nphrase.put text=\"[c4,eb,g]@2 [bb3,d,f]@2\"\nmangle.add type=\"ARP\"",
-   "see": ["mangle.param", "mangle.bypass", "mangle.remove", "mangles#all-of-them"]
+   "see": [
+    "mangle.param",
+    "mangle.bypass",
+    "mangle.remove",
+    "mangles#all-of-them"
+   ]
   },
   "mangle.bypass": {
    "about": "Turns a mangle off, or on again if it was off. Its settings are kept.",
    "example": "track.select t=0\nmangle.add type=\"THIN\"\nmangle.bypass i=0",
-   "see": ["mangle.remove", "mangle.add"]
+   "see": [
+    "mangle.remove",
+    "mangle.add"
+   ]
   },
   "mangle.left": {
    "about": "Moves a mangle one place earlier in the chain.",
    "needs": "a mangle before it, so `i` is 1 or more",
    "example": "track.select t=2\nmangle.add type=\"ARP\"\nmangle.add type=\"HUMANIZE\"\nmangle.left i=1\nsay song.tracks[2].patterns[0].mangles[0].type",
-   "see": ["mangle.right"]
+   "see": [
+    "mangle.right"
+   ]
   },
   "mangle.param": {
    "about": "Sets one setting of a mangle.",
-   "args": { "k": "The name of the setting, as the mangle stores it, such as `\"density\"`.", "value": "The new value. A number out of range becomes the nearest end of the range. For a list of choices, give the place in the list, counted from 0." },
+   "args": {
+    "k": "The name of the setting, as the mangle stores it, such as `\"density\"`.",
+    "value": "The new value. A number out of range becomes the nearest end of the range. For a list of choices, give the place in the list, counted from 0."
+   },
    "notes": "To see the names, `say` the mangle: `say song.tracks[1].patterns[0].mangles[0]`. A name that the mangle does not have is stored and does nothing.",
    "example": "track.select t=1\nmangle.add type=\"ACID\"\nmangle.param i=0 k=\"density\" value=80\nmangle.param i=0 k=\"seed\" value=303",
-   "see": ["mangle.add", "mangles#all-of-them"]
+   "see": [
+    "mangle.add",
+    "mangles#all-of-them"
+   ]
   },
   "mangle.remove": {
    "about": "Removes a mangle from the chain, with the automation lanes that move it.",
    "example": "track.select t=0\nmangle.add type=\"THIN\"\nmangle.remove i=0",
-   "see": ["mangle.bypass", "mangle.add"]
+   "see": [
+    "mangle.bypass",
+    "mangle.add"
+   ]
   },
   "mangle.right": {
    "about": "Moves a mangle one place later in the chain.",
    "needs": "a mangle after it",
    "example": "track.select t=2\nmangle.add type=\"HUMANIZE\"\nmangle.add type=\"ARP\"\nmangle.right i=0\nsay song.tracks[2].patterns[0].mangles[0].type",
-   "see": ["mangle.left"]
+   "see": [
+    "mangle.left"
+   ]
   },
   "mangle.saveSet": {
    "about": "Saves the chain of the pattern in your library as a mangle set, so that another pattern can use it.",
-   "args": { "value": "The name of the set. A set of yours with the same name is replaced." },
+   "args": {
+    "value": "The name of the set. A set of yours with the same name is replaced."
+   },
    "needs": "at least one mangle in the chain",
    "changes": "the library of this browser, not the song",
    "example": "track.select t=1\nmangle.add type=\"ACID\"\nmangle.saveSet value=\"NIGHT ACID\"",
-   "see": ["mangle.add", "preset.load"]
-  },
-  "mangle.select": {
-   "about": "Shows the settings of a mangle in the note editor of the full machine. A second call for the same mangle hides them.",
-   "example": "track.select t=0\nmangle.add type=\"THIN\"\nmangle.select i=0",
-   "see": ["mangle.param"]
+   "see": [
+    "mangle.add",
+    "preset.load"
+   ]
   },
   "sdk.builder": {
    "about": "Opens the studio builder with a starting layout, a studio that is open, or one of the play studios.",
@@ -65,9 +93,19 @@
     "template": "The layout to start from. Without it, `\"HARMONY\"`.",
     "mode": "`\"code\"` opens the script beside the running studio, and `\"live\"` opens the running studio alone. Without it, the builder opens for design."
    },
-   "ranges": { "fromRoom": "0 or 1", "fromPlay": "solar, subway, duet, garden, storyboard, pocket, bandstand, jam", "template": "HARMONY, CHIP, STAGE, TONNETZ, PENDULUM, BLANK", "mode": "code, live" },
+   "ranges": {
+    "fromRoom": "0 or 1",
+    "fromPlay": "solar, subway, duet, garden, storyboard, pocket, bandstand, jam",
+    "template": "HARMONY, CHIP, STAGE, TONNETZ, PENDULUM, BLANK",
+    "mode": "code, live"
+   },
    "example": "sdk.builder template=\"BLANK\"",
-   "see": ["sdk.builder.add", "sdk.builder.template", "sdk.builder.save", "panels"]
+   "see": [
+    "sdk.builder.add",
+    "sdk.builder.template",
+    "sdk.builder.save",
+    "panels"
+   ]
   },
   "sdk.builder.add": {
    "about": "Adds a widget to the studio, beside the panel that is selected.",
@@ -75,38 +113,66 @@
     "kind": "The widget, such as `\"mixer\"`, `\"keyboard\"`, `\"xy_pad\"`, `\"knobs\"` or `\"note_editor\"`. A name that is not known adds a note editor.",
     "side": "Where it goes: beside the panel, in a tab with it, or in its place. Without it, `\"top\"` for a bar and `\"right\"` for the rest."
    },
-   "ranges": { "side": "left, right, top, bottom, tab, replace" },
+   "ranges": {
+    "side": "left, right, top, bottom, tab, replace"
+   },
    "example": "sdk.builder template=\"BLANK\"\nsdk.builder.add kind=\"xy_pad\" side=\"right\"",
-   "see": ["sdk.builder.delete", "sdk.list", "sdk.builder.undo"]
+   "see": [
+    "sdk.builder.delete",
+    "sdk.list",
+    "sdk.builder.undo"
+   ]
   },
   "sdk.builder.autofix": {
    "about": "Corrects the names of widgets, settings and colors that the script of the studio has wrong, and runs it again.",
    "example": "sdk.builder\nsdk.builder.autofix",
-   "see": ["sdk.validate", "sdk.builder.codeApply"]
+   "see": [
+    "sdk.validate",
+    "sdk.builder.codeApply"
+   ]
   },
   "sdk.builder.close": {
    "about": "Closes the studio builder and returns to the list of studios. Work that was not saved is lost.",
    "example": "sdk.builder\nsdk.builder.close",
-   "see": ["sdk.builder.save", "sdk.builder"]
+   "see": [
+    "sdk.builder.save",
+    "sdk.builder"
+   ]
   },
   "sdk.builder.codeApply": {
    "about": "Runs the script of the studio and shows the result in the builder. A mistake in the script shows as a message, and the studio stays as it was.",
-   "args": { "src": "The SPL script to run. Without it, the script in the builder." },
+   "args": {
+    "src": "The SPL script to run. Without it, the script in the builder."
+   },
    "example": "sdk.builder mode=\"code\"\nsdk.builder.codeApply",
-   "see": ["sdk.builder.paste", "sdk.builder.autofix"]
+   "see": [
+    "sdk.builder.paste",
+    "sdk.builder.autofix"
+   ]
   },
   "sdk.builder.delete": {
    "about": "Removes a widget from the studio.",
-   "args": { "path": "The place of the widget in the layout: `\"r\"` is the whole studio, `\"r.0\"` its first part, `\"r.0.1\"` the second part of that. Without it, the widget that is selected." },
+   "args": {
+    "path": "The place of the widget in the layout: `\"r\"` is the whole studio, `\"r.0\"` its first part, `\"r.0.1\"` the second part of that. Without it, the widget that is selected."
+   },
    "example": "sdk.builder\nsdk.builder.add kind=\"mixer\" side=\"bottom\"\nsdk.builder.delete",
-   "see": ["sdk.builder.add", "sdk.builder.undo"]
+   "see": [
+    "sdk.builder.add",
+    "sdk.builder.undo"
+   ]
   },
   "sdk.builder.generate": {
    "about": "Makes a new studio from a description in words. Without a language model, a set of rules looks for words that it knows, such as mixer, pendulum or bass. With one, the model writes the script.",
-   "args": { "idea": "The description. Without it, the last one that was given." },
+   "args": {
+    "idea": "The description. Without it, the last one that was given."
+   },
    "changes": "the studio in the builder, and the sounds and sends that the studio sets",
    "example": "sdk.builder\nsdk.builder.generate idea=\"bass with a filter pad\"",
-   "see": ["sdk.builder.refine", "sdk.builder.llmConfig", "sdk.builder.slot"]
+   "see": [
+    "sdk.builder.refine",
+    "sdk.builder.llmConfig",
+    "sdk.builder.slot"
+   ]
   },
   "sdk.builder.llmConfig": {
    "about": "Chooses the language model that writes studios for `sdk.builder.generate` and `sdk.builder.refine`. With no setting given, it shows or hides the setup.",
@@ -117,99 +183,165 @@
     "preset": "An address and a model together. `\"OFFLINE\"` uses no model, and `\"OLLAMA\"` uses one on this computer. `\"OPENAI\"` and `\"GEMINI\"` need a key.",
     "open": "1 shows the setup and 0 hides it."
    },
-   "ranges": { "preset": "OFFLINE, OLLAMA, OPENAI, GEMINI", "open": "0 or 1" },
+   "ranges": {
+    "preset": "OFFLINE, OLLAMA, OPENAI, GEMINI",
+    "open": "0 or 1"
+   },
    "changes": "the setup of this browser, not the song",
    "notes": "Type a key into the setup, and not into a script that you share.",
    "example": "sdk.builder\nsdk.builder.llmConfig preset=\"OFFLINE\"",
-   "see": ["sdk.builder.generate", "sdk.builder.refine"]
+   "see": [
+    "sdk.builder.generate",
+    "sdk.builder.refine"
+   ]
   },
   "sdk.builder.mode": {
    "about": "Changes how the builder shows the studio.",
-   "args": { "mode": "`\"design\"` is for moving panels, `\"code\"` shows the script beside the running studio, and `\"live\"` is the running studio alone. Without it, the next of the three." },
-   "ranges": { "mode": "design, code, live" },
+   "args": {
+    "mode": "`\"design\"` is for moving panels, `\"code\"` shows the script beside the running studio, and `\"live\"` is the running studio alone. Without it, the next of the three."
+   },
+   "ranges": {
+    "mode": "design, code, live"
+   },
    "example": "sdk.builder\nsdk.builder.mode mode=\"code\"",
-   "see": ["sdk.builder", "sdk.builder.codeApply"]
+   "see": [
+    "sdk.builder",
+    "sdk.builder.codeApply"
+   ]
   },
   "sdk.builder.openSpl": {
    "about": "Closes the builder and opens the script of the studio in the SPL editor, where **RUN** starts it.",
    "example": "sdk.builder\nsdk.builder.openSpl",
-   "see": ["sdk.builder.save", "sdk.shareUrl"]
+   "see": [
+    "sdk.builder.save",
+    "sdk.shareUrl"
+   ]
   },
   "sdk.builder.paste": {
    "about": "Replaces the studio in the builder with a script from the clipboard, and runs it.",
-   "args": { "src": "The SPL script to use. Without it, the text on the clipboard." },
+   "args": {
+    "src": "The SPL script to use. Without it, the text on the clipboard."
+   },
    "why": "It needs the script of a whole studio on the clipboard. `sdk.builder.openSpl` shows such a script",
-   "see": ["sdk.builder.codeApply", "sdk.builder.prompt"]
+   "see": [
+    "sdk.builder.codeApply",
+    "sdk.builder.prompt"
+   ]
   },
   "sdk.builder.prompt": {
    "about": "Copies a text for a language model to the clipboard: the rules for a studio, the script as it is, and what is wrong with it.",
    "example": "sdk.builder\nsdk.builder.prompt",
-   "see": ["sdk.copySpec", "sdk.builder.paste"]
+   "see": [
+    "sdk.copySpec",
+    "sdk.builder.paste"
+   ]
   },
   "sdk.builder.redo": {
    "about": "Puts back the last change to the layout that was undone.",
    "errors": "`NOTHING TO REDO` when no change was undone",
    "example": "sdk.builder\nsdk.builder.add kind=\"mixer\" side=\"bottom\"\nsdk.builder.undo\nsdk.builder.redo",
-   "see": ["sdk.builder.undo"]
+   "see": [
+    "sdk.builder.undo"
+   ]
   },
   "sdk.builder.refine": {
    "about": "Changes the studio in the builder from a description in words, and keeps the rest of it.",
-   "args": { "idea": "What to change. Without it, the last description that was given." },
+   "args": {
+    "idea": "What to change. Without it, the last description that was given."
+   },
    "example": "sdk.builder\nsdk.builder.refine idea=\"add a mixer and a keyboard\"",
-   "see": ["sdk.builder.generate", "sdk.builder.undo"]
+   "see": [
+    "sdk.builder.generate",
+    "sdk.builder.undo"
+   ]
   },
   "sdk.builder.save": {
    "about": "Saves the studio with your other studios, closes the builder and opens the studio.",
    "example": "sdk.builder template=\"PENDULUM\"\nsdk.builder.save",
-   "see": ["sdk.exportFloppy", "sdk.shareUrl", "sdk.builder.openSpl"]
+   "see": [
+    "sdk.exportFloppy",
+    "sdk.shareUrl",
+    "sdk.builder.openSpl"
+   ]
   },
   "sdk.builder.slot": {
    "about": "Changes to another of the three slots of the builder, to compare designs. A slot that is empty starts as a copy of the studio shown.",
-   "args": { "slot": "The slot: 0 is A, 1 is B and 2 is C." },
-   "ranges": { "slot": "0 to 2" },
+   "args": {
+    "slot": "The slot: 0 is A, 1 is B and 2 is C."
+   },
+   "ranges": {
+    "slot": "0 to 2"
+   },
    "example": "sdk.builder\nsdk.builder.slot slot=1\nsdk.builder.add kind=\"mixer\" side=\"bottom\"\nsdk.builder.slot slot=0",
-   "see": ["sdk.builder.refine", "sdk.builder.undo"]
+   "see": [
+    "sdk.builder.refine",
+    "sdk.builder.undo"
+   ]
   },
   "sdk.builder.template": {
    "about": "Replaces the studio in the builder with a starting layout.",
-   "args": { "name": "The layout. A name that is not known changes nothing." },
-   "ranges": { "name": "HARMONY, CHIP, STAGE, TONNETZ, PENDULUM, BLANK" },
+   "args": {
+    "name": "The layout. A name that is not known changes nothing."
+   },
+   "ranges": {
+    "name": "HARMONY, CHIP, STAGE, TONNETZ, PENDULUM, BLANK"
+   },
    "example": "sdk.builder\nsdk.builder.template name=\"STAGE\"",
-   "see": ["sdk.builder", "sdk.builder.add"]
+   "see": [
+    "sdk.builder",
+    "sdk.builder.add"
+   ]
   },
   "sdk.builder.undo": {
    "about": "Takes back the last change to the layout of the studio.",
    "errors": "`NOTHING TO UNDO` when the layout has not changed",
    "example": "sdk.builder\nsdk.builder.add kind=\"mixer\" side=\"bottom\"\nsdk.builder.undo",
-   "see": ["sdk.builder.redo", "edit.undo"]
+   "see": [
+    "sdk.builder.redo",
+    "edit.undo"
+   ]
   },
   "sdk.copySpec": {
    "about": "Copies the rules for writing a studio to the clipboard, with every widget and setting, to give to a language model.",
    "example": "sdk.copySpec",
-   "see": ["sdk.builder.prompt", "sdk.list"]
+   "see": [
+    "sdk.builder.prompt",
+    "sdk.list"
+   ]
   },
   "sdk.exportFloppy": {
    "about": "Saves the open studio as a picture of a floppy disk, a PNG file that holds its script. Drop the file on STELLATE to open the studio.",
    "needs": "the builder, or a studio that was made with it",
    "example": "sdk.builder template=\"TONNETZ\"\nsdk.exportFloppy",
-   "see": ["sdk.shareUrl", "sdk.builder.save"]
+   "see": [
+    "sdk.shareUrl",
+    "sdk.builder.save"
+   ]
   },
   "sdk.list": {
    "about": "Shows a message with the names of the widgets that a studio can have.",
    "example": "sdk.list",
-   "see": ["sdk.builder.add", "sdk.copySpec"]
+   "see": [
+    "sdk.builder.add",
+    "sdk.copySpec"
+   ]
   },
   "sdk.shareUrl": {
    "about": "Copies a link to the clipboard that opens the studio. The link holds the whole script of the studio.",
    "needs": "the builder, or a studio that was made with it",
    "example": "sdk.builder template=\"STAGE\"\nsdk.shareUrl",
-   "see": ["sdk.exportFloppy", "sdk.builder.openSpl"]
+   "see": [
+    "sdk.exportFloppy",
+    "sdk.builder.openSpl"
+   ]
   },
   "sdk.validate": {
    "about": "Checks the studio, and shows how many mistakes it has and how to correct the first one.",
    "needs": "the builder, or a studio that was made with it",
    "example": "sdk.builder template=\"HARMONY\"\nsdk.validate",
-   "see": ["sdk.builder.autofix"]
+   "see": [
+    "sdk.builder.autofix"
+   ]
   }
  }
 }

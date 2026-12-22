@@ -62,7 +62,7 @@ LO.add({ key: 'keys', name: 'KEYS', icon: 'piano', tab: 'more', hi: null, tip: '
 
 // SETUP: the song's name, and its values large; a new song; redo
 LO.add({ key: 'setup', name: 'SETUP', icon: 'pSong', tab: 'more', hi: null, tip: "Name, tempo, swing, key and scale",
-  covers: ['song.name', 'song.swing', 'song.key', 'song.scale', 'song.tuning', 'tuning.import', 'song.init', 'edit.redo', 'transport.metro', 'transport.fill', 'machine.expanded'], draw(r, p) {
+  covers: ['song.name', 'song.swing', 'song.key', 'song.scale', 'song.tuning', 'tuning.import', 'song.init', 'edit.redo', 'transport.metro', 'transport.fill'], draw(r, p) {
   const b = LO.header(r, p);
   LO.form('lo.s', b, [
     { field: 'song.name', h: 26 },
@@ -71,7 +71,6 @@ LO.add({ key: 'setup', name: 'SETUP', icon: 'pSong', tab: 'more', hi: null, tip:
     { row: [{ pick: 'song.tuning', label: 'TUNING' }, { btn: { cmd: 'tuning.import', args: { where: 'song' }, label: 'SCALA FILE', icon: 'import' } }] },
     { row: [{ btn: { cmd: 'transport.metro', label: 'METRONOME', icon: 'metro', col: 'select' } }, { btn: { cmd: 'transport.fill', label: 'FILL', icon: 'fill', col: 'amber', ink: 'ink', hold: on => C.exec('transport.fill', { on }) } }] },
     { row: [{ btn: { cmd: 'song.init', label: 'NEW SONG', icon: 'newdoc' } }, { btn: { cmd: 'edit.undo', label: 'UNDO', icon: 'undo' } }, { btn: { cmd: 'edit.redo', label: 'REDO', icon: 'redo' } }] },
-    { row: [{ btn: { cmd: 'machine.expanded', label: 'EXPANDED', col: 'select' } }] },
   ]);
 } });
 })();

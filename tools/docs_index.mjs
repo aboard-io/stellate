@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { splNames, splRead } from './spl_files.mjs';
+import { controls } from './manual/controls.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), docs = join(root, 'ui/docs'), require = createRequire(import.meta.url);
 globalThis.window = globalThis.window || globalThis; if (!window.S88Spl) require('../ui/os/core/spl.js'); if (!window.S88DocCells) require('../ui/doc-cells.js');
@@ -46,8 +47,7 @@ export function libraries() {
   for (const n of splNames('libraries')) own(n); return Object.fromEntries(Object.entries(out).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
 }
 export function help() {
-  const f = join(root, 'tools/manual/data/controls.json'); if (!existsSync(f)) return [];
-  return JSON.parse(readFileSync(f, 'utf8')).screens.flatMap(s => s.controls.map(c => [c.tip || '', c.name, c.range || '', c.about, 'ref-controls', C.slug(s.title), [].concat(c.guide || s.guide || '')[0]]));
+  return controls().screens.flatMap(s => s.controls.map(c => [c.tip || '', c.name, c.range || '', c.about, 'ref-controls', C.slug(s.title), [].concat(c.guide || s.guide || '')[0]]));
 }
 export function lists() {
   const text = [['index.json', JSON.stringify(index(), null, 1)], ['search.json', '[\n' + search().map(s => JSON.stringify(s)).join(',\n') + '\n]'], ['help.json', '[\n' + help().map(h => JSON.stringify(h)).join(',\n') + '\n]'], ['libraries.json', JSON.stringify(libraries())]]; return [...indexes().map(([n, t]) => ['ref/' + n + '.md', t.trimEnd()]), ...text].map(([f, t]) => [f, t + '\n']);

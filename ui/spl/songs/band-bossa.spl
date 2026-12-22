@@ -4,7 +4,7 @@
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "BOSSA BAND", bpm: 132, swing: 53, key: 7, scale: "MAJOR", machine: {dsp: "C"},
+  name: "BOSSA BAND", bpm: 132, swing: 53, key: 7, scale: "MAJOR",
   mix: {gain: 4.14, monoHz: 95, glue: 24, tape: 18},
   fx: [
     {type: "PLATE", p: [60, 40, 20, 70], ret: 40, sync: 0},

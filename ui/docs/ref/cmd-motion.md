@@ -36,7 +36,6 @@ Table: Commands on this page
 | [`motion.slot`](#motion-slot) | Sets the picture slot that the scene is drawn into while it plays. |
 | [`motion.tab`](#motion-tab) | Chooses the panel of settings beside the stage on the motion page. |
 | [`motion.text`](#motion-text) | Sets the words of the selected TEXT shape or LETTER solid. |
-| [`motion.tool`](#motion-tool) | Chooses what a drag on the stage of the motion page does. |
 | [`motion.track`](#motion-track) | Chooses the track whose notes the scene follows. |
 | [`motion.wait`](#motion-wait) | Makes the shape hold the key at or before the cursor until a note plays, or lets it move on again. |
 
@@ -763,7 +762,7 @@ motion.tab key="SHAPE"
 
 The song does not change.
 
-See also: [`motion.layer`](cmd-motion.md#motion-layer), [`motion.tool`](cmd-motion.md#motion-tool).
+See also: [`motion.layer`](cmd-motion.md#motion-layer).
 
 ## motion.text
 
@@ -792,30 +791,6 @@ song.video.motion[0].shapes[0].text: was "STELLATE", now "Side Two"
 ```
 
 See also: [`motion.add`](cmd-motion.md#motion-add), [`motion.set`](cmd-motion.md#motion-set).
-
-## motion.tool
-
-```text
-motion.tool key=TEXT
-```
-
-Chooses what a drag on the stage of the motion page does.
-
-Table: Arguments of motion.tool
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  | "MOVE" moves the shape, "PATH" draws a path for it, and "DRAW" draws the corners of a new shape. |
-
-```spl alone
-go.vid
-vid.view value=9
-motion.tool key="PATH"
-```
-
-The song does not change.
-
-See also: [`motion.path`](cmd-motion.md#motion-path), [`motion.points`](cmd-motion.md#motion-points).
 
 ## motion.track
 

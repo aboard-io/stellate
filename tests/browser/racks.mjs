@@ -1,13 +1,14 @@
 // The cabinets in the rack (SYS > RACK, ui/rack-studio.js): every rack file opened by its address stands there as
 // panels and is heard from the engine; and in each cabinet a cable is patched by hand, a control turned, a module added
 // and moved, each undone in one step, and the rack is there again after a reload. ONLY=west-cabinet takes one.
+// (the matrix cabinet has no cables: matrix.mjs works it; eurorack.mjs builds a case)
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {chromium, root, studio} from './site.mjs';
 
 const data=JSON.parse(readFileSync(join(root,'ui/spl/racks.json'),'utf8')), only=process.env.ONLY;
-const racks=data.racks.filter(r=>!only||r.id===only), cabinets=[...new Set(racks.map(r=>r.cabinet).filter(Boolean))].filter(id=>!only||id===only);
+const racks=data.racks.filter(r=>!only||r.id===only), cabinets=[...new Set(racks.map(r=>r.cabinet).filter(Boolean))].filter(id=>!['matrix-cabinet','eurorack'].includes(id)&&(!only||id===only));
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 try {
   const p=await browser.newPage({viewport:{width:1440,height:1000}}), errors=[];
@@ -28,6 +29,7 @@ try {
     await p.waitForFunction(()=>document.querySelector('.rk-mod')&&!S88RackStudio.state.busy).catch(()=>assert.fail(r.id+' did not open'));
     const got=await p.evaluate(()=>({design:S88.song.micro[S88Racks.rackAt(S88.song,S88RackStudio.state.track).design].name, mods:document.querySelectorAll('.rk-mod').length, cables:document.querySelectorAll('.rk-cable').length, want:S88RackStudio.state.rack3.cables.length, bad:S88RackStudio.state.bad, patch:document.querySelector('[data-rk-sel="patch"]').value}));
     assert.equal(got.design,r.design,r.id); assert.equal(got.patch,r.id); assert(!got.bad,r.id); assert(got.mods>=4,r.id+' panels '+got.mods); assert.equal(got.cables,got.want,r.id+' cables drawn');
+    if (r.id==='eurorack-sympathy') continue; // (an effect: silent until it hangs on a track, tests/rack-files.test.mjs)
     const level=await heard(48); assert(level>0.01&&level<=1,`${r.id} is heard: ${level}`);
   }
 

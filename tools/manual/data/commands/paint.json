@@ -1,46 +1,5 @@
 {
  "commands": {
-  "paint.focus": {
-   "about": "Hides the tools on the paint page so that the picture fills it, or brings the tools back.",
-   "needs": "the paint page.",
-   "example": "go.vid\nvid.view value=8\npaint.focus",
-   "see": [
-    "paint.zoom",
-    "paint.panel"
-   ]
-  },
-  "paint.exchange": {
-   "about": "Exchanges the drawing color and the background color.",
-   "needs": "the paint page.",
-   "example": "go.vid\nvid.view value=8\npaint.fg value=5\npaint.exchange",
-   "see": [
-    "paint.fg",
-    "paint.bg",
-    "paint.swap"
-   ]
-  },
-  "paint.pickup": {
-   "about": "Selects the tool that picks up part of the picture as a brush. The next drag on the picture marks the part.",
-   "needs": "the paint page.",
-   "example": "go.vid\nvid.view value=8\npaint.pickup",
-   "see": [
-    "paint.grab",
-    "paint.brush"
-   ]
-  },
-  "paint.step": {
-   "about": "Shows the next frame or the one before. After the last frame comes the first.",
-   "args": {
-    "d": "Below 0 goes back one frame. Above 0 goes forward one frame."
-   },
-   "needs": "the paint page, and a picture with two frames or more.",
-   "example": "go.vid\nvid.view value=8\npaint.slot value=0\npaint.stroke pts=[[40, 100], [280, 100]] tool=\"LINE\" fg=1\npaint.addFrame\npaint.step d=1",
-   "see": [
-    "paint.frame",
-    "paint.addFrame",
-    "paint.onion"
-   ]
-  },
   "paint.onion": {
    "about": "Shows the frame before in blue and the next frame in pink under the frame being painted, or stops showing them.",
    "notes": "Only the paint page looks different. The picture does not change.",
@@ -109,8 +68,7 @@
    "errors": "A number past the last frame is taken as the last frame.",
    "example": "paint.slot value=0\npaint.stroke pts=[[40, 100], [280, 100]] tool=\"LINE\" fg=1\npaint.addFrame\npaint.frame value=0",
    "see": [
-    "paint.addFrame",
-    "paint.step"
+    "paint.addFrame"
    ]
   },
   "paint.addFrame": {
@@ -202,8 +160,7 @@
    "example": "paint.bg value=3",
    "see": [
     "paint.fg",
-    "paint.clear",
-    "paint.exchange"
+    "paint.clear"
    ],
    "ranges": {
     "value": "0 to 255"
@@ -678,8 +635,7 @@
    "needs": "a picture with two frames or more.",
    "example": "paint.slot value=0\npaint.stroke pts=[[40, 100], [280, 100]] tool=\"LINE\" fg=1\npaint.addFrame\npaint.move.play",
    "see": [
-    "paint.beats",
-    "paint.step"
+    "paint.beats"
    ]
   },
   "paint.gun": {
@@ -770,8 +726,7 @@
    "needs": "a picture in the selected slot, and two different colors.",
    "example": "paint.slot value=0\npaint.stroke pts=[[60, 60], [90, 80]] tool=\"SOLIDBOX\" fg=2\npaint.swap a=2 b=33",
    "see": [
-    "paint.copyColour",
-    "paint.exchange"
+    "paint.copyColour"
    ],
    "ranges": {
     "a": "0 to 255",
@@ -1016,7 +971,7 @@
   }
  },
  "about": "The `paint` commands draw the pictures that the video layers show. A picture is 320 by 200 pixels in 256 colors, and it can hold up to 64 frames for an animation.",
- "intro": "The commands work on the picture in the selected slot, on the frame that is shown, with the selected tool and colors. There are eight shared slots, counted from 0, and `paint.new` makes more paintings after them. Points are lists of x and y in pixels from the top left corner, so `[160, 100]` is the middle. Color 0 is the key: on a layer whose blend is KEY, the layer below shows through it. A few commands need the paint page to be open, which `go.vid` and then `vid.view value=8` do. The first picture of a song stores its whole video at once, and an example then shows `song.video: added a map`.",
+ "intro": "The commands work on the picture in the selected slot, on the frame that is shown, with the selected tool and colors. There are eight shared slots, counted from 0, and `paint.new` makes more paintings after them. Points are lists of x and y in pixels from the top left corner, so `[160, 100]` is the middle. Color 0 is the key: on a layer whose blend is KEY, the layer below shows through it. The first picture of a song stores its whole video at once, and an example then shows `song.video: added a map`.",
  "guide": [
   "pictures",
   "video"

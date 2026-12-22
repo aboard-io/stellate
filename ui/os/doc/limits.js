@@ -1,7 +1,6 @@
 // STELLATE 88 song kernel: LIMITS (docs/ENGINE-MODERN.md), what a song may use of the engine: song.limits, each a number
 // or free (left out). The engine reads the same object (src/stellate88/SongLimits.h, which says what each one does) and
-// answers M.call('limits') with what is used of each. A song without limits keeps the rules it was made under; the first
-// limit set on it starts from those, so nothing else about it changes. Pure: ops for the caller to dispatch (the
+// answers M.call('limits') with what is used of each. Pure: ops for the caller to dispatch (the
 // commands: os/app/limits.js). Defines window.S88Limits.
 (function () {
 'use strict';
@@ -16,13 +15,13 @@ L.FIELDS = [
   { key: 'effects', name: 'EFFECTS', lo: 1, hi: 65535, unit: 'CYCLES', tip: 'Work for the sends and inserts together. An insert that does not fit is passed over' },
   { key: 'rate', name: 'SAMPLE RATE', lo: 1000, hi: 192000, unit: 'HZ', tip: 'The mix at this sample rate' },
   { key: 'bits', name: 'BITS', lo: 1, hi: 24, unit: '', tip: 'The mix in words this long' },
-  { key: 'memory', name: 'MEMORY', lo: 64, hi: 1048576, unit: 'KB', tip: 'Samples, drawn tables, takes and cubes together' },
+  { key: 'memory', name: 'MEMORY', lo: 64, hi: 1048576, unit: 'KB', tip: 'Samples, drawn tables and cubes together' },
 ];
 /** the starting points, by what they do (SongLimits.cpp LIMIT_PRESETS: tests/ui/limits.js holds the two equal) @type {LimitPreset[]} */
 L.PRESETS = [
   { name: 'FREE', about: 'No limits', limits: {} },
   { name: '16 BIT 44 KHZ', about: 'The mix at 44.1 kHz in 16 bits. Nothing else is limited', limits: { rate: 44100, bits: 16 } },
-  { name: '256 OPERATORS', about: '256 operators, 1536 cycles of effects, 2 MB: the rules a song had before limits', limits: { operators: 256, effects: 1536, memory: 2048 } },
+  { name: '256 OPERATORS', about: '256 operators, 1536 cycles of effects, 2 MB', limits: { operators: 256, effects: 1536, memory: 2048 } },
   { name: '32 OPERATORS', about: '32 operators to share, 16 notes at most', limits: { voices: 16, operators: 32 } },
   { name: '12 BIT 26 KHZ', about: 'Eight tracks, eight notes, 768 KB, 12 bits held at 26 kHz', limits: { tracks: 8, voices: 8, rate: 26040, bits: 12, memory: 768, converter: 'LADDER' } },
   { name: '8 BIT 22 KHZ', about: 'Four tracks, four notes, 512 KB, 8 bits held at 22 kHz', limits: { tracks: 4, voices: 4, rate: 22050, bits: 8, memory: 512, converter: '8-BIT' } },
@@ -30,13 +29,8 @@ L.PRESETS = [
 ];
 L.CONVERTERS = ['SONG', 'CLEAN', 'LADDER', '8-BIT'];
 const own = (/** @type {any} */ s) => !!(s && s.limits && typeof s.limits === 'object' && !Array.isArray(s.limits));
-/** the limits a song plays under: its own, or the rules before them (SongLimits.cpp limitsBefore) @param {any} [s] @returns {SongLimits} */
-L.of = s => {
-  s = s || M.song;
-  if (own(s)) return s.limits;
-  const ex = Math.max(0, Math.min(2, ((s && s.machine) || {}).expanded | 0));
-  return { operators: [256, 512, 2048][ex], effects: 1536 * (1 + Math.min(M.MAX_GROUPS, ((s && s.groups) || []).length)), memory: ex ? 49152 : 2048 };
-};
+/** a song's limits (none: everything free) @param {any} [s] @returns {SongLimits} */
+L.of = s => { s = s || M.song; return own(s) ? s.limits : {}; };
 /** the preset a song's limits are, or '' @param {any} [s] */
 L.presetOf = s => { const l = JSON.stringify(sorted(L.of(s))), p = L.PRESETS.find(q => JSON.stringify(sorted(q.limits)) === l); return p ? p.name : ''; };
 const sorted = (/** @type {any} */ o) => Object.keys(o).filter(k => o[k]).sort().map(k => [k, o[k]]);

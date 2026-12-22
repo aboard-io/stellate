@@ -207,7 +207,7 @@ Table: Commands for one voice
 
 ## Notes
 
-- The SOUND page of the full machine has all the controls of a voice, with its throat, its choir and a square of vowels: see [The SOUND page](ref/page-sound.md).
+- The row has the main controls of a voice. The vibrato, the breath, the throat and the settings of a choir have commands. [Run them on the open song](tracks.md#running-a-command-on-the-open-song).
 - **MONO** suits a lead line, because each syllable then ends when the next one starts.
 
 ## Related topics

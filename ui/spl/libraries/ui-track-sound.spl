@@ -132,7 +132,11 @@ def _render_row_sound(tr, ti, col, ctx)
     p_menu(is_vox ? "voice" : _raw_mode_icon(tr.mode), _raw_preset_lbl(tr), "track_inst", {track: ti}, false, is_vox ? "violet" : "", "Pick instrument, model, voice, or kit"),
     p_el("div", "raw-pair", mode_btns)
   ]
-  if uml == none and not is_vox
+  let is_inst = tr.instrument != none and tr.instrument != ""
+  if is_inst
+    push(cell_ch, p_btn("", "OPEN", false, "green", "Open the instrument's own page over the song", {do: "open_instrument", track: ti}))
+  end
+  if uml == none and not is_vox and not is_inst
     push(cell_ch, p_btn("", "N9 SYNTH", false, "violet", "Switch track to 4-voice Neural9 synth", {do: "snd_n9_select_inst", track: ti, idx: 0}))
   end
 

@@ -10,6 +10,7 @@
 
 let data = {
   name: "ARABESQUE", bpm: 138, key: 9, id: "score-burgmuller-arabesque", meter: {"num": 2, den: 4},
+  mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},

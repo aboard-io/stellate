@@ -1,0 +1,37 @@
+# PIPES AND SKINS: a pipe on the key, a stopped one a fifth over it on its own steps, and a drum.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-pipes.spl
+# @icon T_OSC
+# @title Pipes and skins
+# @about A breathy pipe on the key, a stopped one answering in steps, a skin drum.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("PIPES AND SKINS", 2, 84)
+let k = keyed(r, "KEYS")
+let p = pipe(r, "PIPE")
+let s = sequencer8(r, "SEQUENCER")
+let p2 = pipe(r, "PIPE 2")
+let l = lfo4(r, "LFO")
+let c = clocks(r, "CLOCK")
+let g = glide(r, "GLIDE")
+row(r)
+let t = triggers8(r, "TRIGGERS")
+let d = skin(r, "SKIN")
+let x = mixer4(r, "MIXER")
+let e = springs(r, "SPRINGS")
+let y = output2(r, "OUTPUT")
+notes("SEQUENCER", [0, "-", 3, 7, "-", 10, 7, "-"])
+beats("TRIGGERS", "a", "x..x..x.")
+cords([[k.gate, p.pressure], [c.div2, s.clock], [s.cv, g.input], [g.out, p2.voct], [s.gate, p2.pressure], [t.a, d.trig]])
+cords([[p.out, x.in1], [p2.out, x.in2], [d.out, x.in3], [x.out, e.input], [e.out, y.in1]])
+turn("PIPE 2", "tune", "v", 2)
+turn("PIPE 2", "stop", "v", 1)
+turn("GLIDE", "s", "up", 0.02)
+turn("GLIDE", "s", "down", 0.02)
+turn("SKIN", "tune", "v", 0.5)
+turn("MIXER", "g2", "amt", 0.45)
+
+play(r, 500)
+pattern.len value=32
+note.add notes=[{s: 0, n: 57, l: 7, v: 96}, {s: 8, n: 60, l: 7, v: 96}, {s: 16, n: 64, l: 7, v: 96}, {s: 24, n: 55, l: 7, v: 96}]
+say "PIPES AND SKINS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

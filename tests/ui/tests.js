@@ -573,7 +573,7 @@ module.exports = (H, assert) => {
     const ramps = H.calls.filter(c2 => c2[0] === 'ramp').slice(n0);
     assert(ramps.length >= 1, 'a ramp');
     const last = ramps[ramps.length - 1];
-    assert.strictEqual(last[1], D.param(1, 'CUTOFF'), 'the cutoff of track 2'); assert.strictEqual(last[3], '1 BAR', 'smoothed over a bar'); assert(last[2] > 100, 'towards the top');
+    assert.strictEqual(last[1], M.paramIndex(1, 'CUTOFF'), 'the cutoff of track 2'); assert.strictEqual(last[3], '1 BAR', 'smoothed over a bar'); assert(last[2] > 100, 'towards the top');
     // TRANSITION (it was REMIX): a pad a mode, LATCH runs its length up to the scene's end (quant END), HOLD while held, at once
     C.exec('remix.hold', { v: 1 }); C.exec('remix.len', { value: 3 }); H.page('perform');
     const st = H.hit('pf.rx0'); const n1 = H.calls.length; H.down(...H.center(st)); await H.tick(2); H.up(...H.center(st)); await H.tick(2);
@@ -1241,8 +1241,8 @@ module.exports = (H, assert) => {
     assert.strictEqual(JSON.stringify(M.song), before, 'one undo restores the song');
   };
 
-  // the DSP-88's chain (docs/STELLATE88.md 3.1): A B C, the reverb in C; the order only by hand; the feeds, the revision, WIDTH
-  T['MIX: the effects chain: A B C with the reverb in C, a type kept in place, a drag reorders (one undo), FEED, REV D, WIDTH'] = async () => {
+  // the DSP-88's chain (docs/STELLATE88.md 3.1): A B C, the reverb in C; the order only by hand; the feeds, WIDTH
+  T['MIX: the effects chain: A B C with the reverb in C, a type kept in place, a drag reorders (one undo), FEED, WIDTH'] = async () => {
     const saved = json(), set = (fx, o) => { V.setSong(Object.assign(JSON.parse(saved), { fx, fxOrder: o.order, fxPin: o.pin || 0 })); H.frames(1); };
     const slot = (type, feed) => ({ type, p: [50, 50, 50, 50], ret: 60, sync: 0, div: 0, feed: feed || 0 });
     // a new song (both of them): the echo in A, the hall in C, the chain A B C
@@ -1295,8 +1295,7 @@ module.exports = (H, assert) => {
     assert.strictEqual(C.exec('fx.feed', { k: 2, value: 50 }), false, 'the last feeds nothing: refused');
     C.exec('fx.feed', { k: 0, value: 30 }); assert.strictEqual(M.song.fx[0].feed, 30);
     M.song.fx[2].type = 'OFF'; assert.strictEqual(M.fxNext(M.song, 0), -1, 'the next on: none when it is OFF'); V.undo();
-    // the DSP-88's revision and the strip's width
-    const rev = (M.song.machine || {}).dsp || 'B'; C.exec('machine.dsp'); assert.strictEqual(M.song.machine.dsp, rev === 'D' ? 'B' : 'D'); V.undo(); assert.strictEqual((M.song.machine || {}).dsp || 'B', rev, 'one undo');
+    // the strip's width
     H.frames(1); assert(H.hit('mx.w0'), 'a WIDTH bar on the strip');
     C.exec('track.width', { t: 0, value: 160 }); assert.strictEqual(M.song.tracks[0].width, 160); C.exec('track.width', { t: 0, value: 400 }); assert.strictEqual(M.song.tracks[0].width, 200, 'kept in range');
     assert(V.destFor('fx.feed', { k: 1 }).id === 'FEED B' && V.destFor('track.width', { t: 0 }).id === 'TRACK WIDTH', 'both modulatable');

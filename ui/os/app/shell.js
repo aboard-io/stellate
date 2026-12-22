@@ -293,7 +293,7 @@ C.defs('global', [
     tip: 'Stop the loop and every note heard', gen: () => ({}), run: () => { A.auditionStop(); } },
 ]);
 /** @returns {MenuItem[]} */
-A.songMenu = () => [{ cmd: 'file.new' }, { cmd: 'file.open' }, { cmd: 'file.save' }, { cmd: 'file.saveAs' }, { cmd: 'file.rename' }, { sep: true }, { cmd: 'file.export' }, { cmd: 'file.import' }, { sep: true }, { cmd: 'view.lores', args: { on: 1 } }, { cmd: 'machine.expanded' }, { cmd: 'setup.boot' }, { cmd: 'setup.look' }, { cmd: 'setup.workspace' }];
+A.songMenu = () => [{ cmd: 'file.new' }, { cmd: 'file.open' }, { cmd: 'file.save' }, { cmd: 'file.saveAs' }, { cmd: 'file.rename' }, { sep: true }, { cmd: 'file.export' }, { cmd: 'file.import' }, { sep: true }, { cmd: 'view.lores', args: { on: 1 } }, { cmd: 'setup.boot' }, { cmd: 'setup.look' }, { cmd: 'setup.workspace' }];
 A.addTrackItems = () => {
   const items = /** @type {MenuItem[]} */ ([{ cmd: 'track.add', args: { mode: 0 } }, { cmd: 'track.add', args: { mode: 1 } }, { cmd: 'track.add', args: { mode: 3 } }]);
   const kits = (L.presets.kits || []).filter(k => k.kit && !k.retired), pats = (L.presets.patches || []).filter(p => p.patch && !p.retired);

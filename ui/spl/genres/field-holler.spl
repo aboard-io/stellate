@@ -12,17 +12,19 @@ let genre = {
     slows: none, swells: none,
   },
   drums: {reverb: 10},
-  bass: {sound: "Low cello, sampled", player: "BASSES", line: [], level: -13, reverb: 21},
+  bass: {sound: "Low cello, sampled", player: "BASSES", line: [], reverb: 21},
   chords: {
     sound: "Drawbar and pipe organ", player: "ORGAN",
     line: [],
-    plays: "line", level: -10, pan: -3, reverb: 42,
+    plays: "line", level: -1, pan: -3, reverb: 42,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[[0, 8, 6], [6, 7, 1], [7, 5, 3]], [[1, 5, 1], [2, 7, 4], [6, 5, 1], [7, 4, 1], [8, 3, 1], [9, 1, 5]]],
-    phrases: "pairs", in_thirds: true, sings: "BLUES", level: -13, pan: 26, chorus: 10,
-    reverb: 46, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", in_thirds: true,
+    sings: "BLUES", level: -1, pan: 26, chorus: 10, reverb: 46, grows: none,
+  },
+  melody: {
+    style: "holler", by: {answer: 3, song: 2}, notes: [3, 7], triplets: 30, rests: 38,
+    range: [-2, 8], leaps: 18, repeats: 34,
   },
   style: {sound: "blues", mix: "BLUES", glue: 2},
 }

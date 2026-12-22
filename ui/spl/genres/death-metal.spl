@@ -14,17 +14,13 @@ let genre = {
     grooves: [{chance: 40, kick: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], snare: [8]}],
     reverb: 4,
   },
-  bass: {
-    line: [[0, 1, 1], [3, 6, 1], [4, 6, 1], [7, 8, 1], [8, 1, 1], [12, 1, 1], [15, 1, 1]],
-    reverb: 4,
-  },
+  bass: {reverb: 4},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR",
-    line: [[[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 1, 1], [4, 2, 1], [5, 2, 1], [6, 2, 1], [7, 2, 1], [8, 4, 1], [9, 4, 1], [10, 4, 1], [11, 4, 1], [12, 3, 1], [13, 3, 1], [14, 2, 1], [15, 2, 1]], [[0, 1, 3], [3, 2, 3], [6, 1, 2], [8, 5, 3], [11, 4, 3], [14, 2, 2]]],
-    amp: "fuzz", level: 16, pan: -1, reverb: 17,
+    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 1, pan: -1, reverb: 17,
   },
-  lead: {
-    line: [[0, 1, 1], [1, 2, 1], [5, 1, 1], [9, 2, 1], [12, 3, 1]],
-    sings: "GROWL", level: -15, pan: 12, reverb: 23,
+  lead: {sings: "GROWL", level: -1, pan: 12, reverb: 23},
+  melody: {
+    style: "harsh voice", solo: {line: 3, row: 1}, notes: [7, 13], range: [-3, 2],
+    chromatic: 16,
   },
 }

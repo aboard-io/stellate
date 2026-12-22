@@ -1,7 +1,7 @@
 // The ISD-88's budget against the songs (docs/STELLATE88.md section 22): plays each song (ui/songs/*.json, or the files
 // named) through the engine in SONG mode, start to end, with a pool too big to run out, and reports the slots its voices
-// take: the peak, the 99th percentile of the blocks, the share of time over the period pool; then plays it again in
-// period mode and counts the notes the budget takes.
+// take: the peak, the 99th percentile of the blocks, the time over a limit of 256; then plays it again
+// under that limit and counts the notes it takes.
 //   build/s88budget [ui] [song.json ...]
 #include "../src/stellate88/Studio.h"
 #include <algorithm>
@@ -13,6 +13,7 @@
 using namespace s88;
 static std::string readFile(const std::string& p) { std::ifstream f(p, std::ios::binary); std::stringstream s; s << f.rdbuf(); return s.str(); }
 
+static constexpr int LIMIT = 256;
 struct Run { int peak = 0, p99 = 0; double over = 0; uint32_t stolen = 0; double secs = 0; int at[numTracks] = {}; int bar = 0; };
 
 static Run play(Studio& studio, const Json& j, int pool) {
@@ -37,7 +38,7 @@ static Run play(Studio& studio, const Json& j, int pool) {
         const Status s = e.status();
         used.push_back(s.slots);
         if (s.slots > r.peak) { r.peak = s.slots; r.bar = s.bar; for (int t = 0; t < numTracks; ++t) r.at[t] = s.pool[t]; }
-        if (s.slots > poolSmall) r.over += double(B) / 48000;
+        if (s.slots > LIMIT) r.over += double(B) / 48000;
     }
     const Status s = e.status();
     for (int t = 0; t < numTracks; ++t) r.stolen += s.stolen[t];
@@ -64,12 +65,12 @@ int main(int argc, char** argv) {
         if (d) closedir(d);
         std::sort(files.begin(), files.end());
     }
-    std::printf("pool %d (EXPANDED %d)\n%-40s %6s %6s %8s %8s\n", poolSmall, poolMedium, "song", "peak", "p99", "over s", "stolen");
+    std::printf("a limit of %d operators\n%-40s %6s %6s %8s %8s\n", LIMIT, "song", "peak", "p99", "over s", "stolen");
     for (const auto& f : files) {
         bool ok = false;
         const Json j = Json::parse(readFile(f), &ok);
         if (!ok) { std::printf("%s: does not parse\n", f.c_str()); continue; }
-        const Run big = play(studio, j, 100000), per = play(studio, j, poolSmall);
+        const Run big = play(studio, j, 100000), per = play(studio, j, LIMIT);
         const std::string name = f.substr(f.find_last_of('/') + 1);
         std::printf("%-40s %6d %6d %8.1f %8u   at bar %d:", name.c_str(), big.peak, big.p99, big.over, per.stolen, big.bar + 1);
         for (int t = 0; t < numTracks; ++t) std::printf(" %d", big.at[t]);

@@ -12,20 +12,20 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 8},
   bass: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
-    line: [[7, 3, 1], [9, 1, 1], [13, 1, 1]],
-    level: -15, reverb: 11,
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", level: -1, reverb: 11,
   },
   chords: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
-    line: [[2, 3, 1], [6, 7, 1], [10, 2, 1]],
-    level: -4, pan: -12, reverb: 28,
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", pan: -12, reverb: 28,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 1, 1], [2, 3, 1], [7, 3, 1], [11, 6, 1], [13, 1, 1], [14, 5, 1]],
-    phrases: "pairs", sings: "ART SONG", level: -19, pan: 9, reverb: 28,
-    grows: {type: "HALL 16", low: 4, high: 14},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "ART SONG",
+    level: -2, pan: 9, reverb: 28, grows: {type: "HALL 16", low: 4, high: 14},
+  },
+  bassline: {style: "ballad"},
+  comping: {style: "piano ballad"},
+  melody: {
+    style: "ballad", by: "song", offbeat: 6, triplets: 0, leaps: 38,
+    phrases: {aaba: 2, abab: 2}, chorus: {same: 1, new: 2},
   },
   style: {sound: "vintage", mix: "CLASSICAL", glue: 2},
 }

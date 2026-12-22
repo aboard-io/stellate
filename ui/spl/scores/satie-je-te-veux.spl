@@ -10,6 +10,7 @@
 
 let data = {
   name: "JE TE VEUX", bpm: 168, scale: "MAJOR", id: "score-satie-je-te-veux", meter: {"num": 3, den: 4},
+  mix: {glue: 30, tape: 20},
   tempo: [
     {bar: 0, bpm: 168}, {bar: 28.5, bpm: 154.45}, {bar: 56.25, bpm: 168}, {bar: 81, bpm: 154.45},
     {bar: 108.75, bpm: 168}, {bar: 109.5, bpm: 154.45},

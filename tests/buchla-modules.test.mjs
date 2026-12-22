@@ -298,11 +298,11 @@ for (const [file, title, least, beat] of [['west-200', 'WEST 200', 16, 0.2], ['w
   // (heard on its own track: the song's track 2 moved to 1, where hear plays)
   const song = V.clone(M.song); song.tracks[1] = song.tracks[2];
   const x = await hear(song, { secs: 2.2 });
-  // struck on each beat: the loudness, 10 ms at a time, less its mean, most like itself a beat later
-  const env = []; for (let s = 0.05; s + 0.01 <= 2.2; s += 0.01) env.push(rms(x, s, s + 0.01));
-  const mean = env.reduce((a, b) => a + b, 0) / env.length;
+  // struck on each beat: the loudness, 10 ms at a time, less its slow swell (the 310 ms round it), most like itself one, two and three beats later
+  const raw = []; for (let s = 0.05; s + 0.01 <= 2.2; s += 0.01) raw.push(rms(x, s, s + 0.01));
+  const env = raw.map((v, i) => { const near = raw.slice(Math.max(0, i - 15), i + 16); return v - near.reduce((a, b) => a + b, 0) / near.length; });
   let best = -Infinity, lag = 0;
-  for (let l = 12; l <= 30; ++l) { let c = 0; for (let i = 0; i + l < env.length; ++i) c += (env[i] - mean) * (env[i + l] - mean); if (c > best) { best = c; lag = l * 0.01; } }
+  for (let l = 12; l <= 30; ++l) { let c = 0; for (const m of [l, 2 * l, 3 * l]) { let q = 0; for (let i = 0; i + m < env.length; ++i) q += env[i] * env[i + m]; c += q / (env.length - m); } if (c > best) { best = c; lag = l * 0.01; } }
   ok(rms(x, 0.2, 2.2) > 1e-3 && near(lag, beat, 0.011), title + ' heard, struck every ' + beat + ' s (its loudness repeats every ' + lag.toFixed(3) + ' s)');
 }
 

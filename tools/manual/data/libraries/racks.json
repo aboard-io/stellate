@@ -7,7 +7,7 @@
  ],
  "functions": {
   "rack": {
-   "about": "Makes a new voice design with nothing in it but the key and the output, and opens it on the DESIGN page.",
+   "about": "Makes a new voice design with nothing in it but the key and the output.",
    "params": {
     "name": "(string) The name of the design"
    },

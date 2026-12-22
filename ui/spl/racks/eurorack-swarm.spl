@@ -1,0 +1,30 @@
+# SWARM: five saws spread wide through the state filter and a phaser, opened by a slow envelope.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-swarm.spl
+# @icon T_OSC
+# @title Swarm
+# @about Five saws opening through a filter and a phaser: a wide chord pad.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("SWARM CASE", 1, 104)
+let k = keyed(r, "KEYS")
+let o = swarm(r, "SWARM")
+let l = lfo4(r, "LFO")
+let f = statefilter(r, "STATE FILTER")
+let e = envelope(r, "ENVELOPE")
+let e2 = envelope(r, "ENVELOPE 2")
+let p = phaser(r, "PHASER")
+let a = amplifiers(r, "VCA")
+let y = output2(r, "OUTPUT")
+cords([[k.gate, e.gate], [k.gate, e2.gate], [o.out, f.input], [e2.out, f.cv1], [l.sine, o.cv], [f.low, p.input], [p.out, a.in1], [e.out, a.cv1], [a.out1, y.in1]])
+shape_env("ENVELOPE", 180, 800, 0.85, 900)
+shape_env("ENVELOPE 2", 700, 1500, 0.5, 900)
+turn("LFO", "hz", "hz", 0.17)
+turn("SWARM", "cv", "amt", 0.12)
+turn("STATE FILTER", "cut", "v", 1.6)
+turn("STATE FILTER", "c1a", "b", 3)
+
+play(r, 1100)
+pattern.len value=32
+note.add notes=[{s: 0, n: 45, l: 14, v: 92}, {s: 0, n: 57, l: 14, v: 88}, {s: 0, n: 60, l: 14, v: 88}, {s: 0, n: 64, l: 14, v: 88}, {s: 16, n: 41, l: 14, v: 92}, {s: 16, n: 57, l: 14, v: 88}, {s: 16, n: 60, l: 14, v: 88}, {s: 16, n: 65, l: 14, v: 88}]
+say "SWARM CASE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

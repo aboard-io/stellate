@@ -1,0 +1,31 @@
+# MATRIX RANDOM: the 1036 catches a noise eight times a second and hands it to the 1047, tuned near its own ringing. Line
+# 1 below is its steps; the second hold, slower, drifts the notes of nothing but the pulse width.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/matrix-cabinet-random.spl
+# @icon T_OSC
+# @title Matrix Random
+# @about A noise caught eight times a second, stepping the filter that sings over two oscillators.
+use "matrix-systems"
+
+track.select t=1
+let r = rack("MATRIX RANDOM")
+let c = maincabinet(r)
+sound(1, [c.osc1.saw, c.osc2.pulse, c.multi.in1])
+turn("1004 OSC 2", "tune", "v", 0.5)
+sound(2, [c.multi.low, c.filt.in1])
+sound(10, [c.filt.amp])
+control(1, [c.env.env1, c.filt.acv1])
+control(3, [c.hold.hold1, c.multi.fcv1])
+control(4, [c.hold.hold2, c.osc2.pwm])
+turn("1036 SAMPLE HOLD", "ahz", "hz", 8)
+turn("1047 FILTER", "freq", "v", 5)
+turn("1047 FILTER", "res", "v", 0.85)
+turn("1047 FILTER", "fa1", "b", 1.5)
+turn("1047 FILTER", "i1", "amt", 0.5)
+turn("1006 FILTAMP", "cut", "v", 20)
+turn("1006 FILTAMP", "ladder", "res", 0)
+shape("1003 ENVELOPES", 1, 10, 500, 0.85, 500)
+
+play(r, 600)
+pattern.len value=32
+note.add notes=[{s: 0, n: 45, l: 16, v: 104}, {s: 16, n: 41, l: 16, v: 104}]
+say "MATRIX RANDOM: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

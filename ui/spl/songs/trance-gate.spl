@@ -8,6 +8,8 @@ song.swing value=50
 song.key value=9
 song.scale value="MINOR"
 mix.gain value=2.71
+mix.glue value=30
+mix.tape value=20
 sequence(0, [["I", "MIN"], ["VI", "MAJ"], ["III", "MAJ"], ["VII", "MAJ"]])
 preset.load for="fx" slot=2 name="Big hall"
 preset.load for="fx" slot=0 name="Eighth ping-pong"

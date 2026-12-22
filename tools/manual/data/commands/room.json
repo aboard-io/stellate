@@ -24,7 +24,6 @@
    "see": [
     "room.leave",
     "room.edit",
-    "studio.open",
     "room.lesson"
    ]
   },
@@ -62,12 +61,11 @@
    "needs": "a studio with an instrument or a rack, such as `\"acid-line\"`",
    "example": "room.open name=\"acid-line\"\nroom.fresh",
    "see": [
-    "room.leave",
-    "studio.fresh"
+    "room.leave"
    ]
   },
   "room.copy": {
-   "about": "Copies the script of the studio to the SCRIPT page, so that you can change it and run it as a studio of your own. The studio closes and your song comes back.",
+   "about": "Copies the script of the studio, so that you can change it and run it as a studio of your own. The studio closes and your song comes back.",
    "needs": "a studio that is open",
    "changes": "the script, not the song",
    "example": "room.open name=\"acid-line\"\nroom.copy",
@@ -85,18 +83,6 @@
    "see": [
     "room.copy",
     "files"
-   ]
-  },
-  "room.tab": {
-   "about": "Chooses which studios the STUDIOS page lists.",
-   "args": {
-    "tab": "The kind: `\"ALL\"`, `\"PLAY\"`, `\"LESSON\"`, `\"LOOPS\"`, `\"TOOLS\"` or `\"MINE\"`."
-   },
-   "changes": "the screen, not the song",
-   "example": "go.studios\nroom.tab tab=\"LESSON\"",
-   "see": [
-    "room.open",
-    "studio.open"
    ]
   },
   "room.lesson": {
@@ -480,8 +466,7 @@
    "needs": "a note in the first 4 bars",
    "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.copy",
    "see": [
-    "room.melody.bars",
-    "room.melody.half"
+    "room.melody.bars"
    ]
   },
   "room.melody.bars": {
@@ -495,21 +480,7 @@
    "needs": "the melody studio, from `room.open name=\"melody\"`",
    "example": "room.open name=\"melody\"\nroom.melody.bars n=8",
    "see": [
-    "room.melody.half",
     "room.melody.copy"
-   ]
-  },
-  "room.melody.half": {
-   "about": "Chooses which half of an 8-bar tune the grid shows.",
-   "args": {
-    "h": "The half: 0 is bars 1 to 4 and 1 is bars 5 to 8."
-   },
-   "needs": "a tune of 8 bars",
-   "changes": "the screen, not the song",
-   "example": "room.open name=\"melody\"\nroom.melody.bars n=8\nroom.melody.half h=1",
-   "see": [
-    "room.melody.bars",
-    "lo.melody.bar"
    ]
   },
   "room.melody.bed": {
@@ -530,47 +501,6 @@
     "prog.parallel"
    ]
   },
-  "studio.open": {
-   "about": "Opens a studio of loops or tools, or a page to play.",
-   "args": {
-    "name": "The studio. The loops are `\"acid\"` and `\"pulse\"`. The tools are `\"tape\"`, `\"osc\"`, `\"grains\"` and `\"loss\"`. The pages to play are `\"solar\"`, `\"bandstand\"`, `\"garden\"`, `\"storyboard\"`, `\"pocket\"`, `\"jam\"`, `\"subway\"` and `\"duet\"`."
-   },
-   "changes": "the song in the program, until you leave",
-   "example": "studio.open name=\"acid\"\nsay song.name",
-   "see": [
-    "studio.leave",
-    "studio.keep",
-    "room.open"
-   ]
-  },
-  "studio.leave": {
-   "about": "Leaves the studio and brings your song back. The studio keeps its song for the next time.",
-   "needs": "a studio from `studio.open`",
-   "example": "studio.open name=\"acid\"\nstudio.leave\nsay song.bpm",
-   "see": [
-    "studio.keep",
-    "studio.open"
-   ]
-  },
-  "studio.keep": {
-   "about": "Leaves the studio and keeps its song in place of yours, so that you can work on it with every page.",
-   "needs": "a studio from `studio.open`",
-   "changes": "the whole song. The old one comes back with undo",
-   "example": "studio.open name=\"acid\"\nstudio.keep",
-   "see": [
-    "studio.leave",
-    "room.edit"
-   ]
-  },
-  "studio.fresh": {
-   "about": "Builds the studio again from its first pattern. What you made in it is lost.",
-   "needs": "a studio of loops or tools. The Loss studio and the pages to play have no song of their own",
-   "example": "studio.open name=\"acid\"\nstudio.fresh",
-   "see": [
-    "studio.open",
-    "room.fresh"
-   ]
-  },
   "studio.put": {
    "about": "Adds a tool from one of the studios to a track, as a USER insert. If the tool is there, the command takes it off.",
    "args": {
@@ -584,8 +514,7 @@
    "see": [
     "insert.duration",
     "insert.param",
-    "studio.keys",
-    "studio.open"
+    "studio.keys"
    ]
   },
   "studio.keys": {
@@ -595,48 +524,12 @@
     "card": "The studio, in place of `name`: 0 is tape and 2 is grains.",
     "k": "The sound of that studio, counted from 0, with `card`.",
     "t": "The track, counted from 0. Without it, the sound goes on the selected track.",
-    "group": "The name of the recording. Without it, the command uses the one chosen on the SAMPLE page."
+    "group": "The name of the recording. Without it, the command uses the one that `sample.audition` chose."
    },
    "example": "studio.keys name=\"GRAINS\" t=3",
    "see": [
     "studio.put",
     "samples"
-   ]
-  },
-  "setup.boot": {
-   "about": "Chooses what the program shows when it starts.",
-   "args": {
-    "value": "The start-up screen: `\"full\"`, `\"short\"` or `\"off\"`. Without it, the command goes to the next one."
-   },
-   "changes": "the program, from the next start",
-   "example": "setup.boot value=\"off\"",
-   "see": [
-    "setup.look",
-    "setup.workspace"
-   ]
-  },
-  "setup.look": {
-   "about": "Chooses the look of the letters and lines.",
-   "args": {
-    "value": "The look: `\"pixel\"` or `\"smooth\"`. Without it, the command changes from one to the other."
-   },
-   "changes": "the program, not the song",
-   "example": "setup.look value=\"smooth\"\nsetup.look value=\"pixel\"",
-   "see": [
-    "setup.workspace",
-    "setup.boot"
-   ]
-  },
-  "setup.workspace": {
-   "about": "Chooses how the pages are arranged: 5 large ones, or 12 tabs.",
-   "args": {
-    "value": "The arrangement: `\"lenses\"` has PLAY, COMPOSE, SOUND, MIX and VIDEO, and `\"classic\"` has the 12 tabs. Without it, the command changes from one to the other."
-   },
-   "changes": "the program, not the song",
-   "example": "setup.workspace value=\"lenses\"\nsetup.workspace value=\"classic\"",
-   "see": [
-    "setup.look",
-    "arrange.view"
    ]
   }
  }

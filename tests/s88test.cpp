@@ -388,11 +388,10 @@ int main(int argc, char** argv) {
     };
     auto note = [](int s, int n, int l = 1, int v = 100) { Json x = Json::object(); x.set("s", s); x.set("n", n); x.set("l", l); x.set("v", v); return x; };
 
-    // the parameters: 8 slots x 11 + MASTER, RETURN A-C, STUTTER, STUTTER LEN, REMIX MODE, REMIX LEN, REMIX MIX, 8 slots x 4 EQ
+    // the parameters: a block of 15 for each of 16 tracks (11 and its EQ's 4), then the song's: MASTER, RETURN A-C, STUTTER, STUTTER LEN, REMIX MODE, LEN, MIX, 4 GROUPs x 5, the master EQ's 4
     {
-        bool ok = P_MORE == 153 && numParams == 273; // (and the desk's, section 35: 4 GROUPs x 5, the master EQ's 4; then tracks 9 to 16's)
-        ok = ok && paramIndex("t1_level") == 0 && paramIndex("t8_sendC") == 87 && paramIndex("master") == 88 && paramIndex("t1_eqLow") == 97 && paramIndex("g1_level") == 129 && paramIndex("masterEqHigh") == 152; // (a host's automation finds them by these places)
-        ok = ok && paramIndex("t9_level") == 153 && paramIndex("t9_eqLow") == 164 && paramIndex("t16_eqHigh") == 272 && paramIndex("t1_mute") == 273;
+        bool ok = P_MASTER == 240 && numParams == 273 && paramIndex("master") == 240 && paramIndex("g1_level") == 249 && paramIndex("masterEqHigh") == 272 && paramIndex("t1_mute") == 273;
+        for (int t = 0; t < numTracks; ++t) { const std::string p = "t" + std::to_string(t + 1); ok = ok && paramIndex(p + "_level") == t * 15 && paramIndex(p + "_eqLow") == t * 15 + 11 && paramIndex(p + "_eqHigh") == t * 15 + 14; }
         Json j = parsed(song);
         char id[32], nm[32];
         for (int i = 0; i < numParams && ok; ++i) {
@@ -401,14 +400,14 @@ int main(int argc, char** argv) {
             float v = std::round((p.min + (p.max - p.min) * 0.37f) * 100) / 100;
             if (i == P_REMIX_MODE || i == P_REMIX_LEN) v = std::round(v); // a choice from a list
             paramToJson(j, i, v);
-            if (trackParamAt(i).t < int(j["tracks"].size()) && (i < P_GROUP || i >= P_MORE)) ok = ok && std::fabs(paramFromJson(j, i) - v) < 0.01f;
+            if (trackParamAt(i).t < int(j["tracks"].size()) && (i < P_GROUP || i >= P_MEQ)) ok = ok && std::fabs(paramFromJson(j, i) - v) < 0.01f;
             Song s = songFromJson(j);
             paramToSong(s, i, v);
             ok = ok && std::fabs(paramFromSong(s, i) - v) < 0.01f;
         }
         paramInfo(5, id, nm);
         std::printf("     %d host parameters; #5 is %s \"%s\"\n", numParams, id, nm);
-        check(ok, "273 host parameters, the first 153 where they were, round-trip through the song and its JSON by id");
+        check(ok, "273 host parameters, one block for each track and then the song's, round-trip through the song and its JSON by id");
     }
 
     // the chord track

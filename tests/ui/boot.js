@@ -36,7 +36,7 @@ module.exports = (H, assert) => {
     assert.strictEqual(vse.detail, '4 CHANNELS, ' + (H.M.MEMORY.vse.size >> 10) + 'K VIDEO RAM', 'its video RAM: ' + vse.detail);
     assert.strictEqual(regs[3].size, 512 * 1024, 'the VSE-88\'s 512 KB'); assert(vid.meter().vram <= regs[3].size, 'the chip\'s video RAM fits it: ' + vid.meter().vram);
     assert.strictEqual(regs[1].size, H.M.MEMORY.ram.size);
-    assert.strictEqual(regs[4].size, H.M.BUDGET.rom, 'the sample ROM: the chip budget'); assert.strictEqual(regs[5].size, H.M.song.machine && H.M.song.machine.expanded ? H.M.BUDGET.ramExpanded : H.M.BUDGET.ram, 'the sample RAM: the budget, by the card');
+    assert.strictEqual(regs[4].size, H.M.BUDGET.rom, 'the sample ROM: the chip budget'); assert.strictEqual(regs[5].size, H.M.MEMORY.sampleRam, 'the sample RAM: the budget, or the song\'s limit');
   };
 
   T['boot: HI-RES, the lines land one by one over MIN_MS and never before they happen; then it hands over'] = async () => {

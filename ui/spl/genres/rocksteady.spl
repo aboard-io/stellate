@@ -13,22 +13,21 @@ let genre = {
     kick: [8],
     snare: [8],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    level: 12, echo: 5, reverb: 18,
+    echo: 5, reverb: 18,
   },
-  bass: {
-    sound: "Finger bass, sampled",
-    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [8, 8, 1], [10, 6, 1], [12, 5, 1], [16, 1, 1], [18, 3, 1], [20, 5, 1], [24, 4, 1], [26, 3, 1], [28, 2, 1]],
-    walks: false, level: 18, reverb: 1,
-  },
+  bass: {sound: "Finger bass, sampled", level: 2, reverb: 1},
   chords: {
-    sound: "Jazz organ, synth", player: "ORGAN",
-    line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [14, 5, 1]],
-    amp: none, level: -2, pan: -4, echo: 25, reverb: 31,
+    sound: "Jazz organ, synth", player: "ORGAN", amp: none, level: 0, pan: -4, echo: 25,
+    reverb: 31,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 4], [10, 3, 2], [12, 1, 4]],
-    level: -4, pan: 0, echo: 25, reverb: 37,
+    sound: "Lead singer, sung", player: "SINGER", pan: 0, echo: 25, reverb: 37,
   },
+  bassline: {style: "rocksteady"},
+  melody: {
+    style: "roots reggae", notes: [4, 8], held: 82, rests: 32, shape: {arch: 2, falls: 2},
+    leaps: 28,
+  },
+  voice: {sound: "Tenor duet, sung", plays: "thirds", level: -5},
   style: {mix: "REGGAE"},
 }

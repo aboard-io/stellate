@@ -34,6 +34,9 @@
 .cw-cand-chords b:last-child { border-right: 0; }
 
 /* key, scale, chords */
+.cw-dials { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; }
+.cw-dial { display: grid; grid-template-columns: 1fr auto; font-size: 11px; font-weight: 700; color: var(--mut); min-width: 0; }
+.cw-dial output { color: var(--ink); } .cw-dial input { grid-column: 1 / -1; width: 100%; height: 24px; margin: 0; accent-color: var(--blue); touch-action: pan-y; }
 .cw-setup { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; flex: none; }
 .cw-scale { width: auto; }
 .cw-octave { position: relative; height: 84px; border: var(--b2); background: var(--surf); }

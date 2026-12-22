@@ -88,7 +88,7 @@
    ]
   },
   "drum.sound": {
-   "about": "Selects a pad and opens its sound on the SOUND page.",
+   "about": "Selects a pad, so that the commands for sounds act on it.",
    "needs": "a selected track in DRUMS",
    "example": "track.select t=0\ndrum.sound pad=1",
    "see": [

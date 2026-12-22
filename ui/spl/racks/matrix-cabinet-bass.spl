@@ -1,0 +1,24 @@
+# MATRIX BASS: a saw at the key and a square an octave down, close to shut, a quick envelope opening the ladder.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/matrix-cabinet-bass.spl
+# @icon T_OSC
+# @title Matrix Bass
+# @about A square and the saw an octave under it, short and round.
+use "matrix-systems"
+
+track.select t=1
+let r = rack("MATRIX BASS")
+let c = maincabinet(r)
+plainvoice(c, [c.osc1.saw, c.osc2.square])
+turn("1004 OSC 2", "tune", "v", 0.5)
+turn("1006 FILTAMP", "cut", "v", 1.4)
+turn("1006 FILTAMP", "fa1", "b", 3.4)
+turn("1006 FILTAMP", "ladder", "res", 0.45)
+turn("1006 FILTAMP", "ladder", "drive", 2.2)
+turn("1006 FILTAMP", "i1", "amt", 1)
+shape("1003 ENVELOPES", 1, 2, 500, 0.6, 90)
+shape("1003 ENVELOPES", 2, 1, 170, 0.08, 90)
+
+play(r, 200)
+pattern.len value=16
+note.add notes=[{s: 0, n: 33, l: 2, v: 118}, {s: 3, n: 33, l: 1, v: 90}, {s: 4, n: 45, l: 1, v: 104}, {s: 6, n: 36, l: 2, v: 108}, {s: 8, n: 33, l: 2, v: 118}, {s: 11, n: 40, l: 1, v: 92}, {s: 12, n: 43, l: 2, v: 104}, {s: 14, n: 31, l: 2, v: 100}]
+say "MATRIX BASS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

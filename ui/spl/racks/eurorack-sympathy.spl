@@ -1,0 +1,24 @@
+# SYMPATHY: an effect. It listens to a track and pushes a piano's open strings with it, and a ladder opens as the track
+# gets louder. Hang it on a track under Slots, As an effect.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-sympathy.spl
+# @icon T_OSC
+# @title Sympathy
+# @about An effect: a track's sound ringing a piano's open strings. Hang it on a track under Slots.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("SYMPATHY", 1, 126)
+let t = trackin(r, "TRACK IN")
+let s = openstrings(r, "OPEN STRINGS")
+let f = ladder(r, "LADDER")
+let x = mixer4(r, "MIXER")
+let y = output2(r, "OUTPUT")
+cords([[t.out, s.push], [t.out, x.in1], [s.sound, f.input], [t.env, f.cv1], [f.out, x.in2], [x.out, y.in1]])
+turn("LADDER", "cut", "v", 6)
+turn("LADDER", "c1a", "b", 3)
+turn("MIXER", "g1", "amt", 0.9)
+turn("MIXER", "g2", "amt", 0.35)
+turn("OUTPUT", "l", "amt", 1)
+
+play(r, 900)
+say "SYMPATHY: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

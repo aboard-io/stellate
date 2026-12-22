@@ -93,6 +93,8 @@ song.swing value=50
 song.key value=9
 song.scale value="MINOR"
 mix.gain value=5
+mix.glue value=30
+mix.tape value=20
 sequence(0, [["I", "MIN"]])
 preset.load for="fx" slot=2 name="Small hall"
 tracks(3)

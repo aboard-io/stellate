@@ -1,0 +1,35 @@
+# MATRIX PING: gates from the 1027 knock the 1047, which rings at a harmonic of the key that row A picks (octaves again: 1 is
+# twice as high). Nothing else makes a sound.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/matrix-cabinet-ping.spl
+# @icon T_OSC
+# @title Matrix Ping
+# @about No oscillator at all: a filter struck by a sequencer, ringing like tuned wood.
+use "matrix-systems"
+
+track.select t=1
+let r = rack("MATRIX PING")
+let c = maincabinet(r)
+sequencewing(r, c)
+sound(2, [c.multi.band, c.filt.in1])
+sound(10, [c.filt.amp])
+for l in [3, 5]
+  linked(0, "below", l)
+end
+control(3, [c.seq.rowa, c.multi.fcv1])
+control(5, [c.seq.clock, c.multi.ping])
+steps("1027 SEQUENCER", "a", [0, 1, 0.58333, 1.58333, 0.25, 1.25, 0.83333, 2])
+turn("1027 SEQUENCER", "hz", "hz", 7)
+turn("1047 FILTER", "freq", "v", 2)
+turn("1047 FILTER", "res", "v", 0.985)
+turn("1047 FILTER", "fa1", "b", 1)
+turn("1047 FILTER", "knock", "amt", 6)
+turn("1006 FILTAMP", "cut", "v", 30)
+turn("1006 FILTAMP", "ladder", "res", 0)
+turn("1006 FILTAMP", "i1", "amt", 1)
+control(1, [c.env.env1, c.filt.acv1])
+shape("1003 ENVELOPES", 1, 1, 100, 1, 300)
+
+play(r, 500)
+pattern.len value=32
+note.add notes=[{s: 0, n: 50, l: 32, v: 108}]
+say "MATRIX PING: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

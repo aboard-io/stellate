@@ -364,7 +364,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             v.sat[1] = v.sat[0];
             v.flt.split();
         }
-        if (crush) { // rev B: an anti-alias filter before the sample-and-hold
+        if (crush) { // an anti-alias filter before the sample-and-hold
             L = v.crushLp.run(0, L);
             R = v.stereo ? v.crushLp.run(1, R) : L;
             if (v.crushN-- <= 0) { v.crushN = crush; v.crushL = L; v.crushR = R; }

@@ -15,22 +15,24 @@ let genre = {
     kick: [0, 6, 8],
     hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
     rim: [2, 6, 10, 14],
-    level: 1, reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
+    reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
   },
+  beat: {style: "drummer"},
   bass: {
-    sound: "Finger bass, sampled", player: "BASS",
-    line: [[0, 1, 3], [8, 5, 3], [16, 1, 3], [24, 5, 3], [28, 6, 1], [30, 7, 1]],
-    level: 13, reverb: 3, effect: {type: "warm", amount: 30, mix: 60},
+    sound: "Finger bass, sampled", player: "BASS", reverb: 3,
+    effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Grand piano, sampled", player: "PIANO",
-    line: [[2, 1, 1], [6, 3, 1], [10, 5, 1]],
-    plays: "chords", amp: none, level: -11, dark: 0, pan: -15, chorus: 15, reverb: 29,
+    sound: "Grand piano, sampled", player: "PIANO", plays: "chords", amp: none, level: -1,
+    dark: 0, pan: -15, chorus: 15, reverb: 29,
   },
   lead: {
-    line: [[0, 5, 3], [5, 5, 1], [6, 5, 1], [7, 4, 1], [8, 5, 1], [12, 4, 1], [13, 5, 1], [15, 4, 1]],
-    phrases: "vary", level: -12, pan: 18, echo: 15, reverb: 37,
+    phrases: "vary", level: -1, pan: 18, echo: 15, reverb: 37,
     effect: {type: "warm", amount: 45, mix: 60},
+  },
+  comping: {style: "strum"},
+  melody: {
+    style: "country", offbeat: 24, rests: 38, range: [-5, 5], shape: {falls: 4, level: 1},
   },
   style: {glue: 4},
 }

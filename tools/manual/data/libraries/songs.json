@@ -321,7 +321,7 @@
    "params": {
     "t": "(number) The track, counted from 0.",
     "name": "(string) The name of the track.",
-    "kit": "(string) The name of a kit preset, such as `\"BOOM\"`.",
+    "kit": "(string) The name of a kit preset, such as `\"Boom kit\"`.",
     "level": "(number) The level, from 0 to 100.",
     "sends": "(list) Three amounts from 0 to 100, for the sends A, B and C."
    },

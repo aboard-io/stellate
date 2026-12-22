@@ -1,5 +1,5 @@
 # COMPOSE (#/?over=compose) and MOTIF (#/?over=motif): a song made in six steps. The genre is chosen with the picker
-# (ui/kit/picker.js, genre-picks.js); the motif steps are drawn by ui/motif-builder.js into #pro-motif-stage.
+# (ui/kit/picker.js, genre-picks.js) and its dials drawn by ui/genre-strip.js into #genre-strip; the motif steps are drawn by ui/motif-builder.js into #pro-motif-stage.
 use "ui-prim"
 use "ui-kit"
 
@@ -53,7 +53,8 @@ def render_raw_guide(song_d, st, ctx)
       p_el("section", "cw-part", [
         p_el("div", "cw-part-head", [p_txt("h3", "cw-h", "Start from"), more]),
         cw_cands(cands, g.sel, "Start from", g.building, "is-row")
-      ])
+      ]),
+      p_el_a("section", "cw-part", {id: "genre-strip"}, [])
     ])
   else
     let ask = ["", "Choose the drums", "Choose the bass", "Choose the chords", "Choose the melody", "Choose a shape for the song"][step]
@@ -128,7 +129,8 @@ def render_raw_pro(song_d, st, ctx)
           p_el("div", "cw-part-head", [p_txt("h3", "cw-h", "Chords"), p_btn("", "EDIT CHORDS", false, "", "Change these chords by hand", {do: "pro_open_cof"})]),
           p_el_a("div", "cw-progs k-rove", {role: "radiogroup", "aria-label": "Chords"}, progs)
         ])
-      ])
+      ]),
+      p_el_a("section", "cw-part", {id: "genre-strip"}, [])
     ])
   else
     body = p_el("div", "cw-body", [p_el_a("div", "mb-stage", {id: "pro-motif-stage"}, [])])

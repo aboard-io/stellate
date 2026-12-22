@@ -47,7 +47,7 @@ struct DelayLine {
     }
 };
 
-class Reverb; // DSP-88 rev B (Reverb.h)
+class Reverb; // (Reverb.h)
 class Spring; class Harmonizer; class Rotary; class Space; class Resonator; struct FxCtx; // the effects pack (FxPack.h)
 class Echo;
 class Reverse;
@@ -57,9 +57,8 @@ public:
     FxSlotProc();
     ~FxSlotProc();
     void prepare(double sr);
-    // called every block; cheap when nothing changed. rev: the DSP-88's revision (song.machine.dsp: B as ever, C the lusher
-    // SHIMMER and ENSEMBLE)
-    void set(const FxSlot& slot, double bpm, int rev = DSP_REV_B);
+    // called every block; cheap when nothing changed
+    void set(const FxSlot& slot, double bpm);
     void setClock(double pos16, double inc16) { clkPos = pos16; clkInc = inc16; } // musical time, for synced rates
     void setCtx(const FxCtx* c) { ctx = c; } // the song as it plays (the pack's programs: its key, its chord), or nullptr
     void process(const float* inL, const float* inR, float* outL, float* outR, int n);
@@ -70,13 +69,13 @@ public:
 
 private:
     double lfoInc(double freeHz, int k); // per sample; synced: locked to the clock (and phase set from it)
-    void ensembleC(const float* inL, const float* inR, float* outL, float* outR, int n);
+    void ensemble(const float* inL, const float* inR, float* outL, float* outR, int n);
     void run(const float* inL, const float* inR, float* outL, float* outR, int n); // the program, awake
     bool asleep = false;
     double quietN = 0;
     int sleptType = -1;
     double clkPos = 0, clkInc = 0;
-    // ---- DSP-88 rev B hook: HALL PLATE ROOM GATED SHIMMER are Reverb, ECHO PING-PONG TAPE ECHO are Echo (Reverb.cpp)
+    // HALL PLATE ROOM GATED SHIMMER are Reverb, ECHO PING-PONG TAPE ECHO are Echo (Reverb.cpp)
     std::unique_ptr<Reverb> verb;
     std::unique_ptr<Echo> echo;
     std::unique_ptr<Reverse> rvs; // REVERSE (Reverb.cpp)
@@ -88,7 +87,6 @@ private:
     std::unique_ptr<Resonator> reso;
     float raw[4] = { 50, 50, 50, 50 };
     const FxCtx* ctx = nullptr;
-    int rev = DSP_REV_B;
 
     double sr = 48000;
     int type = FX_OFF;
@@ -99,9 +97,9 @@ private:
 
     // chorus, flanger
     DelayLine dl[2], ens[2];
-    Biquad lp2[3], tone;
+    Biquad lp2, tone;
     double lfo[3] = { 0, 0, 0 };
-    double ensSlow = 0, ensFast = 0; // ENSEMBLE rev C: its two oscillators' phases (the voices are offsets of them)
+    double ensSlow = 0, ensFast = 0; // ENSEMBLE: its two oscillators' phases (the voices are offsets of them)
     // phaser
     Biquad aps[10];
     float phFb[2] = { 0, 0 };

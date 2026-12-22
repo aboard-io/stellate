@@ -11,6 +11,7 @@
 
 let data = {
   name: "COME AGAIN", bpm: 150, key: 7, scale: "MAJOR", id: "score-dowland-come-again",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 2},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

@@ -15,17 +15,17 @@ let genre = {
   bass: {
     sound: "Chant and organ drone", player: "BASSES",
     line: [[0, 1, 16]],
-    level: -10, reverb: 50,
+    level: -1, reverb: 50,
   },
   chords: {
     sound: "Schola, sung", player: "ORGAN",
     line: [[0, 1, 16]],
-    plays: "line", level: -10, pan: -4, reverb: 55,
+    plays: "line", level: -1, pan: -4, reverb: 55,
   },
   lead: {
     sound: "Cantor, sung", player: "CHOIR",
     line: [[[0, 4, 3], [3, 5, 1], [4, 4, 1], [5, 3, 1], [6, 2, 2], [8, 3, 2], [10, 2, 2], [12, 1, 4]], [[0, 1, 2], [2, 2, 1], [3, 3, 1], [4, 4, 4], [8, 5, 1], [9, 6, 1], [10, 5, 2], [12, 4, 4]]],
-    in_thirds: true, sings: "CHANT", level: -21, pan: 11, chorus: 10, reverb: 65,
+    in_thirds: true, sings: "CHANT", level: -2, pan: 11, chorus: 10, reverb: 65,
     moves: {shape: "vibrato", depth: 1},
   },
   style: {sound: "chant", mix: "CHANT", glue: 2},

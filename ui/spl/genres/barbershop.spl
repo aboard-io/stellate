@@ -15,20 +15,20 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled"},
   bass: {
-    sound: "Bass choir, sung", player: "BASS SINGERS",
-    line: [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 5, 1], [11, 1, 1], [12, 1, 1], [14, 1, 1], [15, 1, 1]],
-    level: -12, reverb: 30,
+    sound: "Bass choir, sung", player: "BASS SINGERS", level: -1, reverb: 30,
   },
   chords: {
-    sound: "Soprano quartet, sung", player: "BARITONE",
-    line: [[3, 3, 1], [9, 1, 1]],
-    level: -29, pan: -12, reverb: 35,
+    sound: "Soprano quartet, sung", player: "BARITONE", level: -3, pan: -12, reverb: 35,
   },
   lead: {
-    sound: "Lead singer, sung",
-    line: [[0, 5, 1], [2, 6, 1], [5, 1, 1], [6, 3, 1], [7, 6, 2], [10, 1, 1], [11, 6, 1]],
-    phrases: "hold", sings: "BARBERSHOP", level: -16, pan: 10, reverb: 35,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Lead singer, sung", phrases: "hold", sings: "BARBERSHOP", level: -1, pan: 10,
+    reverb: 35, moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "vocal bass"},
+  comping: {style: "inner voices"},
+  melody: {
+    style: "music hall", notes: [4, 7], held: 92, pickups: 55, chromatic: 20,
+  },
+  voice: {sound: "Tenor duet, sung", plays: "thirds", level: 1},
   style: {sound: "choral", mix: "BARBERSHOP", glue: 3},
 }

@@ -15,20 +15,17 @@ let genre = {
     hat: [0, 4, 8, 12],
     rim: [],
     then: [{kick: [0, 7, 8, 10]}],
-    level: 9, reverb: 21,
+    reverb: 21,
   },
-  bass: {
-    line: [[0, 1, 6], [6, 1, 2], [10, 5, 4], [16, 1, 6], [22, 1, 2], [26, 6, 4], [30, 7, 1]],
-    level: 29, reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
-  },
+  bass: {level: 2, reverb: 1, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    player: "STRINGS",
-    line: [[2, 1, 1], [10, 1, 1], [14, 1, 1]],
-    level: -17, pan: -15, reverb: 28, grows: {type: "TAPE", low: 5, high: 16},
+    player: "STRINGS", level: -2, pan: -15, reverb: 28, grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {
-    line: [[0, 5, 1], [11, 4, 1], [12, 3, 1], [14, 4, 1], [15, 3, 1]],
-    sings: "METAL TENOR", level: -9, pan: 22, reverb: 31, grows: none,
+  lead: {sings: "METAL TENOR", level: -1, pan: 22, reverb: 31, grows: none},
+  comping: {style: "heavy riff"},
+  melody: {
+    style: "metal song", notes: [2, 5], range: [-5, 6], shape: {arch: 3, falls: 1}, leaps: 24,
   },
+  texture: {sound: "String section, sampled", plays: "held", level: -15},
   style: {sound: "metal"},
 }

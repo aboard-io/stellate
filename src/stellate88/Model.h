@@ -28,7 +28,7 @@
 #include "Maths.h"
 #include "MicroProg.h"
 
-namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; } }
+namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } }
 
 namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
@@ -38,8 +38,7 @@ constexpr double PI = 3.14159265358979323846;
 #define S88_TRACKS 16
 #endif
 constexpr int numTracks = S88_TRACKS, numVoices = 32, numOps = 4; // tracks x 32 voices, and as many for the MANGLE operators' layers
-constexpr int firstTracks = 8; // the tracks whose host parameters come first (their ids and places never move); later ones are appended
-static_assert(numTracks >= firstTracks && numTracks <= 32, "bit masks over the tracks are ints");
+static_assert(numTracks >= 8 && numTracks <= 32, "bit masks over the tracks are ints");
 constexpr int numFx = 3;
 
 // the operator types (spec section 1), by their names in the song
@@ -171,33 +170,23 @@ extern const double ECHO_BEATS[6]; // v1's echo divisions, for migration
 extern const char* const FX_NAMES[FX_COUNT];
 extern const char* const OP_TYPE_NAMES[OP_TYPE_COUNT];
 
-// ---- the budget: the operator slots and the sample memory a song may use. A song with `limits` says each itself (SongLimits.h:
-// a number, or free); one without has these, by its machine.expanded 0, 1 or 2.
-// A sounding operator costs OP_COST of its kind for each of its unison voices (a VOICE: each singer). The whole machine
-// shares the pool; a note that would go past it steals the least audible voice anywhere. EXPANDED (1) has a disk as well.
+// ---- the budget: the operator slots and the memory a song uses, held to song.limits where it has them (SongLimits.h).
+// A sounding operator costs OP_COST of its kind for each of its unison voices (a VOICE: each singer). Every track shares
+// the pool; a note that would go past it steals the least audible voice anywhere.
 extern const int OP_COST[OP_TYPE_COUNT];
-constexpr int poolSmall = 256, poolMedium = 512, poolLarge = 2048;             // operator slots
 constexpr long romBytes = 16L << 20;                                          // the sample and wavetable ROM: 16 MB
-constexpr long ramSmall = 2L << 20, ramLarge = 8L << 20;                  // user samples and drawn tables
-constexpr long diskExpanded = 40L << 20;                                      // EXPANDED's hard-disk recorder (0: none)
-// The machine's memory, tallied in one place (Studio::memory): what each thing takes and which store holds it. ROM is the
-// factory library; RAM holds what is made on the machine; the disk (EXPANDED only) is where audio goes when there is one.
-enum MemStore { MEM_ROM, MEM_RAM, MEM_DISK, MEM_STORES };
-// (the AUDIO tracks' takes are not in it: they have a room of their own, Studio::takeRoom.) MK_LONG_SAMPLES: a user sample longer than longSampleFrames (14.6);
-// MK_CUBES: the song's cubes resampled on the machine (14.9: song.cubes, 512 frames of 1024 points, 1 MB each)
-enum MemKind { MK_LIBRARY, MK_TABLES_ROM, MK_USER_SAMPLES, MK_TABLES_DRAWN, MK_LONG_SAMPLES, MK_CUBES, MK_KINDS };
-constexpr long longSampleFrames = 32000L * 8;  // a user sample past 8 seconds (at 32 kHz) is a long one: the card's disk
-constexpr long sampleSecsSmall = 12, sampleSecsLarge = 60; // the longest sample made or imported, without and with the card
-// where a kind lives: long samples and cubes on the disk when the card has one, else in RAM; the rest where they always are
-inline MemStore memStoreOf(MemKind k, bool expanded) {
-    return k == MK_LIBRARY || k == MK_TABLES_ROM ? MEM_ROM : (k == MK_LONG_SAMPLES || k == MK_CUBES) && expanded ? MEM_DISK : MEM_RAM;
-}
+// The memory, tallied in one place (Studio::memory): what each thing takes and which store holds it. ROM is the factory
+// library; RAM holds what is the song's own. (The AUDIO tracks' takes are not in it: Studio::takeRoom.) MK_CUBES: the
+// song's resampled cubes (14.9: song.cubes, 512 frames of 1024 points, 1 MB each)
+enum MemStore { MEM_ROM, MEM_RAM, MEM_STORES };
+enum MemKind { MK_LIBRARY, MK_TABLES_ROM, MK_USER_SAMPLES, MK_TABLES_DRAWN, MK_CUBES, MK_KINDS };
+inline MemStore memStoreOf(MemKind k) { return k == MK_LIBRARY || k == MK_TABLES_ROM ? MEM_ROM : MEM_RAM; }
 struct MemoryTally {
     long kind[MK_KINDS] = {};      // bytes, by kind
     long used[MEM_STORES] = {};    // bytes, by store
-    long size[MEM_STORES] = {};    // each store's size (the disk 0 without the card)
+    long size[MEM_STORES] = {};    // each store's size
     long room(MemStore s) const { return size[s] > used[s] ? size[s] - used[s] : 0; }
-    void add(MemKind k, long bytes, bool expanded) { kind[k] += bytes; used[memStoreOf(k, expanded)] += bytes; }
+    void add(MemKind k, long bytes) { kind[k] += bytes; used[memStoreOf(k)] += bytes; }
 };
 
 // a multi-stage envelope (MSEG, section 64): up to msegMax points, each reached in t ms (from the point before, the first
@@ -458,6 +447,7 @@ struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 
                     int key = -1, keyPad = -1; float keyHp = 0; int prog = -1;
                     // CONVOLVER (49.6): the sample its impulse is (a name; found in the bank by resolveSamples, off the audio thread)
                     std::string ir; std::shared_ptr<const std::vector<float>> irData; int irRate = 0;
+                    std::shared_ptr<const std::string> net; std::shared_ptr<const graph::Numbers> netNum; size_t netKey = 0; // (a USER insert that is a rack or a patch: NetInsert.h)
                     std::array<int8_t, 8> fir { { 127, 0, 0, 0, 0, 0, 0, 0 } }; }; // (FIR ECHO's OWN taps, section 62)
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
 inline float insertUnset(int type, int q) { return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : type == INS_AMP && q == 5 ? 1.f : 50.f; }
@@ -492,6 +482,10 @@ struct Patch {
     float cut = 110, res = 10, drive = 0;
     int grit = 0;
     float keytrack = 30, fenv = 0;
+    // THE RACKS as instruments (docs/STUDIO-INSTRUMENTS.md): a LIVE design's KNOBs 5 to 16, 0..100, moved by RACK 1..12
+    // (routes, lanes); rackCube: its KNOBs 2 and 3 are the operator's Y and Z, as KNOB 1 is its X
+    float rack[12] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 };
+    bool rackCube = false;
     float fshape = 64;  // the filter's SHAPE, 0..127: what it does is the type's (FilterLib.h, spec section 50)
     Env menv { 5, 300, 0, 300 };
     float glide = 0;    // ms
@@ -509,7 +503,7 @@ struct Patch {
     int note = 60, choke = 0;
     float handling = 50; // player contact texture, percent
     float player = 0; // phrase response, percent. Zero keeps literal input.
-    float slop = 15;    // rev B: how far the voice cards' tolerances go, 0 (exact) .. 100 (VoiceCard.h)
+    float slop = 15;    // how far the voice cards' tolerances go, 0 (exact) .. 100 (VoiceCard.h)
     Speech speech;
     std::array<Op, numOps> ops;
     // four LFOs (a song or preset with two: LFO 3 and 4 at their defaults, unrouted) and sixteen routes (six, then twelve)
@@ -850,11 +844,10 @@ void fxReach(const Song& s, double reach[numFx][numFx]);
 // the sum over k of (send_k/100)^2 x (return_k/100 x 1.4)^2, as SMART MIX always reckoned it.
 double fxReturnPower(const Song& s, const float* sends, bool onlyReverbs);
 
-// ---- the DSP-88's budget (section 22.8): each send effect and each insert takes cycles of the DSP-88's capacity, a
-// sample. The sends come first (their processors are always loaded); the inserts then load in track order, and an
+// ---- the effects' budget (section 22.8): what each send effect and each insert costs, in cycles a sample. Where
+// song.limits.effects caps them, the sends come first (always loaded); the inserts then load in track order, and an
 // insert that does not fit is bypassed (counted in the status). dspFits: [numTracks][maxInserts], true where it runs.
 extern const int FX_COST[FX_COUNT], INS_COST[INS_COUNT];
-constexpr int dspCapacity = 1536; // three DSP56001-class processors, 512 cycles each a sample
 struct Song;
 // an insert's price in cycles: INS_COST, or a USER insert's program's (0 for none or a refused one)
 int insertCost(const Song& s, const InsertSlot& is);
@@ -873,8 +866,8 @@ struct MixSettings {
     int comp = 1;            // drive and resonance gain compensation per track
     float consoleDrive = 0;   // 0..100, zero preserves the clean summing path
     int consoleOn = 1;
-    float glue = 30;         // 0..100: the three-band glue
-    float tape = 20;         // 0..100: tape saturation on the bus
+    float glue = 0;          // 0..100: the three-band glue
+    float tape = 0;          // 0..100: tape saturation on the bus
     int limiter = 1;         // the true-peak limiter
     float ceiling = -1;      // dBTP
     int bits = 16;           // the DAC: 16 is clean; 4..15 quantise (with TPDF dither and noise shaping when dither is on)
@@ -883,14 +876,9 @@ struct MixSettings {
 
 // the machine's settings (song.machine): the converter, CLEAN (none), or a model of one: LADDER, 8-BIT (Converter.h)
 enum { DAC_LADDER = 0, DAC_CLEAN = 1, DAC_8BIT = 2 };
-int dacFrom(const Json& j, int def); // a converter's name (LADDER, CLEAN, 8-BIT; PERIOD is LADDER's older name) or number
+int dacFrom(const Json& j, int def); // a converter's name (LADDER, CLEAN, 8-BIT) or number
 const char* dacName(int dac);
-// dsp: the DSP-88's revision. B (a song without one: as it always sounded) or C (new songs: the lusher SHIMMER and
-// ENSEMBLE, section 3.1)
-// D (new songs since 2026-12-22): C, and the oscillators' edges band-limited past hearing (Antialias.h, FineStep)
-enum { DSP_REV_B = 0, DSP_REV_C = 1, DSP_REV_D = 2 };
 struct MachineSettings { int dac = DAC_CLEAN; // (CLEAN unless a song asks: Paul, 2026-12-09, "Default to clean chips")
-    int dsp = DSP_REV_B;
     int led = 0; // (section 68) the late-80s home computer's LED low-pass on the output: 12 dB at 3.3 kHz, switched
 };
 
@@ -980,7 +968,6 @@ struct Song {
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets
     std::deque<WaveSet> chipSets; // (docs/CUBE.md) each chip's wave RAM as a set, for an operator on CHIP RAM (made by resolveTables)
     MixSettings mix;             // ---- MXA-88
-    int expanded = 0;            // song.machine.expanded, a song without limits: 256, 512 or 2048 operator slots
     MachineSettings machine;     // the converter (section 20)
     Limits limits;               // song.limits (SongLimits.h)
     RemixSettings remix;         // ---- DSP-88 REMIX
@@ -1040,34 +1027,24 @@ int insertTypeIndex(const std::string& name);
 bool mangleFromJson(const Json& j, int key, const std::string& scale, MangleDef& out); // Mangles.cpp
 
 
-// Host parameters that map into the song: per track (the first 8 x 11), then MASTER, RETURN A-C, STUTTER, STUTTER LEN, then
-// (appended, so the numbering above holds) TRANSITION MODE, LEN, MIX (ids remixMode, remixLen, remixMix): 97. STUTTER
-// holds the TRANSITION, at once.
+// Host parameters that map into the song: a block for each track, all alike (its strip and sound, then its EQ), then the
+// song's: MASTER, RETURN A-C, STUTTER, STUTTER LEN, TRANSITION MODE, LEN, MIX (ids remixMode, remixLen, remixMix; STUTTER
+// holds the TRANSITION, at once), each GROUP's LEVEL, PAN, SEND A..C, and the master EQ (section 35)
 enum TrackParam { TP_LEVEL, TP_PAN, TP_CUTOFF, TP_RES, TP_DRIVE, TP_ENV, TP_DECAY, TP_AGE, TP_SENDA, TP_SENDB, TP_SENDC, TP_COUNT };
-constexpr int P_MASTER = firstTracks * TP_COUNT, P_RETURN = P_MASTER + 1, P_STUTTER = P_RETURN + numFx, P_STUTTER_LEN = P_STUTTER + 1;
-constexpr int P_REMIX_MODE = P_STUTTER_LEN + 1, P_REMIX_LEN = P_REMIX_MODE + 1, P_REMIX_MIX = P_REMIX_LEN + 1;
-// appended (the numbering above holds): each track's strip EQ, 4 a track: EQ LOW, EQ MID, EQ MID FREQ, EQ HIGH (0..127)
-enum EqParam { EP_LOW, EP_MID, EP_MIDF, EP_HIGH, EP_COUNT };
-constexpr int P_EQ = P_REMIX_MIX + 1;
-// appended (section 35): each GROUP's LEVEL, PAN, SEND A..C, then the master EQ's LOW, MID, MID FREQ, HIGH
+enum EqParam { EP_LOW, EP_MID, EP_MIDF, EP_HIGH, EP_COUNT }; // 0..127
 enum GroupParam { GP_LEVEL, GP_PAN, GP_SENDA, GP_SENDB, GP_SENDC, GP_COUNT };
-constexpr int P_GROUP = P_EQ + firstTracks * EP_COUNT;
-constexpr int P_MEQ = P_GROUP + numGroups * GP_COUNT;
-// appended: tracks 9 and on, each its TrackParams and then its strip EQ, so every number above holds
-constexpr int P_MORE = P_MEQ + EP_COUNT, moreStride = TP_COUNT + EP_COUNT;
-constexpr int numParams = P_MORE + (numTracks - firstTracks) * moreStride;
-constexpr int trackParam(int t, int k) { return t < firstTracks ? t * TP_COUNT + k : P_MORE + (t - firstTracks) * moreStride + k; }
-constexpr int trackEqParam(int t, int k) { return t < firstTracks ? P_EQ + t * EP_COUNT + k : P_MORE + (t - firstTracks) * moreStride + TP_COUNT + k; }
+constexpr int trackStride = TP_COUNT + EP_COUNT;
+constexpr int trackParam(int t, int k) { return t * trackStride + k; }
+constexpr int trackEqParam(int t, int k) { return trackParam(t, TP_COUNT + k); }
+constexpr int P_MASTER = numTracks * trackStride, P_RETURN = P_MASTER + 1, P_STUTTER = P_RETURN + numFx, P_STUTTER_LEN = P_STUTTER + 1;
+constexpr int P_REMIX_MODE = P_STUTTER_LEN + 1, P_REMIX_LEN = P_REMIX_MODE + 1, P_REMIX_MIX = P_REMIX_LEN + 1;
+constexpr int P_GROUP = P_REMIX_MIX + 1, P_MEQ = P_GROUP + numGroups * GP_COUNT, numParams = P_MEQ + EP_COUNT;
 // which track and which of its parameters i is: k a TrackParam, or (eq) an EqParam; t -1 when i is not a track's
 struct TrackParamAt { int t = -1, k = 0; bool eq = false; };
 constexpr TrackParamAt trackParamAt(int i) {
-    if (i >= 0 && i < P_MASTER) return { i / TP_COUNT, i % TP_COUNT, false };
-    if (i >= P_EQ && i < P_GROUP) return { (i - P_EQ) / EP_COUNT, (i - P_EQ) % EP_COUNT, true };
-    if (i >= P_MORE && i < numParams) {
-        const int t = firstTracks + (i - P_MORE) / moreStride, k = (i - P_MORE) % moreStride;
-        return k < TP_COUNT ? TrackParamAt { t, k, false } : TrackParamAt { t, k - TP_COUNT, true };
-    }
-    return {};
+    if (i < 0 || i >= P_MASTER) return {};
+    const int k = i % trackStride;
+    return k < TP_COUNT ? TrackParamAt { i / trackStride, k, false } : TrackParamAt { i / trackStride, k - TP_COUNT, true };
 }
 // Perform-only targets after the host parameters: a track's MUTE (ramp only; not automatable)
 constexpr int P_MUTE = numParams, numPerformTargets = numParams + numTracks;

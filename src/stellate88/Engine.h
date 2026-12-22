@@ -34,7 +34,7 @@
 #include <vector>
 
 namespace s88 {
-namespace kind { struct Lfo; }
+namespace kind { struct Lfo; struct Ctl; }
 struct VoiceBlock;
 class Choir;
 struct LiveRt;
@@ -179,7 +179,7 @@ struct Status {
     float activity[numTracks][numVoices] = {};
     int pool[numTracks] = {};  // the slots each track's voices take now (section 22)
     int voices = 0;            // the notes sounding (their fades not counted)
-    int slots = 0, slotsMax = poolSmall; // the whole machine's, and the pool
+    int slots = 0, slotsMax = operatorsFree; // the whole machine's, and the pool
     uint32_t stolen[numTracks] = {}; // each track's notes taken by the budget, counted (a change: the screen flashes it)
     int snd[numTracks] = {};  // the sound each track plays now
     bool playing = false, rec = false, fill = false, metro = false;
@@ -255,7 +255,7 @@ struct Status {
     bool eqOn[numTracks] = {};      // the strip EQ is working (not flat)
     float eqNow[numTracks][4] = {}; // its LOW, MID, MID FREQ, HIGH as heard now (a lane applied), 0..127
     MixStatus mix;         // ---- MXA-88: the trim and bands per track, the master's meters (Mix.h)
-    // ---- the DSP-88 (section 3.1, 22.8): its load (cycles a sample of dspCapacity), the inserts it could not load, and
+    // ---- the DSP-88 (section 3.1, 22.8): its load (cycles a sample), the inserts it could not load, and
     // the chain's feeds as heard now (moved by routes and lanes), 0..100
     int dspLoad = 0, dspBypassed = 0;
     float feedNow[numFx] = {};
@@ -315,11 +315,11 @@ public:
 
     // settings (any thread)
     std::atomic<bool> follow { true }, syncToHost { true };
-    std::atomic<int> poolOverride { 0 }; // tests and tools: a pool of this many slots (0: the machine's)
+    std::atomic<int> poolOverride { 0 }; // tests and tools: a pool of this many slots (0: the song's)
     // the operator slots the voices share, and the notes at once (0: as many as there are voices): SongLimits.h
     int poolSize() const {
         const int o = poolOverride.load(std::memory_order_relaxed);
-        return o > 0 ? o : cur == nullptr ? poolSmall : operatorPool(cur->song);
+        return o > 0 ? o : cur == nullptr ? operatorsFree : operatorPool(cur->song);
     }
     int voiceLimit() const { return cur == nullptr ? 0 : cur->song.limits.voices; }
     std::atomic<int> selected { 0 };
@@ -549,7 +549,7 @@ private:
     void makeRoom(int t, int need, int keep);
     int slotsInUse(int t, int keep) const; // the pool's slots the sounding voices take (but voice keep of track t)
     float audibility(const Voice& v) const;
-    void steal(Voice& v); // rev B: a sounding voice about to be reused fades out from a copy (a ghost) over 4 ms
+    void steal(Voice& v); // a sounding voice about to be reused fades out from a copy (a ghost) over 4 ms
     const Patch& patchOf(const Voice& v) const;      // the voice's patch (its own moved copy when a route or lane moves a general destination)
     const Patch& basePatchOf(const Voice& v) const;  // the song's
     float renderVoice(Voice& v, int i0, int i1);
@@ -562,12 +562,13 @@ private:
     };
     void voiceFlush(Voice& v);
     ExprValues expression(const Voice& v) const; // (Expr.h)
+    void tell(kind::Ctl& c, const Op& o, const Voice& v) const;
     void kindStart(struct OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now); // KindVoice.cpp (section 57): a kind's note and control block
     void kindBlock(struct OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed);
     kind::Lfo* kindLfo(const struct OpState& s, const Op& o, const Voice& v); // (70.1: the instrument's one LFO, FM6 and FM4)
     VoiceBlock& blockScratch() { return *vblocks.back(); }
     bool laneable(const Voice& v) const; // VoiceSimd.cpp: this voice can run in a lane now
-    bool simdOn = true; // rev B: the SIMD voice engine (off: the scalar reference, for tests)
+    bool simdOn = true; // the SIMD voice engine (off: the scalar reference, for tests)
     void sequence(double p1);
     void relocate(double pos16);
     double stepPos(int t, long k) const;
@@ -635,7 +636,7 @@ private:
     static constexpr int numGhosts = 2; // per track: stolen voices fading out
     std::vector<Voice> ghosts;
     std::vector<std::unique_ptr<mc::Machine>> liveM; // (52, LIVE) a machine for each voice slot (voices, index for index), made here
-    std::vector<std::unique_ptr<VoiceBlock>> vblocks; // rev B: control blocks worked out ahead (VoiceSimd.cpp), the last for the reference          // numTracks * numGhosts
+    std::vector<std::unique_ptr<VoiceBlock>> vblocks; // control blocks worked out ahead (VoiceSimd.cpp), the last for the reference          // numTracks * numGhosts
     std::vector<TrackRt> trk;
     float guitarWas[4096] = {}; // a guitar string as it stood when it was plucked again (Engine.cpp noteOn)
     std::vector<NoteExpr> voiceExprs; // each voice's note's curves (Mpe.h)

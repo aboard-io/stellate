@@ -1,0 +1,21 @@
+{
+ "title": "The source browser",
+ "about": "The columns go from the kinds and the files to the text, and to the parts of the file.",
+ "address": "#/source/songs/river",
+ "controls": [
+  {"name": "Search every file", "range": "Text", "about": "Leaves only the files with the word in their name."},
+  {"name": "Kind", "about": "Shows the files of one kind. The number tells how many there are."},
+  {"name": "File", "about": "Opens the text of the file."},
+  {"name": "OPEN SONG", "about": "Does what fits the file: opens a song or a studio, plays a genre, or adds an effect."},
+  {"name": "APPLY", "about": "Checks the text and puts it to use in the running program.", "tip": "Use what is written here (Cmd or Ctrl S)"},
+  {"name": "REVERT", "about": "Brings back the original text.", "tip": "Undo every edit to this file"},
+  {"name": "EVAL", "about": "Runs the selected text, or the line.", "tip": "Run the line or the selection (Cmd or Ctrl Enter)"},
+  {"name": "USES", "about": "Lists the places that use the name at the cursor.", "tip": "Find where the name at the caret is used"},
+  {"name": "DEFINITION", "about": "Lists the places that define the name at the cursor.", "tip": "Find where the name at the caret is defined"},
+  {"name": "COPY", "about": "Copies the text."},
+  {"name": "CONSOLE", "about": "Shows or hides the console under the text.", "tip": "Type commands and SPL"},
+  {"name": "State of the script", "about": "Says whether the script has an error. A click goes to the line of the error."},
+  {"name": "Part", "about": "Shows only that part of the file. \"Whole file\" shows everything."},
+  {"name": "HEAR", "about": "Plays the song without opening it."}
+ ]
+}

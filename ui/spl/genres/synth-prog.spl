@@ -14,18 +14,14 @@ let genre = {
     kick: [0, 8, 14],
     hat: [0, 2, 4, 8, 12, 13],
     rim: [],
-    level: 9, dark: 1, reverb: 20,
+    level: 1, dark: 1, reverb: 20,
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 2, 1], [26, 2, 1], [28, 4, 1], [30, 5, 1]],
-    level: 8, reverb: 2,
-  },
-  chords: {
-    line: [[0, 1, 1], [2, 1, 1], [6, 1, 1], [14, 1, 1]],
-    level: 18, pan: -13, reverb: 27, grows: none,
-  },
-  lead: {
-    line: [[0, 5, 1], [1, 5, 3], [12, 6, 1], [13, 3, 1], [14, 3, 1], [15, 2, 1]],
-    level: -19, pan: -1, grows: {type: "HALL 16", low: 4, high: 12},
+  bass: {reverb: 2},
+  chords: {level: 2, pan: -13, reverb: 27, grows: none},
+  lead: {level: -2, pan: -1, grows: {type: "HALL 16", low: 4, high: 12}},
+  bassline: {style: "sequencer"},
+  comping: {style: "big chords"},
+  melody: {
+    style: "prog theme", by: {sequence: 3, line: 2}, notes: [7, 13], held: 80, leaps: 30,
   },
 }

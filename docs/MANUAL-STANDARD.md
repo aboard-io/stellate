@@ -22,26 +22,29 @@ A program checks what a program can check. Each rule it enforces has a code in b
 | `ui/docs/book.json` | The parts and the order of the chapters |
 | `ui/docs/img/NAME.png` | A figure, taken by `tools/manual/figures.mjs` |
 | `ui/docs/index.json`, `search.json`, `controls.json`, `libraries.json` | The contents, the search text, the entry for each control and what each library does. Made by `tools/docs_index.mjs` |
-| `ui/manual/NAME.json` | The help of one page of the full machine. The full machine shows it, and `ref.mjs` makes a chapter of it |
 | `tools/manual/data/` | The sentences of the reference: what each command, function and setting is for |
 
 A name does not change once it has shipped, because people keep addresses.
 
 ## 2. The parts of the set
 
-| Part | Kind of page | Answers |
-| --- | --- | --- |
-| About this manual | `about` | How do I read this? |
-| 1. Getting Started | `start` | What do I do first? |
-| 2. User's Guide | `guide` | How do I do this task? |
-| 3. Tutorials | `tutorial` | Can you show me a whole piece of work? |
-| 4. Reference | `reference` | What does this control do, and what values does it take? |
-| 5. SPL Language Reference | `language` | What does this mean in SPL? |
-| 6. SPL Library Reference | `reference` | What does this word take, and what does it return? |
-| 7. Full Machine Guide | `reference` | What is on this page of the full machine? |
-| 8. Appendices | `appendix` | Limits, formats, error messages, terms, and the index |
+The manual is arranged by product ([PRODUCTS.md](PRODUCTS.md)). A chapter stands under the product that owns its subject.
+What every product uses comes last, in a part of its own.
 
-A chapter has a number: the part, then its place in the part. Chapter 2.7 is the seventh chapter of the User's Guide.
+| Part | Kinds of page | Holds |
+| --- | --- | --- |
+| Introduction | `guide`, `start`, `tutorial` | What each product is for, and how to begin |
+| 1. Composer | `guide` | Genres, chords and music from rules |
+| 2. Studio | `guide` | The window, notes, recording, mixing, pictures and export |
+| 3. Modeler | `guide` | Sounds, models, cubes, samples and kits |
+| 4. Rack | `guide` | Modules and cables |
+| 5. Voice | `guide` | Words and singers |
+| 6. SPL | `language`, `tutorial`, `guide` | The language, the command line, documents, tutorials and lessons |
+| 7. SPL Library Reference | `reference` | What each word takes, and what it returns |
+| 8. Play | `guide` | The small instruments |
+| 9. Shared by All Products | `guide`, `reference`, `appendix` | The library, files, limits, tables, terms, trouble and the index |
+
+A chapter has a number: the part, then its place in the part. Chapter 2.7 is the seventh chapter of the Studio part.
 `book.json` gives the order, and the reader works the numbers out. Do not write a number in a title. Refer to a chapter
 by its title, with a link.
 

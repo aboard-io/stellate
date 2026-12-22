@@ -10,6 +10,7 @@
 
 let data = {
   name: "PRELUDE IN E MINOR", bpm: 50, key: 4, id: "score-chopin-prelude-4", meter: {"num": 2, den: 2},
+  mix: {glue: 30, tape: 20},
   tempo: [
     {bar: 0, bpm: 50}, {bar: 8.5, bpm: 47.92}, {bar: 8.625, bpm: 45.83}, {bar: 8.75, bpm: 46.88},
     {bar: 8.875, bpm: 48.96}, {bar: 11.5, bpm: 44.79}, {bar: 11.625, bpm: 50}, {bar: 15.25, bpm: 52.08},

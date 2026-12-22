@@ -29,7 +29,7 @@
   "op.shape": {
    "about": "Puts an operator on a wavetable set, and on one of the waves in it. An operator of another kind becomes a TABLE operator.",
    "args": {
-    "table": "The name of the set, such as `\"BASICS\"`, or `\"CHIP RAM\"` for the waves drawn on the CHIP page.",
+    "table": "The name of the set, such as `\"BASICS\"`, or `\"CHIP RAM\"` for the waves drawn for a chip.",
     "x": "The wave in the set, counted from 0. In `\"BASICS\"`, 0 is the sine, and 2 is the saw. Without it, the place in the set stays."
    },
    "example": "track.select t=2\nop.shape k=0 table=\"BASICS\" x=3",
@@ -121,52 +121,6 @@
     "env.value"
    ]
   },
-  "op.morphMode": {
-   "about": "Chooses what moves a TABLE operator through its wavetable set.",
-   "args": {
-    "value": "0 is OFF, 1 is ENV, an envelope for each note, and 2 is AUTO, the path on the TABLE page."
-   },
-   "ranges": {
-    "value": "0 to 2"
-   },
-   "needs": "a TABLE operator",
-   "example": "track.select t=2\nop.morphMode k=0 value=1",
-   "see": [
-    "op.morphDepth",
-    "op.morphAxis",
-    "op.morph"
-   ]
-  },
-  "op.morphDepth": {
-   "about": "Sets how far the envelope moves the operator through its set.",
-   "args": {
-    "value": "The distance at the top of the envelope, in percent of the set. Less than 0 moves it back."
-   },
-   "units": {
-    "value": "%"
-   },
-   "needs": "a TABLE operator with `op.morphMode` at 1",
-   "example": "track.select t=2\nop.morphMode k=0 value=1\nop.morphDepth k=0 value=60",
-   "see": [
-    "op.morphMode",
-    "op.morphAxis"
-   ]
-  },
-  "op.morphAxis": {
-   "about": "Chooses the axis of the set along which the envelope moves the operator.",
-   "args": {
-    "value": "0 for X, 1 for Y, 2 for Z."
-   },
-   "ranges": {
-    "value": "0 to 2"
-   },
-   "needs": "a TABLE operator with `op.morphMode` at 1",
-   "example": "track.select t=2\nop.morphMode k=0 value=1\nop.morphAxis k=0 value=1",
-   "see": [
-    "op.morphDepth",
-    "op.morphMode"
-   ]
-  },
   "op.face": {
    "about": "Turns the card of a TABLE operator to its other side.",
    "args": {
@@ -175,28 +129,16 @@
    "needs": "a TABLE operator",
    "example": "track.select t=2\nop.face k=0 v=1",
    "see": [
-    "op.tab",
-    "op.toTable"
+    "op.tab"
    ]
   },
   "op.morph": {
-   "about": "Turns the AUTOMORPH of a TABLE operator on or off. On, each note follows the path that the TABLE page shows.",
+   "about": "Turns the AUTOMORPH of a TABLE operator on or off. On, each note follows the path that the `morph` commands made.",
    "needs": "a TABLE operator",
    "example": "track.select t=2\nop.morph k=0",
    "see": [
     "morph.on",
-    "op.morphMode",
     "morph.aimPoint"
-   ]
-  },
-  "op.toTable": {
-   "about": "Opens the wavetable set of an operator on the TABLE page, and selects the operator.",
-   "needs": "a TABLE operator",
-   "example": "track.select t=2\nop.toTable k=0",
-   "see": [
-    "op.table",
-    "table.set",
-    "table.view"
    ]
   },
   "op.table": {
@@ -208,7 +150,6 @@
    "example": "track.select t=2\nop.table k=0 value=30",
    "see": [
     "op.shape",
-    "op.toTable",
     "table.set"
    ]
   },
@@ -221,17 +162,7 @@
    "example": "track.select t=2\nop.modular k=0 name=\"acid-box\"",
    "see": [
     "op.rackKnob",
-    "op.rack",
     "op.live"
-   ]
-  },
-  "op.rack": {
-   "about": "Opens the rack that an operator plays on the DESIGN page, with its modules, knobs and cables.",
-   "needs": "an operator that plays a voice design, which `op.modular` makes",
-   "example": "track.select t=2\nop.modular k=0 name=\"acid-box\"\nop.rack k=0",
-   "see": [
-    "op.modular",
-    "op.rackKnob"
    ]
   },
   "op.rackKnob": {
@@ -247,8 +178,7 @@
    "needs": "an operator that plays a voice design, which `op.modular` makes",
    "example": "track.select t=2\nop.modular k=0 name=\"acid-box\"\nop.rackKnob k=0 n=1 value=80",
    "see": [
-    "op.modular",
-    "op.rack"
+    "op.modular"
    ]
   },
   "op.live": {
@@ -257,8 +187,7 @@
    "needs": "a TABLE operator on a set that was printed from a voice design with no DELAY",
    "example": "track.select t=2\nop.modular k=0 name=\"acid-box\"\nop.live k=0",
    "see": [
-    "op.modular",
-    "op.rack"
+    "op.modular"
    ]
   },
   "op.partial": {
@@ -295,7 +224,7 @@
   "op.sample": {
    "about": "Chooses the recorded instrument that an operator plays.",
    "args": {
-    "group": "The name of the instrument, as the SAMPLE page lists it, such as `\"CELLO\"`."
+    "group": "The name of the instrument, as [the Library](../library.md) has it, such as `\"CELLO\"`."
    },
    "notes": "The kind of the operator does not change. Use `op.kind` with `\"SAMPLE\"` first.",
    "example": "track.select t=2\nop.kind k=0 type=\"SAMPLE\"\nop.sample k=0 group=\"CELLO\"",
@@ -363,15 +292,6 @@
     "op.kind"
    ]
   },
-  "fm.wide": {
-   "about": "Opens an FM voice across the whole SOUND page, or puts the four cards back.",
-   "needs": "an FM6 or FM4 operator",
-   "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.wide k=0",
-   "see": [
-    "fm.op",
-    "fm.view"
-   ]
-  },
   "fm.op": {
    "about": "Shows one operator inside the FM voice on the page.",
    "args": {
@@ -380,8 +300,7 @@
    "needs": "an FM6 or FM4 operator",
    "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.op k=0 op=2",
    "see": [
-    "fm.value",
-    "fm.wide"
+    "fm.value"
    ]
   },
   "fm.view": {
@@ -561,7 +480,7 @@
   "cube.try": {
    "about": "Puts the selected operator on a cube, or on any wavetable set, and plays a note.",
    "args": {
-    "name": "The name of the set. `\"HARMONY\"` opens the CHORDS page in place of a set.",
+    "name": "The name of the set.",
     "lfo": "`true` gives the set to LFO 1 as its shape, in place of the operator."
    },
    "needs": "a track that is not in AUDIO",
@@ -587,35 +506,9 @@
   },
   "cube.rec": {
    "about": "Arms the recording of a cube's point, or disarms it. While it is armed, the next drag of the point becomes a path that loops.",
-   "example": "track.select t=2\ngo.table\ncube.rec id=\"tb.k.wire\"",
+   "example": "track.select t=2\ncube.rec id=\"tb.k.wire\"",
    "see": [
-    "paths.record",
-    "cube.view"
-   ]
-  },
-  "cube.view": {
-   "about": "Changes how the picture of a cube looks, or turns it.",
-   "args": {
-    "v": "The picture: `\"wire\"`, `\"slices\"`, `\"frames\"`, `\"ribbon\"` or `\"torus\"`. Without it, the picture stays the same kind.",
-    "yaw": "The turn around the upright axis.",
-    "pitch": "The tilt."
-   },
-   "units": {
-    "yaw": "radians",
-    "pitch": "radians"
-   },
-   "example": "go.table\ncube.view id=\"tb.k.wire\" v=\"slices\"",
-   "see": [
-    "cube.focus",
-    "table.view"
-   ]
-  },
-  "cube.focus": {
-   "about": "Shows the picture of a cube large over the page. Used again, it puts the page back.",
-   "example": "go.table\ncube.focus id=\"tb.k.wire\"",
-   "see": [
-    "cube.view",
-    "table.view"
+    "paths.record"
    ]
   }
  }

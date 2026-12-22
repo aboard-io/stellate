@@ -1,0 +1,36 @@
+# WOOD AND WATER: the complex oscillator through the low-pass gates, struck in fives and threes.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-plucks.spl
+# @icon T_OSC
+# @title Wood and water
+# @about Plucks through low-pass gates, struck in threes and fives, no two alike.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("WOOD AND WATER", 2, 84)
+let c = clocks(r, "CLOCK")
+let h = spreadbeats(r, "SPREAD BEATS")
+let h2 = spreadbeats(r, "SPREAD BEATS 2")
+let n = randoms(r, "RANDOM")
+let q = quantiser(r, "QUANTISER")
+let o = complexosc(r, "COMPLEX OSC", 2)
+row(r)
+let o2 = oscillator(r, "OSCILLATOR", 0.5)
+let g = lowpassgate(r, "LOW PASS GATE")
+let x = mixer4(r, "MIXER")
+let s = springs(r, "SPRINGS")
+let y = output2(r, "OUTPUT")
+cords([[c.clock, h.clock], [c.clock, h2.clock], [h.hits, n.trig], [n.steps, q.input], [q.out, o.voct], [n.smooth, o.index], [n.wander, o.fold]])
+cords([[o.out, g.in1], [h.hits, g.cv1], [o2.tri, g.in2], [h2.hits, g.cv2], [g.out1, x.in1], [g.out2, x.in2], [x.out, s.input], [s.out, y.in1]])
+turn("SPREAD BEATS", "hits", "v", 5)
+turn("SPREAD BEATS 2", "hits", "v", 3)
+turn("SPREAD BEATS 2", "turn", "v", 2)
+turn("QUANTISER", "a", "amt", 0.8)
+turn("LOW PASS GATE", "g1", "fall", 220)
+turn("LOW PASS GATE", "g2", "fall", 500)
+turn("MIXER", "g1", "amt", 0.9)
+turn("MIXER", "g2", "amt", 0.9)
+
+play(r, 900)
+pattern.len value=32
+note.add notes=[{s: 0, n: 57, l: 16, v: 104}, {s: 16, n: 52, l: 16, v: 104}]
+say "WOOD AND WATER: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

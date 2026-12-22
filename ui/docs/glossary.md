@@ -32,9 +32,10 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Chord symbol | A short name of a chord, such as Am7. [Notation in scripts](spl-notation.md#chord-symbols) |
 | Chorus | An effect that adds copies with a small moving delay, or the part of a song that returns. [Effects](effects-rack.md#chorus-and-width) |
 | Clip | A recording on an audio track, or a picture on the video row. |
-| Clock, of MIDI | Messages that keep machines at one tempo. [MIDI](midi.md#playing-in-time-with-another-machine) |
+| Clock, of MIDI | Messages that keep machines at one tempo. [MIDI](midi.md) |
 | Comb filter | A short delay added to the sound, which makes evenly spaced peaks. [Filters](filters.md#combs-and-resonators) |
 | Command | One instruction to the program with a name and arguments, such as `song.bpm value=100`. [Commands](commands.md) |
+| Comp | A take put together from the best parts of several takes. [Recording](recording.md) |
 | Compressor | An effect that makes loud parts quieter, so that the level changes less. [Effects](effects-rack.md#dynamics) |
 | Console | The place where you type commands. [The Library](library.md#reading-and-changing-a-script) |
 | Convolution | Combining a sound with a short recording of a room, so that it seems to be in the room. [Effects](effects-rack.md#special-reverb) |
@@ -69,7 +70,6 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Formant | A peak in the sound of a voice that makes a vowel. [Filters](filters.md#vowel-filters) |
 | Frame | One wave of a wavetable, or one picture of a film. |
 | Frequency | The number of vibrations in a second, in hertz. A higher frequency is a higher pitch. |
-| Full machine | The page `machine.html`, which has all of the instruments and settings. [About this manual](about-manual.md) |
 | Function | A named piece of a script that you can call. [Functions](spl-functions.md) |
 | Fundamental | The lowest partial of a tone, which gives its pitch. |
 | Gain | An amount by which a level is multiplied. |
@@ -120,7 +120,9 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Module | One part of a rack. Also a script that another one loads. [Racks](racks.md) |
 | Mono | Playing one note at a time. For sound, one channel instead of two. |
 | Motif | A short group of notes that a piece repeats and varies. [Music that writes itself](generative.md) |
+| MPE | MIDI polyphonic expression: a way of sending a bend, a pressure and a slide for each note. [MIDI](midi.md) |
 | Mute | To silence a track. [Tracks](tracks.md#muting-and-soloing) |
+| NET | An operator made of parts that joints connect, such as strings and plates. [Models](models.md) |
 | Noise | A sound with no pitch. |
 | Note | One sound with a pitch, a start, a length and a velocity. [Notes](notes.md) |
 | Numeral | A chord named by its place in the key, such as ii or V7. [Notation in scripts](spl-notation.md#numerals) |
@@ -143,7 +145,6 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Pitch | How high or low a note is. |
 | Pitch bend | A smooth change of pitch while a note sounds. |
 | Poly | Playing several notes at once. [Tracks](tracks.md#mono-poly-and-glide) |
-| Port | An output for MIDI. [MIDI](midi.md#playing-another-instrument) |
 | Preset | A sound that is ready to load. [Tracks](tracks.md#choosing-a-sound) |
 | Pressure | How hard a key is held after it is struck, also called aftertouch. |
 | Progression | A row of chords. [Chords](chords.md#writing-a-progression) |
@@ -152,7 +153,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Rack | A set of modules joined by cables. [Racks](racks.md) |
 | Release | The time that a note takes to fall silent after the key goes up. |
 | REPL | The line on the timeline where you type a command and see its result. [The REPL](repl.md) |
-| Resampling | Recording a sound of the program to use it as a sample. [Samples](samples.md#making-a-sample-of-your-own) |
+| Resampling | Recording a sound of the program to use it as a sample. |
 | Resonance | A peak in a filter near its cutoff. [Filters](filters.md) |
 | Rest | A silence of a known length. |
 | Reverb | An effect that adds the sound of a space. [Effects](effects-rack.md#reverb) |
@@ -180,14 +181,15 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Solo | To hear one track alone. [Tracks](tracks.md#muting-and-soloing) |
 | SPL | The language of STELLATE scripts. [The SPL language](spl.md) |
 | Split | A keyboard divided between two sounds. [MIDI](midi.md#splitting-the-keyboard) |
-| Stem | A recording of one track or one group. [Exporting](exporting.md#taking-out-one-part) |
+| Stem | A recording of one track or one group. [Exporting](exporting.md#exporting-the-stems) |
 | Step | The unit of time in a pattern, a sixteenth of a whole note at first. [About this manual](about-manual.md) |
 | Studio | A small instrument or lesson. [Studios and rooms](studios.md) |
 | Studio, the | The page with the timeline, where you write a song. [The Studio window](studio-window.md) |
-| Sub | A part of a pattern that has several versions. [Notes](notes.md#giving-part-of-a-pattern-several-versions) |
+| Sub | A part of a pattern that has several versions. [Notes](notes.md#making-a-sub) |
 | Subtractive synthesis | Making a sound by filtering a wave that has many partials. |
 | Sustain | The level that a note holds while the key is down. |
 | Swing | Playing every second step late. [Rhythm](rhythm.md#setting-the-meter-and-swing) |
+| Take | One recording of a part. [Recording](recording.md) |
 | Tempo | The speed of the music, in beats a minute. |
 | Timbre | The colour of a sound: what makes two instruments different at one pitch. |
 | Timeline | The window with the tracks along the bars of the song. [The timeline](timeline.md) |

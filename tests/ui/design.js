@@ -160,7 +160,7 @@ module.exports = (H, assert) => {
     const lib = A.patternLibrary(), fam = g().tradition || g().family, first = takes.find(i => i.args.t === 1), rec = lib.find(r => r.name === first.args.name);
     assert.strictEqual(rec.family, fam, 'the family first: ' + rec.name);
     C.exec('design.genre.take', first.args); assert.strictEqual(g().themes[0], rec.text, 'the bass theme taken');
-    const lead = lib.find(r => r.name === 'WALTZ LEAD'); if (lead) { C.exec('design.genre.take', { t: 3, name: 'WALTZ LEAD' }); assert.strictEqual(g().themes[2].length, 16, 'fitted to 16 steps'); }
+    const lead = lib.find(r => r.name === 'WALTZ LEAD'); if (lead) { C.exec('design.genre.take', { t: 3, name: 'WALTZ LEAD' }); assert.strictEqual(g().themes[2].length % 16, 0, 'fitted to bars of 16 steps'); }
     C.exec('design.genre.take', { t: 0, name: 'HOUSE DRUMS' }); assert.strictEqual(g().drums.K, 'x...x...x...x...', 'the drums taken'); assert(U.design.gdirty, 'a change');
     assert.strictEqual(C.exec('design.genre.take', { t: 0, name: 'HOUSE BASS' }), false, 'a theme is not a drum pattern');
     lints('GENRE DESIGN after FROM THE LIBRARY');
@@ -260,7 +260,7 @@ module.exports = (H, assert) => {
         assert.strictEqual(p.name, m.name, m.name + ' opened as a design of its name');
         assert(!p.error && (p.code || []).length > 0, m.name + ' compiles: ' + (p.error || ''));
         if (m.ported) {
-          const src = (['C','D'].includes(M.song.machine?.dsp) && MC.REV_C[m.name]) || MC.PORTED[m.name] || MC.OWN[m.name], own = MC.verify(src);
+          const src = MC.PORTED[m.name] || MC.OWN[m.name], own = MC.verify(src);
           H.frames(2);
           assert(p.spl && A.designText(p).trimEnd()===src.spl && p.about===src.about && H.hit('dz.text') && H.hit('dz.apply'),
             m.name+' opens its editable SPL with its description and Apply');
@@ -1325,7 +1325,7 @@ module.exports = (H, assert) => {
       const file = A.designGenreFile(name); U.design.g = null;
       const r = await A.splRun(fs.readFileSync(path.join(root, 'spl', 'genres', file + '.spl'), 'utf8'));
       assert(r.ok, file + '.spl, line ' + r.line + ': ' + r.error); assert.strictEqual(g().as, name);   // (it opens as yours, made as the factory's is)
-      const plays = x => { const q = band.genreParts(x); return [q.progs.map(p => p.chords), q.tunes, q.beats, x.then, x.dials, x.style, x.tag, x.sounds, x.feel, x.meter, x.key]; };
+      const plays = x => { const q = band.genreParts(x); return [q.progs.map(p => p.chords), q.tunes.map(l => l.map(t => t.text.replace(/^\.+$/, ''))), q.beats, x.then, x.dials, x.melody, x.bassline, x.comping, x.beat, x.flow, x.style, x.tag, x.sounds, x.feel, x.meter, x.key]; };
       assert.deepStrictEqual(plays(g()), plays(band.stellateGenre(name)), name);
     }
     assert.strictEqual(A.designGenreFile('MUSIC HALL'), 'music-hall'); assert.strictEqual(A.designGenreFile('CLUB R&B'), 'club-r_b');
@@ -1608,29 +1608,6 @@ module.exports = (H, assert) => {
       assert(d.wet[0].some((v,i)=>i>d.scopeSamples && v!==0));
       lints('Diffuser preview');
     } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
-  };
-  T['design: Ensemble opens the current DSP revision and preserves earlier copies'] = async () => {
-    const original=V.clone(M.song), saved={...U.design};
-    try {
-      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
-      const value=A.DESIGN_MACHINE.findIndex(m=>m.name==='ENSEMBLE');
-      M.song.machine={dsp:'B'};
-      C.exec('design.tool',{value:2});
-      C.exec('design.open',{value});
-      const first=U.design.prog;
-      C.exec('machine.dsp',{});
-      C.exec('design.open',{value});
-      const second=U.design.prog;
-      assert.notStrictEqual(first,second);
-      C.exec('machine.dsp',{});
-      for (const [i,source] of [[first,window.S88Micro.PORTED.ENSEMBLE],[second,window.S88Micro.REV_C.ENSEMBLE]]) {
-        const p=M.song.micro[i];
-        assert.strictEqual(p.spl,source.spl);
-        assert.strictEqual(p.about,source.about);
-        assert.strictEqual(p.cost,source.cost);
-        assert.strictEqual(p.automation,'step');
-      }
-    } finally { Doc.load(original); Object.assign(U.design,saved); H.frames(1); }
   };
   T['design: Sponsor Duck previews the eighth bar without playing seven bars first'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design};

@@ -25,6 +25,7 @@ say song.name + ", " + len(song.sections) + " sections"
 
 The same genre and seed give the same song. Things worth comparing:
 
+- **Rebetiko** in 2+2+2+3/8: three short groups and a long one.
 - **Bulgarian** in 7/8: two short groups and a longer one.
 - **Jig** in 6/8 and **Waltz** in 3/4. A bar is twelve sixteenths in both, grouped as 6 and 6, or as 4, 4 and 4.
 - **Khyal** with only the low part and the lead. The low note stays where it is.
@@ -57,8 +58,11 @@ let genre = {
 | `dials` | [How it is played](#dials) |
 | `drums` | Each drum's steps, 0 to 15, with a chance where it is not every bar. `always` and `never` are rules. `then` gives up to three more bars, `steady` leaves out the small fill every fourth bar |
 | `bass` `chords` `lead` | Each player's sound, line, level and effects |
-| `texture` `voice` | Players some songs add |
+| `percussion` `drone` `rhythm` `texture` `counter` `voice` | Players beside the four. `plays` says how: `counter: {sound: "Cello, sampled", plays: "counter"}` |
+| `melody` `bassline` `comping` `beat` `flow` | How the tune, bass, chords, drummer and rapper make up their parts. `style` names a kind and the rest is what this genre does its own way |
 | `style` | The kind of record it sounds like |
+
+A meter of uneven groups is written as it is counted: `"2+2+2+3/8"`.
 
 A line is a list of notes, each `[step, degree of the scale, length]`, and may run four bars. A bar's chord is a number, or `{chord: 2, as: "m7", then: 5}` for a kind of chord and a second one from the middle of the bar. A bar in `then` says only the drums that differ, so `then: [{}, {kick: [0, 10]}]` is a groove of three bars. `none` takes away what the parent had. A sound can be a list with weights, `{"FM ORGAN": 5, "TINE EP": 3}`, and the seed chooses. The editor offers what can come next and names the field when something is wrong.
 
@@ -116,10 +120,10 @@ These take a few seconds. They check that the data matches the scripts, that eve
 
 ## What changes with the seed
 
-The Compose page's Another plays a matching bar of the last build and the new one. The [seed table](GENRE-SEEDS.tsv) does it for every genre, with eight seeds. On 22 December 2026:
+The Compose page's Another plays a matching bar of the last build and the new one. The tune, the bass and the way the chords are struck are new with each seed in nearly every genre. The [seed table](GENRE-SEEDS.tsv) compares eight seeds of each. On 22 December 2026:
 
-- 276 genres keep the same chords whatever the seed.
-- 225 have a check of their own, such as four kicks to the bar in House. Six missed it with one or two of the eight seeds: Dancehall, Funk, Go-Go, Gospel, Jubilee Qt and Spirituals.
+- 66 genres keep the same chords whatever the seed.
+- 225 have a check of their own, such as four kicks to the bar in House. Eleven missed it with one to three of the eight seeds, six of them kinds of gospel or worship.
 
 Staying the same can be right for the style. Look at what moves round a fixed line before you change it.
 
@@ -163,8 +167,8 @@ Use an edition you may reuse. Check the key, the opening, the repeats and the nu
 
 ## What it gets wrong
 
-- **One band for all.** Every genre has four players: drums, a low part, a middle part and a lead. It cannot be a gamelan or a Carnatic group, and the instruments standing in for others are in the [table](GENRES.tsv).
-- **Time.** 485 genres are in 4/4. Rubato moves the whole band, and parts with bars of their own are not there. A section in 7/8 is made longer to come out even: four bars become eight.
+- **A small band.** Every genre has drums, a low part, a middle part and a lead, and may add six more players. It cannot be a gamelan or a Carnatic group, and the instruments standing in for others are in the [table](GENRES.tsv).
+- **Time.** 479 genres are in 4/4, and a song keeps one meter. Rubato moves the whole band. A section in 7/8 is made longer to come out even: four bars become eight.
 - **Pitch.** A scale is not a raga or a maqam. How a player comes to a note and leaves it is missing. Four genres use a tuning of their own, and it is one choice among many.
 - **Form.** Most use one of two plans, `SONG` or `ARC`.
 - **History.** The year and place are for the map. They do not say when a tradition began.

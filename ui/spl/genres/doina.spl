@@ -14,20 +14,22 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 6},
   bass: {
-    sound: "Swelling string drone", player: "DRONE STRING",
-    line: [[0, 1, 16]],
-    level: -13, reverb: 26,
+    sound: "Swelling string drone", player: "DRONE STRING", level: -1, reverb: 26,
   },
   chords: {
-    sound: "Accordion, sampled", player: "ACCORDION",
-    line: [[0, 1, 16]],
-    plays: "line", level: -24, pan: -24, reverb: 41,
+    sound: "Accordion, sampled", player: "ACCORDION", plays: "line", level: -2, pan: -24,
+    reverb: 41,
   },
   lead: {
-    sound: {"Lead singer, sung": 3, "Pan flute, sampled": 2}, player: "SINGER",
-    line: [[[0, 5, 7], [7, 6, 1], [8, 5, 1], [9, 4, 1], [10, 3, 1], [11, 4, 1], [12, 3, 4]], [[0, 8, 5], [5, 7, 1], [6, 6, 1], [7, 5, 1], [8, 6, 1], [9, 5, 5]], [[0, 3, 1], [1, 4, 1], [2, 3, 1], [3, 2, 1], [4, 1, 8]]],
-    in_thirds: true, sings: "MAQAM", level: -16, pan: 16, chorus: 10, reverb: 44,
+    sound: {"Lead singer, sung": 3, "Pan flute, sampled": 2}, player: "SINGER", in_thirds: true,
+    sings: "MAQAM", level: -1, pan: 16, chorus: 10, reverb: 44,
     moves: {shape: "vibrato", depth: 1},
+  },
+  bassline: {style: "drone"},
+  comping: {style: "drone"},
+  melody: {
+    style: "slow air", by: {unfold: 3, song: 2}, range: [1, 11], shape: {falls: 4, late: 1},
+    leaps: 16,
   },
   style: {sound: "world", mix: "BALKAN", glue: 2},
 }

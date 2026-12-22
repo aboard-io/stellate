@@ -110,13 +110,11 @@ The scales are MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN,
 
 | Field | Values | Default | Meaning |
 | --- | --- | --- | --- |
-| `expanded` | 0, 1, 2 | 0 | PERIOD, EXPANDED, ULTRA ([section 45](#45-the-expanded-card-and-memory)) |
 | `gm`, `archive` | 0, 1 | 0 | the ROM cards that are in |
-| `dac` | PERIOD, CLEAN, 8-BIT | CLEAN | the converter |
-| `dsp` | B, C | B | the revision of the effects |
+| `dac` | LADDER, CLEAN, 8-BIT | CLEAN | the converter |
 | `led` | 0, 1 | 0 | the LED filter |
 
-`mix`: `consoleOn` 1 and `consoleDrive` 0 to 100 (0); `gain` -24 to 24 dB (0); `monoBass` 1 under `monoHz` 40 to 300 (120); `comp` 1 with `glue` 0 to 100 (30); `tape` 0 to 100 (20); `limiter` 1 with `ceiling` -12 to 0 dB (-1); `bits` 4 to 16 (16) with `dither` 1; and an `eq`.
+`mix`: `consoleOn` 1 and `consoleDrive` 0 to 100 (0); `gain` -24 to 24 dB (0); `monoBass` 1 under `monoHz` 40 to 300 (120); `comp` 1 with `glue` 0 to 100 (0); `tape` 0 to 100 (0); `limiter` 1 with `ceiling` -12 to 0 dB (-1); `bits` 4 to 16 (16) with `dither` 1; and an `eq`.
 
 `fx`, one slot of three:
 
@@ -161,7 +159,7 @@ A song has one to eight tracks. The Studio and the machine show the same ones.
 | `decay` | 0 to 100 | 50 | one control over the envelopes' decays |
 | `eq` | | flat | below |
 | `out` | 0 to 4 | 0 | the main mix, or a group |
-| `dac` | SONG, PERIOD, CLEAN, 8-BIT | SONG | |
+| `dac` | SONG, LADDER, CLEAN, 8-BIT | SONG | |
 | `tuning` | [section 40](#40-tunings) | the song's | |
 | `para`, `paraTrig` | OFF, PARA, DIVIDE; ANY, FIRST | OFF | many oscillators into one filter; POLY only ([section 65](voices.md#65-paraphonic-many-oscillators-one-filter)) |
 | `place` | `render`, `az`, `el`, `dist` .5 to 50, `doppler`, `air` | OFF | a place in space ([section 67](mix.md#67-place-a-track-in-the-space-around-you)) |
@@ -611,11 +609,7 @@ The code is `src/stellate88/Fold.cpp` and `ui/os/doc/fold.js`. `tests/ui/kernel.
 
 ### 22.2 The voice pool
 
-| Machine | Slots |
-| --- | --- |
-| PERIOD | 256 |
-| EXPANDED | 512 |
-| ULTRA | 2048 |
+A song is free: the pool holds 65535 slots. `song.limits.operators` sets fewer.
 
 A note takes slots from the pool for each of its operators:
 
@@ -635,13 +629,12 @@ When a note needs slots that are not there, a voice fades out over 4 ms. Release
 
 ### 22.3 ROM and RAM
 
-| Store | PERIOD | EXPANDED and ULTRA |
-| --- | --- | --- |
-| ROM | 16 MB | 16 MB |
-| RAM | 2 MB | 8 MB |
-| disk | none | 40 MB |
+| Store | Size |
+| --- | --- |
+| ROM | 16 MB |
+| RAM | 512 MB, or `song.limits.memory` |
 
-The sample library and the factory tables are in ROM. A song's own samples and drawn tables are in RAM. Cubes and samples longer than 8 seconds are on the disk with the card in, and in RAM without it. A sample takes two bytes a frame at 32 kHz. A frame of a drawn table takes 256 bytes. The list is `memStoreOf` in the engine.
+The sample library and the factory tables are in ROM. A song's own samples, drawn tables and cubes are in RAM. A sample takes two bytes a frame at 32 kHz. A frame of a drawn table takes 256 bytes. The list is `memStoreOf` in the engine.
 
 ### 22.4 The band knows the budget
 
@@ -649,7 +642,7 @@ The composer adds up what a song takes and thins it until it fits: `B.budget` an
 
 ### 22.5 Where it is shown
 
-The Studio's processor meter shows the pool, and its machine button steps through PERIOD, EXPANDED and ULTRA. The machine has the MEMORY page ([45.3](#453-the-memory-page)).
+The Studio's processor meter shows the pool, and sets a limit of 256, 512 or 2048. The machine has the MEMORY page ([45.3](#453-the-memory-page)).
 
 ### 22.6 The demo songs
 
@@ -661,7 +654,7 @@ The songs the machine comes with have eight tracks or fewer. `tests/ui/kernel.js
 
 ### 22.8 The effects' budget
 
-The effects have 1536 cycles a sample, and as much again for each group in the song. The three sends are paid first, then the groups' inserts, then the tracks' inserts in order. An insert that does not fit is passed over and marked.
+`song.limits.effects` sets the cycles a sample the effects may take; without it they are free. The three sends are paid first, then the groups' inserts, then the tracks' inserts in order. An insert that does not fit is passed over and marked.
 
 | Send | Cycles | Send | Cycles |
 | --- | --- | --- | --- |
@@ -776,13 +769,11 @@ song.tuning value=1
 
 The code is `src/stellate88/Scala.cpp`, `Engine::keyPitch` in `Process.cpp`, and `D.TUNINGS` in `ui/os/core/defs.js`. The tests are `tests/s88tunings.cpp`, `tests/tuning-reference.cpp` and `tests/tuning-reference.mjs`.
 
-## 45. The EXPANDED card and MEMORY
-
-EXPANDED is a card in the machine, kept with the song in `machine.expanded`. It adds slots, RAM and a disk. The numbers are in 22.2 and 22.3. ULTRA has the largest pool and the same memory as EXPANDED.
+## 45. MEMORY
 
 ### 45.1 The stores
 
-A sample can be as long as there is room for. Without the card that is the RAM left, up to 12 seconds. With it, it is up to 8 seconds in RAM or 60 on the disk, whichever is more. Taking the card out never deletes anything: what does not fit is marked.
+A sample can be as long as there is room for, up to ten minutes. What does not fit a limit is marked and plays nothing.
 
 ### 45.2 The `budget` call
 
@@ -790,12 +781,11 @@ A sample can be as long as there is room for. Without the card that is the RAM l
 
 | Field | What it holds |
 | --- | --- |
-| `expanded`, `pool`, `slots`, `costs` | the machine, its pool, the slots in use, the price of each operator |
-| `rom`, `ram`, `disk` and `romUsed`, `ramUsed`, `diskUsed` | sizes and what is taken, in bytes |
+| `pool`, `slots`, `costs` | the pool, the slots in use, the price of each operator |
+| `rom`, `ram` and `romUsed`, `ramUsed` | sizes and what is taken, in bytes |
 | `kinds`, `items` | the bytes by kind, and each sample, table, clip and cube with its store |
 | `unloaded` | media the song names that is not there |
 | `cards` | the ROM cards that are in |
-| `period` | how the song would do without the card: `over`, and `out`, the items that would not fit and why |
 
 ### 45.3 The MEMORY page
 
@@ -804,8 +794,7 @@ MEMORY is on the machine, desk and phone. It has three views: MEMORY, what each 
 | Commands | For |
 | --- | --- |
 | `go.memory`, `memory.view` | the page and its view |
-| `machine.expanded` | the card in or out; on the machine it is PERIOD or EXPANDED |
 | `machine.gm`, `machine.archive` | the other ROM cards |
-| `machine.dac`, `machine.dsp`, `machine.led` | the converter, the effects' revision, the LED filter |
+| `machine.dac`, `machine.led` | the converter, the LED filter |
 
-ULTRA is set in the Studio. The code is `ui/os/app/memory.js`, `ui/os/app/budget.js` and `ui/os/lores/lo-memory.js`. The tests are `tests/s88budget.cpp`, `tests/s88cards.cpp` and `tests/ui/memory.js`.
+The code is `ui/os/app/memory.js`, `ui/os/app/budget.js` and `ui/os/lores/lo-memory.js`. The tests are `tests/s88budget.cpp`, `tests/s88cards.cpp` and `tests/ui/memory.js`.

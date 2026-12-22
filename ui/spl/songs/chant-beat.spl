@@ -4,7 +4,7 @@
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "CHANT + BEAT", bpm: 76, key: 7, scale: "DORIAN", machine: {dsp: "C"},
+  name: "CHANT + BEAT", bpm: 76, key: 7, scale: "DORIAN",
   mix: {gain: 3.75, monoHz: 95, glue: 24, tape: 15},
   fx: [
     {type: "TAPE ECHO", p: [50, 47, 60, 75], ret: 45, sync: 1, div: 2, feed: 30},

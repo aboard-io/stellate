@@ -16,22 +16,23 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 11, 12, 14],
     open_hat: [10],
     then: none,
-    level: 10, dark: 1, reverb: 20, effect: {type: "warm", amount: 40, mix: 80},
+    level: 1, dark: 1, reverb: 20, effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
-    sound: "Ladder bass",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 7, 1], [26, 7, 1], [28, 5, 1], [30, 5, 1]],
-    level: 5, reverb: 1, effect: {type: "warm", amount: 40, mix: 90}, moves: none,
+    sound: "Ladder bass", level: 0, reverb: 1, effect: {type: "warm", amount: 40, mix: 90},
+    moves: none,
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[1, 1, 1], [5, 4, 1], [13, 5, 1]],
-    plays: "chords", level: -15, pan: -3, chorus: 30, echo: 28, reverb: 31,
-    effect: {type: "chorus", amount: 60, mix: 100},
+    sound: "String section, sampled", player: "STRINGS", plays: "chords", pan: -3, chorus: 30,
+    echo: 28, reverb: 31, effect: {type: "chorus", amount: 60, mix: 100},
   },
   lead: {
-    line: [[1, 5, 1], [2, 4, 1], [4, 5, 1], [7, 1, 1], [10, 4, 1], [11, 1, 1], [13, 1, 1], [14, 2, 1]],
-    level: 0, pan: 19, reverb: 35, effect: {type: "warm", amount: 40, mix: 70},
+    pan: 19, reverb: 35, effect: {type: "warm", amount: 40, mix: 70},
     grows: {type: "VHS", low: 10, high: 28},
+  },
+  comping: {style: "heavy riff"},
+  melody: {
+    style: "harsh voice", by: {recite: 2, riff: 2}, notes: [5, 9], held: 60, range: [-1, 6],
+    chorus: {simpler: 2, higher: 2},
   },
 }

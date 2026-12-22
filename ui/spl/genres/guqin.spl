@@ -14,20 +14,17 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 9},
   bass: {
-    sound: "Swelling string drone", player: "DRONE STRING",
-    line: [[0, 1, 4], [4, 5, 4], [8, 6, 4], [12, 4, 4]],
-    level: -13, reverb: 21,
+    sound: "Swelling string drone", player: "DRONE STRING", level: -1, reverb: 21,
   },
   chords: {
-    sound: "Koto, sampled", player: "KOTO",
-    line: [[0, 3, 4], [4, 3, 4], [8, 3, 4], [12, 3, 4]],
-    plays: "line", level: 22, pan: -1, reverb: 39,
+    sound: "Koto, sampled", player: "KOTO", plays: "line", level: 2, pan: -1, reverb: 39,
   },
   lead: {
-    sound: "Koto, sampled", player: "KOTO",
-    line: [[0, 5, 4], [4, 4, 4], [8, 3, 4], [12, 2, 4]],
-    phrases: "pairs", sings: "ENKA", level: 28, dark: 2, pan: 4, chorus: 10, reverb: 47,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Koto, sampled", player: "KOTO", phrases: "pairs", sings: "ENKA", level: 2, dark: 2,
+    pan: 4, chorus: 10, reverb: 47, moves: {shape: "vibrato", depth: 1},
   },
+  bassline: {style: "gong"},
+  comping: {style: "sparse"},
+  melody: {style: "long string"},
   style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

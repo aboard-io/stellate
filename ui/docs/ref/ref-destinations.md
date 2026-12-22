@@ -68,8 +68,11 @@ Table: Controls of OP A
 | **OP A ORIGIN X** | -127 to 127 | **TABLE** operator | Moves **OP A ORIGIN X**. |
 | **OP A ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP A ORIGIN Y**. |
 | **OP A ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP A ORIGIN Z**. |
+| **OP A FROM B** | -100 to 100 | **MATRIX** operator | Moves **OP A FROM B**. |
+| **OP A FROM C** | -100 to 100 | **MATRIX** operator | Moves **OP A FROM C**. |
+| **OP A FROM D** | -100 to 100 | **MATRIX** operator | Moves **OP A FROM D**. |
 
-See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [`sound`](lib-matrix.md#sound).
 
 ## OP B
 
@@ -110,8 +113,11 @@ Table: Controls of OP B
 | **OP B ORIGIN X** | -127 to 127 | **TABLE** operator | Moves **OP B ORIGIN X**. |
 | **OP B ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP B ORIGIN Y**. |
 | **OP B ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP B ORIGIN Z**. |
+| **OP B FROM A** | -100 to 100 | **MATRIX** operator | Moves **OP B FROM A**. |
+| **OP B FROM C** | -100 to 100 | **MATRIX** operator | Moves **OP B FROM C**. |
+| **OP B FROM D** | -100 to 100 | **MATRIX** operator | Moves **OP B FROM D**. |
 
-See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [`sound`](lib-matrix.md#sound).
 
 ## OP C
 
@@ -152,8 +158,11 @@ Table: Controls of OP C
 | **OP C ORIGIN X** | -127 to 127 | **TABLE** operator | Moves **OP C ORIGIN X**. |
 | **OP C ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP C ORIGIN Y**. |
 | **OP C ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP C ORIGIN Z**. |
+| **OP C FROM A** | -100 to 100 | **MATRIX** operator | Moves **OP C FROM A**. |
+| **OP C FROM B** | -100 to 100 | **MATRIX** operator | Moves **OP C FROM B**. |
+| **OP C FROM D** | -100 to 100 | **MATRIX** operator | Moves **OP C FROM D**. |
 
-See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [`sound`](lib-matrix.md#sound).
 
 ## OP D
 
@@ -194,8 +203,11 @@ Table: Controls of OP D
 | **OP D ORIGIN X** | -127 to 127 | **TABLE** operator | Moves **OP D ORIGIN X**. |
 | **OP D ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP D ORIGIN Y**. |
 | **OP D ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP D ORIGIN Z**. |
+| **OP D FROM A** | -100 to 100 | **MATRIX** operator | Moves **OP D FROM A**. |
+| **OP D FROM B** | -100 to 100 | **MATRIX** operator | Moves **OP D FROM B**. |
+| **OP D FROM C** | -100 to 100 | **MATRIX** operator | Moves **OP D FROM C**. |
 
-See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [`sound`](lib-matrix.md#sound).
 
 ## VOICE
 
@@ -254,7 +266,7 @@ Table: Controls of AMP
 | --- | --- | --- |
 | **PATCH LEVEL** | 0 to 127 | Moves **PATCH LEVEL**. |
 
-See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [The sound of a track](../sound.md).
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [`sound`](lib-matrix.md#sound).
 
 ## ENVELOPES
 
@@ -617,6 +629,25 @@ Table: Controls of VIDEO
 | **VID 4 SPEED** | -128 to 128 | Moves **VID 4 SPEED**. |
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Video](../video.md), [Modulation](../modulation.md).
+
+## RACK
+
+Table: Controls of RACK
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **RACK 1** | 0 to 100 | **RACK** operator | Moves **RACK 1**. |
+| **RACK 2** | 0 to 100 | **RACK** operator | Moves **RACK 2**. |
+| **RACK 3** | 0 to 100 | **RACK** operator | Moves **RACK 3**. |
+| **RACK 4** | 0 to 100 | **RACK** operator | Moves **RACK 4**. |
+| **RACK 5** | 0 to 100 | **RACK** operator | Moves **RACK 5**. |
+| **RACK 6** | 0 to 100 | **RACK** operator | Moves **RACK 6**. |
+| **RACK 7** | 0 to 100 | **RACK** operator | Moves **RACK 7**. |
+| **RACK 8** | 0 to 100 | **RACK** operator | Moves **RACK 8**. |
+| **RACK 9** | 0 to 100 | **RACK** operator | Moves **RACK 9**. |
+| **RACK 10** | 0 to 100 | **RACK** operator | Moves **RACK 10**. |
+| **RACK 11** | 0 to 100 | **RACK** operator | Moves **RACK 11**. |
+| **RACK 12** | 0 to 100 | **RACK** operator | Moves **RACK 12**. |
 
 ## Related topics
 
