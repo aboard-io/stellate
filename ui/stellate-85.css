@@ -1,0 +1,70 @@
+/* STELLATE 85 (ui/stellate-85.js): the one dark, 8-bit screen in the Studio. Eight flat colours, a pixel face for what
+   the machine says, the app's own face for what a person reads. Everything is under .s5 */
+@font-face { font-family: 'S85 Pixel'; src: url('fonts/DepartureMono-Regular.woff2') format('woff2'); font-display: swap; }
+.s5 {
+  --k0: #11121E; --k1: #1D1F33; --k2: #34385A; --k3: #A9AECB; --k4: #F4F3EE;
+  --chip: #38BDF8; --fm: #FFB800; --speech: #FF7A90; --go: #3FE07D;
+  --px: 'S85 Pixel', var(--mono, ui-monospace, monospace);
+  color: var(--k4); background: var(--k0); border: 3px solid var(--ink, #111); padding: 10px;
+  display: flex; flex-direction: column; gap: 10px; font-family: var(--px); font-size: 12px; min-width: 0; container-type: inline-size;
+}
+.s5 * { box-sizing: border-box; }
+.s5-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.s5-push { flex: 1 1 0; }
+.s5 button, .s5 select, .s5 input[type=text], .s5 input[type=number] {
+  min-height: 34px; padding: 4px 9px; border: 1px solid var(--k2); border-radius: 0; background: var(--k1); color: var(--k4); font: 12px var(--px); min-width: 0; max-width: 100%;
+}
+.s5 button { cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.s5 button:hover { border-color: var(--k3); }
+.s5 button[aria-pressed=true], .s5 button[aria-current=true] { background: var(--on, var(--k4)); border-color: var(--on, var(--k4)); color: var(--k0); }
+.s5 button:disabled { color: #7B80A3; cursor: default; border-color: var(--k1); }
+.s5 :focus-visible { outline: 2px solid var(--k4); outline-offset: 2px; }
+.s5 .s5-play { min-width: 88px; background: var(--go); border-color: var(--go); color: var(--k0); }
+.s5 .s5-play[aria-pressed=true] { background: var(--k4); border-color: var(--k4); }
+.s5-lab { color: var(--k3); display: inline-flex; align-items: center; gap: 6px; }
+.s5-name { width: 190px; }
+.s5 input.s5-bpm { width: 62px; }
+.s5-scope { width: 128px; height: 34px; background: var(--k1); display: block; image-rendering: pixelated; }
+.s5-say { flex: 1 1 240px; min-height: 18px; color: var(--go); line-height: 1.5; }
+.s5-tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.s5-track { border: 1px solid var(--k2); border-top: 4px solid var(--on); background: var(--k1); padding: 6px; display: grid; gap: 6px; min-width: 0; }
+.s5-track[data-on='1'] { border-color: var(--on); }
+.s5-track > button { width: 100%; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.s5-track small { font: 11px var(--px); overflow-wrap: anywhere; text-align: right; }
+.s5-meter { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; height: 6px; }
+.s5-meter i { background: var(--k2); }
+.s5-meter i.on { background: var(--on); }
+.s5-vol { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.s5 .s5-mute { width: 100%; min-height: 30px; --on: var(--k4); }
+.s5-roll { display: block; width: 100%; background: var(--k0); border: 1px solid var(--k2); touch-action: none; cursor: crosshair; }
+.s5-words { display: flex; gap: 6px; align-items: center; }
+.s5-words input { flex: 1; font-size: 14px !important; }
+.s5-keys { position: relative; height: 92px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.s5 .s5-keys button { position: absolute; padding: 0 0 4px; top: 0; min-height: 0; display: flex; align-items: flex-end; justify-content: center; font-size: 10px; touch-action: none; }
+.s5 .s5-keys .w { height: 100%; background: var(--k4); color: #4A4A44; border-color: var(--k0); }
+.s5 .s5-keys .b { height: 58%; background: var(--k1); border-color: var(--k0); z-index: 1; }
+.s5 .s5-keys .down { background: var(--on); color: var(--k0); }
+.s5-sound { border: 1px solid var(--on); padding: 8px; display: grid; gap: 8px; }
+.s5-digits { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.s5-digit { background: var(--k1); padding: 6px; display: grid; gap: 4px; min-width: 0; align-content: start; }
+.s5-digit b { font: 26px/1 var(--px); color: var(--on); }
+.s5-digit span { color: var(--k3); }
+.s5-digit output { min-height: 28px; font-size: 11px; line-height: 14px; overflow-wrap: anywhere; }
+.s5 input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+.s5 input[type=range]::-webkit-slider-runnable-track { height: 14px; background: repeating-linear-gradient(90deg, transparent 0 calc(6.25% - 2px), var(--k0) calc(6.25% - 2px) 6.25%), linear-gradient(90deg, var(--on) var(--at), var(--k2) var(--at)); }
+.s5 input[type=range]::-moz-range-track { height: 14px; background: repeating-linear-gradient(90deg, transparent 0 calc(6.25% - 2px), var(--k0) calc(6.25% - 2px) 6.25%), linear-gradient(90deg, var(--on) var(--at), var(--k2) var(--at)); }
+.s5 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 24px; margin-top: -5px; background: var(--k4); border: 0; border-radius: 0; }
+.s5 input[type=range]::-moz-range-thumb { width: 8px; height: 24px; background: var(--k4); border: 0; border-radius: 0; }
+.s5 input.s5-code { width: 104px; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; }
+.s5-pat { width: 34px; padding: 0 !important; }
+.s5-chain { display: flex; flex-wrap: wrap; gap: 4px; }
+.s5-chain button { min-width: 34px; }
+.s5-chain button.now { box-shadow: inset 0 -4px 0 var(--go); }
+.s5-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container (max-width: 720px) { .s5-digits { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (max-width: 480px) {
+  .s5-track { padding: 4px; } .s5-track > button { flex-direction: column; align-items: flex-start; font-size: 13px; padding: 6px; } .s5-track small { text-align: left; font-size: 10px; min-height: 26px; }
+  .s5 button, .s5 select, .s5 input[type=text], .s5 input[type=number] { min-height: 40px; }
+  .s5-name { flex: 1 1 130px; } .s5-scope { display: none; } .s5-vol { grid-template-columns: 1fr; } .s5-vol .s5-lab { margin-bottom: -6px; } .s5-digit b { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .s5 * { transition: none !important; } }
