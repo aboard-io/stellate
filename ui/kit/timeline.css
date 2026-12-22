@@ -1,0 +1,26 @@
+/* The timeline's row heads: nothing under 24 px, nothing over anything else, quiet until it is used. */
+.lane-head-card.raw-row-head .p-btn, .lane-head-card.raw-row-head .p-menu, .raw-gq-actions .p-btn, .raw-gq-actions .p-menu { min-height: 24px; min-width: 24px; padding: 1px 6px; font-size: 10px; }
+.raw-all-seg .p-btn.ico-only { width: 25px; min-width: 25px; min-height: 24px; }
+.track-ms .p-btn, .track-ms .p-menu { min-height: 24px; min-width: 25px; flex: 0 0 auto; justify-content: center; }
+.raw-head-vol { min-height: 24px; height: 24px; } .raw-head-vol .isl-txt, .raw-head-vol .isl-val { font-size: 10px; }
+.raw-strip-togs .p-btn, .raw-strip-togs .p-menu { min-height: 24px; min-width: 24px; }
+.scene-len-grp .p-btn { min-height: 24px; min-width: 24px; }
+.raw-gq-chip { min-height: 24px; font-size: 9.5px; overflow: hidden; }
+.raw-gq-chips { gap: 3px; }
+.raw-lfo-tile:focus-visible { outline-offset: -2px; }
+.raw-lfo-tile { min-height: 24px; }
+.track-cell:focus-visible, .scene-block:focus-visible, .ruler-bars:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; box-shadow: none; }
+/* the console's answers take room once there are some */
+.raw-repl-sys-row:not(.is-zoomed) .wb-repl-log.inline:is(:empty, :has(> .wb-repl-line:only-child:not(.err))) { display: none; }
+.lane-row.raw-repl-sys-row:not(.is-zoomed):has(.wb-repl-log.inline:empty, .wb-repl-log.inline > .wb-repl-line:only-child:not(.err)) .raw-repl-inline-body { height: 76px; min-height: 76px; max-height: 76px; }
+.raw-env-tag.flt { color: #111; }
+@media (max-width: 900px) {
+  .raw-row-head .raw-sys-head-top { flex-wrap: wrap; row-gap: 3px; }
+  .lane-head-card.raw-row-head .p-btn, .raw-gq-actions .p-btn { padding: 1px 4px; }
+  .raw-gq-chip { font-size: 8.5px; letter-spacing: -.05em; padding: 0 1px; border-left-width: 3px; }
+  .raw-repl-sys-row > .lane-head .lane-head-card { flex-direction: row; align-items: center; justify-content: space-between; min-height: 0; width: 100% !important; min-width: 100% !important; max-width: none !important; }
+  .lane-row.raw-repl-sys-row:not(.is-zoomed) .raw-repl-inline-body.raw-repl-inline-body { height: auto !important; min-height: 0 !important; max-height: none !important; }
+  .raw-repl-sys-row:not(.is-zoomed) .raw-repl-input-wrap:not(:focus-within) .wb-repl-assist { display: none; }
+  .raw-repl-sys-row > .lane-head .raw-sys-head-top { flex-wrap: nowrap; }
+  .raw-gq-ico { display: none; }
+}

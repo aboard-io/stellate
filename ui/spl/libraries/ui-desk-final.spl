@@ -116,7 +116,7 @@ def render_raw_final_mix_row(song_d, st, ctx)
               p_btn("", "MAX", st.scope_open == true, "", "Open expanded Oscilloscope & Analyzer", {do: "toggle_scope_modal"})
             ])
           ]),
-          p_wave("raw-scope-final", [{t: "canvas", c: "raw-scope-final-cvs", a: {id: "mini-scope-cvs", width: "256", height: "64", title: "Click to cycle mode · Double-click to expand"}, on: {click: {do: "scope_cycle_mode"}}}], {title: "Smart master oscilloscope"})
+          p_wave("raw-scope-final", [{t: "canvas", c: "raw-scope-final-cvs", a: {id: "mini-scope-cvs", width: "256", height: "64", title: "Click to cycle mode · Double-click to expand", role: "button", tabindex: "0", "aria-label": "Scope, the next view"}, on: {click: {do: "scope_cycle_mode"}}}], {title: "Smart master oscilloscope"})
         ]),
         p_el("div", "raw-vu-pair final", [
           p_wave("raw-vu-horiz sm", [p_el_a("div", "master-vu-fill", {"data-vu-master": "L", style: "background:#00A859"}, [])], {title: "Master L"}),

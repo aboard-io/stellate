@@ -20,7 +20,9 @@ function look() { // in the page (what is open over it alone, when something is)
   // too small: under 24 px either way, with another control within the 24 px circle (2.5.8's spacing exception)
   const small = ctl.filter(e => { const r = box(e); if (r.width >= 23.5 && r.height >= 23.5) return false; if (e.matches('a') && getComputedStyle(e).display === 'inline') return false;
     const cx = r.x + r.width / 2, cy = r.y + r.height / 2; return ctl.some(o => { if (o === e || o.contains(e) || e.contains(o)) return false; const q = box(o); return cx + 12 > q.left && cx - 12 < q.right && cy + 12 > q.top && cy - 12 < q.bottom; }); });
-  const roving = e => e.closest('.k-rove,[data-rove],[role=radiogroup],[role=tablist],[role=listbox],[role=menu],[role=toolbar],[role=grid]');
+  // (one stop for a group, the arrows inside it: a tabindex of -1 beside one of 0 with the same class)
+  const kin = e => e.classList[0] && e.getAttribute('tabindex') === '-1' && document.querySelector('.' + CSS.escape(e.classList[0]) + '[tabindex="0"]');
+  const roving = e => kin(e) || e.closest('.k-rove,[data-rove],[role=radiogroup],[role=tablist],[role=listbox],[role=menu],[role=toolbar],[role=grid]');
   const unreached = [...all('[role=button],[role=slider],[role=tab],[role=option],canvas,div,span,li')].filter(e => vis(e) && getComputedStyle(e).cursor === 'pointer' && (e._s88On && e._s88On.click || e.matches('[role]')) && e.tabIndex < 0 && !roving(e) && !e.querySelector('button,a[href],input') && !e.closest('button,a[href],label,summary,[tabindex="0"]'));
   const lum = c => { const a = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; };
   const rgb = s => { const m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; const a = m[1].split(/[ ,/]+/).map(Number); return a.length > 3 ? a : [...a, 1]; };

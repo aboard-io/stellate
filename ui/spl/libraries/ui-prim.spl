@@ -44,6 +44,12 @@ def raw_track_color(ti)
   return cols[ti % 8]
 end
 
+# the words on a track's colour: white, or ink where white is too faint to read (orange, yellow, green, cyan)
+def raw_ink_on(ti)
+  let k = ti % 8
+  return k >= 1 and k <= 4 ? "#111111" : "#FFFFFF"
+end
+
 def p_btn(ico, lbl, active, tone, tip, act)
   let cls = "p-btn"
   if tone != none and tone != ""
@@ -321,7 +327,9 @@ def p_lfo_wave(ti, li, w, h, mod_cnt, is_cube)
       "data-lfo-track": str(ti),
       "data-lfo-mods": str(n),
       title: tip,
-      "aria-label": tip
+      role: "button",
+      tabindex: "0",
+      "aria-label": "LFO " + str(li + 1) + (n > 0 ? ", " + str(n) + " routes" : ", not used")
     },
     on: {click: {do: "snd_open_lfo_pop", track: ti, lfo: li, stop: true}},
     ch: tile_ch

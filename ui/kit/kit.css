@@ -67,3 +67,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* words on the bright fills: ink, where white fails 4.5:1 (green, amber, orange, cyan) */
+.p-btn.active.t-green, .p-btn.t-green.playing, .p-btn.primary.t-green, .wb-parse-pill.status { color: #111; }
+.p-btn.active.t-red { background: #C71C18; color: #fff; }

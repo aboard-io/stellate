@@ -636,7 +636,7 @@ function getWbItems(cat) {
   }
   if (!idx) return [];
   if (SCRIPT_CATS.includes(cat)) return (splScripts[cat] || []).slice().sort((a, b) => cat === 'lessons' ? 0 : a.name.localeCompare(b.name)).map(x => ({ id: x.id, name: x.name, sub: (x.folder ? x.folder + ', ' : '') + x.about, path: x.path, kind: cat, modified: isSongCat(cat) ? window.S88Songs.edited(x.id) : mod(x.id) }));
-  if (cat === 'micro') return (idx.micro || []).map(x => ({ id: x.id, name: x.name, file: x.file, sub: x.cost + ' cyc · DSP-88 FX', path: 'micro/' + x.file, kind: 'micro', modified: mod(x.id) }));
+  if (cat === 'micro') return (idx.micro || []).map(x => ({ id: x.id, name: x.name, file: x.file, sub: x.cost + ' cycles · effect', path: 'micro/' + x.file, kind: 'micro', modified: mod(x.id) }));
   if (cat === 'studios') return (idx.studios || []).map(x => ({ id: x.id, name: x.name, sub: 'Interactive Studio (dbl-click to run)', path: x.path, kind: 'studios', modified: mod(x.id) }));
   if (cat === 'racks') return (idx.racks || []).map(x => ({ id: x.id, name: x.name, sub: 'Modular Rack (dbl-click to open)', path: x.path, kind: 'racks', modified: mod(x.id) }));
   if (cat === 'songs') {
@@ -11902,7 +11902,7 @@ async function dispatchAction(act, ev, el) {
         if (slot < curG[idx].inserts.length) curG[idx].inserts[slot] = nextIns;
         else curG[idx].inserts.push(nextIns);
       }
-      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' DSP-88 ' + tp });
+      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' ' + tp });
       scheduleRender();
       return;
     }
@@ -14925,7 +14925,7 @@ function updateCpuMonitorDom(nowMs, force) {
     specsEl.innerHTML = specs.map(([k, v]) => `<div class="cpu-spec"><span class="cpu-spec-k">${escHtml(k)}</span><span class="cpu-spec-v">${escHtml(v)}</span></div>`).join('');
   }
 
-  // ---- Right Column: Fake Stellate 88 Hardware Chips
+  // ---- Right Column: What the engine is running, part by part
   const isdSlotsEl = document.querySelector('[data-cpu-m="isd-slots"]');
   if (isdSlotsEl) isdSlotsEl.textContent = `${ch.slots} / ${ch.pool}`;
   const isdPkEl = document.querySelector('[data-cpu-m="isd-peak"]');
@@ -14974,7 +14974,7 @@ function updateCpuMonitorDom(nowMs, force) {
   const nSub = (s && Array.isArray(s.groups)) ? s.groups.length : 0;
   const dspCards = 1 + nSub;
   updateChipCard('dsp', ch.dspPct,
-    `${dspCards} DSP-88 card(s) (${dspCards * 1536} cyc) · ${ch.dspInserts} ins · ${ch.dspSends}/3 sends`, 'chip');
+    `${dspCards} effect unit(s) (${dspCards * 1536} cyc) · ${ch.dspInserts} ins · ${ch.dspSends}/3 sends`, 'chip');
   updateChipCard('mxa', ch.mxaPct,
     `${ch.mxaUnmuted} strips · ${ch.mxaEqOn} EQ · LIM ${ch.limDb.toFixed(1)} dB${ch.lufsM > -90 ? ` · ${ch.lufsM.toFixed(1)} LUFS` : ''}`, 'chip');
   updateChipCard('vse', ch.vse.pct, ch.vse.text, ch.vse.active ? 'n9' : 'chip');
@@ -15157,7 +15157,7 @@ function drawSiliconBoard(s, r, ch, nowMs) {
     bar(252, 300, 118, 9, (ch.vse && ch.vse.pct) || 0, '#0099CC') +
     '<text x="456" y="308" font-size="8.5" font-weight="900" text-anchor="end" fill="var(--ink)">' + escHtml(vseText) + '</text>';
 
-  // ---- Col 3: DSP-88 FX
+  // ---- Col 3: the effects
   const fxSlots = (s && Array.isArray(s.fx)) ? s.fx : [];
   const fxBadges = [0, 1, 2].map(fi => {
     const f = fxSlots[fi];
@@ -15168,7 +15168,7 @@ function drawSiliconBoard(s, r, ch, nowMs) {
       '<text x="528" y="' + (fy + 11.5) + '" font-size="8.5" font-weight="900" fill="#111111">FX ' + (fi + 1) + '</text>' +
       '<text x="674" y="' + (fy + 11.5) + '" font-size="8.5" font-weight="900" text-anchor="end" fill="#111111">' + escHtml(fnm) + '</text>';
   }).join('');
-  const dspChip = chipFrame(512, 68, 178, 174, '#0099CC', 'DSP-88 FX', Math.round(ch.dspPct) + '%', false) +
+  const dspChip = chipFrame(512, 68, 178, 174, '#0099CC', 'EFFECTS', Math.round(ch.dspPct) + '%', false) +
     '<text x="522" y="109" font-size="13" font-weight="900" fill="var(--ink)">' + (dspCards * 1536) + ' <tspan font-size="9" fill="var(--mut)">cyc</tspan></text>' +
     '<text x="680" y="109" font-size="9" font-weight="800" text-anchor="end" fill="var(--mut)">' + ch.dspInserts + ' INS · ' + ch.dspSends + '/3 SND</text>' +
     bar(522, 118, 158, 13, ch.dspPct, ch.dspPct >= 80 ? '#E52521' : '#0099CC') +
@@ -17410,6 +17410,7 @@ function bindNeZoomGestures() {
     rTimer = setTimeout(() => {
       if (!ui.editor || !ui.editor.auto_fit) return;
       const tr = song() && song().tracks && song().tracks[ui.editor.track];
+    const ph = document.getElementById('playhead'); if (ph) ph._headW = 0; // (the track heads are narrower on a narrow screen)
       if (!tr) return;
       const pat = (ui.editor.pat >= 0 && tr.patterns) ? tr.patterns[ui.editor.pat] : null;
       const plen = pat ? Math.max(1, pat.len || 16) : Math.max(1, ui.editor.draft_len || getSongMeter(song()).barSteps);
@@ -17525,7 +17526,7 @@ function drawAllLfoCanvases(nowMs) {
     if (!ctx) return;
     const w = Math.max(22, Math.round(parseInt(cvs.style.width, 10) || cvs.clientWidth || 132));
     const h = Math.max(14, Math.round(parseInt(cvs.style.height, 10) || cvs.clientHeight || 22));
-    const col = LFO_COLORS[li] || '#1D5BFF';
+    const col = !moving ? '#76736A' : LFO_COLORS[li] || '#1D5BFF'; // (grey until it moves something)
     const uni = !!lfo.uni;
     const depth = clamp(Number(lfo.depth != null ? lfo.depth : 100), 0, 100) / 100;
     const sig = !moving
@@ -20266,6 +20267,14 @@ function buildRawMenuTree(act) {
       { label: 'Overview of the song', radio: true, active: ui.zoom_row === 'overview', onSelect: () => dispatchAction({ do: 'toggle_row_zoom', row: 'overview' }) },
       { label: 'Staff in the tracks', radio: true, active: !!ui.arr_notation, onSelect: () => dispatchAction({ do: 'toggle_arr_notation' }) },
       { label: 'Score', radio: true, active: curD === 'score', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: curD === 'score' ? '' : 'score' }) },
+  if (menu === 'gq_more') {
+    return [
+      { label: 'Another shape', onSelect: () => dispatchAction({ do: 'gq_preset' }) },
+      { label: 'Apply while drawing', radio: true, active: !!ui.gq_live, onSelect: () => dispatchAction({ do: 'gq_toggle_live' }) },
+      { label: 'Start again', onSelect: () => dispatchAction({ do: 'gq_reset' }) },
+    ];
+  }
+
       { label: 'Library', radio: true, active: curD === 'browser', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: curD === 'browser' ? '' : 'browser' }) },
       { label: 'Keyboard', radio: true, active: !!ui.raw_kbd_open, onSelect: () => dispatchAction({ do: 'raw_toggle_kbd' }) },
       { label: 'Look', radio: true, active: !!ui.style_open, onSelect: () => dispatchAction({ do: 'toggle_style_pop' }) },
