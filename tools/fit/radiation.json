@@ -350,7 +350,7 @@
  "BRASS_RAD": [
   {
    "name": "trumpet",
-   "gain": 0.07517,
+   "gain": 0.1153,
    "bands": [
     [
      1,
@@ -392,12 +392,12 @@
   },
   {
    "name": "flugelhorn",
-   "gain": 1,
+   "gain": 0.971,
    "bands": []
   },
   {
    "name": "trombone",
-   "gain": 0.8425,
+   "gain": 0.7343,
    "bands": [
     [
      1,
@@ -439,7 +439,7 @@
   },
   {
    "name": "horn",
-   "gain": 1.379,
+   "gain": 0.7384,
    "bands": [
     [
      1,
@@ -481,7 +481,7 @@
   },
   {
    "name": "tuba",
-   "gain": 0.6332,
+   "gain": 0.7818,
    "bands": [
     [
      1,

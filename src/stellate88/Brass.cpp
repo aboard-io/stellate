@@ -158,7 +158,7 @@ struct Brass {
     Biquad bodyPk;
     float hallLp = 0, vibPh = 0, driftPh = 0, dynNl = 1;
     Rng rng;
-    Biquad airBp;
+    Biquad airBp, leakLp;
     radiation::Radiator radi; // (what the bell sends to the listener, by frequency)
     float hall = 1;
 };
@@ -399,7 +399,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // the higher slots
     const float B = clip(c.pos, 0, 1) * (0.65f + 0.35f * vel);
     S.closeK = float(fClose) * B; // (the embouchure holds the lips against this share of the mouth's push: more blown harder)
-    S.leakK = float(0.004 * fLeak);
+    S.leakK = float(.008 * fLeak);
     const double up = s88m::pow(target / (fp * 4), 0.35);
     double upLo = 0.8; // (the low slots blown a little less: more, and the loudest breath tips them sharp off their slots)
 #ifdef BRASS_FIT
@@ -504,7 +504,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
       const double n0 = 1 + K / wa, n1 = 1 - K / wa, d0 = 1 + K / (G * wa), d1 = 1 - K / (G * wa);
       S.dB0 = float(n0 / d0); S.dB1 = float(n1 / d0); S.dA1 = float(d1 / d0); }
     S.airBp.bandpass(1800, 0.8, 1, fsR);
-    S.leakBp.bandpass(2500, 0.6, 1, fsR); // (the leak's hiss: broad, about 2.5 kHz)
+    S.leakBp.bandpass(H.fBell, 0.5, 1, fsR); S.leakLp.lowpass(3200, .7, fsR); // (the leak's hiss: recorded, level from .5 to 2.5 kHz and gone by 8)
     // Per-horn acoustic bell-cavity resonance warmth (gives Trumpet/Flugel/Trombone/Horn/Tuba rich bronze body)
     static constexpr double BODY_HZ[5] = { 1120.0, 680.0, 520.0, 420.0, 215.0 };
     static constexpr double BODY_Q[5]  = { 1.10,   0.95,  1.00,  0.90,  0.90  };
@@ -682,7 +682,7 @@ float core(Brass& S, float* b, float pmod) {
     // the breath that leaks past the lips, heard from the player, not the bell: its flow by Bernoulli (the root of
     // the mouth's pressure), so its share of a soft note is larger than of a loud one, whose tone grows about 15 dB a
     // doubling of the pressure (Fletcher and Tarnopolsky 1999)
-    if (S.leakK > 0) out += S.leakK * std::sqrt(pm > 0 ? pm : 0) * S.leakBp.run(S.rng.bi());
+    if (S.leakK > 0) out += S.leakK * std::sqrt(pm > 0 ? pm : 0) * S.leakLp.run(S.leakBp.run(S.rng.bi()));
     // Warm bell-cavity presence + subtle 3-tap acoustic brass-hall early reflection field (in free m.buf[2304..3327])
     out = S.bodyPk.run(out);
     {
