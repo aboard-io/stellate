@@ -9,7 +9,7 @@
 //
 // Usage:
 //   node tools/genre_sweep.mjs             # dry-run summary
-//   node tools/genre_sweep.mjs --apply     # writes ui/genres.json and docs/GENRE_SWEEP_REPORT.md
+//   node tools/genre_sweep.mjs --apply     # writes ui/genres.json and build/genre-sweep.md
 import fs from 'node:fs';
 import path from 'node:path';
 import { ONE_CHORD } from './genre_modal.mjs';
@@ -17,7 +17,7 @@ import { ONE_CHORD } from './genre_modal.mjs';
 const APPLY = process.argv.includes('--apply');
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const GENRES_PATH = path.join(ROOT, 'ui/genres.json');
-const REPORT_PATH = path.join(ROOT, 'docs/GENRE_SWEEP_REPORT.md');
+const REPORT_PATH = path.join(ROOT, 'build/genre-sweep.md');
 
 export function classifyArchetype(g) {
   const txt = `${g.name || ''} ${g.family || ''} ${g.tradition || ''} ${(g.flags || []).join(' ')}`.toUpperCase();
@@ -345,6 +345,7 @@ if (APPLY) {
   const genresStr = '[\n' + doc.genres.map(x => JSON.stringify(x)).join(',\n') + '\n]';
   parts.push('"genres":' + genresStr);
   fs.writeFileSync(GENRES_PATH, '{\n' + parts.join(',\n') + '\n}\n');
+  fs.mkdirSync(path.dirname(REPORT_PATH), { recursive: true });
   fs.writeFileSync(REPORT_PATH, reportLines.join('\n'));
   console.log(`\nWrote ${GENRES_PATH} and ${REPORT_PATH}`);
   console.log('ui/genres.json is made from ui/spl/genres (tools/genres.js): write these changes into the scripts too, or the next run of it drops them.');

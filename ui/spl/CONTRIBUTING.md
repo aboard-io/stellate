@@ -1,0 +1,159 @@
+# Adding a script to the machine
+
+Copy a file close to your idea, change it, and run two commands. No package is needed to write SPL. The checks use a few, so run `npm ci` once first.
+
+- [Where files go](#where-files-go)
+- [The lines at the top](#the-lines-at-the-top)
+- [Check it](#check-it)
+- [Effects, voices and pictures in the machine's lists](#effects-voices-and-pictures-in-the-machines-lists)
+- [Lessons and courses](#lessons-and-courses)
+- [Data beside the scripts](#data-beside-the-scripts)
+- [Words and translation](#words-and-translation)
+
+## Where files go
+
+| Folder | What is in it |
+| --- | --- |
+| [songs](songs), [scores](scores), [repertoire](repertoire) | Songs that come with the machine, public-domain pieces, and pieces worked out by SPL |
+| [examples](examples) | Short scripts to learn from. [First](examples/first.spl) is four lines |
+| [effects](effects) | [Effects](EFFECTS.md), in folders by family |
+| [mangles](mangles) | [Changes to notes as they play](REFERENCE.md#mangles) |
+| [voices](voices), [instruments](instruments), [racks](racks) | Waves, instruments made of parts, modular synths |
+| [presets](presets) | The factory's sounds, kits, effect settings and grooves |
+| [genres](genres) | [What the composer knows of each genre](../../docs/GENRES.md) |
+| [pictures](pictures), [clip-mangles](clip-mangles) | [Scenes, and changes to a clip](PICTURES.md) |
+| [studios](studios) | [Phone studios, rooms and desks](studios/README.md) |
+| [panels](panels) | [Tools for the notes you pick](../../docs/SPL-PANELS.md) |
+| [lessons](lessons), [courses](courses) | [Things that teach](#lessons-and-courses) |
+| [faces](faces) | [Which controls a panel shows](faces/README.md) |
+| [libraries](libraries) | Functions other scripts `use` |
+
+A folder may have folders in it, one deep. A script is still known by its name alone, `effects/wah` for `effects/filter/wah.spl`, so names may not repeat within a kind, and moving a file breaks nothing. Names are lowercase letters, digits and hyphens. A library's is 32 letters at most.
+
+`scores` is written by `node tools/import_midi.mjs` from [tools/repertoire.json](../../tools/repertoire.json), with each piece's source and licence at the top. Do not edit those by hand.
+
+## The lines at the top
+
+Tags come first, one to a line, then `use`.
+
+```spl part
+# @title East Coast
+# @icon studioEast
+# @about A big black cabinet modular. Patch oscillators through the ladder filter.
+use "room"
+```
+
+| Tag | Is |
+| --- | --- |
+| `@title` | The name people see |
+| `@about` | A sentence or two: what to do and what to listen for |
+| `@icon` | A drawing's name. It must have a 12 and a 24 pixel version ([tools/icons](../../tools/icons)) |
+| `@author` | Your name |
+
+Comments after that are for the next person to edit the file.
+
+## Check it
+
+```sh
+npm run spl:index
+npm run spl:check
+```
+
+The first writes the lists the machine reads: the catalogue, the compiled effects, the words. The second reads every script, compiles what compiles, and fails if a list is out of date. It takes a few seconds. Commit what the first one wrote along with your script. If two people's lists collide, put the scripts together and run it again.
+
+Then listen. Start the page and find your file in the Library.
+
+```sh
+python3 -m http.server 8088 --bind 127.0.0.1 --directory ui
+```
+
+Open <http://127.0.0.1:8088/>, press LIBRARY, then SYSTEM. A script can pass every check and still put the accent on the wrong beat.
+
+For one file at a time, `node tools/spl.js FILE.spl` runs it, and `node tools/spl_verify.mjs FILE.spl` says what it makes and whether it is sound.
+
+In a pull request say where to find the change, what to listen for and how you tried it. Leave out recordings, builds and changes to layout.
+
+## Effects, voices and pictures in the machine's lists
+
+A number in the comments puts a file in one of the machine's fixed lists. Songs remember these numbers. Take the next free one and never change one that is used.
+
+| Tag | Puts it in | Needs |
+| --- | --- | --- |
+| `@factory 15` | The effects you can open and change | `@title`, `@icon`, `@about` |
+| `@insert NAME` | The machine's own effect of that name, written in SPL | The same four controls in the same order as before |
+| `@voice 15` | The waves, in that order | One voice in the file |
+| `@pixel 12` | The pixel pictures, effects and wipes | `design.tool` first, and plain values, not names |
+| `@patch 18` | The effect patches | `design.dsp` |
+| `@gallery Optical Toys` | A collection in the pictures | `@title`, `@icon`, `@about` |
+| `@section Picture` | A group in the clip changes | One `vid.mangle` at the end |
+
+Without a number the file is still in the Library.
+
+Genres and presets have lists of their own. After adding a file, add its name to [genres/index.json](genres/index.json) or [presets/index.json](presets/index.json) and run `node tools/genres.js` or `node tools/presets.js`. Add `--check` to see whether the data is up to date.
+
+## Lessons and courses
+
+A **lesson** is a script in steps that the player goes through one at a time. `say` is what they read.
+
+```spl
+# @study 15 Hear a melody against a held note.
+use "lesson"
+lesson("HELD NOTE")
+
+step("The low one")
+song.init
+preset.load for="patch" name="FM EP" t=2
+track.select t=2
+note.add notes=[{s: 0, n: 48, l: 16, v: 90}]
+say "One note, four beats long."
+
+step("A tune over it")
+# @explore pitch last 2
+note.add notes=[{s: 0, n: 64, l: 4, v: 90}, {s: 4, n: 67, l: 4, v: 90}, {s: 8, n: 65, l: 8, v: 90}]
+say "Move the last two notes. Which ones want to go somewhere?"
+```
+
+The number after `@study` is its place among the lessons. Keep the first `say` of a step short enough to read in two lines on a phone.
+
+| Tag inside a step | Does |
+| --- | --- |
+| `# @explore pitch last 2` | Waits for the player to change the pitch of the last two notes. Also `time last 1` and `move pad 0` |
+| `# @try step.slide s=2` | Suggests a command, which runs only if they press it |
+| `# @view picture` | Shows the picture, `steps` or `chords` while it plays. Above the first step, it holds for all |
+| `# @beats 8` | How long the step's listening lasts. It is 4 without it |
+| `# @course counterpoint FUX` | At the end, a button to a course |
+| `# @listen` | A paragraph on something to listen to, from [Listening](../../docs/LISTENING.md) |
+
+A **course** has phases with an example, a task and a check that reads what the player wrote. The four checks are in the machine, so a new course has to use one of them: [counterpoint](courses/counterpoint.spl), [harmony](courses/harmony.spl), [bass](courses/bass.spl) or [drums](courses/drums.spl). `guide(prompt, bars, length)` before a `task` puts a question under the grid.
+
+A **tutorial** watches the player press the real controls. It is a JSON file: see [tutorials](../tutorials/README.md). A **document** is a page with boxes that run: see [How these documents work](../docs/documents.md). For most teaching, a document is the easiest to write.
+
+## Data beside the scripts
+
+Some things are lists of values, not scripts, and are kept as JSON. `npm run spl:index` reads them too.
+
+| Folder | One file is | To add one |
+| --- | --- | --- |
+| [ui/wipes](../wipes) | A family of wipes: a graph, and lists of `variants` for its numbers | The number that starts the filename is its first slot. All 372 slots are taken, so a new wipe goes in [pictures](PICTURES.md#a-wipe-of-your-own) |
+| [ui/transitions](../transitions) | [A lead into a section](REFERENCE.md#leading-into-a-section) | Take the next free `slot`, then rebuild the engine with `sh wasm/build.sh` |
+| [ui/backdrops](../backdrops) | A moving picture's settings: `gen`, `speed` and up to eight `knobs` from 0 to 255 | Give it a name of 24 letters at most, an icon and an `about` |
+| [ui/loss](../loss) | One loop machine's controls | The controls belong to the engine. Change words and order only |
+
+After changing a wipe, or a palette in [palettes](libraries/palettes.spl), rebuild the video chip with `sh wasm/build_vse88.sh` and run `node tests/vse88.test.mjs`.
+
+## Words and translation
+
+Every word a script shows people is kept in [strings.json](strings.json), with an id, its placeholders and sometimes the most letters it may have. Scripts stay in English. A translation is a table from id to text, and
+
+```sh
+node tools/spl_strings.mjs --pseudo /tmp/pseudo
+```
+
+makes a pretend one, longer and accented, to see what would break. The real thing is `node tools/spl_strings.mjs --build LANG TABLE OUT`, or `S88_LANG=fr S88_STRINGS=strings.fr.json node tools/build_pwa.mjs` for the whole web app. We have no table to run those two with yet.
+
+What counts as words is where they stand:
+
+- **Words**: what `say` and `fail` print, the `@title`, `@about` and `@study` tags, a map's value under a name like `title`, `about`, `tip`, `label` or `text`, and what is given to a function whose input has such a name.
+- **Names**: all the rest, among them commands, presets, songs, genres and the knobs and sockets of a module. They are never translated.
+
+Put a value in a sentence with `format("Turn {knob} up", {knob: k})`. A sentence joined up with `+` is translated in pieces and reads badly.
