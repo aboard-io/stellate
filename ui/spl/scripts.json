@@ -1407,10 +1407,34 @@
    "about": "Two saws through two diode filters, each with its own knobs: a line and its answer."
   },
   {
+   "id": "cabinet-15-bass",
+   "name": "CABINET 15 BASS",
+   "path": "spl/racks/cabinet-15-bass.spl",
+   "about": "Two square waves into a ladder near singing: a bass that quacks."
+  },
+  {
+   "id": "cabinet-15-wind",
+   "name": "CABINET 15 WIND",
+   "path": "spl/racks/cabinet-15-wind.spl",
+   "about": "Noise through a whistling filter: wind with a note in it."
+  },
+  {
    "id": "cabinet-15",
    "name": "CABINET 15",
    "path": "spl/racks/cabinet-15.spl",
    "about": "The small cabinet: three oscillators, the ladder, two envelopes, one amplifier."
+  },
+  {
+   "id": "cabinet-35-brass",
+   "name": "CABINET 35 BRASS",
+   "path": "spl/racks/cabinet-35-brass.spl",
+   "about": "Three sawtooths that swell open: the ladder follows a slow envelope."
+  },
+  {
+   "id": "cabinet-35-choir",
+   "name": "CABINET 35 CHOIR",
+   "path": "spl/racks/cabinet-35-choir.spl",
+   "about": "A held chord tone through fixed bands, wavering slowly."
   },
   {
    "id": "cabinet-35",
@@ -1443,6 +1467,12 @@
    "about": "A slow drone of three oscillators and noise through the fixed filter bank."
   },
   {
+   "id": "cabinet-55-duet",
+   "name": "CABINET 55 DUET",
+   "path": "spl/racks/cabinet-55-duet.spl",
+   "about": "Two sequencers and two oscillator banks: a lead and the bass under it."
+  },
+  {
    "id": "cabinet-55-sequence",
    "name": "CABINET 55 SEQUENCE",
    "path": "spl/racks/cabinet-55-sequence.spl",
@@ -1458,7 +1488,7 @@
    "id": "cabinet-55",
    "name": "CABINET 55",
    "path": "spl/racks/cabinet-55.spl",
-   "about": "Thirty modules of a big cabinet: a sequencer, a filter coupler, a fixed filter bank."
+   "about": "Forty modules: two banks of oscillators, two sequencers, a fixed filter bank."
   },
   {
    "id": "dnb-rig",
@@ -1491,6 +1521,12 @@
    "about": "The suitcase instrument: a pulser, a sequencer, a complex oscillator, two gates."
   },
   {
+   "id": "west-cabinet-arcs",
+   "name": "WEST CABINET ARCS",
+   "path": "spl/racks/west-cabinet-arcs.spl",
+   "about": "The arbitrary function generator drawing a melody, its curves and its times."
+  },
+  {
    "id": "west-cabinet-bell",
    "name": "WEST CABINET BELL",
    "path": "spl/racks/west-cabinet-bell.spl",
@@ -1518,7 +1554,7 @@
    "id": "west-cabinet",
    "name": "WEST CABINET",
    "path": "spl/racks/west-cabinet.spl",
-   "about": "Twenty cream panels patched to play by themselves from one held key."
+   "about": "Twenty-seven cream panels patched to play by themselves from one held key."
   },
   {
    "id": "west-coast",
@@ -1527,10 +1563,22 @@
    "about": "A complex oscillator, two function generators, uncertainty and a low pass gate."
   },
   {
+   "id": "west-suitcase-bongos",
+   "name": "WEST SUITCASE BONGOS",
+   "path": "spl/racks/west-suitcase-bongos.spl",
+   "about": "Short strikes through a low pass gate, pitched by chance."
+  },
+  {
+   "id": "west-suitcase-tides",
+   "name": "WEST SUITCASE TIDES",
+   "path": "spl/racks/west-suitcase-tides.spl",
+   "about": "A slow envelope, a wandering voltage and a fold that rises and falls."
+  },
+  {
    "id": "west-suitcase",
    "name": "WEST SUITCASE",
    "path": "spl/racks/west-suitcase.spl",
-   "about": "The suitcase instrument whole, played from its touch keys with its springs."
+   "about": "The suitcase instrument whole: nine panels, played from its touch keys."
   },
   {
    "id": "west",

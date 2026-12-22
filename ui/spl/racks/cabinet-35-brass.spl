@@ -1,0 +1,37 @@
+# CABINET 35 BRASS: the brass every big cabinet was asked for. Three sawtooths, two near unison and one an octave down;
+# an envelope that takes a tenth of a second to open the ladder, so the bright partials arrive after the note, as they
+# do from a horn blown harder; the harder the key is struck, the further it opens.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-35-brass.spl
+# @icon T_OSC
+# @title Cabinet 35 Brass
+# @about Three sawtooths that swell open: the ladder follows a slow envelope.
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("CABINET 35 BRASS")
+style(r, "east")
+let c = cabinet35(r)
+
+set(cabnode("921B OSC 2", "freq"), "v", 0.006)
+patch(c.osc1.saw, c.mix.in1)
+patch(c.osc2.saw, c.mix.in2)
+patch(c.osc3.saw, c.mix.in3)
+patch(c.mix.out, c.lp.input)
+ladderalone(c, 1.2, 0.2)
+# envelope 2 opens the ladder slowly and leaves it half open; envelope 1 is the note
+set(cabnode("911 ENVELOPE 2", "hold"), "rise", 0.11)
+set(cabnode("911 ENVELOPE 2", "fall"), "fall", 0.5)
+set(cabnode("911 ENVELOPE 2", "esus"), "v", 0.6)
+set(cabnode("911 ENVELOPE 1", "hold"), "rise", 0.04)
+set(cabnode("911 ENVELOPE 1", "esus"), "v", 0.85)
+patch(c.env2.out, c.lp.cv1)
+patch(c.env2.out, c.lp.cv2)
+patch(c.lp.out, c.vca1.in1)
+patch(c.env1.out, c.vca1.cv1)
+patch(c.vca1.out, c.rev.input)
+patch(c.rev.out, r.out)
+
+play(r, 400)
+pattern.len value=16
+note.add notes=[{s: 0, n: 48, l: 5, v: 110}, {s: 6, n: 55, l: 2, v: 90}, {s: 8, n: 60, l: 6, v: 118}, {s: 14, n: 58, l: 2, v: 96}]
+say "CABINET 35 BRASS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

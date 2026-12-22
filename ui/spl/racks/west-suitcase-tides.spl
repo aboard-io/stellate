@@ -1,0 +1,36 @@
+# WEST SUITCASE TIDES: a slow piece for one key. The envelope climbs for a second and a half and falls for three, opening the gate
+# and folding the oscillator as it goes; the voltage that wanders pushes the FM; the modulator sits a fifth and an
+# octave up, so what the FM adds stays in tune.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/west-suitcase-tides.spl
+# @icon studioWest
+# @title West Suitcase Tides
+# @about A slow envelope, a wandering voltage and a fold that rises and falls.
+use "west200-cabinet"
+
+track.select t=2
+let r = rack("WEST SUITCASE TIDES")
+style(r, "west")
+let c = suitcase208(r, 0.5)
+
+set("208envelope.f1", "rise", 1.5)
+set("208envelope.f1", "fall", 3)
+set("208envelope.f1", "mode", 1)
+patch(c.env.out, c.osc.timbre)
+patch(c.env.out, c.gates.cv1)
+set("208gates.off1", "v", 0.12)
+patch(c.dice.fluct, c.osc.fm)
+set("208random.wander", "rate", 0.7)
+set("208oscillator.mod", "hz", 3)
+set("208oscillator.fm", "b", 0)
+set("208oscillator.timbre", "b", 0.05)
+patch(c.osc.out, c.gates.in1)
+patch(c.gates.out1, c.mix.in1)
+patch(c.osc.modtri, c.mix.in2)
+set("207mixer.g1", "amt", 0.8)
+set("207mixer.g2", "amt", 0.04)
+patch(c.mix.out, r.out)
+
+play(r, 2500)
+pattern.len value=32
+note.add notes=[{s: 0, n: 38, l: 32, v: 110}]
+say "WEST SUITCASE TIDES: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

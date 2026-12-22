@@ -157,7 +157,7 @@ def render_raw_perform(song_d, st, ctx)
     let zones = type(song_d.zones) == "list" ? song_d.zones : []
     let z_cards = []
     for z in zones as zi
-      let zt = clamp(round(z.track ?? 0), 0, max(0, len(song_d.tracks) - 1))
+      let zt = clamp(round(z.t ?? 0), 0, max(0, len(song_d.tracks) - 1))
       let ztr = zt < len(song_d.tracks) ? song_d.tracks[zt] : none
       let ztnm = (ztr != none and ztr.name != "") ? str(ztr.name) : ("T" + str(zt + 1))
       let zlo = clamp(round(z.lo ?? 0), 0, 127)
@@ -167,7 +167,7 @@ def render_raw_perform(song_d, st, ctx)
         p_el("div", "raw-bus-top", [
           p_txt("span", "raw-bus-name", "ZONE " + str(zi + 1) + " · " + ztnm),
           p_el("div", "raw-cluster", [
-            p_btn("", "TRK " + str(zt + 1), false, "blue", "Cycle target track", {do: "perf_zone_set", idx: zi, field: "track", value: (zt + 1) % max(1, len(song_d.tracks))}),
+            p_btn("", "TRK " + str(zt + 1), false, "blue", "Cycle target track", {do: "perf_zone_set", idx: zi, field: "t", value: (zt + 1) % max(1, len(song_d.tracks))}),
             p_btn("", zch == 0 ? "ALL CH" : ("CH " + str(zch)), false, "", "Cycle MIDI channel", {do: "perf_zone_set", idx: zi, field: "ch", value: (zch + 1) % 17}),
             p_btn("close", "", false, "red", "Remove key zone", {do: "perf_zone_del", idx: zi})
           ])

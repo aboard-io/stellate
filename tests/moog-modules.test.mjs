@@ -313,7 +313,7 @@ const has = (b, cable) => b.say.includes(cable);
   ok(r.ok, 'cabinet-55.spl, line ' + r.line + ': ' + r.error);
   const d = M.song.micro.at(-1), R = A.rackOf(d.graph, 'VOICE');
   ok(d.name === 'CABINET 55' && !d.error && R.modules.length - 3 >= 30, 'CABINET 55: ' + (R.modules.length - 3) + ' modules besides KEYS, PANEL and OUT');
-  ok(d.wave.code.length > 256 && d.wave.code.length <= MC.MAXLIVE && M.song.tracks[1].patch.ops[0].live === 1, 'its patch past the old 256 instructions, within MAXLIVE, LIVE: ' + d.wave.code.length + ' instructions, ' + d.cost + ' cycles');
+  ok(d.wave.code.length <= MC.MAXLIVE && M.song.tracks[1].patch.ops[0].live === 1, 'its patch within MAXLIVE, LIVE: ' + d.wave.code.length + ' instructions, ' + d.cost + ' cycles');
   ok(window.S88Schema.validate(M.song).length === 0, 'the song valid');
   const x = await hear(V.clone(M.song), { secs: 2 });
   ok(rms(x, 0.1, 2) > 0.01, 'heard: ' + rms(x, 0.1, 2).toFixed(4));

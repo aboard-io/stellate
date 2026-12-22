@@ -24,7 +24,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const appEl = document.getElementById('app');
 
 function storedLook() {
-  try { return localStorage.getItem('s88.look') === 'studio' ? 'studio' : 'pixel'; }
+  try { return localStorage.getItem('s88.studio.look') === 'studio' ? 'studio' : 'pixel'; }
   catch (e) { return 'pixel'; }
 }
 
@@ -3061,7 +3061,7 @@ function previewNote(track, midi, ms = 260) {
     const sNow = song();
     const zones = sNow && Array.isArray(sNow.zones) && sNow.zones.length ? sNow.zones : null;
     const targets = zones
-      ? zones.filter(z => midi >= (z.lo || 0) && midi <= (z.hi == null ? 127 : z.hi)).map(z => z.track)
+      ? zones.filter(z => midi >= (z.lo || 0) && midi <= (z.hi == null ? 127 : z.hi)).map(z => z.t)
       : [track];
     const finalTargets = targets.length ? Array.from(new Set(targets)) : [track];
     if (M.noteOn) finalTargets.forEach(t => M.noteOn(t, midi, 104));
@@ -10818,7 +10818,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'perf_zone_add': {
       const z = Array.isArray(s.zones) ? s.zones.slice() : [];
-      z.push({ track: clamp(ui.active_track || 0, 0, Math.max(0, s.tracks.length - 1)), ch: 0, lo: 0, hi: 127 });
+      z.push({ t: clamp(ui.active_track || 0, 0, Math.max(0, s.tracks.length - 1)), ch: 0, lo: 0, hi: 127 });
       Doc.dispatch([O.set(['zones'], z)], { label: 'ADD KEY ZONE' });
       scheduleRender();
       return;
@@ -21619,6 +21619,7 @@ function makeStudioHost() {
   return {
     getSong: () => song(),
     melodicTrack: lHost.melodicTrack,
+    changed: ti => { if (ti >= 0) ui.active_track = ti; flushDraftSync(); scheduleRender(); },
     playNote: lHost.playNote,
     playDrum: lHost.playDrum,
     setApp: appId => dispatchAction({ do: 'studio_set_app', app: appId }, null, null),
@@ -21737,10 +21738,12 @@ function hydrateSysEurorack() {
   if (ui.raw_drawer !== 'browser' || ui.wb_tab !== 'rack' || !window.S88Eurorack) return;
   const el = document.getElementById('sys-eurorack-stage');
   if (!el) return;
-  window.S88Eurorack.mount(el, {
+  (window.S88RackStudio || window.S88Eurorack).mount(el, {
+    melodicTrack: () => getLearnHost().melodicTrack(),
+    changed: ti => { if (ti >= 0) ui.active_track = ti; flushDraftSync(); scheduleRender(); },
     commitRigToSong: rig => {
       try {
-        const s = Doc.song();
+        const s = song();
         if (!s || !Array.isArray(s.tracks) || !rig || !Array.isArray(rig.modules)) return { ok: false, msg: 'NO SONG' };
         const ops = [O.set(['bpm'], clamp(Math.round(rig.bpm || 120), 40, 220))];
         const tracks = s.tracks;

@@ -31,9 +31,9 @@ constexpr int VERSION = 4;         // 2: KNOTE (THE RACKS: a voice's gate and ve
                                  // 4 (spec 72): SAMPLE ... END, sixteen knobs, more registers, lines and instructions
 constexpr int CHUNK = 64;        // the samples an instruction works on at once (a block is cut into chunks)
 constexpr int NBUF = 16;         // block registers B0..B15: B0, B1 are the input (left, right) and, at the end, the output
-constexpr int NK = 192;          // scalar registers K0..K191 (version 1: K0..K63, NK1; versions 2 and 3: K0..K127, NK3); inputs read-only
+constexpr int NK = 256;          // scalar registers K0..K255 (version 1: K0..K63, NK1; versions 2 and 3: K0..K127, NK3); inputs read-only
 constexpr int NK1 = 64;          //   (version 2 doubled them: a rack's blocks each keep their memory in a run of them)
-constexpr int NK3 = 128;         //   (version 4 added K128..K191, the knobs P5..P16 first)
+constexpr int NK3 = 128;         //   (version 4 added K128..K255, the knobs P5..P16 first)
 constexpr int KIN = 8;           //   K0..K3 P1..P4 (the slot's first four knobs, 0..1), K4 SR, K5 BPM, K6 1/SR, K7 POS (sixteenths)
 constexpr int NKNOB = 16;        // (version 4) a slot's knobs: P1..P4 in K0..K3, P5..P16 in K128..K139 (KP5)
 constexpr int KP5 = 128;
@@ -144,6 +144,8 @@ enum Op : uint8_t {
     KSEL,       // d = a if b > 0.5, otherwise keep d
     DCUBIC,     // four-point fractional delay, three samples back or more
     BQGATE,     // process only while the gate is positive, otherwise bypass and freeze history
+    BSTEP,      // THE RACKS' sequencer: up to sixteen stages, by its own pace and by pulses, each stage's length its own
+    BPICK,      // a knob a stage, read at BSTEP's stage (or gliding to the next); or a gate a stage
     OP_COUNT
 };
 
@@ -153,6 +155,10 @@ enum Op : uint8_t {
 struct OpInfo { const char* name; Kind d, a, b; int cost; bool scalar; bool imm; int span = 0; int immMax = 0; int since = 1; };
 const OpInfo& info(int op);
 int opIndex(const std::string& name); // -1 if none
+
+// the scalar registers an instruction keeps from K b: OpInfo's span, BSTEP's and BPICK's by their stages
+struct Ins;
+int spanOf(const Ins& in);
 
 // one instruction: an opcode, three operands, the float flag (the result rounded to a float, as float arithmetic
 // would give it: exact, since a double holds a float's sum or product before its one rounding), an immediate

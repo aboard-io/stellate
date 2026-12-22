@@ -13,6 +13,7 @@
 use "east"
 use "cabinet-filters"
 use "cabinet-control"
+use "cabinet-sequence"
 
 # An oscillator's drift, as an old one's: its own offset each note and a slow wander while the note holds, CENTS at
 # most either way (a knob of the module, DRIFT, or a cable from its driver's). A DRIFT of its own in each oscillator,
@@ -255,14 +256,19 @@ end
 
 # @module CABINET 911A DELAY 0.25 0.5
 # The 911A dual trigger delay: each trigger in comes out DELAY seconds later and lasts as long as it is held (an
-# envelope fired late, a second voice entering after the first). Both inputs are cabled from the key.
-# Jacks: TRIG 1, TRIG 2; OUT 1, OUT 2. Knobs: DELAY 1, DELAY 2 (seconds).
+# envelope that waits before it opens). Both are fired by the key until another trigger is cabled. Two switches couple
+# them: PARALLEL at 1 fires the second from the first's trigger, SERIES at 1 as the first comes out, so its delay
+# follows on. Jacks in: TRIG 1, TRIG 2. Out: OUT 1, OUT 2. Knobs: DELAY 1, DELAY 2, PARALLEL, SERIES.
 def trigdelay911a(r, name, d1, d2)
   role(r, "env")
   let m = module(r, name)
   let key = node(m, "key", "GATE", {}, {}, {})
   let edge = node(m, "edge", "NUMBER", {}, {}, {})
+  let together = node(m, "together", "MIX", {}, {}, {x: "PARALLEL"})
+  let after = node(m, "after", "MIX", {}, {}, {x: "SERIES"})
   set(edge, "v", 0.99)
+  set(together, "x", 0)
+  set(after, "x", 0)
   let j = {}
   for d in [d1, d2] as k
     let n = str(k + 1)
@@ -272,9 +278,17 @@ def trigdelay911a(r, name, d1, d2)
     set(s, "up", d)
     set(s, "down", 0)
     wire(key, i, 0)
-    wire(i, s, 0)
     wire(s, o, 0)
     wire(edge, o, 1)
+    if k == 0
+      wire(i, s, 0)
+      wire(i, together, 1)
+      wire(o, after, 1)
+    else
+      wire(i, together, 0)
+      wire(together, after, 0)
+      wire(after, s, 0)
+    end
     j["trig" + n] = jack(i, 0)
     j["out" + n] = jack(o, 0)
   end

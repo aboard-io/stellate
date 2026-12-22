@@ -552,11 +552,13 @@ M.insertCost = (song, x) => { if (x && x.type === 'CONVOLVER') return M.convolve
 // {load, bypassed, fits: [track][slot]}: the sends first, then each insert in track order while it fits (the engine's dspLoad)
 M.dspLoad = song => {
   let load = 0, bypassed = 0;
+  const groups = (song.groups || []).slice(0, M.MAX_GROUPS), cap = M.DSP_CAPACITY * (1 + groups.length); // a group brings a DSP-88 of its own
+  groups.forEach(g => (g.inserts || []).slice(0, 3).forEach((/** @type {any} */ x) => { if (x && x.on !== 0 && x.type && x.type !== 'OFF') load += M.insertCost(song, x); }));
   (song.fx || []).slice(0, 3).forEach(f => { load += M.FX_COST[/** @type {string} */ ((f || {}).type)] || 0; });
   const fits = (song.tracks || []).slice(0, M.MAX_TRACKS || 8).map(t => (t.inserts || []).slice(0, 3).map(x => {
-    const on = x && x.on !== 0 && x.type && x.type !== 'OFF', c = on ? M.insertCost(song, x) : 0, ok = load + c <= M.DSP_CAPACITY;
+    const on = x && x.on !== 0 && x.type && x.type !== 'OFF', c = on ? M.insertCost(song, x) : 0, ok = load + c <= cap;
     if (on && !ok) ++bypassed; if (ok) load += c; return ok; }));
-  return { load, bypassed, fits };
+  return { load, cap, bypassed, fits };
 };
 // What sync means for a slot: 'ECHO' (div indexes ECHO_SYNC; synced by default), 'RATE' (div indexes RATE_SYNC), or none
 M.FX_SYNC = { ECHO: 'ECHO', 'PING-PONG': 'ECHO', 'TAPE ECHO': 'ECHO', ENSEMBLE: 'RATE', FLANGER: 'RATE', PHASER: 'RATE' };

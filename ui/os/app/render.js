@@ -48,7 +48,8 @@ const offline = () => { const f = M.offline || window.S88Web?.offline; return f 
 const as = (/** @type {any} */ st, /** @type {() => void} */ f) => {
   const keep = { status: M.status, meters: M.meters.slice(), speech: Object.assign({}, M.speechNow), vidMod: M.vidMod }, n = st.tracks || 8;
   try {
-    M.status = st; M.vidMod = Array.isArray(st.vidMod) ? st.vidMod : null; // (MOD on the picture: the film's routes, as the engine heard them) M.meters.fill(0); for (let t = 0; t < n && t < M.meters.length; ++t) M.meters[t] = (st.meters || [])[t] || 0;
+    M.status = st; M.vidMod = Array.isArray(st.vidMod) ? st.vidMod : null; // (MOD on the picture: the film's routes, as the engine heard them)
+    M.meters.fill(0); for (let t = 0; t < n && t < M.meters.length; ++t) M.meters[t] = (st.meters || [])[t] || 0;
     if (st.speechNow) Object.assign(M.speechNow, st.speechNow);
     f();
   } finally { M.status = keep.status; M.meters.set(keep.meters); Object.assign(M.speechNow, keep.speech); M.vidMod = keep.vidMod; }

@@ -18,6 +18,7 @@
 ## Instruments
 
 - [Instrument design](INSTRUMENT.md) and the [live player](PLAYER.md).
+- [The cabinets](RACKS.md): the big modular systems in SYS > RACK.
 - Models: [piano](PIANO.md), [guitar](GUITAR.md), [bowed strings](BOWED-STRINGS.md), [wind](WIND.md) and the voice ([design](VOICE.md), [pop singing](VOICE-POP.md), [measurements](VOICE-MEASURED.md)).
 - Fitting a model to recordings: the [model kit](MODEL_KIT.md), [fitting](FIT.md), the [modeling report](MODELING_REPORT.md) and [drum calibration](DRUM_CALIBRATION_REPORT.md).
 

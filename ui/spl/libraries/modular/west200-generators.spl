@@ -1,0 +1,459 @@
+# THE WEST 200 modules that complete the cabinet: the 248 arbitrary function generator, the 261 complex waveform
+# generator, the 230 envelope detectors, the 295 comb filter, the 291 as the pair it was sold as, the 227 system
+# interface, the 212 dodecamodule, and the 208's random voltage and detector. A library (use "west200" brings it with
+# the rest). Audio, control voltages and pulses keep apart here as they do in "west200".
+use "west200-shapers"
+use "west200-control"
+use "cabinet-sequence"
+
+# ---- the 248
+
+# @module WEST 248 CURVES
+# The 248 arbitrary function generator: sixteen stages, each a voltage (V1 to V16, 0 to 1 or octaves into a PITCH) and
+# a time of its own (T1 to T16, from a thousandth of a second to a thousand: 0 is one second, 1 four, -1 a quarter).
+# SLOPE 1 to 16 at 1 makes the voltage glide to the next stage's over the stage's time, at 0 it steps. STAGES is how
+# many it goes round; ONCE at 1 stops it at the last, an envelope of any shape. START (the key until a pulse is cabled)
+# goes to the first stage, ADVANCE on to the next, and STOP holds the time still while it is high. TIME CV hurries
+# it, an octave a unit. Jacks in: START, ADVANCE, STOP, TIME CV. Out: OUT, STEPPED, PULSE (a pulse a stage), STAGE 1
+# to STAGE 16.
+def functions248(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let key = node(m, "key", "GATE", {}, {}, {})
+  let start = node(m, "start", "GAIN", {in: "START"}, {}, {})
+  let advance = node(m, "advance", "GAIN", {in: "ADVANCE"}, {}, {})
+  let stop = node(m, "stop", "CONTROL", {in: "STOP"}, {}, {})
+  let pace = paced(m, 1)
+  let going = node(m, "going", "KNOB", {}, {}, {})
+  let run = node(m, "run", "Cx", {}, {}, {})
+  let slopes = {}
+  for k in range(16)
+    slopes["v" + str(k + 1)] = "SLOPE " + str(k + 1)
+  end
+  let seq = node(m, "seq", "STEPS", {}, {}, fill({stages: "STAGES", once: "ONCE"}, rowknobs("T", 16)))
+  let level = node(m, "level", "ROW", {}, {v: "STEPPED"}, rowknobs("V", 16))
+  let slope = node(m, "slope", "ROW", {}, {}, slopes)
+  let glide = node(m, "glide", "MIX", {}, {}, {})
+  let clock = node(m, "clock", "STAGE", {}, {out: "PULSE"}, {})
+  for part in [seq, level, slope]
+    set(part, "stages", 16)
+  end
+  set(seq, "timing", -2)
+  set(going, "lo", 1)
+  set(going, "hi", 0)
+  wire(key, start, 0)
+  wire(stop, going, 0)
+  wire(pace.hz, run, 0)
+  wire(going, run, 1)
+  wire(run, seq, 0)
+  wire(advance, seq, 1)
+  wire(start, seq, 2)
+  for part in [level, slope, clock]
+    wire(seq, part, 0)
+  end
+  wire(level, glide, 0)
+  design.wire from=level out=1 to=glide in=1
+  wire(slope, glide, 2)
+  let c = cvleave(m, "out", glide, "OUT")
+  return {start: jack(start, 0), advance: jack(advance, 0), stop: jack(stop, 0), timecv: pace.cv, out: jack(c, 0), stepped: jack(level, 0),
+          pulse: jack(clock, 0), stages: stagegates(m, seq, 16), level: level, time: seq, slope: slope}
+end
+
+# The 248 F's stages from a list, a row each: [voltage, seconds, slope]. It goes round as many as the list has
+def draw248(f, stages)
+  for s in stages as k
+    let v = "v" + str(k + 1)
+    set(f.level, v, s[0])
+    set(f.time, v, log(s[1]) / log(4))
+    set(f.slope, v, s[2])
+  end
+  for row in [f.level, f.time, f.slope]
+    set(row, "stages", len(stages))
+  end
+end
+
+# ---- the 261
+
+# @module WEST 261 COMPLEX
+# The 261 complex waveform generator: the 259's sister, its modulation oscillator an instrument of its own (its own
+# PITCH and a WAVE from triangle to sawtooth) and its timbre in two halves. LOW ORDER folds the principal's sine gently,
+# the second to the sixth harmonics; HIGH ORDER folds it hard, the ones above, and is laid over the first. WARP leans
+# both, for the even ones. Jacks in: PITCH, MOD PITCH, FM CV, LOW CV, HIGH CV, WARP CV. Out: FINAL, SINE, MOD OUT.
+# Knobs: FREQ, MOD FREQ, MOD WAVE, FM INDEX, LOW ORDER, HIGH ORDER, WARP.
+def complex261(r, name)
+  role(r, "osc")
+  let m = module(r, name)
+  let j = {}
+  let mod = node(m, "mod", "VCO", {pitch: "MOD PITCH"}, {}, {hz: "MOD FREQ"})
+  let wave = node(m, "wave", "MIX", {}, {out: "MOD OUT"}, {x: "MOD WAVE"})
+  let osc = node(m, "osc", "VCO", {pitch: "PITCH"}, {}, {hz: "FREQ"})
+  let deep = node(m, "deep", "GAIN", {}, {}, {})
+  let sine = node(m, "sine", "DRIVE", {}, {out: "SINE"}, {})
+  let lean = node(m, "lean", "ADD", {}, {}, {})
+  set(mod, "hz", 1)
+  set(wave, "x", 0)
+  set(osc, "hz", 1)
+  set(osc, "fmamt", 4)
+  set(sine, "drive", 1.6)
+  design.wire from=mod out=2 to=wave in=0
+  design.wire from=mod out=0 to=wave in=1
+  design.wire from=osc out=2 to=sine in=0
+  wire(wave, deep, 0)
+  wire(deep, osc, 2)
+  wire(sine, lean, 0)
+  # each knob with its voltage: FM's depth and WARP as they are, the folds as gains (1 no fold, the sine alone)
+  let knobs = {}
+  for k in [["fm", "FM CV", "FM INDEX", 0], ["warp", "WARP CV", "WARP", 0], ["low", "LOW CV", "LOW ORDER", 0.3], ["high", "HIGH CV", "HIGH ORDER", 0]]
+    let cv = node(m, k[0] + "cv", "CONTROL", {in: k[1]}, {}, {})
+    let sum = node(m, k[0], "C+", {}, {}, {b: k[2]})
+    set(sum, "b", k[3])
+    wire(cv, sum, 0)
+    knobs[k[0]] = sum
+    j[k[0]] = jack(cv, 0)
+  end
+  wire(knobs.fm, deep, 1)
+  wire(knobs.warp, lean, 1)
+  let folds = {}
+  for f in [["low", 2], ["high", 11]]
+    let gain = node(m, f[0] + "gain", "Cx", {}, {}, {})
+    let from = node(m, f[0] + "from", "C+", {}, {}, {})
+    let fold = node(m, f[0] + "fold", "FOLD", {}, {}, {})
+    set(gain, "b", f[1])
+    set(from, "b", 1)
+    wire(knobs[f[0]], gain, 0)
+    wire(gain, from, 0)
+    wire(lean, fold, 0)
+    wire(from, fold, 1)
+    folds[f[0]] = fold
+  end
+  let final = node(m, "final", "MIX", {}, {out: "FINAL"}, {})
+  wire(folds.low, final, 0)
+  wire(folds.high, final, 1)
+  wire(knobs.high, final, 2)
+  return fill(j, {pitch: jack(osc, 1), modpitch: jack(mod, 1), out: jack(final, 0), sine: jack(sine, 0), mod: jack(wave, 0)})
+end
+
+# ---- the detectors
+
+# An envelope detector, channel C of module M: how loud IN is, its SENSITIVITY a gain, let down over DECAY seconds. ENV the
+# level, PULSE a pulse while it is over a half. Returns its jacks
+def detector(m, c, decay)
+  let i = node(m, "in" + c, "GAIN", {in: "IN " + c}, {}, {amt: "SENS " + c})
+  let size = node(m, "size" + c, "RECTIFY", {}, {}, {})
+  let fall = node(m, "fall" + c, "SLEW", {}, {}, {down: "DECAY " + c})
+  let half = node(m, "half" + c, "NUMBER", {}, {}, {})
+  let p = node(m, "pulse" + c, "GREATER", {}, {out: "PULSE " + c}, {})
+  set(i, "amt", 2)
+  set(fall, "up", 0.002)
+  set(fall, "down", decay)
+  set(half, "v", 0.5)
+  wire(i, size, 0)
+  wire(size, fall, 0)
+  wire(fall, p, 0)
+  wire(half, p, 1)
+  return {input: jack(i, 0), env: jack(cvleave(m, "env" + c, fall, "ENV " + c), 0), pulse: jack(p, 0)}
+end
+
+# @module WEST 230 DETECT
+# The 230 triple envelope detector: three sounds in, how loud each is out as a control voltage, and a pulse each time
+# one passes a half. Jacks in: IN 1 to IN 3. Out: ENV 1 to ENV 3, PULSE 1 to PULSE 3. Knobs: SENS and DECAY (seconds
+# from full to nothing) of each.
+def detectors230(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let j = {}
+  for k in range(3)
+    let c = str(k + 1)
+    let d = detector(m, c, 0.2)
+    j["in" + c] = d.input
+    j["env" + c] = d.env
+    j["pulse" + c] = d.pulse
+  end
+  return j
+end
+
+# ---- the filters
+
+# @module WEST 295 COMB
+# The 295 ten channel comb filter: bands fixed in Hz where the ear tells sounds apart, 200, 350, 500, 700, 1000, 1400,
+# 2000 and 3200, a low pass under 100 and a high pass over 7000 at its ends. Each has a level and an output of its own,
+# before the level; ALL is the ten mixed. Jacks: IN; ALL, and an output a band. Knobs: a level a band.
+def comb295(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let j = {input: jack(i, 0), bands: []}
+  # each band's Hz and how sharp it is, measured off one that was made
+  let bands = [[100, 0], [200, 4.5], [350, 5.4], [500, 5.9], [700, 5.4], [1000, 6], [1400, 5.2], [2000, 6.9], [3200, 3.7], [7000, 0]]
+  let sum = ""
+  for b in bands as k
+    let c = str(b[0])
+    let kind = "BANDPASS"
+    if b[1] == 0
+      kind = "BUTTER"
+    end
+    let hz = node(m, "hz" + c, "HERTZ", {}, {}, {})
+    let f = node(m, "band" + c, kind, {}, {out: c + " HZ"}, {})
+    let g = node(m, "level" + c, "GAIN", {}, {}, {amt: c})
+    set(hz, "hz", b[0])
+    if kind == "BANDPASS"
+      set(f, "q", b[1])
+    else
+      set(f, "order", 2)
+      set(f, "high", k / 9)
+    end
+    set(g, "amt", 1)
+    wire(i, f, 0)
+    wire(hz, f, 1)
+    wire(f, g, 0)
+    j.bands = j.bands + [jack(f, 0)]
+    if k == 0
+      sum = g
+    else
+      let outs = {}
+      if k == 9
+        outs = {out: "ALL"}
+      end
+      let s = node(m, "sum" + c, "ADD", {}, outs, {})
+      wire(sum, s, 0)
+      wire(g, s, 1)
+      sum = s
+    end
+  end
+  j.out = jack(sum, 0)
+  return j
+end
+
+# @module WEST 291 PAIR
+# The 291 dual voltage controlled filter, both its halves: each a state-variable filter at FREQ (Hz, moved in octaves
+# by F CV), BANDWIDTH from narrow and ringing at 0 to wide at 1, MODE 0 a low pass, 1 a band pass, 2 a high pass.
+# LINK sends the first's output into the second, a filter twice as steep. Jacks in: IN 1, F CV 1, IN 2, F CV 2.
+# Out: OUT 1, OUT 2.
+def filters291(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let j = {}
+  let first = ""
+  for c in ["1", "2"]
+    let i = node(m, "in" + c, "GAIN", {in: "IN " + c}, {}, {})
+    let cv = node(m, "cv" + c, "CONTROL", {in: "F CV " + c}, {}, {})
+    let up = node(m, "up" + c, "KNOB", {}, {}, {})
+    let hz = node(m, "hz" + c, "HERTZ", {}, {}, {hz: "FREQ " + c})
+    let at = node(m, "at" + c, "Cx", {}, {}, {})
+    let width = node(m, "width" + c, "NUMBER", {}, {}, {v: "BANDW " + c})
+    let q = formula(m, "q" + c, "1 - A", {})
+    let f = node(m, "filter" + c, "SVF", {}, {out: "OUT " + c}, {mode: "MODE " + c})
+    set(up, "lo", 1)
+    set(up, "hi", 2)
+    set(up, "curve", 1)
+    set(hz, "hz", 600)
+    set(width, "v", 0.4)
+    set(f, "mode", 1)
+    wire(cv, up, 0)
+    wire(up, at, 0)
+    wire(hz, at, 1)
+    wire(width, q, 0)
+    let sound = i
+    if c == "2"
+      let link = node(m, "link", "GAIN", {}, {}, {amt: "LINK"})
+      sound = node(m, "both", "ADD", {}, {}, {})
+      set(link, "amt", 0)
+      wire(first, link, 0)
+      wire(i, sound, 0)
+      wire(link, sound, 1)
+    end
+    wire(sound, f, 0)
+    wire(at, f, 1)
+    wire(q, f, 2)
+    j["in" + c] = jack(i, 0)
+    j["freq" + c] = jack(cv, 0)
+    j["out" + c] = jack(f, 0)
+    first = f
+  end
+  return j
+end
+
+# ---- the interface
+
+# @module WEST 227 OUTPUTS
+# The 227 system interface, where the cabinet's sounds end up: four inputs, a LEVEL each, BUS 0 to 1 moving each from
+# bus A to bus B, a MASTER over both. A rack is one voice and leaves by one jack, so MIX is the two buses together.
+# Jacks: IN 1 to IN 4; BUS A, BUS B, MIX. Knobs: LEVEL 1 to 4, BUS 1 to 4, MASTER.
+def interface227(r, name)
+  role(r, "mix")
+  let m = module(r, name)
+  let master = node(m, "master", "NUMBER", {}, {}, {v: "MASTER"})
+  let j = {}
+  let sums = ["", ""]
+  set(master, "v", 1)
+  for k in range(4)
+    let c = str(k + 1)
+    let g = node(m, "level" + c, "GAIN", {in: "IN " + c}, {}, {amt: "LEVEL " + c})
+    let bus = node(m, "bus" + c, "NUMBER", {}, {}, {v: "BUS " + c})
+    let less = node(m, "less" + c, "KNOB", {}, {}, {})
+    set(less, "lo", 1)
+    set(less, "hi", 0)
+    set(g, "amt", 0.7)
+    set(bus, "v", 0)
+    wire(bus, less, 0)
+    j["in" + c] = jack(g, 0)
+    for part in [["a", less], ["b", bus]] as side
+      let to = node(m, part[0] + c, "GAIN", {}, {}, {})
+      wire(g, to, 0)
+      wire(part[1], to, 1)
+      if k == 0
+        sums[side] = to
+      else
+        let s = node(m, "sum" + part[0] + c, "ADD", {}, {}, {})
+        wire(sums[side], s, 0)
+        wire(to, s, 1)
+        sums[side] = s
+      end
+    end
+  end
+  let mix = node(m, "mix", "ADD", {}, {out: "MIX"}, {})
+  for part in [["busa", "BUS A"], ["busb", "BUS B"]] as side
+    let o = node(m, part[0], "GAIN", {}, {out: part[1]}, {})
+    wire(sums[side], o, 0)
+    wire(master, o, 1)
+    wire(o, mix, side)
+    j[part[0]] = jack(o, 0)
+  end
+  j.out = jack(mix, 0)
+  return j
+end
+
+# ---- the random voltages
+
+# Two random voltages of module M, 0 to 1: one that wanders, a new aim RATE times a second, and one stored at each
+# pulse of TRIG, any level SPREAD (0 to 1) round the middle. Returns {fluct, stored}, their jacks
+def chance(m, trig, wanders, stores)
+  let j = {}
+  let n = node(m, "n", "NOISE", {}, {}, {})
+  let mid = node(m, "mid", "NUMBER", {}, {}, {})
+  let d = node(m, "wander", "DRIFT", {}, {}, {rate: "RATE"})
+  let h = node(m, "caught", "SH", {}, {}, {})
+  let spread = node(m, "spread", "MIX", {}, {}, {x: "SPREAD"})
+  set(mid, "v", 0.5)
+  set(d, "rate", 2)
+  set(d, "depth", 1)
+  set(spread, "x", 1)
+  wire(n, h, 0)
+  wire(trig, h, 1)
+  for part in [["unita", d], ["unitb", h]]
+    let u = formula(m, part[0], "A * 0.5 + 0.5", {})
+    wire(part[1], u, 0)
+  end
+  wire(mid, spread, 0)
+  wire(m.p + ".unitb", spread, 1)
+  return {noise: n, fluct: jack(cvleave(m, "fluct", m.p + ".unita", wanders), 0), stored: jack(cvleave(m, "stored", spread, stores), 0)}
+end
+
+# @module WEST 208 RANDOM
+# The 208's random voltage source: a new level at each pulse (the key until the pulser is cabled), held until the next,
+# and one that never stops wandering. Jacks in: PULSE IN. Out: RANDOM, WANDER. Knobs: SPREAD, RATE.
+def random208(r, name)
+  role(r, "noise")
+  let m = module(r, name)
+  let key = node(m, "key", "GATE", {}, {}, {})
+  let trig = node(m, "trig", "GAIN", {in: "PULSE IN"}, {}, {})
+  wire(key, trig, 0)
+  let c = chance(m, trig, "WANDER", "RANDOM")
+  return {pulsein: jack(trig, 0), stored: c.stored, fluct: c.fluct}
+end
+
+# @module WEST 208 DETECT
+# The 208's preamplifier, envelope detector and inverter. OUT is IN louder by SENS 1 and driven, ENV 1 its level, PULSE
+# 1 a pulse as it passes a half; INVERTED is any voltage at INVERT turned over (1 less it).
+# Jacks in: IN 1, INVERT. Out: OUT, ENV 1, PULSE 1, INVERTED. Knobs: SENS 1, DECAY 1.
+def detector208(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let d = detector(m, "1", 0.2)
+  let out = node(m, "pre", "DRIVE", {}, {out: "OUT"}, {})
+  let i = node(m, "invert", "CONTROL", {in: "INVERT"}, {}, {})
+  let inv = formula(m, "less", "1 - A", {})
+  set(out, "drive", 1)
+  wire(d.input.id, out, 0)
+  wire(i, inv, 0)
+  return {input: d.input, env: d.env, pulse: d.pulse, out: jack(out, 0), invert: jack(i, 0), inverted: jack(cvleave(m, "inverted", inv, "INVERTED"), 0)}
+end
+
+# ---- the 212
+
+# @module WEST 212 DODECA
+# The 212 dodecamodule: a dozen small modules on one panel, what a player needs beside a pair of oscillators. A
+# preamplifier (its drive the detector's SENS) and envelope detector; white noise; a random voltage that wanders and one
+# stored at each pulse; a balanced modulator; a filter; a mixer of three; three envelope generators; three low pass
+# gates; and an output amplifier. (Its headset driver is left out: the machine's own output is the headset's.)
+# Jacks in: IN 1 (the preamplifier), X and Y (the modulator), FILTER, F CV, PULSE IN 1 to 3 (the envelopes; the first
+# stores the random voltage), G IN 1 to 3 and CV 1 to 3 (the gates), MIX 1 to 3. Out: PRE, ENV 1, PULSE 1, NOISE,
+# WANDER, STORED, X BY Y, FILTERED, OUT 1 to 3 and PEAK 1 to 3 (the envelopes), G OUT 1 to 3, MIX.
+def dodeca212(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let j = {}
+  let d = detector(m, "1", 0.2)
+  let pre = node(m, "pre", "DRIVE", {}, {out: "PRE"}, {})
+  set(pre, "drive", 1)
+  wire(d.input.id, pre, 0)
+  # the three envelopes, each fired by the key until another pulse is cabled; the first's pulse stores the random one
+  let key = node(m, "key", "GATE", {}, {}, {})
+  for k in range(3)
+    let c = str(k + 1)
+    let ch = channel(m, c, key, 0, 0.005, 0.4, "")
+    j["trig" + c] = ch.trig
+    j["env" + c] = ch.out
+    j["peak" + c] = ch.peak
+  end
+  let c = chance(m, j.trig1.id, "WANDER", "STORED")
+  let hiss = node(m, "hiss", "GAIN", {}, {out: "NOISE"}, {})
+  set(hiss, "amt", 0.5)
+  wire(c.noise, hiss, 0)
+  let ring = node(m, "ring", "MULT", {a: "X", b: "Y"}, {out: "X BY Y"}, {})
+  # the filter, its cutoff a harmonic moved in octaves
+  let cv = node(m, "fcv", "CONTROL", {in: "F CV"}, {}, {})
+  let up = node(m, "up", "KNOB", {}, {}, {})
+  let at = node(m, "at", "Cx", {}, {}, {b: "CUTOFF"})
+  let f = node(m, "filter", "SVF", {in: "FILTER"}, {out: "FILTERED"}, {res: "Q"})
+  set(up, "lo", 1)
+  set(up, "hi", 2)
+  set(up, "curve", 1)
+  set(at, "b", 6)
+  set(f, "res", 0.4)
+  set(f, "mode", 0)
+  wire(cv, up, 0)
+  wire(up, at, 0)
+  wire(at, f, 1)
+  # the gates (gatesbody's names would clash with the detector's IN 1, so these are G IN and G OUT) and the mixer
+  let sum = ""
+  let master = node(m, "mix", "GAIN", {}, {out: "MIX"}, {amt: "MASTER"})
+  set(master, "amt", 1)
+  for k in range(3)
+    let n = str(k + 1)
+    let off = node(m, "goff" + n, "ADD", {a: "CV " + n}, {}, {})
+    let g = node(m, "gate" + n, "LPG", {in: "G IN " + n}, {out: "G OUT " + n}, {mode: "MODE G" + n, fall: "FALL G" + n})
+    let level = node(m, "mix" + n, "GAIN", {in: "MIX " + n}, {}, {amt: "LEVEL " + n})
+    set(g, "attack", 3)
+    set(g, "fall", 300)
+    set(g, "hz", 40)
+    set(g, "range", 6)
+    set(level, "amt", 0.5)
+    wire(off, g, 1)
+    j["gin" + n] = jack(g, 0)
+    j["cv" + n] = jack(off, 0)
+    j["gout" + n] = jack(g, 0)
+    j["mix" + n] = jack(level, 0)
+    if k == 0
+      sum = level
+    else
+      let s = node(m, "sum" + n, "ADD", {}, {}, {})
+      wire(sum, s, 0)
+      wire(level, s, 1)
+      sum = s
+    end
+  end
+  wire(sum, master, 0)
+  return fill(j, {input: d.input, pre: jack(pre, 0), detected: d.env, pulse: d.pulse, noise: jack(hiss, 0), fluct: c.fluct, stored: c.stored,
+                  x: jack(ring, 0), y: jack(ring, 1), ring: jack(ring, 0), filter: jack(f, 0), fcv: jack(cv, 0), filtered: jack(f, 0), out: jack(master, 0)})
+end
