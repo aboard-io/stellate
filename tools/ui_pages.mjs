@@ -48,7 +48,7 @@ export function pages(mods) {
   for (const id of (m.tut || []).slice(0, 1)) add('learn', 'tutorial-' + id, '#/open/tutorial/' + id);
   for (const id of (m.pic || []).slice(0, 1)) add('video', 'picture-' + id, '#/open/picture/' + id);
   add('learn', 'doc', '#/docs/first-song');
-  for (const u of ['components.html', 'icons.html', 'sheet.html']) add('other', u.replace('.html', '-page'), u);
+  for (const u of ['components.html']) add('other', u.replace('.html', '-page'), u);
   for (const id of readdirSync(join(root, 'ui/studios')).filter(f => f.endsWith('.js')).map(f => f.replace('.js', ''))) add('studio', 'phone-' + id, 'machine.html?studio=' + id);
   return P;
 }
