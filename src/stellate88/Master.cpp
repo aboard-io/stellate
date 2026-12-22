@@ -177,7 +177,21 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
     const int DL = MAX_LA + 2 * TP_HALF, delay = latency(), H = 2 * TP_HALF;
     float bpk = 0;
     for (int i = 0; i < n; ++i) bpk = std::max(bpk, std::max(std::fabs(L[i]), std::fabs(R[i])));
-    const bool easy = bpk < ceil * 0.5f; // 6 dB under the ceiling: no peak between the samples can reach it
+    // (and the block before's last samples, which this one's first windows still judge: a burst cut short went by unseen)
+    float seen = bpk;
+    for (int c = 0; c < 2; ++c) for (int j = 0; j < H; ++j) seen = std::max(seen, std::fabs(hist[c][j]));
+    // switched on over a loud sound: what already waits in the lookahead is held down from here on
+    if (m.limiter && !limWas) {
+        float waiting = 0;
+        for (int c = 0; c < 2; ++c) for (int k = 1; k <= delay; ++k) waiting = std::max(waiting, std::fabs(dly[c][(dw - k + DL) % DL]));
+        if (waiting > ceil) {
+            const float t = ceil / waiting * 0.9f; // (0.9: the peaks between those samples, never measured)
+            for (int j = 0; j < lookahead; ++j) { minQ[j] = t; box[j] = t; }
+            boxSum = double(t) * lookahead; relG = t; sinceLow = 0;
+        }
+    }
+    limWas = m.limiter != 0;
+    const bool easy = seen < ceil * 0.5f; // 6 dB under the ceiling: no peak between the samples can reach it
     float gMin = 1;
     for (int i = 0; i < n; ++i) {
         float pk = 0;

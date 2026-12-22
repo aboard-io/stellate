@@ -50,6 +50,7 @@ private:
     int bw = 0;
     double relG = 1, relK = 0; // keep small release increments until the limiter reaches unity
     float limGr = 0;
+    bool limWas = true;        // the limiter was on in the last block
     // the output's true peak
     float oHist[2][4 * TP_HALF] = {};
     int ohw = 0;
