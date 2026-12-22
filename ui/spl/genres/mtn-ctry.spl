@@ -19,15 +19,10 @@ let genre = {
     hat: [0, 4, 8, 12],
     plays: true, kit: "Room kit, sampled", level: -1, dark: 1, reverb: 18,
   },
-  bass: {
-    sound: "Finger bass, sampled", player: "BASS",
-    line: [[0, 1, 1], [8, 5, 1], [16, 1, 1], [24, 5, 1], [28, 6, 1], [30, 7, 1]],
-    level: 5, reverb: 1,
-  },
+  bass: {sound: "Finger bass, sampled", player: "BASS", level: 5, reverb: 1},
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR",
-    line: [[2, 1, 1], [10, 3, 1], [14, 1, 1]],
-    plays: "chords", level: 27, dark: 1, pan: 2, reverb: 14,
+    sound: "Steel guitar, sampled", player: "GUITAR", plays: "chords", level: 27, dark: 1,
+    pan: 2, reverb: 14,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "vary", in_thirds: true,

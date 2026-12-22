@@ -21,13 +21,12 @@ let genre = {
     level: 23, reverb: 3,
   },
   chords: {
-    sound: "Banjo, sampled", player: "BANJO",
-    line: [[0, 1, 2], [4, 8, 1], [6, 5, 1], [8, 3, 2], [12, 8, 1], [14, 5, 1]],
-    level: -11, pan: 2, reverb: 22,
+    sound: "Banjo, sampled", player: "BANJO", level: -11, pan: 2, reverb: 22,
   },
   lead: {
     level: -19, pan: 16, reverb: 29, grows: {type: "TAPE", low: 4, high: 12},
   },
+  comping: {style: "plucked drone"},
   melody: {
     style: "folk song", held: 94, range: [-3, 7], leaps: 34, figures: [[-1, -2], [1, -1]],
     phrases: {abcd: 3, abba: 1},

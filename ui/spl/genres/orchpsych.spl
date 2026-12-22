@@ -14,18 +14,16 @@ let genre = {
     rim: [],
     level: 1, reverb: 16,
   },
-  bass: {
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 3, 1], [24, 4, 1], [28, 5, 1]],
-    level: 24, reverb: 0,
-  },
+  bass: {level: 24, reverb: 0},
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[2, 5, 1], [10, 6, 1], [14, 6, 1]],
-    amp: none, level: 0, dark: 0, pan: -16, reverb: 34, grows: {type: "BBD", low: 8, high: 24},
+    sound: "String section, sampled", player: "STRINGS", amp: none, level: 0, dark: 0, pan: -16,
+    reverb: 34, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", level: -15, pan: 0, reverb: 39, grows: none,
   },
+  bassline: {style: "pop bass"},
+  comping: {style: "pop piano"},
   melody: {
     style: "song", notes: [4, 7], held: 90, shape: {falls: 2, arch: 2, late: 1}, leaps: 40,
     chromatic: 14, phrases: {abcd: 1, abac: 2},

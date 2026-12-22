@@ -20,15 +20,12 @@ let genre = {
     with_bass: false, kit: "Boom kit, sampled", level: 9, reverb: 18,
     effect: {type: "warm", amount: 40, mix: 80},
   },
+  beat: {style: "machine"},
   bass: {
-    player: "ACID",
-    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [11, 7, 1], [13, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 3, 1], [27, 4, 1], [29, 5, 1]],
-    slides: true, level: 5, effect: {type: "warm", amount: 40, mix: 90},
+    player: "ACID", slides: true, level: 5, effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {
-    sound: "Chorus pad", player: "PAD",
-    line: [[8, 3, 1]],
-    level: -16, pan: -12, chorus: 30, echo: 23, reverb: 37,
+    sound: "Chorus pad", player: "PAD", level: -16, pan: -12, chorus: 30, echo: 23, reverb: 37,
     effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
     grows: {type: "BBD", low: 8, high: 24},
   },
@@ -37,6 +34,7 @@ let genre = {
     reverb: 35, effect: {type: "warm", amount: 40, mix: 70},
     moves: {shape: "vibrato", depth: 1},
   },
+  bassline: {style: "synth funk"},
   melody: {
     style: "smooth soul", by: {song: 3, riff: 1}, notes: [4, 8], triplets: 14, held: 84,
   },

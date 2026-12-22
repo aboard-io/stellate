@@ -47,6 +47,8 @@ interface BandGenre {
   tradition?: string; score?: string; tuning?: Tuning; practice?: string;
   /** how its tunes are made: the melody engine's parameters (melody.js); seed: the tune's own dice */
   melody?: { style?: string; seed?: number; [parameter: string]: unknown };
+  /** the other generators' parameters: the bass line, how chords are struck, the drummer, a rapper's flow */
+  bassline?: { style?: string; seed?: number; [parameter: string]: unknown }; comping?: { style?: string; seed?: number; [parameter: string]: unknown }; beat?: { style?: string; seed?: number; [parameter: string]: unknown }; flow?: { style?: string; seed?: number; [parameter: string]: unknown };
   name: string; family: string; bpm: number; swing: number; key: number; meter: BandMeter; mode: string; subj: string;
   follow: string; chord: string; plan: string; secbars: number; hold: number; anchor: number; keys: string; walk: number;
   sent: string; kit: string;
@@ -270,7 +272,7 @@ interface BandKept {
   harm: [number, number, number][];
   /** per bar: the pitch classes ('0.4.7', a second half after '|') */
   chords: string[];
-  genre: string; themes: string[]; members: number[]; seed: number; tune?: number; words: string[][]; lift: BandLift | null;
+  genre: string; themes: string[]; members: number[]; seed: number; takes?: { melody?: number; bassline?: number; comping?: number; beat?: number; flow?: number }; words: string[][]; lift: BandLift | null;
 }
 /** song.band: what built it and what was done to it since (all of it optional: MORE LIKE marks any song) */
 type BandScoreHold = { part: 0 | 1; seed: number };
@@ -566,7 +568,7 @@ interface BandApi {
   FILLS: Record<string, BandFill>;
   DRUMMERS: Record<string, BandDrummer>;
   drummerOf(g: BandGenreRef | string): BandDrummer;
-  rollGenre(g: BandGenre, seed: number, tune?: number): BandGenre;
+  rollGenre(g: BandGenre, seed: number, takes?: { melody?: number; bassline?: number; comping?: number; beat?: number; flow?: number }): BandGenre;
   PLAN_WORDS: Record<string, string[]>;
   LANE_WORDS: Record<string, string>;
   subOf(chunk: BandNote[][], BN: number, drum: boolean, whole?: boolean): BandSubOf | null;

@@ -13,20 +13,17 @@ let genre = {
     touch: 42,
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 11},
-  bass: {
-    sound: "Low cello, sampled",
-    line: [[0, 1, 4], [8, 1, 4]],
-    level: 13, reverb: 25,
-  },
+  bass: {sound: "Low cello, sampled", level: 13, reverb: 25},
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[[0, 1, 1], [2, 5, 1], [4, 3, 1], [6, 5, 1], [8, 1, 1], [10, 5, 1], [12, 3, 1], [14, 5, 1]], [[0, 3, 2], [4, 5, 2], [8, 3, 2], [12, 5, 2]]],
-    plays: "line", level: 5, pan: -3, reverb: 30, grows: {type: "HALL 16", low: 6, high: 18},
+    sound: "String section, sampled", player: "STRINGS", plays: "line", level: 5, pan: -3,
+    reverb: 30, grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
     sound: "Layered grand, sampled", player: "CONCERT GRAND", phrases: "pairs",
     sings: "ART SONG", level: -10, pan: -2, reverb: 37,
   },
+  bassline: {style: "classical"},
+  comping: {style: "alberti bass"},
   melody: {style: "classical"},
   style: {sound: "classical", mix: "CLASSICAL", glue: 3},
 }

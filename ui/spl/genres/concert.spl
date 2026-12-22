@@ -10,20 +10,16 @@ let genre = {
     trills: 25, turns: none, runs: 30, hands: none, broken: none, slows: 20, swells: 25,
   },
   drums: {reverb: 18},
-  bass: {
-    sound: "Low cello, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [1, 5, 1], [2, 4, 2], [4, 4, 1], [5, 3, 2], [9, 6, 1], [10, 2, 1]],
-    level: 9, reverb: 24,
-  },
+  bass: {sound: "Low cello, sampled", player: "UPRIGHT", level: 9, reverb: 24},
   chords: {
-    sound: "Flute, sampled", player: "FLUTE",
-    line: [[0, 1, 1]],
-    level: -37, pan: -25, reverb: 33, grows: none,
+    sound: "Flute, sampled", player: "FLUTE", level: -37, pan: -25, reverb: 33, grows: none,
   },
   lead: {
     sound: "Cello, sampled", player: "CELLO", level: -14, pan: 14, echo: 10, reverb: 36,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
   },
+  bassline: {style: "romantic"},
+  comping: {style: "romantic chords"},
   melody: {
     style: "classical", by: {song: 2, line: 2, arpeggio: 2}, notes: [5, 14], range: [-3, 13],
   },

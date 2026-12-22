@@ -26,14 +26,14 @@ try {
   await k('fills').click(); assert.equal(await whole('drums.steady'), true); await k('fills').click(); assert.equal(await whole('drums.steady'), false);
   await k('hit').click(); await k('round+').click(); await k('kick6').click(); assert.ok((await whole('drums.then'))[1].kick.includes(6)); assert.ok(!(await whole('drums.kick')).includes(6)); await k('round-').click(); assert.equal((await whole('drums.then')).length, 1); await k('never').click();
   await k('bar1').click(); await k('quality').selectOption('m7'); await k('then').selectOption('5'); const rich = (await whole('harmony.verse'))[0][1]; assert.equal(rich.as, 'm7'); assert.equal(rich.then.chord ?? rich.then, 5); await k('quality').selectOption(''); await k('then').selectOption('');
-  assert.equal((await whole('harmony.verse'))[0][1], 1); const bars = async () => Math.ceil(Math.max(...(await whole('bass.line'))[0].map(n => n[0] + n[2])) / 16); assert.equal(await bars(), 2); await k('basslong').selectOption('4'); assert.equal(await bars(), 4); await k('basslong').selectOption('1'); assert.equal(await bars(), 1);
+  assert.equal((await whole('harmony.verse'))[0][1], 1); await k('basswrite').click(); assert.equal(await whole('bassline'), undefined); const bars = async () => Math.ceil(Math.max(...(await whole('bass.line')).map(n => n[0] + n[2])) / 16); await k('basslong').selectOption('2'); assert.equal(await bars(), 2); await k('basslong').selectOption('4'); assert.equal(await bars(), 4); await k('basslong').selectOption('1'); assert.equal(await bars(), 1);
   ok('a groove and a line over more bars, a chord with a quality and a second one in its bar');
 
   await k('en3').press('ArrowUp'); assert.equal((await whole('form.energy')).length, 8); await k('fix').click(); await rest(); await k('len0').selectOption('4'); assert.equal((await whole('form.sections'))[0].bars, 4);
   ok('energy and sections');
 
-  const line = page.locator('.gp-lines.bass'); await line.evaluate(x => x.scrollIntoView({ block: 'center' })); const b = await line.boundingBox(); await page.mouse.move(b.x + b.width * 0.5 / 16, b.y + b.height * 3.5 / 8); await page.mouse.down(); await page.mouse.move(b.x + b.width * 1.5 / 16, b.y + b.height * 3.5 / 8); await page.mouse.up();
-  assert.deepEqual((await whole('bass.line'))[0][0], [0, 5, 2]); await line.focus(); await line.press('ArrowUp'); await line.press('Shift+ArrowRight'); await line.press('Space'); assert.ok((await whole('bass.line'))[0].some(n => n[1] === 6));
+  const line = page.locator('.gp-lines.bass'); await line.evaluate(x => x.scrollIntoView({ block: 'center' })); const b = await line.boundingBox(), rows = await line.evaluate(x => x.viewBox.baseVal.height / 9), at5 = Math.max(8, ...(await whole('bass.line')).map(n => n[1])) - 5 + 0.5; await page.mouse.move(b.x + b.width * 0.5 / 16, b.y + b.height * at5 / rows); await page.mouse.down(); await page.mouse.move(b.x + b.width * 1.5 / 16, b.y + b.height * at5 / rows); await page.mouse.up();
+  assert.deepEqual((await whole('bass.line'))[0], [0, 5, 2]); await line.focus(); await line.press('ArrowUp'); await line.press('Shift+ArrowRight'); await line.press('Space'); assert.ok((await whole('bass.line')).some(n => n[1] === 6));
   await k('bassSub bass').click(); await k('find').fill('acid'); await k('pickAcid bass').click(); assert.equal(await whole('bass.sound'), 'Acid bass'); await k('bass+').click(); await k('pickFM bass').click(); assert.deepEqual(await whole('bass.sound'), { 'Acid bass': 1, 'FM bass': 1 });
   ok('a line drawn, a sound picked, and a second one for some songs');
 
@@ -42,7 +42,9 @@ try {
   await k('tune3').click(); await page.waitForFunction(() => window.S88GenrePage.now.song !== window.__song); assert.notDeepEqual(await T(), lead); assert.equal(await now(() => JSON.stringify(window.S88GenrePage.now.song.tracks[0].patterns)), drums);
   await k('leaps').fill('70'); assert.equal(await whole('melody.leaps'), 70); await k('by line').click(); assert.ok((await whole('melody.by')).line); await k('r0-1').click(); assert.ok((await whole('melody.rhythms'))[0].includes(1)); await k('tunestyle').selectOption('acid'); assert.deepEqual(await whole('melody'), { style: 'acid' });
   await k('leadwrite').click(); assert.ok((await whole('lead.line')).length); assert.equal(await whole('melody'), undefined); await k('maketunes').click(); assert.equal(await whole('melody.style'), 'song');
-  ok('the melody engine: another tune under the same song, its parameters, and a written line in its place');
+  const drummed = () => now(() => JSON.stringify(window.S88GenrePage.now.song.tracks[0].patterns)); await rest(); const beatWas = await drummed(); await k('part beat').click(); await now(() => { window.__song = window.S88GenrePage.now.song; }); await k('tune2').click(); await page.waitForFunction(() => window.S88GenrePage.now.song !== window.__song); assert.notEqual(await drummed(), beatWas); await k('kicks').fill('80'); assert.equal(await whole('beat.kicks'), 80);
+  await k('part bassline').click(); await k('maketunes').click(); assert.equal(await whole('bassline.style'), 'song'); assert.equal((await whole('bass')).line, undefined); await k('chordspart').click(); await k('by pads').click(); assert.ok((await whole('comping.by')).pads);
+  ok('the generators: another tune, or beat, under the same song, their parameters, and a written line in place of one');
 
   await page.waitForFunction(() => window.S88GenrePage.now.on && window.S88GenrePage.now.player.peak() > 0.01, null, { timeout: 60000 });
   await k('snare3').click(); // (with NEVER on: a tap marks it)

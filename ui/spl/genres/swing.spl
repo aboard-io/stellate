@@ -21,14 +21,10 @@ let genre = {
     hat: [0, 4, 6, 8, 12, 14],
     reverb: 25,
   },
-  bass: {
-    line: [[0, 1, 4], [4, 3, 4], [8, 5, 4], [12, 6, 4], [16, 8, 4], [20, 6, 4], [24, 5, 4], [28, 3, 4]],
-    level: 14, reverb: 0, effect: {type: "warm", amount: 25, mix: 50},
-  },
+  bass: {level: 14, reverb: 0, effect: {type: "warm", amount: 25, mix: 50}},
   chords: {
-    sound: {"Grand piano, sampled": 3, "Jazz guitar, sampled": 3}, player: "PIANO",
-    line: [[[0, 3, 1], [4, 3, 1], [8, 3, 1], [12, 3, 1]], [[0, 3, 3], [5, 3, 1], [10, 3, 3]]],
-    level: -10, pan: -12, reverb: 30,
+    sound: {"Grand piano, sampled": 3, "Jazz guitar, sampled": 3}, player: "PIANO", level: -10,
+    pan: -12, reverb: 30,
   },
   lead: {
     sound: "Brass section, sampled", player: "HORNS", phrases: "vary", in_thirds: true,

@@ -19,18 +19,15 @@ let genre = {
     then: [{kick: [0, 3, 8, 10, 11]}],
     level: -2, reverb: 9,
   },
-  bass: {
-    sound: "Boom sub bass", player: "UPRIGHT",
-    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 4, 1], [11, 4, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 6, 1], [27, 5, 1], [30, 3, 1]],
-    level: 19,
-  },
+  beat: {style: "trap"},
+  bass: {sound: "Boom sub bass", player: "UPRIGHT", level: 19},
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[0, 3, 1], [10, 3, 1], [14, 3, 2]],
-    level: -14, pan: -6, reverb: 22,
+    sound: "String section, sampled", player: "STRINGS", level: -14, pan: -6, reverb: 22,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", level: -15, pan: 19, reverb: 29,
   },
+  bassline: {style: "808"},
   melody: {style: "rap hook", by: {riff: 3, recite: 1}, triplets: 26, repeats: 44},
+  flow: {style: "laid back"},
 }

@@ -17,21 +17,20 @@ let genre = {
     then: [{snare: [2, 4, 6, 10, 12, 14]}],
     kit: "World kit, sampled", level: -6, reverb: 21,
   },
+  beat: {style: "hand drums"},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[2, 1, 8], [10, 5, 6]],
-    level: 20, reverb: 24,
+    sound: "Upright bass, sampled", player: "UPRIGHT", level: 20, reverb: 24,
   },
   chords: {
-    sound: "Brass section, sampled", player: "HORNS",
-    line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
-    plays: "line", level: 1, dark: 1, pan: -7, chorus: 20, echo: 10, reverb: 33,
-    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+    sound: "Brass section, sampled", player: "HORNS", plays: "line", level: 1, dark: 1, pan: -7,
+    chorus: 20, echo: 10, reverb: 33, moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "MAQAM", level: -11,
     dark: 2, pan: 14, echo: 15, reverb: 36,
   },
+  bassline: {style: "arab pop"},
+  comping: {style: "arab strings"},
   melody: {
     style: "arab pop", by: {answer: 3, riff: 2}, triplets: 10, range: [-2, 6], repeats: 34,
   },

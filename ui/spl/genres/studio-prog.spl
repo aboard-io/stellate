@@ -17,19 +17,16 @@ let genre = {
     then: none,
     reverb: 16,
   },
-  bass: {
-    line: [[0, 1, 6], [6, 5, 2], [8, 8, 4], [12, 7, 2], [14, 5, 2], [16, 1, 6], [22, 5, 2], [24, 6, 4], [28, 5, 2], [30, 3, 2]],
-    level: 6,
-  },
+  bass: {level: 6},
   chords: {
-    sound: "String machine", player: "PAD",
-    line: [[0, 1, 1], [4, 1, 1], [6, 1, 1], [12, 5, 1]],
-    level: -14, pan: -24, reverb: 25, grows: none,
+    sound: "String machine", player: "PAD", level: -14, pan: -24, reverb: 25, grows: none,
   },
   lead: {
     sound: "Soprano quartet, sung", player: "CHOIR", level: -24, pan: 9, reverb: 34,
     grows: {type: "HALL 16", low: 4, high: 12},
   },
+  bassline: {style: "melodic pop"},
+  comping: {style: "piano ballad"},
   melody: {
     style: "rock song", by: {song: 3, tones: 1}, notes: [3, 6], held: 95, rests: 44, leaps: 28,
     chorus: {higher: 2, simpler: 2},

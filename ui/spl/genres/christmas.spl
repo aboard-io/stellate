@@ -14,14 +14,8 @@ let genre = {
     rim: [2, 6, 10, 14],
     kit: "Room kit, sampled", level: 1, reverb: 11,
   },
-  bass: {
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1]],
-    level: 20, reverb: 9,
-  },
-  chords: {
-    line: [[2, 3, 1], [6, 2, 1], [10, 2, 1]],
-    level: -13, pan: -15, reverb: 20,
-  },
+  bass: {level: 20, reverb: 9},
+  chords: {level: -13, pan: -15, reverb: 20},
   lead: {pan: 9, reverb: 21},
   melody: {
     offbeat: 20, leaps: 38, repeats: 24, chromatic: 10, phrases: {aaba: 3, abab: 1},

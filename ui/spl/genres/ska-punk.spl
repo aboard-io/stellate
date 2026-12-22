@@ -21,16 +21,13 @@ let genre = {
     kit: "Power kit, sampled", level: 4, dark: 1, reverb: 4,
     effect: {type: "hard", amount: 55, mix: 70},
   },
+  beat: {style: "hard and simple"},
   bass: {
-    sound: "Picked bass, sampled",
-    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 6, 1], [8, 8, 1], [10, 6, 1], [12, 5, 1], [14, 3, 1], [16, 1, 1], [18, 3, 1], [20, 5, 1], [22, 6, 1], [24, 5, 1], [26, 3, 1], [28, 2, 1], [30, 1, 1]],
-    level: 14, effect: {type: "fuzz", amount: 60, mix: 70},
+    sound: "Picked bass, sampled", level: 14, effect: {type: "fuzz", amount: 60, mix: 70},
   },
   chords: {
-    sound: "Driven guitar, sampled", player: "PAD",
-    line: [[2, 1, 1], [6, 6, 1], [10, 6, 1], [14, 1, 1]],
-    amp: none, level: -6, dark: 0, pan: -7, echo: 0, reverb: 10,
-    effect: {type: "hard", amount: 75, mix: 100},
+    sound: "Driven guitar, sampled", player: "PAD", amp: none, level: -6, dark: 0, pan: -7,
+    echo: 0, reverb: 10, effect: {type: "hard", amount: 75, mix: 100},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", in_thirds: false, sings: "PUNK", level: -12,

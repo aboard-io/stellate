@@ -15,16 +15,10 @@ let genre = {
     rim: [],
     level: 2, dark: 1, reverb: 0, effect: {type: "hard", amount: 55, mix: 70},
   },
-  bass: {
-    player: "BASS",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1]],
-    level: 7, effect: {type: "fuzz", amount: 60, mix: 70},
-  },
+  bass: {player: "BASS", level: 7, effect: {type: "fuzz", amount: 60, mix: 70}},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR",
-    line: [[0, 1, 2], [2, 1, 2], [4, 1, 2], [6, 1, 2], [8, 1, 2], [10, 1, 2], [12, 1, 2], [14, 1, 2]],
-    amp: "fuzz", level: 1, pan: -15, chorus: 0, reverb: 15,
-    effect: {type: "hard", amount: 75, mix: 100}, grows: none,
+    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 1, pan: -15, chorus: 0,
+    reverb: 15, effect: {type: "hard", amount: 75, mix: 100}, grows: none,
   },
   lead: {
     level: -15, dark: 1, pan: 12, reverb: 20, effect: {type: "warm", amount: 50, mix: 60},

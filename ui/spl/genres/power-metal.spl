@@ -10,18 +10,15 @@ let genre = {
     kick: [0, 2, 3, 6, 8, 10, 11, 14],
     level: 3,
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [3, 4, 1], [5, 1, 1], [6, 1, 1], [8, 1, 1], [9, 4, 1], [13, 1, 1], [14, 6, 1]],
-    level: 13, reverb: 0,
-  },
+  bass: {level: 13, reverb: 0},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR",
-    line: [[0, 1, 1], [8, 5, 1], [12, 1, 1]],
-    amp: "fuzz", level: 15, pan: -4, reverb: 16, grows: none,
+    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 15, pan: -4,
+    reverb: 16, grows: none,
   },
   lead: {
     in_thirds: false, level: -16, pan: 4, grows: {type: "HALL 16", low: 4, high: 12},
   },
+  comping: {style: "fast riff"},
   melody: {
     style: "metal song", by: {song: 3, sequence: 1}, notes: [4, 9], range: [1, 12], leaps: 40,
     figures: [[1, 1, 1], [-1, -1, -1]],

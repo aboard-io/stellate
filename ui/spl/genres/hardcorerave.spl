@@ -20,16 +20,13 @@ let genre = {
     then: [{kick: [0, 2, 10], snare: [4, 7, 12, 15]}, {kick: [0, 6, 10]}, {kick: [0, 3, 8], snare: [4, 6, 9, 12, 13, 14]}],
     level: 11, dark: 1, reverb: 4,
   },
-  bass: {
-    sound: "Acid bass", player: "ACID",
-    line: [[0, 1, 1], [1, 1, 1], [7, 1, 1], [9, 1, 1], [10, 1, 1], [13, 1, 1]],
-    slides: true, reverb: 2,
-  },
+  bass: {sound: "Acid bass", player: "ACID", slides: true, reverb: 2},
   chords: {
-    sound: "Rave chord stab", player: "RAVE STAB",
-    line: [[2, 5, 1], [10, 1, 1], [13, 1, 1]],
-    level: -4, pan: -17, echo: 38, reverb: 22, grows: {type: "HALL 16", low: 8, high: 22},
+    sound: "Rave chord stab", player: "RAVE STAB", level: -4, pan: -17, echo: 38, reverb: 22,
+    grows: {type: "HALL 16", low: 8, high: 22},
   },
   lead: {sound: "Sync lead", pan: 4, echo: 35, reverb: 39, grows: none},
+  bassline: {style: "rolling"},
+  comping: {style: "rave stab"},
   melody: {style: "rave stab"},
 }

@@ -22,13 +22,11 @@ let genre = {
     plays: true, with_bass: true, kit: "Room kit, sampled", level: 1, reverb: 15,
     effect: {type: "hard", amount: 50, mix: 70},
   },
+  beat: {style: "drummer"},
   bass: {
-    player: "BASS",
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 6, 1], [28, 5, 1], [30, 3, 1]],
-    level: 6, reverb: 0, effect: {type: "fuzz", amount: 55, mix: 60},
+    player: "BASS", level: 6, reverb: 0, effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    line: [[2, 5, 1], [6, 1, 1], [14, 6, 1]],
     level: -20, pan: 9, reverb: 13, grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {

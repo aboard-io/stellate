@@ -16,19 +16,16 @@ let genre = {
     then: [{kick: [0, 4, 8], clap: [0, 8], rim: [0, 2, 3, 5, 7, 8, 10, 11, 13, 14]}],
     level: -3, dark: 1, reverb: 20,
   },
-  bass: {
-    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
-    level: 12, reverb: 0,
-  },
+  bass: {level: 12, reverb: 0},
   chords: {
-    sound: "Violin, sampled", player: "SOLO VIOLIN",
-    line: [[2, 1, 2], [4, 2, 2], [6, 3, 2], [8, 5, 4], [12, 4, 2], [14, 3, 2]],
-    level: 28, dark: 1, pan: 6, chorus: 0, reverb: 15,
+    sound: "Violin, sampled", player: "SOLO VIOLIN", level: 28, dark: 1, pan: 6, chorus: 0,
+    reverb: 15,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", level: -14, dark: 1, pan: 7,
     reverb: 32, moves: {shape: "vibrato", depth: 1},
   },
+  bassline: {style: "drone and pulse"},
   melody: {style: "kriti"},
   style: {glue: 4},
 }

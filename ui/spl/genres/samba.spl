@@ -21,21 +21,20 @@ let genre = {
     level: 0, dark: 0, reverb: 20,
   },
   bass: {
-    sound: "Finger bass, sampled", player: "BASS",
-    line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2], [16, 1, 2], [20, 5, 2], [24, 8, 2], [28, 5, 2], [30, 3, 1]],
-    level: 22, reverb: 0, effect: {type: "warm", amount: 30, mix: 50},
+    sound: "Finger bass, sampled", player: "BASS", level: 22, reverb: 0,
+    effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {
-    sound: {"Ukulele, model": 4, "Ringing nylon guitar": 3},
-    line: [[2, 3, 1], [5, 3, 1], [7, 3, 1], [10, 3, 1], [13, 3, 1], [15, 3, 1]],
-    amp: "nylon", level: 28, dark: 0, pan: -14, echo: 10, reverb: 30,
-    effect: {type: "chorus", amount: 40, mix: 60},
+    sound: {"Ukulele, model": 4, "Ringing nylon guitar": 3}, amp: "nylon", level: 28, dark: 0,
+    pan: -14, echo: 10, reverb: 30, effect: {type: "chorus", amount: 40, mix: 60},
   },
   lead: {
     sound: {"Lead singer, sung": 5, "Flute, sampled": 2, "Trombone, sampled": 1},
     in_thirds: false, level: -26, dark: 0, pan: 12, reverb: 35,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "BBD", low: 8, high: 24},
   },
+  bassline: {style: "samba"},
+  comping: {style: "samba"},
   melody: {style: "samba"},
   style: {glue: 3},
 }

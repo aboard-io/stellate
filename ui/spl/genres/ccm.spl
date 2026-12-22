@@ -15,15 +15,12 @@ let genre = {
     open_hat: [14],
     level: 2, reverb: 24, effect: {type: "warm", amount: 40, mix: 80},
   },
+  beat: {style: "soul"},
   bass: {
-    sound: "Ladder bass",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 5, 1], [30, 5, 1]],
-    level: 8, effect: {type: "warm", amount: 40, mix: 90},
+    sound: "Ladder bass", level: 8, effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {
-    player: "PIANO",
-    line: [[0, 3, 8], [8, 5, 8]],
-    level: -9, pan: -4, chorus: 30, echo: 30, reverb: 35,
+    player: "PIANO", level: -9, pan: -4, chorus: 30, echo: 30, reverb: 35,
     effect: {type: "chorus", amount: 60, mix: 100}, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
@@ -31,6 +28,8 @@ let genre = {
     echo: 40, reverb: 44, effect: {type: "warm", amount: 40, mix: 70},
     moves: {shape: "vibrato", depth: 1},
   },
+  bassline: {style: "pop bass"},
+  comping: {style: "pop piano"},
   melody: {
     style: "pop hook", offbeat: 34, held: 86, shape: {arch: 2, late: 2}, repeats: 24,
     chorus: "higher",

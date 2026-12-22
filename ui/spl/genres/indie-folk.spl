@@ -18,20 +18,17 @@ let genre = {
     rim: [],
     level: -5, dark: 1, reverb: 21, effect: none,
   },
+  beat: {style: "dance"},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 8], [8, 5, 8], [16, 1, 8], [24, 3, 4], [28, 5, 4]],
-    level: 11, reverb: 0, effect: none,
+    sound: "Upright bass, sampled", player: "UPRIGHT", level: 11, reverb: 0, effect: none,
   },
-  chords: {
-    player: "PAD",
-    line: [[2, 1, 1], [10, 1, 1], [14, 5, 1]],
-    level: -5, dark: 1, chorus: 0, reverb: 14,
-  },
+  chords: {player: "PAD", level: -5, dark: 1, chorus: 0, reverb: 14},
   lead: {
     in_thirds: true, level: -10, dark: 1, reverb: 31, effect: none,
     moves: {shape: "vibrato", depth: 1},
   },
+  bassline: {style: "ballad"},
+  comping: {style: "fingerpicked"},
   melody: {
     style: "quiet song", held: 86, rests: 28, range: [-4, 7], leaps: 30,
     chorus: {higher: 3, simpler: 1},

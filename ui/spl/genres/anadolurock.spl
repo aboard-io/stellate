@@ -17,21 +17,18 @@ let genre = {
     with_bass: true, kit: "Standard kit, sampled", level: 0, reverb: 14,
     effect: {type: "hard", amount: 45, mix: 60},
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 4, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 4, 1], [26, 3, 1], [28, 2, 1], [30, 1, 1]],
-    level: 20, effect: {type: "fuzz", amount: 55, mix: 60},
-  },
+  bass: {level: 20, effect: {type: "fuzz", amount: 55, mix: 60}},
   chords: {
-    sound: "Jazz organ, synth", player: "ORGAN",
-    line: [[0, 1, 3], [4, 1, 3], [8, 1, 2], [11, 1, 2], [14, 1, 1]],
-    amp: none, level: -5, pan: -13, chorus: 40, reverb: 22,
-    effect: {type: "warm", amount: 75, mix: 100},
+    sound: "Jazz organ, synth", player: "ORGAN", amp: none, level: -5, pan: -13, chorus: 40,
+    reverb: 22, effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
     level: -6, pan: 3, echo: 35, reverb: 34, effect: {type: "fuzz", amount: 80, mix: 100},
     moves: {shape: "vibrato", depth: 1}, grows: none,
   },
+  bassline: {style: "rock riff"},
+  comping: {style: "rock and roll guitar"},
   melody: {
     style: "brass dance", by: {riff: 3, song: 2}, notes: [5, 10], held: 72, rests: 22,
     range: [-2, 7],

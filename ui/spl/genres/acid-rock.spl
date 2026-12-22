@@ -19,15 +19,11 @@ let genre = {
     then: [{kick: [0, 3, 8, 10, 14]}],
     level: 2, reverb: 15,
   },
-  bass: {
-    line: [[0, 1, 1], [3, 1, 1], [5, 5, 1], [8, 8, 1], [11, 7, 1], [13, 5, 1], [16, 1, 1], [19, 1, 1], [21, 5, 1], [24, 4, 1], [27, 3, 1], [29, 1, 1]],
-    level: 32, reverb: 2,
-  },
-  chords: {
-    line: [[6, 1, 1], [10, 5, 1], [14, 4, 1]],
-    level: 17, pan: -11, reverb: 30,
-  },
+  bass: {level: 32, reverb: 2},
+  chords: {level: 17, pan: -11, reverb: 30},
   lead: {level: -8, pan: 19, reverb: 39},
+  bassline: {style: "rock riff"},
+  comping: {style: "heavy riff"},
   melody: {
     style: "rock riff", by: {riff: 2, line: 2}, notes: [5, 11], triplets: 18, range: [-3, 9],
   },

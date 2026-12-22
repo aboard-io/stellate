@@ -12,11 +12,8 @@ let genre = {
     rubato: none, pauses: none, slows: 20, echoes: 40, contrast: 30,
   },
   drums: {reverb: 16},
-  bass: {
-    line: [[0, 1, 1], [3, 5, 1], [10, 5, 1], [13, 3, 3]],
-    level: 11, reverb: 19,
-  },
-  chords: {line: [[0, 1, 1]], level: 6, pan: -5, reverb: 32},
+  bass: {level: 11, reverb: 19},
+  chords: {level: 6, pan: -5, reverb: 32},
   lead: {
     sound: "Layered grand, sampled", player: "CONCERT GRAND", sings: "ART SONG", level: -15,
     pan: 2, echo: 0, reverb: 42, moves: none,

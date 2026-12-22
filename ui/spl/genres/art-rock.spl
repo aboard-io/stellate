@@ -15,15 +15,13 @@ let genre = {
     then: [{kick: [0, 3, 10]}],
     level: -5, echo: 60, reverb: 51,
   },
+  beat: {style: "rock"},
   bass: {
-    sound: "Picked bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 1, 1], [14, 7, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 6, 1], [28, 5, 1]],
-    level: 32, reverb: 28, effect: {type: "chorus", amount: 60, mix: 100},
+    sound: "Picked bass, sampled", player: "UPRIGHT", level: 32, reverb: 28,
+    effect: {type: "chorus", amount: 60, mix: 100},
   },
   chords: {
-    sound: "Soft saw pad", player: "PAD",
-    line: [[8, 3, 1]],
-    level: -18, pan: -6, chorus: 40, echo: 30, reverb: 54,
+    sound: "Soft saw pad", player: "PAD", level: -18, pan: -6, chorus: 40, echo: 30, reverb: 54,
     effect: {type: "flanger", amount: 30, mix: 80},
     moves: {shape: "wobble", depth: 25, every: "4 bars"},
   },
@@ -32,6 +30,8 @@ let genre = {
     dark: 2, pan: 11, echo: 75, reverb: 60, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TANK", low: 10, high: 26},
   },
+  bassline: {style: "rock riff"},
+  comping: {style: "jangle"},
   melody: {
     style: "prog theme", by: {song: 3, riff: 1}, notes: [3, 8], rests: 22, chromatic: 16,
     phrases: {abac: 2, aabc: 1},

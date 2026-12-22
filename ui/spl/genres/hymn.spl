@@ -10,20 +10,18 @@ let genre = {
   dials: {thirds: 0, broken: 0, pauses: 35, slows: 30, swells: 20, touch: 62},
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 16},
   bass: {
-    sound: "Bass choir, sung", player: "BASS SINGERS",
-    line: [[0, 1, 1], [8, 1, 1]],
-    level: -12, reverb: 28,
+    sound: "Bass choir, sung", player: "BASS SINGERS", level: -12, reverb: 28,
   },
   chords: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[0, 1, 1], [9, 1, 1]],
-    level: -29, pan: -26, reverb: 43,
+    sound: "Soprano quartet, sung", player: "CHOIR", level: -29, pan: -26, reverb: 43,
   },
   lead: {
     sound: "Soprano quartet, sung", player: "CHOIR", phrases: "hold", sings: "CHORAL",
     level: -22, pan: 17, reverb: 40, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "hymn"},
+  comping: {style: "inner voices"},
   melody: {style: "hymn"},
   style: {sound: "choral", mix: "CHORAL", glue: 3},
 }

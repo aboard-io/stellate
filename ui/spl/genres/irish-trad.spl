@@ -17,22 +17,18 @@ let genre = {
     then: [{kick: [{at: 0, hard: true}, 3, 8, 10]}],
     level: -3, reverb: 27,
   },
-  bass: {
-    player: "GONG",
-    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4], [16, 1, 4], [20, 5, 4], [24, 7, 4], [28, 5, 4]],
-    level: -3, reverb: 18,
-  },
+  bass: {player: "GONG", level: -3, reverb: 18},
   chords: {
-    sound: "Harp, sampled", player: "HARP",
-    line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2]],
-    plays: "line", level: 28, pan: -6, chorus: 20, echo: 10, reverb: 36,
-    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+    sound: "Harp, sampled", player: "HARP", plays: "line", level: 28, pan: -6, chorus: 20,
+    echo: 10, reverb: 36, moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
     sound: {"Fiddle, sampled": 4, "Tin whistle, sampled": 3, "Flute, sampled": 2},
     player: "FIDDLE", level: -11, dark: 2, pan: 0, echo: 15, reverb: 36, moves: none,
     grows: none,
   },
+  bassline: {style: "drone and pulse"},
+  comping: {style: "strum"},
   melody: {style: "reel"},
   style: {glue: 2},
 }

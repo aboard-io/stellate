@@ -14,11 +14,9 @@ let genre = {
     then: [{kick: [0, 4, 8, 12], rim: [2, 5, 6, 9, 10, 13]}, {kick: [0], rim: [2, 4, 6, 8, 10, 12, 14]}, {kick: [6, 8, 12, 14], rim: [0, 2, 4, 9, 11, 13]}],
     plays: true, level: 1, reverb: 12,
   },
-  bass: {line: [[0, 1, 4], [4, 5, 4], [8, 6, 4], [12, 4, 4]], reverb: 29},
+  bass: {reverb: 29},
   chords: {
-    sound: "Violin, sampled", player: "SOLO VIOLIN",
-    line: [[0, 3, 4], [4, 3, 4], [8, 3, 4], [12, 3, 4]],
-    level: 24, pan: -19, reverb: 38,
+    sound: "Violin, sampled", player: "SOLO VIOLIN", level: 24, pan: -19, reverb: 38,
   },
   lead: {sings: "RAGA", level: -7, pan: 24, reverb: 47},
   melody: {style: "raga", notes: [3, 9], triplets: 14, rests: 38},

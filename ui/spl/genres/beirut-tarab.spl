@@ -16,11 +16,9 @@ let genre = {
     then: none,
     reverb: 23,
   },
-  bass: {line: [[0, 1, 8], [8, 5, 8]], level: 20},
+  bass: {level: 20},
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
-    level: -10, pan: -21, reverb: 36,
+    sound: "String section, sampled", player: "STRINGS", level: -10, pan: -21, reverb: 36,
   },
   lead: {phrases: "long", pan: 2, reverb: 34},
   melody: {

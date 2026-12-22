@@ -15,21 +15,18 @@ let genre = {
     rim: [4, 12],
     kit: "Room kit, sampled", level: 7, dark: 1, reverb: 21,
   },
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1]],
-    level: 9,
-  },
+  beat: {style: "dance"},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 9},
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR",
-    line: [[6, 1, 1], [10, 3, 1], [14, 5, 1]],
-    level: 25, dark: 1, pan: -10, reverb: 8,
+    sound: "Steel guitar, sampled", player: "GUITAR", level: 25, dark: 1, pan: -10, reverb: 8,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "COUNTRY", level: -15,
     dark: 1, pan: -2, echo: 15, reverb: 30, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "two beat"},
+  comping: {style: "boom chick"},
   melody: {
     style: "folk song", notes: [6, 9], offbeat: 24, repeats: 34, phrases: {aaab: 2, abab: 1},
     chorus: "new",

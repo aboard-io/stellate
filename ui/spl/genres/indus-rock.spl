@@ -17,21 +17,19 @@ let genre = {
     with_bass: true, kit: "Electronic kit, sampled", level: 3, dark: 0, reverb: 17,
     effect: {type: "hard", amount: 45, mix: 60},
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 1, 1], [26, 1, 1], [28, 2, 1], [30, 7, 1]],
-    level: 4, effect: {type: "fuzz", amount: 55, mix: 60},
-  },
+  beat: {style: "rock"},
+  bass: {level: 4, effect: {type: "fuzz", amount: 55, mix: 60}},
   chords: {
-    sound: "Ladder bass", player: "SYNTH",
-    line: [[5, 5, 1], [10, 1, 1], [13, 1, 1]],
-    amp: none, level: -3, pan: -16, chorus: 40, reverb: 20,
-    effect: {type: "warm", amount: 75, mix: 100},
+    sound: "Ladder bass", player: "SYNTH", amp: none, level: -3, pan: -16, chorus: 40,
+    reverb: 20, effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"},
   },
   lead: {
     sings: "GOTH", level: -3, dark: 0, pan: 24, echo: 35, reverb: 30,
     effect: {type: "fuzz", amount: 80, mix: 100}, moves: {shape: "vibrato", depth: 1},
   },
+  bassline: {style: "synth eighths"},
+  comping: {style: "cold synth"},
   melody: {
     style: "quiet song", by: {song: 2, riff: 2}, range: [-5, 6], chromatic: 18,
     chorus: {higher: 3, busier: 1},

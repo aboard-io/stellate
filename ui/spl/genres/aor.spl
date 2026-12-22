@@ -18,19 +18,16 @@ let genre = {
     tom: [3, 6, 8, 11, 14],
     level: 0, reverb: 16,
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 6, 1], [30, 7, 1]],
-    level: 29, effect: {type: "warm", amount: 35, mix: 60},
-  },
+  bass: {level: 29, effect: {type: "warm", amount: 35, mix: 60}},
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[0, 3, 4], [4, 5, 4], [8, 3, 4], [12, 4, 4]],
-    level: -20, pan: -13, chorus: 40, echo: 15, reverb: 26, effect: none,
-    moves: {shape: "tremolo", depth: 18, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
+    sound: "String section, sampled", player: "STRINGS", level: -20, pan: -13, chorus: 40,
+    echo: 15, reverb: 26, effect: none, moves: {shape: "tremolo", depth: 18, every: "1/8"},
+    grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
     phrases: "hold", sings: "ARENA", dark: 0, pan: -1, chorus: 20, reverb: 33,
   },
+  comping: {style: "big chords"},
   melody: {
     style: "anthem", notes: [4, 7], offbeat: 34, rests: 22, range: [-2, 11], leaps: 32,
     chorus: {higher: 4, new: 1},

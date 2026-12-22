@@ -19,15 +19,9 @@ let genre = {
     then: none,
     level: 11, dark: 1, reverb: 7,
   },
-  bass: {
-    sound: "Sub bass", player: "SUB BASS",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [24, 8, 1], [26, 1, 1], [28, 7, 1]],
-    slides: true,
-  },
+  bass: {sound: "Sub bass", player: "SUB BASS", slides: true},
   chords: {
-    sound: "Synth pluck", player: "SYNTH PLUCK",
-    line: [[11, 1, 1]],
-    level: -6, pan: -25, echo: 38, reverb: 19,
+    sound: "Synth pluck", player: "SYNTH PLUCK", level: -6, pan: -25, echo: 38, reverb: 19,
   },
   lead: {
     sound: "Acid bass", level: 9, pan: 18, echo: 35, reverb: 42,

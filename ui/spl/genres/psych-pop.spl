@@ -21,15 +21,12 @@ let genre = {
     effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled",
-    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 1, 1], [11, 1, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 8, 1], [27, 7, 1], [30, 5, 1]],
-    level: 26, reverb: 4, effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Finger bass, sampled", level: 26, reverb: 4,
+    effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Clean guitar, sampled",
-    line: [[2, 3, 1], [6, 5, 1], [10, 3, 1], [14, 1, 1]],
-    amp: "clean", level: 30, dark: 1, pan: -15, chorus: 30, echo: 10, reverb: 30,
-    effect: {type: "chorus", amount: 60, mix: 90},
+    sound: "Clean guitar, sampled", amp: "clean", level: 30, dark: 1, pan: -15, chorus: 30,
+    echo: 10, reverb: 30, effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
@@ -37,6 +34,7 @@ let genre = {
     reverb: 37, effect: none, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 6, high: 18},
   },
+  comping: {style: "eighth notes"},
   melody: {
     style: "pop hook", offbeat: 26, held: 88, shape: {falls: 3, arch: 1}, leaps: 38,
     chromatic: 12, phrases: {abac: 2, aaba: 1},

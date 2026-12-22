@@ -16,21 +16,19 @@ let genre = {
     rim: [2, 6, 10, 14],
     kit: "Hand drum kit, sampled", level: -3, dark: 1, reverb: 21,
   },
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[1, 5, 1], [2, 5, 1], [7, 4, 1], [9, 5, 1], [10, 1, 1], [11, 1, 2], [13, 1, 1]],
-    level: 12,
-  },
+  beat: {style: "hand drums"},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 12},
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR",
-    line: [[2, 3, 1], [6, 4, 1], [10, 1, 1], [14, 1, 1]],
-    amp: "clean", level: 25, dark: 1, pan: -13, reverb: 12,
+    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 25, dark: 1,
+    pan: -13, reverb: 12,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "ENKA", level: -14,
     dark: 1, pan: 8, echo: 15, reverb: 30, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "bhangra"},
+  comping: {style: "cumbia"},
   melody: {
     style: "enka", notes: [5, 9], offbeat: 34, triplets: 20, shape: {falls: 4, arch: 1},
     leaps: 22,

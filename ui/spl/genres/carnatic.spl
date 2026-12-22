@@ -12,10 +12,7 @@ let genre = {
     hat: [8, 12],
     reverb: 18,
   },
-  chords: {
-    line: [[8, 5, 1], [9, 6, 1], [10, 7, 1], [11, 8, 1], [12, 7, 1], [13, 6, 1], [14, 5, 2]],
-    pan: -13, reverb: 17,
-  },
+  chords: {pan: -13, reverb: 17},
   lead: {phrases: "vary", level: -15, pan: 5, reverb: 33},
   melody: {
     by: {unfold: 3, line: 1}, notes: [4, 13], rests: 30, phrases: {abcd: 2, "ab-c": 1},

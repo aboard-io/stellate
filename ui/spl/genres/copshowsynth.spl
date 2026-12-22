@@ -21,12 +21,8 @@ let genre = {
     then: [{kick: [0, 3, 7, 10]}],
     level: 14, dark: 1, reverb: 21, effect: {type: "warm", amount: 40, mix: 80},
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 7, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 7, 1], [30, 7, 1]],
-    reverb: 1, effect: {type: "warm", amount: 40, mix: 90},
-  },
+  bass: {reverb: 1, effect: {type: "warm", amount: 40, mix: 90}},
   chords: {
-    line: [[4, 3, 1], [8, 5, 1]],
     level: -15, pan: -13, echo: 23, reverb: 31, effect: {type: "chorus", amount: 60, mix: 100},
     moves: none, grows: {type: "BBD", low: 8, high: 24},
   },
@@ -34,6 +30,8 @@ let genre = {
     sound: "Poly synth", player: "SYNTH", sings: "OPERA SOPRANO", level: -5, dark: 0, pan: 14,
     chorus: 8, echo: 33, reverb: 32, effect: {type: "warm", amount: 40, mix: 70}, grows: none,
   },
+  bassline: {style: "synth eighths"},
+  comping: {style: "pads"},
   melody: {
     style: "neon lead", by: {riff: 2, song: 2}, notes: [4, 8], held: 72, repeats: 24,
   },

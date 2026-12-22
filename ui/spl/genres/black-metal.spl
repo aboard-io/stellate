@@ -15,18 +15,15 @@ let genre = {
     snare: [0, 2, 4, 6, 8, 10, 12, 14],
     level: 0, reverb: 3,
   },
-  bass: {
-    line: [[0, 1, 1], [6, 4, 1], [7, 8, 1], [9, 6, 1], [10, 4, 1], [12, 5, 1], [13, 4, 1]],
-    level: 13, reverb: 3,
-  },
+  bass: {level: 13, reverb: 3},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR",
-    line: [[8, 5, 1]],
-    plays: "chords", amp: "fuzz", level: 16, pan: -24, reverb: 17, grows: none,
+    sound: "Fuzz guitar, sampled", player: "GUITAR", plays: "chords", amp: "fuzz", level: 16,
+    pan: -24, reverb: 17, grows: none,
   },
   lead: {
     sings: "RASP", level: -15, pan: 20, reverb: 21, grows: {type: "HALL 16", low: 4, high: 12},
   },
+  comping: {style: "tremolo"},
   melody: {
     style: "guitar haze", by: {tones: 2, sequence: 2}, notes: [2, 6], range: [-1, 9],
     chromatic: 12,

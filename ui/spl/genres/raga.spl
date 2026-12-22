@@ -18,20 +18,18 @@ let genre = {
     then: [{tom: [1, 4, 8, 12], rim: [0, 6, 10, 14]}, {tom: [0, 3, 6, 9, 12, 14]}, {tom: [0, 5, 8, 11, 13], rim: [0, 4, 8, 12]}],
     kit: "Hand drum kit, sampled", level: -2, reverb: 25,
   },
-  bass: {
-    sound: "Tanpura, synth", player: "TANPURA",
-    line: [[0, 1, 16]],
-    level: 9, reverb: 40,
-  },
+  beat: {style: "hand drums"},
+  bass: {sound: "Tanpura, synth", player: "TANPURA", level: 9, reverb: 40},
   chords: {
-    sound: "Swelling string drone", player: "DRONE",
-    line: [[0, 5, 16]],
-    plays: "line", level: 11, pan: -14, chorus: 20, reverb: 45,
+    sound: "Swelling string drone", player: "DRONE", plays: "line", level: 11, pan: -14,
+    chorus: 20, reverb: 45,
   },
   lead: {
     sound: "Sitar, sampled", player: "SITAR", phrases: "long", sings: "RAGA", level: 18,
     dark: 2, pan: 12, echo: 15, reverb: 40, moves: {shape: "vibrato", depth: 2},
   },
+  bassline: {style: "drone"},
+  comping: {style: "plucked drone"},
   melody: {style: "raga"},
   style: {sound: "world", mix: "INDIAN", glue: 3},
 }

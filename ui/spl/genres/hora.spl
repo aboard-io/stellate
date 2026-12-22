@@ -15,11 +15,10 @@ let genre = {
   },
   bass: {level: 16, reverb: 20},
   chords: {
-    sound: "Accordion, sampled", player: "ACCORDION",
-    line: [[0, 1, 1], [2, -1, 1], [4, -2, 1], [6, -4, 1], [8, -5, 1], [10, -4, 1], [12, -2, 1], [14, -1, 1]],
-    level: 14, pan: -17, reverb: 37,
+    sound: "Accordion, sampled", player: "ACCORDION", level: 14, pan: -17, reverb: 37,
   },
   lead: {level: -15, pan: 17, reverb: 40},
+  comping: {style: "oompah"},
   melody: {
     style: "klezmer", notes: [6, 12], rests: 8, figures: [[1, -1, -1], [1, 1, -1]],
     phrases: {aabb: 3, abab: 2},

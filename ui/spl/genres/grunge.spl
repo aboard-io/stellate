@@ -16,21 +16,18 @@ let genre = {
     with_bass: true, kit: "Power kit, sampled", level: 3, reverb: 15,
     effect: {type: "hard", amount: 50, mix: 70},
   },
+  beat: {style: "rock"},
   bass: {
-    sound: "Picked bass, sampled",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 6, 1], [10, 6, 1], [12, 4, 1], [14, 4, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 6, 1], [26, 6, 1], [28, 5, 1], [30, 7, 1]],
-    level: 4, effect: {type: "fuzz", amount: 55, mix: 60},
+    sound: "Picked bass, sampled", level: 4, effect: {type: "fuzz", amount: 55, mix: 60},
   },
-  chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR",
-    line: [[0, 1, 3], [4, 1, 3], [8, 6, 2], [11, 6, 2], [13, 4, 2]],
-    amp: "fuzz", level: 13,
-  },
+  chords: {sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 13},
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "GRUNGE", level: -15, pan: 10,
     echo: 15, reverb: 25, effect: {type: "warm", amount: 40, mix: 60},
     grows: {type: "HALL 16", low: 4, high: 12},
   },
+  bassline: {style: "rock eighths"},
+  comping: {style: "heavy riff"},
   melody: {
     style: "rock song", held: 88, range: [-4, 8], shape: {falls: 3, dips: 1}, leaps: 28,
     chromatic: 10, chorus: {higher: 3, simpler: 2},

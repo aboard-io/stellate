@@ -23,15 +23,14 @@ let genre = {
     then: none,
     level: 1, reverb: 17, effect: {type: "warm", amount: 30, mix: 60},
   },
+  beat: {style: "drummer"},
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 6, 1], [11, 6, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 3, 1], [27, 4, 1], [30, 5, 1]],
-    level: 24, effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Finger bass, sampled", player: "UPRIGHT", level: 24,
+    effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Tine piano, FM", player: "TINES",
-    line: [[10, 1, 1], [14, 7, 1]],
-    level: 0, pan: -15, echo: 13, reverb: 27, effect: {type: "chorus", amount: 60, mix: 90},
+    sound: "Tine piano, FM", player: "TINES", level: 0, pan: -15, echo: 13, reverb: 27,
+    effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: none,
   },
   lead: {
@@ -39,6 +38,8 @@ let genre = {
     sings: "IDOL", level: -16, dark: 1, chorus: 30, reverb: 31, effect: none,
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  bassline: {style: "ballad"},
+  comping: {style: "smooth keys"},
   melody: {
     style: "ballad", notes: [5, 8], offbeat: 44, leaps: 26, chorus: "higher",
   },

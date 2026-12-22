@@ -17,15 +17,14 @@ let genre = {
     rim: [4, 10],
     kit: "Room kit, sampled", level: -5, reverb: 18,
   },
+  beat: {style: "hand drums"},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 4], [6, 5, 4]],
-    level: 23, effect: {type: "warm", amount: 30, mix: 50},
+    sound: "Upright bass, sampled", player: "UPRIGHT", level: 23,
+    effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {
-    sound: {"Accordion, sampled": 4, "Steel guitar, sampled": 2}, player: "VIOLIN",
-    line: [[0, 3, 2], [4, 3, 1], [6, 3, 2], [10, 3, 1]],
-    level: -4, pan: -19, reverb: 23, effect: {type: "chorus", amount: 40, mix: 60},
+    sound: {"Accordion, sampled": 4, "Steel guitar, sampled": 2}, player: "VIOLIN", level: -4,
+    pan: -19, reverb: 23, effect: {type: "chorus", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },
   lead: {
@@ -33,6 +32,8 @@ let genre = {
     sings: "FOLK", level: -12, dark: 2, pan: -4, echo: 10, reverb: 32,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "jig"},
+  comping: {style: "jig"},
   melody: {
     style: "jig", range: [-1, 7], shape: {falls: 4, wave: 1}, leaps: 18, repeats: 24,
     phrases: {aabb: 3, abab: 1},

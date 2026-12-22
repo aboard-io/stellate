@@ -13,14 +13,9 @@ let genre = {
     then: [{kick: [0, 3, 6, 9, 14], snare: [4, 10, 12, 13]}],
     level: 4, dark: 1, reverb: 9,
   },
-  bass: {
-    line: [[0, 1, 1], [4, 1, 1], [8, 1, 1], [10, 1, 1], [12, 2, 1], [16, 1, 1], [20, 1, 1], [24, 1, 1], [26, 1, 1], [28, 8, 1]],
-    reverb: 1,
-  },
+  bass: {reverb: 1},
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[5, 7, 1], [13, 5, 1]],
-    level: -8, reverb: 17,
+    sound: "String section, sampled", player: "STRINGS", level: -8, reverb: 17,
   },
   lead: {
     sound: "Sync lead", player: "SYNTH", level: -1, pan: 3, reverb: 39,

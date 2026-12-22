@@ -12,21 +12,18 @@ let genre = {
   },
   drums: {level: 0, echo: 0, reverb: 21},
   bass: {
-    sound: "Grand piano, sampled", player: "LEFT",
-    line: [[4, 6, 1], [5, 5, 1], [9, 1, 1], [11, 1, 2], [14, 1, 1]],
-    level: -15, reverb: 28, effect: none,
+    sound: "Grand piano, sampled", player: "LEFT", level: -15, reverb: 28, effect: none,
   },
   chords: {
-    sound: "Glass harmonica", player: "GLASS",
-    line: [[2, 2, 1], [6, 7, 1], [10, 2, 1], [14, 7, 1]],
-    level: 39, dark: 1, pan: 3, chorus: 0, echo: 15, reverb: 44, effect: none, moves: none,
-    grows: none,
+    sound: "Glass harmonica", player: "GLASS", level: 39, dark: 1, pan: 3, chorus: 0, echo: 15,
+    reverb: 44, effect: none, moves: none, grows: none,
   },
   lead: {
     sound: "Ring-mod bell", player: "RING BELL", phrases: "pairs", sings: "CROONER", level: -15,
     dark: 0, pan: -3, echo: 20, reverb: 40, moves: none,
     grows: {type: "HALL 16", low: 4, high: 14},
   },
+  comping: {style: "fragments"},
   melody: {style: "twelve notes", held: 34, leaps: 90},
   style: {mix: "SYNTH"},
 }

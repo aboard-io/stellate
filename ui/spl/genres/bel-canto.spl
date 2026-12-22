@@ -13,21 +13,18 @@ let genre = {
     trills: 30, turns: 30, runs: 25, broken: 35, rubato: 40, pauses: 20, slows: 30, swells: 25,
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 15},
-  bass: {
-    sound: "Low cello, sampled", player: "UPRIGHT",
-    line: [[0, 1, 3], [3, 6, 3], [10, 3, 2], [13, 2, 1], [14, 4, 1]],
-    level: 17, reverb: 21,
-  },
+  bass: {sound: "Low cello, sampled", player: "UPRIGHT", level: 17, reverb: 21},
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[0, 1, 1], [4, 1, 1], [12, 5, 1]],
-    plays: "line", level: -10, pan: -8, reverb: 32,
+    sound: "String section, sampled", player: "STRINGS", plays: "line", level: -10, pan: -8,
+    reverb: 32,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "OPERA SOPRANO",
     level: -22, pan: 9, echo: 10, reverb: 37, moves: {shape: "vibrato", depth: 2},
     grows: {type: "TANK", low: 6, high: 16},
   },
+  bassline: {style: "classical"},
+  comping: {style: "oompah"},
   melody: {style: "aria"},
   style: {sound: "opera", mix: "OPERA", glue: 3},
 }

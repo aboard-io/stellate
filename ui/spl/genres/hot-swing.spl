@@ -19,14 +19,10 @@ let genre = {
     tom: [0, 3, 4, 7, 8, 11, 12, 15],
     level: -14, reverb: 26,
   },
-  bass: {
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1]],
-    level: 16,
-  },
+  beat: {style: "brushes"},
+  bass: {level: 16},
   chords: {
-    sound: "Grand piano, sampled",
-    line: [[0, 3, 3], [6, 5, 1]],
-    level: -9, pan: -13, reverb: 23, grows: none,
+    sound: "Grand piano, sampled", level: -9, pan: -13, reverb: 23, grows: none,
   },
   lead: {
     sound: "Clarinet, sampled", player: "CLARINET", level: -7, pan: 6, reverb: 27,

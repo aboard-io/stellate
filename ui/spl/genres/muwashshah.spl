@@ -16,11 +16,9 @@ let genre = {
     rim: [6, 14],
     plays: true, level: 14, dark: 1, reverb: 23,
   },
-  bass: {line: [[0, 1, 10], [10, 5, 10]], level: 22, reverb: 20},
+  bass: {level: 22, reverb: 20},
   chords: {
-    sound: "Oud, sampled",
-    line: [[0, 1, 2], [2, 2, 2], [4, 3, 2], [6, 5, 4], [10, 4, 2], [12, 3, 2], [14, 2, 2], [16, 1, 4]],
-    level: 29, pan: -23, chorus: 20, echo: 10, reverb: 34,
+    sound: "Oud, sampled", level: 29, pan: -23, chorus: 20, echo: 10, reverb: 34,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {

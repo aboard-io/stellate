@@ -11,12 +11,11 @@ let genre = {
     swells: 50, accents: none, touch: 68,
   },
   drums: {kit: "Hand drum kit, sampled", reverb: 13},
-  bass: {line: [[0, 1, 1], [9, 1, 1]], level: 16, reverb: 22},
-  chords: {
-    line: [[0, 1, 1], [4, 1, 1], [12, 5, 1]],
-    level: -9, pan: -14, reverb: 32,
-  },
+  bass: {level: 16, reverb: 22},
+  chords: {level: -9, pan: -14, reverb: 32},
   lead: {sound: "Cello, sampled", player: "CELLO", pan: 22, reverb: 41},
+  bassline: {style: "romantic"},
+  comping: {style: "romantic chords"},
   melody: {style: "romantic"},
   style: {sound: "classical"},
 }

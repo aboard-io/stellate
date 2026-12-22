@@ -18,19 +18,17 @@ let genre = {
     then: none,
     kit: "Boom kit", level: 11, dark: 1, reverb: 16,
   },
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [2, 1, 1], [6, 1, 1], [12, 1, 1], [14, 2, 1], [16, 1, 1], [18, 1, 1], [22, 1, 1], [28, 8, 1], [30, 7, 1]],
-    level: 20, reverb: 3,
-  },
+  beat: {style: "trap"},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 20, reverb: 3},
   chords: {
-    sound: "Soft saw pad", player: "PAD",
-    line: [[0, 3, 1], [6, 3, 1], [14, 5, 1]],
-    level: -20, pan: 1, echo: 23, reverb: 42, grows: {type: "VINYL", low: 10, high: 26},
+    sound: "Soft saw pad", player: "PAD", level: -20, pan: 1, echo: 23, reverb: 42,
+    grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
     sound: "Lead singer, sung", sings: "WHISPERED", level: -22, pan: 13, reverb: 44,
   },
+  bassline: {style: "sub"},
+  comping: {style: "trap keys"},
   melody: {style: "suspense", by: {riff: 3, recite: 1}, notes: [3, 6], rests: 34},
   style: {mix: "HIP HOP"},
 }

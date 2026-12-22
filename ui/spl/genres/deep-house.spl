@@ -20,13 +20,9 @@ let genre = {
     then: [{rim: [3, 7, 10, 14], hat: [2, 6, 10, 13, 14]}],
     with_bass: true, level: 6, reverb: 15, effect: {type: "warm", amount: 35, mix: 70},
   },
-  bass: {
-    line: [[[0, 1, 2], [3, 1, 1], [7, 5, 1], [10, 7, 2], [14, 8, 1], [16, 1, 2], [19, 1, 1], [23, 5, 1], [26, 4, 2], [30, 3, 1]], [[2, 1, 2], [6, 1, 2], [10, 1, 2], [13, 5, 1]], [[0, 1, 6], [10, 5, 2], [14, 7, 2]]],
-    effect: {type: "warm", amount: 40, mix: 70},
-  },
+  bass: {effect: {type: "warm", amount: 40, mix: 70}},
   chords: {
     sound: {"Tine piano, FM": 5, "Tine piano, model": 3, "Chorus pad": 2}, player: "TINES",
-    line: [[[0, 3, 4], [6, 5, 2], [12, 3, 4]], [[3, 3, 3], [10, 3, 3]], [[0, 3, 3], [3, 3, 3], [11, 5, 3]]],
     level: -9, pan: -12, chorus: 30, echo: 25, reverb: 40, effect: none,
     moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
@@ -34,6 +30,8 @@ let genre = {
     sound: {Whisper: 3, "Lead singer, sung": 2, "Flute, sampled": 1}, player: "SINGER",
     phrases: "long", level: 2, pan: 10, chorus: 20, echo: 35, reverb: 45, effect: none,
   },
+  bassline: {style: "deep house"},
+  comping: {style: "deep chords"},
   melody: {by: {song: 2, riff: 2}, held: 84, rests: 52, leaps: 30, chromatic: 8},
   style: {glue: 4},
 }

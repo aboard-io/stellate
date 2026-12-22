@@ -15,20 +15,19 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", level: -3},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT BASS",
-    line: [[0, 1, 2], [8, 5, 1], [12, 1, 2], [20, 3, 1], [22, 2, 1]],
-    level: 10, reverb: 25,
+    sound: "Upright bass, sampled", player: "UPRIGHT BASS", level: 10, reverb: 25,
   },
   chords: {
-    sound: "Ringing nylon guitar", player: "NYLON GUITAR",
-    line: [[4, 3, 2], [8, 3, 2]],
-    amp: "nylon", level: 23, pan: -12, reverb: 30,
+    sound: "Ringing nylon guitar", player: "NYLON GUITAR", amp: "nylon", level: 23, pan: -12,
+    reverb: 30,
   },
   lead: {
     sound: "Brass section, sampled", player: "TRUMPETS", phrases: "pairs", in_thirds: true,
     sings: "LATIN", pan: 12, echo: 10, reverb: 35, moves: {shape: "vibrato", depth: 2},
     grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "waltz"},
+  comping: {style: "waltz"},
   melody: {style: "ranch song", notes: [3, 6], held: 86, shape: {arch: 2, late: 2}},
   style: {sound: "latin", mix: "MEXICAN", glue: 3},
 }

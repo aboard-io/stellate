@@ -16,12 +16,8 @@ let genre = {
     then: [{kick: [7, 10], hat: [0], rim: [2, 4, 9, 12]}],
     level: 0, dark: 1, reverb: 16,
   },
-  bass: {line: [[0, 1, 7], [7, 5, 7]], level: 14, reverb: 0},
-  chords: {
-    sound: "Harmonium, sampled",
-    line: [[7, 5, 3], [10, 4, 2], [12, 3, 2]],
-    level: 29, dark: 1, pan: 9, reverb: 11,
-  },
+  bass: {level: 14, reverb: 0},
+  chords: {sound: "Harmonium, sampled", level: 29, dark: 1, pan: 9, reverb: 11},
   lead: {level: -17, dark: 1, pan: 22, chorus: 0, echo: 15, reverb: 30},
   melody: {
     style: "tarab", notes: [3, 10], rests: 30, figures: [[1, -1, -1], [1, 1, -1, -1]],

@@ -15,20 +15,16 @@ let genre = {
     then: [{kick: [0, 4, 7, 10, 12]}],
     kit: "Standard kit, sampled", level: 0, reverb: 14,
   },
-  bass: {
-    player: "UPRIGHT",
-    line: [[0, 1, 1], [2, 1, 1], [4, 8, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 7, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 8, 1], [22, 1, 1], [24, 4, 1], [26, 4, 1], [28, 3, 1], [30, 2, 1]],
-    level: 13, chorus: 10,
-  },
+  bass: {player: "UPRIGHT", level: 13, chorus: 10},
   chords: {
-    sound: "Clean guitar, sampled",
-    line: [[0, 5, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 3, 1], [12, 4, 1], [14, 5, 1]],
-    amp: "clean", level: 23, dark: 1, pan: -22, chorus: 15, echo: 10, reverb: 31,
-    grows: {type: "TAPE", low: 5, high: 16},
+    sound: "Clean guitar, sampled", amp: "clean", level: 23, dark: 1, pan: -22, chorus: 15,
+    echo: 10, reverb: 31, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
     sings: "GOTH", level: -13, pan: 6, chorus: 5, echo: 20, reverb: 35, grows: none,
   },
+  bassline: {style: "post-punk"},
+  comping: {style: "post-punk guitar"},
   melody: {
     style: "cold song", by: {recite: 2, riff: 2}, offbeat: 34, rests: 40, leaps: 24,
   },

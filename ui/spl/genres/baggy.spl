@@ -15,16 +15,8 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14],
     level: 2, reverb: 8,
   },
-  bass: {
-    player: "UPRIGHT",
-    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [11, 5, 1], [13, 7, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 4, 1], [27, 3, 1], [29, 5, 1]],
-    walks: true, level: 13, reverb: 0,
-  },
-  chords: {
-    sound: "FM organ", player: "STRINGS",
-    line: [[2, 7, 1], [10, 7, 1], [14, 1, 1]],
-    level: 6, pan: 0, reverb: 32,
-  },
+  bass: {player: "UPRIGHT", level: 13, reverb: 0},
+  chords: {sound: "FM organ", player: "STRINGS", level: 6, pan: 0, reverb: 32},
   lead: {level: -8, pan: 22, reverb: 35},
   melody: {
     style: "quiet song", offbeat: 46, held: 80, rests: 26, leaps: 22,

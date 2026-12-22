@@ -20,14 +20,11 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
-    player: "UPRIGHT",
-    line: [[0, 1, 6], [6, 3, 2], [8, 5, 4], [12, 4, 2], [14, 3, 2], [16, 1, 6], [22, 3, 2], [24, 8, 4], [28, 7, 2], [30, 5, 2]],
-    level: 10, reverb: 2, effect: {type: "warm", amount: 55, mix: 90},
+    player: "UPRIGHT", level: 10, reverb: 2, effect: {type: "warm", amount: 55, mix: 90},
   },
   chords: {
-    sound: "Combo organ, synth", player: "PAD",
-    line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]],
-    level: -3, pan: -19, echo: 43, reverb: 41, effect: {type: "phaser", amount: 50, mix: 90},
+    sound: "Combo organ, synth", player: "PAD", level: -3, pan: -19, echo: 43, reverb: 41,
+    effect: {type: "phaser", amount: 50, mix: 90},
     moves: {shape: "tremolo", depth: 40, every: "1/8"},
     grows: {type: "CLOUD", low: 10, high: 28},
   },
@@ -35,6 +32,7 @@ let genre = {
     sound: "Lead singer, sung", sings: "AIRY", level: -11, pan: 19, chorus: 0, echo: 60,
     reverb: 52, moves: {shape: "vibrato", depth: 1},
   },
+  comping: {style: "sampled chord"},
   melody: {
     style: "sampled loop", by: {riff: 2, tones: 1, song: 1}, held: 90, rests: 40,
   },

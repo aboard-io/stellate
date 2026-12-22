@@ -15,14 +15,9 @@ let genre = {
     then: none,
     level: 4,
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 3, 1], [30, 3, 1]],
-    level: 26, reverb: 4,
-  },
+  bass: {level: 26, reverb: 4},
   chords: {
-    sound: "Grand piano, sampled", player: "PIANO",
-    line: [[2, 1, 1], [6, 1, 1], [10, 4, 1], [14, 3, 1]],
-    level: -9, pan: -21, reverb: 30,
+    sound: "Grand piano, sampled", player: "PIANO", level: -9, pan: -21, reverb: 30,
   },
   lead: {level: -11, pan: 7},
   melody: {

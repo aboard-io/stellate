@@ -18,18 +18,14 @@ let genre = {
     level: 3, reverb: 8,
   },
   bass: {
-    player: "BASS",
-    line: [[0, 1, 1], [1, 1, 1], [2, 3, 1], [4, 1, 1], [6, 4, 1], [7, 1, 1], [8, 1, 1], [10, 5, 1], [12, 6, 1]],
-    level: 10, reverb: 2, effect: {type: "warm", amount: 30, mix: 60},
+    player: "BASS", level: 10, reverb: 2, effect: {type: "warm", amount: 30, mix: 60},
   },
-  chords: {
-    line: [[0, 1, 2], [4, 1, 2], [8, 5, 2], [12, 3, 2]],
-    plays: "chords", pan: -11,
-  },
+  chords: {plays: "chords", pan: -11},
   lead: {
     sound: {"Lead singer, sung": 3, "Soaring sync lead": 2}, sings: "METAL TENOR", level: -13,
     pan: 11, reverb: 21,
   },
+  comping: {style: "heavy riff"},
   melody: {
     style: "prog theme", by: {sequence: 2, riff: 2, line: 1}, solo: {line: 2, arpeggio: 2},
     notes: [6, 12], chromatic: 14,

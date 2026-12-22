@@ -18,20 +18,19 @@ let genre = {
     open_hat: [6],
     kit: "Room kit, sampled", level: 5, dark: 1, reverb: 12,
   },
+  beat: {style: "drummer"},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 4], [6, 5, 2], [8, 1, 4], [12, 5, 4], [16, 1, 4], [22, 5, 2], [24, 3, 4], [28, 2, 4]],
-    level: 21, reverb: 14,
+    sound: "Upright bass, sampled", player: "UPRIGHT", level: 21, reverb: 14,
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[2, 5, 1], [6, 3, 1], [10, 3, 1], [14, 5, 1]],
-    level: -17, pan: -4, reverb: 25,
+    sound: "String section, sampled", player: "STRINGS", level: -17, pan: -4, reverb: 25,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "ENKA", level: -13,
     dark: 2, pan: -4, reverb: 24, grows: {type: "HALL 16", low: 4, high: 14},
   },
+  bassline: {style: "two beat"},
+  comping: {style: "film strings"},
   melody: {style: "enka"},
   style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

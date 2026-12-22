@@ -15,12 +15,12 @@ let genre = {
     rim: [7],
     level: -6, reverb: 10,
   },
+  beat: {style: "jazz"},
   bass: {reverb: 16},
-  chords: {
-    line: [[2, 2, 1], [6, 5, 1], [10, 3, 1], [14, 3, 1]],
-    level: 6, reverb: 27,
-  },
+  chords: {level: 6, reverb: 27},
   lead: {sound: "Clarinet, sampled", player: "CLARINET", level: 5, pan: -4},
+  bassline: {style: "two beat walks"},
+  comping: {style: "four to the bar"},
   melody: {by: "song", notes: [4, 8], repeats: 24, chromatic: 12},
   style: {sound: "jazz"},
 }

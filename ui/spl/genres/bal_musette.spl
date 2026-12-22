@@ -16,11 +16,10 @@ let genre = {
     rim: [],
     plays: false, reverb: 18,
   },
-  bass: {line: [[0, 1, 4]], level: 15},
+  bass: {level: 15},
   chords: {
-    sound: "Accordion, sampled", player: "SQUEEZE",
-    line: [[4, 5, 4], [8, 5, 4]],
-    pan: 4, reverb: 23, grows: {type: "HALL 16", low: 6, high: 18},
+    sound: "Accordion, sampled", player: "SQUEEZE", pan: 4, reverb: 23,
+    grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
     sound: "Accordion, sampled", player: "SQUEEZE", sings: "FADO", level: -8, reverb: 38,

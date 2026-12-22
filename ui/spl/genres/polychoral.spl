@@ -11,16 +11,10 @@ let genre = {
     touch: none, space: 70,
   },
   drums: {kit: "Hand drum kit, sampled", reverb: 22},
-  bass: {
-    sound: "Church organ, sampled",
-    line: [[0, 1, 1], [1, 4, 2], [9, 3, 1]],
-    reverb: 34,
-  },
-  chords: {
-    line: [[0, 5, 4], [4, 5, 2], [6, 5, 2], [8, 5, 8]],
-    plays: "chords", pan: -17, reverb: 39,
-  },
+  bass: {sound: "Church organ, sampled", reverb: 34},
+  chords: {plays: "chords", pan: -17, reverb: 39},
   lead: {phrases: "hold", level: -22, pan: 4},
+  comping: {style: "inner voices"},
   melody: {
     style: "hymn", by: {answer: 3, song: 1}, notes: [3, 7], offbeat: 14, rests: 30, leaps: 24,
   },

@@ -20,18 +20,14 @@ let genre = {
     then: [{snare: [4, 12, 15]}],
     kit: "Electronic kit, sampled", level: 6, reverb: 11,
   },
-  bass: {
-    sound: "Synth bass, sampled",
-    line: [[0, 1, 1], [2, 1, 1], [4, 8, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 8, 1], [22, 1, 1], [24, 4, 1], [26, 4, 1], [28, 5, 1], [30, 5, 1]],
-    walks: true, level: 7, reverb: 3,
-  },
+  bass: {sound: "Synth bass, sampled", level: 7, reverb: 3},
   chords: {
-    sound: "FM organ", player: "STRINGS",
-    line: [[2, 3, 1], [6, 5, 1], [10, 7, 1], [14, 7, 1]],
-    level: -6, pan: -16, echo: 8, reverb: 31,
+    sound: "FM organ", player: "STRINGS", level: -6, pan: -16, echo: 8, reverb: 31,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", level: -5, pan: 2, echo: 38, reverb: 37,
   },
+  bassline: {style: "synth eighths"},
+  comping: {style: "rave stab"},
   melody: {style: "synth hook", by: {riff: 2, song: 2}, notes: [4, 7], repeats: 30},
 }

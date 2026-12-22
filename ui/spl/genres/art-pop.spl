@@ -17,20 +17,20 @@ let genre = {
     reverb: 17, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    sound: "Picked bass, sampled",
-    line: [[0, 1, 1]],
-    level: 29, reverb: 3, effect: {type: "warm", amount: 30, mix: 60},
+    sound: "Picked bass, sampled", level: 29, reverb: 3,
+    effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Soft saw pad", player: "PAD",
-    line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 5, 1]],
-    level: -8, pan: -14, chorus: 15, echo: 5, effect: none, moves: none,
+    sound: "Soft saw pad", player: "PAD", level: -8, pan: -14, chorus: 15, echo: 5,
+    effect: none, moves: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "POP", level: -8, dark: 0, pan: 15,
     chorus: 0, reverb: 37, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "melodic pop"},
+  comping: {style: "minimal"},
   melody: {
     style: "prog theme", by: {song: 4, sequence: 1}, notes: [4, 8], leaps: 40,
     phrases: {abac: 2, abcd: 2},

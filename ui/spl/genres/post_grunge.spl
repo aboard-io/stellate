@@ -15,17 +15,13 @@ let genre = {
     then: none,
     level: 5,
   },
-  bass: {
-    player: "UPRIGHT",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 6, 1], [30, 6, 1]],
-    level: 18,
-  },
+  bass: {player: "UPRIGHT", level: 18},
   chords: {
-    sound: "Driven guitar, sampled", player: "PAD",
-    line: [[0, 1, 1], [4, 5, 1], [6, 5, 2], [8, 4, 1], [10, 5, 1], [12, 1, 1], [14, 5, 1]],
-    amp: none, level: -19, pan: 13, reverb: 5, grows: {type: "TAPE", low: 5, high: 16},
+    sound: "Driven guitar, sampled", player: "PAD", amp: none, level: -19, pan: 13, reverb: 5,
+    grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {pan: 17, reverb: 28, grows: none},
+  comping: {style: "rock chords"},
   melody: {
     style: "rock song", held: 90, range: [-4, 7], leaps: 18, phrases: {abab: 3, abac: 1},
     chorus: "higher",

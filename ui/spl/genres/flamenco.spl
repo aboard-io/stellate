@@ -19,21 +19,19 @@ let genre = {
     rim: [0, 6],
     kit: "Hand drum kit, sampled", level: -9, reverb: 20,
   },
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT BASS",
-    line: [[0, 1, 6], [6, 5, 6]],
-    level: -30,
-  },
+  beat: {style: "hand drums"},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT BASS", level: -30},
   chords: {
-    sound: "Ringing nylon guitar", player: "NYLON GUITAR",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1]],
-    amp: "nylon", level: 18, pan: -12, reverb: 25,
+    sound: "Ringing nylon guitar", player: "NYLON GUITAR", amp: "nylon", level: 18, pan: -12,
+    reverb: 25,
   },
   lead: {
     sound: "Lead singer, sung", player: "CANTE", sings: "CANTE", level: -26, pan: 10, echo: 10,
     reverb: 35, moves: {shape: "vibrato", depth: 2},
     grows: {type: "DIODE CLIP", low: 6, high: 18},
   },
+  bassline: {style: "drone and pulse"},
+  comping: {style: "strum"},
   melody: {style: "flamenco"},
   style: {sound: "world", mix: "FLAMENCO"},
 }

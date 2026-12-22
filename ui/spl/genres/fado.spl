@@ -13,19 +13,14 @@ let genre = {
     pauses: 20, slows: 35, swells: 20,
   },
   drums: {level: -4, reverb: 0},
-  bass: {
-    sound: "Finger bass, sampled", player: "BASS",
-    line: [[0, 1, 1], [6, 4, 1], [15, 5, 1]],
-    level: 11, reverb: 25,
-  },
-  chords: {
-    line: [[6, 5, 1]],
-    plays: "line", level: 18, pan: -12, reverb: 30, grows: none,
-  },
+  bass: {sound: "Finger bass, sampled", player: "BASS", level: 11, reverb: 25},
+  chords: {plays: "line", level: 18, pan: -12, reverb: 30, grows: none},
   lead: {
     phrases: "long", level: -27, pan: 10, echo: 10, reverb: 40,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "classical"},
+  comping: {style: "romantic chords"},
   melody: {style: "fado"},
   style: {sound: "folk", mix: "FADO", glue: 3},
 }

@@ -16,13 +16,10 @@ let genre = {
     kit: "Standard kit, sampled", level: 6, dark: 0, echo: 0, reverb: 20,
     effect: {type: "warm", amount: 35, mix: 70},
   },
-  bass: {
-    line: [[[0, 1, 1], [4, 3, 1], [8, 5, 1], [12, 6, 1], [16, 8, 1], [20, 6, 1], [24, 5, 1], [28, 3, 1]], [[0, 1, 4], [4, 5, 4], [8, 6, 4], [12, 5, 4]], [[0, 8, 4], [4, 7, 4], [8, 6, 4], [12, 5, 4]]],
-    walks: true, level: 7,
-  },
+  beat: {style: "reggae"},
+  bass: {level: 7},
   chords: {
     sound: {"Clean guitar, sampled": 3, "Upright piano, sampled": 2}, player: "GUITAR",
-    line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]],
     amp: "clean", level: 24, pan: -12, echo: 20, reverb: 25,
     grows: {type: "FIR ECHO", low: 8, high: 26},
   },
@@ -31,6 +28,8 @@ let genre = {
     player: "HORNS", sings: "REGGAE", level: 4, dark: 0, pan: 12, echo: 20, reverb: 35,
     effect: {type: "warm", amount: 40, mix: 60}, moves: none,
   },
+  bassline: {style: "walk"},
+  comping: {style: "skank"},
   melody: {style: "ska horns"},
   style: {mix: "SKA", glue: 5},
 }

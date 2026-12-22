@@ -17,19 +17,18 @@ let genre = {
     effect: {type: "crush", amount: 70, mix: 50},
   },
   bass: {
-    sound: "Upright bass, sampled",
-    line: [[0, 1, 6], [8, 5, 6], [16, 1, 6], [24, 3, 4], [28, 4, 4]],
-    level: 26, reverb: 0, effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Upright bass, sampled", level: 26, reverb: 0,
+    effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "FM piano, sampled", player: "E.PIANO",
-    line: [[0, 1, 1], [8, 3, 1]],
-    level: -8, pan: 1, echo: 23, reverb: 45, effect: none, moves: none,
+    sound: "FM piano, sampled", player: "E.PIANO", level: -8, pan: 1, echo: 23, reverb: 45,
+    effect: none, moves: none,
   },
   lead: {
     level: -20, pan: 10, chorus: 20, echo: 30, reverb: 48,
     moves: {shape: "wobble", depth: 10, every: "2 bars"},
   },
+  comping: {style: "smooth keys"},
   melody: {
     style: "ambient", by: {tones: 2, riff: 1, song: 1}, notes: [2, 5], rests: 45, leaps: 26,
   },

@@ -15,17 +15,14 @@ let genre = {
     rim: [],
     plays: false, level: -5, reverb: 11,
   },
-  bass: {
-    sound: "Tuba, sampled", player: "TUBA",
-    line: [[4, 5, 1], [5, 4, 1], [6, 2, 1], [7, 6, 1], [8, 4, 1], [9, 4, 1], [14, 4, 1], [15, 2, 1]],
-    level: 2, reverb: 0,
-  },
+  bass: {sound: "Tuba, sampled", player: "TUBA", level: 2, reverb: 0},
   chords: {
-    sound: "Nylon guitar, sampled", player: "GUITAR",
-    line: [[2, 1, 1], [6, 3, 1], [10, 5, 1], [14, 6, 1]],
-    amp: "nylon", level: 27, pan: 1, reverb: 19,
+    sound: "Nylon guitar, sampled", player: "GUITAR", amp: "nylon", level: 27, pan: 1,
+    reverb: 19,
   },
   lead: {level: -22, pan: 6, reverb: 28},
+  bassline: {style: "two beat"},
+  comping: {style: "strum"},
   melody: {
     style: "folk song",
     rhythms: [[0, 4, 6, 8, 10, 12], [2, 4, 6, 8, 10, 12], [0, 2, 4, 6, 8, 12, 14]], pickups: 75,

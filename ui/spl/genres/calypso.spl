@@ -20,21 +20,21 @@ let genre = {
     then: [{snare: [4, 12, 14]}],
     kit: "Hand drum kit, sampled", level: -7, echo: 5, reverb: 18,
   },
+  beat: {style: "latin"},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2], [16, 1, 2], [20, 5, 2], [24, 8, 2], [28, 6, 2], [30, 5, 1]],
-    level: 18, effect: {type: "warm", amount: 30, mix: 50},
+    sound: "Upright bass, sampled", player: "UPRIGHT", level: 18,
+    effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {
-    sound: "Steel pans, sampled", player: "PANS",
-    line: [[0, 3, 1]],
-    plays: "line", level: 21, pan: -15, echo: 25, reverb: 32,
-    grows: {type: "FIR ECHO", low: 8, high: 26},
+    sound: "Steel pans, sampled", player: "PANS", plays: "line", level: 21, pan: -15, echo: 25,
+    reverb: 32, grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "LATIN", level: -18,
     pan: -1, chorus: 15, echo: 25, reverb: 37, moves: {shape: "vibrato", depth: 1},
   },
+  bassline: {style: "calypso"},
+  comping: {style: "strum"},
   melody: {style: "calypso"},
   style: {sound: "reggae", mix: "CARIBBEAN"},
 }

@@ -23,20 +23,19 @@ let genre = {
     level: 5, echo: 0, reverb: 15, effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
-    sound: "Square bass", player: "BASS",
-    line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 5, 1], [11, 5, 1], [14, 5, 1], [16, 4, 1], [19, 4, 1], [22, 4, 1], [24, 5, 1], [27, 5, 1], [30, 7, 1]],
-    level: 1, effect: {type: "warm", amount: 50, mix: 80},
+    sound: "Square bass", player: "BASS", level: 1, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: "Brass section, sampled", player: "HORNS",
-    line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]],
-    plays: "chords", level: 3, pan: -12, echo: 15, reverb: 25, grows: none,
+    sound: "Brass section, sampled", player: "HORNS", plays: "chords", level: 3, pan: -12,
+    echo: 15, reverb: 25, grows: none,
   },
   lead: {
     sound: "Trumpet, sampled", player: "TRUMPET", phrases: "vary", in_thirds: true, level: 7,
     pan: 12, chorus: 0, echo: 15, reverb: 30, moves: none,
     grows: {type: "BBD", low: 8, high: 24},
   },
+  bassline: {style: "soca"},
+  comping: {style: "soca"},
   melody: {
     notes: [5, 9], rests: 16, repeats: 46, phrases: {aaab: 3, abab: 2},
     chorus: {simpler: 3, new: 2},

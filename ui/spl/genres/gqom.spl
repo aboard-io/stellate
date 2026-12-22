@@ -22,17 +22,14 @@ let genre = {
     then: [{kick: [0, 3, 6, 10], clap: [4, 11, 14], tom: [1, 3, 9, 12]}],
     level: 7,
   },
-  bass: {
-    sound: "Sub bass", player: "SUB BASS",
-    line: [[[0, 1, 3], [3, 1, 3], [6, 1, 4], [13, 1, 3], [16, 1, 3], [19, 1, 3], [22, 1, 4], [28, 2, 2], [30, 1, 2]], [[3, 1, 1], [4, 1, 1], [7, 1, 1], [8, 1, 1], [10, 1, 1], [11, 1, 1], [13, 1, 1], [14, 1, 1], [15, 1, 1]]],
-    level: 13,
-  },
+  bass: {sound: "Sub bass", player: "SUB BASS", level: 13},
   chords: {
-    sound: {"Bowed metal, sampled": 2, "String section, sampled": 3},
-    line: [[[0, 1, 8], [12, 2, 4]], [[2, 1, 1], [6, 3, 1], [10, 1, 1], [14, 3, 1]]],
-    level: 25, pan: 1, grows: {type: "BBD", low: 6, high: 20},
+    sound: {"Bowed metal, sampled": 2, "String section, sampled": 3}, level: 25, pan: 1,
+    grows: {type: "BBD", low: 6, high: 20},
   },
   lead: {level: 0, pan: 15, reverb: 34, grows: none},
+  bassline: {style: "sub"},
+  comping: {style: "techno stab"},
   melody: {
     style: "machine pattern", by: {recite: 1, riff: 3}, notes: [2, 6], triplets: 24, rests: 34,
     range: [-2, 4],

@@ -18,21 +18,19 @@ let genre = {
     then: [{tom: [2, 5, 8, 11]}],
     kit: "World kit, sampled", level: -2, reverb: 25,
   },
-  bass: {
-    sound: "Swelling string drone",
-    line: [[0, 1, 1], [6, 5, 1], [12, 1, 1], [18, 7, 1]],
-    level: -20,
-  },
+  beat: {style: "dance"},
+  bass: {sound: "Swelling string drone", level: -20},
   chords: {
-    sound: {"Harp, sampled": 3, "Banjo, sampled": 2}, player: "STEEL GUITAR",
-    line: [[0, 1, 2], [3, 1, 2], [6, 1, 2], [9, 1, 2]],
-    level: 19, dark: 1,
+    sound: {"Harp, sampled": 3, "Banjo, sampled": 2}, player: "STEEL GUITAR", level: 19,
+    dark: 1,
   },
   lead: {
     sound: {"Tin whistle, sampled": 3, "Fiddle, sampled": 3, "Flute, sampled": 2},
     player: "WHISTLE", phrases: "pairs", sings: "FOLK", level: -26, pan: 10, echo: 10,
     reverb: 35, moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "jig"},
+  comping: {style: "jig"},
   melody: {style: "jig"},
   style: {sound: "folk", mix: "CELTIC"},
 }

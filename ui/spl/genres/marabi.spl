@@ -16,20 +16,20 @@ let genre = {
     rim: [11],
     kit: "Room kit, sampled", level: -2, dark: 1, reverb: 5,
   },
+  beat: {style: "hand drums"},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [4, 1, 1], [6, 5, 1], [8, 4, 1], [12, 4, 1], [14, 5, 1], [16, 1, 1], [20, 1, 1], [22, 5, 1], [24, 6, 1], [28, 5, 1], [30, 3, 1]],
-    walks: true, level: 15, reverb: 15,
+    sound: "Upright bass, sampled", player: "UPRIGHT", level: 15, reverb: 15,
   },
   chords: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
-    line: [[2, 5, 1], [6, 7, 1], [10, 2, 1]],
-    level: -5, pan: -2, reverb: 22, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", level: -5, pan: -2, reverb: 22,
+    grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "JAZZ", level: -13,
     pan: 18, reverb: 26,
   },
+  bassline: {style: "two beat"},
+  comping: {style: "stride"},
   melody: {style: "mbaqanga", by: "riff", notes: [5, 8], offbeat: 34, repeats: 30},
   style: {sound: "world", mix: "AFRO", glue: 2},
 }

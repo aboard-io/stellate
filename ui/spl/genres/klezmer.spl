@@ -17,14 +17,11 @@ let genre = {
     then: [{rim: [0, 3, 6, 8, 12]}],
     kit: "Hand drum kit, sampled", level: -1, reverb: 15,
   },
-  bass: {
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 4, 1], [28, 2, 1]],
-    level: 18,
-  },
+  beat: {style: "hand drums"},
+  bass: {level: 18},
   chords: {
-    sound: "Accordion, sampled", player: "SQUEEZE",
-    line: [[2, 1, 1], [10, 5, 1], [14, 6, 1]],
-    level: -16, pan: -10, reverb: 20, effect: {type: "chorus", amount: 40, mix: 60},
+    sound: "Accordion, sampled", player: "SQUEEZE", level: -16, pan: -10, reverb: 20,
+    effect: {type: "chorus", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },
   lead: {
@@ -32,6 +29,8 @@ let genre = {
     pan: 10, echo: 10, reverb: 30, moves: {shape: "vibrato", depth: 2},
     grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "oompah"},
+  comping: {style: "polka"},
   melody: {style: "klezmer"},
   style: {sound: "world", mix: "KLEZMER", glue: 3},
 }

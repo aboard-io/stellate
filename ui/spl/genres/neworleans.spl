@@ -18,15 +18,13 @@ let genre = {
     rim: [0, 2, 3, 5, 6, 8, 10, 11, 13, 14],
     plays: true, kit: "Jazz kit, sampled", level: -4, reverb: 5,
   },
+  beat: {style: "brushes"},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1]],
-    walks: true, level: 17, reverb: 10,
+    sound: "Upright bass, sampled", player: "UPRIGHT", level: 17, reverb: 10,
   },
   chords: {
-    sound: "Banjo, sampled", player: "BANJO",
-    line: [[2, 7, 1], [10, 5, 1], [14, 7, 1]],
-    level: 5, pan: -6, reverb: 24, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Banjo, sampled", player: "BANJO", level: 5, pan: -6, reverb: 24,
+    grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
     sound: "Trumpet, sampled", player: "TRUMPET", sings: "JAZZ", level: 7, pan: 17, grows: none,

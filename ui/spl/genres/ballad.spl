@@ -16,21 +16,18 @@ let genre = {
     rim: [4, 12],
     plays: false, kit: "Brush kit, sampled", level: 1, reverb: 18,
   },
-  bass: {
-    sound: "Cello, sampled",
-    line: [[0, 1, 1], [1, 4, 1], [4, 4, 1], [11, 4, 1]],
-    level: 18,
-  },
+  bass: {sound: "Cello, sampled", level: 18},
   chords: {
-    sound: "Lute, synth", player: "PIANO",
-    line: [[10, 6, 1]],
-    plays: "line", level: -13, pan: -8, echo: 10, reverb: 26,
+    sound: "Lute, synth", player: "PIANO", plays: "line", level: -13, pan: -8, echo: 10,
+    reverb: 26,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FOLK", level: -21,
     dark: 1, pan: 6, chorus: 20, echo: 20, reverb: 32, moves: {shape: "vibrato", depth: 1},
     grows: {type: "BBD", low: 8, high: 24},
   },
+  bassline: {style: "drone and pulse"},
+  comping: {style: "sparse"},
   melody: {style: "folk song", offbeat: 6, held: 90, leaps: 28, chorus: "same"},
   style: {sound: "folk", mix: "FOLK", glue: 3},
 }

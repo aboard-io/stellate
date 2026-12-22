@@ -18,16 +18,11 @@ let genre = {
     tom: [0, 10],
     level: -5, reverb: 16,
   },
-  bass: {
-    line: [[0, 1, 1], [5, 4, 1], [9, 5, 1], [10, 4, 2], [13, 1, 1]],
-    reverb: 10,
-  },
-  chords: {
-    sound: "Soft saw pad", player: "PAD",
-    line: [[0, 1, 1], [6, 1, 1]],
-    level: 15, pan: -19, reverb: 22,
-  },
+  bass: {reverb: 10},
+  chords: {sound: "Soft saw pad", player: "PAD", level: 15, pan: -19, reverb: 22},
   lead: {pan: 20, reverb: 29},
+  bassline: {style: "ostinato"},
+  comping: {style: "film pulse"},
   melody: {
     style: "action pulse", by: {riff: 2, sequence: 1, song: 1}, range: [1, 9], leaps: 42,
     repeats: 30,

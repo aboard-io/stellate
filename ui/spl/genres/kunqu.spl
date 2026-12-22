@@ -15,17 +15,17 @@ let genre = {
     rim: [{at: 0, hard: true}, {at: 8, chance: 60}],
     kit: "Hand drum kit, sampled", level: 19, dark: 1, reverb: 26,
   },
+  beat: {style: "hand drums"},
   bass: {sound: "Gong, sampled", player: "GONG", reverb: 23},
   chords: {
-    sound: "Flute, sampled", player: "FLUTE",
-    line: [[0, 5, 3], [3, 6, 1], [4, 8, 2], [6, 6, 1], [7, 5, 1], [8, 3, 4], [12, 2, 1], [13, 3, 1], [14, 1, 2]],
-    plays: "line", level: 31, dark: 1, pan: -7, chorus: 20, echo: 10, reverb: 36,
-    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+    sound: "Flute, sampled", player: "FLUTE", plays: "line", level: 31, dark: 1, pan: -7,
+    chorus: 20, echo: 10, reverb: 36, moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ENKA", level: -10,
     dark: 2, pan: 4, echo: 15, reverb: 39,
   },
+  comping: {style: "heterophony"},
   melody: {
     style: "opera china", notes: [3, 8], rests: 18, shape: {arch: 2, wave: 2, falls: 1},
     leaps: 24,

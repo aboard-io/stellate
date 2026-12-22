@@ -21,14 +21,12 @@ let genre = {
     level: 9, dark: 1, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
-    sound: {"Reese bass": 5, "Sub bass": 4}, player: "REESE BASS",
-    line: [[[0, 1, 10], [10, 1, 6], [16, 1, 6], [24, 5, 4], [28, 4, 4]], [[0, 1, 3], [3, 1, 3], [6, 7, 6], [14, 5, 2]], [[0, 1, 16]]],
-    level: -11, effect: {type: "warm", amount: 30, mix: 60},
+    sound: {"Reese bass": 5, "Sub bass": 4}, player: "REESE BASS", level: -11,
+    effect: {type: "warm", amount: 30, mix: 60},
     moves: {shape: "wobble", depth: 25, every: "1/4"},
   },
   chords: {
     sound: {"Soft saw pad": 4, "Tine piano, FM": 2, "String machine": 2}, player: "PAD",
-    line: [[0, 1, 16]],
     level: -20, pan: -12, chorus: 30, echo: 30, reverb: 80,
     effect: {type: "flanger", amount: 30, mix: 80},
     moves: {shape: "wobble", depth: 20, every: "4 bars"},
@@ -39,6 +37,8 @@ let genre = {
     player: "BELLS", sings: "DIVA", level: 4, dark: 2, pan: 14, echo: 60, reverb: 80,
     effect: none, moves: none, grows: none,
   },
+  bassline: {style: "reese"},
+  comping: {style: "slow pads"},
   melody: {
     style: "long tones", by: {tones: 2, song: 2}, notes: [2, 6], rests: 34, range: [1, 9],
   },

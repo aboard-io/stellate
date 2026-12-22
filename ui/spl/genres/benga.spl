@@ -18,14 +18,9 @@ let genre = {
     then: none,
     level: -1, dark: 0, reverb: 16,
   },
-  bass: {
-    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 8, 1], [10, 5, 1], [12, 3, 1], [14, 5, 1], [16, 1, 1], [18, 3, 1], [20, 5, 1], [22, 8, 1], [26, 6, 1], [28, 5, 1], [30, 3, 1]],
-    level: 15,
-  },
-  chords: {
-    line: [[2, 3, 1], [10, 7, 1]],
-    plays: "chords", level: 20, pan: -14, reverb: 13,
-  },
+  beat: {style: "hand drums"},
+  bass: {level: 15},
+  chords: {plays: "chords", level: 20, pan: -14, reverb: 13},
   lead: {level: -12, pan: 17, reverb: 27},
   melody: {by: {riff: 2, sequence: 2}, notes: [9, 15], range: [1, 11], leaps: 34},
   voice: {sound: none, line: none},

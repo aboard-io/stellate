@@ -19,14 +19,10 @@ let genre = {
     with_bass: false, kit: "Acoustic kit, sampled", level: 5, reverb: 22,
     effect: {type: "warm", amount: 35, mix: 70},
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 1, 1], [26, 1, 1], [28, 5, 1], [30, 6, 1]],
-    level: 13, reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
-  },
+  bass: {level: 13, reverb: 1, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Scooped tenor, sampled", player: "TENOR SAX",
-    line: [[2, 5, 1], [6, 4, 1], [10, 5, 1], [14, 4, 1]],
-    amp: none, level: -2, pan: -1, chorus: 15, reverb: 34, effect: none, moves: none,
+    sound: "Scooped tenor, sampled", player: "TENOR SAX", amp: none, level: -2, pan: -1,
+    chorus: 15, reverb: 34, effect: none, moves: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "ARENA", level: -14, pan: -2, echo: 15,

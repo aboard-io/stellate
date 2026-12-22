@@ -19,20 +19,18 @@ let genre = {
     then: [{snare: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14, 15]}, {snare: [0, 2, 4, 5, 7, 9, 11, 12, 14]}, {snare: [0, 1, 2, 3, 4, 6, 8, 12]}],
     kit: "Orchestral kit, sampled", level: -6, reverb: 25,
   },
-  bass: {
-    sound: "Tuba, sampled", player: "TUBA",
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 1, 1], [26, 7, 1], [28, 6, 1], [30, 5, 1]],
-    level: 6, reverb: 20,
-  },
+  beat: {style: "march"},
+  bass: {sound: "Tuba, sampled", player: "TUBA", level: 6, reverb: 20},
   chords: {
-    sound: "Brass section, sampled", player: "HORNS",
-    line: [[4, 5, 2], [12, 5, 2]],
-    level: -3, pan: -12, reverb: 30, grows: {type: "HALL 16", low: 6, high: 18},
+    sound: "Brass section, sampled", player: "HORNS", level: -3, pan: -12, reverb: 30,
+    grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
     sound: "Brass section, sampled", player: "TRUMPETS", phrases: "pairs", in_thirds: true,
     sings: "FOLK", level: 2, pan: 12, reverb: 35,
   },
+  bassline: {style: "oompah"},
+  comping: {style: "polka"},
   melody: {style: "march"},
   style: {sound: "vintage", mix: "MARCH", glue: 3},
 }

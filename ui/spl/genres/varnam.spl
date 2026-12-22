@@ -17,11 +17,9 @@ let genre = {
     level: -4, reverb: 18,
   },
   bass: {level: 13, reverb: 3},
-  chords: {
-    line: [[0, 1, 2], [2, 2, 2], [4, 3, 2], [6, 5, 2], [8, 6, 2], [10, 5, 2], [12, 3, 2], [14, 2, 2]],
-    pan: 11, reverb: 12,
-  },
+  chords: {pan: 11, reverb: 12},
   lead: {level: -16, pan: -3, reverb: 30},
+  comping: {style: "heterophony"},
   melody: {
     by: {song: 3, line: 2}, notes: [7, 14], leaps: 20, repeats: 8, phrases: {abab: 2, aabb: 2},
   },

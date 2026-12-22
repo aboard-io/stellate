@@ -19,20 +19,18 @@ let genre = {
     effect: none,
   },
   bass: {
-    sound: "Sub bass",
-    line: [[0, 1, 3], [6, 5, 2], [10, 1, 2], [14, 5, 2], [16, 1, 3], [22, 5, 2], [26, 3, 2], [30, 2, 2]],
-    level: 25, reverb: 1, effect: {type: "warm", amount: 30, mix: 50},
+    sound: "Sub bass", level: 25, reverb: 1, effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {
-    sound: "Poly synth", player: "SYNTH",
-    line: [[2, 3, 1], [14, 5, 1]],
-    amp: none, level: -7, dark: 0, pan: -23, echo: 10, reverb: 31,
-    effect: {type: "chorus", amount: 40, mix: 60},
+    sound: "Poly synth", player: "SYNTH", amp: none, level: -7, dark: 0, pan: -23, echo: 10,
+    reverb: 31, effect: {type: "chorus", amount: 40, mix: 60},
   },
   lead: {
     phrases: "vary", in_thirds: false, sings: "LATIN", level: -18, pan: 16, reverb: 35,
     effect: none, moves: {shape: "vibrato", depth: 2},
   },
+  bassline: {style: "tresillo"},
+  comping: {style: "smooth keys"},
   melody: {
     style: "smooth soul", notes: [4, 8],
     rhythms: [[0, 3, 6, 8, 11], [2, 3, 6, 7, 10, 12], [0, 3, 4, 6, 11, 14]], triplets: 8,

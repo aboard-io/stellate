@@ -13,14 +13,13 @@ let genre = {
     echoes: 15, contrast: none, touch: 60,
   },
   drums: {reverb: 22},
-  bass: {line: [[0, 1, 4]], level: 17, reverb: 30},
-  chords: {
-    line: [[4, 3, 8]],
-    plays: "chords", level: -9, pan: -26, echo: 15, reverb: 43, grows: none,
-  },
+  bass: {level: 17, reverb: 30},
+  chords: {plays: "chords", level: -9, pan: -26, echo: 15, reverb: 43, grows: none},
   lead: {
     level: -5, pan: 10, echo: 25, reverb: 47, grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "waltz"},
+  comping: {style: "waltz"},
   melody: {style: "plain waltz"},
   style: {sound: "ambient"},
 }

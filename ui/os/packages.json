@@ -101,6 +101,12 @@
    "exports": [
     "S88GenreDials",
     "S88Generators",
+    "S88Bassline",
+    "S88BasslineStyles",
+    "S88Beat",
+    "S88Comping",
+    "S88CompingStyles",
+    "S88Flow",
     "S88Melody",
     "S88MelodyStyles",
     "S88GenreSpl"
@@ -114,6 +120,12 @@
     "generators/core.js",
     "generators/melody-styles.js",
     "generators/melody.js",
+    "generators/bassline-styles.js",
+    "generators/bassline.js",
+    "generators/comping-styles.js",
+    "generators/comping.js",
+    "generators/beat.js",
+    "generators/flow.js",
     "genre-spl.js",
     "stellate.js"
    ]

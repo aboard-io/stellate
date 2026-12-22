@@ -18,14 +18,10 @@ let genre = {
     rim: [5, 10],
     kit: "Jazz kit, sampled", level: 2, dark: 0, reverb: 20,
   },
-  bass: {
-    line: [[2, 1, 4], [6, 2, 4], [10, 3, 4], [14, 5, 2]],
-    walks: false, level: 22, reverb: 16, effect: none,
-  },
+  bass: {level: 22, reverb: 16, effect: none},
   chords: {
-    sound: "Glass harmonica", player: "GLASS",
-    line: [[2, 1, 2], [10, 1, 2]],
-    plays: "line", level: 22, dark: 1, pan: -18, chorus: 20, echo: 10, reverb: 36, effect: none,
+    sound: "Glass harmonica", player: "GLASS", plays: "line", level: 22, dark: 1, pan: -18,
+    chorus: 20, echo: 10, reverb: 36, effect: none,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {

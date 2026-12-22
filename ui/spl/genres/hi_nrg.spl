@@ -21,20 +21,19 @@ let genre = {
     kit: "Club kit", level: 4, reverb: 17, effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
-    sound: "Ladder bass", player: "ACID",
-    line: [[0, 1, 1], [2, 8, 1], [4, 1, 1], [6, 8, 1], [8, 1, 1], [10, 8, 1], [12, 1, 1], [14, 8, 1], [16, 1, 1], [18, 8, 1], [20, 1, 1], [22, 8, 1], [24, 7, 1], [26, 8, 1], [28, 5, 1], [30, 8, 1]],
-    slides: true, level: 4, reverb: 3, effect: {type: "warm", amount: 40, mix: 90},
+    sound: "Ladder bass", player: "ACID", slides: true, level: 4, reverb: 3,
+    effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {
-    sound: "Poly synth", player: "SYNTH",
-    line: [[2, 3, 1]],
-    level: -16, echo: 30, reverb: 41, grows: none,
+    sound: "Poly synth", player: "SYNTH", level: -16, echo: 30, reverb: 41, grows: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "vary", in_thirds: false, level: -16,
     pan: 3, echo: 38, reverb: 40, effect: {type: "warm", amount: 40, mix: 70},
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  bassline: {style: "off the kick"},
+  comping: {style: "synth pop"},
   melody: {style: "synth hook", notes: [6, 11], held: 48, leaps: 42, repeats: 26},
   style: {sound: "trance"},
 }

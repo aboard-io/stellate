@@ -21,14 +21,12 @@ let genre = {
     kit: "Boom kit, sampled", level: 3, reverb: 19, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 2], [3, 1, 1], [6, 5, 2], [10, 3, 2], [13, 1, 1], [16, 1, 2], [19, 1, 1], [22, 5, 2], [26, 6, 2], [29, 5, 1]],
-    level: 20, effect: {type: "warm", amount: 35, mix: 70},
+    sound: "Finger bass, sampled", player: "UPRIGHT", level: 20,
+    effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "Tine piano, FM",
-    line: [[0, 3, 1], [6, 3, 1], [14, 3, 1]],
-    pan: -15, chorus: 40, reverb: 30, effect: {type: "warm", amount: 45, mix: 60},
+    sound: "Tine piano, FM", pan: -15, chorus: 40, reverb: 30,
+    effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"},
   },
   lead: {
@@ -36,6 +34,7 @@ let genre = {
     sings: "SOUL", level: -21, dark: 1, pan: 13, chorus: 20, echo: 0, reverb: 52,
     moves: {shape: "wobble", depth: 12, every: "1 bar"},
   },
+  comping: {style: "smooth keys"},
   melody: {
     style: "smooth soul", range: [-3, 7], leaps: 16, repeats: 30, phrases: {aaba: 1, abab: 3},
   },

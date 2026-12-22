@@ -17,19 +17,16 @@ let genre = {
     then: [{clap: [4, 12, 15]}],
     kit: "Club kit", level: 12, dark: 1, reverb: 9,
   },
-  bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 1, 1], [11, 1, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 1, 1], [24, 1, 1], [27, 5, 1], [30, 7, 1]],
-    level: 17,
-  },
+  bass: {sound: "Finger bass, sampled", player: "UPRIGHT", level: 17},
   chords: {
-    sound: "String machine", player: "PAD",
-    line: [[2, 5, 1], [6, 3, 1], [10, 3, 1], [14, 1, 1]],
-    level: -2, pan: -7, echo: 8, reverb: 37, grows: none,
+    sound: "String machine", player: "PAD", level: -2, pan: -7, echo: 8, reverb: 37,
+    grows: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", level: -4, pan: 21, echo: 23, reverb: 32,
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  bassline: {style: "pop bass"},
+  comping: {style: "big chords"},
   melody: {style: "dance pop"},
 }

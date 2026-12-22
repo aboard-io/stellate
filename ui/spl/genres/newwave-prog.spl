@@ -18,19 +18,17 @@ let genre = {
     then: none,
     kit: "Electronic kit, sampled", level: 4, reverb: 19,
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 8, 1], [6, 1, 1], [8, 5, 1], [10, 5, 1], [12, 8, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 8, 1], [22, 1, 1], [24, 6, 1], [26, 6, 1], [28, 5, 1], [30, 4, 1]],
-    level: 7, reverb: 1,
-  },
+  bass: {level: 7, reverb: 1},
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR",
-    line: [[0, 1, 1], [2, 4, 1], [4, 5, 1], [6, 4, 2], [8, 3, 1], [12, 4, 2], [14, 3, 2]],
-    amp: "clean", level: 16, pan: -3, reverb: 29,
+    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 16, pan: -3,
+    reverb: 29,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "DEADPAN", level: -16, pan: 26,
     reverb: 32,
   },
+  bassline: {style: "melodic pop"},
+  comping: {style: "jangle"},
   melody: {
     style: "jangle", by: {arpeggio: 2, song: 2}, notes: [5, 9], offbeat: 44, leaps: 40,
   },

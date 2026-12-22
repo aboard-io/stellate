@@ -12,21 +12,17 @@ let genre = {
     trills: 25, strum: 35, clusters: 10, rubato: 45, pauses: 15, slows: 20, swells: 20,
   },
   drums: {plays: false, kit: "World kit, sampled", reverb: 18},
-  bass: {
-    sound: "Cello, sampled", player: "CELLO",
-    line: [[0, 1, 1], [10, 1, 1], [15, 1, 1]],
-    level: 11, reverb: 21,
-  },
+  bass: {sound: "Cello, sampled", player: "CELLO", level: 11, reverb: 21},
   chords: {
-    sound: "Harpsichord, sampled", player: "HARPSI",
-    line: [[0, 1, 1], [12, 1, 1]],
-    level: 6, pan: -19, reverb: 34,
+    sound: "Harpsichord, sampled", player: "HARPSI", level: 6, pan: -19, reverb: 34,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "CHORAL", level: -17,
     pan: 22, reverb: 36, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TANK", low: 6, high: 16},
   },
+  bassline: {style: "low voices"},
+  comping: {style: "continuo"},
   melody: {
     style: "recitative", by: {recite: 2, song: 3}, shape: {falls: 3, leap: 1}, leaps: 34,
     chromatic: 26,

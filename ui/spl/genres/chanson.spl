@@ -14,16 +14,15 @@ let genre = {
     rubato: 40, pauses: 15, hurries: 15, slows: 30, swells: 30,
   },
   drums: {kit: "Hand drum kit, sampled", reverb: 8},
-  bass: {line: [[0, 1, 1], [3, 1, 1], [11, 3, 1]], level: 14, reverb: 11},
-  chords: {
-    line: [[2, 6, 1], [10, 6, 1], [14, 1, 1]],
-    plays: "line", level: -3, pan: -19, reverb: 24, grows: none,
-  },
+  bass: {level: 14, reverb: 11},
+  chords: {plays: "line", level: -3, pan: -19, reverb: 24, grows: none},
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", level: -24, pan: 22,
     chorus: 0, echo: 10, reverb: 29, effect: none, moves: {shape: "vibrato", depth: 2},
     grows: {type: "BBD", low: 8, high: 24},
   },
+  bassline: {style: "two beat"},
+  comping: {style: "romantic chords"},
   melody: {
     style: "recitative", by: {recite: 1, song: 3}, rests: 26,
     shape: {arch: 2, rises: 2, falls: 1}, repeats: 34, phrases: {aabc: 2, abab: 2},

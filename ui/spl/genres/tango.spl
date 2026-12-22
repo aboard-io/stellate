@@ -20,15 +20,10 @@ let genre = {
     rim: [0, 8, 14],
     plays: false, level: -2, dark: 0, reverb: 20,
   },
-  bass: {
-    player: "UPRIGHT BASS",
-    line: [[[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2]], [[0, 1, 5], [6, 5, 5], [12, 1, 3]]],
-    level: 16, reverb: 0,
-  },
+  bass: {player: "UPRIGHT BASS", level: 16, reverb: 0},
   chords: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND",
-    line: [[[0, 3, 1], [4, 3, 1], [8, 3, 1], [12, 3, 1]], [[0, 3, 2], [6, 3, 2], [12, 3, 2]], [[0, 3, 1], [2, 3, 3], [6, 3, 1], [8, 3, 2]]],
-    amp: none, level: -18, dark: 0, pan: -10, reverb: 30,
+    sound: "Layered grand, sampled", player: "CONCERT GRAND", amp: none, level: -18, dark: 0,
+    pan: -10, reverb: 30,
   },
   lead: {
     sound: {"Bandoneon, model": 5, "Violin, sampled": 3}, player: "BANDO", phrases: "pairs",
@@ -37,6 +32,7 @@ let genre = {
     moves: {shape: "tremolo", depth: 14, every: "1/8"},
     grows: {type: "HALL 16", low: 4, high: 14},
   },
+  bassline: {style: "tango"},
   melody: {style: "tango"},
   style: {mix: "TANGO", glue: 3},
 }

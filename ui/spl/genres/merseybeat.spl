@@ -21,21 +21,21 @@ let genre = {
     kit: "Standard kit, sampled", level: -2, dark: 0, reverb: 18,
     effect: {type: "warm", amount: 30, mix: 60},
   },
+  beat: {style: "rock"},
   bass: {
-    sound: "Finger bass, sampled",
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [14, 6, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1], [30, 5, 1]],
-    level: 22, reverb: 3, effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Finger bass, sampled", level: 22, reverb: 3,
+    effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Clean guitar, sampled",
-    line: [[2, 1, 1], [6, 1, 1], [14, 3, 1]],
-    amp: "clean", level: 34, pan: -16, chorus: 30, echo: 10, reverb: 32,
-    effect: {type: "chorus", amount: 60, mix: 90},
+    sound: "Clean guitar, sampled", amp: "clean", level: 34, pan: -16, chorus: 30, echo: 10,
+    reverb: 32, effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
     in_thirds: false, sings: "ROCK", level: -21, pan: -3, chorus: 30, reverb: 32, grows: none,
   },
+  bassline: {style: "melodic pop"},
+  comping: {style: "jangle"},
   melody: {
     style: "pop hook", notes: [4, 7], offbeat: 18, pickups: 45, leaps: 32, repeats: 20,
     phrases: "aaba",

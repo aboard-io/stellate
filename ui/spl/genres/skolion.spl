@@ -9,12 +9,8 @@ let genre = {
     slows: 25, accents: none,
   },
   drums: {reverb: 17},
-  bass: {line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]], reverb: 28},
-  chords: {
-    sound: "Lute, synth", player: "LUTE",
-    line: [[0, 3, 8], [8, 3, 8]],
-    level: -30, pan: -12, reverb: 37,
-  },
+  bass: {reverb: 28},
+  chords: {sound: "Lute, synth", player: "LUTE", level: -30, pan: -12, reverb: 37},
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "hold", level: -15, pan: -3,
     reverb: 35, moves: {shape: "vibrato", depth: 1},

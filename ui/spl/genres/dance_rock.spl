@@ -20,21 +20,20 @@ let genre = {
     effect: {type: "warm", amount: 35, mix: 80},
   },
   bass: {
-    sound: "Finger bass, sampled", player: "ACID",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 7, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 7, 1], [30, 7, 1]],
-    slides: true, level: 3, effect: {type: "warm", amount: 45, mix: 90},
+    sound: "Finger bass, sampled", player: "ACID", slides: true, level: 3,
+    effect: {type: "warm", amount: 45, mix: 90},
   },
   chords: {
-    sound: "String machine", player: "PAD",
-    line: [[2, 1, 1], [6, 1, 1], [10, 1, 2], [14, 1, 1]],
-    amp: none, level: -2, dark: 0, pan: -6, chorus: 30, echo: 8,
-    effect: {type: "chorus", amount: 60, mix: 100}, grows: none,
+    sound: "String machine", player: "PAD", amp: none, level: -2, dark: 0, pan: -6, chorus: 30,
+    echo: 8, effect: {type: "chorus", amount: 60, mix: 100}, grows: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "VOX", phrases: "hold", in_thirds: true, sings: "ROCK",
     level: 0, pan: -1, chorus: 8, echo: 23, reverb: 29,
     effect: {type: "warm", amount: 50, mix: 80}, grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  bassline: {style: "disco walk"},
+  comping: {style: "post-punk guitar"},
   melody: {
     style: "rock riff", by: {riff: 2, song: 2}, offbeat: 52, held: 52, rests: 28,
     range: [-1, 7],

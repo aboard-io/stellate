@@ -22,19 +22,17 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
-    sound: "Ladder bass",
-    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 6, 1], [11, 6, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 3, 1], [27, 4, 1], [30, 5, 1]],
-    level: 24, effect: {type: "warm", amount: 40, mix: 90},
+    sound: "Ladder bass", level: 24, effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {
-    sound: "Saw lead", player: "SYNTH",
-    line: [[0, 1, 1], [4, 5, 1], [8, 3, 1], [12, 5, 1]],
-    level: -15, pan: -24, echo: 23, reverb: 32, grows: {type: "BBD", low: 8, high: 24},
+    sound: "Saw lead", player: "SYNTH", level: -15, pan: -24, echo: 23, reverb: 32,
+    grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
     phrases: "vary", in_thirds: false, sings: "IDOL", level: -12, pan: 20, echo: 33, reverb: 33,
     effect: {type: "warm", amount: 40, mix: 70}, grows: none,
   },
+  comping: {style: "pop piano"},
   melody: {
     style: "pop hook", offbeat: 54, shape: {falls: 2, level: 1, wave: 1}, leaps: 24,
     repeats: 38, chorus: {new: 3, higher: 2},

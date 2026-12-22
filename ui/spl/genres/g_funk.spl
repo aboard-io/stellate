@@ -20,23 +20,24 @@ let genre = {
     kit: "Boom kit, sampled", level: 6, reverb: 15, effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
-    sound: "Ladder bass", player: "BASS",
-    line: [[0, 1, 2], [4, 1, 1], [6, 8, 1], [8, 7, 2], [12, 5, 1], [16, 1, 2], [20, 1, 1], [22, 8, 1], [24, 4, 2], [28, 5, 1], [30, 7, 1]],
-    level: 4, reverb: 0, effect: {type: "warm", amount: 45, mix: 80},
+    sound: "Ladder bass", player: "BASS", level: 4, reverb: 0,
+    effect: {type: "warm", amount: 45, mix: 80},
   },
   chords: {
-    sound: "Tine piano, FM", player: "TINES",
-    line: [[0, 3, 1], [10, 3, 1], [14, 5, 2]],
-    amp: none, level: -10, dark: 0, pan: -12, chorus: 30, echo: 15, reverb: 30, effect: none,
+    sound: "Tine piano, FM", player: "TINES", amp: none, level: -10, dark: 0, pan: -12,
+    chorus: 30, echo: 15, reverb: 30, effect: none,
     moves: {shape: "tremolo", depth: 15, every: "1/8"},
   },
   lead: {
     sound: "Saw lead", player: "SYNTH", level: -9, echo: 30, reverb: 35, effect: none,
     moves: {shape: "vibrato", depth: 3},
   },
+  bassline: {style: "synth funk"},
+  comping: {style: "sampled chord"},
   melody: {
     style: "synth hook", by: {riff: 2, song: 1}, notes: [3, 7], held: 100, range: [3, 12],
     leaps: 26, figures: [[1, -1, -1], [-1, -1]],
   },
+  flow: {style: "laid back"},
   style: {glue: 5},
 }

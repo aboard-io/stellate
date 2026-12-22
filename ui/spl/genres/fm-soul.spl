@@ -19,14 +19,9 @@ let genre = {
     kit: "Twelve-bit kit, sampled", level: 12, dark: 1,
   },
   bass: {
-    sound: "Ladder bass", player: "BASS",
-    line: [[0, 1, 1], [3, 1, 1], [6, 8, 1], [10, 7, 1], [12, 5, 1], [14, 1, 1], [16, 1, 1], [19, 1, 1], [22, 8, 1], [26, 4, 1], [28, 5, 1], [30, 7, 1]],
-    slides: false, level: 2, reverb: 3,
+    sound: "Ladder bass", player: "BASS", slides: false, level: 2, reverb: 3,
   },
-  chords: {
-    line: [[0, 1, 1], [4, 1, 1]],
-    level: -14, pan: -24, reverb: 35, grows: none,
-  },
+  chords: {level: -14, pan: -24, reverb: 35, grows: none},
   lead: {
     level: -12, pan: 13, reverb: 36, grows: {type: "TAPE", low: 6, high: 18},
   },

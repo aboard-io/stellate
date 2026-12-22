@@ -92,7 +92,7 @@ svg.gp-map text { font: 700 var(--gp-fs, 11px) var(--mono); text-anchor: middle;
 .gp .p-btn:disabled { opacity: 0.45; cursor: default; }
 
 /* the melody engine */
-.gp-melody.gp-panel { grid-column: 1 / -1; }
+.gp-parts.gp-panel { grid-column: 1 / -1; }
 .gp-tunes { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 5px; }
 .gp-tunes .p-btn { height: 54px; padding: 3px; } .gp-tunes svg { width: 100%; height: 100%; } .gp-tunes .note { fill: var(--red); } .gp-tunes .active .note { fill: var(--surf); } .gp-tunes .bar { fill: var(--line); }
 .gp-tunewords { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 6px 14px; }

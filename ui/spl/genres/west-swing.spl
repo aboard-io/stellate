@@ -20,14 +20,10 @@ let genre = {
     rim: [7],
     level: -7, reverb: 18,
   },
-  bass: {
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1]],
-    level: 20, reverb: 2,
-  },
+  beat: {style: "brushes"},
+  bass: {level: 20, reverb: 2},
   chords: {
-    sound: "Steel guitar, sampled", player: "STEEL GUITAR",
-    line: [[0, 3, 1], [10, 5, 1]],
-    level: 3, reverb: 25, grows: none,
+    sound: "Steel guitar, sampled", player: "STEEL GUITAR", level: 3, reverb: 25, grows: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", level: -15, pan: 14, reverb: 27,

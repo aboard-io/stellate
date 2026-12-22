@@ -11,15 +11,11 @@ let genre = {
     hat: [6, 14],
     level: 13, reverb: 18,
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 6, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 6, 1], [26, 6, 1], [28, 7, 1], [30, 7, 1]],
-    level: 26, reverb: 4,
-  },
-  chords: {
-    line: [[2, 6, 1], [10, 5, 1], [14, 5, 1]],
-    level: 4, pan: -3, reverb: 33, grows: {type: "VHS", low: 6, high: 17},
-  },
+  bass: {level: 26, reverb: 4},
+  chords: {level: 4, pan: -3, reverb: 33, grows: {type: "VHS", low: 6, high: 17}},
   lead: {sings: "OPERA SOPRANO", level: 17, reverb: 39, grows: none},
+  bassline: {style: "synth eighths"},
+  comping: {style: "film strings"},
   melody: {
     style: "suspense", by: {riff: 3, arpeggio: 1}, notes: [5, 10], rests: 10, leaps: 42,
   },

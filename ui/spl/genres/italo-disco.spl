@@ -19,20 +19,16 @@ let genre = {
     then: none,
     kit: "Club kit", level: 13, dark: 1, reverb: 18,
   },
-  bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [2, 8, 1], [4, 1, 1], [6, 8, 1], [8, 1, 1], [10, 8, 1], [12, 1, 1], [14, 8, 1], [16, 1, 1], [18, 8, 1], [20, 1, 1], [22, 8, 1], [24, 5, 1], [26, 8, 1], [28, 7, 1], [30, 8, 1]],
-    level: 18,
-  },
+  bass: {sound: "Finger bass, sampled", player: "UPRIGHT", level: 18},
   chords: {
-    sound: "String machine", player: "PAD",
-    line: [[2, 3, 1], [10, 1, 1], [14, 1, 1]],
-    level: -6, pan: 3, echo: 8, reverb: 34, grows: none,
+    sound: "String machine", player: "PAD", level: -6, pan: 3, echo: 8, reverb: 34, grows: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", level: -5, pan: 22, chorus: 8, echo: 23,
     reverb: 27, grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  bassline: {style: "synth octaves"},
+  comping: {style: "synth pop"},
   melody: {
     style: "synth hook", held: 60, range: [1, 10], shape: {falls: 3, arch: 1}, leaps: 30,
   },

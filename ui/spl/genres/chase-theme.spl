@@ -20,12 +20,8 @@ let genre = {
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14],
     level: 9, dark: 1, reverb: 18, effect: {type: "warm", amount: 40, mix: 80},
   },
-  bass: {
-    line: [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 1, 1], [4, 1, 1], [5, 1, 1], [6, 1, 1], [7, 1, 1], [8, 1, 1], [9, 1, 1], [10, 1, 1], [11, 1, 1], [12, 1, 1], [13, 1, 1], [14, 1, 1], [15, 1, 1], [16, 1, 1], [17, 1, 1], [18, 1, 1], [19, 1, 1], [20, 1, 1], [21, 1, 1], [22, 1, 1], [23, 1, 1], [24, 7, 1], [25, 7, 1], [26, 7, 1], [27, 7, 1], [28, 5, 1], [29, 5, 1], [30, 5, 1], [31, 5, 1]],
-    level: 19, effect: {type: "warm", amount: 40, mix: 90},
-  },
+  bass: {level: 19, effect: {type: "warm", amount: 40, mix: 90}},
   chords: {
-    line: [[0, 1, 1], [8, 3, 1]],
     level: -14, pan: -27, echo: 23, reverb: 34, effect: {type: "chorus", amount: 60, mix: 100},
     moves: none, grows: {type: "BBD", low: 8, high: 24},
   },
@@ -33,6 +29,7 @@ let genre = {
     sound: "Poly brass", player: "SYNTH", sings: "OPERA SOPRANO", level: -2, dark: 0, pan: 16,
     chorus: 8, echo: 33, reverb: 31, effect: {type: "warm", amount: 40, mix: 70}, grows: none,
   },
+  comping: {style: "film pulse"},
   melody: {
     style: "action pulse", by: {riff: 3, sequence: 2}, notes: [7, 13], leaps: 32, chromatic: 26,
   },

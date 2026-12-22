@@ -18,15 +18,11 @@ let genre = {
     effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled",
-    line: [[0, 1, 1], [4, 5, 1], [6, 6, 1], [8, 7, 1], [12, 6, 1], [14, 5, 1], [16, 1, 1], [20, 5, 1], [22, 6, 1], [24, 8, 1], [28, 7, 1], [30, 5, 1]],
-    level: 23, effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Finger bass, sampled", level: 23, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR",
-    line: [[2, 3, 1], [6, 5, 1], [14, 3, 1]],
-    amp: "clean", level: 36, dark: 1, pan: 2, chorus: 30, echo: 10,
-    effect: {type: "chorus", amount: 60, mix: 90},
+    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 36, dark: 1, pan: 2,
+    chorus: 30, echo: 10, effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
@@ -34,6 +30,7 @@ let genre = {
     level: 17, dark: 2, pan: 3, chorus: 30, echo: 15, reverb: 36, effect: none,
     grows: {type: "TAPE", low: 6, high: 18},
   },
+  bassline: {style: "spy vamp"},
   melody: {
     style: "spy theme", by: {song: 3, riff: 2}, notes: [3, 7], held: 82, leaps: 44,
   },

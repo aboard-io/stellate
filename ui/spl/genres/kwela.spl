@@ -15,18 +15,14 @@ let genre = {
     rim: [],
     level: -5, dark: 1, reverb: 25,
   },
-  bass: {
-    line: [[0, 1, 1], [4, 3, 1], [8, 5, 1], [12, 3, 1], [16, 1, 1], [20, 3, 1], [24, 4, 1], [28, 5, 1]],
-    walks: true, level: 16, reverb: 2,
-  },
+  bass: {level: 16, reverb: 2},
   chords: {
-    sound: "Steel guitar, sampled", player: "STEEL GUITAR",
-    line: [[0, 3, 2], [3, 3, 1], [6, 5, 1], [10, 3, 1]],
-    level: -28, pan: -26, reverb: 28,
+    sound: "Steel guitar, sampled", player: "STEEL GUITAR", level: -28, pan: -26, reverb: 28,
   },
   lead: {
     sound: "Tin whistle, sampled", player: "TIN WHISTLE", level: -22, pan: 12, reverb: 36,
   },
+  comping: {style: "four to the bar"},
   melody: {
     style: "mbaqanga", by: {riff: 3, line: 1}, offbeat: 40, triplets: 14, range: [1, 12],
     figures: [[1, -1, -1], [2, -1, -1]],

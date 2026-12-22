@@ -17,16 +17,15 @@ let genre = {
     rim: [2, 6, 10, 14],
     with_bass: true, kit: "Hand drum kit, sampled", level: -4, reverb: 20,
   },
+  beat: {style: "latin"},
   bass: {
-    sound: {"Finger bass, sampled": 4, "Sub bass": 1}, player: "FINGER BASS",
-    line: [[[0, 1, 4], [4, 3, 2], [6, 5, 2], [8, 1, 4], [12, 3, 2], [14, 5, 2]], [[0, 1, 6], [8, 5, 3], [12, 3, 3]]],
-    level: -6, effect: {type: "warm", amount: 40, mix: 70},
+    sound: {"Finger bass, sampled": 4, "Sub bass": 1}, player: "FINGER BASS", level: -6,
+    effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR",
-    line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]],
-    amp: "clean", level: 18, dark: 1, pan: -12, echo: 15, reverb: 25,
-    effect: {type: "chorus", amount: 40, mix: 60}, grows: {type: "FIR ECHO", low: 8, high: 26},
+    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 18, dark: 1,
+    pan: -12, echo: 15, reverb: 25, effect: {type: "chorus", amount: 40, mix: 60},
+    grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
     sound: {"Accordion, sampled": 4, "Flute, sampled": 2, "Clarinet, sampled": 2},
@@ -34,6 +33,8 @@ let genre = {
     reverb: 30, effect: {type: "chorus", amount: 50, mix: 70},
     moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
+  bassline: {style: "cumbia"},
+  comping: {style: "cumbia"},
   melody: {style: "cumbia"},
   style: {sound: "latin", mix: "LATIN"},
 }

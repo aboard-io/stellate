@@ -15,16 +15,13 @@ let genre = {
     rim: [2, 6, 10, 14],
     level: 1, reverb: 21, effect: {type: "warm", amount: 30, mix: 60},
   },
+  beat: {style: "drummer"},
   bass: {
-    player: "UPRIGHT",
-    line: [[0, 1, 1], [4, 1, 1], [8, 7, 1], [12, 7, 1], [16, 6, 1], [20, 6, 1], [24, 5, 1], [28, 5, 1]],
-    level: 26, effect: {type: "warm", amount: 40, mix: 70},
+    player: "UPRIGHT", level: 26, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[2, 6, 1], [6, 6, 1], [10, 5, 1], [14, 3, 1]],
-    level: -7, pan: -21, chorus: 30, echo: 10, reverb: 32,
-    effect: {type: "chorus", amount: 60, mix: 90},
+    sound: "Soprano quartet, sung", player: "CHOIR", level: -7, pan: -21, chorus: 30, echo: 10,
+    reverb: 32, effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
@@ -32,6 +29,8 @@ let genre = {
     chorus: 30, echo: 18, reverb: 38, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 6, high: 18},
   },
+  bassline: {style: "walking continuo"},
+  comping: {style: "eighth notes"},
   melody: {
     style: "classical", by: {song: 4, sequence: 1}, offbeat: 24, rests: 18,
     chorus: {higher: 2, new: 2},

@@ -22,15 +22,10 @@ let genre = {
     then: none,
     kit: "Standard kit, sampled", level: 2, echo: 30, reverb: 60, effect: none,
   },
-  bass: {
-    line: [[0, 1, 1], [5, 5, 1], [8, 4, 1], [11, 6, 1]],
-    level: 31, reverb: 34, effect: {type: "chorus", amount: 60, mix: 100},
-  },
+  bass: {level: 31, reverb: 34, effect: {type: "chorus", amount: 60, mix: 100}},
   chords: {
-    sound: "Clean guitar, sampled", player: "PAD",
-    line: [[0, 1, 1]],
-    amp: none, level: -18, pan: -15, chorus: 40, echo: 30, reverb: 60,
-    effect: {type: "flanger", amount: 30, mix: 80},
+    sound: "Clean guitar, sampled", player: "PAD", amp: none, level: -18, pan: -15, chorus: 40,
+    echo: 30, reverb: 60, effect: {type: "flanger", amount: 30, mix: 80},
     moves: {shape: "wobble", depth: 25, every: "4 bars"},
     grows: {type: "BBD", low: 10, high: 32},
   },
@@ -39,6 +34,8 @@ let genre = {
     pan: 24, echo: 53, reverb: 60, effect: none, moves: {shape: "vibrato", depth: 1},
     grows: none,
   },
+  bassline: {style: "ostinato"},
+  comping: {style: "wash"},
   melody: {
     style: "guitar haze", by: {riff: 2, tones: 2}, notes: [2, 6], repeats: 26,
     phrases: {aaaa: 2, aaab: 1},

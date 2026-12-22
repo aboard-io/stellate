@@ -16,15 +16,10 @@ let genre = {
     snare: [0, 8, 12],
     kit: "World kit, sampled", level: 3, reverb: 30,
   },
-  bass: {
-    sound: "Cello, sampled", player: "CELLO",
-    line: [[0, 1, 1], [4, 1, 1], [8, 1, 1], [12, 5, 1], [14, 4, 1]],
-    level: 19, reverb: 13,
-  },
+  beat: {style: "dance"},
+  bass: {sound: "Cello, sampled", player: "CELLO", level: 19, reverb: 13},
   chords: {
-    sound: "Lute, synth", player: "LUTE",
-    line: [[0, 3, 1], [4, 3, 1], [8, 3, 1], [12, 3, 1], [14, 3, 1]],
-    level: 24, dark: 1, pan: -17, reverb: 36,
+    sound: "Lute, synth", player: "LUTE", level: 24, dark: 1, pan: -17, reverb: 36,
   },
   lead: {
     sound: "Recorder, sampled", player: "RECORDER", phrases: "pairs", sings: "CHORAL",
@@ -32,6 +27,8 @@ let genre = {
     moves: {shape: "tremolo", depth: 14, every: "1/8"},
     grows: {type: "HALL 16", low: 4, high: 14},
   },
+  bassline: {style: "ground bass"},
+  comping: {style: "continuo"},
   melody: {
     style: "court dance", notes: [2, 5], leaps: 16, phrases: {aabb: 2, abac: 2},
   },

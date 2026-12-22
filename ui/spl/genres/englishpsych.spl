@@ -16,17 +16,14 @@ let genre = {
     then: [{tom: [12, 13, 14, 15]}],
     kit: "Standard kit, sampled", reverb: 22,
   },
-  bass: {
-    sound: "Fat saw bass", player: "BASS",
-    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 3, 1], [8, 1, 1], [10, 3, 1], [12, 5, 1], [14, 6, 1], [16, 1, 1], [18, 3, 1], [20, 5, 1], [22, 3, 1], [24, 8, 1], [26, 6, 1], [28, 5, 1], [30, 3, 1]],
-    level: 12, reverb: 4,
-  },
+  bass: {sound: "Fat saw bass", player: "BASS", level: 12, reverb: 4},
   chords: {
-    sound: "Jazz organ, synth", player: "ORGAN",
-    line: [[10, 1, 1], [14, 1, 1]],
-    amp: none, level: -4, pan: -17, reverb: 28, grows: {type: "TAPE", low: 5, high: 16},
+    sound: "Jazz organ, synth", player: "ORGAN", amp: none, level: -4, pan: -17, reverb: 28,
+    grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {level: -12, pan: 0, reverb: 32, grows: none},
+  bassline: {style: "oompah"},
+  comping: {style: "pop piano"},
   melody: {
     style: "music hall", by: {song: 3, sequence: 1}, notes: [4, 8], leaps: 44, chromatic: 18,
     chorus: "new",

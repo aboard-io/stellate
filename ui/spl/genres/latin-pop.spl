@@ -22,20 +22,18 @@ let genre = {
     then: [{kick: [0, 3, 8, 11, 14]}],
     kit: "Standard kit, sampled", level: -8, dark: 0, reverb: 19, effect: none,
   },
-  bass: {
-    line: [[0, 1, 2], [6, 5, 1], [8, 1, 2], [14, 5, 1], [16, 1, 2], [22, 5, 1], [24, 8, 2], [28, 7, 1], [30, 5, 1]],
-    level: 40, effect: {type: "warm", amount: 30, mix: 50},
-  },
+  beat: {style: "latin"},
+  bass: {level: 40, effect: {type: "warm", amount: 30, mix: 50}},
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[6, 5, 1], [10, 1, 1], [14, 6, 1]],
-    plays: "line", pan: -22, chorus: 0, reverb: 30, effect: none,
-    grows: {type: "FIR ECHO", low: 8, high: 26},
+    sound: "String section, sampled", player: "STRINGS", plays: "line", pan: -22, chorus: 0,
+    reverb: 30, effect: none, grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
     phrases: "vary", sings: "LATIN", level: -22, pan: 23, echo: 18, effect: none, moves: none,
     grows: none,
   },
+  bassline: {style: "tresillo"},
+  comping: {style: "strum"},
   melody: {
     rhythms: [[0, 3, 6, 8, 11, 14], [0, 2, 3, 6, 7, 10, 12], [2, 3, 6, 8, 10, 11, 14]],
     shape: {falls: 3, level: 1}, leaps: 14, figures: [[-1, -1, -1], [1, -1, -1]],

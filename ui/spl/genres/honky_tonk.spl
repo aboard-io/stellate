@@ -17,19 +17,17 @@ let genre = {
     rim: [15],
     plays: true, kit: "Acoustic kit, sampled", level: -2, reverb: 9,
   },
-  bass: {
-    line: [[0, 1, 1], [8, 5, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1]],
-    level: 17, reverb: 11,
-  },
+  bass: {level: 17, reverb: 11},
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR",
-    line: [[0, 1, 1]],
-    amp: "clean", level: 21, dark: 1, pan: -12, reverb: 28, grows: none,
+    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 21, dark: 1,
+    pan: -12, reverb: 28, grows: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "OUTLAW", level: -25,
     pan: 1, reverb: 31, grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "two beat walks"},
+  comping: {style: "boogie"},
   melody: {
     style: "country", triplets: 12, rests: 36, range: [-3, 7], shape: {falls: 4, arch: 1},
     repeats: 30,

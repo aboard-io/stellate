@@ -18,14 +18,10 @@ let genre = {
     plays: true, kit: "Acoustic kit, sampled", level: 1, dark: 0, reverb: 20,
     effect: {type: "warm", amount: 35, mix: 70},
   },
-  bass: {
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [14, 6, 1], [16, 1, 1], [20, 5, 1], [24, 8, 1], [28, 6, 1], [30, 5, 1]],
-    level: 13, reverb: 4, effect: {type: "warm", amount: 30, mix: 60},
-  },
+  beat: {style: "drummer"},
+  bass: {level: 13, reverb: 4, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    player: "STEEL GUITAR",
-    line: [[2, 5, 1], [6, 1, 1], [10, 1, 1], [14, 4, 1]],
-    level: -14, dark: 0, pan: -10, chorus: 15, reverb: 31,
+    player: "STEEL GUITAR", level: -14, dark: 0, pan: -10, chorus: 15, reverb: 31,
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
@@ -33,6 +29,8 @@ let genre = {
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
     grows: none,
   },
+  bassline: {style: "song"},
+  comping: {style: "strum"},
   melody: {
     style: "folk song", offbeat: 28, held: 82, rests: 26, phrases: {abab: 2, abac: 2},
     chorus: {higher: 3, new: 1},

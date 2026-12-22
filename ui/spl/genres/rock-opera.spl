@@ -19,18 +19,14 @@ let genre = {
     then: none,
     kit: "Power kit, sampled", level: 6, reverb: 17,
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 4, 1], [26, 4, 1], [28, 5, 1], [30, 5, 1]],
-  },
   chords: {
-    sound: "String machine", player: "PAD",
-    line: [[0, 1, 1], [4, 4, 1]],
-    level: -13, pan: -15, reverb: 28, grows: none,
+    sound: "String machine", player: "PAD", level: -13, pan: -15, reverb: 28, grows: none,
   },
   lead: {
     sound: "Soprano quartet, sung", player: "CHOIR", sings: "ARENA", level: -20, pan: 17,
     grows: {type: "TANK", low: 6, high: 16},
   },
+  bassline: {style: "rock eighths"},
   melody: {
     style: "show tune", by: {song: 4, recite: 1}, solo: "line", offbeat: 22, leaps: 42,
     chorus: {higher: 3, new: 2},

@@ -15,16 +15,11 @@ let genre = {
     rim: [8],
     plays: true, kit: "Brush kit, sampled", level: 2, reverb: 8,
   },
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 4], [8, 5, 4], [16, 1, 4], [24, 6, 4], [28, 5, 4]],
-    level: 18,
-  },
-  chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[2, 3, 1], [10, 7, 1], [14, 5, 1]],
-    level: -11, pan: 4,
-  },
+  beat: {style: "brushes"},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 18},
+  chords: {sound: "String section, sampled", player: "STRINGS", level: -11, pan: 4},
   lead: {level: -14, pan: 22},
+  bassline: {style: "two then walk"},
+  comping: {style: "film strings"},
   melody: {style: "crooner"},
 }

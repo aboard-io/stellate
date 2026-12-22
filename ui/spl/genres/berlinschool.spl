@@ -12,20 +12,17 @@ let genre = {
   },
   drums: {kit: "Rhythm box kit", level: 0, echo: 0, reverb: 23},
   bass: {
-    sound: "Ladder bass", player: "UPRIGHT",
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1]],
-    level: 19, reverb: 30, effect: none,
+    sound: "Ladder bass", player: "UPRIGHT", level: 19, reverb: 30, effect: none,
   },
   chords: {
-    sound: "Poly synth", player: "POLY SYNTH",
-    line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [14, 5, 1]],
-    level: -3, pan: -15, chorus: 0, echo: 15, reverb: 37, effect: none, moves: none,
-    grows: {type: "BBD", low: 12, high: 26},
+    sound: "Poly synth", player: "POLY SYNTH", level: -3, pan: -15, chorus: 0, echo: 15,
+    reverb: 37, effect: none, moves: none, grows: {type: "BBD", low: 12, high: 26},
   },
   lead: {
     sound: "Saw lead", player: "SAW LEAD", phrases: "pairs", sings: "CHORAL", level: -15,
     dark: 0, pan: 2, echo: 20, reverb: 41, moves: none, grows: none,
   },
+  comping: {style: "arpeggiator"},
   melody: {style: "sequencer"},
   style: {mix: "SYNTH"},
 }

@@ -14,15 +14,15 @@ let genre = {
   drums: {plays: false, kit: "World kit, sampled", reverb: 21},
   bass: {sound: "Low cello, sampled", player: "BASSES", level: -12, reverb: 40},
   chords: {
-    sound: {"Lute, synth": 3, "Fiddle, sampled": 2}, player: "LUTE",
-    line: [[0, 1, 3], [3, 5, 3], [6, 1, 6]],
-    plays: "line", level: 19, pan: -21, reverb: 49,
+    sound: {"Lute, synth": 3, "Fiddle, sampled": 2}, player: "LUTE", plays: "line", level: 19,
+    pan: -21, reverb: 49,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", in_thirds: true,
     sings: "ANCIENT", level: -11, pan: 9, chorus: 10, reverb: 53,
     moves: {shape: "vibrato", depth: 1},
   },
+  comping: {style: "plucked drone"},
   melody: {
     style: "medieval dance", by: "song", held: 95, rests: 24, shape: "arch", leaps: 14,
     phrases: {abab: 2, abac: 2},

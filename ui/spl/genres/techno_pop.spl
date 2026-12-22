@@ -16,15 +16,14 @@ let genre = {
     kit: "Twelve-bit kit, sampled", level: 9, dark: 1, reverb: 22,
     effect: {type: "warm", amount: 30, mix: 60},
   },
+  beat: {style: "machine"},
   bass: {
-    sound: "Ladder bass", player: "ACID",
-    line: [[0, 1, 1], [2, 1, 1], [4, 8, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 8, 1], [22, 1, 1], [24, 6, 1], [26, 6, 1], [28, 5, 1], [30, 3, 1]],
-    slides: true, level: 5, effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Ladder bass", player: "ACID", slides: true, level: 5,
+    effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Pulse lead", player: "SYNTH",
-    line: [[2, 5, 1], [6, 4, 1], [10, 7, 1], [14, 7, 1]],
-    pan: -16, chorus: 30, echo: 13, reverb: 32, effect: {type: "chorus", amount: 60, mix: 90},
+    sound: "Pulse lead", player: "SYNTH", pan: -16, chorus: 30, echo: 13, reverb: 32,
+    effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
@@ -32,6 +31,8 @@ let genre = {
     chorus: 23, echo: 20, reverb: 33, moves: {shape: "vibrato", depth: 1},
     grows: {type: "DIODE CLIP", low: 6, high: 20},
   },
+  bassline: {style: "synth eighths"},
+  comping: {style: "synth pop"},
   melody: {
     style: "synth hook", by: {riff: 2, sequence: 2}, notes: [6, 11], held: 56, leaps: 38,
     chromatic: 6,

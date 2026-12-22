@@ -15,21 +15,19 @@ let genre = {
     tom: [0, 8],
     kit: "Orchestral kit, sampled", level: 1, reverb: 55,
   },
-  bass: {
-    sound: "Low cello, sampled", player: "TUBA",
-    line: [[0, 1, 8], [8, 5, 8]],
-    level: -2, reverb: 50,
-  },
+  beat: {style: "march"},
+  bass: {sound: "Low cello, sampled", player: "TUBA", level: -2, reverb: 50},
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[0, 3, 8], [8, 4, 8]],
-    level: -21, pan: -10, chorus: 20, reverb: 60, grows: {type: "HALL 16", low: 6, high: 18},
+    sound: "String section, sampled", player: "STRINGS", level: -21, pan: -10, chorus: 20,
+    reverb: 60, grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
     sound: "Brass section, sampled", player: "HORNS", phrases: "long", in_thirds: true,
     sings: "ART SONG", level: 5, pan: 10, echo: 10, reverb: 60,
     moves: {shape: "vibrato", depth: 1},
   },
+  bassline: {style: "romantic"},
+  comping: {style: "tremolo strings"},
   melody: {style: "romantic", by: {song: 3, sequence: 2}, leaps: 36, chromatic: 12},
   style: {sound: "orchestral", mix: "CLASSICAL", glue: 2},
 }

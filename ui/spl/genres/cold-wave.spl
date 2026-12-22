@@ -16,15 +16,10 @@ let genre = {
     then: [{snare: [4, 12, 15]}],
     kit: "Rhythm box kit", level: -1, reverb: 15,
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 8, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 8, 1], [22, 1, 1], [24, 6, 1], [26, 6, 1], [28, 5, 1], [30, 5, 1]],
-    reverb: 4,
-  },
-  chords: {
-    line: [[0, 1, 1], [4, 4, 2], [6, 5, 1], [12, 1, 1], [14, 5, 1]],
-    level: 22, pan: -3, reverb: 26,
-  },
+  bass: {reverb: 4},
+  chords: {level: 22, pan: -3, reverb: 26},
   lead: {level: -11, pan: 12, reverb: 29},
+  comping: {style: "cold synth"},
   melody: {
     style: "cold song", by: {riff: 2, song: 2}, notes: [3, 6], held: 66, rests: 44,
   },

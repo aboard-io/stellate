@@ -11,14 +11,10 @@ let genre = {
     swells: 30, contrast: 25,
   },
   drums: {reverb: 11},
-  bass: {
-    line: [[0, 1, 1], [1, 5, 1], [2, 4, 2], [14, 6, 1], [15, 6, 1]],
-    reverb: 20,
-  },
-  chords: {
-    line: [[2, 3, 1], [6, 1, 1], [14, 3, 1]],
-    pan: -2, reverb: 29, grows: {type: "HALL 16", low: 4, high: 12},
-  },
+  bass: {reverb: 20},
+  chords: {pan: -2, reverb: 29, grows: {type: "HALL 16", low: 4, high: 12}},
   lead: {level: -7, pan: 17, reverb: 38},
+  bassline: {style: "romantic"},
+  comping: {style: "arpeggiator"},
   melody: {style: "etude"},
 }

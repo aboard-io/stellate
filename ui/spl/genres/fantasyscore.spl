@@ -16,18 +16,12 @@ let genre = {
     tom: [0, 8],
     level: 6, reverb: 24,
   },
-  bass: {
-    line: [[0, 5, 1], [1, 1, 2], [3, 5, 1], [4, 1, 1], [5, 5, 1], [6, 5, 1], [8, 6, 1], [10, 4, 1], [12, 8, 1], [13, 8, 1], [15, 3, 1]],
-    level: 28, reverb: 10,
-  },
-  chords: {
-    player: "STRINGS",
-    line: [[2, 1, 1], [6, 1, 1], [10, 3, 1], [14, 1, 1]],
-    level: -7, pan: -9, reverb: 38, grows: none,
-  },
+  bass: {level: 28, reverb: 10},
+  chords: {player: "STRINGS", level: -7, pan: -9, reverb: 38, grows: none},
   lead: {
     sound: "Fiddle, sampled", player: "FIDDLE", level: -11, pan: 12, reverb: 47,
     grows: {type: "TAPE", low: 6, high: 18},
   },
+  comping: {style: "film strings"},
   melody: {notes: [3, 7], triplets: 14, range: [-3, 9], shape: "arch", leaps: 32},
 }

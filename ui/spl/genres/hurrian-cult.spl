@@ -7,15 +7,8 @@ let genre = {
     graces: none, tremolo: none, thirds: 25, drone: 10, broken: 30, rubato: 25, slows: 15,
   },
   drums: {reverb: 17},
-  bass: {
-    sound: "Harp, sampled",
-    line: [[0, 1, 2], [2, 1, 2], [4, 1, 4], [8, 3, 2], [10, 3, 2], [12, 2, 4]],
-    reverb: 23,
-  },
-  chords: {
-    line: [[0, 5, 2], [2, 5, 2], [4, 5, 4], [8, 8, 2], [10, 8, 2], [12, 6, 4]],
-    level: -6, pan: -5, reverb: 30,
-  },
+  bass: {sound: "Harp, sampled", reverb: 23},
+  chords: {level: -6, pan: -5, reverb: 30},
   lead: {phrases: "long", pan: 10, reverb: 34},
   melody: {
     style: "chant", by: {song: 3, arpeggio: 1}, notes: [3, 6], shape: {falls: 3, arch: 2},

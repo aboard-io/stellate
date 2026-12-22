@@ -17,20 +17,19 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     plays: true, kit: "Jazz kit, sampled", level: -8, reverb: 18,
   },
+  beat: {style: "brushes"},
   bass: {
     sound: "Upright bass, sampled", player: "UPRIGHT", level: 15, reverb: 0,
     effect: {type: "warm", amount: 25, mix: 50},
   },
-  chords: {
-    line: [[0, 3, 1], [6, 5, 1], [10, 3, 1], [12, 3, 1]],
-    level: -9, pan: 2, reverb: 22, grows: none,
-  },
+  chords: {level: -9, pan: 2, reverb: 22, grows: none},
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "vary", in_thirds: true,
     sings: "JAZZ", level: -14, pan: 8, echo: 10, reverb: 28,
     effect: {type: "warm", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
     grows: {type: "HALL 16", low: 4, high: 14},
   },
+  bassline: {style: "walk"},
   melody: {
     style: "swing riff", by: {riff: 3, answer: 2}, triplets: 18, rests: 32, repeats: 44,
   },

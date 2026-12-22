@@ -15,20 +15,19 @@ let genre = {
     tom: [{at: 2, chance: 60}, 5, {at: 8, chance: 60}, 11],
     kit: "Hand drum kit, model", level: -14, reverb: 20,
   },
+  beat: {style: "sparse"},
   bass: {
-    sound: "Bass choir, sung", player: "BASS SINGERS",
-    line: [[0, 1, 2], [5, 3, 1], [6, 1, 2], [11, 2, 1]],
-    level: -13, reverb: 31,
+    sound: "Bass choir, sung", player: "BASS SINGERS", level: -13, reverb: 31,
   },
   chords: {
-    sound: "Alto trio, sung", player: "CHOIR",
-    line: [[1, 5, 1], [3, 8, 1], [4, 5, 1], [7, 6, 1], [9, 8, 1], [10, 5, 1]],
-    plays: "line", level: -29, pan: 2, reverb: 41,
+    sound: "Alto trio, sung", player: "CHOIR", plays: "line", level: -29, pan: 2, reverb: 41,
   },
   lead: {
     sound: "Soprano quartet, sung", player: "CHOIR", sings: "SACRED HARP", level: -24, pan: 24,
     reverb: 37, moves: {shape: "vibrato", depth: 1},
   },
+  bassline: {style: "drone"},
+  comping: {style: "mbira"},
   melody: {style: "forest voices"},
   voice: {
     sound: "Soprano, sung",

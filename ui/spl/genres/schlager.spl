@@ -17,15 +17,13 @@ let genre = {
     then: [{snare: [4, 12, 14]}],
     kit: "Room kit, sampled", level: -4, reverb: 14,
   },
+  beat: {style: "drummer"},
   bass: {
-    sound: "Fat saw bass",
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 3, 1], [28, 5, 1]],
-    level: 13, effect: {type: "warm", amount: 30, mix: 50},
+    sound: "Fat saw bass", level: 13, effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[2, 3, 1], [6, 1, 1], [10, 3, 1], [14, 3, 1]],
-    level: -4, pan: -18, reverb: 24, effect: {type: "chorus", amount: 40, mix: 60},
+    sound: "String section, sampled", player: "STRINGS", level: -4, pan: -18, reverb: 24,
+    effect: {type: "chorus", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
     grows: {type: "FIR ECHO", low: 8, high: 26},
   },
@@ -34,6 +32,8 @@ let genre = {
     sings: "CROONER", level: -16, dark: 2, pan: 11, echo: 10, reverb: 27,
     moves: {shape: "vibrato", depth: 1},
   },
+  bassline: {style: "oompah"},
+  comping: {style: "polka"},
   melody: {
     style: "music hall", notes: [5, 8], held: 80, leaps: 38, chorus: {higher: 2, simpler: 2},
   },

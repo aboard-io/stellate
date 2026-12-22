@@ -9,7 +9,7 @@
 // No screen and no engine: stellate.js, the genre's page, the tools and the tests use it.
 (function (root) {
 'use strict';
-const { dice, pick, some, one, isMap, generator } = root.S88Generators || require('./core.js'), { STYLES } = root.S88MelodyStyles || require('./melody-styles.js');
+const { dice, pick, some, one, generator, cells, threes, thick, thin } = root.S88Generators || require('./core.js'), { STYLES } = root.S88MelodyStyles || require('./melody-styles.js');
 const mod = (a, n) => ((a % n) + n) % n, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 /** the ways a tune is made */
 const WAYS = {
@@ -48,37 +48,6 @@ function character(T, seed) {
   const r = dice(seed + ' character'), spread = () => 0.55 + 0.95 * r();
   return { leaps: clamp(T.leaps * spread(), 0, 90), repeats: clamp(T.repeats * spread(), 0, 90), held: clamp(T.held + (r() - 0.5) * 30, 15, 100), rests: clamp(T.rests + (r() - 0.5) * 20, 0, 80), offbeat: clamp(T.offbeat * spread(), 0, 100),
     lie: r(), full: r(), way: pick(r, some(T.by, 'song')), way2: pick(r, some(T.by, 'song')), way3: pick(r, some(T.by, 'song')), chorus: pick(r, some(T.chorus, 'higher')), phrases: pick(r, some(T.phrases, 'abac')), phrases2: pick(r, some(T.phrases, 'abac')), wide: 0.6 + 0.4 * r(), sharp: r() < 0.5 };
-}
-
-// ---- rhythms: a cell is the moments a bar's notes start, in steps (thirds of a beat fall between steps), of one bar or two
-/** a rhythm nobody wrote: so many notes, more of them where the beat is */
-function freshCell(r, T, C, c, fill) {
-  const [lo, hi] = T.notes, n = Math.max(1, Math.round((lo + (hi - lo) * fill) * (0.85 + 0.3 * r()))), w = [];
-  for (let s = 0; s < c.N; ++s) { const beat = s % c.BT === 0, half = c.BT % 2 === 0 && s % (c.BT / 2) === 0; w.push(s === 0 ? 3 : c.starts.includes(s) ? 1.8 : beat ? 1.3 : half ? 0.25 + C.offbeat / 60 : 0.04 + C.offbeat / 260 + (n > c.N / 2 ? 0.7 : 0)); }
-  const out = new Set(); while (out.size < Math.min(n, c.N)) { const s = pick(r, w.map((x, i) => [i, out.has(i) ? 0 : x])); out.add(s); }
-  return [...out].sort((a, b) => a - b);
-}
-/** a rhythm the genre wrote, or that one with one thing changed */
-function changed(r, cell, c, how) {
-  const l = cell.slice(), end = c.N * (Math.max(0, ...l) >= c.N ? 2 : 1); if (r() * 100 >= how || l.length < 2) return l;
-  const k = 1 + Math.floor(r() * (l.length - 1)), half = Math.max(1, c.BT >> 1), x = r();
-  if (x < 0.3 && l.length > 3) l.splice(k, 1);
-  else if (x < 0.65) { const gap = (l[k + 1] ?? end) - l[k]; if (gap >= 2) l.splice(k + 1, 0, l[k] + (gap >= 2 * half ? half : 1)); }
-  else { const to = l[k] + (r() < 0.5 ? -1 : 1) * (r() < 0.5 ? 1 : half); if (to > l[k - 1] && to < (l[k + 1] ?? end)) l[k] = to; }
-  return l;
-}
-/** a beat's notes as three */
-const threes = (r, cell, c, how) => { if (c.BT !== 4 || r() * 100 >= how) return cell; const b = Math.floor(r() * (c.N / c.BT)) * c.BT; return cell.filter(s => s < b || s >= b + 4).concat([b, b + 4 / 3, b + 8 / 3]).sort((x, y) => x - y); };
-const thin = (cell, c, keep) => { const l = cell.filter((s, i) => i === 0 || c.starts.includes(s % c.N) || i % 2 === 0); return l.length > keep ? l.filter((_, i) => i % 2 === 0) : l; };
-const thick = (r, cell, c, by) => { const l = new Set(cell), step = Math.max(1, c.BT >> 1), two = Math.max(...cell) >= c.N ? 2 : 1; for (let s = 0; s < c.N * two; s += step) if (r() < by) l.add(s); if (by > 0.6) for (let s = 1; s < c.N * two; s += 2) if (r() < by - 0.55) l.add(s); return [...l].sort((a, b) => a - b); };
-/** the rhythms of a kind of section: a for its main figure, b c d for the others */
-function cells(T, C, c, name) {
-  const r = dice(c.seed + ' rhythm ' + name), out = {}, own = T.rhythms?.length ? T.rhythms : null; let was = -1;
-  for (const k of ['a', 'b', 'c', 'd']) {
-    let cell; if (own && (r() < 0.8 || !T.notes)) { let i = Math.floor(r() * own.length); if (i === was && own.length > 1) i = (i + 1) % own.length; was = i; cell = changed(r, own[i].filter(s => s < 2 * c.N), c, k === 'a' ? 45 : 60); } else cell = freshCell(r, T, C, c, C.full);
-    out[k] = threes(r, cell, c, T.triplets);
-  }
-  return out;
 }
 
 // ---- the notes of a section

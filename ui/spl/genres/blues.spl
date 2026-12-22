@@ -18,20 +18,22 @@ let genre = {
     plays: true, kit: "Room kit, sampled", level: 3, reverb: 20,
     effect: {type: "warm", amount: 35, mix: 70},
   },
+  beat: {style: "drummer"},
   bass: {
     sound: "Upright bass, sampled", player: "UPRIGHT", level: 26, reverb: 0,
     effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: {"Crunch guitar, sampled": 3, "Upright piano, sampled": 2},
-    line: [[3, 5, 2], [10, 5, 2]],
-    plays: "chords", amp: "crunch", level: 20, dark: 0, pan: -10, chorus: 15, reverb: 35,
+    sound: {"Crunch guitar, sampled": 3, "Upright piano, sampled": 2}, plays: "chords",
+    amp: "crunch", level: 20, dark: 0, pan: -10, chorus: 15, reverb: 35,
   },
   lead: {
     sound: {"Gliding lead guitar": 3, "Tenor sax, sampled": 1, "Harmonica, model": 3},
     player: "SAX", phrases: "vary", level: 8, pan: 10, echo: 15, reverb: 40,
     effect: {type: "warm", amount: 45, mix: 60},
   },
+  bassline: {style: "blues shuffle"},
+  comping: {style: "boogie"},
   melody: {style: "blues"},
   style: {glue: 4},
 }

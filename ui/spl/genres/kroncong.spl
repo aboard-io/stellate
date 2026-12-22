@@ -12,20 +12,18 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 7},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [1, 1, 1], [3, 1, 1], [4, 1, 1], [5, 5, 1], [7, 1, 1], [10, 6, 1], [11, 3, 1]],
-    level: 14, reverb: 16,
+    sound: "Upright bass, sampled", player: "UPRIGHT", level: 14, reverb: 16,
   },
   chords: {
-    sound: "Ringing nylon guitar", player: "NYLON GUITAR",
-    line: [[6, 1, 1], [10, 3, 1]],
-    plays: "line", amp: "nylon", level: 21, reverb: 28,
-    grows: {type: "HALL 16", low: 4, high: 12},
+    sound: "Ringing nylon guitar", player: "NYLON GUITAR", plays: "line", amp: "nylon",
+    level: 21, reverb: 28, grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -24,
     pan: 17, echo: 10, reverb: 36, moves: {shape: "vibrato", depth: 2},
   },
+  bassline: {style: "walk"},
+  comping: {style: "cumbia"},
   melody: {
     style: "bolero", notes: [3, 7], triplets: 30, rests: 20, leaps: 36,
     figures: [[1, -1, -1, 1], [-1, -1, 1]],

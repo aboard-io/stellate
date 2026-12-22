@@ -139,7 +139,7 @@ const oldOf = g => ({ cy: J(g.cycles), cn: J(g.cycleNames), th: J(g.themes), dr:
 const settle = (g, was) => {
   const bpb = bpbOf(g);
   if (was) {
-    if (g.melody && J((g.themes || [])[2]) !== J((JSON.parse(was.th) || [])[2])) delete g.melody;   // (a tune written by hand plays in place of the engine's)
+    for (const [k, i] of /** @type {['melody' | 'bassline' | 'comping', number][]} */ ([['bassline', 0], ['comping', 1], ['melody', 2]])) if (g[k] && J((g.themes || [])[i]) !== J((JSON.parse(was.th) || [])[i])) delete g[k];   // (a tune written by hand plays in place of the engine's)
     const cy0 = JSON.parse(was.cy) || [], cn0 = JSON.parse(was.cn) || [], th0 = JSON.parse(was.th) || [];
     if (g.progs) for (let i = 0; i < 3 && i <= g.progs.length; ++i) { const c = (g.cycles || [])[i], nm = (g.cycleNames || [])[i];
       if (c && J(c) !== J(cy0[i])) g.progs[i] = { name: nm || (g.progs[i] && g.progs[i].name) || PROG_NAMES[i], chords: c.map(d => ({ deg: d })) };
@@ -151,7 +151,7 @@ const settle = (g, was) => {
     for (let i = 0; i < 3; ++i) { const p = g.progs[i] || g.progs[0], degs = band().progBars(p, g.meter).degs;
       if (J(g.cycles[i]) !== J(degs)) g.cycles[i] = degs;
       if ((g.cycleNames[i] || PROG_NAMES[i]) !== p.name) g.cycleNames[i] = p.name === PROG_NAMES[i] ? null : p.name; } }
-  if (g.melody && g.tunes?.[2]?.length > 1) delete g.melody;
+  for (const [k, i] of /** @type {['melody' | 'bassline' | 'comping', number][]} */ ([['bassline', 0], ['comping', 1], ['melody', 2]])) if (g[k] && g.tunes?.[i]?.length > 1) delete g[k];
   if (g.tunes) g.themes = [0, 1, 2].map(c => g.tunes[c][0].text);
   if (g.beats && J(g.drums) !== J(g.beats[0].lanes)) g.drums = clone(g.beats[0].lanes);
   if (g.progs && g.progs.length === 3 && g.progs.every((p, i) => p.name === ((g.cycleNames || [])[i] || PROG_NAMES[i]) && p.chords.every(c => !c.q && (c.beats == null || Math.abs(c.beats - bpb) < 1e-9)))) delete g.progs;
@@ -440,7 +440,7 @@ const playsLine = (g, q) => { if (q.prog == null && q.tunes == null && q.beat ==
   return ['sectionplays(' + [nm(q.prog, P.progs), nm((q.tunes || [])[0], P.tunes[0]), nm((q.tunes || [])[1], P.tunes[1]), nm((q.tunes || [])[2], P.tunes[2]), nm(q.beat, P.beats)].join(', ') + ')']; };
 /** @param {BandGenre} g @param {{ drums?: string, themes?: string, cycles?: boolean, run?: string }} [o] drums, themes: a grooves function that says them; cycles: named changes are the grooves library's; run: how to run it */
 // what a genre keeps of the one it came from that GENRE DESIGN has no control for
-const IDIOM = ['plan', 'mode', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'voice', 'extras', 'chance', 'always', 'never', 'contour', 'choose', 'dials', 'melody', 'then'];
+const IDIOM = ['plan', 'mode', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'voice', 'extras', 'chance', 'always', 'never', 'contour', 'choose', 'dials', 'melody', 'bassline', 'comping', 'beat', 'flow', 'then'];
 /** a genre a script made as a map, opened as a draft; what is wrong with it, or '' @param {any} map */
 A.designGenreMap = map => {
   const S = window.S88GenreSpl, b = band(), whole = (/** @type {string} */ n) => { const g = factory(n); return g ? S.read(g) : null; };

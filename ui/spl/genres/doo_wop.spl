@@ -17,21 +17,18 @@ let genre = {
     hat: [0, 3, 6, 9],
     kit: "Room kit, sampled", level: 2, reverb: 30,
   },
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 3], [3, 5, 3], [6, 6, 3], [9, 5, 3]],
-    level: 18,
-  },
+  beat: {style: "soul"},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 18},
   chords: {
-    player: "PIANO",
-    line: [[0, 3, 1], [1, 3, 1], [2, 3, 1], [3, 3, 1], [4, 3, 1], [5, 3, 1], [6, 3, 1], [7, 3, 1], [8, 3, 1], [9, 3, 1], [10, 3, 1], [11, 3, 1]],
-    level: -17, pan: -10, reverb: 30, grows: {type: "TAPE", low: 5, high: 16},
+    player: "PIANO", level: -17, pan: -10, reverb: 30, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", in_thirds: true,
     sings: "BARBERSHOP", level: -15, dark: 1, pan: 8, chorus: 20, echo: 10, reverb: 50,
     moves: {shape: "vibrato", depth: 1},
   },
+  bassline: {style: "twelve eight"},
+  comping: {style: "twelve eight"},
   melody: {
     style: "ballad", by: {song: 3, answer: 2}, notes: [4, 8], repeats: 24, phrases: "aaba",
   },

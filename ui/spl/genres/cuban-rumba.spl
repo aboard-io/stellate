@@ -15,20 +15,18 @@ let genre = {
     rim: [0, 3, 6, 9, 12],
     kit: "Hand drum kit, sampled", level: -2, dark: 1, reverb: 16,
   },
-  bass: {
-    line: [[2, 3, 1], [5, 1, 2], [7, 4, 1], [10, 1, 1], [11, 3, 1], [13, 1, 1]],
-    level: 11,
-  },
+  beat: {style: "latin"},
+  bass: {level: 11},
   chords: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[10, 6, 1]],
-    level: -13, dark: 1, pan: -1, reverb: 15,
+    sound: "Soprano quartet, sung", player: "CHOIR", level: -13, dark: 1, pan: -1, reverb: 15,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "LATIN", level: -13,
     dark: 1, pan: -5, echo: 15, reverb: 27, moves: {shape: "vibrato", depth: 1},
     grows: {type: "BBD", low: 8, high: 24},
   },
+  bassline: {style: "tumbao"},
+  comping: {style: "sparse"},
   melody: {
     style: "clave song", by: {answer: 4, recite: 1}, triplets: 20, rests: 45, shape: "falls",
     repeats: 36,

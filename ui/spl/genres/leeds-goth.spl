@@ -17,15 +17,13 @@ let genre = {
     then: none,
     kit: "Electro kit", level: 9, dark: 1, reverb: 29,
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 7, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 3, 1], [30, 2, 1]],
-    reverb: 3,
-  },
+  bass: {reverb: 3},
   chords: {
-    sound: "Driven guitar, sampled", player: "GUITAR",
-    line: [[2, 1, 1], [6, 1, 1], [10, 3, 3], [14, 5, 1]],
-    amp: "drive", level: 18, pan: -15, reverb: 39, grows: {type: "HALL 16", low: 4, high: 12},
+    sound: "Driven guitar, sampled", player: "GUITAR", amp: "drive", level: 18, pan: -15,
+    reverb: 39, grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {level: -5, pan: 8, reverb: 39},
+  bassline: {style: "synth eighths"},
+  comping: {style: "jangle"},
   melody: {notes: [3, 6], held: 95, rests: 40, range: [-7, 2]},
 }

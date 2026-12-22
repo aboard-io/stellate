@@ -11,19 +11,18 @@ let genre = {
   dials: {leaps: 50, room: 20, clusters: 25, pauses: 10, contrast: 40, touch: 35},
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 15},
   bass: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND",
-    line: [[8, 1, 1], [12, 2, 1], [13, 7, 2]],
-    level: -15, reverb: 19,
+    sound: "Layered grand, sampled", player: "CONCERT GRAND", level: -15, reverb: 19,
   },
   chords: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND",
-    line: [[6, 5, 1], [14, 7, 1]],
-    level: -3, pan: 5, reverb: 33, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Layered grand, sampled", player: "CONCERT GRAND", level: -3, pan: 5, reverb: 33,
+    grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
     sound: "Layered grand, sampled", player: "CONCERT GRAND", phrases: "pairs",
     sings: "ART SONG", level: -7, pan: -3, reverb: 28,
   },
+  bassline: {style: "fragments"},
+  comping: {style: "fragments"},
   melody: {style: "twelve notes"},
   style: {sound: "minimalism", mix: "CLASSICAL", glue: 2},
 }

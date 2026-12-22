@@ -14,16 +14,13 @@ let genre = {
     grooves: [{chance: 40, kick: [0, 3, 6, 10, 11, 14], snare: [8]}],
     level: 3, reverb: 8,
   },
-  bass: {
-    line: [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 6, 1], [5, 4, 1], [6, 5, 1], [8, 4, 1], [11, 5, 1], [12, 1, 1]],
-    reverb: 2,
-  },
+  bass: {reverb: 2},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR",
-    line: [[0, 1, 1], [4, 3, 1], [10, 3, 2]],
-    plays: "chords", amp: "fuzz", level: 16, pan: -24, reverb: 16,
+    sound: "Fuzz guitar, sampled", player: "GUITAR", plays: "chords", amp: "fuzz", level: 16,
+    pan: -24, reverb: 16,
   },
   lead: {sings: "SCREAM", level: -16, pan: 13, reverb: 17},
+  comping: {style: "heavy riff"},
   melody: {
     style: "harsh voice", by: {recite: 2, song: 2}, range: [-2, 8], repeats: 50,
     chorus: {higher: 3, new: 2},

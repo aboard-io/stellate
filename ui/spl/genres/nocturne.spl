@@ -18,19 +18,18 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 11},
   bass: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND",
-    line: [[0, 1, 3], [6, 1, 3]],
-    level: 17, reverb: 20,
+    sound: "Layered grand, sampled", player: "CONCERT GRAND", level: 17, reverb: 20,
   },
   chords: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND",
-    line: [[1, 5, 1], [2, 8, 1], [4, 5, 1], [5, 3, 1], [7, 5, 1], [8, 8, 1], [10, 5, 1], [11, 3, 1]],
-    plays: "line", level: -9, pan: -26, reverb: 34,
+    sound: "Layered grand, sampled", player: "CONCERT GRAND", plays: "line", level: -9,
+    pan: -26, reverb: 34,
   },
   lead: {
     sound: "Layered grand, sampled", player: "CONCERT GRAND", phrases: "long",
     sings: "ART SONG", level: -6, pan: 3, reverb: 42, grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "romantic"},
+  comping: {style: "nocturne hand"},
   melody: {style: "nocturne"},
   style: {sound: "classical", mix: "CLASSICAL", glue: 3},
 }

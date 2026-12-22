@@ -19,19 +19,17 @@ let genre = {
     with_bass: false, level: 7, reverb: 19, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    player: "UPRIGHT",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 3, 1], [26, 3, 1], [28, 4, 1], [30, 5, 1]],
-    level: 32, reverb: 3, effect: {type: "warm", amount: 30, mix: 60},
+    player: "UPRIGHT", level: 32, reverb: 3, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[2, 1, 1], [6, 1, 1], [10, 1, 1], [14, 5, 1]],
-    amp: none, level: -15, pan: -4, chorus: 15, reverb: 32, effect: none, moves: none,
+    sound: "String section, sampled", player: "STRINGS", amp: none, level: -15, pan: -4,
+    chorus: 15, reverb: 32, effect: none, moves: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", level: -9, pan: 9, echo: 15, reverb: 38,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
   },
+  comping: {style: "rock and roll guitar"},
   melody: {
     style: "rock and roll", by: {song: 2, riff: 1}, triplets: 20, repeats: 44,
     chorus: {simpler: 3, higher: 2},

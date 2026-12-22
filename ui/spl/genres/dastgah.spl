@@ -21,14 +21,13 @@ let genre = {
     sound: "Swelling string drone", player: "DRONE STRING", level: -13, reverb: 21,
   },
   chords: {
-    sound: "Oud, sampled", player: "OUD",
-    line: [[4, 2, 1], [5, 3, 1], [6, 4, 1], [7, 3, 1], [8, 2, 1], [9, 1, 3]],
-    plays: "line", level: 23, pan: -14, reverb: 43,
+    sound: "Oud, sampled", player: "OUD", plays: "line", level: 23, pan: -14, reverb: 43,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "MAQAM", level: -13, pan: 14,
     chorus: 10, reverb: 50, moves: {shape: "vibrato", depth: 1},
   },
+  comping: {style: "drone"},
   melody: {style: "radif"},
   style: {sound: "world", mix: "PERSIAN", glue: 2},
 }

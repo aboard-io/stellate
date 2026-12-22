@@ -18,19 +18,18 @@ let genre = {
     effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 4, 1], [26, 4, 1], [28, 5, 1], [30, 5, 1]],
-    level: 27, reverb: 2, effect: {type: "warm", amount: 35, mix: 60},
+    sound: "Finger bass, sampled", level: 27, reverb: 2,
+    effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
-    sound: "Soft saw pad", player: "PAD",
-    line: [[0, 1, 1], [2, 5, 1], [4, 1, 1], [6, 4, 2], [8, 5, 1], [10, 1, 1], [12, 1, 1], [14, 5, 1]],
-    amp: none, level: -19, pan: 0, chorus: 40, echo: 15, reverb: 32, effect: none,
-    moves: {shape: "tremolo", depth: 18, every: "1/8"},
+    sound: "Soft saw pad", player: "PAD", amp: none, level: -19, pan: 0, chorus: 40, echo: 15,
+    reverb: 32, effect: none, moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
   lead: {
     phrases: "hold", sings: "ARENA", level: -17, pan: 11, chorus: 20, echo: 15, reverb: 33,
   },
+  bassline: {style: "rock eighths"},
+  comping: {style: "heavy riff"},
   melody: {
     style: "anthem", by: {song: 3, sequence: 1}, notes: [3, 7], offbeat: 26, leaps: 40,
   },

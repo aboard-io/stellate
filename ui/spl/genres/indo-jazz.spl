@@ -13,13 +13,10 @@ let genre = {
     rim: [2, 5, 10, 13],
     kit: "Standard kit, sampled", level: -1, reverb: 21,
   },
-  bass: {walks: false, level: 19, reverb: 0},
-  chords: {
-    sound: "Tine piano, FM", player: "TINE EP",
-    line: [[0, 3, 6], [6, 5, 2]],
-    pan: -26, reverb: 29,
-  },
+  bass: {level: 19, reverb: 0},
+  chords: {sound: "Tine piano, FM", player: "TINE EP", pan: -26, reverb: 29},
   lead: {sound: "Sitar, sampled", player: "SITAR", phrases: "vary", pan: 19},
+  bassline: {style: "drone and pulse"},
   melody: {
     style: "raga", by: {unfold: 2, line: 2}, notes: [4, 11], rests: 36, leaps: 28,
   },

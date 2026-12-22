@@ -24,16 +24,14 @@ let genre = {
     with_bass: false, kit: "Twelve-bit kit, sampled", level: 9, dark: 1, reverb: 21,
     effect: {type: "warm", amount: 40, mix: 80},
   },
+  beat: {style: "electro"},
   bass: {
-    sound: "Ladder bass", player: "ACID",
-    line: [[0, 1, 1], [3, 1, 1], [6, 8, 1], [8, 1, 1], [11, 7, 1], [13, 5, 1], [16, 1, 1], [19, 1, 1], [22, 8, 1], [24, 4, 1], [27, 3, 1], [29, 1, 1]],
-    slides: true, level: 3, effect: {type: "warm", amount: 40, mix: 90},
+    sound: "Ladder bass", player: "ACID", slides: true, level: 3,
+    effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {
-    sound: "Chorus pad", player: "PAD",
-    line: [[0, 1, 1], [4, 3, 1], [8, 5, 1]],
-    amp: none, level: -15, dark: 0, pan: 0, chorus: 30, echo: 23, reverb: 37,
-    effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
+    sound: "Chorus pad", player: "PAD", amp: none, level: -15, dark: 0, pan: 0, chorus: 30,
+    echo: 23, reverb: 37, effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
     grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
@@ -41,6 +39,8 @@ let genre = {
     level: -12, pan: 16, chorus: 8, echo: 33, reverb: 32,
     effect: {type: "warm", amount: 40, mix: 70}, grows: none,
   },
+  bassline: {style: "synth funk"},
+  comping: {style: "synth pop"},
   melody: {
     style: "synth hook", by: {riff: 2, answer: 2}, offbeat: 64, held: 46, repeats: 34,
     figures: [[1, -1, -1], [-1, -1, 1]],

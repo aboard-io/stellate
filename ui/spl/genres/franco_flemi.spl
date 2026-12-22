@@ -9,11 +9,10 @@ let genre = {
   },
   dials: {thirds: 10, imitation: 45, lilt: none, touch: 65, space: 65},
   drums: {reverb: 21},
-  bass: {line: [[8, 1, 4], [12, 3, 4]], reverb: 26},
+  bass: {reverb: 26},
   chords: {
-    player: "BARITONE",
-    line: [[4, 1, 4], [8, 1, 1], [9, 2, 1], [10, 3, 2], [12, 5, 4]],
-    plays: "line", level: -29, pan: -10, reverb: 42, grows: {type: "HALL 16", low: 6, high: 18},
+    player: "BARITONE", plays: "line", level: -29, pan: -10, reverb: 42,
+    grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
     in_thirds: false, level: -23, pan: 23, chorus: 0, reverb: 39, grows: none,

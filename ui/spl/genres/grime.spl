@@ -22,25 +22,26 @@ let genre = {
     then: [{kick: [0, 6, 11], snare: [7, 14]}],
     kit: "Boom kit", level: 6, reverb: 10, effect: {type: "hard", amount: 45, mix: 70},
   },
+  beat: {style: "trap"},
   bass: {
-    sound: "Square bass",
-    line: [[0, 1, 4], [6, 1, 1], [8, -2, 4], [14, 1, 1], [16, 1, 4], [22, 1, 1], [24, 8, 4], [28, 7, 1], [30, 5, 1]],
-    level: 1, effect: {type: "warm", amount: 55, mix: 90},
+    sound: "Square bass", level: 1, effect: {type: "warm", amount: 55, mix: 90},
   },
   chords: {
-    sound: "Square lead", player: "SQUARE",
-    line: [[0, 1, 1], [2, 3, 1], [4, 1, 1], [6, 3, 1], [8, 1, 1], [10, 3, 1], [12, 1, 1], [14, 3, 1]],
-    plays: "line", level: -5, chorus: 0, echo: 20, reverb: 15,
-    effect: {type: "crush", amount: 70, mix: 50}, grows: {type: "FIR ECHO", low: 8, high: 22},
+    sound: "Square lead", player: "SQUARE", plays: "line", level: -5, chorus: 0, echo: 20,
+    reverb: 15, effect: {type: "crush", amount: 70, mix: 50},
+    grows: {type: "FIR ECHO", low: 8, high: 22},
   },
   lead: {
     sound: "Robot, spoken", player: "MC", sings: "RAP", level: -18, pan: 8, chorus: 0, echo: 20,
     reverb: 25, grows: none,
   },
+  bassline: {style: "wobble"},
+  comping: {style: "grime stab"},
   melody: {
     style: "rave stab", notes: [3, 8],
     rhythms: [[0, 3, 6, 8, 11, 14], [0, 6, 7, 10, 14], [0, 3, 4, 8, 11, 12]], held: 60,
     leaps: 32, chromatic: 16,
   },
+  flow: {style: "grime"},
   style: {sound: "hip-hop", mix: "HIP HOP", glue: 6},
 }

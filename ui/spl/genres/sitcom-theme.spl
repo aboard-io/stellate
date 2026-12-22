@@ -16,22 +16,21 @@ let genre = {
     rim: [7],
     level: 3, reverb: 17, effect: {type: "warm", amount: 30, mix: 60},
   },
+  beat: {style: "rock"},
   bass: {
-    player: "UPRIGHT",
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [14, 6, 1], [16, 1, 1], [20, 3, 1], [24, 4, 1], [28, 5, 1]],
-    level: 25, effect: {type: "warm", amount: 35, mix: 60},
+    player: "UPRIGHT", level: 25, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[0, 1, 1], [4, 1, 1], [10, 3, 1], [12, 5, 1], [14, 1, 1]],
-    level: -21, pan: -11, chorus: 40, echo: 15, reverb: 25,
-    moves: {shape: "tremolo", depth: 18, every: "1/8"},
+    sound: "String section, sampled", player: "STRINGS", level: -21, pan: -11, chorus: 40,
+    echo: 15, reverb: 25, moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "BELT", level: -17,
     pan: 17, chorus: 20, echo: 15, reverb: 25, moves: {shape: "vibrato", depth: 1},
     grows: {type: "HALL 16", low: 4, high: 12},
   },
+  bassline: {style: "melodic pop"},
+  comping: {style: "pop piano"},
   melody: {style: "sitcom"},
   style: {sound: "vintage", mix: "POP"},
 }

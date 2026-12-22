@@ -17,17 +17,14 @@ let genre = {
     rim: [7],
     kit: "Standard kit, sampled", level: 4, reverb: 17,
   },
-  bass: {
-    line: [[0, 1, 6], [6, 5, 2], [8, 1, 4], [12, 5, 4], [16, 1, 6], [22, 5, 2], [24, 7, 4], [28, 5, 4]],
-    walks: true, reverb: 2,
-  },
-  chords: {
-    line: [[2, 5, 1], [6, 4, 1], [10, 5, 1], [14, 1, 1]],
-    level: -9, pan: -12, grows: none,
-  },
+  beat: {style: "dance"},
+  bass: {reverb: 2},
+  chords: {level: -9, pan: -12, grows: none},
   lead: {
     level: -9, pan: 8, reverb: 35, grows: {type: "HALL 16", low: 4, high: 12},
   },
+  bassline: {style: "melodic pop"},
+  comping: {style: "fingerpicked"},
   melody: {
     style: "folk song", by: {song: 3, sequence: 2}, offbeat: 28, leaps: 36,
     figures: [[1, -1, 1, -1], [-1, -1, 1]], phrases: "abcd",

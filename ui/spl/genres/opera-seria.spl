@@ -14,20 +14,17 @@ let genre = {
     rubato: 20, pauses: 15, slows: none, echoes: 15,
   },
   drums: {level: 0, reverb: 12},
-  bass: {
-    sound: "Cello, sampled", player: "CELLO",
-    line: [[9, 4, 1], [12, 6, 1], [13, 5, 2], [15, 6, 1]],
-    walks: true, level: 17, reverb: 24,
-  },
+  bass: {sound: "Cello, sampled", player: "CELLO", level: 17, reverb: 24},
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[2, 5, 1], [14, 7, 1]],
-    plays: "chords", level: -3, pan: -11, reverb: 28, grows: none,
+    sound: "String section, sampled", player: "STRINGS", plays: "chords", level: -3, pan: -11,
+    reverb: 28, grows: none,
   },
   lead: {
     phrases: "pairs", sings: "OPERA SOPRANO", level: -15, pan: -1, echo: 0, reverb: 31,
     moves: none, grows: {type: "HALL 16", low: 4, high: 14},
   },
+  bassline: {style: "classical"},
+  comping: {style: "eighth notes"},
   melody: {
     style: "aria", by: {song: 3, sequence: 3}, notes: [5, 12], phrases: {abac: 2, aaab: 1},
   },

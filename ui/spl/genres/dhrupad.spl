@@ -16,12 +16,8 @@ let genre = {
     then: none,
     plays: false, level: 0, reverb: 5,
   },
-  bass: {line: [[0, 1, 8], [8, 5, 8]], level: -12, reverb: 24},
-  chords: {
-    player: "DRONE STRING",
-    line: [[0, 1, 16]],
-    level: 22, pan: 0, chorus: 0, reverb: 36,
-  },
+  bass: {level: -12, reverb: 24},
+  chords: {player: "DRONE STRING", level: 22, pan: 0, chorus: 0, reverb: 36},
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "vary", sings: "DHRUPAD", level: -11,
     dark: 0, pan: 15, chorus: 10, echo: 0, reverb: 46, moves: {shape: "vibrato", depth: 1},

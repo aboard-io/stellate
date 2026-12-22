@@ -16,19 +16,18 @@ let genre = {
     open_hat: [14],
     kit: "Twelve-bit kit, sampled", level: 12, dark: 1, reverb: 12,
   },
-  bass: {
-    line: [[0, 1, 6], [6, 5, 2], [8, 1, 6], [14, 5, 2], [16, 1, 6], [22, 5, 2], [24, 3, 4], [28, 2, 4]],
-    level: 26,
-  },
+  beat: {style: "drummer"},
+  bass: {level: 26},
   chords: {
-    sound: {"Bell piano, FM": 3, "String section, sampled": 2}, player: "PAD",
-    line: [[0, 3, 8], [8, 5, 8]],
-    pan: -8, echo: 13, reverb: 30, grows: none,
+    sound: {"Bell piano, FM": 3, "String section, sampled": 2}, player: "PAD", pan: -8,
+    echo: 13, reverb: 30, grows: none,
   },
   lead: {
     sings: "IDOL", level: -13, pan: 5, echo: 20, reverb: 33,
     grows: {type: "TAPE", low: 6, high: 18},
   },
+  bassline: {style: "ballad"},
+  comping: {style: "piano ballad"},
   melody: {
     style: "ballad", notes: [4, 8], range: [-4, 9], leaps: 40, phrases: {abac: 3, aabc: 1},
   },

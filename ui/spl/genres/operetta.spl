@@ -19,15 +19,14 @@ let genre = {
     rim: [],
     plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 11,
   },
-  bass: {line: [[0, 1, 3], [8, 5, 3]], level: 12, reverb: 21},
-  chords: {
-    line: [[[4, 3, 2], [12, 3, 2]], [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]]],
-    level: 4, pan: -11, reverb: 33,
-  },
+  bass: {level: 12, reverb: 21},
+  chords: {level: 4, pan: -11, reverb: 33},
   lead: {
     phrases: "long", level: -22, pan: 16, chorus: 0, echo: 10, reverb: 42, effect: none,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
   },
+  bassline: {style: "oompah"},
+  comping: {style: "oompah"},
   melody: {
     style: "aria", by: {song: 3, sequence: 1}, notes: [4, 8], triplets: 0, held: 80, leaps: 44,
     phrases: {abab: 1, abac: 3},

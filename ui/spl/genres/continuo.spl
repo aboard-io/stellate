@@ -13,19 +13,15 @@ let genre = {
     slows: 15, swells: none,
   },
   drums: {kit: "Hand drum kit, sampled", level: -4, reverb: 13},
-  bass: {
-    sound: "Low cello, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [2, 5, 1], [6, 5, 1], [11, 4, 1], [13, 4, 2]],
-    level: 15,
-  },
+  bass: {sound: "Low cello, sampled", player: "UPRIGHT", level: 15},
   chords: {
-    line: [[0, 1, 2], [12, 3, 1]],
     plays: "line", level: 8, pan: -12, reverb: 30, grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
     phrases: "long", sings: "OPERA TENOR", level: -20, pan: -3, echo: 10, reverb: 35,
     moves: {shape: "vibrato", depth: 2}, grows: none,
   },
+  bassline: {style: "walking continuo"},
   melody: {
     style: "baroque run", by: {sequence: 3, song: 2}, notes: [5, 10], rests: 12,
   },

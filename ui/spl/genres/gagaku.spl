@@ -10,12 +10,12 @@ let genre = {
     rim: [],
     plays: false, level: 9, reverb: 52,
   },
-  bass: {line: [[0, 1, 8], [8, 5, 8]], reverb: 27},
+  bass: {reverb: 27},
   chords: {
-    sound: "Harmonium, sampled", player: "HARMONIUM",
-    line: [[0, 1, 2], [4, 1, 2], [8, 1, 2], [12, 1, 2]],
-    level: -17, pan: -29, reverb: 60,
+    sound: "Harmonium, sampled", player: "HARMONIUM", level: -17, pan: -29, reverb: 60,
   },
   lead: {sound: "Shehnai, sampled", player: "SHENAI", level: -14, pan: 4},
+  bassline: {style: "gong"},
+  comping: {style: "slow pads"},
   melody: {style: "court winds"},
 }

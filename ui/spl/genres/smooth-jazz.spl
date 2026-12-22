@@ -17,13 +17,13 @@ let genre = {
     then: [{kick: [0, 7, 10]}],
     level: 12, dark: 1, reverb: 16,
   },
-  bass: {
-    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [11, 7, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 3, 1], [27, 4, 1], [30, 5, 1]],
-    walks: false, level: 27,
-  },
-  chords: {line: [[3, 3, 1]], level: -10, pan: -2, reverb: 26},
+  beat: {style: "drummer"},
+  bass: {level: 27},
+  chords: {level: -10, pan: -2, reverb: 26},
   lead: {
     sound: "Scooped tenor, sampled", player: "TENOR SAX", level: -17, pan: 4,
   },
+  bassline: {style: "smooth soul"},
+  comping: {style: "smooth keys"},
   melody: {style: "smooth jazz"},
 }

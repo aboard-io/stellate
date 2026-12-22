@@ -15,15 +15,8 @@ let genre = {
     then: none,
     level: 0, reverb: 15, effect: {type: "hard", amount: 50, mix: 70},
   },
-  bass: {
-    player: "BASS",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 2, 1], [12, 1, 1], [14, 1, 1]],
-    level: 7, effect: {type: "fuzz", amount: 60, mix: 80},
-  },
-  chords: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 2, 1], [12, 1, 1], [14, 1, 1]],
-    level: 9, pan: 0, chorus: 0, reverb: 0,
-  },
+  bass: {player: "BASS", level: 7, effect: {type: "fuzz", amount: 60, mix: 80}},
+  chords: {level: 9, pan: 0, chorus: 0, reverb: 0},
   lead: {
     sound: "Gliding lead guitar", player: "LEAD GTR", level: 17, pan: 14, echo: 30, reverb: 30,
     effect: {type: "fuzz", amount: 95, mix: 100},

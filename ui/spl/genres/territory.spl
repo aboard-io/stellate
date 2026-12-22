@@ -16,19 +16,17 @@ let genre = {
     rim: [],
     level: -8, reverb: 6,
   },
-  bass: {
-    line: [[0, 1, 1], [4, 3, 1], [8, 5, 1], [12, 6, 1], [16, 8, 1], [20, 6, 1], [24, 5, 1], [28, 3, 1]],
-    level: 18, reverb: 9,
-  },
+  beat: {style: "jazz"},
+  bass: {level: 18, reverb: 9},
   chords: {
-    sound: "Brass section, sampled", player: "HORNS",
-    line: [[2, 5, 1], [6, 3, 1], [10, 2, 1], [14, 3, 1]],
-    level: 6, pan: -22, reverb: 23,
+    sound: "Brass section, sampled", player: "HORNS", level: 6, pan: -22, reverb: 23,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "CROONER", level: -14, pan: 8,
     reverb: 26,
   },
+  bassline: {style: "walk"},
+  comping: {style: "four to the bar"},
   melody: {
     style: "swing riff", by: {riff: 4, answer: 1}, triplets: 14, range: [-1, 8], repeats: 46,
   },

@@ -9,12 +9,8 @@ let genre = {
     accents: 25, echoes: 15,
   },
   drums: {reverb: 21},
-  bass: {line: [[0, 1, 18]], reverb: 24},
-  chords: {
-    player: "LUTE",
-    line: [[0, 1, 9], [9, 5, 9]],
-    level: -20, pan: -4, reverb: 30,
-  },
+  bass: {reverb: 24},
+  chords: {player: "LUTE", level: -20, pan: -4, reverb: 30},
   lead: {sound: "Alto trio, sung", phrases: "pairs", pan: 10, reverb: 33},
   melody: {
     style: "hymn", notes: [4, 7], shape: {rises: 2, arch: 2}, leaps: 28,

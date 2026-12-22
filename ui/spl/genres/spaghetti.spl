@@ -17,18 +17,13 @@ let genre = {
     rim: [11],
     level: 2, reverb: 28,
   },
-  bass: {
-    sound: "Finger bass, sampled",
-    line: [[0, 5, 1], [1, 1, 1], [4, 1, 1], [7, 1, 1], [11, 5, 1], [12, 4, 1], [13, 5, 1], [15, 4, 1]],
-    level: 26, reverb: 11,
-  },
-  chords: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[2, 5, 1], [6, 6, 1], [10, 5, 1], [14, 6, 1]],
-    level: -4, pan: -17,
-  },
+  beat: {style: "drummer"},
+  bass: {sound: "Finger bass, sampled", level: 26, reverb: 11},
+  chords: {sound: "Soprano quartet, sung", player: "CHOIR", level: -4, pan: -17},
   lead: {
     sound: "Tin whistle, sampled", player: "WHISTLE", level: -27, pan: 15, reverb: 45,
   },
+  bassline: {style: "two beat"},
+  comping: {style: "strum"},
   melody: {style: "desert whistle"},
 }

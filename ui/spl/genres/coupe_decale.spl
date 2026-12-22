@@ -23,16 +23,13 @@ let genre = {
     with_bass: false, kit: "Club kit", level: 8, dark: 0, reverb: 10,
     effect: {type: "warm", amount: 45, mix: 90},
   },
+  beat: {style: "broken machine"},
   bass: {
-    sound: "Synth bass, sampled",
-    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [10, 1, 1], [12, 5, 1], [16, 4, 1], [19, 4, 1], [22, 5, 1], [26, 5, 1], [28, 7, 1]],
-    level: 12, effect: {type: "warm", amount: 55, mix: 100},
+    sound: "Synth bass, sampled", level: 12, effect: {type: "warm", amount: 55, mix: 100},
   },
   chords: {
-    sound: "Poly synth", player: "POLY SYNTH",
-    line: [[2, 3, 1], [6, 1, 2]],
-    plays: "chords", amp: none, level: -1, dark: 0, pan: -1, chorus: 20, echo: 8, reverb: 27,
-    effect: {type: "phaser", amount: 50, mix: 80},
+    sound: "Poly synth", player: "POLY SYNTH", plays: "chords", amp: none, level: -1, dark: 0,
+    pan: -1, chorus: 20, echo: 8, reverb: 27, effect: {type: "phaser", amount: 50, mix: 80},
     moves: {shape: "tremolo", depth: 25, every: "1/8"}, grows: none,
   },
   lead: {
@@ -40,6 +37,7 @@ let genre = {
     effect: {type: "chorus", amount: 60, mix: 100},
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  bassline: {style: "tresillo"},
   melody: {by: {riff: 3, recite: 1}, notes: [6, 11], leaps: 24, repeats: 34},
   voice: {sound: none, line: none},
   style: {sound: "house", glue: 5},

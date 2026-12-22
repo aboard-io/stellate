@@ -20,22 +20,21 @@ let genre = {
     then: [{kick: [0, 2, 7, 10, 11], snare: [4, 9, 12, 14]}],
     kit: "Boom kit, sampled", level: 1, reverb: 6,
   },
-  bass: {
-    sound: "Slap bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [2, 1, 1], [6, 8, 1], [8, 7, 1], [12, 5, 1], [16, 1, 1], [18, 1, 1], [22, 8, 1], [24, 5, 1], [28, 3, 1], [30, 4, 1]],
-    level: 14, reverb: 1,
-  },
+  beat: {style: "electro"},
+  bass: {sound: "Slap bass, sampled", player: "UPRIGHT", level: 14, reverb: 1},
   chords: {
-    sound: "Clav, sampled", player: "PAD",
-    line: [[2, 3, 1], [14, 5, 1]],
-    amp: none, level: 10, pan: -11, reverb: 18, grows: {type: "VINYL", low: 10, high: 26},
+    sound: "Clav, sampled", player: "PAD", amp: none, level: 10, pan: -11, reverb: 18,
+    grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "RAP", level: -7, pan: 3, reverb: 23,
     grows: none,
   },
+  bassline: {style: "disco walk"},
+  comping: {style: "horn stabs"},
   melody: {
     style: "rap hook", by: {recite: 2, answer: 3}, triplets: 0, rests: 30, repeats: 60,
   },
+  flow: {style: "old school"},
   style: {sound: "hip-hop", mix: "HIP HOP"},
 }

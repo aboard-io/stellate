@@ -16,12 +16,10 @@ let genre = {
     hat: [0, 4, 6, 7],
     kit: "Brush kit, sampled", level: -4,
   },
-  bass: {line: [[0, 1, 4], [4, 5, 4], [8, 3, 4]], level: 17},
-  chords: {
-    sound: "Layered grand, sampled",
-    line: [[4, 3, 2], [8, 5, 2]],
-    level: -10,
-  },
+  bass: {level: 17},
+  chords: {sound: "Layered grand, sampled", level: -10},
   lead: {sound: "Scooped tenor, sampled", level: 6},
+  bassline: {style: "jazz waltz"},
+  comping: {style: "jazz waltz"},
   melody: {by: {song: 2, line: 2}, notes: [3, 6], rests: 28, chromatic: 26},
 }

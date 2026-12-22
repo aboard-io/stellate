@@ -16,13 +16,10 @@ let genre = {
     then: [{tom: [0, 3, 4, 8, 11, 12, 14, 15]}],
     kit: "Hand drum kit, sampled", level: -11, reverb: 15,
   },
-  bass: {
-    line: [[[0, 1, 4], [8, 5, 4], [16, 1, 4], [24, 5, 4], [28, 6, 2], [30, 7, 2]], [[0, 1, 3], [6, 5, 2], [8, 1, 3], [14, 5, 2]]],
-    level: 19, effect: {type: "warm", amount: 30, mix: 50},
-  },
+  beat: {style: "latin"},
+  bass: {level: 19, effect: {type: "warm", amount: 30, mix: 50}},
   chords: {
     sound: {"Accordion, sampled": 2, "Grand piano, sampled": 3}, player: "SQUEEZE",
-    line: [[2, 3, 1], [6, 1, 1], [10, 3, 1]],
     plays: "line", level: -9, pan: -10, reverb: 20,
     effect: {type: "chorus", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
@@ -32,6 +29,8 @@ let genre = {
     player: "TENOR SAX", in_thirds: true, sings: "LATIN", level: 1, pan: 10, echo: 10,
     reverb: 30, grows: {type: "BBD", low: 8, high: 24},
   },
+  bassline: {style: "merengue"},
+  comping: {style: "montuno"},
   melody: {style: "merengue"},
   style: {sound: "latin", mix: "LATIN"},
 }

@@ -13,20 +13,17 @@ let genre = {
     touch: 62, space: none,
   },
   drums: {kit: "Hand drum kit, sampled", reverb: 0},
-  bass: {
-    sound: "Low cello, sampled", player: "BASSES",
-    line: [[0, 1, 1], [4, 1, 1], [7, 5, 1], [10, 6, 1], [13, 3, 1]],
-    reverb: 50,
-  },
+  bass: {sound: "Low cello, sampled", player: "BASSES", reverb: 50},
   chords: {
-    sound: "Drawbar and pipe organ", player: "ORGAN",
-    line: [[0, 1, 1], [8, 1, 2], [12, 1, 1]],
-    plays: "chords", level: -13, pan: -12, reverb: 55, grows: none,
+    sound: "Drawbar and pipe organ", player: "ORGAN", plays: "chords", level: -13, pan: -12,
+    reverb: 55, grows: none,
   },
   lead: {
     phrases: "pairs", in_thirds: true, level: -17, pan: 12, chorus: 10, reverb: 65,
     grows: {type: "TANK", low: 6, high: 16},
   },
+  bassline: {style: "hymn"},
+  comping: {style: "inner voices"},
   melody: {
     style: "hymn", notes: [4, 6], pickups: 70, leaps: 14, phrases: {aabc: 3, abcd: 1},
   },

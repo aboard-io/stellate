@@ -16,19 +16,14 @@ let genre = {
     tom: [],
     plays: false, level: -4, reverb: 21,
   },
-  bass: {
-    player: "UPRIGHT",
-    line: [[0, 1, 1], [4, 5, 2], [11, 5, 1], [13, 1, 1], [15, 5, 1]],
-    level: 10, reverb: 28,
-  },
-  chords: {
-    line: [[0, 1, 1], [8, 1, 1], [12, 3, 1]],
-    plays: "line", level: -14, pan: -5, chorus: 0, reverb: 36,
-  },
+  bass: {player: "UPRIGHT", level: 10, reverb: 28},
+  chords: {plays: "line", level: -14, pan: -5, chorus: 0, reverb: 36},
   lead: {
     sound: "Violin, sampled", player: "VIOLIN", in_thirds: false, level: -13, pan: 13,
     reverb: 46, moves: {shape: "vibrato", depth: 2},
   },
+  bassline: {style: "classical"},
+  comping: {style: "inner voices"},
   melody: {
     style: "classical", by: {riff: 2, sequence: 2, song: 2}, notes: [3, 9], offbeat: 20,
     leaps: 42,

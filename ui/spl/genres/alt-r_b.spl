@@ -19,15 +19,13 @@ let genre = {
     then: [{kick: [0, 6, 11], snare: [8, 15]}],
     level: 24,
   },
+  beat: {style: "trap"},
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 6], [8, 5, 2], [12, 7, 2], [16, 1, 6], [24, 8, 2], [28, 5, 2]],
-    slides: false, level: 26, reverb: 3,
+    sound: "Finger bass, sampled", player: "UPRIGHT", slides: false, level: 26, reverb: 3,
   },
   chords: {
-    sound: "Chorus pad", player: "PAD",
-    line: [[2, 3, 1], [14, 3, 1]],
-    level: -12, pan: -10, reverb: 26, grows: {type: "TAPE", low: 5, high: 16},
+    sound: "Chorus pad", player: "PAD", level: -12, pan: -10, reverb: 26,
+    grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {sings: "SMOOTH", level: -21, pan: 6, grows: none},
   melody: {

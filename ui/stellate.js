@@ -291,7 +291,7 @@ B.library = (key, scale) => {
       if (had) /** @type {string[]} */ (had.genres).push(g.name);
       else { const r = /** @type {BandLibRec} */ (Object.assign({ name: g.name + ' DRUMS', cat: 'DRUMS', kind: 'DRUMS', family: g.tradition || g.family, genre: g.name, genres: [g.name], text: txt, mode: 3, bpm: g.bpm, meter: g.meter, own: g.own ? 1 : 0 }, libFeel(g), libLook(g, 0), { pattern: B.drumPattern(g.drums, g.name + ' DRUMS', B.pulse(g.meter).steps) })); drums.set(signature, r); list.push(r); }
     }
-    (g.themes || []).forEach((t, i) => { if (!t || i > 2 || !/[1-9a-i]/.test(t)) return; const name = g.name + ' ' + LIB_ROLE[i];
+    sketched(g).forEach((t, i) => { if (!t || i > 2 || !/[1-9a-i]/.test(t)) return; const name = g.name + ' ' + LIB_ROLE[i];
       list.push(Object.assign({ name, cat: LIB_ROLE[i], kind: LIB_ROLE[i], family: g.tradition || g.family, genre: g.name, genres: [g.name], text: t, mode: i ? 0 : 1, bpm: g.bpm, meter: g.meter, own: g.own ? 1 : 0 }, libFeel(g), libLook(g, i + 1), { pattern: B.themePattern(t, i + 1, key, scale, name, B.pulse(g.meter).steps) })); });
   });
   LIB = { at, list };
@@ -530,8 +530,9 @@ function genreCtx(g, given, N) {
   const texts = [lanesText(P.beats[0].lanes), P.tunes[0][0].text, P.tunes[1][0].text, P.tunes[2][0].text].map((t, i) => given[i] != null && String(given[i]).trim() ? String(given[i]).trim() : t || '');
   const { TH, VT } = themesOf(g, texts, N);
   const secs = Array.isArray(g.sections) && g.sections.length ? g.sections : null;
-  const PB = P.progs.map(p => progBars(p, bpb)), tune = g.melody && !chant && !(/** @type {any} */ (g.tunes?.[2]?.length) > 1) && texts[3] === g.themes[2] ? g.melody : null;   // (a line someone typed plays in its place)
-  return { g, tune, name: g.name, N, VT, line: (/** @type {string} */ t) => lineOf(t, N), vary: clamp(g.vary == null ? 50 : g.vary | 0, 0, 100), each: clamp(Number(g.each) | 0, 0, 8), secs, rules: null, flags, chant, modeName, mode, subj, follow: chant ? 'NONE' : g.follow || 'DEG', chord: g.chord || 'PLAIN',
+  const PB = P.progs.map(p => progBars(p, bpb)), tune = g.melody && !chant && !(/** @type {any} */ (g.tunes?.[2]?.length) > 1) && texts[3] === g.themes[2] ? g.melody : null,
+    made = (/** @type {'bassline' | 'comping'} */ k, /** @type {number} */ i) => g[k] && !chant && !(/** @type {any} */ (g.tunes?.[i]?.length) > 1) && texts[i + 1] === g.themes[i] ? g[k] : null;   // (a line someone typed plays in its place)
+  return { g, tune, bassline: made('bassline', 0), comping: made('comping', 1), beat: chant || (given[0] != null && String(given[0]).trim()) ? null : g.beat, name: g.name, N, VT, line: (/** @type {string} */ t) => lineOf(t, N), vary: clamp(g.vary == null ? 50 : g.vary | 0, 0, 100), each: clamp(Number(g.each) | 0, 0, 8), secs, rules: null, flags, chant, modeName, mode, subj, follow: chant ? 'NONE' : g.follow || 'DEG', chord: g.chord || 'PLAIN',
     plan: g.plan || 'SONG', walk: !!g.walk, sent: ['VARY', 'LONG', 'HOLD', 'AABB'].indexOf(g.sent), amp: B.castAmp(g),
     stab: g.keys !== 'LINE', anchor: !!g.anchor, swing: g.swing | 0, texts, TH, cycles: PB.map(x => x.degs), cyc2: PB.map(x => x.r2), cycq: PB.map(x => x.q), parts: P, hold: g.hold,
     ...styleCtx(g, chant) };
@@ -1172,7 +1173,7 @@ function composer(K, form, H, seed) {
     const c = { m, w: 'THEME', stab: false, pad: false, picked: false, soloing: false, r: hm.r, l: th.map(e => ({ ...e })), answering: false };
     if (!th.length) return { notes: [], w: 'OUT' };
     // rap: the MC's verses are a flow on the bar, the pitch near one note (the hook is sung)
-    if (m === 3 && gx.rap && ['VERSE', 'BRIDGE'].includes(s.role)) { c.l = rapBar(bar, inn, BN); c.w = 'RAPS'; c.rap = true; }
+    if (m === 3 && gx.rap && ['VERSE', 'BRIDGE'].includes(s.role)) { c.l = rapped(gx, s, inn).map((/** @type {BandLineNote} */ e) => ({ ...e })); c.w = 'RAPS'; c.rap = true; }
     if (s.role === 'SOLO') {                           // the soloist: the keys first, then the lead, in turn
       const tr = trade(gx, s), turn = idiv(inn, 4) % 2;
       if (tr === 2 && turn) return { notes: [], w: 'OUT' };
@@ -1183,6 +1184,8 @@ function composer(K, form, H, seed) {
       return { notes: s.role === 'INTRO' && m === 1 && inn < 2 ? [] : notes, w: m === 1 ? 'PEDAL' : 'DRONE' };
     }
     if (gx.tune && (m === 3 || c.soloing) && !c.rap) return m === 3 && s.role === 'SOLO' && !c.soloing ? { notes: [], w: 'OUT' } : tuned(m, bar, sounding);
+    if (m === 1 && gx.bassline && !['INTRO', 'BREAK', 'TAG', 'OUTRO', 'BUILD'].includes(s.role)) return laid(1, bar, s);
+    if (m === 2 && gx.comping && !c.soloing && !['INTRO', 'BREAK', 'OUTRO', 'BUILD'].includes(s.role)) return laid(2, bar, s);
     if (m === 1) {                                     // the bass: a pedal, eighths, the walk
       if (['INTRO', 'BREAK', 'TAG', 'OUTRO'].includes(s.role)) {   // the pedal: the tonic, or the chord's root where the chord has no tonic in it
         c.w = 'PEDAL'; c.l = [{ at: 0, len: BN / 2 - 1, deg: 0 }, { at: BN / 2, len: BN / 2 - 1, deg: 0 }];
@@ -1315,7 +1318,7 @@ function composer(K, form, H, seed) {
       v = clamp(v, 1, 126);
       for (let k = 0; k < nn.length; ++k) { while (nn[k] > RANGE[m][1]) nn[k] -= 12; while (nn[k] < RANGE[m][0]) nn[k] += 12; }   // (a solo climbs: kept in the member's range)
       if (m === 3 && gx.flags.has('TREM') && e.len >= 2) { for (let k = 0; k < e.len && e.at + k < BN; ++k) notes.push({ s: e.at + k, n: nn[0], l: 1, v: v - (k ? 10 : 0), r: 2 }); return; }
-      nn.forEach(x => notes.push({ s: e.at, n: x, l: Math.max(1, e.len), v }));
+      nn.forEach(x => notes.push({ s: e.at, n: x, l: Math.max(1, e.len), v, .../** @type {any} */ (e).o ? { o: /** @type {any} */ (e).o } : {} }));
       if (m === 1 && gx.flags.has('ACID')) {           // the acid line: into the next note a slide (now and then), the beats accented
         const nx = c.l[i + 1], me = notes[notes.length - 1];
         if (nx && nx.at === e.at + e.len && hash(bar, e.at, 37) % 3) me.slideNext = 1;
@@ -1324,6 +1327,51 @@ function composer(K, form, H, seed) {
     });
     notes.forEach((x, i) => { if (x.slideNext) { const nx = notes[i + 1]; if (nx) { nx.g = 1; x.l = Math.max(x.l, nx.s - x.s); } delete x.slideNext; } });
     return { notes, w: c.l.length ? c.w : 'OUT' };
+  }
+
+  // the bass line, the chords, the groove and the flow, from their generators: made once for a kind of section, four bars that go round
+  const rowsMade = /** @type {Map<string, any[]>} */ (new Map());
+  /** @param {string} key @param {() => any[]} make @returns {any[]} */
+  const once = (key, make) => { let l = rowsMade.get(key); if (!l) rowsMade.set(key, l = make()); return l; };
+  /** @param {BandSection} s */
+  const kindOf = s => s.role === 'CHORUS' || s.role === 'DROP' ? 'chorus' : s.role === 'BRIDGE' ? 'bridge' : s.role === 'SOLO' ? 'solo' : 'verse';
+  /** @param {BandGx} gx @param {BandSection} s @param {number} inn */
+  const rapped = (gx, s, inn) => once('flow/' + gx.name + s.role + s.nth, () => generators().flow.compose(gx.g.flow || {}, { seed: gx.g.flow?.seed ?? seed, nth: s.nth + (s.role === 'BRIDGE' ? 9 : 0), N: BN, BT }))[inn % 8];
+  /** @param {BandGx} gx @param {BandDrumMask} t @param {BandSection} s @param {number} inn @returns {{ hit: number[], soft: number[] }} */
+  function grooved(gx, t, s, inn) {
+    const key = 'beat/' + gx.name + '/' + kindOf(s) + '/' + t.hit.join(), rows = once(key, () => {
+      const bars = (t.bars || [t]).map(b => Object.fromEntries(LANES.split('').map((ln, k) => [ln, b.hit.flatMap((x, i) => i < BN && x & (1 << k) ? [i] : [])]).filter(x => x[1].length)));
+      return generators().beat.compose(gx.beat, { seed: gx.beat.seed ?? seed, kind: kindOf(s), N: BN, BT, bars }).map((/** @type {any} */ b) => { const hit = Array(BN).fill(0); for (const ln in b) if (ln !== 'soft') for (const i of b[ln]) hit[i] |= 1 << LANES.indexOf(ln); return { hit, soft: b.soft }; }); });
+    return rows[inn % 4];
+  }
+  /** a degree over a chord's root, as a note: the chord's own third, fifth and seventh where it has them @param {BandGx} gx @param {BandPitched} m @param {number} deg @param {number} r @param {number[] | null} pp */
+  function overRoot(gx, m, deg, r, pp) {
+    const n = tonic(m) + degPitch(gx.mode, (r > 3 ? r - 7 : r) + deg), k = mod(deg, 7), pc = !pp ? null : k === 0 ? pp[0] : pp.length < 3 ? (k === 4 ? pp[1] : null) : k === 2 ? pp[1] : k === 4 ? pp[2] : k === 6 && pp.length > 3 ? pp[3] : null;
+    const mine = (/** @type {number} */ x) => { if (!stationary(gx)) return x; for (const d of [0, 1, -1, 2, -2]) if (inScale(gx, x + d, m)) return x + d; return x; };   // (a mode with no changes keeps to its own notes)
+    if (pc != null) return mine(n + near6(pc - pcOf(n)));
+    if (stationary(gx)) return mine(n);
+    if (gx.subj.length === 5 && !inScale(gx, n, m)) return inScale(gx, n - 1, m) ? n - 1 : n + 1;   // (a tradition of five notes passes through those)
+    return n;
+  }
+  /** @param {1 | 2} m @param {number} bar @param {BandSection} s @returns {BandPart} */
+  function laid(m, bar, s) {
+    const gx = s.gx, hm = H[bar], inn = bar - s.start, G = m === 1 ? generators().bassline : generators().comping, how = m === 1 ? gx.bassline : gx.comping, still = gx.follow === 'NONE', driven = m === 2 && DRIVEN(gx.amp);
+    const row = once(m + '/' + gx.name + '/' + kindOf(s), () => G.compose(how, { seed: how.seed ?? seed, kind: kindOf(s), N: BN, BT, starts: accents, kick: gx.TH[0].hit.flatMap((/** @type {number} */ x, /** @type {number} */ i) => x & LK && i < BN ? [i] : []) }))[inn % 4];
+    const vel = 58 + idiv(s.level * 2, 5), notes = /** @type {BandNote[]} */ ([]), riffs = driven && G.params(how, BN).top?.root >= 4;
+    row.forEach((/** @type {any} */ e, /** @type {number} */ i) => {
+      const next = e.next && !still, two = hm.split && e.at >= BN / 2, r = still ? 0 : next ? hm.rn : two ? hm.r2 : hm.r, pp = next ? hm.pcn : two ? hm.pc2 : hm.pc, v = clamp(vel + stress(e.at) - (e.single ? 4 : 0), 1, 126);
+      const add = (/** @type {number} */ n) => { const x = /** @type {BandNote} */ ({ s: e.at, n: clamp(n, 0, 127), l: Math.max(1, Math.min(e.len, BN - e.at)), v }); if (e.o) x.o = e.o; notes.push(x); return x; };
+      if (still && m === 2 && !e.single && !hm.pc.includes(0)) return;
+      const n = overRoot(gx, m, e.deg, r, still && hm.r !== 0 ? null : pp);
+      if (m === 1) { const x = add(n), nx = row[i + 1]; if (gx.flags.has('ACID')) { if (nx && nx.at === e.at + e.len && hash(bar, e.at, 37) % 3) x.slideNext = 1; if (e.at % BT === 0 && hash(bar, e.at, 39) % 2 === 0) x.a = 1; } return; }
+      if (e.single) { add(n); return; }
+      if (driven) { let rt = riffs ? n : n; if (!riffs) while (rt > 0 && pcOf(rt) !== pp[0]) rt--; while (rt > 57) rt -= 12; while (rt < 40) rt += 12; add(rt); add(rt + 7); return; }
+      const top = inChord(n, pp) || [1, 3, 5].includes(mod(e.deg, 7)) || !inScale(gx, n, m) || stationary(gx) ? n : anchor(n, pp), most = gx.amp ? 2 : 3; let have = 1; add(top);
+      for (let k = top - (inChord(top, pp) ? 1 : 3); k > top - 14 && have < most; --k) if (inChord(k, pp) && mod(k - top, 12) && (!stationary(gx) || inScale(gx, k, m))) { add(k); ++have; }
+    });
+    if (m === 1 && notes.length) { const low = Math.min(...notes.map(x => x.n)), high = Math.max(...notes.map(x => x.n)); if (low < 28) notes.forEach(x => { x.n += high + 12 <= 64 || x.n < 28 ? 12 : 0; }); else if (high > 60 && low - 12 >= 28) notes.forEach(x => { x.n -= 12; }); }
+    notes.forEach((x, i) => { if (x.slideNext) { const nx = notes[i + 1]; if (nx) { nx.g = 1; x.l = Math.max(x.l, nx.s - x.s); } delete x.slideNext; } });
+    return { notes, w: notes.length ? 'THEME' : 'OUT' };
   }
 
   // the melody engine's bar: a section's tune is made once, over its chords, in what the player can reach
@@ -1367,7 +1415,7 @@ function composer(K, form, H, seed) {
     const s = s0.fade ? Object.assign({}, s0, { role: 'CHORUS' }) : s0;   // (a fading outro plays the chorus out)
     if (gx.flags.has('NOKIT') && !gx.forceKit) return { notes: [], w: 'OUT' };
     const D = gx.dr || drummerOf('pop');
-    const t0 = /** @type {BandDrumMask} */ (seqAt(s0, 0, inn)), t = t0.bars ? t0.bars[inn % t0.bars.length] : t0, hit = t.hit.slice(0, BN), acc = t.acc.slice(0, BN), rat = new Array(BN).fill(null);   // (the bar's drum variation, or the drums)
+    const t0 = /** @type {BandDrumMask} */ (seqAt(s0, 0, inn)), tw = t0.bars ? t0.bars[inn % t0.bars.length] : t0, gr = gx.beat && ['VERSE', 'CHORUS', 'HEAD', 'DROP', 'SOLO', 'BRIDGE'].includes(s.role) ? grooved(gx, t0, s, inn) : null, t = gr ? { ...tw, hit: gr.hit } : tw, hit = t.hit.slice(0, BN), acc = t.acc.slice(0, BN), rat = new Array(BN).fill(null);   // (the bar's drum variation, or the drums)
     while (hit.length < BN) { hit.push(0); acc.push(0); }
     if (!hit.some(Boolean)) return { notes: [], w: 'OUT' };
     let fill = last && (s.fill || s.stop === 'BREAK'), w = 'GROOVE', ghosts = true;
@@ -1476,6 +1524,7 @@ function composer(K, form, H, seed) {
       if (crash && i === 0 && !(hit[0] & LO)) notes.push({ s: 0, n: 4, l: 1, v: clamp(v + 10, 1, 126), crash: 1 });
     }
     if (crash && !hit[0]) notes.push({ s: 0, n: 4, l: 1, v: 100, crash: 1 });
+    if (gr && ['GROOVE', 'BUSIER', 'ANSWER', 'RIDE'].includes(w)) for (const i of gr.soft) if (!(hit[i] & LS) && !(w === 'ANSWER' && i >= BN - BT) && !G.never?.S?.includes(i)) notes.push(/** @type {BandNote} */ ({ s: i, n: LANES.indexOf('S'), l: 1, v: 30 + hash(i, 9) % 12, ghost: 1 }));
     // ghost notes: soft, the style's steps, now and then (a chance, or one loop in two)
     if (ghosts && ['GROOVE', 'BUSIER', 'ANSWER', 'RIDE'].includes(w)) for (const [ln, steps, gv, p, c] of D.ghosts || []) {
       const k = LANES.indexOf(ln);
@@ -2152,6 +2201,7 @@ B.smartProfile = g => {
 };
 // what a scene is called (ui/os/doc/names.js: loaded after this file on the screen, beside it in node)
 /** the melody engine (generators/melody.js): what a genre's `melody` calls */
+const generators = () => { const W = /** @type {any} */ (typeof window !== 'undefined' ? window : {}); return { bassline: W.S88Bassline || require('./generators/bassline.js'), comping: W.S88Comping || require('./generators/comping.js'), beat: W.S88Beat || require('./generators/beat.js'), flow: W.S88Flow || require('./generators/flow.js') }; };
 const melody88 = () => (typeof window !== 'undefined' && /** @type {any} */ (window).S88Melody) || require('./generators/melody.js');
 /** the genres' dials (genre-dials.js) */
 const dials88 = () => (typeof window !== 'undefined' && /** @type {any} */ (window).S88GenreDials) || require('./genre-dials.js');
@@ -3295,7 +3345,7 @@ B.build = (song, o) => {
   o = o || {};
   const found = B.genre(o.genre);
   if (!found) throw new Error('no genre ' + o.genre);
-  const baseG = B.rollGenre(found, (o.seed == null ? 1 : o.seed) >>> 0, o.tune);
+  const baseG = B.rollGenre(found, (o.seed == null ? 1 : o.seed) >>> 0, o.takes);
   const g = Object.assign({}, baseG);
   if (typeof o.curve==="string" && CURVES.includes(o.curve)) g.curve = o.curve;
   const palette = o.palette || 'classic';
@@ -3410,7 +3460,7 @@ B.build = (song, o) => {
   out.name = (o.name || (g.name + ' ' + (seed % 100))).toUpperCase().slice(0, 16);
   out.fx = fxFor(g);
   out.band = null;
-  keepBand(out, K, form, H, Object.assign({ genre: g.name, themes: gx.texts, members, seed, ...(o.tune == null ? {} : { tune: o.tune >>> 0 }), words: res.words, lift }, ch ? { text: ch.text } : {}));
+  keepBand(out, K, form, H, Object.assign({ genre: g.name, themes: gx.texts, members, seed, ...(o.takes && Object.keys(o.takes).length ? { takes: clone(o.takes) } : {}), words: res.words, lift }, ch ? { text: ch.text } : {}));
   { const c = B.castOf(g); if (c && c.voice) out.band.cast = { voice: c.voice.style, sing: c.voice.sing }; } // (the singer's style and its targets: section 27)
   out.band.units = units.secs.map(u => ({ start: u.start, bars: u.bars, si: u.si }));
   out.band.style = gx.style;
@@ -3459,7 +3509,7 @@ function fromBand(song) {
   const K = songCtx(b.meter || '44', b.key == null ? song.key : b.key);
   const ctx = /** @type {Map<string, BandGx>} */ (new Map());
   /** @param {string} name @returns {BandGx} */
-  const gxOf = name => { if (!ctx.has(name)) { const g = /** @type {BandGenre} */ (B.genre(name) || B.genre(b.genre)); ctx.set(name, genreCtx(name === b.genre ? B.rollGenre(g, b.seed >>> 0, b.tune) : g, name === b.genre ? b.themes : null, K.BN)); } return /** @type {BandGx} */ (ctx.get(name)); };
+  const gxOf = name => { if (!ctx.has(name)) { const g = /** @type {BandGenre} */ (B.genre(name) || B.genre(b.genre)); ctx.set(name, genreCtx(name === b.genre ? B.rollGenre(g, b.seed >>> 0, b.takes) : g, name === b.genre ? b.themes : null, K.BN)); } return /** @type {BandGx} */ (ctx.get(name)); };
   const secs = b.form.map(f => ({ role: f.role, start: f.start, bars: f.bars, nth: f.nth | 0, solo: /** @type {number} */ (f.solo) | 0, level: f.level, stop: f.stop, fill: f.fill, bend: f.bend, cyc: f.cyc | 0, gx: f.pt ? sectionGx(gxOf(f.genre || b.genre), f.pt.slice(1), f.pt[0]) : gxOf(f.genre || b.genre) }));
   const form = { secs, total: b.bars, peak: peakOf(secs) };
   const H = b.harm.map((h, i) => {
@@ -3522,7 +3572,7 @@ B.addMember = (song, o) => {
   if (m < 0) throw new Error('Choose drums, bass, keys or lead');
   const out = /** @type {BandBuiltSong} */ (clone(song));   // (fromBand throws where it is not)
   const { K, form, H } = fromBand(out);
-  let g = B.genre(o.genre || out.band.genre); if (g && !o.genre) g = B.rollGenre(g, out.band.seed >>> 0, out.band.tune);
+  let g = B.genre(o.genre || out.band.genre); if (g && !o.genre) g = B.rollGenre(g, out.band.seed >>> 0, out.band.takes);
   if (!g) throw new Error('no genre ' + o.genre);
   const themes = /** @type {(string | null)[]} */ ([null, null, null, null]); if (o.theme) themes[m] = o.theme;
   const gx = genreCtx(g, themes, K.BN);
@@ -4141,15 +4191,23 @@ const RAP_STYLES = new Set(['hip-hop', 'trap']);
 /** @param {BandGenre} g @returns {BandGenre} */
 const deepen = g => {
   g.styleTag = styleOfG(g);
-  if (g.melody) g.themes[2] = tuneSketch(g, 1);
+  g.themes = sketched(g);
   return g;
 };
 // what a song at a seed takes where the genre gives a choice: its sounds, plan, key, swing, changes, lines and groove, each
 // from dice of its own (a choice added to one leaves the others where they fell)
 /** the start of the tune the melody engine makes at a seed, as a line: what lists show @param {BandGenre} g @param {number} seed @returns {string} */
 const tuneSketch = (g, seed) => { const p = B.pulse(g.meter); return melody88().sketch(g.melody, seed >>> 0, { N: p.steps, BT: p.beat, starts: p.starts, scale: MODES[g.subj] || MODES[g.mode] || MODES.ION }); };
-B.rollGenre = (g, seed, tune) => {
-  if (g.melody) { g = clone(g); if (tune != null) /** @type {{ seed?: number }} */ (g.melody).seed = tune >>> 0; g.themes[2] = tuneSketch(g, tune ?? seed); }
+/** @type {['bassline' | 'comping', number][]} */
+const PARTS = [['bassline', 0], ['comping', 1]];
+/** @param {BandGenre} g @param {'bassline' | 'comping'} k @param {number} seed @returns {string} */
+const partSketch = (g, k, seed) => { const p = B.pulse(g.meter); return generators()[k].sketch(g[k], seed >>> 0, { N: p.steps, BT: p.beat, starts: p.starts }); };
+/** its three lines as lists show them: what is written, or a first one from its generators @param {BandGenre} g @returns {string[]} */
+function sketched(g) { const l = (g.themes || []).slice(); if (g.melody) l[2] = tuneSketch(g, 1); for (const [k, i] of PARTS) if (g[k]) l[i] = partSketch(g, k, 1); return l; }
+B.rollGenre = (g, seed, takes) => {
+  if (takes) { g = clone(g); for (const k of /** @type {['melody', 'bassline', 'comping', 'beat', 'flow']} */ (['melody', 'bassline', 'comping', 'beat', 'flow'])) if (takes[k] != null) { const how = g[k] ||= {}; if (k === 'flow' || how.style) how.seed = takes[k] >>> 0; } }   // (another tune, or bass line, under the same song)
+  if (PARTS.some(([k]) => g[k])) { g = clone(g); for (const [k, i] of PARTS) if (g[k]) g.themes[i] = partSketch(g, k, g[k]?.seed ?? seed); }
+  if (g.melody) { g = clone(g); g.themes[2] = tuneSketch(g, g.melody?.seed ?? seed); }
   const c = g.choose; if (!c) return g;
   g = clone(g); delete g.choose;
   const die = (/** @type {number} */ k) => hash(seed >>> 0, 411 + k, 97) % 10000 / 10000;

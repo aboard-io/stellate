@@ -17,19 +17,18 @@ let genre = {
     grooves: [{chance: 45, kick: [0, 4, 8, 12]}],
     level: 11, echo: 70, reverb: 40, effect: {type: "warm", amount: 40, mix: 70},
   },
-  bass: {
-    line: [[[0, 1, 3], [4, 1, 1], [6, 3, 2], [9, 1, 3], [16, 1, 3], [20, 1, 1], [22, 3, 2], [25, 5, 2], [27, 4, 2]], [[2, 5, 2], [4, 4, 2], [6, 3, 2], [8, 1, 6]], [[1, 4, 1], [2, 4, 1], [6, 3, 1], [9, 1, 1]]],
-    level: -9,
-  },
+  beat: {style: "dub"},
+  bass: {level: -9},
   chords: {
     sound: {"Drawbar and pipe organ": 3, "Clean guitar, sampled": 3}, player: "ORGAN",
-    line: [[[2, 5, 1]], [[6, 3, 1], [14, 3, 1]], [[2, 5, 1], [6, 3, 2], [10, 5, 1], [14, 1, 1]]],
     amp: none, level: 2, dark: 0, pan: -14, echo: 60, reverb: 40,
     moves: {shape: "tremolo", depth: 40, every: "1/8"},
   },
   lead: {
     sound: "Melodica, sampled", phrases: "long", level: -13, pan: 14, echo: 100, reverb: 70,
   },
+  bassline: {style: "dub"},
+  comping: {style: "dub chords"},
   melody: {style: "dub"},
   style: {sound: "dub", mix: "DUB"},
 }

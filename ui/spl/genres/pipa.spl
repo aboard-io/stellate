@@ -9,18 +9,13 @@ let genre = {
     rubato: 20, pauses: none, hurries: 20, contrast: 35, touch: none,
   },
   drums: {reverb: 6},
-  bass: {
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1]],
-    level: -16, reverb: 14,
-  },
-  chords: {
-    sound: "Lute, synth", player: "LUTE",
-    line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [14, 5, 1]],
-    level: 38, reverb: 23,
-  },
+  bass: {level: -16, reverb: 14},
+  chords: {sound: "Lute, synth", player: "LUTE", level: 38, reverb: 23},
   lead: {
     sound: "Lute, synth", player: "LUTE", level: 22, pan: 22, chorus: 0, reverb: 29,
     moves: none,
   },
+  bassline: {style: "drone and pulse"},
+  comping: {style: "heterophony"},
   melody: {style: "lute rolls"},
 }

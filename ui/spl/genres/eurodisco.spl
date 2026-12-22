@@ -22,15 +22,12 @@ let genre = {
     with_bass: true, kit: "Club kit", reverb: 14, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
-    sound: "Slap bass, sampled", player: "UPRIGHT",
-    line: [[7, 1, 1], [8, 5, 1], [10, 1, 1], [15, 1, 1]],
-    level: 9, effect: {type: "warm", amount: 65, mix: 100},
+    sound: "Slap bass, sampled", player: "UPRIGHT", level: 9,
+    effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {
-    sound: "Clav, sampled", player: "PAD",
-    line: [[2, 1, 1], [6, 7, 1], [10, 5, 1], [14, 7, 1]],
-    level: 16, dark: 1, pan: -12, chorus: 0, echo: 8, reverb: 25,
-    effect: {type: "phaser", amount: 45, mix: 90},
+    sound: "Clav, sampled", player: "PAD", level: 16, dark: 1, pan: -12, chorus: 0, echo: 8,
+    reverb: 25, effect: {type: "phaser", amount: 45, mix: 90},
     moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: none,
   },
   lead: {
@@ -38,6 +35,7 @@ let genre = {
     echo: 25, reverb: 24, effect: {type: "warm", amount: 60, mix: 90},
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  comping: {style: "pads"},
   melody: {
     style: "synth hook", by: {sequence: 3, riff: 1}, offbeat: 34, held: 80,
     shape: {rises: 2, falls: 2},
