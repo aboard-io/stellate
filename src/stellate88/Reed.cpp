@@ -69,6 +69,7 @@ struct Sax {
     double tc = 0;        // seconds the breath's support has been building (from the note's start, or a cracked start)
     double tn = 0;        // seconds since the fingers last moved
     bool held = true, stopped = false;
+    float lead = 0, leadK = 0, leadP = 0, leadW = 0; // (the note meant, sung into the start of it: its size, fading, phase and step)
     float swell = 0, swellK = 0; // (what is still to open at a note's start)
     // the player's controls: targets a block, followed a sample
     float dynT = 1, dyn = 1, gamT = 0, gam = 0, embT = 0.5f, emb = 0.5f, trT = 0, tr = 0, nzT = 0, nz = 0, grT = 0, gr = 0;
@@ -258,9 +259,13 @@ void control(Mem m, const Ctl& c, bool first) {
         S.vel = vel;
         S.tongue = TG;
         // (the lip opens as the breath builds: recorded, .15 to .35 s at pp, .02 to .05 s from mf up, the clarinet's the slower)
-        S.swell = S.paired ? 0.f : S.cyl ? .85f : .75f;
-        S.swellK = float(s88m::exp(-1 / ((S.cyl ? .026 : .012) * (1 + (S.cyl ? 9 : 20) * double((1 - vel) * (1 - vel))) * sr)));
+        S.swell = S.cyl ? .85f : S.paired ? .6f : .75f;
+        S.swellK = float(s88m::exp(-1 / ((S.cyl ? .026 : S.paired ? (mi > 1 ? .014 : .009) : .012) * (1 + (S.cyl || S.paired ? 9 : 20) * double((1 - vel) * (1 - vel))) * sr)));
         S.accent = 0.45f * vel * TG;
+        // a player hears the note before it sounds, and the mouth is shaped for it: a small push at its pitch as it
+        // starts, so the bore takes the register meant at once (without it the low notes began an octave up, were let
+        // go and began again: a hole of 20 dB, 80 ms into the note)
+        S.lead = float(FITP("lead", .25)); S.leadK = float(s88m::exp(-1 / (FITP("leadt", .09) * sr))); S.leadP = 0; S.leadW = float(hz / sr);
         S.tau = S.tauT = TG > 0.05f ? 1.f : 0.f;
         S.tHold = 0.004 + 0.014 * TG * (1.2 - 0.6 * vel);
         S.tauK = 1 - float(s88m::exp(-1.0 / ((0.0015 + 0.012 * (1 - TG)) * sr)));
@@ -436,6 +441,11 @@ float tick(Mem m, float pm) {
         gm += S.gr * S.env * (0.55f * S.gam * hum + 0.06f * hum);
     }
     gm += pm * 0.1f;
+    if (S.lead > 1e-3f) {
+        S.leadP += S.leadW; if (S.leadP >= 1) S.leadP -= 1;
+        gm += S.lead * S.env * s88m::sin(2 * float(PI) * S.leadP);
+        S.lead *= S.leadK;
+    }
     // ---- the waves coming back to the reed: from the bore, and from the apex (an open end: -1)
     const float pM = rd(b, AL, S.w, S.dA);
     const float pS = S.cyl ? pM : -S.stubG * S.rel * lagrange(b, STUB, S.w, S.dS); // (a cylinder: one pipe, its wave whole)
