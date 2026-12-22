@@ -218,7 +218,11 @@ void control(Mem m, const Ctl& c, bool first) {
     // back, so the end there is taken to reflect up to a little over the note, as the short tube's few holes do)
     if (fc < 1.5 * hz) fc = 1.5 * hz;
     // ---- the player
-    const float vel = clip(c.vel, 0, 1);
+    const float vel0 = clip(c.vel, 0, 1);
+    // over the range a horn speaks only near one breath, softer it is silent and louder the reed shuts: the player
+    // keeps to that, and the loudness is let follow a little (the output's gain, below)
+    const float over = S.paired || S.cyl || S.part > 2 ? 0.f : clip(float(d - 31.5) / 4, 0, 1);
+    const float mid = .6f + .15f * clip(float(d - 38) / 4, 0, 1), vel = vel0 + (mid - vel0) * .97f * over;
     // EMBOUCHURE: the control's travel squared, so the middle is a relaxed lip and the top end the bite that chokes
     const float E0 = clip(c.posY, 0, 1), E = E0 * E0;
     // a bend (the pitch moved from the key's, by the wheel or a route) is the lip and the throat: looser and lower down
@@ -371,7 +375,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.radK = float(1 - s88m::exp(-2 * PI * fbell * fRad / sr));
 
     if (first) S.radi.set(radiation::REED_RAD[row], sr);
-    S.gain = 9.f; // (the presets about as loud as the sampled saxophones played the same; fully blown, a note peaks near 2)
+    S.gain = 9.f * float(s88m::pow(10.0, double(over * (vel0 - .6f)) * .6)); // (the presets about as loud as the sampled saxophones played the same; fully blown, a note peaks near 2)
 }
 
 void start(Mem m, const Ctl& c) {
