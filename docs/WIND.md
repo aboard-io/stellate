@@ -1231,6 +1231,27 @@ trembles .1 dB over it, its pitch 1 to 1.8 cents and .5. The models held theirs 
 now moves the breath and the pitch of every wind and brass by that much, scaled by the patch's PLAYER (0 leaves the old
 stillness).
 
+## 15. The faults the ear would find first (measured, and mended)
+
+- **Brass were rough at every note.** Between the harmonics lay a hiss 27 dB under the note (the recordings': about 45). Not
+  the air: with no noise drawn at all it stayed. The lips' extra damping came on whole at the first sample they met, so each
+  cycle's closing was thrown about by up to a sample, and the bore's slow modes rang on it. The damping now grows as the
+  lips press together, whole at four times the rest opening: 45 to 55 dB under the note on all five horns. The fits before
+  this had been trading the spectrum against that noise.
+- **Reeds began their low notes twice.** The alto's lowest four keys, and the bassoon's from D2 to B flat 2, spoke an octave
+  high, were heard to crack, were let go and began again: a hole of 10 to 30 dB from 80 to 160 ms. The mouth now leans on the
+  reed a little at the note's own pitch as it starts (a quarter of the reed's closing pressure, an e-fold each 90 ms), and
+  the register meant takes at once. No key of any reed falls back more than 5 dB now. The brass start the same way, which
+  halves the time the low notes take to speak (tuba E1: 375 to 240 ms).
+- **Brass slurs landed between notes.** 14 to 87 of 300 slurs a horn settled on a chord of two slots. Three causes: the fitted
+  constants were read at the first note's key, the lips' flick past the new slot was too large, and the old note's ring
+  stayed in the bore. Constants follow the key; the flick is halved; 90 per cent of the bore's ring is lost as the valves move
+  (15 ms; the slide 30). Trumpet and horn: at most one wrong in 300 and none.
+- **Brass sang on after the note's end**, a third of a second within 9 dB: the stopped lips closed a bore with no loss. A
+  released horn now loses an e-fold each 60 ms.
+- **Saxophones over their range** speak at every velocity to 40 semitones over the lowest note: up there the reed speaks only
+  near one breath, so the player keeps to it and the loudness follows by the gain.
+
 ## Sources
 
 - Adachi, S. and Sato, M. (1996). Trumpet sound simulation using a two-dimensional lip vibration model. JASA 99(2),
