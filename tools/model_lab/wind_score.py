@@ -14,9 +14,9 @@ import windkit as w
 VEL = {'pp': 40, 'mf': 80, 'ff': 118}
 PRESETS = {
     'soprano': 'MODEL SOPRANO', 'alto': 'MODEL ALTO', 'tenor': 'MODEL TENOR', 'baritone': 'MODEL BARI', 'trumpet': 'MODEL TRUMPET', 'flugelhorn': 'MODEL FLUGEL', 'trombone': 'MODEL TROMBONE',
-    'horn': 'MODEL HORN', 'tuba': 'MODEL TUBA', 'flute': 'nflute', 'piccolo': 'npiccolo', 'clarinet': 'nclarinet', 'bassclarinet': 'nbassClarinet',
-    'oboe': 'oboe', 'englishhorn': 'englishHorn', 'bassoon': 'bassoon', 'contrabassoon': 'contra', 'harmonica': 'nharmonica', 'accordion': 'naccordion',
-    'recorder': 'nrecorder', 'panpipes': 'npanpipes', 'shakuhachi': 'nshakuhachi', 'harmonium': 'nreedOrgan', 'organ8': 'pipeFlute', 'churchquiet': 'pipeOrgan', 'organfull': 'pipeFull', 'principal': 'pipeFull', 'sopranorecorder': 'recorder', 'altorecorder': 'recorder', 'ocarina': 'nocarina',
+    'horn': 'MODEL HORN', 'tuba': 'MODEL TUBA', 'flute': 'flute', 'piccolo': 'piccolo', 'clarinet': 'clarinet', 'bassclarinet': 'bassClarinet',
+    'oboe': 'oboe', 'englishhorn': 'englishHorn', 'bassoon': 'bassoon', 'contrabassoon': 'contra', 'harmonica': 'harmonica', 'accordion': 'accordion',
+    'recorder': 'recorder', 'panpipes': 'panpipes', 'shakuhachi': 'shakuhachi', 'harmonium': 'reedOrgan', 'organ8': 'pipeFlute', 'churchquiet': 'pipeOrgan', 'organfull': 'pipeFull', 'principal': 'pipeFull', 'sopranorecorder': 'recorder', 'altorecorder': 'recorder', 'ocarina': 'ocarina',
 }
 
 

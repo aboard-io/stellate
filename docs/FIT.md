@@ -449,6 +449,26 @@ Six instruments, each fitted and accepted 2026-12-16: NYLON, STEEL, ELECTRIC, BA
 measured pluck noise, levels and loudness by rendering, and ties for the two small sets, each judged against the step
 before (`docs/GUITAR.md` 4b).
 
+## 9. The winds, the brass, the flutes, the free reeds and the organ stops, through the whole engine
+
+`tools/model_lab/tonefit.py` fits an instrument as it is heard: every candidate is rendered by the engine
+(`s88playfit`, which reads any `FITP` value from the job) at the recorded notes' keys and dynamics, and compared with
+them. What the instrument sends on by frequency is linear, so for each candidate the best filter (one for all keys and
+dynamics) is solved outright by least squares and only the player's and the source's constants are searched (CMA-ES).
+Every third recorded key and the ends are fitted; the others are held out, and a fit is kept only when they come out
+better and no more of them are silent. The filter is then reduced to at most six bands (`tools/fit/radiation.json`,
+`Radiation.h`), and each key's tuning measured and taken off.
+
+    build/work/py tools/model_lab/tonefit.py trombone --gens 80 --apply   # needs the recordings (tools/model_lab/windkit.py)
+    cmake --build build/engine --target s88playfit
+    build/work/py tools/model_lab/tonefit.py trombone --tune -26          # and again until the cents are gone
+
+(`build/work/py` stands for a python with numpy and scipy.) The loss is the spectrum's error in dB by harmonic and third
+octave, the noise between the harmonics, the change from soft to loud, evenness, tuning, onset and unsteadiness.
+What it cannot judge, and was set by hand after looking: `HISS` on the harmonica and `AIR` and `LEAK` on the tuba (its
+recordings' noise is the room's), `EVEN` (a keyboard's slope in level, which one filter for all keys cannot level),
+`GROW` on the harmonium (its onset). The results are in `docs/WIND.md` 11 to 15.
+
 ## Sources
 
 - N. Hansen, "The CMA Evolution Strategy: A Tutorial", arXiv:1604.00772, 2016. The search.

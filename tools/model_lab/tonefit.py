@@ -1,6 +1,7 @@
 """One unattended fit for an instrument played through the whole engine (docs/FIT.md 9).
 
     tonefit.py INSTRUMENT [--gens 60] [--pop 14] [--apply] [--seed N]
+    tonefit.py INST,INST.. --tune -26 | keep    (then build, and again until the cents are gone)
 
 Renders the instrument's preset at the recorded notes' keys and dynamics and compares (windkit.py). What the instrument
 sends to the listener by frequency (Radiation.h) is linear, so each candidate has it solved outright; only the player's
@@ -16,7 +17,7 @@ import windkit as w, wind_score as ws
 
 FITTED = w.ROOT / 'tools/fit/fitted'
 BIN = w.ROOT / 'build/engine/s88playfit'
-PATCHES = w.WORK / 'patches0.json'
+PATCHES = w.WORK / 'patches.json'  # (every preset, written by tools/fit/patches.mjs when it is not there)
 DYNS = ('pp', 'mf', 'ff')
 
 SAX = dict(table='WIND', rad='REED_RAD', params={ # name: (low, high, a line over the keys?)
@@ -283,10 +284,12 @@ def write_rad():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('inst'); ap.add_argument('--gens', type=int, default=60); ap.add_argument('--pop', type=int, default=14); ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--apply', action='store_true'); ap.add_argument('--procs', type=int, default=6); ap.add_argument('--fix', default='', help='name=value,... held there'); ap.add_argument('--start', default='')
-    ap.add_argument('--bin'); ap.add_argument('--patches')
+    ap.add_argument('--bin'); ap.add_argument('--patches'); ap.add_argument('--tune', help='no fit: tunes each key of INST,INST.. and brings the middle to this level (dB) or keep')
     a = ap.parse_args()
     global PATCHES
     if a.patches: PATCHES = a.patches
+    elif not PATCHES.exists() or a.tune is not None: subprocess.run(['node', 'tools/fit/patches.mjs', str(PATCHES)], cwd=w.ROOT, check=True, capture_output=True)
+    if a.tune is not None: return tune(a.inst.split(','), a.bin or BIN, PATCHES, level=None if a.tune == 'keep' else float(a.tune))
     with ProcessPoolExecutor(a.procs) as pool:
         F = Fit(a.inst, pool, a.bin or BIN)
         x0 = F.current(); fix = {k: float(v) for k, v in (p.split('=') for p in a.fix.split(',') if p)}
