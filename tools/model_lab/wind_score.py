@@ -15,7 +15,7 @@ VEL = {'pp': 40, 'mf': 80, 'ff': 118}
 PRESETS = {
     'soprano': 'MODEL SOPRANO', 'alto': 'MODEL ALTO', 'tenor': 'MODEL TENOR', 'baritone': 'MODEL BARI', 'trumpet': 'MODEL TRUMPET', 'flugelhorn': 'MODEL FLUGEL', 'trombone': 'MODEL TROMBONE',
     'horn': 'MODEL HORN', 'tuba': 'MODEL TUBA', 'flute': 'flute', 'piccolo': 'piccolo', 'clarinet': 'clarinet', 'bassclarinet': 'bassClarinet',
-    'oboe': 'oboe', 'englishhorn': 'englishHorn', 'bassoon': 'bassoon', 'contrabassoon': 'contra', 'harmonica': 'harmonica', 'accordion': 'accordion',
+    'oboe': 'oboe', 'englishhorn': 'englishHorn', 'bassoon': 'bassoon', 'contrabassoon': 'contra', 'harmonica': 'harmonica', 'accordion': 'accordion', 'melodica': 'melodica',
     'recorder': 'recorder', 'panpipes': 'panpipes', 'shakuhachi': 'shakuhachi', 'harmonium': 'reedOrgan', 'organ8': 'pipeFlute', 'churchquiet': 'pipeOrgan', 'organfull': 'pipeFull', 'principal': 'pipeFull', 'sopranorecorder': 'recorder', 'altorecorder': 'recorder', 'ocarina': 'ocarina',
 }
 
