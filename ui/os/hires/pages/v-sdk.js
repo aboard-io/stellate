@@ -538,7 +538,7 @@ register('chip_macros', {
     const tr = M.song.tracks[t], chip = tr && tr.patch && /** @type {any} */ (tr.patch).chip;
     let yy = r.y;
     if (!chip) {
-      K.elide(ctx.pfx + '.cm0', r.x + 4, yy + 9, r.w - 8, '1988 CHIP TABLE ARPEGGIO & MACRO ENGINE', 'g11', 'small');
+      K.elide(ctx.pfx + '.cm0', r.x + 4, yy + 9, r.w - 8, 'CHIP ARPEGGIO AND MACROS', 'g11', 'small');
       yy += 20;
       if (yy + K.H <= r.y + r.h) {
         K.button(ctx.pfx + '.cmAdd', r.x, yy, r.w, K.H, {

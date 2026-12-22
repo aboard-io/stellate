@@ -88,7 +88,7 @@ const FN_DOCS = {
 };
 
 const DSP_DOCS = {
-  effect:    { sig: 'effect NAME ... end', desc: 'Declare a DSP-88 stereo audio effect compiled to microcode.' },
+  effect:    { sig: 'effect NAME ... end', desc: 'Declare a stereo effect, compiled to run in the engine.' },
   knob:      { sig: 'knob NAME = 0..100', desc: 'Declare a control knob (default value 0..100).' },
   line:      { sig: 'line name = seconds', desc: 'Allocate a delay line buffer (max 25.6s total).' },
   control:   { sig: 'control KNOB "Label" scale lo hi "unit" "help"', desc: 'Define faceplate display curve and unit for a knob.' },
@@ -717,7 +717,7 @@ function renderFxCardHtml(meta) {
     '</div>';
   }).join('');
   return '<div class="wb-vis-card wb-fx-card">' +
-    '<div class="wb-vis-hdr"><span class="wb-badge t-cyan">DSP-88 FX</span><span class="wb-badge">' + escHtml(meta.tool || 'EFFECT') + '</span></div>' +
+    '<div class="wb-vis-hdr"><span class="wb-badge t-cyan">EFFECT</span><span class="wb-badge">' + escHtml(meta.tool || 'EFFECT') + '</span></div>' +
     '<div class="wb-vis-title">' + escHtml(meta.name || meta.id || '') + '</div>' +
     (meta.about ? '<p class="wb-vis-desc">' + escHtml(meta.about) + '</p>' : '') +
     '<div class="wb-meter-row"><span class="wb-meta-lbl">CPU BUDGET</span><div class="wb-meter-bar"><div class="wb-meter-fill" style="width:' + pct + '%;background:' + (pct > 75 ? 'var(--red)' : 'var(--green)') + '"></div></div><span class="wb-meta-val">' + cost + ' / 256 cyc</span></div>' +

@@ -815,7 +815,7 @@ function renderMicroPreviewHtml(item, microJson) {
   ].filter(Boolean).join('');
   return `
     <div class="sys-prev-box" data-prev-kind="micro">
-      <div class="sys-prev-hdr"><span class="sys-prev-title">DSP-88 MICRO-FX FACEPLATE</span></div>
+      <div class="sys-prev-hdr"><span class="sys-prev-title">EFFECT</span></div>
       <div class="sys-prev-chips">${chips}</div>
       ${knobs.length ? `<div class="sys-prev-knobs hw-skin-master">${knobs.slice(0, 6).map((k, i) =>
         renderMiniKnob(k, defaults[i] != null ? defaults[i] : 50, 0, 127, 'master', '')

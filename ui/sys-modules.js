@@ -381,7 +381,7 @@ function buildCatalog(sources) {
       file: fx.file,
       title: String(fx.name || fx.id).toUpperCase(),
       badge: (fx.cost || 0) + ' CYC',
-      sub: 'DSP-88 custom Micro-FX',
+      sub: 'Effects written in SPL',
       about: String(fx.about || 'Double-click to install onto the active track.'),
       path: fx.path || 'micro/' + (fx.file || (fx.id + '.json')),
       splCat: fx.path ? 'effects' : 'micro',
