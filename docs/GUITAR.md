@@ -385,7 +385,52 @@ What the numbers rest on: the kit's recordings are close and room microphones on
 room in it; openhat, ride, crash, triangle, claves and tambourine have three to six strokes and none held out. The brush snare has
 no recording and keeps its older voice.
 
-@@TABLE@@
+E on the held-out notes, dB, lower is nearer, before and now on the same recordings (the hand drums as they were, each at the DAMP
+that suited it best). The held-out notes also chose between one fit and the next, so the last few tenths flatter a little:
+
+| strings | fitted / held | before | now |
+|---|---|---|---|
+| NYLON | 88 / 22 | 8.31 | 6.61 |
+| STEEL | 12 / 3 | 6.66 | 5.57 |
+| ELECTRIC | 88 / 22 | 6.28 | 5.09 |
+| BASS | 88 / 22 | 5.32 | 4.51 |
+| PICKED | 10 / 3 | 5.65 | 4.61 |
+| UPRIGHT | 88 / 22 | 7.53 | 5.77 |
+| HARP | 36 / 9 | new | 6.01 |
+| UKULELE | 10 / 3 | new | 4.93 |
+| BANJO | 47 / 12 | new | 5.92 |
+| SITAR | 21 / 5 | new | 5.03 |
+
+| struck | fitted / held | before | now |
+|---|---|---|---|
+| CONGA | 8 / 2 | 14.94 | 4.30 |
+| BONGO | 10 / 2 | 15.97 | 5.04 |
+| DAYAN | 78 / 24 | 16.70 | 6.04 |
+| BAYAN | 52 / 16 | 19.30 | 5.08 |
+| DJEMBE | 9 / 3 | 20.64 | 5.49 |
+| DARBUKA | 9 / 3 | new | 5.53 |
+| FRAME | 6 / 2 | 25.86 | 5.72 |
+| CAJON | 10 / 2 | new | 4.69 |
+| TIMPANI | 5 / 1 | new | 5.33 |
+| TAMBOURINE | 3 / 0 (judged on the fitted ones) | 11.35 | 4.60 |
+| SHAKER | 3 / 1 | 13.56 | 4.96 |
+| CLAVES | 3 / 0 (judged on the fitted ones) | new | 6.69 |
+| WOODBLOCK | 5 / 2 | new | 7.40 |
+| COWBELL | 6 / 1 | new | 5.00 |
+| TRIANGLE | 3 / 0 (judged on the fitted ones) | new | 5.01 |
+| JAZZKICK | 12 / 4 | 10.12 | 2.88 |
+| ROOMKICK | 6 / 2 | 14.21 | 4.33 |
+| JAZZSNARE | 52 / 16 | 9.00 | 4.09 |
+| ROOMSNARE | 8 / 2 | 10.22 | 4.14 |
+| SIDESTICK | 12 / 4 | 18.56 | 3.85 |
+| JAZZTOM | 24 / 8 | 19.47 | 4.26 |
+| FLOORTOM | 21 / 7 | 19.56 | 4.84 |
+| CLOSEDHAT | 6 / 2 | 18.31 | 3.86 |
+| OPENHAT | 3 / 0 (judged on the fitted ones) | 19.75 | 3.73 |
+| RIDE | 6 / 0 (judged on the fitted ones) | 8.83 | 4.04 |
+| CRASH | 6 / 0 (judged on the fitted ones) | 12.41 | 4.79 |
+
+Against the machine's own short samples: MANDOLIN 5.3 (2 notes), KOTO 5.5 (1 note, its first 0.35 s), DULCIMER 8.9 (3 notes).
 
 ## Sources
 

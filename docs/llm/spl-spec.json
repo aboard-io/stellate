@@ -8527,7 +8527,7 @@
       "value"
     ]
   },
-  "iconsCount": 437,
+  "iconsCount": 438,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -8545,6 +8545,7 @@
     "studioWest200"
   ],
   "effectIcons": [
+    "fx:AMP",
     "fx:AUTO-TALENT",
     "fx:AUTOPAN",
     "fx:BBD",

@@ -209,6 +209,16 @@ def dense(S, N, by, P):
         for si in range(n): P['band'][si][b] = lv[si] + 3 + 20 * np.log10(P['ref'][si] / P['scale'])
 
 
+def bound(S, N, prof):
+    """no mode and no wash rings on past what its recordings can say: a mode falls 26 dB at least over the length of the stroke it is
+    loudest in, unless the thing is bronze that rings on (leastslow under 1)"""
+    lo = S.get('leastslow', 4.); q = dict(prof, slow=[max(v, lo) for v in prof['slow']]); n = int(prof['nStroke'][0]); w = len(prof['g']) // NSTROKE
+    T = [np.median([z['len'] for z in N if z['stroke'] == s]) for s in range(n)]; L = list(prof['loss'])
+    for i in range(int(prof['nMode'][0])):
+        s = int(np.argmax([abs(prof['g'][k * w + i]) for k in range(n)])); L[i] = max(L[i], lo / 4 if lo < 1 or T[s] > 1.2 else 3 / T[s] / prof['dead'][s])
+    q['loss'] = L; return q
+
+
 def full(S, P):
     n = len(S['strokes']); M = P['table']
     pad = lambda a, k: list(np.concatenate([np.asarray(a, float), np.zeros(k - len(a))]))
@@ -357,7 +367,7 @@ def run(name, budget, ship):
     y = lab.render([dict(type='STRUCK', model=S['at'], key=S['key'], vel=.63, posY=127 if len(S['strokes']) > 1 else 64, damp=50, secs=.5)], probe='probe_d', args=['--skin', str(S['at']), p])[0]
     P['gain'] = P['gain'] * 10 ** ((S.get('loud', -15) - 10 * np.log10((y[480:5280] ** 2).mean() + 1e-12)) / 20); pk = np.abs(y).max() * P['gain']
     a = score(S, hs, full(S, P)); print('  held out, after:   ', summary(a), '\n  fitted, after:     ', summary(score(S, fit, full(S, P))), '(%.0f s)' % (time.time() - t0), flush=True)
-    json.dump(dict(name=name, at=S['at'], strokes=[len(fit), len(hold)], after=summary(a), prof=full(S, P)), open(os.path.join(FIT if ship else lab.LAB, ('' if ship else 'skin_') + name + '.json'), 'w'))
+    json.dump(dict(name=name, at=S['at'], strokes=[len(fit), len(hold)], after=summary(a), prof=bound(S, N, full(S, P))), open(os.path.join(FIT if ship else lab.LAB, ('' if ship else 'skin_') + name + '.json'), 'w'))
 
 
 if __name__ == '__main__':
