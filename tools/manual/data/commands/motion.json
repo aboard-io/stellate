@@ -1,0 +1,404 @@
+{
+ "commands": {
+  "motion.scene": {
+   "about": "Chooses the scene that the other `motion` commands change. The cursor goes back to 0 and the first shape is selected.",
+   "args": {
+    "value": "The place in the list of scenes, counted from 0. Places come four at a time, and `motion.new` makes a scene in an empty one."
+   },
+   "errors": "A number past the last place is taken as the last place.",
+   "notes": "The choice belongs to the screen, so the song does not change.",
+   "example": "motion.new\nmotion.scene value=1\nmotion.new\nmotion.scene value=0\nsay \"The first of two scenes is selected\"",
+   "see": [
+    "motion.new",
+    "motion.name",
+    "motion.remove"
+   ]
+  },
+  "motion.new": {
+   "about": "Makes an empty scene and leaves it selected, ready for shapes. The scene loops, has a background of 0 and listens to no track.",
+   "args": {
+    "independent": "1 gives the scene a slot of its own past the eight shared slots. Left out, the scene takes one of the eight.",
+    "slot": "The picture slot the scene plays into. Left out, the highest free slot is used.",
+    "bars": "The length in bars. Left out, 2.",
+    "palette": "A list of colors that replace the standard ones. Each is a list of four numbers: the color from 0 to 255, then red, green and blue from 0 to 15."
+   },
+   "needs": "the selected place must not hold a scene yet. Choose the empty place with `motion.scene` first.",
+   "example": "motion.new bars=4 palette=[[1, 15, 13, 8], [2, 12, 3, 4]]",
+   "see": [
+    "motion.scene",
+    "motion.add",
+    "motion.air"
+   ],
+   "ranges": {
+    "slot": "0 to 7",
+    "bars": "1 to 16"
+   }
+  },
+  "motion.name": {
+   "about": "Names the selected scene, as it is shown in the list of scenes and in the sequence.",
+   "args": {
+    "value": "The name, up to 16 characters."
+   },
+   "needs": "a selected scene.",
+   "example": "motion.new\nmotion.name value=\"CITY LIGHTS\"",
+   "see": [
+    "motion.scene",
+    "motion.new"
+   ]
+  },
+  "motion.remove": {
+   "about": "Deletes the selected scene with all of its shapes and keys.",
+   "needs": "a selected scene.",
+   "notes": "`edit.undo` brings the scene back.",
+   "example": "motion.new\nmotion.remove"
+  },
+  "motion.bars": {
+   "about": "Sets how long the scene lasts before it repeats or stops.",
+   "args": {
+    "value": "The length in bars."
+   },
+   "needs": "a selected scene.",
+   "example": "motion.new\nmotion.bars value=8",
+   "see": [
+    "motion.loop",
+    "motion.at"
+   ],
+   "ranges": {
+    "value": "1 to 16"
+   }
+  },
+  "motion.slot": {
+   "about": "Sets the picture slot that the scene is drawn into while it plays. A layer shows the scene when it plays a clip from the same slot.",
+   "args": {
+    "value": "The slot, counted from 0."
+   },
+   "needs": "a selected scene.",
+   "example": "motion.new\nmotion.slot value=2",
+   "see": [
+    "motion.air",
+    "vid.clip"
+   ]
+  },
+  "motion.bg": {
+   "about": "Sets the color behind the shapes.",
+   "args": {
+    "value": "The color. Color 0 is clear on a layer whose blend is KEY, so the layers below show through it."
+   },
+   "needs": "a selected scene.",
+   "example": "motion.new\nmotion.bg value=4",
+   "see": [
+    "motion.air",
+    "vid.blend"
+   ],
+   "ranges": {
+    "value": "0 to 255"
+   }
+  },
+  "motion.loop": {
+   "about": "Switches between a scene that repeats and a scene that holds its last frame. A new scene repeats.",
+   "needs": "a selected scene.",
+   "example": "motion.new\nmotion.loop",
+   "see": [
+    "motion.bars"
+   ]
+  },
+  "motion.air": {
+   "about": "Shows the scene on a video layer all the time, as the picture the layer plays when no cue changes it.",
+   "args": {
+    "key": "`true` also sets the layer to blend by KEY, so the scene's color 0 is clear. Left out, the blend stays as it is."
+   },
+   "needs": "a selected scene whose slot no other scene uses.",
+   "changes": "the layer's generator becomes CLIP, its slot becomes the scene's slot, and its fader goes to 255.",
+   "errors": "Refused when another scene uses the same slot. `motion.slot` moves this one.",
+   "example": "motion.new\nmotion.add kind=\"OVAL\" x=160 y=100 w=80 h=80 col=2\nmotion.air ch=2 key=true",
+   "see": [
+    "motion.slot",
+    "vid.place",
+    "vid.blend"
+   ]
+  },
+  "motion.track": {
+   "about": "Chooses the track whose notes the scene follows. Keys that wait for a note, and shapes that follow velocity or pitch, listen to it.",
+   "args": {
+    "value": "0 for no track, 1 for track 0, 2 for track 1, and so on."
+   },
+   "needs": "a selected scene.",
+   "example": "motion.new\nmotion.track value=1",
+   "see": [
+    "motion.wait",
+    "motion.set"
+   ]
+  },
+  "motion.add": {
+   "about": "Adds a flat shape in front of the others and selects it.",
+   "args": {
+    "kind": "\"LINE\", \"BOX\", \"OVAL\", \"POLY\", \"TEXT\" or \"SPRITE\". A SPRITE is a picture from a clip slot. A POLY has 3 to 24 equal sides, or corners of its own from `motion.points`.",
+    "text": "The words of a TEXT shape, up to 24 characters.",
+    "x": "The middle of the shape in pixels from the left edge. Left out, the middle of the stage.",
+    "y": "The middle of the shape in pixels from the top edge. Left out, the middle of the stage.",
+    "w": "The width in pixels.",
+    "h": "The height in pixels.",
+    "col": "The color.",
+    "n": "The number of sides of a POLY.",
+    "font": "The typeface of a TEXT shape, by name.",
+    "fit": "The width in pixels, from 1 to 320, that a TEXT shape is sized to fill."
+   },
+   "needs": "a selected scene with fewer than 16 shapes.",
+   "errors": "`font` and `fit` are refused for any kind other than TEXT.",
+   "example": "motion.new\nmotion.add kind=\"TEXT\" text=\"Night Train\" x=160 y=60 col=1 fit=240",
+   "see": [
+    "motion.set",
+    "motion.key",
+    "motion.points"
+   ],
+   "ranges": {
+    "x": "-999 to 999",
+    "y": "-999 to 999",
+    "w": "1 to 640",
+    "h": "1 to 400",
+    "col": "0 to 255",
+    "n": "3 to 24"
+   }
+  },
+  "motion.pick": {
+   "about": "Selects a shape of the scene, so that the next commands change it.",
+   "args": {
+    "value": "The shape, counted from 0 at the back."
+   },
+   "needs": "a scene with a shape.",
+   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.add kind=\"OVAL\"\nmotion.pick value=0",
+   "see": [
+    "motion.add",
+    "motion.raise"
+   ]
+  },
+  "motion.del": {
+   "about": "Deletes the selected shape and its keys.",
+   "needs": "a selected shape.",
+   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.del"
+  },
+  "motion.raise": {
+   "about": "Moves the selected shape one place toward the front or the back.",
+   "args": {
+    "d": "Below 0 moves the shape back one place. 0 or more moves it forward one place."
+   },
+   "needs": "a scene with two shapes or more.",
+   "errors": "Refused when the shape is at that end already.",
+   "example": "motion.new\nmotion.add kind=\"BOX\" col=4\nmotion.add kind=\"TEXT\" text=\"TONIGHT\"\nmotion.pick value=0\nmotion.raise d=1",
+   "see": [
+    "motion.pick",
+    "motion.add"
+   ]
+  },
+  "motion.set": {
+   "about": "Sets one property of the selected shape that stays the same for the whole scene.",
+   "args": {
+    "key": "The property: \"col\" color, \"fill\", \"w\" width, \"h\" height, \"face\" typeface, \"n\" sides, \"clip\" the slot a SPRITE shows, \"follow\", \"vel\" or \"pitch\". Solids add \"chart\", \"pull\", \"shade\" and \"dither\".",
+    "value": "The setting. Colors run from 0 to 255, \"w\" from 1 to 640, \"h\" from 1 to 400, \"n\" from 3 to 24, \"clip\" from 0 to 7 and \"vel\" from 0 to 100. \"fill\" and \"follow\" take 0 or 1."
+   },
+   "needs": "a selected shape that has the property.",
+   "errors": "Refused when the shape has no such property: a BOX has no \"face\".",
+   "notes": [
+    "\"vel\" is how far the loudness of a note scales each move. \"pitch\" lets the newest note pick the place: 0 off, 1 across, 2 up, 3 along the path. Both listen to the track from `motion.track`.",
+    "\"follow\" at 1 turns the shape to face along its path. \"pull\" is the slice of a pie that stands out, \"shade\" is 0 flat, 1 smooth or 2 wire."
+   ],
+   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.set key=\"col\" value=9",
+   "see": [
+    "motion.pose",
+    "motion.track",
+    "motion.add"
+   ]
+  },
+  "motion.text": {
+   "about": "Sets the words of the selected TEXT shape or LETTER solid.",
+   "args": {
+    "value": "The words, up to 24 characters. A LETTER solid turns them into capitals and shows the first 8."
+   },
+   "needs": "a selected TEXT shape or LETTER solid.",
+   "example": "motion.new\nmotion.add kind=\"TEXT\"\nmotion.text value=\"Side Two\"",
+   "see": [
+    "motion.add",
+    "motion.set"
+   ]
+  },
+  "motion.at": {
+   "about": "Moves the cursor of the scene's timeline. The stage shows that moment, and `motion.key` saves a pose there.",
+   "args": {
+    "value": "The time in sixteenth notes from the start of the scene, from 0 to its length. A scene of 2 bars is 32 long."
+   },
+   "needs": "a selected scene.",
+   "notes": "The cursor belongs to the screen, so the song does not change.",
+   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.at value=16",
+   "see": [
+    "motion.key",
+    "motion.keyGo"
+   ]
+  },
+  "motion.keyGo": {
+   "about": "Moves the cursor to the next key of the selected shape, or to the one before.",
+   "args": {
+    "d": "Below 0 goes to the key before the cursor. 0 or more goes to the next key."
+   },
+   "needs": "a selected shape.",
+   "notes": "The cursor stays where it is when there is no key on that side.",
+   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.at value=24\nmotion.key x=260\nmotion.keyGo d=-1",
+   "see": [
+    "motion.at",
+    "motion.key"
+   ]
+  },
+  "motion.key": {
+   "about": "Saves a pose of the selected shape at the cursor. The shape moves from each key to the next.",
+   "args": {
+    "x": "The place from the left edge in pixels.",
+    "y": "The place from the top edge in pixels.",
+    "z": "The depth of a solid.",
+    "s": "The size in percent.",
+    "r": "The turn in degrees, from -3600 to 3600, so a shape can turn ten times.",
+    "rx": "The tilt of a solid in degrees.",
+    "ry": "The swing of a solid in degrees.",
+    "p": "The place along the path from `motion.path`, from 0 at its start to 1000 at its end.",
+    "g": "How much of a CHART is drawn."
+   },
+   "needs": "a selected shape with fewer than 32 keys, or with a key at the cursor.",
+   "notes": "A value that is left out keeps what the shape has at that moment. A key that stands at the cursor is replaced.",
+   "example": "motion.new\nmotion.add kind=\"BOX\" x=40 y=100\nmotion.at value=32\nmotion.key x=280 r=180",
+   "see": [
+    "motion.at",
+    "motion.pose",
+    "motion.ease",
+    "motion.keyDel"
+   ],
+   "ranges": {
+    "x": "-999 to 999",
+    "y": "-999 to 999",
+    "z": "-999 to 999",
+    "s": "1 to 1600",
+    "rx": "-3600 to 3600",
+    "ry": "-3600 to 3600",
+    "g": "0 to 1000"
+   }
+  },
+  "motion.pose": {
+   "about": "Sets one number of the pose at the cursor, and saves a key there if there is none.",
+   "args": {
+    "key": "The number: \"x\", \"y\", \"s\" size or \"r\" turn. A shape with a path has \"p\", a solid has \"z\", \"rx\" and \"ry\", and a CHART has \"g\".",
+    "value": "The setting: \"x\" from -200 to 520, \"y\" from -200 to 400, \"s\" from 1 to 800 percent, \"r\" from -1440 to 1440 degrees."
+   },
+   "needs": "a selected shape that has the number.",
+   "errors": "Refused for \"p\" when the shape has no path, and for \"z\", \"rx\" and \"ry\" when it is flat.",
+   "example": "motion.new\nmotion.add kind=\"OVAL\"\nmotion.at value=8\nmotion.pose key=\"s\" value=150",
+   "see": [
+    "motion.key",
+    "motion.set"
+   ]
+  },
+  "motion.keyDel": {
+   "about": "Deletes the key at the cursor.",
+   "needs": "a key at the cursor that is not the only key of the shape.",
+   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.at value=8\nmotion.key x=200\nmotion.keyDel",
+   "see": [
+    "motion.key",
+    "motion.keyGo"
+   ]
+  },
+  "motion.ease": {
+   "about": "Sets how the shape travels from the key at or before the cursor to the next key.",
+   "args": {
+    "value": "0 LINEAR, 1 EASE IN, 2 EASE OUT, 3 BOTH, 4 STEP, 5 GLIDE, 6 CURVE, 7 RISE or 8 FALL. STEP stays in place and jumps at the next key."
+   },
+   "needs": "a selected shape.",
+   "example": "motion.new\nmotion.add kind=\"BOX\" x=40\nmotion.at value=32\nmotion.key x=280\nmotion.at value=0\nmotion.ease value=3",
+   "see": [
+    "motion.key",
+    "motion.wait"
+   ]
+  },
+  "motion.wait": {
+   "about": "Makes the shape hold the key at or before the cursor until a note plays, or lets it move on again. The notes come from the track that `motion.track` chooses.",
+   "needs": "a selected shape.",
+   "example": "motion.new\nmotion.track value=1\nmotion.add kind=\"BOX\"\nmotion.wait",
+   "see": [
+    "motion.track",
+    "motion.ease"
+   ]
+  },
+  "motion.path": {
+   "about": "Gives the selected shape a line to travel along. The first path of a shape with one key also adds a key at the end, so the shape goes from start to end over the whole scene.",
+   "args": {
+    "pts": "A list of points, each a list of x and y in pixels. Up to 128 points are kept, and an empty list removes the path."
+   },
+   "needs": "a selected shape.",
+   "example": "motion.new\nmotion.add kind=\"OVAL\" w=20 h=20\nmotion.path pts=[[20, 160], [100, 60], [220, 60], [300, 160]]",
+   "see": [
+    "motion.key",
+    "motion.pose"
+   ]
+  },
+  "motion.points": {
+   "about": "Gives a POLY its own corners, or a LATHE solid its own outline.",
+   "args": {
+    "pts": "A list of points, each a list of x and y in pixels from the middle of the shape. A POLY takes 3 to 64 corners and a LATHE takes 2 to 16. An empty list goes back to the regular shape."
+   },
+   "needs": "a selected POLY shape or LATHE solid.",
+   "example": "motion.new\nmotion.add kind=\"POLY\" w=80 h=80\nmotion.points pts=[[0, -40], [40, 30], [0, 10], [-40, 30]]",
+   "see": [
+    "motion.add",
+    "motion.set"
+   ]
+  },
+  "motion.tool": {
+   "about": "Chooses what a drag on the stage of the motion page does.",
+   "args": {
+    "key": "\"MOVE\" moves the shape, \"PATH\" draws a path for it, and \"DRAW\" draws the corners of a new shape."
+   },
+   "example": "go.vid\nvid.view value=9\nmotion.tool key=\"PATH\"",
+   "see": [
+    "motion.path",
+    "motion.points"
+   ]
+  },
+  "motion.tab": {
+   "about": "Chooses the panel of settings beside the stage on the motion page.",
+   "args": {
+    "key": "\"SCENE\" for the scene, \"SHAPE\" for the selected shape, or \"CHANNEL\" for the whole layer."
+   },
+   "errors": "\"SHAPE\" is refused when no shape is selected.",
+   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.tab key=\"SHAPE\"",
+   "see": [
+    "motion.layer",
+    "motion.tool"
+   ]
+  },
+  "motion.layer": {
+   "about": "Selects a video layer and opens the motion page on it, where the layer moves, grows and turns as a whole.",
+   "example": "motion.layer ch=1",
+   "see": [
+    "vid.x",
+    "vid.zoom",
+    "motion.home"
+   ]
+  },
+  "motion.home": {
+   "about": "Puts a layer back in the middle of the screen, at its own size and facing forward.",
+   "changes": "the layer's x and y become 0, its zoom 256, its three turns 0 and its eye 256.",
+   "errors": "Refused when the layer stands that way already.",
+   "example": "vid.x ch=1 value=80\nvid.rotZ ch=1 value=20\nmotion.home ch=1",
+   "see": [
+    "motion.layer",
+    "vid.x",
+    "vid.zoom"
+   ]
+  }
+ },
+ "about": "The `motion` commands draw animated scenes for the video layers. A scene is a stage of 320 by 200 pixels with up to 16 shapes, and each shape moves between poses that are saved at keys on a timeline.",
+ "intro": "A new scene starts empty: make one with `motion.new`, add shapes with `motion.add`, and send the scene to a layer with `motion.air`. The commands work on the selected scene and the selected shape. Time inside a scene is counted in sixteenth notes from 0, so a bar holds 16. The middle of the stage is x 160, y 100, and y grows downward. A pose is saved where the cursor stands, which `motion.at` moves. Solids with depth, the camera and the lights have their own commands, which start with `solid`.",
+ "guide": [
+  "video",
+  "pictures"
+ ],
+ "args": {
+  "ch": "The video layer, counted from 0. There are four.",
+  "d": "The direction. A number below 0 goes one way, 0 or more goes the other way."
+ }
+}

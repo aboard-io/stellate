@@ -1,0 +1,248 @@
+{
+ "about": "The mixer joins the tracks into one sound. These commands set the three shared effects, the order they run in, and the master strip that the whole song goes through. The level, pan and sends of one track are track commands.",
+ "intro": "A song has three shared effects, A, B and C. A track sends some of its sound to each one with `track.send`, and the effect returns to the mix. The argument `k` is the effect: 0 is A, 1 is B and 2 is C. A new song has an ECHO in A, an ENSEMBLE in B and a HALL in C.\n\nThe effects are OFF, HALL, PLATE, ROOM, GATED, ECHO, PING-PONG, ENSEMBLE, FLANGER, PHASER, CRUSHER, DRIVE, TAPE ECHO, SHIMMER, REVERSE, SPRING, HARMONIZER, ROTARY, SPACE and RESONATOR. [The list of send effects](ref-effects.md) shows what each one does and its settings.\n\nThe `mix` commands set the master strip and the MIX page. The settings that are only for listening, such as `mix.mono`, are not part of the song.",
+ "guide": ["mixing", "effects", "effects-rack"],
+ "args": {
+  "k": "The shared effect: 0 is A, 1 is B and 2 is C."
+ },
+ "commands": {
+  "mix.view": {
+   "about": "Chooses what the MIX page shows: a strip for each track, or a stage with each track as a point.",
+   "args": {"v": "The view: 0 is STRIPS and 1 is STAGE."},
+   "changes": "the screen, not the song",
+   "example": "go.mix\nmix.view v=1",
+   "see": ["mix.path", "mix.scroll", "mixing"]
+  },
+  "mix.scroll": {
+   "about": "Scrolls the strips on the MIX page.",
+   "args": {"by": "The number of strips. A negative number goes left."},
+   "changes": "the screen, not the song",
+   "example": "go.mix\nmix.scroll by=2",
+   "see": ["mix.view", "mix.slot"]
+  },
+  "mix.pads": {
+   "about": "Shows a strip for each pad of a drum track on the MIX page, or hides them.",
+   "args": {
+    "t": "The drum track, counted from 0.",
+    "pad": "A pad, counted from 0. The command does not use it."
+   },
+   "changes": "the screen, not the song",
+   "example": "go.mix\nmix.pads t=0",
+   "see": ["mix.view", "pad.mute"]
+  },
+  "mix.slot": {
+   "about": "Selects an insert on the MIX page and shows its settings.",
+   "args": {
+    "slot": "The insert, counted from 0. There are 3.",
+    "t": "The track, counted from 0.",
+    "pad": "A pad of the drum track, counted from 0, to select one of its inserts.",
+    "g": "A group, counted from 0, in place of a track."
+   },
+   "changes": "the screen, not the song",
+   "example": "go.mix\ninsert.add t=2 type=\"DRIVE\"\nmix.slot t=2 slot=0",
+   "see": ["insert.add", "insert.param"]
+  },
+  "mix.flat": {
+   "about": "Puts every track back to a level of 80, in the centre, with no sends.",
+   "example": "track.level t=1 value=100\ntrack.pan t=2 value=-30\nmix.flat",
+   "see": ["mix.smart", "track.level"]
+  },
+  "mix.smart": {
+   "about": "Sets the level, EQ and dynamics of every track from its notes and its job in the song.",
+   "notes": "A window shows what changed. `mix.smartUndo` puts the old mix back, and `mix.smartClose` keeps the new one.",
+   "example": "mix.smart",
+   "see": ["mix.smartUndo", "mix.smartClose", "mix.ab", "mixing"]
+  },
+  "mix.smartUndo": {
+   "about": "Puts back the mix from before `mix.smart`.",
+   "needs": "the window that `mix.smart` opens",
+   "example": "mix.smart\nmix.smartUndo",
+   "see": ["mix.smart", "mix.smartClose"]
+  },
+  "mix.smartClose": {
+   "about": "Closes the window that `mix.smart` opens, and keeps the new mix.",
+   "needs": "the window that `mix.smart` opens",
+   "example": "mix.smart\nmix.smartClose",
+   "see": ["mix.smart", "mix.smartUndo"]
+  },
+  "mix.ab": {
+   "about": "Changes between two mixes of the same song, A and B, so that you can compare them. The first use copies the mix, so A and B start the same.",
+   "args": {"v": "The mix to hear: 0 is A and 1 is B."},
+   "notes": "The mix that you leave is kept as you left it.",
+   "example": "mix.ab v=0\nmix.ab v=1\ntrack.level t=1 value=100\nmix.ab v=0",
+   "see": ["mix.abForget", "mix.smart"]
+  },
+  "mix.abForget": {
+   "about": "Keeps the mix that you hear and forgets the other one.",
+   "needs": "two mixes, from `mix.ab`",
+   "example": "mix.ab v=0\nmix.ab v=1\nmix.abForget",
+   "see": ["mix.ab"]
+  },
+  "mix.eqOn": {
+   "about": "Turns the EQ on the master strip on or off.",
+   "example": "mix.eqOn",
+   "see": ["mix.eq", "track.eqOn"]
+  },
+  "mix.eq": {
+   "about": "Sets one band of the EQ on the master strip.",
+   "args": {
+    "band": "The band: `\"low\"`, `\"mid\"` and `\"high\"` set how loud each part of the sound is. `\"midF\"` sets the frequency of the middle band, and `\"cut\"` sets a filter that takes out the lowest sounds.",
+    "value": "The value, from 0 to 127. For `\"low\"`, `\"mid\"` and `\"high\"`, 64 makes no change. For `\"cut\"`, 0 is off."
+   },
+   "example": "mix.eqOn\nmix.eq band=\"high\" value=72\nmix.eq band=\"cut\" value=20",
+   "see": ["mix.eqOn", "track.eq"]
+  },
+  "mix.comp": {
+   "about": "Turns gain match for the glue compressor on or off. With it, the mix stays about as loud when the compressor works harder. It is on in a new song.",
+   "example": "mix.comp\nsay song.mix.comp",
+   "see": ["mix.glue", "mix.gain"]
+  },
+  "mix.glue": {
+   "about": "Sets how hard the compressor on the master strip works. It evens out the loud and quiet parts of the whole mix.",
+   "args": {"value": "The amount in percent."},
+   "example": "mix.glue value=45",
+   "see": ["mix.comp", "mix.limiter", "mixing"]
+  },
+  "mix.tape": {
+   "about": "Sets how much tape saturation the master strip adds.",
+   "args": {"value": "The amount in percent."},
+   "example": "mix.tape value=35",
+   "see": ["mix.glue", "mix.gain"]
+  },
+  "mix.gain": {
+   "about": "Sets the gain of the whole mix on the master strip.",
+   "args": {"value": "The gain. 0 makes no change."},
+   "units": {"value": "dB"},
+   "example": "mix.gain value=3",
+   "see": ["mix.ceiling", "mix.limiter"]
+  },
+  "mix.limiter": {
+   "about": "Turns the limiter on the master strip on or off. The limiter stops peaks above the level that `mix.ceiling` sets. It is on in a new song.",
+   "example": "mix.limiter",
+   "see": ["mix.ceiling", "mix.glue"]
+  },
+  "mix.ceiling": {
+   "about": "Sets the highest level that the limiter lets through.",
+   "args": {"value": "The level. 0 is the loudest that the output can be."},
+   "units": {"value": "dB"},
+   "example": "mix.ceiling value=-2",
+   "see": ["mix.limiter", "mix.gain"]
+  },
+  "mix.monoBass": {
+   "about": "Turns mono bass on or off. With it, sounds below the frequency that `mix.monoHz` sets are the same in both speakers. It is on in a new song.",
+   "example": "mix.monoBass",
+   "see": ["mix.monoHz", "mix.mono"]
+  },
+  "mix.monoHz": {
+   "about": "Sets the frequency below which the mix is mono.",
+   "args": {"value": "The frequency. It has an effect while mono bass is on."},
+   "units": {"value": "Hz"},
+   "example": "mix.monoHz value=100",
+   "see": ["mix.monoBass"]
+  },
+  "mix.bits": {
+   "about": "Sets the number of bits in the output. Fewer bits give a rougher sound.",
+   "args": {"value": "The number of bits. 16 is clean."},
+   "units": {"value": "bits"},
+   "example": "mix.bits value=12",
+   "see": ["mix.dither"]
+  },
+  "mix.dither": {
+   "about": "Turns dither on or off. Dither is a very quiet noise that hides the roughness of a low number of bits. It is on in a new song.",
+   "example": "mix.dither\nsay song.mix.dither",
+   "see": ["mix.bits"]
+  },
+  "mix.mono": {
+   "about": "Plays the mix in mono, to check how it sounds on one speaker, or goes back to stereo.",
+   "changes": "what you hear, not the song",
+   "example": "mix.mono",
+   "see": ["mix.monoBass"]
+  },
+  "mix.pdc": {
+   "about": "Turns delay compensation on or off. With it, the other tracks wait for a track with a slow insert, so they all stay in time.",
+   "changes": "what you hear, not the song",
+   "example": "mix.pdc",
+   "see": ["insert.add"]
+  },
+  "mix.path": {
+   "about": "Moves the selected track across the stage in each pass of its pattern. The movement is 3 lanes, for pan, level and send A.",
+   "args": {"places": "A list of at least 2 places, `{x, y, z, t}`. The `x` goes from left to right, `y` is how near the track is, which sets its level, and `z` is send A. Each is from 0 to 127. The `t` is the time in milliseconds."},
+   "errors": "The pattern has 32 lanes, which is the most it holds.",
+   "example": "track.select t=5\nmix.path places=[{x: 10, y: 60, z: 20, t: 0}, {x: 64, y: 100, z: 60, t: 1000}, {x: 117, y: 60, z: 20, t: 2000}]",
+   "see": ["mix.wander", "mix.view", "place.path"]
+  },
+  "mix.wander": {
+   "about": "Moves the selected track across the stage by a random path, once in each pass of its pattern.",
+   "args": {"seed": "A number that chooses the path. The same seed gives the same path, and without it each call gives a new one."},
+   "errors": "The pattern has 32 lanes, which is the most it holds.",
+   "example": "track.select t=5\nmix.wander seed=4",
+   "see": ["mix.path", "place.orbit"]
+  },
+  "fx.type": {
+   "about": "Chooses a shared effect. Its settings go back to the ones that the effect starts with.",
+   "args": {"value": "The effect, by name or by its place in the list, counted from 0."},
+   "example": "track.send t=2 k=2 value=40\nfx.type k=2 value=\"PLATE\"",
+   "see": ["fx.param", "fx.ret", "track.send", "effects"]
+  },
+  "fx.init": {
+   "about": "Takes a shared effect out of its place, which leaves it OFF.",
+   "example": "fx.init k=1",
+   "see": ["fx.type"]
+  },
+  "fx.param": {
+   "about": "Sets one setting of a shared effect.",
+   "args": {
+    "j": "The setting, counted from 0. There are 4, and SPACE has 3.",
+    "value": "The value, from 0 to 100."
+   },
+   "notes": [
+    "For HALL and SHIMMER, the first setting is the size. HALL then has PRE-DELAY, DAMPING and WIDTH.",
+    "For ECHO and TAPE ECHO, the settings are TIME, FEEDBACK, TONE and WOW. For PING-PONG, the last one is SPREAD.",
+    "For PLATE, the settings are DECAY, DAMPING, PRE-DELAY and WIDTH. The list of send effects has the names for every effect."
+   ],
+   "example": "fx.type k=0 value=\"ECHO\"\nfx.param k=0 j=1 value=65",
+   "see": ["fx.type", "fx.div", "effects"]
+  },
+  "fx.ret": {
+   "about": "Sets how loud a shared effect is in the mix.",
+   "args": {"value": "The level in percent."},
+   "example": "fx.ret k=2 value=50",
+   "see": ["track.send", "fx.param"]
+  },
+  "fx.sync": {
+   "about": "Turns tempo sync on or off for a shared effect. With it, the time or the rate of the effect is a note length, which `fx.div` sets. The ECHO in a new song has it on.",
+   "needs": "an ECHO, PING-PONG, TAPE ECHO, ENSEMBLE, FLANGER or PHASER",
+   "example": "fx.sync k=0\nsay song.fx[0].sync",
+   "see": ["fx.div", "song.bpm"]
+  },
+  "fx.div": {
+   "about": "Sets the note length for the time or the rate of a synced effect.",
+   "args": {"value": "The note length by name. An echo takes 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 and 1 BAR. The other effects take 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16 and 1/32."},
+   "ranges": {"value": "a name in the list"},
+   "needs": "an effect with sync on. Turn it on with `fx.sync`",
+   "example": "fx.type k=0 value=\"ECHO\"\nfx.div k=0 value=\"1/4\"",
+   "see": ["fx.sync", "fx.param"]
+  },
+  "fx.feed": {
+   "about": "Sends some of a shared effect on into the next one, so an echo can go into a reverb.",
+   "args": {"value": "The amount in percent."},
+   "needs": "another effect after this one. `fx.order` sets the order",
+   "example": "fx.feed k=0 value=40",
+   "see": ["fx.order", "fx.reverbLast"]
+  },
+  "fx.order": {
+   "about": "Moves a shared effect to another place in the order. The order decides which effect feeds which.",
+   "args": {
+    "from": "The place of the effect now: 0 is first and 2 is last.",
+    "to": "The new place: 0 is first and 2 is last."
+   },
+   "example": "fx.order from=2 to=0",
+   "see": ["fx.feed", "fx.reverbLast"]
+  },
+  "fx.reverbLast": {
+   "about": "Moves the reverbs to the end of the order. The other effects stay in the order they have.",
+   "example": "fx.order from=2 to=0\nfx.reverbLast",
+   "see": ["fx.order", "fx.feed"]
+  }
+ }
+}
