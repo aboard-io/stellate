@@ -2,96 +2,141 @@
 
 <!-- reference -->
 
-MEMORY shows how full the machine is: its ROM, its RAM and the card's disk, and how hard it is working as it plays.
+MEMORY shows how much of its memory a song uses, and how much of the computer's time the sound takes. It also puts cards in and out of the machine, which add memory or instruments.
 
-The machine has a fixed amount of memory, as a real one did. The ROM holds the factory samples and wavetables. The RAM holds what the song brings of its own: samples you made or imported, tables you drew, the AUDIO tracks' takes. When the RAM is full, what does not fit is not loaded and plays nothing.
+The gauge beside the console button in the top bar opens the page. It has three views: MEMORY for the stores and the cards, CPU for the work of the moment, and SYSTEM for a summary in words.
 
-The EXPANDED card is a memory card for the machine: twice the slots for notes (512 for 256), 8 MB of RAM for 2, and a 40 MB disk for long samples and AUDIO takes. A song asks for the card, so a song made with it plays with it anywhere.
+Memory has limits that STELLATE keeps to on every computer, so that a song plays the same everywhere. The ROM, 16 MB, holds the samples and wavetables that come with the program. The RAM holds what the song brings: your samples, the tables you draw and the takes of AUDIO tracks.
 
-There is no tab for this page. Click the memory gauge on the top bar to open it. Three views share the page: MEMORY, what is where; CPU, how hard the machine works, live; and SYSTEM, a review of the machine as it runs.
+The EXPANDED card gives a song 8 MB of RAM instead of 2, a disk of 40 MB, and 512 slots for notes instead of 256. A slot is one operator of one voice. The card belongs to the song, and stays in when the song is opened elsewhere.
 
-## See what takes up the memory
+When the RAM is full, what does not fit is not loaded and stays silent. The page lists it.
 
-To do this:
+## Finding what fills the memory
 
-1. Click the memory gauge on the top bar.
-2. Read the RAM bar, then THE SONG HOLDS for the largest items first.
+To see which samples take the most room:
 
-## Make room for long samples
+1. Click the memory gauge in the top bar.
+   MEMORY opens.
+2. Read the RAM bar.
+3. Read THE SONG HOLDS from the top.
+   The largest item comes first.
 
-To do this:
+## Making room for long samples
 
-1. Click CARD OUT, or the empty EXPANDED slot, to put the card in.
-2. Long samples and AUDIO takes now go on the disk, and the RAM keeps its room.
-3. To share the song with a machine without the card, read WHAT DOES NOT FIT first.
+To give a song more memory:
 
-## Find what makes the sound click
+1. Open MEMORY.
+2. Click the EXPANDED card, when it says EMPTY SLOT.
+   The RAM bar shows 8 MB, and a DISK bar appears.
+3. Load the samples.
+   Long samples and takes go to the disk.
 
-To do this:
+## Checking that a song works without the card
 
-1. Choose CPU while the song plays.
-2. Watch the LATE BLOCKS count and the graph of the last minute.
-3. Choose SYSTEM and read WHAT IT COMES TO for the heaviest part and track.
-4. To lighten it: fewer unison voices, no ACID filter, fewer inserts.
+To prepare a song for a smaller memory:
+
+1. Open MEMORY with the EXPANDED card in.
+2. Read the list that says WITHOUT THE CARD.
+3. Shorten or remove the samples in the list.
+4. Click the EXPANDED card.
+   It goes out, and NOT LOADED names anything that still has no room.
+
+## Adding the General MIDI sounds
+
+To use the 128 sounds of the GM card:
+
+1. Open MEMORY.
+2. Click the GM card.
+   It says GOING IN while it loads.
+3. Open the presets of a track.
+   The sounds are in the list.
+
+## Finding the cause of a click
+
+To see which track asks too much of the computer:
+
+1. Start playback.
+2. Open MEMORY.
+3. Click CPU.
+4. Read LATE BLOCKS.
+   A count that rises means that the sound was late.
+5. Click SYSTEM.
+   WHAT IT COMES TO names the heaviest part and track.
+6. Remove inserts from that track, or lower its number of voices.
 
 ## The parts of the page
 
-### View and card
+### Memory, cpu and system
 
-Place: the top right.
+Place: The top of the page.
 
-MEMORY, CPU and SYSTEM change the view. CARD IN or CARD OUT shows whether the EXPANDED card is in; click it to put it in or take it out. EXPANDED in the SONGS menu on the top bar does the same.
+Three buttons that change the view. MEMORY shows the stores and the cards, CPU the load of the last second, and SYSTEM a report.
 
-Commands: [`memory.view`](cmd-song.md#memory-view), [`machine.expanded`](cmd-view.md#machine-expanded).
+Commands: [`memory.view`](cmd-song.md#memory-view).
 
 ### Rom, ram and disk
 
-Place: the top of the MEMORY view.
+Place: The top of the MEMORY view.
 
-A bar for each store, coloured by what fills it, with how much is used of how much. A bar turns amber past 95 percent. Without the card the DISK bar says there is none. Under the bars, the key: a colour for each kind (LIBRARY, ROM TABLES, SAMPLES, LONG SAMPLES, DRAWN TABLES, AUDIO, CUBES) and how much of it there is.
+One bar for each store, with the amount used and the size. The writing turns amber when the store is over 95% full. The DISK bar shows only with the EXPANDED card in. The colours under the bars name what fills them, such as LIBRARY, SAMPLES, LONG SAMPLES, DRAWN TABLES, AUDIO and CUBES.
 
-### The slots
+### Expanded
 
-Place: the middle of the MEMORY view.
+Place: The first card of the MEMORY view.
 
-The EXPANDED card's slot, empty or with the card in (click it to change), then the ROM cards (PIANO, WINDS and the rest), each with its own memory. A ROM card says PLAYING when the song plays from it.
+Click the card to put it in or to take it out. EXPANDED in the menu of the song does the same, and Undo returns. With the card out, a song has 2 MB of RAM, no disk and 256 slots.
 
-### The song holds
+Commands: [`machine.expanded`](cmd-view.md#machine-expanded).
 
-Place: the bottom left of the MEMORY view.
+### Gm
 
-What the song holds of its own, the largest first: each item's name, its kind, its size and where it lives.
+Place: The second card of the MEMORY view.
 
-### What does not fit
-
-Place: the bottom right of the MEMORY view.
-
-Without the card: anything not loaded for lack of room, which stays silent. With the card in: what would not fit on the machine without it, and how full its RAM would be.
-
-### The cpu view
-
-Place: the whole page, with CPU chosen.
-
-How much of each moment of sound the machine takes to make, as a percent, and its longest block; past 100 percent a block comes late, likely a click. Below: the last minute as a graph, the time by part (the voices, the desk, the sends, the master), the screen's own work, and each track's slots, voices and effects.
-
-### The system view
-
-Place: the whole page, with SYSTEM chosen.
-
-THE MACHINE AS IT RUNS: the sample rate, the latency, the load, late blocks, the slots in use, the memory, the screen. Under it, WHAT IT COMES TO: whether there is room to spare, the heaviest part and track, and what to change when it is tight.
-
-### The gm card
-
-Place: MEMORY's GM slot (LO-RES: THE GM CARD: IN/OUT).
-
-A card of 128 instruments and a drum kit, kept off the machine until it is put in. Put it in here, or from the PRESET menu's ROM CARDS. It holds its own memory, so it takes nothing from RAM.
+Puts in 128 instruments in the order of General MIDI, and a drum kit. The sounds appear in the lists of presets. The card has a memory of its own and takes nothing from the RAM. It loads when you put it in, and the slot says GOING IN for that time.
 
 Commands: [`machine.gm`](cmd-view.md#machine-gm).
 
-### The archive card
+### Archive
 
-Place: MEMORY's ARCHIVE slot (LO-RES: THE ARCHIVE CARD: IN/OUT).
+Place: The third card of the MEMORY view.
 
-A card of old voices and dance hits from public archives: counts, announcers, phrases, breaks, drum hits and shouts. Put it in here, or from the end of a SAMPLE operator's menu. Its samples come under SPOKEN and DANCE, and it takes nothing from RAM.
+Puts in old recordings from public archives: voices that count and announce, phrases, breaks, drum hits and shouts. The samples appear under SPOKEN and DANCE in the list of a SAMPLE operator. The card has a memory of its own.
 
 Commands: [`machine.archive`](cmd-view.md#machine-archive).
+
+### The rom cards
+
+Place: After the ARCHIVE card.
+
+BRASS, GUITARS, PIANO, STRINGS, VOICES and WINDS are always in. Each shows its size and how many wavetables and samples it holds. A card says PLAYING while the song uses it.
+
+### The song holds
+
+Place: Under the cards, when the song has samples, tables or takes.
+
+A list of what the song brings, the largest first. Each row has the name, the kind, the size and the store where it lies.
+
+### What does not fit
+
+Place: Beside THE SONG HOLDS.
+
+With the EXPANDED card out, NOT LOADED lists what has no room and stays silent. With the card in, the list names what would not fit without it, and the RAM the song would then use.
+
+### Cpu
+
+Place: The page, with CPU chosen.
+
+The large figure is the part of real time that the sound takes, as an average of the last second. LONGEST BLOCK is the worst moment, and over 100% it can cause a click. LATE BLOCKS counts those. Under them are the last minute as a graph, the load of each part, the work of the screen, and the slots and load of each track.
+
+### System
+
+Place: The page, with SYSTEM chosen.
+
+A report of the sample rate, the latency, the load, the late blocks, the slots in use, the memory and the screen. WHAT IT COMES TO says whether there is room to spare. It names the part and the track that work hardest, and what to change when there is little room.
+
+## Related topics
+
+- [Memory and the budget](../memory.md)
+- [Troubleshooting](../troubleshooting.md)
+- [Limits](../limits.md)

@@ -826,7 +826,7 @@
     {
      "name": "Effect controls",
      "range": "By effect",
-     "about": "Are listed with each effect in [Inserts](ref-inserts)."
+     "about": "Are listed with each effect in [Inserts](ref-inserts.md)."
     },
     {
      "name": "EQ ON",
@@ -1114,7 +1114,7 @@
     {
      "name": "Effect controls",
      "range": "By effect",
-     "about": "Are listed with each effect in [Send effects](ref-effects)."
+     "about": "Are listed with each effect in [Send effects](ref-effects.md)."
     }
    ]
   },
@@ -1447,7 +1447,7 @@
   },
   {
    "title": "The console",
-   "about": "The console takes commands and SPL. [REPL commands](ref-repl) lists its words.",
+   "about": "The console takes commands and SPL. [REPL commands](ref-repl.md) lists its words.",
    "address": "#/row/repl",
    "controls": [
     {

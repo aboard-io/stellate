@@ -141,6 +141,6 @@ A low-pass filter of two poles with diodes in its feedback. RESONANCE raises the
 ## Related topics
 
 - [Mixing](../mixing.md)
-- [The effects rack, one by one](../effects-rack.md)
+- [The effects rack](../effects-rack.md)
 - [The effect block](../effects.md)
-- [The filters, one by one](../filters.md)
+- [Filters](../filters.md)

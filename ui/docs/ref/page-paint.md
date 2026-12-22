@@ -275,5 +275,6 @@ Commands: [`paint.photo.set`](cmd-paint.md#paint-photo-set).
 
 ## Related topics
 
-- [Pictures that hear the music](../pictures.md)
-- [Scenes, layers and transitions](../video.md)
+- [Pictures](../pictures.md)
+- [Video](../video.md)
+- [Picture programs](../spl-pictures.md)

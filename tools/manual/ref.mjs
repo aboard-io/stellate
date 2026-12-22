@@ -32,11 +32,12 @@ export async function outcome(src) {
   return { ok: true, text: text.join('\n') };
 }
 const KEPT = read('results.json'), again = process.argv.includes('--all'), used = {}; export const broken = [];
+let fresh = 0; // (kept as they come: a run cut short has not run for nothing)
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : ''; let now = '';
 async function result(src, where) {
   if (ONLY && now !== ONLY) return '';
   const key = createHash('sha1').update(src).digest('hex').slice(0, 12);
-  if (!(key in KEPT) || again) { const r = await outcome(src); if (!r.ok) { broken.push(where + ': line ' + r.line + ': ' + r.error); return null; } const s = await outcome(src); KEPT[key] = s.text === r.text ? r.text : r.text.split('\n').map(l => l.replace(/: (was|added) .*$/, ': changed')).join('\n'); }
+  if (!(key in KEPT) || again) { const t0 = Date.now(); if (process.env.SLOW) process.stderr.write(now + ' ' + where + ' '); const r = await outcome(src); if (!r.ok) { broken.push(where + ': line ' + r.line + ': ' + r.error); return null; } const s = await outcome(src); KEPT[key] = s.text === r.text ? r.text : r.text.split('\n').map(l => l.replace(/: (was|added) .*$/, ': changed')).join('\n'); if (process.env.SLOW) process.stderr.write(Date.now() - t0 + 'ms\n'); else if (!again && ++fresh % 40 === 0) writeFileSync(join(DATA, 'results.json'), JSON.stringify(KEPT)); }
   used[key] = KEPT[key]; return KEPT[key];
 }
 
@@ -52,6 +53,8 @@ const deflt = q => (q.def == null ? '' : q.list ? q.list[q.def - (q.min || 0)] ?
 const plain = s => { s = String(s || '').trim(); if (!s) return ''; if (/^[^a-z]*$/.test(s)) s = s.toLowerCase(); s = s[0].toUpperCase() + s.slice(1); return /[.!?]$/.test(s) ? s : s + '.'; };
 const stop = s => (s ? (/[.!?:]$/.test(s) ? s : s + '.') : '');
 
+/** the sections of a chapter: a link to one that has gone leads to the chapter */
+const headings = new Map(), headsOf = n => { if (!headings.has(n)) { const f = join(root, 'ui/docs', n + '.md'); headings.set(n, new Set(existsSync(f) ? [...readFileSync(f, 'utf8').replace(/^```[\s\S]*?^```/gm, '').matchAll(/^#{2,4} (.+)$/gm)].map(m => slug(m[1])) : [])); } return headings.get(n); };
 /** make every page: a Map of name to text */
 export async function pages() {
   const F = await facts(), out = new Map(), miss = [], left = [], where = new Map();
@@ -61,10 +64,10 @@ export async function pages() {
   const put = (id, page) => { if (!where.has(id)) where.set(id, page + '.md#' + slug(id)); };
   for (const c of F.commands) if (c.spl) put(c.id, 'cmd-' + c.page);
   for (const f of F.functions) put(f, 'functions');
-  for (const [l, L] of Object.entries(F.libraries)) if (!L.screen) { where.set('use ' + l, 'lib-' + l + '.md'); for (const f of Object.keys(L.funcs)) { where.set(l + ':' + f, 'lib-' + l + '.md#' + slug(f)); put(f, 'lib-' + l); } }
+  for (const [l, L] of Object.entries(F.libraries)) if (!L.screen) { where.set('use ' + l, 'lib-' + l + '.md'); const W = words.libraries[l] || {}; for (const f of Object.keys(L.funcs)) { const at = 'lib-' + l + '.md#' + slug(((W.functions || {})[f] || {}).row ? W.tableTitle || 'The rest of ' + l : f); where.set(l + ':' + f, at); if (!where.has(f)) where.set(f, at); } }
   for (const t of Object.values(F.tables)) if (!t.flat) for (const i of t.items) where.set(t.name + ':' + i.name, tablePage(t) + '.md#' + slug(i.name));
   const chapters = new Map(bookIndex().map(d => [d.name, d.title]));
-  const linkTo = id => { if (where.has(id)) return '[`' + id.replace(/^\w[\w-]*:/, '') + '`](' + where.get(id) + ')'; const [n, h] = id.split('#'); if (chapters.has(n)) return '[' + chapters.get(n) + '](' + (existsSync(join(root, 'ui/docs', n + '.md')) ? '../' : '') + n + '.md' + (h ? '#' + h : '') + ')'; return null; };
+  const linkTo = id => { if (where.has(id)) return '[`' + id.replace(/^\w[\w-]*:/, '') + '`](' + where.get(id) + ')'; let [n, h] = id.split('#'); if (h && !headsOf(n).has(h)) h = ''; if (chapters.has(n)) return '[' + chapters.get(n) + '](' + (existsSync(join(root, 'ui/docs', n + '.md')) ? '../' : '') + n + '.md' + (h ? '#' + h : '') + ')'; return null; };
   const related = (l, from) => { const got = [...new Set(l)].map(id => { const x = linkTo(id); if (!x) left.push(['see', from + ' > ' + id, now]); return x; }).filter(Boolean); return got.length ? ['See also: ' + got.join(', ') + '.', ''] : []; };
   const example = async (src, from) => { if (!src) { miss.push(['example', from, now]); return []; } const r = await result(src, from); return r == null ? [] : ['```spl alone', src, '```', '', ...(r ? ['```result', r, '```', ''] : ['The song does not change.', ''])]; };
   const page = (name, title, about, body, kind = 'reference') => out.set(name, ['# ' + title, '', '<!-- ' + kind + ' -->', '', about, '', ...body].join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n');
@@ -168,7 +171,7 @@ const optsOf = q => (Array.isArray(q.opts) ? q.opts.map(c => (Array.isArray(c) ?
 const choicesOr = (q, unit) => { const o = optsOf(q); return o && o.length ? (q.min != null ? o.length <= 12 ? o.map((x, i) => (q.min + i) + ' ' + x).join(', ') : q.min + ' to ' + q.max : choices(o)) : q.min != null ? q.min + ' to ' + q.max + (unit ? ' ' + unit : '') : ''; };
 const firstSentence = s => { const m = /^.*?[.!?](?=\s|$)/.exec(s || ''); return m ? m[0] : s || ''; };
 const near = (id, all) => { const at = all.findIndex(c => c.id === id), fam = id.split('.').slice(0, -1).join('.'); return all.filter((c, i) => c.id !== id && c.id.startsWith(fam + '.') && Math.abs(i - at) <= 2).map(c => c.id); };
-const relatedPages = (W, chapters) => { const l = (W.guide || []).filter(n => chapters.has(n.split('#')[0])); return l.length ? ['## Related topics', '', ...l.map(n => { const [c, h] = n.split('#'); return '- [' + chapters.get(c) + '](' + (existsSync(join(root, 'ui/docs', c + '.md')) ? '../' : '') + c + '.md' + (h ? '#' + h : '') + ')'; }), ''] : []; };
+const relatedPages = (W, chapters) => { const l = [...new Set((W.guide || []).filter(n => chapters.has(n.split('#')[0])).map(n => (n.includes('#') && !headsOf(n.split('#')[0]).has(n.split('#')[1]) ? n.split('#')[0] : n)))]; return l.length ? ['## Related topics', '', ...l.map(n => { const [c, h] = n.split('#'); return '- [' + chapters.get(c) + '](' + (existsSync(join(root, 'ui/docs', c + '.md')) ? '../' : '') + c + '.md' + (h ? '#' + h : '') + ')'; }), ''] : []; };
 const modelNote = l => '(' + (l.length > 4 ? l.length + ' models' : l.join(', ')) + ')';
 const keyName = k => String(k).split('+').map(x => ({ cmd: 'Command or Control', shift: 'Shift', alt: 'Option or Alt', ' ': 'Space', space: 'Space', esc: 'Escape', escape: 'Escape', enter: 'Return', up: 'Up', down: 'Down', left: 'Left', right: 'Right' }[x.toLowerCase()] || (x.length === 1 ? x.toUpperCase() : x))).join('-');
 /** the columns a table has besides its names and its sentences */

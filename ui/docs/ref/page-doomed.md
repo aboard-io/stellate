@@ -121,5 +121,5 @@ A hall whose sound grows after each note and becomes louder than the note. SIZE,
 ## Related topics
 
 - [Mixing](../mixing.md)
-- [The effects rack, one by one](../effects-rack.md)
+- [The effects rack](../effects-rack.md)
 - [The effect block](../effects.md)

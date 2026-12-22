@@ -1,0 +1,8 @@
+{
+  "video-stage": {
+    "address": "#/",
+    "do": ["wait:900", "click:STAGE", "wait:600", "click:Add video scene", "wait:500", "click:OBJECT ▸", "click:Star", "wait:900"],
+    "part": [0, 443, 1280, 457], "pad": 0,
+    "marks": [[84, 460], [410, 458], [250, 536], [985, 536], [772, 684], [968, 750]]
+  }
+}

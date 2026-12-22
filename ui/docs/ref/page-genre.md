@@ -75,14 +75,14 @@ To give a section a bass line of its own:
 To write a progression for one section:
 
 1. Click EDIT FORM on SKETCH.
-2. Click a CHORUS in the form.
+2. Click a section in the form, such as CHORUS or DROP.
 3. Click the plus beside PROGRESSIONS.
    A copy opens for the section.
 4. Click TYPE.
 5. Type II V VI IV and press Return.
    Four new chords show.
 6. Click HEAR IT.
-   The chorus plays the new chords.
+   The section plays the new chords.
 
 ## Adding a variation to a tune
 
@@ -273,3 +273,4 @@ Commands: [`design.genre.year`](cmd-design-genre.md#design-genre-year), [`design
 - [Genres and the composer](../genres.md)
 - [Generative music](../generative.md)
 - [The Library](../library.md)
+- [Studios and rooms](../studios.md)

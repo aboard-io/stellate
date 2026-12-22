@@ -20,10 +20,10 @@ song.name value="FIRST"
 song.bpm value=96
 track.select t=2
 preset.load for="patch" name="KALIMBA" t=2
-phrase.put t=2 text="c4 e4 g4 c5 | b4 g4 e4 _"
+phrase.put t=2 text="c4 e4 g4 c5 | b4 g4 e4 ~"
 ```
 
-Each line is a [command](#commands-in-a-script). Its name has a dot in it, and its values are written as `name=value`. In the text of a phrase, a bar line begins a new bar and `_` is a rest. Change a note name and run the cell again to hear the difference.
+Each line is a [command](#commands-in-a-script). Its name has a dot in it, and its values are written as `name=value`. In the text of a phrase, a bar line begins a new bar and `~` is a rest. Change a note name and run the cell again to hear the difference.
 
 ## Values
 
@@ -427,7 +427,7 @@ song.init
 song.bpm value=96
 track.select t=2
 preset.load for="patch" name="KALIMBA" t=2
-phrase.put t=2 text="c4 e4 g4 c5 | b4 g4 e4 _"
+phrase.put t=2 text="c4 e4 g4 c5 | b4 g4 e4 ~"
 effect STAIRS
   knob STEPS = 20
   let n = 3 + STEPS * 60
@@ -472,7 +472,7 @@ note.add notes=pulses(38, 5, 0, 85)
 # a melody over four bars
 setup(2, 0, "BELLS", 70, [0, 25, 25])
 preset.load for="patch" name="KALIMBA" t=2
-phrase.put t=2 bar=1 bars=4 text="d4 f4 a4 c5 | b4 g4 e4 _ | f4 a4 c5 e5 | d5 _ a4 _"
+phrase.put t=2 bar=1 bars=4 text="d4 f4 a4 c5 | b4 g4 e4 ~ | f4 a4 c5 e5 | d5 ~ a4 ~"
 
 # a report
 say len(song.tracks[1].patterns[0].notes) + " bass notes"

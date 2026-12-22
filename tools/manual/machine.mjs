@@ -3,6 +3,8 @@
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
+/** a command that waits for something the screen would do never ends here */
+const LIMIT = 60000;
 let booted = null;
 /** { w, H, A, C, Doc, Spl, run } */
 export function machine() {
@@ -14,8 +16,8 @@ export function machine() {
     const run = (src, o = {}) => quiet(async () => {
       const U = w.S88State.U; w.S88Doc.load(w.S88App.clone(blank)); Object.assign(U, { track: 0, page: 'notes', pad: 0, op: 0 }); U.arrange.at = 0;
       await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
-      const before = JSON.stringify(w.S88.song); let r; Doc.begin();
-      try { r = await Spl.run(src, { ...A.splHost, ...(o.host || {}) }); } finally { Doc.end(); }
+      const before = JSON.stringify(w.S88.song); let r, timer; Doc.begin();
+      try { r = await Promise.race([Spl.run(src, { ...A.splHost, ...(o.host || {}) }), new Promise(f => { timer = setTimeout(() => f({ ok: false, error: 'it did not end in ' + LIMIT / 1000 + ' seconds', line: 0 }), LIMIT); })]); } finally { clearTimeout(timer); Doc.end(); }
       return { ok: r.ok, out: r.out || [], error: r.error || '', line: r.line || 0, before, after: JSON.stringify(w.S88.song) };
     });
     const blank = w.S88App.clone(w.S88.song);

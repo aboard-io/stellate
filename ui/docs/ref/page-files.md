@@ -2,7 +2,7 @@
 
 <!-- reference -->
 
-FILES is the page for songs, presets and starting points. It opens a saved song or a demo, loads a sound, a kit or a pattern into the song, and puts any part of the song back to a plain state.
+FILES is the page for songs, presets and starting points. It opens a saved song or a demo, and loads sounds, kits and patterns into the song. It also puts any part of the song back to a plain state.
 
 The page has three tabs at the top: DISK BOX, PRESETS and INIT. The icon of a disk with a folder, beside the name of the song, opens the menu with SAVE AS, RENAME, EXPORT PNG and IMPORT.
 
@@ -142,5 +142,7 @@ Commands: [`init.part`](cmd-song.md#init-part).
 
 ## Related topics
 
-- [Files, sharing and exports](../files.md)
+- [Songs and files](../files.md)
+- [The Library](../library.md)
+- [Exporting](../exporting.md)
 - [The song format](../song-format.md)

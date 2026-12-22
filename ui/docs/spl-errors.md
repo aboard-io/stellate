@@ -1529,6 +1529,60 @@ watch("track.select", "Choose a track", {args: {t: -1}})
 Line 2: Choose a track index starting at 0.
 ```
 
+```text wrong
+tutorial("PULSE")
+watch("note.add", "Write a note", {part: {k: -1, t: 1}})
+```
+
+```result
+Line 2: Give part a section k and a track t.
+```
+
+```text wrong
+tutorial("PULSE")
+watch("note.add", "Write a note", {part: {k: 0, t: 1, bar: 2}})
+```
+
+```result
+Line 2: Use k, t, separate, check and range in part. Set separate to true or false.
+```
+
+```text wrong
+tutorial("PULSE")
+watch("note.add", "Write a note", {part: {k: 0, t: 1, check: "tune"}})
+```
+
+```result
+Line 2: Use part.check "beats" or "notes" with note.add, without range or args.
+```
+
+```text wrong
+tutorial("PULSE")
+watch("note.add", "Write a note", {part: {k: 0, t: 1, check: "notes"}, try: {notes: []}})
+```
+
+```result
+Line 2: Give try.notes up to 32 distinct notes with step s, pitch n and length l.
+```
+
+```text wrong
+tutorial("PULSE")
+watch("note.add", "Write a note", {part: {k: 0, t: 1, check: "beats"}, try: {notes: [{s: 4, n: 60, l: 1}]}})
+```
+
+```result
+Line 2: For beats, put one example at step zero in try.notes.
+```
+
+```text wrong
+tutorial("PULSE")
+watch("note.add", "Write a note", {part: {k: 0, t: 1, range: [8, 4]}})
+```
+
+```result
+Line 2: For note.add, give range a first and last step from 1 to 256.
+```
+
 ## Messages of the transition editor
 
 A script that holds one [`section.transition`](ref/cmd-arrange.md#section-transition) with `steps` is checked while it is written in the editor of the full machine. When such a script is run elsewhere, the command itself refuses.
