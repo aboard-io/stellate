@@ -709,10 +709,10 @@ B.players = (list, steps) => {
     if (names.has(name)) throw Error('Two players named ' + name + '. Give each a different name.');
     names.add(name);
     if (!PART_NAMES.includes(role)) throw Error(name + ' needs a role of DRUMS, BASS, KEYS or LEAD');
-    const sound = String(p.sound || '').trim().toUpperCase(), theme = String(p.theme || '').trim();
+    const want = String(p.sound || '').trim(), theme = String(p.theme || '').trim();
     const drums = role === 'DRUMS';
-    if (sound && !named(drums ? PRESETS.kits : PRESETS.patches, sound))
-      throw Error(name + ' needs a ' + (drums ? 'kit' : 'patch') + ' from Sounds. Could not find ' + sound);
+    const sound = want && named(drums ? PRESETS.kits : PRESETS.patches, want)?.name;   // (as the library spells it)
+    if (want && !sound) throw Error(name + ' needs a ' + (drums ? 'kit' : 'patch') + ' from Sounds. Could not find ' + want);
     if (theme && !!B.parseTheme(theme, steps).drums !== drums) throw Error('Check the ' + role + ' theme for ' + name);
     return { name, role: /** @type {BandMemberRole} */ (role.toLowerCase()), theme, sound };
   });

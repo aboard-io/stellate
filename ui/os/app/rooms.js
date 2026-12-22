@@ -61,7 +61,7 @@ const genreOf = name => {
   g.family = rec.family;
   g.pulse = b.pulse(g.meter);
   g.plan = g.form || g.plan;
-  g.who = A.band.bandOf(g).slice(1);
+  g.who = A.band.bandOf(g).slice(1).map((/** @type {string} */ n) => n.split(',')[0]); // (the instrument, not how it is made)
   g.chant = b.chantKind?.(g.name) || '';
   g.swingPercent = g.feel?.swing || 50 + Math.round(g.swing / 4);
   return g;
