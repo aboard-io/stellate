@@ -81,7 +81,7 @@ song.tracks[2].sends[1]: was 0, now 10
 song.tracks[2].sends[2]: was 0, now 30
 ```
 
-See also: [`drums`](lib-faces.md#drums), [`singer`](lib-songs.md#singer), [`track.mode`](cmd-track.md#track-mode).
+See also: [`drums`](lib-genres.md#drums), [`singer`](lib-songs.md#singer), [`track.mode`](cmd-track.md#track-mode).
 
 ## tracks
 

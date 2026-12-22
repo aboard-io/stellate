@@ -209,7 +209,6 @@ This index lists every function, library function, command and block word of SPL
 - [cannot_play](lib-parts.md#cannot-play), The parts library
 - [cantus](lib-course.md#cantus), The course library
 - [canvas_view](lib-sdk.md#canvas-view), The sdk library
-- [caption](lib-faces.md#caption), The faces library
 - [caption](lib-neon.md#caption), The neon library
 - [caption](lib-panels.md#caption), The panels library
 - [card](lib-course.md#card), The course library
@@ -300,8 +299,6 @@ This index lists every function, library function, command and block word of SPL
 - [colourways](lib-racks.md#colourways), The racks library
 - [COMB](words-dsp.md#comb), Sound program nodes
 - [comb295](lib-west200-generators.md#comb295), The west200-generators library
-- [command](lib-faces.md#command), The faces library
-- [commandwith](lib-faces.md#commandwith), The faces library
 - [comp](lib-genres.md#comp), The genres library
 - [comp](lib-songs.md#comp), The songs library
 - [compact_sections](lib-step-compose.md#compact-sections), The step-compose library
@@ -590,7 +587,6 @@ This index lists every function, library function, command and block word of SPL
 - [drumhit](lib-room.md#drumhit), The room library
 - [drummer](lib-genres.md#drummer), The genres library
 - [drumrow](lib-room.md#drumrow), The room library
-- [drums](lib-faces.md#drums), The faces library
 - [drums](lib-genres.md#drums), The genres library
 - [drums](lib-songs.md#drums), The songs library
 - [drums_ask](lib-genre-room.md#drums-ask), The genre-room library
@@ -1213,7 +1209,6 @@ This index lists every function, library function, command and block word of SPL
 
 - [n](lib-songs.md#n), The songs library
 - [name10](lib-fm.md#name10), The fm library
-- [named](lib-faces.md#named), The faces library
 - [named](lib-genres.md#named), The genres library
 - [NATIVE](words-dsp.md#native), Sound program nodes
 - [near](lib-cube.md#near), The cube library
@@ -1564,7 +1559,6 @@ This index lists every function, library function, command and block word of SPL
 - [pitch](lib-pitch.md#pitch), The pitch library
 - [pitch_class](lib-theory.md#pitch-class), The theory library
 - [pitch_words](lib-genre-room.md#pitch-words), The genre-room library
-- [pitched](lib-faces.md#pitched), The faces library
 - [pitched](lib-room.md#pitched), The room library
 - [pitches](lib-music.md#pitches), The music library
 - [place_of](lib-cube-harmony.md#place-of), The cube-harmony library
@@ -1923,7 +1917,6 @@ This index lists every function, library function, command and block word of SPL
 - [set_progression](lib-cube-harmony.md#set-progression), The cube-harmony library
 - [setstep](lib-room.md#setstep), The room library
 - [setting](lib-controls.md#setting), The controls library
-- [setting](lib-faces.md#setting), The faces library
 - [SETTING](words-note.md#setting), Note program nodes
 - [SETTING](words-pixel.md#setting), Picture program nodes
 - [settle](lib-broadcast.md#settle), The broadcast library

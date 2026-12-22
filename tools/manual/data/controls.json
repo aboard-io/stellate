@@ -34,12 +34,15 @@
   "audio-clips",
   "export",
   "transforms-window",
+  "overview",
   "score",
   "library",
   "source-browser",
   "look",
   "meter-window",
   "keyboard",
+  "drone-lab",
+  "stellate-85",
   "rack"
  ]
 }

@@ -1,11 +1,14 @@
 {
  "title": "The meter window",
- "about": "Opens from the last lines of the meter menu in the top bar.",
+ "about": "Opens from \"Another meter, and swing\" in the meter menu of the top bar.",
+ "address": "#/?over=meter",
  "controls": [
-  {"name": "Preset", "about": "Sets the meter you press, such as 3/4 or 7/8.", "tip": "Set time signature"},
-  {"name": "NUM", "range": "1 to 32", "about": "Sets the number of beats in a bar."},
-  {"name": "DEN", "about": "Sets the length of a beat: 1, 2, 4, 8 or 16.", "tip": "Beat unit"},
-  {"name": "SWING", "range": "50 to 75 %", "about": "Delays every other step. 50 is straight.", "tip": "How late the second half of each pair comes"},
-  {"name": "MAKE PATTERNS ONE BAR LONG", "about": "Gives every pattern of the section the length of one bar.", "tip": "Resize active scene patterns"}
+  {"name": "SWING", "range": "50 to 75 %", "about": "Delays every second sixteenth. 50 is even.", "tip": "How late every second sixteenth comes. 50 is even"},
+  {"name": "Meter", "about": "Sets the meter you press, such as 3/4 or 7/8.", "tip": "Count the song in 4/4"},
+  {"name": "Beats in a bar", "range": "1 to 32", "about": "Sets the number of beats in a bar.", "tip": "Beats in a bar"},
+  {"name": "-", "about": "Takes one beat from the bar.", "tip": "One beat fewer"},
+  {"name": "+", "about": "Adds one beat to the bar.", "tip": "One beat more"},
+  {"name": "Length of a beat", "about": "Sets the note that is one beat: 1, 2, 4, 8 or 16.", "tip": "The beat is written as 1/4"},
+  {"name": "DONE", "about": "Closes the window.", "tip": "Close"}
  ]
 }

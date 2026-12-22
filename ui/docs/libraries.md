@@ -232,13 +232,13 @@ The first lines of a library say what the whole library is for, and show one use
 
 To change a music library until the page is loaded again:
 
-1. Open [the theory library](#/source/music/theory) in **LIBRARY**, **SYSTEM**.
+1. Open [the theory library](#/source/music/theory). It is under **Theory** in **SOURCE**, a page of the **LIBRARY**.
 2. Change a function in the editor.
-3. Click **APPLY LIVE**.
-   The line above the editor says `Accepted & live-reloaded`. Scripts now use the changed function.
+3. Click **APPLY**.
+   The line under the editor says `Accepted & live-reloaded`. Scripts now use the changed function.
 4. Reload the page to go back to the original.
 
-**APPLY LIVE** does this for the libraries in the list **Music & Theory**. A library in the list **SPL Core Libs** needs a change to its file.
+**APPLY** does this for the libraries under **Theory** and **Screens**. A library under **Libraries** needs a change to its file.
 
 To use functions of your own without a file, put them in a cell of a document. Every later cell of the document can use them.
 
@@ -275,9 +275,8 @@ Table: Folders of ui/spl
 | `genres` | What the composer knows of each genre. |
 | `pictures`, `clip-mangles` | [Scenes and changes to a clip](spl-pictures.md). |
 | `studios` | Studios and rooms. |
-| `panels` | [Note tools](panels.md#a-note-tool). |
+| `panels` | [Controls that a script makes](panels.md). |
 | `lessons`, `courses` | Lessons and courses. |
-| `faces` | Which controls a panel shows. |
 
 A folder can hold folders, one deep. A script is known by its kind and its name: `effects/filter/wah.spl` is `effects/wah`. Two files of one kind cannot have the same name. `node tools/import_midi.mjs` writes the folder `scores`, so do not edit its files.
 

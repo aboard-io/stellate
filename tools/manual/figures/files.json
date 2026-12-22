@@ -1,3 +1,29 @@
 {
- "files-picture": { "address": "#/?over=floppy", "do": ["wait:2500"], "part": [21, 21, 1238, 402], "pad": 0, "marks": [[20, 62], [382, 80], [382, 134]] }
+ "files-picture": {
+  "address": "#/?over=floppy",
+  "do": [
+   "wait:2500"
+  ],
+  "part": [
+   320,
+   20,
+   641,
+   370
+  ],
+  "pad": 0,
+  "marks": [
+   [
+    480,
+    140
+   ],
+   [
+    930,
+    132
+   ],
+   [
+    930,
+    170
+   ]
+  ]
+ }
 }

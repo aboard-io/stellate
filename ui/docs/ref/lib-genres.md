@@ -506,7 +506,7 @@ changes(1, named("LIFT", "IV V I VI"))
 
 The song does not change.
 
-See also: [`verse`](lib-genres.md#verse), [`named`](lib-faces.md#named), [`cycle`](lib-grooves.md#cycle).
+See also: [`verse`](lib-genres.md#verse), [`named`](lib-genres.md#named), [`cycle`](lib-grooves.md#cycle).
 
 ## named
 
@@ -691,7 +691,7 @@ lane("H", "..x...x...x...x.")
 
 The song does not change.
 
-See also: [`drums`](lib-faces.md#drums), [`spread`](lib-genres.md#spread).
+See also: [`drums`](lib-genres.md#drums), [`spread`](lib-genres.md#spread).
 
 ## four
 
@@ -985,7 +985,7 @@ drummer("DRUM:DRUM KIT", "DEEP", 6, 0)
 
 The song does not change.
 
-See also: [`bass`](lib-genres.md#bass), [`colour`](lib-genres.md#colour), [`drums`](lib-faces.md#drums).
+See also: [`bass`](lib-genres.md#bass), [`colour`](lib-genres.md#colour), [`drums`](lib-genres.md#drums).
 
 ## bass
 
@@ -1827,7 +1827,7 @@ drumbar(1, "FILL", {K: four(), S: "....x...x.x.xxxx"})
 
 The song does not change.
 
-See also: [`drums`](lib-faces.md#drums), [`sectionplays`](lib-genres.md#sectionplays).
+See also: [`drums`](lib-genres.md#drums), [`sectionplays`](lib-genres.md#sectionplays).
 
 ## sectionplays
 

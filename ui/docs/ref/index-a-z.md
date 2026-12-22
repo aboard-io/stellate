@@ -25,6 +25,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A control is a map](../panels.md#a-control-is-a-map), Panels and controls
 - [A control that does nothing](../troubleshooting.md#a-control-that-does-nothing), Troubleshooting
 - [A copy of a copy](../aging.md#a-copy-of-a-copy), Ageing and loss
+- [A cube in a Neural 9 voice](../cubes.md#a-cube-in-a-neural-9-voice), Cubes
 - [A cube of patches](../models.md#a-cube-of-patches), Models of instruments
 - [A drum beat from rows](../spl-cookbook.md#a-drum-beat-from-rows), Recipes
 - [A drum that plays a melody](../drum-kits.md#a-drum-that-plays-a-melody), Drum kits
@@ -357,6 +358,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [DRIVE](ref-inserts.md#drive), Insert effects
 - [DRIVER](ref-destinations.md#driver), Modulation destinations
 - [Drone Lab](../studios.md#drone-lab), Studios and rooms
+- [Drone Lab](ref-controls.md#drone-lab), Controls of the Studio
 - [DRUM](ref-operators.md#drum), Operators
 - [Drum and pad commands](cmd-drum.md)
 - [Drum kits](../drum-kits.md)
@@ -892,6 +894,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [RANDINT WANTS NUMBERS](../spl-errors.md#randint-wants-numbers), Error messages
 - [Random numbers](../spl-evaluation.md#random-numbers), How a script runs
 - [RANGE WANTS NUMBERS](../spl-errors.md#range-wants-numbers), Error messages
+- [Reading a cube another way](../cubes.md#reading-a-cube-another-way), Cubes
 - [Reading a part](../spl-expressions.md#reading-a-part), Expressions
 - [Reading a section on staves](../score.md#reading-a-section-on-staves), The score
 - [Reading an entry](../commands.md#reading-an-entry), Commands and the console
@@ -1062,6 +1065,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Steep](ref-filters.md#steep), Filters
 - [Steep filters](../filters.md#steep-filters), Filters
 - [Stellate 85](../studios.md#stellate-85), Studios and rooms
+- [Stellate 85](ref-controls.md#stellate-85), Controls of the Studio
 - [STELLATE on a phone](../phone.md)
 - [Storage that is full](../troubleshooting.md#storage-that-is-full), Troubleshooting
 - [Strike the hour](../clocks.md#strike-the-hour), The clock shop
@@ -1141,7 +1145,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The effects rack](../effects-rack.md)
 - [The euclid library](lib-euclid.md)
 - [The expression of one note](../midi.md#the-expression-of-one-note), MIDI
-- [The faces library](lib-faces.md)
 - [The families of models](../models.md#the-families-of-models), Models of instruments
 - [The final mix](ref-controls.md#the-final-mix), Controls of the Studio
 - [The final mix row](../mixing.md#the-final-mix-row), Mixing
@@ -1172,7 +1175,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The keyboard](ref-controls.md#the-keyboard), Controls of the Studio
 - [The kinds of studio](../studios.md#the-kinds-of-studio), Studios and rooms
 - [The kinds of track](../tracks.md#the-kinds-of-track), Tracks
-- [The large cube](../cubes.md#the-large-cube), Cubes
 - [The length of a step on a track](../spl-time.md#the-length-of-a-step-on-a-track), Time in a script
 - [The lesson library](lib-lesson.md)
 - [The libraries for scripts](../spl-modules.md#the-libraries-for-scripts), Modules
@@ -1205,6 +1207,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The operators and the algorithms](../sound.md#the-operators-and-the-algorithms), The sound of a track
 - [The oscillator window](../modulation.md#the-oscillator-window), Modulation
 - [The overview](../studio-window.md#the-overview), The Studio window
+- [The overview](ref-controls.md#the-overview), Controls of the Studio
 - [The page of the video](../video.md#the-page-of-the-video), Video
 - [The pages that cover the timeline](../studio-window.md#the-pages-that-cover-the-timeline), The Studio window
 - [The palettes library](lib-palettes.md)

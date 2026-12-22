@@ -24,7 +24,7 @@ Table: The controls of the REPL row
 | **RUN** | Runs the line. |
 | The undo button | Takes back the last change to the song. |
 | The bin button | Clears the log. |
-| The console button | Opens the SYSTEM window, where the scripts of the program are. |
+| The console button | Opens [the SOURCE page](spl-tools.md#the-source-page), where the scripts of the program are, with a larger console. |
 | The full-screen button | Gives the whole window to the row. Escape returns. |
 
 Table: The keys of the line

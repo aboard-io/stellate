@@ -1,17 +1,22 @@
 {
  "title": "The library",
- "about": "The library holds the songs, the sounds, the rooms and the lessons.",
- "address": "#/library/songs",
+ "about": "The library holds the songs, the studios, the effects, the pictures, the lessons and the genres.",
+ "address": "#/library/songs/song:river",
  "controls": [
   {"name": "TIMELINE", "about": "Goes back to the timeline.", "tip": "Return to tracks"},
-  {"name": "MODULES", "about": "Shows the whole library in groups.", "tip": "Studios, Songs, Genres, Learn, Tutorials"},
-  {"name": "RACK", "about": "Shows the rack.", "tip": "Scrollable Eurorack Studio"},
-  {"name": "SYSTEM", "about": "Shows the scripts of the program.", "tip": "SPL-native System IDE & Console"},
-  {"name": "COMPONENTS", "about": "Shows the parts of the screen and of SPL that you can use in your own scripts.", "tip": "Live Stellate 88 Component Library"},
-  {"name": "Group", "about": "Shows only the entries of the group. The number tells how many there are."},
-  {"name": "Entry", "about": "Shows what the entry is. A double click opens it.", "tip": "Click to inspect"},
-  {"name": "LOAD SONG", "about": "Opens the song in the timeline."},
-  {"name": "EDIT SPL", "about": "Opens the script of the entry."},
-  {"name": "AUDITION SONG", "about": "Plays the song without leaving the library."}
+  {"name": "LIBRARY", "about": "Shows the items of the program, with a picture of each.", "tip": "Songs, studios, sounds and lessons to open"},
+  {"name": "SOURCE", "about": "Shows the scripts of the program.", "tip": "The code of everything here, to read and change"},
+  {"name": "Kind", "about": "Shows only the items of one kind or one group. The number tells how many there are."},
+  {"name": "Search the library", "range": "Text", "about": "Leaves only the items that have the word in their name or description.", "tip": "Search the library"},
+  {"name": "Item", "about": "Shows what the item is. A double click opens it."},
+  {"name": "OPEN SONG", "about": "Opens the song in the timeline in place of yours."},
+  {"name": "MAKE A SONG", "about": "Makes a new song in the genre and opens the composer."},
+  {"name": "ADD TO TRACK", "about": "Puts the effect in the first free insert of the selected track."},
+  {"name": "WATCH", "about": "Opens the picture and plays it."},
+  {"name": "READ", "about": "Opens the page of the manual."},
+  {"name": "OPEN", "about": "Opens the studio, the lesson or the rack."},
+  {"name": "HEAR", "about": "Plays the song or the genre without opening it. The button changes to \"STOP\"."},
+  {"name": "MAKE MY OWN", "about": "Opens a copy of the genre in the genre editor."},
+  {"name": "EDIT SPL", "about": "Opens the script of the item."}
  ]
 }

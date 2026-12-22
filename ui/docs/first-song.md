@@ -6,16 +6,16 @@ A song in STELLATE is a set of patterns, one or more for each track, and a list 
 
 ## Starting with an empty song
 
-The Studio opens with a finished song. The library has an empty one, INIT, with four tracks: DRUMS, BASS, KEYS and LEAD.
+The Studio opens with a finished song. The library has an empty one, with four tracks: DRUMS, BASS, KEYS and LEAD.
 
 To start with the empty song:
 
 1. Click **SONG** in the top bar.
 2. Choose **Open > A song or score from the library**.
    The list of songs opens.
-3. Click **INIT** in the list.
+3. Click Empty song at the end of the demo songs.
    Its description appears at the right.
-4. Click **▶ LOAD SONG**.
+4. Click **OPEN SONG**.
    The timeline returns with four empty tracks and one section, LOOP, 4 bars long.
 5. Drag **BPM** in the top bar until it says 118.
    An arrow key then moves it by 1 when the drag is not exact.
@@ -31,19 +31,21 @@ To make a beat:
 
 1. Click the empty pattern in the row of the track DRUMS.
    The drum editor opens.
-2. Click **E** in the row **KICK** two times.
-   Four hits appear, one on each beat. **E** spreads hits evenly, and each click adds one or more.
-3. Click the row **SNARE** under the numbers 2 and 4.
+2. Click the three dots in the row KICK.
+   A menu opens.
+3. Choose **Spread evenly > 4 hits**.
+   Four hits appear, one on each beat.
+4. Click the row SNARE under the numbers 2 and 4.
    A hit appears at each place.
-4. Click the row **HAT** at the third step of each beat.
+5. Click the row HAT at the third step of each beat.
    Four hits appear, half way between the kicks.
-5. Click the row **HAT** at the last step of the bar.
-6. Press Space to hear the pattern.
-   The bar repeats. Listen for the snare on beats 2 and 4.
-7. Press Space to stop.
-8. Click the cross at the top right to close the editor.
+6. Click the row HAT at the last step of the bar.
+7. Click **PLAY** in the editor.
+   The song plays. Listen for the snare on beats 2 and 4.
+8. Click **STOP**.
+9. Click the cross at the top right to close the editor.
 
-![The drum editor with the finished beat: 1 the E button of the kick, 2 the snare, 3 the hats, 4 the cross that closes the editor](img/first-song-drums.png)
+![The drum editor with the finished beat: 1 the menu of the kick, 2 the snare, 3 the hats, 4 plays the song, 5 closes the editor](img/first-song-drums.png)
 
 ## Drawing the bass
 
@@ -61,11 +63,11 @@ To write a bass line:
 6. Click the row G3 at the first step of beat 4.
    The pattern has five notes.
 7. Press Command-A (Control-A on Windows and Linux) to select all the notes.
-8. Click **−OCT** two times.
+8. Choose **PATTERN > Down an octave**, and choose it again.
    The notes move down two octaves.
 9. Click the cross to close the editor.
 
-> **Note:** The last note that you drew stays selected. Without step 7, **−OCT** moves the last note alone.
+> **Note:** The last note that you drew stays selected. Without step 7, the command moves the last note alone.
 
 To choose a sound for the bass:
 
@@ -73,7 +75,7 @@ To choose a sound for the bass:
    The row shows the sound of the track.
 2. Click **INIT** at the left of the row.
    A menu of sounds opens.
-3. Choose **Analog & Virtual Analog > Bass > FAT BASS**.
+3. Choose **Bass > Synth bass > Fat saw bass**.
    The track takes the sound and its name.
 4. Click the first view button to see the pattern again.
 
@@ -84,19 +86,25 @@ The **CHORD** tool draws three notes of the scale at once. A pattern of 64 steps
 To write four chords:
 
 1. Click the empty pattern in the row of the track KEYS.
-2. Click **64** in the top row of the note editor.
+2. Click the arrow beside **STEPS** at the top of the note editor.
+   A menu of lengths opens.
+3. Choose "64 steps (4 bars)".
    The grid shows four bars.
-3. Click **CHORD**.
-4. Click the row A3 at the first step of bar 1.
+4. Click **CHORD**.
+5. Click the row A3 at the first step of bar 1.
    Three notes appear, 4 steps long.
-5. Click the row F3 at the first step of bar 2.
-6. Click the row C4 at the first step of bar 3.
-7. Click the row G3 at the first step of bar 4.
-8. Click **LEGATO**.
-   Each chord now lasts until the next one.
-9. Click the cross to close the editor.
+6. Click the row F3 at the first step of bar 2.
+7. Click the row C4 at the first step of bar 3.
+8. Click the row G3 at the first step of bar 4.
 
-Choose the sound of this track as you did for the bass. **Analog & Virtual Analog > Pad > POLY SYNTH** is the one that the script below uses. Then drag **VOL** in the head of the track to about 50, so that the chords do not cover the bass.
+To make each chord last until the next one:
+
+1. Press Command-A (Control-A on Windows and Linux).
+2. Choose **PATTERN > Legato: each note to the next**.
+   Each chord is now a bar long.
+3. Click the cross to close the editor.
+
+Choose the sound of this track as you did for the bass. **Synth > Pad > Poly synth** is the one that the script below uses. Then drag **VOL** in the head of the track to about 50, so that the chords do not cover the bass.
 
 ## Making the form of the song
 
@@ -109,9 +117,9 @@ To add a section and to take the bass out of the first:
    A copy, LOOP 2, appears after it.
 3. Click the pattern of the bass track under the first section.
    The note editor opens.
-4. Click **DUP** in the top row of the editor.
+4. Choose **PATTERN > Duplicate the pattern**.
    The first section now has a pattern of its own.
-5. Click **CLEAR**.
+5. Choose **PATTERN > Clear the pattern**.
 6. Click the cross to close the editor.
    The bass track is empty under LOOP, and keeps its notes under LOOP 2.
 7. Click the button at the left of **PLAY** to go to the start.

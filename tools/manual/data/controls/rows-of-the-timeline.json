@@ -23,6 +23,9 @@
   {"name": "DUP", "about": "Puts a copy of the section after it.", "tip": "Duplicate section"},
   {"name": "Remove scene", "about": "Removes the section from the song, with no question first.", "tip": "Remove scene"},
   {"name": "Chord", "about": "Opens the chord editor at that chord. The block shows the chord and its length in beats.", "tip": "Edit chord"},
-  {"name": "+ Trans", "about": "Chooses what happens at the end of the section and for how long.", "tip": "Set section transition mode & length"}
+  {"name": "+ Trans", "about": "Chooses what happens at the end of the section and for how long.", "tip": "Set section transition mode & length"},
+  {"name": "Apply", "about": "Changes the song to follow the six curves.", "tip": "Apply: change the song to follow the curves"},
+  {"name": "Shape of the curves", "about": "Opens a menu with ready shapes, with applying as you draw, and with starting again.", "tip": "The curves' shape (wave), applying as you draw, and starting again"},
+  {"name": "ENERGY", "about": "Chooses which of the six curves you draw. The others are COMPLEXITY, TENSION, GROOVE, SPACE and WARMTH."}
  ]
 }

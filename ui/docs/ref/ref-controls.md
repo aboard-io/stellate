@@ -865,6 +865,23 @@ Table: Controls: the transforms window
 | **Transform** | Button | Adds the transform to the whole section. Each group has its own. |
 | **Transform in use** | Button | Removes the transform. |
 
+## The overview
+
+The overview shows the whole song on one screen: the tracks from top to bottom, the sections from left to right.
+
+Open it at [`#/overview`](#/overview).
+
+Table: Controls: the overview
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Section** | Button | Moves the song to the first bar of the section. |
+| **Track name** | Button | Shows the row of the track on the whole screen. |
+| **M** | Button | Silences the track. |
+| **S** | Button | Plays only this track and the others that have it on. |
+| **Place** | Button | Goes to that section and track on the timeline. A double click opens the notes. |
+| **VIDEO** | Button | Opens the scenes of the picture. |
+
 ## The score
 
 The score shows the notes of the song on staves.
@@ -987,6 +1004,105 @@ Table: Controls: the keyboard
 | **-** | Button | Moves the five octaves down. |
 | **+** | Button | Moves the five octaves up. |
 | **Hide keyboard** | Button | Closes the keyboard. |
+
+## Drone Lab
+
+Drone Lab plays four voices without end. It has a sound engine of its own.
+
+Open it at [`#/open/lab/drone`](#/open/lab/drone).
+
+Table: Controls: drone lab
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **PLAY DRONE** | Button | Starts the drone. While it plays the button says "STOP DRONE". |
+| **KEEP IN SONG** | Button | Adds the four voices to the open song as tracks. |
+| **OPEN AS A NEW SONG** | Button | Makes a new song of the drone. It shows when the open song has no room for four tracks. |
+| **Program** | Button | Sets every control to a ready drone, such as "GLASS CATHEDRAL". |
+| **Note** | C to B | Sets the note that all the voices are tuned from. |
+| **Octave** | 1 to 4 | Sets the octave of the note. |
+| **MORE PICTURES** | Button | Shows the sound over time, its width, its partials and the oscillators. |
+| **MUTE** | Button | Silences the voice. |
+| **SOLO** | Button | Plays this voice alone. |
+| **Wave cube** | Button | Chooses the family of waves of the voice. |
+| **RATIO** | 26 ratios | Sets the pitch of the voice as a fraction of the note. |
+| **FINE** | -50 to 50 cents | Tunes the voice a little, which sets how fast it beats against the others. |
+| **LEVEL** | 0 to 100 % | Sets how loud the voice is. |
+| **PAN** | L100 to R100 | Places the voice from left to right. |
+| **NOISE** | 0 to 100 % | Adds noise to the voice. |
+| **LFOS** | Button | Shows the four oscillators that move the controls of the voice. |
+| **LFO 1** | Button | Shows one of the four oscillators. |
+| **LFO shape** | Button | Sets the shape of the oscillator. |
+| **LFO time** | Button | Runs the oscillator free, or in time with the song. |
+| **RATE** | Button | Sets the speed of the oscillator. |
+| **DEPTH** | 0 to 100 % | Sets how far the oscillator moves its targets. |
+| **PHASE** | 0 to 360 degrees | Sets where in its cycle the oscillator starts. |
+| **COPY TO ALL** | Button | Gives every voice the same oscillator. |
+| **Send** | Button | Chooses a control that the oscillator moves. |
+| **AMOUNT** | -100 to 100 % | Sets how much the oscillator moves that control, and in which direction. |
+| **FEEDBACK** | Button | Shows how the voice goes back into itself and into the next voice. |
+| **PITCH** | 0 to 100 % | Sets how much of the voice returns through the pitch shift. |
+| **DELAY** | 0 to 100 % | Sets how much of the voice returns through the delay. |
+| **FILTER** | 0 to 100 % | Sets how much of the voice returns through the filter. |
+| **TUNE** | -24 to 24 semitones | Sets the pitch shift of the sound that returns. |
+| **TONE** | Button | Sets how bright the sound that returns is. |
+| **CUTOFF** | Button | Sets the filter of the sound that returns. |
+| **TO 2** | 0 to 100 % | Sends the voice into the next one. The number is the voice that receives it. |
+| **How it goes into the next voice** | Button | Chooses what the voice does to the one that receives it. |
+| **INSERTS** | Button | Shows two places for effects. |
+| **LFO PHASE, VOICE TO VOICE** | 0 to 180 degrees | Starts the oscillators of each voice later than those of the voice before. |
+| **FILTER BANK** | 0 to 100 % | Sets the level of one of 12 bands, from 125 Hz to 5.6 kHz. |
+| **DRIVE** | 0 to 100 % | Adds distortion to the whole drone. |
+| **SPACE** | 0 to 100 % | Adds reverberation to the whole drone. |
+| **LEVEL of the drone** | 0 to 100 % | Sets how loud the whole drone is. |
+
+## Stellate 85
+
+Stellate 85 is an 8-bit studio of four tracks and four screens. The keys 1 to 4 choose the screen.
+
+Open it at [`#/open/lab/stellate-85`](#/open/lab/stellate-85).
+
+Table: Controls: stellate 85
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **BPM** | 40 to 240 | Sets the tempo of the piece. |
+| **PLAY** | Button | Plays the whole piece, or one pattern on the screens for notes and sound. |
+| **SONG** | Button | Shows the four tracks and the places of the piece. |
+| **NOTES** | Button | Shows the notes of one track in one pattern. |
+| **SOUND** | Button | Shows the eight digits of the sound of a track. |
+| **FILE** | Button | Shows the name, a new piece, the ways out and the demos. |
+| **UNDO** | Button | Takes back the last change. |
+| **REDO** | Button | Makes the change again. |
+| **Track** | Button | Shows the notes of the track. |
+| **MUTE** | Button | Silences the track. |
+| **Volume** | 0 to 15 | Sets how loud the track is. |
+| **Place** | Button | Selects one place of the piece. The letter is its pattern. |
+| **Pattern at this place** | Button | Chooses the pattern that the selected place plays, an empty one, or a copy. |
+| **ADD PLACE** | Button | Adds a place after the selected one, with the same pattern. |
+| **REMOVE** | Button | Takes the selected place out of the piece. |
+| **◀** | Button | Moves the place earlier. |
+| **▶** | Button | Moves the place later. |
+| **Pattern** | A to P | Chooses the pattern that you see. |
+| **Pattern length** | 1 to 4 bars | Sets the length of the pattern. |
+| **Note length** | 1 to 32 steps | Sets the length of the next note. |
+| **Chord** | 12 shapes | Sets what one click adds, from one note to a chord of four. |
+| **LOUD** | Button | Makes the selected notes loud, or plain again. |
+| **DELETE** | Button | Removes the selected notes. |
+| **LOWER** | Button | Shows lower notes. |
+| **HIGHER** | Button | Shows higher notes. |
+| **STEP ENTRY** | Button | Puts each note that you play at the cursor. |
+| **WORDS** | Button | Gives the notes of SPEECH a syllable each. |
+| **OCTAVE - and OCTAVE +** | Button | Moves the piano down or up an octave. |
+| **Sound before** | Button | Loads the sound before this one. |
+| **Sounds** | Button | Loads a sound that comes with the track. |
+| **Next sound** | Button | Loads the sound after this one. |
+| **The sound as eight digits** | 0 to F, eight times | Holds the whole sound as text, such as 14031873. |
+| **WAVE and the other digits** | 0 to F | Changes one part of the sound. |
+| **NAME** | Button | Holds the name of the piece. |
+| **NEW PIECE** | Button | Starts a piece with four empty tracks. |
+| **KEEP IN SONG** | Button | Adds the four tracks to the open song, with the pattern shown. |
+| **OPEN AS A NEW SONG** | Button | Makes a new song of the whole piece. |
 
 ## The rack
 

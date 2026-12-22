@@ -207,7 +207,7 @@ To record the loop and hear it wear out:
    The browser asks for the microphone the first time. Allow it: the loop needs it to start, and records the keys all the same. After one bar the loop plays, and each turn loses more high notes.
 5. Click **STOP** to stop the loop.
 
-[`loss.set`](ref/cmd-loop.md#loss-set) lists the names of all the settings. [`loss.lfo`](ref/cmd-loop.md#loss-lfo) and the other commands of the group set the rest.
+[`loss.set`](ref/cmd-loop.md#loss-set) lists the names of all the settings. [`loss.send`](ref/cmd-loop.md#loss-send) sets how much of a track goes to a loop.
 
 ## The five machines
 

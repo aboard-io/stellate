@@ -193,7 +193,7 @@ Table: The song after a failure
 | Where the script ran | The song |
 | --- | --- |
 | A cell of a document | As it was before the cell |
-| A song's script in the Studio's **SYSTEM** page | As it was. The script works on a song of its own, which is opened only when it succeeds. |
+| A song's script on the **SOURCE** page | As it was. The script works on a song of its own, which is opened only when it succeeds. |
 | The console of the Studio | The changes made before the failure stay |
 | `tools/spl.js` | No file is written, unless the option `--keep` is given |
 

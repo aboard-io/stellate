@@ -31,7 +31,6 @@ The specification is in numbered sections, and the source refers to them by numb
 | `docs/machine/video.md` | The picture, Paint, Motion and films |
 | `docs/machine/microcode.md` | The programs that effects and racks run |
 | `docs/machine/spl.md` | The SPL language and what runs it |
-| `docs/machine/screens.md` | The screens of the full machine, and its hosts |
 
 ## Music and the composer
 

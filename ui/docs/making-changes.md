@@ -94,7 +94,7 @@ Table: What can be selected
 | --- | --- | --- |
 | Section | Click it in the row **SECTIONS**. | Change its length, copy it or remove it. |
 | Track | Click a control in its head. | Use the console on it. |
-| Notes | Drag a box with **SEL** in the note editor. | Move, copy and remove them. Command-A selects them all. |
+| Notes | Drag a box with **SELECT** in the note editor. | Move, copy and remove them. Command-A selects them all. |
 
 > **Warning:** On the timeline, Delete and Backspace remove the selected section, with no question. They do so also while a slider has the keyboard. Undo brings the section back.
 
@@ -141,7 +141,7 @@ Table: Ways to copy
 | To copy | Do this |
 | --- | --- |
 | Notes | Select them in the note editor, then press Command-C and Command-V. |
-| A pattern, for one section only | Click **DUP** in the top row of the note editor. |
+| A pattern, for one section only | Choose **PATTERN > Duplicate the pattern** in the note editor. |
 | A section, with its patterns | Select it, then click **DUP** in it. |
 | A track, with its sound and patterns | Choose **Duplicate** from the menu in the head of the track. |
 | The notes of a track, to another track | Type `copy` in the console, go to the other track, then type `paste`. |
