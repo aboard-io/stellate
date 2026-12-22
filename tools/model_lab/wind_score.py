@@ -13,7 +13,7 @@ import windkit as w
 
 VEL = {'pp': 40, 'mf': 80, 'ff': 118}
 PRESETS = {
-    'soprano': 'MODEL SOPRANO', 'alto': 'MODEL ALTO', 'tenor': 'MODEL TENOR', 'baritone': 'MODEL BARI', 'trumpet': 'MODEL TRUMPET', 'trombone': 'MODEL TROMBONE',
+    'soprano': 'MODEL SOPRANO', 'alto': 'MODEL ALTO', 'tenor': 'MODEL TENOR', 'baritone': 'MODEL BARI', 'trumpet': 'MODEL TRUMPET', 'flugelhorn': 'MODEL FLUGEL', 'trombone': 'MODEL TROMBONE',
     'horn': 'MODEL HORN', 'tuba': 'MODEL TUBA', 'flute': 'nflute', 'piccolo': 'npiccolo', 'clarinet': 'nclarinet', 'bassclarinet': 'nbassClarinet',
     'oboe': 'oboe', 'englishhorn': 'englishHorn', 'bassoon': 'bassoon', 'contrabassoon': 'contra', 'harmonica': 'nharmonica', 'accordion': 'naccordion',
     'recorder': 'nrecorder', 'panpipes': 'npanpipes', 'shakuhachi': 'nshakuhachi', 'harmonium': 'nreedOrgan', 'organ8': 'pipeFlute', 'churchquiet': 'pipeOrgan', 'organfull': 'pipeFull', 'sopranorecorder': 'recorder', 'altorecorder': 'recorder', 'ocarina': 'nocarina',
