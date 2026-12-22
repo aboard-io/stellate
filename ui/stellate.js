@@ -2759,7 +2759,7 @@ B.OP_COST = { OFF: 0, OSC: 1, FM: 1, TABLE: 3, PD: 1, PLUCK: 2, SAMPLE: 2, VOICE
 B.POOL = 256;
 // a kind's models that take unison (spec 57.2), one flag a model: the engine's table (Kinds.cpp; tests/s88kinds holds the
 // line to it, tests/ui/kinds.js to M.KINDS)
-B.KIND_UNI = { PHYS: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ADD: [0, 0], SPECTRA: [0, 0, 0, 0, 0, 0, 0, 0], VECTOR: [0, 1, 1], SPLICE: [1, 1, 1, 1, 1], SHAPER: [1, 1, 1], FORMANT: [1, 1, 0, 0], CHAOS: [0, 0, 0, 0], FM6: [0, 0], FM4: [0, 0], PIANO: [0], WIND: [0, 0, 0, 0, 0, 0, 0, 0], BRASS: [0, 0, 0, 0, 0], BUILT: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], GUITAR: [0, 0, 0, 0, 0, 0] };
+B.KIND_UNI = { PHYS: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ADD: [0, 0], SPECTRA: [0, 0, 0, 0, 0, 0, 0, 0], VECTOR: [0, 1, 1], SPLICE: [1, 1, 1, 1, 1], SHAPER: [1, 1, 1], FORMANT: [1, 1, 0, 0], CHAOS: [0, 0, 0, 0], FM6: [0, 0], FM4: [0, 0], PIANO: [0], WIND: [0, 0, 0, 0, 0, 0, 0, 0], BRASS: [0, 0, 0, 0, 0], BUILT: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], GUITAR: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
 // the voices an operator sounds (Model.cpp unisonOf, M.unisonOf): its unison, doubled by CHORUS; 1 for those without
 /** @param {Operator} o */
 B.unisonOf = o => {

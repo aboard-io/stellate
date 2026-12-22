@@ -1,0 +1,33 @@
+"""PLUCK LAB, the struck instruments: where each is in StruckTables.h, the recordings it is fitted to, stroke by stroke from
+the rim (PLACE 0) to the middle (1), and what is known of it. A stroke: (pattern under ~/dev/stellate-ref/drums, regex
+whose group 1 is the layer). loud: the level a mf stroke is set to (rms of its first 100 ms, dB)."""
+V, K, W, I = 'vcsl/', 'kit-virtuosity/Samples/', 'worldpercussion-freepats/*/samples/', 'handpercussion-iowa/'
+C = 'cymbals-iowa/'
+SKIN = dict(
+    conga=dict(at=0, key=53, strokes=[(V + 'conga/Conga_HitFM_*.wav', r'_v(\d)_'), (V + 'conga/Conga_HitN_*.wav', r'_v(\d)_')]),
+    bongo=dict(at=1, key=68, strokes=[(V + 'bongos/BongoH_HitMuted1_*.wav', r'_v(\d)_'), (V + 'bongos/BongoH_Hit1_*.wav', r'_v(\d)_')]),
+    dayan=dict(at=2, key=61, strokes=[('tabla-zenodo/Na_Test*.wav', None), ('tabla-zenodo/Tin_Test*.wav', None), ('tabla-zenodo/Te_Test*.wav|tabla-zenodo/Ti_Test*.wav', None)], secs=.9),
+    bayan=dict(at=3, key=40, strokes=[('tabla-zenodo/Ka_Test*.wav', None), ('tabla-zenodo/Ge_Test*.wav', None)], secs=.9),
+    djembe=dict(at=4, key=60, strokes=[(V + 'darbuka/Darbuka_3_*.wav', r'_vl(\d)_'), (V + 'darbuka/Darbuka_2_*.wav', r'_vl(\d)_'), (V + 'darbuka/Darbuka_1_*.wav', r'_vl(\d)_')], scale=.62),
+    frame=dict(at=5, key=50, strokes=[(V + 'frame-drum/HDrumL_HitMuted_*.wav', r'_v(\d)_'), (V + 'frame-drum/HDrumL_Hit_*.wav', r'_v(\d)_')]),
+    shaker=dict(at=6, glide=0, key=60, strokes=[(V + 'shaker-small/Mid_ShakerHighFaster_*.wav', None)], modes=0),
+    tambourine=dict(at=7, glide=0, key=60, strokes=[(I + 'tambourine1.normal.*.aif', r'\.(pp|mf|ff)\.')], modes=24),
+    jazzkick=dict(at=8, key=60, strokes=[(K + 'kickmic/kick/*snoff*.flac', r'_vl(\d+)_|_vl(\d+)\.')], secs=1.5),
+    roomkick=dict(at=9, key=60, strokes=[(V + 'bass-drum-1/*.wav', r'_v(\d)_')], secs=2.5),
+    jazzsnare=dict(at=10, key=60, strokes=[(K + 'snaremic/snare/*_offcenter_*.flac', r'_vl(\d+)'), (K + 'snaremic/snare/*_center_*.flac', r'_vl(\d+)')], secs=1.5),
+    roomsnare=dict(at=11, key=60, strokes=[(V + 'snare-drum-modern-1/Snare2_HitSN_*.wav', r'_v(\d)_')], secs=1.5),
+    jazztom=dict(at=13, key=60, strokes=[(K + 'snaremic/htom/*_offcenter_*.flac', r'_vl(\d+)'), (K + 'snaremic/htom/*_center_*.flac', r'_vl(\d+)')], secs=2),
+    floortom=dict(at=14, key=60, strokes=[(K + 'snaremic/ltom/*_offcenter_*.flac', r'_vl(\d+)'), (K + 'snaremic/ltom/*_center_*.flac', r'_vl(\d+)')], secs=2),
+    sidestick=dict(at=15, glide=0, key=60, strokes=[(K + 'snaremic/snare/*_crossstick_*.flac', r'_vl(\d+)')], secs=1),
+    closedhat=dict(at=16, glide=0, key=60, strokes=[(V + 'hi-hat-cymbal/HiHat_HitC_*.wav', r'_v(\d)_')], secs=1, modes=40),
+    openhat=dict(at=17, glide=0, key=60, strokes=[(C + 'hihat.normal.*.aif', r'\.(pp|mf|ff)\.')], secs=2.6, modes=48),
+    ride=dict(at=18, glide=0, key=60, strokes=[(C + '21ride.stick.normal.*.aif', r'\.(pp|mf|ff)\.'), (C + '21ride.stick.bell.*.aif', r'\.(pp|mf|ff)\.')], secs=2.6),
+    crash=dict(at=19, glide=0, key=60, strokes=[(C + '18crash.stick.shoulder.*.aif', r'\.(pp|mf|ff)\.'), (C + '18crash.stick.normal.*.aif', r'\.(pp|mf|ff)\.')], secs=2.6),
+    timpani=dict(at=20, key=45, strokes=[(V + 'timpani-2/Timpani*3A_hit_*.wav|' + V + 'timpani-2/**/Timpani3A_hit_*.wav', r'_v(\d)_')], secs=2.6),
+    darbuka=dict(at=21, key=60, strokes=[(V + 'darbuka/Darbuka_3_*.wav', r'_vl(\d)_'), (V + 'darbuka/Darbuka_2_*.wav', r'_vl(\d)_'), (V + 'darbuka/Darbuka_1_*.wav', r'_vl(\d)_')]),
+    cajon=dict(at=22, glide=0, key=60, strokes=[(V + 'cajon/Cajon_hit3_*.wav', r'_(pp|p|mp|f|fff)_'), (V + 'cajon/Cajon_hit1_*.wav', r'_(pp|p|mp|f|fff)_')]),
+    claves=dict(at=23, glide=0, key=60, strokes=[(I + 'clave2.*.aif', r'\.(pp|mf|ff)\.')], modes=24, one=I + 'clave2.*.aif'),
+    woodblock=dict(at=24, glide=0, key=60, strokes=[(I + '7wb.*.aif', r'\.(pp|mf|ff)\.')], modes=24, one=I + '7wb.*.aif'),
+    cowbell=dict(at=25, glide=0, key=60, strokes=[(V + 'cowbells/Cowbell1_Muted*.wav', r'_v(\d)_'), (V + 'cowbells/Cowbell1_Hit*.wav|' + V + 'cowbells/Cowbell1_Normal*.wav', r'_v(\d)_')], modes=48),
+    triangle=dict(at=26, glide=0, key=60, strokes=[(I + '8triangle.??.aif', r'\.(pp|mf|ff)\.')], secs=2.6, modes=48),
+)
