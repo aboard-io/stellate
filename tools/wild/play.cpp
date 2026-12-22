@@ -1,9 +1,11 @@
 // WILD's models by themselves (docs/WILD.md): one note to a WAV, or measured, without a song or an engine.
 //   build/s88wild play MODEL out.wav [note=60 secs=2 hold=1.5 vel=0.8 bpm=120 pos= posY= posZ= dens= detune= snap= cons= damp= breath= sub= feed=HZ]
+//   build/s88wild song song.json out.wav SECS       a whole song through the engine (run from the repository's root)
 //   build/s88wild fuzz [rounds]     every model at chance settings, moved and pushed at chance: nothing breaks
 //   build/s88wild cost              each model's time a sample
 #include "../../src/stellate88/Kinds.h"
 #include "../../src/stellate88/Model.h"
+#include "../../src/stellate88/Studio.h"
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -11,6 +13,7 @@
 #include <cstring>
 #include <fstream>
 #include <map>
+#include <sstream>
 #include <string>
 #include <vector>
 using namespace s88;
@@ -77,6 +80,27 @@ int main(int argc, char** argv) {
         for (size_t i = 0; i < L.size(); ++i) { e += 0.5 * (double(L[i]) * L[i] + double(R[i]) * R[i]); p = std::max(p, double(std::max(std::fabs(L[i]), std::fabs(R[i])))); }
         std::printf("%s rms %.3f peak %.3f\n", argv[2], std::sqrt(e / double(L.size())), p);
         return 0;
+    }
+    if (what == "song" && argc > 4) {
+        auto read = [](const std::string& f) { std::ifstream i(f, std::ios::binary); std::stringstream b; b << i.rdbuf(); return b.str(); };
+        const std::string lj = read("ui/samples.json"), lw = read("ui/samples.wav"), tj = read("ui/tables.json"), tw = read("ui/tables.wav");
+        Studio st;
+        st.prepare(SR, 256);
+        st.loadLibrary(lj, reinterpret_cast<const uint8_t*>(lw.data()), lw.size());
+        st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
+        st.setSong(read(argv[2]));
+        st.setTransport(1, 0, 0, 100);
+        st.command({ Command::Play });
+        std::vector<float> l(256), r(256), L, R;
+        double e = 0, p = 0;
+        int bad = 0;
+        const auto t0 = std::chrono::steady_clock::now();
+        while (double(L.size()) < std::atof(argv[4]) * SR) { st.engine().process(l.data(), r.data(), nullptr, 256); st.idle(); L.insert(L.end(), l.begin(), l.end()); R.insert(R.end(), r.begin(), r.end()); }
+        const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        for (size_t i = 0; i < L.size(); ++i) { if (!std::isfinite(L[i] + R[i])) ++bad; e += 0.5 * (double(L[i]) * L[i] + double(R[i]) * R[i]); p = std::max(p, double(std::max(std::fabs(L[i]), std::fabs(R[i])))); }
+        wav(argv[3], L, R);
+        std::printf("rms %.3f peak %.3f, %d not finite, %.0f%% of real time\n", std::sqrt(e / double(L.size())), p, bad, 100 * took / (double(L.size()) / SR));
+        return bad > 0;
     }
     if (what == "fuzz") {
         const int rounds = argc > 2 ? std::atoi(argv[2]) : 200;

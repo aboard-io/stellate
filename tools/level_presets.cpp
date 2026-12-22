@@ -70,6 +70,7 @@ int home(const Json& patch) {
         case 14: return 72; case 15: return 77;                                         // shakuhachi, ocarina
         default: return 48;
     }
+    if (type == "WILD") return wave == 3 ? (op["damp"].num(0) > 90 ? 48 : 84) : wave == 7 ? 72 : wave >= 8 && wave <= 11 ? 60 : 55; // a bird high, a crane or a whale low
     if (type == "PHYS" && (wave == 14 || wave == 32)) return 72; // harmonica, melodica
     if (type == "PHYS" && (wave == 13 || wave == 15)) return 60; // accordion, harmonium
     return 48;

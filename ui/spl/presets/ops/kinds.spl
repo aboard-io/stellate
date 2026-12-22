@@ -160,3 +160,23 @@ push(presets, op({name: "MANDOLIN", cat: "GUITAR", op: {type: "GUITAR", wave: 10
 push(presets, op({name: "OUD", cat: "GUITAR", op: {type: "GUITAR", wave: 11, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50}}))
 push(presets, op({name: "KOTO", cat: "GUITAR", op: {type: "GUITAR", wave: 12, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40}}))
 push(presets, op({name: "DULCIMER", cat: "GUITAR", op: {type: "GUITAR", wave: 13, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 60}}))
+
+# ---- WILD: shouts, birds, machines and strange bodies (docs/WILD.md), each model as it starts out
+def wild_op(name, m, knobs, env)
+  return op({name: name, cat: "WILD", op: fill({type: "WILD", wave: m, pos: 90, posY: 54, posZ: 16, dens: 0, detune: 40, damp: 10, cons: 9, breath: 10, snap: 0, sub: 0, env: env}, knobs)})
+end
+push(presets, wild_op("One shouter", 0, {pos: 108}, env(0, 400, 100, 300)))
+push(presets, wild_op("Gang of twelve", 0, {pos: 108, posZ: 24, cons: 18.2, dens: 100, detune: 55, damp: 22}, env(0, 400, 100, 400)))
+push(presets, wild_op("Whole stadium", 1, {pos: 100, cons: 0, dens: 100, detune: 70, damp: 40}, env(200, 400, 100, 1200)))
+push(presets, wild_op("People who answer", 2, {pos: 70, cons: 0, dens: 40, damp: 70}, env(120, 400, 100, 2500)))
+push(presets, wild_op("Bird, one syllable", 3, {pos: 84, posY: 64, posZ: 40, cons: 0, damp: 14, dens: 60, snap: 12}, env(2, 200, 100, 60)))
+push(presets, wild_op("Bird, flourish", 3, {pos: 80, posY: 40, posZ: 58, cons: 85.7, damp: 20, dens: 56, sub: 30, snap: 18}, env(2, 200, 100, 120)))
+push(presets, wild_op("Gears", 4, {pos: 84, posY: 70, posZ: 46, dens: 58, damp: 40, cons: 30, snap: 24}, env(4, 300, 100, 200)))
+push(presets, wild_op("Stamping press", 5, {pos: 104, posY: 40, posZ: 50, dens: 16, damp: 44, breath: 40}, env(0, 300, 100, 500)))
+push(presets, wild_op("Steam", 6, {pos: 100, posY: 60, posZ: 0, dens: 42, breath: 40}, env(10, 300, 100, 600)))
+push(presets, wild_op("Brake", 7, {pos: 92, posY: 24, posZ: 24, dens: 60, snap: 26, cons: 0}, env(30, 300, 100, 150)))
+push(presets, wild_op("Bees", 8, {pos: 70, posY: 74, posZ: 60, dens: 100, detune: 34, snap: 20, cons: 0}, env(300, 400, 100, 900)))
+push(presets, wild_op("Scraped rail", 9, {pos: 88, posY: 104, posZ: 14, dens: 50, damp: 62}, env(20, 300, 100, 600)))
+push(presets, wild_op("Ice crack", 10, {pos: 100, posY: 62, posZ: 60, damp: 70, breath: 14}, env(0, 400, 100, 2500)))
+push(presets, wild_op("Whistler", 11, {pos: 100, posY: 70, posZ: 84, damp: 70, breath: 24}, env(0, 400, 100, 2500)))
+push(presets, wild_op("Body that melts", 12, {pos: 84, posY: 0, posZ: 64, cons: 74, damp: 62, snap: 55}, env(0, 400, 100, 2000)))

@@ -1,0 +1,89 @@
+# FIRST LIGHT: 76 BPM, D MAJOR, 6 tracks, 32 bars
+# A tune said by birds. The birdsong library turns a melody into syllables: rises, falls, trills, a motif said three
+# times. A bird blows a cello's string for the bass, a swarm holds the chord, and a harp plays the tune plainly
+# once, so that you can hear what the birds were saying.
+# Change the line of signs in birdsong(...) and RUN: - / \ ^ v t6 < > ~ x 3 . and ! for a wide sweep.
+use "birdsong"
+
+let data = {
+  name: "FIRST LIGHT", bpm: 76, swing: 50, key: 2, scale: "MAJOR", id: "demo-first-light",
+  mix: {gain: 3, monoHz: 90, glue: 20},
+  fx: [
+    {type: "ECHO", p: [50, 45, 50, 60], ret: 40, sync: 1, div: 2, feed: 20},
+    {type: "PLATE", p: [60, 40, 40, 80], ret: 50, sync: 0},
+    {type: "HALL", p: [90, 35, 45, 90], ret: 80, sync: 0},
+  ],
+}
+data.progs = [{id: "p1", name: "ALL", home: {deg: "I", q: "MAJ", inv: 0, beats: 4}, chords: [{deg: "I", q: "MAJ", inv: 0, beats: 4}]}]
+
+let tune = [
+  ["D6", 4], ["F#6", 2], ["A6", 2], ["B6", 4], ["A6", 4], ["F#6", 2], ["E6", 2], ["D6", 4], ["E6", 4], ["A5", 4],
+  ["D6", 4], ["F#6", 2], ["A6", 2], ["D7", 4], ["B6", 4], ["A6", 2], ["F#6", 2], ["E6", 4], ["D6", 8],
+]
+# the tune's rows, each note after the last, KEYS higher or lower
+def rows(tune, keys_up)
+  let out = []
+  let at = 0
+  for t in tune
+    push(out, [at, pitch(t[0]) + keys_up, t[1]])
+    at = at + t[1]
+  end
+  return out
+end
+def pattern_of(name, s)
+  return {name: name, len: 64, notes: s.notes, lanes: s.lanes}
+end
+
+let wren = {name: "WREN", mode: "MONO", role: "LEAD", sound: "Small bird", level: 72, pan: -28, sends: [18, 0, 44], follow: "OFF"}
+wren.patterns = [
+  pattern_of("SAID", birdsong(rows(tune, 0), "/! - , t6 \\ ^ 3 v t4! - /", 64)),
+  pattern_of("SAID AGAIN", birdsong(rows(tune, 0), "t8 / \\! ~ < - 3 ^! t6, >", 64)),
+  pattern_of("A LITTLE", birdsong([[8, "A6", 4], [40, "D7", 4], [46, "B6", 2]], "3 /! t6", 64)),
+]
+let thrush = {name: "THRUSH", mode: "MONO", role: "LEAD", sound: "Two in one throat", level: 100, pan: 34, sends: [26, 0, 44], follow: "OFF"}
+thrush.patterns = [
+  pattern_of("ANSWER", birdsong([[12, "A5", 4], [28, "F#5", 4], [44, "B5", 4], [58, "A5", 6]], "^ v / 3", 64)),
+  pattern_of("UNDER", birdsong(rows(tune, -12), "- . ^ . v - . \\", 64)),
+]
+let night = {name: "FAR BIRD", mode: "MONO", role: "OTHER", sound: "Night song", level: 48, pan: 60, sends: [0, 0, 70], follow: "OFF"}
+night.patterns = [{name: "SINGS", len: 64, notes: [[2, "D7", 20, 84], [36, "A6", 22, 78]]}]
+
+let cello = {name: "CELLO", mode: "MONO", role: "BASS", sound: "Bird on a cello", level: 84, sends: [0, 0, 24], follow: "OFF"}
+cello.patterns = [
+  {name: "D A B G", len: 64, notes: [[0, "D3", 15, 96], [16, "A2", 15, 92], [32, "B2", 15, 94], [48, "G2", 8, 92], [56, "A2", 8, 96]]},
+]
+let swarm = {name: "SWARM", mode: "POLY", role: "PAD", sound: "Swarm", level: 40, sends: [0, 0, 50], follow: "OFF"}
+swarm.patterns = [
+  {name: "HELD", len: 64, notes: [
+    [0, "D4", 32, 70], [0, "A4", 32, 62], [0, "F#4", 16, 60], [16, "E4", 16, 60], [32, "D4", 32, 70], [32, "B4", 16, 62],
+    [32, "F#4", 16, 60], [48, "G4", 8, 62], [48, "B4", 8, 58], [56, "A4", 8, 64], [56, "E4", 8, 58],
+  ]},
+]
+let harp = {name: "HARP", mode: "POLY", role: "KEYS", sound: "MODEL HARP", level: 58, pan: -8, sends: [0, 0, 36], follow: "OFF"}
+let plain = []
+for r in rows(tune, -12)
+  push(plain, [r[0], r[1], r[2], 88])
+end
+harp.patterns = [{name: "PLAINLY", len: 64, notes: plain}]
+
+# ---- scenes: wren, thrush, far bird, cello, swarm, harp
+data.scenes = [
+  {id: "s1", name: "DARK", color: "SKY", pats: [-1, -1, 0, -1, 0, -1], prog: "p1"},
+  {id: "s2", name: "ONE", color: "GREEN", pats: [2, 0, 0, 0, 0, -1], prog: "p1"},
+  {id: "s3", name: "SAID", color: "GREEN", pats: [0, 0, -1, 0, 0, -1], prog: "p1"},
+  {id: "s4", name: "PLAIN", color: "YELLOW", pats: [2, -1, 0, 0, 0, 0], prog: "p1"},
+  {id: "s5", name: "ALL", color: "RED", pats: [1, 1, 0, 0, 0, 0], prog: "p1"},
+]
+data.sections = [
+  {scene: "s1", bars: 4}, {scene: "s2", bars: 4}, {scene: "s3", bars: 8}, {scene: "s4", bars: 4}, {scene: "s5", bars: 8}, {scene: "s2", bars: 4},
+]
+data.tracks = [wren, thrush, night, cello, swarm, harp]
+song.put value=data
+# each track's sound, from the library by name
+for t in data.tracks as i
+  if t.mode == "DRUMS"
+    preset.load for="kit" name=t.sound t=i
+  else
+    preset.load for="patch" name=t.sound t=i
+  end
+end

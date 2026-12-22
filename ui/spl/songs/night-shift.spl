@@ -1,0 +1,70 @@
+# NIGHT SHIFT: 100 BPM, D MINOR, 8 tracks, 40 bars
+# A works at night. The gears are the bass and turn with the song, a press keeps the time, steam breathes on the off-beat,
+# a brake has the tune, and somebody shouts into a bell. In the middle the press is given a mouth.
+# Change anything and RUN. A note is [step, pitch, length, velocity].
+use "notes"
+
+let data = {
+  name: "NIGHT SHIFT", bpm: 100, swing: 50, key: 2, scale: "MINOR", id: "demo-night-shift",
+  mix: {gain: 3, monoHz: 100, glue: 45, tape: 20},
+  fx: [
+    {type: "TAPE ECHO", p: [50, 47, 60, 70], ret: 45, sync: 1, div: 2, feed: 20},
+    {type: "PLATE", p: [60, 35, 30, 80], ret: 50, sync: 0},
+    {type: "HALL", p: [100, 40, 45, 90], ret: 75, sync: 0},
+  ],
+}
+data.progs = [{id: "p1", name: "ALL", home: {deg: "i", q: "MIN", inv: 0, beats: 4}, chords: [{deg: "i", q: "MIN", inv: 0, beats: 4}]}]
+
+let gears = {name: "GEARS", mode: "MONO", role: "BASS", sound: "Gear train", level: 84, sends: [0, 0, 8], follow: "OFF"}
+gears.patterns = [
+  {name: "D", len: 64, notes: [[0, "D2", 32, 104], [32, "A#1", 16, 106], [48, "C2", 16, 108]]},
+  {name: "WORKING", len: 64, notes: [
+    [0, "D2", 6, 112], [6, "D2", 6, 98], [12, "F2", 4, 106], [16, "D2", 6, 110], [22, "C2", 6, 98], [28, "A1", 4, 106],
+    [32, "A#1", 6, 112], [38, "A#1", 6, 98], [44, "D2", 4, 106], [48, "C2", 6, 110], [54, "C2", 6, 98], [60, "E2", 4, 110],
+  ]},
+]
+let press = {name: "PRESS", mode: "MONO", role: "DRUMS", sound: "Press line", level: 70, sends: [0, 10, 0], follow: "OFF"}
+press.patterns = [{name: "ON THE BEAT", len: 64, notes: [[0, "D3", 64, 112]]}]
+let steam = {name: "STEAM", mode: "MONO", role: "OTHER", sound: "Steam engine", level: 58, pan: -30, sends: [0, 0, 18], follow: "OFF"}
+steam.patterns = [{name: "BREATH", len: 64, notes: [[0, "D3", 64, 92]]}]
+let drums = {name: "DRUMS", mode: "DRUMS", role: "DRUMS", sound: "ELECTRONIC", level: 78, sends: [0, 8, 0]}
+drums.patterns = [
+  {name: "KICK", len: 16, notes: drum_grid({K: "X.....x.X...x...", H: "..x...x...x...x."}, {X: 118, x: 98, hat: 66}, 0)},
+  {name: "ALL", len: 16, notes: drum_grid({K: "X.....x.X...x...", S: "....X.......X..x", H: "x.xxx.xxx.xxx.xx"}, {X: 118, x: 94, hat: 64}, 0)},
+]
+let brake = {name: "BRAKE", mode: "MONO", role: "LEAD", sound: "Brake squeal", level: 64, pan: 18, sends: [30, 0, 34], follow: "OFF"}
+brake.patterns = [
+  {name: "TUNE", len: 64, notes: [
+    [0, "D5", 10, 96], [12, "F5", 4, 90], [16, "E5", 8, 96], [24, "C5", 8, 90], [32, "D5", 6, 96], [38, "A5", 10, 104], [48, "G5", 8, 98], [56, "E5", 6, 90],
+  ]},
+]
+let bell = {name: "BELL", mode: "POLY", role: "KEYS", sound: "Choir in a bell", level: 64, pan: -14, sends: [18, 0, 40], follow: "OFF"}
+bell.patterns = [
+  {name: "HANDOVER", len: 64, notes: [[0, "D4", 6, 100], [24, "A3", 6, 92], [32, "F4", 6, 100], [48, "E4", 6, 98]]},
+]
+let mouth = {name: "MOUTH", mode: "MONO", role: "VOICE", sound: "Press in a throat", level: 68, sends: [22, 10, 22], follow: "OFF"}
+mouth.patterns = [{name: "SPEAKS", len: 64, notes: [[0, "D3", 30, 112], [32, "A#2", 15, 110], [48, "C3", 15, 114]]}]
+let whistle = {name: "WHISTLE", mode: "POLY", role: "LEAD", sound: "Steam whistle", level: 64, pan: 24, sends: [24, 0, 60], follow: "OFF"}
+whistle.patterns = [{name: "CHANGE", len: 64, notes: [[0, "D4", 6, 110], [8, "D4", 22, 114]]}]
+
+# ---- scenes: gears, press, steam, drums, brake, bell, mouth, whistle
+data.scenes = [
+  {id: "s1", name: "LIGHTS", color: "SKY", pats: [-1, 0, 0, -1, -1, -1, -1, 0], prog: "p1"},
+  {id: "s2", name: "START", color: "GREEN", pats: [0, 0, 0, 0, -1, 0, -1, -1], prog: "p1"},
+  {id: "s3", name: "WORK", color: "RED", pats: [1, 0, 0, 1, 0, -1, -1, -1], prog: "p1"},
+  {id: "s4", name: "THE PRESS", color: "YELLOW", pats: [0, -1, 0, 0, -1, 0, 0, -1], prog: "p1"},
+  {id: "s5", name: "ALL OF IT", color: "RED", pats: [1, 0, 0, 1, 0, 0, 0, -1], prog: "p1"},
+]
+data.sections = [
+  {scene: "s1", bars: 4}, {scene: "s2", bars: 8}, {scene: "s3", bars: 8}, {scene: "s4", bars: 8}, {scene: "s5", bars: 8}, {scene: "s1", bars: 4},
+]
+data.tracks = [gears, press, steam, drums, brake, bell, mouth, whistle]
+song.put value=data
+# each track's sound, from the library by name
+for t in data.tracks as i
+  if t.mode == "DRUMS"
+    preset.load for="kit" name=t.sound t=i
+  else
+    preset.load for="patch" name=t.sound t=i
+  end
+end

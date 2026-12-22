@@ -207,7 +207,7 @@ void setFalls(Mem m, const Ctl& c, bool whistler) {
         else { // (ice: one crack by several paths, off the shores)
             h.d = s.stretch * (1 + 0.75f * float(i) + 0.22f * bump(int64_t(c.seed) + i)); h.gain = s88m::exp(-0.45f * float(i)); }
     }
-    s.ringK = whistler ? 0.f : 0.45f * s88m::exp2(4 * damp);
+    s.ringK = whistler ? 0.f : 1.0f * s88m::exp2(3 * damp);
     s.hiss = clip(o.breath / 100, 0, 1);
     for (int i = 0; i < 2; ++i) s.snap[i].set((i ? 5200.f : 1700.f) * (1 - 0.6f * far), i ? 5200.f : 1900.f, sr);
     s.wind.set(s.hz * 4, s.hz * 5, sr);
@@ -285,7 +285,7 @@ void setBody(Mem m, const Ctl& c) {
     const float u = x - float(i0);
     // SIZE: the middle is the key; it falls as the body grows
     const float hz = float(c.hz) * s88m::exp2(3 * (0.5f - clip(c.posZ, 0, 1)) * std::fabs(2 * clip(c.posZ, 0, 1) - 1));
-    const float stuff = clip(o.cons / 100, 0, 1), t60 = 0.35f * s88m::exp2(5.f * clip(o.damp / 100, 0, 1));
+    const float stuff = clip(o.cons / 100, 0, 1), t60 = 0.9f * s88m::exp2(3.6f * clip(o.damp / 100, 0, 1));
     for (int i = 0; i < PARTS; ++i) {
         const float r = SHAPES[i0][i] * s88m::pow(SHAPES[i0 + 1][i] / SHAPES[i0][i], u), f = hz * r;
         // rubber and wood lose their highs at once, metal keeps them, glass nearly all

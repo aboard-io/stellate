@@ -1,0 +1,233 @@
+# PATCHES: WILD, people shouting, birds, machines and strange bodies, all synthesis (docs/WILD.md), each written as what
+# differs from patch()'s default (ui/spl/libraries/presets.spl). Made into ui/presets/patches.json by node tools/presets.js
+#
+# On every one the MOD WHEEL does the most useful thing. Those tagged mpe also take a finger's SLIDE and PRESSURE: slide
+# is effort, load or breath, pressure is roughness.
+use "presets"
+let presets = []
+
+let PRESSURE = 15
+let SLIDE = 28
+def env(a, d, s, r)
+  return {a: a, d: d, s: s, r: r}
+end
+# a WILD operator: its model, its knobs over the kind's own defaults, its envelope
+def wild(model, knobs, e)
+  return fill({type: "WILD", wave: model, vel: 50, pos: 90, posY: 54, posZ: 16, dens: 0, detune: 40, damp: 10, cons: 9,
+    breath: 10, snap: 0, sub: 0, env: e}, knobs)
+end
+let SHOUT = 0
+let CROWD = 1
+let ANSWER = 2
+let SYRINX = 3
+let GEARS = 4
+let PRESS = 5
+let STEAM = 6
+let BRAKE = 7
+let SWARM = 8
+let SCRAPE = 9
+let ICE = 10
+let WHISTLER = 11
+let BODY = 12
+# WORD, by name (CROWD's list starts with "anything")
+def word(n)
+  return n * 100 / 11
+end
+def chant(n)
+  return (n + 1) * 100 / 12
+end
+let AH = 0
+let YEAH = 1
+let HEY = 2
+let GO = 3
+let WOO = 5
+let OI = 6
+let HUH = 8
+def phrase(n)
+  return n * 100 / 7
+end
+let OFF = {type: "OFF"}
+# finger and wheel to one operator: slide and the wheel to its first knob, pressure to its third
+def hand(k, wheel)
+  return [{src: 28, dst: "OP " + k + " TABLE X", amt: 60}, {src: 15, dst: "OP " + k + " TABLE Z", amt: 70}, {src: 7, dst: "OP " + k + " " + wheel, amt: 60}]
+end
+# the settings of every preset here: no filter, exact pitch
+def sound(name, cat, group, tags, about, p)
+  return patch({name: name, cat: cat, group: group, tags: tags, about: about, patch: fill({filter: 0, slop: 0}, p)})
+end
+
+# ---------------------------------------------------------------- people
+# One word, cut short, pitched with the key as a sampler would, coarse: the shout of a thousand dance records, made here
+push(presets, sound("Yeah, short", "VOX", "Shouts", ["one-shot", "gritty"], "One person, one word, cut short and played at any pitch", {
+  bits: 12, rate: 1,
+  ops: [wild(SHOUT, {pos: 112, posZ: 30, cons: word(YEAH), sub: 100}, env(0, 1000, 0, 60)), OFF, OFF, OFF],
+  mod: [{src: 7, dst: "OP A TABLE Z", amt: 60}],
+}))
+push(presets, sound("Hey, gang", "VOX", "Shouts", ["one-shot"], "Twelve people, one word, none of them quite together", {
+  ops: [wild(SHOUT, {pos: 108, posZ: 24, cons: word(HEY), dens: 100, detune: 55, damp: 22}, env(0, 500, 100, 400)), OFF, OFF, OFF],
+  mod: [{src: 7, dst: "OP A DETUNE", amt: 50}],
+}))
+push(presets, sound("Go, gated", "VOX", "Shouts", ["one-shot", "gritty"], "Six people and a gate that shuts on them", {
+  bits: 12, rate: 1,
+  ops: [wild(SHOUT, {pos: 118, posZ: 34, cons: word(GO), dens: 45, detune: 35, sub: 60}, env(0, 170, 100, 5)), OFF, OFF, OFF],
+  mod: [{src: 7, dst: "OP A TABLE Y", amt: 40}],
+}))
+push(presets, sound("Woo, high", "VOX", "Shouts", ["one-shot"], "A small throat, a big noise", {
+  ops: [wild(SHOUT, {pos: 104, posY: 84, posZ: 10, cons: word(WOO), breath: 6}, env(0, 400, 100, 350)), OFF, OFF, OFF],
+  mod: hand("A", "TABLE Z"),
+}))
+push(presets, sound("Shouter, held", "VOX", "Shouts", ["held", "mpe"], "A voice from a murmur to a yell: slide is effort, pressure breaks it up", {
+  ops: [wild(SHOUT, {pos: 58, posZ: 8, cons: word(AH)}, env(4, 400, 100, 260)), OFF, OFF, OFF],
+  mod: hand("A", "TABLE X"),
+}))
+push(presets, sound("Old growler", "VOX", "Shouts", ["held", "mpe", "gritty"], "A big rough throat an octave under itself", {
+  ops: [wild(SHOUT, {pos: 92, posY: 26, posZ: 66, cons: word(OI), breath: 55}, env(2, 400, 100, 300)), OFF, OFF, OFF],
+  mod: hand("A", "TABLE Z"),
+}))
+push(presets, sound("Shouted stack", "VOX", "Shouts", ["one-shot"], "Men below, women above, the same word", {
+  ops: [wild(SHOUT, {pos: 110, posY: 44, posZ: 30, cons: word(HEY), dens: 50, detune: 40}, env(0, 400, 100, 300)),
+        wild(SHOUT, {pos: 104, posY: 78, posZ: 12, cons: word(HEY), dens: 50, detune: 45, ratio: 5, level: 70}, env(0, 400, 100, 300)), OFF, OFF],
+  mod: [{src: 7, dst: "OP B LEVEL", amt: 40}],
+}))
+push(presets, sound("Crowd, loose", "VOX", "Crowds", ["held", "wide"], "A stadium: everybody shouting what they like", {
+  ops: [wild(CROWD, {pos: 96, cons: 0, dens: 100, detune: 70, damp: 40}, env(200, 400, 100, 1200)), OFF, OFF, OFF],
+  mod: hand("A", "DENSITY"),
+}))
+push(presets, sound("Crowd, chanting", "VOX", "Crowds", ["held", "synced", "wide"], "One word on every beat, nearly together", {
+  ops: [wild(CROWD, {pos: 108, posZ: 22, cons: chant(HEY), dens: 60, detune: 50, damp: 30, snap: 90}, env(0, 400, 100, 500)), OFF, OFF, OFF],
+  mod: [{src: 7, dst: "OP A SNAP", amt: -80}],
+}))
+push(presets, sound("Piano, answered", "KEYS", "Impossible", ["played"], "A piano whose strings are a crowd: they take up the note and hold it when it has gone", {
+  ops: [{type: "STRUCK", wave: 17, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0, level: 92},
+        wild(ANSWER, {pos: 70, cons: word(AH), dens: 40, damp: 70, detune: 40, level: 84}, env(120, 400, 100, 2500)), OFF, OFF],
+  n9Mat: [[0, 1, 4, 100]],
+  mod: [{src: 7, dst: "OP B LEVEL", amt: 40}],
+}))
+push(presets, sound("Kick shouts", "VOX", "Impossible", ["one-shot", "gritty"], "The kick drum is the lungs", {
+  algo: 2,
+  ops: [{type: "DRUM", wave: 0, vel: 40, pos: 64, level: 100, env: env(0, 500, 0, 100)},
+        wild(SHOUT, {pos: 86, posY: 40, posZ: 40, cons: word(HUH)}, env(0, 900, 0, 120)), OFF, OFF],
+  mod: [{src: 7, dst: "OP A LEVEL", amt: 60}],
+}))
+
+# ---------------------------------------------------------------- birds, and what a bird's throat can be made to do
+push(presets, sound("Small bird", "LEAD", "Birds", ["mpe"], "One key is one syllable, whistled: slide is breath, pressure widens the sweep", {
+  ops: [wild(SYRINX, {pos: 84, posY: 64, posZ: 40, cons: phrase(0), damp: 14, dens: 60, snap: 12}, env(2, 200, 100, 60)), OFF, OFF, OFF],
+  mod: hand("A", "SUB"),
+}))
+push(presets, sound("Night song", "FX", "Birds", ["held"], "Hold a key and it sings: flourishes round the note, never twice the same", {
+  ops: [wild(SYRINX, {pos: 80, posY: 40, posZ: 58, cons: phrase(6), damp: 20, dens: 56, sub: 30, snap: 18}, env(2, 200, 100, 120)), OFF, OFF, OFF],
+  mod: hand("A", "DENSITY"),
+}))
+push(presets, sound("Thrush in threes", "FX", "Birds", ["held"], "A motif said three times, then another", {
+  ops: [wild(SYRINX, {pos: 84, posY: 70, posZ: 48, cons: phrase(7), damp: 26, dens: 50, sub: 55, snap: 20}, env(2, 200, 100, 120)), OFF, OFF, OFF],
+  mod: hand("A", "SUB"),
+}))
+push(presets, sound("Slow sine bird", "FX", "Birds", ["held", "moving"], "A bird played by an LFO: the sweep and the speed drift against each other", {
+  ops: [wild(SYRINX, {pos: 74, posY: 30, posZ: 40, cons: phrase(1), damp: 18, dens: 40, snap: 10}, env(4, 200, 100, 200)), OFF, OFF, OFF],
+  lfo: [{shape: 0, rate: 24}, {shape: 7, rate: 20}],
+  mod: [{src: 2, dst: "OP A DENSITY", amt: 35}, {src: 3, dst: "OP A TABLE Z", amt: 40}, {src: 7, dst: "OP A TABLE X", amt: 40}, {src: SLIDE, dst: "OP A TABLE X", amt: 50}],
+}))
+push(presets, sound("Two in one throat", "LEAD", "Birds", ["mpe"], "Both halves sing: an interval, and the notes between them", {
+  ops: [wild(SYRINX, {pos: 100, posY: 32, posZ: 6, cons: phrase(0), damp: 45, dens: 30, sub: 72, snap: 40}, env(8, 200, 100, 120)), OFF, OFF, OFF],
+  mod: hand("A", "SUB"),
+}))
+push(presets, sound("Crane call", "BRASS", "Birds", ["mpe"], "A windpipe as long as a trombone, a harsh string of pulses down it", {
+  ops: [wild(SYRINX, {pos: 112, posY: 70, posZ: 16, cons: phrase(5), damp: 100, dens: 42, snap: 88, breath: 22}, env(3, 200, 100, 120)), OFF, OFF, OFF],
+  mod: hand("A", "DENSITY"),
+}))
+push(presets, sound("Whale", "PAD", "Birds", ["held", "slow", "mpe"], "The same throat, enormous and slow", {
+  ops: [wild(SYRINX, {pos: 92, posY: 66, posZ: 40, cons: phrase(3), damp: 100, dens: 0, sub: 24, snap: 46, ratio: 2}, env(300, 400, 100, 1500)), OFF, OFF, OFF],
+  mod: hand("A", "TABLE Z"),
+}))
+push(presets, sound("Bird on a cello", "STRINGS", "Impossible", ["held"], "A bird blows a string as long as a cello's, and the string pushes back", {
+  ops: [wild(SYRINX, {pos: 96, posY: 60, posZ: 34, cons: phrase(4), damp: 40, dens: 40, snap: 60, level: 34}, env(20, 200, 100, 200)),
+        wild(BODY, {pos: 70, posY: 6, posZ: 64, cons: 62, damp: 34}, env(0, 200, 100, 1500)), OFF, OFF],
+  n9Mat: [[0, 1, 4, 100], [1, 0, 1, 14]],
+  mod: hand("A", "DENSITY"),
+}))
+
+# ---------------------------------------------------------------- machines: they turn with the song and hum in its key
+push(presets, sound("Gear train", "BASS", "Machines", ["held", "synced"], "Teeth in mesh on the note, the shaft on the beat", {
+  ops: [wild(GEARS, {pos: 84, posY: 70, posZ: 46, dens: 58, damp: 40, cons: 30, snap: 24, sub: 0}, env(4, 300, 100, 200)), OFF, OFF, OFF],
+  mod: hand("A", "TABLE X"),
+}))
+push(presets, sound("Motor, spinning up", "FX", "Machines", ["held", "riser", "synced"], "It climbs to the note, and runs down when you let go", {
+  ops: [wild(GEARS, {pos: 100, posY: 60, posZ: 30, dens: 66, damp: 40, cons: 40, snap: 40, sub: 80}, env(4, 300, 100, 3000)), OFF, OFF, OFF],
+  mod: hand("A", "SNAP"),
+}))
+push(presets, sound("Press line", "FX", "Machines", ["held", "synced", "rhythm"], "A stamping press on the beat: valve, ram, the ringing rail", {
+  ops: [wild(PRESS, {pos: 104, posY: 40, posZ: 50, dens: 16, damp: 44, breath: 40}, env(0, 300, 100, 500)), OFF, OFF, OFF],
+  mod: hand("A", "TABLE Y"),
+}))
+push(presets, sound("Press hit", "PLUCK", "Machines", ["one-shot"], "One stroke of the press, tuned: a rail, a bar or a plate", {
+  ops: [wild(PRESS, {pos: 108, posY: 16, posZ: 20, dens: 0, damp: 62, breath: 12}, env(0, 900, 0, 300)), OFF, OFF, OFF],
+  mod: hand("A", "TABLE Y"),
+}))
+push(presets, sound("Steam engine", "FX", "Machines", ["held", "synced", "rhythm"], "Four beats a turn out of the chimney", {
+  ops: [wild(STEAM, {pos: 100, posY: 60, posZ: 0, dens: 42, breath: 40}, env(10, 300, 100, 600)), OFF, OFF, OFF],
+  mod: hand("A", "DENSITY"),
+}))
+push(presets, sound("Steam whistle", "BRASS", "Machines", ["held", "mpe"], "Three bells on one blast, on the key", {
+  ops: [wild(STEAM, {pos: 6, posY: 60, posZ: 118, dens: 0, cons: 70, breath: 26}, env(40, 300, 100, 500)), OFF, OFF, OFF],
+  mod: [{src: 7, dst: "OP A CONSONANTS", amt: -70}, {src: SLIDE, dst: "OP A BREATH", amt: 60}],
+}))
+push(presets, sound("Brake squeal", "LEAD", "Machines", ["held", "mpe", "gritty"], "A disc sings when it is pressed: slide changes its note, pressure warps it", {
+  ops: [wild(BRAKE, {pos: 92, posY: 24, posZ: 24, dens: 60, snap: 26, cons: 0}, env(30, 300, 100, 150)), OFF, OFF, OFF],
+  mod: [{src: 7, dst: "OP A TABLE Y", amt: 60}, {src: SLIDE, dst: "OP A TABLE Y", amt: 70}, {src: PRESSURE, dst: "OP A TABLE Z", amt: 80}],
+}))
+push(presets, sound("Train stops", "FX", "Machines", ["held", "faller"], "The squeal grows as the wheel slows, then groans, then nothing", {
+  ops: [wild(BRAKE, {pos: 108, posY: 40, posZ: 50, dens: 74, snap: 40, cons: 60, sub: 45}, env(10, 300, 100, 300)), OFF, OFF, OFF],
+  mod: hand("A", "CONSONANTS"),
+}))
+push(presets, sound("Press in a throat", "VOX", "Impossible", ["held", "synced", "rhythm"], "A stamping press for lungs, a mouth to say it with", {
+  algo: 2,
+  ops: [wild(PRESS, {pos: 110, posY: 60, posZ: 40, dens: 31, damp: 40, breath: 60, level: 100}, env(0, 300, 100, 200)),
+        wild(SHOUT, {pos: 54, posY: 34, posZ: 44, cons: word(AH), dens: 12}, env(2, 300, 100, 300)), OFF, OFF],
+  mod: hand("B", "TABLE Y"),
+}))
+
+# ---------------------------------------------------------------- swarms, ice, radio, stones and bodies that melt
+push(presets, sound("Swarm", "PAD", "Swarms", ["held", "moving", "wide", "mpe"], "Sixteen wings on one note, going round you", {
+  ops: [wild(SWARM, {pos: 70, posY: 74, posZ: 60, dens: 100, detune: 34, snap: 20, cons: 0}, env(300, 400, 100, 900)), OFF, OFF, OFF],
+  mod: hand("A", "SNAP"),
+}))
+push(presets, sound("Crickets that agree", "FX", "Swarms", ["held", "rhythm", "wide"], "Each with its own time, until the wheel makes them listen", {
+  ops: [wild(SWARM, {pos: 12, posY: 100, posZ: 34, dens: 70, detune: 20, snap: 10, cons: 60}, env(100, 400, 100, 500)), OFF, OFF, OFF],
+  mod: hand("A", "SNAP"),
+}))
+push(presets, sound("Lake ice", "FX", "Ice and radio", ["one-shot"], "A crack a long way off: the high notes come first, then the lake's own", {
+  ops: [wild(ICE, {pos: 100, posY: 62, posZ: 60, damp: 70, breath: 14}, env(0, 400, 100, 2500)), OFF, OFF, OFF],
+  mod: hand("A", "TABLE Y"),
+}))
+push(presets, sound("Laser of ice", "PLUCK", "Ice and radio", ["one-shot"], "The same crack nearer: a drop from nowhere on to the key", {
+  ops: [wild(ICE, {pos: 100, posY: 22, posZ: 0, damp: 40, breath: 0}, env(0, 400, 100, 500)), OFF, OFF, OFF],
+  mod: hand("A", "TABLE Y"),
+}))
+push(presets, sound("Radio whistlers", "FX", "Ice and radio", ["held", "faller", "slow"], "Lightning heard from the other end of the Earth, again and again", {
+  ops: [wild(WHISTLER, {pos: 100, posY: 70, posZ: 84, damp: 70, breath: 24}, env(0, 400, 100, 2500)), OFF, OFF, OFF],
+  mod: hand("A", "BREATH"),
+}))
+push(presets, sound("Rail, scraped", "STRINGS", "Scraped", ["held", "mpe", "gritty"], "A point drawn along a ridged rail, the ridges passing at the key", {
+  ops: [wild(SCRAPE, {pos: 88, posY: 104, posZ: 14, dens: 50, damp: 62, snap: 0}, env(20, 300, 100, 600)), OFF, OFF, OFF],
+  mod: hand("A", "TABLE Z"),
+}))
+push(presets, sound("Stone, rolling", "FX", "Scraped", ["held"], "A ball over broken ground", {
+  ops: [wild(SCRAPE, {pos: 100, posY: 30, posZ: 110, dens: 22, damp: 22, snap: 90}, env(60, 300, 100, 500)), OFF, OFF, OFF],
+  mod: hand("A", "DENSITY"),
+}))
+push(presets, sound("Drum into bell", "BELL", "Melting", ["played"], "Struck as a drumhead, it is a bell before it has stopped ringing", {
+  ops: [wild(BODY, {pos: 84, posY: 64, posZ: 64, cons: 74, damp: 62, snap: 62}, env(0, 400, 100, 2000)), OFF, OFF, OFF],
+  mod: hand("A", "SNAP"),
+}))
+push(presets, sound("String into plate", "PLUCK", "Melting", ["played", "mpe"], "Slide turns the string to metal under your finger", {
+  filter: 1, cut: 118, fenv: 20,
+  ops: [wild(BODY, {pos: 76, posY: 0, posZ: 64, cons: 56, damp: 50, snap: 0}, env(0, 400, 100, 1200)), OFF, OFF, OFF],
+  mod: [{src: SLIDE, dst: "OP A TABLE Y", amt: 90}, {src: 7, dst: "OP A TABLE Y", amt: 90}, {src: PRESSURE, dst: "OP A TABLE Z", amt: 40}],
+}))
+push(presets, sound("Choir in a bell", "BELL", "Impossible", ["held"], "People shouting into a bell, and only the bell is heard", {
+  algo: 2,
+  ops: [wild(SHOUT, {pos: 100, posZ: 30, cons: word(YEAH), dens: 40, detune: 50, level: 100}, env(0, 400, 100, 300)),
+        wild(BODY, {pos: 90, posY: 127, posZ: 64, cons: 80, damp: 60}, env(0, 400, 100, 2500)), OFF, OFF],
+  mod: hand("B", "TABLE Y"),
+}))
