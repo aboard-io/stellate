@@ -328,7 +328,7 @@
           const ends = /^\s*end\s*(#.*)?$/.test(lines[n]);
           if (BLOCKS[raw.word].nests) { // (a block whose body is SPL itself, an EFFECT's: its own IF, REPEAT, FOR, WHILE and DEF end inside it)
             if (ends && raw.depth > 0) { --raw.depth; raw.lines.push({ line: n + 1, text: lines[n] }); continue; }
-            if (/^\s*(if|repeat|for|while|def)\b/.test(lines[n])) ++raw.depth;
+            if (/^\s*(?:(?:if|repeat|for|while|def)\b|oversample\s+\S*\d)/.test(lines[n])) ++raw.depth;
           }
           if (!ends) { raw.lines.push({ line: n + 1, text: lines[n] }); continue; }
           const r = raw; raw = null; let made;
@@ -1061,7 +1061,7 @@
         stack.push({ kind: w, outer: s });
         s.parameters[name] = t.slice(2).filter(x => x.t === 'id').map(x => x.v);
         s = { ...s, local: true, bindings:new Map(), knobs: [], names: s.parameters[name].slice() };
-      } else if (w === 'if' || w === 'repeat' || w === 'for' || w === 'while') {
+      } else if (w === 'if' || w === 'repeat' || w === 'for' || w === 'while' || (s.block === 'effect' && w === 'oversample' && t[1]?.t === 'num')) {
         stack.push({ kind: w, outer: s });
         s = { ...s, names: s.names.slice(), bindings:new Map(s.bindings) };
         if (w === 'for' && name) {
@@ -1096,7 +1096,7 @@
   function nextIndent(line) {
     const pad = /^\s*/.exec(line)?.[0] || '';
     const word = /^\s*([a-z]+)\b/.exec(line)?.[1] || '';
-    return pad + (BLOCKS[word] || /^(repeat|if|else|for|while|def)$/.test(word) ? '  ' : '');
+    return pad + (BLOCKS[word] || /^(repeat|if|else|for|while|def|oversample)$/.test(word) ? '  ' : '');
   }
 
   // Suggest only an unambiguous single insertion, deletion, substitution or

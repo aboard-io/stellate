@@ -208,26 +208,29 @@
 
   // ---- (spec 69) the delay a program declares, its own on purpose (a look-ahead's line), as mc::Prog::late: "late" ms
   // fixed, or { k, lo, hi }: lo..hi ms along knob k (0: P1 .. 15: P16). Read as the engine's fromJson reads it
-  const LATE_MS = 50;
+  // (74.1) { samples }, alone or with those: a delay the same in samples at every rate (the half-bands round a faster part)
+  const LATE_MS = 50, LATE_SAMPLES = 256;
   /** @type {(x: any, d: number) => number} */
   const jnum = (x, d) => typeof x === 'number' ? x : typeof x === 'boolean' ? +x : d;
-  /** @type {(p: any) => { k: number, lo: number, hi: number, bad: boolean }} */
+  /** @type {(p: any) => { k: number, lo: number, hi: number, bad: boolean, samples: number }} */
   const lateOf = p => {
     const l = p && p.late;
-    if (l == null) return { k: -1, lo: 0, hi: 0, bad: false };
-    if (typeof l === 'number' || typeof l === 'boolean') return { k: -1, lo: +l, hi: +l, bad: false };
-    if (typeof l !== 'object' || Array.isArray(l)) return { k: -1, lo: 0, hi: 0, bad: true };
+    if (l == null) return { k: -1, lo: 0, hi: 0, bad: false, samples: 0 };
+    if (typeof l === 'number' || typeof l === 'boolean') return { k: -1, lo: +l, hi: +l, bad: false, samples: 0 };
+    if (typeof l !== 'object' || Array.isArray(l)) return { k: -1, lo: 0, hi: 0, bad: true, samples: 0 };
+    const n = l.samples === undefined ? 0 : jnum(l.samples, -1), samples = Number.isInteger(n) && n >= 0 && n <= LATE_SAMPLES ? n : -1;
+    if (l.samples !== undefined && l.k === undefined) return { k: -1, lo: 0, hi: 0, bad: false, samples };
     const k = jnum(l.k, -2);
-    return { k: k >= 0 && k < NKNOB && k === Math.floor(k) ? k : -2, lo: jnum(l.lo, -1), hi: jnum(l.hi, -1), bad: false };
+    return { k: k >= 0 && k < NKNOB && k === Math.floor(k) ? k : -2, lo: jnum(l.lo, -1), hi: jnum(l.hi, -1), bad: false, samples };
   };
   /** the samples a verified program declares it delays the track at rate sr with the slot's knobs (0..100; 50 those not given), as mc::lateSamples
    * @type {(p: any, knobs: number[] | null, sr: number) => number} */
   const lateSamples = (p, knobs, sr) => {
     const L = lateOf(p);
-    if (L.k < 0 && !(L.lo > 0)) return 0;
+    if (L.k < 0 && !(L.lo > 0)) return Math.max(0, L.samples);
     const u = L.k >= 0 && knobs ? Math.fround(Math.min(100, Math.max(0, Math.fround(knobs[L.k] == null ? 50 : +knobs[L.k] || 0))) / 100) : 0;
     const ms = L.k >= 0 ? u * (L.hi - L.lo) + L.lo : L.lo;
-    return Math.max(0, Math.floor(ms * 0.001 * sr + 0.5));
+    return Math.max(0, Math.floor(ms * 0.001 * sr + 0.5)) + Math.max(0, L.samples);
   };
 
   /** a program checked and priced, as the engine checks it: { ok, cost, error } */
@@ -260,7 +263,8 @@
     if (points > TAB_POINTS) return fail('TOO MUCH TABLE MEMORY');
     const FR = window.S88MicroFrame, frames = p.frames || [];
     if ((frames.length || (p.irs || []).length) && FR) { const e = FR.verifyFrames(p); if (e) return fail(e); } // (49.6: its spectra and impulses)
-    { const L = lateOf(p); if (L.bad || L.k < -1 || L.k >= (v >= 4 ? NKNOB : 4) || !Number.isFinite(L.lo) || !Number.isFinite(L.hi) || L.lo < 0 || L.hi < 0 || L.lo > LATE_MS || L.hi > LATE_MS) return fail('A LATENCY OF 0 TO 50 MS ON A KNOB'); } // (spec 69)
+    { const L = lateOf(p); if (L.bad || L.k < -1 || L.k >= (v >= 4 ? NKNOB : 4) || !Number.isFinite(L.lo) || !Number.isFinite(L.hi) || L.lo < 0 || L.hi < 0 || L.lo > LATE_MS || L.hi > LATE_MS) return fail('A LATENCY OF 0 TO 50 MS ON A KNOB'); // (spec 69)
+      if (L.samples < 0) return fail('A LATENCY OF 0 TO ' + LATE_SAMPLES + ' SAMPLES'); } // (74.1)
     /** @type {[string, number, number, number, number, number][]} */
     const named = code.map(c => [OPS[typeof c[0] === 'string' ? IDX[c[0]] : c[0]] ? OPS[typeof c[0] === 'string' ? IDX[c[0]] : c[0]][0] : '', c[1] || 0, c[2] || 0, c[3] || 0, c[4] == null ? 0 : c[4], c[5] ? 1 : 0]);
     let block = 0, scalar = 0, rate = -1; // (rate: between BUP and BDOWN its rate, each block instruction priced by it; -1 outside)
@@ -316,13 +320,15 @@
       if (nm === 'BSVF' && ((iq >> 8) & 7) > 4) return fail(at + 'A CONSTANT OUT OF RANGE');
       if (nm === 'TREAD' && ((iq & 3) >= tables.length || (iq >> 4) > 2)) return fail(at + ((iq >> 4) > 2 ? 'A CONSTANT OUT OF RANGE' : 'A TABLE IT DID NOT ASK FOR'));
       if (nm === 'BUP') {
-        if (inside) return fail(at + 'AN UP INSIDE AN UP');
+        // (74.1: UPs side by side at one rate, a signal each; the instructions they are for come after the last)
+        if (inside && !(named[i - 1][0] === 'BUP' && iq === rate)) return fail(at + 'AN UP INSIDE AN UP');
         if (iq > 0 && v < 4) return fail(at + 'A RATE OF A LATER MICROCODE');
         rate = iq; block += ratePrice(iq); continue;
       }
       if (nm === 'BDOWN') {
-        if (!inside) return fail(at + 'A DOWN WITHOUT AN UP');
-        if (iq !== rate) return fail(at + 'A DOWN AT ANOTHER RATE THAN ITS UP');
+        const beside = !inside && i > 0 && named[i - 1][0] === 'BDOWN'; // (74.1: DOWNs side by side)
+        if (!inside && !beside) return fail(at + 'A DOWN WITHOUT AN UP');
+        if (iq !== (beside ? named[i - 1][4] | 0 : rate)) return fail(at + 'A DOWN AT ANOTHER RATE THAN ITS UP');
         rate = -1; block += ratePrice(iq); continue;
       }
       if (inside && (nm === 'DTAP' || nm === 'DCUBIC' || nm === 'DWRITE' || nm === 'DLOOP' || nm === 'BCOMB')) return fail(at + 'A LINE BETWEEN UP AND DOWN');

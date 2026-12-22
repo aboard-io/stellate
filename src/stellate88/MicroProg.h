@@ -179,7 +179,8 @@ struct Prog {
     int latency = 0;            // verify's: the samples it delays the track (an IFFT's frame); CONV adds none
     // (spec 69) the delay it declares, its own on purpose (a look-ahead's line): LATE_MS fixed (k -1: lo), or lo..hi ms
     // along knob k (0: P1 .. 15: P16) as it turns. JSON "late": ms, or { k, lo, hi }. Read by lateSamples, at the rate
-    struct Late { int k = -1; double lo = 0, hi = 0; bool bad = false; };
+    // (74.1) samples: a delay the same in samples at every rate (the half-bands round a faster part), added to it
+    struct Late { int k = -1; double lo = 0, hi = 0; bool bad = false; int samples = 0; };
     Late late;
     // verify's
     bool ok = false;
@@ -221,11 +222,13 @@ void blockAccess(const Ins& in, int* rd, int& nr, int* wr, int& nw);
 // frames and its declared delay (late), the knob read as the machine reads it, rounded as the machine would round it
 // (((K x (hi - lo)) + lo) x 0.001 x SR + 0.5, floored)
 constexpr double LATE_MS = 50;   // the most a program may declare
+constexpr int LATE_SAMPLES = 256;
 inline int lateSamples(const Prog& p, const float* knobs, double sr) {
-    if (!p.ok || (p.late.k < 0 && p.late.lo <= 0)) return 0;
+    if (!p.ok) return 0;
+    if (p.late.k < 0 && p.late.lo <= 0) return p.late.samples;
     const double u = p.late.k >= 0 && knobs ? double(std::clamp(knobs[p.late.k], 0.f, 100.f) / 100) : 0;
     const double ms = p.late.k >= 0 ? u * (p.late.hi - p.late.lo) + p.late.lo : p.late.lo;
-    return std::max(0, int(std::floor(ms * 0.001 * sr + 0.5)));
+    return std::max(0, int(std::floor(ms * 0.001 * sr + 0.5))) + p.late.samples;
 }
 
 // read a program from its JSON ({ mc, name, lines, init, natives, late, code: [[op, d, a, b, imm, f], ...] }) and verify it

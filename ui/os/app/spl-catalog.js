@@ -661,6 +661,7 @@ window.S88App.splFiles = {
     "drive",
     "duck",
     "echo",
+    "eight-strings",
     "ensemble",
     "ensemble-c",
     "exciter",
@@ -1487,6 +1488,7 @@ window.S88App.splPaths = {
   "effects/patch-spectral-freeze": "effects/spectral/patch-spectral-freeze",
   "effects/patch-spectral-morph": "effects/spectral/patch-spectral-morph",
   "effects/patch-whisper-robot": "effects/spectral/patch-whisper-robot",
+  "effects/eight-strings": "effects/string/eight-strings",
   "effects/plucked-string": "effects/string/plucked-string",
   "effects/stiff-string": "effects/string/stiff-string",
   "effects/string": "effects/string/string",
@@ -2189,6 +2191,11 @@ window.S88App.splMetadata = {
     "title": "Whisper/Robot patch",
     "icon": "link",
     "about": "Turn Whisper up. Listen for the pitched robot voice turning into breath."
+  },
+  "effects/eight-strings": {
+    "title": "Eight Strings",
+    "icon": "fx:RESONATOR",
+    "about": "Play a drum or a short chord through it. Turn Detune up until the eight strings shimmer, then add Drive."
   },
   "effects/plucked-string": {
     "title": "Plucked string",

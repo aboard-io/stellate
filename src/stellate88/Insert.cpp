@@ -168,7 +168,7 @@ bool insertCanLate(const InsertSlot& s, const Song& song, double sr) {
     if (insertLatency(s, song, sr) > 0) return true;
     if (s.type != INS_USER || s.prog < 0 || s.prog >= int(song.micro.size())) return false;
     const mc::Prog& p = song.micro[size_t(s.prog)];
-    return p.ok && (p.late.k >= 0 || p.late.lo > 0); // (a knob turned from none later: the lines there already)
+    return p.ok && (p.late.k >= 0 || p.late.lo > 0 || p.late.samples > 0); // (a knob turned from none later: the lines there already)
 }
 
 void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx, const float* key) {

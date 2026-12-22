@@ -65,13 +65,14 @@
     {
       "name": "THE NODE, THE KNOBS, THE MICROCODE",
       "where": "the right",
-      "text": "Open an effect with the pencil in Mix. ON shows the insert you picked. Choose another copy to adjust its knobs or bypass it. For shared SPL effects, choose This insert or All. For a pad or group, play the song and try Solo. Below the controls, follow the instructions the DSP runs and check how much time they take. HIDE folds them away. MICROCODE brings them back.",
+      "text": "Open an effect with the pencil in Mix. ON shows the insert you picked. Choose another copy to adjust its knobs or bypass it. For shared SPL effects, choose This insert or All. For a pad or group, play the song and try Solo. Below the controls, follow the instructions the DSP runs and check how much time they take. HIDE folds them away. MICROCODE brings them back. PATH, over the SPL, draws the way the sound goes: click a box to find its line.",
       "cmds": [
         "design.param",
         "design.knob",
         "design.setting",
         "design.edit",
-        "design.code"
+        "design.code",
+        "design.path"
       ]
     },
     {

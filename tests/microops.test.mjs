@@ -42,8 +42,18 @@ const db = x => 20 * Math.log10(x + 1e-12);
 // ---------------------------------------------------------------- the verifier
 {
   const v = (p, why) => { const r = MC.verify(p), e = call('microRun', p, [0.5], [0.5], [0, 0, 0, 0], SR); return !r.ok && why.test(r.error) && e && e[0][0] === 0; };
-  check(v(P([['BUP', 2, 0, 8]]), /UP WITHOUT A DOWN/) && v(P([['BDOWN', 2, 0, 8]]), /DOWN WITHOUT/) && v(P([['BUP', 2, 0, 8], ['BUP', 3, 0, 20], ['BDOWN', 2, 2, 40]]), /UP INSIDE/),
+  check(v(P([['BUP', 2, 0, 8]]), /UP WITHOUT A DOWN/) && v(P([['BDOWN', 2, 0, 8]]), /DOWN WITHOUT/) && v(P([['BUP', 2, 0, 8], ['BABS', 2, 2], ['BUP', 3, 0, 20], ['BDOWN', 2, 2, 40]]), /UP INSIDE/)
+    && v(P([['BUP', 2, 0, 8], ['BUP', 3, 0, 20, 1], ['BDOWN', 2, 2, 40]]), /UP INSIDE/) && v(P([['BUP', 2, 0, 8], ['BDOWN', 2, 2, 40], ['BDOWN', 3, 2, 60, 1]]), /ANOTHER RATE/),
     'BUP and BDOWN come in pairs, not nested (the core and the engine refuse the rest alike)');
+  // (74.1) UPs side by side, and DOWNs: two signals into one faster part and two out, each as if it went alone
+  for (const r of [0, 1, 2]) {
+    const both = P([['BUP', 2, 0, 8, r], ['BUP', 3, 1, 20, r], ['BMUL', 4, 2, 3], ['BADD', 5, 2, 3], ['BDOWN', 0, 4, 32, r], ['BDOWN', 1, 5, 45, r]]);
+    const x = Array.from({ length: 300 }, (_, i) => Math.fround(Math.sin(i * 0.9))), y = Array.from({ length: 300 }, (_, i) => Math.fround(Math.cos(i * 0.31)));
+    const js = MC.machine(both, SR).run(x, y, []), e = call('microRun', both, x, y, [], SR);
+    const sum = MC.machine(P([['BADD', 2, 0, 1], ['BUP', 2, 2, 8, r], ['BDOWN', 1, 2, 45, r]]), SR).run(x, y, []);
+    check(js.L.every((s, i) => s === Math.fround(e[0][i]) && js.R[i] === Math.fround(e[1][i])) && js.R.every((s, i) => Math.abs(s - sum.R[i]) < 1e-6),
+      'two signals share a faster part at X' + (2 << r) + ', the core and the engine to the bit');
+  }
   check(v(P([['BUP', 2, 0, 8], ['DTAP', 2, 2, 0], ['BDOWN', 2, 2, 40]], {}, { lines: [0.1] }), /LINE BETWEEN/) && v(P([['DLOOP', 2, 0, 8, 0]]), /LINE IT DID NOT/) && v(P([['TREAD', 2, 0, 1, 0]]), /TABLE IT DID NOT/),
     'no line between UP and DOWN; DLOOP and BCOMB want a line asked for, TREAD a table');
   check(v(P([['TREAD', 2, 0, 1, 0]], {}, { tables: [[1]] }), /TABLE'S SIZE/) && v(P([], {}, { tables: [{ frames: 3, data: [1, 2, 3, 4] }] }), /TABLE'S SIZE/) && v(P([], {}, { tables: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]] }), /TOO MANY TABLES/),

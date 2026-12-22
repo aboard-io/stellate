@@ -19,6 +19,8 @@
 // sixteenths), trackNote, trackGate and trackVelocity read the transport and track.
 // tap(LINE, SECONDS) is the line that far back (between samples, the two either side), write(LINE,
 // X) puts this sample's into it, once a sample. A fixed list can map a choice knob to numbers.
+// oversample 2, 4 or 8 ... end runs its lines that many times a sample (74.1). A state or a line at the start of a DEF, a
+// REPEAT or an oversample block is its own: one for each call, each pass (74.2: copies in a line).
 // Knobs, sr and bpm are evaluated once per chunk. The sample loop handles audio and feedback.
 // SPL runs the block (S88Spl.block) as a call of the `effects` library (ui/spl/libraries/effects.spl): design.program puts the
 // program in the song's designs, the block as written kept on it (its SPL view). reference() writes the same block as a
@@ -49,6 +51,13 @@
     ...Object.fromEntries([...gatedFilters.keys()].map(name=>[name,['gate','signal','frequency','Q']])),
     ...Object.fromEntries([...filters.keys()].map(name=>[name,['frequency','Q']]))};
   const chipOps = Object.keys(signatures);
+  // What keeps a memory of its own and can be used in a function or a repeat, each place with its own (74.2)
+  const owning = new Set(['lag','follow','peakHold','sampleHold','noise','delaySamples','feedbackDelay','phaseHz','phaseFrom','phaseStep',
+    ...filters.keys(),...gatedFilters.keys(),...sweeps]);
+  // What runs at the song's rate only: the lines, the clocks, the block's own ramps (74.1)
+  const songRate = new Set(['tap','tapSamples','cubicTap','blockTap','write','delaySamples','feedbackDelay','beatPhase','songPhase',
+    'beatCycle','blockPhase','tickHz','syncPhase','blockPhaseHz','noiseBlock','noiseHz','glide','slideKnob']);
+  const OPENS = /^\s*(?:(?:if|repeat|for|while|def)\b|oversample\s+\S*\d)/, ENDS = /^\s*end\s*(?:#.*)?$/;
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
   const writable=Array.from({length:MC.NK},(_,i)=>i).filter(i=>!MC.isInput(i));
 
@@ -263,25 +272,157 @@
     if (code.length<=body.length+2) return {code,source};
   }
 
+  // ---------------------------------------------------------------- parts at a higher rate (74.1)
+  const VBUF = 1000; // (a block register's number until it is given a real one)
+  /** @typedef {{s:any,rate:number,line:number,body:(string|number)[][],lines:number[],head:(string|number)[][],headLines:number[],own:Set<number>,
+   *   ins:Map<number,{src:number,buf:number,line:number,v:{r:number,ch:boolean,b?:boolean}}>,outs:{buf:number,r:number,line:number}[],
+   *   moved:{r:number,value:any,assigned:number|undefined}[],sr?:any,isr?:any,names?:{n:string,b:boolean,still:boolean}[],set?:string[],back?:{n:string,b:boolean}[]}} FastPart */
+  /** the samples a trip up and down delays low frequencies: each half-band's two paths and the half sample between them */
+  const tripSamples = (/** @type {number} */ rate) => {
+    const once=MC.halfBand.reduce((/** @type {number} */ a,/** @type {number} */ c)=>a+(1-c)/(1+c),0.5);
+    return once*(2-2/rate);
+  };
+  /** the highest rate a program reaches, as a shift: its chunks are that much shorter @param {any[]} list @param {Map<number,number>} fast @returns {number} */
+  function fastest(list,fast) {
+    let most=0;
+    for (const s of list) {
+      if (s.k==='repeat') most=Math.max(most,Math.log2(fast.get(s.line)||1),fastest(s.body,fast));
+      const rate=s.k==='expr' && s.e.k==='call' && shapers.includes(s.e.f) && s.e.args[2]?.v;
+      if ([2,4,8].includes(rate)) most=Math.max(most,Math.log2(rate));
+    }
+    return most;
+  }
+  /** every name some lines read or set @param {any} x @param {Set<string>} [names] */
+  function namesIn(x,names=new Set()) {
+    if (Array.isArray(x)) for (const y of x) namesIn(y,names);
+    else if (x && typeof x==='object') {
+      if ((x.k==='var' || x.k==='set') && x.n) names.add(x.n);
+      for (const y of Object.values(x)) if (y && typeof y==='object') namesIn(y,names);
+    }
+    return names;
+  }
+  // A stretch of sample code that keeps no state, as whole blocks: the same sums on block registers, cheaper by the
+  // region's own price. Null if a step has no block form.
+  /** @param {(string|number)[][]} list @param {number[]} at @param {() => number} fresh @param {{r:number}[]} moved */
+  function wholeBlocks(list,at,fresh,moved) {
+    const made=new Set(list.filter(c=>operands.get(c[0])?.[1]==='W').map(c=>+c[1]));
+    if (list.some(c=>/^D/.test(String(c[0])) || (operands.get(c[0])?.[1]==='W' && +c[1]<MC.NK)) ||
+      list.some(c=>[2,3].some(j=>operands.get(c[0])?.[j]==='K' && moved.some(m=>m.r===c[j])))) return null;
+    /** @type {(string|number)[][]} */ const code=[]; /** @type {number[]} */ const lines=[];
+    /** @type {Map<number,number>} */ const slots=new Map(), scratch=new Map();
+    let line=0;
+    /** @param {(string|number)[]} ins @param {[number,number][]} [pack] */
+    const push=(ins,pack)=>{ code.push(Object.assign(ins,{pack})); lines.push(line); };
+    const read=(/** @type {number} */ id)=>{
+      const held=slots.get(id); if (held!=null) return held;
+      const buf=fresh(); push(['BK',buf,id,0]); if (!made.has(id)) slots.set(id,buf); return buf;
+    };
+    for (let i=0;i<list.length;i++) {
+      const c=list[i], op=String(c[0]), d=+c[1], a=+c[2], b=+c[3], rest=c.slice(4), next=list[i+1];
+      line=at[i];
+      if (op==='KLAST') { slots.set(d,a===4 || a===5 ? /** @type {number} */ (scratch.get(a)) : a); continue; }
+      if (op==='BK') {
+        if (d===4 || d===5 || d===7) scratch.set(d,read(a));
+        else if (made.has(a)) push(['BMOV',d,read(a),0]);
+        else push(['BK',d,a,0]);
+        continue;
+      }
+      const to=fresh();
+      if (op==='KMOV' && next?.[0]==='KSEL' && next[1]===d) {
+        const no=read(a), yes=read(+next[2]), on=read(+next[3]);
+        push(['BSEL',to,yes,no,0],[[on,1]]); slots.set(d,to); i++;
+        continue;
+      }
+      if (op==='BNOISE') { push([op,to,a,b,...rest]); scratch.set(d,to); continue; }
+      if (op==='BSVF' || op==='BSH' || op==='BQGATE') {
+        const x=scratch.get(a), k=+c[4];
+        if (x==null) return null;
+        /** @type {[number,number][]} */ const pack=[[/** @type {number} */ (scratch.get(k&15)),1]];
+        if (op==='BSVF') pack.push([/** @type {number} */ (scratch.get((k>>4)&15)),16]);
+        push([op,to,x,b,op==='BSVF' ? k&~255 : k&~15],pack); scratch.set(d,to);
+        continue;
+      }
+      if (/^B/.test(op)) {
+        const x=scratch.get(a); if (x==null || operands.get(op)?.[3]==='B') return null;
+        push([op,to,x,b,...rest]); scratch.set(d,to);
+        continue;
+      }
+      if (op==='KCMP') { push(['BCMP',to,read(a),read(b),...rest]); slots.set(d,to); continue; }
+      if (!['KMOV','KADD','KSUB','KMUL','KDIV','KMAX','KMIN','KFN','KFLOOR','KMULI','KADDI'].includes(op) || (op==='KFN' && +c[4]>=8)) return null;
+      const turns=op==='KMUL' || op==='KADD', fixedB=turns && !slots.has(b) && !made.has(b), fixedA=turns && !fixedB && !slots.has(a) && !made.has(a);
+      const x=read(fixedA?b:a);
+      if (fixedA || fixedB) push(['B'+op.slice(1)+'K',to,x,fixedA?a:b,...rest]);
+      else push(['B'+op.slice(1),to,x,operands.get(op)?.[3]==='K'?read(b):0,...rest]);
+      slots.set(d,to);
+    }
+    return {code,lines};
+  }
+  // Give every numbered buffer a block register. One read or written inside a SAMPLE region is held for all of it.
+  /** @param {(string|number)[][]} code @returns {boolean} whether they fit */
+  function placeBuffers(code) {
+    /** @type {[number,number][]} */ const span=code.map((_,i)=>[i,i]);
+    for (let i=0,start=-1;i<code.length;i++) {
+      if (code[i][0]==='SAMPLE') start=i;
+      if (code[i][0]==='END') { for (let j=start;j<=i;j++) span[j]=[start,i]; start=-1; }
+    }
+    /** @type {Map<number,[number,number][]>} */ const uses=new Map();
+    const see=(/** @type {number} */ buf,/** @type {number} */ i)=>{ const u=uses.get(buf); if (u) u.push(span[i]); else uses.set(buf,[span[i]]); };
+    code.forEach((c,i)=>{
+      const op=operands.get(c[0]), pack=/** @type {any} */ (c).pack;
+      for (let j=1;j<=3;j++) if (op?.[j]==='B') see(+c[j],i);
+      if (pack) for (const [buf] of pack) see(buf,i);
+      else if (op?.[4] && /^(BSVF|BSH|BQGATE|BSEL|BFOLD|DLOOP)$/.test(String(c[0])))
+        for (const buf of MC.blockAccess([MC.OPS.indexOf(op),+c[1],+c[2],+c[3],+c[4]]).rd) see(buf,i);
+    });
+    const whole=(/** @type {[number,number][]} */ u)=>/** @type {[number,number]} */ ([Math.min(...u.map(x=>x[0])),Math.max(...u.map(x=>x[1]))]);
+    /** @type {[number,number][][]} */ const busy=Array.from({length:MC.NBUF},(_,b)=>b<2 ? [[-1,code.length]] :
+      !uses.has(b) ? [] : b===4 || b===5 || b===7 ? /** @type {[number,number][]} */ (uses.get(b)) : [whole(/** @type {[number,number][]} */ (uses.get(b)))]);
+    /** @type {Map<number,number>} */ const real=new Map();
+    const waiting=[...uses].filter(([b])=>b>=VBUF).map(([b,u])=>({b,s:whole(u)})).sort((x,y)=>x.s[0]-y.s[0] || y.s[1]-x.s[1]);
+    for (const {b,s} of waiting) {
+      // (one that ends where another begins may share: an instruction reads each sample before it writes it)
+      const end=Math.max(s[1],s[0]+0.5);
+      const r=busy.findIndex(list=>list.every(([p,q])=>!(s[0]<Math.max(q,p+0.5) && p<end)));
+      if (r<0) return false;
+      busy[r].push(s); real.set(b,r);
+    }
+    for (const c of code) {
+      const op=operands.get(c[0]), pack=/** @type {any} */ (c).pack;
+      for (let j=1;j<=3;j++) if (op?.[j]==='B') c[j]=real.get(+c[j])??c[j];
+      if (pack) for (const [buf,times] of pack) c[4]=+c[4]+(real.get(buf)??buf)*times;
+      delete /** @type {any} */ (c).pack;
+    }
+    return true;
+  }
+
   // The effect compiler emits a straight-line chunk calculation followed
   // by at most one SAMPLE loop. A chunk result read inside the loop must be kept
   // for the next sample, even after its last textual use.
-  /** @param {(string|number)[][]} code @param {number[]} lines @param {number} loop
+  /** @param {(string|number)[][]} code @param {number[]} lines @param {number|[number,number][]} loop where SAMPLE is, or each region's SAMPLE and END
    * @param {number[]} free @param {number} at */
   function assignRegisters(code,lines,loop,free,at) {
     let peak=writable.length-free.length;
-    /** @type {Map<number,number>} */ const last=new Map(), slots=new Map();
+    /** @type {Map<number,number>} */ const last=new Map(), slots=new Map(), first=new Map();
+    const regions=typeof loop==='number' ? null : loop;
     code.forEach((ins,i)=>{
       const op=operands.get(ins[0]);
       for (let j=1;j<=3;j++) {
         const id=+ins[j];
         if (id<MC.NK || (op?.[j]!=='W' && op?.[j]!=='K')) continue;
+        if (regions || typeof loop!=='number') {
+          // (a value from before a region is read on every pass of it: kept to its END)
+          if (!first.has(id)) first.set(id,i);
+          const around=regions?.find(([s,e])=>i>s && i<e && /** @type {number} */ (first.get(id))<s);
+          last.set(id,Math.max(last.get(id)||0,around ? around[1] : i));
+          continue;
+        }
         const end=last.get(id);
         if (end!==Infinity) last.set(id,end!=null && end<loop && i>loop?Infinity:i);
       }
     });
     code.forEach((ins,i)=>{
       const op=operands.get(ins[0]);
+      if (regions && ins[0]==='END') for (const [id,end] of last) if (end===i && slots.has(id)) free.push(/** @type {number} */ (slots.get(id)));
       // Resolve both reads before recycling either operand. The same
       // temporary can occur twice, or be updated in place by KIFNEG or KSEL.
       const d=op?.[1]==='W'?+ins[1]:-1;
@@ -355,8 +496,8 @@
     for (let i=0;i<lines.length;i++) {
       const head=lines[i], match=/^\s*for\s+(\w+)\s+in\s+stereo\s*(?:#.*)?$/.exec(head.text);
       if (!match) {
-        if (/^\s*(if|repeat|for|while|def)\b/.test(head.text)) depth++;
-        if (/^\s*end\s*(?:#.*)?$/.test(head.text)) depth--;
+        if (OPENS.test(head.text)) depth++;
+        if (ENDS.test(head.text)) depth--;
         body.push(head);
         continue;
       }
@@ -366,9 +507,9 @@
         const row=lines[i], text=row.text.replace(/#.*/,'').trim();
         if (text==='end' && !depth) break;
         if (/^for\s+\w+\s+in\s+stereo\b/.test(text)) throw bad(row.line,'A stereo loop already covers both channels.');
-        if (/^(if|repeat|for|while|def)\b/.test(text)) depth++;
+        if (OPENS.test(text)) depth++;
         if (text==='end') depth--;
-        const state=/^state\s+(\w+)\s*=\s*(.+)$/i.exec(text);
+        const state=depth ? null : /^state\s+(\w+)\s*=\s*(.+)$/i.exec(text);
         if (state) {
           if (code.length) throw bad(row.line,'Declare channel state at the start of the stereo loop.');
           local.push({line:row.line,name:state[1],value:state[2]});
@@ -418,8 +559,41 @@
       return n;
     };
     /** @type {string[]} */ const body = []; // (the lines SPL parses: a header's blank, so a line is where it was)
+    /** @type {{what:string,code:boolean}[]} */ const open = []; // (the blocks a line is inside, and whether their code has begun)
+    /** @type {Map<number,number>} */ const fast = new Map(); // (74.1: each oversample's row and its rate)
+    /** @type {Map<number,string>} */ const lowered = new Map(); // (a row as SPL parses it, where that is not as written)
+    let copied=false; // (a call that keeps a memory, in a function or a repeat: each place with its own)
     for (const l of lines) {
       const t = l.text.replace(/#.*$/, '').trim();
+      if (open.length && t) {
+        const own=/^(state|line)\s+(\w+)\s*=\s*(.+)$/i.exec(t), inside=open[open.length-1];
+        if (own || /^(state|line)\s+\w+$/i.test(t)) {
+          const kind=t.split(/\s/)[0].toLowerCase();
+          if (!own) throw bad(l.line, 'Say where it starts, like '+(kind==='state'?'state y = 0.':'line echo = 0.5 for half a second.'));
+          if (inside.what==='if' || inside.what==='for' || inside.what==='while' || inside.code)
+            throw bad(l.line, 'Declare a '+kind+' at the start of a function, a repeat or an oversample block, before its other lines.');
+          if (kind==='line' && open.some(o=>o.what==='oversample')) throw bad(l.line,'Keep delay lines outside the faster block.');
+          if (SP.KEYWORDS.includes(own[2]) || SP.FUNCS.includes(own[2]) || READS[own[2]]!=null || IO.includes(own[2]) || LOOK.includes(own[2]) ||
+            SIDE.includes(own[2]) || TRACK.includes(own[2]) || chipOps.includes(own[2])) throw bad(l.line, own[2].toUpperCase()+' IS A WORD OF SPL\'S: ANOTHER NAME');
+          lowered.set(body.length, 'let '+own[2]+' = '+kind+'_('+own[3]+')');
+          body.push(l.text);
+          continue;
+        }
+        if (!ENDS.test(t)) inside.code=true;
+        if (open.some(o=>o.what==='def' || o.what==='repeat') && [...t.matchAll(/\b(\w+)\s*\(/g)].some(m=>owning.has(m[1]))) copied=true;
+      }
+      if (/^oversample\b(?!\s*=)/.test(t)) {
+        const rate=/^oversample\s+([248])$/.exec(t);
+        if (!rate) throw bad(l.line,'Use oversample 2, oversample 4 or oversample 8, with end after the lines it holds.');
+        started=true;
+        fast.set(body.length+1,+rate[1]);
+        lowered.set(body.length,'repeat 1');
+        open.push({what:'oversample',code:false});
+        body.push(l.text);
+        continue;
+      }
+      if (OPENS.test(t)) open.push({what:t.split(/\W/)[0],code:false});
+      else if (ENDS.test(t)) open.pop();
       let m = /^about\s+"([^"]*)"$/i.exec(l.text.trim());
       if (m && !started) { about = m[1].toUpperCase().slice(0, 160); body.push(''); continue; }
       if (/^automation\b/i.test(t) && !/^automation\s*=/i.test(t)) {
@@ -573,26 +747,28 @@
     }
     const secs = lns.reduce((a, l) => a + l[1], 0);
     if (secs + (look ? 2*look.hi*0.001 : 0) > MC.LINE_SECS + 1e-9) throw bad(at, 'LINES OF ' + MC.LINE_SECS + ' SECONDS IN ALL AT MOST');
-    const r = SP.parse(body.join('\n'));
+    const r = SP.parse(body.map((row,i)=>lowered.get(i)??row).join('\n'));
     const lineOf = (/** @type {number} */ k) => (lines[k - 1] || { line: at }).line;
     if (!r.ok) throw bad(lineOf(r.line || 1), r.error || 'ERROR');
     if (r.defs?.beatPhase) throw bad(lineOf(r.defs.beatPhase.line),'beatPhase is the song clock. Choose another function name.');
     for (const name of chipOps) if (r.defs?.[name])
       throw bad(lineOf(r.defs[name].line),name+' is a chip operation. Choose another function name.');
     if (r.uses && r.uses.length) throw bad(at, 'AN EFFECT USES NO LIBRARY');
-    const {prog,sourceLines,registers,knobUses} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at, look, face.controls, automation);
+    const {prog,sourceLines,registers,knobUses,parts} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at, look, face.controls, automation, fast);
     if (face.bands && !prog.code?.some(c=>c[0]==='VMIX'))
       throw bad(lines.find(l=>/^\s*scope\s+bands\b/i.test(l.text))?.line??at,'Use scope bands with mixBands.');
     if (text) prog.spl = text.slice(0, 20000);
     // the body apart from its DEFs (each to its END), for the reference script
     /** @type {string[]} */ const main = [], defs = []; let depth = 0, inDef = false;
     for (const s of body) {
-      const opens = /^\s*(if|repeat|for|while|def)\b/.test(s), ends = /^\s*end\s*(#.*)?$/.test(s);
+      const opens = OPENS.test(s), ends = ENDS.test(s);
       if (!inDef && depth === 0 && /^\s*def\b/.test(s)) inDef = true;
       (inDef ? defs : main).push(s);
       if (opens) ++depth; else if (ends && --depth === 0 && inDef) inDef = false;
     }
-    return { face, sourceLines, registers, knobLines, knobUses, name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
+    // (the lines as parsed, for the drawing of the path: spl-path.js)
+    const tree = { body: r.prog || [], defs: r.defs || {}, at: lines.map(l=>l.line), fast: Object.fromEntries(fast) };
+    return { tree, parts, owns: lowered.size>0 || copied, face, sourceLines, registers, knobLines, knobUses, name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
   }
 
   /**
@@ -603,12 +779,15 @@
    * @param {{k:number,lo:number,hi:number,line:number}|undefined} look
    * @param {FaceControl[]} controls
    * @param {number|'step'} automation
-   * @returns {{prog:MicroProg, sourceLines:number[], knobUses:number[][], registers:{used:number,capacity:number}}}
+   * @param {Map<number,number>} fast each oversample's row and its rate (74.1)
+   * @returns {{prog:MicroProg, parts:FastPart[], sourceLines:number[], knobUses:number[][], registers:{used:number,capacity:number}}}
    */
-  function compile(name, about, knobs, defaults, lns, states, prog, defs, lineOf, at, look, controls, automation) {
-    const interval=automation===16 || automation===32 ? automation : MC.CHUNK;
+  function compile(name, about, knobs, defaults, lns, states, prog, defs, lineOf, at, look, controls, automation, fast) {
+    // A rate change runs shorter chunks, so its samples fit a block register
+    const shift=fastest(prog,fast);
+    const interval=Math.min(automation===16 || automation===32 ? automation : MC.CHUNK, MC.CHUNK>>shift);
     /** @typedef {{ c: number, b?: boolean } | { r: number, ch: boolean, b?: boolean }} Val */
-    /** @typedef {{ kind: string, v: Val, at?: number, assigned?: number }} Ent */
+    /** @typedef {{ kind: string, v: Val, at?: number, assigned?: number, mine?: Map<string, any>, home?: number }} Ent */
     /** @type {(string | number)[][]} */ const pre = [], body = [];
     /** @type {number[]} */ const init = [0, 0, 0, 0, 0, 0, 0, 0];
     // B0..B7 belong to stereo I/O, delay lines and Input B.
@@ -639,18 +818,59 @@
     /** @param {boolean} ch @param {string} op @param {number} d @param {number} [a] @param {number} [b] @param {number} [imm] */
     const emit = (ch, op, d, a = 0, b = 0, imm) => {
       // Reserve SAMPLE, END and the two output moves before unrolling more.
-      if (pre.length+body.length+4>=MC.MAXCODE)
+      if (pre.length+body.length+parts.reduce((n,p)=>n+p.body.length,0)+4>=MC.MAXCODE)
         throw bad(line,'DSP-88 holds '+MC.MAXCODE+' instructions. Shorten the calculation or repeat fewer times.');
       const c = /** @type {(string | number)[]} */ ([op, d, a, b]);
       if (imm != null) c.push(imm);
-      (ch ? pre : body).push(c);
-      (ch ? preLines : bodyLines).push(line === at ? 0 : line);
+      (ch ? pre : sink.body).push(c);
+      (ch ? preLines : sink.lines).push(line === at ? 0 : line);
+      if (!ch && part && operands.get(op)?.[1]==='W') part.own.add(d);
       return d;
     };
+    // ---- the faster parts (74.1). Each keeps its own instructions, the registers they make, the signals it takes in and
+    // gives out (each through a buffer numbered from VBUF until all are placed), its states to store, and its head: what
+    // runs at its rate a chunk at a time, before its samples.
+    /** @type {FastPart[]} */ const parts = [];
+    /** @type {FastPart|null} */ let part = null;
+    let sink = { body, lines: bodyLines }, nextBuffer = VBUF;
+    /** the song's rate, or the part's, as a value; and what it takes to go the other way */
+    const srNow = () => part ? part.sr ??= mul({ r: READS.sr, ch: true }, { c: part.rate }) : { r: READS.sr, ch: true };
+    const isrNow = () => part ? part.isr ??= mul({ r: 6, ch: true }, { c: 1 / part.rate }) : { r: 6, ch: true };
+    /** what is worked out at the song's rate, though a part asked for it first @template T @param {() => T} f @returns {T} */
+    const outside = f => { const p = part, k = sink; part = null; sink = { body, lines: bodyLines }; try { return f(); } finally { part = p; sink = k; } };
+    /** an instruction at the start of a chunk, at the rate of where it is @param {string} op @param {number} d @param {number} [a] @param {number} [b] @param {number} [imm] */
+    const emitHead = (op, d, a = 0, b = 0, imm) => {
+      if (!part) return emit(true, op, d, a, b, imm);
+      part.head.push(imm == null ? [op, d, a, b] : [op, d, a, b, imm]); part.headLines.push(line);
+      return d;
+    };
+    /** a signal from outside, brought into the part once @param {Val & { r: number }} v @returns {{ r: number, ch: boolean, b?: boolean }} */
+    const crossIn = v => {
+      const p = /** @type {FastPart} */ (part), key = v.r, prior = p.ins.get(key); if (prior) return prior.v;
+      const buf = nextBuffer++, r = emit(false, 'KLAST', alloc(), buf);
+      /** @type {{ r: number, ch: boolean, b?: boolean }} */ let own = { r, ch: false };
+      p.ins.set(key, { src: v.r, buf, line, v: own });
+      if (v.b) { own = /** @type {{ r: number, ch: boolean, b?: boolean }} */ (compare({ c: 0.5 }, own, 0)); p.ins.set(key, { src: v.r, buf, line, v: own }); }
+      return own;
+    };
+    // ---- states a function, a repeat's pass or a part declares (74.2), stored when it ends
+    /** @type {{r:number,value:Val,assigned:number|undefined}[]} */ const owned = [];
+    /** @type {{c:() => Val, no?:boolean}[]} */ const guards = []; // (the branches around: a state moves only where they are taken)
+    /** @param {Map<string, Ent>} env */
+    const settle = env => {
+      for (const e of env.values()) if (e.mine===env && e.home!=null && !(!isC(e.v) && e.v.r===e.home)) {
+        const keep = line; line = e.assigned ?? line;
+        let value = e.v; const old = { r: e.home, ch: false };
+        for (let i=guards.length-1;i>=0;i--) value = guards[i].no ? pick(guards[i].c(),old,value) : pick(guards[i].c(),value,old);
+        (part ? part.moved : owned).push({ r: e.home, value, assigned: e.assigned });
+        line = keep;
+      }
+    };
+    const lineNames = lns.map(l=>l[0]), lineSecs = lns.map(l=>l[1]);
     /** @type {Map<number, number>} */ const consts = new Map();
     /** a value's register: a constant set once a chunk @param {Val} v @returns {{ r: number, ch: boolean }} */
     const reg = v => {
-      if (!('c' in v)) return v;
+      if (!('c' in v)) return part && !v.ch && !part.own.has(v.r) ? crossIn(v) : v;
       let r = consts.get(v.c); if (r == null) { r = alloc(); emit(true, 'KSET', r, 0, 0, v.c); consts.set(v.c, r); }
       return { r, ch: true };
     };
@@ -686,7 +906,7 @@
       if (isC(a) && isC(b) && a.c===1 && b.c===0) return {...c,b:flag};
       const ch=chOf(c,a,b), yes=reg(a).r, no=reg(b).r, d=alloc();
       emit(ch,'KMOV',d,no);
-      emit(ch,'KSEL',d,yes,c.r);
+      emit(ch,'KSEL',d,yes,reg(c).r);
       return {r:d,ch,b:flag};
     };
     const fn = (/** @type {Val} */ a, /** @type {number} */ k, /** @type {number} */ scale) => { const x = scale === 1 ? a : mul(a, { c: scale }); return opI('KFN', x, k); };
@@ -722,6 +942,9 @@
           throw bad(line, 'AN EFFECT IS NUMBERS ONLY');
         case 'var': {
           const n = env.get(e.n);
+          if (!n && calls.length && Object.hasOwn(READS,e.n)) return e.n==='sr' ? srNow() : { r: READS[e.n], ch: true };
+          if (n && e.n==='sr' && part) return srNow();
+          if (n?.kind==='state') atHome(e.n,n);
           if (n?.kind==='io' && !vectors.mixed && usesBands)
             throw bad(line,'Read left and right after mixBands. The bank uses the stereo input.');
           if (n?.kind==='bands') throw bad(line,'Use a band operation on '+e.n+', then mixBands to return to stereo.');
@@ -742,7 +965,7 @@
             const flag = e.n === 'hasInputB', buf = flag ? 7 : 6;
             emit(true, 'BSIDE', buf, 0, 0, +flag);
             const r = alloc();
-            emit(flag, 'KLAST', r, buf);
+            outside(()=>emit(flag, 'KLAST', r, buf));
             n.kind = 'read';
             n.v = flag ? { r, ch: true, b: true } : { r, ch: false };
           }
@@ -786,9 +1009,9 @@
           // Plain SPL can skip the right operand. A delay write there
           // would advance a line only on some samples.
           const conditional = o==='and' || o==='or';
-          if (conditional) ++inIf;
+          if (conditional) { ++inIf; guards.push({c:()=>bool(a),no:o==='or'}); }
           const b = ex(e.b, env);
-          if (conditional) --inIf;
+          if (conditional) { --inIf; guards.pop(); }
           if (o === 'and') { const x = bool(a), y = bool(b); return isC(x) && isC(y) ? { c: x.c * y.c, b: true } : Object.assign(op2('KMIN', x, y), { b: true }); }
           if (o === 'or') { const x = bool(a), y = bool(b); return isC(x) && isC(y) ? { c: Math.max(x.c, y.c), b: true } : Object.assign(op2('KMAX', x, y), { b: true }); }
           if (o==='==' || o==='!=') {
@@ -825,7 +1048,7 @@
             case 'sign': return div(a[0],op2('KMAX',a[0],neg(a[0])));
             case 'float32': {
               const value=opI('KMOV',a[0],0);
-              const ops=chOf(value)?pre:body;
+              const ops=chOf(value)?pre:sink.body;
               ops[ops.length-1].push(1); // KMOV.F
               return value;
             }
@@ -841,6 +1064,7 @@
           throw bad(line, 'NO ' + e.f.toUpperCase() + ' IN AN EFFECT');
         }
         case 'call': {
+          atSongRate(e.f);
           if (bandOps.includes(e.f)) throw bad(line,'Use '+e.f+' in a band bank declaration, pan loop or mix.');
           if (e.f==='tickHz') {
             if (e.args.length!==1) throw bad(line,'Use tickHz(rate).');
@@ -904,7 +1128,7 @@
             return mod(shifted,{c:2});
           }
           if (Object.hasOwn(phaseCalls,e.f) || ['sampleHold','lag','noise','noiseBlock','slideKnob','glide','delaySamples','feedbackDelay','noiseHz'].includes(e.f))
-            throw bad(line,'Use let value = '+e.f+'(...) outside a branch or function.');
+            throw bad(line,'Use let value = '+e.f+'(...) on a line of its own, outside a branch.');
           if (e.f==='softLimit') {
             if (e.args.length!==1) throw bad(line,'Use softLimit(signal).');
             const input=reg(want(ex(e.args[0],env),e.f));
@@ -926,7 +1150,7 @@
           if (e.f==='prewarp') {
             if (e.args.length!==1) throw bad(line,'Use prewarp(cutoffHz).');
             const hz=want(ex(e.args[0],env),e.f);
-            const ratio=div(hz,{r:READS.sr,ch:true});
+            const ratio=div(hz,srNow());
             return fn(op2('KMIN',op2('KMAX',ratio,{c:0}),{c:0.45}),7,1);
           }
           if (e.f==='scaled') {
@@ -934,12 +1158,12 @@
             if (e.args.length!==1 || entry?.kind!=='knob') throw bad(line,'Use scaled(NAME) with a knob from this panel.');
             return scaledValue(knobs.indexOf(arg.n),entry.v);
           }
-          if (e.f==='peakHold' || e.f==='follow') throw bad(line,'Use let level = '+e.f+'(signal, '+(e.f==='follow'?'attackMs, ':'')+'releaseMs) outside a branch or function.');
+          if (e.f==='peakHold' || e.f==='follow') throw bad(line,'Use let level = '+e.f+'(signal, '+(e.f==='follow'?'attackMs, ':'')+'releaseMs) on a line of its own, outside a branch.');
           if (e.f==='mono') throw bad(line,'Put mono() on its own line before the first filter or calculation.');
           if (shapers.includes(e.f)) throw bad(line,'Put '+e.f+'(gain, bias, rate) on its own line before the first calculation.');
-          if (sweeps.includes(e.f)) throw bad(line,'Use let wet = '+e.f+'(signal, cutoffHz, resonance) outside a branch or function.');
-          if (gatedFilters.has(e.f)) throw bad(line,'Use let wet = '+e.f+'(gate, signal, frequency, Q) outside a branch or function.');
-          if (filters.has(e.f)) throw bad(line,'Use let wet = '+e.f+'(signal, frequency, Q) outside a branch or function. For stereo input put '+e.f+'(frequency, Q) on its own line first.');
+          if (sweeps.includes(e.f)) throw bad(line,'Use let wet = '+e.f+'(signal, cutoffHz, resonance) on a line of its own, outside a branch.');
+          if (gatedFilters.has(e.f)) throw bad(line,'Use let wet = '+e.f+'(gate, signal, frequency, Q) on a line of its own, outside a branch.');
+          if (filters.has(e.f)) throw bad(line,'Use let wet = '+e.f+'(signal, frequency, Q) on a line of its own, outside a branch. For stereo input put '+e.f+'(frequency, Q) on its own line first.');
           if (e.f === 'tap' || e.f === 'tapSamples' || e.f==='cubicTap' || e.f==='blockTap') {
             const usage=e.f==='tap'?'TAP(LINE, SECONDS)':e.f+'(line, samples)';
             if (e.args.length !== 2) throw bad(line, usage);
@@ -975,7 +1199,7 @@
       const last = d.body[d.body.length - 1];
       if (!last || last.k !== 'return' || !last.e) throw bad(lineOf(d.line), 'A FUNCTION OF AN EFFECT ENDS IN RETURN AND A VALUE');
       calls.push(keep);
-      try { sts(d.body.slice(0, -1), own); line = lineOf(last.line); return ex(last.e, own); } finally { calls.pop(); line = keep; }
+      try { sts(d.body.slice(0, -1), own); line = lineOf(last.line); const v = ex(last.e, own); settle(own); return v; } finally { calls.pop(); line = keep; }
     }
     const first=prog[0];
     const mono=first?.k==='expr' && first.e.k==='call' && first.e.f==='mono';
@@ -1085,7 +1309,7 @@
       if (!chOf(q)) throw bad(line,'Use a number or control for filter Q. Audio changes within the block.');
       if (isC(q) && !(q.c>=0.1 && q.c<=128)) throw bad(line,'Use a constant Q between 0.1 and 128.');
       const frequency=reg(hz).r;
-      const key=[e.f,frequency,isC(q)?q.c:'K'+q.r].join('/');
+      const key=[part?parts.length:0,e.f,frequency,isC(q)?q.c:'K'+q.r].join('/');
       const other=halfFilters.get(key);
       if (named && other!=null) {
         halfFilters.delete(key);
@@ -1094,23 +1318,108 @@
       if (filterCount>=MC.NBQ) throw bad(line,'DSP-88 has room for '+MC.NBQ+' stereo filters.');
       const index=filterCount++;
       if (named) halfFilters.set(key,index);
-      if (isC(q) && q.c<=40) emit(true,/** @type {string} */ (filters.get(e.f)),index,frequency,0,q.c);
-      else emit(true,'QVAR',index,frequency,reg(q).r,[...filters.keys()].indexOf(e.f));
+      if (isC(q) && q.c<=40) emitHead(/** @type {string} */ (filters.get(e.f)),index,frequency,0,q.c);
+      else emitHead('QVAR',index,frequency,reg(q).r,[...filters.keys()].indexOf(e.f));
       return {index,channel:0};
+    }
+    // ---- a state has one rate: a part's, if it sets it (74.1)
+    /** @type {Map<string, any>} */ const homes = new Map();
+    /** @param {string} name @param {Ent} n */
+    const atHome = (name,n) => {
+      const s = n.mine ? null : homes.get(name);
+      if (s && part?.s!==s) throw bad(line,name+' runs inside the faster block on line '+lineOf(s.line)+'. Copy it there to a name made before the block, and use that name here.');
+    };
+    const atSongRate = (/** @type {string} */ f) => {
+      if (part && songRate.has(f)) throw bad(calls[0]??line,f+' runs at the song\'s rate. Use it before the faster block, and read its value inside.');
+    };
+    /** @param {any[]} list */
+    const findHomes = list => {
+      for (const s of list) if (s.k==='repeat') {
+        if (!fast.has(s.line)) { findHomes(s.body); continue; }
+        const sets = (/** @type {any[]} */ xs) => { for (const x of xs) {
+          if (x.k==='set' && states.some(q=>q[0]===x.n)) {
+            const other=homes.get(x.n);
+            if (other && other!==s) throw bad(lineOf(x.line),x.n+' already runs inside the block on line '+lineOf(other.line)+'. Give this block a state of its own.');
+            homes.set(x.n,s);
+          }
+          sets(x.body||[]); sets(x.yes||[]); sets(x.no||[]);
+        } };
+        sets(s.body);
+      }
+    };
+    /** lines at a higher rate @param {any} s @param {Map<string, Ent>} env @param {number} rate */
+    function faster(s,env,rate) {
+      const own=new Map(env);
+      /** @type {FastPart} */ const p={s,rate,line,body:[],lines:[],head:[],headLines:[],own:new Set(),ins:new Map(),outs:[],moved:[]};
+      const used=namesIn(s.body);
+      // (which names come in as signals: the reference script filters the same ones)
+      p.names=[...env].filter(([n,e])=>used.has(n) && (n==='inputB' || (['let','io','state','delayed'].includes(e.kind) && homes.get(n)!==s)))
+        .map(([n,e])=>({n,b:!!e.v.b,still:n!=='inputB' && (isC(e.v) || e.v.ch)}));
+      for (const [n,home] of homes) if (home===s) p.own.add(/** @type {number} */ (sreg.get(n)));
+      parts.push(p); part=p; sink={body:p.body,lines:p.lines};
+      sts(s.body,own);
+      settle(own);
+      /** @type {Map<number,number>} */ const sent=new Map();
+      /** @type {[string,Ent][]} */ const back=[];
+      for (const n of env.keys()) {
+        const e=/** @type {Ent} */ (own.get(n));
+        if (e.v===/** @type {Ent} */ (env.get(n)).v) continue;
+        if (homes.get(n)===s && !e.mine) {
+          p.moved.push({r:/** @type {number} */ (sreg.get(n)),value:e.v,assigned:e.assigned});
+          continue;
+        }
+        if (isC(e.v) || e.v.ch) { env.set(n,e); (p.set??=[]).push(n); continue; }
+        line=e.assigned??lineOf(s.line);
+        const r=reg(e.v).r;
+        let buf=sent.get(r);
+        if (buf==null) { buf=nextBuffer++; sent.set(r,buf); emit(false,'BK',buf,r); }
+        back.push([n,{...e,at:buf}]);
+      }
+      if (!back.length) throw bad(lineOf(s.line),'Nothing leaves this block. Set left, right or a name made before it.');
+      p.back=back.map(([n,e])=>({n,b:!!e.v.b}));
+      // The states, at the end of each of its samples
+      shiftHistory(p.moved);
+      store(p.moved);
+      part=null; sink={body,lines:bodyLines};
+      /** @type {Map<number,number>} */ const got=new Map();
+      for (const [n,e] of back) {
+        const buf=/** @type {number} */ (e.at);
+        line=e.assigned??lineOf(s.line);
+        let r=got.get(buf);
+        if (r==null) { r=emit(false,'KLAST',alloc(),buf); got.set(buf,r); p.outs.push({buf,r,line}); }
+        const {at:_,...plain}=e, v=/** @type {Val} */ ({r,ch:false});
+        env.set(n,{...plain,v:e.v.b?compare({c:0.5},v,0):v});
+      }
     }
     /** statements @param {any[]} list @param {Map<string, Ent>} env */
     function sts(list, env, single=list===prog) {
       for (const s of list) {
         line = lineOf(s.line);
+        // A function, a repeat and a part may use what keeps a memory: each place has its own
+        const own = (/** @type {string} */ f) => list===prog || (!inIf && owning.has(f));
         switch (s.k) {
           case 'let':
             if (env.has(s.n)) throw bad(line, s.n.toUpperCase() + ' IS ALREADY MADE');
-            if (list===prog && s.e.k==='call' && vectors.vectorOps.includes(s.e.f)) {
+            if (s.e.k==='call') atSongRate(s.e.f);
+            if (s.e.k==='call' && s.e.f==='state_') {
+              const start=literal(s.e.args[0],env), r=free.pop();
+              if (r==null) throw bad(calls[0]??line,'DSP-88 registers full. Use fewer copies, or fewer states in each.');
+              init[r]=start; part?.own.add(r); olds.add(r);
+              env.set(s.n,{kind:'state',v:{r,ch:false},mine:env,home:r});
+            } else if (s.e.k==='call' && s.e.f==='line_') {
+              const secs=literal(s.e.args[0],env), where=calls[0]??line;
+              if (!(secs>0)) throw bad(line,'A delay line needs a length in seconds, above zero.');
+              if (inIf) throw bad(where,'Use this delay line outside a branch.');
+              if (lineSecs.length+(look?2:0)>=MAX_LINES) throw bad(where,'An effect has eight delay lines at most. Use fewer copies.');
+              if (lineSecs.reduce((a,b)=>a+b,secs)+(look?2*look.hi*0.001:0)>MC.LINE_SECS+1e-9) throw bad(where,'LINES OF '+MC.LINE_SECS+' SECONDS IN ALL AT MOST');
+              env.set(s.n,{kind:'line',v:{c:0},at:lineSecs.length+(look?2:0)});
+              lineSecs.push(secs); lineNames.push(s.n);
+            } else if (list===prog && s.e.k==='call' && vectors.vectorOps.includes(s.e.f)) {
               if (mono || body.length!==2 || env.get('left')?.assigned || env.get('right')?.assigned)
                 throw bad(line,'Build the band bank before editing individual samples.');
               vectors.define(s.n,s.e,arg=>reg(control(arg,env)).r,arg=>literal(arg,env));
               env.set(s.n,{kind:'bands',v:{c:0}});
-            } else if (list===prog && s.e.k==='call' && (s.e.f==='delaySamples' || s.e.f==='feedbackDelay')) {
+            } else if (s.e.k==='call' && own(s.e.f) && (s.e.f==='delaySamples' || s.e.f==='feedbackDelay')) {
               const {f,args}=s.e, loop=f==='feedbackDelay', ln=args[0]?.k==='var' ? env.get(args[0].n) : null;
               if (args.length!==(loop?5:3) || ln?.kind!=='line' || ln.at==null)
                 throw bad(line,'Use '+f+(loop?'(line, signal, samples, feedback, damping).':'(line, signal, samples).'));
@@ -1180,7 +1489,7 @@
               const buf=clockBuffer();
               emit(true,'BPHASE',buf,acc,reg(advance).r);
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),buf),ch:false}});
-            } else if (list===prog && s.e.k==='call' && Object.hasOwn(phaseCalls,s.e.f)) {
+            } else if (s.e.k==='call' && own(s.e.f) && Object.hasOwn(phaseCalls,s.e.f)) {
               const {f,args}=s.e;
               if (f==='phaseFrom') {
                 if (args.length!==2) throw bad(line,'Use phaseFrom(rateHz, initialTurns).');
@@ -1191,7 +1500,7 @@
                 init[acc]=-1;
                 emit(true,'KIFNEG',acc,reg(sub(start,floor(start))).r);
               }
-              const step=f==='phaseStep'?rate:f==='phaseFrom'?div(rate,{r:4,ch:true}):mul(rate,{r:6,ch:true});
+              const step=f==='phaseStep'?rate:f==='phaseFrom'?div(rate,srNow()):mul(rate,isrNow());
               const inc=op2('KMAX',step,{c:0});
               if (f==='blockPhaseHz') {
                 emit(true,'KADD',acc,acc,reg(mul(inc,{c:interval})).r);
@@ -1199,10 +1508,11 @@
                 env.set(s.n,{kind:'let',v:{r:acc,ch:true}});
               } else {
                 const buf=clockBuffer();
-                emit(true,'BPHASE',buf,acc,reg(op2('KMIN',inc,{c:1})).r);
+                const step=reg(op2('KMIN',inc,{c:1})).r;
+                emitHead('BPHASE',buf,acc,step);
                 env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),buf),ch:false}});
               }
-            } else if (list===prog && s.e.k==='call' && (s.e.f==='noise' || s.e.f==='noiseBlock' || s.e.f==='noiseHz')) {
+            } else if (s.e.k==='call' && own(s.e.f) && (s.e.f==='noise' || s.e.f==='noiseBlock' || s.e.f==='noiseHz')) {
               const held=s.e.f==='noiseHz';
               if (s.e.args.length!==(held?2:1)) throw bad(line,'Use '+s.e.f+(held?'(seed, rateHz).':'(seed).'));
               const seed=literal(s.e.args[0],env);
@@ -1223,14 +1533,14 @@
                 emit(true,'BDRIFT',buf,0,state);
               } else emit(shared,'BNOISE',buf,state);
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),buf),ch:false}});
-            } else if (list===prog && s.e.k==='call' && s.e.f==='lag') {
+            } else if (s.e.k==='call' && own(s.e.f) && s.e.f==='lag') {
               if (s.e.args.length!==2) throw bad(line,'Use lag(signal, amount).');
               const x=reg(want(ex(s.e.args[0],env),'lag')), amount=literal(s.e.args[1],env);
               if (amount<0 || amount>1) throw bad(line,'Use a lag amount from 0 to 1.');
               emit(false,'BK',4,x.r);
               emit(false,'BLAG',4,4,bank(1,'lag'),amount);
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
-            } else if (list===prog && s.e.k==='call' && s.e.f==='sampleHold') {
+            } else if (s.e.k==='call' && own(s.e.f) && s.e.f==='sampleHold') {
               if (s.e.args.length!==2) throw bad(line,'Use sampleHold(signal, trigger).');
               const x=reg(want(ex(s.e.args[0],env),'sampleHold')).r;
               // SPL comparisons already produce the chip's 0/1 trigger.
@@ -1239,7 +1549,7 @@
               emit(false,'BK',5,trigger);
               emit(false,'BSH',4,4,bank(2,'sampleHold'),5);
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
-            } else if (list===prog && s.e.k==='call' && sweeps.includes(s.e.f)) {
+            } else if (s.e.k==='call' && own(s.e.f) && sweeps.includes(s.e.f)) {
               const {f,args}=s.e;
               if (args.length!==3) throw bad(line,'Use '+f+'(signal, cutoffHz, resonance).');
               // Evaluate nested operations first. B7's side-chain flag was
@@ -1248,7 +1558,7 @@
               [4,5,7].forEach((buf,i)=>emit(false,'BK',buf,values[i]));
               emit(false,'BSVF',4,4,bank(3,f),2048+256*sweeps.indexOf(f)+16*7+5);
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
-            } else if (single && s.e.k==='call' && (filters.has(s.e.f) || gatedFilters.has(s.e.f))) {
+            } else if ((single || own(s.e.f)) && s.e.k==='call' && (filters.has(s.e.f) || gatedFilters.has(s.e.f))) {
               const kind=gatedFilters.get(s.e.f);
               if (kind && s.e.args.length!==4) throw bad(line,'Use '+s.e.f+'(gate, signal, frequency, Q).');
               const filter=kind?{f:kind,args:s.e.args.slice(1)}:s.e;
@@ -1261,7 +1571,7 @@
                 emit(false,'BQGATE',4,4,index,5+16*channel);
               } else emit(false,'BQ',4,4,index,channel);
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
-            } else if (list===prog && s.e.k==='call' && (s.e.f==='peakHold'||s.e.f==='follow')) {
+            } else if (s.e.k==='call' && own(s.e.f) && (s.e.f==='peakHold'||s.e.f==='follow')) {
               const {f,args}=s.e, peak=f==='peakHold';
               if (args.length!==(peak?2:3)) throw bad(line,peak?'Use peakHold(signal, releaseMs).':'Use follow(signal, attackMs, releaseMs).');
               const x=reg(want(ex(args[0],env),f)), k=bank(3,f);
@@ -1269,7 +1579,7 @@
                 const ms=want(ex(args[i],env),f);
                 if (!chOf(ms) || (isC(ms) && !(ms.c>0))) throw bad(line,'Envelope times use positive milliseconds or a control.');
                 const t=isC(ms)?ms:op2('KMAX',ms,{c:0.000001});
-                const samples=mul(mul(t,{c:0.001}),{r:READS.sr,ch:true});
+                const samples=mul(mul(t,{c:0.001}),srNow());
                 const decay=fn(div({c:-1},samples),1,Math.LOG2E);
                 emit(true,'KMOV',k+(peak?2:i),reg(peak?decay:sub({c:1},decay)).r);
               }
@@ -1281,12 +1591,15 @@
           case 'set': {
             const n = env.get(s.n); if (!n) throw bad(line, 'NO NAME ' + s.n.toUpperCase());
             if (!['let', 'state', 'io'].includes(n.kind)) throw bad(line, s.n.toUpperCase() + ' IS ' + (n.kind === 'knob' ? 'A KNOB' : n.kind === 'line' ? 'A LINE' : 'READ ONLY') + ': NOT SET');
+            if (n.kind==='state') atHome(s.n,n);
             env.set(s.n, Object.assign({}, n, { assigned:line, v: ex(s.e, env) })); break;
           }
           case 'if': {
             const c = bool(ex(s.e, env));
             if (isC(c)) { const own = new Map(env); ++inIf; sts(c.c ? s.yes : s.no, own); --inIf; for (const k of env.keys()) env.set(k, /** @type {Ent} */ (own.get(k))); break; }
-            const yes = new Map(env), no = new Map(env); ++inIf; sts(s.yes, yes); sts(s.no, no); --inIf;
+            const yes = new Map(env), no = new Map(env); ++inIf;
+            guards.push({c:()=>c}); sts(s.yes, yes); guards.pop();
+            guards.push({c:()=>c,no:true}); sts(s.no, no); guards.pop(); --inIf;
             line = lineOf(s.line);
             for (const [k, e0] of env) {
               const a = /** @type {Ent} */ (yes.get(k)), b = /** @type {Ent} */ (no.get(k));
@@ -1300,11 +1613,17 @@
             break;
           }
           case 'repeat': {
+            if (fast.has(s.line)) {
+              if (part) throw bad(line,'This block already runs faster. Set the higher rate on the outer one.');
+              if (inIf || !(list===prog || single)) throw bad(line,'Put oversample at the top level of the effect or of a stereo loop.');
+              faster(s,env,/** @type {number} */ (fast.get(s.line)));
+              break;
+            }
             const n = ex(s.e, env);
             if (!isC(n) || n.b || !(n.c >= 0) || n.c > MAX_UNROLL) throw bad(line, 'REPEAT IN AN EFFECT: A NUMBER, 0 TO ' + MAX_UNROLL + ' (IT IS WRITTEN OUT)');
             for (let i = 0; i < Math.floor(n.c); ++i) {
               const own = new Map(env); if (s.as) own.set(s.as, { kind: 'const', v: { c: i } });
-              sts(s.body, own, single && n.c===1); for (const k of env.keys()) env.set(k, /** @type {Ent} */ (own.get(k)));
+              sts(s.body, own, single && n.c===1); settle(own); for (const k of env.keys()) env.set(k, /** @type {Ent} */ (own.get(k)));
             }
             break;
           }
@@ -1344,7 +1663,7 @@
               const slot=/** @type {number} */ (ln.at), origin=calls[0] ?? line;
               if (inIf) throw bad(origin, 'WRITE A LINE OUTSIDE AN IF OR A SHORT-CIRCUIT CONDITION, ONCE A SAMPLE');
               const prior=written.get(slot);
-              if (prior!=null) throw bad(origin, lns[slot-(look?2:0)][0]+' is already written on line '+prior+'. Write each line ONCE A SAMPLE.');
+              if (prior!=null) throw bad(origin, lineNames[slot-(look?2:0)]+' is already written on line '+prior+'. Write each line ONCE A SAMPLE.');
               written.set(slot, origin);
               const x = reg(want(ex(e.args[1], env), 'WRITE')); emit(false, 'BK', 4, x.r); emit(false, 'DWRITE', /** @type {number} */ (ln.at), 4); break;
             }
@@ -1353,6 +1672,52 @@
           case 'return': throw bad(line, 'RETURN ENDS A FUNCTION, ON ITS LAST LINE');
           default: throw bad(line, 'NOT IN AN EFFECT: ' + (({ cmd: 'A COMMAND', put: 'SETTING A PART' })[/** @type {'cmd'} */ (s.k)] || String(s.k).toUpperCase()));
         }
+      }
+    }
+    const olds = new Set();
+    // Shift history from oldest to newest, before replacing the head.
+    // A cycle (e.g. a swap) needs one temporary to break it.
+    /** @param {{r:number,value:Val,assigned:number|undefined}[]} moved */
+    function shiftHistory(moved) {
+      const copies=moved.filter(({value:v})=>!isC(v) && olds.has(v.r));
+      while (copies.length) {
+        const needed=new Set(copies.map(({value:v})=>isC(v)?-1:v.r));
+        const i=copies.findIndex(({r})=>!needed.has(r));
+        if (i<0) {
+          const c=copies[0];
+          line=c.assigned??at;
+          c.value={r:emit(false,'KMOV',alloc(),reg(c.value).r),ch:false};
+          continue;
+        }
+        const [c]=copies.splice(i,1);
+        line=c.assigned??at;
+        emit(false,'KMOV',c.r,reg(c.value).r);
+        moved.splice(moved.indexOf(c),1);
+      }
+    }
+    // Give a temporary its final state register when the old value is
+    // dead by the first write. Only sample-local temporaries qualify.
+    // A destination can also be a source in the same instruction.
+    /** @param {{r:number,value:Val,assigned:number|undefined}[]} moved */
+    function store(moved) {
+      const body=sink.body;
+      /** @type {Map<number, number>} */ const firstWrite=new Map(), lastRead=new Map(), into=new Map();
+      body.forEach((ins,i)=>{
+        const op=operands.get(ins[0]);
+        if (op?.[1]==='W' && !firstWrite.has(+ins[1])) firstWrite.set(+ins[1],i);
+        for (let j=2;j<=3;j++) if (op?.[j]==='K') lastRead.set(+ins[j],i);
+      });
+      for (const {r,value,assigned} of moved) {
+        line = assigned ?? at;
+        if (isC(value)) emit(false, 'KSET', r, 0, 0, value.c);
+        else if (!value.ch && !into.has(value.r) && (firstWrite.get(value.r)??-1)>=(lastRead.get(r)??0))
+          into.set(value.r,r);
+        else emit(false, 'KMOV', r, value.r);
+      }
+      for (const ins of body) {
+        const op=operands.get(ins[0]);
+        for (let j=1;j<=3;j++) if (op?.[j]==='K' || op?.[j]==='W')
+          ins[j]=into.get(+ins[j])??ins[j];
       }
     }
     // the names a body starts with: the knobs (P1..P4 K0..K3, P5..P16 K128..K139, 0 to 1), the chunk's, the lines, the
@@ -1366,7 +1731,7 @@
     /** @type {Map<string, number>} */ const sreg = new Map();
     for (const [n, v] of states) {
       const r = /** @type {number} */ (free.pop());
-      init[r] = v; sreg.set(n, r); env.set(n, { kind: 'state', v: { r, ch: false } });
+      init[r] = v; sreg.set(n, r); olds.add(r); env.set(n, { kind: 'state', v: { r, ch: false } });
     }
     const inL = alloc(), inR = alloc();
     emit(false, 'KLAST', inL, 0);
@@ -1390,6 +1755,7 @@
       }
     }
     /** @type {Map<number,number>} */ const written = new Map();
+    findHomes(prog);
     sts(prog, env);
     vectors.finish(pre,preLines,bad);
     if (look && lookPeriod!=null) {
@@ -1409,29 +1775,13 @@
       if (v.b) throw bad(line, n.toUpperCase() + ' IS A NUMBER, NOT A COMPARISON');
       emit(false, 'BK', 2 + i, reg(v).r);
     }
-    // Shift history from oldest to newest, before replacing the head.
-    // A cycle (e.g. a swap) needs one temporary to break it.
-    const olds = new Set(sreg.values());
     const moved = states.flatMap(([n]) => {
       const r = /** @type {number} */ (sreg.get(n));
       const {v,assigned} = /** @type {Ent} */ (env.get(n));
       return !isC(v) && v.r===r ? [] : [{r,value:v,assigned}];
-    });
-    const copies=moved.filter(({value:v})=>!isC(v) && olds.has(v.r));
-    while (copies.length) {
-      const needed=new Set(copies.map(({value:v})=>isC(v)?-1:v.r));
-      const i=copies.findIndex(({r})=>!needed.has(r));
-      if (i<0) {
-        const c=copies[0];
-        line=c.assigned??at;
-        c.value={r:emit(false,'KMOV',alloc(),reg(c.value).r),ch:false};
-        continue;
-      }
-      const [c]=copies.splice(i,1);
-      line=c.assigned??at;
-      emit(false,'KMOV',c.r,reg(c.value).r);
-      moved.splice(moved.indexOf(c),1);
-    }
+    }).concat(owned);
+    if (parts.length) return finishParts();
+    shiftHistory(moved);
     const kept=new Set(moved.flatMap(({value})=>isC(value)?[]:[value.r]));
     const {post,postLines}=blockOutputs(pre,body,bodyLines,[inL,inR],kept);
     // Use spare block buffers for periods that stay fixed throughout a
@@ -1456,30 +1806,10 @@
       } else continue;
       body.splice(i,1); bodyLines.splice(i,1);
     }
-    // Give a temporary its final state register when the old value is
-    // dead by the first write. Only sample-local temporaries qualify.
-    // A destination can also be a source in the same instruction.
-    /** @type {Map<number, number>} */ const firstWrite=new Map(), lastRead=new Map(), into=new Map();
-    body.forEach((ins,i)=>{
-      const op=operands.get(ins[0]);
-      if (op?.[1]==='W' && !firstWrite.has(+ins[1])) firstWrite.set(+ins[1],i);
-      for (let j=2;j<=3;j++) if (op?.[j]==='K') lastRead.set(+ins[j],i);
-    });
-    for (const {r,value,assigned} of moved) {
-      line = assigned ?? at;
-      if (isC(value)) emit(false, 'KSET', r, 0, 0, value.c);
-      else if (!value.ch && !into.has(value.r) && (firstWrite.get(value.r)??-1)>=(lastRead.get(r)??0))
-        into.set(value.r,r);
-      else emit(false, 'KMOV', r, value.r);
-    }
-    for (const ins of body) {
-      const op=operands.get(ins[0]);
-      for (let j=1;j<=3;j++) if (op?.[j]==='K' || op?.[j]==='W')
-        ins[j]=into.get(+ins[j])??ins[j];
-    }
+    store(moved);
     // A stereo input chain followed by independent gain controls needs
     // no sample loop. The block arithmetic already has the original input.
-    const direct=(inputStages>0 || vectors.mixed) && !mono && !states.length && body.length===4 &&
+    const direct=(inputStages>0 || vectors.mixed) && !mono && !states.length && !owned.length && body.length===4 &&
       body[0][0]==='KLAST' && body[1][0]==='KLAST' &&
       [inL,inR].every((r,ch)=>body[2+ch][0]==='BK' && body[2+ch][1]===2+ch && body[2+ch][2]===r);
     if (direct) {
@@ -1493,7 +1823,7 @@
         written.add(ins[1]);
       }
     }
-    const blocks=direct ? {code:[],source:[]} : !states.length && (!lns.length || blockRead || (delays.size && !sampleRead)) ? feedForwardBlocks(pre,body,bodyLines) : undefined;
+    const blocks=direct ? {code:[],source:[]} : !states.length && !owned.length && (!lineSecs.length || blockRead || (delays.size && !sampleRead)) ? feedForwardBlocks(pre,body,bodyLines) : undefined;
     if (blockRead && !blocks) throw bad(blockRead,'This effect needs a sample loop. Use tapSamples instead of blockTap.');
     if (blocks && post.length===2 && [0,1].every(ch=>{
       const move=blocks.code[blocks.code.length-2+ch];
@@ -1511,7 +1841,10 @@
       const c=code[i];
       if (c[0]==='BMOV' && c[1]===c[2]) { code.splice(i,1); sourceLines.splice(i,1); }
     }
-    const registers=assignRegisters(code,sourceLines,blocks?code.length:pre.length,free,at);
+    return program(code,sourceLines,assignRegisters(code,sourceLines,blocks?code.length:pre.length,free,at));
+    /** the scheduled code as a program, its small leftovers cleared
+     * @param {(string|number)[][]} code @param {number[]} sourceLines @param {{used:number,capacity:number}} registers @param {number} [samples] its delay */
+    function program(code,sourceLines,registers,samples=0) {
     // The allocator only reuses a temporary after its last read. When
     // float32 rounds an arithmetic result in place, let that instruction
     // do the rounding. Keep separate source lines independently traceable.
@@ -1536,18 +1869,324 @@
     const names = knobs.map(k => k.toUpperCase().slice(0, 10)); while (names.length < 4) names.push('P' + (names.length + 1));
     const dflt = defaults.slice(); while (dflt.length < names.length) dflt.push(50);
     /** @type {MicroProg} */
-    const p = { mc: 4, name, knobs: names, defaults: dflt, lines: lns.map(l => l[1]), init: Array.from(init,x => x || 0), code, tool: 'MUSIC EFFECT' };
+    const p = { mc: 4, name, knobs: names, defaults: dflt, lines: lineSecs, init: Array.from(init,x => x || 0), code, tool: 'MUSIC EFFECT' };
     if (look) {
       p.late={k:look.k,lo:look.lo,hi:look.hi};
       p.lines.unshift(look.hi*0.001,look.hi*0.001);
     }
+    if (samples) p.late=Object.assign({},p.late,{samples});
     if (automation) p.automation = automation;
     if (about) p.about = about;
     const v = MC.verify(p);
     if (!v.ok) throw bad(at, 'IT DOES NOT FIT THE DSP-88: ' + v.error);
     p.cost = v.cost;
-    return {prog:p, sourceLines, registers, knobUses:reads.map(lines=>[...lines].sort((a,b)=>a-b))};
+    return {prog:p, parts, sourceLines, registers, knobUses:reads.map(lines=>[...lines].sort((a,b)=>a-b))};
+    }
+    // ---- an effect with faster parts (74.1): the lines outside them in regions, one before each part and one after the
+    // last. Every step goes in the first region its inputs reach, so nothing need stand where the script has it. A value
+    // read in a later region than its own crosses in a block register.
+    function finishParts() {
+      const count=parts.length;
+      /** @typedef {{ins:(string|number)[][],lines:number[],reads:Set<number>,writes:Set<number>,slot:number,pure:boolean,level:number,late:number}} Step */
+      /** @type {Step[]} */ const steps=[];
+      /** @type {Map<number,Step>} */ const makers=new Map();
+      /** @type {Map<number,{buf:number,from:number,line:number}>} */ const buffers=new Map(); // (a value a block register holds)
+      /** @type {Map<number,{r:number,value:Val,assigned:number|undefined,level:number}>} */ const stores=new Map(moved.map(m=>[m.r,{...m,level:0}]));
+      /** @type {{d:number,slot:number,buf:number,line:number}[]} */ const taps=[];
+      /** @type {{x:number,slot:number,line:number}[]} */ const writes=[];
+      /** @type {{channel:number,x:number,line:number}[]} */ const outputs=[];
+      parts.forEach((p,i)=>p.outs.forEach(o=>buffers.set(o.r,{buf:o.buf,from:i+1,line:o.line})));
+      const scratch=(/** @type {string|number} */ b)=>b===4 || b===5 || b===7;
+      const slotOf=(/** @type {(string|number)[]} */ c)=>c[0]==='DTAP' || c[0]==='DCUBIC' ? +c[3] : c[0]==='DWRITE' ? +c[1] : c[0]==='DLOOP' ? +c[4]&3 : -1;
+      for (let i=0;i<body.length;i++) {
+        const c=body[i];
+        if (c[0]==='KLAST' && !scratch(c[2])) {
+          if (!buffers.has(+c[1])) buffers.set(+c[1],{buf:+c[2],from:0,line:bodyLines[i]});
+          continue;
+        }
+        if (c[0]==='BK' && (c[1]===2 || c[1]===3)) { outputs.push({channel:+c[1],x:+c[2],line:bodyLines[i]}); continue; }
+        /** @type {Step} */ let step={ins:[],lines:[],reads:new Set(),writes:new Set(),slot:-1,pure:true,level:0,late:0};
+        const prior=steps[steps.length-1];
+        const chain=(c[0]==='BK' && scratch(c[1])) || c[0]==='BNOISE';
+        if (!chain && prior?.writes.has(+c[1]) && operands.get(c[0])?.[1]==='W') step=prior; // (worked on in place)
+        else steps.push(step);
+        if (chain) step.pure=false;
+        for (;;i++) {
+          const ins=body[i], op=operands.get(ins[0]);
+          step.ins.push(ins); step.lines.push(bodyLines[i]);
+          for (let j=2;j<=3;j++) if (op?.[j]==='K' && !step.writes.has(+ins[j])) step.reads.add(+ins[j]);
+          if (op?.[1]==='W') { step.writes.add(+ins[1]); makers.set(+ins[1],step); }
+          step.slot=Math.max(step.slot,slotOf(ins));
+          if (!chain || (ins[0]==='KLAST' && scratch(ins[2])) || ins[0]==='DWRITE') break;
+        }
+        if (!blockRead || step.slot<0) continue;
+        // (blockTap: whole blocks, read before the regions and written after the one that has the signal)
+        steps.pop();
+        const [x]=step.reads.size ? step.reads : [+step.ins[0][2]], at=step.lines[0];
+        if (step.ins[step.ins.length-1][0]==='DWRITE') { writes.push({x,slot:step.slot,line:at}); continue; }
+        if (makers.has(x) || buffers.has(x) || olds.has(x)) throw bad(at||line,'Use a number or a control for the time of a blockTap round a faster block.');
+        const r=+step.ins[step.ins.length-1][1], buf=nextBuffer++;
+        taps.push({d:x,slot:step.slot,buf,line:at}); buffers.set(r,{buf,from:0,line:at}); makers.delete(r);
+      }
+      const moves=(/** @type {number} */ r)=>buffers.has(r) || makers.has(r) || stores.has(r);
+      const level=(/** @type {number} */ r)=>buffers.get(r)?.from ?? makers.get(r)?.level ?? stores.get(r)?.level ?? 0;
+      for (let again=true;again;) {
+        again=false;
+        const raise=(/** @type {{level:number}} */ x,/** @type {number} */ to)=>{ if (to>x.level) { x.level=to; again=true; } };
+        /** @type {Map<number,number>} */ const slots=new Map();
+        for (const s of steps) {
+          for (const r of s.reads) raise(s,level(r));
+          if (s.slot>=0) slots.set(s.slot,Math.max(slots.get(s.slot)||0,s.level));
+        }
+        for (const s of steps) if (s.slot>=0) raise(s,slots.get(s.slot)||0);
+        for (const m of stores.values()) if (!isC(m.value)) raise(m,level(m.value.r));
+      }
+      parts.forEach((p,i)=>{ for (const x of p.ins.values()) if (level(x.src)>i)
+        throw bad(lineOf(p.s.line),'What leaves this block comes back into it, a sample or more later. Put that loop inside the block, or read the delay with blockTap.'); });
+      // Work that only a later region wants, and that costs no more to do there, moves there
+      for (let i=steps.length-1;i>=0;i--) {
+        const s=steps[i]; if (!s.pure) continue;
+        let need=count, used=false;
+        const see=(/** @type {number} */ r,/** @type {number} */ l)=>{ if (s.writes.has(r)) { used=true; need=Math.min(need,l); } };
+        for (const q of steps) if (q!==s) for (const r of q.reads) see(r,q.level);
+        for (const m of stores.values()) if (!isC(m.value)) see(m.value.r,m.level);
+        parts.forEach((p,k)=>{ for (const x of p.ins.values()) see(x.src,k); });
+        for (const w of writes) see(w.x,s.level);
+        if (used || outputs.some(o=>s.writes.has(o.x))) if (need>s.level && [...s.reads].filter(r=>moves(r) && !buffers.has(r)).length<=1) s.level=need;
+      }
+      // The delay the filters add along the longest way to the output
+      const partLate=parts.map(()=>0), lateOf=(/** @type {number} */ r)=>{ const b=buffers.get(r); return b ? (b.from ? partLate[b.from-1] : 0) : makers.get(r)?.late||0; };
+      for (let again=true;again;) {
+        again=false;
+        for (const s of steps) { const l=Math.max(0,...[...s.reads].map(lateOf)); if (l>s.late) { s.late=l; again=true; } }
+        parts.forEach((p,i)=>{ const l=Math.max(0,...[...p.ins.values()].map(x=>lateOf(x.src)))+tripSamples(p.rate); if (l>partLate[i]) { partLate[i]=l; again=true; } });
+      }
+      const samples=Math.round(Math.max(0,...outputs.map(o=>lateOf(o.x))));
+
+      // ---- the regions written out
+      /** @type {{heads:(string|number)[][],headLines:number[],body:(string|number)[][],lines:number[],out:[number,number,number][]}[]} */
+      const regions=Array.from({length:count+1},()=>({heads:[],headLines:[],body:[],lines:[],out:[]}));
+      /** @type {Map<number,number>} */ const sent=new Map();
+      const bufferOf=(/** @type {number} */ r,/** @type {number} */ at)=>{
+        const held=buffers.get(r)?.buf ?? sent.get(r); if (held!=null) return held;
+        const buf=nextBuffer++; sent.set(r,buf); regions[level(r)].out.push([buf,r,at]); return buf;
+      };
+      const local=regions.map(()=>/** @type {Map<number,number>} */ (new Map())), read=new Set();
+      const here=(/** @type {number} */ r,/** @type {number} */ l,/** @type {number} */ at)=>{
+        if (!moves(r) || (!buffers.has(r) && level(r)===l)) return r;
+        read.add(r);
+        let id=local[l].get(r);
+        if (id==null) {
+          id=l===count && buffers.has(r) ? r : alloc(); local[l].set(r,id);
+          regions[l].heads.push(['KLAST',id,bufferOf(r,at),0]); regions[l].headLines.push(buffers.get(r)?.line??at);
+        }
+        return id;
+      };
+      for (const s of steps) s.ins.forEach((c,i)=>{
+        const op=operands.get(c[0]), ins=c.slice();
+        for (let j=2;j<=3;j++) if (op?.[j]==='K' && !s.writes.has(+c[j])) ins[j]=here(+c[j],s.level,s.lines[i]);
+        regions[s.level].body.push(ins); regions[s.level].lines.push(s.lines[i]);
+      });
+      const sources=parts.map(p=>[...p.ins.values()].map(x=>{ read.add(x.src); return {buf:x.buf,from:bufferOf(x.src,x.line),line:x.line}; }));
+      const ends=writes.map(w=>{ if (moves(w.x)) { read.add(w.x); return {...w,buf:bufferOf(w.x,w.line),after:level(w.x)}; } return {...w,buf:-1,after:0}; });
+      const last=outputs.map(o=>({...o,x:here(o.x,count,o.line)}));
+      const held=regions.map((_,l)=>[...stores.values()].filter(m=>m.level===l).map(m=>({r:m.r,assigned:m.assigned,
+        value:isC(m.value) ? m.value : {...m.value,r:here(m.value.r,l,m.assigned||0)}})));
+      /** @type {(string|number)[][]} */ let post=[]; /** @type {number[]} */ let postLines=[];
+      regions.forEach((q,l)=>{
+        q.body.unshift(...q.heads); q.lines.unshift(...q.headLines);
+        for (const [buf,r,at] of q.out) { q.body.push(['BK',buf,r,0]); q.lines.push(at); }
+        if (l===count) for (const o of last) { q.body.push(['BK',o.channel,o.x,0]); q.lines.push(o.line); }
+        sink={body:q.body,lines:q.lines};
+        shiftHistory(held[l]);
+        if (l===count) ({post,postLines}=blockOutputs(pre,q.body,q.lines,[inL,inR],new Set(held[l].flatMap(({value})=>isC(value)?[]:[value.r]))));
+        store(held[l]);
+        for (let i=q.body.length-1;i>=0;i--) if (q.body[i][0]==='KLAST' &&
+          !q.body.some(c=>[2,3].some(j=>operands.get(c[0])?.[j]==='K' && c[j]===q.body[i][1]))) { q.body.splice(i,1); q.lines.splice(i,1); }
+      });
+      // A name the block set and nothing reads needs no filter down (one always stays: every UP has its DOWN)
+      const downs=parts.map(p=>{ const kept=p.outs.filter(o=>read.has(o.r)); return kept.length ? kept : p.outs.slice(0,1); });
+      let shared=-1; // (x4 and x8 keep their memory in the machine: their registers are named and never touched)
+      const memory=(/** @type {FastPart} */ p,/** @type {number} */ size)=>{ line=p.line; return p.rate===2 ? bank(size,'oversample') : shared<0 ? shared=bank(13,'oversample') : shared; };
+      const ups=parts.map((p,i)=>(sources[i].length ? sources[i] : [{buf:nextBuffer++,from:0,line:p.line}]).map(x=>({...x,k:memory(p,12)})));
+      const backs=parts.map((p,i)=>downs[i].map(o=>({...o,k:memory(p,13)})));
+      const gone=parts.map((p,i)=>new Set(p.outs.filter(o=>!downs[i].includes(o)).map(o=>o.buf)));
+
+      /** all of it in order, in block instructions where a stretch keeps nothing @param {boolean} whole */
+      const assemble=whole=>{
+        /** @type {(string|number)[][]} */ const code=[]; /** @type {number[]} */ const from=[];
+        const put=(/** @type {(string|number)[][]} */ list,/** @type {number[]} */ at)=>{ list.forEach((c,i)=>{ code.push(Object.assign(c.slice(),{pack:/** @type {any} */ (c).pack})); from.push(at[i]||0); }); };
+        const stretch=(/** @type {(string|number)[][]} */ list,/** @type {number[]} */ at)=>{
+          if (!list.length) return;
+          const block=whole ? wholeBlocks(list,at,()=>nextBuffer++,moved) : null;
+          if (block) put(block.code,block.lines);
+          else { put([['SAMPLE',0,0,0]],[0]); put(list,at); put([['END',0,0,0]],[0]); }
+        };
+        put(pre,preLines);
+        for (const t of taps) put([['BK',t.buf,t.d,0],['DTAP',t.buf,t.buf,t.slot]],[t.line,t.line]);
+        regions.forEach((q,l)=>{
+          stretch(q.body,q.lines);
+          for (const w of ends) if (w.after===l) {
+            const buf=w.buf<0 ? nextBuffer++ : w.buf;
+            if (w.buf<0) put([['BK',buf,w.x,0]],[w.line]);
+            put([['DWRITE',w.slot,buf,0]],[w.line]);
+          }
+          if (l===count) return;
+          const p=parts[l], imm=Math.log2(p.rate)-1;
+          for (const u of ups[l]) put([['BUP',u.buf,u.from,u.k,imm]],[u.line]);
+          put(p.head,p.headLines);
+          const stay=p.body.map((c,i)=>i).filter(i=>!(p.body[i][0]==='BK' && gone[l].has(+p.body[i][1])));
+          stretch(stay.map(i=>p.body[i]),stay.map(i=>p.lines[i]));
+          for (const d of backs[l]) put([['BDOWN',d.buf,d.buf,d.k,imm]],[d.line]);
+        });
+        put(post,postLines);
+        if (!placeBuffers(code)) return null;
+        for (let i=code.length-1;i>=0;i--) if (code[i][0]==='BMOV' && code[i][1]===code[i][2]) { code.splice(i,1); from.splice(i,1); }
+        return {code,from};
+      };
+      const made=assemble(true) || assemble(false);
+      if (!made) throw bad(lineOf(parts[0].s.line),'Too many signals cross in and out of the faster lines. The DSP-88 has '+MC.NBUF+' buffers. Set fewer names inside.');
+      /** @type {[number,number][]} */ const loops=[];
+      made.code.forEach((c,i)=>{ if (c[0]==='SAMPLE') loops.push([i,i]); else if (c[0]==='END') loops[loops.length-1][1]=i; });
+      return program(made.code,made.from,assignRegisters(made.code,made.from,loops,free.slice(),at),samples);
+    }
   }
+
+  /**
+   * The lines of an effect that has parts at a higher rate or state of its own in functions and repeats, as plain SPL
+   * (74.1, 74.2): each place that keeps something keeps it in a map, found by where the line is and which pass it is on.
+   * No name is lowered by the compiler first, so the script checks how it places them.
+   * @param {ReturnType<typeof read>} r @param {(s: string) => string} timed @param {boolean} clock @param {(row: string) => void} plain
+   * a line at the top, as every effect's @param {string[]} out
+   */
+  function owningScript(r,timed,clock,plain,out) {
+    const helpers=new Set(r.defs.flatMap(s=>s.match(/^\s*def\s+(\w+)/)?.slice(1) || []));
+    let place=0, partAt=0;
+    /** @typedef {{kind:string,me:string,cx:string,own:Map<string,string>,free:Set<string>,done?:() => void}} Scope */
+    /** @param {string} s @param {(code: string) => string} f its code, never what is in quotes */
+    const code=(s,f)=>s.split('"').map((x,i)=>i%2?x:f(x)).join('"');
+    /** @param {string[]} rows @param {Scope} root */
+    const write=(rows,root)=>{
+      /** @type {Scope[]} */ const open=[root];
+      for (const row of rows) {
+        const t=code(row,x=>x.includes('#')?x:x).replace(/#.*$/,'').trim(), now=open[open.length-1];
+        if (!t) continue;
+        const names=new Map(open.flatMap(s=>[...s.own]));
+        const say=(/** @type {string} */ s)=>timed(code(s,x=>x.replace(/\b([A-Za-z_]\w*)\b(\s*\(\s*(\))?)?/g,(all,name,call,close)=>{
+          if (call) return helpers.has(name) ? name+'('+now.cx+', kid_('+now.me+', !c'+(++place)+'!)'+(close?')':', ') : (names.get(name)||name)+call;
+          if (names.has(name)) return /** @type {string} */ (names.get(name));
+          return now.free.has(name) ? now.cx+'.'+name : name;
+        })).replace(/!(\w+)!/g,'"$1"'));
+        if (ENDS.test(t)) {
+          if (now.done) now.done(); else out.push('end');
+          open.pop();
+          continue;
+        }
+        const own=/^(state|line)\s+(\w+)\s*=\s*(.+)$/i.exec(t);
+        if (own) {
+          const at=now.me+'.'+own[2];
+          out.push('if not has('+now.me+', "'+own[2]+'")', at+' = '+(own[1].toLowerCase()==='line' ? 'line_('+say(own[3])+', '+now.cx+'.sr)' : say(own[3])), 'end');
+          now.own.set(own[2],at);
+          continue;
+        }
+        const def=/^def\s+(\w+)\s*\(([^)]*)\)/.exec(t);
+        if (def) {
+          const inputs=def[2].split(',').map(x=>x.trim()).filter(Boolean);
+          out.push('def '+def[1]+'('+['cx_','me_',...inputs].join(', ')+')');
+          if (clock) out.push('let clock_ = cx_.clock','let end_ = cx_.end','let block_ = cx_.block');
+          open.push({kind:'def',me:'me_',cx:'cx_',own:new Map(),free:new Set(Object.keys(READS).filter(n=>!inputs.includes(n)))});
+          continue;
+        }
+        const part=/^oversample\s+(\d)/.exec(t);
+        if (part) {
+          const p=r.parts[partAt++], k='z'+(++place), rate=+part[1], me='me'+k+'_', cx='cx'+k+'_', sent=p.back||[];
+          const kept=p.names||[];
+          for (const {n,b,still} of kept) {
+            out.push('let keep'+k+n+' = '+n);
+            if (!still) out.push('let up'+k+n+' = up_(cell_('+now.me+', "u'+k+n+'", 39, 0), 0, hb_, ['+(b?'bit_('+n+')':n)+'], '+rate+')');
+          }
+          for (const {n} of sent) out.push('let dn'+k+n+' = []');
+          out.push('let '+me+' = kid_('+now.me+', "'+k+'")','repeat '+rate+' as t'+k,'let '+cx+' = ctx_('+now.cx+', '+rate+', t'+k+')');
+          for (const {n,b,still} of kept) out.push(n+' = '+(still?'keep'+k+n:'up'+k+n+'[t'+k+']'+(b?' > 0.5':'')));
+          open.push({kind:'part',me,cx,own:new Map(),free:new Set(['sr']),done:()=>{
+            for (const {n,b} of sent) out.push('push(dn'+k+n+', '+(b?'bit_('+n+')':n)+')');
+            out.push('end');
+            for (const {n} of kept) if (!sent.some(x=>x.n===n) && !(p.set||[]).includes(n)) out.push(n+' = keep'+k+n);
+            for (const {n,b} of sent) out.push(n+' = down_(cell_('+now.me+', "d'+k+n+'", 39, 0), 0, hb_, dn'+k+n+', '+rate+')[0]'+(b?' > 0.5':''));
+          }});
+          continue;
+        }
+        const loop=/^repeat\s+(.+?)(?:\s+as\s+(\w+))?$/.exec(t);
+        if (loop) {
+          const k='r'+(++place), pass=loop[2]||'i'+k, me='me'+k+'_';
+          // (a stereo loop's channel, written out before: its lines count as the top's)
+          if (loop[1]==='1' && !loop[2] && open.every(s=>s.kind==='top')) { out.push('repeat 1'); open.push({...now,own:new Map(),done:undefined}); continue; }
+          out.push('repeat '+say(loop[1])+' as '+pass,'let '+me+' = kid_('+now.me+', "'+k+'_" + '+pass+')');
+          open.push({kind:'repeat',me,cx:now.cx,own:new Map(),free:now.free});
+          continue;
+        }
+        if (OPENS.test(t)) { out.push(say(t)); open.push({...now,kind:now.kind==='top'?'if':now.kind,own:new Map(),done:undefined}); continue; }
+        if (now.kind==='top') { plain(say(row)); continue; }
+        const keep=(/** @type {number} */ n)=>'cell_('+now.me+', "k'+(++place)+'", '+n+', 0), 0, ', n=now.cx+'.n, ', sr=now.cx+'.sr, ';
+        out.push(say(t).replace(/^(let\s+\w+\s*=\s*)(\w+)\s*\(/,(full,prefix,name)=>{
+          if (name==='peakHold' || name==='follow') return prefix+name+'_('+keep(1)+sr;
+          if (name==='phaseFrom') return prefix+'phaseFrom_('+keep(1)+n+sr;
+          if (name==='phaseStep' || name==='phaseHz') return prefix+'advance_('+keep(1)+(name==='phaseStep'?'1':now.cx+'.sr')+', 1, '+n;
+          if (name==='noise') return prefix+'noise_('+keep(1)+n;
+          if (name==='lag') return prefix+'lag_('+keep(1);
+          if (name==='sampleHold') return prefix+'hold_('+keep(2);
+          if (sweeps.includes(name)) return prefix+'sweep_('+keep(2)+sr+sweeps.indexOf(name)+', ';
+          if (gatedFilters.has(name)) return prefix+'gated_('+keep(2)+sr+'"'+gatedFilters.get(name)+'", ';
+          return filters.has(name) ? prefix+'filter_('+keep(2)+sr+'"'+name+'", ' : full;
+        }));
+      }
+    };
+    return write;
+  }
+  const OWNING = `
+def kid_(m, key)
+  if not has(m, key)
+    m[key] = {}
+  end
+  return m[key]
+end
+def cell_(m, key, n, start)
+  if not has(m, key)
+    m[key] = list(n, start)
+  end
+  return m[key]
+end
+def bit_(x)
+  if x
+    return 1
+  end
+  return 0
+end
+def ctx_(cx, rate, t)
+  return {n: cx.n * rate + t, sr: cx.sr * rate, bpm: cx.bpm, pos: cx.pos, clock: cx.clock, end: cx.end, block: cx.block}
+end
+def up_(s, i, c, xs, rate)
+  let ys = []
+  for x in xs
+    push(ys, half_(s, i, c, 0, x))
+    push(ys, half_(s, i + 6, c, 1, x))
+  end
+  if rate > 2
+    return up_(s, i + 13, c, ys, rate / 2)
+  end
+  return ys
+end
+def down_(s, i, c, xs, rate)
+  let ys = []
+  repeat len(xs) / 2 as j
+    push(ys, (half_(s, i, c, 0, xs[2 * j]) + half_(s, i + 6, c, 1, s[i + 12])) / 2)
+    s[i + 12] = xs[2 * j + 1]
+  end
+  if rate > 2
+    return down_(s, i + 13, c, ys, rate / 2)
+  end
+  return ys
+end`;
 
   /**
    * The block as a plain SPL script over a list of samples: what the program is held to. A run says the left
@@ -1555,14 +2194,15 @@
    * @param {ReturnType<typeof read>} r @param {number[]} inL @param {number[]} inR @param {{ knobs?: number[], sr?: number, bpm?: number, pos?: number, running?: boolean, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }} [o]
    */
   function reference(r, inL, inR, o = {}) {
-    const interval=typeof r.prog.automation==='number'?r.prog.automation:MC.CHUNK;
+    const quick=(r.prog.code||[]).reduce((most,c)=>c[0]==='BUP' && !(+c[4]>2) ? Math.max(most,1+(+c[4]||0)) : most,0), owns=r.owns;
+    const interval=Math.min(typeof r.prog.automation==='number'?r.prog.automation:MC.CHUNK,MC.CHUNK>>quick);
     if (r.prog.code?.some(c=>c[0]==='VBANK')) throw Error('Test vector banks on DSP-88. Plain SPL has no band registers.');
     const sr = o.sr || 48000, num = (/** @type {number} */ x) => String(x), f32 = Math.fround;
     // Plain SPL functions have local scope. Thread the sample position
     // through helpers in the reference script when it uses the song clock.
     const blockTiming=[...r.main,...r.defs].some(s=>/\b(beatCycle|blockPhase|tickHz)\s*\(/.test(s));
     const clock=blockTiming || r.prog.code?.some(c=>c[0]==='BCLOCK');
-    const helpers=new Set(r.defs.flatMap(s=>s.match(/^\s*def\s+(\w+)/)?.slice(1) || []));
+    const helpers=new Set(owns ? [] : r.defs.flatMap(s=>s.match(/^\s*def\s+(\w+)/)?.slice(1) || []));
     const knobAt=(/** @type {number} */ i)=>f32(f32(Math.min(100,Math.max(0,o.knobs?.[i]??r.prog.defaults?.[i]??50)))/100);
     const timed=(/** @type {string} */ s)=>{
       s=s.replace(/\bscaled\s*\(\s*(\w+)\s*\)/g,(match,name)=>{
@@ -1580,7 +2220,7 @@
         return context?name+'('+context+(close?')':', '):match;
       });
     };
-    const out = r.defs.map(timed).concat([
+    const out = (owns ? [] : r.defs.map(timed)).concat([
       'def softLimit(value)', '  let x = clamp(value, -3, 3)', '  let q = x * x',
       '  return (q + 27) * x / (9 * q + 27)', 'end',
       'def roundAway(x)', '  return sign(x) * floor(abs(x) + 0.5)', 'end',
@@ -1628,7 +2268,7 @@
       '  return float32(x - float32(float32(float32(x * x) * x) * float32(4 / 27)))', 'end');
     // Feedback can magnify one rounding difference. Model BTANH's
     // single-precision polynomial independently of the preview machine.
-    if (r.prog.code?.some(c=>c[0]==='BTANH')) out.push(`
+    if (owns || r.prog.code?.some(c=>c[0]==='BTANH')) out.push(`
 def saturate(value)
   let x = float32(value)
   if abs(x) > float32(4.97)
@@ -1642,7 +2282,7 @@ end`);
     // Independent SPL model of the chip's two half-band paths. Each
     // channel owns 25 samples per rate change plus one previous fold input.
     const shapes=r.main.filter(s=>/^\s*(softClip|waveFold)\s*\(/.test(s)).length;
-    if (shapes) out.push('let paths_ = list('+152*shapes+', 0)', 'let hb_ = '+JSON.stringify(MC.halfBand), `
+    if (shapes || owns) out.push('let paths_ = list('+152*shapes+', 0)', 'let hb_ = '+JSON.stringify(MC.halfBand), `
 def half_(s, base, coeff, phase, x)
   repeat 3 as j
     let i = base + j * 2
@@ -1682,7 +2322,7 @@ end`);
     // Reference filters run as plain SPL, with separate histories for
     // every stage and channel. The chip rounds each stage to float.
     const sweepCount=r.prog.code?.filter(c=>c[0]==='BSVF').length || 0;
-    if (sweepCount) out.push('let svf_ = list('+2*sweepCount+', 0)',`
+    if (sweepCount || owns) out.push('let svf_ = list('+2*sweepCount+', 0)',`
 def sweep_(z, i, sr, mode, x, hz, resonance)
   let w = clamp(hz, sr * 0.0001, sr * 0.45) * (3.141592653589793 / sr)
   let g = w * (15 - w * w) / (15 - 6 * w * w)
@@ -1706,7 +2346,7 @@ def sweep_(z, i, sr, mode, x, hz, resonance)
   return low + high
 end`);
     const stages=r.prog.code?.filter(c=>c[0]==='BQ' || c[0]==='BQGATE').length || 0;
-    if (stages) out.push(
+    if (stages || owns) out.push(
       'let history_ = list('+2*stages+', 0)',
       'def gated_(z, i, sr, kind, gate, x, hz, q)',
       '  if not gate', '    return x', '  end',
@@ -1741,12 +2381,12 @@ end`);
     for (const [n, s] of r.lines) out.push('let ' + n + ' = {b: list(' + (Math.max(Math.floor(s * sr), MC.CHUNK) + 4) + ', 0), old: list('+interval+', 0), count: 0, w: 0, z: 0, sr: sr}');
     for (const [n, v] of r.states) out.push('let ' + n + ' = ' + num(v));
     const phases=r.main.filter(s=>/^\s*let\s+\w+\s*=\s*(phaseStep|phaseHz|phaseFrom|blockPhaseHz|syncPhase)\s*\(/.test(s)).length;
-    if (phases) out.push('let phases_ = list('+phases+', 0)',
+    if (phases || owns) out.push('let phases_ = list('+phases+', 0)',
       'def advance_(p, i, divisor, chunk, n, rate)',
       '  if n % chunk == 0', '    let step = max(0, rate / divisor)',
       '    if chunk == 1', '      step = min(step, 1)', '    end',
       '    let x = p[i] + step * chunk', '    p[i] = x - floor(x)', '  end', '  return p[i]', 'end');
-    if (phases) out.push('def phaseFrom_(p, i, n, sr, rate, start)',
+    if (phases || owns) out.push('def phaseFrom_(p, i, n, sr, rate, start)',
       '  if n == 0', '    p[i] = start - floor(start)', '  end',
       '  return advance_(p, i, sr, 1, n, rate)', 'end');
     if (phases) out.push('def sync_(p, i, n, sr, bpm, pos, beats, hz)',
@@ -1772,7 +2412,7 @@ end`);
       'def noiseHz_(s, ticks, i, n, sr, initial, rate)', '  if ticks[i] <= 0',
       '    noise_(s, i, n, initial)', '    ticks[i] = sr / rate', '  end',
       '  ticks[i] = ticks[i] - 1', '  return floor(s[i] / 256) / 8388608 - 1', 'end');
-    if (noises) out.push('let seeds_ = list('+noises+', 0)',
+    if (noises || owns) out.push('let seeds_ = list('+noises+', 0)',
       'def noise_(s, i, n, initial)', '  if n == 0', '    s[i] = initial', '  end',
       '  s[i] = (s[i] * 1664525 + 1013904223) % 4294967296', '  return floor(s[i] / 256) / 8388608 - 1', 'end');
     const glides=r.prog.code?.filter(c=>c[0]==='BGLIDE').length || 0;
@@ -1783,19 +2423,21 @@ end`);
       '  if g[i] < 0', '    g[i] = goal', '  end',
       '  g[i] = g[i] + (goal - g[i]) * amount', '  return g[i]', 'end');
     const lags=r.prog.code?.filter(c=>c[0]==='BLAG').length || 0;
-    if (lags) out.push('let lags_ = list('+lags+', 0)',
+    if (lags || owns) out.push('let lags_ = list('+lags+', 0)',
       'def lag_(s, i, x, amount)', '  s[i] = s[i] + (x - s[i]) * amount', '  return s[i]', 'end');
     const holds=r.prog.code?.filter(c=>c[0]==='BSH').length || 0;
-    if (holds) out.push('let held_ = list('+2*holds+', 0)',
+    if (holds || owns) out.push('let held_ = list('+2*holds+', 0)',
       'def hold_(h, i, x, trigger)', '  let on = trigger', '  if type(trigger) == "number"', '    on = trigger > 0.5', '  end',
       '  if on and not h[i+1]', '    h[i] = x', '  end', '  h[i+1] = on', '  return h[i]', 'end');
     const envelopes=r.prog.code?.filter(c=>c[0]==='BENV').length || 0;
-    if (envelopes) out.push('let env_ = list('+envelopes+', 0)',
+    if (envelopes || owns) out.push('let env_ = list('+envelopes+', 0)',
       'def peakHold_(e, i, sr, x, ms)', '  if x > e[i]', '    e[i] = x', '  else',
       '    e[i] = e[i] * exp(-1 / (max(ms, 0.000001) * 0.001 * sr))', '  end', '  return e[i]', 'end',
       'def follow_(e, i, sr, x, up, down)', '  let ms = down', '  if x > e[i]', '    ms = up', '  end',
       '  e[i] = e[i] + (x - e[i]) * (1 - exp(-1 / (max(ms, 0.000001) * 0.001 * sr)))', '  return e[i]', 'end');
     const late=MC.lateOf(r.prog);
+    if (owns) out.push(...OWNING.trim().split('\n'),'def line_(secs, rate)',
+      '  return {b: list(max(floor(secs * rate), '+MC.CHUNK+') + 4, 0), old: list('+interval+', 0), count: 0, w: 0, z: 0, sr: rate}','end','let own_ = {}');
     if (late.k>=0) out.push('let lookMs_ = '+r.knobs[late.k]+' * '+num(late.hi-late.lo)+' + '+num(late.lo),
       'let lag_ = round(lookMs_ * 0.001 * sr)', 'let pastL_ = list(lag_, 0)', 'let pastR_ = list(lag_, 0)');
     const side = MC.readsSide(r.prog);
@@ -1804,14 +2446,14 @@ end`);
     out.push('let in_l_ = [' + Array.from(inL, x => num(f32(x))).join(', ') + ']', 'let in_r_ = [' + Array.from(inR, x => num(f32(x))).join(', ') + ']',
       'let out_l_ = []', 'let out_r_ = []', 'for left in in_l_ as n_', '  let right = in_r_[n_]');
     if (side) out.push('  let inputB = in_b_[n_]');
-    if (r.main.some(line=>/\bpos\b/.test(line)))
+    if (owns || r.main.some(line=>/\bpos\b/.test(line)))
       out.push('  let pos = origin_ + (n_ - n_ % '+interval+') * (bpm / (15 * sr))');
     if (clock) out.push('  let offset_ = n_ % '+interval, '  let clock_ = origin_ + (n_ - offset_) * (bpm / (15 * sr)) + offset_ * (bpm / (15 * sr))');
     if (blockTiming) out.push('  let block_ = floor(n_ / '+interval+')',
       '  let end_ = origin_ + (min(len(in_l_), (block_ + 1) * '+interval+') - 1) * (bpm / (15 * sr))');
     let history=0, glideIndex=0, noiseIndex=0, lagIndex=0, phaseIndex=0, holdIndex=0, sweep=0, path=0, mono=false, delayed=false, envelope=0;
-    for (const l of r.main) {
-      const call=timed(l), m=call.match(/^\s*(\w+)\s*\((.*)$/);
+    const plain=(/** @type {string} */ call)=>{
+      const m=call.match(/^\s*(\w+)\s*\((.*)$/);
       if (m?.[1]==='mono') {
         mono=true;
         out.push('  left = (left + right) * 0.5', '  right = left');
@@ -1861,7 +2503,15 @@ end`);
           return prefix+'filter_(history_, '+(history-2)+', sr, "'+name+'", ';
         }));
       }
-    }
+    };
+    if (owns) {
+      out.push('let cx_ = {n: n_, sr: sr, bpm: bpm, pos: pos'+(clock?', clock: clock_':', clock: 0')+(blockTiming?', end: end_, block: block_':', end: 0, block: 0')+'}');
+      const write=owningScript(r,timed,!!clock,plain,out), at=out.splice(0);
+      // (its functions first: their places are found as the lines that call them are written)
+      write(r.defs,{kind:'top',me:'own_',cx:'cx_',own:new Map(),free:new Set()});
+      out.push(...at);
+      write(r.main,{kind:'top',me:'own_',cx:'cx_',own:new Map(),free:new Set()});
+    } else for (const l of r.main) plain(timed(l));
     out.push('  push(out_l_, left)', '  push(out_r_, right)', 'end', 'say out_l_', 'say out_r_');
     return out.join('\n') + '\n';
   }
@@ -2106,9 +2756,9 @@ end`);
     const m = /^\s*effect\s+(?:"([^"]*)"|([A-Za-z_][A-Za-z0-9_]*))\s*(#.*)?$/.exec(ls[i]); if (!m) throw bad(i + 1, 'EFFECT NAME');
     /** @type {{ line: number, text: string }[]} */ const lines = []; let depth = 0, n = i + 1;
     for (; n < ls.length; ++n) {
-      const ends = /^\s*end\s*(#.*)?$/.test(ls[n]);
+      const ends = ENDS.test(ls[n]);
       if (ends && depth === 0) break;
-      if (ends) --depth; else if (/^\s*(if|repeat|for|while|def)\b/.test(ls[n])) ++depth;
+      if (ends) --depth; else if (OPENS.test(ls[n])) ++depth;
       lines.push({ line: n + 1, text: ls[n] });
     }
     if (n >= ls.length) throw bad(i + 1, 'EFFECT WITHOUT END');
@@ -2122,7 +2772,7 @@ end`);
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
     vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat(chipOps),
-      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'picture', 'handle', ...PICTURES, ...ROLES, 'lookahead', 'automation', 'control', 'mark', 'cube', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'end'] }),
+      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'picture', 'handle', ...PICTURES, ...ROLES, 'lookahead', 'automation', 'control', 'mark', 'cube', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'oversample', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
       return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text).prog]] };

@@ -3381,6 +3381,9 @@
       "name",
       "value"
     ],
+    "design.path": [
+      "value"
+    ],
     "design.pixel": [
       "name",
       "nodes",
@@ -3721,6 +3724,7 @@
     "dz.open": [
       "value"
     ],
+    "dz.path.": [],
     "dz.ren": [],
     "dz.studio": [
       "name",

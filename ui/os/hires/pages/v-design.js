@@ -123,6 +123,7 @@ function draw(r) {
     targetPicker(targets.list,active,sx,c.y,sw-(toggle?66:0));
     if (toggle) K.button('dz.listen',sx+sw-62,c.y,62,18,{cmd:'design.listen',label:standalone?'LIVE':'TEST',icon:null,primary:true});
   }
+  if (p && U.design.path && effectField) { pathPanel(p, effectField, sx, c.y + dy, sw, height - dy); return; }
   // Only line links require matching instructions from a saved program.
   const source=/** @type {SplField|null} */ (effectField);
   if (p && source && standalone) {
@@ -1506,6 +1507,59 @@ function draftSide(p, face, x, y, w, h, active) {
   K.label('dz.draft.status', panel.x, top + 10, panel.w, insert && A.effectTargets().list.length > 1 ? 'CHOOSE THIS INSERT OR ALL' : 'PREVIEW ONLY  ·  APPLY TO PLAY', 'g4', 'small');
   if (h - height >= 80) readPanel('dz.code', face.trace ? 'DRAFT MICROCODE  ' + face.trace.prog.cost + ' CYCLES' : 'CURRENT MICROCODE', 'mMEMORY', face.trace?.prog || p, x, y + height + 10, w, h - height - 10, 'ink');
 }
+// The way sound goes through an effect, drawn from its script (core/spl-path.js): a box a line, its knobs as dots, a
+// dashed wire for what comes round again. While the script has a mistake, the last drawing stays, with no links.
+/** @type {{ src: string, w: number, name: string, at: PathLayout | null }} */ const drawnPath = { src: '', w: 0, name: '', at: null };
+const pathScroll = { v: 0, line: 0 };
+/** @type {Record<string, Colour>} */ const PATH_COL = { end: 'g11', own: 'mPh', filter: 'mBh', delay: 'mGh', source: 'mOh', level: 'mYh', bands: 'mCh', shape: 'mRh', gain: 'paper', sum: 'paper' };
+/** @param {MicroProg} p @param {SplField} field @param {number} x @param {number} y @param {number} w @param {number} h */
+function pathPanel(p, field, x, y, w, h) {
+  const r = K.panel(x, y, w, h, 'PATH', {}), SB = K.SB(), vw = r.w - SB - 2, D = drawnPath, read = A.effectPlan(field.src);
+  if (D.name !== p.name) { D.at = null; D.name = p.name; pathScroll.v = 0; }
+  if (read && (D.src !== field.src || D.w !== vw || !D.at)) { D.src = field.src; D.w = vw; D.at = window.S88Path.layout(window.S88Path.graph(read), vw); }
+  const L = D.at; if (!L) return;
+  const live = !!read, line = K.edit?.id === 'dz.text' ? field.src.slice(0, K.edit.caret).split('\n').length : 0;
+  const source = field.src.split('\n'), total = L.h + 8;
+  if (line && line !== pathScroll.line) { // (the line typed on, its box kept in sight)
+    const b = L.boxes.find(q => q.line === line);
+    if (b && (b.y < pathScroll.v || b.y + b.h > pathScroll.v + r.h)) pathScroll.v = b.y - r.h / 3;
+  }
+  pathScroll.line = line;
+  pathScroll.v = clamp(pathScroll.v, 0, Math.max(0, total - r.h));
+  if (total > r.h) K.scrollbar('dz.pathbar', r.x + r.w - SB, r.y, SB, r.h, { pos: pathScroll.v, view: r.h, total, notch: 24, set: v => { pathScroll.v = v; }, area: { x: r.x, y: r.y, w: vw, h: r.h }, tip: 'Scroll' });
+  const hot = K.hover?.id.startsWith('dz.path.') ? Number(K.hover.id.slice(8)) : -2; // (-1: a wire on its way past a row)
+  const oy = Math.round(r.y + 4 - pathScroll.v);
+  G.fill(r.x, r.y, vw, r.h, 'paper2');
+  G.clip(r.x, r.y, vw, r.h);
+  for (const g of L.groups) {
+    G.fill(r.x + g.x, oy + g.y, g.w, g.h, g.kind === 'fast' ? 'mYh' : 'g12'); G.frame(r.x + g.x, oy + g.y, g.w, g.h, 'g8');
+  }
+  for (const lit of [false, true]) for (const q of L.wires) {
+    if ((q.from === hot || q.to === hot) !== lit) continue;
+    const col = /** @type {Colour} */ (lit ? 'select' : q.back ? 'amberDk' : 'g6');
+    q.points.forEach(([bx, by], i) => { if (!i) return;
+      const [ax, ay] = q.points[i - 1], x0 = Math.min(ax, bx), y0 = Math.min(ay, by), n = Math.max(Math.abs(bx - ax), Math.abs(by - ay)) + 1, flat = ay === by;
+      if (q.back) for (let k = 0; k < n; k += 5) { const m = Math.min(3, n - k); G.fill(r.x + x0 + (flat ? k : 0), oy + y0 + (flat ? 0 : k), flat ? m : 1, flat ? 1 : m, col); }
+      else G.fill(r.x + x0, oy + y0, flat ? n : 1, flat ? 1 : n, col); });
+  }
+  for (const g of L.groups) if (oy + g.y + 11 > r.y && oy + g.y < r.y + r.h) { // (over the wires, so it reads)
+    G.fill(r.x + g.x + 3, oy + g.y + 2, G.tw(g.label, 'small') + 3, 8, g.kind === 'fast' ? 'mYh' : 'g12');
+    K.label('dz.pathgroup' + g.id, r.x + g.x + 4, oy + g.y + 6, g.w - 8, g.label, 'g4', 'small');
+  }
+  for (const b of L.boxes) {
+    const bx = r.x + b.x, by = oy + b.y; if (by + b.h <= r.y || by >= r.y + r.h) continue;
+    G.fill(bx, by, b.w, b.h, line && b.line === line ? 'amber' : PATH_COL[b.kind] || 'paper'); G.frame(bx, by, b.w, b.h, b.id === hot ? 'select' : 'g4');
+    if (b.keeps) G.fill(bx + 1, by + 1, 2, b.h - 2, 'amberDk'); // (it keeps something from sample to sample)
+    const dots = Math.min(b.knobs.length, Math.floor((b.w - 30) / 5)), room = b.w - 8 - (dots > 0 ? dots * 5 + 1 : 0);
+    const both = b.name && b.op && G.tw(b.name + ' ' + b.op, 'small') <= room, short = b.op.length > 1 && b.kind !== 'sum' && b.kind !== 'gain' ? b.op : b.name || b.op;
+    K.elide('dz.pathname' + b.id, bx + 5, by + b.h / 2, room, both ? b.name + ' ' + b.op : short, 'ink', 'small');
+    for (let k = 0; k < dots; ++k) G.fill(bx + b.w - 5 - k * 5, by + b.h - 5, 3, 3, 'mO');
+    const top = Math.max(by, r.y), bottom = Math.min(by + b.h, r.y + r.h);
+    if (live && b.line && bottom - top >= 8) K.region(bx, top, b.w, bottom - top, { id: 'dz.path.' + b.id, cmd: 'view.scroll', keepEdit: true, click: () => field.goToLine(b.line),
+      tip: 'SPL line ' + b.line + '   ' + (source[b.line - 1] || '').trim() + (b.knobs.length ? '   ·   ' + b.knobs.join(', ') : '') });
+  }
+  G.unclip();
+}
 /** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h */
 function asSpl(p, x, y, w, h) {
   if (!p) return;
@@ -1544,7 +1598,9 @@ function asSpl(p, x, y, w, h) {
   K.button('dz.apply', left, y, 70, 18, { cmd: 'design.text', args: { value: cur }, label: shared ? 'ALL '+count : 'APPLY', primary: true, icon: null, tip:shared ? 'Apply to every insert using this program (Ctrl or Cmd + Enter)' : 'Apply changes' });
   K.button('dz.revert', left + 74, y, 70, 18, { cmd: 'design.textRevert', label: 'REVERT', icon: null, disabled: !edited && U.design.text == null });
   K.button('dz.script', x + w - 90, y, 90, 18, { cmd: 'design.script', label: 'TO SCRIPT', icon: null });
-  if (edited && x+w-left>=296) K.label('dz.edited', left + 150, y + 9, x+w-left-246, 'EDITED', 'amber', 'small');
+  const drawn = !!p.spl && A.designTool() === 'MUSIC EFFECT' ? 50 : 0;
+  if (drawn) K.button('dz.path', x + w - 140, y, 46, 18, { cmd: 'design.path', label: 'PATH', icon: null, on: !!U.design.path });
+  if (edited && x+w-left>=296+drawn) K.label('dz.edited', left + 150, y + 9, x+w-left-246-drawn, 'EDITED', 'amber', 'small');
   const eh = h - 22 - 16;
   field.draw(x, y + 22, w, eh);
   if (field.message) K.elide('dz.t1503', x, y + 22 + eh + 8, w, '× ' + field.message, 'rec', 'small');
