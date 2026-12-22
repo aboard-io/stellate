@@ -1,4 +1,4 @@
-# S88_FUZZ: the STELLATE 88 engine under AddressSanitizer and UndefinedBehaviorSanitizer, its four libFuzzer targets,
+# S88_FUZZ: the STELLATE 88 engine under AddressSanitizer and UndefinedBehaviorSanitizer, its libFuzzer targets,
 # and the engine's own tests on the same sanitized build. Needs a clang with libFuzzer (Apple's has none: on a Mac,
 # Homebrew's llvm):
 #
@@ -24,7 +24,7 @@ add_custom_command(OUTPUT ${FUZZ_CORPUS}/song.dict
   COMMENT "Seeding the fuzzers' corpora from ui/songs and ui/presets")
 add_custom_target(s88_corpus ALL DEPENDS ${FUZZ_CORPUS}/song.dict)
 
-foreach(f json song loaders commands)
+foreach(f json song loaders commands net)
   add_executable(fuzz_${f} ${CMAKE_SOURCE_DIR}/tests/fuzz/fuzz_${f}.cpp)
   target_link_libraries(fuzz_${f} PRIVATE s88_engine_san)
   target_compile_options(fuzz_${f} PRIVATE -fsanitize=fuzzer)
@@ -33,14 +33,14 @@ foreach(f json song loaders commands)
   add_dependencies(fuzz_${f} s88_corpus)
   # the smoke run: the seeds and the regressions, then a few thousand mutations (new finds go to a scratch folder)
   set(runs 3000)
-  if(f STREQUAL "song" OR f STREQUAL "commands")
+  if(f STREQUAL "song" OR f STREQUAL "commands" OR f STREQUAL "net")
     set(runs 1500)
   endif()
   add_test(NAME fuzz_${f}_smoke
     COMMAND ${CMAKE_COMMAND} -E env ASAN_OPTIONS=detect_leaks=0:abort_on_error=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1
       $<TARGET_FILE:fuzz_${f}> -runs=${runs} -seed=1 -max_len=200000 -dict=${FUZZ_CORPUS}/song.dict
       ${CMAKE_BINARY_DIR}/fuzz_new_${f} ${FUZZ_CORPUS}/${f} ${CMAKE_SOURCE_DIR}/tests/fuzz/regressions/${f})
-  file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/fuzz_new_${f} ${CMAKE_SOURCE_DIR}/tests/fuzz/regressions/${f})
+  file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/fuzz_new_${f} ${FUZZ_CORPUS}/${f} ${CMAKE_SOURCE_DIR}/tests/fuzz/regressions/${f})
 endforeach()
 
 # the engine's tests, sanitized

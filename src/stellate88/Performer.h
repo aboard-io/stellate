@@ -123,6 +123,10 @@ struct Performer {
     float seconds(uint64_t now, double sr) const {
         return now > changed ? float((now-changed)/sr) : 0.f;
     }
+    // how long since the last key was let go, 0 while one is held; a stroke goes on over a gap no longer than a bow's lift
+    bool flows(uint64_t now,double sr,int pg,int key) const {
+        return pg==sound && last>=0 && key!=last && now-attack>=.03*sr && (held || seconds(now,sr)<=.03f);
+    }
     float air(float dt) const {
         return held ? std::min(1.f,spent+dt*(.07f+.09f*effort)) : std::max(0.f,spent-1.8f*dt);
     }

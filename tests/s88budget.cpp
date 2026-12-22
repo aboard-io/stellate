@@ -87,8 +87,8 @@ int main(int argc, char** argv) {
     const int partN = mode == "songs" && argc > 3 ? std::max(1, std::atoi(argv[3])) : 1, partK = partN > 1 ? std::atoi(argv[2]) % partN : 0;
     const std::string meta = readFile(ui + "/samples.json"), wav = readFile(ui + "/samples.wav");
 
-    // ---- eight tracks: the engine's slots, the host's parameters
-    check(numTracks == 8 && numParams == 97 + 8 * EP_COUNT + numGroups * GP_COUNT + EP_COUNT, "eight tracks: the engine's slots and the host parameters (97, then 8 x 4 EQ, 2 x 5 GROUP, 4 MASTER EQ)");
+    // ---- sixteen tracks: the engine's slots, the host's parameters
+    check(numTracks == 16 && P_MORE == 97 + 8 * EP_COUNT + numGroups * GP_COUNT + EP_COUNT && numParams == P_MORE + 8 * (TP_COUNT + EP_COUNT), "sixteen tracks: the host parameters of the first eight where they were, the rest appended");
 
     // ---- the fold-down, against the fixtures (the JS kernel's ui/os/doc/fold.js is checked against the same)
     if (rest) {
@@ -96,7 +96,7 @@ int main(int argc, char** argv) {
         int n = 0, ok = 0;
         for (const char* f : { "river11", "euclid10" }) {
             const Json in = parsed(readFile(tests + "/fixtures/fold/" + f + ".json"));
-            const Json out = foldTracks(in);
+            const Json out = foldTracks(in, 8);
             const std::string fx = tests + "/fixtures/fold/" + f + ".folded.json";
             if (write) std::ofstream(fx) << out.dump();
             ++n;
@@ -107,23 +107,23 @@ int main(int argc, char** argv) {
             std::printf("     %s: %zu tracks to %zu;%s\n", f, in["tracks"].size(), out["tracks"].size(), how.c_str());
             check(out["tracks"].size() == 8, std::string(f) + ": folded to eight tracks");
             const Song s = songFromJson(in);
-            check(s.nTracks == 8, std::string(f) + ": the engine reads it as eight");
+            check(s.nTracks == int(in["tracks"].size()), std::string(f) + ": the engine has room for them all and folds none");
         }
         check(ok == n, "the fold is its fixture (tests/fixtures/fold: the JS kernel must agree)");
         // PADS: euclid10's second WORLD and CONGA play on the first KICK's free pads; the notes are all there
-        const Json in = parsed(readFile(tests + "/fixtures/fold/euclid10.json")), out = foldTracks(in);
+        const Json in = parsed(readFile(tests + "/fixtures/fold/euclid10.json")), out = foldTracks(in, 8);
         bool pads = false;
         for (const auto& r : out["fold"].items()) pads = pads || r["how"].str("") == "PADS";
         check(pads, "a drum track folds onto another kit's free pads");
         // SOUND: river11's RISER plays on another track as one of its sounds, its sections changing to it and back
-        const Json rv = foldTracks(parsed(readFile(tests + "/fixtures/fold/river11.json")));
+        const Json rv = foldTracks(parsed(readFile(tests + "/fixtures/fold/river11.json")), 8);
         int progs = 0, pcs = 0;
         for (const auto& t : rv["tracks"].items()) progs += int(t["sounds"].size());
         for (const auto& x : rv["sections"].items()) pcs += x["pc"].isArray() ? 1 : 0;
         check(progs > 0 && pcs >= 2, "a track that rests where another plays folds onto it as a sound, with sound changes");
         // a song of 8 comes back as it is
         const Json eight = parsed(readFile(ui + "/songs/river.json"));
-        check(foldTracks(eight).dump() == eight.dump(), "a song of eight tracks is not folded");
+        check(foldTracks(eight, 8).dump() == eight.dump(), "a song of eight tracks is not folded");
     }
 
     // ---- sound change: track 0 plays a saw in section 1 (bars 0-1) and sound 1 (silent) in section 2 (bars 2-3)

@@ -2,8 +2,9 @@
 //   build/s88play JOBS.json [threads]
 // JOBS is { sr, jobs: [{ out, patch, mono, secs, notes: [[t, key, vel, off], ...], cc: [[t, number, value], ...],
 // bends: [[t, semitones], ...] }] }: each job's patch on one track of a fresh engine with the mix left flat, its left
-// channel written as a float WAV. Prints, a job a line, its CPU time as ns a sample a sounding voice.
+// channel (or, by "chan", the "right" or the "mid", half their sum) written as a float WAV. Prints, a job a line, its CPU time as ns a sample a sounding voice.
 #include "Json.h"
+#include "Net.h"
 #include "Studio.h"
 #include <algorithm>
 #include <atomic>
@@ -45,6 +46,11 @@ std::string render(const Json& job, double sr, std::vector<float>* keep) {
     const std::string song = "{\"v\":4,\"mix\":{\"monoBass\":0,\"comp\":0,\"tape\":0,\"limiter\":0,\"dither\":0},\"tracks\":[{\"mode\":" + std::string(job["mono"].num() > 0 ? "1" : "0") +
         ",\"midiCh\":1,\"sends\":[0,0,0],\"patch\":" + job["patch"].dump() + "}],\"machine\":{\"dac\":\"CLEAN\"}}";
     if (!st->setSong(song)) return "the song does not load";
+    for (const Json& o : job["patch"]["ops"].items()) { // (a NET that cannot be played is silent in a song: here it is said why)
+        if (o["net"].isNull()) continue;
+        const auto c = graph::check(o["net"].isObject() ? o["net"].dump() : o["net"].str(""));
+        if (!c.ok) std::fprintf(stderr, "a NET patch is refused: %s\n", c.why.c_str());
+    }
     struct Ev { double t; MidiEvent m; };
     std::vector<Ev> ev;
     double sounding = 0;
@@ -60,6 +66,7 @@ std::string render(const Json& job, double sr, std::vector<float>* keep) {
     const long total = long(job["secs"].num(2) * sr / BLOCK) * BLOCK;
     std::vector<float> out(static_cast<size_t>(total)), L(BLOCK), R(BLOCK);
     std::vector<MidiEvent> now;
+    const std::string chan = job["chan"].str("");
     timespec a, b;
     for (int i = 0; i < 16; ++i) st->engine().process(L.data(), R.data(), nullptr, BLOCK);
     clock_gettime(CLOCK_THREAD_CPUTIME_ID, &a);
@@ -68,7 +75,7 @@ std::string render(const Json& job, double sr, std::vector<float>* keep) {
         now.clear();
         while (e < ev.size() && ev[e].t * sr < double(i + BLOCK)) { MidiEvent m = ev[e].m; m.offset = int(std::clamp(ev[e].t * sr - double(i), 0.0, BLOCK - 1.0)); now.push_back(m); ++e; }
         st->engine().process(L.data(), R.data(), nullptr, BLOCK, now.data(), int(now.size()));
-        std::copy(L.begin(), L.end(), out.begin() + i);
+        for (int k = 0; k < BLOCK; ++k) out[size_t(i + k)] = chan == "mid" ? .5f * (L[size_t(k)] + R[size_t(k)]) : chan == "right" ? R[size_t(k)] : L[size_t(k)];
     }
     clock_gettime(CLOCK_THREAD_CPUTIME_ID, &b);
     if (keep) *keep = out;

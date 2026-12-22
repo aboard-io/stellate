@@ -22,3 +22,9 @@ STELLATE is a modern music workstation. The idea that it is a machine from 1988 
 - Old songs, preset names and addresses keep working. A rename leaves an alias.
 - Run the smallest test that can catch your mistake (see CLAUDE.md). The Mac is shared by all the streams: at most four jobs in a build.
 - Say what was not checked. Nobody has listened unless a person has.
+
+## Nothing old has to be kept
+
+Decided on 22 December 2026, and it overrides any rule above that says otherwise. There are no users, so old presets, songs, saved codes, names and addresses do not have to match or load. Improve anything, and expand the engine freely. Convert what the app ships, once, and delete the old path instead of keeping both. No aliases or adapters for the past.
+
+What still holds: what we ship must work after a change, sounds are measured and not only different, one stream's change must not break another's, and the audio thread stays safe. Work the owner has not committed is not touched.

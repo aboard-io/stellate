@@ -1,0 +1,77 @@
+// Wood.h's bank.
+#include "Wood.h"
+#include "Maths.h"
+#include "WoodTables.h"
+#include <algorithm>
+#include <cmath>
+
+namespace s88 {
+namespace wood {
+namespace {
+constexpr double PI = 3.14159265358979323846;
+static_assert(TABLES[3].wood + lanes + courses * courseN <= maxModes, "every instrument's modes fit");
+void ring(const Voicing& v, float* re, float* im, const float* x, float* L, float* R, int from, int to, int n) {
+    alignas(32) float aL[16][lanes] = {}, aR[16][lanes] = {};
+    for (int i = from; i < to; i += lanes) {
+        alignas(32) float a[lanes], b[lanes];
+        const float *cr = v.cr + i, *ci = v.ci + i, *gl = v.gl + i, *gr = v.gr + i;
+        for (int j = 0; j < lanes; ++j) { a[j] = re[i + j]; b[j] = im[i + j]; }
+        for (int s = 0; s < n; ++s) {
+            const float d = x[s];
+            for (int j = 0; j < lanes; ++j) {
+                const float p = cr[j] * a[j] - ci[j] * b[j] + d, q = ci[j] * a[j] + cr[j] * b[j];
+                a[j] = p; b[j] = q;
+                aL[s][j] += q * gl[j]; aR[s][j] += q * gr[j];
+            }
+        }
+        for (int j = 0; j < lanes; ++j) { re[i + j] = std::fabs(a[j]) < 1e-15f ? 0.f : a[j]; im[i + j] = std::fabs(b[j]) < 1e-15f ? 0.f : b[j]; }
+    }
+    for (int s = 0; s < n; ++s) for (int j = 0; j < lanes; ++j) { L[s] += aL[s][j]; R[s] += aR[s][j]; }
+}
+} // namespace
+
+void make(Voicing& v, int model, double sr) { const Table& t = TABLES[model]; make(v, t.m, t.wood, t.m + t.wood, t.strings, sr, 1); v.gain = t.gain; }
+int lowest(int model, const Mode*& m) { m = TABLES[model].m; return TABLES[model].wood; }
+
+void make(Voicing& v, const Mode* m, int wood, const Mode* str, int strings, double sr, double size) {
+    v = Voicing {};
+    const auto put = [&](int at, const Mode& q, double hz) {
+        if (hz <= 0 || hz > .45 * sr) return;
+        const double w = 2 * PI * hz / sr, d = PI * hz / (q.q * sr), r = s88m::exp(-d);
+        v.cr[at] = float(r * s88m::cos(w)); v.ci[at] = float(r * s88m::sin(w));
+        v.gl[at] = float(q.a * 2 * d * (1 - q.side)); v.gr[at] = float(q.a * 2 * d * (1 + q.side));
+    };
+    for (int i = 0; i < wood; ++i) put(i, m[i], m[i].hz / size);
+    v.woodN = (wood + lanes - 1) / lanes * lanes;
+    // the open strings, each in whole lanes, so that one can be kept from ringing
+    for (int i = 0; i < strings; ++i) put(v.woodN + i / partials * courseN + i % partials, str[i], str[i].hz);
+    v.n = v.woodN + (strings + partials - 1) / partials * courseN;
+    const double k = s88m::tan(PI * std::min(.45, 8000 / sr)), q = 1 / (1 + 1.41421356 * k + k * k);
+    v.b0 = float(q); v.b1 = float(-2 * q); v.a1 = float(2 * (k * k - 1) * q); v.a2 = float((1 - 1.41421356 * k + k * k) * q);
+}
+void State::rest() {
+    std::fill(re, re + maxModes, 0.f); std::fill(im, im + maxModes, 0.f);
+    x1 = x2 = y1 = y2 = 0; quiet = 0;
+}
+void State::run(const Voicing& v, const float* x, float* l, float* r, int n, float body, float strings, unsigned busy, double sr) {
+    float in = 0;
+    for (int s = 0; s < n; ++s) in = std::max(in, std::fabs(x[s]));
+    if (in > 1e-7f) quiet = int(2.5 * sr); // (the lowest string's own time to nothing)
+    else if (quiet <= 0) return;
+    else if ((quiet -= n) <= 0) { rest(); return; }
+    float L[16] = {}, R[16] = {}, zero[16] = {};
+    const float wet = body * v.gain;
+    strings *= v.gain;
+    if (body > 0) ring(v, re, im, x, L, R, 0, v.woodN, n);
+    for (int s = 0; s < n; ++s) {
+        const float y = v.b0 * (x[s] + x2) + v.b1 * x1 - v.a1 * y1 - v.a2 * y2;
+        x2 = x1; x1 = x[s]; y2 = y1; y1 = std::fabs(y) < 1e-15f ? 0.f : y;
+        l[s] += (1 - body) * x[s] + wet * (L[s] + y); r[s] += (1 - body) * x[s] + wet * (R[s] + y);
+    }
+    if (strings <= 0) return;
+    for (int s = 0; s < n; ++s) L[s] = R[s] = 0;
+    for (int c = 0, at = v.woodN; at < v.n; ++c, at += courseN) ring(v, re, im, busy >> c & 1 ? zero : x, L, R, at, at + courseN, n);
+    for (int s = 0; s < n; ++s) { l[s] += strings * L[s]; r[s] += strings * R[s]; }
+}
+} // namespace wood
+} // namespace s88

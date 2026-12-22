@@ -7,6 +7,9 @@
 // Maths.h's functions (s88m::) so the plugin and the browser compute alike.
 #pragma once
 #include "BuiltLib.h"
+#include "BowPlayer.h"
+#include "Expr.h"
+#include "Net.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -20,8 +23,10 @@ namespace kind {
 
 constexpr int memLen = 4096;     // floats of memory an operator has (the PLUCK's string, EngineImpl.h pluckLen), zeroed at a note's start
 constexpr int stateBytes = 2048; // and its model's own state
+// a string's end at its bridge, opened: the wave that arrives there and the one sent back. A rigid bridge sends back -arrive.
+struct BridgeEnd { float arrive = 0, back = 0; };
 struct Mem { float* buf; void* st; float reaction = 0; float returning = 0; float* incident = nullptr;
-    float* side = nullptr; }; // (side: a model that is stereo by itself leaves half its right less its left here, zeroed by the caller)
+    float* side = nullptr; BridgeEnd* bridge = nullptr; }; // (side: a model that is stereo by itself leaves half its right less its left here, zeroed by the caller)
 // The bridge returns energy to the first few free modes. Limit the injection
 // by each pole's loss so a held key cannot accumulate unbounded resonance.
 template<class T> inline void bridgeReturn(T& n, float reaction) {
@@ -82,6 +87,8 @@ struct Ctl {
     float player = 0, connection = 0, shift = 0, air = 1, supply = 1, bowMotion = 1;
     int previous = -1;
     float tongue = -1, growl = -1, flutter = -1, brassMute = -1;
+    ExprValues x;                      // the note's finger now (Expr.h)
+    int track = -1;                    // the track it plays on
     float soft = 0;                    // the track's soft pedal (CC67), 0..1: a kind with an action reads it (PIANO)
     uint32_t seed = 1;
     // its unison (57.2): the copies of the model wanted (a model that takes none plays one) and each one's pitch over hz;
@@ -93,6 +100,7 @@ struct Ctl {
     // voice keeps an LFO of its own (a drum pad, a layer, a model run alone)
     Lfo* lfo = nullptr;
     uint64_t now = 0;
+    bow::BowHand* hand = nullptr;      // the track's bow (BowPlayer.h), for the bowed strings; null: a string played alone
 };
 using Start = void (*)(Mem, const Ctl&);
 using Block = void (*)(Mem, const Ctl&);
@@ -190,6 +198,8 @@ extern const Model STRUCK_TINE, STRUCK_REED, STRUCK_PIANET, STRUCK_CLAVINET, STR
 extern const Model GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT,
     GUITAR_HARP, GUITAR_UKULELE, GUITAR_BANJO, GUITAR_SITAR, GUITAR_MANDOLIN, GUITAR_OUD, GUITAR_KOTO, GUITAR_DULCIMER; // Guitar.cpp (GUITAR, docs/GUITAR.md)
 #define S88_BUILT_COUNT_ONE(name) +1
+#define S88_NET_COUNT_ONE(name) + 1
+extern const Model NET_MODELS[0 S88_NET_MODEL_NAMES(S88_NET_COUNT_ONE)]; // NetKind.cpp (NET)
 extern const Model BUILT_MODELS[0 S88_BUILT_MODEL_NAMES(S88_BUILT_COUNT_ONE)]; // BuiltKind.cpp (BUILT): one a shipped instrument
 #undef S88_BUILT_COUNT_ONE
 

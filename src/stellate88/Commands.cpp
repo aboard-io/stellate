@@ -104,6 +104,14 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "getSong") return songJson(true);
     if (cmd == "setValues") return setValues(a[0]);
+    if (cmd == "net.units") return unit::describe(); // (Unit.h: every unit a NET patch may use, its inputs, outputs and ports)
+    if (cmd == "net.check") { // {net: a patch or a cube, or its text}: whether it plays, why not, a voice's slots
+        const Json& n = a[0].isObject() && a[0].has("net") ? a[0]["net"] : a[0];
+        const graph::Checked c = graph::check(n.isString() ? n.str() : n.dump());
+        Json r = Json::object(); r.set("ok", c.ok); r.set("why", c.why); r.set("slots", c.ok ? c.prog->cost : 0);
+        return r;
+    }
+    if (cmd == "net.library") { Json r = Json::array(); for (int i = 0; i < graph::libraryCount(); ++i) { bool g = false; r.push(Json::parse(graph::libraryText(i), &g)); } return r; }
     if (cmd == "status") return statusJson(true);
     if (cmd == "play") { command({ C::Play }); return true; }
     if (cmd == "stop") { command({ C::Stop }); return true; }
@@ -161,6 +169,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         r.set("sampleRate", eng->sampleRate());
         return r;
     }
+    if (cmd == "limits") { if ((a[0].isObject() || a[0].isString()) && !setLimits(a[0])) return false; return limitsJson(); } // song.limits: shown, or set (Limits.h)
     if (cmd == "budget") return budgetJson(); // section 22: the pool, the costs, ROM and RAM
     if (cmd == "cpu") { // MEMORY's CPU (Prof.h): the last second of audio, each part's ms of work in it
         CpuReport c;

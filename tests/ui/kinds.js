@@ -14,7 +14,7 @@ module.exports = (H, assert) => {
     window.S88State.U.more.ops = 1; // (pan, unison and the rest: under the operators' MORE)
     V.selectTrack(trackOfMode(0)); H.page('sound');
     const names = Object.keys(M.KINDS);
-    assert.deepStrictEqual(names, ['PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO', 'WIND', 'BRASS', 'BUILT', 'GUITAR', 'STRUCK']);
+    assert.deepStrictEqual(names, ['PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO', 'WIND', 'BRASS', 'BUILT', 'GUITAR', 'STRUCK', 'NET']);
     for (const ty of names) {
       const kd = M.KINDS[ty];
       assert(D.OPTYPES.includes(ty) && D.OPTYPE_TIP[ty] === kd.tip && kd.tip.length <= 80, ty + ': a kind with its tip');
@@ -162,6 +162,32 @@ module.exports = (H, assert) => {
       const hv = await A.splRun(heavy); H.frames(1);
       assert(JSON.stringify(M.song) === before, 'one too heavy changes nothing');
       assert(!hv.ok && /heavy/i.test(hv.error), 'and is refused in words: ' + hv.error);
+    } finally { H.replyOverride = undefined; }
+    M.song = start; V.selectTrack(0); H.page('sound');
+  };
+  T['kinds: NET: the guide\'s script puts a patch of joined units on the operator, it sounds, a broken one is refused in words'] = async () => {
+    const A = window.S88App, start = V.clone(M.song), fs = require('fs');
+    const poly = M.song.tracks.findIndex(t => t.mode === 0);
+    V.selectTrack(poly); U.op = 0; H.page('sound');
+    const listen = (key) => {
+      H.eng('allOff'); H.engAudio(0.3, 0);
+      H.eng('noteOn', [poly, key, 100]);
+      let e = 0, n = 0, bad = 0;
+      H.engAudio(0.5, 0, 220, (L, R) => { for (let i = 0; i < L.length; ++i) { const v = L[i] + R[i]; if (!Number.isFinite(v)) ++bad; e += v * v; ++n; } });
+      H.eng('noteOff', [poly, key, 64]);
+      return { rms: Math.sqrt(e / Math.max(1, n)), bad };
+    };
+    H.replyOverride = (cmd, args) => cmd === 'net.check' ? H.eng(cmd, args) : undefined;
+    try {
+      const guide = fs.readFileSync(require.resolve('../../docs/MODELLER-GUIDE.md'), 'utf8');
+      const r = await A.splRun(guide.split('```spl\n')[1].split('```')[0]); H.frames(2);
+      assert(r.ok, 'the script runs: ' + r.error);
+      const op = V.patch().ops[U.op | 0];
+      assert.strictEqual(op.type, 'NET'); assert.strictEqual(op.net.slots.length, 3);
+      const l = listen(57); assert(l.bad === 0 && l.rms > 1e-3, 'it sounds: rms ' + l.rms);
+      const before = JSON.stringify(M.song);
+      const bad = await A.splRun('design.net net={slots: [{unit: "harp"}]}'); H.frames(1);
+      assert(!bad.ok && /harp/i.test(bad.error) && JSON.stringify(M.song) === before, 'refused in words, nothing changed: ' + bad.error);
     } finally { H.replyOverride = undefined; }
     M.song = start; V.selectTrack(0); H.page('sound');
   };

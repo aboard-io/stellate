@@ -1,0 +1,67 @@
+// NET: Neural 9's graph (Graph.h) as an operator. The operator carries a patch, or a cube of patches, as text; its knobs X, Y
+// and Z are the patch's knob.x, knob.y and knob.z. Everything that takes memory is made here off the audio thread, when the
+// song reaches the engine (Engine::setSnapshot): one Pool of voices for each Program and rate, one set of Numbers for each
+// text, and for each track that plays an instrument's shared units, one Shared.
+//
+// A song edited under a sounding note arrives as a new snapshot. An operator whose Program is the same finds the same Pool
+// and other Numbers: the row glides. Another Program is another Pool: the voice fades out what the new one lacks (10 ms),
+// takes a voice of the new pool, and hands over the units both have. The pool it came from is among the new Use's peers,
+// which is what makes looking at it safe.
+#pragma once
+#include "Graph.h"
+#include <memory>
+
+// the shipped patches, in the MODEL row's order (NetKind.cpp has them)
+#define S88_NET_MODEL_NAMES(X) X("BOWED STRING") X("REED CELLO") X("CROWD PIANO") X("GROWING DRUM") X("DOUBLE VOICE") X("GONG LION") X("EIGHT CORNERS") X("PLAIN") X("CELLO IN WOOD")
+
+namespace s88 {
+struct Song;
+struct Op;
+namespace graph {
+
+constexpr int maxVoicesNet = 96;
+
+struct Checked { bool ok = false; std::string why; std::shared_ptr<const Program> prog; std::shared_ptr<const Numbers> num; };
+Checked check(const std::string& json); // read and compiled (the last few kept by their text)
+const std::string& libraryText(int i);
+int libraryCount();
+const std::string& textOf(const Op& o);
+
+struct Voice { std::unique_ptr<Runtime> run; uint32_t gen = 0; const void* owner = nullptr; uint64_t used = 0, taken = 0; };
+struct Pool {
+    std::shared_ptr<const Program> prog; double sr = 48000;
+    Voice voice[maxVoicesNet];
+    std::atomic<int> n { 0 };
+    std::vector<std::unique_ptr<Shared>> shared; // one a track that plays it, when it has any (sized once, filled before the snapshot goes)
+    std::atomic<uint64_t> used { 0 };
+    uint64_t seenUsed = 0; bool inSong = false; std::chrono::steady_clock::time_point seenAt = std::chrono::steady_clock::now(); // (the message thread's)
+    Voice* claim(const void* owner, uint64_t now);
+    Shared* sharedOf(int t) const { return t >= 0 && size_t(t) < shared.size() ? shared[size_t(t)].get() : nullptr; }
+};
+// what an operator of a snapshot holds
+struct Use {
+    std::shared_ptr<Pool> pool; std::shared_ptr<const Numbers> num;
+    std::shared_ptr<const std::vector<std::shared_ptr<Pool>>> peers; // every pool a voice may still be sounding on
+    std::shared_ptr<const std::string> text;
+    float level = 1; float knob[3] = {};
+    bool knows(const Pool* p) const { if (peers) for (const auto& q : *peers) if (q.get() == p) return true; return false; }
+};
+struct Registry {
+    std::vector<std::shared_ptr<Pool>> pools;
+    std::vector<std::shared_ptr<Use>> kept; // (a voice's moved copy of its patch may be the last to hold one: it must not be the audio thread that frees it)
+    void provision(Song& s, double sr);
+};
+
+// a track's shared instruments, one a NET operator that has any (Engine::renderTrackVoices)
+struct TrackNets {
+    static constexpr int most = 4;
+    struct At { Pool* pool = nullptr; const Pool* next = nullptr; } at[most];
+    using List = std::vector<std::shared_ptr<Use>>;
+    // before a span's voices: a changed patch's shared units on their way out, or handed over
+    void before(const List& l, int t, uint64_t now, int n);
+    // after them: the instruments' own sound, added to L and R times gain; true while any sounds
+    bool after(const List& l, int t, uint64_t now, int n, float gain, float* L, float* R);
+};
+
+} // namespace graph
+} // namespace s88

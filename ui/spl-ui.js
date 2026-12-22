@@ -5162,7 +5162,7 @@ function buildHostContext(s) {
       : ['CREATURES', 'FOOD', 'VEHICLES', 'PRIMITIVES'],
     vid_solids: getSolidLibCatalog(),
     vid_trans_modes: (window.S88VideoEngine && window.S88VideoEngine.TRANS_MODES) || [],
-    bus_track_opts: (s.tracks || []).slice(0, 8).map((t2, i2) => ({
+    bus_track_opts: (s.tracks || []).map((t2, i2) => ({
       v: 5 + i2,
       label: 'IN:T' + (i2 + 1) + (t2 && t2.name ? '·' + String(t2.name).slice(0, 3).toUpperCase() : ''),
     })),
@@ -13278,9 +13278,15 @@ async function dispatchAction(act, ev, el) {
     case 'toggle_machine_expanded': {
       const sNow = song();
       if (!sNow) return;
+      if (sNow.limits) { // (a song with LIMITS: its starting points in turn)
+        const L = window.S88Limits, to = L.PRESETS[(L.PRESETS.findIndex(p => p.name === L.presetOf(sNow)) + 1) % L.PRESETS.length];
+        Doc.dispatch(L.preset(sNow, to.name), { label: to.name });
+        cpuMon.budgetAt = 0; pollCpuAndBudget(performance.now(), true); scheduleRender();
+        return;
+      }
       const curTier = clamp(Math.round((sNow.machine && sNow.machine.expanded) || 0), 0, 2);
       const nextTier = (curTier + 1) % 3;
-      const tierNames = ['PERIOD 256', 'EXPANDED 512', 'ULTRA 2048'];
+      const tierNames = ['256 OPERATORS', '512 OPERATORS', '2048 OPERATORS'];
       const nextM = Object.assign({}, sNow.machine || {}, { expanded: nextTier });
       Doc.dispatch([O.set(['machine'], nextM)], { label: tierNames[nextTier] });
       cpuMon.budgetAt = 0;
@@ -14547,7 +14553,7 @@ function computeChipStats(s) {
   const r = cpuMon.lastCpu && cpuMon.lastCpu.ready ? cpuMon.lastCpu : null;
   const exTier = clamp(Math.round((s && s.machine && s.machine.expanded) || 0), 0, 2);
   const ex = exTier > 0;
-  const tierLabel = exTier >= 2 ? 'ULTRA' : (exTier === 1 ? 'EXPANDED' : 'PERIOD');
+  const tierLabel = s && s.limits ? (window.S88Limits.presetOf(s) || 'LIMITS') : exTier >= 2 ? '2048' : (exTier === 1 ? '512' : '256');
   const pool = Number(st.slotsMax || (cpuMon.lastBudget && cpuMon.lastBudget.pool) || (r && r.pool) || (exTier >= 2 ? 2048 : (exTier === 1 ? 512 : 256))) || 256;
   const slots = Number(st.slots != null ? st.slots : (r ? r.slots : 0)) || 0;
   const slotsPeak = Number(r ? r.slotsPeak : slots) || slots;

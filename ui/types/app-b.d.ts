@@ -211,6 +211,7 @@ interface S88AppApi {
   cubePatch(name: string): Patch; // (cube.js)
   budget(): BudgetNow; // (budget.js)
   budgetAsk(): void; // (budget.js)
+  limitsAsBefore(): void; // (limits.js)
   budgetParts: { MB(b: number): string }; // (budget.js)
   budgetRaw(): Partial<EngineBudget>; // (budget.js)
   patchCost(p: Partial<Patch> | null | undefined): number; // (budget.js)

@@ -63,16 +63,7 @@ static void qualities(kind::Ctl& c,const Op& o,const material::Settings& p) {
 // Apply before articulate() so a drawn lane always owns its physical dimension.
 // A held breath is never still. tools/model_lab/unsteady.py on 400 recorded notes: the level drifts .2 to .4 dB under 3 Hz
 // and trembles .1 dB over it, the pitch 1 to 1.8 cents and .5. Two slow noises off the note's seed and the clock.
-static float restless(uint32_t seed,double at) {
-    const uint64_t n=uint64_t(at);
-    const auto dice=[seed](uint64_t i){
-        uint32_t x=seed^uint32_t(i)*0x9E3779B9u;
-        x^=x>>16; x*=0x7FEB352Du; x^=x>>15; x*=0x846CA68Bu; x^=x>>16;
-        return float(x>>8)*(2.f/16777216.f)-1;
-    };
-    const float f=float(at-double(n)),a=dice(n);
-    return a+(dice(n+1)-a)*f*f*(3-2*f);
-}
+using bow::restless;
 static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g,
                     const Patch& patch,const float* lanes) {
     if (o.type==OP_BUILT) c.lanes=lanes;
@@ -104,6 +95,9 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
     } else if (o.type==OP_PHYS && o.wave>=9 && o.wave<=12) {
         c.posY=kind::clip(c.posY+.026f*touch,0,1);
         c.pos=kind::clip(c.pos*(1+.21f*fittedOnset(o.wave-9)+.035f*touch-.075f*c.shift),0,1);
+        const auto h=bow::hold(o.wave-9,c.note,c.vel,c.seed,double(c.now)/c.sr,time,amount);
+        c.bowMotion=h.speed;
+        c.hz*=h.pitch;
     }
     if (o.type==OP_PHYS && lanes[LD_BOW_SPEED]<0) {
         // Reverse over the last fraction of each stroke. A slur consumes
@@ -111,7 +105,8 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
         const float path=g.bowPath(time);
         const int pass=int(path);
         const float edge=std::min(path-pass,1-(path-pass));
-        c.bowMotion=g.stroke*(pass%2 ? -1.f:1.f)*
+        const float steady=o.wave>=9 && o.wave<=12 ? c.bowMotion : 1.f;
+        c.bowMotion=steady*g.stroke*(pass%2 ? -1.f:1.f)*
             (1-amount*(1-kind::clip(edge*45,0,1)));
     }
     if (o.type==OP_BUILT || o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_PHYS) {
@@ -207,6 +202,16 @@ static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
         c.posY = kind::clip(c.posY + .12f*lanes[LD_VIBRATO]/127.f*float(s88m::sin(33.3*double(c.now)/c.sr)),0,1);
 }
 
+// the note's finger (Expr.h): the track's bend, the greater of the channel's and the key's pressure, the key's release. With the
+// engine's per-note curves (Mpe.h, VoiceExpr) this is where they come in: bend and pressure added, SLIDE's 0..127 over 127
+ExprValues Engine::expression(const Voice& v) const {
+    ExprValues x;
+    if (v.t < 0 || v.t >= numTracks) return x;
+    const auto& rt = trk[size_t(v.t)];
+    x.bend = rt.bend; x.press = std::max(rt.pressure, rt.polyPressure[v.note & 127]); x.lift = v.held ? 0.f : v.relVel;
+    return x;
+}
+
 void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now) {
     kind::Ctl c;
     c.lfo = kindLfo(s, o, v);
@@ -228,6 +233,8 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.posY = kind::clip(o.posY / 127, 0, 1);
     c.posZ = kind::clip(o.posZ / 127, 0, 1);
     c.drum = (v.pad >= 0);
+    c.track = v.t;
+    c.x = expression(v);
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
@@ -235,7 +242,10 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
         articulate(c,o,rt.lane);
     }
     spread(c, o, unisonOf(o), 0);
+    if (v.layer < 0 && !c.drum && c.track >= 0) { c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops]; c.hand->taken = false; }
     kind::noteOn(s.kind, s.pl.buf, c);
+    // (the bow was moving already: the note is as loud as the one it left)
+    if(c.hand!=nullptr && c.hand->taken && !o.env.m.n)s.env=std::max(s.env,c.hand->env);
 }
 
 void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed) {
@@ -262,6 +272,8 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.env = s.env;
     c.held = s.st == 1 || s.st == 2;
     c.drum = (v.pad >= 0);
+    c.track = v.t;
+    c.x = expression(v);
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
@@ -269,6 +281,7 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
         articulate(c,o,rt.lane);
     }
     spread(c, o, nu, det);
+    if (v.layer < 0 && !c.drum && c.track >= 0) c.hand = &trk[size_t(v.t)].bowHand[&s - v.ops];
     kind::control(s.kind, s.pl.buf, c);
 }
 

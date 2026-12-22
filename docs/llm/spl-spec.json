@@ -3723,6 +3723,11 @@
       "y",
       "value"
     ],
+    "design.net": [
+      "net",
+      "k",
+      "value"
+    ],
     "design.new": [
       "factory",
       "value"
@@ -4795,6 +4800,17 @@
       "value"
     ],
     "library.open": [
+      "value"
+    ],
+    "limits.converter": [
+      "value"
+    ],
+    "limits.preset": [
+      "name",
+      "value"
+    ],
+    "limits.set": [
+      "key",
       "value"
     ],
     "list.choose": [

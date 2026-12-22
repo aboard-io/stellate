@@ -251,9 +251,9 @@ bool Studio::setValues(const Json& edits) {
             if (onParamFromSong) {
                 int pi = -1;
                 if (mc.a == MIX_MASTER) pi = P_MASTER;
-                else if (mc.a == MIX_TRK_LEVEL) pi = mc.b * TP_COUNT + TP_LEVEL;
-                else if (mc.a == MIX_TRK_PAN) pi = mc.b * TP_COUNT + TP_PAN;
-                else if (mc.a == MIX_TRK_SEND) pi = mc.b * TP_COUNT + TP_SENDA + mc.c;
+                else if (mc.a == MIX_TRK_LEVEL) pi = trackParam(mc.b, TP_LEVEL);
+                else if (mc.a == MIX_TRK_PAN) pi = trackParam(mc.b, TP_PAN);
+                else if (mc.a == MIX_TRK_SEND) pi = trackParam(mc.b, TP_SENDA + mc.c);
                 else if (mc.a == MIX_FX_RET) pi = P_RETURN + mc.b;
                 else if (mc.a == MIX_GRP_LEVEL) pi = P_GROUP + mc.b * GP_COUNT + GP_LEVEL;
                 else if (mc.a == MIX_GRP_PAN) pi = P_GROUP + mc.b * GP_COUNT + GP_PAN;
@@ -276,7 +276,7 @@ bool Studio::setValues(const Json& edits) {
     if (onParamFromSong) // the host parameters a patch holds (CUTOFF, RES, DRIVE, ENV, AGE)
         for (int t : tracks)
             for (int k = 0; k < TP_COUNT; ++k) {
-                const int i = t * TP_COUNT + k;
+                const int i = trackParam(t, k);
                 const float v = paramFromSong(s, i);
                 if (std::fabs(v - paramFromSong(*last, i)) > 1e-4f) onParamFromSong(i, v);
             }
@@ -731,11 +731,12 @@ int Studio::importSample(const float* mono, size_t n, double rate, const std::st
 }
 
 MemoryTally Studio::memory() const {
-    const bool ex = doc["machine"]["expanded"].integer(0) != 0; // (song.machine: the machine the song asks for, section 22)
+    const MemoryRules rule = memoryRules(doc);
+    const bool ex = rule.disk;
     MemoryTally m;
     m.size[MEM_ROM] = romBytes;
-    m.size[MEM_RAM] = ex ? ramExpanded : ramPeriod;
-    m.size[MEM_DISK] = ex ? diskExpanded : 0;
+    m.size[MEM_RAM] = rule.ram;
+    m.size[MEM_DISK] = rule.diskBytes;
     for (const auto& s : bnk.samples) if (s.user) m.add(long(s.length()) > longSampleFrames ? MK_LONG_SAMPLES : MK_USER_SAMPLES, long(s.length()) * 2, ex);
     m.add(MK_LIBRARY, long(bnk.romSampleBytes), ex);
     if (bnk.tables) for (const auto& w : bnk.tables->sets) if (w.card.empty()) m.add(MK_TABLES_ROM, long(w.frames) * long(w.pts) * 2, ex); // (a card is its own memory)
@@ -746,21 +747,21 @@ MemoryTally Studio::memory() const {
 
 // ---------------------------------------------------------------- the AUDIO track (section 44)
 size_t Studio::sampleRoom() const {
-    const bool ex = doc["machine"]["expanded"].integer(0) != 0;
+    const MemoryRules rule = memoryRules(doc);
     const MemoryTally m = memory();
     const size_t ram = size_t(m.room(MEM_RAM) / 2);
-    if (!ex) return std::min(ram, size_t(32000 * sampleSecsPeriod));
-    return std::max(std::min(ram, size_t(longSampleFrames)), std::min(size_t(m.room(MEM_DISK) / 2), size_t(32000 * sampleSecsExpanded)));
+    if (!rule.disk) return std::min(ram, size_t(32000 * rule.sampleSecs));
+    return std::max(std::min(ram, size_t(longSampleFrames)), std::min(size_t(m.room(MEM_DISK) / 2), size_t(32000 * rule.sampleSecs)));
 }
 
-long Studio::audioRoom() const { return memory().room(memStoreOf(MK_AUDIO, doc["machine"]["expanded"].integer(0) != 0)); }
+long Studio::audioRoom() const { return memory().room(memStoreOf(MK_AUDIO, memoryRules(doc).disk)); }
 
 std::set<int> Studio::unloaded() const {
     std::set<int> out;
     const std::set<int> ids = mediaOfSong(doc);
     if (ids.empty()) return out;
     MemoryTally m = memory();
-    const MemStore st = memStoreOf(MK_AUDIO, doc["machine"]["expanded"].integer(0) != 0);
+    const MemStore st = memStoreOf(MK_AUDIO, memoryRules(doc).disk);
     long used = m.used[st] - m.kind[MK_AUDIO] - m.kind[MK_CUBES]; // (everything else in the store first: the takes and cubes fill what is left, oldest first)
     for (int id : ids) {
         const Media* md = med.find(id);
@@ -1304,15 +1305,74 @@ void Studio::addCubes(Song& s, const std::set<int>& out) {
     }
 }
 
+// song.limits as they stand, what is used of each, and the presets. "set": the song has limits (else "limits" is what it
+// plays under: the rules before them). A limit left out is free
+Json Studio::limitsJson() const {
+    const Status s = eng->status();
+    const Json now = limitsBefore(doc);
+    Json r = Json::object(), use = Json::object(), presets = Json::array(), silent = Json::array(), over = Json::array();
+    r.set("set", doc["limits"].isObject());
+    r.set("limits", now);
+    const MemoryTally m = memory();
+    const int tracks = int(doc["tracks"].size()), most = now["tracks"].integer(0);
+    const double used[numLimitFields] = { double(tracks), double(s.voices), double(s.slots), double(s.dspLoad), eng->sampleRate(), 24, double((m.used[MEM_RAM] + m.used[MEM_DISK] + 1023) >> 10) };
+    const double free[numLimitFields] = { double(numTracks), double(2 * numTracks * numVoices), double(operatorsFree), double(effectsFree), eng->sampleRate(), 24, double(memoryFree >> 10) };
+    for (int i = 0; i < numLimitFields; ++i) {
+        const LimitField& f = LIMIT_FIELDS[i];
+        const bool set = now.has(f.key), quality = i == 4 || i == 5; // (the rate and the bits: what is heard, not a sum)
+        const double limit = set ? now[f.key].num(0) : 0;
+        Json u = Json::object();
+        u.set("used", quality && set ? std::min(limit, used[i]) : used[i]); u.set("limit", limit); u.set("most", free[i]); u.set("unit", f.unit);
+        use.set(f.key, std::move(u));
+        if (set && !quality && used[i] > limit) over.push(f.key);
+    }
+    for (int t = most; most > 0 && t < tracks; ++t) silent.push(t);
+    r.set("use", use);
+    r.set("over", over);              // what the song has more of than its limit
+    r.set("silent", silent);          // the tracks past the limit
+    r.set("bypassed", s.dspBypassed); // the inserts that did not fit
+    Json lost = Json::array(); for (int id : unloaded()) lost.push(id);
+    r.set("unloaded", lost);          // the takes and cubes that did not fit
+    for (int i = 0; i < numLimitPresets; ++i) {
+        Json p = Json::object();
+        p.set("name", LIMIT_PRESETS[i].name); p.set("about", LIMIT_PRESETS[i].about); p.set("limits", Json::parse(LIMIT_PRESETS[i].json));
+        presets.push(std::move(p));
+    }
+    r.set("presets", presets);
+    return r;
+}
+
+// a preset's name (the whole of it), or an object: each limit it names set, 0 or null freeing it, the rest left. The
+// first on a song without limits starts from the rules it had, so nothing else about it changes
+bool Studio::setLimits(const Json& what) {
+    if (!doc.isObject()) return false;
+    Json to;
+    if (what.isString()) {
+        const LimitPreset* p = limitPreset(what.str(""));
+        if (p == nullptr) return false;
+        to = Json::parse(p->json);
+    } else if (what.isObject()) {
+        to = limitsBefore(doc);
+        for (const auto& f : LIMIT_FIELDS) if (what.has(f.key)) to.set(f.key, what[f.key].isNumber() ? what[f.key] : Json(0));
+        if (what.has("converter")) to.set("converter", what["converter"].isString() ? what["converter"] : Json(0));
+    } else return false;
+    doc.set("limits", limitsClean(to));
+    ++songVer;
+    publish();
+    return true;
+}
+
 Json Studio::budgetJson() const {
     Json r = Json::object();
     const Status s = eng->status();
     const int exTier = std::clamp(int(doc["machine"]["expanded"].integer(0)), 0, 2);
-    const bool ex = exTier != 0;
+    const bool ex = memoryRules(doc).disk;
     r.set("expanded", exTier);
-    // (the pool of the machine the song asks for, as "expanded" is: the engine's own takes it at its next block)
+    r.set("limits", limitsJson());
+    // (the pool of the song as it is: the engine's own takes it at its next block)
+    const Json before = limitsBefore(doc);
     const int ov = eng->poolOverride.load(std::memory_order_relaxed);
-    r.set("pool", ov > 0 ? ov : (exTier >= 2 ? poolUltra : (exTier == 1 ? poolExpanded : poolPeriod)));
+    r.set("pool", ov > 0 ? ov : before["operators"].integer(0) > 0 ? before["operators"].integer(0) : operatorsFree);
     r.set("poolPeriod", poolPeriod);
     r.set("poolExpanded", poolExpanded);
     r.set("poolUltra", poolUltra);
@@ -1446,6 +1506,7 @@ std::string Studio::statusJson(bool withTape) const {
     for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.pool[t]); }
     o += "],\"slots\":"; num(s.slots);
     o += ",\"slotsMax\":"; num(s.slotsMax);
+    o += ",\"voices\":"; num(s.voices);
     o += ",\"stolen\":[";
     for (int t = 0; t < nt; ++t) { if (t) o += ','; num(double(s.stolen[t])); }
     o += "],\"sound\":[";

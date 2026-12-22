@@ -55,6 +55,12 @@ interface Group { name?: string; level?: number; pan?: number; sends?: number[];
 interface SongFx { type: string; p: number[]; ret?: number; sync?: number; div?: number; feed?: number; [k: string]: unknown }
 /** a table set of the song's own (song.tables): its frames as text, its cube's sides, the design it was printed from */
 interface SongTable { name: string; frames: string[]; dims?: number[]; design?: number }
+/** what a song may use of the engine, each a number or free (os/app/limits.js; src/stellate88/Limits.h) */
+interface SongLimits { tracks?: number; voices?: number; operators?: number; effects?: number; rate?: number; bits?: number; memory?: number; converter?: string }
+interface LimitField { key: string; name: string; lo: number; hi: number; unit: string; tip: string }
+interface LimitPreset { name: string; about: string; limits: SongLimits }
+/** ui/os/doc/limits.js: window.S88Limits */
+interface S88LimitsApi { FIELDS: LimitField[]; PRESETS: LimitPreset[]; CONVERTERS: string[]; of(s?: any): SongLimits; presetOf(s?: any): string; text(key: string, s?: any): string; set(s: any, key: string, v: any): Op[]; preset(s: any, name: string): Op[] }
 /** the master section (song.mix: every field optional; M.MIX_DEFAULTS has what a song leaves out) */
 interface SongMix {
   consoleDrive?: number; consoleOn?: number; gain?: number; monoBass?: number; monoHz?: number; comp?: number; glue?: number; tape?: number; limiter?: number; ceiling?: number; bits?: number;
@@ -65,7 +71,7 @@ interface SongData {
   v?: number; name?: string; id?: string; bpm?: number; swing?: number; swingDiv?: number; key?: number; scale?: string; tuning?: any;
   master?: number; tracks: Track[]; tempo?: { bar: number; bpm: number }[]; scenes: Scene[]; sections: Section[]; curScene?: number;
   fx?: SongFx[]; fxOrder?: number[]; fxPin?: number; prog?: { text?: string; bars?: number }; progs?: Prog[]; perform?: any; seed?: number; micro?: MicroProg[];
-  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; mix?: SongMix; video?: any; groups?: Group[]; remix?: any; cubes?: any[]; paths?: LibPath[]; zones?: KeyZone[]; loops?: SongLoop[]; loss?: LossRoute[]; lossDry?: number; sampleLoops?: Record<string, number[]>; importEra?: number;
+  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; limits?: SongLimits | null; mix?: SongMix; video?: any; groups?: Group[]; remix?: any; cubes?: any[]; paths?: LibPath[]; zones?: KeyZone[]; loops?: SongLoop[]; loss?: LossRoute[]; lossDry?: number; sampleLoops?: Record<string, number[]>; importEra?: number;
 }
 /** a song loaded (S88Schema.migrate's): its effects, its master section and its chord progressions always there */
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
@@ -108,7 +114,7 @@ interface S88NamesApi {
 }
 
 /** ui/os/doc/fold.js: window.S88Fold */
-interface S88FoldApi { fold<T extends RawSong | null | undefined>(s: T): T; MAX: number }
+interface S88FoldApi { fold<T extends RawSong | null | undefined>(s: T, most?: number): T; MAX: number }
 /** what the fold-down did to a song (song.fold) */
 interface FoldReport { name: string; how: string; into: string; sound?: number }
 
@@ -274,6 +280,7 @@ interface S88SchemaApi {
 // the modules as globals (window.X in the page, globalThis.X in node)
 declare var S88Ops: S88OpsApi;
 declare var S88Fold: S88FoldApi;
+declare var S88Limits: S88LimitsApi;
 declare var S88Names: S88NamesApi;
 declare var S88Schema: S88SchemaApi;
 declare var S88Edits: S88EditsApi;
