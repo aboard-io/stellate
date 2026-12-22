@@ -156,6 +156,9 @@ int main(int argc, char** argv) {
         const auto all = both("", u0, s0), one = both(",\"limits\":{\"slots\":1}", u1, s1);
         check(all.second > -40 && one.second < all.second - 60 && std::fabs(all.first - one.first) < 0.1, "slots 1: the second operator is silent, the first as it was");
         check(u0 == 2 && u1 == 2 && s1 < s0, "the song still has two, and the voice costs less");
+        Json d = Json::parse(song(1, two.c_str(), ",\"limits\":{\"slots\":1}"));
+        Song e = songFromJson(d);
+        check(patchesFromJson(e, d, { 0 }) && e.tracks[0].patch.ops[1].type == OP_OFF, "an edit to the patch alone keeps to it");
     }
     std::printf(failures ? "STELLATE 88 LIMITS TEST FAILED\n" : "STELLATE 88 LIMITS TEST PASSED\n");
     return failures ? 1 : 0;

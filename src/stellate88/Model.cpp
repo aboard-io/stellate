@@ -1489,7 +1489,7 @@ void readKit(std::vector<Patch>& kit, const Patch& patch, const Json& kj) {
     }
     kit.resize(8);
 }
-void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale) {
+void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale, int slots) { // slots: song.limits', 0 free
     tr.patch = patchFromJson(tj["patch"]);
     readKit(tr.kit, tr.patch, tj["kit"]);
     // sounds (section 22): a patch, or on a drum track a kit (its patch the first pad's, as a kit preset's)
@@ -1502,6 +1502,11 @@ void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale
         if (tr.mode == MODE_DRUMS && pj["kit"].isArray()) readKit(g.kit, g.patch, pj["kit"]);
         else g.kit = tr.kit;
         tr.sounds.push_back(std::move(g));
+    }
+    if (slots > 0) { // (the operators past the limit: none, and not paid for)
+        auto cut = [&](Patch& P) { for (int k = slots; k < numOps; ++k) P.ops[size_t(k)] = Op(); P.cost = patchCost(P); };
+        cut(tr.patch); for (Patch& P : tr.kit) cut(P);
+        for (auto& g : tr.sounds) { cut(g.patch); for (Patch& P : g.kit) cut(P); }
     }
     readLayers(tr, tj, key, scale);
 }
@@ -1549,7 +1554,7 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
         Track& tr = s.tracks[size_t(t)];
         const Json& tj = doc["tracks"][size_t(t)];
         if (std::clamp(inum(tj, "mode", 0), 0, 4) != tr.mode) return false;
-        readTrackPatch(tr, tj, s.key, s.scale);
+        readTrackPatch(tr, tj, s.key, s.scale, s.limits.slots);
         trackBases(tr);
         tr.roleNow = inferRole(tr);
         resolveDests(tr);
@@ -1601,7 +1606,7 @@ Song songFromJson(const Json& j0) {
         std::snprintf(nm, sizeof nm, "TRACK %d", t + 1);
         tr.name = tj["name"].str(nm);
         tr.mode = std::clamp(inum(tj, "mode", 0), 0, 4);
-        readTrackPatch(tr, tj, s.key, s.scale);
+        readTrackPatch(tr, tj, s.key, s.scale, limitsFromJson(j["limits"]).slots);
         if (tr.mode == MODE_AUDIO) clipsFromJson(tr, tj["clips"]); // (section 44; resolveAudio finds their takes)
         tr.lyric = tj["lyric"].str("");
         tr.word = std::max(0, inum(tj, "word", 0));
@@ -1951,13 +1956,6 @@ Song songFromJson(const Json& j0) {
         s.limits = limitsFromJson(j["limits"]);
         if (s.limits.converter >= 0) s.machine.dac = s.limits.converter;
         for (int t = 0; t < numTracks; ++t) if (!trackOpen(s.limits, t)) { s.tracks[size_t(t)].mute = 1; s.tracks[size_t(t)].solo = 0; }
-        if (s.limits.slots > 0) for (auto& tr : s.tracks) for (int g = 0; g <= int(tr.sounds.size()); ++g) { // (the operators past the limit: none)
-            auto cut = [&](Patch& P) { for (int k = s.limits.slots; k < int(P.ops.size()); ++k) P.ops[size_t(k)] = Op(); };
-            cut(tr.sound(g));
-            for (Patch& P : g ? tr.sounds[size_t(g - 1)].kit : tr.kit) cut(P);
-            auto& Ls = tr.layersOf(g);
-            Ls.erase(std::remove_if(Ls.begin(), Ls.end(), [&](const OpLayer& L) { return L.op >= s.limits.slots; }), Ls.end());
-        }
     }
     for (const auto& tm : j["tempo"].items())
         if (tm.isObject()) s.tempo.emplace_back(std::max(0, tm["bar"].integer(0)), std::clamp(tm["bpm"].num(s.bpm), 20.0, 300.0));
