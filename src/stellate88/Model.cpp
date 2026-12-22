@@ -555,7 +555,8 @@ Op opFrom(const Json& j) {
         for (size_t i = 0; i < size_t(o.fmLen) && i < j["fm"].size(); ++i) o.fm[i] = uint8_t(std::clamp(int(j["fm"][i].num(0)), 0, int(mx[i])));
     }
     if (o.type == OP_BUILT && j["inst"].isObject()) o.inst = j["inst"].dump(); // (BUILT: the user's own instrument, carried in the song)
-    if (o.type == OP_NET && j["net"].isObject()) o.net = std::make_shared<const std::string>(j["net"].dump()); // (NET: its patch or its cube)
+    if (o.type == OP_NET && j["net"].isObject()) o.net = std::make_shared<const std::string>(j["net"].dump());
+    else if (o.type == OP_NET && !j["net"].str("").empty()) o.net = std::make_shared<const std::string>(j["net"].str("")); // (NET: its patch or its cube)
     if (o.type == OP_NET) { const graph::Checked c = graph::check(graph::textOf(o)); o.netSlots = c.ok ? c.prog->cost : 1; }
     if (o.type == OP_BUILT) o.builtSlots = built::check(built::descOf(o.inst, o.wave)).slots;
     o.out = std::clamp(inum(j, "out", 0), 0, numGroups);

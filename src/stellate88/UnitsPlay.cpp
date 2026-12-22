@@ -29,6 +29,7 @@ struct Playing : Unit {
     double src = 0, waste = 0;
     float in_[maxIn] = {};
     Gate gate;
+    float vel = .63f; double hard = 1; // the key's velocity, and what it makes of the hand
     void rest() { src = waste = 0; gate.v = gate.to = 0; for (auto& e : effort) e = 0; }
     void begin(const float* in) override { for (size_t i = 0; i < decl->in.size(); ++i) in_[i] = in[i]; }
     double work() const override { return src; }
@@ -96,18 +97,32 @@ struct Hammer : Playing {
 
 // ---------------------------------------------------------------- a bow: the hair's friction, mu falling as it slips
 struct Bow : Playing {
-    enum { Speed, Force, Rosin, Grain, Attack, Release };
-    double F = 0, lp = 0; uint32_t rng = 1;
+    enum { Speed, Force, Rosin, Grain, Attack, Release, Touch };
+    double F = 0, lp = 0, on = 0, kOn = 1, lean = 1, period = 200; int cycle = 0, slips = 0; bool sliding = false; uint32_t rng = 1;
     bool prepare(const Json&, std::string*) { return true; }
     double nominalY(int) const override { return .24; }
-    void reset() override { rest(); F = lp = 0; rng = 1; }
-    void start(const NoteOn& n) override { gate.to = 1; if (!n.slur) rng = n.seed | 1; }
-    void control(const Block& c) override { gate.set(c.in[Attack], c.in[Release], sr); gate.to = c.held ? 1 : 0; }
+    void reset() override { rest(); F = lp = on = 0; lean = 1; cycle = slips = 0; sliding = false; rng = 1; }
+    void start(const NoteOn& n) override { gate.to = 1; vel = n.vel; if (!n.slur) rng = n.seed | 1; }
+    // The hairs are laid on the string first (2 ms) and then drawn, from rest and a little heavier than they go on, so that
+    // the string slips once a cycle early. A harder key draws faster and leans as much more: the string's own proportion.
+    void control(const Block& c) override {
+        gate.set(c.in[Attack], c.in[Release], sr); gate.to = c.held ? 1 : 0; kOn = 1 - s88m::exp(-1 / (.002 * sr));
+        period = sr / std::max(8.0, double(c.hz));
+        hard = s88m::exp2(c.in[Touch] * s88m::log2(std::max(.06, double(vel)) / .63));
+    }
     double law(int, Line d) override {
-        const double g = gate.run(), vb = in_[Speed];
-        double N = g * std::max(0.f, in_[Force]);
+        const double g = gate.run(), vb = in_[Speed] * hard * (gate.to > 0 ? g : 1);
+        on += ((gate.to > 0 ? 1 : 0) - on) * (gate.to > 0 ? kOn : 1);
+        double N = (gate.to > 0 ? on * (1 + .5 * (1 - g)) : g) * hard * lean * std::max(0.f, in_[Force]);
         if (in_[Grain] > 0) { rng = rng * 1664525u + 1013904223u; lp += ((double(rng >> 8) / 8388608.0 - 1) - lp) * .4; N *= std::max(0.0, 1 + 2 * in_[Grain] * lp); }
         const double mus = .3 + .7 * in_[Rosin], mud = .18 + .17 * in_[Rosin], v0 = .1, D = vb - d.f0;
+        const bool slid = sliding; sliding = N > 0 && d.Y > 0 && std::fabs(D) > d.Y * N * mus;
+        // the player hears two slips a cycle, or a string that only slides, and leans in; or one held fast, and lets up
+        slips += sliding && !slid;
+        if (++cycle >= 2 * period) {
+            if (gate.to > 0 && in_[Force] > 0) lean = std::min(4.0, std::max(.25, slips == 0 && !sliding ? lean * .8 : slips == 0 || slips > 3 ? lean * 1.12 : lean > 1 ? lean * .985 : lean * 1.004));
+            cycle = slips = 0;
+        }
         if (N <= 0 || d.Y <= 0) F = 0;
         else if (std::fabs(D) <= d.Y * N * mus) F = D / d.Y;
         else {
@@ -126,7 +141,7 @@ struct Bow : Playing {
 // Its opening y moves as it likes; the air through it is Bernoulli's, u = w y sqrt(2 |q| / rho), q the breath less the
 // pressure in the mouth of what it plays. A modulated resistance: whatever y does it can only spend the player's breath.
 struct Valve : Playing {
-    enum { Breath, Tune, Opening, Grip, Attack, Release, Noise };
+    enum { Breath, Tune, Opening, Grip, Attack, Release, Noise, Touch };
     int kind = 0; // 0 reed, 1 lips, 2 fold
     double y = 0, y1 = 0, q = 0, u = 0, Pm = 0, H0 = 4e-4, w = .012, PM = 4000, top = 1, fr = 2500, Q = 1.5, Zd = 2.35e6, lp = 0;
     double ox = 0, ov = 0; uint32_t rng = 1;
@@ -134,10 +149,10 @@ struct Valve : Playing {
     bool prepare(const Json& c, std::string* why) { (void)c; (void)why; return true; }
     double nominalY(int) const override { return 1 / Zd; }
     void reset() override { rest(); y = y1 = H0; q = u = Pm = lp = 0; ox = .01; ov = 0; rng = 1; }
-    void start(const NoteOn& n) override { gate.to = 1; if (!n.slur) { rng = n.seed | 1; if (gate.v < 1e-4) { y = y1 = H0; ox = .01; ov = 0; } } }
+    void start(const NoteOn& n) override { gate.to = 1; vel = n.vel; if (!n.slur) { rng = n.seed | 1; if (gate.v < 1e-4) { y = y1 = H0; ox = .01; ov = 0; } } }
     void control(const Block& c) override {
         gate.set(c.in[Attack], c.in[Release], sr); gate.to = c.held ? 1 : 0;
-        hz = c.hz * s88m::exp2(c.in[Tune] / 12.0);
+        hz = c.hz * s88m::exp2(c.in[Tune] / 12.0); hard = 1 + c.in[Touch] * (vel - .63);
         const double grip = c.in[Grip], open = c.in[Opening];
         if (kind == 0) { fr = std::min(.2 * sr, 2500 * s88m::exp2((grip - .5) * 2) * s88m::exp2(c.in[Tune] / 12.0)); H0 = 4e-4 * open; PM = 4000 * s88m::exp2((grip - .5) * 2); top = 1; Q = 1.5; }
         else if (kind == 1) { fr = std::min(.2 * sr, hz * .74); H0 = 1e-4 * open; PM = 1500; top = 6; Q = 1.5 + 6 * grip; }
@@ -146,7 +161,7 @@ struct Valve : Playing {
     double law(int, Line d) override {
         const double dt = 1 / sr;
         rng = rng * 1664525u + 1013904223u; lp += ((double(rng >> 8) / 8388608.0 - 1) - lp) * .5;
-        Pm = std::max(0.0, gate.run() * in_[Breath] * top * PM * (1 + in_[Noise] * lp * std::min(1.0, std::fabs(u) * 3e4)));
+        Pm = std::max(0.0, gate.run() * hard * in_[Breath] * top * PM * (1 + in_[Noise] * lp * std::min(1.0, std::fabs(u) * 3e4)));
         const double W = w * std::max(y, 0.0) * 1.2909944487358056; // sqrt(2 / rho)
         double p;
         if (W <= 0 || d.Y <= 0) { u = 0; p = d.Y > 0 ? -d.f0 / d.Y : 0; q = Pm - p; }
@@ -177,21 +192,21 @@ struct Fold : Valve { bool prepare(const Json&, std::string*) { kind = 2; w = .0
 
 // ---------------------------------------------------------------- an air jet on an edge (Port.h's, its hand the inputs)
 struct Jet : Playing {
-    enum { Breath, Tune, Travel, Attack, Release, Noise };
+    enum { Breath, Tune, Travel, Attack, Release, Noise, Touch };
     port::Jet j; double hzSeen = 0, lastE = 0;
     bool prepare(const Json&, std::string*) { j.prepare(sr); j.lpR = 2; return true; }
     double nominalY(int) const override { return j.Ydesign(); }
     void reset() override { rest(); std::fill(j.hist.begin(), j.hist.end(), 0.0); j.hw = 0; j.Qp = j.src = j.eta = 0; j.rng = 1; j.env.v = j.env.target = 0; hzSeen = 0; }
-    void start(const NoteOn&) override { gate.to = 1; j.on(.5); j.env.v = 1; }
+    void start(const NoteOn& n) override { gate.to = 1; vel = n.vel; j.on(.5); j.env.v = 1; }
     void control(const Block& c) override {
         gate.set(c.in[Attack], c.in[Release], sr); gate.to = c.held ? 1 : 0;
         const double hz = c.hz * s88m::exp2(c.in[Tune] / 12.0);
-        j.tauR = c.in[Travel]; j.noise = c.in[Noise] * .02;
+        hard = 1 + c.in[Touch] * (vel - .63); j.tauR = c.in[Travel]; j.noise = c.in[Noise] * .02;
         j.tune(hz);
     }
     double law(int, Line d) override {
         const double g = gate.run();
-        j.supply(g * g * in_[Breath] * 2);
+        j.supply(g * g * hard * in_[Breath] * 2);
         if (g <= 0) { j.effortNow(); j.flowNow(d.f0); return lastE = 0; }
         double e = j.effortNow();
         if (!std::isfinite(e)) e = 0;
@@ -206,6 +221,7 @@ struct Jet : Playing {
 const In attack(float d) { return { "attack", "s", .001f, 5, d, Rate::Control, Curve::Log, "How long the hand takes to arrive" }; }
 const In release(float d) { return { "release", "s", .002f, 5, d, Rate::Control, Curve::Log, "How long it takes to leave" }; }
 const In breath(float d) { return { "breath", "", 0, 1.5f, d, Rate::Audio, Curve::Lin, "The pressure behind it" }; }
+const In touch(float d) { return { "touch", "", 0, 1, d, Rate::Control, Curve::Lin, "How much the key's velocity does" }; }
 const In tuneIn() { return { "tune", "semitones", -48, 48, 0, Rate::Control, Curve::Lin, "From the note" }; }
 
 } // namespace
@@ -225,7 +241,7 @@ const Decl& bow() {
         { { "speed", "m/s", -1.5f, 1.5f, .22f, Rate::Audio, Curve::Lin, "Down bow to up bow" },
           { "force", "N", 0, 6, 1, Rate::Audio, Curve::Lin, "The hand's weight" },
           { "rosin", "", 0, 1, .7f, Rate::Control, Curve::Lin, "How hard the hair grips" },
-          { "grain", "", 0, 1, .02f, Rate::Control, Curve::Lin, "The hair's unevenness" }, attack(.03f), release(.05f) },
+          { "grain", "", 0, 1, .02f, Rate::Control, Curve::Lin, "The hair's unevenness" }, attack(.03f), release(.05f), touch(.7f) },
         { { "force", "The friction on what it plays" } }, { { "hair", Domain::Mech, Role::Law, "What touches the string" } },
         { 1, 1, true, false }, Life::Player, makeOf<Bow> };
     return d;
@@ -235,7 +251,7 @@ const Decl& name() { \
     static const Decl d { #name, tip, \
         { breath(br), tuneIn(), { "opening", "times", .1f, 4, 1, Rate::Control, Curve::Log, openTip }, \
           { "grip", "", 0, 1, gripDef, Rate::Control, Curve::Lin, gripTip }, attack(.03f), release(.06f), \
-          { "noise", "", 0, 1, .05f, Rate::Control, Curve::Lin, "The air heard in it" } }, \
+          { "noise", "", 0, 1, .05f, Rate::Control, Curve::Lin, "The air heard in it" }, touch(.5f) }, \
         { { "flow", "The air through it" }, { "gap", "How open it is" } }, { { "mouth", Domain::Acoustic, Role::Law, "What it blows into" } }, \
         { 1, 1, true, false }, Life::Player, makeOf<T> }; \
     return d; \
@@ -247,7 +263,7 @@ S88_VALVE(fold, "One fold of a throat or a syrinx: it sings at its own pitch, wh
 const Decl& jet() {
     static const Decl d { "jet", "An air jet on an edge: a flute's mouth",
         { breath(.5f), tuneIn(), { "travel", "of a period", .1f, 1, .6f, Rate::Control, Curve::Lin, "How long the jet takes to cross" }, attack(.04f), release(.05f),
-          { "noise", "", 0, 1, .1f, Rate::Control, Curve::Lin, "The air heard in it" } },
+          { "noise", "", 0, 1, .1f, Rate::Control, Curve::Lin, "The air heard in it" }, touch(.5f) },
         { { "push", "The jet's pressure" } }, { { "mouth", Domain::Acoustic, Role::Law, "What it blows across" } },
         { 2, 1, true, false }, Life::Player, makeOf<Jet> };
     return d;

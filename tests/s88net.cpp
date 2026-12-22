@@ -103,6 +103,11 @@ void played() {
     Rig m(song(0, "", 1)); m.run(.05); m.midi(0x90, 57, 100); m.run(1.5); m.midi(0x90, 59, 100); m.run(.5);
     double low = 1e9; for (double t = 1.52; t < 1.75; t += .02) low = std::min(low, rms(m.y, t, t + .03));
     check(low > .3 * rms(m.y, 1.2, 1.5), "a mono slur goes on: " + num(rms(m.y, 1.2, 1.5)) + ", the least after it " + num(low));
+    { // an operator with nothing but its type sounds, soon, and follows the key
+        double at[2]; int i = 0;
+        for (int v : { 20, 127 }) { Rig b(song(0, "")); b.run(.05); b.midi(0x90, 57, v); b.run(.8); at[i++] = rms(b.y, .5, .8); if (v == 127) check(rms(b.y, .1, .2) > 5e-3, "the plain operator speaks within a tenth of a second: " + num(rms(b.y, .1, .2))); }
+        check(at[1] > 1.5 * at[0], "a harder key is louder: " + num(at[0]) + " then " + num(at[1]));
+    }
     bool h = false; const Json bad = m.st.call("net.check", Json::parse(R"([{"net":{"v":2,"slots":[{"unit":"harp"}]}}])"), h);
     check(h && bad["ok"].integer(1) == 0 && !bad["why"].str("").empty(), "a patch that cannot be played is refused: " + bad["why"].str(""));
     Rig q(song(0, R"({"v":2,"slots":[{"unit":"harp"}]})")); q.midi(0x90, 57, 100); q.run(.2);
