@@ -1,0 +1,4 @@
+{
+ "midi-zones": { "machine": true, "address": "", "do": ["eval:S88V.go('zones')", "wait:600", "eval:S88C.exec('zone.add')", "wait:600", "eval:S88C.exec('zone.add')", "wait:1200"], "part": [232, 140, 1016, 300], "pad": 0 },
+ "midi-out": { "machine": true, "address": "", "do": ["eval:S88V.go('zones')", "wait:600", "eval:S88C.exec('midi.tab',{v:1})", "wait:1200"], "part": [232, 140, 1016, 320], "pad": 0, "marks": [[425, 145], [270, 215], [600, 215], [755, 215], [236, 370], [236, 397], [1125, 145]] }
+}

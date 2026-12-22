@@ -234,7 +234,7 @@
    },
    "returns": "`none`",
    "notes": "A letter that is not a drum is left out with no error.",
-   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ndrums({K: four(), C: backbeat(), H: offbeats()})\ndesign.genre.make\nsay len(song.tracks[0].patterns[0].notes)",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\ndrums({K: four(), C: backbeat(), H: offbeats()})\ndesign.genre.make",
    "see": [
     "lane",
     "four",
@@ -327,7 +327,7 @@
    },
    "returns": "`none`",
    "notes": "A character that a theme does not know is left out with no error.",
-   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nthemes([\"1...5...1...5...\", \"..5...5...5...5.\", \"5-4-3---2-1-----\"])\ndesign.genre.make\nsay len(song.tracks)",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nthemes([\"1...5...1...5...\", \"..5...5...5...5.\", \"5-4-3---2-1-----\"])\ndesign.genre.make",
    "see": [
     "bassline",
     "comp",
@@ -820,7 +820,8 @@
    "about": "Opens a new genre made from the song: its sections, chords, themes and drum bars. Use it in place of `genre`.",
    "params": {},
    "returns": "`none`",
-   "example": "use \"genres\"\nsong.bpm value=96\nfromsong()\ntempo(140, 0)\ndesign.genre.make\nsay song.bpm",
+   "notes": "Write some notes in the song first. From a song with no notes `design.genre.make` writes nothing.",
+   "example": "use \"genres\"\ntrack.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4, v: 96}, {s: 8, n: 67, l: 4, v: 96}]\nfromsong()\ntempo(140, 0)\ndesign.genre.make\nsay song.name\nsay song.bpm",
    "see": [
     "genre",
     "design.genre.fromSong"

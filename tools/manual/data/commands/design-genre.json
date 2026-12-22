@@ -374,7 +374,7 @@
    },
    "notes": [
     "\"ACID\" adds slides and accents to the bass. \"HARM\" adds a second voice to the lead in choruses. \"HUMAN\" plays a little early or late. \"TREM\" repeats long notes of the lead quickly, and \"ROLLS\" adds drum rolls at the end of a bar.",
-    "\"NOKIT\" leaves the drums out. \"SQUARE\" keeps every section at its full length. \"SPLIT\" puts another chord before some V chords. \"LEADGTR\" gives the lead to a guitar."
+    "\"NOKIT\" leaves the drums out. \"SQUARE\" keeps every section at its full length. \"SPLIT\" puts another chord before some V chords. \"LEADGTR\" gives the lead to a guitar. \"LOCK\" adds steady hats when the bass plays few notes. \"LEAN\" lets some bars end on a chord that leads to the next."
    ],
    "example": "design.genre.blank\ndesign.genre.flag name=\"HUMAN\" on=true",
    "see": [
@@ -1310,7 +1310,7 @@
   }
  },
  "about": "The `design.genre` commands write a genre: a sketch from which the band composes whole songs. It holds a tempo, a beat, three themes, chords, players, a form and rules.",
- "intro": "Every command here works on the genre that is open, so an example starts with `design.genre.open` or `design.genre.blank`. The genre is a sketch beside the song. The song stays as it is until `design.genre.make` composes a new one, so most examples say that the song does not change. Three **themes** belong to the bass, the keys and the lead. A theme is text with one character for each step. `1` to `9` are degrees of the scale over the chord, and `a` to `c` are one to three degrees below it. A dot is a rest and a dash holds the note. Drums are written the same way with `x` for a hit, `X` for an accent and a dot for a rest, and a letter for each drum: K kick, S snare, C clap, H hat, O open hat, T tom, R rim and B bell. In 4/4 a bar has 16 steps.",
+ "intro": "Every command here works on the genre that is open, so an example starts with `design.genre.open` or `design.genre.blank`. The genre is a sketch beside the song. The song stays as it is until `design.genre.make` composes a new one, so most examples say that the song does not change. Three **themes** belong to the bass, the keys and the lead. A theme is text with one character for each step. The characters `1` to `9` are degrees of the scale over the chord, and `a` to `c` are one to three degrees below it. A dot is a rest and a dash holds the note. Drums are written the same way with `x` for a hit, `X` for an accent and a dot for a rest, and a letter for each drum: K kick, S snare, C clap, H hat, O open hat, T tom, R rim and B bell. In 4/4 a bar has 16 steps.",
  "guide": [
   "genres",
   "generative",

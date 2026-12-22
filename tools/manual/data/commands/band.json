@@ -10,7 +10,7 @@
   "band.newSong": {
    "about": "Makes a new song in a genre, with the seed, players and length that are set, and plays it.",
    "changes": "the whole song. The old one comes back with undo",
-   "example": "band.seed value=12\nband.newSong genre=\"BOSSA NOVA\"\nsay song.bpm",
+   "example": "band.seed value=12\nband.newSong genre=\"REGGAE\"\nsay song.bpm",
    "see": ["band.seed", "band.another", "band.mixIn", "genres"]
   },
   "band.play": {

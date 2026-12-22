@@ -81,7 +81,7 @@ export function check(text, name = '', { generated = false } = {}) {
     if (FRAMING.test(q)) say(n, 'framing', FRAMING.exec(q)[0]);
     if (/\[(?:click )?here\]/i.test(q) || /\b(see|as) above\b/i.test(q)) say(n, 'here', 'name the place');
     if ((m = CONTRACTION.exec(q)) && kindOf[n] !== 'head') say(n, 'contraction', m[0]);
-    if ((m = HYPE.exec(q.replace(/\*\*[^*]*\*\*/g, '')))) say(n, 'hype', m[0]);
+    if ((m = HYPE.exec(q.replace(/\*\*[^*]*\*\*/g, '').replace(/\w+\.just\b/g, '').replace(generated ? /^Table: .*/ : /^$/, '')))) say(n, 'hype', m[0]);
     if ((m = /\b(we|our|us|I)\b(?![\w/])/.exec(q.replace(/^(Models|Modes): .*/, '').replace(/"[^"]*"/g, '').replace(/\*[^*]*\*/g, '')))) say(n, 'person', m[0]);
     if ((m = /\b(will|won['’]t|shall)\b/.exec(q.replace(/"[^"]*"/g, '')))) say(n, 'future', m[0]);
     if (kindOf[n] === 'figure' && !/^!\[[^\]]{20,}\]\(img\/[\w-]+\.png\)$/.test(l)) say(n, 'figure', 'a caption of at least 20 characters, and a picture in img/');

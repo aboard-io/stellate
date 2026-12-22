@@ -1,5 +1,5 @@
 {
- "about": "The program teaches with tutorials and courses. A tutorial is a short set of steps that ends with a finished piece, and a course teaches a subject in phases, each with an example, a task and a check. These commands start them and move through them.",
+ "about": "The program teaches with tutorials and courses. A tutorial is a short set of steps that ends with a finished piece. A course teaches a subject in phases, each with an example, a task and a check.",
  "intro": "The tutorials are `\"return\"`, `\"mirror\"`, `\"acid\"`, `\"rock\"` and `\"minuet\"`. The courses are `\"counterpoint\"`, `\"harmony\"`, `\"bass\"` and `\"drums\"`.\n\nA course starts a new song for its examples and tasks. The counterpoint course has 9 phases. Most of its phases have several **cantus** melodies: a cantus is a fixed tune on the cello, and you write a second line for the oboe against it. The course remembers your place, and `course.resume` goes back there.",
  "guide": ["counterpoint", "play-acid", "play-minuet", "first-song"],
  "args": {
@@ -149,7 +149,7 @@
    "about": "Moves one note of your line to a pitch that clears a mark. Undo takes the change back.",
    "args": {"k": "The suggestion to use, counted from 0. Without it, the command uses the one that the card shows."},
    "needs": "a check that found a note it knows how to move",
-   "example": "course.open name=\"counterpoint\"\ncourse.skip\ncourse.skip\ncourse.check\ncourse.mend",
+   "example": "course.open name=\"counterpoint\"\ncourse.forget name=\"counterpoint\"\ncourse.open name=\"counterpoint\"\ncourse.visit phase=3 cantus=1\ncourse.check\ncourse.mend",
    "see": ["course.check", "course.mark", "course.find"]
   },
   "course.restore": {

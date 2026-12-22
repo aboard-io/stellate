@@ -1,0 +1,416 @@
+{
+ "about": "A studio is a small place to play, learn or build one thing, with its own controls and its own song. These commands open studios, work inside them, and bring what you made back to your song. They also set how the program looks and starts.",
+ "intro": "Your song waits while a studio is open. Leave with `room.leave` or `studio.leave` and it comes back as it was. The studio keeps your work for the next time.\n\nThere are two families, and each has its own commands. Use `room.open` for the lessons and instruments, and `studio.open` for the loops, the tools and the pages to play.\n\nMany studios have a lesson with steps. In each step the studio shows you something, and then it is your turn.\n\nThe commands with a word after `room`, such as `room.melody.tap`, work only in the studio of that name. The `setup` commands change the program, not a song.",
+ "guide": ["grand-tour", "first-song", "acid", "counterpoint"],
+ "commands": {
+  "room.open": {
+   "about": "Opens a studio of lessons or instruments.",
+   "args": {
+    "name": "The studio, such as `\"acid-line\"`. The notes list them.",
+    "genre": "The genre to learn, for the `\"genres\"` studio. Without it, the studio chooses one."
+   },
+   "notes": [
+    "To learn music: `\"chords\"`, `\"melody\"`, `\"form\"`, `\"mix\"`, `\"ear\"`, `\"genres\"`, `\"genre-ears\"` and `\"fux\"`, which is counterpoint.",
+    "To shape a sound or a beat: `\"acid-line\"`, `\"breaks-resample\"`, `\"drum-and-bass\"`, `\"build-instrument\"`, `\"horns\"`, `\"piano-pedals\"`, `\"sing-a-line\"`, `\"east-coast\"`, `\"west-coast\"`, `\"west-200\"` and `\"cabinet\"`.",
+    "To play and explore: `\"cubes\"`, `\"tape\"`, `\"dj\"`, `\"bandstand-live\"`, `\"chord-compass\"`, `\"harmony-lab\"`, `\"tonnetz-lattice\"`, `\"gravity-arp\"`, `\"life-sequencer\"`, `\"pendulum-clock\"`, `\"perform-desk\"`, `\"pocket-canvas\"`, `\"synth-drop-lab\"` and `\"dub-cartridge\"`."
+   ],
+   "changes": "the song in the program, until you leave",
+   "example": "room.open name=\"acid-line\"\nsay song.bpm",
+   "see": ["room.leave", "room.edit", "studio.open", "room.lesson"]
+  },
+  "room.leave": {
+   "about": "Leaves the studio and brings your song back. The studio keeps what you made.",
+   "needs": "a studio that is open",
+   "example": "room.open name=\"acid-line\"\nroom.leave\nsay song.bpm",
+   "see": ["room.edit", "room.apply", "room.open"]
+  },
+  "room.edit": {
+   "about": "Leaves the studio and keeps its song in place of yours, so that you can work on it with every page.",
+   "needs": "a studio that is open",
+   "changes": "the whole song. The old one comes back with undo",
+   "example": "room.open name=\"acid-line\"\nroom.edit",
+   "see": ["room.leave", "room.apply"]
+  },
+  "room.apply": {
+   "about": "Leaves the studio and puts its sound on the selected track of your song.",
+   "needs": "a studio that was opened from a song",
+   "example": "track.select t=1\nroom.open name=\"acid-line\"\nroom.apply",
+   "see": ["room.leave", "room.edit"]
+  },
+  "room.fresh": {
+   "about": "Builds the studio again from its start. What you made is kept until you leave.",
+   "needs": "a studio with an instrument or a rack, such as `\"acid-line\"`",
+   "example": "room.open name=\"acid-line\"\nroom.fresh",
+   "see": ["room.leave", "studio.fresh"]
+  },
+  "room.copy": {
+   "about": "Copies the script of the studio to the SCRIPT page, so that you can change it and run it as a studio of your own.",
+   "needs": "a studio that is open",
+   "changes": "the script, not the song",
+   "example": "room.open name=\"acid-line\"\nroom.copy",
+   "see": ["room.floppy", "spl", "repl"]
+  },
+  "room.floppy": {
+   "about": "Saves the studio as a picture file that contains it, to give to another person.",
+   "needs": "a studio that is open",
+   "changes": "nothing in the song. The program saves a PNG file",
+   "example": "room.open name=\"acid-line\"\nroom.floppy",
+   "see": ["room.copy", "files"]
+  },
+  "room.tab": {
+   "about": "Chooses which studios the STUDIOS page lists.",
+   "args": {"tab": "The kind: `\"ALL\"`, `\"PLAY\"`, `\"LESSON\"`, `\"LOOPS\"`, `\"TOOLS\"` or `\"MINE\"`."},
+   "changes": "the screen, not the song",
+   "example": "go.studios\nroom.tab tab=\"LESSON\"",
+   "see": ["room.open", "studio.open"]
+  },
+  "room.lesson": {
+   "about": "Shows the lesson of the studio or hides it. The studio stays as it is.",
+   "needs": "a studio that is open",
+   "changes": "the screen, not the song",
+   "example": "room.open name=\"acid-line\"\nroom.lesson",
+   "see": ["room.show", "room.step", "room.counts"]
+  },
+  "room.show": {
+   "about": "Makes the studio do the step of the lesson once, while you watch and listen.",
+   "needs": "a step that has something to show",
+   "changes": "the song of the studio",
+   "why": "The demonstration takes several seconds to play, so a script cannot run it at once.",
+   "example": "room.open name=\"mix\"\nroom.show",
+   "see": ["room.try", "room.lesson"]
+  },
+  "room.try": {
+   "about": "Ends the demonstration, so that you can try the step yourself.",
+   "needs": "a step that the studio is showing you",
+   "changes": "the lesson, not the song",
+   "why": "A studio that opens from a script starts with your turn, so there is nothing to end.",
+   "example": "room.try",
+   "see": ["room.show", "room.next"]
+  },
+  "room.next": {
+   "about": "Goes to the next step of the lesson, whether or not this one is done. After the last step, the lesson ends.",
+   "needs": "a studio that is open",
+   "example": "room.open name=\"acid-line\"\nroom.next",
+   "see": ["room.back", "room.step", "room.show"]
+  },
+  "room.back": {
+   "about": "Goes to the step of the lesson before this one.",
+   "needs": "a lesson that is past its first step",
+   "example": "room.open name=\"acid-line\"\nroom.next\nroom.back",
+   "see": ["room.next", "room.step"]
+  },
+  "room.step": {
+   "about": "Goes to one step of the lesson.",
+   "args": {"k": "The step of the lesson, counted from 0."},
+   "needs": "a lesson that has the step",
+   "example": "room.open name=\"acid-line\"\nroom.step k=2",
+   "see": ["room.next", "room.back"]
+  },
+  "room.compare": {
+   "about": "Plays the step as it was before your changes. The second call goes back to your version.",
+   "needs": "a change that you made in this step",
+   "example": "room.open name=\"acid-line\"\nroom.part t=1\nroom.roll\nroom.compare",
+   "see": ["room.roll", "mix.ab"]
+  },
+  "room.counts": {
+   "about": "Shows how many touches and seconds you used for each step, or hides them. The numbers stay on this computer.",
+   "needs": "a studio that is open",
+   "changes": "the screen, not the song",
+   "example": "room.open name=\"acid-line\"\nroom.counts",
+   "see": ["room.lesson"]
+  },
+  "room.coach": {
+   "about": "Chooses how much help the counterpoint studio gives while you write.",
+   "args": {"mode": "The help: `\"guide\"` shows good notes to choose, `\"hint\"` shows them only when there is a problem, and `\"off\"` shows none. Without it, the command goes to the next one."},
+   "needs": "a studio that is open",
+   "changes": "the screen, not the song",
+   "example": "room.open name=\"fux\"\nroom.coach mode=\"hint\"",
+   "see": ["room.hearFix", "room.backtrack", "counterpoint"]
+  },
+  "room.hearFix": {
+   "about": "Plays your note in the counterpoint studio, and then a note that follows the rules. Your line stays as it is.",
+   "needs": "the counterpoint studio, from `room.open name=\"fux\"`",
+   "changes": "what you hear, not the song",
+   "example": "room.open name=\"fux\"\nroom.hearFix",
+   "see": ["room.coach", "room.backtrack", "course.mend"]
+  },
+  "room.backtrack": {
+   "about": "Goes back to the first bar of your line that still has a good way forward. It helps when no next note follows the rules.",
+   "needs": "the counterpoint studio, and a line that has reached a dead end",
+   "why": "The example needs a line with a dead end, and a new exercise does not have one.",
+   "example": "room.backtrack",
+   "see": ["room.coach", "room.hearFix", "counterpoint"]
+  },
+  "room.part": {
+   "about": "Chooses which part of the studio you work on, such as the drums or the bass.",
+   "args": {"t": "The track of the part, counted from 0. In `\"acid-line\"`, 0 is the drum machine and 1 is the first bass."},
+   "needs": "a studio with parts",
+   "changes": "the screen, not the song",
+   "example": "room.open name=\"acid-line\"\nroom.part t=1",
+   "see": ["room.pick", "room.roll"]
+  },
+  "room.pick": {
+   "about": "Selects a step of the pattern in a studio, so that the next key sets its pitch.",
+   "args": {"s": "The step of the pattern, counted from 0 to 15."},
+   "needs": "a studio that is open",
+   "changes": "the screen, not the song",
+   "example": "room.open name=\"acid-line\"\nroom.part t=1\nroom.pick s=4",
+   "see": ["room.part", "room.roll"]
+  },
+  "room.roll": {
+   "about": "Writes a new random line for the bass that you chose, in the style of the studio.",
+   "needs": "a bass part, chosen with `room.part`",
+   "example": "room.open name=\"acid-line\"\nroom.part t=1\nroom.roll",
+   "see": ["room.part", "room.compare", "room.melody.roll"]
+  },
+  "room.play": {
+   "about": "Plays the pattern of the studio in a loop, or stops it.",
+   "needs": "a studio that is open",
+   "changes": "what you hear, not the song",
+   "example": "room.open name=\"acid-line\"\nroom.play",
+   "see": ["room.chords.play", "room.form.play"]
+  },
+  "room.genre": {
+   "about": "Starts a lesson about a genre in the genres studio. The lesson comes from the rules that the band uses.",
+   "args": {"name": "The name of the genre, such as `\"HOUSE\"`."},
+   "needs": "the genres studio, from `room.open name=\"genres\"`",
+   "example": "room.open name=\"genres\"\nroom.genre name=\"HOUSE\"",
+   "see": ["room.example", "room.another", "band.newSong", "genres"]
+  },
+  "room.example": {
+   "about": "Plays a few bars of the song that the band made in the genre, and then brings yours back.",
+   "needs": "the genres studio, with no example playing",
+   "changes": "what you hear, not the song",
+   "why": "The studio plays the example when it opens, so the command is refused until that ends.",
+   "example": "room.example",
+   "see": ["room.another", "room.genre"]
+  },
+  "room.another": {
+   "about": "Makes and plays another song from the same rules of the genre. What you wrote stays.",
+   "needs": "the genres studio, from `room.open name=\"genres\"`",
+   "changes": "the example, not what you wrote",
+   "why": "The example plays for several seconds, so a script cannot run it at once.",
+   "example": "room.another",
+   "see": ["room.example", "band.another"]
+  },
+  "room.ear.play": {
+   "about": "Plays the question in the ear studio, or plays it again.",
+   "needs": "the ear studio, from `room.open name=\"ear\"`",
+   "changes": "what you hear, not the song",
+   "why": "The question takes real time to play, so a script cannot run it at once.",
+   "example": "room.ear.play",
+   "see": ["room.ear.pick"]
+  },
+  "room.ear.pick": {
+   "about": "Answers the question in the ear studio.",
+   "args": {"i": "The answer, counted from 0 in the order that the screen shows them."},
+   "needs": "a question that has finished playing",
+   "changes": "the lesson, not the song",
+   "why": "The question must play first, and that takes real time.",
+   "example": "room.ear.pick i=0",
+   "see": ["room.ear.play"]
+  },
+  "room.mix.set": {
+   "about": "Sets the control that this step of the mix studio is about, such as the level of the bass.",
+   "args": {"value": "The value of the control. A fader goes from 0 to 100."},
+   "needs": "the mix studio, in a step with a control",
+   "example": "room.open name=\"mix\"\nroom.mix.set value=50",
+   "see": ["room.show", "mixing"]
+  },
+  "room.chord": {
+   "about": "Puts a chord in the next empty place of the chords studio. The studio has 4 places.",
+   "args": {"d": "The step of the scale, counted from 0, so 0 is the home chord, 3 is the fourth and 4 is the fifth."},
+   "needs": "the chords studio, from `room.open name=\"chords\"`",
+   "why": "The studio plays the chords as you put them in, which takes real time, and a script does not wait for it.",
+   "example": "room.open name=\"chords\"\nroom.chord d=0",
+   "see": ["room.chord.clear", "room.chords.play", "chords"]
+  },
+  "room.chord.clear": {
+   "about": "Takes a chord out of its place in the chords studio.",
+   "args": {"i": "The place, counted from 0 to 3."},
+   "needs": "a chord in the place",
+   "why": "The studio plays the chord when you put it in, and a script does not wait for that to finish.",
+   "example": "room.chord.clear i=0",
+   "see": ["room.chord"]
+  },
+  "room.chords.play": {
+   "about": "Plays the chords of the chords studio in a loop, or stops them.",
+   "needs": "the chords studio, from `room.open name=\"chords\"`",
+   "changes": "what you hear, not the song",
+   "why": "The studio plays the chords in real time, and a script does not wait for it.",
+   "example": "room.open name=\"chords\"\nroom.chords.play",
+   "see": ["room.chord", "room.play"]
+  },
+  "room.block": {
+   "about": "Adds a section to the end of the song in the form studio.",
+   "args": {"name": "The kind of section, such as `\"VERSE\"` or `\"CHORUS\"`. It must be one that the screen shows."},
+   "needs": "the form studio, from `room.open name=\"form\"`",
+   "example": "room.open name=\"form\"\nroom.block name=\"VERSE\"\nroom.block name=\"CHORUS\"",
+   "see": ["room.block.take", "room.form.play"]
+  },
+  "room.block.take": {
+   "about": "Takes a section out of the song in the form studio.",
+   "args": {"i": "The section, counted from 0."},
+   "needs": "the form studio, with a section in the place",
+   "example": "room.open name=\"form\"\nroom.block name=\"VERSE\"\nroom.block.take i=0",
+   "see": ["room.block"]
+  },
+  "room.form.play": {
+   "about": "Plays the sections of the form studio in your order, or stops them.",
+   "needs": "the form studio, with at least one section",
+   "changes": "what you hear, not the song",
+   "example": "room.open name=\"form\"\nroom.block name=\"VERSE\"\nroom.form.play",
+   "see": ["room.block", "room.play"]
+  },
+  "room.melody.tap": {
+   "about": "Puts a note in the tune of the melody studio. The same place a second time takes the note out.",
+   "args": {
+    "s": "The step where the note starts, counted from 0. There are 16 in a bar.",
+    "n": "The key number, where 60 is middle C.",
+    "l": "The length in steps. Without it, the note is an eighth note, which is 2 steps."
+   },
+   "needs": "the melody studio, from `room.open name=\"melody\"`",
+   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.clear\nroom.melody.tap s=0 n=64\nroom.melody.tap s=4 n=67 l=4",
+   "see": ["room.melody.pick", "room.melody.roll", "room.melody.clear"]
+  },
+  "room.melody.pick": {
+   "about": "Selects a note of the tune, so that you can move it or change its length.",
+   "args": {"s": "The step where the note starts, counted from 0."},
+   "needs": "a note that starts at the step",
+   "changes": "the screen, not the song",
+   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.clear\nroom.melody.tap s=0 n=64\nroom.melody.pick s=0",
+   "see": ["room.melody.step", "room.melody.len"]
+  },
+  "room.melody.len": {
+   "about": "Makes the selected note longer or shorter by an eighth note.",
+   "args": {"d": "The direction: 1 is longer and -1 is shorter."},
+   "needs": "a note, put in or selected",
+   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.clear\nroom.melody.tap s=0 n=64 l=4\nroom.melody.len d=1",
+   "see": ["room.melody.step", "room.melody.pick"]
+  },
+  "room.melody.step": {
+   "about": "Moves the selected note up or down one step of the scale.",
+   "args": {"d": "The direction: 1 is up and -1 is down."},
+   "needs": "a note, put in or selected",
+   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.clear\nroom.melody.tap s=0 n=64\nroom.melody.step d=1",
+   "see": ["room.melody.len", "room.melody.pick"]
+  },
+  "room.melody.roll": {
+   "about": "Writes two to four random notes in the first bar, as a start for the tune. Each call writes different notes.",
+   "needs": "the melody studio, from `room.open name=\"melody\"`",
+   "example": "room.open name=\"melody\"\nroom.melody.roll",
+   "see": ["room.melody.tap", "room.melody.copy", "room.roll"]
+  },
+  "room.melody.clear": {
+   "about": "Takes every note out of the tune. The chords stay.",
+   "needs": "a tune with at least one note",
+   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.clear",
+   "see": ["room.melody.tap", "room.melody.roll"]
+  },
+  "room.melody.copy": {
+   "about": "Makes the tune 8 bars long and copies bars 1 to 4 into bars 5 to 8.",
+   "needs": "a note in the first 4 bars",
+   "example": "room.open name=\"melody\"\nroom.melody.roll\nroom.melody.copy",
+   "see": ["room.melody.bars", "room.melody.half"]
+  },
+  "room.melody.bars": {
+   "about": "Sets the length of the tune. If you make it shorter, bars 5 to 8 are kept for later.",
+   "args": {"n": "The length in bars: 4 or 8."},
+   "ranges": {"n": "4 or 8"},
+   "needs": "the melody studio, from `room.open name=\"melody\"`",
+   "example": "room.open name=\"melody\"\nroom.melody.bars n=8",
+   "see": ["room.melody.half", "room.melody.copy"]
+  },
+  "room.melody.half": {
+   "about": "Chooses which half of an 8-bar tune the grid shows.",
+   "args": {"h": "The half: 0 is bars 1 to 4 and 1 is bars 5 to 8."},
+   "needs": "a tune of 8 bars",
+   "changes": "the screen, not the song",
+   "example": "room.open name=\"melody\"\nroom.melody.bars n=8\nroom.melody.half h=1",
+   "see": ["room.melody.bars", "lo.melody.bar"]
+  },
+  "room.melody.bed": {
+   "about": "Puts the next set of chords under the tune. The notes of the tune stay.",
+   "needs": "the melody studio, from `room.open name=\"melody\"`",
+   "example": "room.open name=\"melody\"\nroom.melody.bed",
+   "see": ["room.melody.minor", "chords"]
+  },
+  "room.melody.minor": {
+   "about": "Changes the tune and its chords from major to minor on the same home note, or back.",
+   "needs": "the melody studio, from `room.open name=\"melody\"`",
+   "example": "room.open name=\"melody\"\nroom.melody.minor",
+   "see": ["room.melody.bed", "prog.parallel"]
+  },
+  "studio.open": {
+   "about": "Opens a studio of loops or tools, or a page to play.",
+   "args": {"name": "The studio. The loops are `\"acid\"` and `\"pulse\"`. The tools are `\"tape\"`, `\"osc\"`, `\"grains\"` and `\"loss\"`. The pages to play are `\"solar\"`, `\"bandstand\"`, `\"garden\"`, `\"storyboard\"`, `\"pocket\"`, `\"jam\"`, `\"subway\"` and `\"duet\"`."},
+   "changes": "the song in the program, until you leave",
+   "example": "studio.open name=\"acid\"\nsay song.bpm",
+   "see": ["studio.leave", "studio.keep", "room.open"]
+  },
+  "studio.leave": {
+   "about": "Leaves the studio and brings your song back. The studio keeps its song for the next time.",
+   "needs": "a studio from `studio.open`",
+   "example": "studio.open name=\"acid\"\nstudio.leave\nsay song.bpm",
+   "see": ["studio.keep", "studio.open"]
+  },
+  "studio.keep": {
+   "about": "Leaves the studio and keeps its song in place of yours, so that you can work on it with every page.",
+   "needs": "a studio from `studio.open`",
+   "changes": "the whole song. The old one comes back with undo",
+   "example": "studio.open name=\"acid\"\nstudio.keep",
+   "see": ["studio.leave", "room.edit"]
+  },
+  "studio.fresh": {
+   "about": "Builds the studio again from its first pattern. What you made in it is lost.",
+   "needs": "a studio of loops or tools. The Loss studio and the pages to play have no song of their own",
+   "example": "studio.open name=\"acid\"\nstudio.fresh",
+   "see": ["studio.open", "room.fresh"]
+  },
+  "studio.put": {
+   "about": "Adds a tool from one of the studios to a track, as a USER insert. If the tool is there, the command takes it off.",
+   "args": {
+    "name": "The tool: `\"TAPE LOOP\"`, `\"WOW AND FLUTTER\"`, `\"GENERATION LOSS\"`, `\"OSCILLATOR BANK\"`, `\"WOBBULATOR\"`, `\"RING MODULATOR\"`, `\"OCTAVE FILTERS\"`, `\"ECHO CHAMBER\"`, `\"PLATE\"` or `\"GRAIN CLOUD\"`.",
+    "card": "The studio, in place of `name`: 0 is tape, 1 is oscillators and 2 is grains.",
+    "tool": "The tool of that studio, counted from 0, with `card`.",
+    "t": "The track, counted from 0. Without it, the tool goes on the selected track."
+   },
+   "errors": ["The track has 3 inserts, which is the most it holds.", "The track is an AUDIO track, which has no inserts.", "The song has 64 designs, which is the most it holds."],
+   "example": "studio.put name=\"TAPE LOOP\" t=2",
+   "see": ["insert.duration", "insert.param", "studio.keys", "studio.open"]
+  },
+  "studio.keys": {
+   "about": "Makes the sound of a track from a recording: played at a different speed on each key, or as a cloud of grains.",
+   "args": {
+    "name": "The sound: `\"VARISPEED\"` or `\"GRAINS\"`.",
+    "card": "The studio, in place of `name`: 0 is tape and 2 is grains.",
+    "k": "The sound of that studio, counted from 0, with `card`.",
+    "t": "The track, counted from 0. Without it, the sound goes on the selected track.",
+    "group": "The name of the recording. Without it, the command uses the one chosen on the SAMPLE page."
+   },
+   "example": "studio.keys name=\"GRAINS\" t=3",
+   "see": ["studio.put", "samples"]
+  },
+  "setup.boot": {
+   "about": "Chooses what the program shows when it starts.",
+   "args": {"value": "The start-up screen: `\"full\"`, `\"short\"` or `\"off\"`. Without it, the command goes to the next one."},
+   "changes": "the program, from the next start",
+   "example": "setup.boot value=\"off\"",
+   "see": ["setup.look", "setup.workspace"]
+  },
+  "setup.look": {
+   "about": "Chooses the look of the letters and lines.",
+   "args": {"value": "The look: `\"pixel\"` or `\"smooth\"`. Without it, the command changes from one to the other."},
+   "changes": "the program, not the song",
+   "example": "setup.look value=\"smooth\"\nsetup.look value=\"pixel\"",
+   "see": ["setup.workspace", "setup.boot"]
+  },
+  "setup.workspace": {
+   "about": "Chooses how the pages are arranged: 5 large ones, or 12 tabs.",
+   "args": {"value": "The arrangement: `\"lenses\"` has PLAY, COMPOSE, SOUND, MIX and VIDEO, and `\"classic\"` has the 12 tabs. Without it, the command changes from one to the other."},
+   "changes": "the program, not the song",
+   "example": "setup.workspace value=\"lenses\"\nsetup.workspace value=\"classic\"",
+   "see": ["setup.look", "arrange.view"]
+  }
+ }
+}
