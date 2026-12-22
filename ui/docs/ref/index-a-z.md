@@ -1013,6 +1013,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Names of things](../spl-style.md#names-of-things), Script style
 - [Names without an octave](../spl-notation.md#names-without-an-octave), Notation in strings
 - [Naming a track](../tracks.md#naming-a-track), Tracks
+- [NET](ref-operators.md#net), Operators
 - [Neural 9](../models.md#neural-9), Models of instruments
 - [New title and new backdrop](page-vid.md#new-title-and-new-backdrop), The VID page
 - [Newlines inside brackets](../spl-grammar.md#newlines-inside-brackets), Grammar
@@ -1493,6 +1494,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The bandstand](page-studios.md#the-bandstand), The studios
 - [The bars](page-audio.md#the-bars), The AUDIO page
 - [The bench](../effects-rack.md#the-bench), The effects rack
+- [The birdsong library](lib-birdsong.md)
 - [The blocks](page-machine.md#the-blocks), The machine
 - [The boxes of the documents](ref-keys.md#the-boxes-of-the-documents), Keyboard shortcuts
 - [The broadcast library](lib-broadcast.md)
@@ -2043,6 +2045,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Who follows](page-chords.md#who-follows), The CHORDS page
 - [Wider](page-doomed.md#wider), The karaoke effects
 - [WIDER](ref-inserts.md#wider), Insert effects
+- [WILD](ref-operators.md#wild), Operators
 - [Wind](ref-articulations.md#wind), Articulations
 - [WIND](ref-operators.md#wind), Operators
 - [Windows, zoom and going back](../studio-window.md#windows-zoom-and-going-back), The Studio window

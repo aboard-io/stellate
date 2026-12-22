@@ -1,6 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "Limits.h"
 #include "Take.h"
 #include "Tempo.h"
 #include "Chip.h"
@@ -26,13 +27,18 @@
 #include "Maths.h"
 #include "MicroProg.h"
 
-namespace s88 { namespace built { struct Pool; } }
+namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; } }
 
 namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
 constexpr double PI = 3.14159265358979323846;
 
-constexpr int numTracks = 8, numVoices = 32, numOps = 4; // 8 tracks x 32 voices = 256 simultaneous main voices!
+#ifndef S88_TRACKS
+#define S88_TRACKS 16
+#endif
+constexpr int numTracks = S88_TRACKS, numVoices = 32, numOps = 4; // tracks x 32 voices, and as many for the MANGLE operators' layers
+constexpr int firstTracks = 8; // the tracks whose host parameters come first (their ids and places never move); later ones are appended
+static_assert(numTracks >= firstTracks && numTracks <= 32, "bit masks over the tracks are ints");
 constexpr int numFx = 3;
 
 // the ISD-88's operator types (spec section 1), by their names in the song
@@ -47,6 +53,8 @@ enum OpType { OP_OFF, OP_OSC, OP_FM, OP_TABLE, OP_PD, OP_PLUCK, OP_SAMPLE, OP_VO
               OP_BUILT, // (BUILT: an instrument built of parts and joins from a description, Built.h; docs/INSTRUMENT.md 11)
               OP_GUITAR, // (GUITAR: plucked strings by physical model, fitted to recordings, Guitar.h; docs/GUITAR.md)
               OP_STRUCK, // (STRUCK: struck and plucked keyboards, bars and bells by physical model, StruckKeys.h; docs/STRUCK.md)
+              OP_NET, // (NET: Neural 9's graph, units joined two-way, a patch or a cube of them; Net.h, docs/MODELLER.md)
+              OP_WILD, // (WILD: people, birds, machines and strange bodies by physical description, Wild.h; docs/WILD.md)
               OP_TYPE_COUNT };
 // PULSE&TRI and PULSE&TRI&SAW (section 24): the STELLATE 84's other AND-ed waves, at 11 and 12 (8..10 were version 1's tables:
 // an OSC with one of those loads as a TABLE)
@@ -345,6 +353,10 @@ struct Op {
     std::string inst;
     std::shared_ptr<built::Pool> built;
     int builtSlots = 0;
+    // NET (Net.h): its own patch as text (null: the shipped one at wave), what the engine made for it, a voice's price
+    std::shared_ptr<const std::string> net;
+    std::shared_ptr<graph::Use> netUse;
+    int netSlots = 0;
     int builtVoxMask = 0; // bit 0: Neural9 Core A is VOX (7), bit 1: Core B is VOX (7)
     int out = 0;          // 0 = parent track strip, 1..numGroups = split directly to Submix Chip SUB 1–4
 };
@@ -384,8 +396,9 @@ struct Route { int src = 0, dst = 0; float amt = 0; int code = 0, slot = -1, via
 // a route's source (M.MOD_SRCS): 0 OFF .. 11 SINGER as ever, then LFO 3, LFO 4, RELEASE VEL (the key's velocity as it
 // was let go: 0 while it is held), PRESSURE (the keyboard's: the channel's, or this key's own, the greater; section 57.3);
 // its destination (M.MOD_DSTS): 0 OFF .. 22 TABLE Z, then LFO 3 RATE, LFO 4 RATE
-// then PATH 1 X, PATH 1 Y, PATH 1 Z ... PATH 4 Z (docs/CUBE.md part two): where the patch's path n is, 0..1 an axis
-enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, MS_PATH1X = 16, numModSrcs = 28 };
+// then PATH 1 X, PATH 1 Y, PATH 1 Z ... PATH 4 Z (docs/CUBE.md part two): where the patch's path n is, 0..1 an axis; then SLIDE:
+// a finger's place along the key (MPE's third axis, controller 74), each key's own where every key has a channel
+enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, MS_PATH1X = 16, MS_SLIDE = 28, numModSrcs = 29 };
 enum { MD_LFO3RATE = 23, MD_LFO4RATE = 24, MD_LFO1SHAPE = 25, MD_LFO4SHAPE = 28, MD_VEC_X = 29, MD_VEC_Y = 30, numModDsts = 31 }; // (25..28: LFO n SHAPE; 29..30: Neural9 XY morph)
 struct Speech { float rate = 100, size = 100, vib = 30, glide = 35; };
 enum { RULE_MIX = 0, RULE_STEP = 1 };
@@ -692,6 +705,7 @@ struct Clip {
 };
 
 struct Track {
+    std::vector<std::shared_ptr<graph::Use>> nets; // (the engine's: its NET operators that have an instrument's shared units)
     std::string name;
     int mode = MODE_POLY;
     Patch patch;
@@ -794,6 +808,16 @@ inline int soloPlucked(const Patch& P) {
     for (int k = 0; k < int(P.ops.size()); ++k) { const auto& o = P.ops[size_t(k)]; if (o.type == OP_OFF) continue; ++on; if (o.type == OP_GUITAR) at = k; }
     return on == 1 ? at : -1;
 }
+// a patch of bowed strings and nothing else (VIOLIN to ARCO BASS): its notes are strokes of one bow
+inline bool bowedOnly(const Patch& P) {
+    bool any = false;
+    for (const Op& o : P.ops) {
+        if (o.type == OP_OFF) continue;
+        if (o.type != OP_PHYS || o.wave < 9 || o.wave > 12) return false;
+        any = true;
+    }
+    return any;
+}
 // the pads a DRUMS track silences live (its padMute, and every pad a solo leaves out); 0 on any other track
 inline int livePadMask(const Track& tr) { return tr.mode != MODE_DRUMS ? 0 : (tr.padMute | (tr.padSolo ? ~tr.padSolo : 0)) & 255; }
 // a track's routes and lanes to the general destinations: Track::genV, each route's and lane's slot (after patches and patterns)
@@ -856,6 +880,8 @@ struct MixSettings {
 
 // the machine's settings (song.machine): the converter, PERIOD (the ISD-88's own, Converter.h) or CLEAN (a hi-fi card)
 enum { DAC_PERIOD = 0, DAC_CLEAN = 1, DAC_8BIT = 2 }; // (8-BIT: the ISD-86's converter, Converter.h)
+int dacFrom(const Json& j, int def); // a converter's name (LADDER, CLEAN, 8-BIT; PERIOD is LADDER's older name) or number
+const char* dacName(int dac);
 int dacFrom(const Json& j, int def); // "PERIOD" | "CLEAN" | "8-BIT" (or a number); anything else: def
 // dsp: the DSP-88's revision. B (a song without one: as it always sounded) or C (new songs: the lusher SHIMMER and
 // ENSEMBLE, section 3.1)
@@ -951,8 +977,9 @@ struct Song {
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets
     std::deque<WaveSet> chipSets; // (docs/CUBE.md) each chip's wave RAM as a set, for an operator on CHIP RAM (made by resolveTables)
     MixSettings mix;             // ---- MXA-88
-    int expanded = 0;            // song.machine.expanded: 0=Period (256), 1=Expanded (512), 2=Ultra Host (2048)
+    int expanded = 0;            // song.machine.expanded, a song without limits: 256, 512 or 2048 operator slots
     MachineSettings machine;     // the converter (section 20)
+    Limits limits;               // song.limits (Limits.h)
     RemixSettings remix;         // ---- DSP-88 REMIX
     std::map<std::string, std::string> pron; // the song's own pronunciations: a word to ARPAbet (song.pron)
     std::map<std::string, std::array<int, 2>> sampleLoops; // (62.5) a library sample's loop moved for this song: its name to [start, end)
@@ -997,10 +1024,10 @@ int unisonOf(const Op& o);
 int opCost(const Op& o);       // one sounding operator's slots a unison voice (OP_COST; an OSC's SUPERSAW and ADDITIVE more: section 31)
 int voiceCost(const Patch& p); // the voice's own parts' slots: its filter, drive and DAC grit (section 22.10)
 int patchCost(const Patch& p); // the slots one note of the patch takes (OP_COST; a driver, sync and ring a slot more: section 24)
-// A song of more than 8 tracks folded into 8 (section 22): a drum track onto another kit's free pads, a track that rests
+// A song of more tracks than `most` folded into that many (section 22): a drum track onto another kit's free pads, a track that rests
 // where another plays onto that one as one of its sounds (a section-level sound change), else the quietest part dropped.
-// What happened is in song.fold. A song of 8 or fewer comes back as it is. (ui/os/doc/schema.js S.fold does the same.)
-Json foldTracks(const Json& v3);
+// What happened is in song.fold. A song of that many or fewer comes back as it is. (ui/os/doc/schema.js S.fold does the same.)
+Json foldTracks(const Json& v3, int most = numTracks);
 // Points every TABLE operator at its set: the song's own by name, then the ROM, then the ROM's first.
 void resolveTables(Song& s, const TableRom* rom);
 // the song's scale as semitones from the key (MAJOR when unknown), for the choir's TRIAD
@@ -1010,20 +1037,35 @@ int insertTypeIndex(const std::string& name);
 bool mangleFromJson(const Json& j, int key, const std::string& scale, MangleDef& out); // Mangles.cpp
 
 
-// Host parameters that map into the song: per track (8 x 11), then MASTER, RETURN A-C, STUTTER, STUTTER LEN, then
+// Host parameters that map into the song: per track (the first 8 x 11), then MASTER, RETURN A-C, STUTTER, STUTTER LEN, then
 // (appended, so the numbering above holds) TRANSITION MODE, LEN, MIX (ids remixMode, remixLen, remixMix): 97. STUTTER
 // holds the TRANSITION, at once.
 enum TrackParam { TP_LEVEL, TP_PAN, TP_CUTOFF, TP_RES, TP_DRIVE, TP_ENV, TP_DECAY, TP_AGE, TP_SENDA, TP_SENDB, TP_SENDC, TP_COUNT };
-constexpr int P_MASTER = numTracks * TP_COUNT, P_RETURN = P_MASTER + 1, P_STUTTER = P_RETURN + numFx, P_STUTTER_LEN = P_STUTTER + 1;
+constexpr int P_MASTER = firstTracks * TP_COUNT, P_RETURN = P_MASTER + 1, P_STUTTER = P_RETURN + numFx, P_STUTTER_LEN = P_STUTTER + 1;
 constexpr int P_REMIX_MODE = P_STUTTER_LEN + 1, P_REMIX_LEN = P_REMIX_MODE + 1, P_REMIX_MIX = P_REMIX_LEN + 1;
 // appended (the numbering above holds): each track's strip EQ, 4 a track: EQ LOW, EQ MID, EQ MID FREQ, EQ HIGH (0..127)
 enum EqParam { EP_LOW, EP_MID, EP_MIDF, EP_HIGH, EP_COUNT };
 constexpr int P_EQ = P_REMIX_MIX + 1;
 // appended (section 35): each GROUP's LEVEL, PAN, SEND A..C, then the master EQ's LOW, MID, MID FREQ, HIGH
 enum GroupParam { GP_LEVEL, GP_PAN, GP_SENDA, GP_SENDB, GP_SENDC, GP_COUNT };
-constexpr int P_GROUP = P_EQ + numTracks * EP_COUNT;
+constexpr int P_GROUP = P_EQ + firstTracks * EP_COUNT;
 constexpr int P_MEQ = P_GROUP + numGroups * GP_COUNT;
-constexpr int numParams = P_MEQ + EP_COUNT;
+// appended: tracks 9 and on, each its TrackParams and then its strip EQ, so every number above holds
+constexpr int P_MORE = P_MEQ + EP_COUNT, moreStride = TP_COUNT + EP_COUNT;
+constexpr int numParams = P_MORE + (numTracks - firstTracks) * moreStride;
+constexpr int trackParam(int t, int k) { return t < firstTracks ? t * TP_COUNT + k : P_MORE + (t - firstTracks) * moreStride + k; }
+constexpr int trackEqParam(int t, int k) { return t < firstTracks ? P_EQ + t * EP_COUNT + k : P_MORE + (t - firstTracks) * moreStride + TP_COUNT + k; }
+// which track and which of its parameters i is: k a TrackParam, or (eq) an EqParam; t -1 when i is not a track's
+struct TrackParamAt { int t = -1, k = 0; bool eq = false; };
+constexpr TrackParamAt trackParamAt(int i) {
+    if (i >= 0 && i < P_MASTER) return { i / TP_COUNT, i % TP_COUNT, false };
+    if (i >= P_EQ && i < P_GROUP) return { (i - P_EQ) / EP_COUNT, (i - P_EQ) % EP_COUNT, true };
+    if (i >= P_MORE && i < numParams) {
+        const int t = firstTracks + (i - P_MORE) / moreStride, k = (i - P_MORE) % moreStride;
+        return k < TP_COUNT ? TrackParamAt { t, k, false } : TrackParamAt { t, k - TP_COUNT, true };
+    }
+    return {};
+}
 // Perform-only targets after the host parameters: a track's MUTE (ramp only; not automatable)
 constexpr int P_MUTE = numParams, numPerformTargets = numParams + numTracks;
 int paramIndex(const std::string& id); // "t1_level" .. "stutterLen", "t3_mute"; -1 if unknown

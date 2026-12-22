@@ -590,7 +590,7 @@ register('chip_macros', {
 register('sound_stage', {
   draw(r, props, ctx) {
     const jam = AA.jam, peers = jam && jam.state.connected ? jam.peersList() : [];
-    const n = Math.min(8, M.song.tracks.length);
+    const n = M.song.tracks.length;
     K.Canvas(ctx.pfx + '.stg', r.x, r.y, r.w, r.h, {
       bg: G.look === 'smooth' ? 'mWell' : 'well',
       draw: inner => {

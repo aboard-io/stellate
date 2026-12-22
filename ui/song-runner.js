@@ -64,6 +64,7 @@ async function play(/** @type {string} */ src) {
   let w; try { w = await ready(); } catch (e) { return { ok: false, error: /** @type {Error} */ (e).message, line: 0 }; }
   drawing = null;
   await w.S88C.exec('song.init', {}, { confirmed: true });
+  w.S88App.limitsAsBefore(); // (the library's songs were written before limits: the rules they had)
   let r; w.S88Doc.begin(); try { r = await w.S88Spl.run(src, w.S88App.splHost); } finally { w.S88Doc.end(); }
   return r.ok ? { ok: true, song: JSON.parse(JSON.stringify(w.S88.song)), out: r.out || [] } : { ok: false, error: r.error, line: r.line || 0 };
 }

@@ -239,6 +239,7 @@ struct LayerRt {
 
 struct Engine::TrackRt : LiveRt {
     Performer performer;
+    bow::BowHand bowHand[numOps];   // the bow between notes (BowPlayer.h)
     Soundboard board;
     strings::Body stringBody;
     PianoField piano; // (a PIANO patch's other strings, its pedal's sound and its near field: docs/PIANO.md 9.9)
@@ -277,9 +278,11 @@ struct Engine::TrackRt : LiveRt {
     int nSung = 0;
     double lastFollow[8] = { -1, -1, -1, -1, -1, -1, -1, -1 }; // (a part singing another's words: the note each place in a chord last took a syllable from)
     Seg lastVowel; bool haveVowel = false; // the vowel it last held (a melisma on a new voice sings it)
+    graph::TrackNets nets;         // (Net.h: the shared units of its NET operators)
     float bend = 0, modWheel = 0;
     float pressure = 0;            // the channel's pressure (MIDI's aftertouch), 0..1 (section 57.3)
     float polyPressure[128] = {};  // each key's own
+    float polySlide[128] = {};     // each key's SLIDE (controller 74 on the channel it came down on), 0..1
     uint8_t keyRel[128] = {};      // a key let go under the pedal: its release velocity, for when the pedal lets it go
     bool sustain = false;
     float pedal = 0;               // the sustain pedal's value, 0..1 (a PIANO patch's dampers follow it part way: PianoField.h)

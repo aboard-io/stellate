@@ -79,6 +79,8 @@ public:
     // a short one in RAM (8 s at most) and a long one on the disk (60 s at most: section 22, roadmap 14.6)
     size_t sampleRoom() const;
     Json budgetJson() const;
+    Json limitsJson() const;             // song.limits, what is used of each, the presets (Limits.h)
+    bool setLimits(const Json& what);    // a preset's name, or the limits to set
     // ---- the AUDIO track and the hard-disk recorder (section 44): the takes and cubes the machine holds, by id
     const MediaStore& media() const { return med; }
     MediaStore& mediaForRestore() { return med; } // (a saved state's takes back, with their ids; then publish)

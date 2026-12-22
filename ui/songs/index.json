@@ -200,6 +200,36 @@
   "tracks": 8
  },
  {
+  "file": "turnstile.json",
+  "name": "TURNSTILE",
+  "kind": "showcase",
+  "about": "A dance track sung by people who are not singing: one shout played up and down the keys, a gang on the off-beat, a stadium in the break, a stamping press for a clap. No recordings: all of it is the WILD kind.",
+  "bpm": 128,
+  "bars": 56,
+  "length": "1:45",
+  "tracks": 8
+ },
+ {
+  "file": "first-light.json",
+  "name": "FIRST LIGHT",
+  "kind": "showcase",
+  "about": "A tune said by birds: the birdsong library turns a melody into rises, falls and trills. A bird blows a cello's string, a swarm holds the chord, and a harp plays the tune plainly.",
+  "bpm": 76,
+  "bars": 32,
+  "length": "1:41",
+  "tracks": 6
+ },
+ {
+  "file": "night-shift.json",
+  "name": "NIGHT SHIFT",
+  "kind": "showcase",
+  "about": "A works at night: gears for the bass, a press for the time, steam on the off-beat, a brake with the tune, a shout into a bell, and a press given a mouth.",
+  "bpm": 100,
+  "bars": 40,
+  "length": "1:36",
+  "tracks": 8
+ },
+ {
   "file": "band-river-road.json",
   "name": "RIVER ROAD",
   "kind": "band",

@@ -15,7 +15,7 @@ const SEND_COL = ['t3', 't5', 't6'];
 // a strip's width: the room for the machine's eight, the same however many there are (MIX has no track list beside
 // it: the strips are the tracks, V.WIDE). Never under 48, the narrowest a strip reads at
 let STRIP = 48;
-const STRIP_MIN = 48, STRIP_MAX = 120, STRIP_READ = 60; // (STRIP_READ: the narrowest a strip's ROLE and OUT read at, ROLE as ROLE_TINY)
+const ROOM = 8, STRIP_MIN = 48, STRIP_MAX = 120, STRIP_READ = 60; // (STRIP_READ: the narrowest a strip's ROLE and OUT read at, ROLE as ROLE_TINY)
 // a narrow strip's ROLE, as a desk's scribble strip shortens it
 const ROLE_TINY = { AUTO: 'AUTO', DRUMS: 'DRM', BASS: 'BASS', LEAD: 'LEAD', VOICE: 'VOX', PAD: 'PAD', KEYS: 'KEYS', OTHER: 'OTH' };
 const App = window.S88App, { tg, S, ROLES, ROLE_SHORT, mixOf, mixStat, dbf, ib, full , COL, SHORT, mixCols, latMs, latOf, latTotal } = App.mixLo; // (os/app/mix.js)
@@ -117,14 +117,14 @@ function draw(r) {
   // the columns (section 35): the tracks (and a kit's pads when they are open), + TRACK when there is room, the GROUPs
   const cols = mixCols(s), lay = /** @type {HiMixLay[]} */ ([]);
   cols.forEach(q => { if (q.g == null) lay.push(q); });
-  if (n < V.maxTracks()) lay.push({ addTrack: true });
+  if (n < ROOM) lay.push({ addTrack: true }); // (from eight on the strips have the room: ARRANGE and the track list add the rest)
   cols.forEach(q => { if (q.g != null) lay.push(q); });
   const nc = lay.length;
-  // the strips' width: the room for the machine's eight; more than eight (eight tracks and a GROUP, say), all of them
+  // the strips' width: the room for eight, however many a song may have; more than eight (nine tracks, a GROUP), all of them
   // narrower so the buses stay in sight (Paul, 2026-12-09: "Once I add eight tracks I can't see my buses"); past
   // the narrowest a strip reads at (STRIP_READ), the scroll bar
-  const wide = Math.floor(stripsW / V.maxTracks());
-  STRIP = clamp(nc > V.maxTracks() ? Math.max(Math.min(wide, STRIP_READ), Math.floor(stripsW / nc)) : wide, STRIP_MIN, STRIP_MAX);
+  const wide = Math.floor(stripsW / ROOM);
+  STRIP = clamp(nc > ROOM ? Math.max(Math.min(wide, STRIP_READ), Math.floor(stripsW / nc)) : wide, STRIP_MIN, STRIP_MAX);
   const fit = Math.floor(stripsW / STRIP);
   U.mix.scroll = clamp(U.mix.scroll, 0, Math.max(0, nc - fit));
   // more strips than room: the machine's scroll bar under them (a strip a step), the strips that much shorter

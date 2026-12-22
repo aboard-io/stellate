@@ -4,7 +4,7 @@
 
 A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks, send them to groups, tune them, and connect them to keyboards and other equipment.
 
-Tracks, groups, sends and zones are counted from 0. A song has 1 to 8 tracks and up to 4 groups. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.
+Tracks, groups, sends and zones are counted from 0. A song has 1 to 16 tracks and up to 4 groups. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.
 
 A command with the argument `t` acts on that track, selected or not. A track command without it, such as `track.human`, acts on the selected track, so use `track.select` first. Where a value is one of a list of names, give the name: `track.div value="1/8"`.
 
@@ -561,7 +561,7 @@ Table: Arguments of track.add
 | --- | --- | --- | --- | --- | --- |
 | `mode` | whole number | Yes | 0, 1, 3 |  | The kind of track: 0 is POLY, which plays chords, 1 is MONO, which plays one note at a time, and 3 is a drum track with eight pads. |
 
-Needs: fewer than 8 tracks in the song. A new song has 8, so remove one first.
+Needs: fewer than 16 tracks in the song.
 
 ```spl alone
 track.select t=7
@@ -591,7 +591,7 @@ Table: Arguments of track.addPreset
 | `kind` | string | Yes | kit, patch |  | `"kit"` for a drum kit, or `"patch"` for a sound. |
 | `name` | string | Yes |  |  | The name of the preset, in capitals as the library shows it. |
 
-Needs: fewer than 8 tracks in the song.
+Needs: fewer than 16 tracks in the song.
 
 > **Note:** A name that is not in the library adds nothing, and no error is given.
 
@@ -694,7 +694,7 @@ track.dup
 
 Copies the selected track with its sound, patterns and mixer settings. The copy goes after it and becomes the selected track.
 
-Needs: fewer than 8 tracks in the song.
+Needs: fewer than 16 tracks in the song.
 
 ```spl alone
 track.select t=7

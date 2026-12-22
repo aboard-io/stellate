@@ -2566,7 +2566,7 @@ function create(host) {
     if (rawCmd === 'in') {
       const kind = (tokens[1] || '').toLowerCase();
       if (argParts.length <= 1) {
-        const direct = trackList.slice(0, 8).map(t => ({ label: t.name, insert: 'in ' + t.name.toLowerCase(), cat: 'TRACK', desc: 'Track #' + (t.idx + 1) + ' (add s <n> / m <a-b>)', match: t.name }));
+        const direct = trackList.map(t => ({ label: t.name, insert: 'in ' + t.name.toLowerCase(), cat: 'TRACK', desc: 'Track #' + (t.idx + 1) + ' (add s <n> / m <a-b>)', match: t.name }));
         const kinds = [
           { label: 's <n>', insert: 'in s ', cat: 'CTX', desc: 'Enter a song section (1..N)', match: 'section s' },
           { label: 'm <a-b>', insert: 'in m ', cat: 'CTX', desc: 'Scope to measure range (e.g. 1-4)', match: 'measures m' },

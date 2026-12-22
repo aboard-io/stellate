@@ -1,16 +1,16 @@
-// STELLATE 88 song kernel: the fold-down (docs/STELLATE88.md section 22). The machine has eight tracks; a song saved
-// with more is folded into eight as it loads, so its music is kept where it can be:
+// STELLATE 88 song kernel: the fold-down (docs/STELLATE88.md section 22). The engine has sixteen tracks; a song saved
+// with more is folded into that many as it loads, so its music is kept where it can be:
 //   PADS     a drum track whose pads fit in another drum track's free pads plays from there (its patterns merged
 //            into that track's, its level put into the pads' trims);
 //   SOUND    a track that rests wherever another (of the same mode) plays moves onto that track as a sound: its
 //            patterns join that track's, its sound becomes one of that track's, and each section switches with a sound change;
 //   DROPPED  else the track that plays the fewest bars goes.
-// What happened is song.fold: [{ name, how, into }]. Pure and deterministic; a song of eight tracks or fewer comes back
+// What happened is song.fold: [{ name, how, into }]. Pure and deterministic; a song of that many or fewer comes back
 // as it is. src/stellate88/Fold.cpp does the same for the engine (tests/ui/kernel.js checks they agree).
 // Defines window.S88Fold (and module.exports in node).
 (function (root) {
 'use strict';
-const MAX = 8, MAX_PATS = 64, MAX_SOUNDS = 15;
+const MAX = 16, MAX_PATS = 64, MAX_SOUNDS = 15;
 /** @type {<T>(x: T) => T} */
 const clone = x => JSON.parse(JSON.stringify(x));
 /** @type {(a: number, b: number) => number} */
@@ -25,8 +25,8 @@ const round1 = x => Math.round(x * 10) / 10;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 /** @type {S88FoldApi['fold']} */
-function fold(song) {
-  if (!song || !Array.isArray(song.tracks) || song.tracks.length <= MAX) return song;
+function fold(song, most = MAX) {
+  if (!song || !Array.isArray(song.tracks) || song.tracks.length <= most) return song;
   /** @type {Song} */
   const s = /** @type {any} */ (clone(song));
   /** @type {FoldReport[]} */ const report = [];
@@ -177,7 +177,7 @@ function fold(song) {
     remove(b);
   }
 
-  while (s.tracks.length > MAX) {
+  while (s.tracks.length > most) {
     const n = s.tracks.length;
     let done = false;
     for (let b = n - 1; b >= 0 && !done; --b) for (let a = 0; a < n && !done; ++a) {

@@ -173,7 +173,7 @@ function tabsHtml() {
 }
 function barHtml(rack) {
   const s = song(), cab = cabinetsOf().find(c => c.id === state.tab), about = (state.data.racks.find(r => r.id === state.rack) || {}).about || '';
-  const tracks = s.tracks.map((t, i) => (t.mode === 3 || t.mode === 4 ? '' : opt(i, (i + 1) + ' ' + t.name, i === state.track))).join('') + (s.tracks.length < 8 ? opt(NEW_TRACK, 'New track', false) : '');
+  const tracks = s.tracks.map((t, i) => (t.mode === 3 || t.mode === 4 ? '' : opt(i, (i + 1) + ' ' + t.name, i === state.track))).join('') + (s.tracks.length < window.S88.MAX_TRACKS ? opt(NEW_TRACK, 'New track', false) : '');
   const e = state.seen, now = cab && cab.patches.find(p => p.id === state.rack), btn = (act, label, more = '') => `<button type="button" class="p-btn" data-rk-act="${act}"${more}>${label}</button>`;
   const way = (act, sign, name) => btn(act, sign, ` title="${name}" aria-label="${name}"`);
   return `<div class="rkb">
@@ -308,7 +308,7 @@ function trackFor(s, taken = []) {
   const free = i => melodic(s.tracks[i]) && !taken.includes(i);
   if (free(state.track) && R().rackAt(s, state.track)) return state.track;
   const e = s.tracks.findIndex((t, i) => free(i) && empty(t) && !R().rackAt(s, i)); if (e >= 0) return e;
-  if (s.tracks.length < 8) return s.tracks.length;
+  if (s.tracks.length < (window.S88.MAX_TRACKS || 8)) return s.tracks.length;
   const now = state.host && state.host.melodicTrack ? state.host.melodicTrack() : 0; return free(now) ? now : s.tracks.findIndex((_, i) => free(i));
 }
 const same = (a, b) => JSON.stringify((a || []).map(n => [n.s, n.n, n.l, n.v])) === JSON.stringify((b || []).map(n => [n.s, n.n, n.l, n.v]));

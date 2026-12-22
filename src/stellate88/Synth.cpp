@@ -214,6 +214,7 @@ const Patch& Engine::primeVoice(Voice& v, const Patch& base, int t) {
     float src[numModSrcs] = {};
     src[4] = glfo; src[5] = v.vel; src[6] = float(v.note - 60) / 24; src[7] = std::max(rt.modWheel, modWheelUi); src[10] = lane < 0 ? 0.f : float(lane - 64) / 64;
     src[MS_PRESSURE] = std::max(rt.pressure, rt.polyPressure[v.note & 127]); // (RELEASE VEL: 0, its key is down)
+    src[MS_SLIDE] = rt.polySlide[v.note & 127];
     for (int q = 0; q < base.npaths; ++q) for (int a = 0; a < 3; ++a) src[MS_PATH1X + 3 * q + a] = base.paths[size_t(q)].n > 0 ? base.paths[size_t(q)].pl[0].p[a] / 127 : 0.f; // (a path at its first place)
     for (const Route& r : base.mod) if (r.slot >= 0 && r.src && r.amt != 0) gx[r.slot] += r.via ? src[r.src] * r.amt / 100 * src[r.via] : src[r.src] * r.amt / 100;
     for (int j = 0; j < tr.nGenV; ++j) {
@@ -322,7 +323,8 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         return o.type==OP_PIANO || o.type==OP_GUITAR || o.type==OP_STRUCK || o.type==OP_PHYS ||
                o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_BUILT;
     })))
-        v.gesture = rt.performer.press(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,vi,note,v.vel,false,
+        v.gesture = rt.performer.press(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,vi,note,v.vel,
+            bowedOnly(P0) && rt.performer.flows(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,note), // (a line on a bow: one stroke, whatever string)
             std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}));
     v.gesture.neck=neck;
     v.age = ++ageCount;
@@ -602,8 +604,11 @@ static void wordInto(Engine::Voice& v, const Seg* carried, int nCarried, const W
 
 void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bool glide) {
     TrackRt& rt = trk[size_t(v.t)];
+    const uint64_t at = sampleClock + uint64_t(std::max(0, blockPos));
+    const bool stroke = !v.held && bowedOnly(P); // (a bow back on a string that rings)
+    const bool flows = stroke && rt.performer.flows(at, sr, v.snd, note);
     if (v.gesture.slot>=0)
-        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,v.held,v.gesture.hand>=0);
+        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,v.held || flows,v.gesture.hand>=0);
     v.note = note;
     v.pitchTarget = keyPitch(v.t, note);
     v.glideMs = glideTime(P, flags);
@@ -627,7 +632,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     for (int i = 0; i < numOps; ++i) {
         OpState& s = v.ops[i];
         if (P.ops[size_t(i)].type == OP_OFF) continue;
-        if (s.st == 4 && !s.fast) s.st = 2;
+        if (s.st == 4 && !s.fast) s.st = stroke && !flows ? 1 : 2;
         if (s.mg.rel && !s.mg.tail && !s.fast) { s.mg.rel = false; } // (an MSEG let go and held again: on as if held)
         else if (s.mg.tail && !s.fast && !s.mg.done) { const float o = s.mg.out; s.mg = MsegRt(); s.mg.from = s.mg.raw = s.mg.out = o; } // (from where it fell to)
     }
@@ -787,6 +792,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     lv0 *= v.lfoAmt[0]; lv1 *= v.lfoAmt[1]; lv2 *= v.lfoAmt[2]; lv3 *= v.lfoAmt[3]; // (LFO n AMOUNT, from the last block; its depth, section 31)
     float src[numModSrcs] = { 0, v.menv, lv0, lv1, glfo, v.vel, float(v.note - 60) / 24, std::max(rt.modWheel, modWheelUi), v.rnd, amp,
                               lane < 0 ? 0.f : float(lane - 64) / 64, singer, lv2, lv3, v.relVel, std::max(rt.pressure, rt.polyPressure[v.note & 127]) };
+    src[MS_SLIDE] = rt.polySlide[v.note & 127];
     // (docs/CUBE.md part two) the paths: on through their places (the voice card's envelope times, as the envelopes'), each
     // a source of three, PATH n X Y Z, 0..1
     for (int q = 0; q < P.npaths; ++q) {
@@ -1349,6 +1355,11 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             const Algo A = algoOf(P); // (SPECTRA's CROSS: another operator that sounds goes into this one)
             bool fed = false;
             if (o.type == OP_SPECTRA && !A.ring[k]) for (int m = 0; m < A.numMods[k]; ++m) fed |= P.ops[size_t(A.mods[k][m])].type != OP_OFF;
+            if (o.type == OP_WILD) { // (ANSWER and BODY sound only what reaches them: by the algorithm, or by the patch matrix)
+                if (!A.ring[k]) for (int m = 0; m < A.numMods[k]; ++m) fed |= P.ops[size_t(A.mods[k][m])].type != OP_OFF;
+                if (P.n9MatAny) for (int src = 0; src < numOps; ++src) if (src != k && P.ops[size_t(src)].type != OP_OFF) { const int q = P.n9Mat[size_t(src)][size_t(k)].mode; fed |= q == N9P_FM || q == N9P_EXCITE; }
+                fed |= P.n9Input[size_t(k)].track >= 0;
+            }
             kindBlock(s, o, v, opHz[k], n, clampf((o.pos + tpos) / 127, 0, 1), clampf((o.posY + tLane[1] + tposY) / 127, 0, 1), clampf((o.posZ + tLane[2] + tposZ) / 127, 0, 1), nu, det, sampleClock + uint64_t(i),
                 o.keytrack || o.fixed ? baseHz : 261.63 * pmul, fed);
             nus[k] = s.kind.nu;

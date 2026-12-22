@@ -43,13 +43,14 @@ These are not part of the manual. They say how the program is built, and why.
 | | |
 | --- | --- |
 | [Instrument design](INSTRUMENT.md) | How a modelled instrument is put together |
-| [Piano](PIANO.md), [guitar and drums](GUITAR.md), [electric pianos, mallets and bells](STRUCK.md), [bowed strings](BOWED-STRINGS.md), [wind](WIND.md) | One each |
+| [Piano](PIANO.md), [guitar and drums](GUITAR.md), [electric pianos, mallets and bells](STRUCK.md), [bowed strings](BOWED-STRINGS.md), [wind](WIND.md), [shouts, birds and machines](WILD.md) | One each |
 | [The voice](VOICE.md) | With [pop singing](VOICE-POP.md) and [measurements](VOICE-MEASURED.md) |
 | [The player](PLAYER.md) | Hands, bow and breath |
 | [Cubes](CUBE.md) | Sounds with three directions |
 | [The cabinets](RACKS.md) | The big modular systems, and every panel in them |
 | [Listening tests](LISTENING-TESTS.md) | Compare models with recordings by ear, and the score that goes with it |
 | [The modelling plan](MODELING-PLAN.md) | What comes next for the modelled instruments, and the research behind it |
+| [Study sources](STUDY-SOURCES.md) | Recordings worth measuring, with their licences weighed |
 | [The modeller, rebuilt](MODELLER.md) | One interface for every model, joints in Neural 9, and state that lasts past a note |
 
 ### Fitting reports and measurements

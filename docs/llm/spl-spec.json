@@ -424,6 +424,18 @@
     }
   },
   "libraries": {
+    "birdsong": {
+      "uses": [
+        "pitch"
+      ],
+      "exports": [
+        "answered",
+        "bird_shape",
+        "bird_sweep",
+        "birdsong",
+        "syllable"
+      ]
+    },
     "broadcast": {
       "uses": [
         "neon"
@@ -3567,6 +3579,11 @@
       "y",
       "value"
     ],
+    "design.net": [
+      "net",
+      "k",
+      "value"
+    ],
     "design.new": [
       "factory",
       "value"
@@ -4609,6 +4626,17 @@
       "value"
     ],
     "library.open": [
+      "value"
+    ],
+    "limits.converter": [
+      "value"
+    ],
+    "limits.preset": [
+      "name",
+      "value"
+    ],
+    "limits.set": [
+      "key",
       "value"
     ],
     "list.choose": [
@@ -8692,7 +8720,7 @@
       "value"
     ]
   },
-  "iconsCount": 439,
+  "iconsCount": 440,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",

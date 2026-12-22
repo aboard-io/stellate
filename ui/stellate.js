@@ -64,7 +64,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 /** @param {number} a @param {number} b */
 const idiv = (a, b) => Math.floor(a / b);
 B.MODES = MODES; B.SCALE_NAME = SCALE_NAME;
-const MAX_TRACKS = 8; // the machine's (docs/STELLATE88.md 22)
+const MAX_TRACKS = 16; // the machine's (M.MAX_TRACKS)
 
 // the dice: a hash for the decisions that must come out the same each time round, and a seeded stream
 /** @param {...number} _ the values @returns {number} */
@@ -603,7 +603,7 @@ const PART_NAMES = ['DRUMS', 'BASS', 'KEYS', 'LEAD'];
 // Roles describe how a musician plays. Names identify separate players in a score.
 B.players = (list, steps) => {
   if (!Array.isArray(list)) throw Error('players() needs a list of musicians');
-  if (list.length > MAX_TRACKS - PART_NAMES.length) throw Error('Eight tracks fit on the machine, including the four starting players');
+  if (list.length > MAX_TRACKS - PART_NAMES.length) throw Error('Sixteen tracks is the most, including the four starting players');
   const names = new Set(PART_NAMES);
   return list.map((p, i) => {
     const name = String(p?.name || '').trim().toUpperCase(), role = String(p?.role || '').trim().toUpperCase();
@@ -2676,11 +2676,11 @@ const soundTrim = (snd, m) => { const T = trimsNow || B.SOUND_TRIMS || {}; retur
 // can ask for at once (each track's notes sounding together, their release tails included, times what a note of its
 // sound costs) and, where the busiest section asks for more than the pool, thins the dearest sounds first (a unison
 // halved, a choir of four down to two) until it fits.
-B.OP_COST = { OFF: 0, OSC: 1, FM: 1, TABLE: 3, PD: 1, PLUCK: 2, SAMPLE: 2, VOICE: 6, DRUM: 6, PHYS: 4, ADD: 6, SPECTRA: 12, VECTOR: 4, SPLICE: 3, SHAPER: 2, FORMANT: 6, CHAOS: 2, FM6: 4, FM4: 3, PIANO: 6, WIND: 3, BRASS: 3, BUILT: 8, GUITAR: 4, STRUCK: 4 };
+B.OP_COST = { OFF: 0, OSC: 1, FM: 1, TABLE: 3, PD: 1, PLUCK: 2, SAMPLE: 2, VOICE: 6, DRUM: 6, PHYS: 4, ADD: 6, SPECTRA: 12, VECTOR: 4, SPLICE: 3, SHAPER: 2, FORMANT: 6, CHAOS: 2, FM6: 4, FM4: 3, PIANO: 6, WIND: 3, BRASS: 3, BUILT: 8, GUITAR: 4, STRUCK: 4, NET: 8, WILD: 6 };
 B.POOL = 256;
 // a kind's models that take unison (spec 57.2), one flag a model: the engine's table (Kinds.cpp; tests/s88kinds holds the
 // line to it, tests/ui/kinds.js to M.KINDS)
-B.KIND_UNI = { PHYS: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ADD: [0, 0], SPECTRA: [0, 0, 0, 0, 0, 0, 0, 0], VECTOR: [0, 1, 1], SPLICE: [1, 1, 1, 1, 1], SHAPER: [1, 1, 1], FORMANT: [1, 1, 0, 0], CHAOS: [0, 0, 0, 0], FM6: [0, 0], FM4: [0, 0], PIANO: [0], WIND: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], BRASS: [0, 0, 0, 0, 0], BUILT: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], GUITAR: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], STRUCK: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
+B.KIND_UNI = { PHYS: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ADD: [0, 0], SPECTRA: [0, 0, 0, 0, 0, 0, 0, 0], VECTOR: [0, 1, 1], SPLICE: [1, 1, 1, 1, 1], SHAPER: [1, 1, 1], FORMANT: [1, 1, 0, 0], CHAOS: [0, 0, 0, 0], FM6: [0, 0], FM4: [0, 0], PIANO: [0], WIND: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], BRASS: [0, 0, 0, 0, 0], BUILT: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], GUITAR: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], STRUCK: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], NET: [0, 0, 0, 0, 0, 0, 0, 0], WILD: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
 // the voices an operator sounds (Model.cpp unisonOf, M.unisonOf): its unison, doubled by CHORUS; 1 for those without
 /** @param {Operator} o */
 B.unisonOf = o => {
@@ -3346,7 +3346,7 @@ B.build = (song, o) => {
     const written = how && againstHome(K, units, H, progs, ofSec, music.bars[m], K.key, scale, how, player.name, cued);
     const line = writeMember(out, K, units, t, written || music.bars[m], cued ? i => !!units.secs[i].parts?.[player.name] : null, null, { part: player.name, drum: !m });
     if (!tr.patterns.length) { out.tracks.pop(); continue; }
-    if (t >= MAX_TRACKS) throw Error('Eight tracks fit on the machine');
+    if (t >= MAX_TRACKS) throw Error('Sixteen tracks is the most');
     perTrack.set(t, line);
     dress(out, t, m, player.trim == null ? g : { ...g, trim: g.trim.map((x, i) => i === m ? /** @type {number} */ (player.trim) : x) }, own, o, player.sound);
     tr.name = player.name; tr.follow = written ? 'DEGREE' : 'OFF';
@@ -3518,7 +3518,7 @@ B.addMember = (song, o) => {
   }
   if (lift && m) applyLift(res.bars, lift, [m], () => B.castRange(g, m));
   const t = trackFor(out, o.track == null ? 'new' : o.track, m);
-  if (t < 0) throw new Error('Eight tracks is the most');
+  if (t < 0) throw new Error('Sixteen tracks is the most');
   const tr = out.tracks[t];
   tr.patterns = []; tr.cur = 0; tr.div = K.meter === '128' ? 3 : 1;
   const units = out.band.units ? { secs: out.band.units.map(u => Object.assign({}, form2.secs[u.si], { start: u.start, bars: u.bars, si: u.si })), total: form.total } : unitsOf(K, form2);
@@ -3689,7 +3689,7 @@ B.initTrack = (i, o) => Object.assign({ name: 'TRACK ' + (i + 1), color: ['RED',
 B.initSong = n => ({ v: 4, name: 'NEW SONG', bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85,
   tracks: Array.from({ length: n == null ? 4 : n }, (_, i) => B.initTrack(i)), scenes: [], sections: [], progs: [], fx: [
     { type: 'PING-PONG', p: [50, 40, 50, 70], ret: 70, sync: 1, div: 3, feed: 30 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0, feed: 0 }, { type: 'HALL', p: [70, 25, 50, 80], ret: 80, sync: 0, feed: 0 }],
-  machine: { dsp: 'C' }, perform: { smooth: 'STEP' }, tables: [] });
+  limits: {}, machine: { dsp: 'C' }, perform: { smooth: 'STEP' }, tables: [] });
 B.defaultMembers = song => {
   const T = song.tracks || [], used = /** @type {number[]} */ ([]);
   /** @param {RegExp} re */

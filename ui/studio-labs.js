@@ -872,7 +872,7 @@ function mountSubway(container, host) {
 const PLAYER_COLS = ['#ff6633', '#ffbb22', '#99dd44', '#33ccbb', '#55aaff', '#8877ff', '#cc66ee', '#ff77bb']; // (the tracks' own: spl-ui.js TRACK_COLS)
 const panName = p => (p ? (p < 0 ? 'L' : 'R') + Math.abs(p) : 'C');
 function mountBandstand(container, host) {
-  const K = LK(), song = () => (host && host.getSong ? host.getSong() : null), tracks = () => { const s = song(); return s && Array.isArray(s.tracks) ? s.tracks.slice(0, 8) : []; };
+  const K = LK(), song = () => (host && host.getSong ? host.getSong() : null), tracks = () => { const s = song(); return s && Array.isArray(s.tracks) ? s.tracks : []; };
   if (!tracks().length) { page(container, K.h('div.k-empty', null, K.icon('speaker', 32), K.h('p.k-empty-txt', null, 'Each track stands here once the song has one.'))); return; }
   const floor = K.h('canvas.lab-band-floor', { 'aria-hidden': 'true' }), room = K.h('div.lab-band', { id: 'st-bs-stage', role: 'group', 'aria-label': 'Stage. The arrow keys move a player: across for pan, up for quieter' }, floor); let told = 0; const players = [];
   const seal = () => { if (root.S88Doc && root.S88Doc.seal) root.S88Doc.seal(); };

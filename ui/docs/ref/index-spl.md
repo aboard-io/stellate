@@ -61,6 +61,7 @@ This index lists every function, library function, command and block word of SPL
 - [another](lib-room.md#another), The room library
 - [answer](lib-course.md#answer), The course library
 - [answer_path](lib-cube-paths.md#answer-path), The cube-paths library
+- [answered](lib-birdsong.md#answered), The birdsong library
 - [any](functions.md#any), Built-in functions
 - [app.about](cmd-view.md#app-about), View and page commands
 - [apply_lanes_pattern](lib-transform-lanes.md#apply-lanes-pattern), The transform-lanes library
@@ -179,6 +180,9 @@ This index lists every function, library function, command and block word of SPL
 - [between](lib-room.md#between), The room library
 - [bigknob](lib-room.md#bigknob), The room library
 - [BINS](words-dsp.md#bins), Sound program nodes
+- [bird_shape](lib-birdsong.md#bird-shape), The birdsong library
+- [bird_sweep](lib-birdsong.md#bird-sweep), The birdsong library
+- [birdsong](lib-birdsong.md#birdsong), The birdsong library
 - [blend](lib-cube-frames.md#blend), The cube-frames library
 - [BLOCK](words-dsp.md#block), Sound program nodes
 - [blocks](lib-room.md#blocks), The room library
@@ -519,6 +523,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.look](cmd-design.md#design-look), Design commands
 - [design.module](cmd-design.md#design-module), Design commands
 - [design.move](cmd-design.md#design-move), Design commands
+- [design.net](cmd-design.md#design-net), Design commands
 - [design.new](cmd-design.md#design-new), Design commands
 - [design.newMenu](cmd-design.md#design-newmenu), Design commands
 - [design.open](cmd-design.md#design-open), Design commands
@@ -2227,6 +2232,7 @@ This index lists every function, library function, command and block word of SPL
 - [swing](lib-room.md#swing), The room library
 - [switch962](lib-cabinet-control.md#switch962), The cabinet-control library
 - [swung](lib-room.md#swung), The room library
+- [syllable](lib-birdsong.md#syllable), The birdsong library
 - [synth_face](lib-sdk.md#synth-face), The sdk library
 
 ## T

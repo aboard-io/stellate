@@ -736,6 +736,7 @@ async function open(id, fresh = false, initialGenre = "") {
     } else if (room.surface === 'rack') {
       const setup = room.setup ? await L.fetchText('spl/' + room.setup + '.spl') : '';
       await C.exec('song.init', {}, { confirmed: true });
+      if (setup) A.limitsAsBefore(); // (a setup's script was written before limits)
       if (setup) { const r = await A.splRun(setup); if (!r.ok) throw Error(room.setup + ', line ' + r.line + ': ' + r.error); }
       if (room.tempo) C.exec('song.bpm', { value: room.tempo });
       if (room.tuning) { const k = tuningIndex(room.tuning); if (k < 0) throw Error('No tuning called ' + room.tuning); C.exec('song.tuning', { value: k }); }

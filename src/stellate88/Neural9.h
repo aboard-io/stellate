@@ -27,7 +27,7 @@ constexpr Kernel program(int type) {
         case OP_PHYS: case OP_ADD: case OP_SPECTRA: case OP_VECTOR:
         case OP_SPLICE: case OP_SHAPER: case OP_FORMANT: case OP_CHAOS:
         case OP_FM6: case OP_FM4: case OP_PIANO: case OP_WIND:
-        case OP_BRASS: case OP_GUITAR: case OP_STRUCK: return K::Model;
+        case OP_BRASS: case OP_GUITAR: case OP_STRUCK: case OP_NET: case OP_WILD: return K::Model;
         default: return K::Silent;
     }
 }

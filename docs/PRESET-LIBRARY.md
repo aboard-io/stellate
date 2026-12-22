@@ -69,13 +69,13 @@ and previewed at its family's.
 
 | Kind | How many | Where | Loaded by |
 |---|---|---|---|
-| patches | 338 | `ui/spl/presets/patches/*.spl` | `ui/presets/patches.json` |
+| patches | 381 | `ui/spl/presets/patches/*.spl` | `ui/presets/patches.json` |
 | kits | 25 | `ui/spl/presets/kits/*.spl` | `ui/presets/kits.json` |
 | fx (send effects) | 34 | `ui/spl/presets/fx` | `ui/presets/fx.json` |
 | inserts | 127 | `ui/spl/presets/inserts` | `ui/presets/inserts.json` |
 | chains | 8 | `ui/spl/presets/chains` | `ui/presets/chains.json` |
 | mangles, grooves | 28, 20 | `ui/spl/presets/mangles`, `grooves` | `ui/presets/*.json` |
-| ops (one operator) | 117 | `ui/spl/presets/ops` | `ui/presets/ops.json` |
+| ops (one operator) | 132 | `ui/spl/presets/ops` | `ui/presets/ops.json` |
 | programs (Neural 9) | 32 | `ui/spl/libraries/universal-gm.spl` | the Neural 9 engine, by number |
 | models (Neural 9) | 85 | the engine; listed in `ui/spl/presets/models` | by the engine's name |
 | gm (General MIDI card) | 128 | `ui/os/app/gm.js`, `ui/cards/gm.json`; listed in `ui/spl/presets/gm` | the card, by number |
@@ -103,6 +103,9 @@ these went:
 
 An instrument may still have both a recording and a model. Many genres play the recordings, and the models are being
 rebuilt. When a model is the better of the two, and someone has listened to say so, its recording can go.
+
+WILD then added 43 sounds and 15 operators ([WILD.md](WILD.md)): people shouting, birds, machines and ice. They brought two places to the
+tree, Machines in Texture and Wild in Operators.
 
 There are no old names. A preset is found by the name it has, in any case: `S88Library.named(list, name)`.
 [`tests/preset-uses.test.mjs`](../tests/preset-uses.test.mjs) reads every script, lesson, tutorial and page, and every

@@ -86,6 +86,8 @@ function build(M) {
     // BUILT (docs/INSTRUMENT.md 11): the user's own instrument, its description as design.instrument gave it (the engine
     // checks it, Instrument.h); none: the shipped one its wave picks
     inst: nul(obj({}, { open: true })),
+    // NET (docs/MODELLER-GUIDE.md): its own patch, or cube of patches, as design.net gave it; none: the shipped one its wave picks
+    net: nul(obj({}, { open: true })),
     out: int(0, M.MAX_GROUPS || 4, 0), // Per-Instance Split Routing: 0=parent track, 1..4=SUB 1–4
   });
   // the music driver (section 24): a row lasts t ticks; c 0 a value, 1 LOOP to row v, 2 END; m, v, f, r by the table
@@ -320,8 +322,11 @@ function build(M) {
     pron: obj({}, { open: true }), // the song's own pronunciations: a word to ARPAbet ({ read: 'R IY1 D' })
     sampleLoops: obj({}, { open: true }), importEra: int(0, 4, 0), // (62.5) library loops moved for this song (a name to [start, end]); the ERA an imported sample takes (0 none)
     s85: nul(any(null)), // the STELLATE 85's piece (ui/stellate-85-voices.js checks it: D.clean)
-    fold: nul(any(null)), // what the fold-down did to a song of more than eight tracks (section 22; ui/os/doc/fold.js)
+    fold: nul(any(null)), // what the fold-down did to a song of more than sixteen tracks (section 22; ui/os/doc/fold.js)
     machine: obj({ expanded: int(0, 2, 0), gm: bit(0), archive: bit(0), dac: oneOf(['PERIOD', 'CLEAN', '8-BIT'], 'CLEAN'), dsp: oneOf(['B', 'C'], 'B'), led: bit(0) }), // expanded: 0=Period 256, 1=Expanded 512, 2=Ultra 2048
+    // what the song may use of the engine (src/stellate88/Limits.h), each a number or free (left out); no limits at all: a
+    // song from before them, on the rules it was made under
+    limits: nul(obj({ tracks: int(0, 16, 0), voices: int(0, 1024, 0), operators: int(0, 65535, 0), effects: int(0, 65535, 0), rate: int(0, 192000, 0), bits: int(0, 24, 0), memory: int(0, 1048576, 0), converter: oneOf(['CLEAN', 'LADDER', '8-BIT'], 'CLEAN') })),
     // MXA-88 (src/stellate88/Mix.h, Master.h): the master section; every field optional (an old arbiter is ignored)
     mix: obj({ consoleDrive: num(0, 100, 0), consoleOn: bit(1), gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), comp: bit(1), glue: num(0, 100, 30),
       tape: num(0, 100, 20), limiter: bit(1), ceiling: num(-12, 0, -1), bits: int(4, 16, 16), dither: bit(1),
@@ -777,7 +782,7 @@ function build(M) {
     });
     return s;
   };
-  // more than eight tracks: folded into eight (section 22; ui/os/doc/fold.js, as the engine's foldTracks)
+  // more than sixteen tracks: folded into sixteen (section 22; ui/os/doc/fold.js, as the engine's foldTracks)
   const Fold = (typeof window !== 'undefined' && window.S88Fold) || (typeof require === 'function' ? require('./fold.js') : null);
   S.fold = s => Fold ? Fold.fold(s) : s;
   // a chord whose notes all carry the same word (as an earlier screen wrote them): on its top note alone, the chord
