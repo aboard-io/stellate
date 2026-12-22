@@ -25,6 +25,6 @@
    {"title": "Words Inside Blocks", "made": "words-"}
   ]},
   {"id": "machine", "title": "Full Machine Guide", "about": "The pages of the full machine, one chapter each.", "made": "page-"},
-  {"id": "appendices", "title": "Appendices", "about": "Formats, limits, terms, trouble and the index.", "chapters": ["song-format", "limits", "troubleshooting", "glossary", "engineering", "index-a-z"]}
+  {"id": "appendices", "title": "Appendices", "about": "Formats, limits, terms, trouble and the index.", "chapters": ["song-format", "limits", "troubleshooting", "glossary", "engineering", "index-a-z", "index-spl"]}
  ]
 }

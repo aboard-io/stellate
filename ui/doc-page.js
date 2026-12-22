@@ -4,7 +4,7 @@
 // text and the controls as you left them are kept in this browser. Defines S88DocPage.
 (function (root) {
 'use strict';
-const C = root.S88DocCells, V = root.S88DocViews, el = V.el, KEEP = 'stellate88.docs.';
+const C = root.S88DocCells, R = root.S88DocRun, V = root.S88DocViews, el = V.el, KEEP = 'stellate88.docs.';
 const btn = (text, cls, f, tip) => { const b = el('button', 'p-btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; if (tip) b.title = tip; b.onclick = f; return b; };
 const clone = v => JSON.parse(JSON.stringify(v));
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -16,25 +16,6 @@ const ready = fetch('docs/index.json').then(r => r.json()).then(d => { page.inde
 // ---------------------------------------------------------------- the REPL's lines, on a song of the document's own
 let shelf = null;
 const presets = async () => shelf || (shelf = await Promise.all(['patches', 'kits'].map(k => fetch('presets/' + k + '.json').then(r => r.json()).then(d => (Array.isArray(d) ? d : d[k] || [])))));
-async function repl(src, song, at) {
-  const O = root.S88Ops, E = root.S88Edits, S = root.S88Schema, [patches, kits] = await presets(), out = [], past = []; let s = clone(song), track = at.track, sec = at.section, own = null, why = '', bad = '';
-  const put = ops => { const next = O.applyAll(s, clone(ops)), errs = S && S.validate ? S.validate(next) : []; if (errs.length) { why = errs[0]; return false; } past.push(s); s = next; return true; };
-  const eng = root.S88Repl.create({
-    song: () => s, activeTrack: () => track, setActiveTrack: t => { track = Math.max(0, Math.min(s.tracks.length - 1, t)); own = null; }, selectedSec: () => sec, setSelectedSec: k => { sec = k; own = null; },
-    activePat: ti => { if (own != null) return own; const t = s.tracks[ti == null ? track : ti], p = (E.sceneOf(s, sec) || { pats: [] }).pats[ti == null ? track : ti]; return p === -1 ? -1 : t && t.patterns[p] ? p : 0; }, setActivePat: p => { own = p; },
-    isPlaying: () => false, togglePlay() {}, setTab() {}, clearLog() {}, previewNote() {}, hearNotes() {}, dispatch: ops => put(ops), lastDocError: () => why,
-    undo: () => (past.length ? (s = past.pop(), 'last edit') : null), redo: () => null, historyLen: () => past.length, collapseHistory: from => { past.length = Math.min(past.length, from + 1); },
-    tunings: () => (root.S88D && root.S88D.TUNINGS) || [], presets: () => (s.tracks[track].mode === 3 ? kits : patches),
-    applyPreset: (t, p) => { put(s.tracks[t].mode === 3 ? [O.set(['tracks', t, 'kit'], clone(p.kit || p.pads))] : [O.set(['tracks', t, 'patch'], { ...clone(p.patch || p), name: p.name })]); },
-  });
-  const lines = src.split('\n');
-  for (let i = 0; i < lines.length; ++i) {
-    const l = lines[i].trim(); if (!l || l[0] === '#') continue;
-    await eng.run(l, (kind, text) => { if (kind === 'err') bad = bad || String(text); else out.push([kind === 'in' ? 'in' : 'out', String(text)]); });
-    if (bad) return { ok: false, error: bad, line: i + 1, log: out };
-  }
-  return { ok: true, song: s, at: { track, section: sec }, vars: new Map(), defs: {}, out: [], log: out, cmds: ['repl'] };
-}
 
 // ---------------------------------------------------------------- the sound: one engine for the page, made at the first RUN
 const sampled = song => song.tracks.some(t => (t.patterns || []).some(p => p.notes.length) && JSON.stringify([t.patch, t.kit]).match(/"type":"(SAMPLE|VOICE|WIND|BRASS|SPLICE)"|"(sample|smp)":"[^"]|ddsp|neural/)) || (song.tracks || []).some(t => (t.clips || []).length);
@@ -89,22 +70,8 @@ async function mount(stage, name, host = {}) {
   art.append(foot); stage.replaceChildren(wrap);
 
   // ---- running
-  let plan = []; const replan = () => { plan = C.plan(me.cells.map(c => ({ ...c.cell, src: c.src })), root.S88Spl.parse, n => libs[n] || new Map()); for (const c of me.cells) c.linkUp(); };
-  const keyOf = i => { const c = me.cells[i]; return C.hash(c.src + '\u0000' + JSON.stringify(c.values) + '\u0000' + plan[i].libs.join() + '\u0000' + plan[i].needs.map(keyOf).join()); };
-  /** the cell's result: what is kept if nothing it hangs on has changed, else made again (what it needs first) */
-  async function made(i) {
-    const c = me.cells[i], key = keyOf(i); if (c.key === key) return c.result; if (c.busy && c.busy.key === key) return c.busy.job;
-    const job = (async () => {
-      const p = plan[i], vars = new Map(), defs = {}; let bad = null;
-      for (const n of p.needs) { const r = await made(n); if (!r.ok) { bad = { ok: false, line: 0, error: 'Cell ' + (n + 1) + ' has to run first, and it has a mistake: ' + r.error, out: [] }; break; } if (Object.values(p.names).includes(n) || p.needs.some(m => Object.values(plan[m].names).includes(n))) { for (const [k, v] of r.vars) if (plan[n].facts.makes.has(k)) vars.set(k, v); Object.assign(defs, r.own); } }
-      const from = p.from >= 0 && !bad ? await made(p.from) : null; let r = bad;
-      if (!r && c.cell.lang === 'repl') { const base = from || await empty(); r = await repl(c.src, base.song, base.at); r.own = {}; }
-      if (!r) { const f = p.facts; r = await root.S88Songs.cell(f.run, { song: from && from.song, at: from && from.at, vars, defs, uses: p.libs.filter(l => !f.libs.includes(l)), values: c.values }); if (r.ok) { r.own = {}; for (const n of f.makes) if (r.defs[n]) r.own[n] = r.defs[n]; } }
-      r.from = from; r.key = key; if (keyOf(i) === key) { c.key = key; c.result = r; if (live()) c.show(r); } return r;
-    })();
-    c.busy = { key, job }; try { return await job; } finally { if (c.busy && c.busy.job === job) c.busy = null; }
-  }
-  const empty = async () => me.blank || (me.blank = await root.S88Songs.cell('song.init'));
+  const bk = R.book({ cells: () => me.cells, libs, run: root.S88Songs.cell, live, show: (i, r) => { const c = me.cells[i]; c.key = r.key; c.result = r; c.show(r); }, shelf: async () => { const [patches, kits] = await presets(); return { patches, kits }; } });
+  let plan = []; const made = bk.made, keyOf = bk.keyOf, replan = () => { bk.replan(); plan = bk.plan(); for (const c of me.cells) c.linkUp(); };
   async function run(i) { // RUN: the cell, and its sound
     const c = me.cells[i]; if (host.stopPlayback) host.stopPlayback(); c.box.classList.add('busy'); const r = await made(i); c.box.classList.remove('busy'); if (!live()) return r;
     if (r.ok && plan[i].changes && V.hasNotes(r.song)) { const ok = await P.play(i, r.song); if (!ok && P.on === null) c.fail('The engine would not take this song', 0); } else if (P.on === i) await P.stop();
@@ -127,7 +94,7 @@ async function mount(stage, name, host = {}) {
 
   // ---- a cell
   function cellBox(cell) {
-    const k = kept[cell.key] || {}, c = { cell, src: typeof k.src === 'string' ? k.src : cell.src, values: k.values || {}, key: '', result: null, busy: null, tab: cell.view, controls: '', first: {}, head: null, scope: null, picture: null }; me.cells[cell.i] = c;
+    const k = kept[cell.key] || {}, c = { cell, src: typeof k.src === 'string' ? k.src : cell.src, values: k.values || {}, key: '', result: null, tab: cell.view, controls: '', first: {}, head: null, scope: null, picture: null }; me.cells[cell.i] = c;
     const box = c.box = el('section', 'doc-cell'), bar = el('div', 'doc-bar'), num = el('a', 'doc-num', String(cell.i + 1)), needs = el('span', 'doc-needs'), code = el('div', 'doc-code'), hl = el('pre', 'wb-code-hl'), ta = el('textarea', 'wb-code-area'), err = el('div', 'doc-error'), out = el('div', 'doc-out'), knobs = el('div', 'doc-controls');
     box.id = 'doc-' + cell.id; num.href = '#/docs/' + name + '/' + cell.id; num.title = 'The address of cell ' + (cell.i + 1); ta.spellcheck = false; ta.setAttribute('autocapitalize', 'off'); ta.setAttribute('autocomplete', 'off'); ta.setAttribute('aria-label', 'Cell ' + (cell.i + 1) + ', ' + (cell.lang === 'repl' ? 'typed at the REPL' : 'SPL')); err.setAttribute('role', 'alert'); err.hidden = true; hl.setAttribute('aria-hidden', 'true');
     c.runB = btn('▶ RUN', 't-green', () => (P.on === cell.i ? P.stop().then(mark) : run(cell.i)), 'Run this cell and what it needs (Command or Control and Return)');
@@ -162,7 +129,7 @@ async function mount(stage, name, host = {}) {
 
   // ---- cells near the screen are worked out, quietly, so that what they make is there to see
   const near = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { near.unobserve(e.target); const c = me.cells.find(x => x.box === e.target); if (c && !c.result) made(c.cell.i).catch(() => {}); } }, { rootMargin: '500px 0px' });
-  me.near = near; for (const c of me.cells) near.observe(c.box); if (host.at) go(host.at);
+  me.near = near; for (const c of me.cells) if (!c.cell.alone) near.observe(c.box); // (a reference's examples wait for RUN) if (host.at) go(host.at);
 }
 const print = v => (typeof v === 'string' ? v : Array.isArray(v) && v.length && v.every(x => typeof x === 'object') ? v.map(x => JSON.stringify(x)).join('\n') : JSON.stringify(v, null, Array.isArray(v) ? 0 : 1)).replace(/,(?=\S)/g, ', ').slice(0, 4000);
 

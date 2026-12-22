@@ -149,7 +149,7 @@ Name every control in a window. Use a table with a caption.
 ## 6. Figures
 
 - A figure shows a window, or part of one, with the parts under discussion marked with numbers.
-- `tools/manual/figures.json` describes each figure: an address in the program, the part of the window, and the marks.
+- `tools/manual/figures/NAME.json` describes the figures of the chapter NAME: an address in the program, the part of the window, and the marks.
   `figures.mjs` takes the picture, so a figure can be taken again when the window changes. Do not add a picture by hand.
 - Write `![The note editor: 1 the grid, 2 the velocity lane, 3 the tools](img/notes-editor.png)`. The words are the
   caption and also what a screen reader says, so they name each numbered part. [figure]
