@@ -615,6 +615,7 @@ These are more inserts, with the same fields as those in [section 37](#37-the-in
 | FREQ SHIFT | SHIFT 60, FEEDBACK 0, SPREAD 0, CARRIER HZ | up to 2047 Hz either way, 50 is none; CARRIER can follow the note |
 | DIODE CLIP | DRIVE 50, TONE 60, ASYM 0, LEVEL 67 | drive to 36 dB, tone 0.8 to 12 kHz, level -12 to +6 dB |
 | GRANULAR | 71.1 | |
+| AMP | 71.2 | |
 
 Four filter types belong to the library too: BUTTER, RIPPLE, ELLIPTIC and SCREAM 12. They are described with the others in [section 50](voices.md#50-the-filter-library).
 

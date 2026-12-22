@@ -219,7 +219,7 @@ Some subjects have a document of their own, which goes further than this one:
 | 68 | [CHIP 12, LED 12 and the LED filter](machine/mix.md#68-chip-12-led-12-and-the-led-filter) |  |
 | 69 | [Delay compensation](machine/mix.md#69-delay-compensation) | [69.1](machine/mix.md#691-what-reports-latency) [69.2](machine/mix.md#692-the-paths) [69.3](machine/mix.md#693-ramped-knobs) [69.4](machine/mix.md#694-latency-on-the-screen) [69.5](machine/mix.md#695-the-rest-of-the-machine) |
 | 70 | [FM6 and FM4: the classic FM voices](machine/voices.md#70-fm6-and-fm4-the-classic-fm-voices) | [70.1](machine/voices.md#701-the-kinds) [70.2](machine/voices.md#702-the-files) [70.3](machine/voices.md#703-the-editor) [70.4](machine/voices.md#704-presets) [70.5](machine/voices.md#705-how-close) [70.6](machine/voices.md#706-tests) |
-| 71 | [The effects library](machine/mix.md#71-the-effects-library) | [71.1](machine/mix.md#711-granular) |
+| 71 | [The effects library](machine/mix.md#71-the-effects-library) | [71.1](machine/mix.md#711-granular) [71.2](machine/mix.md#712-amp) |
 | 72 | [SAMPLE regions and version 4](machine/microcode.md#72-sample-regions-and-version-4) |  |
 | 73 | [Moving knobs 5 to 16, and nodes for the newer instructions](machine/microcode.md#73-moving-knobs-5-to-16-and-nodes-for-the-newer-instructions) |  |
 | 74 | [The `effect` block](machine/microcode.md#74-the-effect-block) | [74.1](machine/microcode.md#741-a-part-at-a-higher-rate-oversample) [74.2](machine/microcode.md#742-a-function-owns-its-state) [74.3](machine/microcode.md#743-the-path-drawn) |

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4139,
+ "count": 4149,
  "strings": [
   {
    "id": "001698d357",
@@ -999,6 +999,13 @@
     "wipes/12-anticlock:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "09634798cc",
+   "text": "The modelled electric bass through an amplifier and a fifteen-inch speaker",
+   "at": [
+    "presets/chains:75 map:about"
+   ]
   },
   {
    "id": "0966856d88",
@@ -5151,6 +5158,13 @@
    "text": "PARALLELS",
    "at": [
     "courses/counterpoint:102 phase(title)"
+   ]
+  },
+  {
+   "id": "2a89cfed90",
+   "text": "the model shapes its own decay: a short ring from a small box",
+   "at": [
+    "presets/guitar:78 plucked(about)"
    ]
   },
   {
@@ -12482,6 +12496,13 @@
    "max": 14
   },
   {
+   "id": "665ee9d393",
+   "text": "the model shapes its own decay: three strings a key, undamped",
+   "at": [
+    "presets/guitar:84 plucked(about)"
+   ]
+  },
+  {
    "id": "6669d57133",
    "text": "Settled or tense?",
    "at": [
@@ -19269,6 +19290,13 @@
    ]
   },
   {
+   "id": "9fc63bbdf2",
+   "text": "The modelled electric guitar into a hard-driven amplifier and four twelve-inch speakers",
+   "at": [
+    "presets/chains:66 map:about"
+   ]
+  },
+  {
    "id": "9fc6dbe492",
    "text": "Mirror a loop and play it backward. Four sixteenths make a beat.",
    "at": [
@@ -20372,6 +20400,13 @@
    "text": "Undo last command",
    "at": [
     "libraries/ui-desk:254 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "a87219176c",
+   "text": "the model shapes its own decay: pairs of strings beating as they fall",
+   "at": [
+    "presets/guitar:81 plucked(about)"
    ]
   },
   {
@@ -22756,6 +22791,13 @@
    ]
   },
   {
+   "id": "bcb0093fb7",
+   "text": "the model shapes its own decay: the head takes the string's energy quickly",
+   "at": [
+    "presets/guitar:79 plucked(about)"
+   ]
+  },
+  {
    "id": "bcb1a3ee56",
    "text": "Left / Right channels",
    "at": [
@@ -22957,6 +22999,13 @@
    "at": [
     "libraries/cube-paths:137 fail",
     "libraries/cube-paths:150 fail"
+   ]
+  },
+  {
+   "id": "bf28363fa2",
+   "text": "The modelled electric guitar through a small clean amplifier, a spring behind it",
+   "at": [
+    "presets/chains:57 map:about"
    ]
   },
   {
@@ -26680,6 +26729,13 @@
    ]
   },
   {
+   "id": "dd16a94c59",
+   "text": "the model shapes its own decay: pairs of strings stopped by the finger alone",
+   "at": [
+    "presets/guitar:82 plucked(about)"
+   ]
+  },
+  {
    "id": "dd1cd45b65",
    "text": "A bar shorter",
    "at": [
@@ -28103,6 +28159,13 @@
    ]
   },
   {
+   "id": "ea4d1973f7",
+   "text": "the model shapes its own decay: the flat bridge keeps the high partials alive",
+   "at": [
+    "presets/guitar:80 plucked(about)"
+   ]
+  },
+  {
    "id": "ea597852c9",
    "text": " in its table",
    "at": [
@@ -28725,6 +28788,14 @@
     "studios/harmony-lab:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "ef2818c656",
+   "text": "the model shapes its own decay: each partial dies at its own rate, the highs first",
+   "at": [
+    "presets/guitar:77 plucked(about)",
+    "presets/guitar:83 plucked(about)"
+   ]
   },
   {
    "id": "ef32602bfa",
