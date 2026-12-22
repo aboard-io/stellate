@@ -669,7 +669,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(tab(top+'voice: "Acid b').insert,'ass');
       assert(tab(top+'voice: "Chip ').list.includes('Chip filter bass'));
       assert.strictEqual(tab(top+'kit: "rhythm b').insert,'Rhythm box kit');
-      for (const s of ['let studio = {kit: "Twelve-',top+'# kit: "Twelve-',top+'hints: {kit: "Twelve-',top+'voice: "Twelve-'])
+      for (const s of ['let studio = {kit: "Twelve-',top+'# kit: "Twelve-',top+'hints: {kit: "Twelve-',top+'voice: "Zither-'])
         assert.strictEqual(tab(s).insert,'');
       assert.match(A.splCallHint(src,src.indexOf('padbutton(1')+11),/Pad 1 +BOOM SNARE/);
       assert.match(A.splCallHint(src,src.indexOf('Acid bass')+9),/Acid bass +Bass/);

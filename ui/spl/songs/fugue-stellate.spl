@@ -29,6 +29,7 @@ for v in voices
   push(order, v[0])
 end
 track.level t=3 value=58
+track.level t=5 value=100
 
 # the subject: D, up to F and E, back to D, a leap to A held; then down the scale to the leading note, and home
 phrase.put t=2 bar=1 bars=2 text="d4@4 f4@2 e4@2 d4@2 a4@6 | g4@2 f4@2 e4@2 d4@2 c#4@4 d4@4"

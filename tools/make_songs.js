@@ -473,8 +473,9 @@ function chantBeat() {
 }
 
 function init() {
-  const T = [track(0, { name: 'DRUMS', mode: 3, kit: kitOf('INIT KIT') }), track(1, { name: 'BASS', color: 'ORANGE', mode: 1, patch: patchOf('INIT') }),
-    track(2, { name: 'KEYS', color: 'YELLOW', mode: 0, patch: patchOf('INIT') }), track(3, { name: 'LEAD', color: 'GREEN', mode: 1, patch: patchOf('INIT') })];
+  const blank = () => Object.assign(patchOf('INIT'), { name: 'INIT' }); // (as song.init leaves it)
+  const T = [track(0, { name: 'DRUMS', mode: 3, kit: kitOf('INIT KIT') }), track(1, { name: 'BASS', color: 'ORANGE', mode: 1, patch: blank() }),
+    track(2, { name: 'KEYS', color: 'YELLOW', mode: 0, patch: blank() }), track(3, { name: 'LEAD', color: 'GREEN', mode: 1, patch: blank() })];
   T.forEach(t => t.patterns = [pat('A', 16, [])]);
   return finish({ name: 'INIT', bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', tracks: T, clips: [], loop: [0, 4], scenes: [{ name: 'LOOP', pats: [0, 0, 0, 0], on: [1, 1, 1, 1], color: 'GREEN' }],
     fx: [fxOf('SMALL HALL'), fxOf('ECHO 1/8 DOT'), fxOf('ENSEMBLE')], prog: { text: 'i', bars: 1 } });

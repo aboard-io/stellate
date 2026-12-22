@@ -162,7 +162,7 @@ pattern.new
 pattern("X...............", 64, ground([16, 1, 0], roots, 104))
 
 # ---- the tune: a walk on 7 in 16, four bars; then another walk from the same place on the turned necklace
-voice(3, 1, "KALIMBA", "KALIMBA", 80, 18, [24, 0, 20])
+voice(3, 1, "KALIMBA", "KALIMBA", 65, 18, [24, 0, 20])
 pattern(named(rings.tune), 64, walk(rings.tune, 4, five, 3, 3, 100))
 pattern.new
 pattern(named(turned.tune), 64, walk(turned.tune, 4, five, 5, 3, 104))
