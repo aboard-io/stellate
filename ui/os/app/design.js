@@ -42,7 +42,10 @@ A.designProg = s => { const p = progs(s)[U.design.prog]; return p && toolOfProg(
 /** the tool's designs, each with its place in song.micro */
 A.designsHere = s => progs(s).map((p, i) => /** @type {[number, MicroProg]} */ ([i, p])).filter(([, p]) => toolOfProg(p) === toolNow());
 /** @type {(s: Song, i: number) => MicroGraph | null} */
-const graphOf = (s, i) => { const p = progs(s)[i]; return p && p.graph && toolOfProg(p) === toolNow() ? p.graph : null; };
+// (a script building a voice, a rack of hundreds of nodes: its edits held on one copy of the graph and written to the
+// song together, compiled once, when it does anything else or ends: A.designHold, A.designFlush)
+/** @type {{ i: number, graph: MicroGraph } | null} */ let held = null; let holding = false;
+const graphOf = (s, i) => { if (held && held.i === i && toolNow() === 'VOICE') return held.graph; const p = progs(s)[i]; return p && p.graph && toolOfProg(p) === toolNow() ? p.graph : null; };
 const IO = () => ({ nodes: [{ id: 'in', type: 'IN', x: 30, y: 150 }, { id: 'out', type: 'OUT', x: 560, y: 150 }],
   wires: [{ from: 'in', out: 'L', to: 'out', in: 'L' }, { from: 'in', out: 'R', to: 'out', in: 'R' }] });
 // a design compiled: the program the engine reads, with its graph, price and error kept beside it
@@ -123,11 +126,28 @@ A.designDraft = (p, source, statements) => {
 const editGraph = (c, fn) => {
   // A preview owns its graph. Compile once after the last construction command.
   if (c.voiceGraph) { fn(c.voiceGraph); return []; }
+  if (holding && toolNow() === 'VOICE') {
+    if (held && held.i !== U.design.prog) A.designFlush();
+    if (!held) held = { i: U.design.prog, graph: A.clone(graphOf(M.song, U.design.prog) || IO()) };
+    fn(held.graph); return [];
+  }
   const i = U.design.prog, p = progs(c.s)[i], g = /** @type {MicroGraph} */ (JSON.parse(JSON.stringify(graphOf(c.s, i) || IO())));
   fn(g);
   const e = A.designEntry(g, p ? p.name : 'EFFECT', p && p.about, toolOfProg(p));
   if (p?.tool==='VOICE' && p.ported) e.ported=p.ported;
   return [O.set(['micro', i], e)].concat(toolOfProg(p) === 'VOICE' ? reprint(c.s, i, e) : []);
+};
+// the edits a script made to a voice, while they were held, into the song
+const HELD = /^design\.(add|removeNode|move|wire|unwire|knob|setting|param|formula|look)$/;
+A.designHold = on => { if (!on) A.designFlush(); holding = on; };
+/** @param {string} [id] the command about to run: a graph edit leaves them held */
+A.designFlush = id => {
+  if (!held || (id && HELD.test(id))) return;
+  const { i, graph } = held, p = progs(M.song)[i]; held = null;
+  if (!p) return;
+  const e = A.designEntry(graph, p.name, p.about, 'VOICE');
+  if (p.ported) e.ported = p.ported;
+  window.S88Doc.dispatch([O.set(['micro', i], e)].concat(reprint(M.song, i, e)), { label: 'DESIGN' });
 };
 // ---- VOICE DESIGN (section 49): a design printed into a wavetable set of the song's, its frames as the core's DSP-88
 // runs it over a cycle (S88Micro.voiceFrames), the set marked with the design it came from

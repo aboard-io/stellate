@@ -1098,7 +1098,7 @@ A.splRun = async src => {
   const firstScene=src===U.spl.src && A.pixelPlan(src)?.backdrop ? A.vid.of(M.song).generators?.length || 0 : -1;
   const transition = A.transitionScript(parsed);
   let applied = false;
-  const target = { ...host, exec: (/** @type {string} */ id, /** @type {CommandArgs} */ args) => {
+  const target = { ...host, song: () => { A.designFlush(); return M.song; }, exec: (/** @type {string} */ id, /** @type {CommandArgs} */ args) => {
     if (from<0) {
       Doc.begin(); Doc.seal();
       from=Doc.history.length;
@@ -1111,10 +1111,11 @@ A.splRun = async src => {
     if (overrides && id==='vid.knob') args={...args,value:overrides[args.j]};
     if (transition && id==='section.transition') args={...args,source:src};
     active=true;
-    try {return host.exec(id,args);}
+    try {A.designFlush(id); return host.exec(id,args);}
     finally {active=false;}
   } };
   let r;
+  A.designHold(true);
   try {
     r = await P.run(src,target);
     // A source can expose a start without a separate channel assignment.
@@ -1127,6 +1128,7 @@ A.splRun = async src => {
       }
     }
   } finally {
+    active=true; try {A.designHold(false);} finally {active=false;}
     if (from>=0) {
       try { Doc.end(); }
       finally {
