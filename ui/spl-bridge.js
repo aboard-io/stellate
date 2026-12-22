@@ -401,8 +401,15 @@ function getLibrarySource(name) {
   return libCache.get(name) || '';
 }
 
+// one more library in the running session (the component library page's examples)
+async function useLibrary(name) {
+  await ensureReady(); await fetchLib(name);
+  return runQueued(async () => { const r = await root.S88Spl.run('use "' + name + '"', makeHost({}), session); if (!r.ok) throw new Error(name + ' line ' + r.line + ': ' + r.error); });
+}
+
 const API = {
   LIB_NAMES,
+  useLibrary,
   meta,
   stats: () => ({ ...stats, ready, loadedLibs: session ? [...session.loaded] : [] }),
   ensureReady,

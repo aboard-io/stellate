@@ -7895,6 +7895,7 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'lib_none': case 'lib_set': window.S88Library?.set(act); return; // (the component library's own settings)
     case 'raw_toggle_kbd': {
       ui.raw_kbd_open = !ui.raw_kbd_open;
       saveUiStateSync();
@@ -21614,6 +21615,12 @@ window.S88Abc.onStyle = css => {
   st.textContent = css;
   document.head.appendChild(st);
 };
-window.S88SplHome = { render: scheduleRender, ui, openGuide, openTransforms, toast: showToast };
+/** draw nodes in an element of a page's own, and again when they change (ui/kit/library.js) */
+function paintInto(el, nodes) {
+  const tree = { t: 'div', ch: nodes }, was = el._tree;
+  if (was && canPatchNode(was, tree)) patchNode(el, was, tree, false); else el.replaceChildren(...nodes.map(n => mountNode(n)).filter(Boolean));
+  el._tree = tree; _idleCanvasPainted = false; // (its canvases are painted once, playing or not)
+}
+window.S88SplHome = { render: scheduleRender, ui, openGuide, openTransforms, toast: showToast, paint: paintInto };
 boot();
 })();
