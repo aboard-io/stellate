@@ -302,7 +302,7 @@ describe('Layer 3: Surface Contracts & Multi-Viewport Sweep', () => {
       const segBorderRight = segBtn ? getComputedStyle(segBtn).borderRightColor : '';
       const segLum = lum(parseRgb(segBorderRight));
 
-      const modalIcons = document.querySelectorAll('.raw-style-modal .p-ico').length;
+      const modalIcons = document.querySelectorAll('.raw-style-modal :is(.p-ico, .dg-pic)').length;
       const strokeEl = document.querySelector('.p-btn:not(.active) .p-ico [stroke="#111111"]');
       const iconStroke = strokeEl ? getComputedStyle(strokeEl).stroke : '';
 

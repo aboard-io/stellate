@@ -4641,6 +4641,8 @@ function buildSongSnapshot(s) {
         p: Array.isArray(f.p) ? f.p.slice(0, 4) : [50, 50, 50, 50],
       };
     }),
+    fxOrder: Array.isArray(s.fxOrder) ? s.fxOrder.slice(0, 3) : null,
+    zones: (Array.isArray(s.zones) ? s.zones : []).map(z => ({ t: z.t | 0, ch: z.ch | 0, lo: z.lo | 0, hi: z.hi != null ? z.hi | 0 : 127 })),
     groups: (Array.isArray(s.groups) ? s.groups.slice(0, 4) : []).map((g, gi) => ({
       name: (g && g.name) || ('SUB ' + (gi + 1)),
       level: g && g.level != null ? g.level : 80,
@@ -4738,6 +4740,7 @@ function buildSongSnapshot(s) {
           mix: ins && ins.mix != null ? ins.mix : 100,
           mode: ins && ins.mode != null ? ins.mode : 0,
           p: ins && Array.isArray(ins.p) ? ins.p.slice(0, 16) : [50, 50, 50, 50],
+          key: ins && ins.key != null ? ins.key | 0 : -1,
         })),
         follow: tr.follow || 'DEGREE',
         lyric: tr.lyric || '',
@@ -5182,7 +5185,7 @@ function buildHostContext(s) {
     custom_genres: ui.hub_open && ui.hub_tab==='genres'
       ? loadCustomGenres().map(({name,family,bpm,scale})=>({name,family,bpm,scale})) : [],
     tuning_names: BUILT_IN_TUNINGS.map(t => t.name),
-    tuning_builtins: BUILT_IN_TUNINGS.map(t => ({ name: t.name, group: t.group, tip: t.tip })),
+    tuning_builtins: BUILT_IN_TUNINGS.map(t => ({ name: t.name, group: t.group, tip: t.tip, scale: t.t ? t.t.scale : null })),
     tuning_active: getActiveLabTuning(s),
     tuning_degrees: computeTuningDegrees(getActiveLabTuning(s)),
     tuning_err: ui.tuning_err || '',
@@ -6480,6 +6483,7 @@ function fmtEqHz(hz) {
 }
 
 function formatInfoSliderVal(v, fmt, unit) {
+  if (fmt === 'note') return ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][mod(Math.round(v), 12)] + (Math.floor(Math.round(v) / 12) - 1);
   if (fmt === 'time') {
     return fmtMs(v);
   }
@@ -10766,8 +10770,13 @@ async function dispatchAction(act, ev, el) {
     }
     case 'perf_loop_cmd': {
       try {
+        const cmd = String(act.cmd || 'PLAY').toUpperCase();
         if (M.start) M.start();
-        if (typeof M.loop === 'function') M.loop(act.idx || 0, String(act.cmd || 'play'));
+        if (cmd === 'REC' && !unifiedLibRuntime.micOn) { // (the browser asks the first time)
+          unifiedLibRuntime.micOn = !!(await M.audioInput(true));
+          if (!unifiedLibRuntime.micOn) { showS88Toast('No microphone. Allow it in the browser, then record again'); return; }
+        }
+        await M.loop(act.idx || 0, cmd);
       } catch (e) { console.warn('Looper cmd:', e); }
       scheduleRender();
       return;
@@ -10775,17 +10784,18 @@ async function dispatchAction(act, ev, el) {
     case 'perf_loop_param': {
       try {
         const val = act.val != null ? Number(act.val) : (el ? Number(el.value) : 0);
-        if (typeof M.loop === 'function') {
-          M.loop(act.idx || 0, act.field + ':' + Math.round(val || 0));
-        }
+        const k = act.idx || 0, key = act.field === 'level' ? 'level' : 'fade';
+        if (M.looper.loops[k]) M.looper.loops[k][key] = Math.round(val || 0);
+        M.loopSet(k, key, Math.round(val || 0));
       } catch (e) {}
       if (!act.quiet) scheduleRender();
       return;
     }
     case 'perf_toggle_mic': {
       const want = !unifiedLibRuntime.micOn;
-      unifiedLibRuntime.micOn = want;
-      try { if (M.audioInput) M.audioInput(want); } catch (e) {}
+      if (want && M.start) M.start();
+      unifiedLibRuntime.micOn = !!(await M.audioInput(want)) && want;
+      if (want && !unifiedLibRuntime.micOn) showS88Toast('No microphone. Allow it in the browser, then try again');
       scheduleRender();
       return;
     }
@@ -13293,8 +13303,8 @@ async function dispatchAction(act, ev, el) {
       const sNow = song();
       if (!sNow) return;
       const curTier = clamp(Math.round((sNow.machine && sNow.machine.expanded) || 0), 0, 2);
-      const nextTier = (curTier + 1) % 3;
-      const tierNames = ['PERIOD 256', 'EXPANDED 512', 'ULTRA 2048'];
+      const nextTier = act.tier != null ? clamp(Number(act.tier) || 0, 0, 2) : (curTier + 1) % 3;
+      const tierNames = ['256 VOICES', '512 VOICES', '2048 VOICES'];
       const nextM = Object.assign({}, sNow.machine || {}, { expanded: nextTier });
       Doc.dispatch([O.set(['machine'], nextM)], { label: tierNames[nextTier] });
       cpuMon.budgetAt = 0;
@@ -13904,7 +13914,7 @@ async function paintFloppyPreview() {
     const statEl = document.querySelector('.floppy-stat');
     if (statEl && res && res.meta) {
       statEl.className = 'floppy-stat';
-      statEl.textContent = `${res.meta.rawBytes} B song (from ${res.meta.jsonBytes} B JSON) · ${res.meta.cellPx}×${res.meta.cellPx} ${res.meta.mode} · RS ${res.meta.fecPct}% (${res.meta.blocks} blk) · ${res.meta.fillPct}% full`;
+      statEl.textContent = `${res.meta.fillPct}% of the picture is used`;
     }
   } catch (e) {
     ui.floppy_err = String(e && e.message || e);
@@ -14702,89 +14712,6 @@ function computeChipStats(s) {
   };
 }
 
-function drawCpuHistory(cvs) {
-  if (!cvs) return;
-  const g = cvs.getContext('2d');
-  if (!g) return;
-  const w = cvs.width, h = cvs.height;
-  const isPx = document.body && document.body.classList.contains('pixel');
-  g.clearRect(0, 0, w, h);
-  g.fillStyle = isPx ? '#161622' : '#090b10';
-  g.fillRect(0, 0, w, h);
-
-  // Horizontal guide grid (25 / 50 / 75 / 100%)
-  g.strokeStyle = isPx ? 'rgba(130, 145, 190, 0.22)' : 'rgba(148, 163, 184, 0.16)';
-  g.lineWidth = 1;
-  for (let p = 25; p <= 75; p += 25) {
-    const y = Math.round(h - (p / 100) * (h - 6) - 3) + 0.5;
-    g.beginPath();
-    g.moveTo(0, y);
-    g.lineTo(w, y);
-    g.stroke();
-  }
-
-  const hist = cpuMon.hist;
-  if (!hist.length) {
-    g.fillStyle = isPx ? '#8b93ad' : '#64748b';
-    g.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
-    g.textAlign = 'center';
-    g.fillText('Press Play to record live Audio Thread CPU history', w / 2, h / 2 + 4);
-    g.textAlign = 'left';
-    return;
-  }
-
-  const nMax = 60;
-  const xFor = i => (w - 4) * ((nMax - hist.length + i) / Math.max(1, nMax - 1)) + 2;
-  const yFor = v => h - 3 - (clamp(v, 0, 100) / 100) * (h - 8);
-
-  // Chip slots % curve (cyan dashed/thin)
-  g.strokeStyle = '#38bdf8';
-  g.lineWidth = 1.4;
-  g.beginPath();
-  for (let i = 0; i < hist.length; i++) {
-    const x = xFor(i), y = yFor(hist[i].chip || 0);
-    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
-  }
-  g.stroke();
-
-  // Host load filled area
-  const lastLoad = hist[hist.length - 1].load || 0;
-  const loadCol = lastLoad < 50 ? '#34d399' : (lastLoad < 80 ? '#fbbf24' : '#f87171');
-  const fillCol = lastLoad < 50 ? 'rgba(52, 211, 153, 0.22)' : (lastLoad < 80 ? 'rgba(251, 191, 36, 0.22)' : 'rgba(248, 113, 113, 0.26)');
-  g.beginPath();
-  g.moveTo(xFor(0), h - 2);
-  for (let i = 0; i < hist.length; i++) g.lineTo(xFor(i), yFor(hist[i].load || 0));
-  g.lineTo(xFor(hist.length - 1), h - 2);
-  g.closePath();
-  g.fillStyle = fillCol;
-  g.fill();
-
-  g.strokeStyle = loadCol;
-  g.lineWidth = 1.8;
-  g.beginPath();
-  for (let i = 0; i < hist.length; i++) {
-    const x = xFor(i), y = yFor(hist[i].load || 0);
-    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
-  }
-  g.stroke();
-
-  // Peak line (amber)
-  g.strokeStyle = 'rgba(251, 191, 36, 0.85)';
-  g.lineWidth = 1.1;
-  g.beginPath();
-  for (let i = 0; i < hist.length; i++) {
-    const x = xFor(i), y = yFor(hist[i].peak || 0);
-    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
-  }
-  g.stroke();
-
-  // Right-edge scale hint
-  g.fillStyle = 'rgba(226, 232, 240, 0.55)';
-  g.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
-  g.fillText('100%', 4, 10);
-  g.fillText('50%', 4, Math.round(h / 2) + 2);
-}
-
 function setHeatBar(el, pctVal, baseCls) {
   if (!el) return;
   el.style.width = clamp(pctVal, 0, 100).toFixed(1) + '%';
@@ -14840,26 +14767,26 @@ function updateCpuMonitorDom(nowMs, force) {
   if (eb) eb.textContent = M.backend === 'web' ? 'WASM · AudioWorklet' : 'Native C++ · Audio Thread';
   const vd = document.querySelector('[data-cpu-m="verdict"]');
   if (vd) {
-    if (!r) { vd.textContent = 'IDLE · START PLAY'; vd.className = 'cpu-verdict-pill'; }
+    if (!r) { vd.textContent = 'Stopped'; vd.className = 'cpu-verdict-pill'; }
     else if (cpuMon.lateAll > 0 && performance.now() - cpuMon.lateAt < 10000) {
-      vd.textContent = `XRUN · ${cpuMon.lateAll} LATE`; vd.className = 'cpu-verdict-pill heat-hot';
+      vd.textContent = 'The sound broke up'; vd.className = 'cpu-verdict-pill heat-hot';
     } else if (load < 35 && peak < 65) {
-      vd.textContent = 'HEALTHY HEADROOM'; vd.className = 'cpu-verdict-pill heat-ok';
+      vd.textContent = 'Plenty of room'; vd.className = 'cpu-verdict-pill heat-ok';
     } else if (load < 65 && peak < 90) {
-      vd.textContent = 'MODERATE LOAD'; vd.className = 'cpu-verdict-pill heat-warn';
+      vd.textContent = 'Getting busy'; vd.className = 'cpu-verdict-pill heat-warn';
     } else {
-      vd.textContent = 'HIGH CPU LOAD'; vd.className = 'cpu-verdict-pill heat-hot';
+      vd.textContent = 'Near the limit'; vd.className = 'cpu-verdict-pill heat-hot';
     }
   }
 
   // ---- Left Column: Real Host CPU
   const hlNum = document.querySelector('[data-cpu-m="host-load"]');
   if (hlNum) {
-    hlNum.textContent = r ? cpuFmtPct(load) : 'IDLE';
+    hlNum.textContent = r ? cpuFmtPct(load) : '0%';
     hlNum.className = 'cpu-kpi-val ' + (r ? cpuHeatClass(load) : '');
   }
   const hpkNum = document.querySelector('[data-cpu-m="host-peak"]');
-  if (hpkNum) hpkNum.textContent = r ? `${cpuFmtPct(peak)} / ${cpuFmtPct(cpuMon.peakHold)}` : '—';
+  if (hpkNum) hpkNum.textContent = r ? cpuFmtPct(cpuMon.peakHold) : '—';
   const hltNum = document.querySelector('[data-cpu-m="host-late"]');
   if (hltNum) {
     hltNum.textContent = String(cpuMon.lateAll);
@@ -14875,7 +14802,7 @@ function updateCpuMonitorDom(nowMs, force) {
     hpm.style.opacity = r ? '1' : '0';
   }
 
-  drawCpuHistory(document.getElementById('cpu-hist-cvs'));
+  window.S88Dialogs.load(document.getElementById('cpu-hist-cvs'), cpuMon.hist);
 
   const voicesMs = r ? cpuSum(r.voices) : 0;
   const deskMs = r ? (cpuSum(r.inserts) + (Number(r.strips) || 0) + (Number(r.groups) || 0)) : 0;
@@ -14922,19 +14849,19 @@ function updateCpuMonitorDom(nowMs, force) {
     const blkMs = r && r.blockMs ? `${Number(r.blockMs).toFixed(2)} ms` : `${(blk * 1000 / sr).toFixed(2)} ms`;
     const slowCmd = (r && r.worklet && r.worklet.slow) ? `${r.worklet.slow.cmd} (${r.worklet.slow.ms} ms)` : 'None';
     const specs = [
-      ['Sample Rate', `${sr} Hz · ${blk} smp (${blkMs})`],
-      ['Output Latency', lat],
-      ['WASM Heap', r && r.heap ? cpuFmtBytes(r.heap) : 'Native'],
-      ['Clock', (r && r.clock) || 'steady_clock'],
-      ['Slowest Call', slowCmd],
-      ['Host Cores', `${nav.hardwareConcurrency || '?'}${nav.deviceMemory ? ` · ${nav.deviceMemory} GB` : ''} · ${window.devicePixelRatio || 1}×`],
+      ['Sample rate', `${sr} Hz`],
+      ['Each block', `${blk} samples, ${blkMs}`],
+      ['Delay to the speaker', lat],
+      ['Memory in use', r && r.heap ? cpuFmtBytes(r.heap) : 'Not known'],
+      ['Slowest request', slowCmd],
+      ['Processor cores', String(nav.hardwareConcurrency || '?')],
     ];
     specsEl.innerHTML = specs.map(([k, v]) => `<div class="cpu-spec"><span class="cpu-spec-k">${escHtml(k)}</span><span class="cpu-spec-v">${escHtml(v)}</span></div>`).join('');
   }
 
   // ---- Right Column: What the engine is running, part by part
   const isdSlotsEl = document.querySelector('[data-cpu-m="isd-slots"]');
-  if (isdSlotsEl) isdSlotsEl.textContent = `${ch.slots} / ${ch.pool}`;
+  if (isdSlotsEl) isdSlotsEl.textContent = `${ch.slots} of ${ch.pool}`;
   const isdPkEl = document.querySelector('[data-cpu-m="isd-peak"]');
   if (isdPkEl) isdPkEl.textContent = String(ch.slotsPeak);
   const isdStEl = document.querySelector('[data-cpu-m="isd-stolen"]');
@@ -15018,240 +14945,9 @@ function updateCpuMonitorDom(nowMs, force) {
       return `<div class="cpu-tr-row${stolenFlash ? ' stolen' : ''}"><span class="cpu-tr-dot" style="background:${col}"></span><span class="cpu-tr-name">${escHtml(nm)}</span><span class="cpu-bar-track"><span class="cpu-bar-fill ${stolenFlash ? 'heat-hot' : 'chip'}" style="width:${pctW.toFixed(1)}%"></span></span><span class="cpu-tr-val">${sl} sl${stolenFlash ? '!' : ''}</span></div>`;
     }).join('');
   }
-  drawSiliconBoard(s, r, ch, nowMs);
 }
 
-function drawSiliconBoard(s, r, ch, nowMs) {
-  const svg = document.getElementById('cpu-silicon-svg');
-  if (!svg) return;
-  const playing = isPlaying();
-  const load = r ? cpuHostLoad(r) : 0;
-  const peak = r ? cpuHostPeak(r) : 0;
-  const bud = cpuMon.lastBudget || {};
-  const romPct = bud.rom ? clamp((100 * (bud.romUsed || 0)) / Math.max(1, bud.rom), 0, 100) : 0;
-  const ramCap = bud.ram || (ch.ex ? (8 << 20) : (2 << 20));
-  const ramPct = clamp((100 * (bud.ramUsed || 0)) / Math.max(1, ramCap), 0, 100);
-  const diskPct = bud.disk ? clamp((100 * (bud.diskUsed || 0)) / Math.max(1, bud.disk), 0, 100) : 0;
-  const seqMs = r ? Math.max(0, (Number(r.total) || 0) - (cpuSum(r.voices) + cpuSum(r.inserts) + (Number(r.strips) || 0) + (Number(r.groups) || 0) + (Number(r.sends) || 0) + (Number(r.master) || 0))) : 0;
-  const seqPct = r ? clamp((100 * seqMs) / Math.max(1, cpuWinMs(r)), 0, 100) : (playing ? 12 : 0);
-  const nSub = (s && Array.isArray(s.groups)) ? s.groups.length : 0;
-  const dspCards = 1 + nSub;
-  const sr = (r && r.sampleRate) || (M.sampleRate ? M.sampleRate() : 48000);
-  const blk = (r && r.block) || 128;
-  const lr = M.masterLR || [0, 0];
-  const vuL = clamp(Number(lr[0] || 0) * 140, 0, 100);
-  const vuR = clamp(Number(lr[1] || 0) * 140, 0, 100);
-  const heatCol = !r ? '#00A859' : (load >= 65 ? '#E52521' : (load >= 35 ? '#D99B00' : '#00A859'));
-  const isdCol = ch.isdPct >= 85 ? '#E52521' : (ch.isdPct >= 60 ? '#D99B00' : '#1D5BFF');
-  const tracks = (s && Array.isArray(s.tracks)) ? s.tracks : [];
-  const bar = (x, y, w, h, pct, col) => {
-    const fw = Math.round(clamp(pct, 0, 100) * (w - 2) / 100);
-    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="var(--rec)" stroke="var(--ink)" stroke-width="1.5"/>' +
-      (fw > 0 ? '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + fw + '" height="' + (h - 2) + '" fill="' + col + '"/>' : '');
-  };
-  const chipFrame = (x, y, w, h, col, title, badge, darkText) => {
-    const ink = darkText ? '#111111' : '#FFFFFF';
-    const pins = [];
-    for (let py = y + 32; py < y + h - 8; py += 16) {
-      pins.push('<rect x="' + (x - 4) + '" y="' + py + '" width="4" height="5" fill="var(--ink)"/>');
-      pins.push('<rect x="' + (x + w) + '" y="' + py + '" width="4" height="5" fill="var(--ink)"/>');
-    }
-    return pins.join('') +
-      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="var(--surf)" stroke="var(--ink)" stroke-width="2.5"/>' +
-      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="22" fill="' + col + '" stroke="var(--ink)" stroke-width="2"/>' +
-      '<text x="' + (x + 8) + '" y="' + (y + 14.5) + '" font-size="10" font-weight="900" fill="' + ink + '">' + escHtml(title) + '</text>' +
-      (badge ? '<text x="' + (x + w - 8) + '" y="' + (y + 14.5) + '" font-size="9" font-weight="900" text-anchor="end" fill="' + ink + '">' + escHtml(badge) + '</text>' : '');
-  };
-  const busWire = (id, d, live, col, lbl, lx, ly, speed) =>
-    '<path d="' + d + '" class="cpu-bus-wire' + (live ? ' live' : '') + '"/>' +
-    '<path d="' + d + '" class="cpu-bus-pulse' + (live ? ' active' : '') + '" stroke="' + col + '" data-pulse-speed="' + speed + '" data-pulse-id="' + id + '"/>' +
-    '<text x="' + lx + '" y="' + ly + '" class="cpu-bus-lbl' + (live ? ' live' : '') + '" text-anchor="middle">' + escHtml(lbl) + '</text>';
-
-  // Subtle schematic dot grid
-  const dots = [];
-  for (let gx = 20; gx < 1120; gx += 40) {
-    for (let gy = 20; gy < 340; gy += 40) {
-      dots.push('<rect x="' + gx + '" y="' + gy + '" width="2" height="2" fill="var(--line)"/>');
-    }
-  }
-
-  // Orthogonal PCB signal traces (rendered behind chips)
-  const seqLive = playing || ch.activeVoices > 0;
-  const isdLive = ch.slots > 0 && (playing || ch.activeVoices > 0);
-  const n9Live = ch.n9Instances > 0 && (playing || ch.coreFire.some(Boolean));
-  const dspLive = (ch.dspInserts > 0 || ch.dspSends > 0) && playing;
-  const mxaLive = ch.mxaUnmuted > 0 && (playing || vuL > 1 || vuR > 1);
-  const vseLive = !!(ch.vse && ch.vse.active);
-
-  const wires = [
-    busWire('seq-isd', 'M 200 72 L 242 72', seqLive, '#FFB800', 'MIDI', 221, 66, 38),
-    busWire('seq-n9',  'M 200 120 L 220 120 L 220 202 L 242 202', seqLive && ch.n9Instances > 0, '#7B2CBF', 'GATES', 221, 162, 34),
-    busWire('mem-isd', 'M 200 220 L 228 220 L 228 110 L 242 110', isdLive, '#1D5BFF', 'WAV', 216, 214, 24),
-    busWire('mem-vse', 'M 200 296 L 242 296', vseLive, '#0099CC', 'TEX', 221, 290, 28),
-    busWire('isd-dsp', 'M 466 98 L 490 98 L 490 132 L 512 132', isdLive, '#1D5BFF', 'VOICES', 490, 91, 44),
-    busWire('isd-dry', 'M 466 50 L 710 50 L 710 92 L 730 92', isdLive, '#00A859', 'DRY MIX BUS', 598, 44, 48),
-    busWire('n9-dsp',  'M 466 196 L 512 196', n9Live, '#7B2CBF', 'NEURAL', 489, 190, 52),
-    busWire('dsp-mxa', 'M 690 154 L 730 154', dspLive, '#0099CC', 'FX RET', 710, 148, 46),
-    busWire('mxa-dac', 'M 894 154 L 934 154', mxaLive, '#00A859', 'L / R', 914, 148, 60),
-    busWire('vse-dac', 'M 466 298 L 934 298', vseLive, '#0099CC', 'VSE-88 FRAME SYNC', 700, 292, 32),
-  ].join('');
-
-  // ---- Col 1: DMAOS · SEQ & MEM BUS
-  const seqChip = chipFrame(14, 18, 186, 142, '#FFB800', 'DMAOS · SEQ', playing ? 'RUN' : 'IDLE', true) +
-    '<circle cx="28" cy="54" r="5" fill="' + (playing ? '#00A859' : 'var(--mut)') + '" stroke="var(--ink)" stroke-width="1.5"/>' +
-    '<text x="39" y="58" font-size="11" font-weight="900" fill="var(--ink)">' + (playing ? 'PLAYING' : 'STOPPED') + '</text>' +
-    '<text x="190" y="58" font-size="10" font-weight="900" text-anchor="end" fill="var(--ink)">' + Math.round((s && s.bpm) || 120) + ' BPM</text>' +
-    '<text x="24" y="84" font-size="9" font-weight="800" fill="var(--mut)">SEQ / MANGLES</text>' +
-    '<text x="190" y="84" font-size="9" font-weight="900" text-anchor="end" fill="var(--ink)">' + cpuFmtPct(seqPct) + '</text>' +
-    bar(24, 90, 166, 11, seqPct, '#FFB800') +
-    '<text x="24" y="122" font-size="9" font-weight="800" fill="var(--mut)">TRACKS</text>' +
-    '<text x="190" y="122" font-size="10" font-weight="900" text-anchor="end" fill="var(--ink)">' + tracks.length + ' TRK</text>' +
-    '<text x="24" y="142" font-size="9" font-weight="800" fill="var(--mut)">ACTIVE VOICES</text>' +
-    '<text x="190" y="142" font-size="10" font-weight="900" text-anchor="end" fill="var(--ink)">' + ch.activeVoices + ' VX</text>';
-
-  const memChip = chipFrame(14, 184, 186, 138, '#222222', 'MEM BUS', ch.ex ? 'EXP' : 'STD', false) +
-    '<text x="24" y="224" font-size="9" font-weight="800" fill="var(--mut)">ROM</text>' +
-    '<text x="190" y="224" font-size="9" font-weight="900" text-anchor="end" fill="var(--ink)">' + escHtml(cpuFmtBytes(bud.romUsed || 0) + '/' + cpuFmtBytes(bud.rom || (16 << 20))) + '</text>' +
-    bar(24, 229, 166, 10, romPct, '#1D5BFF') +
-    '<text x="24" y="258" font-size="9" font-weight="800" fill="var(--mut)">RAM</text>' +
-    '<text x="190" y="258" font-size="9" font-weight="900" text-anchor="end" fill="var(--ink)">' + escHtml(cpuFmtBytes(bud.ramUsed || 0) + '/' + cpuFmtBytes(ramCap)) + '</text>' +
-    bar(24, 263, 166, 10, ramPct, ramPct >= 85 ? '#E52521' : '#00A859') +
-    '<text x="24" y="292" font-size="9" font-weight="800" fill="var(--mut)">DISK</text>' +
-    '<text x="190" y="292" font-size="9" font-weight="900" text-anchor="end" fill="var(--ink)">' + escHtml(bud.disk ? cpuFmtBytes(bud.diskUsed || 0) : 'NO CARD') + '</text>' +
-    bar(24, 297, 166, 10, diskPct, '#0099CC');
-
-  // ---- Col 2: ISD-88 SOUND, NEURAL-9 / VOX, VSE-88 VIDEO
-  const miniSlotW = tracks.length ? Math.max(8, Math.floor((204 - (tracks.length - 1) * 3) / tracks.length)) : 16;
-  const miniSlots = tracks.slice(0, 12).map((tr, ti) => {
-    const sl = Number((M.pool && M.pool[ti]) || 0);
-    const sx = 252 + ti * (miniSlotW + 3);
-    const sh = Math.round(clamp((sl / Math.max(1, ch.pool / 8)) * 22, 0, 22));
-    return '<rect x="' + sx + '" y="106" width="' + miniSlotW + '" height="22" fill="var(--rec)" stroke="var(--ink)" stroke-width="1"/>' +
-      (sh > 0 ? '<rect x="' + (sx + 1) + '" y="' + (127 - sh) + '" width="' + (miniSlotW - 2) + '" height="' + sh + '" fill="' + trackCol(ti) + '"/>' : '');
-  }).join('');
-
-  const isdChip = chipFrame(242, 18, 224, 124, isdCol, 'ISD-88 SOUND', ch.tierLabel, false) +
-    '<text x="252" y="60" font-size="18" font-weight="900" fill="var(--ink)">' + ch.slots + '<tspan font-size="11" fill="var(--mut)"> / ' + ch.pool + ' sl</tspan></text>' +
-    '<text x="456" y="58" font-size="10" font-weight="900" text-anchor="end" fill="' + isdCol + '">' + Math.round(ch.isdPct) + '%</text>' +
-    bar(252, 68, 204, 13, ch.isdPct, isdCol) +
-    '<text x="252" y="97" font-size="9" font-weight="800" fill="var(--mut)">PEAK ' + ch.slotsPeak + ' · STOLEN ' + ch.stolenTotal + '</text>' +
-    miniSlots;
-
-  // 12-core die grid (4x3) for NEURAL-9 / VOX
-  const n9Meta = (SPL && SPL.meta && Array.isArray(SPL.meta.n9Cores)) ? SPL.meta.n9Cores : [];
-  const corePads = [];
-  for (let ci = 0; ci < 12; ci++) {
-    const colIdx = ci % 4;
-    const rowIdx = Math.floor(ci / 4);
-    const px = 252 + colIdx * 51;
-    const py = 198 + rowIdx * 18;
-    const cfg = !!ch.coreCfg[ci];
-    const fire = !!ch.coreFire[ci];
-    const tag = (n9Meta[ci] && n9Meta[ci].tag) ? String(n9Meta[ci].tag).slice(0, 5) : ('C' + (ci + 1));
-    const fill = fire ? '#FFB800' : (cfg ? '#7B2CBF' : 'var(--rec)');
-    const ink = fire ? '#111111' : (cfg ? '#FFFFFF' : 'var(--mut)');
-    corePads.push(
-      '<rect x="' + px + '" y="' + py + '" width="48" height="15" fill="' + fill + '" stroke="var(--ink)" stroke-width="1.2"/>' +
-      '<text x="' + (px + 24) + '" y="' + (py + 10.5) + '" font-size="8" font-weight="900" text-anchor="middle" fill="' + ink + '">' + escHtml(tag) + '</text>'
-    );
-  }
-  const n9Chip = chipFrame(242, 154, 224, 106, '#7B2CBF', 'NEURAL-9 / VOX', Math.round(ch.n9Pct) + '%', false) +
-    bar(252, 182, 204, 10, ch.n9Pct, '#7B2CBF') +
-    corePads.join('');
-
-  const vseText = (ch.vse && ch.vse.text) ? String(ch.vse.text).slice(0, 26) : 'IDLE';
-  const vseChip = chipFrame(242, 272, 224, 52, '#0099CC', 'VSE-88 VIDEO', Math.round((ch.vse && ch.vse.pct) || 0) + '%', false) +
-    bar(252, 300, 118, 9, (ch.vse && ch.vse.pct) || 0, '#0099CC') +
-    '<text x="456" y="308" font-size="8.5" font-weight="900" text-anchor="end" fill="var(--ink)">' + escHtml(vseText) + '</text>';
-
-  // ---- Col 3: the effects
-  const fxSlots = (s && Array.isArray(s.fx)) ? s.fx : [];
-  const fxBadges = [0, 1, 2].map(fi => {
-    const f = fxSlots[fi];
-    const fnm = (f && f.type && f.type !== 'OFF') ? String(f.type).slice(0, 12) : 'EMPTY';
-    const on = f && f.type && f.type !== 'OFF';
-    const fy = 170 + fi * 21;
-    return '<rect x="522" y="' + fy + '" width="158" height="17" fill="' + (on ? '#DDF4FC' : 'var(--rec)') + '" stroke="var(--ink)" stroke-width="1.3"/>' +
-      '<text x="528" y="' + (fy + 11.5) + '" font-size="8.5" font-weight="900" fill="#111111">FX ' + (fi + 1) + '</text>' +
-      '<text x="674" y="' + (fy + 11.5) + '" font-size="8.5" font-weight="900" text-anchor="end" fill="#111111">' + escHtml(fnm) + '</text>';
-  }).join('');
-  const dspChip = chipFrame(512, 68, 178, 174, '#0099CC', 'EFFECTS', Math.round(ch.dspPct) + '%', false) +
-    '<text x="522" y="109" font-size="13" font-weight="900" fill="var(--ink)">' + (dspCards * 1536) + ' <tspan font-size="9" fill="var(--mut)">cyc</tspan></text>' +
-    '<text x="680" y="109" font-size="9" font-weight="800" text-anchor="end" fill="var(--mut)">' + ch.dspInserts + ' INS · ' + ch.dspSends + '/3 SND</text>' +
-    bar(522, 118, 158, 13, ch.dspPct, ch.dspPct >= 80 ? '#E52521' : '#0099CC') +
-    '<text x="522" y="156" font-size="8.5" font-weight="900" fill="var(--mut)">SEND BUSES (' + dspCards + ' CARD' + (dspCards > 1 ? 'S' : '') + ')</text>' +
-    fxBadges;
-
-  // ---- Col 4: MXA-88 MIXER
-  const limPct = clamp(Math.abs(ch.limDb || 0) * 8, 0, 100);
-  const mxaChip = chipFrame(730, 68, 164, 174, '#00A859', 'MXA-88 MIXER', Math.round(ch.mxaPct) + '%', false) +
-    '<text x="740" y="109" font-size="10" font-weight="900" fill="var(--ink)">' + ch.mxaUnmuted + ' CH · ' + ch.mxaEqOn + ' EQ</text>' +
-    '<text x="740" y="127" font-size="9" font-weight="800" fill="var(--mut)">LIMITER GR</text>' +
-    '<text x="884" y="127" font-size="9" font-weight="900" text-anchor="end" fill="var(--ink)">' + (ch.limDb || 0).toFixed(1) + ' dB</text>' +
-    bar(740, 132, 144, 10, limPct, limPct > 40 ? '#E52521' : '#FFB800') +
-    '<text x="740" y="162" font-size="9" font-weight="800" fill="var(--mut)">LUFS</text>' +
-    '<text x="884" y="162" font-size="11" font-weight="900" text-anchor="end" fill="var(--ink)">' + (ch.lufsM > -90 ? ch.lufsM.toFixed(1) : '--') + '</text>' +
-    '<text x="740" y="185" font-size="8.5" font-weight="900" fill="var(--mut)">STEREO OUT L / R</text>' +
-    '<rect x="740" y="191" width="144" height="14" fill="var(--rec)" stroke="var(--ink)" stroke-width="1.5"/>' +
-    '<rect id="cpu-sig-vu-l" x="741" y="192" width="' + Math.round(vuL * 1.42) + '" height="12" fill="#00A859"/>' +
-    '<rect x="740" y="210" width="144" height="14" fill="var(--rec)" stroke="var(--ink)" stroke-width="1.5"/>' +
-    '<rect id="cpu-sig-vu-r" x="741" y="211" width="' + Math.round(vuR * 1.42) + '" height="12" fill="#00A859"/>';
-
-  // ---- Col 5: HOST DAC · WASM (with live SVG history sparkline!)
-  const hist = Array.isArray(cpuMon.hist) ? cpuMon.hist : [];
-  let spark = '<rect x="944" y="138" width="152" height="114" fill="var(--rec)" stroke="var(--ink)" stroke-width="1.5"/>';
-  spark += '<line x1="944" y1="166" x2="1096" y2="166" stroke="var(--line)" stroke-width="1"/>';
-  spark += '<line x1="944" y1="195" x2="1096" y2="195" stroke="var(--line)" stroke-width="1"/>';
-  spark += '<line x1="944" y1="224" x2="1096" y2="224" stroke="var(--line)" stroke-width="1"/>';
-  if (hist.length >= 2) {
-    const nMax = 60;
-    const xAt = i => 946 + ((nMax - hist.length + i) / Math.max(1, nMax - 1)) * 148;
-    const yAt = v => 250 - (clamp(v, 0, 100) / 100) * 108;
-    const cPts = hist.map((pt, i) => xAt(i).toFixed(1) + ',' + yAt(pt.chip || 0).toFixed(1)).join(' ');
-    const hLine = hist.map((pt, i) => xAt(i).toFixed(1) + ',' + yAt(pt.load || 0).toFixed(1)).join(' ');
-    const hArea = 'M ' + xAt(0).toFixed(1) + ',250 ' + hist.map((pt, i) => 'L ' + xAt(i).toFixed(1) + ',' + yAt(pt.load || 0).toFixed(1)).join(' ') + ' L ' + xAt(hist.length - 1).toFixed(1) + ',250 Z';
-    spark += '<path d="' + hArea + '" fill="' + heatCol + '" fill-opacity="0.22"/>';
-    spark += '<polyline points="' + cPts + '" fill="none" stroke="#1D5BFF" stroke-width="1.6"/>';
-    spark += '<polyline points="' + hLine + '" fill="none" stroke="' + heatCol + '" stroke-width="2.2"/>';
-  } else {
-    spark += '<text x="1020" y="199" font-size="9" font-weight="800" text-anchor="middle" fill="var(--mut)">PRESS PLAY</text>';
-  }
-  const peakX = Math.round(944 + clamp(r ? cpuMon.peakHold : 0, 0, 100) * 1.52);
-  const hostChip = chipFrame(934, 18, 172, 306, heatCol, 'HOST DAC', M.backend === 'web' ? 'WASM' : 'C++', false) +
-    '<text x="944" y="72" font-size="28" font-weight="900" fill="' + (r ? heatCol : 'var(--ink)') + '">' + (r ? cpuFmtPct(load) : 'IDLE') + '</text>' +
-    bar(944, 84, 152, 16, r ? load : 0, heatCol) +
-    (r ? '<line x1="' + peakX + '" y1="82" x2="' + peakX + '" y2="102" stroke="var(--ink)" stroke-width="2.5"/>' : '') +
-    '<text x="944" y="118" font-size="9" font-weight="800" fill="var(--mut)">PEAK ' + (r ? cpuFmtPct(peak) : '--') + ' · HOLD ' + (r ? cpuFmtPct(cpuMon.peakHold) : '--') + '</text>' +
-    '<text x="944" y="133" font-size="8.5" font-weight="900" fill="var(--mut)">CPU (COLOR) · ISD (BLUE)</text>' +
-    spark +
-    '<circle cx="952" cy="272" r="4.5" fill="' + (cpuMon.lateAll > 0 ? '#E52521' : '#00A859') + '" stroke="var(--ink)" stroke-width="1.2"/>' +
-    '<text x="962" y="275.5" font-size="9.5" font-weight="900" fill="var(--ink)">XRUN: ' + cpuMon.lateAll + '</text>' +
-    '<text x="944" y="297" font-size="9" font-weight="800" fill="var(--mut)">' + Math.round(sr / 1000) + ' kHz · ' + blk + ' smp</text>' +
-    '<text x="944" y="313" font-size="9" font-weight="800" fill="var(--mut)">UI: ' + (cpuMon.uiPerf.fps > 0 ? Math.round(cpuMon.uiPerf.fps) + ' FPS' : '--') + '</text>';
-
-  svg.innerHTML = dots.join('') + wires + seqChip + memChip + isdChip + n9Chip + vseChip + dspChip + mxaChip + hostChip;
-}
-
-function animateSiliconBoard(nowMs) {
-  if (!ui.cpu_open) return;
-  const pulses = document.querySelectorAll('#cpu-silicon-svg .cpu-bus-pulse.active');
-  if (pulses.length) {
-    const t = nowMs * 0.001;
-    pulses.forEach(p => {
-      const spd = Number(p.getAttribute('data-pulse-speed')) || 40;
-      p.style.strokeDashoffset = (-(t * spd)).toFixed(1);
-    });
-  }
-  const lr = M.masterLR;
-  if (lr) {
-    const vl = document.getElementById('cpu-sig-vu-l');
-    const vr = document.getElementById('cpu-sig-vu-r');
-    if (vl) vl.setAttribute('width', String(Math.round(clamp(Number(lr[0] || 0) * 140, 0, 100) * 1.42)));
-    if (vr) vr.setAttribute('width', String(Math.round(clamp(Number(lr[1] || 0) * 140, 0, 100) * 1.42)));
-  }
-}
-
-const TRACK_COLS = ['#ff6633', '#ffbb22', '#99dd44', '#33ccbb', '#55aaff', '#8877ff', '#cc66ee', '#ff77bb'];
+const TRACK_COLS = ['#E52521', '#F07C00', '#D4A000', '#00A859', '#0099CC', '#1D5BFF', '#7B2CBF', '#D91E85']; // (raw_track_color in ui-prim.spl)
 function trackCol(ti) { return TRACK_COLS[((ti | 0) % 8 + 8) % 8]; }
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -18733,7 +18429,6 @@ function updateLiveMetersAndVisuals(nowMs) {
   if (activeVid || !_idleCanvasPainted) renderVideoFrameNow(nowMs, samples, bins);
   _idleCanvasPainted = true;
   updateCpuMonitorDom(nowMs, false);
-  if (playingNow) animateSiliconBoard(nowMs);
 }
 
 // ======================================================================= PLAYHEAD & KEYBOARD SHORTCUTS
@@ -19654,7 +19349,7 @@ function classifyDrumKitFamily(k) {
 function buildRawMenuTree(act) {
   const s = song();
   const menu = act.menu || '';
-  const own = window.S88Editors.menu(menu, act); // (the editors' menus: ui/kit/editors.js)
+  const own = window.S88Editors.menu(menu, act) || window.S88Dialogs.menu(menu, act); // (the editors' and the dialogs' menus: ui/kit)
   if (own) return own;
   const ti = clamp(Number(act.track ?? ui.active_track ?? 0), 0, Math.max(0, s.tracks.length - 1));
   const tr = s.tracks[ti];

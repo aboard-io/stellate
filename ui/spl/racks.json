@@ -890,6 +890,8 @@
   "ui-desk-final": "ui-desk-final.spl",
   "ui-desk-strips": "ui-desk-strips.spl",
   "ui-desk": "ui-desk.spl",
+  "ui-dialogs-b": "ui-dialogs-b.spl",
+  "ui-dialogs": "ui-dialogs.spl",
   "ui-editor-docks": "ui-editor-docks.spl",
   "ui-editor-grid": "ui-editor-grid.spl",
   "ui-editor": "ui-editor.spl",

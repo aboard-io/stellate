@@ -153,47 +153,4 @@ def render_raw_vcheck(st, ctx)
 end
 
 
-def render_raw_meter_modal(song_d, st, ctx)
-  if st.meter_open != true
-    return none
-  end
-  let cur_num = ctx.meter_num ?? 4
-  let cur_den = ctx.meter_den ?? 4
-  let meter_lbl = str(ctx.meter_label ?? (str(cur_num) + "/" + str(cur_den)))
-  let bar_steps = max(1, ctx.bar_steps ?? 16)
-  let preset_pairs = [[2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [5, 8], [6, 8], [7, 8], [9, 8], [11, 8], [12, 8], [13, 16], [15, 16]]
-  let preset_btns = []
-  for pr in preset_pairs
-    let p_n = pr[0]
-    let p_d = pr[1]
-    let is_act = (cur_num == p_n and cur_den == p_d)
-    push(preset_btns, p_btn("", str(p_n) + "/" + str(p_d), is_act, "blue", "Set time signature " + str(p_n) + "/" + str(p_d), {do: "set_song_meter", num: p_n, den: p_d}))
-  end
-  let den_btns = []
-  for dn in [1, 2, 4, 8, 16]
-    push(den_btns, p_btn("", str(dn), cur_den == dn, "amber", "Beat unit 1/" + str(dn), {do: "set_song_meter", den: dn}))
-  end
-  return p_modal("meter-modal", "Time Signature", {do: "close_meter_modal"}, [
-    p_el("div", "ne-head", [
-      p_txt("span", "ne-title", "METER · " + meter_lbl + " · " + str(bar_steps) + " STEPS / BAR"),
-      p_btn("close", "DONE", true, "blue", "Close Time Signature modal", {do: "close_meter_modal"})
-    ]),
-    p_el("div", "meter-modal-body", [
-      p_el("div", "meter-custom-row", [
-        p_txt("span", "raw-badge", "NUM"),
-        p_btn("", "−", false, "", "Decrease numerator", {do: "set_song_meter", delta_num: -1}),
-        {t: "input", c: "ne-len-inp", a: {type: "number", min: "1", max: "32", step: "1", value: str(cur_num), "aria-label": "Time signature numerator"}, on: {change: {do: "set_song_meter"}, keydown: {do: "meter_num_keydown"}}},
-        p_btn("", "+", false, "", "Increase numerator", {do: "set_song_meter", delta_num: 1}),
-        p_txt("span", "raw-badge", "DEN"),
-        p_el("div", "raw-cluster", den_btns)
-      ]),
-      p_el("div", "raw-cluster meter-presets", preset_btns),
-      p_slider("SWING", 50, 75, 1, round(song_d.swing ?? 50), str(round(song_d.swing ?? 50)) + "%", {do: "set_swing", quiet: true}, {col: "#FFB800", def: 50, tip: "How late the second half of each pair comes. 50 is straight"}),
-      p_el("div", "raw-cluster", [
-        p_btn("", "MAKE PATTERNS ONE BAR LONG", false, "cyan", "Resize active scene patterns to match 1 bar of " + meter_lbl, {do: "snap_patterns_to_meter"})
-      ])
-    ])
-  ])
-end
-
 # ---- 8. ROOT ENTRY POINT (one screen: horizontal tracks + pinned master footer)

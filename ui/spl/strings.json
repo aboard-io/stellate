@@ -902,6 +902,14 @@
    ]
   },
   {
+   "id": "07fe177623",
+   "text": "Give some keys to the chosen track",
+   "at": [
+    "libraries/ui-dialogs-b:140 p_btn(tip)",
+    "libraries/ui-dialogs-b:160 p_btn(tip)"
+   ]
+  },
+  {
    "id": "08054a566c",
    "text": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge.",
    "at": [
@@ -2706,7 +2714,14 @@
    "id": "16c41d7947",
    "text": "Choose effect ",
    "at": [
-    "libraries/ui-desk:156 p_menu(tip)"
+    "libraries/ui-desk:155 p_menu(tip)"
+   ]
+  },
+  {
+   "id": "16ccde84af",
+   "text": "Which MIDI channel it listens to",
+   "at": [
+    "libraries/ui-dialogs-b:156 p_menu(tip)"
    ]
   },
   {
@@ -2815,6 +2830,13 @@
    "text": "Between entries comes an episode. Hear a bit of the tune over a held bass.",
    "at": [
     "lessons/fugue:46 say"
+   ]
+  },
+  {
+   "id": "17b3c50e69",
+   "text": "Turn the microphone on",
+   "at": [
+    "libraries/ui-dialogs-b:132 p_btn(tip)"
    ]
   },
   {
@@ -5294,6 +5316,13 @@
    ]
   },
   {
+   "id": "2c4bc4ba64",
+   "text": "The highest key",
+   "at": [
+    "libraries/ui-dialogs-b:155 map:tip"
+   ]
+  },
+  {
    "id": "2c4d933722",
    "text": "Log spectrum + peak hold",
    "at": [
@@ -5704,6 +5733,13 @@
    "text": " TRACKS, THE CHOIR AND THE BELL FROM THE KEYS",
    "at": [
     "studios/grain-keys:39 say"
+   ]
+  },
+  {
+   "id": "2f48f03172",
+   "text": "A track's effects can be put on the loop",
+   "at": [
+    "libraries/ui-dialogs-b:131 p_menu(tip)"
    ]
   },
   {
@@ -7287,14 +7323,7 @@
    "text": " to ",
    "at": [
     "libraries/parts:473 fail",
-    "libraries/ui-modals-d:16 p_btn(tip)"
-   ]
-  },
-  {
-   "id": "3a65eb5ae0",
-   "text": "Undo overdub",
-   "at": [
-    "libraries/ui-modals-hub:112 p_btn(tip)"
+    "libraries/ui-dialogs-b:26 map:title"
    ]
   },
   {
@@ -8744,6 +8773,13 @@
    ]
   },
   {
+   "id": "4799608daf",
+   "text": "How tall an effect's picture is",
+   "at": [
+    "libraries/ui-dialogs:162 map:tip"
+   ]
+  },
+  {
    "id": "47996ca1b5",
    "text": "Venetian blinds",
    "at": [
@@ -8829,6 +8865,13 @@
    "text": "Felt hardness: mellow to bright",
    "at": [
     "libraries/gm-bank:175 control(tip)"
+   ]
+  },
+  {
+   "id": "48725e0a1e",
+   "text": "Open a song from a saved picture",
+   "at": [
+    "libraries/ui-dialogs-b:99 p_btn(tip)"
    ]
   },
   {
@@ -9714,6 +9757,13 @@
    ]
   },
   {
+   "id": "505952ec37",
+   "text": "One beat fewer",
+   "at": [
+    "libraries/ui-dialogs:74 p_btn(tip)"
+   ]
+  },
+  {
    "id": "5067349a8b",
    "text": "Turn FOLD past halfway to fold a pure sine into rich West-Coast overtones.",
    "at": [
@@ -9808,6 +9858,13 @@
    "text": "Long notes",
    "at": [
     "libraries/step-compose:409 map:label"
+   ]
+  },
+  {
+   "id": "5103da12e9",
+   "text": "PERFORM",
+   "at": [
+    "libraries/ui-dialogs-b:163 dg_modal(title)"
    ]
   },
   {
@@ -10174,6 +10231,13 @@
    ]
   },
   {
+   "id": "5407814277",
+   "text": "Two songs side by side, with tempo, EQ and a crossfader, are in the DJ studio. Your song stays as it is.",
+   "at": [
+    "libraries/ui-dialogs-b:136 p_empty(text)"
+   ]
+  },
+  {
    "id": "5415de3c19",
    "text": "WEST CABINET BELL: ",
    "at": [
@@ -10449,6 +10513,13 @@
    "text": "Click to cycle mode · Double-click to expand",
    "at": [
     "libraries/ui-desk-final:119 map:title"
+   ]
+  },
+  {
+   "id": "56ce401550",
+   "text": "TUNING",
+   "at": [
+    "libraries/ui-dialogs:130 dg_modal(title)"
    ]
   },
   {
@@ -10916,6 +10987,13 @@
    "text": "Where it is struck, near the bridge or toward the middle",
    "at": [
     "instruments/pickup-string:12 control(tip)"
+   ]
+  },
+  {
+   "id": "5b232ce00e",
+   "text": "Which sound moves this ",
+   "at": [
+    "libraries/ui-dialogs-b:68 p_menu(tip)"
    ]
   },
   {
@@ -11591,6 +11669,13 @@
    ]
   },
   {
+   "id": "609c71ef9f",
+   "text": "Every track goes straight to the mix. A bus puts some of them through one fader and one set of effects.",
+   "at": [
+    "libraries/ui-dialogs-b:74 p_empty(text)"
+   ]
+  },
+  {
    "id": "60a8d1ea80",
    "text": "plays), PULSE OUT. Knobs: STAGES, A1 to C5.",
    "at": [
@@ -12129,6 +12214,13 @@
    ]
   },
   {
+   "id": "64ebbf5515",
+   "text": "Remove zone ",
+   "at": [
+    "libraries/ui-dialogs-b:157 p_btn(tip)"
+   ]
+  },
+  {
    "id": "64eec0192f",
    "text": " would each decide how the same place moves. Only breath or wind can join another player",
    "at": [
@@ -12208,6 +12300,13 @@
     "effects/patch-tremolo:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "658b68612d",
+   "text": "Let the microphone go",
+   "at": [
+    "libraries/ui-dialogs-b:132 p_btn(tip)"
+   ]
   },
   {
    "id": "658eb3abc3",
@@ -12358,6 +12457,13 @@
    "max": 40
   },
   {
+   "id": "667db03db4",
+   "text": "How much of the layers under it stays each time a new one goes on",
+   "at": [
+    "libraries/ui-dialogs-b:128 map:tip"
+   ]
+  },
+  {
    "id": "66845c5fef",
    "text": "Add the kicks. The last pair comes closer together.",
    "at": [
@@ -12485,6 +12591,13 @@
    "text": "Let the vowel bloom on every note",
    "at": [
     "studios/sing-a-line:27 step(goal)"
+   ]
+  },
+  {
+   "id": "672b290162",
+   "text": "Tune to the steps written here",
+   "at": [
+    "libraries/ui-dialogs:120 p_btn(tip)"
    ]
   },
   {
@@ -13105,6 +13218,13 @@
    "text": "Filter to the amplifier",
    "at": [
     "studios/cabinet:35 step(goal)"
+   ]
+  },
+  {
+   "id": "6c71776e29",
+   "text": "ROUTING",
+   "at": [
+    "libraries/ui-dialogs-b:84 dg_modal(title)"
    ]
   },
   {
@@ -14149,6 +14269,13 @@
    ]
   },
   {
+   "id": "752f3177d9",
+   "text": "Open a .scl scale or a .kbm keyboard map",
+   "at": [
+    "libraries/ui-dialogs:121 p_btn(tip)"
+   ]
+  },
+  {
    "id": "7530fb4925",
    "text": "Patch the big cabinet from one oscillator to its sequencer and filter bank",
    "at": [
@@ -14845,6 +14972,13 @@
    ]
   },
   {
+   "id": "7b4e3f01db",
+   "text": "Hold the picture still",
+   "at": [
+    "libraries/ui-dialogs:195 p_btn(tip)"
+   ]
+  },
+  {
    "id": "7b9ca83a1a",
    "text": "Through a low pass gate",
    "at": [
@@ -15303,6 +15437,13 @@
     "studios/form:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "804b4119c5",
+   "text": "One beat more",
+   "at": [
+    "libraries/ui-dialogs:76 p_btn(tip)"
+   ]
   },
   {
    "id": "80511a1ce4",
@@ -16258,6 +16399,13 @@
    "text": "Route bus output to Master or higher bus",
    "at": [
     "libraries/ui-desk:106 p_menu(tip)"
+   ]
+  },
+  {
+   "id": "8981d12774",
+   "text": "The lowest key",
+   "at": [
+    "libraries/ui-dialogs-b:154 map:tip"
    ]
   },
   {
@@ -17480,6 +17628,13 @@
    ]
   },
   {
+   "id": "938b97899a",
+   "text": "Leave the last pictures behind, fading",
+   "at": [
+    "libraries/ui-dialogs:185 p_btn(tip)"
+   ]
+  },
+  {
    "id": "93974f460e",
    "text": "Hear the changed accent.",
    "at": [
@@ -18605,6 +18760,13 @@
    ]
   },
   {
+   "id": "9bb7d16bdf",
+   "text": "How loud this loop is",
+   "at": [
+    "libraries/ui-dialogs-b:127 map:tip"
+   ]
+  },
+  {
    "id": "9bd4fbb3f2",
    "text": "BRIGHT",
    "at": [
@@ -19520,6 +19682,13 @@
    ]
   },
   {
+   "id": "a36904852b",
+   "text": "Count the song in ",
+   "at": [
+    "libraries/ui-dialogs:43 dg_tile(tip)"
+   ]
+  },
+  {
    "id": "a36abe9b58",
    "text": "RAMP falls across the period, 1 to 0. Jacks in: PULSE IN. Out: PULSE, RAMP. Knobs: MODE, PERIOD.",
    "at": [
@@ -19629,6 +19798,13 @@
    "text": "The ratio between the two sines decides which overtones appear. Whole numbers are harmonic. The rest are bells.",
    "at": [
     "studios/west-coast:38 step(recap)"
+   ]
+  },
+  {
+   "id": "a42472df09",
+   "text": "A zone gives some keys of a MIDI keyboard to one track: bass on the left hand, lead on the right.",
+   "at": [
+    "libraries/ui-dialogs-b:140 p_empty(text)"
    ]
   },
   {
@@ -20378,6 +20554,14 @@
    "text": "Drag the point in any of the three squares and listen to the keys change.",
    "at": [
     "studios/cubes:15 cubestep(ask)"
+   ]
+  },
+  {
+   "id": "ab0ab264c4",
+   "text": "Run send ",
+   "at": [
+    "libraries/ui-dialogs-b:46 p_btn(tip)",
+    "libraries/ui-dialogs-b:49 p_btn(tip)"
    ]
   },
   {
@@ -21183,6 +21367,13 @@
     "loss/motion:26 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "b21e387b09",
+   "text": "The picture is held. Press to go on",
+   "at": [
+    "libraries/ui-dialogs:195 p_btn(tip)"
+   ]
   },
   {
    "id": "b2237d066d",
@@ -22431,10 +22622,9 @@
    "id": "bbfa773e5a",
    "text": "Close",
    "at": [
-    "libraries/ui-modals-a:202 p_btn(tip)",
-    "libraries/ui-modals-a:251 p_btn(tip)",
-    "libraries/ui-modals-a:301 p_btn(tip)",
-    "libraries/ui-modals-d:185 p_btn(tip)",
+    "libraries/ui-dialogs:11 p_btn(tip)",
+    "libraries/ui-dialogs:82 p_btn(tip)",
+    "libraries/ui-modals-d:100 p_btn(tip)",
     "libraries/ui-modals-e:124 p_btn(tip)",
     "libraries/ui-modals-e:141 p_btn(tip)"
    ]
@@ -22621,6 +22811,13 @@
    ]
   },
   {
+   "id": "be16bc8855",
+   "text": " earlier",
+   "at": [
+    "libraries/ui-dialogs-b:46 p_btn(tip)"
+   ]
+  },
+  {
    "id": "be19bd7fad",
    "text": "Octave Filters",
    "at": [
@@ -22712,6 +22909,13 @@
    "text": "The modelled electric guitar through a small clean amplifier, a spring behind it",
    "at": [
     "presets/chains:57 map:about"
+   ]
+  },
+  {
+   "id": "bf297c0da8",
+   "text": "Add a bus: tracks that go through one fader and one set of effects",
+   "at": [
+    "libraries/ui-dialogs-b:73 p_btn(tip)"
    ]
   },
   {
@@ -23181,6 +23385,13 @@
    "max": 16
   },
   {
+   "id": "c27e374cdb",
+   "text": "This track plays in the song's tuning",
+   "at": [
+    "libraries/ui-dialogs:105 dg_tile(tip)"
+   ]
+  },
+  {
    "id": "c2908d5fee",
    "text": "Play four chord tones per bar. Begin on the root and include the third.",
    "at": [
@@ -23474,7 +23685,7 @@
    "id": "c506ce2d05",
    "text": "Record / overdub loop",
    "at": [
-    "libraries/ui-modals-hub:109 p_btn(tip)"
+    "libraries/ui-dialogs:186 p_btn(tip)"
    ]
   },
   {
@@ -23496,6 +23707,13 @@
     "studios/tape:1 @title"
    ],
    "max": 12
+  },
+  {
+   "id": "c52abddc7a",
+   "text": "Start the highest and the breaks from nothing",
+   "at": [
+    "libraries/ui-dialogs:237 p_btn(tip)"
+   ]
   },
   {
    "id": "c567f74894",
@@ -23714,6 +23932,13 @@
    ]
   },
   {
+   "id": "c7d49dd689",
+   "text": "PROCESSOR LOAD",
+   "at": [
+    "libraries/ui-dialogs:230 dg_modal(title)"
+   ]
+  },
+  {
    "id": "c7ec2e2858",
    "text": "Each hit sets two strings vibrating. The right string is four cents sharp.",
    "at": [
@@ -23849,6 +24074,13 @@
    ]
   },
   {
+   "id": "c908e6ed04",
+   "text": "How strong the colour in a slider is",
+   "at": [
+    "libraries/ui-dialogs:161 map:tip"
+   ]
+  },
+  {
    "id": "c91adac263",
    "text": "Toggle glue automation",
    "at": [
@@ -23905,6 +24137,13 @@
     "transitions/stutter:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "c98230b9b0",
+   "text": "SONG AS A PICTURE",
+   "at": [
+    "libraries/ui-dialogs-b:93 dg_modal(title)"
+   ]
   },
   {
    "id": "c998290977",
@@ -25867,6 +26106,13 @@
    ]
   },
   {
+   "id": "d8ceb7f30a",
+   "text": " later",
+   "at": [
+    "libraries/ui-dialogs-b:49 p_btn(tip)"
+   ]
+  },
+  {
    "id": "d8f0bacbf9",
    "text": "Double speed",
    "at": [
@@ -26578,6 +26824,13 @@
    "text": "A whole bar of waiting, every eight. Stay tuned",
    "at": [
     "presets/inserts:250 map:about"
+   ]
+  },
+  {
+   "id": "de42400c95",
+   "text": "LOOK",
+   "at": [
+    "libraries/ui-dialogs:168 dg_modal(title)"
    ]
   },
   {
@@ -27424,6 +27677,13 @@
    ]
   },
   {
+   "id": "e649724f53",
+   "text": "How late every second sixteenth comes. 50 is even",
+   "at": [
+    "libraries/ui-dialogs:66 map:tip"
+   ]
+  },
+  {
    "id": "e6615b9a01",
    "text": "Pick a depth that leaves room for a melody and play over the chord.",
    "at": [
@@ -27562,6 +27822,13 @@
    "text": "A room for the lead",
    "at": [
     "studios/mix:33 mixstep(goal)"
+   ]
+  },
+  {
+   "id": "e77cc1936e",
+   "text": "Which track these keys play",
+   "at": [
+    "libraries/ui-dialogs-b:153 p_menu(tip)"
    ]
   },
   {
@@ -27911,6 +28178,13 @@
    "text": "Pulse the volume, rock between lows and highs or bend the pitch.",
    "at": [
     "effects/amp-tremolo:6 about"
+   ]
+  },
+  {
+   "id": "eafd100167",
+   "text": "Back to how it came",
+   "at": [
+    "libraries/ui-dialogs:166 p_btn(tip)"
    ]
   },
   {
@@ -29096,6 +29370,13 @@
    ]
   },
   {
+   "id": "f4df96cc6e",
+   "text": "Every pattern of this section becomes one bar of ",
+   "at": [
+    "libraries/ui-dialogs:69 p_btn(tip)"
+   ]
+  },
+  {
    "id": "f4e413fcc4",
    "text": "CABINET",
    "at": [
@@ -29542,6 +29823,13 @@
    "text": "Loops each",
    "at": [
     "panels/drift:7 slider(label)"
+   ]
+  },
+  {
+   "id": "f876ef8d9c",
+   "text": "Save this song as a PNG",
+   "at": [
+    "libraries/ui-dialogs-b:98 p_btn(tip)"
    ]
   },
   {
@@ -30046,6 +30334,13 @@
    ]
   },
   {
+   "id": "fc8bdd0e75",
+   "text": "OSCILLOSCOPE",
+   "at": [
+    "libraries/ui-dialogs:192 dg_modal(title)"
+   ]
+  },
+  {
    "id": "fc8c471328",
    "text": "Next row",
    "at": [
@@ -30296,6 +30591,13 @@
    ]
   },
   {
+   "id": "fe5937d8ba",
+   "text": "THE SONG'S",
+   "at": [
+    "libraries/ui-dialogs:105 dg_tile(label)"
+   ]
+  },
+  {
    "id": "fe6b6d5b3d",
    "text": "Freeze scope snapshot",
    "at": [
@@ -30431,6 +30733,13 @@
    "at": [
     "libraries/ui-desk-final:164 p_btn(tip)",
     "libraries/ui-desk-final:167 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "ff8e503401",
+   "text": "Save this tuning as a .scl file",
+   "at": [
+    "libraries/ui-dialogs:122 p_btn(tip)"
    ]
   },
   {
