@@ -5176,25 +5176,7 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
   color: var(--ink);
 }
 
-.st-canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: var(--b3);
-  background: #0E141A;
-  cursor: crosshair;
-}
-
-.st-vis-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
-  gap: var(--sp-2);
-  align-items: start;
-}
-
 /* the Drone Lab (ui/drone-lab.js) */
-.dl-top { align-items: center; }
-.dl-say { font-family: var(--mono); font-size: 11px; font-weight: 800; }
 .dl-pics { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp-2); }
 .dl-pic { position: relative; margin: 0; min-width: 0; border: var(--b2); background: var(--surf); }
 .dl-pic canvas { display: block; width: 100%; height: 160px; }
@@ -5220,7 +5202,6 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
 .dl-menu { min-width: 0; max-width: 100%; width: 100%; border-radius: 0; }
 .dl-ins .dl-menu { flex: 1 1 90px; width: auto; }
 .dl-ins { display: flex; flex-direction: column; gap: 5px; }
-.dl-sub { margin-top: 2px; font-family: var(--mono); font-size: 10px; font-weight: 900; }
 .dl-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
 .dl-two .dl-wide { grid-column: 1 / -1; }
 .dl-knobs { display: flex; justify-content: space-around; align-items: flex-end; padding: 4px 0; }
@@ -5245,145 +5226,6 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
   .dl-pic.w3 { grid-column: span 7; }
   .dl-pic:nth-child(6) { grid-column: 1 / -1; }
   .dl-spread { max-width: none; }
-}
-
-.st-swatches {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-}
-
-.st-swatch {
-  height: 28px;
-  border: 2px solid #111;
-  cursor: pointer;
-}
-
-.st-swatch.is-on {
-  outline: 3px solid #FFB800;
-  outline-offset: 1px;
-}
-
-.st-dve-wrap {
-  padding: 10px;
-  background: #11161B;
-  border: var(--b2);
-  overflow: hidden;
-}
-
-.st-pic-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px;
-  border: var(--b2);
-  background: var(--paper);
-}
-
-.st-planet-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 0;
-}
-
-.st-life-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px;
-  border: var(--b3);
-  background: #14191D;
-  overflow-x: auto;
-}
-
-.st-life-row {
-  display: grid;
-  grid-template-columns: 38px repeat(16, minmax(22px, 1fr));
-  gap: 3px;
-  align-items: center;
-}
-
-.st-life-lbl {
-  font-size: 10px;
-  font-weight: 900;
-  color: #9AA7B4;
-}
-
-.st-life-cell {
-  height: 28px;
-  border: 1.5px solid #3A4652;
-  background: #1E252C;
-  cursor: pointer;
-  padding: 0;
-}
-
-.st-life-cell.is-on { background: #3FE07D; border-color: #111; }
-.st-life-cell.is-col { outline: 2px solid #FFB800; }
-
-.st-harp-row {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.st-harp-str {
-  height: 112px;
-  border: var(--b3);
-  background: #FFF;
-  font-family: var(--mono);
-  font-size: 18px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.st-harp-str:hover { background: #FFB800; }
-
-.st-st-pad {
-  height: 76px;
-  border: var(--b3);
-  background: #3B9EFF;
-  color: #111;
-  font-family: var(--mono);
-  font-size: 22px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.st-subway-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 380px;
-}
-
-.st-bandstand {
-  position: relative;
-  height: 340px;
-  border: var(--b3);
-  background: #14191D;
-  overflow: hidden;
-}
-
-.st-bs-puck {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  padding: 10px 14px;
-  border: 2.5px solid #111;
-  background: #FFB800;
-  color: #111;
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 900;
-  cursor: grab;
-  user-select: none;
-  touch-action: none;
-}
-
-.st-bs-puck.is-muted {
-  background: #55606E;
-  color: #F4F1EA;
 }
 
 .raw-learn-grid {
@@ -8105,7 +7947,6 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
   .raw-score-grid,
   .raw-learn-grid,
   .raw-fux-foot,
-  .st-vis-layout,
   .cpu-grid,
   .floppy-body {
     grid-template-columns: 1fr;

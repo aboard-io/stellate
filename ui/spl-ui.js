@@ -21721,7 +21721,7 @@ function makeStudioHost() {
     setTrackMix: (ti, pan, level) => {
       const sNow = song();
       if (!sNow || !sNow.tracks[ti]) return;
-      Doc.dispatch([O.set(['tracks', ti, 'pan'], clamp(pan, -100, 100)), O.set(['tracks', ti, 'level'], clamp(level, 0, 100))], { label: 'BANDSTAND MIX' });
+      Doc.dispatch([O.set(['tracks', ti, 'pan'], clamp(pan, -100, 100)), O.set(['tracks', ti, 'level'], clamp(level, 0, 100))], { label: 'BANDSTAND MIX', merge: 'bandstand-' + ti });
     },
     setTrackFilter: (cut, res, rev, label) => {
       const ti = clamp(ui.active_track || 0, 0, Math.max(0, (song()?.tracks?.length || 1) - 1));
