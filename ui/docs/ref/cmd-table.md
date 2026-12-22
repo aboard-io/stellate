@@ -160,7 +160,7 @@ See also: [`table.new`](cmd-table.md#table-new), [`table.rename`](cmd-table.md#t
 table.cube
 ```
 
-Records the sound of the selected track at 8 keys and 4 velocities, and keeps the 32 notes as a cube.
+Records the sound of the selected track at 8 keys and 4 velocities, and keeps the 32 notes as a cube. A new track plays the cube, or the same track when the song has no room for another.
 
 Needs: a track in POLY or MONO, and fewer than 16 recorded cubes in the song. Changes: the song's list `cubes`.
 

@@ -4,7 +4,7 @@
 // A section is found when it has every word asked for (the start of a word is enough: "rever" finds reverb). Where no
 // section has them all, those with the most of them are given, and a word found nowhere is tried with one letter wrong.
 // Rank is BM25 over the text, with more for a word in the heading or the chapter's title, and most for a heading that
-// is what was typed. Defines S88DocSearch.
+// is what was typed. Words found side by side, as they were typed, count for more. Defines S88DocSearch.
 (function (root) {
 'use strict';
 const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -15,8 +15,8 @@ function words(text) {
   return out;
 }
 const COMMON = new Set('a an and are as at be by for from how i in is it its my of on or that the this to what when where with do does can'.split(' '));
-/** the words asked for: small words count only when there are no others */
-function asked(q) { const all = [...new Set((fold(q).match(/[a-z0-9#]+(?:[._-][a-z0-9#]+)*/g) || []))], big = all.filter(w => !COMMON.has(w)); return big.length ? big : all; }
+/** the words asked for: small words count only in a short question: "for loop" */
+function asked(q) { const all = [...new Set((fold(q).match(/[a-z0-9#]+(?:[._-][a-z0-9#]+)*/g) || []))], big = all.filter(w => !COMMON.has(w)); return big.length && all.length > 2 ? big : all; }
 /** one letter added, dropped, changed or swapped? */
 function near(a, b) {
   if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
@@ -50,7 +50,10 @@ function make(index, sections) {
     const bits = x => { let c = 0; for (; x; x &= x - 1) ++c; return c; }; let most = 0; for (const h of hits.values()) most = Math.max(most, bits(h));
     let list = []; for (const [n, s] of score) { if (bits(hits.get(n)) < most) continue; const at = sections[n][0], d = index[at]; if (part && d.part !== part) continue;
       let k = 1; if (heads[n] === whole) k = sections[n][1] ? 3 : 4; else if (heads[n].startsWith(whole + ' ')) k = 1.6; else if (!sections[n][1] && titles[at].includes(whole)) k = 1.8; if (/^index-/.test(d.name)) k *= 0.15; else k *= FOR[d.part] || 1; if (/^lib-/.test(d.name)) k *= 0.75; list.push([n, s * k]); }
-    list.sort((a, b) => b[1] - a[1] || a[0] - b[0]); const count = list.length;
+    list.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+    // (several words: more, among the best, for a section that has them side by side)
+    if (ask.length > 1) { for (const x of list.slice(0, 80)) { const t = ' ' + fold(sections[x[0]][3]).replace(/[^a-z0-9#._]+/g, ' ') + ' ', i = t.indexOf(' ' + whole); if (i >= 0) x[1] *= 1.7; } list.sort((a, b) => b[1] - a[1] || a[0] - b[0]); }
+    const count = list.length;
     return { count, all: most === ask.length, words: [...used], list: list.slice(0, limit).map(([n, s]) => ({ n, at: sections[n][0], id: sections[n][1], head: sections[n][2], title: index[sections[n][0]].title, score: s })) };
   }
   /** the passage of section n that has the most of the words: [[text, marked]] */

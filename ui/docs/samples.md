@@ -32,7 +32,7 @@ Table: The controls of the page
 | **NEXT** | Tries the next loop. |
 | **XFADE** | Blends the two ends of the loop, 0 to 1000 ms. |
 | **TAPE** | Holds the last 30 seconds that the machine played. |
-| **RESAMPLE TO CUBE** | Makes a [cube](cubes.md) of waves from the sound of the track, and plays it on the track. |
+| **RESAMPLE TO CUBE** | Makes a [cube](cubes.md) of waves from the sound of the track, and adds a track that plays it. |
 | **AUDIO** | Puts the sample on an audio track. |
 | **IMPORT** | Reads sound files from your computer. |
 | **RESAMPLE** | Records two bars of the song into a new sample. |

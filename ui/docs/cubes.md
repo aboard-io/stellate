@@ -111,9 +111,11 @@ To turn the sound of a track into a cube:
 1. Click the track in the list at the left of the full machine. Choose one that is not a drum track.
 2. Click the tab **SAMPLE**.
 3. Click **RESAMPLE TO CUBE**.
-   The line at the bottom says that the cube is made. The track now plays the cube, which has the name of the track.
+   The line at the bottom says that the cube is made, and which track plays it. The cube has the name of the track.
 
-> **Warning:** The cube replaces the sound of the track. Click the button for undo at the top to have the old sound back.
+A new track plays the cube, and the first track keeps its sound.
+
+> **Warning:** In a song with every track in use, the cube replaces the sound of the track. Click the button for undo at the top to have the old sound back.
 
 To draw waves by hand, or to change the set that you made, see [the page for wave sets](ref/page-table.md).
 
