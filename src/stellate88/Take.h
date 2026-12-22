@@ -1,9 +1,11 @@
-// A take in floating point at the rate it was recorded at (docs/machine/recording.md 44.8): stereo, in parts of partFrames
+// A take in floating point at the rate it was recorded at (docs/machine/recording.md 44.12): stereo, in parts of partFrames
 // frames, so a long one grows a part at a time and never moves. (The older takes, 16-bit at audioRate in one piece, stay
 // as they are: Audio.h's Media::pcm.) No allocation in at(), read() or TakeSink::put (the audio thread).
 #pragma once
+#include <algorithm>
 #include <array>
 #include <atomic>
+#include <cstdlib>
 #include <memory>
 #include <vector>
 
@@ -12,11 +14,12 @@ namespace s88 {
 struct Take {
     static constexpr int partBits = 16;
     static constexpr long partFrames = 1L << partBits;
-    using Part = std::vector<float>; // (interleaved: 2 * partFrames)
+    using Part = std::shared_ptr<float>; // (interleaved: 2 * partFrames, silent; null: no memory for it. calloc, as the browser's build has no exceptions)
+    static Part part() { float* p = static_cast<float*>(std::calloc(size_t(partFrames) * 2, sizeof(float))); return p ? Part(p, std::free) : Part(); }
     int rate = 48000;
     long n = 0;
-    std::vector<std::shared_ptr<const Part>> parts;
-    float at(long f, int ch) const { return f < 0 || f >= n ? 0.f : (*parts[size_t(f >> partBits)])[size_t((f & (partFrames - 1)) * 2 + ch)]; }
+    std::vector<std::shared_ptr<const float>> parts;
+    float at(long f, int ch) const { return f < 0 || f >= n ? 0.f : parts[size_t(f >> partBits)].get()[size_t((f & (partFrames - 1)) * 2 + ch)]; }
     long bytes() const { return long(parts.size()) * partFrames * 8; }
 };
 
@@ -24,19 +27,20 @@ struct Take {
 class TakeWriter {
 public:
     explicit TakeWriter(int rate) : t(std::make_shared<Take>()) { t->rate = rate; }
-    void add(const float* x, long frames) {
+    bool add(const float* x, long frames) { // false: no more memory
         while (frames > 0) {
             const long at = t->n & (Take::partFrames - 1), m = std::min(frames, Take::partFrames - at);
-            if (at == 0) { open = std::make_shared<Take::Part>(size_t(Take::partFrames) * 2, 0.f); t->parts.push_back(open); }
-            for (long i = 0; i < m * 2; ++i) (*open)[size_t(at * 2 + i)] = x[i] == x[i] && x[i] < 1e6f && x[i] > -1e6f ? x[i] : 0.f; // (no NaN, no infinity)
+            if (at == 0) { open = Take::part(); if (!open) return false; t->parts.push_back(open); }
+            for (long i = 0; i < m * 2; ++i) open.get()[size_t(at * 2 + i)] = x[i] == x[i] && x[i] < 1e6f && x[i] > -1e6f ? x[i] : 0.f; // (no NaN, no infinity)
             t->n += m; x += m * 2; frames -= m;
         }
+        return true;
     }
     long frames() const { return t->n; }
     std::shared_ptr<const Take> done() { return std::move(t); }
 private:
     std::shared_ptr<Take> t;
-    std::shared_ptr<Take::Part> open;
+    Take::Part open;
 };
 
 // Where the recorder writes: parts made ahead by the message thread (supply), filled by the audio thread (put). put says
@@ -49,9 +53,10 @@ public:
     void supply() noexcept {
         const long at = written.load(std::memory_order_acquire) >> Take::partBits;
         while (long(own.size()) < std::min(most, at + ahead)) {
-            std::shared_ptr<Take::Part> p;
-            try { p = std::make_shared<Take::Part>(size_t(Take::partFrames) * 2, 0.f); own.push_back(p); } catch (...) { most = long(own.size()); return; }
-            slot[own.size() - 1].store(p->data(), std::memory_order_release);
+            const Take::Part p = Take::part();
+            if (!p) { most = long(own.size()); return; }
+            own.push_back(p);
+            slot[own.size() - 1].store(p.get(), std::memory_order_release);
         }
     }
     bool put(float l, float r) {
@@ -75,7 +80,7 @@ public:
     const int rate;
 private:
     long most;
-    std::vector<std::shared_ptr<Take::Part>> own;
+    std::vector<Take::Part> own;
     std::array<std::atomic<float*>, maxParts> slot {};
     std::atomic<long> written { 0 };
 };

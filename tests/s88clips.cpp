@@ -1,4 +1,4 @@
-// Takes in floating point and warped clips (docs/machine/recording.md 44.8, 44.9), through the engine: what is played
+// Takes in floating point and warped clips (docs/machine/recording.md 44.12, 44.9), through the engine: what is played
 // against what was put in. With an argument it prints the measurements of every mode.   build/s88clips [measure]
 #include "../src/stellate88/Audio.h"
 #include "../src/stellate88/Studio.h"
@@ -123,19 +123,22 @@ int main(int argc, char**) {
         for (long i = 0; same && i < m->frames(); i += 101) same = m->wave->at(i, 0) == in(s + i) && m->wave->at(i, 1) == -in(s + i);
         check(same && s >= 0, "... each frame of it the input's own value, past full scale too, with none lost between its parts");
     }
-    for (int late : { 0, 700 }) { // round a loop: where each pass begins
+    for (int from : { 2, 0 }) for (int late : { 0, 700 }) { // round a loop, one at the song's first bar too: where each pass begins, and nothing lost at the turn
         Rig r(48000);
         r.studio.setSong(song("", 130, 16)); r.studio.setTransport(1, 0, 0, 100);
         r.engineLate(late); r.run(BLOCK * 2);
         std::vector<long> began; // (the clock when the song is at bar 2 again, as the status says it)
         r.input = [](long i) { return float(i % 1000003) / 1000003.f; };
-        r.studio.recordAudio(0, 2, -1, 0, true);
+        r.studio.recordAudio(0, from, -1, 0, true);
         const long bar = long(48000 * 60.0 / 130 * 4); long done = 0;
-        for (int p = 0; p < 4; ++p) { const long till = bar * 2 * (p + 1) - bar / 2 - done; done += (till + BLOCK - 1) / BLOCK * BLOCK; r.run(till); if (p < 3) { Command c { Command::Locate, 2 }; r.studio.command(c); } }
+        for (int p = 0; p < 4; ++p) { const long till = bar * 2 * (p + 1) - bar / 2 - done; done += (till + BLOCK - 1) / BLOCK * BLOCK; r.run(till); if (p < 3) { Command c { Command::Locate, from }; r.studio.command(c); } }
         r.studio.command({ Command::AudioRecStop }); r.run(BLOCK * 4);
         const Json& c = r.studio.song()["tracks"][size_t(0)]["clips"][size_t(0)]; const Json& p = c["passes"];
         bool ok = p.size() == 3; std::string at; long was = 0;
         for (size_t k = 0; k < p.size(); ++k) { const long f = long(p[k].num()); ok = ok && std::labs(f - was - bar * 2) <= 2; at += " " + std::to_string(f - was); was = f; }
+        const Media* m = r.studio.media().find(int(c["media"].integer(-1))); long lost = m && m->wave ? 0 : -1;
+        for (long i = 1; m && m->wave && i < m->frames(); ++i) { const long d = std::lround((double(m->wave->at(i, 0)) - m->wave->at(i - 1, 0)) * 1000003.0); if (d != 1) lost += std::labs(d - 1); }
+        check(lost == 0, "... from bar " + std::to_string(from + 1) + ": every frame that came in is in the take (" + std::to_string(lost) + " lost)");
         check(ok, "round a loop of two bars (" + std::to_string(bar * 2) + " frames), " + std::to_string(late) + " samples late: three passes more, each where it began:" + at);
     }
     { // in pieces, and out

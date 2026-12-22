@@ -168,7 +168,7 @@ function plug() {
       const d = e.data;
       if (d.type === 'status') { for (const fn of listeners.s88status) fn(d.json); return; }
       if (d.type === 'midiout' || d.type === 'clockin') { if (midiIO) midiIO.fromWorklet(d); return; }
-      if (d.type === 'result') { const done = pending.get(d.id); if (done) { pending.delete(d.id); done(JSON.parse(d.json)); } return; }
+      if (d.type === 'result') { const done = pending.get(d.id); if (done) { pending.delete(d.id); done(d.data || JSON.parse(d.json)); } return; }
       if (d.type === 'ready') resolve();
       if (d.type === 'error') reject(new Error(d.message));
     };
@@ -485,6 +485,9 @@ function initScopeTap() {
   return scope;
 }
 window.S88Web = {
+  // a take in floating point by its frames (section 44.12): part k of it (65536 frames, interleaved) or null; a piece put in
+  takePart: async (/** @type {number} */ take, /** @type {number} */ k) => { await (booted || (booted = boot())); return post({ type: 'takePart', take, k }); },
+  takePut: async (/** @type {number} */ take, /** @type {any} */ meta, /** @type {Float32Array} */ x) => { await (booted || (booted = boot())); const data = x.slice(); return post({ type: 'takePut', take, meta, data }, [data.buffer]); },
   // Keep preview transport, patch state and automation out of the project.
   /** @param {string} json @param {(steps:number)=>void} position @param {()=>void} ended */
   previewSong(json,position,ended){

@@ -267,7 +267,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         // (the plugin's state), or (0) under a new one (a song file opened: the screen points its clips at it)
         const int id = I(0, -1);
         const std::vector<uint8_t> b = base64Decode(a[2].str(""));
-        if (a[1]["float"].integer(0)) { // (float32 interleaved: 44.8)
+        if (a[1]["float"].integer(0)) { // (float32 interleaved: 44.12)
             std::vector<float> x(b.size() / 4);
             if (!x.empty()) std::memcpy(x.data(), b.data(), x.size() * 4);
             return takePut(id, a[1], x.data(), x.size() / 2);

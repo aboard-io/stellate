@@ -1,0 +1,119 @@
+// The Studio's recordings (docs/machine/recording.md 44.12): in the engine by id while it runs, kept in this browser's
+// storage (IndexedDB) as they are made, put back when a song that plays them is opened, and carried in a song's file.
+// Defines window.S88Takes. A take in floating point goes in and out in parts of 65536 frames, so the music goes on.
+(function (root) {
+'use strict';
+const M = root.S88, PART = 65536, FILE_MOST = 300 << 20;
+const web = () => root.S88Web && root.S88Web.takePart ? root.S88Web : null;
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
+const bytes = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; ++i) u[i] = t.charCodeAt(i); return u; };
+let first = Promise.resolve(); // this visit's own ids are given out from here on: nothing new is made before it
+const info = id => (M.takes || []).find(t => t.id === id);
+
+/** a take's frames, a part at a time: fn(Float32Array interleaved stereo, first frame) */
+async function read(id, fn) {
+  const t = info(id); if (!t) throw new Error('This recording is not here.');
+  for (let at = 0, k = 0; at < t.frames; at += PART, ++k) {
+    const n = Math.min(PART, t.frames - at); let x = null;
+    if (t.float && web()) x = await web().takePart(id, k);
+    else { const s = await M.call('audioPcm', id, at, at + n); if (typeof s !== 'string') throw new Error('The recording could not be read.'); const u = bytes(s); if (t.float) x = new Float32Array(u.buffer); else { const v = new Int16Array(u.buffer); x = Float32Array.from(v, a => a / 32768); } }
+    if (!x || !x.length) throw new Error('The recording could not be read.');
+    await fn(x.length > n * 2 ? x.subarray(0, n * 2) : x, at);
+  }
+}
+async function whole(id) { const t = info(id), out = new Float32Array((t ? t.frames : 0) * 2); await read(id, (x, at) => { out.set(x, at * 2); }); return out; }
+/** a take put in: meta { name, bpm, rate }, its sound a part at a time (part(k) -> Float32Array). id 0: a new one. Its id */
+async function put(id, meta, frames, part) {
+  const n = Math.max(1, Math.ceil(frames / PART));
+  for (let k = 0; k < n; ++k) {
+    const x = await part(k), m = { ...meta, float: 1, ...(k ? { more: 1 } : {}), ...(k + 1 < n ? { open: 1 } : {}) };
+    const got = web() ? await web().takePut(id, m, x) : await M.call('audioPut', id, m, b64(new Uint8Array(x.buffer, x.byteOffset, x.byteLength)));
+    if (!(got > 0)) return -1;
+    id = got;
+  }
+  await M.refreshTakes(); return id;
+}
+const add = async (meta, data) => (await first, put(0, meta, data.length / 2, k => data.slice(k * PART * 2, (k + 1) * PART * 2)));
+
+// ======================================================================= kept in this browser
+let dbp = null;
+const db = () => dbp || (dbp = new Promise((ok, no) => { const r = indexedDB.open('stellate88_takes', 1); r.onupgradeneeded = () => { r.result.createObjectStore('takes', { keyPath: 'id' }); r.result.createObjectStore('parts'); }; r.onsuccess = () => ok(r.result); r.onerror = () => { dbp = null; no(r.error); }; }));
+const tx = async (mode, fn) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction(['takes', 'parts'], mode), r = fn(t.objectStore('takes'), t.objectStore('parts')); t.oncomplete = () => ok(r && 'result' in r ? r.result : true); t.onerror = t.onabort = () => no(t.error || new Error('Storage is full or closed.')); }); };
+const kept = new Set(), busy = new Map(); let known = null, trouble = '';
+const listKept = async () => { try { const l = await tx('readonly', t => t.getAll()); known = new Map(l.map(x => [x.id, x])); for (const x of l) kept.add(x.id); } catch (e) { known = known || new Map(); trouble = String(e && e.message || e); } return known; };
+/** the takes a song plays, its comps' lanes too */
+const idsOf = s => { const out = new Set(); for (const t of s && s.tracks || []) { for (const c of t.clips || []) if (c.media > 0) out.add(c.media); for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0) out.add(l.media); } return out; };
+async function keepOne(id) {
+  const t = info(id); if (!t || t.kind === 'CUBE') return;
+  await read(id, async (x, at) => { const y = t.float ? x.slice() : Int16Array.from(x, v => Math.round(v * 32768)); await tx('readwrite', (_, p) => p.put(y, [id, at / PART])); });
+  const rec = { id, name: t.name, bpm: t.bpm, rate: t.rate, frames: t.frames, float: t.float ? 1 : 0, made: Date.now() };
+  await tx('readwrite', k => k.put(rec)); kept.add(id); if (known) known.set(id, rec);
+}
+async function bring(id) {
+  const r = known && known.get(id); if (!r) return false;
+  const part = k => tx('readonly', (_, p) => p.get([id, k]));
+  if (r.float) return await put(id, { name: r.name, bpm: r.bpm, rate: r.rate }, r.frames, async k => { const x = await part(k); if (!x) throw new Error('a part of the recording is missing'); return x; }) === id;
+  const all = new Int16Array(r.frames * 2); for (let k = 0; k * PART < r.frames; ++k) { const x = await part(k); if (!x) return false; all.set(x, k * PART * 2); }
+  return await M.call('audioPut', id, { kind: 'AUDIO', name: r.name, bpm: r.bpm }, b64(new Uint8Array(all.buffer))) === id;
+}
+/** the song's takes there: those the engine lacks from storage, those storage lacks into it */
+let going = null, again = false;
+function sync() {
+  if (going) { again = true; return going; }
+  return going = (async () => {
+    do {
+      again = false; if (!known) await listKept();
+      let got = false;
+      for (const id of idsOf(M.song)) {
+        const why = info(id) ? 'keep' : 'bring'; // (given up on only for the reason it failed: a take just recorded is in the song before it is known here)
+        if (busy.get(id) === why) continue;
+        try { if (!info(id)) { if (await bring(id)) got = true; else busy.set(id, why); } else if (!kept.has(id)) await keepOne(id); }
+        catch (e) { trouble = String(e && e.message || e); busy.set(id, why); if (root.S88SplHome) root.S88SplHome.toast(info(id) ? 'A recording could not be kept in this browser: ' + trouble + '. Save the song as a file.' : 'A recording could not be read back: ' + trouble); }
+      }
+      if (got) await M.refreshTakes();
+    } while (again);
+  })().finally(() => { going = null; });
+}
+const lost = song => [...idsOf(song || M.song)].filter(id => !info(id));
+
+// ======================================================================= in a song's file
+/** the song with its takes in it: { ...song, media: [...] } */
+async function file(song) {
+  const ids = [...idsOf(song)]; if (!ids.length) return song;
+  await sync();
+  const gone = lost(song); if (gone.length) throw new Error(gone.length + (gone.length > 1 ? ' recordings are' : ' recording is') + ' not here.');
+  if (ids.reduce((a, id) => a + info(id).bytes, 0) > FILE_MOST) throw new Error('The recordings are too large for one song file (300 MB). Use Export for the sound.');
+  return { ...song, media: await M.audioOut(ids) };
+}
+/** a song from a file: its takes put in, under new ids */
+async function open(song) {
+  if (!song || !Array.isArray(song.media)) return song;
+  await first;
+  const map = await M.audioIn(song.media), { media, ...s } = song; void media;
+  for (const t of s.tracks || []) { for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media]; for (const k of t.comps || []) for (const l of k.lanes || []) if (map[l.media]) l.media = map[l.media]; }
+  for (const c of s.cubes || []) if (map[c.media]) c.media = map[c.media];
+  for (const l of s.loops || []) for (const k of ['media', 'firstMedia', 'latestMedia']) if (map[l[k]]) l[k] = map[l[k]];
+  return s;
+}
+/** a sound file as a take: a WAV at its own rate, the rest as the browser decodes them. Its id */
+async function fromFile(f) {
+  const buf = await f.arrayBuffer(), name = String(f.name || 'Audio').replace(/\.[^.]*$/, '').slice(0, 40);
+  let s = root.S88Clips.readWav(buf);
+  if (!s) {
+    const rate = M.sampleRate ? M.sampleRate() : 48000, a = await new OfflineAudioContext(2, 1, rate).decodeAudioData(buf).catch(() => null);
+    if (!a) throw new Error('This browser cannot read ' + (f.name || 'that file') + '.');
+    const l = a.getChannelData(0), r = a.numberOfChannels > 1 ? a.getChannelData(1) : l, data = new Float32Array(a.length * 2);
+    for (let i = 0; i < a.length; ++i) { data[i * 2] = l[i]; data[i * 2 + 1] = r[i]; } s = { rate: a.sampleRate, data };
+  }
+  if (!s.data.length) throw new Error((f.name || 'That file') + ' is empty.');
+  const id = await add({ name, rate: s.rate }, s.data); if (!(id > 0)) throw new Error('There is no room for ' + (f.name || 'that file') + '. A recording is an hour at most, and all of them 1 GB.');
+  return id;
+}
+
+if (M) {
+  const was = M.onTakes; M.onTakes = () => { if (was) was(); sync(); };
+  first = Promise.resolve(M.ready).then(async () => { await listKept(); await M.call('audioNext', 1000000 + Math.floor(Math.random() * 0x3F000000)); await M.refreshTakes(); }).catch(() => {}); // (ids of this visit's own: another tab's takes keep theirs)
+  if (root.S88Doc) root.S88Doc.listeners.push(() => { for (const id of idsOf(M.song)) if (!info(id) || !kept.has(id)) { sync(); return; } });
+}
+root.S88Takes = { ready: () => first, read, whole, put, add, sync, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
+})(window);

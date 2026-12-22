@@ -24,7 +24,7 @@ struct Media {
     int pts = 1024, dims[3] = { 8, 4, 8 };
     double bpm = 0; // a take: the tempo it was recorded (or imported) at, 0 unknown
     std::shared_ptr<const std::vector<int16_t>> pcm;
-    std::shared_ptr<const Take> wave; // ... or a take in floating point, at its own rate (44.8); then pcm is null
+    std::shared_ptr<const Take> wave; // ... or a take in floating point, at its own rate (44.12); then pcm is null
     long frames() const { return wave ? wave->n : pcm ? long(pcm->size()) / (kind == MEDIA_CUBE ? std::max(1, pts) : std::max(1, ch)) : 0; }
     long bytes() const { return wave ? wave->bytes() : pcm ? long(pcm->size()) * 2 : 0; }
 };

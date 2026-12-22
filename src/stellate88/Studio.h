@@ -92,9 +92,9 @@ public:
     long audioRoom() const;      // bytes free where takes go (RAM, or the card's disk)
     std::set<int> unloaded() const; // the song's takes and cubes that do not fit the machine (later ones first out)
     // record a take on AUDIO track t: counted in (bars), punched in at bar `in`, out at `out` (-1: until stopped)
-    // wave: in floating point at the engine's rate, an hour at most (44.8); else 16-bit at audioRate, five minutes at most
+    // wave: in floating point at the engine's rate, an hour at most (44.12); else 16-bit at audioRate, five minutes at most
     bool recordAudio(int t, int in, int out, int count, bool wave = false);
-    // ---- takes in floating point (StudioTakes.cpp, 44.8): a take's frames in, a piece at a time. meta: {name, bpm, rate;
+    // ---- takes in floating point (StudioTakes.cpp, 44.12): a take's frames in, a piece at a time. meta: {name, bpm, rate;
     // more: this piece goes on from the last; open: another follows}. id 0: a new one. Its id, or -1 (no room, no such take open)
     int takePut(int id, const Json& meta, const float* x, size_t frames);
     long takeRoom() const; // bytes free for them

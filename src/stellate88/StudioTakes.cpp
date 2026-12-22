@@ -1,4 +1,4 @@
-// The machine's takes in floating point (docs/machine/recording.md 44.8; Take.h): put in a piece at a time, recorded.
+// The machine's takes in floating point (docs/machine/recording.md 44.12; Take.h): put in a piece at a time, recorded.
 #include "Studio.h"
 #include <algorithm>
 #include <cmath>
@@ -44,7 +44,7 @@ int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
     TakeWriter& w = *it->second.second;
     const long secs = long(w.frames() + long(frames)) / std::max(1, it->second.first.rate);
     bool ok = secs <= takeSecsMost && long(frames) * 8 <= takeRoom();
-    if (ok) try { w.add(x, long(frames)); } catch (const std::bad_alloc&) { ok = false; }
+    ok = ok && w.add(x, long(frames));
     if (!ok || (!open && w.frames() < 1)) { takesOpen.erase(it); return -1; }
     if (open) return id;
     Media m = it->second.first;

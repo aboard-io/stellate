@@ -1576,8 +1576,9 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             for (int i = 0; i < n; ++i) {
                 double wrap = 0;
                 const double at = warpOn ? warp.pos(warpX + double(i - late)) : p0 + double(i - late) / sps;
-                if (late > 0 && (warpOn ? at < -1e-9 : p0 * sps + double(i - late) < -1e-6)) continue; // (before the song: what played before it)
-                const double s = songSteps(ar.track, at, wrap);
+                const bool before = late > 0 && (warpOn ? at < -1e-9 : p0 * sps + double(i - late) < -1e-6); // (before the song: what played before it)
+                if (before && ar.state == 1) continue;
+                const double s = before ? ar.was : songSteps(ar.track, at, wrap); // (recording, and the song back at its first bar: the end of the pass before, still coming in)
                 if (s < 0) continue;
                 auto past = [&](double bar16) { return warpOn ? warp.scale * (warp.map->at(s) - warp.map->at(bar16)) : (s - bar16) * sps; }; // (samples since a bar of the song)
                 if (ar.state == 1) {

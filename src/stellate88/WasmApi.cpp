@@ -132,7 +132,7 @@ S88_API int s88_take_put(int id, const char* meta, const float* x, int frames) {
 }
 S88_API const float* s88_take_part(int id, int k) {
     const s88::Media* m = studio ? studio->media().find(id) : nullptr;
-    return m && m->wave && k >= 0 && size_t(k) < m->wave->parts.size() ? m->wave->parts[size_t(k)]->data() : nullptr;
+    return m && m->wave && k >= 0 && size_t(k) < m->wave->parts.size() ? m->wave->parts[size_t(k)].get() : nullptr;
 }
 // The input for the next block (the browser's microphone, section 44): the worklet writes n frames here and says on
 S88_API float* s88_in_left() { return inL.data(); }

@@ -111,7 +111,7 @@
 //   audioPeaks(id, from, to, cols) -> [lo, hi, ...]    audioPcm(id, from, to) -> base64 (16-bit; a take stereo)
 //   audioPut(id, {kind, name, bpm, pts, dims}, base64) -> id (0: a new id)    audioHash(id) -> FNV-1a of the bytes
 //   audioEdit(id, op, from, to, {gain, effect, track, at}) -> the new take's id (-1 refused)    audioClipboard() -> frames
-//   audioRecord(t, inBar, outBar (-1: STOP), countBars) -> bool   audioRecStop()   audioGc(ids kept) -> how many went
+//   audioRecord(t, inBar, outBar (-1: STOP), countBars, {float}) -> bool   audioRecStop()   audioGc(ids kept) -> how many went
 //   audioInput(on) -> bool             (the browser's microphone into the worklet; the plugin's input is the host's)
 // THE LOOPER (docs/STELLATE88.md section 60): four loops on the transport, recorded from the input
 //   loop(k, act) -> bool   act: REC PLAY DUB STOP CYCLE (the footswitch) UNDO REDO CLEAR HALF DOUBLE REVERSE
@@ -577,7 +577,7 @@ M.refreshTakes = refreshTakes;
 M.audioPeaks = (id, from, to, cols) => call('audioPeaks', id, from, to, cols);
 M.audioImport = (b64, name) => call('audioImport', b64, name || 'TAKE');
 M.audioEdit = (id, op, from, to, opts) => { M.flush(); return call('audioEdit', id, op, from, to, opts || {}); };
-M.audioRecord = (t, inBar, outBar, count) => { M.flush(); return call('audioRecord', t, inBar, outBar == null ? -1 : outBar, count == null ? 1 : count); };
+M.audioRecord = (t, inBar, outBar, count, opts) => { M.flush(); return call('audioRecord', t, inBar, outBar == null ? -1 : outBar, count == null ? 1 : count, opts || {}); }; // (opts.float: at the engine's rate in floating point, an hour at most, 44.12)
 M.audioRecStop = () => call('audioRecStop');
 M.audioInput = on => web ? call('audioInput', !!on) : Promise.resolve(true);
 M.audioGc = ids => call('audioGc', ids || []);
@@ -628,7 +628,12 @@ M.resynthOf = group => call('resynthOf', group);
 M.audioOut = async ids => {
   const out = [];
   for (const id of ids) {
-    const t = M.takes.find(x => x.id === id), pcm = await call('audioPcm', id); if (!t || !pcm) continue;
+    const t = M.takes.find(x => x.id === id);
+    if (t && t.float) { // (in floating point, 44.12: in pieces, each its base64)
+      const pcm = []; for (let f = 0; f < t.frames; f += 65536) pcm.push(await call('audioPcm', id, f, Math.min(t.frames, f + 65536)));
+      out.push({ id, kind: t.kind, name: t.name, bpm: t.bpm || 0, float: 1, rate: t.rate, pcm }); continue;
+    }
+    const pcm = await call('audioPcm', id); if (!t || !pcm) continue;
     out.push(Object.assign({ id, kind: t.kind, name: t.name, pcm }, t.bpm ? { bpm: t.bpm } : {}, t.kind === 'CUBE' ? { pts: t.pts, dims: t.dims } : {}));
   }
   return out;
@@ -636,7 +641,7 @@ M.audioOut = async ids => {
 M.audioIn = async list => {
   /** @type {Record<number, number>} */
   const map = {};
-  for (const m of list || []) { if (!m || !m.pcm) continue; const id = await call('audioPut', 0, { kind: m.kind, name: m.name, bpm: m.bpm, pts: m.pts, dims: m.dims }, m.pcm); if (id > 0) map[m.id] = id; }
+  for (const m of list || []) { if (!m || !m.pcm) continue; if (Array.isArray(m.pcm)) { let id = 0; const meta = { name: m.name, bpm: m.bpm, rate: m.rate, float: 1 }; for (let k = 0; k < m.pcm.length && id >= 0; ++k) id = await call('audioPut', id, { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < m.pcm.length ? { open: 1 } : {}) }, m.pcm[k]); if (id > 0) map[m.id] = id; continue; } const id = await call('audioPut', 0, { kind: m.kind, name: m.name, bpm: m.bpm, pts: m.pts, dims: m.dims }, m.pcm); if (id > 0) map[m.id] = id; }
   await refreshTakes();
   return map;
 };

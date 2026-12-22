@@ -186,7 +186,7 @@ class Writer {
 /** the song ready in an engine: its takes and its own samples in it, a second of silence run (an engine new to a song
  * glides to its tempo) @param {any} eng @param {ExportJob} job */
 function load(eng, job) {
-  for (const { id, pcm, ...meta } of job.media || []) for (let k = 0, l = Array.isArray(pcm) ? pcm : [pcm]; k < l.length; ++k) if (eng.call('audioPut', id, k ? { ...meta, more: 1 } : meta, l[k]) !== id) throw new Error('could not load the take ' + (meta.name || id));
+  for (const { id, pcm, ...meta } of job.media || []) for (let k = 0, l = Array.isArray(pcm) ? pcm : [pcm]; k < l.length; ++k) if (eng.call('audioPut', id, { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < l.length ? { open: 1 } : {}) }, l[k]) !== id) throw new Error('could not load the take ' + (meta.name || id));
   for (const s of job.samples || []) { const i = eng.call('importPcm', s.pcm, s.rate, s.name); if (i >= 0 && s.zone) eng.call('sampleZone', i, s.zone); }
   const song = JSON.parse(JSON.stringify(job.song));
   if (job.midi === 'played') (song.tracks || []).forEach((/** @type {any} */ t, /** @type {number} */ k) => { if (t.mode !== 4) { t.midiPort = 1 + (k >> 4); t.midiOutCh = 1 + k % 16; } });

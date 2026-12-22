@@ -43,7 +43,7 @@ struct Source {
     explicit Source(const Clip& c, const ClipWarp& x) : d(c.pcm ? c.pcm->data() : nullptr), w(c.wave.get()), n(c.frames()), base(x.rev ? double(c.from) + x.v1 - 1 : double(c.from)), dir(x.rev ? -1 : 1) {}
     void frame(long f, float& l, float& r) const {
         if (f < 0 || f >= n) { l = r = 0; return; }
-        if (w) { const float* p = w->parts[size_t(f >> Take::partBits)]->data() + (f & (Take::partFrames - 1)) * 2; l = p[0]; r = p[1]; }
+        if (w) { const float* p = w->parts[size_t(f >> Take::partBits)].get() + (f & (Take::partFrames - 1)) * 2; l = p[0]; r = p[1]; }
         else { l = float(d[f * 2]) / 32768.f; r = float(d[f * 2 + 1]) / 32768.f; }
     }
     void near(double v, float& l, float& r) const { frame(long(std::floor(base + dir * v + 0.5)), l, r); }
@@ -63,7 +63,7 @@ struct Source {
         const long off = k0 & (Take::partFrames - 1);
         if (k0 >= 0 && k0 + SincTab::taps <= n && (!w || off + SincTab::taps <= Take::partFrames)) {
             if (w) {
-                const float* q = w->parts[size_t(k0 >> Take::partBits)]->data() + off * 2;
+                const float* q = w->parts[size_t(k0 >> Take::partBits)].get() + off * 2;
                 for (int k = 0; k < SincTab::taps; ++k) { const float c = a[k] + g * (b[k] - a[k]); sl += c * q[k * 2]; sr += c * q[k * 2 + 1]; }
             } else {
                 const int16_t* q = d + k0 * 2;
@@ -223,7 +223,8 @@ void renderWarp(const Clip& c, double s0, double ds, int n, double sr, double se
     if (w.freeRun) { dq = 1 / sr; qa = bend ? (x0 - clipX) * dq : (s0 - c.at) * secPerStep; if (native == 1) qa = std::round(qa * sr) * dq; }
     else { dq = ds; qa = s0 - c.at; }
     auto Q = [&](double i) { return bend && !w.freeRun ? bend->pos(x0 + i) - c.at : qa + i * dq; };
-    if (qa >= qAll || Q(n) < 0) return;
+    const double E = 1e-3 * dq, qEnd = qAll - E; // (a clip is from its first sample to before its last, a thousandth of one allowed for rounding: one that begins where another ends neither misses a sample nor plays one twice)
+    if (qa >= qEnd || Q(n) < 0) return;
     const float g = float(s88m::pow(10.0, double(c.gain) / 20));
     const double FI = double(c.fadeIn), FO = double(c.fadeOut);
     auto shape = [&](double u) { u = std::clamp(u, 0.0, 1.0); const double s = s88m::sin(PI_W / 2 * u); return float(w.curve == 1 ? s : w.curve == 2 ? u : s * s); };
@@ -248,7 +249,7 @@ void renderWarp(const Clip& c, double s0, double ds, int n, double sr, double se
         const double snap = natural && native == 1 ? std::round(qa / dq) - qa / dq : 0; // (each frame a sample: no reading between)
         for (int i = 0; i < n; ++i) {
             const double q = natural ? qa + (i + snap) * dq : Q(i);
-            if (q < -1e-9 || (natural ? q * v1 / q1 >= vAll - (native == 1 ? 0.5 : 1e-6) : q >= qAll)) continue;
+            if (q < -E || (natural ? q * v1 / q1 >= vAll - (native == 1 ? 0.5 : 1e-3 * native) : q >= qEnd)) continue;
             const double qq = std::max(0.0, q);
             const int pass = std::min(c.loops - 1, int(qq / q1 + 1e-9));
             const double v = natural ? (native == 1 ? std::round((qa / dq + i + snap) - pass * v1) : std::max(0.0, qq * v1 / q1 - pass * v1)) : M(qq - pass * q1);
@@ -268,8 +269,9 @@ void renderWarp(const Clip& c, double s0, double ds, int n, double sr, double se
     if (w.mode == WM_BEATS) {
         constexpr double X = 32; // (a slice into the next: this many samples, before the attack)
         for (int i = 0; i < n; ++i) {
-            const double q = Q(i);
-            if (q < 0 || q >= qAll) continue;
+            double q = Q(i);
+            if (q < -E || q >= qEnd) continue;
+            q = std::max(0.0, q);
             const int pass = std::min(c.loops - 1, int(q / q1));
             const double p = q - pass * q1;
             const long k = segAt(p);
@@ -299,8 +301,9 @@ void renderWarp(const Clip& c, double s0, double ds, int n, double sr, double se
     if (w.mode == WM_TEXTURE) {
         const double H = std::max(32.0, std::floor(double(w.grain) * 0.001 * sr / 2));
         for (int i = 0; i < n; ++i) {
-            const double q = Q(i);
-            if (q < 0 || q >= qAll) continue;
+            double q = Q(i);
+            if (q < -E || q >= qEnd) continue;
+            q = std::max(0.0, q);
             const double x = span(0, q), k0 = std::floor(x / H);
             float l = 0, r = 0;
             for (double k = k0; k >= k0 - 1; --k) {
@@ -330,7 +333,7 @@ void renderWarp(const Clip& c, double s0, double ds, int n, double sr, double se
         rt->media = c.media; rt->at = c.at; rt->from = double(c.from); rt->next = -1e18;
     }
     rt->used = w.pool->clock;
-    const int i0 = qa < 0 ? std::clamp(int(std::ceil(span(qa, 0) - 1e-6)), 0, n) : 0;
+    const int i0 = qa < 0 ? std::clamp(int(std::ceil(span(qa, 0) - 1e-3)), 0, n) : 0;
     if (i0 >= n) return;
     const double qs = std::max(0.0, Q(i0));
     const bool fresh = std::fabs(rt->next - qs) > 2 * dq; // (a jump: begin again here)
@@ -351,7 +354,7 @@ void renderWarp(const Clip& c, double s0, double ds, int n, double sr, double se
         };
         for (int i = i0; i < n; ++i) {
             const double q = std::max(0.0, Q(i));
-            if (q >= qAll) break;
+            if (q >= qEnd) break;
             const int pass = std::min(c.loops - 1, int(q / q1));
             if ((i == i0 && fresh) || pass != rt->pass) { rt->old = rt->cur + rt->in * step; rt->cur = pass == rt->pass || q - pass * q1 > dq * 2 ? M(q - pass * q1) : 0; rt->in = 0; rt->fade = fresh ? 1 : 64; rt->pass = pass; if (fresh) rt->old = rt->cur; }
             else if (rt->in >= G) {
@@ -478,7 +481,7 @@ void renderWarp(const Clip& c, double s0, double ds, int n, double sr, double se
     const double F = 96;
     for (int i = i0; i < n; ++i) {
         const double q = std::max(0.0, Q(i));
-        if (q >= qAll) break;
+        if (q >= qEnd) break;
         float l = 0, r = 0;
         for (auto& s : rt->s) {
             if (s.seg < 0) continue;

@@ -345,7 +345,7 @@ public:
             v.setProperty("bpm", m.bpm, nullptr);
             v.setProperty("pts", m.pts, nullptr);
             v.setProperty("dims", juce::String(m.dims[0]) + " " + juce::String(m.dims[1]) + " " + juce::String(m.dims[2]), nullptr);
-            if (m.wave) { // (a take in floating point, 44.8: its frames as they are)
+            if (m.wave) { // (a take in floating point, 44.12: its frames as they are)
                 juce::MemoryBlock b(size_t(m.wave->n) * 8);
                 auto* d = static_cast<float*>(b.getData());
                 for (long f = 0; f < m.wave->n; ++f) for (int k = 0; k < 2; ++k) d[f * 2 + k] = m.wave->at(f, k);
