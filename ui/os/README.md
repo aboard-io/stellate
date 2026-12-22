@@ -1,6 +1,9 @@
 # DMAOS: the STELLATE 88's system software
 
-Everything the machine does above the sound engine and the video chip: the song as a document, the commands, the
+The Studio (`ui/index.html`) uses the lower half: host, music and doc, with SPL and the tables from core. Its own screens are SPL
+([Architecture](../../docs/ARCHITECTURE.md)).
+
+Everything the full machine (`ui/machine.html`) does above the sound engine and the video chip: the song as a document, the commands, the
 pages, and the surfaces that show them. It is plain JavaScript loaded by `<script>` with no build step, in the browser,
 in the plugin's web view, in the native machine (QuickJS on CPU A) and headless in node.
 

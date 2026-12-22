@@ -53,13 +53,14 @@ headless (`tests/core.test.mjs`).
 
 ## Files
 
-- `state.js`
-- `defs.js`
-- `transport.js`
-- `commands.js`
-- `micro.js`
-- `png.js`
-- `instrument.js`
-- `lib.js`
+`packages.json` lists every file, in the order they load. The first line of each says what it is.
+
+| Files | For |
+| --- | --- |
+| `state.js`, `defs.js`, `commands.js`, `transport.js` | The screen's state, the tables, the commands, play and stop |
+| `spl.js`, `spl-effect.js`, `spl-bands.js`, `spl-path.js`, `spl-mangle.js` | SPL: the language, effects, their signal path, mangles |
+| `micro.js`, `micro-frame.js`, `micro-note.js`, `micro-pix.js` | The microcode of effects, notes and pictures |
+| `micro-ported.js`, `micro-voices.js`, `micro-pictures.js` | Made from the scripts in `ui/spl` by `npm run spl:index`. Edit the scripts |
+| `png.js`, `instrument.js`, `fm.js`, `lib.js` | Files in and out |
 
 Uses: engine, host, music, doc.

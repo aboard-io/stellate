@@ -1,393 +1,123 @@
-# Stellate 88 on an iPhone
+# Stellate 88 on a phone
 
-Start with [Acid](https://3.stellate.app/?studio=acid) to sketch a loop in Safari.
-Install it on the home screen for offline use. For GarageBand or AUM, use
-the [native app and Audio Unit](#2-the-xcode-way-an-ios-app-and-an-audio-unit).
+On an iPhone or iPad you can use it as a web page kept on the home screen, or build it as an app with Xcode. The app also gives GarageBand and AUM an instrument to play. For a first loop, open [Acid](https://3.stellate.app/?studio=acid) in Safari.
 
 ## 1. The home-screen way (a web app)
 
 ### Put it on the phone
 
-The icon opens the Studio, wherever it was added from. Acid and the other phone studios stay a link away and work offline too.
-
 1. Open [Stellate](https://3.stellate.app/) in Safari. Hold the phone upright.
-2. Choose **Share → Add to Home Screen**, then tap **Add**.
-3. Open the new icon. Let the first download finish before going offline.
+2. Choose **Share**, **Add to Home Screen**, then tap **Add**.
+3. Open the new icon. Let the first download finish before you go offline.
 
-### Switch studios
+The icon opens the Studio. (On 22 December 2026 the public site still had an older version, whose first page is the full machine.) On an Android phone, open the address in Chrome and choose **Install app** from its menu.
 
-Tap the little instrument beside **Save**. You can look
-while the song plays. Stop playback before leaving the song. Tap the highlighted
-instrument to go back without leaving the current studio.
+| Address | For |
+| --- | --- |
+| [/](https://3.stellate.app/) | The whole song, as on a computer, on a narrow screen |
+| [?studio=acid](https://3.stellate.app/?studio=acid) | Two bass machines and drums, a step at a time |
+| [?studio=pulse](https://3.stellate.app/?studio=pulse) | Drums alone |
+| [?studio=tape](https://3.stellate.app/?studio=tape), [osc](https://3.stellate.app/?studio=osc), [grains](https://3.stellate.app/?studio=grains) | One tool, on the song you have open in Acid. Add `&from=pulse` for Pulse |
+| [?studio=loss](https://3.stellate.app/?studio=loss) | Recording loops and wearing them out |
 
-**Acid** and **Pulse** each reopen their own draft. Switching clears Undo.
-The floppy disk saves a named copy in **Files**.
-
-### Make a variation
-
-Tap the section number at the top right, then **Learn / Make a variation** in Acid or Pulse. You work
-in the selected section of your current draft. Save a copy first if you
-want to keep the draft exactly as it is.
-
-1. Pick a drum and tap a step. If you already have a rhythm, tap **Next**.
-   A long pattern can outlast the section. If a hit falls too late to
-   play, the guide shows you the last step the section reaches.
-2. Tap **Copy section**. The new section gets its own patterns. Changing
-   a drum hit here leaves the original alone. Try **Repeat** to share patterns
-   instead, then **Unlink** to make the second section independent.
-3. Add or remove a hit in the copy. If the patterns match again, the
-   guide tells you immediately.
-4. Tap **Original**, wait for **Played**, then tap **Copy**. Listen for
-   the drum and step named in the lesson. The white frames show the
-   same step in both rhythms. Blue means a hit, dark means a rest.
-   Watch the amber line reach the frame in each version.
-   **Finish** returns to Sections. Try **Earlier** to hear the variation first.
-
-**Skip** leaves the lesson and keeps your edits. **Undo** reverses each
-edit, including the copy. Listening adds no Undo steps.
-
-### Shape a part while it plays
-
-In Acid or Pulse, choose a part and tap the instrument beside **Save**.
-Open [Tape](https://3.stellate.app/?studio=tape),
-[Oscillator](https://3.stellate.app/?studio=osc) or
-[Grains](https://3.stellate.app/?studio=grains). These links
-open your Acid draft. Add `&from=pulse` for the Pulse draft. The picker
-stays in the current song.
-
-Play the keyboard or tap a drum pad before adding anything. These controls
-let you try a sound without writing a step. Hold a key with one finger
-and drag a slider with another. The slider changes the song. **Undo**
-takes back that change. Use **Pattern** to write notes again.
-
-1. Choose a tool and tap **Add**. It affects the selected track in every
-   section. Just looking through the tools leaves the song alone.
-2. With a pattern playing, try **Tape Loop**. Tap **Short gaps**, then
-   **Long gaps**. Listen for the spacing between echoes. The outlined
-   **Length** slider shows the time for all four echoes in milliseconds.
-   Tap **Loop / Free ms** and choose **1 bar** to put an echo on each
-   beat. The four heads follow tempo changes. Choose **Free ms** to
-   set the time by hand again.
-3. Tap **On** to bypass the tool, then **Bypassed** to
-   compare it with the same settings. **Remove** frees a slot.
-4. Scroll to **Signal order**. Tap any of the three slots in use to edit
-   that tool. **Pattern** returns to the notes without stopping playback.
-
-The song keeps the chip programs and their settings. Each effect in
-**Signal order** carries its studio's icon. Stop playback and tap
-**Editor** to open a copy in the full editor for sample keyboards and
-studies. In **Mix → Inserts**, pick the effect to try the same two
-settings on a track, pad or group. Choose **More → Studios → All**
-to see the choices again.
-
-### Try Loss Studio
-
-[Loss](https://3.stellate.app/?studio=loss) works on a separate copy of an
-Acid or Pulse draft on this device. Tap **Loss** in the studio picker to
-bring the song you're editing. Opening the link directly starts in **Files**.
-
-1. Choose loop **1**. Raise the send for a track you've written. Leave the
-   other sends at zero to hear what happens to one part.
-2. Choose **On beat** or **On bar** for the start. Tap **Record / 1 bar** and
-   choose a length from **1/16** to **4 bars**. For an uneven loop, drag
-   **Sixteenths** to an exact count. **Next** sets the next recording.
-   Tap **Capture** to start playback and record. If the song is already
-   playing, capture waits for the beat or bar you chose. Red shows how
-   much you've recorded. The white line follows playback across the
-   original waveform. Tall ticks mark beats and short ticks mark sixteenths.
-   To record two loops together, raise a send on each empty deck. Choose
-   a length for each, then tap **Capture 1+2**. The numbers tell you which
-   decks will record. The smaller **Capture 2** button records just loop 2.
-   When every deck uses **On beat**, they start on the next beat. If any
-   deck uses **On bar**, they wait for the next bar together.
-
-   With two or more loops playing, watch the count under the waveform.
-   Four lights count down the last beat. **Together** marks a shared start.
-   Try three beats against one bar. The pattern repeats every three bars.
-   **Starts stay apart** means the loops repeat without a shared start.
-   The count includes soloed and muted loops while their clocks run.
-3. Tap **Age tape** to hear the recording alone. Each pass through the deck
-   becomes the input to the next. If the take is silent, check the Input
-   meter, erase the take and capture a track that moves the meter.
-   The reels follow the loop. The meters show the incoming mix and the copy.
-   Raise **Song volume** to 25% to blend a little of the original back in.
-   This leaves Solo and keeps all four recording sends at their set levels.
-   At 0% you hear only the loops. **Loop 1 volume** adjusts just that return.
-   Open **Machine**. Drag **Playback** to 50% to hear the loop an octave
-   lower and twice as long. Try 200% for the opposite effect. The other
-   tracks hold their tempo. Lower **Copy ips** to soften each new copy.
-   Compare **Original**, **First** and **Latest**. **Match 1** and **Match now** bring the first and latest copies closer to the original volume. Choose **Freeze** to
-   keep the pass you like. **Discard copies** takes you back to the recording.
-4. On **LFO**, choose **Playback** and **3 beats**. Listen for the pitch
-   to rise and fall against the beat. This works on **Freeze**, so the
-   sound can move while you keep your favourite copy. The shared countdown
-   hides while the speed moves. The other targets need **Recopy**.
-5. Stop at the top and tap **Save**. Open **Files** to recall the recording,
-   copies and settings. Save before leaving or reloading. Audio experiments
-   have no automatic draft. The original Acid or Pulse draft stays separate.
-
-### Update a studio
-
-If the screen reports a missing chord helper, open [Repair Acid](https://3.stellate.app/?studio=acid&repair=1) online in the same browser. The player and chord tools now download together. Keep the site data so the studio can reopen your draft.
-
-If Acid still shows **Bass / Drums / Song**, save your work and open [Refresh Acid](https://3.stellate.app/acid.html?studio=acid) in the same browser. Stay online until **303 A**, **303 B** and **808** appear. An older screen can appear briefly during the download. Keep the site data. It holds your draft and saved copies.
-
-Leave the studio online while the new files download. If the update finishes during the first 45 seconds of an untouched launch, the studio reopens automatically. Older installations may need one extra visit to pick up this behavior.
-
-Once you touch the controls, you choose when to update. **Files** shows the current build. A down arrow on **Files** means a new version is ready. Stop playback, then choose **Files → Update and reopen**. The studio saves the draft on this device and restores your selected section. Reloading clears Undo history. If the draft cannot be stored, use **Save** before closing.
+From your own copy, they are at `machine.html?studio=acid`.
 
 ### Make a loop in Acid
 
-Acid opens on the song. One row stays in reach as you scroll. Use the
-triangle to play, the circular arrow to loop the section, and the numbered
-button at the right to get back to the section. Hover over a control with
-a mouse to read its tip.
+1. Tap **1**, then a stripe on a key. Higher stripes are higher octaves. Blue marks the notes of the key.
+2. Tap **5**, **9** and **13** and give each a note. Press the triangle.
+3. Choose **808**. Tap a pad to hear it, then tap steps.
+4. Back in **303 A**, drag **Cutoff** while it plays.
 
-**Listen to a part.** Tap **303 A**, **303 B** or **808** to open the pattern.
-The speaker inside each button mutes that part without changing which one
-you edit. Tap **Solo** beside the step count to hear just that instrument.
-Tap again to return to the mix. You can solo more than one part.
+Tap a chosen step to make it a rest, and again to bring it back. **Slide** glides into a note, **Accent** hits it harder and **Tie** holds it. The speaker beside a part mutes it, and **Solo** plays it alone. Swipe a label or the grid to scroll: a slider keeps your finger until you lift it.
 
-**Play a bass line.** Tap a step. Choose a pitch by tapping a stripe on a
-white or black key. Higher stripes play higher octaves. Try moving from C2
-to C3 on the same key. Blue marks the scale, amber marks your choice, and
-the sounding pitch lights up. Tap the selected step for a rest. Tap it
-again to bring back its pitch. **Slide** glides into this note, **Accent**
-emphasizes it and **Tie** holds it longer.
+**Give each part its own length.** Tap **-** beside **16 steps** once for 303 A. Its line now comes round a step early each time, against drums of 16. A part can be 1 to 256 steps, and each drum can have its own. Tap the step count to see them all together. If a longer section would let them all finish, a button there makes it so.
 
-**Give each instrument its own loop.** Open **303 A** and tap **−** beside
-**16 steps** once. Keep the **808** at 16. Watch their amber markers in
-the section preview. The bass now starts over one step earlier on each
-pass. This is called polymeter. Tap the step count for quick lengths or
-use **−** and **+** for any length from 1 to 256. Scroll down through the
-whole pattern. Labels mark each group of 16 steps. A 256-step pattern spans
-16 bars at the usual speed. If a longer pattern needs more room, its
-current section grows with it. Each drum follows the 808 length until
-you give it a separate loop of 1 to 256 steps. For example, set **Snare**
-to 256 while the kit stays at 16. Scroll to the last row for steps 249–256.
-The snare takes 16 bars to come back around while the kick repeats every bar.
+**Shape a sound.** Raise **Env amount** and move **Decay**. A change goes to every section, until you tap **Part default** and choose **Set for Section 2**.
 
-**Bring a section back.** Tap the chain beside the copy button. With one
-section this repeats it immediately. With several, choose the number you
-want to hear again. It goes after the selected section. **Section 3 = 1**
-means both use the same patterns. Editing either changes both. Each
-appearance can have its own duration and transition. **Remove** takes
-just that appearance out of the song.
+**Draw a sweep.** Double tap low on the left of **Resonance**, then high in the middle. Play it. Drag a point to move it, and double tap it to take it away. Or press **Record moves**, move a slider, and press **End take**. The steps you touched are kept. The curve can have its own length: try 15 steps against 16.
 
-Choose **Unlink** to give one appearance independent patterns in place.
-Use **Copy** if you want to add an independent variation instead. Both
-keep the chord sequence shared until you choose **Separate chords**.
+**Change the chords.** Open **Chords**. **Add chord** offers chords whose notes are all in the key. **All roots** offers the rest. **Follow** makes a bass move with them. A new section shares the chords of the one it came from until you tap **Separate chords**.
 
-**Give one drum a different length.** Choose **808**, then **Snare**.
-Use **−** beside **Snare / 16 Steps**. The snare now wraps at 15 while
-the other drums stay at 16. Tap **Kit** to link the snare to the 808 again.
-Each section remembers its own lengths. A shorter row hides later hits
-until you lengthen it again.
+**Add a section.** The green **+** adds an empty one. The two pages copy this one. The chain plays this one again, so a change to either changes both, and **Unlink** parts them. Tap a section while the song plays and it comes next.
 
-**See the loops together.** Tap the step count beside the instrument name.
-Scroll past the length buttons. Each row shows a part, a drum with its own
-length or a separate recorded move. The bars share a time scale. Press Play
-and watch the amber marks return to the left edge at different times. Tap
-any row to open its controls while the song keeps playing. The small section
-preview marks the kit in amber and independently cycling drums in white.
+**Borrow a part.** Tap **Copy from** in the part you want to fill, then **This song** or **Saved loops**.
 
-**See where a section ends.** Set **303 A** to 15 steps. Tap the section number at the top right,
-then tap the bar count between **−** and **+** below Transition. Choose **4**.
-Four bars give you 64 steps. The 808 plays four whole loops of 16. The bass
-plays four loops of 15 and starts again for four steps, shown in amber.
-Tap the bass row to edit its length. The bar count sets when the song
-moves on. The step count sets when one instrument starts over.
+**Join two sections.** Open **Transition**, choose one, and drag **Duration**. **Listen from bar** plays the join.
 
-**Find where the loops meet.** Try 15 steps on **303 A**, 12 on **303 B**
-and 16 on **808**. Tap a step count. These patterns line up on a bar line
-every 15 bars. An eight-bar section restarts them before then. Tap **Fit
-loops** to extend the section to 15 bars. Undo takes it back to eight.
-The button only appears when a longer section can finish every loop
-within the 256-bar limit. **Loop** lets the patterns run freely.
+Your work is kept on the phone as you go. **Save** makes a named copy in **Files**, and **New draft** clears the page. **Full editor** opens it on the full machine as a separate song.
 
-The length belongs to this part in this section. **Copy section** keeps
-the lengths. **Add section** starts at 16 steps. In song playback, each new
-section restarts its parts together. Shortening hides later notes. Extend
-the pattern to see them again. If shortening would cut recorded moves,
-choose **Cancel** to keep them or **Trim** to proceed. Undo restores them.
+### Make a variation
 
-In the full editor, select the instrument and pattern, then change
-**Notes → Steps**. On the small display use **Notes → Pattern → Steps**.
-Find **Fit loops** in **Arrange → Song Order** or **Arrange → Section**
-on the small display. It counts each assigned pattern at its own step
-rate, including triplets. Tracks set to Rest do not count.
+Tap the section number at the top right, then **Learn / Make a variation**, in Acid or Pulse. It works on the section you have open, so save a copy first if you want it untouched.
 
-**Add drums.** Open **808** or start with [Pulse](https://3.stellate.app/?studio=pulse)
-for drums alone. Tap a pad to hear it. Choose **Hit** to place or remove hits,
-**Accent** to emphasize them or **Velocity** to adjust a single hit.
-Swing affects the whole song. In Acid, the BOOM kit has kick, snare, clap, closed and open hats, tom, rim
-and cowbell. Each pad has its own row of hits with its own loop length.
+1. Pick a drum and tap a step. Or tap **Next** if you have a rhythm.
+2. Tap **Copy section**. The copy has its own notes.
+3. Add or remove a hit in the copy.
+4. Tap **Original**, wait for **Played**, then tap **Copy**. The white frames show the step that differs.
 
-**Listen to one drum.** Tap **Snare**, then **Solo Snare**. Other pads dim.
-Solo another pad to hear both drums together. **Mute Snare** silences the
-snare even while soloed. These switches apply across all sections and leave
-your hits intact. Tap each lit switch again to clear it.
+**Skip** leaves and keeps your changes. **Undo** takes them back one at a time.
 
-**Shape a sound.** Each 303 has its own controls shared across sections.
-Open **Filter env**. Start with **Sustain** at zero and raise **Env amount**.
-Move **Decay** to hear the sweep take longer to settle. **Attack** sets the
-time to reach the peak and **Release** sets how long the tail lasts after
-you let go. Switch to **Volume env** to shape loudness instead. The graph
-shows the four stages with a short held note.
+### Switch studios
 
-**Change one section.** Select section 2. Under the piano, find **Resonance**. When the
-button says **Part default**, dragging the line changes this 303 in
-every section without its own resonance curve. Tap **Part default**
-and choose **Set for Section 2** to give the second section its own
-value. Drag anywhere along the flat line to adjust it.
+Tap the button to the left of **Save**. It has the name of the studio you are in. You can look while the song plays, and stop it before you leave. Acid and Pulse each keep their own song. Switching clears Undo.
 
-If you used **Repeat**, the button can show **Sections 1, 2**. Both
-sections hear the same moves. Choose **Unlink 2** to make independent
-copies of all the parts in section 2 and edit the value there. The chords
-stay shared. One **Undo** reverses the split.
+### Shape a part while it plays
 
-**Sketch a sweep.** Double tap **Resonance** low on the left,
-then high in the middle. Two amber handles appear. The white line rises
-and falls back to the first handle. Play the section and watch the blue
-stripe follow the sound. Drag a handle to change its height or timing.
-Double tap a handle to remove it. **Reset** clears just this curve and
-reveals the part setting again. **Undo** brings the curve back.
+Open Tape, Oscillator or Grains from that button. Pick a part, and play the keyboard before you add anything: nothing is written.
 
-Swipe the envelope diagram, an empty part of the grid or a label between
-controls to scroll. A slider keeps your finger until you lift it, even
-if you cross the next row. Look at the opposite edge of the screen for
-the larger value. Dragging a handle shows its step and value. For precise
-edits with a keyboard, focus the graph and press
-**Enter** to add a handle. Use **Left** and **Right** to choose a step,
-**Up** and **Down** to change its value, and **Delete** to remove the
-handle. Hold **Shift** to change the value in larger jumps.
+1. Choose a tool and tap **Add**. It goes on this part, in every section.
+2. With the song playing, try **Tape Loop**. Tap **Short gaps**, then **Long gaps**. Set its length in milliseconds, or as **1 bar** to stay with the tempo.
+3. Tap **On** to hear the part without it. **Remove** takes it off.
+4. Under **Signal order**, tap a tool to change it. A part holds three. **Pattern** goes back to the notes.
 
-**Loop the filter separately.** Tap the step count above the graph.
-Try 15 steps against a 16-step bass. Hear the peak arrive one step
-earlier each time. Set each curve from 1 to 256 steps, or tap **Follow**
-to match the part. For a long sweep, leave the bass at 16 and set
-Cutoff to 256. The bass repeats 16 times per sweep. The selected section
-grows to fit, and Undo restores both lengths together. The chain icon means their lengths are linked.
-Sketching works on Cutoff, Resonance, Env amount and Drive on either 303.
+### Try Loss Studio
 
-**Record a sweep.** Press **Record moves** to loop this section. Move a
-slider and press **End take**. The steps you touched become handles.
-Record again to overwrite steps. **Copy section** gives the copy its
-own curves. **Clear take** removes all four curves for this part in this
-section. Tap the lit loop arrow to resume song playback.
+Loss works on a copy of an Acid or Pulse song from this phone, so the song itself is safe. Write one first. Then open Loss from the button by **Save**.
 
-**Change the harmony.** Open **Chords** and set the key and scale. **Add
-chord** shows triads whose notes all belong to that scale. In C minor,
-choose **C MIN**. Tap the amber root to hear the chord. The blue keys
-mark the other chord tones. Open **Quality**. The first group uses notes
-in C minor. Each button shows the notes you’ll hear. Choose **major** in
-the second group. Watch E flat move up to E while C and G stay put.
-The button names E as the note outside the scale. **All roots** lets you start on any
-note. Changing the key updates the choices and keeps existing chords intact.
-During playback, green marks show the current chord on both keyboards.
-You can edit a different chord while the play marker moves.
+1. Choose loop **1** and raise the send for one part.
+2. Choose a length, and whether to start on the beat or the bar. Tap **Capture**. Red shows how much is recorded.
+3. Tap **Age tape**. Each pass copies the last copy. Compare **Original**, **First** and **Latest**. **Freeze** keeps the one you like, and **Discard copies** goes back to the start.
+4. Open **Machine** and drag **Playback** to 50%. The loop is an octave lower and twice as long.
+5. Raise **Song volume** to 25% to hear a little of the song under it.
+6. Stop, and tap **Save**. Nothing here is kept until you do.
 
-In the full editor, open **Chords** and tap **Add a chord** to put a
-chord at the end. To insert one in the middle, open the chord just before
-the gap and tap **Add after**. Both menus list the chords in your key
-first. Tap the amber key to hear your choice or another key to move
-the root. **Bass** changes the lowest note while keeping the root.
+Raise a send on two empty decks and tap **Capture 1+2** to record both. Try three beats against one bar. [Scenes and loss](SCENES-AND-LOSS.md) has more on what the wear does.
 
-**Separate the chords.** New sections share chords with the section you
-started from. **Chords** lists the sections that will change together.
-Tap **Separate chords** to keep a copy just for this section. Try changing
-its quality, then check the original. **Use chords from** links sections
-again. You can also recover unused chords there. Key, scale and each
-bass’s **Follow** setting apply to the whole song.
+### Update a studio
 
-**Beats** sets how long the chord lasts. Each bass can follow the chords
-independently. Leave **Follow** off to keep the pitches you entered.
-The chord preview uses a polyphonic track so you can hear the tones together.
-It leaves the bass steps alone.
+Opened online, it fetches a new version by itself. **Files** shows the version you have, and a down arrow means there is a new one. Stop, then choose **Files**, **Update and reopen**. Your song is kept and Undo is cleared. In the Studio, reload when it says **Update ready**.
 
-**Build a second section.** Beside the section preview, tap **+**
-for empty patterns or the **two pages** to start with independent copies of
-the current patterns. Both insert after the selection and keep its bar count. Tap a section as the song plays to cue it at the next bar.
-Tap another number to keep the same instrument open as you move between sections.
-Blue shows where you’re editing. An amber line marks the section you hear.
-For longer songs, the row shows up to five nearby sections. Tap the section number at the top right
-to return to the selected section without interrupting playback. The number buttons sit under the selected section.
-
-**Reuse one part.** Open a part in the destination section and tap
-**Copy from**. Choose **This song** or **Saved loops**. For example, open
-**303 B**, choose **Saved loops**, tap a saved song and select **From 303 A**.
-Tap the miniature pattern for the section you want. Empty patterns are grey.
-If the destination already has edits, confirm the replacement or cancel.
-
-The copy includes Mangles and filter moves. The destination keeps its sounds,
-tempo, chords, other parts, bar count and transition. Tap **Undo** to restore
-the previous pattern. You can also start in **Files** with a part open.
-Choose a saved song and tap **Copy into** followed by the part name.
-
-**Vary a repeat.** Copy a section, open **808** in the copy and tap
-**Mangles → Add mangle → Leave gaps**. Raise **Chance**. Which hits still
-land on the beat? Tap the power button to compare with your original steps.
-The Mangle changes how this part plays in the copy. Your steps stay put.
-
-**Transition** affects all parts in this section. Pick a move, then drag
-**Duration** to choose how many beats it lasts. Drag **Start beat** to
-move it earlier. The amber strip under the pattern shows where you’ll
-hear it. Slide all the way right to pin it to the end. Tap **Listen from
-bar** to play from just before the change and into the next section.
-If a loop is playing, the song starts on the next bar. **Earlier** and
-**Later** move a section with its transition.
-
-Acid keeps a draft on this device. **Save** makes a separate copy in Files.
-Choose **Files** and tap a copy to reopen it or insert one section with
-the current sounds and tempo. **Files → New draft** clears the draft after confirmation.
-**Full editor** opens Notes for an unfolded pattern or Arrange for a
-collapsed section. Further edits there are separate from the Acid draft.
-
-The [Acid link](https://3.stellate.app/?studio=acid) works on larger screens
-too. Use [the full editor](https://3.stellate.app/?lores=1) to go straight
-to the original phone layout. The native app and Audio Unit still use it.
+If Acid says a chord helper is missing, open [Repair Acid](https://3.stellate.app/?studio=acid&repair=1) while online. If it shows an old screen with **Bass / Drums / Song**, open [Refresh Acid](https://3.stellate.app/acid.html?studio=acid). Do not clear the site's data: it holds your songs.
 
 ### Good to know
 
-- **The silent switch.** On recent iOS the app asks to play through the ring/silent switch, like a music app.
-  On older iOS, if there is no sound, flip the switch on the side of the phone to ring.
-- **Leaving and coming back.** When you switch to another app the sound pauses; it comes back when you return.
-  If iOS wants a fresh tap first (after a phone call, for example), the next tap brings it back.
-- **No background playing.** A home-screen web app stops when it is not on screen. The Xcode app keeps playing.
-- **Updates.** When a new version is published, the app picks it up the next time it is opened with internet.
-  If it looks stale, close it fully (swipe it away in the app switcher) and open it again.
-- **Your songs.** Songs saved in the web app live in that app's own storage on the phone. Export a floppy PNG
-  (FILES > EXPORT) to keep a copy anywhere. Deleting the home-screen icon deletes its storage.
-- On an Android phone: open the address in Chrome, then menu > **Install app**.
+- **No sound.** Turn the volume up and tap the screen once. On an older iOS, turn the silent switch to ring.
+- **Leaving the app.** The sound stops while another app is in front. The Xcode app keeps playing.
+- **Your songs** are kept in the icon's own storage. Deleting the icon deletes them. On the full machine, **Files**, **Export** makes a picture with the song in it to keep elsewhere.
 
 ---
 
 ## 2. The Xcode way (an iOS app and an Audio Unit)
 
+You need a Mac with Xcode and an Apple ID. These steps were not repeated for this guide.
+
 ### What you get
 
-- **STELLATE 88.app** on the phone. Full screen, landscape, LO-RES on a phone and HI-RES on an iPad. Keeps
-  playing in the background and with the screen locked. Plays along with other apps' sound. MIDI keyboards
-  plugged in by USB (or connected by Bluetooth in iOS settings or another app) play it. Songs, presets and
-  exports go to **Files > On My iPhone > STELLATE 88**. FILES > IMPORT and EXPORT use the iOS file picker, so
-  floppy PNGs and WAV samples come and go through iCloud Drive, AirDrop, a USB stick and other apps.
-- **The STELLATE 88 Audio Unit** inside it. GarageBand, AUM and other hosts find it once the app has been
-  opened once.
+- **STELLATE 88.app.** The full machine, in landscape: LO-RES on a phone, HI-RES on an iPad. It plays in the background and beside other apps. A MIDI keyboard plays it. Its songs are in **Files**, **On My iPhone**, **STELLATE 88**.
+- **An Audio Unit** inside it, for GarageBand, AUM and other hosts, once the app has been opened.
 
 ### What a first-timer does, step by step
 
-The steps marked **(done)** are already done on your Mac.
-
-1. **Install Xcode** from the Mac App Store. It is big (more than 10 GB). **(done: Xcode 27.2)**
+1. **Install Xcode** from the Mac App Store. It is big (more than 10 GB).
 2. **Point the command-line tools at it.** In Terminal:
    `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer` then `sudo xcodebuild -license accept`.
-   **(done)**
+
 3. **Open Xcode once** and let it install its extra parts. If it offers to download the **iOS** platform
-   (the simulator and the device support), say yes. **(done: the iOS 17 simulator is there)**
+   (the simulator and the device support), say yes.
 4. **Sign in to your Apple ID in Xcode.** Xcode > **Settings** (Cmd+,) > **Accounts** > the **+** at the bottom
    left > **Apple ID**. Use the Apple ID of your developer account. You should see the team
-   **Paul Ford** listed with the role **Admin** or **Account Holder**. **(probably done, since you signed Mouse
-   Party; check it is still there)**
+   listed with the role **Admin** or **Account Holder**.
 5. **Make the Xcode project.** In Terminal, in this repository:
 
    ```sh
@@ -395,8 +125,8 @@ The steps marked **(done)** are already done on your Mac.
    open build-ios/emuvst.xcodeproj
    ```
 
-   The first run downloads JUCE (a minute or two). The project already has your team (`4984LAJC8A`) and the
-   bundle id `io.github.ftrain.stellate88` set, with automatic signing.
+   The first run downloads JUCE (a minute or two). The project has a team and a
+   bundle id set at the top of `cmake/ios.cmake`. To use your own, see the end of this list.
 6. **Plug the iPhone into the Mac** with a cable. Unlock the phone. If the phone asks **Trust This Computer?**,
    tap **Trust** and type the phone's passcode.
 7. **Turn on Developer Mode on the phone.** iPhone **Settings > Privacy & Security**, scroll to the bottom,
@@ -409,7 +139,7 @@ The steps marked **(done)** are already done on your Mac.
 9. **Check the signing.** In the left column, click the blue project icon at the top (**emuvst**). In the middle,
    under **TARGETS**, click **STELLATE88_Standalone**, then the **Signing & Capabilities** tab.
    - **Automatically manage signing** is ticked.
-   - **Team** says **Paul Ford**. If it says "None", pick it from the menu.
+   - **Team** says your name. If it says "None", pick it from the menu.
    - **Bundle Identifier** is `io.github.ftrain.stellate88`. You can keep it. If Xcode says it is taken, change
      it to something only you would use, like `io.github.ftrain.stellate88app`.
    - Do the same for the target **STELLATE88_AUv3** (the Audio Unit). Its bundle id must start with the
@@ -434,7 +164,7 @@ project, or edit the top of `cmake/ios.cmake`:
 
 ```sh
 cmake -B build-ios -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
-      -DS88_BUNDLE_ID=io.github.ftrain.stellate88 -DS88_DEVELOPMENT_TEAM=4984LAJC8A
+      -DS88_BUNDLE_ID=com.example.stellate88 -DS88_DEVELOPMENT_TEAM=YOURTEAMID
 ```
 
 Leave `S88_DEVELOPMENT_TEAM` empty (`-DS88_DEVELOPMENT_TEAM=`) to pick the team in Xcode instead.
@@ -453,7 +183,7 @@ Or in Xcode: pick an iPhone under **iOS Simulators** in the destination menu and
 
 ### Free versus paid Apple account
 
-| | Free Apple ID | Paid Apple Developer Program ($99 a year), which you have |
+| | Free Apple ID | Paid Apple Developer Program ($99 a year) |
 |---|---|---|
 | Run on your own phone | Yes | Yes |
 | How long the app lasts | **7 days**, then it will not open until you press Run in Xcode again | **1 year** |
@@ -500,7 +230,7 @@ bring one in.
 ### Troubleshooting
 
 **"Signing for 'STELLATE88_Standalone' requires a development team."**
-Pick **Paul Ford** in **Signing & Capabilities > Team** for both targets (app and AUv3). If no team is in the
+Pick your team in **Signing & Capabilities > Team** for both targets (app and AUv3). If no team is in the
 menu, you are not signed in: Xcode > Settings > Accounts.
 
 **"Failed to register bundle identifier" / "The app identifier … cannot be registered to your development team
@@ -531,7 +261,7 @@ Normal the first time with a new iOS version: Xcode copies debugging support fro
 minutes. Unplugging and replugging helps if it hangs.
 
 **"The app has expired" / it will not open after a week.**
-That is the free account's 7-day limit. With the paid account (yours), a development build lasts a year.
+That is the free account's 7-day limit. With a paid account, a development build lasts a year.
 Either way: plug in, press Run again.
 
 **"This device is not registered."**

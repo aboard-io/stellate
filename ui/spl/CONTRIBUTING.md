@@ -139,7 +139,7 @@ Some things are lists of values, not scripts, and are kept as JSON. `npm run spl
 | [ui/backdrops](../backdrops) | A moving picture's settings: `gen`, `speed` and up to eight `knobs` from 0 to 255 | Give it a name of 24 letters at most, an icon and an `about` |
 | [ui/loss](../loss) | One loop machine's controls | The controls belong to the engine. Change words and order only |
 
-After changing a wipe, or a palette in [palettes](libraries/palettes.spl), rebuild the video chip with `sh wasm/build_vse88.sh` and run `node tests/vse88.test.mjs`.
+After changing a wipe, or a palette in [palettes](libraries/palettes.spl), rebuild the video chip with `sh wasm/build_vse88.sh` and run `node tests/vse88.test.mjs`. Both builds need Emscripten. They were not run for this guide.
 
 ## Words and translation
 
