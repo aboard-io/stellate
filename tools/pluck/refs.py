@@ -31,6 +31,12 @@ def load(path):
     return x
 
 
+def library(path):
+    """a note of the installed sampler library: one channel where the two disagree, and no copy kept"""
+    import heard
+    return heard.library_load(path).astype(np.float32)
+
+
 def clean(x, key):
     """a room's rumble taken out (a quiet note's can be as loud as the note, and is found first): a fourth-order high-pass at 28 Hz,
     lower under a lower note"""
@@ -177,6 +183,10 @@ def index(name):
             m = re.match(r'([A-G]#?\d)_(mf|f|ff)_(\d)\.wav$', os.path.basename(f)) or re.match(r'([A-G]#?\d)_\w*?_?(mf|f|ff)_(\d)\.wav$', os.path.basename(f))
             if m and '/Vibrato/' not in f and '/Gliss' not in f and '/Trem' not in f:
                 N.append(dict(file=f, key=key_of(m[1]) + 12, vel=dict(mf=.5, f=.7, ff=.9)[m[2]], take=int(m[3])))
+    if name in ('oud', 'koto'):  # (the sampler library that comes with GarageBand, where it is installed: read where it lies, never copied, model_lab/heard.py)
+        import sys; sys.path.insert(0, os.path.join(ROOT, 'tools/model_lab')); import heard
+        for r in heard.library_index(name):
+            N.append(dict(file=r['lib'], lib=True, key=r['key'], vel=dict(p=.4, f=.88, v3=.3, v5=.63, v7=.9)[r['dyn']], take=r['take']))
     return N
 
 
@@ -184,7 +194,7 @@ def notes(name, most=130, secs=5.0):
     """the set's notes cut and loaded: x from the onset (with 10 ms before), key, vel, string, held (every fifth held out)"""
     out = []
     for r in index(name):
-        x = clean(load(r['file']), min(r.get('key') or 40, r['run'][0] if 'run' in r else 127))
+        x = clean(library(r['file']) if r.get('lib') else load(r['file']), min(r.get('key') or 40, r['run'][0] if 'run' in r else 127))
         if 'run' in r:
             lo, hi = r['run']
             at = cut_run(x, lo, hi)

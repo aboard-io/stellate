@@ -20,7 +20,7 @@ SKIN = dict(
     floortom=dict(at=14, key=60, strokes=[(K + 'snaremic/ltom/*_offcenter_*.flac', r'_vl(\d+)'), (K + 'snaremic/ltom/*_center_*.flac', r'_vl(\d+)')], secs=2),
     sidestick=dict(at=15, glide=0, key=60, strokes=[(K + 'snaremic/snare/*_crossstick_*.flac', r'_vl(\d+)')], secs=1),
     closedhat=dict(low=150, at=16, glide=0, key=60, strokes=[(V + 'hi-hat-cymbal/HiHat_HitC_*.wav', r'_v(\d)_')], secs=1, modes=40),
-    openhat=dict(low=150, leastslow=3, at=17, glide=0, key=60, strokes=[(C + 'hihat.normal.*.aif', r'\.(pp|mf|ff)\.')], secs=2.6, modes=48),
+    openhat=dict(low=150, leastslow=.4, at=17, glide=0, key=60, strokes=[(V + 'hi-hat-cymbal/HiHat_HitO_*.wav', None)], secs=2.6),
     ride=dict(low=60, leastslow=.4, at=18, glide=0, key=60, strokes=[(C + '21ride.stick.normal.*.aif', r'\.(pp|mf|ff)\.'), (C + '21ride.stick.bell.*.aif', r'\.(pp|mf|ff)\.')], secs=2.6),
     crash=dict(low=60, leastslow=.4, at=19, glide=0, key=60, strokes=[(C + '18crash.stick.shoulder.*.aif', r'\.(pp|mf|ff)\.'), (C + '18crash.stick.normal.*.aif', r'\.(pp|mf|ff)\.')], secs=2.6),
     timpani=dict(at=20, key=45, strokes=[(V + 'timpani-2/Timpani*3A_hit_*.wav|' + V + 'timpani-2/**/Timpani3A_hit_*.wav', r'_v(\d)_')], secs=2.6),

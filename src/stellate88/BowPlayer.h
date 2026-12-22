@@ -27,14 +27,15 @@ struct Listener {
     int cycle = 0, slips = 0;
     enum Heard { Nothing, Fast, Fine };
     void begin(double period) { cycle = -int(period); slips = 0; } // (a cycle to begin in)
-    // a sample: the string has just begun to slip, or is sliding; the note's period in samples; whether the hand is free to move
-    Heard hear(bool slipped, bool sliding, double period, bool free) {
+    // a sample: the string has just begun to slip, or is sliding; the note's period in samples; whether the hand is free to move,
+    // the heaviest it may lean and a step towards it (in the call, not kept: a voice's memory begins as zeros)
+    Heard hear(bool slipped, bool sliding, double period, bool free, float most = 4, float more = 1.12f) {
         slips += slipped;
         if (++cycle < 2 * int(period)) return Nothing;
         const bool fast = slips == 0 && !sliding, many = slips > 3 || (slips == 0 && sliding);
         cycle = slips = 0;
         if (fast) { lean = std::max(.1f, lean * .8f); return Fast; }
-        if (free) lean = std::clamp(lean * (many ? 1.12f : lean > 1 ? .985f : 1.004f), .1f, 4.f);
+        if (free) lean = std::clamp(lean * (many ? more : lean > 1 ? .985f : 1.004f), .1f, most);
         return Fine;
     }
 };

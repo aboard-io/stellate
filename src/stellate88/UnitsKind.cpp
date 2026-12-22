@@ -22,7 +22,7 @@ namespace unit {
 namespace {
 
 constexpr int bowedFirst = 9, bowedLast = 12;
-struct KindDecl { Decl d; int type = 0, model = 0; std::vector<int> field; bool own = false, bowed = false; };
+struct KindDecl { Decl d; int type = 0, model = 0; std::vector<int> field; bool own = false, bowed = false; std::vector<int> extra; }; // (extra: which of a wind player's own lanes are inputs too)
 std::deque<std::string>& words() { static std::deque<std::string> w; return w; }
 const char* keep(std::string s) { words().push_back(std::move(s)); return words().back().c_str(); }
 
@@ -59,8 +59,7 @@ struct KindUnit : Unit {
         if (joinedPorts & 1) { c.pos = 0; lanes[LD_BOW_FORCE] = 0; } // (the bow is off the string: something else plays it)
         int i = 2 + nf;
         if (K->type == OP_WIND || K->type == OP_BRASS) {
-            const float t = in[i++]; c.tongue = t > 0 ? t : -1; c.growl = in[i++]; c.flutter = in[i++];
-            if (K->type == OP_BRASS) c.brassMute = in[i++];
+            for (int x : K->extra) { const float v = in[i++]; (x == 0 ? c.tongue : x == 1 ? c.growl : x == 2 ? c.flutter : c.brassMute) = x == 0 && v <= 0 ? -1 : v; }
         }
         if (!K->own) { attack = 1 / (std::max(.0005f, in[i]) * float(sr)); fall = float(1 - s88m::exp(-4.6 / (std::max(.002f, in[i + 1]) * sr))); }
     }
@@ -153,7 +152,11 @@ std::deque<KindDecl>& table() {
                     }
                 }
                 const auto more = [&](const char* n, float hi, float d, const char* tip) { k.d.in.push_back({ n, "", 0, hi, d, Rate::Control, Curve::Lin, tip }); };
-                if (type == OP_WIND || type == OP_BRASS) { more("tongue", 1, 0, "The tongue on the start (0: as the model has it)"); more("growl", 1, 0, "A voice under the breath"); more("flutter", 1, 0, "The tongue fluttering"); if (type == OP_BRASS) more("mute", 1, 0, "A mute in the bell"); }
+                if (type == OP_WIND || type == OP_BRASS) { // (what the card has under the same name is not said twice)
+                    static const char* const names[4] = { "tongue", "growl", "flutter", "mute" };
+                    static const char* const tips[4] = { "The tongue on the start (0: as the model has it)", "A voice under the breath", "The tongue fluttering", "A mute in the bell" };
+                    for (int x = 0; x < (type == OP_BRASS ? 4 : 3); ++x) if (k.d.findIn(names[x]) < 0) { k.extra.push_back(x); more(names[x], 1, 0, tips[x]); }
+                }
                 if (!k.own) { k.d.in.push_back({ "attack", "s", .0005f, 10, .003f, Rate::Control, Curve::Log, "" }); k.d.in.push_back({ "release", "s", .002f, 20, .2f, Rate::Control, Curve::Log, "" }); }
                 k.d.out = { { "sound" }, { "other", "The other side, for a model that is stereo by itself" } };
                 if (k.bowed) k.d.port = { { "contact", Domain::Mech, Role::Line, "The string where the bow sits; joined, the bow is lifted" }, { "bridge", Domain::Mech, Role::Line, "The string's end: a body, a mute, other strings; the bow plays on" } };

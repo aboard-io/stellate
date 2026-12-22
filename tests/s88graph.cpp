@@ -16,6 +16,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <new>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -122,6 +123,8 @@ void units() {
     check(silent == 0, "and each one sounds" + quiet);
     int off = 0; for (const auto* d : list) for (const auto& i : d->in) for (float t : { 0.f, .3f, 1.f }) if (std::fabs(unit::toNorm(i, unit::fromNorm(i, t)) - t) > 1e-3f) ++off;
     check(off == 0, "every input's value goes to 0..1 and back");
+    std::string twice; for (const auto* d : list) { std::set<std::string> seen; for (const auto& i : d->in) if (!seen.insert(i.name).second) twice += std::string(" ") + d->name + "." + i.name; }
+    check(twice.empty(), "and no unit has two inputs of one name" + twice);
     double worst = 0; for (int i = 0; i < 470; ++i) worst = std::max(worst, std::fabs(unit::tanPi(i * .001) / std::max(1e-9, std::tan(3.14159265358979 * i * .001)) - 1) * (i > 0));
     check(worst < 1e-9, "tanPi is the tangent (" + num(worst) + ")");
 }
@@ -137,6 +140,7 @@ void books() {
         { "the same by a spring", R"({"slots":[{"unit":"hammer"},{"unit":"string"},{"unit":"body"}],"joints":[["hammer.head","string.contact"],["string.bridge","body.mount","spring",{"stiff":0.5,"loss":0.2}]]})" },
         { "a tube turned onto a string", R"({"slots":[{"unit":"reed"},{"unit":"tube"},{"unit":"string"}],"joints":[["reed.mouth","tube.mouth"],["tube.mouth","string.contact","turn",{"ratio":0.4}]]})" },
         { "a reed and a bow on one string", R"({"slots":[{"unit":"bow"},{"unit":"reed"},{"unit":"string"}],"joints":[["bow.hair","string.contact"],["reed.mouth","string.contact","turn"]]})" },
+        { "a jet across a tube on a body", R"({"slots":[{"unit":"jet"},{"unit":"tube"},{"unit":"body"}],"joints":[["jet.mouth","tube.edge"],["tube.edge","body.strike"]]})" },
         { "two folds in a tube on a body", R"({"slots":[{"name":"l","unit":"fold"},{"name":"r","unit":"fold","set":{"tune":3.5}},{"unit":"tube"},{"unit":"body"}],"joints":[["l.mouth","tube.mouth"],["r.mouth","tube.mouth"],["tube.mouth","body.strike"]]})" },
         { "a bow on the door stop", R"({"slots":[{"unit":"bow"},{"unit":"doorstop"}],"joints":[["bow.hair","doorstop.end"]]})" },
     };
@@ -192,6 +196,21 @@ void sharedPlayer() {
         auto end = p.run(3, [](double) {});
         check(finite(one) && finite(three) && finite(end) && rms(one, .5, 1) > 1e-4 && rms(three, .5, 1) > 1e-4 && peakOf(three) < 32, std::string(u) + " plays one string at " + num(rms(one, .5, 1)) + " and three at " + num(rms(three, .5, 1)));
     }
+}
+// the plainest pairs, as anyone would first join them: loud enough, soon enough, and at the note
+void players() {
+    std::printf("-- a player and one thing to play\n");
+    struct Pair { const char *what, *json; double by, cents; };
+    for (const Pair& q : { Pair{ "a jet across a tube", R"({"slots":[{"unit":"jet"},{"unit":"tube"}],"joints":[["jet.mouth","tube.edge"]]})", .5, 20 },
+                           Pair{ "a reed on a tube", R"({"slots":[{"unit":"reed"},{"unit":"tube"}],"joints":[["reed.mouth","tube.mouth"]]})", .5, 40 },
+                           Pair{ "a bow on a bell", R"({"slots":[{"unit":"bow"},{"unit":"body","set":{"shape":5,"material":1,"decay":6}}],"joints":[["bow.hair","body.strike"]]})", 1, 20 },
+                           Pair{ "a bow on a string", R"({"slots":[{"unit":"bow"},{"unit":"string"}],"joints":[["bow.hair","string.contact"]]})", .3, 20 } })
+        for (double hz : { 110., 220., 440. }) {
+            Player p(q.json); if (!p.ok) { check(false, std::string(q.what) + ": " + p.why); break; }
+            p.note(0, hz, .8f); const auto a = p.run(1.6);
+            const double r = rms(a, q.by, q.by + .1), c = cents(pitch(a, 1.1, 1.6, hz), hz);
+            check(finite(a) && r > .04 && std::fabs(c) < q.cents, std::string(q.what) + " at " + num(hz) + ": " + num(r) + " after " + num(q.by) + " s, " + num(c) + " cents");
+        }
 }
 // the song's own time, as a cable and in a slot
 void songTime() {
@@ -370,7 +389,7 @@ void times() {
 
 int main(int argc, char** argv) {
     const std::string only = argc > 1 ? argv[1] : "";
-    const struct { const char* name; void (*fn)(); } list[] = { { "units", units }, { "books", books }, { "passive", passive }, { "shared", sharedPlayer }, { "song", songTime }, { "cello", reedOnCello }, { "bridge", bridges }, { "strings", openStrings }, { "drum", growingDrum }, { "slur", slurs }, { "change", changing }, { "cube", cube }, { "nest", nested } };
+    const struct { const char* name; void (*fn)(); } list[] = { { "units", units }, { "books", books }, { "passive", passive }, { "shared", sharedPlayer }, { "players", players }, { "song", songTime }, { "cello", reedOnCello }, { "bridge", bridges }, { "strings", openStrings }, { "drum", growingDrum }, { "slur", slurs }, { "change", changing }, { "cube", cube }, { "nest", nested } };
     if (only == "--play" && argc > 2) { // a patch's level and pitch at a few keys, tenth by tenth: a bench for making one
         for (double hz : { 110.0, 220.0, 440.0 }) { Player p(argv[2]); if (!p.ok) { std::printf("%s\n", p.why.c_str()); return 1; } p.note(0, hz, .8f); auto a = p.run(1); std::printf("%g Hz:", hz); for (int i = 0; i < 10; ++i) std::printf(" %.3g", rms(a, i * .1, i * .1 + .1)); std::printf("  pitch %.1f\n", pitch(a, .5, 1, hz)); }
         return 0;
