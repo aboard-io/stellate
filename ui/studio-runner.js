@@ -1070,7 +1070,7 @@ async function mountRoom(container, roomInfo, host) {
   const key = id + '|' + path + (edited ? '|' + edited : '');
 
   // Guard against remounting the exact same studio on unrelated host renders
-  if (runtime.activeKey === key && container.querySelector('.sr-wrap, .mf-wrap')) {
+  if (runtime.activeKey === key && container.querySelector('.sr-wrap, .lr, .lp')) {
     return;
   }
   stopAll();

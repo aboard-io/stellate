@@ -53,3 +53,9 @@
 .lv-block { min-height: 52px; padding: 0 16px; border: var(--b2); border-left: 8px solid var(--lv); background: var(--surf); color: var(--ink); font: 600 14px var(--sans); cursor: pointer; }
 .lv-block:hover:enabled { background: var(--rec); }
 @media (max-width: 640px) { .lv-chords { grid-template-columns: repeat(4, minmax(0, 1fr)); } .lr-goal { font-size: 20px; } }
+
+/* a picture script, playing (ui/picture-page.js) */
+.pic { display: grid; gap: 12px; padding: 14px 16px; background: var(--surf); }
+.pic-screen { display: block; width: 100%; max-width: min(960px, 99vh); aspect-ratio: 16 / 10; image-rendering: pixelated; background: #000; }
+.pic-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; max-width: min(960px, 99vh); }
+.pic-at { flex: 1 1 200px; min-height: var(--btn-h); accent-color: var(--blue); }

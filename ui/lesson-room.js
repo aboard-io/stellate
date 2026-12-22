@@ -11,7 +11,7 @@
 'use strict';
 const h = (/** @type {string} */ what, /** @type {any} */ attrs, /** @type {any[]} */ ...kids) => root.S88Kit.h(what, attrs, ...kids);
 const kit = () => root.S88LabKit;
-/** @type {Record<string, (c: any) => { el: HTMLElement, paint: () => void, play?: string, playing?: () => boolean, close?: () => void }>} */ const views = {};
+/** @type {Record<string, (c: any) => { el: HTMLElement, paint: () => void, play?: string | (() => void), playing?: () => boolean, close?: () => void }>} */ const views = {};
 /** @type {any} */ let now = null;
 const sentence = (/** @type {any} */ s) => { const t = String(s || ''); return t && t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase() : t; };
 
@@ -65,7 +65,7 @@ function build(n, what, host, say) {
   // the actions, the main one last
   const back = k.button('Back', () => ex('room.back')), show = k.button('Show me', () => ex('room.show'), { title: 'Watch and listen while this step is done once' });
   const view = n.view = make(c), sounding = () => !!(view.playing ? view.playing() : A.playing());
-  const play = k.button('Play', () => ex(view.play || 'room.play'), { icon: 'play' }), next = k.button('Skip', () => ex(U.room.finished ? 'room.step' : 'room.next', U.room.finished ? { k: 0 } : {}), { main: true });
+  const play = k.button('Play', () => (typeof view.play === 'function' ? view.play() : ex(view.play || 'room.play')), { icon: 'play' }), next = k.button('Skip', () => ex(U.room.finished ? 'room.step' : 'room.next', U.room.finished ? { k: 0 } : {}), { main: true });
   const foot = h('footer.lr-foot', null, back, h('span.lr-gap', null), show, play, next);
   const body = h('div.lr-body.lr-' + spec.surface, null, view.el);
   say.textContent = M.libraryLoaded ? '' : 'The samples are still loading';

@@ -529,6 +529,7 @@ function stopAll() {
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   if (root.S88Eurorack && root.S88Eurorack.stopAll) root.S88Eurorack.stopAll();
   if (root.S88LessonRoom) root.S88LessonRoom.close();
+  if (root.S88PicturePage) root.S88PicturePage.close();
   if (root.S88SysPreviews && root.S88SysPreviews.stopAudition) root.S88SysPreviews.stopAudition();
 }
 
@@ -662,8 +663,7 @@ function renderWorkspace(container, host) {
   } else if (ws.type === 'workspace_tutorial') {
     mountTutorial(stage, ws, host);
   } else if (ws.type === 'workspace_picture') {
-    if (root.S88MachineFrame) root.S88MachineFrame.mount(stage, { kind: 'picture', id: ws.id, title: ws.title, about: 'The script draws it. Edit the script to change it.' },
-      { source: () => host.openInSystem('spl/pictures/' + ws.id + '.spl', ws.title, 'pictures', ws.id) });
+    root.S88PicturePage.mount(stage, { id: ws.id, title: ws.title, source: ws.source });
   } else if (ws.type === 'workspace_ear') {
     mountEarTrainer(stage, host);
   } else if (ws.type === 'workspace_doc' && root.S88DocPage) {
