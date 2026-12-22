@@ -1,0 +1,88 @@
+/* The effect units and their pictures (ui/kit/fx-pictures.js, p_fx_unit in ui-prim.spl). Over raw.css's .p-fx-* */
+:root { --fx-delay-ink: #111; --fx-mod-ink: #111; --fx-pitch: var(--magenta); --fx-pitch-bg: #FCE9F3; }
+html[data-theme="obsidian"] { --fx-pitch-bg: #2C1521; }
+.p-fx-unit.fx-fam-pitch { --u-accent: var(--fx-pitch); --u-bg: var(--fx-pitch-bg); --u-hdr-bg: var(--fx-pitch); --u-hdr-ink: #fff; }
+html[data-theme="obsidian"] .p-fx-unit.fx-fam-util { --u-accent: var(--ink); }
+
+/* the name, large enough to read, on the family's colour */
+.p-fx-unit { overflow: visible; }
+.p-fx-hdr { padding: 3px; gap: 3px; min-height: 32px; font-size: 12px; letter-spacing: 0; }
+.p-fx-hdr-l { gap: 3px; }
+.p-fx-icon { width: 22px; justify-content: center; --accent: currentColor; }
+.p-fx-hdr .p-menu { min-height: 26px; padding: 2px 6px; font-size: 12px; background: transparent; color: inherit; border-color: transparent; }
+.p-fx-hdr .p-menu:hover, .p-fx-hdr .p-menu[aria-expanded="true"] { background: var(--surf); color: var(--ink); border-color: var(--ink); }
+.p-fx-hdr .p-menu:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.p-fx-hdr .p-btn, .p-fx-hdr .p-btn.p-fx-led-btn { min-width: 26px; width: auto; min-height: 26px; height: auto; font-size: 11px; }
+.p-fx-hdr .p-btn.p-fx-led-btn { width: 26px; display: grid; place-items: center; }
+.p-fx-led { width: 10px; height: 10px; }
+.p-fx-unit.is-bypass { opacity: 1; }
+.p-fx-unit.is-bypass .p-fx-hdr { color: var(--ink); }
+.p-fx-unit.is-bypass .p-fx-svg, .p-fx-unit.is-bypass .p-fx-deck { opacity: .5; }
+.p-fx-unit.is-off .p-fx-body { display: none; }
+.p-fx-unit.is-off .p-fx-hdr { border-bottom: 0; color: var(--ink); }
+.p-fx-unit.is-off.is-send { align-self: flex-start; }
+
+/* what it does, in a word; and a choice of its own */
+.p-fx-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; }
+.p-fx-word { font: 400 12px var(--sans); color: var(--ink); }
+.p-fx-line .p-btn { min-height: 24px; min-width: 24px; padding: 1px 6px; font-size: 11px; }
+
+/* the picture */
+.p-fx-screen, .p-fx-unit.is-insert .p-fx-screen, .p-fx-unit.is-bus .p-fx-screen { height: calc(var(--fx-vis-h) + 28px); overflow: visible; }
+.p-fx-svg { overflow: hidden; }
+.p-fx-svg:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.p-fx-svg text { font: 400 10px var(--sans); fill: var(--mut); }
+.p-fx-svg path, .fx-small path { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.fx-grid { stroke: var(--screen-grid); stroke-width: 1; }
+.fx-axis { stroke: var(--line); stroke-width: 1; }
+.p-fx-svg .fx-was, .fx-small .fx-was { stroke: var(--ink); stroke-width: 1; opacity: .65; }  /* before: thin, in ink */
+.fx-line { stroke: var(--u-accent); stroke-width: 2; }     /* after: the effect's colour */
+.fx-thin { stroke: var(--u-accent); stroke-width: 1; }
+.fx-stem { stroke: var(--u-accent); stroke-width: 3; }
+.p-fx-svg .fx-fill, .fx-small .fx-fill { fill: color-mix(in srgb, var(--u-accent) 32%, transparent); stroke: none; }
+.p-fx-svg .fx-edge { stroke: var(--u-accent); stroke-width: 1.5; }
+.p-fx-svg .fx-mark { stroke: var(--ink); stroke-width: 1; }
+.p-fx-svg.is-live .fx-art .fx-line, .p-fx-svg.is-live .fx-art .fx-thin { opacity: .3; }
+.p-fx-svg .fx-handle { fill: transparent; stroke: var(--ink); stroke-width: 2; }
+.p-fx-svg:hover .fx-handle, .p-fx-svg:focus-visible .fx-handle, .p-fx-svg[data-fx-dragging] .fx-handle { fill: var(--amber); }
+/* the two values the picture turns: while it is pointed at, or turned */
+.p-fx-readout { display: none; top: auto; bottom: 100%; right: -1px; left: auto; max-width: calc(100% + 2px); padding: 3px 6px; font: 400 11px var(--sans); white-space: normal; z-index: 5; }
+.p-fx-svg:hover + .p-fx-readout, .p-fx-svg:focus-visible + .p-fx-readout, .p-fx-svg[data-fx-dragging] + .p-fx-readout { display: block; }
+.p-fx-unit .p-slider, .raw-fx-params .p-slider { min-height: 24px; }
+
+/* in a menu */
+.raw-menu-item.is-effect .raw-menu-ico { color: var(--u-accent); --accent: currentColor; }
+.raw-menu-item.is-effect:is(.active, :hover, :focus-visible, .open) .raw-menu-ico { color: inherit; }
+.raw-menu-item .fx-menu-art { flex: none; display: block; width: 60px; height: 22px; background: var(--screen-bg); }
+.fx-small { display: block; } .fx-small .fx-grid { display: none; }
+
+@media (pointer: coarse) {
+  .p-fx-hdr .p-menu, .p-fx-hdr .p-btn, .p-fx-hdr .p-btn.p-fx-led-btn, .p-fx-line .p-btn { min-height: 44px; min-width: 44px; }
+  .p-fx-unit .p-slider, .raw-fx-params .p-slider { min-height: 44px; }
+}
+
+/* the rows the units stand in */
+.p-fx-unit.is-insert { flex: 0 0 236px; width: 236px; min-width: 0; }
+.raw-mix-strip { height: auto; }
+.timeline.is-row-zoomed:has(> .lane-row.is-zoomed:is(.raw-fx-row, .raw-buses-row, .raw-final-row, .mode-sound)) { width: 100%; min-width: 0; max-width: 100%; }
+.lane-row.is-zoomed:is(.raw-fx-row, .raw-buses-row, .raw-final-row, .mode-sound) { min-width: 0; max-width: 100%; }
+.lane-row.is-zoomed > :is(.raw-inline-body, .raw-inline-row), .lane-row.is-zoomed .raw-inline-sndmix { flex: 1 1 0; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.lane-row.is-zoomed .raw-bus-card { flex: 1 1 280px; min-width: 0; box-sizing: border-box; }
+.lane-row.is-zoomed :is(.raw-inline-sound, .raw-inline-mix, .raw-final-desk) { flex-wrap: wrap; overflow: visible; align-items: flex-start; gap: 12px; }
+.lane-row.is-zoomed :is(.raw-inline-sound, .raw-inline-mix) > * { max-width: 100%; }
+.lane-row.is-zoomed .raw-ins-rack { flex-wrap: wrap; max-width: 100%; align-items: flex-start; }
+.lane-row.is-zoomed .raw-ins-rack > .p-menu { min-height: 44px; align-self: flex-start; }
+.lane-row.is-zoomed :is(.raw-inline-sound, .raw-inline-mix) > *:not(:last-child) { border-right: 0; }
+.lane-row.is-zoomed .raw-sndmix-tag { writing-mode: horizontal-tb; transform: none; }
+.lane-row.is-zoomed.raw-final-row .raw-final-body > * { flex: none; }
+.raw-final-row .raw-scope-bay .raw-scope-final { height: auto; }
+@media (max-width: 640px) { /* (on a phone the row's head stands over it, so the effects have the whole width) */
+  .lane-row.is-zoomed:is(.raw-fx-row, .raw-buses-row, .raw-final-row, .mode-sound) { flex-direction: column; }
+  .lane-row.is-zoomed:is(.raw-fx-row, .raw-buses-row, .raw-final-row, .mode-sound) > .lane-head { position: static; width: 100%; min-width: 0; max-width: 100%; flex: none; border-right: 0; }
+  .lane-row.is-zoomed:is(.raw-fx-row, .raw-buses-row, .raw-final-row, .mode-sound) > .lane-head .lane-head-card { width: 100%; max-width: 100%; min-height: 0; height: auto; border-right: 0; border-bottom: var(--b2); flex: 1 1 100%; box-sizing: border-box; }
+  .lane-row.is-zoomed :is(.raw-inline-sound, .raw-inline-mix) > *:not(:last-child) { border-right: 0; padding-right: 0; }
+  .lane-row.is-zoomed:is(.raw-fx-row, .raw-buses-row, .raw-final-row, .mode-sound) > .raw-inline-body { flex: none; width: 100%; }
+  .lane-row.is-zoomed .raw-mix-strip { flex: 1 1 140px; max-width: calc(50% - 6px); }
+  .lane-row.is-zoomed .raw-final-master-rack > * { flex: 1 1 100%; max-width: 100%; }
+  .lane-row.is-zoomed .p-fx-unit.is-insert, .lane-row.is-zoomed .raw-ins-rack { flex: 1 1 100%; width: 100%; max-width: none; }
+}
