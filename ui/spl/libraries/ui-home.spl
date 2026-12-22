@@ -26,6 +26,7 @@ use "ui-modals-c"
 use "ui-modals-hub"
 use "ui-modals-d"
 use "ui-modals-e"
+use "ui-compose"
 
 def render_home(song_d, st, ctx)
   let drawer = st.raw_drawer ?? ""

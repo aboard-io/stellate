@@ -886,6 +886,7 @@
   "theory": "theory.spl",
   "transform-lanes": "transform-lanes.spl",
   "ui-browser": "ui-browser.spl",
+  "ui-compose": "ui-compose.spl",
   "ui-desk-final": "ui-desk-final.spl",
   "ui-desk-strips": "ui-desk-strips.spl",
   "ui-desk": "ui-desk.spl",

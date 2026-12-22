@@ -518,7 +518,7 @@ const WB_UI_LIBS = [
   'ui-desk-strips', 'ui-desk-final', 'ui-desk',
   'ui-editor-grid', 'ui-editor-docks', 'ui-editor',
   'ui-browser',
-  'ui-modals-a', 'ui-modals-b', 'ui-modals-c', 'ui-modals-hub', 'ui-modals-d', 'ui-modals-e',
+  'ui-dialogs', 'ui-dialogs-b', 'ui-modals-b', 'ui-modals-c', 'ui-modals-hub', 'ui-modals-d', 'ui-modals-e', 'ui-compose',
   'ui-home',
 ];
 const WB_MUSIC_LIBS = [
@@ -4013,14 +4013,14 @@ async function buildGuideCandidates() {
       const fSec = await SPL.featuredSectionIndex(built.sections, built.scenes);
       const startBar = await SPL.sectionStartBar(built.sections, fSec);
       const pr = built.progs && built.progs[0];
-      const chText = pr && pr.chords ? pr.chords.slice(0, 4).map(c => H.name(c, built)).join(' · ') : '';
-      const palTag = item.palette === 'reharm' ? 'Modeled'
-        : (item.palette === 'fusion' && item.kinGenre ? ('+' + item.kinGenre)
-        : (item.palette === 'experimental' ? 'Wavecube XY' : 'Original'));
+      const chText = pr && pr.chords ? pr.chords.slice(0, 4).map(c => window.S88MotifBuilder.roman(H.name(c, built))).join(' ') : '';
+      const palTag = item.palette === 'reharm' ? 'other chords'
+        : (item.palette === 'fusion' && item.kinGenre ? (item.kinGenre + ' drums')
+        : (item.palette === 'experimental' ? 'wavecube sounds' : ''));
       const preview = await buildSongPreviewData(built, fSec, null, true);
       cands.push({
         label: `${keyName} ${built.scale || 'MAJOR'} · ${built.bpm} BPM`,
-        sub: (chText ? chText + ' · ' : '') + palTag,
+        sub: [chText, palTag].filter(Boolean).join(', '),
         badge: item.badge, song: built, secIdx: fSec, startBar, preview,
       });
     } else if (item.kind === 'modeled_kit' && base && baseTrackIdx >= 0) {
@@ -4201,7 +4201,8 @@ async function resolveProRoleTracks(s) {
 function extractGenreBar1Motif(genreSong, trackIdx, isDrums) {
   if (!genreSong || trackIdx < 0 || !genreSong.tracks[trackIdx]) return [];
   const tr = genreSong.tracks[trackIdx];
-  const pat = (tr.patterns || []).find(p => p && p.notes && p.notes.length);
+  const full = p => new Set(((p && p.notes) || []).filter(n => n.s < 16).map(n => n.n)).size; // (an intro may leave the bass drum out)
+  const pat = (tr.patterns || []).filter(p => p && p.notes && p.notes.length).sort((a, b) => full(b) - full(a))[0];
   if (!pat) return [];
   const out = [];
   const seen = new Set();
@@ -4232,7 +4233,7 @@ async function initProGenre(genreName, preserveMotifs = false) {
   const seqs = B.genreSequences ? (B.genreSequences(genreName, built) || []) : [];
   const nativeChords = (built.progs && built.progs[0] && built.progs[0].chords) || [];
   const nativeText = H && H.toText ? H.toText(nativeChords) : '';
-  const opts = [{ name: genreName + ' Native', text: nativeText, chords: clone(nativeChords) }];
+  const opts = [{ name: 'As the genre has it', text: nativeText, chords: clone(nativeChords) }];
   for (const sq of seqs) {
     if (sq && sq.chords && sq.chords.length && sq.text !== nativeText) {
       opts.push({ name: sq.name || 'Progression', text: sq.text || '', chords: clone(sq.chords) });
@@ -5747,22 +5748,16 @@ function buildHostContext(s) {
   if (ui.guide && bandState.ready && M.band) {
     const allG = M.band.genres();
     ctx.genre_count = allG.length;
-    ctx.genre_options = buildGenrePickerOptions(allG, ui.guide.search);
-    ctx.guide_cands = (guideRuntime ? guideRuntime.cands : []).map(c => ({
-      label: c.label, sub: c.sub || '', badge: c.badge || '', preview: c.preview,
-    }));
+    ctx.guide_cands = (guideRuntime ? guideRuntime.cands : []).map(c => ({ label: c.label, sub: c.sub || '', badge: c.badge || '' }));
   }
 
   if (ui.pro && proRuntime) {
     if (bandState.ready && M.band) {
       const allG = M.band.genres();
       ctx.genre_count = allG.length;
-      ctx.genre_options = buildGenrePickerOptions(allG, ui.pro.search);
     }
-    ctx.pro_prog_options = (proRuntime.progOptions || []).map(o => ({
-      label: o.name + (o.text ? ' — ' + o.text : ''),
-    }));
     const gs = proRuntime.genreSong || s;
+    ctx.pro_prog_options = (proRuntime.progOptions || []).map(o => ({ name: o.name, chords: window.S88MotifBuilder.chordWords(o.chords, gs) }));
     const pr0 = gs.progs && gs.progs[0];
     const chs = (pr0 && pr0.chords) || [];
     const barLabels = [];
@@ -7883,6 +7878,8 @@ async function dispatchAction(act, ev, el) {
     if (wbRuntime.macroSteps.length > 60) wbRuntime.macroSteps.shift();
   }
   if (window.S88SplHome && window.S88SplHome.watch) window.S88SplHome.watch(act); // (the walk: tests/browser/studio-walk.mjs)
+  const composing = ui.guide || ui.pro; // (something was chosen there: closing keeps it)
+  if (composing && /^(guide|pro)_(pick|random|new_seed|seed|more|select|jump|next|set|toggle_(note|role)|starter|clear|open)/.test(act.do || '')) composing.touched = true;
   const s = song();
   switch (act.do) {
     case 'toggle_arr_notation': {
@@ -12766,7 +12763,7 @@ async function dispatchAction(act, ev, el) {
     case 'cof_clear': setProgChords(act.prog_idx, [], 'CLEAR CHORDS'); return;
 
     // Step-by-Step Composer
-    case 'guide_close': closeGuide(!!act.keep); return;
+    case 'guide_close': closeGuide(!!act.keep && !!(ui.guide && ui.guide.touched)); return; // (opened and closed again: your song is as it was)
     case 'guide_toggle_play': {
       if (isPlaying()) { stopPlayback(); scheduleRender(); }
       else if (ui.guide && guideRuntime) {
@@ -12861,7 +12858,7 @@ async function dispatchAction(act, ev, el) {
     }
 
     // Pro Note-by-Note Motif Composer
-    case 'pro_close': closePro(!!act.keep); return;
+    case 'pro_close': closePro(!!act.keep && !!(ui.pro && ui.pro.touched)); return;
     case 'pro_toggle_play': {
       if (isPlaying()) { stopPlayback(); scheduleRender(); }
       else { playFromBar(0); scheduleRender(); }
@@ -13590,6 +13587,10 @@ async function resumeProFromCof() {
     proRuntime.genreSong.scale = M.song.scale || 'MAJOR';
     proRuntime.genreSong.progs[0].chords = clone(M.song.progs[0].chords);
     if (M.song.prog) proRuntime.genreSong.prog = clone(M.song.prog);
+    const text = H.toText(M.song.progs[0].chords), opts = proRuntime.progOptions;
+    let at = opts.findIndex(o => o.text === text);
+    if (at < 0) at = opts.push({ name: 'Yours', text, chords: clone(M.song.progs[0].chords) }) - 1;
+    ui.pro.prog_pick = at;
   }
   await syncProLiveSong();
 }
@@ -21986,7 +21987,7 @@ function hydrateProMotifBuilder() {
       scaleSteps,
       chordRoot: c0Info.root,
       chordTones: c0Info.tones,
-      chordLabels: barLabels,
+      chords: MB.chordWords(barLabels.map((_, b) => chs[b % Math.max(1, chs.length)]).filter(Boolean), gs, true),
       noteDur: ui.pro.note_dur || 2,
       scaleOnly: ui.pro.scale_only !== false,
       onSetDur: dur => dispatchAction({ do: 'pro_set_dur', dur }, null, null),
@@ -22027,21 +22028,18 @@ function hydrateProMotifBuilder() {
       motifs: proRuntime.motifs || { bass: [], lead: [], drums: [] },
       sections: proRuntime.sections || [],
       onPlay: () => dispatchAction({ do: 'pro_toggle_play' }, null, null),
-      onOpenTransforms: () => dispatchAction({ do: 'pro_finish_transforms' }, null, null),
-      onOpenArrange: () => dispatchAction({ do: 'pro_close', keep: true }, null, null),
     });
   }
 }
 
 function hydrateGuidePreviews() {
   if (!ui.guide || ui.guide.suspended || !guideRuntime || !window.S88MotifBuilder) return;
-  const MB = window.S88MotifBuilder;
+  const step = Math.round(ui.guide.step || 0);
   document.querySelectorAll('.raw-cand-preview[data-cand-idx]').forEach(el => {
-    const idx = Number(el.getAttribute('data-cand-idx'));
-    const cand = guideRuntime.cands && guideRuntime.cands[idx];
-    if (!cand) return;
-    const isDrum = Number(ui.guide.step) === 2;
-    el.innerHTML = MB.renderMiniPreviewSvg(cand.preview || [], { width: 200, height: 48, isDrum, role: isDrum ? 'drums' : (Number(ui.guide.step) === 3 ? 'bass' : (Number(ui.guide.step) === 4 ? 'keys' : 'lead')) });
+    const cand = guideRuntime.cands && guideRuntime.cands[Number(el.getAttribute('data-cand-idx'))];
+    if (!cand || (el._cand === cand && el._prev === cand.preview)) return;
+    el._cand = cand; el._prev = cand.preview;
+    el.innerHTML = window.S88MotifBuilder.renderCandidateSvg(cand, step);
   });
 }
 

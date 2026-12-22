@@ -48,6 +48,7 @@ const LIB_NAMES = [
   'ui-modals-hub',
   'ui-modals-d',
   'ui-modals-e',
+  'ui-compose',
   'ui-home',
 ];
 

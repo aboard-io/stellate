@@ -1885,6 +1885,20 @@
         "render_raw_repl"
       ]
     },
+    "ui-compose": {
+      "uses": [
+        "ui-prim",
+        "ui-kit"
+      ],
+      "exports": [
+        "cw_cands",
+        "cw_chords",
+        "cw_key_octave",
+        "cw_window",
+        "render_raw_guide",
+        "render_raw_pro"
+      ]
+    },
     "ui-desk": {
       "uses": [
         "ui-prim"
@@ -2017,7 +2031,8 @@
         "ui-modals-c",
         "ui-modals-hub",
         "ui-modals-d",
-        "ui-modals-e"
+        "ui-modals-e",
+        "ui-compose"
       ],
       "exports": [
         "render_home"
@@ -2085,7 +2100,6 @@
       ],
       "exports": [
         "render_raw_patchbay",
-        "render_raw_pro",
         "render_raw_tf"
       ]
     },
@@ -2094,7 +2108,6 @@
         "ui-prim"
       ],
       "exports": [
-        "render_raw_guide",
         "render_raw_keyboard",
         "render_raw_meter_modal",
         "render_raw_vcheck"

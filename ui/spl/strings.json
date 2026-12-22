@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4106,
+ "count": 4099,
  "strings": [
   {
    "id": "001698d357",
@@ -185,6 +185,13 @@
    "text": "Copy this variant to a new one",
    "at": [
     "libraries/ui-editor-docks:75 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "01f77b7e05",
+   "text": "Half time",
+   "at": [
+    "libraries/step-compose:383 map:label"
    ]
   },
   {
@@ -582,7 +589,7 @@
    "id": "050ca2d2ad",
    "text": "Scrollable Eurorack Studio (DRUM-88, POLY-SUB 88, MONO-32, ACID BOX, BOOM BOX)",
    "at": [
-    "libraries/ui-home:45 p_btn(tip)"
+    "libraries/ui-home:46 p_btn(tip)"
    ]
   },
   {
@@ -815,7 +822,7 @@
    "id": "077a3b5930",
    "text": "Bar ",
    "at": [
-    "libraries/ui-modals-d:187 map:title"
+    "libraries/ui-modals-d:121 map:title"
    ]
   },
   {
@@ -1304,6 +1311,13 @@
    "max": 40
   },
   {
+   "id": "0bec14f205",
+   "text": "Rising",
+   "at": [
+    "libraries/step-compose:470 map:label"
+   ]
+  },
+  {
    "id": "0bf56079a9",
    "text": "Raise Drive slowly. Listen for new harmonics each time the wave folds back.",
    "at": [
@@ -1470,7 +1484,7 @@
    "id": "0d32fdce0c",
    "text": "Studios, Songs, Genres, Learn, Tutorials, Racks, Samples & Manual",
    "at": [
-    "libraries/ui-home:44 p_btn(tip)"
+    "libraries/ui-home:45 p_btn(tip)"
    ]
   },
   {
@@ -1594,13 +1608,6 @@
     "loss/tape:10 map:tip"
    ],
    "max": 80
-  },
-  {
-   "id": "0e4b9ea6e0",
-   "text": "Rising Peak Lift",
-   "at": [
-    "libraries/step-compose:474 map:label"
-   ]
   },
   {
    "id": "0e54fd6793",
@@ -1804,13 +1811,6 @@
    ]
   },
   {
-   "id": "0f27d73259",
-   "text": "Native ",
-   "at": [
-    "libraries/step-compose:351 map:label"
-   ]
-  },
-  {
    "id": "0f3bb53864",
    "text": "Add automation lane for any parameter",
    "at": [
@@ -1990,7 +1990,7 @@
    "id": "1096864492",
    "text": "Stellate 88 Component Library",
    "at": [
-    "libraries/ui-home:38 map:title"
+    "libraries/ui-home:39 map:title"
    ]
   },
   {
@@ -2431,7 +2431,7 @@
    "id": "144247b017",
    "text": "Remove lane",
    "at": [
-    "libraries/ui-modals-d:207 p_btn(tip)",
+    "libraries/ui-modals-d:141 p_btn(tip)",
     "libraries/ui-tl-head:211 p_btn(tip)"
    ]
   },
@@ -2677,7 +2677,7 @@
    "id": "1680e3e257",
    "text": "Remove ",
    "at": [
-    "libraries/ui-modals-d:174 map:title"
+    "libraries/ui-modals-d:108 map:title"
    ]
   },
   {
@@ -2687,6 +2687,13 @@
     "loss/disc:44 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "16a6f8ec85",
+   "text": "Keep this song and open its melody in the transform lanes",
+   "at": [
+    "libraries/ui-compose:138 p_btn(tip)"
+   ]
   },
   {
    "id": "16b37d63e2",
@@ -2857,13 +2864,6 @@
    "text": "COMMIT",
    "at": [
     "studios/life-sequencer:19 pad_rect(label)"
-   ]
-  },
-  {
-   "id": "17f207a423",
-   "text": "Experimental XY Morph",
-   "at": [
-    "libraries/step-compose:447 map:label"
    ]
   },
   {
@@ -3456,13 +3456,6 @@
    ]
   },
   {
-   "id": "1d83395783",
-   "text": "Anchored Pedal",
-   "at": [
-    "libraries/step-compose:413 map:label"
-   ]
-  },
-  {
    "id": "1d88caff85",
    "text": "to STAGE 16.",
    "at": [
@@ -3567,7 +3560,7 @@
    "id": "1e5b3fc474",
    "text": "Decrease numerator",
    "at": [
-    "libraries/ui-modals-e:258 p_btn(tip)"
+    "libraries/ui-modals-e:184 p_btn(tip)"
    ]
   },
   {
@@ -4240,13 +4233,6 @@
    ]
   },
   {
-   "id": "2415286cab",
-   "text": "Full Arrangement",
-   "at": [
-    "libraries/step-compose:472 map:label"
-   ]
-  },
-  {
    "id": "241aba8226",
    "text": "WEST 291 FILTER",
    "at": [
@@ -4416,7 +4402,7 @@
    "id": "2522bfbfd8",
    "text": "Keep bar ",
    "at": [
-    "libraries/ui-modals-d:187 map:title"
+    "libraries/ui-modals-d:121 map:title"
    ]
   },
   {
@@ -4452,7 +4438,8 @@
    "id": "2538cccc18",
    "text": "Finish, with this as your song",
    "at": [
-    "libraries/ui-modals-e:173 p_btn(tip)"
+    "libraries/ui-compose:72 p_btn(tip)",
+    "libraries/ui-compose:140 p_btn(tip)"
    ]
   },
   {
@@ -4560,7 +4547,7 @@
    "id": "2655a24c96",
    "text": "Which track",
    "at": [
-    "libraries/ui-modals-d:244 map:title"
+    "libraries/ui-modals-d:178 map:title"
    ]
   },
   {
@@ -4840,7 +4827,7 @@
    "id": "28d70cfb02",
    "text": "Set time signature ",
    "at": [
-    "libraries/ui-modals-e:244 p_btn(tip)"
+    "libraries/ui-modals-e:170 p_btn(tip)"
    ]
   },
   {
@@ -5052,7 +5039,7 @@
    "id": "2a627c5ba8",
    "text": " · Dbl-click to reset",
    "at": [
-    "libraries/ui-modals-d:213 map:title"
+    "libraries/ui-modals-d:147 map:title"
    ]
   },
   {
@@ -5074,6 +5061,14 @@
    "text": "the model shapes its own decay: a short ring from a small box",
    "at": [
     "presets/guitar:78 plucked(about)"
+   ]
+  },
+  {
+   "id": "2aa31fca5e",
+   "text": "Genre",
+   "at": [
+    "libraries/ui-compose:52 map:label",
+    "libraries/ui-compose:121 map:label"
    ]
   },
   {
@@ -5179,13 +5174,6 @@
    ]
   },
   {
-   "id": "2b0a7b7e88",
-   "text": "Select genre ",
-   "at": [
-    "libraries/ui-modals-e:130 p_btn(tip)"
-   ]
-  },
-  {
    "id": "2b218a8a6a",
    "text": "Set the number of frames passing the gate each second",
    "at": [
@@ -5198,13 +5186,6 @@
    "text": "Now the bass enters an octave lower. Together these first entries form the exposition.",
    "at": [
     "lessons/fugue:42 say"
-   ]
-  },
-  {
-   "id": "2b2bef3d8d",
-   "text": "Re-roll song seed",
-   "at": [
-    "libraries/ui-modals-e:138 p_btn(tip)"
    ]
   },
   {
@@ -5474,13 +5455,6 @@
    ]
   },
   {
-   "id": "2d57428417",
-   "text": "Arpeggiated",
-   "at": [
-    "libraries/step-compose:431 map:label"
-   ]
-  },
-  {
    "id": "2d8c50a9e2",
    "text": "WEST 208: ",
    "at": [
@@ -5521,7 +5495,7 @@
    "id": "2dbbe92de7",
    "text": "Ornamented",
    "at": [
-    "libraries/step-compose:453 map:label"
+    "libraries/step-compose:449 map:label"
    ]
   },
   {
@@ -5621,8 +5595,8 @@
    "id": "2eb8e6e4cc",
    "text": "Add a transform lane",
    "at": [
-    "libraries/ui-modals-d:223 p_menu(tip)",
-    "libraries/ui-modals-d:231 p_menu(tip)",
+    "libraries/ui-modals-d:157 p_menu(tip)",
+    "libraries/ui-modals-d:165 p_menu(tip)",
     "libraries/ui-tl-head:148 p_menu(tip)"
    ]
   },
@@ -5701,7 +5675,7 @@
    "id": "2f2aacde06",
    "text": "How late the second half of each pair comes. 50 is straight",
    "at": [
-    "libraries/ui-modals-e:265 map:tip"
+    "libraries/ui-modals-e:191 map:tip"
    ]
   },
   {
@@ -6001,6 +5975,13 @@
    "text": "Chords fill in behind. Too loud and they bury the lead. Just under, and the song feels full.",
    "at": [
     "studios/mix:28 mixstep(recap)"
+   ]
+  },
+  {
+   "id": "30d5c0299f",
+   "text": "Arpeggio",
+   "at": [
+    "libraries/step-compose:427 map:label"
    ]
   },
   {
@@ -6445,13 +6426,6 @@
    "max": 40
   },
   {
-   "id": "340d0fbace",
-   "text": "Half-Time",
-   "at": [
-    "libraries/step-compose:387 map:label"
-   ]
-  },
-  {
    "id": "341d559e39",
    "text": "Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften.",
    "at": [
@@ -6584,13 +6558,6 @@
    "text": "Write I, vi, IV, V, I with the root lowest. Keep the voices in order.",
    "at": [
     "courses/harmony:72 guide(prompt)"
-   ]
-  },
-  {
-   "id": "3526d6e1b8",
-   "text": "Set scale ",
-   "at": [
-    "libraries/ui-modals-d:119 p_btn(tip)"
    ]
   },
   {
@@ -7765,7 +7732,7 @@
    "id": "3d9ea28d7f",
    "text": "Increase numerator",
    "at": [
-    "libraries/ui-modals-e:260 p_btn(tip)"
+    "libraries/ui-modals-e:186 p_btn(tip)"
    ]
   },
   {
@@ -7895,7 +7862,7 @@
    "id": "3f27c15dea",
    "text": "Restart check",
    "at": [
-    "libraries/ui-modals-e:202 p_btn(tip)"
+    "libraries/ui-modals-e:128 p_btn(tip)"
    ]
   },
   {
@@ -8785,13 +8752,6 @@
    "max": 40
   },
   {
-   "id": "47b1af8095",
-   "text": "3D Sweeping Wavecube",
-   "at": [
-    "libraries/step-compose:439 map:label"
-   ]
-  },
-  {
    "id": "47f267f8d0",
    "text": ": a place is [x, y, z], each 0 to 127, not ",
    "at": [
@@ -9307,13 +9267,6 @@
    ]
   },
   {
-   "id": "4c3729c567",
-   "text": "Pick a random genre",
-   "at": [
-    "libraries/ui-modals-e:137 p_btn(tip)"
-   ]
-  },
-  {
    "id": "4c417f6bae",
    "text": "Bars 1 to 3 ask a question. A long home note at the end answers it.",
    "at": [
@@ -9422,6 +9375,13 @@
     "transitions/backspin:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4d2fa28ac9",
+   "text": "Another take",
+   "at": [
+    "libraries/step-compose:357 map:label"
+   ]
   },
   {
    "id": "4d67beb4e8",
@@ -9705,7 +9665,7 @@
    "id": "4ff0641d1a",
    "text": "Live Stellate 88 Component Library & SPL Playground",
    "at": [
-    "libraries/ui-home:47 p_btn(tip)"
+    "libraries/ui-home:48 p_btn(tip)"
    ]
   },
   {
@@ -9841,6 +9801,13 @@
    "text": "How tall a row is",
    "at": [
     "libraries/ui-editor:57 map:tip"
+   ]
+  },
+  {
+   "id": "510140f868",
+   "text": "Long notes",
+   "at": [
+    "libraries/step-compose:409 map:label"
    ]
   },
   {
@@ -10067,13 +10034,6 @@
    ]
   },
   {
-   "id": "52edc3a6e2",
-   "text": "Open Note Editor",
-   "at": [
-    "libraries/ui-modals-e:160 p_btn(tip)"
-   ]
-  },
-  {
    "id": "52f88678df",
    "text": "Split In",
    "at": [
@@ -10145,7 +10105,7 @@
    "id": "5394897b44",
    "text": "Beat unit 1/",
    "at": [
-    "libraries/ui-modals-e:248 p_btn(tip)"
+    "libraries/ui-modals-e:174 p_btn(tip)"
    ]
   },
   {
@@ -10159,7 +10119,7 @@
    "id": "5397e0583f",
    "text": "Yes",
    "at": [
-    "libraries/ui-modals-e:222 p_btn(tip)"
+    "libraries/ui-modals-e:148 p_btn(tip)"
    ]
   },
   {
@@ -10279,14 +10239,6 @@
    ]
   },
   {
-   "id": "5500eef9fd",
-   "text": "Next step",
-   "at": [
-    "libraries/ui-modals-d:145 p_btn(tip)",
-    "libraries/ui-modals-e:173 p_btn(tip)"
-   ]
-  },
-  {
    "id": "5509bf1ac2",
    "text": "Click the first LOOP heading and choose PLAY FROM HERE. Listen for the guitar at bar 9.",
    "at": [
@@ -10362,13 +10314,6 @@
    "text": "The 911A passes each trigger on a little late. The filter now opens after the note starts, a lazy wah.",
    "at": [
     "studios/cabinet:94 step(recap)"
-   ]
-  },
-  {
-   "id": "558f180673",
-   "text": "Driving / Busier",
-   "at": [
-    "libraries/step-compose:395 map:label"
    ]
   },
   {
@@ -12376,6 +12321,13 @@
    "max": 12
   },
   {
+   "id": "663eb46afc",
+   "text": "Acoustic kit",
+   "at": [
+    "libraries/step-compose:377 map:label"
+   ]
+  },
+  {
    "id": "66449b1687",
    "text": "Dull",
    "at": [
@@ -12425,13 +12377,6 @@
    "text": "Hear the octaves. Can you still follow two separate tunes?",
    "at": [
     "courses/counterpoint:104 card(text)"
-   ]
-  },
-  {
-   "id": "66a3795c7b",
-   "text": "Audition draft",
-   "at": [
-    "libraries/ui-modals-e:170 p_btn(tip)"
    ]
   },
   {
@@ -12804,7 +12749,7 @@
    "id": "69ed1a5894",
    "text": "How many bars the lane takes before it repeats",
    "at": [
-    "libraries/ui-modals-d:206 p_btn(tip)"
+    "libraries/ui-modals-d:140 p_btn(tip)"
    ]
   },
   {
@@ -14107,7 +14052,7 @@
    "id": "7446f1a0bb",
    "text": "Drag bars to apply ",
    "at": [
-    "libraries/ui-modals-d:213 map:title"
+    "libraries/ui-modals-d:147 map:title"
    ]
   },
   {
@@ -14991,7 +14936,6 @@
    "id": "7c64b6a616",
    "text": "Open Circle of Fifths & Tonnetz",
    "at": [
-    "libraries/ui-modals-d:130 p_btn(tip)",
     "libraries/ui-tl-top:133 map:title"
    ]
   },
@@ -15472,7 +15416,7 @@
    "id": "816c52fd2b",
    "text": "No",
    "at": [
-    "libraries/ui-modals-e:223 p_btn(tip)"
+    "libraries/ui-modals-e:149 p_btn(tip)"
    ]
   },
   {
@@ -15763,13 +15707,6 @@
     "tutorials/minuet:137 map:listen"
    ],
    "max": 30
-  },
-  {
-   "id": "8441e29f1a",
-   "text": "Inverted Contour",
-   "at": [
-    "libraries/step-compose:461 map:label"
-   ]
   },
   {
    "id": "846b559f0c",
@@ -16242,7 +16179,7 @@
    "id": "88eaed4be5",
    "text": "Resize active scene patterns to match 1 bar of ",
    "at": [
-    "libraries/ui-modals-e:267 p_btn(tip)"
+    "libraries/ui-modals-e:193 p_btn(tip)"
    ]
   },
   {
@@ -16278,6 +16215,14 @@
    "text": "A different rhythm",
    "at": [
     "lessons/echo:30 step(title)"
+   ]
+  },
+  {
+   "id": "892e108cb8",
+   "text": "Change these chords by hand",
+   "at": [
+    "libraries/ui-compose:62 p_btn(tip)",
+    "libraries/ui-compose:128 p_btn(tip)"
    ]
   },
   {
@@ -17006,6 +16951,13 @@
    ]
   },
   {
+   "id": "8f15733bbe",
+   "text": "Shorter",
+   "at": [
+    "libraries/step-compose:469 map:label"
+   ]
+  },
+  {
    "id": "8f34ff3a53",
    "text": "Hear your ",
    "at": [
@@ -17096,7 +17048,7 @@
    "id": "8fff039853",
    "text": "YES",
    "at": [
-    "libraries/ui-modals-e:222 map:answer"
+    "libraries/ui-modals-e:148 map:answer"
    ]
   },
   {
@@ -17809,6 +17761,13 @@
    ]
   },
   {
+   "id": "948edffcbe",
+   "text": "Close. What you chose stays as your song, and Undo brings the last one back",
+   "at": [
+    "libraries/ui-compose:11 p_btn(tip)"
+   ]
+  },
+  {
    "id": "948fe027f0",
    "text": "No sequence ",
    "at": [
@@ -18072,13 +18031,6 @@
    ]
   },
   {
-   "id": "968c1a19ef",
-   "text": "Syncopated Push",
-   "at": [
-    "libraries/step-compose:405 map:label"
-   ]
-  },
-  {
    "id": "96b08ee77e",
    "text": "LAG",
    "at": [
@@ -18164,6 +18116,7 @@
    "id": "9799bd0358",
    "text": "Wavecube",
    "at": [
+    "libraries/step-compose:435 map:label",
     "libraries/ui-prim:252 map:title"
    ]
   },
@@ -18262,6 +18215,14 @@
    ]
   },
   {
+   "id": "985e69dbe0",
+   "text": "The step before",
+   "at": [
+    "libraries/ui-compose:73 p_btn(tip)",
+    "libraries/ui-compose:136 p_btn(tip)"
+   ]
+  },
+  {
    "id": "98871b8c7a",
    "text": "Turn on AC under two or three notes. They hit harder and open the filter further.",
    "at": [
@@ -18273,6 +18234,13 @@
    "text": "Center to rim strike position",
    "at": [
     "libraries/gm-bank:580 control(tip)"
+   ]
+  },
+  {
+   "id": "9894ae4c2e",
+   "text": "Off the beat",
+   "at": [
+    "libraries/step-compose:401 map:label"
    ]
   },
   {
@@ -18441,6 +18409,14 @@
    "text": "Add filter MSEG breakpoint",
    "at": [
     "libraries/ui-track-sound:47 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "99de34e2ae",
+   "text": "On to the next step",
+   "at": [
+    "libraries/ui-compose:72 p_btn(tip)",
+    "libraries/ui-compose:140 p_btn(tip)"
    ]
   },
   {
@@ -18881,6 +18857,7 @@
    "id": "9e253470c8",
    "text": "Stop",
    "at": [
+    "libraries/ui-compose:16 p_btn(tip)",
     "panels/accent:30 button(label)",
     "panels/drift:23 button(label)",
     "panels/fold:18 button(label)",
@@ -18938,7 +18915,7 @@
    "id": "9e7192bf79",
    "text": "SPL-native System IDE & Console",
    "at": [
-    "libraries/ui-home:46 p_btn(tip)"
+    "libraries/ui-home:47 p_btn(tip)"
    ]
   },
   {
@@ -19173,13 +19150,6 @@
    "max": 40
   },
   {
-   "id": "a04b76b90c",
-   "text": "Compact Edit",
-   "at": [
-    "libraries/step-compose:473 map:label"
-   ]
-  },
-  {
    "id": "a04f9b4f02",
    "text": "Jacks: IN; OUT. Knobs: 125 to 5600.",
    "at": [
@@ -19190,7 +19160,7 @@
    "id": "a0509b7780",
    "text": "NO",
    "at": [
-    "libraries/ui-modals-e:223 map:answer"
+    "libraries/ui-modals-e:149 map:answer"
    ]
   },
   {
@@ -19610,7 +19580,7 @@
    "id": "a3ca34938a",
    "text": "Strong beats may leave the chord. Press to keep them on its notes",
    "at": [
-    "libraries/ui-modals-d:245 p_btn(tip)"
+    "libraries/ui-modals-d:179 p_btn(tip)"
    ]
   },
   {
@@ -20798,13 +20768,6 @@
    ]
   },
   {
-   "id": "ae759f6729",
-   "text": "Pick genre ",
-   "at": [
-    "libraries/ui-modals-d:108 p_btn(tip)"
-   ]
-  },
-  {
    "id": "ae79ea1e9c",
    "text": "To",
    "at": [
@@ -21000,6 +20963,13 @@
    "max": 40
   },
   {
+   "id": "af90f2f72e",
+   "text": "Changing sound",
+   "at": [
+    "libraries/step-compose:443 map:label"
+   ]
+  },
+  {
    "id": "afa5bf8de1",
    "text": "Ladder filter cutoff",
    "at": [
@@ -21125,9 +21095,7 @@
    "id": "b0ca39df15",
    "text": "Jump to ",
    "at": [
-    "libraries/ui-modals-d:97 p_btn(tip)",
-    "libraries/ui-modals-e:118 p_btn(tip)",
-    "libraries/ui-modals-e:208 p_btn(tip)"
+    "libraries/ui-modals-e:134 p_btn(tip)"
    ]
   },
   {
@@ -21356,13 +21324,6 @@
    ]
   },
   {
-   "id": "b318ad8bb5",
-   "text": " Feel",
-   "at": [
-    "libraries/step-compose:373 map:label"
-   ]
-  },
-  {
    "id": "b32812efb5",
    "text": "Choose Write. Draw one 8-step oboe note per cello note. Try a third, fifth, sixth or octave above it.",
    "at": [
@@ -21420,7 +21381,7 @@
    "id": "b39f411711",
    "text": "Strong beats are kept on the chord's notes",
    "at": [
-    "libraries/ui-modals-d:245 p_btn(tip)"
+    "libraries/ui-modals-d:179 p_btn(tip)"
    ]
   },
   {
@@ -21569,7 +21530,7 @@
    "id": "b45bb7481d",
    "text": "Play live through engine",
    "at": [
-    "libraries/ui-modals-e:220 p_btn(tip)"
+    "libraries/ui-modals-e:146 p_btn(tip)"
    ]
   },
   {
@@ -21697,7 +21658,7 @@
    "text": "Play / Stop",
    "at": [
     "libraries/ui-editor:76 p_btn(tip)",
-    "libraries/ui-modals-d:242 p_btn(tip)"
+    "libraries/ui-modals-d:176 p_btn(tip)"
    ]
   },
   {
@@ -21896,10 +21857,10 @@
    ]
   },
   {
-   "id": "b6a4e27ba8",
-   "text": "Modeled Acoustic Kit",
+   "id": "b6b6c2cc96",
+   "text": "Upside down",
    "at": [
-    "libraries/step-compose:381 map:label"
+    "libraries/step-compose:457 map:label"
    ]
   },
   {
@@ -22355,13 +22316,6 @@
    ]
   },
   {
-   "id": "bb3069badd",
-   "text": "Choose chord progression",
-   "at": [
-    "libraries/ui-modals-d:124 p_btn(tip)"
-   ]
-  },
-  {
    "id": "bb3ea9fcee",
    "text": "A second box",
    "at": [
@@ -22480,11 +22434,9 @@
     "libraries/ui-modals-a:202 p_btn(tip)",
     "libraries/ui-modals-a:251 p_btn(tip)",
     "libraries/ui-modals-a:301 p_btn(tip)",
-    "libraries/ui-modals-d:146 p_btn(tip)",
-    "libraries/ui-modals-d:251 p_btn(tip)",
-    "libraries/ui-modals-e:174 p_btn(tip)",
-    "libraries/ui-modals-e:198 p_btn(tip)",
-    "libraries/ui-modals-e:215 p_btn(tip)"
+    "libraries/ui-modals-d:185 p_btn(tip)",
+    "libraries/ui-modals-e:124 p_btn(tip)",
+    "libraries/ui-modals-e:141 p_btn(tip)"
    ]
   },
   {
@@ -22975,13 +22927,6 @@
    "text": "Listen for the new ending. Save this version, then try a shorter middle.",
    "at": [
     "tutorials/return:6 map:finish"
-   ]
-  },
-  {
-   "id": "c0972166dc",
-   "text": "Random genre",
-   "at": [
-    "libraries/ui-modals-d:129 p_btn(tip)"
    ]
   },
   {
@@ -23738,6 +23683,13 @@
    "vars": [
     "step",
     "drum"
+   ]
+  },
+  {
+   "id": "c7a1dc0744",
+   "text": "The whole song",
+   "at": [
+    "libraries/step-compose:468 map:label"
    ]
   },
   {
@@ -24720,6 +24672,13 @@
    ]
   },
   {
+   "id": "cf9eab56dd",
+   "text": "Write another set to choose from",
+   "at": [
+    "libraries/ui-compose:48 p_btn(tip)"
+   ]
+  },
+  {
    "id": "cfa7990795",
    "text": "Start with a high voice.",
    "at": [
@@ -24849,7 +24808,7 @@
    "id": "d094356f2d",
    "text": "Close Time Signature modal",
    "at": [
-    "libraries/ui-modals-e:253 p_btn(tip)"
+    "libraries/ui-modals-e:179 p_btn(tip)"
    ]
   },
   {
@@ -25999,8 +25958,8 @@
    "id": "da1f0bb0e7",
    "text": "Return to tracks",
    "at": [
-    "libraries/ui-home:41 p_btn(tip)",
-    "libraries/ui-home:54 p_btn(tip)"
+    "libraries/ui-home:42 p_btn(tip)",
+    "libraries/ui-home:55 p_btn(tip)"
    ]
   },
   {
@@ -26017,14 +25976,6 @@
     "loss/machines:55 map:hint"
    ],
    "max": 104
-  },
-  {
-   "id": "da57050ad0",
-   "text": "Previous step",
-   "at": [
-    "libraries/ui-modals-d:144 p_btn(tip)",
-    "libraries/ui-modals-e:171 p_btn(tip)"
-   ]
   },
   {
    "id": "da629725e1",
@@ -27141,7 +27092,7 @@
    "at": [
     "libraries/ui-modals-b:106 p_btn(tip)",
     "libraries/ui-modals-b:112 p_btn(tip)",
-    "libraries/ui-modals-d:180 map:title",
+    "libraries/ui-modals-d:114 map:title",
     "libraries/ui-tl-head:140 p_btn(tip)"
    ]
   },
@@ -27787,6 +27738,13 @@
    ]
   },
   {
+   "id": "e9a01d1fce",
+   "text": "Busier",
+   "at": [
+    "libraries/step-compose:391 map:label"
+   ]
+  },
+  {
    "id": "e9e8a6b8fe",
    "text": "Choose BASS on the left. The drums will keep playing.",
    "at": [
@@ -27894,7 +27852,7 @@
    "id": "ea60deba75",
    "text": " is kept as it is. Press to let the transforms change it",
    "at": [
-    "libraries/ui-modals-d:187 map:title"
+    "libraries/ui-modals-d:121 map:title"
    ]
   },
   {
@@ -28599,6 +28557,13 @@
    ]
   },
   {
+   "id": "f01042a271",
+   "text": "Like ",
+   "at": [
+    "libraries/step-compose:369 map:label"
+   ]
+  },
+  {
    "id": "f017542e0a",
    "text": "The chip moves the point a tick at a time, with no glide. Old sound chips changed their waves this way.",
    "at": [
@@ -28639,13 +28604,6 @@
    "text": "Try playing the next root an eighth or a sixteenth early. Hold it across the bar line. This is an anticipation.",
    "at": [
     "courses/bass:137 card(text)"
-   ]
-  },
-  {
-   "id": "f09f3e19e1",
-   "text": "Set key ",
-   "at": [
-    "libraries/ui-modals-d:115 p_btn(tip)"
    ]
   },
   {
@@ -29324,6 +29282,13 @@
    "max": 12
   },
   {
+   "id": "f637407ba4",
+   "text": "Change these notes by hand",
+   "at": [
+    "libraries/ui-compose:65 p_btn(tip)"
+   ]
+  },
+  {
    "id": "f63cc846da",
    "text": "Cascade wipe",
    "at": [
@@ -29446,7 +29411,6 @@
    "id": "f76aadb3af",
    "text": "Audition",
    "at": [
-    "libraries/ui-modals-d:143 p_btn(tip)",
     "libraries/ui-track-sound:128 p_btn(tip)"
    ]
   },
@@ -29505,6 +29469,13 @@
    "text": "Feel the pulse",
    "at": [
     "libraries/genre-room:452 step(goal)"
+   ]
+  },
+  {
+   "id": "f7d3005856",
+   "text": "Hear it",
+   "at": [
+    "libraries/ui-compose:16 p_btn(tip)"
    ]
   },
   {
@@ -29678,13 +29649,6 @@
    "text": "Listen to the last beat of each bar. Try approaching the next root by a step from either side or from a fifth above.",
    "at": [
     "courses/bass:106 card(text)"
-   ]
-  },
-  {
-   "id": "f959daf845",
-   "text": "More variations",
-   "at": [
-    "libraries/ui-modals-e:172 p_btn(tip)"
    ]
   },
   {
@@ -29902,13 +29866,6 @@
    ]
   },
   {
-   "id": "faf1807a3e",
-   "text": "Alternate ",
-   "at": [
-    "libraries/step-compose:361 map:label"
-   ]
-  },
-  {
    "id": "faf1a03573",
    "text": "The walk starts at home. Click P, L, R or a fifth to add a chord one move away, until there are four.",
    "at": [
@@ -29922,13 +29879,6 @@
     "pictures/80-vector:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "fb075916e2",
-   "text": "Generate fresh musical ideas",
-   "at": [
-    "libraries/ui-modals-e:158 p_btn(tip)"
-   ]
   },
   {
    "id": "fb156d45d0",
@@ -30075,13 +30025,6 @@
    ]
   },
   {
-   "id": "fc3342d24c",
-   "text": "Open Harmony Lab",
-   "at": [
-    "libraries/ui-modals-e:159 p_btn(tip)"
-   ]
-  },
-  {
    "id": "fc53e2c2ff",
    "text": "On the one: both bars start together. Every mix begins here.",
    "at": [
@@ -30214,6 +30157,13 @@
     "effects/patch-ring-mod:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "fd7a736ff0",
+   "text": "As it is",
+   "at": [
+    "libraries/step-compose:347 map:label"
+   ]
   },
   {
    "id": "fd7ca7308c",
@@ -30450,7 +30400,7 @@
    "id": "ff59f8b829",
    "text": " as it is",
    "at": [
-    "libraries/ui-modals-d:187 map:title"
+    "libraries/ui-modals-d:121 map:title"
    ]
   },
   {
