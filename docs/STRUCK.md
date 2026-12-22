@@ -86,3 +86,11 @@ bright. The crotales' soft notes and the pan's upper partials are the furthest o
 
 Tried and left out: a random difference from key to key (0.1 dB worse), a scatter of phase from the board on struck strings
 (0.5 dB worse), and letting a pan's modes drive themselves (unstable).
+
+## The steel pan's strike, by ear
+
+On 22 December 2026 the owner called the steel pan good but its attack too plosive. Against the recordings, note for note, the strike's noise sat too
+low and rang too long (365 to 1365 Hz, and a thump of 0.7 s), and the partials above 1.8 kHz swelled in where the real ones are there at once: a dull burst
+that opens. The noise is now at 1.8 to 2.9 kHz and 13 ms, the thump 0.2 s, the mallet a third quicker, and the partials near the fourth harmonic
+start 4 dB higher. The median error over the first 0.4 s, by band, register and dynamic, on strokes held out: 6.1 to 5.3 dB. These numbers were fitted apart
+from `fit.py`, so running that for the pan again would lose them. Still wrong: from 1.8 to 3.6 kHz the first 12 ms are about 9 dB short.
