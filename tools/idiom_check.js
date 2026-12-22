@@ -38,6 +38,7 @@ function facts(s) {
     has: (deg, q) => chords.some(c => c.deg === deg && (!q || c.q === q)),
     iiV: seq.some((c, i) => /^ii$/i.test(c.deg) && seq[i + 1] && /^V$/i.test(seq[i + 1].deg)),
     kickFloor: onBeats(groove, 0), snareBack: (() => { let a = 0, n = 0; groove.forEach(b => { if (BT !== 4) return; n += 2; [4, 12].forEach(i => { if (b.some(x => x.s === i && (x.n === 1 || x.n === 2))) a++; }); }); return n ? a / n : 0; })(),
+    uneven: new Set(starts.map((t, i) => (starts[i + 1] ?? BN) - t)).size > 1,   // (2+2+2+3: no two and four to land on)
     keysOff: keysOn.length ? keysOn.filter(t => t % (2 * BT) !== 0).length / keysOn.length : 0,   // (the skank: off the half-time downbeats, on the backbeats or the offbeats)
     bassOff: bass.length ? bass.filter(x => x.s % BT !== 0).length / bass.length : 0,
     power: stacks.length ? stacks.filter(v => v.every((n, i) => !i || [0, 5, 7].includes(mod(n - v[0], 12)))).length / stacks.length : 1,
@@ -71,7 +72,7 @@ const RULES = [
     ['I IV V', f => ['I', 'IV', 'V'].every(d => f.degs.has(d))], ['a major key', f => ['MAJOR', 'MIXOLYDIAN', 'PENTA MAJOR'].includes(f.s.scale)],
     ['a train beat (eighths on the snare or the hats)', f => !f.groove.length || f.groove.some(b => b.filter(x => x.n === 1 || x.n === 3).length >= 6)]]],
   ['four on the floor', (st, n) => /HOUSE|TECHNO|TRANCE|DISCO|HI-NRG|EURODANCE|ACID|BIGROOM|ITALO/.test(n) && !/FOOTWORK|GQOM|WITCH|ROCK|JAZZ|FUNK|KWAITO|AMAPIANO|BREAKS|HARDCORE/.test(n), [['a kick on every beat', f => !f.groove.length || f.kickFloor >= 0.9]]],
-  ['backbeat', (st, n) => ['rock', 'hard-rock', 'pop', 'soul', 'punk', 'grunge'].includes(st) && !/SKATE|DOO-WOP|CROONER|BALLAD|ALT R&B|QUIET STORM|SLOWCORE/.test(n), [['the snare on two and four', f => !f.groove.length || f.snareBack >= 0.7]]],
+  ['backbeat', (st, n) => ['rock', 'hard-rock', 'pop', 'soul', 'punk', 'grunge'].includes(st) && !/SKATE|DOO-WOP|CROONER|BALLAD|ALT R&B|QUIET STORM|SLOWCORE/.test(n), [['the snare on two and four', f => !f.groove.length || f.uneven || f.snareBack >= 0.7]]],
   ['punk', (st, n) => st === 'punk', [['fast', f => f.s.bpm >= 140 || /PROTO|SKA/.test(f.g.name)], ['power chords', f => !f.driven || f.power >= 0.95]]],
   ['latin', (st, n) => st === 'latin' && /SALSA|MAMBO|SON CUBANO|TIMBA|GUAJIRA|DESCARGA/.test(n), [['a syncopated (tumbao) bass', f => f.bassOff >= 0.3]]],
   ['hip hop', (st, n) => st === 'hip-hop' && /BOOM BAP|HIP-HOP|HIP HOP|CONSCIOUS|G-FUNK|JAZZ RAP|INSTR HIP|GOLDEN/.test(n), [['the backbeat', f => !f.groove.length || f.snareBack >= 0.7], ['a swung or laid-back pocket', f => f.swing || f.drums.some(b => (b || []).some(x => x.o > 0))]]],

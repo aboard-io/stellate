@@ -8,8 +8,8 @@ let genre = {
   },
   form: {even: true},
   dials: {
-    melisma: 10, bends: 10, tremolo: 15, thirds: 10, stops: 10, broken: 40, rich: none,
-    rubato: none, slows: none, swells: none,
+    melisma: 10, bends: 10, tremolo: 15, thirds: 10, stops: 10, broken: 40, rubato: none,
+    slows: none, swells: none,
   },
   drums: {
     hat: [],

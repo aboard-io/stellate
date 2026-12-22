@@ -7,8 +7,8 @@ let genre = {
     chorus: [[1, 5, 1, 5, 2, 5, 1, 1], [1, {chord: 1, as: "7"}, 4, 4, 1, 5, 1, 1]],
   },
   dials: {
-    trills: 15, graces: 15, turns: 10, answers: none, broken: 15, strum: none, pushes: 20,
-    claps: none, cross: none,
+    trills: 15, graces: 15, turns: 10, answers: none, broken: 15, pushes: 20, claps: none,
+    cross: none, accents: none,
   },
   drums: {
     kick: [0, 3, 6, 8, 11, 14],

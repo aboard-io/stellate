@@ -3202,7 +3202,7 @@
    "id": "16a6f8ec85",
    "text": "Keep this song and open its melody in the transform lanes",
    "at": [
-    "libraries/ui-compose:138 p_btn(tip)"
+    "libraries/ui-compose:140 p_btn(tip)"
    ]
   },
   {
@@ -5392,8 +5392,8 @@
    "id": "2538cccc18",
    "text": "Finish, with this as your song",
    "at": [
-    "libraries/ui-compose:72 p_btn(tip)",
-    "libraries/ui-compose:140 p_btn(tip)"
+    "libraries/ui-compose:73 p_btn(tip)",
+    "libraries/ui-compose:142 p_btn(tip)"
    ]
   },
   {
@@ -6142,7 +6142,7 @@
    "text": "Genre",
    "at": [
     "libraries/ui-compose:52 map:label",
-    "libraries/ui-compose:121 map:label"
+    "libraries/ui-compose:122 map:label"
    ]
   },
   {
@@ -19660,8 +19660,8 @@
    "id": "892e108cb8",
    "text": "Change these chords by hand",
    "at": [
-    "libraries/ui-compose:62 p_btn(tip)",
-    "libraries/ui-compose:128 p_btn(tip)"
+    "libraries/ui-compose:63 p_btn(tip)",
+    "libraries/ui-compose:129 p_btn(tip)"
    ]
   },
   {
@@ -22058,8 +22058,8 @@
    "id": "985e69dbe0",
    "text": "The step before",
    "at": [
-    "libraries/ui-compose:73 p_btn(tip)",
-    "libraries/ui-compose:136 p_btn(tip)"
+    "libraries/ui-compose:74 p_btn(tip)",
+    "libraries/ui-compose:138 p_btn(tip)"
    ]
   },
   {
@@ -22284,8 +22284,8 @@
    "id": "99de34e2ae",
    "text": "On to the next step",
    "at": [
-    "libraries/ui-compose:72 p_btn(tip)",
-    "libraries/ui-compose:140 p_btn(tip)"
+    "libraries/ui-compose:73 p_btn(tip)",
+    "libraries/ui-compose:142 p_btn(tip)"
    ]
   },
   {
@@ -35557,7 +35557,7 @@
    "id": "f637407ba4",
    "text": "Change these notes by hand",
    "at": [
-    "libraries/ui-compose:65 p_btn(tip)"
+    "libraries/ui-compose:66 p_btn(tip)"
    ]
   },
   {

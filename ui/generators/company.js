@@ -7,12 +7,12 @@
 const { dice, one } = root.S88Generators || require('./core.js');
 /** the seats: the chair each borrows its range and mix from, what it does unless told, its side, its first sound */
 const SEATS = {
-  percussion: { role: 'DRUMS', plays: 'shaker', pan: 24, level: -14, sound: 'Hand drum kit, sampled', about: 'A second drummer: small instruments over the groove' },
-  drone: { role: 'BASS', plays: 'drone', pan: 0, level: -14, sound: 'Harmonium, sampled', about: 'A note held under everything' },
-  rhythm: { role: 'KEYS', plays: 'strum', pan: -34, level: -14, sound: 'Steel guitar, sampled', about: 'More chords: a second guitar or keyboard' },
-  texture: { role: 'KEYS', plays: 'held', pan: 0, level: -14, sound: 'Warm pad, sampled', about: 'A layer behind the band' },
-  counter: { role: 'LEAD', plays: 'counter', pan: 34, level: -14, sound: 'Cello, sampled', about: 'Another line against the tune' },
-  voice: { role: 'LEAD', plays: 'answers', pan: -16, level: -14, sound: 'Alto, sung', about: 'Another voice beside the lead' },
+  percussion: { role: 'DRUMS', plays: 'shaker', pan: 24, level: 3, sound: 'Hand drum kit, sampled', about: 'A second drummer: small instruments over the groove' },
+  drone: { role: 'BASS', plays: 'drone', pan: 0, level: -12, sound: 'Harmonium, sampled', about: 'A note held under everything' },
+  rhythm: { role: 'KEYS', plays: 'strum', pan: -34, level: -11, sound: 'Steel guitar, sampled', about: 'More chords: a second guitar or keyboard' },
+  texture: { role: 'KEYS', plays: 'held', pan: 0, level: -21, sound: 'Warm pad, sampled', about: 'A layer behind the band' },
+  counter: { role: 'LEAD', plays: 'counter', pan: 34, level: -5, sound: 'Cello, sampled', about: 'Another line against the tune' },
+  voice: { role: 'LEAD', plays: 'answers', pan: -16, level: -5, sound: 'Alto, sung', about: 'Another voice beside the lead' },
 };
 const TUNES = {
   unison: 'The tune, where it lies best', thirds: 'The tune a third below', sixths: 'The tune a sixth below', answers: 'A reply where the lead breathes', counter: 'Long notes that move against the tune',

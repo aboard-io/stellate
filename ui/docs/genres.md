@@ -58,7 +58,7 @@ Table: Panels of the genre page
 | **FEEL** | The tempo and the swing, with how far each can vary. |
 | **HARMONY** | The chords of the verse, the chorus and the bridge. |
 | **FORM** | The sections of the song and how full each is. |
-| **BAND** | The sound, the line and the level of each player. |
+| **BAND** | The sound, the line and the level of each player. **ADD** calls in another. |
 
 ## Making a genre of your own
 
@@ -96,14 +96,16 @@ Table: Fields of a genre
 | `form` | The plan of the song and the sections that every song has. |
 | `drums` | The steps of each drum, numbered from 0. The field `then` adds up to three more bars. |
 | `bass`, `chords`, `lead` | The sound, the line and the level of each player. |
+| `percussion`, `drone`, `rhythm`, `texture`, `counter`, `voice` | More players. The field `plays` says what each one does. |
+| `melody`, `bassline`, `comping`, `beat`, `flow` | How the tune, the bass, the chords, the drums and the words are made up. The field `style` names a kind. |
 | `dials` | How the genre is played, each from 0 to 100. |
 
 <!-- to write: Composing from an energy curve: the Energy window and its three modes -->
 
 ## Notes
 
-- Every genre has four players: drums, a low part, a middle part and a lead. Some add one or two more.
-- The seed chooses between the sounds, tempos, chords and lines that the genre allows. Some genres allow few.
+- Every genre has four players: drums, a low part, a middle part and a lead. It can add up to six more: `percussion`, `drone`, `rhythm`, `texture`, `counter` and `voice`.
+- The seed makes a new tune, and chooses between the sounds, tempos and chords that the genre allows. Some genres allow few.
 - A dial that changes a player has no effect in a genre where that player is silent.
 
 ## Related topics

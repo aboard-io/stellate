@@ -48,6 +48,8 @@ The drum lanes are K kick, S snare, C clap, H hat, O open hat, T tom, R rim and 
 
 `B.addMember(song, {role, genre, track})` writes one member from any genre across a song that is already built. The song keeps what made it in `song.band`.
 
+The parts come from the generators in `ui/generators`: `melody.js`, `bassline.js`, `comping.js`, `beat.js`, `flow.js`, and `company.js` for the players beside the four. The top of `core.js` says what a generator must have. A genre without a `melody`, `bassline` or `comping` plays its `themes`. The option `takes` asks for another tune, bass line or set of chords with everything else the same, and `dials` turns the genre's dials for one song.
+
 The chant genres use a composer of their own in the same file. It writes a sung line from Latin words, and has no drummer.
 
 The genres are SPL scripts in `ui/spl/genres`. `node tools/genres.js` runs them and writes `ui/genres.json`, which the composer reads. `node tools/genres.js --check` fails if the two differ.
