@@ -104,6 +104,17 @@ def lib_example(id, s)
   if id == "lfo"
     return [["Moving something, and not", [p_lfo_wave(1, 0, 132, 28, 2, false), p_lfo_wave(1, 1, 132, 28, 0, false)]]]
   end
+  if id == "icon"
+    let rows = []
+    for fam in s.fams ?? []
+      let cells = []
+      for ic in fam[1]
+        push(cells, p_el_a("span", "lib-icon", {title: ic}, [p_art(ic, 24), p_txt("span", "", ic)]))
+      end
+      push(rows, [fam[0], cells])
+    end
+    return rows
+  end
   if id == "effect"
     let all = []
     for ft in s.names ?? ["ECHO", "HALL", "CHORUS", "DRIVE", "COMPRESSOR", "FILTER"]

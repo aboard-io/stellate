@@ -57,7 +57,7 @@ document.fonts.load(G.FONTS.small.css).then(() => document.fonts.load(G.FONTS.ui
     const [x, y] = cell(), p = G.POINTERS[n];
     G.fill(x, y, COLW - 8, ROWH - 6, 'g12'); G.fill(x + 2, y + 2, 84, 42, 'g11');
     G.pointer(n, x + 30 - p.p[0].length + p.h[0] * 2, y + 4 + p.h[1] * 2);
-    G.text(x + 132, y + 12, 'pointer: ' + n, 'ink', 'ui'); G.text(x + 132, y + 30, PMEANS[n].toUpperCase(), 'g3', 'small');
+    G.text(x + 132, y + 12, 'pointer: ' + n, 'ink', 'ui'); G.text(x + 132, y + 30, (PMEANS[n] || '?').toUpperCase(), 'g3', 'small');
   }
   document.title = 'done';
 });
