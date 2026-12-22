@@ -179,4 +179,5 @@ html[data-theme="obsidian"] .cof-row { color: var(--ink); }
   .ne-modal .ne-drum-pad-ctrl .p-btn, .ne-modal .ne-drum-pad-ctrl .p-menu { min-height: 36px; min-width: 32px; }
 }
 
-@media (max-width: 480px) { .ne-modal > .ne-toolbar { gap: 5px; } .ne-modal > .ne-toolbar .p-seg-btn { min-width: 0; padding: 0 9px; } .ne-modal > .ne-toolbar > .p-menu { flex: none; } }
+@media (max-width: 480px) { .ne-modal > .ne-toolbar { gap: 5px; } .ne-modal > .ne-toolbar .p-seg-btn { min-width: 0; padding: 0 7px; } .ne-modal > .ne-toolbar > .p-menu { flex: none; } }
+.ne-modal .ne-adj-stem .ne-adj-val { color: #111; background: #fff; opacity: 1; z-index: 1; } .ne-modal .ne-key-badge.chord { color: var(--ink); }

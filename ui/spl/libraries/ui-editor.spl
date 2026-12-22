@@ -128,7 +128,7 @@ def render_raw_editor(song_d, st, ctx)
       push(bar, p_el_a("div", "ne-sel-bar k-rove", {role: "toolbar", "aria-label": "Selected notes"}, [p_txt("span", "ne-sel-what", what), p_el("div", "ne-sel-acts", move)]))
     end
   elif narrow
-    push(bar, p_menu("", "PATTERN", "ne_pat", none, false, "", "What is done to the whole pattern"))
+    push(bar, p_menu("arrange", "", "ne_pat", none, false, "", "What is done to the whole pattern"))
   end
   if narrow
     push(bar, _ed_pop("overview", "", "View: zoom, rows, snap, staff", view_ch, ""))
