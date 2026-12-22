@@ -23,9 +23,9 @@ song.swing value=52
 song.key value=2
 song.scale value="MAJOR"
 mix.gain value=2
-preset.load for="fx" slot=2 name="BIG HALL"
-preset.load for="fx" slot=0 name="ECHO 1/4"
-preset.load for="fx" slot=1 name="ENSEMBLE"
+preset.load for="fx" slot=2 name="Big hall"
+preset.load for="fx" slot=0 name="Quarter echo"
+preset.load for="fx" slot=1 name="Ensemble chorus"
 tracks(8)
 
 # ---- the changes: sequences of four bars, a bar a chord
@@ -71,8 +71,8 @@ let third1 = [[0, 74, 4], [4, 74, 2], [6, 78, 6], [12, 74, 4], [16, 73, 6], [22,
 let third2 = [[0, 74, 4], [4, 74, 2], [6, 74, 2], [8, 78, 4], [12, 74, 4], [16, 76, 12], [32, 73, 4], [36, 69, 2], [38, 73, 6], [44, 67, 4], [48, 66, 14]]
 
 # ---- the rhythm box, the ball now and then into the net
-drums(0, "DRUMS", "RHYTHM BOX", 96, [0, 0, 10])
-preset.load for="insert" name="TABLE TENNIS" t=0
+drums(0, "DRUMS", "Rhythm box kit", 96, [0, 0, 10])
+preset.load for="insert" name="Missing ping-pong" t=0
 insert.mix slot=0 t=0 value=20
 let count = {H: "x...x...x...x...", R: "....x.......x..."}
 let plain = {K: "x.....x.x.......", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}
@@ -91,7 +91,7 @@ pattern("GOOD NIGHT", 32, drumbars([{K: "x.......x.......", H: "x...x...x...x...
 
 # ---- the bass, picked: the root, then a push into the next bar
 setup(1, 1, "BASS", 62, [0, 0, 0])
-preset.load for="patch" name="PICK BASS" t=1
+preset.load for="patch" name="Picked bass, sampled" t=1
 track.follow t=1 value=0
 let step = [[0, 6, 108, 0], [8, 2, 90, 0], [10, 4, 92, 7], [14, 2, 88, 0]]
 let eighths = [[0, 2, 110, 0], [2, 2, 88, 0], [4, 2, 96, 0], [6, 2, 88, 0], [8, 2, 104, 0], [10, 2, 88, 0], [12, 2, 96, 7], [14, 2, 90, 12]]
@@ -109,8 +109,8 @@ pattern("GOOD NIGHT", 32, bassline([31, 38], [[0, 14, 104, 0]]))
 
 # ---- the organ: stabs on the chords; at the top it plays the chorus's tune an octave up, so the room knows it
 setup(2, 0, "ORGAN", 20, [0, 24, 18])
-preset.load for="patch" name="COMBO ORGAN" t=2
-preset.load for="insert" name="ROTARY SLOW" t=2
+preset.load for="patch" name="Combo organ, synth" t=2
+preset.load for="insert" name="Slow rotary" t=2
 track.pan t=2 value=-18
 track.follow t=2 value=0
 let stabs = [[0, 2, 78], [6, 2, 70], [8, 2, 76], [14, 2, 70]]
@@ -134,7 +134,7 @@ pattern("GOOD NIGHT", 32, comp([G, D], [[0, 16, 74]], 0))
 # ---- the tenor: the tune, his words on his notes (the karaoke's lines are these). Pitch correction, set for once to
 # the song's key and not the station's
 singer(3, "POND TENOR", 19, 36, 0, [8, 0, 20])
-preset.load for="insert" name="AUTO-TALENT" t=3
+preset.load for="insert" name="Hard pitch correction" t=3
 insert.param k=0 slot=0 t=3 value=2
 pattern.name value="VERSE 1"
 pattern.len value=64
@@ -188,7 +188,7 @@ pattern("GOOD NIGHT", 32, line([[0, 62, 12], [16, 62, 14]], 92))
 
 # ---- the goblins: they laugh in the gaps of the chorus, and the break is theirs. The crowd laughs with them
 singer(6, "GOBLINS", 15, 48, 12, [18, 0, 14])
-preset.load for="insert" name="LAUGH AT THE DROP" t=6
+preset.load for="insert" name="Laugh on the drop" t=6
 insert.mix slot=0 t=6 value=40
 pattern.name value="HA HA"
 pattern.len value=64
@@ -207,7 +207,7 @@ sing(line([[26, 78, 1], [28, 81, 1], [30, 86, 2]], 100), "ha ha ha")
 
 # ---- the ghost choir: the chords held, in the short verse and the break, their echoes by second class mail
 singer(7, "GHOSTS", 13, 32, 0, [0, 0, 40])
-preset.load for="insert" name="SECOND CLASS" t=7
+preset.load for="insert" name="Slow shuffled echo" t=7
 pattern.name value="OOH"
 pattern.len value=64
 sing(line([[0, 69, 15], [16, 69, 15], [32, 71, 15], [48, 67, 15]], 80), "ooh ooh ooh ooh")

@@ -1,7 +1,7 @@
 // MODEL GRAND against the recorded WARM GRAND (WARM GRAND in ui/samples.wav, four dynamics, about 1.75 s a note), partial
 // by partial: what the first second can compare (docs/PIANO.md 9). Not a test: a measure.
 //
-//   node tools/piano_compare.mjs [--keys 24,36,48] [--layers 2,3,4] [--partials 12] [--preset "MODEL GRAND"] [--json OUT]
+//   node tools/piano_compare.mjs [--keys 24,36,48] [--layers 2,3,4] [--partials 12] [--preset "Grand piano, model"] [--json OUT]
 //
 // The recordings' four layers are four separate strikes at unknown velocities, and their level is the recording's,
 // not the engine's. So each layer is matched to the velocity that puts the model as far under its own velocity 127
@@ -30,7 +30,7 @@ const args = process.argv.slice(2), opt = {};
 for (let i = 0; i < args.length; ++i) if (args[i].startsWith('--')) opt[args[i].slice(2)] = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true;
 const KEYS = opt.keys ? String(opt.keys).split(',').map(Number) : [24, 36, 48, 58, 70, 84, 93, 105];
 const LAYERS = opt.layers ? String(opt.layers).split(',').map(Number) : [2, 3, 4];
-const NP = +(opt.partials ?? 12), PRESET = opt.preset ?? 'MODEL GRAND', SECONDS = 1.75;
+const NP = +(opt.partials ?? 12), PRESET = opt.preset ?? 'Grand piano, model', SECONDS = 1.75;
 const f = (v, d = 1) => v == null || !Number.isFinite(v) ? '-' : (v > 0 ? '+' : '') + v.toFixed(d);
 
 const cache = new Map();

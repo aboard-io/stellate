@@ -788,45 +788,18 @@ function build(M) {
     return s;
   };
   // values renamed in the fiction, read from an older song under their new names (tools/real_names.js keeps the old
-  // ones from coming back): a SOLID's shading, a factory sound's name on a track, its other sounds and its kit's pads; an
+  // ones from coming back): a SOLID's shading, an
   // operator's kind and an effect's or insert's program (`type`, wherever it is), a SAMPLE's sample, a TABLE's set
   // real-names: off (the old names, read once more)
   S.RENAMED = { shade: { GOURAUD: 'SMOOTH' }, type: /** @type {Record<string, string>} */ ({ LA: 'SPLICE', DIMENSION: 'SPACE' }),
-    sample: /** @type {Record<string, string>} */ ({ CLAVINET: 'CLAV', 'KAWAI GRAND': 'WARM GRAND' }), table: /** @type {Record<string, string>} */ ({ 'CP-70 CUBE': 'ELEC GRAND CUBE' }), patch: /** @type {Record<string, string>} */ ({ 'MOOG BASS': 'LADDER BASS', 'PROPHET POLY': 'POLY SYNTH',
-    'JUNO PAD': 'CHORUS PAD', CLAVINET: 'CLAV', 'CUBE CP-70': 'CUBE ELEC GRAND', 'KAWAI GRAND': 'WARM GRAND', 'HUBBARD LEAD': 'S84 VIBRATO LEAD',
-    'LORENZ DRONE': 'BUTTERFLY DRONE', 'HENON STORM': 'BOOMERANG STORM', 'CZ RESO': 'PD RESO' }) };
-  for (const p of ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'TOM', 'RIM', 'COWBELL']) S.RENAMED.patch['LINN ' + p] = '12-BIT ' + p; // (the kits' pads)
-  for (const p of ['KICK', 'SNARE', 'CLAP', 'HAT', 'CYMBAL', 'BONGO', 'RIM', 'GUIRO']) S.RENAMED.patch['CR ' + p] = 'BOX ' + p;
+    sample: /** @type {Record<string, string>} */ ({ CLAVINET: 'CLAV', 'KAWAI GRAND': 'WARM GRAND' }), table: /** @type {Record<string, string>} */ ({ 'CP-70 CUBE': 'ELEC GRAND CUBE' }) };
   // the drum machines' and the bass machine's model numbers (2026-12-11): the sounds, the kits' pads, the samples
-  Object.assign(S.RENAMED.patch, { '303 ACID': 'ACID BOX', '303 SQUELCH': 'ACID SQUELCH', '303 RUBBER': 'ACID RUBBER', '303 DEEP': 'ACID DEEP',
-    '303 SCREAM': 'ACID SCREAM', 'ACID 303': 'ACID BASS', '808 SUB': 'BOOM SUB' });
-  for (const p of ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'OPEN HAT', 'TOM', 'RIM', 'COWBELL', 'RIDE']) S.RENAMED.patch['808 ' + p] = 'BOOM ' + p;
-  for (const p of ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'TOM', 'RIM', 'RIDE']) S.RENAMED.patch['909 ' + p] = 'CLUB ' + p;
   for (const p of ['KICK', 'SNARE', 'RIM', 'CLAP', 'HAT', 'OPEN HAT', 'TOM MID', 'CRASH', 'RIDE', 'COWBELL', 'TAMB']) S.RENAMED.sample['808 ' + p] = 'BOOM ' + p;
-  // the Universal's and NEURAL9's banks (2026-12-21)
-  Object.assign(S.RENAMED.patch, {
-    'DX7 6-Op FM': '6-Op FM', 'Karplus / Bow': 'Pluck / Bow', 'Model Rhodes MkI': 'Model Tine EP', 'Model Wurlitzer 200A': 'Model Reed EP',
-    'Model Clavinet D6': 'Model Clav', 'Hammond B3 Tonewheel': 'Tonewheel Organ', '808 Kick': 'Boom Kick', '909 Kick': 'Club Kick',
-    '808 Snare': 'Boom Snare', '909 Snare': 'Club Snare', 'Alg-5 Rhodes E.Piano': 'Alg-5 Tine E.Piano', 'CZ Resonant Lead': 'PD Resonant Lead',
-    'Buchla Fold Pluck': 'West Coast Fold Pluck', 'Buchla Bongo LPG': 'West Coast Bongo LPG', 'Hammond Jazz 888': 'Tonewheel Jazz 888', 'Gospel Full B3': 'Gospel Full Drawbar',
-    'Vox/Farfisa Combo': 'Transistor Combo', '808 Kick ↔ Buchla Fold': 'Boom Kick ↔ West Coast F', 'DX7 Rhodes E.Piano': 'FM Tine E.Piano', 'Wurlitzer Bark EP': 'Reed Bark EP',
-    'Funk Clavinet': 'Funk Clav', 'Sub Analog Moog Bass': 'Sub Analog Ladder Bass', 'DX7 Solid FM Bass': '6-Op Solid FM Bass', 'Acid Buchla Fold Bass': 'Acid West Coast Fold Bas',
-    'CZ Phase Dist Lead': 'Phase Dist Lead', 'DX7 Dual-Stack Lead': '6-Op Dual-Stack Lead', 'Buchla West Coast Lead': 'Pure West Coast Lead', 'Model Nylon Guitar ↔ Buchla': 'Model Nylon Guitar ↔ Wes',
-    'Model Nylon Guitar ↔ Buc': 'Model Nylon Guitar ↔ Wes', 'DX7 Tine ↔ Shimmer Grains': '6-Op Tine ↔ Shimmer Grai', 'DX7 Tine ↔ Shimmer Grain': '6-Op Tine ↔ Shimmer Grai', 'Karplus Guitar ↔ Grain Cloud': 'Plucked Guitar ↔ Grain C',
-    'Karplus Guitar ↔ Grain C': 'Plucked Guitar ↔ Grain C', 'Moog Sub Bass': 'Ladder Sub Bass', 'Prophet Poly Brass': 'Poly Brass', 'Juno Lush Pad': 'Lush Chorus Pad',
-    'Acid 303 Squelch': 'Acid Squelch', 'DX7 Crystal E.Piano': '6-Op Crystal E.Piano', 'Buchla Excite Pluck': 'West Coast Excite Pluck', 'Hammond B3 Jazz': 'Tonewheel Jazz',
-    'Modeled Rhodes MkI': 'Modeled Tine EP', 'Modeled Wurlitzer 200A': 'Modeled Reed EP', 'Modeled Clavinet D6': 'Modeled Clav' });
   // real-names: on
   // and a name changed for what the thing now does: the TRANSITION's (it was the REMIX) AUTO REMIX, AUTO (2026-12-11)
   S.RENAMED.mode = /** @type {Record<string, string>} */ ({ 'AUTO REMIX': 'AUTO' });
   S.renamed = (/** @type {any} */ s) => {
-    const R = S.RENAMED, nm = (/** @type {any} */ p) => { if (isObj(p) && typeof p.name === 'string' && R.patch[p.name]) p.name = R.patch[p.name]; };
-    const kit = (/** @type {any} */ k) => { if (Array.isArray(k)) k.forEach(nm); };
-    for (const t of Array.isArray(s.tracks) ? s.tracks : []) {
-      if (!isObj(t)) continue;
-      nm(t.patch); kit(t.kit);
-      for (const g of Array.isArray(t.sounds) ? t.sounds : []) if (isObj(g)) { nm(g.patch); kit(g.kit); }
-    }
+    const R = S.RENAMED;
     for (const sc of isObj(s.video) && Array.isArray(s.video.motion) ? s.video.motion : [])
       for (const sh of isObj(sc) && Array.isArray(sc.shapes) ? sc.shapes : []) if (isObj(sh) && R.shade[sh.shade]) sh.shade = R.shade[sh.shade];
     // (an old kind or program is no other `type`'s value, nor an old sample's or set's name a user's: the whole song)

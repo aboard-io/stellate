@@ -1,10 +1,222 @@
-# KITS: MODELED (2), each written as what differs from kit()'s default
-# (ui/spl/libraries/presets.spl). Made into ui/presets/kits.json by node tools/presets.js
+# KITS: ACOUSTIC, played with sticks and brushes
+# Each is written as what differs from kit()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/kits.json by node tools/presets.js
 use "presets"
 let presets = []
 
+# ---- acoustic kit
+
 push(presets, kit({
-  name: "MODELED JAZZ", cat: "MODELED", level: 0,
+  name: "Acoustic kit, sampled", cat: "Drums", group: "Acoustic kit",
+  about: "A recorded drum kit, close and dry.",
+  kit: [
+    {ops: [{type: "SAMPLE", sample: "KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {ops: [{type: "SAMPLE", sample: "SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {ops: [{type: "SAMPLE", sample: "CLAP", rrMode: 3, keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {ops: [{type: "SAMPLE", sample: "HAT CLOSED", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {ops: [{type: "SAMPLE", sample: "HAT OPEN", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {ops: [{type: "SAMPLE", sample: "TOM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {ops: [{type: "SAMPLE", sample: "CLAVES", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {name: "CYMBAL", ops: [{type: "SAMPLE", sample: "CYMBAL", keytrack: 0, env: {a: 0, d: 1100, s: 0, r: 550}}]},
+  ],
+}))
+
+push(presets, kit({
+  name: "Loud room kit, sampled", cat: "Drums", group: "Acoustic kit",
+  about: "The recorded kit tuned lower and longer, for a large room.",
+  kit: [
+    {
+      name: "BIG KICK", filter: 1, cut: 100,
+      ops: [{type: "SAMPLE", sample: "KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "BIG SNARE",
+      ops: [{type: "SAMPLE", sample: "ROOM SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {ops: [{type: "SAMPLE", sample: "CLAP", rrMode: 3, keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {ops: [{type: "SAMPLE", sample: "HAT CLOSED", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {ops: [{type: "SAMPLE", sample: "HAT OPEN", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "BIG TOM", filter: 1, cut: 104,
+      ops: [{type: "SAMPLE", sample: "TOM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {ops: [{type: "SAMPLE", sample: "CLAVES", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {name: "CRASH", ops: [{type: "SAMPLE", sample: "CYMBAL", keytrack: 0, env: {a: 0, d: 1100, s: 0, r: 550}}]},
+  ],
+}))
+
+push(presets, kit({
+  name: "Standard kit, sampled", cat: "Drums", group: "Acoustic kit",
+  about: "The plain General MIDI drum kit.",
+  kit: [
+    {name: "STD KICK", ops: [{type: "SAMPLE", sample: "STD KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "STD SNARE",
+      ops: [{type: "SAMPLE", sample: "STD SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "STD CLAP", ops: [{type: "SAMPLE", sample: "STD CLAP", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {name: "STD HAT", ops: [{type: "SAMPLE", sample: "STD HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "STD OPEN HAT",
+      ops: [{type: "SAMPLE", sample: "STD OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "STD TOM",
+      ops: [{type: "SAMPLE", sample: "STD TOM MID", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "STD RIM", ops: [{type: "SAMPLE", sample: "STD RIM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {name: "STD RIDE", ops: [{type: "SAMPLE", sample: "STD RIDE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+  ],
+}))
+
+push(presets, kit({
+  name: "Room kit, sampled", cat: "Drums", group: "Acoustic kit",
+  about: "The standard kit with more of its room.",
+  kit: [
+    {
+      name: "ROOM KICK",
+      ops: [{type: "SAMPLE", sample: "ROOM KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "ROOM SNARE",
+      ops: [{type: "SAMPLE", sample: "ROOM SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "ROOM CLAP",
+      ops: [{type: "SAMPLE", sample: "ROOM CLAP", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "ROOM HAT", ops: [{type: "SAMPLE", sample: "ROOM HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "ROOM OPEN HAT",
+      ops: [{type: "SAMPLE", sample: "ROOM OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "ROOM TOM",
+      ops: [{type: "SAMPLE", sample: "ROOM TOM MID", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "ROOM RIM", ops: [{type: "SAMPLE", sample: "ROOM RIM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "ROOM RIDE",
+      ops: [{type: "SAMPLE", sample: "ROOM RIDE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+  ],
+}))
+
+push(presets, kit({
+  name: "Power kit, sampled", cat: "Drums", group: "Acoustic kit",
+  about: "A heavy rock kit.",
+  kit: [
+    {
+      name: "POWER KICK",
+      ops: [{type: "SAMPLE", sample: "POWER KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "POWER SNARE",
+      ops: [{type: "SAMPLE", sample: "POWER SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "POWER CLAP",
+      ops: [{type: "SAMPLE", sample: "POWER CLAP", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "POWER HAT",
+      ops: [{type: "SAMPLE", sample: "POWER HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "POWER OPEN HAT",
+      ops: [{type: "SAMPLE", sample: "POWER OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "POWER TOM",
+      ops: [{type: "SAMPLE", sample: "POWER TOM MID", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "POWER RIM",
+      ops: [{type: "SAMPLE", sample: "POWER RIM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "POWER RIDE",
+      ops: [{type: "SAMPLE", sample: "POWER RIDE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+  ],
+}))
+
+push(presets, kit({
+  name: "Jazz kit, sampled", cat: "Drums", group: "Acoustic kit",
+  about: "A lighter recorded kit with a singing ride.",
+  kit: [
+    {
+      name: "JAZZ KICK",
+      ops: [{type: "SAMPLE", sample: "JAZZ KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "JAZZ SNARE",
+      ops: [{type: "SAMPLE", sample: "JAZZ SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "JAZZ CLAP",
+      ops: [{type: "SAMPLE", sample: "JAZZ CLAP", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "JAZZ HAT", ops: [{type: "SAMPLE", sample: "JAZZ HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "JAZZ OPEN HAT",
+      ops: [{type: "SAMPLE", sample: "JAZZ OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "JAZZ TOM",
+      ops: [{type: "SAMPLE", sample: "JAZZ TOM MID", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "JAZZ RIM", ops: [{type: "SAMPLE", sample: "JAZZ RIM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "JAZZ RIDE",
+      ops: [{type: "SAMPLE", sample: "JAZZ RIDE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+  ],
+}))
+
+push(presets, kit({
+  name: "Brush kit, sampled", cat: "Drums", group: "Acoustic kit",
+  about: "A recorded kit played with brushes.",
+  kit: [
+    {
+      name: "BRUSH KICK",
+      ops: [{type: "SAMPLE", sample: "BRUSH KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "BRUSH SNARE",
+      ops: [{type: "SAMPLE", sample: "BRUSH SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "BRUSH CLAP",
+      ops: [{type: "SAMPLE", sample: "BRUSH CLAP", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "BRUSH HAT",
+      ops: [{type: "SAMPLE", sample: "BRUSH HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "BRUSH OPEN HAT",
+      ops: [{type: "SAMPLE", sample: "BRUSH OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "BRUSH TOM",
+      ops: [{type: "SAMPLE", sample: "BRUSH TOM MID", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "BRUSH RIM",
+      ops: [{type: "SAMPLE", sample: "BRUSH RIM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "BRUSH RIDE",
+      ops: [{type: "SAMPLE", sample: "BRUSH RIDE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+  ],
+}))
+
+push(presets, kit({
+  name: "Jazz kit, model", cat: "Drums", group: "Acoustic kit",
+  about: "A small modelled kit with sticks and a brush, the ride ringing.",
+  level: 0,
   pads: ["JAZZ KICK", "JAZZ SNARE", "BRUSH SNARE", "JAZZ HAT", "OPEN HAT", "JAZZ TOM", "SIDE STICK", "JAZZ RIDE"],
   kit: [
     {
@@ -283,7 +495,9 @@ push(presets, kit({
 }))
 
 push(presets, kit({
-  name: "MODELED ACOUSTIC", cat: "MODELED", level: 0,
+  name: "Room kit, model", cat: "Drums", group: "Acoustic kit",
+  about: "A modelled kit in a room, with a floor tom and a crash.",
+  level: 0,
   pads: ["ROOM KICK", "ROOM SNARE", "SIDE STICK", "CLOSED HAT", "OPEN HAT", "JAZZ TOM", "FLOOR TOM", "CRASH"],
   kit: [
     {
@@ -559,20 +773,4 @@ push(presets, kit({
       ],
     },
   ],
-}))
-
-# Hand drums and small percussion, struck skins and bars (docs/GUITAR.md section 9): PLACE is where the hand lands
-def struck(name, wave, note, place, press)
-  return {name: name, cut: 127, res: 0, keytrack: 0, note: note, slop: 0,
-    ops: [{type: "PHYS", wave: wave, vel: 0, pos: 64, posY: place, posZ: press, damp: 50, snap: 0, env: {a: 0, d: 6000, s: 0, r: 2500}}]}
-end
-push(presets, kit({
-  name: "MODELED HANDS", cat: "MODELED", pads: ["CAJON", "CONGA SLAP", "BONGO", "SHAKER", "TAMBOURINE", "CONGA", "CLAVES", "COWBELL"],
-  kit: [struck("CAJON", 27, 60, 127, 0), struck("CONGA SLAP", 16, 55, 10, 40), struck("BONGO", 17, 68, 127, 0), struck("SHAKER", 22, 60, 64, 0),
-    struck("TAMBOURINE", 23, 60, 64, 0), struck("CONGA", 16, 50, 127, 0), struck("CLAVES", 28, 60, 64, 0), struck("COWBELL", 30, 60, 127, 0)],
-}))
-push(presets, kit({
-  name: "MODELED WORLD", cat: "MODELED", pads: ["FRAME DRUM", "DARBUKA", "WOODBLOCK", "RIQ", "TRIANGLE", "DJEMBE", "DAYAN", "BAYAN"],
-  kit: [struck("FRAME DRUM", 21, 50, 127, 0), struck("DARBUKA", 26, 60, 0, 0), struck("WOODBLOCK", 29, 60, 64, 0), struck("RIQ", 23, 64, 64, 0),
-    struck("TRIANGLE", 31, 60, 64, 0), struck("DJEMBE", 20, 55, 127, 0), struck("DAYAN", 18, 61, 64, 0), struck("BAYAN", 19, 40, 127, 0)],
 }))

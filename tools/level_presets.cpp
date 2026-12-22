@@ -2,7 +2,7 @@
 // track against track. Measures through the engine itself (the master section out of the way, the trim's drive
 // and resonance compensation in), so what it measures is what plays.
 //
-//   build/s88level presets [ui] [--write]   every patch at C3 (a wind in its own range: home()), velocity 100 (held a second); every kit's eight pads
+//   build/s88level presets [ui] [--write]   every patch at C3 (or at the preset's own `home`; a wind in its own range: home()), velocity 100 (held two seconds); every kit's eight pads
 //                                           in turn; its loudness is the loudest 400 ms (momentary LUFS), fair to a
 //                                           pluck and a pad alike. --write trims each preset to the target: the trim
 //                                           in dB is its `level` field and its patch.gain (every pad's, on a kit), which
@@ -20,6 +20,7 @@
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/SmartMix.h"
 #include "../tests/Loudness.h"
+#include "preset_names.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -36,6 +37,7 @@ namespace {
 constexpr double SR = 48000;
 constexpr int BLOCK = 512;
 constexpr double PRESET_TARGET = -20; // LUFS of one preset at C3 alone, track at 100, master at unity
+constexpr double PEAK_CEILING = -1; // dBFS: no preset alone goes over it at velocity 100
 constexpr double SONG_TARGET = -14;   // LUFS integrated of a demo song through the whole master
 constexpr double LIMIT_DB = 3;
 constexpr double SONG_SECS = 240;     // the most of a demo song it hears (from the top, SONG mode)        // the most the master's limiter may take off a song's peaks, 99% of the time
@@ -75,6 +77,12 @@ int home(const Json& patch) {
     if (type == "PHYS" && (wave == 13 || wave == 15)) return 60; // accordion, harmonium
     return 48;
 }
+// tagged "spoken", with words of its own: levelled on them (a whisper's held vowel is nearly nothing, its words are not)
+bool speaks(const Json& item) {
+    if (!item["lyric"].isString() || !item["tags"].isArray()) return false;
+    for (const auto& t : item["tags"].items()) if (t.str("") == "spoken") return true;
+    return false;
+}
 struct Measure {
     std::string lib, wav, tj, tw;
     std::unique_ptr<Studio> fresh() const {
@@ -84,8 +92,10 @@ struct Measure {
         st->prepare(SR, BLOCK);
         return st;
     }
-    // one preset, alone: the master at unity and out of the way
-    double preset(const Json& item) const {
+    // one preset, alone: the master at unity and out of the way; one that speaks says its own words (a singer
+    // holds a vowel, as a song's long notes do); its largest
+    // sample in `peak` (dBFS)
+    double preset(const Json& item, double* peak = nullptr) const {
         auto st = fresh();
         const bool kit = item["kit"].isArray();
         bool ok = false;
@@ -93,15 +103,17 @@ struct Measure {
                                 "\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":1}}", &ok);
         Json& tr = song.find("tracks")->at(0);
         if (kit) { tr.set("mode", Json(3)); tr.set("kit", item["kit"]); }
-        else { tr.set("mode", Json(0)); tr.set("patch", item["patch"]); }
+        else { tr.set("mode", Json(0)); tr.set("patch", item["patch"]); if (speaks(item)) tr.set("lyric", item["lyric"]); }
         st->setSong(song);
         Engine& e = st->engine();
         std::vector<float> L(BLOCK), R(BLOCK);
         meas::LoudnessMeter mm(SR);
+        float top = 0;
         e.process(L.data(), R.data(), nullptr, BLOCK);
-        auto run = [&](double secs) { for (int b = 0; b < int(secs * SR / BLOCK); ++b) { e.process(L.data(), R.data(), nullptr, BLOCK); mm.push(L.data(), R.data(), BLOCK); } };
+        auto run = [&](double secs) { for (int b = 0; b < int(secs * SR / BLOCK); ++b) { e.process(L.data(), R.data(), nullptr, BLOCK); mm.push(L.data(), R.data(), BLOCK); for (int i = 0; i < BLOCK; ++i) top = std::max({ top, std::fabs(L[size_t(i)]), std::fabs(R[size_t(i)]) }); } };
         if (kit) for (int p = 0; p < 8; ++p) { e.noteOn(0, p, 100); run(0.3); }
-        else { const int n = home(item["patch"]); e.noteOn(0, n, 100); run(1.2); e.noteOff(0, n); run(0.4); }
+        else { const int n = int(item["home"].num(home(item["patch"]))); e.noteOn(0, n, 100); run(2.0); e.noteOff(0, n); run(0.4); } // (two seconds: a slow pad is at its loudest)
+        if (peak) *peak = 20 * std::log10(double(top) + 1e-10);
         return mm.result().momentaryMax; // the loudest 400 ms: fair to a pluck and a pad alike
     }
     // (spec 74) an insert preset: a phrase (a patch's chord, then a note, a second each) through it, its wet alone (MIX
@@ -194,16 +206,17 @@ int main(int argc, char** argv) {
             Json& rec = section(kits ? "kits" : "patches");
             std::vector<double> before, after;
             std::vector<size_t> at; // (which each is in the list)
-            for (size_t i = 0; i < list.size(); ++i) if (only.empty() || std::find(only.begin(), only.end(), list[i]["name"].str("")) != only.end()) at.push_back(i);
+            for (size_t i = 0; i < list.size(); ++i) if (only.empty() || std::any_of(only.begin(), only.end(), [&](const std::string& n) { return presetIs(list[i], n); })) at.push_back(i);
             for (int pass = 0; pass < (write ? 3 : 1); ++pass) {
                 std::vector<double> now;
                 for (const size_t k : at) {
                     Json& item = list.at(k);
-                    const double l = m.preset(item);
+                    double peak = -200;
+                    const double l = m.preset(item, &peak);
                     now.push_back(l);
                     if (!write || pass == 2) continue;
                     // the trim to the target, into patch.gain (every pad's, on a kit): the MXA-88 applies it per track
-                    double trim = PRESET_TARGET - l;
+                    double trim = std::min(PRESET_TARGET - l, PEAK_CEILING - peak); // (a sharp pluck stops short of clipping)
                     if (std::fabs(trim) < 0.25 || l < -80) continue;
                     const double total = std::round(std::clamp(item["level"].num(0) + trim, -24.0, 24.0) * 100) / 100;
                     if (kits) for (auto& p : item.find("kit")->items()) p.set("gain", Json(total));
@@ -243,14 +256,14 @@ int main(int argc, char** argv) {
         static const char* LIB[] = { "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP" };
         Json patches = Json::parse(readFile(ui + "/presets/patches.json"), &ok), list = Json::parse(readFile(ui + "/presets/inserts.json"), &ok);
         Json patch;
-        for (const auto& p : patches.items()) if (p["name"].str("") == "INIT") patch = p["patch"];
+        for (const auto& p : patches.items()) if (presetIs(p, "INIT")) patch = p["patch"];
         const double dry = m.insert(patch, nullptr);
         Json& rec = section("inserts");
         std::printf("the phrase dry: %.1f LUFS\n", dry);
         for (const auto& item : list.items()) {
             const Json& ins = item["insert"];
             const std::string t = ins["type"].str("");
-            if (!only.empty() && std::find(only.begin(), only.end(), item["name"].str("")) == only.end()) continue;
+            if (!only.empty() && std::none_of(only.begin(), only.end(), [&](const std::string& n) { return presetIs(item, n); })) continue;
             if (std::find_if(std::begin(LIB), std::end(LIB), [&](const char* x) { return t == x; }) == std::end(LIB)) continue;
             const double wet = m.insert(patch, &ins), trim = std::round(std::clamp(dry - wet, -24.0, 24.0) * 100) / 100, now = wet + ins["gain"].num(0);
             const bool out = std::fabs(now - dry) > 1.5;

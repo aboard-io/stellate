@@ -1,7 +1,7 @@
-# PATCHES: CHIP (15), the chip voices of spec 63: macros ticking at 50 or 60 a second, 4-bit levels, the four duties,
-# the stepped triangle, wave RAM, the two noises, the buzzer, the period register. Each written as what differs from
-# patch()'s default, its chip by chip_of() and macro() (ui/spl/libraries/presets.spl). Made into ui/presets/patches.json by
-# node tools/presets.js
+# PATCHES: CHIP, in Synth / Chip: the chip voices of spec 63 (macros at 50 or 60 a second, 4-bit levels, the four duties, wave RAM,
+# noise, the buzzer) and the ones played through the driver
+# Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
 let presets = []
 
@@ -10,22 +10,223 @@ def chip_op(wave, d, s, r)
   return {type: "OSC", wave: wave, env: {a: 0, d: d, s: s, r: r}}
 end
 
+# ---- chip
+
 push(presets, patch({
-  name: "CHIP ARP MAJOR", cat: "CHIP",
+  name: "Chip major chord", cat: "Synth", group: "Chip", tags: ["chord"],
+  about: "One key plays a major triad on three chip pulses.",
+  patch: {
+    filter: 0,
+    ops: [{type: "OSC", wave: 3, pw: 30, env: {d: 500, s: 70, r: 250}}],
+    slop: 0,
+    drv: {
+      rate: 0, sync: 6, speed: 100, vib: {depth: 0, speed: 8, delay: 0}, porta: 0, hr: 1, chord: 0, digi: 0,
+      arp: {
+        ops: 1,
+        rows: [
+          {t: 1, c: 0, m: 0, v: 0, f: 0, r: -1},
+          {t: 1, c: 0, m: 0, v: 4, f: 0, r: -1},
+          {t: 1, c: 0, m: 0, v: 7, f: 0, r: -1},
+          {t: 1, c: 1, m: 0, v: 0, f: 0, r: -1},
+        ],
+      },
+      wave: {ops: 1, rows: []},
+      pulse: {
+        ops: 1,
+        rows: [
+          {t: 1, c: 0, m: 0, v: 1200, f: 0, r: -1},
+          {t: 40, c: 0, m: 1, v: 30, f: 0, r: -1},
+          {t: 40, c: 0, m: 1, v: -30, f: 0, r: -1},
+          {t: 1, c: 1, m: 0, v: 1, f: 0, r: -1},
+        ],
+      },
+      filter: {ops: 1, rows: []},
+    },
+  },
+  flat: {
+    vel: "a STELLATE 84 voice's timbre comes from the driver's tables, not from the key's velocity (only its level follows it)",
+  },
+}))
+
+push(presets, patch({
+  name: "Chip minor chord", cat: "Synth", group: "Chip", tags: ["chord"],
+  about: "One key plays a minor triad on three chip pulses.",
+  patch: {
+    filter: 0,
+    ops: [{type: "OSC", wave: 3, pw: 30, env: {d: 500, s: 70, r: 250}}],
+    slop: 0,
+    drv: {
+      rate: 0, sync: 6, speed: 100, vib: {depth: 0, speed: 8, delay: 0}, porta: 0, hr: 1, chord: 0, digi: 0,
+      arp: {
+        ops: 1,
+        rows: [
+          {t: 1, c: 0, m: 0, v: 0, f: 0, r: -1},
+          {t: 1, c: 0, m: 0, v: 3, f: 0, r: -1},
+          {t: 1, c: 0, m: 0, v: 7, f: 0, r: -1},
+          {t: 1, c: 1, m: 0, v: 0, f: 0, r: -1},
+        ],
+      },
+      wave: {ops: 1, rows: []},
+      pulse: {
+        ops: 1,
+        rows: [
+          {t: 1, c: 0, m: 0, v: 1200, f: 0, r: -1},
+          {t: 40, c: 0, m: 1, v: 30, f: 0, r: -1},
+          {t: 40, c: 0, m: 1, v: -30, f: 0, r: -1},
+          {t: 1, c: 1, m: 0, v: 1, f: 0, r: -1},
+        ],
+      },
+      filter: {ops: 1, rows: []},
+    },
+  },
+  flat: {
+    vel: "a STELLATE 84 voice's timbre comes from the driver's tables, not from the key's velocity (only its level follows it)",
+  },
+}))
+
+push(presets, patch({
+  name: "Chip vibrato lead", cat: "Synth", group: "Chip", tags: ["held"],
+  about: "A chip pulse with a quick vibrato.",
+  patch: {
+    cut: 104, res: 15, glideMode: 2,
+    ops: [{type: "OSC", wave: 3, pw: 40, env: {a: 3, d: 700, r: 260}}],
+    slop: 0,
+    drv: {
+      rate: 0, sync: 6, speed: 100, vib: {depth: 40, speed: 8, delay: 18}, porta: 80, hr: 2, chord: 0, digi: 0,
+      arp: {ops: 1, rows: []},
+      wave: {ops: 1, rows: [{t: 1, c: 0, m: 0, v: 2, f: 0, r: -1}, {t: 1, c: 0, m: 0, v: 3, f: 0, r: -1}]},
+      pulse: {
+        ops: 1,
+        rows: [
+          {t: 1, c: 0, m: 0, v: 700, f: 0, r: -1},
+          {t: 60, c: 0, m: 1, v: 24, f: 0, r: -1},
+          {t: 60, c: 0, m: 1, v: -24, f: 0, r: -1},
+          {t: 1, c: 1, m: 0, v: 1, f: 0, r: -1},
+        ],
+      },
+      filter: {ops: 1, rows: []},
+    },
+  },
+  flat: {
+    vel: "a STELLATE 84 voice's timbre comes from the driver's tables, not from the key's velocity (only its level follows it)",
+  },
+}))
+
+push(presets, patch({
+  name: "Chip sync lead", cat: "Synth", group: "Chip", tags: ["held"],
+  about: "Two chip oscillators in hard sync, bright.",
+  patch: {
+    menv: {a: 0, d: 700, s: 15}, glideMode: 2,
+    ops: [
+      {type: "OSC", wave: 1, level: 0, env: {a: 0, d: 1000, s: 100}},
+      {type: "OSC", wave: 2, ratio: 5, env: {d: 800}, sync: 1},
+    ],
+    lfo: [{shape: 1, rate: 30}],
+    mod: [{src: 1, dst: "OP B PITCH", amt: 60}, {src: 2, dst: "OP B PITCH", amt: 4}],
+    slop: 0,
+    drv: {
+      rate: 0, sync: 6, speed: 100, vib: {depth: 25, speed: 7, delay: 24}, porta: 100, hr: 2, chord: 0, digi: 0,
+      arp: {ops: 1, rows: []}, wave: {ops: 1, rows: []}, pulse: {ops: 1, rows: []}, filter: {ops: 1, rows: []},
+    },
+  },
+  flat: {
+    vel: "a STELLATE 84 voice's timbre comes from the driver's tables, not from the key's velocity (only its level follows it)",
+  },
+}))
+
+push(presets, patch({
+  name: "Chip ring bells", cat: "Synth", group: "Chip", tags: ["strike"],
+  about: "Ring modulation between chip oscillators: a clang with a tail.",
+  patch: {
+    filter: 0, width: 50,
+    ops: [
+      {type: "OSC", wave: 3, ratio: 8, level: 0, env: {a: 0, d: 3000, s: 100, r: 2000}},
+      {type: "OSC", wave: 1, pan: -20, env: {a: 0, d: 1600, s: 0, r: 1200}, ring: 1},
+      {type: "OSC", wave: 1, ratio: 5, level: 45, pan: 20, env: {a: 0, d: 900, s: 0, r: 800}, ring: 1},
+    ],
+    slop: 0,
+  },
+  flat: {
+    vel: "a STELLATE 84 voice's timbre comes from the driver's tables, not from the key's velocity (only its level follows it)",
+  },
+}))
+
+push(presets, patch({
+  name: "Chip filter bass", cat: "Synth", group: "Chip", tags: ["held"],
+  about: "A chip saw over a pulse through a sweeping filter.",
+  patch: {
+    cut: 40, res: 70, drive: 15, keytrack: 20,
+    ops: [
+      {type: "OSC", wave: 3, pw: 45, env: {a: 0, d: 500, s: 70, r: 90}},
+      {type: "OSC", wave: 1, ratio: 1, level: 55, env: {a: 0, d: 500, s: 70, r: 90}},
+    ],
+    slop: 0,
+    drv: {
+      rate: 0, sync: 6, speed: 100, vib: {depth: 0, speed: 8, delay: 0}, porta: 0, hr: 1, chord: 0, digi: 0,
+      arp: {ops: 1, rows: []}, wave: {ops: 1, rows: []},
+      pulse: {
+        ops: 1,
+        rows: [
+          {t: 1, c: 0, m: 0, v: 1800, f: 0, r: -1},
+          {t: 50, c: 0, m: 1, v: -16, f: 0, r: -1},
+          {t: 1, c: 2, m: 0, v: 0, f: 0, r: -1},
+        ],
+      },
+      filter: {
+        ops: 1,
+        rows: [
+          {t: 1, c: 0, m: 0, v: 22, f: 0, r: 85},
+          {t: 10, c: 0, m: 1, v: 5, f: 0, r: -1},
+          {t: 80, c: 0, m: 1, v: -1, f: 0, r: -1},
+          {t: 1, c: 2, m: 0, v: 0, f: 0, r: -1},
+        ],
+      },
+    },
+  },
+  flat: {
+    vel: "a STELLATE 84 voice's timbre comes from the driver's tables, not from the key's velocity (only its level follows it)",
+  },
+}))
+
+push(presets, patch({
+  name: "Chip organ", cat: "Synth", group: "Chip", tags: ["held"],
+  about: "A pulse and a triangle an octave apart.",
+  patch: {
+    cut: 100,
+    ops: [
+      {type: "OSC", wave: 11, pw: 40, env: {a: 5, s: 90, r: 200}},
+      {type: "OSC", wave: 12, ratio: 5, level: 50, pw: 60, env: {a: 5, s: 90, r: 200}},
+    ],
+    slop: 0,
+    drv: {
+      rate: 0, sync: 6, speed: 100, vib: {depth: 15, speed: 10, delay: 30}, porta: 0, hr: 0, chord: 0, digi: 0,
+      arp: {ops: 1, rows: []}, wave: {ops: 1, rows: []}, pulse: {ops: 1, rows: []}, filter: {ops: 1, rows: []},
+    },
+  },
+  flat: {
+    vel: "a STELLATE 84 voice's timbre comes from the driver's tables, not from the key's velocity (only its level follows it)",
+  },
+}))
+
+push(presets, patch({
+  name: "Chip major arp", cat: "Synth", group: "Chip", tags: ["arpeggio"],
+  about: "One key runs through a major triad too fast to count.",
   patch: {filter: 0, ops: [chip_op(3, 400, 100, 120)],
     chip: chip_of({rate: 1, voice: [1], arp: macro([0, 4, 7], 0, -1), duty: macro([2], -1, -1),
       vol: macro([15, 14, 13, 13, 12, 0], 3, 4)})},
 }))
 
 push(presets, patch({
-  name: "CHIP ARP MINOR 7", cat: "CHIP",
+  name: "Chip minor-seventh arp", cat: "Synth", group: "Chip", tags: ["arpeggio"],
+  about: "One key runs through a minor seventh chord too fast to count.",
   patch: {filter: 0, ops: [chip_op(3, 400, 100, 120)],
     chip: chip_of({voice: [1], arp: macro([0, 3, 7, 10], 0, -1), duty: macro([1], -1, -1),
       vol: macro([14, 13, 12, 12, 11, 6, 3, 0], 3, 4)})},
 }))
 
 push(presets, patch({
-  name: "CHIP OCTAVE LEAD", cat: "CHIP",
+  name: "Chip octave lead", cat: "Synth", group: "Chip", tags: ["held"],
+  about: "A pulse that flicks up an octave at the front of each note.",
   patch: {filter: 0, ops: [chip_op(3, 400, 100, 200)],
     chip: chip_of({rate: 1, voice: [1], arp: macro([12, 12, 0], 2, -1), duty: macro([0, 1, 1, 2], 3, -1),
       pitch: macro([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 15, 8, 0, -8, -15, -8, 0], 10, -1),
@@ -33,47 +234,46 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "CHIP DUTY SWEEP", cat: "CHIP",
+  name: "Chip duty sweep", cat: "Synth", group: "Chip", tags: ["held"],
+  about: "A pulse whose width steps as it holds.",
   patch: {filter: 0, ops: [chip_op(3, 500, 100, 250)],
     chip: chip_of({voice: [1], duty: macro([0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 2, 2, 2, 1, 1, 1], 0, -1),
       vol: macro([13, 13, 12, 11, 8, 5, 2, 0], 3, 3)})},
 }))
 
 push(presets, patch({
-  name: "CHIP THIN PULSE", cat: "CHIP",
+  name: "Chip thin pulse", cat: "Synth", group: "Chip", tags: ["held"],
+  about: "A one-eighth pulse, thin and nasal.",
   patch: {filter: 0, ops: [chip_op(3, 500, 100, 150)],
     chip: chip_of({clock: 1, voice: [1], duty: macro([0], -1, -1), vol: macro([15, 12, 10, 9, 8, 8, 4, 0], 5, 5)})},
 }))
 
 push(presets, patch({
-  name: "CHIP ECHO PLUCK", cat: "CHIP",
+  name: "Chip echo pluck", cat: "Synth", group: "Chip", tags: ["pluck"],
+  about: "A short pulse that repeats itself, quieter each time.",
   patch: {filter: 0, ops: [chip_op(3, 900, 100, 80)],
     chip: chip_of({voice: [1], duty: macro([2, 1], -1, -1),
       vol: macro([15, 11, 8, 5, 3, 0, 0, 0, 7, 5, 3, 1, 0, 0, 0, 3, 2, 1, 0], -1, -1)})},
 }))
 
 push(presets, patch({
-  name: "CHIP TRI BASS", cat: "CHIP",
+  name: "Chip triangle bass", cat: "Synth", group: "Chip", tags: ["held"],
+  about: "A stepped triangle that falls into its note.",
   patch: {filter: 0, ops: [chip_op(1, 600, 100, 60)],
-    chip: chip_of({clock: 1, voice: [2], pitch: macro([60, 30, 10, 0], -1, -1)})},
+    chip: chip_of({clock: 1, voice: [2], pitch: {v: [60, 30, 10, 0], loop: -1, rel: -1, mode: 1}})}, # (mode 1: cents from the note, not added up)
 }))
 
 push(presets, patch({
-  name: "CHIP WAVE BASS", cat: "CHIP",
+  name: "Chip wave bass", cat: "Synth", group: "Chip", tags: ["held"],
+  about: "A drawn 32-step wave, low and round.",
   patch: {filter: 0, ops: [chip_op(0, 600, 100, 100)],
     chip: chip_of({clock: 3, voice: [3], wram: [[15, 15, 15, 14, 13, 12, 10, 8, 6, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 6,
       8, 10, 12, 13, 14, 15, 15, 15]], vol: macro([15, 15, 12, 12, 9], 4, 4)})},
 }))
 
 push(presets, patch({
-  name: "CHIP WAVE ORGAN", cat: "CHIP",
-  patch: {filter: 0, ops: [chip_op(0, 400, 100, 200)],
-    chip: chip_of({clock: 3, voice: [3], wram: [[8, 13, 15, 13, 8, 5, 6, 10, 12, 10, 6, 3, 4, 8, 11, 12, 11, 8, 4, 3, 6, 10, 12, 10,
-      6, 5, 8, 11, 12, 9, 4, 2]], pitch: macro([0, 0, 0, 0, 0, 0, 0, 0, 6, 10, 6, 0, -6, -10, -6, 0], 8, -1)})},
-}))
-
-push(presets, patch({
-  name: "CHIP WAVE MORPH", cat: "CHIP",
+  name: "Chip wave morph", cat: "Synth", group: "Chip", tags: ["held"],
+  about: "A drawn wave that steps through several shapes.",
   patch: {filter: 0, ops: [chip_op(0, 400, 100, 250)],
     chip: chip_of({clock: 3, voice: [3], wram: [
       [8, 10, 11, 12, 13, 14, 15, 15, 15, 15, 14, 13, 12, 11, 10, 8, 7, 5, 4, 3, 2, 1, 0, 0, 0, 0, 1, 2, 3, 4, 5, 7],
@@ -83,32 +283,22 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "CHIP BUZZ BASS", cat: "CHIP",
+  name: "Chip buzz bass", cat: "Synth", group: "Chip", tags: ["held"],
+  about: "The hardware envelope used as a wave: a rasping bass.",
   patch: {filter: 0, ops: [chip_op(2, 700, 100, 80)],
     chip: chip_of({clock: 2, voice: [5], buzz: 0, ratio: 1, sq: 100})},
 }))
 
 push(presets, patch({
-  name: "CHIP BUZZ SYNC", cat: "CHIP",
-  patch: {filter: 0, ops: [chip_op(2, 700, 100, 150)],
-    chip: chip_of({clock: 2, voice: [5], buzz: 2, ratio: 0.5, sq: 100, semi: 12,
-      pitch: macro([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 20, 10, 0, -10, -20, -10, 0], 12, -1)})},
-}))
-
-push(presets, patch({
-  name: "CHIP BUZZ ORGAN", cat: "CHIP",
-  patch: {filter: 0, ops: [chip_op(2, 500, 100, 200)],
-    chip: chip_of({clock: 2, voice: [5], buzz: 3, ratio: 2, sq: 50})},
-}))
-
-push(presets, patch({
-  name: "CHIP CONSOLE DUO", cat: "CHIP",
+  name: "Chip pulse pair", cat: "Synth", group: "Chip", tags: ["held"],
+  about: "Two pulse channels a little apart, as in a console game's tune.",
   patch: {filter: 0, algo: 11, ops: [chip_op(3, 600, 100, 150), {type: "OSC", wave: 1, level: 80, env: {a: 0, d: 600, s: 100, r: 150}}],
     chip: chip_of({clock: 1, mix: 1, voice: [1, 2], duty: macro([1], -1, -1), vol: macro([15, 13, 12, 11, 11, 6, 2, 0], 4, 4)})},
 }))
 
 push(presets, patch({
-  name: "CHIP SHORT NOISE", cat: "CHIP",
+  name: "Chip metal noise", cat: "Synth", group: "Chip", tags: ["noise"],
+  about: "The short noise loop: a metallic buzz with a pitch.",
   patch: {filter: 0, ops: [chip_op(6, 600, 100, 200)],
     chip: chip_of({voice: [4], noise: macro([2], -1, -1), vol: macro([12, 12, 11, 10, 9, 8, 6, 4, 2, 0], 3, 3)})},
 }))

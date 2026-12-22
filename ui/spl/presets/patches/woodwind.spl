@@ -1,0 +1,492 @@
+# PATCHES: WOODWIND: flutes, clarinets, double reeds, saxophones
+# Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
+use "presets"
+let presets = []
+
+# ---- flute
+
+push(presets, patch({
+  name: "Breath and sine", cat: "Woodwind", group: "Flute", home: 67, tags: ["breath"],
+  about: "Noise and a sine moving together, like breath across a bottle.",
+  patch: {
+    filter: 3, cut: 67, res: 30, keytrack: 40, fenv: 16, menv: {a: 80, d: 400, s: 30},
+    ops: [
+      {type: "OSC", vel: 45, env: {a: 120, d: 500, r: 400}},
+      {type: "OSC", wave: 6, pos: 40, level: 30, vel: 45, env: {a: 80, d: 300, s: 30}},
+    ],
+    lfo: [
+      {shape: 7, rate: 30},
+      {shape: 0, rate: 84, delay: 300, depth: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [
+      {src: 2, dst: "CUTOFF", amt: 15},
+      {src: 5, dst: "CUTOFF", amt: 12},
+      {src: 3, dst: "PITCH", amt: 1.25},
+      {src: 7, dst: "LFO 2 AMOUNT", amt: 100},
+    ],
+  },
+}))
+
+push(presets, patch({
+  name: "Flute, sampled", cat: "Woodwind", group: "Flute", home: 72, tags: ["legato"],
+  about: "A recorded flute with a slow, soft start.",
+  patch: {
+    cut: 94, keytrack: 40, fenv: 10, menv: {a: 0, d: 250, r: 200},
+    ops: [{type: "SAMPLE", sample: "FLUTE", env: {a: 30, d: 1500, s: 85, r: 250}}],
+    lfo: [
+      {rate: 84, delay: 500, depth: 40},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 16}, {src: 7, dst: "LFO 1 AMOUNT", amt: 60}],
+  },
+}))
+
+push(presets, patch({
+  name: "Pan flute, sampled", cat: "Woodwind", group: "Flute", home: 72, tags: ["breath"],
+  about: "Recorded pan pipes, breath first and then the note.",
+  patch: {
+    cut: 94, keytrack: 40, fenv: 12, menv: {a: 0, d: 200, r: 200},
+    ops: [{type: "SAMPLE", sample: "PAN FLUTE", env: {a: 40, d: 1500, s: 85}}],
+    lfo: [
+      {rate: 83, delay: 500, depth: 33},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 14}, {src: 7, dst: "LFO 1 AMOUNT", amt: 67}],
+  },
+}))
+
+push(presets, patch({
+  name: "Shakuhachi, sampled", cat: "Woodwind", group: "Flute", home: 67, tags: ["breath"],
+  about: "A recorded shakuhachi with added breath noise.",
+  patch: {
+    cut: 92, keytrack: 40, fenv: 15, menv: {a: 30, d: 400, s: 20},
+    ops: [
+      {type: "SAMPLE", sample: "SHAKUHACHI", vel: 55, env: {a: 60, d: 2000, r: 400}},
+      {type: "OSC", wave: 6, pos: 60, level: 16, vel: 85, env: {a: 50, d: 200, s: 10, r: 200}},
+    ],
+    lfo: [
+      {},
+      {},
+      {shape: 0, rate: 85, sync: 0, delay: 400, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 7, dst: "PITCH", amt: 8}, {src: 5, dst: "CUTOFF", amt: 14}, {src: 12, dst: "PITCH", amt: 0.5}],
+  },
+}))
+
+push(presets, patch({
+  name: "Recorder, sampled", cat: "Woodwind", group: "Flute", home: 72, tags: ["legato"],
+  about: "A recorded recorder, plain and steady.",
+  patch: {
+    cut: 96, keytrack: 40, fenv: 12, menv: {a: 0, d: 150, r: 150},
+    ops: [{type: "SAMPLE", sample: "RECORDER", vel: 45, env: {a: 20, d: 1500, s: 90, r: 200}}],
+    lfo: [
+      {},
+      {},
+      {shape: 0, rate: 85, sync: 0, delay: 400, retrig: 1, uni: 0, depth: 40},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 12}, {src: 12, dst: "PITCH", amt: 1.25}, {src: 7, dst: "LFO 3 AMOUNT", amt: 60}],
+  },
+}))
+
+push(presets, patch({
+  name: "Tin whistle, sampled", cat: "Woodwind", group: "Flute", home: 79, tags: ["legato"],
+  about: "A recorded whistle, high and pure.",
+  patch: {
+    cut: 96, keytrack: 40, fenv: 10, menv: {a: 0, d: 150, r: 150},
+    ops: [{type: "SAMPLE", sample: "WHISTLE", vel: 45, env: {a: 10, d: 1500, s: 90, r: 150}}],
+    lfo: [
+      {rate: 86, delay: 300, depth: 20},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 12}, {src: 7, dst: "LFO 1 AMOUNT", amt: 80}],
+  },
+}))
+
+# A flute simulated: a jet of breath across an edge, a tube, and the player's own vibrato.
+push(presets, patch({
+  name: "Flute, model", cat: "Woodwind", group: "Flute", home: 76, tags: ["legato", "breath"],
+  about: "A jet of breath across an edge, with the player's own vibrato.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 10, vel: 50, pos: 102, posY: 64, posZ: 28, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A piccolo simulated: the flute's little sister. Play it high.
+push(presets, patch({
+  name: "Piccolo, model", cat: "Woodwind", group: "Flute", home: 88, tags: ["legato", "breath"],
+  about: "The flute's little sister. Play it from C6 up.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 11, vel: 50, pos: 102, posY: 64, posZ: 20, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A recorder simulated: the windway aims the breath, so the tone is plain and steady.
+push(presets, patch({
+  name: "Recorder, model", cat: "Woodwind", group: "Flute", home: 77, tags: ["legato", "breath"],
+  about: "A windway aims the breath, so the tone is plain and steady.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 12, vel: 50, pos: 102, posY: 64, posZ: 0, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# Pan pipes simulated, a stopped tube a note. Set by physics: there was no recording to fit.
+push(presets, patch({
+  name: "Pan pipes, model", cat: "Woodwind", group: "Flute", home: 74, tags: ["breath"],
+  about: "A stopped tube for each note, with more breath than edge.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 13, vel: 50, pos: 102, posY: 64, posZ: 0, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A shakuhachi simulated: a wide mouth and a lot of breath. Set by physics: there was no recording to fit.
+push(presets, patch({
+  name: "Shakuhachi, model", cat: "Woodwind", group: "Flute", home: 72, tags: ["legato", "breath"],
+  about: "A wide mouth and a lot of breath.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 14, vel: 50, pos: 102, posY: 64, posZ: 30, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# An ocarina simulated: a closed vessel, almost a pure tone.
+push(presets, patch({
+  name: "Ocarina, model", cat: "Woodwind", group: "Flute", home: 77, tags: ["legato", "breath"],
+  about: "A closed vessel, almost a pure tone.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 15, vel: 50, pos: 102, posY: 64, posZ: 10, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# ---- clarinet
+
+push(presets, patch({
+  name: "Clarinet, sampled", cat: "Woodwind", group: "Clarinet", home: 62, tags: ["legato"],
+  about: "A recorded clarinet with a hollow wave under it.",
+  patch: {
+    cut: 80, keytrack: 35, fenv: 10, menv: {a: 20, d: 400, s: 50, r: 250},
+    ops: [
+      {type: "SAMPLE", sample: "CLARINET", env: {a: 20, d: 2000, s: 85, r: 200}},
+      {type: "OSC", wave: 3, level: 15, env: {a: 30, d: 800, r: 200}},
+    ],
+    lfo: [
+      {},
+      {},
+      {shape: 0, rate: 85, sync: 0, delay: 400, retrig: 1, uni: 0, depth: 40},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 16}, {src: 12, dst: "PITCH", amt: 1.25}, {src: 7, dst: "LFO 3 AMOUNT", amt: 60}],
+  },
+}))
+
+# A clarinet simulated: a reed on a straight tube, so the low notes are hollow.
+push(presets, patch({
+  name: "Clarinet, model", cat: "Woodwind", group: "Clarinet", home: 67, tags: ["legato", "breath"],
+  about: "A reed on a straight tube, so the low notes are hollow.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 8, vel: 50, pos: 104, posY: 50, posZ: 36, damp: 50, breath: 8, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A bass clarinet simulated: dark, woody, slow to speak at the bottom.
+push(presets, patch({
+  name: "Bass clarinet, model", cat: "Woodwind", group: "Clarinet", home: 53,
+  tags: ["legato", "breath"],
+  about: "Dark and woody, slow to speak at the bottom.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 9, vel: 50, pos: 104, posY: 50, posZ: 36, damp: 50, breath: 8, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# ---- oboe and bassoon
+
+push(presets, patch({
+  name: "Oboe, sampled", cat: "Woodwind", group: "Oboe and bassoon", home: 72, tags: ["legato"],
+  about: "A recorded oboe, narrow and penetrating.",
+  patch: {
+    cut: 89, keytrack: 35, fenv: 12, menv: {a: 15, d: 400, s: 50, r: 250},
+    ops: [{type: "SAMPLE", sample: "OBOE", env: {a: 20, d: 2000, s: 85, r: 200}}],
+    lfo: [
+      {rate: 86, delay: 400, depth: 40},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 16}, {src: 7, dst: "LFO 1 AMOUNT", amt: 60}],
+  },
+}))
+
+push(presets, patch({
+  name: "Shehnai, sampled", cat: "Woodwind", group: "Oboe and bassoon", home: 72, tags: ["legato"],
+  about: "A recorded shehnai, the loud North Indian oboe.",
+  patch: {
+    cut: 87, keytrack: 35, fenv: 12, menv: {a: 10, d: 400, s: 50, r: 250}, glide: 60, glideMode: 1,
+    ops: [{type: "SAMPLE", sample: "SHENAI", vel: 55, env: {a: 10, d: 2000, s: 90, r: 200}}],
+    lfo: [
+      {},
+      {},
+      {shape: 0, rate: 85, sync: 0, delay: 400, retrig: 1, uni: 0, depth: 40},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 18}, {src: 12, dst: "PITCH", amt: 1.25}, {src: 7, dst: "LFO 3 AMOUNT", amt: 60}],
+  },
+}))
+
+# An oboe simulated: a double reed on a narrow cone.
+push(presets, patch({
+  name: "Oboe, model", cat: "Woodwind", group: "Oboe and bassoon", home: 72, tags: ["legato", "breath"],
+  about: "A double reed on a narrow cone.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 4, vel: 50, pos: 105, posY: 43, posZ: 36, damp: 50, breath: 6, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# An English horn simulated: a fifth under the oboe, rounder at the bell.
+push(presets, patch({
+  name: "English horn, model", cat: "Woodwind", group: "Oboe and bassoon", home: 65,
+  tags: ["legato", "breath"],
+  about: "A fifth under the oboe, rounder at the bell.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 5, vel: 50, pos: 105, posY: 43, posZ: 36, damp: 50, breath: 6, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A bassoon simulated.
+push(presets, patch({
+  name: "Bassoon, model", cat: "Woodwind", group: "Oboe and bassoon",
+  tags: ["legato", "breath"],
+  about: "A double reed on a long folded cone.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 6, vel: 50, pos: 105, posY: 43, posZ: 70, damp: 75, breath: 6, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A contrabassoon simulated: an octave under the bassoon. You hear the reed's beats.
+push(presets, patch({
+  name: "Contrabassoon, model", cat: "Woodwind", group: "Oboe and bassoon", home: 36,
+  tags: ["legato", "breath"],
+  about: "An octave under the bassoon; the reed's beats can be heard.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 7, vel: 50, pos: 115, posY: 43, posZ: 36, damp: 75, breath: 6, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# ---- saxophone
+
+push(presets, patch({
+  name: "Tenor sax, sampled", cat: "Woodwind", group: "Saxophone", tags: ["legato"],
+  about: "A recorded tenor saxophone, full and reedy.",
+  patch: {
+    cut: 85, keytrack: 35, fenv: 15, menv: {a: 20, d: 500, s: 40},
+    ops: [{type: "SAMPLE", sample: "TENOR SAX", vel: 60, env: {a: 15, d: 2500, s: 85, r: 220}}],
+    lfo: [
+      {rate: 85, delay: 450, depth: 50},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}],
+  },
+}))
+
+push(presets, patch({
+  name: "Alto sax, sampled", cat: "Woodwind", group: "Saxophone", tags: ["legato"],
+  about: "A recorded alto saxophone, bright and vocal.",
+  patch: {
+    cut: 83, keytrack: 35, fenv: 15, menv: {a: 20, d: 500, s: 40},
+    ops: [{type: "SAMPLE", sample: "ALTO SAX", vel: 60, env: {a: 15, d: 2500, s: 85, r: 220}}],
+    lfo: [
+      {rate: 86, delay: 450, depth: 50},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}],
+  },
+}))
+
+push(presets, patch({
+  name: "Baritone sax, sampled", cat: "Woodwind", group: "Saxophone", tags: ["legato"],
+  about: "A recorded baritone saxophone, broad and rough.",
+  patch: {
+    cut: 83, fenv: 15, menv: {a: 20, d: 500, s: 40},
+    ops: [{type: "SAMPLE", sample: "BARITONE SAX", vel: 60, env: {a: 15, d: 2500, s: 85, r: 220}}],
+    lfo: [
+      {},
+      {},
+      {shape: 0, rate: 85, sync: 0, delay: 400, retrig: 1, uni: 0, depth: 40},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 12, dst: "PITCH", amt: 1.25}, {src: 7, dst: "LFO 3 AMOUNT", amt: 60}],
+  },
+}))
+
+# A tenor that scoops up into each note and falls off it when let go. Soft notes are dark and breathy, hard ones rasp; vibrato arrives late, more with the mod wheel.
+push(presets, patch({
+  name: "Scooped tenor, sampled", cat: "Woodwind", group: "Saxophone",
+  tags: ["scoop", "fall"],
+  about: "A recorded tenor that scoops up into each note and falls off it; vibrato comes late.",
+  patch: {
+    filter: 1,
+    cut: 70,
+    res: 8,
+    keytrack: 40,
+    fenv: 10,
+    drive: 5,
+    slop: 10,
+    menv: {a: 90, d: 10, s: 100, r: 260},
+    ops: [{type: "SAMPLE", sample: "TENOR SAX", vel: 45, level: 100, fine: -60, env: {a: 25, d: 2500, s: 85, r: 240}}, {type: "OSC", wave: 6, vel: 0, level: 14, env: {a: 10, d: 180, s: 30, r: 120}}, {type: "OFF"}, {type: "OFF"}],
+    lfo: [{rate: 82, delay: 420, depth: 45}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
+    mod: [{src: 1, dst: "PITCH", amt: 2.5}, {src: 2, dst: "PITCH", amt: 1}, {src: 5, dst: "CUTOFF", amt: 45}, {src: 5, dst: "DRIVE", amt: 30}, {src: 5, dst: "OP B LEVEL", amt: -40}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}],
+  },
+}))
+
+# An alto that scoops up into each note and falls off it when let go. Soft notes are dark and breathy, hard ones rasp; vibrato arrives late, more with the mod wheel.
+push(presets, patch({
+  name: "Scooped alto, sampled", cat: "Woodwind", group: "Saxophone",
+  tags: ["scoop", "fall"],
+  about: "A recorded alto that scoops up into each note and falls off it; vibrato comes late.",
+  patch: {
+    filter: 1,
+    cut: 72,
+    res: 8,
+    keytrack: 40,
+    fenv: 10,
+    drive: 5,
+    slop: 10,
+    menv: {a: 90, d: 10, s: 100, r: 260},
+    ops: [{type: "SAMPLE", sample: "ALTO SAX", vel: 45, level: 100, fine: -60, env: {a: 25, d: 2500, s: 85, r: 240}}, {type: "OSC", wave: 6, vel: 0, level: 14, env: {a: 10, d: 180, s: 30, r: 120}}, {type: "OFF"}, {type: "OFF"}],
+    lfo: [{rate: 84, delay: 420, depth: 45}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
+    mod: [{src: 1, dst: "PITCH", amt: 2.5}, {src: 2, dst: "PITCH", amt: 1}, {src: 5, dst: "CUTOFF", amt: 45}, {src: 5, dst: "DRIVE", amt: 30}, {src: 5, dst: "OP B LEVEL", amt: -40}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}],
+  },
+}))
+
+# ---- WIND: saxophones simulated, not sampled (src/stellate88/Reed.cpp, docs/WIND.md). Pressure blows harder, the
+# wheel brings the jaw's vibrato in (the pitch, and the lip with it), the bend loosens the lip and the throat. On a
+# MONO track a held note slurs.
+
+# A soprano simulated: a reed on a narrow cone, bright and close.
+push(presets, patch({
+  name: "Soprano sax, model", cat: "Woodwind", group: "Saxophone", home: 67,
+  tags: ["legato", "breath"],
+  about: "A reed on a narrow cone, bright and close.",
+  patch: {
+    filter: 0, slop: 5, player: 50,
+    ops: [{type: "WIND", wave: 0, pos: 100, posY: 40, posZ: 45, damp: 45, breath: 6, snap: 0, cons: 55, env: {a: 30, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
+    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
+  },
+  flat: {vel: "the model takes velocity itself: the attack\'s breath and the tongue\'s accent", env: "the model brightens itself as the breath grows and the reed beats"},
+}))
+
+# An alto simulated: the reed, the cone, the player's breath and tongue.
+push(presets, patch({
+  name: "Alto sax, model", cat: "Woodwind", group: "Saxophone", tags: ["legato", "breath"],
+  about: "The reed, the cone, the player's breath and tongue.",
+  patch: {
+    filter: 0, slop: 5, player: 50,
+    ops: [{type: "WIND", wave: 1, pos: 102, posY: 40, posZ: 40, damp: 50, breath: 8, snap: 0, cons: 60, env: {a: 30, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
+    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
+  },
+  flat: {vel: "the model takes velocity itself: the attack\'s breath and the tongue\'s accent", env: "the model brightens itself as the breath grows and the reed beats"},
+}))
+
+# A tenor simulated: blow harder for a brighter, louder note.
+push(presets, patch({
+  name: "Tenor sax, model", cat: "Woodwind", group: "Saxophone", tags: ["legato", "breath"],
+  about: "A modelled tenor: blow harder for a brighter, louder note.",
+  patch: {
+    filter: 0, slop: 5, player: 50,
+    ops: [{type: "WIND", wave: 2, pos: 104, posY: 40, posZ: 40, damp: 50, breath: 8, snap: 0, cons: 60, env: {a: 30, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
+    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
+  },
+  flat: {vel: "the model takes velocity itself: the attack\'s breath and the tongue\'s accent", env: "the model brightens itself as the breath grows and the reed beats"},
+}))
+
+# A baritone simulated: the widest cone, its bell notes honk.
+push(presets, patch({
+  name: "Baritone sax, model", cat: "Woodwind", group: "Saxophone", tags: ["legato", "breath"],
+  about: "The widest cone; its lowest notes honk.",
+  patch: {
+    filter: 0, slop: 5, player: 50,
+    ops: [{type: "WIND", wave: 3, pos: 106, posY: 38, posZ: 40, damp: 55, breath: 8, snap: 0, cons: 65, env: {a: 30, d: 400, s: 100, r: 140}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
+    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
+  },
+  flat: {vel: "the model takes velocity itself: the attack\'s breath and the tongue\'s accent", env: "the model brightens itself as the breath grows and the reed beats"},
+}))
+
+# A ballad tenor in subtone: a loose lip, soft breath, more air than reed, notes begun with the breath alone.
+push(presets, patch({
+  name: "Subtone tenor sax, model", cat: "Woodwind", group: "Saxophone",
+  tags: ["legato", "breath"],
+  about: "A loose lip and soft breath, more air than reed: a ballad tenor.",
+  patch: {
+    filter: 0, slop: 5, player: 50,
+    ops: [{type: "WIND", wave: 2, pos: 64, posY: 30, posZ: 35, damp: 35, breath: 60, snap: 0, cons: 10, env: {a: 70, d: 600, s: 100, r: 320}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    lfo: [{rate: 84, delay: 600, depth: 45}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
+    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
+  },
+  flat: {vel: "the model takes velocity itself: the attack\'s breath and the tongue\'s accent", env: "the model brightens itself as the breath grows and the reed beats"},
+}))
+
+# A rock tenor that growls: the player hums into the horn, blows hard and tongues each note.
+push(presets, patch({
+  name: "Growl tenor sax, model", cat: "Woodwind", group: "Saxophone", tags: ["growl"],
+  about: "The player hums into the horn, blows hard and tongues each note.",
+  patch: {
+    filter: 0, slop: 5, player: 50,
+    ops: [{type: "WIND", wave: 2, pos: 100, posY: 60, posZ: 40, damp: 65, breath: 25, snap: 70, cons: 80, env: {a: 15, d: 400, s: 100, r: 90}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
+    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 25}, {src: 15, dst: "TABLE Z", amt: 30}],
+  },
+  flat: {vel: "the model takes velocity itself: the attack\'s breath and the tongue\'s accent", env: "the model brightens itself as the breath grows and the reed beats"},
+}))
+
+# A bright funk alto: a firm lip on a hard reed, every note hit with the tongue and stopped short.
+push(presets, patch({
+  name: "Funk alto sax, model", cat: "Woodwind", group: "Saxophone", tags: ["staccato"],
+  about: "A firm lip on a hard reed, every note tongued and stopped short.",
+  patch: {
+    filter: 0, slop: 5, player: 50,
+    ops: [{type: "WIND", wave: 1, pos: 92, posY: 68, posZ: 40, damp: 72, breath: 12, snap: 0, cons: 95, env: {a: 8, d: 400, s: 100, r: 50}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    lfo: [{rate: 84, delay: 600, depth: 20}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
+    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
+  },
+  flat: {vel: "the model takes velocity itself: the attack\'s breath and the tongue\'s accent", env: "the model brightens itself as the breath grows and the reed beats"},
+}))

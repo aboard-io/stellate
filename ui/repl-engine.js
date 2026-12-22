@@ -2265,7 +2265,7 @@ function create(host) {
         if (!restStr) { push('err', 'Usage: preset <name>'); return { prefill: null, adjust: null }; }
         const list = getPresetList();
         const q = restStr.toLowerCase();
-        const hit = list.find(p => String(p.name || '').toLowerCase() === q) || list.find(p => String(p.name || '').toLowerCase().includes(q));
+        const hit = (host.presetNamed && host.presetNamed(restStr)) || list.find(p => String(p.name || '').toLowerCase() === q) || list.find(p => String(p.name || '').toLowerCase().includes(q));
         if (!hit) { push('err', 'No preset matching: ' + restStr); return { prefill: null, adjust: null }; }
         await host.applyPreset(trackIdx(), hit);
         push('out', 'Loaded preset: ' + hit.name + ' → ' + (song().tracks[trackIdx()].name || 'Track'));
@@ -2509,8 +2509,8 @@ function create(host) {
         label: String(p.name || ''),
         insert: 'preset ' + String(p.name || ''),
         cat: String(p.cat || 'PRESET'),
-        desc: p.note ? String(p.note).slice(0, 48) : (p.cat ? p.cat + ' preset' : 'Load preset'),
-        match: String(p.name || '') + ' ' + String(p.cat || ''),
+        desc: p.about || p.note ? String(p.about || p.note).slice(0, 60) : (p.cat ? p.cat + ' preset' : 'Load preset'),
+        match: [p.name, p.cat, p.group].filter(Boolean).join(' '),
       })), q, 12);
       baseHelp.live = list.length ? (list.length + ' presets · target: ' + trName + (q ? (' · ' + hits.length + ' shown') : '')) : 'Loading presets…';
       return { help: baseHelp, items: hits };

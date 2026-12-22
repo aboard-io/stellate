@@ -551,7 +551,7 @@ let acid = {
     {type: "COMPRESSOR", p: [55, 46, 45, 45], steps: 65535, mix: 100, on: 1},
     {type: "FILTER", p: [0, 10, 0, 2], steps: 65535, mix: 0, on: 1, mode: 2, band: "hp"},
   ],
-  role: "BASS", sound: "ACID BOX",
+  role: "BASS", sound: "Acid bass",
   eq: {on: 1, low: 51.2, lowF: 49.8, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 acid.patterns = [
@@ -1453,7 +1453,7 @@ let piano = {
     {type: "TRANCE GATE", p: [0, 85, 15, 0], steps: 61166, mix: 55, on: 1},
     {type: "FILTER", p: [0, 10, 0, 2], steps: 65535, mix: 0, on: 1, mode: 2, band: "hp"},
   ],
-  role: "KEYS", sound: "GRAND PIANO",
+  role: "KEYS", sound: "Grand piano, sampled",
   eq: {on: 1, low: 46.9, lowF: 79.9, mid: 64, midF: 55, midQ: 51, high: 66.1, highF: 90},
 }
 piano.patterns = [
@@ -1750,7 +1750,7 @@ piano.patterns = [
 let acid_box = {
   name: "ACID BOX", mode: "MONO", level: 61, pan: 31, sends: [40, 0, 32],
   inserts: [{type: "DIODE CLIP", p: [50, 60, 0, 67], steps: 65535, mix: 5, on: 1, band: "motion"}],
-  role: "LEAD", sound: "ACID BOX",
+  role: "LEAD", sound: "Acid bass",
   eq: {on: 1, low: 64, lowF: 64, mid: 70.3, midF: 86.7, midQ: 51, high: 70.3, highF: 90},
 }
 acid_box.patterns = [
@@ -1986,7 +1986,7 @@ drums.kit = [
 
 # ACID
 acid.patch = {
-  name: "ACID BOX", filter: 2, cut: 46, res: 78, drive: 25, keytrack: 20, fenv: 70,
+  name: "Acid bass", filter: 2, cut: 46, res: 78, drive: 25, keytrack: 20, fenv: 70,
   menv: {a: 0, d: 220, r: 120}, glide: 70, glideMode: 2, accent: 85, gain: -4.48,
   ops: [
     {
@@ -2005,7 +2005,7 @@ acid.patch = {
 
 # PIANO
 piano.patch = {
-  name: "GRAND PIANO", cut: 93, keytrack: 45, fenv: 10, menv: {a: 0, d: 1500, r: 400}, panMode: 3, width: 40,
+  name: "Grand piano, sampled", cut: 93, keytrack: 45, fenv: 10, menv: {a: 0, d: 1500, r: 400}, panMode: 3, width: 40,
   gain: -0.2,
   ops: [
     {
@@ -2020,7 +2020,7 @@ piano.patch = {
 
 # ACID BOX
 acid_box.patch = {
-  name: "ACID BOX", filter: 2, cut: 46, res: 78, drive: 25, keytrack: 20, fenv: 70,
+  name: "Acid bass", filter: 2, cut: 46, res: 78, drive: 25, keytrack: 20, fenv: 70,
   menv: {a: 0, d: 220, r: 120}, glide: 70, glideMode: 2, accent: 85, gain: -4.48,
   ops: [
     {

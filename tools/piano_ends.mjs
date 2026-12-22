@@ -11,12 +11,14 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fft, readAiff, noteStart, refTakes, refKey, onsetAndAttack, brightness, findPartials, analyse } from './piano_measure.mjs';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary;
 
 const args = process.argv.slice(2), opt = {};
 for (let i = 0; i < args.length; ++i) if (args[i].startsWith('--')) opt[args[i].slice(2)] = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true;
 const ONLY = opt.only ? new Set(String(opt.only).split(',')) : null, want = g => !ONLY || ONLY.has(g);
 const KEYS = opt.keys ? new Set(String(opt.keys).split(',').map(Number)) : null;
-const VEL = { pp: 33, mf: 80, ff: 112 }, PRESET = opt.preset ?? 'MODEL GRAND', RATE = 48000;
+const VEL = { pp: 33, mf: 80, ff: 112 }, PRESET = opt.preset ?? 'Grand piano, model', RATE = 48000;
 const db = p => 10 * Math.log10(Math.max(p, 1e-30));
 const pitch = k => 440 * 2 ** ((k - 69) / 12);
 
@@ -38,7 +40,7 @@ async function engine() {
 // notes: [{ key, vel, at (s) }], the pedal down from the start if pedal; mono
 export async function play(notes, seconds, pedal = false) {
   const { m, call, patches } = await engine(), block = 128;
-  call('setSong', JSON.stringify({ tracks: [{ patch: patches.find(p => p.name === PRESET).patch, sends: [0, 0, 0] }] }));
+  call('setSong', JSON.stringify({ tracks: [{ patch: named(patches, PRESET).patch, sends: [0, 0, 0] }] }));
   for (let i = 0; i < 50; ++i) m._s88_process(block);
   if (pedal) m._s88_midi(0, 176, 64, 127);
   const n = Math.ceil(seconds * RATE / block) * block, out = new Float64Array(n);

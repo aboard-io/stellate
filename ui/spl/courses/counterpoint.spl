@@ -15,19 +15,19 @@ song.key value=0
 song.scale value="MAJOR"
 track.select t=1
 track.mode v=1
-preset.load for="patch" name="CELLO" t=1
+preset.load for="patch" name="Cello, sampled" t=1
 track.rename t=1 value="CANTUS"
 track.select t=2
 track.mode v=1
-preset.load for="patch" name="OBOE" t=2
+preset.load for="patch" name="Oboe, sampled" t=2
 track.rename t=2 value="LINE"
 track.select t=3
 track.mode v=1
-preset.load for="patch" name="CELLO" t=3
+preset.load for="patch" name="Cello, sampled" t=3
 track.rename t=3 value="EX CANTUS"
 track.select t=5
 track.mode v=1
-preset.load for="patch" name="OBOE" t=5
+preset.load for="patch" name="Oboe, sampled" t=5
 track.rename t=5 value="EX LINE"
 # the cantus of the examples, and of the tasks: a note a unit (half a bar), eight units, four bars
 let cantus = "c4 d4 f4 e4 g4 f4 d4 c4"

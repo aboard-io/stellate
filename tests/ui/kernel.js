@@ -2033,7 +2033,7 @@ module.exports = (H, assert) => {
     const before=V.clone(M.song), t=U.track;
     try {
       V.selectTrack(M.song.tracks.findIndex(tr=>tr.mode===3));
-      for (const [name,last] of [['BOOM','drumBell'],['POWER','drumRide']]) {
+      for (const [name,last] of [['Boom kit','drumBell'],['Power kit, sampled','drumRide']]) {
         await C.exec('preset.load',{for:'kit',name});
         const icons=Array.from({length:8},(_,pad)=>C.iconOf('drum.pad',{pad}));
         assert.deepStrictEqual(icons,['drumKick','drumSnare','drumClap','drumHat','drumOpen','drumTom','drumRim',last]);

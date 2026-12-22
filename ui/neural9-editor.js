@@ -776,8 +776,8 @@ function mount(root,host){
   const bank=drums?presets.kits:presets.patches;
   bank?.forEach((v,i)=>{
     // Grand Piano 3 already appears in the model picker.
-    if(!drums && v.name==='MODEL GRAND' && v.patch?.ops?.[0]?.type==='PIANO')return;
-    options.push(['p'+i,v.name,v.cat]);
+    if(v.retired || (!drums && v.patch?.ops?.[0]?.type==='PIANO'))return;
+    options.push(['p'+i,v.name,drums?v.group:v.cat+' · '+v.group]);
   });
   menu(bar,'Load sound',options,'',async v=>{
     state.link=null;state.start=null;state.op=0;state.showLinks=false;state.editCorner=false;

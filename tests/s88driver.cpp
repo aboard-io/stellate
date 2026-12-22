@@ -6,6 +6,7 @@
 // go so the next attacks; vibrato waits for its delay; portamento is a straight line; a song of driven patches plays
 // the same samples on the SIMD engine and the scalar reference; and a patch without a driver is untouched.
 #include "../src/stellate88/Studio.h"
+#include "../tools/preset_names.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -369,7 +370,7 @@ int main() {
         bool ok = false;
         const Json kits = Json::parse(ks.str(), &ok);
         std::string kit;
-        for (const auto& k : kits.items()) if (k["name"].str("") == "S84 DRUMS") kit = k["kit"].dump();
+        for (const auto& k : kits.items()) if (presetIs(k, "Chip noise kit")) kit = k["kit"].dump();
         auto drums = [&](int mute) {
             const std::string s = "{\"v\":3,\"name\":\"K\",\"bpm\":125,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"mix\":{\"arbiter\":0,\"limiter\":0},"
                 "\"tracks\":[{\"name\":\"D\",\"mode\":3,\"level\":100,\"padMute\":" + std::to_string(mute) + ",\"kit\":" + kit +

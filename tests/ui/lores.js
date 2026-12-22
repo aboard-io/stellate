@@ -2870,7 +2870,7 @@ module.exports = (H, assert) => {
       await C.exec('song.init',{}, {confirmed:true});
       await lores(async()=>{
         C.exec('group.add');V.selectTrack(0); U.mix.sel=null; U.lo.dtool=0;
-        await C.exec('preset.load',{for:'kit',name:'BOOM'});
+        await C.exec('preset.load',{for:'kit',name:'Boom kit'});
         const saved=json();
         tapId('lo.tab.notes');view('notes','grid');tapId('lo.n.pad1');
         assert.deepStrictEqual(V.deskSel(),{t:0},'leave track inserts alone');

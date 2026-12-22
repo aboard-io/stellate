@@ -309,7 +309,7 @@ function studioPreset(src,caret) {
     if (!presets.length) return null;
     const hits=presets.filter(p=>p.name.toUpperCase().startsWith(word.toUpperCase())).map(p=>p.name);
     const match=hits.length?A.splCommonPrefix(hits):P.nearby(word,presets.map(p=>p.name));
-    return {field,word,hits,match,exact:presets.find(p=>p.name===word)};
+    return {field,word,hits,match,exact:window.S88Library.named(presets,word)};
   }
   return null;
 }

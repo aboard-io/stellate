@@ -56,7 +56,7 @@ data.sections = [
 
 # ---- 1 UPRIGHT PIANO
 let upright_piano = {
-  name: "UPRIGHT PIANO", mode: "POLY", level: 74, sends: [0, 0, 11], follow: "OFF", sound: "UPRIGHT PIANO",
+  name: "UPRIGHT PIANO", mode: "POLY", level: 74, sends: [0, 0, 11], follow: "OFF", sound: "Upright piano, sampled",
 }
 upright_piano.patterns = [
   {name: "A1", "len": 128, notes: [
