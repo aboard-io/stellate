@@ -4,6 +4,7 @@
 //   #/track/2   #/track/2/pad/3         one track, one drum pad, filling the timeline
 //   #/row/video                         another row, filling it
 //   #/score                             the score
+//   #/overview                          the whole song, every track one line
 //   #/modules/songs/song:river.json     SYS: a category and the module picked in it
 //   #/open/room/acid-line               a module, running
 //   #/source/micro/fuzz-2x/effect:NAME  SYS: a file's source, and the part of it shown (none: the whole file)
@@ -15,7 +16,7 @@
 (function (root) {
 'use strict';
 const VIEWS = ['lanes', 'ops', 'sound'];
-const PAGES = ['', 'track', 'row', 'score', 'modules', 'open', 'source', 'docs', 'rack', 'components'];
+const PAGES = ['', 'track', 'row', 'score', 'overview', 'modules', 'open', 'source', 'docs', 'rack', 'components'];
 const enc = s => encodeURIComponent(String(s)).replace(/%3A/gi, ':').replace(/%20/g, '+').replace(/%2C/gi, ',');
 const dec = s => { try { return decodeURIComponent(String(s).replace(/\+/g, ' ')); } catch (e) { return ''; } };
 const whole = (v, lo) => (/^\d+$/.test(String(v)) && Number(v) >= lo ? Number(v) : null);

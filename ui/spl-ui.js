@@ -9530,6 +9530,20 @@ async function dispatchAction(act, ev, el) {
       previewNote(act.track, 60, 420);
       return;
     }
+    case 'overview_go': { // from the song overview: to one track, or to a place on the timeline
+      const trk = clamp(Number(act.track) || 0, 0, Math.max(0, s.tracks.length - 1));
+      ui.active_track = trk;
+      ui.zoom_row = act.only ? 'track:' + trk : null;
+      if (act.sec != null) ui.selected_sec = clamp(Number(act.sec) || 0, 0, Math.max(0, s.sections.length - 1));
+      await renderNow();
+      if (!act.only) requestAnimationFrame(() => {
+        const aw = document.querySelector('.arrange-wrap'), cell = aw && aw.querySelector(`.track-cell[data-sec="${ui.selected_sec}"][data-track="${trk}"]`);
+        if (!cell) return;
+        const a = aw.getBoundingClientRect(), c = cell.getBoundingClientRect(), hw = (aw.querySelector('.lane-head') || { offsetWidth: 0 }).offsetWidth;
+        aw.scrollLeft += c.left - a.left - hw; aw.scrollTop += c.top - a.top - Math.max(0, (a.height - c.height) / 2);
+      });
+      return;
+    }
     case 'toggle_row_zoom': {
       const targetRow = String(act.row || '');
       if (!targetRow) return;
@@ -19321,7 +19335,7 @@ function tick(nowMs) {
   const s = song();
   const ph = document.getElementById('playhead');
   const location=document.querySelector('.ds-location');
-  if ((ph||location) && s && M.transport) {
+  if ((ph||location||ui.zoom_row==='overview') && s && M.transport) {
     const playing = isPlaying();
     const totalBars = (s.sections || []).reduce((a, sec) => a + (sec.bars || 4) * (sec.repeat || 1), 0);
     if (totalBars > 0) {
@@ -19342,6 +19356,7 @@ function tick(nowMs) {
         const le = Math.max(ls + 1, Math.ceil(ui.loop.end_bar));
         if (bar >= le && bar < le + 0.15) bar = ls + (bar - le);
       }
+      window.S88SplHome.barNow = bar;
       if(location){
         const beat=Math.floor(bar*4);
         if(location.beat!==beat){
@@ -19485,6 +19500,7 @@ window.addEventListener('keydown', e => {
       return;
     }
   }
+  if (e.key.toLowerCase() === 'o' && !e.metaKey && !e.ctrlKey && !e.altKey && !ui.raw_drawer && !readView().over.length) { e.preventDefault(); dispatchAction({ do: 'toggle_row_zoom', row: 'overview' }); return; }
   if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
   else if (ui.editor && !activePicker) {
     const kl = e.key.toLowerCase();
@@ -19776,6 +19792,7 @@ function readView() {
   } else {
     const z = String(ui.zoom_row || '').split(':');
     if (ui.raw_drawer === 'score') v.at = ['score'];
+    else if (z[0] === 'overview') v.at = ['overview'];
     else if (z[0] === 'track') v.at = ['track', Number(z[1]) + 1];
     else if (z[0] === 'pad') v.at = ['track', Number(z[1]) + 1, 'pad', Number(z[2]) + 1];
     else if (z[0]) v.at = ['row', z[0]];
@@ -19875,6 +19892,7 @@ async function applyView(v) {
     ui.zoom_row = null;
     if (page === 'track' && s.tracks[a - 1]) ui.zoom_row = b === 'pad' && c >= 1 && c <= 8 ? 'pad:' + (a - 1) + ':' + (c - 1) : 'track:' + (a - 1);
     else if (page === 'row' && ['repl', 'genre', 'video', 'buses', 'fx', 'final'].includes(a)) ui.zoom_row = a;
+    else if (page === 'overview') ui.zoom_row = 'overview';
     if (ui.zoom_row === 'video') ui.viz_open = true;
   }
 
@@ -20245,6 +20263,7 @@ function buildRawMenuTree(act) {
   if (menu === 'mobile_more') {
     const curD = ui.raw_drawer || '';
     return [
+      { label: 'Overview of the song', radio: true, active: ui.zoom_row === 'overview', onSelect: () => dispatchAction({ do: 'toggle_row_zoom', row: 'overview' }) },
       { label: 'Staff in the tracks', radio: true, active: !!ui.arr_notation, onSelect: () => dispatchAction({ do: 'toggle_arr_notation' }) },
       { label: 'Score', radio: true, active: curD === 'score', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: curD === 'score' ? '' : 'score' }) },
       { label: 'Library', radio: true, active: curD === 'browser', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: curD === 'browser' ? '' : 'browser' }) },

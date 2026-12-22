@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4149,
+ "count": 4150,
  "strings": [
   {
    "id": "001698d357",
@@ -1827,8 +1827,8 @@
    "id": "0f3bb53864",
    "text": "Add automation lane for any parameter",
    "at": [
-    "libraries/ui-tl-head:226 p_menu(tip)",
-    "libraries/ui-tl-head:234 p_menu(tip)"
+    "libraries/ui-tl-head:227 p_menu(tip)",
+    "libraries/ui-tl-head:235 p_menu(tip)"
    ]
   },
   {
@@ -2324,7 +2324,7 @@
    "id": "130a0f9a4a",
    "text": "Toggle lane",
    "at": [
-    "libraries/ui-tl-head:208 p_btn(tip)"
+    "libraries/ui-tl-head:209 p_btn(tip)"
    ]
   },
   {
@@ -2474,7 +2474,7 @@
    "text": "Remove lane",
    "at": [
     "libraries/ui-modals-d:228 p_btn(tip)",
-    "libraries/ui-tl-head:210 p_btn(tip)"
+    "libraries/ui-tl-head:211 p_btn(tip)"
    ]
   },
   {
@@ -3154,7 +3154,7 @@
    "id": "1a06fb3392",
    "text": "Change transform lane type",
    "at": [
-    "libraries/ui-tl-head:95 p_menu(tip)"
+    "libraries/ui-tl-head:96 p_menu(tip)"
    ]
   },
   {
@@ -3190,7 +3190,7 @@
    "id": "1a4287c6b8",
    "text": "Cycle grid resolution (1B / ½B / ¼B)",
    "at": [
-    "libraries/ui-tl-head:99 p_btn(tip)"
+    "libraries/ui-tl-head:100 p_btn(tip)"
    ]
   },
   {
@@ -3707,7 +3707,7 @@
    "id": "1ee8e03bf8",
    "text": "Show the tracks as staff notation",
    "at": [
-    "libraries/ui-tl-head:47 p_btn(tip)"
+    "libraries/ui-tl-head:48 p_btn(tip)"
    ]
   },
   {
@@ -5172,7 +5172,7 @@
    "text": "Wave curve",
    "at": [
     "libraries/ui-desk-final:39 p_btn(tip)",
-    "libraries/ui-tl-head:215 p_btn(tip)"
+    "libraries/ui-tl-head:216 p_btn(tip)"
    ]
   },
   {
@@ -5309,7 +5309,7 @@
    "id": "2b3987629a",
    "text": " · Dbl-click to reset · Drop LFO here",
    "at": [
-    "libraries/ui-tl-head:124 map:title"
+    "libraries/ui-tl-head:125 map:title"
    ]
   },
   {
@@ -5531,7 +5531,7 @@
    "id": "2d2705642d",
    "text": "Add pan lane",
    "at": [
-    "libraries/ui-tl-head:233 p_btn(tip)"
+    "libraries/ui-tl-head:234 p_btn(tip)"
    ]
   },
   {
@@ -5713,7 +5713,7 @@
    "text": "Add a transform lane",
    "at": [
     "libraries/ui-modals-d:207 p_menu(tip)",
-    "libraries/ui-tl-head:147 p_menu(tip)"
+    "libraries/ui-tl-head:148 p_menu(tip)"
    ]
   },
   {
@@ -7183,7 +7183,7 @@
    "id": "38cac9c12a",
    "text": "Reset all transform lanes",
    "at": [
-    "libraries/ui-tl-head:150 p_btn(tip)"
+    "libraries/ui-tl-head:151 p_btn(tip)"
    ]
   },
   {
@@ -7907,7 +7907,7 @@
    "id": "3e4530740d",
    "text": " lane",
    "at": [
-    "libraries/ui-tl-head:139 p_btn(tip)"
+    "libraries/ui-tl-head:140 p_btn(tip)"
    ]
   },
   {
@@ -10523,7 +10523,7 @@
    "id": "55fe2f678b",
    "text": "Add cutoff automation lane",
    "at": [
-    "libraries/ui-tl-head:231 p_btn(tip)"
+    "libraries/ui-tl-head:232 p_btn(tip)"
    ]
   },
   {
@@ -11312,7 +11312,7 @@
    "id": "5cdd12813e",
    "text": "Remove transform lane",
    "at": [
-    "libraries/ui-tl-head:96 p_btn(tip)"
+    "libraries/ui-tl-head:97 p_btn(tip)"
    ]
   },
   {
@@ -12886,7 +12886,7 @@
    "id": "696af1e4d3",
    "text": "Full score",
    "at": [
-    "libraries/ui-tl-head:48 p_btn(tip)"
+    "libraries/ui-tl-head:49 p_btn(tip)"
    ]
   },
   {
@@ -13946,7 +13946,7 @@
    "id": "71bf429fc8",
    "text": "Chord follow: ",
    "at": [
-    "libraries/ui-tl-head:142 p_btn(tip)"
+    "libraries/ui-tl-head:143 p_btn(tip)"
    ]
   },
   {
@@ -14100,7 +14100,7 @@
    "text": "Rise ramp",
    "at": [
     "libraries/ui-desk-final:37 p_btn(tip)",
-    "libraries/ui-tl-head:213 p_btn(tip)"
+    "libraries/ui-tl-head:214 p_btn(tip)"
    ]
   },
   {
@@ -15480,7 +15480,7 @@
    "text": "Fall ramp",
    "at": [
     "libraries/ui-desk-final:38 p_btn(tip)",
-    "libraries/ui-tl-head:214 p_btn(tip)"
+    "libraries/ui-tl-head:215 p_btn(tip)"
    ]
   },
   {
@@ -16459,7 +16459,7 @@
    "id": "891cd45047",
    "text": "Apply random transform recipe",
    "at": [
-    "libraries/ui-tl-head:149 p_btn(tip)"
+    "libraries/ui-tl-head:150 p_btn(tip)"
    ]
   },
   {
@@ -18338,7 +18338,7 @@
    "id": "976d5539c3",
    "text": "Snap strong beats to chord",
    "at": [
-    "libraries/ui-tl-head:148 p_btn(tip)"
+    "libraries/ui-tl-head:149 p_btn(tip)"
    ]
   },
   {
@@ -22666,7 +22666,7 @@
    "id": "bbc0aaea18",
    "text": "Change the look",
    "at": [
-    "libraries/ui-tl-head:51 p_btn(tip)"
+    "libraries/ui-tl-head:52 p_btn(tip)"
    ]
   },
   {
@@ -24493,7 +24493,7 @@
    "id": "cbf77a64d4",
    "text": "Show the keyboard",
    "at": [
-    "libraries/ui-tl-head:50 p_btn(tip)"
+    "libraries/ui-tl-head:51 p_btn(tip)"
    ]
   },
   {
@@ -26287,7 +26287,7 @@
    "id": "da4aa77bec",
    "text": "Drag to paint ",
    "at": [
-    "libraries/ui-tl-head:124 map:title"
+    "libraries/ui-tl-head:125 map:title"
    ]
   },
   {
@@ -27419,7 +27419,7 @@
    "id": "e2b4317980",
    "text": "Add ",
    "at": [
-    "libraries/ui-tl-head:139 p_btn(tip)"
+    "libraries/ui-tl-head:140 p_btn(tip)"
    ]
   },
   {
@@ -28016,7 +28016,7 @@
    "id": "e8f8d9c489",
    "text": "Processor load",
    "at": [
-    "libraries/ui-tl-head:52 p_btn(tip)"
+    "libraries/ui-tl-head:53 p_btn(tip)"
    ]
   },
   {
@@ -28861,6 +28861,13 @@
    ]
   },
   {
+   "id": "efb5c14a28",
+   "text": "The whole song on one screen (O)",
+   "at": [
+    "libraries/ui-tl-head:47 p_btn(tip)"
+   ]
+  },
+  {
    "id": "efcd0aa80f",
    "text": "Backspin",
    "at": [
@@ -28950,7 +28957,7 @@
    "id": "f0c8dd204f",
    "text": "Songs, sounds, rooms, lessons, and the scripts behind them",
    "at": [
-    "libraries/ui-tl-head:49 p_btn(tip)"
+    "libraries/ui-tl-head:50 p_btn(tip)"
    ]
   },
   {
@@ -30313,7 +30320,7 @@
    "id": "fbbd292126",
    "text": "Add level lane",
    "at": [
-    "libraries/ui-tl-head:232 p_btn(tip)"
+    "libraries/ui-tl-head:233 p_btn(tip)"
    ]
   },
   {
@@ -30547,7 +30554,7 @@
    "id": "fdaf668dc5",
    "text": "Cycle repeat length (ALL / 1B / 2B / 4B)",
    "at": [
-    "libraries/ui-tl-head:100 p_btn(tip)"
+    "libraries/ui-tl-head:101 p_btn(tip)"
    ]
   },
   {

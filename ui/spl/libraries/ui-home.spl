@@ -54,6 +54,14 @@ def render_home(song_d, st, ctx)
       p_el("div", "raw-drawer-bar", [p_btn("back", "TIMELINE", false, "", "Return to tracks", {do: "raw_close_drawer"}), p_el("span", "raw-title-wrap", [p_icon("score", 16), p_txt("span", "raw-drawer-title", "SCORE")])]),
       p_el("div", "raw-drawer-body", [render_raw_score(song_d, st, ctx)])
     ])
+  elif str(st.zoom_row ?? "") == "overview"
+    let ov_scenes = []
+    if ctx.video_proj != none
+      for vsc in ctx.video_proj.scenes ?? []
+        push(ov_scenes, {name: str(vsc.name ?? "SCENE"), bars: max(1, vsc.bars ?? 4)})
+      end
+    end
+    main_view = p_el("main", "raw-overview", [p_kit("overview", "", {video: ov_scenes, section: st.selected_sec ?? 0, track: st.active_track ?? 0, look: str(st.look ?? "")})])
   else
     main_view = render_raw_timeline(song_d, st, ctx)
   end

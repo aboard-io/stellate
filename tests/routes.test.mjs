@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const ctx = vm.createContext({});
 vm.runInContext(readFileSync(new URL('../ui/routes.js', import.meta.url), 'utf8'), ctx);
 const R = ctx.S88Routes, plain = x => JSON.parse(JSON.stringify(x));
-for (const h of ['#/', '#/track/2', '#/track/2/pad/3', '#/row/video', '#/score?section=3&track=2', '#/?view=sound&rows=2.arrange,5.ops',
+for (const h of ['#/', '#/track/2', '#/track/2/pad/3', '#/row/video', '#/overview', '#/score?section=3&track=2', '#/?view=sound&rows=2.arrange,5.ops',
   '#/modules/songs/song:river.json', '#/open/room/acid-line', '#/source/micro/fuzz-2x/effect:FUZZ+2X', '#/source/ui/ui-prim',
   '#/?over=notes/1/2/new', '#/modules/genres/genre:house?over=scope', '#/?over=compose/DRUM+%26+BASS', '#/source/songs/a%2Fb.json'])
   assert.equal(R.format(R.parse(h)), h, h);

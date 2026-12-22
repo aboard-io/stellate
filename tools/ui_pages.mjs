@@ -26,12 +26,12 @@ export async function modules(page) {
 /** [{name, url, kind}]; url is after index.html, or a page of its own */
 export function pages(mods) {
   const P = [], add = (kind, name, url) => P.push({kind, name, url});
-  add('song', 'home', '#/'); add('song', 'score', '#/score');
+  add('song', 'home', '#/'); add('song', 'overview', '#/overview'); add('song', 'score', '#/score');
   for (const v of ['sound', 'ops', 'lanes']) add('song', 'view-' + v, '#/?view=' + v);
   add('song', 'track', '#/track/2'); add('song', 'pad', '#/track/1/pad/1'); add('song', 'rows', '#/?rows=2.ops,3.sound');
   for (const r of ['repl', 'genre', 'buses', 'fx', 'final']) add('song', 'row-' + r, '#/row/' + r);
   add('video', 'row-video', '#/row/video');
-  for (const o of ['overview', 'scope', 'cpu', 'tuning', 'floppy', 'machine', 'style', 'meter', 'voices', 'perform/looper', 'perform/pads', 'perform/mix', 'chords/5/1', 'notes/1/1/1', 'notes/3/2/1', 'transforms/1/2/lanes', 'compose', 'motif'])
+  for (const o of ['scope', 'cpu', 'tuning', 'floppy', 'machine', 'style', 'meter', 'voices', 'perform/looper', 'perform/pads', 'perform/mix', 'chords/5/1', 'notes/1/1/1', 'notes/3/2/1', 'transforms/1/2/lanes', 'compose', 'motif'])
     add('over', 'over-' + o.replaceAll('/', '-'), '#/?over=' + o);
   for (const c of ['all', 'docs', 'studios', 'songs', 'genres', 'learn', 'racks', 'samples', 'pictures', 'manual']) add('library', 'list-' + c, '#/modules/' + c);
   add('library', 'source', '#/source/effects/fuzz-2x'); add('library', 'components', '#/components');
