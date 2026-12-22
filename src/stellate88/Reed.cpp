@@ -69,6 +69,7 @@ struct Sax {
     double tc = 0;        // seconds the breath's support has been building (from the note's start, or a cracked start)
     double tn = 0;        // seconds since the fingers last moved
     bool held = true, stopped = false;
+    float swell = 0, swellK = 0; // (what is still to open at a note's start)
     // the player's controls: targets a block, followed a sample
     float dynT = 1, dyn = 1, gamT = 0, gam = 0, embT = 0.5f, emb = 0.5f, trT = 0, tr = 0, nzT = 0, nz = 0, grT = 0, gr = 0;
     float vel = 1, tongue = 0, accent = 0;
@@ -251,6 +252,9 @@ void control(Mem m, const Ctl& c, bool first) {
     if (first) {
         S.vel = vel;
         S.tongue = TG;
+        // (the lip opens as the breath builds: recorded, .15 to .35 s at pp, .02 to .05 s from mf up, the clarinet's the slower)
+        S.swell = S.paired ? 0.f : S.cyl ? .85f : .75f;
+        S.swellK = float(s88m::exp(-1 / ((S.cyl ? .026 : .012) * (1 + (S.cyl ? 9 : 20) * double((1 - vel) * (1 - vel))) * sr)));
         S.accent = 0.45f * vel * TG;
         S.tau = S.tauT = TG > 0.05f ? 1.f : 0.f;
         S.tHold = 0.004 + 0.014 * TG * (1.2 - 0.6 * vel);
@@ -523,12 +527,13 @@ float tick(Mem m, float pm) {
     out += S.nz * S.nzK * 0.3f * (u > 0 ? u : -u) * air;
     // the breath leaking past the reed and the lip, heard from the player: its flow by Bernoulli, the root of the
     // mouth's pressure, so its share of a soft note is larger than of a loud one
-    if (S.leakK > 0) out += S.leakK * std::sqrt(gm > 0 ? gm : 0) * S.leakBp.run(S.rng.bi());
+    if (S.leakK > 0) out += S.leakK * std::sqrt(gm > 0 ? gm : 0) * (S.held ? 1 : S.env * S.env) * S.leakBp.run(S.rng.bi());
     if (S.holdK > 0 && S.tn > 0.05) S.earErr = S.ear.run(p);
     const float dc = out - S.dcX + S.dcR * S.dcY;
     S.dcX = out;
     S.dcY = snap0(dc);
-    float o = dc * S.gain * S.dyn;
+    float o = dc * S.gain * S.dyn * (1 - S.swell);
+    S.swell = snap0(S.swell * S.swellK);
     if (S.paired) {
         S.outLp = snap0(S.outLp + (o - S.outLp) * S.outLpK);
         o = S.outLp * (.18f+.94f*S.vel);

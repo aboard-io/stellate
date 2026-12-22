@@ -34,7 +34,7 @@ FLU = dict(table='FLUE', rad='FLUE_RAD', params={
     'jg': (.6, 6, 1), 'tj': (.03, .25, 1), 'xi': (0, .5, 0), 'off': (0, 1.2, 1), 'kd': (.2, 1.6, 0), 'kv': (0, 1.5, 0), 'fj': (.8, 4, 1), 'fc': (.4, 2, 1), 'mixe': (0, 1, 0),
     'nj': (0, .15, 1), 'nd': (0, .2, 1), 'uv': (0, 1.5, 0), 'lvlv': (0, 1.5, 0)})
 FRE = dict(table='FREE', rad='FREE_RAD', params={
-    'uv': (0, 2, 0), 'lvlv': (0, 1.5, 0), 'rest': (-1.2, 1.2, 1), 'thick': (0, 1.5, 0), 'leakw': (0, .2, 0), 'size': (.4, 2.5, 1), 'grow': (.04, .5, 0), 'mass': (1, 30, 1), 'cut': (.5, 12, 0), 'hiss': (0, 1, 1)})
+    'uv': (0, 2, 0), 'lvlv': (0, 1.5, 0), 'rest': (-1.2, 1.2, 1), 'thick': (0, 1.5, 0), 'leakw': (0, .2, 0), 'size': (.4, 2.5, 1), 'grow': (.04, .5, 0), 'mass': (1, 60, 1), 'cut': (.5, 12, 0), 'hiss': (0, 1, 1)})
 INST |= {
     'accordion': dict(FRE, row=0, low=28, hi=108), 'harmonica': dict(FRE, row=1, low=48, hi=101), 'harmonium': dict(FRE, row=2, low=36, hi=88), 'melodica': dict(FRE, row=3, low=53, hi=89),
     'clarinet': dict(SAX, row=8, low=50, hi=94), 'bassclarinet': dict(SAX, row=9, low=34, hi=78),
@@ -165,6 +165,7 @@ class Fit:
 
     def score(s, refs, ms, eq=None, parts=False, eqf=None):
         n = len(refs)
+        if sum(m is not None for m in ms) < 3 and not parts: return 200.  # (silent)
         R = s.rows(refs, ms)
         if eq is None and eqf is None:
             L = np.array([(m['total'] if m else -40) - s.want(r) for r, m in zip(refs, ms)])

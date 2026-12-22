@@ -36,7 +36,7 @@ struct Tongue {
 };
 struct Bank {
     Tongue reeds[2];
-    float flow[2], target, pressure, mix, mixT, rest, restT, thick, leak, kUp, kDown, size, grow, rate, share, kick, hiss, dc, dcy, dcr, gain, drive, ring;
+    float flow[2], target, pressure, mix, mixT, rest, restT, thick, leak, kUp, kDown, size, grow, rate, share, kick, hiss, dc, dcy, dcr, hp, hpK, gain, drive, ring;
     int model;
     Biquad air, down, mouth;
     float mouthK;
@@ -72,11 +72,12 @@ void controlBank(Mem m, const Ctl& c, bool first) {
     s.hiss = float(FITP("hiss", fit(fitted::FREE_HISS)));
     s.mixT = c.posZ;
     s.rate = float(1 - s88m::exp(-1 / (.006 * c.sr)));
-    s.gain = .35f * float(s88m::pow(double(.32f + .864f * vel), FITP("lvlv", fit(fitted::FREE_LVLV)))) * (1 - .5f * clip(c.damping, 0, 1));
+    s.gain = 1.2f * float(s88m::pow(double(.32f + .864f * vel), FITP("lvlv", fit(fitted::FREE_LVLV)))) * (1 - .5f * clip(c.damping, 0, 1));
     if (first) {
         s.radi.set(radiation::FREE_RAD[s.model], c.sr);
         s.air.bandpass(2600, .5, 1, c.sr);
         s.down.lowpass(std::min(.42 * c.sr, 18000.), .7, sr2);
+        s.hpK = float(1 - s88m::exp(-2 * PI * 5000 / c.sr));
         s.dcr = float(s88m::exp(-2 * PI * 15 / c.sr));
         s.mix = s.mixT; s.rest = s.restT;
         // (the pallet opens: the first puff bends the tongue a little, a harder key more)
@@ -118,7 +119,8 @@ float stepBank(Mem m, float pm) {
     }
     const float dc = y - s.dc + s.dcr * s.dcy;
     s.dc = y; s.dcy = snap0(dc);
-    const float o = s.radi.run(dc * s.gain);
+    s.hp = snap0(s.hp + (dc - s.hp) * s.hpK); // (a small source far off is heard by its flow's rise, not its flow)
+    const float o = s.radi.run((dc - s.hp) * s.gain);
     return o == o ? clip(o, -4, 4) : 0.f;
 }
 }

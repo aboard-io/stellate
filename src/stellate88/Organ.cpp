@@ -29,7 +29,7 @@ const RankDef RANK[RANKS] = {
 const float DRAWN[5][RANKS] = { { 0, 0, 1, 0, 0, 0 }, { .5f, .35f, .8f, .25f, 0, 0 }, { .4f, .9f, .4f, .7f, .2f, 0 }, { .5f, .9f, .4f, .8f, .6f, .35f }, { .9f, 1, .6f, .95f, .8f, .6f } };
 
 struct Pipes {
-    struct Rank { AirJet a; Biquad eddy; float g, gT, env, grow, chiff, chiffK, off, nj, nd, mixE, hp, lean; double jd; bool on; } r[RANKS];
+    struct Rank { AirJet a; Biquad eddy; float vol, g, gT, env, grow, chiff, chiffK, off, nj, nd, mixE, hp, lean; double jd; bool on; } r[RANKS];
     float wind, windT, trem, tremD, tremK, out, dcX, dcY, dcR, o0, o1, kOff, hpK, rel, sag, kSag, load;
     int w, K, sub, first;
     bool held;
@@ -59,11 +59,12 @@ void control(Mem m, const Ctl& c, bool first) {
         const RankDef& D = RANK[i];
         auto& R = S.r[i];
         int up = D.up;
-        if (i == 5) while (c.note + up > 115) up -= 12; // (the mixture breaks back)
-        if (i == 4) while (c.note + up > 118) up -= 12;
+        if (i == 5) while (c.note + up > 108) up -= 12; // (the mixture breaks back)
+        if (i == 4) while (c.note + up > 110) up -= 12;
         const double key = c.note + up, hz = c.hz * s88m::pow(2.0, up / 12.0);
         const bool can = hz < sr * .24 && hz > 14;
-        R.gT = can ? DRAWN[s0][i] + (DRAWN[s0 + 1][i] - DRAWN[s0][i]) * sf : 0;
+        const double only = FITP("only", -1.); // (the fitter hears one rank)
+        R.gT = only >= 0 ? (int(only) == i && can ? 1.f : 0.f) : can ? DRAWN[s0][i] + (DRAWN[s0 + 1][i] - DRAWN[s0][i]) * sf : 0;
         if (first) { R.on = R.gT > .01f; R.g = R.gT; }
         if (!R.on && R.gT > .01f && !first) { R.on = true; R.g = 0; }
         if (!R.on) continue;
@@ -73,6 +74,7 @@ void control(Mem m, const Ctl& c, bool first) {
         const double hair = ((h & 255) / 255.0 - .5) * 4.4 * clip(o.snap / 50, 0, 2);
         const double cents = FITP(row ? "tune1" : "tune0", fitted::keyAt(fitted::ORGAN_TUNE, row, (key - 24) / 2)) + hair;
         const double radius = D.radius * s88m::pow(2.0, -(c.note - 60) / 16.0); // (halved every sixteenth pipe, as Toepfer scaled them)
+        R.vol = float(s88m::pow(262 / hz, 1.0)); // (a mouth radiates its flow's rise: the voicer evens the rank by the wind let into each foot)
         R.a.pipe = D.pipe; R.a.jet = D.jet; R.a.stopped = D.stopped;
         R.a.jg = float(FITP(row ? "jg1" : "jg0", fit(fitted::ORGAN_JG, row, key))); R.a.kd = float(FITP(row ? "kd1" : "kd0", fit(fitted::ORGAN_KD, row, key))); R.a.kv = float(FITP(row ? "kv1" : "kv0", fit(fitted::ORGAN_KV, row, key)));
         R.a.d = R.a.tune(hz, cents, FITP(row ? "fc1" : "fc0", fit(fitted::ORGAN_FC, row, key)) * .25 * C_AIR / (2 * PI * radius) , radius, sr);
@@ -91,7 +93,7 @@ void control(Mem m, const Ctl& c, bool first) {
     }
     S.kOff = rate(.014); S.kSag = rate(.05); S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
     S.dcR = float(s88m::exp(-2 * PI * 10 / sr));
-    S.out = .5f;
+    S.out = 1.5f;
     if (first) { S.radi.set(radiation::ORGAN_RAD[0], sr); S.wind = S.windT; S.trem = S.rng.uni(); }
 }
 void start(Mem m, const Ctl& c) { state<Pipes>(m).rng.s = c.seed | 1; control(m, c, true); }
@@ -120,7 +122,7 @@ float core(Pipes& S, float* b) {
         R.a.feel(b, S.w, v);
         const float mv = v + R.mixE * tx;
         R.hp = snap0(R.hp + (mv - R.hp) * S.hpK);
-        sum += R.g * (mv - R.hp + (R.nd + .15f * burst) * u * eddy);
+        sum += R.g * R.vol * (mv - R.hp + (R.nd + .15f * burst) * u * eddy);
     }
     S.w = (S.w + 1) & 4095;
     const float dc = sum - S.dcX + S.dcR * S.dcY;

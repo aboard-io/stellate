@@ -8,7 +8,7 @@ constexpr Table REED_RAD[10] = { // soprano, alto, tenor, baritone, oboe, englis
     { 0, 1.f, {  } },
     { 0, 1.f, {  } },
     { 0, 1.f, {  } },
-    { 0, 1.f, {  } },
+    { 6, 0.536f, { { 1, 296.8f, 8.32f, 0.7f }, { 2, 3475.f, -11.06f, 0.7f }, { 0, 370.f, 6.63f, 0.537f }, { 0, 901.8f, 4.3f, 1.79f }, { 0, 3307.f, 5.63f, 0.826f }, { 0, 8085.f, -6.73f, 0.5f } } },
     { 0, 1.f, {  } },
 };
 constexpr Table BRASS_RAD[5] = { // trumpet, flugelhorn, trombone, horn, tuba
@@ -20,10 +20,10 @@ constexpr Table BRASS_RAD[5] = { // trumpet, flugelhorn, trombone, horn, tuba
 };
 constexpr Table FLUE_RAD[6] = { // flute, piccolo, recorder, panpipes, shakuhachi, ocarina
     { 6, 0.8723f, { { 1, 312.1f, 9.66f, 0.7f }, { 2, 10640.f, 21.81f, 0.7f }, { 0, 596.6f, 12.18f, 0.5f }, { 0, 1427.f, 5.36f, 0.742f }, { 0, 2318.f, 3.05f, 1.58f }, { 0, 8874.f, -3.53f, 2.04f } } },
+    { 4, 0.7368f, { { 1, 520.f, 9.f, 0.7f }, { 2, 11000.f, 18.f, 0.7f }, { 0, 1200.f, 9.f, 0.5f }, { 0, 2800.f, 4.f, 0.74f } } },
     { 0, 1.f, {  } },
-    { 0, 1.f, {  } },
-    { 0, 1.f, {  } },
-    { 0, 1.f, {  } },
+    { 0, 6.399f, {  } },
+    { 3, 1.987f, { { 1, 300.f, 8.f, 0.7f }, { 2, 10500.f, 10.f, 0.7f }, { 0, 650.f, 6.f, 0.6f } } },
     { 0, 1.f, {  } },
 };
 constexpr Table FREE_RAD[4] = { // accordion, harmonica, reedorgan, melodica

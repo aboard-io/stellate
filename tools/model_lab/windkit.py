@@ -261,7 +261,9 @@ def refs(rebuild=False):
     p = WORK / 'refs.pkl'
     if p.exists() and not rebuild: return pickle.load(open(p, 'rb'))
     with ProcessPoolExecutor(6) as ex: r = [n for l in ex.map(job, tasks()) for n in l]
-    pickle.dump(r, open(p, 'wb'))
+    q = p.with_suffix('.tmp')
+    with open(q, 'wb') as f: pickle.dump(r, f)
+    q.replace(p)
     return r
 
 
