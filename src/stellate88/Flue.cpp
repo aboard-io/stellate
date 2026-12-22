@@ -45,7 +45,7 @@ struct Flue {
     float hpK = 0, hp = 0, dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, rel = 1, relG = 1, wander = 0, kWan = 0.0001f;
     float ease = 1; // (a soft note is let in slowly: the recorded flute takes .13 s at pp, .05 s from mf up)
     float vPh = 0, fPh = 0, vHz = 5, vBend = 0, vibEnv = 0, kVib = 0.0001f;
-    Biquad cav, air, hiss;
+    Biquad cav, air, small, hiss;
     Rng rng;
     radiation::Radiator radi;
 };
@@ -104,6 +104,8 @@ void control(Mem m, const Ctl& c, bool first) {
     S.jT = jd < 2 ? 2 : jd > 480 ? 480 : jd;
     S.air.bandpass(std::min(1.5 * hz, 6000.), 0.5, 1, sr);
     S.hiss.bandpass(3200, 0.45, 1, sr);
+    // (the eddies are the jet's own size and no smaller: above that their noise falls away)
+    S.small.lowpass(std::min(FITP("nlp", row == 2 ? 2500 : 6000), .4 * sr), 0.6, sr);
     S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
     S.gain = 0.5f * float(s88m::pow(double(share), fLv) * s88m::exp(.11513 * FITP("even", fit(fitted::FLUE_EVEN)) * s88m::log2(hz / 440)));
     if (first) {
@@ -148,7 +150,7 @@ float tick(Mem m, float pm) {
     float u = S.u * S.env * (1 - S.tau) * (1 + 0.22f * pulse + 1.2f * S.wander) + pm * 0.1f;
     if (S.fl > 0.001f) { S.fPh += 24 * dt; if (S.fPh >= 1) S.fPh -= 1; const float r = 0.5f + 0.5f * s88m::cos(2 * float(PI) * S.fPh); u *= 1 - 0.85f * S.fl * r * r; }
     if (u < 0) u = 0;
-    const float eddy = S.air.run(white);
+    const float eddy = S.small.run(S.air.run(white));
     // ---- the jet: what the mouth's air did to it, arriving; a harder breath arrives sooner
     const float ur = S.u > 1e-3f ? u / S.uRef : 0.f;
     const float push = ur > 0.02f ? S.xi * (ur - 1) : -S.xi;
