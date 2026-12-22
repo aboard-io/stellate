@@ -216,14 +216,14 @@ const Field STRUCK_FIELDS[] = {
     { "pos", "PLECTRUM", "The quill, soft to hard", 0x10 },
     { "pos", "MALLET", "What strikes: soft yarn to hard plastic", 0xFFC0 },
     { "posY", "PLACE", "Where it is struck or plucked", 0 },
-    { "posZ", "PICKUP", "The pickup against the tine or reed: level with it, mellow and hollow, or to one side, barking", 0x7 },
+    { "posZ", "PICKUP", "The pickup: level with the tine or reed, mellow; to one side, barking", 0x7 },
     { "posZ", "STIFF", "How stiff the strings are: their partials pulled sharp", 0x30038 },
     { "posZ", "TUBE", "The resonators under the bars, shut to open", 0x5C0 },
     { "damp", "DECAY", "How long it rings. 50 as measured", 0 },
     { "snap", "NOISE", "The knock of the blow and the thump of the frame", 0 },
     { "cons", "MOTOR", "The fans in the resonators: still at 0, then slow to fast", 0x80 },
     { "cons", "TREMOLO", "The tremolo built into the piano, off at 0, then deeper", 0x3 },
-    { "cons", "FOUR FOOT", "A second choir of strings an octave up", 0x10 },
+    { "cons", "4 FOOT", "A second choir of strings an octave up", 0x10 },
 };
 
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }

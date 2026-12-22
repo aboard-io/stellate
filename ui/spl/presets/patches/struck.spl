@@ -45,7 +45,7 @@ push(presets, patch({
   flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
 }))
 
-# A harpsichord modelled: a quill draws the string aside and slips off, one loudness for every touch. FOUR FOOT adds the octave strings.
+# A harpsichord modelled: a quill draws the string aside and slips off, one loudness for every touch. 4 FOOT adds the octave strings.
 push(presets, patch({
   name: "MODEL HARPSICHORD", cat: "KEYS",
   patch: {
