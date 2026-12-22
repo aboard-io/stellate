@@ -110,9 +110,9 @@ module.exports = (H, assert) => {
     V.selectTrack(poly); U.op = 0; H.page('sound');
     C.exec('op.kind', { k: 0, type: 'BUILT' }); H.page('sound');
     const kd = M.KINDS.BUILT, lib = n => JSON.parse(fs.readFileSync(require.resolve('../../ui/spl/instruments/' + n + '.json'), 'utf8'));
-    assert.strictEqual(kd.models.length, 11, 'eleven instruments shipped');
+    assert.strictEqual(kd.models.length, 15, 'fifteen instruments shipped');
     // each model's spokes are its instrument's controls, named as the description names them
-    const files = ['struck-string', 'plucked-string', 'clavi', 'bowed-bar', 'reed-pipe', 'flutepiano', 'hammered-voice', 'tromborgan', 'saxoflute', 'kettle', 'pickup-string'];
+    const files = ['struck-string', 'plucked-string', 'clavi', 'bowed-bar', 'reed-pipe', 'flutepiano', 'hammered-voice', 'tromborgan', 'saxoflute', 'kettle', 'pickup-string', 'slap-tube', 'bowed-plate', 'wind-harp', 'prepared-string'];
     const seen = new Set();
     for (let w = 0; w < files.length; ++w) {
       C.exec('op.value', { k: 0, key: 'wave', value: w }); H.page('sound');
@@ -133,7 +133,7 @@ module.exports = (H, assert) => {
       H.eng('noteOff', [poly, key, 64]);
       return { rms: Math.sqrt(e / Math.max(1, n)), bad };
     };
-    for (const w of [0, 5, 8]) {
+    for (const w of [0, 5, 8, 11, 12, 13, 14]) {
       C.exec('op.value', { k: 0, key: 'wave', value: w }); H.frames(1);
       const r = listen(w === 5 ? 64 : 57);
       assert(r.bad === 0 && r.rms > 1e-3, kd.models[w] + ' sounds through the engine: rms ' + r.rms);

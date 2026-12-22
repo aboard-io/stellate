@@ -22,10 +22,18 @@ double nowNs() { return double(std::chrono::duration_cast<std::chrono::nanosecon
 constexpr double SR = 48000, TARGET_DB = -20; // (the level every key is tuned to, rms over its first 0.6 s)
 double hzOf(double k) { return 440 * std::pow(2.0, (k - 69) / 12); }
 
+// "headroom" in the description: how high a note's peak may stand at the velocity it is tuned at. A slap is all attack:
+// evened by what rings after it, its first moment would be ten times too loud
+double headroom = 0;
 struct Key { double cents = 0, db = -200, ap = 1; bool ok = false; };
 // a struck or plucked note's fundamental may be weak where it was struck, and the tracker catch its octave: the note is
 // there. A blown or bowed one sounding its octave has overblown, and that key does not speak
 bool foldOctave = true;
+// "hears": "fundamental" in the description: a note whose partials are not harmonics (a prepared string, a slapped pipe
+// that is gone in a moment, a bowed plate with its own tones about it) is tuned by its lowest partial, not by its period
+bool byPartial = false;
+// "hears": "harmonics": by its first six harmonics together (a string left alone beside others with things wedged in them)
+bool byComb = false;
 // one key played (0.6 s held at velocity 0.7, a pooled voice reset first as the engine does), its pitch and level
 Key play(Voice& v, int key, double* ns, bool raw, double vel = 0.7, double nudge = 1) {
     v.reset();
@@ -37,6 +45,8 @@ Key play(Voice& v, int key, double* ns, bool raw, double vel = 0.7, double nudge
         v.noteOn(hz * std::pow(2.0, v.I.centsAt(key) / 1200), vel);
         v.keyGain = 1;
     } else v.noteOn(hz, vel);
+    // the instrument is tuned, not the room it stands in: a room's own tones ring on after a short note and pull its reading
+    for (size_t i = 0; i < v.I.parts.size(); ++i) if (v.I.parts[i].kind == "room") static_cast<Room*>(v.radiators[i].get())->mix = 0;
     const double t0 = nowNs();
     bool finite = true;
     for (int n = 0; n < on; ++n) { y[size_t(n)] = v.tick(); if (!std::isfinite(y[size_t(n)]) || std::fabs(y[size_t(n)]) > 1e3) { finite = false; break; } }
@@ -47,11 +57,14 @@ Key play(Voice& v, int key, double* ns, bool raw, double vel = 0.7, double nudge
     // the pitch over 0.25 .. 0.35 s (after the attack); a struck note fades, so earlier if it must
     pm::Pitch p = pm::yin(y, int(0.25 * SR), SR, hz);
     if (p.ap > 0.2) { const pm::Pitch q = pm::yin(y, int(0.1 * SR), SR, hz); if (q.ap < p.ap) p = q; }
+    if (byPartial) p = foldOctave ? pm::partial(y, int(0.03 * SR), int(0.5 * SR), SR, hz) : pm::partial(y, int(0.25 * SR), int(0.33 * SR), SR, hz);
+    if (byComb) p = pm::comb(y, int(0.03 * SR), int(0.5 * SR), SR, hz);
     k.ap = p.ap;
     k.cents = pm::cents(p.hz, hz);
     if (foldOctave && std::fabs(k.cents - 1200) < 100) k.cents -= 1200;
     else if (foldOctave && std::fabs(k.cents + 1200) < 100) k.cents += 1200;
     k.db = pm::db(pm::rms(y, int(0.05 * SR), on));
+    if (headroom > 0) { double top = 0; for (double u : y) top = std::max(top, std::fabs(u)); k.db = std::max(k.db, pm::db(top / headroom) + TARGET_DB); }
     k.ok = p.ap < 0.25 && std::fabs(k.cents) < 600;
     return k;
 }
@@ -60,8 +73,8 @@ std::string num(double v, int d) { char b[32]; std::snprintf(b, sizeof b, "%.*f"
 
 int main(int argc, char** argv) {
     if (argc > 1 && std::string(argv[1]) == "--params") {
-        const char* parts[] = { "string.modes", "string.wave", "string.bridged", "string.tangent", "string.pickup", "bar", "tube", "slide", "bore", "duct", "tract", "drum", "plate", "board" };
-        const char* exs[] = { "hammer", "mallet", "reed", "lips", "fold", "folds", "bow", "jet", "jet.flute", "plectrum", "tangent", "glottis" };
+        const char* parts[] = { "string.modes", "string.wave", "string.bridged", "string.tangent", "string.pickup", "bar", "tube", "slide", "bore", "duct", "tract", "drum", "plate", "board", "plate.free", "pipe", "string.prepared", "bolt" };
+        const char* exs[] = { "hammer", "mallet", "reed", "lips", "fold", "folds", "bow", "jet", "jet.flute", "plectrum", "tangent", "glottis", "slap", "wind", "rattle" };
         Param ps[32];
         for (const char* k : parts) { auto p = makePart(k); p->prepare(SR); const int n = p->params(ps); std::printf("%-15s", k); for (int i = 0; i < n; ++i) std::printf(" %s=%g[%g..%g]", ps[i].name, *ps[i].v, ps[i].lo, ps[i].hi); std::printf("\n"); }
         for (const char* k : exs) { auto p = makeExciter(k); const int n = p->params(ps); std::printf("%-15s", k); for (int i = 0; i < n; ++i) std::printf(" %s=%g[%g..%g]", ps[i].name, *ps[i].v, ps[i].lo, ps[i].hi); std::printf("\n"); }
@@ -73,7 +86,10 @@ int main(int argc, char** argv) {
     Instrument I;
     std::string err;
     if (!Instrument::load(text, I, &err)) { std::fprintf(stderr, "%s: %s\n", file.c_str(), err.c_str()); return 1; }
-    for (int p : I.players) { const std::string& k = I.parts[size_t(p)].kind; if (k != "hammer" && k != "mallet" && k != "plectrum" && k != "tangent") foldOctave = false; }
+    for (int p : I.players) { const std::string& k = I.parts[size_t(p)].kind; if (k != "hammer" && k != "mallet" && k != "plectrum" && k != "tangent" && k != "slap") foldOctave = false; }
+    byPartial = doc["hears"].str("") == "fundamental";
+    headroom = doc["headroom"].num(0);
+    byComb = doc["hears"].str("") == "harmonics";
     if (std::string(argv[2]) == "--slots") { std::printf("%d\n", int(std::ceil(estimateNs(I) / 10))); return 0; }
     const bool check = std::string(argv[2]) == "--check";
     const bool write = argc > 4 && std::string(argv[4]) == "--write";
@@ -113,7 +129,10 @@ int main(int argc, char** argv) {
             if (!a.ok) continue;
             const Key b = play(v, k, &ns, false, 0.703, 1.0002), c = play(v, k, &ns, false, 0.697, 0.9998);
             samples += long(1.2 * SR);
-            if (!b.ok || !c.ok || std::fabs(b.cents - a.cents) > 4 || std::fabs(c.cents - a.cents) > 4) a.ok = false;
+            if (!b.ok || !c.ok || std::fabs(b.cents - a.cents) > 4 || std::fabs(c.cents - a.cents) > 4) {
+                std::printf("  key %d speaks only just: %+.1f c, a hair harder and sharper %+.1f c, softer and flatter %+.1f c\n", k, a.cents, b.cents, c.cents);
+                a.ok = false;
+            }
         }
         // the longest run of keys that speak, their entries a little past it on either side
         int bestA = 0, bestN = 0;

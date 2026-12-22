@@ -22,6 +22,7 @@ export const SHIPPED = [
   ['STRUCK', 'struck-string'], ['PLUCKED', 'plucked-string'], ['CLAVI', 'clavi'], ['BOWED BAR', 'bowed-bar'],
   ['REED PIPE', 'reed-pipe'], ['FLUTEPIANO', 'flutepiano'], ['HAMMER VOX', 'hammered-voice'], ['TROMBORGAN', 'tromborgan'],
   ['SAXOFLUTE', 'saxoflute'], ['KETTLE', 'kettle'], ['PICKUP', 'pickup-string'],
+  ['SLAP TUBE', 'slap-tube'], ['BOWED PLATE', 'bowed-plate'], ['WIND HARP', 'wind-harp'], ['PREPARED', 'prepared-string'],
 ];
 const KEYS = ['pos', 'posY', 'posZ', 'damp', 'snap', 'cons', 'breath'];
 

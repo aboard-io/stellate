@@ -516,15 +516,15 @@ const WB_SPL_LIBS = [
   'broadcast', 'controls', 'course', 'cube', 'cube-frames', 'cube-harmony',
   'cube-paths', 'cube-rhythm', 'effects', 'euclid', 'faces', 'fm',
   'genre-ears', 'genre-room', 'genres', 'gm-bank', 'gm-bank-ext', 'grooves',
-  'lesson', 'lists', 'mangles', 'music', 'neon', 'notes', 'palettes', 'panels',
+  'lesson', 'lists', 'mangles', 'music', 'neon', 'notes', 'palettes', 'panels', 'parts',
   'presets', 'rhythm', 'river-form', 'room', 'sdk', 'songs', 'studio', 'studios',
   'writing',
 ];
 const WB_INSTRUMENTS = [
-  'bowed-bar', 'clavi', 'flutepiano', 'folds', 'gm-128', 'gm-drums',
-  'hammered-voice', 'kettle', 'pickup-string', 'plucked-string', 'reed-pipe',
-  'reed-tract', 'sax-tract', 'saxoflute', 'struck-string', 'tromborgan',
-  'unison', 'universal-gm',
+  'bowed-bar', 'bowed-plate', 'clavi', 'flutepiano', 'folds', 'gm-128', 'gm-drums',
+  'hammered-voice', 'kettle', 'pickup-string', 'plucked-string', 'prepared-string',
+  'reed-pipe', 'reed-tract', 'sax-tract', 'saxoflute', 'slap-tube', 'struck-string',
+  'tromborgan', 'unison', 'universal-gm', 'wind-harp',
 ];
 const WB_VOICES = [
   'abs-sine', 'half-sine', 'organ', 'parabolic', 'pulse', 'saw', 'sine', 'triangle',

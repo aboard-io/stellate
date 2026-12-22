@@ -45,6 +45,7 @@ inline double rms(const std::vector<double>& x, int a, int b) {
     for (int i = a; i < b; ++i) s += x[size_t(i)] * x[size_t(i)];
     return b > a ? std::sqrt(s / (b - a)) : 0;
 }
+inline double sq2(double v) { return v * v; }
 inline double db(double v) { return 20 * std::log10(std::max(v, 1e-15)); }
 inline double cents(double f, double ref) { return f > 0 && ref > 0 ? 1200 * std::log2(f / ref) : 0; }
 
@@ -59,6 +60,42 @@ inline double mag(const std::vector<double>& x, int a, int n, double f, double s
         s2 = s1; s1 = s0;
     }
     return std::sqrt(std::max(0.0, s1 * s1 + s2 * s2 - c * s1 * s2)) / n;
+}
+// the lowest partial near hz (within 40 cents), by the top of its peak over [a, a + n): what a note with partials that
+// are not harmonics is tuned by. ap: 0 where it stands out (within 34 dB of the strongest of the first eight), else 1
+inline Pitch partial(const std::vector<double>& x, int a, int n, double sr, double hz) {
+    n = std::min(n, int(x.size()) - a);
+    if (n < 256) return {};
+    const double step = std::min(0.004, 0.25 * sr / n / hz); // (a fraction of the peak's width)
+    double best = hz, top = 0;
+    for (double r = -0.0235; r <= 0.0245; r += step) { const double m = mag(x, a, n, hz * (1 + r), sr); if (m > top) { top = m; best = hz * (1 + r); } }
+    const double h = hz * step, l = db(mag(x, a, n, best - h, sr)), c = db(top), u = db(mag(x, a, n, best + h, sr)), den = l - 2 * c + u;
+    if (den < 0) best += h * std::max(-1.0, std::min(1.0, 0.5 * (l - u) / den));
+    double strongest = top;
+    for (int k = 2; k <= 8 && k * hz < 0.45 * sr; ++k)
+        for (double r = -0.02; r <= 0.02; r += std::max(0.0005, 0.5 * sr / n / (k * hz))) strongest = std::max(strongest, mag(x, a, n, k * hz * (1 + r), sr));
+    const bool edge = std::fabs(best / hz - 1) > 0.022;
+    return { best, !edge && db(top) > db(strongest) - 34 ? 0.0 : 1.0 };
+}
+// the note whose first six harmonics stand out most over [a, a + n), within 40 cents of hz: for a sound with an exact
+// string in it and others beside it whose partials are off (a prepared string, a board's own tone under the bass). Each
+// harmonic votes by the root of its level. ap: 0 found, 1 at the edge of the search
+inline Pitch comb(const std::vector<double>& x, int a, int n, double sr, double hz) {
+    n = std::min(n, int(x.size()) - a);
+    if (n < 256) return {};
+    constexpr int R = 160;
+    const double d = 0.0235 / R;
+    std::vector<double> sum(2 * R + 1, 0.0), m(2 * R + 1);
+    for (int k = 1; k <= 6 && k * hz < 0.45 * sr; ++k) {
+        double top = 0;
+        for (int i = 0; i <= 2 * R; ++i) top = std::max(top, m[size_t(i)] = mag(x, a, n, k * hz * (1 + (i - R) * d), sr));
+        if (top > 0) for (int i = 0; i <= 2 * R; ++i) sum[size_t(i)] += m[size_t(i)] / std::sqrt(top);
+    }
+    int b = 0;
+    for (int i = 0; i <= 2 * R; ++i) if (sum[size_t(i)] > sum[size_t(b)]) b = i;
+    if (b < 3 || b > 2 * R - 3) return { hz * (1 + (b - R) * d), 1.0 };
+    const double l = sum[size_t(b - 1)], c = sum[size_t(b)], u = sum[size_t(b + 1)], den = l - 2 * c + u;
+    return { hz * (1 + (b - R + (den < 0 ? 0.5 * (l - u) / den : 0)) * d), 0.0 };
 }
 // the spectrum's peaks between f1 and f2 (step df), strongest first, at most k, each refined by a parabola
 inline std::vector<std::pair<double, double>> peaks(const std::vector<double>& x, int a, int n, double sr, double f1, double f2,

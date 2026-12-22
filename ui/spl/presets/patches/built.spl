@@ -40,3 +40,11 @@ push(presets, built("SAXOFLUTE LEAD", "LEAD", 8, 3, "a reed and a jet on one bor
 push(presets, built("KETTLE DRUM", "BASS", 9, 3, "a mallet on a tuned drumhead"))
 # A string plucked over a magnetic pickup, an octave down.
 push(presets, built("PICKUP BASS", "BASS", 10, 1, "a string over a pickup, an octave down"))
+# A foam paddle slapped on the end of a plastic pipe.
+push(presets, built("SLAP TUBES", "BELL", 11, 3, "a paddle on the end of an open pipe"))
+# A bow on the edge of a steel plate held at its still lines.
+push(presets, built("BOWED PLATES", "PAD", 12, 3, "a bow on a plate, heard through the air it moves"))
+# The wind across a string: nobody plucks it.
+push(presets, built("WIND HARPS", "PAD", 13, 3, "wind stirring a string"))
+# A hammer on three strings, one with a screw wedged in it and one with a loose nut.
+push(presets, built("PREPARED STRINGS", "KEYS", 14, 3, "a hammer on strings with a screw and a nut in them"))

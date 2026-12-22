@@ -195,15 +195,19 @@
         "resonators": [
           "bar",
           "board",
+          "bolt",
           "bore",
           "bus",
           "drum",
           "duct",
+          "pipe",
           "plate",
+          "plate.free",
           "slide",
           "string.bridged",
           "string.modes",
           "string.pickup",
+          "string.prepared",
           "string.tangent",
           "string.wave",
           "tract",
@@ -226,8 +230,11 @@
           "osc.supersaw",
           "player",
           "plectrum",
+          "rattle",
           "reed",
-          "tangent"
+          "slap",
+          "tangent",
+          "wind"
         ],
         "radiators": [
           "air",
@@ -238,6 +245,7 @@
           "filter.svf",
           "none",
           "pickup",
+          "room",
           "shaper.fold"
         ]
       },
@@ -1333,6 +1341,54 @@
         "omitnote",
         "presetbutton",
         "roll"
+      ]
+    },
+    "parts": {
+      "uses": [
+        "instrument"
+      ],
+      "exports": [
+        "air",
+        "bar",
+        "bell",
+        "board",
+        "body",
+        "bolt",
+        "bow",
+        "breath",
+        "build",
+        "cannot_play",
+        "damp_after",
+        "find_part",
+        "fix",
+        "flue",
+        "hammer",
+        "if_air",
+        "knob",
+        "level_for",
+        "lips",
+        "make_part",
+        "membrane",
+        "part_words",
+        "pipe",
+        "plate",
+        "players_of",
+        "pluck",
+        "put_part",
+        "rattle",
+        "reed",
+        "ring_on",
+        "room",
+        "rubber",
+        "slap",
+        "strike",
+        "string",
+        "touch",
+        "tube",
+        "tune_by_fundamental",
+        "tune_by_harmonics",
+        "wind",
+        "word_of"
       ]
     },
     "pitch": {

@@ -1,0 +1,17 @@
+use "parts"
+# PREPARED STRING: a piano's hammer on three strings, one left alone, one with a screw wedged in it, one with a loose nut.
+# The screw rings with the note, so the note stays, and pushes the partials above it off their places; the nut rattles
+# while the string moves far enough to reach it.
+let i = build("PREPARED STRING", [hammer({}), [string({detune: 0.1}), string({detune: 0.6}), string({detune: -0.6})], board({}), body({}), room({})])
+fix(i, bolt({weight: 0.2}), "string2", 0.35)
+fix(i, rattle({weight: 0.05}), "string3", 0.35)
+touch(i, 0.08, 1)
+knob(i, "HAMMER", "How fast the hammer flies", "hammer.speed", 2, 7)
+knob(i, "SCREW", "How heavy the screw is: further from a piano, nearer a bell", "bolt.weight", 0.02, 1)
+knob(i, "NUT", "How loose the nut is, tight to barely touching", "rattle.play", 0.00003, 0.002)
+knob(i, "DECAY", "How long the strings ring", ["string.loss", "string2.loss", "string3.loss"], 0.99, 0.9995)
+knob(i, "ROOM", "How much of the room is heard", "room.mix", 0, 0.5)
+tune_by_harmonics(i)
+i.gain = 0.12
+keys_for(i, 33, 84)
+design.instrument inst=i

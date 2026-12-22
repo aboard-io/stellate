@@ -784,6 +784,7 @@ window.S88App.splFiles = {
     "notes",
     "palettes",
     "panels",
+    "parts",
     "pitch",
     "presets",
     "pro-compose",
@@ -878,6 +879,7 @@ window.S88App.splFiles = {
   "instruments": [
     "bowed-bar",
     "bowed-fm-bell",
+    "bowed-plate",
     "clavi",
     "flutepiano",
     "folds",
@@ -890,17 +892,20 @@ window.S88App.splFiles = {
     "neural-reed-synth",
     "pickup-string",
     "plucked-string",
+    "prepared-string",
     "reed-pipe",
     "reed-tract",
     "sax-tract",
     "saxoflute",
+    "slap-tube",
     "struck-string",
     "sub-organ-brass",
     "supersaw-board",
     "talking-acid",
     "tromborgan",
     "unison",
-    "universal-gm"
+    "universal-gm",
+    "wind-harp"
   ]
 };
 window.S88App.splRooms = ["acid-line","bandstand-live","breaks-resample","build-instrument","cabinet","chord-compass","chords","cubes","dj","drum-and-bass","dub-cartridge","ear","east-coast","form","fux","genre-ears","genres","gravity-arp","harmony-lab","horns","life-sequencer","melody","mix","pendulum-clock","perform-desk","piano-pedals","pocket-canvas","sing-a-line","synth-drop-lab","tape","tonnetz-lattice","west-200","west-coast"];
@@ -1559,6 +1564,7 @@ window.S88App.splLibraries = {
   "notes": {"funcs":{"note_at":["s","p","l","v"],"note_rows":["rows","v"],"shift_notes":["notes","steps"],"transpose_notes":["notes","semitones"],"notes_between":["notes","from","to"],"drum_grid":["lines","feel","start"],"parse_line":["text","unit"]},"fields":{"note_at":["s","n","l","v"]},"uses":[]},
   "palettes": {"funcs":{"palettes":[]},"fields":{},"uses":[]},
   "panels": {"funcs":{"caption":["label"],"roll":["label"],"button":["action","label"],"presetbutton":["key","label","value"],"loopbutton":["label","first","passes"],"newnote":["start","pitch","duration","velocity"],"omitnote":["i"],"levels":["label"],"keylights":["label","low","notes"]},"fields":{"caption":["kind","label"],"roll":["kind","label"],"button":["kind","label"],"presetbutton":["kind","key","label","value"],"loopbutton":["kind","label","first","passes"],"newnote":["add","s","n","l","v"],"omitnote":["i","remove"],"levels":["kind","label"],"keylights":["kind","label","low","value"]},"uses":["controls"]},
+  "parts": {"funcs":{"part_words":[],"make_part":["word","given"],"pluck":["s"],"hammer":["s"],"strike":["s"],"bow":["s"],"breath":["s"],"reed":["s"],"lips":["s"],"slap":["s"],"wind":["s"],"string":["s"],"pipe":["s"],"flue":["s"],"tube":["s"],"bar":["s"],"membrane":["s"],"plate":["s"],"board":["s"],"bolt":["s"],"rubber":["s"],"rattle":["s"],"body":["s"],"bell":["s"],"air":["s"],"room":["s"],"cannot_play":["x","r","alone"],"players_of":["moves"],"if_air":["moves","a","b"],"put_part":["i","p"],"find_part":["i","id"],"build":["name","line"],"level_for":["player","r","out"],"fix":["i","thing","on","place"],"tune_by_fundamental":["i"],"tune_by_harmonics":["i"],"touch":["i","soft","loud"],"ring_on":["i"],"damp_after":["i","ids","seconds"],"knob":["i","name","tip","what","lo","hi"],"word_of":["id"]},"fields":{"part_words":["pluck","hammer","strike","bow","breath","reed","lips","slap","wind","string","pipe","flue","tube","bar","membrane","plate","board","bolt","rubber","rattle","body","bell","air","room"]},"uses":["instrument"]},
   "pitch": {"funcs":{"spelling":["word"],"pitch":["word"],"interval":["first","second"],"notename":["n"]},"fields":{},"uses":["intervals"]},
   "presets": {"funcs":{"operator":[],"lfo":["shape","rate"],"route":[],"voice":["name"],"patch":["p"],"op":["p"],"pad":["i"],"hat_choke":["i"],"kit":["k"],"fx":["f"],"insert":["i"],"steps":["s"],"chain":["c"],"mangles":["m"],"groove":["g"],"lanes":["m"],"bass_line":["spec"],"macro":["v","loop","rel"],"chip_of":["c"]},"fields":{"operator":["type","wave","pos","ratio","fine","fixed","hz","level","fb","unison","detune","pan","pw","bend","sample","rrMode","slice","start","rev","keytrack","vel","env","table","morph","damp","snap","choir","harmony","voiceType","vowel","cons","breath"],"lfo":["shape","rate","sync","delay","retrig","uni"],"route":["src","dst","amt"],"voice":["name","algo","filter","cut","res","drive","grit","keytrack","fenv","menv","glide","glideMode","accent","panMode","width","bits","rate","crush","age","level","note","choke","speech","ops","lfo","mod"],"macro":["v","loop","rel","mode"]},"uses":[]},
   "pro-compose": {"funcs":{"pro_steps":[],"pro_role_recipes":["role"],"pro_arc_presets":[],"pro_find_recipe":["role","recipe_id"],"_expand_recipe_lanes":["lanes_map","num_bars"],"_build_chord_base":["num_bars","bar_steps","key_pc","bar_chords"],"_adapt_bass_to_chords":["motif_notes","num_bars","bar_steps","key_pc","bar_chords"],"pro_build_section_notes":["role","motif_notes","num_bars","bar_steps","key_pc","scale_name","bar_chords","recipe_id"],"pro_starter_motif":["role","key_pc","scale_name","style_id"]},"fields":{},"uses":["transform-lanes","step-compose"]},

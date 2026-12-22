@@ -1,0 +1,14 @@
+use "parts"
+# WIND HARP: a string nobody touches. The wind behind it sheds eddies left and right, and where they come near one of its
+# partials the string takes them over. More wind stirs the higher ones.
+let i = build("WIND HARP", [wind({spread: 0.75}), string({place: 0.13}), body({}), room({mix: 0.25, decay: 1.8})])
+damp_after(i, ["string"], 0.3)
+knob(i, "WIND", "How strong the wind is", "wind.force", 0.1, 0.35)
+knob(i, "SPREAD", "How many partials of the string the wind stirs", "wind.spread", 0, 1)
+knob(i, "GUST", "How far the wind rises and falls", "wind.gust", 0, 1)
+knob(i, "HISS", "The breath of the wind itself through the string", "wind.hiss", 0, 0.5)
+knob(i, "ROOM", "How much of the room is heard", "room.mix", 0, 0.7)
+tune_by_harmonics(i)
+i.gain = 0.6
+keys_for(i, 36, 84)
+design.instrument inst=i

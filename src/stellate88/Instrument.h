@@ -10,6 +10,7 @@
 //   nothing allocates after the constructor
 #pragma once
 #include "Json.h"
+#include "PartsMore.h"
 #include "PortNet.h"
 #include "SynthParts.h"
 #include <cctype>
@@ -42,6 +43,10 @@ inline std::unique_ptr<Part> makePart(const std::string& k) {
     if (k == "tract") return std::make_unique<VocalTract>();
     if (k == "drum") return std::make_unique<One>(new Drum());
     if (k == "plate") return std::make_unique<One>(new Plate());
+    if (k == "plate.free") return std::make_unique<One>(new FreePlate());
+    if (k == "pipe") return std::make_unique<One>(new Pipe());
+    if (k == "string.prepared") return std::make_unique<WString3>();
+    if (k == "bolt") return std::make_unique<One>(new Bolt());
     if (k == "board") return std::make_unique<Board>();
     if (k == "bus") return std::make_unique<Bus>();
     return nullptr;
@@ -59,6 +64,9 @@ inline std::unique_ptr<Exciter> makeExciter(const std::string& k) {
     if (k == "jet.flute") { auto j = std::make_unique<Jet>(); j->tauR = 0.6; j->lpR = 2.0; return j; }
     if (k == "plectrum") return std::make_unique<Plectrum>();
     if (k == "tangent") return std::make_unique<Tangent>();
+    if (k == "slap") return std::make_unique<Slap>();
+    if (k == "wind") return std::make_unique<Wind>();
+    if (k == "rattle") return std::make_unique<Rattle>();
     if (k == "glottis") return std::make_unique<GlottisSource>();
     if (k == "osc.blep") return std::make_unique<OscBlep>();
     if (k == "osc.supersaw") return std::make_unique<OscSupersaw>();
@@ -74,11 +82,27 @@ inline std::unique_ptr<Radiator> makeRadiator(const std::string& k) {
     if (k == "bell") return std::make_unique<Bell>();
     if (k == "pickup") return std::make_unique<Pickup>();
     if (k == "air") return std::make_unique<Air>();
+    if (k == "room") return std::make_unique<Room>();
     if (k == "none") return std::make_unique<NoRadiator>();
     if (k == "filter.ladder") return std::make_unique<LadderFilter>();
     if (k == "filter.svf") return std::make_unique<SvfFilter>();
     if (k == "shaper.fold") return std::make_unique<WaveFolder>();
     if (k == "chorus.ens") return std::make_unique<EnsembleChorus>();
+    return nullptr;
+}
+// what an exciter cannot play, in words, or null: a hair or a quill needs a surface to rub or catch, a paddle and a
+// ring need what they are made for. (Everything else may be joined through a piston: a reed on a string, a hammer on air)
+inline const char* cannotPlay(const std::string& x, const std::string& part, int port, Domain d) {
+    if (d == Domain::Acoustic) {
+        if (x == "bow") return "a bow rubs a surface, and air has none: play it with a jet, a reed or a slap";
+        if (x == "plectrum" || x == "tangent") return "there is nothing in a column of air to catch: play it with a jet, a reed or a slap";
+        if (x == "wind") return "wind sheds eddies behind a string: play air with a jet";
+        if (x == "rattle") return "a ring rattles on something solid";
+        return nullptr;
+    }
+    if (x == "slap") return "a slap shuts the open end of a pipe: strike it with a mallet";
+    if (x == "wind" && part.rfind("string", 0) != 0) return "wind sheds eddies behind a string, and only a string";
+    if (x != "rattle" && part == "string.prepared" && port == 2) return "that place on the string is for what is wedged there (a bolt, a rattle)";
     return nullptr;
 }
 inline bool isExciter(const std::string& k) { return makeExciter(k) != nullptr; }
@@ -251,7 +275,14 @@ struct Instrument {
                 J.exciter = exc(jn["excite"].str(""));
                 if (J.exciter < 0) { if (err) *err = "excite: no exciter " + jn["excite"].str(""); return false; }
                 J.area = jn["area"].num(0);
-                if (jn.has("on")) { PortRef r; if (!res(jn["on"].str(""), r)) return false; J.kind = JoinDesc::Excite; J.ports.push_back(r); }
+                if (jn.has("on")) {
+                    PortRef r; if (!res(jn["on"].str(""), r)) return false; J.kind = JoinDesc::Excite; J.ports.push_back(r);
+                    const std::string& pk = I.parts[size_t(r.part)].kind;
+                    if (const char* why = cannotPlay(I.parts[size_t(J.exciter)].kind, pk, r.port, makePart(pk)->domain(r.port))) {
+                        if (err) *err = I.parts[size_t(J.exciter)].id + " cannot play " + I.parts[size_t(r.part)].id + ": " + why;
+                        return false;
+                    }
+                }
                 else if (jn.has("between")) {
                     J.kind = JoinDesc::Between;
                     for (const Json& s : jn["between"].items()) { PortRef r; if (!res(s.str(""), r)) return false; J.ports.push_back(r); }
@@ -308,6 +339,17 @@ struct Instrument {
             }
             if (solvers > 1) { if (err) *err = "two exciters that solve share one port: only a jet or explicit exciter can join another there"; return false; }
         }
+        // and nothing else may share a port: a tie, a bridge or a junction decides the whole of how its ports move
+        for (size_t a = 0; a < I.joins.size(); ++a)
+            for (size_t b = a + 1; b < I.joins.size(); ++b)
+                for (const PortRef& x : I.joins[a].ports)
+                    for (const PortRef& y : I.joins[b].ports) {
+                        if (x.part != y.part || x.port != y.port) continue;
+                        const auto lone = [](const JoinDesc& J) { return J.kind == JoinDesc::Excite && J.ports.size() == 1; };
+                        if (lone(I.joins[a]) && lone(I.joins[b])) continue;
+                        if (err) *err = "two joins meet at port " + std::to_string(x.port) + " of " + I.parts[size_t(x.part)].id + ": a port holds one";
+                        return false;
+                    }
         // the lanes before the controls (a control may drive one)
         for (const Json& l : j["lanes"].items()) {
             LaneDesc L;
@@ -388,6 +430,8 @@ struct Voice {
     std::vector<std::unique_ptr<Exciter>> exciters;    // likewise
     std::vector<std::unique_ptr<Radiator>> radiators;  // likewise
     std::vector<char> radiated;                        // part or radiator whose output is consumed by a downstream radiator
+    std::vector<char> radLast;                         // per radiate entry: the last that reaches its radiator
+    std::vector<double> radIn;                         // per part: what has reached a radiator this sample
     std::vector<double> radOut;                        // per-part scratch buffer for radiator chains (zero alloc in tick)
     std::vector<int> netIndex;                         // the description's index -> the net's part index
     Net net;
@@ -441,11 +485,18 @@ struct Voice {
             }
         }
         for (auto& rr : I.radiate) radiated[size_t(rr.first)] = 1;
+        // a radiator several parts reach hears their sum, and runs once a sample: when the last of them has spoken
+        radLast.assign(I.radiate.size(), 1); radIn.assign(n, 0.0);
+        for (size_t a = 0; a < I.radiate.size(); ++a)
+            for (size_t b = a + 1; b < I.radiate.size(); ++b) if (I.radiate[b].second == I.radiate[a].second) radLast[a] = 0;
         // a waveguide string whose bridge end is joined to something is tied there (its end a port, not its own loss)
         for (const JoinDesc& J : I.joins)
             if (J.kind == JoinDesc::Tie || J.kind == JoinDesc::Junction || J.kind == JoinDesc::Bridge)
                 for (auto& r : J.ports)
-                    if (auto* w = dynamic_cast<WString2*>(parts[size_t(r.part)].get())) if (r.port == 1) w->tied = true;
+                    {
+                        if (auto* w = dynamic_cast<WString2*>(parts[size_t(r.part)].get())) if (r.port == 1) w->tied = true;
+                        if (auto* w = dynamic_cast<WString3*>(parts[size_t(r.part)].get())) if (r.port == 1) w->tied = true;
+                    }
         // the joins
         for (const JoinDesc& J : I.joins) {
             switch (J.kind) {
@@ -667,8 +718,12 @@ struct Voice {
                 radOut[i] = 0;
             }
         }
-        for (auto& rr : I.radiate) {
-            const double y = radiators[size_t(rr.second)]->run(radOut[size_t(rr.first)]);
+        for (size_t k = 0; k < I.radiate.size(); ++k) {
+            const auto& rr = I.radiate[k];
+            radIn[size_t(rr.second)] += radOut[size_t(rr.first)];
+            if (!radLast[k]) continue;
+            const double y = radiators[size_t(rr.second)]->run(radIn[size_t(rr.second)]);
+            radIn[size_t(rr.second)] = 0;
             radOut[size_t(rr.second)] = y;
             if (!radiated[size_t(rr.second)]) o += y;
         }
@@ -715,6 +770,14 @@ inline double estimateNs(const Instrument& I) {
         else if (k == "drum") c = 90;
         else if (k == "plate") c = 300;
         else if (k == "board") c = 20;
+        else if (k == "plate.free") { double m = 72; for (const auto& kv : I.parts[i].set) if (kv.first == "modes") m = kv.second; c = 20 + 1.6 * m; }
+        else if (k == "pipe") c = 14;
+        else if (k == "string.prepared") c = 45;
+        else if (k == "bolt") c = 8;
+        else if (k == "slap") c = 8;
+        else if (k == "wind") c = 60;
+        else if (k == "rattle") c = 60;
+        else if (k == "room") c = 30;
         else if (k == "bus") c = 2;
         else if (k == "hammer" || k == "mallet") c = 15;
         else if (k == "plectrum") c = 15;

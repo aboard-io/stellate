@@ -8,7 +8,7 @@ node tools/spl_verify.mjs path/to/file.spl --json
 node tools/spl_verify.mjs path/to/file.spl --audition /tmp/out.wav
 ```
 
-The full machine-readable contract (all 1753 commands, 86 libraries, 65 DSP-88 chip ops, and 42 BUILT instrument parts) lives in [spl-spec.json](spl-spec.json).
+The full machine-readable contract (all 1753 commands, 87 libraries, 65 DSP-88 chip ops, and 50 BUILT instrument parts) lives in [spl-spec.json](spl-spec.json).
 
 ---
 
@@ -59,9 +59,9 @@ end
 ## 2. Template: BUILT Instrument (`use "instrument"`)
 
 Limits: **max 32 parts**, **max 7 controls**, control names **1–8 chars**, tips **<= 79 chars**, `exp` curves need `lo > 0, hi > 0`.
-- **Resonators:** `bar`, `board`, `bore`, `bus`, `drum`, `duct`, `plate`, `slide`, `string.bridged`, `string.modes`, `string.pickup`, `string.tangent`, `string.wave`, `tract`, `tube`
-- **Exciters:** `bow`, `ddsp`, `fold`, `folds`, `glottis`, `hammer`, `jet`, `jet.flute`, `lips`, `mallet`, `osc.blep`, `osc.fm`, `osc.noise`, `osc.supersaw`, `player`, `plectrum`, `reed`, `tangent`
-- **Radiators:** `air`, `bell`, `body`, `chorus.ens`, `filter.ladder`, `filter.svf`, `none`, `pickup`, `shaper.fold`
+- **Resonators:** `bar`, `board`, `bolt`, `bore`, `bus`, `drum`, `duct`, `pipe`, `plate`, `plate.free`, `slide`, `string.bridged`, `string.modes`, `string.pickup`, `string.prepared`, `string.tangent`, `string.wave`, `tract`, `tube`
+- **Exciters:** `bow`, `ddsp`, `fold`, `folds`, `glottis`, `hammer`, `jet`, `jet.flute`, `lips`, `mallet`, `osc.blep`, `osc.fm`, `osc.noise`, `osc.supersaw`, `player`, `plectrum`, `rattle`, `reed`, `slap`, `tangent`, `wind`
+- **Radiators:** `air`, `bell`, `body`, `chorus.ens`, `filter.ladder`, `filter.svf`, `none`, `pickup`, `room`, `shaper.fold`
 
 ```spl
 use "instrument"

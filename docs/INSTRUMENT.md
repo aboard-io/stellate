@@ -835,7 +835,7 @@ A new operator kind, MODEL, whose patch carries the description:
 ## 11. BUILT: the instrument as an operator kind
 
 Section 10.6 done. The kind is called BUILT (MODEL is the SOUND card's row label and the name of the factory's "MODEL ..."
-patches; JOIN is taken by the mangles and the notes). Its MODEL picks one of eleven shipped instruments; its knobs are
+patches; JOIN is taken by the mangles and the notes). Its MODEL picks one of fifteen shipped instruments; its knobs are
 that instrument's controls.
 
 ### 11.1 The scripts are the instruments
@@ -844,7 +844,7 @@ that instrument's controls.
 `use "instrument"` (`ui/spl/libraries/instrument.spl`, which was `instruments/lib.spl`) and ends
 `design.instrument inst=i`. `node tools/instrument_build.mjs [NAME ...]` runs each through the app's SPL
 (`tools/spl.js`), keeps the description as `NAME.json`, tunes it (11.3), checks it, and writes the shipped ones into
-`src/stellate88/BuiltLib.h`: the model names, the fields (40: a control is a field on the keys pos, posY, posZ, damp,
+`src/stellate88/BuiltLib.h`: the model names, the fields (54: a control is a field on the keys pos, posY, posZ, damp,
 snap, cons, breath in order, its `models` mask the instruments that have it) and the descriptions' text. It also
 rewrites `M.BUILT_SLOTS` (`ui/model.js`) and `B.BUILT_SLOTS` (`ui/stellate.js`). The rest of the folder
 (folds, reed-tract, sax-tract, unison) are experiments, built and checked but not shipped.
@@ -888,7 +888,13 @@ bowed one there has overblown and does not count) and keeps it at velocity 0.697
 (a jet at the edge of a register jumps). The range is the longest run of keys that count. `FILE --check` plays the
 range through the table.
 
-### 11.4 The shipped eleven
+A description may say what to listen to: `hears: "fundamental"` (its lowest partial) or `"harmonics"` (its first six
+together), for sounds whose partials are not harmonics, and `headroom`: how high a note's peak may stand at velocity 0.7,
+so a sound that is all attack is not levelled by what is left of it (section 12.4).
+
+### 11.4 The first eleven
+
+(Four more were added in section 12.)
 
 | model | instrument | range | keys | worst, through the table | slots | ns native, engine | ns wasm |
 |---|---|---|---|---|---|---|---|
@@ -942,7 +948,122 @@ reed and a jet on one bore this way.
 - Two solving exciters on one port; a user's description is priced by the estimate, never measured.
 - LO-RES has no way to make one (design.instrument is run from a script); it picks the shipped ones on the card.
 
+## 12. Instruments from parts, in a few lines (`ui/spl/libraries/parts.spl`)
+
+Section 10's script names every part, join, radiation and player. The `parts` library says the same in the order the
+sound goes: what plays it, what rings, what sends it out. It makes the same description, for the same engine; nothing in
+section 10 changed.
+
+    use "parts"
+    let i = build("SLAP TUBE", [slap({speed: 3}), pipe({radius: 0.02}), room({decay: 0.9})])
+    knob(i, "SLAP", "How fast the paddle lands", "slap.speed", 1, 5)
+    keys_for(i, 36, 72)
+    design.instrument inst=i
+
+### 12.1 The words
+
+Each takes a map of settings, `{}` for as it comes; `part_words()` in the library lists every setting, the engine's name
+for it and where it starts.
+
+| does | words |
+| --- | --- |
+| plays, something solid | `pluck` `hammer` `strike` `bow`, and `wind` (strings only) |
+| plays, air | `reed` `slap`, and `breath` `lips` (in a flue) |
+| rings | `string` `bar` `membrane` `plate`, and of air `pipe` `flue` `tube` |
+| shares, between strings and what follows | `board` |
+| is wedged on a string by `fix` | `bolt` `rubber` `rattle` |
+| sends the sound out | `body` `bell` `air` `room` (last) |
+
+- A list inside the list is parts side by side: `[string({detune: -1}), string({detune: 1})]` are two strings under one
+  hammer, `[reed({}), breath({})]` a reed and a jet on one bore. A second part of a kind is `string2`.
+- `fix(i, bolt({}), "string", 0.35)` wedges something that far along a string.
+- `knob(i, NAME, TIP, "string.loss", lo, hi)` puts a setting (or a list of them) on the card, starting where it was set.
+- `touch(i, soft, loud)`, `ring_on(i)`, `damp_after(i, ids, seconds)`: velocity, and what a key let go does.
+- `tune_by_fundamental(i)`, `tune_by_harmonics(i)`: what the tuning pass listens to (11.3).
+- `build` sets `i.gain` from a table of how loud each player makes each thing that rings (the parts are in newtons and
+  pascals: a reed on a string is 50 dB under a hammer on one), so a new instrument is heard before it is tuned.
+- The rest of `instrument` (`tie`, `chest`, `lane`, `zone`, `control`) works on what `build` gives back.
+
+An instrument RUN from a script has no per-key table, so its pitch is its physics': strings, plates, bars and pipes that
+are struck, plucked or slapped are within a few cents; bowed bars and plates, blown tubes and drumheads can be 10 to 60
+cents off, and a bowed drumhead finds another of its tones. `node tools/instrument_build.mjs NAME` tunes a script kept
+in `ui/spl/instruments`.
+
+### 12.2 What cannot be joined
+
+Refused by the library, before anything is built, in words that say what would work:
+
+    X: a bow needs something solid, and a pipe is a column of air. Play it with reed or slap, or breath or lips in a flue
+    X: a slap shuts the open end of a pipe. Play the string with strike
+    X: nothing rings between pluck and body. Add a string, pipe, flue, tube, bar, membrane or plate
+    string already holds something. One thing to a string: add another string beside it
+    Knob K: string has no setting called colour. It takes place, loss, bright, detune
+
+The engine refuses the same joins in a description written by hand (`cannotPlay` in `Instrument.h`), and now also two joins
+that meet at one port, which used to overwrite each other.
+
+### 12.3 The parts added (`src/stellate88/PartsMore.h`)
+
+- `plate.free` (`plate`): a rectangular plate with free edges, its modes by Warburton's beam-function formula, held by
+  fingers at its still lines so that the figures which move there die.
+- `pipe`: an open cylinder; its walls' loss (Benade) and its ends' radiation (Levine and Schwinger's low-frequency form)
+  set the round trip's loss at the note and at a high partial.
+- `string.prepared`: a waveguide string with a third port, for what is wedged there. `string` becomes one under `fix`.
+- `bolt`: a small mass on a spring. At its own ring it weighs nothing, so at ratio 1 the note stays and the partials move.
+- `slap`: a foam pad that seals a pipe's end as it gives, leaks as it rises, and leaves the end open.
+- `wind`: a wake oscillator (Facchinetti, de Langre, Biolley) at each of a string's first seven partials.
+- `rattle`: a loose ring bouncing in its play on a string, a passive contact.
+- `room`: a radiator, six early echoes and eight delays.
+- `bow` gained `grain`, the hair's unevenness (0, as before, unless set).
+
+All but `wind` and `breath` are inside the energy books of section 3 (`build/instrumenttest`).
+
+### 12.4 The four instruments, measured
+
+`build/s88instrumentmeasure FILE.json [KEY ...] [--partials] [--room]` prints these; keys 38, 60 and 77 here, dry, soft
+to loud velocity 0.2 to 1.
+
+| model | keys | worst | ns, slots | louder, dB | power's centre, Hz, soft to loud | t60, s | speaks, ms (0.7) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SLAP TUBE | 33 to 79 | 0.0 c | 43, 10 | 13, 12, 11 | 205 to 343, 482 to 534, 728 to 760 | 1.6, 0.5, 0.2 | 0 |
+| BOWED PLATE | 36 to 84 | -1.0 c | 204, 23 | 8, 8, 8 | 411 to 380, 1333 to 1612, 1378 to 1524 | 11, 6, 3.7 | 22, 22, 45 |
+| WIND HARP | 36 to 84 | -0.1 c | 78, 17 | 11, 10, 9 | 142 to 273, 379 to 627, 915 to 1167 | 1.6, 0.7, 0.6 | 398, 360, 155 |
+| PREPARED | 33 to 84 | -1.2 c | 242, 35 | 11, 11, 14 | 422 to 482, 872 to 879, 815 to 908 | 13, 4.8, 0.7 | 0 |
+
+What the measurements changed:
+
+- SLAP TUBE. Keys above 44 were up to 5 cents out: the shared end filter's fit stops short when its low-pass is slow, so
+  the pipe and the prepared string fit theirs by halving (`fitEnd`). The attack stood ten times over the tone, and the
+  engine silenced loud high notes for it (11.2's guard at 64): first the pad opened the pipe in one step, now it leaks as
+  it rises; then what was left was the hiss, which the end radiates as its slope, now a quarter of what it was.
+- BOWED PLATE. It caught the plate's sixth tone; fingers at the still lines, a lighter plate and a gentler grip make it
+  hold the lowest, the rest in step.
+- WIND HARP. Its low notes took over a second and were a bare fundamental. A bass string now takes more wind and more
+  drag, and stirs more partials; brightness doubles from soft to loud in the bass.
+- PREPARED STRING. Tuned by its lowest partial, the bass came out 10 cents sharp: the board's own tone at 105 Hz bends that
+  partial. Heard by six harmonics together, the string left alone is within 2 cents at every key with no correction.
+
+### 12.5 Tests, and what is not done
+
+`build/s88parts`: each of the four in tune at every key, louder and brighter with velocity, bounded at every corner of its
+knobs and with each thrown end to end, the same twice to the bit, and playing at 44.1 and 96 kHz. `node
+tests/parts.test.mjs`: every pairing builds from one line, 23 refusals say what they should, and the scripts match the
+descriptions kept beside them.
+
+- Nobody has listened to them. Decay, brightness, attack and pitch are measured; none is fitted to a recording.
+- BOWED PLATE gets no brighter with velocity in its lowest octave, and PREPARED hardly does in the middle.
+- WIND HARP takes about 0.4 s to speak below key 60. That is what wind does, but it is slow to play.
+- `breath` holds its note only from about key 48 to 84 and goes 14 to 35 cents sharp untuned.
+- One thing to a string; one player to several strings, or several players to one string, not both.
+
 ## Sources
+
+- G. B. Warburton, "The vibration of rectangular plates", Proc. Institution of Mechanical Engineers 168, 1954.
+- H. Levine, J. Schwinger, "On the radiation of sound from an unflanged circular pipe", Physical Review 73, 1948.
+- A. H. Benade, "On the propagation of sound waves in a cylindrical conduit", JASA 44 (2), 1968.
+- M. L. Facchinetti, E. de Langre, F. Biolley, "Coupling of structure and wake oscillators in vortex-induced
+  vibrations", Journal of Fluids and Structures 19, 2004.
+- J.-M. Jot, A. Chaigne, "Digital delay networks for designing artificial reverberators", AES 90th Convention, 1991.
 
 - M. E. McIntyre, R. T. Schumacher, J. Woodhouse, "On the oscillations of musical instruments", JASA 74 (5), 1983.
 - J. O. Smith, "Efficient simulation of the reed-bore and bow-string mechanisms", ICMC 1986; "Physical modeling using
