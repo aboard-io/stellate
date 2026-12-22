@@ -87,8 +87,6 @@ Place: The first card of the MEMORY view.
 
 Click the card to put it in or to take it out. EXPANDED in the menu of the song does the same, and Undo returns. With the card out, a song has 2 MB of RAM, no disk and 256 slots.
 
-Commands: [`machine.expanded`](cmd-view.md#machine-expanded).
-
 ### Gm
 
 Place: The second card of the MEMORY view.

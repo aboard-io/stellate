@@ -137,8 +137,8 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `expanded` | whole number, 0 to 2 | 0 | The memory card: 0 PERIOD, 1 EXPANDED, 2 ULTRA. See [Memory](memory.md) |
 | `gm` | 0 or 1 | 0 | The card of General MIDI sounds |
 | `archive` | 0 or 1 | 0 | The card of archive sounds |
-| `dac` | PERIOD, CLEAN, 8-BIT | `CLEAN` | The converter of the main output |
-| `dsp` | B, C | `B` | The revision of the effects |
+| `dac` | LADDER, CLEAN, 8-BIT | `CLEAN` | The converter of the main output |
+| `dsp` | B, C, D | `B` | The revision of the effects |
 | `led` | 0 or 1 | 0 | The low-pass filter after the converter |
 
 ### Master strip
@@ -274,7 +274,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `follow` | OFF, DEGREE, SEMITONE, CHORD TONES | `DEGREE` | How the notes follow the chords. A drum track does not follow |
 | `inserts` | list, 0 to 3 objects | empty | The effects of the track, in series: see [Insert](#insert) |
 | `decay` | number, 0 to 100 | 50 | One control over the decays of the sound. 50 leaves them as they are |
-| `dac` | SONG, PERIOD, CLEAN, 8-BIT | `SONG` | The converter of the track. SONG uses the song's |
+| `dac` | SONG, LADDER, CLEAN, 8-BIT | `SONG` | The converter of the track. SONG uses the song's |
 | `tuning` | object, or `null` | none | The track's own tuning: see [Tuning](#tuning) |
 | `para` | OFF, PARA, DIVIDE | `OFF` | Many oscillators into one filter, on a POLY track |
 | `paraTrig` | ANY, FIRST | `ANY` | The notes that start the shared envelopes: any note or the first |
@@ -456,10 +456,10 @@ A route sends a source to a destination by an amount.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `src` | whole number, 0 to 28: see [Sources](ref/ref-sources.md) | 0 | What moves the destination |
+| `src` | whole number, 0 to 29: see [Sources](ref/ref-sources.md) | 0 | What moves the destination |
 | `dst` | a name: see [Destinations](ref/ref-destinations.md) | `OFF` | What the route moves |
 | `amt` | number, -100 to 100 | 0 | How far, and in which direction |
-| `via` | whole number, 0 to 28 | 0 | A second source that scales the amount. 0 is none |
+| `via` | whole number, 0 to 29 | 0 | A second source that scales the amount. 0 is none |
 
 ### Path
 

@@ -1109,7 +1109,7 @@ Table: Arguments of mod.src
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The route, counted from 0. |
-| `value` | number | Yes | 0 to 28 |  | 0 OFF, 1 MOD ENV, 2 LFO 1, 3 LFO 2, 4 GLOBAL LFO, 5 VELOCITY, 6 KEY, 7 MOD WHEEL, 8 RANDOM, 9 AMP ENV, 10 LANE, 11 SINGER, 12 LFO 3, 13 LFO 4, 14 RELEASE VEL, 15 PRESSURE. 16 to 27 are the X, Y and Z of paths 1 to 4. 28 is SLIDE, where a finger is along its key. |
+| `value` | number | Yes | 0 to 29 |  | 0 OFF, 1 MOD ENV, 2 LFO 1, 3 LFO 2, 4 GLOBAL LFO, 5 VELOCITY, 6 KEY, 7 MOD WHEEL, 8 RANDOM, 9 AMP ENV, 10 LANE, 11 SINGER, 12 LFO 3, 13 LFO 4, 14 RELEASE VEL, 15 PRESSURE. 16 to 27 are the X, Y and Z of paths 1 to 4. 28 is SLIDE, where a finger is along its key. |
 
 ```spl alone
 track.select t=2
@@ -1136,7 +1136,7 @@ Table: Arguments of mod.via
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The route, counted from 0. |
-| `value` | number | Yes | 0 to 28 |  | The second source, by its number, as in `mod.src`. 0 is none, and 7 is the mod wheel. |
+| `value` | number | Yes | 0 to 29 |  | The second source, by its number, as in `mod.src`. 0 is none, and 7 is the mod wheel. |
 
 ```spl alone
 track.select t=2
