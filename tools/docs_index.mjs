@@ -2,6 +2,7 @@
 //   ui/docs/index.json      every chapter in the order of ui/docs/book.json: name, title, first words, part, number, headings
 //   ui/docs/search.json     the words of every section, for the reader's search
 //   ui/docs/libraries.json  what each SPL library's functions do to a song ("acts" or "reads"), for which cell a cell runs after
+//   ui/docs/help.json       each control on the screen by its tip, for help from the screen (ui/doc-help.js): [tip, name, range, about, chapter, section, guide]
 //   ui/docs/ref/index-*.md  the index, A to Z, and the index of SPL words
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -34,7 +35,7 @@ export function search() {
 }
 /** the index, A to Z: each chapter, section and glossary term, and a page of SPL's own words */
 export function indexes() {
-  const put = (name, title, about, list) => { const by = new Map(); for (const [t, to, more] of list.sort((a, b) => a[0].toLowerCase().localeCompare(b[0].toLowerCase()) || a[1].localeCompare(b[1]))) { const k = /[a-z]/i.test(t[0]) ? t[0].toUpperCase() : 'Signs and numbers'; if (!by.has(k)) by.set(k, []); by.get(k).push('[' + t + '](' + to + ')' + (more ? ', ' + more : '')); }
+  const put = (name, title, about, list) => { const by = new Map(); for (const [t, to, more] of list.filter(x => x[0]).sort((a, b) => a[0].toLowerCase().localeCompare(b[0].toLowerCase()) || a[1].localeCompare(b[1]))) { const k = /[a-z]/i.test(t[0]) ? t[0].toUpperCase() : 'Signs and numbers'; if (!by.has(k)) by.set(k, []); by.get(k).push('[' + t + '](' + to + ')' + (more ? ', ' + more : '')); }
     return [name, '# ' + title + '\n\n<!-- appendix -->\n\n' + about + '\n\n' + [...by].map(([k, l]) => '## ' + k + '\n\n' + l.map(x => '- ' + x).join('\n') + '\n').join('\n')]; };
   const to = (n, h) => (inRef(n) ? '' : '../') + n + '.md' + (h ? '#' + h : ''), SKIP = /^(Purpose|Notes|Related topics|In SPL|Before you start|What you make|Where to go next|Areas and controls|[A-Z])$/, subjects = [], words = [];
   for (const { name, doc: d, part } of all()) { if (/^index-/.test(name)) continue; const spl = part === 'library'; subjects.push([d.title, to(name), '']); for (const h of d.heads) if (!SKIP.test(h.text) && h.level < 4) (spl ? words : subjects).push([plain(h.text), to(name, h.id), d.title]); }
@@ -44,8 +45,12 @@ export function libraries() {
   const out = {}, own = n => { if (out[n]) return out[n]; out[n] = {}; const src = splRead('libraries', n), f = C.facts({ lang: 'spl', src }, S88Spl.parse); let known = new Map(); for (const l of f.libs) known = new Map([...known, ...Object.entries(own(l))]); return out[n] = Object.fromEntries([...C.doing(f.defs, known)].sort((a, b) => (a[0] < b[0] ? -1 : 1))); };
   for (const n of splNames('libraries')) own(n); return Object.fromEntries(Object.entries(out).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
 }
+export function help() {
+  const f = join(root, 'tools/manual/data/controls.json'); if (!existsSync(f)) return [];
+  return JSON.parse(readFileSync(f, 'utf8')).screens.flatMap(s => s.controls.map(c => [c.tip || '', c.name, c.range || '', c.about, 'ref-controls', C.slug(s.title), [].concat(c.guide || s.guide || '')[0]]));
+}
 export function lists() {
-  const text = [['index.json', JSON.stringify(index(), null, 1)], ['search.json', '[\n' + search().map(s => JSON.stringify(s)).join(',\n') + '\n]'], ['libraries.json', JSON.stringify(libraries())]]; return [...indexes().map(([n, t]) => ['ref/' + n + '.md', t.trimEnd()]), ...text].map(([f, t]) => [f, t + '\n']);
+  const text = [['index.json', JSON.stringify(index(), null, 1)], ['search.json', '[\n' + search().map(s => JSON.stringify(s)).join(',\n') + '\n]'], ['help.json', '[\n' + help().map(h => JSON.stringify(h)).join(',\n') + '\n]'], ['libraries.json', JSON.stringify(libraries())]]; return [...indexes().map(([n, t]) => ['ref/' + n + '.md', t.trimEnd()]), ...text].map(([f, t]) => [f, t + '\n']);
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   let old = 0; const check = process.argv.includes('--check');

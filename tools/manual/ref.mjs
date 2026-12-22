@@ -152,11 +152,16 @@ export async function pages() {
   // the controls of the Studio, window by window (data/controls.json: a crawl of the screens, with a sentence each)
   { now = 'ref-controls'; const W = words.controls; page('ref-controls', 'Controls of the Studio', need('page', 'ref-controls', W.about, ''), [W.intro || '', '', ...(W.screens || []).flatMap(s => ['## ' + s.title, '', s.about || '', '', ...(s.address ? ['Open it at [`' + s.address + '`](' + s.address + ').', ''] : []), ...rows('Controls: ' + s.title.toLowerCase(), ['Control', 'Range', 'Function'], s.controls.map(c => ['**' + c.name + '**', c.range || 'Button', need('control', s.title + ' ' + c.name, c.about, '')]))]), ...relatedPages(W, chapters)]); }
   // the full machine's pages
-  for (const p of F.pages) now = 'page-' + p.key, page('page-' + p.key, 'The ' + pageTitle(p) + ' page', stop(p.about || p.lead), [...(p.steps || p.howto || []).flatMap(h => (h.steps ? ['## ' + h.title, '', h.lead || 'To do this:', '', ...h.steps.flatMap((s, i) => { const [step, res] = Array.isArray(s) ? s : [s, '']; return [(i + 1) + '. ' + step, ...(res ? ['   ' + res] : [])]; }), ''] : [])), '## Areas and controls', '', ...(p.areas || []).flatMap(a => ['### ' + a.name, '', ...(a.where ? [stop(a.where), ''] : []), ...String(a.text || '').split('\n').flatMap(x => [x, '']), ...related((a.cmds || []).filter(c => where.has(c)).slice(0, 8), 'page ' + p.key)]), ...relatedPages(p, chapters)]);
+  // (in the help of the full machine a step is one string: its first sentence is the step, the rest is its result)
+  const split = s => { const m = /^(.*?[.!?])\s+(?=[A-Z"])(.*)$/.exec(s); return m ? [m[1], m[2]] : [s, '']; };
+  for (const p of F.pages) { now = 'page-' + p.key; const link = c => where.has(c); page(now, pageTitle(p), stop(p.lead), [...(p.about || []).flatMap(x => [x, '']),
+    ...(p.howto || []).flatMap(h => ['## ' + h.title, '', h.to || 'To do this:', '', ...h.steps.flatMap((s, i) => { const [a, b] = split(s); return [(i + 1) + '. ' + a, ...(b ? ['   ' + b] : [])]; }), '']),
+    '## The parts of the page', '', ...(p.areas || []).flatMap(a => ['### ' + sentence(a.name), '', ...(a.where ? ['Place: ' + stop(a.where), ''] : []), ...String(a.text || '').split('\n').flatMap(x => [x, '']), ...((a.cmds || []).some(link) ? ['Commands: ' + a.cmds.filter(link).map(linkTo).join(', ') + '.', ''] : [])]), ...relatedPages(p, chapters)]); }
   return { pages: out, miss, left, where };
 }
 function tablePage(t) { return t.words ? 'words-' + t.name.replace(/-words$/, '') : 'ref-' + t.name; }
-const pageTitle = p => p.name || p.title;
+const sentence = s => (/[a-z]/.test(s) ? s : s[0] + s.slice(1).toLowerCase());
+const pageTitle = p => p.name || (/^THE /.test(p.title) ? sentence(p.title) : 'The ' + p.title + ' page');
 const short = t => String(t).replace(/\?$/, '').replace(/\bnum\b/, 'NUMBER').replace(/\bint\b/, 'WHOLE').replace(/\bstr\b/, 'TEXT').replace(/\bbool\b/, 'TRUE').replace(/\blist\b/, 'LIST').replace(/\bobj\b/, 'MAP').toUpperCase();
 const choicesOr = (q, unit) => (Array.isArray(q.choices) && q.choices.length ? choices(q.choices.map(c => (Array.isArray(c) ? c[1] : c && c.label) ?? c)) : q.min != null ? q.min + ' to ' + q.max + (unit ? ' ' + unit : '') : '');
 const firstSentence = s => { const m = /^.*?[.!?](?=\s|$)/.exec(s || ''); return m ? m[0] : s || ''; };

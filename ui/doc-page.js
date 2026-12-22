@@ -9,9 +9,8 @@ const btn = (text, cls, f, tip) => { const b = el('button', 'p-btn' + (cls ? ' '
 const clone = v => JSON.parse(JSON.stringify(v));
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
-// ---------------------------------------------------------------- the shelf: ui/docs/index.json (tools/docs_index.mjs)
-const page = { index: [], now: null };
-const ready = fetch('docs/index.json').then(r => r.json()).then(d => { page.index = d; }).catch(() => {});
+// ---------------------------------------------------------------- the shelf: ui/docs/index.json, and all that is round a chapter (doc-nav.js)
+const N = root.S88DocNav, page = { index: N.index, now: null }, ready = N.ready;
 
 // ---------------------------------------------------------------- the REPL's lines, on a song of the document's own
 let shelf = null;
@@ -47,27 +46,22 @@ function player() {
 
 // ---------------------------------------------------------------- a document on the page
 async function mount(stage, name, host = {}) {
-  stop(); const me = page.now = { name, cells: [], player: player(), stage, gone: false }, live = () => page.now === me && !me.gone;
-  stage.replaceChildren(el('p', 'doc-wait', 'Opening the document…')); await ready; if (!live()) return;
-  let text; try { const r = await fetch('docs/' + encodeURIComponent(name) + '.md', { cache: 'no-cache' }); if (!r.ok) throw 0; text = await r.text(); } catch (e) { stage.replaceChildren(el('p', 'doc-wait', 'There is no document called ' + name + '.')); return; }
+  const moved = !!page.now; stop(); const me = page.now = { name, cells: [], player: player(), stage, gone: false }, live = () => page.now === me && !me.gone;
+  stage.replaceChildren(el('p', 'doc-wait', 'Opening the manual…')); await ready; if (!live()) return;
+  if (!name || name === 'search' || name === 'contents') { const wrap = name === 'search' ? await N.results(host.at || '') : N.contents(name ? host.at : ''); if (!live()) return; stage.replaceChildren(wrap); N.toTop(stage); N.settle(wrap); if (name === 'contents') go(host.at); if (!moved || document.activeElement === document.body) wrap.querySelector('.doc-page').focus({ preventScroll: true }); me.again = at => mount(stage, name, { ...host, at }); return; }
+  const d0 = N.find(name); let text; try { const r = await fetch('docs/' + (d0 && d0.path || encodeURIComponent(name)) + '.md', { cache: 'no-cache' }); if (!r.ok) throw 0; text = await r.text(); } catch (e) { if (!live()) return; const { wrap, art } = N.frame({ name }); art.append(el('h1', '', 'No such chapter'), el('p', '', 'The manual has no chapter called ' + name + '. Search for it above, or choose one from the contents.')); stage.replaceChildren(wrap); return; }
   const libs = await library(); if (!live()) return;
   const doc = C.read(text, name), P = me.player, scope = root.S88Scope.make(1024);
   let kept = {}; try { kept = JSON.parse(localStorage.getItem(KEEP + name) || '{}'); } catch (e) { /* nothing kept */ }
   const save = () => { const out = {}; for (const c of me.cells) { const k = {}; if (c.src !== c.cell.src) k.src = c.src; if (Object.keys(c.values).length) k.values = c.values; if (Object.keys(k).length) out[c.cell.key] = k; } try { if (Object.keys(out).length) localStorage.setItem(KEEP + name, JSON.stringify(out)); else localStorage.removeItem(KEEP + name); } catch (e) { /* no room: this visit only */ } };
 
-  const wrap = el('div', 'doc-layout'), side = el('nav', 'doc-side'), art = el('article', 'doc-page'); side.setAttribute('aria-label', 'Documents');
-  const shelfBox = el('details'), sum = el('summary', '', 'DOCUMENTS'); shelfBox.open = stage.clientWidth > 760; shelfBox.append(sum); let group = '';
-  for (const d of page.index) { if (d.group !== group) { group = d.group; shelfBox.append(el('div', 'doc-side-group', group.toUpperCase())); } const a = el('a', d.name === name ? 'active' : '', d.title); a.href = '#/docs/' + d.name; shelfBox.append(a);
-    if (d.name === name) for (const h of doc.heads.filter(x => x.level === 2)) { const b = el('a', 'doc-side-head', h.text); b.href = '#/docs/' + name + '/' + h.id; shelfBox.append(b); } }
-  side.append(shelfBox); art.append(el('h1', '', doc.title)); wrap.append(side, art);
+  const { wrap, art } = N.frame({ name, heads: doc.heads }); art.append(el('h1', '', doc.title));
   for (const b of doc.blocks) {
     if (b.kind === 'html') art.insertAdjacentHTML('beforeend', b.html);
     else if (b.kind === 'head') { const h = el('h' + b.level); h.id = 'doc-' + b.id; const a = el('a', 'doc-anchor'); a.href = '#/docs/' + name + '/' + b.id; a.title = 'The address of this part'; a.innerHTML = b.html; h.append(a); art.append(h); }
     else art.append(cellBox(b.cell).box);
   }
-  const at = page.index.findIndex(d => d.name === name), foot = el('div', 'doc-pager');
-  for (const [d, t] of [[page.index[at - 1], '← '], [page.index[at + 1], '']]) { if (!d || at < 0) { foot.append(el('span')); continue; } const a = el('a', 'p-btn', t ? t + d.title : d.title + ' →'); a.href = '#/docs/' + d.name; foot.append(a); }
-  art.append(foot); stage.replaceChildren(wrap);
+  art.append(N.pager(name)); stage.replaceChildren(wrap); N.toTop(stage); me.toc = N.settle(wrap); if (moved) art.focus({ preventScroll: true });
 
   // ---- running
   const bk = R.book({ cells: () => me.cells, libs, run: root.S88Songs.cell, live, show: (i, r) => { const c = me.cells[i]; c.key = r.key; c.result = r; c.show(r); }, shelf: async () => { const [patches, kits] = await presets(); return { patches, kits }; } });
@@ -129,7 +123,8 @@ async function mount(stage, name, host = {}) {
 
   // ---- cells near the screen are worked out, quietly, so that what they make is there to see
   const near = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { near.unobserve(e.target); const c = me.cells.find(x => x.box === e.target); if (c && !c.result) made(c.cell.i).catch(() => {}); } }, { rootMargin: '500px 0px' });
-  me.near = near; for (const c of me.cells) if (!c.cell.alone) near.observe(c.box); // (a reference's examples wait for RUN) if (host.at) go(host.at);
+  me.near = near; for (const c of me.cells) if (!c.cell.alone) near.observe(c.box); // (a reference's examples wait for RUN)
+  if (host.at) go(host.at);
 }
 const print = v => (typeof v === 'string' ? v : Array.isArray(v) && v.length && v.every(x => typeof x === 'object') ? v.map(x => JSON.stringify(x)).join('\n') : JSON.stringify(v, null, Array.isArray(v) ? 0 : 1)).replace(/,(?=\S)/g, ', ').slice(0, 4000);
 
@@ -138,9 +133,9 @@ let books = null;
 const library = () => books || (books = fetch('docs/libraries.json').then(r => r.json()).then(d => Object.fromEntries(Object.entries(d).map(([n, m]) => [n, new Map(Object.entries(m))]))));
 
 /** bring a part of the open document into view: a heading's or a cell's name */
-function go(id) { const x = id && document.getElementById('doc-' + id); if (x) x.scrollIntoView({ block: 'start' }); else if (!id && page.now) page.now.stage.scrollIntoView({ block: 'start' }); }
+function go(id) { if (page.now && page.now.again) { page.now.again(id); return; } const x = id && document.getElementById('doc-' + id); if (x) { x.scrollIntoView({ block: 'start' }); x.classList.remove('doc-here'); void x.offsetWidth; x.classList.add('doc-here'); } else if (!id && page.now) page.now.stage.scrollIntoView({ block: 'start' }); }
 /** leaving: the sound stops, its engine goes */
-function stop() { const m = page.now; page.now = null; if (!m) return; m.gone = true; m.player.end(); if (m.near) m.near.disconnect(); }
+function stop() { const m = page.now; page.now = null; if (!m) return; m.gone = true; m.player.end(); if (m.near) m.near.disconnect(); if (m.toc) m.toc.disconnect(); }
 
 root.S88DocPage = Object.assign(page, { ready, mount, go, stop });
 })(window);
