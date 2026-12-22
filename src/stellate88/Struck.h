@@ -34,7 +34,7 @@ struct Play {
 };
 void start(float* mem, const Skin& s, const Play& p);   // (mem: kind::memLen floats)
 void control(float* mem, const Skin& s, const Play& p);
-float tick(float* mem);
+float tick(float* mem, float push = 0); // (push: on the lowest modes, a chunk later)
 bool done(const float* mem);
 // the instruments: PHYS's hand drums from its wave 16, the kit's from id 31, and the rest (StruckTables.h)
 const Skin& skinOf(int which);

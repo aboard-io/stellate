@@ -18,7 +18,7 @@ constexpr double PI = 3.14159265358979323846;
 struct Hit {
     float zr[NMODE], zi[NMODE], pr[NMODE], pi[NMODE], turn[NMODE];
     float b0[NBAND], a1[NBAND], a2[NBAND], s1[NBAND], s2[NBAND], amp[NBAND], up[NBAND], upMul[NBAND], ef[NBAND], es[NBAND], mf[NBAND], ms[NBAND];
-    float out[CHUNK];
+    float out[CHUNK], in[CHUNK]; // (in: what pushed the head while the last chunk sounded)
     float gl, glF, glS, mulF, mulS, tuned, lossed, swing, swingK, top, wire, follow;
     float grain, grainMul, grainRate, grainAmp;
     double sr;
@@ -127,6 +127,15 @@ void render(Hit& h) {
                 const float r = zr[l] * pr[l] - zi[l] * pi[l], i = zr[l] * pi[l] + zi[l] * pr[l];
                 acc[t][l] += zr[l]; zr[l] = r; zi[l] = i;
             }
+        if (j == 0) for (int t = 0; t < CHUNK; ++t) if (h.in[t] != 0) { // the lowest modes pushed: another operator, or the body it stands on
+            for (int l = 0; l < 8; ++l) {
+                if (pr[l] == 0 && pi[l] == 0) continue;
+                // (its ring from here to the chunk's end, then into the state)
+                float r = h.in[t], i = 0;
+                for (int q = t; q < CHUNK; ++q) { acc[q][l] += r; const float a = r * pr[l] - i * pi[l]; i = r * pi[l] + i * pr[l]; r = a; }
+                zr[l] += r; zi[l] += i;
+            }
+        }
         for (int l = 0; l < 8; ++l) { h.zr[j + l] = kind::snap0(zr[l]); h.zi[j + l] = kind::snap0(zi[l]); }
     }
     float loud = 0;
@@ -151,6 +160,7 @@ void render(Hit& h) {
             }
             if (h.grainRate > 0) { // seeds and jingles: each meeting a small blow of its own
                 if (.5f * dice(h) + .5f < h.grainRate * (.15f + h.grain)) h.grainAmp += .4f + .6f * std::fabs(dice(h));
+                h.grainAmp = std::min(h.grainAmp + std::fabs(h.in[t]), std::max(h.grainAmp, 4.f)); // (and stirred by what pushes)
                 gate = h.grainAmp; h.grainAmp *= h.grainMul;
             }
             const float w = dice(h) * 1.7320508f;
@@ -168,6 +178,7 @@ void render(Hit& h) {
     }
     (void)band;
     if (h.grain > 0) h.grain *= .9995f;
+    std::memset(h.in, 0, sizeof h.in);
     if (loud < 3e-6f || loud < h.top * 1e-5f) { h.quiet += CHUNK; if (h.quiet > 512 && !(p.roll > 0 && p.held)) h.over = true; } else h.quiet = 0;
     h.at = 0;
 }
@@ -202,7 +213,12 @@ void control(float* mem, const Skin& s, const Play& p) {
     const float t = float(tunedOf(p)), l = float(lossOf(s, p));
     if (std::fabs(t - h.tuned) > 1e-6f * t || std::fabs(l - h.lossed) > 1e-4f * l) { h.tuned = t; h.lossed = l; h.gl = 0; tune(h, s, p); }
 }
-float tick(float* mem) { Hit& h = hitOf(mem); if (h.over) return 0; if (h.at >= CHUNK) render(h); return h.out[h.at++]; }
+float tick(float* mem, float push) {
+    Hit& h = hitOf(mem); if (h.over) return 0;
+    if (h.at >= CHUNK) render(h);
+    if (push != 0 && std::isfinite(push)) h.in[h.at] = kind::clip(push, -1, 1);
+    return h.out[h.at++];
+}
 bool done(const float* mem) { return reinterpret_cast<const Hit*>(mem)->over; }
 
 #ifdef GUITAR_FIT

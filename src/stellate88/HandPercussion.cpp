@@ -21,7 +21,7 @@ struck::Play play(const Ctl& c, const struck::Skin& s) {
 }
 void startDrum(Mem m, const Ctl& c) { const auto& s = struck::skinOf(state<Which>(m).at = skinFor(c.wave)); struck::start(m.buf, s, play(c, s)); }
 void setDrum(Mem m, const Ctl& c) { const auto& s = struck::skinOf(state<Which>(m).at); struck::control(m.buf, s, play(c, s)); }
-float stepDrum(Mem m, float) { return struck::tick(m.buf); }
+float stepDrum(Mem m, float pm) { return struck::tick(m.buf, .002f * pm); } // (what feeds it, and the string body's reaction)
 }
 #define SKIN(id, name) const Model id = { name, startDrum, setDrum, stepDrum }
 SKIN(CONGA, "CONGA"); SKIN(BONGO, "BONGO"); SKIN(DAYAN, "DAYAN"); SKIN(BAYAN, "BAYAN"); SKIN(DJEMBE, "DJEMBE");
