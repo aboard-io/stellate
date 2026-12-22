@@ -13,11 +13,15 @@ type Op = SetOp | SpliceOp | MoveOp;
 
 interface Note {
   s: number; n: number; l?: number; v?: number; p?: number; c?: number; r?: number; o?: number; g?: number; a?: number;
+  id?: number; lines?: SubLine[]; group?: number; place?: number;
   w?: string; ph?: string; cl?: number; rv?: number; x?: { b?: number[]; p?: number[]; y?: number[] };
 }
 interface Mangle { type: string; on?: number; p?: Record<string, any>; prog?: number }
 interface Lane { handles?:number[]; steps?:number; tail?:number[]; dst: string; vals: number[]; play?: string; on?: number; shape?: string; intensity?: number }
-interface SubVar { rep: number; notes: Note[] }
+interface SubLine { from: number; when: 'PLAYS' | 'RESTS'; then: 'PLAY' | 'STOP' }
+interface SubGroup { how: 'RANDOM' | 'IN TURN' | 'SHUFFLE'; n: number }
+/** where a note is: its step and its key or pad */ type NoteAt = [number, number];
+interface SubVar { rep: number; notes: Note[]; groups?: SubGroup[] }
 type PanelValue = number | number[] | string;
 interface SubPanel { input?: number[]; src: string; controls: { key: string; value: PanelValue }[] }
 interface Sub { panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
@@ -244,6 +248,14 @@ interface S88EditsApi {
   dissolveSub(s: Song, t: number, p: number, k: number): Op[];
   subRect(u: SubRect): SubRect;
   sameRect(a: SubRect, b: SubRect): boolean;
+  subLines(q: Pattern, k: number): { from: Note; to: Note; when: SubLine['when']; then: SubLine['then'] }[];
+  subGroups(q: Pattern, k: number): { g: number; how: SubGroup['how']; n: number; notes: Note[] }[];
+  subTell(u: Sub, notes: Note[]): boolean;
+  setLine(s: Song, t: number, p: number, k: number, from: NoteAt, to: NoteAt, line: { when?: SubLine['when']; then?: SubLine['then'] } | null): Op[];
+  clearLines(s: Song, t: number, p: number, k: number, to: NoteAt): Op[];
+  setGroup(s: Song, t: number, p: number, k: number, g: number, o: { how?: SubGroup['how']; n?: number; notes?: NoteAt[] }): Op[];
+  ungroup(s: Song, t: number, p: number, k: number, g: number): Op[];
+  freeGroup(q: Pattern, k: number): number;
   subDrops(q: Pattern, k: number, r: SubRect): number;
   resizeSub(s: Song, t: number, p: number, k: number, r: SubRect, top?: number): Op[];
   moveSub(s: Song, t: number, p: number, k: number, to: { s: number; lo: number }, top?: number): Op[];

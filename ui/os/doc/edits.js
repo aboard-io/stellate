@@ -475,7 +475,7 @@ E.showVariant = (s, t, p, k, v) => {
 // a variant after the shown one, empty (or a copy of the shown one), shown
 E.addVariant = (s, t, p, k, dup) => {
   const q = s.tracks[t].patterns[p], u = q.subs && q.subs[k]; if (!u || u.vars.length >= E.VAR_MAX) return [];
-  const at = (u.sel || 0) + 1, v = dup ? { rep: u.vars[u.sel || 0].rep || 1, notes: q.notes.filter(n => E.subInside(u, n)).map(n => toVar(u, n)) } : { rep: 1, notes: [] };
+  const at = (u.sel || 0) + 1, v = dup ? { ...(u.vars[u.sel || 0].groups ? { groups: clone(u.vars[u.sel || 0].groups) } : {}), rep: u.vars[u.sel || 0].rep || 1, notes: q.notes.filter(n => E.subInside(u, n)).map(n => toVar(u, n)) } : { rep: 1, notes: [] };
   /** @type {Op[]} */ const ops = [O.insert(SP(t, p).concat(k, 'vars'), at, v)];
   return ops.concat(E.showVariant(O.applyAll(s, ops), t, p, k, at));
 };
@@ -494,8 +494,50 @@ E.moveVariant = (s, t, p, k, from, to) => {
   return [O.move(SP(t, p).concat(k, 'vars'), from, 1, to)].concat(map(sel) !== sel ? [O.set(SP(t, p).concat(k, 'sel'), map(sel))] : []);
 };
 E.setRepeat = (s, t, p, k, v, rep) => { const u = (s.tracks[t].patterns[p].subs || [])[k]; if (!u || !u.vars[v]) return []; rep = Math.max(1, Math.min(E.REP_MAX, Math.round(rep))); return u.vars[v].rep === rep ? [] : [O.set(SP(t, p).concat(k, 'vars', v, 'rep'), rep)]; };
-// the SUB back into plain notes: the shown variant stays, the others go
-E.dissolveSub = (s, t, p, k) => { const q = s.tracks[t].patterns[p]; if (!q.subs || !q.subs[k]) return []; return q.subs.length === 1 ? [O.set(SP(t, p), undefined)] : [O.remove(SP(t, p), k)]; };
+// ---- the lines and the groups of the shown variant (section 19.1). A line goes from one note to another: when the first
+// PLAYS or RESTS, the second is made to PLAY or to STOP. A group plays n of its notes a pass: at RANDOM, IN TURN by place,
+// or SHUFFLEd. Notes are named by where they are, [step, key].
+const shownOf = (/** @type {Pattern} */ q, /** @type {number} */ k) => { const u = (q.subs || [])[k]; return u ? q.notes.filter(n => E.subInside(u, n)) : []; };
+const noteAt = (/** @type {Pattern} */ q, /** @type {number} */ k, /** @type {NoteAt} */ at) => shownOf(q, k).find(n => n.s === at[0] && n.n === at[1]);
+E.subLines = (q, k) => { const l = shownOf(q, k); return l.flatMap(to => (to.lines || []).flatMap(x => l.filter(n => n.id === x.from).map(from => ({ from, to, when: x.when || 'PLAYS', then: x.then || 'PLAY' })))); };
+E.subGroups = (q, k) => {
+  const l = shownOf(q, k), u = (q.subs || [])[k], gs = u && u.vars[u.sel || 0].groups || [];
+  return [...new Set(l.map(n => n.group || 0))].filter(Boolean).sort((a, b) => a - b).map(g => ({ g, how: gs[g - 1]?.how || 'RANDOM', n: gs[g - 1]?.n || 1, notes: l.filter(n => n.group === g).sort((a, b) => (a.place || 0) - (b.place || 0) || E.noteStart(a) - E.noteStart(b)) }));
+};
+/** the pattern's notes with some changed: [note, its new fields (undefined takes one away)] @param {Pattern} q @param {Map<Note, Partial<Note>>} by @returns {Note[]} */
+const changed = (q, by) => q.notes.map(n => { const o = by.get(n); if (!o) return n; const x = /** @type {any} */ ({ ...n, ...o }); for (const f of Object.keys(o)) if (x[f] === undefined) delete x[f]; return x; });
+// a line from one note to another, or (null) none: one between two notes takes the place of the last
+E.setLine = (s, t, p, k, from, to, line) => {
+  const q = s.tracks[t].patterns[p], a = noteAt(q, k, from), b = noteAt(q, k, to); if (!a || !b) return [];
+  const id = a.id || Math.max(0, ...shownOf(q, k).map(n => n.id || 0)) + 1, rest = (b.lines || []).filter(x => x.from !== id);
+  if (id > 1024 || (line && rest.length >= 48) || (!line && rest.length === (b.lines || []).length)) return [];
+  const lines = line ? rest.concat({ from: id, when: line.when || 'PLAYS', then: line.then || 'PLAY' }) : rest;
+  // a note that always plays has no use for a line that plays it: it now waits for the line, and is itself again without one
+  const told = lines.some(x => x.then !== 'STOP'), was = (b.lines || []).some(x => x.then !== 'STOP'), p1 = !b.group && told && !was && b.p !== 0 && (b.p ?? 100) >= 100 ? { p: 0 } : !told && was && b.p === 0 ? { p: 100 } : {};
+  const by = new Map([[a, /** @type {Partial<Note>} */ ({ id })]]); by.set(b, { ...by.get(b), ...p1, lines: lines.length ? lines : undefined });
+  return [O.set(NP(t, p), changed(q, by))];
+};
+E.clearLines = (s, t, p, k, to) => { const q = s.tracks[t].patterns[p], b = noteAt(q, k, to); return b && b.lines ? [O.set(NP(t, p), changed(q, new Map([[b, { lines: undefined, ...(b.p === 0 && b.lines.some(x => x.then !== 'STOP') ? { p: 100 } : {}) }]])))] : []; };
+E.freeGroup = (q, k) => { const used = E.subGroups(q, k).map(x => x.g); for (let g = 1; g <= 8; ++g) if (!used.includes(g)) return g; return 0; };
+// group g's way of picking, how many it picks and (notes) its members, in their order
+E.setGroup = (s, t, p, k, g, o) => {
+  const q = s.tracks[t].patterns[p], u = (q.subs || [])[k]; if (!u || !(g >= 1 && g <= 8)) return [];
+  const v = u.sel || 0, had = u.vars[v].groups || [], now = had[g - 1] || { how: 'RANDOM', n: 1 }, /** @type {Op[]} */ ops = [];
+  const next = { how: o.how || now.how || 'RANDOM', n: Math.max(1, Math.min(64, Math.round(o.n || now.n || 1))) };
+  if (!had[g - 1] || next.how !== now.how || next.n !== now.n) ops.push(O.set(SP(t, p).concat(k, 'vars', v, 'groups'), Array.from({ length: Math.max(g, had.length) }, (_, i) => i === g - 1 ? next : had[i] || { how: 'RANDOM', n: 1 })));
+  if (o.notes) {
+    const mine = o.notes.map(at => noteAt(q, k, at)).filter(n => !!n), by = /** @type {Map<Note, Partial<Note>>} */ (new Map());
+    for (const n of shownOf(q, k)) if (n.group === g && !mine.includes(n)) by.set(n, { group: undefined, place: undefined });
+    mine.forEach((n, i) => by.set(/** @type {Note} */ (n), { group: g, place: i + 1 }));
+    if (by.size) ops.unshift(O.set(NP(t, p), changed(q, by)));
+  }
+  return ops;
+};
+E.ungroup = (s, t, p, k, g) => { const q = s.tracks[t].patterns[p], l = shownOf(q, k).filter(n => n.group === g); return l.length ? [O.set(NP(t, p), changed(q, new Map(l.map(n => [n, { group: undefined, place: undefined }]))))] : []; };
+E.subTell = (u, notes) => notes.some(n => E.subInside(u, n) && ((n.group || 0) > 0 || (n.lines || []).length > 0));
+// the SUB back into plain notes: the shown variant stays, the others go, and its lines and groups with them
+E.dissolveSub = (s, t, p, k) => { const q = s.tracks[t].patterns[p]; if (!q.subs || !q.subs[k]) return []; const l = shownOf(q, k).filter(n => n.id || n.lines || n.group), plain = l.length ? [O.set(NP(t, p), changed(q, new Map(l.map(n => [n, { id: undefined, lines: undefined, group: undefined, place: undefined }]))))] : [];
+  return plain.concat(q.subs.length === 1 ? [O.set(SP(t, p), undefined)] : [O.remove(SP(t, p), k)]); };
 // ---- a SUB's box resized or moved. The pattern's notes never move and never go: the box only decides which of them
 // are the shown variant. So a box grown takes in the notes it now covers, one shrunk lets go of the ones it no longer
 // covers (plain notes again), and one moved leaves the notes under its old place as plain notes and takes in the ones

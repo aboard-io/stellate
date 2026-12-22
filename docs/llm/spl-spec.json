@@ -2250,9 +2250,11 @@
       "exports": [
         "_ed_act",
         "_ed_adj_of",
+        "_ed_lines",
         "_ed_pic",
         "_ed_pop",
         "_render_editor_adj_dock",
+        "_render_editor_lines_dock",
         "_render_editor_sub_dock",
         "p_tool"
       ]
@@ -7309,6 +7311,22 @@
       "k",
       "value"
     ],
+    "sub.group": [
+      "k",
+      "notes",
+      "g",
+      "how",
+      "n",
+      "value"
+    ],
+    "sub.line": [
+      "k",
+      "from",
+      "to",
+      "when",
+      "then",
+      "value"
+    ],
     "sub.move": [
       "k",
       "lo",
@@ -7341,6 +7359,17 @@
     "sub.show": [
       "k",
       "v",
+      "value"
+    ],
+    "sub.ungroup": [
+      "k",
+      "g",
+      "value"
+    ],
+    "sub.unline": [
+      "k",
+      "to",
+      "from",
       "value"
     ],
     "table.addFrame": [

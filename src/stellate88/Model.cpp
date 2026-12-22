@@ -30,6 +30,14 @@ int Sub::variantAt(int pass) const {
     return 0;
 }
 
+long Sub::visits(int v, long pass) const {
+    if (vars.size() <= 1 || total <= 0) return pass;
+    long at = 0;
+    for (int i = 0; i < v; ++i) at += vars[size_t(i)].rep;
+    const long round = pass / total, k = pass % total;
+    return round * vars[size_t(v)].rep + std::clamp(k - at, 0L, long(vars[size_t(v)].rep));
+}
+
 // mods[i]: the operators modulating operator i; out: the ones you hear; ring: multiplies instead of modulating
 // (FEEDBACK LOOP's A reads D's previous sample, since D is computed after it)
 const char* dacName(int dac) { return dac == DAC_LADDER ? "LADDER" : dac == DAC_8BIT ? "8-BIT" : "CLEAN"; }
@@ -690,20 +698,83 @@ void exprFrom(const Json& j, NoteEv& e, std::vector<NoteExpr>& all) {
     if (noteExprFrom(j["x"], x)) { e.x = int16_t(all.size()); all.push_back(x); }
 }
 
+// (section 19.1) the lines and the groups of each variant's notes. A note's "id" names it for lines; "lines" are the lines
+// that end on it, {from: an id, when: PLAYS or RESTS, then: PLAY or STOP}; "group" is its group and "place" its place there.
+// The variant's "groups" say how each picks, {how: RANDOM, IN TURN or SHUFFLE, n}. A line decided in time order reads
+// this pass; one from a later note, or round a circle, reads the pass before.
+struct RuleNote { NoteEv* e; const Json* j; };
+void rulesFor(SubRules& R, std::vector<RuleNote>& in, const Json& groups, int sub) {
+    in.erase(std::remove_if(in.begin(), in.end(), [](const RuleNote& x) { return inum(*x.j, "id", 0) <= 0 && inum(*x.j, "group", 0) <= 0 && (*x.j)["lines"].size() == 0; }), in.end());
+    if (in.size() > 1024) in.resize(1024);
+    const int N = int(in.size());
+    if (N == 0) return;
+    std::vector<std::vector<SubLine>> lines{ size_t(N) };
+    std::vector<int> waits(size_t(N), 0);
+    auto at = [&](int i) { return float(in[size_t(i)].e->s) + in[size_t(i)].e->o / 100; };
+    for (int i = 0; i < N; ++i)
+        for (const auto& l : (*in[size_t(i)].j)["lines"].items()) {
+            const int from = inum(l, "from", 0);
+            if (!l.isObject() || from <= 0) continue;
+            for (int k = 0; k < N && lines[size_t(i)].size() < 48; ++k) {
+                if (inum(*in[size_t(k)].j, "id", 0) != from) continue;
+                SubLine x;
+                x.from = int16_t(k); x.rests = l["when"].str("PLAYS") == "RESTS"; x.stops = l["then"].str("PLAY") == "STOP";
+                x.before = k == i || at(k) > at(i) + 1e-6f;
+                if (!x.before) ++waits[size_t(i)];
+                lines[size_t(i)].push_back(x);
+            }
+        }
+    // the order they are decided in: by time, a note after the ones its lines come from; round a circle on one step the
+    // first note goes first and reads the pass before
+    std::vector<int> order, place(size_t(N), -1);
+    while (int(order.size()) < N) {
+        int best = -1;
+        auto sooner = [&](int a, int b) { return b < 0 || at(a) < at(b) - 1e-6f; };
+        for (int i = 0; i < N; ++i) if (place[size_t(i)] < 0 && waits[size_t(i)] == 0 && sooner(i, best)) best = i;
+        if (best < 0) {
+            for (int i = 0; i < N; ++i) if (place[size_t(i)] < 0 && sooner(i, best)) best = i;
+            for (SubLine& x : lines[size_t(best)]) if (place[size_t(x.from)] < 0) x.before = true;
+        }
+        place[size_t(best)] = int(order.size());
+        order.push_back(best);
+        for (int i = 0; i < N; ++i) if (place[size_t(i)] < 0) for (const SubLine& x : lines[size_t(i)]) if (x.from == best && !x.before) --waits[size_t(i)];
+    }
+    for (int k : order) {
+        SubRule r;
+        const RuleNote& x = in[size_t(k)];
+        r.s = x.e->s; r.p = x.e->p; r.c = x.e->c; r.group = std::clamp(inum(*x.j, "group", 0), 0, 8);
+        r.line = int(R.lines.size()); r.lines = int(lines[size_t(k)].size());
+        for (SubLine l : lines[size_t(k)]) { l.from = int16_t(place[size_t(l.from)]); R.before = R.before || l.before; R.lines.push_back(l); }
+        x.e->rule = int16_t(sub * 1024 + int(R.notes.size()));
+        R.notes.push_back(r);
+    }
+    R.groups.resize(8);
+    for (int g = 0; g < 8; ++g) {
+        SubGroup& G = R.groups[size_t(g)];
+        const Json& gj = groups[size_t(g)];
+        if (gj.isObject()) { const std::string how = gj["how"].str("RANDOM"); G.how = how == "IN TURN" ? SP_TURN : how == "SHUFFLE" ? SP_SHUFFLE : SP_RANDOM; G.n = std::clamp(inum(gj, "n", 1), 1, 64); }
+        for (int i = 0; i < N && G.notes.size() < 64; ++i) if (R.notes[size_t(i)].group == g + 1) G.notes.push_back(int16_t(i));
+        std::stable_sort(G.notes.begin(), G.notes.end(), [&](int a, int b) { return inum(*in[size_t(order[size_t(a)])].j, "place", 0) < inum(*in[size_t(order[size_t(b)])].j, "place", 0); });
+    }
+}
+
 Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums, std::vector<NoteExpr>& exprs) {
     Pattern p;
     p.name = j["name"].str("A");
     p.len = std::clamp(inum(j, "len", 16), 1, 1024); // (a band section of 64 bars at most)
     if (drums) for (size_t i = 0; i < 8 && i < j["padSteps"].size(); ++i)
         p.padSteps[i] = uint16_t(std::clamp(j["padSteps"][i].integer(0), 0, 256));
+    std::vector<const Json*> from; // (each note as written, for the SUBs' lines and groups)
     for (const auto& n : j["notes"].items()) {
         NoteEv e = noteFrom(n);
-        if (e.s >= 0 && e.s < p.loopSteps(e.n) && p.notes.size() < 4096) { exprFrom(n, e, exprs); p.notes.push_back(e); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
+        if (e.s >= 0 && e.s < p.loopSteps(e.n) && p.notes.size() < 4096) { exprFrom(n, e, exprs); p.notes.push_back(e); from.push_back(&n); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
     }
     // A SUB covers editable steps, including hits beyond the kit wrap.
     // Its variation still advances once per pass of the kit.
     int grid = p.len;
     for (int length : p.padSteps) grid = std::max(grid, length);
+    std::vector<std::vector<std::vector<const Json*>>> varFrom; // (each variant's notes as written, for its lines and groups)
+    std::vector<std::vector<const Json*>> varGroups;
     for (const auto& sj : j["subs"].items()) { // (section 19) at most 8, none over another
         if (!sj.isObject() || p.subs.size() >= 8 || sj["vars"].size() < 1) continue;
         Sub u;
@@ -715,20 +786,34 @@ Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums
         for (const Sub& o : p.subs) clash = clash || (u.s < o.s + o.len && o.s < u.s + u.len && u.lo <= o.hi && o.lo <= u.hi);
         if (clash) continue;
         u.total = 0;
+        std::vector<std::vector<const Json*>> theirs;
+        std::vector<const Json*> theirGroups;
         for (const auto& vj : sj["vars"].items()) {
             if (u.vars.size() >= 16) break;
             SubVar v;
             v.rep = std::clamp(inum(vj, "rep", 1), 1, 16);
+            std::vector<const Json*> mine;
             for (const auto& n : vj["notes"].items()) {
                 NoteEv e = noteFrom(n);
                 e.s += u.s; e.n += u.lo;
-                if (u.inside(e) && v.notes.size() < 1024) { exprFrom(n, e, exprs); v.notes.push_back(e); v.w.push_back(n["w"].str("")); v.ph.push_back(n["ph"].str("")); }
+                if (u.inside(e) && v.notes.size() < 1024) { exprFrom(n, e, exprs); v.notes.push_back(e); mine.push_back(&n); v.w.push_back(n["w"].str("")); v.ph.push_back(n["ph"].str("")); }
             }
             u.total += v.rep;
             u.vars.push_back(std::move(v));
+            theirs.push_back(std::move(mine)); theirGroups.push_back(&vj["groups"]);
         }
         u.sel = std::clamp(inum(sj, "sel", 0), 0, int(u.vars.size()) - 1);
         p.subs.push_back(std::move(u));
+        varFrom.push_back(std::move(theirs)); varGroups.push_back(std::move(theirGroups));
+    }
+    for (size_t u = 0; u < p.subs.size(); ++u) {
+        Sub& U = p.subs[u];
+        for (size_t v = 0; v < U.vars.size(); ++v) {
+            std::vector<RuleNote> in;
+            if (int(v) == U.sel) { for (size_t k = 0; k < p.notes.size(); ++k) if (U.inside(p.notes[k])) in.push_back({ &p.notes[k], from[k] }); }
+            else for (size_t k = 0; k < U.vars[v].notes.size(); ++k) in.push_back({ &U.vars[v].notes[k], varFrom[u][v][k] });
+            rulesFor(U.vars[v].rules, in, *varGroups[u][v], int(u));
+        }
     }
     for (const auto& mj : j["mangles"].items()) {
         if (p.mangles.size() >= size_t(maxMangles)) break;

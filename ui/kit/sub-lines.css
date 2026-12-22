@@ -1,0 +1,20 @@
+/* The lines and groups of a SUB over the note editor's grid (ui/kit/sub-lines.js) */
+.ne-lines { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.ne-lines.is-on { z-index: 8; }
+.nl-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nl-line, .nl-live, .nl-turn { fill: none; stroke-width: 2; stroke: var(--ink); }
+.nl-line.is-play, .nl-line.is-fill { stroke: var(--green); }
+.nl-line.is-stop, .nl-line.is-hush { stroke: var(--red); }
+.nl-line.is-fill, .nl-line.is-hush { stroke-dasharray: 5 4; }
+.nl-tip.is-play { fill: var(--green); }
+.nl-tip.is-stop { fill: none; stroke: var(--red); stroke-width: 3; }
+.nl-turn { stroke: var(--blue); stroke-width: 1.5; stroke-dasharray: 1 4; stroke-linecap: round; }
+.nl-turn.is-now { stroke-width: 2.5; }
+.nl-live { stroke-dasharray: 3 3; }
+.ne-lines:not(.is-on) .nl-line, .ne-lines:not(.is-on) .nl-turn { opacity: .55; }
+.nl-mark { position: absolute; transform: translate(-3px, -50%); padding: 0 3px; font: 700 10px/13px var(--mono); background: var(--blue); color: #fff; }
+.nl-hit { position: absolute; pointer-events: auto; padding: 0; border: 0; background: transparent; cursor: crosshair; touch-action: none; }
+.nl-hit::before { content: ''; position: absolute; inset: -4px 0; }
+.nl-hit:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.nl-hit[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--ink); }
+.nl-hit:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }

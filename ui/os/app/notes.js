@@ -23,6 +23,9 @@ const noteFields = (/** @type {Partial<Note>} */ n) => {
   if (typeof n.w === 'string' && n.w) o.w = n.w.slice(0, 24);
   if (typeof n.ph === 'string' && n.ph) o.ph = n.ph.slice(0, 64);
   if (typeof n.cl === 'number' && isFinite(n.cl)) o.cl = Math.max(-1, Math.min(400, Math.round(n.cl)));
+  // (and what a SUB knows it by: its id, the lines that end on it, its group and its place there)
+  for (const [k, hi] of /** @type {[string, number][]} */ ([['id', 1024], ['group', 8], ['place', 255]])) { const x = /** @type {any} */ (n)[k]; if (Number.isInteger(x) && x > 0 && x <= hi) o[k] = x; }
+  if (Array.isArray(n.lines)) o.lines = n.lines.filter(x => x && x.from > 0 && oneOf(x.when, 'PLAYS,RESTS') && oneOf(x.then, 'PLAY,STOP')).slice(0, 48).map(x => ({ from: x.from, when: x.when || 'PLAYS', then: x.then || 'PLAY' }));
   return /** @type {Partial<Note>} */ (o); };
 // (note.add's WORDS: "wea- ther is" a syllable a word, or a list of them, each a string or { w, ph })
 /** @param {any} w @returns {{ w?: string, ph?: string }[]} */
@@ -648,6 +651,17 @@ const subArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => 
 const varArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const a = subArgs(c, r); return a ? Object.assign(a, { v: rnd(r, subsOf(c)[a.k].vars.length) }) : null; };
 const hasVar = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!subsOf(c)[a.k] && !!subsOf(c)[a.k].vars[a.v];
 C.need('notes.variation', hasVar, 'a SUB and a variation of it on the pattern (k, v)');
+// the note of SUB k at [step, key]; two of a SUB's notes for the walk; and its way to a SUB with notes in it
+const inSub = (/** @type {CommandCtx} */ c, /** @type {number} */ k, /** @type {any} */ at) => { const u = subsOf(c)[k]; return u && Array.isArray(at) ? c.pat.notes.find(n => n.s === at[0] && n.n === at[1] && E.subInside(u, n)) : undefined; };
+/** @returns {{ k: number, from: NoteAt, to: NoteAt } | null} */
+const two = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = subsOf(c).map((u, k) => ({ k, notes: c.pat.notes.filter(n => E.subInside(u, n)) })).filter(x => x.notes.length > 1); if (!l.length) return null; const { k, notes } = l[rnd(r, l.length)], a = notes[rnd(r, notes.length)], b = notes[rnd(r, notes.length)]; return { k, from: [a.s, a.n], to: [b.s, b.n] }; };
+/** @returns {[string, object] | null} */
+const needLines = (/** @type {CommandCtx} */ c) => {
+  const u = subsOf(c)[0], box = { s: 0, len: c.pat.len, lo: 0, hi: c.drum ? 7 : 127 };
+  if (!u) return E.subFits(c.pat, box) ? ['sub.add', box] : null;
+  return c.pat.notes.filter(n => E.subInside(u, n)).length > 1 ? null : ['note.add', { notes: [{ s: u.s, n: u.lo }, { s: u.s + u.len - 1, n: u.hi }] }];
+};
+/** a word left out, or one of these */ const oneOf = (/** @type {any} */ x, /** @type {string} */ words) => x == null || words.split(',').includes(x);
 // the variant playing now on this pattern (null when it is not playing)
 A.subPosition = (c,k) => {
   const u = subsOf(c)[k];
@@ -678,6 +692,19 @@ C.defs('notes', [
     run: (c, a) => E.moveVariant(c.s, c.t, c.p, a.k, a.v, a.to) },
   { id: 'sub.rep', args: { k: 'int', v: 'int' }, label: 'REPEATS', noIcon: 'a number', requires: ['notes.variation'], needs: needSub, tip: 'How many times this variant plays before the next one',
     value: { path: (c, a) => ['tracks', c.t, 'patterns', c.p, 'subs', a.k, 'vars', a.v, 'rep'] }, gen: (c, r) => { const a = varArgs(c, r); return a ? Object.assign(a, { value: 1 + rnd(r, 16) }) : null; } },
+  { id: 'sub.line', args: { k: 'int', from: 'list', to: 'list', when: 'str?', then: 'str?' }, writes: ['tracks.*.patterns'], label: 'LINE', noIcon: 'drawn between two notes', needs: needLines,
+    when: (c, a) => !!inSub(c, a.k, a.from) && !!inSub(c, a.k, a.to) && oneOf(a.when, 'PLAYS,RESTS') && oneOf(a.then, 'PLAY,STOP'), whyNot: (c, a) => !oneOf(a.when, 'PLAYS,RESTS') ? 'when is PLAYS or RESTS' : !oneOf(a.then, 'PLAY,STOP') ? 'then is PLAY or STOP' : 'Give two notes of the SUB, each as [step, key]', tip: 'When the first note plays or rests, the second plays or stops', gen: (c, r) => { const x = two(c, r); return x && { ...x, when: r() < 0.5 ? 'PLAYS' : 'RESTS', then: r() < 0.5 ? 'PLAY' : 'STOP' }; },
+    run: (c, a) => { U.roll.sub = a.k; return E.setLine(c.s, c.t, c.p, a.k, a.from, a.to, { when: a.when, then: a.then }); } },
+  { id: 'sub.unline', args: { k: 'int', to: 'list', from: 'list?' }, writes: ['tracks.*.patterns'], label: 'NO LINE', noIcon: 'a key on a note', needs: needLines, when: (c, a) => !!inSub(c, a.k, a.to), whyNot: () => 'Give a note of the SUB, as [step, key]',
+    tip: 'Take away the line between two notes, or every line that ends on one', gen: (c, r) => two(c, r), run: (c, a) => a.from ? E.setLine(c.s, c.t, c.p, a.k, a.from, a.to, null) : E.clearLines(c.s, c.t, c.p, a.k, a.to) },
+  { id: 'sub.group', args: { k: 'int', notes: 'list?', g: 'int?', how: 'str?', n: 'int?' }, writes: ['tracks.*.patterns'], label: 'GROUP', noIcon: 'its number', needs: needLines,
+    when: (c, a) => !!subsOf(c)[a.k] && oneOf(a.how, 'RANDOM,IN TURN,SHUFFLE') && (a.g == null || (a.g >= 1 && a.g <= 8)) && (a.notes ? a.notes.length > 0 && a.notes.every((/** @type {NoteAt} */ x) => !!inSub(c, a.k, x)) && (a.g != null || E.freeGroup(c.pat, a.k) > 0) : E.subGroups(c.pat, a.k).some(x => x.g === a.g)),
+    whyNot: (c, a) => !oneOf(a.how, 'RANDOM,IN TURN,SHUFFLE') ? 'how is RANDOM, IN TURN or SHUFFLE' : a.notes ? 'Give notes of the SUB, each as [step, key]. A SUB has up to 8 groups' : 'No group ' + a.g + ' here', tip: 'Play so many of these notes a pass: at random, in turn, or shuffled',
+    gen: (c, r) => { const x = two(c, r); return x && { k: x.k, notes: [x.from, x.to], how: ['RANDOM', 'IN TURN', 'SHUFFLE'][rnd(r, 3)], n: 1 }; },
+    run: (c, a) => { U.roll.sub = a.k; return E.setGroup(c.s, c.t, c.p, a.k, a.g ?? E.freeGroup(c.pat, a.k), { how: a.how, n: a.n, notes: a.notes }); } },
+  { id: 'sub.ungroup', args: { k: 'int', g: 'int' }, writes: ['tracks.*.patterns'], label: 'UNGROUP', noIcon: 'beside its number', when: (c, a) => E.subGroups(c.pat, a.k).some(x => x.g === a.g), whyNot: (c, a) => 'No group ' + a.g + ' here', tip: 'The notes of this group all play again',
+    needs: c => { const u = subsOf(c)[0], l = u ? c.pat.notes.filter(n => E.subInside(u, n)) : []; return l.length ? ['sub.group', { k: 0, notes: [[l[0].s, l[0].n]] }] : needLines(c); },
+    gen: (c, r) => { const all = subsOf(c).flatMap((_, k) => E.subGroups(c.pat, k).map(x => ({ k, g: x.g }))); return all.length ? all[rnd(r, all.length)] : null; }, run: (c, a) => E.ungroup(c.s, c.t, c.p, a.k, a.g) },
   { id: 'sub.dissolve', args: { k: 'int' }, label: (c,a) => 'KEEP '+LETTER(subsOf(c)[a?.k]?.sel || 0)+' ONLY', icon: 'noteKeep', when: (c, a) => !!subsOf(c)[a.k], needs: needSub, tip: (c,a) => 'Keep '+LETTER(subsOf(c)[a?.k]?.sel || 0)+' as ordinary notes. Remove the SUB and its other variations.', gen: subArgs,
     run: (c, a) => { U.roll.sub = Math.max(0, a.k - 1); Host.say(subName(a.k) + ' is plain notes again'); return E.dissolveSub(c.s, c.t, c.p, a.k); } },
   { id: 'sub.resize', args: { hi: 'int', k: 'int', len: 'int', lo: 'int', s: 'int' }, label: 'RESIZE SUB', icon: 'ruler', when: (c, a) => E.resizeSub(c.s, c.t, c.p, a.k, rectOf(a), topOf(c)).length > 0, needs: needSub,

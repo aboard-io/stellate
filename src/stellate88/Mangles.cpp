@@ -1,6 +1,7 @@
 #include "Mangles.h"
 #include <map>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -1211,11 +1212,86 @@ void runMangles(const MangleCtx& c, NoteList& io, NoteList& scratch) {
     io.sort();
 }
 
+namespace {
+using RuleBits = std::array<uint8_t, 1024>;
+// one pass of a variant's notes (section 19.1): the groups pick first, then each note is decided in order. A note out of
+// its condition rests. A line that stops it wins over one that plays it, and that over its group's pick or its chance.
+// before: what the variant's last pass played. start: the track step the pass began on, for the dice
+void rulePass(const SubRules& R, uint32_t seed, uint32_t who, long pass, long start, long visit, const RuleBits& before, RuleBits& now) {
+    RuleBits picked{};
+    const uint32_t at = uint32_t(start);
+    for (size_t g = 0; g < R.groups.size(); ++g) {
+        const SubGroup& G = R.groups[g];
+        const int size = int(G.notes.size());
+        if (size == 0) continue;
+        const int n = std::min(G.n, size);
+        if (G.how == SP_RANDOM) { // each by its chance as a weight, none twice
+            for (int k = 0; k < n; ++k) {
+                float all = 0;
+                for (int16_t m : G.notes) if (!picked[size_t(m)]) all += float(R.notes[size_t(m)].p);
+                if (all <= 0) break;
+                float x = hash01(hash32(seed, who + uint32_t(g) + 1u, at, 0x5B00u + uint32_t(k))) * all;
+                int last = -1;
+                for (int16_t m : G.notes) {
+                    const SubRule& r = R.notes[size_t(m)];
+                    if (picked[size_t(m)] || r.p <= 0) continue;
+                    last = m; x -= float(r.p);
+                    if (x < 0) break;
+                }
+                picked[size_t(last)] = 1;
+            }
+            continue;
+        }
+        for (int k = 0; k < n; ++k) { // on from where the last pass stopped
+            const long turn = visit * n + k;
+            int i = int(turn % size);
+            if (G.how == SP_SHUFFLE) { // every member once, in a new order each time round
+                std::array<uint8_t, 64> o;
+                for (int q = 0; q < size; ++q) o[size_t(q)] = uint8_t(q);
+                for (int q = size - 1; q > 0; --q) std::swap(o[size_t(q)], o[size_t(hash32(seed, who + uint32_t(g) + 1u, uint32_t(turn / size), 0x5C00u + uint32_t(q)) % uint32_t(q + 1))]);
+                i = o[size_t(i)];
+            }
+            picked[size_t(G.notes[size_t(i)])] = 1;
+        }
+    }
+    for (size_t i = 0; i < R.notes.size(); ++i) {
+        const SubRule& r = R.notes[i];
+        now[i] = 0;
+        if (r.c >= 1 && r.c <= 3 && pass % (r.c + 1) != 0) continue;
+        bool plays = r.group > 0 ? picked[i] != 0 : r.p >= 100 || hash01(hash32(seed, who, at, 0x5D000u + uint32_t(i))) * 100 < float(r.p);
+        bool told = false, stopped = false;
+        for (int l = r.line; l < r.line + r.lines; ++l) {
+            const SubLine& x = R.lines[size_t(l)];
+            const bool source = (x.before ? before : now)[size_t(x.from)] != 0;
+            if (source == x.rests) continue;
+            (x.stops ? stopped : told) = true;
+        }
+        now[i] = !stopped && (told || plays) ? 1 : 0;
+    }
+}
+// ... on this pass. A line that looks back needs the passes before: the last 16 that played the variant, from silence
+void ruleBits(const Pattern& P, int sub, int v, uint32_t seed, uint32_t who, long pass, long start, RuleBits& now) {
+    const Sub& U = P.subs[size_t(sub)];
+    const SubRules& R = U.vars[size_t(v)].rules;
+    who += uint32_t(sub * 16 + v) * 64u;
+    RuleBits before{};
+    if (R.before) {
+        long at[16];
+        int n = 0;
+        for (long q = pass - 1; q >= 0 && n < 16; --q) if (U.variantAt(int(q)) == v) at[n++] = q;
+        while (n > 0) { const long q = at[--n]; rulePass(R, seed, who, q, start - (pass - q) * P.len, U.visits(v, q), before, now); before = now; }
+    }
+    rulePass(R, seed, who, pass, start, U.visits(v, pass), before, now);
+}
+} // namespace
+
 void buildBar(const MangleCtx& c0, const BarSource& src, long kStart, NoteList& out, NoteList& carryOut, NoteList& scratch, NoteList* preFollow) {
     out.clear();
     carryOut.clear();
     MangleCtx c = c0;
     const Track& tr = *c.track;
+    RuleBits rules[8]; // the SUBs whose lines and groups choose their notes: what plays on the pass at hand
+    int rulesPat = -1, rulesPass = -1;
     for (int j = 0; j < c.steps; ++j) {
         int pat = 0, local = 0, pass = 0;
         if (!src.step(kStart + j, pat, local, pass) || pat < 0 || pat >= int(tr.patterns.size())) continue;
@@ -1229,6 +1305,12 @@ void buildBar(const MangleCtx& c0, const BarSource& src, long kStart, NoteList& 
         int playing[8];
         bool swapped = false;
         for (size_t u = 0; u < P.subs.size() && u < 8; ++u) { playing[u] = P.subs[u].variantAt(pass); swapped = swapped || playing[u] != P.subs[u].sel; }
+        if (rulesPat != pat || rulesPass != pass) {
+            rulesPat = pat; rulesPass = pass;
+            for (size_t u = 0; u < P.subs.size() && u < 8; ++u)
+                if (!P.subs[u].vars[size_t(playing[u])].rules.notes.empty())
+                    ruleBits(P, int(u), playing[u], c.song->seed, uint32_t(c.t) * 977u + uint32_t(pat) * 131072u, pass, c.bar * c.steps + j - local, rules[u]);
+        }
         const size_t nOwn = P.notes.size();
         size_t nAll = nOwn;
         if (swapped) for (size_t u = 0; u < P.subs.size() && u < 8; ++u) if (playing[u] != P.subs[u].sel) nAll += P.subs[u].vars[size_t(playing[u])].notes.size();
@@ -1251,8 +1333,10 @@ void buildBar(const MangleCtx& c0, const BarSource& src, long kStart, NoteList& 
             const int length = P.loopSteps(nt.n);
             const int64_t tick = int64_t(pass) * P.len + local;
             if (nt.s != (length == P.len ? local : tick % length)) continue;
-            if (nt.p < 100 && hash01(hash32(c.song->seed, uint32_t(c.t) * 977u + uint32_t(pat), uint32_t(c.bar) * 64u + uint32_t(j), uint32_t(ni))) * 100 >= float(nt.p)) continue;
-            if (nt.c >= 1 && nt.c <= 3 && (length == P.len ? pass : tick / length) % (nt.c + 1) != 0) continue;
+            const bool ruled = nt.rule >= 0;
+            if (ruled && !rules[size_t(nt.rule / 1024)][size_t(nt.rule % 1024)]) continue;
+            if (!ruled && nt.p < 100 && hash01(hash32(c.song->seed, uint32_t(c.t) * 977u + uint32_t(pat), uint32_t(c.bar) * 64u + uint32_t(j), uint32_t(ni))) * 100 >= float(nt.p)) continue;
+            if (!ruled && nt.c >= 1 && nt.c <= 3 && (length == P.len ? pass : tick / length) % (nt.c + 1) != 0) continue;
             const int reps = std::max(1, nt.r);
             for (int q = 0; q < reps; ++q) {
                 MNote x;

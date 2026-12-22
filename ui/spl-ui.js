@@ -4847,6 +4847,7 @@ function buildSongSnapshot(s) {
             ph: n.ph || '',
             cl: n.cl != null ? n.cl : -1,
           })) : [],
+          rules: Array.isArray(p && p.subs) && p.subs.length && window.S88SubLines ? window.S88SubLines.view(p) : [],
           subs: Array.isArray(p && p.subs) ? p.subs.map(u => ({
             s: u.s | 0,
             len: Math.max(1, u.len | 0),
@@ -8963,6 +8964,10 @@ async function dispatchAction(act, ev, el) {
       ui.editor.sel = [];
       ui.editor.sel_sub = 0;
       scheduleRender();
+      return;
+    }
+    case 'ne_lines_mode': case 'ne_lines_kind': case 'ne_lines_pick': case 'ne_lines_draw': case 'ne_lines_group': case 'ne_lines_new': case 'ne_lines_how': case 'ne_lines_count': case 'ne_lines_ungroup': case 'ne_lines_clear': {
+      if (ui.editor && window.S88SubLines) window.S88SubLines.act(act, { song: s, ed: ui.editor, send: (ops, label) => { if (ops.length) Doc.dispatch(ops, { label }); }, say: showS88Toast, render: scheduleRender });
       return;
     }
     case 'ne_sub_pick': {

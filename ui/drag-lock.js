@@ -51,6 +51,7 @@
     '.ne-note-resize',
     '.ne-sub-tag',
     '.ne-sub-edge',
+    '.nl-hit',
     '.ne-grid',
     '.ne-adj-canvas',
     '.st-vis-cvs',

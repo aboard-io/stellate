@@ -231,7 +231,7 @@ def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, be
         "aria-description": "Arrows move. Enter adds or removes a note. Shift with left or right changes its length. Plus and minus change its velocity. Alt with arrows moves it."},
       s: {"--ne-kw": str(key_w) + "px", "--ne-rh": str(row_h) + "px", "--ne-hh": str(head_h) + "px", width: str(grid_w) + "px", "--ne-sw": str(step_w) + "px", "--ne-beat-w": str(beat_steps * step_w) + "px", "--ne-bar-w": str(bar_steps * step_w) + "px"},
       drag: {kind: "ne_grid", sec: ed.sec, track: ti, pat: pi, steps: plen, step_w: step_w, row_h: row_h, key_w: key_w, hi_p: hi_p, lo_p: lo_p, pitches: pitches, is_drums: is_drums, tool: tool, snap: snap_on},
-      ch: [p_el("div", "ne-rows-wrap", grid_rows), p_el("div", "ne-subs-layer", sub_boxes), p_el_a("div", "ne-rubber", {id: "ne-rubber"}, []), p_el_a("div", "ne-playhead", {id: "ne-playhead"}, []), p_el_a("div", "ne-cursor", {id: "ne-cursor", "aria-hidden": "true"}, [])]
+      ch: [p_el("div", "ne-rows-wrap", grid_rows), p_el("div", "ne-subs-layer", sub_boxes), _ed_lines(ed, pat, cur_si_vis, tool, step_w, row_h, plen), p_el_a("div", "ne-rubber", {id: "ne-rubber"}, []), p_el_a("div", "ne-playhead", {id: "ne-playhead"}, []), p_el_a("div", "ne-cursor", {id: "ne-cursor", "aria-hidden": "true"}, [])]
     })
   end
 

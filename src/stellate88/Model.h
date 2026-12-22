@@ -534,7 +534,7 @@ constexpr int maxOpMangles = 2, maxLayers = numOps;
 // g slide, a accent; u the syllable it sings (an index into Track::words, set when the song is read), lead how many ms
 // before the beat its consonants start (-1: as long as they are)
 // rv: its release velocity (JSON "rv", 0..127; 64 as a keyboard without one sends: section 57.3)
-struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; int16_t x = -1; }; // (x: its curves, Track::exprs)
+struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; int16_t x = -1; int16_t rule = -1; }; // (x: its curves, Track::exprs; rule: its place in SubRules::notes when a SUB chooses if it plays, that SUB's index times 1024 added)
 
 // speech (Phonemes.cpp): a segment is one Klatt target. kind: V vowel, G the glide of a diphthong, S semivowel,
 // N nasal, F fricative, C stop closure, B burst, A aspiration, P pause
@@ -643,16 +643,28 @@ int laneValue(const LaneDef& l, int local, int pass, int len);
 // a shaped lane's value at x (0..1) through its step: cur the step's level, prev the one before it, next and next2 the
 // two after it (each a held level, >= 0); STEP gives cur
 float laneShaped(int shape, float intensity, float prev, float cur, float next, float next2, float x);
+// What chooses a variant's notes on a pass (section 19.1), read once from the song. A note may be in a group, which picks
+// so many of its members, and have lines from other notes, each of which makes it play or keeps it silent when its
+// source plays, or when its source rests. The notes stand in the order they are decided.
+enum SubPick { SP_RANDOM, SP_TURN, SP_SHUFFLE };
+struct SubLine { int16_t from = 0; bool rests = false, stops = false, before = false; }; // before: the source is decided later, so its last pass counts
+struct SubRule { int s = 0, p = 100, c = 0, group = 0, line = 0, lines = 0; };          // group: 1.. (0: none); line, lines: its span of SubRules::lines
+struct SubGroup { int how = SP_RANDOM, n = 1; std::vector<int16_t> notes; };              // notes: its members in their order
+struct SubRules {
+    std::vector<SubRule> notes; std::vector<SubLine> lines; std::vector<SubGroup> groups;
+    bool before = false; // a line looks at the pass before
+};
 // A SUB (section 19): a rectangle of a pattern (steps s..s+len-1, rows lo..hi: pitches, or pads on a drum track) whose
 // notes change as the pattern loops. Its variants play in order, each for rep loops, then round again (counted from the
 // pattern's launch). The shown variant (sel) is the pattern's own notes inside the rectangle; the others keep theirs
 // (read here into the pattern's steps and rows; stored from the rectangle's corner).
-struct SubVar { int rep = 1; std::vector<NoteEv> notes; std::vector<std::string> w, ph; }; // w, ph: each note's syllable, phonemes
+struct SubVar { int rep = 1; std::vector<NoteEv> notes; std::vector<std::string> w, ph; SubRules rules; }; // w, ph: each note's syllable, phonemes
 struct Sub {
     int s = 0, len = 1, lo = 0, hi = 127, sel = 0, total = 1; // total: the chain's loops (the reps added up)
     std::vector<SubVar> vars;
     bool inside(const NoteEv& e) const { return e.s >= s && e.s < s + len && e.n >= lo && e.n <= hi; }
     int variantAt(int pass) const; // the variant playing on a pass of the pattern
+    long visits(int v, long pass) const; // how many passes before this one played variant v
 };
 struct Pattern {
     // Zero follows the kit. Positive lengths use the same uninterrupted section clock.

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5273,
+ "count": 5280,
  "strings": [
   {
    "id": "001698d357",
@@ -220,7 +220,7 @@
    "id": "01e73c86f8",
    "text": "Copy this variant to a new one",
    "at": [
-    "libraries/ui-editor-docks:75 p_btn(tip)"
+    "libraries/ui-editor-docks:147 p_btn(tip)"
    ]
   },
   {
@@ -1033,8 +1033,8 @@
    "id": "07a65dd648",
    "text": "px",
    "at": [
-    "libraries/ui-editor-docks:180 map:left",
-    "libraries/ui-editor-docks:182 map:left",
+    "libraries/ui-editor-docks:253 map:left",
+    "libraries/ui-editor-docks:255 map:left",
     "libraries/ui-editor-grid:127 map:left",
     "libraries/ui-editor-grid:163 map:left",
     "libraries/ui-editor-grid:185 map:left",
@@ -2989,7 +2989,7 @@
    "id": "144859121b",
    "text": "SET UP",
    "at": [
-    "libraries/ui-editor-docks:95 _ed_pop(label)"
+    "libraries/ui-editor-docks:168 _ed_pop(label)"
    ]
   },
   {
@@ -3635,6 +3635,13 @@
    ]
   },
   {
+   "id": "19567caf43",
+   "text": "Let some notes decide which others play",
+   "at": [
+    "libraries/ui-editor-docks:164 p_btn(tip)"
+   ]
+  },
+  {
    "id": "195d543245",
    "text": "Cabinet 55 Duet",
    "at": [
@@ -3667,7 +3674,7 @@
    "id": "1979817d1e",
    "text": ", played ",
    "at": [
-    "libraries/ui-editor-docks:48 p_btn(tip)"
+    "libraries/ui-editor-docks:120 p_btn(tip)"
    ]
   },
   {
@@ -5105,6 +5112,13 @@
    "text": "Where the jet meets the edge: breathy to hollow",
    "at": [
     "instruments/flutepiano:17 control(tip)"
+   ]
+  },
+  {
+   "id": "234786768e",
+   "text": "Play one more each time",
+   "at": [
+    "libraries/ui-editor-docks:89 p_btn(tip)"
    ]
   },
   {
@@ -6586,7 +6600,7 @@
    "id": "2c624e5265",
    "text": "MORE",
    "at": [
-    "libraries/ui-editor-docks:95 _ed_pop(label)"
+    "libraries/ui-editor-docks:168 _ed_pop(label)"
    ]
   },
   {
@@ -8432,7 +8446,7 @@
    "id": "37460d6c06",
    "text": "Change some of the notes in the box by chance",
    "at": [
-    "libraries/ui-editor-docks:74 p_btn(tip)"
+    "libraries/ui-editor-docks:146 p_btn(tip)"
    ]
   },
   {
@@ -8551,7 +8565,7 @@
    "id": "3800835f0f",
    "text": "Halve the box",
    "at": [
-    "libraries/ui-editor-docks:72 p_btn(tip)"
+    "libraries/ui-editor-docks:144 p_btn(tip)"
    ]
   },
   {
@@ -8602,6 +8616,13 @@
    "text": "How stiff the string is: its partials pulled sharp",
    "at": [
     "instruments/pickup-string:13 control(tip)"
+   ]
+  },
+  {
+   "id": "3847bc27fb",
+   "text": "Back to the notes",
+   "at": [
+    "libraries/ui-editor-docks:99 p_btn(tip)"
    ]
   },
   {
@@ -9438,7 +9459,7 @@
    "id": "3db5026825",
    "text": "A Sub is a box of steps that plays its variants in turn, one each time round",
    "at": [
-    "libraries/ui-editor-docks:89 map:title"
+    "libraries/ui-editor-docks:161 map:title"
    ]
   },
   {
@@ -10666,7 +10687,7 @@
    "id": "4659c30ba0",
    "text": " one time less",
    "at": [
-    "libraries/ui-editor-docks:50 p_btn(tip)"
+    "libraries/ui-editor-docks:122 p_btn(tip)"
    ]
   },
   {
@@ -13847,7 +13868,7 @@
    "id": "5b8e3af13b",
    "text": "Double the box",
    "at": [
-    "libraries/ui-editor-docks:73 p_btn(tip)"
+    "libraries/ui-editor-docks:145 p_btn(tip)"
    ]
   },
   {
@@ -15090,7 +15111,7 @@
    "id": "62ebe85b33",
    "text": " times",
    "at": [
-    "libraries/ui-editor-docks:48 p_btn(tip)"
+    "libraries/ui-editor-docks:120 p_btn(tip)"
    ]
   },
   {
@@ -16775,7 +16796,7 @@
    "id": "6cbc642da8",
    "text": "Add an empty variant",
    "at": [
-    "libraries/ui-editor-docks:55 p_btn(tip)"
+    "libraries/ui-editor-docks:127 p_btn(tip)"
    ]
   },
   {
@@ -18315,6 +18336,13 @@
    "text": "dB · H ",
    "at": [
     "libraries/ui-helpers-b:219 let summary"
+   ]
+  },
+  {
+   "id": "772b63b366",
+   "text": "Play one fewer each time",
+   "at": [
+    "libraries/ui-editor-docks:87 p_btn(tip)"
    ]
   },
   {
@@ -23125,7 +23153,7 @@
    "id": "9787483150",
    "text": "Delete this variant",
    "at": [
-    "libraries/ui-editor-docks:77 p_btn(tip)"
+    "libraries/ui-editor-docks:149 p_btn(tip)"
    ]
   },
   {
@@ -23745,7 +23773,7 @@
    "id": "9b12eb84a8",
    "text": " one time more",
    "at": [
-    "libraries/ui-editor-docks:51 p_btn(tip)"
+    "libraries/ui-editor-docks:123 p_btn(tip)"
    ]
   },
   {
@@ -28174,7 +28202,7 @@
    "id": "b8d7174e1a",
    "text": "Sub: place, length, variants",
    "at": [
-    "libraries/ui-editor-docks:95 _ed_pop(tip)"
+    "libraries/ui-editor-docks:168 _ed_pop(tip)"
    ]
   },
   {
@@ -31170,7 +31198,7 @@
    "id": "cde935157b",
    "text": "Take the box away and keep the notes that show",
    "at": [
-    "libraries/ui-editor-docks:79 p_btn(tip)"
+    "libraries/ui-editor-docks:151 p_btn(tip)"
    ]
   },
   {
@@ -31242,8 +31270,8 @@
    "id": "ce3fbe9411",
    "text": "Play variant ",
    "at": [
-    "libraries/ui-editor-docks:50 p_btn(tip)",
-    "libraries/ui-editor-docks:51 p_btn(tip)"
+    "libraries/ui-editor-docks:122 p_btn(tip)",
+    "libraries/ui-editor-docks:123 p_btn(tip)"
    ]
   },
   {
@@ -31557,6 +31585,13 @@
     "wipes/27-pinwheel:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d051e08615",
+   "text": "Start another group",
+   "at": [
+    "libraries/ui-editor-docks:90 p_btn(tip)"
+   ]
   },
   {
    "id": "d055ec8988",
@@ -33391,7 +33426,7 @@
    "id": "dbc46702e5",
    "text": " time",
    "at": [
-    "libraries/ui-editor-docks:48 p_btn(tip)"
+    "libraries/ui-editor-docks:120 p_btn(tip)"
    ]
   },
   {
@@ -35591,6 +35626,13 @@
    ]
   },
   {
+   "id": "ea6aaa16b6",
+   "text": "These notes all play again",
+   "at": [
+    "libraries/ui-editor-docks:91 p_btn(tip)"
+   ]
+  },
+  {
    "id": "ea762fcf24",
    "text": "One stroke of the press, tuned: a rail, a bar or a plate.",
    "at": [
@@ -35716,7 +35758,7 @@
    "id": "eb1af68f1b",
    "text": "Variant ",
    "at": [
-    "libraries/ui-editor-docks:48 p_btn(tip)"
+    "libraries/ui-editor-docks:120 p_btn(tip)"
    ]
   },
   {
@@ -38633,6 +38675,13 @@
    "at": [
     "libraries/ui-library:14 p_btn(tip)",
     "libraries/ui-library:93 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "fe9824916e",
+   "text": "Take away every line in this variant",
+   "at": [
+    "libraries/ui-editor-docks:96 p_btn(tip)"
    ]
   },
   {

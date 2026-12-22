@@ -31,11 +31,83 @@ def _ed_act(icon, label, tip, act)
   return {t: "button", c: "p-btn", a: {type: "button", title: tip, "aria-label": tip}, on: {click: act}, ch: [p_art(icon, 16), p_txt("span", "p-lbl", label)]}
 end
 
+# the lines and groups of the Sub at hand, drawn over the grid by ui/kit/sub-lines.js
+def _ed_lines(ed, pat, k, tool, step_w, row_h, plen)
+  let rules = type(pat.rules) == "list" ? pat.rules : []
+  if k >= len(rules)
+    return {t: "div", c: "ne-lines"}
+  end
+  let r = rules[k]
+  let on = tool == "lines"
+  if not on and len(r.lines) == 0 and len(r.groups) == 0
+    return {t: "div", c: "ne-lines"}
+  end
+  let at = []
+  for i in r.inside
+    push(at, [pat.notes[i].s, pat.notes[i].o, pat.notes[i].n, pat.notes[i].l])
+  end
+  return {t: "div", c: "ne-lines", kit: {name: "sub-lines", k: k, on: on, kind: ed.line_kind ?? "play", group: ed.line_group ?? 1, notes: r.inside, lines: r.lines, groups: r.groups, at: at, size: [step_w, row_h, plen]}}
+end
+
+# the strip while lines are drawn: what a line does, or the group at hand and how it picks
+def _render_editor_lines_dock(ed, pat, k)
+  let names = ["A", "B", "C", "D", "E", "F", "G", "H"]
+  let r = pat.rules[k]
+  let kind = ed.line_kind ?? "play"
+  let row = [
+    p_el_a("span", "ne-dock-lbl ne-sub-name", {}, [p_art("sub", 16), p_txt("span", "", "SUB " + str(k + 1))]),
+    p_seg("What the notes you join do", [
+      ["play", "PLAY", "", "When the first note plays, so does the second"],
+      ["stop", "STOP", "", "When the first note plays, the second does not"],
+      ["fill", "PLAY IF NOT", "", "When the first note does not play, the second does"],
+      ["hush", "STOP IF NOT", "", "When the first note does not play, neither does the second"],
+      ["group", "GROUP", "", "Some of a group's notes play each time round"]
+    ], kind, {do: "ne_lines_kind"}, "kind", "blue")
+  ]
+  if kind == "group"
+    let cur = none
+    let which = []
+    for g in r.groups
+      push(which, [g.g, names[g.g - 1], "", "Group " + names[g.g - 1]])
+      if g.g == (ed.line_group ?? 1)
+        cur = g
+      end
+    end
+    if len(which) > 0
+      push(row, p_seg("Which group", which, ed.line_group ?? 1, {do: "ne_lines_pick"}, "g", "amber"))
+    end
+    if cur == none
+      push(row, p_txt("span", "ne-sub-cycle-badge", "Click the notes of the group, in order"))
+    else
+      push(row, p_seg("How the group picks", [
+        ["RANDOM", "RANDOM", "", "Any of them. A note's chance is its weight"],
+        ["IN TURN", "IN TURN", "", "One after another, in the order you chose them"],
+        ["SHUFFLE", "SHUFFLE", "", "Each once, in a new order each time"]
+      ], cur.how, {do: "ne_lines_how"}, "how", "blue"))
+      push(row, p_btn("", "−", false, "", "Play one fewer each time", {do: "ne_lines_count", delta: -1}))
+      push(row, p_txt("span", "ne-dock-lbl", str(cur.n) + " OF " + str(len(cur.notes))))
+      push(row, p_btn("", "+", false, "", "Play one more each time", {do: "ne_lines_count", delta: 1}))
+      push(row, p_btn("plus", "NEW GROUP", false, "", "Start another group", {do: "ne_lines_new"}))
+      push(row, p_btn("", "UNGROUP", false, "", "These notes all play again", {do: "ne_lines_ungroup"}))
+    end
+  else
+    push(row, p_txt("span", "ne-sub-cycle-badge", len(r.lines) == 0 ? "Drag from one note to another" : str(len(r.lines)) + (len(r.lines) == 1 ? " line" : " lines")))
+    if len(r.lines) > 0
+      push(row, p_btn("", "CLEAR LINES", false, "", "Take away every line in this variant", {do: "ne_lines_clear"}))
+    end
+  end
+  push(row, p_btn("", "DONE", false, "", "Back to the notes", {do: "ne_lines_mode"}))
+  return p_el_a("div", "ne-subs-dock ne-lines-dock", {role: "group", "aria-label": "Lines and groups of Sub " + str(k + 1)}, row)
+end
+
 def _render_editor_sub_dock(ed, pat, plen, narrow)
   if type(pat.subs) != "list" or len(pat.subs) == 0
     return none
   end
   let cur_si = clamp(ed.sel_sub ?? 0, 0, len(pat.subs) - 1)
+  if ed.tool == "lines" and type(pat.rules) == "list" and cur_si < len(pat.rules)
+    return _render_editor_lines_dock(ed, pat, cur_si)
+  end
   let cur_sb = pat.subs[cur_si]
   let cur_vars = type(cur_sb.vars) == "list" ? cur_sb.vars : []
   let cur_vi = len(cur_vars) > 0 ? clamp(cur_sb.sel ?? 0, 0, len(cur_vars) - 1) : 0
@@ -89,6 +161,7 @@ def _render_editor_sub_dock(ed, pat, plen, narrow)
     push(dock, p_el_a("span", "ne-dock-lbl ne-sub-name", {title: "A Sub is a box of steps that plays its variants in turn, one each time round"}, [p_art("sub", 16), p_txt("span", "", "SUB 1")]))
   end
   push(dock, p_el("div", "ne-sub-vars-row", var_btns))
+  push(dock, p_btn("", "LINES", false, "", "Let some notes decide which others play", {do: "ne_lines_mode"}))
   if not narrow
     push(dock, resize)
   end

@@ -164,7 +164,10 @@ function build(M) {
   // x: the note's own expression (src/stellate88/Mpe.h): b its bend in semitones, p its pressure, y its slide (CC 74, 64 at
   // rest), each [t, v, t, v ...], t in steps from the note's start, read in straight lines, the last held
   S.noteX = obj({ b: arr(num(-96, 1023, 0), 0, 256), p: arr(num(0, 1023, 0), 0, 256), y: arr(num(0, 1023, 0), 0, 256) });
-  S.note = obj({ s: int(0, 255, 0), n: int(0, 127, 60), l: num(0.01, 256, 1), v: int(1, 127, 100), p: int(0, 100, 100), c: int(0, 5, 0), r: int(1, 8, 1), o: num(-100, 100, 0), g: bit(0), a: bit(0),
+  // in a SUB (section 19.1): id names a note for lines; lines end on this note, each from a note's id; group and place
+  S.SUB_WHEN = ['PLAYS', 'RESTS']; S.SUB_THEN = ['PLAY', 'STOP']; S.SUB_HOW = ['RANDOM', 'IN TURN', 'SHUFFLE'];
+  S.subLine = obj({ from: int(1, 1024, 1), when: oneOf(S.SUB_WHEN, 'PLAYS'), then: oneOf(S.SUB_THEN, 'PLAY') }, { req: ['from'] });
+  S.note = obj({ id: int(0, 1024, 0), lines: arr(S.subLine, 0, 48), group: int(0, 8, 0), place: int(0, 255, 0), s: int(0, 255, 0), n: int(0, 127, 60), l: num(0.01, 256, 1), v: int(1, 127, 100), p: int(0, 100, 100), c: int(0, 5, 0), r: int(1, 8, 1), o: num(-100, 100, 0), g: bit(0), a: bit(0),
     w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3)
   // version 3 (section 11): a pattern carries its mangles and its lanes. A lane's dst names what it moves: a perform
   // parameter or a synth target by its name in LANE.DSTS ('CUTOFF', 'SEND A' ...), 'VELOCITY', or a mangle's parameter
@@ -176,7 +179,8 @@ function build(M) {
   // a SUB (section 19): a rectangle of the pattern (steps s..s+len-1, rows lo..hi: notes, or pads on a drum track) with
   // a chain of variants, each played rep loops in turn. The shown variant (sel) is the pattern's own notes inside the
   // rectangle (its stored notes are empty); the others keep theirs, steps from s and rows from lo
-  S.subVar = obj({ rep: int(1, 16, 1), notes: arr(S.note, 0, 1024) }, { req: ['rep', 'notes'] });
+  S.subGroup = obj({ how: oneOf(S.SUB_HOW, 'RANDOM'), n: int(1, 64, 1) });
+  S.subVar = obj({ rep: int(1, 16, 1), notes: arr(S.note, 0, 1024), groups: arr(S.subGroup, 0, 8) }, { req: ['rep', 'notes'] });
   const panelInt = int(Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, 0);
   const panelControl = obj({ key: str(64, ''), value: either(panelInt, arr(bit(0), 1, 12), str(24, '')) });
   const subPanel = obj({ src: str(20000, ''), controls: arr(panelControl, 0, 16), input: arr(int(0, 167772159, 0), 0, 4096) }, { req: ['src', 'controls'] });
