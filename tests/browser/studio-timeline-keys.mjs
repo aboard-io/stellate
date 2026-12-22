@@ -21,7 +21,7 @@ try {
 
   await page.locator('.scene-block[tabindex="0"]').focus(); await page.keyboard.press('ArrowRight');
   assert.equal((await here()).sec,'1'); assert.match((await here()).name,/^Section 2 .*4 bars/);
-  const bars=()=>page.evaluate(()=>S88.song.arrangement[1].bars??S88.song.arrangement[1].len);
+  const bars=()=>page.evaluate(()=>S88.song.sections[1].bars);
   const was=await bars(); await page.keyboard.press('+'); await page.waitForTimeout(300);
   assert.equal(await bars(),was+1,'+ makes the section a bar longer');
 
