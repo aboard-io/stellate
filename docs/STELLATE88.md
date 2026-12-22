@@ -9296,8 +9296,9 @@ exactly, a factory sound loaded is the ghost; the ladder, CHAOS's bars, LO-RES's
 ### 57.10 BUILT: instruments built of parts (2026-12-15)
 
 The fourteenth kind (after BRASS): an operator that plays an instrument assembled from parts joined at their ports
-(docs/INSTRUMENT.md 11), each an SPL script in `ui/spl/instruments`. Its MODEL is one of eleven shipped: STRUCK, PLUCKED,
-CLAVI, BOWED BAR, REED PIPE, FLUTEPIANO, HAMMER VOX, TROMBORGAN, SAXOFLUTE, KETTLE, PICKUP. Its knobs are the
+(docs/INSTRUMENT.md 11), each an SPL script in `ui/spl/instruments`. Its MODEL is one of fifteen shipped: STRUCK, PLUCKED,
+CLAVI, BOWED BAR, REED PIPE, FLUTEPIANO, HAMMER VOX, TROMBORGAN, SAXOFLUTE, KETTLE, PICKUP, and four written from parts
+(docs/INSTRUMENT.md 12): SLAP TUBE, BOWED PLATE, WIND HARP, PREPARED. Its knobs are the
 instrument's own controls (up to seven, on pos, posY, posZ, damp, snap, cons, breath in order), each at its middle the
 value the instrument was built and tuned at; the radar draws them as its spokes. It plays its own envelope.
 

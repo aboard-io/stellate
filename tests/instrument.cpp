@@ -84,6 +84,11 @@ int main(int argc, char** argv) {
         { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"h\",\"kind\":\"hammer\"},{\"id\":\"a\",\"kind\":\"tube\"},{\"id\":\"b\",\"kind\":\"tube\"}],\"joins\":[{\"excite\":\"h\",\"between\":[\"a\",\"b\"]}],\"play\":{\"exciters\":[\"h\"]}}", "two sides" },
         { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"h\",\"kind\":\"hammer\"},{\"id\":\"s\",\"kind\":\"string.modes\"}],\"joins\":[{\"excite\":\"h\",\"on\":\"s\"}],\"play\":{\"exciters\":[]}}", "no exciters" },
         { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"r\",\"kind\":\"reed\"},{\"id\":\"t\",\"kind\":\"tube\"}],\"joins\":[{\"excite\":\"r\",\"on\":\"t\"}],\"play\":{\"exciters\":[\"r\"]},\"lanes\":[{\"name\":\"V\",\"part\":\"t\",\"points\":[[0,\"AA\"]]}]}", "moves a tract" },
+        { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"b\",\"kind\":\"bow\"},{\"id\":\"p\",\"kind\":\"pipe\"}],\"joins\":[{\"excite\":\"b\",\"on\":\"p\"}],\"play\":{\"exciters\":[\"b\"]}}", "air has none" },
+        { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"s\",\"kind\":\"slap\"},{\"id\":\"p\",\"kind\":\"plate.free\"}],\"joins\":[{\"excite\":\"s\",\"on\":\"p\"}],\"play\":{\"exciters\":[\"s\"]}}", "strike it with a mallet" },
+        { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"w\",\"kind\":\"wind\"},{\"id\":\"b\",\"kind\":\"bar\"}],\"joins\":[{\"excite\":\"w\",\"on\":\"b\"}],\"play\":{\"exciters\":[\"w\"]}}", "behind a string" },
+        { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"h\",\"kind\":\"hammer\"},{\"id\":\"s\",\"kind\":\"string.prepared\"}],\"joins\":[{\"excite\":\"h\",\"on\":\"s.2\"}],\"play\":{\"exciters\":[\"h\"]}}", "what is wedged there" },
+        { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"h\",\"kind\":\"hammer\"},{\"id\":\"r\",\"kind\":\"rattle\"},{\"id\":\"b\",\"kind\":\"bolt\"},{\"id\":\"s\",\"kind\":\"string.prepared\"}],\"joins\":[{\"excite\":\"h\",\"on\":\"s\"},{\"excite\":\"r\",\"on\":\"s.2\"},{\"tie\":[\"s.2\",\"b\"],\"area\":1}],\"play\":{\"exciters\":[\"h\"]}}", "a port holds one" },
     };
     for (auto& b : badOnes) {
         Instrument I;

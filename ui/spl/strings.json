@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 3980,
+ "count": 4041,
  "strings": [
   {
    "id": "001698d357",
@@ -981,6 +981,13 @@
     "loss/room:52 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "0990f08893",
+   "text": "Fix the ",
+   "at": [
+    "libraries/parts:406 fail"
+   ]
   },
   {
    "id": "0995acbe16",
@@ -2010,6 +2017,13 @@
    ]
   },
   {
+   "id": "1143974da4",
+   "text": " runs from ",
+   "at": [
+    "libraries/parts:473 fail"
+   ]
+  },
+  {
    "id": "114df28c9e",
    "text": "MELODY",
    "at": [
@@ -2603,6 +2617,13 @@
    ]
   },
   {
+   "id": "1671487ffb",
+   "text": "({}), \"string\", 0.35)",
+   "at": [
+    "libraries/parts:258 fail"
+   ]
+  },
+  {
    "id": "1680e3e257",
    "text": "Remove ",
    "at": [
@@ -2869,6 +2890,13 @@
    "text": "Close Patchbay",
    "at": [
     "libraries/ui-modals-d:75 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "18ead18268",
+   "text": "How rough the hair is",
+   "at": [
+    "instruments/bowed-plate:8 knob(tip)"
    ]
   },
   {
@@ -4726,6 +4754,13 @@
    "max": 140
   },
   {
+   "id": "283acc909b",
+   "text": ", which cannot start a sound. Put what plays it first: ",
+   "at": [
+    "libraries/parts:267 fail"
+   ]
+  },
+  {
    "id": "28550b670b",
    "text": "Shift the emphasis without moving a note. Count chords as one attack.",
    "at": [
@@ -5215,6 +5250,13 @@
    ]
   },
   {
+   "id": "2c26836807",
+   "text": " takes no settings: write ",
+   "at": [
+    "libraries/parts:93 fail"
+   ]
+  },
+  {
    "id": "2c34273396",
    "text": "wanders, as an old one does).",
    "at": [
@@ -5541,6 +5583,13 @@
     "instruments/bowed-fm-bell:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "2ef5e4452a",
+   "text": ", and ",
+   "at": [
+    "libraries/parts:473 fail"
+   ]
   },
   {
    "id": "2f00e2fcfe",
@@ -6008,6 +6057,13 @@
    "text": "Double-click to loop scene · Drag right edge to stretch",
    "at": [
     "libraries/ui-tl-top:43 map:title"
+   ]
+  },
+  {
+   "id": "32bcbc99ff",
+   "text": " to fix a ",
+   "at": [
+    "libraries/parts:397 fail"
    ]
   },
   {
@@ -6665,6 +6721,16 @@
    ]
   },
   {
+   "id": "37c064d948",
+   "text": "How much of the room is heard",
+   "at": [
+    "instruments/bowed-plate:10 knob(tip)",
+    "instruments/prepared-string:13 knob(tip)",
+    "instruments/slap-tube:10 knob(tip)",
+    "instruments/wind-harp:10 knob(tip)"
+   ]
+  },
+  {
    "id": "37ce763707",
    "text": "second, the same at every key. Jacks in: RATE CV (octaves), RESET (starts the cycle again). Out: SINE, TRIANGLE,",
    "at": [
@@ -7047,6 +7113,7 @@
    "id": "3a59c4ee70",
    "text": " to ",
    "at": [
+    "libraries/parts:473 fail",
     "libraries/ui-modals-d:16 p_btn(tip)"
    ]
   },
@@ -7581,6 +7648,13 @@
    "text": "Patch a cable from 257 PROCESSOR OUT 1 to 292 GATES 1 CV 2. A bass joins under the tune.",
    "at": [
     "studios/west-200:75 step(ask)"
+   ]
+  },
+  {
+   "id": "3ed9b5151d",
+   "text": "How long the plate rings after the bow lifts",
+   "at": [
+    "instruments/bowed-plate:9 knob(tip)"
    ]
   },
   {
@@ -8259,12 +8333,33 @@
    ]
   },
   {
+   "id": "45be3bb530",
+   "text": "How fast the hammer flies",
+   "at": [
+    "instruments/prepared-string:9 knob(tip)"
+   ]
+  },
+  {
    "id": "45d5bc5a65",
    "text": "Transient",
    "at": [
     "effects/transient:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "45f025e43b",
+   "text": "build wants a name and a list: what plays it, what rings, what sends it out",
+   "at": [
+    "libraries/parts:236 fail"
+   ]
+  },
+  {
+   "id": "45fe13391f",
+   "text": ": a list of parts holds parts, like string({}) or room({}), not ",
+   "at": [
+    "libraries/parts:255 fail"
+   ]
   },
   {
    "id": "460bc295d0",
@@ -8675,6 +8770,13 @@
    ]
   },
   {
+   "id": "49bebd8a85",
+   "text": ") and its far end: a place up to 0.95",
+   "at": [
+    "libraries/parts:406 fail"
+   ]
+  },
+  {
    "id": "49f37bf2cf",
    "text": "CUTOFF",
    "at": [
@@ -8736,6 +8838,13 @@
    ]
   },
   {
+   "id": "4a6886b8f0",
+   "text": " is wedged on a string, and ",
+   "at": [
+    "libraries/parts:403 fail"
+   ]
+  },
+  {
    "id": "4a6c11ab81",
    "text": "Spin",
    "at": [
@@ -8777,6 +8886,13 @@
    "text": "Two notes in each bar. The first of each pair is a 3, 5, 6 or 8.",
    "at": [
     "studios/fux:29 map:ask"
+   ]
+  },
+  {
+   "id": "4af85b02d2",
+   "text": "How many partials of the string the wind stirs",
+   "at": [
+    "instruments/wind-harp:7 knob(tip)"
    ]
   },
   {
@@ -9239,6 +9355,10 @@
    "id": "4f413364b4",
    "text": " and ",
    "at": [
+    "libraries/parts:261 fail",
+    "libraries/parts:273 fail",
+    "libraries/parts:295 fail",
+    "libraries/parts:307 fail",
     "racks/acid-pair:35 say",
     "racks/dnb-rig:54 say"
    ]
@@ -9527,6 +9647,13 @@
     "pictures/80-prism:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "516626bf8a",
+   "text": "play",
+   "at": [
+    "libraries/parts:66 map:play"
+   ]
   },
   {
    "id": "516674565e",
@@ -10026,6 +10153,13 @@
    "text": "Add cutoff automation lane",
    "at": [
     "libraries/ui-tl-head:231 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "55fedeef43",
+   "text": " moves ",
+   "at": [
+    "libraries/parts:459 fail"
    ]
   },
   {
@@ -10891,6 +11025,13 @@
    ]
   },
   {
+   "id": "5e1191ba1e",
+   "text": ". Add a string, pipe, flue, tube, bar, membrane or plate",
+   "at": [
+    "libraries/parts:273 fail"
+   ]
+  },
+  {
    "id": "5e23ebc30b",
    "text": "BUILD INSTRUMENT",
    "at": [
@@ -11538,6 +11679,13 @@
    ]
   },
   {
+   "id": "64158eed82",
+   "text": " cannot be played as one: one is solid and one is air. tie(i, a, b, area) joins them through a piston",
+   "at": [
+    "libraries/parts:307 fail"
+   ]
+  },
+  {
    "id": "641b3e678d",
    "text": "Clap this two-bar son clave. Count one, the and of two, four. In the next bar clap on two and three.",
    "at": [
@@ -11645,6 +11793,13 @@
    "text": "control voltage stays 0 to 1. Jacks in: PULSE IN, SAMPLE IN. Out: NOISE, FLUCT 1, FLUCT 2, STORED, QUANTISED, HELD,",
    "at": [
     "libraries/west200:158 @module about"
+   ]
+  },
+  {
+   "id": "64eec0192f",
+   "text": " would each decide how the same place moves. Only breath or wind can join another player",
+   "at": [
+    "libraries/parts:295 fail"
    ]
   },
   {
@@ -12111,6 +12266,13 @@
    ]
   },
   {
+   "id": "686b7ad40c",
+   "text": "How wide the pipe is. A wide one is mellower",
+   "at": [
+    "instruments/slap-tube:8 knob(tip)"
+   ]
+  },
+  {
    "id": "68836c550e",
    "text": "Core",
    "at": [
@@ -12202,6 +12364,13 @@
    "text": "Listen for separate lines. The engine does not yet enforce a fugal exposition",
    "at": [
     "genres/fugue:34 notes(text)"
+   ]
+  },
+  {
+   "id": "699ee697bc",
+   "text": "How far the wind rises and falls",
+   "at": [
+    "instruments/wind-harp:8 knob(tip)"
    ]
   },
   {
@@ -13941,6 +14110,13 @@
    ]
   },
   {
+   "id": "77df478890",
+   "text": "How heavy the screw is: further from a piano, nearer a bell",
+   "at": [
+    "instruments/prepared-string:10 knob(tip)"
+   ]
+  },
+  {
    "id": "77f3d0730b",
    "text": "Turn up Swirl to bend the edges of two crossing waves",
    "at": [
@@ -14457,6 +14633,13 @@
    ]
   },
   {
+   "id": "7cb16759ca",
+   "text": "How fast the paddle comes down",
+   "at": [
+    "instruments/slap-tube:6 knob(tip)"
+   ]
+  },
+  {
    "id": "7cd7b91ba8",
    "text": "The 208's dual low pass gate: two of the 292's. Jacks in: IN 1, IN 2, CV 1, CV 2. Out: OUT 1, OUT 2.",
    "at": [
@@ -14751,7 +14934,7 @@
    "id": "801512fff0",
    "text": "RIVER ROAD: ",
    "at": [
-    "songs/band-river-road:32 say"
+    "songs/band-river-road:37 say"
    ]
   },
   {
@@ -15260,6 +15443,13 @@
    "max": 40
   },
   {
+   "id": "8511d8f6f2",
+   "text": ": the room is what everything else stands in. Put it last",
+   "at": [
+    "libraries/parts:279 fail"
+   ]
+  },
+  {
    "id": "851362d2d7",
    "text": "Harmonize +3rd",
    "at": [
@@ -15619,6 +15809,13 @@
    "max": 180
   },
   {
+   "id": "88dae95ff9",
+   "text": ": strings meet at a board, and a ",
+   "at": [
+    "libraries/parts:335 fail"
+   ]
+  },
+  {
    "id": "88e3af04b8",
    "text": "Every singer in tune with the station. The station is in C",
    "at": [
@@ -15644,6 +15841,13 @@
    "text": "Drag to reorder chord",
    "at": [
     "libraries/ui-modals-b:63 map:title"
+   ]
+  },
+  {
+   "id": "89022eda89",
+   "text": ": send the sound through one thing at a time: ",
+   "at": [
+    "libraries/parts:276 fail"
    ]
   },
   {
@@ -15927,6 +16131,13 @@
     "instruments/glass-choir-pluck:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8b47d9b622",
+   "text": "fix wedges a bolt({}), a rubber({}) or a rattle({}) on a string",
+   "at": [
+    "libraries/parts:393 fail"
+   ]
   },
   {
    "id": "8b491a9f88",
@@ -17488,7 +17699,8 @@
    "id": "983a6e18f1",
    "text": "How hard the bow presses",
    "at": [
-    "instruments/bowed-bar:11 control(tip)"
+    "instruments/bowed-bar:11 control(tip)",
+    "instruments/bowed-plate:6 knob(tip)"
    ]
   },
   {
@@ -17790,7 +18002,8 @@
    "id": "9ac963b92d",
    "text": "How fast the bow moves",
    "at": [
-    "instruments/bowed-bar:12 control(tip)"
+    "instruments/bowed-bar:12 control(tip)",
+    "instruments/bowed-plate:7 knob(tip)"
    ]
   },
   {
@@ -18007,7 +18220,7 @@
    "at": [
     "songs/acid-jam:131 say",
     "songs/acid-line:143 say",
-    "songs/band-river-road:32 say",
+    "songs/band-river-road:37 say",
     "songs/fifty-hertz:197 say",
     "songs/fugue-stellate:62 say",
     "songs/fugue:170 say",
@@ -18369,6 +18582,13 @@
    "text": "Pass the echo between two delay lines in time with the song.",
    "at": [
     "effects/ping-pong:6 about"
+   ]
+  },
+  {
+   "id": "a02249b063",
+   "text": " comes too late. The order is what plays it, what rings, a board if strings share one, what sends the sound out. Parts of a kind go side by side in a list",
+   "at": [
+    "libraries/parts:270 fail"
    ]
   },
   {
@@ -18863,6 +19083,13 @@
    ]
   },
   {
+   "id": "a3f0647be4",
+   "text": "There is no ",
+   "at": [
+    "libraries/parts:397 fail"
+   ]
+  },
+  {
    "id": "a3f0eaab1a",
    "text": "Unified SPL IDE: Modules (Studios, Songs, Genres, Learn, Racks, Samples, Manual) & System Browser",
    "at": [
@@ -18880,6 +19107,13 @@
     "b",
     "t",
     "m"
+   ]
+  },
+  {
+   "id": "a41591e7a9",
+   "text": ": nothing rings. Add a string, pipe, flue, tube, bar, membrane or plate after ",
+   "at": [
+    "libraries/parts:351 fail"
    ]
   },
   {
@@ -19107,6 +19341,13 @@
    "text": "Slide",
    "at": [
     "studios/acid:21 stepbutton(label)"
+   ]
+  },
+  {
+   "id": "a5e6aaa67b",
+   "text": "How loose the nut is, tight to barely touching",
+   "at": [
+    "instruments/prepared-string:11 knob(tip)"
    ]
   },
   {
@@ -19775,6 +20016,13 @@
    ]
   },
   {
+   "id": "ac71dbf317",
+   "text": ": parts side by side do the same work, and ",
+   "at": [
+    "libraries/parts:261 fail"
+   ]
+  },
+  {
    "id": "ac855b1b88",
    "text": "COMPLEX OSC",
    "at": [
@@ -19786,6 +20034,13 @@
    "text": "One against one",
    "at": [
     "courses/counterpoint:65 @focus"
+   ]
+  },
+  {
+   "id": "ac9491e601",
+   "text": ", and there is no such part. There are ",
+   "at": [
+    "libraries/parts:459 fail"
    ]
   },
   {
@@ -20224,6 +20479,13 @@
     "wipes/22-slant:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "afe5fd4ff1",
+   "text": "strike",
+   "at": [
+    "libraries/parts:406 fail"
+   ]
   },
   {
    "id": "affa9be77b",
@@ -20799,6 +21061,13 @@
    ]
   },
   {
+   "id": "b4af3672dc",
+   "text": " is wedged on a string, not played through. Leave it out of the list and write fix(i, ",
+   "at": [
+    "libraries/parts:258 fail"
+   ]
+  },
+  {
    "id": "b4b4c8c210",
    "text": "Write the motif again in bar 2: the same rhythm, the same ups and downs.",
    "at": [
@@ -20842,6 +21111,13 @@
     "libraries/genre-ears:14 step(goal)",
     "libraries/genre-room:445 step(goal)",
     "libraries/genre-room:490 step(goal)"
+   ]
+  },
+  {
+   "id": "b4df91cfe3",
+   "text": ", then ",
+   "at": [
+    "libraries/parts:276 fail"
    ]
   },
   {
@@ -20912,6 +21188,13 @@
     "tutorials/acid:128 map:left"
    ],
    "max": 30
+  },
+  {
+   "id": "b55e7c12f7",
+   "text": " is a number",
+   "at": [
+    "libraries/parts:98 fail"
+   ]
   },
   {
    "id": "b57e8b3d52",
@@ -21013,6 +21296,13 @@
     "pictures/tv-lower-third:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "b6734105f0",
+   "text": " is played (",
+   "at": [
+    "libraries/parts:406 fail"
+   ]
   },
   {
    "id": "b6829c14df",
@@ -21742,6 +22032,13 @@
    "max": 180
   },
   {
+   "id": "bcca28f832",
+   "text": " to",
+   "at": [
+    "libraries/parts:397 fail"
+   ]
+  },
+  {
    "id": "bccb96246a",
    "text": "Start with Depth at its lowest. Move Manual to hear the notches shift, then raise Depth to widen the sweep.",
    "at": [
@@ -22151,6 +22448,13 @@
    ]
   },
   {
+   "id": "c0b2f3b350",
+   "text": "How strong the wind is",
+   "at": [
+    "instruments/wind-harp:6 knob(tip)"
+   ]
+  },
+  {
    "id": "c0b9641f51",
    "text": "EXPORT",
    "at": [
@@ -22302,6 +22606,13 @@
    ]
   },
   {
+   "id": "c209e236ae",
+   "text": " already holds something. One thing to a string: add another string beside it",
+   "at": [
+    "libraries/parts:400 fail"
+   ]
+  },
+  {
    "id": "c2134cb16b",
    "text": "Choose the machine that makes the next copy",
    "at": [
@@ -22314,6 +22625,13 @@
    "text": "CABINET 921A DRIVER",
    "at": [
     "libraries/cabinet:74 @module"
+   ]
+  },
+  {
+   "id": "c225b5bf8e",
+   "text": "s, or several players for one",
+   "at": [
+    "libraries/parts:312 fail"
    ]
   },
   {
@@ -22393,6 +22711,13 @@
    "text": "Brass players shape every phrase with lung pressure: slow swells feel cinematic, fast punches cut like a stab.",
    "at": [
     "studios/horns:26 step(recap)"
+   ]
+  },
+  {
+   "id": "c310ef1cd8",
+   "text": "The paddle, soft foam to hard: how long it stays on the pipe",
+   "at": [
+    "instruments/slap-tube:7 knob(tip)"
    ]
   },
   {
@@ -23166,6 +23491,7 @@
    "id": "ca973493b0",
    "text": "How long the strings ring",
    "at": [
+    "instruments/prepared-string:12 knob(tip)",
     "instruments/struck-string:16 control(tip)"
    ]
   },
@@ -23523,6 +23849,13 @@
    ]
   },
   {
+   "id": "cd0d8ca1e7",
+   "text": " starts at ",
+   "at": [
+    "libraries/parts:473 fail"
+   ]
+  },
+  {
    "id": "cd1331f769",
    "text": "Use custom genre",
    "at": [
@@ -23700,6 +24033,13 @@
    ]
   },
   {
+   "id": "cebe8198d9",
+   "text": " between where ",
+   "at": [
+    "libraries/parts:406 fail"
+   ]
+  },
+  {
    "id": "cedde7fc53",
    "text": "West Cabinet Bell",
    "at": [
@@ -23772,6 +24112,13 @@
    "text": "Freeze frame",
    "at": [
     "libraries/ui-modals-a:199 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "cf90a17ddf",
+   "text": "What the pipe is made of, cardboard to glass",
+   "at": [
+    "instruments/slap-tube:9 knob(tip)"
    ]
   },
   {
@@ -24170,6 +24517,14 @@
    ]
   },
   {
+   "id": "d29f1a34fd",
+   "text": " has no setting called ",
+   "at": [
+    "libraries/parts:95 fail",
+    "libraries/parts:463 fail"
+   ]
+  },
+  {
    "id": "d2beab97dd",
    "text": "TASK: ",
    "at": [
@@ -24413,6 +24768,13 @@
    "max": 180
   },
   {
+   "id": "d468dc88e6",
+   "text": "({}) is one as it comes",
+   "at": [
+    "libraries/parts:84 fail"
+   ]
+  },
+  {
    "id": "d47acda24f",
    "text": "Pick singer voice character",
    "at": [
@@ -24628,6 +24990,13 @@
    "text": "Put a note just before a slide. Try step.slide s=2 on the third step and step.accent s=5 on the sixth.",
    "at": [
     "courses/bass:153 card(text)"
+   ]
+  },
+  {
+   "id": "d641a02818",
+   "text": ": one player for several ",
+   "at": [
+    "libraries/parts:312 fail"
    ]
   },
   {
@@ -24869,6 +25238,15 @@
    "at": [
     "racks/east:47 say",
     "racks/west:40 say"
+   ]
+  },
+  {
+   "id": "d861241812",
+   "text": "Knob ",
+   "at": [
+    "libraries/parts:459 fail",
+    "libraries/parts:463 fail",
+    "libraries/parts:473 fail"
    ]
   },
   {
@@ -25187,6 +25565,13 @@
    ]
   },
   {
+   "id": "db3ce8e336",
+   "text": " do not. Put them one after the other",
+   "at": [
+    "libraries/parts:261 fail"
+   ]
+  },
+  {
    "id": "db68d5b209",
    "text": "Switch from stripes around the wall to rings along its length.",
    "at": [
@@ -25397,6 +25782,13 @@
    "max": 20
   },
   {
+   "id": "dc855aea2d",
+   "text": " takes its settings in a map: ",
+   "at": [
+    "libraries/parts:84 fail"
+   ]
+  },
+  {
    "id": "dc8c69ac88",
    "text": "Backwards, a sound's tail comes first and its attack last. The drums suck in instead of hitting.",
    "at": [
@@ -25408,6 +25800,13 @@
    "text": "UNCERTAINTY",
    "at": [
     "libraries/west:84 @module"
+   ]
+  },
+  {
+   "id": "dcdc30766b",
+   "text": " starts with a ",
+   "at": [
+    "libraries/parts:267 fail"
    ]
   },
   {
@@ -25812,6 +26211,13 @@
     "effects/drive:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e006b7c0da",
+   "text": "The breath of the wind itself through the string",
+   "at": [
+    "instruments/wind-harp:9 knob(tip)"
+   ]
   },
   {
    "id": "e01241cd00",
@@ -27083,6 +27489,14 @@
    ]
   },
   {
+   "id": "ec6ac69764",
+   "text": ". It takes ",
+   "at": [
+    "libraries/parts:95 fail",
+    "libraries/parts:463 fail"
+   ]
+  },
+  {
    "id": "ec880efb64",
    "text": "Toggle Spoken Speech vs Sung style",
    "at": [
@@ -27493,6 +27907,13 @@
    "text": "The outlined notes are chords. The solid line is the bass.",
    "at": [
     "courses/bass:34 card(text)"
+   ]
+  },
+  {
+   "id": "efb20a6ebe",
+   "text": " is not one",
+   "at": [
+    "libraries/parts:403 fail"
    ]
   },
   {
@@ -28029,6 +28450,13 @@
    "max": 40
   },
   {
+   "id": "f4d1f01938",
+   "text": "touch",
+   "at": [
+    "libraries/parts:37 map:touch"
+   ]
+  },
+  {
    "id": "f4e413fcc4",
    "text": "CABINET",
    "at": [
@@ -28264,6 +28692,13 @@
    ]
   },
   {
+   "id": "f70040ef9a",
+   "text": " has no end to rest on it. Send it through body({}) instead",
+   "at": [
+    "libraries/parts:335 fail"
+   ]
+  },
+  {
    "id": "f714022f16",
    "text": "Murky echoes that lose their top as they fade",
    "at": [
@@ -28306,6 +28741,13 @@
    "text": "Free triad trainer",
    "at": [
     "libraries/ui-modals-c:126 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "f765df2f7b",
+   "text": ": nothing rings between ",
+   "at": [
+    "libraries/parts:273 fail"
    ]
   },
   {

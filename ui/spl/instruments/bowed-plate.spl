@@ -1,0 +1,13 @@
+use "parts"
+# BOWED PLATE: a bow on the edge of a steel plate, fingers on its still lines, as a player draws figures in sand on one.
+# The plate's own tones are not harmonics, but the bow slips once a turn of the lowest and holds the rest in step.
+let i = build("BOWED PLATE", [bow({force: 1, speed: 0.3, slip: 0.2, grain: 0.1}), plate({}), air({}), room({})])
+touch(i, 0.02, 1)
+knob(i, "BOW", "How hard the bow presses", "bow.force", 0.6, 1.6)
+knob(i, "SPEED", "How fast the bow moves", "bow.speed", 0.18, 0.45)
+knob(i, "GRAIN", "How rough the hair is", "bow.grain", 0, 0.5)
+knob(i, "RING", "How long the plate rings after the bow lifts", "plate.decay", 2, 12)
+knob(i, "ROOM", "How much of the room is heard", "room.mix", 0, 0.5)
+tune_by_fundamental(i)
+keys_for(i, 36, 84)
+design.instrument inst=i

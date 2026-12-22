@@ -83,7 +83,7 @@ struct WString2 : Part {
     const char* name() const override { return "wstring2"; }
     int nports() const override { return 2; }
     Domain domain(int) const override { return Domain::Mech; }
-    void prepare(double s) override { sr = s; nut.size(int(sr / 15) + 8); br.size(int(sr / 15) + 8); bl.size(int(sr / 15) + 8); }
+    void prepare(double s) override { sr = s; nut.size(int(sr / 15) + 8); br.size(int(sr / 15) + 8); bl.size(int(sr / 15) + 8); nutF.damp = nutF.dampT = brF.damp = brF.dampT = 1; } // (a damper on the last note is off this one)
     void tune(double hz0, End) override {
         const double hz = hz0 * std::pow(2.0, detune / 1200);
         const double L = std::min(2.0, std::max(0.05, 0.62 * std::pow(262.0 / hz0, 0.85)));

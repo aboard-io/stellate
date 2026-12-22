@@ -17,6 +17,7 @@ const BUILT_PART_KINDS = [
   'bar', 'tube', 'slide', 'bore', 'duct', 'tract', 'drum', 'plate', 'board',
   'hammer', 'mallet', 'plectrum', 'tangent', 'bow', 'reed', 'lips', 'fold', 'folds', 'jet', 'jet.flute', 'glottis',
   'osc.blep', 'osc.supersaw', 'osc.fm', 'osc.noise', 'ddsp', 'player',
+  'plate.free', 'pipe', 'string.prepared', 'bolt', 'slap', 'wind', 'rattle', 'room',
   'body', 'bell', 'pickup', 'air', 'none',
   'filter.ladder', 'filter.svf', 'shaper.fold', 'chorus.ens',
 ];

@@ -1,0 +1,492 @@
+# PARTS (docs/INSTRUMENT.md 12): an instrument in a few lines. Name what plays it, what rings and what sends the sound
+# out, in that order, and build() joins them:
+#
+#   use "parts"
+#   let i = build("SLAP TUBE", [slap({speed: 3}), pipe({radius: 0.02}), room({decay: 0.9})])
+#   knob(i, "SLAP", "How fast the paddle lands", "slap.speed", 1, 6)
+#   keys_for(i, 36, 72)
+#   design.instrument inst=i
+#
+# Every word takes a map of settings, {} for as it is; part_words() lists what each takes. A list inside the list is parts
+# side by side: [string({detune: -1}), string({detune: 1})] are two strings under one hammer. A part goes by its word (slap,
+# pipe), the second of a kind by string2. board({}) after strings lets them share a soundboard, and fix() wedges something
+# on a string. What cannot be joined is refused here, in words. The rest of "instrument" (tie, chest, control, lane, zone)
+# works on the same instrument.
+use "instrument"
+
+# The vocabulary. does: plays, rings, shares (a soundboard), sends, or holds (wedged on a string by fix). moves: what it
+# touches, solid or air. takes: each setting, [the engine's name for it, where it starts].
+def part_words()
+  return {
+    # ---- what plays it
+    # a quill or a fingertip: how stiff (N/m), the force it slips at (N), how fast (m/s)
+    pluck: {kind: "plectrum", does: "plays", moves: "solid", takes: {stiffness: ["stiffness", 900], hold: ["hold", 0.6], speed: ["speed", 0.5]}},
+    # a piano's felt hammer, heavier and softer in the bass by itself
+    hammer: {kind: "hammer", does: "plays", moves: "solid", takes: {speed: ["speed", 5]}},
+    # a mallet, the same at every key: kg, how hard (1e7 yarn, 1e9 rubber, 1e11 wood), m/s
+    strike: {kind: "mallet", does: "plays", moves: "solid", takes: {mass: ["mass", 0.02], hard: ["K", 2e7], speed: ["speed", 3]}},
+    # a bow: N, m/s, the hair's roughness, and slip: how gently its grip lets go (m/s, small is sharp)
+    bow: {kind: "bow", does: "plays", moves: "solid", takes: {force: ["force", 1.5], speed: ["speed", 0.2], grain: ["grain", 0], slip: ["v0", 0.1]}},
+    # air across an edge, a flute's: how long the jet takes to it (of a period), where it meets it, how much it swings
+    breath: {kind: "jet.flute", does: "plays", moves: "air", takes: {travel: ["travel", 0.5], offset: ["offset", 0.1], gain: ["gain", 15], pressure: ["pressure", 400], spread: ["roll-off", 1], tilt: ["tilt", 0.15]}},
+    # a cane reed: its opening (m), the pressure that shuts it (Pa), its width (m)
+    reed: {kind: "reed", does: "plays", moves: "air", takes: {opening: ["opening", 0.0004], stiffness: ["closing pressure", 4000], width: ["width", 0.012]}},
+    # a player's lips, for a flue: their own note (of the key's), their opening (m)
+    lips: {kind: "lips", does: "plays", moves: "air", takes: {tuning: ["tuning", 0.7], opening: ["opening", 0.0001]}},
+    # a foam paddle on the end of a pipe: m/s, how long it touches (ms at C3), kg, the air squeezed out from under it
+    slap: {kind: "slap", does: "plays", moves: "air", takes: {speed: ["speed", 3.5], touch: ["touch", 4], mass: ["mass", 0.12], hiss: ["hiss", 0.04]}},
+    # wind across a string: N, how many partials it stirs, how it gusts, its hiss, how it holds the string back
+    wind: {kind: "wind", does: "plays", moves: "solid", takes: {force: ["force", 0.2], spread: ["spread", 0.5], gust: ["gust", 0.3], hiss: ["air", 0.2], drag: ["drag", 0.12]}},
+
+    # ---- what rings
+    # a string: where it is played (of its length), what a round trip keeps, how much of its top (Hz), cents apart
+    string: {kind: "string.wave", does: "rings", moves: "solid", takes: {place: ["strike", 0.14], loss: ["loss", 0.998], bright: ["bridge cutoff", 7000], detune: ["detune", 0]}},
+    # an open pipe: its radius at C3 (m), how rough its walls are (1 glass, 8 cardboard), how much a short one narrows
+    pipe: {kind: "pipe", does: "rings", moves: "air", takes: {radius: ["radius", 0.02], walls: ["walls", 1.2], scale: ["scale", 0.35]}},
+    # a flute's pipe, open at both ends, for breath: its radius (m), what its end keeps, how much of its top (Hz)
+    flue: {kind: "tube", does: "rings", moves: "air", takes: {radius: ["radius", 0.0075], loss: ["loss", 0.985], bright: ["end cutoff", 4000]}},
+    # a wind instrument's tube: its radius (m), its end against its start, what its end keeps
+    tube: {kind: "bore", does: "rings", moves: "air", takes: {radius: ["radius", 0.0075], flare: ["flare", 1], loss: ["end loss", 0.97]}},
+    # a bar: its decay (s), where it is played, kg
+    bar: {kind: "bar", does: "rings", moves: "solid", takes: {decay: ["t60", 2.5], place: ["strike", 0.4], mass: ["mass", 0.02]}},
+    # a drumhead over a kettle: how fast it gives its sound away (1/s), where it is played, the air under it (m^3), kg/m^2
+    membrane: {kind: "drum", does: "rings", moves: "solid", takes: {gives: ["radiation", 6], place: ["strike", 0.6], kettle: ["kettle", 0.14], weight: ["density", 0.26], pitched: ["harmonic", 1], principal: ["principal", 1]}},
+    # a plate, its edges free: its decay (s), where along the edge it is played (0.5 the middle, 1 a corner), how hard the
+    # fingers hold its still lines, its width against its length, kg, how much sooner its top dies, how many figures
+    plate: {kind: "plate.free", does: "rings", moves: "solid", takes: {decay: ["t60", 6], place: ["place", 0.868], hold: ["hold", 20], shape: ["aspect", 0.8], mass: ["mass", 0.02], slope: ["slope", 2], modes: ["modes", 72]}},
+
+    # ---- what strings share, and what fix() wedges on one
+    # a soundboard: how much it gives (s/kg)
+    board: {kind: "board", does: "shares", moves: "solid", takes: {gives: ["resistance V", 0.0004]}},
+    # a screw: its weight (of the string's own), its own ring (of the note: at 1 the note stays where it was), its loss
+    bolt: {kind: "bolt", does: "holds", moves: "solid", takes: {weight: ["weight", 0.3], ratio: ["ratio", 1], loss: ["loss", 0.02]}},
+    # a wedge of rubber: the same, with a great deal of loss
+    rubber: {kind: "bolt", does: "holds", moves: "solid", takes: {weight: ["weight", 0.1], ratio: ["ratio", 1], loss: ["loss", 1.5]}},
+    # a loose ring: its weight, how far the string moves before it touches (m), how hard it is
+    rattle: {kind: "rattle", does: "holds", moves: "solid", takes: {weight: ["weight", 0.08], play: ["play", 0.0003], hard: ["K", 3e6]}},
+
+    # ---- what sends the sound out
+    # a wooden box: its pitch (1 a guitar's, 2 half the size), and what is heard without it
+    body: {kind: "body", does: "sends", moves: "any", takes: {pitch: ["scale", 1], direct: ["direct", 0.3]}},
+    # a horn's bell: what is above this gets out (Hz)
+    bell: {kind: "bell", does: "sends", moves: "any", takes: {cutoff: ["cutoff", 1200]}},
+    # the air in front of a bar or a plate
+    air: {kind: "air", does: "sends", moves: "any", takes: {}},
+    # the room it stands in: how much of it, its decay (s), its size, its top (Hz)
+    room: {kind: "room", does: "sends", moves: "any", takes: {mix: ["mix", 0.15], decay: ["decay", 1], size: ["size", 1], tone: ["tone", 5000]}},
+  }
+end
+
+# a part before it is joined, its settings checked and filled in
+def make_part(word, given)
+  let w = part_words()[word]
+  if type(given) != "map"
+    fail word + " takes its settings in a map: " + word + "({}) is one as it comes"
+  end
+  let set = {}
+  for k in keys(w.takes)
+    set[w.takes[k][0]] = w.takes[k][1]
+  end
+  for k in keys(given)
+    if not has(w.takes, k)
+      if len(keys(w.takes)) == 0
+        fail word + " takes no settings: write " + word + "({})"
+      end
+      fail word + " has no setting called " + k + ". It takes " + join(keys(w.takes), ", ")
+    end
+    if type(given[k]) != "number"
+      fail word + ": " + k + " is a number"
+    end
+    set[w.takes[k][0]] = given[k]
+  end
+  return {word: word, kind: w.kind, does: w.does, moves: w.moves, set: set}
+end
+def pluck(s)
+  return make_part("pluck", s)
+end
+def hammer(s)
+  return make_part("hammer", s)
+end
+def strike(s)
+  return make_part("strike", s)
+end
+def bow(s)
+  return make_part("bow", s)
+end
+def breath(s)
+  return make_part("breath", s)
+end
+def reed(s)
+  return make_part("reed", s)
+end
+def lips(s)
+  return make_part("lips", s)
+end
+def slap(s)
+  return make_part("slap", s)
+end
+def wind(s)
+  return make_part("wind", s)
+end
+def string(s)
+  return make_part("string", s)
+end
+def pipe(s)
+  return make_part("pipe", s)
+end
+def flue(s)
+  return make_part("flue", s)
+end
+def tube(s)
+  return make_part("tube", s)
+end
+def bar(s)
+  return make_part("bar", s)
+end
+def membrane(s)
+  return make_part("membrane", s)
+end
+def plate(s)
+  return make_part("plate", s)
+end
+def board(s)
+  return make_part("board", s)
+end
+def bolt(s)
+  return make_part("bolt", s)
+end
+def rubber(s)
+  return make_part("rubber", s)
+end
+def rattle(s)
+  return make_part("rattle", s)
+end
+def body(s)
+  return make_part("body", s)
+end
+def bell(s)
+  return make_part("bell", s)
+end
+def air(s)
+  return make_part("air", s)
+end
+def room(s)
+  return make_part("room", s)
+end
+
+# why one part cannot play another, or "" when it can
+def cannot_play(x, r, alone)
+  if (x.word == "breath" or x.word == "lips") and r.word != "flue" and alone
+    return x.word + " by itself only finds its note in a flue. Play the " + r.word + " with " + if_air(r.moves, "reed or slap", "strike, hammer, pluck or bow")
+  end
+  if x.word == "wind" and r.word != "string"
+    return "wind sheds eddies behind a string, and only a string. Play the " + r.word + " with " + players_of(r.moves)
+  end
+  if x.word == "slap" and r.moves != "air"
+    return "a slap shuts the open end of a pipe. Play the " + r.word + " with strike"
+  end
+  if x.moves == r.moves
+    return ""
+  end
+  if r.moves == "air"
+    return "a " + x.word + " needs something solid, and a " + r.word + " is a column of air. Play it with " + players_of("air")
+  end
+  if r.word != "string"
+    return "a " + x.word + " moves air, and a " + r.word + " is solid. Play it with " + players_of("solid")
+  end
+  return ""
+end
+def players_of(moves)
+  return if_air(moves, "reed or slap, or breath or lips in a flue", "strike, hammer, pluck or bow")
+end
+def if_air(moves, a, b)
+  if moves == "air"
+    return a
+  end
+  return b
+end
+
+# put a part in the instrument under its word (a second one: word2), and give back its id
+def put_part(i, p)
+  let id = p.word
+  let n = 1
+  while find_part(i, id) != none
+    n = n + 1
+    id = p.word + n
+  end
+  if p.kind == "board"
+    tuned(i, id, p.kind, p.set, 0)
+  else
+    part(i, id, p.kind, p.set, [])
+  end
+  return id
+end
+def find_part(i, id)
+  for p in i.parts
+    if p.id == id
+      return p
+    end
+  end
+  return none
+end
+
+# THE JOIN: the parts in the order the sound goes through them
+def build(name, line)
+  if type(line) != "list" or len(line) < 2
+    fail "build wants a name and a list: what plays it, what rings, what sends it out"
+  end
+  let i = instrument(name)
+  let order = ["plays", "rings", "shares", "sends"]
+  let stage = -1
+  let players = []
+  let ringing = []
+  let ids = []
+  let last = []
+  let damped = []
+  for step in line
+    let row = step
+    if type(step) != "list"
+      row = [step]
+    end
+    let does = ""
+    let rowids = []
+    for p in row
+      if type(p) != "map" or not has(p, "does")
+        fail name + ": a list of parts holds parts, like string({}) or room({}), not " + str(p)
+      end
+      if p.does == "holds"
+        fail "A " + p.word + " is wedged on a string, not played through. Leave it out of the list and write fix(i, " + p.word + "({}), \"string\", 0.35)"
+      end
+      if does != "" and p.does != does
+        fail name + ": parts side by side do the same work, and " + row[0].word + " and " + p.word + " do not. Put them one after the other"
+      end
+      does = p.does
+    end
+    let at = index(order, does)
+    if stage == -1 and does != "plays"
+      fail name + " starts with a " + row[0].word + ", which cannot start a sound. Put what plays it first: " + players_of(row[0].moves)
+    end
+    if at < stage or (at == stage and does != "sends")
+      fail name + ": " + row[0].word + " comes too late. The order is what plays it, what rings, a board if strings share one, what sends the sound out. Parts of a kind go side by side in a list"
+    end
+    if does != "plays" and len(ringing) == 0 and does != "rings"
+      fail name + ": nothing rings between " + players[0].word + " and " + row[0].word + ". Add a string, pipe, flue, tube, bar, membrane or plate"
+    end
+    if does == "sends" and len(row) > 1
+      fail name + ": send the sound through one thing at a time: " + row[0].word + ", then " + row[1].word
+    end
+    if len(last) == 1 and find_part(i, last[0]).kind == "room"
+      fail name + ": the room is what everything else stands in. Put it last"
+    end
+    stage = at
+    for p in row
+      push(rowids, put_part(i, p))
+    end
+    if does == "plays"
+      players = row
+      ids = rowids
+      let solvers = []
+      for p in row
+        if p.word != "breath" and p.word != "wind"
+          push(solvers, p.word)
+        end
+      end
+      if len(solvers) > 1
+        fail name + ": " + solvers[0] + " and " + solvers[1] + " would each decide how the same place moves. Only breath or wind can join another player"
+      end
+    end
+    if does == "rings"
+      ringing = row
+      for x in players
+        for r in row
+          let why = cannot_play(x, r, len(players) == 1)
+          if why != ""
+            fail name + ": " + why
+          end
+          if r.moves != row[0].moves
+            fail name + ": " + row[0].word + " and " + r.word + " cannot be played as one: one is solid and one is air. tie(i, a, b, area) joins them through a piston"
+          end
+        end
+      end
+      if len(row) > 1 and len(ids) > 1
+        fail name + ": one player for several " + row[0].word + "s, or several players for one"
+      end
+      if len(row) == 1
+        for x in ids
+          excite(i, x, rowids[0])
+        end
+      else
+        if row[0].moves == "air"
+          chest(i, ids[0], rowids, list(len(rowids), 1))
+        else
+          unison(i, ids[0], rowids)
+        end
+      end
+      for r in row as k
+        if r.word == "string"
+          push(damped, rowids[k])
+        end
+      end
+    end
+    if does == "shares"
+      let ends = []
+      for r in ringing as k
+        if r.word != "string"
+          fail name + ": strings meet at a board, and a " + r.word + " has no end to rest on it. Send it through body({}) instead"
+        end
+        push(ends, last[k] + ".1")
+      end
+      bridge(i, rowids[0], ends)
+    end
+    if does == "sends"
+      for from in last
+        radiate(i, from, rowids[0])
+      end
+    end
+    if does != "plays"
+      last = rowids
+    end
+  end
+  if len(ringing) == 0
+    fail name + ": nothing rings. Add a string, pipe, flue, tube, bar, membrane or plate after " + players[0].word
+  end
+  play(i, ids, damped, 0.2, 1, 0.03)
+  i.gain = level_for(players[0].word, ringing[0], find_part(i, last[0]).kind)
+  i.headroom = 1.2 # (the tuning pass's: no key's attack stands higher than this)
+  if find_part(i, "board") != none
+    i.gain = round(i.gain * 60) / 1000 # (a board gives a body far more than one string's end does)
+  end
+  return i
+end
+
+# How loud each player makes each thing that rings (dB, measured with every setting as it comes, three keys): the parts are
+# in newtons and pascals, so a reed on a string is a thousandth of a hammer on one. build() evens them
+def level_for(player, r, out)
+  let db = {
+    string: {bow: -12, hammer: -1, pluck: -30, strike: -11, wind: 4, reed: -52, lips: -50},
+    bar: {bow: -13, hammer: -5, pluck: -38, strike: -14},
+    membrane: {bow: -18, hammer: -5, pluck: -36, strike: -15},
+    plate: {bow: -17, hammer: -6, pluck: -32, strike: -17},
+    pipe: {reed: -16, slap: -34},
+    flue: {breath: -10, lips: -18, reed: -14, slap: -19},
+    tube: {reed: -47, slap: -80},
+  }
+  if not has(db, r.word) or not has(db[r.word], player)
+    return 1
+  end
+  let off = 0
+  if out == "body"
+    off = -10
+  end
+  if out == "bell"
+    off = -20
+    if r.moves == "air"
+      off = -10
+    end
+  end
+  return round(pow(10, (-20 - db[r.word][player] - off) / 20) * 1000) / 1000
+end
+
+# wedge a bolt, a rubber or a rattle on a string, `place` of the way from its near end (past where it is played)
+def fix(i, thing, on, place)
+  if type(thing) != "map" or not has(thing, "does") or thing.does != "holds"
+    fail "fix wedges a bolt({}), a rubber({}) or a rattle({}) on a string"
+  end
+  let s = find_part(i, on)
+  if s == none
+    fail "There is no " + on + " to fix a " + thing.word + " to"
+  end
+  if s.kind == "string.prepared"
+    fail on + " already holds something. One thing to a string: add another string beside it"
+  end
+  if s.kind != "string.wave"
+    fail "A " + thing.word + " is wedged on a string, and " + on + " is not one"
+  end
+  if place < s.set["strike"] + 0.03 or place > 0.95
+    fail "Fix the " + thing.word + " between where " + on + " is played (" + s.set["strike"] + ") and its far end: a place up to 0.95"
+  end
+  s.kind = "string.prepared"
+  s.set["touch"] = place
+  let id = put_part(i, thing)
+  if thing.kind == "rattle"
+    excite(i, id, on + ".2")
+  else
+    tie(i, on + ".2", id, 1)
+  end
+  return id
+end
+
+# what the tuning pass listens to: each note's lowest partial, for a sound whose others are not its harmonics (without
+# this, the period of the whole)
+def tune_by_fundamental(i)
+  i.hears = "fundamental"
+end
+# or its first six harmonics together, for a string left alone beside strings with something wedged on them
+def tune_by_harmonics(i)
+  i.hears = "harmonics"
+end
+# velocity: how hard the softest key plays it and the loudest, 0 to 1
+def touch(i, soft, loud)
+  i.play.soft = soft
+  i.play.loud = loud
+end
+# the key let go: ring on, or damped after so many seconds
+def ring_on(i)
+  i.play.dampers = []
+end
+def damp_after(i, ids, seconds)
+  i.play.dampers = ids
+  i.play.release = seconds
+end
+
+# a knob on the card: what it moves ("slap.speed", or a list of them) from lo to hi. It starts where the part was set, and
+# moves by ratio when both ends are above zero
+def knob(i, name, tip, what, lo, hi)
+  let targets = what
+  if type(what) != "list"
+    targets = [what]
+  end
+  let moves = []
+  let value = 0.5
+  for t in targets as k
+    let bits = split(t, ".")
+    let p = find_part(i, bits[0])
+    if p == none or len(bits) != 2
+      let have = []
+      for q in i.parts
+        push(have, q.id)
+      end
+      fail "Knob " + name + " moves " + t + ", and there is no such part. There are " + join(have, ", ")
+    end
+    let takes = part_words()[word_of(p.id)].takes
+    if not has(takes, bits[1])
+      fail "Knob " + name + ": " + p.id + " has no setting called " + bits[1] + ". It takes " + join(keys(takes), ", ")
+    end
+    let param = takes[bits[1]][0]
+    let curve = "linear"
+    if lo > 0 and hi > 0
+      curve = "exp"
+    end
+    if k == 0
+      let v = p.set[param]
+      if v < min(lo, hi) or v > max(lo, hi)
+        fail "Knob " + name + " runs from " + lo + " to " + hi + ", and " + t + " starts at " + v
+      end
+      value = (v - lo) / (hi - lo)
+      if curve == "exp"
+        value = log(v / lo) / log(hi / lo)
+      end
+      value = round(value * 1000) / 1000
+    end
+    push(moves, move(p.id, param, lo, hi, curve))
+  end
+  control(i, name, tip, value, moves)
+end
+# a part's word from its id: string2 is a string
+def word_of(id)
+  let w = id
+  while len(w) > 0 and has("0123456789", slice(w, len(w) - 1, none))
+    w = slice(w, 0, len(w) - 1)
+  end
+  return w
+end

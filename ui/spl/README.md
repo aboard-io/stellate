@@ -1217,7 +1217,9 @@ checks this and writes where each one is.
 `instruments` holds the modelled instruments (docs/INSTRUMENT.md 11): each script uses the `instrument` library, builds
 its parts and joins, and ends with `design.instrument inst=i`, which gives the selected operator that instrument. The
 shipped ones are built from these by `node tools/instrument_build.mjs`, which keeps each description beside its script
-as JSON, tuned key by key. Copy one, change it and RUN it to play your own.
+as JSON, tuned key by key. Copy one, change it and RUN it to play your own. The short way is the `parts` library
+(docs/INSTRUMENT.md 12): `build("SLAP TUBE", [slap({}), pipe({}), room({})])` is a whole instrument; `slap-tube`,
+`bowed-plate`, `wind-harp` and `prepared-string` are written with it.
 
 What is data, not a script, lives beside this folder as JSON: the ROM wipes ([ui/wipes](../wipes)), the transition
 pads ([ui/transitions](../transitions)), the factory backdrops ([ui/backdrops](../backdrops)), the Loss Studio

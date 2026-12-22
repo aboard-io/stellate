@@ -56,7 +56,7 @@ const char* const KEYS[7] = { "pos", "posY", "posZ", "damp", "snap", "cons", "br
 // its knobs at their middles, which are the description's control values
 std::string song(int m, const Json& desc, bool own, int track = 0) {
     std::string op = "\"type\":\"BUILT\",\"wave\":" + std::to_string(m) + ",\"level\":100,\"env\":{\"a\":0,\"d\":400,\"s\":100,\"r\":200}";
-    for (int k = 0; k < 7; ++k) op += std::string(",\"") + KEYS[k] + "\":" + (k < 3 ? "64" : "50"); // (each knob at its middle: the description's value)
+    for (int k = 0; k < 7; ++k) op += std::string(",\"") + KEYS[k] + "\":" + (desc["controls"][size_t(k)]["name"].str("") == "ROOM" ? "0" : k < 3 ? "64" : "50"); // (each knob at its middle: the description's value; the instrument heard, not the room it stands in)
     if (own) op += ",\"inst\":" + desc.dump();
     std::string tracks;
     for (int t = 0; t <= track; ++t)
@@ -116,7 +116,7 @@ int main(int argc, char** argv) {
     // ---------------------------------------------------------------- the library
     const kind::Def* def = kind::defOf(OP_BUILT);
     const int n = built::libraryCount();
-    check(def != nullptr && def->nModels == n && n >= 11, "BUILT is a kind, one model a shipped instrument (" + std::to_string(n) + ")");
+    check(def != nullptr && def->nModels == n && n >= 15, "BUILT is a kind, one model a shipped instrument (" + std::to_string(n) + ")");
     std::vector<Json> descs;
     std::string refused, fields, slotsLine = "M.BUILT_SLOTS = [";
     for (int m = 0; m < n; ++m) {
@@ -166,7 +166,7 @@ int main(int argc, char** argv) {
         bool s = true;
         for (const Json& e : d["play"]["exciters"].items())
             for (const Json& p : d["parts"].items())
-                if (p["id"].str("") == e.str("")) { const std::string k = p["kind"].str(""); s = s && (k == "hammer" || k == "mallet" || k == "plectrum" || k == "tangent"); }
+                if (p["id"].str("") == e.str("")) { const std::string k = p["kind"].str(""); s = s && (k == "hammer" || k == "mallet" || k == "plectrum" || k == "tangent" || k == "slap"); }
         struck.push_back(s);
     }
     for (int m = 0; m < n; ++m) {
@@ -174,6 +174,7 @@ int main(int argc, char** argv) {
         const std::string name = def->models[m].name;
         const int lo = d["range"][0].integer(36), hi = d["range"][1].integer(84);
         auto st = studio(song(m, d, false));
+        const std::string hears = d["hears"].str(""); // (a sound whose partials are not harmonics: heard as it was tuned)
         const int keys[3] = { lo + 5, (lo + hi) / 2, hi - 5 };
         for (int key : keys)
             for (int vel : { 40, 89, 120 }) {
@@ -185,6 +186,8 @@ int main(int argc, char** argv) {
                 if (!(t.peak < 1.5)) loud += " " + name + "@" + std::to_string(key) + ":" + num(t.peak);
                 pm::Pitch p = pm::yin(t.y, int(0.25 * SR), SR, hzOf(key));
                 if (p.ap > 0.2) { const pm::Pitch q = pm::yin(t.y, int(0.1 * SR), SR, hzOf(key)); if (q.ap < p.ap) p = q; }
+                if (hears == "fundamental") p = struck[m] ? pm::partial(t.y, int(0.03 * SR), int(0.5 * SR), SR, hzOf(key)) : pm::partial(t.y, int(0.25 * SR), int(0.33 * SR), SR, hzOf(key));
+                if (hears == "harmonics") p = pm::comb(t.y, int(0.03 * SR), int(0.5 * SR), SR, hzOf(key));
                 double c = pm::cents(p.hz, hzOf(key));
                 // (a struck note's tracker on an octave of it, as the tuning pass folds it: a blown one there has overblown)
                 if (struck[m] && std::fabs(std::fabs(c) - 1200) < 100) c -= c > 0 ? 1200 : -1200;

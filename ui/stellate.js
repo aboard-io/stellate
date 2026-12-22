@@ -2771,7 +2771,7 @@ B.unisonOf = o => {
 };
 // one operator's slots a voice (Model.cpp opCost): an OSC's SUPERSAW 3, ADDITIVE 2
 /** @param {Operator} o */
-B.BUILT_SLOTS = [20, 10, 32, 11, 26, 20, 22, 14, 28, 15, 13];
+B.BUILT_SLOTS = [20, 10, 32, 11, 26, 20, 22, 14, 28, 15, 13, 10, 23, 17, 35];
 B.opCost = o => o.type === 'BUILT' ? Math.max(B.OP_COST.BUILT, o.inst ? (o.inst.slots | 0) : B.BUILT_SLOTS[Math.min(o.wave | 0, B.BUILT_SLOTS.length - 1)] | 0) : o.type === 'OSC' ? (o.wave === 27 ? 3 : o.wave === 28 ? 2 : 1) : B.OP_COST[o.type];
 // each filter type's slots (model.js M.FILTER_LIB's third field, FilterLib.h's FILTER_INFO; tests/ui/kinds.js checks)
 B.FILTER_COST = [0, 1, 1, 1, 1, 1, 6, 1, 3, 3, 1, 1, 4, 3, 3, 3, 2, 3, 1, 2, 3, 2, 3, 3, 2, 3, 1, 1, 1, 2, 6, 3, 3, 1, 3, 2, 1, 4, 3, 4, 2];

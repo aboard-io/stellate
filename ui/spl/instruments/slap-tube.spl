@@ -1,0 +1,14 @@
+use "parts"
+# SLAP TUBE: a foam paddle slapped on the end of a plastic pipe. While the paddle is down the pipe is shut and pushes back;
+# when it springs off, the air in the pipe rings at the note.
+let i = build("SLAP TUBE", [slap({}), pipe({}), room({mix: 0.12, decay: 0.7})])
+touch(i, 0.1, 1)
+knob(i, "SLAP", "How fast the paddle comes down", "slap.speed", 1.2, 5)
+knob(i, "FOAM", "The paddle, soft foam to hard: how long it stays on the pipe", "slap.touch", 10, 2.4)
+knob(i, "WIDTH", "How wide the pipe is. A wide one is mellower", "pipe.radius", 0.01, 0.04)
+knob(i, "WALLS", "What the pipe is made of, cardboard to glass", "pipe.walls", 8, 0.6)
+knob(i, "ROOM", "How much of the room is heard", "room.mix", 0, 0.5)
+tune_by_fundamental(i)
+i.gain = 4
+keys_for(i, 33, 79)
+design.instrument inst=i

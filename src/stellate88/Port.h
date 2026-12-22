@@ -595,13 +595,15 @@ struct Valve : Exciter {
 struct Bow : Exciter {
     double sr = 48000, dt = 1.0 / 48000;
     double N = 1, vb = 0.2, mus = 0.8, mud = 0.3, v0 = 0.1, F = 0, src = 0, Nmax = 1.5, Vmax = 0.4;
+    double grain = 0, grainLp = 0; // the hair's unevenness: how far its press wavers (0 none), heard only while it slips
+    uint32_t rng = 1;
     bool stick = false;
     Env envV, envN;
     const char* name() const override { return "bow"; }
     Domain domain() const override { return Domain::Mech; }
     End end() const override { return End::Closed; }
     double Ydesign() const override { return 0.24; }
-    void prepare(double s) override { sr = s; dt = 1 / s; F = src = 0; envV.set(0.06, 0.03, sr); envN.set(0.01, 0.04, sr); envV.v = envN.v = 0; }
+    void prepare(double s) override { sr = s; dt = 1 / s; F = src = grainLp = 0; rng = 1; envV.set(0.06, 0.03, sr); envN.set(0.01, 0.04, sr); envV.v = envN.v = 0; }
     void tune(double) override {}
     double vT = 0, nT = 0;
     void on(double drive) override { vT = 0.08 + (Vmax - 0.08) * drive; nT = 0.25 + (Nmax - 0.25) * drive; envV.target = envN.target = 1; }
@@ -610,6 +612,11 @@ struct Bow : Exciter {
     double sourceWork() const override { return src; }
     double solve(const Drive& d) override {
         vb = envV.run() * vT; N = envN.run() * nT;
+        if (grain > 0) {
+            rng = rng * 1664525u + 1013904223u;
+            grainLp += ((double(rng >> 8) / 8388608.0 - 1) - grainLp) * 0.4;
+            N *= std::max(0.0, 1 + 2 * grain * grainLp);
+        }
         const double D = vb - d.f0;
         if (N <= 0) F = 0;
         else if (std::fabs(D) * 1 <= d.Y * N * mus) { F = d.Y > 0 ? D / d.Y : 0; stick = true; }
@@ -629,7 +636,8 @@ struct Bow : Exciter {
     int params(Param* p) override {
         p[0] = { "force", "N", 0.05, 5, &Nmax }; p[1] = { "speed", "m/s", 0.02, 1, &Vmax };
         p[2] = { "mu static", "", 0.2, 1.5, &mus }; p[3] = { "mu dynamic", "", 0.05, 1, &mud }; p[4] = { "v0", "m/s", 0.01, 1, &v0 };
-        return 5;
+        p[5] = { "grain", "", 0, 1, &grain };
+        return 6;
     }
 };
 
