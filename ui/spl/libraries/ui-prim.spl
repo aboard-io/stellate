@@ -386,7 +386,7 @@ def p_fx_meta(fx_type)
     return {fam: "dyn", code: "DYN-88", kind: "transfer", col: "#D99B00"}
   elif _p_in_list(["FILTER", "MULTIMODE", "WAH", "FORMANT", "EXCITER", "LO-FI", "RESONATOR", "VOCODER"], ft)
     return {fam: "filter", code: "FLT-88", kind: "response", col: "#1D5BFF"}
-  elif _p_in_list(["DRIVE", "FUZZ", "CRUSHER", "TAPE", "DIODE CLIP", "VHS", "VINYL"], ft)
+  elif _p_in_list(["DRIVE", "FUZZ", "CRUSHER", "TAPE", "DIODE CLIP", "AMP", "VHS", "VINYL"], ft)
     return {fam: "drive", code: "DRV-88", kind: "transfer", col: "#E52521"}
   end
   return {fam: "util", code: "DSP-88", kind: "field", col: "#111111"}

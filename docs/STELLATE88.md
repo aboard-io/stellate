@@ -10351,6 +10351,23 @@ thrown up to 20 ms even at SPREAD 0, or the stream's rate and not the grains wou
 (56) is an SPL effect on a tape loop, a teaching piece; this is the effect to put on a track. Presets GRAIN SHIMMER and
 GRAIN SCATTER. Tests: tests/s88particles.cpp (57.11).
 
+### 71.2 AMP: a guitar amplifier and its cabinet (2026-12-22)
+
+A ninth insert (`INS_AMP`, appended; `src/stellate88/AmpFx.cpp`; 180 cycles, a NATIVE block at that price), made for the
+modelled ELECTRIC and BASS guitars (docs/GUITAR.md), which are recorded straight from the pickup. It is worked out from
+the circuit, not fitted to an amplifier: there is no recording of one on the bench. One channel (what goes in is made
+mono), at four times the rate; the cabinet at the track's.
+
+| setting | what |
+|---|---|
+| GAIN | the pot between two 12AX7 stages, -44 to 0 dB. Each valve is its published current fit on its load line; the grid draws current above the cathode and charges its capacitor, so the bias moves with the playing |
+| BASS, MIDDLE, TREBLE | the passive three-knob network, its third-order transfer from its seven parts: the knobs pull on each other, the middle scooped with all at noon |
+| MASTER | into the push-pull pair, -20 to +12 dB, held at a supply that sags up to a third as the pair draws on it (20 ms down, 90 ms back) |
+| CABINET | OFF, 1X12 (open back, resonance 88 Hz), 4X12 (closed, 104 Hz), 1X15 (52 Hz): the resonance, the breakup from 2 to 4 kHz, 24 dB an octave above 5 kHz |
+
+A makeup gain keeps a strummed guitar's level near where it went in (`level()`, measured by tools/pluck/amplook.py). Presets
+AMP CLEAN, AMP EDGE, AMP CRUNCH, AMP LEAD, AMP BASS.
+
 Waiting on per-sample regions (roadmap 1k): hand-written zero-delay-feedback filters and other circuits as
 microcode, short combs and allpasses (plucked strings, dispersion), fractional-delay allpasses, dynamic smoothing,
 adaptive filters (docs/LIBRARY-SURVEY.md items 19 to 24).

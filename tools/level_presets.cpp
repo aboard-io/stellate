@@ -222,7 +222,7 @@ int main(int argc, char** argv) {
     } else if (mode == "inserts") {
         // (spec 74) each library insert's presets (HALL 16 .. GRANULAR): the wet as loud as the dry phrase, the trim its
         // insert.gain (tools/levels.json "inserts", which tools/presets.js puts on); --check: each within 1.5 LU
-        static const char* LIB[] = { "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR" };
+        static const char* LIB[] = { "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP" };
         Json patches = Json::parse(readFile(ui + "/presets/patches.json"), &ok), list = Json::parse(readFile(ui + "/presets/inserts.json"), &ok);
         Json patch;
         for (const auto& p : patches.items()) if (p["name"].str("") == "INIT") patch = p["patch"];
@@ -232,6 +232,7 @@ int main(int argc, char** argv) {
         for (const auto& item : list.items()) {
             const Json& ins = item["insert"];
             const std::string t = ins["type"].str("");
+            if (!only.empty() && std::find(only.begin(), only.end(), item["name"].str("")) == only.end()) continue;
             if (std::find_if(std::begin(LIB), std::end(LIB), [&](const char* x) { return t == x; }) == std::end(LIB)) continue;
             const double wet = m.insert(patch, &ins), trim = std::round(std::clamp(dry - wet, -24.0, 24.0) * 100) / 100, now = wet + ins["gain"].num(0);
             const bool out = std::fabs(now - dry) > 1.5;

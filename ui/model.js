@@ -534,7 +534,7 @@ M.INS_COST = { OFF: 0, 'TRANCE GATE': 20, CHOPPER: 40, FILTER: 24, DRIVE: 24, CR
 M.SEND_INSERTS = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'ECHO', 'PING-PONG', 'TAPE ECHO', 'ENSEMBLE', 'FLANGER', 'PHASER'];
 for (const t of M.SEND_INSERTS) M.INS_COST[t] = M.FX_COST[t];
 Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 80, WIDER: 32, 'SPONSOR DUCK': 12, 'LAUGH TRACK': 160, VHS: 60, 'AUTO-TALENT': 100, SHOEBOX: 204 });
-Object.assign(M.INS_COST, { 'HALL 16': 280, TANK: 140, CLOUD: 120, MULTIBAND: 152, LIMITER: 44, 'FREQ SHIFT': 80, 'DIODE CLIP': 220, GRANULAR: 280 }); // (section 71)
+Object.assign(M.INS_COST, { 'HALL 16': 280, TANK: 140, CLOUD: 120, MULTIBAND: 152, LIMITER: 44, 'FREQ SHIFT': 80, 'DIODE CLIP': 220, GRANULAR: 280, AMP: 180 }); // (section 71)
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
 M.INS_COST.CONVOLVER = 172; // (49.6: an impulse of 21 ms or less; longer, more: M.convolverCost)
@@ -691,6 +691,8 @@ M.INS_COST.BBD = 48;
       q_('drive', 'DRIVE', 50), q_('tone', 'TONE', 60), q_('asym', 'ASYM', 0), q_('level', 'LEVEL', 67)] },
     GRANULAR: { mix: 50, help: 'THE LAST SECONDS OF THE TRACK SCATTERED AS GRAINS. FREEZE KEEPS THEM', params: [ // (71.1: seven settings)
       q_('position', 'POSITION', 30), q_('size', 'SIZE', 55), q_('density', 'DENSITY', 65), q_('pitch', 'PITCH', 50), q_('spread', 'SPREAD', 30), q_('feedback', 'FEEDBACK', 0), q_('freeze', 'FREEZE', 0, { list: ['OFF', 'ON'] })] },
+    AMP: { help: 'A GUITAR AMPLIFIER AND ITS SPEAKER: VALVES, A TONE STACK AND A SAGGING SUPPLY', params: [ // (71.2: six settings)
+      q_('gain', 'GAIN', 40), q_('bass', 'BASS', 50), q_('middle', 'MIDDLE', 50), q_('treble', 'TREBLE', 50), q_('master', 'MASTER', 50), q_('cabinet', 'CABINET', 1, { list: ['OFF', '1X12', '4X12', '1X15'] })] },
   };
   for (const [name, d] of Object.entries(M.LIB_INSERTS)) M.INSERT_TYPES.push(Object.assign({ name }, d));
 }
@@ -734,7 +736,7 @@ M.FX_CUBE = {
   BBD: ['time lin', 'regen lin', 'depth lin'], 'HALL 16': ['size lin', 'time lin', 'high lin'], TANK: ['decay lin', 'damping lin', 'size lin'],
   CLOUD: ['time step', 'feedback lin', 'diffuse lin'], MULTIBAND: ['threshold lin', 'ratio lin', 'split lin'],
   LIMITER: ['input lin', 'ceiling lin', 'release lin'], 'FREQ SHIFT': ['shift lin', 'feedback lin', 'spread lin'],
-  'DIODE CLIP': ['drive lin', 'tone lin', 'asym lin'], GRANULAR: ['position lin', 'size time exp 10 600 ms', 'density oct exp 1 200 Hz'],
+  'DIODE CLIP': ['drive lin', 'tone lin', 'asym lin'], GRANULAR: ['position lin', 'size time exp 10 600 ms', 'density oct exp 1 200 Hz'], AMP: ['gain lin', 'middle lin', 'treble lin'],
 };
 // Each built-in insert's PICTURE (docs/PICTURES.md), where it can be measured: its kind, then each handle a setting's id and
 // its role. The probe runs the insert's own port to the DSP-88's microcode (S88Micro.PORTED, written from its SPL twin,
