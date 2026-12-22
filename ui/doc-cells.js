@@ -80,7 +80,7 @@ function read(text, here = '') {
       html('<div class="doc-table"><table>' + (named ? '<caption>' + inline(named, here) + '</caption>' : '') + '<thead><tr>' + top.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + out.join('') + '</tbody></table></div>');
     } else if ((m = /^Table: (.+)$/.exec(l)) && /^\|/.test(lines[n + 1] || lines[n + 2] || '')) { flush(); caption = m[1]; }
     else if ((m = /^!\[([^\]]+)\]\((img\/[\w-]+\.png)\)$/.exec(l))) {
-      flush(); html('<figure class="doc-figure"><img src="docs/' + m[2] + '" alt="' + esc(m[1]) + '" loading="lazy"><figcaption>' + inline(m[1], here) + '</figcaption></figure>');
+      flush(); html('<figure class="doc-figure"><img src="docs/' + m[2] + '" alt="' + esc(m[1]) + '"><figcaption>' + inline(m[1], here) + '</figcaption></figure>');
     } else if (/^>\s?/.test(l)) {
       flush(); const q = []; for (; n < lines.length && /^>/.test(lines[n]); ++n) q.push(lines[n].replace(/^>\s?/, '')); --n;
       const box = /^\*\*(Note|Warning|Tip):\*\*\s*(.*)$/.exec(q.join(' '));

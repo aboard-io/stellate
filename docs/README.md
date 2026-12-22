@@ -1,68 +1,66 @@
 # The documents
 
-Pick what you want to do. A page marked **runs** opens in the app, with boxes you can press.
+There are two sets. The manual is for a person who uses STELLATE. The engineering notes are for a person who works on it.
 
-## Make music
+## The manual
+
+The manual opens in the app: choose LIBRARY, then MANUAL, or go to `#/docs`. There it has a search, a tree of its chapters, and examples that run. Its files are plain Markdown in [`ui/docs`](../ui/docs), and [`ui/docs/book.json`](../ui/docs/book.json) sets their order.
+
+| Part | Start at |
+| --- | --- |
+| About the manual | [How to use this manual](../ui/docs/about-manual.md) |
+| Getting started | [Setting up](../ui/docs/setting-up.md), [a first song](../ui/docs/first-song.md) |
+| User's guide | [Notes and the note editor](../ui/docs/notes.md) and the chapters after it |
+| Tutorials | [Follow along: Acid](../ui/docs/play-acid.md) |
+| Reference | [Every control of the Studio](../ui/docs/ref/ref-controls.md), [insert effects](../ui/docs/ref/ref-inserts.md), [keyboard shortcuts](../ui/docs/ref/ref-keys.md) |
+| SPL language reference | [A tour of SPL](../ui/docs/spl.md), [the grammar](../ui/docs/spl-grammar.md), [the errors](../ui/docs/spl-errors.md) |
+| SPL library reference | [The functions that are built in](../ui/docs/ref/functions.md) |
+| Appendices | [Limits](../ui/docs/limits.md), [glossary](../ui/docs/glossary.md), [index](../ui/docs/ref/index-a-z.md) |
+
+[The manual standard](MANUAL-STANDARD.md) says how a page is written, how the reference is made from the code, and what checks it. After a change to a chapter, a command or a library, run `npm run manual`. `npm run manual:test` checks the whole manual.
+
+## Engineering notes
+
+These are not part of the manual. They say how the program is built, and why.
+
+### How it is built
 
 | | |
 | --- | --- |
-| [A first song in five minutes](../ui/docs/first-song.md) | A beat, a bass and four chords. **Runs** at `#/docs/first-song` |
-| [The grand tour](../ui/docs/grand-tour.md) | One thing from every part of the machine. **Runs** at `#/docs/grand-tour` |
-| [On a phone](IPHONE.md) | Acid and the other phone studios, the home screen, and an app from Xcode |
-| [Follow a lesson by ear](../ui/tutorials/README.md) | The tutorials, and how to write one |
-| [Genres](GENRES.md) | Let the composer write in a style, and make a style of your own |
-| [Scenes and loss](SCENES-AND-LOSS.md) | Record loops, wear them out, and keep a set going |
-| [What to listen for](LISTENING.md) | The studies in sound, each with one question |
-| [Counterpoint](COUNTERPOINT.md) | Two lines, and the piece written to show it |
-| [RIVER](RIVER.md) | The song that opens first, and how it is built |
-
-The other pages that run are in the Library, under Docs to play. They cover [chords](../ui/docs/chords.md), [rhythm](../ui/docs/rhythm.md), [acid](../ui/docs/acid.md), [voices](../ui/docs/voices.md), [tunings](../ui/docs/tunings.md) and more.
-
-## Write scripts
-
-| | |
-| --- | --- |
-| [The SPL language](../ui/spl/README.md) | One sitting. Start here |
-| [Tables of everything](../ui/spl/REFERENCE.md) | Words, functions, libraries and limits |
-| [Effects and sound programs](../ui/spl/EFFECTS.md) | |
-| [Write a document that runs](../ui/docs/documents.md) | Text with music, pictures and controls in it. **Runs** at `#/docs/documents` |
-| [Picture programs](../ui/spl/PICTURES.md) | The language side. [Pictures](PICTURES.md) is about using them |
-| [Studios and rooms](../ui/spl/studios/README.md) | A screen of your own, with a lesson |
-| [Panels](SPL-PANELS.md) | A small tool that works on the notes you picked |
-| [Faces](../ui/spl/faces/README.md) | Knobs and lights for a studio |
-| [Send in a script](../ui/spl/CONTRIBUTING.md) | Where files go, and what to run |
-
-## Change the machine
-
-| | |
-| --- | --- |
-| [How it is built](ARCHITECTURE.md) | Where things are, what happens to a press, builds and tests |
-| [The machine's reference](STELLATE88.md) | Every chip, page and control, by section number |
+| [Architecture](ARCHITECTURE.md) | Where things are, what happens to a press, builds and tests |
+| [The specification](STELLATE88.md) | Every part of the machine, by section number. Comments in the code cite it |
 | [The interface rules](HIG.md) | Controls, words, colour and size |
 | [The full machine's packages](../ui/os/README.md) | `ui/os`, and the rules between its parts |
-| [Use the engine from your own program](STUDIO_HOSTS.md) | From Node, a page or C++ |
-| [The icons](icons/METAPHORS.md) | What each one means |
-| [Using it without seeing it](ACCESSIBLE.md) | What works, and the plan |
+| [Use the engine from another program](STUDIO_HOSTS.md) | From Node, a page or C++ |
+| [The icons](icons/METAPHORS.md) | What each one is a picture of |
+| [Access](ACCESSIBLE.md) | What works by keyboard and with a screen reader, and the plan |
+| [Send in a script](../ui/spl/CONTRIBUTING.md) | Where files go, and what to run |
+| [Write a tutorial](../ui/tutorials/README.md), [a studio](../ui/spl/studios/README.md), [a face](../ui/spl/faces/README.md) | The files, and their fields |
 
-## Work on the instruments
+### The instruments
 
 | | |
 | --- | --- |
 | [Instrument design](INSTRUMENT.md) | How a modelled instrument is put together |
-| [The cabinets](RACKS.md) | The big modular systems, and every panel in them |
-| [Modeling the player](PLAYER.md) | Hands, bow and breath |
 | [Piano](PIANO.md), [guitar and drums](GUITAR.md), [electric pianos, mallets and bells](STRUCK.md), [bowed strings](BOWED-STRINGS.md), [wind](WIND.md) | One each |
 | [The voice](VOICE.md) | With [pop singing](VOICE-POP.md) and [measurements](VOICE-MEASURED.md) |
+| [The player](PLAYER.md) | Hands, bow and breath |
 | [Cubes](CUBE.md) | Sounds with three directions |
-| [The model kit](MODEL_KIT.md), [fitting](FIT.md) | Match a model to a recording |
+| [The cabinets](RACKS.md) | The big modular systems, and every panel in them |
+
+### Fitting reports and measurements
+
+| | |
+| --- | --- |
+| [The model kit](MODEL_KIT.md), [fitting](FIT.md) | How a model is matched to a recording |
 | [Modeling report](MODELING_REPORT.md), [drum calibration](DRUM_CALIBRATION_REPORT.md) | What was measured |
 
-## See where it stands
+### Where it stands
 
 | | |
 | --- | --- |
 | [What this is for](VISION.md) | One page |
-| [Show someone in ten minutes](DEMO.md) | |
+| [Show someone in ten minutes](DEMO.md) | A script for a demonstration |
 | [Open checks](ISSUES.md) | What is broken or unproved |
-| [The plan](ROADMAP.md) | |
+| [The plan](ROADMAP.md), [the streams of work](ux/STREAMS.md) | |
 | [The archive](archive/) | Finished plans, old reports and the documents these replaced |

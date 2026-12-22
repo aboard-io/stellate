@@ -6,6 +6,8 @@
   "scripts": {
     "spl:index": "node tools/spl_intervals.mjs && node tools/spl_theory.mjs && node tools/spl_catalog.mjs && node tools/spl_voices.mjs && node tools/spl_transitions.mjs && node tools/make_micro_ports.mjs && node tools/spl_strings.mjs && node tools/spl_schema.mjs && node tools/spl_scripts.mjs",
     "spl:check": "node tools/spl_intervals.mjs --check && node tools/spl_theory.mjs --check && node tools/spl_catalog.mjs --check && node tools/spl_voices.mjs --check && node tools/spl_transitions.mjs --check && node tools/make_micro_ports.mjs --check && node tools/spl_strings.mjs --check && node tools/spl_schema.mjs --check && node tools/spl_scripts.mjs --check",
+    "manual": "node tools/manual/ref.mjs && node tools/docs_index.mjs",
+    "manual:test": "node tests/manual.test.mjs",
     "typecheck": "node tools/instructions.mjs && tsc -p tsconfig.json && tsc -p tsconfig.worklet.json && node tools/tsc_ui.mjs && node tools/cache_tags.mjs && node tools/os_packages.mjs --check && node tools/hig.mjs",
     "dev": "vite",
     "test:daw": "vitest run",

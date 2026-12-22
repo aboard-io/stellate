@@ -81,7 +81,7 @@ SPL is compiled. `parse` turns the lines into a tree. `check` then works out wha
 | Back end | Used for | Output |
 | --- | --- | --- |
 | JavaScript | scripts, the console, the Studio's screens | each `def` becomes one JavaScript function |
-| microcode | `effect` and `mangle` blocks | a program for the DSP-88 or the note processor |
+| microcode | `effect` and `mangle` blocks | a program for the effects processor or the note processor |
 
 Only a function that can reach a command waits. All others run straight through. Every name in the script is given a prefix in the JavaScript, so a script cannot name something of the browser's.
 

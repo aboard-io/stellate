@@ -152,6 +152,7 @@ html[data-theme="obsidian"] .doc-page a { color: #6FA3FF; }
   .doc-page .doc-tree-about { margin-left: 12px; }
 }
 @media print {
+  @page { margin: 16mm 15mm; }
   html.doc-printing, html.doc-printing body { display: block !important; position: static !important; height: auto !important; overflow: visible !important; background: #fff !important; }
   html.doc-printing body > *:not(.doc-paper) { display: none !important; }
   .doc-paper { display: block; --ink: #000; --mut: #333; --surf: #fff; --bg: #fff; --rec: #f1f1f1; --line: #bbb; --blue: #000; }

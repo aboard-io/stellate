@@ -124,7 +124,7 @@ async function mount(stage, name, host = {}) {
   // ---- cells near the screen are worked out, quietly, so that what they make is there to see
   const near = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { near.unobserve(e.target); const c = me.cells.find(x => x.box === e.target); if (c && !c.result) made(c.cell.i).catch(() => {}); } }, { rootMargin: '500px 0px' });
   me.near = near; for (const c of me.cells) if (!c.cell.alone) near.observe(c.box); // (a reference's examples wait for RUN)
-  if (host.at) go(host.at);
+  if (host.at) { go(host.at); const pics = [...art.querySelectorAll('.doc-figure img')].filter(p => !p.complete); if (pics.length) Promise.race([Promise.allSettled(pics.map(p => p.decode())), pause(1500)]).then(() => { if (live()) go(host.at); }); } // (a figure above it has made the page longer)
 }
 const print = v => (typeof v === 'string' ? v : Array.isArray(v) && v.length && v.every(x => typeof x === 'object') ? v.map(x => JSON.stringify(x)).join('\n') : JSON.stringify(v, null, Array.isArray(v) ? 0 : 1)).replace(/,(?=\S)/g, ', ').slice(0, 4000);
 
