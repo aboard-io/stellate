@@ -22,7 +22,7 @@ let room = {
     cubestep("Wrap an axis", "wave", "frames",
       "Press WRAP X. Then drag the point right, past the last wave.",
       "wrap", axis_wrapped(),
-      "A wrapped axis is a circle: after the last wave comes the first again, with no edge. TORUS shows it tiled."),
+      "A wrapped axis is a circle: after the last wave comes the first again, with no edge."),
     cubestep("Step, not mix", "wave", "frames",
       "Press STEP, then drag the point. Listen for the jumps.",
       "step", read_stepped(),

@@ -35,12 +35,12 @@ try {
       if (name === 'dj') await page.waitForFunction(() => window.S88LessonRoom.kernel.S88App.dj.ready(), null, { timeout: 90000 }); // (its two records are made first, some twenty seconds)
       if (HANDS[name]) { await HANDS[name](); await passed(); }
       if (name === 'chords') await page.locator('.lv-chord').nth(3).click(); // (a new step starts with its places empty)
-      const play = page.locator('.lr-foot button', { hasText: /^Play$/ }); await page.waitForTimeout(600); if (await play.count()) await play.click(); // (most start by themselves)
+      const play = page.locator('.lr button:visible', { hasText: /^Play( it)?$/ }); await page.waitForTimeout(600); if (await play.count()) await play.click(); // (most start by themselves)
       const peak = await page.waitForFunction(() => window.LOUD > 0.02 && window.LOUD, null, { timeout: 10000 }).then(v => v.jsonValue(), () => 0);
       assert.ok(peak, 'it makes no sound');
       if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/' + name + '.png' });
       const show = page.locator('.lr-foot button', { hasText: 'Show me' });
-      if (await show.isVisible()) { await show.click(); await page.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.phase === 'show', null, { timeout: 5000 }); }
+      if (await show.isVisible()) { await show.click(); await page.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.phase === 'show' || window.S88LessonRoom.kernel.S88App.fuxShowing(), null, { timeout: 5000 }); }
       await page.evaluate(() => { window.S88LessonRoom.close(); window.EARS = []; }); assert.equal(await page.locator('iframe[title="Song scripts"]').count(), 0, 'its page is still there');
       console.log('ok   ' + name);
     } catch (e) { bad++; console.log('FAIL ' + name + ': ' + String(e.message || e).split('\n').slice(0, 4).join(' | ')); if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/' + name + '.png' }); }

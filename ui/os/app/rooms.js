@@ -602,11 +602,17 @@ function keepPlaying() {
   U.room.busy++;
   try { if (kind && kind.loop) kind.loop(); else if (!going()) startLoop(); } catch (e) { /* no engine yet */ } finally { U.room.busy--; }
 }
+/** the first section where the four main parts all play, round and round (a song may start with drums or keys silent) */
+A.roomFull = () => {
+  const s = M.song, k = s.sections.findIndex(x => { const sc = s.scenes.find(y => y.id === x.scene); return !!sc && [0, 1, 2, 3].every(t => { const pt = s.tracks[t] && s.tracks[t].patterns[sc.pats[t]]; return !!pt && pt.notes.length > 0; }); });
+  C.exec('section.launch', { k: Math.max(0, k) }); if (!C.describe('transport.loop').on) C.exec('transport.loop', {});
+};
 /** the room's music from where it belongs: writing a part, its section; a study, the passage the step is about */
 function startLoop() {
   const s = A.roomStep(), f = s && s.section ? formOf(s.section) : null;
   if (f) { C.exec('section.launch', { k: Math.max(0, f.k) }); return; }
   if (U.track !== U.room.track && A.selectTrack) A.selectTrack(U.room.track);
+  if (spec && spec.surface === 'band' && !(A.roomGenre() || {}).study) return A.roomFull();
   playPassage(U.room.lesson ? s?.show?.find(x => x.do === 'play') : undefined);
 }
 
@@ -762,6 +768,7 @@ async function open(id, fresh = false, initialGenre = "") {
     }
     A.resetHistory();
   } finally { U.room.busy--; }
+  if (room.surface === 'band' && A.chart().state !== 'STOPPED') C.exec('transport.stop'); // (another song stops the engine, not the transport's state: left playing, nothing starts it again)
   spec = room;
   const k = room.surface !== 'counterpoint' && !take ? null : kept[room.surface === 'band' ? id + ':' + U.room.genre : id]; // (a flowing lesson follows the music: nothing written, it starts at the top)
   Object.assign(U.room, { id, title: room.title, prev, done: k ? k.done.slice() : [], stats: [], finished: 0, take: take ? 1 : 0, moves: 0 });

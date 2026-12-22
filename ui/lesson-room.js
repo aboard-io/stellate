@@ -11,9 +11,9 @@
 'use strict';
 const h = (/** @type {string} */ what, /** @type {any} */ attrs, /** @type {any[]} */ ...kids) => root.S88Kit.h(what, attrs, ...kids);
 const kit = () => root.S88LabKit;
-/** @type {Record<string, (c: any) => { el: HTMLElement, paint: () => void, play?: string | (() => void), playing?: () => boolean, close?: () => void }>} */ const views = {};
+/** @type {Record<string, (c: any) => { el: HTMLElement, paint: () => void, play?: string | (() => void), playing?: () => boolean, ownPlay?: boolean, close?: () => void }>} */ const views = {};
 /** @type {any} */ let now = null;
-const sentence = (/** @type {any} */ s) => { const t = String(s || ''); return t && t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase() : t; };
+const sentence = (/** @type {any} */ s) => { const t = String(s || ''); return t && t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase().replace(/\b[a-g](?:#|b)?(?=\d|\s(?:major|minor)\b)/g, x => x[0].toUpperCase() + x.slice(1)) : t; }; // (a note keeps its capital)
 
 /** draw again only when the key changes @param {any} el @param {string} key @param {() => void} draw */
 const live = (el, key, draw) => { if (el._live !== key) { el._live = key; draw(); } };
@@ -86,7 +86,7 @@ function build(n, what, host, say) {
     });
     live(dots, R.step + ':' + R.done.join(), () => [...dots.children].forEach((li, i) => { li.className = R.done[i] ? 'is-done' : ''; const b = /** @type {HTMLElement} */ (li.firstElementChild); if (i === R.step && !fin) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }));
     live(foot, [fin, watching, R.won, R.step, s && (s.show || []).length, !!R.busy].join(':'), () => {
-      foot.hidden = false; back.disabled = !R.step || fin || watching; show.hidden = fin || !s || !(s.show || []).length; show.disabled = watching || !!R.busy; next.hidden = !steps.length;
+      foot.hidden = false; back.disabled = !R.step || fin || watching; play.hidden = !!view.ownPlay; show.hidden = fin || !s || !(s.show || []).length; show.disabled = watching || !!R.busy; next.hidden = !steps.length;
       next.set(fin ? 'Start again' : R.step >= steps.length - 1 ? 'Finish' : R.won ? 'Next' : 'Skip'); next.classList.toggle('is-won', !!R.won);
     });
     live(play, String(sounding()), () => play.set(sounding() ? 'Stop' : 'Play', sounding() ? 'stop' : 'play'));
@@ -95,7 +95,9 @@ function build(n, what, host, say) {
     if (now !== n) return;
     n.raf = requestAnimationFrame(frame);
     if (!n.el.isConnected) return close();
-    A.beat(w.S88Host.now()); top(); view.paint();
+    w.S88Host.nextFrame(); A.beat(w.S88Host.now()); // (what the commands keep for a frame is asked again)
+    if (A.room() && A.room() !== spec) { if (view.close) view.close(); cancelAnimationFrame(n.raf); return build(n, what, host, say); } // (another genre: another lesson)
+    top(); view.paint();
   };
   frame();
 }

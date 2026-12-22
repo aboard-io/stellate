@@ -179,7 +179,7 @@ const playForm = async () => {
 // (track 0) a row the rhythm cube rewrites, the song's chords a path through the harmony cube, the keys' LFO 1 a point in
 // its cube of shapes, bending their filter. A step names its cube ("wave", "lfo", "harmony", "rhythm", "chip") and its
 // view; everything it asks is done with the cube's own commands
-const KEYS = 2, DRUMS = 0, HAT = 2;
+const KEYS = 2, DRUMS = 0, HAT = 3;
 const CH = window.S88Chords;
 /** what a step's cube is on, and how far a check has come */
 const cb = { base: [0, 0, 0], lo: 0, hi: 0, lfo: 0 };
@@ -239,6 +239,7 @@ A.roomKinds.cube = {
     if (cubeOf(step()) === 'lfo') { U.room.busy++; try { lfoReady(); } finally { U.room.busy--; } cb.lfo = lfoAt(); } // (LFO 1 on the keys' filter, slow enough to hear: the room's doing)
     if (cubeOf(step()) === 'harmony' && ((M.song.progs || [])[0] || { chords: [] }).chords.length !== 1) { U.room.busy++; try { C.exec('prog.path', { p: 0, path: [{ at: [0, 0, 0], beats: 4 }] }); } finally { U.room.busy--; } } }, // (the walk starts at home, one chord: the room's doing, not a move of yours)
   begin() { cubeBegin(); },
+  loop() { if (!A.playing()) A.roomFull(); },
   met(c) {
     if (!c.cube) return undefined;
     const op = keysOp(), pt = keysPatch();
