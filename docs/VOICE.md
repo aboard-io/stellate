@@ -852,6 +852,19 @@ training: real speech through the same 48 bands and back is picked 38 times of 4
 
 `tools/vox2_train/retrain.sh` trains it again from the recordings, in one command. The trainer now reads the voice's
 envelope at its harmonics, learns breath and level as the engine mixes them, begins on the first sound as the engine
-does, matches each band's variance, and has a critic against averaged vowels. Not yet
-run on the recordings: 280 made-up sentences run through it end to end but teach it no words. Its targets were checked:
-played straight through a model of the engine's mix, 75 of 80 are picked, against 78 for the audio they came from.
+does, matches each band's variance, and has a critic against averaged vowels. Its targets, played straight through a model of
+the engine's mix, are picked 75 times of 80, against 78 for the audio they came from.
+
+Run on the recordings on 2026-12-21 (45 rounds, 48 minutes on the Mac's GPU): 63 of 76 as trained, 65 after the refit,
+against 56 for the card before it, measured again the same day. The refitted one is shipped, chosen by ear. On the 40
+sentences a speaker kept back:
+
+| | kept back | trained on |
+|---|---|---|
+| voiced bands, error | 7.1 dB | 6.6 dB |
+| pitch, error | 2.2 semitones | 1.8 |
+| pitch's spread, against the recording's | 2.66 of 3.23 semitones | 2.64 of 3.12 |
+| lengths' spread (log), against the recording's | 74 % | 75 % |
+
+It is nearly as wrong on what it has seen as on what it has not, so it is short of information or size, not of
+sentences. Every sentence is spoken: the input that says "sung" was 0 throughout.

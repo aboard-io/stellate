@@ -9,7 +9,7 @@ Done since: the Studio installs offline, the 28 modal and drone genres are back 
 Needs the Mac:
 
 - [ ] **Rebuild `s88engine.wasm`.** Engine changes since the last build reach the browser only then.
-- [ ] **Train VOX-ML again:** `tools/vox2_train/retrain.sh`, then `tools/vox2_train/refit/run.sh` on the result ([why](VOICE.md#10-vox-ml-v4-and-its-card-mended)). The trainer's new targets, played straight through a model of the engine's mix, are picked 75 times of 80 by the recogniser, against 78 for the recordings they came from.
+- [x] **Train VOX-ML again:** done 2026-12-21, the refitted card shipped ([results](VOICE.md#10-vox-ml-v4-and-its-card-mended)).
 - [ ] **`s88golden`:** the hashes belong to the machine type that made them. Listen, then `S88_UPDATE_GOLDEN=1 build/engine/s88golden` there.
 
 Engine tests that fail and need a decision by ear or a fix:

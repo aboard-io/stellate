@@ -21,7 +21,7 @@ It does three things:
 
 The shipped voice is not touched. git ignores everything in `build/`.
 
-**Not yet run on the real recordings.** The download addresses have not been tested. If one fails, get the five
+Run on 2026-12-21: the downloads worked and training took 48 minutes. The archives held `wav/` only. If a download fails, get the five
 archives by hand and unpack them so that `build/vox-corpus/cmu_us_bdl_arctic/lab` and its four neighbours exist. Then run
 the script again. Each speaker needs `lab/` and either `wav/` (16 kHz) or `orig/` (32 kHz). With `orig/` for all five the
 voice reaches 12 kHz, not 7.6.
@@ -51,7 +51,7 @@ Then mend the new card and score it. This prints how many of 76 sentences a reco
 PATH="$PWD/build/vox-venv/bin:$PATH" tools/vox2_train/refit/run.sh build/vox-ml-new.bin build/vox-ml-mended.bin
 ```
 
-To beat: 55 for the card shipped now, 67 for KLATT, 74 for SUNG. The mending was made for the first card's faults, so a
+To beat: 65 for the card shipped now, 67 for KLATT, 74 for SUNG. The mending was made for the first card's faults, so a
 well-trained card may be better without it. Keep whichever scores and sounds better.
 
 To hear it, copy it over the shipped one, open the Studio and press LAB on a voice track:
