@@ -6,6 +6,10 @@ let genre = {
     follow: "degree", verse: [1, 7, 6, 5], chorus: [1, 7, 6, 5], bridge: [4, 4, 5, 5],
   },
   form: {plan: "song", bars: 8},
+  dials: {
+    locked: none, layers: 25, dropouts: 20, stops: none, octaves: 20, claps: 15, accents: none,
+    touch: none, wear: 15,
+  },
   drums: {
     kick: [0, 6, 8, 14],
     hat: [0, 2, 4, 6, 8, 10, 11, 12, 14],

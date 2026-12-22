@@ -9,6 +9,9 @@ let genre = {
   },
   form: {plan: "strophic", energy: "rise", even: true},
   practice: "response",
+  dials: {
+    graces: 15, melisma: 10, slides: 25, claps: 5, rubato: 15, pauses: 20, hurries: 20,
+  },
   drums: {
     kick: [0, {at: 6, chance: 60}, {at: 10, chance: 50}],
     hat: [4, 12],

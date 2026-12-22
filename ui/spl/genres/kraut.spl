@@ -8,6 +8,10 @@ let genre = {
     bridge: [4, 7, 1, 1], held: true, lean: false,
   },
   form: {plan: "dance", bars: 16},
+  dials: {
+    runs: none, varies: 15, imitation: none, drone: 40, layers: 35, broken: none, fills: none,
+    swells: 20, contrast: none, echo: 25, dirt: 15,
+  },
   drums: {
     hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
     open_hat: [14],

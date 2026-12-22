@@ -3,6 +3,9 @@ let genre = {
   name: "BIG BEAT", from: "BREAKBEAT", year: 1997, place: "Essex", dated: "stellate",
   tempo: 128, key: "E",
   harmony: {voicing: "triads", follow: "semitone"},
+  dials: {
+    layers: 20, stops: 20, ghosts: none, fills: 35, kicks: none, chops: 30, dirt: 35,
+  },
   drums: {
     kick: [0, 8, 9],
     snare: [4, 12, 15],

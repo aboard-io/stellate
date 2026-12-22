@@ -10,6 +10,10 @@ let genre = {
   },
   form: {plan: "blues", bars: 12, even: false},
   practice: none,
+  dials: {
+    melisma: none, slides: 35, leaps: none, answers: 25, drone: 15, stomp: 0, rubato: 25,
+    pauses: none, hurries: 10,
+  },
   drums: {level: -4, reverb: 9},
   bass: {
     sound: "FINGER BASS", player: "BASS",

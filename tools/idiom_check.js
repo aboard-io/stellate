@@ -105,7 +105,7 @@ if (require.main === module) {
   for (const { name } of band.genres()) {
     const fams = familiesFor(name);
     if (!fams.length) continue;
-    let s; try { s = band.build(null, { genre: name, seed }); } catch (e) { misses.push([name, 'build', e.message]); continue; }
+    let s; try { s = band.build(null, { genre: name, seed, dials: { bends: 0 } }); } catch (e) { misses.push([name, 'build', e.message]); continue; }
     checked++;
     for (const { family, label, kept } of check(s, fams).tests) {
       const k = family + ': ' + label; byRule[k] = byRule[k] || { n: 0, miss: [] }; byRule[k].n++;

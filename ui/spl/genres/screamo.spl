@@ -7,6 +7,10 @@ let genre = {
     bridge: [1, 5, 6, 4],
   },
   form: {plan: "song", energy: [90, 95, 20, 15, 90, 30, 100]},
+  dials: {
+    tremolo: 20, stops: 25, chugs: none, clusters: 15, half_time: none, double_time: 15,
+    hurries: none, contrast: 60, dirt: 30,
+  },
   drums: {
     kick: [0, 2, 6, 8, 10, 14],
     snare: [4, 12],

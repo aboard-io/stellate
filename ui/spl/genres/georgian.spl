@@ -7,6 +7,9 @@ let genre = {
     settle: true, lean: true,
   },
   form: {plan: "arc", even: true},
+  dials: {
+    slides: 20, leaps: 15, drone: 25, clusters: 30, pauses: 10, swells: 25, touch: 65,
+  },
   drums: {plays: false, kit: "PERC", reverb: 23},
   bass: {
     sound: "BASS SINGERS", player: "BASS SINGERS",

@@ -3,6 +3,10 @@ let genre = {
   name: "SPACEOPERA", from: "GOLDEN AGE", year: 1979, tempo: 116, scale: "major",
   tune_scale: "major",
   harmony: {verse: [1, 4, 5, 1, 6, 4, 5, 1], chorus: [1, 4, 5, 1, 6, 4, 5, 1]},
+  dials: {
+    trills: 15, imitation: none, fills: 20, rubato: none, slows: none, swells: 35, accents: 30,
+    contrast: 35,
+  },
   drums: {
     snare: [4, 12],
     level: -2, reverb: 26,

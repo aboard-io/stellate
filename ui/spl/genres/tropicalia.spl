@@ -8,6 +8,7 @@ let genre = {
     lean: true, split: true,
   },
   form: {plan: "arc"},
+  dials: {varies: 20, stops: 15, broken: 20, cross: 15, echo: 20, dirt: 12},
   drums: {
     kick: [0, 6, 10],
     snare: [4, 12],

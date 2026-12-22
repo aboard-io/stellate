@@ -6,6 +6,7 @@ let genre = {
   feel: {swing: 56, on: 8, loose: false},
   key: "C", scale: "dorian", tune_scale: "dorian",
   harmony: {verse: [1, 1, 7, 7], chorus: [1, 4, 1, 5], bridge: [1, 7, 4, 1]},
+  dials: {trills: 10, graces: 30, rolls: 45, varies: none, unison: 45, drone: 15},
   drums: {
     kick: [{at: 0, hard: true}, {at: 6, chance: 60}, 8, {at: 14, chance: 50}],
     tom: [],

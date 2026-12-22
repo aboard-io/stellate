@@ -5,6 +5,10 @@ let genre = {
     follow: "degree", verse: [1, 1, 4, 4, 5, 5, 1, 1], chorus: [1, 1, 4, 4, 5, 5, 1, 1],
     bridge: [4, 4, 5, 5], held: true, lean: true,
   },
+  dials: {
+    trills: none, room: 15, thirds: none, walking: none, broken: none, pocket: 57, swells: 15,
+    dirt: 12,
+  },
   drums: {
     kick: [0, 6, 8],
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 14, 15],

@@ -3,6 +3,10 @@ let genre = {
   name: "GREBO", from: "PUNK", year: 1990, place: "Stourbridge", tempo: 148, scale: "minor",
   tune_scale: "minor",
   harmony: {verse: [1, 4, 1, 5], chorus: [1, 4, 1, 5]},
+  dials: {
+    answers: 15, stops: 15, chugs: none, claps: 10, kicks: 15, half_time: none, chops: 10,
+    hurries: none, touch: none, dirt: 35,
+  },
   drums: {
     kick: [0, 3, 6, 8, 11, 14],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],

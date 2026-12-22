@@ -5,6 +5,10 @@ let genre = {
   harmony: {
     follow: "semitone", verse: [1, 4, 1, 5], chorus: [1, 4, 1, 5], bridge: [4, 4, 5, 5],
   },
+  dials: {
+    locked: none, dropouts: 15, stops: none, chugs: 25, half_time: 10, accents: none,
+    contrast: 45, wear: 20,
+  },
   drums: {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14],
     rim: [],

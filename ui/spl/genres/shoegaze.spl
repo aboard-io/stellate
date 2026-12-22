@@ -6,6 +6,10 @@ let genre = {
     voicing: "sevenths", follow: "degree", verse: [1, 4, 6, 5], chorus: [1, 4, 6, 5],
     bridge: [4, 4, 5, 5], held: true,
   },
+  dials: {
+    slides: none, bends: 25, tremolo: 15, drone: none, strum: 35, contrast: 30, space: 70,
+    echo: none, dirt: 40, wear: none,
+  },
   drums: {
     kick: [0, 6, 8],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],

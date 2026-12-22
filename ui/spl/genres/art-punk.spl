@@ -3,6 +3,10 @@ let genre = {
   name: "ART PUNK", from: "PUNK", year: 1977, place: "Bowery", tempo: 146, scale: "dorian",
   tune_scale: "dorian",
   harmony: {verse: [1, 7, 1, 7, 1, 7, 4, 4], chorus: [1, 7, 1, 7, 1, 7, 4, 4]},
+  dials: {
+    room: 10, stops: 25, chugs: none, clusters: 15, half_time: none, hurries: none,
+    contrast: 30, touch: 38, dirt: 20,
+  },
   drums: {
     kick: [0, 8],
     kit: "STANDARD", level: 0, reverb: 2,

@@ -8,6 +8,10 @@ let genre = {
     lean: false, split: false,
   },
   form: {plan: "song"},
+  dials: {
+    trills: 15, bends: 10, tremolo: none, stops: 25, walking: 10, chugs: none, clusters: none,
+    swells: 25, accents: 30,
+  },
   drums: {
     kick: [0, 8],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],

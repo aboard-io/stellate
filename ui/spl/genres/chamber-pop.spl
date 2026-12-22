@@ -2,6 +2,9 @@
 let genre = {
   name: "CHAMBER POP", from: "BAROQUE POP", year: 1994, place: "Boston",
   harmony: {verse: [1, 1, 4, 4, 6, 6, 3, 3], chorus: [1, 1, 4, 4, 6, 6, 3, 3]},
+  dials: {
+    trills: 5, turns: none, imitation: 10, layers: 20, slows: 10, swells: 25, touch: none,
+  },
   drums: {
     kick: [0, 8],
     level: 3, reverb: 15,

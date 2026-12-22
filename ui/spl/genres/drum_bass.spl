@@ -7,6 +7,10 @@ let genre = {
     voicing: "ninths", verse: [[1, 1, 1, 1], [1, 1, 6, 6]], bridge: [1, 1, 6, 5],
   },
   form: {plan: "edm"},
+  dials: {
+    ghosts: 35, fills: none, kicks: none, half_time: 10, chops: 25, space: 60, echo: 20,
+    dirt: none,
+  },
   drums: {
     kick: [0, {at: 2, chance: 20}, 10, {at: 11, chance: 30}],
     snare: [{at: 4, hard: true}, {at: 7, chance: 45}, {at: 9, chance: 35}, {at: 12, hard: true}, {at: 15, chance: 35}],

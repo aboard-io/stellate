@@ -6,6 +6,10 @@ let genre = {
   harmony: {
     verse: [[1, 2, 3, 2, 6, 5, 1, 1], [1, 4, 3, 2, 1, 5, 1, 1]], chorus: [4, 3, 2, 1],
   },
+  dials: {
+    graces: none, thirds: 40, lilt: 5, rubato: none, slows: 20, swells: 15, accents: none,
+    touch: 62,
+  },
   drums: {reverb: 22},
   bass: {line: [[0, 1, 8], [8, 1, 4]], reverb: 39},
   chords: {

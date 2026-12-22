@@ -8,6 +8,10 @@ let genre = {
     chorus: [[1, 1, 4, 4], [1, 1, 1, 1]], bridge: [1, 6, 4, 5],
   },
   form: {plan: "rap"},
+  dials: {
+    answers: none, dropouts: 25, ghosts: 20, claps: none, cross: none, chops: 25, lilt: 10,
+    pocket: 62, wear: 35,
+  },
   drums: {
     kick: [0, {at: 2, chance: 20}, {at: 3, chance: 25}, {at: 6, chance: 45}, {at: 7, chance: 35}, 10, {at: 11, chance: 25}, {at: 15, chance: 15}],
     snare: [{at: 4, hard: true}, {at: 12, hard: true}],

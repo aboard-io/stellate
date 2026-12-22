@@ -33,7 +33,7 @@ const ok = what => { ++n; console.log('ok   ' + what); };
 // ---- 2. sections that play different parts differ in chords and tune
 {
   const base = clone(B.stellateGenre('HOUSE'));
-  const g = Object.assign(base, { name: 'PARTS TEST', own: 1, flags: [], hold: 0, chord: 'PLAIN', follow: 'DEG', lift: 0 });
+  const g = Object.assign(base, { name: 'PARTS TEST', own: 1, dials: {}, flags: [], hold: 0, chord: 'PLAIN', follow: 'DEG', lift: 0 });
   g.progs = [{ name: 'VERSE', chords: [{ deg: 0 }, { deg: 0 }, { deg: 0 }, { deg: 0 }] }, { name: 'CHORUS', chords: [{ deg: 0 }] }, { name: 'BRIDGE', chords: [{ deg: 0 }] },
     { name: 'TURN', chords: [{ deg: 3, q: '7' }, { deg: 4 }, { deg: 5, beats: 8 }] }];
   g.tunes = [[{ name: 'A', text: '1...1...1...1...' }], [{ name: 'A', text: '..3...3...3...3.' }],

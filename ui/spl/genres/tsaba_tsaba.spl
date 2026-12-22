@@ -8,6 +8,10 @@ let genre = {
     settle: true, split: true,
   },
   form: {plan: "head", even: false},
+  dials: {
+    graces: none, bends: 15, varies: none, hands: none, answers: 25, walking: 15, comping: none,
+    claps: 10, cross: 15,
+  },
   drums: {
     kick: [0, 6, 8],
     rim: [7],

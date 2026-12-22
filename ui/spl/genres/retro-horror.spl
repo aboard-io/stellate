@@ -2,6 +2,10 @@
 let genre = {
   name: "RETRO HORROR", from: "HORROR SYNTH", year: 2016, place: "Austin", tempo: 110,
   harmony: {bridge: [6, 4, 3, 7]},
+  dials: {
+    tremolo: 10, drone: 10, stops: none, octaves: 30, broken: 30, clusters: 15, space: 60,
+    dirt: none,
+  },
   drums: {
     kick: [0, 8],
     hat: [6, 14],

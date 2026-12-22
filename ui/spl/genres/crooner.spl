@@ -2,6 +2,10 @@
 let genre = {
   name: "CROONER", from: "TIN PAN", year: 1931, place: "Los Angeles", tempo: 88,
   harmony: {verse: [1, 6, 2, 5, 1, 6, 2, 5], chorus: [1, 6, 2, 5, 1, 6, 2, 5]},
+  dials: {
+    graces: none, slides: 20, stops: none, walking: 10, broken: none, rich: 35, lilt: none,
+    pocket: 68, slows: 25, swells: 25,
+  },
   drums: {
     kick: [0, 8],
     hat: [0, 4, 8, 12],

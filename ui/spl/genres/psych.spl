@@ -7,6 +7,10 @@ let genre = {
     bridge: [4, 4, 5, 5],
   },
   form: {plan: "arc"},
+  dials: {
+    trills: 20, slides: 35, bends: 15, unison: 15, drone: 35, contrast: none, echo: 30,
+    dirt: none, wear: none,
+  },
   drums: {
     kick: [0, 8, 10],
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 14],

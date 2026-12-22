@@ -3,6 +3,10 @@ let genre = {
   name: "STRING QT", from: "CLASSICAL", tags: ["STRING QUARTET"], year: 1782, tempo: 118,
   harmony: {verse: [1, 1, 5, 5, 6, 2, 5, 1], chorus: [1, 1, 5, 5, 6, 2, 5, 1]},
   form: {plan: "arc"},
+  dials: {
+    trills: 15, turns: 15, hands: 20, imitation: 25, broken: none, rubato: 10, slows: none,
+    swells: 25, echoes: none, contrast: 30, touch: none,
+  },
   drums: {reverb: 15},
   bass: {
     sound: "CELLO",

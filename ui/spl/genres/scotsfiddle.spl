@@ -10,6 +10,10 @@ let genre = {
     bridge: [1, 5, 5, 1], held: false, settle: true, lean: true,
   },
   form: {even: false},
+  dials: {
+    trills: 20, graces: 30, rolls: 20, slides: 10, varies: none, unison: none, drone: none,
+    lilt: 20, accents: 25,
+  },
   drums: {
     kick: [],
     tom: [],

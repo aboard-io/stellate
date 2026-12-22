@@ -8,6 +8,7 @@ let genre = {
     bridge: [1, 1, 1, 1], held: true,
   },
   form: {plan: "arc"},
+  dials: {unison: 40, drone: 15, pauses: 15, slows: 15, echoes: 0, touch: 60},
   drums: {
     rim: [0],
     kit: "PERC", level: 13, echo: 60, reverb: 58,

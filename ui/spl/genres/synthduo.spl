@@ -3,6 +3,10 @@ let genre = {
   name: "SYNTHDUO", from: "SYNTHPOP", year: 1985, place: "London", tempo: 122, scale: "major",
   tune_scale: "major",
   harmony: {voicing: "sevenths", verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5]},
+  dials: {
+    melisma: 10, room: none, layers: none, dropouts: 10, octaves: 25, broken: 25, touch: none,
+    space: 58,
+  },
   drums: {
     snare: [],
     clap: [4, 12],

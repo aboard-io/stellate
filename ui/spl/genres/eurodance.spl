@@ -3,6 +3,10 @@ let genre = {
   name: "EURODANCE", from: "HI-NRG", group: "CLUB POP", year: 1993, place: "Milan", tempo: 136,
   key: "A",
   harmony: {verse: [1, 6, 3, 7], chorus: [1, 6, 3, 7], bridge: [6, 4, 1, 5]},
+  dials: {
+    layers: 20, dropouts: 15, octaves: 40, pushes: 20, claps: 20, cross: none, hurries: none,
+    bright: none,
+  },
   drums: {
     snare: [],
     clap: [4, 12],

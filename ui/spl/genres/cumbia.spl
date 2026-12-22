@@ -9,6 +9,7 @@ let genre = {
     bridge: [4, 4, 5, 5],
   },
   form: {even: true},
+  dials: {trills: 10, answers: 20, skank: 20, busy: 57, cross: 15, lilt: 10},
   drums: {
     kick: [0, 8],
     hat: [{at: 0, hard: true}, 2, 3, {at: 4, hard: true}, 6, 7, {at: 8, hard: true}, 10, 11, {at: 12, hard: true}, 14, 15],

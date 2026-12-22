@@ -9,6 +9,10 @@ let genre = {
     bridge: [4, 6, 7, 1], held: true,
   },
   practice: none,
+  dials: {
+    varies: none, thirds: none, answers: 20, broken: none, fills: 25, claps: 20, cross: 25,
+    kicks: 15, double_time: none, hurries: none,
+  },
   drums: {
     snare: [8],
     clap: [4, 12],

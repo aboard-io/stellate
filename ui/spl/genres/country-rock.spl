@@ -3,6 +3,10 @@ let genre = {
   name: "COUNTRY ROCK", from: "FOLK ROCK", year: 1968, place: "Nashville", tempo: 116,
   scale: "major", tune_scale: "major",
   harmony: {verse: [1, 1, 4, 1, 6, 2, 5, 1], chorus: [1, 1, 4, 1, 6, 2, 5, 1]},
+  dials: {
+    trills: 5, slides: 20, thirds: 25, walking: 10, broken: 20, pushes: none, fills: none,
+    swells: none,
+  },
   drums: {
     kick: [0, 8, 14],
     rim: [6, 14],

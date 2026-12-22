@@ -7,6 +7,7 @@ let genre = {
     voicing: "triads", verse: [1, 6, 3, 7], chorus: [6, 4, 1, 5], held: true, lean: false,
     split: false,
   },
+  dials: {varies: none, room: 10, broken: 30, claps: 15, cross: none, touch: 45},
   drums: {
     hat: [0, 2, 4, 6, 8, 9, 10, 12, 13, 14],
     level: 4, dark: 0, reverb: 25, effect: {type: "warm", amount: 40, mix: 80},

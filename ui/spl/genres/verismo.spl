@@ -5,6 +5,10 @@ let genre = {
   harmony: {verse: [1, 6, 4, 5, 1, 3, 5, 1], chorus: [1, 6, 4, 5, 1, 3, 5, 1]},
   form: {energy: "rise"},
   practice: "flexible",
+  dials: {
+    trills: none, turns: none, runs: none, tremolo: 15, unison: 20, broken: none, rubato: 45,
+    swells: 45, contrast: 45,
+  },
   bass: {
     line: [[0, 1, 1], [1, 5, 1], [2, 4, 1], [3, 3, 1], [10, 6, 1], [12, 3, 2]],
     reverb: 26,

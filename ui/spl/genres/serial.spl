@@ -5,6 +5,7 @@ let genre = {
   tempo: 96, scale: "minor", tune_scale: "minor",
   harmony: {voicing: "jazz", verse: [1, 6, 4, 5], bridge: [4, 4, 5, 5], lean: true},
   form: {plan: "arc", even: true},
+  dials: {leaps: 50, room: 20, clusters: 25, pauses: 10, contrast: 40, touch: 35},
   drums: {plays: false, kit: "PERC", reverb: 15},
   bass: {
     sound: "CONCERT GRAND", player: "CONCERT GRAND",

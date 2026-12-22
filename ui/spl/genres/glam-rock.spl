@@ -7,6 +7,10 @@ let genre = {
     follow: "semitone", verse: [1, 1, 4, 1, 1, 1, 5, 4], chorus: [1, 1, 4, 1, 1, 1, 5, 4],
     bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
   },
+  dials: {
+    bends: none, answers: 15, stops: none, chugs: 15, fills: 15, claps: 35, stomp: 35,
+    contrast: none,
+  },
   drums: {
     kick: [0, 8],
     clap: [4, 12],

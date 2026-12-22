@@ -5,6 +5,10 @@ let genre = {
   harmony: {
     voicing: "sevenths", verse: [1, 6, 4, 5, 3, 6, 2, 5], chorus: [1, 6, 4, 5, 3, 6, 2, 5],
   },
+  dials: {
+    trills: none, slides: 15, tremolo: none, imitation: none, broken: 25, rubato: 45, slows: 30,
+    swells: 50, accents: none, touch: 68,
+  },
   drums: {kit: "PERC", reverb: 13},
   bass: {line: [[0, 1, 1], [9, 1, 1]], level: 16, reverb: 22},
   chords: {

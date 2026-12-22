@@ -8,6 +8,10 @@ let genre = {
     held: false,
   },
   form: {plan: "rap", bars: 8, even: true},
+  dials: {
+    slides: 25, room: none, dropouts: 25, stops: 15, ghosts: none, kicks: 20, half_time: 15,
+    chops: none, lilt: none, dirt: 20,
+  },
   drums: {
     kick: [0, 10],
     snare: [7],

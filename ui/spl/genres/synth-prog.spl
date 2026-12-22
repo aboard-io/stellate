@@ -3,6 +3,10 @@ let genre = {
   name: "SYNTH PROG", from: "NEWWAVE PROG", year: 1984, tempo: 124, scale: "lydian",
   tune_scale: "lydian",
   harmony: {verse: [1, 1, 2, 2, 6, 6, 5, 5], chorus: [1, 1, 2, 2, 6, 6, 5, 5]},
+  dials: {
+    runs: 15, layers: 25, stops: none, octaves: 20, broken: 40, ghosts: none, cross: none,
+    swells: 15, contrast: 25, touch: none,
+  },
   drums: {
     kick: [0, 8, 14],
     hat: [0, 2, 4, 8, 12, 13],

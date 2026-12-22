@@ -4,6 +4,10 @@ let genre = {
   feel: {loose: true},
   harmony: {held: true, settle: false, lean: false},
   form: {plan: "song", even: false},
+  dials: {
+    trills: 20, graces: 30, runs: 45, slides: 20, varies: 25, drone: 20, rubato: none,
+    swells: none,
+  },
   drums: {
     kick: [0, 3, 4, 7, 11, 15],
     hat: [4, 12],

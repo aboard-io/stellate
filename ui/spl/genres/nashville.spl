@@ -3,6 +3,10 @@ let genre = {
   name: "NASHVILLE", from: "COUNTRY", year: 1957, tempo: 89,
   feel: {swing: 71},
   harmony: {verse: [1, 4, 1, 2, 5, 1, 4, 5], chorus: [1, 4, 1, 2, 5, 1, 4, 5]},
+  dials: {
+    graces: none, slides: 15, walking: none, broken: 20, strum: none, slows: 15, swells: 25,
+    space: 60,
+  },
   drums: {
     kick: [0, 3, 8, 11],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],

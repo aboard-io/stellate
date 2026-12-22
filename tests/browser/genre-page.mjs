@@ -53,6 +53,12 @@ try {
   await k('mixSAMBA').fill('80'); assert.deepEqual(await whole('blend'), { SAMBA: 80 }); await k('drop').click(); await k('drop').click(); await page.waitForFunction(() => location.hash === '#/open/genre/house');
   ok('a genre between two, more of the second, and deleted');
 
+  await now("location.hash='#/open/genre/minuet'"); await page.waitForFunction(() => window.S88GenrePage.now?.whole?.name === 'MINUET' && window.S88GenrePage.now.song); const steps = () => now(() => { const p = window.S88GenrePage.now, t = p.song.tracks[p.song.band.members[3]]; return t.patterns.flatMap(x => x.notes).length; }), few = await steps();
+  await k('dial-trills').fill('100'); assert.equal(await whole('dials.trills'), 100); assert.match(await src(), /trills: 100/); assert.match(await page.locator('.gp-about').innerText(), /shake/); await page.waitForFunction(n => { const p = window.S88GenrePage.now; return p.song.tracks[p.song.band.members[3]].patterns.flatMap(x => x.notes).length > n; }, few);
+  await k('dial+').selectOption('pauses'); await rest(); assert.equal(await whole('dials.pauses'), 0); assert.equal(await now(() => document.activeElement.dataset.k), 'dial-pauses'); await k('dial-pauses').press('ArrowRight'); assert.equal(await whole('dials.pauses'), 1);
+  await k('dialx-hands').click(); assert.equal(await whole('dials.hands'), undefined); await k('back').click(); await rest(); assert.equal(await whole('dials.hands'), 25);
+  ok('the dials: turned, told, heard, added and taken out');
+
   await page.setViewportSize({ width: 390, height: 844 }); await rest(); assert.ok(await page.locator('.gp').evaluate(g => g.scrollWidth <= g.clientWidth), 'it fits 390 px');
   for (const m of ['TAQSIM', 'WALTZ', 'JIG', 'KRITI']) { await now(`location.hash='#/open/genre/${m.toLowerCase()}'`); await page.waitForFunction(m => window.S88GenrePage.now?.whole?.name === m && window.S88GenrePage.now.song, m); assert.deepEqual(await now(() => window.S88GenrePage.now.errors), []); }
   ok('390 px, and other meters');
@@ -67,7 +73,7 @@ try {
 
   const at = await now(() => window.S88GenreBook.at); assert.equal(at, 'bossa'); await now("location.hash='#/row/repl'"); await page.locator('#wb-repl-inp').first().waitFor(); const say = async (t, want) => { const q = page.locator('#wb-repl-inp').first(); await q.fill(t); await q.press('Escape'); await q.press('Enter'); await page.getByText(want).first().waitFor({ timeout: 20000 }); };
   await say('genre house', /HOUSE from DISCO/); await say('genre tempo [119, 127]', /HOUSE tempo: \[119, 127\]/); assert.deepEqual(await now(() => window.S88GenreBook.of('HOUSE').tempo), [119, 127]);
-  await say('genre tempo 9', /tempo needs a number/); await say('genre differs', /style mix: "HOUSE"/); await say('genre drums.kick', /drums kick: \[0, 4, 8, 12\]/); await say('genre hear', /A song of HOUSE/); assert.equal(await now(() => window.S88.song.band.form[0].genre), 'HOUSE'); await say('genre back', /HOUSE from DISCO/);
+  await say('genre dials.claps 60', /HOUSE dials claps: 60/); await say('genre dials.clap 60', /No genre or field called dials.clap.*Try dials.claps/); await say('genre tempo 9', /tempo needs a number/); await say('genre differs', /style mix: "HOUSE"/); await say('genre drums.kick', /drums kick: \[0, 4, 8, 12\]/); await say('genre hear', /A song of HOUSE/); assert.equal(await now(() => window.S88.song.band.form[0].genre), 'HOUSE'); await say('genre back', /HOUSE from DISCO/);
   ok('the REPL: pick, change, a mistake, what differs, hear, and back');
   assert.deepEqual(thrown, []);
 } finally { await browser.close(); }

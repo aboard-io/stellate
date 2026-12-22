@@ -5,6 +5,7 @@ let genre = {
   key: "D", scale: "mixolydian", tune_scale: "blues",
   harmony: {voicing: "sevenths", verse: [1, 1, 4, 5], chorus: [1, 1, 4, 5]},
   form: {plan: "dance", even: true},
+  dials: {room: 15, answers: 15, dropouts: 30, skank: 30, chops: 10, echo: 45},
   drums: {
     kick: [0, 6, 8, 14],
     snare: [4, 12],

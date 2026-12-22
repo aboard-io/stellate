@@ -8,6 +8,10 @@ let genre = {
     held: true, settle: false, lean: false, split: false,
   },
   form: {plan: "arc"},
+  dials: {
+    varies: none, room: 30, drone: none, fours: none, walking: none, comping: none, rich: 35,
+    rubato: 15, swells: 25, touch: 60, space: 68,
+  },
   drums: {
     kick: [0],
     hat: [0, 6, 12],

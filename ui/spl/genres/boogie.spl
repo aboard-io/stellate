@@ -2,6 +2,10 @@
 let genre = {
   name: "BOOGIE", from: "DISCO", year: 1981, tempo: 114, scale: "minor", tune_scale: "minor",
   harmony: {verse: [1, 1, 6, 6, 7, 7, 1, 1], chorus: [1, 1, 6, 6, 7, 7, 1, 1]},
+  dials: {
+    slides: 15, layers: none, stops: 10, octaves: 20, strum: none, rich: 35, pushes: none,
+    fills: none, pocket: 57, swells: none,
+  },
   drums: {
     kick: [0, 7, 10],
     snare: [4, 12],

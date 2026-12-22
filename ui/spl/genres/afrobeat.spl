@@ -8,6 +8,10 @@ let genre = {
   harmony: {chorus: [[1, 1, 1, 1], [1, 1, 4, 4]], bridge: [1, 1, 1, 1]},
   form: {plan: "arc", bars: 16},
   practice: "interlock",
+  dials: {
+    bends: none, varies: 15, answers: 0, locked: none, layers: 40, stops: 10, pushes: none,
+    busy: 60, ghosts: 35, cross: 30, accents: none,
+  },
   drums: {
     kick: [0, {at: 3, chance: 25}, 6, 10, {at: 13, chance: 30}],
     snare: [{at: 4, chance: 60}, {at: 7, chance: 45}, {at: 12, hard: true}, {at: 15, chance: 35}],

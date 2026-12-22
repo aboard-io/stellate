@@ -5,6 +5,10 @@ let genre = {
   feel: {swing: 64},
   scale: "major", tune_scale: "penta major",
   harmony: {chorus: [1, 6, 4, 5], bridge: [4, 1, 2, 5]},
+  dials: {
+    trills: 15, varies: none, room: none, answers: 15, unison: 25, drone: 10, fours: none,
+    walking: none, comping: none, rich: none, ghosts: 25, lilt: 15, echo: 10,
+  },
   drums: {
     kick: [0, 6, 10],
     snare: [4, 12],

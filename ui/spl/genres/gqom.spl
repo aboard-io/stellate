@@ -7,6 +7,10 @@ let genre = {
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 2, 1, 2],
   },
+  dials: {
+    room: 20, answers: none, layers: 40, dropouts: 30, cross: 25, kicks: 25, half_time: none,
+    pocket: none, space: 55, dirt: 10,
+  },
   drums: {
     kick: [0, {at: 3, chance: 45}, 6, {at: 10, chance: 60}, {at: 13, chance: 40}],
     clap: [{at: 4, chance: 30}, {at: 11, chance: 45}],

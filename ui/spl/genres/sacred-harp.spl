@@ -4,6 +4,10 @@ let genre = {
   scale: "minor", tune_scale: "minor",
   harmony: {verse: [1, 1, 5, 1, 4, 1, 5, 1], chorus: [1, 1, 5, 1, 4, 1, 5, 1]},
   form: {plan: "song"},
+  dials: {
+    slides: 15, thirds: none, imitation: 20, unison: 15, broken: none, stomp: 0, pauses: none,
+    hurries: 5, slows: none, swells: none, accents: 40, touch: 48,
+  },
   bass: {
     line: [[0, 1, 1], [1, 5, 1], [5, 1, 1], [7, 1, 2], [9, 5, 1], [10, 2, 1], [12, 4, 1], [14, 5, 1], [15, 4, 1]],
     level: -13, reverb: 32,

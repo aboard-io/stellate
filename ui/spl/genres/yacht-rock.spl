@@ -4,6 +4,10 @@ let genre = {
   harmony: {
     voicing: "sevenths", verse: [2, 5, 1, 1], chorus: [1, 6, 2, 5, 3, 6, 2, 5],
   },
+  dials: {
+    bends: 10, broken: none, strum: none, rich: 50, pushes: 25, ghosts: 25, pocket: 56,
+    swells: none,
+  },
   drums: {
     kick: [0, 7, 9],
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],

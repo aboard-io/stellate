@@ -1671,7 +1671,7 @@ function writeMember(song, K, form, t, bars, which, namePre, opt = {}) {
       if (x.g) n.g = 1; if (x.a) n.a = 1;
       notes.push(n);
     });
-    notes.sort((a, b) => a.s - b.s || a.n - b.n);
+    notes.sort((a, b) => a.s - b.s || (a.o || 0) - (b.o || 0) || a.n - b.n);
     const key = keyOf(notes, len, sub ? [sub] : null) + (alias ? '|named:' + alias : whole ? '|own' + si : '');
     let pi = known.get(key);
     if (pi == null) {
@@ -2210,6 +2210,8 @@ B.smartProfile = g => {
   return out;
 };
 // what a scene is called (ui/os/doc/names.js: loaded after this file on the screen, beside it in node)
+/** the genres' dials (genre-dials.js) */
+const dials88 = () => (typeof window !== 'undefined' && window.S88GenreDials) || require('./genre-dials.js');
 const names88 = () => (typeof window !== 'undefined' && window.S88Names) || require('./os/doc/names.js');
 // the engine's inserts (model.js M.INSERT_TYPES): COMPRESSOR and TRANSIENT when the mix engineer's land
 const insertNames = () => { const M = (typeof window !== 'undefined' && window.S88) || (typeof global !== 'undefined' && global.window && global.window.S88) || null; return M && M.INSERT_TYPES ? M.INSERT_TYPES.map(x => x.name) : []; };
@@ -3071,15 +3073,17 @@ function chantCompose(K, gx, seed) {
     // legato: on a MONO track a note that overlaps the next sings straight on into it (the next syllable, or the
     // melisma's vowel again) without a new attack; a line breathes only at its pauses and its end
     notes.forEach((x, i) => { if (i + 1 < notes.length && !x.pause) x.l += 1; delete x.pause; });
-    const nb = Math.max(1, Math.ceil(st / BN));
+    // a section fills whole blocks of the transport (four bars in 6/8): its last note is held to the end of them
+    const own = Math.max(1, Math.ceil(st / BN)), block = B.pulse(K.meter).block, nb = Math.ceil(own / block) * block;
+    if (nb > own && notes.length) { const x = notes[notes.length - 1]; x.l = own * BN - x.s + 1; for (let k = own; k < nb; ++k) notes.push({ s: k * BN, n: x.n, l: BN + (k + 1 < nb ? 1 : 0), v: x.v - 6, tok: x.tok.slice(-1) }); }
     cnt[role] = (cnt[role] || 0) + 1;
     secs.push({ role, bars: nb, start: bar, nth: cnt[role] - 1, gx, cyc: 0, level: role === 'AMEN' ? 90 : who === 2 ? 75 : 60, fill: false, stop: null,
       label: role + (role === 'PSALM' || role === 'ANTIPHON' ? ' ' + cnt[role] : '') });
     /** @param {number} m @param {{ s: number, n: number, l: number, v: number, tok: string }[]} ns */
-    const lay = (m, ns) => ns.forEach(x => { const b = bar + Math.floor(x.s / BN); (bars[m][b] = bars[m][b] || []).push({ s: x.s % BN, n: x.n, l: x.l, v: clamp(x.v, 1, 126) }); toks[m].push(x.tok); });
+    const lay = (m, ns) => ns.forEach(x => { const b = bar + Math.floor(x.s / BN); (bars[m][b] = bars[m][b] || []).push({ s: x.s % BN, n: x.n, l: x.l, v: clamp(x.v, 1, 126), tok: x.tok }); toks[m].push(x.tok); });
     const sing = role === 'AMEN' ? [2, 3] : [who];
     sing.forEach(m => lay(m, notes.map(x => Object.assign({}, x, { v: x.v - (m === 3 && sing.length > 1 ? 8 : 0) }))));
-    if (florid) lay(1, chant.map((x, i) => ({ s: i * BN, n: pitch(x.d), l: BN, v: 74, tok: x.tok })));
+    if (florid) lay(1, chant.map((x, i) => ({ s: i * BN, n: pitch(x.d), l: BN, v: 74, tok: x.tok })).concat(Array.from({ length: Math.max(0, nb - chant.length) }, (_, i) => ({ s: (chant.length + i) * BN, n: pitch(chant[chant.length - 1].d), l: BN, v: 70, tok: chant[chant.length - 1].tok.slice(-1) }))));
     else if (kind === 'organum' && W?.way !== 'organum' && role !== 'INTONATION') {   // the vox organalis: a fourth below, then it stops on a note while the chant comes down to it
       let last = /** @type {number | null} */ (null); const inMode = /** @param {number} p */ p => m7.includes(mod(p - K.key, 12));
       lay(1, notes.map((x, i) => {
@@ -3429,6 +3433,14 @@ B.build = (song, o) => {
   if (ch) for (let m = 0; m < 4; ++m) if (!want.includes(m)) res.bars[m] = [];
   if (!ch) crashOnPad(res.bars[0], g);
   const lift = ch ? null : liftOf(gx, form, seed);
+  // the genre's dials (genre-dials.js): how these players play what they wrote, before the key change and the patterns
+  const dials = Object.assign({}, g.dials, o.dials), turning = dials88();
+  /** @param {BandNote[][][]} bars @param {(m: number) => number[]} range */
+  const dialled = (bars, range) => ({ bars, H, secs: form.secs, total: form.total, key: K.key, BN: K.BN, BT: K.BT, six: ['68', '98', '38'].includes(g.meter), scale: ch ? gx.mode : gx.subj, seed, range, sung: !!ch, always: g.always, never: g.never });
+  /** a player's range, and no lead above C6 but the high ones, the key change to come counted @param {BandGenre} g @returns {(m: number) => number[]} */
+  const reach = g => m => { const [lo, hi] = B.castRange(g, m); return [lo, m === 3 && !B.HIGH.has(B.soundFor(g, m)) ? Math.min(hi, 84 - Math.max(0, lift?.by || 0)) : hi]; };
+  turning.play(dialled(res.bars, reach(g)), dials);
+  if (ch) ch.lyrics = res.bars.map(rows => rows.flat().map(x => x.tok).filter(Boolean).join(' '));
   if (lift) applyLift(res.bars, lift, [1, 2, 3], m => B.castRange(g, m));
   if (!ch) castPlaying(res.bars, form, H, K);
   const out = B.initSong(0);
@@ -3471,6 +3483,7 @@ B.build = (song, o) => {
     if (!m) { own.forceKit = true; own.flags.delete('NOKIT'); }
     const score = { ...form, secs: form.secs.map(s => ({ ...s, gx: own, vars: [0, 0, 0, 0], vb: undefined, tx: undefined })) };
     const music = composer(K, score, H, sd)([m], res.bars);
+    turning.play(dialled([0, 1, 2, 3].map(i => i === m ? music.bars[m] : []), reach(pg)), dials, ['TIME', 'LOUDNESS']);
     if (lift && m) applyLift(music.bars, lift, [m], () => B.castRange(pg, m));
     const cued = units.secs.some(s => s.parts?.[player.name] != null);
     const t = newTrack(out, { name: player.name }), tr = out.tracks[t];
@@ -3540,6 +3553,9 @@ B.build = (song, o) => {
   fxPackSong(out, g);  // (the effects pack, section 37)
   B.moveSlots(out, B.BAND_SLOTS); // (after the style's space: the reverb to C, the chain A B C)
   B.chainFx(out);     // (it feeds the echo, nothing else)
+  const curve = turning.time(dialled(res.bars, reach(g)), dials, out.bpm, B.pulse(g.meter).transport);
+  if (curve) out.tempo = curve;
+  turning.sound(out, dials, { members });
   B.fitBudget(out);
   if (typeof B.smartMix === 'function') B.smartMix(out); // (SMART MIX, when the engine has it: the levels refined by measure)
   return out;

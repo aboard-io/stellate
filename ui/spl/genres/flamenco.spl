@@ -11,6 +11,9 @@ let genre = {
   },
   form: {even: true},
   practice: "flexible",
+  dials: {
+    trills: 15, melisma: 35, runs: 20, stops: 25, strum: 50, claps: 40, rubato: 15, accents: 30,
+  },
   drums: {
     clap: [0, 3, 6, 8, 10],
     rim: [0, 6],

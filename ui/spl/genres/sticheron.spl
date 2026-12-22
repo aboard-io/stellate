@@ -8,6 +8,9 @@ let genre = {
   },
   form: {plan: "arc", even: true},
   practice: "drone",
+  dials: {
+    trills: 15, graces: 20, slides: 15, drone: 0, rubato: 20, pauses: 20, swells: 15,
+  },
   drums: {plays: false, kit: "PERC"},
   bass: {
     sound: "CHANT DRONE", player: "BASSES",

@@ -7,6 +7,7 @@ let genre = {
     bridge: [4, 4, 5, 5], lean: true,
   },
   form: {even: true},
+  dials: {answers: 25, claps: 0, pauses: 15, hurries: 10, slows: 20, accents: 20},
   drums: {plays: false, kit: "PERC", reverb: 13},
   bass: {
     sound: "UPRIGHT BASS", player: "UPRIGHT",

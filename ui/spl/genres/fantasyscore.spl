@@ -3,6 +3,10 @@ let genre = {
   name: "FANTASYSCORE", from: "SPACEOPERA", year: 2001, place: "Wellington", tempo: 92,
   scale: "dorian", tune_scale: "dorian",
   harmony: {verse: [1, 7, 4, 1, 1, 7, 5, 1], chorus: [1, 7, 4, 1, 1, 7, 5, 1]},
+  dials: {
+    trills: 20, rolls: 15, runs: none, drone: 15, layers: 20, broken: 25, fills: none,
+    accents: none, contrast: none,
+  },
   drums: {
     kick: [],
     snare: [],

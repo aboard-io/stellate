@@ -7,6 +7,9 @@ let genre = {
     voicing: "ninths", verse: [[1, 1, 1, 1], [1, 1, 2, 2]], bridge: [2, 2, 1, 1],
   },
   form: {energy: "wave"},
+  dials: {
+    room: 25, drone: 25, layers: 25, clusters: none, rubato: 30, swells: 35, touch: 65,
+  },
   drums: {
     rim: [8],
     echo: 60, reverb: 90,

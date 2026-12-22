@@ -2,6 +2,10 @@
 let genre = {
   name: "INDUS", from: "ELECTRO BODY", place: "Swindon",
   harmony: {chorus: [1, 2, 7, 1]},
+  dials: {
+    locked: none, dropouts: 20, stops: none, clusters: 15, half_time: 0, touch: none, dirt: 45,
+    wear: 25,
+  },
   drums: {
     kick: [0, 3, 9, 14],
     snare: [4, 7, 10, 12],

@@ -8,6 +8,10 @@ let genre = {
     voicing: "ninths", verse: [4, 5, 3, 6], chorus: [4, 5, 3, 6], bridge: [1, 5, 6, 4],
   },
   form: {plan: "dance"},
+  dials: {
+    dropouts: 10, octaves: none, broken: none, fills: none, chops: 15, space: 68, echo: 25,
+    wear: 40, bright: 38,
+  },
   drums: {
     kick: [0, 10],
     snare: [8],

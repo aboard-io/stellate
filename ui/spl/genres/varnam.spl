@@ -5,6 +5,9 @@ let genre = {
   about: "This five-note example takes its pitch collection from Mohanam", year: 1830,
   tempo: [72, 88], scale: "penta major", tune_scale: "penta major",
   form: {plan: "arc", energy: "rise", even: false},
+  dials: {
+    melisma: 25, runs: 20, slides: 35, varies: none, cross: none, double_time: 0,
+  },
   drums: {
     clap: [0, 4, 8, 12],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],

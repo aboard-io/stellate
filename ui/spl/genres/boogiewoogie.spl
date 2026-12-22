@@ -10,6 +10,9 @@ let genre = {
     lean: true, blues: true,
   },
   form: {plan: "blues", bars: 12, even: true},
+  dials: {
+    trills: 15, graces: 25, runs: 15, hands: 15, walking: 20, hurries: 5, accents: 15,
+  },
   drums: {plays: false, kit: "PERC", reverb: 12},
   bass: {
     sound: "UPRIGHT PIANO", player: "UPRIGHT PIANO",

@@ -6,6 +6,10 @@ let genre = {
   key: "G", scale: "phrygian", tune_scale: "phrygian",
   harmony: {held: false, settle: true, lean: true},
   form: {energy: "rise", even: true},
+  dials: {
+    trills: none, runs: none, slides: 50, tremolo: none, varies: none, room: 20, answers: none,
+    drone: 55, rubato: 40, pauses: 15, hurries: 20, touch: 68,
+  },
   drums: {
     tom: [],
     rim: [],

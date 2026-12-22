@@ -4,6 +4,10 @@ let genre = {
   tune_scale: "dorian",
   harmony: {verse: [1, 1, 5, 5, 1, 1, 5, 1], chorus: [1, 1, 5, 5, 1, 1, 5, 1]},
   form: {plan: "strophic"},
+  dials: {
+    trills: 25, graces: 20, turns: 20, runs: 20, slides: none, thirds: 20, lilt: 15,
+    rubato: none, pauses: none, hurries: 5, slows: none, swells: none,
+  },
   drums: {
     kick: [],
     rim: [],

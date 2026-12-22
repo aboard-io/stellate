@@ -6,6 +6,10 @@ let genre = {
     voicing: "ninths", verse: [1, 1, 4, 4, 6, 6, 2, 5], chorus: [1, 1, 4, 4, 6, 6, 2, 5],
   },
   form: {plan: "arc"},
+  dials: {
+    trills: 15, runs: 15, hands: none, broken: none, rich: 40, clusters: 25, rubato: 35,
+    slows: none, contrast: none, touch: none, space: 60,
+  },
   drums: {reverb: 19},
   bass: {
     sound: "CONTRABASS", player: "UPRIGHT",

@@ -8,6 +8,9 @@ let genre = {
     lean: true,
   },
   form: {even: true},
+  dials: {
+    trills: 25, melisma: 40, slides: 25, room: 10, rubato: 25, slows: 30, swells: 30,
+  },
   drums: {
     kick: [0, 8],
     snare: [4, 12],

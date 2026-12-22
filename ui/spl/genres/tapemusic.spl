@@ -7,6 +7,9 @@ let genre = {
     bridge: [1, 5, 6, 4], held: true,
   },
   form: {plan: "arc"},
+  dials: {
+    leaps: 35, room: 30, dropouts: 10, clusters: 15, contrast: 35, echo: 40, wear: 30,
+  },
   drums: {plays: false, kit: "PERC", level: 9, echo: 30, reverb: 60},
   bass: {
     sound: "DRONE STRING", player: "DRONE",

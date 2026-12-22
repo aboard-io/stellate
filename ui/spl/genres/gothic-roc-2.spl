@@ -6,6 +6,10 @@ let genre = {
     voicing: "triads", follow: "semitone", verse: [1, 6, 4, 5], bridge: [4, 4, 5, 5],
   },
   form: {plan: "song"},
+  dials: {
+    bends: none, drone: 0, octaves: 15, broken: 25, chugs: none, hurries: none, contrast: none,
+    space: 65, echo: 25, dirt: 12,
+  },
   drums: {
     kick: [0, 6, 8],
     hat: [0, 2, 4, 6, 8, 10, 12, 13, 14],

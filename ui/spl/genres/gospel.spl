@@ -11,6 +11,10 @@ let genre = {
   },
   form: {energy: "rise", even: false, key_change: 1},
   practice: none,
+  dials: {
+    melisma: 30, slides: none, answers: 40, stops: none, walking: none, rich: 30, claps: 30,
+    lilt: none, rubato: 10, slows: 25, swells: 20,
+  },
   drums: {
     kick: [0, 6, 8],
     snare: [4, 12],

@@ -3,6 +3,10 @@ let genre = {
   name: "POST-BRITPOP", from: "BRITPOP", year: 2000, place: "London", tempo: 88, scale: "major",
   tune_scale: "major",
   harmony: {verse: [1, 4, 6, 5], chorus: [1, 4, 6, 5]},
+  dials: {
+    thirds: none, broken: 30, strum: 20, fills: none, slows: none, swells: 25, contrast: 35,
+    space: 60, echo: 20,
+  },
   drums: {
     kick: [0, 6, 8],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],

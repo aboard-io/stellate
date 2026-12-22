@@ -9,6 +9,7 @@ let genre = {
     settle: true,
   },
   form: {plan: "strophic"},
+  dials: {trills: 25, graces: 20, melisma: 25, varies: 25, unison: 35, rubato: 15},
   drums: {plays: false, kit: "WORLD PERC", level: -4, reverb: 14},
   bass: {
     sound: "OUD", player: "DRONE STRING",

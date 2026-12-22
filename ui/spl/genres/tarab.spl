@@ -8,6 +8,9 @@ let genre = {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
   practice: "response",
+  dials: {
+    trills: 15, melisma: 40, varies: 40, answers: 0, unison: 0, rubato: 25, pauses: 20,
+  },
   drums: {
     kick: [{at: 0, hard: true}, {at: 8, chance: 40}],
     hat: [{at: 4, chance: 40}],

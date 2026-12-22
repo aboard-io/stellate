@@ -6,6 +6,10 @@ let genre = {
   feel: {swing: 54, on: 16},
   scale: "major", tune_scale: "major",
   harmony: {verse: [[1, 1, 1, 5], [1, 7, 1, 1]], chorus: [1, 1, 5, 5, 1, 1, 5, 1]},
+  dials: {
+    trills: none, graces: 15, rolls: none, slides: 20, varies: 10, unison: 45, drone: 25,
+    stomp: 0, lilt: 15, hurries: none, accents: none,
+  },
   drums: {kit: "PERC", reverb: 5},
   bass: {
     sound: "UPRIGHT BASS",

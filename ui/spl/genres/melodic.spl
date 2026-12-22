@@ -7,6 +7,10 @@ let genre = {
     voicing: "triads", verse: [1, 6, 4, 5, 1, 6, 4, 5], chorus: [1, 6, 4, 5, 1, 6, 4, 5],
     bridge: [1, 1, 6, 5],
   },
+  dials: {
+    layers: 50, dropouts: 20, octaves: 20, broken: 30, claps: none, stomp: none, pocket: none,
+    swells: 20, space: none, echo: 20,
+  },
   drums: {
     kick: [0, 6, 8, 14],
     snare: [4, 11, 12],

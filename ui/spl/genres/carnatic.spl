@@ -5,6 +5,9 @@ let genre = {
   scale: "lydian", tune_scale: "lydian",
   form: {plan: "arc", even: false},
   practice: "response",
+  dials: {
+    varies: none, answers: 0, unison: none, fours: 10, cross: 25, hurries: 10,
+  },
   drums: {
     hat: [8, 12],
     reverb: 18,

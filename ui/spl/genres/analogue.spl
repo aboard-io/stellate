@@ -3,6 +3,10 @@ let genre = {
   name: "ANALOGUE", from: "DUSSELDORF", year: 1980, place: "Basildon", tempo: 124,
   scale: "major", tune_scale: "major",
   harmony: {verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5]},
+  dials: {
+    varies: none, layers: 30, dropouts: 10, octaves: 20, broken: 30, touch: 42, echo: none,
+    dirt: 10,
+  },
   drums: {
     kick: [0, 8],
     hat: [2, 6, 10, 14],

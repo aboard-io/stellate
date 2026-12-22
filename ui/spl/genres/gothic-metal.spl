@@ -3,6 +3,10 @@ let genre = {
   name: "GOTHIC METAL", from: "DOOM METAL", group: "METAL", year: 1991, place: "Halifax",
   tempo: 88, scale: "harmonic minor", tune_scale: "minor",
   harmony: {chorus: [1, 5, 6, 5], bridge: [6, 4, 5, 1]},
+  dials: {
+    room: none, drone: 10, broken: 20, half_time: none, pocket: none, slows: none, swells: 20,
+    contrast: 40, space: 63, dirt: 25,
+  },
   drums: {
     kick: [0, 6, 10],
     hat: [0, 4, 8, 12],

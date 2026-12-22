@@ -7,6 +7,10 @@ let genre = {
     bridge: [6, 4, 1, 5],
   },
   form: {plan: "dance"},
+  dials: {
+    trills: 5, graces: none, thirds: none, answers: 35, unison: 15, stops: 25, fills: 20,
+    cross: 30, lilt: none, slows: none, swells: none, accents: 25,
+  },
   drums: {
     kick: [0, 7, 14],
     snare: [{at: 4, chance: 30}, {at: 12, chance: 30}],

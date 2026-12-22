@@ -4,6 +4,10 @@ let genre = {
   tempo: 138, scale: "dorian", tune_scale: "dorian",
   harmony: {verse: [1, 4, 1, 5], chorus: [1, 4, 1, 5]},
   form: {plan: "song"},
+  dials: {
+    room: 20, octaves: 10, broken: 15, chugs: none, clusters: 10, half_time: none,
+    hurries: none, echo: 20, dirt: none,
+  },
   drums: {
     kick: [0, 4, 10, 12],
     kit: "STANDARD", level: 0, reverb: 14,

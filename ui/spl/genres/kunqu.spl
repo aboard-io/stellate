@@ -8,6 +8,9 @@ let genre = {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
   form: {plan: "arc"},
+  dials: {
+    trills: 15, graces: 30, melisma: 40, slides: 35, unison: 45, rubato: 20, slows: 10,
+  },
   drums: {
     rim: [{at: 0, hard: true}, {at: 8, chance: 60}],
     kit: "PERC", level: 19, dark: 1, reverb: 26,

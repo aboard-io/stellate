@@ -3,6 +3,10 @@ let genre = {
   name: "SPAGHETTI", from: "WEST FILM", year: 1966, place: "Rome", tempo: 108, scale: "minor",
   tune_scale: "minor",
   harmony: {verse: [1, 1, 7, 7, 1, 1, 5, 5], chorus: [1, 1, 7, 7, 1, 1, 5, 5]},
+  dials: {
+    trills: 15, slides: 10, tremolo: 20, leaps: none, strum: none, gallop: 25, slows: none,
+    swells: none, accents: none, contrast: 40, space: 65,
+  },
   drums: {
     kick: [0, 8],
     hat: [0, 2, 4, 6, 8, 12],

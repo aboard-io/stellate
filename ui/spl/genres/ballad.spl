@@ -7,6 +7,9 @@ let genre = {
     voicing: "sevenths", chorus: [1, 6, 4, 5], bridge: [4, 4, 5, 5], held: true, lean: true,
   },
   form: {plan: "strophic"},
+  dials: {
+    graces: 15, melisma: 10, varies: 20, drone: 5, rubato: 30, pauses: 15, slows: 20,
+  },
   drums: {
     kick: [0, 8],
     rim: [4, 12],

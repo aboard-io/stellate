@@ -9,6 +9,9 @@ let genre = {
   },
   form: {even: true},
   practice: "flexible",
+  dials: {
+    melisma: 20, bends: 15, answers: 35, rubato: 35, pauses: 20, slows: 30, swells: 35,
+  },
   drums: {plays: false, kit: "PERC", reverb: 12},
   bass: {
     sound: "BASS SINGERS", player: "BASS SINGERS",

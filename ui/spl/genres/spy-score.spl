@@ -7,6 +7,9 @@ let genre = {
     voicing: "sevenths", chorus: [1, 4, 1, 7], bridge: [4, 7, 1, 1], settle: false,
   },
   form: {plan: "arc"},
+  dials: {
+    trills: none, tremolo: 15, room: none, walking: none, chugs: 10, clusters: 10, swells: 20,
+  },
   drums: {
     hat: [0, 3, 4, 7, 8, 11, 12],
     rim: [],

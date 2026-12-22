@@ -7,6 +7,10 @@ let genre = {
     voicing: "sevenths", verse: [1, 1, 6, 5], chorus: [6, 4, 1, 5], bridge: [4, 4, 5, 5],
   },
   form: {even: false},
+  dials: {
+    melisma: 15, bends: none, answers: 20, locked: none, stops: 25, pushes: none, busy: none,
+    ghosts: none, claps: 30, kicks: 20, lilt: 30, accents: none,
+  },
   drums: {
     kick: [0, 6, 9],
     snare: [4, 12],

@@ -3,6 +3,10 @@ let genre = {
   name: "NORDIC FOLK", from: "HARDINGFELE", year: 1853, tempo: [56, 72], meter: "4/4",
   key: "D#", scale: "dorian", tune_scale: "dorian",
   harmony: {held: true, settle: false, lean: true},
+  dials: {
+    trills: 20, varies: none, drone: 35, stomp: none, lilt: none, rubato: 30, slows: 20,
+    touch: 60,
+  },
   drums: {kit: "STANDARD", level: 1, reverb: 13},
   bass: {player: "BASS", line: [[0, 1, 16]], level: 23, reverb: 3},
   chords: {

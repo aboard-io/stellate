@@ -5,6 +5,9 @@ let genre = {
   tune_scale: "penta major",
   harmony: {follow: "stay", verse: [[1, 1, 1, 7], [1, 1, 1, 1]]},
   form: {plan: "dance", even: true},
+  dials: {
+    trills: 10, answers: 25, dropouts: 10, busy: 55, claps: 20, lilt: 30, accents: 25,
+  },
   drums: {
     kick: [0, 6, 8, 14],
     tom: [2, 3, 5, 10, 11, 13, 15],

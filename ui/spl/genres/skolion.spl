@@ -4,6 +4,10 @@ let genre = {
   key: "A#",
   harmony: {voicing: "sevenths", settle: true},
   form: {plan: "song"},
+  dials: {
+    trills: 5, melisma: none, unison: 25, drone: none, broken: 20, rubato: 20, pauses: none,
+    slows: 25, accents: none,
+  },
   drums: {reverb: 17},
   bass: {line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]], reverb: 28},
   chords: {

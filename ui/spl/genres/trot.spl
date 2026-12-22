@@ -5,6 +5,10 @@ let genre = {
   key: "G",
   harmony: {voicing: "triads", held: true},
   form: {even: false},
+  dials: {
+    trills: 10, melisma: 25, slides: 20, room: none, answers: 15, octaves: 10, claps: 10,
+    rubato: none, slows: none, swells: 15,
+  },
   drums: {
     hat: [0, 2, 4, 5, 6, 8, 10, 12, 14],
     open_hat: [],

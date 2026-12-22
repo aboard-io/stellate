@@ -7,6 +7,10 @@ let genre = {
   },
   form: {plan: "dance"},
   practice: "interlock",
+  dials: {
+    varies: 15, thirds: 0, answers: 0, layers: none, broken: 0, busy: 60, cross: none,
+    double_time: 10, lilt: none, hurries: 10,
+  },
   drums: {
     kick: [0, 4, 8, 12],
     snare: [0, 3, 6, 10, {at: 11, chance: 50}, {at: 12, chance: 60}],

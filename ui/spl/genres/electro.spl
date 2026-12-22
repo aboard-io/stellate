@@ -8,6 +8,10 @@ let genre = {
     held: true, lean: false, split: false,
   },
   form: {plan: "dance", bars: 16},
+  dials: {
+    varies: none, layers: 25, dropouts: 20, octaves: none, broken: none, claps: 20, kicks: 25,
+    touch: 38, echo: 25, dirt: 10,
+  },
   drums: {
     kick: [0, {at: 3, chance: 30}, 6, {at: 7, chance: 20}, 10],
     snare: [{at: 4, hard: true}, {at: 12, hard: true}],

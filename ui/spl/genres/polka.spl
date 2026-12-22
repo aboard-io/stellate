@@ -5,6 +5,9 @@ let genre = {
   key: "A#",
   harmony: {verse: [1, 1, 5, 5], chorus: [1, 5, 5, 1], bridge: [4, 4, 5, 5]},
   form: {plan: "strophic", even: true},
+  dials: {
+    trills: 20, graces: 15, thirds: 20, pauses: 5, hurries: 10, accents: 30, echoes: 10,
+  },
   drums: {
     kick: [0],
     snare: [4],

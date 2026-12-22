@@ -4,6 +4,10 @@ let genre = {
   name: "CARMEN", from: "DELPHIC", year: -17, place: "Rome", tempo: [132, 152], meter: "9/8",
   scale: "mixolydian", tune_scale: "mixolydian",
   form: {plan: "strophic"},
+  dials: {
+    graces: none, melisma: none, unison: 30, drone: none, stomp: 0, pauses: 20, slows: 15,
+    accents: 25, echoes: 15,
+  },
   drums: {reverb: 21},
   bass: {line: [[0, 1, 18]], reverb: 24},
   chords: {

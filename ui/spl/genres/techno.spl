@@ -10,6 +10,10 @@ let genre = {
     bridge: [1, 1, 1, 1],
   },
   form: {even: true},
+  dials: {
+    layers: 50, dropouts: 25, octaves: none, hat_rolls: 10, claps: none, cross: 25,
+    pocket: none, space: none, echo: 20, dirt: 20,
+  },
   drums: {
     clap: [{at: 4, chance: 45}, {at: 12, chance: 45}],
     hat: [0, {at: 1, chance: 65}, 2, {at: 3, chance: 65}, 4, {at: 5, chance: 65}, 6, {at: 7, chance: 65}, 8, {at: 9, chance: 65}, 10, {at: 11, chance: 65}, 12, {at: 13, chance: 65}, 14, {at: 15, chance: 65}],

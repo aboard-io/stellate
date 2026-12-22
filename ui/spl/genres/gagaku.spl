@@ -2,6 +2,10 @@
 let genre = {
   name: "GAGAKU", from: "YAYUE", group: "JAPANESE COURT", year: 752, place: "Nara", tempo: 72,
   scale: "dorian", tune_scale: "dorian",
+  dials: {
+    slides: 30, unison: 45, drone: 30, clusters: 35, rubato: 15, pauses: none, hurries: 15,
+    slows: none, swells: 15, echoes: none, touch: none,
+  },
   drums: {
     rim: [],
     plays: false, level: 9, reverb: 52,

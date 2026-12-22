@@ -9,6 +9,10 @@ let genre = {
     settle: false, lean: false, split: false, blues: false,
   },
   form: {plan: "song", bars: 8},
+  dials: {
+    graces: 20, bends: 15, answers: none, stops: 25, walking: 15, fills: 20, claps: 15,
+    lilt: none,
+  },
   drums: {
     kick: [0, 8, 14],
     clap: [],

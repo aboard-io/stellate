@@ -8,6 +8,7 @@ let genre = {
   },
   form: {plan: "arc", even: true},
   practice: "flexible",
+  dials: {trills: 15, bends: 25, room: 20, rubato: 40, pauses: 35, echo: 15},
   drums: {plays: false, kit: "WORLD PERC", reverb: 22},
   bass: {sound: "DRONE STRING", player: "DRONE STRING", level: -13, reverb: 26},
   chords: {

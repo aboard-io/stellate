@@ -6,6 +6,10 @@ let genre = {
     voicing: "dominant", verse: [1, 1, 4, 4, 1, 1, 4, 4], chorus: [1, 1, 4, 4, 1, 1, 4, 4],
     bridge: [4, 4, 5, 5],
   },
+  dials: {
+    bends: 15, locked: 20, stops: 15, octaves: 15, rich: 40, pushes: none, busy: none,
+    ghosts: 40, pocket: 55, accents: none,
+  },
   drums: {
     kick: [0, 6, 11],
     snare: [4, 10, 12],

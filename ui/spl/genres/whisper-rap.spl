@@ -6,6 +6,9 @@ let genre = {
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 2, 7, 1], bridge: [2, 4, 3, 2],
   },
+  dials: {
+    half_time: 10, chops: none, pocket: 58, space: 40, echo: none, wear: 20, bright: none,
+  },
   drums: {
     kick: [0, 6, 11],
     snare: [4, 12, 15],

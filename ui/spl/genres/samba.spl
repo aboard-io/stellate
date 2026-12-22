@@ -8,6 +8,10 @@ let genre = {
     held: false, lean: false,
   },
   form: {even: true},
+  dials: {
+    trills: none, graces: none, turns: none, answers: 25, unison: 10, layers: 20, stops: 10,
+    broken: none, pushes: none, busy: 60, cross: 30, lilt: 20,
+  },
   drums: {
     kick: [{at: 0, chance: 45}, {at: 4, hard: true}, {at: 8, chance: 45}, {at: 12, hard: true}],
     hat: [{at: 0, hard: true}, 1, 2, {at: 3, hard: true}, {at: 4, hard: true}, 5, 6, {at: 7, hard: true}, {at: 8, hard: true}, 9, 10, {at: 11, hard: true}, {at: 12, hard: true}, 13, 14, {at: 15, hard: true}],

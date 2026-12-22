@@ -8,6 +8,10 @@ let genre = {
     split: false,
   },
   form: {energy: "auto", key_change: 0},
+  dials: {
+    melisma: 25, runs: 5, answers: 25, rich: 35, fills: 25, rubato: none, hurries: none,
+    slows: none, swells: none,
+  },
   drums: {
     kick: [0, 8],
     clap: [4, 12],

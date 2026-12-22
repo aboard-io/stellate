@@ -5,6 +5,9 @@ let genre = {
   feel: {swing: 58, on: 8},
   key: "F",
   harmony: {chorus: [1, 6, 4, 5], split: true},
+  dials: {
+    melisma: 15, answers: 30, locked: 0, claps: 30, stomp: 25, swells: none, space: none,
+  },
   drums: {
     kick: [0, 8],
     clap: [],

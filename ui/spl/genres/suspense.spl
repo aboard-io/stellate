@@ -2,6 +2,7 @@
 let genre = {
   name: "SUSPENSE", from: "HORRORSCORE", year: 1960, place: "Los Angeles", tempo: 120, key: "E",
   harmony: {bridge: [2, 7, 1, 2]},
+  dials: {tremolo: 45, drone: 20, clusters: 25, swells: 40},
   drums: {
     tom: [],
     rim: [],

@@ -7,6 +7,9 @@ let genre = {
   },
   form: {even: true},
   practice: "response",
+  dials: {
+    slides: 15, leaps: 10, answers: 0, drone: 5, slows: 20, swells: 25, touch: 60,
+  },
   drums: {plays: false, kit: "PERC", reverb: 16},
   bass: {
     sound: "BASS SINGERS", player: "BASS SINGERS",

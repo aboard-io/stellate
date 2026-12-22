@@ -6,6 +6,10 @@ let genre = {
   harmony: {
     verse: [1, 1, 4, 4, 1, 1, 5, 5], chorus: [1, 1, 4, 4, 1, 1, 5, 5], split: true,
   },
+  dials: {
+    melisma: none, answers: none, layers: 20, pushes: none, fills: none, pocket: none,
+    contrast: 30, echo: 25, dirt: 25,
+  },
   drums: {
     kick: [0, 3, 6, 10],
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14],

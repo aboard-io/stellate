@@ -3,6 +3,9 @@
 let genre = {
   name: "ORGANUM", from: "WINCHESTER", year: 1200, place: "Paris", tempo: [96, 120],
   meter: "6/8", tuning: "PYTHAGOREAN", practice: "drone",
+  dials: {
+    graces: 5, melisma: 10, lilt: 15, rubato: 15, pauses: 20, slows: 20, swells: none,
+  },
   bass: {line: [[0, 1, 12]]},
   chords: {
     sound: "CANTOR",

@@ -7,6 +7,10 @@ let genre = {
     verse: [[1, 1, 1, 1], [1, 7, 1, 7]], chorus: [[1, 1, 4, 4], [1, 1, 1, 1]],
     bridge: [1, 1, 1, 1],
   },
+  dials: {
+    room: 25, dropouts: 45, octaves: none, skank: 40, cross: none, pocket: none, space: 70,
+    echo: 60, dirt: 5, wear: 15,
+  },
   drums: {
     hat: [2, 6, 10, 14],
     open_hat: [],

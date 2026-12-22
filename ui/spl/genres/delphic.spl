@@ -6,6 +6,7 @@ let genre = {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], lean: true,
   },
   form: {plan: "arc", even: true},
+  dials: {graces: 10, melisma: 10, unison: 35, drone: 10, pauses: 15, accents: 20},
   drums: {plays: false, kit: "WORLD PERC", reverb: 20},
   bass: {
     sound: "DRONE STRING", player: "DRONE STRING",

@@ -5,6 +5,10 @@ let genre = {
   feel: {swing: 52},
   harmony: {verse: [1, 5, 5, 1]},
   form: {plan: "song"},
+  dials: {
+    graces: none, runs: 20, thirds: 25, answers: 25, stops: 10, pauses: none, hurries: none,
+    accents: 20, echoes: none,
+  },
   drums: {
     kick: [0, 8],
     snare: [4, 12],

@@ -8,6 +8,10 @@ let genre = {
     settle: true,
   },
   form: {plan: "strophic", even: false},
+  dials: {
+    trills: 20, turns: none, melisma: 25, thirds: none, answers: 15, broken: 30, rubato: 45,
+    pauses: 20, slows: 35, swells: 20,
+  },
   drums: {level: -4, reverb: 0},
   bass: {
     sound: "FINGER BASS", player: "BASS",

@@ -6,6 +6,10 @@ let genre = {
     verse: [[1, 1, 1, 1], [1, 1, 1, 2]], chorus: [[1, 2, 1, 5], [1, 6, 7, 2]],
     bridge: [4, 2, 1, 7],
   },
+  dials: {
+    runs: none, thirds: none, stops: 20, chugs: 35, gallop: 40, fills: none, half_time: 10,
+    double_time: 20, dirt: 25,
+  },
   drums: {
     kick: [0, 2, 4, 6, 8, 10, 12, 14],
     snare: [2, 6, 10, 14],

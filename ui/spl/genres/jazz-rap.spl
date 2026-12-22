@@ -4,6 +4,7 @@ let genre = {
   feel: {swing: 61, on: 8},
   key: "E", scale: "major", tune_scale: "major",
   harmony: {verse: [1, 4, 1, 4], chorus: [1, 4, 1, 4], bridge: [4, 4, 5, 5]},
+  dials: {dropouts: 15, rich: 45, ghosts: 30, chops: none, lilt: 15, wear: 25},
   drums: {
     kick: [0, 6, 10],
     snare: [4, 12],

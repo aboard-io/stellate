@@ -10,6 +10,10 @@ let genre = {
     bridge: [4, 4, 4, 4], held: false, lean: false,
   },
   form: {even: true},
+  dials: {
+    melisma: none, bends: 10, answers: none, locked: 25, stops: 20, pushes: 20, busy: 55,
+    ghosts: 50, fills: none, pocket: none, accents: 25,
+  },
   drums: {
     kick: [{at: 0, hard: true}, {at: 2, chance: 30}, {at: 6, chance: 45}, {at: 7, chance: 20}, 10, {at: 13, chance: 20}],
     snare: [{at: 4, hard: true}, {at: 7, chance: 55}, {at: 9, chance: 40}, {at: 12, hard: true}, {at: 15, chance: 45}],

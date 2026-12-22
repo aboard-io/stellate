@@ -3,6 +3,10 @@ let genre = {
   name: "HARDCORERAVE", from: "TECHNO", group: "RAVE", year: 1991, place: "Essex", tempo: 138,
   harmony: {chorus: [1, 7, 6, 5], bridge: [4, 6, 7, 1]},
   form: {even: false},
+  dials: {
+    layers: none, dropouts: 20, fills: 30, hat_rolls: none, cross: none, stomp: 60,
+    double_time: 0, chops: 25, echo: none, dirt: 25,
+  },
   drums: {
     kick: [0, 6, 10],
     snare: [4, 7, 9, 12, 14],

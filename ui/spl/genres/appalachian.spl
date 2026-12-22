@@ -6,6 +6,10 @@ let genre = {
     voicing: "triads", follow: "stay", verse: [[1, 1, 7, 1], [1, 1, 1, 1]],
     chorus: [4, 5, 1, 6], bridge: [4, 1, 2, 5],
   },
+  dials: {
+    graces: 20, melisma: 15, bends: 10, leaps: 10, varies: none, drone: 0, rubato: 20,
+    pauses: 10, slows: none,
+  },
   drums: {
     kick: [],
     rim: [],

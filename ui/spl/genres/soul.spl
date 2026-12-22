@@ -10,6 +10,10 @@ let genre = {
     bridge: [4, 4, 5, 5], split: false,
   },
   form: {energy: "auto", key_change: 0},
+  dials: {
+    melisma: 25, bends: 15, answers: 30, stops: 15, rich: none, pushes: 15, fills: 20,
+    claps: none, pocket: 58, rubato: none, hurries: none, slows: none, swells: none,
+  },
   drums: {
     kick: [0, {at: 2, chance: 20}, {at: 7, chance: 45}, 8, {at: 9, chance: 30}, 10],
     clap: [],

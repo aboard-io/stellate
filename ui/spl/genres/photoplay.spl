@@ -8,6 +8,9 @@ let genre = {
     settle: true, lean: true,
   },
   form: {plan: "arc"},
+  dials: {
+    trills: 15, runs: 25, tremolo: 30, hands: 10, rubato: 20, hurries: 25, contrast: 40,
+  },
   drums: {plays: false, kit: "ORCHESTRA", level: -4, reverb: 5},
   bass: {
     sound: "UPRIGHT BASS", player: "UPRIGHT",

@@ -4,6 +4,10 @@ let genre = {
   scale: "minor",
   harmony: {verse: [1, 6, 3, 7], chorus: [1, 6, 3, 7]},
   form: {plan: "dance"},
+  dials: {
+    trills: none, tremolo: none, layers: 20, stops: none, broken: 20, pushes: 20, fills: 25,
+    slows: none, swells: none, accents: 30, bright: 57,
+  },
   drums: {
     kick: [0, 4, 8, 12],
     snare: [],

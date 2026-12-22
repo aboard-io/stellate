@@ -3,6 +3,10 @@ let genre = {
   name: "KIZOMBA", from: "CONGORUMBA", group: "ANGOLAN DANCE", year: 1995, place: "Luanda",
   tempo: 92, key: "C",
   form: {plan: "song", bars: 8, even: true},
+  dials: {
+    melisma: 10, slides: 15, room: 15, thirds: none, answers: none, layers: none, dropouts: 10,
+    broken: none, cross: 10, lilt: none, pocket: 60, swells: 10,
+  },
   drums: {
     kick: [0, 7, 10],
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],

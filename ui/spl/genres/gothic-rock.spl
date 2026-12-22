@@ -6,6 +6,10 @@ let genre = {
     voicing: "dominant", follow: "stay", verse: [[1, 1, 6, 6], [1, 7, 6, 7]],
     chorus: [[6, 7, 1, 1], [1, 3, 7, 4]], bridge: [2, 7, 1, 2],
   },
+  dials: {
+    room: 10, drone: 10, stops: none, octaves: none, broken: 30, clusters: none, swells: 15,
+    touch: none, space: 65, echo: 25,
+  },
   drums: {
     kick: [0, 10],
     hat: [],

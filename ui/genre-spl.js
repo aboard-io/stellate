@@ -6,6 +6,7 @@
 // No screen and no engine: tools/genres.js, the Studio's genre page and the tests all use it.
 (function (root) {
 'use strict';
+const { DIALS } = root.S88GenreDials || require('./genre-dials.js');
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const flip = o => Object.fromEntries(Object.entries(o).map(([a, b]) => [b, a]));
 const isMap = x => x != null && typeof x === 'object' && !Array.isArray(x);
@@ -113,6 +114,9 @@ F('form.length', v => Array.isArray(v) && v.length === 2 && v.every(x => Number.
 F('form.key_change', v => LIFTS.includes(v) ? '' : 'needs -1 for never, 0 for now and then, or 1 to 3 semitones', r => r.lift || 0, (r, v) => { if (v) r.lift = v; }, 'The key change at the peak: -1 never, 0 now and then, 1 to 3 up', { '-1': 1, 0: 1, 1: 1, 2: 1, 3: 1 });
 F('practice', word(WORDS.practice), r => uncode(WORDS.practice, r.practice), (r, v) => { r.practice = code(WORDS.practice, v); }, 'How the players share the time', WORDS.practice);
 
+// how it is played apart from what is written: each a number from 0 to 100 (genre-dials.js)
+for (const d of Object.values(DIALS)) F('dials.' + d.name, whole(0, 100), r => r.dials?.[d.name], (r, v) => { (r.dials ||= {})[d.name] = v; }, d.about + (d.mid ? ', 50 as written' : ''));
+
 // the drummer's bar, and what always and never happens in it
 for (const [name, k] of Object.entries(LANES)) F('drums.' + name, steps, r => { const t = r.drums[k]; if (!t) return []; const p = r.chance?.[k] || {}; return [...t].flatMap((c, i) => c === '.' ? [] : [c === 'X' || p[i] ? Object.assign({ at: i }, c === 'X' ? { hard: true } : {}, p[i] ? { chance: p[i] } : {}) : i]); },
   (r, v, c) => { if (!v.length) return; const a = Array(c.steps).fill('.'); for (const h of v) { const at = isMap(h) ? h.at : h; a[at] = h.hard ? 'X' : 'x'; if (h.chance && h.chance < 100) ((r.chance ||= {})[k] ||= {})[at] = h.chance; } r.drums[k] = a.join(''); }, 'The steps it plays on, from 0');
@@ -214,6 +218,8 @@ function blend(a, b, amount) {
     else if (key === 'sound' || key === 'kit') set(o, f.path, same(x, y) ? x : mixNames(x, y, t));
     else if (['level', 'pan', 'chorus', 'echo', 'reverb', 'dark'].includes(key)) set(o, f.path, lerp(x, y));
     else set(o, f.path, copy(t < 0.5 ? x : y)); }
+  const turned = new Set([...Object.keys(a.dials || {}), ...Object.keys(b.dials || {})]); delete o.dials;
+  for (const k of turned) set(o, 'dials.' + k, lerp(a.dials?.[k] ?? DIALS[k].rest, b.dials?.[k] ?? DIALS[k].rest));
   if (t >= 0.5) { o.style = copy(b.style); }
   return o;
 }

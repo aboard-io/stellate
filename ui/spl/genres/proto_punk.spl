@@ -7,6 +7,10 @@ let genre = {
     bridge: [6, 4, 1, 5],
   },
   form: {plan: "punk"},
+  dials: {
+    drone: 10, stops: none, chugs: 20, claps: none, hurries: 10, contrast: 20, dirt: 35,
+    wear: none,
+  },
   drums: {
     hat: [],
     rim: [0, 2, 4, 6, 8, 10, 12, 14],

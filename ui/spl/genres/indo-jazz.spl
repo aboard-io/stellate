@@ -3,6 +3,10 @@ let genre = {
   name: "INDO JAZZ", from: "MODAL JAZZ", group: "JAZZ FUSION", year: 1966, place: "London",
   tempo: 116,
   feel: {swing: 64},
+  dials: {
+    trills: 15, slides: 35, varies: none, room: none, answers: 25, drone: 20, fours: 10,
+    walking: none, comping: none, rich: 30,
+  },
   drums: {
     kick: [0, 10],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],

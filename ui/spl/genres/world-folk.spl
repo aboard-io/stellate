@@ -8,6 +8,7 @@ let genre = {
     held: true, lean: true,
   },
   form: {plan: "strophic"},
+  dials: {answers: 25, unison: 15, layers: 20, strum: 25, claps: 20, cross: 20},
   drums: {
     kick: [0, 6, 10, 14],
     snare: [5, 13],

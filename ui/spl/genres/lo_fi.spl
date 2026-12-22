@@ -6,6 +6,10 @@ let genre = {
   key: "D#",
   harmony: {verse: [2, 5, 1, 1], chorus: [1, 1, 4, 4], split: true},
   form: {plan: "song"},
+  dials: {
+    room: 20, dropouts: 15, rich: 45, ghosts: none, chops: none, lilt: none, pocket: 65,
+    touch: 55, wear: 45, bright: 38,
+  },
   drums: {
     kick: [0, 8, 10],
     snare: [4, 12],

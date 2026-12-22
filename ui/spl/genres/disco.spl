@@ -10,6 +10,10 @@ let genre = {
     bridge: [2, 5, 1, 1], lean: false, split: false,
   },
   form: {plan: "dance", bars: 16},
+  dials: {
+    thirds: none, answers: none, layers: 15, octaves: 45, strum: 20, rich: none, pushes: 20,
+    fills: 25, claps: 25, pocket: none, swells: 15,
+  },
   drums: {
     snare: [],
     clap: [4, 12],

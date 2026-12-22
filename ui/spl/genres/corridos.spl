@@ -2,6 +2,10 @@
 let genre = {
   name: "CORRIDOS", from: "NORTENO", year: 2023, place: "Guadalajara", tempo: 90,
   harmony: {verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1]},
+  dials: {
+    trills: none, runs: 10, bends: 15, thirds: 15, answers: 15, stops: none, broken: 20,
+    strum: 30, accents: 15,
+  },
   drums: {
     kick: [],
     snare: [],

@@ -6,6 +6,10 @@ let genre = {
   harmony: {verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1]},
   form: {plan: "dance"},
   practice: none,
+  dials: {
+    room: 10, thirds: none, answers: 25, dropouts: 15, broken: none, busy: none, claps: 15,
+    cross: 20, kicks: 15, lilt: none,
+  },
   drums: {
     kick: [0, 6, 10],
     snare: [4, 12],

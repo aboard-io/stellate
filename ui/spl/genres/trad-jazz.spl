@@ -4,6 +4,9 @@ let genre = {
   harmony: {
     voicing: "jazz", verse: [1, 6, 2, 5], chorus: [3, 6, 2, 5], bridge: [2, 5, 1, 1],
   },
+  dials: {
+    trills: 20, slides: none, bends: 15, stops: 20, fours: 5, walking: 15, hurries: none,
+  },
   drums: {
     hat: [0, 3, 4, 7, 8, 9, 11, 12, 15],
     rim: [7],

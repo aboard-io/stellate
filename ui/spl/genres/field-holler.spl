@@ -7,6 +7,10 @@ let genre = {
     bridge: [1, 1, 1, 1],
   },
   form: {plan: "arc"},
+  dials: {
+    melisma: 35, slides: 20, bends: 30, leaps: 10, answers: none, rubato: 45, pauses: 30,
+    slows: none, swells: none,
+  },
   drums: {reverb: 10},
   bass: {sound: "CONTRABASS", player: "BASSES", line: [], level: -13, reverb: 21},
   chords: {

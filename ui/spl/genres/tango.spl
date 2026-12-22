@@ -10,6 +10,10 @@ let genre = {
     chorus: [[4, 1, 5, 1], [6, 4, 5, 1]], bridge: [1, 5, 5, 1], held: false, settle: true,
   },
   practice: "flexible",
+  dials: {
+    trills: none, slides: 20, thirds: none, broken: none, lilt: none, rubato: 35, pauses: 15,
+    accents: 40, contrast: 35, touch: 38,
+  },
   drums: {
     kick: [0, 4, 8, 12],
     hat: [],

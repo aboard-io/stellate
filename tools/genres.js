@@ -12,12 +12,13 @@ const ROOT = path.join(__dirname, '..'), UI = path.join(ROOT, 'ui'), DIR = path.
 // ---------------------------------------------------------------- the file, as it has always been written
 // (a genre a line; x and y as decimals even when whole; letters past ASCII escaped; `place` before `yearSource` when
 // the date is Stellate's own, after it otherwise, and left out when nobody agrees where)
-const KEYS = ['name', 'family', 'tradition', 'score', 'motion', 'tuning', 'practice', 'bpm', 'swing', 'key', 'meter', 'mode', 'subj', 'follow', 'chord', 'plan', 'secbars', 'hold', 'anchor', 'keys', 'walk', 'sent', 'kit', 'cycles', 'cycleNames',
+const KEYS = ['name', 'family', 'tradition', 'score', 'motion', 'tuning', 'practice', 'dials', 'bpm', 'swing', 'key', 'meter', 'mode', 'subj', 'follow', 'chord', 'plan', 'secbars', 'hold', 'anchor', 'keys', 'walk', 'sent', 'kit', 'cycles', 'cycleNames',
   'sounds', 'who', 'look', 'amp', 'flags', 'drums', 'themes', 'glue', 'trim', 'tone', 'colour', 'extras', 'chance', 'always', 'never', 'contour', 'choose', 'blend', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'voice', 'archetype', 'as', 'notes', 'tags', 'bpmLo', 'bpmHi', 'progs', 'tunes', 'beats', 'sections', 'vars', 'vary', 'each', 'barsLo', 'barsHi', 'must', 'norep', 'curve', 'lift', 'code', 'x', 'y', 'placed', 'order', 'parent', 'kin', 'year'];
 const dec = n => Number.isInteger(n) ? n + '.0' : String(n);
 const ascii = s => s.replace(/[\u0080-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 const line = g => {
   const tail = g.yearSource === 'stellate' ? ['place', 'yearSource'] : ['yearSource', 'place'];
+  const lost = Object.keys(g).find(k => g[k] !== undefined && !KEYS.includes(k) && !tail.includes(k)); if (lost) throw Error(g.name + ' has ' + lost + ', which ui/genres.json has no place for');
   return '{' + KEYS.concat(tail).filter(k => g[k] !== undefined).map(k => JSON.stringify(k) + ':' + (k === 'x' || k === 'y' ? dec(g[k]) : JSON.stringify(g[k]))).join(',') + '}';
 };
 const file = (head, genres) => ascii('{\n"about": ' + JSON.stringify(head.about) + ',\n"fields": ' + JSON.stringify(head.fields) + ',\n"genres": [\n' + genres.map(line).join(',\n') + '\n],\n"studies": [\n' + head.studies.map(s => JSON.stringify(s)).join(',\n') + '\n]}\n');

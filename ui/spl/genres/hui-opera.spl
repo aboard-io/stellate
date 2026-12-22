@@ -2,6 +2,10 @@
 let genre = {
   name: "HUI OPERA", from: "KUNQU", year: 1790, place: "Beijing", tempo: [62, 80],
   scale: "minor", tune_scale: "penta minor",
+  dials: {
+    trills: none, graces: 15, melisma: none, slides: 25, unison: 35, drone: 15, rubato: none,
+    pauses: 15, hurries: 10, slows: none, accents: 20,
+  },
   drums: {
     rim: [{at: 0, hard: true}, {at: 8, chance: 50}],
     bell: [{at: 12, chance: 30}],

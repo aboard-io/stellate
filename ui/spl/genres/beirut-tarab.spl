@@ -4,6 +4,10 @@ let genre = {
   tune_scale: "hijaz",
   form: {plan: "arc"},
   practice: none,
+  dials: {
+    melisma: none, varies: none, answers: 20, unison: 30, broken: 15, rubato: none,
+    pauses: none, slows: 20, swells: 30,
+  },
   drums: {
     kick: [0, 6, 10],
     snare: [4, 12],

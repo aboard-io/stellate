@@ -8,7 +8,9 @@ let genre = {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
   form: {energy: "rise"},
-  practice: "interlock",
+  dials: {
+    trills: 20, graces: 25, runs: 10, slides: 20, varies: 15, unison: 55, hurries: 20,
+  },
   drums: {
     rim: [{at: 0, hard: true}, {at: 8, chance: 70}, {at: 12, chance: 40}],
     kit: "PERC", level: 19, dark: 1, reverb: 26,

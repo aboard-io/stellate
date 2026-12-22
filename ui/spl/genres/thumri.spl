@@ -8,6 +8,7 @@ let genre = {
   harmony: {held: true, settle: false, lean: false},
   form: {plan: "song", energy: "rise", even: false},
   practice: "flexible",
+  dials: {turns: 25, runs: none, drone: 25, rubato: 15},
   drums: {
     kick: [{at: 0, hard: true}, {at: 10, chance: 60}],
     hat: [7],

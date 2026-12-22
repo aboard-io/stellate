@@ -6,6 +6,10 @@ let genre = {
     follow: "stay", verse: [[1, 1, 6, 7], [1, 6, 7, 1]], chorus: [[6, 7, 1, 1], [4, 6, 7, 1]],
     bridge: [6, 4, 3, 7],
   },
+  dials: {
+    runs: 15, bends: none, tremolo: none, thirds: 30, stops: 15, chugs: none, gallop: 50,
+    fills: 25, double_time: none, dirt: 20,
+  },
   drums: {
     kick: [0, 2, 3, 8, 10, 11],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],

@@ -7,6 +7,10 @@ let genre = {
     chorus: [1, 6, 3, 7], bridge: [1, 5, 6, 4], held: false,
   },
   form: {plan: "arc", bars: 8},
+  dials: {
+    room: 20, layers: none, dropouts: none, clusters: 15, hat_rolls: 35, claps: none, kicks: 20,
+    chops: 35, touch: none, echo: 20, dirt: none, wear: 20,
+  },
   drums: {
     kick: [0, 3, 9, 12],
     snare: [0, 5, 8, 13],

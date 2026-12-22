@@ -4,6 +4,9 @@ let genre = {
   feel: {swing: 56},
   scale: "minor", tune_scale: "minor",
   harmony: {voicing: "sevenths", verse: [3, 5, 1, 6], chorus: [3, 5, 1, 6]},
+  dials: {
+    melisma: 30, room: none, rich: 40, hat_rolls: 15, claps: 20, pocket: 58, swells: none,
+  },
   drums: {
     kick: [0, 6, 9, 12],
     clap: [4, 12],

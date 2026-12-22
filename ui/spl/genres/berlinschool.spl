@@ -6,6 +6,10 @@ let genre = {
     bridge: [2, 7, 1, 2], held: false, lean: true,
   },
   form: {even: true},
+  dials: {
+    varies: 20, room: none, drone: 20, layers: 45, broken: 40, clusters: none, swells: 25,
+    wear: none,
+  },
   drums: {kit: "RHYTHM BOX", level: 0, echo: 0, reverb: 23},
   bass: {
     sound: "LADDER BASS", player: "UPRIGHT",

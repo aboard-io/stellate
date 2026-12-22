@@ -8,6 +8,9 @@ let genre = {
     verse: [1, 7, 1, 5], chorus: [1, 7, 1, 5], bridge: [1, 5, 6, 4], held: true,
   },
   form: {plan: "strophic", even: true},
+  dials: {
+    graces: 25, rolls: 40, varies: 20, unison: 35, drone: 10, lilt: 25, hurries: 10,
+  },
   drums: {
     kick: [{at: 0, hard: true}, 6],
     tom: [{at: 2, chance: 40}, 4, {at: 8, chance: 40}, 10],

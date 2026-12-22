@@ -3,6 +3,10 @@ let genre = {
   name: "SOFT ROCK", from: "ROCK", group: "SOFT ROCK", year: 1974, tempo: 116, scale: "major",
   tune_scale: "major",
   harmony: {verse: [1, 5, 6, 4], chorus: [1, 5, 6, 4], lean: true, split: true},
+  dials: {
+    bends: none, thirds: 20, stops: none, broken: 25, strum: 30, chugs: none, rich: 20,
+    pushes: 10, fills: none, swells: 20, contrast: none, dirt: none,
+  },
   drums: {
     kick: [0, 6, 8],
     open_hat: [2],

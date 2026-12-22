@@ -1,6 +1,10 @@
 # POST-ROCK
 let genre = {
   name: "POST-ROCK", from: "SPACE ROCK", year: 2003, place: "Austin", tempo: 72,
+  dials: {
+    bends: none, tremolo: 30, drone: none, layers: 50, swells: 40, contrast: 55, space: 65,
+    echo: 30, dirt: none,
+  },
   drums: {
     hat: [0, 4, 8, 12],
     dark: 1,

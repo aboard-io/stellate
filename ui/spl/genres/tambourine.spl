@@ -4,6 +4,10 @@ let genre = {
   feel: {swing: 54},
   key: "A#",
   harmony: {verse: [1, 6, 4, 5], chorus: [1, 5, 6, 4]},
+  dials: {
+    melisma: none, bends: none, answers: 20, stops: none, pushes: none, claps: 35, stomp: 20,
+    pocket: none, swells: 10, space: 60,
+  },
   drums: {
     kick: [0, 8, 10],
     snare: [0, 4, 8, 12],

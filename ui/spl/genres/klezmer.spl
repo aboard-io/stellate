@@ -5,6 +5,9 @@ let genre = {
   key: "D", scale: "harmonic minor", tune_scale: "harmonic minor",
   harmony: {verse: [1, 5, 5, 1], chorus: [1, 5, 5, 1], bridge: [1, 1, 5, 5]},
   form: {even: true},
+  dials: {
+    trills: 35, graces: 30, slides: 20, bends: 25, unison: 25, hurries: 30, accents: 15,
+  },
   drums: {
     kick: [0, 8],
     rim: [0, 4, 8, 12],

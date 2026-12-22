@@ -6,6 +6,10 @@ let genre = {
   harmony: {
     follow: "degree", verse: [2, 5, 1, 1], chorus: [1, 1, 6, 5], bridge: [2, 5, 1, 1],
   },
+  dials: {
+    slides: 35, room: 10, dropouts: none, octaves: 10, rich: 25, ghosts: none, claps: 20,
+    chops: none, pocket: 62, wear: none,
+  },
   drums: {
     kick: [0, 6, 8],
     snare: [4, 12],

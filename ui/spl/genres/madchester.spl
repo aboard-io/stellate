@@ -9,6 +9,10 @@ let genre = {
     bridge: [1, 1, 6, 5], held: true,
   },
   form: {plan: "dance", bars: 16},
+  dials: {
+    slides: 0, drone: none, layers: 25, pushes: 20, ghosts: 40, pocket: 60, contrast: none,
+    echo: 20, dirt: none, wear: none,
+  },
   drums: {
     kick: [0, 3, 6, 8, 13],
     snare: [4, 10, 12],

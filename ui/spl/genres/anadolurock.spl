@@ -3,6 +3,9 @@ let genre = {
   name: "ANADOLUROCK", from: "PSYCH ROCK", group: "TURKISH", year: 1972, place: "Istanbul",
   tempo: 106, key: "E", scale: "phrygian", tune_scale: "phrygian",
   harmony: {voicing: "triads", chorus: [1, 2, 1, 7], bridge: [2, 7, 1, 2]},
+  dials: {
+    trills: 15, unison: 25, fills: 20, contrast: none, echo: none, dirt: 25, wear: none,
+  },
   drums: {
     kick: [0, 6, 8, 14],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],

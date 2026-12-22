@@ -4,6 +4,9 @@ let genre = {
   tempo: 112,
   feel: {swing: 51},
   key: "E",
+  dials: {
+    bends: none, thirds: none, octaves: 25, fills: 20, pocket: none, bright: 56,
+  },
   drums: {
     kick: [0, 8, 10],
     hat: [0, 2, 4, 6, 8, 10, 11, 12, 14, 15],

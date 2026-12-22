@@ -3,6 +3,10 @@ let genre = {
   name: "HYPERPOP", from: "ELECTROPOP", year: 2021, place: "London", tempo: 160, key: "B",
   scale: "major", tune_scale: "major",
   harmony: {verse: [1, 5, 6, 4], chorus: [1, 6, 4, 5]},
+  dials: {
+    leaps: 15, room: none, dropouts: 20, octaves: none, broken: none, hat_rolls: 20,
+    claps: none, chops: 15, contrast: 30, dirt: 30, wear: 20, bright: none,
+  },
   drums: {
     kick: [0, 3, 7, 10],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],

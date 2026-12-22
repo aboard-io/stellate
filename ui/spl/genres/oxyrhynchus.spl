@@ -3,6 +3,9 @@ let genre = {
   name: "OXYRHYNCHUS", from: "DELPHIC", year: 300, place: "Oxyrhynchus", tempo: [84, 100],
   meter: "4/4", key: "G", scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {settle: true},
+  dials: {
+    melisma: none, unison: 0, drone: 0, rubato: 15, pauses: 20, slows: 10, accents: none,
+  },
   drums: {reverb: 19},
   bass: {
     sound: "BASS SINGERS", player: "BASS SINGERS",

@@ -6,6 +6,9 @@ let genre = {
   harmony: {
     verse: [1, 6, 2, 5], chorus: [1, 6, 2, 5], bridge: [4, 4, 5, 5], held: true, lean: true,
   },
+  dials: {
+    slides: 15, thirds: 25, broken: 15, rich: 30, rubato: 25, slows: 25, swells: 25,
+  },
   drums: {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [0, 2, 3, 5, 8, 10, 11, 13],

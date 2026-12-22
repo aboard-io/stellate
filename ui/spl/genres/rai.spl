@@ -7,6 +7,7 @@ let genre = {
     follow: "stay", verse: [[1, 1, 4, 1], [1, 1, 7, 1]], chorus: [1, 2, 7, 1],
     bridge: [2, 7, 1, 2], held: true,
   },
+  dials: {trills: 15, melisma: 25, slides: 20, answers: 25, claps: 20, cross: 15},
   drums: {
     kick: [0, 6, 8, 13],
     snare: [4, 12],

@@ -69,6 +69,8 @@ interface BandGenre {
   /** more players (a texture, another voice); how often a hit plays, by lane and step; the steps a lane always and never plays;
    * how full the song is from start to end, 0..1; what a song may use instead, and how often (B.rollGenre); genres mixed in */
   extras?: (BandPlayer & { trim?: number })[]; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
+  /** how it is played, 0 to 100 each (genre-dials.js) */
+  dials?: Record<string, number>;
   contour?: number[]; choose?: BandChoices; blend?: Record<string, number>;
   // GENRE DESIGN's (section 49), none in the factory's: what it is, when and where; its tempo range; its themes'
   // variations and how often a section plays one; a form of its own
@@ -193,6 +195,8 @@ interface BandNote {
   s: number; n: number; l: number; v: number; a?: number; g?: number; r?: number; o?: number; c?: number; p?: number;
   /** marks while it is written: a slide into the next, a crash, a ghost */
   slideNext?: number; crash?: number; ghost?: number;
+  /** what is sung on it, in a chant */
+  tok?: string;
 }
 /** a member's bar: its notes and its word (THEME AGAIN GROWS ...) */
 interface BandPart { notes: BandNote[]; w: string }
@@ -398,6 +402,8 @@ interface BandBuildOpts {
   /** the genre's own settings, over the genre: what the Studio's composers let you change */
   palette?: string; key?: number; mode?: BandModeName; chord?: BandGenre['chord']; plan?: BandGenre['plan']; swing?: number; cycleRot?: number; bpm?: number;
   genre?: string; themes?: (string | null | undefined)[] | null; members?: BandMembersWanted; seed?: number;
+  /** dials turned for this song, over the genre's */
+  dials?: Record<string, number>;
   bars?: number; whole?: boolean; lyric?: string; name?: string; literal?: boolean; rules?: BandRules | null;
 }
 /** addMember's choices */

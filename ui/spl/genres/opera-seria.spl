@@ -8,6 +8,10 @@ let genre = {
     bridge: [4, 4, 5, 5], settle: false,
   },
   form: {plan: "arc", even: true},
+  dials: {
+    trills: 30, graces: none, turns: 20, runs: 20, varies: 35, broken: none, strum: none,
+    rubato: 20, pauses: 15, slows: none, echoes: 15,
+  },
   drums: {level: 0, reverb: 12},
   bass: {
     sound: "CELLO", player: "CELLO",

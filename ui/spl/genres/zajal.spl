@@ -3,6 +3,10 @@ let genre = {
   name: "ZAJAL", from: "ABBASID", year: 1150, place: "Córdoba", tempo: 100,
   feel: {swing: 52},
   scale: "dorian", tune_scale: "dorian",
+  dials: {
+    trills: 10, graces: 10, varies: none, answers: 25, unison: 35, drone: none, claps: 25,
+    hurries: 10,
+  },
   drums: {
     kick: [0, 8],
     hat: [0, 2, 5, 8, 10, 13],

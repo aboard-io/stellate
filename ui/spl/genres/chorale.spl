@@ -6,6 +6,10 @@ let genre = {
     voicing: "sevenths", verse: [1, 4, 5, 1, 1, 2, 5, 1], chorus: [1, 4, 5, 1, 1, 2, 5, 1],
   },
   form: {plan: "song"},
+  dials: {
+    thirds: none, imitation: none, broken: 0, rich: 0, pauses: 40, slows: 25, swells: 20,
+    touch: 62, space: none,
+  },
   drums: {kit: "PERC", reverb: 0},
   bass: {
     sound: "CONTRABASS", player: "BASSES",

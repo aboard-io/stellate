@@ -9,6 +9,9 @@ let genre = {
     split: true,
   },
   form: {energy: "rise"},
+  dials: {
+    slides: 20, room: 20, layers: 50, dropouts: none, rich: 40, busy: 60, cross: 15, echo: none,
+  },
   drums: {
     clap: [{at: 4, chance: 50}, {at: 12, chance: 50}],
     hat: [0, {at: 1, hard: true}, 2, 3, 4, {at: 5, hard: true}, 6, 7, 8, {at: 9, hard: true}, 10, 11, 12, {at: 13, hard: true}, 14, 15],

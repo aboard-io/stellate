@@ -7,6 +7,9 @@ let genre = {
     chorus: [1, 1, 6, 6, 3, 3, 7, 7], bridge: [1, 5, 6, 4],
   },
   form: {energy: "auto"},
+  dials: {
+    room: none, drone: none, layers: 30, broken: 40, slows: 25, touch: 60, space: none,
+  },
   drums: {
     rim: [],
     echo: 30, reverb: 60,

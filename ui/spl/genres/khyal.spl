@@ -2,6 +2,10 @@
 let genre = {
   name: "KHYAL", from: "BADA KHYAL", year: 1965, place: "Mumbai", tempo: [132, 168],
   scale: "lydian", tune_scale: "lydian",
+  dials: {
+    melisma: 30, runs: 35, slides: 30, drone: 30, cross: 10, rubato: none, hurries: 25,
+    swells: none,
+  },
   drums: {
     kick: [0, 4, 14],
     hat: [{at: 3, chance: 40}, {at: 7, chance: 50}, {at: 11, chance: 40}],

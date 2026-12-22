@@ -8,6 +8,9 @@ let genre = {
     bridge: [1, 5, 5, 1], settle: true, lean: true,
   },
   form: {plan: "arc"},
+  dials: {
+    trills: 20, graces: 15, turns: 10, varies: 30, slows: 15, echoes: 15, touch: 50,
+  },
   drums: {
     snare: [0, 8, 12],
     kit: "WORLD PERC", level: 3, reverb: 30,

@@ -3,6 +3,9 @@
 let genre = {
   name: "HURRIAN CULT", from: "URLYRE", year: -1400, place: "Ugarit", tempo: [50, 64],
   scale: "phrygian", tune_scale: "phrygian",
+  dials: {
+    graces: none, tremolo: none, thirds: 25, drone: 10, broken: 30, rubato: 25, slows: 15,
+  },
   drums: {reverb: 17},
   bass: {
     sound: "HARP",

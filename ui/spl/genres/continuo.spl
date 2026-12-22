@@ -5,6 +5,10 @@ let genre = {
   key: "E", scale: "minor", tune_scale: "minor",
   harmony: {verse: [1, 7, 6, 5], chorus: [1, 7, 6, 5], bridge: [1, 5, 5, 1]},
   form: {plan: "song", even: false},
+  dials: {
+    trills: 15, graces: 15, broken: 20, strum: 40, clusters: none, rubato: 50, pauses: 20,
+    slows: 15, swells: none,
+  },
   drums: {kit: "PERC", level: -4, reverb: 13},
   bass: {
     sound: "CONTRABASS", player: "UPRIGHT",

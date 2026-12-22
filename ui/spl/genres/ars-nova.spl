@@ -7,6 +7,10 @@ let genre = {
     follow: "degree", verse: [1, 6, 4, 5], chorus: [2, 5, 1, 1], bridge: [1, 5, 6, 4],
   },
   practice: none,
+  dials: {
+    graces: 15, melisma: none, imitation: 10, drone: none, lilt: none, rubato: 10, pauses: none,
+    slows: 15, swells: 10, accents: 15, touch: 48,
+  },
   drums: {kit: "WORLD PERC", reverb: 19},
   bass: {
     sound: "BASS SINGERS", player: "BASS SINGERS",

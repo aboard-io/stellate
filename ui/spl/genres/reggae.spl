@@ -10,6 +10,10 @@ let genre = {
     chorus: [[6, 7, 1, 1], [1, 4, 5, 1]], held: false, lean: false,
   },
   form: {plan: "dub"},
+  dials: {
+    melisma: none, bends: none, room: 15, answers: none, dropouts: 10, stops: none, octaves: 0,
+    skank: 50, pushes: none, fills: none, cross: 10, pocket: 60, echo: 25,
+  },
   drums: {
     kick: [8],
     snare: [],

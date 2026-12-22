@@ -4,6 +4,10 @@ let genre = {
   name: "ABBASID", from: "QIYAN COURT", year: 800, place: "Baghdad", tempo: [66, 82],
   meter: "4/4", scale: "mixolydian", tune_scale: "mixolydian",
   form: {plan: "song"},
+  dials: {
+    trills: 20, graces: 15, melisma: none, varies: 20, answers: 15, unison: 40, drone: 15,
+    rubato: none,
+  },
   drums: {
     kick: [{at: 0, hard: true}, 6],
     rim: [3, 10, 12],

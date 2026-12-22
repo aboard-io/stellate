@@ -2,6 +2,7 @@
 let genre = {
   name: "ROBOT POP", from: "DUSSELDORF", year: 1978, scale: "major", tune_scale: "major",
   harmony: {voicing: "sevenths", verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5]},
+  dials: {varies: none, room: 15, layers: 25, broken: 30, echo: none, wear: 5},
   drums: {
     kick: [0, 4, 8, 12],
     hat: [],

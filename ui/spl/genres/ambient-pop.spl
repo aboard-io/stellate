@@ -3,6 +3,7 @@ let genre = {
   name: "AMBIENT POP", from: "DREAM POP", year: 1993, place: "Sutton Courtenay", tempo: 84,
   scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {voicing: "ninths", verse: [1, 5, 7, 5], chorus: [1, 5, 7, 5]},
+  dials: {tremolo: none, room: 20, layers: 35, broken: 20, swells: 30},
   drums: {
     kick: [0, 10],
     snare: [8],

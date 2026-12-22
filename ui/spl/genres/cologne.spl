@@ -6,6 +6,10 @@ let genre = {
     held: false, lean: true,
   },
   form: {even: true},
+  dials: {
+    leaps: 45, dropouts: none, clusters: 25, pauses: 10, contrast: 40, space: 60, echo: none,
+    wear: none,
+  },
   drums: {level: 0, echo: 0, reverb: 21},
   bass: {
     sound: "GRAND PIANO", player: "LEFT",

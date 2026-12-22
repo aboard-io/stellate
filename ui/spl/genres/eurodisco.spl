@@ -8,6 +8,9 @@ let genre = {
     bridge: [4, 4, 5, 5], held: false,
   },
   form: {bars: 8, even: true},
+  dials: {
+    layers: 25, octaves: 35, broken: 20, strum: none, pushes: none, fills: 20, claps: 20,
+  },
   drums: {
     snare: [4, 12],
     clap: [],

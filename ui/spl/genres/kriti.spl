@@ -4,6 +4,10 @@ let genre = {
   name: "KRITI", from: "RAGA", group: "CARNATIC", year: 1810, place: "Thanjavur",
   dated: "stellate", tempo: [76, 96], key: "G", scale: "major", tune_scale: "major",
   form: {plan: "rondo", even: true},
+  dials: {
+    trills: 25, melisma: 20, runs: none, slides: 40, tremolo: none, varies: 35, answers: none,
+    unison: 30, drone: 25, cross: 10, hurries: none,
+  },
   drums: {
     kick: [0, 8, 12],
     clap: [0, 8, 12],

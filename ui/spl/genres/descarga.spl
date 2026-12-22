@@ -4,6 +4,10 @@ let genre = {
   tune_scale: "mixolydian",
   harmony: {verse: [1, 5, 1, 5], chorus: [1, 5, 1, 5]},
   form: {plan: "arc"},
+  dials: {
+    trills: 5, varies: 35, thirds: none, answers: none, unison: none, stops: 15, fours: 25,
+    strum: none, busy: 60, cross: 35,
+  },
   drums: {
     kick: [0, 6, 10],
     snare: [4, 12],

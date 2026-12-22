@@ -8,6 +8,10 @@ let genre = {
     bridge: [1, 4, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
   },
   form: {plan: "song"},
+  dials: {
+    trills: none, bends: 20, answers: none, stops: 15, chugs: 25, fills: none, stomp: 10,
+    lilt: 20, dirt: 20,
+  },
   drums: {
     kick: [0, 8, 11],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],

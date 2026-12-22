@@ -9,6 +9,9 @@ let genre = {
   },
   form: {even: true},
   practice: "flexible",
+  dials: {
+    trills: 30, turns: 20, melisma: 30, drone: 25, rubato: 60, pauses: 35, slows: 25,
+  },
   drums: {plays: false, kit: "PERC", reverb: 6},
   bass: {
     sound: "DRONE STRING", player: "DRONE STRING",

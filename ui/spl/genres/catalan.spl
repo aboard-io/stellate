@@ -4,6 +4,10 @@ let genre = {
   tempo: 116, key: "G", scale: "phrygian", tune_scale: "phrygian",
   harmony: {verse: [1, 5, 1, 5], chorus: [1, 5, 1, 5], held: true, lean: true},
   form: {plan: "dance", even: false},
+  dials: {
+    melisma: 10, varies: none, room: none, answers: 20, broken: none, strum: 55, claps: 45,
+    cross: 25, rubato: none, hurries: 5, slows: none, swells: none,
+  },
   drums: {
     kick: [],
     snare: [],

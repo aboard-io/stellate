@@ -6,6 +6,9 @@ let genre = {
   harmony: {
     verse: [1, 5, 1, 5], chorus: [1, 5, 1, 5], bridge: [1, 5, 5, 1], settle: true, lean: true,
   },
+  dials: {
+    trills: 10, slides: 15, walking: 10, broken: 45, lilt: 15, rubato: 15, swells: 15,
+  },
   drums: {plays: false, kit: "PERC", level: -4, reverb: 7},
   bass: {
     sound: "UPRIGHT BASS", player: "UPRIGHT",

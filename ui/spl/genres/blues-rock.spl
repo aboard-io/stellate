@@ -4,6 +4,10 @@ let genre = {
   tempo: 105,
   feel: {swing: 64},
   key: "G",
+  dials: {
+    trills: 5, slides: none, bends: 35, answers: 15, stops: 20, walking: none, fills: 25,
+    lilt: none, pocket: none, dirt: 25,
+  },
   drums: {
     hat: [0, 1, 2, 4, 6, 8, 10, 12, 14],
     kit: "POWER", level: 2, reverb: 16,

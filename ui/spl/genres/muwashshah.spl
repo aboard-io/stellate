@@ -6,6 +6,10 @@ let genre = {
   key: "C",
   harmony: {held: true, settle: false},
   form: {plan: "aaba"},
+  dials: {
+    trills: 15, graces: 15, melisma: 20, answers: none, unison: 40, drone: none, rubato: none,
+    hurries: 5, swells: 15,
+  },
   drums: {
     kick: [{at: 0, hard: true}, 10, 12],
     hat: [{at: 4, chance: 30}, {at: 18, chance: 40}],

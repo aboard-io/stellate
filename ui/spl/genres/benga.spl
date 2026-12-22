@@ -3,6 +3,10 @@ let genre = {
   name: "BENGA", from: "SOUKOUS", group: "KENYAN POP", year: 1972, place: "Nairobi", tempo: 140,
   harmony: {voicing: "sevenths", verse: [1, 1, 5, 5], chorus: [1, 1, 5, 5]},
   practice: none,
+  dials: {
+    runs: 10, varies: none, thirds: none, answers: 25, octaves: 15, broken: 45, busy: 58,
+    double_time: none,
+  },
   drums: {
     kick: [0, 8],
     snare: [4, 12],

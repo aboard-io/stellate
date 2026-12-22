@@ -6,6 +6,9 @@ let genre = {
   key: "D",
   harmony: {verse: [1, 1, 5, 5], chorus: [1, 5, 5, 1], bridge: [4, 4, 5, 5]},
   form: {even: true},
+  dials: {
+    trills: 20, leaps: 10, thirds: 40, answers: 25, strum: 35, slows: 25, swells: 20,
+  },
   drums: {plays: false, kit: "PERC", level: -3},
   bass: {
     sound: "UPRIGHT BASS", player: "UPRIGHT BASS",

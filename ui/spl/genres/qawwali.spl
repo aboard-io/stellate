@@ -9,6 +9,9 @@ let genre = {
   },
   form: {plan: "arc"},
   practice: "drone",
+  dials: {
+    melisma: 30, runs: 15, varies: 20, answers: 40, drone: 20, claps: 45, hurries: 30,
+  },
   drums: {
     kick: [0, 6, 8, 14],
     clap: [0, 4, 8, 12],

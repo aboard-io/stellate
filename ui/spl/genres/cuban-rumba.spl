@@ -8,6 +8,7 @@ let genre = {
     lean: true,
   },
   form: {plan: "dance"},
+  dials: {melisma: 15, answers: 40, layers: 25, busy: 60, cross: 40, hurries: 20},
   drums: {
     kick: [0, 6, 10],
     hat: [2, 4, 7, 10, 12, 15],

@@ -5,6 +5,10 @@ let genre = {
   scale: "mixolydian", tune_scale: "mixolydian",
   form: {plan: "strophic"},
   practice: none,
+  dials: {
+    melisma: none, unison: 0, drone: none, lilt: 10, rubato: none, pauses: 20, slows: 15,
+    swells: 10, accents: 15, echoes: none, space: none,
+  },
   chords: {
     line: [[0, 1, 2], [2, 3, 2], [4, 4, 2], [6, 5, 2], [8, 4, 2], [10, 3, 2], [12, 2, 2], [14, 1, 2]],
     pan: -13,

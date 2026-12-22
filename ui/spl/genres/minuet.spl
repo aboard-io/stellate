@@ -7,6 +7,9 @@ let genre = {
     settle: true, lean: true,
   },
   form: {even: true},
+  dials: {
+    trills: 25, turns: 15, hands: 25, lilt: 10, rubato: 15, echoes: 25, touch: 42,
+  },
   drums: {
     rim: [0],
     kit: "PERC", level: 5, reverb: 30,

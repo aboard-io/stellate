@@ -7,6 +7,10 @@ let genre = {
     voicing: "triads", verse: [1, 5, 1, 5, 4, 5, 1, 5], chorus: [1, 5, 1, 5, 4, 5, 1, 5],
   },
   form: {plan: "song"},
+  dials: {
+    trills: none, tremolo: none, thirds: 25, broken: 35, lilt: 15, rubato: 25, pauses: none,
+    slows: 20, swells: 30, contrast: none,
+  },
   drums: {
     kick: [],
     tom: [],

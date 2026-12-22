@@ -3,6 +3,9 @@ let genre = {
   name: "NEOTRAD CTRY", from: "COUNTRY", year: 1990, tempo: 121,
   feel: {swing: 52, on: 8},
   harmony: {verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1]},
+  dials: {
+    graces: none, slides: 20, thirds: 20, broken: none, strum: 20, fills: 15, lilt: 10,
+  },
   drums: {
     kick: [0, 8, 14],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],

@@ -9,6 +9,9 @@ let genre = {
     settle: true, lean: true,
   },
   form: {plan: "rondo", even: true},
+  dials: {
+    trills: 25, graces: 20, unison: 40, drone: 10, rubato: 10, slows: 15, swells: 15,
+  },
   drums: {
     kick: [{at: 0, hard: true}, 8],
     rim: [2, 6, 12],

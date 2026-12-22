@@ -6,6 +6,7 @@ let genre = {
     verse: [1, 1, 6, 7, 1, 4, 5, 1], chorus: [1, 1, 6, 7, 1, 4, 5, 1], held: true,
   },
   form: {plan: "arc"},
+  dials: {trills: 10, tremolo: 15, stops: 15, slows: 15, swells: 20, accents: 35},
   drums: {
     kick: [0, 6, 8],
     snare: [4, 12],

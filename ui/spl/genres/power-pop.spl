@@ -5,6 +5,9 @@ let genre = {
   harmony: {
     follow: "semitone", verse: [1, 2, 4, 1], chorus: [1, 2, 4, 1], lean: false, split: false,
   },
+  dials: {
+    thirds: 20, stops: 15, walking: none, fills: 25, claps: 15, contrast: 25,
+  },
   drums: {
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14],
     open_hat: [2],

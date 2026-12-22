@@ -9,7 +9,7 @@ const isMap = x => x != null && typeof x === 'object' && !Array.isArray(x), clam
 const deep = v => Array.isArray(v) && Array.isArray(v[0]);
 const LANES = Object.keys(G.LANES), LANE_NAME = { kick: 'KICK', snare: 'SNARE', clap: 'CLAP', hat: 'HAT', open_hat: 'OPEN', tom: 'TOM', rim: 'RIM', bell: 'BELL' };
 const PLAYERS = ['drums', 'bass', 'chords', 'lead', 'texture', 'voice'], ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-const PANELS = { GROOVE: LANES.map(k => 'drums.' + k).concat(['drums.always', 'drums.never', 'drums.grooves', 'drums.plays', 'drums.rolls', 'drums.with_bass', 'meter']), FEEL: ['tempo', 'feel.swing', 'feel.on', 'feel.loose'],
+const PANELS = { DIALS: G.FIELDS.map(f => f.path).filter(p => p.startsWith('dials.')), GROOVE: LANES.map(k => 'drums.' + k).concat(['drums.always', 'drums.never', 'drums.grooves', 'drums.plays', 'drums.rolls', 'drums.with_bass', 'meter']), FEEL: ['tempo', 'feel.swing', 'feel.on', 'feel.loose'],
   HARMONY: G.FIELDS.map(f => f.path).filter(p => /^harmony\.|^(key|scale|tune_scale|tuning|practice)$/.test(p)), FORM: G.FIELDS.map(f => f.path).filter(p => p.startsWith('form.')), BAND: G.FIELDS.map(f => f.path).filter(p => /^(bass|chords|lead|texture|voice|style)\./.test(p)).concat(['kit', 'level', 'dark', 'pan', 'chorus', 'echo', 'reverb', 'effect', 'moves', 'grows'].map(k => 'drums.' + k)) };
 
 function el(parent, tag, cls, text, attrs) { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; for (const [k, v] of Object.entries(attrs || {})) x.setAttribute(k, v); if (parent) parent.append(x); return x; }
@@ -90,10 +90,19 @@ function panel(me, name, body, tools) {
   const own = (PANELS[name] || []).filter(p => me.map && me.map.from && G.get(me.map, p) !== undefined && !p.endsWith('.from'));
   if (own.length) { btn(h, 'as', 'AS ' + me.map.from.toUpperCase(), null, () => { let s = me.src; for (const p of own) s = G.put(s, p, undefined); take(me, s, ''); }, 'Take back what is changed here: as ' + me.map.from); }
   if (tools) tools(h); body(box);
-  if (k) { const x = box.querySelector('[data-k="' + CSS.escape(k) + '"]'); if (x) x.focus({ preventScroll: true }); } for (const [n, y] of scroll) { const x = box.querySelector('[data-scroll="' + n + '"]'); if (x) x.scrollTop = y; }
+  if (k) { const x = box.querySelector('[data-k="' + CSS.escape(k) + '"]'); if (x) x.focus({ preventScroll: true }); } if (me.want) { const x = box.querySelector('[data-k="' + me.want + '"]'); if (x) { me.want = ''; x.focus({ preventScroll: true }); } } for (const [n, y] of scroll) { const x = box.querySelector('[data-scroll="' + n + '"]'); if (x) x.scrollTop = y; }
 }
 const DRAW = {};
 function draw(me, only) { for (const n of Object.keys(DRAW)) if (!only || n === only) DRAW[n](me); if (me.step >= 0) beat(me, me.step); }
+
+// ---- how it is played: a slider a dial, the genre's own few and any other
+DRAW.DIALS = me => panel(me, 'DIALS', box => {
+  const D = root.S88GenreDials, w = me.whole.dials || {}, rows = el(box, 'div', 'gp-dials'), say = el(box, 'p', 'gp-say gp-about', '', { 'aria-live': 'off' }), tell = n => { me.dial = n; say.textContent = D.DIALS[n] ? D.DIALS[n].about : ''; };
+  for (const n of D.NAMES) { if (w[n] === undefined) continue; const d = D.DIALS[n], x = el(rows, 'div', 'gp-dial'), r = slide(x, 'dial-' + n, d.label, 0, 100, w[n], v => v === d.rest ? (d.mid ? 'EVEN' : 'NONE') : d.mid ? (v > 50 ? '+' : '−') + Math.abs(v - 50) : v + '%', v => { tell(n); edit(me, 'dials.' + n, v, true); });
+    r.title = d.about; r.setAttribute('aria-description', d.about); r.addEventListener('focus', () => tell(n)); r.addEventListener('pointerdown', () => tell(n)); btn(x, 'dialx-' + n, '−', null, () => { if (document.activeElement) document.activeElement.blur(); me.dial = ''; me.want = 'dial+'; edit(me, 'dials.' + n, null); }, 'Take ' + d.label + ' out'); }
+  tell(w[me.dial] === undefined ? '' : me.dial);
+}, h => { const D = root.S88GenreDials, w = me.whole.dials || {}, s = menu(h, 'dial+', '', [['', 'ADD']], '', n => { if (!n) return; if (document.activeElement) document.activeElement.blur(); me.dial = n; me.want = 'dial-' + n; edit(me, 'dials.' + n, D.DIALS[n].rest); }); s.setAttribute('aria-label', 'Add a dial');
+  for (const g of D.GROUPS) { const l = D.NAMES.filter(n => D.DIALS[n].group === g && w[n] === undefined); if (!l.length) continue; const o = el(s, 'optgroup', '', null, { label: g }); for (const n of l) { const q = el(o, 'option', '', D.DIALS[n].label, { title: D.DIALS[n].about }); q.value = n; } } });
 
 // ---- the drummer's bar: a hit's height is how often it is played
 const hitsOf = (v, n) => { const a = Array(n).fill(null); for (const h of v || []) a[isMap(h) ? h.at : h] = { hard: !!(isMap(h) && h.hard), chance: (isMap(h) && h.chance) || 100 }; return a; };

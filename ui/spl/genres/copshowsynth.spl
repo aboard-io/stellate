@@ -9,6 +9,10 @@ let genre = {
     chorus: [1, 1, 6, 6, 4, 4, 5, 5], bridge: [4, 4, 5, 5], held: true, lean: false,
     split: false,
   },
+  dials: {
+    tremolo: none, octaves: 25, broken: none, clusters: none, swells: 15, contrast: 25,
+    echo: 25, dirt: 10,
+  },
   drums: {
     kick: [0, 7, 10],
     snare: [4, 12],

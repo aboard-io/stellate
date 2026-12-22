@@ -8,6 +8,9 @@ let genre = {
     chorus: [1, 1, 6, 4, 1, 2, 5, 1], bridge: [1, 5, 5, 1], settle: true, lean: true,
   },
   form: {plan: "strophic"},
+  dials: {
+    turns: 10, broken: 45, rubato: 35, pauses: 10, slows: 25, swells: 35, contrast: 20,
+  },
   drums: {plays: false, kit: "PERC", level: -4, reverb: 17},
   bass: {
     sound: "CONCERT GRAND", player: "CONCERT GRAND",

@@ -10,6 +10,10 @@ let genre = {
   },
   form: {plan: "arc"},
   practice: "flexible",
+  dials: {
+    trills: 15, turns: 25, melisma: 25, broken: 50, rubato: 50, slows: 25, swells: 35,
+    touch: 66,
+  },
   drums: {plays: false, kit: "PERC", level: -4, reverb: 11},
   bass: {
     sound: "CONCERT GRAND", player: "CONCERT GRAND",

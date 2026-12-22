@@ -8,6 +8,10 @@ let genre = {
     bridge: [6, 6, 1, 1],
   },
   form: {bars: 8, even: true},
+  dials: {
+    trills: none, slides: 25, answers: 20, unison: none, hat_rolls: 15, claps: none, cross: 20,
+    kicks: 20, dirt: 30,
+  },
   drums: {
     clap: [],
     rolls: true, kit: "BOOM", reverb: 4, effect: {type: "warm", amount: 40, mix: 70},

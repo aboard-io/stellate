@@ -8,6 +8,10 @@ let genre = {
   harmony: {lean: false},
   form: {plan: "strophic", energy: "auto", even: false},
   practice: none,
+  dials: {
+    trills: 25, melisma: none, tremolo: none, leaps: none, answers: none, unison: 35, lilt: 10,
+    rubato: 10, pauses: none, slows: 15, swells: 20,
+  },
   drums: {
     kick: [{at: 0, hard: true}, {at: 7, chance: 30}],
     rim: [{at: 3, chance: 30}, 4, 6, {at: 9, chance: 30}, 10],

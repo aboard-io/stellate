@@ -3,6 +3,10 @@ let genre = {
   name: "FUNK CARIOCA", from: "MIAMI BASS", group: "BRAZILIAN", year: 2022,
   place: "Rio de Janeiro", tempo: 130, tune_scale: "minor",
   harmony: {bridge: [1, 1, 1, 1]},
+  dials: {
+    slides: none, answers: 25, dropouts: 25, hat_rolls: none, claps: 20, kicks: 15, chops: 20,
+    dirt: 20,
+  },
   drums: {
     kick: [0, {at: 3, chance: 30}, 8, 11],
     snare: [3, 6, 12],

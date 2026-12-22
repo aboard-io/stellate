@@ -5,6 +5,7 @@ let genre = {
   key: "D",
   harmony: {verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5], bridge: [4, 4, 5, 5]},
   form: {plan: "arc", bars: 16},
+  dials: {thirds: 30, answers: 25, layers: 15, broken: 35, cross: 25, lilt: 5},
   drums: {
     kick: [0, 6, 8],
     snare: [4, 12],

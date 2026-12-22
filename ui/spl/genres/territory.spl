@@ -3,6 +3,10 @@ let genre = {
   name: "TERRITORY", from: "NEWORLEANS", year: 1932, place: "Kansas City", tempo: 132,
   feel: {swing: 64},
   harmony: {verse: [1, 1, 1, 1, 4, 4, 1, 1], chorus: [1, 1, 1, 1, 4, 4, 1, 1]},
+  dials: {
+    trills: none, slides: none, bends: 15, varies: none, answers: 40, imitation: none,
+    layers: 20, stops: 15, walking: 50, rich: 20, hurries: none,
+  },
   drums: {
     kick: [0, 4, 8, 12],
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14],

@@ -7,6 +7,10 @@ let genre = {
     lean: false,
   },
   form: {plan: "arc", even: false},
+  dials: {
+    trills: 15, graces: 25, varies: 30, drone: 30, strum: none, busy: 52, lilt: none,
+    rubato: none, pauses: none, hurries: 10, accents: 20,
+  },
   drums: {
     snare: [0, 4, 8, 12],
     plays: true, level: -2, reverb: 32,

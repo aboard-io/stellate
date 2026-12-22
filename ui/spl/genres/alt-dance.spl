@@ -7,6 +7,10 @@ let genre = {
   harmony: {
     voicing: "triads", verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1], bridge: [1, 1, 6, 5],
   },
+  dials: {
+    layers: 30, octaves: 30, claps: 15, stomp: none, pocket: none, contrast: 20, space: none,
+    dirt: 15,
+  },
   drums: {
     snare: [4, 12],
     clap: [],

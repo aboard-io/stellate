@@ -8,6 +8,9 @@ let genre = {
     settle: true, lean: true, split: true,
   },
   form: {plan: "aaba"},
+  dials: {
+    trills: 10, graces: 15, slides: 20, thirds: 10, rubato: 10, swells: 20, wear: 30,
+  },
   drums: {
     kick: [0, 8],
     snare: [4, 12],

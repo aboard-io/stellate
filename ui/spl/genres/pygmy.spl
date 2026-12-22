@@ -9,6 +9,7 @@ let genre = {
   },
   form: {plan: "dance", even: true},
   practice: "interlock",
+  dials: {leaps: 45, varies: 25, imitation: 30, layers: 35, claps: 25, cross: 40},
   drums: {
     clap: [0, 3, 6, 9],
     tom: [{at: 2, chance: 60}, 5, {at: 8, chance: 60}, 11],

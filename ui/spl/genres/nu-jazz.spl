@@ -5,6 +5,10 @@ let genre = {
   key: "A",
   harmony: {voicing: "sevenths", chorus: [1, 7, 6, 5], held: true},
   form: {bars: 16, even: false},
+  dials: {
+    bends: 10, room: 15, layers: 25, stops: none, fours: 0, comping: 50, rich: 50, ghosts: 30,
+    fills: none, pocket: none,
+  },
   drums: {
     kick: [0, 4, 8, 12],
     snare: [4, 12],

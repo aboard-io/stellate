@@ -8,6 +8,10 @@ let genre = {
     verse: [[1, 1, 4, 4], [1, 4, 1, 4], [1, 7, 4, 4]], chorus: [[4, 5, 1, 1], [1, 3, 4, 5]],
     bridge: [[4, 4, 1, 1], [1, 1, 1, 1]],
   },
+  dials: {
+    layers: 40, dropouts: 15, octaves: 0, strum: none, pushes: none, fills: none, claps: 20,
+    stomp: 0, pocket: 55, swells: none, space: 50,
+  },
   drums: {
     clap: [{at: 4, hard: true}, {at: 7, chance: 12}, {at: 12, hard: true}, {at: 15, chance: 20}],
     hat: [{at: 1, chance: 55}, 3, {at: 5, chance: 55}, 7, {at: 9, chance: 55}, 11, {at: 13, chance: 55}, 15],

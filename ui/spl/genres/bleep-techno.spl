@@ -4,6 +4,10 @@ let genre = {
   tempo: 124, tune_scale: "minor",
   harmony: {chorus: [6, 7, 1, 3], bridge: [6, 4, 3, 7]},
   form: {even: false},
+  dials: {
+    room: 20, layers: 40, acid: 15, hat_rolls: none, cross: none, stomp: none, half_time: 0,
+    echo: 30, dirt: none,
+  },
   drums: {
     clap: [],
     hat: [2, 6, 10, 14],

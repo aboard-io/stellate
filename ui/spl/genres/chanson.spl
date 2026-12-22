@@ -8,6 +8,10 @@ let genre = {
     verse: [1, 5, 1, 5, 6, 4, 5, 1], chorus: [1, 5, 1, 5, 6, 4, 5, 1], bridge: [1, 5, 5, 1],
     held: false, settle: true,
   },
+  dials: {
+    trills: 10, graces: none, turns: none, melisma: 5, runs: none, thirds: none, lilt: none,
+    rubato: 40, pauses: 15, hurries: 15, slows: 30, swells: 30,
+  },
   drums: {kit: "PERC", reverb: 8},
   bass: {line: [[0, 1, 1], [3, 1, 1], [11, 3, 1]], level: 14, reverb: 11},
   chords: {

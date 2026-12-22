@@ -5,6 +5,10 @@ let genre = {
   tempo: [50, 66], scale: "hijaz", tune_scale: "hijaz",
   form: {plan: "arc", energy: "rise"},
   practice: "flexible",
+  dials: {
+    trills: 30, graces: none, runs: 15, slides: 20, tremolo: 25, room: 15, unison: none,
+    drone: 25, rubato: 55, pauses: 35, slows: none, swells: none,
+  },
   drums: {
     kick: [],
     rim: [],

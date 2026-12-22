@@ -8,6 +8,10 @@ let genre = {
     held: false,
   },
   form: {plan: "dub"},
+  dials: {
+    room: none, layers: none, octaves: none, broken: none, claps: none, half_time: 0, rubato: 0,
+    slows: 20, swells: 25, contrast: 30, touch: none, space: 65,
+  },
   drums: {
     kick: [0, 6, 10],
     snare: [8],

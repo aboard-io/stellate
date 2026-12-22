@@ -9,6 +9,10 @@ let genre = {
     bridge: [1, 1, 6, 5], held: true,
   },
   form: {bars: 16},
+  dials: {
+    melisma: none, slides: 15, room: 15, layers: none, dropouts: 15, octaves: none, rich: none,
+    ghosts: 20, hat_rolls: 10, claps: none, chops: 15, lilt: 30,
+  },
   drums: {
     kick: [0, {at: 7, chance: 35}, 10],
     snare: [{at: 4, hard: true}, {at: 7, chance: 20}, {at: 12, hard: true}, {at: 15, chance: 25}],

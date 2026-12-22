@@ -7,6 +7,10 @@ let genre = {
     verse: [[1, 1, 4, 4], [1, 7, 4, 1], [1, 1, 7, 4]], chorus: [[4, 5, 1, 1], [1, 6, 7, 1]],
     lean: false, split: false,
   },
+  dials: {
+    bends: 10, thirds: none, walking: none, strum: none, chugs: 10, fills: 25, claps: none,
+    contrast: 30, dirt: 20,
+  },
   drums: {
     kick: [0, {at: 2, chance: 20}, {at: 6, chance: 30}, 8, {at: 10, chance: 60}, {at: 14, chance: 15}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],

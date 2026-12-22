@@ -3,6 +3,10 @@ let genre = {
   name: "NEWJACKBAND", from: "NEW JACK", place: "Minneapolis", tempo: 104,
   feel: {swing: 64},
   scale: "mixolydian", tune_scale: "mixolydian",
+  dials: {
+    melisma: none, thirds: 15, answers: 25, stops: 20, fills: 25, claps: 25, kicks: none,
+    lilt: 25,
+  },
   drums: {
     kick: [0, 3, 8, 10],
     rim: [7, 15],

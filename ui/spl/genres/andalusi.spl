@@ -5,6 +5,10 @@ let genre = {
   feel: {swing: 52},
   scale: "phrygian", tune_scale: "phrygian",
   form: {plan: "arc"},
+  dials: {
+    graces: none, melisma: 25, varies: none, answers: 25, unison: 45, drone: 10, rubato: 10,
+    hurries: 20,
+  },
   drums: {
     kick: [],
     rim: [],

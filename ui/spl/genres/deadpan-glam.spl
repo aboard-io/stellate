@@ -3,6 +3,9 @@ let genre = {
   name: "DEADPAN GLAM", from: "GLAM ROCK", year: 1972, tempo: 98,
   feel: {swing: 50, on: 8},
   harmony: {verse: [1, 4, 1, 4, 1, 4, 5, 4], chorus: [1, 4, 1, 4, 1, 4, 5, 4]},
+  dials: {
+    room: 15, answers: none, fills: none, claps: 20, stomp: 25, pocket: 56, dirt: 18,
+  },
   drums: {
     clap: [],
     hat: [0, 2, 4, 5, 6, 8, 10, 12, 14],

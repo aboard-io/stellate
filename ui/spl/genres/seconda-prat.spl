@@ -7,6 +7,9 @@ let genre = {
     settle: true, lean: true,
   },
   form: {plan: "arc", even: true},
+  dials: {
+    trills: 25, strum: 35, clusters: 10, rubato: 45, pauses: 15, slows: 20, swells: 20,
+  },
   drums: {plays: false, kit: "WORLD PERC", reverb: 18},
   bass: {
     sound: "CELLO", player: "CELLO",

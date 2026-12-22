@@ -7,6 +7,10 @@ let genre = {
     verse: [[1, 1, 6, 6], [1, 4, 1, 4]], chorus: [[6, 3, 7, 1], [4, 6, 1, 7]], held: false,
     lean: true, split: true,
   },
+  dials: {
+    room: none, drone: 0, layers: none, dropouts: 10, broken: 25, claps: none, touch: none,
+    space: 62, dirt: 10,
+  },
   drums: {
     hat: [0, 1, 2, 4, 6, 8, 10, 12, 13, 14],
     rim: [7],

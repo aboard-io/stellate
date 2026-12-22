@@ -7,6 +7,10 @@ let genre = {
     bridge: [1, 5, 5, 1], settle: true, lean: true,
   },
   form: {even: false},
+  dials: {
+    trills: 10, slides: 10, thirds: none, answers: 10, octaves: none, fills: none, claps: none,
+    stomp: none, rubato: 5, slows: 15, swells: 20, accents: 10,
+  },
   drums: {
     kick: [0, 4, 8, 12],
     snare: [12],

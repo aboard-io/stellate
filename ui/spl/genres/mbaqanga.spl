@@ -6,6 +6,10 @@ let genre = {
     settle: false, lean: false, split: false,
   },
   form: {plan: "dance", even: true},
+  dials: {
+    trills: 5, graces: none, slides: none, thirds: 20, answers: 35, walking: none, strum: none,
+    pushes: 15, busy: 55, fills: 15, lilt: 10,
+  },
   drums: {
     kick: [0, 6, 8, 14],
     hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],

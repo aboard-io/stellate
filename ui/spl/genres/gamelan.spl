@@ -10,6 +10,9 @@ let genre = {
   },
   form: {plan: "arc"},
   practice: "interlock",
+  dials: {
+    unison: 0, layers: 25, busy: 55, hurries: 20, slows: 30, echoes: 10, touch: 60,
+  },
   drums: {
     tom: [0],
     bell: [0, 4, 8, 12],

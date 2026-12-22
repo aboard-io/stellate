@@ -6,6 +6,10 @@ let genre = {
   scale: "minor", tune_scale: "minor",
   harmony: {verse: [1, 1, 6, 5], chorus: [1, 6, 3, 7], bridge: [4, 4, 5, 5]},
   form: {plan: "song"},
+  dials: {
+    room: 20, dropouts: 15, ghosts: none, chops: 10, lilt: none, pocket: 63, echo: 25,
+    bright: 42,
+  },
   drums: {
     kick: [0, 8, 10],
     snare: [4, 12],

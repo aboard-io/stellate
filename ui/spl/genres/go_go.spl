@@ -4,6 +4,10 @@ let genre = {
   feel: {swing: 66},
   key: "E", scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {follow: "stay", chorus: [1, 1, 1, 1], bridge: [4, 4, 1, 1]},
+  dials: {
+    bends: none, answers: 30, locked: none, dropouts: 10, stops: none, pushes: none, busy: 60,
+    ghosts: 35, fills: 25, cross: 40, lilt: 15, accents: none,
+  },
   drums: {
     kick: [0, 3, {at: 6, chance: 40}, {at: 7, chance: 30}, 10, {at: 14, chance: 40}],
     snare: [{at: 4, hard: true}, {at: 12, hard: true}],

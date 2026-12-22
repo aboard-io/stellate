@@ -5,6 +5,9 @@ let genre = {
   meter: "6/8",
   harmony: {verse: [1, 1, 5, 5], chorus: [4, 4, 1, 1]},
   form: {plan: "strophic"},
+  dials: {
+    graces: 10, layers: 20, rubato: none, swells: none, accents: 10, touch: 58,
+  },
   drums: {reverb: 24},
   bass: {line: [[0, 1, 6], [6, 5, 4]], reverb: 34},
   chords: {

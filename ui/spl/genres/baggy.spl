@@ -5,6 +5,10 @@ let genre = {
   scale: "major", tune_scale: "major",
   harmony: {verse: [1, 4, 6, 5], chorus: [1, 4, 6, 5]},
   form: {plan: "song"},
+  dials: {
+    slides: none, bends: 10, layers: none, comping: 50, pushes: none, ghosts: 45, pocket: 65,
+    echo: 15, wear: 0,
+  },
   drums: {
     kick: [0, 3, 6, 8, 14],
     snare: [4, 12],

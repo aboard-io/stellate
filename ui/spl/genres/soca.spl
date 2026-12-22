@@ -7,6 +7,10 @@ let genre = {
     verse: [1, 5, 6, 4], chorus: [1, 1, 5, 5], bridge: [1, 5, 6, 4], held: true,
   },
   form: {plan: "dance", bars: 16},
+  dials: {
+    varies: none, thirds: none, answers: 20, strum: none, busy: 58, fills: 25, claps: 30,
+    stomp: 25, lilt: none, hurries: 5,
+  },
   drums: {
     kick: [0, 4, 8, 12],
     snare: [],

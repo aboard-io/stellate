@@ -7,6 +7,7 @@ let genre = {
     lean: true,
   },
   form: {plan: "dance", even: true},
+  dials: {graces: 15, varies: 20, hands: 5, answers: 20, comping: 55, lilt: 15},
   drums: {
     kick: [0, 8],
     snare: [4, 12],

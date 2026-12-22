@@ -9,6 +9,9 @@ let genre = {
     bridge: [4, 4, 5, 5],
   },
   form: {plan: "song"},
+  dials: {
+    thirds: 15, broken: 50, fills: none, swells: none, space: 55, bright: 57,
+  },
   drums: {
     hat: [0, 2, 4, 6, 8, 9, 10, 12, 14],
     rim: [13],

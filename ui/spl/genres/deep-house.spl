@@ -8,6 +8,10 @@ let genre = {
     voicing: "ninths", verse: [[1, 1, 4, 4], [1, 7, 1, 7], [2, 5, 1, 1]],
     chorus: [[4, 4, 1, 1], [1, 3, 2, 5]], bridge: [2, 5, 1, 1],
   },
+  dials: {
+    layers: 35, octaves: none, rich: 50, busy: 50, claps: none, stomp: none, pocket: 60,
+    space: none, echo: 25,
+  },
   drums: {
     clap: [4, 12],
     hat: [2, 6, 10, 14],

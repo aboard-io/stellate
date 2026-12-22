@@ -7,6 +7,9 @@ let genre = {
   feel: {loose: true},
   key: "D",
   harmony: {verse: [1, 6, 4, 5], bridge: [4, 4, 5, 5], held: true, lean: true},
+  dials: {
+    trills: 15, slides: 10, lilt: 45, rubato: 25, pauses: 10, slows: 25, swells: 35,
+  },
   drums: {
     kick: [0],
     rim: [4, 8],

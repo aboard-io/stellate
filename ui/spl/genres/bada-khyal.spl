@@ -3,6 +3,10 @@ let genre = {
   name: "BADA KHYAL", from: "DHRUPAD", year: 1740, place: "Delhi", tempo: [50, 64],
   scale: "dorian", tune_scale: "dorian",
   form: {energy: "auto"},
+  dials: {
+    melisma: 35, runs: 10, slides: 40, varies: 30, room: none, drone: 35, rubato: 25,
+    pauses: none, hurries: none, swells: 15, touch: none,
+  },
   drums: {
     kick: [0, 4, 12, 14],
     hat: [0, 4, 8, 12],

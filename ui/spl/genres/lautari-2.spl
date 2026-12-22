@@ -4,6 +4,7 @@ let genre = {
   feel: {swing: 56},
   scale: "phrygian", tune_scale: "phrygian",
   form: {plan: "song"},
+  dials: {runs: 20, slides: 15, thirds: none, rubato: 10, hurries: 25},
   drums: {
     kick: [],
     hat: [],

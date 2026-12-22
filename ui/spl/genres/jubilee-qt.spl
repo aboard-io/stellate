@@ -8,6 +8,10 @@ let genre = {
     bridge: [4, 7, 3, 6],
   },
   practice: "response",
+  dials: {
+    melisma: none, slides: 15, bends: none, answers: 0, stops: 15, walking: 25, claps: 15,
+    lilt: 20, rubato: none, pauses: none, hurries: 10, slows: none, swells: none,
+  },
   drums: {reverb: 14},
   bass: {
     line: [[[0, 1, 3], [4, 3, 3], [8, 5, 3], [12, 6, 3]], [[0, 1, 3], [4, 1, 3], [8, 5, 3], [12, 5, 3]]],

@@ -8,6 +8,10 @@ let genre = {
     chorus: [1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 1, 1, 5, 5, 1, 1],
   },
   form: {energy: "auto"},
+  dials: {
+    trills: 15, runs: 15, bends: 20, answers: none, unison: 20, stops: 25, fours: none,
+    walking: 35, lilt: none, hurries: 5, swells: none, accents: none,
+  },
   drums: {
     kick: [0, 4, 8, 12],
     snare: [],

@@ -7,6 +7,9 @@ let genre = {
     held: true, lean: true,
   },
   form: {plan: "arc"},
+  dials: {
+    trills: 10, tremolo: 20, slows: 20, swells: 25, accents: 20, echoes: 20, contrast: 40,
+  },
   drums: {
     kick: [0],
     tom: [0, 8],

@@ -7,6 +7,7 @@ let genre = {
     verse: [1, 4, 5, 1, 4, 2, 5, 5], chorus: [1, 4, 5, 1, 4, 2, 5, 5], bridge: [4, 4, 5, 5],
     lean: true, split: true,
   },
+  dials: {slides: 10, rich: 25, pushes: 20, ghosts: 20, claps: 10, slows: 20},
   drums: {
     kick: [0, 8],
     snare: [4, 12],

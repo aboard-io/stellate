@@ -5,6 +5,10 @@ let genre = {
   key: "E", scale: "minor", tune_scale: "blues",
   harmony: {follow: "stay", chorus: [1, 6, 3, 7], bridge: [4, 6, 7, 1]},
   form: {plan: "dance"},
+  dials: {
+    bends: none, answers: 25, locked: none, dropouts: 15, stops: none, pushes: none, busy: none,
+    ghosts: 15, claps: 25, cross: 15, chops: 20, accents: none,
+  },
   drums: {
     kick: [0, 2, 6, 10, 13],
     snare: [4, 7, 9, 12, 15],

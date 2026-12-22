@@ -5,6 +5,10 @@ let genre = {
   harmony: {
     voicing: "jazz", verse: [1, 4, 1, 5, 1, 6, 2, 5], chorus: [1, 4, 1, 5, 1, 6, 2, 5],
   },
+  dials: {
+    trills: 5, slides: none, thirds: 20, walking: none, broken: 15, rich: 25, pocket: none,
+    rubato: none,
+  },
   drums: {
     rim: [2, 6, 10, 14],
     kit: "ROOM", level: 1, reverb: 11,

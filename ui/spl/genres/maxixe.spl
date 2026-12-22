@@ -3,6 +3,10 @@ let genre = {
   name: "MAXIXE", from: "LUNDU", year: 1895, place: "Rio de Janeiro", tempo: 100,
   feel: {swing: 58},
   harmony: {verse: [1, 5, 1, 5, 2, 5, 1, 1], chorus: [1, 5, 1, 5, 2, 5, 1, 1]},
+  dials: {
+    trills: 15, graces: 15, turns: 10, answers: none, broken: 15, strum: none, pushes: 20,
+    claps: none, cross: none,
+  },
   drums: {
     kick: [0, 3, 6, 8, 11, 14],
     rim: [2, 4, 7, 10, 12, 15],

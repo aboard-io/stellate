@@ -8,6 +8,9 @@ let genre = {
     bridge: [4, 3, 7, 1],
   },
   form: {plan: "dub", even: false},
+  dials: {
+    layers: 30, dropouts: none, chops: none, pocket: 60, space: 60, wear: 15, bright: none,
+  },
   drums: {
     kick: [0, 6, 9],
     open_hat: [],

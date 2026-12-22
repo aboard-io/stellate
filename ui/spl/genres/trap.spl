@@ -8,6 +8,10 @@ let genre = {
     voicing: "triads", verse: [[1, 1, 1, 1], [1, 1, 6, 6]],
     chorus: [[1, 1, 6, 5], [1, 6, 1, 5]], bridge: [6, 4, 1, 5], held: true,
   },
+  dials: {
+    slides: 25, room: 15, dropouts: 20, rich: none, hat_rolls: 50, claps: none, kicks: 15,
+    half_time: 20, pocket: none, space: 58,
+  },
   drums: {
     kick: [0, {at: 3, chance: 25}, {at: 6, chance: 55}, {at: 7, chance: 20}, 10, {at: 11, chance: 25}, {at: 14, chance: 25}],
     snare: [{at: 8, hard: true}],

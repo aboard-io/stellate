@@ -8,6 +8,10 @@ let genre = {
     settle: true,
   },
   form: {even: false},
+  dials: {
+    graces: none, stops: none, broken: none, lilt: none, rubato: 30, pauses: 10, slows: 35,
+    swells: 35, contrast: 30,
+  },
   drums: {level: -4, reverb: 10},
   bass: {
     sound: "UPRIGHT BASS", player: "UPRIGHT",

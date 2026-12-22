@@ -3,6 +3,10 @@ let genre = {
   name: "POST-GRUNGE", from: "GRUNGE", year: 1995, tempo: 108, scale: "major",
   tune_scale: "major",
   harmony: {verse: [1, 5, 6, 4], chorus: [1, 5, 6, 4]},
+  dials: {
+    bends: none, stops: none, broken: 20, strum: 20, pocket: none, swells: 15, contrast: 50,
+    dirt: 30,
+  },
   drums: {
     kick: [0, 2, 6, 8, 11, 14],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],

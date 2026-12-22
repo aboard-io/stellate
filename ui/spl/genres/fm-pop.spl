@@ -3,6 +3,10 @@ let genre = {
   name: "FM POP", from: "SYNTHPOP", year: 1985, place: "Oslo", tempo: 169, scale: "major",
   tune_scale: "major",
   harmony: {verse: [6, 6, 4, 4, 1, 1, 5, 5], chorus: [6, 6, 4, 4, 1, 1, 5, 5]},
+  dials: {
+    varies: 10, room: none, layers: none, octaves: 15, broken: 25, fills: 25, touch: none,
+    bright: 57,
+  },
   drums: {
     kick: [0, 8],
     clap: [4, 12],

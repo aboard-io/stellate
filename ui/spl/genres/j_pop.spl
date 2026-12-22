@@ -2,6 +2,10 @@
 let genre = {
   name: "J-POP", from: "CITY POP", year: 1999, tempo: 104,
   harmony: {voicing: "triads", verse: [6, 4, 1, 5], chorus: [6, 4, 1, 5]},
+  dials: {
+    runs: 10, thirds: 20, octaves: 15, rich: none, ghosts: none, fills: 30, contrast: 30,
+    bright: none,
+  },
   drums: {
     kick: [0, 6, 10],
     hat: [0, 2, 3, 4, 6, 8, 9, 10, 12, 14],

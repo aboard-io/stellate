@@ -12,7 +12,7 @@
 .gp-seg .p-btn + .p-btn { margin-left: -1px; }
 .gp-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 8px; align-items: start; }
 .gp-pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.gp-groove, .gp-form.gp-panel, .gp-band.gp-panel, .gp-map.gp-panel { grid-column: 1 / -1; }
+.gp-dials.gp-panel, .gp-groove, .gp-form.gp-panel, .gp-band.gp-panel, .gp-map.gp-panel { grid-column: 1 / -1; }
 .gp-panel { background: var(--surf); border: var(--b2); padding: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .gp-field, .gp-slide { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; color: var(--mut); }
 .gp-field .p-menu { font-size: 11px; min-width: 0; max-width: 100%; font-family: var(--mono); font-weight: 700; }
@@ -23,6 +23,12 @@
 .gp-slide output { color: var(--ink); }
 .gp-two { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .gp-col { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+
+div.gp-dials { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 14px; }
+.gp-dial { display: flex; align-items: flex-start; gap: 4px; } .gp-dial .gp-slide { flex: 1; }
+.gp-dial .p-btn { min-width: 26px; padding: 0; }
+.gp-dial input:focus-visible { outline-offset: -3px; }
+.gp-about { min-height: 1.3em; }
 
 .gp-grid { display: grid; gap: 2px; }
 .gp-grid.off { opacity: 0.4; }

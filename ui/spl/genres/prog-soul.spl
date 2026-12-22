@@ -5,6 +5,10 @@ let genre = {
   key: "E",
   harmony: {verse: [1, 6, 1, 6], chorus: [1, 6, 1, 6], held: false, lean: false},
   form: {plan: "arc", even: true},
+  dials: {
+    melisma: 20, bends: none, answers: none, layers: 20, stops: none, rich: 45, clusters: 10,
+    pushes: none, fills: none, pocket: 57, swells: 20,
+  },
   drums: {
     kick: [0, 3, 6, 8, 13],
     hat: [0, 2, 4, 5, 6, 8, 10, 12, 13, 14],

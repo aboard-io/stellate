@@ -5,6 +5,10 @@ let genre = {
     verse: [1, 6, 2, 5, 3, 6, 2, 5], chorus: [1, 6, 2, 5, 3, 6, 2, 5], bridge: [2, 5, 1, 1],
     split: false,
   },
+  dials: {
+    graces: none, bends: none, varies: 20, room: none, fours: 0, walking: 25, rich: 45,
+    lilt: 20, swells: 15,
+  },
   drums: {
     kick: [0],
     snare: [6],

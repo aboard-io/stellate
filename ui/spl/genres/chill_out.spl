@@ -4,6 +4,7 @@ let genre = {
   tune_scale: "blues",
   harmony: {voicing: "sevenths", verse: [1, 1, 1, 1], bridge: [4, 6, 7, 1]},
   form: {plan: "song", even: true},
+  dials: {rich: 35, pocket: none, touch: 60, space: 66, echo: 20, wear: none},
   drums: {
     kick: [0, 6, 10],
     hat: [0, 3, 4, 7, 8, 11, 12, 15],

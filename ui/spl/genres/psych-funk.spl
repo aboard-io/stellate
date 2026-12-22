@@ -4,6 +4,10 @@ let genre = {
   feel: {swing: 61},
   key: "E", scale: "minor", tune_scale: "blues",
   harmony: {follow: "stay", chorus: [1, 6, 3, 7], bridge: [4, 3, 7, 1]},
+  dials: {
+    slides: 15, bends: 15, locked: none, layers: 20, stops: none, pushes: none, busy: none,
+    ghosts: 40, accents: none, echo: 25, dirt: 30,
+  },
   drums: {
     kick: [0, 6, 8, 14],
     snare: [4, 12],

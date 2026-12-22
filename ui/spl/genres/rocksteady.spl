@@ -3,6 +3,10 @@ let genre = {
   name: "ROCKSTEADY", from: "SKA", year: 1966, tempo: 78,
   feel: {swing: 57, on: 16},
   harmony: {verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5]},
+  dials: {
+    trills: none, room: 15, thirds: 20, answers: none, locked: 10, stops: none, fours: none,
+    walking: none, skank: 40, lilt: none, pocket: 60, swells: 5, echo: 15,
+  },
   drums: {
     kick: [8],
     snare: [8],

@@ -7,6 +7,9 @@ let genre = {
     voicing: "jazz", verse: [1, 1, 4, 4, 5, 5, 3, 3], chorus: [1, 1, 4, 4, 5, 5, 3, 3],
     bridge: [4, 4, 5, 5], lean: true, split: true,
   },
+  dials: {
+    runs: 20, bends: 20, unison: 15, stops: 20, rich: 50, ghosts: 30, fills: 35,
+  },
   drums: {
     kick: [0, 6, 10],
     snare: [4, 12],

@@ -6,6 +6,9 @@ let genre = {
   key: "C", scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {held: true, settle: false},
   form: {energy: "rise"},
+  dials: {
+    trills: 15, melisma: 15, drone: none, claps: 20, rubato: none, hurries: 25,
+  },
   drums: {
     kick: [{at: 0, hard: true}, 12],
     rim: [{at: 3, chance: 40}, 6, {at: 9, chance: 40}, {at: 14, chance: 60}],

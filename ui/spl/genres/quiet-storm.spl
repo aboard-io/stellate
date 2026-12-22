@@ -3,6 +3,10 @@ let genre = {
   name: "QUIET STORM", from: "PHILLYSOUL", group: "R&B", year: 1975, place: "Los Angeles",
   tempo: 72,
   harmony: {verse: [1, 6, 4, 5, 1, 6, 2, 5], chorus: [1, 6, 4, 5, 1, 6, 2, 5]},
+  dials: {
+    melisma: 25, thirds: none, answers: none, octaves: none, rich: 50, pocket: 62, slows: 20,
+    swells: 20, touch: 62,
+  },
   drums: {
     kick: [0, 10],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],

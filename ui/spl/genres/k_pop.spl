@@ -6,6 +6,10 @@ let genre = {
   key: "C#", scale: "minor", tune_scale: "minor",
   harmony: {verse: [1, 6, 3, 7], chorus: [6, 4, 1, 5], bridge: [4, 4, 5, 5]},
   form: {plan: "song", bars: 8},
+  dials: {
+    layers: none, dropouts: 20, octaves: none, fills: none, hat_rolls: 15, claps: 20,
+    half_time: 10, contrast: 30,
+  },
   drums: {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     with_bass: true, level: 7, dark: 0, reverb: 15, effect: {type: "warm", amount: 45, mix: 80},

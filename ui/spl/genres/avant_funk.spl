@@ -4,6 +4,10 @@ let genre = {
   scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {follow: "stay", chorus: [1, 7, 4, 1], bridge: [4, 1, 7, 4]},
   form: {bars: 16, even: false},
+  dials: {
+    bends: none, leaps: 15, locked: none, clusters: 20, pushes: none, busy: none, ghosts: 35,
+    chops: 15, accents: none, dirt: 20,
+  },
   drums: {
     kick: [0, 6, 8, 14],
     snare: [4, 12],

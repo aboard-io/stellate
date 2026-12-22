@@ -8,6 +8,7 @@ let genre = {
     bridge: [2, 4, 1, 7],
   },
   form: {plan: "arc", bars: 16},
+  dials: {trills: 10, runs: 20, varies: 25, unison: 15, broken: 45, cross: 15},
   drums: {
     kick: [0, 6, 10],
     snare: [4, 12],

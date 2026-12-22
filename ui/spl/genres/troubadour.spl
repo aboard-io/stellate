@@ -8,6 +8,9 @@ let genre = {
     settle: true, lean: true,
   },
   form: {plan: "strophic", even: true},
+  dials: {
+    graces: 20, varies: 20, drone: 0, strum: 25, lilt: 10, rubato: 20, pauses: 15,
+  },
   drums: {plays: false, kit: "WORLD PERC", reverb: 21},
   bass: {sound: "CONTRABASS", player: "BASSES", level: -12, reverb: 40},
   chords: {

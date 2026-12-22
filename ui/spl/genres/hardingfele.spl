@@ -9,6 +9,10 @@ let genre = {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
     lean: false,
   },
+  dials: {
+    trills: 40, graces: 25, rolls: none, slides: none, varies: 20, drone: 50, stomp: 0,
+    lilt: 55, hurries: none, accents: none,
+  },
   drums: {kit: "PERC", reverb: 4},
   bass: {
     sound: "DRONE STRING", player: "DRONE STRING",

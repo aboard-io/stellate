@@ -6,6 +6,10 @@ let genre = {
   },
   form: {plan: "song"},
   practice: none,
+  dials: {
+    trills: none, turns: none, melisma: none, hands: 15, broken: 30, rubato: 40, contrast: 25,
+    touch: 58,
+  },
   drums: {reverb: 17},
   bass: {
     line: [[0, 1, 1], [2, 1, 1], [8, 1, 1], [9, 3, 1]],

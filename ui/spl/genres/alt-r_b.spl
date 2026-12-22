@@ -4,6 +4,10 @@ let genre = {
   feel: {swing: 54},
   scale: "dorian", tune_scale: "dorian",
   harmony: {voicing: "sevenths", verse: [1, 4, 6, 5], chorus: [1, 4, 6, 5]},
+  dials: {
+    melisma: 20, room: 25, thirds: none, dropouts: 20, rich: none, hat_rolls: none,
+    half_time: 10, swells: none, space: 66, bright: 42,
+  },
   drums: {
     kick: [0, 7, 10],
     snare: [8],

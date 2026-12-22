@@ -3,6 +3,10 @@ let genre = {
   name: "ELECTRO-INDU", from: "ELECTRO BODY", year: 1986, place: "Vancouver", tempo: 112,
   key: "D",
   harmony: {chorus: [1, 2, 7, 1]},
+  dials: {
+    locked: none, stops: none, clusters: 15, half_time: 10, accents: none, touch: none,
+    space: 60, dirt: 40, wear: 30,
+  },
   drums: {
     kick: [0, 3, 6, 8, 11],
     snare: [4, 7, 10, 12],

@@ -3,6 +3,9 @@ let genre = {
   name: "CONCERT", from: "PIANO SONATA", group: "CLASSICAL", year: 1826, place: "Berlin",
   tempo: 152, scale: "major", tune_scale: "major",
   harmony: {verse: [1, 6, 6, 1, 4, 5, 1, 5], chorus: [1, 6, 6, 1, 4, 5, 1, 5]},
+  dials: {
+    trills: 25, turns: none, runs: 30, hands: none, broken: none, slows: 20, swells: 25,
+  },
   drums: {reverb: 18},
   bass: {
     sound: "CONTRABASS", player: "UPRIGHT",

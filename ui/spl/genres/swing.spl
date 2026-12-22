@@ -9,6 +9,10 @@ let genre = {
     settle: true, split: true,
   },
   form: {plan: "aaba", energy: "rise", even: false},
+  dials: {
+    bends: none, answers: 35, layers: none, stops: 10, fours: 5, rich: none, lilt: 10,
+    swells: 20, accents: 20,
+  },
   drums: {
     kick: [{at: 0, chance: 70}, {at: 4, chance: 70}, {at: 8, chance: 70}, {at: 12, chance: 70}],
     snare: [{at: 4, chance: 40}, {at: 12, chance: 40}],

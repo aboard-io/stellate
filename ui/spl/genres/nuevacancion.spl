@@ -6,6 +6,10 @@ let genre = {
     held: true, lean: true,
   },
   form: {even: false},
+  dials: {
+    graces: none, leaps: none, thirds: 15, unison: none, broken: 30, strum: 40, stomp: none,
+    rubato: 10, hurries: none, swells: 25, accents: none, contrast: 20,
+  },
   drums: {
     kick: [],
     rim: [0, 3, 6, 9, 10, 12],

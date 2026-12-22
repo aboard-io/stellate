@@ -10,6 +10,9 @@ let genre = {
     verse: [1, 1, 1, 1], chorus: [1, 1, 6, 5], bridge: [1, 1, 1, 1], held: true,
   },
   form: {plan: "dance", bars: 16, even: false},
+  dials: {
+    ghosts: 25, fills: 25, kicks: 15, half_time: none, chops: 35, echo: none, dirt: 15,
+  },
   drums: {
     kick: [0, {at: 2, chance: 40}, {at: 8, chance: 40}, 10, {at: 11, chance: 30}],
     snare: [{at: 4, hard: true}, {at: 7, chance: 45}, {at: 9, chance: 30}, {at: 12, hard: true}, {at: 15, chance: 40}],

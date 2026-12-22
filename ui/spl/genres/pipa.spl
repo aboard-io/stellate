@@ -4,6 +4,10 @@ let genre = {
   about: "This example uses a lute preset as a stand-in for the pipa", year: 1819,
   place: "Wuxi", tempo: 100, key: "C",
   harmony: {settle: false},
+  dials: {
+    trills: none, graces: 20, runs: 15, slides: none, bends: 20, tremolo: 50, room: none,
+    rubato: 20, pauses: none, hurries: 20, contrast: 35, touch: none,
+  },
   drums: {reverb: 6},
   bass: {
     line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1]],

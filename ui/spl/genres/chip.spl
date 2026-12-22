@@ -2,6 +2,9 @@
 let genre = {
   name: "CHIP", group: "CHIP", year: 1985, place: "Kyoto", tempo: 150,
   harmony: {chorus: [1, 6, 4, 5], held: true},
+  dials: {
+    trills: 10, runs: 10, octaves: 25, broken: 45, hat_rolls: 10, echoes: 15, touch: 42,
+  },
   drums: {
     kick: [0, 8, 10],
     snare: [4, 12],

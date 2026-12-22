@@ -6,6 +6,10 @@ let genre = {
     voicing: "jazz", verse: [1, 6, 2, 5, 1, 4, 2, 5], chorus: [1, 6, 2, 5, 1, 4, 2, 5],
   },
   form: {energy: "auto"},
+  dials: {
+    trills: 20, slides: 25, thirds: 20, answers: none, stops: none, fours: none, walking: none,
+    lilt: none, slows: 25, swells: 30, accents: none, touch: 62,
+  },
   drums: {
     kick: [0, 4, 8, 12],
     snare: [0, 4, 8, 12],
