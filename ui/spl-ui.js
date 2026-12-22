@@ -1581,6 +1581,8 @@ function wbHandleBrowserKeydown(e) {
     return true;
   }
   if (modK || e.altKey) return false;
+  // Enter on a control belongs to the control: a jack, a tab, a button in the pane.
+  if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('button, a[href], summary, [role="button"], [role="slider"], [role="option"], [role="application"]')) return false;
   if (e.key === '/') {
     e.preventDefault();
     e.stopPropagation();

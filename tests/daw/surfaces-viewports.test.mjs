@@ -467,7 +467,7 @@ describe('Layer 3: Surface Contracts & Multi-Viewport Sweep', () => {
     expect(init.rackWidth, 'Eurorack chassis should stay compact (<= 840px wide)').toBeGreaterThan(300);
     expect(init.rackWidth, 'Eurorack chassis should stay compact (<= 840px wide)').toBeLessThanOrEqual(840);
     expect(init.cables, 'cables default OFF to avoid visual spaghetti').toBe(0);
-    expect(init.patchBtnTxt).toBe('PATCHES (6)');
+    expect(init.patchBtnTxt).toBe('LIST (6)');
     expect(init.ranges).toBe(0);
     expect(init.knobSkins.length, 'each module should render its own adapted knob skin').toBeGreaterThanOrEqual(4);
     expect(init.toggles, 'rack should render mechanical toggle switches').toBeGreaterThanOrEqual(5);
@@ -516,9 +516,11 @@ describe('Layer 3: Surface Contracts & Multi-Viewport Sweep', () => {
     expect(await page.locator('.er-mod-m32 .hw-spinner.hw-spin-leds[data-er-m32-flag$=":ratchet"] .hw-spin-opt.is-active .hw-spin-opt-txt').innerText()).toBe('×2');
 
     // Add ACID BOX and BOOM BOX
-    await page.locator('[data-er-add]').selectOption('acid303');
+    await page.locator('[data-er-add]').click();
+    await page.locator('.rkk-modal [role=option]:has-text("ACID BOX")').click();
     await waitFrames(page, 3);
-    await page.locator('[data-er-add]').selectOption('tr808');
+    await page.locator('[data-er-add]').click();
+    await page.locator('.rkk-modal [role=option]:has-text("BOOM BOX")').click();
     await waitFrames(page, 3);
     expect(await page.locator('.er-module').count()).toBe(6);
 
@@ -538,11 +540,11 @@ describe('Layer 3: Surface Contracts & Multi-Viewport Sweep', () => {
     await page.locator('.er-vpb-pop [data-er-vpb-target="sb1:r1_in"]').click();
     await waitFrames(page, 2);
     expect(await page.locator('.er-vpb-pop [data-er-vpb-target="sb1:r1_in"]').getAttribute('class')).toContain('is-patched');
-    expect(await page.locator('[data-er-act="patch_list"]').innerText()).toBe(`PATCHES (${patchesBefore + 1})`);
+    expect(await page.locator('[data-er-act="patch_list"]').innerText()).toBe(`LIST (${patchesBefore + 1})`);
     // Click again to unplug
     await page.locator('.er-vpb-pop [data-er-vpb-target="sb1:r1_in"]').click();
     await waitFrames(page, 2);
-    expect(await page.locator('[data-er-act="patch_list"]').innerText()).toBe(`PATCHES (${patchesBefore})`);
+    expect(await page.locator('[data-er-act="patch_list"]').innerText()).toBe(`LIST (${patchesBefore})`);
     // Escape closes Virtual Patchbay popover without closing the rack drawer
     await page.keyboard.press('Escape');
     await waitFrames(page, 2);

@@ -1,0 +1,38 @@
+/* The racks' own bars and windows (ui/kit/rack.js, ui/eurorack-studio.js, ui/rack-studio.js). The bars are the Studio's,
+   light or dark with its theme; the panels under them keep their own colours. */
+.rkb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 0 0 auto; padding: 6px 10px; background: var(--bg); color: var(--ink); border-bottom: var(--b1); }
+.rkb .p-btn, .rkb .k-seg-btn { min-height: 30px; }
+.rkb.rk-tabs { border-bottom: 0; padding-bottom: 0; }
+.rkb-lbl { display: inline-flex; align-items: center; gap: 5px; font: 600 12px var(--sans); }
+.rkb-lbl .p-field { min-height: 30px; max-width: 170px; }
+.rkb-gap { flex: 1 1 0; }
+.rkb-patch { gap: 8px; padding: 2px 8px 2px 2px; }
+.rkb-patch i { font-style: normal; }
+.rkb-pic { display: grid; place-items: center; width: 74px; height: 32px; overflow: hidden; background: var(--screen-bg); }
+.rkb-pic svg { display: block; width: 74px; height: 32px; }
+.rkb .p-btn.rkb-main { min-height: 38px; min-width: 92px; padding: 0 14px; font-size: 12px; background: var(--green); color: #111; }
+.rkb .p-btn.rkb-main:hover { background: #2FBF7C; }
+.rkb .p-btn.rkb-main.active { background: var(--inv-bg); color: var(--inv-ink); }
+.rkb-sel { display: inline-flex; align-items: center; gap: 3px; padding-left: 8px; border-left: 3px solid var(--amber); font: 700 11px var(--mono); }
+.rkb-sel b { margin-right: 4px; }
+.rkb.rk-note { justify-content: space-between; min-height: 28px; padding: 4px 10px; background: var(--surf); font: 400 12px/1.4 var(--sans); }
+.rkb .er-isl { height: 30px; background: var(--surf); color: var(--ink); border: var(--b2); --er-acc: var(--amber); }
+.rkb .er-isl-lbl, .rkb .er-isl-val { font-size: 11px; font-weight: 700; }
+
+.raw-modal.rkk-modal { display: flex; flex-direction: column; inset: 5vh max(16px, calc(50vw - 520px)); margin: 0; padding: 12px; border: var(--b2); background: var(--bg); color: var(--ink); overflow: hidden; }
+.rkk-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; }
+.rkk-head h2 { margin: 0; font: 700 16px var(--sans); }
+.rkk-head .p-btn { font-size: 16px; }
+.rkk-pick { flex: 1 1 auto; }
+.rkk-wait { display: block; width: 100%; min-height: 40px; }
+.rkk-wait[data-big] { min-height: 150px; }
+/* a handful of things needs no whole screen */
+.raw-modal.rkk-modal.is-few { inset: 12vh max(16px, calc(50vw - 420px)) auto; height: 440px; }
+@media (max-width: 600px) {
+  .raw-modal.rkk-modal, .raw-modal.rkk-modal.is-few { inset: 0; height: auto; border: 0; }
+  .rkb { padding: 6px; }
+  .rkb-gap { display: none; }
+  .rk-tabs .k-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+  .rk-tabs .k-seg-btn { padding: 4px; white-space: normal; border-bottom: var(--b1); }
+}
+@media (pointer: coarse) { .rkb .p-btn, .rkb .k-seg-btn, .rkb .p-field, .rkb .er-isl { min-height: 44px; } }

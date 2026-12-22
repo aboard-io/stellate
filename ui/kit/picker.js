@@ -24,6 +24,7 @@
 //   picture(item)    the small picture, SVG text        big(item)   the one in hand (the small one if there is none)
 //   facts(item)      [[name, value]]                    near(item)  ids
 //   hear(item, on)   play it; on(true) as it starts, on(false) as it ends          stop()
+//   pick(item, same) called in place of `act`, also for the one already chosen (same)
 //
 // The keys. In the search: Down goes to the list, Enter chooses the first found, Escape empties it. In the list: the arrows,
 // Home, End, Page Up and Page Down put another in hand; Enter or Space chooses it; a letter goes back to the search.
@@ -193,6 +194,7 @@ function choose(s, id, show) {
   s.hand = it; mark(s, id);
   if (show) { let i = s.rows.indexOf(it); if (i < 0) { s.q = s.search.value = ''; s.group = '*'; paint(s); i = s.rows.indexOf(it); } hold(s, i, true); }
   if (s.spec.fold && el(s).clientWidth < 560) fold(s, true);
+  if (s.src.pick) { K.announce(it.label + ' chosen'); s.src.pick(it, same); return; }
   if (!same) { K.announce(it.label + ' chosen'); s.api.act({ ...(s.spec.act || {}), [s.spec.key || 'value']: it.id }); }
 }
 const el = s => s.list.closest('.k-pick');
@@ -211,7 +213,7 @@ function hand(s) {
   if (!it) { s.pane.replaceChildren(); return; }
   const hadFocus = s.pane.contains(doc.activeElement) ? doc.activeElement.dataset.pick : null;
   const facts = (s.src.facts ? s.src.facts(it) : it.facts) || [], near = ((s.src.near ? s.src.near(it) : it.near) || []).filter(id => s.by.has(String(id))).slice(0, 5);
-  s.pane.replaceChildren(
+  s.pane.replaceChildren(...[
     h('div.k-pick-big', { 'aria-hidden': 'true', html: art(s, it, true) }), h('div.k-pick-tiny', { 'aria-hidden': 'true', html: art(s, it, false) }), // (a phone shows the small one)
     h('div.k-pick-say', null,
       h('div.k-pick-title', null, h('strong', null, it.label), chosen ? h('span.k-pick-chosen', null, 'CHOSEN') : null),
@@ -222,7 +224,7 @@ function hand(s) {
         onclick: () => { if (s.playing) s.src.stop(); else s.src.hear(it, on => { s.playing = on; hand(s); }); } }, s.playing ? 'STOP' : 'HEAR A BAR') : null),
     facts.length ? h('dl.k-pick-facts', null, facts.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))) : null,
     near.length ? h('div.k-pick-near', null, h('span.k-pick-near-lbl', null, 'Near it'), near.map(id => { const n = s.by.get(String(id));
-      return h('button.k-pick-link', { onclick: () => { let i = s.rows.indexOf(n); if (i < 0) { clear(s); i = s.rows.indexOf(n); } hold(s, s.rows.lastIndexOf(n), true); s.list.focus({ preventScroll: true }); } }, n.label); })) : null);
+      return h('button.k-pick-link', { onclick: () => { let i = s.rows.indexOf(n); if (i < 0) { clear(s); i = s.rows.indexOf(n); } hold(s, s.rows.lastIndexOf(n), true); s.list.focus({ preventScroll: true }); } }, n.label); })) : null].filter(Boolean));
   if (hadFocus) { const b = s.pane.querySelector('[data-pick=' + hadFocus + ']') || s.pane.querySelector('button'); if (b) b.focus({ preventScroll: true }); }
 }
 
