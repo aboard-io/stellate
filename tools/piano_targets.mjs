@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { analyse, renderNote } from './piano_measure.mjs';
 import presetLibrary from '../ui/library.js';
-const { named } = presetLibrary; // (a preset by the name it has or one it had)
+const { named } = presetLibrary;
 
 const args = process.argv.slice(2), opt = {};
 for (let i = 0; i < args.length; ++i) if (args[i].startsWith('--')) opt[args[i].slice(2)] = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true;

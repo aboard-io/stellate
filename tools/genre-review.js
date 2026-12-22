@@ -1,7 +1,7 @@
 // node tools/genre-review.js > docs/GENRES.tsv
 // Resolve both casting layers. A row describes this machine's interpretation.
 'use strict';
-const { named } = require('../ui/library.js'); // (a preset by the name it has or one it had)
+const { named } = require('../ui/library.js');
 const assert = require('node:assert/strict');
 const B = require('../ui/stellate.js');
 const { genres } = require('../ui/genres.json');

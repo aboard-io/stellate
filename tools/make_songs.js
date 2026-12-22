@@ -15,7 +15,7 @@
 //   index.json        what is here
 //   node tools/make_songs.js
 'use strict';
-const { named } = require('../ui/library.js'); // (a preset by the name it has or one it had)
+const { named } = require('../ui/library.js');
 const fs = require('fs'), path = require('path');
 const UI = path.join(__dirname, '..', 'ui'), OUT = process.env.S88_SONGS_OUT || path.join(UI, 'songs'); // (S88_SONGS_OUT: elsewhere, for tools/check_songs.js)
 global.window = {};

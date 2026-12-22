@@ -17,7 +17,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fft, findPartials, noteStart, track } from './piano_measure.mjs';
 import presetLibrary from '../ui/library.js';
-const { named } = presetLibrary; // (a preset by the name it has or one it had)
+const { named } = presetLibrary;
 
 const TWO_PI = 2 * Math.PI;
 const db = x => 10 * Math.log10(Math.max(x, 1e-30));

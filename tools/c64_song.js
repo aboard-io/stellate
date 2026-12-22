@@ -8,7 +8,7 @@
 // the outro's fades, the chords' highs opening, the bass's lows thinning in the break) and parameter lanes (the bass's
 // CUTOFF opening, the chords' DRIVER SPEED, the lead's VIB DEPTH). Version 3, written as it plays; make_songs.js writes it.
 'use strict';
-const { named } = require('../ui/library.js'); // (a preset by the name it has or one it had)
+const { named } = require('../ui/library.js');
 const fs = require('fs'), path = require('path');
 const UI = path.join(__dirname, '..', 'ui');
 const PRE = f => JSON.parse(fs.readFileSync(path.join(UI, 'presets', f)));

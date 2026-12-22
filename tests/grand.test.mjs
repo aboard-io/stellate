@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import presetLibrary from '../ui/library.js';
-const { named } = presetLibrary; // (a preset by the name it has or one it had)
+const { named } = presetLibrary;
 
 const engine = createRequire(import.meta.url)('../ui/s88engine.js');
 const read = file => readFileSync(new URL('../ui/' + file, import.meta.url));

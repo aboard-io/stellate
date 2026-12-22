@@ -30,7 +30,7 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fft, findPartials, noteStart, track, NOTE } from './piano_measure.mjs';
 import presetLibrary from '../ui/library.js';
-const { named } = presetLibrary; // (a preset by the name it has or one it had)
+const { named } = presetLibrary;
 
 const TWO_PI = 2 * Math.PI;
 const dbp = p => 10 * Math.log10(Math.max(p, 1e-30));

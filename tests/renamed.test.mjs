@@ -77,10 +77,5 @@ T('the default engine (2026-12-16): a singer saved without ENGINE loads as CUBE,
   assert.strictEqual(M.op({ type: 'VOICE' }).engine, 5, 'a new singer: SUNG');
 });
 
-T('a sound from the Universal banks saved under a real name loads under its new one', () => {
-  const m = S.migrate(song({ tracks: [{ name: 'T', mode: 0, patch: { name: 'Moog Sub Bass' }, patterns: [{ name: 'A', len: 16, notes: [] }] }] }));
-  assert.strictEqual(m.tracks[0].patch.name, 'Ladder Sub Bass');
-  assert.deepStrictEqual(S.validate(m), []);
-});
 
 console.log(n + ' ok');

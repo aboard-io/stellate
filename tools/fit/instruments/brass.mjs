@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from '../fit.mjs';
 import presetLibrary from '../../../ui/library.js';
-const { named } = presetLibrary; // (a preset by the name it has or one it had)
+const { named } = presetLibrary;
 
 // (The recordings' two forms, docs/FIT.md 5.1: dynamics/ the original take, notes/ the same cut, normalised, trimmed
 // and denoised. The fitter now finds a levelled folder by rule (fit.mjs levelledSources) and masks it: no description

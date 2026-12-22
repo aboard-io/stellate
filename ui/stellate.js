@@ -104,6 +104,7 @@ B.stellateGenre = name => BY.has(name) ? clone(/** @type {BandGenre} */ (BY.get(
 /** @type {BandPresets} */
 let PRESETS = { patches: [], kits: [] };
 B.usePresets = p => { PRESETS = { patches: (p && p.patches) || [], kits: (p && p.kits) || [] }; NAMED.clear(); };
+B.presets = () => PRESETS;
 // a preset by name, in any case (the same rule as ui/library.js, which this file does without so that it can be loaded alone)
 /** @type {Map<unknown, Map<string, any>>} */ const NAMED = new Map();
 const named = (/** @type {any[]} */ list, /** @type {unknown} */ name) => {
@@ -454,7 +455,7 @@ B.soundFor = (g, member) => {
 /** @param {BandGenre} g @param {number} member @param {boolean} [own] @returns {string} */
 function baseSound(g, member, own) {
   if (member === 0) return own ? B.ownKit(g) : B.kitFor(g);
-  if (CHANT.test(g.name)) return ['', B.chantKind(g.name) === 'organum' ? 'ORGANALIS' : 'CHANT BASSES', 'SCHOLA', 'CANTOR'][member];
+  if (CHANT.test(g.name)) return ['', B.chantKind(g.name) === 'organum' ? 'Organum pair, sung' : 'Low chant, sung', 'Schola, sung', 'Cantor, sung'][member];
   const who = (g.who || [])[member - 1], snd = g.sounds[member] || '';
   if (member === 2 && g.amp && g.amp !== 'NONE' && B.AMPS[g.amp]) return B.AMPS[g.amp];
   // LEADGTR (the lead is a guitar) unless the chair names its instrument: TAQSIM's OUD, RAGA's SITAR, GUQIN's KOTO,

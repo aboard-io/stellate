@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { analyse, brightness } from '../tools/piano_measure.mjs';
 import { modelEngine, modelRelease, modelPedal } from '../tools/piano_release.mjs';
 import presetLibrary from '../ui/library.js';
-const { named } = presetLibrary; // (a preset by the name it has or one it had)
+const { named } = presetLibrary;
 
 const engine = createRequire(import.meta.url)('../ui/s88engine.js');
 const read = file => readFileSync(new URL('../ui/' + file, import.meta.url));

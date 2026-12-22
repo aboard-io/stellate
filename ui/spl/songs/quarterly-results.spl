@@ -50,7 +50,7 @@ pattern.new
 pattern("FILL", 16, kit(0, {K: "x...............", T: "........x.x.x.xx", S: "....X...xxxxXXXX"}))
 
 # ---- the bass: the SHAPER folding, eighths on the roots (D A B G, then G A F# B)
-one(1, 1, "BASS", "FM bass", ["SHAPER", "FM FOLD BASS"], 70, [0, 6, 0])
+one(1, 1, "BASS", "FM bass", ["SHAPER", "FM fold bass"], 70, [0, 6, 0])
 let vroots = [38, 33, 35, 31]
 let croots = [31, 33, 30, 35]
 def eighths(roots)
@@ -71,7 +71,7 @@ pattern.new
 pattern("CHORUS EIGHTHS", 64, eighths(croots))
 
 # ---- the choir: an ADD on RESYNTH, the found partials of CHOIR AAH, held chords
-one(2, 0, "CHOIR", "Warm pad, sampled", ["ADD", "CHOIR FOUND"], 42, [10, 0, 34])
+one(2, 0, "CHOIR", "Warm pad, sampled", ["ADD", "Choir partials"], 42, [10, 0, 34])
 env.value where="menv" k=0 key="d" value=1500   # (the filter envelope a pad's, so ENV on PERFORM opens the choir on its
                                                 #  long chords; at ENV 0, as written, it moves nothing)
 def held(chords)

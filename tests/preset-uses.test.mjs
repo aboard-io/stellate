@@ -15,11 +15,11 @@ const want = (kind, name, where) => { uses++; if (!named(lists[kind], name)) mis
 // ---- preset.load, wherever it is written
 const files = dir => readdirSync(new URL(dir + '/', ROOT), { withFileTypes: true }).flatMap(d => d.isDirectory() ? files(dir + '/' + d.name) : /\.(spl|md|json|js|html)$/.test(d.name) ? [dir + '/' + d.name] : []);
 for (const f of [...files('ui'), ...files('docs')]) {
-  if (/^ui\/(presets|scripts|spl\/strings)|\.min\.|s88engine/.test(f)) continue;
+  if (/^ui\/(presets|scripts|spl\/strings)|search\.json|\.min\.|s88engine/.test(f)) continue;
   const t = readFileSync(new URL(f, ROOT), 'utf8'); if (!t.includes('preset.load')) continue;
   for (const [, args] of t.matchAll(/preset\.load((?: +\w+=(?:\\?"[^"\\\n]*\\?"|[^\s"`]+))+)/g)) {
     const arg = k => (args.match(new RegExp('\\b' + k + '=\\\\?"([^"\\\\]*)\\\\?"')) || [])[1], k = KIND[arg('for')], n = arg('name');
-    if (k && n && !/[{$<]/.test(n)) want(k, n, f);
+    if (k && n && !/[{$<]|^NO SUCH/.test(n)) want(k, n, f);
   }
 }
 // a tutorial's step is a command and its arguments

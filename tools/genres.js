@@ -8,7 +8,7 @@
 //   node tools/genres.js --port [--force] the other way, once: ui/genres.json as scripts, grooves.spl and the index (a script
 //                                         tidied by hand, its heading no longer the port's, is kept unless --force)
 'use strict';
-const { named } = require('../ui/library.js'); // (a preset by the name it has or one it had)
+const { named } = require('../ui/library.js');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), UI = path.join(ROOT, 'ui'), DIR = path.join(UI, 'spl', 'genres'), OUT = path.join(UI, 'genres.json');
 

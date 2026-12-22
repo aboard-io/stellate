@@ -35,7 +35,7 @@ import { fft, yin, readWav, writeWav, fit, curve } from './wind_measure.mjs';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import presetLibrary from '../ui/library.js';
-const { named } = presetLibrary; // (a preset by the name it has or one it had)
+const { named } = presetLibrary;
 
 export { readWav, writeWav };
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
