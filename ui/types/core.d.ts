@@ -756,7 +756,7 @@ interface MicroNode { slider?: [string,number,number]; id: string; type: string;
 /** (THE RACKS) a module's node: the module's name, and its sockets and settings shown on the faceplate, each by its name there */
 interface RackJackT { name: string; dir: 'in' | 'out'; node: string; port: number; kind: string; wired: boolean }
 interface RackModuleT { name: string; face?: string; row?: number; nodes: string[]; jacks: RackJackT[]; knobs: { name: string; node: string; param: string; value: number; min: number; max: number; def: number }[] }
-interface MicroNode { mod?: string; face?: string; row?: number; jin?: Record<string, string>; jout?: Record<string, string>; knobs?: Record<string, string> }
+interface MicroNode { mod?: string; dial?: Record<string, any>; face?: string; row?: number; jin?: Record<string, string>; jout?: Record<string, string>; knobs?: Record<string, string> }
 /** a cable: from a node's output to another's input (a port's name or its place) */
 interface MicroWire { from: string; out: string | number; to: string; in: string | number }
 interface MicroGraph { controls?: Record<number, FaceControl>; name?: string; knobs?: string[]; defaults?: number[]; /** (a picture design) its palette, 0..8 */ pal?: number; black?: boolean; /** (THE RACKS, 49.12) the colourways its SPL declared, and the one worn */ looks?: Record<string, string>[]; look?: string; nodes: MicroNode[]; wires: MicroWire[] }

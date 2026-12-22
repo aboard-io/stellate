@@ -1218,7 +1218,7 @@ began(1984, "Chicago", "common")
 
 The song does not change.
 
-See also: [`placed`](lib-genres.md#placed), [`notes`](lib-genres.md#notes).
+See also: [`placed`](lib-genres.md#placed), [`notes`](lib-euro-sequence.md#notes).
 
 ## placed
 
@@ -1299,7 +1299,7 @@ tags(["DARK", "SLOW"])
 
 The song does not change.
 
-See also: [`notes`](lib-genres.md#notes), [`tradition`](lib-genres.md#tradition).
+See also: [`notes`](lib-euro-sequence.md#notes), [`tradition`](lib-genres.md#tradition).
 
 ## tempos
 

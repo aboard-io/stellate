@@ -892,6 +892,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## R
 
 - [Rack](../products.md#rack), The seven products
+- [RACK](ref-destinations.md#rack), Modulation destinations
 - [RANDINT WANTS NUMBERS](../spl-errors.md#randint-wants-numbers), Error messages
 - [Random numbers](../spl-evaluation.md#random-numbers), How a script runs
 - [RANGE WANTS NUMBERS](../spl-errors.md#range-wants-numbers), Error messages
@@ -1146,6 +1147,16 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The effects rack](../effects-rack.md)
 - [The Energy window](ref-controls.md#the-energy-window), Controls of the Studio
 - [The euclid library](lib-euclid.md)
+- [The euro library](lib-euro.md)
+- [The euro-control library](lib-euro-control.md)
+- [The euro-cube library](lib-euro-cube.md)
+- [The euro-models library](lib-euro-models.md)
+- [The euro-sequence library](lib-euro-sequence.md)
+- [The euro-shapers library](lib-euro-shapers.md)
+- [The euro-sources library](lib-euro-sources.md)
+- [The euro-systems library](lib-euro-systems.md)
+- [The euro-units library](lib-euro-units.md)
+- [The euro-voices library](lib-euro-voices.md)
 - [The expression of one note](../midi.md#the-expression-of-one-note), MIDI
 - [The families of models](../models.md#the-families-of-models), Models of instruments
 - [The final mix](ref-controls.md#the-final-mix), Controls of the Studio
@@ -1191,6 +1202,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The mangle block](../spl-mangles.md)
 - [The mangles library](lib-mangles.md)
 - [The manual](ref-keys.md#the-manual), Keyboard shortcuts
+- [The matrix library](lib-matrix.md)
+- [The matrix-control library](lib-matrix-control.md)
+- [The matrix-sound library](lib-matrix-sound.md)
+- [The matrix-systems library](lib-matrix-systems.md)
 - [The meter window](../rhythm.md#the-meter-window), Rhythm from numbers
 - [The meter window](ref-controls.md#the-meter-window), Controls of the Studio
 - [The mix part of a track](ref-controls.md#the-mix-part-of-a-track), Controls of the Studio

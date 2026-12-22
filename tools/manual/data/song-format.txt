@@ -107,7 +107,7 @@ loops = The loops of the looper: see [Loop](#loop)
 groups = The group buses: see [Group](#group)
 remix = The transition that is played by hand: see [Hand transition](#hand-transition)
 automation = Curves as long as the arrangement: see [Automation curve](#automation-curve)
-limits = What the song may use, each a number and left out for no limit: see [`limits`](ref/cmd-song.md#limits)
+limits = What the song may use, each a number and left out for no limit: see [Limits of the song](#limits-of-the-song)
 @@end
 
 ### Meter

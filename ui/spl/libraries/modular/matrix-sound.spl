@@ -1,0 +1,284 @@
+# THE MATRIX CABINET modules, the ones that sound: the 1004 and 1023 oscillators, the 1016 noise, the 1006 and 1047 filters
+# and the 1005 modulator. A library (use "matrix-systems" brings it with the rest); its lines are "matrix".
+use "matrix"
+
+# ---- the sources
+
+# @module MATRIX 1004 OSCILLATOR 1
+# The 1004: one oscillator, five waves at once, and a mix of them made in the module, each level from full to full
+# upside down. TUNE is times the key; KEYS off runs it at RATE cycles a second instead, slow enough to move a filter.
+# In: FM 1, FM 2 (octaves, an amount each), PWM, SYNC. Out: SINE, TRI, SQUARE, SAW, PULSE, MIX, each above and below.
+def osc1004(r, name, tune)
+  role(r, "osc")
+  let m = module(r, name)
+  let hz = tuned(m, "", "", tune, 5)
+  let fine = node(m, "fine", "NUMBER", {}, {}, {v: "FINE"})
+  let dr = node(m, "drift", "DRIFT", {}, {}, {})
+  let warm = node(m, "warm", "ADD", {}, {}, {})
+  let f1 = node(m, "f1", "GAIN", {in: "FM 1"}, {}, {amt: "FM 1 AMT"})
+  let f2 = node(m, "f2", "GAIN", {in: "FM 2"}, {}, {amt: "FM 2 AMT"})
+  let p1 = node(m, "p1", "ADD", {}, {}, {})
+  let p2 = node(m, "p2", "ADD", {}, {}, {})
+  let w = node(m, "w", "NUMBER", {}, {}, {v: "WIDTH"})
+  let wg = node(m, "wg", "GAIN", {in: "PWM"}, {}, {amt: "PWM AMT"})
+  let pw = node(m, "pw", "ADD", {}, {}, {})
+  let osc = node(m, "osc", "VCO", {sync: "SYNC"}, {saw: "SAW", pulse: "PULSE", tri: "TRI"}, {})
+  let sq = node(m, "sq", "VCO", {}, {pulse: "SQUARE"}, {})
+  let sine = node(m, "sine", "DRIVE", {}, {out: "SINE"}, {})
+  set(fine, "v", 0)
+  set(dr, "depth", 0.0015)
+  set(dr, "mode", 1)
+  set(f1, "amt", 0.1)
+  set(f2, "amt", 1)
+  set(w, "v", 0.25)
+  set(wg, "amt", 0.3)
+  set(sq, "width", 0.5)
+  set(sine, "drive", 1.6)
+  wire(fine, warm, 0)
+  wire(dr, warm, 1)
+  wire(warm, p1, 0)
+  wire(f1, p1, 1)
+  wire(p1, p2, 0)
+  wire(f2, p2, 1)
+  wire(w, pw, 0)
+  wire(wg, pw, 1)
+  for o in [osc, sq]
+    wire(hz, o, 0)
+    wire(p2, o, 1)
+  end
+  wire(pw, osc, 4)
+  design.wire from=osc out=2 to=sine in=0
+  let sum = ""
+  for x in [["SINE", sine, 0, 0], ["TRI", osc, 2, 0], ["SQUARE", sq, 1, 0], ["SAW", osc, 0, 0.7], ["PULSE", osc, 1, 0]] as k
+    let g = node(m, "m" + str(k), "GAIN", {}, {}, {amt: x[0] + " LVL"})
+    set(g, "amt", x[3])
+    design.wire from=x[1] out=x[2] to=g in=0
+    if k == 0
+      sum = g
+    else
+      let outs = {}
+      if k == 4
+        outs = {out: "MIX"}
+      end
+      let s = node(m, "s" + str(k), "ADD", {}, outs, {})
+      wire(sum, s, 0)
+      wire(g, s, 1)
+      sum = s
+    end
+  end
+  return {fm1: into(f1, 0, "below"), fm2: into(f2, 0, "below"), pwm: into(wg, 0, "below"), sync: into(osc, 3, "both"),
+          sine: out(sine, 0, "both"), tri: out(osc, 2, "both"), square: out(sq, 1, "both"), saw: out(osc, 0, "both"), pulse: out(osc, 1, "both"),
+          mix: out(sum, 0, "both"), hz: hz}
+end
+
+# @module MATRIX 1023 TWO OSC 1 1.005
+# The 1023: two oscillators on one panel, plain ones, with no pulse to move. Each has a frequency input of octaves, and
+# saw, square, triangle and sine out; MIX is the two saws together. TUNE is times the key; KEYS off, RATE Hz.
+def osc1023(r, name, tune1, tune2)
+  role(r, "osc")
+  let m = module(r, name)
+  let j = {}
+  let saws = []
+  for t in [tune1, tune2] as k
+    let n = " " + str(k + 1)
+    let p = ["a", "b"][k]
+    let hz = tuned(m, p, n, t, 5 - k)
+    let dr = node(m, p + "drift", "DRIFT", {}, {}, {})
+    let f = node(m, p + "f", "GAIN", {in: "FM" + n}, {}, {amt: "FM AMT" + n})
+    let pit = node(m, p + "pit", "ADD", {}, {}, {})
+    let osc = node(m, p + "osc", "VCO", {}, {saw: "SAW" + n, pulse: "SQUARE" + n, tri: "TRI" + n}, {})
+    let sine = node(m, p + "sine", "DRIVE", {}, {out: "SINE" + n}, {})
+    set(dr, "depth", 0.0015)
+    set(dr, "mode", 1)
+    set(f, "amt", 0.1)
+    set(osc, "width", 0.5)
+    set(sine, "drive", 1.6)
+    wire(dr, pit, 0)
+    wire(f, pit, 1)
+    wire(hz, osc, 0)
+    wire(pit, osc, 1)
+    design.wire from=osc out=2 to=sine in=0
+    let q = str(k + 1)
+    j["fm" + q] = into(f, 0, "below")
+    j["saw" + q] = out(osc, 0, "both")
+    j["square" + q] = out(osc, 1, "both")
+    j["tri" + q] = out(osc, 2, "both")
+    j["sine" + q] = out(sine, 0, "both")
+    j["tune" + q] = m.p + "." + p + "tune"
+    j["keys" + q] = m.p + "." + p + "keys"
+    j["rate" + q] = m.p + "." + p + "rate"
+    saws = saws + [osc]
+  end
+  let s = node(m, "sum", "MIX", {}, {out: "MIX"}, {})
+  set(s, "x", 0.5)
+  wire(saws[0], s, 0)
+  wire(saws[1], s, 1)
+  j.mix = out(s, 0, "both")
+  return j
+end
+
+# @module MATRIX 1016 NOISE
+# The 1016: two noises that share nothing, white and pink from each, and two slow random controls that wander (SPEED how
+# fast). Out: WHITE 1, PINK 1, WHITE 2, PINK 2, SLOW 1, SLOW 2.
+def noise1016(r, name)
+  role(r, "noise")
+  let m = module(r, name)
+  let j = {}
+  for p in ["a", "b"] as k
+    let n = " " + str(k + 1)
+    let s = node(m, p + "n", "NOISE", {}, {}, {})
+    let w = node(m, p + "w", "GAIN", {}, {out: "WHITE" + n}, {amt: "LEVEL" + n})
+    let lo = node(m, p + "lo", "SMOOTH", {}, {}, {})
+    let pink = formula(m, p + "pink", "B * 0.25 + A * 6", {out: "PINK" + n})
+    let slow = node(m, p + "slow", "DRIFT", {}, {out: "SLOW" + n}, {rate: "SPEED" + n})
+    set(w, "amt", 0.6)
+    set(lo, "ms", 1.6)
+    set(slow, "rate", 0.6 + k * 0.5)
+    set(slow, "depth", 1)
+    wire(s, w, 0)
+    wire(w, lo, 0)
+    wire(lo, pink, 0)
+    wire(w, pink, 1)
+    let q = str(k + 1)
+    j["white" + q] = out(w, 0, "both")
+    j["pink" + q] = out(pink, 0, "both")
+    j["slow" + q] = out(slow, 0, "below")
+  end
+  return j
+end
+
+# ---- the filters and the amplifiers
+
+# @module MATRIX 1006 FILTAMP
+# The 1006: a mixer of two, the four-pole ladder and an amplifier, a voice's end on one panel. CUTOFF is a harmonic of
+# the note; F CV 1 and F CV 2 open it by octaves. RES past 1 and it sings. The amplifier opens by GAIN and by A CV 1
+# times A CV 2 (2 is full until something stands on its line). Out: FILTER, before the amplifier, and AMP.
+def filtamp1006(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let i1 = node(m, "i1", "GAIN", {in: "IN 1"}, {}, {amt: "IN 1"})
+  let i2 = node(m, "i2", "GAIN", {in: "IN 2"}, {}, {amt: "IN 2"})
+  let mix = node(m, "mix", "ADD", {}, {}, {})
+  let cut = node(m, "cut", "NUMBER", {}, {}, {v: "CUTOFF"})
+  let cv = twocv(m, "f", ["F CV 1", "F CV 2"], ["F CV 1 AMT", "F CV 2 AMT"], [4, 1])
+  let up = octaves(m, "up", cv.sum)
+  let hz = node(m, "hz", "Cx", {}, {}, {})
+  let f = node(m, "ladder", "LADDER", {}, {out: "FILTER"}, {res: "RES", drive: "DRIVE"})
+  let full = node(m, "full", "NUMBER", {}, {}, {})
+  let a1 = node(m, "a1", "GAIN", {in: "A CV 1"}, {}, {})
+  let a2 = node(m, "a2", "GAIN", {in: "A CV 2"}, {}, {})
+  let both = node(m, "both", "MULT", {}, {}, {})
+  let bias = node(m, "gain", "NUMBER", {}, {}, {v: "GAIN"})
+  let open = node(m, "open", "ADD", {}, {}, {})
+  let amp = node(m, "amp", "MULT", {}, {out: "AMP"}, {})
+  set(i1, "amt", 0.7)
+  set(i2, "amt", 0.7)
+  set(cut, "v", 3)
+  set(f, "res", 0.3)
+  set(f, "drive", 1.4)
+  set(full, "v", 1)
+  set(bias, "v", 0)
+  wire(i1, mix, 0)
+  wire(i2, mix, 1)
+  wire(cut, hz, 0)
+  wire(up, hz, 1)
+  wire(mix, f, 0)
+  wire(hz, f, 1)
+  wire(full, a2, 0)
+  wire(a1, both, 0)
+  wire(a2, both, 1)
+  wire(both, open, 0)
+  wire(bias, open, 1)
+  wire(f, amp, 0)
+  wire(open, amp, 1)
+  return {in1: into(i1, 0, "above"), in2: into(i2, 0, "above"), fcv1: cv.in1, fcv2: cv.in2, acv1: into(a1, 0, "both"), acv2: into(a2, 0, "both"),
+          filter: out(f, 0, "both"), amp: out(amp, 0, "above")}
+end
+
+# @module MATRIX 1047 FILTER
+# The 1047: one resonant filter with its low, band, high and notch out at once, and a resonance that goes on until it
+# rings like a struck bar. FREQ is a harmonic of the note; F CV 1 and 2 move it by octaves, RES CV its ring. PING knocks
+# it, a gate into the bar itself. In: IN 1, IN 2.
+def filter1047(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let i1 = node(m, "i1", "GAIN", {in: "IN 1"}, {}, {amt: "IN 1"})
+  let i2 = node(m, "i2", "GAIN", {in: "IN 2"}, {}, {amt: "IN 2"})
+  let ping = node(m, "ping", "FUNC", {trig: "PING"}, {}, {})
+  let knock = node(m, "knock", "GAIN", {}, {}, {amt: "PING"})
+  let mx = node(m, "mx", "ADD", {}, {}, {})
+  let mix = node(m, "mix", "ADD", {}, {}, {})
+  let freq = node(m, "freq", "NUMBER", {}, {}, {v: "FREQ"})
+  let cv = twocv(m, "f", ["F CV 1", "F CV 2"], ["F CV 1 AMT", "F CV 2 AMT"], [3, 1])
+  let up = octaves(m, "up", cv.sum)
+  let hz = node(m, "hz", "Cx", {}, {}, {})
+  let res = node(m, "res", "NUMBER", {}, {}, {v: "RES"})
+  let rc = node(m, "rc", "CONTROL", {in: "RES CV"}, {}, {})
+  let ra = node(m, "ra", "Cx", {}, {}, {b: "RES CV AMT"})
+  let rs = node(m, "rs", "C+", {}, {}, {})
+  set(i1, "amt", 0.7)
+  set(i2, "amt", 0.7)
+  set(ping, "rise", 0.0002)
+  set(ping, "fall", 0.002)
+  set(knock, "amt", 2)
+  set(freq, "v", 4)
+  set(res, "v", 0.6)
+  set(ra, "b", 0.4)
+  wire(ping, knock, 0)
+  wire(i1, mx, 0)
+  wire(i2, mx, 1)
+  wire(mx, mix, 0)
+  wire(knock, mix, 1)
+  wire(freq, hz, 0)
+  wire(up, hz, 1)
+  wire(rc, ra, 0)
+  wire(ra, rs, 0)
+  wire(res, rs, 1)
+  let j = {in1: into(i1, 0, "above"), in2: into(i2, 0, "above"), ping: into(ping, 0, "below"), fcv1: cv.in1, fcv2: cv.in2, rescv: into(rc, 0, "below")}
+  for o in [["low", 0], ["band", 1], ["high", 2], ["notch", 3]]
+    let f = node(m, o[0], "SVF", {}, {out: upper(o[0])}, {})
+    set(f, "mode", o[1])
+    wire(mix, f, 0)
+    wire(hz, f, 1)
+    wire(rs, f, 2)
+    j[o[0]] = out(f, 0, "both")
+  end
+  return j
+end
+
+# @module MATRIX 1005 MODAMP
+# The 1005: a balanced modulator and an amplifier. A times B, with neither of them left over, is RING. The amplifier
+# passes A or the ring, as MODULATE stands from 0 to 100, opened by GAIN and CV 1 times CV 2 (2 full until used).
+# Out: RING, AMP.
+def modamp1005(r, name)
+  role(r, "vca")
+  let m = module(r, name)
+  let a = node(m, "a", "GAIN", {in: "A"}, {}, {amt: "A"})
+  let b = node(m, "b", "GAIN", {in: "B"}, {}, {amt: "B"})
+  let ring = node(m, "ring", "MULT", {}, {out: "RING"}, {})
+  let pick = node(m, "pick", "MIX", {}, {}, {x: "MODULATE"})
+  let full = node(m, "full", "NUMBER", {}, {}, {})
+  let c1 = node(m, "c1", "GAIN", {in: "CV 1"}, {}, {})
+  let c2 = node(m, "c2", "GAIN", {in: "CV 2"}, {}, {})
+  let both = node(m, "both", "MULT", {}, {}, {})
+  let bias = node(m, "gain", "NUMBER", {}, {}, {v: "GAIN"})
+  let open = node(m, "open", "ADD", {}, {}, {})
+  let amp = node(m, "amp", "MULT", {}, {out: "AMP"}, {})
+  set(a, "amt", 1)
+  set(b, "amt", 1)
+  set(pick, "x", 1)
+  set(full, "v", 1)
+  set(bias, "v", 0)
+  wire(a, ring, 0)
+  wire(b, ring, 1)
+  wire(a, pick, 0)
+  wire(ring, pick, 1)
+  wire(full, c2, 0)
+  wire(c1, both, 0)
+  wire(c2, both, 1)
+  wire(both, open, 0)
+  wire(bias, open, 1)
+  wire(pick, amp, 0)
+  wire(open, amp, 1)
+  return {a: into(a, 0, "above"), b: into(b, 0, "above"), cv1: into(c1, 0, "both"), cv2: into(c2, 0, "both"), ring: out(ring, 0, "both"), amp: out(amp, 0, "both")}
+end

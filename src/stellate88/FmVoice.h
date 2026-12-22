@@ -90,6 +90,7 @@ extern const float* const SIN; // SINN + 1 points
 inline float sinCycle(double x) {
     double f = x - double((long long)x);
     if (f < 0) f += 1;
+    if (f >= 1) f = 0; // (a hair below nothing, and 1, is 1)
     const double p = f * SINN;
     const int i = int(p);
     return SIN[i] + (SIN[i + 1] - SIN[i]) * float(p - i);

@@ -339,6 +339,7 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is.keyPad = std::clamp(inum(ins, "keyPad", -1), -1, 7);
     is.keyHp = clampf(num(ins, "keyHp", 0), 0, 127);
     is.prog = std::clamp(inum(ins, "prog", -1), -1, 255);
+    if (is.type == INS_USER && ins["net"].isString()) is.net = std::make_shared<const std::string>(ins["net"].str());
     if (is.type == INS_CONVOLVER) { is.ir = ins["ir"].str(""); if (is.ir.size() > 64) is.ir.resize(64); }
 }
 // a strip EQ (14.1): missing, flat
@@ -1148,6 +1149,8 @@ Patch patchFromJson(const Json& j) {
         p.algo = std::clamp(inum(j, "algo", ALGO_LAYER), 0, numAlgos - 1);
         p.filter = std::clamp(inum(j, "filter", 1), 0, isd::FILTER_COUNT - 1);
         p.fshape = clampf(num(j, "fshape", 64), 0, 127);
+        { const Json& rk = j["rack"]; for (size_t i = 0; i < 12 && rk.isArray() && i < rk.size(); ++i) p.rack[i] = clampf(float(rk[i].num(50)), 0, 100); }
+        p.rackCube = inum(j, "rackCube", 0) != 0;
         p.cut = num(j, "cut", 110); p.res = num(j, "res", 10); p.drive = num(j, "drive", 0);
         p.grit = inum(j, "grit", 0);
         p.keytrack = num(j, "keytrack", 30); p.fenv = num(j, "fenv", 0);
@@ -1261,6 +1264,7 @@ Patch patchFromJson(const Json& j) {
                 if (src < 0 || src >= (external ? numTracks : numOps) || dst < 0 || dst >= numOps) continue;
                 const int mode = std::clamp(int(entry[2].integer(0)), 0, N9P_COUNT - 1);
                 const float amt = clampf(float(entry[3].num(0)), -100.f, 100.f);
+                if (external) p.n9Input[size_t(dst)].track = src; // (a rack hears it with no route: Synth.cpp, TRACK IN)
                 if ((!external && src == dst) || mode <= 0 || (std::fabs(amt) <= 0.5f && (external || !routed(src, dst)))) continue;
                 const N9Patch route { uint8_t(mode), amt };
                 if (external) p.n9Input[size_t(dst)] = {src, route};

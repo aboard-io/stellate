@@ -139,7 +139,7 @@ function build(M) {
   // the song's PATHS library (M.libPath): named, coloured, with its own clock
   S.libPath = obj({ name: str(16, 'PATH'), col: int(0, 7, 0), places: arr(place, 1, 16), loop: int(-1, 15, 0), rel: int(-1, 15, -1), bars: num(0, 64, 0), ratio: num(0.125, 8, 1), free: bit(0) });
   S.patch = obj({
-    name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
+    name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), rack: arr(num(0, 100, 50), 0, 12), rackCube: bit(0), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
     keytrack: num(0, 100, 30), fenv: num(-127, 127, 0), menv: env, glide: num(0, 5000, 0), glideMode: int(0, 2, 0), accent: num(0, 100, 50), panMode: int(0, 3, 0),
     width: num(0, 100, 30), bits: int(8, 16, 16), rate: int(0, 3, 0), law: int(0, 1, 0), crush: num(0, 100, 0), age: num(0, 127, 0), level: num(0, 127, 90), note: int(0, 127, 60), choke: int(0, 16, 0), slop: num(0, 100, 15),
     micPair: int(0, 1, 0), micLX: int(0, 100, 27), micLY: int(0, 100, 62), micRX: int(0, 100, 73), micRY: int(0, 100, 62), micHeight: int(0, 100, 32), micPattern: int(0, 2, 1),
@@ -206,6 +206,8 @@ function build(M) {
     lossSends: arr(num(0, 100, 0), 4, 4),
     out: int(0, M.MAX_GROUPS || 4, 0), sendPre: arr(bit(0), 3, 3), phase: bit(0),
     vecOn: bit(0), vecX: num(0, 100, 50), vecY: num(0, 100, 50), vecOrbit: int(0, 3, 0),
+    // a studio as this track's instrument (docs/STUDIO-INSTRUMENTS.md): which, its version, its name, what plays it, all it is
+    host: nul(obj({ id: str(16, ''), v: int(1, 999, 1), name: str(24, ''), notes: oneOf(['KEYS', 'OWN'], 'KEYS') }, { open: true })),
     vid: int(0, 4, 0), // the VSE-88 channel this track's notes play (43.4; 0: none)
     // an AUDIO track's clips (section 44.1): a take (media, by id) placed at a sixteenth, trimmed, looped, faded
     clips: arr(obj({ media: int(1, 0x7FFFFFFF, 1), at: num(0, 1 << 20, 0), from: int(0, 0x7FFFFFFF, 0), len: int(0, 0x7FFFFFFF, 0), loops: int(1, 64, 1),

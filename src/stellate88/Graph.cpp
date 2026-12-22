@@ -10,7 +10,9 @@ namespace graph {
 using namespace unit;
 
 const char* const sourceNames[S_COUNT] = { "note.vel", "note.key", "note.bend", "note.press", "note.slide", "note.lift", "note.dbend", "note.dpress", "note.dslide",
-                                           "note.gate", "note.age", "note.random", "in.audio", "knob.x", "knob.y", "knob.z" };
+                                           "note.gate", "note.age", "note.random", "in.audio", "in.track", "knob.x", "knob.y", "knob.z",
+                                           "knob.1", "knob.2", "knob.3", "knob.4", "knob.5", "knob.6", "knob.7", "knob.8", "knob.9", "knob.10", "knob.11", "knob.12",
+                                           "song.beat", "song.bar", "song.tempo" };
 namespace {
 const char* const kindNames[3] = { "hold", "spring", "turn" };
 const char* const lifeNames[3] = { "note", "player", "instrument" };
@@ -18,6 +20,8 @@ const In levelIn { "level", "", 0, 1, 1, Rate::Audio, Curve::Lin, "How loud it i
 const In panIn { "pan", "", -1, 1, 0, Rate::Audio, Curve::Lin, "Left to right" };
 bool fail(std::string* why, const std::string& s) { if (why) *why = s; return false; }
 float finite(double v, double d) { return std::isfinite(v) ? float(v) : float(d); }
+// straight to 16 (24 dB over full), then bent, never past 32: a loop of cables saturates, a unit driven past sense is only loud
+float bend(float x) { const float a = std::fabs(x); return a <= 16 ? x : std::copysign(32 - 256 / a, x); }
 int sourceOf(const std::string& s) { for (int i = 0; i < S_COUNT; ++i) if (s == sourceNames[i]) return i; return -1; }
 // what a cable's amount of 1 does to an input: half its span when it goes both ways, all of it when it does not
 float spanOf(const In& i) { return i.curve == Curve::Lin && i.lo < 0 ? .5f : 1.f; }
@@ -102,11 +106,14 @@ bool Cube::read(const Json& j, Cube& o, std::string* why) {
     if (n != 1 && n != 2 && n != 4 && n != 8) return fail(why, "A cube has 1, 2, 4 or 8 patches");
     o.corner.resize(n);
     for (size_t i = 0; i < n; ++i) { std::string w; if (!Patch::read(j["cube"][i], o.corner[i], &w)) return fail(why, "Corner " + std::to_string(i + 1) + ": " + w); }
+    // (a slot's config is said once, at the first corner that has it: a later one of the same name and unit without one has that)
+    for (size_t i = 1; i < n; ++i) for (Slot& q : o.corner[i].slots) if (q.config.isNull())
+        for (size_t e = 0, found = 0; e < i && !found; ++e) for (const Slot& w : o.corner[e].slots) if (w.name == q.name && w.unit == q.unit && !w.config.isNull()) { q.config = w.config; found = 1; break; }
     for (int a = 0; a < 3; ++a) o.place[a] = std::min(1.f, std::max(0.f, finite(j["place"][a].num(0), 0)));
     const Json& p = j["paths"];
     for (size_t i = 0; i < p.size() && i < 16; ++i) {
         const int s = sourceOf(p[i][0].str("")); const std::string ax = p[i][1].str("x");
-        if (s < 0 || s == S_IN) return fail(why, "A path starts from a note's value or a knob");
+        if (s < 0 || s == S_IN || s == S_TRACK) return fail(why, "A path starts from a note's value or a knob");
         o.paths.push_back({ s, ax == "y" ? 1 : ax == "z" ? 2 : 0, finite(p[i][2].num(1), 1) });
     }
     return true;
@@ -132,14 +139,14 @@ bool compile(const Cube& cube, Program& P, Numbers& N, std::string* why) {
     P = Program {}; N = Numbers {};
     if (cube.corner.empty()) return fail(why, "There is no patch");
     // the slots any corner has: one slot when its name, unit, config and life are the same
-    auto keyOf = [](const Slot& s) { return s.name + "|" + s.unit + "|" + s.config.dump() + "|" + lifeNames[int(s.life)]; };
+    auto keyOf = [](const Slot& s) { const Decl* d = unit::find(s.unit); return s.name + "|" + s.unit + "|" + (d && d->shape ? d->shape(s.config) : s.config.dump()) + "|" + lifeNames[int(s.life)]; };
     std::map<std::string, int> at;
     for (const Patch& p : cube.corner) for (const Slot& s : p.slots) {
         const std::string k = keyOf(s);
         if (at.count(k)) continue;
         Program::S q; q.d = unit::find(s.unit); q.config = s.config; q.name = s.name; q.key = k; q.life = s.life; q.shared = s.life == Life::Instrument;
         if (q.d == nullptr) return fail(why, "There is no unit called " + s.unit);
-        at[k] = int(P.slots.size()); P.slots.push_back(q);
+        at[k] = int(P.slots.size()); P.slots.push_back(q); N.data.push_back(q.d->read ? q.d->read(s.config) : nullptr);
         if (int(P.slots.size()) > maxSlots) return fail(why, "The corners have more than " + std::to_string(maxSlots) + " different slots between them");
         if (!q.shared) P.cost += q.d->need.slots;
         P.anyShared = P.anyShared || q.shared;
@@ -168,7 +175,7 @@ bool compile(const Cube& cube, Program& P, Numbers& N, std::string* why) {
             const Decl& d = *P.slots[size_t(q.to)].d;
             q.in = b == "level" && d.findIn(b) < 0 ? int(d.in.size()) : b == "pan" && d.findIn(b) < 0 ? int(d.in.size()) + 1 : d.findIn(b);
             if (q.in < 0) return fail(why, a + " has no input called " + b);
-            q.audio = P.input(q.to, q.in).rate == Rate::Audio && (q.from >= 0 || q.out == S_IN);
+            q.audio = P.input(q.to, q.in).rate == Rate::Audio && (q.from >= 0 || q.out == S_IN || q.out == S_TRACK);
             int id = -1;
             for (size_t i = 0; i < P.cables.size(); ++i) { const auto& e = P.cables[i]; if (e.from == q.from && e.out == q.out && e.to == q.to && e.in == q.in) id = int(i); }
             if (id < 0) { id = int(P.cables.size()); P.cables.push_back(q); if (id >= maxCables) return fail(why, "The corners have more than " + std::to_string(maxCables) + " different cables between them"); }
@@ -403,7 +410,10 @@ void Runtime::rows(const Context& c, bool now) {
     const ExprValues& e = c.expr ? c.expr->now : still.now; const ExprValues& r = c.expr ? c.expr->rate : still.rate;
     src[S_VEL] = c.vel; src[S_KEY] = float(c.key - 60) / 60; src[S_BEND] = e.bend / 48; src[S_PRESS] = e.press; src[S_SLIDE] = 2 * e.slide - 1; src[S_LIFT] = e.lift;
     src[S_DBEND] = std::min(1.f, std::max(-1.f, r.bend / 200)); src[S_DPRESS] = std::min(1.f, std::max(-1.f, r.press / 10)); src[S_DSLIDE] = std::min(1.f, std::max(-1.f, r.slide / 10));
-    src[S_GATE] = c.held ? 1.f : 0.f; src[S_AGE] = float(std::min(1.0, age / sr / 4)); src[S_X] = c.knob[0]; src[S_Y] = c.knob[1]; src[S_Z] = c.knob[2];
+    src[S_GATE] = c.held ? 1.f : 0.f; src[S_AGE] = float(std::min(1.0, age / sr / 4)); for (int i = 0; i < 15; ++i) src[S_X + i] = c.knob[i];
+    other = c.track; otherLeft = c.track ? c.n : 0;
+    const double beat = c.song.beat, bar = beat / 4;
+    src[S_BEAT] = float(beat - std::floor(beat)); src[S_BAR] = float(bar - std::floor(bar)); src[S_TEMPO] = float(std::min(1.0, c.song.bpm / 240));
     const Numbers* N = c.num;
     if (leaving) { // (what stays, stays where it is; what goes, goes to nothing in a straight line)
         const float k = fade > c.n ? 1 - float(c.n) / float(fade) : 0.f; fade -= c.n;
@@ -469,8 +479,9 @@ void Runtime::control(const Context& c) {
         } else if (!on && q.awake && !leaving) { q.awake = false; for (float& o : q.out) o = 0; }
     }
     inputs(c, now);
-    Block b; b.expr = c.expr; b.hz = c.hz; b.vel = c.vel; b.held = c.held; b.n = c.n;
-    for (St& q : st) if (q.mine && q.awake && !q.dead) { b.in = q.val; q.u->control(b); }
+    Block b; b.expr = c.expr; b.hz = c.hz; b.vel = c.vel; b.held = c.held; b.n = c.n; b.song = c.song;
+    const bool told = c.num != nullptr && c.num->data.size() == st.size() && !leaving;
+    for (size_t s = 0; s < st.size(); ++s) { St& q = st[s]; if (q.mine && q.awake && !q.dead) { b.in = q.val; b.data = told ? c.num->data[s].get() : nullptr; q.u->control(b); } }
     for (size_t k = 0; k < P->joints.size(); ++k) if (jointOf[k] >= 0) {
         const float* v = &cur[size_t(P->joints[k].num)];
         const auto &A = st[size_t(P->joints[k].a)], &B = st[size_t(P->joints[k].b)];
@@ -488,7 +499,7 @@ void Runtime::gather(int s) {
     for (int k : q.cables) {
         const auto& w = P->cables[size_t(k)]; if (!w.audio) continue;
         float x;
-        if (w.from < 0) x = ampl[size_t(k)] * src[S_IN];
+        if (w.from < 0) x = ampl[size_t(k)] * src[w.out];
         else if (st[size_t(w.from)].mine) x = ampl[size_t(k)] * st[size_t(w.from)].out[w.out];
         else if (side) { float& f = shared->feed[size_t(k)][size_t(clock & (ring - 1))]; x = f; f = 0; } // (a voice's cable to the instrument, its amount already in it)
         else x = shared ? ampl[size_t(k)] * shared->run.st[size_t(w.from)].gone[w.out][size_t((clock - lag) & (ring - 1))] : 0.f;
@@ -508,11 +519,12 @@ void Runtime::run(int s) {
     bool ok = true;
     for (size_t i = 0; i < n; ++i) ok = ok && std::fabs(o[i]) < 1e5f;
     if (!ok) { q.u->reset(); q.dead = true; ++faults; for (float& x : q.out) x = 0; joints.touch(); return; } // (it alone falls silent)
-    for (size_t i = 0; i < n; ++i) q.out[i] = std::fabs(o[i]) < 1e-20f ? 0.f : o[i];
+    for (size_t i = 0; i < n; ++i) q.out[i] = std::fabs(o[i]) < 1e-20f ? 0.f : bend(o[i]);
 }
 
 void Runtime::tick(float in, float& L, float& R) {
     src[S_IN] = std::isfinite(in) ? std::min(8.f, std::max(-8.f, in)) : 0.f;
+    src[S_TRACK] = otherLeft > 0 ? *other : 0.f; if (otherLeft > 0) { ++other; --otherLeft; }
     for (size_t k = 0; k < ampl.size(); ++k) ampl[k] += amplStep[k];
     for (int s : P->order) { St& q = st[size_t(s)]; if (q.mine && q.awake && !q.dead && !q.ported && !q.after) { gather(s); run(s); } }
     if (!begun.empty()) {
@@ -543,13 +555,14 @@ void Runtime::tick(float in, float& L, float& R) {
         const bool wide = P->slots[s].d->out.size() > 1 && P->slots[s].d->out[1].name[0] == 'o' && P->slots[s].d->out[1].name[1] == 't'; // ("other": the unit is stereo by itself)
         l += q.out[0] * g * (1 - p); r += (wide ? q.out[1] : q.out[0]) * g * (1 + p);
     }
+    l = bend(l); r = bend(r);
     ++clock;
     const float a = std::max(std::fabs(l), std::fabs(r)); peak = a > peak ? a : peak * .9997f;
-    if (src[S_GATE] == 0 && !side) { bool over = true; for (const St& q : st) if (q.mine && q.awake && !q.dead && !q.u->done()) { over = false; break; } if (over) tail = std::max(0.f, tail - float(1 / (.006 * sr))); }
+    if (src[S_GATE] == 0 && !side && !always) { bool over = true; for (const St& q : st) if (q.mine && q.awake && !q.dead && !q.u->done()) { over = false; break; } if (over) tail = std::max(0.f, tail - float(1 / (.006 * sr))); }
     L = l * tail; R = r * tail;
 }
 
-bool Runtime::done() const { return tail <= 0 || (src[S_GATE] == 0 && peak < 2e-5f && age > .05 * sr); }
+bool Runtime::done() const { return always ? false : tail <= 0 || (src[S_GATE] == 0 && peak < 2e-5f && age > .05 * sr); }
 double Runtime::energy() const { double e = joints.energy(); for (const St& q : st) if (q.mine) e += q.u->energy(); return e; }
 double Runtime::work() const { double e = 0; for (const St& q : st) if (q.mine) e += q.u->work(); return e; }
 double Runtime::lost() const { double e = joints.heat(); for (const St& q : st) if (q.mine) e += q.u->lost(); return e; }
@@ -572,7 +585,7 @@ bool Shared::build(const Program& prog, double sr, std::string* why) {
     }
     for (size_t s = 0; s < prog.slots.size(); ++s) for (int p = 0; p < maxPort; ++p) {
         const int at = busOf[s * maxPort + size_t(p)]; if (at < 0) continue;
-        if (prog.slots[s].d->port[size_t(p)].role == Role::Law) return fail(why, prog.slots[s].name + " plays, so it belongs to a note or a player and not to the instrument");
+        // (a player here is one for all the notes: a motor, a press. It plays the bundle, as it would any line)
         Unit* u = run.st[s].u.get();
         auto e = std::make_unique<Runtime::BundleEnd>(); e->decl = &lineDecl(); e->sr = sr; e->at = this; e->bus = at; e->clock = &run.clock; e->Y = u->nominalY(p); e->rY = std::sqrt(e->Y); e->reset();
         u->joinedPorts |= 1u << p;

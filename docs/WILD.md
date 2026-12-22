@@ -103,7 +103,7 @@ sends pressure as channel pressure still moves every note of the track at once: 
 
 ## The units
 
-For NET (docs/MODELLER-GUIDE.md), each in `src/stellate88/Unit*.cpp` and listed in `UnitsWild.cpp`. A joint works both ways inside
+For NET (docs/MODELLER-GUIDE.md), each in `src/stellate88/Unit*.cpp`, named there by a line `S88_UNIT(name)`. A joint works both ways inside
 the sample: what a mouth is held to changes what the mouth can say.
 
 | Unit | What it is | Joined by | Gives |

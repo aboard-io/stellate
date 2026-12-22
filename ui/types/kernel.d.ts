@@ -32,6 +32,8 @@ interface LossRoute {
   hiss?:number; wow?:number; flutter?:number; dropout?:number; seed?:number;
   copy?:number; listen?:number; hz?:number; bits?:number; linear?:number; on?:number; monitor?:number; solo?:number; bypass?:number; grid?:number; length?:number; inputSteps?:number; inserts?: any[] }
 interface Track {
+  /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
+  host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
   lossSends?: number[];
   name: string; color?: string; mode: number; patch?: any; kit?: any[] | null; lyric?: string; word?: number;
   level?: number; pan?: number; width?: number; sends?: number[]; mute?: number; solo?: number; padMute?: number; padSolo?: number;

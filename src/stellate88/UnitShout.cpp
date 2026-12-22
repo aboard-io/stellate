@@ -116,5 +116,7 @@ const Decl& shout() {
     return d;
 }
 
+S88_UNIT(shout)
+
 } // namespace unit
 } // namespace s88

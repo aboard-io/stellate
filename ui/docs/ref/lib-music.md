@@ -216,7 +216,7 @@ say plusbeats(beats(1, 3), beats(1, 6))
 {count: 1, parts: 2}
 ```
 
-See also: [`beats`](lib-genre-room.md#beats), [`fraction_add`](lib-rhythm.md#fraction-add).
+See also: [`beats`](lib-euro-sequence.md#beats), [`fraction_add`](lib-rhythm.md#fraction-add).
 
 ## melody
 
@@ -252,7 +252,7 @@ end
 {pitch: 64, duration: {count: 1, parts: 2}}
 ```
 
-See also: [`score`](lib-music.md#score), [`stretch`](lib-music.md#stretch), [`beats`](lib-genre-room.md#beats).
+See also: [`score`](lib-music.md#score), [`stretch`](lib-music.md#stretch), [`beats`](lib-euro-sequence.md#beats).
 
 ## stretch
 

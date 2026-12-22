@@ -28,7 +28,7 @@
 #include "Maths.h"
 #include "MicroProg.h"
 
-namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; } }
+namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } }
 
 namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
@@ -447,6 +447,7 @@ struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 
                     int key = -1, keyPad = -1; float keyHp = 0; int prog = -1;
                     // CONVOLVER (49.6): the sample its impulse is (a name; found in the bank by resolveSamples, off the audio thread)
                     std::string ir; std::shared_ptr<const std::vector<float>> irData; int irRate = 0;
+                    std::shared_ptr<const std::string> net; std::shared_ptr<const graph::Numbers> netNum; size_t netKey = 0; // (a USER insert that is a rack or a patch: NetInsert.h)
                     std::array<int8_t, 8> fir { { 127, 0, 0, 0, 0, 0, 0, 0 } }; }; // (FIR ECHO's OWN taps, section 62)
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
 inline float insertUnset(int type, int q) { return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : type == INS_AMP && q == 5 ? 1.f : 50.f; }
@@ -481,6 +482,10 @@ struct Patch {
     float cut = 110, res = 10, drive = 0;
     int grit = 0;
     float keytrack = 30, fenv = 0;
+    // THE RACKS as instruments (docs/STUDIO-INSTRUMENTS.md): a LIVE design's KNOBs 5 to 16, 0..100, moved by RACK 1..12
+    // (routes, lanes); rackCube: its KNOBs 2 and 3 are the operator's Y and Z, as KNOB 1 is its X
+    float rack[12] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 };
+    bool rackCube = false;
     float fshape = 64;  // the filter's SHAPE, 0..127: what it does is the type's (FilterLib.h, spec section 50)
     Env menv { 5, 300, 0, 300 };
     float glide = 0;    // ms

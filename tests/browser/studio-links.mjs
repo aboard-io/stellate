@@ -34,7 +34,7 @@ try {
   await p.locator('.sys-mod-row').nth(2).click(); await settle();
   assert((await hash()).split('/').length===4,'a click on a module: '+await hash());
 
-  // STELLATE RACK is a program, so its source is not offered as SPL
+  // the Eurorack builder is a page, so its source is not offered as SPL
   await open('#/library/racks/sys:eurorack');
   assert.equal(await p.locator('[data-sys-act="spl"]').count(),0);
 

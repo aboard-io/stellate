@@ -13,12 +13,14 @@ choir.json	058d67f39b309386
 euclid.json	9969d47048473337
 fifty-hertz.json	a8b17a6bcde89ecd
 first-light.json	eebe4a2dd20a81ad
-fugue-stellate.json	09d498871b70cced
+fugue-stellate.json	6f6ece2e6d05cf22
 fugue.json	60273414a2937815
 general-midi.json	47a491fbce54b574
 hymn.json	8eb1f1b283f98168
 init.json	25b412286cb3b383
 karaoke-mall.json	10657bb5b03d3e3a
+matrix-motor.json	3071b61dfd7f2885
+matrix-room.json	d2b848bec31720ba
 necklaces.json	1712e6f69f5b5873
 new-river.json	f5dbd0acfe5ef46d
 night-shift.json	3d7e9fc1b8e22cee

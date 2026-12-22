@@ -1,0 +1,20 @@
+# UNDERTONES: six oscillators, each a whole number under the key, moved by four counters on one clock.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-undertones.spl
+# @icon T_OSC
+# @title Undertones
+# @about One clock divided four ways, six oscillators under the key, an echo.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("UNDERTONES", 1, 84)
+let p = polysub(r, "POLY SUB")
+let e = echo(r, "ECHO")
+let s = springs(r, "SPRINGS")
+let y = output2(r, "OUTPUT")
+cords([[p.out, e.input], [e.out, s.input], [s.out, y.in1]])
+turn("POLY SUB", "tu2", "v", 0.75)
+
+play(r, 600)
+pattern.len value=32
+note.add notes=[{s: 0, n: 57, l: 16, v: 104}, {s: 16, n: 62, l: 16, v: 104}]
+say "UNDERTONES: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

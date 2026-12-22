@@ -322,7 +322,7 @@ song.bpm value=92
 song.bpm: was 120, now 92
 ```
 
-See also: [`song.swing`](cmd-song.md#song-swing), [`track.div`](cmd-track.md#track-div), [The clock shop](../clocks.md).
+See also: [`song.swing`](cmd-song.md#song-swing), [`track.div`](cmd-track.md#track-div), [`clocks`](lib-euro-sequence.md#clocks).
 
 ## song.init
 

@@ -234,6 +234,13 @@ void start(Mem m, const Ctl& c) {
     }
 }
 
+// the waves on the string now, in squares: what is on its way from the bow to the nut, and from the bow to the bridge
+double onString(const String& s, const float* neck, const float* bridge) {
+    double e = 0;
+    for (int i = 1; i <= int(s.neck - s.bridge); ++i) { const double x = neck[(s.w - i) & (HALF - 1)]; e += x * x; }
+    for (int i = 1; i <= int(s.bridge); ++i) { const double x = bridge[(s.w - i) & (HALF - 1)]; e += x * x; }
+    return e;
+}
 float tick(Mem m, float pm) {
     String& s = state<String>(m);
     float* neck = m.buf;
@@ -249,6 +256,7 @@ float tick(Mem m, float pm) {
     s.vel += (s.speed - s.vel) * s.smoothing;
     s.bridge = std::max(m.bridge ? 2. : 1., s.contact * s.neck);
     const double neckDelay = s.neck - s.bridge;
+    const double had = m.put ? onString(s, neck, bridge) : 0;
     // The bow turns: the old corner is let go as the hairs come to rest, and the body rings on.
     if (s.envT > 0 && s.caught && s.speed * s.direction < 0 && s.vel * s.direction <= .015f && s.force > 0) {
         for (int i = 0; i <= int(s.bridge) + 1; i++) bridge[(s.w - 1 - i) & (HALF - 1)] *= .09f;
@@ -274,6 +282,7 @@ float tick(Mem m, float pm) {
         s.vel = s.speed;
         s.envS = first;
     }
+    if (m.put) *m.put += std::max(0., onString(s, neck, bridge) - had); // (what is let go is lost)
     const float drawn = s.envS * s.vel;
     if (!m.bridge) { s.br = smoothTap(bridge, s.w - 1, s.bridge); s.lp = (1 - s.pole) * s.br + s.pole * s.lp; } // the top of the string lost, at both ends and along it
     const float br = s.br;
@@ -301,6 +310,7 @@ float tick(Mem m, float pm) {
     // Part of the pull twists the string, and is lost in it.
     float v = pm * .05f + s.twist * pull;
     v += s.touch.impact(bridgeRefl + nutRefl, s.touch.dt);
+    if (m.put) *m.put += 2. * v * (double(bridgeRefl) + nutRefl + v);
     neck[s.w & (HALF - 1)] = snap0(bridgeRefl + v);
     bridge[s.w & (HALF - 1)] = snap0(nutRefl + v);
     s.w = (s.w + 1) & (HALF - 1);
@@ -317,6 +327,7 @@ float tick(Mem m, float pm) {
 }
 
 } // namespace
+double bowedWaves(Mem m) { return onString(state<String>(m), m.buf, m.buf + HALF); }
 const Model VIOLIN = { "VIOLIN", start, set, tick };
 const Model VIOLA = { "VIOLA", start, set, tick };
 const Model CELLO = { "CELLO", start, set, tick };

@@ -98,7 +98,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `sampleLoops` | object, open | none | Loop points moved for this song: a sample's name and its start and end |
 | `importEra` | whole number, 0 to 4 | 0 | The conversion that a brought in sample takes: 0 none, then the list in [Samples](samples.md) |
 | `machine` | object | none | The cards, the converter and the effects processor: see [Machine](#machine) |
-| `limits` | object, or `null` | none | What the song may use, each a number and left out for no limit: see [`limits`](ref/cmd-song.md#limits) |
+| `limits` | object, or `null` | none | What the song may use, each a number and left out for no limit: see [Limits of the song](#limits-of-the-song) |
 | `mix` | object | none | The master strip: see [Master strip](#master-strip) |
 | `video` | object, or `null` | none | The picture: see [Video](#video). None is no picture |
 | `zones` | list, 0 to 8 objects | empty | The key zones of the keyboard: see [Key zone](#key-zone) |

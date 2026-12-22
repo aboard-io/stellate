@@ -1,0 +1,29 @@
+# MATRIX WIND: pink noise into the 1047, ringing near the key, the two slow controls moving where it rings and how much.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/matrix-cabinet-wind.spl
+# @icon T_OSC
+# @title Matrix Wind
+# @about Two noises through the ringing filter, wandering: weather with a pitch in it.
+use "matrix-systems"
+
+track.select t=1
+let r = rack("MATRIX WIND")
+let c = maincabinet(r)
+sound(1, [c.noise.pink1, c.noise.white2, c.multi.in1])
+sound(2, [c.multi.band, c.filt.in1])
+sound(10, [c.filt.amp])
+control(1, [c.env.env1, c.filt.acv1])
+control(3, [c.noise.slow1, c.multi.fcv1])
+control(4, [c.noise.slow2, c.multi.rescv])
+turn("1016 NOISE", "bw", "amt", 0.2)
+turn("1047 FILTER", "freq", "v", 2)
+turn("1047 FILTER", "res", "v", 0.86)
+turn("1047 FILTER", "ra", "b", 0.08)
+turn("1047 FILTER", "fa1", "b", 1.2)
+turn("1006 FILTAMP", "cut", "v", 30)
+turn("1006 FILTAMP", "ladder", "res", 0)
+shape("1003 ENVELOPES", 1, 900, 500, 1, 1500)
+
+play(r, 1700)
+pattern.len value=32
+note.add notes=[{s: 0, n: 57, l: 32, v: 100}]
+say "MATRIX WIND: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

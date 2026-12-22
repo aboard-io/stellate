@@ -26,7 +26,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Live.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
   src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp src/stellate88/Bbd.cpp src/stellate88/Spatial.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
   src/stellate88/Prof.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Reverb.cpp src/stellate88/Remix.cpp src/stellate88/Eq.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartEq.cpp src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp
-  src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/FmVoice.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
+  src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Wood.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/FmVoice.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
   src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Tonewheel.cpp src/stellate88/Organ.cpp # (WIND: docs/WIND.md)
   src/stellate88/Brass.cpp # (BRASS: docs/WIND.md 9)
   src/stellate88/BuiltKind.cpp # (BUILT: docs/INSTRUMENT.md 11)
@@ -38,9 +38,19 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/Tempo.cpp) # the tempo curve (docs
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp src/stellate88/AmpFx.cpp) # the grains' (57.11, 71.1)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
-list(APPEND S88_ENGINE_SOURCES src/stellate88/Shout.cpp src/stellate88/Syrinx.cpp src/stellate88/Machine.cpp src/stellate88/Strange.cpp src/stellate88/UnitsWild.cpp src/stellate88/UnitShout.cpp src/stellate88/UnitCrowd.cpp src/stellate88/UnitSyrinx.cpp src/stellate88/UnitMachine.cpp src/stellate88/UnitScrape.cpp src/stellate88/UnitIce.cpp src/stellate88/UnitSwarm.cpp) # WILD (docs/WILD.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Shout.cpp src/stellate88/Syrinx.cpp src/stellate88/Machine.cpp src/stellate88/Strange.cpp) # WILD (docs/WILD.md; its units are found below)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
-list(APPEND S88_ENGINE_SOURCES src/stellate88/Unit.cpp src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/UnitsBody.cpp src/stellate88/UnitsPlay.cpp src/stellate88/UnitsSignal.cpp src/stellate88/UnitsKind.cpp src/stellate88/UnitsPart.cpp src/stellate88/UnitNest.cpp src/stellate88/UnitDoorstop.cpp src/stellate88/NetKind.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/NetKind.cpp src/stellate88/NetInsert.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
+# its units: a new model is one file, Unit*.cpp, with S88_UNIT(name) in it. The list is read from the files as they are built
+file(GLOB S88_UNIT_SOURCES CONFIGURE_DEPENDS src/stellate88/Unit*.cpp)
+list(APPEND S88_ENGINE_SOURCES ${S88_UNIT_SOURCES})
+set(S88_UNIT_LIST ${CMAKE_BINARY_DIR}/units/UnitList.h)
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/units)
+string(REPLACE ";" "," S88_UNIT_FILES "${S88_UNIT_SOURCES}")
+add_custom_command(OUTPUT ${S88_UNIT_LIST}.new BYPRODUCTS ${S88_UNIT_LIST}
+  COMMAND ${CMAKE_COMMAND} -DOUT=${S88_UNIT_LIST} "-DFILES=${S88_UNIT_FILES}" -P ${CMAKE_SOURCE_DIR}/tools/units.cmake
+  DEPENDS ${S88_UNIT_SOURCES} ${CMAKE_SOURCE_DIR}/tools/units.cmake VERBATIM)
+set_source_files_properties(src/stellate88/Unit.cpp PROPERTIES INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR}/units OBJECT_DEPENDS "${S88_UNIT_LIST}.new;${S88_UNIT_LIST}")
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Guitar.cpp) # GUITAR, the modelled guitars (docs/GUITAR.md)
 # Only the Surge adapter needs C++20 concepts.
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Scala.cpp)

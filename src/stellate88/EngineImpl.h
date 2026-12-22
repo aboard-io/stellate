@@ -4,6 +4,7 @@
 #include "Antialias.h"
 #include "Capture.h"
 #include "StringBody.h"
+#include "Wood.h"
 #include "ChipVoice.h"
 #include "Drums.h"
 #include "Engine.h"
@@ -241,6 +242,8 @@ struct LayerRt {
 
 struct Engine::TrackRt : LiveRt {
     Performer performer;
+    std::vector<wood::State> wood;  // a body for each bowed operator (Wood.h), made with the engine
+    float woodPan = 0;
     bow::BowHand bowHand[numOps];   // the bow between notes (BowPlayer.h)
     Soundboard board;
     strings::Body stringBody;

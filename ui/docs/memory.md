@@ -20,7 +20,7 @@ A song can limit the pool. When it is empty and a new note begins, the program e
 
 ## Processing for effects
 
-Every effect costs a number of cycles, and [the list of inserts](ref/ref-inserts.md) gives the cost of each. In a song with a limit on effects, the program pays for the three send effects first, then for the inserts of the groups, then for the inserts of the tracks from first to last.
+Every effect costs a number of cycles, and [the list of inserts](ref/ref-inserts.md) gives the cost of each. In a song with a limit on effects, the program pays for them in order. The three send effects come first, then the inserts of the groups, then the inserts of the tracks.
 
 In a song with the limit `effects`, an insert that cannot be paid for is passed over. The sound goes through it unchanged, and the effects after it may still work. A reverb is among the dearest effects, and a filter or a drive among the cheapest.
 

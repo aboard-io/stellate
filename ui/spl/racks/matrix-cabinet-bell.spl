@@ -1,0 +1,29 @@
+# MATRIX BELL: a sine at the key and one 2.76 times it meet in the 1005, whose ring holds neither; a little of the first
+# comes round by line 2 to say which note it was. Long falls, no sustain.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/matrix-cabinet-bell.spl
+# @icon T_OSC
+# @title Matrix Bell
+# @about Two oscillators multiplied: struck metal that rings and dies.
+use "matrix-systems"
+
+track.select t=1
+let r = rack("MATRIX BELL")
+let c = maincabinet(r)
+sound(1, [c.osc1.sine, c.ring.a])
+sound(2, [c.osc2.sine, c.ring.b])
+turn("1004 OSC 2", "tune", "v", 2.76)
+sound(3, [c.ring.ring, c.filt.in1])
+sound(1, [c.filt.in2])
+turn("1006 FILTAMP", "i1", "amt", 0.8)
+turn("1006 FILTAMP", "i2", "amt", 0.45)
+sound(10, [c.filt.amp])
+control(1, [c.env.env1, c.filt.acv1])
+control(2, [c.keys.velocity, c.filt.acv2])
+turn("1006 FILTAMP", "cut", "v", 24)
+turn("1006 FILTAMP", "ladder", "res", 0.05)
+shape("1003 ENVELOPES", 1, 1, 2600, 0, 1800)
+
+play(r, 2200)
+pattern.len value=16
+note.add notes=[{s: 0, n: 72, l: 2, v: 112}, {s: 3, n: 79, l: 2, v: 90}, {s: 6, n: 76, l: 2, v: 100}, {s: 10, n: 83, l: 2, v: 86}, {s: 12, n: 71, l: 4, v: 104}]
+say "MATRIX BELL: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

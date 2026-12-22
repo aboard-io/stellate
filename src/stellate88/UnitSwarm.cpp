@@ -83,5 +83,7 @@ const Decl& swarm() {
     return d;
 }
 
+S88_UNIT(swarm)
+
 } // namespace unit
 } // namespace s88

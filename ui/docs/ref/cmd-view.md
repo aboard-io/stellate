@@ -191,7 +191,7 @@ patch.value key="res" value=45
 song.tracks[1].patch.res: was 10, now 45
 ```
 
-See also: [`op.kind`](cmd-op.md#op-kind), [The sound of a track](../sound.md).
+See also: [`op.kind`](cmd-op.md#op-kind), [`sound`](lib-matrix.md#sound).
 
 ## text.type
 

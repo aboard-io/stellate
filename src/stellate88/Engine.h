@@ -20,6 +20,7 @@
 #include "Spatial.h"
 #include "Built.h"
 #include "Net.h"
+#include "Wood.h"
 #include "Led.h"
 #include "Mix.h"
 #include "Remix.h"
@@ -33,7 +34,7 @@
 #include <vector>
 
 namespace s88 {
-namespace kind { struct Lfo; }
+namespace kind { struct Lfo; struct Ctl; }
 struct VoiceBlock;
 class Choir;
 struct LiveRt;
@@ -419,6 +420,8 @@ private:
     Prof prof; // MEMORY's CPU (Prof.h)
     // Engine.cpp (the voices)
     void renderTrackVoices(int t, int i0, int i1, bool tail = true);
+    static int woodOps(const Patch& P); // 0: no bowed string sounds; 1: the patch is one; 2: there are others beside it
+    bool renderWood(int t, int i0, int i1);
     void trackTail(int t, int i0, int i1, bool any); // (the voices' DC blocker and the track's converter, after its voices)
     // ---- CHIP (63.1): the CONSOLE bus. The voices of its tracks put what goes into the console's two DACs here (each
     // track's, numTracks * maxBlock), not through their own mix; consoleBus() runs the one mixer on their sum and gives
@@ -478,6 +481,11 @@ private:
     // Process.cpp
     void mix(float* mainL, float* mainR, float* const* trackOuts, int n);
     double clock16() const { return playing ? pos16 : free16; }
+    // the song in quarter notes at a sample of the block being made (free running while it is stopped)
+    double beatAt(uint64_t sample) const {
+        const double k = double(int64_t(sample - sampleClock));
+        return (!playing ? free16 + k / s16() : warpOn ? warp.pos(warpX + k) : spanP0 + k / s16()) / 4;
+    }
     void swapIn();
     bool adopt(Snapshot* p, bool rebase); // the snapshot in (false: no room to retire the old; try again next block)
     void rebaseAt(double edge, long bar); // the arrangement from `bar` (of the song now in) at the transport's `edge`
@@ -554,6 +562,7 @@ private:
     };
     void voiceFlush(Voice& v);
     ExprValues expression(const Voice& v) const; // (Expr.h)
+    void tell(kind::Ctl& c, const Op& o, const Voice& v) const;
     void kindStart(struct OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now); // KindVoice.cpp (section 57): a kind's note and control block
     void kindBlock(struct OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed);
     kind::Lfo* kindLfo(const struct OpState& s, const Op& o, const Voice& v); // (70.1: the instrument's one LFO, FM6 and FM4)
@@ -667,6 +676,8 @@ private:
     Due due[maxPending];
 
     // buffers
+    std::unique_ptr<wood::Voicing> woods[4]; // violin, viola, cello, double bass (Wood.h)
+    std::vector<float> woodBuf;   // a track's bowed operators, each to its own body, when it has more than one sound (Wood.h)
     std::vector<float> bridgeBuf; // dry excitation for the grand under movable mics
     std::vector<float> trackBuf;  // numTracks * 2 * maxBlock
     std::vector<float> sendBuf;   // numFx * 2 * maxBlock

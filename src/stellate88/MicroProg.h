@@ -145,7 +145,11 @@ enum Op : uint8_t {
     DCUBIC,     // four-point fractional delay, three samples back or more
     BQGATE,     // process only while the gate is positive, otherwise bypass and freeze history
     BSTEP,      // THE RACKS' sequencer: up to sixteen stages, by its own pace and by pulses, each stage's length its own
-    BPICK,      // a knob a stage, read at BSTEP's stage (or gliding to the next); or a gate a stage
+    BPICK,      // a knob a stage, read at BSTEP's stage (or gliding to the next); or a gate a stage, or 16 switches in one number
+    // (a rack in a slot of Neural 9: UnitRack.cpp) what comes in from the patch round it, and what goes out to it. A program
+    // run any other way reads silence, and sends to nobody
+    BRECV,      // d = the rack's input imm, 0..7
+    BSEND,      // a to the rack's output imm, 0..7
     OP_COUNT
 };
 
@@ -216,6 +220,8 @@ inline int linePrice(double secs) { return secs > LINE_FREE + 1e-9 ? int((secs -
 
 // (52, LIVE) can a voice design's program run per voice: verified, no delay lines, no native blocks, no vectors, no frames
 // no SAMPLE region and no rate but x2 (a voice runs a sample a call already), and short enough for the room each voice keeps
+// two programs of one shape are one patch with other numbers in it: a voice's machine goes from one to the other as it plays
+uint64_t shapeOf(const Prog& p);
 inline bool liveOk(const Prog& p) { return p.ok && p.lines.empty() && p.natives.empty() && !p.vec && p.frames.empty() && p.irs.empty() && !p.region && !p.rate && p.code.size() <= size_t(MAXLIVE); }
 // a vector instruction's lanes (each instruction's, by verify's count; 0 for the rest), and the words of memory it keeps
 int vecLanes(const Prog& p, std::vector<uint8_t>& lanes);

@@ -12,7 +12,7 @@ push(presets, patch({
   about: "A bow that sticks and slips on four strings and a body in front; a line slurs.",
   patch: {
     filter: 0, slop: 0, player: 58,
-    ops: [{type: "PHYS", wave: 9, vel: 85, pos: 48, posY: 54, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    ops: [{type: "PHYS", wave: 9, vel: 85, pos: 48, posY: 54, posZ: 88, damp: 18, snap: 0, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
@@ -40,7 +40,7 @@ push(presets, patch({
   about: "A bowed viola: a fifth below the violin, and darker.",
   patch: {
     filter: 0, slop: 0, player: 58,
-    ops: [{type: "PHYS", wave: 10, vel: 85, pos: 98, posY: 54, posZ: 105, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    ops: [{type: "PHYS", wave: 10, vel: 85, pos: 98, posY: 54, posZ: 105, damp: 18, snap: 0, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
@@ -52,7 +52,7 @@ push(presets, patch({
   about: "A bowed cello: the violin's bow on longer strings and a bigger body.",
   patch: {
     filter: 0, slop: 0, player: 58,
-    ops: [{type: "PHYS", wave: 11, vel: 85, pos: 114, posY: 18, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    ops: [{type: "PHYS", wave: 11, vel: 85, pos: 114, posY: 18, posZ: 88, damp: 18, snap: 0, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
@@ -80,7 +80,7 @@ push(presets, patch({
   about: "A bowed double bass; it speaks more slowly at the bottom.",
   patch: {
     filter: 0, slop: 0, player: 58,
-    ops: [{type: "PHYS", wave: 12, vel: 85, pos: 48, posY: 72, posZ: 118, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    ops: [{type: "PHYS", wave: 12, vel: 85, pos: 48, posY: 72, posZ: 118, damp: 18, snap: 0, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
@@ -162,10 +162,10 @@ push(presets, patch({
   patch: {
     filter: 0, slop: 5, player: 58, width: 70,
     ops: [
-      {type: "PHYS", wave: 9, level: 60, fine: -4, pan: -34, vel: 85, pos: 48, posY: 54, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}},
-      {type: "PHYS", wave: 9, level: 56, fine: 5, pan: -12, vel: 85, pos: 44, posY: 60, posZ: 88, damp: 18, snap: 0, env: {a: 34, d: 300, s: 100, r: 180}},
-      {type: "PHYS", wave: 10, level: 58, fine: -2, pan: 14, vel: 85, pos: 98, posY: 56, posZ: 105, damp: 18, snap: 0, env: {a: 30, d: 300, s: 100, r: 180}},
-      {type: "PHYS", wave: 11, level: 60, fine: 3, pan: 34, vel: 85, pos: 114, posY: 18, posZ: 88, damp: 18, snap: 0, env: {a: 28, d: 300, s: 100, r: 180}},
+      {type: "PHYS", wave: 9, level: 60, fine: -4, pan: -34, vel: 85, pos: 48, posY: 54, posZ: 88, damp: 18, snap: 0, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}},
+      {type: "PHYS", wave: 9, level: 56, fine: 5, pan: -12, vel: 85, pos: 44, posY: 60, posZ: 88, damp: 18, snap: 0, breath: 40, env: {a: 34, d: 300, s: 100, r: 180}},
+      {type: "PHYS", wave: 10, level: 58, fine: -2, pan: 14, vel: 85, pos: 98, posY: 56, posZ: 105, damp: 18, snap: 0, breath: 40, env: {a: 30, d: 300, s: 100, r: 180}},
+      {type: "PHYS", wave: 11, level: 60, fine: 3, pan: 34, vel: 85, pos: 114, posY: 18, posZ: 88, damp: 18, snap: 0, breath: 40, env: {a: 28, d: 300, s: 100, r: 180}},
     ],
   },
   flat: {env: "the model shapes its own tone as the bow draws the string"},

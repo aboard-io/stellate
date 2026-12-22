@@ -823,7 +823,7 @@ sound.add
 song.tracks[2].sounds: added a list of 1
 ```
 
-See also: [`sound.edit`](cmd-sound.md#sound-edit), [`sound.remove`](cmd-sound.md#sound-remove), [The sound of a track](../sound.md).
+See also: [`sound.edit`](cmd-sound.md#sound-edit), [`sound.remove`](cmd-sound.md#sound-remove), [`sound`](lib-matrix.md#sound).
 
 ## sound.algo
 

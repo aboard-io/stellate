@@ -1,0 +1,26 @@
+# ACID CASE: the acid box on eight steps, driven, into an echo.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-acid.spl
+# @icon T_OSC
+# @title Acid case
+# @about Eight steps, a diode filter that talks, drive and an echo.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("ACID CASE", 1, 84)
+let s = sequencer8(r, "SEQUENCER")
+let b = spreadbeats(r, "SPREAD BEATS")
+let v = acidbox(r, "ACID BOX")
+let l = lfo4(r, "LFO")
+let d = driver(r, "DRIVE")
+let e = echo(r, "ECHO")
+let y = output2(r, "OUTPUT")
+notes("SEQUENCER", [0, 0, 12, "-", 3, 0, -2, 10])
+cords([[s.cv, v.voct], [s.gate, v.gate], [b.hits, v.accent], [l.sine, v.cutoff], [v.out, d.input], [d.out, e.input], [e.out, y.in1]])
+turn("LFO", "hz", "hz", 0.11)
+turn("DRIVE", "d", "drive", 2.4)
+turn("ECHO", "g", "amt", 0.7)
+
+play(r, 120)
+pattern.len value=32
+note.add notes=[{s: 0, n: 33, l: 16, v: 104}, {s: 16, n: 36, l: 16, v: 104}]
+say "ACID CASE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

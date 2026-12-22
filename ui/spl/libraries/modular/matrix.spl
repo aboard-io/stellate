@@ -1,0 +1,158 @@
+# THE MATRIX CABINET modules: the big matrix-switch modular of 1970, a module a function, numbered as its panels were.
+# It has no cords. Ten lines run the length of each cabinet above the modules and ten below, and every jack has a slider
+# that stands at a line or off: jacks at the same line are joined. Here sound runs above and control below (that split,
+# and which jacks have both, are this library's own), so a patch is read as two lists of lines:
+#   sound(1, [osc.saw, filt.in1])       line 1 above: the saw into the filter
+#   control(1, [env.out1, filt.cv1])    line 1 below: the envelope into its cutoff
+# Outputs on one line are averaged, as sources on one wire are. A control line may carry a sound too: an oscillator's
+# outputs, the noises and the filters' outputs have a slider on both sides.
+#
+# Written from published descriptions of what each module held; no circuit, panel or wording of it is copied. A pitch is
+# in octaves (a control of 1 is an octave), an envelope runs 0 to 1, a cutoff is a harmonic of the note unless KEYS is
+# off, times are milliseconds. This library holds the lines and what the modules share; the oscillators, filters and
+# amplifiers are in "matrix-sound", the envelopes, holds, sequencers and the ways in and out in "matrix-control", and use
+# "matrix-systems" brings them all.
+use "racks"
+
+# ---- the lines
+
+# the rack R made a matrix cabinet: its lines, and the colours its panels may wear
+def matrixrack(r)
+  r.style = "east"
+  let knobs = {knob: "silver", skirt: "#0b0c0e", cap: "#d7dade", pointer: "#ffffff", jack: "ring"}
+  for l in [["SLATE", {plate: "#27303a", ink: "#eef2f4", head: "#1b222a", rail: "#a9adb2", ring: "#c3c8cc", out: "#141a20", outInk: "#eef2f4"}],
+            ["STEEL", {plate: "#c4c8ca", ink: "#15191d", head: "#aeb3b6", rail: "#6c7176", ring: "#4d5257", out: "#8f9598", outInk: "#15191d"}],
+            ["OLIVE", {plate: "#4b4f38", ink: "#f2efdc", head: "#3b3e2b", rail: "#a9a58d", ring: "#d3cfb4", out: "#2a2d1e", outInk: "#f2efdc"}]]
+    design.look name=l[0] style="east" value=fill(l[1], knobs)
+  end
+  design.matrix
+end
+
+# an output and an input as jacks that know which they are: OUT and INTO. SIDE is "above" (a sound), "below" (a control)
+# or "both"
+def out(id, port, side)
+  design.side id=id dir="out" port=port side=side
+  return {id: id, port: port, dir: "out", side: side}
+end
+
+def into(id, port, side)
+  design.side id=id dir="in" port=port side=side
+  return {id: id, port: port, dir: "in", side: side}
+end
+
+# the sliders of JACKS moved to LINE (1 to 10) above the modules, where the sound runs; 0 takes them off
+def sound(line, jacks)
+  for j in jacks
+    design.slider id=j.id dir=j.dir port=j.port side="above" line=line
+  end
+end
+
+# the same below them, where control runs
+def control(line, jacks)
+  for j in jacks
+    design.slider id=j.id dir=j.dir port=j.port side="below" line=line
+  end
+end
+
+# line LINE of the cabinet on row ROW (0 the first) joined to the same line of the one under it
+def linked(row, side, line)
+  design.link row=row side=side line=line
+end
+
+# ---- inside the panels
+
+# A number in octaves as a multiplier: 1 doubles, -1 halves (behind the panel)
+def octaves(m, part, from)
+  let k = node(m, part, "KNOB", {}, {}, {})
+  set(k, "lo", 1)
+  set(k, "hi", 2)
+  set(k, "curve", 1)
+  wire(from, k, 0)
+  return k
+end
+
+# Two controls, an amount each, added: PART the start of their nodes' names, NAMES the jacks', AMTS the knobs'. Returns
+# {in1, in2, sum}
+def twocv(m, part, names, amts, start)
+  let c1 = node(m, part + "c1", "CONTROL", {in: names[0]}, {}, {})
+  let a1 = node(m, part + "a1", "Cx", {}, {}, {b: amts[0]})
+  let c2 = node(m, part + "c2", "CONTROL", {in: names[1]}, {}, {})
+  let a2 = node(m, part + "a2", "Cx", {}, {}, {b: amts[1]})
+  let s = node(m, part + "s", "C+", {}, {}, {})
+  set(a1, "b", start[0])
+  set(a2, "b", start[1])
+  wire(c1, a1, 0)
+  wire(c2, a2, 0)
+  wire(a1, s, 0)
+  wire(a2, s, 1)
+  return {in1: into(c1, 0, "below"), in2: into(c2, 0, "below"), sum: s}
+end
+
+# An oscillator's pitch: TUNE times the key, or RATE cycles a second when KEYS is off. Returns the node of its hz
+def tuned(m, p, n, tune, rate)
+  let t = node(m, p + "tune", "NUMBER", {}, {}, {v: "TUNE" + n})
+  let hz = node(m, p + "rate", "HERTZ", {}, {}, {hz: "RATE" + n})
+  let keys = node(m, p + "keys", "NUMBER", {}, {}, {v: "KEYS" + n})
+  let on = node(m, p + "on", "Cx", {}, {}, {})
+  let no = node(m, p + "no", "Cx", {}, {}, {})
+  let rest = node(m, p + "rest", "C+", {}, {}, {})
+  let off = node(m, p + "off", "Cx", {}, {}, {})
+  let sum = node(m, p + "hz", "C+", {}, {}, {})
+  set(t, "v", tune)
+  set(hz, "hz", rate)
+  set(keys, "v", 1)
+  set(no, "b", -1)
+  set(rest, "b", 1)
+  wire(t, on, 0)
+  wire(keys, on, 1)
+  wire(keys, no, 0)
+  wire(no, rest, 0)
+  wire(hz, off, 0)
+  wire(rest, off, 1)
+  wire(on, sum, 0)
+  wire(off, sum, 1)
+  return sum
+end
+
+# An ADSR on GATE's node: up over ATTACK, down over DECAY to SUSTAIN, let go over RELEASE. NAMES the four knobs', AT
+# where they start. Returns the node of its output
+def adsr(m, p, gate, names, at, label)
+  let ns = []
+  for nm in names as k
+    let v = node(m, p + ["a", "d", "s", "r"][k], "NUMBER", {}, {}, {v: nm})
+    set(v, "v", at[k])
+    if k != 2
+      let sec = node(m, p + ["as", "ds", "", "rs"][k], "Cx", {}, {}, {})
+      set(sec, "b", 0.001)
+      wire(v, sec, 0)
+      v = sec
+    end
+    ns = ns + [v]
+  end
+  let hold = node(m, p + "hold", "FUNC", {}, {}, {})
+  let fall = node(m, p + "fall", "FUNC", {}, {}, {})
+  let lvl = formula(m, p + "lvl", "A * (1 - B) + B", {})
+  let o = node(m, p + "out", "MULT", {}, {out: label}, {})
+  set(hold, "mode", 2)
+  set(hold, "shape", 0.4)
+  set(fall, "shape", -0.6)
+  wire(gate, hold, 0)
+  wire(ns[0], hold, 1)
+  wire(ns[3], hold, 2)
+  wire(gate, fall, 0)
+  wire(ns[0], fall, 1)
+  wire(ns[1], fall, 2)
+  wire(fall, lvl, 0)
+  wire(ns[2], lvl, 1)
+  wire(hold, o, 0)
+  wire(lvl, o, 1)
+  return o
+end
+
+# A gate input the key holds until something stands on its line
+def gatein(m, part, name)
+  let key = node(m, part + "k", "GATE", {}, {}, {})
+  let g = node(m, part, "GAIN", {in: name}, {}, {})
+  wire(key, g, 0)
+  return g
+end

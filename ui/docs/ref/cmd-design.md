@@ -14,7 +14,10 @@ Table: Commands on this page
 | [`design.block.add`](#design-block-add) | Adds a saved block to the open design as one node. |
 | [`design.block.remove`](#design-block-remove) | Deletes a block from this computer. |
 | [`design.block.save`](#design-block-save) | Keeps the open sound design on this computer as a block, which other designs can use as one node. |
+| [`design.case`](#design-case) | Give the rack a Eurorack case: rows, HP, depth and supply. |
 | [`design.control`](#design-control) | Describes a knob as the panel of the design shows it: its label, its group, its range and its unit. |
+| [`design.cube`](#design-cube) | Eight patches of this rack, one a corner of a cube. |
+| [`design.dial`](#design-dial) | The unit and reach a knob of a module shows, its size and its cap. |
 | [`design.dsp`](#design-dsp) | Makes a music effect from a list of nodes and a list of cables, all at once. |
 | [`design.edit`](#design-edit) | Opens the design page on a design of the song, with the tool it was made with. |
 | [`design.formula`](#design-formula) | Sets the sum that an EXPR node works out. |
@@ -22,15 +25,20 @@ Table: Commands on this page
 | [`design.hearOn`](#design-hearon) | Plays the open design again after each change to a knob or a cable, or stops doing so. |
 | [`design.instrument`](#design-instrument) | Gives an operator an instrument that a script has built from parts: a bow and a plate, a reed and a tube. |
 | [`design.knob`](#design-knob) | Names a knob of the open design. |
+| [`design.link`](#design-link) | Join a line to the same one in the cabinet below. |
 | [`design.look`](#design-look) | Gives the rack of the open design a set of colors that it can wear. |
+| [`design.matrix`](#design-matrix) | Give the rack its matrix lines. |
+| [`design.model`](#design-model) | A module that is a model: a bow, a string, a whole patch. |
 | [`design.module`](#design-module) | Adds a module from a library to the rack of the open voice design. |
 | [`design.move`](#design-move) | Moves a node to another place on the board. |
 | [`design.net`](#design-net) | Gives the selected operator a patch of units, cables and joints, and makes it a NET operator. |
 | [`design.new`](#design-new) | Makes a design of the chosen tool and opens it. |
 | [`design.open`](#design-open) | Copies a ready-made design into the song and opens it. |
+| [`design.own`](#design-own) | Keep the script of a module of your own with the rack. |
 | [`design.palette`](#design-palette) | Chooses the colors that a picture design draws in. |
 | [`design.param`](#design-param) | Sets one of a node's own numbers. |
 | [`design.pixel`](#design-pixel) | Makes a picture design from a list of nodes. |
+| [`design.place`](#design-place) | Where a module stands in its case, and the depth and current it takes. |
 | [`design.preview`](#design-preview) | Plays a test sound through a music effect that is written in SPL, before the effect goes on a track. |
 | [`design.prog`](#design-prog) | Opens another design of the song, for the other commands to change. |
 | [`design.program`](#design-program) | Adds a music effect that a script has already compiled to the instructions of the effect chip. |
@@ -40,7 +48,9 @@ Table: Commands on this page
 | [`design.script`](#design-script) | Copies the open design as a script into the script editor and opens the editor. |
 | [`design.select`](#design-select) | Selects a node, so that the design page shows its settings. |
 | [`design.setting`](#design-setting) | Sets where a knob of a voice design stands. |
+| [`design.side`](#design-side) | Where a jack has its slider: above, below or both. |
 | [`design.signal`](#design-signal) | Repeats the test sound of an effect or a voice through the chip, or stops it. |
+| [`design.slider`](#design-slider) | Move a slider to a line: 1 to 10, 0 off. |
 | [`design.source`](#design-source) | Stores a script with the open design, as its text. |
 | [`design.studio`](#design-studio) | Adds a tool from one of the studios to the song as a music effect, and opens it. |
 | [`design.studioPiece`](#design-studiopiece) | Loads a piece from one of the studios into the script editor. |
@@ -55,7 +65,7 @@ Table: Commands on this page
 ## design.add
 
 ```text
-design.add type=TEXT [x=WHOLE] [y=WHOLE] [id=TEXT] [mod=TEXT] [ins=MAP|TEXT] [outs=MAP|TEXT] [knobs=MAP|TEXT] [face=TEXT] [row=WHOLE]
+design.add type=TEXT [x=WHOLE] [y=WHOLE] [id=TEXT] [mod=TEXT] [ins=MAP|TEXT] [outs=MAP|TEXT] [knobs=MAP|TEXT] [face=TEXT] [row=WHOLE] [unit=TEXT] [port=TEXT] [config=MAP]
 ```
 
 Adds a node to the open design and selects it.
@@ -74,6 +84,9 @@ Table: Arguments of design.add
 | `knobs` | map or string | No |  |  | The settings that show as knobs on the module, as a map of the same kind. Left out, none. |
 | `face` | string | No |  |  | The style in which the rack draws the module, such as "east". Left out, a plain face. |
 | `row` | whole number | No |  |  | The row of the rack that the module stands in, up to 32. Left out, the first row. |
+| `unit` | string | No |  |  |  |
+| `port` | string | No |  |  |  |
+| `config` | map | No |  |  |  |
 
 Needs: an open design with a board. A few ready-made effects are written as a script and have none.
 
@@ -177,6 +190,27 @@ The song does not change.
 
 See also: [`design.block.add`](cmd-design.md#design-block-add), [`design.block.remove`](cmd-design.md#design-block-remove).
 
+## design.case
+
+```text
+design.case [rows=WHOLE] [hp=WHOLE] [depth=WHOLE] [plus=WHOLE] [minus=WHOLE] [five=WHOLE]
+```
+
+Give the rack a Eurorack case: rows, HP, depth and supply.
+
+Table: Arguments of design.case
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `rows` | whole number | No |  |  |  |
+| `hp` | whole number | No |  |  |  |
+| `depth` | whole number | No |  |  |  |
+| `plus` | whole number | No |  |  |  |
+| `minus` | whole number | No |  |  |  |
+| `five` | whole number | No |  |  |  |
+
+See also: [`design.block.remove`](cmd-design.md#design-block-remove), [`design.block.save`](cmd-design.md#design-block-save), [`design.control`](cmd-design.md#design-control), [`design.cube`](cmd-design.md#design-cube).
+
 ## design.control
 
 ```text
@@ -213,6 +247,47 @@ song.micro[0].graph.controls: added a map
 ```
 
 See also: [`design.knob`](cmd-design.md#design-knob), [`design.param`](cmd-design.md#design-param).
+
+## design.cube
+
+```text
+design.cube value=MAP|TEXT
+```
+
+Eight patches of this rack, one a corner of a cube.
+
+Table: Arguments of design.cube
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | map or string | Yes |  |  |  |
+
+See also: [`design.case`](cmd-design.md#design-case), [`design.control`](cmd-design.md#design-control), [`design.dial`](cmd-design.md#design-dial), [`design.dsp`](cmd-design.md#design-dsp).
+
+## design.dial
+
+```text
+design.dial id=TEXT name=TEXT [unit=TEXT] [low=NUMBER] [high=NUMBER] [kind=TEXT] [whole=TRUE] [curve=TEXT] [size=TEXT] [cap=TEXT]
+```
+
+The unit and reach a knob of a module shows, its size and its cap.
+
+Table: Arguments of design.dial
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The node, by its name. |
+| `name` | string | Yes |  |  |  |
+| `unit` | string | No |  |  |  |
+| `low` | number | No |  |  |  |
+| `high` | number | No |  |  |  |
+| `kind` | string | No |  |  |  |
+| `whole` | true or false | No |  |  |  |
+| `curve` | string | No |  |  |  |
+| `size` | string | No |  |  |  |
+| `cap` | string | No |  |  |  |
+
+See also: [`design.control`](cmd-design.md#design-control), [`design.cube`](cmd-design.md#design-cube), [`design.dsp`](cmd-design.md#design-dsp), [`design.edit`](cmd-design.md#design-edit).
 
 ## design.dsp
 
@@ -406,6 +481,25 @@ song.micro[0].wave.name: was "X", now "SINE"
 
 See also: [`design.control`](cmd-design.md#design-control), [`design.setting`](cmd-design.md#design-setting).
 
+## design.link
+
+```text
+design.link row=WHOLE side=TEXT line=WHOLE [on=TRUE]
+```
+
+Join a line to the same one in the cabinet below.
+
+Table: Arguments of design.link
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `row` | whole number | Yes |  |  |  |
+| `side` | string | Yes |  |  |  |
+| `line` | whole number | Yes |  |  |  |
+| `on` | true or false | No |  |  |  |
+
+See also: [`design.instrument`](cmd-design.md#design-instrument), [`design.knob`](cmd-design.md#design-knob), [`design.look`](cmd-design.md#design-look), [`design.matrix`](cmd-design.md#design-matrix).
+
 ## design.look
 
 ```text
@@ -435,6 +529,40 @@ song.micro[0].graph.looks: added a list of 1
 song.micro[0].graph.look: added "NIGHT"
 song.micro[0].wave.name: was "X", now "SINE"
 ```
+
+## design.matrix
+
+```text
+design.matrix
+```
+
+Give the rack its matrix lines.
+
+See also: [`design.link`](cmd-design.md#design-link), [`design.look`](cmd-design.md#design-look), [`design.model`](cmd-design.md#design-model), [`design.module`](cmd-design.md#design-module).
+
+## design.model
+
+```text
+design.model unit=TEXT mod=TEXT id=TEXT [patch=WHOLE] [config=MAP] [x=WHOLE] [y=WHOLE] [face=TEXT] [row=WHOLE]
+```
+
+A module that is a model: a bow, a string, a whole patch.
+
+Table: Arguments of design.model
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `unit` | string | Yes |  |  |  |
+| `mod` | string | Yes |  |  |  |
+| `id` | string | Yes |  |  | The node, by its name. |
+| `patch` | whole number | No |  |  |  |
+| `config` | map | No |  |  |  |
+| `x` | whole number | No |  |  | The place from the left edge of the board, from 0 to 2000. |
+| `y` | whole number | No |  |  | The place from the top edge of the board, from 0 to 2000. |
+| `face` | string | No |  |  |  |
+| `row` | whole number | No |  |  |  |
+
+See also: [`design.look`](cmd-design.md#design-look), [`design.matrix`](cmd-design.md#design-matrix), [`design.module`](cmd-design.md#design-module), [`design.move`](cmd-design.md#design-move).
 
 ## design.module
 
@@ -573,6 +701,22 @@ song.micro: added a list of 1
 
 See also: [`design.new`](cmd-design.md#design-new), [`design.use`](cmd-design.md#design-use), [`design.text`](cmd-design.md#design-text).
 
+## design.own
+
+```text
+design.own value=TEXT
+```
+
+Keep the script of a module of your own with the rack.
+
+Table: Arguments of design.own
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  |  |
+
+See also: [`design.new`](cmd-design.md#design-new), [`design.open`](cmd-design.md#design-open), [`design.palette`](cmd-design.md#design-palette), [`design.param`](cmd-design.md#design-param).
+
 ## design.palette
 
 ```text
@@ -660,6 +804,30 @@ song.micro: added a list of 1
 ```
 
 See also: [`design.palette`](cmd-design.md#design-palette), [`design.new`](cmd-design.md#design-new), [`vid.prog`](cmd-video.md#vid-prog).
+
+## design.place
+
+```text
+design.place mod=TEXT [row=WHOLE] [x=WHOLE] [depth=WHOLE] [plus=WHOLE] [minus=WHOLE] [five=WHOLE] [group=TEXT] [plate=TEXT]
+```
+
+Where a module stands in its case, and the depth and current it takes.
+
+Table: Arguments of design.place
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `mod` | string | Yes |  |  |  |
+| `row` | whole number | No |  |  |  |
+| `x` | whole number | No |  |  | The place from the left edge of the board, from 0 to 2000. |
+| `depth` | whole number | No |  |  |  |
+| `plus` | whole number | No |  |  |  |
+| `minus` | whole number | No |  |  |  |
+| `five` | whole number | No |  |  |  |
+| `group` | string | No |  |  |  |
+| `plate` | string | No |  |  |  |
+
+See also: [`design.param`](cmd-design.md#design-param), [`design.pixel`](cmd-design.md#design-pixel), [`design.preview`](cmd-design.md#design-preview), [`design.prog`](cmd-design.md#design-prog).
 
 ## design.preview
 
@@ -896,6 +1064,25 @@ song.micro[0].wave.name: was "X", now "SINE"
 
 See also: [`design.knob`](cmd-design.md#design-knob), [`design.use`](cmd-design.md#design-use).
 
+## design.side
+
+```text
+design.side id=TEXT dir=TEXT port=WHOLE side=TEXT
+```
+
+Where a jack has its slider: above, below or both.
+
+Table: Arguments of design.side
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The node, by its name. |
+| `dir` | string | Yes |  |  |  |
+| `port` | whole number | Yes |  |  |  |
+| `side` | string | Yes |  |  |  |
+
+See also: [`design.select`](cmd-design.md#design-select), [`design.setting`](cmd-design.md#design-setting), [`design.signal`](cmd-design.md#design-signal), [`design.slider`](cmd-design.md#design-slider).
+
 ## design.signal
 
 ```text
@@ -916,6 +1103,26 @@ Needs: a test sound open on the design page.
 This command has no example here. A test sound opens only when the design page is drawn, and the machine that made this page has no screen.
 
 See also: [`design.preview`](cmd-design.md#design-preview), [`design.hear`](cmd-design.md#design-hear).
+
+## design.slider
+
+```text
+design.slider id=TEXT dir=TEXT port=WHOLE side=TEXT line=WHOLE
+```
+
+Move a slider to a line: 1 to 10, 0 off.
+
+Table: Arguments of design.slider
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The node, by its name. |
+| `dir` | string | Yes |  |  |  |
+| `port` | whole number | Yes |  |  |  |
+| `side` | string | Yes |  |  |  |
+| `line` | whole number | Yes |  |  |  |
+
+See also: [`design.side`](cmd-design.md#design-side), [`design.signal`](cmd-design.md#design-signal), [`design.source`](cmd-design.md#design-source), [`design.studio`](cmd-design.md#design-studio).
 
 ## design.source
 

@@ -120,5 +120,8 @@ const Decl& gears() {
     return d;
 }
 
+S88_UNIT(press)
+S88_UNIT(gears)
+
 } // namespace unit
 } // namespace s88

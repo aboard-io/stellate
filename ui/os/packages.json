@@ -97,10 +97,13 @@
    "name": "composer",
    "dir": "..",
    "optional": true,
-   "about": "The Stellate band composer (stellate.js): it adds S88.band to the engine's S88; genre-spl.js reads and writes a genre as SPL. Optional: a build without it loads without it. It loads after doc, whose S88Names names the scenes it makes.",
+    "about": "The Stellate band composer (stellate.js): it adds S88.band to the engine's S88; genre-spl.js reads and writes a genre as SPL. Optional: a build without it loads without it. It loads after doc, whose S88Names names the scenes it makes.",
    "exports": [
+    "S88DronePrograms",
+    "S88DroneVoices",
     "S88GenreDials",
-    "S88GenreSpl"
+    "S88GenreSpl",
+    "S88S85"
    ],
    "uses": [
     "engine",
@@ -109,7 +112,10 @@
    "files": [
     "genre-dials.js",
     "genre-spl.js",
-    "stellate.js"
+    "stellate.js",
+    "drone-programs.js",
+    "drone-voices.js",
+    "stellate-85-voices.js"
    ]
   },
   {
@@ -144,12 +150,21 @@
     "S88Spl",
     "S88Mangle",
     "S88SplBands",
-    "S88Effect", "S88Path",
+    "S88Effect",
+    "S88Path",
     "S88Racks",
-    "S88Fm"
+    "S88Fm",
+    "S88RackMatrix",
+    "S88RackCase",
+    "S88RackCube",
+    "S88RackPasses",
+    "S88NetUnits",
+    "S88RackNet",
+    "S88Hosts"
    ],
    "uses": [
     "engine",
+    "composer",
     "host",
     "music",
     "doc",
@@ -172,7 +187,15 @@
     "spl-bands.js",
     "spl-effect.js",
     "spl-path.js",
+    "rack-matrix.js",
+    "rack-case.js",
+    "rack-cube.js",
+    "rack-passes.js",
+    "net-units.js",
+    "rack-net.js",
     "racks.js",
+    "hosts.js",
+    "host-studios.js",
     "png.js",
     "fm.js",
     "instrument.js",

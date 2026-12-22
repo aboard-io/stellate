@@ -1415,6 +1415,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     warpBlock(n);
 
     std::fill_n(bridgeBuf.data(), S.nTracks * maxBlock, 0.f);
+    std::fill_n(woodBuf.data(), S.nTracks * numOps * maxBlock, 0.f);
     for (int t = 0; t < S.nTracks; ++t) std::fill_n(&trackBuf[size_t(t * 2 * maxBlock)], 2 * maxBlock, 0.f);
     deskMasks(); // ---- the MXA-88 desk (section 35): the split pads and the keys, their buffers clean
     for (int t = 0; t < S.nTracks; ++t)
