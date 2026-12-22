@@ -215,7 +215,7 @@ song.key value="D"
 song.scale value="DORIAN"
 
 setup(1, 1, "BASS", 80, [0, 0, 0])
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 phrase.put t=1 text="d2 _ a1 c2 | d2 _ f2 e2 | g1 _ d2 f2 | a1 _ c2 a1"
 
 section.bars k=0 bars=4

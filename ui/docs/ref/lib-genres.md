@@ -1057,7 +1057,7 @@ Errors: design.genre.member REFUSED for a patch that is not there.
 ```spl alone
 use "genres"
 genre("MINE", "")
-lead("PATCH:ACID BOX", "ACID BOX", "KEYS", "VARY", "NONE", -18, 0)
+lead("PATCH:Acid bass", "ACID BOX", "KEYS", "VARY", "NONE", -18, 0)
 tune("....5-------4---")
 ```
 

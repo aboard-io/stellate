@@ -162,7 +162,7 @@ song.bpm value=96
 song.key value=7
 song.scale value="MAJOR"
 setup(2, 0, "KEYS", 70, [0, 0, 22])
-preset.load for="patch" name="FELT PIANO" t=2
+preset.load for="patch" name="Felt piano, sampled" t=2
 pattern.len value=32
 note.add notes=[
   {s: 0, n: 67, l: 4, v: 90},
@@ -180,7 +180,7 @@ note.add notes=[
 
 ```spl staff
 setup(3, 0, "LEFT HAND", 58, [0, 0, 22])
-preset.load for="patch" name="FELT PIANO" t=3
+preset.load for="patch" name="Felt piano, sampled" t=3
 phrase.put t=3 bar=1 bars=2 text="g2@4 [d3,g3,b3]@4 [d3,g3,b3]@8 | c3@4 [e3,g3,c4]@4 d3@2 [f#3,a3,c4]@6"
 ```
 
@@ -233,7 +233,7 @@ let late = slider("late", "How late the quiet ones are", 0, 40, 12)
 
 ```spl
 setup(1, 1, "BASS", 74, [0, 0, 0])
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 pattern.len value=16
 let line_ = [43, 43, 50, 43, 55, 50, 41, 42]
 let k = 0

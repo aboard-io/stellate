@@ -15,7 +15,7 @@ Write a melody of several bars in one line.
 ```spl
 song.init
 song.bpm value=100
-preset.load for="patch" name="KALIMBA" t=2
+preset.load for="patch" name="Kalimba, sampled" t=2
 phrase.put t=2 text="e4 g4 [a4 g4] e4 | d4 ~ c4@2 | e4 g4 [a4 c5] b4 | a4@3 ~"
 ```
 
@@ -29,7 +29,7 @@ Place notes where a phrase would be hard to write.
 use "notes"
 song.init
 song.bpm value=100
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 track.select t=1
 let rows = [[0, 36, 3], [3, 36, 1], [6, 39, 2], [10, 43, 2], [14, 34, 2]]
 note.add notes=note_rows(rows, 100)
@@ -45,7 +45,7 @@ Repeat a bar four times and change the last one.
 use "notes"
 song.init
 song.bpm value=110
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 track.select t=1
 pattern.len value=64
 let bar = note_rows([[0, 33, 2], [4, 33, 2], [7, 36, 1], [10, 40, 4]], 100)
@@ -66,7 +66,7 @@ Play the notes of a scale from any root, each louder than the one before.
 ```spl
 use "theory"
 song.init
-preset.load for="patch" name="SYNTH PLUCK" t=2
+preset.load for="patch" name="Synth pluck" t=2
 track.select t=2
 let run_ = []
 for n in scale_run("D4", "DORIAN", 8) as i
@@ -89,7 +89,7 @@ let gap = slider("gap", "Steps between", 1, 6, 3)
 ```spl
 song.init
 song.bpm value=112
-preset.load for="patch" name="KALIMBA" t=2
+preset.load for="patch" name="Kalimba, sampled" t=2
 track.select t=2
 pattern.len value=32
 let tune = [{s: 0, n: 57, l: 2, v: 110}, {s: 8, n: 60, l: 2, v: 110}, {s: 16, n: 64, l: 2, v: 110}, {s: 22, n: 62, l: 2, v: 110}]
@@ -114,8 +114,8 @@ song.init
 song.bpm value=92
 setup(2, 0, "FIRST", 75, [0, 0, 20])
 setup(3, 0, "SECOND", 75, [0, 0, 20])
-preset.load for="patch" name="HARPSICHORD" t=2
-preset.load for="patch" name="PERC ORGAN" t=3
+preset.load for="patch" name="Harpsichord, sampled" t=2
+preset.load for="patch" name="Jazz organ, synth" t=3
 track.pan t=2 value=30
 track.pan t=3 value=70
 let tune = "c4 d4 e4 c4 | e4 f4 g4@2"
@@ -135,7 +135,7 @@ Write a progression as chord symbols and place one chord in each bar.
 use "theory"
 song.init
 song.bpm value=84
-preset.load for="patch" name="WARM PAD" t=3
+preset.load for="patch" name="Warm pad, sampled" t=3
 track.select t=3
 pattern.len value=64
 let out = []
@@ -158,7 +158,7 @@ Choose the octave of each note so that the voices take small steps.
 use "theory"
 song.init
 song.bpm value=84
-preset.load for="patch" name="WARM PAD" t=3
+preset.load for="patch" name="Warm pad, sampled" t=3
 track.select t=3
 pattern.len value=64
 let before = none
@@ -186,7 +186,7 @@ Play the notes of a chord one after another.
 use "theory"
 song.init
 song.bpm value=120
-preset.load for="patch" name="SYNTH PLUCK" t=2
+preset.load for="patch" name="Synth pluck" t=2
 track.select t=2
 let tones = chord(57, "MIN") + [69]
 let order_ = [0, 1, 2, 3, 2, 1]
@@ -208,7 +208,7 @@ use "songs"
 song.init
 song.bpm value=108
 setup(1, 1, "BASS", 80, [0, 0, 0])
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 track.select t=1
 pattern.len value=64
 let roots = [38, 34, 29, 36]
@@ -225,7 +225,7 @@ Transpose the notes of every track that is not a drum track.
 ```spl
 use "notes"
 song.init
-preset.load for="patch" name="KALIMBA" t=2
+preset.load for="patch" name="Kalimba, sampled" t=2
 phrase.put t=2 text="c4 e4 g4 e4"
 for tr in song.tracks as t
   if tr.mode != 2
@@ -276,7 +276,7 @@ let turn_ = slider("turn_", "Turn", 0, 15, 0)
 ```spl
 song.init
 song.bpm value=116
-preset.load for="kit" name="CLUB" t=0
+preset.load for="kit" name="Club kit" t=0
 track.select t=0
 let out = [{s: 0, n: 0, l: 1, v: 110}, {s: 4, n: 0, l: 1, v: 110}, {s: 8, n: 0, l: 1, v: 110}, {s: 12, n: 0, l: 1, v: 110}]
 for s in onsets(16, hits.value, turn_.value)
@@ -295,8 +295,8 @@ Let patterns of different lengths run against each other.
 ```spl
 song.init
 song.bpm value=126
-preset.load for="patch" name="SYNTH PLUCK" t=2
-preset.load for="patch" name="KALIMBA" t=3
+preset.load for="patch" name="Synth pluck" t=2
+preset.load for="patch" name="Kalimba, sampled" t=3
 track.select t=2
 pattern.len value=12
 note.add notes=[{s: 0, n: 57, l: 2, v: 100}, {s: 4, n: 60, l: 2, v: 80}, {s: 8, n: 64, l: 2, v: 80}]
@@ -314,7 +314,7 @@ Vary the velocity of a repeated hit.
 ```spl
 song.init
 song.bpm value=118
-preset.load for="kit" name="CLUB" t=0
+preset.load for="kit" name="Club kit" t=0
 track.select t=0
 let out = []
 repeat 16 as s
@@ -361,7 +361,7 @@ let which = slider("which", "Seed", 1, 99, 12)
 use "theory"
 song.init
 song.bpm value=104
-preset.load for="patch" name="KALIMBA" t=2
+preset.load for="patch" name="Kalimba, sampled" t=2
 track.select t=2
 pattern.len value=32
 seed(which.value)
@@ -387,7 +387,7 @@ Keep the rhythm of a tune and replace some of its pitches.
 use "theory"
 song.init
 song.bpm value=100
-preset.load for="patch" name="SYNTH PLUCK" t=2
+preset.load for="patch" name="Synth pluck" t=2
 track.select t=2
 pattern.len value=32
 let theme = [{s: 0, n: 62, l: 3, v: 100}, {s: 3, n: 65, l: 3, v: 85}, {s: 6, n: 69, l: 4, v: 100}, {s: 12, n: 67, l: 4, v: 85}]
@@ -413,8 +413,8 @@ Make a second section that plays other patterns.
 use "songs"
 song.init
 song.bpm value=110
-preset.load for="patch" name="FAT BASS" t=1
-preset.load for="patch" name="KALIMBA" t=2
+preset.load for="patch" name="Fat saw bass" t=1
+preset.load for="patch" name="Kalimba, sampled" t=2
 phrase.put t=1 text="d2 d2 a1 c2"
 phrase.put t=2 text="d4 f4 a4 f4"
 track.select t=2
@@ -442,8 +442,8 @@ Leave a track out of the first section.
 use "songs"
 song.init
 song.bpm value=110
-preset.load for="patch" name="FAT BASS" t=1
-preset.load for="kit" name="CLUB" t=0
+preset.load for="patch" name="Fat saw bass" t=1
+preset.load for="kit" name="Club kit" t=0
 phrase.put t=1 text="e1 e1 g1 a1"
 track.select t=0
 note.add notes=kit(0, {K: "x...x...x...x...", H: "..x...x...x...x."})
@@ -483,7 +483,7 @@ Move a setting of the sound step by step.
 use "songs"
 song.init
 song.bpm value=124
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 track.select t=1
 let out = []
 repeat 16 as s
@@ -503,7 +503,7 @@ Raise the level of a track over four bars, once.
 use "songs"
 song.init
 song.bpm value=100
-preset.load for="patch" name="WARM PAD" t=3
+preset.load for="patch" name="Warm pad, sampled" t=3
 phrase.put t=3 bar=1 bars=4 text="[d3,a3,f4]@16 | [d3,a3,f4]@16 | [c3,g3,e4]@16 | [c3,g3,e4]@16"
 track.select t=3
 fade("LEVEL", ramp(64, 0, 100))
@@ -545,8 +545,8 @@ Add the same insert to a list of tracks and set it.
 use "effects"
 song.init
 song.bpm value=100
-preset.load for="patch" name="POLY SYNTH" t=2
-preset.load for="patch" name="WARM PAD" t=3
+preset.load for="patch" name="Poly synth" t=2
+preset.load for="patch" name="Warm pad, sampled" t=3
 phrase.put t=2 text="[d4,f4,a4] ~ [c4,e4,g4] ~"
 phrase.put t=3 text="[d3,a3]@16"
 for t in [2, 3]
@@ -568,7 +568,7 @@ song.init
 song.bpm value=124
 drums(0, "DRUMS", "CLUB", 85, [0, 0, 0])
 beat("KICK", {K: "x...x...x...x..."}, 110, 70, 120, false)
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 phrase.put t=1 text="a1@16"
 track.select t=1
 lane("LEVEL", [30, 70, 100, 110, 30, 70, 100, 110, 30, 70, 100, 110, 30, 70, 100, 110])
@@ -587,7 +587,7 @@ song.bpm value=90
 let voices_ = [2, 3, 4, 5]
 let pans = ramp(len(voices_), 15, 85)
 for t in voices_ as i
-  preset.load for="patch" name="KALIMBA" t=t
+  preset.load for="patch" name="Kalimba, sampled" t=t
   track.pan t=t value=pans[i]
   track.select t=t
   note.add notes=[{s: i * 4, n: 60 + i * 5, l: 4, v: 100}]
@@ -609,7 +609,7 @@ Print each track with its sound and its number of notes.
 
 ```spl
 song.init
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 phrase.put t=1 text="c2 c2 g1 c2"
 for tr in slice(song.tracks, 0, 3)
   let count = 0

@@ -25,7 +25,7 @@ song.name value="ONE BAR"
 song.bpm value=112
 song.key value=9
 setup(1, 1, "BASS", 80, [0, 0, 0])
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 phrase.put t=1 bar=1 bars=1 text="a1@2 ~@2 a1@2 c2@2 ~@2 a1@2 g1@4"
 ```
 

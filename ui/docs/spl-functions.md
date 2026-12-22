@@ -234,7 +234,7 @@ end
 song.init
 song.bpm value=108
 setup(2, 0, "BELLS", 78, [0, 20, 30])
-preset.load for="patch" name="KALIMBA" t=2
+preset.load for="patch" name="Kalimba, sampled" t=2
 track.select t=2
 pattern.len value=64
 let grown = grow(shape.value, 0, 64, 4, depth.value)

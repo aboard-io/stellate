@@ -235,8 +235,8 @@ song.bpm value=112
 drums(0, "KIT", "ELECTRO", 84, [0, 0, 6])
 setup(1, 1, "BASS", 80, [0, 0, 0])
 setup(2, 0, "KEYS", 70, [10, 0, 20])
-preset.load for="patch" name="FM BASS" t=1
-preset.load for="patch" name="SOFT PAD" t=2
+preset.load for="patch" name="FM bass" t=1
+preset.load for="patch" name="Soft saw pad" t=2
 phrase.put t=1 bar=1 bars=1 text="[c2]@3 [c2]@1 ~@2 [eb2]@2 [g1]@8"
 phrase.put t=2 bar=1 bars=1 text="[c4,eb4,g4]@16"
 track.move from=2 to=0

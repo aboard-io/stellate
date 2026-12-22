@@ -346,8 +346,8 @@ song.name value="A TREE IN FOUR SEASONS"
 song.bpm value=104
 song.key value=2
 song.scale value="MAJOR"
-preset.load for="fx" slot=0 name="PING-PONG 1/8"
-preset.load for="fx" slot=2 name="LONG HALL"
+preset.load for="fx" slot=0 name="Eighth ping-pong"
+preset.load for="fx" slot=2 name="Long hall"
 section.bars k=0 bars=16
 let fell = falling(all_, 130)
 def give(t, name, sound, level, sends, notes)

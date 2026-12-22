@@ -15,7 +15,7 @@ Table: singing voices
 | **BASS** | Sings low and dark, from about E2 to E4. |
 | **TENOR** | Sings a high male part, from about C3 to C5. |
 | **ALTO** | Sings a low female part, from about F3 to F5. |
-| **SOPRANO** | Sings a high female part, from about C4 to C6, with the widest vibrato of the four. |
+| **Soprano, sung** | Sings a high female part, from about C4 to C6, with the widest vibrato of the four. |
 | **ROBOT** | Sings with a steady buzz and no vibrato or drift, from C2 to C6. |
 | **WHISPER** | Whispers the words with breath alone, so it has no clear pitch. |
 | **CHILD** | Sings high and light with little vibrato, from C4 to C6. |

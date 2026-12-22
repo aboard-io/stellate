@@ -158,10 +158,10 @@ def beat_under()
   drums(0, "DRUMS", "ELECTRO", 74, [0, 0, 8])
   beat("BEAT", {K: "x...x...x...x...", S: "....x.......x...", H: "x.x.x.x.x.x.x.xx"}, 104, 66, 118, 0)
   setup(1, 1, "BASS", 74, [0, 0, 0])
-  preset.load for="patch" name="SQUARE BASS" t=1
+  preset.load for="patch" name="Square bass" t=1
   phrase.put t=1 bar=1 bars=2 text="a1@2 a2@2 a1@2 a2@2 a1@2 a2@2 c2@2 c3@2 | f1@2 f2@2 f1@2 f2@2 g1@2 g2@2 g1@2 g2@2"
   setup(3, 0, "PAD", 52, [0, 25, 35])
-  preset.load for="patch" name="POLY SYNTH" t=3
+  preset.load for="patch" name="Poly synth" t=3
   phrase.put t=3 bar=1 bars=2 text="[a3,c4,e4]@16 | [f3,a3,c4]@8 [g3,b3,d4]@8"
 end
 let what = choice("what", "Generator", ["BARS", "PLASMA", "CYCLE", "TUNNEL", "STARS", "NOISE", "CUBE", "GRID", "SWOOP", "GLOBE", "FLARE", "LASER"], 7)

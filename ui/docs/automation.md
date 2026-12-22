@@ -97,7 +97,7 @@ song.scale value="MINOR"
 drums(0, "DRUMS", "CLUB", 74, [0, 0, 6])
 beat("BEAT", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x."}, 104, 70, 118, 0)
 setup(1, 1, "RIFF", 72, [15, 0, 10])
-preset.load for="patch" name="ACID SQUELCH" t=1
+preset.load for="patch" name="Squelch acid bass" t=1
 phrase.put t=1 bar=1 bars=1 text="f1@1 f1@1 f2@1 ~@1 f1@1 ab1@1 ~@1 f1@1 c2@1 f1@1 ~@1 eb2@1 f1@1 ~@1 ab1@1 c2@1"
 ```
 
@@ -177,7 +177,7 @@ end
 
 ```spl
 setup(3, 0, "PAD", 58, [0, 30, 40])
-preset.load for="patch" name="HALO PAD" t=3
+preset.load for="patch" name="Halo pad, sampled" t=3
 phrase.put t=3 bar=1 bars=4 text="[f3,c4,ab4]@16 | [f3,db4,ab4]@16 | [ab3,eb4,c5]@16 | [g3,eb4,bb4]@16"
 fade("LEVEL", ramp(64, 0, 110))
 fade("CUTOFF", ramp(64, 20, 100))

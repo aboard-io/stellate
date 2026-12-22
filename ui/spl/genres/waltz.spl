@@ -34,7 +34,7 @@ tune(    "53.3.3-.434.")
 # the band
 drummer("DRUM:DRUM KIT", "STD", -4, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", -18, 0)
+chair3("PATCH:Layered grand, sampled", "CONCERT GRAND", "KEYS", "STAB", -18, 0)
 lead("ANALOG:VIOLIN", "STRINGS", "HORN", "VARY", "NONE", -13, 0)
 
 # each one's colour: insert, amount, mix; chorus, delay, reverb; LFO, depth, division; pan

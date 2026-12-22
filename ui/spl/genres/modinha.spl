@@ -20,7 +20,7 @@ themes(["...12......45...", "..5...3.......3.", "13..131..6....5."])
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
 bass("SAMPLE:PIANO", "LEFT", 0, -15, 0)
-chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 39, 0)
+chair3("PATCH:Ringing nylon guitar", "NYLON GUITAR", "GUITAR", "STAB", 39, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NYLON", -15, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)

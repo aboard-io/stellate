@@ -23,7 +23,7 @@ song.init
 song.name value="ACID HOUSE"
 song.bpm value=124
 track.select t=0
-preset.load for="kit" name="CLUB" t=0
+preset.load for="kit" name="Club kit" t=0
 note.add notes=kit(0, {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x."})
 ```
 
@@ -45,7 +45,7 @@ This cell writes the notes.
 ```spl
 track.select t=1
 track.mode v=1
-preset.load for="patch" name="ACID BOX" t=1
+preset.load for="patch" name="Acid bass" t=1
 let ups = [0, 0, 0, 12, 7, 0, 0, 0, 0, 0, 3, 0, 5, 0, 10, 0]
 for on in gates.value as s
   if on

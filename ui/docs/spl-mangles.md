@@ -33,7 +33,7 @@ def bench()
   song.key value=2
   song.scale value="MINOR"
   setup(2, 0, "KEYS", 74, [0, 0, 24])
-  preset.load for="patch" name="FM EP" t=2
+  preset.load for="patch" name="FM piano, sampled" t=2
   phrase.put t=2 bar=1 bars=1 text="d3@2 f3@2 a3@2 c4@2 d4@2 c4@2 a3@2 f3@2"
   track.select t=2
 end

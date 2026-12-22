@@ -19,7 +19,7 @@ drums({K: "x.....x..x......", S: "....X..x....X..x", H: "x.xxx.xxx.xxx.xx"})
 themes(themes_funk())
 
 drummer("DRUM:DRUM KIT", "STD", -11, 0)
-bass("PATCH:FINGER BASS", "FINGER BASS", 0, -16, 0)
+bass("PATCH:Finger bass, sampled", "FINGER BASS", 0, -16, 0)
 chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 18, 1)
 lead("TRIO:SYNC LEAD", "SYNTH", "SYNTH", "HOLD", "WAH", -13, 0)
 colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)

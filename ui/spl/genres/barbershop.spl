@@ -19,7 +19,7 @@ drums({})
 themes(["1115.......11.11", "...3.....1......", "5.6..136-.16...."])
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:BASS SINGERS", "BASS SINGERS", 0, -12, 0)
+bass("PATCH:Bass choir, sung", "BASS SINGERS", 0, -12, 0)
 chair3("VOICE:CHOIR AAH", "BARITONE", "SINGER", "STAB", -29, 0)
 lead("VOICE:VOX LEAD", "LEAD", "SINGER", "HOLD", "NONE", -16, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

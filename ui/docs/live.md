@@ -261,12 +261,12 @@ song.scale value="MINOR"
 drums(0, "A DRUMS", "CLUB", 78, [0, 0, 0])
 beat("A", {K: "x...x...x...x...", C: "....x.......x...", O: "..x...x...x...x."}, 106, 72, 118, 0)
 setup(1, 1, "A BASS", 74, [0, 0, 0])
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 phrase.put t=1 bar=1 bars=1 text="~@2 a1@2 ~@2 a1@2 ~@2 a1@2 ~@2 g1@2"
 drums(4, "B DRUMS", "ELECTRO", 78, [0, 0, 0])
 beat("B", {K: "x.....x...x.....", S: "....x.......x..x", H: "x.xxx.xxx.xxx.xx"}, 106, 66, 118, 0)
 setup(2, 0, "B CHORDS", 66, [0, 0, 20])
-preset.load for="patch" name="POLY SYNTH" t=2
+preset.load for="patch" name="Poly synth" t=2
 phrase.put t=2 bar=1 bars=1 text="[a3,c4,e4,g4]@3 ~@3 [a3,c4,e4,g4]@2 ~@4 [g3,b3,d4]@4"
 group.add
 group.rename g=0 value="DECK A"

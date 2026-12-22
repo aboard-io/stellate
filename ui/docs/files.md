@@ -149,7 +149,7 @@ song.bpm value=104
 drums(0, "DRUMS", "CLUB", 74, [0, 0, 8])
 beat("BEAT", {K: "x...x...x...x...", H: "..x...x...x...x."}, 104, 70, 118, 0)
 setup(2, 0, "KEYS", 70, [0, 0, 20])
-preset.load for="patch" name="TINE EP" t=2
+preset.load for="patch" name="Tine piano, FM" t=2
 phrase.put t=2 bar=1 bars=2 text="[a3,c4,e4]@8 [g3,b3,d4]@8 | [f3,a3,c4]@16"
 for k in keys(song)
   say k + ": " + type(song[k]) + (type(song[k]) == "list" ? " of " + str(len(song[k])) : "")

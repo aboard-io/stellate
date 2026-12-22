@@ -187,7 +187,7 @@ Table: Controls of the master
 | **MONO** | ON, OFF | ON | Plays everything below **XOVER** the same in both speakers. |
 | **XOVER** | 40 to 300 Hz | 120 Hz | Sets the frequency for **MONO**. |
 | **COMP** | ON, OFF | ON | Turns the master compressor on or off. |
-| **GLUE** | 0 to 100% | 30% | Sets how much it compresses. |
+| **Bus glue** | 0 to 100% | 30% | Sets how much it compresses. |
 | **GAIN** | −24 to 24 dB | 0 dB | Sets the level into the limiter. |
 | **LIMIT** | ON, OFF | ON | Keeps the peaks below **CEIL**. |
 | **CEIL** | −12 to 0 dB | −1 dB | Sets the highest level that comes out. |
@@ -204,7 +204,7 @@ To make a song louder:
 2. Raise **GAIN** by 1 dB at a time.
    The song becomes louder, and its peaks become flatter.
 3. Lower **GAIN** again when the kick drum loses its attack.
-4. Raise **GLUE** a little if the parts seem apart from each other.
+4. Raise **Bus glue** a little if the parts seem apart from each other.
 
 ## In SPL
 
@@ -221,16 +221,16 @@ song.scale value="MINOR"
 drums(0, "DRUMS", "CLUB", 80, [0, 0, 0])
 beat("BEAT", {K: "x...x...x...x...", S: "....x.......x..x", H: "x.x.x.x.x.x.x.x.", O: "......x.......x."}, 104, 70, 118, 0)
 setup(1, 1, "BASS", 80, [0, 0, 0])
-preset.load for="patch" name="SQUARE BASS" t=1
+preset.load for="patch" name="Square bass" t=1
 phrase.put t=1 bar=1 bars=2 text="a1@2 a1@2 a2@2 a1@2 ~@2 a1@2 c2@2 e2@2 | f1@2 f1@2 f2@2 f1@2 ~@2 f1@2 g1@2 g1@2"
 setup(2, 0, "KEYS", 80, [0, 0, 0])
-preset.load for="patch" name="TINE EP" t=2
+preset.load for="patch" name="Tine piano, FM" t=2
 phrase.put t=2 bar=1 bars=2 text="[a3,c4,e4]@6 [a3,c4,e4]@4 ~@6 | [a3,c4,f4]@6 [g3,b3,d4]@4 ~@6"
 setup(3, 0, "PAD", 80, [0, 0, 0])
-preset.load for="patch" name="WARM PAD" t=3
+preset.load for="patch" name="Warm pad, sampled" t=3
 phrase.put t=3 bar=1 bars=2 text="[e4,a4,c5]@16 | [f4,a4,c5]@8 [d4,g4,b4]@8"
 setup(5, 0, "LEAD", 80, [0, 0, 0])
-preset.load for="patch" name="SQUARE LEAD" t=5
+preset.load for="patch" name="Square lead" t=5
 phrase.put t=5 bar=1 bars=2 text="~@4 e5@2 d5@2 c5@4 a4@4 | ~@4 c5@2 d5@2 e5@6 ~@2"
 ```
 
@@ -258,9 +258,9 @@ track.pan t=5 value=round(wide.value / 2)
 The next controls set three sends. The cell after them loads the shared effects. Listen for the echo on the lead and the hall on everything but the bass.
 
 ```spl
-preset.load for="fx" slot=0 name="PING-PONG 1/8"
-preset.load for="fx" slot=1 name="ENSEMBLE"
-preset.load for="fx" slot=2 name="BIG HALL"
+preset.load for="fx" slot=0 name="Eighth ping-pong"
+preset.load for="fx" slot=1 name="Ensemble chorus"
+preset.load for="fx" slot=2 name="Big hall"
 let echo_ = slider("echo", "Lead to the echo", 0, 100, 40)
 let wash = slider("wash", "Pad to the ensemble", 0, 100, 55)
 let hall_ = slider("hall", "Everything to the hall", 0, 100, 24)

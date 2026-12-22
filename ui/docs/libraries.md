@@ -110,7 +110,7 @@ let peal = ring(hunt(n), tones, 1, 1)
 let last_ = peal[len(peal) - 1]
 let steps_ = ceil((last_.s + 1) / 16) * 16
 setup(2, 0, "BELLS", 80, [0, 0, 45])
-preset.load for="patch" name="TUBULAR BELLS" t=2
+preset.load for="patch" name="Tubular bells, sampled" t=2
 track.select t=2
 pattern.len value=steps_
 note.add notes=peal
@@ -201,7 +201,7 @@ let tones = reverse(scale_run("D4", "MAJOR", 6))
 let peal = ring(bob(6), tones, 1, 1)
 let steps_ = 256
 setup(2, 0, "BELLS", 80, [0, 0, 45])
-preset.load for="patch" name="TUBULAR BELLS" t=2
+preset.load for="patch" name="Tubular bells, sampled" t=2
 track.select t=2
 pattern.len value=steps_
 def before(x)
@@ -210,7 +210,7 @@ end
 note.add notes=filter(peal, before)
 section.bars k=0 bars=16
 setup(3, 0, "VOICES", 54, [0, 20, 40])
-preset.load for="patch" name="WARM PAD" t=3
+preset.load for="patch" name="Warm pad, sampled" t=3
 phrase.put t=3 bar=1 bars=4 text="[d3,a3,f#4]@16 | [b2,f#3,d4]@16 | [g2,d3,b3]@16 | [a2,e3,c#4]@16"
 ```
 
@@ -322,7 +322,7 @@ lesson("HELD NOTE")
 
 step("The low one")
 song.init
-preset.load for="patch" name="FM EP" t=2
+preset.load for="patch" name="FM piano, sampled" t=2
 track.select t=2
 note.add notes=[{s: 0, n: 48, l: 16, v: 90}]
 say "One note, four beats long."

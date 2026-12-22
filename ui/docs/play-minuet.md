@@ -25,7 +25,7 @@ song.bpm value=96
 song.key value=7
 song.scale value="MAJOR"
 track.select t=2
-preset.load for="patch" name="HARPSICHORD" t=2
+preset.load for="patch" name="Harpsichord, sampled" t=2
 pattern.len value=12
 note.add notes=line([[0, 74, 4], [4, 71, 4], [8, 79, 4]], 88)
 ```
@@ -38,11 +38,11 @@ The strings hold two notes for all three beats. The cello plays one low note on 
 
 ```spl
 track.select t=3
-preset.load for="patch" name="STRING SECTION" t=3
+preset.load for="patch" name="String section, sampled" t=3
 pattern.len value=12
 note.add notes=line([[0, 67, 12], [0, 71, 12]], 64)
 track.select t=1
-preset.load for="patch" name="CELLO" t=1
+preset.load for="patch" name="Cello, sampled" t=1
 pattern.len value=12
 note.add notes=line([[0, 43, 4], [4, 50, 4], [8, 50, 4]], 84)
 ```

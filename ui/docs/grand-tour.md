@@ -31,9 +31,9 @@ song.bpm value=100
 song.key value=2
 song.scale value="DORIAN"
 song.swing value=54
-preset.load for="fx" slot=0 name="PING-PONG 1/8"
-preset.load for="fx" slot=1 name="ENSEMBLE"
-preset.load for="fx" slot=2 name="BIG HALL"
+preset.load for="fx" slot=0 name="Eighth ping-pong"
+preset.load for="fx" slot=1 name="Ensemble chorus"
+preset.load for="fx" slot=2 name="Big hall"
 let chords_ = [[50, 57, 60, 65], [55, 59, 62, 65], [48, 55, 59, 64], [53, 57, 60, 64]]
 sequence(0, [["I", "MIN"], ["IV", "MAJ"], ["VII", "MAJ"], ["III", "MAJ"]])
 for c in chords_ as i
@@ -148,7 +148,7 @@ for s in onsets(16, 11, 2)
 end
 note.add notes=floor_ + [{s: 4, n: 1, l: 1, v: 104}, {s: 12, n: 1, l: 1, v: 108}, {s: 15, n: 6, l: 1, v: 62}]
 setup(1, 1, "BASS", 70, [0, 0, 0])
-preset.load for="patch" name="SUB BASS" t=1
+preset.load for="patch" name="Sub bass" t=1
 phrase.put t=1 bar=1 bars=4 text="d2@6 d2@2 a1@4 c2@4 | g1@6 g1@2 d2@4 b1@4 | c2@6 c2@2 g1@4 e2@4 | f1@6 f1@2 c2@4 a1@4"
 ```
 

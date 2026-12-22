@@ -23,7 +23,7 @@ song.init
 song.name value="ROCK"
 song.bpm value=132
 track.select t=0
-preset.load for="kit" name="POWER" t=0
+preset.load for="kit" name="Power kit, sampled" t=0
 note.add notes=kit(0, {K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."})
 ```
 
@@ -42,7 +42,7 @@ This cell writes the guitar: a riff of four low notes, and a second note above e
 
 ```spl
 track.select t=2
-preset.load for="patch" name="CUBE DRIVE GTR" t=2
+preset.load for="patch" name="Driven guitar, sampled" t=2
 track.level t=2 value=52
 let riff = [[0, 40, 6], [6, 43, 2], [8, 45, 6], [14, 43, 2]]
 note.add notes=line(riff, 100)
@@ -59,7 +59,7 @@ The bass plays two notes for each beat and follows the riff.
 
 ```spl
 track.select t=1
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 let pulse_ = []
 for s in range(0, 16, 2)
   push(pulse_, {s: s, n: s < 6 ? 28 : s < 8 ? 31 : s < 14 ? 33 : 31, l: 2, v: s % 4 == 0 ? 104 : 88})

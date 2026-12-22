@@ -37,7 +37,7 @@ song.name value="ON A STAFF"
 song.key value=7
 song.scale value="MAJOR"
 song.bpm value=100
-preset.load for="patch" name="KS PLUCK" t=2
+preset.load for="patch" name="Plucked string, synth" t=2
 phrase.put t=2 bar=1 bars=2 text="g4@2 a4@2 b4@4 d5@4 b4@4 | a4@2 g4@2 e4@4 g4@8"
 ```
 

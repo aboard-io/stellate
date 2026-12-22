@@ -159,7 +159,7 @@ let wide = slider("wide", "Depth", 0, 100, 60)
 ```spl
 song.init
 song.bpm value=104
-preset.load for="patch" name="POLY SYNTH" t=3
+preset.load for="patch" name="Poly synth" t=3
 phrase.put t=3 bar=1 bars=2 text="[d4,f4,a4,c5]@16 | [g3,b3,d4,f4]@16"
 insert.add t=3 type="ENSEMBLE"
 insert.param t=3 slot=0 k=1 value=wide.value

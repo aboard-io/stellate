@@ -397,7 +397,7 @@ A file adds a tool with `A.paint.tool({ key, name, icon, tip, order, kind, opts,
 | `OVAL`, `SOLIDOVAL` | shape | an ellipse from its middle out | `tv` off or on |
 | `SHAPE` | shape | the drag closed and filled, even-odd | |
 | `TEXT` | click | words | the TEXT panel |
-| `BRUSH` | shape | picks up a brush | `frames` 1..64 (1), `cut` off or on |
+| `Brush kit, sampled` | shape | picks up a brush | `frames` 1..64 (1), `cut` off or on |
 | `DITHER` | click | an area in a pattern of the two colours | `level` 0..16 (8) |
 | `PICK` | click | takes the colour under the pointer | |
 | `MAGNIFY` | click | 1X, 2X, 4X | |

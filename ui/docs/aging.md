@@ -175,10 +175,10 @@ def clean()
   song.key value=5
   song.scale value="MAJOR"
   setup(2, 0, "KEYS", 80, [0, 0, 14])
-  preset.load for="patch" name="TINE EP" t=2
+  preset.load for="patch" name="Tine piano, FM" t=2
   phrase.put t=2 bar=1 bars=4 text="[f3,a3,c4,e4]@10 [e3,g3,c4]@6 | [d3,f3,a3,c4]@10 [c3,f3,a3]@6 | [bb2,f3,a3,d4]@10 [bb2,e3,g3]@6 | [a2,e3,g3,c4]@8 [c3,e3,g3,bb3]@8"
   setup(5, 0, "TUNE", 70, [12, 0, 20])
-  preset.load for="patch" name="MUSIC BOX" t=5
+  preset.load for="patch" name="Music box, sampled" t=5
   phrase.put t=5 bar=1 bars=4 text="~@4 a5@4 g5@2 f5@2 e5@4 | f5@6 c5@2 a4@8 | ~@4 d5@4 f5@2 a5@2 g5@4 | e5@6 g5@2 c5@8"
 end
 song.init

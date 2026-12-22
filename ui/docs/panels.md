@@ -120,7 +120,7 @@ song.bpm value=112
 song.key value=2
 song.scale value="DORIAN"
 setup(1, 1, "BASS", 78, [0, 0, 0])
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 track.select t=1
 pattern.len value=32
 let run_ = scale_run("D2", "DORIAN", 15)
@@ -155,7 +155,7 @@ song.name value="DOWN THE HALL"
 song.bpm value=76
 song.key value=0
 setup(2, 0, "PIANO", round(88 - far_.value * 0.4), [0, 0, round(4 + far_.value * 0.7)])
-preset.load for="patch" name="FELT PIANO" t=2
+preset.load for="patch" name="Felt piano, sampled" t=2
 phrase.put t=2 bar=1 bars=4 text="[c3,g3,e4]@6 d4@2 c4@8 | [a2,e3,c4]@6 b3@2 a3@8 | [f2,c3,a3]@8 [g2,d3,b3]@8 | [c3,g3,c4]@16"
 track.eq t=2 band="high" value=round(66 - far_.value * 0.6)
 ```
@@ -177,7 +177,7 @@ song.init
 song.name value="SEESAW"
 song.bpm value=96
 setup(2, 0, "KEYS", 80, [0, 0, 16])
-preset.load for="patch" name="TINE EP" t=2
+preset.load for="patch" name="Tine piano, FM" t=2
 phrase.put t=2 bar=1 bars=2 text="[e3,b3,g4]@8 [d3,a3,f#4]@8 | [c3,g3,e4]@8 [d3,a3,f#4]@8"
 effect "SEESAW"
   about "Lean the sound to one side, then the other."

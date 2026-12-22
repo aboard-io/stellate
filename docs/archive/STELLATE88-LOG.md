@@ -4917,7 +4917,7 @@ measured pitch. Four velocity layers, so the operator's own velocity scaling is 
 sample library's end (the library's entries share data, so the file is kept as it is).
 
 **A card's samples.** A sample library entry may carry `card` too (`Sample::card`): its data is the card's memory, not
-the ROM's (`Bank::romSampleBytes` leaves it out). The first is **WARM GRAND** on the PIANO card: the recorded grand's eight
+the ROM's (`Bank::romSampleBytes` leaves it out). The first is **Layered grand, sampled** on the PIANO card: the recorded grand's eight
 notes at its four recorded dynamics as **velocity layers** (2 s each, a short loop in the tail, one gain for the group
 so the layers keep their dynamics; 4 MB), and its preset of the same name (the operator's velocity scaling light, 30: the
 layers carry the dynamics). The ROM's own library is full (16.48 of 16.78 MB), so layered instruments ride on cards.
@@ -5897,7 +5897,7 @@ w(dy), with w(ry + 1) = -1, so the top and bottom rows are whole.
 `ui/os/hires/pages/v-paint-brush.js`, `tests/ui/paint-brush.js`). Three tools and the BRUSH panel, all the screen's:
 the brush, its changes and the magnification are never in the song and never an undo step (CUT OUT's fill is).
 
-- **BRUSH** (a box of dashes round a red ball; `kind: 'shape'`, `band: 'box'`, `cmd: 'paint.grab'`): drag a box over
+- **Brush kit, sampled** (a box of dashes round a red ball; `kind: 'shape'`, `band: 'box'`, `cmd: 'paint.grab'`): drag a box over
   the picture and it is picked up as the brush, `paint.grab { pts }`: the box from the press to the release, cut to the
   picture (a box wholly off it picks nothing up), its pixels as they are (`R.grab` of the frame shown), its **key the
   background colour**, its handle in the middle. It is drawn with at once: the brush becomes YOUR BRUSH, DRAW MODE

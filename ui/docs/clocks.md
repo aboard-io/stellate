@@ -77,7 +77,7 @@ song.init
 song.name value="ONLY THE CLOCKS"
 song.bpm value=120
 setup(2, 0, "CLOCKS", 74, [0, 0, 22])
-preset.load for="patch" name="WOOD BAR" t=2
+preset.load for="patch" name="Marimba, model" t=2
 track.select t=2
 pattern.len value=192
 note.add notes=ticking(clocks, many.value, 192)
@@ -104,21 +104,21 @@ def shop(clocks, many)
   song.bpm value=120
   song.key value=0
   song.scale value="MAJOR"
-  preset.load for="fx" slot=2 name="LONG HALL"
+  preset.load for="fx" slot=2 name="Long hall"
   setup(2, 0, "CLOCKS", 66, [0, 0, 22])
-  preset.load for="patch" name="WOOD BAR" t=2
+  preset.load for="patch" name="Marimba, model" t=2
   track.pan t=2 value=-8
   track.select t=2
   pattern.len value=256
   note.add notes=ticking(clocks, many, 246)
   setup(3, 0, "MUSIC BOX", 76, [16, 0, 34])
-  preset.load for="patch" name="MUSIC BOX" t=3
+  preset.load for="patch" name="Music box, sampled" t=3
   track.pan t=3 value=14
   track.select t=3
   pattern.len value=256
   note.add notes=wound("~@12 g5@4 e5@4 g5@2 a5@6 g5@4 e5@4 d5@2 c5@6 d5@4 e5@4 g5@2 e5@2 d5@4 c5@4 a4@10 c5@2 d5@4 e5@4 g5@2 a5@6 c6@4 a5@4 g5@2 e5@6 d5@4 c5@12 ~@4", 32, 92)
   setup(4, 0, "CELLO", 60, [0, 0, 30])
-  preset.load for="patch" name="CELLO" t=4
+  preset.load for="patch" name="Cello, sampled" t=4
   track.select t=4
   pattern.len value=256
   note.add notes=wound("c3@16 a2@16 f2@16 c3@16 f2@8 g2@8 a2@16 f2@8 g2@8 c2@16", 32, 84)
@@ -249,13 +249,13 @@ song.name value="THE CLOCK SHOP"
 shop(clocks, many.value)
 section.bars k=0 bars=16
 setup(5, 0, "THE HOUR", 74, [0, 0, 44])
-preset.load for="patch" name="TUBULAR BELLS" t=5
+preset.load for="patch" name="Tubular bells, sampled" t=5
 track.select t=5
 pattern.len value=256
 note.add notes=striking(hour.value, errors, many.value).bells
 if many.value > 3
   setup(6, 0, "CUCKOO", 70, [0, 0, 26])
-  preset.load for="patch" name="REED PIPE" t=6
+  preset.load for="patch" name="Clarinet, model" t=6
   track.pan t=6 value=26
   track.select t=6
   pattern.len value=256

@@ -63,9 +63,9 @@ song.scale value="DORIAN"
 sequence(0, [["i", "M7"], ["VI", "7"], ["VII", "7"], ["v", "M7"]])
 
 setup(0, 0, "PAD", 62, [0, 30, 45])
-preset.load for="patch" name="GLASS PAD" t=0
-preset.load for="fx" slot=0 name="PING-PONG 1/8"
-preset.load for="fx" slot=2 name="BIG HALL"
+preset.load for="patch" name="Glass pad" t=0
+preset.load for="fx" slot=0 name="Eighth ping-pong"
+preset.load for="fx" slot=2 name="Big hall"
 track.follow t=0 value=1
 phrase.put t=0 bar=1 bars=1 text="[d3,a3,d4,f4]@16"
 section.bars k=0 bars=4
@@ -88,7 +88,7 @@ beat("VERSE", {
 }, 104, 66, 116, 0)
 
 setup(2, 1, "BASS", 72, [0, 0, 0])
-preset.load for="patch" name="FM BASS" t=2
+preset.load for="patch" name="FM bass" t=2
 track.follow t=2 value=0
 phrase.put t=2 bar=1 bars=2 text="d2@3 d2@1 d3@2 ~@1 c3@1 d2@4 a2@2 c3@2 | d2@3 d2@1 f3@2 ~@1 d3@1 g2@4 f2@2 g2@2"
 ```
@@ -101,7 +101,7 @@ This cell adds a lead with two patterns: the hook and the answer. You hear the h
 
 ```spl
 setup(3, 1, "LEAD", 64, [35, 18, 30])
-preset.load for="patch" name="SQUARE LEAD" t=3
+preset.load for="patch" name="Square lead" t=3
 track.follow t=3 value=0
 phrase.put t=3 bar=1 bars=2 text="d5@3 c5@1 a4@4 ~@2 g4@2 a4@4 | d5@2 e5@2 f5@6 ~@2 e5@2 d5@2"
 pattern.name value="HOOK"

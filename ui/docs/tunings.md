@@ -38,7 +38,7 @@ Table: The built-in tunings
 | **HISTORICAL / JUST** | **EQUAL**, **JUST**, **PYTHAGOREAN**, **MEANTONE** | Twelve notes to the octave, as in most Western music. |
 | **EDO / XEN** | **19 EQUAL**, **24 EQUAL**, **31 EQUAL**, **BOHLEN-PIERCE** | Equal divisions into other numbers of steps. The last one divides an octave and a fifth into 13. |
 | **MAQAM / DASTGAH** | **RAST**, **BAYATI**, **SHUR**, **HOMAYUN**, **CHAHARGAH** | Modes of Arab and Persian music, with intervals between a semitone and a tone. |
-| **GAMELAN** | **SLENDRO**, **PELOG** | The five-note and seven-note tunings of Java and Bali. Real gamelans differ from one another. |
+| **Gamelan, FM** | **SLENDRO**, **PELOG** | The five-note and seven-note tunings of Java and Bali. Real gamelans differ from one another. |
 
 ## Choosing a tuning
 
@@ -105,7 +105,7 @@ song.name value="TUNED CHORDS"
 song.bpm value=66
 song.key value=0
 setup(3, 0, "ORGAN", 70, [0, 0, 20])
-preset.load for="patch" name="ADDITIVE ORGAN" t=3
+preset.load for="patch" name="Drawbar and pipe organ" t=3
 phrase.put t=3 bar=1 bars=4 text="[c3,g3,e4]@16 | [c3,a3,f4]@16 | [b2,g3,d4]@16 | [c3,g3,e4]@16"
 song.tuning value=tune.value
 say tune.value == 0 ? "Every step is 100 cents." : song.tuning.name + ", cents above the key: " + song.tuning.scale
@@ -119,7 +119,7 @@ Two notes that are almost in a simple ratio make a slow pulse, which is called b
 song.init
 song.bpm value=60
 setup(2, 0, "FIFTH", 80, [0, 0, 0])
-preset.load for="patch" name="SQUARE LEAD" t=2
+preset.load for="patch" name="Square lead" t=2
 phrase.put t=2 bar=1 bars=1 text="[c3,g3]@16"
 song.tuning value=tune.value
 ```

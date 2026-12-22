@@ -19,9 +19,9 @@ Table: operator algorithms
 | Name | Heard | Description |
 | --- | --- | --- |
 | **STACK** | D | Feeds A into B, B into C and C into D, and D alone is heard. Three modulators in a row give the widest range of tones. |
-| **TWO INTO TWO** | D | Feeds A and B into C, and C into D. D alone is heard. |
+| **Slow FM drone** | D | Feeds A and B into C, and C into D. D alone is heard. |
 | **TWO PAIRS** | B D | Feeds A into B and C into D. B and D are heard, so a sound can have two separate parts, such as an attack and a body. |
-| **THREE AND ONE** | C D | Feeds A into B and B into C. C and D are heard, and D has no modulator. |
+| **Slow FM drone** | C D | Feeds A into B and B into C. C and D are heard, and D has no modulator. |
 | **ONE TO THREE** | B C D | Feeds A into B, C and D at once. All three are heard and share the same movement. |
 | **PAIR AND TWO** | B C D | Feeds A into B, and leaves C and D as plain tones. B, C and D are heard. |
 | **Y** | D | Feeds A into B, then B and C into D. D alone is heard. |

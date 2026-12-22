@@ -378,7 +378,7 @@ Table: Controls: the final mix
 | **MONO** | Button | Makes the lowest part of the song mono, up to the frequency of XOVER. |
 | **XOVER** | 40 to 300 Hz | Sets the frequency under which MONO works. |
 | **COMP** | Button | Turns the compressor of the whole song on or off. |
-| **GLUE** | 0 to 100 % | Sets how strongly the compressor works. |
+| **Bus glue** | 0 to 100 % | Sets how strongly the compressor works. |
 | **GAIN** | -24 to 24 dB | Raises or lowers the song before the limiter. |
 | **LIMIT** | Button | Keeps the song under the level of CEIL. |
 | **CEIL** | -12 to 0 dB | Sets the highest level that the limiter lets through. |

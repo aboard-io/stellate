@@ -55,8 +55,8 @@ song.init
 song.name value="INSIDE THE CUBE"
 song.bpm value=90
 setup(2, 0, "CUBE", 76, [20, 20, 35])
-preset.load for="patch" name="SOFT PAD" t=2
-preset.load for="fx" slot=2 name="BIG HALL"
+preset.load for="patch" name="Soft saw pad" t=2
+preset.load for="fx" slot=2 name="Big hall"
 op.table k=0 value=35
 op.value k=0 key="pos" value=here_now.x
 op.value k=0 key="posY" value=here_now.y

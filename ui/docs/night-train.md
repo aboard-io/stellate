@@ -45,10 +45,10 @@ def ground()
   song.key value=2
   song.scale value="MINOR"
   setup(1, 1, "BASS", 76, [0, 0, 0])
-  preset.load for="patch" name="SUB BASS" t=1
+  preset.load for="patch" name="Sub bass" t=1
   phrase.put t=1 bar=1 bars=4 text="d2@2 a2@2 d2@2 a2@2 d2@2 a2@2 c3@2 a2@2 | d2@2 a2@2 d2@2 a2@2 f2@2 g2@2 a2@2 c3@2 | bb1@2 f2@2 bb1@2 f2@2 bb1@2 f2@2 a2@2 f2@2 | c2@2 g2@2 c2@2 g2@2 c2@2 e2@2 g2@2 bb2@2"
   setup(3, 0, "ENGINE", 56, [0, 22, 24])
-  preset.load for="patch" name="POLY SYNTH" t=3
+  preset.load for="patch" name="Poly synth" t=3
   phrase.put t=3 bar=1 bars=4 text="~@2 [d3,f3,a3,e4]@1 ~@5 [d3,f3,a3,e4]@1 ~@7 | ~@2 [d3,f3,a3,e4]@1 ~@5 [d3,f3,c4,e4]@1 ~@7 | ~@2 [bb2,f3,a3,d4]@1 ~@5 [bb2,f3,a3,d4]@1 ~@7 | ~@2 [c3,e3,bb3,d4]@1 ~@5 [c3,e3,g3,bb3]@1 ~@7"
 end
 song.init
@@ -78,7 +78,7 @@ def blow(at, far, high)
 end
 def whistle_track(notes, far)
   setup(5, 0, "WHISTLE", round(40 + far * 0.3), [0, 0, round(70 - far * 0.5)])
-  preset.load for="patch" name="REED PIPE" t=5
+  preset.load for="patch" name="Clarinet, model" t=5
   track.select t=5
   pattern.len value=256
   note.add notes=notes
@@ -108,7 +108,7 @@ def crossing(at)
 end
 def crossing_track(at)
   setup(4, 0, "CROSSING", 66, [0, 0, 24])
-  preset.load for="patch" name="STRUCK BELL" t=4
+  preset.load for="patch" name="Bell plate, model" t=4
   track.select t=4
   pattern.len value=256
   note.add notes=crossing(at)
@@ -338,7 +338,7 @@ end
 song.init
 song.name value="NIGHT TRAIN"
 song.bpm value=speed.value
-preset.load for="fx" slot=2 name="LONG HALL"
+preset.load for="fx" slot=2 name="Long hall"
 section.bars k=0 bars=16
 wheels()
 ground()

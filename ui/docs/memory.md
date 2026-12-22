@@ -103,13 +103,13 @@ song.init
 song.name value="COUNT ME"
 song.bpm value=100
 setup(2, 0, "KEYS", 68, [0, 0, 20])
-preset.load for="patch" name="TINE EP" t=2
+preset.load for="patch" name="Tine piano, FM" t=2
 phrase.put t=2 bar=1 bars=2 text="[a2,e3,c4,g4]@16 | [f2,c3,a3,e4]@16"
 setup(3, 0, "PAD", 54, [0, 20, 30])
-preset.load for="patch" name="WARM PAD" t=3
+preset.load for="patch" name="Warm pad, sampled" t=3
 phrase.put t=3 bar=1 bars=2 text="[c4,e4,g4,b4,d5]@16 | [a3,c4,e4,g4,b4]@16"
 setup(1, 1, "BASS", 74, [0, 0, 0])
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 phrase.put t=1 bar=1 bars=2 text="a1@6 a1@2 e2@8 | f1@6 f1@2 c2@8"
 def most(notes, steps)
   let top = 0

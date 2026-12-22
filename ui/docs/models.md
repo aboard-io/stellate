@@ -71,7 +71,7 @@ let blow = knob("blow", "How hard you play", 10, 127, 90)
 song.init
 song.name value=ringing[which.value]
 song.bpm value=84
-preset.load for="fx" slot=2 name="SMALL HALL"
+preset.load for="fx" slot=2 name="Small hall"
 track.select t=2
 preset.load for="patch" name=ringing[which.value] t=2
 op.value k=0 key="pos" value=hammer.value
@@ -97,7 +97,7 @@ let string_ = choice("string_", "String", plucked, 0)
 song.init
 song.name value=plucked[string_.value]
 song.bpm value=96
-preset.load for="fx" slot=2 name="SMALL HALL"
+preset.load for="fx" slot=2 name="Small hall"
 track.select t=2
 preset.load for="patch" name=plucked[string_.value] t=2
 track.send t=2 k=2 value=22
@@ -117,7 +117,7 @@ let wind_ = choice("wind_", "Wind", blown, 0)
 song.init
 song.name value=blown[wind_.value]
 song.bpm value=88
-preset.load for="fx" slot=2 name="SMALL HALL"
+preset.load for="fx" slot=2 name="Small hall"
 track.select t=2
 preset.load for="patch" name=blown[wind_.value] t=2
 track.send t=2 k=2 value=25
@@ -152,9 +152,9 @@ let stops = slider("stops", "STOPS", 0, 127, 72)
 song.init
 song.name value="Pipes"
 song.bpm value=72
-preset.load for="fx" slot=2 name="SMALL HALL"
+preset.load for="fx" slot=2 name="Small hall"
 track.select t=2
-preset.load for="patch" name="MODEL PIPE ORGAN" t=2
+preset.load for="patch" name="Pipe organ, model" t=2
 op.value k=0 key="pos" value=stops.value
 track.send t=2 k=2 value=40
 phrase.put t=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [f3,a3,f4]@4 [g3,b3,d4]@4 [c3,g3,e4]@8"
@@ -233,7 +233,7 @@ let bright = knob("bright", "Brightness", 0, 100, 55)
 song.init
 song.name value="PORCH STRING"
 song.bpm value=100
-preset.load for="fx" slot=2 name="SMALL HALL"
+preset.load for="fx" slot=2 name="Small hall"
 track.select t=2
 design.instrument inst=porch(place.value, ring.value, bright.value)
 track.send t=2 k=2 value=22
@@ -248,7 +248,7 @@ The next cell has the same form with other parts: a bow on a metal bar. The part
 song.init
 song.name value="BOWED METAL BAR"
 song.bpm value=72
-preset.load for="fx" slot=2 name="LONG HALL"
+preset.load for="fx" slot=2 name="Long hall"
 track.select t=3
 let b = instrument("BOWED BAR")
 part(b, "bow", "bow", {}, ["force", "speed"])
@@ -272,7 +272,7 @@ The next cell strikes a drum skin over a kettle of air with a mallet.
 song.init
 song.name value="KETTLES"
 song.bpm value=88
-preset.load for="fx" slot=2 name="BIG HALL"
+preset.load for="fx" slot=2 name="Big hall"
 track.select t=1
 let k = instrument("KETTLE")
 part(k, "mallet", "mallet", {}, ["mass", "K"])
@@ -314,7 +314,7 @@ let pick = choice("pick", "Instrument", shipped, 7)
 song.init
 song.name value=shipped[pick.value]
 song.bpm value=92
-preset.load for="fx" slot=2 name="SMALL HALL"
+preset.load for="fx" slot=2 name="Small hall"
 track.select t=2
 preset.load for="patch" name=shipped[pick.value] t=2
 track.send t=2 k=2 value=25

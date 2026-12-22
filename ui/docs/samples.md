@@ -203,7 +203,7 @@ for w in wanted as i
   end
 end
 setup(1, 1, "SUB", 78, [0, 0, 0])
-preset.load for="patch" name="SUB BASS" t=1
+preset.load for="patch" name="Sub bass" t=1
 phrase.put t=1 bar=1 bars=2 text="e1@6 e1@2 g1@4 a1@4 | e1@6 b1@2 d2@4 b1@4"
 ```
 

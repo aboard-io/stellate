@@ -22,12 +22,12 @@ use "songs"
 song.init
 song.name value="THE RETURN"
 song.bpm value=84
-preset.load for="fx" slot=2 name="LONG HALL"
+preset.load for="fx" slot=2 name="Long hall"
 setup(2, 0, "HIGH", 70, [0, 0, 45])
-preset.load for="patch" name="FM EP" t=2
+preset.load for="patch" name="FM piano, sampled" t=2
 note.add notes=line([[0, 76, 6]], 92)
 setup(3, 0, "LOW", 70, [0, 0, 45])
-preset.load for="patch" name="FM EP" t=3
+preset.load for="patch" name="FM piano, sampled" t=3
 note.add notes=line([[8, 64, 8]], 84)
 section.bars k=0 bars=2
 ```

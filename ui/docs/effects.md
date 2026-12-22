@@ -51,11 +51,11 @@ def bench(kind)
     beat("BEAT", {K: "x.....x...x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 104, 70, 118, 0)
   elif kind == "BASS"
     setup(1, 1, "BASS", 66, [0, 0, 0])
-    preset.load for="patch" name="SUB BASS" t=1
+    preset.load for="patch" name="Sub bass" t=1
     phrase.put t=1 bar=1 bars=1 text="d2@3 d2@1 ~@2 d2@2 f2@2 ~@2 c2@2 d2@2"
   else
     setup(2, 0, "KEYS", 66, [0, 0, 0])
-    preset.load for="patch" name="FM EP" t=2
+    preset.load for="patch" name="FM piano, sampled" t=2
     phrase.put t=2 bar=1 bars=2 text="[d3,f3,a3]@3 ~@3 [d3,f3,a3]@2 ~@4 c4@2 a3@2 | [bb2,d3,f3]@3 ~@3 [bb2,d3,f3]@2 ~@4 [c3,e3,g3]@4"
   end
 end

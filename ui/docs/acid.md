@@ -28,7 +28,7 @@ song.scale value="MINOR"
 
 track.select t=1
 track.mode v=1
-preset.load for="patch" name="ACID BOX" t=1
+preset.load for="patch" name="Acid bass" t=1
 let line = [0, 0, 12, 0, 3, 0, 10, 12, 0, 0, 7, 0, 5, 3, 0, 10]
 let notes = []
 for up in line as s
@@ -134,8 +134,8 @@ beat("ROOM", {
 }, 104, 66, 120, 0)
 
 setup(2, 1, "ANSWER", 34, [30, 0, 14])
-preset.load for="patch" name="ACID BOX" t=2
-preset.load for="fx" slot=0 name="ECHO 1/8 DOT"
+preset.load for="patch" name="Acid bass" t=2
+preset.load for="fx" slot=0 name="Dotted-eighth echo"
 track.pan t=2 value=26
 note.add notes=[{s: 0, n: 45, l: 1, v: 100}]
 mangle.add type="ACID"

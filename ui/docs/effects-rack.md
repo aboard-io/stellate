@@ -98,7 +98,7 @@ def play_on_track(t, what, bar_, bars_)
   end
   if what == "line"
     setup(t, 1, "LINE", 72, [0, 0, 0])
-    preset.load for="patch" name="FAT BASS" t=t
+    preset.load for="patch" name="Fat saw bass" t=t
     pattern.len value=bars_ * 16
     for n in [48, 48, 60, 55, 51, 55, 58, 60] as i
       note.add notes=[{s: bar_ * 16 + i * 2, n: n, l: 2, v: 100}]
@@ -106,7 +106,7 @@ def play_on_track(t, what, bar_, bars_)
   end
   if what == "chords"
     setup(t, 0, "CHORDS", 72, [0, 0, 0])
-    preset.load for="patch" name="POLY SYNTH" t=t
+    preset.load for="patch" name="Poly synth" t=t
     pattern.len value=bars_ * 16
     for n in [48, 60, 63, 67, 70]
       note.add notes=[{s: bar_ * 16, n: n, l: 15, v: 88}]
@@ -114,7 +114,7 @@ def play_on_track(t, what, bar_, bars_)
   end
   if what == "stab"
     setup(t, 0, "STAB", 76, [0, 0, 0])
-    preset.load for="patch" name="SYNTH PLUCK" t=t
+    preset.load for="patch" name="Synth pluck" t=t
     pattern.len value=bars_ * 16
     for n in [60, 63, 67, 72]
       note.add notes=[{s: bar_ * 16, n: n, l: 1, v: 112}]
@@ -580,7 +580,7 @@ else
   sing(line([[0, 60, 4], [4, 60, 4], [8, 63, 6], [14, 62, 2], [16, 60, 12]], 104), "sing it through a wire")
 end
 setup(3, 0, "CHORDS", 84, [0, 0, 30])
-preset.load for="patch" name="POLY SYNTH" t=3
+preset.load for="patch" name="Poly synth" t=3
 pattern.len value=32
 note.add notes=[{s: 0, n: 48, l: 16, v: 100}, {s: 0, n: 60, l: 16, v: 90}, {s: 0, n: 63, l: 16, v: 90}, {s: 0, n: 67, l: 16, v: 90}, {s: 0, n: 72, l: 16, v: 90}, {s: 16, n: 44, l: 16, v: 100}, {s: 16, n: 56, l: 16, v: 90}, {s: 16, n: 60, l: 16, v: 90}, {s: 16, n: 63, l: 16, v: 90}, {s: 16, n: 68, l: 16, v: 90}]
 insert.add t=3 type="VOCODER"
@@ -625,7 +625,7 @@ The cell loads a preset for an insert. The Studio has no menu for these presets,
 ```spl alone
 track.select t=2
 insert.add t=2 type="TRANCE GATE"
-preset.load for="insert" name="GATE GALLOP" t=2 slot=0
+preset.load for="insert" name="Gallop gate" t=2 slot=0
 say song.tracks[2].inserts[0].type + " with a preset"
 ```
 

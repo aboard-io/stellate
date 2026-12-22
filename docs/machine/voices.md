@@ -159,7 +159,7 @@ The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left` an
 
 ```spl
 song.init
-preset.load for="patch" name="POLY SYNTH" t=1
+preset.load for="patch" name="Poly synth" t=1
 track.select t=1
 mangle.add type="ARP" op=0
 phrase.put t=1 bar=1 bars=1 text="[a3,c4,e4]@16"
@@ -539,7 +539,7 @@ A POLY track can play its notes through one shared filter, as string machines di
 
 ```spl
 song.init
-preset.load for="patch" name="POLY SYNTH" t=2
+preset.load for="patch" name="Poly synth" t=2
 track.select t=2
 track.para value="PARA"
 phrase.put t=2 bar=1 bars=1 text="[a3,c4,e4]@8 [f3,a3,c4]@8"

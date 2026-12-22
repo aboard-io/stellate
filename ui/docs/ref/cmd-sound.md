@@ -461,7 +461,7 @@ Needs: a preset of that kind and name. `"pad"` needs a track in DRUMS, and `"voi
 > **Note:** The presets for `"op"` are those of the kind of operator that is there now.
 
 ```spl alone
-preset.load for="patch" name="ACID SQUELCH" t=1
+preset.load for="patch" name="Squelch acid bass" t=1
 ```
 
 ```result
@@ -1137,7 +1137,7 @@ Changes: every value of the sound, its name and its modulation routes.
 
 ```spl alone
 track.select t=1
-preset.load for="patch" name="ACID SQUELCH"
+preset.load for="patch" name="Squelch acid bass"
 sound.init
 ```
 

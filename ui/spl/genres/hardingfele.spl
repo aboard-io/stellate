@@ -18,7 +18,7 @@ drums({})
 themes(themes_fado())
 
 drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, 14, 0)
+bass("PATCH:Swelling string drone", "DRONE STRING", 0, 14, 0)
 chair3("ANALOG:VIOLIN", "FIDDLE", "HORN", "LINE", -3, 0)
 lead("ANALOG:VIOLIN", "FIDDLE", "HORN", "LONG", "NONE", -14, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

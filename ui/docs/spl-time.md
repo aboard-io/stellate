@@ -145,7 +145,7 @@ song.init
 song.bpm value=110
 track.select t=0
 note.add notes=[{s: 0, n: 0}, {s: 8, n: 0}]
-preset.load for="patch" name="SYNTH PLUCK" t=2
+preset.load for="patch" name="Synth pluck" t=2
 track.select t=2
 pattern.len value=steps_.value
 note.add notes=[{s: 0, n: 72, l: 1, v: 110}, {s: 2, n: 67, l: 1, v: 80}]

@@ -102,14 +102,14 @@ song.init
 song.name value="COMET"
 song.bpm value=96
 song.key value=2
-preset.load for="fx" slot=0 name="PING-PONG 1/8"
-preset.load for="fx" slot=2 name="LONG HALL"
+preset.load for="fx" slot=0 name="Eighth ping-pong"
+preset.load for="fx" slot=2 name="Long hall"
 setup(2, 0, "BELL", 66, [30, 0, 40])
-preset.load for="patch" name="FM6 GLASS BELL" t=2
+preset.load for="patch" name="Glass bell, 6-op" t=2
 pattern.len value=64
 note.add notes=line(tune, 92)
 setup(3, 0, "PAD", 62, [0, 20, 50])
-preset.load for="patch" name="HALO PAD" t=3
+preset.load for="patch" name="Halo pad, sampled" t=3
 phrase.put t=3 bar=1 bars=4 text="[d3,a3,f4]@16 | [bb2,f3,d4]@16 | [f2,c4,a4]@16 | [g2,d3,b3]@8 [a2,e3,c#4]@8"
 
 motion.new bars=4 palette=[
@@ -164,7 +164,7 @@ song.bpm value=126
 drums(0, "KIT", "CHIP VOICE KIT", 70, [0, 0, 0])
 beat("CHIP", {K: "x..x..x.x..x..x.", S: "....x.......x..x", H: "x.x.x.x.x.x.x.x."}, 104, 60, 118, 0)
 setup(5, 1, "CHIP", 44, [25, 0, 0])
-preset.load for="patch" name="CHIP DUTY SWEEP" t=5
+preset.load for="patch" name="Chip duty sweep" t=5
 phrase.put t=5 bar=1 bars=1 text="a3@1 e4@1 a4@1 c5@1 e5@1 c5@1 a4@1 e4@1 g3@1 d4@1 g4@1 b4@1 d5@1 b4@1 g4@1 d4@1"
 design.pixel name="MUNCHING" palette=["RAINBOW", "FIRE", "ICE"][paints.value] nodes=[
   ["x", "X", 30, 20],

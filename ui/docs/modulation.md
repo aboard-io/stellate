@@ -184,7 +184,7 @@ song.init
 song.name value="ONE SHOT"
 song.bpm value=100
 setup(2, 0, "STABS", 74, [30, 0, 20])
-preset.load for="patch" name="POLY SYNTH" t=2
+preset.load for="patch" name="Poly synth" t=2
 mod.init
 patch.value key="filter" value=12
 patch.value key="cut" value=34
@@ -213,7 +213,7 @@ song.init
 song.name value="HANDS"
 song.bpm value=116
 setup(2, 0, "PLUCK", 76, [25, 0, 25])
-preset.load for="patch" name="SYNTH PLUCK" t=2
+preset.load for="patch" name="Synth pluck" t=2
 patch.value key="cut" value=48
 mod.wire src="VELOCITY" dst="CUTOFF" amt=touch.value
 mod.wire src="RANDOM" dst="PAN" amt=scatter.value
@@ -235,7 +235,7 @@ song.init
 song.name value="A WALK"
 song.bpm value=100
 setup(2, 0, "WALKER", 74, [20, 0, 35])
-preset.load for="patch" name="CHORUS PAD" t=2
+preset.load for="patch" name="Chorus pad" t=2
 mod.init
 patch.value key="filter" value=16
 patch.value key="cut" value=40
@@ -263,7 +263,7 @@ song.init
 song.name value="VIA"
 song.bpm value=84
 setup(5, 1, "LEAD", 74, [30, 0, 30])
-preset.load for="patch" name="SQUARE LEAD" t=5
+preset.load for="patch" name="Square lead" t=5
 mod.init
 lfo.shape k=0 value=0
 lfo.sync k=0 value=0

@@ -58,9 +58,9 @@ use "songs"
 song.init
 song.name value="ONE PICTURE"
 song.bpm value=100
-preset.load for="fx" slot=2 name="LONG HALL"
+preset.load for="fx" slot=2 name="Long hall"
 setup(2, 0, "MARK", 66, [0, 0, 45])
-preset.load for="patch" name="FM6 GLASS BELL" t=2
+preset.load for="patch" name="Glass bell, 6-op" t=2
 pattern.len value=32
 note.add notes=line([[0, 67, 8]], 96) + line([[wait.value * 4, 74, 8]], 80)
 

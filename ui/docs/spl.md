@@ -19,7 +19,7 @@ song.init
 song.name value="FIRST"
 song.bpm value=96
 track.select t=2
-preset.load for="patch" name="KALIMBA" t=2
+preset.load for="patch" name="Kalimba, sampled" t=2
 phrase.put t=2 text="c4 e4 g4 c5 | b4 g4 e4 ~"
 ```
 
@@ -188,7 +188,7 @@ song.bpm value=126
 song.key value=4
 song.scale value="MINOR"
 setup(2, 0, "LINE", 78, [0, 25, 20])
-preset.load for="patch" name="SYNTH PLUCK" t=2
+preset.load for="patch" name="Synth pluck" t=2
 track.select t=2
 pattern.len value=64
 let n = from_.value
@@ -204,7 +204,7 @@ for i in range(64)
 end
 note.add notes=hits_
 setup(1, 1, "BASS", 70, [0, 0, 0])
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 phrase.put t=1 bar=1 bars=4 text="e1@8 e2@4 e1@4 | c2@8 c1@8 | g1@8 g1@4 g2@4 | d2@8 b1@8"
 ```
 
@@ -281,7 +281,7 @@ song.bpm value=108
 song.key value=9
 song.scale value="MINOR"
 setup(2, 0, "BELLS", 78, [0, 20, 30])
-preset.load for="patch" name="KALIMBA" t=2
+preset.load for="patch" name="Kalimba, sampled" t=2
 track.select t=2
 pattern.len value=64
 let grown = grow(shape_.value, 0, 64, 4, depth_.value)
@@ -426,7 +426,7 @@ Two kinds of block put a small program into the song itself. An `effect` block w
 song.init
 song.bpm value=96
 track.select t=2
-preset.load for="patch" name="KALIMBA" t=2
+preset.load for="patch" name="Kalimba, sampled" t=2
 phrase.put t=2 text="c4 e4 g4 c5 | b4 g4 e4 ~"
 effect STAIRS
   knob STEPS = 20
@@ -465,13 +465,13 @@ song.scale value="DORIAN"
 
 # the bass: five notes spread over the bar
 setup(1, 1, "BASS", 80, [0, 0, 0])
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 track.select t=1
 note.add notes=pulses(38, 5, 0, 85)
 
 # a melody over four bars
 setup(2, 0, "BELLS", 70, [0, 25, 25])
-preset.load for="patch" name="KALIMBA" t=2
+preset.load for="patch" name="Kalimba, sampled" t=2
 phrase.put t=2 bar=1 bars=4 text="d4 f4 a4 c5 | b4 g4 e4 ~ | f4 a4 c5 e5 | d5 ~ a4 ~"
 
 # a report
