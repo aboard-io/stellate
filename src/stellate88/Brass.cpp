@@ -460,7 +460,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
 #endif
         S.kick = float(c.note > was ? kA : -kA);
         S.kickK = rate(kT, fsR);
-        S.lose = float(FITP("lose", 0.9)); S.loseK = rate(FITP("loset", H.slide ? .03 : .015), fsR);
+        S.lose = float(FITP("lose", 0.9)); S.loseK = rate(FITP("loset", 2.4 / H.fOpen), fsR);
         // (a trombonist's legato: a soft tongue between the notes, less as the slide smears)
         if (H.slide && SL < 0.6f) { S.tau = 0.95f * (1 - SL / 0.6f); S.tauT = 0; S.tauK = rate(0.012, fsR); }
     }
