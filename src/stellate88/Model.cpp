@@ -200,7 +200,7 @@ const int INS_COST[INS_COUNT] = {
     80,  // FREQ SHIFT: fourteen allpasses a side, the carrier
     220, // DIODE CLIP: the circuit solved at twice the rate
     280, // GRANULAR (71.1): up to 28 grains of a stereo ring
-    180, // AMP (71.2): two valves, the tone stack and the output pair at four times the rate, one channel
+    260, // AMP (71.2): two valves, the tone stack and the output pair at four times the rate, one channel
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };

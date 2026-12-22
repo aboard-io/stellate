@@ -534,7 +534,7 @@ M.INS_COST = { OFF: 0, 'TRANCE GATE': 20, CHOPPER: 40, FILTER: 24, DRIVE: 24, CR
 M.SEND_INSERTS = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'ECHO', 'PING-PONG', 'TAPE ECHO', 'ENSEMBLE', 'FLANGER', 'PHASER'];
 for (const t of M.SEND_INSERTS) M.INS_COST[t] = M.FX_COST[t];
 Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 80, WIDER: 32, 'SPONSOR DUCK': 12, 'LAUGH TRACK': 160, VHS: 60, 'AUTO-TALENT': 100, SHOEBOX: 204 });
-Object.assign(M.INS_COST, { 'HALL 16': 280, TANK: 140, CLOUD: 120, MULTIBAND: 152, LIMITER: 44, 'FREQ SHIFT': 80, 'DIODE CLIP': 220, GRANULAR: 280, AMP: 180 }); // (section 71)
+Object.assign(M.INS_COST, { 'HALL 16': 280, TANK: 140, CLOUD: 120, MULTIBAND: 152, LIMITER: 44, 'FREQ SHIFT': 80, 'DIODE CLIP': 220, GRANULAR: 280, AMP: 260 }); // (section 71)
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
 M.INS_COST.CONVOLVER = 172; // (49.6: an impulse of 21 ms or less; longer, more: M.convolverCost)

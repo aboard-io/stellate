@@ -10353,7 +10353,7 @@ GRAIN SCATTER. Tests: tests/s88particles.cpp (57.11).
 
 ### 71.2 AMP: a guitar amplifier and its cabinet (2026-12-22)
 
-A ninth insert (`INS_AMP`, appended; `src/stellate88/AmpFx.cpp`; 180 cycles, a NATIVE block at that price), made for the
+A ninth insert (`INS_AMP`, appended; `src/stellate88/AmpFx.cpp`; 260 cycles, a NATIVE block at that price), made for the
 modelled ELECTRIC and BASS guitars (docs/GUITAR.md), which are recorded straight from the pickup. It is worked out from
 the circuit, not fitted to an amplifier: there is no recording of one on the bench. One channel (what goes in is made
 mono), at four times the rate; the cabinet at the track's.
