@@ -343,7 +343,7 @@
   },
   {
    "name": "bassclarinet",
-   "gain": 0.2702,
+   "gain": 0.4467,
    "bands": [
     [
      1,
@@ -387,7 +387,7 @@
  "BRASS_RAD": [
   {
    "name": "trumpet",
-   "gain": 0.1153,
+   "gain": 0.09156,
    "bands": [
     [
      1,
@@ -429,12 +429,12 @@
   },
   {
    "name": "flugelhorn",
-   "gain": 0.971,
+   "gain": 0.7713,
    "bands": []
   },
   {
    "name": "trombone",
-   "gain": 0.7343,
+   "gain": 0.5833,
    "bands": [
     [
      1,
@@ -476,7 +476,7 @@
   },
   {
    "name": "horn",
-   "gain": 0.7384,
+   "gain": 0.5865,
    "bands": [
     [
      1,
@@ -518,7 +518,7 @@
   },
   {
    "name": "tuba",
-   "gain": 0.7818,
+   "gain": 0.621,
    "bands": [
     [
      1,

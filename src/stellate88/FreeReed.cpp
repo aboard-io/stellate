@@ -57,7 +57,8 @@ void controlBank(Mem m, const Ctl& c, bool first) {
     s.reeds[0].tune(hz0, sr2);
     s.reeds[1].tune(std::min(hz * double(D.two), .36 * c.sr), sr2);
     // ---- the player's air: BREATH and the key's velocity
-    const float vel = clip(c.vel, 0, 1);
+    // (under its threshold a tongue lies still: the softest touches keep just over it, and are shaded the rest of the way)
+    const float vel0 = clip(c.vel, 0, 1), under = vel0 < .33f ? .33f - vel0 : 0.f, vel = vel0 + .9f * under;
     s.share = float(s88m::pow(double(.32f + .864f * vel), FITP("uv", fit(fitted::FREE_UV))));
     s.target = c.held ? clip(c.pos, 0, 1) / .866f * s.share : 0; // (BREATH 110: as fitted)
     // ---- the tongue: its rest over the slot (GAP), the slot's depth, the leak round its edges, against its swing
@@ -75,7 +76,7 @@ void controlBank(Mem m, const Ctl& c, bool first) {
     // (soft notes are leaned into: recorded, 80 to 150 ms to speak at pp, 25 to 50 at ff; the lungs slower than the bellows)
     const double lean = c.held ? (s.model == 1 || s.model == 3 ? 12 : 6) * double((1 - vel) * (1 - vel)) : 0;
     s.airRate = float(1 - s88m::exp(-1 / (.0075 * (1 + lean) * c.sr)));
-    s.gain = 1.2f * float(s88m::pow(double(.32f + .864f * vel), FITP("lvlv", fit(fitted::FREE_LVLV)))) * (1 - .5f * clip(c.damping, 0, 1))
+    s.gain = 1.2f * float(s88m::pow(10.0, -double(under))) * float(s88m::pow(double(.32f + .864f * vel), FITP("lvlv", fit(fitted::FREE_LVLV)))) * (1 - .5f * clip(c.damping, 0, 1))
         * float(s88m::exp(.11513 * FITP("even", fit(fitted::FREE_EVEN)) * s88m::log2(hz0 / 440))); // (the maker's voicing: dB an octave, so the keyboard is level)
     if (first) {
         s.radi.set(radiation::FREE_RAD[s.model], c.sr);

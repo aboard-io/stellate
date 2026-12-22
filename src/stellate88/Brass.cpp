@@ -371,7 +371,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.dH = S.dA * (S.vSemis == 1 || S.vSemis == 3 || S.vSemis >= 5 ? s88m::pow(2.0, -1 / 12.0) : s88m::pow(2.0, 1 / 12.0));
     if (S.dH > MAXD) S.dH = MAXD;
     // ---- the player
-    const float vel = clip(c.vel, 0, 1);
+    const float vel0 = clip(c.vel, 0, 1), under = vel0 < .13f ? .13f - vel0 : 0.f, vel = vel0 + .9f * under; // (the softest touch still speaks)
     // LIP: the lips' resonance, on the slot at the middle, a slot down or up at the ends; a bend on a valved horn is
     // the lip (the fingering holds: past half a slot the note falls into the next, a fall or a doit)
     const float sOff = (clip(c.posY, 0, 1) - 0.5f) * 2;
@@ -519,7 +519,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // range, the bigger instrument's own note is the one evened. The horn's bell faces away and its hand is in it: as
     // loud as the rest here, and the tuba's wide bell as loud as the trumpet's
     { const double gc = ((H.fOpenB > 0 ? H.fOpenB : H.fOpen) * 4) / target;
-      S.gain = float((model == 3 ? 2.0 : model == 4 ? 1.6 : 1.0) * 0.35 * (gc < 0.25 ? 0.25 : gc > 6 ? 6 : gc) * s88m::pow(double(vel < 0.05f ? 0.05f : vel) / 0.79, fLvlV)); }
+      S.gain = float((1 - 4 * under) * (model == 3 ? 2.0 : model == 4 ? 1.6 : 1.0) * 0.35 * (gc < 0.25 ? 0.25 : gc > 6 ? 6 : gc) * s88m::pow(double(vel < 0.05f ? 0.05f : vel) / 0.79, fLvlV)); }
 }
 
 void start(Mem m, const Ctl& c, int model) {
