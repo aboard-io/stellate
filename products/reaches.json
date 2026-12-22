@@ -3,7 +3,6 @@
  "ui/bridge.js -> song S88Boot",
  "ui/doc-page.js -> play S88Scope",
  "ui/doc-run.js -> studio S88Library",
- "ui/drone-lab.js -> studio S88Studio",
  "ui/genre-page.js -> studio S88SysModules",
  "ui/hw-controls.js -> song S88Doc",
  "ui/infoslider.js -> song S88Doc",

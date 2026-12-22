@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5280,
+ "count": 5310,
  "strings": [
   {
    "id": "001698d357",
@@ -844,6 +844,13 @@
    ]
   },
   {
+   "id": "05ef4d6d16",
+   "text": "A mixer plugged into itself.",
+   "at": [
+    "presets/drones:67 map:about"
+   ]
+  },
+  {
    "id": "061c9e3ffc",
    "text": "CABINET 35: ",
    "at": [
@@ -1585,6 +1592,13 @@
    "max": 12
   },
   {
+   "id": "0bc146047c",
+   "text": "One syllable, an octave under where you can sing.",
+   "at": [
+    "presets/drones:21 map:about"
+   ]
+  },
+  {
    "id": "0bcc0cce39",
    "text": "Half Squash",
    "at": [
@@ -1626,7 +1640,7 @@
    "id": "0bff228f46",
    "text": "Almost all below the bass.",
    "at": [
-    "presets/drones:15 map:about"
+    "presets/drones:73 map:about"
    ]
   },
   {
@@ -2125,6 +2139,13 @@
    "text": "Jacks in: IN, EXP CV, LIN CV. Out: A UP, B DOWN, MIX, CARRIER (its sine). Knobs: SHIFT, RANGE, MIX.",
    "at": [
     "libraries/cabinet-filters:150 @module about"
+   ]
+  },
+  {
+   "id": "0edc348fcb",
+   "text": "Below decks, a long way from land.",
+   "at": [
+    "presets/drones:61 map:about"
    ]
   },
   {
@@ -4792,6 +4813,13 @@
    "max": 12
   },
   {
+   "id": "21118fcc57",
+   "text": "The comb still ringing after the drum has gone round.",
+   "at": [
+    "presets/drones:37 map:about"
+   ]
+  },
+  {
    "id": "21278713d4",
    "text": "A flanger with a strong whistle in its sweep.",
    "at": [
@@ -5410,6 +5438,13 @@
    ]
   },
   {
+   "id": "24a89951cb",
+   "text": "August, all of it at once.",
+   "at": [
+    "presets/drones:57 map:about"
+   ]
+  },
+  {
    "id": "24bbbd17fa",
    "text": "chip_ticks: a list of 1 to 64 values or places",
    "at": [
@@ -5659,6 +5694,13 @@
    "text": "Extend pattern by 1 step",
    "at": [
     "libraries/ui-editor:51 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "2694fbc579",
+   "text": "A hollow branch, and a mouth moving at the end of it.",
+   "at": [
+    "presets/drones:27 map:about"
    ]
   },
   {
@@ -6854,6 +6896,13 @@
    "text": "Press DUP on the section, twice. Each press makes a copy that plays the same patterns.",
    "at": [
     "tutorials/return:32 map:ask"
+   ]
+  },
+  {
+   "id": "2ddfe7a016",
+   "text": "Fence wire in the wind, a mile of it.",
+   "at": [
+    "presets/drones:35 map:about"
    ]
   },
   {
@@ -8630,6 +8679,13 @@
    "text": "Back to the notes",
    "at": [
     "libraries/ui-editor-docks:99 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "3850c701ae",
+   "text": "Blue noise in short lengths of pipe.",
+   "at": [
+    "presets/drones:55 map:about"
    ]
   },
   {
@@ -12760,6 +12816,13 @@
    ]
   },
   {
+   "id": "53d9f406ed",
+   "text": "Between two stations, at night.",
+   "at": [
+    "presets/drones:47 map:about"
+   ]
+  },
+  {
    "id": "53e2849111",
    "text": "WEST 208 ENV",
    "at": [
@@ -12828,6 +12891,13 @@
    "text": "Where it is plucked, near the bridge or toward the middle",
    "at": [
     "instruments/plucked-string:11 control(tip)"
+   ]
+  },
+  {
+   "id": "548903adfc",
+   "text": "A gamelan heard through a wall, long after.",
+   "at": [
+    "presets/drones:33 map:about"
    ]
   },
   {
@@ -14030,6 +14100,13 @@
    "max": 180
   },
   {
+   "id": "5c956f3724",
+   "text": "Four bowls, each beating against itself.",
+   "at": [
+    "presets/drones:31 map:about"
+   ]
+  },
+  {
    "id": "5caa38fe84",
    "text": "Build the beat, write a bass line that squelches, then answer it",
    "at": [
@@ -14817,6 +14894,13 @@
    "text": "WEST COAST: ",
    "at": [
     "racks/west-coast:33 say"
+   ]
+  },
+  {
+   "id": "6176f619a4",
+   "text": "Free reeds and a hand on the bellows.",
+   "at": [
+    "presets/drones:9 map:about"
    ]
   },
   {
@@ -17279,6 +17363,13 @@
    ]
   },
   {
+   "id": "6fde700ff9",
+   "text": "One note, four times, never quite.",
+   "at": [
+    "presets/drones:41 map:about"
+   ]
+  },
+  {
    "id": "6fe20f0112",
    "text": "+ STAMP CHORD",
    "at": [
@@ -17655,6 +17746,13 @@
    ]
   },
   {
+   "id": "720479dd82",
+   "text": "The same bar for forty years, a little less of it each time.",
+   "at": [
+    "presets/drones:69 map:about"
+   ]
+  },
+  {
    "id": "7204f4e497",
    "text": " is a place's name: lay the path through its cube first, save_path(name, along(c, p))",
    "at": [
@@ -17893,7 +17991,7 @@
    "id": "73ee0658bd",
    "text": "High glassy voices in a large space.",
    "at": [
-    "presets/drones:13 map:about"
+    "presets/drones:29 map:about"
    ]
   },
   {
@@ -17901,6 +17999,13 @@
    "text": "A reed on a narrow cone, bright and close.",
    "at": [
     "presets/woodwind:405 map:about"
+   ]
+  },
+  {
+   "id": "7403de64d6",
+   "text": "In, and out, and in.",
+   "at": [
+    "presets/drones:25 map:about"
    ]
   },
   {
@@ -18036,7 +18141,7 @@
    "id": "74dfe0e73f",
    "text": "FM voices that bend one another, slowly and then not.",
    "at": [
-    "presets/drones:11 map:about"
+    "presets/drones:49 map:about"
    ]
   },
   {
@@ -18466,6 +18571,13 @@
     "pictures/lava:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "77f6e4fe20",
+   "text": "Root and fifth, plucked by nobody, buzzing upward.",
+   "at": [
+    "presets/drones:7 map:about"
+   ]
   },
   {
    "id": "7816f5d0be",
@@ -22591,6 +22703,13 @@
    "max": 12
   },
   {
+   "id": "94487f4d13",
+   "text": "It goes up. It has always been going up.",
+   "at": [
+    "presets/drones:65 map:about"
+   ]
+  },
+  {
    "id": "9450999d9c",
    "text": "East Coast cabinet",
    "at": [
@@ -23588,6 +23707,13 @@
     "voices/organ:14 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "99e492f773",
+   "text": "A section that never changes its bow.",
+   "at": [
+    "presets/drones:15 map:about"
+   ]
   },
   {
    "id": "99ebf2d8b1",
@@ -26767,13 +26893,6 @@
    "max": 180
   },
   {
-   "id": "b02a352402",
-   "text": "Vowel-like voices on the root and fifth, buzzing upward.",
-   "at": [
-    "presets/drones:9 map:about"
-   ]
-  },
-  {
    "id": "b02a36bf69",
    "text": "Solo pad ",
    "at": [
@@ -27749,6 +27868,13 @@
    ]
   },
   {
+   "id": "b59b8cb494",
+   "text": "No notes. Brown noise coming in, white noise going out.",
+   "at": [
+    "presets/drones:51 map:about"
+   ]
+  },
+  {
    "id": "b59ff6f4a3",
    "text": "Six operators for a toy piano's metal rods.",
    "at": [
@@ -27796,6 +27922,13 @@
    "text": "Detuned saws whose filter opens like brass.",
    "at": [
     "presets/programs:51 map:about"
+   ]
+  },
+  {
+   "id": "b628c08a49",
+   "text": "The noise is the instrument: it goes from brown to violet and back.",
+   "at": [
+    "presets/drones:77 map:about"
    ]
   },
   {
@@ -28547,6 +28680,13 @@
    "max": 40
   },
   {
+   "id": "bb46cf4103",
+   "text": "A guitar left leaning on the speaker.",
+   "at": [
+    "presets/drones:45 map:about"
+   ]
+  },
+  {
    "id": "bb4a9d519d",
    "text": "EURO OSCILLATOR",
    "at": [
@@ -28850,7 +28990,7 @@
    "id": "bd2ab5bccc",
    "text": "Vowels held and slowly changed.",
    "at": [
-    "presets/drones:17 map:about"
+    "presets/drones:19 map:about"
    ]
   },
   {
@@ -29815,6 +29955,13 @@
     "pictures/marquee:74 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "c463d133e0",
+   "text": "Air finding a note, and losing it.",
+   "at": [
+    "presets/drones:53 map:about"
+   ]
   },
   {
    "id": "c47d0c33d3",
@@ -33932,6 +34079,13 @@
    "max": 12
   },
   {
+   "id": "dea9f34f3a",
+   "text": "A drone with somewhere to be.",
+   "at": [
+    "presets/drones:63 map:about"
+   ]
+  },
+  {
    "id": "deb5014c5b",
    "text": "Keep the voices in order. Avoid crossing a neighbor or moving past the note your neighbor just sang.",
    "at": [
@@ -34276,6 +34430,13 @@
    ]
   },
   {
+   "id": "e11a096f6c",
+   "text": "A rosined wheel, and the trompette rattling in time.",
+   "at": [
+    "presets/drones:13 map:about"
+   ]
+  },
+  {
    "id": "e11f0e3528",
    "text": "Choose pad filter model",
    "at": [
@@ -34440,6 +34601,13 @@
    "text": "The organ's plain open ranks.",
    "at": [
     "presets/models:56 map:about"
+   ]
+  },
+  {
+   "id": "e257b2e4d7",
+   "text": "Metal that sings when it is stroked slowly.",
+   "at": [
+    "presets/drones:17 map:about"
    ]
   },
   {
@@ -34687,6 +34855,13 @@
    "text": "EURO CUBE MIX",
    "at": [
     "libraries/euro-cube:30 @module"
+   ]
+  },
+  {
+   "id": "e40708beee",
+   "text": "Two drones and a chanter with no one to stop them.",
+   "at": [
+    "presets/drones:11 map:about"
    ]
   },
   {
@@ -35022,6 +35197,13 @@
    ]
   },
   {
+   "id": "e654e66cac",
+   "text": "Four sines and a room. Move your head.",
+   "at": [
+    "presets/drones:71 map:about"
+   ]
+  },
+  {
    "id": "e6615b9a01",
    "text": "Pick a depth that leaves room for a melody and play over the chord.",
    "at": [
@@ -35041,6 +35223,13 @@
    "text": "Nothing sounds yet. On the rack, patch a cable from MIXER OUT to LADDER IN.",
    "at": [
     "studios/east-coast:26 step(ask)"
+   ]
+  },
+  {
+   "id": "e682747041",
+   "text": "The substation at the end of the road.",
+   "at": [
+    "presets/drones:43 map:about"
    ]
   },
   {
@@ -35377,6 +35566,13 @@
    "text": "The 208's preamplifier, envelope detector and inverter. OUT is IN louder by SENS 1 and driven, ENV 1 its level, PULSE",
    "at": [
     "libraries/west200-generators:366 @module about"
+   ]
+  },
+  {
+   "id": "e8a9dd0c1c",
+   "text": "Slow, very large, and moving.",
+   "at": [
+    "presets/drones:59 map:about"
    ]
   },
   {
@@ -36324,7 +36520,7 @@
    "id": "eea9bbfb27",
    "text": "Low oscillators drifting against each other through fixed bands.",
    "at": [
-    "presets/drones:7 map:about"
+    "presets/drones:39 map:about"
    ]
   },
   {
@@ -36334,6 +36530,13 @@
     "loss/motion:62 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "eeaca8350d",
+   "text": "One held note, and a whistle climbing its harmonics.",
+   "at": [
+    "presets/drones:23 map:about"
+   ]
   },
   {
    "id": "eec40d89f6",
@@ -37877,6 +38080,13 @@
    "text": "Say ONE two three, ONE two three. Each group is a triplet.",
    "at": [
     "lessons/three:32 say"
+   ]
+  },
+  {
+   "id": "f9557884b1",
+   "text": "Four voices looking for a chord. They find one, and leave.",
+   "at": [
+    "presets/drones:75 map:about"
    ]
   },
   {

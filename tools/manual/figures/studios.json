@@ -12,34 +12,14 @@
   ],
   "pad": 0,
   "marks": [
-   [
-    128,
-    158
-   ],
-   [
-    252,
-    158
-   ],
-   [
-    746,
-    210
-   ],
-   [
-    1146,
-    225
-   ],
-   [
-    470,
-    430
-   ],
-   [
-    1190,
-    413
-   ],
-   [
-    306,
-    650
-   ]
+   "PLAY DRONE",
+   "KEEP IN SONG",
+   "css=.dl-prog",
+   "css=.lab-piano",
+   "css=.dl-pic:nth-child(1)",
+   "css=.dl-lfo:nth-child(1)",
+   "css=[data-key=tuning]",
+   "css=.dl-voice"
   ]
  },
  "studios-85": {

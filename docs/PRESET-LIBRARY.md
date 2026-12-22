@@ -79,7 +79,7 @@ and previewed at its family's.
 | programs (Neural 9) | 32 | `ui/spl/libraries/universal-gm.spl` | the Neural 9 engine, by number |
 | models (Neural 9) | 85 | the engine; listed in `ui/spl/presets/models` | by the engine's name |
 | gm (General MIDI card) | 128 | `ui/os/app/gm.js`, `ui/cards/gm.json`; listed in `ui/spl/presets/gm` | the card, by number |
-| drones | 6 | the drone lab; listed in `ui/spl/presets/drones` | the lab |
+| drones | 34 | the drone lab; listed in `ui/spl/presets/drones` | the lab |
 | recipes (Neural 9) | 84 | the Neural 9 editor; listed in `ui/spl/presets/recipes` | the editor |
 | waves | 93 | `ui/tables.json` | table name |
 | recordings | 242 | `ui/samples.json` | sample name |

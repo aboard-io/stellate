@@ -1112,7 +1112,7 @@ Table: Controls: the keyboard
 
 ## Drone Lab
 
-Drone Lab plays four voices without end. It has a sound engine of its own.
+Drone Lab is an instrument that sounds without end: four voices, twelve LFOs, a circle of feedback and two trays of effects.
 
 Open it at [`#/open/lab/drone`](#/open/lab/drone).
 
@@ -1121,45 +1121,40 @@ Table: Controls: drone lab
 | Control | Range | Function |
 | --- | --- | --- |
 | **PLAY DRONE** | Button | Starts the drone. While it plays the button says "STOP DRONE". |
-| **KEEP IN SONG** | Button | Adds the four voices to the open song as tracks. |
-| **OPEN AS A NEW SONG** | Button | Makes a new song of the drone. It shows when the open song has no room for four tracks. |
-| **Program** | Button | Sets every control to a ready drone, such as "GLASS CATHEDRAL". |
+| **KEEP IN SONG** | Button | Adds the drone to the open song as a track. |
+| **Program** | Button | Opens the 34 ready drones, each with a picture of its sound. |
 | **Note** | C to B | Sets the note that all the voices are tuned from. |
 | **Octave** | 1 to 4 | Sets the octave of the note. |
-| **MORE PICTURES** | Button | Shows the sound over time, its width, its partials and the oscillators. |
+| **GLIDE** | 0 to 4 minutes | Sets how long the drone takes to reach a new note. |
+| **DRIVE** | 0 to 100 % | Adds distortion to the whole drone. |
+| **SPACE** | 0 to 100 % | Adds reverberation to the whole drone. |
+| **LEVEL of the drone** | 0 to 100 % | Sets how loud the whole drone is. |
+| **LFO 1 to 12** | Button | Selects an LFO. Drag it onto a control to join them, or hold it to choose its shape. |
+| **Number of an LFO** | Button | Takes the LFO in hand: click a control next to join them. |
+| **RATE** | 19 minutes to 82 Hz | Sets the speed of the selected LFO. |
+| **IN TIME** | Button | Sets the speed in beats of the song. |
+| **DEPTH** | 0 to 100 % | Sets how far the LFO moves everything it is joined to. |
+| **PHASE** | 0 to 360 degrees | Sets where in the wave the LFO starts. |
+| **VOICE TO VOICE** | 0 to 180 degrees | Sets how far each voice hears the LFOs behind the voice before it. |
+| **TUNING** | Button | Opens the 23 tunings. A tuning is the list of pitches that RATIO can choose. |
+| **HEAR IT AS** | Button | Sets the four voices to an example of the tuning. |
 | **MUTE** | Button | Silences the voice. |
 | **SOLO** | Button | Plays this voice alone. |
-| **Wave cube** | Button | Chooses the family of waves of the voice. |
-| **RATIO** | 26 ratios | Sets the pitch of the voice as a fraction of the note. |
+| **X, Y, Z** | 0 to 100 % | Choose the wave by the place of a point in the cube. |
+| **RATIO** | Button | Sets the pitch of the voice as a step of the tuning. |
 | **FINE** | -50 to 50 cents | Tunes the voice a little, which sets how fast it beats against the others. |
 | **LEVEL** | 0 to 100 % | Sets how loud the voice is. |
 | **PAN** | L100 to R100 | Places the voice from left to right. |
 | **NOISE** | 0 to 100 % | Adds noise to the voice. |
-| **LFOS** | Button | Shows the four oscillators that move the controls of the voice. |
-| **LFO 1** | Button | Shows one of the four oscillators. |
-| **LFO shape** | Button | Sets the shape of the oscillator. |
-| **LFO time** | Button | Runs the oscillator free, or in time with the song. |
-| **RATE** | Button | Sets the speed of the oscillator. |
-| **DEPTH** | 0 to 100 % | Sets how far the oscillator moves its targets. |
-| **PHASE** | 0 to 360 degrees | Sets where in its cycle the oscillator starts. |
-| **COPY TO ALL** | Button | Gives every voice the same oscillator. |
-| **Send** | Button | Chooses a control that the oscillator moves. |
-| **AMOUNT** | -100 to 100 % | Sets how much the oscillator moves that control, and in which direction. |
-| **FEEDBACK** | Button | Shows how the voice goes back into itself and into the next voice. |
-| **PITCH** | 0 to 100 % | Sets how much of the voice returns through the pitch shift. |
-| **DELAY** | 0 to 100 % | Sets how much of the voice returns through the delay. |
-| **FILTER** | 0 to 100 % | Sets how much of the voice returns through the filter. |
-| **TUNE** | -24 to 24 semitones | Sets the pitch shift of the sound that returns. |
-| **TONE** | Button | Sets how bright the sound that returns is. |
-| **CUTOFF** | Button | Sets the filter of the sound that returns. |
-| **TO 2** | 0 to 100 % | Sends the voice into the next one. The number is the voice that receives it. |
-| **How it goes into the next voice** | Button | Chooses what the voice does to the one that receives it. |
-| **INSERTS** | Button | Shows two places for effects. |
-| **LFO PHASE, VOICE TO VOICE** | 0 to 180 degrees | Starts the oscillators of each voice later than those of the voice before. |
+| **NOISE COLOUR** | brown to violet | Sets how dark or bright the noise is. |
+| **Circle of feedback** | Button | Joins the voices and the modules. Drag from one to another, or click one and then the other. |
+| **FEEDBACK** | 0 to 100 % | Turns all the lines of the circle up or down together. |
+| **TUNE** | -36 to 36 semitones | Sets the pitch of a feedback module. |
+| **TONE** | 0 to 100 % | Sets how bright a feedback module is. |
+| **+ INSERT** | Button | Puts an effect in the tray. |
+| **OUT** | Button | Takes the sound of an insert in hand: drop it on another insert to join them. |
 | **FILTER BANK** | 0 to 100 % | Sets the level of one of 12 bands, from 125 Hz to 5.6 kHz. |
-| **DRIVE** | 0 to 100 % | Adds distortion to the whole drone. |
-| **SPACE** | 0 to 100 % | Adds reverberation to the whole drone. |
-| **LEVEL of the drone** | 0 to 100 % | Sets how loud the whole drone is. |
+| **FINAL MIX** | 0 to 100 % | Sets how much of each part goes straight out. |
 
 ## Stellate 85
 

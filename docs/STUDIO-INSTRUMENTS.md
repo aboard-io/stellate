@@ -86,6 +86,7 @@ Not instruments, and why:
 - A song has 4 buses. A studio that brings a bus and finds none free plays without its bus effects, and says so.
 - A studio of several parts keeps its own mixer: the track's level, pan, mute, solo and sends apply; its EQ and inserts
   apply only where the studio brings no bus.
-- The track's LFOs reach a studio through RACK 1 to 12, except the Drone Lab, whose voices use all four LFOs themselves.
+- The track's LFOs reach a studio through RACK 1 to 12, except the Drone Lab, which has twelve LFOs of its own ([DRONE.md](DRONE.md)). It is one
+  part, in the first of the track's inserts; two of the track's own inserts follow it.
 - There is no freeze on this branch. Export plays every instrument, since all of them sound in the engine.
 - HEAR IT ALONE (Drone Lab) and PLAY (STELLATE 85, and the studios on a page of their own) sound on an engine of their own, over the song.

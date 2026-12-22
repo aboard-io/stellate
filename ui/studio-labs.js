@@ -9,7 +9,7 @@ const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 
 const APPS = [
   { id: 'gallery', title: 'ALL STUDIOS', cat: 'INDEX', col: 'amber', about: 'Every lab, play studio and rack.' },
-  { id: 'drone', title: 'DRONE LAB', cat: 'LABS', col: 'amber', about: 'Four held voices, each a wave cube with its own feedback and inserts, through a filter bank.' },
+  { id: 'drone', title: 'DRONE LAB', cat: 'LABS', col: 'amber', about: 'Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.' },
   { id: 'stellate-85', title: 'STELLATE 85', cat: '8-BIT', col: 'violet', about: 'An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.' },
   { id: 'visuals', title: 'VISUAL LAB', cat: 'VISUAL', col: 'cyan', about: 'Ten moving pictures to shape, a pixel painter, and the scripted pictures, for the video track.' },
   { id: 'solar', title: 'SOLAR SYSTEM', cat: 'PLAY', col: 'blue', about: 'Four rings of different lengths turning round one chord.' },

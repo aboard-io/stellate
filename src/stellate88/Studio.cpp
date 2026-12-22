@@ -1562,6 +1562,16 @@ std::string Studio::statusJson(bool withTape) const {
         for (int k = 0; k < 4; ++k) { if (k) o += ','; o += '['; num(s.lfoNow[t][k][0]); o += ','; num(s.lfoNow[t][k][1]); o += ']'; }
         o += ']';
     }
+    o += "],\"drone\":["; // [t]: the Drone Lab sounding there, or null: lfo [place, its value for each voice], cube [x, y, z] 0..1, hz, node and insert levels
+    for (int t = 0; t < nt; ++t) {
+        if (t) o += ',';
+        const drone::Report& d = s.drone[t];
+        if (!d.on) { o += "null"; continue; }
+        auto list = [&](const float* x, int n) { o += '['; for (int i = 0; i < n; ++i) { if (i) o += ','; num(x[i]); } o += ']'; };
+        o += "{\"lfo\":["; for (int k = 0; k < drone::LFOS; ++k) { if (k) o += ','; list(d.lfo[k], 1 + drone::VOICES); }
+        o += "],\"cube\":["; for (int k = 0; k < drone::VOICES; ++k) { if (k) o += ','; list(d.cube[k], 3); }
+        o += "],\"hz\":"; list(d.hz, drone::VOICES); o += ",\"node\":"; list(d.node, drone::NODES); o += ",\"insert\":"; list(d.insert, drone::INSERTS); o += ",\"out\":"; num(d.out); o += '}';
+    }
     o += "],\"filtPos\":[";
     for (int t = 0; t < nt; ++t) { // (the filter cube) [t]: [cut, res, env] where the newest voice's filter is now, or null
         if (t) o += ',';

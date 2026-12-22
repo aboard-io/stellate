@@ -7,23 +7,21 @@ const root = /** @type {any} */ (typeof window !== 'undefined' ? window : global
 const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 const get = (/** @type {any} */ o, /** @type {string} */ path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 const put = (/** @type {any} */ o, /** @type {string} */ path, /** @type {any} */ v) => { const k = path.split('.'), last = /** @type {string} */ (k.pop()); const at = get(o, k.join('.')) || (k.length ? null : o); if (at) at[last] = v; };
-const readable = (/** @type {any[]} */ list, /** @type {any} */ state) => list.map(p => ({ ...p, value: get(state, p.key) }));
 
-// ---- THE DRONE LAB: four voices, each at its ratio to the key played, and a bus of drive, bands and hall
+// ---- THE DRONE LAB: one part, the engine's drone unit. The key played is the root; each voice is at its ratio to it
 const D = root.S88DroneVoices;
 if (D) {
-  const top = [['level', 'LEVEL', '%', 0, 100], ['drive', 'DRIVE', '', 0, 1], ['space', 'SPACE', '', 0, 1], ['spread', 'LFO SPREAD', '°', 0, 360]];
-  const each = [['level', 'LEVEL', '%', 0, 100], ['fine', 'FINE', 'ct', -50, 50], ['pan', 'PAN', '', -100, 100], ['noise', 'NOISE', '%', 0, 100], ['x', 'CUBE X', '', 0, 127], ['y', 'CUBE Y', '', 0, 127], ['z', 'CUBE Z', '', 0, 127],
-    ['fbPitch', 'FB PITCH', '%', 0, 100], ['fbDelay', 'FB DELAY', '%', 0, 100], ['fbFilter', 'FB FILTER', '%', 0, 100], ['tune', 'TUNE', 'st', -24, 24], ['tone', 'TONE', '%', 0, 100], ['cutoff', 'CUTOFF', '%', 0, 100], ['next', 'INTO THE NEXT', '%', 0, 100]];
-  const list = top.map(([k, name, unit, min, max]) => ({ key: k, name, unit, min, max, def: min })).concat([0, 1, 2, 3].flatMap(v => each.map(([k, name, unit, min, max]) => ({ key: 'voices.' + v + '.' + k, name: 'VOICE ' + (v + 1) + ' ' + name, unit, min, max, def: 0 }))));
-  H.define({ id: 'drone', title: 'DRONE LAB', about: 'Four voices, each a wave cube with its own feedback, through a bank of bands. A key moves all four, each at its ratio.', face: 'drone', parts: 4, ownMod: true,
+  const ids = ['level', 'drive', 'space', 'feed'].concat([1, 2, 3, 4].flatMap(v => ['ratio', 'fine', 'level', 'pan', 'noise', 'color', 'x', 'y', 'z'].map(k => 'v' + v + '.' + k)), [1, 2, 3, 4, 5, 6, 7, 8].flatMap(f => ['tune', 'tone', 'level'].map(k => 'f' + f + '.' + k)),
+    Array.from({ length: 12 }, (_, i) => 'lfo' + (i + 1)).flatMap(l => ['rate', 'depth', 'phase'].map(k => l + '.' + k)), Array.from({ length: 12 }, (_, i) => 'bank.' + (i + 1)));
+  const card = (/** @type {any} */ s, /** @type {string} */ id) => { const c = D.control(s, id); return c && { key: id, name: id.startsWith('bank.') ? 'BAND ' + c.name : c.name, unit: '', min: c.lo, max: c.hi, def: c.def, value: c.get() }; };
+  H.define({ id: 'drone', v: 2, title: 'DRONE LAB', about: 'Four voices, a circle of feedback, twelve LFOs and two trays of inserts with a filter bank between them. A key moves all four voices, each at its ratio.', face: 'drone', parts: 1, ownMod: true,
     fresh: () => D.preset('cab55'), presets: () => D.PRESETS.map((/** @type {any} */ p) => ({ name: p.name, state: D.preset(p.id) })),
-    params: (/** @type {any} */ s) => readable(list, s), set: put,
-    slots: ['X', 'Y', 'Z', 'PITCH', 'LEVEL', 'PAN', 'FBP', 'FBD', 'FBF', 'TUNE', 'TONE', 'CUT'].map(id => ({ name: D.place(id).name, dst: D.place(id).dst })),
+    params: (/** @type {any} */ state) => { const s = D.state(state); return ids.concat(s.inserts.flatMap((/** @type {any} */ x) => ['p1', 'p2', 'p3', 'p4', 'mix'].map(k => 'i' + x.id + '.' + k)), s.ties.map((/** @type {any} */ t) => t.from + '>' + t.to), s.wires.map((/** @type {any} */ w) => w.from + ':' + w.to)).map((/** @type {string} */ id) => card(s, id)).filter(Boolean); },
+    set: (/** @type {any} */ s, /** @type {string} */ key, /** @type {number} */ v) => { Object.assign(s, D.state(s)); const c = D.control(s, key); if (c) c.set(v); },
+    slots: ['ALL CUBES X', 'ALL CUBES Y', 'ALL CUBES Z', 'FEEDBACK', 'DRIVE', 'SPACE', 'LEVEL', 'PITCH'].map((name, i) => ({ name, dst: 'INSERT 1 P' + (i + 1) })), // (the unit's own knobs, 50 their middle: Drone.cpp, turnBy)
     build: (/** @type {any} */ state, /** @type {any} */ o) => {
-      const s = D.inStep(state), P = root.S88DronePrograms, base = (s.oct + 1) * 12 + s.root, tracks = D.tracks(s, 0, 0, o.bus ? 1 : 0), notes = s.voices.map((/** @type {any} */ v) => D.pitch(s, v).note);
-      return { tracks, micro: [P.LOOP, P.BANK], group: D.group(s, 1), keys: notes.map((/** @type {number} */ n) => (/** @type {number} */ k) => { const q = n + k - base; return q >= 0 && q < 128 ? q : null; }),
-        own: (/** @type {number} */ _i, /** @type {number} */ k, /** @type {any} */ pat) => ({ len: pat.len, notes: [root.S88.note({ s: 0, n: notes[k], l: pat.len, v: 100 })] }) };
+      const s = D.state(state), tr = D.track(s); tr.inserts = tr.inserts.slice(0, 1).concat(((o.song.tracks[o.t] || {}).inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF').slice(0, 2));
+      return { tracks: [tr], keys: [(/** @type {number} */ n) => n], own: (/** @type {number} */ _i, /** @type {number} */ _k, /** @type {any} */ pat) => ({ len: pat.len, notes: [root.S88.note({ s: 0, n: D.root(s), l: pat.len, v: 100 })] }) };
     } });
 }
 

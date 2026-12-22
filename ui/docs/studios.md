@@ -100,62 +100,96 @@ A desk has no such button, because it plays the open song from the start. A stud
 
 ## Drone Lab
 
-[Drone Lab](#/open/lab/drone) is an instrument of four voices that sound without end. Each voice is a point in [a wave cube](cubes.md), tuned as a ratio of one low note. The voices beat against each other slowly, and oscillators move their sound.
+[Drone Lab](#/open/lab/drone) is an instrument that sounds without end. It has four voices, twelve LFOs, a circle of feedback, and effects. You join them by dragging.
 
-![Drone Lab: 1 plays the drone, 2 puts it in the song, 3 the programs, 4 the note, 5 the spectrum, 6 the beating between pairs of voices, 7 a voice](img/studios-drone.png)
+![Drone Lab: 1 plays the drone, 2 puts it in the song, 3 the programs, 4 the note, 5 the spectrum, 6 the twelve LFOs, 7 the tuning, 8 a voice](img/studios-drone.png)
 
 To make a drone and put it in a song:
 
 1. Double-click Drone Lab in the studios of the Library.
    The lab opens, silent.
-2. Click a program, such as **GLASS CATHEDRAL**.
-   The pictures show its sound.
+2. Click the program, and click one of the pictures, such as **GLASS CATHEDRAL**.
 3. Click **PLAY DRONE**.
 4. Click a key under **Note**.
-   All four voices move to the new note.
-5. Drag **FINE** of one voice.
-   The picture **BEATING** shows how fast it beats against the others.
+   All four voices slide to the new note. **GLIDE** sets how long this takes.
+5. Drag LFO **6** onto **RATIO** of a voice.
+   Every control that takes an LFO has a dashed line round it while you drag.
 6. Click **KEEP IN SONG**.
-   Four tracks, DRONE 1 to DRONE 4, are added to the open song.
+   One track is added to the open song, with the Drone Lab as its instrument.
 
-A song needs four free tracks for this. When there is no room, the button **OPEN AS A NEW SONG** appears.
+You can also click two things to join them. Click the number of an LFO, then click a control. **Esc** lets go. With the keyboard, press **Enter** on each of the two.
+
+### LFOs
+
+An LFO is a slow wave that moves a control. Any LFO can move any number of controls, and also the lines and the other LFOs. Under a control, a small label shows the number of its LFO and the amount. Drag the label up or down to change the amount. Click it for a slider and **TAKE AWAY**.
+
+To choose the shape of an LFO, hold it. A cube of waves opens. Drag in the cube to choose a wave.
+
+### Feedback
+
+The four voices and eight modules stand in a circle. A line takes the sound of one into another. Drag from one to another, or click one and then the other. Click the same one two times to feed it into itself.
+
+A line into a voice bends the wave of the voice. A line into a module sends the sound through it. When lines make a loop, the sound goes round and starts to ring by itself. It cannot become too loud: each module gives back no more than it takes. **FEEDBACK** turns all the lines up or down together.
+
+### Inserts
+
+The voices go through tray 1, the filter bank and tray 2, and then to the final mix. **+ INSERT** puts an effect in a tray. The same effect can be there more than once.
+
+Drag from a voice, or from **OUT** of an insert, to another insert to draw a line. A dashed line is where the sound goes when you draw nothing. The final mix has a fader for everything that can go straight out.
+
+### Tuning
+
+The tuning is the list of pitches that **RATIO** can choose. There are 23, from whole-number ratios to scales from around the world. Each has examples to click under it. Drag the number of a voice along the ruler to move its pitch.
 
 Table: The controls of Drone Lab
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
 | **PLAY DRONE**, **STOP DRONE** | Button | Stopped | Starts and stops the drone. |
-| **KEEP IN SONG** | Button | None | Adds the four voices to the open song as tracks. |
-| Program | 6 programs | **CABINET 55 DRONE** | Sets all the controls at once. |
+| **KEEP IN SONG** | Button | None | Adds the drone to the open song as a track. |
+| Program | 34 programs | **CABINET 55** | Sets all the controls at once. |
 | Note | 12 keys | D | Sets the note that all the voices are tuned from. |
 | Octave | 1 to 4 | 2 | Sets the octave of that note. |
-| **MORE PICTURES** | Button | Closed | Shows the sound over time, its width, its partials and the oscillators. |
+| **GLIDE** | 0 to 4 minutes | 30 s | Sets how long the drone takes to reach a new note. |
+| **DRIVE** | 0 to 100% | The program | Adds distortion. |
+| **SPACE** | 0 to 100% | The program | Adds reverberation. |
+| **LEVEL** | 0 to 100% | The program | Sets the level of the drone. |
+
+Table: The controls of one LFO
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **RATE** | 19 minutes to 82 Hz | The program | Sets the speed. |
+| **IN TIME** | ON, OFF | OFF | Sets the speed in beats of the song. |
+| **DEPTH** | 0 to 100% | 100% | Sets how far the LFO moves everything it is joined to. |
+| **PHASE** | 0 to 360° | 0° | Sets where in the wave the LFO starts. |
+| **VOICE TO VOICE** | 0 to 180° | 0° | Sets how far each voice hears the LFOs behind the voice before it. |
 
 Table: The controls of one voice
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
 | **MUTE**, **SOLO** | ON, OFF | OFF | Silences the voice, or all the others. |
-| Wave cube | 9 cubes | The program | Chooses the family of waves. |
-| Cube | Three directions | The program | Chooses the wave by the place of a point. |
-| **RATIO** | 26 ratios | The program | Sets the pitch as a fraction of the note, such as 3/2. |
+| Waves | 8 cubes | The program | Chooses the family of waves. |
+| Cube, **X**, **Y**, **Z** | Three directions | The program | Chooses the wave by the place of a point. |
+| **RATIO** | The tuning | The program | Sets the pitch as a step of the tuning. |
 | **FINE** | −50 to 50 cents | The program | Tunes the voice a little, which sets how fast it beats. |
 | **LEVEL** | 0 to 100% | The program | Sets how loud the voice is. |
 | **PAN** | L100 to R100 | The program | Places the voice from left to right. |
 | **NOISE** | 0 to 100% | The program | Adds noise to the voice. |
-| **LFOS** | Button | Closed | Shows four oscillators that move the controls of the voice. |
-| **FEEDBACK** | Button | Closed | Shows how the voice goes back into itself and into the next voice. |
-| **INSERTS** | Button | Closed | Shows two places for effects. |
+| **NOISE COLOUR** | Brown to violet | Pink | Sets how dark or bright the noise is. |
 
-Table: The controls for all the voices
+Table: The feedback modules
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **LFO PHASE, VOICE TO VOICE** | 0 to 180° | 0° | Sets how far the oscillators of each voice run behind those of the voice before. |
-| **FILTER BANK** | 12 bands, 0 to 100% | The program | Sets the level of each band from 125 Hz to 5.6 kHz. |
-| **DRIVE** | 0 to 100% | The program | Adds distortion. |
-| **SPACE** | 0 to 100% | The program | Adds reverberation. |
-| **LEVEL** | 0 to 100% | The program | Sets the level of the drone. |
+| Module | What it does |
+| --- | --- |
+| **STRING** | Rings at a note, like a string. |
+| **HOWL** | A filter that whistles at a note. |
+| **ECHO** | Repeats the sound later. |
+| **FOLD** | Bends the wave back on itself. |
+| **SHIFT** | Moves every partial by the same number of hertz. |
+| **RING** | Multiplies the sound by a tone. |
+| **BREATH** | Lets the sound swell and fall. |
 
 ## Stellate 85
 
