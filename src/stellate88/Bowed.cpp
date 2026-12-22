@@ -117,8 +117,9 @@ struct String {
     float beta, betaV, phi, phiV, pace, paceV, level, twist, warmth, heat;    // the player's and the rosin's constants
     float smoothing, catchRate, bridgeRate, noiseRate;
     float grit, hiss, rough, soft;    // the hairs' unevenness
-    float lean;                       // how far the player has moved the force to keep one slip a cycle
-    int cycle, slips;                 // samples into these two cycles, and the slips begun in them
+    bow::Listener ear;                // how far the player has moved the force to keep one slip a cycle
+    float carried;                    // how fast the bow came from another string
+    float lastVel;
     bool own;                         // the force is the player's own, not a drawn lane's
     float gain, nut, pole, lp, bridgeLoad, dcX, dcY, out;
     float shine, knee, low;           // how much of the top a touch of this weight brings, from where
@@ -157,6 +158,7 @@ void study(String& s, const Ctl& c) {
     s.gain = float(1 - FITP("loss", fit(fitted::BOWED_LOSS)));
     s.cents = FITP("tune", fitted::keyAt(fitted::BOWED_TUNE, m, c.note - b.low));
     s.lastNote = c.note;
+    s.lastVel = c.vel;
 }
 // A finger lands or lifts on a string that sounds: each part's waves are drawn out to its new length, so the stick and slip
 // go on at the new pitch and do not have to begin again. In place: read from the longer side.
@@ -172,7 +174,8 @@ void set(Mem m, const Ctl& c) {
     const Build& b = *s.build;
     const int before = s.course;
     const bool moved = c.note != s.lastNote;
-    if (moved) study(s, c);
+    if (moved || c.vel != s.lastVel) study(s, c);
+    s.connected = clip(2 * c.connection, 0, 1);
     s.envT = c.held ? 1.f : 0.f;
     // Once lifted, the bow is where it was: the string rings on at its own pitch.
     if (c.held) {
@@ -203,6 +206,7 @@ void set(Mem m, const Ctl& c) {
         s.bite = std::max(s.bite, s.course == before ? .1f : .3f);
     }
     s.neckTarget = base;
+    if (c.hand != nullptr && c.held && c.n > 0 && s.caught) *c.hand = { c.wave - 9, c.now + uint64_t(c.n), s.vel, s.envS, s.most > 0 ? s.pressure / s.most : 0, s.heat, c.env, false };
 }
 void start(Mem m, const Ctl& c) {
     String& s = state<String>(m);
@@ -213,7 +217,7 @@ void start(Mem m, const Ctl& c) {
     s.bridgeRate = float(1 - s88m::exp(-6.28318530718 * 950 / c.sr));
     s.noiseRate = float(1 - s88m::exp(-6.28318530718 * 5500 / c.sr));
     s.connected = clip(2 * c.connection, 0, 1);
-    s.lean = 1.5f - .5f * s.connected; // (a fresh stroke bites, then eases)
+    s.ear.lean = 1.5f - .5f * s.connected; // (a fresh stroke bites, then eases)
     s.body.set(radiation::BOWED_RAD[c.wave - 9], c.sr);
     study(s, c);
     set(m, c);
@@ -221,7 +225,12 @@ void start(Mem m, const Ctl& c) {
     s.contact = s.target;
     s.bridge = std::max(1., s.contact * s.neck);
     s.catchRate = float(1 / (std::max(.0015f, s.riseTime * (1 - .7f * s.connected)) * c.sr));
-    s.pressure = (.35f + .5f * s.connected) * std::min(s.most, s.force * s.lean);
+    s.pressure = (.35f + .5f * s.connected) * std::min(s.most, s.force * s.ear.lean);
+    // The bow comes from another string, moving: this one starts afresh (the old one rings), the arm does not.
+    if (bow::BowHand* h = c.hand; h != nullptr && h->moving(c.wave - 9, c.now, c.sr) && h->vel * s.speed > 0 && s.force > 0) {
+        h->taken = true;
+        s.carried = h->up; s.heat = h->heat; s.pressure = std::max(s.pressure, h->load * s.most);
+    }
 }
 
 float tick(Mem m, float pm) {
@@ -233,8 +242,9 @@ float tick(Mem m, float pm) {
     s.contact += (s.target - s.contact) * s.smoothing;
     // The weight comes on with the speed, so that the string slips once a cycle from the first. A released bow lifts away
     // instead of braking the string.
-    const float load = s.envT > 0 ? std::min(s.most, s.force * s.lean) * (.1f + .9f * s.envS) : 0.f;
+    const float load = s.envT > 0 ? std::min(s.most, s.force * s.ear.lean) * (.1f + .9f * s.envS) : 0.f;
     s.pressure += (load - s.pressure) * s.smoothing;
+    if (s.envT == 0 && s.envS < .02f) s.caught = false; // (off the string: the next stroke on it is a new one)
     s.vel += (s.speed - s.vel) * s.smoothing;
     s.bridge = std::max(1., s.contact * s.neck);
     const double neckDelay = s.neck - s.bridge;
@@ -251,10 +261,10 @@ float tick(Mem m, float pm) {
         s.caught = true;
         s.direction = s.speed > 0 ? 1.f : -1.f;
         s.bite = 1 - .8f * s.connected;
-        const float first = .3f + .5f * s.connected;
+        const float first = std::max(.3f + .5f * s.connected, s.carried);
+        s.carried = 0;
         const float height = first * s.speed / s.contact;
-        s.cycle = -int(s.neck); // (a cycle to begin in)
-        s.slips = 0;
+        s.ear.begin(s.neck);
         const float edge = 1.f / float(1 + 2 / (1 - s.pole));
         for (int i = 0; i <= int(s.bridge); ++i)
             bridge[(s.w - 1 - i) & (HALF - 1)] += height * float(.5 - i / s.neck) * std::min(1.f, float(i + .5) * edge);
@@ -263,7 +273,7 @@ float tick(Mem m, float pm) {
         s.vel = s.speed;
         s.envS = first;
     }
-    const float bow = s.envS * s.vel;
+    const float drawn = s.envS * s.vel;
     const float br = smoothTap(bridge, s.w - 1, s.bridge);
     s.lp = (1 - s.pole) * br + s.pole * s.lp;       // the top of the string lost, at both ends and along it
     // At a mobile end part of the wave follows the common bridge (StringBody.h).
@@ -279,17 +289,11 @@ float tick(Mem m, float pm) {
     s.out += s.noiseRate * (grain - s.out);
     s.bite -= s.bite * s.smoothing * .11f;
     const float lively = 1 + 2 * s.bite;
-    const float want = bow * (1 + s.soft * lively * s.out) - (bridgeRefl + nutRefl);
+    const float want = drawn * (1 + s.soft * lively * s.out) - (bridgeRefl + nutRefl);
     const bool slid = s.sliding;
     const float grip = s.pressure * (1 - s.warmth * s.heat) * (slid ? 1 + s.rough * lively * s.out : 1.f);
     const float pull = grip > 0 ? s.rub.pull(want, grip, s.sliding) : 0.f;
-    // The player hears two slips a cycle and leans in, or a string held fast and lets up, before a listener would.
-    s.slips += s.sliding && !slid;
-    if (++s.cycle >= 2 * int(s.neck + 3) && s.envT > 0) {
-        if (s.slips == 0 && s.force > 0 && std::abs(bow) > .02f) { s.lean *= .8f; s.caught = false; }
-        else if (s.own) s.lean = std::clamp(s.lean * (s.slips > 3 ? 1.12f : s.lean > 1 ? .985f : 1.004f), .1f, 4.f);
-        s.cycle = s.slips = 0;
-    }
+    if (s.envT > 0 && s.force > 0 && std::abs(drawn) > .02f && s.ear.hear(s.sliding && !slid, s.sliding, s.neck + 3, s.own) == bow::Listener::Fast) s.caught = false;
     // Sliding warms the rosin, which holds less until it cools (Smith and Woodhouse).
     const float work = clip(4 * std::abs((want - pull) * pull), 0, 1);
     s.heat += (work - s.heat) * s.smoothing * (work > s.heat ? 1.6f : .19f);
@@ -309,35 +313,6 @@ float tick(Mem m, float pm) {
 }
 
 } // namespace
-// A new note takes up the bow of the one before it. On the same string and in the same direction its waves go on too, drawn
-// to the new length. A crossing carries the state of the rosin only, while the old string rings; so does a turn of the
-// bow, which has to let go of the old corner first (forced backwards it slips twice a cycle for long).
-bool connectBow(Mem current, Mem prior, bool sameString) {
-    auto& s = state<String>(current);
-    const auto& p = state<String>(prior);
-    if (!p.caught || p.envS < .25f || p.pressure <= 0 || s.force <= 0 || s.build != p.build ||
-        std::abs(s.speed) < .0001f || p.bridge < 1 || p.neck <= p.bridge) return false;
-    s.heat = p.heat;
-    if (!sameString || p.vel * s.speed <= 0) return false;
-    const double bridge = std::max(1., s.contact * s.neck);
-    const float carry = std::min(.97f, s.connected);
-    refit(current.buf, prior.buf, 0, p.w, p.neck - p.bridge, s.neck - bridge, carry);
-    refit(current.buf + HALF, prior.buf + HALF, 0, p.w, p.bridge, bridge, carry);
-    s.lp = p.lp * carry;
-    s.dcX = p.dcX * carry;
-    s.dcY = p.dcY * carry;
-    s.low = p.low;
-    s.bridgeLoad = p.bridgeLoad;
-    s.sliding = p.sliding;
-    s.lean = p.lean;
-    s.direction = p.direction;
-    s.vel = p.vel;
-    s.envS = p.envS;
-    s.pressure = p.pressure;
-    s.body = p.body;
-    s.caught = true;
-    return true;
-}
 const Model VIOLIN = { "VIOLIN", start, set, tick };
 const Model VIOLA = { "VIOLA", start, set, tick };
 const Model CELLO = { "CELLO", start, set, tick };

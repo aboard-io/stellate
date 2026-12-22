@@ -239,6 +239,7 @@ struct LayerRt {
 
 struct Engine::TrackRt : LiveRt {
     Performer performer;
+    bow::BowHand bowHand[numOps];   // the bow between notes (BowPlayer.h)
     Soundboard board;
     strings::Body stringBody;
     PianoField piano; // (a PIANO patch's other strings, its pedal's sound and its near field: docs/PIANO.md 9.9)

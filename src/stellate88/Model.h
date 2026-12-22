@@ -803,6 +803,16 @@ inline int soloPlucked(const Patch& P) {
     for (int k = 0; k < int(P.ops.size()); ++k) { const auto& o = P.ops[size_t(k)]; if (o.type == OP_OFF) continue; ++on; if (o.type == OP_GUITAR) at = k; }
     return on == 1 ? at : -1;
 }
+// a patch of bowed strings and nothing else (VIOLIN to ARCO BASS): its notes are strokes of one bow
+inline bool bowedOnly(const Patch& P) {
+    bool any = false;
+    for (const Op& o : P.ops) {
+        if (o.type == OP_OFF) continue;
+        if (o.type != OP_PHYS || o.wave < 9 || o.wave > 12) return false;
+        any = true;
+    }
+    return any;
+}
 // the pads a DRUMS track silences live (its padMute, and every pad a solo leaves out); 0 on any other track
 inline int livePadMask(const Track& tr) { return tr.mode != MODE_DRUMS ? 0 : (tr.padMute | (tr.padSolo ? ~tr.padSolo : 0)) & 255; }
 // a track's routes and lanes to the general destinations: Track::genV, each route's and lane's slot (after patches and patterns)

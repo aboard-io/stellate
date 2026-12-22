@@ -3,6 +3,7 @@
 // Port.h has where each law comes from; a player's hand here is the unit's inputs, so any cable can move it.
 #include "Unit.h"
 #include "Port.h"
+#include "BowPlayer.h"
 #include "Maths.h"
 #include <algorithm>
 #include <cmath>
@@ -98,10 +99,10 @@ struct Hammer : Playing {
 // ---------------------------------------------------------------- a bow: the hair's friction, mu falling as it slips
 struct Bow : Playing {
     enum { Speed, Force, Rosin, Grain, Attack, Release, Touch };
-    double F = 0, lp = 0, on = 0, kOn = 1, lean = 1, period = 200; int cycle = 0, slips = 0; bool sliding = false; uint32_t rng = 1;
+    double F = 0, lp = 0, on = 0, kOn = 1, period = 200; ::s88::bow::Listener ear; bool sliding = false; uint32_t rng = 1;
     bool prepare(const Json&, std::string*) { return true; }
     double nominalY(int) const override { return .24; }
-    void reset() override { rest(); F = lp = on = 0; lean = 1; cycle = slips = 0; sliding = false; rng = 1; }
+    void reset() override { rest(); F = lp = on = 0; ear = {}; sliding = false; rng = 1; }
     void start(const NoteOn& n) override { gate.to = 1; vel = n.vel; if (!n.slur) rng = n.seed | 1; }
     // The hairs are laid on the string first (2 ms) and then drawn, from rest and a little heavier than they go on, so that
     // the string slips once a cycle early. A harder key draws faster and leans as much more: the string's own proportion.
@@ -113,16 +114,11 @@ struct Bow : Playing {
     double law(int, Line d) override {
         const double g = gate.run(), vb = in_[Speed] * hard * (gate.to > 0 ? g : 1);
         on += ((gate.to > 0 ? 1 : 0) - on) * (gate.to > 0 ? kOn : 1);
-        double N = (gate.to > 0 ? on * (1 + .5 * (1 - g)) : g) * hard * lean * std::max(0.f, in_[Force]);
+        double N = (gate.to > 0 ? on * (1 + .5 * (1 - g)) : g) * hard * ear.lean * std::max(0.f, in_[Force]);
         if (in_[Grain] > 0) { rng = rng * 1664525u + 1013904223u; lp += ((double(rng >> 8) / 8388608.0 - 1) - lp) * .4; N *= std::max(0.0, 1 + 2 * in_[Grain] * lp); }
         const double mus = .3 + .7 * in_[Rosin], mud = .18 + .17 * in_[Rosin], v0 = .1, D = vb - d.f0;
         const bool slid = sliding; sliding = N > 0 && d.Y > 0 && std::fabs(D) > d.Y * N * mus;
-        // the player hears two slips a cycle, or a string that only slides, and leans in; or one held fast, and lets up
-        slips += sliding && !slid;
-        if (++cycle >= 2 * period) {
-            if (gate.to > 0 && in_[Force] > 0) lean = std::min(4.0, std::max(.25, slips == 0 && !sliding ? lean * .8 : slips == 0 || slips > 3 ? lean * 1.12 : lean > 1 ? lean * .985 : lean * 1.004));
-            cycle = slips = 0;
-        }
+        if (gate.to > 0 && in_[Force] > 0) ear.hear(sliding && !slid, sliding, period, true);
         if (N <= 0 || d.Y <= 0) F = 0;
         else if (std::fabs(D) <= d.Y * N * mus) F = D / d.Y;
         else {

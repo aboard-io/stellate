@@ -322,7 +322,8 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         return o.type==OP_PIANO || o.type==OP_GUITAR || o.type==OP_STRUCK || o.type==OP_PHYS ||
                o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_BUILT;
     })))
-        v.gesture = rt.performer.press(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,vi,note,v.vel,false,
+        v.gesture = rt.performer.press(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,vi,note,v.vel,
+            bowedOnly(P0) && rt.performer.flows(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,note), // (a line on a bow: one stroke, whatever string)
             std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}));
     v.gesture.neck=neck;
     v.age = ++ageCount;
@@ -602,8 +603,11 @@ static void wordInto(Engine::Voice& v, const Seg* carried, int nCarried, const W
 
 void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bool glide) {
     TrackRt& rt = trk[size_t(v.t)];
+    const uint64_t at = sampleClock + uint64_t(std::max(0, blockPos));
+    const bool stroke = !v.held && bowedOnly(P); // (a bow back on a string that rings)
+    const bool flows = stroke && rt.performer.flows(at, sr, v.snd, note);
     if (v.gesture.slot>=0)
-        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,v.held,v.gesture.hand>=0);
+        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,v.held || flows,v.gesture.hand>=0);
     v.note = note;
     v.pitchTarget = keyPitch(v.t, note);
     v.glideMs = glideTime(P, flags);
@@ -627,7 +631,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     for (int i = 0; i < numOps; ++i) {
         OpState& s = v.ops[i];
         if (P.ops[size_t(i)].type == OP_OFF) continue;
-        if (s.st == 4 && !s.fast) s.st = 2;
+        if (s.st == 4 && !s.fast) s.st = stroke && !flows ? 1 : 2;
         if (s.mg.rel && !s.mg.tail && !s.fast) { s.mg.rel = false; } // (an MSEG let go and held again: on as if held)
         else if (s.mg.tail && !s.fast && !s.mg.done) { const float o = s.mg.out; s.mg = MsegRt(); s.mg.from = s.mg.raw = s.mg.out = o; } // (from where it fell to)
     }
