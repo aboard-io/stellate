@@ -24,7 +24,10 @@ interface SubGroup { how: 'RANDOM' | 'IN TURN' | 'SHUFFLE'; n: number }
 interface SubVar { rep: number; notes: Note[]; groups?: SubGroup[] }
 type PanelValue = number | number[] | string;
 interface SubPanel { input?: number[]; src: string; controls: { key: string; value: PanelValue }[] }
-interface Sub { panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
+/** a LIFE SUB's automaton (sub-life.js) */
+interface SubLifeData { rule: string; seed?: number; fill?: number; cells?: number[]; wrap?: number; end?: 'AGAIN' | 'NEW' | 'HOLD'; every?: number; step?: number; all?: number; most?: number; join?: number; v?: number; flat?: number; fresh?: number }
+type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
+interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
 interface Pattern { padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[] }
 interface Sound { name: string; patch?: any; kit?: any[] | null }
 interface LossRoute {
@@ -245,7 +248,11 @@ interface S88EditsApi {
   removeVariant(s: Song, t: number, p: number, k: number, v: number): Op[];
   moveVariant(s: Song, t: number, p: number, k: number, from: number, to: number): Op[];
   setRepeat(s: Song, t: number, p: number, k: number, v: number, rep: number): Op[];
-  dissolveSub(s: Song, t: number, p: number, k: number): Op[];
+  dissolveSub(s: Song, t: number, p: number, k: number, plays?: number): Op[];
+  subType(u: Sub): SubTypeId;
+  setSubType(s: Song, t: number, p: number, k: number, id: string): Op[];
+  setLife(s: Song, t: number, p: number, k: number, by: { [key: string]: any }): Op[];
+  playsBefore(s: Song, t: number, sec: number): number;
   subRect(u: SubRect): SubRect;
   sameRect(a: SubRect, b: SubRect): boolean;
   subLines(q: Pattern, k: number): { from: Note; to: Note; when: SubLine['when']; then: SubLine['then'] }[];

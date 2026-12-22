@@ -639,6 +639,7 @@ C.defs('notes', [
 ]);
 // ======================================================================= SUBs (section 19): a box of notes that changes as the
 // pattern loops. The SUB tool draws one; the strip under the grid is its chain of variants
+const TYPES = window.S88SubTypes, LIFE = window.S88SubLife;
 const subsOf = (/** @type {CommandCtx} */ c) => c.pat.subs || [];
 const subK = (/** @type {CommandCtx} */ c) => { const n = subsOf(c).length; return n ? clamp(U.roll.sub | 0, 0, n - 1) : -1; };
 const LETTER = (/** @type {number} */ v) => String.fromCharCode(65 + v);
@@ -648,8 +649,10 @@ const SUB_TIP = 'Box notes to make a SUB. Drag a SUB to move it, its edges to re
 const freeRect = (/** @type {CommandCtx} */ c) => { const rows = c.drum ? [0, 1, 2, 3, 4, 5, 6, 7] : [60, 62, 64, 67, 69, 48, 72]; for (let s = 0; s < c.pat.len; ++s) for (const n of rows) { const r = { s, len: 1, lo: n, hi: n }; if (E.subFits(c.pat, r)) return r; } return null; };
 const needSub = (/** @type {CommandCtx} */ c) => subsOf(c).length ? null : (r => r ? ['sub.add', r] : null)(freeRect(c));
 const subArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const n = subsOf(c).length; return n ? { k: rnd(r, n) } : null; };
-const varArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const a = subArgs(c, r); return a ? Object.assign(a, { v: rnd(r, subsOf(c)[a.k].vars.length) }) : null; };
-const hasVar = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!subsOf(c)[a.k] && !!subsOf(c)[a.k].vars[a.v];
+const varArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const a = subArgs(c, r); return a && written(c, a.k) ? Object.assign(a, { v: rnd(r, subsOf(c)[a.k].vars.length) }) : null; };
+/** a SUB with variants (not one that makes its own notes) */
+const written = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => !!subsOf(c)[k] && !TYPES.of(subsOf(c)[k]).own;
+const hasVar = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => written(c, a.k) && !!subsOf(c)[a.k].vars[a.v];
 C.need('notes.variation', hasVar, 'a SUB and a variation of it on the pattern (k, v)');
 // the note of SUB k at [step, key]; two of a SUB's notes for the walk; and its way to a SUB with notes in it
 const inSub = (/** @type {CommandCtx} */ c, /** @type {number} */ k, /** @type {any} */ at) => { const u = subsOf(c)[k]; return u && Array.isArray(at) ? c.pat.notes.find(n => n.s === at[0] && n.n === at[1] && E.subInside(u, n)) : undefined; };
@@ -679,9 +682,9 @@ C.defs('notes', [
   { id: 'sub.show', args: { k: 'int', v: 'int' }, writes: ['tracks.*.patterns'], label: 'A VARIANT', noIcon: 'its letter', short: (c, a) => LETTER(a.v), on: (c, a) => hasVar(c, a) && (subsOf(c)[a.k].sel || 0) === a.v, requires: ['notes.variation'], needs: needSub,
     tip: (c, a) => hasVar(c, a) ? 'Variant ' + LETTER(a.v) + ', plays ' + subsOf(c)[a.k].vars[a.v].rep + (subsOf(c)[a.k].vars[a.v].rep > 1 ? ' times' : ' time') + '. Click to edit it, drag to move it in the chain' : '', gen: varArgs,
     run: (c, a) => { U.roll.sub = a.k; U.roll.sel = []; return E.showVariant(c.s, c.t, c.p, a.k, a.v); } },
-  { id: 'sub.addVar', args: { k: 'int' }, label: 'NEW VARIANT', icon: 'plus', when: (c, a) => !!subsOf(c)[a.k] && subsOf(c)[a.k].vars.length < E.VAR_MAX, needs: needSub, tip: 'Add an empty variant after this one', gen: subArgs,
+  { id: 'sub.addVar', args: { k: 'int' }, label: 'NEW VARIANT', icon: 'plus', when: (c, a) => written(c, a.k) && subsOf(c)[a.k].vars.length < E.VAR_MAX, needs: needSub, tip: 'Add an empty variant after this one', gen: subArgs,
     run: (c, a) => { U.roll.sub = a.k; U.roll.sel = []; return E.addVariant(c.s, c.t, c.p, a.k, false); } },
-  { id: 'sub.dupVar', args: { k: 'int' }, label: 'DUPLICATE VARIANT', icon: 'dup', when: (c, a) => !!subsOf(c)[a.k] && subsOf(c)[a.k].vars.length < E.VAR_MAX, needs: needSub, tip: 'Duplicate this variant', gen: subArgs,
+  { id: 'sub.dupVar', args: { k: 'int' }, label: 'DUPLICATE VARIANT', icon: 'dup', when: (c, a) => written(c, a.k) && subsOf(c)[a.k].vars.length < E.VAR_MAX, needs: needSub, tip: 'Duplicate this variant', gen: subArgs,
     run: (c, a) => { U.roll.sub = a.k; U.roll.sel = []; return E.addVariant(c.s, c.t, c.p, a.k, true); } },
   { id: 'sub.delVar', args: { k: 'int', v: 'int' }, label: 'DELETE VARIANT', icon: 'trash', when: (c, a) => hasVar(c, a) && subsOf(c)[a.k].vars.length > 1, tip: 'Delete this variant', gen: varArgs,
     needs: c => { const u = subsOf(c)[0]; return !u ? needSub(c) : u.vars.length < 2 ? ['sub.addVar', { k: 0 }] : null; },
@@ -692,6 +695,15 @@ C.defs('notes', [
     run: (c, a) => E.moveVariant(c.s, c.t, c.p, a.k, a.v, a.to) },
   { id: 'sub.rep', args: { k: 'int', v: 'int' }, label: 'REPEATS', noIcon: 'a number', requires: ['notes.variation'], needs: needSub, tip: 'How many times this variant plays before the next one',
     value: { path: (c, a) => ['tracks', c.t, 'patterns', c.p, 'subs', a.k, 'vars', a.v, 'rep'] }, gen: (c, r) => { const a = varArgs(c, r); return a ? Object.assign(a, { value: 1 + rnd(r, 16) }) : null; } },
+  { id: 'sub.type', args: { k: 'int', type: 'str' }, writes: ['tracks.*.patterns'], label: 'TYPE OF SUB', noIcon: 'its name', short: (c, a) => a.type, on: (c, a) => !!subsOf(c)[a.k] && E.subType(subsOf(c)[a.k]) === a.type, needs: needSub,
+    when: (c, a) => !!subsOf(c)[a.k] && TYPES.ids.includes(a.type), whyNot: (c, a) => subsOf(c)[a.k] ? 'type is ' + TYPES.ids.join(', ') : 'No SUB ' + (a.k + 1) + ' here', tip: (c, a) => (TYPES.get(a.type) || { tip: 'What makes its notes' }).tip,
+    gen: (c, r) => { const a = subArgs(c, r); return a && { ...a, type: TYPES.ids[rnd(r, TYPES.ids.length)] }; }, run: (c, a) => { U.roll.sub = a.k; U.roll.sel = []; return E.setSubType(c.s, c.t, c.p, a.k, a.type); } },
+  { id: 'sub.life', args: { k: 'int', rule: 'str?', shape: 'str?', cells: 'list?', seed: 'int?', fill: 'int?', wrap: 'int?', end: 'str?', every: 'int?', step: 'int?', all: 'int?', most: 'int?', join: 'int?', v: 'int?', flat: 'int?', fresh: 'int?' }, writes: ['tracks.*.patterns'], label: 'LIFE', noIcon: 'its rule', needs: needSub,
+    when: (c, a) => !!subsOf(c)[a.k] && (a.rule == null || !!LIFE.ruleOf(a.rule)) && (a.shape == null || LIFE.isShape(a.shape)) && (a.end == null || LIFE.ENDS.includes(a.end)),
+    whyNot: (c, a) => !subsOf(c)[a.k] ? 'No SUB ' + (a.k + 1) + ' here' : a.rule != null && !LIFE.ruleOf(a.rule) ? 'No rule ' + a.rule + '. Give a name (CONWAY) or a rule (B3/S23, W30)' : a.end != null && !LIFE.ENDS.includes(a.end) ? 'end is ' + LIFE.ENDS.join(', ') : 'No shape ' + a.shape,
+    tip: 'Notes made by cells that live by a rule: the rule, the first picture (cells, or a shape by name, or a seed) and how cells become notes',
+    gen: (c, r) => { const a = subArgs(c, r), R = window.S88Automata.RULES; return a && { ...a, rule: R[rnd(r, R.length)].rule, seed: rnd(r, 1000), most: 1 + rnd(r, 6), end: LIFE.ENDS[rnd(r, 3)] }; },
+    run: (c, a) => { U.roll.sub = a.k; U.roll.sel = []; return E.setLife(c.s, c.t, c.p, a.k, LIFE.asked(c.s, c.drum, subsOf(c)[a.k], a)); } },
   { id: 'sub.line', args: { k: 'int', from: 'list', to: 'list', when: 'str?', then: 'str?' }, writes: ['tracks.*.patterns'], label: 'LINE', noIcon: 'drawn between two notes', needs: needLines,
     when: (c, a) => !!inSub(c, a.k, a.from) && !!inSub(c, a.k, a.to) && oneOf(a.when, 'PLAYS,RESTS') && oneOf(a.then, 'PLAY,STOP'), whyNot: (c, a) => !oneOf(a.when, 'PLAYS,RESTS') ? 'when is PLAYS or RESTS' : !oneOf(a.then, 'PLAY,STOP') ? 'then is PLAY or STOP' : 'Give two notes of the SUB, each as [step, key]', tip: 'When the first note plays or rests, the second plays or stops', gen: (c, r) => { const x = two(c, r); return x && { ...x, when: r() < 0.5 ? 'PLAYS' : 'RESTS', then: r() < 0.5 ? 'PLAY' : 'STOP' }; },
     run: (c, a) => { U.roll.sub = a.k; return E.setLine(c.s, c.t, c.p, a.k, a.from, a.to, { when: a.when, then: a.then }); } },
@@ -705,8 +717,8 @@ C.defs('notes', [
   { id: 'sub.ungroup', args: { k: 'int', g: 'int' }, writes: ['tracks.*.patterns'], label: 'UNGROUP', noIcon: 'beside its number', when: (c, a) => E.subGroups(c.pat, a.k).some(x => x.g === a.g), whyNot: (c, a) => 'No group ' + a.g + ' here', tip: 'The notes of this group all play again',
     needs: c => { const u = subsOf(c)[0], l = u ? c.pat.notes.filter(n => E.subInside(u, n)) : []; return l.length ? ['sub.group', { k: 0, notes: [[l[0].s, l[0].n]] }] : needLines(c); },
     gen: (c, r) => { const all = subsOf(c).flatMap((_, k) => E.subGroups(c.pat, k).map(x => ({ k, g: x.g }))); return all.length ? all[rnd(r, all.length)] : null; }, run: (c, a) => E.ungroup(c.s, c.t, c.p, a.k, a.g) },
-  { id: 'sub.dissolve', args: { k: 'int' }, label: (c,a) => 'KEEP '+LETTER(subsOf(c)[a?.k]?.sel || 0)+' ONLY', icon: 'noteKeep', when: (c, a) => !!subsOf(c)[a.k], needs: needSub, tip: (c,a) => 'Keep '+LETTER(subsOf(c)[a?.k]?.sel || 0)+' as ordinary notes. Remove the SUB and its other variations.', gen: subArgs,
-    run: (c, a) => { U.roll.sub = Math.max(0, a.k - 1); Host.say(subName(a.k) + ' is plain notes again'); return E.dissolveSub(c.s, c.t, c.p, a.k); } },
+  { id: 'sub.dissolve', args: { k: 'int', g: 'int?' }, label: (c,a) => subsOf(c)[a?.k] && !written(c, a.k) ? 'KEEP THE NOTES' : 'KEEP '+LETTER(subsOf(c)[a?.k]?.sel || 0)+' ONLY', icon: 'noteKeep', when: (c, a) => !!subsOf(c)[a.k], needs: needSub, tip: (c,a) => subsOf(c)[a?.k] && !written(c, a.k) ? 'Keep one picture of it (g, the first is 0) as ordinary notes. Remove the SUB' : 'Keep '+LETTER(subsOf(c)[a?.k]?.sel || 0)+' as ordinary notes. Remove the SUB and its other variations.', gen: subArgs,
+    run: (c, a) => { U.roll.sub = Math.max(0, a.k - 1); Host.say(subName(a.k) + ' is plain notes again'); return E.dissolveSub(c.s, c.t, c.p, a.k, Math.max(0, a.g || 0) * (subsOf(c)[a.k].life?.every || 1)); } },
   { id: 'sub.resize', args: { hi: 'int', k: 'int', len: 'int', lo: 'int', s: 'int' }, label: 'RESIZE SUB', icon: 'ruler', when: (c, a) => E.resizeSub(c.s, c.t, c.p, a.k, rectOf(a), topOf(c)).length > 0, needs: needSub,
     tip: 'Change the steps and rows the SUB covers', gen: (c, r) => { const a = subArgs(c, r); if (!a) return null; const x = Object.assign(E.subRect(subsOf(c)[a.k]), a); x[/** @type {keyof SubRect} */ (['s', 'len', 'lo', 'hi'][rnd(r, 4)])] += r() < 0.5 ? -1 : 1; return x; },
     run: (c, a) => { U.roll.sub = a.k; const n = E.subDrops(c.pat, a.k, rectOf(a)); if (n) Host.say(dropText(n)); return E.resizeSub(c.s, c.t, c.p, a.k, rectOf(a), topOf(c)); } },

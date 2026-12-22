@@ -583,7 +583,7 @@ interface BandApi {
   rapBar(bar: number, inn: number, BN: number): BandLineNote[];
   players(list: unknown, steps: number): BandPlayer[];
   membersWanted(ms: BandMembersWanted): number[];
-  notesAtPass(pat: BandPattern, pass: number): BandPatternNote[];
+  notesAtPass(pat: BandPattern, pass: number, at?: { song: any; drum: boolean; before: number }): BandPatternNote[];
   feelOf(name: string | null | undefined): BandFeel;
   NOT_DEVELOP: Record<string, string>;
   // the song's scale, and the chords of its genres

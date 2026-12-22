@@ -24,7 +24,7 @@ interface EngineStatus {
   healed?: number;
   tracks?: number; meters: number[]; masterLR?: [number, number]; mts?: string; activity: number[][]; heldNotes?: number[][]; pool: number[];
   transport: Partial<Record<'playing' | 'mode' | 'rec' | 'metro' | 'quant' | 'posSteps' | 'bar' | 'bpm', any>>; fill: boolean;
-  speechNow: Partial<SpeechNow> & { f1: number }; glfo?: number; playStep: number[]; playPass?: number[]; cur: number[]; queued: number[];
+  speechNow: Partial<SpeechNow> & { f1: number }; glfo?: number; playStep: number[]; playPass?: number[]; playBefore?: number[]; cur: number[]; queued: number[];
   tablePos?: (number[] | null)[]; eq?: (number[] | null)[]; playPos?: any[]; drvRow?: any[]; chipTick?: any[]; scenePending: number; chordProg?: number; chordIndex?: number; stutter?: number;
   resample?: number; tape?: number[]; tapeSecs?: number; params?: number[]; songVersion: number; samplesVersion: number;
   cube?: Partial<CubeJob>; audioRec?: AudioRec; slots?: number; slotsMax?: number; stolen?: number[];
@@ -116,7 +116,7 @@ interface S88Model {
   meters: Float32Array; masterMeter: number; masterLR: number[]; mts: string;
   activity: Float32Array[]; pool: Int32Array; playSteps: Int32Array; POOL: number;
   speechNow: SpeechNow; singer: number; glfo: number;
-  trackState: { k: number; pass: number; queued: number }[];
+  trackState: { k: number; pass: number; before: number; queued: number }[];
   voices: any[];
   rec: { armed: boolean; on: boolean } | null;
   scenePending: number; stutterOn: boolean;

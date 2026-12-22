@@ -70,7 +70,7 @@ const CMD_SPECS = [
   { cmd: 'slide', cat: 'COMPOSE', syntax: 'slide [steps] | slide off [steps]', desc: 'Glide into the notes on these steps (numbered from 0, as rows shows them)', example: 'slide 3 7 10-11', takesArgs: true },
   { cmd: 'accent', cat: 'COMPOSE', syntax: 'accent [steps] | accent off [steps]', desc: 'Accent the notes on these steps (numbered from 0, as rows shows them)', example: 'accent 0 6 12', takesArgs: true },
   { cmd: 'cutoff', cat: 'SOUND', syntax: 'cutoff [0..127 ...] | cutoff off', desc: 'Hold the filter cutoff, or sweep it through several values, over the pattern or measures', example: 'cutoff 20 110', takesArgs: true },
-  { cmd: 'sub', cat: 'COMPOSE', syntax: 'sub <from-to> [low-high] = <phrase> / <phrase> | sub <n> <a..p|add|dup|rep|del|keep>', desc: 'Make some steps change as the pattern loops: what is there now is A, each phrase a variant after it', example: 'sub 12-15 = c5 g4 / ~', takesArgs: true },
+  { cmd: 'sub', cat: 'COMPOSE', syntax: 'sub <from-to> [low-high] = <phrase> / <phrase> | sub <from-to> [low-high] life <rule> <shape> | sub <n> <a..p|add|dup|rep|del|keep|type|life>', desc: 'Make some steps change as the pattern loops: what is there now is A, each phrase a variant after it', example: 'sub 12-15 = c5 g4 / ~', takesArgs: true },
   { cmd: 'drums', cat: 'COMPOSE', syntax: 'drums [kick x... snare ....x... hat x.x.]', desc: 'Write drum rows by name (x a hit, X a hard one, . a rest); the pads not named stay. Alone: show the rows', example: 'drums kick x... snare ....x... hat x.x.', takesArgs: true },
   { cmd: 'mangle', cat: 'COMPOSE', syntax: 'mangle [name] [setting value ...] | mangle <n> <setting value ...|on|off|del>', desc: 'Add or change what plays on top of the pattern: ACID, ARP, ROLL, ECHO, HUMANIZE ...', example: 'mangle acid seed 7 density 80', takesArgs: true },
   { cmd: 'mono', cat: 'SOUND', syntax: 'mono', desc: 'One note at a time on this track, so slides glide', example: 'mono', takesArgs: false },
@@ -1296,8 +1296,30 @@ function create(host) {
   function subText(u, i) {
     const top = u.hi >= 127 || (u.lo === 0 && u.hi === 7);
     return 'SUB ' + (i + 1) + ': steps ' + u.s + '-' + (u.s + u.len - 1) + (u.lo === 0 && top ? '' : ', ' + rowsText(u)) + ' · '
-      + u.vars.map((v, k) => VAR_LETTER(k) + (v.rep > 1 ? '×' + v.rep : '') + (k === (u.sel || 0) ? '*' : '')).join(' ');
+      + (ED().subType(u) === 'LIFE' ? lifeText(u) : u.vars.map((v, k) => VAR_LETTER(k) + (v.rep > 1 ? '×' + v.rep : '') + (k === (u.sel || 0) ? '*' : '')).join(' ') + (ED().subType(u) === 'LINKS' ? ' · LINKS' : ''));
   }
+  // a LIFE SUB: life conway glider every 2
+  const LF = () => root.S88SubLife, LIFE_NUM = { seed: 'seed', fill: 'fill', every: 'every', step: 'step', most: 'most', vel: 'v' }, LIFE_ON = ['wrap', 'join', 'flat', 'fresh', 'all'];
+  function lifeText(u) {
+    const l = LF().of(u), d = LF().DEFAULTS;
+    return 'LIFE ' + root.S88Automata.nameOf(l.rule) + (root.S88Automata.nameOf(l.rule) === l.rule ? '' : ' (' + l.rule + ')') + ' · ' + (l.cells ? l.cells.length + ' cells drawn' : 'seed ' + l.seed + ', fill ' + l.fill)
+      + Object.keys(LIFE_NUM).filter(k => !/seed|fill/.test(k) && l[LIFE_NUM[k]] !== d[LIFE_NUM[k]]).map(k => ' · ' + k + ' ' + l[LIFE_NUM[k]]).join('') + LIFE_ON.filter(k => l[k] !== d[k]).map(k => ' · ' + k + (l[k] ? ' on' : ' off')).join('') + (l.end === d.end ? '' : ' · end ' + l.end.toLowerCase());
+  }
+  /** the words after life, as sub.life's arguments: a rule, a first picture, then settings */
+  function readLife(words) {
+    const a = {}, rest = [];
+    for (let i = 0; i < words.length; ++i) {
+      const k = words[i].toLowerCase(), v = (words[i + 1] || '').toLowerCase();
+      if (LIFE_NUM[k] && /^\d+$/.test(v)) { a[LIFE_NUM[k]] = Number(v); ++i; } else if (LIFE_ON.includes(k) && /^(on|off)$/.test(v)) { a[k] = v === 'on' ? 1 : 0; ++i; } else if (k === 'end' && LF().ENDS.includes(v.toUpperCase())) { a.end = v.toUpperCase(); ++i; } else rest.push(words[i]);
+    }
+    for (let i = rest.length; i >= 0; --i) {
+      const rule = rest.slice(0, i).join(' '), shape = rest.slice(i).join(' ');
+      if ((!rule || LF().ruleOf(rule)) && (!shape || LF().isShape(shape))) return Object.assign(a, rule ? { rule } : {}, shape ? { shape } : {});
+    }
+    return { error: 'No rule or shape "' + rest.join(' ') + '". Try: life conway glider, life b36/s23 random seed 7, life rule 30' };
+  }
+  /** E.setLife from those words */
+  function lifeOps(d, w, pi, k, words) { const a = readLife(words), u = d.tracks[w.ti].patterns[pi].subs[k]; return a.error ? a : ED().setLife(d, w.ti, pi, k, LF().asked(d, w.drum, u, a)); }
 
   // the shown variant's note a word names: c4, or c4@8 for the one on step 8 (a pad by its number)
   function subNote(word, u, pat, drum) {
@@ -1334,7 +1356,7 @@ function create(host) {
   function subCmd(rest, push) {
     const w = where(), E = ED();
     if (!w || !w.pat) { push('err', 'No active pattern.'); return; }
-    const usage = 'Usage: sub 12-15 = c5 g4 / ~ · sub 1 add e5 d5 · sub 1 dup · sub 1 b · sub 1 rep b 3 · sub 1 del b · sub 1 keep · sub 1 play c4 > e4 · sub 1 stop c4 > e4 · sub 1 random c4 e4 g4 · sub 1 turn c4 e4 g4';
+    const usage = 'Usage: sub 12-15 = c5 g4 / ~ · sub 1 add e5 d5 · sub 1 dup · sub 1 b · sub 1 rep b 3 · sub 1 del b · sub 1 keep · sub 1 play c4 > e4 · sub 1 stop c4 > e4 · sub 1 random c4 e4 g4 · sub 1 turn c4 e4 g4 · sub 0-15 c4-c6 life conway glider · sub 1 life rule 30 every 2 · sub 1 type notes';
     const patAt = (d, pi) => d.tracks[w.ti].patterns[pi];
     const list = pi => {
       const subs = (patAt(song(), pi) || {}).subs || [];
@@ -1343,7 +1365,7 @@ function create(host) {
       if (subs.length) push('out', '(* is the variant in the grid, the one = and the other words edit)');
     };
     if (!rest) { list(w.pi); return; }
-    const eq = rest.indexOf('='), head = (eq < 0 ? rest : rest.slice(0, eq)).trim().split(/\s+/);
+    const eq = rest.indexOf('='), all = (eq < 0 ? rest : rest.slice(0, eq)).trim().split(/\s+/), at = all.findIndex(x => /^life$/i.test(x)), head = at < 0 ? all : all.slice(0, at), life = at < 0 ? null : all.slice(at + 1);
     const span = head[0].match(/^(\d+)-(\d+)$/);
     let edit;
     if (span) {
@@ -1354,7 +1376,7 @@ function create(host) {
         lo = m ? parseKey(m[1]) : -1; hi = m ? parseKey(m[2]) : -1;
         if (lo < 0 || hi < lo || hi > (w.drum ? 7 : 127)) { push('err', 'The rows are low-high, e.g. sub 12-15 c4-c5 = ...' + (w.drum ? ' (drum pads: 0-7)' : '')); return; }
       }
-      if (b < a || head.length > 2) { push('err', usage); return; }
+      if (b < a || head.length > 2 || (life && eq >= 0)) { push('err', usage); return; }
       const texts = eq < 0 ? [] : rest.slice(eq + 1).split('/');
       if (texts.length > E.VAR_MAX - 1) { push('err', 'A SUB holds ' + E.VAR_MAX + ' variants at most.'); return; }
       edit = (d, pi, from, to, base, total) => {
@@ -1368,8 +1390,9 @@ function create(host) {
           if (v.error) return v;
           u.vars.push({ rep: 1, notes: v.notes });
         }
-        const at = ['tracks', w.ti, 'patterns', pi, 'subs'];
-        return pat.subs ? [O().insert(at, pat.subs.length, u)] : [O().set(at, [u])];
+        const at = ['tracks', w.ti, 'patterns', pi, 'subs'], made = pat.subs ? [O().insert(at, pat.subs.length, u)] : [O().set(at, [u])];
+        if (!life) return made;
+        const ops = lifeOps(O().applyAll(d, made), w, pi, (pat.subs || []).length, life); return ops.error ? ops : made.concat(ops);
       };
     } else {
       const k = /^\d+$/.test(head[0]) ? Number(head[0]) - 1 : -1, verb = (head[1] || '').toLowerCase();
@@ -1379,7 +1402,11 @@ function create(host) {
         const u = (patAt(d, pi).subs || [])[k];
         if (!u) return { error: 'No SUB ' + (k + 1) + ' here. Type sub to see them.' };
         const need = v => !u.vars[v] ? { error: 'SUB ' + (k + 1) + ' has variants A to ' + VAR_LETTER(u.vars.length - 1) + '.' } : null;
+        if (life) return head.length === 1 ? lifeOps(d, w, pi, k, life) : { error: usage };
         if (!verb) return [];
+        if (verb === 'type') { const id = (head[2] || '').toUpperCase(), ids = root.S88SubTypes.ids; return ids.includes(id) ? E.setSubType(d, w.ti, pi, k, id) : { error: 'A SUB is ' + ids.join(', ') + ', as in sub ' + (k + 1) + ' type life' }; }
+        if (verb === 'keep' && E.subType(u) === 'LIFE') return E.dissolveSub(d, w.ti, pi, k, Math.max(0, Number(head[2] || 1) - 1) * LF().of(u).every);
+        if (E.subType(u) === 'LIFE') return { error: 'SUB ' + (k + 1) + ' is LIFE: it has no variants. sub ' + (k + 1) + ' type notes gives them back.' };
         if ((verb === 'add' || verb === 'dup') && u.vars.length >= E.VAR_MAX) return { error: 'A SUB holds ' + E.VAR_MAX + ' variants at most.' };
         if (verb === 'add') {
           const v = readVariant(rest.replace(/^\S+\s+\S+\s*/, ''), u, w.s);
@@ -1402,7 +1429,7 @@ function create(host) {
         return v < 0 ? { error: usage } : need(v) || E.showVariant(d, w.ti, pi, k, v);
       };
       // (looking at one changes nothing: no copy of a shared pattern is made)
-      if (!verb) {
+      if (!verb && !life) {
         const u = (w.pat.subs || [])[k];
         push(u ? 'out' : 'err', u ? subText(u, k) : 'No SUB ' + (k + 1) + ' here.');
         if (u) ruleText(w.pat, k).forEach(t => push('out', '  ' + t));
@@ -1627,6 +1654,7 @@ function create(host) {
       push('out', 'CASCADE: cascade 4 step 2 every 3 fade 20  (each note sets off 4 more) · cascade 6 step 2 -1 every 3 2 1 on 0 8');
       push('out', 'STEPS: slide 3 7 10-11 · accent 0 6 12 · slide off · cutoff 20 110 · cutoff off  (steps from 0, as rows shows them)');
       push('out', 'SUBS: sub 12-15 = c5 g4 / ~  (those steps play as they are, then each phrase in turn) · sub 1 add e5 d5 · sub 1 b · sub 1 rep b 3 · sub 1 keep');
+      push('out', 'LIFE: sub 0-15 c4-c6 life conway glider  (cells that live by a rule: a new picture each time round) · sub 1 life rule 30 every 2 · sub 1 life seed 7 most 2 end new · sub 1 keep 3  (its third picture, as notes) · sub 1 type notes');
       push('out', 'NOTES THAT DECIDE: sub 1 play c4 > e4  (e4 plays when c4 does) · sub 1 stop c4 > e4 · sub 1 play !c4 > e4  (when it does not) · sub 1 random c4 e4 g4  (one of them) · sub 1 turn c4 e4 g4  (one after another) · sub 1 shuffle c4 e4 g4 x2 · sub 1 free e4');
       push('out', 'DRUMS: drums kick x... snare ....x... hat x.x.  (X hits harder; the pads: kick snare clap hat open tom rim bell)');
       push('out', 'MANGLES: mangle · mangle acid seed 7 density 80 · mangle 1 density 40 · mangle 1 off · mangle 1 del');
@@ -2740,7 +2768,7 @@ function create(host) {
         slide: [['3 7 11', 'Slide into the notes on these steps'], ['all', 'Every note'], ['off', 'None']],
         accent: [['0 4 8 12', 'Accent the beats'], ['0 3 6 10', 'Off the beat'], ['all', 'Every note'], ['off', 'None']],
         cutoff: [['20 110', 'Open across the pattern'], ['110 20', 'Close'], ['20 110 20', 'Open, then close'], ['64', 'Hold'], ['off', 'Remove']],
-        sub: [['12-15 = c5 g4 / ~', 'Last beat: as it is, then c5 g4, then silence'], ['1 b', 'Show variant B in the grid'], ['1 add e5 d5', 'One more variant'], ['1 dup', 'Copy the one shown'], ['1 rep b 3', 'B three times before the next'], ['1 del b', 'Delete B'], ['1 keep', 'Back to plain notes']],
+        sub: [['12-15 = c5 g4 / ~', 'Last beat: as it is, then c5 g4, then silence'], ['1 b', 'Show variant B in the grid'], ['1 add e5 d5', 'One more variant'], ['1 dup', 'Copy the one shown'], ['1 rep b 3', 'B three times before the next'], ['1 del b', 'Delete B'], ['1 keep', 'Back to plain notes'], ['0-15 c4-c6 life conway glider', 'Cells that live by a rule'], ['1 life seed 7', 'LIFE, from another seed'], ['1 type notes', 'Its type: notes, links or life']],
       }[rawCmd];
       baseHelp.live = !pat ? 'No pattern' : rawCmd === 'sub' ? ((pat.subs || []).map(subText).join(' | ') || 'No SUBs yet · ' + pat.len + ' steps')
         : rawCmd === 'cutoff' ? ((pat.lanes || []).some(l => l.dst === 'CUTOFF') ? 'Has a cutoff lane' : 'No cutoff lane yet') + ' · ' + pat.len + ' steps'

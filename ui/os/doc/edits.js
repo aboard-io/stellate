@@ -5,6 +5,7 @@
 (function (root) {
 'use strict';
 const O = root.S88Ops || require('./ops.js');
+const TYPES = root.S88SubTypes || require('./sub-types.js'), LIFE = root.S88SubLife || require('./sub-life.js');
 const NM = () => root.S88Names || require('./names.js'); // (what a new scene is called)
 const E = /** @type {S88EditsApi} */ ({});
 const M = () => root.S88;
@@ -407,6 +408,7 @@ const toVar = (u, n) => Object.assign({}, n, { s: n.s - u.s, n: n.n - u.lo });
 const fromVar = (u, n) => M().note(Object.assign({}, n, { s: n.s + u.s, n: n.n + u.lo }));
 // the variant playing on a pass of the pattern (the engine's Sub::variantAt)
 E.variantPosition = (u, pass) => {
+  if (TYPES.of(u).own) return { index:u.sel || 0, repeat:1, count:1 };
   const total = u.vars.reduce((a,v) => a + (v.rep || 1), 0);
   let offset = total ? ((pass % total) + total) % total : 0;
   for (let i=0;i<u.vars.length;i++) {
@@ -459,6 +461,43 @@ E.expandCycle = (q, k, rect) => {
     notes.map(n => toVar(rect, { ...n, s: n.s + u.s, n: n.n + u.lo })).concat(extra.map(n => toVar(rect,n))) : [] }));
   return { ...E.subRect(rect), vars, sel: 0 };
 };
+// ---- its type (sub-types.js): the notes in the box carry over, and what the old type kept waits for the way back
+const drumOf = (/** @type {Song} */ s, /** @type {number} */ t) => s.tracks[t].mode === 3;
+E.subType = u => TYPES.of(u).id;
+/** what a type's enter and leave work with (sub-types.js) @param {Song} s @param {number} t @param {number} p @param {number} k */
+function typeWork(s, t, p, k) {
+  const q = s.tracks[t].patterns[p], u = /** @type {Sub[]} */ (q.subs)[k], at = SP(t, p).concat(k), v = u.sel || 0, notes = shownOf(q, k);
+  return { s, t, p, k, q, u, at, notes, drum: drumOf(s, t), set: (/** @type {string} */ f, /** @type {any} */ value) => [O.set(at.concat(f), value)],
+    // the shown notes into the SUB, and out again
+    putAway: () => notes.length ? [O.set(NP(t, p), q.notes.filter(n => !notes.includes(n))), O.set(at.concat('vars', v, 'notes'), u.vars[v].notes.concat(notes.map(n => toVar(u, n))))] : [],
+    takeOut: () => u.vars[v].notes.length ? [O.set(NP(t, p), q.notes.concat(u.vars[v].notes.map(n => fromVar(u, n)))), O.set(at.concat('vars', v, 'notes'), [])] : [],
+    // no lines and groups, in any variant
+    plain: () => {
+      const strip = (/** @type {{ notes: Note[] }} */ w, /** @type {Path} */ path, /** @type {Note[]} */ of) => { const l = of.filter(n => n.id || n.lines || n.group); return l.length ? [O.set(path, changed(/** @type {Pattern} */ (w), new Map(l.map(n => [n, unruled(n)]))))] : []; };
+      return strip(q, NP(t, p), notes).concat(...u.vars.map((w, i) => strip(w, at.concat('vars', i, 'notes'), w.notes).concat(w.groups ? [O.set(at.concat('vars', i, 'groups'), undefined)] : [])));
+    } };
+}
+E.setSubType = (s, t, p, k, id) => {
+  const u = (s.tracks[t].patterns[p].subs || [])[k], to = TYPES.get(id); if (!u || !to || TYPES.of(u).id === id) return [];
+  const from = TYPES.of(u), out = from.leave ? from.leave(typeWork(s, t, p, k)) : [], d = out.length ? O.applyAll(s, out) : s;
+  return out.concat(to.enter ? to.enter(typeWork(d, t, p, k)) : [], [O.set(SP(t, p).concat(k, 'type'), id === 'NOTES' ? undefined : id)]);
+};
+/** @param {Note} n */
+const unruled = n => ({ id: undefined, lines: undefined, group: undefined, place: undefined, ...(n.p === 0 && (n.lines || []).some(x => x.then !== 'STOP') ? { p: 100 } : {}) });
+// a LIFE SUB's rule, cells and settings (sub-life.js); a SUB of another type becomes one
+E.setLife = (s, t, p, k, by) => {
+  const ops = E.setSubType(s, t, p, k, 'LIFE'), d = ops.length ? O.applyAll(s, ops) : s, u = (d.tracks[t].patterns[p].subs || [])[k]; if (!u) return [];
+  const life = LIFE.change(u.life, by); if (!life) return [];
+  return O.equal(life, u.life) ? ops : ops.concat([O.set(SP(t, p).concat(k, 'life'), life)]);
+};
+// how often a track's pattern has played through before section sec: a LIFE SUB goes on from there (the engine's secPlays)
+E.playsBefore = (s, t, sec) => {
+  const tr = s.tracks[t], pat = (/** @type {number} */ i) => { const sc = s.scenes.find(x => x.id === s.sections[i].scene); return sc ? sc.pats[t] ?? -1 : -1; }, p = s.sections[sec] ? pat(sec) : -1; let n = 0;
+  if (p < 0 || !tr.patterns[p] || tr.clock === 'FREE') return 0;
+  const div = M()._internal.DIV_STEPS[tr.div ?? 1];
+  for (let i = 0; i < sec; ++i) if (pat(i) === p) n += Math.ceil((s.sections[i].bars || 1) * (s.sections[i].repeat || 1) * 16 / div / tr.patterns[p].len - 1e-9);
+  return n;
+};
 // a new SUB: variant A is the notes already inside the rectangle
 E.addSub = (s, t, p, r) => {
   const q = s.tracks[t].patterns[p];
@@ -468,20 +507,20 @@ E.addSub = (s, t, p, r) => {
 };
 // show variant v in the grid: the shown one's notes go into the SUB, v's come out into the pattern
 E.showVariant = (s, t, p, k, v) => {
-  const q = s.tracks[t].patterns[p], u = q.subs && q.subs[k]; if (!u || !u.vars[v] || v === (u.sel || 0)) return [];
+  const q = s.tracks[t].patterns[p], u = q.subs && q.subs[k]; if (!u || TYPES.of(u).own || !u.vars[v] || v === (u.sel || 0)) return [];
   const shown = q.notes.filter(n => E.subInside(u, n)), rest = q.notes.filter(n => !E.subInside(u, n));
   return [O.set(NP(t, p), rest.concat(u.vars[v].notes.map(n => fromVar(u, n)))), O.set(SP(t, p).concat(k, 'vars', u.sel || 0, 'notes'), shown.map(n => toVar(u, n))), O.set(SP(t, p).concat(k, 'vars', v, 'notes'), []), O.set(SP(t, p).concat(k, 'sel'), v)];
 };
 // a variant after the shown one, empty (or a copy of the shown one), shown
 E.addVariant = (s, t, p, k, dup) => {
-  const q = s.tracks[t].patterns[p], u = q.subs && q.subs[k]; if (!u || u.vars.length >= E.VAR_MAX) return [];
+  const q = s.tracks[t].patterns[p], u = q.subs && q.subs[k]; if (!u || TYPES.of(u).own || u.vars.length >= E.VAR_MAX) return [];
   const at = (u.sel || 0) + 1, v = dup ? { ...(u.vars[u.sel || 0].groups ? { groups: clone(u.vars[u.sel || 0].groups) } : {}), rep: u.vars[u.sel || 0].rep || 1, notes: q.notes.filter(n => E.subInside(u, n)).map(n => toVar(u, n)) } : { rep: 1, notes: [] };
   /** @type {Op[]} */ const ops = [O.insert(SP(t, p).concat(k, 'vars'), at, v)];
   return ops.concat(E.showVariant(O.applyAll(s, ops), t, p, k, at));
 };
 // a variant gone (the shown one: its neighbour shown first); the last one stays
 E.removeVariant = (s, t, p, k, v) => {
-  const q = s.tracks[t].patterns[p], u = q.subs && q.subs[k]; if (!u || !u.vars[v] || u.vars.length <= 1) return [];
+  const q = s.tracks[t].patterns[p], u = q.subs && q.subs[k]; if (!u || TYPES.of(u).own || !u.vars[v] || u.vars.length <= 1) return [];
   let ops = v === (u.sel || 0) ? E.showVariant(s, t, p, k, v > 0 ? v - 1 : v + 1) : [];
   const d = O.applyAll(s, ops), sel = (d.tracks[t].patterns[p].subs || [])[k].sel || 0;
   ops = ops.concat([O.remove(SP(t, p).concat(k, 'vars'), v)]);
@@ -489,7 +528,7 @@ E.removeVariant = (s, t, p, k, v) => {
 };
 // a variant moved to another place in the chain (the shown one stays shown)
 E.moveVariant = (s, t, p, k, from, to) => {
-  const u = (s.tracks[t].patterns[p].subs || [])[k]; if (!u || from === to || from < 0 || to < 0 || from >= u.vars.length || to >= u.vars.length) return [];
+  const u = (s.tracks[t].patterns[p].subs || [])[k]; if (!u || TYPES.of(u).own || from === to || from < 0 || to < 0 || from >= u.vars.length || to >= u.vars.length) return [];
   const sel = u.sel || 0, map = (/** @type {number} */ i) => i === from ? to : from < to && i > from && i <= to ? i - 1 : from > to && i >= to && i < from ? i + 1 : i;
   return [O.move(SP(t, p).concat(k, 'vars'), from, 1, to)].concat(map(sel) !== sel ? [O.set(SP(t, p).concat(k, 'sel'), map(sel))] : []);
 };
@@ -508,6 +547,7 @@ E.subGroups = (q, k) => {
 const changed = (q, by) => q.notes.map(n => { const o = by.get(n); if (!o) return n; const x = /** @type {any} */ ({ ...n, ...o }); for (const f of Object.keys(o)) if (x[f] === undefined) delete x[f]; return x; });
 // a line from one note to another, or (null) none: one between two notes takes the place of the last
 E.setLine = (s, t, p, k, from, to, line) => {
+  if (line) { const ops = E.setSubType(s, t, p, k, 'LINKS'); if (ops.length) { const then = E.setLine(O.applyAll(s, ops), t, p, k, from, to, line); return then.length ? ops.concat(then) : []; } }
   const q = s.tracks[t].patterns[p], a = noteAt(q, k, from), b = noteAt(q, k, to); if (!a || !b) return [];
   const id = a.id || Math.max(0, ...shownOf(q, k).map(n => n.id || 0)) + 1, rest = (b.lines || []).filter(x => x.from !== id);
   if (id > 1024 || (line && rest.length >= 48) || (!line && rest.length === (b.lines || []).length)) return [];
@@ -521,6 +561,7 @@ E.clearLines = (s, t, p, k, to) => { const q = s.tracks[t].patterns[p], b = note
 E.freeGroup = (q, k) => { const used = E.subGroups(q, k).map(x => x.g); for (let g = 1; g <= 8; ++g) if (!used.includes(g)) return g; return 0; };
 // group g's way of picking, how many it picks and (notes) its members, in their order
 E.setGroup = (s, t, p, k, g, o) => {
+  const type = E.setSubType(s, t, p, k, 'LINKS'); if (type.length && g >= 1 && g <= 8) return type.concat(E.setGroup(O.applyAll(s, type), t, p, k, g, o));
   const q = s.tracks[t].patterns[p], u = (q.subs || [])[k]; if (!u || !(g >= 1 && g <= 8)) return [];
   const v = u.sel || 0, had = u.vars[v].groups || [], now = had[g - 1] || { how: 'RANDOM', n: 1 }, /** @type {Op[]} */ ops = [];
   const next = { how: o.how || now.how || 'RANDOM', n: Math.max(1, Math.min(64, Math.round(o.n || now.n || 1))) };
@@ -534,9 +575,12 @@ E.setGroup = (s, t, p, k, g, o) => {
   return ops;
 };
 E.ungroup = (s, t, p, k, g) => { const q = s.tracks[t].patterns[p], l = shownOf(q, k).filter(n => n.group === g); return l.length ? [O.set(NP(t, p), changed(q, new Map(l.map(n => [n, { group: undefined, place: undefined }]))))] : []; };
-E.subTell = (u, notes) => notes.some(n => E.subInside(u, n) && ((n.group || 0) > 0 || (n.lines || []).length > 0));
+E.subTell = (u, notes) => TYPES.of(u).id === 'LINKS' && notes.some(n => E.subInside(u, n) && ((n.group || 0) > 0 || (n.lines || []).length > 0));
 // the SUB back into plain notes: the shown variant stays, the others go, and its lines and groups with them
-E.dissolveSub = (s, t, p, k) => { const q = s.tracks[t].patterns[p]; if (!q.subs || !q.subs[k]) return []; const l = shownOf(q, k).filter(n => n.id || n.lines || n.group), plain = l.length ? [O.set(NP(t, p), changed(q, new Map(l.map(n => [n, { id: undefined, lines: undefined, group: undefined, place: undefined }]))))] : [];
+// (a SUB that makes its own: the notes it plays when the pattern has played `plays` times)
+E.dissolveSub = (s, t, p, k, plays = 0) => { const q = s.tracks[t].patterns[p]; if (!q.subs || !q.subs[k]) return []; const y = TYPES.of(q.subs[k]);
+  if (y.own) return [O.set(NP(t, p), q.notes.concat(y.notes(s, drumOf(s, t), q.subs[k], plays).map((/** @type {Note} */ n) => M().note(n)))), q.subs.length === 1 ? O.set(SP(t, p), undefined) : O.remove(SP(t, p), k)];
+  const l = shownOf(q, k).filter(n => n.id || n.lines || n.group), plain = l.length ? [O.set(NP(t, p), changed(q, new Map(l.map(n => [n, { id: undefined, lines: undefined, group: undefined, place: undefined }]))))] : [];
   return plain.concat(q.subs.length === 1 ? [O.set(SP(t, p), undefined)] : [O.remove(SP(t, p), k)]); };
 // ---- a SUB's box resized or moved. The pattern's notes never move and never go: the box only decides which of them
 // are the shown variant. So a box grown takes in the notes it now covers, one shrunk lets go of the ones it no longer
@@ -553,7 +597,7 @@ const placeOk = (q, k, r, top) => r.len >= 1 && r.lo <= r.hi && r.lo >= 0 && r.h
 // the other variants' notes for box r, each where it plays now: [{v, notes, dropped}]
 /** @param {Sub} u @param {SubRect} r */
 const rebase = (u, r) => u.vars.map((x, v) => {
-  if (v === (u.sel || 0)) return null;
+  if (v === (u.sel || 0) && !TYPES.of(u).own) return null; // (one that makes its own notes keeps them all)
   const notes = x.notes.map(n => Object.assign({}, n, { s: n.s + u.s - r.s, n: n.n + u.lo - r.lo })).filter(n => n.s >= 0 && n.s < r.len && n.n >= 0 && n.n <= r.hi - r.lo);
   return { v, notes, dropped: x.notes.length - notes.length };
 }).filter(x => x !== null);
@@ -563,6 +607,7 @@ E.resizeSub = (s, t, p, k, r, top = 127) => {
   const q = s.tracks[t].patterns[p], u = (q.subs || [])[k]; if (!u || E.sameRect(u, r) || !placeOk(q, k, r, top)) return [];
   const at = SP(t, p).concat(k), ops = RECT.filter(f => u[f] !== r[f]).map(f => O.set(at.concat(f), r[f]));
   const corner = u.s !== r.s || u.lo !== r.lo;
+  if (u.life && u.life.cells) ops.push(O.set(at.concat('life'), LIFE.rebase(s, drumOf(s, t), u, r)));
   rebase(u, r).forEach(x => { if (corner || x.dropped) ops.push(O.set(at.concat('vars', x.v, 'notes'), x.notes)); });
   return ops;
 };

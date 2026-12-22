@@ -97,6 +97,15 @@ Bidirectional ABC 2.2 music notation engine and SMuFL-proportioned vector engrav
 - `engrave(input, opts)`: produces standalone SVG, structured canvas draw ops, clickable note hit-boxes, and `stepToX(step)` playhead coordinates.
 - `renderAbc2Svg(abc, opts)`: pluggable adapter delegating to `window.abc2svg` when loaded, falling back to `engrave()`.
 
+## Public API: `S88Automata`
+
+Cellular automata as music, for LifeLab and LIFE SUBs; the engine has the same in `src/stellate88/Life.cpp`.
+
+- `begin({rule, rows, cols, wrap, seed, fill, cells, end})`: a run; `frame(g)` its picture g, `length()` how many before it starts again.
+- `notes(frame, rows, cols, {most, join, v, flat, fresh})`: a picture's notes.
+- `RULES`, `FAMILIES`, `shape(name, rows, cols, rule)`, `shapesFor(rule)`: what there is to choose from.
+- `parse(text)`, `typed(text)`, `nameOf(rule)`: a rule's text, what a person types, what it is called.
+
 ## Files
 
 - `theory.js`
@@ -107,5 +116,6 @@ Bidirectional ABC 2.2 music notation engine and SMuFL-proportioned vector engrav
 - `drums.js`
 - `rhythm.js`
 - `abc.js`
+- `automata.js`
 
 Uses: engine.
