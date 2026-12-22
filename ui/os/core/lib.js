@@ -108,7 +108,7 @@ L.user = {}; // kind -> [{name, json}]
 /** @type {Record<string, Promise<unknown>>} */
 const presetWait = {}; // kind -> a promise: the presets and the ones saved here are in
 // a preset of a loaded kind by name (ui/library.js)
-L.presetNamed = (kind, name) => window.S88Library.named(L.presets[kind] || [], name);
+L.presetNamed = (/** @type {string} */ kind, /** @type {string} */ name) => window.S88Library.named(L.presets[kind] || [], name);
 // (the built-in ones stand in for a file that is missing, and are not there otherwise)
 L.loadPresets = kind => {
   if (!L.presets[kind]) { L.presets[kind] = L.KINDS[kind] ? [] : (L.builtin[kind] || []).slice(); // (no file: the built-in ones at once)

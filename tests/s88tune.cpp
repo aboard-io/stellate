@@ -165,7 +165,7 @@ int main(int argc, char** argv) {
         }
     }
     check(vibs >= 20, "the factory vibratos were looked at (" + std::to_string(vibs) + ")");
-    for (const char* nm : { "TENOR SAX", "ALTO SAX", "FM SAX", "SOLO VIOLIN", "CELLO", "OUD", "FLUTE", "SAW LEAD", "LEAD GUITAR", "TRUMPET", "OBOE", "SQUARE LEAD" }) {
+    for (const char* nm : { "Tenor sax, sampled", "Alto sax, sampled", "Violin, sampled", "Cello, sampled", "Oud, sampled", "Flute, sampled", "Saw lead", "Gliding lead guitar", "Trumpet, sampled", "Oboe, sampled", "Square lead" }) {
         for (const auto& item : list.items()) {
             if (!presetIs(item, nm)) continue;
             const auto o = play(item["patch"], 0, { { 0, 60, true, 0 }, { 2.0, 60, false, 0 } }, 2.1);
@@ -283,7 +283,7 @@ int main(int argc, char** argv) {
         // The singer's pitch by its own periods (ENGINE-REVIEW 5, step 1): the ground truth, read through the period tap,
         // with CHOIR 1's filter, its sweep and its vibrato on. Nothing folded: an octave anywhere fails.
         Json base;
-        for (const auto& item : list.items()) if (presetIs(item, "CHOIR 1")) base = item["patch"];
+        for (const auto& item : list.items()) if (presetIs(item, "Alto, sung")) base = item["patch"];
         double sum[5] = {}, cnt[5] = {};
         int wild = 0, trackerOff = 0, trackerFrames = 0, seedN = 0;
         std::string wildAt;
