@@ -34,5 +34,5 @@ constexpr Table FREE_RAD[4] = { // accordion, harmonica, reedorgan, melodica
 };
 constexpr Table ORGAN_RAD[2] = { // stopped flute, principal
     { 6, 1.051f, { { 1, 171.f, 13.49f, 0.7f }, { 2, 3508.f, 20.62f, 0.7f }, { 0, 219.5f, 6.f, 0.631f }, { 0, 716.7f, 6.75f, 0.723f }, { 0, 4906.f, -2.2f, 1.99f }, { 0, 3551.f, -9.51f, 1.69f } } },
-    { 0, 1.f, {  } },
+    { 6, 0.6814f, { { 1, 89.12f, -7.f, 0.7f }, { 2, 10740.f, -17.43f, 0.7f }, { 0, 65.49f, -5.f, 0.632f }, { 0, 392.8f, 1.35f, 2.02f }, { 0, 1414.f, 3.21f, 2.12f }, { 0, 4726.f, 9.98f, 0.628f } } },
 };

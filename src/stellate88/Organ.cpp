@@ -26,7 +26,7 @@ const RankDef RANK[RANKS] = {
     { 31, false, 1, .005, 0, { 3328, 127 }, { 3936, 15 } }, // mixture
 };
 // what STOPS draws, in five steps: a flute, flutes, principal 8 and 4, the chorus, everything
-const float DRAWN[5][RANKS] = { { 0, 0, 1, 0, 0, 0 }, { .5f, .35f, .8f, .25f, 0, 0 }, { .4f, .9f, .4f, .7f, .2f, 0 }, { .5f, .9f, .4f, .8f, .6f, .35f }, { .9f, 1, .6f, .95f, .8f, .6f } };
+const float DRAWN[5][RANKS] = { { 0, 0, 1, 0, 0, 0 }, { .5f, .35f, .8f, .25f, 0, 0 }, { .55f, 1.2f, .5f, .9f, .28f, 0 }, { .6f, 1.1f, .45f, .9f, .6f, .35f }, { .9f, 1, .6f, .95f, .8f, .6f } };
 
 struct Pipes {
     struct Rank { AirJet a; Biquad eddy, eddy2; float vol, g, gT, foot, env, grow, chiff, chiffK, off, nj, nd, mixE, hp, lean; double jd; bool on; } r[RANKS];

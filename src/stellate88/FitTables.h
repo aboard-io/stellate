@@ -102,20 +102,20 @@ constexpr Line FREE_KICK[4] = { { 0.1f, 0.1f }, { 0.1f, 0.1f }, { 0.1f, 0.1f }, 
 constexpr Line FREE_EVEN[4] = { { -8.2f, -6.2f }, { -5.4f, -5.4f }, { -6.5f, -3.5f }, { -7.575f, -6.675f } };
 
 // ORGAN (Organ.cpp): flute, principal
-constexpr Line ORGAN_JG[2] = { { 1.822f, 0.8f }, { 3.f, 3.f } };
-constexpr Line ORGAN_TJ[2] = { { 0.1494f, 0.1494f }, { 0.1f, 0.1f } };
-constexpr Line ORGAN_OFF[2] = { { 0.04909f, 0.04909f }, { 0.5f, 0.5f } };
-constexpr Line ORGAN_KD[2] = { { 0.2062f, 0.2062f }, { 0.6f, 0.6f } };
-constexpr Line ORGAN_KV[2] = { { 0.2088f, 0.2088f }, { 0.3f, 0.3f } };
-constexpr Line ORGAN_FJ[2] = { { 2.326f, 2.571f }, { 2.f, 2.f } };
-constexpr Line ORGAN_FC[2] = { { 1.153f, 0.4727f }, { 1.f, 1.f } };
+constexpr Line ORGAN_JG[2] = { { 1.822f, 0.8f }, { 1.288f, 1.678f } };
+constexpr Line ORGAN_TJ[2] = { { 0.1494f, 0.1494f }, { 0.05626f, 0.05626f } };
+constexpr Line ORGAN_OFF[2] = { { 0.04909f, 0.04909f }, { 0.6661f, 0.6661f } };
+constexpr Line ORGAN_KD[2] = { { 0.2062f, 0.2062f }, { 0.7222f, 0.7222f } };
+constexpr Line ORGAN_KV[2] = { { 0.2088f, 0.2088f }, { 0.06276f, 0.06276f } };
+constexpr Line ORGAN_FJ[2] = { { 2.326f, 2.571f }, { 0.9638f, 0.8874f } };
+constexpr Line ORGAN_FC[2] = { { 1.153f, 0.4727f }, { 1.222f, 0.3131f } };
 constexpr Line ORGAN_MIXE[2] = { { 0.f, 0.f }, { 0.4f, 0.4f } };
-constexpr Line ORGAN_NJ[2] = { { 0.04356f, 0.04356f }, { 0.02f, 0.02f } };
+constexpr Line ORGAN_NJ[2] = { { 0.04356f, 0.04356f }, { 0.06873f, 0.06873f } };
 constexpr Line ORGAN_CHIFF[2] = { { 0.5f, 0.5f }, { 0.5f, 0.5f } };
-constexpr Line ORGAN_EVEN[2] = { { 3.4f, 3.4f }, { 0.f, 0.f } };
+constexpr Line ORGAN_EVEN[2] = { { 3.4f, 3.4f }, { -1.5f, -1.5f } };
 constexpr float ORGAN_TUNE[2][48] = {
     { -33.8f, -36.f, -33.1f, -35.1f, -38.f, -35.4f, -38.3f, -35.5f, -37.6f, -34.8f, -36.8f, -38.8f, -35.8f, -37.5f, -34.5f, -36.3f, -33.2f, -34.3f, -30.4f, -31.3f, -32.2f, -28.1f, -28.8f, -24.7f, -25.4f, -20.8f, -21.4f, -21.8f, -17.2f, -17.4f, -12.7f, -12.9f, -7.8f, -8.1f, -7.9f, -3.2f, -3.f, 1.5f, 1.4f, 5.6f, 3.6f, -17.7f, -35.6f, -63.f, -87.9f, -87.9f, -87.9f, -87.9f },
-    { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f },
+    { -42.3f, -42.5f, -39.8f, -41.6f, -43.4f, -41.1f, -43.7f, -41.9f, -44.4f, -42.6f, -45.3f, -48.f, -46.2f, -49.f, -47.4f, -50.2f, -48.7f, -51.7f, -50.2f, -53.f, -55.f, -52.5f, -54.5f, -51.8f, -53.6f, -50.9f, -52.6f, -54.1f, -51.2f, -52.6f, -49.4f, -50.6f, -50.3f, -57.7f, -65.7f, -70.3f, -80.6f, -87.8f, -101.3f, -112.4f, -130.8f, -152.7f, -173.2f, -193.6f, -195.8f, -195.8f, -195.8f, -195.8f },
 };
 
 } // namespace fitted

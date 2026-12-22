@@ -46,7 +46,7 @@ INST |= {
 org = lambda i: {n + i: v for n, v in {'jg': (.8, 6, 1), 'tj': (.03, .2, 0), 'off': (0, 1, 0), 'kd': (.2, 1.5, 0), 'kv': (0, 1.5, 0), 'fj': (.8, 4, 1), 'fc': (.3, 3, 1), 'nj': (0, .1, 0)}.items()}
 INST |= {'organ8': dict(table='ORGAN', rad='ORGAN_RAD', row=0, radrow=0, low=36, hi=108, params=org('0')), 'organ4': dict(table='ORGAN', rad='ORGAN_RAD', row=0, radrow=0, low=36, hi=108, params=org('0'))}
 # (the principals: the chorus of them alone, against a church organ's open diapasons)
-INST |= {'principal': dict(table='ORGAN', rad='ORGAN_RAD', row=1, radrow=1, low=36, hi=108, params=org('1'), ref='churchloud', const={'only': 10})}
+INST |= {'principal': dict(table='ORGAN', rad='ORGAN_RAD', row=1, radrow=1, low=36, hi=108, params=org('1'), ref='churchloud', const={'only': 10}, tuned={'only': 1})}
 KNOTS = np.log2(np.geomspace(60, 14000, 13))
 
 
@@ -355,7 +355,7 @@ def tune(insts, play, patches, passes=1, level=-27.):
             c = INST[inst]; step = 2 if c['table'] == 'ORGAN' else 1; first = 24 if step == 2 else c['low']
             p = FITTED / (c['table'] + '.json'); t = json.load(open(p)); K = t.get('keys', {}).get('TUNE', {}).get('keys', [[]] * 9)[c['row']]
             ks = [first + step * i for i in range(max(1, len(K)))] if K else list(range(c['low'], c['hi'], 4)); ks = [k for k in ks if k <= min(c['hi'] + 6, 112)]
-            jobs = [{'patch': P[ws.PRESETS[inst]], 'notes': [[.05, k, v, 1.0]], 'secs': 1.03, 'set': {}} for k in ks for v in (60, 80, 110)]
+            jobs = [{'patch': P[ws.PRESETS[inst]], 'notes': [[.05, k, v, 1.0]], 'secs': 1.03, 'set': c.get('tuned', {})} for k in ks for v in (60, 80, 110)]
             m = [q for g in pool.map(chunk, [(jobs[i:i + 8], play) for i in range(0, len(jobs), 8)]) for q in g]
             c3 = [[q['cents'] for q in m[3 * i:3 * i + 3] if q and q['clear'] > .85 and abs(q['cents']) < 90] for i in range(len(ks))]
             good = [i for i in range(len(ks)) if c3[i]]; ce = np.array([np.median(c3[i]) for i in good])
