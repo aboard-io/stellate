@@ -676,8 +676,8 @@ def main():
             else:
                 tr_recs.append(r)
     # Sort train by utterance length buckets slightly via noisy length sort inside each epoch
-    if len(train_recs) < args.batch:
-        raise SystemExit(f'Too few sentences: {len(train_recs)} left to train on, a batch is {args.batch}')
+    if len(tr_recs) < args.batch:
+        raise SystemExit(f'Too few sentences: {len(tr_recs)} left to train on, a batch is {args.batch}')
     print(f'Split: train={len(tr_recs)}, val={len(va_recs)}, spk_f0={[round(float(x),1) for x in spk_f0]}', flush=True)
 
     device = torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
