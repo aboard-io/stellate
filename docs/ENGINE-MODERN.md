@@ -109,6 +109,16 @@ Known gaps:
 
 ## The plan, ranked
 
+Nothing old has to be kept (`docs/ux/STREAMS.md`, 22 December 2026). So the first work after the merge with the modeller is to take the old paths out, not to add to them:
+
+- Rev B and C, and the switch between revisions. Every song is on the clean oscillators.
+- `machine.expanded`, its memory rules and its card. A song without limits is free.
+- The host parameters in two parts. One block for each track, all alike, then the song's.
+- The `PERIOD` alias. `LADDER` and `8-BIT` stay as effects.
+- The shipped songs converted once, with the glue and tape they rely on written into them, so that new songs can start with neither.
+
+After that:
+
 | | What | Why | Cost | Risk | Old songs change |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Oversample FM with feedback, and phase distortion, 2 or 4 times in rev D | The worst aliasing left: +5.8 dB for FM feedback at full, −30 dB for the resonant PD shapes | Medium. Up to twice the CPU for those operators | Feedback sounds different when it is oversampled, so presets need levelling and hearing | No, rev D only |
