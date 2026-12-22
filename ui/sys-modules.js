@@ -169,6 +169,14 @@ function buildCatalog(sources) {
     });
   }
 
+  // (Loss has no script of its own: it records the other loops)
+  byCat.studios.push({
+    uid: 'studio:loss', cat: 'studios', kind: 'studio', icon: 'studioLoss', id: 'loss',
+    name: 'Loss', title: 'LOSS', badge: 'LOOP',
+    sub: 'Four loops', about: 'Record a song into four loops and listen as each copy changes.',
+    path: '', splCat: 'studios', tone: 'blue',
+  });
+
   // 2. Songs & Repertoire
   for (const sg of (idx.songs || [])) {
     byCat.songs.push({
