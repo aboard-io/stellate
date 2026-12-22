@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5137,
+ "count": 5158,
  "strings": [
   {
    "id": "001698d357",
@@ -687,6 +687,14 @@
    "at": [
     "panels/ripple:5 steps(label)"
    ]
+  },
+  {
+   "id": "04dcbedcdf",
+   "text": "Two tracks chase each other up and down in D minor, a bar apart. No drums, and one word",
+   "at": [
+    "stellate-85/staircase:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "04e20a8936",
@@ -1445,6 +1453,14 @@
    "at": [
     "libraries/theory:119 fail"
    ]
+  },
+  {
+   "id": "0ac22e0a51",
+   "text": "A count down, a square-wave tune over octave bass, and noise for drums. All ten voices at the end",
+   "at": [
+    "stellate-85/launch-window:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0acb4bb1ac",
@@ -2242,6 +2258,13 @@
    "text": "Native ",
    "at": [
     "libraries/step-compose:351 map:label"
+   ]
+  },
+  {
+   "id": "0f335249a7",
+   "text": "d5 a5 f5 d5 | f5 d5 bb4 f5 | bb5 g5 d5 bb4 | e5 c#5 a4 e5",
+   "at": [
+    "stellate-85/three-tracks:15 notes85(text)"
    ]
   },
   {
@@ -3172,6 +3195,7 @@
    "id": "15ccb289ff",
    "text": "Staircase",
    "at": [
+    "stellate-85/staircase:1 @title",
     "wipes/364-staircase:1 @title"
    ],
    "max": 40
@@ -3596,6 +3620,13 @@
    "text": "Set SCALE to MAJOR.",
    "at": [
     "tutorials/minuet:24 watch(text)"
+   ]
+  },
+  {
+   "id": "1889cf9327",
+   "text": "~ f4,a4 | ~ d4,f4 | ~ bb3,d4 | ~ c#4,e4",
+   "at": [
+    "stellate-85/three-tracks:16 notes85(text)"
    ]
   },
   {
@@ -4445,6 +4476,13 @@
    "text": "Every other kick",
    "at": [
     "lessons/bounce:44 step(title)"
+   ]
+  },
+  {
+   "id": "1e145617ee",
+   "text": "~@14 a5 g5 | ~@14 bb5 g5",
+   "at": [
+    "stellate-85/paper-robot:13 notes85(text)"
    ]
   },
   {
@@ -11211,6 +11249,14 @@
    ]
   },
   {
+   "id": "4b19b67a52",
+   "text": "Paper Robot",
+   "at": [
+    "stellate-85/paper-robot:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4b19c6fe82",
    "text": "Sweeping filter",
    "at": [
@@ -12342,6 +12388,13 @@
    "text": "A vowel on breath.",
    "at": [
     "presets/kinds:272 map:about"
+   ]
+  },
+  {
+   "id": "52ca328b5e",
+   "text": "d4,f4@4 f4,a4@4 | e4,g4@3 c4,e4 c4,e4@2 ~@2 | d4,f4@2 d4,f4@2 bb3,d4@2 d4,f4@2 | e4,g4@6 ~@2",
+   "at": [
+    "stellate-85/paper-robot:20 notes85(text)"
    ]
   },
   {
@@ -13709,6 +13762,13 @@
    ]
   },
   {
+   "id": "5cbf740745",
+   "text": "k...h... k...h... k...h... s.s.s.ss",
+   "at": [
+    "stellate-85/launch-window:13 hits85(text)"
+   ]
+  },
+  {
    "id": "5cca3041ec",
    "text": "BAND CUES",
    "at": [
@@ -14123,6 +14183,14 @@
    "at": [
     "libraries/effects:14 fail"
    ]
+  },
+  {
+   "id": "5f8e5ff881",
+   "text": "Slow bells, a flute with a late vibrato, and a whisper reading the weather",
+   "at": [
+    "stellate-85/night-radio:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5f9180b83c",
@@ -14857,6 +14925,13 @@
    "text": "Ride the cutoff",
    "at": [
     "studios/acid-line:75 step(goal)"
+   ]
+  },
+  {
+   "id": "643f64ad7e",
+   "text": "f2,a3,c4,e4 bb2,d4,f4 | f2,a3,c4,f4@2",
+   "at": [
+    "stellate-85/paper-robot:22 notes85(text)"
    ]
   },
   {
@@ -18123,6 +18198,14 @@
    ]
   },
   {
+   "id": "79e635156c",
+   "text": "A song for the singing voice, in two parts at the end, with reed answers and soft FM keys",
+   "at": [
+    "stellate-85/paper-robot:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7a1aa90ddc",
    "text": "TECHNO",
    "at": [
@@ -21054,6 +21137,13 @@
    ]
   },
   {
+   "id": "8f29ba1362",
+   "text": "c4@2 a3 c4 f4@2 e4@2 | d4@2 c4 a3 a3@2 ~@2 | bb3 c4 d4@2 f4 d4 bb3@2 | c4@3 bb3 g3@2 ~@2",
+   "at": [
+    "stellate-85/paper-robot:14 notes85(text)"
+   ]
+  },
+  {
    "id": "8f34ff3a53",
    "text": "Hear your ",
    "at": [
@@ -21301,6 +21391,13 @@
    "max": 160
   },
   {
+   "id": "90cf914c29",
+   "text": "d3 a2 f2 g2 | a2 d3 c#3 a2 | f2 a2 bb2 c3 | bb2 g2 a2 a2",
+   "at": [
+    "stellate-85/staircase:22 notes85(text)"
+   ]
+  },
+  {
    "id": "90deebd9c5",
    "text": "A recorded string section, bowed.",
    "at": [
@@ -21534,6 +21631,13 @@
     "libraries/studios:156 map:hint"
    ],
    "max": 160
+  },
+  {
+   "id": "92b15b1fe5",
+   "text": "c4@2 a3 c4 f4@2 e4@2 | d4@2 c4 a3 a3@2 ~@2 | bb3 c4 d4@2 f4 d4 bb3@2 | c4@2 e4@2 f4@3 ~",
+   "at": [
+    "stellate-85/paper-robot:17 notes85(text)"
+   ]
   },
   {
    "id": "92b5bebf59",
@@ -22391,6 +22495,14 @@
    ]
   },
   {
+   "id": "97b6fd902f",
+   "text": "The machine says what it is, over an arpeggio that makes chords out of one voice",
+   "at": [
+    "stellate-85/three-tracks:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "97bfa29532",
    "text": "TONIGHT",
    "at": [
@@ -23155,6 +23267,14 @@
    "at": [
     "libraries/genre-ears:47 step(goal)"
    ]
+  },
+  {
+   "id": "9d5cf8565f",
+   "text": "Night Radio",
+   "at": [
+    "stellate-85/night-radio:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9d60c4c819",
@@ -24143,6 +24263,14 @@
    ]
   },
   {
+   "id": "a4030d6894",
+   "text": "Launch Window",
+   "at": [
+    "stellate-85/launch-window:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a41591e7a9",
    "text": ": nothing rings. Add a string, pipe, flue, tube, bar, membrane or plate after ",
    "at": [
@@ -24242,6 +24370,13 @@
     "clip-mangles/01-half:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "a4debfdd0a",
+   "text": "k..h s..h k.kh s.hh",
+   "at": [
+    "stellate-85/paper-robot:19 hits85(text)"
+   ]
   },
   {
    "id": "a4ee9cf694",
@@ -24794,6 +24929,14 @@
    "at": [
     "presets/guitar:557 plucked(about)"
    ]
+  },
+  {
+   "id": "a8750a7f88",
+   "text": "Three Tracks",
+   "at": [
+    "stellate-85/three-tracks:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "a87e645bfe",
@@ -25390,6 +25533,13 @@
    "text": "Two saws an octave apart, slow in and slow out behind a closed filter.",
    "at": [
     "presets/synth:141 map:about"
+   ]
+  },
+  {
+   "id": "ad67f9bc61",
+   "text": "k.hh s.hh k.kh s.hh",
+   "at": [
+    "stellate-85/three-tracks:15 hits85(text)"
    ]
   },
   {
@@ -27081,6 +27231,13 @@
    "text": "A slide in place of valves.",
    "at": [
     "presets/models:102 map:about"
+   ]
+  },
+  {
+   "id": "b7acb7629e",
+   "text": "d3,a3 a2,a3 f3,c4 g3,bb3",
+   "at": [
+    "stellate-85/staircase:23 notes85(text)"
    ]
   },
   {

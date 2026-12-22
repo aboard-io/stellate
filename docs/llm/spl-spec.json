@@ -1623,6 +1623,20 @@
         "writestep"
       ]
     },
+    "s85": {
+      "uses": [
+        "notes"
+      ],
+      "exports": [
+        "hits85",
+        "key85",
+        "notes85",
+        "pattern85",
+        "piece85",
+        "said85",
+        "sound85"
+      ]
+    },
     "sdk": {
       "uses": [],
       "exports": [
