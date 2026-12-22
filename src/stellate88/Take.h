@@ -1,6 +1,5 @@
-// A take in floating point at the rate it was recorded at (docs/machine/recording.md 44.12): stereo, in parts of partFrames
-// frames, so a long one grows a part at a time and never moves. (The older takes, 16-bit at audioRate in one piece, stay
-// as they are: Audio.h's Media::pcm.) No allocation in at(), read() or TakeSink::put (the audio thread).
+// A take (docs/machine/recording.md 44.12): stereo, in floating point at its own rate, in parts of partFrames frames, so a long
+// one grows a part at a time and never moves. No allocation in at() or TakeSink::put (the audio thread).
 #pragma once
 #include <algorithm>
 #include <array>
@@ -20,7 +19,22 @@ struct Take {
     long n = 0;
     std::vector<std::shared_ptr<const float>> parts;
     float at(long f, int ch) const { return f < 0 || f >= n ? 0.f : parts[size_t(f >> partBits)].get()[size_t((f & (partFrames - 1)) * 2 + ch)]; }
-    long bytes() const { return long(parts.size()) * partFrames * 8; }
+    long bytes() const { return n * 8; }
+    // frames [f, f + most) as far as they lie together; how many (0: past an end)
+    long run(long f, long most, const float*& p) const {
+        if (f < 0 || f >= n || most < 1) return 0;
+        const long at = f & (partFrames - 1);
+        p = parts[size_t(f >> partBits)].get() + at * 2;
+        return std::min({ most, partFrames - at, n - f });
+    }
+    void trim() { // (its last part no larger than what is in it)
+        const long left = n & (partFrames - 1);
+        if (left == 0 || parts.empty()) return;
+        float* p = static_cast<float*>(std::calloc(size_t(left) * 2, sizeof(float)));
+        if (!p) return;
+        std::copy_n(parts.back().get(), left * 2, p);
+        parts.back() = std::shared_ptr<const float>(p, std::free);
+    }
 };
 
 // a take from interleaved stereo frames, given in as many pieces as they come
@@ -36,8 +50,15 @@ public:
         }
         return true;
     }
+    bool add(const Take& from, long a, long b) { // frames [a, b) of another
+        a = std::max(0L, a); b = std::min(b, from.n);
+        const float* p = nullptr;
+        while (a < b) { const long m = from.run(a, b - a, p); if (m < 1 || !add(p, m)) return false; a += m; }
+        return true;
+    }
     long frames() const { return t->n; }
-    std::shared_ptr<const Take> done() { return std::move(t); }
+    int rate() const { return t->rate; }
+    std::shared_ptr<const Take> done() { open.reset(); if (t->n < 1) return nullptr; t->trim(); return std::move(t); } // (null: nothing in it)
 private:
     std::shared_ptr<Take> t;
     Take::Part open;
@@ -75,6 +96,7 @@ public:
         t->rate = rate; t->n = written.load(std::memory_order_acquire);
         const size_t k = size_t((t->n + Take::partFrames - 1) >> Take::partBits);
         for (size_t i = 0; i < k; ++i) t->parts.push_back(own[i]);
+        t->trim();
         return t;
     }
     const int rate;
@@ -85,7 +107,14 @@ private:
     std::atomic<long> written { 0 };
 };
 
-constexpr long takeBytesMost = 1L << 30; // what the takes in floating point may fill between them: 46 minutes at 48 kHz
+constexpr long takeBytesMost = 1L << 30; // what the takes may fill between them: 46 minutes at 48 kHz
 constexpr int takeSecsMost = 3600;       // a take's length at most
+
+// a take from interleaved audio of ch channels: stereo (one channel both sides; past two, the first two). Null: none, or no memory
+std::shared_ptr<const Take> makeTake(const float* x, size_t frames, int ch, double rate);
+// the same sound at another rate (a windowed sinc)
+std::shared_ptr<const Take> takeAt(const std::shared_ptr<const Take>& t, int rate);
+// its frames interleaved, at another rate if asked, at most `most` of them (0: all)
+std::vector<float> takeFrames(const std::shared_ptr<const Take>& t, int rate = 0, size_t most = 0);
 
 } // namespace s88

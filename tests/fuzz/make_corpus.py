@@ -100,17 +100,22 @@ for c, a in cmds:
 # audio clips (recording.md 44.9 to 44.11) over the takes fuzz_common.h puts in: each mode, forwards, back, looped, marked
 def clips(l, comps=None, **o):
     put('song', song([track(mode=4, patterns=[], clips=l, **({'comps': comps} if comps else {}))], sections=[{'scene': 's1', 'bars': 8}], scenes=[{'id': 's1', 'name': 'A', 'pats': [-1]}], **o))
-for m in ('AUTO', 'BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'):
+for m in ('BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'):
     for media in (1, 2, 3):
-        clips([{'media': media, 'at': 0, 'mode': m, 'lock': 1, 'bpm': 97.3, 'semi': 5, 'cents': -30, 'grain': 60, 'flux': 80, 'hits': [0, 6000, 12000, 18000], 'marks': [[0, 0], [6000, 1.5], [18000, 4]], 'fadeIn': 100, 'fadeOut': 100, 'curve': 1},
-               {'media': media, 'at': 7.3, 'from': 500, 'len': 9000, 'mode': m, 'rev': 1, 'loops': 3, 'lock': 1, 'bpm': 160, 'semi': -12, 'curve': 2, 'gain': -6}])
-        clips([{'media': media, 'at': 0.1, 'mode': m, 'lock': 0, 'semi': 48, 'loops': 64, 'len': 3}, {'media': media, 'at': 1, 'mode': m, 'bpm': 20, 'marks': [[5, 5], [5, 5], [4, 6]], 'hits': [9, 3, 3, -1, 1e12], 'mute': 0}], bpm=300)
+        clips([{'media': media, 'at': 0, 'mode': m, 'lock': 1, 'bpm': 97.3, 'pitch': 4.7, 'grain': 60, 'flux': 80, 'hits': [0, 6000, 12000, 18000], 'marks': [[0, 0], [6000, 1.5], [18000, 4]], 'fadeIn': 100, 'fadeOut': 100, 'curve': 1},
+               {'media': media, 'at': 7.3, 'from': 500, 'len': 9000, 'mode': m, 'rev': 1, 'loops': 3, 'lock': 1, 'bpm': 160, 'pitch': -12, 'curve': 2, 'gain': -6}])
+        clips([{'media': media, 'at': 0.1, 'mode': m, 'lock': 0, 'pitch': 48, 'loops': 64, 'len': 3}, {'media': media, 'at': 1, 'mode': m, 'bpm': 20, 'marks': [[5, 5], [5, 5], [4, 6]], 'hits': [9, 3, 3, -1, 1e12], 'mute': 0}], bpm=300)
 clips([{'media': 1, 'at': 0, 'comp': 'k', 'from': 0, 'len': 9000, 'passes': [9000, 18000, 7]}, {'media': 1, 'at': 4, 'comp': 'k', 'from': 9000, 'fadeIn': 480}],
       [{'id': 'k', 'name': 'COMP', 'at': 0, 'len': 16, 'fade': 10, 'lock': 1, 'bpm': 120, 'lanes': [{'media': 1, 'from': 0}, {'media': 1, 'from': 9000}], 'parts': [{'lane': 0, 'q': 0}, {'lane': 1, 'q': 4}]}])
 import base64
 f32 = base64.b64encode(struct.pack('<8f', 0, 0.5, -0.5, 1, 2, -3, 0, 0)).decode()
-for c, a in (('audioPut', [0, {'name': 'A', 'float': 1, 'rate': 44100, 'open': 1}, f32]), ('audioPut', [1, {'float': 1, 'rate': 44100, 'more': 1}, f32]), ('audioPut', [0, {'float': 1, 'rate': 1e9}, f32[:-5]]),
-             ('audioRecord', [0, 0, -1, 0, {'float': 1}]), ('audioPcm', [1, 0, 8]), ('audioPcm', [1, -5, 2 ** 40]), ('audioPeaks', [1, 0, 8, 4]), ('audioNext', [1000000]), ('audioNext', [2 ** 31 - 1]), ('audioList', [])):
+for c, a in (('audioPut', [0, {'name': 'A', 'rate': 44100, 'open': 1}, f32]), ('audioPut', [1, {'rate': 44100, 'more': 1}, f32]), ('audioPut', [0, {'rate': 1e9}, f32[:-5]]),
+             ('audioRecord', [0, 0, -1, 0]), ('audioPcm', [1, 0, 8]), ('audioPcm', [1, -5, 2 ** 40]), ('audioPeaks', [1, 0, 8, 4]), ('audioNext', [1000000]), ('audioNext', [2 ** 31 - 1]), ('audioList', [])):
+    put('commands', c + '\n' + json.dumps(a))
+for op in ('CUT', 'COPY', 'PASTE', 'SILENCE', 'REVERSE', 'NORMALISE', 'FADE IN', 'FADE OUT', 'GAIN', 'CROP', 'EFFECT', 'STRETCH'):
+    for media in (1, 2, 3):
+        put('commands', 'audioEdit\n' + json.dumps([media, op, 2, 9000, {'gain': 24, 'by': 3, 'window': 2048, 'effect': {'type': 'DRIVE', 'p': [70, 40, 50, 50], 'mix': 100}}]))
+for c, a in (('audioPut', [0, {'kind': 'CUBE', 'name': 'C', 'pts': 1024, 'dims': [2, 1, 1]}, f32]), ('audioCubeTake', [1, 0, 0, 'K']), ('audioCubeTake', [3, -5, 1e12, '']), ('audioImportPcm', [f32, 22050, 3, 'X.WAV'])):
     put('commands', c + '\n' + json.dumps(a))
 
 # the dictionary: keys and names the songs use
@@ -123,7 +128,7 @@ def walk(x):
     elif isinstance(x, str) and len(x) < 20 and x.isupper(): words.add(x)
 for f in songs: walk(J('songs', f))
 walk(patches[:40]); walk(mangles); walk(inserts)
-words.update(['clips', 'media', 'marks', 'hits', 'passes', 'curve', 'rev', 'semi', 'cents', 'grain', 'flux', 'loops', 'lock', 'from', 'fadeIn', 'fadeOut', 'comps', 'lanes', 'parts', 'BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH', 'AUTO', 'float', 'rate', 'more', 'open'])
+words.update(['clips', 'media', 'marks', 'hits', 'passes', 'curve', 'rev', 'pitch', 'grain', 'flux', 'loops', 'lock', 'from', 'fadeIn', 'fadeOut', 'comps', 'lanes', 'parts', 'BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH', 'AUTO', 'float', 'rate', 'more', 'open'])
 words.update(['shape', 'intensity', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL']) # (lane shapes, 14.1: no demo song has them yet)
 with open(os.path.join(OUT, 'song.dict'), 'w') as f:
     for w in sorted(words):

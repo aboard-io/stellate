@@ -239,11 +239,11 @@ void Engine::runCommand(const Command& c) {
         if (rs.state != 0) { rsLen = rs.len; rsTrack = rs.track; rs.state = 0; rsDone.store(true, std::memory_order_release); }
         break;
     case Command::AudioRec: // section 44: counted in, punched in and out on the song's bars
-        if (ar.state == 0 && (c.pcm != nullptr || c.sink != nullptr) && cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) {
+        if (ar.state == 0 && c.sink != nullptr && cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) {
             const int count = std::clamp(c.d, 0, 4);
             ar = AudioRecSt();
             ar.state = 1; ar.track = c.a; ar.inBar = std::max(0, c.b); ar.outBar = c.c > ar.inBar ? c.c : -1;
-            ar.buf = c.pcm; ar.cap = c.cap; ar.sink = c.sink;
+            ar.cap = c.cap; ar.sink = c.sink;
             arDone = false;
             if (playing) stop();
             mode = 1; sceneModeAt = -1;
@@ -525,7 +525,7 @@ void Engine::renderClips(int t, int i0, int i1) {
             const int m = int(std::clamp(std::min(long(32) - ((xi % 32) + 32) % 32, long(warpFrame(std::floor(a + 1e-9) + 1)) - i), 1L, long(i1 - i)));
             double wrap = 1e18;
             const double s0 = songSteps(t, a, wrap), d = (warp.pos(x + m) - a) / m;
-            if (s0 >= 0) for (const Clip& c : tr.clips) renderClip(c, s0, d, m, sr, secPerStep, L + i, R + i, &stretch[t], &song);
+            if (s0 >= 0) for (const Clip& c : tr.clips) renderClip(c, s0, d, m, sr, secPerStep, L + i, R + i, &song);
             i += m;
         }
         return;
@@ -535,7 +535,7 @@ void Engine::renderClips(int t, int i0, int i1) {
         const double s0 = songSteps(t, spanP0 + double(i) / spanSps, wrap);
         int m = i1 - i;
         if (wrap < 1e17) m = std::clamp(int(std::ceil(wrap / ds - 1e-6)), 1, m); // (up to where the place jumps back)
-        if (s0 >= 0) for (const Clip& c : tr.clips) renderClip(c, s0, ds, m, sr, secPerStep, L + i, R + i, &stretch[t]);
+        if (s0 >= 0) for (const Clip& c : tr.clips) renderClip(c, s0, ds, m, sr, secPerStep, L + i, R + i);
         i += m;
     }
 }
@@ -1594,8 +1594,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
                 }
                 ar.was = s;
                 const float l = inL != nullptr ? inL[i] : 0.f, r = inR != nullptr ? inR[i] : l;
-                if (ar.sink != nullptr) { if (!ar.sink->put(l, r)) { runCommand({ Command::AudioRecStop }); break; } }
-                else { ar.buf[ar.len * 2] = int16_t(std::lround(clampf(l, -1, 1) * 32767)); ar.buf[ar.len * 2 + 1] = int16_t(std::lround(clampf(r, -1, 1) * 32767)); }
+                if (!ar.sink->put(l, r)) { runCommand({ Command::AudioRecStop }); break; }
                 if (++ar.len >= ar.cap) { runCommand({ Command::AudioRecStop }); break; }
             }
         }

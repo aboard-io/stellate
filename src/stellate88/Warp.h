@@ -1,6 +1,6 @@
-// A clip fitted to the song (docs/machine/recording.md 44.9): warp markers, transposition apart from time, reversed, and
-// five ways of reading a take at another speed. A clip with none of this and a 16-bit take never comes here: Audio.cpp's
-// renderClip plays it as it always has. No allocation in renderWarp (the audio thread).
+// The clips of an AUDIO track, played (docs/machine/recording.md 44.9): on the song's bars or at their own speed, trimmed, looped,
+// faded, reversed, transposed, and fitted to the tempo by markers in one of five ways. No allocation in renderClip (the
+// audio thread).
 #pragma once
 #include "Take.h"
 #include <memory>
@@ -13,7 +13,6 @@ struct Clip;
 struct TempoClock;
 
 enum WarpMode {
-    WM_AUTO,    // TONES
     WM_BEATS,   // slices from attack to attack, each at its own speed: what is between them repeats or is cut short
     WM_TONES,   // overlapping pieces, each lined up with the one before (WSOLA): one voice or instrument
     WM_TEXTURE, // grains, scattered a little: pads and noise
@@ -21,7 +20,7 @@ enum WarpMode {
     WM_REPITCH, // as tape: the pitch goes with the speed
     WM_COUNT
 };
-extern const char* const WARP_MODES[WM_COUNT]; // "AUTO" .. "REPITCH"
+extern const char* const WARP_MODES[WM_COUNT]; // "BEATS" .. "REPITCH"
 
 struct WarpRt; // (what a stretched clip remembers between blocks)
 // a track's clips' memories: as many as sound at once in a crossfade of two, and two to spare
@@ -29,8 +28,8 @@ struct WarpPool { WarpPool(); ~WarpPool(); static constexpr int count = 4; std::
 
 struct ClipWarp {
     // ---- as the song says (warpFromJson)
-    int mode = WM_AUTO, rev = 0, curve = 0;            // curve: the fades: 0 smooth (sin squared), 1 equal power, 2 straight
-    float semi = 0, grain = 100, flux = 25;            // semitones; a TEXTURE grain's ms, and how far it strays (% of a grain)
+    int mode = WM_FULL, rev = 0, curve = 0;            // curve: the fades: 0 smooth (sin squared), 1 equal power, 2 straight
+    float semis = 0, grain = 100, flux = 25;            // semitones; a TEXTURE grain's ms, and how far it strays (% of a grain)
     std::vector<std::pair<double, double>> marks;      // (frame of the take, sixteenths from any origin), in order
     std::vector<double> hits;                          // the take's attacks (frames), in order
     // ---- worked out for its take (resolveWarp). v: frames from where a pass begins, as it is played (reversed: from its
@@ -42,13 +41,16 @@ struct ClipWarp {
     std::shared_ptr<WarpPool> pool;
 };
 
-// a clip's warp from its JSON: mode, rev, curve, semi, cents, grain, flux, marks [[frame, sixteenths]], hits [frame]; null when it has none of them
+// a clip's warp from its JSON: mode, rev, curve, pitch (semitones), grain, flux, marks [[frame, sixteenths]], hits [frame]
 std::shared_ptr<const ClipWarp> warpFromJson(const Json& c);
-// c.warp worked out for c's take (a take in floating point always has one)
+// c.warp worked out for c's take (null: it has none, or there is nothing of it to play)
 void resolveWarp(Clip& c);
-double warpSteps(const Clip& c, double secPerStep); // the clip's length on the song, in sixteenths
-// as renderClip
-void renderWarp(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* L, float* R, const TempoClock* bend);
+double clipSteps(const Clip& c, double secPerStep); // the clip's length on the song, in sixteenths (free: at secPerStep)
+// clip c over n output samples at sample rate sr, from song position s0 (sixteenths from the song's first bar) advancing ds
+// a sample; secPerStep: a sixteenth's seconds now (a free clip's speed). Adds into L and R. Sample-exact on the grid: a clip
+// at a sixteenth starts on the sample the song reaches it, its first frame. bend: the song's tempo curve, its places the
+// song's (null: a steady tempo, ds and secPerStep say it)
+void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* L, float* R, const TempoClock* bend = nullptr);
 bool warpNeedsPool(const Clip& c);
 
 } // namespace s88

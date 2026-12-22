@@ -1,4 +1,4 @@
-// Takes in floating point and warped clips (docs/machine/recording.md 44.12, 44.9), through the engine: what is played
+// Takes and warped clips (docs/machine/recording.md 44.12, 44.9), through the engine: what is played
 // against what was put in. With an argument it prints the measurements of every mode.   build/s88clips [measure]
 #include "../src/stellate88/Audio.h"
 #include "../src/stellate88/Studio.h"
@@ -111,16 +111,16 @@ int main(int argc, char**) {
         r.input = in;
         r.studio.setSong(song("", 240, 512));
         r.run(BLOCK * 2);
-        check(r.studio.recordAudio(0, 0, -1, 0, true), "recording in floating point");
+        check(r.studio.recordAudio(0, 0, -1, 0), "recording in floating point");
         const long N = 48000L * 400;
         r.run(N);
         r.studio.command({ Command::AudioRecStop }); r.run(BLOCK * 8);
         const Json& cs = r.studio.song()["tracks"][size_t(0)]["clips"];
         const Media* m = cs.size() ? r.studio.media().find(int(cs[size_t(0)]["media"].integer(-1))) : nullptr;
-        check(m && m->wave && m->wave->rate == 48000 && std::labs(m->frames() - N) <= BLOCK * 4, "six minutes and forty seconds in one take (" + std::to_string(m ? m->frames() : 0) + " frames)");
+        check(m && m->take && m->take->rate == 48000 && std::labs(m->frames() - N) <= BLOCK * 4, "six minutes and forty seconds in one take (" + std::to_string(m ? m->frames() : 0) + " frames)");
         bool same = m != nullptr; long s = -1;
-        for (long k = 0; m && k < 4096 && s < 0; ++k) if (std::fabs(m->wave->at(0, 0) - in(k)) < 1e-7 && std::fabs(m->wave->at(777, 0) - in(k + 777)) < 1e-7) s = k;
-        for (long i = 0; same && i < m->frames(); i += 101) same = m->wave->at(i, 0) == in(s + i) && m->wave->at(i, 1) == -in(s + i);
+        for (long k = 0; m && k < 4096 && s < 0; ++k) if (std::fabs(m->take->at(0, 0) - in(k)) < 1e-7 && std::fabs(m->take->at(777, 0) - in(k + 777)) < 1e-7) s = k;
+        for (long i = 0; same && i < m->frames(); i += 101) same = m->take->at(i, 0) == in(s + i) && m->take->at(i, 1) == -in(s + i);
         check(same && s >= 0, "... each frame of it the input's own value, past full scale too, with none lost between its parts");
     }
     for (int from : { 2, 0 }) for (int late : { 0, 700 }) { // round a loop, one at the song's first bar too: where each pass begins, and nothing lost at the turn
@@ -129,15 +129,15 @@ int main(int argc, char**) {
         r.engineLate(late); r.run(BLOCK * 2);
         std::vector<long> began; // (the clock when the song is at bar 2 again, as the status says it)
         r.input = [](long i) { return float(i % 1000003) / 1000003.f; };
-        r.studio.recordAudio(0, from, -1, 0, true);
+        r.studio.recordAudio(0, from, -1, 0);
         const long bar = long(48000 * 60.0 / 130 * 4); long done = 0;
         for (int p = 0; p < 4; ++p) { const long till = bar * 2 * (p + 1) - bar / 2 - done; done += (till + BLOCK - 1) / BLOCK * BLOCK; r.run(till); if (p < 3) { Command c { Command::Locate, from }; r.studio.command(c); } }
         r.studio.command({ Command::AudioRecStop }); r.run(BLOCK * 4);
         const Json& c = r.studio.song()["tracks"][size_t(0)]["clips"][size_t(0)]; const Json& p = c["passes"];
         bool ok = p.size() == 3; std::string at; long was = 0;
         for (size_t k = 0; k < p.size(); ++k) { const long f = long(p[k].num()); ok = ok && std::labs(f - was - bar * 2) <= 2; at += " " + std::to_string(f - was); was = f; }
-        const Media* m = r.studio.media().find(int(c["media"].integer(-1))); long lost = m && m->wave ? 0 : -1;
-        for (long i = 1; m && m->wave && i < m->frames(); ++i) { const long d = std::lround((double(m->wave->at(i, 0)) - m->wave->at(i - 1, 0)) * 1000003.0); if (d != 1) lost += std::labs(d - 1); }
+        const Media* m = r.studio.media().find(int(c["media"].integer(-1))); long lost = m && m->take ? 0 : -1;
+        for (long i = 1; m && m->take && i < m->frames(); ++i) { const long d = std::lround((double(m->take->at(i, 0)) - m->take->at(i - 1, 0)) * 1000003.0); if (d != 1) lost += std::labs(d - 1); }
         check(lost == 0, "... from bar " + std::to_string(from + 1) + ": every frame that came in is in the take (" + std::to_string(lost) + " lost)");
         check(ok, "round a loop of two bars (" + std::to_string(bar * 2) + " frames), " + std::to_string(late) + " samples late: three passes more, each where it began:" + at);
     }
@@ -145,7 +145,7 @@ int main(int argc, char**) {
         Rig r(48000); bool ok; std::vector<float> x(200000 * 2); for (size_t i = 0; i < x.size(); ++i) x[i] = float(std::sin(double(i) * 0.01));
         const int id = r.studio.takePut(0, Json::parse("{\"rate\":96000,\"name\":\"P\",\"open\":1}", &ok), x.data(), 70000);
         check(id > 0 && r.studio.media().find(id) == nullptr && r.studio.takePut(id, Json::parse("{\"more\":1,\"open\":1}", &ok), x.data() + 140000, 65536) == id && r.studio.takePut(id, Json::parse("{\"more\":1}", &ok), x.data() + 140000 + 131072, 200000 - 70000 - 65536) == id, "a take put in, in three pieces");
-        const Media* m = r.studio.media().find(id); bool same = m && m->frames() == 200000 && m->wave->rate == 96000; for (long i = 0; same && i < 200000; ++i) same = m->wave->at(i, 1) == x[size_t(i * 2 + 1)];
+        const Media* m = r.studio.media().find(id); bool same = m && m->frames() == 200000 && m->take->rate == 96000; for (long i = 0; same && i < 200000; ++i) same = m->take->at(i, 1) == x[size_t(i * 2 + 1)];
         check(same, "... is the same frames");
         check(r.studio.takePut(99, Json::parse("{\"more\":1}", &ok), x.data(), 10) == -1 && r.studio.takePut(0, Json::parse("{\"rate\":0}", &ok), x.data(), 10) == -1, "a piece of no take, and a take of no rate, are refused");
     }
@@ -187,7 +187,7 @@ int main(int argc, char**) {
         // a held tone at other speeds and pitches
         for (const auto& [bpm, semi] : std::vector<std::pair<double, double>> { { 120, 0 }, { 96, 0 }, { 60, 0 }, { 160, 0 }, { 120, 5 }, { 90, -7 }, { 120, 12 } }) {
             Rig r(48000); const int id = r.put([](double t) { return 0.4 * std::sin(2 * M_PI * 440 * t); }, 8, 48000);
-            const auto o = play(r, song(clip(id, 0, mode + ",\"bpm\":120,\"semi\":" + f2(semi, 1)), bpm), 3, GAIN48);
+            const auto o = play(r, song(clip(id, 0, mode + ",\"bpm\":120,\"pitch\":" + f2(semi, 1)), bpm), 3, GAIN48);
             const double hz = 440 * std::pow(2, semi / 12), c = centsOff(o, 24000, 96000, hz, 48000), res = notSine(o, 24000, 96000, hz * std::pow(2, c / 1200), 48000);
             double lo = 1e9, hi = 0; for (long a = 24000; a + 2400 < 120000; a += 2400) { double e = 0; for (long i = a; i < a + 2400; ++i) e += o[size_t(i)] * o[size_t(i)]; e = std::sqrt(e / 2400) / 0.2828; lo = std::min(lo, e); hi = std::max(hi, e); }
             if (measure) std::printf("     %-8s 440 Hz at %3.0f bpm (120) %+3.0f: %+.2f cents, what is not the tone %.0f dB, its level %+.1f to %+.1f dB\n", md.name, bpm, semi, c, res, db(lo), db(hi));
@@ -215,7 +215,7 @@ int main(int argc, char**) {
         Rig r(44100); bool ok = true; double pk = 0;
         const int id = r.put([](double t) { return 0.4 * std::sin(2 * M_PI * 300 * t) + hit(std::fmod(t, 0.5)); }, 4, 48000);
         for (const char* m : { "BEATS", "TONES", "TEXTURE", "FULL", "REPITCH" }) for (int rev = 0; rev < 2; ++rev) {
-            const auto o = play(r, song(clip(id, 3.3, std::string(",\"loops\":3,\"semi\":3,\"rev\":") + std::to_string(rev) + ",\"mode\":\"" + m + "\",\"hits\":[24000,48000,72000,96000],\"marks\":[[1000,0],[60000,9],[130000,30]]"), 120, 16, "\"tempo\":[{\"bar\":0,\"bpm\":80,\"to\":\"LINE\"},{\"bar\":4,\"bpm\":170}],"), 5, GAIN441);
+            const auto o = play(r, song(clip(id, 3.3, std::string(",\"loops\":3,\"pitch\":3,\"rev\":") + std::to_string(rev) + ",\"mode\":\"" + m + "\",\"hits\":[24000,48000,72000,96000],\"marks\":[[1000,0],[60000,9],[130000,30]]"), 120, 16, "\"tempo\":[{\"bar\":0,\"bpm\":80,\"to\":\"LINE\"},{\"bar\":4,\"bpm\":170}],"), 5, GAIN441);
             double e = 0; for (float v : o) { ok = ok && std::isfinite(v); pk = std::max(pk, double(std::fabs(v))); } for (size_t i = 88200; i < o.size(); ++i) e += o[i] * o[i]; ok = ok && e > 100;
             Command c { Command::Locate, 2 }; r.studio.command(c); for (float v : r.run(20000)) ok = ok && std::isfinite(v);
         }

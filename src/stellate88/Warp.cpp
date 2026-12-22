@@ -9,7 +9,7 @@
 
 namespace s88 {
 
-const char* const WARP_MODES[WM_COUNT] = { "AUTO", "BEATS", "TONES", "TEXTURE", "FULL", "REPITCH" };
+const char* const WARP_MODES[WM_COUNT] = { "BEATS", "TONES", "TEXTURE", "FULL", "REPITCH" };
 
 namespace {
 constexpr double PI_W = 3.14159265358979323846;
@@ -39,12 +39,12 @@ const SincTab& sincTab() { static const SincTab* t = new SincTab(); return *t; }
 
 // the take as a clip's pass plays it: v 0 its first frame; reversed, its last. Past the pass's ends the take goes on
 struct Source {
-    const int16_t* d; const Take* w; long n; double base, dir;
-    explicit Source(const Clip& c, const ClipWarp& x) : d(c.pcm ? c.pcm->data() : nullptr), w(c.wave.get()), n(c.frames()), base(x.rev ? double(c.from) + x.v1 - 1 : double(c.from)), dir(x.rev ? -1 : 1) {}
+    const Take* w; long n; double base, dir;
+    explicit Source(const Clip& c, const ClipWarp& x) : w(c.take.get()), n(w->n), base(x.rev ? double(c.from) + x.v1 - 1 : double(c.from)), dir(x.rev ? -1 : 1) {}
     void frame(long f, float& l, float& r) const {
         if (f < 0 || f >= n) { l = r = 0; return; }
-        if (w) { const float* p = w->parts[size_t(f >> Take::partBits)].get() + (f & (Take::partFrames - 1)) * 2; l = p[0]; r = p[1]; }
-        else { l = float(d[f * 2]) / 32768.f; r = float(d[f * 2 + 1]) / 32768.f; }
+        const float* p = w->parts[size_t(f >> Take::partBits)].get() + (f & (Take::partFrames - 1)) * 2;
+        l = p[0]; r = p[1];
     }
     void near(double v, float& l, float& r) const { frame(long(std::floor(base + dir * v + 0.5)), l, r); }
     void read(double v, int bank, float& l, float& r) const {
@@ -61,15 +61,9 @@ struct Source {
         const long k0 = i - SincTab::half + 1;
         float sl = 0, sr = 0;
         const long off = k0 & (Take::partFrames - 1);
-        if (k0 >= 0 && k0 + SincTab::taps <= n && (!w || off + SincTab::taps <= Take::partFrames)) {
-            if (w) {
-                const float* q = w->parts[size_t(k0 >> Take::partBits)].get() + off * 2;
-                for (int k = 0; k < SincTab::taps; ++k) { const float c = a[k] + g * (b[k] - a[k]); sl += c * q[k * 2]; sr += c * q[k * 2 + 1]; }
-            } else {
-                const int16_t* q = d + k0 * 2;
-                for (int k = 0; k < SincTab::taps; ++k) { const float c = a[k] + g * (b[k] - a[k]); sl += c * float(q[k * 2]); sr += c * float(q[k * 2 + 1]); }
-                sl /= 32768.f; sr /= 32768.f;
-            }
+        if (k0 >= 0 && k0 + SincTab::taps <= n && off + SincTab::taps <= Take::partFrames) {
+            const float* q = w->parts[size_t(k0 >> Take::partBits)].get() + off * 2;
+            for (int k = 0; k < SincTab::taps; ++k) { const float c = a[k] + g * (b[k] - a[k]); sl += c * q[k * 2]; sr += c * q[k * 2 + 1]; }
         } else
             for (int k = 0; k < SincTab::taps; ++k) { const float c = a[k] + g * (b[k] - a[k]); float u, v2; frame(k0 + k, u, v2); sl += c * u; sr += c * v2; }
         l = sl; r = sr;
@@ -149,12 +143,10 @@ WarpPool::~WarpPool() = default;
 // ======================================================================= from the song
 std::shared_ptr<const ClipWarp> warpFromJson(const Json& c) {
     auto w = std::make_shared<ClipWarp>();
-    bool any = false;
-    if (c["mode"].isString()) for (int k = 1; k < WM_COUNT; ++k) if (c["mode"].str("") == WARP_MODES[k]) { w->mode = k; any = true; }
-    if (c["rev"].integer(0)) { w->rev = 1; any = true; }
-    if (c["curve"].integer(0) > 0) { w->curve = std::min(2, int(c["curve"].integer(0))); any = true; }
-    const double semi = std::clamp(c["semi"].num(0), -48.0, 48.0) + std::clamp(c["cents"].num(0), -100.0, 100.0) / 100;
-    if (semi != 0) { w->semi = float(semi); any = true; }
+    if (c["mode"].isString()) for (int k = 0; k < WM_COUNT; ++k) if (c["mode"].str("") == WARP_MODES[k]) w->mode = k;
+    w->rev = c["rev"].integer(0) ? 1 : 0;
+    w->curve = std::clamp(int(c["curve"].integer(0)), 0, 2);
+    w->semis = float(std::clamp(c["pitch"].num(0), -48.0, 48.0));
     w->grain = float(std::clamp(c["grain"].num(100), 10.0, 500.0));
     w->flux = float(std::clamp(c["flux"].num(25), 0.0, 100.0));
     for (const auto& m : c["marks"].items()) {
@@ -164,22 +156,22 @@ std::shared_ptr<const ClipWarp> warpFromJson(const Json& c) {
             const double df = f - w->marks.back().first, dq = q - w->marks.back().second;
             if (df < 1 || dq < 1e-4 || df / dq < 50 || df / dq > 1e6) continue;
         }
-        w->marks.push_back({ f, q }); any = true;
+        w->marks.push_back({ f, q });
     }
     for (const auto& h : c["hits"].items()) { const double f = h.num(-1); if (w->hits.size() < 20000 && f >= 0 && f < 1e9 && (w->hits.empty() || f > w->hits.back())) w->hits.push_back(f); }
-    if (!any) return nullptr;
     return w;
 }
 
 void resolveWarp(Clip& c) {
-    if (!c.warpSong && !c.wave) { c.warp = nullptr; return; }
+    c.warp = nullptr;
+    if (!c.take) return;
     auto w = c.warpSong ? std::make_shared<ClipWarp>(*c.warpSong) : std::make_shared<ClipWarp>();
     const double from = double(c.from), len = double(c.playLen());
-    if (len < 1) { c.warp = nullptr; c.pcm = nullptr; return; }
+    if (len < 1) return;
     w->v1 = len;
-    w->pitch = s88m::pow(2.0, double(w->semi) / 12);
+    w->pitch = s88m::pow(2.0, double(w->semis) / 12);
     w->freeRun = !c.lock;
-    const double fps = c.lock ? double(c.rate) * 60 / (c.bpm * 4) : double(c.rate); // (a unit of q's frames, with no markers)
+    const double fps = c.lock ? double(c.rate()) * 60 / (c.bpm * 4) : double(c.rate()); // (a unit of q's frames, with no markers)
     // where frame f of the take is on the beat, by the markers
     const auto& M = w->marks;
     const bool marked = c.lock && !M.empty();
@@ -197,7 +189,7 @@ void resolveWarp(Clip& c) {
     // the attacks: the pass's start, then each at least 40 ms after the last (closer ones are one). Reversed, a sound ends
     // on its attack, so the slices are the same ones backwards
     w->segs.push_back({ 0, 0 });
-    const double gap = 0.040 * c.rate;
+    const double gap = 0.040 * c.rate();
     auto hit = [&](double v) { if (v >= w->segs.back().v + gap && v < len - gap / 2) w->segs.push_back({ v, lerpMap(w->map, v, false) }); };
     if (w->rev) for (size_t k = w->hits.size(); k-- > 0;) hit(from + len - w->hits[k]);
     else for (double h : w->hits) hit(h - from);
@@ -205,23 +197,31 @@ void resolveWarp(Clip& c) {
     c.warp = std::move(w);
 }
 
-double warpSteps(const Clip& c, double secPerStep) {
+double clipSteps(const Clip& c, double secPerStep) {
+    if (!c.warp) return 0;
     const ClipWarp& w = *c.warp;
     return w.freeRun ? (secPerStep > 0 ? w.q1 * c.loops / secPerStep : 0) : w.q1 * c.loops;
 }
 
-bool warpNeedsPool(const Clip& c) { return c.warp && (c.warp->mode == WM_AUTO || c.warp->mode == WM_TONES || c.warp->mode == WM_FULL) && (c.warp->pitch != 1 || !c.warp->freeRun); }
+bool warpNeedsPool(const Clip& c) { return c.warp && (c.warp->mode == WM_TONES || c.warp->mode == WM_FULL) && (c.warp->pitch != 1 || !c.warp->freeRun); }
 
 // ======================================================================= the audio thread
-void renderWarp(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* outL, float* outR, const TempoClock* bend) {
+void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* outL, float* outR, const TempoClock* bend) {
+    if (n <= 0 || ds <= 0 || c.mute || !c.warp) return;
     const ClipWarp& w = *c.warp;
     const Source src(c, w);
-    const double q1 = w.q1, v1 = w.v1, qAll = q1 * c.loops, vAll = v1 * c.loops, native = double(c.rate) / sr, step = native * w.pitch;
+    const double q1 = w.q1, v1 = w.v1, qAll = q1 * c.loops, vAll = v1 * c.loops, native = double(c.rate()) / sr, step = native * w.pitch;
     // q of output sample i of this block, and of samples to come; dq: q a sample now
     const double x0 = bend ? bend->sample(s0) : 0, clipX = bend ? bend->sample(c.at) : 0;
     double qa, dq;
     if (w.freeRun) { dq = 1 / sr; qa = bend ? (x0 - clipX) * dq : (s0 - c.at) * secPerStep; if (native == 1) qa = std::round(qa * sr) * dq; }
     else { dq = ds; qa = s0 - c.at; }
+    if (bend && !w.freeRun) { // (a curve that holds one tempo for as long as this clip lasts is a steady tempo to it)
+        const double len = bend->sample(c.at + qAll) - clipX;
+        bool steady = len > 0;
+        for (int k = 1; k < 16 && steady; ++k) steady = std::fabs(bend->sample(c.at + qAll * k / 16) - clipX - len * k / 16) < 1e-3;
+        if (steady) { dq = qAll / len; qa = (x0 - clipX) * dq; bend = nullptr; }
+    }
     auto Q = [&](double i) { return bend && !w.freeRun ? bend->pos(x0 + i) - c.at : qa + i * dq; };
     const double E = 1e-3 * dq, qEnd = qAll - E; // (a clip is from its first sample to before its last, a thousandth of one allowed for rounding: one that begins where another ends neither misses a sample nor plays one twice)
     if (qa >= qEnd || Q(n) < 0) return;
@@ -342,7 +342,7 @@ void renderWarp(const Clip& c, double s0, double ds, int n, double sr, double se
     if (w.mode != WM_FULL) { // ---- TONES
         const int G = int(std::max(64.0, std::round(0.0232 * sr)));
         auto align = [&](double want, double nom) {
-            const int D = int(0.010 * c.rate), W = 512;
+            const int D = int(0.010 * c.rate()), W = 512;
             auto score = [&](double cand, int st) { double acc = 0, e = 1e-9; for (int m = 0; m < W; m += st) { float al, ar, bl, br; src.near(want + m * step, al, ar); src.near(cand + m * step, bl, br); acc += double(al * bl + ar * br); e += double(bl * bl + br * br); } // (each side with itself: added together, opposite sides are nothing)
                 return acc / std::sqrt(e); };
             double best = -1e300, at = nom;

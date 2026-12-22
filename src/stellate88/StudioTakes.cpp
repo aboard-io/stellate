@@ -1,4 +1,4 @@
-// The machine's takes in floating point (docs/machine/recording.md 44.12; Take.h): put in a piece at a time, recorded.
+// The machine's takes (docs/machine/recording.md 44.12; Take.h): put in whole or a piece at a time.
 #include "Studio.h"
 #include <algorithm>
 #include <cmath>
@@ -7,21 +7,26 @@ namespace s88 {
 
 long Studio::takeRoom() const {
     long used = 0;
-    for (const auto& kv : med.items) if (kv.second.wave) used += kv.second.bytes();
+    for (const auto& kv : med.items) if (kv.second.take) used += kv.second.bytes();
     for (const auto& kv : takesOpen) if (kv.second.second) used += (kv.second.second->frames() / Take::partFrames + 1) * Take::partFrames * 8;
     return std::max(0L, takeBytesMost - used);
 }
 
-int Studio::addWave(std::shared_ptr<const Take> w, const std::string& name, double bpm) {
-    if (!w || w->n < 1) return -1;
+int Studio::addTake(TakePtr take, const std::string& name, double bpm) {
+    if (!take || take->n < 1) return -1;
     Media m;
     m.name = name.empty() ? "TAKE" : name.substr(0, 40);
     m.bpm = bpm;
-    m.rate = w->rate;
-    m.wave = std::move(w);
+    m.take = std::move(take);
     const int id = med.add(std::move(m));
     ++mediaVer;
     return id;
+}
+
+int Studio::importAudioPcm(const float* x, size_t frames, int ch, double rate, const std::string& name) { // (at the file's own rate)
+    if (frames == 0 || !(rate >= 1000) || double(frames) > rate * takeSecsMost || double(frames) * 8 > double(takeRoom())) return -1;
+    const size_t dot = name.find_last_of('.');
+    return addTake(makeTake(x, frames, ch, rate), dot != std::string::npos && dot > 0 ? name.substr(0, dot) : name);
 }
 
 int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
@@ -36,19 +41,17 @@ int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
         m.id = id;
         m.name = meta["name"].str("TAKE").substr(0, 40);
         m.bpm = std::clamp(meta["bpm"].num(0), 0.0, 400.0);
-        m.rate = int(std::lround(rate));
-        takesOpen[id] = { m, std::make_unique<TakeWriter>(m.rate) };
+        takesOpen[id] = { m, std::make_unique<TakeWriter>(int(std::lround(rate))) };
     }
     const auto it = takesOpen.find(id);
     if (it == takesOpen.end()) return -1;
     TakeWriter& w = *it->second.second;
-    const long secs = long(w.frames() + long(frames)) / std::max(1, it->second.first.rate);
-    bool ok = secs <= takeSecsMost && long(frames) * 8 <= takeRoom();
+    bool ok = w.frames() + long(frames) <= long(w.rate()) * takeSecsMost && long(frames) * 8 <= takeRoom();
     ok = ok && w.add(x, long(frames));
     if (!ok || (!open && w.frames() < 1)) { takesOpen.erase(it); return -1; }
     if (open) return id;
     Media m = it->second.first;
-    m.wave = w.done();
+    m.take = w.done();
     takesOpen.erase(it);
     med.put(std::move(m));
     ++mediaVer;

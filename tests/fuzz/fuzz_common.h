@@ -59,7 +59,7 @@ inline void takes(s88::Studio& st) {
         if (st.media().find(w.id) != nullptr) continue;
         std::vector<float> x(w.n * 2);
         for (size_t i = 0; i < w.n; ++i) { const double e = std::exp(-double(i % 6000) / 900); x[i * 2] = float(0.7 * e * std::sin(double(i) * 0.03)); x[i * 2 + 1] = float(-0.5 * e * std::sin(double(i) * 0.011)); }
-        s88::Json m = s88::Json::object(); m.set("name", "FUZZ"); m.set("bpm", 120.0); m.set("rate", double(w.rate)); m.set("float", 1);
+        s88::Json m = s88::Json::object(); m.set("name", "FUZZ"); m.set("bpm", 120.0); m.set("rate", double(w.rate));
         if (st.takePut(w.id, m, x.data(), w.n) != w.id) { std::fprintf(stderr, "take %d not put in\n", w.id); std::abort(); }
     }
 }

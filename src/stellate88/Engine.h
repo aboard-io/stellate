@@ -92,7 +92,7 @@ struct Command {
         Remix,        // (TRANSITION) a: mode, b: length, c: quant (END: to the scene's end), x: mix 0..1, d: target + 1 | hold << 8 | slice << 12 | curve << 16 | amount << 20 | edit << 27, u: seed
         RemixStop,    // a: 1 now, 0 at the next grid point (a held remix)
         SetMonitor,   // a: bit 0 MONO (section 35: the master folded to mono where it leaves, for listening; not the song's)
-        AudioRec,     // section 44: a: the AUDIO track, b: punch in (bar), c: punch out (bar; -1 until stopped), d: count-in bars; pcm, cap (frames, stereo 16-bit)
+        AudioRec,     // section 44: a: the AUDIO track, b: punch in (bar), c: punch out (bar; -1 until stopped), d: count-in bars; sink, cap (frames)
         AudioRecStop, // the recording ends here (the transport plays on)
         KeyIn,        // a key of the screen's keyboard (section 59): b the key, c its velocity (0: up), d the release velocity; a the track it plays without a zone
         Loop,         // THE LOOPER (section 60): a the loop, b a LoopAct, or LOOP_* below: c, x its value; pcm, cap its buffers
@@ -103,7 +103,7 @@ struct Command {
     float x = 0;
     float* buf = nullptr;
     size_t cap = 0;
-    int16_t* pcm = nullptr; // (AudioRec: its buffer, cap frames of stereo 16-bit)
+    int16_t* pcm = nullptr; // (Loop: its buffers)
     class TakeSink* sink = nullptr; // (AudioRec: or where a take in floating point goes, Take.h)
     int8_t pats[numTracks] = {};
     const LossRecall* recall = nullptr; // LOOP_LOAD, owned until loopLoads advances
@@ -554,8 +554,7 @@ private:
     void renderClips(int t, int i0, int i1);
     double songSteps(int t, double p16, double& wrap) const;
     const float* inL = nullptr; const float* inR = nullptr;
-    StretchRt stretch[numTracks]; // (each AUDIO track's stretched clip's grains, Audio.h)
-    struct AudioRecSt { int state = 0, track = -1, inBar = 0, outBar = -1; int16_t* buf = nullptr; class TakeSink* sink = nullptr; size_t cap = 0, len = 0; double countLeft = 0, countPos = 0; bool bent = false; double was = -1; int passes = 0; std::array<uint32_t, 256> pass {}; } ar; // (pass: the frame at which each time round a loop began, after the first)
+    struct AudioRecSt { int state = 0, track = -1, inBar = 0, outBar = -1; class TakeSink* sink = nullptr; size_t cap = 0, len = 0; double countLeft = 0, countPos = 0; bool bent = false; double was = -1; int passes = 0; std::array<uint32_t, 256> pass {}; } ar; // (pass: the frame at which each time round a loop began, after the first)
     std::atomic<bool> arDone { false };
     std::atomic<size_t> arLen { 0 };
     std::atomic<int> arTrack { -1 }, arIn { 0 };
