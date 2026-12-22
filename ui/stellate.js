@@ -339,7 +339,7 @@ B.KITS = { STD: 'STANDARD', TIGHT: 'CLUB', DEEP: 'BOOM', '80': '12-BIT', '10': '
 // chant: the voices are the band; no drummer. Plain (one line), organum (a parallel voice below), or over an ison (a drone)
 const CHANT = /^(GREGORIAN|ORGANUM|ANTIPHON|STICHERON|WINCHESTER|SEQUENCE|ZEMA|CHAZZANUT|BYZANTINE|PLAINSONG)$/;
 /** @type {Record<string, BandChantKind>} */
-const CHANT_KIND = { ORGANUM: 'organum', WINCHESTER: 'organum', STICHERON: 'ison', BYZANTINE: 'ison', ZEMA: 'ison', CHAZZANUT: 'ison' };
+const CHANT_KIND = { ORGANUM: 'organum', WINCHESTER: 'organum', STICHERON: 'ison', BYZANTINE: 'ison' };
 B.isChant = name => CHANT.test(name);
 B.chantKind = name => CHANT.test(name) ? CHANT_KIND[name] || 'plain' : null;
 // THE KITS. Stellate's `kit` is the character of its synthesised kit (STD, TIGHT, DEEP, 80, 10, PERC), not a drum machine,
@@ -455,7 +455,7 @@ B.soundFor = (g, member) => {
 /** @param {BandGenre} g @param {number} member @param {boolean} [own] @returns {string} */
 function baseSound(g, member, own) {
   if (member === 0) return own ? B.ownKit(g) : B.kitFor(g);
-  if (CHANT.test(idiom(g))) return ['', B.chantKind(idiom(g)) === 'organum' ? 'ORGANALIS' : 'CHANT BASSES', 'SCHOLA', 'CANTOR'][member];
+  if (CHANT.test(idiom(g))) return String(g.sounds[member] || '').startsWith('PATCH:') ? String(g.sounds[member]).slice(6) : ['', B.chantKind(idiom(g)) === 'organum' ? 'ORGANALIS' : 'CHANT BASSES', 'SCHOLA', 'CANTOR'][member];
   const who = (g.who || [])[member - 1], snd = g.sounds[member] || '';
   if (member === 2 && g.amp && g.amp !== 'NONE' && B.AMPS[g.amp]) return B.AMPS[g.amp];
   // LEADGTR (the lead is a guitar) unless the chair names its instrument: TAQSIM's OUD, RAGA's SITAR, GUQIN's KOTO,
@@ -635,7 +635,7 @@ B.castOf = g => {
 /** @param {BandGenre} g @param {(string | null | undefined)[] | null | undefined} given @param {number} N @returns {BandGx} */
 function genreCtx(g, given, N) {
   const flags = new Set(g.flags || []), chant = CHANT.test(idiom(g));
-  if (chant) { flags.delete('LEAN'); flags.delete('HARM'); flags.add('NOKIT'); }
+  if (chant) { flags.delete('LEAN'); flags.delete('HARM'); }
   const modeName = MODES[g.mode]?.length === 5 ? 'ION' : (MODES[g.mode] ? g.mode : 'AEO');
   const mode = /** @type {number[]} */ (MODES[modeName]), subj = MODES[g.subj] || mode;
   given = given || [];
@@ -802,8 +802,9 @@ const holdOf = (gx, c) => { const cy = gx.cycles[c]; return gx.hold && !(gx.cyc2
 /** @param {BandGx} gx @param {number} seed @param {number | 'LOOP' | undefined} maxBars @returns {BandSection[]} */
 function sectionsOf(gx, seed, maxBars) {
   const r = rng(seed), g = gx.g, full = g.secbars || 8, half = full === 12 ? 4 : Math.max(4, full >> 1), RS = gx.rules && gx.rules.secs && gx.rules.secs.length ? gx.rules.secs : null;
+  const alone = gx.flags.has('NOKIT') && !/[1-9a-i]/.test(gx.texts[1] || '');   // (no drums and no bass: nobody to play an intro, or under a solo)
   /** @param {string} role @param {number} bars @param {number[] | null | undefined} use @returns {BandSection} */
-  const mk = (role, bars, use) => { const ro = /** @type {BandRole} */ (ROLES.includes(/** @type {BandRole} */ (role)) ? role : 'VERSE'); return /** @type {BandSection} */ ({ role: gx.chant && ro === 'SOLO' ? 'VERSE' : ro, bars: clamp(bars | 0 || full, 1, 64), gx, use: (use || []).slice(0, 4) }); };
+  const mk = (role, bars, use) => { const ro = /** @type {BandRole} */ (ROLES.includes(/** @type {BandRole} */ (role)) ? role : 'VERSE'); return /** @type {BandSection} */ ({ role: (gx.chant || alone) && ro === 'SOLO' ? 'VERSE' : ro, bars: clamp(bars | 0 || full, 1, 64), gx, use: (use || []).slice(0, 4) }); };
   // (a section of the genre's own form plays the named parts it says, the dice choosing where it says ANY)
   let nk = 0;
   /** @param {BandSection} s @param {BandGenreSection} q @param {number} gi */
@@ -831,6 +832,7 @@ function sectionsOf(gx, seed, maxBars) {
   const ir = gx.dr && !gx.chant && !own ? gx.dr.intro : null, or = gx.dr && !gx.chant && !own ? gx.dr.outro : null;
   if (ir === 'COLD' && secs.length > 2 && secs[0].role === 'INTRO') secs.shift();
   else if (ir === 'COUNT' && secs[0] && secs[0].role === 'INTRO') secs[0].bars = 1;
+  if (!own && alone && secs.length > 2 && secs[0].role === 'INTRO') secs.shift();
   const last = secs[secs.length - 1];
   if (or === 'FADE' && last && last.role === 'OUTRO') { last.fade = true; last.bars = Math.max(last.bars, 4); }
   // the genre's rules for a song (GENRE DESIGN's RULES): the sections it must have, none twice running, its length
@@ -1194,7 +1196,7 @@ B.RANGES = {
   'SAW LEAD': [48, 88], 'SQUARE LEAD': [50, 88], 'SYNC LEAD': [48, 88], 'PULSE LEAD': [50, 88], 'LEAD GUITAR': [52, 88], 'SURF GUITAR': [47, 84],
   'TENOR SAX': [44, 75], 'ALTO SAX': [49, 80], 'BARI SAX': [36, 69], 'FM SAX': [46, 80], CLARINET: [50, 86], TRUMPET: [54, 82], 'FM TRUMPET': [54, 82],
   'BRASS SECTION': [46, 82], 'FRENCH HORN': [41, 77], TUBA: [28, 58], TROMBONE: [40, 72], CELLO: [36, 76], CONTRABASS: [28, 55], SHENAI: [55, 84], ERHU: [55, 86], MELODICA: [53, 84],
-  'VOX LEAD': [48, 74], CANTOR: [48, 67], SCHOLA: [48, 67], 'CHANT BASSES': [36, 52], ORGANALIS: [41, 60], 'CHOIR 1': [48, 76], 'CHOIR 2': [48, 74], 'CHOIR 3': [48, 76],
+  'VOX LEAD': [48, 74], CANTOR: [48, 67], SCHOLA: [48, 67], 'CHANT BASSES': [36, 52], ORGANALIS: [41, 67], 'CHOIR 1': [48, 76], 'CHOIR 2': [48, 74], 'CHOIR 3': [48, 76],
   'CHOIR 4': [48, 79], SOPRANO: [60, 81], WHISPER: [48, 74], 'ROBOT VOX': [45, 72], 'BASS SINGERS': [36, 62], 'WOW BASS': [28, 55],
   'NYLON GUITAR': [40, 84], 'STEEL GUITAR': [40, 84], 'CLEAN GUITAR': [40, 84], 'JAZZ GUITAR': [40, 84], 'CRUNCH GUITAR': [40, 84], 'DIST GUITAR': [40, 84],
   'FUZZ GUITAR': [40, 84], 'WAH GUITAR': [40, 84], 'SHOEGAZE WALL': [40, 84], SITAR: [48, 84], BANJO: [48, 84], OUD: [43, 79], LUTE: [43, 79], KOTO: [48, 88],
@@ -2931,7 +2933,8 @@ function fxFor(g) {
 // ======================================================================= plainchant
 // The chant genres are not a band playing themes: a cantor intones, the schola answers (the antiphon), the cantor sings
 // the psalm verses on the mode's reciting tone, the antiphon comes back between them, a doxology, and an Amen that
-// comes home to the final. Free rhythm on the grid: a syllable a neume, longer on the stressed vowels (two to four notes:
+// comes home to the final. Each line follows the shape of the genre's own lead line. Rites that go another way have a
+// plan of their own (CHANT_WAYS). Free rhythm on the grid: a syllable a neume, longer on the stressed vowels (two to four notes:
 // pes, clivis, torculus, porrectus), a melisma on an Alleluia's last vowel (the jubilus), each line falling to the final.
 // The voices are men's (the final between D3 and A3). ORGANUM adds the vox organalis a fourth below (a fifth where the
 // fourth would leave the mode), meeting the chant in unison at the start and the end of each line; the Byzantine and
@@ -2944,6 +2947,17 @@ const CHANT_TEXTS = [
   { ant: ['Salve Regina mater misericordiae', 'vita dulcedo et spes nostra salve', 'O clemens o pia o dulcis Virgo Maria'], ps: ['Ad te clamamus exsules filii Hevae | ad te suspiramus gementes et flentes', 'Eia ergo advocata nostra | illos tuos misericordes oculos ad nos converte', 'Gloria Patri et Filio | et Spiritui Sancto'] },
 ];
 B.CHANT_TEXTS = CHANT_TEXTS;
+// how a rite differs from the cantor, schola and psalm of the plain kind. The words are old and nobody's: a sequence's
+// couplets, the thrice-holy in Greek and in Ge'ez, a litany in Hebrew, spelled as the Latin speller reads them
+/** @type {Record<string, { way: 'frame' | 'couplets' | 'organum' | 'verses' | 'grows' | 'solo', lines?: string[] }>} */
+const CHANT_WAYS = {
+  ANTIPHON: { way: 'frame' },
+  SEQUENCE: { way: 'couplets', lines: ['Veni Sancte Spiritus', 'Veni pater pauperum', 'Consolator optime', 'O lux beatissima', 'Da virtutis meritum'] },
+  ORGANUM: { way: 'organum' },
+  STICHERON: { way: 'verses', lines: ['Agios o Theos', 'Agios Ischyros', 'Agios Athanatos', 'eleison imas', 'Doxa Patri ke Yio', 'ke Agio Pnevmati'] },
+  ZEMA: { way: 'grows', lines: ['Kidus Egziabiher', 'Kidus Hayal', 'Kidus Hiyaw'] },
+  CHAZZANUT: { way: 'solo', lines: ['Avinu malkenu', 'shema kolenu', 'chanenu vaanenu', 'ki en banu maasim', 'ase imanu tsedaka'] },
+};
 // Latin into syllables: vowel nuclei (ae oe au ei one), a consonant between two vowels goes with the second, of two the
 // second (a stop with l or r, ch ph th qu together); the stress on the penult when it is long (a diphthong, or two
 // consonants after), else on the antepenult; of two syllables, the first
@@ -2974,24 +2988,29 @@ function latin(word) {
 B.latin = latin;
 /** @param {BandSongCtx} K @param {BandGx} gx @param {number} seed */
 function chantCompose(K, gx, seed) {
-  const BN = K.BN, r = rng(hash(seed, 77)), text = CHANT_TEXTS[seed % CHANT_TEXTS.length], kind = B.chantKind(idiom(gx.g));
+  const BN = K.BN, r = rng(hash(seed, 77)), text = CHANT_TEXTS[seed % CHANT_TEXTS.length], kind = B.chantKind(idiom(gx.g)), W = CHANT_WAYS[idiom(gx.g)];
+  // the genre's own lead line, for the shape of each line sung: [where in the line, the degree]
+  const shape = [...(gx.texts[3] || '')].flatMap((c, i, a) => /[1-9]/.test(c) ? [[i / a.length, +c - 1]] : /[a-i]/.test(c) ? [[i / a.length, 96 - c.charCodeAt(0)]] : []);
   const m7 = gx.mode, tdeg = gx.modeName === 'PHR' ? 5 : 4;
-  let F = 50 + mod(K.key - 50, 12); if (F > 57) F -= 12; if (F < 50) F += 12;   // the final: D3..A3, men's voices
+  let F = 50 + mod(K.key - 50, 12); if (F > 57) F -= 12; if (F < 50) F += 12; if (/SOPRANO/.test(B.soundFor(gx.g, 3))) F += 12;   // the final: D3..A3, men's voices, or an octave up
   /** @param {number} d */
   const pitch = d => { const o = Math.floor(d / 7); return F + 12 * o + m7[d - 7 * o]; };
   /** @param {string} line */
   const syls = line => line.split(/\s+/).filter(Boolean).flatMap(latin);
-  /** @param {string} line @param {boolean | undefined} jubilus @returns {BandChantNote[]} */
-  function neumatic(line, jubilus) {                  // an antiphon line as neumes: [{ d, l, tok, stress }]
+  /** @param {string} line @param {boolean | undefined} [jubilus] @param {{ plain?: boolean, up?: number, turn?: number }} [o] plain: a note a syllable; up: how much higher; turn: how often a note breaks into a turn @returns {BandChantNote[]} */
+  function neumatic(line, jubilus, o = {}) {                  // an antiphon line as neumes: [{ d, l, tok, stress }]
     const S = syls(line), n = S.length, out = /** @type {BandChantNote[]} */ ([]); let prev = 0;
-    const peak = tdeg + (r() < 0.5 ? 0 : 1);
+    const peak = tdeg + (r() < 0.5 ? 0 : 1), up = o.up || 0, top = Math.min(6, Math.max(tdeg, ...shape.map(x => x[1])) + up);
+    const goal = (/** @type {number} */ f) => { let d = peak * Math.sin(Math.PI * Math.min(1, f * 1.15)); if (shape.length) { d = shape[0][1]; for (const [at, x] of shape) if (at <= f) d = x; } return d + up; };
     S.forEach((x, i) => {
       const last = i === n - 1, f = n < 2 ? 1 : i / (n - 1);
-      let t = last ? 0 : Math.round(peak * Math.sin(Math.PI * Math.min(1, f * 1.15)) + (r() < 0.3 ? (r() < 0.5 ? -1 : 1) : 0));
-      t = clamp(clamp(t, prev - 2, prev + 2), -2, tdeg);   // (the line stays under the tenor but for its neumes: D3..E4 or so)
+      let t = last ? 0 : Math.round(goal(f) + (r() < 0.3 ? (r() < 0.5 ? -1 : 1) : 0));
+      t = i ? clamp(clamp(t, prev - 2, prev + 2), -2, top) : clamp(t, -2, top);   // (the line stays under its own top but for its neumes)
       /** @type {{ d: number, l: number }[]} */
       let notes;
-      if (last && jubilus) {                         // the jubilus: a long melisma up round the tenor and home
+      if (o.plain) notes = [{ d: last && !up ? 0 : t, l: last ? 6 : 2 }];
+      else if (o.turn && !last && r() < o.turn) notes = [{ d: t, l: 1 }, { d: t + 1, l: 1 }, { d: t, l: 1 }, { d: t - 1, l: 1 }, { d: t, l: x.stress ? 4 : 2 }];
+      else if (last && jubilus) {                         // the jubilus: a long melisma up round the tenor and home
         notes = []; let d = prev; const len = 8 + Math.floor(r() * 7);
         for (let k = 0; k < len; ++k) { const goal = k < len / 2 ? tdeg : 0; d = clamp(d + (d < goal ? 1 : d > goal ? -1 : (r() < 0.5 ? -1 : 1)), -1, tdeg + 1); notes.push({ d, l: k % 3 === 2 ? 2 : 1 }); }
         notes.push({ d: 1, l: 1 }, { d: 0, l: 6 });
@@ -3029,12 +3048,25 @@ function chantCompose(K, gx, seed) {
   const amen = [{ d: 2, l: 2, tok: 'a' }, { d: 3, l: 1, tok: 'a' }, { d: 2, l: 1, tok: 'a' }, { d: 1, l: 2, tok: 'a' }, { d: 1, l: 2, tok: 'men' }, { d: 0, l: 8, tok: 'en' }];
   const ant0 = neumatic(text.ant[0], text.jubilus);
   /** @type {[BandChantRole, number, BandChantNote[]][]} */
-  const plan = [['INTONATION', 3, ant0], ['ANTIPHON', 2, ant0], ['PSALM', 3, psalm(text.ps[0])], ['ANTIPHON', 2, neumatic(text.ant[1], text.jubilus)],
+  let plan = [['INTONATION', 3, ant0], ['ANTIPHON', 2, ant0], ['PSALM', 3, psalm(text.ps[0])], ['ANTIPHON', 2, neumatic(text.ant[1], text.jubilus)],
     ['PSALM', 3, psalm(text.ps[1])], ['ANTIPHON', 2, neumatic(text.ant[2], text.jubilus)], ['DOXOLOGY', 3, psalm(text.ps[2])], ['AMEN', 2, amen]];
+  const lines = W?.lines || [];
+  if (W?.way === 'frame') { const b = neumatic(text.ant[1]), frame = [...ant0, ...b];   // the tune, a psalm by half choirs, the same tune again
+    plan = [['ANTIPHON', 2, frame], ['PSALM', 3, psalm(text.ps[0])], ['PSALM', 2, psalm(text.ps[1])], ['ANTIPHON', 2, frame], ['DOXOLOGY', 3, psalm(text.ps[2])], ['ANTIPHON', 2, frame], ['AMEN', 2, amen]]; }
+  if (W?.way === 'couplets') plan = [...lines.flatMap((x, i) => { const l = neumatic(x, false, { plain: true, up: [0, 0, 2, 3, 0][i] }); return /** @type {typeof plan} */ ([['PSALM', 3, l], ['PSALM', 2, l]]); }), ['AMEN', 2, amen]];   // every line twice, by each side
+  if (W?.way === 'verses') plan = [...lines.map((x, i) => /** @type {(typeof plan)[0]} */ (['PSALM', i % 2 ? 2 : 3, neumatic(x, false, { turn: 0.25 })])), ['AMEN', 2, amen]];
+  if (W?.way === 'grows') { const l = lines.flatMap(x => neumatic(x)); plan = [['INTONATION', 3, l], ['ANTIPHON', 2, l], ['ANTIPHON', 2, l], ['ANTIPHON', 2, l], ['AMEN', 2, amen]]; }   // one chant again and again
+  if (W?.way === 'solo') plan = lines.map((x, i) => /** @type {(typeof plan)[0]} */ ([i === lines.length - 1 ? 'AMEN' : 'PSALM', 3, neumatic(x, i % 2 === 1, { turn: 0.4 }).map((n, k, a) => k === a.length - 1 ? { ...n, d: i % 2 ? 0 : 2, l: 8, pause: 4 } : n)]));   // rests on the third, then home
+  if (W?.way === 'organum') plan = [['INTONATION', 3, ant0], ['ANTIPHON', 2, neumatic(text.ant[0])], ['PSALM', 3, neumatic(text.ant[1], false, { plain: true })], ['ANTIPHON', 2, neumatic(text.ant[1])], ['PSALM', 3, neumatic(text.ant[2], false, { plain: true }).slice(-9)], ['AMEN', 2, amen]];
   const secs = /** @type {BandSection[]} */ ([]), bars = /** @type {BandNote[][][]} */ ([[], [], [], []]), words = /** @type {string[][]} */ ([]), toks = /** @type {string[][]} */ ([[], [], [], []]), cnt = /** @type {Record<string, number>} */ ({});
   let bar = 0;
-  plan.forEach(([role, who, line]) => {
+  const drums = !gx.flags.has('NOKIT');
+  plan.forEach(([role, who, line], pass) => {
     let st = 0;
+    const florid = W?.way === 'organum' && role === 'PSALM', chant = line;   // the chant held a bar to a note, and a quick voice over it in long and short
+    if (florid) { let d = 4; line = chant.flatMap((x, i) => { const out = /** @type {BandChantNote[]} */ ([]), end = i === chant.length - 1;
+      for (let at = 0; at < BN; at += 3) { const to = Math.min(6, x.d + (r() < 0.5 ? 4 : 5)), close = at + 3 >= BN; d = close && end ? x.d + 4 : d + clamp(to - d, -1, 1) || d + 1; out.push(close ? { d, l: 3, tok: x.tok.slice(-1) } : { d, l: 2, tok: at ? x.tok.slice(-1) : x.tok }); if (!close) out.push({ d: d + (r() < 0.6 ? 1 : -1), l: 1, tok: x.tok.slice(-1) }); }
+      return out; }); }
     const notes = line.map(x => { const n = /** @type {{ s: number, n: number, l: number, v: number, tok: string, pause?: number }} */ ({ s: st, n: pitch(x.d), l: x.l, v: 78 + (x.stress ? 10 : 0) + (who === 2 ? 6 : 0), tok: x.tok, pause: x.pause }); st += x.l + (x.pause || 0); return n; });
     // legato: on a MONO track a note that overlaps the next sings straight on into it (the next syllable, or the
     // melisma's vowel again) without a new attack; a line breathes only at its pauses and its end
@@ -3047,15 +3079,18 @@ function chantCompose(K, gx, seed) {
     const lay = (m, ns) => ns.forEach(x => { const b = bar + Math.floor(x.s / BN); (bars[m][b] = bars[m][b] || []).push({ s: x.s % BN, n: x.n, l: x.l, v: clamp(x.v, 1, 126) }); toks[m].push(x.tok); });
     const sing = role === 'AMEN' ? [2, 3] : [who];
     sing.forEach(m => lay(m, notes.map(x => Object.assign({}, x, { v: x.v - (m === 3 && sing.length > 1 ? 8 : 0) }))));
-    if (kind === 'organum' && role !== 'INTONATION') {   // the vox organalis
+    if (florid) lay(1, chant.map((x, i) => ({ s: i * BN, n: pitch(x.d), l: BN, v: 74, tok: x.tok })));
+    else if (kind === 'organum' && W?.way !== 'organum' && role !== 'INTONATION') {   // the vox organalis: a fourth below, then it stops on a note while the chant comes down to it
       let last = /** @type {number | null} */ (null); const inMode = /** @param {number} p */ p => m7.includes(mod(p - K.key, 12));
       lay(1, notes.map((x, i) => {
-        const p = i === 0 || i === notes.length - 1 ? x.n : inMode(x.n - 5) ? x.n - 5 : inMode(x.n - 7) ? x.n - 7 : last == null ? x.n - 5 : last;
+        const p = i === 0 || i === notes.length - 1 ? x.n : last != null && i > notes.length * 0.55 && last <= x.n && x.n - last < 8 ? last : inMode(x.n - 5) ? x.n - 5 : inMode(x.n - 7) ? x.n - 7 : last == null ? x.n - 5 : last;
         last = p; return Object.assign({}, x, { n: p, v: x.v - 10 });
       }));
     }
     if (kind === 'ison') for (let k = role === 'INTONATION' ? 1 : 0; k < nb; ++k) lay(1, [{ s: k * BN, n: F - 12, l: BN, v: 64, tok: 'ah' }]);
-    for (let k = 0; k < nb; ++k) words[bar + k] = ['', kind === 'organum' && role !== 'INTONATION' ? 'ORGANUM' : kind === 'ison' ? 'ISON' : '',
+    if (drums && (W?.way !== 'grows' || pass > 1)) for (let k = 0; k < nb; ++k) [...LANES].forEach((lane, n) => [...(gx.g.drums?.[lane] || '')].forEach((c, s) => {   // (the genre's drums, once the voices have sung it alone)
+      if (c === '.' || r() * 100 >= (gx.g.chance?.[lane]?.[s] ?? 100)) return; (bars[0][bar + k] = bars[0][bar + k] || []).push({ s, n, l: 1, v: (c === 'X' ? 100 : 82) - (role === 'AMEN' ? 20 : 0) }); }));
+    for (let k = 0; k < nb; ++k) words[bar + k] = [drums && (W?.way !== 'grows' || pass > 1) ? 'GROOVE' : '', kind === 'organum' && role !== 'INTONATION' ? 'ORGANUM' : kind === 'ison' ? 'ISON' : '',
       role === 'AMEN' ? 'AMEN' : who === 2 ? 'ANTIPHON' : '', role === 'AMEN' ? 'AMEN' : role === 'INTONATION' ? 'INTONES' : who === 3 ? 'TONE' : ''];
     bar += nb;
   });
@@ -3431,11 +3466,12 @@ B.build = (song, o) => {
     // Each player gets a separate theme and random stream. Adding one leaves earlier lines intact.
     const sd = [...player.name].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, seed);
     const themes = gx.texts.slice(); if (player.theme) themes[m] = player.theme;
-    const own = genreCtx(g, themes, K.BN);
+    const pg = m && player.sound ? { ...g, sounds: g.sounds.map((x, i) => i === m ? /** @type {string} */ (player.sound) : x) } : g;   // (written for its own sound's range)
+    const own = genreCtx(pg, themes, K.BN);
     if (!m) { own.forceKit = true; own.flags.delete('NOKIT'); }
     const score = { ...form, secs: form.secs.map(s => ({ ...s, gx: own, vars: [0, 0, 0, 0], vb: undefined, tx: undefined })) };
     const music = composer(K, score, H, sd)([m], res.bars);
-    if (lift && m) applyLift(music.bars, lift, [m], () => B.castRange(g, m));
+    if (lift && m) applyLift(music.bars, lift, [m], () => B.castRange(pg, m));
     const cued = units.secs.some(s => s.parts?.[player.name] != null);
     const t = newTrack(out, { name: player.name }), tr = out.tracks[t];
     tr.patterns = []; tr.div = g.meter === '128' ? 3 : 1;
@@ -4115,7 +4151,7 @@ const strHash = s => { let h = 2166136261; for (let i = 0; i < s.length; ++i) h 
 const styleOfG = g => { try { return typeof B.styleOf === 'function' ? B.styleOf(g) : 'pop'; } catch (e) { return 'pop'; } };
 
 // One chord stays where it is the music: a drone, a raga or a maqam, chant, techno and its kin, a gamelan, a lyre, a field holler.
-const ONE_IS_RIGHT = /^(TECHNO|ELECTRO BODY|BLEEP TECHNO|INDUS|HARDCORERAVE|ELECTRO-INDU|KRAUT|MOTORIK|DRONE|BERLINSCHOOL|GQOM|FOOTWORK|DUBSTEP|FUNK CARIOCA|MODAL JAZZ|INDO JAZZ|HAMBONE|FIELD HOLLER|PYGMY|HUI OPERA|PEKING OPERA|KUNQU|QINQIANG|SIZHU|YAYUE|GAGAKU|TAPPA|THUMRI|KRITI|VARNAM|CARNATIC|TAQSIM|GUQIN|DHRUPAD|BADA KHYAL|KHYAL|OTTOMAN|DASTGAH|DOINA|PIPA|RAGA|GAMELAN|ANDALUSI|ZAJAL|TASNIF|NUBA|FIRQA|TARAB|BEIRUT TARAB|MUWASHSHAH|OXYRHYNCHUS|HOHLEFELS|JIAHU|URLYRE|HURRIAN CULT|DELPHIC|CARMEN|ABBASID|QIYAN COURT|SKOLION)$/;
+const ONE_IS_RIGHT = /^(AFROBEAT|MIAMI BASS|DUB|ACID HOUSE|BULGARIAN|NORDIC FOLK|TROUBADOUR|SEANNOS|HARDINGFELE|TECHNO|ELECTRO BODY|BLEEP TECHNO|INDUS|HARDCORERAVE|ELECTRO-INDU|KRAUT|MOTORIK|DRONE|BERLINSCHOOL|GQOM|FOOTWORK|DUBSTEP|FUNK CARIOCA|MODAL JAZZ|INDO JAZZ|HAMBONE|FIELD HOLLER|PYGMY|HUI OPERA|PEKING OPERA|KUNQU|QINQIANG|SIZHU|YAYUE|GAGAKU|TAPPA|THUMRI|KRITI|VARNAM|CARNATIC|TAQSIM|GUQIN|DHRUPAD|BADA KHYAL|KHYAL|OTTOMAN|DASTGAH|DOINA|PIPA|RAGA|GAMELAN|ANDALUSI|ZAJAL|TASNIF|NUBA|FIRQA|TARAB|BEIRUT TARAB|MUWASHSHAH|OXYRHYNCHUS|HOHLEFELS|JIAHU|URLYRE|HURRIAN CULT|DELPHIC|CARMEN|ABBASID|QIYAN COURT|SKOLION)$/;
 B.ONE_IS_RIGHT = ONE_IS_RIGHT;
 
 // ---- 5. the feel: swing (the song's 50..75) and what it swings (8ths or 16ths), by style, then by name
