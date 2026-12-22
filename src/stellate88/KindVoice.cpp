@@ -139,6 +139,13 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
             const float reach=o.type==OP_BRASS ? .034f : .060f;
             c.air*=1+hold*reach*(restless(c.seed,1.7*t)+.8f*restless(c.seed^0x5bd1u,9*t));
             c.hz*=s88m::exp2(hold*.0030f*(restless(c.seed^0x77u,1.6*t)+.8f*restless(c.seed^0xa11u,8*t)));
+            // An orchestral double reed is not held straight: a slow pulse of the breath, once the note is settled.
+            if(paired && o.wave<7){
+                const float swell=amount*kind::clip((time-.35f)*2.2f,0,1);
+                const float pulse=s88m::sin(6.2831853f*(5.2f*time+.35f*restless(c.seed^0x3c1u,.9*t)));
+                c.air*=1+.060f*swell*pulse;
+                c.hz*=s88m::exp2(.0125f*swell*pulse);
+            }
         }
         if(o.type==OP_PHYS && o.wave==material::ModelIndex){
             c.air*=1+.08f*fittedOnset(7);

@@ -19,15 +19,16 @@ namespace {
 using namespace wind;
 enum { OPEN, STOPPED, CAVITY };
 // low, hi: the range (MIDI); fc: the tone holes' or the open end's cutoff (Hz); radius: the bore's (m); end: OPEN ..;
-// vib: the pulse's rate (Hz); tilt: how much of the pulse is pitch
+// vib: the pulse's rate (Hz); bend: its reach in pitch, wide open (cents). Recorded (25 keys at three dynamics, a flutist's vibrato): 5 a
+// second, 25 cents from top to bottom and 4 dB, the pitch highest where the note is loudest
 struct FlueDef { int low, hi; double fc, radius; int end; float vib, bend; };
 const FlueDef DEFS[6] = {
-    { 59, 98, 2600, .0095, OPEN, 5.1f, .30f },    // flute
-    { 74, 110, 4200, .0055, OPEN, 5.6f, .30f },   // piccolo
-    { 53, 98, 3200, .0080, OPEN, 5.0f, .35f },    // recorder, bass to soprano: the bore scaled with the note
-    { 55, 91, 5000, .0065, STOPPED, 5.3f, .25f }, // pan pipes
-    { 62, 89, 2000, .0100, OPEN, 4.6f, .9f },     // shakuhachi
-    { 72, 98, 6000, .0200, CAVITY, 5.2f, .8f },   // ocarina
+    { 59, 98, 2600, .0095, OPEN, 5.1f, 40 },     // flute
+    { 74, 110, 4200, .0055, OPEN, 5.6f, 36 },    // piccolo
+    { 53, 98, 3200, .0080, OPEN, 5.0f, 25 },     // recorder, bass to soprano: the bore scaled with the note
+    { 55, 91, 5000, .0065, STOPPED, 5.3f, 25 },  // pan pipes
+    { 62, 89, 2000, .0100, OPEN, 4.6f, 60 },     // shakuhachi
+    { 72, 98, 6000, .0200, CAVITY, 5.2f, 45 },   // ocarina
 };
 const Line PIPE { 0, 2047 }, JET { 2048, 511 };
 
@@ -44,7 +45,7 @@ struct Flue {
     float mixE = 0.4f, nj = 0, nd = 0, chiff = 0, chiffK = 0, xi = 0.3f, uRef = 1;
     float hpK = 0, hp = 0, dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, rel = 1, relG = 1, wander = 0, kWan = 0.0001f;
     float ease = 1; // (a soft note is let in slowly: the recorded flute takes .13 s at pp, .05 s from mf up)
-    float vPh = 0, fPh = 0, vHz = 5, vBend = 0, vibEnv = 0, kVib = 0.0001f;
+    float vPh = 0, fPh = 0, vHz = 5, bend = 0, pulse = 0, vibEnv = 0, kVib = 0.0001f;
     Biquad cav, air, small, hiss;
     Rng rng;
     radiation::Radiator radi;
@@ -90,14 +91,14 @@ void control(Mem m, const Ctl& c, bool first) {
     S.nj = float(fNJ); S.nd = float(fND);
     S.flT = c.flutter > 0 ? c.flutter : c.growl > 0 ? c.growl : clip(o.snap / 100, 0, 1);
     S.vibT = clip(c.posZ, 0, 1);
-    S.vHz = H.vib; S.vBend = H.bend;
+    S.vHz = H.vib; S.bend = H.bend;
     // ---- the pipe
     const double hz = c.hz < 40 ? 40 : c.hz > 6000 ? 6000 : c.hz, T = sr / hz;
     const double cents = FITP("tune", fitted::keyAt(fitted::FLUE_TUNE, row, 12 * s88m::log2(hz / 440) + 69 - H.low));
     const double size = S.model == 2 ? s88m::pow(2.0, -(c.note - 72) / 24.0) : 1; // (a smaller recorder for a higher part)
     S.pipe.pipe = PIPE; S.pipe.jet = JET; S.pipe.stopped = H.end == STOPPED;
     S.dT = S.pipe.tune(hz, cents, H.fc * fFC / size, H.radius * size, sr);
-    if (H.end == CAVITY) S.cav.bandpass(hz * s88m::pow(2.0, -cents / 1200), 28, 1, sr);
+    if (H.end == CAVITY) S.cav.bandpass(hz * s88m::pow(2.0, (double(H.bend * S.pulse) - cents) / 1200), 28, 1, sr);
     // ---- the jet: its travel a share of the period (DAMP: shorter or longer), what it still follows
     S.pipe.follow(fFJ * hz, sr);
     const double jd = fTJ * T * s88m::pow(2.0, (clip(o.damp / 100, 0, 1) - 0.5) * 0.8);
@@ -138,16 +139,17 @@ float tick(Mem m, float pm) {
     } else S.env -= S.env * (dt / S.eR * 4.6f);
     S.env = snap0(S.env);
     S.u += (S.uT - S.u) * k; S.off += (S.offT - S.off) * k; S.nz += (S.nzT - S.nz) * k; S.fl += (S.flT - S.fl) * k; S.vib += (S.vibT - S.vib) * k;
-    S.pipe.d += (S.dT - S.pipe.d) * double(S.kLen); S.j += (S.jT - S.j) * double(S.kLen);
+    S.pipe.d += (S.dT * (1 - double(5.776e-4f * S.bend * S.pulse)) - S.pipe.d) * double(S.kLen); S.j += (S.jT - S.j) * double(S.kLen);
     if (!S.stopped && S.t > S.tHold) S.tauT = 0;
     if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
     // ---- the breath: its pulse (after a moment), its small wander, the tongue
     S.vibEnv += ((S.held && S.t > 0.25 ? 1.f : 0.f) - S.vibEnv) * S.kVib;
     S.vPh += S.vHz * dt; if (S.vPh >= 1) S.vPh -= 1;
-    const float pulse = S.vib * S.vibEnv * s88m::sin(2 * float(PI) * S.vPh);
+    S.pulse = S.vib / (S.vib + .35f) * S.vibEnv * s88m::sin(2 * float(PI) * S.vPh); // (a little goes far, and it never runs wild)
+    const float pulse = S.pulse;
     const float white = S.rng.bi();
     S.wander += (white - S.wander) * S.kWan;
-    float u = S.u * S.env * (1 - S.tau) * (1 + 0.22f * pulse + 1.2f * S.wander) + pm * 0.1f;
+    float u = S.u * S.env * (1 - S.tau) * (1 + 0.12f * pulse + 1.2f * S.wander) + pm * 0.1f;
     if (S.fl > 0.001f) { S.fPh += 24 * dt; if (S.fPh >= 1) S.fPh -= 1; const float r = 0.5f + 0.5f * s88m::cos(2 * float(PI) * S.fPh); u *= 1 - 0.85f * S.fl * r * r; }
     if (u < 0) u = 0;
     const float eddy = S.small.run(S.air.run(white));
@@ -175,7 +177,7 @@ float tick(Mem m, float pm) {
     out += (S.nd * S.nz + 0.25f * burst * S.nd) * u * u * S.hiss.run(S.rng.bi());
     const float dc = out - S.dcX + S.dcR * S.dcY;
     S.dcX = out; S.dcY = snap0(dc);
-    float o = S.radi.run(dc * S.gain);
+    float o = S.radi.run(dc * S.gain) * (1 + .5f * pulse);
     if (!(o == o)) o = 0;
     { const float ao = o < 0 ? -o : o; if (ao > 2) { const float x = (ao - 2) * 2; o = (o < 0 ? -1.f : 1.f) * (2 + 0.5f * x / (1 + x)); } }
     S.quiet = (!S.held && S.env < 1e-4f && o < 1e-5f && o > -1e-5f) ? S.quiet + 1 : 0;
