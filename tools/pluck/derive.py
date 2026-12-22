@@ -55,6 +55,7 @@ def build(n):
     if P['nMode']: P['mHz'] = np.array(P['mHz'][:int(P['nMode'])]) * s; P['mLoss'] = np.array(P['mLoss'][:int(P['nMode'])]) * s; P['mG'] = np.array(P['mG'][:int(P['nMode'])]) * s; q = P['mHz'] < 15000; P['mHz'], P['mLoss'], P['mG'] = P['mHz'][q], P['mLoss'][q], P['mG'][q]
     P['pluckM'] = d['pluck'] if not d.get('every') else P['pluckM'] * .8
     P['fc'] = np.array(P['fc']) * d['fc']; P['course'], P['courseCents'] = d['course'], d['courseCents']; P['struck'] = d.get('struck', 0)
+    P['fc'][0], P['fc'][2] = P['fc'][1] * .45, min(P['fc'][2], P['fc'][1] * 2.2); P['lev'] = [P['lev'][1] - 11, P['lev'][1], P['lev'][1] + 5] # (a relative's extremes are its player's, not the instrument's)
     if d.get('struck'): P['steep'], P['pluckM'], P['follow'] = 2.2, d['pluck'], 1
     if 'fretLoss' in d: P['fretLoss'] = d['fretLoss']
     print('==', n, 'from', d['frm'], '| tension', ' '.join('%.0f' % t for t in T), 'N | stiffness', ' '.join('%.1e' % b for b in B)); return d, P

@@ -435,6 +435,16 @@ def loudness(I, N, P):
     return want
 
 
+def unheard(vels, P, soft=.45, hard=2.0):
+    """a dynamic with no recording: the hand's corner goes as it does on the instruments recorded at every dynamic (their middle: under
+    half of mf's at pp, twice at ff), what was heard kept where it was heard; and pp no more than 14 dB under mf"""
+    v = np.asarray(vels); l = np.log(np.array(P['fc'], float)); u = float(np.median(np.clip(1 + (v[v > .55] * 127 - 80) / 32, 1, 2))) - 1 if (v > .55).any() else 0
+    at = l[1] + (l[2] - l[1]) * u
+    if (v > .8).sum() < 5: l[1] = at - u * np.log(hard); l[2] = l[1] + np.log(hard)
+    if (v < .5).sum() < 5: l[0] = l[1] + np.log(soft); P['lev'] = list(P['lev']); P['lev'][0] = max(P['lev'][0], P['lev'][1] - 14)
+    P['fc'] = np.exp(l); return P
+
+
 def run(name, budget=240, ship=False):
     I = dict(INST[name], name=name); t0 = time.time()
     print('==', name, flush=True)
@@ -466,7 +476,7 @@ def run(name, budget=240, ship=False):
     before = score(I, hold, probe='probe_before') if I.get('was') else None
     if before: print('  held out, before:', summary(before), flush=True)
     print('  held out, measured:', summary(score(I, hold, full(I, P))), flush=True)
-    P = search(I, N, P, budget); loudness(I, N, P)
+    P = unheard([n['vel'] for n in N], search(I, N, P, budget)); loudness(I, N, P)
     after = score(I, hold, full(I, P)); print('  held out, after:   ', summary(after)); print('  fitted, after:     ', summary(score(I, [n for n in N if not n['held']], full(I, P))), '(%.0f s)' % (time.time() - t0), flush=True)
     out = dict(name=name, model=I['model'], notes=[len(N) - len(hold), len(hold)], sets=I['sets'], before=summary(before) if before else None, after=summary(after), prof=full(I, P))
     if '--out' in sys.argv or not ship: json.dump(out, open(os.path.join(lab.LAB, 'fit_%s.json' % name), 'w'))
