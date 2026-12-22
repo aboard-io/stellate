@@ -19,7 +19,7 @@ def p_effect(fx_type, size, word)
 end
 
 # ONE OF A FEW: options that exclude each other, joined, one Tab stop, arrows move. opts: [[value, label, icon, tip], ...]
-# (icon and tip optional). act runs with .value set to the option's; key names another field for it
+# (icon and tip optional; icon a name of p_icon's, or a node). act runs with .value set to the option's; key names another field for it
 def p_seg(name, opts, value, act, key, tone)
   let cells = []
   for o in opts
@@ -32,8 +32,9 @@ def p_seg(name, opts, value, act, key, tone)
     end
     a[key ?? "value"] = o[0]
     let ch = []
-    let has_ico = len(o) > 2 and o[2] != none and o[2] != ""
-    if has_ico
+    if len(o) > 2 and type(o[2]) == "map"
+      push(ch, o[2]) # (its own picture: p_art, or any node)
+    elif len(o) > 2 and o[2] != none and o[2] != ""
       push(ch, p_icon(o[2], 14))
     end
     if o[1] != none and str(o[1]) != ""

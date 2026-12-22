@@ -3825,17 +3825,28 @@ function moveChord(progIdx, from, to, dragId) {
   return ok;
 }
 
+/** the note grid's column of names: a drum's name, mute, solo and menu; on a phone its name and the menu */
+const neKeyW = isDrums => (window.innerWidth <= 768 ? (isDrums ? 104 : 52) : (isDrums ? 184 : 68));
+/** the pattern in the editor, made first when the cell is empty; its number, or -1 */
+function ensureEditorPattern() {
+  const ed = ui.editor, s0 = song(), tr = s0.tracks[ed.track];
+  if (ed.pat >= 0) return ed.pat;
+  if (!tr || tr.patterns.length >= E.PATTERNS_MAX) return -1;
+  const idx = tr.patterns.length, add = O.insert(['tracks', ed.track, 'patterns'], idx, { name: E.nextPatternName(tr), len: ed.draft_len || 16, notes: [], mangles: [], lanes: [] });
+  if (Doc.dispatch([add].concat(E.setCell(O.applyAll(s0, [add]), ed.sec, ed.track, idx, false)), { label: 'NEW PATTERN' })) ed.pat = idx;
+  return ed.pat;
+}
 function computeEditorFit(isDrums, steps) {
   const neBody = document.querySelector('.ne-body');
   const mob = window.innerWidth <= 768;
   const bodyW = (neBody && neBody.clientWidth > 120) ? neBody.clientWidth : Math.max(320, window.innerWidth - (mob ? 18 : 46));
   const bodyH = (neBody && neBody.clientHeight > 120) ? neBody.clientHeight : Math.max(240, window.innerHeight - 280);
-  const keyW = isDrums ? 248 : 68;
+  const keyW = neKeyW(isDrums);
   const sbPad = (neBody && neBody.clientWidth > 120) ? 0 : (isDrums ? 4 : 16);
   const availW = Math.max(160, bodyW - keyW - sbPad);
   const rawStep = availW / Math.max(1, steps || 16);
-  const step_w = clamp(Math.floor(rawStep * 100) / 100, 14, 240);
-  const row_h = isDrums ? clamp(Math.floor((bodyH - 28) / 8), 32, 76) : 24;
+  const step_w = clamp(Math.floor(rawStep * 100) / 100, mob ? 24 : 14, 240); // (24: a step a finger can find; the rest scrolls)
+  const row_h = isDrums ? clamp(Math.floor((bodyH - (mob ? 40 : 28)) / 8), 32, 76) : 24;
   return { step_w, row_h };
 }
 
@@ -4866,6 +4877,8 @@ function buildHostContext(s) {
     scale_steps: scaleSteps,
     scale_notes_str: scaleNotesStr,
     ne_root_pc: curKey,
+    ne_narrow: window.innerWidth <= 768,
+    ne_key_w: ui.editor ? neKeyW(!!(s.tracks[ui.editor.track] && s.tracks[ui.editor.track].mode === 3)) : 68,
     ne_scale_pcs: scaleSteps.map(iv => mod(curKey + iv, 12)),
     ...(() => {
       const fallbackPcs = [curKey, mod(curKey + (scaleSteps[2] ?? 4), 12), mod(curKey + (scaleSteps[4] ?? 7), 12)];
@@ -5708,6 +5721,8 @@ function buildHostContext(s) {
         mine: !!v.mine,
         playing: ci === playIdx,
         notes_lbl: notesLbl,
+        notes: (v.notes || []).slice(),
+        tones: M.CHORD_TONES && M.CHORD_TONES[q] ? M.CHORD_TONES[q].length : 3,
       };
     });
     ctx.cof_total_beats = chords.reduce((sum, ch) => sum + (ch.beats != null ? Number(ch.beats) : 4), 0);
@@ -5723,6 +5738,8 @@ function buildHostContext(s) {
         label: chordLetters(sg, s),
         deg: String(sg.deg || sg.root || 'I'),
       }));
+      ctx.cof_walks = [['P', 'major and minor change places on the same root'], ['R', 'its relative, two notes in common'], ['L', 'one note moves a semitone']]
+        .map(([move, why]) => ({ move, why, label: chordLetters(H.walk(chords[sel], s, move), s) }));
     }
   }
 
@@ -7184,7 +7201,7 @@ function attachDrag(el, spec) {
       if (e.target && e.target.closest && e.target.closest('.ne-key, .ne-step-head, .ne-sub-tag, .ne-sub-edge')) return;
       if (tool !== 'erase' && tool !== 'slice' && e.target && e.target.closest && e.target.closest('.ne-note')) return;
       e.preventDefault();
-      const keyW = spec.key_w || (spec.is_drums ? 248 : 68);
+      const keyW = spec.key_w || neKeyW(spec.is_drums);
       const headH = el.querySelector('.ne-step-head')?.getBoundingClientRect().height || 24;
       const stepW = spec.step_w || 34;
       const rowH = el.querySelector('.ne-row')?.getBoundingClientRect().height || spec.row_h || 20;
@@ -7204,22 +7221,7 @@ function attachDrag(el, spec) {
       const startPt = coordsAt(e.clientX, e.clientY);
       if (e.clientX - rect.left < keyW || e.clientY - rect.top < headH) return;
 
-      const ensurePatForEdit = () => {
-        if (ed.pat >= 0) return ed.pat;
-        const s0 = song();
-        const tr0 = s0.tracks[ed.track];
-        if (!tr0 || tr0.patterns.length >= E.PATTERNS_MAX) return -1;
-        const newPat = { name: E.nextPatternName(tr0), len: ed.draft_len || 16, notes: [], mangles: [], lanes: [] };
-        const newIdx = tr0.patterns.length;
-        const addOp = O.insert(['tracks', ed.track, 'patterns'], newIdx, newPat);
-        const s1 = O.applyAll(s0, [addOp]);
-        const ops = [addOp].concat(E.setCell(s1, ed.sec, ed.track, newIdx, false));
-        if (Doc.dispatch(ops, { label: 'NEW PATTERN' })) {
-          ed.pat = newIdx;
-          return newIdx;
-        }
-        return -1;
-      };
+      const ensurePatForEdit = ensureEditorPattern;
 
       if (tool === 'erase') {
         if (ed.pat < 0) return;
@@ -9166,6 +9168,7 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'ne_sel_set': window.S88Editors.run(act, ev, el); return;
     case 'ne_toggle_fold': {
       if (!ui.editor) return;
       ui.editor.scale_fold = !ui.editor.scale_fold;
@@ -12664,7 +12667,7 @@ async function dispatchAction(act, ev, el) {
       if (!ch) return;
       const tones = (M.CHORD_TONES && ch.q && M.CHORD_TONES[ch.q]) || (H.intervals ? H.intervals(ch.q) : [0, 4, 7]);
       const maxInv = Math.max(2, Math.min(3, tones.length - 1));
-      const nextInv = ((ch.inv || 0) + 1) % (maxInv + 1);
+      const nextInv = act.inv != null ? clamp(Number(act.inv), 0, maxInv) : ((ch.inv || 0) + 1) % (maxInv + 1);
       updateChordAt(act.prog_idx, act.idx, { inv: nextInv, voicing: null }, 'CHORD INVERSION');
       return;
     }
@@ -13604,6 +13607,7 @@ function scheduleRender() {
 }
 
 window.S88Kit.host((act, ev, el) => dispatchAction(act, ev, el));
+window.S88Editors.host({ ui, song, Doc, E, dispatchAction, dispatchQuiet, previewNote, render: scheduleRender, ensurePattern: ensureEditorPattern, barSteps: () => getSongMeter(song()).barSteps });
 let prevRenderedTree = null;
 let renderInFlight = false;
 let renderDirty = false;
@@ -19425,9 +19429,8 @@ function tick(nowMs) {
       steps = statusClock.steps + dtSec * ((statusClock.bpm / 60) * 4);
     }
     const localStep = mod(steps, patLen);
-    const neKeyW = (tr && tr.mode === 3) ? 248 : 68;
     const neStepW = ui.editor.step_w || 34;
-    const neLeft = neKeyW + localStep * neStepW;
+    const neLeft = neKeyW(tr && tr.mode === 3) + localStep * neStepW;
     if (Math.abs(neLeft - (nePh._lastLeft ?? -1)) >= 0.25) {
       nePh._lastLeft = neLeft;
       nePh.style.left = neLeft + 'px';
@@ -20249,6 +20252,8 @@ function classifyDrumKitFamily(k) {
 function buildRawMenuTree(act) {
   const s = song();
   const menu = act.menu || '';
+  const own = window.S88Editors.menu(menu, act); // (the editors' menus: ui/kit/editors.js)
+  if (own) return own;
   const ti = clamp(Number(act.track ?? ui.active_track ?? 0), 0, Math.max(0, s.tracks.length - 1));
   const tr = s.tracks[ti];
   const selSec = clamp(ui.selected_sec || 0, 0, Math.max(0, s.sections.length - 1));
@@ -21175,6 +21180,7 @@ function renderRawDeepMenuCols(items, anchorRect, anchorEl) {
       const lbl = document.createElement('span');
       lbl.className = 'raw-menu-lbl';
       lbl.textContent = it.label || '';
+      if (it.icon) { const ic = document.createElement('span'); ic.className = 'k-ico raw-menu-ico'; window.S88Icons.draw(ic, it.icon, 16); btn.appendChild(ic); }
       btn.appendChild(lbl);
 
       const clearSibs = () => {

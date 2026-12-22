@@ -373,7 +373,8 @@
     const selCh = (selIdx >= 0 && selIdx < path.length) ? path[selIdx] : null;
     const dots = cofDotPositions(geo, path);
 
-    const svg = mk('svg', { viewBox: '0 0 360 360', class: 'cof-svg' });
+    const svg = mk('svg', { viewBox: '0 0 360 360', class: 'cof-svg', role: 'toolbar', 'data-rove': '', 'aria-label': 'Circle of fifths: press a chord to add it' });
+    const held = container.contains(document.activeElement) ? document.activeElement.getAttribute('data-wkey') : null;
     svg.style.userSelect = 'none';
     svg.style.touchAction = 'none';
     addArrowMarker(svg, 'cof-arrow-red', '#E52521');
@@ -397,7 +398,8 @@
           : w.z === 0
             ? (w.isDiatonic ? '#FFF2C2' : '#FFFFFF')
             : (w.isDiatonic ? '#DDF4FC' : '#F2F1EC');
-      const g = mk('g', { style: 'cursor:pointer', 'data-wkey': w.z + ':' + w.pc });
+      const g = mk('g', { style: 'cursor:pointer', 'data-wkey': w.z + ':' + w.pc, role: 'button', tabindex: '-1',
+        'aria-label': 'Add ' + geo.names[w.pc] + (w.z ? ' minor' : ' major') + (w.roman ? ', ' + w.roman + ' in this key' : '') });
       const p = mk('path', {
         d: arcD(geo.cx, geo.cy, w.rIn, w.rOut, w.a0, w.a1),
         fill, stroke: '#111111', 'stroke-width': 2,
@@ -435,6 +437,13 @@
       g.addEventListener('click', ev => {
         if (ev.shiftKey && opts.onModulate) opts.onModulate(w.pc, w.z);
         else if (opts.onAddWedge) opts.onAddWedge(w.pc, w.z);
+      });
+      // by keyboard: one Tab stop, the arrows go round (ui/kit/kit.js), Enter or Space adds the chord, Shift makes it the key
+      g.click = () => g.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      g.addEventListener('keydown', ev => {
+        if (ev.key !== 'Enter') return;
+        ev.preventDefault(); ev.stopPropagation();
+        g.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: ev.shiftKey }));
       });
       svg.appendChild(g);
     }
@@ -574,7 +583,7 @@
         let a0 = Math.atan2(sy0 - d.y, sx0 - d.x);
         let turn = 0;
         let lastBeats = d.beats;
-        showHud('#' + (d.idx + 1) + ' · ' + lastBeats + ' BT');
+        showHud('#' + (d.idx + 1) + ' · ' + lastBeats + ' BEATS');
 
         const onMove = mv => {
           if (pid != null && mv.pointerId != null && mv.pointerId !== pid) return;
@@ -594,7 +603,7 @@
             knobHit.setAttribute('cy', nhy.toFixed(1));
             knobVis.setAttribute('cx', nhx.toFixed(1));
             knobVis.setAttribute('cy', nhy.toFixed(1));
-            showHud('#' + (d.idx + 1) + ' · ' + nextB + ' BT');
+            showHud('#' + (d.idx + 1) + ' · ' + nextB + ' BEATS');
             if (opts.onSetBeats) opts.onSetBeats(d.idx, nextB, dragId, true);
           }
         };
@@ -794,6 +803,10 @@
 
     container.innerHTML = '';
     container.appendChild(svg);
+    if (held) { // (it was drawn again under the keyboard)
+      const again = svg.querySelector('[data-wkey="' + held + '"]');
+      if (again) { again.setAttribute('tabindex', '0'); again.focus({ preventScroll: true }); }
+    }
   }
 
   // ---- 2. TONNETZ LATTICE GEOMETRY & HYDRATOR ------------------------------
@@ -1150,7 +1163,7 @@
       x: keyW / 2, y: headH + gridH + pedalH / 2 + 3, 'text-anchor': 'middle',
       'font-family': 'ui-monospace, monospace', 'font-size': 8, 'font-weight': 900, fill: '#FFFFFF',
     });
-    ptTxt.textContent = 'PEDAL';
+    ptTxt.textContent = 'HOLD';
     svg.appendChild(ptTxt);
 
     // Empty state message
@@ -1159,7 +1172,7 @@
         x: keyW + colW / 2, y: headH + gridH / 2, 'text-anchor': 'middle',
         'font-family': 'ui-monospace, monospace', 'font-size': 11, 'font-weight': 900, fill: '#4A4A44',
       });
-      em.textContent = 'Add chords in Sequence or Tonnetz to edit voices.';
+      em.textContent = 'Add chords on the circle to move their notes.';
       svg.appendChild(em);
     }
 
@@ -1194,7 +1207,7 @@
         'font-family': 'ui-monospace, monospace', 'font-size': 8.5, 'font-weight': 800,
         fill: (isPlay || isSel) ? '#E8F0FF' : '#4A4A44', 'pointer-events': 'none',
       });
-      metaTxt.textContent = col.beats + 'bt';
+      metaTxt.textContent = col.beats + ' beats';
       hg.appendChild(metaTxt);
       hg.addEventListener('pointerdown', ev => { if (ev.button === 0) ev.preventDefault(); });
       hg.addEventListener('click', () => { if (opts.onSelect) opts.onSelect(col.idx); });
@@ -1210,7 +1223,7 @@
         x: x + colW - 21.5, y: 34, 'text-anchor': 'middle',
         'font-family': 'ui-monospace, monospace', 'font-size': 7.5, 'font-weight': 900, fill: '#111111', 'pointer-events': 'none',
       });
-      bt.textContent = col.mine ? 'MINE' : 'AUTO';
+      bt.textContent = col.mine ? 'YOURS' : 'AUTO';
       badgeG.appendChild(bt);
       if (col.mine) {
         badgeG.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); });
@@ -1245,7 +1258,7 @@
         x: px + 6, y: headH + gridH + pedalH / 2 + 3.5, 'text-anchor': 'start',
         'font-family': 'ui-monospace, monospace', 'font-size': 9, 'font-weight': 900, fill: '#FFFFFF', 'pointer-events': 'none',
       });
-      ptx.textContent = 'PEDAL ' + pd.note + (pd.span > 1 ? ' ×' + pd.span : '');
+      ptx.textContent = 'HOLDS ' + pd.note + (pd.span > 1 ? ' ×' + pd.span : '');
       bar.appendChild(ptx);
       bar.addEventListener('pointerdown', ev => { if (ev.button === 0) ev.preventDefault(); });
       bar.addEventListener('click', () => { if (opts.onTogglePedal) opts.onTogglePedal(pd.fromCol); });
@@ -1284,7 +1297,7 @@
           x: x + 4, y: by + rowH - 2.5, 'text-anchor': 'start',
           'font-family': 'ui-monospace, monospace', 'font-size': 7.5, 'font-weight': 900, fill: '#FFFFFF', 'pointer-events': 'none',
         });
-        bt.textContent = midiName(col.bass, names) + ' +B';
+        bt.textContent = midiName(col.bass, names) + ' low root';
         svg.appendChild(bt);
       }
 

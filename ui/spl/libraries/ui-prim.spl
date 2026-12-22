@@ -228,6 +228,9 @@ def p_menu(ico, lbl, menu_id, meta, active, tone, tip)
     if meta.pad != none
       act.pad = meta.pad
     end
+    if meta.prog_idx != none
+      act.prog_idx = meta.prog_idx
+    end
   end
   let a = {type: "button", "data-raw-menu": menu_id, "aria-haspopup": "menu", "aria-expanded": "false"}
   if tip != none and tip != ""

@@ -164,52 +164,31 @@ def render_raw_tf(song_d, st, ctx)
   let locked = type(tfs.locked) == "list" ? tfs.locked : []
   let lanes_map = type(tfs.lanes) == "map" ? tfs.lanes : {}
   let cycle_map = type(tfs.cycle) == "map" ? tfs.cycle : {}
-  let tab = tf.tab ?? "time"
+  let tab = (tf.tab == "pitch" or tf.tab == "order" or tf.tab == "shape") ? tf.tab : "time"
+  let tr_name = song_d.tracks[ti].name != "" ? str(song_d.tracks[ti].name) : ("T" + str(ti + 1))
 
-  # Track switcher pills
-  let tr_btns = []
-  for tr in song_d.tracks as i
-    push(tr_btns, p_btn("", tr.name != "" ? tr.name : ("T" + str(i + 1)), i == ti, "blue", "Switch track", {do: "tf_set_track", track: i}))
-  end
-
-  # Active op chain
+  # the transforms in use, in order; and the ones to add, each with a picture of what it does to four notes
   let op_chips = []
   for op_item in ops_arr as oi
     let olbl = upper(str(op_item.op ?? "OP"))
-    push(op_chips, p_btn("close", olbl, true, "violet", "Remove " + olbl, {do: "tf_remove_op", idx: oi}))
-  end
-  if len(op_chips) == 0
-    push(op_chips, p_txt("span", "raw-note-txt", "No active chain ops — click a transform tile below or press SURPRISE."))
-  end
-
-  # Deck tabs & tiles
-  let deck_tabs = []
-  for tb in [["TIME", "time"], ["PITCH", "pitch"], ["ORDER", "order"], ["SHAPE", "shape"]]
-    push(deck_tabs, p_btn("", tb[0], tab == tb[1], "amber", tb[0] + " transforms", {do: "tf_set_tab", tab: tb[1]}))
+    push(op_chips, {t: "button", c: "p-btn tf-chip", a: {type: "button", title: "Remove " + olbl, "aria-label": "Remove " + olbl}, on: {click: {do: "tf_remove_op", idx: oi}}, ch: [_ed_pic("tf", str(op_item.op ?? ""), {v: op_item.v}), p_txt("span", "p-lbl", olbl), p_txt("span", "tf-x", "×")]})
   end
   let deck_tiles = []
   let deck_map = type(ctx.tf_deck) == "map" ? ctx.tf_deck : {}
   let cur_deck = has(deck_map, tab) ? deck_map[tab] : []
   for tl in cur_deck as tli
-    push(deck_tiles, p_btn("plus", str(tl.title ?? tl.op ?? "OP"), false, "", str(tl.about ?? "Add transform"), {do: "tf_add_tile", tab: tab, idx: tli}))
+    push(deck_tiles, {t: "button", c: "p-btn tf-tile", a: {type: "button", title: "Add " + str(tl.title ?? tl.op)}, on: {click: {do: "tf_add_tile", tab: tab, idx: tli}}, ch: [_ed_pic("tf", str(tl.op ?? ""), tl.args), p_txt("span", "p-lbl", str(tl.title ?? tl.op ?? "OP"))]})
   end
 
   # Per-bar lock header + lane step grid
-  let lock_cells = [p_txt("div", "raw-tf-lbl", "BAR LOCKS")]
+  let lock_cells = [p_txt("div", "raw-tf-lbl", "KEEP AS IT IS")]
   for b in range(n_bars)
     let is_lk = has(locked, b)
-    push(lock_cells, {t: "button", c: is_lk ? "raw-tf-cell locked" : "raw-tf-cell", a: {type: "button", title: "Toggle lock bar " + str(b + 1)}, on: {click: {do: "tf_toggle_lock", bar: b}}, ch: [p_txt("span", "", is_lk ? ("L" + str(b + 1)) : ("B" + str(b + 1)))]})
+    push(lock_cells, {t: "button", c: is_lk ? "raw-tf-cell locked" : "raw-tf-cell", a: {type: "button", title: is_lk ? ("Bar " + str(b + 1) + " is kept as it is. Press to let the transforms change it") : ("Keep bar " + str(b + 1) + " as it is"), "aria-label": "Keep bar " + str(b + 1) + " as it is", "aria-pressed": is_lk ? "true" : "false"}, on: {click: {do: "tf_toggle_lock", bar: b}}, ch: [p_txt("span", "", "BAR " + str(b + 1) + (is_lk ? " KEPT" : ""))]})
   end
   let grid_rows = [p_el("div", "raw-tf-row", lock_cells)]
   let lane_defs = type(ctx.tf_lanes) == "list" ? ctx.tf_lanes : []
   let active_layers = type(ctx.tf_active_layers) == "list" ? ctx.tf_active_layers : []
-  let tf_quick = [
-    p_menu("plus", "LANE", "iops_add_pick", {track: ti}, false, "blue", "Add a transform lane"),
-    p_btn("plus", "STEP", false, "", "Add Step lane", {do: "iops_add_lane_sel", track: ti, op: "trans"}),
-    p_btn("plus", "OCTAVE", false, "", "Add Octave lane", {do: "iops_add_lane_sel", track: ti, op: "oct"}),
-    p_btn("plus", "DENSITY", false, "", "Add Density lane", {do: "iops_add_lane_sel", track: ti, op: "dense"}),
-    p_btn("plus", "TIME SPEED", false, "", "Add Time Speed lane", {do: "iops_add_lane_sel", track: ti, op: "stretch"})
-  ]
   for ly in active_layers as li
     let ld = _raw_find_lane_def(lane_defs, ly.op)
     let lop = str(ly.op ?? ld.op ?? "")
@@ -224,8 +203,8 @@ def render_raw_tf(song_d, st, ctx)
           p_txt("span", "tf-lane-val", str(rnd.summary ?? ""))
         ]),
         p_el("div", "raw-cluster", [
-          p_btn("", cyc > 0 ? (str(cyc) + "b") : "ALL", cyc > 0, "cyan", "Cycle repeat period", {do: "tf_cycle_lane", op: lop}),
-          p_btn("close", "", false, "red", "Remove lane", {do: "iops_remove_lane", track: ti, idx: li})
+          p_btn("", cyc > 0 ? (str(cyc) + "b") : "ALL", cyc > 0, "cyan", "How many bars the lane takes before it repeats", {do: "tf_cycle_lane", op: lop}),
+          p_btn("close", "", false, "", "Remove lane", {do: "iops_remove_lane", track: ti, idx: li})
         ])
       ]),
       {
@@ -239,34 +218,40 @@ def render_raw_tf(song_d, st, ctx)
     push(grid_rows, p_el("div", "raw-tf-row", row_ch))
   end
 
+  let lanes_card = []
+  if len(active_layers) == 0
+    let add = p_menu("plus", "LANE", "iops_add_pick", {track: ti}, true, "blue", "Add a transform lane")
+    let few = [add]
+    for q in [["trans", "STEP", "Move notes up and down the scale, bar by bar"], ["oct", "OCTAVE", "Move notes by octaves, bar by bar"], ["dense", "DENSITY", "More or fewer notes, bar by bar"], ["stretch", "TIME SPEED", "Faster or slower, bar by bar"]]
+      push(few, {t: "button", c: "p-btn", a: {type: "button", title: q[2]}, on: {click: {do: "iops_add_lane_sel", track: ti, op: q[0]}}, ch: [_ed_pic("tf", q[0], {v: 2}), p_txt("span", "p-lbl", q[1])]})
+    end
+    push(lanes_card, p_empty("lanes", "A lane changes the part bar by bar, and the notes stay as you wrote them.", p_el("div", "raw-cluster", few)))
+  else
+    push(lanes_card, p_el("div", "raw-tf-grid", grid_rows))
+    push(lanes_card, p_el("div", "raw-cluster", [p_menu("plus", "LANE", "iops_add_pick", {track: ti}, false, "", "Add a transform lane")]))
+  end
+  let chain_card = [p_txt("div", "raw-card-title", "Transforms for the whole section")]
+  if len(op_chips) > 0
+    push(chain_card, p_el_a("div", "raw-cluster tf-chain", {role: "group", "aria-label": "In use, in order"}, op_chips))
+  end
+  push(chain_card, p_seg("Kind of transform", [["time", "TIME", p_art("ruler", 16), "When notes start and how long they last"], ["pitch", "PITCH", p_art("noteRaise", 16), "Which notes"], ["order", "ORDER", p_art("noteReverse", 16), "In what order"], ["shape", "SHAPE", p_art("laneCurve", 16), "How loud, and which of them play"]], tab, {do: "tf_set_tab"}, "tab", "blue"))
+  push(chain_card, p_el("div", "tf-tiles", deck_tiles))
+
   return p_modal("tf-modal", "Transform Lanes", {do: "tf_close"}, [
     p_el("div", "ne-head", [
-      p_txt("span", "ne-title", "TRANSFORM LANES · " + str(song_d.tracks[ti].name ?? ("T" + str(ti + 1)))),
-      p_el("div", "raw-cluster", [
-        p_btn(ctx.playing == true ? "stop" : "play", ctx.playing == true ? "STOP" : "PLAY", ctx.playing == true, "green", "Play / Stop", {do: "tf_toggle_play"}),
-        p_btn("", tfs.fit_on == true ? "CHORD SNAP ON" : "CHORD SNAP OFF", tfs.fit_on == true, "cyan", "Lock strong beats to chords", {do: "tf_toggle_fit"}),
-        p_btn("", "SURPRISE", false, "amber", "Randomize transform chain", {do: "tf_surprise"}),
-        p_btn("", "BAKE", false, "green", "Bake transforms to notes", {do: "tf_bake"}),
-        p_btn("", "RESET", false, "red", "Reset transforms", {do: "tf_reset"}),
-        p_btn("keys", "NOTES", false, "", "Open Note Editor", {do: "tf_edit_notes"}),
-        p_btn("close", "DONE", true, "blue", "Close", {do: "tf_close"})
-      ])
+      p_btn(ctx.playing == true ? "stop" : "play", ctx.playing == true ? "STOP" : "PLAY", ctx.playing == true, "green", "Play / Stop", {do: "tf_toggle_play"}),
+      p_txt("span", "ne-title", "TRANSFORMS"),
+      {t: "button", c: "p-menu tf-track", s: {"--trk": raw_track_color(ti)}, a: {type: "button", title: "Which track", "aria-label": "Track: " + tr_name, "data-raw-menu": "tf_track", "aria-haspopup": "menu", "aria-expanded": "false"}, on: {click: {do: "raw_open_menu", menu: "tf_track", stop: true}}, ch: [p_txt("span", "p-menu-lbl", tr_name), p_txt("span", "p-menu-caret", "▸")]},
+      p_btn("chords", "FIT CHORDS", tfs.fit_on == true, "cyan", tfs.fit_on == true ? "Strong beats are kept on the chord's notes" : "Strong beats may leave the chord. Press to keep them on its notes", {do: "tf_toggle_fit"}),
+      p_el("div", "ne-head-gap", []),
+      _ed_act("dice", "SURPRISE", "Choose some transforms by chance", {do: "tf_surprise"}),
+      _ed_act("piano", "NOTES", "Open the note editor", {do: "tf_edit_notes"}),
+      _ed_act("undo", "RESET", "Take every transform and lane away", {do: "tf_reset"}),
+      _ed_act("bake", "BAKE", "Write what you hear into the pattern as notes", {do: "tf_bake"}),
+      p_btn("close", "", false, "", "Close", {do: "tf_close"})
     ]),
-    p_el("div", "ne-toolbar", tr_btns),
     p_el("div", "raw-drawer-body", [
-      p_el("div", "raw-col", [
-        p_el("div", "raw-card", [
-          p_txt("div", "raw-card-title", "TRANSFORM LANES (" + str(n_bars) + " BARS) · ADD ONE AT A TIME · DRAG BARS · DBL-CLICK RESET"),
-          p_el("div", "raw-cluster", tf_quick),
-          p_el("div", "raw-tf-grid", grid_rows)
-        ]),
-        p_el("div", "raw-card", [
-          p_txt("div", "raw-card-title", "ACTIVE TRANSFORM CHAIN"),
-          p_el("div", "raw-cluster", op_chips),
-          p_el("div", "raw-cluster", deck_tabs),
-          p_el("div", "raw-cluster", deck_tiles)
-        ])
-      ])
+      p_el("div", "raw-col", [p_el("div", "raw-card", lanes_card), p_el("div", "raw-card", chain_card)])
     ])
   ])
 end

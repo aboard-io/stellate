@@ -17,6 +17,19 @@ afterAll(async () => {
   await closeBrowser();
 });
 
+/** picks a line of one of the editor's menus: PATTERN (whole pattern), MORE (the selection) or Lengths */
+async function fromMenu(page, menu, line) {
+  const open = { PATTERN: '.ne-head > .p-menu', MORE: '.ne-sel-bar .p-menu', Lengths: '.ne-len .p-menu' }[menu];
+  await page.locator('.ne-modal ' + open).click();
+  await page.locator('.raw-menu-item', { hasText: line }).first().click();
+  await waitFrames(page, 2);
+}
+async function view(page, button) {
+  await page.locator('.ne-modal .ne-head .ed-pop-sum').click();
+  await page.locator('.ne-modal .ne-head .ed-pop-body').getByRole('button', { name: button }).click();
+  await page.keyboard.press('Escape');
+}
+
 async function measureNoteEditorGrid(page) {
   return page.evaluate(() => {
     const grid = document.querySelector('.ne-modal .ne-grid');
@@ -112,7 +125,7 @@ describe('Layer 2A: Note & Drum Editor Interactions', () => {
       const { page } = daw;
       await openNoteEditor(page, 3, 0);
 
-      await page.locator('.ne-modal .ne-head').getByRole('button', { name: '32 steps (2 bars)' }).click();
+      await fromMenu(page, 'Lengths', '32 steps (2 bars)');
       await waitFrames(page, 4);
       // Place a note at step 24 (past 16) so 32→16 tests overhang clipping directly
       const step24 = await page.evaluate(() => {
@@ -131,7 +144,7 @@ describe('Layer 2A: Note & Drum Editor Interactions', () => {
       expect(m32.stepNumCount).toBe(32);
       expect(m32.cellSpread).toBeLessThanOrEqual(1);
 
-      await page.locator('.ne-modal .ne-head').getByRole('button', { name: '16 steps (1 bar)' }).click();
+      await fromMenu(page, 'Lengths', '16 steps (1 bar)');
       await waitFrames(page, 4);
       const m16 = await measureNoteEditorGrid(page);
 
@@ -143,7 +156,7 @@ describe('Layer 2A: Note & Drum Editor Interactions', () => {
       expect(m16.hangingNotes, 'no melodic notes may hang past step 16').toBe(0);
       expect(m16.hangingStems, 'no velocity stems may hang past step 16').toBe(0);
 
-      await page.locator('.ne-modal .ne-head').getByRole('button', { name: '32 steps (2 bars)' }).click();
+      await fromMenu(page, 'Lengths', '32 steps (2 bars)');
       await waitFrames(page, 4);
       const m32Back = await measureNoteEditorGrid(page);
       expect(m32Back.noteCount, 'switching 16 → 32 restores notes').toBe(m32.noteCount);
@@ -158,9 +171,9 @@ describe('Layer 2A: Note & Drum Editor Interactions', () => {
       const { page } = daw;
       await openNoteEditor(page, 0, 0);
 
-      await page.locator('.ne-modal .ne-head').getByRole('button', { name: '32 steps (2 bars)' }).click();
+      await fromMenu(page, 'Lengths', '32 steps (2 bars)');
       await waitFrames(page, 4);
-      await page.locator('.ne-modal .ne-head').getByRole('button', { name: '16 steps (1 bar)' }).click();
+      await fromMenu(page, 'Lengths', '16 steps (1 bar)');
       await waitFrames(page, 4);
 
       const m16 = await measureNoteEditorGrid(page);
@@ -269,19 +282,20 @@ describe('Layer 2A: Note & Drum Editor Interactions', () => {
       await openNoteEditor(page, 3, 0);
 
       const rowsBeforeFold = await page.locator('.ne-modal .ne-row').count();
-      await page.locator('.ne-modal .ne-toolbar').getByRole('button', { name: /fold/i }).click();
+      await view(page, /outside the scale/i);
       await waitFrames(page, 3);
       const rowsAfterFold = await page.locator('.ne-modal .ne-row').count();
       expect(rowsAfterFold, 'FOLD should hide out-of-scale rows').toBeLessThan(rowsBeforeFold);
-      await page.locator('.ne-modal .ne-toolbar').getByRole('button', { name: /fold/i }).click();
+      await view(page, /outside the scale/i);
       await waitFrames(page, 3);
 
-      await page.locator('.ne-modal .ne-toolbar').getByRole('button', { name: /quantize/i }).click();
-      await page.locator('.ne-modal .ne-toolbar').getByRole('button', { name: /reverse/i }).click();
-      await page.locator('.ne-modal .ne-toolbar').getByRole('button', { name: /split/i }).click();
+      await fromMenu(page, 'PATTERN', 'Quantize');
+      await fromMenu(page, 'PATTERN', 'Reverse');
+      await page.keyboard.press('Meta+a');
+      await fromMenu(page, 'MORE', 'Split');
       await waitFrames(page, 3);
 
-      await page.locator('.ne-modal .ne-toolbar').getByRole('button', { name: /staff/i }).click();
+      await page.locator('.ne-modal .ne-head').getByRole('button', { name: /staff/i }).click();
       await waitFrames(page, 6);
       expect(await page.locator('.ne-modal #ne-staff-paper').count()).toBe(1);
       assertCleanErrors(daw, 'note editor commands');
@@ -368,18 +382,18 @@ describe('Layer 2A: Note & Drum Editor Interactions', () => {
 
       // Open Note Editor and verify bar presets updated for 11/8 (22 / 44 / 88)
       await openNoteEditor(page, 3, 0);
-      expect(await page.locator('.ne-modal .ne-head').getByRole('button', { name: '22 steps (1 bar)' }).count()).toBe(1);
-      expect(await page.locator('.ne-modal .ne-head').getByRole('button', { name: '44 steps (2 bars)' }).count()).toBe(1);
-      expect(await page.locator('.ne-modal .ne-head').getByRole('button', { name: '88 steps (4 bars)' }).count()).toBe(1);
+      await page.locator('.ne-modal .ne-len .p-menu').click();
+      for (const n of ['22 steps (1 bar)', '44 steps (2 bars)', '88 steps (4 bars)']) expect(await page.locator('.raw-menu-item', { hasText: n }).count()).toBe(1);
+      await page.keyboard.press('Escape');
 
-      await page.locator('.ne-modal .ne-head').getByRole('button', { name: '22 steps (1 bar)' }).click();
+      await fromMenu(page, 'Lengths', '22 steps (1 bar)');
       await waitFrames(page, 4);
       const m22 = await measureNoteEditorGrid(page);
       expect(m22.cellCount).toBe(22);
       expect(m22.hangingNotes).toBe(0);
 
       // Check STAFF ABC emits M:11/8
-      await page.locator('.ne-modal .ne-toolbar').getByRole('button', { name: /staff/i }).click();
+      await page.locator('.ne-modal .ne-head').getByRole('button', { name: /staff/i }).click();
       await waitFrames(page, 5);
       await page.keyboard.press('Escape');
       await waitFrames(page, 2);
@@ -422,7 +436,7 @@ describe('Layer 2A: Note & Drum Editor Interactions', () => {
       const before = await getNotesLayout();
       expect(before.dom.length).toBeGreaterThan(0);
 
-      await page.locator('.ne-modal .ne-toolbar').getByRole('button', { name: /humanize/i }).click();
+      await fromMenu(page, 'PATTERN', 'Humanize');
       await waitFrames(page, 4);
       const afterHuman = await getNotesLayout();
 
@@ -437,7 +451,7 @@ describe('Layer 2A: Note & Drum Editor Interactions', () => {
       expect(maxShift, 'HUMAN should visibly shift notes on the grid').toBeGreaterThanOrEqual(2);
       expect(afterHuman.dom.some((d) => d.offgrid), 'humanized notes should carry is-offgrid class').toBe(true);
 
-      await page.locator('.ne-modal .ne-toolbar').getByRole('button', { name: /quantize/i }).click();
+      await fromMenu(page, 'PATTERN', 'Quantize');
       await waitFrames(page, 4);
       const afterQuant = await getNotesLayout();
       expect(afterQuant.notes.every((n) => (n.o || 0) === 0), 'QUANT should reset all offsets to 0').toBe(true);
@@ -454,7 +468,7 @@ describe('Layer 2A: Note & Drum Editor Interactions', () => {
       const { page } = daw;
       await openNoteEditor(page, 3, 0);
 
-      const snapBtn = page.locator('.ne-modal .ne-toolbar').getByRole('button', { name: /toggle grid snap/i });
+      const snapBtn = page.locator('.ne-modal .ne-head > .p-btn', { hasText: 'SNAP' });
       expect(await snapBtn.count()).toBe(1);
       await snapBtn.click();
       await waitFrames(page, 3);
@@ -534,7 +548,7 @@ describe('Layer 2A: Note & Drum Editor Interactions', () => {
       await waitFrames(page, 3);
 
       // 1. Click + SUB -> creates SUB, does NOT stay stuck on SUB tool (DRAW is active)
-      await page.locator('.ne-modal .ne-toolbar button', { hasText: /SUB$/ }).last().click();
+      await fromMenu(page, 'PATTERN', 'Make a Sub');
       await waitFrames(page, 3);
       const afterAdd = await page.evaluate(() => {
         const title = document.querySelector('.ne-modal .ne-title')?.textContent || '';
@@ -554,7 +568,7 @@ describe('Layer 2A: Note & Drum Editor Interactions', () => {
       expect(afterAdd.drawActive, 'DRAW tool must stay active after creating SUB').toBe(true);
 
       // 2. Click +VAR to create & switch to V2, verify DRAW is active and we can draw notes INSIDE the SUB box
-      await page.locator('.ne-modal .ne-sub-vars-row button', { hasText: '+VAR' }).click();
+      await page.locator('.ne-modal .ne-sub-vars-row button', { hasText: 'VARIANT' }).click();
       await waitFrames(page, 3);
       const subInterior = await page.evaluate(() => {
         const box = document.querySelector('.ne-modal .ne-sub-box');
@@ -618,7 +632,8 @@ describe('Layer 2A: Note & Drum Editor Interactions', () => {
       expect(repCheck.cycle).toContain('4×');
 
       // 5. DUP VAR creates V3 with same repeat count, DEL VAR removes it cleanly
-      await page.locator('.ne-modal .ne-sub-vars-row button', { hasText: 'DUP VAR' }).click();
+      await page.locator('.ne-modal .ne-subs-dock .ed-pop:not([open]) > .ed-pop-sum').click({ timeout: 2000 }).catch(() => {}); // (it may be open still)
+      await page.locator('.ne-modal .ne-subs-dock button', { hasText: 'DUPLICATE VARIANT' }).click();
       await waitFrames(page, 3);
       const dupCheck = await page.evaluate(() => {
         const title = document.querySelector('.ne-modal .ne-title')?.textContent || '';
@@ -629,7 +644,8 @@ describe('Layer 2A: Note & Drum Editor Interactions', () => {
       expect(dupCheck.len).toBe(3);
       expect(dupCheck.rep2).toBe(3);
 
-      await page.locator('.ne-modal .ne-sub-vars-row button', { hasText: 'DEL VAR' }).click();
+      await page.locator('.ne-modal .ne-subs-dock .ed-pop:not([open]) > .ed-pop-sum').click({ timeout: 2000 }).catch(() => {}); // (it may be open still)
+      await page.locator('.ne-modal .ne-subs-dock button', { hasText: 'DELETE VARIANT' }).click();
       await waitFrames(page, 3);
       const delCheck = await page.evaluate(() => {
         const title = document.querySelector('.ne-modal .ne-title')?.textContent || '';

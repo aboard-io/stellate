@@ -1,70 +1,148 @@
 # Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
 use "ui-prim"
 
-def _render_editor_sub_dock(ed, pat, plen)
-  let sub_dock = none
-  if type(pat.subs) == "list" and len(pat.subs) > 0
-    let cur_si = clamp(ed.sel_sub ?? 0, 0, len(pat.subs) - 1)
-    let cur_sb = pat.subs[cur_si]
-    let cur_vars = type(cur_sb.vars) == "list" ? cur_sb.vars : []
-    let cur_vi = len(cur_vars) > 0 ? clamp(cur_sb.sel ?? 0, 0, len(cur_vars) - 1) : 0
-    let cur_rep = len(cur_vars) > 0 ? max(1, round(cur_vars[cur_vi].rep ?? 1)) : 1
-    let total_cycle = 0
-    for vr_c in cur_vars
-      total_cycle = total_cycle + max(1, round(vr_c.rep ?? 1))
-    end
-    let chips = []
-    for sb in pat.subs as sbi
-      push(chips, p_btn("", "SUB " + str(sbi + 1), sbi == cur_si, "amber", "Select SUB", {do: "ne_sub_pick", sub_idx: sbi}))
-    end
-    let var_btns = []
-    for vr in cur_vars as vi
-      let v_rep = max(1, round(vr.rep ?? 1))
-      let is_act_v = (vi == cur_vi)
-      push(var_btns, p_el("div", is_act_v ? "ne-sub-var-grp active" : "ne-sub-var-grp", [
-        p_btn("", "V" + str(vi + 1) + " ×" + str(v_rep), is_act_v, "cyan", "Show & edit variant " + str(vi + 1), {do: "ne_sub_show", sub_idx: cur_si, var_idx: vi}),
-        p_btn("", "−", false, "", "Decrease plays for V" + str(vi + 1), {do: "ne_sub_rep", sub_idx: cur_si, var_idx: vi, delta: -1}),
-        p_btn("", "+", false, "", "Increase plays for V" + str(vi + 1), {do: "ne_sub_rep", sub_idx: cur_si, var_idx: vi, delta: 1})
-      ]))
-    end
-    push(var_btns, p_btn("", "+VAR", false, "", "Add empty variation", {do: "ne_sub_add_var", sub_idx: cur_si}))
-    push(var_btns, p_btn("", "DUP VAR", false, "blue", "Duplicate current variation", {do: "ne_sub_add_var", sub_idx: cur_si, dup: true}))
-    if len(cur_vars) > 1
-      push(var_btns, p_btn("trash", "DEL VAR", false, "red", "Delete current variation", {do: "ne_sub_del_var", sub_idx: cur_si, var_idx: cur_vi}))
-    end
-    push(var_btns, p_slider("PLAYS", 1, 16, 1, cur_rep, str(cur_rep) + "×", {do: "ne_sub_rep", sub_idx: cur_si, var_idx: cur_vi, quiet: false}, {col: "#0099CC", def: 1, cls: "ne-sub-rep-isl"}))
-    push(var_btns, p_txt("span", "ne-sub-cycle-badge", "CYCLE " + str(total_cycle) + "×"))
-    let rmode = ed.sub_resize_mode ?? "crop"
-    sub_dock = p_el("div", "ne-subs-dock", [
-      p_el("div", "ne-sub-chips", chips),
-      p_el("div", "ne-sub-geom", [
-        p_slider("START", 1, plen, 1, (cur_sb.s ?? 0) + 1, str((cur_sb.s ?? 0) + 1), {do: "ne_sub_geom", sub_idx: cur_si, field: "start", quiet: false}, {col: "#FFB800"}),
-        p_slider("LEN", 1, plen, 1, cur_sb.len ?? 4, str(cur_sb.len ?? 4), {do: "ne_sub_geom", sub_idx: cur_si, field: "len", quiet: false}, {col: "#FFB800"}),
-        p_btn("", "½×", false, "", "Halve SUB", {do: "ne_sub_geom", sub_idx: cur_si, field: "mult_len", mult: 0.5}),
-        p_btn("", "2×", false, "", "Double SUB", {do: "ne_sub_geom", sub_idx: cur_si, field: "mult_len", mult: 2}),
-        p_btn("", "CROP", rmode == "crop", "blue", "Crop notes", {do: "ne_sub_resize_mode", mode: "crop"}),
-        p_btn("", "TILE", rmode == "tile", "blue", "Tile notes", {do: "ne_sub_resize_mode", mode: "tile"}),
-        p_btn("", "STRETCH", rmode == "stretch", "blue", "Stretch notes", {do: "ne_sub_resize_mode", mode: "stretch"}),
-        p_btn("", "MUTATE", false, "violet", "Mutate SUB", {do: "ne_sub_mutate", sub_idx: cur_si}),
-        p_btn("trash", "UNSUB", false, "red", "Dissolve SUB", {do: "ne_sub_dissolve", sub_idx: cur_si})
-      ]),
-      p_el("div", "ne-sub-vars-row", var_btns)
-    ])
+# A FOLD THAT OPENS OVER THE PAGE (no room is lost): for what is set once in a while. Escape or a press outside closes it (ui/kit/editors.js)
+def _ed_pop(icon, label, tip, nodes, cls)
+  let ch = []
+  if icon != none and icon != ""
+    push(ch, p_icon(icon, 16))
   end
-
-  return sub_dock
+  if label != none and label != ""
+    push(ch, p_txt("span", "p-lbl", label))
+  end
+  return p_el("details", "ed-pop " + (cls ?? ""), [
+    {t: "summary", c: "ed-pop-sum", a: {title: tip, "aria-label": tip}, ch: ch},
+    p_el("div", "ed-pop-body", nodes)
+  ])
 end
 
-def _render_editor_adj_dock(ti, pi, pat, plen, step_w, key_w, cells_w, col, adj_mode)
+# a small picture drawn by ui/kit/editors.js: what: "sub", "op", "tf"; key: which one
+def _ed_pic(what, key, args)
+  return {t: "span", c: "ed-pic", kit: {name: "ed-pic", what: what, key: key, args: args}}
+end
+
+# a tool with its picture only; its name is spoken, and shown on hover
+def p_tool(icon, name, act)
+  return {t: "button", c: "p-btn ico-only", a: {type: "button", title: name, "aria-label": name}, on: {click: act}, ch: [p_art(icon, 18)]}
+end
+
+# a drawn picture and a word
+def _ed_act(icon, label, tip, act)
+  return {t: "button", c: "p-btn", a: {type: "button", title: tip, "aria-label": tip}, on: {click: act}, ch: [p_art(icon, 16), p_txt("span", "p-lbl", label)]}
+end
+
+def _render_editor_sub_dock(ed, pat, plen, narrow)
+  if type(pat.subs) != "list" or len(pat.subs) == 0
+    return none
+  end
+  let cur_si = clamp(ed.sel_sub ?? 0, 0, len(pat.subs) - 1)
+  let cur_sb = pat.subs[cur_si]
+  let cur_vars = type(cur_sb.vars) == "list" ? cur_sb.vars : []
+  let cur_vi = len(cur_vars) > 0 ? clamp(cur_sb.sel ?? 0, 0, len(cur_vars) - 1) : 0
+  let total_cycle = 0
+  let var_btns = []
+  for vr in cur_vars as vi
+    let v_rep = max(1, round(vr.rep ?? 1))
+    let is_act_v = (vi == cur_vi)
+    total_cycle = total_cycle + v_rep
+    let grp = [p_btn("", "V" + str(vi + 1) + " ×" + str(v_rep), is_act_v, "cyan", "Variant " + str(vi + 1) + ", played " + str(v_rep) + (v_rep == 1 ? " time" : " times"), {do: "ne_sub_show", sub_idx: cur_si, var_idx: vi})]
+    if is_act_v
+      push(grp, p_btn("", "−", false, "", "Play variant " + str(vi + 1) + " one time less", {do: "ne_sub_rep", sub_idx: cur_si, var_idx: vi, delta: -1}))
+      push(grp, p_btn("", "+", false, "", "Play variant " + str(vi + 1) + " one time more", {do: "ne_sub_rep", sub_idx: cur_si, var_idx: vi, delta: 1}))
+    end
+    push(var_btns, p_el("div", is_act_v ? "ne-sub-var-grp active" : "ne-sub-var-grp", grp))
+  end
+  push(var_btns, p_btn("plus", "VARIANT", false, "", "Add an empty variant", {do: "ne_sub_add_var", sub_idx: cur_si}))
+  push(var_btns, p_txt("span", "ne-sub-cycle-badge", "repeats every " + str(total_cycle) + "×"))
+
+  let resize = p_el("div", "ne-sub-resize", [
+    p_txt("span", "ne-dock-lbl", "RESIZING"),
+    p_seg("What resizing the box does to its notes", [
+      ["crop", "CROP", _ed_pic("sub", "crop", none), "The notes stay where they are; the box shows more or less of them"],
+      ["tile", "TILE", _ed_pic("sub", "tile", none), "The notes repeat to fill the box"],
+      ["stretch", "STRETCH", _ed_pic("sub", "stretch", none), "The notes spread out or close up with the box"]
+    ], ed.sub_resize_mode ?? "crop", {do: "ne_sub_resize_mode"}, "mode", "blue")
+  ])
+  let more = []
+  if narrow
+    push(more, resize)
+  end
+  push(more, p_slider("STARTS AT", 1, plen, 1, (cur_sb.s ?? 0) + 1, "step " + str((cur_sb.s ?? 0) + 1), {do: "ne_sub_geom", sub_idx: cur_si, field: "start", quiet: false}, {col: "#FFB800", cls: "ne-sub-isl"}))
+  push(more, p_slider("LENGTH", 1, plen, 1, cur_sb.len ?? 4, str(cur_sb.len ?? 4) + ((cur_sb.len ?? 4) == 1 ? " step" : " steps"), {do: "ne_sub_geom", sub_idx: cur_si, field: "len", quiet: false}, {col: "#FFB800", cls: "ne-sub-isl"}))
+  push(more, p_btn("", "HALF", false, "", "Halve the box", {do: "ne_sub_geom", sub_idx: cur_si, field: "mult_len", mult: 0.5}))
+  push(more, p_btn("", "DOUBLE", false, "", "Double the box", {do: "ne_sub_geom", sub_idx: cur_si, field: "mult_len", mult: 2}))
+  push(more, p_btn("", "MUTATE", false, "", "Change some of the notes in the box by chance", {do: "ne_sub_mutate", sub_idx: cur_si}))
+  push(more, p_btn("", "DUPLICATE VARIANT", false, "", "Copy this variant to a new one", {do: "ne_sub_add_var", sub_idx: cur_si, dup: true}))
+  if len(cur_vars) > 1
+    push(more, p_btn("", "DELETE VARIANT", false, "red", "Delete this variant", {do: "ne_sub_del_var", sub_idx: cur_si, var_idx: cur_vi}))
+  end
+  push(more, p_btn("", "REMOVE SUB", false, "red", "Take the box away and keep the notes that show", {do: "ne_sub_dissolve", sub_idx: cur_si}))
+
+  let dock = []
+  if len(pat.subs) > 1
+    let which = []
+    for sb in pat.subs as sbi
+      push(which, [sbi, "SUB " + str(sbi + 1), "", "Work on Sub " + str(sbi + 1)])
+    end
+    push(dock, p_seg("Which Sub", which, cur_si, {do: "ne_sub_pick"}, "sub_idx", "amber"))
+  else
+    push(dock, p_el_a("span", "ne-dock-lbl ne-sub-name", {title: "A Sub is a box of steps that plays its variants in turn, one each time round"}, [p_art("sub", 16), p_txt("span", "", "SUB 1")]))
+  end
+  push(dock, p_el("div", "ne-sub-vars-row", var_btns))
+  if not narrow
+    push(dock, resize)
+  end
+  push(dock, _ed_pop("", narrow ? "SET UP" : "MORE", "Sub: place, length, variants", more, "up"))
+  return p_el_a("div", "ne-subs-dock", {role: "group", "aria-label": "Sub " + str(cur_si + 1)}, dock)
+end
+
+# a note's value in the lane, to find the greatest of those that start together
+def _ed_adj_of(nt, mode)
+  if mode == "p"
+    return nt.p ?? 100
+  elif mode == "o"
+    return abs(nt.o ?? 0)
+  elif mode == "r"
+    return nt.r ?? 1
+  end
+  return nt.v ?? 100
+end
+
+def _render_editor_adj_dock(ti, pi, pat, plen, step_w, key_w, cells_w, col, adj_mode, sel, narrow)
   let stems = []
   let vis_note_count = 0
+  let plain = adj_mode == "p" ? 100 : (adj_mode == "o" ? 0 : (adj_mode == "r" ? 1 : -1))
+  let at_step = {}
+  if type(pat.notes) == "list"
+    for nt in pat.notes as ni
+      let key_s = str(nt.s ?? 0)
+      if not has(at_step, key_s)
+        at_step[key_s] = []
+      end
+      push(at_step[key_s], ni)
+    end
+  end
   if type(pat.notes) == "list"
     for nt in pat.notes as ni
       let ns = nt.s ?? 0
       if ns >= 0 and ns < plen
         vis_note_count = vis_note_count + 1
         let nx = max(0, (ns + clamp(nt.o ?? 0, -50, 50) / 100) * step_w)
-        let nw = max(12, step_w - 4)
+        # notes that start together stand side by side, so each can be taken; one of them carries the number
+        let together = at_step[str(ns)]
+        let k = 0
+        let top_ni = together[0]
+        for oi in together as oj
+          if oi == ni
+            k = oj
+          end
+          if _raw_list_has(sel, oi) or (not _raw_list_has(sel, top_ni) and _ed_adj_of(pat.notes[oi], adj_mode) > _ed_adj_of(pat.notes[top_ni], adj_mode))
+            top_ni = oi
+          end
+        end
+        let full_w = max(12, step_w - 4)
+        let nw = max(3, full_w / len(together))
+        nx = nx + k * nw
         let val_num = 100
         let bar_pct = 80
         let val_txt = "100"
@@ -87,13 +165,10 @@ def _render_editor_adj_dock(ti, pi, pat, plen, step_w, key_w, cells_w, col, adj_
         end
         push(stems, {
           t: "div",
-          c: "ne-adj-col ne-adj-stem",
+          c: "ne-adj-col ne-adj-stem" + (_raw_list_has(sel, ni) ? " sel" : ""),
           s: {left: str(nx) + "px", width: str(nw) + "px"},
           a: {"data-note-idx": str(ni), "data-val": str(val_num)},
-          ch: [
-            p_txt("span", "ne-adj-val", val_txt),
-            p_el_s("div", "ne-adj-bar", {height: str(bar_pct) + "%", background: col}, [])
-          ]
+          ch: [p_el_s("div", "ne-adj-bar", {height: str(bar_pct) + "%", background: col}, (top_ni == ni and step_w >= 21 and (adj_mode == "v" or val_num != plain)) ? [{t: "span", c: "ne-adj-val", s: {left: str(full_w / 2 - k * nw) + "px"}, txt: val_txt}] : [])]
         })
       end
     end
@@ -106,10 +181,12 @@ def _render_editor_adj_dock(ti, pi, pat, plen, step_w, key_w, cells_w, col, adj_
   let axis_bot = adj_mode == "p" ? "0%" : (adj_mode == "o" ? "−50" : (adj_mode == "r" ? "1x" : "1"))
   let adj_dock = p_el("div", "ne-adj-dock", [
     p_el("div", "ne-adj-tools", [
-      p_btn("energy", "VEL", adj_mode == "v", "blue", "Edit velocity", {do: "ne_set_adj_mode", mode: "v"}),
-      p_btn("phase", "PROB", adj_mode == "p", "blue", "Edit probability", {do: "ne_set_adj_mode", mode: "p"}),
-      p_btn("ruler", "TIMING", adj_mode == "o", "blue", "Edit timing offset", {do: "ne_set_adj_mode", mode: "o"}),
-      p_btn("ops", "RATCHET", adj_mode == "r", "blue", "Edit ratchets", {do: "ne_set_adj_mode", mode: "r"}),
+      p_seg("What the lane sets for each note", [
+        ["v", narrow ? "VEL" : "VELOCITY", "", "How hard each note is played"],
+        ["p", narrow ? "PROB" : "PROBABILITY", "", "How often each note plays"],
+        ["o", "TIMING", "", "How early or late each note plays"],
+        ["r", "RATCHET", "", "How many times each note repeats inside its step"]
+      ], adj_mode, {do: "ne_set_adj_mode"}, "mode", "blue"),
       p_txt("span", "ne-adj-readout", readout_txt)
     ]),
     p_el("div", "ne-adj-lane-row", [
@@ -118,7 +195,7 @@ def _render_editor_adj_dock(ti, pi, pat, plen, step_w, key_w, cells_w, col, adj_
         t: "div",
         c: "ne-adj-canvas",
         s: {width: str(cells_w) + "px"},
-        drag: {kind: "note_adj", track: ti, pat: pi, mode: adj_mode, steps: plen, step_w: step_w, lane_h: 82},
+        drag: {kind: "note_adj", track: ti, pat: pi, mode: adj_mode, steps: plen, step_w: step_w, lane_h: narrow ? 60 : 82},
         ch: stems
       }])
     ])

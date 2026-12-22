@@ -1925,8 +1925,13 @@
         "ui-prim"
       ],
       "exports": [
+        "_ed_act",
+        "_ed_adj_of",
+        "_ed_pic",
+        "_ed_pop",
         "_render_editor_adj_dock",
-        "_render_editor_sub_dock"
+        "_render_editor_sub_dock",
+        "p_tool"
       ]
     },
     "ui-editor-grid": {
@@ -2063,6 +2068,7 @@
         "ui-prim"
       ],
       "exports": [
+        "_cof_moves",
         "render_raw_cof",
         "render_raw_score"
       ]
@@ -2139,6 +2145,7 @@
         "p_vu_master",
         "p_vu_track",
         "p_wave",
+        "raw_ink_on",
         "raw_track_color"
       ]
     },
