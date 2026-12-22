@@ -114,6 +114,8 @@ struct Brass {
     float kick = 0, kickK = 0;
     // (and the air lost at the valves as they move, a share of what comes back, and its fading)
     float lose = 0, loseK = 0;
+    // the note meant, in the player's mouth as it starts (Reed.cpp the same): its size, fading, phase and step
+    float lead = 0, leadK = 0, leadP = 0, leadW = 0;
     // the bore's ring once the note is let go: a slack lip takes it in, an e-fold each 60 ms (stopped by shut, hard
     // lips the horn sang on for a third of a second); how far let go, its rate, what a trip round then keeps
     float off = 0, offK = 0, offG = 1;
@@ -443,6 +445,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.tHold = (0.003 + 0.012 * TG * (1.2 - 0.6 * vel)) * fHold;
         S.tauK = rate(0.0008 + 0.008 * (1 - TG), fsR);
         S.pm = 0;
+        S.lead = float(FITP("lead", 1)); S.leadK = float(s88m::exp(-1 / (FITP("leadt", .11) * fsR))); S.leadP = 0; S.leadW = float(target / oct / fsR);
         S.lipHz = S.lipHzT;
         S.fl = S.flT;
         S.tn = 0;
@@ -574,6 +577,11 @@ float core(Brass& S, float* b, float pmod) {
         open *= 1 - S.fl * r * r * r * r;
     }
     pm += pmod * 0.1f;
+    if (S.lead > 1e-3f) {
+        S.leadP += S.leadW; if (S.leadP >= 1) S.leadP -= 1;
+        pm *= 1 + S.lead * s88m::sin(2 * float(PI) * S.leadP);
+        S.lead *= S.leadK;
+    }
     // ---- the bore: the wave arriving at the throat, back from the bell
     double xb;
     if (S.moving) {
