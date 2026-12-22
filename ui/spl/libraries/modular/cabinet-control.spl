@@ -3,8 +3,8 @@
 # with the rest). A sequencer's row is a control in octaves: into a 921's FREQ input it plays a tune from the key.
 use "east"
 
-# @module CABINET 960 SEQUENCER 4
-# The 960 sequential controller: eight stages a row, three rows (A, B and C), stepped RATE times a second from the key.
+# The first 960 sequential controller, made of oscillators and comparators and kept for the scripts that set its nodes
+# by name; "cabinet-sequence" has the one on the menu, sequencer960. Eight stages a row, three rows (A, B and C), stepped RATE times a second from the key.
 # Each stage has a knob a row (A1 to C8, octaves into a FREQ input) and a switch, PLAY 1 to 8: 1 plays, 0 skips it.
 # Skip the last stages and the row starts over sooner. RESET (a gate) sends it back to stage 1. Jacks in: RATE CV
 # (octaves), RESET. Out: ROW A, ROW B, ROW C, CLOCK (a gate a stage), STAGE 1 to STAGE 8 (a gate while each plays).
@@ -109,7 +109,7 @@ def seq960(r, name, rate)
   return j
 end
 
-# THE 962 SWITCH
+# THE FIRST 962 SWITCH, for the 960 above (shift962 in "cabinet-sequence" is the one on the menu)
 # The 962 sequential switch: three inputs, one at a time to OUT, moving on each time a 960's row starts over, so its
 # three rows play one after another as a row of 24. It is wired behind the panel to the 960 made before it in the
 # rack. Jacks in: IN 1, IN 2, IN 3. Out: OUT, and STAGE 1 to STAGE 3 (a gate while each input is out).

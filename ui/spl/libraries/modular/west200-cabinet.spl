@@ -7,34 +7,60 @@
 # A library (use "west200-cabinet"). Make one cabinet to a rack. A module left without cables costs nothing.
 use "west200"
 
-# THE 200 CABINET, twenty panels. Controllers: the 218 touch keys, two 281 quad function generators, the 245 and 246
-# sequencers, the 266 source of uncertainty, the 280 envelope, the 257 processor and the 256 CV mixer. Sources: two
-# 259 complex oscillators, two 258 dual oscillators. Shapers: two 292 quad gates, the 291 filter, the 285 shifter,
-# the 296 spectral processor, the 277 delay and the 207 mixer, each group a row of the rack. Returns {keys, fn1,
-# fn2, seq, long, dice, env, proc, cvs, cx1, cx2, duo1, duo2, lpg1, lpg2, filt, shift, spec, dly, mix}
+# THE 200 CABINET, four rows. Controllers: the 218 touch keys, two 281 quad function generators, the 248 arbitrary
+# function generator and the 280 envelope. Voltages: the 245 and 246 sequencers, the 266 source of uncertainty, the 257
+# processor, the 256 CV mixer, the 230 detectors and the 212 dodecamodule. Sources: two 259 complex oscillators, the
+# 261, two 258 dual oscillators. Shapers: two 292 quad gates, the 291 (one filter, and the pair), the 295 comb filter,
+# the 285 shifter, the 296 spectral processor, the 277 delay, the 207 mixer and the 227 interface.
 def cabinet200(r)
   let c = {}
   c.keys = keys218(r, "218 TOUCH KEYS")
   c.fn1 = functions281(r, "281 FUNCTIONS 1")
   c.fn2 = functions281(r, "281 FUNCTIONS 2")
+  c.any = functions248(r, "248 ARBITRARY")
+  c.env = envelope280(r, "280 ENVELOPE", 0.01, 0.2, 0.6)
+  row(r)
   c.seq = seq245(r, "245 SEQUENCER")
   c.long = seq246(r, "246 SEQUENCER")
   c.dice = uncertainty266(r, "266 UNCERTAINTY")
-  c.env = envelope280(r, "280 ENVELOPE", 0.01, 0.2, 0.6)
   c.proc = processor257(r, "257 PROCESSOR")
   c.cvs = cvmixer256(r, "256 CV MIXER")
+  c.det = detectors230(r, "230 DETECTORS")
+  c.dodeca = dodeca212(r, "212 DODECAMODULE")
   row(r)
   c.cx1 = complex259(r, "259 COMPLEX 1")
   c.cx2 = complex259(r, "259 COMPLEX 2")
+  c.cx3 = complex261(r, "261 COMPLEX")
   c.duo1 = osc258(r, "258 DUAL OSC 1")
   c.duo2 = osc258(r, "258 DUAL OSC 2")
   row(r)
   c.lpg1 = gates292(r, "292 GATES 1")
   c.lpg2 = gates292(r, "292 GATES 2")
   c.filt = filter291(r, "291 FILTER")
+  c.pair = filters291(r, "291 FILTER PAIR")
+  c.comb = comb295(r, "295 COMB")
   c.shift = shifter285(r, "285 SHIFTER")
   c.spec = spectral296(r, "296 SPECTRAL")
   c.dly = delay277(r, "277 DELAY")
+  c.mix = mixer207(r, "207 MIXER")
+  c.face = interface227(r, "227 INTERFACE")
+  return c
+end
+
+# THE SUITCASE: the whole of the 200 folded into one case, played from its touch keys. The keys, the pulser, the
+# sequencer and the envelope over the random voltages, the complex oscillator, the pair of gates, the preamplifier with its
+# detector, and the mixer with its springs. The pulser runs at PERIOD seconds
+def suitcase208(r, period)
+  let c = {}
+  c.keys = keys218(r, "218 TOUCH KEYS")
+  c.pulser = pulser208(r, "208 PULSER", period)
+  c.seq = seq208(r, "208 SEQUENCER")
+  c.env = envelope208(r, "208 ENVELOPE", 0.004, 0.45)
+  c.dice = random208(r, "208 RANDOM")
+  row(r)
+  c.osc = complex208(r, "208 OSCILLATOR")
+  c.gates = gates208(r, "208 GATES")
+  c.pre = detector208(r, "208 DETECTOR")
   c.mix = mixer207(r, "207 MIXER")
   return c
 end

@@ -968,7 +968,8 @@
       "uses": [
         "east",
         "cabinet-filters",
-        "cabinet-control"
+        "cabinet-control",
+        "cabinet-sequence"
       ],
       "exports": [
         "bank921b",
@@ -1016,6 +1017,21 @@
         "vca902"
       ]
     },
+    "modular/cabinet-sequence": {
+      "uses": [
+        "racks"
+      ],
+      "exports": [
+        "chained",
+        "multiples994",
+        "paced",
+        "rowknobs",
+        "sequencer960",
+        "shift962",
+        "stagegates",
+        "triggers993"
+      ]
+    },
     "modular/cabinet-systems": {
       "uses": [
         "cabinet"
@@ -1028,6 +1044,7 @@
         "cabnode",
         "ladderalone",
         "seqrow",
+        "seqtune",
         "unpatch"
       ]
     },
@@ -1111,7 +1128,8 @@
       "uses": [
         "west",
         "west200-shapers",
-        "west200-control"
+        "west200-control",
+        "west200-generators"
       ],
       "exports": [
         "complex208",
@@ -1130,7 +1148,8 @@
       ],
       "exports": [
         "cabinet200",
-        "norepeats"
+        "norepeats",
+        "suitcase208"
       ]
     },
     "modular/west200-control": {
@@ -1150,6 +1169,27 @@
         "seq245",
         "seq246",
         "stepper"
+      ]
+    },
+    "modular/west200-generators": {
+      "uses": [
+        "west200-shapers",
+        "west200-control",
+        "cabinet-sequence"
+      ],
+      "exports": [
+        "chance",
+        "comb295",
+        "complex261",
+        "detector",
+        "detector208",
+        "detectors230",
+        "dodeca212",
+        "draw248",
+        "filters291",
+        "functions248",
+        "interface227",
+        "random208"
       ]
     },
     "modular/west200-shapers": {
