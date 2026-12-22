@@ -152,6 +152,128 @@
   ]
  },
  {
+  "name": "clocks",
+  "title": "The clock shop",
+  "about": "This is a piece for eight clocks, a music box and a cuckoo, about half a minute long. You choose the hour it strikes and how badly the clocks agree, and both the sound and the picture follow.",
+  "group": "Pieces",
+  "order": 1,
+  "cells": 8,
+  "heads": [
+   {
+    "id": "the-clocks",
+    "text": "The clocks"
+   },
+   {
+    "id": "the-ticking",
+    "text": "The ticking"
+   },
+   {
+    "id": "the-tune-inside",
+    "text": "The tune inside"
+   },
+   {
+    "id": "the-hour",
+    "text": "The hour"
+   },
+   {
+    "id": "the-picture",
+    "text": "The picture"
+   },
+   {
+    "id": "all-of-it",
+    "text": "All of it"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "night-train",
+  "title": "Night train",
+  "about": "This is a song about a train, sixteen bars long, with the view from the window. You set the speed, name the town it goes through, and choose if there is a tunnel and if it snows.",
+  "group": "Pieces",
+  "order": 2,
+  "cells": 7,
+  "heads": [
+   {
+    "id": "your-journey",
+    "text": "Your journey"
+   },
+   {
+    "id": "the-wheels",
+    "text": "The wheels"
+   },
+   {
+    "id": "the-whistle",
+    "text": "The whistle"
+   },
+   {
+    "id": "the-crossing",
+    "text": "The crossing"
+   },
+   {
+    "id": "the-words",
+    "text": "The words"
+   },
+   {
+    "id": "the-window",
+    "text": "The window"
+   },
+   {
+    "id": "night-train",
+    "text": "Night train"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "tree",
+  "title": "A tree in four seasons",
+  "about": "One rule grows a tree, and the tree is the score: every branch is a note, and the higher it is the higher the note. The piece goes through a year in sixteen bars, and you decide how the tree is made.",
+  "group": "Pieces",
+  "order": 3,
+  "cells": 9,
+  "heads": [
+   {
+    "id": "the-rule",
+    "text": "The rule"
+   },
+   {
+    "id": "a-branch-as-a-note",
+    "text": "A branch as a note"
+   },
+   {
+    "id": "spring",
+    "text": "Spring"
+   },
+   {
+    "id": "summer",
+    "text": "Summer"
+   },
+   {
+    "id": "autumn",
+    "text": "Autumn"
+   },
+   {
+    "id": "the-drawing",
+    "text": "The drawing"
+   },
+   {
+    "id": "a-year",
+    "text": "A year"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
   "name": "notes",
   "title": "Notes and the note editor",
   "about": "A note is five numbers, and a pattern is a list of them. This page writes notes as numbers, as text and as steps, then changes them all at once with a few lines.",
