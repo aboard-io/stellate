@@ -31,7 +31,7 @@ A model declares what it is. The engine, the editor, SPL, the fitter and the tes
 - **Needs**: memory, slots, oversampling by part, and whether it takes unison.
 - **Life**: what is reset at a note, what carries over, what belongs to the instrument and not the note.
 
-The present kinds are wrapped first, unchanged, and must sound the same bit for bit. Then their bridges, bells and bodies are opened as ports, one instrument at a time, where the joint is off unless something is plugged into it.
+There are no users to protect (decided 22 December 2026), so nothing has to sound as it did. Move the present kinds straight to the new interface, open their bridges, bells and bodies as ports, and delete what this replaces. A sound may change when the change is better or makes the design simpler.
 
 ## 3. Three lives
 
@@ -51,10 +51,27 @@ A player turns notes, velocity, MPE, lanes and phrase marks into movements over 
 
 - **Any model in any slot**, with all its inputs as destinations.
 - **Two kinds of cable.** A signal, as now, from any output to any input. A joint, which is two-way and solved within the sample, between two ports.
-- **Eight slots**, if measurement allows, as a number the song's LIMITS can set. The first four stay where they are.
+- **Eight slots** or more, as a number the song's LIMITS can set.
 - **Joints across voices** through the instrument life: every voice may drive a shared body, and hear it.
 - **Everything can move during a note**, including size, material and shape. When a stored length or stiffness changes, the energy is accounted for, so growing a body cannot make it louder for nothing.
-- Presets, N9P1 codes and songs made before load and sound the same.
+- One new format for patches and codes. The shipped presets, songs and demos are converted to it once, and the old readers are deleted.
+
+### Neural 9 keeps changing
+
+Neural 9 is never finished and never frozen. Any stream may improve it. While the rebuild is under way, changes go through the `modeller` branch so that two people do not rewrite one file.
+
+Its patch is also something that moves. Cables, amounts, joints and even which model sits in a slot can change while a note sounds, by crossfade, with no click.
+
+Ideas to build, best first:
+
+1. **A cube of patches.** Eight corners, each a whole Neural 9 patch. The place in the cube is the sound, a path through it is a performance, and an MPE finger moves its own note through it.
+2. **A rack in a slot, and Neural 9 as a module.** Either can hold the other, to a set depth.
+3. **A cube as a body.** X is size, Y is material, Z is shape. A cello becomes a bell becomes a room while it is bowed.
+4. **A patch that listens.** Another track, a kick or a voice sets where the patch is. The bass moves toward metal when the snare hits.
+5. **Growth.** From one patch, make eight neighbours to hear, keep one, and go again. The kept ones are the corners of a cube.
+6. **Memory.** A patch that drifts toward what has been played, and forgets slowly.
+7. **Sections.** One patch, many players, each at a slightly different place in the cube, who hear each other.
+8. **Patches as sequences.** Each step may carry a cable as well as a note.
 
 ## 6. Safety, cost and fitting
 
@@ -66,7 +83,7 @@ A player turns notes, velocity, MPE, lanes and phrase marks into movements over 
 
 ## 7. Done when these work
 
-1. Every existing preset and song is the same, bit for bit.
+1. Every shipped preset, song and demo plays on the new modeller: in tune, at its level, not silent. A changed sound is measured against its recording, where there is one, and is no further from it.
 2. A new model can be added in one file and a line in a list, and appears in the editor, SPL, Neural 9 and the fitter.
 3. A reed plays a fitted cello string, two-way, in tune over two octaves.
 4. A shout drives a piano's open strings, shared by all voices, and costs one set of strings.
@@ -74,11 +91,11 @@ A player turns notes, velocity, MPE, lanes and phrase marks into movements over 
 6. A bowed phrase of four slurred notes and a bow change plays on one player's unbroken state.
 7. An MPE slide moves one note's bow place, and only that note's.
 8. Random patches, joints and parameters for an hour of fuzzing: no fault, no runaway, no sample that is not a number.
-9. Cost: the wrapped instruments within 3% of today. The figure for each joint is written down.
+9. Cost: the figure for each instrument and each joint is written down. More than today is fine where it sounds better.
 
 ## 8. Order
 
-1. The declaration, and wrappers for all present kinds.
+1. The declaration, and all present kinds moved to it.
 2. Memory by need, and the three lives.
 3. Neural 9's cables: signals to named inputs, then joints.
 4. Ports opened: BUILT first, then cello, piano, guitar, reeds, brass, struck.
