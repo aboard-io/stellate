@@ -253,6 +253,7 @@ def p_cube(ti, pad, col, w, h, tip, dbl_act, cube_idx)
         height: str(ch_px),
         "data-cube-cvs": str(ti) + ":" + str(pad) + ":0",
         "data-cube-idx": str(ci),
+        tabindex: "0", role: "slider", "aria-label": "Waveshape",
         title: tip != none ? tip : "Drag to sweep Wavecube X/Y (Shift: Z, Wheel: Z, Dbl-click: center)"
       }
     }]

@@ -3487,6 +3487,23 @@ function dispatchQuiet(ops, opts) {
   try { return Doc.dispatch(ops, opts); } finally { ui.suppressRender = false; }
 }
 
+const isEmptyInsert = x => !x || !x.type || x.type === 'OFF';
+function firstEmptyInsert(inserts) {
+  const list = Array.isArray(inserts) ? inserts : [], i = list.findIndex(isEmptyInsert);
+  return i < 0 ? list.length : i;
+}
+// A track's inserts with `type` in place `slot`, the others where they were (an empty place before the last is an OFF,
+// so INSERT 2's routes stay with it); 'OFF' empties the place. Null when that changes nothing or there is no such place.
+function insertsWith(inserts, slot, type) {
+  const list = Array.isArray(inserts) ? clone(inserts) : [], i = Math.round(Number(slot) || 0);
+  if (i < 0 || i >= Math.max(M.MAX_INSERTS, list.length)) return null;
+  if (((list[i] && list[i].type) || 'OFF') === type) return null;
+  while (list.length <= i) list.push(M.insert({ type: 'OFF' }));
+  list[i] = M.insert({ type });
+  while (list.length && isEmptyInsert(list[list.length - 1])) list.pop();
+  return list;
+}
+
 function activePatchFor(tr, padIdx) {
   if (!tr) return null;
   return tr.mode === 3 ? (tr.kit && tr.kit[padIdx]) || null : tr.patch || null;
@@ -11012,14 +11029,15 @@ async function dispatchAction(act, ev, el) {
       const opCa = clamp(Math.round(act.op || 0), 0, 3);
       const patchCa = activePatchFor(trCa, padCa);
       if (!patchCa) return;
-      const opLet = ['A', 'B', 'C', 'D'][opCa];
       const axis = String(act.axis || 'X').toUpperCase();
-      const dst = axis === 'X' ? ('OP ' + opLet + ' TABLE Y') : (axis === 'Y' ? ('OP ' + opLet + ' TABLE Z') : ('OP ' + opLet + ' DAMP'));
+      const dst = wavecubeModDst(patchCa.ops && patchCa.ops[opCa], opCa, axis === 'Y' || axis === 'Z' ? axis : 'X');
       const lfoIdx = axis === 'X' ? 0 : (axis === 'Y' ? 1 : 2);
       const curR = Array.isArray(patchCa.mod) ? patchCa.mod.find(r => r && r.dst === dst) : null;
       const curAmt = curR ? Math.round(Number(curR.amt) || 0) : 0;
       const nextAmt = curAmt === 0 ? 65 : (curAmt > 0 ? -65 : 0);
       const basePath = trCa.mode === 3 ? ['tracks', act.track, 'kit', padCa] : ['tracks', act.track, 'patch'];
+      Doc.seal();
+      const stepsBefore = Doc.history.length;
       if (nextAmt !== 0) {
         const nextLfo = Array.isArray(patchCa.lfo) ? clone(patchCa.lfo) : [];
         const defRates = [22, 15, 9];
@@ -11029,6 +11047,8 @@ async function dispatchAction(act, ev, el) {
         }
       }
       setPatchModRoute(act.track, padCa, lfoIdx, dst, nextAmt, false);
+      Doc.collapse(stepsBefore, 'CUBE ' + axis + ' LFO');
+      Doc.seal();
       showS88Toast(nextAmt === 0 ? ('CUBE ' + axis + ' LFO OFF') : ('L' + (lfoIdx + 1) + ' → CUBE ' + axis + ' (' + (nextAmt > 0 ? '+' : '') + nextAmt + '%)'));
       return;
     }
@@ -11037,10 +11057,8 @@ async function dispatchAction(act, ev, el) {
       const padSw = act.pad || 0;
       const patchSw = activePatchFor(trSw, padSw);
       if (!patchSw) return;
-      const opLet = ['A', 'B', 'C', 'D'][clamp(Math.round(act.op || 0), 0, 3)];
-      const dX = 'OP ' + opLet + ' TABLE Y';
-      const dY = 'OP ' + opLet + ' TABLE Z';
-      const dZ = 'OP ' + opLet + ' DAMP';
+      const opSw = clamp(Math.round(act.op || 0), 0, 3);
+      const [dX, dY, dZ] = ['X', 'Y', 'Z'].map(ax => wavecubeModDst(patchSw.ops && patchSw.ops[opSw], opSw, ax));
       const curMod = Array.isArray(patchSw.mod) ? clone(patchSw.mod) : [];
       const hasSweep = curMod.some(r => r && r.amt !== 0 && (r.dst === dX || r.dst === dY || r.dst === dZ));
       const basePath = trSw.mode === 3 ? ['tracks', act.track, 'kit', padSw] : ['tracks', act.track, 'patch'];
@@ -13704,18 +13722,15 @@ async function dispatchAction(act, ev, el) {
     case 'mix_ins_add': {
       const tr = s.tracks[act.track];
       if (!tr) return;
-      const list = Array.isArray(tr.inserts) ? clone(tr.inserts) : [];
-      if (list.length >= 3) return;
-      const nextIns = M.insert ? M.insert({ type: 'COMPRESSOR' }) : { type: 'COMPRESSOR', p: [50, 50, 50, 50], steps: 0xFFFF, mix: 100, mode: 0, on: 1 };
-      list.push(nextIns);
+      const list = insertsWith(tr.inserts, firstEmptyInsert(tr.inserts), 'COMPRESSOR');
+      if (!list) return;
       Doc.dispatch([O.set(['tracks', act.track, 'inserts'], list)], { label: 'ADD INSERT' });
       return;
     }
     case 'mix_ins_remove': {
       const tr = s.tracks[act.track];
-      if (!tr || !Array.isArray(tr.inserts)) return;
-      const list = clone(tr.inserts);
-      list.splice(act.slot, 1);
+      const list = tr && insertsWith(tr.inserts, act.slot, 'OFF');
+      if (!list) return;
       Doc.dispatch([O.set(['tracks', act.track, 'inserts'], list)], { label: 'REMOVE INSERT' });
       return;
     }
@@ -13729,10 +13744,9 @@ async function dispatchAction(act, ev, el) {
     }
     case 'mix_ins_type': {
       const tr = s.tracks[act.track];
-      if (!tr || !Array.isArray(tr.inserts) || !tr.inserts[act.slot]) return;
-      const list = clone(tr.inserts);
-      list[act.slot] = M.insert ? M.insert({ type: el.value }) : { type: el.value, p: [50, 50, 50, 50], steps: 0xFFFF, mix: 100, mode: 0, on: 1 };
-      Doc.dispatch([O.set(['tracks', act.track, 'inserts'], list)], { label: 'INSERT TYPE' });
+      const list = tr && insertsWith(tr.inserts, act.slot, el.value);
+      if (!list) return;
+      Doc.dispatch([O.set(['tracks', act.track, 'inserts'], list)], { label: el.value === 'OFF' ? 'REMOVE INSERT' : 'INSERT ' + el.value });
       return;
     }
     case 'mix_ins_mix': {
@@ -18000,6 +18014,109 @@ function wavecubeStackAxis(set) {
   return 'x';
 }
 
+// The route that moves one axis of operator `op`'s cube: a TABLE's own axes; a Neural9 cube keeps X, Y and Z in others.
+function wavecubeModDst(op, opIdx, axis) {
+  const g = 'OP ' + 'ABCD'[clamp(Math.round(opIdx || 0), 0, 3)] + ' ';
+  if (op && op.type === 'TABLE') return g + 'TABLE ' + axis;
+  return g + (axis === 'X' ? 'TABLE Y' : (axis === 'Y' ? 'TABLE Z' : 'DAMP'));
+}
+
+function wavecubeDims(set) {
+  const n = (set && Array.isArray(set.frames) && set.frames.length) || 1;
+  const d = set && Array.isArray(set.dims) && set.dims.length >= 3 ? set.dims : [n, 1, 1];
+  return [Math.max(1, d[0] | 0), Math.max(1, d[1] | 0), Math.max(1, d[2] | 0)];
+}
+
+// Where x, y, z (0..1) falls in the table's list of shapes: `at`, a place in the list (a fraction between shapes), and
+// the shapes heard there with their weights, heaviest first. A place on a shape has one; between shapes, up to eight.
+function wavecubePlace(set, x, y, z) {
+  const [nx, ny, nz] = wavecubeDims(set);
+  const fx = clamp(x, 0, 1) * (nx - 1), fy = clamp(y, 0, 1) * (ny - 1), fz = clamp(z, 0, 1) * (nz - 1);
+  const ends = f => { const a = Math.floor(f), t = f - a; return t > 0 ? [[a, 1 - t], [a + 1, t]] : [[a, 1]]; };
+  const heard = [];
+  for (const [iz, wz] of ends(fz)) for (const [iy, wy] of ends(fy)) for (const [ix, wx] of ends(fx)) {
+    // (a step of the stored 0..127 seldom lands exactly on a shape: under 4% is not heard as a blend)
+    if (wx * wy * wz >= 0.04) heard.push({ k: ix + nx * (iy + ny * iz), w: wx * wy * wz });
+  }
+  heard.sort((a, b) => b.w - a.w);
+  return { at: fx + nx * (fy + ny * fz), n: nx * ny * nz, heard };
+}
+
+// The axes that put the point on shape k. An axis the table does not have is left out.
+function wavecubeAxesOfShape(set, k) {
+  const [nx, ny, nz] = wavecubeDims(set);
+  const i = clamp(Math.round(k), 0, nx * ny * nz - 1), next = {};
+  if (nx > 1) next.x = (i % nx) / (nx - 1);
+  if (ny > 1) next.y = (Math.floor(i / nx) % ny) / (ny - 1);
+  if (nz > 1) next.z = Math.floor(i / (nx * ny)) / (nz - 1);
+  return next;
+}
+
+// The four shapes the list numbers: spread evenly through the table.
+function wavecubeFour(n) { return [0, 1, 2, 3].map(i => Math.round(i * (n - 1) / 3)); }
+
+// Where the list draws place `at`: the first shape at the bottom, the last at the top, as the Z slider beside it.
+function wavecubeRowY(at, n, ch) {
+  const band = Math.max(10, (ch - 17) / 4);
+  return 14 + band * (0.5 + 3 * (1 - (n > 1 ? at / (n - 1) : 0)));
+}
+
+function wavecubeTrace(ctx, get, x, y, w, amp) {
+  ctx.beginPath();
+  for (let i = 0; i < 64; i++) {
+    const px = x + (i / 63) * w, py = y - clamp(get(i / 64), -1.1, 1.1) * amp;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+}
+
+// Every shape of the table in gray with the four over it, drawn once for a table and a size.
+const _wcBacks = new Map();
+function wavecubeBack(set, w, ch, dpr) {
+  const key = [set.name, set.frames.length, w, ch, dpr].join('|');
+  const kept = _wcBacks.get(key);
+  if (kept && kept.frames === set.frames) return kept.cvs;
+  const cvs = document.createElement('canvas');
+  cvs.width = Math.max(1, Math.round(w * dpr));
+  cvs.height = Math.max(1, Math.round(ch * dpr));
+  const ctx = cvs.getContext('2d');
+  if (!ctx) return null;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const [nx, ny, nz] = wavecubeDims(set), n = nx * ny * nz;
+  const amp = Math.max(3, Math.max(10, (ch - 17) / 4) * 0.38), four = wavecubeFour(n);
+  const line = k => {
+    const f = set.frames[Math.min(k, set.frames.length - 1)];
+    wavecubeTrace(ctx, t => (f && f[Math.floor(t * f.length)]) || 0, 24, wavecubeRowY(k, n, ch), w - 29, amp);
+    ctx.stroke();
+  };
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#8C887C';
+  ctx.globalAlpha = clamp(7 / n, 0.14, 0.55);
+  for (let k = n - 1; k >= 0; k--) line(k);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#6E6A5F';
+  ctx.lineWidth = 1.3;
+  ctx.fillStyle = '#6E6A5F';
+  ctx.font = '800 8px ui-monospace, Menlo, monospace';
+  for (const k of four) { line(k); ctx.fillText(String(k + 1), 7, wavecubeRowY(k, n, ch) + 3); }
+  if (_wcBacks.size > 24) _wcBacks.clear();
+  _wcBacks.set(key, { frames: set.frames, cvs });
+  return cvs;
+}
+
+// Where the engine's newest voice reads operator k of track t's cube now, 0..1 an axis, or null when nothing sounds.
+function wavecubeLive(ti, k, op) {
+  const p = op && op.type === 'TABLE' && M.cubePos && M.cubePos[ti] ? M.cubePos[ti][k] : null;
+  return Array.isArray(p) ? p.map(v => clamp(Number(v) / 127, 0, 1)) : null;
+}
+// A cube moves while a voice sounds, the transport running or not; true once more after the last voice, to settle.
+let _wcSounded = false;
+function wavecubesMoving() {
+  const now = (M.cubePos || []).some(t => Array.isArray(t) && t.some(p => p)), was = _wcSounded;
+  _wcSounded = now;
+  return now || was;
+}
+let _wcHeld = ''; // (the operator under the pointer: it shows the hand's place, not the engine's a moment ago)
+
 function drawAllWavecubeCanvases(nowMs) {
   const nodes = document.querySelectorAll('canvas[data-cube-cvs]');
   if (!nodes.length) return;
@@ -18030,7 +18147,6 @@ function drawAllWavecubeCanvases(nowMs) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const accent = (typeof trackCol === 'function' ? trackCol(ti) : '#1D5BFF') || '#1D5BFF';
-    const opLet = ['A', 'B', 'C', 'D'][opIdx];
     const axes = wavecubeAxesForOp(op);
     const x0 = axes.x;
     const y0 = axes.y;
@@ -18052,12 +18168,18 @@ function drawAllWavecubeCanvases(nowMs) {
       }
       return sum;
     };
-    const dX = ['OP ' + opLet + ' TABLE Y', 'TABLE X'];
-    const dY = ['OP ' + opLet + ' TABLE Z', 'TABLE Y'];
-    const dZ = ['OP ' + opLet + ' DAMP', 'TABLE Z'];
-    const xL = clamp(x0 + lfoOff(dX, 0), 0, 1);
-    const yL = clamp(y0 + lfoOff(dY, 0), 0, 1);
-    const zL = clamp(z0 + lfoOff(dZ, 0), 0, 1);
+    const dX = [wavecubeModDst(op, opIdx, 'X'), 'TABLE X'];
+    const dY = [wavecubeModDst(op, opIdx, 'Y'), 'TABLE Y'];
+    const dZ = [wavecubeModDst(op, opIdx, 'Z'), 'TABLE Z'];
+    // A TABLE's place is the engine's. A Neural9 cube reports none: its LFOs are reckoned here.
+    const held = _wcHeld === ti + ':' + opIdx;
+    const live = held ? null : wavecubeLive(ti, opIdx, op);
+    const reckon = !axes.isTable;
+    const xL = live ? live[0] : clamp(x0 + (reckon ? lfoOff(dX, 0) : 0), 0, 1);
+    const yL = live ? live[1] : clamp(y0 + (reckon ? lfoOff(dY, 0) : 0), 0, 1);
+    const zL = live ? live[2] : clamp(z0 + (reckon ? lfoOff(dZ, 0) : 0), 0, 1);
+    const set = rom[cubeIdx] || rom[0];
+    const axis = wavecubeStackAxis(set);
 
     // Crisp flat light paper surface
     ctx.fillStyle = '#FFFFFF';
@@ -18112,10 +18234,17 @@ function drawAllWavecubeCanvases(nowMs) {
 
     // LFO orbit polyline
     const trail = [];
-    for (let k = 8; k >= 0; k--) {
-      const dt = -k * 0.06;
-      trail.push(proj(clamp(x0 + lfoOff(dX, dt), 0, 1), clamp(y0 + lfoOff(dY, dt), 0, 1), clamp(z0 + lfoOff(dZ, dt), 0, 1)));
-    }
+    if (reckon) {
+      for (let k = 8; k >= 0; k--) {
+        const dt = -k * 0.06;
+        trail.push(proj(clamp(x0 + lfoOff(dX, dt), 0, 1), clamp(y0 + lfoOff(dY, dt), 0, 1), clamp(z0 + lfoOff(dZ, dt), 0, 1)));
+      }
+    } else if (live) {
+      const been = (cvs._wcBeen || []).filter(p => nowMs - p[3] < 500 && p[3] <= nowMs);
+      been.push([xL, yL, zL, nowMs]);
+      cvs._wcBeen = been;
+      for (const p of been) trail.push(proj(p[0], p[1], p[2]));
+    } else cvs._wcBeen = null;
     if (trail.length > 1) {
       ctx.beginPath();
       ctx.moveTo(trail[0][0], trail[0][1]);
@@ -18146,7 +18275,7 @@ function drawAllWavecubeCanvases(nowMs) {
     ctx.fillText('Y', Math.max(2, corners[3][0] - 9), corners[3][1] + 3);
     ctx.fillText('Z', corners[4][0] - 3, Math.max(9, corners[4][1] - 3));
 
-    // ---- Z-ELEVATOR RAIL (zRailX .. splitX)
+    // ---- ELEVATOR RAIL (zRailX .. splitX): Z, or the last axis the table has
     ctx.fillStyle = '#E8E5DC';
     ctx.fillRect(zRailX, 0, zRailW, ch);
     ctx.strokeStyle = '#111111';
@@ -18158,7 +18287,7 @@ function drawAllWavecubeCanvases(nowMs) {
     ctx.strokeStyle = '#8C887C';
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(rMid, rTop); ctx.lineTo(rMid, rBot); ctx.stroke();
-    const zThumbY = rBot - zL * Math.max(1, rBot - rTop);
+    const zThumbY = rBot - ({ x: xL, y: yL, z: zL })[axis] * Math.max(1, rBot - rTop);
     ctx.fillStyle = '#FFB800';
     ctx.strokeStyle = '#111111';
     ctx.lineWidth = 1.6;
@@ -18166,65 +18295,62 @@ function drawAllWavecubeCanvases(nowMs) {
     ctx.strokeRect(rMid - 5, zThumbY - 4, 10, 8);
     ctx.font = '800 8px ui-monospace, Menlo, monospace';
     ctx.fillStyle = '#111111';
-    ctx.fillText('Z', rMid - 2.5, 10);
+    ctx.fillText(axis.toUpperCase(), rMid - 2.5, 10);
 
     // Bold divider between cube+rail and waveform view
     ctx.strokeStyle = '#111111';
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(splitX, 0); ctx.lineTo(splitX, ch); ctx.stroke();
 
-    // ---- RIGHT PANE: Interactive 4-Row Waveform Selector
-    const set = rom[cubeIdx] || rom[0];
-    const axis = wavecubeStackAxis(set);
-    const rx = splitX + 16;
-    const rw = Math.max(16, cw - rx - 5);
-    const yTop = 14;
-    const bandH = Math.max(10, (ch - 17) / 4);
-    const activeRow = axis === 'z'
-      ? clamp(Math.round((1 - zL) * 3), 0, 3)
-      : (axis === 'y' ? clamp(Math.round(yL * 3), 0, 3) : clamp(Math.round(xL * 3), 0, 3));
+    // ---- RIGHT PANE: every shape in gray, four of them over it, and the one sounding lit at its place among them
+    if (!set || !Array.isArray(set.frames) || !set.frames.length) return;
+    const paneW = cw - splitX - 1;
+    const back = wavecubeBack(set, paneW, ch, dpr);
+    const place = wavecubePlace(set, xL, yL, zL);
+    const amp = Math.max(3, Math.max(10, (ch - 17) / 4) * 0.38);
+    const litY = wavecubeRowY(place.at, place.n, ch);
+    ctx.fillStyle = accent;
+    ctx.globalAlpha = 0.18;
+    ctx.fillRect(splitX + 1, litY - amp - 2, paneW, amp * 2 + 4);
+    ctx.globalAlpha = 1;
+    ctx.fillRect(splitX + 2, litY - amp - 1, 3, amp * 2 + 2);
+    if (back) ctx.drawImage(back, splitX + 1, 0, paneW, ch);
+    // Between shapes: each one heard, in the track's colour by its share, then the blend itself
+    if (place.heard.length > 1) {
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.4;
+      for (const { k, w } of place.heard) {
+        const f = set.frames[k];
+        if (!f) continue;
+        ctx.globalAlpha = 0.25 + 0.75 * w;
+        wavecubeTrace(ctx, t => f[Math.floor(t * f.length)] || 0, splitX + 25, wavecubeRowY(k, place.n, ch), paneW - 29, amp);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    sampleWavecubeFrame(set, xL, yL, zL, _wcBufSlice);
+    wavecubeTrace(ctx, t => _wcBufSlice[Math.floor(t * 128)], splitX + 25, litY, paneW - 29, amp);
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
 
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(splitX + 1, 0, paneW, 12);
     ctx.font = '800 8px ui-monospace, Menlo, monospace';
     ctx.fillStyle = '#111111';
-    ctx.fillText(`X${Math.round(xL * 100)} Y${Math.round(yL * 100)} Z${Math.round(zL * 100)}`, splitX + 5, 10);
-
-    for (let row = 0; row < 4; row++) {
-      const by = yTop + row * bandH;
-      const isAct = row === activeRow;
-      if (isAct) {
-        ctx.fillStyle = accent;
-        ctx.globalAlpha = 0.18;
-        ctx.fillRect(splitX + 1, by, cw - splitX - 1, bandH);
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = accent;
-        ctx.fillRect(splitX + 2, by + 1, 3, Math.max(1, bandH - 2));
-      }
-      if (row > 0) {
-        ctx.strokeStyle = '#D4D1C7';
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(splitX + 1, by); ctx.lineTo(cw, by); ctx.stroke();
-      }
-      const frac = axis === 'z' ? (1 - row / 3) : (row / 3);
-      const sxF = axis === 'x' ? frac : xL;
-      const syF = axis === 'y' ? frac : yL;
-      const szF = axis === 'z' ? frac : zL;
-      sampleWavecubeFrame(set, sxF, syF, szF, _wcBufSlice);
-      const midY = by + bandH * 0.5;
-      const amp = Math.max(3, bandH * 0.38);
-      ctx.beginPath();
-      for (let i = 0; i < 128; i += 2) {
-        const px = rx + (i / 126) * rw;
-        const py = midY - _wcBufSlice[i] * amp;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.strokeStyle = isAct ? '#111111' : '#6E6A5F';
-      ctx.lineWidth = isAct ? 2.0 : 1.2;
-      ctx.stroke();
-
-      ctx.font = '800 8px ui-monospace, Menlo, monospace';
-      ctx.fillStyle = isAct ? '#111111' : '#8C887C';
-      ctx.fillText(String(row + 1), splitX + 7, midY + 3);
-    }
+    const dims = wavecubeDims(set);
+    ctx.fillText(['X', 'Y', 'Z'].map((l, i) => dims[i] > 1 ? l + Math.round([xL, yL, zL][i] * 100) : '').filter(Boolean).join(' '), splitX + 5, 10);
+    const names = place.heard.map(h => h.k + 1);
+    const which = names.length === 2 ? Math.min(...names) + '+' + Math.max(...names) : names[0] + (names.length > 2 ? '+' + (names.length - 1) : '');
+    ctx.textAlign = 'right';
+    ctx.fillText(which + '/' + place.n, cw - 4, 10);
+    ctx.textAlign = 'left';
+    cvs.setAttribute('aria-valuemin', '1');
+    cvs.setAttribute('aria-valuemax', String(place.n));
+    cvs.setAttribute('aria-valuenow', String(place.heard[0].k + 1));
   });
 }
 
@@ -18233,6 +18359,42 @@ function bindWavecubePointer() {
   if (_wcPointerBound) return;
   _wcPointerBound = true;
   let drag = null;
+  // One gesture is one undo step: a drag to its release, a run of wheel or arrow steps to its pause.
+  let pause = 0, rolled = 0;
+  const settle = () => {
+    if (!pause) return;
+    clearTimeout(pause);
+    pause = 0;
+    _wcHeld = '';
+    Doc.seal();
+    scheduleRender();
+  };
+  const letGo = () => {
+    if (drag.edited) Doc.seal();
+    drag = null;
+    _wcHeld = '';
+    scheduleRender();
+  };
+  const step = (cvs, by, whole) => {
+    if (drag) return;
+    const p = (cvs.getAttribute('data-cube-cvs') || '').split(':');
+    const ti = Number(p[0]) || 0, pad = Number(p[1]) || 0, k = clamp(Number(p[2]) || 0, 0, 3);
+    const s = song(), tr = s && s.tracks && s.tracks[ti];
+    const patch = activePatchFor(tr, pad), op = patch && patch.ops && patch.ops[k];
+    const rom = Array.isArray(M.TABLE_ROM) ? M.TABLE_ROM : [];
+    const set = rom[Math.max(0, Number(cvs.getAttribute('data-cube-idx')) || 0)] || rom[0];
+    if (!op || !set) return;
+    const at = wavecubeAxesForOp(op), axis = wavecubeStackAxis(set);
+    const next = whole
+      ? wavecubeAxesOfShape(set, wavecubePlace(set, at.x, at.y, at.z).heard[0].k + by)
+      : { [axis]: clamp(at[axis] + by * 0.04, 0, 1) };
+    const base = tr.mode === 3 ? ['tracks', ti, 'kit', pad, 'ops', k] : ['tracks', ti, 'patch', 'ops', k];
+    _wcHeld = ti + ':' + k;
+    dispatchQuiet(wavecubeSetOps(base, op, next), { label: whole ? 'WAVECUBE SELECT' : 'WAVECUBE SCRUB', merge: 'wcs:' + ti + ':' + k });
+    clearTimeout(pause);
+    pause = setTimeout(settle, 500);
+    drawAllWavecubeCanvases(performance.now());
+  };
   const apply = (ev, quiet) => {
     if (!drag) return;
     const rect = drag.el.getBoundingClientRect();
@@ -18251,30 +18413,24 @@ function bindWavecubePointer() {
     const axis = wavecubeStackAxis(set);
     const base = tr.mode === 3 ? ['tracks', drag.ti, 'kit', drag.pad, 'ops', drag.op] : ['tracks', drag.ti, 'patch', 'ops', drag.op];
     let next = {};
+    const dims = wavecubeDims(set), n = dims[0] * dims[1] * dims[2];
     if (drag.zone === 'zrail') {
-      next = { z: clamp(1 - (localY - 12) / Math.max(1, rect.height - 18), 0, 1) };
+      next = { [axis]: clamp(1 - (localY - 12) / Math.max(1, rect.height - 18), 0, 1) };
     } else if (drag.zone === 'cube') {
       const nx = clamp(localX / Math.max(1, zRailX), 0, 1);
       const ny = clamp(1 - localY / Math.max(1, rect.height), 0, 1);
-      next = ev.shiftKey ? { x: nx, y: ny } : { x: nx, z: ny };
+      next = { x: nx };
+      if (axis !== 'x') next[ev.shiftKey ? 'y' : axis] = ny;
     } else {
-      const wy = clamp((localY - 14) / Math.max(1, rect.height - 17), 0, 1);
-      const rowIdx = clamp(Math.floor(wy * 4), 0, 3);
-      const rowVal = drag.moved ? wy : (rowIdx / 3);
-      const wx = clamp((localX - splitX) / Math.max(1, rect.width - splitX), 0, 1);
-      if (axis === 'z') {
-        next = { z: 1 - rowVal };
-        if (drag.moved) next.y = wx;
-      } else if (axis === 'y') {
-        next = { y: rowVal };
-        if (drag.moved) next.x = wx;
-      } else {
-        next = { x: rowVal };
-      }
+      // up and down through the whole table; sideways a shape at a time
+      const top = wavecubeRowY(n - 1, n, rect.height), bottom = wavecubeRowY(0, n, rect.height);
+      const row = Math.round(clamp((bottom - localY) / Math.max(1, bottom - top), 0, 1) * (n - 1));
+      next = wavecubeAxesOfShape(set, row + Math.trunc((ev.clientX - drag.startX) / 8));
     }
     const ops = wavecubeSetOps(base, op, next);
     if (!ops.length) return;
     const opts = { label: drag.zone === 'wave' ? 'WAVECUBE SELECT' : 'WAVECUBE SCRUB', merge: 'wc:' + drag.ti + ':' + drag.op };
+    drag.edited = true;
     if (quiet) dispatchQuiet(ops, opts);
     else Doc.dispatch(ops, opts);
     drawAllWavecubeCanvases(performance.now());
@@ -18285,6 +18441,9 @@ function bindWavecubePointer() {
     ev.preventDefault();
     const rect = cvs.getBoundingClientRect();
     const localX = ev.clientX - rect.left;
+    if (ev.button) return;
+    settle();
+    cvs.focus({ preventScroll: true });
     const splitX = rect.width * 0.5;
     const zRailX = splitX - 16;
     const zone = localX >= splitX ? 'wave' : (localX >= zRailX ? 'zrail' : 'cube');
@@ -18297,42 +18456,49 @@ function bindWavecubePointer() {
       zone,
       startX: ev.clientX,
       startY: ev.clientY,
-      moved: false,
+      edited: false,
     };
+    _wcHeld = drag.ti + ':' + drag.op;
     try { cvs.setPointerCapture && cvs.setPointerCapture(ev.pointerId); } catch (_) {}
     apply(ev, true);
   });
   window.addEventListener('pointermove', ev => {
     if (!drag) return;
-    if (!drag.moved && Math.hypot(ev.clientX - drag.startX, ev.clientY - drag.startY) > 4) drag.moved = true;
     apply(ev, true);
   });
   window.addEventListener('pointerup', ev => {
     if (!drag) return;
-    apply(ev, false);
-    drag = null;
-    scheduleRender();
+    apply(ev, true);
+    letGo();
   });
-  window.addEventListener('pointercancel', () => { drag = null; });
+  window.addEventListener('pointercancel', () => { if (drag) letGo(); });
   document.addEventListener('wheel', ev => {
     const cvs = ev.target && ev.target.closest ? ev.target.closest('canvas[data-cube-cvs]') : null;
     if (!cvs) return;
+    if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return; // (sideways scrolls the row)
     ev.preventDefault();
-    const p = (cvs.getAttribute('data-cube-cvs') || '').split(':');
-    const ti = Number(p[0]) || 0, pad = Number(p[1]) || 0, op = clamp(Number(p[2]) || 0, 0, 3);
-    const s = song(), tr = s && s.tracks && s.tracks[ti];
-    const patch = activePatchFor(tr, pad);
-    const curOp = patch && patch.ops && patch.ops[op];
-    if (!curOp) return;
-    const axes = wavecubeAxesForOp(curOp);
-    const zNext = clamp(axes.z + (ev.deltaY < 0 ? 0.04 : -0.04), 0, 1);
-    const base = tr.mode === 3 ? ['tracks', ti, 'kit', pad, 'ops', op] : ['tracks', ti, 'patch', 'ops', op];
-    Doc.dispatch(wavecubeSetOps(base, curOp, { z: zNext }), { label: 'WAVECUBE Z', merge: 'wcz:' + ti + ':' + op });
-    drawAllWavecubeCanvases(performance.now());
+    const rect = cvs.getBoundingClientRect();
+    const whole = ev.clientX - rect.left >= rect.width * 0.5;
+    if (!whole) { step(cvs, ev.deltaY < 0 ? 1 : -1, false); return; }
+    rolled = (Math.sign(rolled) === Math.sign(ev.deltaY) ? rolled : 0) + ev.deltaY * (ev.deltaMode ? 24 : 1);
+    const by = Math.trunc(rolled / 24);
+    if (!by) return;
+    rolled -= by * 24;
+    step(cvs, -by, true);
   }, { passive: false });
+  document.addEventListener('keydown', ev => {
+    const cvs = ev.target && ev.target.closest ? ev.target.closest('canvas[data-cube-cvs]') : null;
+    const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[ev.key];
+    if (!cvs || !by || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    step(cvs, by, true);
+  }, true);
   document.addEventListener('dblclick', ev => {
     const cvs = ev.target && ev.target.closest ? ev.target.closest('canvas[data-cube-cvs]') : null;
     if (!cvs) return;
+    const box = cvs.getBoundingClientRect();
+    if (ev.clientX - box.left >= box.width * 0.5) return; // (two quick picks in the list are two picks)
     ev.preventDefault();
     const p = (cvs.getAttribute('data-cube-cvs') || '').split(':');
     const ti = Number(p[0]) || 0, pad = Number(p[1]) || 0, op = clamp(Number(p[2]) || 0, 0, 3);
@@ -20327,7 +20493,8 @@ function bindVecPadPointer() {
     let dst = tgt.getAttribute('data-mod-drop') || 'VEC X';
     const lfoIdx = clamp(Number(payload.lfo) || 0, 0, 3);
     if (dst === 'CUBE_AUTO') {
-      dst = lfoIdx === 0 ? 'OP A TABLE Y' : (lfoIdx === 1 ? 'OP A TABLE Z' : 'OP A DAMP');
+      const cubePatch = activePatchFor(song() && song().tracks && song().tracks[ti], pad);
+      dst = wavecubeModDst(cubePatch && cubePatch.ops && cubePatch.ops[0], 0, lfoIdx === 0 ? 'X' : (lfoIdx === 1 ? 'Y' : 'Z'));
     } else if (dst === 'VEC_AUTO') {
       dst = resolveVecAutoAxis(ti, lfoIdx);
     }
@@ -21291,7 +21458,7 @@ function updateLiveMetersAndVisuals(nowMs) {
   const bins = scopeData ? scopeData.bins : (activeVid && web && typeof web.masterSpectrum === 'function' ? web.masterSpectrum() : null);
   if (scopeActive) drawMiniScope(scopeData || samples, nowMs);
   drawAllLfoCanvases(nowMs);
-  if (playingNow || !_idleCanvasPainted) drawAllWavecubeCanvases(nowMs);
+  if (wavecubesMoving() || playingNow || !_idleCanvasPainted) drawAllWavecubeCanvases(nowMs);
   drawAllEqSvgs();
   drawAllModulatedInfosliders(nowMs);
   stepGlobalLfoAudio(nowMs);
@@ -22396,9 +22563,9 @@ function buildRawMenuTree(act) {
   }
 
   if (menu === 'ins_slot_pick') {
-    const slot = clamp(Number(act.slot) || 0, 0, 2);
+    const slot = Math.max(0, Number(act.slot) || 0);
     const curType = (tr && Array.isArray(tr.inserts) && tr.inserts[slot] && tr.inserts[slot].type) || 'OFF';
-    const names = (M.INSERT_TYPES || []).map(x => x.name).filter(Boolean);
+    const names = (M.INSERT_TYPES || []).map(x => x.name).filter(x => x && (x !== 'OFF' || curType !== 'OFF'));
     return names.map(ft => ({
       label: ft,
       radio: true,
@@ -22699,6 +22866,16 @@ function buildRawMenuTree(act) {
     return items;
   }
 
+  if (menu === 'track_out_pick') {
+    const groups = Array.isArray(s.groups) ? s.groups : [];
+    return ['MASTER', 1, 2, 3, 4].map((x, oi) => ({
+      label: oi === 0 ? 'MASTER' : String((groups[oi - 1] && groups[oi - 1].name) || ('SUB ' + oi)),
+      radio: true,
+      active: (tr.out || 0) === oi,
+      onSelect: () => dispatchAction({ do: 'mix_track_out', track: ti }, null, { value: oi }),
+    }));
+  }
+
   if (menu === 'track_fx') {
     const insNames = (M.INSERT_TYPES || []).map(x => x && x.name).filter(x => x && x !== 'OFF');
     const fxTypes = insNames.length ? insNames : ['COMPRESSOR', 'DRIVE', 'FILTER', 'CHORUS', 'BBD', 'PHASER', 'BITCRUSH', 'TREMOLO'];
@@ -22714,13 +22891,11 @@ function buildRawMenuTree(act) {
         label: ft,
         onSelect: () => {
           const liveTr = song().tracks && song().tracks[ti];
-          const liveIns = Array.isArray(liveTr && liveTr.inserts) ? clone(liveTr.inserts) : [];
-          if (liveIns.length >= 3) {
-            showS88Toast('Max 3 insert FX per track');
+          const liveIns = insertsWith(liveTr && liveTr.inserts, firstEmptyInsert(liveTr && liveTr.inserts), ft);
+          if (!liveIns) {
+            showS88Toast('Max ' + M.MAX_INSERTS + ' insert FX per track');
             return;
           }
-          const nextIns = M.insert ? M.insert({ type: ft }) : { type: ft, on: 1, mix: 100, mode: 0, steps: 0xFFFF, p: [50, 50, 50, 50] };
-          liveIns.push(nextIns);
           Doc.dispatch([O.set(['tracks', ti, 'inserts'], liveIns)], { label: 'ADD FX ' + ft });
           showS88Toast('Added ' + ft);
           scheduleRender();

@@ -26,9 +26,12 @@ def _render_row_mix(song_d, tr, ti, col, ctx)
   end
 
   let ins_cards = []
-  for ins in ins_list as si
-    if ins != none
-      let itype = (ins.type != none and ins.type != "") ? str(ins.type) : "OFF"
+  for si in range(max(3, len(ins_list)))
+    let ins = si < len(ins_list) ? ins_list[si] : none
+    let itype = (ins != none and ins.type != none and ins.type != "") ? str(ins.type) : "OFF"
+    if itype == "OFF"
+      push(ins_cards, p_menu("", "INSERT " + str(si + 1), "ins_slot_pick", {track: ti, slot: si}, false, "", "Choose an effect for insert " + str(si + 1)))
+    else
       let ion = ins.on != 0 and ins.on != false
       let imix = round(ins.mix ?? 100)
       let ip = type(ins.p) == "list" ? ins.p : [50, 50, 50, 50]
@@ -72,11 +75,17 @@ def _render_row_mix(song_d, tr, ti, col, ctx)
       push(ins_cards, p_fx_unit("insert", itype, "INS " + str(si + 1), ion, [led_btn], hdr_r, pick_node, vis_node, deck_nodes, ion ? "" : "BYPASSED"))
     end
   end
-  if len(ins_list) < 3
-    push(ins_cards, p_menu("plus", "ADD FX · " + out_lbl, "track_fx", {track: ti}, false, "cyan", "Add insert FX & output routing"))
-  end
 
   return p_el_s("div", "raw-inline-body raw-inline-mix", {"border-top": "3px solid " + col}, [
+    # as the engine runs them: inserts, EQ, pan and width, sends, out
+    p_el("div", "raw-ins-rack", ins_cards),
+    p_el("div", "raw-eq-bay", [
+      p_el("div", "raw-cluster", [
+        p_btn("eq", eq_on ? "EQ ON" : "EQ OFF", eq_on, "cyan", "Toggle Track EQ", {do: "mix_eq_toggle", track: ti}),
+        p_btn("", "FLAT", false, "", "Reset EQ flat", {do: "mix_eq_flat", track: ti})
+      ]),
+      _raw_eq_svg("track:" + str(ti), eq, col, ti)
+    ]),
     p_el("div", "raw-inline-strip-box", [
       p_wave("raw-vu-horiz", [p_el_a("div", "track-vu-fill", {"data-vu-track": str(ti), style: "background:" + col}, [])], {title: "Track meter"}),
       p_slider("PAN", -100, 100, 1, pan_v, _raw_pan_str(pan_v), {do: "mix_track_pan", track: ti, quiet: true}, {col: "#111111", fmt: "pan", def: 0, cls: "m-trpan-" + str(ti), mod: {track: ti, pad: 0, dst: "VOICE PAN"}}),
@@ -86,20 +95,12 @@ def _render_row_mix(song_d, tr, ti, col, ctx)
         p_btn("phase", "", tr.phase == true, "violet", "Phase invert", {do: "mix_toggle_phase", track: ti, stop: true})
       ])
     ]),
-    p_el("div", "raw-eq-bay", [
-      p_el("div", "raw-cluster", [
-        p_btn("eq", eq_on ? "EQ ON" : "EQ OFF", eq_on, "cyan", "Toggle Track EQ", {do: "mix_eq_toggle", track: ti}),
-        p_btn("", "FLAT", false, "", "Reset EQ flat", {do: "mix_eq_flat", track: ti})
-      ]),
-      _raw_eq_svg("track:" + str(ti), eq, col, ti)
-    ]),
     p_el("div", "raw-inline-sends", [
-      p_el("div", "raw-sends-hdr", [p_icon("send", 13), p_txt("span", "raw-grp-lbl", "SENDS")]),
+      p_el("div", "raw-sends-hdr", [p_icon("send", 13), p_txt("span", "raw-grp-lbl", "SENDS"), p_menu("", "OUT " + out_lbl, "track_out_pick", {track: ti}, g_out > 0, "", "Choose the track output")]),
       p_slider(_raw_send_lbl(song_d, 0), 0, 100, 1, sa, str(sa), {do: "mix_track_send", track: ti, send: 0, quiet: true}, {col: "#0099CC", def: 0, cls: "m-trsnd-" + str(ti) + "-0", mod: {track: ti, pad: 0, dst: "SEND A"}}),
       p_slider(_raw_send_lbl(song_d, 1), 0, 100, 1, sb, str(sb), {do: "mix_track_send", track: ti, send: 1, quiet: true}, {col: "#FFB800", def: 0, cls: "m-trsnd-" + str(ti) + "-1", mod: {track: ti, pad: 0, dst: "SEND B"}}),
       p_slider(_raw_send_lbl(song_d, 2), 0, 100, 1, sc, str(sc), {do: "mix_track_send", track: ti, send: 2, quiet: true}, {col: "#7B2CBF", def: 0, cls: "m-trsnd-" + str(ti) + "-2", mod: {track: ti, pad: 0, dst: "SEND C"}})
-    ]),
-    p_el("div", "raw-ins-rack", ins_cards)
+    ])
   ])
 end
 
@@ -211,7 +212,7 @@ def _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
       end
       push(ins_rack_ch, p_fx_unit("insert", itype, "PAD FX", ion, [led_btn], hdr_r, pick_node, vis_node, deck_nodes, ion ? "" : "BYPASSED"))
     else
-      push(ins_rack_ch, p_menu("plus", "ADD PAD FX", "pad_ins_pick", {track: ti, pad: pi}, false, "cyan", "Add insert FX to " + pnm))
+      push(ins_rack_ch, p_menu("", "INSERT", "pad_ins_pick", {track: ti, pad: pi}, false, "", "Choose an insert effect for " + pnm))
     end
 
     let p_id = "pad:" + str(ti) + ":" + str(pi)
@@ -256,6 +257,7 @@ def _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
         ]),
         d_fenv_bay,
         p_el("div", "raw-sndmix-sep", [p_txt("span", "raw-sndmix-tag", "MIX")]),
+        p_el("div", "raw-ins-rack", ins_rack_ch),
         p_el("div", "raw-inline-strip-box", [
           p_wave("raw-vu-horiz", [p_el_a("div", "pad-vu-fill", {"data-vu-pad": str(ti) + ":" + str(pi), style: "background:" + pcol}, [])], {title: pnm + " meter"}),
           p_slider("LEVEL", 0, 127, 1, stp_lvl, str(stp_lvl), {do: "pad_strip_field", track: ti, pad: pi, field: "level", quiet: true}, {col: pcol, def: 100}),
@@ -272,8 +274,7 @@ def _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
           p_slider(_raw_send_lbl(song_d, 0), 0, 100, 1, sa, str(sa), {do: "pad_strip_send", track: ti, pad: pi, send: 0, quiet: true}, {col: "#0099CC", def: 0}),
           p_slider(_raw_send_lbl(song_d, 1), 0, 100, 1, sb, str(sb), {do: "pad_strip_send", track: ti, pad: pi, send: 1, quiet: true}, {col: "#FFB800", def: 0}),
           p_slider(_raw_send_lbl(song_d, 2), 0, 100, 1, sc, str(sc), {do: "pad_strip_send", track: ti, pad: pi, send: 2, quiet: true}, {col: "#7B2CBF", def: 0})
-        ]),
-        p_el("div", "raw-ins-rack", ins_rack_ch)
+        ])
       ])
     ])
     push(out_rows, p_el_a("div", row_cls, {"data-track": str(ti), "data-drum-pad": str(pi)}, [pad_head, pad_body]))

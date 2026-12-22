@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 3980,
+ "count": 3981,
  "strings": [
   {
    "id": "001698d357",
@@ -1039,6 +1039,13 @@
    ]
   },
   {
+   "id": "09fc061ce6",
+   "text": "Choose the track output",
+   "at": [
+    "libraries/ui-track-mix:99 p_menu(tip)"
+   ]
+  },
+  {
    "id": "0a0586041f",
    "text": "Compare fresh melodic phrases, sibling-genre hooks, and developed variations — or reshape notes in the Note Editor.",
    "at": [
@@ -1144,7 +1151,7 @@
    "id": "0b16bac746",
    "text": "Change insert FX type",
    "at": [
-    "libraries/ui-track-mix:64 p_menu(tip)"
+    "libraries/ui-track-mix:67 p_menu(tip)"
    ]
   },
   {
@@ -1637,7 +1644,7 @@
    "id": "0eb64ba3b8",
    "text": "Pad filter ADSR",
    "at": [
-    "libraries/ui-track-mix:152 p_btn(tip)"
+    "libraries/ui-track-mix:153 p_btn(tip)"
    ]
   },
   {
@@ -1651,7 +1658,7 @@
    "id": "0ec732faa8",
    "text": "Change pad insert FX",
    "at": [
-    "libraries/ui-track-mix:204 p_menu(tip)"
+    "libraries/ui-track-mix:205 p_menu(tip)"
    ]
   },
   {
@@ -1722,7 +1729,7 @@
    "id": "0f0b6ac1bf",
    "text": "Drag waveform onto a slider or cube to modulate · Click to edit",
    "at": [
-    "libraries/ui-prim:300 let tip"
+    "libraries/ui-prim:301 let tip"
    ]
   },
   {
@@ -2432,7 +2439,7 @@
    "text": "Toggle Stereo / Mono",
    "at": [
     "libraries/ui-desk-strips:34 p_btn(tip)",
-    "libraries/ui-track-mix:85 p_btn(tip)"
+    "libraries/ui-track-mix:94 p_btn(tip)"
    ]
   },
   {
@@ -3111,7 +3118,7 @@
    "text": "FLT ENV AMT",
    "at": [
     "libraries/ui-sound-drums:40 map:label",
-    "libraries/ui-track-mix:157 map:label",
+    "libraries/ui-track-mix:158 map:label",
     "libraries/ui-track-sound:34 map:label"
    ]
   },
@@ -3242,7 +3249,7 @@
    "id": "1c13172a62",
    "text": "Pad filter MSEG",
    "at": [
-    "libraries/ui-track-mix:153 p_btn(tip)"
+    "libraries/ui-track-mix:154 p_btn(tip)"
    ]
   },
   {
@@ -4509,13 +4516,6 @@
    ]
   },
   {
-   "id": "2600b25902",
-   "text": "Add insert FX to ",
-   "at": [
-    "libraries/ui-track-mix:214 p_menu(tip)"
-   ]
-  },
-  {
    "id": "2601d09081",
    "text": "One frame changed. Does the same kick sound heavier?",
    "at": [
@@ -4814,7 +4814,7 @@
    "id": "28f707b94b",
    "text": "Bypass insert FX",
    "at": [
-    "libraries/ui-track-mix:53 map:title"
+    "libraries/ui-track-mix:56 map:title"
    ]
   },
   {
@@ -5009,6 +5009,13 @@
    ]
   },
   {
+   "id": "2ab9eacd1e",
+   "text": "Choose an effect for insert ",
+   "at": [
+    "libraries/ui-track-mix:33 p_menu(tip)"
+   ]
+  },
+  {
    "id": "2abe273318",
    "text": "Click pads and steps to build your core groove. Sections will automatically strip it back, half-time it, or add fills.",
    "at": [
@@ -5177,7 +5184,7 @@
    "id": "2bb967fb01",
    "text": "Track meter",
    "at": [
-    "libraries/ui-track-mix:81 map:title"
+    "libraries/ui-track-mix:90 map:title"
    ]
   },
   {
@@ -5993,7 +6000,7 @@
    "id": "328dc4b218",
    "text": "Toggle L1 → Wavecube X LFO",
    "at": [
-    "libraries/ui-sound-src:177 p_btn(tip)"
+    "libraries/ui-sound-src:182 p_btn(tip)"
    ]
   },
   {
@@ -6014,7 +6021,7 @@
    "id": "32c47a04cd",
    "text": " EQ",
    "at": [
-    "libraries/ui-track-mix:266 p_btn(tip)"
+    "libraries/ui-track-mix:268 p_btn(tip)"
    ]
   },
   {
@@ -6392,7 +6399,7 @@
    "id": "355f5409da",
    "text": "Enable pad insert FX",
    "at": [
-    "libraries/ui-track-mix:193 map:title"
+    "libraries/ui-track-mix:194 map:title"
    ]
   },
   {
@@ -7117,13 +7124,6 @@
    ]
   },
   {
-   "id": "3aacbbf9d4",
-   "text": "Drag cube: X & Z up/down (Shift: Y) · Click right waveforms to select · Dbl-click: center",
-   "at": [
-    "libraries/ui-sound-src:182 p_cube(tip)"
-   ]
-  },
-  {
    "id": "3ac8209b87",
    "text": "Drag the REC head away from PLAY for a longer echo. Then turn FEEDBACK up until it almost runs away.",
    "at": [
@@ -7318,7 +7318,7 @@
    "id": "3c4d717526",
    "text": "PAD GAIN",
    "at": [
-    "libraries/ui-track-mix:255 map:label"
+    "libraries/ui-track-mix:256 map:label"
    ]
   },
   {
@@ -7369,7 +7369,7 @@
    "id": "3cba0a9009",
    "text": "Reset EQ flat",
    "at": [
-    "libraries/ui-track-mix:92 p_btn(tip)"
+    "libraries/ui-track-mix:85 p_btn(tip)"
    ]
   },
   {
@@ -7594,7 +7594,7 @@
    "id": "3efb78e51e",
    "text": " (click to cycle)",
    "at": [
-    "libraries/ui-prim:589 map:title"
+    "libraries/ui-prim:590 map:title"
    ]
   },
   {
@@ -8016,7 +8016,7 @@
    "id": "43aab89d2e",
    "text": "Toggle L2 → Wavecube Y LFO",
    "at": [
-    "libraries/ui-sound-src:178 p_btn(tip)"
+    "libraries/ui-sound-src:183 p_btn(tip)"
    ]
   },
   {
@@ -8679,7 +8679,7 @@
    "text": "CUTOFF",
    "at": [
     "libraries/ui-sound-drums:53 map:label",
-    "libraries/ui-track-mix:252 map:label",
+    "libraries/ui-track-mix:253 map:label",
     "libraries/ui-track-sound:145 map:label"
    ]
   },
@@ -8717,7 +8717,7 @@
    "id": "4a47bbcafe",
    "text": "Remove pad insert FX",
    "at": [
-    "libraries/ui-track-mix:203 p_btn(tip)"
+    "libraries/ui-track-mix:204 p_btn(tip)"
    ]
   },
   {
@@ -8801,8 +8801,8 @@
    "at": [
     "libraries/ui-desk-strips:55 map:title",
     "libraries/ui-desk-strips:98 map:title",
-    "libraries/ui-prim:287 map:title",
-    "libraries/ui-track-mix:260 map:title"
+    "libraries/ui-prim:288 map:title",
+    "libraries/ui-track-mix:262 map:title"
    ]
   },
   {
@@ -8832,7 +8832,7 @@
    "text": "KEYTRACK",
    "at": [
     "libraries/ui-sound-drums:41 map:label",
-    "libraries/ui-track-mix:158 map:label",
+    "libraries/ui-track-mix:159 map:label",
     "libraries/ui-track-sound:35 map:label"
    ]
   },
@@ -9553,7 +9553,7 @@
    "id": "51cc2c5d47",
    "text": "Master ",
    "at": [
-    "libraries/ui-prim:287 map:title"
+    "libraries/ui-prim:288 map:title"
    ]
   },
   {
@@ -10671,7 +10671,7 @@
    "id": "5c61308e3b",
    "text": "Bypass pad insert FX",
    "at": [
-    "libraries/ui-track-mix:193 map:title"
+    "libraries/ui-track-mix:194 map:title"
    ]
   },
   {
@@ -10722,7 +10722,7 @@
    "id": "5cbb04b396",
    "text": "Reset ",
    "at": [
-    "libraries/ui-track-mix:267 p_btn(tip)"
+    "libraries/ui-track-mix:269 p_btn(tip)"
    ]
   },
   {
@@ -11261,7 +11261,7 @@
    "id": "61b79e9299",
    "text": "Toggle L3 → Wavecube Z LFO",
    "at": [
-    "libraries/ui-sound-src:179 p_btn(tip)"
+    "libraries/ui-sound-src:184 p_btn(tip)"
    ]
   },
   {
@@ -11321,7 +11321,7 @@
    "text": "Phase invert",
    "at": [
     "libraries/ui-desk-strips:35 p_btn(tip)",
-    "libraries/ui-track-mix:86 p_btn(tip)"
+    "libraries/ui-track-mix:95 p_btn(tip)"
    ]
   },
   {
@@ -11593,7 +11593,7 @@
    "id": "648bdc8e6c",
    "text": "Remove insert FX",
    "at": [
-    "libraries/ui-track-mix:63 p_btn(tip)"
+    "libraries/ui-track-mix:66 p_btn(tip)"
    ]
   },
   {
@@ -12592,7 +12592,7 @@
    "id": "6c997245f4",
    "text": "Mute pad ",
    "at": [
-    "libraries/ui-track-mix:233 p_btn(tip)"
+    "libraries/ui-track-mix:234 p_btn(tip)"
    ]
   },
   {
@@ -13808,7 +13808,14 @@
    "id": "76765967d3",
    "text": "Toggle ",
    "at": [
-    "libraries/ui-track-mix:266 p_btn(tip)"
+    "libraries/ui-track-mix:268 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "7685db662c",
+   "text": "Choose an insert effect for ",
+   "at": [
+    "libraries/ui-track-mix:215 p_menu(tip)"
    ]
   },
   {
@@ -14127,7 +14134,7 @@
    "id": "79a688af96",
    "text": "Choose Wavecube ROM table",
    "at": [
-    "libraries/ui-sound-src:176 p_menu(tip)"
+    "libraries/ui-sound-src:181 p_menu(tip)"
    ]
   },
   {
@@ -14237,6 +14244,13 @@
    "text": "Tap three steady beats. Hear how the dotted opening figure leans into the second beat.",
    "at": [
     "repertoire/polonaise:8 map:listen"
+   ]
+  },
+  {
+   "id": "7a4541e764",
+   "text": "Drag the cube to blend (Shift: Y) · Drag or scroll the shapes to scan them",
+   "at": [
+    "libraries/ui-sound-src:65 p_cube(tip)"
    ]
   },
   {
@@ -14751,7 +14765,7 @@
    "id": "801512fff0",
    "text": "RIVER ROAD: ",
    "at": [
-    "songs/band-river-road:32 say"
+    "songs/band-river-road:37 say"
    ]
   },
   {
@@ -14774,7 +14788,7 @@
    "id": "80511a1ce4",
    "text": "Track level meter",
    "at": [
-    "libraries/ui-prim:281 map:title"
+    "libraries/ui-prim:282 map:title"
    ]
   },
   {
@@ -15816,7 +15830,7 @@
    "text": "Toggle Track EQ",
    "at": [
     "libraries/ui-desk-strips:36 p_btn(tip)",
-    "libraries/ui-track-mix:91 p_btn(tip)"
+    "libraries/ui-track-mix:84 p_btn(tip)"
    ]
   },
   {
@@ -17241,7 +17255,7 @@
    "at": [
     "libraries/ui-sound-drums:55 map:label",
     "libraries/ui-sound-src:44 map:label",
-    "libraries/ui-track-mix:254 map:label",
+    "libraries/ui-track-mix:255 map:label",
     "libraries/ui-track-sound:147 map:label",
     "studios/perform-desk:33 track_knob(label)"
    ]
@@ -18007,7 +18021,7 @@
    "at": [
     "songs/acid-jam:131 say",
     "songs/acid-line:143 say",
-    "songs/band-river-road:32 say",
+    "songs/band-river-road:37 say",
     "songs/fifty-hertz:197 say",
     "songs/fugue-stellate:62 say",
     "songs/fugue:170 say",
@@ -19333,7 +19347,7 @@
    "id": "a7f7f33044",
    "text": " EQ flat",
    "at": [
-    "libraries/ui-track-mix:267 p_btn(tip)"
+    "libraries/ui-track-mix:269 p_btn(tip)"
    ]
   },
   {
@@ -20251,7 +20265,7 @@
    "id": "b02a36bf69",
    "text": "Solo pad ",
    "at": [
-    "libraries/ui-track-mix:234 p_btn(tip)"
+    "libraries/ui-track-mix:235 p_btn(tip)"
    ]
   },
   {
@@ -20495,6 +20509,13 @@
    ]
   },
   {
+   "id": "b2becf50d6",
+   "text": "Drag the cube to blend (Shift: Y) · Drag or scroll the shapes to scan them · Dbl-click: center",
+   "at": [
+    "libraries/ui-sound-src:187 p_cube(tip)"
+   ]
+  },
+  {
    "id": "b2cef4f3d8",
    "text": "Invert Root",
    "at": [
@@ -20694,7 +20715,7 @@
    "at": [
     "libraries/ui-sound-drums:51 map:label",
     "libraries/ui-sound-src:49 map:label",
-    "libraries/ui-track-mix:250 map:label"
+    "libraries/ui-track-mix:251 map:label"
    ]
   },
   {
@@ -23021,13 +23042,6 @@
    ]
   },
   {
-   "id": "c969600d71",
-   "text": "Drag cube: X & Z up/down (Shift: Y) · Click right waveforms to select",
-   "at": [
-    "libraries/ui-sound-src:65 p_cube(tip)"
-   ]
-  },
-  {
    "id": "c9759571e2",
    "text": "Repeat a slice faster and faster as the next bar approaches.",
    "at": [
@@ -23948,7 +23962,7 @@
    "id": "d10efcbc3b",
    "text": "Drag to sweep Wavecube X/Y (Shift: Z, Wheel: Z, Dbl-click: center)",
    "at": [
-    "libraries/ui-prim:256 map:title"
+    "libraries/ui-prim:257 map:title"
    ]
   },
   {
@@ -25929,7 +25943,7 @@
    "id": "e11f0e3528",
    "text": "Choose pad filter model",
    "at": [
-    "libraries/ui-track-mix:151 p_menu(tip)"
+    "libraries/ui-track-mix:152 p_menu(tip)"
    ]
   },
   {
@@ -26006,8 +26020,8 @@
    "id": "e19494006c",
    "text": "Cycle mode",
    "at": [
-    "libraries/ui-track-mix:61 p_btn(tip)",
-    "libraries/ui-track-mix:201 p_btn(tip)"
+    "libraries/ui-track-mix:64 p_btn(tip)",
+    "libraries/ui-track-mix:202 p_btn(tip)"
    ]
   },
   {
@@ -26988,7 +27002,7 @@
    "text": "Audition ",
    "at": [
     "libraries/ui-modals-hub:58 p_btn(tip)",
-    "libraries/ui-track-mix:232 p_btn(tip)"
+    "libraries/ui-track-mix:233 p_btn(tip)"
    ]
   },
   {
@@ -26996,7 +27010,7 @@
    "text": "DECAY",
    "at": [
     "libraries/ui-sound-drums:52 map:label",
-    "libraries/ui-track-mix:251 map:label"
+    "libraries/ui-track-mix:252 map:label"
    ]
   },
   {
@@ -27307,7 +27321,7 @@
    "id": "edfa7b9c79",
    "text": "Enable insert FX",
    "at": [
-    "libraries/ui-track-mix:53 map:title"
+    "libraries/ui-track-mix:56 map:title"
    ]
   },
   {
@@ -27321,7 +27335,7 @@
    "id": "ee2390d2f8",
    "text": "Toggle 3D Wavecube LFO orbit (L1→X, L2→Y, L3→Z)",
    "at": [
-    "libraries/ui-sound-src:180 p_btn(tip)"
+    "libraries/ui-sound-src:185 p_btn(tip)"
    ]
   },
   {
@@ -27621,13 +27635,6 @@
    "text": "The first ending leaves the question open, the second comes home. Eight bars make a verse.",
    "at": [
     "studios/melody:34 tunestep(recap)"
-   ]
-  },
-  {
-   "id": "f14bf16048",
-   "text": "Add insert FX & output routing",
-   "at": [
-    "libraries/ui-track-mix:76 p_menu(tip)"
    ]
   },
   {
@@ -27970,7 +27977,7 @@
    "text": "RESONANCE",
    "at": [
     "libraries/ui-sound-drums:54 map:label",
-    "libraries/ui-track-mix:253 map:label",
+    "libraries/ui-track-mix:254 map:label",
     "libraries/ui-track-sound:146 map:label"
    ]
   },
@@ -28801,7 +28808,7 @@
    "id": "fb7083c093",
    "text": " — drag graph to sculpt (dbl-click: reset)",
    "at": [
-    "libraries/ui-prim:406 map:title"
+    "libraries/ui-prim:407 map:title"
    ]
   },
   {
