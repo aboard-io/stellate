@@ -1,32 +1,33 @@
-# RAGTIME · 100 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js ragtime
-use "genres"
-use "grooves"
-
-genre("RAGTIME", "")
-tradition("RAGTIME")
-tempo(100, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 14)
-key("C", "ION", "ION")
-harmony("JAZZ", "DEG")
-form("SONG", 8)
-verse(cycle("FIFTIES"))
-chorus(cycle("FOUR"))
-bridge(cycle("UP45"))
-
-drums({})
-themes(["..1.....1.....1.", "..3...7.........", "5.11.616.3..63-."])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:Upright piano, sampled", "UPRIGHT PIANO", 0, -14, 0)
-chair3("PATCH:Upright piano, sampled", "UPRIGHT PIANO", "KEYS", "STAB", -2, 0)
-lead("PATCH:Upright piano, sampled", "UPRIGHT PIANO", "KEYS", "AABB", "NONE", -7, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1899, "Sedalia", "stellate")
-placed(0.2351, 0.6904, "map", ["CROONER", "CHRISTMAS", "PARLOUR", "MARABI", "ENKA", "TIN PAN", "SERIAL", "PIPA", "OPERA SERIA", "MODINHA", "NEWORLEANS", "BOOGIEWOOGIE", "BERLINSCHOOL", "MUSIC HALL", "TERRITORY", "COLOGNE", "HOHLEFELS", "JIAHU", "URLYRE", "HURRIAN CULT", "DELPHIC", "CARMEN", "TRAD JAZZ"])
+# RAGTIME
+let genre = {
+  name: "RAGTIME", group: "RAGTIME", year: 1899, place: "Sedalia", tempo: 100,
+  feel: {swing: 58, on: 8},
+  harmony: {
+    voicing: "jazz",
+    verse: [[1, 6, 4, 5], [{chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1]],
+    chorus: [[1, 5, 6, 4], [1, 1, 5, 5, 5, 5, 1, 1], [4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    bridge: [4, 4, 5, 5], lean: true,
+  },
+  form: {even: true},
+  dials: {
+    trills: 10, graces: 20, hands: 10, stops: 10, octaves: 0, pushes: 10, lilt: 10, accents: 20,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled"},
+  bass: {
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
+    line: [[2, 1, 1], [8, 1, 1], [14, 1, 1]],
+    level: -14, reverb: 25,
+  },
+  chords: {
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
+    line: [[2, 3, 1], [6, 7, 1]],
+    level: -2, pan: -8, reverb: 25,
+  },
+  lead: {
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
+    line: [[0, 5, 1], [2, 1, 1], [3, 1, 1], [5, 6, 1], [6, 1, 1], [7, 6, 1], [9, 3, 1], [12, 6, 1], [13, 3, 2]],
+    phrases: "pairs", sings: "CROONER", level: -7, pan: 8, reverb: 25,
+    grows: {type: "HALL 16", low: 4, high: 14},
+  },
+  style: {sound: "vintage", mix: "RAGTIME", glue: 2},
+}

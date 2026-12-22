@@ -48,6 +48,7 @@ Table: modulation sources
 | **PATH 4 X** | Gives the X place of path 4, from 0 to 1. |
 | **PATH 4 Y** | Gives the Y place of path 4, from 0 to 1. |
 | **PATH 4 Z** | Gives the Z place of path 4, from 0 to 1. |
+| **SLIDE** | Follows where the finger is along the key, from controller 74, from 0 to 1. |
 
 ## Related topics
 

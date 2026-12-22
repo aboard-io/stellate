@@ -1,32 +1,39 @@
-# ACID HOUSE, HOUSE · 124 BPM, straight, 4/4, in A AEO.
-# Run from an empty machine: node tools/genres.js acid-house
-use "genres"
-use "grooves"
-
-genre("ACID HOUSE", "")
-tradition("HOUSE")
-tempo(124, 0)
-meter("4/4")
-key("A", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("DANCE", 16)
-verse(cycle("ONE"))
-chorus(cycle("MINVAMP"))
-bridge(cycle("ONE"))
-
-drums({K: four(), C: backbeat(), O: offbeats(), H: eighths()})
-themes(["1.18.1.13.1.6b1.", "..5...5...5..5..", "....5-------4---"])
-
-drummer("DRUM:DRUM KIT", "10", 6, 0)
-bass("ANALOG:ACID", "ACID", 0, 6, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -15, 0)
-lead("PATCH:Acid bass", "ACID BOX", "KEYS", "VARY", "NONE", -18, 0)
-colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "HARD", 55, 70, 0, 25, 0, "WOB", 45, "4BAR", 0)
-colour(2, "OFF", 0, 0, 0, 20, 25, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 40, 40, "NONE", 0, "FREE", 10)
-motion_insert(3, "DIODE CLIP", 5, 16)
-rules(1, 0, 5, ["ACID"])
-
-began(1987, "Chicago", "stellate")
-placed(0.7818, 0.7401, "map", ["HOUSE", "DEEP HOUSE", "TECHNO", "BLEEP TECHNO", "HARDCORERAVE", "ELECTRO BODY"])
+# ACID HOUSE
+let genre = {
+  name: "ACID HOUSE", from: "HOUSE", year: 1987, tempo: [120, 128],
+  feel: {swing: 53},
+  key: "A", scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "triads", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],
+    bridge: [1, 1, 1, 1],
+  },
+  dials: {
+    dropouts: 25, octaves: none, acid: 60, hat_rolls: 0, stomp: none, pocket: none, space: none,
+    dirt: 25,
+  },
+  drums: {
+    clap: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [],
+    then: none,
+    level: 6, effect: {type: "warm", amount: 50, mix: 90},
+  },
+  bass: {
+    sound: "Acid bass", player: "ACID",
+    line: [[0, 1, 1], [2, 1, 1], [3, 8, 1], [5, 1, 1], [7, 1, 1], [8, 3, 1], [10, 1, 1], [12, 6, 1], [13, -2, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [19, 8, 1], [21, 1, 1], [23, 1, 1], [24, 3, 1], [26, 8, 1], [28, 7, 1], [30, 5, 1], [31, 1, 1]],
+    slides: true, level: 6, echo: 25, effect: {type: "hard", amount: 55, mix: 70},
+    moves: {shape: "wobble", depth: 45, every: "4 bars"},
+  },
+  chords: {
+    sound: "Grand piano, sampled", player: "PIANO",
+    line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [13, 5, 1]],
+    level: -15, pan: -12, chorus: 0, echo: 20, reverb: 25, effect: none, moves: none,
+    grows: none,
+  },
+  lead: {
+    sound: "Acid bass", player: "ACID BOX",
+    line: [[4, 5, 8], [12, 4, 4]],
+    level: -18, pan: 10, echo: 40, reverb: 40, effect: none,
+    grows: {type: "DIODE CLIP", low: 5, high: 16},
+  },
+}

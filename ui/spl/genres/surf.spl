@@ -1,32 +1,39 @@
-# SURF, ROCK AND ROLL · 168 BPM, straight, 4/4, in E HAR.
-# Run from an empty machine: node tools/genres.js surf
-use "genres"
-use "grooves"
-
-genre("SURF", "")
-tradition("ROCK AND ROLL")
-tempo(168, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("E", "HAR", "HAR")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("MINVAMP"))
-chorus(cycle("DESC"))
-bridge(cycle("UP45"))
-
-drums({K: "x...x...x...x...", S: "....x.......x...", H: "x.xxx.x.x.x.x.x.", R: ".......x........"})
-themes(["1.1.1.1.5.5.5.5.", "1-.1-.1-1-.1-.1-", "1-2-3-4-5---4-3-"])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 2, 1)
-bass("ANALOG:SQR BASS", "BASS", 0, 0, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 4, 0)
-lead("PHYS:PLUCK", "LEAD GTR", "GUITAR", "VARY", "CLEAN", 4, 2)
-colour(0, "SOFT", 40, 70, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "SOFT", 35, 60, 0, 30, 110, "VIB", 1, "FREE", 10)
-rules(0, 0, 5, ["HUMAN", "TREM", "LEADGTR"])
-
-began(1961, "Southern California", "common")
-placed(0.5384, 0.7599, "near SURF", ["ROCKABILLY", "ROCK & ROLL", "MERSEYBEAT", "BEAT GROUP", "PUNK", "POP-PUNK"])
+# SURF
+let genre = {
+  name: "SURF", from: "ROCK & ROLL", year: 1961, place: "Southern California", dated: "common",
+  tempo: 168,
+  feel: {swing: 50},
+  key: "E", scale: "harmonic minor", tune_scale: "harmonic minor",
+  harmony: {
+    voicing: "triads", follow: "degree", verse: [[1, 1, 6, 5], [1, 7, 6, 5], [1, 4, 5, 5]],
+    chorus: [[1, 7, 6, 5], [4, 1, 6, 5]], bridge: [4, 4, 5, 5],
+  },
+  dials: {
+    graces: none, runs: 10, slides: 20, bends: none, leaps: 5, stops: none, walking: none,
+    gallop: 20, fills: 35, claps: none, space: 68,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    hat: [0, 2, 3, 4, 6, 8, 10, 12, 14],
+    rim: [7],
+    level: 2, dark: 1, reverb: 30, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  bass: {
+    sound: "Finger bass, sampled", player: "BASS",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 5, 1], [10, 5, 1], [12, 5, 1], [14, 5, 1]],
+    level: 0, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    sound: "Clean guitar, sampled", player: "GUITAR",
+    line: [[0, 1, 2], [3, 1, 2], [6, 1, 2], [8, 1, 2], [11, 1, 2], [14, 1, 2]],
+    amp: "clean", level: 4, pan: 0, chorus: 0, reverb: 0, grows: none,
+  },
+  lead: {
+    sound: "Tremolo guitar, sampled", player: "LEAD GTR",
+    line: [[0, 1, 2], [2, 2, 2], [4, 3, 2], [6, 4, 2], [8, 5, 4], [12, 4, 2], [14, 3, 2]],
+    tremolo: true, sings: "ROCK", level: 4, dark: 2, pan: 10, echo: 30, reverb: 110,
+    effect: {type: "warm", amount: 35, mix: 60}, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  style: {mix: "ROCK", glue: 5},
+}

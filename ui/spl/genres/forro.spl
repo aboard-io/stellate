@@ -1,32 +1,39 @@
-# FORRO, BRAZILIAN · 118 BPM, straight, 4/4, in C MIX.
-# Run from an empty machine: node tools/genres.js forro
-use "genres"
-use "grooves"
-
-genre("FORRO", "MERENGUE")
-tradition("BRAZILIAN")
-tempo(118, 0)
-meter("4/4")
-motion_insert(3, "BBD", 8, 24)
-key("C", "MIX", "MIX")
-harmony("PLAIN", "NONE")
-form("DANCE", 8)
-verse(cycle("ONE"))
-chorus(cycle("RISE"))
-bridge(cycle("OPEN"))
-
-drums({K: "x.....x.x.....x.", H: "x.xxx.xxx.xxx.xx", R: "..x..x.x..x..x.x"})
-themes(["1...6.....5..6.5", "..3...5...5...3.", "5.....3.6......."])
-
-drummer("DRUM:DRUM KIT", "STD", -4, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("ANALOG:ACCORDION", "SQUEEZE", "KEYS", "LINE", 11, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -21, 0)
-colour(0, "OFF", 0, 0, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 40, 60, 0, 0, 20, "TREM", 16, "8", -10)
-colour(3, "OFF", 0, 0, 0, 10, 30, "NONE", 0, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "HARM", "SQUARE"])
-
-began(1950, "Recife", "stellate")
-placed(0.2571, 0.6974, "parents", ["MERENGUE", "BHANGRA", "MBAQANGA", "SAMBA", "TROPICALIA", "CHORO"])
+# FORRO
+let genre = {
+  name: "FORRO", group: "BRAZILIAN", year: 1950, place: "Recife", tempo: 118,
+  feel: {swing: 52, loose: true},
+  scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 1]], chorus: [[1, 7, 4, 5], [1, 4, 7, 5]],
+    bridge: [6, 4, 1, 7],
+  },
+  form: {plan: "dance", even: true},
+  dials: {
+    trills: 15, graces: 10, thirds: 15, answers: 10, busy: 55, stomp: 10, lilt: 15,
+  },
+  drums: {
+    kick: [0, 6, 8, 14],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    rim: [2, 5, 7, 10, 13, 15],
+    then: [{kick: [0, 6, 8, 11, 14]}],
+    level: -4, dark: 1, reverb: 13,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 2], [6, 5, 1], [8, 1, 2], [14, 5, 1], [16, 1, 2], [22, 5, 1], [24, 3, 2], [28, 2, 1], [30, 1, 1]],
+    level: 18, effect: {type: "warm", amount: 30, mix: 50},
+  },
+  chords: {
+    sound: "Accordion, sampled", player: "SQUEEZE",
+    line: [[2, 3, 1], [6, 5, 1], [10, 5, 1], [14, 3, 1]],
+    plays: "line", level: 11, reverb: 18, effect: {type: "chorus", amount: 40, mix: 60},
+    moves: {shape: "tremolo", depth: 16, every: "1/8"},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 5, 1], [6, 3, 1], [8, 6, 1]],
+    in_thirds: true, sings: "LATIN", level: -21, pan: 20, echo: 10, reverb: 24,
+    grows: {type: "BBD", low: 8, high: 24},
+  },
+  style: {sound: "latin", mix: "BRAZIL"},
+}

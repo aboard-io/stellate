@@ -1,32 +1,38 @@
-# COUNTRY POP, COUNTRY · 118 BPM, straight, 4/4, in D ION.
-# Run from an empty machine: node tools/genres.js country-pop
-use "genres"
-use "grooves"
-
-genre("COUNTRY POP", "SYNTHPOP")
-tradition("COUNTRY")
-tempo(118, 0)
-meter("4/4")
-motion_insert(2, "BBD", 8, 24)
-key("D", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("VI IV I V")
-chorus("VI IV I V")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.....x.", S: backbeat(), H: eighths(), R: sixteenths()})
-themes(["115651.56-.564.3", "1...........1-..", "5.5--554.3.2.11."])
-
-drummer("DRUM:DRUM KIT", "STD", 0, 0)
-bass("PATCH:Finger bass, sampled", "FINGER BASS", 0, 19, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -15, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -11, 0)
-colour(0, "SOFT", 40, 80, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 100, 30, 30, 40, "NONE", 0, "FREE", -14)
-colour(3, "SOFT", 40, 70, 0, 40, 40, "VIB", 1, "FREE", 12)
-rules(1, 0, 5, [])
-
-began(2008, "Nashville", "stellate")
-placed(0.5764, 0.6584, "map", ["SYNTHPOP", "TEEN POP", "CHASE THEME", "HI-NRG", "MINNEAPOLIS", "ELECTROPOP"])
+# COUNTRY POP
+let genre = {
+  name: "COUNTRY POP", from: "COUNTRY", year: 2008, tempo: 118,
+  feel: {swing: 52, on: 8, loose: false},
+  key: "D",
+  harmony: {
+    verse: [[6, 4, 1, 5], [1, 5, 6, 4]], chorus: [[6, 4, 1, 5], [4, 1, 5, 6]], lean: false,
+  },
+  dials: {
+    graces: none, slides: 10, thirds: 20, walking: none, broken: none, fills: 25, claps: 10,
+    contrast: 25,
+  },
+  drums: {
+    kick: [0, 6, 8, 14],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    then: none,
+    level: 0, dark: 0, reverb: 23, effect: {type: "warm", amount: 40, mix: 80},
+  },
+  bass: {
+    sound: "Finger bass, sampled", player: "FINGER BASS",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 6, 1], [26, 6, 1], [28, 5, 1], [30, 5, 1]],
+    level: 19, effect: {type: "warm", amount: 40, mix: 90},
+  },
+  chords: {
+    sound: "Steel guitar, sampled", player: "PAD",
+    line: [[0, 1, 1], [12, 1, 2]],
+    level: -15, dark: 0, pan: -14, chorus: 30, echo: 30, reverb: 32,
+    effect: {type: "chorus", amount: 60, mix: 100}, grows: {type: "BBD", low: 8, high: 24},
+  },
+  lead: {
+    line: [[0, 5, 1], [2, 5, 3], [5, 5, 1], [6, 5, 1], [7, 4, 1], [9, 3, 1], [11, 2, 1], [13, 1, 1], [14, 1, 1]],
+    in_thirds: false, level: -11, dark: 0, pan: 7, echo: 40, reverb: 37,
+    effect: {type: "warm", amount: 40, mix: 70}, grows: none,
+  },
+  voice: {sound: none, line: none},
+  style: {glue: 5},
+}

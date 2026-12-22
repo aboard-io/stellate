@@ -1,32 +1,37 @@
-# PSYCH SOUL, SOUL · 96 BPM, swung 40, 4/4, in F DOR.
-# Run from an empty machine: node tools/genres.js psych-soul
-use "genres"
-use "grooves"
-
-genre("PSYCH SOUL", "GOSPEL")
-tradition("SOUL")
-tempo(96, 40)
-meter("4/4")
-motion_insert(3, "HALL 16", 5, 14)
-key("F", "DOR", "DOR")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse("I I IV IV I I V V")
-chorus("I I IV IV I I V V")
-bridge(cycle("UP45"))
-
-drums({K: "x..x..x...x.....", S: backbeat(), H: "x.xxx.xxx.xxx.x."})
-themes(["1.313.58....7885", "......5...7...5.", "11....21-2.3...."])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -4, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -18, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 45, 60, 40, 0, 35, "TREM", 22, "8", -10)
-colour(3, "OFF", 0, 0, 20, 0, 70, "WOB", 12, "1", 8)
-rules(1, 0, 4, ["HUMAN", "LOCK", "LEAN", "HARM", "SPLIT"])
-
-began(1973, "Teaneck", "stellate")
-placed(0.5035, 0.5061, "parents", ["GOSPEL", "YACHT SOUL", "BOY BAND", "RETRO-SOUL", "DETROIT SOUL", "R&B 2"])
+# PSYCH SOUL
+let genre = {
+  name: "PSYCH SOUL", from: "SOUL", year: 1973, place: "Teaneck", dated: "stellate", tempo: 96,
+  feel: {swing: 60},
+  key: "F", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    verse: [[1, 1, 4, 4, 1, 1, 5, 5], [1, 1, 7, 7, 4, 4, 1, 1]],
+    chorus: [[1, 1, 4, 4, 1, 1, 5, 5], [1, 1, 4, 4, 7, 7, 4, 4]], split: true,
+  },
+  dials: {
+    melisma: none, answers: none, layers: 20, pushes: none, fills: none, pocket: none,
+    contrast: 30, echo: 25, dirt: 25,
+  },
+  drums: {
+    kick: [0, 3, 6, 10],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14],
+    then: [{kick: [0, 3, 8, 10], snare: [4, 7, 12]}],
+    kit: "Standard kit, sampled", reverb: 27, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    sound: "Finger bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 1], [3, 1, 1], [6, 3, 1], [8, 5, 1], [11, 5, 1], [13, 7, 1], [16, 1, 1], [19, 1, 1], [22, 3, 1], [24, 8, 1], [27, 7, 1], [29, 5, 1]],
+    level: 18, reverb: 2, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  chords: {
+    sound: "Tine piano, FM", player: "TINES",
+    line: [[6, 5, 1], [10, 7, 1], [14, 5, 1]],
+    level: -4, pan: -5, reverb: 33, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: none,
+  },
+  lead: {
+    line: [[0, 1, 1], [1, 1, 1], [6, 2, 1], [7, 1, 2], [9, 2, 1], [11, 3, 1]],
+    pan: 3, chorus: 20, echo: 0, reverb: 52,
+    moves: {shape: "wobble", depth: 12, every: "1 bar"},
+    grows: {type: "HALL 16", low: 5, high: 14},
+  },
+}

@@ -1,32 +1,45 @@
-# DUBSTEP, UK GARAGE · 140 BPM, swung 38, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js dubstep
-use "genres"
-use "grooves"
-
-genre("DUBSTEP", "GARAGE")
-tradition("UK GARAGE")
-tempo(140, 38)
-meter("4/4")
-motion_insert(3, "DIODE CLIP", 4, 16)
-key("E", "AEO", "PENT")
-harmony("PLAIN", "NONE")
-form("DANCE", 8)
-verse(cycle("ONE"))
-chorus(cycle("CLIMB"))
-bridge(cycle("SWELL"))
-
-drums({K: "x.............x.", S: "........x.......", H: "..x.x..x..x.x..x"})
-themes(themes_garage())
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 10, 1)
-bass("PATCH:Reese bass", "REESE BASS", 0, 19, 0)
-chair3("PATCH:Synth pluck", "SYNTH PLUCK", "KEYS", "STAB", -21, 0)
-lead("PATCH:Sync lead", "SYNC LEAD", "KEYS", "VARY", "NONE", -14, 1)
-colour(0, "HARD", 50, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 50, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "HARD", 60, 60, 0, 25, 30, "NONE", 0, "FREE", 10)
-rules(0, 0, 6, ["HUMAN", "LOCK"])
-
-began(2005, "London", "stellate")
-placed(0.7377, 0.775, "map", ["GARAGE", "UK GARAGE", "DANCE-ROCK", "HI-NRG", "EURODISCO", "ACID HOUSE"])
+# DUBSTEP: 140 felt at 70. One snare in the middle of the bar, a kick that comes and goes, and a bass that
+# carries the tune.
+let genre = {
+  name: "DUBSTEP", from: "UK GARAGE", year: 2005, tempo: [138, 142],
+  feel: {swing: 60, loose: true},
+  key: "E", scale: "phrygian", tune_scale: "penta minor",
+  harmony: {
+    voicing: "triads", follow: "stay", verse: [1, 1, 1, 1],
+    chorus: [[1, 1, 1, 1], [1, 1, 6, 7]], bridge: [1, 1, 2, 1], held: false,
+  },
+  form: {plan: "edm"},
+  dials: {
+    slides: 20, room: 20, dropouts: 25, ghosts: none, hat_rolls: none, kicks: 10, half_time: 30,
+    chops: none, lilt: none, echo: 25, dirt: 30,
+  },
+  drums: {
+    kick: [0, {at: 3, chance: 25}, {at: 6, chance: 30}, {at: 11, chance: 30}, {at: 14, chance: 55}],
+    snare: [{at: 8, hard: true}],
+    hat: [2, {at: 4, chance: 60}, 7, {at: 10, chance: 70}, 12, {at: 15, chance: 60}],
+    open_hat: [],
+    rim: [{at: 5, chance: 20}, {at: 13, chance: 25}],
+    grooves: none,
+    then: [{kick: [0, 5, 10], snare: [{at: 8, hard: true}, 15]}],
+    kit: "Boom kit, sampled", level: 10, dark: 1, reverb: 17,
+    effect: {type: "hard", amount: 50, mix: 70},
+  },
+  bass: {
+    sound: {"Reese bass": 4, "Talking bass": 3, "Sub bass": 2}, player: "REESE BASS",
+    line: [[[0, 1, 6], [8, 1, 3], [12, 2, 4], [16, 1, 6], [24, 5, 3], [28, 1, 1], [30, 1, 1]], [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 4, 1], [10, 4, 1], [12, 5, 1], [14, 5, 1]], [[0, 1, 3], [3, 1, 3], [6, 8, 2], [10, 7, 2], [14, 1, 2]]],
+    level: 19, reverb: 1, effect: {type: "fuzz", amount: 50, mix: 60},
+    moves: {shape: "wobble", depth: 45, every: "1/8"},
+  },
+  chords: {
+    sound: {"Synth pluck": 3, "Soft saw pad": 2, "Melodica, sampled": 1}, player: "SYNTH PLUCK",
+    line: [[[0, 1, 3], [4, 1, 3], [8, 4, 2], [11, 4, 2], [13, 5, 2]], [[4, 1, 1], [11, 1, 1]]],
+    level: -21, pan: -6, chorus: 0, echo: 0, reverb: 11,
+  },
+  lead: {
+    sound: "Sync lead", player: "SYNC LEAD",
+    line: [[0, 5, 2], [2, 5, 2], [4, 4, 2], [6, 3, 2], [8, 1, 4], [12, 3, 4]],
+    level: -14, dark: 1, pan: 22, chorus: 0, echo: 25, reverb: 32,
+    effect: {type: "hard", amount: 60, mix: 60},
+  },
+  style: {sound: "breakbeat", mix: "DUBSTEP", glue: 6},
+}

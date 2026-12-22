@@ -920,6 +920,15 @@ interface S88SplApi {
 /** what a console keeps from line to line: names, functions, libraries loaded, the random source */
 interface SplSession { origins?: WeakMap<object,number>; vars: Map<string, any>; defs: Record<string, any>; loaded: Set<string>; rng: number }
 declare var S88Spl: S88SplApi;
+/** a genre as SPL (ui/genre-spl.js): a map says a genre in words, a whole map everything its parent gives it too */
+type GenreMap = Record<string, any>;
+interface S88GenreSplApi {
+  read(g: BandGenre): GenreMap; make(m: GenreMap, c?: Record<string, any>): { genre?: BandGenre, errors?: { path: string, say: string }[] };
+  resolve(m: GenreMap, of: (name: string) => GenreMap | null): GenreMap; differ(a: GenreMap, b: GenreMap): GenreMap;
+  blend(a: GenreMap, b: GenreMap, amount: number): GenreMap; likeness(a: GenreMap, b: GenreMap): number;
+  write(m: GenreMap, head?: string): string; put(src: string, path: string, v?: any): string; [key: string]: any;
+}
+declare var S88GenreSpl: S88GenreSplApi;
 /** the preset library's index (ui/library.js, docs/PRESET-LIBRARY.md) */
 declare var S88Library: { named<T extends { name: string }>(list: T[], name: string | undefined): T | undefined; [k: string]: any };
 /** a mangle written in SPL (ui/os/core/spl-mangle.js, docs 55): a block of formulas read into MANGLER DESIGN's graph, and a graph written back as its block */

@@ -14,7 +14,7 @@
   "chip",
   "six-op",
   "four-op",
-  "built"
+  "built", "wild", "wild-joined"
  ],
  "kits": [
   "init",

@@ -304,6 +304,22 @@ const STRUCK = {
   32: struck(4, 4, 1, 6, 28, 23, 5, 21, 8, 4),
 };
 
+// ---------------------------------------------------------------- WILD: a loudhailer
+// its flare to the right with a red rim, the grip under it
+const wild = (x0, x1, cy, small, big, rim, gx, gw, grip) => P => {
+  P.rect(gx, cy, gw, grip, 's');
+  P.poly([[x0, cy - small], [x1, cy - big], [x1, cy + big], [x0, cy + small]], 'n');
+  P.rect(x1, cy - big, rim, 2 * big, 'r');
+  P.outline();
+  return P;
+};
+const WILD = {
+  12: wild(1, 9, 5, 1, 4, 2, 3, 2, 6),
+  16: wild(2, 12, 7, 2, 5, 2, 4, 3, 7),
+  24: wild(2, 19, 10, 3, 8, 3, 6, 4, 11),
+  32: wild(3, 25, 14, 4, 11, 4, 8, 5, 15),
+};
+
 const KINDS = {
   PHYS: ['a row of organ pipes on their wind chest: a body blown, bowed or struck', PHYS],
   ADD: ['the drawbars of an organ, pulled out: partials added up', ADD],
@@ -323,6 +339,7 @@ const KINDS = {
   BUILT: ['a hammer on a string on a body: an instrument put together from parts', BUILT],
   GUITAR: ['a guitar standing up: strings plucked over a body, modelled', GUITAR],
   STRUCK: ['four tuned bars and a mallet: a struck keyboard, a bar or a bell, modelled', STRUCK],
+  WILD: ['a loudhailer: people, birds, machines and strange bodies', WILD],
 };
 export const icons = {};
 for (const [k, [is, d]] of Object.entries(KINDS)) icons['T_' + k] = { is, 32: d[32], 24: d[24], 16: d[16], 12: d[12] };

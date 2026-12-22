@@ -1,32 +1,27 @@
-# BADA KHYAL, HINDUSTANI · 76 BPM, straight, 4/4, in G DOR.
-# Run from an empty machine: node tools/genres.js bada-khyal
-use "genres"
-use "grooves"
-
-genre("BADA KHYAL", "CHORALE")
-tradition("HINDUSTANI")
-tempo(76, 0)
-meter("4/4")
-practice("DRONE")
-key("G", "DOR", "DOR")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x...x.......x.x.", H: four(), R: ".x....xxxx......"})
-themes(themes_chorale())
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PATCH:Tanpura, synth", "TANPURA", 0, -12, 0)
-chair3("PATCH:Violin, sampled", "SOLO VIOLIN", "HORN", "LINE", 24, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -7, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "SQUARE"])
-
-began(1740, "Delhi", "stellate")
-placed(0.4417, 0.6138, "near CHORALE", ["CHORALE", "CONTENANCE", "SEANNOS", "OXYRHYNCHUS", "KHYAL", "COUNTERPOINT"])
+# BADA KHYAL
+let genre = {
+  name: "BADA KHYAL", from: "DHRUPAD", year: 1740, place: "Delhi", tempo: [50, 64],
+  scale: "dorian", tune_scale: "dorian",
+  form: {energy: "auto"},
+  dials: {
+    melisma: 35, runs: 10, slides: 40, varies: 30, room: none, drone: 35, rubato: 25,
+    pauses: none, hurries: none, swells: 15, touch: none,
+  },
+  drums: {
+    kick: [0, 4, 12, 14],
+    hat: [0, 4, 8, 12],
+    rim: [1, 6, 7, 8, 9],
+    then: [{kick: [0, 4, 8, 12], rim: [2, 5, 6, 9, 10, 13]}, {kick: [0], rim: [2, 4, 6, 8, 10, 12, 14]}, {kick: [6, 8, 12, 14], rim: [0, 2, 4, 9, 11, 13]}],
+    plays: true, level: 1, reverb: 12,
+  },
+  bass: {line: [[0, 1, 4], [4, 5, 4], [8, 6, 4], [12, 4, 4]], reverb: 29},
+  chords: {
+    sound: "Violin, sampled", player: "SOLO VIOLIN",
+    line: [[0, 3, 4], [4, 3, 4], [8, 3, 4], [12, 3, 4]],
+    level: 24, pan: -19, reverb: 38,
+  },
+  lead: {
+    line: [[[0, 5, 6], [6, 4, 1], [7, 5, 1], [8, 3, 4], [12, 2, 2], [14, 3, 2]], [[0, 1, 4], [4, 2, 1], [5, 3, 3], [8, 4, 2], [10, 3, 1], [11, 2, 1], [12, 1, 4]]],
+    sings: "RAGA", level: -7, pan: 24, reverb: 47,
+  },
+}

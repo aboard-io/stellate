@@ -612,6 +612,8 @@ interface S88AppApi {
   designGenreHearEnd(): boolean;
   /** a song read as a genre draft (NEW GENRE FROM THIS SONG) */
   designGenreOfSong(song: SongData): BandGenre;
+  /** opens a genre a script made (a map) as a draft: what is wrong with it, or '' */
+  designGenreMap(map: any): string;
   designGenreScript(g: BandGenre, o?: { drums?: string, themes?: string, cycles?: boolean, run?: string }): string; designGenreFile(name: string): string;
   DESIGN_GENRE: {
     LANES: string; LANE_NAMES: string[]; THEMES: string[]; MEMBERS: string[]; ROWS: string[]; KEYS: string[]; DEGREES: string[]; SECTIONS: string[];

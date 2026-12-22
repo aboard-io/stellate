@@ -31,10 +31,12 @@ patch Aah soprano, synth	d94625f63c3ceebf
 patch Accordion, model	d2bb79abe5ea1f3f
 patch Accordion, sampled	b7c8cf34454c9547
 patch Acid bass	737af8f1cb180933
+patch Agreeing crickets	aca25cd94ca1f764
 patch Alto sax, model	37685ad692c5cdcf
 patch Alto sax, sampled	07574f47aff283b3
 patch Alto trio, sung	d288883aac8060fd
 patch Alto, sung	7f3d6e9d243f6673
+patch Answered piano	d0ef31ec3e39b88b
 patch Bandoneon, model	a54c3f2984af3d0f
 patch Banjo, model	e1daabd6939c28b7
 patch Banjo, sampled	3d2d0d1dcf4a904b
@@ -48,12 +50,14 @@ patch Bell dust	1eeec0019b733757
 patch Bell piano, FM	4ddab60e9e839af8
 patch Bell plate, model	2cc16602129da887
 patch Bell tree, sampled	8f0826d5c68c2c55
+patch Bird on a cello	473f76aa45d347f7
 patch Birds, sampled	aba3b19343db9452
 patch Boom sub bass	dc32c546e388ad83
 patch Bowed bar, built	779caf7228ff6f5b
 patch Bowed glass, sampled	263cc6cee3a826de
 patch Bowed metal, sampled	5d0467da2f46a06b
 patch Bowed plate, built	732be72f38320d47
+patch Brake squeal	9f2c232084256543
 patch Brass section, model	3845af03c75debae
 patch Brass section, sampled	e4d1849959efac0b
 patch Brass, FM	18d75fbb9ac4170b
@@ -67,6 +71,8 @@ patch Celesta, sampled	50f52e074564e09e
 patch Cello, model	434b419a636b73d3
 patch Cello, sampled	76c1336faef87497
 patch Chant and organ drone	0e0786f54d78fd13
+patch Chant in a piano	c4c80243aebdfd9f
+patch Chanting crowd	e8a26052817a247a
 patch Chaos drone	8d8aaa15f47e50e0
 patch Chaos lead	b78a3a57884854ff
 patch Chaos storm	576d897e05a9b8f7
@@ -89,6 +95,7 @@ patch Chip triangle bass	cbefd25210a532df
 patch Chip vibrato lead	b65be0f53ae5f217
 patch Chip wave bass	c0b55422e2e6ab8f
 patch Chip wave morph	096005f2f84a138f
+patch Choir in a bell	089bbdfd8368b007
 patch Choir on a saw	fdc747dec2469507
 patch Choir, sampled	d4de160cedaa08c3
 patch Chorus pad	3bbb40d44b7c0a93
@@ -100,8 +107,10 @@ patch Clav, model	7f1174700014b5db
 patch Clav, sampled	77c0027dd3757b37
 patch Clean guitar, sampled	6fc361243963920b
 patch Coded robot voice	7f19be6d57acc753
+patch Comb over anything	8c4d20c098caf797
 patch Combo organ, synth	bfbf994793acc6f7
 patch Contrabassoon, model	f7b4c6921c2b19d7
+patch Crane call	b3f4285a2ae1b18b
 patch Crotales, model	c76a8606658998fb
 patch Crunch guitar, sampled	7e1b1d6baebd9f83
 patch Crushed arp pluck	db133ac68ae0097a
@@ -118,6 +127,8 @@ patch Drawbar and pipe organ	5297858b2c59dc1b
 patch Drifting formants	519a945224236acf
 patch Drifting saw pad	4095dd1288504ffe
 patch Driven guitar, sampled	36fa4d4eb09109ef
+patch Drum into bell	7a488afc45e9d807
+patch Drum under ice	8be430fbc8f2d037
 patch Dulcimer, model	87a5f9a292cd35d7
 patch Dulcimer, sampled	23eaa97ea32af0c6
 patch Dusty table	b64fbb7e3ee66cdf
@@ -148,6 +159,9 @@ patch Frozen choir	e5e35d2c75a0730f
 patch Funk alto sax, model	c74936db469f7763
 patch Fuzz guitar, sampled	3fae0207dd6008eb
 patch Gamelan, FM	0a5bc2f19738c223
+patch Gang hey	9fdc35c7e2d95b98
+patch Gear train	c36ca58a38f3a033
+patch Gears in a growing bell	68ac747955b4badf
 patch Glass bell, 6-op	05104de0c195bca7
 patch Glass harmonica	f1881ade7313152b
 patch Glass pad	ba19cf361a09e082
@@ -173,24 +187,31 @@ patch Harp, sampled	f041b8917782b5e2
 patch Harpsichord, model	0c4a45b8148ddbcb
 patch Harpsichord, sampled	6c50ad451e58c9ee
 patch Held string spectrum	a0407afaa2cc890f
+patch Held yell	38140f2fddc07d8f
+patch High woo	5e052950fed78f8f
 patch Honky-tonk piano	e730dea22440adab
 patch Huge analog pad	d2ec8dc80aa2261b
+patch Ice laser	0acdd7e2150cee27
 patch Ice pad, 6-op	3cbc60e016ef3b0b
 patch Init	ca145f3e84d6424f
+patch Insect swarm	41304aedbb7c1fb8
 patch Jazz guitar, sampled	e322115e7655b87b
 patch Jazz organ, synth	5f751a4111766ec6
 patch Kalimba, model	cff94431260eacef
 patch Kalimba, sampled	4c7bf87da82b0b35
 patch Kettle drum, built	a2f394daf00f1923
+patch Kick shouts	42c95509a8b1ef9b
 patch Koto, model	80b0ad8b2f1cc227
 patch Koto, sampled	c5c94c6a77b0222d
 patch Ladder bass	5057f94d5c4d837f
+patch Lake ice	8c555ae815f0f87b
 patch Laser zap	8da1aa39957341cf
 patch Layered grand, sampled	562882ab075fd56f
 patch Lead singer, sung	d420a3e8e66f4ebf
 patch Lip-blown pipe, built	57b02b8e913d8557
 patch Log drum, sampled	c4f29e37da5d37a3
 patch Long clean guitar	e2a4346768ea7a8b
+patch Loose crowd	c74622e3c8d4b4a9
 patch Low cello, sampled	705584d7b612e3b7
 patch Low chant, sung	fe7d2fc6e4b4a40f
 patch Lute, synth	ed62b57df2ca7893
@@ -208,6 +229,7 @@ patch Muted guitar, sampled	3e8c8273e69c1a0f
 patch Muted trumpet, model	155b348f6d4b6f4b
 patch Muted trumpet, sampled	9e3df260fd83a647
 patch Narrator, spoken	bc560b4eee90c033
+patch Night bird	5df0e8af8433ad9b
 patch Nylon guitar, model	33775ec009af9e87
 patch Nylon guitar, sampled	162c387910e36307
 patch Oboe, model	17094eb6b2a7a05b
@@ -215,6 +237,7 @@ patch Oboe, sampled	ed9ecf9ed248a06b
 patch Ocarina, model	00676f98965ab73b
 patch Ocean drum, sampled	8c1752c9c8da740b
 patch Octave echo pluck	2355dc9c13d7dc97
+patch Old growler	aac923442f1cb05f
 patch Ooh choir, cube	22dcf58d9b090318
 patch Orchestra hit, sampled	739fa1420bb3f3cb
 patch Organum pair, sung	64bb843c14fd7f7d
@@ -222,6 +245,7 @@ patch Oud, model	45f7f9faca52f23b
 patch Oud, sampled	f5cffefa1a18d39b
 patch Pan flute, sampled	1353f45b635c82f3
 patch Pan pipes, model	c867a2015246bd03
+patch Person into bird	c262de3fdc45378b
 patch Phase-distortion bass	e66d3a7319c0308f
 patch Phase-distortion piano	22aa71c649089ea7
 patch Piccolo, model	9ad921064f45e6e7
@@ -236,10 +260,13 @@ patch Plucked string, synth	1559686c6fc1a61e
 patch Poly brass	ef2b1f2fe9aa22c2
 patch Poly synth	04604a8f7c9057d9
 patch Prepared piano, built	da298d808e0f304b
+patch Press hit	0cfd44d3335f38f3
+patch Press in a throat	f3067349404d512b
 patch Pulsar vowels	86b3c944dd3b92b3
 patch Pulse lead	48df7e2404386823
 patch Pulse-width strings	74fb3d66354a6995
 patch Quill into square	5eca479b6efb604b
+patch Radio whistlers	76adcc27aaedd30b
 patch Ratchet bass	b511c6b5ad4570af
 patch Ratio bell	08f6dcc70be5882b
 patch Rave chord stab	3535ffc19555e9cb
@@ -250,18 +277,22 @@ patch Reed flute, built	db6732dc4613168b
 patch Reed piano, model	13929fe423193287
 patch Reed pipe, built	206d028e84d861df
 patch Reese bass	6f52008295dea15e
+patch Repeating thrush	58dc4a70ec11536f
 patch Ring-mod bell	297a69c947f4f0de
 patch Ringing nylon guitar	d8ea3b9c95d15513
 patch Riser	4bb4de16e50a503e
+patch Rising motor	fecbc81c2315e637
 patch Robot choir, sung	997839305c2b3639
 patch Robot, spoken	817dc0394dcb7d0f
 patch Rock organ, sampled	26db845806065504
+patch Rolling boulder	8ffb2c8700620503
 patch Rubber acid bass	292f2fa268c36aff
 patch Saw lead	685c4acf530dcf4e
 patch Scanned string	67677bf7d7786f0f
 patch Schola, sung	7c2ee2331289fb82
 patch Scooped alto, sampled	227b318adb2dad03
 patch Scooped tenor, sampled	334edaaff4d1975b
+patch Scraped rail	f90781ad972e331b
 patch Screaming acid bass	da71f1f04f6a7f9b
 patch Seashore, sampled	8edc0d938cb65dd3
 patch Shakuhachi, model	378b9663698792a7
@@ -271,6 +302,8 @@ patch Shaped brass	ab499b4a354b05f7
 patch Shaped sine bass	cfbf630b66895f1b
 patch Shehnai, sampled	e7d37ebbe259f6ef
 patch Shifting FM pad	5fdb315241b887b3
+patch Short yeah	b2c6138009e7e9d3
+patch Shout into a piano	cf5886eb9a4d341d
 patch Siren, sampled	5f537ec34e04473f
 patch Sitar, model	bda94c7478f424af
 patch Sitar, sampled	25ed94c67ade3f83
@@ -278,6 +311,7 @@ patch Slap bass, sampled	30b4494548bdcbc7
 patch Slap tubes, built	c645fb1341e3c0ef
 patch Slow FM drone	f24f955f8a794def
 patch Slow strings, sampled	d4df93bdbb632623
+patch Small bird	c59386ac0f16ff43
 patch Smeared strings	fd636e613d3a2e6f
 patch Soaring sync lead	6bada22f7ebfce31
 patch Soft saw pad	b5faafe787b7136e
@@ -291,13 +325,19 @@ patch Speech synth, spoken	362972f9c88d3f2b
 patch Square bass	89fd55ba44054c23
 patch Square lead	8fc27379bb71a5d7
 patch Squelch acid bass	f1cf384d0707a073
+patch Stamping press	950bde78ad250073
+patch Startled crickets	3538d3cffc076c41
+patch Steam engine	b2eb0656f72efb47
+patch Steam whistle	0d32a5259115f97f
 patch Steel disc, model	a43099c0441359d6
 patch Steel guitar, model	a23911eddd945c97
 patch Steel guitar, sampled	006fbcdf805517c3
 patch Steel pan, model	5915b99b52df58b3
 patch Steel pans, sampled	0fad20a93207e983
+patch Stopping train	e3f1423598a5b413
 patch Stretched piano	1dd231249d8c8407
 patch String bass, synth	5d28b190d474930f
+patch String into plate	d971a7e77c3a7a23
 patch String machine	83e9515d1801f38f
 patch String quartet, model	acf026a2eeaf930c
 patch String section, cube	b9096e8965da9c0c
@@ -339,6 +379,8 @@ patch Tubular bells, model	333706f25b98841b
 patch Tubular bells, sampled	f12aca87ac45862c
 patch Tuned noise	618955a2328b0e4a
 patch Twelve-string, model	78ebd1ad5a9d33af
+patch Two birds on one string	0c098271aea54304
+patch Two-voice bird	56bb08fe8aacad3f
 patch Ukulele, model	58820b93796d0e37
 patch Upright bass, model	e170e01b19ebf47b
 patch Upright bass, sampled	1f1cdcf3887bdfcf
@@ -357,6 +399,7 @@ patch Wah guitar, sampled	7d68e336e2158d97
 patch Warm pad, sampled	e49120af5b5166fe
 patch Wave sequence	2ed778614193dbd7
 patch Wavetable bells	1d36142effcf06e1
+patch Whale	5cfd99e435a34a93
 patch Whisper	cab07d2d10df694f
 patch Wide choir, sung	f139abe103410882
 patch Wind harp, built	143965613fae8607

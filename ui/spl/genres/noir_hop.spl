@@ -1,32 +1,35 @@
-# NOIR-HOP, DOWNTEMPO · 76 BPM, swung 38, 4/4, in D AEO.
-# Run from an empty machine: node tools/genres.js noir_hop
-use "genres"
-use "grooves"
-
-genre("NOIR-HOP", "TRIP HOP")
-tradition("DOWNTEMPO")
-tempo(76, 38)
-meter("4/4")
-motion_insert(3, "TANK", 10, 26)
-key("D", "AEO", "AEO")
-harmony("SEVENS", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("STORM"))
-bridge(cycle("DARK"))
-
-drums({K: "x.........x.....", S: backbeat(), H: "x...x.x.x...x.x."})
-themes(["1..1............", "1.......1.......", "555...4..5.4-5-."])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 12, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 27, 0)
-chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -8, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -21, 0)
-colour(0, "CRUSH", 70, 50, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 20, 50, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 20, 30, 55, "WOB", 10, "2BAR", 10)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1994, "Bristol", "stellate")
-placed(0.5763, 0.3595, "parents", ["TRIP HOP", "TORCH BREAKS", "WHISPER RAP", "CHILL-OUT", "BRISTOLSOUND"])
+# NOIR-HOP
+let genre = {
+  name: "NOIR-HOP", from: "TRIP HOP", year: 1994, tempo: 76,
+  feel: {swing: 60},
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 6, 1]], chorus: [[6, 7, 1, 3], [1, 4, 6, 5]],
+    bridge: [6, 4, 3, 7],
+  },
+  dials: {
+    tremolo: 10, room: 25, dropouts: none, walking: 5, clusters: 10, chops: none, pocket: 62,
+    echo: none, bright: none,
+  },
+  drums: {
+    kick: [0, 10],
+    hat: [0, 4, 6, 8, 12, 14],
+    open_hat: [],
+    then: [{kick: [0, 3, 10]}],
+    level: 12, dark: 1, reverb: 22,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 4], [6, 1, 2], [12, 7, 2], [16, 1, 4], [22, 1, 2], [28, 5, 2]],
+    level: 27, reverb: 4,
+  },
+  chords: {
+    sound: "Tine piano, FM", player: "TINES",
+    line: [[0, 1, 1], [8, 1, 1]],
+    level: -8, pan: -18, echo: 23, reverb: 45, grows: none,
+  },
+  lead: {
+    sound: "Lead singer, sung",
+    line: [[0, 5, 1], [1, 5, 1], [2, 5, 1], [6, 4, 1], [9, 5, 1], [11, 4, 2], [13, 5, 2]],
+    level: -21, pan: 7, reverb: 42, grows: {type: "TANK", low: 10, high: 26},
+  },
+}

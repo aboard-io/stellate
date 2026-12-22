@@ -1,6 +1,6 @@
 {
  "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks, send them to groups, tune them, and connect them to keyboards and other equipment.",
- "intro": "Tracks, groups, sends and zones are counted from 0. A song has 1 to 8 tracks and up to 4 groups. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.\n\nA command with the argument `t` acts on that track, selected or not. A track command without it, such as `track.human`, acts on the selected track, so use `track.select` first. Where a value is one of a list of names, give the name: `track.div value=\"1/8\"`.\n\nA command that starts with `group` needs a group, and one that starts with `zone` needs a zone. Add them with `group.add` and `zone.add`. A zone sends some of the keys of a keyboard to one track. With no zones, a keyboard plays the selected track or the track on its MIDI channel.",
+ "intro": "Tracks, groups, sends and zones are counted from 0. A song has 1 to 16 tracks and up to 4 groups. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.\n\nA command with the argument `t` acts on that track, selected or not. A track command without it, such as `track.human`, acts on the selected track, so use `track.select` first. Where a value is one of a list of names, give the name: `track.div value=\"1/8\"`.\n\nA command that starts with `group` needs a group, and one that starts with `zone` needs a zone. Add them with `group.add` and `zone.add`. A zone sends some of the keys of a keyboard to one track. With no zones, a keyboard plays the selected track or the track on its MIDI channel.",
  "guide": [
   "mixing",
   "sound",
@@ -238,7 +238,7 @@
    "ranges": {
     "mode": "0, 1, 3"
    },
-   "needs": "fewer than 8 tracks in the song. A new song has 8, so remove one first",
+   "needs": "fewer than 16 tracks in the song",
    "example": "track.select t=7\ntrack.remove\ntrack.add mode=1",
    "see": [
     "track.addPreset",
@@ -256,7 +256,7 @@
    "ranges": {
     "kind": "kit, patch"
    },
-   "needs": "fewer than 8 tracks in the song",
+   "needs": "fewer than 16 tracks in the song",
    "notes": "A name that is not in the library adds nothing, and no error is given.",
    "example": "track.select t=7\ntrack.remove\ntrack.addPreset kind=\"patch\" name=\"SUB BASS\"",
    "see": [
@@ -310,7 +310,7 @@
   },
   "track.dup": {
    "about": "Copies the selected track with its sound, patterns and mixer settings. The copy goes after it and becomes the selected track.",
-   "needs": "fewer than 8 tracks in the song",
+   "needs": "fewer than 16 tracks in the song",
    "example": "track.select t=7\ntrack.remove\ntrack.select t=1\ntrack.dup",
    "see": [
     "track.add",

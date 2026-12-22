@@ -1,32 +1,28 @@
-# CHANSON, POPULAR SONG · 84 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js chanson
-use "genres"
-use "grooves"
-
-genre("CHANSON", "FADO")
-tradition("POPULAR SONG")
-tempo(84, 0)
-meter("4/4")
-motion_insert(3, "BBD", 8, 24)
-key("E", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I V I V VI IV V I")
-chorus("I V I V VI IV V I")
-bridge(cycle("TANGO"))
-
-drums({})
-themes(["1..1.......3....", "..6.......6...1.", "5...4...5432-5.."])
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 14, 0)
-chair3("ANALOG:ACCORDION", "SQUEEZE", "KEYS", "LINE", -3, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -24, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1936, "Paris", "stellate")
-placed(0.1788, 0.9562, "parents", ["FADO", "CLASSICAL", "BARCAROLLE", "BEL CANTO", "OPERETTA", "SCOTSFIDDLE"])
+# CHANSON
+let genre = {
+  name: "CHANSON", from: "BAL-MUSETTE", group: "POPULAR SONG", year: 1936, tempo: 84,
+  meter: "4/4",
+  feel: {swing: 52, on: 8},
+  key: "E", scale: "minor", tune_scale: "minor",
+  harmony: {
+    verse: [[1, 5, 1, 5, 6, 4, 5, 1], [1, 4, 5, 1, 5, 1, 4, 5]],
+    chorus: [[1, 5, 1, 5, 6, 4, 5, 1], [4, 7, 3, 6, 2, 5, 1, 1]], bridge: [1, 5, 5, 1],
+    held: false, settle: true,
+  },
+  dials: {
+    trills: 10, graces: none, turns: none, melisma: 5, runs: none, thirds: none, lilt: none,
+    rubato: 40, pauses: 15, hurries: 15, slows: 30, swells: 30,
+  },
+  drums: {kit: "Hand drum kit, sampled", reverb: 8},
+  bass: {line: [[0, 1, 1], [3, 1, 1], [11, 3, 1]], level: 14, reverb: 11},
+  chords: {
+    line: [[2, 6, 1], [10, 6, 1], [14, 1, 1]],
+    plays: "line", level: -3, pan: -19, reverb: 24, grows: none,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 5, 1], [4, 4, 1], [8, 5, 1], [9, 4, 1], [10, 3, 1], [11, 2, 2], [13, 5, 1]],
+    phrases: "long", level: -24, pan: 22, chorus: 0, echo: 10, reverb: 29, effect: none,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "BBD", low: 8, high: 24},
+  },
+}

@@ -1,32 +1,40 @@
-# DANCE-ROCK, SYNTHPOP · 130 BPM, straight, 4/4, in D AEO.
-# Run from an empty machine: node tools/genres.js dance_rock
-use "genres"
-use "grooves"
-
-genre("DANCE-ROCK", "DISCO")
-tradition("SYNTHPOP")
-tempo(130, 0)
-meter("4/4")
-motion_insert(3, "DIODE CLIP", 4, 16)
-key("D", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("DANCE", 16)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("TWOFIVE"))
-
-drums({K: four(), S: backbeat(), H: sixteenths(), O: offbeats()})
-themes(["3...11..1146--6.", "..1...1...1-..1.", "..4-5..334..5.5."])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 10, 1)
-bass("ANALOG:ACID", "ACID", 0, 3, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -2, 0)
-lead("VOICE:WHISPER", "VOX", "SINGER", "HOLD", "NONE", 0, 0)
-colour(0, "SOFT", 35, 80, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 45, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 100, 30, 0, 40, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 50, 80, 0, 20, 30, "VIB", 1, "FREE", 8)
-rules(1, 0, 5, ["HARM", "ACID"])
-
-began(1983, "Manchester", "stellate")
-placed(0.5708, 0.6476, "near DISCO", ["DISCO", "AL JEEL", "NTHN SOUL", "ITALO DISCO", "BOOGIE", "DANCE-POP"])
+# DANCE-ROCK
+let genre = {
+  name: "DANCE-ROCK", from: "NEW WAVE", group: "SYNTHPOP", year: 1983, place: "Manchester",
+  tempo: 130, key: "D",
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 1, 7, 5]], chorus: [[1, 6, 4, 5], [6, 7, 3, 5]],
+    bridge: [2, 5, 1, 1],
+  },
+  form: {plan: "dance", bars: 16},
+  dials: {
+    octaves: 25, broken: none, strum: 20, ghosts: 15, touch: none, dirt: 15, bright: none,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    open_hat: [2, 6, 10, 14],
+    rim: [],
+    then: [{kick: [0, 4, 8, 10, 12]}],
+    with_bass: false, level: 10, dark: 1, reverb: 17,
+    effect: {type: "warm", amount: 35, mix: 80},
+  },
+  bass: {
+    sound: "Finger bass, sampled", player: "ACID",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 7, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 7, 1], [30, 7, 1]],
+    slides: true, level: 3, effect: {type: "warm", amount: 45, mix: 90},
+  },
+  chords: {
+    sound: "String machine", player: "PAD",
+    line: [[2, 1, 1], [6, 1, 1], [10, 1, 2], [14, 1, 1]],
+    amp: none, level: -2, dark: 0, pan: -6, chorus: 30, echo: 8,
+    effect: {type: "chorus", amount: 60, mix: 100}, grows: none,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "VOX",
+    line: [[2, 4, 2], [4, 5, 1], [7, 3, 1], [8, 3, 1], [9, 4, 1], [12, 5, 1], [14, 5, 1]],
+    phrases: "hold", in_thirds: true, sings: "ROCK", level: 0, pan: -1, chorus: 8, echo: 23,
+    reverb: 29, effect: {type: "warm", amount: 50, mix: 80},
+    grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+}

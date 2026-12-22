@@ -7,6 +7,6 @@ interface S88HostApi { encoder(o: { w: number; h: number; fps: number; rate: num
 interface S88AppApi { render: any; }
 interface Window { S88Mkv: any; }
 interface S88OfflineEngine { rate: number; call(cmd: string, ...args: unknown[]): any; process(n: number): Float32Array[]; status(): any; free(): void; }
-interface S88WebApi { offline?(rate: number): Promise<S88OfflineEngine>; }
+interface S88WebApi { exportRoms?(): Promise<{ wasm: any; lib: any; tables: any; cards: any[] }>; offline?(rate: number): Promise<S88OfflineEngine>; }
 interface VidApi { restart(): void; notesOf(t: number, p: number): Note[] | null; snapshot?(): boolean; }
 interface S88Model { offline?(rate: number): Promise<S88OfflineEngine>; }

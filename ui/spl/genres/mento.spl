@@ -1,32 +1,35 @@
-# MENTO, JAMAICAN · 108 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js mento
-use "genres"
-use "grooves"
-
-genre("MENTO", "COUNTRY")
-tradition("JAMAICAN")
-tempo(108, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 4, 12)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I V I")
-chorus("I I V I")
-bridge(cycle("UP45"))
-
-drums({S: "............x...", H: eighths(), R: four()})
-themes(["..5.....1....45.", "..3...1...1...3.", ".3..332..1..1121"])
-
-drummer("DRUM:DRUM KIT", "STD", 3, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 11, 0)
-chair3("PHYS:PLUCK", "BANJO", "GUITAR", "STAB", 27, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -18, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1952, "Kingston", "stellate")
-placed(0.4658, 0.5301, "near COUNTRY", ["COUNTRY", "THUMRI", "VARNAM", "INDIE FOLK", "ALT COUNTRY", "SKIFFLE"])
+# MENTO
+let genre = {
+  name: "MENTO", group: "JAMAICAN", year: 1952, place: "Kingston", tempo: 108,
+  feel: {swing: 56, loose: true},
+  key: "G",
+  harmony: {
+    verse: [[1, 1, 5, 1], [1, 4, 5, 1]], chorus: [[1, 1, 5, 1], [4, 1, 5, 1]],
+    bridge: [4, 4, 5, 5], held: true, lean: true,
+  },
+  dials: {thirds: 15, answers: 15, strum: 30, skank: 20, busy: 55, lilt: 15},
+  drums: {
+    snare: [12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [0, 4, 8, 12],
+    kit: "Hand drum kit, sampled", level: 3, dark: 1, echo: 5, reverb: 19,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 2], [6, 5, 1], [8, 1, 2], [14, 5, 1], [16, 1, 2], [22, 3, 1], [24, 5, 2], [30, 5, 1]],
+    level: 11,
+  },
+  chords: {
+    sound: "Banjo, sampled", player: "BANJO",
+    line: [[2, 3, 1], [6, 1, 1], [10, 1, 1], [14, 3, 1]],
+    level: 27, dark: 1, pan: -13, echo: 15, reverb: 19,
+    grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[1, 3, 1], [4, 3, 1], [5, 3, 1], [6, 2, 1], [9, 1, 1], [12, 1, 1], [13, 1, 1], [14, 2, 1], [15, 1, 1]],
+    in_thirds: true, sings: "LATIN", level: -18, dark: 1, pan: 5, echo: 23, reverb: 30,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "reggae", mix: "CARIBBEAN"},
+}

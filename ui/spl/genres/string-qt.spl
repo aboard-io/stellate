@@ -1,34 +1,30 @@
-# STRING QT, CLASSICAL · 118 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js string-qt
-use "genres"
-use "grooves"
-
-genre("STRING QT", "FADO")
-tradition("CLASSICAL")
-tempo(118, 0)
-meter("4/4")
-motion_insert(3, "TANK", 6, 16)
-key("E", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I I V V VI II V I")
-chorus("I I V V VI II V I")
-bridge(cycle("TANGO"))
-
-drums({})
-themes(["1-..1.5......1..", "1...........1...", "5.4--5.......1-3"])
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PHYS:PLUCK", "BASS", 0, 13, 0)
-chair3("ANALOG:VIOLIN", "VIOLIN", "HORN", "LINE", -15, 0)
-lead("ANALOG:VIOLIN", "VIOLA", "HORN", "LONG", "NONE", -12, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1782, "Vienna", "stellate")
-placed(0.2158, 0.9874, "near FADO", ["FADO", "ZAJAL", "OPERETTA", "CLASSICAL", "BARCAROLLE", "BEL CANTO"])
-
-tags(["STRING QUARTET"])
+# STRING QT
+let genre = {
+  name: "STRING QT", from: "CLASSICAL", tags: ["STRING QUARTET"], year: 1782, tempo: 118,
+  harmony: {
+    verse: [[1, 1, 5, 5, 6, 2, 5, 1], [{chord: 1, then: 4}, {chord: 5, then: 1}, {chord: 6, then: 2}, 5]],
+    chorus: [[1, 1, 5, 5, 6, 2, 5, 1], [5, 1, {chord: 2, as: "7"}, 5, 1, 4, {chord: 5, as: "7"}, 1]],
+  },
+  form: {plan: "arc"},
+  dials: {
+    trills: 15, turns: 15, hands: 20, imitation: 25, broken: none, rubato: 10, slows: none,
+    swells: 25, echoes: none, contrast: 30, touch: none,
+  },
+  drums: {reverb: 15},
+  bass: {
+    sound: "Cello, sampled",
+    line: [[0, 1, 2], [4, 1, 1], [6, 5, 1], [13, 1, 1]],
+    reverb: 20,
+  },
+  chords: {
+    sound: "Violin, sampled", player: "VIOLIN",
+    line: [[0, 1, 1], [12, 1, 1]],
+    level: -15, pan: -9, reverb: 34, grows: none,
+  },
+  lead: {
+    sound: "Violin, sampled", player: "VIOLA",
+    line: [[0, 5, 1], [2, 4, 3], [5, 5, 1], [13, 1, 2], [15, 3, 1]],
+    phrases: "long", level: -12, pan: 12, echo: 10, reverb: 38,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
+  },
+}

@@ -1,32 +1,32 @@
-# PROG FOLK, FOLK ROCK · 108 BPM, swung 30, 4/4, in G DOR.
-# Run from an empty machine: node tools/genres.js prog-folk
-use "genres"
-use "grooves"
-
-genre("PROG FOLK", "BLUES")
-tradition("FOLK ROCK")
-tempo(108, 30)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("G", "DOR", "DOR")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("I VII IV I I VII IV V")
-chorus("I VII IV I I VII IV V")
-bridge(cycle("TWELVE"))
-
-drums({K: "x.........x.....", S: backbeat(), H: "x..xx.x.x..xx.x.", R: ".......x........"})
-themes([".......111....1.", "..5...4...5...1.", "5...45.......5.."])
-
-drummer("DRUM:DRUM KIT", "STD", 4, 0)
-bass("PATCH:Finger bass, sampled", "FINGER BASS", 1, 13, 0)
-chair3("PATCH:Steel guitar, sampled", "STEEL GUITAR", "GUITAR", "STAB", -9, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -9, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1970, "Aston Tirrold", "stellate")
-placed(0.4397, 0.3847, "parents", ["BLUES", "HAMBONE", "BLUES ROCK", "ROOTS ROCK", "ENGLISHPSYCH", "PSYCH ROCK"])
+# PROG FOLK
+let genre = {
+  name: "PROG FOLK", from: "FOLK ROCK", year: 1970, place: "Aston Tirrold", tempo: 108,
+  feel: {swing: 58},
+  scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    verse: [[1, 7, 4, 1, 1, 7, 4, 5], [1, 1, 7, 7, 4, 4, 1, 1]],
+    chorus: [[1, 7, 4, 1, 1, 7, 4, 5], [1, 4, 1, 7, 1, 4, 7, 5]],
+  },
+  dials: {
+    trills: 10, varies: 20, thirds: none, imitation: 10, broken: 40, strum: none, pushes: none,
+    fills: none, cross: 10, swells: 20,
+  },
+  drums: {
+    kick: [0, 10],
+    hat: [0, 3, 4, 6, 8, 11, 12, 14],
+    rim: [7],
+    kit: "Standard kit, sampled", level: 4, reverb: 17,
+  },
+  bass: {
+    line: [[0, 1, 6], [6, 5, 2], [8, 1, 4], [12, 5, 4], [16, 1, 6], [22, 5, 2], [24, 7, 4], [28, 5, 4]],
+    walks: true, reverb: 2,
+  },
+  chords: {
+    line: [[2, 5, 1], [6, 4, 1], [10, 5, 1], [14, 1, 1]],
+    level: -9, pan: -12, grows: none,
+  },
+  lead: {
+    line: [[0, 5, 1], [4, 4, 1], [5, 5, 1], [13, 5, 1]],
+    level: -9, pan: 8, reverb: 35, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+}

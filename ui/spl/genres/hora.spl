@@ -1,0 +1,26 @@
+# HORA: a band's round dance, the accordion running under the tune.
+let genre = {
+  name: "HORA", from: "LAUTARI", tempo: 138,
+  feel: {swing: 56},
+  scale: "phrygian", tune_scale: "phrygian",
+  harmony: {
+    verse: [[1, 1, 7, 1], [1, 1, 2, 1]], chorus: [[1, 4, 5, 1], [4, 7, 2, 1]],
+  },
+  form: {plan: "song"},
+  dials: {runs: 20, slides: 15, thirds: none, rubato: 10, hurries: 25},
+  drums: {
+    kick: [],
+    hat: [],
+    plays: false, level: -3, reverb: 21,
+  },
+  bass: {level: 16, reverb: 20},
+  chords: {
+    sound: "Accordion, sampled", player: "ACCORDION",
+    line: [[0, 1, 1], [2, -1, 1], [4, -2, 1], [6, -4, 1], [8, -5, 1], [10, -4, 1], [12, -2, 1], [14, -1, 1]],
+    level: 14, pan: -17, reverb: 37,
+  },
+  lead: {
+    line: [[0, 3, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 2], [10, 2, 2], [12, 1, 2], [14, 2, 2]],
+    level: -15, pan: 17, reverb: 40,
+  },
+}

@@ -28,6 +28,7 @@ Table: Commands on this page
 | [`design.look`](#design-look) | Gives the rack of the open design a set of colors that it can wear. |
 | [`design.module`](#design-module) | Adds a module from a library to the rack of the open voice design. |
 | [`design.move`](#design-move) | Moves a node to another place on the board. |
+| [`design.net`](#design-net) | Gives the selected operator a patch of units, cables and joints, and makes it a NET operator. |
 | [`design.new`](#design-new) | Makes a design of the chosen tool and opens it. |
 | [`design.newMenu`](#design-newmenu) | Opens the menu for a new design on the design page. |
 | [`design.open`](#design-open) | Copies a ready-made design into the song and opens it. |
@@ -569,6 +570,27 @@ song.micro[0].graph.nodes[2].y: was 120, now 60
 ```
 
 See also: [`design.add`](cmd-design.md#design-add), [`design.select`](cmd-design.md#design-select).
+
+## design.net
+
+```text
+design.net net=MAP [k=WHOLE]
+```
+
+Gives the selected operator a patch of units, cables and joints, and makes it a NET operator.
+
+Table: Arguments of design.net
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `net` | map | Yes |  |  | The patch, a map with the lists `slots`, `cables` and `joints`. |
+| `k` | whole number | No |  |  | The operator, counted from 0. Without it, the selected operator. |
+
+> **Note:** For a patch to start from, use `net={v: 2, slots: [{unit: "shout"}, {unit: "string"}], joints: [["shout.mouth", "string.contact", "turn"]]}`.
+
+This command has no example here. The sound engine has to check the patch, so it runs only in the program.
+
+See also: [`NET`](ref-operators.md#net), [`design.module`](cmd-design.md#design-module).
 
 ## design.new
 

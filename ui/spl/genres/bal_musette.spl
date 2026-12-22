@@ -1,32 +1,31 @@
-# BAL-MUSETTE, SOCIAL DANCE · 152 BPM, straight, 3/4, in D DOR.
-# Run from an empty machine: node tools/genres.js bal_musette
-use "genres"
-use "grooves"
-
-genre("BAL-MUSETTE", "WALTZ")
-tradition("SOCIAL DANCE")
-tempo(152, 0)
-meter("3/4")
-motion_insert(2, "HALL 16", 6, 18)
-key("D", "DOR", "DOR")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I V V I I V I")
-chorus("I I V V I I V I")
-bridge(cycle("UP45"))
-
-drums({})
-themes(themes_waltz())
-
-drummer("DRUM:DRUM KIT", "STD", -4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 15, 0)
-chair3("ANALOG:ACCORDION", "SQUEEZE", "KEYS", "STAB", -18, 0)
-lead("ANALOG:ACCORDION", "SQUEEZE", "KEYS", "VARY", "NONE", -8, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -10)
-colour(3, "CHOR", 40, 60, 30, 0, 50, "VIB", 1, "FREE", 10)
-rules(1, 0, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1880, "Paris", "stellate")
-placed(0.1727, 0.9376, "near WALTZ", ["WALTZ", "MINUET", "POLKA", "CONCERT", "ESTAMPIE", "SYMPHONY"])
+# BAL-MUSETTE
+let genre = {
+  name: "BAL-MUSETTE", from: "WALTZ", year: 1880, place: "Paris", tempo: 152, scale: "dorian",
+  tune_scale: "dorian",
+  harmony: {
+    verse: [[1, 1, 5, 5, 1, 1, 5, 1], [1, 1, 4, 4, 5, 5, 1, 1]],
+    chorus: [[1, 1, 5, 5, 1, 1, 5, 1], [4, 4, 1, 1, 5, 5, 1, 1]],
+  },
+  form: {plan: "strophic"},
+  dials: {
+    trills: 25, graces: 20, turns: 20, runs: 20, slides: none, thirds: 20, lilt: 15,
+    rubato: none, pauses: none, hurries: 5, slows: none, swells: none,
+  },
+  drums: {
+    kick: [],
+    rim: [],
+    plays: false, reverb: 18,
+  },
+  bass: {line: [[0, 1, 4]], level: 15},
+  chords: {
+    sound: "Accordion, sampled", player: "SQUEEZE",
+    line: [[4, 5, 4], [8, 5, 4]],
+    pan: 4, reverb: 23, grows: {type: "HALL 16", low: 6, high: 18},
+  },
+  lead: {
+    sound: "Accordion, sampled", player: "SQUEEZE",
+    line: [[0, 5, 6], [6, 4, 2], [8, 3, 4]],
+    sings: "FADO", level: -8, reverb: 38, grows: none,
+  },
+  style: {sound: "folk", mix: "CHANSON"},
+}

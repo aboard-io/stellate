@@ -1,31 +1,27 @@
-# DELPHIC, ANCIENT · 88 BPM, straight, 4/4, in C AEO.
-# Run from an empty machine: node tools/genres.js delphic
-use "genres"
-use "grooves"
-
-genre("DELPHIC", "RAGTIME")
-tradition("ANCIENT")
-tempo(88, 0)
-meter("4/4")
-key("C", "AEO", "AEO")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_ragtime())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:Swelling string drone", "DRONE STRING", 0, -14, 0)
-chair3("PATCH:Harp, sampled", "HARP", "HORN", "LINE", -7, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "AABB", "NONE", -14, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(-128, "Delphi", "stellate")
-placed(0.2424, 0.6928, "near RAGTIME", ["RAGTIME", "BOOGIEWOOGIE", "PIPA", "JIAHU", "TIN PAN", "HOHLEFELS"])
+# DELPHIC: five to the bar, long, short, long, for a procession, with double pipes on the tune.
+let genre = {
+  name: "DELPHIC", group: "ANCIENT", year: -128, place: "Delphi", tempo: [104, 128],
+  meter: "5/8", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], lean: true,
+  },
+  form: {plan: "arc", even: true},
+  dials: {graces: 10, melisma: 10, unison: 35, drone: 10, pauses: 15, accents: 20},
+  drums: {plays: false, kit: "World kit, sampled", reverb: 20},
+  bass: {
+    sound: "Swelling string drone", player: "DRONE STRING",
+    line: [[0, 1, 10]],
+    level: -14, reverb: 25,
+  },
+  chords: {
+    sound: "Clarinet, model", player: "HARP",
+    line: [[[0, 1, 4], [4, 5, 2], [6, 4, 4]], [[0, 5, 4], [4, 4, 2], [6, 3, 2], [8, 2, 2]]],
+    plays: "line", level: -14, pan: -19, reverb: 32,
+  },
+  lead: {
+    sound: "Soprano quartet, sung", player: "CHOIR",
+    line: [[[0, 1, 4], [4, 5, 2], [6, 4, 4]], [[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 4, 2]], [[0, 8, 4], [4, 7, 2], [6, 5, 4]]],
+    sings: "ANCIENT", level: -14, pan: 1, reverb: 36,
+  },
+  style: {sound: "early", mix: "ANCIENT", glue: 2},
+}

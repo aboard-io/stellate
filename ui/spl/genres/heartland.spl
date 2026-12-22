@@ -1,32 +1,38 @@
-# HEARTLAND, ROCK · 120 BPM, straight, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js heartland
-use "genres"
-use "grooves"
-
-genre("HEARTLAND", "BLUES")
-tradition("ROCK")
-tempo(120, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "MIX", "MIX")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("I I I I IV IV VII VII")
-chorus("I I I I IV IV VII VII")
-bridge(cycle("TWELVE"))
-
-drums({K: "x.....x.x.....x.", S: "....x.......x...", H: "x.xxx.x.x.x.x.x.", O: "..x............."})
-themes(["...1..11.1...686", "..5...4...5...4.", "55....4........."])
-
-drummer("DRUM:DEEP KIT", "DEEP", 5, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 13, 0)
-chair3("PATCH:Scooped tenor, sampled", "TENOR SAX", "HORN", "STAB", -2, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -14, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1975, "Asbury Park", "stellate")
-placed(0.3976, 0.5566, "parents", ["BLUES", "SLOWCORE", "POST-BRITPOP", "FOLK ROCK", "ART POP", "COLLEGE ROCK"])
+# HEARTLAND
+let genre = {
+  name: "HEARTLAND", from: "ROCK", year: 1975, place: "Asbury Park", tempo: 120, key: "G",
+  tune_scale: "mixolydian",
+  harmony: {
+    follow: "semitone", verse: [[1, 1, 1, 1, 4, 4, 7, 7], [1, 1, 7, 7, 1, 1, 4, 4]],
+    chorus: [[1, 1, 1, 1, 4, 4, 7, 7], [1, 4, 1, 7, 1, 4, 1, 1]],
+    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  dials: {
+    bends: none, stops: none, strum: 25, chugs: none, fills: 20, stomp: 15, swells: 15,
+    contrast: 25, dirt: 12,
+  },
+  drums: {
+    kick: [0, 6, 8, 14],
+    hat: [0, 2, 3, 4, 6, 8, 10, 12, 14],
+    open_hat: [2],
+    then: none,
+    with_bass: false, kit: "Acoustic kit, sampled", level: 5, reverb: 22,
+    effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 1, 1], [26, 1, 1], [28, 5, 1], [30, 6, 1]],
+    level: 13, reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "Scooped tenor, sampled", player: "TENOR SAX",
+    line: [[2, 5, 1], [6, 4, 1], [10, 5, 1], [14, 4, 1]],
+    amp: none, level: -2, pan: -1, chorus: 15, reverb: 34, effect: none, moves: none,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 5, 1], [1, 5, 1], [6, 4, 1]],
+    sings: "ARENA", level: -14, pan: -2, echo: 15, reverb: 37,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+  },
+  style: {glue: 4},
+}

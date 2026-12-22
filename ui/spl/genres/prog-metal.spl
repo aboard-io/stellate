@@ -1,32 +1,36 @@
-# PROG METAL, METAL · 145 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js prog-metal
-use "genres"
-use "grooves"
-
-genre("PROG METAL", "PUNK")
-tradition("METAL")
-tempo(145, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "AEO", "AEO")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("STORM"))
-bridge(cycle("BRIDGE"))
-
-drums({K: "x...x...x...x...", S: "....x.......x...", H: "x.x.x.x.x.xxxxx.", O: "..............x."})
-themes(["1.1.1..1..8.6464", "....5...4.5.1...", "3.2-...1.1.1...."])
-
-drummer("DRUM:DEEP KIT", "DEEP", 3, 1)
-bass("ANALOG:SQR BASS", "BASS", 0, 10, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -5, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -13, 1)
-colour(0, "HARD", 55, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 60, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "HARD", 75, 100, 0, 0, 15, "NONE", 0, "FREE", -15)
-colour(3, "SOFT", 50, 60, 0, 15, 20, "WOB", 15, "1", 12)
-rules(0, 0, 6, ["HUMAN"])
-
-began(1988, "San Francisco", "stellate")
-placed(0.5571, 0.7087, "parents", ["PUNK", "SCREAMO", "INDUS METAL", "BLACK METAL", "SKATE PUNK", "HARDCORE"])
+# PROG METAL: riffs in seven, keyboards beside the guitars, and long pieces in several parts.
+let genre = {
+  name: "PROG METAL", from: "THRASH METAL", group: "METAL", year: 1988, tempo: [132, 156],
+  meter: "7/8", scale: "minor", tune_scale: "minor",
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 6, 7]], chorus: [[6, 7, 1, 3], [1, 6, 4, 5]],
+    bridge: [4, 6, 7, 1],
+  },
+  form: {plan: "arc"},
+  dials: {
+    runs: 25, unison: 20, locked: 30, chugs: none, gallop: 20, fills: 30, half_time: none,
+    double_time: none, contrast: 25, dirt: none,
+  },
+  drums: {
+    kick: [0, 4, {at: 6, chance: 40}, 8, 11],
+    snare: [4, 10],
+    hat: [0, 2, 4, 6, 8, 10, 12],
+    level: 3, reverb: 8,
+  },
+  bass: {
+    player: "BASS",
+    line: [[0, 1, 1], [1, 1, 1], [2, 3, 1], [4, 1, 1], [6, 4, 1], [7, 1, 1], [8, 1, 1], [10, 5, 1], [12, 6, 1]],
+    level: 10, reverb: 2, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    line: [[0, 1, 2], [4, 1, 2], [8, 5, 2], [12, 3, 2]],
+    plays: "chords", pan: -11,
+  },
+  lead: {
+    sound: {"Lead singer, sung": 3, "Soaring sync lead": 2},
+    line: [[[0, 5, 4], [4, 4, 2], [6, 3, 4], [10, 2, 4]], [[2, 8, 6], [8, 7, 2], [10, 5, 4]]],
+    sings: "METAL TENOR", level: -13, pan: 11, reverb: 21,
+  },
+  texture: {sound: "String machine", level: -16},
+  style: {sound: "metal"},
+}

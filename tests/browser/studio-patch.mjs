@@ -38,5 +38,9 @@ try {
   await p.locator('.kw [data-k=close]').focus(); await p.keyboard.press('Escape'); assert.equal(await p.locator('.kw').count(),0); assert(await p.evaluate(()=>window.shut&&document.activeElement.id==='opener'&&document.querySelector('.app').offsetHeight===innerHeight));
   // on a phone: the whole page, and the list first
   await p.setViewportSize({width:390,height:844}); await p.evaluate(set); r=await p.evaluate(()=>{ const k=document.querySelector('.kw').getBoundingClientRect(); return [k.width,k.height,!!document.querySelector('.kp-list'),document.querySelector('.kw-pane').scrollWidth]; }); assert.deepEqual(r,[390,844,true,390]);
+  // an instrument's own controls have a row; one that stands alone takes the others' place, and each is told it closed
+  const win=await p.evaluate(()=>{ for (const w of S88Window.list()) S88Window.close(w.id); window.gone=[]; const one=(id,alone)=>S88Window.open({id,title:'W'+id,track:id,alone,bar:e=>{ e.innerHTML='<button class="p-btn">P'+id+'</button>'; },mount:()=>({close(){ gone.push(id); }})}); const bars=()=>[...document.querySelectorAll('.kw-bar')].filter(x=>!x.hidden).map(x=>x.textContent).join();
+    one(1); one(2); const two=[S88Window.list().length,bars()]; one(3,true); const r=[two,S88Window.list().map(x=>x.id),bars(),gone.slice(),document.querySelectorAll('.kw').length]; one(4,true); r.push(gone.slice(),S88Window.current().id); S88Window.close('4'); r.push(document.querySelectorAll('.kw').length,gone.length); return r; });
+  assert.deepEqual(win,[[2,'P2'],['3'],'P3',[1,2],1,[1,2,3],'4',0,4]);
   assert.deepEqual(errors,[]); console.log('ok   the instrument window and the patch view');
 } finally { await b.close(); }

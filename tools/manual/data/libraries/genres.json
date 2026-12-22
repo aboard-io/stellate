@@ -826,6 +826,31 @@
     "genre",
     "design.genre.fromSong"
    ]
+  },
+  "idiom": {
+   "about": "Takes the habits of the drummer, the singer, the form and the mix from a genre that comes with STELLATE.",
+   "params": {
+    "name": "(string) The name of the genre, such as `\"HOUSE\"`."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nidiom(\"HOUSE\")",
+   "see": [
+    "genre",
+    "design.genre.idiom"
+   ]
+  },
+  "feel": {
+   "about": "Sets the swing that the whole band plays.",
+   "params": {
+    "swing": "(number) The swing in percent, from 50 to 75. 50 is even.",
+    "on": "(number) The notes that swing: `8` for eighth notes, or `16` for sixteenth notes."
+   },
+   "returns": "`none`",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nfeel(62, 16)",
+   "see": [
+    "tempo",
+    "design.genre.feel"
+   ]
   }
  }
 }

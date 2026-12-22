@@ -1,32 +1,37 @@
-# HAMBONE, BLUES · 128 BPM, swung 30, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js hambone
-use "genres"
-use "grooves"
-
-genre("HAMBONE", "BLUES")
-tradition("BLUES")
-tempo(128, 30)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("G", "AEO", "BLUES")
-harmony("DOM7", "NONE")
-form("BLUES", 12)
-verse(cycle("ONE"))
-chorus(cycle("CLIMB"))
-bridge(cycle("DARK"))
-
-drums({K: "x..x..x.........", S: "..........x.x...", H: sixteenths(), T: "x..x..x...x.x..."})
-themes(["1...............", "..1...1...1...1.", ".54.452......12."])
-
-drummer("DRUM:DRUM KIT", "STD", -2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 26, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 27, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "CLEAN", -12, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1955, "Chicago", "stellate")
-placed(0.4064, 0.3763, "parents", ["BLUES", "BLUES ROCK", "PROG FOLK", "PSYCH ROCK", "BOOGIE ROCK", "ENGLISHPSYCH"])
+# HAMBONE
+let genre = {
+  name: "HAMBONE", group: "BLUES", year: 1955, place: "Chicago", tempo: 128,
+  feel: {swing: 58, on: 8, loose: true},
+  key: "G", scale: "minor", tune_scale: "blues",
+  harmony: {
+    voicing: "dominant", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 1]],
+    chorus: [[1, 6, 3, 7], [1, 6, 4, 5]], bridge: [6, 4, 3, 7],
+  },
+  form: {plan: "blues", bars: 12},
+  dials: {answers: 30, ghosts: 20, claps: 35, cross: 30, stomp: 20, echo: 15},
+  drums: {
+    kick: [0, 3, 6],
+    snare: [10, 12],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    tom: [0, 3, 6, 10, 12],
+    kit: "Room kit, sampled", level: -2, reverb: 19, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 1]],
+    level: 26, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "Clean guitar, sampled", player: "GUITAR",
+    line: [[2, 1, 1], [6, 1, 1], [10, 1, 1], [14, 1, 1]],
+    amp: "clean", level: 27, dark: 1, pan: -17, chorus: 15, reverb: 25,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[1, 5, 1], [2, 4, 1], [4, 4, 1], [5, 5, 1], [6, 2, 1], [13, 1, 1], [14, 2, 1]],
+    sings: "BLUES", level: -12, pan: 15, echo: 15, reverb: 30,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+    grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "blues", mix: "BLUES"},
+}

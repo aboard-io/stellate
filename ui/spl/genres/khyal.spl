@@ -1,32 +1,26 @@
-# KHYAL, HINDUSTANI · 80 BPM, straight, 4/4, in G LYD.
-# Run from an empty machine: node tools/genres.js khyal
-use "genres"
-use "grooves"
-
-genre("KHYAL", "CHORALE")
-tradition("HINDUSTANI")
-tempo(80, 0)
-meter("4/4")
-practice("DRONE")
-key("G", "LYD", "LYD")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_chorale())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:Tanpura, synth", "TANPURA", 0, -12, 0)
-chair3("PATCH:Harmonium, sampled", "HARMONIUM", "KEYS", "LINE", 21, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -9, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1965, "Mumbai", "stellate")
-placed(0.4542, 0.6268, "near CHORALE", ["CHORALE", "COUNTERPOINT", "BADA KHYAL", "CONTENANCE", "ANTIPHON", "SEANNOS"])
+# KHYAL: the small, quick composition that ends a performance, with tabla, and fast runs up and down the scale.
+let genre = {
+  name: "KHYAL", from: "BADA KHYAL", year: 1965, place: "Mumbai", tempo: [132, 168],
+  scale: "lydian", tune_scale: "lydian",
+  dials: {
+    melisma: 30, runs: 35, slides: 30, drone: 30, cross: 10, rubato: none, hurries: 25,
+    swells: none,
+  },
+  drums: {
+    kick: [0, 4, 14],
+    hat: [{at: 3, chance: 40}, {at: 7, chance: 50}, {at: 11, chance: 40}],
+    rim: [1, 2, 5, 6, 8, 9, 10, 13],
+    then: [{kick: [0, 4, 8, 12], rim: [1, 2, 5, 6, 9, 10, 13]}, {kick: [0], rim: [1, 3, 4, 6, 8, 9, 11, 12, 14]}, {kick: [6, 8, 12, 14], rim: [0, 2, 4, 5, 9, 10, 13]}],
+    level: 0, reverb: 9,
+  },
+  bass: {reverb: 24},
+  chords: {
+    sound: "Harmonium, sampled", player: "HARMONIUM",
+    line: [[0, 5, 2], [2, 4, 2], [4, 3, 2], [6, 2, 2], [8, 1, 8]],
+    level: 21, pan: -21, reverb: 39,
+  },
+  lead: {
+    line: [[[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 4, 1], [4, 5, 1], [5, 6, 1], [6, 7, 1], [7, 8, 1], [8, 7, 1], [9, 6, 1], [10, 5, 1], [11, 4, 1], [12, 3, 4]], [[0, 5, 2], [2, 4, 1], [3, 5, 1], [4, 3, 4], [8, 2, 2], [10, 1, 6]]],
+    level: -9, pan: 9, reverb: 46,
+  },
+}

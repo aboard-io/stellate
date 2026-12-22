@@ -694,6 +694,19 @@
     "design.view",
     "design.wire"
    ]
+  },
+  "design.net": {
+   "about": "Gives the selected operator a patch of units, cables and joints, and makes it a NET operator.",
+   "args": {
+    "net": "The patch, a map with the lists `slots`, `cables` and `joints`.",
+    "k": "The operator, counted from 0. Without it, the selected operator."
+   },
+   "see": [
+    "operators:NET",
+    "design.module"
+   ],
+   "why": "The sound engine has to check the patch, so it runs only in the program.",
+   "notes": "For a patch to start from, use `net={v: 2, slots: [{unit: \"shout\"}, {unit: \"string\"}], joints: [[\"shout.mouth\", \"string.contact\", \"turn\"]]}`."
   }
  },
  "about": "The `design` commands make instruments, sound effects, pictures, wipes and pattern changes from small parts joined by cables. A finished design belongs to the song.",

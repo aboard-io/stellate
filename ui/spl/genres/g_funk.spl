@@ -1,32 +1,39 @@
-# G-FUNK, HIP-HOP · 92 BPM, swung 20, 4/4, in G DOR.
-# Run from an empty machine: node tools/genres.js g_funk
-use "genres"
-use "grooves"
-
-genre("G-FUNK", "")
-tradition("HIP-HOP")
-tempo(92, 20)
-meter("4/4")
-motion_insert(3, "TAPE", 8, 22)
-key("G", "DOR", "DOR")
-harmony("NINE", "DEG")
-form("SONG", 8)
-verse(cycle("TWOFIVE"))
-chorus(cycle("MINVAMP"))
-bridge(cycle("TWOFIVE"))
-
-drums({K: "x.....x.x.......", S: "....x.......x...", H: "xxx.x.x.xxx.x.x.", R: "...x............"})
-themes(["1.......54..3.3.", "3.........3...5-", "8-...........7.5"])
-
-drummer("DRUM:DEEP KIT", "80", 6, 0)
-bass("ANALOG:LADDER BASS", "BASS", 0, 4, 0)
-chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -10, 0)
-lead("ANALOG:SAW LEAD", "SYNTH", "SYNTH", "HOLD", "NONE", -9, 0)
-colour(0, "SOFT", 40, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 45, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 30, 15, 30, "TREM", 15, "8", -12)
-colour(3, "OFF", 0, 0, 0, 30, 35, "VIB", 3, "FREE", 10)
-rules(0, 0, 5, ["LOCK", "SQUARE"])
-
-began(1992, "Los Angeles", "stellate")
-placed(0.7144, 0.5741, "parents", ["CHOPPED", "WITCH HOUSE", "BOOM BAP", "ALT HIP-HOP", "CONSCIOUS", "BLOCKPARTY"])
+# G-FUNK
+let genre = {
+  name: "G-FUNK", from: "CONSCIOUS", year: 1992, place: "Los Angeles", tempo: 92,
+  feel: {swing: 55, loose: false},
+  key: "G", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    follow: "degree", verse: [[2, 5, 1, 1], [1, 1, 7, 1]], chorus: [[1, 1, 6, 5], [1, 4, 4, 4]],
+    bridge: [2, 5, 1, 1],
+  },
+  dials: {
+    slides: 35, room: 10, dropouts: none, octaves: 10, rich: 25, ghosts: none, claps: 20,
+    chops: none, pocket: 62, wear: none,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    hat: [0, 1, 2, 4, 6, 8, 9, 10, 12, 14],
+    rim: [3],
+    then: [{kick: [0, 3, 8, 10]}],
+    kit: "Boom kit, sampled", level: 6, reverb: 15, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  bass: {
+    sound: "Ladder bass", player: "BASS",
+    line: [[0, 1, 2], [4, 1, 1], [6, 8, 1], [8, 7, 2], [12, 5, 1], [16, 1, 2], [20, 1, 1], [22, 8, 1], [24, 4, 2], [28, 5, 1], [30, 7, 1]],
+    level: 4, reverb: 0, effect: {type: "warm", amount: 45, mix: 80},
+  },
+  chords: {
+    sound: "Tine piano, FM", player: "TINES",
+    line: [[0, 3, 1], [10, 3, 1], [14, 5, 2]],
+    amp: none, level: -10, dark: 0, pan: -12, chorus: 30, echo: 15, reverb: 30, effect: none,
+    moves: {shape: "tremolo", depth: 15, every: "1/8"},
+  },
+  lead: {
+    sound: "Saw lead", player: "SYNTH",
+    line: [[0, 8, 2], [13, 7, 1], [15, 5, 1]],
+    level: -9, echo: 30, reverb: 35, effect: none, moves: {shape: "vibrato", depth: 3},
+  },
+  style: {glue: 5},
+}

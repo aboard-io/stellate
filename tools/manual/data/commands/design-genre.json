@@ -1307,6 +1307,27 @@
     "design.genre.undo",
     "edit.redo"
    ]
+  },
+  "design.genre.feel": {
+   "about": "Sets the swing that the whole band plays.",
+   "args": {
+    "swing": "The swing in percent. 50 is even, and 66 is close to a triplet.",
+    "on": "The notes that swing: 8 for eighth notes, or 16 for sixteenth notes."
+   },
+   "example": "design.genre.blank\ndesign.genre.feel swing=62 on=16",
+   "see": [
+    "design.genre.num"
+   ]
+  },
+  "design.genre.idiom": {
+   "about": "Takes the habits of the drummer, the singer, the form and the mix from a genre that comes with STELLATE.",
+   "args": {
+    "value": "The name of the genre, such as \"HOUSE\"."
+   },
+   "example": "design.genre.blank\ndesign.genre.idiom value=\"HOUSE\"",
+   "see": [
+    "design.genre.open"
+   ]
   }
  },
  "about": "The `design.genre` commands write a genre: a sketch from which the band composes whole songs. It holds a tempo, a beat, three themes, chords, players, a form and rules.",

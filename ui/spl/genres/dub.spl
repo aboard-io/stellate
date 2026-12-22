@@ -1,48 +1,36 @@
-# DUB: 70 beats a minute and mostly space. One drop: the kick and the rim together on three, nothing on one. The
-# bass is the tune; the organ skanks the off-beats through a phaser; a melodica calls from far off, all delay and
-# reverb. Minor, the themes pentatonic, in G. A family of its own.
-# Run from an empty machine: node tools/genres.js dub
-use "genres"
-use "grooves"
-
-genre("DUB", "")
-tradition("JAMAICAN")
-tempo(70, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 26)
-key("G", "AEO", "PENT")
-harmony("PLAIN", "SEMI")
-form("DUB", 8)
-
-# the changes
-verse(cycle("REGGAE"))                  # I I IV V
-chorus(cycle("REGGAE"))
-bridge(cycle("UP45"))                   # IV IV V V
-
-# the drummer's bar: the one drop
-#          1   2   3   4
-lane("K", "........x.......")
-lane("R", "........x.......")
-lane("H", offbeats())                   # ..x...x...x...x.
-
-# the themes
-#         1   2   3   4
-bassline(".44...3..1......")
-comp(    "..5...3-..5...1.")
-tune(    "..43....5...43..")
-
-# the band
-drummer("DRUM:DRUM KIT", "STD", 11, 0)
-bass("ANALOG:SUB BASS", "BASS", 0, -9, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", 2, 0)
-lead("ANALOG:WIND", "MELODICA", "HORN", "LONG", "NONE", -13, 0)
-
-# each one's colour: insert, amount, mix; chorus, delay, reverb; LFO, depth, division; pan
-colour(0, "SOFT", 40, 70, 0, 70, 40, "NONE", 0, "FREE", 0)      # the drums thrown into the echo
-colour(1, "SOFT", 55, 90, 0, 0, 0, "NONE", 0, "FREE", 0)        # the bass dry and in the middle
-colour(2, "PHASR", 50, 90, 0, 60, 40, "TREM", 40, "8", -14)
-colour(3, "OFF", 0, 0, 0, 100, 70, "VIB", 1, "FREE", 14)        # the melodica all echo
-rules(0, 0, 4, ["HUMAN"])
-
-began(1973, "Kingston", "stellate")
-placed(0.5037, 0.6842, "map", ["VIENNA", "DOWNTEMPO", "REGGAE", "DANCEHALL", "ROCKSTEADY", "SOUNDSYSTEM"])
+# DUB: a reggae rhythm with its parts taken away. Drums and bass stay, the rest comes and goes in the echo.
+let genre = {
+  name: "DUB", from: "REGGAE", year: 1973, tempo: [62, 78],
+  feel: {swing: 55},
+  key: "G",
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 7, 1, 7]], chorus: [[1, 1, 4, 4], [1, 1, 1, 1]],
+    bridge: [1, 1, 1, 1],
+  },
+  dials: {
+    room: 25, dropouts: 45, octaves: none, skank: 40, cross: none, pocket: none, space: 70,
+    echo: 60, dirt: 5, wear: 15,
+  },
+  drums: {
+    hat: [2, 6, 10, 14],
+    open_hat: [],
+    grooves: [{chance: 45, kick: [0, 4, 8, 12]}],
+    level: 11, echo: 70, reverb: 40, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  bass: {
+    line: [[[0, 1, 3], [4, 1, 1], [6, 3, 2], [9, 1, 3], [16, 1, 3], [20, 1, 1], [22, 3, 2], [25, 5, 2], [27, 4, 2]], [[2, 5, 2], [4, 4, 2], [6, 3, 2], [8, 1, 6]], [[1, 4, 1], [2, 4, 1], [6, 3, 1], [9, 1, 1]]],
+    level: -9,
+  },
+  chords: {
+    sound: {"Drawbar and pipe organ": 3, "Clean guitar, sampled": 3}, player: "ORGAN",
+    line: [[[2, 5, 1]], [[6, 3, 1], [14, 3, 1]], [[2, 5, 1], [6, 3, 2], [10, 5, 1], [14, 1, 1]]],
+    amp: none, level: 2, dark: 0, pan: -14, echo: 60, reverb: 40,
+    moves: {shape: "tremolo", depth: 40, every: "1/8"},
+  },
+  lead: {
+    sound: "Melodica, sampled",
+    line: [[2, 4, 1], [3, 3, 1], [8, 5, 1], [12, 4, 1], [13, 3, 1]],
+    phrases: "long", level: -13, pan: 14, echo: 100, reverb: 70,
+  },
+  style: {sound: "dub", mix: "DUB"},
+}

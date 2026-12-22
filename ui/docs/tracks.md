@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-A track is one part of a song: a sound, the patterns that it plays, and its place in the mix. A song has 1 to 8 tracks. Each one stands as a row on the timeline.
+A track is one part of a song: a sound, the patterns that it plays, and its place in the mix. A song has 1 to 16 tracks. Each one stands as a row on the timeline.
 
 ## Purpose
 
@@ -67,7 +67,7 @@ To add a track:
 4. Click **Drums & Percussion** for a drum track.
    A drum track appears, with a kit like that of the first drum track.
 
-The third choice, **Neural Voice (VOX-ML)**, adds a track that sings. A song that has 8 tracks takes no more: remove one first.
+The third choice, **Neural Voice (VOX-ML)**, adds a track that sings. A song that has 16 tracks takes no more: remove one first.
 
 To remove a track:
 

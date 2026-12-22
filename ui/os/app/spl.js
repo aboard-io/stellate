@@ -1117,7 +1117,11 @@ A.splRun = async src => {
   let r;
   A.designHold(true);
   try {
-    r = await P.run(src,target);
+    const session={vars:new Map(),defs:Object.create(null),loaded:new Set(),rng:88};
+    r = await P.run(src,target,session);
+    // A genre's script leaves a genre: open it on GENRE DESIGN.
+    const kind=session.vars.get('genre');
+    if (r.ok && kind && typeof kind==='object') { const why=A.designGenreMap(kind); if (why) r={...r,ok:false,error:why}; }
     // A source can expose a start without a separate channel assignment.
     // Apply only settings that changed during the private preview.
     if (r.ok && applied && draft && overrides) {

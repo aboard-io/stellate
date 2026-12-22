@@ -1,32 +1,33 @@
-# ENGLISHPSYCH, PSYCHEDELIA · 128 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js englishpsych
-use "genres"
-use "grooves"
-
-genre("ENGLISHPSYCH", "BLUES")
-tradition("PSYCHEDELIA")
-tempo(128, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "ION", "PMAJ")
-harmony("DOM7", "NONE")
-form("BLUES", 12)
-verse(cycle("ONE"))
-chorus(cycle("ANTHEM"))
-bridge(named("BRIDGE", "VI IV I V"))
-
-drums({K: "x.......x.......", S: backbeat(), H: eighths(), T: "..............x."})
-themes([".111.164.6.4.6-1", "..........1...1.", "5.5..54-3.....21"])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 12, 0)
-chair3("WHEEL:JAZZ PERC", "ORGAN", "KEYS", "STAB", -4, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -12, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1967, "St John's Wood", "stellate")
-placed(0.4206, 0.441, "parents", ["BLUES", "ROOTS ROCK", "GARAGE ROCK", "PROTO-PUNK", "DEADPAN GLAM", "PROG FOLK"])
+# ENGLISHPSYCH
+let genre = {
+  name: "ENGLISHPSYCH", from: "PSYCH ROCK", year: 1967, place: "St John's Wood", tempo: 128,
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, {chord: 3, as: "7"}, 4, {chord: 4, as: "minor"}]],
+    chorus: [[1, 5, 6, 4], [4, 1, 5, 2]],
+  },
+  dials: {
+    slides: none, leaps: 10, varies: 20, drone: none, broken: 25, swells: 15, contrast: none,
+    echo: 25, dirt: none, wear: 25,
+  },
+  drums: {
+    kick: [0, 8],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    tom: [14],
+    then: [{tom: [12, 13, 14, 15]}],
+    kit: "Standard kit, sampled", reverb: 22,
+  },
+  bass: {
+    sound: "Fat saw bass", player: "BASS",
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 3, 1], [8, 1, 1], [10, 3, 1], [12, 5, 1], [14, 6, 1], [16, 1, 1], [18, 3, 1], [20, 5, 1], [22, 3, 1], [24, 8, 1], [26, 6, 1], [28, 5, 1], [30, 3, 1]],
+    level: 12, reverb: 4,
+  },
+  chords: {
+    sound: "Jazz organ, synth", player: "ORGAN",
+    line: [[10, 1, 1], [14, 1, 1]],
+    amp: none, level: -4, pan: -17, reverb: 28, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    line: [[0, 5, 1], [2, 5, 1], [5, 5, 1], [6, 4, 2], [8, 3, 1], [14, 2, 1], [15, 1, 1]],
+    level: -12, pan: 0, reverb: 32, grows: none,
+  },
+}

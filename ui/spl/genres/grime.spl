@@ -1,32 +1,42 @@
-# GRIME, UK BASS · 140 BPM, straight, 4/4, in E PHR.
-# Run from an empty machine: node tools/genres.js grime
-use "genres"
-use "grooves"
-
-genre("GRIME", "")
-tradition("UK BASS")
-tempo(140, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 22)
-key("E", "PHR", "PHR")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("PHRYG"))
-chorus(cycle("ONE"))
-bridge(cycle("PHRYG"))
-
-drums({K: "x.........x.....", S: ".......x........", H: eighths()})
-themes(["1---..1.b---..1.", "1.3.1.3.1.3.1.3.", "5.5.5.4.5.5.3..."])
-
-drummer("DRUM:DEEP KIT", "80", 6, 0)
-bass("ANALOG:SQR BASS", "BASS", 0, 1, 0)
-chair3("LOFI:ARP 8BIT", "SQUARE", "SYNTH", "LINE", -5, 0)
-lead("VOICE:VOX LEAD", "MC", "SINGER", "VARY", "NONE", -18, 0)
-colour(0, "HARD", 45, 70, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 55, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CRUSH", 70, 50, 0, 20, 15, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 20, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 6, ["LOCK", "SQUARE"])
-
-began(2003, "London", "stellate")
-placed(0.7374, 0.6359, "parents", ["BLEEP TECHNO", "FLAMENCO", "AMENBREAK", "BREAKBEAT", "FUNK CARIOCA", "BIG BEAT"])
+# GRIME
+let genre = {
+  name: "GRIME", from: "UK GARAGE", group: "UK BASS", year: 2003, tempo: 140,
+  feel: {swing: 57},
+  key: "E", scale: "phrygian", tune_scale: "phrygian",
+  harmony: {
+    voicing: "triads", verse: [[1, 1, 2, 1], [1, 1, 1, 2]],
+    chorus: [[1, 1, 1, 1], [1, 1, 7, 1]], bridge: [1, 1, 2, 1], held: false,
+  },
+  form: {plan: "rap", bars: 8, even: true},
+  dials: {
+    slides: 25, room: none, dropouts: 25, stops: 15, ghosts: none, kicks: 20, half_time: 15,
+    chops: none, lilt: none, dirt: 20,
+  },
+  drums: {
+    kick: [0, 10],
+    snare: [7],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [],
+    rim: [],
+    grooves: none,
+    then: [{kick: [0, 6, 11], snare: [7, 14]}],
+    kit: "Boom kit", level: 6, reverb: 10, effect: {type: "hard", amount: 45, mix: 70},
+  },
+  bass: {
+    sound: "Square bass",
+    line: [[0, 1, 4], [6, 1, 1], [8, -2, 4], [14, 1, 1], [16, 1, 4], [22, 1, 1], [24, 8, 4], [28, 7, 1], [30, 5, 1]],
+    level: 1, effect: {type: "warm", amount: 55, mix: 90},
+  },
+  chords: {
+    sound: "Square lead", player: "SQUARE",
+    line: [[0, 1, 1], [2, 3, 1], [4, 1, 1], [6, 3, 1], [8, 1, 1], [10, 3, 1], [12, 1, 1], [14, 3, 1]],
+    plays: "line", level: -5, chorus: 0, echo: 20, reverb: 15,
+    effect: {type: "crush", amount: 70, mix: 50}, grows: {type: "FIR ECHO", low: 8, high: 22},
+  },
+  lead: {
+    sound: "Robot, spoken", player: "MC",
+    line: [[0, 5, 1], [2, 5, 1], [4, 5, 1], [6, 4, 1], [8, 5, 1], [10, 5, 1], [12, 3, 1]],
+    sings: "RAP", level: -18, pan: 8, chorus: 0, echo: 20, reverb: 25, grows: none,
+  },
+  style: {sound: "hip-hop", mix: "HIP HOP", glue: 6},
+}

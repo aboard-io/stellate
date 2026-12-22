@@ -521,6 +521,7 @@ private:
     // the selected track; the screen's: track fallback); its key up goes where its key down went, whatever changed since
     struct KeyRoute { uint8_t n = 0; int8_t t[maxZones + numTracks]; uint8_t note[maxZones + numTracks]; };
     KeyRoute keyRoutes[17][128];
+    float chSlide[17] = {}; // controller 74 as each channel last sent it (MPE sends it before the key)
     int channelTracks(int ch, int* out) const;      // the tracks a channel's messages reach without zones
     void zoneRoute(int src, int key, int vel, KeyRoute& r) const;
     void plainRoute(int src, int key, int fallback, KeyRoute& r) const;

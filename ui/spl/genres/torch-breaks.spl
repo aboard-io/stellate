@@ -1,32 +1,36 @@
-# TORCH BREAKS, DOWNTEMPO · 82 BPM, straight, 4/4, in D AEO.
-# Run from an empty machine: node tools/genres.js torch-breaks
-use "genres"
-use "grooves"
-
-genre("TORCH BREAKS", "TRIP HOP")
-tradition("DOWNTEMPO")
-tempo(82, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 22)
-key("D", "AEO", "AEO")
-harmony("SEVENS", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("STORM"))
-bridge(cycle("SWELL"))
-
-drums({K: "x..x..x..x..x...", S: "....x..x..x.x...", H: "x.x.xxx.x.xxx.x."})
-themes(["1......84..8.8.4", "...........1..6.", "..3.43.4......3."])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 8, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 22, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -19, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -23, 0)
-colour(0, "CRUSH", 70, 50, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 20, 50, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 20, 30, 55, "WOB", 10, "2BAR", 10)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1996, "Manchester", "stellate")
-placed(0.5781, 0.3836, "parents", ["TRIP HOP", "NOIR-HOP", "BRISTOLSOUND", "WHISPER RAP", "CHILL-OUT"])
+# TORCH BREAKS
+let genre = {
+  name: "TORCH BREAKS", from: "TRIP HOP", year: 1996, place: "Manchester", tempo: 82,
+  feel: {swing: 56},
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 1]], chorus: [[6, 7, 1, 3], [1, 6, 4, 5]],
+    bridge: [4, 3, 7, 1],
+  },
+  dials: {
+    slides: 10, room: 15, dropouts: none, ghosts: 20, chops: none, pocket: none, swells: 30,
+    contrast: 25, echo: none, wear: 25, bright: none,
+  },
+  drums: {
+    kick: [0, 3, 6, 9, 12],
+    snare: [4, 7, 10, 12],
+    hat: [0, 2, 4, 5, 6, 8, 10, 11, 12, 14],
+    open_hat: [],
+    then: [{kick: [0, 2, 10, 11], snare: [4, 9, 12, 14]}],
+    level: 8, dark: 1, reverb: 14,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 6], [8, 5, 4], [16, 1, 6], [24, 7, 4], [28, 5, 2]],
+    level: 22,
+  },
+  chords: {
+    sound: "Soft saw pad", player: "PAD",
+    line: [[11, 1, 1], [14, 6, 1]],
+    level: -19, pan: -14, echo: 23, reverb: 43, grows: {type: "FIR ECHO", low: 8, high: 22},
+  },
+  lead: {
+    sound: "Lead singer, sung",
+    line: [[2, 3, 1], [4, 4, 1], [5, 3, 1], [7, 4, 1], [14, 3, 1]],
+    level: -23, pan: 15, reverb: 48,
+  },
+}

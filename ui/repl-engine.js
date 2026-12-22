@@ -61,6 +61,7 @@ const CMD_SPECS = [
   { cmd: 'meter', cat: 'SESSION', syntax: 'meter [num/den]', desc: 'Show or set song time signature (e.g. 4/4, 3/4, 7/8, 11/8, 13/16)', example: 'meter 7/8', takesArgs: true },
   { cmd: 'len', cat: 'COMPOSE', syntax: 'len [1..256]', desc: 'Show or set active pattern length in steps (1..256)', example: 'len 19', takesArgs: true },
   { cmd: 'euclid', cat: 'COMPOSE', syntax: 'euclid <hits> [steps=16] [pitch]', desc: 'Generate an evenly-spaced Euclidean rhythm or motif', example: 'euclid 5 16', takesArgs: true },
+  { cmd: 'genre', cat: 'COMPOSE', syntax: 'genre <name> | <field> [value] | hear | edit | differs | new <name> | back', desc: 'Pick a genre, change a field of its script, hear a song of it', example: 'genre tempo [120, 126]', takesArgs: true },
   { cmd: 'cloud', cat: 'COMPOSE', syntax: 'cloud [low-high ...] [hits n ...] [vel n ...] [hold n ...] [low|mid|high|even] [bars n] [seed n] [chromatic] | cloud again', desc: 'Notes at random in the key, inside bounds that move: two values go from the first to the last. again: another draw', example: 'cloud c3-c4 c5-c6 hits 4 12 vel 40 110 low', takesArgs: true },
   { cmd: 'vel', cat: 'COMPOSE', syntax: 'vel [1..127 ...] [slow|fast]', desc: 'How loud the notes are, filled in from the first to the last. slow: most of the change comes late; fast: early', example: 'vel 40 110', takesArgs: true },
   { cmd: 'pitch', cat: 'COMPOSE', syntax: 'pitch [note ...] [slow|fast] [chromatic]', desc: 'The pitch of the notes, filled in from the first to the last in the key; their rhythm stays', example: 'pitch c3 c5', takesArgs: true },
@@ -1587,6 +1588,7 @@ function create(host) {
       push('out', 'MOVE: up/down <semi> · oct <n> · step <deg> · inv · rev · harm [deg] · copy · paste · del');
       push('out', 'SCOPE: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out  (edits only modify that section/measures)');
       push('out', 'CLOUD: cloud c3-c4 c5-c6 hits 4 12 vel 40 110 low  (random notes in the key, their bounds moving) · cloud again (another draw) · also hold 1 4, bars 4, seed 7, chromatic');
+      push('out', 'GENRES: genre house · genre tempo [120, 126] · genre drums.kick [0, 6, 8] · genre differs · genre hear · genre edit');
       push('out', 'RAMPS: vel 40 110 · pitch c3 c5 · hold 0.5 4  (the notes between fill in) · vel 40 110 slow (or fast)');
       push('out', 'CASCADE: cascade 4 step 2 every 3 fade 20  (each note sets off 4 more) · cascade 6 step 2 -1 every 3 2 1 on 0 8');
       push('out', 'STEPS: slide 3 7 10-11 · accent 0 6 12 · slide off · cutoff 20 110 · cutoff off  (steps from 0, as rows shows them)');
@@ -1720,6 +1722,10 @@ function create(host) {
     try {
       if (cmd === 'clear') { host.clearLog(); return { prefill: null, adjust: null }; }
       if (cmd === 'help' || cmd === '?') { help((args[0] || '').toLowerCase(), push); return { prefill: null, adjust: null }; }
+      if (cmd === 'genre') { // (genre-book.js)
+        if (!host.genres) push('err', 'Genres are in the Studio'); else await host.genres(restStr, push, setLinks);
+        return { prefill: null, adjust: null };
+      }
       if (cmd === 'history') {
         hist.slice(-15).forEach((h, i) => push('out', (Math.max(0, hist.length - 15) + i + 1) + ': ' + h));
         return { prefill: null, adjust: null };
@@ -2427,6 +2433,10 @@ function create(host) {
       };
     }
 
+    if (/^\s*genre\s/i.test(raw) && root.S88GenreBook) { // (genre-book.js)
+      const sp = specMap.genre;
+      return { help: { syntax: sp.syntax, cat: sp.cat, desc: sp.desc, example: sp.example, live: root.S88GenreBook.at || '' }, items: root.S88GenreBook.offerLine(raw.replace(/^\s*genre\s+/i, '')).map(i => ({ ...i, cat: 'GENRE' })) };
+    }
     const hasTrailingSpace = /\s$/.test(raw);
     const tokens = cleanTrim.split(/\s+/);
     let rawCmd = tokens[0].toLowerCase();
@@ -2556,7 +2566,7 @@ function create(host) {
     if (rawCmd === 'in') {
       const kind = (tokens[1] || '').toLowerCase();
       if (argParts.length <= 1) {
-        const direct = trackList.slice(0, 8).map(t => ({ label: t.name, insert: 'in ' + t.name.toLowerCase(), cat: 'TRACK', desc: 'Track #' + (t.idx + 1) + ' (add s <n> / m <a-b>)', match: t.name }));
+        const direct = trackList.map(t => ({ label: t.name, insert: 'in ' + t.name.toLowerCase(), cat: 'TRACK', desc: 'Track #' + (t.idx + 1) + ' (add s <n> / m <a-b>)', match: t.name }));
         const kinds = [
           { label: 's <n>', insert: 'in s ', cat: 'CTX', desc: 'Enter a song section (1..N)', match: 'section s' },
           { label: 'm <a-b>', insert: 'in m ', cat: 'CTX', desc: 'Scope to measure range (e.g. 1-4)', match: 'measures m' },

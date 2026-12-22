@@ -14,7 +14,7 @@ const LONGEST = 24;
 // words that keep their capitals inside a name
 const PROPER = /^(FM|EP|PWM|VHS|LFO|DC|AM|I|II|III|IV|V|VI|VII|VIII|[A-G]|GM|TV)$/;
 // what each maker word promises: an operator of one of these types
-const MADE = { 'model': ['PHYS', 'PIANO', 'GUITAR', 'WIND', 'BRASS', 'STRUCK', 'PLUCK', 'VOICE', 'DRUM', 'BOWED'], 'sampled': ['SAMPLE'], 'cube': ['TABLE', 'VECTOR'],
+const MADE = { 'model': ['PHYS', 'PIANO', 'GUITAR', 'WIND', 'BRASS', 'STRUCK', 'PLUCK', 'VOICE', 'DRUM', 'BOWED', 'WILD', 'NET'], 'sampled': ['SAMPLE'], 'cube': ['TABLE', 'VECTOR'],
   'FM': ['FM'], '6-op': ['FM6'], '4-op': ['FM4'], 'sung': ['VOICE'], 'spoken': ['VOICE'], 'built': ['BUILT'], 'synth': null };
 const TAGS = ('held short legato glide slide chord harmony arpeggio rhythm accent drone noise hammer mallet strike hit pick finger pluck slap mute palm-mute arco pizzicato '
   + 'tremolo staccato breath vowel aah ooh lyrics spoken swell fall rise scoop growl stab wide vibrato soft decay '
@@ -64,7 +64,7 @@ function check(lists, lib) {
 
 // ---------------------------------------------------------------- the index
 const ENGINE = { OSC: 'analog', PD: 'analog', TABLE: 'wavetable', VECTOR: 'vector', FM: 'fm', FM4: 'fm', FM6: 'fm', SAMPLE: 'sampled', SPLICE: 'sampled', PHYS: 'physical', PIANO: 'physical', GUITAR: 'physical', WIND: 'physical',
-  BRASS: 'physical', STRUCK: 'physical', PLUCK: 'physical', ADD: 'additive', SPECTRA: 'spectral', FORMANT: 'formant', SHAPER: 'chaos', CHAOS: 'chaos', BUILT: 'built', VOICE: 'sung', DRUM: 'analog' };
+  BRASS: 'physical', STRUCK: 'physical', PLUCK: 'physical', ADD: 'additive', SPECTRA: 'spectral', FORMANT: 'formant', SHAPER: 'chaos', CHAOS: 'chaos', BUILT: 'built', WILD: 'physical', NET: 'physical', VOICE: 'sung', DRUM: 'analog' };
 /** the tags read from the sound and its survey, after the ones given by hand */
 function tagsOf(kind, p, fact) {
   const t = (p.tags || []).slice(), add = x => { if (!t.includes(x)) t.push(x); };

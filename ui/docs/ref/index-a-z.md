@@ -873,6 +873,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Making a function](../spl-functions.md#making-a-function), Functions
 - [Making a genre from another](page-genre.md#making-a-genre-from-another), The GENRE DESIGN page
 - [Making a genre from the open song](page-genre.md#making-a-genre-from-the-open-song), The GENRE DESIGN page
+- [Making a genre of your own](../genres.md#making-a-genre-of-your-own), Genres and the composer
 - [Making a gradient in the palette](page-paint.md#making-a-gradient-in-the-palette), The Paint a picture that plays page
 - [Making a layer follow a track](page-vid.md#making-a-layer-follow-a-track), The VID page
 - [Making a sample hold](page-sample.md#making-a-sample-hold), The SAMPLE page
@@ -1012,6 +1013,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Names of things](../spl-style.md#names-of-things), Script style
 - [Names without an octave](../spl-notation.md#names-without-an-octave), Notation in strings
 - [Naming a track](../tracks.md#naming-a-track), Tracks
+- [NET](ref-operators.md#net), Operators
 - [Neural 9](../models.md#neural-9), Models of instruments
 - [New title and new backdrop](page-vid.md#new-title-and-new-backdrop), The VID page
 - [Newlines inside brackets](../spl-grammar.md#newlines-inside-brackets), Grammar
@@ -1492,6 +1494,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The bandstand](page-studios.md#the-bandstand), The studios
 - [The bars](page-audio.md#the-bars), The AUDIO page
 - [The bench](../effects-rack.md#the-bench), The effects rack
+- [The birdsong library](lib-birdsong.md)
 - [The blocks](page-machine.md#the-blocks), The machine
 - [The boxes of the documents](ref-keys.md#the-boxes-of-the-documents), Keyboard shortcuts
 - [The broadcast library](lib-broadcast.md)
@@ -1585,6 +1588,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The front panel](page-machine.md#the-front-panel), The machine
 - [The genre](page-band.md#the-genre), The COMPOSE page
 - [The GENRE DESIGN page](page-genre.md)
+- [The genre page](../genres.md#the-genre-page), Genres and the composer
 - [The genre qualities](ref-controls.md#the-genre-qualities), Controls of the Studio
 - [The genre-ears library](lib-genre-ears.md)
 - [The genre-room library](lib-genre-room.md)
@@ -2007,6 +2011,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [What a box runs after](../documents.md#what-a-box-runs-after), How these documents work
 - [What a cell shows](../documents.md#what-a-cell-shows), How these documents work
 - [What a function sees](../spl-functions.md#what-a-function-sees), Functions
+- [What a genre file holds](../genres.md#what-a-genre-file-holds), Genres and the composer
 - [What a library may hold](../spl-modules.md#what-a-library-may-hold), Modules
 - [What a mangle reads](../spl-mangles.md#what-a-mangle-reads), The mangle block
 - [What a mangle sets](../spl-mangles.md#what-a-mangle-sets), The mangle block
@@ -2040,6 +2045,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Who follows](page-chords.md#who-follows), The CHORDS page
 - [Wider](page-doomed.md#wider), The karaoke effects
 - [WIDER](ref-inserts.md#wider), Insert effects
+- [WILD](ref-operators.md#wild), Operators
 - [Wind](ref-articulations.md#wind), Articulations
 - [WIND](ref-operators.md#wind), Operators
 - [Windows, zoom and going back](../studio-window.md#windows-zoom-and-going-back), The Studio window

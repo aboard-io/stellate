@@ -1,0 +1,73 @@
+{
+ "about": "The `birdsong` library writes a melody as a bird would sing it. It turns a tune and a line of signs into notes and lanes for a sound such as Small bird.",
+ "intro": "A tune is a list of rows, each with a step, a key and a length in steps. The line has one sign for each row, with spaces between them, and starts again when the tune is longer.\n\nThe signs are these. After a sign, `!` makes the sweep wide and `,` makes it small.\n\n- `-` is a plain whistle, `/` a rise and `\\` a fall.\n- `^` is an arch and `v` a dip.\n- `t4` is a trill with 4 notes in a step.\n- `<` gets faster and `>` gets slower.\n- `~` goes to and fro, `x` is a harsh call, and `3` says the note three times.\n- `.` is silence.",
+ "guide": [
+  "notes"
+ ],
+ "functions": {
+  "birdsong": {
+   "about": "Returns the notes and the lanes of a song from a tune and a line of signs.",
+   "params": {
+    "tune": "(list) The rows of the tune, each `[step, key, length]`. The key is a number or a name such as \"G5\".",
+    "line": "(string) The signs, with a space between them.",
+    "steps": "(number) The length of the pattern in steps."
+   },
+   "returns": "a map with `notes` and `lanes`",
+   "example": "use \"birdsong\"\nlet bird = birdsong([[0, \"G5\", 4], [4, \"E5\", 4]], \"- t6\", 8)\nsay len(bird.notes)\nsay len(bird.lanes)",
+   "see": [
+    "answered",
+    "operators:WILD"
+   ]
+  },
+  "answered": {
+   "about": "Returns a tune with a second copy of it, higher or lower and later.",
+   "params": {
+    "tune": "(list) The rows of the tune, each `[step, key, length]`.",
+    "keys_up": "(number) How many semitones higher the answer is. A negative number is lower.",
+    "later": "(number) How many steps later the answer starts."
+   },
+   "returns": "a list of rows",
+   "example": "use \"birdsong\"\nsay answered([[0, \"G5\", 4]], -5, 8)",
+   "see": [
+    "birdsong"
+   ]
+  },
+  "syllable": {
+   "about": "Returns one note of the song as a map.",
+   "params": {
+    "s": "(number) The step where it starts.",
+    "key": "(number) The key number.",
+    "l": "(number) The length in steps.",
+    "v": "(number) The velocity, from 1 to 127.",
+    "r": "(number) How many times it sounds in a step."
+   },
+   "returns": "a map with `s`, `n`, `l`, `v` and `r`",
+   "example": "use \"birdsong\"\nsay syllable(0, 79, 0.8, 90, 4)",
+   "see": [
+    "birdsong"
+   ]
+  },
+  "bird_shape": {
+   "about": "Returns the value of SHAPE that a sign gives.",
+   "params": {
+    "mark": "(string) The sign, one character."
+   },
+   "returns": "a number from 0 to 127",
+   "example": "use \"birdsong\"\nsay bird_shape(\"/\")",
+   "see": [
+    "bird_sweep"
+   ]
+  },
+  "bird_sweep": {
+   "about": "Returns the value of SWEEP that a sign gives, before `!` or `,`.",
+   "params": {
+    "mark": "(string) The sign, one character."
+   },
+   "returns": "a number from 0 to 127",
+   "example": "use \"birdsong\"\nsay bird_sweep(\"t\")",
+   "see": [
+    "bird_shape"
+   ]
+  }
+ }
+}

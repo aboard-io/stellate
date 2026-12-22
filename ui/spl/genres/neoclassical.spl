@@ -1,32 +1,34 @@
-# NEOCLASSICAL, MODERN CLASSICAL · 86 BPM, straight, 4/4, in D AEO.
-# Run from an empty machine: node tools/genres.js neoclassical
-use "genres"
-use "grooves"
-
-genre("NEOCLASSICAL", "AMBIENT")
-tradition("MODERN CLASSICAL")
-tempo(86, 0)
-meter("4/4")
-motion_insert(2, "CLOUD", 10, 28)
-key("D", "AEO", "AEO")
-harmony("SEVENS", "DEG")
-form("ARC", 8)
-verse("I I VI VI III III VII VII")
-chorus("I I VI VI III III VII VII")
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1---5..5-...1--1", "1-..............", "3..23...22-----."])
-
-drummer("DRUM:PERC KIT", "PERC", 9, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 31, 0)
-chair3("PATCH:Layered grand, sampled", "CONCERT GRAND", "KEYS", "STAB", -21, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -25, 2)
-colour(0, "OFF", 0, 0, 0, 60, 90, "NONE", 0, "FREE", 0)
-colour(1, "CHOR", 60, 100, 0, 0, 60, "NONE", 0, "FREE", 0)
-colour(2, "FLANG", 30, 80, 40, 30, 90, "WOB", 25, "4BAR", -15)
-colour(3, "OFF", 0, 0, 0, 75, 100, "VIB", 1, "FREE", 15)
-rules(1, 0, 2, ["NOKIT"])
-
-began(2011, "Berlin", "stellate")
-placed(0.0094, 0.5607, "map", ["AMBIENT", "DRAMASCORE", "NORDIC SCORE", "ZODIAK", "ART ROCK", "VAPORWAVE"])
+# NEOCLASSICAL
+let genre = {
+  name: "NEOCLASSICAL", from: "AMBIENT", group: "MODERN CLASSICAL", year: 2011, place: "Berlin",
+  tempo: 86, scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "sevenths", follow: "degree",
+    verse: [[1, 1, 6, 6, 3, 3, 7, 7], [1, 6, 4, 5, 1, 6, 3, 7]],
+    chorus: [[1, 1, 6, 6, 3, 3, 7, 7], [1, 6, 3, 4]], bridge: [1, 5, 6, 4],
+  },
+  form: {energy: "auto"},
+  dials: {
+    room: none, drone: none, layers: 30, broken: 40, slows: 25, touch: 60, space: none,
+  },
+  drums: {
+    rim: [],
+    echo: 30, reverb: 60,
+  },
+  bass: {
+    sound: "Low cello, sampled", player: "UPRIGHT",
+    line: [[0, 1, 4], [4, 5, 1], [7, 5, 2], [12, 1, 3], [15, 1, 1]],
+    level: 31, reverb: 42,
+  },
+  chords: {
+    sound: "Layered grand, sampled", player: "CONCERT GRAND",
+    line: [[0, 1, 2]],
+    level: -21, pan: -21, reverb: 60, grows: {type: "CLOUD", low: 10, high: 28},
+  },
+  lead: {
+    sound: "Glass pad", player: "SINGER",
+    line: [[0, 3, 1], [3, 2, 1], [4, 3, 1], [8, 2, 1], [9, 2, 6]],
+    level: -25, pan: 12, echo: 58, reverb: 60,
+  },
+  texture: {sound: none, level: none},
+}

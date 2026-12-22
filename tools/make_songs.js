@@ -592,6 +592,9 @@ spl('fugue.json', 'showcase', 'A short fugue in A minor for three voices, writte
 spl('acid-line.json', 'showcase', 'An acid track a part at a time: a line written by hand with slides and accents, its filter on a lane; a second line the ACID mangle writes from a seed; DEVELOP and HUMANIZE on the rest.');
 spl('quarterly-results.json', 'showcase', 'The 1988 sales conference song, with its film: a folding SHAPER bass, a resynthesised choir, a transition into every section, a 3D business chart that builds itself, the words on cues, the plasma pulsed by the bass.');
 spl('fugue-stellate.json', 'showcase', 'A fugue in D minor for harpsichord, violin, organ and cello: the subject written by hand, the rest by the machine from it (the answer, the countersubject, an episode, a stretto). Its film names each part as it comes in.');
+spl('turnstile.json', 'showcase', 'A dance track sung by people who are not singing: one shout played up and down the keys, a gang on the off-beat, a stadium in the break, a stamping press for a clap. No recordings: all of it is the WILD kind.');
+spl('first-light.json', 'showcase', 'A tune said by birds: the birdsong library turns a melody into rises, falls and trills. A bird blows a cello\'s string, a swarm holds the chord, and a harp plays the tune plainly.');
+spl('night-shift.json', 'showcase', 'A works at night: gears for the bass, a press for the time, steam on the off-beat, a brake with the tune, a shout into a bell, and a press given a mouth.');
 spl('band-river-road.json', 'band', 'The band\'s DREAM POP from a lyric of RIVER\'s, its transitions suggested by ARRANGE, sung as karaoke over a starfield.');
 // (an extra, not a demo: it needs THE GM CARD, 9 MB the machine fetches when the card is put in; the files list it apart
 // and opening it says so first)

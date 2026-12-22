@@ -38,6 +38,7 @@ Table: Compose commands
 | `chord` | `chord <sym1> <sym2> ...` | Sets the chords of the current section, one bar of four beats each. | `chord C Am F G` |
 | `len` | `len [1..256]` | Sets the length of the pattern in steps. A length that differs from the bar makes the pattern move against it. | `len 19` |
 | `euclid` | `euclid <hits> [steps=16] [pitch]` | Writes hits spread evenly over the steps. Without a pitch it plays the key note, or the kick on a drum track. | `euclid 5 16` |
+| `genre` | `genre <name> / <field> [value] / hear / edit / differs / new <name> / back` | Chooses a genre, changes one field of its script, or plays a song in it. `genre minuet` chooses, `genre dials.trills 60` changes, and `genre hear` plays. | `genre tempo [120, 126]` |
 | `cloud` | `cloud [low-high ...] [hits n ...] [vel n ...] [hold n ...] [low/mid/high/even] [bars n] [seed n] [chromatic] / cloud again` | Writes random notes in the key inside the bounds you give. Two values for a setting go from the first to the last, and `again` draws new notes. | `cloud c3-c4 c5-c6 hits 4 12 vel 40 110 low` |
 | `vel` | `vel [1..127 ...] [slow/fast]` | Sets how hard the notes are played, on a slope from the first value to the last. | `vel 40 110` |
 | `pitch` | `pitch [note ...] [slow/fast] [chromatic]` | Gives the notes new pitches in the key, from the first to the last you name, and keeps the rhythm. | `pitch c3 c5` |

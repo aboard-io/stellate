@@ -1,32 +1,29 @@
-# HYMN, SACRED VOCAL · 72 BPM, straight, 4/4, in A# ION.
-# Run from an empty machine: node tools/genres.js hymn
-use "genres"
-use "grooves"
-
-genre("HYMN", "BARBERSHOP")
-tradition("SACRED VOCAL")
-tempo(72, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("A#", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I IV I V I VI IV V")
-chorus("I IV I V I VI IV V")
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1.......1.......", "1........1......", "5--.....13..136."])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:Bass choir, sung", "BASS SINGERS", 0, -12, 0)
-chair3("VOICE:CHOIR AAH", "CHOIR", "SINGER", "STAB", -29, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "HOLD", "NONE", -22, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 0, 35, "VIB", 1, "FREE", 10)
-rules(0, 1, 3, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1831, "Boston", "stellate")
-placed(0.4459, 0.6011, "parents", ["BARBERSHOP", "MBUBE", "SACRED HARP", "SPIRITUALS", "POLYCHORAL", "JUBILEE QT"])
+# HYMN
+let genre = {
+  name: "HYMN", group: "SACRED VOCAL", year: 1831, place: "Boston", tempo: 72, key: "A#",
+  harmony: {
+    verse: [[1, 4, 1, 5, 1, 6, 4, 5], [{chord: 1, then: 4}, {chord: 1, then: 5}, {chord: 6, then: 2}, 5]],
+    chorus: [[1, 4, 1, 5, 1, 6, 4, 5], [4, 1, 5, 1, 2, 5, 5, 1]], bridge: [1, 5, 6, 4],
+    settle: true, lean: true,
+  },
+  form: {plan: "arc", even: true},
+  dials: {thirds: 0, broken: 0, pauses: 35, slows: 30, swells: 20, touch: 62},
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 16},
+  bass: {
+    sound: "Bass choir, sung", player: "BASS SINGERS",
+    line: [[0, 1, 1], [8, 1, 1]],
+    level: -12, reverb: 28,
+  },
+  chords: {
+    sound: "Soprano quartet, sung", player: "CHOIR",
+    line: [[0, 1, 1], [9, 1, 1]],
+    level: -29, pan: -26, reverb: 43,
+  },
+  lead: {
+    sound: "Soprano quartet, sung", player: "CHOIR",
+    line: [[0, 5, 3], [8, 1, 1], [9, 3, 1], [12, 1, 1], [13, 3, 1], [14, 6, 1]],
+    phrases: "hold", sings: "CHORAL", level: -22, pan: 17, reverb: 40,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "choral", mix: "CHORAL", glue: 3},
+}

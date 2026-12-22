@@ -80,6 +80,12 @@
   },
   "PATH 4 Z": {
    "about": "Gives the Z place of path 4, from 0 to 1."
+  },
+  "SLIDE": {
+   "about": "Follows where the finger is along the key, from controller 74, from 0 to 1.",
+   "see": [
+    "sources:PRESSURE"
+   ]
   }
  },
  "about": "Lists the sources of a route: what can move a control as a note plays.",

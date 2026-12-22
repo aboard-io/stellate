@@ -1,48 +1,41 @@
-# SWING: a big band at 168, the eighths swung hard (60). The ride says ding, ding-a-ding; the kick feathers all four,
-# the snare only answers. An upright bass walks 1 3 5 6, a piano comps off the beat, the trumpets carry the head over
-# jazz changes in F. A family of its own.
-# Run from an empty machine: node tools/genres.js swing
-use "genres"
-use "grooves"
-
-genre("SWING", "")
-tradition("EARLY JAZZ")
-tempo(168, 60)
-meter("4/4")
-motion_insert(2, "TAPE", 4, 12)
-key("F", "ION", "ION")
-harmony("JAZZ", "DEG")
-form("HEAD", 8)
-
-# the changes: eight bars round, and a turnaround for the bridge
-verse(cycle("JAZZ"))                    # I VI II V III VI II V
-chorus(cycle("JAZZ"))
-bridge(cycle("TWOFIVE"))                # II V I I
-
-# the drummer's bar: the ride first, as a swing drummer thinks of it
-#          1   2   3   4
-lane("H", "x...x.xx...x.xx.")
-lane("K", four())                       # x...x...x...x...
-lane("S", ".....x.......x..")
-
-# the themes
-#         1   2   3   4
-bassline("1---3---5---6---")
-comp(    "3--..3....3--...")
-tune(    "5-6-5-3-1---2-3-")
-
-# the band; the bass walks in the solos
-drummer("DRUM:DRUM KIT", "STD", -8, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 14, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -10, 0)
-lead("FM6:TRUMPET", "HORNS", "HORN", "VARY", "NONE", 7, 0)
-
-# each one's colour: insert, amount, mix; chorus, delay, reverb; LFO, depth, division; pan
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)          # a room, nothing else
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "SOFT", 40, 60, 0, 10, 35, "VIB", 1, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "HARM", "SPLIT"])              # played by hand, behind the beat, the horns in harmony
-
-began(1938, "Kansas City", "stellate")
-placed(0.2571, 0.6974, "parents", ["KWELA", "SHIDAIQU", "HOT SWING", "SWEET BAND", "JUMP BLUES", "WEST SWING", "TSABA-TSABA", "CRIME JAZZ"])
+# SWING: a dance band in sections. Saxes and brass answer each other, the guitar chops every beat, and the last
+# chorus is the loudest.
+let genre = {
+  name: "SWING", from: "TERRITORY", year: 1938, tempo: [136, 196],
+  feel: {swing: 65, loose: true},
+  key: "F",
+  harmony: {
+    verse: [[1, 6, 2, 5, 3, 6, 2, 5], [{chord: 1, then: 6}, {chord: 2, then: 5}, {chord: 1, then: 6}, {chord: 2, then: 5}, {chord: 1, then: {chord: 1, as: "7"}}, {chord: 4, then: {chord: 4, as: "minor"}}, {chord: 1, then: 6}, {chord: 2, then: 5}]],
+    chorus: [[1, 6, 2, 5, 3, 6, 2, 5], [{chord: 2, as: "m7"}, {chord: 5, as: "7"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, 1, 1]],
+    bridge: [[2, 5, 1, 1], [{chord: 3, as: "7"}, {chord: 3, as: "7"}, {chord: 6, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}]],
+    settle: true, split: true,
+  },
+  form: {plan: "aaba", energy: "rise", even: false},
+  dials: {
+    bends: none, answers: 35, layers: none, stops: 10, fours: 5, rich: none, lilt: 10,
+    swells: 20, accents: 20,
+  },
+  drums: {
+    kick: [{at: 0, chance: 70}, {at: 4, chance: 70}, {at: 8, chance: 70}, {at: 12, chance: 70}],
+    snare: [{at: 4, chance: 40}, {at: 12, chance: 40}],
+    hat: [0, 4, 6, 8, 12, 14],
+    reverb: 25,
+  },
+  bass: {
+    line: [[0, 1, 4], [4, 3, 4], [8, 5, 4], [12, 6, 4], [16, 8, 4], [20, 6, 4], [24, 5, 4], [28, 3, 4]],
+    level: 14, reverb: 0, effect: {type: "warm", amount: 25, mix: 50},
+  },
+  chords: {
+    sound: {"Grand piano, sampled": 3, "Jazz guitar, sampled": 3}, player: "PIANO",
+    line: [[[0, 3, 1], [4, 3, 1], [8, 3, 1], [12, 3, 1]], [[0, 3, 3], [5, 3, 1], [10, 3, 3]]],
+    level: -10, pan: -12, reverb: 30,
+  },
+  lead: {
+    sound: "Brass section, sampled", player: "HORNS",
+    line: [[0, 5, 2], [2, 6, 2], [4, 5, 2], [6, 3, 2], [8, 1, 4], [12, 2, 2], [14, 3, 2]],
+    phrases: "vary", in_thirds: true, sings: "JAZZ", level: 7, pan: 12, echo: 10, reverb: 35,
+    effect: {type: "warm", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
+  },
+  voice: {sound: "Clarinet, sampled", line: [[8, 8, 2], [10, 6, 2], [12, 5, 3]]},
+  style: {glue: 3},
+}

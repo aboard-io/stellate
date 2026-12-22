@@ -285,6 +285,7 @@ struct Engine::TrackRt : LiveRt {
     float bend = 0, modWheel = 0;
     float pressure = 0;            // the channel's pressure (MIDI's aftertouch), 0..1 (section 57.3)
     float polyPressure[128] = {};  // each key's own
+    float polySlide[128] = {};     // each key's SLIDE (controller 74 on the channel it came down on), 0..1
     uint8_t keyRel[128] = {};      // a key let go under the pedal: its release velocity, for when the pedal lets it go
     bool sustain = false;
     float pedal = 0;               // the sustain pedal's value, 0..1 (a PIANO patch's dampers follow it part way: PianoField.h)

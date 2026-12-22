@@ -149,7 +149,7 @@ const tableSetOf = (/** @type {Partial<Operator>} */ op) => D.tableSets(M.song).
 const morphEnvOf = (/** @type {Partial<Operator>} */ op) => { const m = op.morph || /** @type {Partial<Morph>} */ ({}); return { env: Object.assign({ a: 0, d: 2000, s: 40, r: 300 }, m.env || {}), depth: m.depth != null ? m.depth : 100, axis: Math.max(0, AXES.indexOf(m.axis || 'Z')) }; };
 // what moves each axis of operator k (written beside it): the routes to TABLE X, Y and Z by their sources, MORPH's envelope, the automorph
 /** @type {Record<string, string>} */
-const SRC_SHORT = { 'MOD ENV': 'ENV', 'LFO 1': 'LFO1', 'LFO 2': 'LFO2', 'LFO 3': 'LFO3', 'LFO 4': 'LFO4', 'GLOBAL LFO': 'GLFO', VELOCITY: 'VEL', KEY: 'KEY', 'MOD WHEEL': 'WHEEL', RANDOM: 'RND', 'AMP ENV': 'AMP', LANE: 'LANE', SINGER: 'SING', 'RELEASE VEL': 'RVEL', PRESSURE: 'PRES' };
+const SRC_SHORT = { 'MOD ENV': 'ENV', 'LFO 1': 'LFO1', 'LFO 2': 'LFO2', 'LFO 3': 'LFO3', 'LFO 4': 'LFO4', 'GLOBAL LFO': 'GLFO', VELOCITY: 'VEL', KEY: 'KEY', 'MOD WHEEL': 'WHEEL', RANDOM: 'RND', 'AMP ENV': 'AMP', LANE: 'LANE', SINGER: 'SING', 'RELEASE VEL': 'RVEL', PRESSURE: 'PRES', SLIDE: 'SLIDE' };
 const axisDrivers = (/** @type {Patch} */ pt, /** @type {number} */ k) => {
   const op = (pt.ops || [])[k] || /** @type {Partial<Operator>} */ ({}), out = /** @type {string[][]} */ ([[], [], []]);
   for (const m of pt.mod || []) {

@@ -1,32 +1,35 @@
-# DANCE-POP, CLUB POP · 116 BPM, swung 70, 4/4, in D ION.
-# Run from an empty machine: node tools/genres.js dance_pop
-use "genres"
-use "grooves"
-
-genre("DANCE-POP", "DISCO")
-tradition("CLUB POP")
-tempo(116, 70)
-meter("4/4")
-motion_insert(3, "DIODE CLIP", 4, 16)
-key("D", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("DANCE", 16)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("TWOFIVE"))
-
-drums({K: four(), C: backbeat(), H: sixteenths()})
-themes(["1..5...6.5..6511", "..5...3...3...1.", "5.5..4.3.34..3-."])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 12, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -2, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -4, 0)
-colour(0, "SOFT", 35, 80, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 45, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 100, 30, 0, 40, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 50, 80, 0, 20, 30, "VIB", 1, "FREE", 8)
-rules(1, 0, 5, ["HARM"])
-
-began(1983, "New York", "stellate")
-placed(0.6609, 0.7868, "map", ["DISCO", "NTHN SOUL", "DANCE-ROCK", "BOOGIE", "AL JEEL", "ITALO DISCO"])
+# DANCE-POP
+let genre = {
+  name: "DANCE-POP", from: "DISCO", group: "CLUB POP", year: 1983, tempo: 116,
+  feel: {swing: 52},
+  scale: "major", tune_scale: "major",
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 5, 6, 4]], chorus: [[1, 6, 4, 5], [4, 1, 6, 5]],
+  },
+  dials: {
+    thirds: 15, layers: 25, dropouts: 15, octaves: 20, strum: none, pushes: none, fills: 20,
+    swells: none,
+  },
+  drums: {
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    open_hat: [],
+    tom: [],
+    then: [{clap: [4, 12, 15]}],
+    kit: "Club kit", level: 12, dark: 1, reverb: 9,
+  },
+  bass: {
+    sound: "Finger bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 1, 1], [11, 1, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 1, 1], [24, 1, 1], [27, 5, 1], [30, 7, 1]],
+    level: 17,
+  },
+  chords: {
+    sound: "String machine", player: "PAD",
+    line: [[2, 5, 1], [6, 3, 1], [10, 3, 1], [14, 1, 1]],
+    level: -2, pan: -7, echo: 8, reverb: 37, grows: none,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 5, 1], [2, 5, 1], [5, 4, 1], [7, 3, 1], [9, 3, 1], [10, 4, 1], [13, 3, 2]],
+    level: -4, pan: 21, echo: 23, reverb: 32, grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+}

@@ -1,32 +1,35 @@
-# DELTA BLUES, BLUES · 84 BPM, swung 90, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js delta-blues
-use "genres"
-use "grooves"
-
-genre("DELTA BLUES", "FADO")
-tradition("BLUES")
-tempo(84, 90)
-meter("4/4")
-motion_insert(2, "HALL 16", 4, 12)
-key("E", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I I I IV IV I I")
-chorus("I I I I IV IV I I")
-bridge(cycle("TANGO"))
-
-drums({})
-themes(["1-5.1...5..1--1-", "..1...3...5...4.", "..45..55343....2"])
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PHYS:PLUCK", "BASS", 0, 14, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "LINE", 26, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -21, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1929, "Clarksdale", "stellate")
-placed(0.4459, 0.6011, "parents", ["FADO", "OLD-TIME", "REBETIKO", "ANDALUSI", "ABBASID", "TASNIF"])
+# DELTA BLUES
+let genre = {
+  name: "DELTA BLUES", from: "FIELD HOLLER", year: 1929, place: "Clarksdale", tempo: 84,
+  feel: {swing: 73, loose: true},
+  key: "E", scale: "mixolydian",
+  harmony: {
+    voicing: "dominant", follow: "semitone",
+    verse: [[1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], [{chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 4, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}]],
+    chorus: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    blues: true,
+  },
+  form: {plan: "blues", bars: 12, even: false},
+  practice: none,
+  dials: {
+    melisma: none, slides: 35, leaps: none, answers: 25, drone: 15, stomp: 0, rubato: 25,
+    pauses: none, hurries: 10,
+  },
+  drums: {level: -4, reverb: 9},
+  bass: {
+    sound: "Finger bass, sampled", player: "BASS",
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 6, 1], [8, 8, 1], [10, 6, 1], [12, 5, 1], [14, 3, 1]],
+    walks: true, level: 14, reverb: 11,
+  },
+  chords: {
+    sound: "Steel guitar, sampled", player: "GUITAR",
+    line: [[2, 1, 1], [6, 3, 1], [10, 5, 1], [14, 4, 1]],
+    level: 26, dark: 1, pan: -16, reverb: 24, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  lead: {
+    line: [[2, 4, 1], [3, 5, 1], [6, 5, 1], [7, 5, 1], [8, 3, 1], [9, 4, 1], [10, 3, 1], [15, 2, 1]],
+    phrases: "long", in_thirds: false, level: -21, pan: -3, chorus: 0, echo: 10, reverb: 29,
+    moves: {shape: "vibrato", depth: 2},
+  },
+  style: {glue: 3},
+}

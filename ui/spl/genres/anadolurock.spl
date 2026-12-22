@@ -1,32 +1,37 @@
-# ANADOLUROCK, TURKISH · 106 BPM, straight, 4/4, in E PHR.
-# Run from an empty machine: node tools/genres.js anadolurock
-use "genres"
-use "grooves"
-
-genre("ANADOLUROCK", "ROCK")
-tradition("TURKISH")
-tempo(106, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("E", "PHR", "PHR")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("TENSION"))
-bridge(named("BRIDGE", "II VII I II"))
-
-drums({K: "x.....x.x.....x.", S: backbeat(), H: eighths(), R: "..xx.x....xx.x.."})
-themes(themes_rock())
-
-drummer("DRUM:DRUM KIT", "STD", 0, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 20, 0)
-chair3("WHEEL:JAZZ PERC", "ORGAN", "KEYS", "STAB", -5, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -6, 0)
-colour(0, "HARD", 45, 60, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 55, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 75, 100, 40, 0, 25, "TREM", 30, "8", -12)
-colour(3, "FUZZ", 80, 100, 0, 35, 30, "VIB", 1, "FREE", 12)
-rules(0, 0, 6, ["HUMAN", "LOCK"])
-
-began(1972, "Istanbul", "stellate")
-placed(0.4196, 0.4515, "parents", ["ROCK", "KHMERROCK", "POWER POP", "COASTROCK", "WORLDBEAT", "JANGLE POP"])
+# ANADOLUROCK
+let genre = {
+  name: "ANADOLUROCK", from: "PSYCH ROCK", group: "TURKISH", year: 1972, place: "Istanbul",
+  tempo: 106, key: "E", scale: "phrygian", tune_scale: "phrygian",
+  harmony: {
+    voicing: "triads", verse: [[1, 1, 1, 1], [1, 1, 7, 1]],
+    chorus: [[1, 2, 1, 7], [1, 7, 2, 1]], bridge: [2, 7, 1, 2],
+  },
+  dials: {
+    trills: 15, unison: 25, fills: 20, contrast: none, echo: none, dirt: 25, wear: none,
+  },
+  drums: {
+    kick: [0, 6, 8, 14],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [2, 3, 5, 10, 11, 13],
+    then: [{kick: [0, 3, 6, 8, 14]}],
+    with_bass: true, kit: "Standard kit, sampled", level: 0, reverb: 14,
+    effect: {type: "hard", amount: 45, mix: 60},
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 4, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 4, 1], [26, 3, 1], [28, 2, 1], [30, 1, 1]],
+    level: 20, effect: {type: "fuzz", amount: 55, mix: 60},
+  },
+  chords: {
+    sound: "Jazz organ, synth", player: "ORGAN",
+    line: [[0, 1, 3], [4, 1, 3], [8, 1, 2], [11, 1, 2], [14, 1, 1]],
+    amp: none, level: -5, pan: -13, chorus: 40, reverb: 22,
+    effect: {type: "warm", amount: 75, mix: 100},
+    moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    line: [[0, 1, 1], [3, 1, 1], [5, 2, 3], [8, 4, 3], [11, 3, 2], [13, 2, 3]],
+    level: -6, pan: 3, echo: 35, reverb: 34, effect: {type: "fuzz", amount: 80, mix: 100},
+    moves: {shape: "vibrato", depth: 1}, grows: none,
+  },
+  style: {mix: "ROCK", glue: 6},
+}

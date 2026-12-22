@@ -1,32 +1,28 @@
-# POLYCHORAL, RENAISSANCE · 80 BPM, straight, 4/4, in A# DOR.
-# Run from an empty machine: node tools/genres.js polychoral
-use "genres"
-use "grooves"
-
-genre("POLYCHORAL", "BARBERSHOP")
-tradition("RENAISSANCE")
-tempo(80, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 6, 18)
-key("A#", "DOR", "DOR")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse(cycle("FIFTIES"))
-chorus(cycle("TWOFIVE"))
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["14-......3......", "1-..1...3...4...", "5.55.61-.11.365."])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:Bass choir, sung", "BASS SINGERS", 0, -12, 0)
-chair3("VOICE:CHOIR AAH", "BARITONE", "SINGER", "STAB", -29, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "HOLD", "NONE", -22, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 0, 35, "VIB", 1, "FREE", 10)
-rules(0, 1, 3, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1570, "London", "stellate")
-placed(0.4172, 0.6629, "near BARBERSHOP", ["BARBERSHOP", "JUBILEE QT", "ARS NOVA", "SKOLION", "FRANCO-FLEMI", "PYGMY"])
+# POLYCHORAL: two choirs across a church, one answering the other in blocks of chords and both together at the
+# end.
+let genre = {
+  name: "POLYCHORAL", from: "FRANCO-FLEMI", year: 1570, place: "London", tempo: [84, 104],
+  scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {verse: [[1, 4, 5, 1], [1, 5, 4, 1]], chorus: [2, 5, 1, 1]},
+  form: {energy: "rise"},
+  practice: "response",
+  dials: {
+    thirds: none, answers: 0, imitation: 15, slows: 15, swells: none, echoes: 35, contrast: 30,
+    touch: none, space: 70,
+  },
+  drums: {kit: "Hand drum kit, sampled", reverb: 22},
+  bass: {
+    sound: "Church organ, sampled",
+    line: [[0, 1, 1], [1, 4, 2], [9, 3, 1]],
+    reverb: 34,
+  },
+  chords: {
+    line: [[0, 5, 4], [4, 5, 2], [6, 5, 2], [8, 5, 8]],
+    plays: "chords", pan: -17, reverb: 39,
+  },
+  lead: {
+    line: [[0, 5, 1], [2, 5, 1], [3, 5, 1], [5, 6, 1], [6, 1, 2], [9, 1, 1], [10, 1, 1], [12, 3, 1], [13, 6, 1], [14, 5, 1]],
+    phrases: "hold", level: -22, pan: 4,
+  },
+  style: {mix: "CHORAL"},
+}

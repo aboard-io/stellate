@@ -61,6 +61,7 @@ This index lists every function, library function, command and block word of SPL
 - [another](lib-room.md#another), The room library
 - [answer](lib-course.md#answer), The course library
 - [answer_path](lib-cube-paths.md#answer-path), The cube-paths library
+- [answered](lib-birdsong.md#answered), The birdsong library
 - [any](functions.md#any), Built-in functions
 - [app.about](cmd-view.md#app-about), View and page commands
 - [apply_lanes_pattern](lib-transform-lanes.md#apply-lanes-pattern), The transform-lanes library
@@ -179,6 +180,9 @@ This index lists every function, library function, command and block word of SPL
 - [between](lib-room.md#between), The room library
 - [bigknob](lib-room.md#bigknob), The room library
 - [BINS](words-dsp.md#bins), Sound program nodes
+- [bird_shape](lib-birdsong.md#bird-shape), The birdsong library
+- [bird_sweep](lib-birdsong.md#bird-sweep), The birdsong library
+- [birdsong](lib-birdsong.md#birdsong), The birdsong library
 - [blend](lib-cube-frames.md#blend), The cube-frames library
 - [BLOCK](words-dsp.md#block), Sound program nodes
 - [blocks](lib-room.md#blocks), The room library
@@ -422,11 +426,13 @@ This index lists every function, library function, command and block word of SPL
 - [design.genre.drum](cmd-design-genre.md#design-genre-drum), Genre design commands
 - [design.genre.drums](cmd-design-genre.md#design-genre-drums), Genre design commands
 - [design.genre.each](cmd-design-genre.md#design-genre-each), Genre design commands
+- [design.genre.feel](cmd-design-genre.md#design-genre-feel), Genre design commands
 - [design.genre.flag](cmd-design-genre.md#design-genre-flag), Genre design commands
 - [design.genre.fromSong](cmd-design-genre.md#design-genre-fromsong), Genre design commands
 - [design.genre.hear](cmd-design-genre.md#design-genre-hear), Genre design commands
 - [design.genre.hearStop](cmd-design-genre.md#design-genre-hearstop), Genre design commands
 - [design.genre.hit](cmd-design-genre.md#design-genre-hit), Genre design commands
+- [design.genre.idiom](cmd-design-genre.md#design-genre-idiom), Genre design commands
 - [design.genre.kin](cmd-design-genre.md#design-genre-kin), Genre design commands
 - [design.genre.lane](cmd-design-genre.md#design-genre-lane), Genre design commands
 - [design.genre.length](cmd-design-genre.md#design-genre-length), Genre design commands
@@ -517,6 +523,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.look](cmd-design.md#design-look), Design commands
 - [design.module](cmd-design.md#design-module), Design commands
 - [design.move](cmd-design.md#design-move), Design commands
+- [design.net](cmd-design.md#design-net), Design commands
 - [design.new](cmd-design.md#design-new), Design commands
 - [design.newMenu](cmd-design.md#design-newmenu), Design commands
 - [design.open](cmd-design.md#design-open), Design commands
@@ -651,6 +658,7 @@ This index lists every function, library function, command and block word of SPL
 - [ENCODE](words-dsp.md#encode), Sound program nodes
 - [ends](lib-room.md#ends), The room library
 - [energy](lib-genres.md#energy), The genres library
+- [entry](lib-presets.md#entry), The presets library
 - [env](lib-racks.md#env), The racks library
 - [env.add](cmd-modulation.md#env-add), Envelope, LFO and modulation commands
 - [env.invert](cmd-modulation.md#env-invert), Envelope, LFO and modulation commands
@@ -686,6 +694,7 @@ This index lists every function, library function, command and block word of SPL
 - [featured_section_index](lib-step-compose.md#featured-section-index), The step-compose library
 - [FEEDBACK](words-dsp.md#feedback), Sound program nodes
 - [feedingback](lib-room.md#feedingback), The room library
+- [feel](lib-genres.md#feel), The genres library
 - [feel_mix](lib-cube-rhythm.md#feel-mix), The cube-rhythm library
 - [FFT](words-dsp.md#fft), Sound program nodes
 - [field](lib-controls.md#field), The controls library
@@ -884,6 +893,7 @@ This index lists every function, library function, command and block word of SPL
 - [icon.ink](cmd-view.md#icon-ink), View and page commands
 - [icon.stroke](cmd-view.md#icon-stroke), View and page commands
 - [icon.tool](cmd-view.md#icon-tool), View and page commands
+- [idiom](lib-genres.md#idiom), The genres library
 - [if_air](lib-parts.md#if-air), The parts library
 - [IFFT](words-dsp.md#ifft), Sound program nodes
 - [IN](words-dsp.md#in), Sound program nodes
@@ -2222,6 +2232,7 @@ This index lists every function, library function, command and block word of SPL
 - [swing](lib-room.md#swing), The room library
 - [switch962](lib-cabinet-control.md#switch962), The cabinet-control library
 - [swung](lib-room.md#swung), The room library
+- [syllable](lib-birdsong.md#syllable), The birdsong library
 - [synth_face](lib-sdk.md#synth-face), The sdk library
 
 ## T

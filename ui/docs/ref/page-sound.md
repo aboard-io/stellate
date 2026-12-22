@@ -4,7 +4,7 @@
 
 SOUND is the page where you make the sound that a track plays. A sound has four operators, a way of joining them, and one filter and output stage for the whole. On a DRUMS track each of the eight pads has a sound of its own.
 
-An operator is a source of sound with its own pitch, level and envelope. It can be an oscillator, a sample, a singer, a drum or a modelled instrument. An envelope is the course of a level over time, from the press of the key to silence.
+An operator is a source of sound with its own pitch, level and envelope. It can be an oscillator, a sample, a singer, a drum or a modelled instrument. WILD is one more kind: people shouting, birds, machines and strange bodies, worked out as they play, with no recordings. An envelope is the course of a level over time, from the press of the key to silence.
 
 The algorithm joins the operators. An operator that you hear is a carrier. One that bends the wave of another is a modulator, and its level sets how bright the other becomes.
 

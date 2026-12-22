@@ -1,32 +1,40 @@
-# NU JAZZ, JAZZ FUSION · 120 BPM, swung 25, 4/4, in A AEO.
-# Run from an empty machine: node tools/genres.js nu-jazz
-use "genres"
-use "grooves"
-
-genre("NU JAZZ", "HOUSE")
-tradition("JAZZ FUSION")
-tempo(120, 25)
-meter("4/4")
-motion_insert(2, "BBD", 6, 20)
-key("A", "AEO", "BLUES")
-harmony("SEVENS", "NONE")
-form("DANCE", 16)
-verse(cycle("ONE"))
-chorus(cycle("MINOR"))
-bridge(cycle("BRIDGE"))
-
-drums({K: "x...x...x...x...", S: "....x.......x...", H: "..xx..x...x...x.", R: "...........x...."})
-themes(["1..1...1........", "..1...3...3...5.", ".2....1.2.5.5..1"])
-
-drummer("DRUM:DRUM KIT", "10", 8, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 11, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", 0, 0)
-lead("FM6:TRUMPET", "TRUMPET", "HORN", "VARY", "NONE", 12, 0)
-colour(0, "SOFT", 45, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 55, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 50, 80, 20, 0, 30, "TREM", 25, "8", -10)
-colour(3, "CHOR", 60, 100, 0, 45, 35, "NONE", 0, "FREE", 12)
-rules(1, 0, 5, [])
-
-began(2000, "Paris", "stellate")
-placed(0.7313, 0.4372, "parents", ["HOUSE", "MADCHESTER", "BAGGY", "KWAITO", "COUPE-DECALE", "GQOM"])
+# NU JAZZ
+let genre = {
+  name: "NU JAZZ", from: "ACID JAZZ", year: 2000, place: "Paris", tempo: 120,
+  feel: {swing: 56, loose: false},
+  key: "A",
+  harmony: {voicing: "sevenths", chorus: [[1, 7, 6, 5], [1, 6, 3, 7]], held: true},
+  form: {bars: 16, even: false},
+  dials: {
+    bends: 10, room: 15, layers: 25, stops: none, fours: 0, comping: 50, rich: 50, ghosts: 30,
+    fills: none, pocket: none,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    snare: [4, 12],
+    hat: [2, 3, 6, 10, 14],
+    rim: [11],
+    then: [{snare: [4, 12, 15]}],
+    with_bass: false, kit: "Jazz kit, sampled", level: 8, dark: 1, reverb: 12,
+    effect: {type: "warm", amount: 45, mix: 90},
+  },
+  bass: {
+    sound: "Synth bass, sampled",
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [9, 8, 1], [12, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [25, 7, 1], [28, 3, 1]],
+    level: 11, reverb: 0, effect: {type: "warm", amount: 55, mix: 100},
+  },
+  chords: {
+    sound: "FM organ", player: "PAD",
+    line: [[2, 1, 1], [6, 3, 1], [10, 3, 1], [14, 5, 1]],
+    level: 0, dark: 0, pan: -16, chorus: 20, echo: 13, reverb: 36,
+    effect: {type: "phaser", amount: 50, mix: 80},
+    moves: {shape: "tremolo", depth: 25, every: "1/8"}, grows: {type: "BBD", low: 6, high: 20},
+  },
+  lead: {
+    sound: "Trumpet, sampled", player: "TRUMPET",
+    line: [[1, 2, 1], [6, 1, 1], [8, 2, 1], [10, 5, 1], [12, 5, 1], [15, 1, 1]],
+    phrases: "vary", sings: "JAZZ", level: 12, pan: 9, echo: 38, reverb: 31,
+    effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
+  },
+  style: {sound: "chill", mix: "JAZZ", glue: 5},
+}

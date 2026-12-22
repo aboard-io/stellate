@@ -1,31 +1,19 @@
-# JIAHU, ANCIENT · 76 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js jiahu
-use "genres"
-use "grooves"
-
-genre("JIAHU", "RAGTIME")
-tradition("ANCIENT")
-tempo(76, 0)
-meter("4/4")
-key("C", "ION", "PMAJ")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_ragtime())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:Swelling string drone", "DRONE STRING", 0, -14, 0)
-chair3("FM6:FLUTE", "SHAKU", "HORN", "LINE", -34, 0)
-lead("FM6:FLUTE", "SHAKU", "HORN", "AABB", "NONE", -27, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(-6000, "Jiahu", "stellate")
-placed(0.2393, 0.677, "near RAGTIME", ["RAGTIME", "BOOGIEWOOGIE", "COLOGNE", "PIPA", "TIN PAN", "DELPHIC"])
+# JIAHU: a high clear flute in five notes, close to the steps measured on the instruments, and a second flute
+# from the same grave answering. The tunes are a guess.
+let genre = {
+  name: "JIAHU", from: "HOHLEFELS", year: -6000, place: "Jiahu", tempo: [84, 104],
+  scale: "major", tune_scale: "penta major", practice: "response",
+  dials: {graces: 15, bends: 15, room: 15, rubato: 25, pauses: 25, echo: none},
+  drums: {reverb: 15},
+  bass: {level: -14},
+  chords: {
+    sound: "Recorder, sampled",
+    line: [[8, 5, 2], [10, 3, 2], [12, 2, 1], [13, 1, 3]],
+    level: -34, pan: -11, reverb: 31,
+  },
+  lead: {
+    sound: "Recorder, sampled",
+    line: [[[0, 8, 2], [2, 6, 1], [3, 5, 1], [4, 6, 4]], [[0, 5, 1], [1, 6, 1], [2, 8, 3], [5, 6, 1], [6, 5, 2]]],
+    phrases: "pairs", pan: -5, reverb: 34,
+  },
+}

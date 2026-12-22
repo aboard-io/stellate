@@ -1,32 +1,38 @@
-# JIG, CELTIC DANCE · 116 BPM, straight, 6/8, in D MIX.
-# Run from an empty machine: node tools/genres.js jig
-use "genres"
-use "grooves"
-
-genre("JIG", "")
-tradition("CELTIC DANCE")
-tempo(116, 0)
-meter("6/8")
-motion_insert(3, "TAPE", 4, 12)
-key("D", "MIX", "MIX")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("JIG"))
-chorus(cycle("JIG"))
-bridge(cycle("FOUR"))
-
-drums({K: "x.....x.....", T: "..x..x..x..x"})
-themes(["1.....5.....", "1-.1-.1-.1-.", "5435325421-."])
-
-drummer("DRUM:PERC KIT", "PERC", -2, 0)
-bass("PHYS:PLUCK", "BASS", 0, 22, 0)
-chair3("PATCH:Steel guitar, sampled", "STEEL GUITAR", "GUITAR", "STAB", 19, 1)
-lead("FM6:FLUTE", "WHISTLE", "HORN", "AABB", "NONE", -26, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 10, 35, "VIB", 1, "FREE", 10)
-rules(1, 0, 4, ["HUMAN", "SQUARE"])
-
-began(1600, "Ireland", "common")
-placed(0.2222, 0.8632, "near JIG", ["WORLD FOLK", "HARDINGFELE", "BLUES", "ALT COUNTRY", "CHORO", "CATALAN"])
+# JIG: two groups of three to the bar, quick, the first of each a little long, and each half played twice.
+let genre = {
+  name: "JIG", group: "CELTIC DANCE", year: 1600, place: "Ireland", dated: "common",
+  tempo: [164, 184], meter: "6/8",
+  feel: {loose: true},
+  key: "D", scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    verse: [[1, 7, 1, 5], [1, 1, 7, 4]], chorus: [[1, 7, 1, 5], [1, 4, 7, 5]],
+    bridge: [1, 5, 6, 4], held: true,
+  },
+  form: {plan: "strophic", even: true},
+  dials: {
+    graces: 25, rolls: 40, varies: 20, unison: 35, drone: 10, lilt: 25, hurries: 10,
+  },
+  drums: {
+    kick: [{at: 0, hard: true}, 6],
+    tom: [{at: 2, chance: 40}, 4, {at: 8, chance: 40}, 10],
+    then: [{tom: [2, 5, 8, 11]}],
+    kit: "World kit, sampled", level: -2, reverb: 25,
+  },
+  bass: {
+    sound: "Swelling string drone",
+    line: [[0, 1, 1], [6, 5, 1], [12, 1, 1], [18, 7, 1]],
+    level: -20,
+  },
+  chords: {
+    sound: {"Harp, sampled": 3, "Banjo, sampled": 2}, player: "STEEL GUITAR",
+    line: [[0, 1, 2], [3, 1, 2], [6, 1, 2], [9, 1, 2]],
+    level: 19, dark: 1,
+  },
+  lead: {
+    sound: {"Tin whistle, sampled": 3, "Fiddle, sampled": 3, "Flute, sampled": 2}, player: "WHISTLE",
+    line: [[[0, 1, 2], [2, 3, 2], [4, 5, 2], [6, 8, 2], [8, 5, 2], [10, 3, 2]], [[0, 5, 2], [2, 4, 2], [4, 3, 2], [6, 4, 2], [8, 2, 2], [10, 7, 2]], [[0, 8, 2], [2, 7, 2], [4, 6, 2], [6, 5, 4], [10, 3, 2]]],
+    phrases: "pairs", sings: "FOLK", level: -26, pan: 10, echo: 10, reverb: 35,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "folk", mix: "CELTIC"},
+}

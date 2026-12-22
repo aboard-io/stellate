@@ -1,32 +1,37 @@
-# PSYCH FUNK, FUNK · 100 BPM, swung 45, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js psych-funk
-use "genres"
-use "grooves"
-
-genre("PSYCH FUNK", "FUNK")
-tradition("FUNK")
-tempo(100, 45)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("E", "AEO", "BLUES")
-harmony("NINE", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("CLIMB"))
-bridge(cycle("SWELL"))
-
-drums(drums_psych_funk())
-themes(["178.78766....567", "..5...3...3...1.", "........3-..1..."])
-
-drummer("DRUM:DRUM KIT", "STD", 3, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 16, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", 2, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -6, 0)
-colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 45, 90, 0, 0, 20, "TREM", 35, "8", -12)
-colour(3, "SOFT", 60, 90, 0, 25, 25, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1975, "Detroit", "stellate")
-placed(0.5775, 0.4492, "parents", ["FUNK", "ALT HIP-HOP", "PSYCH SOUL 2", "GO-GO", "BLUE-EYED", "ACID JAZZ"])
+# PSYCH FUNK
+let genre = {
+  name: "PSYCH FUNK", from: "FUNK", year: 1975, place: "Detroit", tempo: 100,
+  feel: {swing: 61},
+  key: "E", scale: "minor", tune_scale: "blues",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 1]], chorus: [[1, 6, 3, 7], [1, 7, 1, 7]],
+    bridge: [4, 3, 7, 1],
+  },
+  dials: {
+    slides: 15, bends: 15, locked: none, layers: 20, stops: none, pushes: none, busy: none,
+    ghosts: 40, accents: none, echo: 25, dirt: 30,
+  },
+  drums: {
+    kick: [0, 6, 8, 14],
+    snare: [4, 12],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    open_hat: [],
+    then: [{kick: [0, 3, 8, 10], snare: [4, 7, 12]}],
+    level: 3, reverb: 7,
+  },
+  bass: {
+    sound: "Slap bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 1], [3, 1, 1], [5, 7, 1], [7, 8, 1], [11, 5, 1], [13, 7, 1], [16, 1, 1], [19, 1, 1], [21, 7, 1], [23, 8, 1], [27, 4, 1], [29, 5, 1]],
+    level: 16,
+  },
+  chords: {
+    sound: "Clav, sampled", player: "PAD",
+    line: [[2, 5, 1], [6, 3, 1], [10, 3, 1], [14, 1, 1]],
+    amp: none, level: 2, pan: -16, reverb: 17, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[8, 3, 2], [12, 1, 1]],
+    level: -6, pan: -1, reverb: 24, grows: none,
+  },
+}

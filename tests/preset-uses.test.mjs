@@ -37,8 +37,10 @@ for (const [t, of] of Object.entries({ SOUNDS: B.SOUNDS, WHO: B.WHO, AMPS: B.AMP
 for (const n of Object.keys(B.RANGES)) want('patches', n, 'B.RANGES');
 for (const n of Object.keys(B.SOUND_TRIMS)) want(n.startsWith('KIT ') ? 'kits' : 'patches', n.replace(/^KIT /, ''), 'B.SOUND_TRIMS');
 for (const n of [...B.MACHINE_KITS, ...Object.values(B.KITS)]) want('kits', n, 'B.KITS');
-for (const [,, from, to] of B.FAMILY_SOUNDS.concat(B.cast().sounds)) for (const n of [...(from || []), to]) want('patches', n, 'the casting');
-for (const k of B.cast().kits) want('kits', k[1], 'ui/cast.json');
+for (const g of J('ui/genres.json').genres) {                              // (what the seed may choose, and the players some songs add)
+  for (const [m, some] of Object.entries(g.choose?.sounds || {})) for (const [n] of some || []) want(+m ? 'patches' : 'kits', n, 'the genre ' + g.name);
+  for (const x of g.extras || []) want('patches', x.sound, 'the genre ' + g.name);
+}
 
 assert.deepEqual([...missing].map(([n, f]) => n + ' in ' + f), []);
 console.log('ok  ' + uses + ' uses of a preset by name, all in the library');

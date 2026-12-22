@@ -1,32 +1,19 @@
-# ORGANUM, MEDIEVAL · 76 BPM, straight, 4/4, in G DOR.
-# Run from an empty machine: node tools/genres.js organum
-use "genres"
-use "grooves"
-
-genre("ORGANUM", "CHORALE")
-tradition("MEDIEVAL")
-tempo(76, 0)
-meter("4/4")
-temperament("PYTHAGOREAN")
-key("G", "DOR", "DOR")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_chorale())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", -10, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "AABB", "NONE", -21, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1200, "Paris", "stellate")
-placed(0.4464, 0.5947, "near CHORALE", ["CHORALE", "SEANNOS", "STICHERON", "CONTENANCE", "WINCHESTER", "GUQIN"])
+# ORGANUM: the chant slowed to held notes in the lowest voice, with one or two quick voices turning above it in
+# long and short.
+let genre = {
+  name: "ORGANUM", from: "WINCHESTER", year: 1200, place: "Paris", tempo: [96, 120],
+  meter: "6/8", tuning: "PYTHAGOREAN", practice: "drone",
+  dials: {
+    graces: 5, melisma: 10, lilt: 15, rubato: 15, pauses: 20, slows: 20, swells: none,
+  },
+  bass: {line: [[0, 1, 12]]},
+  chords: {
+    sound: "Cantor, sung",
+    line: [[[0, 8, 2], [2, 7, 1], [3, 8, 2], [5, 6, 1], [6, 5, 2], [8, 6, 1], [9, 5, 3]], [[0, 5, 2], [2, 4, 1], [3, 3, 2], [5, 4, 1], [6, 5, 6]]],
+    pan: -7,
+  },
+  lead: {
+    line: [[[0, 5, 2], [2, 4, 1], [3, 3, 2], [5, 4, 1], [6, 5, 2], [8, 6, 1], [9, 8, 3]], [[0, 8, 2], [2, 7, 1], [3, 6, 2], [5, 5, 1], [6, 4, 2], [8, 3, 1], [9, 5, 3]]],
+    pan: 25,
+  },
+}

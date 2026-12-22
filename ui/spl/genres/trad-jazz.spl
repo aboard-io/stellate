@@ -1,32 +1,29 @@
-# TRAD JAZZ, EARLY JAZZ · 132 BPM, swung 70, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js trad-jazz
-use "genres"
-use "grooves"
-
-genre("TRAD JAZZ", "RAGTIME")
-tradition("EARLY JAZZ")
-tempo(132, 70)
-meter("4/4")
-motion_insert(2, "TAPE", 4, 12)
-key("C", "ION", "ION")
-harmony("JAZZ", "DEG")
-form("SONG", 8)
-verse("I I IV I V V I I")
-chorus("I I IV I V V I I")
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", S: "....x.......x...", H: "x..xx..xxx.xx..x", R: ".......x........"})
-themes(["..324..13...1...", "..2...5...3...3.", "5..6.5..3..13.6."])
-
-drummer("DRUM:DRUM KIT", "STD", -6, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 17, 0)
-chair3("PATCH:Banjo, sampled", "BANJO", "GUITAR", "STAB", 6, 0)
-lead("PATCH:Clarinet, sampled", "CLARINET", "HORN", "AABB", "NONE", 5, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE"])
-
-began(1954, "London", "stellate")
-placed(0.3276, 0.6512, "parents", ["RAGTIME", "MARABI", "NEWORLEANS", "TERRITORY", "BERLINSCHOOL", "HOHLEFELS"])
+# TRAD JAZZ
+let genre = {
+  name: "TRAD JAZZ", from: "NEWORLEANS", year: 1954, place: "London", tempo: 132,
+  harmony: {
+    voicing: "jazz",
+    verse: [[1, 6, 2, 5], [1, 1, {chord: 6, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    chorus: [[3, 6, 2, 5], [1, {chord: 1, as: "7"}, 4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7", then: {chord: 5, as: "7"}}, 1]],
+    bridge: [2, 5, 1, 1],
+  },
+  dials: {
+    trills: 20, slides: none, bends: 15, stops: 20, fours: 5, walking: 15, hurries: none,
+  },
+  drums: {
+    hat: [0, 3, 4, 7, 8, 9, 11, 12, 15],
+    rim: [7],
+    level: -6, reverb: 10,
+  },
+  bass: {reverb: 16},
+  chords: {
+    line: [[2, 2, 1], [6, 5, 1], [10, 3, 1], [14, 3, 1]],
+    level: 6, reverb: 27,
+  },
+  lead: {
+    sound: "Clarinet, sampled", player: "CLARINET",
+    line: [[0, 5, 1], [3, 6, 1], [5, 5, 1], [8, 3, 1], [11, 1, 1], [12, 3, 1], [14, 6, 1]],
+    level: 5, pan: -4,
+  },
+  style: {sound: "jazz"},
+}

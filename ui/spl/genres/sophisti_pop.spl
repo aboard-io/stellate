@@ -1,32 +1,38 @@
-# SOPHISTI-POP, ART POP · 104 BPM, swung 38, 4/4, in E DOR.
-# Run from an empty machine: node tools/genres.js sophisti_pop
-use "genres"
-use "grooves"
-
-genre("SOPHISTI-POP", "ROCK")
-tradition("ART POP")
-tempo(104, 38)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("E", "DOR", "DOR")
-harmony("PLAIN", "SEMI")
-form("SONG", 8)
-verse("I IV V I I IV V II")
-chorus("I IV V I I IV V II")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.....x.", S: "....x.......x...", H: "x.xxx.xxx.x.x.xx", R: "...........x...."})
-themes(["11...4658..8116.", "1.5.4.3.........", "1....12.2433344."])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 19, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -11, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -5, 0)
-colour(0, "HARD", 45, 60, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 55, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 75, 100, 40, 0, 25, "TREM", 30, "8", -12)
-colour(3, "FUZZ", 80, 100, 0, 35, 30, "VIB", 1, "FREE", 12)
-rules(0, 0, 6, ["HUMAN", "LOCK"])
-
-began(1986, "London", "stellate")
-placed(0.4057, 0.3742, "near ROCK", ["ROCK", "GOTHIC ROC 2", "INDUS ROCK", "ANADOLUROCK", "KHMERROCK", "POWER POP"])
+# SOPHISTI-POP
+let genre = {
+  name: "SOPHISTI-POP", from: "ART POP", year: 1986, place: "London", tempo: 104,
+  feel: {swing: 60, on: 8},
+  key: "E", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    verse: [[1, 4, 5, 1, 1, 4, 5, 2], [{chord: 1, as: "m9"}, {chord: 4, as: "9"}, {chord: 1, as: "m9"}, {chord: 4, as: "9"}, {chord: 2, as: "m9"}, {chord: 5, as: "7"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}]],
+    chorus: [[1, 4, 5, 1, 1, 4, 5, 2], [1, 1, 4, 4, 7, 7, 3, 3]], bridge: [4, 4, 5, 5],
+  },
+  dials: {
+    leaps: none, varies: none, room: 10, layers: none, dropouts: none, rich: 50, clusters: none,
+    pocket: 55, swells: 15, touch: 55,
+  },
+  drums: {
+    kick: [0, 6, 8, 14],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 12, 14, 15],
+    tom: [],
+    rim: [11],
+    with_bass: true, kit: "Twelve-bit kit, sampled", reverb: 12, effect: {type: "hard", amount: 45, mix: 60},
+  },
+  bass: {
+    line: [[0, 1, 1], [1, 1, 1], [5, 4, 1], [6, 6, 1], [7, 5, 1], [8, 8, 1], [11, 8, 1], [12, 1, 1], [13, 1, 1], [14, 6, 1]],
+    walks: true, level: 19, reverb: 2, effect: {type: "fuzz", amount: 55, mix: 60},
+  },
+  chords: {
+    sound: "Rock organ, sampled",
+    line: [[0, 1, 1], [2, 5, 1], [4, 4, 1], [6, 3, 1]],
+    level: -11, pan: 1, chorus: 40, reverb: 21, effect: {type: "warm", amount: 75, mix: 100},
+    moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    line: [[0, 1, 1], [5, 1, 1], [6, 2, 1], [8, 2, 1], [9, 4, 1], [10, 3, 1], [11, 3, 1], [12, 3, 1], [13, 4, 1], [14, 4, 1]],
+    sings: "SOFT ROCK", level: -5, pan: 1, echo: 28, reverb: 26,
+    effect: {type: "fuzz", amount: 80, mix: 100}, moves: {shape: "vibrato", depth: 1},
+    grows: none,
+  },
+  style: {mix: "SOFT ROCK", glue: 6},
+}

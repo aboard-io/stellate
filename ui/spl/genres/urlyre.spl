@@ -1,31 +1,27 @@
-# URLYRE, ANCIENT · 76 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js urlyre
-use "genres"
-use "grooves"
-
-genre("URLYRE", "RAGTIME")
-tradition("ANCIENT")
-tempo(76, 0)
-meter("4/4")
-key("C", "ION", "ION")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_ragtime())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:Swelling string drone", "DRONE STRING", 0, -14, 0)
-chair3("PATCH:Harp, sampled", "HARP", "GUITAR", "LINE", 29, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -14, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(-2500, "Ur", "stellate")
-placed(0.4252, 0.5396, "parents", ["RAGTIME", "MUSIC HALL", "BERLINSCHOOL", "MARABI", "TRAD JAZZ", "NEWORLEANS"])
+# URLYRE: a big lyre plucked low, the same few notes round and round, and a voice reciting over it. The tuning
+# and the tunes are a guess.
+let genre = {
+  name: "URLYRE", group: "ANCIENT", year: -2500, place: "Ur", tempo: [66, 84],
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], lean: true,
+  },
+  form: {plan: "arc", even: true},
+  dials: {graces: 10, tremolo: 10, drone: 20, broken: 25, rubato: 20, pauses: 20},
+  drums: {plays: false, kit: "World kit, sampled", reverb: 18},
+  bass: {
+    sound: "Lute, synth", player: "DRONE STRING",
+    line: [[0, 1, 2], [2, 5, 2], [4, 8, 2], [6, 5, 2], [8, 1, 2], [10, 5, 2], [12, 6, 2], [14, 5, 2]],
+    level: -14, reverb: 22,
+  },
+  chords: {
+    sound: "Harp, sampled", player: "HARP",
+    line: [[0, 1, 4], [8, 1, 4]],
+    plays: "line", level: 29, pan: -1, reverb: 37,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[[0, 5, 1], [1, 5, 1], [2, 5, 2], [4, 5, 1], [5, 6, 1], [6, 5, 2], [8, 3, 6]], [[2, 3, 2], [4, 3, 1], [5, 4, 1], [6, 5, 4], [10, 3, 2], [12, 1, 4]]],
+    sings: "ANCIENT", level: -14, pan: 22, reverb: 37,
+  },
+  style: {sound: "early", mix: "ANCIENT", glue: 2},
+}

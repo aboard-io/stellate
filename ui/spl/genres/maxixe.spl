@@ -1,32 +1,32 @@
-# MAXIXE, BRAZILIAN · 100 BPM, swung 30, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js maxixe
-use "genres"
-use "grooves"
-
-genre("MAXIXE", "COUNTRY")
-tradition("BRAZILIAN")
-tempo(100, 30)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I V I V II V I I")
-chorus("I V I V II V I I")
-bridge(cycle("UP45"))
-
-drums({K: spread(6, 16, 0), H: eighths(), R: "..x.x..x..x.x..x"})
-themes([".......15.461.54", "..1...3...1...1.", "1...2.3...3-3.32"])
-
-drummer("DRUM:DRUM KIT", "STD", -3, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 12, 0)
-chair3("PATCH:Ringing nylon guitar", "NYLON GUITAR", "GUITAR", "STAB", -34, 1)
-lead("FM6:FLUTE", "FLUTE", "HORN", "VARY", "NONE", -30, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1895, "Rio de Janeiro", "stellate")
-placed(0.2571, 0.6974, "parents", ["COUNTRY", "BOLERO", "MAMBO", "HABANERA", "DESCARGA", "TROT"])
+# MAXIXE
+let genre = {
+  name: "MAXIXE", from: "LUNDU", year: 1895, place: "Rio de Janeiro", tempo: 100,
+  feel: {swing: 58},
+  harmony: {
+    verse: [[1, 5, 1, 5, 2, 5, 1, 1], [1, 1, {chord: 6, as: "7"}, 2, 5, 5, 1, 1]],
+    chorus: [[1, 5, 1, 5, 2, 5, 1, 1], [1, {chord: 1, as: "7"}, 4, 4, 1, 5, 1, 1]],
+  },
+  dials: {
+    trills: 15, graces: 15, turns: 10, answers: none, broken: 15, strum: none, pushes: 20,
+    claps: none, cross: none,
+  },
+  drums: {
+    kick: [0, 3, 6, 8, 11, 14],
+    rim: [2, 4, 7, 10, 12, 15],
+    level: -3,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2], [16, 1, 2], [20, 5, 2], [24, 3, 2], [28, 2, 2]],
+    level: 12,
+  },
+  chords: {
+    line: [[2, 1, 1], [6, 3, 1], [10, 1, 1], [14, 1, 1]],
+    amp: none, level: -34, pan: -4, reverb: 13,
+  },
+  lead: {
+    sound: "Flute, sampled", player: "FLUTE",
+    line: [[0, 1, 1], [4, 2, 1], [6, 3, 1], [10, 3, 2], [12, 3, 1], [14, 3, 1], [15, 2, 1]],
+    level: -30, pan: 9, reverb: 31,
+  },
+}

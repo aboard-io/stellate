@@ -1,32 +1,35 @@
-# ACID ROCK, PSYCHEDELIA · 104 BPM, swung 30, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js acid-rock
-use "genres"
-use "grooves"
-
-genre("ACID ROCK", "BLUES")
-tradition("PSYCHEDELIA")
-tempo(104, 30)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("G", "MIX", "BLUES")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("I I IV V I I IV V")
-chorus("I I IV V I I IV V")
-bridge(cycle("TWELVE"))
-
-drums(drums_pop__punk())
-themes(["1.15.1..8.88.8.8", "......1...5...4.", "5..4....5..4-55."])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 32, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 17, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "DRIVE", -8, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1967, "London", "stellate")
-placed(0.4154, 0.2913, "parents", ["BLUES", "BOOGIE ROCK", "PSYCH ROCK", "ZYDECO", "BLUES ROCK", "JAM BAND"])
+# ACID ROCK
+let genre = {
+  name: "ACID ROCK", from: "PSYCH ROCK", year: 1967, place: "London", tempo: 104,
+  feel: {swing: 58},
+  scale: "mixolydian", tune_scale: "blues",
+  harmony: {
+    voicing: "triads", follow: "semitone",
+    verse: [[1, 1, 4, 5, 1, 1, 4, 5], [1, 1, 7, 7, 4, 4, 1, 1]],
+    chorus: [[1, 1, 4, 5, 1, 1, 4, 5], [1, 4, 1, 7, 1, 4, 1, 7]],
+    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  dials: {
+    trills: 10, slides: none, bends: 30, varies: 25, contrast: none, echo: 30, dirt: 30,
+    wear: none,
+  },
+  drums: {
+    kick: [0, 6, 8, 14],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    then: [{kick: [0, 3, 8, 10, 14]}],
+    level: 2, reverb: 15,
+  },
+  bass: {
+    line: [[0, 1, 1], [3, 1, 1], [5, 5, 1], [8, 8, 1], [11, 7, 1], [13, 5, 1], [16, 1, 1], [19, 1, 1], [21, 5, 1], [24, 4, 1], [27, 3, 1], [29, 1, 1]],
+    level: 32, reverb: 2,
+  },
+  chords: {
+    line: [[6, 1, 1], [10, 5, 1], [14, 4, 1]],
+    level: 17, pan: -11, reverb: 30,
+  },
+  lead: {
+    line: [[0, 5, 1], [3, 4, 1], [8, 5, 1], [11, 4, 2], [13, 5, 1], [14, 5, 1]],
+    level: -8, pan: 19, reverb: 39,
+  },
+  style: {sound: "hard-rock"},
+}

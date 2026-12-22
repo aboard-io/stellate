@@ -1,32 +1,41 @@
-# PUNJABI POP, SOUTH ASIAN · 100 BPM, straight, 4/4, in D MIX.
-# Run from an empty machine: node tools/genres.js punjabi-pop
-use "genres"
-use "grooves"
-
-genre("PUNJABI POP", "REGGAETON")
-tradition("SOUTH ASIAN")
-tempo(100, 0)
-meter("4/4")
-motion_insert(3, "BBD", 8, 24)
-key("D", "MIX", "MIX")
-harmony("PLAIN", "NONE")
-form("DANCE", 8)
-verse(cycle("ONE"))
-chorus(cycle("MIXOVAMP"))
-bridge(named("BRIDGE", "IV I VII IV"))
-
-drums({K: "x...x.x.x...x.x.", S: backbeat(), H: eighths(), R: "..xx..xx..xx..xx"})
-themes(themes_reggaeton())
-
-drummer("DRUM:DRUM KIT", "STD", 3, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -1, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -15, 1)
-colour(0, "SOFT", 45, 80, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 50, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 50, 80, 0, 25, 25, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 20, 20, 35, "VIB", 1, "FREE", 8)
-rules(0, 0, 5, ["LOCK", "SQUARE"])
-
-began(2022, "Chandigarh", "stellate")
-placed(0.4827, 0.7315, "parents", ["REGGAETON", "SOUNDSYSTEM", "BHANGRA", "QAWWALI", "FILMI", "FORRO"])
+# PUNJABI POP
+let genre = {
+  name: "PUNJABI POP", from: "BHANGRA", year: 2022, place: "Chandigarh", tempo: 100,
+  feel: {swing: 51, loose: false},
+  key: "D", scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 7, 1]], chorus: [[1, 7, 4, 1], [4, 1, 7, 1]],
+    bridge: [4, 1, 7, 4],
+  },
+  dials: {
+    trills: none, slides: 20, answers: 20, dropouts: 15, octaves: 10, busy: none, claps: 15,
+    lilt: 20, accents: none,
+  },
+  drums: {
+    kick: [0, 4, 6, 8, 12, 14],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    tom: [],
+    rim: [2, 3, 6, 7, 10, 11, 14, 15],
+    then: [{tom: [11, 13, 15]}],
+    with_bass: true, kit: "Twelve-bit kit, sampled", level: 3, reverb: 11,
+    effect: {type: "warm", amount: 45, mix: 80},
+  },
+  bass: {
+    sound: "Finger bass, sampled",
+    line: [[0, 1, 2], [4, 1, 2], [8, 7, 2], [12, 5, 2], [16, 1, 2], [20, 1, 2], [24, 4, 2], [28, 2, 2]],
+    level: 18, effect: {type: "warm", amount: 50, mix: 80},
+  },
+  chords: {
+    sound: "Combo organ, synth", player: "PAD",
+    line: [[2, 3, 1], [5, 3, 1], [10, 3, 1], [13, 3, 1]],
+    plays: "chords", level: -1, pan: -12, echo: 20, reverb: 26,
+    effect: {type: "chorus", amount: 50, mix: 80}, moves: none, grows: none,
+  },
+  lead: {
+    line: [[0, 5, 2], [2, 5, 2], [4, 4, 2], [6, 3, 4], [10, 1, 2], [12, 3, 4]],
+    phrases: "hold", in_thirds: false, level: -15, dark: 1, pan: 10, chorus: 20, echo: 23,
+    reverb: 30, moves: {shape: "vibrato", depth: 1}, grows: {type: "BBD", low: 8, high: 24},
+  },
+  style: {sound: "dance-pop", glue: 5},
+}

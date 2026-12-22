@@ -1,32 +1,37 @@
-# EXOTICA, JAZZ · 104 BPM, straight, 4/4, in F DOR.
-# Run from an empty machine: node tools/genres.js exotica
-use "genres"
-use "grooves"
-
-genre("EXOTICA", "")
-tradition("JAZZ")
-tempo(104, 0)
-meter("4/4")
-motion_insert(2, "CLOUD", 10, 28)
-key("F", "DOR", "DOR")
-harmony("SEVENS", "DEG")
-form("ARC", 8)
-verse(cycle("TWOFIVE"))
-chorus(cycle("JAZZ"))
-bridge(cycle("UP45"))
-
-drums({R: "x..x...x..x.x...", T: "x.....x.......x."})
-themes(["1---5---1---5---", "3-..5-..3-..6-..", "5-6-5-3-2---1---"])
-
-drummer("DRUM:PERC KIT", "PERC", -5, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 15, 0)
-chair3("FM6:VIBES", "VIBES", "KEYS", "STAB", -37, 0)
-lead("FM6:FLUTE", "FLUTE", "HORN", "LONG", "NONE", -27, 0)
-colour(0, "OFF", 0, 0, 0, 20, 40, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 25, 50, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 0, 30, 55, "VIB", 2, "FREE", 12)
-rules(0, 1, 2, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1957, "Honolulu", "stellate")
-placed(0.3569, 0.5041, "map", ["NORDIC JAZZ", "MODAL JAZZ", "GYPSY JAZZ", "J JAZZ", "JAZZ", "JAZZ WALTZ"])
+# EXOTICA
+let genre = {
+  name: "EXOTICA", group: "JAZZ", year: 1957, place: "Honolulu", tempo: 104,
+  feel: {swing: 64, on: 8, loose: true},
+  key: "F", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    voicing: "sevenths", verse: [[2, 5, 1, 1], [1, 4, 1, 4]],
+    chorus: [[1, 6, 2, 5, 3, 6, 2, 5], [{chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 1, as: "maj7"}, {chord: 4, as: "maj7"}]],
+    bridge: [4, 4, 5, 5], settle: true, lean: true, split: true,
+  },
+  form: {plan: "arc"},
+  dials: {trills: 25, drone: 10, broken: 30, cross: 15, swells: 20, space: 65},
+  drums: {
+    tom: [0, 6, 14],
+    rim: [0, 3, 7, 10, 12],
+    kit: "Jazz kit, sampled", level: -5, echo: 20, reverb: 40,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
+    level: 15, reverb: 30,
+  },
+  chords: {
+    sound: "Vibraphone, FM", player: "VIBES",
+    line: [[0, 3, 2], [4, 5, 2], [8, 3, 2], [12, 6, 2]],
+    level: -37, pan: -12, echo: 25, reverb: 50,
+    moves: {shape: "tremolo", depth: 20, every: "1/8"},
+    grows: {type: "CLOUD", low: 10, high: 28},
+  },
+  lead: {
+    sound: "Flute, sampled", player: "FLUTE",
+    line: [[0, 5, 2], [2, 6, 2], [4, 5, 2], [6, 3, 2], [8, 2, 4], [12, 1, 4]],
+    phrases: "long", sings: "CROONER", level: -27, pan: 12, echo: 30, reverb: 55,
+    moves: {shape: "vibrato", depth: 2},
+  },
+  style: {sound: "jazz", mix: "EXOTICA", glue: 2},
+}

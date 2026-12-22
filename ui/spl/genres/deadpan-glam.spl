@@ -1,32 +1,32 @@
-# DEADPAN GLAM, HARD-ROCK · 98 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js deadpan-glam
-use "genres"
-use "grooves"
-
-genre("DEADPAN GLAM", "BLUES")
-tradition("HARD-ROCK")
-tempo(98, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("G", "ION", "ION")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("I IV I IV I IV V IV")
-chorus("I IV I IV I IV V IV")
-bridge(cycle("TWELVE"))
-
-drums({K: "x.......x.......", S: "....x.......x...", H: "x.x.xxx.x.x.x.x.", O: "..x............."})
-themes([".1..11..4-.5.44.", "......1...1...3.", "454.5..4.53.3--4"])
-
-drummer("DRUM:DRUM KIT", "STD", 4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 32, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 27, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "CLEAN", -8, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1972, "London", "stellate")
-placed(0.4114, 0.4873, "parents", ["BLUES", "PROTO-PUNK", "GARAGE ROCK", "ENGLISHPSYCH", "ROOTS ROCK", "SLOWCORE"])
+# DEADPAN GLAM
+let genre = {
+  name: "DEADPAN GLAM", from: "GLAM ROCK", year: 1972, tempo: 98,
+  feel: {swing: 50, on: 8},
+  harmony: {
+    verse: [[1, 4, 1, 4, 1, 4, 5, 4], [1, 1, 4, 4, 1, 1, 5, 5]],
+    chorus: [[1, 4, 1, 4, 1, 4, 5, 4], [6, 6, 4, 4, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
+  },
+  dials: {
+    room: 15, answers: none, fills: none, claps: 20, stomp: 25, pocket: 56, dirt: 18,
+  },
+  drums: {
+    clap: [],
+    hat: [0, 2, 4, 5, 6, 8, 10, 12, 14],
+    open_hat: [2],
+    then: none,
+    level: 4, reverb: 21,
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 4, 1], [26, 4, 1], [28, 5, 1], [30, 5, 1]],
+    walks: true, reverb: 4,
+  },
+  chords: {
+    sound: "Clean guitar, sampled", player: "GUITAR",
+    line: [[6, 1, 1], [10, 1, 1], [14, 3, 1]],
+    amp: "clean", level: 27, dark: 1, pan: 2, reverb: 31, grows: none,
+  },
+  lead: {
+    line: [[0, 4, 1], [1, 5, 1], [2, 4, 1], [4, 5, 1], [7, 4, 1], [9, 5, 1], [10, 3, 1], [12, 3, 3], [15, 4, 1]],
+    level: -8, pan: 21, reverb: 35, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+}

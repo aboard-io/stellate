@@ -54,7 +54,7 @@ let tree = [
     {name: "Synth", icon: "synth", glyph: "T_OSC", phrase: "chord", home: 60,
       groups: ["Lead", "Pad", "Pluck and stab", "Chip"]},
     {name: "Texture", icon: "texture", glyph: "T_SPECTRA", phrase: "held", home: 48,
-      groups: ["Drone", "Atmosphere", "Nature", "Hits and sweeps"]},
+      groups: ["Drone", "Atmosphere", "Nature", "Machines", "Hits and sweeps"]},
     {name: "Drums", icon: "drums", glyph: "mDRUMS", phrase: "strike", home: 48, groups: ["Tuned drum", "Kit"]},
   ]},
   {shelf: "Kits", kinds: ["kits"], families: [
@@ -83,7 +83,7 @@ let tree = [
   ]},
   {shelf: "Parts", kinds: ["ops", "recipes", "waves", "recordings", "racks", "effects", "wear"], families: [
     {name: "Operators", icon: "operator", glyph: "oOSC", phrase: "chord", home: 60,
-      groups: ["Additive", "Physical", "Spectral", "Vector", "Splice", "Shaper", "Formant", "Chaos", "Piano", "Winds", "Brass", "Built", "Guitar", "Struck"]},
+      groups: ["Additive", "Physical", "Spectral", "Vector", "Splice", "Shaper", "Formant", "Chaos", "Piano", "Winds", "Brass", "Built", "Guitar", "Struck", "Wild"]},
     {name: "Neural parts", icon: "neural", glyph: "studioGrains", phrase: "chord", home: 60, 
       groups: ["Modelled", "Drum", "Keys", "Bass", "Lead", "Pad", "Guitar", "Strings", "Brass and woodwind", "Bells", "Voice", "Odd", "Two in one"]},
     {name: "Waves", icon: "wave", glyph: "T_TABLE", phrase: "chord", home: 60, groups: ["Table", "Cube"]},

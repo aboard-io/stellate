@@ -1,39 +1,18 @@
 {
- "about": "The 516 Stellate genres (aboard-io/stellate-lilguys stellate/genres.json and cycles.json), each resolved over its template. See docs/STELLATE88.md section 8 and ui/stellate.js.",
+ "about": "The Stellate genres, a script each. Each says what it is from and what differs: see docs/GENRES.md and ui/genre-spl.js.",
  "fields": {
-  "tradition": "musical grouping for browsing and teaching. family and parent identify the source template",
+  "tradition": "where a genre is listed",
+  "family": "the kind of mix it takes (style.mix)",
+  "parent": "the genre it is from",
+  "x": "its place on the map of genres, by likeness",
+  "choose": "what a song may use in place of the genre's first choice, and how often",
+  "then": "the drum bars after the first, up to three, each the drums that differ",
+  "changes": "the progressions again where a chord has a quality or shares its bar: d degree, q quality, d2 and q2 the second half",
+  "chance": "how often a drum hit plays, by lane and step",
   "meter": "44 34 24 54 38 58 68 78 98 use sixteenth steps. 128 uses twelve triplet steps",
   "tuning": "tuning preset from the machine's Chords library",
   "motion": "per-member insert mix range in percent, following cutoff or level",
-  "score": "optional historical dice table from ui/scores",
-  "practice": "DRONE holds the tonic, RESPONSE trades bars, INTERLOCK splits eighths, FLEXIBLE offsets attacks",
-  "mode": "the chords' mode: ION DOR PHR LYD MIX AEO HAR HIJAZ SHUR HOMAYUN CHAHARGAH PMAJ PELOG (subj: the scale the themes walk, also PENT PMAJ BLUES)",
-  "follow": "DEG: themes move with the chord by scale degrees; SEMI: by semitones; NONE: modal, they stay",
-  "chord": "PLAIN triads, SEVENS, NINE, DOM7 (every chord a dominant seventh), JAZZ (sevenths, V a dominant)",
-  "plan": "the form: SONG DANCE HEAD BLUES DUB ARC AABA STROPHIC RAP PUNK RONDO EDM",
-  "secbars": "bars in a full section",
-  "hold": "1: a cycle that changes every bar holds each chord two bars",
-  "keys": "STAB: the third chair plays its theme as chords; LINE: as a line",
-  "walk": "1: the bass walks in solos",
-  "sent": "the lead's sentence: VARY LONG HOLD AABB",
-  "kit": "the drum kit's character",
-  "cycles": "chord roots a bar, degrees of the mode from 0: verse, chorus, bridge",
-  "sounds": "ENGINE:PRESET for drums, bass, third chair, lead. PATCH:name selects a pitched preset directly",
-  "who": "who sits in chairs 1..3",
-  "drums": "lanes: K kick S snare C clap H hat O open hat T tom R rim B bell; x a hit, X accented",
-  "themes": "bass, third chair, lead: a step a character, . rest, - hold, 1..9 degrees, a..i degrees -1..-9",
-  "trim": "each member's balance, half dB",
-  "tone": "each member's low-pass, 0 none .. 3 darker",
-  "x": "the star map, 0..1 (Stellate's genre space: its first two axes)",
-  "y": "the star map, 0..1",
-  "placed": "map: on Stellate's star map; parents: at its web genre's parents' weighted centre; near X: by its template",
-  "order": "Stellate's kin order: each template followed by the genres made from it",
-  "parent": "the template it was made from",
-  "kin": "a template: the genres made from it; a variant: its template and its nearest siblings on the map",
-  "year": "when it began: a signed integer, negative for BC (-2500 is 2500 BC)",
-  "place": "where it began (Stellate's anchor)",
-  "yearSource": "stellate: Stellate's own anchor; common: a year not in dispute; parent: its template's",
-  "colour": "per member: [insert, insert amount, insert mix, chorus, delay, reverb, lfo, lfo amount, lfo sync, pan]"
+  "score": "optional historical dice table from ui/scores"
  },
  "genres": [
   "house",
@@ -62,7 +41,7 @@
   "girl-group",
   "boogie",
   "funk",
-  "psych-soul-2",
+  "heavy-soul",
   "conscious",
   "alt-hip_hop",
   "jazz-rap",
@@ -88,7 +67,7 @@
   "sophisti_pop",
   "coastrock",
   "indus-rock",
-  "gothic-roc-2",
+  "occult-rock",
   "jangle-pop",
   "dangdut",
   "khmerrock",
@@ -243,7 +222,7 @@
   "drum_bass",
   "gospel",
   "psych-soul",
-  "new-jack-2",
+  "slow-jam",
   "hip_hop-soul",
   "detroit-soul",
   "r_b",
@@ -254,7 +233,7 @@
   "piano",
   "phillysoul",
   "quiet-storm",
-  "r_b-2",
+  "club-r_b",
   "retro_soul",
   "trap",
   "mahraganat",
@@ -391,7 +370,7 @@
   "bluegrass",
   "gypsy-jazz",
   "exotica",
-  "spy",
+  "spy-theme",
   "orchestral",
   "mariachi",
   "nationalism",
@@ -452,7 +431,7 @@
   "flamenco",
   "k_pop",
   "grunge",
-  "music_hall",
+  "musichallpop",
   "post_grunge",
   "prog-rock",
   "studio-prog",
@@ -533,7 +512,7 @@
   "sizhu",
   "beirut-tarab",
   "nordic-jazz",
-  "lautari-2",
+  "hora",
   "tarab",
   "peking-opera",
   "muwashshah",
@@ -552,5 +531,771 @@
   "skolion",
   "pygmy",
   "jubilee-qt"
- ]
+ ],
+ "groups": {
+  "AFGHAN POP": [
+   "afghan-pop"
+  ],
+  "AFRO-CUBAN": [
+   "son-cubano",
+   "bolero",
+   "mambo",
+   "habanera",
+   "danzon",
+   "descarga",
+   "cuban-rumba",
+   "contradanza"
+  ],
+  "AMBIENT": [
+   "ambient",
+   "drone",
+   "dungeonsynth"
+  ],
+  "ANCIENT": [
+   "oxyrhynchus",
+   "hohlefels",
+   "jiahu",
+   "urlyre",
+   "hurrian-cult",
+   "delphic",
+   "carmen",
+   "skolion"
+  ],
+  "ANDEAN": [
+   "nuevacancion",
+   "huayno"
+  ],
+  "ANGOLAN DANCE": [
+   "kizomba"
+  ],
+  "ARAB MAQAM": [
+   "taqsim",
+   "abbasid",
+   "zajal",
+   "qiyan-court",
+   "firqa",
+   "beirut-tarab",
+   "tarab",
+   "muwashshah"
+  ],
+  "ARAB POP": [
+   "al-jeel",
+   "mahraganat",
+   "shaabi"
+  ],
+  "ART POP": [
+   "sophisti_pop",
+   "art-pop",
+   "chamber-pop",
+   "baroque-pop"
+  ],
+  "ART SONG": [
+   "lied"
+  ],
+  "BALKAN": [
+   "balkan-brass",
+   "bulgarian",
+   "doina",
+   "hora",
+   "lautari"
+  ],
+  "BALLET": [
+   "ballet"
+  ],
+  "BAND MUSIC": [
+   "march"
+  ],
+  "BAROQUE": [
+   "chorale",
+   "fugue",
+   "sacred-conc",
+   "opera-seria",
+   "continuo",
+   "concerto",
+   "seconda-prat"
+  ],
+  "BEAT MUSIC": [
+   "instr-hip",
+   "lo_fi",
+   "whisper-rap"
+  ],
+  "BLUES": [
+   "blues",
+   "hambone",
+   "slow-blues",
+   "jump-blues",
+   "field-holler",
+   "delta-blues"
+  ],
+  "BRAZILIAN": [
+   "bossa",
+   "choro",
+   "lundu",
+   "maxixe",
+   "samba",
+   "tropicalia",
+   "modinha",
+   "funk-carioca",
+   "forro"
+  ],
+  "BREAKS": [
+   "amenbreak",
+   "drum_bass",
+   "breakbeat",
+   "big-beat"
+  ],
+  "CARNATIC": [
+   "kriti",
+   "varnam",
+   "carnatic"
+  ],
+  "CELTIC DANCE": [
+   "jig"
+  ],
+  "CENTRAL AFRICAN": [
+   "congorumba",
+   "soukous",
+   "makossa",
+   "pygmy"
+  ],
+  "CHANT": [
+   "gregorian",
+   "sticheron",
+   "sequence",
+   "antiphon"
+  ],
+  "CHICAGO CLUB": [
+   "footwork"
+  ],
+  "CHILL": [
+   "vaporwave"
+  ],
+  "CHINESE": [
+   "yayue",
+   "guqin",
+   "pipa",
+   "sizhu"
+  ],
+  "CHINESE OPERA": [
+   "kunqu",
+   "hui-opera",
+   "qinqiang",
+   "peking-opera"
+  ],
+  "CHIP": [
+   "chip"
+  ],
+  "CLASSICAL": [
+   "classical",
+   "string-qt",
+   "concert",
+   "variations"
+  ],
+  "CLUB POP": [
+   "dance_pop",
+   "electropop",
+   "eurodance",
+   "hyperpop"
+  ],
+  "COLOMBIAN": [
+   "cumbia",
+   "vallenato"
+  ],
+  "COUNTRY": [
+   "outlaw-ctry",
+   "country",
+   "alt-country",
+   "nashville",
+   "mtn-ctry",
+   "neotrad-ctry",
+   "country-pop",
+   "west-swing",
+   "honky_tonk"
+  ],
+  "DANCE ROCK": [
+   "alt-dance"
+  ],
+  "DANCE-POP": [
+   "latin-pop"
+  ],
+  "DISCO": [
+   "disco",
+   "italo-disco",
+   "boogie",
+   "eurodisco",
+   "hi_nrg",
+   "manila-sound"
+  ],
+  "DOWNTEMPO": [
+   "downtempo",
+   "balearic",
+   "trip-hop",
+   "noir_hop",
+   "chill_out",
+   "torch-breaks",
+   "bristolsound"
+  ],
+  "EARLY JAZZ": [
+   "swing",
+   "hot-swing",
+   "sweet-band",
+   "neworleans",
+   "territory",
+   "trad-jazz"
+  ],
+  "EAST ASIAN POP": [
+   "trot",
+   "shidaiqu",
+   "city-pop",
+   "cantopop",
+   "mandopop",
+   "j_pop",
+   "enka",
+   "k_pop"
+  ],
+  "ELECTRO": [
+   "electro",
+   "miami-bass"
+  ],
+  "ELECTRONIC": [
+   "dusseldorf",
+   "robot-pop",
+   "analogue",
+   "berlinschool",
+   "idm"
+  ],
+  "ETHIOPIAN CHANT": [
+   "zema"
+  ],
+  "ETHIOPIAN JAZZ": [
+   "ethio_jazz"
+  ],
+  "EXTREME-METAL": [
+   "death-metal",
+   "thrash-metal",
+   "speed-metal",
+   "metalcore",
+   "nu-metal",
+   "black-metal",
+   "sludge-metal",
+   "doom-metal"
+  ],
+  "FIDDLE MUSIC": [
+   "nordic-folk",
+   "hardingfele",
+   "scotsfiddle"
+  ],
+  "FILM SCORE": [
+   "nordic-score",
+   "dramascore",
+   "crime-jazz",
+   "golden-age",
+   "suspense",
+   "spaghetti",
+   "spy-score",
+   "spaceopera",
+   "epichybrid",
+   "trailer",
+   "fantasyscore",
+   "west-film",
+   "spy-theme",
+   "horrorscore",
+   "photoplay"
+  ],
+  "FOLK": [
+   "songwriter",
+   "skiffle",
+   "folkduo",
+   "world-folk",
+   "soft-folk",
+   "pizzica",
+   "sea-shanty",
+   "nursery"
+  ],
+  "FOLK ROCK": [
+   "prog-folk",
+   "folk-rock",
+   "country-rock",
+   "indie-folk"
+  ],
+  "FRENCH ELECTRONIC": [
+   "versailles"
+  ],
+  "FUNK": [
+   "funk",
+   "retrofunkpop",
+   "psych-funk",
+   "deep-funk",
+   "go_go",
+   "funk-rock",
+   "arena-funk",
+   "avant_funk"
+  ],
+  "GEORGIAN VOCAL": [
+   "georgian"
+  ],
+  "GLOBAL POP": [
+   "worldbeat"
+  ],
+  "GOSPEL": [
+   "worship",
+   "gospel-pop",
+   "ccm",
+   "gospel"
+  ],
+  "GOTH": [
+   "occult-rock",
+   "deathrock",
+   "gothic-rock",
+   "batcave-goth",
+   "leeds-goth"
+  ],
+  "GREEK": [
+   "rebetiko"
+  ],
+  "GRUNGE": [
+   "grunge",
+   "post_grunge"
+  ],
+  "HARD-ROCK": [
+   "sthn-rock",
+   "blues-rock",
+   "boogie-rock",
+   "glam-rock",
+   "garage-rock",
+   "deadpan-glam",
+   "rap-rock"
+  ],
+  "HARDCORE PUNK": [
+   "screamo",
+   "hardcore",
+   "skate-punk"
+  ],
+  "HINDUSTANI": [
+   "tappa",
+   "thumri",
+   "dhrupad",
+   "bada-khyal",
+   "khyal",
+   "raga"
+  ],
+  "HIP-HOP": [
+   "conscious",
+   "alt-hip_hop",
+   "jazz-rap",
+   "blockparty",
+   "boom-bap",
+   "drill",
+   "g_funk"
+  ],
+  "HOUSE": [
+   "house",
+   "melodic",
+   "tromso",
+   "acid-house",
+   "deep-house"
+  ],
+  "IBERIAN": [
+   "catalan",
+   "flamenco",
+   "fado"
+  ],
+  "INDIE ROCK": [
+   "jangle-pop",
+   "slowcore",
+   "britpop",
+   "post_britpop",
+   "college-rock"
+  ],
+  "INDONESIAN": [
+   "dangdut",
+   "kroncong",
+   "gamelan"
+  ],
+  "INDUSTRIAL": [
+   "electro-body",
+   "indus",
+   "indus-rock",
+   "indus-metal",
+   "indus-dance",
+   "electro_indu"
+  ],
+  "IRISH": [
+   "seannos",
+   "irish-trad"
+  ],
+  "IVORIAN DANCE": [
+   "coupe_decale"
+  ],
+  "JAMAICAN": [
+   "reggae",
+   "mento",
+   "dub",
+   "ska",
+   "rocksteady",
+   "soundsystem",
+   "dancehall"
+  ],
+  "JAPANESE COURT": [
+   "gagaku"
+  ],
+  "JAZZ": [
+   "jazz",
+   "modal-jazz",
+   "latin-jazz",
+   "j-jazz",
+   "jazz-waltz",
+   "gypsy-jazz",
+   "exotica",
+   "nordic-jazz"
+  ],
+  "JAZZ FUSION": [
+   "nu-jazz",
+   "jazz_funk",
+   "acid-jazz",
+   "indo-jazz",
+   "jazz-fusion",
+   "smooth-jazz"
+  ],
+  "JEWISH": [
+   "chazzanut",
+   "klezmer"
+  ],
+  "KENYAN POP": [
+   "benga"
+  ],
+  "KRAUTROCK": [
+   "kraut",
+   "motorik"
+  ],
+  "LATIN DANCE": [
+   "reggaeton",
+   "salsa",
+   "merengue",
+   "bachata"
+  ],
+  "LOUISIANA": [
+   "zydeco",
+   "cajun"
+  ],
+  "MADCHESTER": [
+   "madchester",
+   "baggy"
+  ],
+  "MAGHREB": [
+   "rai",
+   "andalusi",
+   "nuba"
+  ],
+  "MEDIEVAL": [
+   "organum",
+   "troubadour",
+   "winchester",
+   "contenance",
+   "estampie",
+   "ars-nova",
+   "isorhythm"
+  ],
+  "METAL": [
+   "nwobhm",
+   "prog-metal",
+   "power-metal",
+   "heavy-metal",
+   "gothic-metal",
+   "symph-metal",
+   "glam-metal",
+   "metal"
+  ],
+  "MEXICAN": [
+   "corridos",
+   "norteno",
+   "banda",
+   "mariachi"
+  ],
+  "MODERN CLASSICAL": [
+   "neoclassical",
+   "minimal",
+   "serial",
+   "impressionis"
+  ],
+  "OPERA": [
+   "grand-opera",
+   "musikdrama",
+   "verismo",
+   "barcarolle",
+   "bel-canto",
+   "operetta"
+  ],
+  "PERSIAN": [
+   "dastgah",
+   "iranian-pop",
+   "tasnif"
+  ],
+  "PIANO BLUES": [
+   "new-orleans",
+   "boogiewoogie"
+  ],
+  "PIANO MUSIC": [
+   "piano-sonata",
+   "nocturne",
+   "etude",
+   "character",
+   "furniture"
+  ],
+  "POPULAR SONG": [
+   "iskelma",
+   "schlager",
+   "ballad",
+   "crooner",
+   "christmas",
+   "parlour",
+   "tin-pan",
+   "music-hall",
+   "musichallpop",
+   "show-tune",
+   "chanson"
+  ],
+  "POST-PUNK": [
+   "post_punk",
+   "cold-wave",
+   "new-wave"
+  ],
+  "POST-ROCK": [
+   "post_rock",
+   "space-rock"
+  ],
+  "PROG ROCK": [
+   "heavy-prog",
+   "prog-rock",
+   "studio-prog",
+   "bleak-prog",
+   "suite-prog",
+   "newwave-prog",
+   "synth-prog",
+   "modern-prog",
+   "stadium-prog"
+  ],
+  "PSYCHEDELIA": [
+   "acid-rock",
+   "psych-rock",
+   "englishpsych",
+   "psych-pop",
+   "orchpsych",
+   "psych"
+  ],
+  "PUNK": [
+   "punk",
+   "art-punk",
+   "emo",
+   "grebo",
+   "pop_punk",
+   "ska-punk",
+   "proto_punk"
+  ],
+  "R&B": [
+   "synth-soul",
+   "fm-soul",
+   "slow-jam",
+   "hip_hop-soul",
+   "r_b",
+   "alt-r_b",
+   "quiet-storm",
+   "club-r_b",
+   "neo_soul",
+   "new-jack",
+   "newjackband"
+  ],
+  "RAGTIME": [
+   "ragtime"
+  ],
+  "RAVE": [
+   "bigroom",
+   "hardcorerave"
+  ],
+  "RENAISSANCE": [
+   "pavane",
+   "counterpoint",
+   "polychoral",
+   "franco_flemi"
+  ],
+  "RIO DE LA PLATA": [
+   "tango"
+  ],
+  "ROCK": [
+   "rock",
+   "power-pop",
+   "jam-band",
+   "heartland",
+   "roots-rock",
+   "rock-espanol",
+   "art-rock",
+   "power-ballad",
+   "rock-opera"
+  ],
+  "ROCK AND ROLL": [
+   "rock-_-roll",
+   "surf",
+   "beat-group",
+   "merseybeat",
+   "rockabilly"
+  ],
+  "SA CLUB": [
+   "kwaito",
+   "gqom",
+   "amapiano"
+  ],
+  "SACRED VOCAL": [
+   "oratorio",
+   "requiem",
+   "hymn",
+   "sacred-harp",
+   "spirituals",
+   "jubilee-qt"
+  ],
+  "SCREEN MUSIC": [
+   "news-fanfare",
+   "news-theme",
+   "copshowsynth",
+   "chase-theme",
+   "sitcom-theme",
+   "sitcom-sting"
+  ],
+  "SHOEGAZE": [
+   "dream-pop",
+   "shoegaze",
+   "ambient-pop"
+  ],
+  "SINGER-SONGWRITER": [
+   "piano"
+  ],
+  "SOCIAL DANCE": [
+   "waltz",
+   "bal_musette",
+   "polka",
+   "minuet"
+  ],
+  "SOFT ROCK": [
+   "coastrock",
+   "yacht-soul",
+   "soft-rock",
+   "yacht-rock",
+   "aor"
+  ],
+  "SOUL": [
+   "nthn-soul",
+   "heavy-soul",
+   "prog-soul",
+   "blue_eyed",
+   "soul",
+   "psych-soul",
+   "detroit-soul",
+   "phillysoul",
+   "retro_soul",
+   "tambourine"
+  ],
+  "SOUTH AFRICAN": [
+   "cape-jazz",
+   "kwela",
+   "tsaba_tsaba",
+   "marabi",
+   "mbaqanga",
+   "mbube"
+  ],
+  "SOUTH ASIAN": [
+   "filmi",
+   "qawwali",
+   "punjabi-pop",
+   "bhangra"
+  ],
+  "SOUTHEAST ASIAN": [
+   "khmerrock",
+   "luk-thung",
+   "nhac-vang"
+  ],
+  "SOUTHERN RAP": [
+   "crunk",
+   "sthn-hip_hop",
+   "trap",
+   "chopped"
+  ],
+  "STRING BAND": [
+   "appalachian",
+   "bluegrass",
+   "old_time"
+  ],
+  "STUDIO EXPERIMENTS": [
+   "zodiak",
+   "tapemusic",
+   "cologne"
+  ],
+  "SYMPHONIC": [
+   "orchestral",
+   "nationalism",
+   "symphony",
+   "romantic",
+   "symph-poem"
+  ],
+  "SYNTHPOP": [
+   "dance_rock",
+   "synthpop",
+   "synthduo",
+   "fm-pop",
+   "minneapolis",
+   "indietronica",
+   "vienna",
+   "gothsynth",
+   "techno_pop",
+   "new-pop"
+  ],
+  "SYNTHWAVE": [
+   "outrun",
+   "retro-horror",
+   "horror-synth",
+   "synthwave"
+  ],
+  "TECHNO": [
+   "techno"
+  ],
+  "TEEN POP": [
+   "teen-pop",
+   "boy-band"
+  ],
+  "TRANCE": [
+   "trance"
+  ],
+  "TRAP": [
+   "witch-house"
+  ],
+  "TRINIDAD": [
+   "calypso",
+   "soca"
+  ],
+  "TURKISH": [
+   "anadolurock",
+   "ottoman",
+   "arabesque"
+  ],
+  "UK BASS": [
+   "bleep-techno",
+   "grime"
+  ],
+  "UK GARAGE": [
+   "garage",
+   "dubstep",
+   "uk-garage"
+  ],
+  "VOCAL GROUPS": [
+   "girl-group",
+   "doo_wop",
+   "barbershop"
+  ],
+  "WEST AFRICAN": [
+   "palm_wine",
+   "afrobeat",
+   "afrobeats",
+   "mande-guitar",
+   "highlife",
+   "hiplife"
+  ]
+ }
 }

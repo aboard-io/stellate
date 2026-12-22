@@ -2,7 +2,7 @@
 
 <!-- reference -->
 
-The full machine is one window with everything a song needs: eight tracks, their notes and sounds, a mixer, video, and tools to make new parts. A frame of controls surrounds the page you work on, and stays the same on every page.
+The full machine is one window with everything a song needs: up to 16 tracks, their notes and sounds, a mixer, video, and tools to make new parts. A frame of controls surrounds the page you work on, and stays the same on every page.
 
 The frame has five parts. The top row plays the song and sets its tempo and key. The second row has the name of the song and the tabs of the pages. The tracks are on the left, the keyboard is along the bottom, and the status line is under it.
 

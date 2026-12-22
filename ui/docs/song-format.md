@@ -20,7 +20,6 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 8}]
 }
-preset.load for="patch" name="Fat saw bass" t=0
 ```
 
 ### How to read the tables
@@ -77,7 +76,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `meter` | object, or `null` | none | The meter that rules the grid and the staff: see [Meter](#meter). A bar still has 16 sixteenths |
 | `tuning` | object, or `null` | none | The tuning of the whole song: see [Tuning](#tuning) |
 | `master` | number, 0 to 100 | 85 | The main level |
-| `tracks` | list, 1 to 8 objects | required | The tracks: see [Track](#track) |
+| `tracks` | list, 1 to 16 objects | required | The tracks: see [Track](#track) |
 | `tempo` | list, 0 to 256 objects | empty | The points of the tempo curve: see [Tempo point](#tempo-point) |
 | `swell` | number, -50 to 50 | 0 | Leans the time inside every bar, in percent. The bar keeps its length |
 | `scenes` | list, 1 to 64 objects | 1 | The scenes: see [Scene](#scene) |
@@ -457,10 +456,10 @@ A route sends a source to a destination by an amount.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `src` | whole number, 0 to 27: see [Sources](ref/ref-sources.md) | 0 | What moves the destination |
+| `src` | whole number, 0 to 28: see [Sources](ref/ref-sources.md) | 0 | What moves the destination |
 | `dst` | a name: see [Destinations](ref/ref-destinations.md) | `OFF` | What the route moves |
 | `amt` | number, -100 to 100 | 0 | How far, and in which direction |
-| `via` | whole number, 0 to 27 | 0 | A second source that scales the amount. 0 is none |
+| `via` | whole number, 0 to 28 | 0 | A second source that scales the amount. 0 is none |
 
 ### Path
 
@@ -805,7 +804,6 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 4}]
 }
-preset.load for="kit" name="Club kit" t=0
 ```
 
 ## Mangle
@@ -870,7 +868,7 @@ A scene says which pattern each track plays. The arrangement is a list of sectio
 | `scene` | text, up to 16 characters | required | The scene that the section plays, by its `id` |
 | `bars` | whole number, 1 to 256 | required | The length of one pass, in bars |
 | `repeat` | whole number, 1 to 64 | 1 | How many times the section plays |
-| `pc` | list, 0 to 8 of -1 to 15 | empty | The sound that each track changes to at the start. 0 is its own, 1 to 15 the others, -1 no change |
+| `pc` | list, 0 to 16 of -1 to 15 | empty | The sound that each track changes to at the start. 0 is its own, 1 to 15 the others, -1 no change |
 | `transition` | object, or `null` | none | What happens at the end: see [Transition](#transition) |
 
 ### Transition
@@ -922,7 +920,7 @@ An insert is one effect in the path of a track, a pad, a group or a Loss loop. [
 | `mix` | number, 0 to 100 | 100 | How much of the effect you hear, in percent |
 | `mode` | whole number, 0 to 39 | 0 | The mode of the effect, or the type of the filter in a MULTIMODE |
 | `on` | 0 or 1 | 1 | Runs the effect |
-| `key` | whole number, -1 to 7 | -1 | The track that a compressor or a gate listens to. -1 is its own |
+| `key` | whole number, -1 to 15 | -1 | The track that a compressor or a gate listens to. -1 is its own |
 | `keyPad` | whole number, -1 to 7 | -1 | The pad of that track. -1 is the whole track |
 | `keyHp` | number, 0 to 127 | 0 | The high-pass filter on what it listens to. 0 is off |
 | `prog` | whole number, -1 to 63 | -1 | The design of a USER insert, as a place in `micro`. -1 is none |

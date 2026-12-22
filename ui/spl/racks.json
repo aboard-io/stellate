@@ -824,6 +824,7 @@
   }
  ],
  "libs": {
+  "birdsong": "birdsong.spl",
   "broadcast": "broadcast.spl",
   "controls": "controls.spl",
   "course": "course.spl",

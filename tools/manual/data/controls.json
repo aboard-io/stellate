@@ -1311,7 +1311,7 @@
   {
    "title": "The video row",
    "about": "A song may have a video made of scenes with objects in them.",
-   "address": "#/row/video",
+   "address": "#/video",
    "controls": [
     {
      "name": "STAGE",
