@@ -9,7 +9,7 @@
 .lr-dots button::before { content: ""; display: block; height: 6px; background: var(--line); }
 .lr-dots .is-done button::before { background: var(--green); }
 .lr-dots [aria-current]::before { outline: 2px solid var(--ink); outline-offset: 1px; }
-.lr-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.lr-tools { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
 .lr-card { display: grid; gap: 6px; max-width: 70ch; }
 .lr-count { font: 600 12px var(--sans); color: var(--mut); }
 .lr-goal { margin: 0; font: 700 24px/1.2 var(--sans); text-wrap: balance; }

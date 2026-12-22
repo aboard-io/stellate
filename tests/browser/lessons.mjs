@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { chromium, studio } from './site.mjs';
 
-const ALL = ['mix', 'chords', 'form'], names = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
+// every lesson; a surface not drawn yet fails here
+const ALL = ['mix', 'chords', 'form', 'acid-line', 'breaks-resample', 'build-instrument', 'cabinet', 'east-coast', 'horns', 'piano-pedals', 'sing-a-line', 'west-200', 'west-coast', 'dj', 'tape', 'drum-and-bass', 'fux', 'ear', 'genre-ears', 'melody', 'genres', 'cubes'], names = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 const at = studio(), browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 860 } }), thrown = [];
 page.on('pageerror', e => thrown.push(e.stack || String(e)));
@@ -30,6 +31,7 @@ try {
       await page.waitForFunction(() => window.S88LessonRoom.kernel.S88.libraryLoaded, null, { timeout: 60000 });
       await page.evaluate(() => { window.LOUD = 0; clearInterval(window.EAR); window.EAR = setInterval(() => { const k = window.S88LessonRoom.kernel; if (k) window.LOUD = Math.max(window.LOUD, ...k.S88.masterLR); }, 50); }); // (from here on: how loud it has been)
       if (HANDS[name]) { await HANDS[name](); await passed(); }
+      if (name === 'chords') await page.locator('.lv-chord').nth(3).click(); // (a new step starts with its places empty)
       const play = page.locator('.lr-foot button', { hasText: /^Play$/ }); await page.waitForTimeout(600); if (await play.count()) await play.click(); // (most start by themselves)
       const peak = await page.waitForFunction(() => window.LOUD > 0.02 && window.LOUD, null, { timeout: 10000 }).then(v => v.jsonValue(), () => 0);
       assert.ok(peak, 'it makes no sound');
