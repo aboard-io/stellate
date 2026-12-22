@@ -1,6 +1,6 @@
 // A UNIT (docs/MODELLER.md 2, docs/MODELLER-GUIDE.md): one model, with everything about it said in one declaration. The
 // engine, Neural 9's graph (Graph.h), the editor, SPL, the fitter and the tests read the declaration; none of them knows a
-// model by name. A new model is one file that ends in S88_UNIT(...) and its line in S88_UNITS below.
+// model by name. A new model is one file with S88_UNIT(name) in it.
 //
 // A sample of a unit with ports is two steps. begin() runs the unit freely and leaves each port's line,
 //     flow = f0 + Y effort        (Port.h's convention: effort * flow * dt is the energy that crosses, exactly)
@@ -61,6 +61,12 @@ struct Decl {
 
 struct Line { double f0 = 0, Y = 0; };
 
+// where the song is at a block's first sample. The beat runs on while the song is stopped (the engine's own clock)
+struct SongClock {
+    double beat = 0, step = 120.0 / 60 / 48000; // quarter notes since the start, and in a sample
+    double bpm = 120;
+    bool running = false;
+};
 struct NoteOn {
     double hz = 440;
     int key = 69;
@@ -75,6 +81,7 @@ struct Block {
     float vel = 1;
     bool held = true;
     int n = 16;                // the samples until the next one
+    SongClock song;
 };
 
 struct Unit {
@@ -100,18 +107,12 @@ struct Unit {
     unsigned joinedPorts = 0; // the ports a joint holds now, a bit each (set by the graph)
 };
 
-// ---- the list. A model's file defines `const Decl& NAME()`; its line here puts it in the editor, SPL, Neural 9, the
-// fitter and the tests.
-#define S88_UNITS(X) \
-    X(osc) X(noise) X(envelope) X(lfo) X(filter) X(drive) X(gain) X(delay) \
-    X(string) X(body) X(tube) X(open_strings) X(wood) \
-    X(hammer) X(bow) X(reed) X(lips) X(fold) X(jet) \
-    X(crowd) X(cello) X(nest) X(doorstop)
-#define S88_UNIT_DECL(name) const Decl& name();
-S88_UNITS(S88_UNIT_DECL)
-#undef S88_UNIT_DECL
+// ---- the list. A model's file is called Unit*.cpp, defines `const Decl& NAME()` in this namespace, and says so in a line
+// of its own, S88_UNIT(NAME). That line, read as the engine is built (tools/units.cmake), puts it in the editor, SPL,
+// Neural 9, the fitter and the tests: nothing else is to be changed.
+#define S88_UNIT(name) const Decl& name();
 
-// every unit: the list above, then one for each model of each kind of Kinds.h ("PIANO:GRAND", "WIND:TENOR SAX")
+// every unit: those, then one for each model of each kind of Kinds.h ("PIANO:GRAND", "WIND:TENOR SAX")
 const std::vector<const Decl*>& all();
 const Decl* find(const std::string& name);
 // the declarations as JSON: what the editor, SPL and the fitter read

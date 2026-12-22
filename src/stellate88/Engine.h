@@ -477,6 +477,11 @@ private:
     // Process.cpp
     void mix(float* mainL, float* mainR, float* const* trackOuts, int n);
     double clock16() const { return playing ? pos16 : free16; }
+    // the song in quarter notes at a sample of the block being made (free running while it is stopped)
+    double beatAt(uint64_t sample) const {
+        const double k = double(int64_t(sample - sampleClock));
+        return (!playing ? free16 + k / s16() : warpOn ? warp.pos(warpX + k) : spanP0 + k / s16()) / 4;
+    }
     void swapIn();
     bool adopt(Snapshot* p, bool rebase); // the snapshot in (false: no room to retire the old; try again next block)
     void rebaseAt(double edge, long bar); // the arrangement from `bar` (of the song now in) at the transport's `edge`

@@ -90,5 +90,7 @@ const Decl& wood() {
         { 12, 1, false }, Life::Instrument, make };
     return d;
 }
+S88_UNIT(wood)
+
 } // namespace unit
 } // namespace s88

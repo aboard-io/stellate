@@ -262,5 +262,15 @@ const Decl& crowd() {
     return d;
 }
 
+S88_UNIT(osc)
+S88_UNIT(noise)
+S88_UNIT(envelope)
+S88_UNIT(lfo)
+S88_UNIT(filter)
+S88_UNIT(drive)
+S88_UNIT(gain)
+S88_UNIT(delay)
+S88_UNIT(crowd)
+
 } // namespace unit
 } // namespace s88

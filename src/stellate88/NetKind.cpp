@@ -134,7 +134,7 @@ void Registry::provision(Song& s, double sr) {
     for (auto& u : uses) { u->peers = still; kept.push_back(u); }
 }
 
-void TrackNets::before(const List& l, int t, uint64_t now, int n) {
+void TrackNets::before(const List& l, int t, uint64_t now, int n, const unit::SongClock& song) {
     for (int i = 0; i < most; ++i) {
         At& a = at[i]; const Use* u = i < int(l.size()) ? l[size_t(i)].get() : nullptr; Pool* p = u ? u->pool.get() : nullptr;
         if (a.pool == p) { if (a.next) { if (Shared* s = p->sharedOf(t)) s->run.stay(); a.next = nullptr; } continue; }
@@ -143,20 +143,20 @@ void TrackNets::before(const List& l, int t, uint64_t now, int n) {
         if (was == nullptr || is == nullptr) { a.pool = p; a.next = nullptr; continue; }
         if (a.next != p) { was->run.leave(*p->prog); a.next = p; continue; }
         if (!was->run.ready()) continue;
-        Context c; c.num = u->num.get(); c.now = now; c.n = n; std::copy(u->knob, u->knob + 3, c.knob);
+        Context c; c.num = u->num.get(); c.now = now; c.n = n; c.song = song; std::copy(u->knob, u->knob + 3, c.knob);
         is->take(*was, c);
         a.pool = p; a.next = nullptr;
     }
 }
 
-bool TrackNets::after(const List& l, int t, uint64_t now, int n, float gain, float* L, float* R) {
+bool TrackNets::after(const List& l, int t, uint64_t now, int n, const unit::SongClock& song, float gain, float* L, float* R) {
     bool any = false;
     for (int i = 0; i < most && i < int(l.size()); ++i) {
         Pool* p = at[i].pool; const Use& u = *l[size_t(i)];
         if (p == nullptr || !(p == u.pool.get() || u.knows(p))) continue;
         Shared* s = p->sharedOf(t); if (s == nullptr || !(s->sounding() || at[i].next)) continue;
         p->used.store(now, std::memory_order_relaxed);
-        Context c; c.num = u.num.get(); c.now = now; c.n = n; c.held = true; std::copy(u.knob, u.knob + 3, c.knob);
+        Context c; c.num = u.num.get(); c.now = now; c.n = n; c.song = song; c.held = true; std::copy(u.knob, u.knob + 3, c.knob);
         float a[lag] = {}, b[lag] = {};
         s->render(c, a, b, n);
         for (int k = 0; k < n; ++k) { L[k] += a[k] * gain * u.level; R[k] += b[k] * gain * u.level; }
@@ -178,6 +178,7 @@ static_assert(sizeof(St) <= stateBytes && std::is_trivially_copyable<St>::value,
 graph::Runtime* runOf(const St& S) { return !S.dead && S.v != nullptr && S.v->gen == S.gen ? S.v->run.get() : nullptr; }
 graph::Context told(const St& S, const Ctl& c, const graph::Use& u) {
     graph::Context k; k.num = u.num.get(); k.expr = &S.x; k.hz = c.hz; k.key = c.note; k.vel = clip(c.vel, 0, 1); k.held = c.held; k.now = c.now; k.n = c.n > 0 ? c.n : 16;
+    k.song = { c.beat, c.bpm / 60 / c.sr, c.bpm, c.running };
     k.knob[0] = c.pos; k.knob[1] = c.posY; k.knob[2] = c.posZ;
     return k;
 }

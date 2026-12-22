@@ -58,9 +58,9 @@ struct TrackNets {
     struct At { Pool* pool = nullptr; const Pool* next = nullptr; } at[most];
     using List = std::vector<std::shared_ptr<Use>>;
     // before a span's voices: a changed patch's shared units on their way out, or handed over
-    void before(const List& l, int t, uint64_t now, int n);
+    void before(const List& l, int t, uint64_t now, int n, const unit::SongClock& song);
     // after them: the instruments' own sound, added to L and R times gain; true while any sounds
-    bool after(const List& l, int t, uint64_t now, int n, float gain, float* L, float* R);
+    bool after(const List& l, int t, uint64_t now, int n, const unit::SongClock& song, float gain, float* L, float* R);
 };
 
 } // namespace graph

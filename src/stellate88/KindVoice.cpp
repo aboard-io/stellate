@@ -225,6 +225,8 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.hz = o.fixed ? double(o.hz) : c.key * RATIOS[o.ratio] * s88m::pow(2.0, (double(o.coarse) * 100.0 + double(o.fine)) / 1200.0);
     c.sr = sr;
     c.bpm = bpm;
+    c.beat = beatAt(now);
+    c.running = playing;
     c.note = note;
     c.vel = vel;
     c.seed = seed;
@@ -262,6 +264,8 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.fed = fed;
     c.sr = sr;
     c.bpm = bpm;
+    c.beat = beatAt(now);
+    c.running = playing;
     c.n = n;
     c.note = v.note;
     c.vel = v.vel;

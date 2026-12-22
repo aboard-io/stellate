@@ -112,14 +112,14 @@ How to write a patch or a unit is in [MODELLER-GUIDE.md](MODELLER-GUIDE.md).
 
 | Item | State |
 | --- | --- |
-| 1. Shipped content | The 466 presets and 23 songs with stored hashes render as before. The five bowed string presets are new to that list. Nothing has been converted to a new format, and the old readers remain. |
-| 2. A model in one file | True of units: `wood` is one file, a line in `Unit.h` and one in `CMakeLists.txt`. It is then in NET patches and SPL. There is no editor for a patch yet, and the fitter does not read declarations. |
+| 1. Shipped content | The presets and songs with stored hashes render as before, apart from those that play bowed strings: five presets and FUGUE STELLATE, which now have their wood. Nothing has been converted to a new format, and the old readers remain. |
+| 2. A model in one file | True of units: one file, with `S88_UNIT(name)` in it, and no list to edit. It is then in NET patches and SPL. There is no editor for a patch yet, and the fitter does not read declarations. |
 | 3. Reed on a cello | Passes: 0.9 to 3.9 cents flat over keys 36 to 60. |
 | 4. Shout on a piano | Passes with a stand-in, the `crowd` unit on `open_strings`. One voice costs 34 and eight cost 57, where the strings alone are 24. No shouting voice exists. |
 | 5. Growing drum | Passes: the energy never rises, the pitch falls an octave, no jump. |
 | 6. Slurs | Passes: one string voice and one bow a track. The median dip is under 1 dB, from 5 to 7 on poly tracks. |
 | 7. MPE | Passes on the branch `modeller-mpe`, which merges the engine stream: the other note changes by exactly nothing. |
-| 8. Fuzzing | `tests/fuzz/fuzz_net.cpp`. It found a recorder driven past sense at 2,570 times full scale. A unit's output now bends over from 16 and stays under 32. |
+| 8. Fuzzing | `tests/fuzz/fuzz_net.cpp`. It found a recorder driven past sense at 2,570 times full scale. A unit's output now bends over from 16 and stays under 32. It also found that the FM table was read one point past its end, in FM voices everywhere; mended. |
 | 9. Cost | Below. |
 
 Costs are for one voice, against one `osc` in a patch (about 30 ns a sample on a busy machine).
@@ -133,6 +133,13 @@ Costs are for one voice, against one `osc` in a patch (about 30 ns a sample on a
 | filter, delay, drive, noise, gain | 0.9 to 1.1 | hammer, bow, reed, lips, fold, jet | 0.5 |
 
 A joint held rigid costs 1.0, a spring 1.2 and a turn 1.2. A cube of eight patches with two joints costs 14.
+
+Added after the first machines and voices were built on units:
+
+- **The song's time.** `Block::song` has the beat at the block's first sample, its step, the tempo and whether the song plays. Patches have `song.beat`, `song.bar` and `song.tempo`. A kind has `beat` and `running` beside `bpm`.
+- **A kind as a unit** has its `detune`, `sub` and `pw` fields too.
+- **The bowed strings keep books.** `work()` is what the bow gave and `lost()` is what is neither on the string nor gone through a port. The second must never fall. Over five ways of joining a cello, still and with every setting moving, it dips by at most 2.5% of the most the string held, which is the sample counted at one end or the other.
+- **A player may belong to the instrument.** One bow, motor or press then plays every note's string, across the same 16-sample line as the other shared units. It has no note of its own: its pitch is 440 Hz and it is always held.
 
 Still to do: ports on the piano, guitar, reeds, brass and struck models; quality settings; one format for patches; slots counted by LIMITS (the engine stream has the setting).
 

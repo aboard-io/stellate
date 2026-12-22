@@ -10,7 +10,7 @@ namespace graph {
 using namespace unit;
 
 const char* const sourceNames[S_COUNT] = { "note.vel", "note.key", "note.bend", "note.press", "note.slide", "note.lift", "note.dbend", "note.dpress", "note.dslide",
-                                           "note.gate", "note.age", "note.random", "in.audio", "knob.x", "knob.y", "knob.z" };
+                                           "note.gate", "note.age", "note.random", "in.audio", "knob.x", "knob.y", "knob.z", "song.beat", "song.bar", "song.tempo" };
 namespace {
 const char* const kindNames[3] = { "hold", "spring", "turn" };
 const char* const lifeNames[3] = { "note", "player", "instrument" };
@@ -406,6 +406,8 @@ void Runtime::rows(const Context& c, bool now) {
     src[S_VEL] = c.vel; src[S_KEY] = float(c.key - 60) / 60; src[S_BEND] = e.bend / 48; src[S_PRESS] = e.press; src[S_SLIDE] = 2 * e.slide - 1; src[S_LIFT] = e.lift;
     src[S_DBEND] = std::min(1.f, std::max(-1.f, r.bend / 200)); src[S_DPRESS] = std::min(1.f, std::max(-1.f, r.press / 10)); src[S_DSLIDE] = std::min(1.f, std::max(-1.f, r.slide / 10));
     src[S_GATE] = c.held ? 1.f : 0.f; src[S_AGE] = float(std::min(1.0, age / sr / 4)); src[S_X] = c.knob[0]; src[S_Y] = c.knob[1]; src[S_Z] = c.knob[2];
+    const double beat = c.song.beat, bar = beat / 4;
+    src[S_BEAT] = float(beat - std::floor(beat)); src[S_BAR] = float(bar - std::floor(bar)); src[S_TEMPO] = float(std::min(1.0, c.song.bpm / 240));
     const Numbers* N = c.num;
     if (leaving) { // (what stays, stays where it is; what goes, goes to nothing in a straight line)
         const float k = fade > c.n ? 1 - float(c.n) / float(fade) : 0.f; fade -= c.n;
@@ -471,7 +473,7 @@ void Runtime::control(const Context& c) {
         } else if (!on && q.awake && !leaving) { q.awake = false; for (float& o : q.out) o = 0; }
     }
     inputs(c, now);
-    Block b; b.expr = c.expr; b.hz = c.hz; b.vel = c.vel; b.held = c.held; b.n = c.n;
+    Block b; b.expr = c.expr; b.hz = c.hz; b.vel = c.vel; b.held = c.held; b.n = c.n; b.song = c.song;
     for (St& q : st) if (q.mine && q.awake && !q.dead) { b.in = q.val; q.u->control(b); }
     for (size_t k = 0; k < P->joints.size(); ++k) if (jointOf[k] >= 0) {
         const float* v = &cur[size_t(P->joints[k].num)];
@@ -575,7 +577,7 @@ bool Shared::build(const Program& prog, double sr, std::string* why) {
     }
     for (size_t s = 0; s < prog.slots.size(); ++s) for (int p = 0; p < maxPort; ++p) {
         const int at = busOf[s * maxPort + size_t(p)]; if (at < 0) continue;
-        if (prog.slots[s].d->port[size_t(p)].role == Role::Law) return fail(why, prog.slots[s].name + " plays, so it belongs to a note or a player and not to the instrument");
+        // (a player here is one for all the notes: a motor, a press. It plays the bundle, as it would any line)
         Unit* u = run.st[s].u.get();
         auto e = std::make_unique<Runtime::BundleEnd>(); e->decl = &lineDecl(); e->sr = sr; e->at = this; e->bus = at; e->clock = &run.clock; e->Y = u->nominalY(p); e->rY = std::sqrt(e->Y); e->reset();
         u->joinedPorts |= 1u << p;

@@ -1034,12 +1034,13 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         for(int begin=i0;begin<i1;begin+=graph::lag) {
             const int end=std::min(i1,begin+graph::lag);
             const uint64_t now=sampleClock+uint64_t(begin);
-            nets.before(tr.nets,t,now,end-begin);
+            const unit::SongClock song { beatAt(now), 1 / (4 * s16()), bpm, playing };
+            nets.before(tr.nets,t,now,end-begin,song);
             plate.start=begin;
             renderSpan(begin,end);
             if(family)plate.finish(end-begin);
             float* left=&trackBuf[size_t(t*2*maxBlock+begin)];
-            any|=nets.after(tr.nets,t,now,end-begin,tr.sound(tr.soundOk(trk[size_t(t)].snd)).level/100*.3f,left,left+maxBlock);
+            any|=nets.after(tr.nets,t,now,end-begin,song,tr.sound(tr.soundOk(trk[size_t(t)].snd)).level/100*.3f,left,left+maxBlock);
         }
     }
     else if(!family)renderSpan(i0,i1);

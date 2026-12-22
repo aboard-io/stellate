@@ -38,7 +38,17 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/Grain
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
-list(APPEND S88_ENGINE_SOURCES src/stellate88/Unit.cpp src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/UnitsBody.cpp src/stellate88/UnitsWood.cpp src/stellate88/UnitsPlay.cpp src/stellate88/UnitsSignal.cpp src/stellate88/UnitsKind.cpp src/stellate88/UnitsPart.cpp src/stellate88/UnitNest.cpp src/stellate88/UnitDoorstop.cpp src/stellate88/NetKind.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/NetKind.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
+# its units: a new model is one file, Unit*.cpp, with S88_UNIT(name) in it. The list is read from the files as they are built
+file(GLOB S88_UNIT_SOURCES CONFIGURE_DEPENDS src/stellate88/Unit*.cpp)
+list(APPEND S88_ENGINE_SOURCES ${S88_UNIT_SOURCES})
+set(S88_UNIT_LIST ${CMAKE_BINARY_DIR}/units/UnitList.h)
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/units)
+string(REPLACE ";" "," S88_UNIT_FILES "${S88_UNIT_SOURCES}")
+add_custom_command(OUTPUT ${S88_UNIT_LIST}.new BYPRODUCTS ${S88_UNIT_LIST}
+  COMMAND ${CMAKE_COMMAND} -DOUT=${S88_UNIT_LIST} "-DFILES=${S88_UNIT_FILES}" -P ${CMAKE_SOURCE_DIR}/tools/units.cmake
+  DEPENDS ${S88_UNIT_SOURCES} ${CMAKE_SOURCE_DIR}/tools/units.cmake VERBATIM)
+set_source_files_properties(src/stellate88/Unit.cpp PROPERTIES INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR}/units OBJECT_DEPENDS "${S88_UNIT_LIST}.new;${S88_UNIT_LIST}")
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Guitar.cpp) # GUITAR, the modelled guitars (docs/GUITAR.md)
 # Only the Surge adapter needs C++20 concepts.
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Scala.cpp)
