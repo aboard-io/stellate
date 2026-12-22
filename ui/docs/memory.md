@@ -119,4 +119,4 @@ Put your own song through [Count a song](#count-a-song): in the [REPL](#/row/rep
 
 - [Mixing](mixing.md) for sharing effects.
 - [A sound from four operators](sound.md) for what each operator does.
-- [The chips](#/modules/system/sys:hardware) the machine is built from.
+- [Components](#/components) shows the machine's parts as they are drawn.

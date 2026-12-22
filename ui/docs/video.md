@@ -2,7 +2,7 @@
 
 <!-- Pictures 2 -->
 
-The Studio's video plays in time with the song, on four layers that lie one over another. This page puts scenes on the layers, changes from one to the next with a wipe, and draws solid things that turn.
+The Studio's video plays in time with the song, on four layers that lie one over another, the first on top. This page puts scenes on the layers, changes from one to the next with a wipe, and draws solid things that turn.
 
 [Pictures that hear the music](pictures.md) comes first: it moves shapes on the beat. The [video row](#/row/video) on the timeline is where all this is laid out by hand.
 
@@ -58,13 +58,13 @@ let over = slider("over", "How much of the globe", 0, 255, 220)
 song.init
 song.name value="TWO LAYERS"
 beat_under()
-vid.gen ch=0 value=9
-vid.preset ch=0 k=1
-vid.fader ch=0 value=255
-vid.gen ch=1 value=11
+vid.gen ch=1 value=9
 vid.preset ch=1 k=1
-vid.fader ch=1 value=over.value
-vid.blend ch=1 value=blend_.value
+vid.fader ch=1 value=255
+vid.gen ch=0 value=11
+vid.preset ch=0 k=1
+vid.fader ch=0 value=over.value
+vid.blend ch=0 value=blend_.value
 ```
 
 ## Words
@@ -81,15 +81,15 @@ let look_ = choice("look_", "Look", ["CHROME", "AIRBRUSH", "NEON", "SOLID"], 0)
 song.init
 song.name value="WORDS"
 beat_under()
-vid.gen ch=0 value=9
-vid.preset ch=0 k=1
-vid.fader ch=0 value=255
-vid.gen ch=1 value=7
-vid.text ch=1 value=says.value
-vid.font ch=1 value=face_.value
-vid.look ch=1 value=look_.value
+vid.gen ch=1 value=9
+vid.preset ch=1 k=1
 vid.fader ch=1 value=255
-vid.blend ch=1 value=4
+vid.gen ch=0 value=7
+vid.text ch=0 value=says.value
+vid.font ch=0 value=face_.value
+vid.look ch=0 value=look_.value
+vid.fader ch=0 value=255
+vid.blend ch=0 value=4
 ```
 
 ## From one scene to the next
@@ -106,16 +106,16 @@ song.init
 song.name value="AND NOW"
 beat_under()
 section.bars k=0 bars=4
-vid.gen ch=0 value=4
-vid.preset ch=0 k=1
-vid.fader ch=0 value=255
-vid.gen ch=1 value=1
-vid.preset ch=1 k=3
+vid.gen ch=1 value=4
+vid.preset ch=1 k=1
 vid.fader ch=1 value=255
-vid.blend ch=1 value=4
-cue(0, 0, 0, 0, 0)
-cue(1, 1, 2, wipe_.value, beats_.value)
-cue(3, 1, 3, wipe_.value, beats_.value)
+vid.gen ch=0 value=1
+vid.preset ch=0 k=3
+vid.fader ch=0 value=255
+vid.blend ch=0 value=4
+cue(0, 1, 0, 0, 0)
+cue(1, 0, 2, wipe_.value, beats_.value)
+cue(3, 0, 3, wipe_.value, beats_.value)
 for q in song.video.cues
   say "bar " + str(q.bar + 1) + ", layer " + str(q.ch + 1) + ": " + q.do
 end
@@ -157,7 +157,7 @@ motion.air ch=0
 
 ## A picture for each part
 
-Put together, this is a film of four bars: a title, a road, the solid thing with the road behind it. The pictures change where the music does.
+Put together, this is a film of eight bars: a title, a road, then the solid thing with the road behind it. The pictures change where the music does.
 
 ```spl
 use "neon"
@@ -165,9 +165,9 @@ song.init
 song.name value="THREE SHOTS"
 beat_under()
 section.bars k=0 bars=8
-vid.gen ch=0 value=9
-vid.preset ch=0 k=2
-vid.fader ch=0 value=255
+vid.gen ch=2 value=9
+vid.preset ch=2 k=2
+vid.fader ch=2 value=255
 motion.new slot=1 bars=2 palette=[[1, 0, 0, 0], [2, 15, 3, 9], [3, 3, 13, 15]]
 solid.cam key="eye" value=520
 solid.add kind="TEAPOT" x=160 y=96 w=140 col=104
@@ -177,15 +177,15 @@ motion.at value=0
 motion.air ch=1
 vid.fader ch=1 value=255
 vid.blend ch=1 value=4
-vid.gen ch=2 value=7
-vid.text ch=2 value="STUDIO 88/PRESENTS"
-vid.font ch=2 value=7
-vid.look ch=2 value=0
-vid.fader ch=2 value=255
-vid.blend ch=2 value=4
-cue(0, 2, 0, 0, 0)
-cue(1, 2, 3, 24, 4)
+vid.gen ch=0 value=7
+vid.text ch=0 value="STUDIO 88/PRESENTS"
+vid.font ch=0 value=7
+vid.look ch=0 value=0
+vid.fader ch=0 value=255
+vid.blend ch=0 value=4
 cue(0, 0, 0, 0, 0)
+cue(1, 0, 3, 24, 4)
+cue(0, 2, 0, 0, 0)
 cue(4, 1, 2, 8, 4)
 cue(7, 1, 3, 9, 4)
 ```
@@ -200,4 +200,4 @@ In [A picture for each part](#a-picture-for-each-part) change the title to your 
 
 - [Pictures that hear the music](pictures.md) has shapes that move and pictures from arithmetic.
 - [One picture, twice](play-mirror.md) follows the painting tutorial.
-- [The factory's pictures](#/modules/video), each a script to open and change.
+- [The factory's pictures](#/modules/pictures), each a script to open and change.

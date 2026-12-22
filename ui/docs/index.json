@@ -404,6 +404,52 @@
   ]
  },
  {
+  "name": "scores",
+  "title": "Taking scores apart",
+  "about": "The Studio comes with more than a hundred pieces that belong to everybody, from Renaissance dances to the 1920s, each written as a script. This page takes a few of them to pieces by code: it chases a tune with itself, turns it over, gives it to other instruments, and slows down the harmony.",
+  "group": "Writing",
+  "order": 7,
+  "cells": 15,
+  "heads": [
+   {
+    "id": "a-subject",
+    "text": "A subject"
+   },
+   {
+    "id": "chase-it",
+    "text": "Chase it"
+   },
+   {
+    "id": "which-distances-work",
+    "text": "Which distances work?"
+   },
+   {
+    "id": "turn-it-over",
+    "text": "Turn it over"
+   },
+   {
+    "id": "other-players",
+    "text": "Other players"
+   },
+   {
+    "id": "slow-the-harmony",
+    "text": "Slow the harmony"
+   },
+   {
+    "id": "see-what-moves",
+    "text": "See what moves"
+   },
+   {
+    "id": "faster-higher-more-of-them",
+    "text": "Faster, higher, more of them"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
   "name": "sound",
   "title": "A sound from four operators",
   "about": "Every sound in the Studio starts as four operators: small sources of tone that you hear, or that bend one another. This page builds one up, draws its waves with a few lines of arithmetic, and shapes a note from start to end.",
@@ -1044,7 +1090,7 @@
  {
   "name": "video",
   "title": "Scenes, layers and transitions",
-  "about": "The Studio's video plays in time with the song, on four layers that lie one over another. This page puts scenes on the layers, changes from one to the next with a wipe, and draws solid things that turn.",
+  "about": "The Studio's video plays in time with the song, on four layers that lie one over another, the first on top. This page puts scenes on the layers, changes from one to the next with a wipe, and draws solid things that turn.",
   "group": "Pictures",
   "order": 2,
   "cells": 11,

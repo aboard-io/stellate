@@ -532,7 +532,7 @@ const WB_SPL_LIBS = [
   'genre-ears', 'genre-room', 'genres', 'gm-bank', 'gm-bank-ext', 'grooves',
   'lesson', 'lists', 'mangles', 'music', 'neon', 'notes', 'palettes', 'panels', 'parts',
   'presets', 'rhythm', 'river-form', 'room', 'sdk', 'songs', 'studio', 'studios',
-  'writing',
+  'widgets', 'writing',
 ];
 const WB_INSTRUMENTS = [
   'bowed-bar', 'bowed-plate', 'clavi', 'flutepiano', 'folds', 'gm-128', 'gm-drums',
