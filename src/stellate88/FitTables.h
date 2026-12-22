@@ -88,16 +88,16 @@ constexpr float FLUE_TUNE[6][48] = {
 };
 
 // FREE (FreeReed.cpp): accordion, harmonica, reedorgan, melodica
-constexpr Line FREE_UV[4] = { { 0.4517f, 0.4517f }, { 0.3623f, 0.3623f }, { 1.715f, 1.715f }, { 0.4517f, 0.4517f } };
-constexpr Line FREE_LVLV[4] = { { 1.3f, 1.3f }, { 1.121f, 1.121f }, { 0.7297f, 0.7297f }, { 1.3f, 1.3f } };
-constexpr Line FREE_REST[4] = { { -0.2251f, 0.7169f }, { 0.6294f, 0.6937f }, { 0.2091f, -0.5682f }, { 0.0693f, 0.4932f } };
-constexpr Line FREE_THICK[4] = { { 1.194f, 1.194f }, { 0.6126f, 0.6126f }, { 1.456f, 1.456f }, { 1.194f, 1.194f } };
-constexpr Line FREE_LEAK[4] = { { 0.03282f, 0.03282f }, { 0.1171f, 0.1171f }, { 0.06298f, 0.06298f }, { 0.0328f, 0.0328f } };
-constexpr Line FREE_SIZE[4] = { { 1.615f, 0.8891f }, { 1.679f, 0.6388f }, { 1.553f, 0.9983f }, { 1.3882f, 1.0615f } };
-constexpr Line FREE_GROW[4] = { { 0.3119f, 0.3119f }, { 0.308f, 0.308f }, { 0.17f, 0.17f }, { 0.3119f, 0.3119f } };
-constexpr Line FREE_MASS[4] = { { 23.71f, 29.02f }, { 37.57f, 1.f }, { 3.48f, 4.095f }, { 25.369f, 27.759f } };
-constexpr Line FREE_CUT[4] = { { 0.5017f, 0.5017f }, { 3.579f, 3.579f }, { 9.096f, 9.096f }, { 0.5017f, 0.5017f } };
-constexpr Line FREE_HISS[4] = { { 0.f, 0.002927f }, { 0.003f, 0.005f }, { 0.f, 0.f }, { 0.0035f, 0.0035f } };
+constexpr Line FREE_UV[4] = { { 0.4517f, 0.4517f }, { 0.07743f, 0.07743f }, { 1.715f, 1.715f }, { 0.4517f, 0.4517f } };
+constexpr Line FREE_LVLV[4] = { { 1.3f, 1.3f }, { 1.132f, 1.132f }, { 0.7297f, 0.7297f }, { 1.3f, 1.3f } };
+constexpr Line FREE_REST[4] = { { -0.2251f, 0.7169f }, { 0.8478f, 1.073f }, { 0.2091f, -0.5682f }, { 0.0693f, 0.4932f } };
+constexpr Line FREE_THICK[4] = { { 1.194f, 1.194f }, { 0.7858f, 0.7858f }, { 1.456f, 1.456f }, { 1.194f, 1.194f } };
+constexpr Line FREE_LEAK[4] = { { 0.03282f, 0.03282f }, { 0.1852f, 0.1852f }, { 0.06298f, 0.06298f }, { 0.0328f, 0.0328f } };
+constexpr Line FREE_SIZE[4] = { { 1.615f, 0.8891f }, { 1.65f, 1.626f }, { 1.553f, 0.9983f }, { 1.3882f, 1.0615f } };
+constexpr Line FREE_GROW[4] = { { 0.3119f, 0.3119f }, { 0.1532f, 0.1532f }, { 0.17f, 0.17f }, { 0.3119f, 0.3119f } };
+constexpr Line FREE_MASS[4] = { { 23.71f, 29.02f }, { 9.932f, 1.094f }, { 3.48f, 4.095f }, { 25.369f, 27.759f } };
+constexpr Line FREE_CUT[4] = { { 0.5017f, 0.5017f }, { 5.043f, 5.043f }, { 9.096f, 9.096f }, { 0.5017f, 0.5017f } };
+constexpr Line FREE_HISS[4] = { { 0.f, 0.002927f }, { 0.002f, 0.008f }, { 0.f, 0.f }, { 0.0035f, 0.0035f } };
 constexpr Line FREE_KICK[4] = { { 0.1f, 0.1f }, { 0.1f, 0.1f }, { 0.1f, 0.1f }, { 0.15f, 0.15f } };
 constexpr Line FREE_EVEN[4] = { { -8.2f, -6.2f }, { -5.4f, -5.4f }, { -6.5f, -3.5f }, { -7.575f, -6.675f } };
 
