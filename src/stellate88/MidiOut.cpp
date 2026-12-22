@@ -160,6 +160,10 @@ void Engine::outClock(double p0, double p1, double sps, int n) {
         if (p0 < 1e-9) all(0, 0xFA, 0, 0, 1);
         else { spp(p0); all(0, 0xFB, 0, 0, 1); }
     }
+    if (warpOn) { // (on a curve as the notes are: the first sample at or after its time, in the block that has that sample)
+        for (long k = long(std::floor(p0 * 6)); double(k) < p1 * 6 + 1e-6; ++k) { const int at = warpFrame(double(k) / 6); if (at >= 0 && at < n) all(at, 0xF8, 0, 0, 1); }
+        return;
+    }
     for (long k = long(std::ceil(p0 * 6 - 1e-9)); double(k) < p1 * 6 - 1e-9; ++k)
         all(std::clamp(int(std::floor((double(k) / 6 - p0) * sps + 1e-9)), 0, n - 1), 0xF8, 0, 0, 1);
 }

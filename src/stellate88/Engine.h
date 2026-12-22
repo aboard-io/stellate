@@ -286,6 +286,7 @@ public:
     // and punch-in bar, for the message thread (the buffer is the one it gave)
     void setInput(const float* L, const float* R) { inL = L; inR = R; }
     bool audioRecDone(size_t& frames, int& track, int& inBar);
+    bool audioRecBent() const { return arBent.load(std::memory_order_acquire); } // (it was played to a tempo curve)
     // ---- THE LOOPER (section 60): a free loop's tempo, once (the message thread writes it into the song); loop k's
     // frames as it plays now (stereo floats at the engine's rate) and its length in sixteenths, for KEEP
     bool looperTempo(double& b) { const double v = loopTempoOut.exchange(0); if (v <= 0) return false; b = v; return true; }
@@ -545,10 +546,11 @@ private:
     double songSteps(int t, double p16, double& wrap) const;
     const float* inL = nullptr; const float* inR = nullptr;
     StretchRt stretch[numTracks]; // (each AUDIO track's stretched clip's grains, Audio.h)
-    struct AudioRecSt { int state = 0, track = -1, inBar = 0, outBar = -1; int16_t* buf = nullptr; size_t cap = 0, len = 0; double countLeft = 0, countPos = 0; } ar;
+    struct AudioRecSt { int state = 0, track = -1, inBar = 0, outBar = -1; int16_t* buf = nullptr; size_t cap = 0, len = 0; double countLeft = 0, countPos = 0; bool bent = false; } ar;
     std::atomic<bool> arDone { false };
     std::atomic<size_t> arLen { 0 };
     std::atomic<int> arTrack { -1 }, arIn { 0 };
+    std::atomic<bool> arBent { false }; // (the take was made under a tempo curve)
     float inPk = 0;
     // ---- THE LOOPER (section 60): its loops; the master's share of them (loops through no track); a free loop's tempo
     // held until the song has it (bpmHold), and told to the message thread
@@ -565,6 +567,18 @@ private:
     void runLooper(int n, double p0, double sps);
     double spanP0 = 0, spanSps = 1; // (the block's first sixteenth and its samples per sixteenth: shaped lanes read the time)
     double s16() const { return sr * 60.0 / bpm / 4; }
+    // ---- the tempo curve (Tempo.h): this block's clock where the song bends its tempo. warpX: the sample of the song it
+    // starts on (whole, but for a swell whose tempo is being changed). Everything timed in it reads the map, so nothing
+    // depends on where the blocks fall; bpm is then the block's average, for what takes one number
+    TempoClock warp;
+    bool warpOn = false, warpSeat = false, warpTail = false; // (seat: stand on a whole sample next; tail: gliding home, stopped)
+    double warpX = 0, bpmBase = 120;                          // (the tempo a swell without points leans on)
+    bool warpClock(TempoClock& w) const;  // the clock at pos16 (false: the steady one)
+    double warpHere(const TempoClock& w) const; // pos16 as its sample
+    void warpBlock(int n);                // warpOn, warpX and bpm for a block of n
+    int warpFrame(double pos) const;      // the block's frame a place falls on: the first at or after it
+    double bpmNear(double pos) const { return warpOn ? sr * 15 / warp.samples16(pos) : bpm; }
+    double before16(double pos, double secs) const; // how many sixteenths before pos so many seconds are
     // each track's own random stream (2026-12-09): one track's notes or sound never move another's draws
     uint32_t rnd(int t);
     void seedStreams(uint32_t songSeed); // the streams from the song seed (made, and at PLAY)

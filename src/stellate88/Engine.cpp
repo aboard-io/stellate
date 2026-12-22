@@ -309,6 +309,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
 // from the edge on goes (its notes and their ends); what sounds rings out.
 void Engine::rebaseAt(double edge, long bar) {
     const Song& S = cur->song;
+    warpSeat = true;
     const long len = std::max(1, S.loop[1] - S.loop[0]);
     if (bar < 0 || bar >= len) bar = 0;
     int dropped[512][2], nd = 0;

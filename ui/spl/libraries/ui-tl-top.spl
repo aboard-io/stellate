@@ -1,6 +1,31 @@
 # Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
 use "ui-prim"
 
+# The tempo curve: a point a click, dragged; its shape on a click, gone on a double one
+def _render_tl_tempo_row(tc)
+  let svg_ch = []
+  for x in tc.bars
+    push(svg_ch, p_svg_el("line", {x1: str(x), y1: "0", x2: str(x), y2: str(tc.h), class: "raw-tempo-bar"}, []))
+  end
+  push(svg_ch, p_svg_el("polyline", {points: tc.path, class: "raw-tempo-line"}, []))
+  for pt in tc.pts as i
+    push(svg_ch, p_svg_el("circle", {cx: str(pt.x), cy: str(pt.y), r: "5.5", class: "raw-tempo-pt", "data-tempo-pt": str(i)}, []))
+    push(svg_ch, {t: "text", svg: true, a: {x: str(pt.tx), y: str(pt.ty), class: "raw-tempo-txt", "text-anchor": pt.anchor, "data-tempo-txt": str(i)}, txt: pt.label})
+  end
+  return p_el("div", "lane-row row-tempo", [
+    _raw_head_wrap("raw-row-head", [
+      p_el("div", "raw-sys-head-top", [
+        p_txt("span", "raw-sys-title", "TEMPO"),
+        p_btn("", "CLEAR", false, "", "Back to one tempo", {do: "tempo_clear"})
+      ]),
+      p_slider("SWELL", -50, 50, 1, tc.swell, str(tc.swell) + "%", {do: "set_swell"}, {col: "#FFB800", def: 0, unit: "%", tip: "Each bar hurries and gives the time back (below 0: holds, then hurries)"})
+    ]),
+    p_el("div", "lane-body raw-tempo-body", [
+      {t: "svg", svg: true, c: "raw-tempo-svg", a: {viewBox: "0 0 " + str(tc.w) + " " + str(tc.h), width: str(tc.w), height: str(tc.h), "data-tempo-svg": "1", role: "img", "aria-label": "Tempo curve"}, ch: svg_ch}
+    ])
+  ])
+end
+
 def _render_tl_top_rows(song_d, st, ctx, bar_w, display_bars, gbanks, zr)
   # Row 1: Bar Ruler + ALL track-mode switcher in sticky left corner
   let all_btns = []
@@ -17,11 +42,15 @@ def _render_tl_top_rows(song_d, st, ctx, bar_w, display_bars, gbanks, zr)
   end
   let rows = [p_el("div", "lane-row row-ruler", [
     _raw_head_wrap("raw-row-head", [
-      p_el("div", "raw-sys-head-top", [p_el("span", "raw-sys-title-wrap", [p_icon("ruler", 14), p_txt("span", "raw-sys-title", "BARS")]), p_el("div", "raw-all-seg", all_btns)]),
+      p_el("div", "raw-sys-head-top", [p_el("span", "raw-sys-title-wrap", [p_icon("ruler", 14), p_txt("span", "raw-sys-title", "BARS")]), p_btn("", "TEMPO", type(ctx.tempo_curve) == "map", "amber", "Tempo curve", {do: "toggle_tempo_row"}), p_el("div", "raw-all-seg", all_btns)]),
       _raw_row_lfos(-8, gbanks, true)
     ]),
     p_el("div", "lane-body ruler-bars", ruler_bars)
   ])]
+
+  if type(ctx.tempo_curve) == "map"
+    push(rows, _render_tl_tempo_row(ctx.tempo_curve))
+  end
 
   # Row 2: Sections / Scenes (exact bar-locked widths — no in-flow seam buttons shifting offsets)
   let scene_kids = []

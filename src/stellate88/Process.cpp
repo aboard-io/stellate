@@ -254,7 +254,7 @@ void Engine::runCommand(const Command& c) {
         }
         break;
     case Command::AudioRecStop:
-        if (ar.state != 0) { arLen = ar.len; arTrack = ar.track; arIn = ar.inBar; ar.state = 0; arDone.store(true, std::memory_order_release); }
+        if (ar.state != 0) { arLen = ar.len; arTrack = ar.track; arIn = ar.inBar; arBent = ar.bent; ar.state = 0; arDone.store(true, std::memory_order_release); }
         break;
     case Command::LaunchScene: launchScene(c.a, c.pats, c.c, c.b); break;
     case Command::Ramp: ramp(c.a, c.x, c.b); break;
@@ -516,6 +516,20 @@ void Engine::renderClips(int t, int i0, int i1) {
     float* L = &trackBuf[size_t(t * 2 * maxBlock)];
     float* R = L + maxBlock;
     const double ds = 1 / spanSps, secPerStep = 60.0 / (bpm * 4);
+    if (warpOn) { // (the tempo bends: a few samples at a time from the map itself, none across a sixteenth, where it may step)
+        TempoClock song = warp;
+        song.origin = 0; // (a clip's place is the song's, not the transport's)
+        for (int i = i0; i < i1;) {
+            const double x = warpX + i, a = warp.pos(x);
+            const long xi = long(std::floor(x + 1e-6));
+            const int m = int(std::clamp(std::min(long(32) - ((xi % 32) + 32) % 32, long(warpFrame(std::floor(a + 1e-9) + 1)) - i), 1L, long(i1 - i)));
+            double wrap = 1e18;
+            const double s0 = songSteps(t, a, wrap), d = (warp.pos(x + m) - a) / m;
+            if (s0 >= 0) for (const Clip& c : tr.clips) renderClip(c, s0, d, m, sr, secPerStep, L + i, R + i, &stretch[t], &song);
+            i += m;
+        }
+        return;
+    }
     for (int i = i0; i < i1;) {
         double wrap = 1e18;
         const double s0 = songSteps(t, spanP0 + double(i) / spanSps, wrap);
@@ -532,6 +546,50 @@ bool Engine::resampleDone(size_t& len, int& track) {
     track = rsTrack;
     return true;
 }
+
+// ---- the tempo curve (Tempo.h; docs/STELLATE88.md, "The tempo curve")
+bool Engine::warpClock(TempoClock& w) const {
+    if (!playing || cur == nullptr || bpmHold > 0 || (host.valid && syncToHost.load(std::memory_order_relaxed))) return false;
+    const Song& S = cur->song;
+    const TempoMap* m = mode == 1 && S.curve.on() ? &S.curve : S.lilt.on() ? &S.lilt : nullptr;
+    if (m == nullptr) return false;
+    w.map = m;
+    w.scale = m->perBpm() ? sr / bpmBase : sr;
+    w.origin = 0;
+    if (mode == 1) { // the song's length a whole number of samples: every pass of it the same
+        const double L = double(S.loop[1] - S.loop[0]) * 16, T = m->at(L) * w.scale;
+        if (T >= 1) w.scale *= std::round(T) / T;
+        w.origin = trk[0].origin; // (the pass's start; the tracks are scheduled ahead, so it may be the next one's)
+        while (w.origin > pos16 + 1e-6) w.origin -= L;
+    }
+    return true;
+}
+
+double Engine::warpHere(const TempoClock& w) const {
+    const double x = w.sample(pos16), r = std::round(x);
+    return std::fabs(x - r) < 1e-5 ? r : x;
+}
+
+void Engine::warpBlock(int n) {
+    TempoClock w;
+    if (!warpClock(w)) { warpOn = false; return; }
+    if (!warpOn) warpSeat = true;
+    warpOn = true;
+    warp = w;
+    warpX = warpHere(w);
+    if (warpSeat) { // from a place given (PLAY at a bar, a jump): the first whole sample there, as playing up to it has it
+        warpSeat = false;
+        warpX = std::ceil(warpX - 1e-5);
+        const double p = w.pos(warpX);
+        if (clkWas && std::fabs(pos16 - clkExpect) <= 1e-6) clkExpect = p; // (less than a sample on: not a jump to MIDI out)
+        pos16 = p;
+    }
+    bpm = 15 * sr * (w.pos(warpX + n) - pos16) / n;
+}
+
+int Engine::warpFrame(double pos) const { return int(std::clamp(std::ceil(warp.sample(pos) - warpX - 1e-5), -1e9, 1e9)); }
+
+double Engine::before16(double pos, double secs) const { return warpOn ? pos - warp.pos(warp.sample(pos) - secs * sr) : secs * bpm / 15; }
 
 void Engine::setHostClock(bool isPlaying, double hostBpm, double hostPos16) {
     host.valid = true;
@@ -1263,9 +1321,11 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         if (!playing) { if (adopt(waiting, false)) waiting = nullptr; }
         else {
             const double sps = s16(), into = pos16 - std::floor(pos16 / 16 + 1e-9) * 16;
-            if (into < 1e-9 || (16 - into) * sps <= 1) { if (adopt(waiting, mode == 1)) waiting = nullptr; } // (at the edge, or within a sample of it)
+            TempoClock w;
+            const double left = warpClock(w) ? w.sample((std::floor(pos16 / 16 + 1e-9) + 1) * 16) - warpHere(w) : (16 - into) * sps; // (the bar's samples to go)
+            if (into < 1e-9 || left <= 1) { if (adopt(waiting, mode == 1)) waiting = nullptr; } // (at the edge, or within a sample of it)
             else {
-                const int k = int(std::floor((16 - into) * sps)); // (the first part ends within a sample of the edge: its notes not yet due)
+                const int k = int(std::floor(left)); // (the first part ends within a sample of the edge: its notes not yet due)
                 if (k > 0 && k < n) {
                     int m1 = 0;
                     while (m1 < numMidi && midi[m1].offset < k) ++m1;
@@ -1301,7 +1361,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
 
     // ---- an AUDIO take counted in before the song's first bar (section 44): beats of clicks alone, then the song plays
     if (ar.state == 1 && !playing && ar.countLeft > 0) {
-        const double beat = sr * 60.0 / std::max(20.0, S.bpm);
+        const double beat = sr * 60.0 / std::max(20.0, S.curve.on() && !(host.valid && syncToHost.load(std::memory_order_relaxed)) ? 15 / S.curve.length(0) : S.bpm);
         const double b0 = ar.countPos / beat;
         ar.countPos += n;
         const double b1 = ar.countPos / beat;
@@ -1320,15 +1380,21 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     // the song's own tempo, changed while it plays, glides there in a straight line over BPM_GLIDE_S (a jump crackles:
     // every echo and synced LFO jumps with it); the host's tempo and the tempo map's bars land exactly
     constexpr double BPM_GLIDE_S = 2.0;
-    const bool mapped = mode == 1 && playing && !S.tempo.empty();
+    const TempoMap* bends = sync || !playing || bpmHold > 0 ? nullptr : mode == 1 && S.curve.on() ? &S.curve : S.lilt.on() ? &S.lilt : nullptr;
+    const bool mapped = mode == 1 && playing && !S.tempo.empty() && bends == nullptr;
+    if (warpOn && bends == nullptr) { bpmGoal = bpm; bpmRate = 0; warpTail = !playing; } // (off the curve: it glides to the song's tempo)
     if (bpmHold > 0 && (sync || std::fabs(S.bpm - bpmHold) < 1e-6)) bpmHold = 0; // (THE LOOPER's tempo: the song has it now)
     if (bpmHold > 0) { bpm = bpmGoal = bpmHold; bpmRate = 0; }
-    else if (sync || mapped || !playing) { bpm = sync ? std::clamp(host.bpm, 20.0, 400.0) : mapped ? S.bpmAt(S.loop[0] + int(std::floor(std::fmod(pos16, loopLen16) / 16 + 1e-9))) : S.bpm; bpmGoal = bpm; bpmRate = 0; }
+    else if (bends != nullptr && !bends->perBpm()) { bpmGoal = bpm; bpmRate = 0; } // (the curve's: warpBlock, below)
+    else if (sync || mapped || (!playing && !warpTail)) { bpm = sync ? std::clamp(host.bpm, 20.0, 400.0) : mapped ? S.bpmAt(S.loop[0] + int(std::floor(std::fmod(pos16, loopLen16) / 16 + 1e-9))) : S.bpm; bpmGoal = bpm; bpmRate = 0; }
     else {
-        if (S.bpm != bpmGoal) { bpmGoal = S.bpm; bpmRate = std::fabs(bpmGoal - bpm) / (BPM_GLIDE_S * sr); }
+        double& b = bends != nullptr ? bpmBase : bpm; // (a swell leans on it)
+        if (S.bpm != bpmGoal) { bpmGoal = S.bpm; bpmRate = std::fabs(bpmGoal - b) / (BPM_GLIDE_S * sr); }
         const double step = bpmRate * double(n);
-        bpm = std::fabs(bpmGoal - bpm) <= step ? bpmGoal : bpm + (bpmGoal > bpm ? step : -step);
+        b = std::fabs(bpmGoal - b) <= step ? bpmGoal : b + (bpmGoal > b ? step : -step);
+        if (b == bpmGoal) warpTail = false;
     }
+    if (bends == nullptr || !bends->perBpm()) bpmBase = bpm;
     if (follow_) {
         queuedPreview = arrivingPreview = {};
         if (!playing) { playing = true; pos16 = host.pos16; relocate(pos16); }
@@ -1338,6 +1404,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     hostWasPlaying = follow_;
     if (songAt >= 0 && (!playing || follow_)) songAt = -1; // (the host's clock leads: no locate of ours)
     if (songAt >= 0 && pos16 >= songAt - 1e-9) songHandover();
+    warpBlock(n);
 
     std::fill_n(bridgeBuf.data(), S.nTracks * maxBlock, 0.f);
     for (int t = 0; t < S.nTracks; ++t) std::fill_n(&trackBuf[size_t(t * 2 * maxBlock)], 2 * maxBlock, 0.f);
@@ -1367,7 +1434,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     glfo = s88m::sin(float(2 * PI * glfoPh));
 
     const double sps = s16();
-    const double p0 = pos16, p1 = playing ? p0 + n / sps : p0;
+    const double p0 = pos16, p1 = warpOn ? warp.pos(warpX + n) : playing ? p0 + n / sps : p0;
     outClock(p0, p1, sps, n); // ---- MIDI out (section 60): the clock; the tracks' controllers where they moved
     for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].midiPort > 0) outControls(t);
     spanP0 = p0; spanSps = sps;
@@ -1383,17 +1450,25 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         // beats: the metronome, and an armed resample starts on a bar
         for (; barNext * 4 < p1 && numPending < maxPending; barNext += 1) pend[numPending++] = { barNext * 4, ev::BEAT, 0, uint8_t(rtmod(long(barNext), 4) == 0 ? 1 : 0), 0, 0 };
         // take the events that fall in this block
+        // (on a curve each at the first sample at or after its own time, a note's end two before; else by the block's tempo)
         for (int i = 0; i < numPending;) {
-            if (pend[i].pos < p1) {
+            int off = 0;
+            bool now = pend[i].pos < p1;
+            if (warpOn) {
+                now = pend[i].pos < p1 + 0.05;
+                if (now) { off = warpFrame(pend[i].pos) - ((pend[i].type & 7) == ev::OFF ? 2 : 0); now = off < n; }
+            } else off = int(std::floor((pend[i].pos - p0) * sps));
+            if (now) {
                 const Pending& e = pend[i];
-                due[nd] = { std::clamp(int(std::floor((e.pos - p0) * sps)), 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, nd };
+                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, nd };
                 ++nd;
                 pend[i] = pend[--numPending];
             } else ++i;
         }
         // by position, and events at one position (a chord, a bar's first hits) in the order taken: a total order, so every
         // standard library sorts them alike (std::sort leaves ties where it likes: libc++ and libstdc++ parted above 16 events)
-        std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });
+        if (warpOn) std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.off != b.off ? a.off < b.off : a.pos != b.pos ? a.pos < b.pos : a.seq < b.seq; });
+        else std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });
     }
 
     int pos = 0, di = 0, mj = 0;
@@ -1493,16 +1568,18 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             const int late = pdcTotal.load(std::memory_order_relaxed) + loopLate();
             for (int i = 0; i < n; ++i) {
                 double wrap = 0;
-                if (late > 0 && p0 * sps + double(i - late) < -1e-6) continue; // (before the song: what played before it)
-                const double s = songSteps(ar.track, p0 + double(i - late) / sps, wrap);
+                const double at = warpOn ? warp.pos(warpX + double(i - late)) : p0 + double(i - late) / sps;
+                if (late > 0 && (warpOn ? at < -1e-9 : p0 * sps + double(i - late) < -1e-6)) continue; // (before the song: what played before it)
+                const double s = songSteps(ar.track, at, wrap);
                 if (s < 0) continue;
+                auto past = [&](double bar16) { return warpOn ? warp.scale * (warp.map->at(s) - warp.map->at(bar16)) : (s - bar16) * sps; }; // (samples since a bar of the song)
                 if (ar.state == 1) {
-                    double d = (s - in16) * sps;
+                    double d = past(in16);
                     if (std::fabs(d - std::round(d)) < 1e-4) d = std::round(d);
                     if (d < 0 || d >= sps * 16) continue; // (not yet; or the place came round past it: a loop)
-                    ar.state = 2; ar.len = 0;
+                    ar.state = 2; ar.len = 0; ar.bent = warpOn;
                 }
-                if (out16 >= 0) { double d = (s - out16) * sps; if (std::fabs(d - std::round(d)) < 1e-4) d = std::round(d); if (d >= 0 && d < sps * 16) { runCommand({ Command::AudioRecStop }); break; } }
+                if (out16 >= 0) { double d = past(out16); if (std::fabs(d - std::round(d)) < 1e-4) d = std::round(d); if (d >= 0 && d < sps * 16) { runCommand({ Command::AudioRecStop }); break; } }
                 const float l = inL != nullptr ? inL[i] : 0.f, r = inR != nullptr ? inR[i] : l;
                 ar.buf[ar.len * 2] = int16_t(std::lround(clampf(l, -1, 1) * 32767)); ar.buf[ar.len * 2 + 1] = int16_t(std::lround(clampf(r, -1, 1) * 32767));
                 if (++ar.len >= ar.cap) { runCommand({ Command::AudioRecStop }); break; }

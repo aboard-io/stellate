@@ -85,8 +85,11 @@ void renderEffect(float* L, float* R, long n, const EffectSpec& fx);
 // A stretched clip's grains (WSOLA): each starts within 10 ms of where the song is, where it lines up best with the grain
 // before it (so the overlaps add in phase and the pitch holds). The last two grains' starts are kept here, a track's,
 // for the clip that last stretched (by its take and place); after a jump the grain before is taken where the song was.
+// bend: the song's tempo curve, its places the song's (null: a steady tempo, ds and secPerStep say it). A free clip then
+// runs from its own start by the samples since; a locked one is placed by the map, stretched unless the tempo over the
+// whole of it is steady and its own.
 struct StretchRt { int media = -1; double at = -1; long j[2] = { -1, -1 }; double a[2] = { 0, 0 }; };
-void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* L, float* R, StretchRt* st = nullptr);
+void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* L, float* R, StretchRt* st = nullptr, const TempoClock* bend = nullptr);
 // the clip's length on the song, in sixteenths (free: at secPerStep)
 double clipSteps(const Clip& c, double secPerStep);
 // every clip of the song's AUDIO tracks pointed at its take (null when the machine has none of that id, or when room

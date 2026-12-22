@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 3980,
+ "count": 3983,
  "strings": [
   {
    "id": "001698d357",
@@ -357,6 +357,13 @@
    "text": "Tuck the bass under the break",
    "at": [
     "studios/breaks-resample:18 step(goal)"
+   ]
+  },
+  {
+   "id": "03628e8e64",
+   "text": "Each bar hurries and gives the time back (below 0: holds, then hurries)",
+   "at": [
+    "libraries/ui-tl-top:21 map:tip"
    ]
   },
   {
@@ -2389,7 +2396,7 @@
    "id": "14524026cb",
    "text": "Auto-apply on curve drag release",
    "at": [
-    "libraries/ui-tl-top:191 p_btn(tip)"
+    "libraries/ui-tl-top:220 p_btn(tip)"
    ]
   },
   {
@@ -3690,7 +3697,7 @@
    "id": "1fe82d1a43",
    "text": "Set section transition mode & length",
    "at": [
-    "libraries/ui-tl-top:155 p_menu(tip)"
+    "libraries/ui-tl-top:184 p_menu(tip)"
    ]
   },
   {
@@ -4017,7 +4024,7 @@
    "id": "22845e1096",
    "text": "Energy & Genre Qualities — overlapping multi-curve song transforms",
    "at": [
-    "libraries/ui-tl-top:188 map:title"
+    "libraries/ui-tl-top:217 map:title"
    ]
   },
   {
@@ -5444,7 +5451,7 @@
    "id": "2dc7e40019",
    "text": "Duplicate section",
    "at": [
-    "libraries/ui-tl-top:49 p_btn(tip)"
+    "libraries/ui-tl-top:78 p_btn(tip)"
    ]
   },
   {
@@ -6007,7 +6014,7 @@
    "id": "32b66ef6c7",
    "text": "Double-click to loop scene · Drag right edge to stretch",
    "at": [
-    "libraries/ui-tl-top:43 map:title"
+    "libraries/ui-tl-top:72 map:title"
    ]
   },
   {
@@ -7004,7 +7011,7 @@
    "id": "3a083c2eb9",
    "text": ") — opens Circle of Fifths & Tonnetz",
    "at": [
-    "libraries/ui-tl-top:94 map:title"
+    "libraries/ui-tl-top:123 map:title"
    ]
   },
   {
@@ -8561,7 +8568,7 @@
    "id": "48a9b31c07",
    "text": "Drag to stretch or shrink section length (bars)",
    "at": [
-    "libraries/ui-tl-top:52 map:title"
+    "libraries/ui-tl-top:81 map:title"
    ]
   },
   {
@@ -8753,7 +8760,7 @@
    "id": "4aa19b51dc",
    "text": "Remove scene",
    "at": [
-    "libraries/ui-tl-top:50 p_btn(tip)"
+    "libraries/ui-tl-top:79 p_btn(tip)"
    ]
   },
   {
@@ -11059,6 +11066,13 @@
    ]
   },
   {
+   "id": "5fb8ea9042",
+   "text": "Tempo curve",
+   "at": [
+    "libraries/ui-tl-top:45 p_btn(tip)"
+   ]
+  },
+  {
    "id": "5fdf865cae",
    "text": "Matrix dots",
    "at": [
@@ -11924,7 +11938,7 @@
    "id": "66bd9f7907",
    "text": "Decrease section length (-1 bar, Shift: -4)",
    "at": [
-    "libraries/ui-tl-top:37 p_btn(tip)"
+    "libraries/ui-tl-top:66 p_btn(tip)"
    ]
   },
   {
@@ -11952,7 +11966,7 @@
    "id": "66f4eebff4",
    "text": "Click to locate · Double-click to loop bar ",
    "at": [
-    "libraries/ui-tl-top:14 map:title"
+    "libraries/ui-tl-top:39 map:title"
    ]
   },
   {
@@ -12047,7 +12061,7 @@
    "id": "677341c34a",
    "text": "Increase section length (+1 bar, Shift: +4)",
    "at": [
-    "libraries/ui-tl-top:39 p_btn(tip)"
+    "libraries/ui-tl-top:68 p_btn(tip)"
    ]
   },
   {
@@ -13877,6 +13891,13 @@
    ]
   },
   {
+   "id": "777f552ea8",
+   "text": "Back to one tempo",
+   "at": [
+    "libraries/ui-tl-top:19 p_btn(tip)"
+   ]
+  },
+  {
    "id": "77912ba35e",
    "text": "Shift only the chosen hits. Hear them walk past the steady beat.",
    "at": [
@@ -14410,7 +14431,7 @@
     "libraries/ui-modals-c:51 p_btn(tip)",
     "libraries/ui-modals-c:128 p_btn(tip)",
     "libraries/ui-modals-d:130 p_btn(tip)",
-    "libraries/ui-tl-top:104 map:title"
+    "libraries/ui-tl-top:133 map:title"
    ]
   },
   {
@@ -14751,7 +14772,7 @@
    "id": "801512fff0",
    "text": "RIVER ROAD: ",
    "at": [
-    "songs/band-river-road:32 say"
+    "songs/band-river-road:37 say"
    ]
   },
   {
@@ -14781,7 +14802,7 @@
    "id": "8070e10fb7",
    "text": "Cycle curve arc preset",
    "at": [
-    "libraries/ui-tl-top:192 p_btn(tip)"
+    "libraries/ui-tl-top:221 p_btn(tip)"
    ]
   },
   {
@@ -16390,7 +16411,7 @@
    "id": "8ed7ad8467",
    "text": "Add section at end",
    "at": [
-    "libraries/ui-tl-top:56 p_btn(tip)"
+    "libraries/ui-tl-top:85 p_btn(tip)"
    ]
   },
   {
@@ -18007,7 +18028,7 @@
    "at": [
     "songs/acid-jam:131 say",
     "songs/acid-line:143 say",
-    "songs/band-river-road:32 say",
+    "songs/band-river-road:37 say",
     "songs/fifty-hertz:197 say",
     "songs/fugue-stellate:62 say",
     "songs/fugue:170 say",
@@ -20200,7 +20221,7 @@
    "id": "af955724f5",
    "text": "Transform song by all 6 overlapping curves (1 undo step)",
    "at": [
-    "libraries/ui-tl-top:190 p_btn(tip)"
+    "libraries/ui-tl-top:219 p_btn(tip)"
    ]
   },
   {
@@ -26870,7 +26891,7 @@
    "id": "ea7a72fe39",
    "text": "Edit chord ",
    "at": [
-    "libraries/ui-tl-top:94 map:title"
+    "libraries/ui-tl-top:123 map:title"
    ]
   },
   {
@@ -27798,7 +27819,7 @@
    "id": "f2cd7c777e",
    "text": "Add section",
    "at": [
-    "libraries/ui-tl-top:63 p_btn(tip)"
+    "libraries/ui-tl-top:92 p_btn(tip)"
    ]
   },
   {
@@ -28060,7 +28081,7 @@
    "id": "f52e631233",
    "text": "Reset curves & restore baseline",
    "at": [
-    "libraries/ui-tl-top:193 p_btn(tip)"
+    "libraries/ui-tl-top:222 p_btn(tip)"
    ]
   },
   {

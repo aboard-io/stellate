@@ -1584,6 +1584,31 @@ const vowelArc = x => { // -1 (IY) .. +1 (UW) along the vowel arc
   const p = (clamp(x, -1, 1) + 1) / 2 * (VOWEL_ARC.length - 1), i = Math.floor(p), f = p - i, a = /** @type {{ f1: number, f2: number, f3: number }} */ (PH[VOWEL_ARC[i]]), b = /** @type {{ f1: number, f2: number, f3: number }} */ (PH[VOWEL_ARC[Math.min(i + 1, VOWEL_ARC.length - 1)]]);
   return [a.f1 + (b.f1 - a.f1) * f, a.f2 + (b.f2 - a.f2) * f, a.f3 + (b.f3 - a.f3) * f];
 };
+// a song's tempo curve as the engine has it (src/stellate88/Tempo.cpp; docs/STELLATE88.md, "The tempo curve"): null where
+// the tempo is one, else at(step) seconds from the song's start, step(seconds) back, bpm(step), and secs, the whole song
+M.TEMPO_TO = ['HOLD', 'LINE', 'LATE', 'EARLY'];
+M.tempoMap = song => {
+  const pts = (song.tempo || []).map(p => ({ at: Math.round(clamp(+(p.bar || 0), 0, 9999) * 16), bpm: clamp(+(p.bpm || 120), 20, 300), to: M.TEMPO_TO.indexOf(p.to || 'HOLD') })).sort((a, b) => a.at - b.at);
+  const swell = clamp(+(song.swell || 0), -50, 50) / 100, cells = (song.sections || []).reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0) * 16;
+  if ((!pts.length && !swell) || !cells) return null;
+  if (!pts.length || pts[0].at > 0) pts.unshift({ at: 0, bpm: clamp(+(song.bpm || 120), 20, 300), to: 0 });
+  /** @type {(cell: number) => number} */
+  const seg = cell => { let k = 0; while (k + 1 < pts.length && pts[k + 1].at <= cell) ++k; return k; };
+  /** @type {(k: number, p: number) => number} */
+  const line = (k, p) => { const a = pts[k], b = pts[k + 1]; if (!b || a.to < 1) return a.bpm; const x = (p - a.at) / (b.at - a.at); return a.bpm + (b.bpm - a.bpm) * (a.to === 2 ? x * x : a.to === 3 ? x * (2 - x) : x); };
+  /** @type {(k: number, p: number) => number} */
+  const len = (k, p) => 15 / line(k, p) * (1 - swell * Math.sin(2 * Math.PI * (p % 16) / 16));
+  const GX = [0.046910077030668, 0.23076534494715845, 0.5, 0.7692346550528415, 0.953089922969332], GW = [0.11846344252809454, 0.23931433524968324, 0.28444444444444444, 0.23931433524968324, 0.11846344252809454];
+  /** @type {(c: number, f: number) => number} */
+  const within = (c, f) => { const k = seg(c); let t = 0; for (let i = 0; i < 5; ++i) t += GW[i] * len(k, c + GX[i] * f); return t * f; };
+  const cum = [0]; for (let c = 0; c < cells; ++c) cum.push(cum[c] + within(c, 1));
+  /** @type {(p: number) => number} */
+  const at = p => { const n = Math.floor(p / cells), q = p - n * cells, c = Math.min(cells - 1, Math.floor(q)); return n * cum[cells] + cum[c] + within(c, q - c); };
+  return { secs: cum[cells], at,
+    bpm: p => { const q = p - Math.floor(p / cells) * cells; return 15 / len(seg(Math.floor(q)), q); },
+    step: t => { const n = Math.floor(t / cum[cells]), r = t - n * cum[cells]; let lo = 0, hi = cells; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= r) lo = m; else hi = m; }
+      let f = (r - cum[lo]) / (cum[lo + 1] - cum[lo]); for (let i = 0; i < 4; ++i) f = clamp(f - (within(lo, f) - (r - cum[lo])) / len(seg(lo), lo + f), 0, 1); return n * cells + lo + f; } };
+};
 // internals the sound engine shares
 M._internal = { W_NOISE, W_METAL, W_TABLE, SYNC_BEATS, LFO_DIV_BEATS, DIV_STEPS, ECHO_BEATS, PH, synthSample, lfoValue, vowelArc, lfo, route };
 })();

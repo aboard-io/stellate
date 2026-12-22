@@ -868,7 +868,7 @@ void Studio::takeRecorded() {
     Json* tr = &doc.find("tracks")->at(size_t(t));
     if (!(*tr)["clips"].isArray()) tr->set("clips", Json::array());
     Json c = Json::object();
-    c.set("media", id); c.set("at", double(in) * 16); c.set("lock", 1); c.set("bpm", bpm);
+    c.set("media", id); c.set("at", double(in) * 16); c.set("lock", eng->audioRecBent() ? 0 : 1); c.set("bpm", bpm); // (under a tempo curve it has no one tempo: free)
     tr->find("clips")->push(std::move(c));
     ++songVer;
     publish();

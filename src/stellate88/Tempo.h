@@ -1,0 +1,50 @@
+// STELLATE 88: the tempo curve (docs/STELLATE88.md, "The tempo curve"). The time of a place in the song is the integral of
+// a sixteenth's length up to it; the place at a time is its inverse. Both depend on the place alone, never on the blocks
+// the song is played in. Made when a song is read (it allocates); read by the audio thread (it does not).
+#pragma once
+#include <vector>
+
+namespace s88 {
+
+enum TempoTo { TEMPO_STEP = -1, TEMPO_HOLD, TEMPO_LINE, TEMPO_LATE, TEMPO_EARLY, TEMPO_TO_COUNT }; // STEP: an older map's point
+extern const char* const TEMPO_TO_NAMES[TEMPO_TO_COUNT]; // "HOLD" .. "EARLY"
+struct TempoPoint { int at = 0; double bpm = 120; int to = TEMPO_STEP; }; // at: sixteenths from the song's first bar
+
+class TempoMap {
+public:
+    static constexpr int maxCells = 1 << 18; // (16384 bars; a longer song keeps the steady clock)
+    void clear();
+    // the points of a song of `cells` sixteenths at `bpm`, in order, and its swell (-50..50): time in seconds
+    void make(double bpm, const std::vector<TempoPoint>& points, double swell, int cells);
+    // the swell alone: a bar of it at 1 BPM, over and over (the caller divides the time by the tempo, which may move)
+    void makeSwell(double swell);
+    bool on() const { return !cum.empty(); }
+    bool perBpm() const { return unit; }
+    double period() const { return double(cells); }
+    double at(double place) const;        // the time of a place (any: the map repeats each period)
+    double place(double time) const;      // the place at a time
+    double length(double place) const;    // a sixteenth's length there
+    double steady(double a, double b) const; // the one tempo from a to b (0: it bends or steps there)
+
+private:
+    struct Seg { double at, end, b0, b1; int to; };
+    double lengthIn(int cell, double f) const;
+    double within(int cell, double f) const; // the time from a cell's start to f of it
+    std::vector<Seg> segs;
+    std::vector<int> segOf;  // each cell's
+    std::vector<double> cum; // the time at each cell's start, and at the end
+    double swell = 0;
+    int cells = 0;
+    bool unit = false;
+};
+
+// the map as the engine plays it: samples from the start of a pass of the song (origin, the transport's sixteenths)
+struct TempoClock {
+    const TempoMap* map = nullptr;
+    double scale = 1, origin = 0;
+    double sample(double pos16) const { return scale * map->at(pos16 - origin); }
+    double pos(double sample) const { return origin + map->place(sample / scale); }
+    double samples16(double pos16) const { return scale * map->length(pos16 - origin); } // a sixteenth's samples there
+};
+
+} // namespace s88
