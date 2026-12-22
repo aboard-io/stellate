@@ -137,7 +137,13 @@ function xy(c, first, set) {
 function grid(c, rows, set) { // rows: [[name, [on]]]
   const box = el('div', 'doc-grid'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', c.label); if (c.label) box.append(el('span', 'doc-grid-title', c.label)); let paintTo = null;
   rows.forEach(([name, on], r) => { const row = el('div', 'doc-step-row'); if (name) row.append(el('b', '', name)); const cells = el('div', 'doc-step-cells'); cells.style.gridTemplateColumns = 'repeat(' + on.length + ', minmax(0, 1fr))';
-    on.forEach((v, i) => { const b = el('button', v ? 'on' : i % 8 < 4 ? '' : 'alt'); b.type = 'button'; b.dataset.at = r + ',' + i; b.setAttribute('aria-pressed', String(!!v)); b.setAttribute('aria-label', (name || c.label) + ', step ' + (i + 1)); cells.append(b); }); row.append(cells); box.append(row); });
+    on.forEach((v, i) => { const b = el('button', v ? 'on' : i % 8 < 4 ? '' : 'alt'); b.type = 'button'; b.dataset.at = r + ',' + i; b.setAttribute('aria-pressed', String(!!v)); b.setAttribute('aria-label', (name || c.label) + ', step ' + (i + 1)); b.tabIndex = r || i ? -1 : 0; cells.append(b); }); row.append(cells); box.append(row); });
+  const stop = b => { for (const q of box.querySelectorAll('button')) q.tabIndex = q === b ? 0 : -1; }; // (one Tab stop; the arrows go from step to step)
+  box.addEventListener('focusin', e => { if (e.target.dataset.at) stop(e.target); });
+  box.addEventListener('keydown', e => {
+    const go = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0], Home: [0, -999], End: [0, 999] }[e.key]; if (!go || !e.target.dataset.at || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); e.stopPropagation();
+    const [r, i] = e.target.dataset.at.split(',').map(Number), to = clamp(r + go[0], 0, rows.length - 1); box.querySelector(`[data-at="${to},${clamp(i + go[1], 0, rows[to][1].length - 1)}"]`).focus();
+  });
   const flip = (b, to) => { const [r, i] = b.dataset.at.split(',').map(Number); if (!!rows[r][1][i] === to) return; rows[r][1][i] = to ? 1 : 0; b.classList.toggle('on', to); b.setAttribute('aria-pressed', String(to)); set(rows); };
   box.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || e.button) return; e.preventDefault(); b.focus({ preventScroll: true }); paintTo = b.getAttribute('aria-pressed') !== 'true'; flip(b, paintTo); const over = q => { const x = document.elementFromPoint(q.clientX, q.clientY), k = x && x.closest('button'); if (k && box.contains(k)) flip(k, paintTo); }, up = () => { removeEventListener('pointermove', over); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); }; addEventListener('pointermove', over); addEventListener('pointerup', up); addEventListener('pointercancel', up); });
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (b && e.detail === 0) flip(b, b.getAttribute('aria-pressed') !== 'true'); }); return box;

@@ -42,6 +42,12 @@ try {
   for (const x of ['Add I,','Add IV,','Add V,','Add I,']) await p.click(`.crs [aria-label^="${x}"]`); assert.deepEqual(await main(),['NEXT LESSON']); await p.click('.crs button:has-text("NEXT LESSON")'); await p.waitForFunction(()=>location.hash==='#/open/learn_studio/chords/3');
   await open('learn_studio/form/5'); assert.equal(await p.locator('.crs-part').count(),7); await p.click('.crs button:has-text("+ OUTRO")'); assert(await p.locator('.crs-say.is-ok').count());
 
+  // ---- a document: a cell's views are one Tab stop, and so is a grid of steps
+  await p.goto('about:blank'); await p.goto(studio('index.html')+'#/docs/first-song'); const tab=p.locator('.doc-tabs').first(); await tab.waitFor(); assert.equal(await tab.locator('[tabindex="0"]').count(),1);
+  await tab.locator('[tabindex="0"]').focus(); await p.keyboard.press('ArrowRight'); assert.equal(await p.evaluate(()=>document.activeElement.textContent),'STAFF'); assert.equal(await tab.locator('[aria-selected="true"]').textContent(),'STAFF');
+  assert.deepEqual(await p.evaluate(()=>{ let got=null; const g=S88DocViews.control({kind:'grid',label:'Beat',key:'b',rows:['Kick','Snare'],value:['x...','..x.']},{},v=>{ got=v; }); g.id='try'; document.body.append(g); const at=()=>document.activeElement.getAttribute('aria-label'), key=k=>document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));
+    const n=g.querySelectorAll('[tabindex="0"]').length; g.querySelector('[tabindex="0"]').focus(); key('ArrowDown'); key('ArrowRight'); const name=at(); document.activeElement.click(); g.remove(); return [n,name,got]; }),[1,'Snare, step 2',['x...','.xx.']]);
+
   // ---- a phone, and a narrow box on a wide page
   await p.setViewportSize({width:390,height:844});
   for (const id of ['course/drums','course/bass/8','course/harmony','course/counterpoint','learn_studio/chords']) { await open(id); assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&document.querySelector('.crs').scrollWidth<=document.querySelector('.crs').clientWidth+1),id+' fits a phone'); }
