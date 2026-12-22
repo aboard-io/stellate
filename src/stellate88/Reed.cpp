@@ -225,7 +225,7 @@ void control(Mem m, const Ctl& c, bool first) {
     const float over = S.paired || S.cyl || S.part > 2 ? 0.f : clip(float(d - 31.5) / 4, 0, 1);
     const float mid = .6f + .15f * clip(float(d - 38) / 4, 0, 1), velr = vel0 + (mid - vel0) * .97f * over;
     // under a reed's threshold there is no note: the softest touches keep just over it, and the player shades them the rest of the way
-    static const float LEAST[10] = { .16f, .26f, .34f, 0, 0, 0, 0, 0, .10f, .33f };
+    static const float LEAST[10] = { .27f, .26f, .34f, 0, 0, 0, 0, 0, .10f, .33f };
     const float least = LEAST[row], under = velr < least ? least - velr : 0.f, vel = velr + .9f * under;
     // EMBOUCHURE: the control's travel squared, so the middle is a relaxed lip and the top end the bite that chokes
     const float E0 = clip(c.posY, 0, 1), E = E0 * E0;
@@ -287,9 +287,9 @@ void control(Mem m, const Ctl& c, bool first) {
         // down over a register's break the player eases the breath and builds the support again, as at a note's
         // start, or the cone stays up in the register it was in (fitted: without it most slurs down over the break
         // land an octave high)
-        if (mode < fromMode) S.tc = -float(FITP("tcd", .018));
+        if (mode < fromMode) S.tc = -float(FITP("tcd", S.paired ? .018 : .012));
         // (and the mouth leans at the new note's pitch, as at a start: a slur over the break fell silent for a tenth of a second)
-        S.lead = float(FITP("slead", .25)); S.leadK = float(s88m::exp(-1 / (.09 * sr))); S.leadW = float(hz / sr);
+        S.lead = float(FITP("slead", .4)); S.leadK = float(s88m::exp(-1 / (.09 * sr))); S.leadW = float(hz / sr);
     }
     // ---- the reed (its constants from the lip as it is now, set again each block)
     const float e = clip(S.emb, 0, 1);
