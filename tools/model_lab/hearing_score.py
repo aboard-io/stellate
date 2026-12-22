@@ -362,13 +362,13 @@ def judge(name, notes=8, engine='.', which='now'):
     N = loaded(name, H.spread(R, notes)); X = play(name, N, engine, which); rows = []
     for q, x in zip(N, X):
         x = H.settle(x, c['held']); m = Sound(x, q['key'], c['held'], q['off'], q['s'].pitched); t = terms(q['s'], m); rows.append(dict(t, key=int(q['key']), dyn=q['dyn'], old=float(old(name, q['x'], x, q['key'])), lufs=(q['s'].lufs, m.lufs)))
-    for r, v in zip(rows, level([r['lufs'] for r in rows])): r['level'] = float(v)
+    for r, v in zip(rows, level([r['lufs'] for r in rows])): r['level'] = np.nan if N[0].get('flat') else float(v)
     def real(P):
         F = []
         for a, b in P:
             q = loaded(name, [a, b])
             if len(q) == 2: F.append(dict(terms(q[0]['s'], q[1]['s']), old=float(old(name, q[0]['x'], q[1]['x'], a['key'])), lufs=(q[0]['s'].lufs, q[1]['s'].lufs)))
-        for r, v in zip(F, level([r['lufs'] for r in F])): r['level'] = float(v)
+        for r, v in zip(F, level([r['lufs'] for r in F])): r['level'] = np.nan if P[0][0].get('flat') else float(v)
         return F
     kind, P = takes(name, R); F = real(P); wide = {}
     if kind == 'same note twice':          # (what the looser kinds of pair come to here, so that where they are all there is they can be brought down)

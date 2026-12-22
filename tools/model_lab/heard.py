@@ -79,10 +79,35 @@ for n, label, now, old in (
         ('ride', 'Ride cymbal', 'kit:ad_jride', 1), ('crash', 'Crash cymbal', 'kit:ad_crash', 1)):
     CATALOG[n] = _i(label, 'drums and percussion', now, now if old else None, ('drum', n), held=False)
 # (modelled, and no recording to hold them against)
-UNHEARD = ['Djembe (its fit borrowed a small darbuka)', 'Flugelhorn', 'Pan pipes', 'Shakuhachi', 'Melodica', 'Tonewheel organ', 'Clavinet', 'Music box', 'Oud', 'Koto', 'Dulcimer', 'Brush snare', 'Church bell', 'Singing voices']
+UNHEARD = ['Djembe (its fit borrowed a small darbuka)', 'Flugelhorn', 'Tonewheel organ', 'Clavinet', 'Brush snare', 'Church bell', 'Singing voices']
 
 
 for n in ('accordion', 'harmonica', 'harmonium'): CATALOG[n]['op'] = dict(posZ=127)   # (recorded with one bank of reeds: the model's second is left off, as in its fit)
+
+
+# ---- the sampler library that comes with GarageBand and Logic, where it is installed: instruments with no other recording,
+# and second sets for some that have one. It may be studied where it lies, and never copied into the repository or published.
+# Its notes are edited: cut at the start, looped or faded at the end, many brought to one peak ("flat": no level to compare).
+APPLE = Path('/Library/Application Support/GarageBand/Instrument Library/Sampler/Sampler Files')
+LOGIC = Path('/Library/Application Support/Logic/EXS Factory Samples/04 Keyboards')
+N3, NAME = r'n(\d{3}|\d\d)\.aif$', r'([A-G]#?\d)'
+LIBRARY = {                                # folder; (pattern of a name whose last group is the key, dynamic, velocity); semitones its names are out
+    'oud': ('Turkish Oud Lute', [(r'Nvb_(\d\d)p', 'p', 60), (r'Nvb_(\d\d)f', 'f', 111)], 0, True),
+    'koto': ('Japanese Koto', [(rf'nrm v{v} {N3}', f'v{v}', q) for v, q in ((3, 40), (5, 80), (7, 115))], 0, False),
+    'dulcimer': ('Celtic Hammered Dulcimer', [(rf'-{k} {NAME}[a-z]\.aif$', k, q) for k, q in (('sft', 40), ('med', 80), ('hrd', 115))], 24, False),
+    'shakuhachi': ('Japanese Shakuhachi Flute', [(r'nrm ' + N3, 'mf', 80)], 0, False),
+    'panpipes': ('Peruvian Panpipes', [(r'SoftAtk ' + N3, 'pp', 50), (r'HardAtk ' + N3, 'mf', 90)], 0, False),
+    'englishhorn': ('English Horn Solo', [(r'sus_m[fp]_' + NAME, 'mf', 80)], 0, True),
+    'sitar': ('Indian Sitar', [(r'Nvb_(\d\d)p', 'p', 60), (r'Nvb_(\d\d)f', 'f', 111)], 0, True),
+    'fiddle': ('Irish Fiddle', [(r' vib ' + N3, 'mf', 80)], 0, True), 'plainfiddle': ('Irish Fiddle', [(r'novib ' + N3, 'mf', 80)], 0, True),
+    'tenor': ('Tenor Sax', [(r'TESLNOM([A-G]\d)X01$', 'mf', 80), (r'TESLNOM([A-G]#\d)X1$', 'mf', 80)], 12, True),
+    'musicbox': (LOGIC / 'Music Box_consolidated.caf', None, 0, True), 'melodica': (LOGIC / 'Toy Melodica_consolidated.caf', [62, 66, 67, 69, 71, 72, 74, 76], 0, True)}
+for n, label, family, now, before, held in (
+        ('shakuhachi', 'Shakuhachi', 'winds', 'MODEL SHAKUHACHI', 'SHAKUHACHI', 1), ('panpipes', 'Pan pipes', 'winds', 'MODEL PAN PIPES', 'PAN FLUTE', 1), ('melodica', 'Melodica (against a toy one)', 'reeds and organs', 'MODEL MELODICA', 'MELODICA', 1),
+        ('musicbox', 'Music box', 'keys and mallets', 'MODEL MUSIC BOX', 'MUSIC BOX', 0), ('oud', 'Oud', 'plucked strings', 'MODEL OUD', 'OUD', 0), ('koto', 'Koto', 'plucked strings', 'MODEL KOTO', 'KOTO', 0), ('dulcimer', 'Hammered dulcimer', 'plucked strings', 'MODEL DULCIMER', 'DULCIMER', 0)):
+    CATALOG[n] = _i(label, family, now, before, ('library', n), held=bool(held))
+for n, of, label in (('englishhorn', 'englishhorn', 'English horn, second set'), ('tenor', 'tenor', 'Tenor saxophone, second set'), ('sitar', 'sitar', 'Sitar, second set'), ('fiddle', 'violin', 'Violin, against a fiddle'), ('plainfiddle', 'violin', 'Violin, against a fiddle without vibrato')):
+    c = CATALOG[of]; CATALOG[n if n not in CATALOG else n + '2'] = _i(label, c['family'], c['now'], c['before'], ('library', n), held=c['held'], second=True)
 
 
 CATALOG['timpani']['key'] = 46   # (the recorded drum stands a semitone over the key its file names)
@@ -122,6 +147,42 @@ def place(x, held, secs, key):
     y = y[:int((secs + .5 if held else secs) * SR)]
     if off is not None and off > len(y) / SR - .06: off = None
     return y, off
+
+
+def one_side(x):
+    """One channel of a stereo sound: the middle where the two agree, else the louder (summed, a wide pair would cancel)."""
+    if np.corrcoef(x[:, 0], x[:, 1])[0, 1] > .9: return x.mean(1)
+    return x[:, int(np.sum(x[:, 1] ** 2) > np.sum(x[:, 0] ** 2))]
+
+
+def library_load(path, at=None):
+    cut = ['-ss', str(at[0]), '-t', str(at[1] - at[0])] if at else []
+    raw = subprocess.run(['ffmpeg', '-v', 'error', *cut, '-i', str(path), '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return one_side(np.frombuffer(raw, np.float32).reshape(-1, 2).astype(float))
+
+
+def library_index(src):
+    """A library folder's plain notes, those whose pitch is what their names say. Kept in build/work, as names and numbers only."""
+    where, what, shift, flat = LIBRARY[src]; path = APPLE / where; R = []
+    if not path.exists(): return []
+    kept = ROOT / f'build/work/library-{src}.json'
+    if kept.exists(): return json.loads(kept.read_text())
+    if path.is_dir():
+        for f in sorted(path.rglob('*')):
+            for pat, dyn, vel in what:
+                if m := re.search(pat, f.name): k = m[m.lastindex]; R.append(dict(key=(int(k) if k.isdigit() else wk.key_of(k)) + shift, vel=vel, dyn=dyn, lib=str(f)))
+    else:                                  # (one long file, silence between its notes)
+        x = library_load(path); e = wk.envelope(x, SR, .02, .01); on = np.convolve(e > -75, np.ones(5), 'same') > 0; ed = np.flatnonzero(np.diff(np.concatenate([[0], on.astype(int), [0]]))).reshape(-1, 2) * .01; ed = [(a, b) for a, b in ed if b - a > 1.5]
+        for i, (a, b) in enumerate(ed):
+            if isinstance(what, list): k = what[i // 2] if i // 2 < len(what) else None
+            else: y = x[int(a * SR):int(min(b, a + 1.5) * SR)]; Y = np.abs(np.fft.rfft(y * np.hanning(len(y)), 1 << 17)); f = np.argmax(Y) * SR / (1 << 17); k = int(round(69 + 12 * np.log2(max(f, 20) / 440)))
+            if k and 36 <= k <= 110: R.append(dict(key=k, vel=88, dyn='one', lib=str(path), at=(max(0, a - .05), float(b))))
+    out, seen = [], {}
+    for r in R:
+        x = library_load(r['lib'], r.get('at')); y = high(x, r['key']); a = blow(y) + int(.12 * SR); f, _ = wk.pitch(y[a:a + SR // 2], float(wk.hz(r['key'])), SR, 1.5)
+        if len(y) - a < SR // 3 or abs(1200 * np.log2(f / wk.hz(r['key']))) > 60: continue
+        q = seen.setdefault((r['key'], r['dyn']), []); out.append(dict(r, set=src, take=len(q), flat=flat)); q.append(r)
+    kept.parent.mkdir(parents=True, exist_ok=True); kept.write_text(json.dumps(out)); return out
 
 
 def phil_index(zipname, name, technique):
@@ -170,6 +231,7 @@ def index(name):
         seen = {}
         for r in R: q = seen.setdefault((r['stroke'], r['dyn']), []); r['take'] = len(q); q.append(r)
     elif kind == 'phil': R = phil_notes(name)
+    elif kind == 'library': R = library_index(src)
     return R
 
 
@@ -186,7 +248,10 @@ def note(name, r, secs=2.5):
     held = CATALOG[name]['held']
     try:
         if 'x' in r: x = np.asarray(r['x'], float)[:int(min(secs, r['len']) * SR)]; return dict(r, x=x, off=None)
-        if 'zip' in r: x = phil_load(r)
+        if 'lib' in r:                     # (what is looped is left out near its end, where it may be blended)
+            x = library_load(r['lib'], r.get('at')); x = x[:len(x) - int(min(.5, len(x) / SR * .2) * SR)] if held else x
+            if not held: x = high(x, r['key']); a = blow(x); x = np.concatenate([np.zeros(max(0, LEAD - a)), x[max(0, a - LEAD):]]); return dict(r, x=x[:int(secs * SR)], off=None)
+        elif 'zip' in r: x = phil_load(r)
         elif 'row' in r:
             import recordings
             x = recordings.note(r['row'], 6.0).astype(float); x = np.concatenate([np.zeros(LEAD), x[max(0, recordings.onset(x) - 0):]]); return dict(r, x=x[:int(secs * SR)], off=None)

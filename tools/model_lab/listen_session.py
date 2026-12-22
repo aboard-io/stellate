@@ -69,7 +69,7 @@ def material(a):
     items = [dict(kind='note', rec=q['x'], key=q['key'], held=c['held'], off=q['off'], vel=q['vel'], what=f"One note, {loudword(q['vel'])}", job=lambda w, q=q: H.note_job(name, q, w)) for q in N]
     P = H.phrases(name, 3) if c['phil'] and c['held'] else []; P = [q for q in P if q['tech'] != 'swell'][:1] + [q for q in P if q['tech'] == 'swell'][:1]
     items += [dict(kind='phrase', rec=q['x'], key=q['notes'][0][1], held=True, notes=q['notes'], what='A phrase, ' + q['words'] if q['tech'] != 'swell' else 'A long note, ' + q['words'], job=lambda w, q=q: H.phrase_job(name, q, w)) for q in P]
-    p = None if c['held'] else assembled(name, R, rng)
+    p = None if c['held'] or R[0].get('flat') else assembled(name, R, rng)   # (flat: every note was brought to one peak, so no line of them softens)
     if p: items.append(dict(kind='line', rec=p['x'], key=p['notes'][0][1], held=False, what='A line, each stroke softer (put together from single recorded ones)', job=lambda w, p=p: line_job(name, p, w)))
     sides = {}
     for which, eng in (('now', now), ('before', before)):
@@ -118,7 +118,7 @@ def order(T):
 def prepare(a):
     d = Path(a.dir)
     if (d / 'session.json').exists(): sys.exit(f'{d} holds a session already')
-    names = a.names or [n for n, c in H.CATALOG.items() if c['before'] != c['now'] or c['refs'][0] in ('wind', 'pluck', 'drum') or c['held']]
+    names = a.names or [n for n, c in H.CATALOG.items() if not c.get('second') and (c['before'] != c['now'] or c['refs'][0] in ('wind', 'pluck', 'drum') or c['held'])]
     if (bad := [n for n in names if n not in H.CATALOG]): sys.exit('no such instrument: ' + ', '.join(bad) + '\nthere are: ' + ' '.join(H.CATALOG))
     seed = a.seed if a.seed is not None else secrets.randbits(32); rng = np.random.default_rng(seed); info, none = [], []
     for e in (a.now, a.before): info.append(H.render(e, [], 1)[0])

@@ -45,6 +45,9 @@ def line(gap):
 j = S.joins(line(0), notes); near, far = S.join_steps(j, S.joins(line(0) * .5, notes))[0], S.join_steps(j, S.joins(line(.05), notes))[0]
 check(near < .1 and far > 2, f'silences between the notes of a phrase are told by the joins ({far:.1f} against {near:.1f})')
 
+# a stereo recording: a pair out of step is not summed, which would cancel it
+u = np.sin(np.arange(SR) * .05); wide = S.H.one_side(np.stack([u, -.8 * u], 1)); check(np.allclose(wide, u), 'a wide stereo pair is heard by its louder side'); check(np.allclose(S.H.one_side(np.stack([u, .8 * u], 1)), .9 * u), 'and a narrow one by its middle')
+
 # the weights: they stay for few answers and for answers at random, and move for many that agree
 rng = np.random.default_rng(3); truth = np.zeros(len(S.TERMS)); truth[S.TERMS.index('noise')] = 1.2; truth[S.TERMS.index('tone')] = .1
 def trials(n, sense):
