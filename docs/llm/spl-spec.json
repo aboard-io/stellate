@@ -7305,6 +7305,7 @@
     ],
     "sub.dissolve": [
       "k",
+      "g",
       "value"
     ],
     "sub.dupVar": [
@@ -7319,6 +7320,7 @@
       "n",
       "value"
     ],
+    "sub.life": [],
     "sub.line": [
       "k",
       "from",
@@ -7359,6 +7361,11 @@
     "sub.show": [
       "k",
       "v",
+      "value"
+    ],
+    "sub.type": [
+      "k",
+      "type",
       "value"
     ],
     "sub.ungroup": [

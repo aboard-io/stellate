@@ -26,6 +26,32 @@ type PanelValue = number | number[] | string;
 interface SubPanel { input?: number[]; src: string; controls: { key: string; value: PanelValue }[] }
 /** a LIFE SUB's automaton (sub-life.js) */
 interface SubLifeData { rule: string; seed?: number; fill?: number; cells?: number[]; wrap?: number; end?: 'AGAIN' | 'NEW' | 'HOLD'; every?: number; step?: number; keys?: 'SCALE' | 'FIVE' | 'ALL'; most?: number; join?: number; v?: number; flat?: number; fresh?: number }
+/** ui/os/music/automata.js: a picture's cells and how loud each is, the run of a rule, and the rules there are */
+interface LifeFrame { cells: Uint8Array; loud: Uint8Array }
+interface LifeRun { rule: any; rows: number; cols: number; frame(g: number): LifeFrame; length(g?: number): number }
+interface LifeRule { family: string; name: string; rule: string; about: string; from: string; fill: number }
+interface S88AutomataApi {
+  begin(o: { rule: string; rows: number; cols: number; wrap?: number; seed?: number; fill?: number; cells?: number[] | null; end?: string }): LifeRun;
+  notes(f: LifeFrame, rows: number, cols: number, o: { most?: number; join?: number; v?: number; flat?: number; fresh?: number }): { c: number; r: number; len: number; v: number }[];
+  shape(name: string, rows: number, cols: number, rule: string): number[] | null;
+  shapesFor(rule: string): { id: string; name: string }[];
+  typed(text: string): string | null; nameOf(rule: string): string; longest(rows: number, cols: number): number;
+  RULES: LifeRule[]; SHAPES: [string, string][]; [k: string]: any;
+}
+/** ui/os/doc/sub-life.js: what a LIFE SUB's settings make of its box */
+interface LifeGrid { keys: number[]; rows: number; cols: number; step: number }
+type LifeSettings = Required<Omit<SubLifeData, 'cells'>> & { cells?: number[] };
+interface S88SubLifeApi {
+  DEFAULTS: { [k: string]: any }; ENDS: string[]; KEYS: string[];
+  of(u: Partial<Sub>): LifeSettings; ruleOf(t: string): string | null; isShape(t: string): boolean;
+  grid(s: any, drum: boolean, u: any): LifeGrid; run(s: any, drum: boolean, u: any): { l: LifeSettings; g: LifeGrid; run: LifeRun };
+  asked(s: any, drum: boolean, u: any, a: { [k: string]: any }): { [k: string]: any }; change(l: any, by: { [k: string]: any }): SubLifeData | null;
+  pictureAt(u: any, plays: number): number; notesOf(s: any, drum: boolean, u: any, g: number): Note[];
+  cellsFrom(s: any, drum: boolean, u: any, notes: any[], joined: boolean): number[]; rebase(s: any, drum: boolean, u: any, to: any): SubLifeData | undefined;
+}
+/** ui/os/doc/sub-types.js: the types of SUB, one entry each (its header says what an entry has) */
+interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; dock?: string; over?: string; field?: 'life'; schema?(b: any): any; enter?(x: any): Op[]; leave?(x: any): Op[]; notes?(s: any, drum: boolean, u: any, plays: number): any[] }
+interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; grown(s: any, t: number, pat: any, sec: number, n?: number): Note[][] | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
 interface Pattern { padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[] }
@@ -304,3 +330,6 @@ declare var S88Names: S88NamesApi;
 declare var S88Schema: S88SchemaApi;
 declare var S88Edits: S88EditsApi;
 declare var S88Doc: S88DocApi;
+declare var S88Automata: S88AutomataApi;
+declare var S88SubLife: S88SubLifeApi;
+declare var S88SubTypes: S88SubTypesApi;

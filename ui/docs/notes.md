@@ -191,10 +191,13 @@ To make a SUB:
 
 You can also draw the box with the **SUB** tool.
 
+A SUB has a type. **NOTES** is the one above. **LINKS** lets some notes decide which others play: see [Letting notes decide](#letting-notes-decide). **LIFE** grows its notes by a rule. You can change the type at any time, and the variants stay.
+
 Table: The controls of a SUB
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
+| **NOTES**, **LINKS**, **LIFE** | One of three | **NOTES** | Sets what makes the notes in the box. |
 | **V1**, **V2** and so on | Buttons | **V1** | Shows a variant. The number after × is how many times it plays. |
 | **VARIANT** | Button | none | Adds an empty variant. |
 | **CROP** | ON, OFF | ON | Keeps the notes in place when you resize the box. |
@@ -209,6 +212,33 @@ Table: The controls of a SUB
 | **REMOVE SUB** | Button | none | Removes the box and keeps the notes that show. |
 
 The controls from **STARTS AT** to **REMOVE SUB** are in the **MORE** menu of the SUB.
+
+## Growing notes in a SUB
+
+A LIFE SUB has cells in its box. A live cell is a note: its row is the key, and its column is the time. Each time the pattern comes round, a rule makes the next picture from the one before, so the part changes on every pass. It starts from the first picture each time the song starts, and an export has the same notes.
+
+To grow notes:
+
+1. Make a SUB, and click **LIFE** under the grid.
+   Notes that were in the box are the first picture. An empty box gets two gliders.
+2. Click a cell, or drag over several, to make cells or to take them away.
+3. Open the menu with the name of the rule, and click a moving picture.
+4. Click **PLAY**.
+   The cells in the grid change each time round, and the number beside **PICTURE** goes up.
+
+With the keyboard, move with the arrow keys and press Space for a cell. To see the pictures to come while nothing plays, click the arrows beside **PICTURE**. If you press the grid while a later picture shows, the first picture comes back for you to draw on.
+
+Table: The controls of a LIFE SUB
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| The rule | 56 rules, and your own | **CONWAY** | Sets how the cells grow. **YOURS** sets the neighbours that make a cell and keep one, or takes a rule as text. |
+| **START** | Pictures | **TWO GLIDERS** | Sets the first picture. **RANDOM** gives another one at each click. |
+| **GROWS** | Settings | **START AGAIN** | Sets what happens when the picture dies or settles, what is at the edges, and how many times round a picture lasts. |
+| **NOTES** | Settings | **FIVE NOTES** | Sets the keys, the length of a cell, the most notes at once and the velocity. |
+| **KEEP NOTES** | Button | none | Writes the picture that shows as ordinary notes and removes the box. |
+
+After you open [LifeLab](generative.md#lifelab), **FROM LIFELAB** in the **MORE** menu puts its cells and its rule into the box.
 
 ## In SPL
 
@@ -340,7 +370,7 @@ say "The last half bar plays as written three times. The fourth time, it goes up
 
 ### Letting notes decide
 
-In a SUB, one note can decide whether another plays. Open the note editor, choose the SUB and press **LINES** under the grid.
+In a SUB, one note can decide whether another plays. Open the note editor, choose the SUB and press **LINKS** under the grid. Later, **LINES** opens the lines again.
 
 1. Choose what the line does.
    **PLAY** makes the second note play when the first does. **STOP** keeps it silent. **PLAY IF NOT** and **STOP IF NOT** act when the first note does not play.
@@ -369,6 +399,18 @@ sub.add s=0 len=16 lo=48 hi=84
 sub.group k=0 notes=[[0, 57], [4, 60], [8, 64], [12, 67]] how="IN TURN" n=2
 sub.line k=0 from=[12, 67] to=[14, 76] when="PLAYS" then="PLAY"
 say "Two notes each time round, and the high one with the last"
+```
+
+### Growing notes
+
+`sub.life` sets a rule, a first picture and how cells become notes. The rule is a name from the menu or text such as `B36/S23`.
+
+```spl
+track.select t=2
+pattern.clear
+sub.add s=0 len=16 lo=48 hi=72
+sub.life k=0 rule="CONWAY" shape="gliders" keys="FIVE" most=3
+say "Two gliders cross the bar, a new picture each time round"
 ```
 
 ## Notes

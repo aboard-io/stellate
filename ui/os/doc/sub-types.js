@@ -20,31 +20,31 @@ const A = () => root.S88Automata || require('../music/automata.js');
 /** @type {any[]} */
 const LIST = [
   { id: 'NOTES', name: 'NOTES', tip: 'Variants you write, played in turn',
-    enter: x => x.plain() }, // (no lines and groups)
+    enter: (/** @type {any} */ x) => x.plain() }, // (no lines and groups)
   { id: 'LINKS', name: 'LINKS', tip: 'Variants, and lines and groups that let some notes decide which others play' }, // (kept by the notes themselves: S.note, S.subVar)
   { id: 'LIFE', name: 'LIFE', tip: 'Cells that live by a rule, one generation each time round', own: true, dock: 'sub-life', over: 'sub-life-grid', field: 'life',
-    schema: b => b.obj({ rule: b.str(40, 'B3/S23'), seed: b.int(0, 999999, 1), fill: b.int(0, 100, 30), cells: b.arr(b.int(0, 16777215, 0), 0, 4096), wrap: b.bit(1), end: b.oneOf(['AGAIN', 'NEW', 'HOLD'], 'AGAIN'),
+    schema: (/** @type {any} */ b) => b.obj({ rule: b.str(40, 'B3/S23'), seed: b.int(0, 999999, 1), fill: b.int(0, 100, 30), cells: b.arr(b.int(0, 16777215, 0), 0, 4096), wrap: b.bit(1), end: b.oneOf(['AGAIN', 'NEW', 'HOLD'], 'AGAIN'),
       every: b.int(1, 16, 1), step: b.int(1, 16, 1), keys: b.oneOf(['SCALE', 'FIVE', 'ALL'], 'SCALE'), most: b.int(1, 16, 4), join: b.bit(1), v: b.int(1, 127, 100), flat: b.bit(0), fresh: b.bit(0) }, { req: ['rule'] }),
-    enter: x => { // its notes are the first picture; they wait in the shown variant for the way back
+    enter: (/** @type {any} */ x) => { // its notes are the first picture; they wait in the shown variant for the way back
       const ops = x.putAway(); if (x.u.life) return ops;
       const drum = x.drum ? { join: 0 } : {}, g = L().grid(x.s, x.drum, { ...x.u, life: { keys: 'FIVE' } });
       const life = x.notes.length ? { rule: 'B1357/S1357', cells: L().cellsFrom(x.s, x.drum, x.u, x.notes, false) } : { rule: 'B3/S23', keys: 'FIVE', cells: A().shape('gliders', g.rows, g.cols, 'B3/S23') };
       return ops.concat(x.set('life', L().change({}, { ...life, ...drum })));
     },
-    leave: x => x.takeOut(),
-    notes: (s, drum, u, plays) => L().notesOf(s, drum, u, L().pictureAt(u, plays)) },
+    leave: (/** @type {any} */ x) => x.takeOut(),
+    notes: (/** @type {any} */ s, /** @type {boolean} */ drum, /** @type {any} */ u, /** @type {number} */ plays) => L().notesOf(s, drum, u, L().pictureAt(u, plays)) },
 ];
 const by = new Map(LIST.map(x => [x.id, x]));
-const of = u => by.get((u && u.type) || 'NOTES') || LIST[0];
+const of = (/** @type {any} */ u) => by.get((u && u.type) || 'NOTES') || LIST[0];
 /** the SUB's fields for the schema @param {any} b its builders */
 const fields = b => Object.assign({ type: b.oneOf(LIST.map(x => x.id), 'NOTES') }, ...LIST.filter(x => x.field).map(x => ({ [x.field]: x.schema(b) })));
 /** a pattern with a SUB that makes its own notes, as section sec plays it: the notes of each time round, n of them at most;
  * null for any other pattern (for the timeline's clips and the MIDI as written) */
-function grown(s, t, pat, sec, n = 64) {
-  const own = ((pat && pat.subs) || []).filter(u => of(u).own); if (!own.length) return null;
+function grown(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ pat, /** @type {number} */ sec, n = 64) {
+  const own = ((pat && pat.subs) || []).filter((/** @type {any} */ u) => of(u).own); if (!own.length) return null;
   const drum = s.tracks[t].mode === 3, x = s.sections[sec], from = root.S88Edits.playsBefore(s, t, sec), len = Math.max(1, pat.len || 16), rounds = Math.min(n, Math.ceil((x.bars || 4) * (x.repeat || 1) * 16 / len));
-  return Array.from({ length: rounds }, (_, i) => pat.notes.concat(...own.map(u => of(u).notes(s, drum, u, from + i))));
+  return Array.from({ length: rounds }, (_, i) => pat.notes.concat(...own.map((/** @type {any} */ u) => of(u).notes(s, drum, u, from + i))));
 }
-root.S88SubTypes = { LIST, ids: LIST.map(x => x.id), get: id => by.get(id), of, fields, grown };
+root.S88SubTypes = { LIST, ids: LIST.map(x => x.id), get: (/** @type {string} */ id) => by.get(id), of, fields, grown };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88SubTypes;
 })(typeof window !== 'undefined' ? window : globalThis);

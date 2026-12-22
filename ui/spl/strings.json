@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5280,
+ "count": 5281,
  "strings": [
   {
    "id": "001698d357",
@@ -220,7 +220,7 @@
    "id": "01e73c86f8",
    "text": "Copy this variant to a new one",
    "at": [
-    "libraries/ui-editor-docks:147 p_btn(tip)"
+    "libraries/ui-editor-docks:152 p_btn(tip)"
    ]
   },
   {
@@ -1033,12 +1033,12 @@
    "id": "07a65dd648",
    "text": "px",
    "at": [
-    "libraries/ui-editor-docks:253 map:left",
-    "libraries/ui-editor-docks:255 map:left",
+    "libraries/ui-editor-docks:272 map:left",
+    "libraries/ui-editor-docks:274 map:left",
     "libraries/ui-editor-grid:127 map:left",
     "libraries/ui-editor-grid:163 map:left",
     "libraries/ui-editor-grid:185 map:left",
-    "libraries/ui-editor-grid:214 map:left"
+    "libraries/ui-editor-grid:218 map:left"
    ]
   },
   {
@@ -1239,6 +1239,13 @@
    "text": "THE ANSWER",
    "at": [
     "lessons/fugue:35 step(title)"
+   ]
+  },
+  {
+   "id": "090ff0597c",
+   "text": "Put what LifeLab shows into this box",
+   "at": [
+    "libraries/ui-editor-docks:157 p_btn(tip)"
    ]
   },
   {
@@ -2989,7 +2996,7 @@
    "id": "144859121b",
    "text": "SET UP",
    "at": [
-    "libraries/ui-editor-docks:168 _ed_pop(label)"
+    "libraries/ui-editor-docks:187 _ed_pop(label)"
    ]
   },
   {
@@ -3638,7 +3645,7 @@
    "id": "19567caf43",
    "text": "Let some notes decide which others play",
    "at": [
-    "libraries/ui-editor-docks:164 p_btn(tip)"
+    "libraries/ui-editor-docks:181 p_btn(tip)"
    ]
   },
   {
@@ -3674,7 +3681,7 @@
    "id": "1979817d1e",
    "text": ", played ",
    "at": [
-    "libraries/ui-editor-docks:120 p_btn(tip)"
+    "libraries/ui-editor-docks:124 p_btn(tip)"
    ]
   },
   {
@@ -5118,7 +5125,7 @@
    "id": "234786768e",
    "text": "Play one more each time",
    "at": [
-    "libraries/ui-editor-docks:89 p_btn(tip)"
+    "libraries/ui-editor-docks:92 p_btn(tip)"
    ]
   },
   {
@@ -6461,7 +6468,7 @@
    "text": "Mazurka in D minor",
    "at": [
     "repertoire/mazurka:3 map:title",
-    "scores/tchaikovsky-mazurka-in-d-minor:190 map:title"
+    "scores/tchaikovsky-mazurka-in-d-minor:189 map:title"
    ]
   },
   {
@@ -6600,7 +6607,7 @@
    "id": "2c624e5265",
    "text": "MORE",
    "at": [
-    "libraries/ui-editor-docks:168 _ed_pop(label)"
+    "libraries/ui-editor-docks:187 _ed_pop(label)"
    ]
   },
   {
@@ -8446,7 +8453,7 @@
    "id": "37460d6c06",
    "text": "Change some of the notes in the box by chance",
    "at": [
-    "libraries/ui-editor-docks:146 p_btn(tip)"
+    "libraries/ui-editor-docks:151 p_btn(tip)"
    ]
   },
   {
@@ -8565,7 +8572,7 @@
    "id": "3800835f0f",
    "text": "Halve the box",
    "at": [
-    "libraries/ui-editor-docks:144 p_btn(tip)"
+    "libraries/ui-editor-docks:148 p_btn(tip)"
    ]
   },
   {
@@ -8622,7 +8629,7 @@
    "id": "3847bc27fb",
    "text": "Back to the notes",
    "at": [
-    "libraries/ui-editor-docks:99 p_btn(tip)"
+    "libraries/ui-editor-docks:102 p_btn(tip)"
    ]
   },
   {
@@ -9459,7 +9466,7 @@
    "id": "3db5026825",
    "text": "A Sub is a box of steps that plays its variants in turn, one each time round",
    "at": [
-    "libraries/ui-editor-docks:161 map:title"
+    "libraries/ui-editor-docks:169 map:title"
    ]
   },
   {
@@ -9865,7 +9872,7 @@
    "id": "40d11c69da",
    "text": ", variant ",
    "at": [
-    "libraries/ui-editor-grid:217 map:title"
+    "libraries/ui-editor-grid:221 map:title"
    ]
   },
   {
@@ -10687,7 +10694,7 @@
    "id": "4659c30ba0",
    "text": " one time less",
    "at": [
-    "libraries/ui-editor-docks:122 p_btn(tip)"
+    "libraries/ui-editor-docks:126 p_btn(tip)"
    ]
   },
   {
@@ -13868,7 +13875,7 @@
    "id": "5b8e3af13b",
    "text": "Double the box",
    "at": [
-    "libraries/ui-editor-docks:145 p_btn(tip)"
+    "libraries/ui-editor-docks:149 p_btn(tip)"
    ]
   },
   {
@@ -15111,7 +15118,7 @@
    "id": "62ebe85b33",
    "text": " times",
    "at": [
-    "libraries/ui-editor-docks:120 p_btn(tip)"
+    "libraries/ui-editor-docks:124 p_btn(tip)"
    ]
   },
   {
@@ -16796,7 +16803,7 @@
    "id": "6cbc642da8",
    "text": "Add an empty variant",
    "at": [
-    "libraries/ui-editor-docks:127 p_btn(tip)"
+    "libraries/ui-editor-docks:131 p_btn(tip)"
    ]
   },
   {
@@ -18342,7 +18349,7 @@
    "id": "772b63b366",
    "text": "Play one fewer each time",
    "at": [
-    "libraries/ui-editor-docks:87 p_btn(tip)"
+    "libraries/ui-editor-docks:90 p_btn(tip)"
    ]
   },
   {
@@ -23153,7 +23160,7 @@
    "id": "9787483150",
    "text": "Delete this variant",
    "at": [
-    "libraries/ui-editor-docks:149 p_btn(tip)"
+    "libraries/ui-editor-docks:154 p_btn(tip)"
    ]
   },
   {
@@ -23773,7 +23780,7 @@
    "id": "9b12eb84a8",
    "text": " one time more",
    "at": [
-    "libraries/ui-editor-docks:123 p_btn(tip)"
+    "libraries/ui-editor-docks:127 p_btn(tip)"
    ]
   },
   {
@@ -26041,7 +26048,7 @@
    "id": "ab1559983c",
    "text": ": drag to move it",
    "at": [
-    "libraries/ui-editor-grid:217 map:title"
+    "libraries/ui-editor-grid:221 map:title"
    ]
   },
   {
@@ -28202,7 +28209,7 @@
    "id": "b8d7174e1a",
    "text": "Sub: place, length, variants",
    "at": [
-    "libraries/ui-editor-docks:168 _ed_pop(tip)"
+    "libraries/ui-editor-docks:187 _ed_pop(tip)"
    ]
   },
   {
@@ -31198,7 +31205,7 @@
    "id": "cde935157b",
    "text": "Take the box away and keep the notes that show",
    "at": [
-    "libraries/ui-editor-docks:151 p_btn(tip)"
+    "libraries/ui-editor-docks:159 p_btn(tip)"
    ]
   },
   {
@@ -31270,8 +31277,8 @@
    "id": "ce3fbe9411",
    "text": "Play variant ",
    "at": [
-    "libraries/ui-editor-docks:122 p_btn(tip)",
-    "libraries/ui-editor-docks:123 p_btn(tip)"
+    "libraries/ui-editor-docks:126 p_btn(tip)",
+    "libraries/ui-editor-docks:127 p_btn(tip)"
    ]
   },
   {
@@ -31504,7 +31511,7 @@
    "text": "The Wild Rider",
    "at": [
     "repertoire/wild-rider:3 map:title",
-    "scores/schumann-the-wild-rider:149 map:title"
+    "scores/schumann-the-wild-rider:148 map:title"
    ]
   },
   {
@@ -31590,7 +31597,7 @@
    "id": "d051e08615",
    "text": "Start another group",
    "at": [
-    "libraries/ui-editor-docks:90 p_btn(tip)"
+    "libraries/ui-editor-docks:93 p_btn(tip)"
    ]
   },
   {
@@ -33426,7 +33433,7 @@
    "id": "dbc46702e5",
    "text": " time",
    "at": [
-    "libraries/ui-editor-docks:120 p_btn(tip)"
+    "libraries/ui-editor-docks:124 p_btn(tip)"
    ]
   },
   {
@@ -34307,7 +34314,7 @@
    "id": "e13fe8860b",
    "text": "Sub ",
    "at": [
-    "libraries/ui-editor-grid:217 map:title"
+    "libraries/ui-editor-grid:221 map:title"
    ]
   },
   {
@@ -35629,7 +35636,7 @@
    "id": "ea6aaa16b6",
    "text": "These notes all play again",
    "at": [
-    "libraries/ui-editor-docks:91 p_btn(tip)"
+    "libraries/ui-editor-docks:94 p_btn(tip)"
    ]
   },
   {
@@ -35758,7 +35765,7 @@
    "id": "eb1af68f1b",
    "text": "Variant ",
    "at": [
-    "libraries/ui-editor-docks:120 p_btn(tip)"
+    "libraries/ui-editor-docks:124 p_btn(tip)"
    ]
   },
   {
@@ -38681,7 +38688,7 @@
    "id": "fe9824916e",
    "text": "Take away every line in this variant",
    "at": [
-    "libraries/ui-editor-docks:96 p_btn(tip)"
+    "libraries/ui-editor-docks:99 p_btn(tip)"
    ]
   },
   {

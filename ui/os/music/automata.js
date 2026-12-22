@@ -20,7 +20,7 @@
 // Defines window.S88Automata.
 (function (root) {
 'use strict';
-const hash32 = (a, b = 0, c = 0, d = 0) => { // (Mangles.h's)
+const hash32 = (/** @type {number} */ a, b = 0, c = 0, d = 0) => { // (Mangles.h's)
   let h = Math.imul(a, 0x9E3779B1) ^ Math.imul((b + 0x7F4A7C15) | 0, 0x85EBCA77);
   h ^= h >>> 15; h = Math.imul(h, 0xC2B2AE3D); h ^= (Math.imul(c, 0x27D4EB2F) + (h >>> 13)) | 0;
   h = Math.imul(h, 0x165667B1); h ^= (Math.imul(d, 0x9E3779B1) + (h >>> 16)) | 0; h = Math.imul(h, 0x85EBCA77); h ^= h >>> 13;
@@ -28,13 +28,13 @@ const hash32 = (a, b = 0, c = 0, d = 0) => { // (Mangles.h's)
 };
 const LINE = 31, CELLS = 4096, ROWS = 64, COLS = 256, WORK = 262144, SETTLES = 12, SKIPS = 32;
 /** how many pictures a run holds before it starts again */
-const longest = (rows, cols) => Math.max(64, Math.min(1024, Math.floor(WORK / (rows * cols))));
+const longest = (/** @type {number} */ rows, /** @type {number} */ cols) => Math.max(64, Math.min(1024, Math.floor(WORK / (rows * cols))));
 
 // ---- the rules
-const bits = t => [...(t || '')].reduce((m, c) => m | 1 << Number(c), 0);
-const counts = m => [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(n => m >> n & 1).join('');
+const bits = (/** @type {string} */ t) => [...(t || '')].reduce((m, c) => m | 1 << Number(c), 0);
+const counts = (/** @type {number} */ m) => [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(n => m >> n & 1).join('');
 /** a rule read from its text, or null. {kind, ...}, as Life.cpp's */
-function parse(text) {
+function parse(/** @type {string} */ text) {
   const t = String(text || '').trim().toUpperCase(); let m;
   if ((m = /^B([0-8]*)\/S([0-8]*)(?:\/C(\d+))?$/.exec(t))) { const n = m[3] ? Number(m[3]) : 2; return n >= 2 && n <= 64 ? { kind: 'LIFE', born: bits(m[1]), stay: bits(m[2]), n } : null; }
   if ((m = /^LTL ([1-4]) S(\d+)-(\d+) B(\d+)-(\d+)$/.exec(t))) return { kind: 'LTL', r: +m[1], s0: +m[2], s1: +m[3], b0: +m[4], b1: +m[5] };
@@ -51,19 +51,19 @@ function parse(text) {
   return null;
 }
 /** what a person types, as a rule's text, or null: b36s23, 23/3, B2/S/C3, 110 */
-function typed(text) {
+function typed(/** @type {string} */ text) {
   const t = String(text || '').trim().toUpperCase().replace(/\s+/g, ' '); let m;
   if (parse(t)) return t;
-  const sorted = d => counts(bits(d));
+  const sorted = (/** @type {string} */ d) => counts(bits(d));
   if ((m = /^B([0-8]*)[ /]?S([0-8]*)(?:[ /]?[CG]?(\d+))?$/.exec(t))) { const r = 'B' + sorted(m[1]) + '/S' + sorted(m[2]) + (m[3] && +m[3] > 2 ? '/C' + +m[3] : ''); return parse(r) ? r : null; }
   if ((m = /^([0-8]*)\/([0-8]*)(?:\/(\d+))?$/.exec(t))) { const r = 'B' + sorted(m[2]) + '/S' + sorted(m[1]) + (m[3] && +m[3] > 2 ? '/C' + +m[3] : ''); return parse(r) ? r : null; } // (stays/born)
   if ((m = /^(?:RULE )?(\d{1,3}R?)$/.exec(t))) return parse('W' + m[1]) ? 'W' + m[1] : null;
   return null;
 }
 /** the states a press on a cell goes through, before it is empty again */
-const pens = r => (r && r.kind === 'WIRE' ? [3, 1] : r && r.kind === 'SAND' ? [3] : [1]);
+const pens = (/** @type {any} */ r) => (r && r.kind === 'WIRE' ? [3, 1] : r && r.kind === 'SAND' ? [3] : [1]);
 /** drawn over a field that is full to begin with */
-const full = r => r.kind === 'CYC' || r.kind === 'FLOW' || r.kind === 'SAND';
+const full = (/** @type {any} */ r) => r.kind === 'CYC' || r.kind === 'FLOW' || r.kind === 'SAND';
 
 // ---- one run
 /** @param {{rule: string, rows: number, cols: number, wrap?: number, seed?: number, fill?: number, cells?: number[] | null, end?: string}} o
@@ -72,18 +72,20 @@ function begin(o) {
   const R = parse(o.rule) || /** @type {any} */ (parse('B3/S23')), rows = o.rows, cols = o.cols, N = rows * cols, wrap = !!o.wrap, seed = (o.seed || 0) >>> 0, fill = o.fill ?? 30, end = o.end || 'AGAIN';
   let cells = new Uint8Array(N), next = new Uint8Array(N), loud = new Uint8Array(N), gen = 0, epoch = 0;
   const W = Math.max(rows, LINE), off = (W - rows) >> 1, line = new Uint8Array(R.kind === 'LINE' ? W * cols : 0); // (a LINE's own cells; the picture is some of its rows)
-  let side = new Uint8Array(2 * W), ants = [], ring = [], done = false, ended = false; // side: the two columns before this picture, of a LINE
+  let side = new Uint8Array(2 * W), done = false, ended = false; // side: the two columns before this picture, of a LINE
+  /** @type {{ c: number, r: number, d: number, s: number }[]} */ let ants = [];
+  /** @type {number[]} */ let ring = [];
   /** @type {{ cells: Uint8Array, loud: Uint8Array }[]} */ const frames = [];
   const most = longest(rows, cols), flips = R.kind === 'BLOCK' && R.table[0] === 15;
-  const at = (r, c) => (wrap ? cells[((r + rows) % rows) * cols + (c + cols) % cols] : r < 0 || c < 0 || r >= rows || c >= cols ? 0 : cells[r * cols + c]);
+  const at = (/** @type {number} */ r, /** @type {number} */ c) => (wrap ? cells[((r + rows) % rows) * cols + (c + cols) % cols] : r < 0 || c < 0 || r >= rows || c >= cols ? 0 : cells[r * cols + c]);
   const dice = () => (seed + Math.imul(epoch, 7919)) >>> 0;
   const digits = R.kind === 'LINE' && R.n === 3 ? [0, 1, 2, 3, 4, 5, 6].map(k => Math.floor(R.code / 3 ** k) % 3) : [];
 
   /** a LINE's columns from the one before; only: the cells of the first picture */
-  function grow(from, only) {
-    const near = (get, r) => (wrap ? get((r + W) % W) : r < 0 || r >= W ? 0 : get(r));
+  function grow(/** @type {number} */ from, /** @type {Uint8Array | null} */ only) {
+    const near = (/** @type {(r: number) => number} */ get, /** @type {number} */ r) => (wrap ? get((r + W) % W) : r < 0 || r >= W ? 0 : get(r));
     for (let c = from; c < cols; ++c) {
-      const a = r => (c > 0 ? line[r * cols + c - 1] : side[r]), b = r => (c > 1 ? line[r * cols + c - 2] : c > 0 ? side[r] : side[W + r]);
+      const a = (/** @type {number} */ r) => (c > 0 ? line[r * cols + c - 1] : side[r]), b = (/** @type {number} */ r) => (c > 1 ? line[r * cols + c - 2] : c > 0 ? side[r] : side[W + r]);
       for (let r = 0; r < W; ++r) {
         const x = near(a, r - 1), y = a(r), z = near(a, r + 1), q = r - off; let v = R.n === 3 ? digits[x + y + z] : R.code >> (4 * x + 2 * y + z) & 1;
         if (R.back) v ^= b(r);
@@ -92,7 +94,7 @@ function begin(o) {
       }
     }
   }
-  const show = (i, v, was) => { cells[i] = v; loud[i] = v === 0 ? 0 : R.n === 3 ? (v === 2 ? 100 : 65) : was ? 70 : 100; };
+  const show = (/** @type {number} */ i, /** @type {number} */ v, /** @type {number} */ was) => { cells[i] = v; loud[i] = v === 0 ? 0 : R.n === 3 ? (v === 2 ? 100 : 65) : was ? 70 : 100; };
   function start() {
     gen = 0; ring = []; cells.fill(0); loud.fill(0); side.fill(0);
     const drawn = epoch === 0 && o.cells ? o.cells : null;
@@ -182,7 +184,7 @@ function begin(o) {
   const sounds = () => loud.some(v => v > 0);
   /** on to a picture that sounds; false when none comes */
   const wake = () => { for (let k = 0; !sounds(); ++k) { if (k === SKIPS) return false; step(); } return true; };
-  function mark() { let h = 2166136261; const eat = v => { h = Math.imul(h ^ v, 16777619); }; for (const v of R.kind === 'LINE' ? line : cells) eat(v); for (const v of side) eat(v); for (const a of ants) { eat(a.c); eat(a.r); eat(a.d); eat(a.s); } if (R.kind === 'BLOCK') eat(gen & 1); return h >>> 0; }
+  function mark() { let h = 2166136261; const eat = (/** @type {number} */ v) => { h = Math.imul(h ^ v, 16777619); }; for (const v of R.kind === 'LINE' ? line : cells) eat(v); for (const v of side) eat(v); for (const a of ants) { eat(a.c); eat(a.r); eat(a.d); eat(a.s); } if (R.kind === 'BLOCK') eat(gen & 1); return h >>> 0; }
   /** a picture of the last few again (what draws lots each time never settles) */
   function settled() { if (R.kind === 'SAND' || R.kind === 'FIRE') return false; const m = mark(), was = ring.includes(m); ring.push(m); if (ring.length > SETTLES) ring.shift(); return was; }
   const keep = () => { frames.push({ cells: cells.slice(), loud: loud.slice() }); };
@@ -199,17 +201,17 @@ function begin(o) {
   return {
     rule: R, rows, cols,
     /** picture g: the run starts again after its last, or (HOLD, when it has died) stays there */
-    frame(g) { while (!done && frames.length <= g) more(); const n = frames.length; return frames[g < n ? g : end === 'HOLD' && ended ? n - 1 : g % n]; },
+    frame(/** @type {number} */ g) { while (!done && frames.length <= g) more(); const n = frames.length; return frames[g < n ? g : end === 'HOLD' && ended ? n - 1 : g % n]; },
     /** how many pictures before it starts again, looking no further than g */
     length(g = most) { while (!done && frames.length <= g) more(); return done ? frames.length : 0; },
   };
 }
 /** how many states a rule's cells have */
-const states = r => (r.kind === 'WIRE' ? 4 : r.kind === 'SAND' ? 4 : r.kind === 'FIRE' ? 3 : r.kind === 'FLOW' ? 256 : r.n || 2);
+const states = (/** @type {any} */ r) => (r.kind === 'WIRE' ? 4 : r.kind === 'SAND' ? 4 : r.kind === 'FIRE' ? 3 : r.kind === 'FLOW' ? 256 : r.n || 2);
 
 /** a picture's notes: {c, r, len, v}, at most `most` at once, spread over those that sound; join: cells side by side are one
  * note; v the velocity, less for the quieter cells unless flat; fresh: only the cells that are new */
-function notes(f, rows, cols, o) {
+function notes(/** @type {any} */ f, /** @type {number} */ rows, /** @type {number} */ cols, /** @type {any} */ o) {
   const out = [], most = Math.max(1, o.most || 4), open = new Int32Array(rows).fill(-1);
   for (let c = 0; c < cols; ++c) {
     const on = []; for (let r = 0; r < rows; ++r) if (f.loud[r * cols + c] >= (o.fresh ? 100 : 1)) on.push(r);
@@ -289,28 +291,28 @@ const RULES = [
   ['NATURE', 'CRITTERS', 'BLOCK FED38BA74653210', 'Never dies: what is there only moves', 'random', 20],
   ['NATURE', 'BILLIARDS', 'BLOCK 0842657', 'Balls that bounce', 'random', 20],
   ['NATURE', 'TUMBLE', 'BLOCK 0', 'Lone cells turn round and round', 'random', 25],
-].map(([family, name, rule, about, from, fill]) => ({ family, name, rule, about, from, fill: fill || 30 }));
+].map((/** @type {any[]} */ [family, name, rule, about, from, fill]) => ({ family, name, rule, about, from, fill: fill || 30 }));
 // (the block tables, worked out: bits 1 2 below, 4 8 above)
-const table = f => 'BLOCK ' + Array.from({ length: 16 }, (_, v) => f(v).toString(16).toUpperCase()).join('');
-const size = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1) + (v >> 3), round = v => (v & 1) << 3 | (v & 2) << 1 | (v & 4) >> 1 | v >> 3; // round: half a turn
-const named = n => RULES.find(r => r.name === n);
-named('CRITTERS').rule = table(v => (size(v) === 2 ? v : size(v) === 3 ? round(15 - v) : 15 - v));
-named('BILLIARDS').rule = table(v => (size(v) === 1 || v === 6 || v === 9 ? (size(v) === 1 ? round(v) : 15 - v) : v));
-named('TUMBLE').rule = table(v => (size(v) === 1 ? { 1: 2, 2: 8, 8: 4, 4: 1 }[v] : v));
+const table = (/** @type {any} */ f) => 'BLOCK ' + Array.from({ length: 16 }, (_, v) => f(v).toString(16).toUpperCase()).join('');
+const size = (/** @type {number} */ v) => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1) + (v >> 3), round = (/** @type {number} */ v) => (v & 1) << 3 | (v & 2) << 1 | (v & 4) >> 1 | v >> 3; // round: half a turn
+const named = (/** @type {string} */ n) => /** @type {any} */ (RULES.find(r => r.name === n));
+named('CRITTERS').rule = table((/** @type {number} */ v) => (size(v) === 2 ? v : size(v) === 3 ? round(15 - v) : 15 - v));
+named('BILLIARDS').rule = table((/** @type {number} */ v) => (size(v) === 1 || v === 6 || v === 9 ? (size(v) === 1 ? round(v) : 15 - v) : v));
+named('TUMBLE').rule = table((/** @type {number} */ v) => (size(v) === 1 ? [0, 2, 8, 0, 1, 0, 0, 0, 4][v] : v));
 
 // ---- first pictures, each a list of cells round the middle
-const art = { // rows from the top
+/** @type {{ [name: string]: string[] }} */ const art = { // rows from the top
   dot: ['#'], pair: ['##'], corner: ['##', '#.'], dots: ['#.....', '......', '....#.', '.#....'],
   glider: ['.#.', '..#', '###'], ship: ['.#..#', '#....', '#...#', '####.'], pento: ['.##', '##.', '.#.'], acorn: ['.#.....', '...#...', '##..###'],
   line: ['##########'], pulsar: ['.###...###.', '#....#....#', '#....#....#', '.###...###.'], cross: ['.#.', '###', '.#.'], ring: ['.##.', '#..#', '#..#', '.##.'],
 };
 /** the cells of a named first picture on a grid, or null for the seed's own */
-function shape(name, rows, cols, rule) {
+function shape(/** @type {string} */ name, /** @type {number} */ rows, /** @type {number} */ cols, /** @type {string} */ rule) {
   const R = parse(rule) || { kind: 'LIFE' }; if (name === 'random') return null; if (name === 'empty') return [];
-  const put = (rowsOf, c0, r0) => rowsOf.flatMap((t, y) => [...t].flatMap((ch, x) => (ch !== '#' ? [] : [[c0 + x, r0 - y]])));
-  const cell = ([c, r], s = 0) => ((c % cols + cols) % cols) + 256 * ((r % rows + rows) % rows) + 65536 * s, once = l => [...new Set(l)];
+  const put = (/** @type {string[]} */ rowsOf, /** @type {number} */ c0, /** @type {number} */ r0) => rowsOf.flatMap((/** @type {string} */ t, /** @type {number} */ y) => [...t].flatMap((ch, x) => (ch !== '#' ? [] : [[c0 + x, r0 - y]])));
+  const cell = (/** @type {number[]} */ [c, r], s = 0) => ((c % cols + cols) % cols) + 256 * ((r % rows + rows) % rows) + 65536 * s, once = (/** @type {number[]} */ l) => [...new Set(l)];
   if (name === 'loop') { // a circuit: two rings of wire of different length, a pulse on each
-    const out = [], ringOf = (c0, r0, w, h) => { const p = []; for (let c = 1; c < w - 1; ++c) p.push([c0 + c, r0]); for (let r = 1; r < h - 1; ++r) p.push([c0 + w - 1, r0 + r]); for (let c = w - 2; c > 0; --c) p.push([c0 + c, r0 + h - 1]); for (let r = h - 2; r > 0; --r) p.push([c0, r0 + r]); p.forEach((q, i) => out.push(cell(q, i === 1 ? 1 : i === 0 ? 2 : 3))); };
+    const out = [], ringOf = (/** @type {number} */ c0, /** @type {number} */ r0, /** @type {number} */ w, /** @type {number} */ h) => { const p = []; for (let c = 1; c < w - 1; ++c) p.push([c0 + c, r0]); for (let r = 1; r < h - 1; ++r) p.push([c0 + w - 1, r0 + r]); for (let c = w - 2; c > 0; --c) p.push([c0 + c, r0 + h - 1]); for (let r = h - 2; r > 0; --r) p.push([c0, r0 + r]); p.forEach((q, i) => out.push(cell(q, i === 1 ? 1 : i === 0 ? 2 : 3))); };
     if (rows >= 8 && cols >= 8) { const h = Math.floor((rows - 2) / 2); ringOf(0, 0, cols - 1, h); ringOf(0, h + 1, cols - 4, rows - h - 2); } else if (rows >= 4 && cols >= 4) ringOf(0, 0, cols - 1, rows - 1); else for (let c = 0; c < cols; ++c) out.push(cell([c, 0], c === 1 ? 1 : c ? 3 : 2));
     return once(out);
   }
@@ -319,14 +321,14 @@ function shape(name, rows, cols, rule) {
   }
   if (name === 'gliders') return once([...put(art.glider, 1, rows - 1), ...(cols >= 12 ? put(art.glider, cols >> 1, rows >> 1) : [])].map(p => cell(p)));
   const a = art[name]; if (!a) return null; const w = Math.max(...a.map(t => t.length));
-  return once(put(a, Math.max(0, cols - w >> 1), Math.min(rows - 1, (rows >> 1) + (a.length >> 1))).map(p => cell(p)));
+  return once(put(a, Math.max(0, cols - w >> 1), Math.min(rows - 1, (rows >> 1) + (a.length >> 1))).map((/** @type {number[]} */ p) => cell(p)));
 }
-const SHAPES = [['random', 'RANDOM'], ['dot', 'DOT'], ['pair', 'PAIR'], ['corner', 'CORNER'], ['dots', 'THREE'], ['line', 'LINE'], ['glider', 'GLIDER'], ['gliders', 'TWO GLIDERS'], ['ship', 'SHIP'], ['pento', 'R'], ['acorn', 'ACORN'], ['pulsar', 'PULSAR'], ['cross', 'CROSS'], ['ring', 'RING'], ['loop', 'CIRCUIT'], ['empty', 'EMPTY']];
+/** @type {[string, string][]} */ const SHAPES = [['random', 'RANDOM'], ['dot', 'DOT'], ['pair', 'PAIR'], ['corner', 'CORNER'], ['dots', 'THREE'], ['line', 'LINE'], ['glider', 'GLIDER'], ['gliders', 'TWO GLIDERS'], ['ship', 'SHIP'], ['pento', 'R'], ['acorn', 'ACORN'], ['pulsar', 'PULSAR'], ['cross', 'CROSS'], ['ring', 'RING'], ['loop', 'CIRCUIT'], ['empty', 'EMPTY']];
 /** the shapes that suit a rule */
-const shapesFor = rule => { const k = (parse(rule) || { kind: '' }).kind; return SHAPES.filter(([id]) => (id === 'loop' ? k === 'WIRE' : k === 'LINE' ? /^(random|dot|pair|dots|line|glider|empty)$/.test(id) : k === 'WIRE' ? /^(random|empty)$/.test(id) : k === 'CYC' || k === 'FLOW' || k === 'SAND' ? id === 'random' : true)).map(([id, name]) => ({ id, name })); };
+const shapesFor = (/** @type {string} */ rule) => { const k = (parse(rule) || { kind: '' }).kind; return SHAPES.filter(([id]) => (id === 'loop' ? k === 'WIRE' : k === 'LINE' ? /^(random|dot|pair|dots|line|glider|empty)$/.test(id) : k === 'WIRE' ? /^(random|empty)$/.test(id) : k === 'CYC' || k === 'FLOW' || k === 'SAND' ? id === 'random' : true)).map(([id, name]) => ({ id, name })); };
 const byRule = new Map(RULES.map(r => [r.rule, r]));
 /** what a rule is called: its name, or its own text */
-const nameOf = rule => (byRule.get(rule) || { name: rule.replace(/^W(\d+)/, 'RULE $1') }).name;
+const nameOf = (/** @type {string} */ rule) => (byRule.get(rule) || { name: rule.replace(/^W(\d+)/, 'RULE $1') }).name;
 
 root.S88Automata = { begin, parse, typed, notes, states, pens, full, shape, shapesFor, nameOf, longest, hash32, counts, bits, RULES, FAMILIES, SHAPES, CELLS, ROWS, COLS };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Automata;

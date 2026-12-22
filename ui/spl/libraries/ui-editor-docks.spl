@@ -103,7 +103,7 @@ def _render_editor_lines_dock(ed, pat, k)
   return p_el_a("div", "ne-subs-dock ne-lines-dock", {role: "group", "aria-label": "Lines and groups of Sub " + str(k + 1)}, row)
 end
 
-def _render_editor_sub_dock(ed, ti, pi, pat, plen, narrow, types)
+def _render_editor_sub_dock(ed, ti, pi, pat, plen, narrow, types, lab)
   if type(pat.subs) != "list" or len(pat.subs) == 0
     return none
   end
@@ -153,7 +153,7 @@ def _render_editor_sub_dock(ed, ti, pi, pat, plen, narrow, types)
     if len(cur_vars) > 1
       push(more, p_btn("", "DELETE VARIANT", false, "red", "Delete this variant", {do: "ne_sub_del_var", sub_idx: cur_si, var_idx: cur_vi}))
     end
-  else
+  elif lab
     push(more, p_btn("", "FROM LIFELAB", false, "", "Put what LifeLab shows into this box", {do: "ne_life_lab", k: cur_si}))
   end
   push(more, p_btn("", "REMOVE SUB", false, "red", "Take the box away and keep the notes that show", {do: "ne_sub_dissolve", sub_idx: cur_si}))

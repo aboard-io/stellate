@@ -512,6 +512,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Group](../song-format.md#group), The song format
 - [Grouping tracks on a bus](../mixing.md#grouping-tracks-on-a-bus), Mixing
 - [Grow the tree](../tree.md#grow-the-tree), A tree in four seasons
+- [Growing notes](../notes.md#growing-notes), Notes and the note editor
+- [Growing notes in a SUB](../notes.md#growing-notes-in-a-sub), Notes and the note editor
 - [GUITAR](ref-operators.md#guitar), Operators
 - [Guitars](ref-wavetables.md#guitars), Wave sets
 
@@ -607,6 +609,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Libraries](../spl.md#libraries), SPL, a tour
 - [Libraries that use libraries](../spl-modules.md#libraries-that-use-libraries), Modules
 - [Library path](../song-format.md#library-path), The song format
+- [LifeLab](../generative.md#lifelab), Generative music
 - [LIMITER](ref-inserts.md#limiter), Insert effects
 - [Limits](../effects.md#limits), The effect block
 - [Limits](../limits.md)

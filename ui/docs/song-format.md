@@ -904,10 +904,12 @@ A lane is a row of values, one for each step, that moves one control.
 
 ## Sub
 
-A sub is a rectangle on the grid with up to 16 variants of the notes inside it, which play in turn.
+A sub is a rectangle on the grid. Its type says what makes the notes inside it: up to 16 variants that play in turn, or cells that grow by a rule.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `type` | NOTES, LINKS, LIFE | `NOTES` | NOTES plays the variants in turn, LINKS lets some notes decide which others play, and LIFE grows the notes. Without it, the sub is NOTES |
+| `life` | object | none | How a LIFE sub grows: see [`sub.life`](ref/cmd-select.md#sub-life). It has the arguments of the command except `k` and `shape` |
 | `panel` | object | none | An SPL panel kept with the sub: its script, its controls and its input |
 | `s` | whole number, 0 to 255 | required | The first step |
 | `len` | whole number, 1 to 256 | required | The length, in steps |

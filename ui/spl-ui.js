@@ -5197,6 +5197,7 @@ function buildHostContext(s) {
     meter_den: getSongMeter(s).den,
     meter_label: getSongMeter(s).label,
     bar_steps: getSongMeter(s).barSteps,
+    life_lab: !!(window.S88LifeLab && window.S88LifeLab.current()), // (it has been opened: its cells can go into a SUB)
     sub_types: window.S88SubTypes.LIST.map(({ id, name, tip }) => ({ id, name, tip })),
     beat_steps: getSongMeter(s).beatSteps,
     looper: M.looper || null,

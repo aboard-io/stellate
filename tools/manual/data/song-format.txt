@@ -905,10 +905,12 @@ intensity = How far the shape goes, in percent
 
 ## Sub
 
-A sub is a rectangle on the grid with up to 16 variants of the notes inside it, which play in turn.
+A sub is a rectangle on the grid. Its type says what makes the notes inside it: up to 16 variants that play in turn, or cells that grow by a rule.
 
 @@ tracks.[].patterns.[].subs.[]
 panel = An SPL panel kept with the sub: its script, its controls and its input
+type = NOTES plays the variants in turn, LINKS lets some notes decide which others play, and LIFE grows the notes. Without it, the sub is NOTES
+life = How a LIFE sub grows: see [`sub.life`](ref/cmd-select.md#sub-life). It has the arguments of the command except `k` and `shape`
 s = The first step
 len = The length, in steps
 lo = The lowest key or pad

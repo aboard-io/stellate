@@ -3547,7 +3547,7 @@ function barsOfTrack(song, K, t) {
     const chordAtBeat = b => { if (!pr || !pr.chords.length) return null; const total = pr.chords.reduce((a, c) => a + c.beats, 0); let x = mod(b, total); for (const c of pr.chords) { if (x < c.beats - 1e-9) return c; x -= c.beats; } return pr.chords[pr.chords.length - 1]; };
     const home = pr ? chordRoot(pr.home || pr.chords[0], song.key, song.scale) : null;
     const start = f.start * BN, steps = f.bars * BN;
-    const at = { song, drum: tr.mode === 3, before: (pat.subs || []).some(u => u.life) && root.S88Edits ? root.S88Edits.playsBefore(song, t, si) : 0 };
+    const at = { song, drum: tr.mode === 3, before: (pat.subs || []).some(u => u.life) && root.S88Edits ? root.S88Edits.playsBefore(/** @type {any} */ (song), t, si) : 0 };
     for (let o = 0; o < steps; o += pat.len) B.notesAtPass(pat, Math.round(o / pat.len), at).forEach(n => {
       if (o + n.s >= steps) return;
       const abs = start + o + n.s, bar = Math.floor(abs / BN);

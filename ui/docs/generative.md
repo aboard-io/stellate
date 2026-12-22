@@ -17,6 +17,7 @@ Table: The methods on this page
 | Random walk | Each note is a small step from the last | A wandering tune |
 | Weighted choice | A table says which note may follow which | A tune with habits |
 | Cellular automaton | A row of cells grows by a rule | Textures that repeat and break |
+| LifeLab | A grid of cells lives by a rule you choose | Parts that change on every pass |
 | Phasing | Two copies of a figure move apart | Slow change with no new notes |
 | Mangles with chance | The program decides as the pattern plays | Small variation |
 
@@ -33,6 +34,21 @@ To look for a version that you like:
 3. Drag the slider to another number.
    The cell runs again with other numbers.
 4. Write the number down when you hear a version to keep.
+
+## LifeLab
+
+LifeLab plays a grid of cells round and round, and makes a new picture each time. It is under **LIBRARY**, with the play studios.
+
+To play the grid:
+
+1. Click **PLAY GRID**.
+2. Click cells in the grid to make them or to take them away.
+   The picture goes on from there.
+3. Click another moving picture under **Rule**.
+4. Click **KEEP AS SUB**.
+   A pattern with a [LIFE SUB](notes.md#growing-notes-in-a-sub) is on the selected track, and it goes on changing as the song plays.
+
+**KEEP NOTES** makes a pattern of the one picture that shows. **GROW** makes the next picture by hand. With **EVERY TIME ROUND** off, one picture repeats until you do.
 
 ## In SPL
 
