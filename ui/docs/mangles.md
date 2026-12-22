@@ -163,10 +163,7 @@ for w in wheels as i
   mangle.param i=i k="steps" value=w[1]
   mangle.param i=i k="hits" value=w[0]
   mangle.param i=i k="note" value=[0, 6, 5][i]
-  say str(w[0]) + " in " + w[1] + ": " + join(map(euclid(w[0], w[1], 0), mark_), "")
-end
-def mark_(x)
-  return x ? "X " : ". "
+  say str(w[0]) + " in " + w[1] + ": " + picture(w[1], w[0], 0)
 end
 ```
 

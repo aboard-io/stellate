@@ -404,6 +404,44 @@
   ]
  },
  {
+  "name": "sound",
+  "title": "A sound from four operators",
+  "about": "Every sound in the Studio starts as four operators: small sources of tone that you hear, or that bend one another. This page builds one up, draws its waves with a few lines of arithmetic, and shapes a note from start to end.",
+  "group": "Sounds",
+  "order": 0,
+  "cells": 12,
+  "heads": [
+   {
+    "id": "one-wave",
+    "text": "One wave"
+   },
+   {
+    "id": "one-wave-bending-another",
+    "text": "One wave bending another"
+   },
+   {
+    "id": "sixteen-sines",
+    "text": "Sixteen sines"
+   },
+   {
+    "id": "draw-the-wave",
+    "text": "Draw the wave"
+   },
+   {
+    "id": "the-life-of-a-note",
+    "text": "The life of a note"
+   },
+   {
+    "id": "layers",
+    "text": "Layers"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
   "name": "acid",
   "title": "An acid line from nothing",
   "about": "Acid is one bass sound, sixteen steps, and somebody's hand on a filter. We will build it a part at a time so you can hear what each part does.",
@@ -596,6 +634,108 @@
   ]
  },
  {
+  "name": "samples",
+  "title": "Samples and slices",
+  "about": "A sample is a recording, and the Studio plays one from any of a sound's four operators. This page plays some, tunes them, starts them late, turns them round, and cuts one up into a kit.",
+  "group": "Sounds",
+  "order": 6,
+  "cells": 8,
+  "heads": [
+   {
+    "id": "play-one",
+    "text": "Play one"
+   },
+   {
+    "id": "where-it-starts-and-which-way-it-goes",
+    "text": "Where it starts, and which way it goes"
+   },
+   {
+    "id": "cut-it-up",
+    "text": "Cut it up"
+   },
+   {
+    "id": "a-break-from-anything",
+    "text": "A break from anything"
+   },
+   {
+    "id": "your-own",
+    "text": "Your own"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "drum-kits",
+  "title": "Drum kits and pads",
+  "about": "A drum track has eight pads, and each pad is a whole sound of its own. This page plays the kits, turns the knobs of one pad, and gives each pad its own length and its own effect.",
+  "group": "Sounds",
+  "order": 7,
+  "cells": 12,
+  "heads": [
+   {
+    "id": "the-pads",
+    "text": "The pads"
+   },
+   {
+    "id": "one-pad-s-sound",
+    "text": "One pad's sound"
+   },
+   {
+    "id": "a-strip-for-each-pad",
+    "text": "A strip for each pad"
+   },
+   {
+    "id": "wheels-of-different-sizes",
+    "text": "Wheels of different sizes"
+   },
+   {
+    "id": "a-groove-to-begin-with",
+    "text": "A groove to begin with"
+   },
+   {
+    "id": "a-drum-that-plays-a-tune",
+    "text": "A drum that plays a tune"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "chips",
+  "title": "Chip sounds and the music driver",
+  "about": "Early computers and consoles made music with a few plain waves, changed very fast by a small program. This page plays those waves and then writes the programs, first as short lists and then as a table like the ones composers typed.",
+  "group": "Sounds",
+  "order": 8,
+  "cells": 8,
+  "heads": [
+   {
+    "id": "four-voices",
+    "text": "Four voices"
+   },
+   {
+    "id": "a-chord-from-one-voice",
+    "text": "A chord from one voice"
+   },
+   {
+    "id": "drums-from-the-same-chip",
+    "text": "Drums from the same chip"
+   },
+   {
+    "id": "the-driver",
+    "text": "The driver"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
   "name": "timeline",
   "title": "The timeline and its rows",
   "about": "The timeline is the Studio's first page: time runs across, and every row is one kind of thing happening in time. This page builds a short song and shows what each row holds, so that you can read any song you open.",
@@ -768,6 +908,114 @@
   ]
  },
  {
+  "name": "effects-rack",
+  "title": "The effects rack, one by one",
+  "about": "An insert is an effect that one track goes through, and there are three places for them on each track. This page plays every kind that comes with the Studio, a family at a time, with four knobs to turn on each.",
+  "group": "Arranging and mixing",
+  "order": 5,
+  "cells": 35,
+  "heads": [
+   {
+    "id": "the-bench",
+    "text": "The bench"
+   },
+   {
+    "id": "louder-softer",
+    "text": "Louder, softer"
+   },
+   {
+    "id": "dirt",
+    "text": "Dirt"
+   },
+   {
+    "id": "moving",
+    "text": "Moving"
+   },
+   {
+    "id": "thicker",
+    "text": "Thicker"
+   },
+   {
+    "id": "echoes",
+    "text": "Echoes"
+   },
+   {
+    "id": "rooms",
+    "text": "Rooms"
+   },
+   {
+    "id": "rooms-that-are-not-places",
+    "text": "Rooms that are not places"
+   },
+   {
+    "id": "other-notes",
+    "text": "Other notes"
+   },
+   {
+    "id": "cut-in-time",
+    "text": "Cut in time"
+   },
+   {
+    "id": "worn-out",
+    "text": "Worn out"
+   },
+   {
+    "id": "one-track-speaking-through-another",
+    "text": "One track speaking through another"
+   },
+   {
+    "id": "three-in-a-row",
+    "text": "Three in a row"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "aging",
+  "title": "Aging and loss",
+  "about": "Every way of keeping sound takes something away from it, and people came to like what each one takes. This page wears a clean loop out: on tape, on a record, through a telephone, and by copying a copy.",
+  "group": "Arranging and mixing",
+  "order": 6,
+  "cells": 11,
+  "heads": [
+   {
+    "id": "something-clean",
+    "text": "Something clean"
+   },
+   {
+    "id": "tape",
+    "text": "Tape"
+   },
+   {
+    "id": "a-record",
+    "text": "A record"
+   },
+   {
+    "id": "a-copy-of-a-copy",
+    "text": "A copy of a copy"
+   },
+   {
+    "id": "fewer-bits-fewer-samples",
+    "text": "Fewer bits, fewer samples"
+   },
+   {
+    "id": "getting-older-as-it-plays",
+    "text": "Getting older as it plays"
+   },
+   {
+    "id": "the-loop-machines",
+    "text": "The loop machines"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
   "name": "pictures",
   "title": "Pictures that hear the music",
   "about": "The machine has a video chip. It draws 320 by 200 pixels in 256 colours, thirty times a second, and it runs from the same clock as the sound. A box that makes a picture shows it here. If the song has notes too, RUN plays both.",
@@ -790,6 +1038,258 @@
    {
     "id": "rings-wherever-the-finger-is",
     "text": "Rings, wherever the finger is"
+   }
+  ]
+ },
+ {
+  "name": "video",
+  "title": "Scenes, layers and transitions",
+  "about": "The Studio's video plays in time with the song, on four layers that lie one over another. This page puts scenes on the layers, changes from one to the next with a wipe, and draws solid things that turn.",
+  "group": "Pictures",
+  "order": 2,
+  "cells": 11,
+  "heads": [
+   {
+    "id": "four-layers",
+    "text": "Four layers"
+   },
+   {
+    "id": "two-one-over-another",
+    "text": "Two, one over another"
+   },
+   {
+    "id": "words",
+    "text": "Words"
+   },
+   {
+    "id": "from-one-scene-to-the-next",
+    "text": "From one scene to the next"
+   },
+   {
+    "id": "solid-things",
+    "text": "Solid things"
+   },
+   {
+    "id": "a-picture-for-each-part",
+    "text": "A picture for each part"
+   },
+   {
+    "id": "draw-and-film",
+    "text": "Draw and film"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "spl",
+  "title": "SPL, a tour",
+  "about": "SPL is the small language of this program: the Studio's screens, its songs and the boxes on these pages are all written in it. This page goes through the whole of it, with a box to run for each part.",
+  "group": "Scripting",
+  "order": 1,
+  "cells": 20,
+  "heads": [
+   {
+    "id": "values",
+    "text": "Values"
+   },
+   {
+    "id": "lists",
+    "text": "Lists"
+   },
+   {
+    "id": "a-list-you-can-see",
+    "text": "A list you can see"
+   },
+   {
+    "id": "maps",
+    "text": "Maps"
+   },
+   {
+    "id": "choosing",
+    "text": "Choosing"
+   },
+   {
+    "id": "again-and-again",
+    "text": "Again and again"
+   },
+   {
+    "id": "loops-that-write-music",
+    "text": "Loops that write music"
+   },
+   {
+    "id": "functions",
+    "text": "Functions"
+   },
+   {
+    "id": "a-function-that-calls-itself",
+    "text": "A function that calls itself"
+   },
+   {
+    "id": "text",
+    "text": "Text"
+   },
+   {
+    "id": "chance",
+    "text": "Chance"
+   },
+   {
+    "id": "commands",
+    "text": "Commands"
+   },
+   {
+    "id": "mistakes",
+    "text": "Mistakes"
+   },
+   {
+    "id": "libraries",
+    "text": "Libraries"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "libraries",
+  "title": "Write a library",
+  "about": "A library is a file of functions that other scripts can use. This page writes one for the patterns that bell-ringers use, tries it, and says how to give it to everybody.",
+  "group": "Scripting",
+  "order": 2,
+  "cells": 8,
+  "heads": [
+   {
+    "id": "an-idea-worth-a-library",
+    "text": "An idea worth a library"
+   },
+   {
+    "id": "build-on-it",
+    "text": "Build on it"
+   },
+   {
+    "id": "from-an-idea-to-notes",
+    "text": "From an idea to notes"
+   },
+   {
+    "id": "try-it-with-controls",
+    "text": "Try it with controls"
+   },
+   {
+    "id": "check-it",
+    "text": "Check it"
+   },
+   {
+    "id": "a-harder-pattern",
+    "text": "A harder pattern"
+   },
+   {
+    "id": "make-it-a-file",
+    "text": "Make it a file"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "live",
+  "title": "Playing live",
+  "about": "A song on the timeline plays itself. This page is about the parts of the Studio you play with your hands: the looper, the two decks, the keyboard zones and the studios.",
+  "group": "The Studio",
+  "order": 1,
+  "cells": 5,
+  "heads": [
+   {
+    "id": "the-looper",
+    "text": "The looper"
+   },
+   {
+    "id": "two-decks",
+    "text": "Two decks"
+   },
+   {
+    "id": "one-keyboard-two-sounds",
+    "text": "One keyboard, two sounds"
+   },
+   {
+    "id": "the-studios",
+    "text": "The studios"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "files",
+  "title": "Files, sharing and exports",
+  "about": "A song here is a small piece of text that holds everything: notes, sounds, mix and pictures. This page looks inside one, and says how to save it, send it and take the sound out.",
+  "group": "The Studio",
+  "order": 2,
+  "cells": 4,
+  "heads": [
+   {
+    "id": "where-your-song-is",
+    "text": "Where your song is"
+   },
+   {
+    "id": "inside-a-song",
+    "text": "Inside a song"
+   },
+   {
+    "id": "a-song-as-a-script",
+    "text": "A song as a script"
+   },
+   {
+    "id": "take-a-part-of-one-song-to-another",
+    "text": "Take a part of one song to another"
+   },
+   {
+    "id": "documents-and-scripts",
+    "text": "Documents and scripts"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "memory",
+  "title": "Memory and the budget",
+  "about": "The Studio is built like a machine with a fixed size: so many notes at once, so much effect, so much room for recordings. This page measures a song against those limits, so you know what to take out when it will not fit.",
+  "group": "The Studio",
+  "order": 3,
+  "cells": 5,
+  "heads": [
+   {
+    "id": "what-a-note-costs",
+    "text": "What a note costs"
+   },
+   {
+    "id": "count-a-song",
+    "text": "Count a song"
+   },
+   {
+    "id": "what-an-effect-costs",
+    "text": "What an effect costs"
+   },
+   {
+    "id": "room-for-recordings",
+    "text": "Room for recordings"
+   },
+   {
+    "id": "how-hard-it-is-working",
+    "text": "How hard it is working"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
    }
   ]
  },
