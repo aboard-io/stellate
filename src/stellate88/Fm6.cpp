@@ -50,7 +50,7 @@ int timeOff(const Ctl& c) { return int(std::lround((c.posY * 127 - 64) / 63 * 20
 // an operator's output level as its envelope takes it: the level on the chip's scale, the key's scaling, the velocity
 int outLevel(const uint8_t* o, int note, int vel, int extra) {
     int ol = scaleOut(std::clamp(int(o[OL]) + extra, 0, 99)) + scaleLevel(note, o[BP], o[LD], o[RD], o[LC], o[RC]);
-    ol = std::min(127, ol) << 5;
+    ol = std::min(127, ol) * 32; // (scaled down far enough it is below zero: no shift)
     return std::max(0, ol + scaleVel(vel, o[KVS]));
 }
 void egStage(Eg& e, int ix, const uint8_t* o, int rateScale, int tOff, double k44) {
@@ -145,7 +145,7 @@ void update(V6& v, const Ctl& c, int n) {
         const int rs = scaleRate(key, o[RS]);
         const int ol = outLevel(o, key, v.vel, carrier ? 0 : br);
         if (ol != q.eg.ol) { // (an edit, or BRIGHT moved: the envelope moves with it, its shape kept)
-            const long long d = (long long)(ol - q.eg.ol) << 16;
+            const long long d = (long long)(ol - q.eg.ol) * 65536;
             q.eg.ol = ol;
             if (q.eg.ix < 4) q.eg.target = egTarget(o[L1 + q.eg.ix], ol);
             q.eg.level = std::max(0LL, q.eg.level + d);

@@ -17,9 +17,10 @@
 <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="raw.css?v=104">
-<link rel="stylesheet" href="hw-controls.css?v=2">
-<link rel="stylesheet" href="eurorack.css?v=4">
+<link rel="stylesheet" href="raw.css?v=111">
+<link rel="stylesheet" href="hw-controls.css?v=3">
+<link rel="stylesheet" href="eurorack.css?v=5">
+<link rel="stylesheet" href="rack-studio.css?v=1">
 </head>
 <body>
 <div id="app" class="app"><div class="loading">Starting Stellate 88…</div></div>
@@ -36,10 +37,10 @@
     document.body.appendChild(s);
   });
   const CORE = [
-    'model.js?v=49',
+    'model.js?v=52',
     'midi-io.js',
-    'web-backend.js?v=67',
-    'bridge.js?v=49',
+    'web-backend.js?v=71',
+    'bridge.js?v=50',
     'os/host/host.js',
     'os/music/theory.js',
     'os/music/abc.js?v=7',
@@ -55,10 +56,13 @@
     'os/doc/schema.js?v=49',
     'os/doc/edits.js',
     'os/doc/store.js',
-    'os/core/spl.js?v=4',
+    'os/doc/song-spl.js?v=1',
+    'os/core/spl.js?v=6',
+    'song-runner.js?v=4',
+    'machine-frame.js?v=1',
     'os/video/vse.js',
     'stellate.js?v=2',
-    'spl-bridge.js?v=66',
+    'spl-bridge.js?v=67',
     'video-gpu.js?v=46',
     'os/app/solid-lib.js?v=1',
     'video-engine.js?v=48',
@@ -67,31 +71,35 @@
     'os/core/defs.js',
     'studio-components.js?v=2',
     'studio-control.js',
-    'drag-lock.js?v=1',
-    'infoslider.js?v=7',
+    'drag-lock.js?v=2',
+    'infoslider.js?v=8',
     'model-tuning.js',
     'model-kit.js?v=4',
     'material.js?v=2',
     'material-fit.js?v=2',
-    'repl-engine.js?v=15',
-    'wb-ide.js?v=5',
-    'learn-engine.js?v=4',
-    'studio-runner.js?v=3',
+    'repl-engine.js?v=16',
+    'wb-ide.js?v=7',
+    'learn-engine.js?v=6',
+    'studio-runner.js?v=8',
     'drone-programs.js?v=1',
     'drone-voices.js?v=2',
-    'drone-lab.js?v=2',
-    'studio-labs.js?v=4',
-    'sys-previews.js?v=2',
-    'routes.js?v=1',
-    'sys-modules.js?v=6',
-    'hw-controls.js?v=2',
+    'drone-lab.js?v=4',
+    'studio-labs.js?v=6',
+    'sys-previews.js?v=5',
+    'routes.js?v=2',
+    'sys-modules.js?v=10',
+    'hw-controls.js?v=3',
     'eurorack-dsp.js?v=3',
-    'eurorack-studio.js?v=5',
-    'motif-builder.js?v=2',
+    'eurorack-studio.js?v=6',
+    'rack-studio.js?v=1',
+    'motif-builder.js?v=3',
     'genre-qualities.js?v=1',
     'chord-editor.js?v=4',
     'scope-engine.js?v=2',
-    'spl-ui.js?v=194',
+    'doc-cells.js?v=2',
+    'doc-views.js?v=1',
+    'doc-page.js?v=3',
+    'spl-ui.js?v=206',
     'studio-offline.js',
   ];
   window.S88Motion = window.S88Motion || { LIMITS: { verts: 1200, tris: 2000 }, GLYPHS: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?&+-' };

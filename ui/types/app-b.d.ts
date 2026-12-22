@@ -557,6 +557,8 @@ interface S88AppApi {
   designKit(): { NODES: Record<string, MicroNodeType>; listing(p: Partial<MicroProg>): string[] };
   /** what the tool open makes: MUSIC EFFECT, VIDEO EFFECT or WIPE */
   designTool(): string;
+  designHold(on: boolean): void;
+  designFlush(id?: string): any;
   /** the tool's designs, each with its place in song.micro */
   designsHere(s: Song): [number, MicroProg][];
   /** the VSE-88's own sources and the clip's effects, as patches */

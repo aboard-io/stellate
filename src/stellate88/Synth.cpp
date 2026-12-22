@@ -959,6 +959,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     for (int k = 0; k < 4; ++k) {
         const Op& o = P.ops[size_t(k)];
         OpState& s = v.ops[k];
+        if (s.live && o.liveProg >= 0 && size_t(o.liveProg) < S.waves.size()) s.live->retune(S.waves[size_t(o.liveProg)]); // (a rack's knob turned under the note)
         b.program[k] = n9::compile(o, cOn && P.chip.voice[k] != CV_NONE,
             s.live && o.liveProg >= 0 && size_t(o.liveProg) < S.waveSet.size());
         if (b.program[k] == Kernel::Silent) { opLv[k] = 0; continue; }

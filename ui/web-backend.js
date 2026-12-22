@@ -73,10 +73,10 @@ async function boot() {
   window.addEventListener('focus', back);
   ctx.addEventListener('statechange', () => { if (/** @type {string} */ (ac.state) === 'interrupted') { wanted = true; armWake(); } else if (ac.state === 'running') wanted = false; }); // (interrupted: iOS's own)
   B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
-  const studio=!!document.body?.dataset?.studio;
+  const studio=!!(document.body?.dataset?.studio || document.body?.dataset?.script); // (a phone studio, or the page that runs song scripts)
   const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
-  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=47', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
-    ctx.audioWorklet.addModule('s88engine.js?v=47')]);
+  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=49', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
+    ctx.audioWorklet.addModule('s88engine.js?v=49')]);
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
   await ctx.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
   await ctx.audioWorklet.addModule('worklet.js?9'); // (a changed file needs a new tag: tools/cache_tags.mjs. ?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
@@ -416,10 +416,10 @@ async function call(cmd, ...args) {
 let offRoms = null;
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
-  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=47'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
+  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=49'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   const get = (/** @type {string} */ f) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); });
   const roms = await (offRoms || (offRoms = Promise.all([
-    wasmBytes || get('s88engine.wasm?v=47'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
+    wasmBytes || get('s88engine.wasm?v=49'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
     M.bankIndex('tables.json'), M.tableBytes()
   ]))).catch(e => { offRoms = null; throw e; });
   const m = await G.S88Engine({ wasmBinary: roms[0].slice(0), print() {}, printErr() {} });
@@ -509,6 +509,7 @@ window.S88Web = {
   },
   // An engine of its own beside the project's, wavetables and all, for a lab that plays (the Drone Lab). Its sound goes
   // where the caller connects it. status: about 30 a second; failed: once, and the engine is gone.
+  // samples(): the sample ROM and the neural cards too (some 40 MB, so only when a song asks for them), once they are in
   /** @param {{ status?: (s: any) => void, failed?: (why: string) => void }} [o] */
   async engine(o = {}) {
     await window.S88Web?.ready();
@@ -528,7 +529,12 @@ window.S88Web = {
       else if (data.type === 'status' && o.status) o.status(JSON.parse(data.json));
     };
     ask({ type: 'tables', json, bytes }, [bytes]);
-    return { node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
+    const samples = async () => {
+      await window.S88Web?.banks?.();
+      if (roms.lib) { const b = roms.lib.buf.slice(0); await ask({ type: 'library', json: roms.lib.json, bytes: b }, [b]); }
+      for (const c of roms.pnet || []) { const b = c.buf.slice(0); await ask({ type: 'card', name: c.name, json: '{}', bytes: b }, [b]); }
+    };
+    return { samples, node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
   },
   masterScope(){
     if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;
@@ -592,7 +598,7 @@ window.S88Web = {
   midiClock: () => (midiIO ? midiIO.clock() : null),
   midiSysex: (/** @type {ArrayLike<number>} */ b, /** @type {number} */ port) => (midiIO ? midiIO.sysex(b, port) : 0),
 };
-if (!document.body?.dataset?.studio) B.behind = ['samples', 'tables']; // (the ROMs stream in behind: the start does not wait for them)
+if (!document.body?.dataset?.studio && !document.body?.dataset?.script) B.behind = ['samples', 'tables']; // (the ROMs stream in behind: the start does not wait for them)
 booted = boot();
 booted.catch(e => {
   console.error('STELLATE 88: the engine could not start:', e);

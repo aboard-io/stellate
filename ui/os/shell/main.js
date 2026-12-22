@@ -604,7 +604,7 @@ function draw() {
   K.hits = []; K.panels = []; K.bars = []; K.transient = null; K.own = null;
   consoleTabOff();
   if (BS && BS.draw()) return; // the start-up screen, while the machine starts (ui/os/hires/boot.js)
-  if (V.channel && V.channel.on()) V.channel.step(K.now()); // CHANNEL: the next slot when this one has run (43.12)
+  if (V.channel && V.channel.on()) V.channel.step(K.now()); // CHANNEL: the next slot when this one has run (43.15)
   if (V.vid && M.song) { const v0 = performance.now(); V.vid.background(K.now()); V.perf.vid += performance.now() - v0; } // the VSE-88 runs while a song that uses it plays, whatever the page (43.8)
   if (V.vid && V.vid.drawFull && M.song && V.vid.drawFull()) { K.drawCursor(); return; } // VID's FULL SCREEN: the picture alone (43.15)
   if (M.song && V.auditionWatch) V.auditionWatch(); // (leaving the page stops what it auditions)

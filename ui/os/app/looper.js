@@ -1,4 +1,4 @@
-// STELLATE 88 core: THE LOOPER (docs/STELLATE88.md 60): four loops on the transport, recorded from the input (the
+// STELLATE 88 core: THE LOOPER (docs/STELLATE88.md 61): four loops on the transport, recorded from the input (the
 // browser's microphone, the host's input bus, the native machine's capture), each a bar or more, locked to the bars.
 // REC, PLAY, OVERDUB, STOP, UNDO and REDO of the last layer, CLEAR, HALF, DOUBLE, REVERSE; a level and a FADE (what an
 // overdub keeps of the layers under it); a track whose inserts it plays through; KEEP, a loop a take on an AUDIO track.
@@ -278,7 +278,7 @@ C.defs('looper', [
     get:(c,a)=>c.s.loss?.[a.k]?.length??16,range:{min:1,max:64,def:16,step:1},
     gen:(c,r)=>({...gk(c,r),value:1+rnd(r,64)}),
     run:(c,a)=>[route(c.s,a.k,{on:1,length:a.value})]},
-  {id:'loss.listen',args:{k:'int',key:'str'},label:(c,a)=>a.key.toUpperCase(),noIcon:'a switch',writes:['loss'],
+  {id:'loss.listen',args:{k:'int',key:'str'},label:(c,a)=>String(a.key||'listen').toUpperCase(),noIcon:'a switch',writes:['loss'],
     tip:(c,a)=>a.key==='monitor'?'Hear the incoming blend in place of the loop':a.key==='solo'?'Listen to the soloed returns only':'Mute this return and keep its clock running',
     when:(c,a)=>{
       const r=c.s.loss?.[a.k];

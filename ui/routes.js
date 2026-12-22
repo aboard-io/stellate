@@ -7,14 +7,15 @@
 //   #/modules/songs/song:river.json     SYS: a category and the module picked in it
 //   #/open/room/acid-line               a module, running
 //   #/source/micro/fuzz-2x/effect:NAME  SYS: a file's source, and the part of it shown (none: the whole file)
+//   #/docs/acid/the-filter               a document, and a heading or a cell (cell-3) in it
 //   #/rack   #/components               SYS: the rack, the component library
 // then ?section=3&track=2 (counted from 1), view=sound (every row's view), rows=2.sound,5.ops, and what is open over
-// it all: over=notes/1/2/1 (section, track, pattern), over=chords/1/3, over=mixer...
+// it all: over=notes/1/2/1 (section, track, pattern), over=chords/1/3, over=menu...
 // A shared song (#s=) and a shared sound (#p=) are n9-pack.js's: isRoute says no to them.
 (function (root) {
 'use strict';
 const VIEWS = ['lanes', 'ops', 'sound'];
-const PAGES = ['', 'track', 'row', 'score', 'modules', 'open', 'source', 'rack', 'components'];
+const PAGES = ['', 'track', 'row', 'score', 'modules', 'open', 'source', 'docs', 'rack', 'components'];
 const enc = s => encodeURIComponent(String(s)).replace(/%3A/gi, ':').replace(/%20/g, '+').replace(/%2C/gi, ',');
 const dec = s => { try { return decodeURIComponent(String(s).replace(/\+/g, ' ')); } catch (e) { return ''; } };
 const whole = (v, lo) => (/^\d+$/.test(String(v)) && Number(v) >= lo ? Number(v) : null);

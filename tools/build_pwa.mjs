@@ -1,6 +1,6 @@
 // STELLATE 88 as an installable web app: a deployable copy of ui/ for a site of its own (GitHub Pages; see
 // docs/IPHONE.md and .github/workflows/pages.yml).
-//   node tools/build_pwa.mjs [outDir=build/pages]   (S88_LANG=fr S88_STRINGS=strings.fr.json: in French, ui/spl/README.md)
+//   node tools/build_pwa.mjs [outDir=build/pages]   (S88_LANG=fr S88_STRINGS=strings.fr.json: in French, ui/spl/CONTRIBUTING.md)
 // Copies ui/ (but the icon sheet, a tool) and writes the service worker's list of files and its version into the
 // copy's sw.js: every file in the tree, and a hash of all their bytes, so each deployment that changes anything is a
 // new version the phones fetch whole. ui/ itself is not touched (its sw.js is the 'dev' one, network first).
@@ -132,7 +132,7 @@ const stamped = (page, name) => {
 // The Studio's page names its scripts and styles one by one: each is asked for by this build, past a copy the browser keeps.
 fs.writeFileSync(path.join(OUT, 'index.html'), stamped(studioPage, 'index.html').replace(/^(\s*'[\w./-]+\.js|<link rel="stylesheet" href="[\w./-]+\.css)(?:\?v=\d+)?(',|">)$/gm, (_, name, end) => name + '?v=' + version + end));
 for (const file of ['machine.html', 'acid.html']) fs.writeFileSync(path.join(OUT, file), stamped(machine, 'machine.html'));
-const assets = ['./', ...files.filter(f => !/^cards\/(gm|archive)\./.test(f)).filter(f => (!bundled.has(f) || studioPage.includes(f) || ['os/app/looper.js','os/app/desk.js','os/app/studios.js','os/core/micro.js'].includes(f)))]; // (the sample cards, 9 and 4 MB, are fetched when they are put in, then kept; the small ones, the voice's and the players' models, install with the rest)
+const assets = ['./', ...files.filter(f => !/^cards\/(gm|archive)\./.test(f)).filter(f => (!bundled.has(f) || studioPage.includes(f) || ['os/app/looper.js','os/app/desk.js','os/app/studios.js','os/core/micro.js','os/core/racks.js'].includes(f)))]; // (the sample cards, 9 and 4 MB, are fetched when they are put in, then kept; the small ones, the voice's and the players' models, install with the rest)
 const out = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")
   .replace(/const VERSION = 'dev'; \/\* @VERSION \*\//, `const VERSION = '${version}'; /* @VERSION */`)
   .replace(/const ASSETS = \[\]; \/\* @ASSETS \*\//, `const ASSETS = ${JSON.stringify(assets)}; /* @ASSETS */`);

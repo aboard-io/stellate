@@ -76,20 +76,6 @@ def _raw_cube_idx(tr, ctx)
 end
 
 
-def _raw_mode_short(rv)
-  if rv == "ops"
-    return "O"
-  end
-  if rv == "lanes"
-    return "L"
-  end
-  if rv == "sound" or rv == "mix"
-    return "S"
-  end
-  return "A"
-end
-
-
 def _raw_view_icon(rv)
   if rv == "ops"
     return "ops"

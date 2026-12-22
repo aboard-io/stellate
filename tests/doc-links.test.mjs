@@ -1,0 +1,55 @@
+// Every relative link in the repository's Markdown leads somewhere: the file is there, and so is the heading a # names.
+// Run: node tests/doc-links.test.mjs
+import {execFileSync} from 'node:child_process';
+import {existsSync, readFileSync, statSync} from 'node:fs';
+import {dirname, join, relative} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const SKIP = /(^|\/)(node_modules|build|third_party|found)\/|^docs\/archive\//;
+// Written elsewhere, or being rewritten: the file a link names must be there, its headings are not checked.
+const LOOSE = new Set(['docs/ROADMAP.md', 'docs/STELLATE88.md', 'docs/BOWED-STRINGS.md']);
+
+const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '*.md'], {cwd: root, encoding: 'utf8'})
+  .split('\n').filter(f => f && !SKIP.test(f) && existsSync(join(root, f)));
+
+/** the text with its code left out (blank, so the line numbers hold): a link in a sample is not a link */
+const prose = text => text
+  .replace(/^( *)(```|~~~)[\s\S]*?^ *\2 *$/gm, m => m.replace(/[^\n]/g, ''))
+  .replace(/`[^`\n]*`/g, m => ' '.repeat(m.length));
+
+/** the anchors a file's headings make, as GitHub makes them, and the ones written by hand */
+function anchors(text) {
+  const out = new Set(), seen = new Map();
+  const body = text.replace(/^( *)(```|~~~)[\s\S]*?^ *\2 *$/gm, '');
+  for (const m of body.matchAll(/^#{1,6}\s+(.+?)\s*#*$/gm)) {
+    const slug = m[1].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '').toLowerCase()
+      .replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+    const n = seen.get(slug) || 0; seen.set(slug, n + 1);
+    out.add(n ? slug + '-' + n : slug);
+  }
+  for (const m of body.matchAll(/<a\s+(?:id|name)="([^"]+)"/g)) out.add(m[1]);
+  return out;
+}
+
+const made = new Map(), bad = [];
+let links = 0;
+for (const file of files) {
+  const text = prose(readFileSync(join(root, file), 'utf8'));
+  const found = [...text.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g), ...text.matchAll(/^\s*\[[^\]]+\]:\s*<?([^\s>]+)>?/gm)];
+  for (const m of found) {
+    const to = m[1];
+    if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(to)) continue; // (the web's, a mail address: not checked here)
+    ++links;
+    const [path, hash = ''] = to.split('#');
+    const line = text.slice(0, m.index).split('\n').length, say = why => bad.push(`${file}:${line}: ${to} (${why})`);
+    if (file.startsWith('ui/docs/') && to.startsWith('#/')) continue; // (an address in the app: tests/browser/docs.mjs presses those)
+    const at = path ? join(root, dirname(file), decodeURIComponent(path)) : join(root, file);
+    if (!existsSync(at)) { say('no such file'); continue; }
+    if (!hash || LOOSE.has(file) || !/\.md$/.test(at) || statSync(at).isDirectory()) continue;
+    if (!made.has(at)) made.set(at, anchors(readFileSync(at, 'utf8')));
+    if (!made.get(at).has(decodeURIComponent(hash).toLowerCase())) say('no such heading in ' + relative(root, at));
+  }
+}
+if (bad.length) { console.error(bad.join('\n') + `\n${bad.length} of ${links} links lead nowhere`); process.exit(1); }
+console.log(`doc links: ${links} in ${files.length} files, all lead somewhere`);

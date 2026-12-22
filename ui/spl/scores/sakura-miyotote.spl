@@ -1,0 +1,111 @@
+# Sakura Miyotote
+# Traditional (unknown), 1895
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1971
+# Licence: Public Domain (Mutopia Project). Encoded by patrick stanistreet, Mutopia-2014/07/27-1971.
+#
+# SAKURA MIYOTOTE: 100 BPM, E PHRYGIAN, 1 tracks, 30 bars
+# A koto song from a printed collection of 1895. Nearly all of it uses five notes.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "SAKURA MIYOTOTE", bpm: 100, key: 4, scale: "PHRYGIAN", id: "score-sakura-miyotote",
+  meter: {"num": 4, den: 4},
+  fx: [
+    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
+    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
+  ],
+  prog: {text: "i VI III VII", bars: 2},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {id: "p1", name: "HOME", chords: [{deg: "I", q: "MIN", inv: 0, beats: 16}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0]},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1]},
+  {id: "s3", name: "BARS 17-24", color: "YELLOW", pats: [2]},
+  {id: "s4", name: "BARS 25-30", color: "GREEN", pats: [3]},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+  {scene: "s2", bars: 8}, # BARS 9-16
+  {scene: "s3", bars: 8}, # BARS 17-24
+  {scene: "s4", bars: 6}, # BARS 25-30
+]
+
+# ---- 1 KOTO
+let koto = {name: "KOTO", mode: "POLY", color: "ORANGE", level: 70, sends: [0, 0, 28], follow: "OFF"}
+koto.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "C5", 2, 88], [2, "B3", 4, 73], [2, "B4", 4, 78], [6, "A4", 4, 78], [10, "B3", 6, 73],
+    [10, "B4", 6, 78],
+    [16, "A4", 2, 87], [18, "B4", 4, 78], [22, "B4", 8, 78], [30, "A4", 2, 78],
+    [32, "B4", 2, 87], [34, "B3", 4, 73], [38, "C5", 4, 79], [42, "A4", 4, 78], [46, "F4", 4, 76],
+    [50, "F4", 8, 76], [58, "E4", 4, 75], [62, "C5", 4, 79],
+    [66, "B4", 4, 78], [70, "A4", 2, 78], [72, "B4", 2, 82], [74, "B3", 4, 73], [78, "F4", 4, 76],
+    [82, "E4", 4, 75], [86, "A4", 2, 78], [88, "A4", 2, 82], [90, "B4", 4, 78], [94, "C4", 2, 73],
+    [96, "C4", 2, 82], [98, "B3", 4, 73], [102, "A4", 2, 78], [104, "A4", 2, 82], [106, "B4", 4, 78],
+    [114, "E5", 4, 81], [118, "B4", 4, 78], [122, "B4", 3, 78], [125, "A4", 1, 78], [126, "F4", 4, 76],
+  ]},
+  {name: "9-16", "len": 128, notes: [
+    [2, "E4", 8, 75], [10, "A4", 4, 78], [14, "F4", 4, 76],
+    [18, "A4", 4, 78], [22, "E4", 4, 75], [26, "D4", 4, 74], [30, "E4", 2, 75],
+    [32, "D4", 2, 83], [34, "E4", 4, 75], [38, "F4", 4, 76], [42, "A4", 2, 78], [44, "A4", 2, 82],
+    [46, "E4", 2, 75],
+    [48, "A4", 2, 87], [50, "B4", 4, 78], [54, "A4", 4, 78], [58, "B4", 4, 78], [62, "B4", 2, 78],
+    [64, "E4", 2, 84], [66, "D5", 4, 80], [70, "E5", 4, 81], [74, "E4", 4, 75], [78, "F5", 4, 81],
+    [82, "E5", 2, 81], [84, "E5", 4, 85], [88, "C5", 2, 83], [90, "B4", 4, 78], [94, "B4", 2, 78],
+    [96, "C5", 2, 88], [98, "E5", 4, 81], [102, "C5", 4, 79], [106, "B4", 4, 78], [110, "A4", 4, 78],
+    [114, "B3", 4, 73], [118, "F4", 4, 76], [122, "E4", 6, 75],
+  ]},
+  {name: "17-24", "len": 128, notes: [
+    [0, "D4", 2, 83], [2, "E4", 4, 75], [6, "B3", 4, 73], [10, "D4", 4, 74], [14, "E4", 4, 75],
+    [18, "F4", 2, 76], [20, "E4", 2, 79], [22, "B3", 2, 73], [24, "D4", 2, 78], [26, "E4", 8, 75],
+    [34, "F5", 4, 81], [42, "E5", 4, 81],
+    [50, "C5", 4, 79], [54, "B4", 4, 78], [58, "C5", 4, 79], [62, "E5", 4, 81],
+    [66, "C5", 4, 79], [70, "B4", 4, 78], [74, "A4", 4, 78], [78, "B4", 4, 78],
+    [82, "C5", 4, 79], [86, "E4", 4, 75], [90, "C4", 4, 73], [94, "B3", 2, 73],
+    [96, "C5", 2, 88], [98, "A4", 4, 78], [102, "F4", 4, 76], [106, "E4", 8, 75],
+    [114, "B3", 2, 73], [116, "B3", 4, 77], [120, "A4", 2, 82], [122, "B4", 4, 78], [126, "B4", 2, 78],
+  ]},
+  {name: "25-30", "len": 96, notes: [
+    [0, "B4", 2, 87], [2, "C4", 2, 73], [4, "C4", 2, 77], [6, "E4", 2, 75], [8, "C4", 2, 77], [10, "B3", 4, 73],
+    [14, "C5", 2, 79],
+    [16, "B4", 2, 87], [18, "E4", 2, 75], [20, "A4", 2, 82], [22, "A4", 2, 78], [24, "A4", 2, 82],
+    [26, "B4", 4, 78], [30, "C5", 2, 79],
+    [32, "C5", 2, 88], [36, "E5", 2, 85], [38, "C5", 2, 79], [40, "C5", 2, 83], [42, "B4", 2, 78],
+    [44, "C5", 2, 83], [46, "A4", 2, 78],
+    [48, "F4", 2, 85], [50, "A4", 4, 78], [54, "B4", 4, 78], [58, "C5", 2, 79], [60, "B4", 2, 82],
+    [62, "E4", 2, 75],
+    [64, "A4", 2, 87], [66, "B4", 4, 78], [70, "B4", 4, 78], [74, "B4", 6, 78],
+    [80, "C5", 2, 88], [82, "B4", 4, 78], [86, "E4", 4, 75], [90, "B3", 4, 73], [90, "B4", 4, 78],
+  ]},
+]
+
+# ---- the sounds
+# KOTO
+koto.patch = {
+  name: "KOTO", cut: 96, keytrack: 35, fenv: 14, menv: {a: 0, d: 700, r: 800}, panMode: 3, gain: 3.19,
+  ops: [
+    {
+      "type": "SAMPLE", sample: "KOTO", vel: 60, env: {a: 0, d: 3500, s: 0, r: 800}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  lfo: [{rate: 83, delay: 150, depth: 0}],
+  mod: [
+    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 1.25},
+    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
+  ],
+}
+
+data.tracks = [koto]
+song.put value=data

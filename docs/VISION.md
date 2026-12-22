@@ -1,21 +1,21 @@
-# A computer for composers
+# What this is for
 
-Start with a sound worth hearing twice. Give the player something small to change. Let them hear exactly what their choice did.
+A computer for composers. Start with a sound worth hearing twice. Give the player something small to change. Let them hear what their choice did.
 
 ## Four ways in
 
-**Play.** A key press should make music immediately. Keep the controls for phrasing, dynamics and tone within reach.
+**Play.** Pressing a key makes music at once. The controls for phrasing, loudness and tone are within reach.
 
-**Compose.** Make it easy to answer a melody, leave a space, interrupt a pattern or bring a piece home. Let a musician keep several possibilities until they hear which one fits.
+**Compose.** It is easy to answer a tune, leave a space, break a pattern or bring a piece home. A musician can keep several versions until they hear which one fits.
 
-**Explore.** Put examples on the same score the musician edits. Connect each historical example to a person, place, practice and source. Say which parts we reconstructed. Teach style conventions in context and let the player break them.
+**Explore.** Examples sit on the same score the musician edits. Each one from history says who, where and from what source, and which parts we made up. The customs of a style are taught with music, and the player may break them.
 
-**Build.** Follow an idea from the score to a program, from a program to a patch, and from a patch to its signals. Let the musician change a copy and keep the original.
+**Build.** An idea can be followed from the score to a program, from the program to a patch, and from the patch to its signals. The musician changes a copy and keeps the original.
 
-## Editorial standard
+## What we hold to
 
-Use familiar musical names. Ask one listening question at a time. Introduce the term once the ear has something to attach it to. Keep prose in sentence case. Save capital letters for short labels where the display demands them.
-
-Give the score the strongest contrast. Keep the surrounding controls quiet. Test a symbol in its actual button, at playing size, muted and selected. Use a label when the silhouette is ambiguous.
-
-A study earns its place when the learner can close it, keep an original piece and use what they heard in another song.
+- Use the names musicians use. Ask one listening question at a time. Give the term once the ear has something to put it on. The rules for words are in [the interface rules](HIG.md#17-words).
+- The music has the strongest contrast. The controls round it are quiet.
+- Everything the machine makes can be opened, read and changed: a song, a genre, an effect, a picture, a screen.
+- Try a drawing in its real button, at its real size, off and on. If the shape could mean two things, use a word.
+- A lesson earns its place if the learner can close it, keep a piece of their own and use what they heard in another song.

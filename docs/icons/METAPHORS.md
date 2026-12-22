@@ -428,6 +428,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `fx:FREQ SHIFT` | 12, 16, 24 | a spectrum moving to the right | insert.type |
 | `fx:DIODE CLIP` | 12, 16, 24 | a diode with a striped cathode | insert.type |
 | `fx:GRANULAR` | 12, 16, 24 | a strip of sound breaking into grains | insert.type |
+| `fx:AMP` | 12, 16, 24 | a guitar amplifier: its knobs over its speaker | insert.type |
 
 ## Transition
 

@@ -1,0 +1,791 @@
+# Programs: microcode, effects and mangles you write
+
+The DSP-88, the machine's effects processor, runs programs a song carries. This page covers the program format, its instructions and limits, the DESIGN page that draws programs, the racks, and the SPL blocks that write programs as text.
+
+## 49. The DSP-88's microcode
+
+A program is a straight line of instructions with no jumps. It reads the sound in, works on it a chunk at a time and leaves the sound out. The price in cycles is known before it runs, so a program that costs too much is refused and never overruns. Nothing is allocated while one plays.
+
+The engine's interpreter is in `src/stellate88/Micro.cpp`, `Micro.h` and `MicroProg.h`, with the spectra in `MicroFrame.cpp`. The same interpreter in JavaScript is `ui/os/core/micro.js` (`S88Micro`), with `micro-frame.js` beside it. The tests hold the two together.
+
+### What a song keeps
+
+Designs are the list `song.micro`, at most 64. Each is a plain object:
+
+| field | what |
+|---|---|
+| `mc` | the microcode version, 1 to 4. Missing means 4 |
+| `name` | up to 24 letters |
+| `code` | the instructions, each `[op, d, a, b, imm, f]`. `op` is a name or its number. `f` 1 rounds the result to a 32-bit float |
+| `lines` | the delay lines' lengths, in seconds |
+| `init` | starting values for the K registers |
+| `natives` | machine inserts used as blocks, by name. `"FILTER:2"` picks a mode |
+| `tables` | tables to read, each a list of points or `{ frames, data }` |
+| `frames`, `irs` | the spectra's sizes, and the impulses a convolution uses |
+| `late` | the delay the program says it adds, for the other tracks to wait for |
+| `automation` | how often a knob's movement is taken: `"step"`, 16 or 32 samples |
+
+A design also carries what the editors need: `about`, `knobs`, `defaults`, `graph` (its nodes and cables), `tool`, `cost`, `error`, and `spl`, the script it was written as (up to 20,000 characters). A voice keeps its program in `wave` and a mangle in `nm`.
+
+With no `automation`, a knob's move glides across the block. With `"step"` it is taken at once at the start of the block. With 16 or 32 the K instructions run that often, and cost more for it: 64/16 or 64/32 times as much.
+
+### Versions
+
+| version | adds |
+|---|---|
+| 1 | the first set of instructions |
+| 2 | KNOTE, the filters, oscillators and tables, the instructions the ported inserts need, the KEY, the clock, the bands, 128 K registers |
+| 3 | spectra and convolution ([49.6](#496-spectra-and-convolution)) |
+| 4 | SAMPLE regions, 16 knobs, 8 lines, larger programs ([section 72](#72-sample-regions-and-version-4)), and rates other than x2 ([section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead)) |
+
+The compiler writes the lowest version a program needs. An engine refuses a program of a version it does not know, and an instruction from a later version than the program names.
+
+### Registers
+
+| register | what |
+|---|---|
+| `B0` to `B15` | blocks of sound. `B0` and `B1` are left and right, in at the start and out at the end |
+| `K0` to `K191` | numbers that move once a chunk. 64 in version 1, 128 in versions 2 and 3 |
+| `Q0` to `Q15` | biquad filters, each with two channels |
+| `L0` to `L7` | delay lines. 4 before version 4 |
+| `V0` to `V3` | banks of up to 32 bands |
+| `F0` to `F7` | spectra |
+
+Some K registers are inputs, and a program may not write them:
+
+| register | what |
+|---|---|
+| `K0` to `K3` | knobs P1 to P4, 0 to 1 |
+| `K4`, `K6` | the sample rate, and 1 over it |
+| `K5` | the tempo |
+| `K7` | the place in the song, in sixteenths |
+| `K128` to `K139` | knobs P5 to P16 (version 4) |
+
+### Limits
+
+| limit | value |
+|---|---|
+| chunk | 64 samples, shorter in a program that uses BUP |
+| instructions | 1024 (256 before version 4). 512 for a voice played LIVE |
+| knobs | 16 (4 before version 4) |
+| delay lines | 25.6 seconds in all (6.4 before version 4) |
+| native blocks | 4 |
+| tables | 4, with 262,144 points in all |
+| impulses | 2, of 50 ms at most |
+| price | 1536 cycles a sample |
+
+The price is a sum:
+
+- Eight K instructions cost one cycle together, because they run once a chunk.
+- Every other instruction has its own price, listed below. The bank instructions are priced by the band, and the spectra by their size.
+- The first 6.4 seconds of delay line are free. Each further 0.4 second costs one cycle.
+- An instruction in a SAMPLE region costs 2 more, K instructions included.
+- Instructions between BUP and BDOWN cost more, or less, with the rate ([section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead)).
+- A native block costs what its insert costs.
+
+All of a song's sends and inserts share the engine's DSP capacity: 1536 cycles, and 1536 more for each group. An insert that does not fit is bypassed (`dspLoad` in `src/stellate88/Model.cpp`).
+
+### Where a program plays
+
+| place | how |
+|---|---|
+| an insert | type `USER`, with `prog` the design's place in `song.micro`. A track, a group, a drum pad and a loop of the Loss Studio can each hold one |
+| a voice | a TABLE operator plays the design's print, or the design itself LIVE ([section 52](#52-live-a-voice-design-run-as-the-note-sounds)) |
+| a mangle | type `USER` in a pattern's or an operator's chain. It is a program of its own kind, for notes |
+| a picture | the video designs have their own instructions and are told in [section 43](video.md#43-the-vse-88-the-video-chip) |
+
+The three sends do not take a program. Put one on a group, or on a track of its own.
+
+The insert's MIX sets how much of the program is heard. In the Studio and on the machine's mixer, a USER insert shows the name and the knobs its design gives. P1 to P4 and MIX can be moved by routes and lanes, and so can P5 to P16 ([section 73](#73-moving-knobs-5-to-16-and-nodes-for-the-newer-instructions)).
+
+A program that changes while it plays is made ready off the audio thread, then faded in. A value that stops being a number is set back to 0. An output that is not a number becomes silence, and the output is held within 12 dB over full scale.
+
+### What the verifier refuses
+
+Both sides check a program with the same rules and the same words: `mc::verify` in `Micro.cpp`, and `S88Micro.verify`. A refused program does not play, and the page shows why.
+
+| subject | examples of the words |
+|---|---|
+| the whole | `TOO LONG`, `OVER BUDGET: n CYCLES`, `MICROCODE VERSION n NOT KNOWN` |
+| memory | `TOO MANY LINES`, `A LINE'S LENGTH`, `TOO MUCH LINE MEMORY`, `TOO MANY TABLES` |
+| one step | `NO SUCH INSTRUCTION`, `AN OPERAND OUT OF RANGE`, `A CONSTANT OUT OF RANGE`, `AN INSTRUCTION OF A LATER MICROCODE` |
+| native blocks | `NO SUCH NATIVE BLOCK`, `TOO MANY NATIVE BLOCKS` |
+| regions and rates | `A SAMPLE WITHOUT AN END`, `A LINE IN AND OUT OF A SAMPLE REGION`, `AN UP WITHOUT A DOWN`, `A DOWN AT ANOTHER RATE THAN ITS UP` |
+| bands | `A BANK HAS 1 TO 32 BANDS`, `A VECTOR NOT YET WRITTEN`, `VECTORS OF DIFFERENT LANES`, `NO SUCH LANE` |
+| spectra | `A SPECTRUM READ BEFORE IT IS MADE`, `A SPECTRUM MADE TWICE`, `A SPECTRUM HEARD TWICE`, `SPECTRA OF TWO SIZES` |
+
+An instruction's fault starts with `STEP n:`.
+
+### The instructions
+
+The list is `src/stellate88/Instructions.inc`, one row an instruction: its name, the kinds of its operands, its price, the range of its constant and the version it came in. The C++ includes that file. The JavaScript copy, between the `OPS` marks in `ui/os/core/micro.js`, is written from it:
+
+```text
+node tools/instructions.mjs           check that the two agree
+node tools/instructions.mjs --write   write the JavaScript copy
+```
+
+The check is part of `npm run typecheck`. What each instruction does is told in full beside its name in `src/stellate88/MicroProg.h`, with the layout of the K registers it keeps its state in.
+
+In the tables, `d` is where the result goes, `a` and `b` are what is read, and `imm` is the constant.
+
+**Numbers, once a chunk.** Eight for a cycle.
+
+| instruction | does |
+|---|---|
+| KSET, KMOV | sets `d` to the constant, or to `a` |
+| KADD, KSUB, KMUL, KDIV | arithmetic. Dividing by 0 gives 0 |
+| KMIN, KMAX | the smaller, the larger |
+| KADDI, KMULI | `a` with the constant |
+| KPOW, KSIN, KFLOOR | `a` to the power `b` (0 for a negative `a`), sin 2πa, the whole part |
+| KFN | a function of `a`, below. 8 steps a random seed and 9 reads it as -1 to 1 |
+| KIFNEG | `d` becomes `a` if `d` is below 0 |
+| KCMP, KSEL | compares `a` and `b` (imm 0 `<`, 1 `<=`, 2 `==`, 3 `!=`), and takes `a` where `b` is over a half |
+| KLEN, KLAST | a line's length in samples, a block's last sample |
+| KNOTE | imm 0 the gate, 1 the velocity, 2 the track's newest note (-1 for none) |
+| QLP, QHP, QAP, QBP | sets a biquad to a low-pass, high-pass, all-pass or band-pass at `a` Hz. The constant is its Q, 0.1 to 40 |
+| QVAR | the same with the Q in `b`. imm 0 low, 1 high, 2 all, 3 band |
+
+KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5 cos 2πa, 6 square root, 7 tan πa.
+
+**Blocks of sound.**
+
+| instruction | cycles | does |
+|---|---|---|
+| BSET, BK, BMOV | 2 | fills with the constant or a number, copies |
+| BADD, BSUB, BMUL, BMIN, BMAX | 2 | two blocks |
+| BADDK, BMULK, BADDI, BMULI | 2 | a block with a number or the constant |
+| BDIV | 4 | `a` over `b`, 0 where `b` is 0 |
+| BCLIP, BABS | 2 | holds within the constant, drops the sign |
+| BFLOOR, BROUND | 2 | whole numbers |
+| BSEL, BCMP, BAND, BOR, BGT | 2 | picks by a gate, compares, logic |
+| BFN | 12 | a function from the list above |
+| BSAT, BTANH, BSIN, BFOLD | 6, 8, 12, 12 | soft clip, tanh, sine shaper, wave folder |
+
+**Sources and time.**
+
+| instruction | cycles | does |
+|---|---|---|
+| BPHASE | 4 | a ramp from 0 to 1, stepped by `b` a sample |
+| BNOISE | 4 | noise from a seed |
+| BVCO | 20 | an oscillator free of aliasing: saw, pulse or triangle, with FM, sync and pulse width |
+| BFUNC | 8 | a rise and a fall: fired once, going round, or held |
+| BDRIFT | 8 | a slow random wander |
+| BGLIDE, BSLIDE | 4 | goes toward a number, or crosses to it over the block |
+| BCLOCK | 4 | a ramp over a number of beats, locked to the bar. imm 0 runs on when the song stops, 1 holds, 2 reads -1 |
+| BSIDE | 2 | the KEY, the insert's second input. imm 1 reads whether there is one |
+
+**Followers and steps.**
+
+| instruction | cycles | does |
+|---|---|---|
+| BLAG | 4 | a one-pole smoother, by the constant |
+| BENV | 4 | an envelope with a rise and a fall, or a falling peak |
+| BSLEW | 6 | limits how fast a signal climbs and falls |
+| BSH | 6 | sample and hold |
+| BQUANT | 8 | to the nearest note of a scale |
+| BSTEP | 10 | a sequencer of up to 16 stages: which stage it is on, and how far through it. A pulse moves it on, a reset sends it to the first, and a stage switched out is skipped |
+| BPICK | 3 | a value for each stage of a BSTEP, stepped or gliding; or a gate on one stage; or a clock |
+
+**Filters.**
+
+| instruction | cycles | does |
+|---|---|---|
+| BQ | 10 | runs a biquad on one channel |
+| BQGATE | 11 | the same, only where a gate is open |
+| BSVF | 20 | a state-variable filter: low, band, high, notch or between |
+| BLADDER | 96 | a transistor ladder |
+| BDIODE | 64 | a diode ladder |
+| BCOMB | 18 | a comb filter on lines 0 to 3 |
+| BLPG | 36 | a low-pass gate |
+
+**Delay lines and tables.**
+
+| instruction | cycles | does |
+|---|---|---|
+| DTAP | 10 | reads a line between two samples |
+| DCUBIC | 18 | reads a line between four |
+| DWRITE | 2 | writes a line |
+| DLOOP | 12 | a delay fed back on itself, down to a loop shorter than a chunk. Lines 0 to 3 |
+| TREAD | 14 | reads a table: as a wave, once, or looped |
+
+**Bands.** Prices are for one band.
+
+| instruction | cycles | does |
+|---|---|---|
+| VBANK | 10 | splits a block into 1 to 32 bands, even in octaves. imm + 64 makes each twice as steep and twice the price |
+| VENV | 3 | each band's level |
+| VMUL, VROT | 2, 1 | two banks multiplied, a bank turned round |
+| VMIX | 1, or 2 in stereo | adds the bands back, each with its own pan in stereo |
+| VLANE | 2 in all | takes one band |
+
+**Regions, rates and native blocks.** SAMPLE and END are [section 72](#72-sample-regions-and-version-4). BUP and BDOWN are [section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead). NATIVE runs one of the machine's own inserts as a block. Any insert will do except OFF, USER and MULTIMODE.
+
+### The DESIGN page
+
+DESIGN is a page of the machine (`ui/machine.html`), in HI-RES. The Studio has no such page: there, a design is written as a script and shows as an insert's card. The commands are in `ui/os/app/design.js`, and `node tools/spl.js --commands design` lists them.
+
+`design.tool` picks what is being made:
+
+| value | tool | makes |
+|---|---|---|
+| 0 | GENRE DESIGN | genres, told in [GENRES.md](../GENRES.md) |
+| 1 | VIDEO EFFECT DESIGN | pictures and picture effects, told in [PICTURES.md](../PICTURES.md) |
+| 2 | MUSIC EFFECT DESIGN | insert effects |
+| 3 | MANGLER DESIGN | mangles |
+| 4 | WIPE DESIGN | video wipes |
+| 5 | VOICE DESIGN | waves for a TABLE operator |
+| 6 | SCRIPT | any SPL script |
+
+A design is a graph of nodes and cables. `design.new` starts one and `design.open` opens one of the machine's own. `design.add`, `design.removeNode`, `design.move`, `design.param`, `design.wire` and `design.unwire` edit it, `design.knob` names its knobs, and `design.use` puts it where it plays. `design.view` shows the same graph as a board, a rack or SPL text. `design.text` makes the design again from the text.
+
+`design.use` depends on the tool. An effect goes on the track shown, in its next free insert of three. A mangle goes on the end of the pattern's chain. A voice goes on the operator shown.
+
+`design.dsp` builds a whole effect from lists of nodes and cables. This one lets a knob take a track from stereo to mono:
+
+```spl
+design.dsp name="NARROW" about="Stereo to mono by a knob" knobs=["MONO", "P2", "P3", "P4"] nodes=[
+  ["in", "IN", 30, 150],
+  ["mono", "KNOB", 30, 260, {knob: 0, lo: 0, hi: 1}],
+  ["sum", "ADD", 180, 150],
+  ["half", "GAIN", 300, 150, {amt: 0.5}],
+  ["ml", "MIX", 440, 80],
+  ["mr", "MIX", 440, 220],
+  ["out", "OUT", 600, 150]
+] wires=[
+  ["in", "L", "sum", "a"], ["in", "R", "sum", "b"], ["sum", 0, "half", "in"],
+  ["in", "L", "ml", "a"], ["half", 0, "ml", "b"], ["mono", 0, "ml", "x"],
+  ["in", "R", "mr", "a"], ["half", 0, "mr", "b"], ["mono", 0, "mr", "x"],
+  ["ml", 0, "out", "L"], ["mr", 0, "out", "R"]
+]
+say str(song.micro[0].cost) + " cycles"
+```
+
+The nodes are `S88Micro.NODES` in `ui/os/core/micro.js`, each with its sockets, its settings and their ranges:
+
+| group | nodes |
+|---|---|
+| IO | IN, OUT |
+| CONTROL | KNOB, NUMBER, BEATS, C+, Cx, C/, CONTROL, ROW, GATE, VELOCITY, HERTZ |
+| LEVEL | GAIN, ADD, MULT, MIX |
+| FILTER | LOWPASS, HIGHPASS, ALLPASS, BANDPASS, BUTTER, ELLIPTIC, XOVER, LADDER, SVF, DIODE, COMB, LPG |
+| TIME | DELAY, Z1, TAPE, CLOCK, FEEDBACK |
+| SOURCE | LFO, NOISE, KEY, VCO, FUNC, STEPS, DRIFT, RAMP |
+| SHAPE | DRIVE, SATURATE, CLIP, SINE, RECTIFY, FOLLOW, SMOOTH, FOLD, SH, SLEW, QUANT, TABLE |
+| SPACE | ENCODE, ROTATE, DECODE |
+| LOGIC | STAGE, AND, OR, GREATER |
+| SPECTRAL | FFT, IFFT, FREEZE, BLUR, SHIFT, MORPH, KEEP, ROBOT, VOCODE, BINS, CURVE, CONV |
+| RATE | UP, DOWN |
+| BANK | BANK, ENVS, TIMES, TURN, SUM, SPREAD, BAND |
+| MACHINE, BLOCK, FORMULA | NATIVE, BLOCK, EXPR |
+
+A cable carries a signal, a control, a spectrum or a bank, and fits only a socket of its kind. A loop of cables must pass through a DELAY, a TAPE or a Z1.
+
+- **EXPR** holds a formula of up to 200 characters in A, B and K1 to K4, such as `LOWPASS(A, 200 + K1 * 4000)`. It compiles to the nodes it spells.
+- **BLOCK** holds another of your designs whole. `design.block.save` keeps one and `design.block.add` puts it in.
+
+### Voices
+
+A design made with VOICE DESIGN draws one cycle of a wave. IN gives the phase, from 0 to 1, and what comes out is the wave. KNOB 1 is SHAPE. If the design reads it, the design is printed as 16 frames of 256 points, one for each place of SHAPE. If not, it is printed as one. Knobs 2 to 4 are settings, moved with `design.setting`.
+
+`design.use` prints the frames into one of the song's wavetable sets and makes the operator a TABLE that plays it. An edit prints it again. The machine's own voices are scripts in `ui/spl/voices/`.
+
+### Mangles
+
+A mangle design is a program for notes: `ui/os/core/micro-note.js` (`S88Note`) and `src/stellate88/Mangles.cpp`. It works on whole numbers of 32 bits, in 16 registers, with at most 48 instructions.
+
+It is one of two kinds. One changes notes and runs once for each note. The other makes notes and runs once for each step of the bar. Either can ask for up to 32 copies, and runs again for each.
+
+| result | range | starts as |
+|---|---|---|
+| NOTE | 0 to 127, else the note is dropped | the note, or -1 in a maker |
+| VEL | 1 to 127. Below 1 the note is dropped | the velocity, or 100 |
+| SHIFT | twelfths of a step later or earlier | 0 |
+| LEN | 1 to 768 twelfths of a step | the length, or 12 |
+
+It can read the note, its velocity, start and length, its place among the bar's notes and their count, the accent, the bar, the steps in a bar, the chord's root, the copy, and four settings from 0 to 127. Its dice give the same answers each time a bar plays. On notes played live only a changing mangle works, and it can move a note later but never earlier.
+
+[Section 55](#55-mangles-written-in-spl) writes the same program as text.
+
+### How it is tested
+
+| test | what |
+|---|---|
+| `tests/s88micro.cpp` | prices, refusals, every instruction's sound, the ported inserts against the machine's own |
+| `tests/microops.test.mjs` | the engine and the JavaScript on random programs, to the last bit where no maths function is called |
+| `tests/micro.test.mjs` | the nodes, the compiler and the library's designs |
+| `tests/voice.test.mjs` | voices, printed and LIVE |
+| `tests/note.test.mjs` | mangle programs |
+| `tests/ui/design.js` | the DESIGN page |
+
+### 49.1 The racks
+
+A rack is a modular synth written as an SPL script. It is a VOICE design played LIVE, so it runs once for each voice, every sample, while the note sounds. Every knob and cable is heard as it moves.
+
+A module is an SPL function. It adds its nodes, cables them inside, names its knobs and returns its jacks. `patch(a, b)` is a cable from one jack to another.
+
+```spl
+use "racks"
+
+track.select t=1
+let r = rack("BUZZ")
+style(r, "east")
+let osc = vco(r, "VCO")
+let filt = vcf(r, "VCF")
+let en = env(r, "ENV", 1, 300, 0.4)
+let amp = vca(r, "VCA")
+
+patch(r.keys, osc.key)
+patch(osc.saw, filt.input)
+patch(filt.out, amp.input)
+patch(en.out, filt.cv)
+patch(en.out, amp.cv)
+patch(amp.out, r.out)
+play(r, 400)
+```
+
+`rack(name)` makes an empty rack with KEYS and OUT. `play(r, hold)` puts it on operator A of the track shown, turns LIVE on and gives the operator a release of `hold` ms, so the rack's own envelope has time to end. The words are in [racks.spl](../../ui/spl/libraries/modular/racks.spl).
+
+Pitch and time follow the voice:
+
+- A pitch is a harmonic of the note. An oscillator at 1 plays the key, and a cutoff of 10 is the tenth harmonic. The HERTZ node turns a fixed frequency into a harmonic, for what must stay put.
+- A time is real time, so an envelope lasts as long at any pitch.
+- GATE is 1 while the key is held, and VELOCITY is 0 to 1.
+
+A rack has the room of a LIVE voice: 512 instructions, 256 numbers and 16 two-channel filters. A module left without cables costs nothing. A voice has no delay lines, so springs and echoes go on the track as inserts.
+
+The racks are scripts in `ui/spl/racks/`, and each runs from an empty machine. `op.modular` on the machine's SOUND page builds one on the operator you choose. The libraries are in `ui/spl/libraries/modular/`:
+
+| library | what |
+|---|---|
+| `racks` | the rack's own words, and a first set of modules |
+| `east` | East Coast modules: bright waves cut by filters |
+| `west` | West Coast modules: folded waves and low-pass gates |
+| `cabinet`, `cabinet-filters`, `cabinet-control` | the numbered East Coast panels ([49.7](#497-the-cabinet-modules)) |
+| `cabinet-systems` | whole East Coast cabinets ([49.8](#498-the-cabinet-systems)) |
+| `west200`, `west200-shapers`, `west200-control` | the numbered West Coast panels ([49.10](#4910-the-west-200-modules)) |
+| `west200-cabinet` | a whole West Coast cabinet ([49.11](#4911-the-west-200-cabinet)) |
+| `sideband` | the frequency shifter both schools share ([49.12](#4912-colours-drift-and-the-frequency-shifter)) |
+
+A comment `# @module` over a function puts it on the ADD MODULE list, with its name and the settings it starts with. `design.module lib="east" fn="oscillator"` adds one to the rack that is open (`ui/os/app/modular.js`).
+
+Tested by `tests/racks.test.mjs` and `tests/ui/racks.js`.
+
+### 49.2 Knobs and jacks
+
+A module's knob is a setting of one of its nodes, and a jack is a socket of one. `A.rackOf` in `ui/os/app/design.js` reads the graph this way, so turning a knob is `design.param` and plugging a cable is `design.wire`. A cable inside one module is hidden behind its panel.
+
+A knob that drives several settings is a NUMBER node cabled to each of them. The rack's ENV has four knobs: ATTACK, DECAY, SUSTAIN and RELEASE. RELEASE starts at the value DECAY is given.
+
+### 49.3 The machine's inserts as programs
+
+Many of the machine's inserts are also written in SPL, in `ui/spl/effects/`. Opened on DESIGN, one of these comes with its script, its faceplate and its listing. An insert with no script opens as a NATIVE block. Either becomes a design of the song, and the machine's own is unchanged.
+
+An `# @insert` line in a script names the insert it stands for. `node tools/make_micro_ports.mjs` compiles the scripts into `ui/micro/` and `ui/os/core/micro-ported.js`. Files named `patch-*.spl` are graphs made with `design.dsp`.
+
+The mixer keeps using the inserts written in C++, which cost fewer cycles. A few scripts leave something out: the FILTER is only its low-pass, and the RING MOD only its fixed pitch. `tests/s88micro.cpp` compares each with the insert it stands for.
+
+### 49.4 A second input, the song's clock and a bank of bands
+
+- **The KEY.** A USER insert's `key` is another track, heard whole and in mono as the program's second input. With no KEY the program hears silence there, and it can ask whether one is set. A track cannot be its own KEY.
+- **The clock.** BCLOCK is worked out from the song's place, so "every 4 beats" always falls on the bar. A bar is four beats.
+- **The bank.** VBANK splits a sound into bands, and the V instructions work on all of them at once. A vocoder is two banks, one's levels multiplied by the other's bands.
+
+[Chaos Vocoder](../../ui/spl/effects/spectral/chaos-vocoder.spl) and [Band Shuffle](../../ui/spl/effects/spectral/band-shuffle.spl) use all three.
+
+### 49.5 The interpreter
+
+A program is decoded once, when it loads (`Machine::decode`). Each instruction's registers become pointers, and what it works out from slow inputs is kept until those inputs move. A K instruction that depends only on the knobs, the rate, the note or constants is taken out of the loop and runs only when one of them changes. A voice also folds its constant blocks away.
+
+Every so often the registers are swept, and a value that is not a finite number becomes 0.
+
+The engine's sums are the same on every machine: it uses its own maths functions and does not let the compiler merge a multiply and an add.
+
+`tests/s88microbench.cpp` times the instructions, and `tools/microbench_wasm.sh` does the same in the browser's build. The prices come from those timings.
+
+### 49.6 Spectra and convolution
+
+The frame instructions work on a spectrum, a picture of the sound's frequencies taken over a short stretch. A spectrum has 256, 512, 1024 or 2048 points. A program can hold eight, and any that meet must be of one size. The sound is taken with a Hann window every quarter of a frame.
+
+| instruction | cycles | does |
+|---|---|---|
+| FFT | 80, 86, 96 or 108 by size | sound into a spectrum |
+| IFFT | 104, 110, 118 or 132 | a spectrum back into sound |
+| FBAND | 4 | keeps a range of bins |
+| FCURVE | 26 | bends the levels by a curve |
+| FFREEZE | 16 | holds the spectrum |
+| FBLUR | 12 | smears it over time |
+| FSHIFT | 8 | moves every bin up or down |
+| FMORPH | 56 | goes from one spectrum to another |
+| FKEEP | 62 | keeps the loudest bins |
+| FROBOT | 24 | sets the phases to a fixed or random value |
+| FVOCODE | 20 | gives one spectrum the shape of another |
+| CONV | 40, and for more than 64 points 70 more and 3 a partition of 64 | the sound through an impulse, with no delay |
+
+A sound that goes through an IFFT comes out one frame late. The engine counts that delay and holds the other tracks back to match ([section 69](mix.md#69-delay-compensation)).
+
+CONV's impulse is a sample of the library by name, or one of the machine's own: `@HOLLOW ROOM`, `@SHEET`, `@COIL`, `@BOX 1X12` and `@BOX 4X12`. A program can use 50 ms of it.
+
+The CONVOLVER is an insert for longer impulses, up to 8 seconds, also with no delay. Its settings are PRE-DELAY, DECAY, LOW CUT and HIGH CUT. It costs 172 cycles for an impulse of 1024 points or fewer, and 430 and 75 a second for a longer one.
+
+The code is `src/stellate88/MicroFrame.cpp` and `ui/os/core/micro-frame.js`.
+
+### 49.7 The cabinet modules
+
+The `cabinet` library is a large East Coast modular, a function for each numbered panel, with the panel's own knobs and jacks. `use "cabinet"` brings its filters and controllers too. A voltage into a FREQ input counts in octaves from the note, so a sequencer's row plays a tune from the key. The fixed filter banks keep real frequencies and do not follow the note.
+
+Tested by `tests/cabinet-racks.test.mjs`.
+
+[RACKS.md](../RACKS.md) lists every panel of the East and West Coast cabinets, which are whole and which are in part.
+
+### 49.8 The cabinet systems
+
+`use "cabinet-systems"` gives a word for each cabinet, such as `cabinet15(r)`. It builds every panel in the order the cabinet had, and returns the modules by short names. The cabinet comes unpatched, except for the cables that ran behind the panels. Make one to a rack.
+
+[cabinet-15.spl](../../ui/spl/racks/cabinet-15.spl) shows one patched and played. The [Cabinet studio](../../ui/spl/studios/cabinet.spl) is a lesson: it pulls the cables out and has you put them back one at a time while the note goes round.
+
+### 49.9 The rack view
+
+On DESIGN, `design.view value=1` draws a sound design as a rack. A rack that says where its rows start, with `row(r)`, is drawn row by row and scrolls sideways. Any other wraps to the width.
+
+| command | does |
+|---|---|
+| `design.rackZoom` | the size, 25 to 200 per cent |
+| `design.rackFit` | the whole rack at once |
+| `design.rackWide` | the whole width of the page |
+| `design.rackFind` | goes to a module by name, or by part of a name |
+| `design.rackTake` | takes a cable from an output, to plug in next |
+| `design.rackLook` | picks the colours ([49.12](#4912-colours-drift-and-the-frequency-shifter)) |
+
+These change only the view, apart from the colours, which the rack keeps. On LO-RES a rack is a list of modules, each opened to its knobs and jacks.
+
+### 49.10 The West 200 modules
+
+The `west200` library is a large West Coast modular, again a function for each numbered panel. It keeps three kinds of signal apart, as the panels did: sound, control voltages from 0 to 1, and pulses. `use "west200"` brings its shapers and its controllers too.
+
+Tested by `tests/west-racks.test.mjs`.
+
+### 49.11 The West 200 cabinet
+
+`use "west200-cabinet"` gives `cabinet200(r)`, which builds a full cabinet with no cables and returns its modules by short names. The racks named `west-cabinet-*.spl` in `ui/spl/racks/` are patches of it, and `west-suitcase.spl` is the suitcase instrument, a smaller set. The [West 200 studio](../../ui/spl/studios/west-200.spl) teaches it as the Cabinet studio does.
+
+### 49.12 Colours, drift and the frequency shifter
+
+**Colours.** `style(r, "east")` or `style(r, "west")` gives a rack its panels, knobs and jacks, and a set of colourways to pick from. Each is declared with `design.look`: a name of up to 12 letters, its style, and a map of colours such as `{plate: "#141518", ink: "#f2f1ea", knob: "silver"}`. A rack keeps the last eight.
+
+**Drift.** The DRIFT node has a mode for an old oscillator. Each note starts a little off, by its own amount, and heads for a new place every two seconds.
+
+**The frequency shifter.** `sideband` moves every part of a sound by the same number of Hz, so a tone turns into a bell or a clang. Both schools' shifters are made from it.
+
+## 52. LIVE: a voice design run as the note sounds
+
+A TABLE operator plays the wave a design was printed to. With LIVE on, it runs the design itself, once for each voice, every sample. At rest it sounds as the print does. It adds what a print cannot hold: a filter keeps its state from one cycle to the next, noise is new every cycle, and the settings move while the note sounds.
+
+- **The rate.** One cycle of the note counts as one second, so an LFO at 3 Hz is the third harmonic and a filter's Hz is a harmonic, at any pitch and through any bend.
+- **The knobs.** Knob 1 is the operator's table position, with its routes and lanes. Knobs 2 to 4 are the design's settings.
+- **What it may hold.** At most 512 instructions, and no delay lines, native blocks, banks, spectra, SAMPLE regions or rates other than x2. A design with any of these plays its print.
+- **One a voice.** The first LIVE operator of a sound gets the voice's program. The others play their prints.
+- **The price** is processor time, not DSP-88 cycles. The LIVE button on SOUND shows it.
+
+LIVE is `op.live` in `ui/os/app/sound.js`, and `live` on the operator in the song. The engine's side is in `src/stellate88/Synth.cpp` (`Op::liveProg`, `Machine::bindLive`), with `mc::liveOk` to say which programs qualify. Tested by `tests/voice.test.mjs` and `tests/ui/design.js`.
+
+A held note takes an edit that changes only numbers, at the next block. `Machine::retune` puts the new values into the running program when the instructions and registers are the same, so each knob on a rack's panel keeps a register of its own. An edit that changes the program itself, such as a cable, is heard from the next note.
+
+## 55. Mangles written in SPL
+
+A `mangle` block writes a mangle design as a few formulas:
+
+```spl
+mangle "OFFBEAT SOFT"
+  about "Quieter between the beats, an octave up now and then"
+  knob SOFT = 40
+  knob CHANCE = 20
+  off = start % 48 != 0
+  vel = max(1, vel - off * SOFT)
+  note = note + 12 * min(off, dice(1) < CHANCE)
+end
+
+design.use
+```
+
+`design.use` puts it on the end of the pattern's chain, with its knobs where the block starts them.
+
+A block is made of these lines:
+
+| line | what |
+|---|---|
+| `mangle NAME` | changes each note. `mangle NAME makes` makes notes, once a step |
+| `about "..."` | what it does |
+| `knob NAME = 40` | a setting from 0 to 127, four at most |
+| `name = formula` | a value to use further down |
+| `note`, `vel`, `shift`, `len`, `copies` | set to a formula, these are the result |
+
+A formula can read `note`, `vel`, `start`, `len`, `index`, `count`, `accent`, `bar`, `steps`, `root` and `copy`. `start`, `shift` and `len` are in twelfths of a step, so a beat is 48. `root` is the chord's root, 0 to 11.
+
+It can use `+ - * / %`, the comparisons, which give 1 or 0, and these functions:
+
+| function | gives |
+|---|---|
+| `min`, `max`, `abs`, `mod` | arithmetic |
+| `less`, `same`, `and`, `or`, `xor`, `not`, `shift` | comparisons, and logic on bits |
+| `pick(gate, a, b)` | `a` where the gate is not 0, else `b` |
+| `dice(a)`, `dice(a, b)` | 0 to 99, the same each time for the same numbers |
+| `snap(note)` | the nearest note of the key |
+| `degrees(note, n)` | a note moved by steps of the scale |
+| `tone`, `digit`, `fade` | a chord's tone, a digit of a number, a level that falls with each copy |
+
+A formula is whole numbers throughout. A block may come to 64 nodes and 48 instructions.
+
+This one makes notes:
+
+```spl
+mangle "PULSE" makes
+  about "The chord's root every so many steps"
+  knob EVERY = 4
+  knob LEVEL = 90
+  note = pick(index % max(1, EVERY) == 0, root + 36, -1)
+  vel = LEVEL
+  len = 12
+end
+
+design.use
+```
+
+The design keeps the script, comments included, until it is edited another way. The machine's own are in `ui/spl/mangles/`. CHORD, HARMONY, ROLL, ECHO and SPLIT are played by the engine from their scripts: `node tools/mangle_progs.mjs` writes them into `src/stellate88/MangleProgs.h`. Those in `ui/spl/mangles/patched/` build their graph node by node, with the words of `ui/spl/libraries/mangles.spl`.
+
+The compiler is `ui/os/core/spl-mangle.js`. Tested by `tests/mangle.test.mjs` and `tests/ui/mangles.js`.
+
+## 72. SAMPLE regions and version 4
+
+A program runs 64 samples at a time, so a loop in it is at least 64 samples late. Between SAMPLE and END it runs one sample at a time, and a loop is one sample long. Filters and strings are made this way.
+
+For each sample, the region takes in the blocks it only reads, runs its instructions, and puts out the blocks it writes. A block read before the region writes it gives its value from one sample earlier. That is the feedback. The values start at 0.
+
+- SAMPLE costs 4 cycles, END nothing, and each instruction inside 2 more than its price.
+- Inside there can be no other region, NATIVE, BUP or BDOWN, BSLIDE, KEY or clock, bank or spectrum.
+- A line belongs to the region or to the rest of the program, never both.
+- A program with a region does not play LIVE ([section 52](#52-live-a-voice-design-run-as-the-note-sounds)).
+
+On DESIGN, the node Z1 is one sample late. A loop of cables through a Z1 compiles to a region holding the nodes of the loop, and the rest runs in chunks before and after it.
+
+Version 4 also gives the larger limits in [section 49](#49-the-dsp-88s-microcode): 16 knobs, 256 numbers, 8 lines, 25.6 seconds of delay and 1024 instructions. Knobs 5 to 16 start at 50 in a song that does not set them.
+
+[ZDF Filter](../../ui/spl/effects/filter/zdf-filter.spl) and [Plucked String](../../ui/spl/effects/string/plucked-string.spl) are regions written in SPL. Tested by `tests/s88micro.cpp` and `tests/microops.test.mjs`.
+
+## 73. Moving knobs 5 to 16, and nodes for the newer instructions
+
+Routes and lanes can move every knob of a USER insert. The destinations are `INSERT n P1` to `INSERT n P16`. The pickers list P5 to P16 only where the design has that knob, under the name the design gives it.
+
+These nodes stand for one instruction each:
+
+| node | instruction | what |
+|---|---|---|
+| CLOCK | BCLOCK | a ramp over BEATS, locked to the bar. HOLD stops it with the song |
+| FEEDBACK | DLOOP | a delay fed back on itself and damped. TAP 1 gives the echo alone |
+| UP, DOWN | BUP, BDOWN | the nodes between them run at another rate ([section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead)) |
+| TABLE | TREAD | MODE 0 a wave read by a phase, MODE 1 a curve to shape a signal |
+| BANK | VBANK | a signal as bands. STEEP doubles the slope |
+| ENVS | VENV | each band's level, with RISE and FALL in ms |
+| TIMES | VMUL | two banks, band by band |
+| TURN | VROT | the bands moved round |
+| SUM, SPREAD, BAND | VMIX, VLANE | the bands added, spread left and right, or one alone |
+
+At most four banks can be held at once. VOICE DESIGN leaves out FEEDBACK, NATIVE and the SPECTRAL, RATE and BANK nodes, which a voice cannot run.
+
+The library has filters, drives, strings and smoothers worked a sample at a time, such as [OTA Filter](../../ui/spl/effects/filter/ota-filter.spl), [Diode WDF](../../ui/spl/effects/filter/diode-wdf.spl), [Stiff String](../../ui/spl/effects/string/stiff-string.spl) and [Smoother](../../ui/spl/effects/dynamics/smoother.spl). Each is an SPL script to open and change. The [Bank Vocoder](../../ui/spl/effects/spectral/patch-bank-vocoder.spl) is made of nodes.
+
+Tested by `tests/s88dests.cpp`, `tests/s88mixdesk.cpp` and `tests/micro.test.mjs`.
+
+## 74. The `effect` block
+
+An `effect` block writes an insert effect in SPL. It compiles to a program and becomes a design of the song, with the script kept beside it. `design.use` puts it on the track shown.
+
+```spl
+track.select t=2
+
+effect "PORCH ECHO"
+  about "Two short echoes that answer each other"
+  knob TIME = 40
+  knob BACK = 45
+  knob MIX = 35
+  line a = 0.6
+  line b = 0.6
+  let secs = lag(0.06 + TIME * 0.5, 0.001)
+  let x = tap(a, secs)
+  let y = tap(b, secs)
+  write(a, (left + right) / 2 + y * BACK)
+  write(b, x * BACK)
+  left = left + x * MIX
+  right = right + y * MIX
+end
+
+design.use
+```
+
+The body runs once for each sample. `left` and `right` are the sound: read them, then set them. A longer lesson is [effects.md](../../ui/docs/effects.md), and `ui/spl/README.md` has notes on previewing one. The compiler is `ui/os/core/spl-effect.js` (`S88Effect`).
+
+### Declarations
+
+These come first, before any working line.
+
+| line | what |
+|---|---|
+| `about "..."` | what it does, up to 160 letters |
+| `knob NAME = 40` | a knob from 0 to 100, 50 if no value is given, 16 at most. The body reads it as 0 to 1 |
+| `line NAME = 0.6` | a delay line, in seconds. 8 at most, 25.6 seconds in all |
+| `state NAME = 0` | a value kept from one sample to the next |
+| `automation 16` | how often knob moves are taken: 16, 32 or `step` |
+| `lookahead NAME` | plays the track late by a knob's time, so the effect can hear ahead. The knob needs a linear `control` in ms, 1 to 50. `delayedLeft` and `delayedRight` are the late sound. It uses two lines |
+
+### The faceplate
+
+These lines draw the effect's panel. They cost no cycles.
+
+| line | what |
+|---|---|
+| `faceplate "Title"` | the title, up to 24 letters |
+| `meter level` | a level meter |
+| `group "Name"` | the controls after it stand together |
+| `control NAME "Label" exp 20 1000 "Hz" "Tip"` | shows a knob in real units. The scale is `linear`, `exp`, `steps`, `choice` or `powers`, then low, high and a unit |
+| `switch NAME "Label" "Tip"` | a knob with two places |
+| `mark NAME 50 "Centre"` | names a place on a knob |
+| `signal hit`, `signal buzz` | what the preview plays through it, with `4 beats` and `from beat 2` if wanted |
+| `scope 20 ms` | draws the sound. Also `scope wave 20 ms`, `scope stereo`, `scope bands`, `scope spectrum 4000 Hz` and `scope partials NAME` |
+| `cube A step B time C lin` | three knobs as a cube, told in [CUBE.md](../CUBE.md) |
+| `picture response`, `handle NAME across` | a picture with knobs to drag, told in [PICTURES.md](../PICTURES.md) |
+
+`scaled(NAME)` in the body gives the number the panel shows, so a control marked in Hz can be used as Hz.
+
+### What the body can read
+
+| name | what |
+|---|---|
+| `left`, `right` | the sound |
+| `sr`, `bpm`, `pos` | the sample rate, the tempo, the place in sixteenths |
+| `inputB`, `hasInputB` | the KEY, and whether there is one |
+| `trackGate`, `trackVelocity`, `trackNote` | the track's key, how hard, and its newest note |
+| `delayedLeft`, `delayedRight` | the late sound, with `lookahead` |
+
+### Statements
+
+`let`, `=`, `if` and `else`, and `def`, as in any SPL. There are three loops:
+
+- `repeat 8` or `repeat 8 as i` writes its body out that many times, up to 64.
+- `for x in stereo` does the same work on the left and the right, each with its own state.
+- `for i in bank` runs once for each band of a bank.
+
+A `def` ends in `return`, and calls may go eight deep. A list of 1 to 32 fixed numbers can be read by a control, as in `[0.25, 0.5, 1][scaled(RATE)]`. There are no strings, maps, commands or `while` inside an effect, and it cannot read the song.
+
+### Functions
+
+| kind | functions |
+|---|---|
+| maths | `min max floor round ceil abs sign sqrt sin cos tan exp log log2 pow clamp float32` |
+| turns and curves | `sinTurns cosTurns exp2 fastSinTurns roundAway` |
+| drive | `saturate softLimit cubicSat` |
+| units | `toDb fromDb scaled prewarp` |
+| random | `noise(seed)`, `noiseHz(seed, hz)`, `noiseBlock(seed)`, `nextSeed`, `seedNoise` |
+| lines | `tap(line, secs)`, `tapSamples`, `cubicTap`, `blockTap`, `write(line, x)`, `delaySamples(line, x, samples)`, `feedbackDelay(line, x, samples, feedback, damping)` |
+| followers | `lag(x, amount)`, `follow(x, attackMs, releaseMs)`, `peakHold(x, releaseMs)`, `sampleHold(x, trigger)`, `glide(target, amount)`, `slideKnob(NAME)` |
+| filters | `lowpass`, `highpass`, `bandpass`, `allpass`, each `(x, hz, q)`. Also `lowpassWhen(gate, x, hz, q)` and the like, and `svfLow`, `svfBand`, `svfHigh`, `svfNotch`, each `(x, hz, resonance)` |
+| oscillators | `phaseHz(hz)`, `phaseFrom(hz, turns)`, `phaseStep(turnsPerSample)`, `blockPhaseHz(hz)`, `syncPhase(beats, freeHz)` |
+| the song's clock | `beatPhase(beats)`, `beatCycle(beats)`, `songPhase(beats)` (-1 when stopped), `blockPhase(beats)`, `tickHz(rate)`, `stepMask("x..x", step)` |
+| before the body | `mono()`, `softClip(gain, bias, rate)`, `waveFold(gain, bias, rate)` |
+| bands | `bands(count, low, high, q, stages)`, `keyBands`, `bandLevels`, `multiplyBands`, `rotateBands`, `mixBands`, `levelled`, `sawPair` |
+
+Rules worth knowing:
+
+- A function that keeps something, such as a filter or `lag`, stands on a line of its own: `let x = lag(left, 0.01)`. A tap may also be part of a longer formula.
+- Each line is written once a sample, outside any `if`.
+- There are 16 filters at most, with a Q from 0.1 to 128.
+- A clock counts at least a sixteenth of a beat. `delaySamples` and `feedbackDelay` use the first four lines.
+
+An error names the line. The usual one for a large effect is `OVER BUDGET`, with the price.
+
+The library `effects` turns knobs by name: `turn("TIME", 60)` sets a knob of an effect on the track shown, 0 to 100, and `turn_on` names the track and the insert. The machine's own effects, in `ui/spl/effects/`, are all blocks like these or graphs.
+
+Tested by `tests/spl-lang.test.mjs`, `tests/micro.test.mjs` and `tests/ui/design.js`.
+
+### 74.1 A part at a higher rate: `oversample`
+
+Hard drive makes tones above what the sample rate can hold, and they fold back as harsh ones. `oversample 2`, `4` or `8` runs a part of the body at that many times the rate:
+
+```spl
+effect "BITE"
+  knob DRIVE = 40
+  oversample 4
+    left = saturate(left * (1 + DRIVE * 12)) * 0.6
+    right = saturate(right * (1 + DRIVE * 12)) * 0.6
+  end
+end
+```
+
+What is inside costs 2, 4 or 8 times as much, and the trip up and down has its own price ([section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead)). A `state` for the part goes on its first lines. `sr` is the higher rate there.
+
+Lines, the song's clocks, `glide`, `slideKnob`, `noiseHz` and `noiseBlock` stay outside. Filters, `lag`, `follow` and `phaseHz` work inside.
+
+A signal that goes up and comes back is a few samples late: 3.16 at x2, 4.74 at x4 and 5.53 at x8. The block adds up the trips and tells the engine, so the other tracks wait. `softClip` and `waveFold` do not count theirs.
+
+### 74.2 A function owns its state
+
+A function can keep a `state` or a `line`, and each place that calls it has a copy of its own. So does each round of a `repeat`:
+
+```spl
+effect "TWO STAGES"
+  knob TONE = 40
+  def stage(x, amount)
+    state low = 0
+    low = low + (x - low) * amount
+    return low
+  end
+  let k = 0.02 + TONE * 0.5
+  for x in stereo
+    let y = x
+    repeat 2
+      y = stage(y, k)
+    end
+    x = y
+  end
+end
+```
+
+This has four one-pole filters: two for each side. The `state` and `line` lines come first in the function, and start at fixed numbers. The filters, `lag`, `follow`, `noise`, `phaseHz` and the delays work in a function the same way. In an `if`, a state moves only when its branch is taken.
+
+### 74.3 The path, drawn
+
+`design.path` shows an effect as a picture of what feeds what: the sound in, the lines and filters it goes through, the knobs on them, and the sound out. It is made from the script by `S88Path` in `ui/os/core/spl-path.js`.
+
+## 75. Rates, steep filters, the sound field and look-ahead
+
+**Rates.** BUP and BDOWN take the instructions between them to another rate and back. The constant picks it, and both must name the same one:
+
+| constant | rate | the pair costs | what is inside costs |
+|---|---|---|---|
+| 0 | x2 | 12 each | 2 times |
+| 1 | x4 | 36 each | 4 times |
+| 2 | x8 | 84 each | 8 times |
+| 3 | /2 | 12 each | half |
+| 4 | /4 | 18 each | a quarter |
+
+Rates 1 to 4 need version 4. Between the pair there can be no line, native block, KEY, clock, bank, spectrum or second UP. A SAMPLE region may sit inside, and its loop is then one sample of the higher rate. Several signals can go up side by side and come down together. On DESIGN the UP node's RATE picks the rate and its DOWN follows.
+
+**Nodes.** These compile to several instructions each:
+
+| node | what |
+|---|---|
+| BUTTER | a Butterworth filter of order 1 to 8, 3 dB down at HZ. HIGH 1 makes it a high-pass |
+| ELLIPTIC | a steeper filter of order 2 to 8, with RIPPLE dB in the pass band and STOP dB down beyond it. HIGH 1 makes it a high-pass |
+| XOVER | splits into LOW and HIGH, which add back flat. SLOPE 0 is 12 dB an octave, 1 is 24, 2 is 48 |
+| ENCODE | places a sound in a field around you, by AZ and EL |
+| ROTATE | turns the field, by YAW and TILT |
+| DECODE | makes stereo of it, as two microphones WIDTH apart. SHAPE 0 is a figure of eight, 1 hears all round |
+
+An ELLIPTIC asked for too much says `TOO SHARP: LESS ORDER, RIPPLE OR STOP`.
+
+[Steep Band](../../ui/spl/effects/filter/patch-steep-band.spl), [Bass Split](../../ui/spl/effects/drive/patch-bass-split.spl) and [Orbit](../../ui/spl/effects/modulation/patch-orbit.spl) are built from these.
+
+**Look-ahead.** A program that delays its track on purpose says so in `late`: a fixed number of samples, up to 256, or a knob's range in ms, up to 50. The engine then holds the other tracks back to match ([section 69](mix.md#69-delay-compensation)). [Look Comp](../../ui/spl/effects/dynamics/look-comp.spl) hears the loud part before it arrives and has the gain down in time. In a block, `lookahead` writes this for you.
+
+**Presets of the library's inserts.** Presets for the inserts told in [section 71](mix.md#71-the-effects-library) are in `ui/spl/presets/inserts/inserts.spl`. An insert's `gain`, -24 to 24 dB, trims these inserts so that each preset is as loud as the sound going in. `s88level inserts --write` measures the trims into `tools/levels.json`, and `--check` checks them (`tools/level_presets.cpp`).
+
+Tested by `tests/s88micro.cpp`, `tests/microops.test.mjs`, `tests/micro.test.mjs` and, for the delay, `tests/s88pdc.cpp`.

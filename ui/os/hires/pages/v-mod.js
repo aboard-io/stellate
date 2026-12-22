@@ -56,7 +56,7 @@ function lfo(pt, k, x, y, w, h) {
   else { V.lfoPic(L, r.x, yy, r.w, 30, used ? 't3' : 'g6', 'md.lfo' + k + '.g', 'Two cycles of LFO ' + (k + 1)); yy += 35; }
   // SHAPE: the cube's named places, then the generators; SET, the cube it stands in
   K.pick('md.l' + k + '.shape', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.shape', A, { lw: 42 }), { cols: 2, short: (/** @type {number} */ v) => (M.LFO_SHAPES[v] || '').replace('SMOOTH RANDOM', 'SMOOTH RND') }))); yy += rh;
-  if (placed) { K.pick('md.l' + k + '.table', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.table', A, { lw: 42 }), { cols: 3, menuW: 420 }))); yy += rh; }
+  if (placed) { K.pick('md.l' + k + '.table', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.table', A, { lw: 42 }), { cols: 3, menuW: 420, short: (/** @type {number} */ i) => G.fit(String((C.bind('lfo.table', A).opts || [])[i] || ''), r.w - 62, 'small') }))); yy += rh; }
   K.pick('md.l' + k + '.sync', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.sync', A, { lw: 42 }), { cols: 3, menuW: 210 }))); yy += rh;
   if (!divOf(L)) K.slider('md.l' + k + '.rate', r.x, yy, r.w, 18, /** @type {SliderOpts} */ (C.bind('lfo.rate', A, { lw: 42, vw: 28 })));
   else K.label('md.l' + k + '.rl', r.x + 4, yy + 9, r.w - 8, 'RATE: ' + D.LFO_DIVS[divOf(L)], 'g4', 'small');

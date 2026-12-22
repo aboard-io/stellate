@@ -646,7 +646,7 @@ C.defs('global', [
           set(['tracks',t,'cur'],index), set(['scenes',scene,'pats',t],index)];
       }
       if (p !== (tr.cur || 0)) ops.push(set(['tracks',t,'cur'],p));
-      if (tr.patterns[p].len !== original.len) ops.push(set(['tracks',t,'patterns',p,'len'],original.len));
+      if (tr.patterns[p].len !== original.len) ops.push(...window.S88Edits.setPatternLength(M.song,t,p,original.len)); // (its lanes and SUBs with it)
       const notes = tr.patterns[p].notes.slice().sort((a,b) => a.s-b.s);
       if (firstDifference(original.notes,notes) >= 0)
         ops.push(set(['tracks',t,'patterns',p,'notes'],original.notes.map(n => ({...n}))));

@@ -1,0 +1,156 @@
+# Twelve Duets, K. 487: No. 1
+# Wolfgang Amadeus Mozart (1756-1791), 1786
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=390
+# Licence: Public Domain (Mutopia Project). Encoded by Han-Wen Nienhuys, Mutopia-2014/09/07-390.
+# The repeats printed in the score are left out.
+#
+# DUET FOR TWO HORNS: 92 BPM, F MAJOR, 2 tracks, 16 bars
+# Two horns with nothing else. Both parts use mostly the notes a horn plays without valves.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "DUET FOR TWO HORNS", bpm: 92, key: 5, scale: "MAJOR", id: "score-mozart-horn-duet",
+  meter: {"num": 2, den: 4},
+  fx: [
+    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
+    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
+  ],
+  prog: {text: "i VI III VII", bars: 2},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {id: "p1", name: "HOME", chords: [{deg: "I", q: "MAJ", inv: 0, beats: 16}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0]},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1, 1]},
+  {id: "s3", name: "BARS 17-32", color: "YELLOW", pats: [2, 2]},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 4}, # BARS 1-8
+  {scene: "s2", bars: 4}, # BARS 9-16
+  {scene: "s3", bars: 8}, # BARS 17-32
+]
+
+# ---- 1 HORN 1
+let horn_1 = {
+  name: "HORN 1", mode: "POLY", color: "ORANGE", level: 70, pan: -22, sends: [0, 0, 28], follow: "OFF",
+}
+horn_1.patterns = [
+  {name: "1-8", "len": 64, notes: [
+    [0, "A4", 2, 85], [2, "C5", 2, 77], [4, "A#4", 2, 81], [6, "A4", 2, 76], [8, "G4", 2, 84],
+    [10, "F4", 4, 74],
+    [16, "F4", 2, 83], [18, "G4", 2, 75], [20, "G4", 2, 79], [22, "G4", 2, 75], [24, "G4", 1, 84],
+    [25, "A4", 1, 76], [26, "F4", 4, 74],
+    [32, "F4", 2, 83], [34, "G4", 2, 75], [36, "G4", 2, 79], [38, "G4", 2, 75], [40, "G4", 1, 84],
+    [41, "A4", 1, 76], [42, "F4", 2, 74], [44, "G4", 1, 79], [45, "A4", 1, 76], [46, "A#4", 1, 77],
+    [47, "C5", 1, 77],
+    [48, "D5", 1, 87], [49, "E5", 1, 79], [50, "F5", 2, 80], [52, "D5", 2, 82], [54, "A4", 2, 76],
+    [56, "B4", 2, 86], [58, "C5", 4, 77],
+  ]},
+  {name: "9-16", "len": 64, notes: [
+    [0, "C5", 2, 86], [2, "D5", 1, 78], [3, "E5", 1, 79], [4, "F5", 1, 84], [5, "D5", 1, 78], [6, "B4", 1, 77],
+    [7, "C5", 1, 77], [8, "D5", 1, 87], [9, "B4", 1, 77], [10, "C5", 1, 77], [11, "D5", 1, 78],
+    [12, "E5", 1, 83], [13, "F5", 1, 80], [14, "G5", 1, 81], [15, "E5", 1, 79],
+    [16, "D5", 1, 87], [17, "C5", 1, 77], [18, "D5", 1, 78], [19, "E5", 1, 79], [20, "F5", 1, 84],
+    [21, "D5", 1, 78], [22, "B4", 1, 77], [23, "C5", 1, 77], [24, "D5", 1, 87], [25, "B4", 1, 77],
+    [26, "C5", 4, 77],
+    [32, "C4", 2, 81], [34, "C5", 6, 77], [40, "A4", 2, 85], [42, "D5", 6, 78],
+    [48, "C5", 2, 86], [50, "A#4", 6, 77], [56, "G4", 2, 84], [58, "C5", 6, 77],
+  ]},
+  {name: "17-32", "len": 128, notes: [
+    [0, "A#4", 2, 86], [2, "A4", 6, 76], [8, "F4", 4, 83], [12, "A#4", 4, 81],
+    [16, "A4", 4, 85], [20, "G4", 4, 79], [24, "F4", 2, 83], [26, "C5", 4, 77],
+    [32, "A4", 2, 85], [34, "C5", 2, 77], [36, "A#4", 2, 81], [38, "A4", 2, 76], [40, "G4", 2, 84],
+    [42, "F4", 1, 74], [43, "G4", 1, 75], [44, "A4", 1, 80], [45, "A#4", 1, 77], [46, "C5", 1, 77],
+    [47, "D5", 1, 78],
+    [48, "E5", 1, 88], [49, "F5", 1, 80], [50, "E5", 8, 79], [58, "F5", 1, 80], [59, "G5", 1, 81],
+    [60, "A5", 1, 86], [61, "A#5", 1, 82], [62, "C6", 1, 83], [63, "A5", 1, 82],
+    [64, "G5", 1, 90], [65, "F5", 1, 80], [66, "E5", 8, 79], [74, "F5", 2, 80], [78, "C5", 2, 77],
+    [82, "A#4", 2, 77], [86, "G4", 2, 75], [90, "F4", 4, 74],
+    [96, "C4", 2, 81], [98, "F4", 2, 74], [100, "F4", 2, 78], [102, "F4", 2, 74], [104, "C4", 2, 81],
+    [106, "A4", 2, 76], [108, "A4", 2, 80], [110, "A4", 2, 76],
+    [112, "F4", 2, 83], [114, "C5", 4, 77], [118, "G4", 3, 75], [121, "A4", 1, 76], [122, "F4", 4, 74],
+  ]},
+]
+
+# ---- 2 HORN 2
+let horn_2 = {name: "HORN 2", mode: "POLY", color: "SKY", level: 70, pan: 22, sends: [0, 0, 28], follow: "OFF"}
+horn_2.patterns = [
+  {name: "1-8", "len": 64, notes: [
+    [0, "F4", 2, 87], [2, "A4", 2, 80], [4, "G4", 2, 83], [6, "F4", 2, 78], [8, "C4", 2, 85], [10, "A3", 4, 75],
+    [16, "A3", 2, 84], [18, "C4", 2, 76], [20, "C4", 2, 80], [22, "C4", 2, 76], [24, "C4", 2, 85],
+    [26, "A3", 4, 75],
+    [32, "A3", 2, 84], [34, "C4", 2, 76], [36, "C4", 2, 80], [38, "C4", 2, 76], [40, "C4", 2, 85],
+    [42, "A3", 4, 75],
+    [50, "F4", 8, 78], [58, "E4", 2, 78], [60, "G4", 2, 83], [62, "E4", 2, 78],
+  ]},
+  {name: "9-16", "len": 64, notes: [
+    [0, "G4", 2, 88], [2, "F4", 2, 78], [4, "G4", 2, 83], [6, "F4", 2, 78], [8, "G4", 2, 88], [10, "E4", 2, 78],
+    [12, "G4", 2, 83], [14, "E4", 2, 78],
+    [16, "G4", 2, 88], [18, "F4", 2, 78], [20, "G4", 2, 83], [22, "F4", 2, 78], [24, "G4", 2, 88],
+    [26, "E4", 4, 78],
+    [36, "F3", 2, 77], [38, "F4", 6, 78], [44, "D4", 2, 81], [46, "G4", 6, 79],
+    [52, "F4", 2, 82], [54, "E4", 6, 78], [60, "C4", 2, 80], [62, "F4", 6, 78],
+  ]},
+  {name: "17-32", "len": 128, notes: [
+    [4, "E4", 2, 82], [6, "D#4", 4, 77], [10, "D4", 4, 77], [14, "C4", 4, 76],
+    [18, "A#3", 4, 75], [22, "B3", 4, 75], [26, "C4", 4, 76],
+    [32, "F4", 2, 87], [34, "A4", 2, 80], [36, "G4", 2, 83], [38, "F4", 2, 78], [40, "C4", 2, 85],
+    [42, "A3", 4, 75],
+    [48, "A4", 2, 89], [50, "A#4", 2, 80], [52, "G4", 2, 83], [54, "C5", 2, 81], [56, "A#4", 2, 89],
+    [58, "A4", 4, 80],
+    [64, "A4", 2, 89], [66, "A#4", 2, 80], [68, "G4", 2, 83], [70, "C5", 2, 81], [72, "A#4", 2, 89],
+    [74, "A4", 2, 80], [78, "A4", 2, 80],
+    [82, "G4", 2, 79], [86, "C4", 2, 76], [90, "A3", 4, 75],
+    [96, "C3", 2, 79], [98, "F3", 2, 73], [100, "F3", 2, 77], [102, "F3", 2, 73], [104, "C3", 2, 79],
+    [106, "A3", 2, 75], [108, "A3", 2, 79], [110, "A3", 2, 75],
+    [112, "F3", 2, 82], [114, "C4", 4, 76], [118, "C3", 4, 70], [122, "F3", 4, 73],
+  ]},
+]
+
+# ---- the sounds
+# HORN 1
+horn_1.patch = {
+  name: "FRENCH HORN", cut: 63, keytrack: 40, fenv: 15, menv: {a: 80, d: 700, s: 60, r: 400}, gain: 1.2,
+  ops: [
+    {
+      "type": "SAMPLE", sample: "FRENCH HORN", vel: 55, env: {a: 60, d: 2500, s: 85, r: 400}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  lfo: [{}, {}, {rate: 85, delay: 400, depth: 48}],
+  mod: [
+    {src: 5, dst: "CUTOFF", amt: 30}, {src: 12, dst: "PITCH", amt: 1.04},
+    {src: 7, dst: "LFO 3 AMOUNT", amt: 52},
+  ],
+}
+
+# HORN 2
+horn_2.patch = {
+  name: "FRENCH HORN", cut: 63, keytrack: 40, fenv: 15, menv: {a: 80, d: 700, s: 60, r: 400}, gain: 1.2,
+  ops: [
+    {
+      "type": "SAMPLE", sample: "FRENCH HORN", vel: 55, env: {a: 60, d: 2500, s: 85, r: 400}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  lfo: [{}, {}, {rate: 85, delay: 400, depth: 48}],
+  mod: [
+    {src: 5, dst: "CUTOFF", amt: 30}, {src: 12, dst: "PITCH", amt: 1.04},
+    {src: 7, dst: "LFO 3 AMOUNT", amt: 52},
+  ],
+}
+
+data.tracks = [horn_1, horn_2]
+song.put value=data

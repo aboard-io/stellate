@@ -1,4 +1,4 @@
-// The VSE-88's clip library (spec 43.15): a loop of each film in tools/clips.json, cut from archive.org's Prelinger
+// The VSE-88's clip library (spec 43.16): a loop of each film in tools/clips.json, cut from archive.org's Prelinger
 // Archives. Each is 64 frames at 12 a second (5.3 s), 160 x 100 (the chip doubles it to 320 x 200), as one PNG of 255
 // colours with the frames in an 8 x 8 grid: ui/clips/<id>.png. ui/clips/index.json lists them with where each came
 // from (the item, its catalogue number on the screen; its page, kept, not shown: 1988 had no URLs; the second it starts at), its title, year and licence, and a note on what it is.

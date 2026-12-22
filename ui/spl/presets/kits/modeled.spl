@@ -560,3 +560,19 @@ push(presets, kit({
     },
   ],
 }))
+
+# Hand drums and small percussion, struck skins and bars (docs/GUITAR.md section 9): PLACE is where the hand lands
+def struck(name, wave, note, place, press)
+  return {name: name, cut: 127, res: 0, keytrack: 0, note: note, slop: 0,
+    ops: [{type: "PHYS", wave: wave, vel: 0, pos: 64, posY: place, posZ: press, damp: 50, snap: 0, env: {a: 0, d: 6000, s: 0, r: 2500}}]}
+end
+push(presets, kit({
+  name: "MODELED HANDS", cat: "MODELED", pads: ["CAJON", "CONGA SLAP", "BONGO", "SHAKER", "TAMBOURINE", "CONGA", "CLAVES", "COWBELL"],
+  kit: [struck("CAJON", 27, 60, 127, 0), struck("CONGA SLAP", 16, 55, 10, 40), struck("BONGO", 17, 68, 127, 0), struck("SHAKER", 22, 60, 64, 0),
+    struck("TAMBOURINE", 23, 60, 64, 0), struck("CONGA", 16, 50, 127, 0), struck("CLAVES", 28, 60, 64, 0), struck("COWBELL", 30, 60, 127, 0)],
+}))
+push(presets, kit({
+  name: "MODELED WORLD", cat: "MODELED", pads: ["FRAME DRUM", "DARBUKA", "WOODBLOCK", "RIQ", "TRIANGLE", "DJEMBE", "DAYAN", "BAYAN"],
+  kit: [struck("FRAME DRUM", 21, 50, 127, 0), struck("DARBUKA", 26, 60, 0, 0), struck("WOODBLOCK", 29, 60, 64, 0), struck("RIQ", 23, 64, 64, 0),
+    struck("TRIANGLE", 31, 60, 64, 0), struck("DJEMBE", 20, 55, 127, 0), struck("DAYAN", 18, 61, 64, 0), struck("BAYAN", 19, 40, 127, 0)],
+}))

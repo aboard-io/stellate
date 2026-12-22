@@ -377,16 +377,26 @@ window.S88App.splFiles = {
   "songs": [
     "acid-jam",
     "acid-line",
+    "band-acid-house",
+    "band-afrobeat",
+    "band-bossa",
+    "band-jazz",
     "band-river-road",
     "channel-88",
+    "chant-beat",
+    "choir",
     "euclid",
     "fifty-hertz",
     "fugue",
     "fugue-stellate",
+    "general-midi",
+    "hymn",
+    "init",
     "karaoke-mall",
     "necklaces",
     "new-river",
     "quarterly-results",
+    "river",
     "trance-gate"
   ],
   "examples": [
@@ -505,12 +515,17 @@ window.S88App.splFiles = {
     "acid-box",
     "acid-pair",
     "cabinet-15",
+    "cabinet-15-bass",
+    "cabinet-15-wind",
     "cabinet-35",
+    "cabinet-35-brass",
+    "cabinet-35-choir",
     "cabinet-55",
     "cabinet-55-bass",
     "cabinet-55-bell",
     "cabinet-55-burble",
     "cabinet-55-drone",
+    "cabinet-55-duet",
     "cabinet-55-sequence",
     "cabinet-55-sync",
     "dnb-rig",
@@ -520,12 +535,15 @@ window.S88App.splFiles = {
     "west-200",
     "west-208",
     "west-cabinet",
+    "west-cabinet-arcs",
     "west-cabinet-bell",
     "west-cabinet-bongos",
     "west-cabinet-drift",
     "west-cabinet-vocoder",
     "west-coast",
-    "west-suitcase"
+    "west-suitcase",
+    "west-suitcase-bongos",
+    "west-suitcase-tides"
   ],
   "pictures": [
     "80-cassette",
@@ -753,6 +771,7 @@ window.S88App.splFiles = {
     "cabinet",
     "cabinet-control",
     "cabinet-filters",
+    "cabinet-sequence",
     "cabinet-systems",
     "controls",
     "course",
@@ -805,7 +824,9 @@ window.S88App.splFiles = {
     "west200",
     "west200-cabinet",
     "west200-control",
+    "west200-generators",
     "west200-shapers",
+    "widgets",
     "writing"
   ],
   "wipes": [
@@ -913,15 +934,6 @@ window.S88App.splFaces = ["voice"];
 window.S88App.splModules = [
   {
     "lib": "cabinet-control",
-    "fn": "seq960",
-    "title": "CABINET 960 SEQUENCER",
-    "args": [
-      4
-    ],
-    "about": "The 960 sequential controller: eight stages a row, three rows (A, B and C), stepped RATE times a second from the key. Each stage has a knob a row (A1 to C8, octaves into a FREQ input) and a switch, PLAY 1 to 8: 1 plays, 0 skips it. Skip the last stages and the row starts over sooner. RESET (a gate) sends it back to stage 1. Jacks in: RATE CV (octaves), RESET. Out: ROW A, ROW B, ROW C, CLOCK (a gate a stage), STAGE 1 to STAGE 8 (a gate while each plays)."
-  },
-  {
-    "lib": "cabinet-control",
     "fn": "interface961",
     "title": "CABINET 961 INTERFACE",
     "args": [
@@ -1008,6 +1020,36 @@ window.S88App.splModules = [
     "about": "The 905 spring reverb. A voice keeps no delay lines, so the springs' tail is the machine's SPRING insert, put on the rack's track after OUT when the 905 is made; here is the springs' chirp, three all-passes that smear the highs against the lows, mixed in by CHIRP. Jacks: IN; OUT. Knobs: CHIRP."
   },
   {
+    "lib": "cabinet-sequence",
+    "fn": "sequencer960",
+    "title": "CABINET 960 SEQUENCER",
+    "args": [
+      4
+    ],
+    "about": "The 960 sequential controller: eight stages, three rows of a knob each (A1 to C8, octaves into a FREQ input), RATE stages a second. PLAY 1 to 8: 0 skips the stage. TIMING turns row C from a voltage into time: at 1 a stage plays an octave faster for each octave its C knob is up. RUN at 0 stops the clock, and a pulse at SHIFT moves on a stage by hand or from another clock; RESET goes back to the first. Jacks in: RATE CV (octaves), SHIFT, RESET. Out: ROW A, ROW B, ROW C, CLOCK (a gate a stage), STAGE 1 to STAGE 8 (a gate while each plays)."
+  },
+  {
+    "lib": "cabinet-sequence",
+    "fn": "shift962",
+    "title": "CABINET 962 SWITCH",
+    "args": [],
+    "about": "The 962 sequential switch: three inputs, one at a time to OUT, moving on at each pulse at SHIFT and round again; RESET goes back to the first. Two or three rows into it and a 960's STAGE 1 into SHIFT chain eight stages into 24. STAGES at 2 leaves the third out. Jacks in: IN 1, IN 2, IN 3, SHIFT, RESET. Out: OUT, STAGE 1 to STAGE 3."
+  },
+  {
+    "lib": "cabinet-sequence",
+    "fn": "triggers993",
+    "title": "CABINET 993 TRIGGERS",
+    "args": [],
+    "about": "The 993 trigger and envelope voltages: the patches a player makes most, on switches. Two controllers come in at TRIG 1 (the key until another is cabled) and TRIG 2; FROM 1 to 3 says which of them fires each trigger out, 0 the first and 1 the second. Three envelopes come in, and E1 TO V1 to E3 TO V2 at 1 send each to either control voltage out. Jacks in: TRIG 1, TRIG 2, ENV 1 to ENV 3. Out: T OUT 1 to T OUT 3, CV OUT 1, CV OUT 2."
+  },
+  {
+    "lib": "cabinet-sequence",
+    "fn": "multiples994",
+    "title": "CABINET 994 MULTIPLES",
+    "args": [],
+    "about": "The 994 dual multiples: two signals, each to three jacks. Jacks in: IN A, IN B. Out: A 1 to A 3, B 1 to B 3."
+  },
+  {
     "lib": "cabinet",
     "fn": "vco921",
     "title": "CABINET 921 VCO",
@@ -1084,7 +1126,7 @@ window.S88App.splModules = [
       0.25,
       0.5
     ],
-    "about": "The 911A dual trigger delay: each trigger in comes out DELAY seconds later and lasts as long as it is held (an envelope fired late, a second voice entering after the first). Both inputs are cabled from the key. Jacks: TRIG 1, TRIG 2; OUT 1, OUT 2. Knobs: DELAY 1, DELAY 2 (seconds)."
+    "about": "The 911A dual trigger delay: each trigger in comes out DELAY seconds later and lasts as long as it is held (an envelope that waits before it opens). Both are fired by the key until another trigger is cabled. Two switches couple them: PARALLEL at 1 fires the second from the first's trigger, SERIES at 1 as the first comes out, so its delay follows on. Jacks in: TRIG 1, TRIG 2. Out: OUT 1, OUT 2. Knobs: DELAY 1, DELAY 2, PARALLEL, SERIES."
   },
   {
     "lib": "cabinet",
@@ -1340,6 +1382,69 @@ window.S88App.splModules = [
     "about": "The 256 control voltage mixer: four voltages, a level each, and an OFFSET, added. Jacks in: IN 1 to IN 4. Out: OUT. Knobs: LEVEL 1 to LEVEL 4, OFFSET."
   },
   {
+    "lib": "west200-generators",
+    "fn": "functions248",
+    "title": "WEST 248 CURVES",
+    "args": [],
+    "about": "The 248 arbitrary function generator: sixteen stages, each a voltage (V1 to V16, 0 to 1 or octaves into a PITCH) and a time of its own (T1 to T16, from a thousandth of a second to a thousand: 0 is one second, 1 four, -1 a quarter). SLOPE 1 to 16 at 1 makes the voltage glide to the next stage's over the stage's time, at 0 it steps. STAGES is how many it goes round; ONCE at 1 stops it at the last, an envelope of any shape. START (the key until a pulse is cabled) goes to the first stage, ADVANCE on to the next, and STOP holds the time still while it is high. TIME CV hurries it, an octave a unit. Jacks in: START, ADVANCE, STOP, TIME CV. Out: OUT, STEPPED, PULSE (a pulse a stage), STAGE 1 to STAGE 16."
+  },
+  {
+    "lib": "west200-generators",
+    "fn": "complex261",
+    "title": "WEST 261 COMPLEX",
+    "args": [],
+    "about": "The 261 complex waveform generator: the 259's sister, its modulation oscillator an instrument of its own (its own PITCH and a WAVE from triangle to sawtooth) and its timbre in two halves. LOW ORDER folds the principal's sine gently, the second to the sixth harmonics; HIGH ORDER folds it hard, the ones above, and is laid over the first. WARP leans both, for the even ones. Jacks in: PITCH, MOD PITCH, FM CV, LOW CV, HIGH CV, WARP CV. Out: FINAL, SINE, MOD OUT. Knobs: FREQ, MOD FREQ, MOD WAVE, FM INDEX, LOW ORDER, HIGH ORDER, WARP."
+  },
+  {
+    "lib": "west200-generators",
+    "fn": "detectors230",
+    "title": "WEST 230 DETECT",
+    "args": [],
+    "about": "The 230 triple envelope detector: three sounds in, how loud each is out as a control voltage, and a pulse each time one passes a half. Jacks in: IN 1 to IN 3. Out: ENV 1 to ENV 3, PULSE 1 to PULSE 3. Knobs: SENS and DECAY (seconds from full to nothing) of each."
+  },
+  {
+    "lib": "west200-generators",
+    "fn": "comb295",
+    "title": "WEST 295 COMB",
+    "args": [],
+    "about": "The 295 ten channel comb filter: bands fixed in Hz where the ear tells sounds apart, 200, 350, 500, 700, 1000, 1400, 2000 and 3200, a low pass under 100 and a high pass over 7000 at its ends. Each has a level and an output of its own, before the level; ALL is the ten mixed. Jacks: IN; ALL, and an output a band. Knobs: a level a band."
+  },
+  {
+    "lib": "west200-generators",
+    "fn": "filters291",
+    "title": "WEST 291 PAIR",
+    "args": [],
+    "about": "The 291 dual voltage controlled filter, both its halves: each a state-variable filter at FREQ (Hz, moved in octaves by F CV), BANDWIDTH from narrow and ringing at 0 to wide at 1, MODE 0 a low pass, 1 a band pass, 2 a high pass. LINK sends the first's output into the second, a filter twice as steep. Jacks in: IN 1, F CV 1, IN 2, F CV 2. Out: OUT 1, OUT 2."
+  },
+  {
+    "lib": "west200-generators",
+    "fn": "interface227",
+    "title": "WEST 227 OUTPUTS",
+    "args": [],
+    "about": "The 227 system interface, where the cabinet's sounds end up: four inputs, a LEVEL each, BUS 0 to 1 moving each from bus A to bus B, a MASTER over both. A rack is one voice and leaves by one jack, so MIX is the two buses together. Jacks: IN 1 to IN 4; BUS A, BUS B, MIX. Knobs: LEVEL 1 to 4, BUS 1 to 4, MASTER."
+  },
+  {
+    "lib": "west200-generators",
+    "fn": "random208",
+    "title": "WEST 208 RANDOM",
+    "args": [],
+    "about": "The 208's random voltage source: a new level at each pulse (the key until the pulser is cabled), held until the next, and one that never stops wandering. Jacks in: PULSE IN. Out: RANDOM, WANDER. Knobs: SPREAD, RATE."
+  },
+  {
+    "lib": "west200-generators",
+    "fn": "detector208",
+    "title": "WEST 208 DETECT",
+    "args": [],
+    "about": "The 208's preamplifier, envelope detector and inverter. OUT is IN louder by SENS 1 and driven, ENV 1 its level, PULSE 1 a pulse as it passes a half; INVERTED is any voltage at INVERT turned over (1 less it). Jacks in: IN 1, INVERT. Out: OUT, ENV 1, PULSE 1, INVERTED. Knobs: SENS 1, DECAY 1."
+  },
+  {
+    "lib": "west200-generators",
+    "fn": "dodeca212",
+    "title": "WEST 212 DODECA",
+    "args": [],
+    "about": "The 212 dodecamodule: a dozen small modules on one panel, what a player needs beside a pair of oscillators. A preamplifier (its drive the detector's SENS) and envelope detector; white noise; a random voltage that wanders and one stored at each pulse; a balanced modulator; a filter; a mixer of three; three envelope generators; three low pass gates; and an output amplifier. (Its headset driver is left out: the machine's own output is the headset's.) Jacks in: IN 1 (the preamplifier), X and Y (the modulator), FILTER, F CV, PULSE IN 1 to 3 (the envelopes; the first stores the random voltage), G IN 1 to 3 and CV 1 to 3 (the gates), MIX 1 to 3. Out: PRE, ENV 1, PULSE 1, NOISE, WANDER, STORED, X BY Y, FILTERED, OUT 1 to 3 and PEAK 1 to 3 (the envelopes), G OUT 1 to 3, MIX."
+  },
+  {
     "lib": "west200-shapers",
     "fn": "gates292",
     "title": "WEST 292 GATES",
@@ -1507,6 +1612,7 @@ window.S88App.splPaths = {
   "instruments/talking-acid": "instruments/hybrids/talking-acid",
   "libraries/cabinet-control": "libraries/modular/cabinet-control",
   "libraries/cabinet-filters": "libraries/modular/cabinet-filters",
+  "libraries/cabinet-sequence": "libraries/modular/cabinet-sequence",
   "libraries/cabinet-systems": "libraries/modular/cabinet-systems",
   "libraries/cabinet": "libraries/modular/cabinet",
   "libraries/east": "libraries/modular/east",
@@ -1515,6 +1621,7 @@ window.S88App.splPaths = {
   "libraries/west": "libraries/modular/west",
   "libraries/west200-cabinet": "libraries/modular/west200-cabinet",
   "libraries/west200-control": "libraries/modular/west200-control",
+  "libraries/west200-generators": "libraries/modular/west200-generators",
   "libraries/west200-shapers": "libraries/modular/west200-shapers",
   "libraries/west200": "libraries/modular/west200"
 };
@@ -1545,16 +1652,18 @@ window.S88App.splLibraries = {
   "mangles": {"funcs":{"mangle_new":["name","makes","about"],"mangle_knob":["k","name","start"],"mangle_node":["id","kind","x","y"],"mangle_set":["id","name","value"],"mangle_socket":["kind","input"],"mangle_wire":["from","to","input"],"mangle_build":["name","g"]},"fields":{},"uses":[]},
   "cabinet-control": {"funcs":{"seq960":["r","name","rate"],"switch962":["r","name","seq"],"interface961":["r","name","threshold","length"],"mixercp3":["r","name"],"attenuators995":["r","name"],"multiple":["r","name"],"matrix984":["r","name"]},"fields":{},"uses":["east"]},
   "cabinet-filters": {"funcs":{"lowpass904a":["r","name"],"highpass904b":["r","name"],"coupler904c":["r","name","lp","hp","mode"],"fixedbank":["r","name","bands"],"filterbank914":["r","name"],"fixedfilter907":["r","name"],"shifter1630":["r","name"],"vca902":["r","name"],"reverb905":["r","name"]},"fields":{},"uses":["east","sideband"]},
-  "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
-  "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control"]},
+  "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
+  "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"seqtune":["name","row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
+  "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "racks": {"funcs":{"rack":["name"],"row":["r"],"style":["r","name"],"colourways":["name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"role":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
   "sideband": {"funcs":{"sideband":["m","i","hz","upname","downname"]},"fields":{},"uses":["racks"]},
   "west": {"funcs":{"complexosc":["r","name"],"gate":["r","name"],"function":["r","name","rise","fall"],"uncertainty":["r","name","rate"],"wavefolder":["r","name"],"balanced":["r","name"],"mix3":["r","name"]},"fields":{},"uses":["racks"]},
-  "west200-cabinet": {"funcs":{"cabinet200":["r"],"norepeats":[]},"fields":{},"uses":["west200"]},
+  "west200-cabinet": {"funcs":{"cabinet200":["r"],"suitcase208":["r","period"],"norepeats":[]},"fields":{},"uses":["west200"]},
   "west200-control": {"funcs":{"cvleave":["m","part","src","name"],"channel":["m","c","key","mode","attack","decay","lead"],"functions281":["r","name"],"envelope208":["r","name","attack","decay"],"envelope280":["r","name","attack","sustain","decay"],"pulser208":["r","name","period"],"stepper":["m","stages","rows"],"seq245":["r","name"],"seq246":["r","name"],"seq208":["r","name"],"processor257":["r","name"],"cvmixer256":["r","name"]},"fields":{},"uses":["racks"]},
+  "west200-generators": {"funcs":{"functions248":["r","name"],"draw248":["f","stages"],"complex261":["r","name"],"detector":["m","c","decay"],"detectors230":["r","name"],"comb295":["r","name"],"filters291":["r","name"],"interface227":["r","name"],"chance":["m","trig","wanders","stores"],"random208":["r","name"],"detector208":["r","name"],"dodeca212":["r","name"]},"fields":{},"uses":["west200-shapers","west200-control","cabinet-sequence"]},
   "west200-shapers": {"funcs":{"gatesbody":["m","n"],"gates292":["r","name"],"gates208":["r","name"],"filter291":["r","name"],"shifter285":["r","name"],"spectral296":["r","name"],"delay277":["r","name"],"mixer207":["r","name"]},"fields":{},"uses":["racks","sideband"]},
-  "west200": {"funcs":{"cvout":["m","part","src","port","name"],"cvknob":["m","part","name","knob","value"],"osc258":["r","name"],"complexbody":["m"],"complex259":["r","name"],"complex208":["r","name"],"uncertainty266":["r","name"],"keys218":["r","name"]},"fields":{},"uses":["west","west200-shapers","west200-control"]},
+  "west200": {"funcs":{"cvout":["m","part","src","port","name"],"cvknob":["m","part","name","knob","value"],"osc258":["r","name"],"complexbody":["m"],"complex259":["r","name"],"complex208":["r","name"],"uncertainty266":["r","name"],"keys218":["r","name"]},"fields":{},"uses":["west","west200-shapers","west200-control","west200-generators"]},
   "motif-ops": {"funcs":{"op_dense":["ns","v","ctx"],"motif_op_is_pitch":["name"],"motif_def_args":["name"],"_with_defaults":["spec"],"motif_op_label":["spec"],"motif_apply_op":["ns","spec","ctx"],"motif_run_ops":["bar_notes","ops","ctx"],"motif_op_labels":["ops"],"lane_surprise_recipes":["is_drums"]},"fields":{},"uses":["motif-time","motif-pitch"]},
   "motif-pitch": {"funcs":{"op_trans":["ns","v"],"op_chroma":["ns","v"],"op_oct":["ns","v","ctx"],"op_invert":["ns","axis","ctx"],"op_widen":["ns","v"],"op_snap":["ns","who","ctx"],"op_penta":["ns","ctx"],"op_pedal":["ns","ctx"],"op_frag":["ns","part_name","ctx"],"op_seqs":["ns","v","ctx"],"op_liquid":["ns","ctx"],"op_simplify":["ns","ctx"],"op_passing":["ns"],"op_neighbor":["ns","v"],"op_trill":["ns"],"op_arp":["ns","ctx"],"op_canon":["ns","delay_steps","v","ctx"],"op_loop":["ns","ctx"]},"fields":{},"uses":["motif-scale"]},
   "motif-scale": {"funcs":{"motif_nn":["nt","patch"],"motif_sort_t":["ns"],"motif_fit":["ns","span"],"motif_keep_rhythm":["ns","ps"],"motif_frac":["v"],"motif_fmt_v":["v"],"motif_iv_name":["n"],"motif_ctx":["key_pc","scale_name","chord_root","chord_tones","is_drums","bar_steps"],"motif_to_midi":["st","acc","ctx"],"motif_from_midi":["midi","ctx"],"motif_note_midi":["nt","ctx"],"motif_is_ct":["p","ctx"],"motif_ct_below":["p","ctx","strict"],"motif_ct_above":["p","ctx","strict"],"motif_near_ct":["p","ctx"],"motif_root_below":["p","ctx"],"motif_at_midi":["nt","q","ctx"],"motif_expand_bars":["notes","pat_len","num_bars","bar_steps"],"motif_from_stellate":["bar_notes","ctx"],"motif_to_stellate":["cur","ctx"]},"fields":{},"uses":["theory"]},
@@ -1570,7 +1679,7 @@ window.S88App.splLibraries = {
   "pro-compose": {"funcs":{"pro_steps":[],"pro_role_recipes":["role"],"pro_arc_presets":[],"pro_find_recipe":["role","recipe_id"],"_expand_recipe_lanes":["lanes_map","num_bars"],"_build_chord_base":["num_bars","bar_steps","key_pc","bar_chords"],"_adapt_bass_to_chords":["motif_notes","num_bars","bar_steps","key_pc","bar_chords"],"pro_build_section_notes":["role","motif_notes","num_bars","bar_steps","key_pc","scale_name","bar_chords","recipe_id"],"pro_starter_motif":["role","key_pc","scale_name","style_id"]},"fields":{},"uses":["transform-lanes","step-compose"]},
   "rhythm": {"funcs":{"grid_hits":["text"],"count_aloud":["i","per_beat"],"fraction":["count","parts"],"fraction_add":["a","b"],"fraction_steps":["f"]},"fields":{},"uses":["euclid"]},
   "river-form": {"funcs":{"players":[],"sections":["form"]},"fields":{},"uses":[]},
-  "room": {"funcs":{"cable":["from","to"],"uncable":["to"],"turn":["module","knob","value"],"tune":["name"],"hold":["note","ms"],"listen":["ms"],"passage":["measure","steps","ms"],"note":["text"],"setstep":["s","n"],"slideon":["s"],"accenton":["s"],"slides":["n"],"accents":["n"],"changed":["n"],"hear":["members"],"tempo":["bpm"],"swing":["percent"],"another":[],"example":["ms"],"write":["section","part"],"patched":["from","to"],"unpatched":["to"],"turned":["module","knob","way","value"],"played":["n"],"listened":["secs"],"tuned":["name"],"hearing":["members"],"faster":["bpm"],"slower":["bpm"],"swung":["way","percent"],"fits":["section","part"],"ran":["command"],"passes":[],"both":["a","b"],"together":["label","tones"],"oneafter":["label","alts"],"drumhit":["label","pad"],"hearchoices":[],"heard":["n"],"earstep":["goal","ask","choices","need","recap"],"fader":["t","value"],"panto":["t","value"],"spacing":["t","value"],"slowly":["value"],"between":["t","lo","hi"],"under":["t","ref","lo","hi"],"panned":["t","amount"],"spaced":["t","lo","hi"],"mixstep":["goal","t","control","to","ask","check","recap"],"spin":["k"],"cued":["k"],"pitched":["k","pct"],"tempomatched":["k"],"offbeat":["k","beats"],"lowcut":["k","db"],"crossfader":["x"],"djshow":["what"],"spinning":["k"],"ontheone":["tol"],"locked":["tol"],"sametempo":["tol"],"lowat":["k","lo","hi"],"crossed":["beats"],"djstep":["goal","controls","set","show","ask","checks","recap"],"tapeshow":["what"],"atspeed":["lo","hi"],"backwards":[],"cutout":[],"spliced":[],"looped":["lo","hi"],"drifting":["secs"],"headmoved":[],"feedingback":["amount"],"worn":[],"overdubbed":["n"],"tapestep":["goal","controls","set","show","ask","checks","recap"],"tapelisten":["goal","controls","set","show","ask","secs","recap"],"tapehear":["goal","controls","set","show","ask","checks","recap"],"progression":["chords"],"chordstep":["goal","ask","want","ends","recap"],"cubeshow":["what"],"point_moved":["n"],"path_drawn":["n"],"axis_wrapped":[],"read_stepped":[],"lfo_bent":["n"],"chords_walked":["n"],"density_swept":["n"],"chip_ticked":["n"],"cubestep":["goal","cube","view","ask","show","check","recap"],"arrange":["order"],"starts":["name"],"opens":["names"],"twice":["name"],"before":["first","then"],"ends":["name"],"blocks":["n"],"formstep":["goal","ask","example","rules","recap"],"tuneshow":["what"],"tuned_as":["what"],"tunestep":["goal","ask","what","recap"],"tunehear":["goal","ask","what","recap"],"step":["goal","show","ask","check","recap"],"writestep":["section","part","goal","ask","recap"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"],"knobrange":["module","knob","label","lo","hi"],"voicepart":["track","label"],"drumrow":["pad","label"],"onpart":["track","s"],"hitson":["pad","steps"],"hasnotes":["n"],"haspitches":["n"]},"fields":{"cable":["do","from","to"],"uncable":["do","to"],"turn":["do","module","knob","value"],"tune":["do","text"],"hold":["do","n","ms"],"listen":["do","ms"],"passage":["do","bar","ms"],"note":["do","text"],"setstep":["do","s","n"],"slideon":["do","s"],"accenton":["do","s"],"slides":["slides"],"accents":["accents"],"changed":["changed"],"hear":["do","members"],"tempo":["do","value"],"swing":["do","value"],"another":["do"],"example":["do","ms"],"write":["do","section","part"],"patched":["cable"],"unpatched":["free"],"turned":["knob","way","value"],"played":["played"],"listened":["listened"],"tuned":["tuning"],"hearing":["hearing"],"faster":["bpm"],"slower":["bpm"],"swung":["swing"],"fits":["fits"],"ran":["ran"],"passes":["passes"],"both":["all"],"together":["label","alts","together"],"oneafter":["label","alts","together"],"drumhit":["label","pad"],"hearchoices":["do"],"heard":["heard"],"earstep":["goal","show","ask","check","recap","choices"],"fader":["do","t","value"],"panto":["do","t","value"],"spacing":["do","t","value"],"slowly":["do","value"],"between":["level"],"under":["under"],"panned":["panned"],"spaced":["spaced"],"mixstep":["goal","show","ask","check","recap","track","control"],"spin":["do","deck","playing"],"cued":["do","deck","playing","at"],"pitched":["do","deck","pitch"],"tempomatched":["do","deck","match"],"offbeat":["do","deck","with"],"lowcut":["do","deck","eq"],"crossfader":["do","value"],"djshow":["do","what"],"djstep":["goal","show","ask","check","recap","controls","set"],"tapeshow":["do","what"],"tapestep":["goal","show","ask","check","recap","controls","set"],"tapelisten":["goal","show","ask","check","recap","controls","set"],"tapehear":["goal","show","ask","check","recap","controls","set"],"progression":["do","chords"],"cubeshow":["do","what"],"point_moved":["cube","n"],"path_drawn":["cube","n"],"axis_wrapped":["cube"],"read_stepped":["cube"],"lfo_bent":["cube","n"],"chords_walked":["cube","n"],"density_swept":["cube","n"],"chip_ticked":["cube","n"],"cubestep":["goal","show","ask","check","recap","cube","view"],"arrange":["do","order","ms"],"starts":["first"],"opens":["prefix"],"twice":["twice"],"before":["before"],"ends":["last"],"blocks":["min"],"formstep":["goal","show","ask","check","recap"],"tuneshow":["do","what"],"tuned_as":["melody"],"tunestep":["goal","show","ask","check","recap","melody"],"tunehear":["goal","show","ask","check","recap","melody"],"step":["goal","show","ask","check","recap"],"writestep":["goal","show","ask","check","recap","section","part"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"],"knobrange":["module","knob","label","lo","hi"],"voicepart":["track","label"],"drumrow":["pad","label"],"hitson":["hits"],"hasnotes":["notes"],"haspitches":["pitches"]},"uses":[]},
+  "room": {"funcs":{"cable":["from","to"],"uncable":["to"],"turn":["module","knob","value"],"tune":["name"],"hold":["note","ms"],"listen":["ms"],"passage":["measure","steps","ms"],"note":["text"],"setstep":["s","n"],"slideon":["s"],"accenton":["s"],"slides":["n"],"accents":["n"],"changed":["n"],"hear":["members"],"tempo":["bpm"],"swing":["percent"],"another":[],"example":["ms"],"write":["section","part"],"patched":["from","to"],"unpatched":["to"],"turned":["module","knob","way","value"],"played":["n"],"listened":["secs"],"tuned":["name"],"hearing":["members"],"faster":["bpm"],"slower":["bpm"],"swung":["way","percent"],"fits":["section","part"],"ran":["command"],"passes":[],"both":["a","b"],"together":["label","tones"],"oneafter":["label","alts"],"drumhit":["label","pad"],"hearchoices":[],"heard":["n"],"earstep":["goal","ask","choices","need","recap"],"fader":["t","value"],"panto":["t","value"],"spacing":["t","value"],"slowly":["value"],"between":["t","lo","hi"],"under":["t","ref","lo","hi"],"panned":["t","amount"],"spaced":["t","lo","hi"],"mixstep":["goal","t","control","to","ask","check","recap"],"spin":["k"],"cued":["k"],"pitched":["k","pct"],"tempomatched":["k"],"offbeat":["k","beats"],"lowcut":["k","db"],"crossfader":["x"],"djshow":["what"],"spinning":["k"],"ontheone":["tol"],"locked":["tol"],"sametempo":["tol"],"lowat":["k","lo","hi"],"crossed":["beats"],"djstep":["goal","controls","set","show","ask","checks","recap"],"tapeshow":["what"],"atspeed":["lo","hi"],"backwards":[],"cutout":[],"spliced":[],"looped":["lo","hi"],"drifting":["secs"],"headmoved":[],"feedingback":["amount"],"worn":[],"overdubbed":["n"],"tapestep":["goal","controls","set","show","ask","checks","recap"],"tapelisten":["goal","controls","set","show","ask","secs","recap"],"tapehear":["goal","controls","set","show","ask","checks","recap"],"progression":["chords"],"chordstep":["goal","ask","want","ends","recap"],"cubeshow":["what"],"point_moved":["n"],"path_drawn":["n"],"axis_wrapped":[],"read_stepped":[],"lfo_bent":["n"],"chords_walked":["n"],"density_swept":["n"],"chip_ticked":["n"],"cubestep":["goal","cube","view","ask","show","check","recap"],"arrange":["order"],"starts":["name"],"opens":["names"],"twice":["name"],"before":["first","then"],"ends":["name"],"blocks":["n"],"formstep":["goal","ask","example","rules","recap"],"tuneshow":["what"],"tuned_as":["what"],"tunestep":["goal","ask","what","recap"],"tunehear":["goal","ask","what","recap"],"step":["goal","show","ask","check","recap"],"writestep":["section","part","goal","ask","recap"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"],"knobrange":["module","knob","label","lo","hi"],"sliderrange":["module","knob","label","lo","hi"],"voicepart":["track","label"],"drumrow":["pad","label"],"onpart":["track","s"],"hitson":["pad","steps"],"hasnotes":["n"],"haspitches":["n"]},"fields":{"cable":["do","from","to"],"uncable":["do","to"],"turn":["do","module","knob","value"],"tune":["do","text"],"hold":["do","n","ms"],"listen":["do","ms"],"passage":["do","bar","ms"],"note":["do","text"],"setstep":["do","s","n"],"slideon":["do","s"],"accenton":["do","s"],"slides":["slides"],"accents":["accents"],"changed":["changed"],"hear":["do","members"],"tempo":["do","value"],"swing":["do","value"],"another":["do"],"example":["do","ms"],"write":["do","section","part"],"patched":["cable"],"unpatched":["free"],"turned":["knob","way","value"],"played":["played"],"listened":["listened"],"tuned":["tuning"],"hearing":["hearing"],"faster":["bpm"],"slower":["bpm"],"swung":["swing"],"fits":["fits"],"ran":["ran"],"passes":["passes"],"both":["all"],"together":["label","alts","together"],"oneafter":["label","alts","together"],"drumhit":["label","pad"],"hearchoices":["do"],"heard":["heard"],"earstep":["goal","show","ask","check","recap","choices"],"fader":["do","t","value"],"panto":["do","t","value"],"spacing":["do","t","value"],"slowly":["do","value"],"between":["level"],"under":["under"],"panned":["panned"],"spaced":["spaced"],"mixstep":["goal","show","ask","check","recap","track","control"],"spin":["do","deck","playing"],"cued":["do","deck","playing","at"],"pitched":["do","deck","pitch"],"tempomatched":["do","deck","match"],"offbeat":["do","deck","with"],"lowcut":["do","deck","eq"],"crossfader":["do","value"],"djshow":["do","what"],"djstep":["goal","show","ask","check","recap","controls","set"],"tapeshow":["do","what"],"tapestep":["goal","show","ask","check","recap","controls","set"],"tapelisten":["goal","show","ask","check","recap","controls","set"],"tapehear":["goal","show","ask","check","recap","controls","set"],"progression":["do","chords"],"cubeshow":["do","what"],"point_moved":["cube","n"],"path_drawn":["cube","n"],"axis_wrapped":["cube"],"read_stepped":["cube"],"lfo_bent":["cube","n"],"chords_walked":["cube","n"],"density_swept":["cube","n"],"chip_ticked":["cube","n"],"cubestep":["goal","show","ask","check","recap","cube","view"],"arrange":["do","order","ms"],"starts":["first"],"opens":["prefix"],"twice":["twice"],"before":["before"],"ends":["last"],"blocks":["min"],"formstep":["goal","show","ask","check","recap"],"tuneshow":["do","what"],"tuned_as":["melody"],"tunestep":["goal","show","ask","check","recap","melody"],"tunehear":["goal","show","ask","check","recap","melody"],"step":["goal","show","ask","check","recap"],"writestep":["goal","show","ask","check","recap","section","part"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"],"knobrange":["module","knob","label","lo","hi"],"sliderrange":["module","knob","label","lo","hi","slider"],"voicepart":["track","label"],"drumrow":["pad","label"],"hitson":["hits"],"hasnotes":["notes"],"haspitches":["pitches"]},"uses":[]},
   "sdk": {"funcs":{"split_h":["items"],"split_hw":["items","weights"],"split_v":["items"],"split_vw":["items","weights"],"panel":["title","body"],"panel_col":["title","color","body"],"tab":["label","body"],"tabs":["items"],"note_editor":["track"],"fifths":["prog"],"chord_editor":["prog"],"chord_lane":["prog"],"chord_voices":["prog"],"song_form":[],"synth_face":["track"],"chip_macros":["track"],"rack_view":["track"],"track_knob":["track","param","label"],"knob_strip":["items"],"xy_pad":["x_target","y_target"],"play_keys":["track","oct"],"mixer_strip":["tracks"],"sound_stage":[],"jam_bar":[],"video_view":[],"action_btn":["cmd","label"],"action_btn_args":["cmd","args","label"],"action_bar":["items"],"text_block":["lines"],"song_knob":["param","label"],"pt":["bar","val","curve"],"auto_curve":["target","points"],"auto_lane":["target"],"auto_lanes":["targets"],"solar_orbits":[],"subway_map":[],"call_response":[],"rhythm_garden":[],"storyboard":[],"pocket_play":[],"on_chord":["match","target","value"],"on_section":["match","target","value"],"on_beat":["every","target","value"],"on_beat_cycle":["every","target","values"],"on_note":["track","target","value"],"sdk_step":["goal","hint","check"],"canvas_view":["title","shapes"],"draw_line":["x1","y1","x2","y2","color"],"draw_ring":["cx","cy","r","color"],"draw_text":["x","y","text","color"],"pad_circle":["cx","cy","r","label","color","on_tap"],"pad_rect":["x","y","w","h","label","color","on_tap"],"pad_tri":["x1","y1","x2","y2","x3","y3","label","color","on_tap"],"drag_dot":["x_target","y_target","label","color"],"orbit_dot":["cx","cy","r","period","label","color","on_hit"],"pendulum_arm":["cx","cy","arm","period","label","color","on_hit"],"act_note":["track","midi","vel"],"act_scale":["track","degree","oct","vel"],"act_chord":["track","notes","vel"],"act_param":["target","value"],"act_cmd":["cmd","args"],"on_beat_note":["every","track","degrees","oct"],"on_beat_euclid":["hits","steps","track","midi","vel"],"on_beat_chord":["every","track","chords"],"pad_toggle":["x","y","w","h","label","color","key","on_tap"],"step_grid":["x","y","w","h","rows","cols","track","notes","color","key"],"act_set":["key","value"],"act_toggle":["key"],"act_cycle":["key","values"],"act_all":["actions"],"act_write_note":["track","step","midi","dur","vel"],"act_write_chord":["prog","degree","quality"],"act_write_auto":["target","bar","value","curve"],"act_clear_pat":["track"],"act_commit_grid":["key","track","notes"],"act_evolve_grid":["key","rows","cols"],"on_beat_action":["every","action"],"voice_patch":["track","preset","cutoff","res","drive","space"],"voice_spl":["track","title","code"],"effect_insert":["track","kind","mix","params"],"effect_spl":["track","title","code"],"audio_scope":["x","y","w","h","color","label"],"euclid_poly":["cx","cy","r","steps","hits","track","midi","color","label"],"bounce_ball":["x","y","r","vx","vy","label","color","on_hit"],"on_key":["key","action"],"on_cc":["cc","target"],"act_chord_move":["track","move","vel"],"act_chord_set":["track","notes","vel"],"act_transpose":["track","semis","vel"]},"fields":{"split_h":["kind","items"],"split_hw":["kind","items","weights"],"split_v":["kind","items"],"split_vw":["kind","items","weights"],"panel":["kind","title","body"],"panel_col":["kind","title","color","body"],"tab":["label","body"],"tabs":["kind","items"],"note_editor":["kind","track"],"fifths":["kind","prog"],"chord_editor":["kind","prog"],"chord_lane":["kind","prog"],"chord_voices":["kind","prog"],"song_form":["kind"],"synth_face":["kind","track"],"chip_macros":["kind","track"],"rack_view":["kind","track"],"track_knob":["track","param","label"],"knob_strip":["kind","items"],"xy_pad":["kind","x","y"],"play_keys":["kind","track","oct"],"mixer_strip":["kind","tracks"],"sound_stage":["kind"],"jam_bar":["kind"],"video_view":["kind"],"action_btn":["cmd","label"],"action_btn_args":["cmd","args","label"],"action_bar":["kind","items"],"text_block":["kind","lines"],"song_knob":["param","label"],"pt":["bar","val","curve"],"auto_curve":["target","points"],"auto_lane":["kind","target"],"auto_lanes":["kind","targets"],"solar_orbits":["kind"],"subway_map":["kind"],"call_response":["kind"],"rhythm_garden":["kind"],"storyboard":["kind"],"pocket_play":["kind"],"on_chord":["on","match","target","value"],"on_section":["on","match","target","value"],"on_beat":["on","every","target","value"],"on_beat_cycle":["on","every","target","values"],"on_note":["on","track","target","value"],"sdk_step":["goal","say","check"],"canvas_view":["kind","title","shapes"],"draw_line":["shape","x1","y1","x2","y2","color"],"draw_ring":["shape","x","y","r","color"],"draw_text":["shape","x","y","text","color"],"pad_circle":["shape","x","y","r","label","color","on_tap"],"pad_rect":["shape","x","y","w","h","label","color","on_tap"],"pad_tri":["shape","x1","y1","x2","y2","x3","y3","label","color","on_tap"],"drag_dot":["shape","x_target","y_target","label","color"],"orbit_dot":["shape","x","y","r","period","label","color","on_hit"],"pendulum_arm":["shape","x","y","r","period","label","color","on_hit"],"act_note":["do","track","midi","vel"],"act_scale":["do","track","degree","oct","vel"],"act_chord":["do","track","notes","vel"],"act_param":["do","target","value"],"act_cmd":["do","cmd","args"],"on_beat_note":["on","every","do","track","degrees","oct"],"on_beat_euclid":["on","every","do","hits","steps","track","midi","vel"],"on_beat_chord":["on","every","do","track","chords"],"pad_toggle":["shape","x","y","w","h","label","color","key","on_tap"],"step_grid":["shape","x","y","w","h","rows","cols","track","notes","color","key"],"act_set":["do","key","value"],"act_toggle":["do","key"],"act_cycle":["do","key","values"],"act_all":["do","actions"],"act_write_note":["do","track","step","midi","len","vel"],"act_write_chord":["do","prog","degree","quality"],"act_write_auto":["do","target","bar","value","curve"],"act_clear_pat":["do","track"],"act_commit_grid":["do","key","track","notes"],"act_evolve_grid":["do","key","rows","cols"],"on_beat_action":["on","every","action"],"voice_patch":["track","preset","cutoff","res","drive","space"],"voice_spl":["track","title","spl"],"effect_insert":["track","type","mix","params"],"effect_spl":["track","title","spl"],"audio_scope":["shape","x","y","w","h","color","label"],"euclid_poly":["shape","x","y","r","steps","hits","track","midi","color","label"],"bounce_ball":["shape","x","y","r","vx","vy","label","color","on_hit"],"on_key":["key","action"],"on_cc":["cc","target"],"act_chord_move":["do","track","move","vel"],"act_chord_set":["do","track","notes","vel"],"act_transpose":["do","track","semis","vel"]},"uses":[]},
   "songs": {"funcs":{"setup":["t","mode","name","level","sends"],"tracks":["n"],"sequence":["p","chords"],"beat":["name","lines","level","hat","loud","accent"],"part":["k","name","bars","pats"],"again":["k","i","bars"],"lane":["dst","vals"],"sub":["s","steps","lo","hi","rep","vars"],"fade":["dst","vals"],"ramp":["n","a","b"],"n":["s","p","l","v"],"slide":["s","p","l","v"],"line":["notes","v"],"kit":["bar","lines"],"drumbars":["bars"],"bassline":["roots","figure"],"comp":["chords","hits","up"],"four":["notes","from"],"pattern":["name","steps","notes"],"sing":["notes","words"],"arp":[],"drums":["t","name","kit","level","sends"],"singer":["t","name","who","level","pan","sends"],"changes":["k","p"],"cue":["bar","ch","what","wipe","beats"],"lane_levels":["vals","level"],"progression":["name","chords"],"progression_named":["name"],"changes_named":["k","name"],"keep_progression":["name","set"]},"fields":{"slide":["s","n","l","v","g"]},"uses":["notes"]},
   "step-compose": {"funcs":{"guide_steps":[],"quick_genres":[],"_sort_by_bpm":["items","target_bpm"],"find_sibling_genres":["genre","all_genres","count"],"section_start_bar":["sections","sec_idx"],"featured_section_index":["sections","scenes"],"role_track_index":["tracks","band_members","role_idx"],"chord_at_bar_index":["chords","bar_idx"],"compact_sections":["sections","max_bars"],"rising_lift_curve":["num_bars"],"step_variation_plan":["step_id","genre_name","siblings","base_seed","roll","has_alt_prog","alt_prog_name","alt_prog_text"]},"fields":{},"uses":["transform-lanes"]},
@@ -1584,19 +1693,19 @@ window.S88App.splLibraries = {
   "ui-desk-strips": {"funcs":{"_render_final_desk_strips":["song_d","st","tracks_l","groups","fx_list","desk_full"]},"fields":{},"uses":["ui-prim"]},
   "ui-desk": {"funcs":{"render_raw_buses_row":["song_d","st","ctx"],"render_raw_sends_row":["song_d","st","ctx"],"render_raw_repl_row":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-editor-docks": {"funcs":{"_render_editor_sub_dock":["ed","pat","plen"],"_render_editor_adj_dock":["ti","pi","pat","plen","step_w","key_w","cells_w","col","adj_mode"]},"fields":{},"uses":["ui-prim"]},
-  "ui-editor-grid": {"funcs":{"_render_editor_grid":["ed","ti","pi","pat","is_drums","is_staff","plen","bar_steps","beat_steps","step_w","row_h","key_w","cells_w","grid_w","col","tool","snap_on","fold_on","root_pc","scale_pcs","chord_pcs"]},"fields":{},"uses":["ui-prim"]},
+  "ui-editor-grid": {"funcs":{"_render_editor_grid":["ed","ti","pi","pat","is_drums","is_staff","plen","bar_steps","beat_steps","step_w","row_h","key_w","cells_w","grid_w","col","tool","snap_on","fold_on","root_pc","scale_pcs","chord_pcs","mutes","solos"]},"fields":{},"uses":["ui-prim"]},
   "ui-editor": {"funcs":{"render_raw_editor":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
-  "ui-helpers-a": {"funcs":{"_raw_pan_str":["p"],"_raw_eq_db":["v"],"_raw_is_vox_track":["tr"],"_raw_mode_icon":["mode"],"_raw_preset_lbl":["tr"],"_raw_zoom_btn":["st","row_id"],"_raw_zoom_bar":["song_d","zr"],"_raw_fx_lbl":["tr"],"_raw_scene_of":["song_d","k"],"_raw_prog_of":["song_d","sc"],"_raw_note_name":["midi"],"_raw_drum_name":["pad"],"_raw_list_has":["arr","val"],"_raw_row_view":["st","ti"],"_raw_clip_roll_svg":["pat","is_drums","bars","col"],"_raw_lane_col":["lane_def"],"render_lane_svg_rich":["lane","n_bars","cyc","locked","vals","div","note_ts"],"_raw_find_lane_def":["all_lanes","op_nm"],"_raw_lbl_overlay":["labels"]},"fields":{},"uses":["ui-prim"]},
-  "ui-helpers-b": {"funcs":{"_raw_head_wrap":["card_cls","ch"],"_raw_fx_param_val_lbl":["pd","raw_v"],"_raw_lfo_mod_cnt":["pch","li"],"_raw_mod_has":["pch","dst"],"_raw_lfo_is_cube":["pch","li"],"_raw_cube_name":["tr","ctx"],"_raw_cube_idx":["tr","ctx"],"_raw_mode_short":["rv"],"_raw_view_icon":["rv"],"_raw_fmt_ms":["ms"],"_raw_adsr_svg":["ti","pad","env_obj","col","pch","env_idx_opt"],"_raw_mseg_svg":["ti","pad","env_obj","col","pch","env_idx_opt"],"_raw_eq_svg":["target_id","eq_obj","col","ti_opt"],"_raw_row_lfos":["bank_id","ctx_banks","compact"],"_raw_send_lbl":["song_d","fi"],"_raw_has_auto":["song_d","scope","idx","param"],"_raw_is_mix_auto_lane":["ln"]},"fields":{"_raw_adsr_svg":["t","svg","c","a","ch"]},"uses":["ui-prim"]},
+  "ui-helpers-a": {"funcs":{"_raw_pan_str":["p"],"_raw_eq_db":["v"],"_raw_is_vox_track":["tr"],"_raw_mode_icon":["mode"],"_raw_preset_lbl":["tr"],"_raw_zoom_btn":["st","row_id"],"_raw_zoom_bar":["song_d","zr"],"_raw_scene_of":["song_d","k"],"_raw_prog_of":["song_d","sc"],"_raw_note_name":["midi"],"_raw_drum_name":["pad"],"_raw_list_has":["arr","val"],"_raw_row_view":["st","ti"],"_raw_clip_roll_svg":["pat","is_drums","bars","col"],"_raw_lane_col":["lane_def"],"render_lane_svg_rich":["lane","n_bars","cyc","locked","vals","div","note_ts"],"_raw_find_lane_def":["all_lanes","op_nm"],"_raw_lbl_overlay":["labels"]},"fields":{},"uses":["ui-prim"]},
+  "ui-helpers-b": {"funcs":{"_raw_head_wrap":["card_cls","ch"],"_raw_fx_param_val_lbl":["pd","raw_v"],"_raw_lfo_mod_cnt":["pch","li"],"_raw_mod_has":["pch","dst"],"_raw_lfo_is_cube":["pch","li"],"_raw_cube_name":["tr","ctx"],"_raw_cube_idx":["tr","ctx"],"_raw_view_icon":["rv"],"_raw_fmt_ms":["ms"],"_raw_adsr_svg":["ti","pad","env_obj","col","pch","env_idx_opt"],"_raw_mseg_svg":["ti","pad","env_obj","col","pch","env_idx_opt"],"_raw_eq_svg":["target_id","eq_obj","col","ti_opt"],"_raw_row_lfos":["bank_id","ctx_banks","compact"],"_raw_send_lbl":["song_d","fi"],"_raw_has_auto":["song_d","scope","idx","param"],"_raw_is_mix_auto_lane":["ln"]},"fields":{"_raw_adsr_svg":["t","svg","c","a","ch"]},"uses":["ui-prim"]},
   "ui-home": {"funcs":{"render_home":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim","transform-lanes","ui-helpers-a","ui-helpers-b","ui-sound-drums","ui-sound-src","ui-track-sound","ui-track-mix","ui-tl-head","ui-tl-video","ui-tl-top","ui-timeline","ui-desk-strips","ui-desk-final","ui-desk","ui-editor-grid","ui-editor-docks","ui-editor","ui-browser","ui-modals-a","ui-modals-b","ui-modals-c","ui-modals-hub","ui-modals-d","ui-modals-e"]},
-  "ui-icons": {"funcs":{"_p_icon_svg_el":["tag","attrs","ch"],"_p_sw":["v"],"_p_sp":["d"],"_p_sr":["x","y","w","h"],"_p_sf":["d"],"_p_fc":["d","col","sw"],"_p_rc":["x","y","w","h","col","sw"],"_p_sc":["d","col","sw"],"_p_dc":["cx","cy","r","col","sw"],"p_icon":["name","sz"]},"fields":{"_p_icon_svg_el":["t","svg","a","ch"]},"uses":[]},
+  "ui-icons": {"funcs":{"_p_icon_svg_el":["tag","attrs","ch"],"_p_sw":["v"],"_p_fc":["d","col","sw"],"_p_rc":["x","y","w","h","col","sw"],"_p_sc":["d","col","sw"],"_p_dc":["cx","cy","r","col","sw"],"p_icon":["name","sz"]},"fields":{"_p_icon_svg_el":["t","svg","a","ch"]},"uses":[]},
   "ui-modals-a": {"funcs":{"render_raw_tuning":["song_d","st","ctx"],"render_raw_style_modal":["st"],"render_raw_scope_modal":["song_d","st","ctx"],"render_raw_cpu":["song_d","st","ctx"],"render_raw_floppy":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
-  "ui-modals-b": {"funcs":{"render_raw_cof":["song_d","st","ctx"],"render_raw_score":["song_d","st","ctx"],"render_raw_studio":["st","ctx"]},"fields":{},"uses":["ui-prim"]},
-  "ui-modals-c": {"funcs":{"render_raw_learn":["st","ctx"]},"fields":{},"uses":["ui-prim"]},
+  "ui-modals-b": {"funcs":{"render_raw_cof":["song_d","st","ctx"],"render_raw_score":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
+  "ui-modals-c": {"funcs":{},"fields":{},"uses":["ui-prim"]},
   "ui-modals-d": {"funcs":{"render_raw_patchbay":["song_d","st","ctx"],"render_raw_pro":["song_d","st","ctx"],"render_raw_tf":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-modals-e": {"funcs":{"render_raw_keyboard":["song_d","st","ctx"],"render_raw_guide":["song_d","st","ctx"],"render_raw_vcheck":["st","ctx"],"render_raw_meter_modal":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
-  "ui-modals-hub": {"funcs":{"render_raw_hub":["song_d","st","ctx"],"render_raw_perform":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
-  "ui-prim": {"funcs":{"p_f1":["x"],"p_el":["tag","cls","ch"],"p_el_s":["tag","cls","st","ch"],"p_el_a":["tag","cls","attrs","ch"],"p_txt":["tag","cls","text_val"],"p_svg_el":["tag","attrs","ch"],"p_modal":["cls","aria_label","close_act","body_nodes"],"raw_track_color":["ti"],"p_btn":["ico","lbl","active","tone","tip","act"],"p_slider":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_menu":["ico","lbl","menu_id","meta","active","tone","tip"],"p_cube":["ti","pad","col","w","h","tip","dbl_act","cube_idx"],"p_wave":["cls","ch","attrs"],"p_vu_track":["ti","col"],"p_vu_master":["ch_lbl","col"],"p_lfo_wave":["ti","li","w","h","mod_cnt","is_cube"],"p_grid":["cls","ch","attrs"],"p_field":["id","val","placeholder","act_in","act_key","multiline","cls"],"_p_in_list":["items","val"],"p_fx_meta":["fx_type"],"p_fx_vis":["vis_id","fx_type","fam","kind","readout_txt"],"p_fx_unit":["variant","fx_type","slot_lbl","is_on","hdr_left","hdr_right","pick_node","vis_node","deck_nodes","foot_txt"],"p_knob":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_toggle":["lbl","is_on","off_lbl","on_lbl","act","opts"],"p_spinner":["lbl","options","idx","act","opts"]},"fields":{"p_el":["t","c","ch"],"p_el_s":["t","c","s","ch"],"p_el_a":["t","c","a","ch"],"p_txt":["t","c","txt"],"p_svg_el":["t","svg","a","ch"],"p_modal":["t","ch"]},"uses":["ui-icons"]},
+  "ui-modals-hub": {"funcs":{"genre_families":[],"genre_pick":["title","options","chosen","field"],"genre_amount":["title","field","value","lo","hi","unit","start","color","tip"],"genre_row":["genre","i"],"render_raw_genre":["song_d","st","ctx"],"render_raw_perform":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
+  "ui-prim": {"funcs":{"p_f1":["x"],"p_el":["tag","cls","ch"],"p_el_s":["tag","cls","st","ch"],"p_el_a":["tag","cls","attrs","ch"],"p_txt":["tag","cls","text_val"],"p_svg_el":["tag","attrs","ch"],"p_modal":["cls","aria_label","close_act","body_nodes"],"raw_track_color":["ti"],"p_btn":["ico","lbl","active","tone","tip","act"],"p_slider":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_menu":["ico","lbl","menu_id","meta","active","tone","tip"],"p_cube":["ti","pad","col","w","h","tip","dbl_act","cube_idx"],"p_wave":["cls","ch","attrs"],"p_vu_track":["ti","col"],"p_vu_master":["ch_lbl","col"],"p_lfo_wave":["ti","li","w","h","mod_cnt","is_cube"],"p_grid":["cls","ch","attrs"],"p_field":["id","val","placeholder","act_in","act_key","multiline","cls"],"_p_in_list":["items","val"],"p_fx_meta":["fx_type"],"p_fx_vis":["vis_id","fx_type","fam","kind","readout_txt"],"p_fx_unit":["variant","fx_type","slot_lbl","is_on","hdr_left","hdr_right","pick_node","vis_node","deck_nodes","foot_txt"],"p_panel_control":["kind","lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_knob":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_fader":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_fader_bank":["faders"],"p_toggle":["lbl","is_on","off_lbl","on_lbl","act","opts"],"p_spinner":["lbl","options","idx","act","opts"]},"fields":{"p_el":["t","c","ch"],"p_el_s":["t","c","s","ch"],"p_el_a":["t","c","a","ch"],"p_txt":["t","c","txt"],"p_svg_el":["t","svg","a","ch"],"p_modal":["t","ch"]},"uses":["ui-icons"]},
   "ui-sound-drums": {"funcs":{"_render_drum_sound_bay":["tr","ti","col","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-sound-src": {"funcs":{"_render_sound_n9_bay":["tr","ti","col","pch","sd","uml","n9_op","op_lets","op_let"],"_render_sound_vox_bay":["tr","ti","v_eng","v_lbl","v_choir","v_spoken"],"_render_sound_cube_bay":["ti","col","pch","cube_nm","cube_i"]},"fields":{},"uses":["ui-prim"]},
   "ui-timeline": {"funcs":{"_render_tl_track_rows":["song_d","st","ctx","show_staff","bar_w","display_bars","gbanks","zr"],"render_raw_timeline":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
@@ -1606,6 +1715,7 @@ window.S88App.splLibraries = {
   "ui-track-mix": {"funcs":{"_render_row_mix":["song_d","tr","ti","col","ctx"],"_render_drum_pad_rows":["song_d","tr","ti","st","col","ctx"],"_render_row_sound_mix":["song_d","tr","ti","col","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-track-sound": {"funcs":{"_render_sound_env_bays":["ti","col","pch","n9_op","op_env","is_mseg","atk_v","dec_v","sus_v","rel_v","menv_obj","fenv_is_mseg","fatk_v","fdec_v","fsus_v","frel_v","fenv_amt","fenv_lbl","key_v"],"_render_row_sound":["tr","ti","col","ctx"]},"fields":{},"uses":["ui-prim"]},
   "universal-gm": {"funcs":{"universal_gm_families":[],"universal_gm_names":[],"_ugm_profile":["prog"],"neural9_cores":[],"physical_model_presets":[],"acoustic_drum_presets":[],"drum_circuit_presets":[],"_n9_circuit":["d"],"neural9_drum_kit_defaults":[],"neural9_core_voices":["core_idx"],"physical_program":["models","prog"],"neural9_recipes":[],"neural9_instrument":["core_a","core_b","prog_a","prog_b"],"universal_gm_chip":["prog_a","prog_b","chip_mode"],"universal_gm_continuum":["prog_a","prog_b"],"universal_gm_instrument":["prog"],"neural9_sound_presets":[]},"fields":{"_n9_circuit":["name","cat","sub","ca","cb","pa","pb","morph","matter","drive","uni","strike","bright","space"]},"uses":["instrument"]},
+  "widgets": {"funcs":{"knob":["key","label","low","high","initial"],"toggle":["key","label","initial"],"xypad":["key","xlabel","ylabel","x","y"],"stepgrid":["key","label","rows","initial"],"wavecube":["key","table","x","y","z"]},"fields":{"knob":["kind","key","label","low","high","value"],"toggle":["kind","key","label","value"],"xypad":["kind","key","label","xlabel","ylabel","value","x","y"],"stepgrid":["kind","key","label","rows","value"],"wavecube":["kind","key","label","table","value","x","y","z"]},"uses":["controls"]},
   "writing": {"funcs":{"fresh":["t"],"wordlen":["w","unit"],"wordnotes":["w"],"chorale":["lo","hi","text","unit"],"quality":["rest"],"changes":["t","text"],"bassline":["t","text","unit"],"groove":["t","lines"]},"fields":{},"uses":["course","notes","theory"]}
 };
 window.S88App.splMetadata = {
@@ -2600,10 +2710,30 @@ window.S88App.splMetadata = {
     "title": "Acid pair",
     "about": "Two saws through two diode filters, each with its own knobs: a line and its answer."
   },
+  "racks/cabinet-15-bass": {
+    "icon": "T_OSC",
+    "title": "Cabinet 15 Bass",
+    "about": "Two square waves into a ladder near singing: a bass that quacks."
+  },
+  "racks/cabinet-15-wind": {
+    "icon": "T_OSC",
+    "title": "Cabinet 15 Wind",
+    "about": "Noise through a whistling filter: wind with a note in it."
+  },
   "racks/cabinet-15": {
     "icon": "T_OSC",
     "title": "Cabinet 15",
     "about": "The small cabinet: three oscillators, the ladder, two envelopes, one amplifier."
+  },
+  "racks/cabinet-35-brass": {
+    "icon": "T_OSC",
+    "title": "Cabinet 35 Brass",
+    "about": "Three sawtooths that swell open: the ladder follows a slow envelope."
+  },
+  "racks/cabinet-35-choir": {
+    "icon": "T_OSC",
+    "title": "Cabinet 35 Choir",
+    "about": "A held chord tone through fixed bands, wavering slowly."
   },
   "racks/cabinet-35": {
     "icon": "T_OSC",
@@ -2630,6 +2760,11 @@ window.S88App.splMetadata = {
     "title": "Cabinet 55 Drone",
     "about": "A slow drone of three oscillators and noise through the fixed filter bank."
   },
+  "racks/cabinet-55-duet": {
+    "icon": "T_OSC",
+    "title": "Cabinet 55 Duet",
+    "about": "Two sequencers and two oscillator banks: a lead and the bass under it."
+  },
   "racks/cabinet-55-sequence": {
     "icon": "T_OSC",
     "title": "Cabinet 55 Sequence",
@@ -2643,7 +2778,7 @@ window.S88App.splMetadata = {
   "racks/cabinet-55": {
     "icon": "T_OSC",
     "title": "Cabinet 55",
-    "about": "Thirty modules of a big cabinet: a sequencer, a filter coupler, a fixed filter bank."
+    "about": "Forty modules: two banks of oscillators, two sequencers, a fixed filter bank."
   },
   "racks/dnb-rig": {
     "icon": "studioDnb",
@@ -2670,6 +2805,11 @@ window.S88App.splMetadata = {
     "title": "West 208",
     "about": "The suitcase instrument: a pulser, a sequencer, a complex oscillator, two gates."
   },
+  "racks/west-cabinet-arcs": {
+    "icon": "studioWest",
+    "title": "West Cabinet Arcs",
+    "about": "The arbitrary function generator drawing a melody, its curves and its times."
+  },
   "racks/west-cabinet-bell": {
     "icon": "studioWest",
     "title": "West Cabinet Bell",
@@ -2693,17 +2833,27 @@ window.S88App.splMetadata = {
   "racks/west-cabinet": {
     "icon": "studioWest",
     "title": "West Cabinet",
-    "about": "Twenty cream panels patched to play by themselves from one held key."
+    "about": "Twenty-seven cream panels patched to play by themselves from one held key."
   },
   "racks/west-coast": {
     "icon": "studioWest",
     "title": "West Coast cabinet",
     "about": "A complex oscillator, two function generators, uncertainty and a low pass gate."
   },
+  "racks/west-suitcase-bongos": {
+    "icon": "studioWest",
+    "title": "West Suitcase Bongos",
+    "about": "Short strikes through a low pass gate, pitched by chance."
+  },
+  "racks/west-suitcase-tides": {
+    "icon": "studioWest",
+    "title": "West Suitcase Tides",
+    "about": "A slow envelope, a wandering voltage and a fold that rises and falls."
+  },
   "racks/west-suitcase": {
     "icon": "studioWest",
     "title": "West Suitcase",
-    "about": "The suitcase instrument whole, played from its touch keys with its springs."
+    "about": "The suitcase instrument whole: nine panels, played from its touch keys."
   },
   "racks/west": {
     "icon": "studioWest",

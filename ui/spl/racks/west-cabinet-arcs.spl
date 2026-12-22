@@ -1,0 +1,49 @@
+# WEST CABINET ARCS: the 248 plays it. Its stages are drawn as a list, each a voltage, a time and whether it slides to the
+# next: the voltage is the 261's pitch, so the line leaps, holds and glides at a pace of its own that no clock would
+# give, and a pulse a stage strikes the first gate. The 230 listens to that voice, and how loud it is folds a second one, a
+# 259 holding the key an octave down. The 295 keeps four bands of the lead and turns the rest down.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/west-cabinet-arcs.spl
+# @icon studioWest
+# @title West Cabinet Arcs
+# @about The arbitrary function generator drawing a melody, its curves and its times.
+use "west200-cabinet"
+
+track.select t=2
+let r = rack("WEST CABINET ARCS")
+style(r, "west")
+let c = cabinet200(r)
+
+# each stage: octaves over the key, seconds, 1 to slide to the next
+let arcs = [[0, 0.45, 0], [0.583, 0.15, 0], [0.833, 0.6, 1], [0.417, 0.15, 0], [1, 0.3, 0], [1.25, 0.9, 1], [0.25, 0.225, 0], [0.583, 0.225, 1]]
+draw248(c.any, arcs)
+patch(c.any.out, c.cx3.pitch)
+set("261complex.mod", "hz", 1.5)
+set("261complex.fm", "b", 0.12)
+set("261complex.low", "b", 0.25)
+set("261complex.high", "b", 0.15)
+# struck once a stage
+patch(c.any.pulse, c.lpg1.cv1)
+patch(c.cx3.out, c.lpg1.in1)
+set("292gates1.lpg1", "fall", 700)
+patch(c.lpg1.out1, c.det.in1)
+# the ground under it, folded by how loud the lead is
+set("259complex2.osc", "hz", 0.5)
+set("259complex2.timbre", "b", 0.05)
+patch(c.det.env1, c.cx2.timbre)
+patch(c.cx2.out, c.lpg1.in2)
+set("292gates1.off2", "v", 0.35)
+# four bands of the comb, and the springs
+patch(c.lpg1.out1, c.comb.input)
+for hz in [100, 350, 700, 1400, 3200, 7000]
+  set("295comb.level" + str(hz), "amt", 0.25)
+end
+patch(c.comb.out, c.face.in1)
+patch(c.lpg1.out2, c.face.in2)
+patch(c.face.out, c.mix.in1)
+patch(c.mix.out, c.dly.input)
+patch(c.dly.out, r.out)
+
+play(r, 1200)
+pattern.len value=32
+note.add notes=[{s: 0, n: 45, l: 32, v: 110}]
+say "WEST CABINET ARCS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

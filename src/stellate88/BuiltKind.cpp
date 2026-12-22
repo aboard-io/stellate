@@ -3,6 +3,7 @@
 #define S88_BUILT_LIB_TEXT
 #include "Built.h"
 #include "Performer.h"
+#include "Struck.h"
 #include "BuiltLib.h"
 #include "AcousticModels.h"
 #include "Drums.h"
@@ -95,7 +96,39 @@ void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
     }
     c.wave = op.wave;
 }
+// The acoustic kit (31 to 42) as struck instruments (Struck.h): the skins 8 to 19. One not fitted yet (the brushes: no
+// recording of them) keeps its old voice, AcousticDrumVoice
+const struck::Skin* kitSkin(int id) {
+    if (id < 31 || id > 42) return nullptr;
+    const struck::Skin& s = struck::skinOf(8 + id - 31);
+    return s.nStroke > 0 && (s.nMode > 0 || s.band[0][8] < 0) ? &s : nullptr;
+}
+// where each kit pad's dials sit in the kits that ship: there the skin plays as it was recorded
+constexpr float KIT_AT[12][5] = { // the place, the wires, the ring, the stick, the brightness
+    { .283f, .094f, .52f, .58f, .48f }, { .331f, .110f, .56f, .64f, .54f }, { .331f, .535f, .46f, .64f, .60f },
+    { .362f, .583f, .54f, .68f, .64f }, { .457f, .646f, .62f, .32f, .52f }, { .346f, .063f, .56f, .48f, .52f },
+    { .315f, .079f, .64f, .52f, .46f }, { .535f, 0.f, .32f, .86f, .62f }, { .283f, .236f, .24f, .62f, .64f },
+    { .362f, .378f, .68f, .54f, .66f }, { .378f, .409f, .78f, .72f, .60f }, { .488f, .567f, .86f, .64f, .68f },
+};
+struck::Play kitPlay(const port::PhysParams& pp) {
+    const float* at = KIT_AT[std::clamp(pp.id - 31, 0, 11)];
+    struck::Play p;
+    p.sr = pp.sr > 1000 ? pp.sr : 48000; p.tune = std::clamp(pp.hz / 261.6255653, .35, 3.);
+    p.vel = std::clamp(pp.vel, .03f, 1.f);
+    p.place = std::clamp(.5f - .8f * (pp.p1 - at[0]), 0.f, 1.f);      // (the old dial: the middle to the edge)
+    p.noise = std::clamp(.5f + .6f * (pp.p2 - at[1]), 0.f, 1.f);      // (the wires)
+    p.damp = std::clamp(.5f - .7f * (pp.p3 - at[2]), 0.f, 1.f);
+    p.hard = std::clamp(.5f + .6f * (pp.p4 - at[3]) + .35f * (pp.p5 - at[4]), 0.f, 1.f);
+    p.held = pp.held; p.seed = uint32_t(pp.id * 7919) + uint32_t(pp.vel * 100000);
+    return p;
+}
 void physStart(port::PhysSlot& slot, const port::PhysParams& pp) {
+    if (const struck::Skin* s = kitSkin(pp.id)) {
+        struck::start(slot.buf, *s, kitPlay(pp));
+        slot.activeId = pp.id;
+        slot.alive = true;
+        return;
+    }
     if (pp.id >= 31 && pp.id <= 42) {
         std::memset(slot.st, 0, sizeof slot.st);
         reinterpret_cast<acoustic::AcousticDrumVoice*>(slot.st)->start(pp);
@@ -147,6 +180,7 @@ void physStart(port::PhysSlot& slot, const port::PhysParams& pp) {
 }
 void physBlock(port::PhysSlot& slot, const port::PhysParams& pp, int n) {
     if (!slot.alive || slot.activeId != pp.id) return;
+    if (const struck::Skin* s = kitSkin(slot.activeId)) { struck::control(slot.buf, *s, kitPlay(pp)); return; }
     if (slot.activeId >= 31 && slot.activeId <= 42) { reinterpret_cast<acoustic::AcousticDrumVoice*>(slot.st)->block(pp, n); return; }
     if (slot.activeId >= 46 && slot.activeId <= 48) { reinterpret_cast<acoustic::AcousticOrganVoice*>(slot.st)->block(pp, n); return; }
     if (slot.activeId >= 49 && slot.activeId <= 51) { reinterpret_cast<acoustic::AcousticBowedVoice*>(slot.st)->block(pp, n); return; }
@@ -164,6 +198,7 @@ void physBlock(port::PhysSlot& slot, const port::PhysParams& pp, int n) {
 }
 float physTick(port::PhysSlot& slot) {
     if (!slot.alive) return 0.f;
+    if (kitSkin(slot.activeId)) return struck::tick(slot.buf);
     if (slot.activeId >= 31 && slot.activeId <= 42) { const float y = reinterpret_cast<acoustic::AcousticDrumVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
     if (slot.activeId >= 46 && slot.activeId <= 48) { const float y = reinterpret_cast<acoustic::AcousticOrganVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
     if (slot.activeId >= 49 && slot.activeId <= 51) { const float y = reinterpret_cast<acoustic::AcousticBowedVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
@@ -180,6 +215,7 @@ float physTick(port::PhysSlot& slot) {
 }
 bool physDone(port::PhysSlot& slot) {
     if (!slot.alive) return true;
+    if (kitSkin(slot.activeId)) return struck::done(slot.buf);
     if (slot.activeId >= 31 && slot.activeId <= 42) return reinterpret_cast<const acoustic::AcousticDrumVoice*>(slot.st)->done;
     if (slot.activeId >= 46 && slot.activeId <= 48) return reinterpret_cast<const acoustic::AcousticOrganVoice*>(slot.st)->done;
     if (slot.activeId >= 49 && slot.activeId <= 51) return reinterpret_cast<const acoustic::AcousticBowedVoice*>(slot.st)->done;

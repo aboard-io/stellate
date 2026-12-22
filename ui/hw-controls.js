@@ -1,7 +1,6 @@
-// STELLATE 88 — Adaptive Hardware Controls Library (ui/hw-controls.js)
-// Reusable boutique analog rotary knobs, mechanical bat/slide/rocker toggle switches,
-// and machined hex-nut Eurorack patch jacks that adapt per modular device skin.
-// Exports window.S88HwControls. Pure builders are 100% unit-testable in Node.
+// STELLATE 88: the panel controls (ui/hw-controls.js, ui/hw-controls.css): the knob, the slider, the toggle, the
+// spinner and the patch jack, one drawing of each, in every rack, room and SPL panel. docs/HIG.md, "The Studio's
+// knobs and sliders", says when to use which. Exports window.S88HwControls; the builders are strings and run in Node.
 (function (root) {
 'use strict';
 
@@ -9,153 +8,118 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const esc = s => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// 6 distinct industrial hardware skins — zero gradients, crisp vector geometry
+// A skin is colours alone: every panel has the same controls. cap and ptr: the knob or fader cap and the line on it;
+// arc: the value; track: the travel; rim: the 1 px line round a cap; tick: scale marks; ink and label: words.
+// (toggleStyle: the older name of a toggle's shape, kept as a class.)
 const SKINS = {
   master: {
-    id: 'master',
-    name: 'S88-MASTER',
-    subtitle: 'Console Fluted · Bat Switch',
-    knobStyle: 'console',
-    toggleStyle: 'bat',
-    faceBg: '#F5F2E8',
-    panelBg: '#E6E0D0',
-    cap: '#202226',
-    skirt: '#D8D1C0',
-    inlay: '#F5F2E8',
-    ptr: '#E52521',
-    arc: '#E52521',
-    track: '#C8C1AE',
-    tick: '#111111',
-    ring: '#111111',
-    led: '#1D5BFF',
-    ink: '#111111',
-    label: '#111111',
-    nut: '#8E949E',
+    id: 'master', name: 'S88-MASTER', subtitle: 'Cream panel', toggleStyle: 'bat',
+    faceBg: '#F5F2E8', panelBg: '#E6E0D0', cap: '#1C1D20', ptr: '#FFFFFF', rim: '#111111', arc: '#E52521',
+    track: '#BEB6A2', tick: '#857D6B', led: '#1D5BFF', ink: '#111111', label: '#111111', nut: '#8E949E',
   },
   dfam: {
-    id: 'dfam',
-    name: 'DRUM-88',
-    subtitle: 'Knurled Bakelite · Bat Switch',
-    knobStyle: 'knurled',
-    toggleStyle: 'bat',
-    faceBg: '#1A1C20',
-    panelBg: '#252930',
-    cap: '#111215',
-    skirt: '#2E323A',
-    inlay: '#1D2025',
-    ptr: '#FFB800',
-    arc: '#E52521',
-    track: '#3A3E48',
-    tick: '#C9CCD4',
-    ring: '#000000',
-    led: '#E52521',
-    ink: '#F4F1EA',
-    label: '#E4E6EC',
-    nut: '#A0A6B0',
+    id: 'dfam', name: 'DRUM-88', subtitle: 'Black panel', toggleStyle: 'bat',
+    faceBg: '#1A1C20', panelBg: '#252930', cap: '#E9E6DC', ptr: '#111111', rim: '#000000', arc: '#E52521',
+    track: '#474C57', tick: '#8A909C', led: '#E52521', ink: '#F4F1EA', label: '#E4E6EC', nut: '#A0A6B0',
   },
   subh: {
-    id: 'subh',
-    name: 'POLY-SUB 88',
-    subtitle: 'Vernier Detent · Slide Switch',
-    knobStyle: 'vernier',
-    toggleStyle: 'slide',
-    faceBg: '#0F213D',
-    panelBg: '#173056',
-    cap: '#0A1629',
-    skirt: '#234678',
-    inlay: '#102442',
-    ptr: '#00C2FF',
-    arc: '#00C2FF',
-    track: '#25436E',
-    tick: '#99D5F2',
-    ring: '#050B14',
-    led: '#FFB800',
-    ink: '#F0F6FC',
-    label: '#CBE8FA',
-    nut: '#8AB4D8',
+    id: 'subh', name: 'POLY-SUB 88', subtitle: 'Blue panel', toggleStyle: 'slide',
+    faceBg: '#0F213D', panelBg: '#173056', cap: '#E6EEF6', ptr: '#0F213D', rim: '#050B14', arc: '#00C2FF',
+    track: '#345786', tick: '#7FA6CF', led: '#FFB800', ink: '#F0F6FC', label: '#CBE8FA', nut: '#8AB4D8',
   },
   m32: {
-    id: 'm32',
-    name: 'MONO-32',
-    subtitle: 'Fluted Vintage · Rocker Switch',
-    knobStyle: 'bakelite',
-    toggleStyle: 'rocker',
-    faceBg: '#25211D',
-    panelBg: '#332D27',
-    cap: '#141210',
-    skirt: '#2B2520',
-    inlay: '#CFC8BC',
-    ptr: '#F07C00',
-    arc: '#F07C00',
-    track: '#4B423A',
-    tick: '#D8CFC2',
-    ring: '#000000',
-    led: '#00A859',
-    ink: '#F5EFE6',
-    label: '#EFE7DA',
-    nut: '#ABA194',
+    id: 'm32', name: 'MONO-32', subtitle: 'Brown panel', toggleStyle: 'rocker',
+    faceBg: '#25211D', panelBg: '#332D27', cap: '#EBE4D8', ptr: '#1A1613', rim: '#000000', arc: '#F07C00',
+    track: '#5A4F45', tick: '#9C8F80', led: '#00A859', ink: '#F5EFE6', label: '#EFE7DA', nut: '#ABA194',
   },
   acid303: {
-    id: 'acid303',
-    name: 'ACID BOX',
-    subtitle: 'Stepped Silver · Slide Switch',
-    knobStyle: 'acid',
-    toggleStyle: 'slide',
-    faceBg: '#E0E3E8',
-    panelBg: '#CCD1D9',
-    cap: '#23262E',
-    skirt: '#1D5BFF',
-    inlay: '#E8EBF0',
-    ptr: '#1D5BFF',
-    arc: '#1D5BFF',
-    track: '#A8B0BD',
-    tick: '#111111',
-    ring: '#111111',
-    led: '#FFB800',
-    ink: '#111111',
-    label: '#111111',
-    nut: '#5D6573',
+    id: 'acid303', name: 'ACID BOX', subtitle: 'Silver panel', toggleStyle: 'slide',
+    faceBg: '#E0E3E8', panelBg: '#CCD1D9', cap: '#1F2229', ptr: '#FFFFFF', rim: '#111111', arc: '#1D5BFF',
+    track: '#9CA5B4', tick: '#6B7482', led: '#FFB800', ink: '#111111', label: '#111111', nut: '#5D6573',
   },
   tr808: {
-    id: 'tr808',
-    name: 'BOOM BOX',
-    subtitle: 'Rhythm Dome · Rocker Switch',
-    knobStyle: 'rhythm',
-    toggleStyle: 'rocker',
-    faceBg: '#1D1E22',
-    panelBg: '#292B31',
-    cap: '#151619',
-    skirt: '#373A42',
-    inlay: '#E52521',
-    ptr: '#F5F1E3',
-    arc: '#F07C00',
-    track: '#3D404A',
-    tick: '#D6D2C7',
-    ring: '#000000',
-    led: '#FFB800',
-    ink: '#F5F1E3',
-    label: '#F5F1E3',
-    nut: '#8A8E99',
+    id: 'tr808', name: 'BOOM BOX', subtitle: 'Graphite panel', toggleStyle: 'rocker',
+    faceBg: '#1D1E22', panelBg: '#292B31', cap: '#F5F1E3', ptr: '#111111', rim: '#000000', arc: '#F07C00',
+    track: '#4B4F5B', tick: '#8F939E', led: '#FFB800', ink: '#F5F1E3', label: '#F5F1E3', nut: '#8A8E99',
   },
 };
-
-const SIZES = {
-  sm: { px: 40, cx: 20, cy: 20, rArc: 17, rTick0: 14.5, rTick1: 17.5, rSkirt: 12.5, rCap: 10, rInlay: 5.2, stroke: 2.2 },
-  md: { px: 54, cx: 27, cy: 27, rArc: 23, rTick0: 19.5, rTick1: 23.5, rSkirt: 16.5, rCap: 13.5, rInlay: 7, stroke: 2.6 },
-  lg: { px: 68, cx: 34, cy: 34, rArc: 29, rTick0: 25, rTick1: 29.8, rSkirt: 21, rCap: 17.2, rInlay: 9, stroke: 3.0 },
+// the page's own colours, whatever its theme: a control on a card rather than a faceplate
+const STUDIO = {
+  id: 'studio', name: 'STUDIO', subtitle: 'The page', toggleStyle: 'bat',
+  faceBg: 'var(--surf)', panelBg: 'var(--rec)', cap: 'var(--ink)', ptr: 'var(--surf)', rim: 'var(--ink)', arc: 'var(--amber)',
+  track: 'var(--line)', tick: 'var(--mut)', led: 'var(--amber)', ink: 'var(--ink)', label: 'var(--ink)', nut: 'var(--mut)',
 };
 
+// Three sizes: sm a trim or a step, md the standard, lg the one main control of a panel. px the picture's side, ring the
+// value's radius and w its width, cap the knob's radius, ptr its pointer's width, tick a stepped position's.
+const SIZES = {
+  sm: { px: 34, ring: 13.5, w: 3, cap: 10, ptr: 2.5, tick: 2 },
+  md: { px: 48, ring: 20, w: 3, cap: 15.5, ptr: 3, tick: 2.5 },
+  lg: { px: 68, ring: 29, w: 4, cap: 23, ptr: 4, tick: 3 },
+};
+const SWEEP = 270, FROM = -135; // 7:30 to 4:30
+
 function getSkin(skinId) {
-  return SKINS[skinId] || SKINS.m32;
+  return SKINS[skinId] || (skinId === 'studio' ? STUDIO : SKINS.m32);
+}
+const skinCss = sk => `.hw-skin-${sk.id}{--k-cap:${sk.cap};--k-ptr:${sk.ptr || sk.ink};--k-rim:${sk.rim || '#000000'};--k-acc:${sk.arc};--k-trk:${sk.track};--k-tick:${sk.tick};--k-ink:${sk.ink};--k-lbl:${sk.label}}`;
+if (typeof document !== 'undefined' && document.head) {
+  const st = document.createElement('style');
+  st.id = 'hw-skins';
+  st.textContent = [STUDIO, ...Object.values(SKINS)].map(skinCss).join('\n');
+  document.head.appendChild(st);
 }
 
-function normFor(val, min, max) {
-  return clamp((Number(val) - Number(min)) / Math.max(0.0001, Number(max) - Number(min)), 0, 1);
+// ---- values: a place 0..1 along the travel, and what is written there
+
+/** how the travel is divided: 'lin'; 'log', equal ratios for equal turns (a frequency, a time); 'time', fine near zero */
+function curveOf(o) {
+  if (o.curve) return o.curve === 'log' && !(Number(o.min) > 0) ? 'time' : o.curve;
+  const lo = Number(o.min), hi = Number(o.max);
+  return /^(hz|khz|ms|s)$/i.test(String(o.unit || '').trim()) && lo > 0 && hi / lo >= 20 ? 'log' : 'lin';
 }
 
-// -135 deg (7:30) to +135 deg (4:30)
-function knobAngleFor(val, min, max) {
-  return -135 + normFor(val, min, max) * 270;
+function normFor(val, min, max, curve) {
+  const v = Number(val), lo = Number(min), hi = Number(max);
+  if (curve === 'log') return clamp(Math.log(Math.max(v, lo) / lo) / Math.log(hi / lo), 0, 1);
+  const u = clamp((v - lo) / Math.max(1e-9, hi - lo), 0, 1);
+  return curve === 'time' ? Math.pow(u, 0.36) : u;
+}
+
+function valueAt(norm, min, max, curve) {
+  const u = clamp(norm, 0, 1), lo = Number(min), hi = Number(max);
+  if (curve === 'log') return lo * Math.pow(hi / lo, u);
+  return lo + (curve === 'time' ? Math.pow(u, 1 / 0.36) : u) * (hi - lo);
+}
+
+function snap(raw, min, max, step) {
+  const st = step > 0 ? step : 1;
+  return clamp(Number((Math.round(raw / st) * st).toFixed(4)), min, max);
+}
+
+/** a value in its unit: 950 Hz, 1.20 kHz, 240 ms, 1.50 s, +3 dB, 62% */
+function formatValue(v, o = {}) {
+  const u = String(o.unit || ''), a = Math.abs(v), sign = o.bipolar && v > 0 ? '+' : '';
+  if (/^hz$/i.test(u)) return a >= 1000 ? (v / 1000).toFixed(a >= 10000 ? 1 : 2) + ' kHz' : (a < 10 ? v.toFixed(2) : Math.round(v)) + ' Hz';
+  if (/^ms$/i.test(u)) return a >= 1000 ? (v / 1000).toFixed(2) + ' s' : Math.round(v) + ' ms';
+  const step = Number(o.step) || 1, places = step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3;
+  return sign + v.toFixed(places) + (u && u !== '%' && u !== 'x' && u !== '°' ? ' ' : '') + u;
+}
+
+/** the number in a readout or a typed value, in the readout's base unit (Hz, ms), or null */
+function readNumber(text) {
+  const t = String(text).trim().replace(/−/g, '-').replace(',', '.');
+  if (/^c(entre|enter)?$/i.test(t)) return 0;
+  const m = /(-?\d*\.?\d+)\s*(k|ms|s\b)?/i.exec(t);
+  if (!m) return null;
+  const n = Number(m[1]) * (/^[ks]$/i.test(m[2] || '') ? 1000 : 1);
+  return /^l\s*\d/i.test(t) ? -n : n; // (L30: thirty to the left)
+}
+
+// ---- the drawing
+
+function knobAngleFor(val, min, max, curve) {
+  return FROM + normFor(val, min, max, curve) * SWEEP;
 }
 
 function polar(cx, cy, r, deg) {
@@ -173,177 +137,73 @@ function arcPathFor(cx, cy, r, startDeg, endDeg) {
   return `M${a0.x.toFixed(2)},${a0.y.toFixed(2)} A${r},${r} 0 ${large} ${sweep} ${a1.x.toFixed(2)},${a1.y.toFixed(2)}`;
 }
 
-// Build distinct scalloped/knurled/stepped rotor SVG geometry for each device skin
-function buildRotorSvg(skin, g) {
-  const { cx, cy, rSkirt, rCap, rInlay } = g;
-  const parts = [];
-  const style = skin.knobStyle;
+const spoke = (c, r0, r1, deg) => { const a = polar(c, c, r0, deg), b = polar(c, c, r1, deg); return `M${a.x.toFixed(2)},${a.y.toFixed(2)}L${b.x.toFixed(2)},${b.y.toFixed(2)}`; };
+const angle = u => FROM + u * SWEEP;
 
-  if (style === 'bakelite') {
-    // Classic 8-scallop fluted vintage cap + metallic inlay disc
-    const lobes = 8;
-    const pts = [];
-    for (let i = 0; i < lobes * 2; i++) {
-      const rr = (i % 2 === 0) ? rSkirt : (rSkirt - 2.3);
-      const p = polar(cx, cy, rr, (i * 360) / (lobes * 2));
-      pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
-    }
-    parts.push(`<polygon points="${pts.join(' ')}" fill="${skin.cap}" stroke="${skin.ring}" stroke-width="1.6"/>`);
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${rCap * 0.88}" fill="${skin.skirt}" stroke="${skin.ring}" stroke-width="1.1"/>`);
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${rInlay}" fill="${skin.inlay}" stroke="${skin.ring}" stroke-width="1.2"/>`);
-  } else if (style === 'knurled') {
-    // Heavy industrial knurled percussion dial (12 flat notches)
-    const teeth = 12;
-    const pts = [];
-    for (let i = 0; i < teeth * 2; i++) {
-      const rr = (i % 2 === 0) ? rSkirt : (rSkirt - 1.9);
-      const p = polar(cx, cy, rr, (i * 360) / (teeth * 2));
-      pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
-    }
-    parts.push(`<polygon points="${pts.join(' ')}" fill="${skin.skirt}" stroke="${skin.ring}" stroke-width="1.6"/>`);
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${rCap}" fill="${skin.cap}" stroke="${skin.ring}" stroke-width="1.4"/>`);
-    parts.push(`<rect x="${(cx - rInlay * 0.7).toFixed(1)}" y="${(cy - rInlay * 0.7).toFixed(1)}" width="${(rInlay * 1.4).toFixed(1)}" height="${(rInlay * 1.4).toFixed(1)}" fill="${skin.inlay}" stroke="${skin.ptr}" stroke-width="1"/>`);
-  } else if (style === 'vernier') {
-    // Prussian blueprint precision dial with crosshair index & stepped collar
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${rSkirt}" fill="${skin.skirt}" stroke="${skin.ring}" stroke-width="1.5"/>`);
-    for (let i = 0; i < 6; i++) {
-      const p0 = polar(cx, cy, rCap + 0.6, i * 60);
-      const p1 = polar(cx, cy, rSkirt - 0.8, i * 60);
-      parts.push(`<line x1="${p0.x.toFixed(1)}" y1="${p0.y.toFixed(1)}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="${skin.tick}" stroke-width="1.1"/>`);
-    }
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${rCap}" fill="${skin.cap}" stroke="${skin.ptr}" stroke-width="1.4"/>`);
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${(rInlay * 0.75).toFixed(1)}" fill="${skin.inlay}" stroke="${skin.tick}" stroke-width="1"/>`);
-  } else if (style === 'console') {
-    // Swiss cream console knob with crisp octagonal outer bezel
-    const pts = [];
-    for (let i = 0; i < 8; i++) {
-      const p = polar(cx, cy, rSkirt, i * 45 + 22.5);
-      pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
-    }
-    parts.push(`<polygon points="${pts.join(' ')}" fill="${skin.skirt}" stroke="${skin.ring}" stroke-width="1.5"/>`);
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${rCap}" fill="${skin.cap}" stroke="${skin.ring}" stroke-width="1.4"/>`);
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${(rInlay * 0.7).toFixed(1)}" fill="${skin.inlay}" stroke="${skin.ring}" stroke-width="1"/>`);
-  } else if (style === 'acid') {
-    // Brushed silver stepped acid knob with vivid cobalt collar
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${rSkirt}" fill="${skin.skirt}" stroke="${skin.ring}" stroke-width="1.5"/>`);
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${rCap}" fill="${skin.cap}" stroke="${skin.ring}" stroke-width="1.4"/>`);
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${(rInlay * 0.92).toFixed(1)}" fill="${skin.inlay}" stroke="${skin.ring}" stroke-width="1.1"/>`);
-  } else {
-    // Rhythm dome (BOOM BOX): dark graphite skirt + crisp colored cap insert
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${rSkirt}" fill="${skin.skirt}" stroke="${skin.ring}" stroke-width="1.5"/>`);
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${rCap}" fill="${skin.cap}" stroke="${skin.ring}" stroke-width="1.4"/>`);
-    parts.push(`<circle cx="${cx}" cy="${cy}" r="${(rInlay * 0.85).toFixed(1)}" fill="${skin.inlay}" stroke="${skin.ring}" stroke-width="1.1"/>`);
-  }
-
-  // Crisp pointer needle pointing straight UP (rotated by rotor angle)
-  const pyTop = cy - rSkirt + 1.0;
-  const pyBot = cy - rInlay * 0.35;
-  parts.push(`<line x1="${cx}" y1="${pyBot.toFixed(1)}" x2="${cx}" y2="${pyTop.toFixed(1)}" stroke="${skin.ptr}" stroke-width="${Math.max(2, g.stroke - 0.3).toFixed(1)}" stroke-linecap="square"/>`);
-  return parts.join('');
+/** a stepped knob's positions from u0 to u1, one mark each */
+function notches(g, count, u0, u1) {
+  const c = g.px / 2, lo = Math.min(u0, u1) - 1e-6, hi = Math.max(u0, u1) + 1e-6;
+  let d = '';
+  for (let i = 0; i < count; i++) { const u = i / (count - 1); if (u >= lo && u <= hi) d += spoke(c, g.ring - g.w / 2 - 0.5, g.ring + g.w / 2 + 1, angle(u)); }
+  return d;
 }
+const valuePath = (g, s, u) => (s.notches ? notches(g, s.notches, s.origin, u) : arcPathFor(g.px / 2, g.px / 2, g.ring, angle(s.origin), angle(u)));
 
-function buildTicksSvg(skin, g, min, max, step, stepped) {
-  const { cx, cy, rTick0, rTick1 } = g;
-  const totalSteps = Math.round((max - min) / Math.max(0.0001, step));
-  const count = (stepped && totalSteps >= 2 && totalSteps <= 16) ? (totalSteps + 1) : 11;
-  const ticks = [];
-  for (let i = 0; i < count; i++) {
-    const u = i / Math.max(1, count - 1);
-    const deg = -135 + u * 270;
-    const isEnd = (i === 0 || i === count - 1 || (count === 11 && i === 5));
-    const p0 = polar(cx, cy, isEnd ? (rTick0 - 1.2) : rTick0, deg);
-    const p1 = polar(cx, cy, rTick1, deg);
-    ticks.push(`<line x1="${p0.x.toFixed(1)}" y1="${p0.y.toFixed(1)}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="${skin.tick}" stroke-width="${isEnd ? '1.6' : '1.0'}"/>`);
-  }
-  return ticks.join('');
-}
-
-function renderKnobHtml(opts) {
-  const o = opts || {};
-  const skin = getSkin(o.skin);
-  const sz = SIZES[o.size] || SIZES.md;
-  const min = Number(o.min ?? 0);
-  const max = Number(o.max ?? 100);
-  const step = Number(o.step ?? 1);
+/** what a control needs to know of its value, from a call's options */
+function readSpec(o) {
+  const min = Number(o.min ?? 0), max = Number(o.max ?? 100), step = Number(o.step ?? 1);
+  const curve = curveOf(Object.assign({}, o, { min, max }));
+  const bipolar = o.bipolar != null ? !!o.bipolar : min < 0 && max > 0;
+  const places = Math.round((max - min) / Math.max(0.0001, step)) + 1;
+  const stepped = (o.stepped || (step === 1 && max - min >= 2 && max - min <= 15)) && places >= 2 && places <= 17;
   const val = clamp(Number(o.value ?? o.def ?? min), min, max);
-  const def = Number(o.def ?? val);
-  const label = o.label != null ? String(o.label) : '';
-  const valTxt = o.valueText != null ? String(o.valueText) : String(val);
-  const angle = knobAngleFor(val, min, max);
-  const isBipolar = min < 0 && max > 0;
-  const trackD = arcPathFor(sz.cx, sz.cy, sz.rArc, -135, 135);
-  const arcStart = isBipolar ? 0 : -135;
-  const arcD = arcPathFor(sz.cx, sz.cy, sz.rArc, arcStart, angle);
-  const dataAttrs = [];
-  if (o.attrs) {
-    for (const [k, v] of Object.entries(o.attrs)) dataAttrs.push(` ${k}="${esc(v)}"`);
-  }
-  const stepped = !!o.stepped || (step === 1 && (max - min) >= 2 && (max - min) <= 15);
-  const accent = o.accent ? esc(o.accent) : skin.arc;
-  const rotorSkin = o.accent ? Object.assign({}, skin, { ptr: o.accent, inlay: o.accent }) : skin;
-  const cls = `hw-knob hw-sz-${o.size || 'md'} hw-skin-${skin.id}${o.cls ? ' ' + o.cls : ''}`;
-
-  return `<div class="${cls}" role="slider" tabindex="0" aria-label="${esc(label)}" aria-valuemin="${min}" aria-valuemax="${max}" aria-valuenow="${val}" data-hw-knob="1" data-hw-skin="${skin.id}" data-hw-size="${o.size || 'md'}" data-hw-min="${min}" data-hw-max="${max}" data-hw-step="${step}" data-hw-def="${def}" data-hw-bipolar="${isBipolar ? '1' : '0'}" title="${esc(label)}: ${esc(valTxt)} — drag up/down or left/right (Shift: fine, dbl-click: reset)"${dataAttrs.join('')}>
-    ${label ? `<span class="hw-knob-lbl" style="color:${skin.label}">${esc(label)}</span>` : ''}
-    <svg class="hw-knob-svg" viewBox="0 0 ${sz.px} ${sz.px}" width="${sz.px}" height="${sz.px}" aria-hidden="true">
-      ${buildTicksSvg(skin, sz, min, max, step, stepped)}
-      <path class="hw-knob-track" d="${trackD}" fill="none" stroke="${skin.track}" stroke-width="${sz.stroke}" stroke-linecap="butt"/>
-      <path class="hw-knob-arc" d="${arcD}" fill="none" stroke="${accent}" stroke-width="${sz.stroke}" stroke-linecap="butt"/>
-      <g class="hw-knob-rotor" transform="rotate(${angle.toFixed(1)} ${sz.cx} ${sz.cy})">${buildRotorSvg(rotorSkin, sz)}</g>
-    </svg>
-    <span class="hw-knob-val" style="color:${skin.ink}">${esc(valTxt)}</span>
-  </div>`;
+  return { min, max, step, curve, bipolar, val, def: Number(o.def ?? val), notches: stepped ? places : 0,
+    origin: bipolar ? normFor(clamp(0, min, max), min, max, curve) : 0, unit: o.unit || '' };
 }
 
-function renderToggleHtml(opts) {
-  const o = opts || {};
-  const skin = getSkin(o.skin);
-  const style = o.style || skin.toggleStyle || 'bat';
-  const isOn = !!o.on;
-  const label = o.label != null ? String(o.label) : '';
-  const offLbl = o.offLabel != null ? String(o.offLabel) : 'OFF';
-  const onLbl = o.onLabel != null ? String(o.onLabel) : 'ON';
-  const stateTxt = o.valueText != null ? String(o.valueText) : (isOn ? onLbl : offLbl);
-  const dataAttrs = [];
-  if (o.attrs) {
-    for (const [k, v] of Object.entries(o.attrs)) dataAttrs.push(` ${k}="${esc(v)}"`);
-  }
-  let swSvg = '';
-  if (style === 'bat') {
-    // Classic metallic bat-handle toggle switch with hex nut bezel
-    const tipY = isOn ? 5 : 27;
-    swSvg = `<svg class="hw-tog-svg" viewBox="0 0 28 32" width="24" height="28" aria-hidden="true">
-      <polygon points="14,7 22,11.5 22,20.5 14,25 6,20.5 6,11.5" fill="${skin.nut}" stroke="#000000" stroke-width="1.6"/>
-      <rect x="10" y="12" width="8" height="8" fill="#14161A" stroke="#000000" stroke-width="1.2"/>
-      <line x1="14" y1="16" x2="14" y2="${tipY}" stroke="#E5E9F0" stroke-width="5.2" stroke-linecap="square"/>
-      <line x1="14" y1="16" x2="14" y2="${tipY}" stroke="#000000" stroke-width="1.2" stroke-linecap="square"/>
-      <rect x="10.5" y="${tipY - 2.5}" width="7" height="5" fill="${isOn ? skin.led : '#8D95A2'}" stroke="#000000" stroke-width="1.4"/>
-    </svg>`;
-  } else if (style === 'slide') {
-    // Recessed crisp horizontal slide switch
-    const thumbX = isOn ? 20 : 4;
-    swSvg = `<svg class="hw-tog-svg" viewBox="0 0 40 18" width="38" height="18" aria-hidden="true">
-      <rect x="1" y="1" width="38" height="16" fill="#111317" stroke="#000000" stroke-width="1.8"/>
-      <rect x="${thumbX}" y="3.5" width="16" height="11" fill="${isOn ? skin.arc : '#7D8594'}" stroke="#000000" stroke-width="1.4"/>
-      <line x1="${thumbX + 5}" y1="5.5" x2="${thumbX + 5}" y2="12.5" stroke="#000000" stroke-width="1.3"/>
-      <line x1="${thumbX + 8}" y1="5.5" x2="${thumbX + 8}" y2="12.5" stroke="#000000" stroke-width="1.3"/>
-      <line x1="${thumbX + 11}" y1="5.5" x2="${thumbX + 11}" y2="12.5" stroke="#000000" stroke-width="1.3"/>
-    </svg>`;
-  } else {
-    // Backlit studio push-rocker switch
-    const bandY = isOn ? 3 : 15;
-    swSvg = `<svg class="hw-tog-svg" viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
-      <rect x="2" y="2" width="24" height="24" fill="#14161A" stroke="#000000" stroke-width="1.8"/>
-      <rect x="5" y="${bandY}" width="18" height="10" fill="${isOn ? skin.arc : '#4A4F5A'}" stroke="#000000" stroke-width="1.3"/>
-      <rect x="11" y="${bandY + 3}" width="6" height="4" fill="${isOn ? skin.led : '#23262D'}" stroke="#000000" stroke-width="1"/>
-    </svg>`;
-  }
+const attrsOf = o => Object.entries(o.attrs || {}).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
 
-  return `<button type="button" class="hw-toggle hw-tog-${style} hw-skin-${skin.id}${isOn ? ' is-on' : ''}${o.cls ? ' ' + o.cls : ''}" aria-pressed="${isOn ? 'true' : 'false'}" title="${esc(label)}: ${esc(stateTxt)} (click to toggle)"${dataAttrs.join('')}>
-    ${label ? `<span class="hw-tog-lbl" style="color:${skin.label}">${esc(label)}</span>` : ''}
-    <span class="hw-tog-body">${swSvg}<span class="hw-led${isOn ? ' on' : ''}" style="${isOn ? 'background:' + skin.led : ''}"></span></span>
-    <span class="hw-tog-val" style="color:${skin.ink}">${esc(stateTxt)}</span>
-  </button>`;
+function openTag(kind, o, s, cls) {
+  const skin = getSkin(o.skin), size = SIZES[o.size] ? o.size : 'md', label = o.label != null ? String(o.label) : '';
+  const text = o.valueText != null ? String(o.valueText) : formatValue(s.val, s);
+  const style = (o.accent ? `--k-acc:${esc(o.accent)};` : '') + (o.style || '');
+  return { label, text, size, open: `<div class="hw-ctl ${cls} hw-sz-${size} hw-skin-${skin.id}${o.cls ? ' ' + o.cls : ''}" role="slider" tabindex="${o.disabled ? -1 : 0}" aria-label="${esc(o.name || label)}"${kind === 'slider' ? ` aria-orientation="${o.vertical === false ? 'horizontal' : 'vertical'}"` : ''} aria-valuemin="${s.min}" aria-valuemax="${s.max}" aria-valuenow="${s.val}" aria-valuetext="${esc(text)}"${o.disabled ? ' aria-disabled="true"' : ''} data-hw-${kind}="1" data-hw-skin="${skin.id}" data-hw-size="${size}" data-hw-min="${s.min}" data-hw-max="${s.max}" data-hw-step="${s.step}" data-hw-def="${s.def}" data-hw-bipolar="${s.bipolar ? '1' : '0'}" data-hw-curve="${s.curve}" data-hw-notches="${s.notches}" data-hw-unit="${esc(s.unit)}"${style ? ` style="${style}"` : ''} title="${esc(o.tip || o.name || label)}. Drag; Shift is fine. Double-click resets. Type a value."${attrsOf(o)}>` };
+}
+
+/** a knob. o: skin, size (sm, md, lg), label, name (its spoken name, when the label is short), min, max, step, value, def,
+ * unit, valueText, curve, bipolar, stepped, accent, disabled, mod ({lo, hi, now}, places 0..1), attrs */
+function renderKnobHtml(opts) {
+  const o = opts || {}, s = readSpec(o), t = openTag('knob', o, s, 'hw-knob'), g = SIZES[t.size], c = g.px / 2, u = normFor(s.val, s.min, s.max, s.curve);
+  const track = s.notches ? notches(g, s.notches, 0, 1) : arcPathFor(c, c, g.ring, FROM, -FROM);
+  const width = s.notches ? g.tick : g.w, m = o.mod, dot = m && polar(c, c, g.ring, angle(m.now ?? u));
+  return `${t.open}<span class="hw-lbl hw-knob-lbl">${esc(t.label)}</span><svg class="hw-knob-svg" viewBox="0 0 ${g.px} ${g.px}" width="${g.px}" height="${g.px}" aria-hidden="true"><path class="hw-knob-track" d="${track}" stroke-width="${width}"/><path class="hw-knob-arc" d="${valuePath(g, s, u)}" stroke-width="${width}"/>${s.bipolar ? `<path class="hw-knob-zero" d="${spoke(c, g.ring - g.w / 2, c, angle(s.origin))}"/>` : ''}${m ? `<path class="hw-knob-mod" d="${arcPathFor(c, c, c - 1.5, angle(m.lo), angle(m.hi))}"/><circle class="hw-knob-now" r="2.5" cx="${dot.x.toFixed(2)}" cy="${dot.y.toFixed(2)}"/>` : ''}<circle class="hw-knob-cap" cx="${c}" cy="${c}" r="${g.cap}"/><g class="hw-knob-rotor" transform="rotate(${angle(u).toFixed(1)} ${c} ${c})"><path class="hw-knob-ptr" d="M${c},${(c - g.cap * 0.2).toFixed(1)}V${(c - g.cap + 1).toFixed(1)}" stroke-width="${g.ptr}"/></g></svg><span class="hw-val hw-knob-val">${esc(t.text)}</span></div>`;
+}
+
+/** where a slider's fill lies, from its origin to the value */
+const fillStyle = (origin, u) => `--p:${u.toFixed(4)};--a:${Math.min(origin, u).toFixed(4)};--n:${Math.abs(u - origin).toFixed(4)}`;
+
+/** the scale: marks at every tenth (a stepped slider's own places), the ends and the middle or zero long */
+function scalePath(s, size, vertical) {
+  const n = s.notches ? s.notches - 1 : size === 'sm' ? 0 : 10, at = new Set(s.bipolar ? [0, 1, s.origin] : s.notches ? [0, 1] : [0, 1, 0.5]);
+  const line = (u, a, b) => { const p = (100 * (vertical ? 1 - u : u)).toFixed(2); return vertical ? `M${a} ${p}H${b}M${100 - b} ${p}H${100 - a}` : `M${p} ${a}V${b}M${p} ${100 - b}V${100 - a}`; };
+  let d = '';
+  for (let i = 0; i <= n && n; i++) if (![...at].some(q => Math.abs(q - i / n) < 0.02)) d += line(i / n, 14, 34);
+  for (const u of at) d += line(u, 0, 34);
+  return d;
+}
+
+/** a slider: the knob's options, vertical (false: across) and length (px; an across one fills its box) */
+function renderSliderHtml(opts) {
+  const o = opts || {}, s = readSpec(o), vertical = o.vertical !== false, len = o.length ? `--sl-len:${Number(o.length)}px;` : '';
+  const u = normFor(s.val, s.min, s.max, s.curve), t = openTag('slider', Object.assign({}, o, { style: len + fillStyle(s.origin, u) }), s, vertical ? 'hw-slider hw-sl-v' : 'hw-slider hw-sl-h'), m = o.mod;
+  return `${t.open}<span class="hw-lbl hw-sl-lbl">${esc(t.label)}</span><span class="hw-sl-body"><span class="hw-sl-rail"><svg class="hw-sl-marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${scalePath(s, t.size, vertical)}"/></svg><span class="hw-sl-slot"></span><span class="hw-sl-fill"></span>${m ? `<span class="hw-sl-mod" style="--a:${m.lo};--n:${m.hi - m.lo}"></span>` : ''}<span class="hw-sl-cap"></span></span></span><span class="hw-val hw-sl-val">${esc(t.text)}</span></div>`;
+}
+
+/** a switch of two states: a short slot with its cap at one end */
+function renderToggleHtml(opts) {
+  const o = opts || {}, skin = getSkin(o.skin), isOn = !!o.on, label = o.label != null ? String(o.label) : '';
+  const text = o.valueText != null ? String(o.valueText) : (isOn ? (o.onLabel ?? 'ON') : (o.offLabel ?? 'OFF'));
+  return `<button type="button" class="hw-toggle hw-tog-${o.style || skin.toggleStyle || 'bat'} hw-skin-${skin.id}${isOn ? ' is-on' : ''}${o.cls ? ' ' + o.cls : ''}" aria-pressed="${isOn}" title="${esc(label)}: ${esc(text)}"${attrsOf(o)}><span class="hw-lbl hw-tog-lbl">${esc(label)}</span><span class="hw-tog-body"><span class="hw-tog-cap"></span></span><span class="hw-val hw-tog-val">${esc(text)}</span></button>`;
 }
 
 function renderJackHtml(opts) {
@@ -359,93 +219,224 @@ function renderJackHtml(opts) {
   </svg>`;
 }
 
-function updateKnobElement(el, nextVal, displayTxt) {
-  if (!el) return;
-  const min = Number(el.dataset.hwMin ?? 0);
-  const max = Number(el.dataset.hwMax ?? 100);
-  const szKey = el.dataset.hwSize || 'md';
-  const sz = SIZES[szKey] || SIZES.md;
-  const isBipolar = el.dataset.hwBipolar === '1';
-  const v = clamp(Number(nextVal), min, max);
-  const ang = knobAngleFor(v, min, max);
-  el.setAttribute('aria-valuenow', String(v));
-  const rotor = el.querySelector('.hw-knob-rotor');
-  if (rotor) rotor.setAttribute('transform', `rotate(${ang.toFixed(1)} ${sz.cx} ${sz.cy})`);
-  const arc = el.querySelector('.hw-knob-arc');
-  if (arc) arc.setAttribute('d', arcPathFor(sz.cx, sz.cy, sz.rArc, isBipolar ? 0 : -135, ang));
-  const valEl = el.querySelector('.hw-knob-val');
-  if (valEl && displayTxt != null) valEl.textContent = String(displayTxt);
+// ---- the hands
+
+/** what a control's element says of its value now */
+function specOf(el) {
+  const d = el.dataset, min = Number(d.hwMin ?? 0), max = Number(d.hwMax ?? 100), curve = d.hwCurve || 'lin', bipolar = d.hwBipolar === '1';
+  return { min, max, step: Number(d.hwStep) || 1, def: Number(d.hwDef ?? min), curve, bipolar, notches: Number(d.hwNotches) || 0, unit: d.hwUnit || '',
+    origin: bipolar ? normFor(clamp(0, min, max), min, max, curve) : 0, val: Number(el.getAttribute('aria-valuenow') ?? min) };
 }
 
-// Binds smooth pointer-drag, dbl-click reset, wheel, and keyboard arrows on every [data-hw-knob]
-function bindKnobs(rootEl, onChange) {
-  if (!rootEl) return;
-  rootEl.querySelectorAll('[data-hw-knob]').forEach(el => {
-    if (el._hwBound) return;
-    el._hwBound = true;
+/** put a value on a knob or a slider. No event: whoever calls this has it already */
+function updateKnobElement(el, nextVal, displayTxt) {
+  if (!el) return;
+  const s = specOf(el), v = clamp(Number(nextVal), s.min, s.max), u = normFor(v, s.min, s.max, s.curve);
+  const text = displayTxt != null ? String(displayTxt) : formatValue(v, s);
+  el.setAttribute('aria-valuenow', String(v));
+  el.setAttribute('aria-valuetext', text);
+  if (el.dataset.hwSlider) {
+    el.style.setProperty('--p', u.toFixed(4));
+    el.style.setProperty('--a', Math.min(s.origin, u).toFixed(4));
+    el.style.setProperty('--n', Math.abs(u - s.origin).toFixed(4));
+  } else {
+    const g = SIZES[el.dataset.hwSize] || SIZES.md, c = g.px / 2;
+    el.querySelector('.hw-knob-rotor')?.setAttribute('transform', `rotate(${angle(u).toFixed(1)} ${c} ${c})`);
+    el.querySelector('.hw-knob-arc')?.setAttribute('d', valuePath(g, s, u));
+  }
+  const valEl = el.querySelector('.hw-val');
+  if (valEl && valEl.textContent !== text) valEl.textContent = text;
+}
 
-    const applyVal = raw => {
-      const min = Number(el.dataset.hwMin ?? 0);
-      const max = Number(el.dataset.hwMax ?? 100);
-      const step = Number(el.dataset.hwStep ?? 1);
-      const snapped = clamp(Number((Math.round(raw / step) * step).toFixed(4)), min, max);
-      const txt = onChange ? onChange(el, snapped) : String(snapped);
-      updateKnobElement(el, snapped, txt);
+/** where a route has moved a control: the reach lo to hi and the place now, 0..1; without them, no route */
+function updateMod(el, lo, hi, now) {
+  const old = el.querySelectorAll('.hw-knob-mod, .hw-knob-now, .hw-sl-mod');
+  if (lo == null) { old.forEach(x => x.remove()); return; }
+  if (!old.length && el.dataset.hwSlider) el.querySelector('.hw-sl-fill').insertAdjacentHTML('afterend', '<span class="hw-sl-mod"></span>');
+  else if (!old.length) el.querySelector('.hw-knob-cap').insertAdjacentHTML('beforebegin', '<path class="hw-knob-mod"/><circle class="hw-knob-now" r="2.5"/>');
+  const bar = el.querySelector('.hw-sl-mod');
+  if (bar) { bar.style.setProperty('--a', lo); bar.style.setProperty('--n', hi - lo); return; }
+  const g = SIZES[el.dataset.hwSize] || SIZES.md, c = g.px / 2, dot = polar(c, c, g.ring, angle(now));
+  el.querySelector('.hw-knob-mod')?.setAttribute('d', arcPathFor(c, c, c - 1.5, angle(lo), angle(hi)));
+  const p = el.querySelector('.hw-knob-now');
+  if (p) { p.setAttribute('cx', dot.x.toFixed(2)); p.setAttribute('cy', dot.y.toFixed(2)); }
+}
+
+const PAGE = 0.1; // Page Up and Page Down: a tenth of the travel
+const FINE = 0.1; // Shift: a tenth of the speed
+const REST = 350; // ms: turns of the wheel this close together are one change
+let pageWheel = -1e9; // when the page last scrolled under the wheel (a scroll that runs over a knob is still a scroll)
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('wheel', ev => { if (!ev.target?.closest?.('.hw-ctl')) pageWheel = performance.now(); }, { capture: true, passive: true });
+}
+
+/** the hands on one control. onChange(el, value, {done}) is called as it moves and once more, done, when the change is
+ * over (let go, the key up, the wheel at rest): make that one the undo step. It may return the readout's text. */
+function bindControl(el, onChange) {
+  if (el._hwBound) return;
+  el._hwBound = true;
+  let changed = false, rest = 0, mark = null; // (mark: the song's last undo step before this change)
+  const off = () => el.getAttribute('aria-disabled') === 'true';
+  const put = (v, done) => updateKnobElement(el, v, onChange ? onChange(el, v, { done }) : null);
+  const move = raw => {
+    const s = specOf(el), v = snap(raw, s.min, s.max, s.step);
+    if (v === s.val) return;
+    if (!changed) mark = root.S88Doc?.mark?.();
+    changed = true;
+    put(v, false);
+  };
+  const finish = () => { clearTimeout(rest); if (changed) { changed = false; put(specOf(el).val, true); root.S88Doc?.gather?.(mark); } };
+  // a move by part of the travel, never less than a step
+  const nudge = (dir, part, fine) => {
+    const s = specOf(el), u = normFor(s.val, s.min, s.max, s.curve);
+    let v = fine || s.notches ? s.val + dir * s.step : valueAt(u + dir * part, s.min, s.max, s.curve);
+    if (Math.abs(v - s.val) < s.step) v = s.val + dir * s.step;
+    move(v);
+  };
+
+  let tapAt = -1e9;
+  el.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0 || off() || ev.target.closest?.('.hw-entry') || el.classList.contains('is-dragging')) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    finish();
+    el.focus({ preventScroll: true, focusVisible: false });
+    const s = specOf(el), slider = !!el.dataset.hwSlider, across = el.classList.contains('hw-sl-h');
+    const rail = slider ? el.querySelector('.hw-sl-rail').getBoundingClientRect() : null;
+    // a slider moves with the finger, a knob its whole travel in 160 px (a few positions in less)
+    const travel = rail ? Math.max(1, across ? rail.width : rail.height) : s.notches ? clamp((s.notches - 1) * 14, 60, 160) : 160;
+    let u = normFor(s.val, s.min, s.max, s.curve), x = ev.clientX, y = ev.clientY, far = 0;
+    const onValue = !!ev.target.closest?.('.hw-val'), twice = ev.timeStamp - tapAt < 400;
+    const at = () => {
+      let v = valueAt(u, s.min, s.max, s.curve);
+      if (s.bipolar && Math.abs(u - s.origin) < 0.015) v = 0; // the detent: zero is easy to find again
+      move(v);
     };
-
-    el.addEventListener('pointerdown', ev => {
-      if (ev.button !== 0) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      const min = Number(el.dataset.hwMin ?? 0);
-      const max = Number(el.dataset.hwMax ?? 100);
-      const span = Math.max(0.0001, max - min);
-      const startVal = Number(el.getAttribute('aria-valuenow') ?? min);
-      const startY = ev.clientY, startX = ev.clientX;
-      el.classList.add('is-dragging');
-      try { el.setPointerCapture(ev.pointerId); } catch (_) {}
-
-      const onMove = mv => {
-        const sens = mv.shiftKey ? 0.25 : 1;
-        const delta = ((startY - mv.clientY) + (mv.clientX - startX) * 0.5) * sens;
-        applyVal(startVal + (delta / 110) * span);
-      };
-      const onUp = () => {
-        el.classList.remove('is-dragging');
-        el.removeEventListener('pointermove', onMove);
-        el.removeEventListener('pointerup', onUp);
-        el.removeEventListener('pointercancel', onUp);
-      };
-      el.addEventListener('pointermove', onMove);
-      el.addEventListener('pointerup', onUp);
-      el.addEventListener('pointercancel', onUp);
-    });
-
-    el.addEventListener('dblclick', ev => {
-      ev.stopPropagation();
-      applyVal(Number(el.dataset.hwDef ?? el.dataset.hwMin ?? 0));
-    });
-
-    el.addEventListener('wheel', ev => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      const cur = Number(el.getAttribute('aria-valuenow') ?? 0);
-      const step = Number(el.dataset.hwStep ?? 1);
-      const dir = ev.deltaY < 0 ? 1 : -1;
-      applyVal(cur + dir * step * (ev.shiftKey ? 0.25 : 1));
-    }, { passive: false });
-
-    el.addEventListener('keydown', ev => {
-      const cur = Number(el.getAttribute('aria-valuenow') ?? 0);
-      const min = Number(el.dataset.hwMin ?? 0);
-      const max = Number(el.dataset.hwMax ?? 100);
-      const step = Number(el.dataset.hwStep ?? 1);
-      if (ev.key === 'ArrowUp' || ev.key === 'ArrowRight') { ev.preventDefault(); applyVal(cur + step); }
-      else if (ev.key === 'ArrowDown' || ev.key === 'ArrowLeft') { ev.preventDefault(); applyVal(cur - step); }
-      else if (ev.key === 'Home') { ev.preventDefault(); applyVal(min); }
-      else if (ev.key === 'End') { ev.preventDefault(); applyVal(max); }
-    });
+    el.classList.add('is-dragging');
+    const lock = root.S88DragLock ? root.S88DragLock.acquire({ el, pointerId: ev.pointerId, pointerType: ev.pointerType, tag: 'panel' }) : null;
+    try { el.setPointerCapture(ev.pointerId); } catch (_) { /* a pointer made by a script */ }
+    if (rail && !twice && ev.target.closest?.('.hw-sl-body') && !ev.target.closest('.hw-sl-cap')) { // on the slot: the cap comes to the finger
+      u = clamp(across ? (x - rail.left) / travel : (rail.bottom - y) / travel, 0, 1);
+      at();
+    }
+    const onMove = mv => {
+      if (mv.pointerId !== ev.pointerId) return;
+      far = Math.max(far, Math.abs(ev.clientX - mv.clientX), Math.abs(ev.clientY - mv.clientY));
+      if (far < 3) return; // (a click may shake)
+      const dx = mv.clientX - x, dy = y - mv.clientY, by = slider ? (across ? dx : dy) : dy + dx * 0.5;
+      x = mv.clientX; y = mv.clientY;
+      if (!by) return;
+      u = clamp(u + by / travel * (mv.shiftKey ? FINE : 1), 0, 1);
+      at();
+    };
+    const onUp = up => {
+      if (up.pointerId !== ev.pointerId) return;
+      el.classList.remove('is-dragging');
+      if (typeof lock === 'function') lock();
+      for (const [type, fn] of ends) el.removeEventListener(type, fn);
+      if (far < 3 && up.type === 'pointerup') {
+        tapAt = twice ? -1e9 : up.timeStamp;
+        if (onValue) openEntry();
+        else if (twice) move(s.def);
+      }
+      finish();
+    };
+    const ends = [['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onUp], ['lostpointercapture', onUp]];
+    for (const [type, fn] of ends) el.addEventListener(type, fn);
   });
+
+  let turned = 0;
+  el.addEventListener('wheel', ev => {
+    if (off() || ev.ctrlKey || ev.metaKey) return;
+    const now = performance.now();
+    if (now - pageWheel < 250) { pageWheel = now; return; }
+    ev.preventDefault();
+    ev.stopPropagation();
+    turned -= (ev.deltaY || ev.deltaX) * (ev.deltaMode ? 40 : 1); // (Shift turns a wheel sideways)
+    if (Math.abs(turned) < 40) return; // a trackpad's many small turns add up to one
+    nudge(Math.sign(turned), 0.02, ev.shiftKey);
+    turned = 0;
+    clearTimeout(rest);
+    rest = setTimeout(finish, REST);
+  }, { passive: false });
+
+  el.addEventListener('keydown', ev => {
+    if (off() || ev.target !== el || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const s = specOf(el), k = ev.key;
+    if (k === 'ArrowUp' || k === 'ArrowRight') nudge(1, 0.01, ev.shiftKey);
+    else if (k === 'ArrowDown' || k === 'ArrowLeft') nudge(-1, 0.01, ev.shiftKey);
+    else if (k === 'PageUp') nudge(1, PAGE);
+    else if (k === 'PageDown') nudge(-1, PAGE);
+    else if (k === 'Home') move(s.min);
+    else if (k === 'End') move(s.max);
+    else if (k === 'Delete' || k === 'Backspace') move(s.def);
+    else if (k === 'Enter') openEntry();
+    else if (/^[-+.\d]$/.test(k)) openEntry(k);
+    else return;
+    ev.preventDefault();
+    ev.stopPropagation();
+  });
+  el.addEventListener('keyup', ev => { if (ev.target === el) finish(); });
+  el.addEventListener('blur', finish);
+
+  // a value typed over the readout, in the readout's own units
+  const openEntry = first => {
+    if (el.querySelector('.hw-entry')) return;
+    const s = specOf(el), valEl = el.querySelector('.hw-val'), text = valEl.textContent, shown = readNumber(text), input = document.createElement('input');
+    input.className = 'hw-entry';
+    input.type = 'text';
+    input.inputMode = s.min < 0 ? 'text' : 'decimal'; // (a phone's number pad has no minus)
+    input.setAttribute('aria-label', (el.getAttribute('aria-label') || '') + ' value');
+    input.value = first || text;
+    el.appendChild(input);
+    input.style.top = valEl.offsetTop - 3 + 'px';
+    input.focus({ preventScroll: true });
+    if (!first) input.select();
+    let over = false;
+    const close = keep => {
+      if (over) return;
+      over = true;
+      const n = keep && input.value !== text ? readNumber(input.value) : null, back = document.activeElement === input;
+      input.remove();
+      if (back) el.focus({ preventScroll: true, focusVisible: false });
+      if (n == null) return;
+      // the readout may show the value scaled (0.62 as 62%): the same power of ten back
+      const ratio = shown && s.val ? Math.log10(Math.abs(shown / s.val)) : /%/.test(text) && s.max <= 2 ? 2 : 0, ten = Math.round(ratio);
+      move(n / (!s.unit && Math.abs(ratio - ten) < 0.03 ? Math.pow(10, ten) : 1));
+      finish();
+    };
+    input.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') close(true); else if (ev.key === 'Escape') close(false); });
+    input.addEventListener('blur', () => close(true));
+    for (const type of ['pointerdown', 'click', 'dblclick', 'wheel', 'keyup']) input.addEventListener(type, ev => ev.stopPropagation());
+  };
+}
+
+/** the hands on every knob and slider under rootEl */
+function bindControls(rootEl, onChange) {
+  if (rootEl) rootEl.querySelectorAll('[data-hw-knob], [data-hw-slider]').forEach(el => bindControl(el, onChange));
+}
+
+/** A knob or slider an SPL panel made (p_knob, p_fader in ui-prim.spl): draws it into el and gives it hands.
+ * host.update(value, quiet): quiet while it moves, not when it is let go. host.format(value, fmt, unit): its readout. */
+function attachControl(el, first, host) {
+  let spec = first;
+  const draw = () => {
+    const box = document.createElement('div'), o = Object.assign({}, spec.opts, { label: spec.lbl, min: spec.lo, max: spec.hi, step: spec.step, value: spec.val, def: spec.def, unit: spec.unit, valueText: spec.txt });
+    box.innerHTML = spec.control === 'slider' ? renderSliderHtml(o) : renderKnobHtml(o);
+    const made = box.firstChild;
+    for (const a of [...made.attributes]) if (a.name !== 'class') el.setAttribute(a.name, a.value);
+    el.classList.add(...made.classList);
+    el.replaceChildren(...made.childNodes);
+  };
+  const shape = q => JSON.stringify([q.lo, q.hi, q.step, q.lbl, q.opts, q.unit, q.control]);
+  draw();
+  bindControl(el, (_, v, { done }) => { host.update(v, !done); return host.format && spec.fmt ? host.format(v, spec.fmt, spec.unit) : null; });
+  el.updateInfoSpec = next => {
+    const same = shape(next) === shape(spec);
+    spec = next;
+    if (el.classList.contains('is-dragging')) return;
+    if (same) { el.dataset.hwDef = String(next.def); updateKnobElement(el, next.val, next.txt); } else draw();
+  };
 }
 
 function renderSpinnerHtml(opts) {
@@ -480,7 +471,7 @@ function renderSpinnerHtml(opts) {
 
   return `<button type="button" class="${cls}" ${commonAttrs}>
     ${label ? `<span class="hw-spin-lbl" style="color:${skin.label}">${esc(label)}</span>` : ''}
-    <span class="hw-spin-screen" style="background:${skin.cap};border-color:${skin.arc};color:${skin.ink}"><span class="hw-spin-val">${esc(curTxt)}</span><span class="hw-spin-idx" style="color:${skin.ptr}">${idx + 1}/${n}</span></span>
+    <span class="hw-spin-screen" style="border-color:${skin.arc}"><span class="hw-spin-val">${esc(curTxt)}</span><span class="hw-spin-idx" style="color:${skin.arc}">${idx + 1}/${n}</span></span>
   </button>`;
 }
 
@@ -541,13 +532,21 @@ root.S88HwControls = {
   getSkin,
   knobAngleFor,
   arcPathFor,
+  normFor,
+  valueAt,
+  formatValue,
+  readNumber,
   renderKnobHtml,
+  renderSliderHtml,
   renderToggleHtml,
   renderSpinnerHtml,
   renderJackHtml,
   updateKnobElement,
+  updateMod,
   stepSpinnerElement,
-  bindKnobs,
+  attachControl,
+  bindControls,
+  bindKnobs: bindControls,
   bindSpinners,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

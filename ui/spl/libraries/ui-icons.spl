@@ -7,19 +7,6 @@ def _p_sw(v)
   return str(round(v * 100) / 100)
 end
 
-# Geometric flat multi-tone Bauhaus SVG icon helpers (24x24 viewBox)
-def _p_sp(d)
-  return _p_icon_svg_el("path", {d: d}, [])
-end
-
-def _p_sr(x, y, w, h)
-  return _p_icon_svg_el("rect", {x: str(x), y: str(y), width: str(w), height: str(h)}, [])
-end
-
-def _p_sf(d)
-  return _p_icon_svg_el("path", {d: d, fill: "currentColor", stroke: "none"}, [])
-end
-
 def _p_fc(d, col, sw)
   let w = sw != none ? str(sw) : "1.9"
   return _p_icon_svg_el("path", {d: d, fill: col, stroke: "#111111", "stroke-width": w, "stroke-linejoin": "miter"}, [])

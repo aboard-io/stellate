@@ -115,7 +115,7 @@ full)
       mkdir -p "$OUT/$f" build-fuzz/corpus/$f
       ASAN_OPTIONS=detect_leaks=0:abort_on_error=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
         build-fuzz/fuzz_$f build-fuzz/corpus/$f -dict=build-fuzz/corpus/song.dict -seed="$SEED" \
-        -max_total_time=${FUZZ_SECONDS:-300} -max_len=200000 -artifact_prefix="$OUT/$f/" > "$OUT/$f.log" 2>&1 \
+        -max_total_time=${FUZZ_SECONDS:-300} -max_len=200000 -rss_limit_mb=4096 -artifact_prefix="$OUT/$f/" > "$OUT/$f.log" 2>&1 \
         && echo "fuzz_$f: clean" || fail "fuzz_$f (its input is in $OUT/$f/, the log $OUT/$f.log)"
     done
   else

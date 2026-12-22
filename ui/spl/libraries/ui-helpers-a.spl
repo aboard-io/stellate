@@ -119,19 +119,6 @@ def _raw_zoom_bar(song_d, zr)
 end
 
 
-def _raw_fx_lbl(tr)
-  let n = 0
-  if type(tr.inserts) == "list"
-    for ins in tr.inserts
-      if ins != none and ins.type != none and ins.type != "OFF" and ins.type != ""
-        n = n + 1
-      end
-    end
-  end
-  return n == 0 ? "FX" : ("FX " + str(n))
-end
-
-
 def _raw_scene_of(song_d, k)
   if k < 0 or k >= len(song_d.sections)
     return none
@@ -198,6 +185,14 @@ def _raw_row_view(st, ti)
       return "sound"
     end
     return v
+  end
+  # no view of its own: the page's
+  let page = st.tab
+  if page == "mix"
+    return "sound"
+  end
+  if page == "lanes" or page == "ops" or page == "sound"
+    return page
   end
   return "arrange"
 end

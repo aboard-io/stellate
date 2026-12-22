@@ -141,28 +141,26 @@ def _render_row_sound(tr, ti, col, ctx)
     src_bay,
     p_el("div", "raw-flt-bay", [
       p_menu("filter", flt_lbl, "filter_pick", {track: ti, pad: 0}, flt_i > 0, flt_i > 0 ? "cyan" : "", "Choose filter model"),
-      p_el("div", "raw-inline-sliders", [
-        p_slider("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: 0, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: col, def: 100, mod: {track: ti, pad: 0, dst: "CUTOFF"}}),
-        p_slider("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: 0, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: col, def: 20, mod: {track: ti, pad: 0, dst: "RESONANCE"}}),
-        p_slider("DRV", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["drive"], label: "DRIVE", num: true, quiet: true}, {col: "#E52521", def: 0, mod: {track: ti, pad: 0, dst: "DRIVE"}}),
-        p_slider("GRT", 0, 100, 1, grt_v, str(grt_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["grit"], label: "GRIT", num: true, quiet: true}, {col: "#F07C00", def: 0, mod: {track: ti, pad: 0, dst: "GRIT"}})
+      p_el("div", "raw-flt-knobs", [
+        p_knob("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: 0, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: col, name: "CUTOFF", def: 100, route: {track: ti, pad: 0, dst: "CUTOFF"}}),
+        p_knob("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: 0, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: col, name: "RESONANCE", def: 20, route: {track: ti, pad: 0, dst: "RESONANCE"}}),
+        p_knob("DRIVE", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["drive"], label: "DRIVE", num: true, quiet: true}, {col: "#E52521", unit: "%", def: 0, route: {track: ti, pad: 0, dst: "DRIVE"}}),
+        p_knob("GRIT", 0, 100, 1, grt_v, str(grt_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["grit"], label: "GRIT", num: true, quiet: true}, {col: "#F07C00", unit: "%", def: 0, route: {track: ti, pad: 0, dst: "GRIT"}})
       ])
     ]),
     env_block,
     fenv_block
   ]
   if op0.type == "SAMPLE"
-    let s_st = round(op0.sampleStart ?? 0)
-    let s_en = round(op0.sampleEnd ?? 100)
-    let s_lp = (op0.sampleLoop == true or op0.sampleLoop == 1)
+    let s_st = round(op0.start ?? 0)
+    let s_rev = op0.rev == true
     push(kids, p_el("div", "raw-sampler-bay", [
       p_el("div", "raw-bus-top", [
         p_txt("span", "raw-grp-lbl", "SAMPLE: " + str(op0.sample ?? "WAV")),
-        p_btn("", s_lp ? "LOOP ON" : "1-SHOT", s_lp, "cyan", "Toggle sample loop", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "sampleLoop"], value: s_lp ? 0 : 1, num: true})
+        p_btn("", "REVERSE", s_rev, "cyan", "Play the sample backwards", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "rev"], value: s_rev ? 0 : 1, num: true})
       ]),
       p_el("div", "raw-pair", [
-        p_slider("START", 0, 99, 1, s_st, str(s_st) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "sampleStart"], label: "START", num: true, quiet: true}, {col: "#0099CC", def: 0}),
-        p_slider("END", 1, 100, 1, s_en, str(s_en) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "sampleEnd"], label: "END", num: true, quiet: true}, {col: "#0099CC", def: 100})
+        p_slider("START", 0, 99, 1, s_st, str(s_st) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "start"], label: "START", num: true, quiet: true}, {col: "#0099CC", def: 0})
       ]),
       p_btn("fx", "BROWSE 90S / ARCHIVE", false, "amber", "Open Samples Hub", {do: "open_hub", tab: "samples"})
     ]))

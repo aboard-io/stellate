@@ -13,9 +13,10 @@ namespace {
 // ---- PHYS: physical models past the pluck. A waveguide pipe (a reed, a jet), a bowed string, a modal bank (a bell,
 // a bar, a mallet's tuned bar, a disc, a tube), a string scanned as a wave
 const Model PHYS_MODELS[] = { REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED, VIOLIN, VIOLA, CELLO, ARCO_BASS,
-    ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE, MATERIAL_VOICE };
+    ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE, MATERIAL_VOICE,
+    TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE };
 constexpr unsigned WIND = 0x3, BOW = 0x1e04, MODAL = 0xF8, SCAN = 0x100;
-constexpr unsigned FREE_REEDS = 0xe000, SKIN = 0x3f0000, LOOSE = 0xc00000;
+constexpr unsigned FREE_REEDS = 0xe000, SKIN = 0xfe3f0000, LOOSE = 0xc00000;
 const Field PHYS_FIELDS[] = {
     { "pos", "PRESSURE", "Air pressure on the tongues", FREE_REEDS },
     { "posY", "GAP", "Tongue clearance and bend", FREE_REEDS },
@@ -193,14 +194,16 @@ const Field BUILT_FIELDS[] = { S88_BUILT_FIELDS };
 
 // ---- GUITAR (docs/GUITAR.md, Guitar.h): plucked strings by physical model, each instrument fitted to recordings of a
 // real one. The model is the instrument. Bits: 0 NYLON, 1 STEEL, 2 ELECTRIC, 3 BASS (fingered), 4 PICKED BASS (another
-// electric bass, picked), 5 UPRIGHT (a double bass, plucked)
-const Model GUITAR_MODELS[] = { GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT };
+// electric bass, picked), 5 UPRIGHT (a double bass, plucked), 6 HARP, 7 UKULELE, 8 BANJO, 9 SITAR, 10 MANDOLIN, 11 OUD,
+// 12 KOTO, 13 DULCIMER (hammered). HARP, KOTO and DULCIMER have a string a key, and no neck
+const Model GUITAR_MODELS[] = { GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT,
+    GUITAR_HARP, GUITAR_UKULELE, GUITAR_BANJO, GUITAR_SITAR, GUITAR_MANDOLIN, GUITAR_OUD, GUITAR_KOTO, GUITAR_DULCIMER };
 const Field GUITAR_FIELDS[] = {
     { "pos", "PICK", "What plucks: flesh, a nail, then a hard pick", 0 },
     { "posY", "PLUCK", "Where it is plucked: near the bridge, or over the neck", 0 },
-    { "posZ", "NECK", "Where the hand plays: first position, or up the neck", 0 },
+    { "posZ", "NECK", "Where the hand plays: first position, or up the neck", 0xFBF },
     { "damp", "DECAY", "How long the strings ring. Low is muted", 0 },
-    { "snap", "BODY", "How much the body rings, knocks and takes from the strings", 0x23 },
+    { "snap", "BODY", "How much the body rings, knocks and takes from the strings", 0x3FE3 },
     { "snap", "PICKUP", "Where the pickup sits: by the bridge, thin, to the neck, full", 0x1C },
     { "cons", "SYMPATHY", "The other open strings ringing along", 0 },
 };

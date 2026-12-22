@@ -1,0 +1,102 @@
+# Greensleeves
+# Traditional (unknown), 1580
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=109
+# Licence: Public Domain (Mutopia Project). Encoded by Aaron Fontaine, Mutopia-2013/03/23-109.
+#
+# GREENSLEEVES: 120 BPM, A MINOR, 1 tracks, 25 bars
+# The old English tune on one lute, melody and bass together.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "GREENSLEEVES", bpm: 120, key: 9, id: "score-greensleeves", meter: {"num": 3, den: 4},
+  fx: [
+    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
+    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
+  ],
+  prog: {text: "i VI III VII", bars: 2},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {id: "p1", name: "HOME", chords: [{deg: "I", q: "MIN", inv: 0, beats: 16}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 0-7", color: "ORANGE", pats: [0]},
+  {id: "s2", name: "BARS 8-15", color: "SKY", pats: [1]},
+  {id: "s3", name: "BARS 16-23", color: "YELLOW", pats: [2]},
+  {id: "s4", name: "BARS 24-32", color: "GREEN", pats: [3]},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 6}, # BARS 0-7
+  {scene: "s2", bars: 6}, # BARS 8-15
+  {scene: "s3", bars: 6}, # BARS 16-23
+  {scene: "s4", bars: 7}, # BARS 24-32
+]
+
+# ---- 1 LUTE
+let lute = {name: "LUTE", mode: "POLY", color: "ORANGE", level: 74, sends: [0, 0, 26], follow: "OFF"}
+lute.patterns = [
+  {name: "0-7", "len": 96, notes: [
+    [8, "A3", 4, 82], [12, "A2", 8, 82], [12, "C4", 8, 88],
+    [20, "B2", 4, 77], [20, "D4", 4, 84], [24, "C3", 12, 83], [24, "E4", 6, 90], [30, "F4", 2, 82],
+    [32, "E4", 4, 85], [36, "G2", 12, 81], [36, "D4", 8, 89], [44, "B3", 4, 83],
+    [48, "B2", 12, 82], [48, "G3", 6, 86], [54, "A3", 2, 78], [56, "B3", 4, 83], [60, "A2", 12, 82],
+    [60, "C4", 8, 88],
+    [68, "A3", 4, 82], [72, "F3", 12, 85], [72, "A3", 6, 87], [78, "G#3", 2, 78],
+    [80, "A3", 4, 82], [84, "E3", 12, 85], [84, "B3", 8, 88], [92, "G#3", 4, 82],
+  ]},
+  {name: "8-15", "len": 96, notes: [
+    [0, "E2", 12, 79], [0, "E3", 8, 85], [8, "A3", 4, 82], [12, "A2", 8, 82], [12, "C4", 8, 88],
+    [20, "B2", 4, 77], [20, "D4", 4, 84], [24, "C3", 12, 83], [24, "E4", 6, 90], [30, "F4", 2, 82],
+    [32, "E4", 4, 85], [36, "G2", 12, 81], [36, "D4", 8, 89], [44, "B3", 4, 83],
+    [48, "B2", 12, 82], [48, "G3", 6, 86], [54, "A3", 2, 78], [56, "B3", 4, 83], [60, "A2", 12, 82],
+    [60, "C4", 6, 88],
+    [66, "B3", 2, 79], [68, "A3", 4, 82], [72, "E2", 12, 79], [72, "G#3", 6, 87], [78, "F#3", 2, 77],
+    [80, "G#3", 4, 82], [84, "A2", 12, 82], [84, "A3", 12, 87],
+  ]},
+  {name: "16-23", "len": 96, notes: [
+    [0, "A2", 12, 82], [0, "A3", 12, 87], [12, "C3", 12, 83], [12, "E3", 12, 85], [12, "G4", 12, 91],
+    [24, "C3", 12, 83], [24, "E3", 12, 85], [24, "G4", 6, 91], [30, "F4", 2, 82],
+    [32, "E4", 4, 85], [36, "G2", 12, 81], [36, "D4", 8, 89], [44, "B3", 4, 83],
+    [48, "B2", 12, 82], [48, "G3", 6, 86], [54, "A3", 2, 78], [56, "B3", 4, 83], [60, "A2", 12, 82],
+    [60, "C4", 8, 88],
+    [68, "A3", 4, 82], [72, "F3", 12, 85], [72, "A3", 6, 87], [78, "G#3", 2, 78],
+    [80, "A3", 4, 82], [84, "E3", 12, 85], [84, "B3", 8, 88], [92, "G#3", 4, 82],
+  ]},
+  {name: "24-32", "len": 112, notes: [
+    [0, "E2", 12, 79], [0, "E3", 12, 85], [12, "C3", 12, 83], [12, "E3", 12, 85], [12, "G4", 12, 91],
+    [24, "C3", 12, 83], [24, "E3", 12, 85], [24, "G4", 6, 91], [30, "F4", 2, 82],
+    [32, "E4", 4, 85], [36, "G2", 12, 81], [36, "D4", 8, 89], [44, "B3", 4, 83],
+    [48, "B2", 12, 82], [48, "G3", 6, 86], [54, "A3", 2, 78], [56, "B3", 4, 83], [60, "A2", 12, 82],
+    [60, "C4", 6, 88],
+    [66, "B3", 2, 79], [68, "A3", 4, 82], [72, "E2", 12, 79], [72, "G#3", 6, 87], [78, "F#3", 2, 77],
+    [80, "G#3", 4, 82], [84, "A2", 12, 82], [84, "A3", 12, 87],
+    [96, "A2", 12, 82], [96, "A3", 12, 87],
+  ]},
+]
+
+# ---- the sounds
+# LUTE
+lute.patch = {
+  name: "LUTE", cut: 73, fenv: 10, menv: {a: 0, d: 600}, gain: 5.96,
+  ops: [
+    {
+      "type": "PLUCK", wave: 1, pos: 55, vel: 55, env: {a: 0, d: 3000, s: 0}, table: "", morph: {stages: []},
+      damp: 68, snap: 0,
+    },
+    {
+      "type": "SAMPLE", level: 40, sample: "NYLON GUITAR", vel: 55, env: {a: 0, d: 3000, s: 0}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 16}, {src: 7, dst: "CUTOFF", amt: -20}],
+}
+
+data.tracks = [lute]
+song.put value=data

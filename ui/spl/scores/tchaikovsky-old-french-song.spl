@@ -1,0 +1,181 @@
+# Album for the Young: Old French Song
+# Pyotr Ilyich Tchaikovsky (1840-1893), 1878
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2080
+# Licence: Public Domain (Mutopia Project). Encoded by David McNamara, Mutopia-2015/11/27-2080.
+#
+# OLD FRENCH SONG: 72 BPM, G MINOR, 2 tracks, 17 bars
+# A sad song over a held bass note. The middle lightens for a few bars.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "OLD FRENCH SONG", bpm: 72, key: 7, id: "score-tchaikovsky-old-french-song", meter: {"num": 2, den: 4},
+  fx: [
+    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
+    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
+  ],
+  prog: {text: "i VI III VII", bars: 2},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {id: "p1", name: "HOME", chords: [{deg: "I", q: "MIN", inv: 0, beats: 16}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0]},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1, 1]},
+  {id: "s3", name: "BARS 17-24", color: "YELLOW", pats: [2, 2]},
+  {id: "s4", name: "BARS 25-33", color: "GREEN", pats: [3, 3]},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 4}, # BARS 1-8
+  {scene: "s2", bars: 4}, # BARS 9-16
+  {scene: "s3", bars: 4}, # BARS 17-24
+  {scene: "s4", bars: 5}, # BARS 25-33
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {
+  name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, pan: 10, sends: [0, 0, 26], follow: "OFF",
+}
+right_hand.patterns = [
+  {name: "1-8", "len": 64, notes: [
+    [0, "D4", 2, 82], [2, "G4", 2, 75], [4, "A4", 2, 80], [6, "A#4", 2, 77], [8, "C5", 2, 86],
+    [10, "D5", 6, 78],
+    [16, "D5", 2, 87], [18, "C5", 2, 77], [20, "D5", 2, 82], [22, "D#5", 2, 79], [24, "C5", 2, 86],
+    [26, "D5", 6, 78],
+    [32, "D5", 2, 87], [34, "C5", 2, 77], [36, "D5", 2, 82], [38, "D#5", 2, 79], [40, "C5", 2, 86],
+    [42, "D5", 2, 78], [44, "D#5", 1, 83], [45, "D5", 1, 78], [46, "C5", 2, 77],
+    [48, "A#4", 2, 86], [50, "A4", 7, 76], [57, "G4", 1, 75], [58, "G4", 6, 75],
+  ]},
+  {name: "9-16", "len": 64, notes: [
+    [0, "D4", 2, 82], [2, "G4", 2, 75], [4, "A4", 2, 80], [6, "A#4", 2, 77], [8, "C5", 2, 86],
+    [10, "D5", 6, 78],
+    [16, "D5", 2, 87], [18, "C5", 2, 77], [20, "D5", 2, 82], [22, "D#5", 2, 79], [24, "C5", 2, 86],
+    [26, "D5", 6, 78],
+    [32, "D5", 2, 87], [34, "C5", 2, 77], [36, "D5", 2, 82], [38, "D#5", 2, 79], [40, "C5", 2, 86],
+    [42, "D5", 2, 78], [44, "D#5", 1, 83], [45, "D5", 1, 78], [46, "C5", 2, 77],
+    [48, "A#4", 2, 86], [50, "A4", 7, 76], [57, "G4", 1, 75], [58, "G4", 8, 75],
+  ]},
+  {name: "17-24", "len": 64, notes: [
+    [2, "G4", 4, 75], [6, "G4", 2, 75], [8, "A4", 2, 85], [10, "A#4", 6, 77],
+    [16, "A#4", 2, 86], [18, "C5", 4, 77], [22, "C5", 4, 77], [26, "A4", 6, 76],
+    [32, "A4", 2, 85], [34, "D5", 6, 78], [40, "D5", 2, 87], [42, "D#5", 2, 79], [44, "F5", 1, 84],
+    [45, "D#5", 1, 79], [46, "D5", 2, 78],
+    [48, "C5", 2, 86], [50, "A#4", 4, 77], [54, "A4", 2, 76], [56, "G4", 2, 84], [58, "F#4", 6, 75],
+    [58, "A4", 6, 76],
+  ]},
+  {name: "25-33", "len": 80, notes: [
+    [0, "D4", 2, 82], [2, "G4", 2, 75], [4, "A4", 2, 80], [6, "A#4", 2, 77], [8, "C5", 2, 86],
+    [10, "D5", 6, 78],
+    [16, "D5", 2, 87], [18, "C5", 2, 77], [20, "D5", 2, 82], [22, "D#5", 2, 79], [24, "C5", 2, 86],
+    [26, "D5", 6, 78],
+    [32, "D5", 2, 87], [34, "C5", 2, 77], [36, "D5", 2, 82], [38, "D#5", 2, 79], [40, "C5", 2, 86],
+    [42, "D5", 2, 78], [44, "D#5", 1, 83], [45, "D5", 1, 78], [46, "C5", 2, 77],
+    [48, "A#4", 2, 86], [50, "D#4", 4, 73], [50, "A4", 7, 76], [54, "D4", 4, 73], [57, "G4", 1, 75],
+    [58, "A#3", 8, 71], [58, "G4", 8, 75],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {
+  name: "LEFT HAND", mode: "POLY", color: "SKY", level: 74, pan: -10, sends: [0, 0, 26], follow: "OFF",
+}
+left_hand.patterns = [
+  {name: "1-8", "len": 64, notes: [
+    [2, "G3", 12, 67], [2, "A#3", 2, 68], [4, "C4", 2, 73], [6, "D4", 2, 70], [8, "C4", 2, 78],
+    [10, "A#3", 8, 68], [14, "G3", 16, 67],
+    [18, "D#4", 4, 70], [22, "C4", 4, 69], [26, "A#3", 4, 68], [30, "G3", 16, 67],
+    [34, "D#4", 4, 70], [38, "C4", 4, 69], [42, "A#3", 4, 68], [46, "G3", 4, 67],
+    [50, "F#3", 4, 66], [50, "C4", 8, 69], [54, "D3", 4, 65], [58, "G3", 4, 67], [58, "A#3", 4, 68],
+    [62, "G2", 4, 61],
+  ]},
+  {name: "9-16", "len": 64, notes: [
+    [2, "G3", 12, 67], [2, "A#3", 2, 68], [4, "C4", 2, 73], [6, "D4", 2, 70], [8, "C4", 2, 78],
+    [10, "A#3", 8, 68], [14, "G3", 16, 67],
+    [18, "D#4", 4, 70], [22, "C4", 4, 69], [26, "A#3", 4, 68], [30, "G3", 16, 67],
+    [34, "D#4", 4, 70], [38, "C4", 4, 69], [42, "A#3", 4, 68], [46, "G3", 4, 67],
+    [50, "F#3", 4, 66], [50, "C4", 8, 69], [54, "D3", 4, 65], [58, "G3", 8, 67], [58, "A#3", 8, 68],
+  ]},
+  {name: "17-24", "len": 64, notes: [
+    [2, "C3", 2, 64], [4, "G3", 2, 71], [6, "C4", 2, 69], [8, "D#4", 2, 79], [10, "G2", 2, 61],
+    [12, "G3", 2, 71], [14, "C4", 2, 69],
+    [16, "D#4", 2, 79], [18, "C3", 2, 64], [20, "G3", 2, 71], [22, "C4", 2, 69], [24, "D#4", 2, 79],
+    [26, "D3", 2, 65], [28, "A3", 2, 72], [30, "C4", 2, 69],
+    [32, "F#4", 2, 81], [34, "G3", 2, 67], [34, "A#3", 2, 68], [36, "D4", 2, 74], [38, "G4", 2, 72],
+    [42, "C4", 8, 69], [42, "D#4", 8, 70], [42, "G4", 8, 72],
+    [50, "D4", 4, 70], [50, "G4", 4, 72], [58, "D4", 4, 70], [62, "D3", 4, 65],
+  ]},
+  {name: "25-33", "len": 80, notes: [
+    [2, "G3", 12, 67], [2, "A#3", 2, 68], [4, "C4", 2, 73], [6, "D4", 2, 70], [8, "C4", 2, 78],
+    [10, "A#3", 8, 68], [14, "G3", 16, 67],
+    [18, "D#4", 4, 70], [22, "C4", 4, 69], [26, "A#3", 4, 68], [30, "G3", 16, 67],
+    [34, "D#4", 4, 70], [38, "C4", 4, 69], [42, "A#3", 4, 68], [46, "G3", 4, 67],
+    [50, "C3", 4, 64], [50, "G3", 4, 67], [54, "D3", 4, 65], [54, "F#3", 4, 66], [58, "G2", 8, 61],
+    [58, "D3", 8, 65],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "CONCERT GRAND", cut: 64, res: 3, keytrack: 60, fenv: 12, menv: {a: 0, d: 950}, panMode: 3, width: 45,
+  gain: -4.28, slop: 0, board: 32, sympathy: 38, hammerNoise: 56,
+  ops: [
+    {
+      "type": "SAMPLE", level: 96, sample: "GRAND PIANO", vel: 100, env: {a: 3, d: 14000, s: 0, r: 445},
+      table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", sample: "WARM GRAND", vel: 60, env: {a: 0, d: 7400, s: 0, r: 425}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", fine: -2, level: 61, pan: -18, sample: "GRAND PIANO", vel: 100,
+      env: {a: 9, d: 4800, s: 0, r: 390}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", fine: 2, level: 75, pan: 18, sample: "WARM GRAND", vel: 60,
+      env: {a: 12, d: 5300, s: 0, r: 430}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+  ],
+  mod: [
+    {src: 5, dst: "CUTOFF", amt: 70}, {src: 6, dst: "OP A ENV D", amt: -20},
+    {src: 6, dst: "OP B ENV D", amt: -20},
+  ],
+}
+
+# LEFT HAND
+left_hand.patch = {
+  name: "CONCERT GRAND", cut: 64, res: 3, keytrack: 60, fenv: 12, menv: {a: 0, d: 950}, panMode: 3, width: 45,
+  gain: -4.28, slop: 0, board: 32, sympathy: 38, hammerNoise: 56,
+  ops: [
+    {
+      "type": "SAMPLE", level: 96, sample: "GRAND PIANO", vel: 100, env: {a: 3, d: 14000, s: 0, r: 445},
+      table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", sample: "WARM GRAND", vel: 60, env: {a: 0, d: 7400, s: 0, r: 425}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", fine: -2, level: 61, pan: -18, sample: "GRAND PIANO", vel: 100,
+      env: {a: 9, d: 4800, s: 0, r: 390}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", fine: 2, level: 75, pan: 18, sample: "WARM GRAND", vel: 60,
+      env: {a: 12, d: 5300, s: 0, r: 430}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+  ],
+  mod: [
+    {src: 5, dst: "CUTOFF", amt: 70}, {src: 6, dst: "OP A ENV D", amt: -20},
+    {src: 6, dst: "OP B ENV D", amt: -20},
+  ],
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

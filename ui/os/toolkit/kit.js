@@ -658,6 +658,16 @@ K.tabs = (id, x, y, w, h, items, o = {}) => {
   return tx;
 };
 
+// a drag on a knob (G.knob): where it is now, 0 to 1, from T where the drag began, 160 px the whole way round; with Shift a
+// tenth as fast, from where Shift went down. Null: not moved yet
+K.turned = (t, my) => {
+  const g = /** @type {any} */ (K.drag); if (!g) return null;
+  if (!g.turn) g.turn = { t, y: g.y0, sh: K.mouse.shift };
+  if (!g.moved) return null;
+  const q = g.turn; if (K.mouse.shift !== q.sh) Object.assign(q, { t, y: my, sh: K.mouse.shift });
+  return clamp(q.t + (q.y - my) / 160 * (q.sh ? 0.1 : 1), 0, 1);
+};
+
 // ======================================================================= number field (a spinner)
 // Its value in a well, two small arrows at the right. A drag up raises it and a drag down lowers it, a pixel the same
 // amount either way: from where the drag began (past a dead zone of K.FIELD_DEAD px, so a click does not move it), the
@@ -1470,7 +1480,7 @@ K.SCROLL_EXEMPT = K.SCROLL_EXEMPT || {};
 const sbAcc = {}; // a trackpad's pixels left over, by bar
 K.scrollbar = (id, x, y, w, h, o) => {
   const up = o.axis ? o.axis === 'y' : h >= w, t = up ? w : h, L = up ? h : w, area = o.area || { x, y, w, h };
-  const total = Math.max(0, o.total), view = Math.max(0, Math.min(o.view, total)), max = Math.max(0, total - view), ints = o.ints !== false;
+  const total = Math.max(0, o.total), view = Math.max(0, Math.min(o.view, total)), ints = o.ints !== false, max = Math.max(0, ints ? Math.ceil(total - view) : total - view); // (whole steps, part of one shown: the last step brings the end in)
   const step = o.step || 1, page = o.page || Math.max(step, view), notch = o.notch || step;
   /** @param {number} v */
   const norm = v => { v = clamp(v, 0, max); return ints ? Math.round(v) : v; };

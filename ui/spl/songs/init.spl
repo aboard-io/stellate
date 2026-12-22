@@ -1,0 +1,166 @@
+# INIT: 120 BPM, C MINOR, 4 tracks, 4 bars
+# An empty song: four tracks, an INIT kit and INIT sounds.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "INIT", bpm: 120, prog: {text: "i", bars: 1}, id: "demo-init",
+  fx: [
+    {type: "ECHO", p: [50, 45, 55, 10], ret: 70, sync: 1, div: 3},
+    {type: "ENSEMBLE", p: [30, 50, 80, 60], ret: 60, sync: 0},
+    {type: "HALL", p: [50, 15, 50, 70], ret: 75, sync: 0},
+  ],
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "CHORDS", chords: [{deg: "i", q: "MIN", inv: 0, beats: 4}],
+    home: {deg: "i", q: "MIN", inv: 0, beats: 4},
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "LOOP", color: "GREEN", pats: [0, 0, 0, 0], prog: "p1"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 4}, # LOOP
+]
+
+# ---- 1 DRUMS
+let drums = {name: "DRUMS", mode: "DRUMS"}
+drums.patterns = [
+  {name: "A", len: 16},
+]
+
+# ---- 2 BASS
+let bass = {name: "BASS", mode: "MONO"}
+bass.patterns = [
+  {name: "A", len: 16},
+]
+
+# ---- 3 KEYS
+let keys_track = {name: "KEYS", mode: "POLY"}
+keys_track.patterns = [
+  {name: "A", len: 16},
+]
+
+# ---- 4 LEAD
+let lead = {name: "LEAD", mode: "MONO"}
+lead.patterns = [
+  {name: "A", len: 16},
+]
+
+# ---- the sounds
+# DRUMS
+drums.kit = [
+  {
+    name: "KICK", filter: 0, note: 36,
+    ops: [
+      {type: "DRUM", fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "SNARE", filter: 0, note: 38,
+    ops: [
+      {type: "DRUM", wave: 2, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "CLAP", filter: 0, note: 39,
+    ops: [
+      {type: "DRUM", wave: 7, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "HAT", filter: 0, note: 42, choke: 1,
+    ops: [
+      {type: "DRUM", wave: 8, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "OPEN HAT", filter: 0, note: 46, choke: 1,
+    ops: [
+      {type: "DRUM", wave: 9, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "TOM", filter: 0, note: 45,
+    ops: [
+      {type: "DRUM", wave: 4, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "RIM", filter: 0, note: 37,
+    ops: [
+      {type: "DRUM", wave: 6, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "COWBELL", filter: 0, note: 56,
+    ops: [
+      {type: "DRUM", wave: 11, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+]
+
+# BASS
+bass.patch = {
+  gain: -5.32,
+  ops: [
+    {
+      type: "TABLE", pos: 85, table: "BASICS", posY: 64, morph: {stages: [], axis: "X"}, damp: 50, snap: 0,
+      live: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+# KEYS
+keys_track.patch = {
+  gain: -5.32,
+  ops: [
+    {
+      type: "TABLE", pos: 85, table: "BASICS", posY: 64, morph: {stages: [], axis: "X"}, damp: 50, snap: 0,
+      live: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+# LEAD
+lead.patch = {
+  gain: -5.32,
+  ops: [
+    {
+      type: "TABLE", pos: 85, table: "BASICS", posY: 64, morph: {stages: [], axis: "X"}, damp: 50, snap: 0,
+      live: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [drums, bass, keys_track, lead]
+song.put value=data

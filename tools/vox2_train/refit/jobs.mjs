@@ -13,7 +13,7 @@ const say=(id,t,v)=>job(id,{voiceType:v,style:9,mode:'say',lyric:t+'.',patWords:
 const sing=(id,t,v)=>job(id,{voiceType:v,style:1,mode:'word',lyric:t,params:{...SP,vib:40,release:140},notes:t.split(' ').map(()=>({d:.25+rnd()*.7,k:base[v]+[0,2,4,5,7,9,12][Math.floor(rnd()*7)]}))});
 if(what==='check'){const src=readFileSync(new URL('../../../ui/spl-ui.js',import.meta.url),'utf8'),i=src.indexOf('const VCHECK_QUEUE = ')+21;for(const q of eval(src.slice(i,src.indexOf('\n];',i)+2)))job(q.id,q);}
 else if(what==='made'){const W=readFileSync(new URL('../../cmudict/cmudict.dict',import.meta.url),'latin1').split('\n').map(l=>l.split(' ')[0]).filter(w=>/^[a-z]{2,8}$/.test(w)),known=new Set(W);
- const C=[...new Set(readFileSync(new URL('../../../docs/STELLATE88.md',import.meta.url),'utf8').toLowerCase().match(/\b[a-z]{2,9}\b/g))].filter(w=>known.has(w));
+ const C=[...new Set(readFileSync(new URL('../../../docs/archive/STELLATE88-LOG.md',import.meta.url),'utf8').toLowerCase().match(/\b[a-z]{2,9}\b/g))].filter(w=>known.has(w));
  for(let i=0;i<+(process.env.MADE||240);i++){const t=Array.from({length:5+Math.floor(rnd()*4)},()=>rnd()<.7?C[Math.floor(rnd()*C.length)]:W[Math.floor(rnd()*W.length)]).join(' ');say(String(i).padStart(4,'0')+'_'+t.replace(/ /g,'+'),t,i%4);}}
 else if(what==='test')S.forEach(([id,t],i)=>say(id,t,i%4));
 else{const W=readFileSync(new URL('../../cmudict/cmudict.dict',import.meta.url),'latin1').split('\n').map(l=>l.split(' ')[0]).filter(w=>/^[a-z]{3,9}$/.test(w));const T=S.slice(0,24).map(x=>x[1]);for(let i=0;i<56;i++)T.push(Array.from({length:4+Math.floor(rnd()*5)},()=>W[Math.floor(rnd()*W.length)]).join(' '));

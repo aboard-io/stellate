@@ -4,8 +4,8 @@
   "parts": "EIGHT INSERTS, FOUR FILTERS",
   "lead": "Eight inserts and four filter types built from methods the journals published: a sixteen-line hall, a plate tank, a diffusing echo, a three-band compressor, a look-ahead limiter, a frequency shifter, a diode clipper and a cloud of grains. The inserts are at the end of an insert's TYPE on MIX; the filters are in SOUND's filter picker and in MULTIMODE.",
   "about": [
-    "Each insert is an insert like any other: four settings (GRANULAR has seven) and a MIX, presets, bypass, moved and copied as the MIX chapter says. Each is made the first time a song asks for it, so for a moment after you pick one the slot passes the sound dry.",
-    "Each is a NATIVE block too, on DESIGN, at the same price. Their prices are on the DSP-88's budget: HALL 16 and GRANULAR 280 cycles, DIODE CLIP 220, MULTIBAND 152, TANK 140, CLOUD 120, FREQ SHIFT 80, LIMITER 44."
+    "Each insert is an insert like any other: four settings (GRANULAR has seven, AMP six) and a MIX, presets, bypass, moved and copied as the MIX chapter says. Each is made the first time a song asks for it, so for a moment after you pick one the slot passes the sound dry.",
+    "Each is a NATIVE block too, on DESIGN, at the same price. Their prices are on the DSP-88's budget: HALL 16 and GRANULAR 280 cycles, DIODE CLIP 220, AMP 260, MULTIBAND 152, TANK 140, CLOUD 120, FREQ SHIFT 80, LIMITER 44."
   ],
   "areas": [
     {
@@ -54,6 +54,12 @@
       "name": "GRANULAR",
       "where": "MIX, an insert's TYPE",
       "text": "Keeps the last seconds of the track and plays grains of it, scattered. POSITION is how far back they come from, up to 3 seconds. SIZE is how long each is, DENSITY how many a second. PITCH at 50 is as played; either way it goes to two octaves, in semitones. SPREAD puts each at its own place, left to right. FEEDBACK sends the grains round again. FREEZE ON stops the recording: the grains go on over what was kept.",
+      "cmds": []
+    },
+    {
+      "name": "AMP",
+      "where": "MIX, an insert's TYPE",
+      "text": "A guitar amplifier and its speaker, worked out from the circuit. GAIN is how hard the first valve drives the second: clean, then a growl on the loud notes, then a wall. BASS, MIDDLE and TREBLE are a real tone stack, so each pulls on the others and MIDDLE down scoops the sound. MASTER drives the output pair until its supply sags and a hard chord blooms after it hits. CABINET is the speaker: a 1X12 open at the back, a closed 4X12, a 1X15 for a bass, or OFF to follow it with a CONVOLVER's impulse. What goes in is made mono. The level stays about where it was as you turn it up.",
       "cmds": []
     },
     {

@@ -1,0 +1,39 @@
+# WEST SUITCASE BONGOS: the sound this case is asked for most. The pulser strikes the low pass gate with a few
+# thousandths of a second of voltage, the lamp in it lets go in its own time, and a sine with a little FM comes out as a
+# drum with a skin. The random voltage picks a new pitch at each strike, the sequencer says which are loud.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/west-suitcase-bongos.spl
+# @icon studioWest
+# @title West Suitcase Bongos
+# @about Short strikes through a low pass gate, pitched by chance.
+use "west200-cabinet"
+
+track.select t=2
+let r = rack("WEST SUITCASE BONGOS")
+style(r, "west")
+let c = suitcase208(r, 0.14)
+
+patch(c.pulser.pulse, c.seq.pulsein)
+patch(c.pulser.pulse, c.dice.pulsein)
+patch(c.dice.stored, c.osc.pitch)
+set("208random.spread", "x", 0.7)
+set("208oscillator.mod", "hz", 1.41)
+set("208oscillator.fm", "b", 0.18)
+set("208oscillator.timbre", "b", 0.05)
+# the envelope struck by the pulser, as loud as row A says
+set("208envelope.f1", "rise", 0.002)
+patch(c.osc.out, c.gates.in1)
+patch(c.seq.rowa, c.gates.cv1)
+let loud = [0.9, 0.05, 0.5, 0.1, 0.7]
+for v in loud as k
+  set("208sequencer.a" + str(k + 1), "amt", v)
+end
+set("208gates.lpg1", "fall", 120)
+set("208gates.lpg1", "attack", 1)
+patch(c.gates.out1, c.mix.in1)
+set("207mixer.g1", "amt", 0.9)
+patch(c.mix.out, r.out)
+
+play(r, 500)
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
+say "WEST SUITCASE BONGOS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

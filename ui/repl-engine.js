@@ -118,6 +118,20 @@ const CMD_SPECS = [
 const VIEWS = new Set(['score', 'arrange', 'lanes', 'ops', 'sound', 'mix', 'learn', 'repl']);
 const ALIAS_KEY = 's88.repl.aliases';
 
+/** SPL written on one line, a statement to a line: a new line before each word that starts one, outside quotes and brackets */
+function blockLines(line) {
+  let out = '', depth = 0, quote = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"' && line[i - 1] !== '\\') quote = !quote;
+    if (!quote && '([{'.includes(ch)) depth++;
+    if (!quote && ')]}'.includes(ch)) depth--;
+    if (!quote && !depth && i && /\s/.test(line[i - 1]) && /^(?:(?:say|let|return|if|elif|else|for|repeat|while|end|break|continue|fail)\b|\w+\.\w+\s+\w+=)/.test(line.slice(i))) out += '\n';
+    out += ch;
+  }
+  return out;
+}
+
 function create(host) {
   let ctxPath = []; // stack of { kind: 'track'|'section'|'pattern', i: number }
   let style = 'notes'; // 'notes' | 'intervals' | 'tracker'
@@ -2246,7 +2260,7 @@ function create(host) {
           return { prefill: null, adjust: null };
         }
       }
-      const res = await sess.run(line);
+      const res = await sess.run(looksLikeBlock && !line.includes('\n') && /\bend\s*$/.test(line) ? blockLines(line) : line); // (a block typed on one line: def dbl(x) return x * 2 end)
       if (res.ok) {
         if (res.out && res.out.length) res.out.forEach(o => push('out', o));
         else push('out', 'ok (' + res.steps + ' steps)');
@@ -2261,7 +2275,7 @@ function create(host) {
           return { prefill: null, adjust: null };
         }
       }
-      const near = nearestCmd(cmd, allAliases);
+      const near = looksLikeBlock ? '' : nearestCmd(cmd, allAliases);
       if (near) {
         push('err', 'Unknown command "' + cmd + '". Did you mean "' + near + '"? (type help)');
       } else {
@@ -2356,7 +2370,7 @@ function create(host) {
         help: {
           syntax: 'type command · = notes · Tab to complete',
           cat: 'READY',
-          desc: 'Active: ' + trName + ' · ' + patName + ' · ' + curBpm + ' BPM · ' + si.keyName + ' ' + si.scaleName,
+          desc: trName + (patName && patName !== '—' ? ' · ' + patName : '') + ' · ' + curBpm + ' BPM',
           example: '= c4 e g c5 | b4 g f d',
           live: scaleLive,
         },

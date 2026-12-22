@@ -53,8 +53,6 @@
     '.ne-sub-edge',
     '.ne-grid',
     '.ne-adj-canvas',
-    '.st-ffb-col',
-    '.st-param-bar',
     '.st-vis-cvs',
     '.st-paint-cvs',
     '.st-pocket-cvs',
