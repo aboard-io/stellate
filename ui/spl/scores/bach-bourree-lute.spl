@@ -46,7 +46,7 @@ data.sections = [
 
 # ---- 1 MELODY
 let melody = {
-  name: "MELODY", mode: "POLY", color: "ORANGE", level: 74, pan: 6, sends: [0, 0, 26], follow: "OFF",
+  name: "MELODY", mode: "POLY", color: "ORANGE", level: 70, pan: 6, sends: [0, 0, 26], follow: "OFF",
 }
 melody.patterns = [
   {name: "0-7", "len": 128, notes: [
@@ -85,7 +85,7 @@ melody.patterns = [
 ]
 
 # ---- 2 BASS
-let bass = {name: "BASS", mode: "POLY", color: "SKY", level: 74, pan: -6, sends: [0, 0, 26], follow: "OFF"}
+let bass = {name: "BASS", mode: "POLY", color: "SKY", level: 70, pan: -6, sends: [0, 0, 26], follow: "OFF"}
 bass.patterns = [
   {name: "0-7", "len": 128, notes: [
     [12, "G2", 2, 69], [14, "F#2", 2, 65],
@@ -168,36 +168,22 @@ bass.patterns = [
 # ---- the sounds
 # MELODY
 melody.patch = {
-  name: "LUTE", cut: 73, fenv: 10, menv: {a: 0, d: 600}, gain: 5.96,
+  name: "Nylon guitar, model", "filter": 0, gain: 14.06, slop: 0,
   ops: [
-    {
-      "type": "PLUCK", wave: 1, pos: 55, vel: 55, env: {a: 0, d: 3000, s: 0}, table: "", morph: {stages: []},
-      damp: 68, snap: 0,
-    },
-    {
-      "type": "SAMPLE", level: 40, sample: "NYLON GUITAR", vel: 55, env: {a: 0, d: 3000, s: 0}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
+    {"type": "GUITAR", pos: 64, vel: 0, cons: 50, table: "", posY: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 16}, {src: 7, dst: "CUTOFF", amt: -20}],
 }
 
 # BASS
 bass.patch = {
-  name: "LUTE", cut: 73, fenv: 10, menv: {a: 0, d: 600}, gain: 5.96,
+  name: "Nylon guitar, model", "filter": 0, gain: 15.56, slop: 0,
   ops: [
-    {
-      "type": "PLUCK", wave: 1, pos: 55, vel: 55, env: {a: 0, d: 3000, s: 0}, table: "", morph: {stages: []},
-      damp: 68, snap: 0,
-    },
-    {
-      "type": "SAMPLE", level: 40, sample: "NYLON GUITAR", vel: 55, env: {a: 0, d: 3000, s: 0}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
+    {"type": "GUITAR", pos: 64, vel: 0, cons: 50, table: "", posY: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 16}, {src: 7, dst: "CUTOFF", amt: -20}],
 }
 
 data.tracks = [melody, bass]

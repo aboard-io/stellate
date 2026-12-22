@@ -518,7 +518,7 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
                 Grip grip;
                 for (int i=0;i<numVoices;++i) {
                     const Voice& w=vs[i];
-                    if (!w.on || !w.held || w.snd!=pg || w.pad>=0 || w.note==note || w.ops[gk].done) continue;
+                    if (!w.on || !w.held || w.snd!=pg || w.pad>=0 || w.note==note || w.ops[gk].done || w.ops[gk].kind.opType!=OP_GUITAR) continue;
                     int string=-1,fret=0;
                     guitar::lastPlace(w.ops[gk].pl.buf,string,fret);
                     if (string>=0 && string<profile.strings) grip.fret[string]=fret;
@@ -540,7 +540,7 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
             }
             for (int i = 0; i < numVoices; ++i) {
                 Voice& w = vs[i];
-                if (!w.on || w.fadeStep > 0 || w.snd != pg || w.pad >= 0 || w.ops[gk].done) continue;
+                if (!w.on || w.fadeStep > 0 || w.snd != pg || w.pad >= 0 || w.ops[gk].done || w.ops[gk].kind.opType != OP_GUITAR) continue; // (another sound's memory has no string to read)
                 int ws = -1, wf = 0;
                 guitar::lastPlace(w.ops[gk].pl.buf, ws, wf);
                 if (ws != pl.string) continue;
@@ -1240,7 +1240,7 @@ void Engine::voiceStatus(int t, float decay) {
             const auto& g=v.gesture;
             if(!v.on || !v.held || v.fadeStep>0 || g.slot<0 || v.snd!=player.sound) continue;
             int course=-1,fret=-1;
-            if(guitarOp>=0 && !v.ops[guitarOp].done)
+            if(guitarOp>=0 && !v.ops[guitarOp].done && v.ops[guitarOp].kind.opType==OP_GUITAR)
                 guitar::lastPlace(v.ops[guitarOp].pl.buf,course,fret);
             display.contacts[display.count++]={int8_t(g.hand),int8_t(player.down[i].finger),int8_t(course),int8_t(fret),uint8_t(v.note)};
             if(v.age>=newest){

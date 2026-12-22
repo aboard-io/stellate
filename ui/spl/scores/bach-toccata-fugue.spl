@@ -1159,55 +1159,40 @@ pedal.patterns = [
 # ---- the sounds
 # RIGHT HAND
 right_hand.patch = {
-  name: "CHURCH ORGAN", "filter": 0, width: 70, gain: -0.84,
+  name: "Pipe organ, model", "filter": 0, gain: 0.04, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", sample: "CHURCH ORGAN", vel: 0, env: {a: 40, d: 500, s: 100, r: 600}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",
+      posY: 64, morph: {stages: []}, damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 87, depth: 0}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 0.25}, {src: 2, dst: "VOICE VOLUME", amt: 14},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 
 # LEFT HAND
 left_hand.patch = {
-  name: "CHURCH ORGAN", "filter": 0, width: 70, gain: -0.84,
+  name: "Pipe organ, model", "filter": 0, gain: -1.46, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", sample: "CHURCH ORGAN", vel: 0, env: {a: 40, d: 500, s: 100, r: 600}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",
+      posY: 64, morph: {stages: []}, damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 87, depth: 0}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 0.25}, {src: 2, dst: "VOICE VOLUME", amt: 14},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 
 # PEDAL
 pedal.patch = {
-  name: "CHURCH ORGAN", "filter": 0, width: 70, gain: -0.84,
+  name: "Pipe organ, model", "filter": 0, gain: 0.04, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", sample: "CHURCH ORGAN", vel: 0, env: {a: 40, d: 500, s: 100, r: 600}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",
+      posY: 64, morph: {stages: []}, damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 87, depth: 0}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 0.25}, {src: 2, dst: "VOICE VOLUME", amt: 14},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 

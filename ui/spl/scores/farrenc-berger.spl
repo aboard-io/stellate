@@ -10,8 +10,7 @@
 
 let data = {
   name: "LE BERGER FIDELE", bpm: 104, key: 9, scale: "MAJOR", id: "score-farrenc-berger",
-  mix: {glue: 30, tape: 20},
-  meter: {"num": 6, den: 8},
+  mix: {glue: 30, tape: 20}, meter: {"num": 6, den: 8},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
@@ -86,7 +85,7 @@ voice.patterns = [
 ]
 
 # ---- 2 GUITAR
-let guitar = {name: "GUITAR", mode: "POLY", color: "SKY", level: 76, pan: 10, sends: [0, 0, 24], follow: "OFF"}
+let guitar = {name: "GUITAR", mode: "POLY", color: "SKY", level: 70, pan: 10, sends: [0, 0, 24], follow: "OFF"}
 guitar.patterns = [
   {name: "0-7", "len": 96, notes: [
     [8, "C#4", 2, 74], [10, "D4", 2, 70], [12, "E4", 2, 80], [14, "E3", 2, 66],
@@ -169,36 +168,25 @@ guitar.patterns = [
 # ---- the sounds
 # VOICE
 voice.patch = {
-  name: "FOF SOPRANO", "filter": 0, gain: 3.89,
+  name: "Soprano, sung", cut: 84, width: 70, gain: 2.49, speech: {vib: 85},
   ops: [
     {
-      "type": "FORMANT", env: {a: 80, d: 500, s: 100}, table: "", posY: 80, posZ: 50, morph: {stages: []},
-      damp: 50, snap: 0,
+      "type": "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 40, d: 800, s: 90, r: 500}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, voiceType: 3, vibDelay: 100,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  lfo: [{rate: 86, delay: 250}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 0.75}, {src: 5, dst: "TABLE Z", amt: 25}, {src: 7, dst: "TABLE X", amt: 60},
-  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # GUITAR
 guitar.patch = {
-  name: "NYLON GUITAR", cut: 96, keytrack: 35, fenv: 14, menv: {a: 0, d: 800}, gain: -0.52,
+  name: "Nylon guitar, model", "filter": 0, gain: 17.06, slop: 0,
   ops: [
-    {
-      "type": "SAMPLE", sample: "NYLON GUITAR", vel: 60, env: {a: 0, d: 4000, s: 0}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
+    {"type": "GUITAR", pos: 64, vel: 0, cons: 50, table: "", posY: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 200, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 1.04},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 

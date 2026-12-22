@@ -41,7 +41,7 @@ data.sections = [
 ]
 
 # ---- 1 GUITAR
-let guitar = {name: "GUITAR", mode: "POLY", color: "ORANGE", level: 76, sends: [0, 0, 24], follow: "OFF"}
+let guitar = {name: "GUITAR", mode: "POLY", color: "ORANGE", level: 70, sends: [0, 0, 24], follow: "OFF"}
 guitar.patterns = [
   {name: "1-8", "len": 128, notes: [
     [0, "A2", 4, 90], [1, "A3", 1, 90], [2, "A3", 1, 90], [3, "A3", 1, 90], [4, "C3", 4, 90], [5, "A3", 1, 90],
@@ -161,19 +161,11 @@ guitar.patterns = [
 # ---- the sounds
 # GUITAR
 guitar.patch = {
-  name: "NYLON GUITAR", cut: 96, keytrack: 35, fenv: 14, menv: {a: 0, d: 800}, gain: -0.52,
+  name: "Nylon guitar, model", "filter": 0, gain: 15.56, slop: 0,
   ops: [
-    {
-      "type": "SAMPLE", sample: "NYLON GUITAR", vel: 60, env: {a: 0, d: 4000, s: 0}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
+    {"type": "GUITAR", pos: 64, vel: 0, cons: 50, table: "", posY: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 200, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 1.04},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 

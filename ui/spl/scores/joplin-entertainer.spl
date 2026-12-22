@@ -599,32 +599,28 @@ left_hand.patterns = [
 # ---- the sounds
 # RIGHT HAND
 right_hand.patch = {
-  name: "UPRIGHT PIANO", cut: 93, keytrack: 45, fenv: 10, menv: {a: 0, d: 1200, r: 350}, panMode: 3,
-  gain: -0.19,
+  name: "Upright piano, model", "filter": 0, gain: 10.23, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", sample: "UPRIGHT PIANO", vel: 70, env: {a: 0, d: 5000, s: 0, r: 350}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "STRUCK", wave: 16, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
+      damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "CUTOFF", amt: -25}],
 }
 
 # LEFT HAND
 left_hand.patch = {
-  name: "UPRIGHT PIANO", cut: 93, keytrack: 45, fenv: 10, menv: {a: 0, d: 1200, r: 350}, panMode: 3,
-  gain: -0.19,
+  name: "Upright piano, model", "filter": 0, gain: 3.73, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", sample: "UPRIGHT PIANO", vel: 70, env: {a: 0, d: 5000, s: 0, r: 350}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "STRUCK", wave: 16, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
+      damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "CUTOFF", amt: -25}],
 }
 
 data.tracks = [right_hand, left_hand]

@@ -546,72 +546,53 @@ cello.patterns = [
 # ---- the sounds
 # VIOLIN 1
 violin_1.patch = {
-  name: "SOLO VIOLIN", cut: 81, keytrack: 40, fenv: 12, menv: {a: 60, d: 800, s: 60, r: 400}, glide: 40,
-  glideMode: 1, gain: -1.08,
+  name: "Violin, model", "filter": 0, gain: -2.94, slop: 0, player: 100, handling: 70,
   ops: [
     {
-      "type": "SAMPLE", sample: "VIOLIN", env: {a: 60, d: 2500, s: 90, r: 400}, table: "", morph: {stages: []},
-      damp: 50, snap: 0,
+      "type": "PHYS", wave: 9, pos: 48, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 54, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 87, delay: 350, depth: 33}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "LFO 1 AMOUNT", amt: 67},
   ],
 }
 
 # VIOLIN 2
 violin_2.patch = {
-  name: "SOLO VIOLIN", cut: 81, keytrack: 40, fenv: 12, menv: {a: 60, d: 800, s: 60, r: 400}, glide: 40,
-  glideMode: 1, gain: -1.08,
+  name: "Violin, model", "filter": 0, gain: -4.44, slop: 0, player: 100, handling: 70,
   ops: [
     {
-      "type": "SAMPLE", sample: "VIOLIN", env: {a: 60, d: 2500, s: 90, r: 400}, table: "", morph: {stages: []},
-      damp: 50, snap: 0,
+      "type": "PHYS", wave: 9, pos: 48, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 54, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 87, delay: 350, depth: 33}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "LFO 1 AMOUNT", amt: 67},
   ],
 }
 
 # VIOLA
 viola.patch = {
-  name: "SOLO VIOLIN", cut: 81, keytrack: 40, fenv: 12, menv: {a: 60, d: 800, s: 60, r: 400}, glide: 40,
-  glideMode: 1, gain: -1.08,
+  name: "Viola, model", "filter": 0, gain: -2.73, slop: 0, player: 58,
   ops: [
     {
-      "type": "SAMPLE", sample: "VIOLIN", env: {a: 60, d: 2500, s: 90, r: 400}, table: "", morph: {stages: []},
-      damp: 50, snap: 0,
+      "type": "PHYS", wave: 10, pos: 98, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 54, posZ: 105, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 87, delay: 350, depth: 33}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "LFO 1 AMOUNT", amt: 67},
   ],
 }
 
 # CELLO
 cello.patch = {
-  name: "CELLO", cut: 75, keytrack: 35, fenv: 12, menv: {a: 80, d: 800, s: 60, r: 500}, gain: -1.88,
+  name: "Cello, model", "filter": 0, gain: -0.86, slop: 0, player: 58,
   ops: [
     {
-      "type": "SAMPLE", sample: "CELLO", env: {a: 80, d: 2500, s: 90, r: 500}, table: "", morph: {stages: []},
-      damp: 50, snap: 0,
+      "type": "PHYS", wave: 11, pos: 114, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 18, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 85, delay: 400, depth: 50}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50},
   ],
 }
 

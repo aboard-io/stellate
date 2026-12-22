@@ -41,7 +41,7 @@ data.sections = [
 
 # ---- 1 GUITAR 1
 let guitar_1 = {
-  name: "GUITAR 1", mode: "POLY", color: "ORANGE", level: 76, pan: -16, sends: [0, 0, 24], follow: "OFF",
+  name: "GUITAR 1", mode: "POLY", color: "ORANGE", level: 70, pan: -16, sends: [0, 0, 24], follow: "OFF",
 }
 guitar_1.patterns = [
   {name: "1-8", "len": 96, notes: [
@@ -70,7 +70,7 @@ guitar_1.patterns = [
 
 # ---- 2 GUITAR 2
 let guitar_2 = {
-  name: "GUITAR 2", mode: "POLY", color: "SKY", level: 76, pan: 16, sends: [0, 0, 24], follow: "OFF",
+  name: "GUITAR 2", mode: "POLY", color: "SKY", level: 70, pan: 16, sends: [0, 0, 24], follow: "OFF",
 }
 guitar_2.patterns = [
   {name: "1-8", "len": 96, notes: [
@@ -100,37 +100,21 @@ guitar_2.patterns = [
 # ---- the sounds
 # GUITAR 1
 guitar_1.patch = {
-  name: "NYLON GUITAR", cut: 96, keytrack: 35, fenv: 14, menv: {a: 0, d: 800}, gain: -0.52,
+  name: "Nylon guitar, model", "filter": 0, gain: 15.06, slop: 0,
   ops: [
-    {
-      "type": "SAMPLE", sample: "NYLON GUITAR", vel: 60, env: {a: 0, d: 4000, s: 0}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
+    {"type": "GUITAR", pos: 64, vel: 0, cons: 50, table: "", posY: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 200, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 1.04},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 
 # GUITAR 2
 guitar_2.patch = {
-  name: "NYLON GUITAR", cut: 96, keytrack: 35, fenv: 14, menv: {a: 0, d: 800}, gain: -0.52,
+  name: "Nylon guitar, model", "filter": 0, gain: 17.06, slop: 0,
   ops: [
-    {
-      "type": "SAMPLE", sample: "NYLON GUITAR", vel: 60, env: {a: 0, d: 4000, s: 0}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
+    {"type": "GUITAR", pos: 64, vel: 0, cons: 50, table: "", posY: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 200, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 1.04},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 

@@ -203,49 +203,42 @@ piano_left_hand.patterns = [
 # ---- the sounds
 # VOICE
 voice.patch = {
-  name: "FOF SOPRANO", "filter": 0, gain: 3.89,
+  name: "Soprano, sung", cut: 84, width: 70, gain: -1.01, speech: {vib: 85},
   ops: [
     {
-      "type": "FORMANT", env: {a: 80, d: 500, s: 100}, table: "", posY: 80, posZ: 50, morph: {stages: []},
-      damp: 50, snap: 0,
+      "type": "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 40, d: 800, s: 90, r: 500}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, voiceType: 3, vibDelay: 100,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  lfo: [{rate: 86, delay: 250}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 0.75}, {src: 5, dst: "TABLE Z", amt: 25}, {src: 7, dst: "TABLE X", amt: 60},
-  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # PIANO RIGHT HAND
 piano_right_hand.patch = {
-  name: "UPRIGHT PIANO", cut: 93, keytrack: 45, fenv: 10, menv: {a: 0, d: 1200, r: 350}, panMode: 3,
-  gain: -0.19,
+  name: "Upright piano, model", "filter": 0, gain: 5.23, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", sample: "UPRIGHT PIANO", vel: 70, env: {a: 0, d: 5000, s: 0, r: 350}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "STRUCK", wave: 16, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
+      damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "CUTOFF", amt: -25}],
 }
 
 # PIANO LEFT HAND
 piano_left_hand.patch = {
-  name: "UPRIGHT PIANO", cut: 93, keytrack: 45, fenv: 10, menv: {a: 0, d: 1200, r: 350}, panMode: 3,
-  gain: -0.19,
+  name: "Upright piano, model", "filter": 0, gain: -1.27, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", sample: "UPRIGHT PIANO", vel: 70, env: {a: 0, d: 5000, s: 0, r: 350}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "STRUCK", wave: 16, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
+      damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "CUTOFF", amt: -25}],
 }
 
 data.tracks = [voice, piano_right_hand, piano_left_hand]

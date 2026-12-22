@@ -40,7 +40,7 @@ data.sections = [
 ]
 
 # ---- 1 LUTE
-let lute = {name: "LUTE", mode: "POLY", color: "ORANGE", level: 74, sends: [0, 0, 26], follow: "OFF"}
+let lute = {name: "LUTE", mode: "POLY", color: "ORANGE", level: 70, sends: [0, 0, 26], follow: "OFF"}
 lute.patterns = [
   {name: "0-7", "len": 96, notes: [
     [8, "A3", 4, 82], [12, "A2", 8, 82], [12, "C4", 8, 88],
@@ -84,19 +84,12 @@ lute.patterns = [
 # ---- the sounds
 # LUTE
 lute.patch = {
-  name: "LUTE", cut: 73, fenv: 10, menv: {a: 0, d: 600}, gain: 5.96,
+  name: "Nylon guitar, model", "filter": 0, gain: 13.56, slop: 0,
   ops: [
-    {
-      "type": "PLUCK", wave: 1, pos: 55, vel: 55, env: {a: 0, d: 3000, s: 0}, table: "", morph: {stages: []},
-      damp: 68, snap: 0,
-    },
-    {
-      "type": "SAMPLE", level: 40, sample: "NYLON GUITAR", vel: 55, env: {a: 0, d: 3000, s: 0}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
+    {"type": "GUITAR", pos: 64, vel: 0, cons: 50, table: "", posY: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 16}, {src: 7, dst: "CUTOFF", amt: -20}],
 }
 
 data.tracks = [lute]

@@ -76,7 +76,7 @@ data.sections = [
 
 # ---- 1 VIOLINS 1
 let violins_1 = {
-  name: "VIOLINS 1", mode: "POLY", color: "ORANGE", level: 66, pan: -32, sends: [0, 0, 36], follow: "OFF",
+  name: "VIOLINS 1", mode: "POLY", color: "ORANGE", level: 70, pan: -32, sends: [0, 0, 36], follow: "OFF",
 }
 violins_1.patterns = [
   {name: "1-8", "len": 96, notes: [
@@ -303,7 +303,7 @@ violins_1.patterns = [
 
 # ---- 2 VIOLINS 2
 let violins_2 = {
-  name: "VIOLINS 2", mode: "POLY", color: "SKY", level: 66, pan: -16, sends: [0, 0, 36], follow: "OFF",
+  name: "VIOLINS 2", mode: "POLY", color: "SKY", level: 70, pan: -16, sends: [0, 0, 36], follow: "OFF",
 }
 violins_2.patterns = [
   {name: "1-8", "len": 96, notes: [
@@ -1447,147 +1447,91 @@ triangle.patterns = [
 # ---- the sounds
 # VIOLINS 1
 violins_1.patch = {
-  name: "STRING SECTION", cut: 79, keytrack: 45, fenv: 12, menv: {a: 150, d: 1500, s: 60, r: 600}, panMode: 3,
-  width: 35, gain: 0.54,
+  name: "Violin, model", "filter": 0, gain: -5.94, slop: 0, player: 100, handling: 70,
   ops: [
     {
-      "type": "SAMPLE", sample: "STRINGS", vel: 45, env: {a: 120, d: 2500, s: 90, r: 600}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "PHYS", wave: 9, pos: 48, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 54, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 500, depth: 32}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 1.04}, {src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "LFO 1 AMOUNT", amt: 68},
   ],
 }
 
 # VIOLINS 2
 violins_2.patch = {
-  name: "STRING SECTION", cut: 79, keytrack: 45, fenv: 12, menv: {a: 150, d: 1500, s: 60, r: 600}, panMode: 3,
-  width: 35, gain: 0.54,
+  name: "Violin, model", "filter": 0, gain: -6.94, slop: 0, player: 100, handling: 70,
   ops: [
     {
-      "type": "SAMPLE", sample: "STRINGS", vel: 45, env: {a: 120, d: 2500, s: 90, r: 600}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "PHYS", wave: 9, pos: 48, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 54, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 500, depth: 32}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 1.04}, {src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "LFO 1 AMOUNT", amt: 68},
   ],
 }
 
 # VIOLAS 1
 violas_1.patch = {
-  name: "PIZZICATO", cut: 97, keytrack: 40, fenv: 12, menv: {a: 0, d: 200, r: 250}, panMode: 3, width: 35,
-  gain: 5.97,
+  name: "Nylon guitar, model", "filter": 0, gain: 15.06, slop: 0,
   ops: [
-    {
-      "type": "SAMPLE", sample: "PIZZICATO", vel: 60, env: {a: 0, d: 1000, s: 0, r: 250}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
+    {"type": "GUITAR", pos: 64, vel: 0, cons: 50, table: "", posY: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 100, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.63},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 
 # VIOLAS 2
 violas_2.patch = {
-  name: "PIZZICATO", cut: 97, keytrack: 40, fenv: 12, menv: {a: 0, d: 200, r: 250}, panMode: 3, width: 35,
-  gain: 5.97,
+  name: "Nylon guitar, model", "filter": 0, gain: 15.56, slop: 0,
   ops: [
-    {
-      "type": "SAMPLE", sample: "PIZZICATO", vel: 60, env: {a: 0, d: 1000, s: 0, r: 250}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
+    {"type": "GUITAR", pos: 64, vel: 0, cons: 50, table: "", posY: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 100, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.63},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 
 # CELLOS 1
 cellos_1.patch = {
-  name: "PIZZICATO", cut: 97, keytrack: 40, fenv: 12, menv: {a: 0, d: 200, r: 250}, panMode: 3, width: 35,
-  gain: 5.97,
+  name: "Upright bass, model", "filter": 0, gain: 8.51, slop: 0,
   ops: [
-    {
-      "type": "SAMPLE", sample: "PIZZICATO", vel: 60, env: {a: 0, d: 1000, s: 0, r: 250}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
+    {"type": "GUITAR", wave: 5, pos: 64, vel: 0, cons: 40, table: "", posY: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 100, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.63},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 
 # CELLOS 2
 cellos_2.patch = {
-  name: "PIZZICATO", cut: 97, keytrack: 40, fenv: 12, menv: {a: 0, d: 200, r: 250}, panMode: 3, width: 35,
-  gain: 5.97,
+  name: "Upright bass, model", "filter": 0, gain: 7.51, slop: 0,
   ops: [
-    {
-      "type": "SAMPLE", sample: "PIZZICATO", vel: 60, env: {a: 0, d: 1000, s: 0, r: 250}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
+    {"type": "GUITAR", wave: 5, pos: 64, vel: 0, cons: 40, table: "", posY: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 100, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.63},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 
 # BASSES
 basses.patch = {
-  name: "PIZZICATO", cut: 97, keytrack: 40, fenv: 12, menv: {a: 0, d: 200, r: 250}, panMode: 3, width: 35,
-  gain: 5.97,
+  name: "Upright bass, model", "filter": 0, gain: 6.01, slop: 0,
   ops: [
-    {
-      "type": "SAMPLE", sample: "PIZZICATO", vel: 60, env: {a: 0, d: 1000, s: 0, r: 250}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
+    {"type": "GUITAR", wave: 5, pos: 64, vel: 0, cons: 40, table: "", posY: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 100, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.63},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 
 # TRIANGLE
 triangle.patch = {
-  name: "GLASS PARTIALS", "filter": 0, width: 50, gain: 2.83,
+  name: "Crotales, model", "filter": 0, gain: 7.95, slop: 0,
   ops: [
     {
-      "type": "ADD", pos: 110, env: {a: 0, d: 5000, s: 0, r: 2500}, table: "", posY: 50, morph: {stages: []},
-      damp: 50, snap: 0, partials: [100, 40, 60, 20, 45, 10, 30, 0, 20, 0, 12, 0, 0, 0, 0, 0],
+      "type": "STRUCK", wave: 11, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
+      damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "TABLE Y", amt: 10}],
 }
 
 data.tracks = [violins_1, violins_2, violas_1, violas_2, cellos_1, cellos_2, basses, triangle]

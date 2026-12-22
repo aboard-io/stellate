@@ -216,30 +216,28 @@ left_hand.patterns = [
 # ---- the sounds
 # RIGHT HAND
 right_hand.patch = {
-  name: "HARPSICHORD", cut: 127, panMode: 3, gain: 0.07,
+  name: "Harpsichord, model", "filter": 0, gain: 8.37, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", sample: "HARPSICHORD", vel: 10, env: {a: 0, d: 3000, s: 0, r: 200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
+      damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 7, dst: "CUTOFF", amt: -40}],
 }
 
 # LEFT HAND
 left_hand.patch = {
-  name: "HARPSICHORD", cut: 127, panMode: 3, gain: 0.07,
+  name: "Harpsichord, model", "filter": 0, gain: 9.37, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", sample: "HARPSICHORD", vel: 10, env: {a: 0, d: 3000, s: 0, r: 200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
+      damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 7, dst: "CUTOFF", amt: -40}],
 }
 
 data.tracks = [right_hand, left_hand]

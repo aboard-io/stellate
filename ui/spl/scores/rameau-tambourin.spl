@@ -49,7 +49,7 @@ data.sections = [
 
 # ---- 1 RIGHT HAND
 let right_hand = {
-  name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 72, pan: 10, sends: [0, 0, 24], follow: "OFF",
+  name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 70, pan: 10, sends: [0, 0, 24], follow: "OFF",
 }
 right_hand.patterns = [
   {name: "0-7", "len": 128, notes: [
@@ -159,7 +159,7 @@ right_hand.patterns = [
 
 # ---- 2 LEFT HAND
 let left_hand = {
-  name: "LEFT HAND", mode: "POLY", color: "SKY", level: 72, pan: -10, sends: [0, 0, 24], follow: "OFF",
+  name: "LEFT HAND", mode: "POLY", color: "SKY", level: 70, pan: -10, sends: [0, 0, 24], follow: "OFF",
 }
 left_hand.patterns = [
   {name: "0-7", "len": 128, notes: [
@@ -253,36 +253,28 @@ left_hand.patterns = [
 # ---- the sounds
 # RIGHT HAND
 right_hand.patch = {
-  name: "DOUBLE HARPSI", cut: 115, res: 0, keytrack: 42, panMode: 3, width: 26, gain: -3.26, slop: 0, board: 44,
+  name: "Harpsichord, model", "filter": 0, gain: 3.87, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", level: 93, sample: "HARPSICHORD", vel: 6, env: {a: 0, d: 3500, s: 0, r: 106}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", ratio: 5, fine: -2, level: 42, pan: 9, sample: "HARPSICHORD", vel: 5,
-      env: {d: 1450, s: 0, r: 68}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+      "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
+      damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 6, dst: "OP A ENV D", amt: -12}],
 }
 
 # LEFT HAND
 left_hand.patch = {
-  name: "DOUBLE HARPSI", cut: 115, res: 0, keytrack: 42, panMode: 3, width: 26, gain: -3.26, slop: 0, board: 44,
+  name: "Harpsichord, model", "filter": 0, gain: 6.37, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", level: 93, sample: "HARPSICHORD", vel: 6, env: {a: 0, d: 3500, s: 0, r: 106}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", ratio: 5, fine: -2, level: 42, pan: 9, sample: "HARPSICHORD", vel: 5,
-      env: {d: 1450, s: 0, r: 68}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+      "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
+      damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 6, dst: "OP A ENV D", amt: -12}],
 }
 
 data.tracks = [right_hand, left_hand]

@@ -10,8 +10,7 @@
 
 let data = {
   name: "RAINDROP PRELUDE", bpm: 72, key: 1, scale: "MAJOR", id: "score-chopin-raindrop",
-  mix: {glue: 30, tape: 20},
-  meter: {"num": 4, den: 4},
+  mix: {glue: 30, tape: 20}, meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
@@ -448,57 +447,23 @@ left_hand.patterns = [
 # ---- the sounds
 # RIGHT HAND
 right_hand.patch = {
-  name: "CONCERT GRAND", cut: 64, res: 3, keytrack: 60, fenv: 12, menv: {a: 0, d: 950}, panMode: 3, width: 45,
-  gain: -4.28, slop: 0, board: 32, sympathy: 38, hammerNoise: 56,
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 10.31, slop: 0,
+  sympathy: 30,
   ops: [
-    {
-      "type": "SAMPLE", level: 96, sample: "GRAND PIANO", vel: 100, env: {a: 3, d: 14000, s: 0, r: 445},
-      table: "", morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", sample: "WARM GRAND", vel: 60, env: {a: 0, d: 7400, s: 0, r: 425}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", fine: -2, level: 61, pan: -18, sample: "GRAND PIANO", vel: 100,
-      env: {a: 9, d: 4800, s: 0, r: 390}, table: "", morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", fine: 2, level: 75, pan: 18, sample: "WARM GRAND", vel: 60,
-      env: {a: 12, d: 5300, s: 0, r: 430}, table: "", morph: {stages: []}, damp: 50, snap: 0,
-    },
-  ],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 70}, {src: 6, dst: "OP A ENV D", amt: -20},
-    {src: 6, dst: "OP B ENV D", amt: -20},
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
 }
 
 # LEFT HAND
 left_hand.patch = {
-  name: "CONCERT GRAND", cut: 64, res: 3, keytrack: 60, fenv: 12, menv: {a: 0, d: 950}, panMode: 3, width: 45,
-  gain: -4.28, slop: 0, board: 32, sympathy: 38, hammerNoise: 56,
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 14.81, slop: 0,
+  sympathy: 30,
   ops: [
-    {
-      "type": "SAMPLE", level: 96, sample: "GRAND PIANO", vel: 100, env: {a: 3, d: 14000, s: 0, r: 445},
-      table: "", morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", sample: "WARM GRAND", vel: 60, env: {a: 0, d: 7400, s: 0, r: 425}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", fine: -2, level: 61, pan: -18, sample: "GRAND PIANO", vel: 100,
-      env: {a: 9, d: 4800, s: 0, r: 390}, table: "", morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", fine: 2, level: 75, pan: 18, sample: "WARM GRAND", vel: 60,
-      env: {a: 12, d: 5300, s: 0, r: 430}, table: "", morph: {stages: []}, damp: 50, snap: 0,
-    },
-  ],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 70}, {src: 6, dst: "OP A ENV D", amt: -20},
-    {src: 6, dst: "OP B ENV D", amt: -20},
+    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
 }
 

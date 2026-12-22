@@ -10,8 +10,7 @@
 
 let data = {
   name: "LE CHANT DES OYSEAUX", bpm: 264, key: 7, scale: "DORIAN", id: "score-janequin-oyseaux",
-  mix: {glue: 30, tape: 20},
-  meter: {"num": 2, den: 2},
+  mix: {glue: 30, tape: 20}, meter: {"num": 2, den: 2},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
@@ -1628,86 +1627,58 @@ bassus.patterns = [
 # ---- the sounds
 # SUPERIUS
 superius.patch = {
-  name: "SAMPLED CHOIR", cut: 92, keytrack: 35, width: 70, gain: -0.78,
+  name: "Soprano, sung", cut: 84, width: 70, gain: -2.51,
   ops: [
     {
-      "type": "SAMPLE", sample: "CHOIR AAH", vel: 40, env: {a: 200, d: 3000, s: 90, r: 1200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", level: 50, sample: "VOICE OOH", vel: 40, env: {a: 300, d: 3000, s: 90, r: 1200},
-      table: "", morph: {stages: []}, damp: 50, snap: 0,
+      "type": "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 40, d: 800, s: 90, r: 500}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, choir: 3, voiceType: 3, vibDelay: 100,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  lfo: [{rate: 84, delay: 400, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.83},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
-  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # CONTRATENOR
 contratenor.patch = {
-  name: "SAMPLED CHOIR", cut: 92, keytrack: 35, width: 70, gain: -0.78,
+  name: "Alto, sung", cut: 86, width: 70, gain: -0.31,
   ops: [
     {
-      "type": "SAMPLE", sample: "CHOIR AAH", vel: 40, env: {a: 200, d: 3000, s: 90, r: 1200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", level: 50, sample: "VOICE OOH", vel: 40, env: {a: 300, d: 3000, s: 90, r: 1200},
-      table: "", morph: {stages: []}, damp: 50, snap: 0,
+      "type": "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, choir: 3, voiceType: 2,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  lfo: [{rate: 84, delay: 400, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.83},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
-  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
 }
 
 # TENOR
 tenor.patch = {
-  name: "SAMPLED CHOIR", cut: 92, keytrack: 35, width: 70, gain: -0.78,
+  name: "Cantor, sung", cut: 88, width: 70, gain: -1.25, speech: {rate: 85, glide: 50},
   ops: [
     {
-      "type": "SAMPLE", sample: "CHOIR AAH", vel: 40, env: {a: 200, d: 3000, s: 90, r: 1200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", level: 50, sample: "VOICE OOH", vel: 40, env: {a: 300, d: 3000, s: 90, r: 1200},
-      table: "", morph: {stages: []}, damp: 50, snap: 0,
+      "type": "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 50, d: 1000, s: 90, r: 600}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, choir: 3,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  lfo: [{rate: 84, delay: 400, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.83},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
-  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 26}, {src: 7, dst: "SPEECH VIB", amt: 40}],
 }
 
 # BASSUS
 bassus.patch = {
-  name: "SAMPLED CHOIR", cut: 92, keytrack: 35, width: 70, gain: -0.78,
+  name: "Bass choir, sung", cut: 90, width: 70, gain: -0.75,
   ops: [
     {
-      "type": "SAMPLE", sample: "CHOIR AAH", vel: 40, env: {a: 200, d: 3000, s: 90, r: 1200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", level: 50, sample: "VOICE OOH", vel: 40, env: {a: 300, d: 3000, s: 90, r: 1200},
-      table: "", morph: {stages: []}, damp: 50, snap: 0,
+      "type": "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 40, d: 800, s: 90, r: 400}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, choir: 3, voiceType: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  lfo: [{rate: 84, delay: 400, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.83},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
-  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 24}, {src: 7, dst: "SPEECH VIB", amt: 40}],
 }
 
 data.tracks = [superius, contratenor, tenor, bassus]

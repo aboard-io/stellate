@@ -3,6 +3,7 @@
 // and the event counts tests/scores.test.mjs checks.
 //   node tools/import_midi.mjs --fetch [ID ...]    fetch the sources that build/repertoire-src/files does not have yet
 //   node tools/import_midi.mjs [ID ...]            import them all, or these, each checked by a round trip
+//   node tools/import_midi.mjs --sounds [ID ...]   give the scripts the sounds and levels in the list, from what is written; needs no source
 //   node tools/import_midi.mjs --inspect FILE      what a source file holds: parts, notes, meters, tempos, repeats
 // An entry's own choices, all optional but `parts` and `bpm`:
 //   parts     [{name, from, sound, level, pan, role}]: `from` lists the source's parts ("0", "1" ... in a MIDI file;
@@ -262,12 +263,16 @@ function cuts(bars, pad, total, jumps) {
 
 // ===================================================================== sounds
 const COLOR = ['ORANGE', 'SKY', 'YELLOW', 'GREEN', 'PINK', 'TEAL', 'PURPLE', 'RED'];
-// level: where a track sits by default; send: into the hall
-const SOUNDS = {
-  'Layered grand, sampled': { level: 74, send: 26 }, 'Upright piano, sampled': { level: 74, send: 14 }, 'Grand piano, sampled': { level: 74, send: 24 }, 'Harpsichord, sampled': { level: 70, send: 24 }, 'Double harpsichord': { level: 72, send: 24 },
-  'Church organ, sampled': { level: 66, send: 45 }, 'Lute, synth': { level: 74, send: 26 }, 'Nylon guitar, sampled': { level: 76, send: 24 }, 'Violin, sampled': { level: 70, send: 34 }, 'Cello, sampled': { level: 72, send: 34 }, 'String section, sampled': { level: 66, send: 36 },
-  'Aah soprano, synth': { level: 70, send: 38 }, 'Flute, sampled': { level: 70, send: 32 }, 'Recorder, sampled': { level: 68, send: 30 }, 'Fiddle, sampled': { level: 72, send: 22 },
-};
+// Every part plays a modelled instrument: none of them plays back a recording. A part's
+// `trim` (dB, on its patch's gain) was measured, so that the piece keeps the balance it had. `singers` makes a voice several people on one line; without it, it is one person.
+const SOUNDS = { 'Pipe organ, model': { level: 66, send: 45 }, 'Upright piano, model': { level: 74, send: 14 }, 'Grand piano, model': { level: 74, send: 24 }, 'Harpsichord, model': { level: 70, send: 24 },
+  'Violin, model': { level: 70, send: 34 }, 'Viola, model': { level: 70, send: 34 }, 'Cello, model': { level: 72, send: 34 }, 'Recorder, model': { level: 68, send: 30 }, 'Soprano, sung': { level: 70, send: 38 }, 'Alto, sung': { level: 70, send: 38 }, 'Cantor, sung': { level: 70, send: 38 }, 'Bass choir, sung': { level: 70, send: 38 } };
+// (transcribed by hand, so not in the list of sources: what their one track plays)
+const EDITIONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/repertoire-editions.json'), 'utf8'));
+/** the patch a part plays */
+export const patchOf = (patches, p) => { const rec = named(patches, p.sound); if (!rec) throw new Error('no sound ' + p.sound);
+  const patch = JSON.parse(JSON.stringify(rec.patch)); if (p.trim) patch.gain = Math.max(-24, Math.min(24, Math.round(((patch.gain || 0) + p.trim) * 100) / 100));
+  if (p.singers) { patch.speech.vib = 30; for (const o of patch.ops) if (o.type === 'VOICE') { o.choir = p.singers; o.harmony = 0; } } return patch; };
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const keyOf = s => { const m = /^([A-G])( flat| sharp)? (major|minor|dorian|phrygian|lydian|mixolydian|aeolian)$/i.exec(s || ''); if (!m) throw new Error('key: ' + s);
   return { key: (KEYS.indexOf(m[1].toUpperCase()) + (/flat/i.test(m[2] || '') ? 11 : /sharp/i.test(m[2] || '') ? 1 : 0)) % 12, scale: m[3].toUpperCase() }; };
@@ -332,9 +337,8 @@ export function toSong(e, source, patches) {
   const label = (a, b) => { const inside = sc.bars.filter(q => pad + (q.t + q.len) * STEP > a + 0.01 && pad + q.t * STEP < b - 0.01); const x = inside[0], y = inside[inside.length - 1]; return x ? (x === y ? x.label : x.label + '-' + y.label) : 'END'; };
   const src = list.map(notes => notes.map(x => ({ at: x.t * STEP + pad, n: x.n, l: x.d * STEP })));
   const tracks = e.parts.map((p, i) => {
-    const rec = named(patches, p.sound); if (!rec) throw new Error(e.id + ': no sound ' + p.sound);
     const d = SOUNDS[p.sound] || { level: 70, send: 28 };
-    return { name: p.name.slice(0, 24), mode: 'POLY', color: COLOR[i % 8], level: p.level ?? d.level, pan: p.pan ?? 0, sends: [0, 0, p.send ?? d.send], follow: 'OFF', patch: JSON.parse(JSON.stringify(rec.patch)), patterns: [] };
+    return { name: p.name.slice(0, 24), mode: 'POLY', color: COLOR[i % 8], level: p.level ?? d.level, pan: p.pan ?? 0, sends: [0, 0, p.send ?? d.send], follow: 'OFF', patch: patchOf(patches, p), patterns: [] };
   });
   const scenes = [], sections = [], seen = new Map();
   for (let w = 0; w + 1 < at.length; ++w) {
@@ -376,8 +380,20 @@ async function main() {
       fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); console.log('fetched', e.id); await new Promise(d => setTimeout(d, 1000)); }
     return;
   }
+  if (argv.some(a => a.startsWith('--') && a !== '--sounds')) { console.log('see the head of this file'); process.exit(2); }
   const H = createRequire(import.meta.url)('../tests/headless.js').boot(); await H.ready;
   const { S88SongSpl: Spl, S88: M } = globalThis.window, patches = JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/presets/patches.json'), 'utf8')); let bad = 0;
+  if (argv.includes('--sounds')) { // the notes stay as they are written: each part gets its sound and level from the list
+    const { S88App: A, S88C: C, S88Spl: Run, S88Doc: Doc } = globalThis.window;
+    for (const { id, about, edition } of JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8'))) {
+      if (ids.length && !ids.includes(id)) continue; const f = path.join(OUT, id + '.spl'), was = fs.readFileSync(f, 'utf8'), at = was.search(/^# .*: \d[\d.]* BPM, /m), parts = edition ? [EDITIONS[id]] : all.find(e => e.id === id).parts;
+      await C.exec('song.init', {}, { confirmed: true }); H.frames(1); Doc.begin(); let r; try { r = await Run.run(was, A.splHost); } finally { Doc.end(); }
+      if (!r.ok || at < 0 || M.song.tracks.length !== parts.length) { ++bad; console.log('FAIL', id, r.error || 'not as the list has it'); continue; }
+      const song = JSON.parse(JSON.stringify(M.song)), notes = hashOf(heard(song)); song.tracks.forEach((t, i) => { t.patch = patchOf(patches, parts[i]); if (t.sound) t.sound = parts[i].sound; t.level = parts[i].level ?? (SOUNDS[parts[i].sound] || { level: 70 }).level; });
+      if (hashOf(heard(song)) !== notes) throw new Error(id + ': the notes changed'); fs.writeFileSync(f, was.slice(0, at) + Spl.write(song, edition ? {} : { about }));
+    }
+    process.exit(bad ? 1 : 0);
+  }
   for (const e of todo) try {
     const made = toSong(e, readScore(path.join(SRC, e.id + extOf(e)), e), patches), song = Spl.build(made.data), got = heard(song);
     made.events.forEach((want, i) => { if (want.length !== got[i].length) throw new Error(got[i].length + ' notes for ' + want.length);

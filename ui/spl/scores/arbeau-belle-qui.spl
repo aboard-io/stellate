@@ -172,78 +172,59 @@ drum.patterns = [
 # ---- the sounds
 # SOPRANO
 soprano.patch = {
-  name: "RECORDER", cut: 96, keytrack: 40, fenv: 12, menv: {a: 0, d: 150, r: 150}, gain: 3.75,
+  name: "Recorder, model", "filter": 0, gain: 6.7, slop: 0, player: 58,
   ops: [
     {
-      "type": "SAMPLE", sample: "RECORDER", vel: 45, env: {a: 20, d: 1500, s: 90, r: 200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "WIND", wave: 12, pos: 102, cons: 50, breath: 30, env: {a: 55, d: 300, s: 100, r: 120}, table: "",
+      posY: 64, morph: {stages: []}, damp: 50, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{}, {}, {rate: 85, delay: 400, depth: 40}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 12}, {src: 12, dst: "PITCH", amt: 1.25},
-    {src: 7, dst: "LFO 3 AMOUNT", amt: 60},
   ],
 }
 
 # ALTO
 alto.patch = {
-  name: "RECORDER", cut: 96, keytrack: 40, fenv: 12, menv: {a: 0, d: 150, r: 150}, gain: 3.75,
+  name: "Recorder, model", "filter": 0, gain: 3.2, slop: 0, player: 58,
   ops: [
     {
-      "type": "SAMPLE", sample: "RECORDER", vel: 45, env: {a: 20, d: 1500, s: 90, r: 200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "WIND", wave: 12, pos: 102, cons: 50, breath: 30, env: {a: 55, d: 300, s: 100, r: 120}, table: "",
+      posY: 64, morph: {stages: []}, damp: 50, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{}, {}, {rate: 85, delay: 400, depth: 40}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 12}, {src: 12, dst: "PITCH", amt: 1.25},
-    {src: 7, dst: "LFO 3 AMOUNT", amt: 60},
   ],
 }
 
 # TENOR
 tenor.patch = {
-  name: "RECORDER", cut: 96, keytrack: 40, fenv: 12, menv: {a: 0, d: 150, r: 150}, gain: 3.75,
+  name: "Recorder, model", "filter": 0, gain: 1.7, slop: 0, player: 58,
   ops: [
     {
-      "type": "SAMPLE", sample: "RECORDER", vel: 45, env: {a: 20, d: 1500, s: 90, r: 200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "WIND", wave: 12, pos: 102, cons: 50, breath: 30, env: {a: 55, d: 300, s: 100, r: 120}, table: "",
+      posY: 64, morph: {stages: []}, damp: 50, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{}, {}, {rate: 85, delay: 400, depth: 40}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 12}, {src: 12, dst: "PITCH", amt: 1.25},
-    {src: 7, dst: "LFO 3 AMOUNT", amt: 60},
   ],
 }
 
 # BASS
 bass.patch = {
-  name: "CELLO", cut: 75, keytrack: 35, fenv: 12, menv: {a: 80, d: 800, s: 60, r: 500}, gain: -1.88,
+  name: "Cello, model", "filter": 0, gain: -1.86, slop: 0, player: 58,
   ops: [
     {
-      "type": "SAMPLE", sample: "CELLO", env: {a: 80, d: 2500, s: 90, r: 500}, table: "", morph: {stages: []},
-      damp: 50, snap: 0,
+      "type": "PHYS", wave: 11, pos: 114, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 18, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 85, delay: 400, depth: 50}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50},
   ],
 }
 
 # DRUM
 drum.patch = {
-  name: "KETTLE DRUM", "filter": 0, gain: 7.6, slop: 0,
+  name: "Kettle drum, built", "filter": 0, gain: 5.6, slop: 0,
   ops: [
     {
       "type": "BUILT", wave: 9, pos: 64, cons: 50, breath: 50, env: {a: 0, s: 100}, table: "", posY: 64,

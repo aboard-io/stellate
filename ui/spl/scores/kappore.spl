@@ -119,20 +119,15 @@ shakuhachi.patterns = [
 # ---- the sounds
 # SHAKUHACHI
 shakuhachi.patch = {
-  name: "SHAKUHACHI", cut: 92, keytrack: 40, fenv: 15, menv: {a: 30, d: 400, s: 20}, gain: -4.8,
+  name: "Shakuhachi, model", "filter": 0, gain: -0.31, slop: 0, player: 58,
   ops: [
     {
-      "type": "SAMPLE", sample: "SHAKUHACHI", vel: 55, env: {a: 60, d: 2000, r: 400}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "OSC", wave: 6, pos: 60, level: 16, vel: 85, env: {a: 50, d: 200, s: 10, r: 200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "WIND", wave: 14, pos: 102, cons: 50, breath: 30, env: {a: 55, d: 300, s: 100, r: 120}, table: "",
+      posY: 64, posZ: 30, morph: {stages: []}, damp: 50, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  lfo: [{}, {}, {rate: 85, delay: 400}],
-  mod: [{src: 7, dst: "PITCH", amt: 8}, {src: 5, dst: "CUTOFF", amt: 14}, {src: 12, dst: "PITCH", amt: 0.5}],
 }
 
 data.tracks = [shakuhachi]

@@ -11,8 +11,7 @@
 
 let data = {
   name: "LA REJOUISSANCE", bpm: 108, key: 2, scale: "MAJOR", id: "score-handel-rejouissance",
-  mix: {glue: 30, tape: 20},
-  meter: {"num": 4, den: 4},
+  mix: {glue: 30, tape: 20}, meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
@@ -221,54 +220,44 @@ organ_left_hand.patterns = [
 # ---- the sounds
 # TRUMPET
 trumpet.patch = {
-  name: "TRUMPET", cut: 74, keytrack: 40, fenv: 20, menv: {a: 40, d: 500, s: 40, r: 250}, gain: 2.09,
+  name: "Trumpet, model", "filter": 0, gain: 13.14, slop: 4, player: 50,
   ops: [
     {
-      "type": "SAMPLE", sample: "TRUMPET", vel: 55, env: {a: 10, d: 2000, s: 85, r: 200}, table: "",
+      "type": "BRASS", pos: 90, cons: 70, env: {a: 30, s: 100, r: 120}, table: "", posY: 64,
       morph: {stages: []}, damp: 50, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  lfo: [{rate: 86, delay: 500, depth: 40}],
+  lfo: [{rate: 84, delay: 500, depth: 25}, {shape: 0, rate: 50}],
   mod: [
-    {src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "LFO 1 AMOUNT", amt: 60},
+    {src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30},
   ],
 }
 
 # ORGAN RIGHT HAND
 organ_right_hand.patch = {
-  name: "CHURCH ORGAN", "filter": 0, width: 70, gain: -0.84,
+  name: "Pipe organ, model", "filter": 0, gain: -3.96, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", sample: "CHURCH ORGAN", vel: 0, env: {a: 40, d: 500, s: 100, r: 600}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",
+      posY: 64, morph: {stages: []}, damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 87, depth: 0}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 0.25}, {src: 2, dst: "VOICE VOLUME", amt: 14},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 
 # ORGAN LEFT HAND
 organ_left_hand.patch = {
-  name: "CHURCH ORGAN", "filter": 0, width: 70, gain: -0.84,
+  name: "Pipe organ, model", "filter": 0, gain: -2.46, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", sample: "CHURCH ORGAN", vel: 0, env: {a: 40, d: 500, s: 100, r: 600}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",
+      posY: 64, morph: {stages: []}, damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 87, depth: 0}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 0.25}, {src: 2, dst: "VOICE VOLUME", amt: 14},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 

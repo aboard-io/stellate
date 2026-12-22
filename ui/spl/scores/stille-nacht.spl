@@ -150,44 +150,30 @@ tenor_bass.patterns = [
 # ---- the sounds
 # SOPRANO ALTO
 soprano_alto.patch = {
-  name: "SAMPLED CHOIR", cut: 92, keytrack: 35, width: 70, gain: -0.78,
+  name: "Soprano, sung", cut: 84, width: 70, gain: -3.01,
   ops: [
     {
-      "type": "SAMPLE", sample: "CHOIR AAH", vel: 40, env: {a: 200, d: 3000, s: 90, r: 1200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", level: 50, sample: "VOICE OOH", vel: 40, env: {a: 300, d: 3000, s: 90, r: 1200},
-      table: "", morph: {stages: []}, damp: 50, snap: 0,
+      "type": "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 40, d: 800, s: 90, r: 500}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, choir: 3, voiceType: 3, vibDelay: 100,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  lfo: [{rate: 84, delay: 400, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.83},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
-  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # TENOR BASS
 tenor_bass.patch = {
-  name: "SAMPLED CHOIR", cut: 92, keytrack: 35, width: 70, gain: -0.78,
+  name: "Bass choir, sung", cut: 90, width: 70, gain: -0.75,
   ops: [
     {
-      "type": "SAMPLE", sample: "CHOIR AAH", vel: 40, env: {a: 200, d: 3000, s: 90, r: 1200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", level: 50, sample: "VOICE OOH", vel: 40, env: {a: 300, d: 3000, s: 90, r: 1200},
-      table: "", morph: {stages: []}, damp: 50, snap: 0,
+      "type": "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 40, d: 800, s: 90, r: 400}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, choir: 3, voiceType: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  lfo: [{rate: 84, delay: 400, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.83},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
-  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 24}, {src: 7, dst: "SPEECH VIB", amt: 40}],
 }
 
 data.tracks = [soprano_alto, tenor_bass]

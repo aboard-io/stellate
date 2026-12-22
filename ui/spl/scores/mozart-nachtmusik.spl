@@ -10,8 +10,7 @@
 
 let data = {
   name: "EINE KLEINE NACHTMUSIK", bpm: 136, key: 7, scale: "MAJOR", id: "score-mozart-nachtmusik",
-  mix: {glue: 30, tape: 20},
-  meter: {"num": 4, den: 4},
+  mix: {glue: 30, tape: 20}, meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
@@ -82,7 +81,7 @@ data.sections = [
 
 # ---- 1 VIOLIN 1
 let violin_1 = {
-  name: "VIOLIN 1", mode: "POLY", color: "ORANGE", level: 66, pan: -30, sends: [0, 0, 36], follow: "OFF",
+  name: "VIOLIN 1", mode: "POLY", color: "ORANGE", level: 70, pan: -30, sends: [0, 0, 36], follow: "OFF",
 }
 violin_1.patterns = [
   {name: "1-8", "len": 128, notes: [
@@ -509,7 +508,7 @@ violin_1.patterns = [
 
 # ---- 2 VIOLIN 2
 let violin_2 = {
-  name: "VIOLIN 2", mode: "POLY", color: "SKY", level: 66, pan: -10, sends: [0, 0, 36], follow: "OFF",
+  name: "VIOLIN 2", mode: "POLY", color: "SKY", level: 70, pan: -10, sends: [0, 0, 36], follow: "OFF",
 }
 violin_2.patterns = [
   {name: "1-8", "len": 128, notes: [
@@ -1002,7 +1001,7 @@ violin_2.patterns = [
 ]
 
 # ---- 3 VIOLA
-let viola = {name: "VIOLA", mode: "POLY", level: 66, pan: 12, sends: [0, 0, 36], follow: "OFF"}
+let viola = {name: "VIOLA", mode: "POLY", level: 70, pan: 12, sends: [0, 0, 36], follow: "OFF"}
 viola.patterns = [
   {name: "1-8", "len": 128, notes: [
     [0, "G4", 4, 88], [6, "D4", 2, 76], [8, "G4", 4, 83], [14, "D4", 2, 76],
@@ -1716,72 +1715,53 @@ cello.patterns = [
 # ---- the sounds
 # VIOLIN 1
 violin_1.patch = {
-  name: "STRING SECTION", cut: 79, keytrack: 45, fenv: 12, menv: {a: 150, d: 1500, s: 60, r: 600}, panMode: 3,
-  width: 35, gain: 0.54,
+  name: "Violin, model", "filter": 0, gain: 0.56, slop: 0, player: 100, handling: 70,
   ops: [
     {
-      "type": "SAMPLE", sample: "STRINGS", vel: 45, env: {a: 120, d: 2500, s: 90, r: 600}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "PHYS", wave: 9, pos: 48, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 54, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 500, depth: 32}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 1.04}, {src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "LFO 1 AMOUNT", amt: 68},
   ],
 }
 
 # VIOLIN 2
 violin_2.patch = {
-  name: "STRING SECTION", cut: 79, keytrack: 45, fenv: 12, menv: {a: 150, d: 1500, s: 60, r: 600}, panMode: 3,
-  width: 35, gain: 0.54,
+  name: "Violin, model", "filter": 0, gain: -2.44, slop: 0, player: 100, handling: 70,
   ops: [
     {
-      "type": "SAMPLE", sample: "STRINGS", vel: 45, env: {a: 120, d: 2500, s: 90, r: 600}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "PHYS", wave: 9, pos: 48, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 54, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 500, depth: 32}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 1.04}, {src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "LFO 1 AMOUNT", amt: 68},
   ],
 }
 
 # VIOLA
 viola.patch = {
-  name: "STRING SECTION", cut: 79, keytrack: 45, fenv: 12, menv: {a: 150, d: 1500, s: 60, r: 600}, panMode: 3,
-  width: 35, gain: 0.54,
+  name: "Viola, model", "filter": 0, gain: -4.73, slop: 0, player: 58,
   ops: [
     {
-      "type": "SAMPLE", sample: "STRINGS", vel: 45, env: {a: 120, d: 2500, s: 90, r: 600}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "PHYS", wave: 10, pos: 98, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 54, posZ: 105, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 86, delay: 500, depth: 32}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 1.04}, {src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "LFO 1 AMOUNT", amt: 68},
   ],
 }
 
 # CELLO
 cello.patch = {
-  name: "CELLO", cut: 75, keytrack: 35, fenv: 12, menv: {a: 80, d: 800, s: 60, r: 500}, gain: -1.88,
+  name: "Cello, model", "filter": 0, gain: 0.14, slop: 0, player: 58,
   ops: [
     {
-      "type": "SAMPLE", sample: "CELLO", env: {a: 80, d: 2500, s: 90, r: 500}, table: "", morph: {stages: []},
-      damp: 50, snap: 0,
+      "type": "PHYS", wave: 11, pos: 114, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 18, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 85, delay: 400, depth: 50}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50},
   ],
 }
 

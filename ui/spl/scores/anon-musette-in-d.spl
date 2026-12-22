@@ -9,13 +9,12 @@
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "MUSETTE", bpm: 102, key: 2, scale: "MAJOR",
-  mix: {glue: 30, tape: 20},
+  name: "MUSETTE", bpm: 102, key: 2, scale: "MAJOR", mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
   ],
-  prog: {text: "i VI III VII", bars: 2},
+  prog: {text: "i VI III VII", bars: 2}, id: "iw7wp8rvmxz90e8m",
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats
@@ -45,7 +44,7 @@ data.sections = [
 
 # ---- 1 DOUBLE HARPSI
 let double_harpsi = {
-  name: "DOUBLE HARPSI", mode: "POLY", level: 74, sends: [0, 0, 18], follow: "OFF", sound: "Double harpsichord",
+  name: "DOUBLE HARPSI", mode: "POLY", level: 70, sends: [0, 0, 18], follow: "OFF", sound: "Harpsichord, model",
 }
 double_harpsi.patterns = [
   {name: "A", "len": 64, notes: [
@@ -94,19 +93,15 @@ double_harpsi.patterns = [
 # ---- the sounds
 # DOUBLE HARPSI
 double_harpsi.patch = {
-  name: "DOUBLE HARPSI", cut: 115, res: 0, keytrack: 42, panMode: 3, width: 26, gain: -3.26, slop: 0, board: 44,
+  name: "Harpsichord, model", "filter": 0, gain: 5.37, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", level: 93, sample: "HARPSICHORD", vel: 6, env: {a: 0, d: 3500, s: 0, r: 106}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", ratio: 5, fine: -2, level: 42, pan: 9, sample: "HARPSICHORD", vel: 5,
-      env: {d: 1450, s: 0, r: 68}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+      "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
+      damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 6, dst: "OP A ENV D", amt: -12}],
 }
 
 # ---- what the band composer keeps, to write this song again or carry it on

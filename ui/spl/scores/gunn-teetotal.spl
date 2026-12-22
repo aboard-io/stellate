@@ -9,13 +9,12 @@
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "SLIP JIG", bpm: 138, scale: "MAJOR",
-  mix: {glue: 30, tape: 20},
+  name: "SLIP JIG", bpm: 138, scale: "MAJOR", mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
   ],
-  prog: {text: "i VI III VII", bars: 2},
+  prog: {text: "i VI III VII", bars: 2}, id: "v5lhw9jwmxz90ead",
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats
@@ -44,7 +43,9 @@ data.sections = [
 ]
 
 # ---- 1 FIDDLE
-let fiddle = {name: "FIDDLE", mode: "POLY", level: 74, sends: [0, 0, 14], follow: "OFF", sound: "Fiddle, sampled"}
+let fiddle = {
+  name: "FIDDLE", mode: "POLY", level: 70, sends: [0, 0, 14], follow: "OFF", sound: "Violin, model",
+}
 fiddle.patterns = [
   {name: "A", "len": 144, notes: [
     [0, "C5", 3, 91], [3, "A4", 1, 80], [4, "G4", 2, 80], [6, "G4", 2, 86], [8, "E4", 2, 80], [10, "C4", 2, 80],
@@ -91,18 +92,14 @@ fiddle.patterns = [
 # ---- the sounds
 # FIDDLE
 fiddle.patch = {
-  name: "FIDDLE", cut: 97, keytrack: 40, fenv: 12, menv: {a: 20, d: 600, s: 60}, gain: -2.05,
+  name: "Violin, model", "filter": 0, gain: -6.94, slop: 0, player: 100, handling: 70,
   ops: [
     {
-      "type": "SAMPLE", sample: "FIDDLE", env: {a: 20, d: 2000, s: 90}, table: "", morph: {stages: []},
-      damp: 50, snap: 0,
+      "type": "PHYS", wave: 9, pos: 48, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
+      posY: 54, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 87, delay: 300, depth: 27}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "LFO 1 AMOUNT", amt: 73},
   ],
 }
 

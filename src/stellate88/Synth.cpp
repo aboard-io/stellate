@@ -460,6 +460,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         case Kernel::String: { // the string, excited: a burst of noise one period long, shaped by the excitation
             PluckState& pl = s.pl;
             std::fill(std::begin(pl.buf), std::end(pl.buf), 0.f);
+            s.kind.opType = s.kind.model = -1; s.kind.tick = nullptr; // (the string takes the memory a model had here: that model starts again before it reads it)
             pl.w = 0;
             pl.x1 = pl.apX = pl.apY = pl.dc = pl.dcY = 0;
             const double hz = o.fixed ? o.hz : noteHz(note) * RATIOS[o.ratio] * s88m::pow(2.0, o.fine / 1200);
@@ -1333,6 +1334,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             break;
         }
         case Kernel::String: {
+            if (s.kind.opType != -1) { s.pl = PluckState(); s.kind.opType = s.kind.model = -1; s.kind.tick = nullptr; } // (the sound changed under the note: what a model left here is no string)
             const double hz = std::max(sr / (pluckLen - 4), opHz[k]);
             const double per = sr / hz;
             const float bright = clampf((o.pos + tpos) / 127, 0, 1);

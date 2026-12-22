@@ -9,13 +9,12 @@
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "SARABANDE", bpm: 58, key: 9,
-  mix: {glue: 30, tape: 20},
+  name: "SARABANDE", bpm: 58, key: 9, mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
   ],
-  prog: {text: "i VI III VII", bars: 2},
+  prog: {text: "i VI III VII", bars: 2}, id: "g3kqadu7mxz90e9p",
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats
@@ -45,7 +44,7 @@ data.sections = [
 
 # ---- 1 HARPSICHORD
 let harpsichord = {
-  name: "HARPSICHORD", mode: "POLY", level: 74, sends: [0, 0, 30], follow: "OFF", sound: "Harpsichord, sampled",
+  name: "HARPSICHORD", mode: "POLY", level: 70, sends: [0, 0, 30], follow: "OFF", sound: "Harpsichord, model",
 }
 harpsichord.patterns = [
   {name: "A", "len": 144, notes: [
@@ -141,16 +140,15 @@ harpsichord.patterns = [
 # ---- the sounds
 # HARPSICHORD
 harpsichord.patch = {
-  name: "HARPSICHORD", cut: 127, panMode: 3, gain: 0.07,
+  name: "Harpsichord, model", "filter": 0, gain: 7.37, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", sample: "HARPSICHORD", vel: 10, env: {a: 0, d: 3000, s: 0, r: 200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
+      damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 7, dst: "CUTOFF", amt: -40}],
 }
 
 # ---- what the band composer keeps, to write this song again or carry it on

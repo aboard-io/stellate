@@ -3724,7 +3724,7 @@
    "text": "Teetotal",
    "at": [
     "repertoire/slip-jig:3 map:title",
-    "scores/gunn-teetotal:117 map:title"
+    "scores/gunn-teetotal:114 map:title"
    ]
   },
   {
@@ -6461,7 +6461,7 @@
    "text": "Mazurka in D minor",
    "at": [
     "repertoire/mazurka:3 map:title",
-    "scores/tchaikovsky-mazurka-in-d-minor:207 map:title"
+    "scores/tchaikovsky-mazurka-in-d-minor:190 map:title"
    ]
   },
   {
@@ -7491,7 +7491,7 @@
    "text": "Polonaise in G minor",
    "at": [
     "repertoire/polonaise:3 map:title",
-    "scores/anon-polonaise-in-g-minor:117 map:title"
+    "scores/anon-polonaise-in-g-minor:112 map:title"
    ]
   },
   {
@@ -7861,7 +7861,7 @@
    "text": "Maple Leaf Rag",
    "at": [
     "repertoire/maple-leaf-rag:4 map:title",
-    "scores/joplin-maple-leaf-rag:649 map:title"
+    "scores/joplin-maple-leaf-rag:647 map:title"
    ]
   },
   {
@@ -20096,7 +20096,7 @@
    "text": "Musette in D",
    "at": [
     "repertoire/musette:4 map:title",
-    "scores/anon-musette-in-d:120 map:title"
+    "scores/anon-musette-in-d:115 map:title"
    ]
   },
   {
@@ -22611,68 +22611,68 @@
    "at": [
     "presets/mangles:98 map:text",
     "scores/albeniz-malaguena:18 map:text",
-    "scores/anon-musette-in-d:18 map:text",
-    "scores/anon-polonaise-in-g-minor:18 map:text",
+    "scores/anon-musette-in-d:17 map:text",
+    "scores/anon-polonaise-in-g-minor:17 map:text",
     "scores/arbeau-belle-qui:19 map:text",
     "scores/bach-bourree-lute:18 map:text",
     "scores/bach-contrapunctus-1:18 map:text",
     "scores/bach-fugue-c:18 map:text",
-    "scores/bach-invention-8:19 map:text",
-    "scores/bach-kommst-du:20 map:text",
+    "scores/bach-invention-8:18 map:text",
+    "scores/bach-kommst-du:19 map:text",
     "scores/bach-menuet-g:18 map:text",
     "scores/bach-o-haupt:18 map:text",
     "scores/bach-prelude-c:18 map:text",
     "scores/bach-prelude-lute:18 map:text",
-    "scores/bach-sarabande-english-suite-no-2:18 map:text",
+    "scores/bach-sarabande-english-suite-no-2:17 map:text",
     "scores/bach-toccata-fugue:18 map:text",
-    "scores/beach-years-at-the-spring:19 map:text",
+    "scores/beach-years-at-the-spring:18 map:text",
     "scores/beethoven-fur-elise:18 map:text",
     "scores/beethoven-op18-4-minuet:18 map:text",
-    "scores/beethoven-pathetique-2:19 map:text",
+    "scores/beethoven-pathetique-2:18 map:text",
     "scores/borodin-nocturne:22 map:text",
-    "scores/boulanger-elle-etait:19 map:text",
-    "scores/brahms-intermezzo:19 map:text",
+    "scores/boulanger-elle-etait:18 map:text",
+    "scores/brahms-intermezzo:18 map:text",
     "scores/brahms-wiegenlied:18 map:text",
     "scores/burgmuller-arabesque:18 map:text",
     "scores/burleigh-go-down-moses:18 map:text",
-    "scores/buxtehude-nun-bitten:19 map:text",
+    "scores/buxtehude-nun-bitten:18 map:text",
     "scores/carcassi-etude-7:19 map:text",
     "scores/chaminade-ete:18 map:text",
-    "scores/chopin-fantaisie-impromptu:23 map:text",
-    "scores/chopin-minute-waltz:20 map:text",
+    "scores/chopin-fantaisie-impromptu:22 map:text",
+    "scores/chopin-minute-waltz:19 map:text",
     "scores/chopin-prelude-4:28 map:text",
-    "scores/chopin-raindrop:19 map:text",
+    "scores/chopin-raindrop:18 map:text",
     "scores/chopin-revolutionary:18 map:text",
     "scores/clara-er-ist-gekommen:19 map:text",
     "scores/clara-liebst-du:19 map:text",
-    "scores/coleridge-taylor-when-i-am-dead:19 map:text",
-    "scores/debussy-arabesque-1:19 map:text",
-    "scores/debussy-clair-de-lune:19 map:text",
+    "scores/coleridge-taylor-when-i-am-dead:18 map:text",
+    "scores/debussy-arabesque-1:18 map:text",
+    "scores/debussy-clair-de-lune:18 map:text",
     "scores/debussy-mandoline:18 map:text",
-    "scores/dowland-come-again:20 map:text",
+    "scores/dowland-come-again:19 map:text",
     "scores/dvorak-american-lento:19 map:text",
-    "scores/farrenc-berger:19 map:text",
+    "scores/farrenc-berger:18 map:text",
     "scores/faure-apres-un-reve:18 map:text",
     "scores/foster-hard-times:18 map:text",
     "scores/franck-prelude:19 map:text",
     "scores/froberger-gigue:18 map:text",
-    "scores/gibbons-silver-swan:19 map:text",
+    "scores/gibbons-silver-swan:18 map:text",
     "scores/gonzaga-ai-que-broma:18 map:text",
     "scores/greensleeves:18 map:text",
     "scores/grieg-anitra:18 map:text",
-    "scores/grieg-mountain-king:19 map:text",
+    "scores/grieg-mountain-king:18 map:text",
     "scores/grieg-troldhaugen:19 map:text",
-    "scores/gunn-teetotal:18 map:text",
-    "scores/handel-rejouissance:20 map:text",
-    "scores/haydn-emperor-2:19 map:text",
-    "scores/haydn-lark-4:19 map:text",
+    "scores/gunn-teetotal:17 map:text",
+    "scores/handel-rejouissance:19 map:text",
+    "scores/haydn-emperor-2:18 map:text",
+    "scores/haydn-lark-4:18 map:text",
     "scores/hensel-schwanenlied:21 map:text",
-    "scores/janequin-oyseaux:19 map:text",
+    "scores/janequin-oyseaux:18 map:text",
     "scores/joplin-bethena:18 map:text",
     "scores/joplin-entertainer:18 map:text",
-    "scores/joplin-maple-leaf-rag:18 map:text",
+    "scores/joplin-maple-leaf-rag:17 map:text",
     "scores/joplin-solace:19 map:text",
-    "scores/josquin-el-grillo:20 map:text",
+    "scores/josquin-el-grillo:19 map:text",
     "scores/kappore:19 map:text",
     "scores/knize-monferrina:18 map:text",
     "scores/mayer-scherzo:22 map:text",
@@ -22680,42 +22680,42 @@
     "scores/milan-pavan:18 map:text",
     "scores/mozart-alla-turca:19 map:text",
     "scores/mozart-fantasy-d-minor:23 map:text",
-    "scores/mozart-horn-duet:20 map:text",
+    "scores/mozart-horn-duet:19 map:text",
     "scores/mozart-k421-minuet:18 map:text",
-    "scores/mozart-nachtmusik:19 map:text",
+    "scores/mozart-nachtmusik:18 map:text",
     "scores/new-britain:19 map:text",
     "scores/old-hundredth:19 map:text",
-    "scores/praetorius-es-ist-ein-ros:20 map:text",
+    "scores/praetorius-es-ist-ein-ros:19 map:text",
     "scores/rameau-sauvages:18 map:text",
     "scores/rameau-tambourin:18 map:text",
     "scores/saint-georges-rondeau:18 map:text",
-    "scores/saint-saens-romance:19 map:text",
-    "scores/sakura-miyotote:19 map:text",
+    "scores/saint-saens-romance:18 map:text",
+    "scores/sakura-miyotote:18 map:text",
     "scores/sanz-preludio:18 map:text",
-    "scores/satie-gymnopedie-1:19 map:text",
+    "scores/satie-gymnopedie-1:18 map:text",
     "scores/satie-gymnopedie-3:18 map:text",
     "scores/satie-je-te-veux:22 map:text",
-    "scores/scarlatti-c-major:19 map:text",
-    "scores/schubert-ave-maria:19 map:text",
+    "scores/scarlatti-c-major:18 map:text",
+    "scores/schubert-ave-maria:18 map:text",
     "scores/schubert-forelle:18 map:text",
     "scores/schubert-gretchen:18 map:text",
-    "scores/schubert-impromptu-gb:24 map:text",
+    "scores/schubert-impromptu-gb:23 map:text",
     "scores/schubert-leiermann:18 map:text",
     "scores/schubert-moment-3:18 map:text",
     "scores/schubert-standchen:18 map:text",
-    "scores/schumann-foreign-lands:19 map:text",
+    "scores/schumann-foreign-lands:18 map:text",
     "scores/schumann-im-wunderschonen:18 map:text",
-    "scores/schumann-the-wild-rider:18 map:text",
+    "scores/schumann-the-wild-rider:17 map:text",
     "scores/schumann-traumerei:32 map:text",
     "scores/scriabin-etude:18 map:text",
     "scores/sor-etude-14:18 map:text",
-    "scores/sousa-stars-and-stripes:19 map:text",
+    "scores/sousa-stars-and-stripes:18 map:text",
     "scores/stille-nacht:19 map:text",
-    "scores/tallis-if-ye-love-me:19 map:text",
+    "scores/tallis-if-ye-love-me:18 map:text",
     "scores/tarrega-lagrima:19 map:text",
-    "scores/tchaikovsky-andante-cantabile:19 map:text",
+    "scores/tchaikovsky-andante-cantabile:18 map:text",
     "scores/tchaikovsky-january:18 map:text",
-    "scores/tchaikovsky-mazurka-in-d-minor:18 map:text",
+    "scores/tchaikovsky-mazurka-in-d-minor:17 map:text",
     "scores/tchaikovsky-old-french-song:18 map:text",
     "scores/viardot-havanaise:19 map:text",
     "songs/band-acid-house:13 map:text",
@@ -31504,7 +31504,7 @@
    "text": "The Wild Rider",
    "at": [
     "repertoire/wild-rider:3 map:title",
-    "scores/schumann-the-wild-rider:166 map:title"
+    "scores/schumann-the-wild-rider:149 map:title"
    ]
   },
   {
@@ -34491,7 +34491,7 @@
    "text": "Sarabande, English Suite No. 2",
    "at": [
     "repertoire/sarabande:3 map:title",
-    "scores/bach-sarabande-english-suite-no-2:164 map:title"
+    "scores/bach-sarabande-english-suite-no-2:162 map:title"
    ]
   },
   {

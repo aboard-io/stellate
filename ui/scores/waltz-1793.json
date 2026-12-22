@@ -3,7 +3,7 @@
   "scan": "https://s9.imslp.org/files/imglnks/usimg/b/bc/IMSLP20432-PMLP47543-mozart_-_dice_waltz.pdf",
   "transcription": "Pitch and duration only. Humdrum aid by Craig Stuart Sapp, Daniel Shanahan and Mauricio Rodriguez, https://github.com/craigsapp/Musikalisches-Wuerfelspiel. Measures 123 and 127 follow the Simrock print. Omitted trills, fixed velocities and tempo.",
   "id": "waltz-1793",
-  "meter": "38", "columns": 8, "key": 0, "scale": "MAJOR", "bpm": 80, "patch": "Layered grand, sampled",
+  "meter": "38", "columns": 8, "key": 0, "scale": "MAJOR", "bpm": 80, "patch": "Grand piano, model",
   "order": [{"name":"A FIRST","part":0},{"name":"A RETURN","part":0,"second":true},{"name":"B","part":1}],
   "format": "Rows by dice sum 2–12. Measures 1–176. Two hands, each note [sixteenth, MIDI pitch, sixteenths]. Second endings keyed by measure.",
   "table": [

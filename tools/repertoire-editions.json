@@ -1,0 +1,9 @@
+{
+  "joplin-maple-leaf-rag": {"sound": "Upright piano, model", "trim": 4.0},
+  "tchaikovsky-mazurka-in-d-minor": {"sound": "Grand piano, model", "trim": -5.0},
+  "schumann-the-wild-rider": {"sound": "Grand piano, model", "trim": -4.5},
+  "anon-musette-in-d": {"sound": "Harpsichord, model", "trim": 0.5},
+  "anon-polonaise-in-g-minor": {"sound": "Harpsichord, model"},
+  "bach-sarabande-english-suite-no-2": {"sound": "Harpsichord, model", "trim": 2.5},
+  "gunn-teetotal": {"sound": "Violin, model", "trim": 3.0}
+}

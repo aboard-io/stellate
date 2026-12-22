@@ -10,8 +10,7 @@
 
 let data = {
   name: "SAKURA MIYOTOTE", bpm: 100, key: 4, scale: "PHRYGIAN", id: "score-sakura-miyotote",
-  mix: {glue: 30, tape: 20},
-  meter: {"num": 4, den: 4},
+  mix: {glue: 30, tape: 20}, meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
@@ -92,19 +91,11 @@ koto.patterns = [
 # ---- the sounds
 # KOTO
 koto.patch = {
-  name: "KOTO", cut: 96, keytrack: 35, fenv: 14, menv: {a: 0, d: 700, r: 800}, panMode: 3, gain: 3.19,
+  name: "Koto, model", "filter": 0, gain: 9.34, slop: 0,
   ops: [
-    {
-      "type": "SAMPLE", sample: "KOTO", vel: 60, env: {a: 0, d: 3500, s: 0, r: 800}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
+    {"type": "GUITAR", wave: 12, pos: 64, vel: 0, cons: 40, table: "", posY: 64, morph: {stages: []}, damp: 50},
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 83, delay: 150, depth: 0}],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 1.25},
-    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
   ],
 }
 

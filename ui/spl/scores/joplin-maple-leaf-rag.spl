@@ -9,13 +9,12 @@
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "MAPLE LEAF RAG", bpm: 102, key: 8, scale: "MAJOR",
-  mix: {glue: 30, tape: 20},
+  name: "MAPLE LEAF RAG", bpm: 102, key: 8, scale: "MAJOR", mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
   ],
-  prog: {text: "i VI III VII", bars: 2},
+  prog: {text: "i VI III VII", bars: 2}, id: "0efuu188mxz90e5y",
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats
@@ -57,7 +56,8 @@ data.sections = [
 
 # ---- 1 UPRIGHT PIANO
 let upright_piano = {
-  name: "UPRIGHT PIANO", mode: "POLY", level: 74, sends: [0, 0, 11], follow: "OFF", sound: "Upright piano, sampled",
+  name: "UPRIGHT PIANO", mode: "POLY", level: 74, sends: [0, 0, 11], follow: "OFF",
+  sound: "Upright piano, model",
 }
 upright_piano.patterns = [
   {name: "A1", "len": 128, notes: [
@@ -624,17 +624,15 @@ upright_piano.patterns = [
 # ---- the sounds
 # UPRIGHT PIANO
 upright_piano.patch = {
-  name: "UPRIGHT PIANO", cut: 93, keytrack: 45, fenv: 10, menv: {a: 0, d: 1200, r: 350}, panMode: 3,
-  gain: -0.19,
+  name: "Upright piano, model", "filter": 0, gain: 3.23, slop: 0,
   ops: [
     {
-      "type": "SAMPLE", sample: "UPRIGHT PIANO", vel: 70, env: {a: 0, d: 5000, s: 0, r: 350}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "STRUCK", wave: 16, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
+      damp: 50,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "CUTOFF", amt: -25}],
 }
 
 # ---- what the band composer keeps, to write this song again or carry it on

@@ -11,8 +11,7 @@
 
 let data = {
   name: "DUET FOR TWO HORNS", bpm: 92, key: 5, scale: "MAJOR", id: "score-mozart-horn-duet",
-  mix: {glue: 30, tape: 20},
-  meter: {"num": 2, den: 4},
+  mix: {glue: 30, tape: 20}, meter: {"num": 2, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
@@ -119,37 +118,35 @@ horn_2.patterns = [
 # ---- the sounds
 # HORN 1
 horn_1.patch = {
-  name: "FRENCH HORN", cut: 63, keytrack: 40, fenv: 15, menv: {a: 80, d: 700, s: 60, r: 400}, gain: 1.2,
+  name: "French horn, model", "filter": 0, gain: 17.49, slop: 4, player: 50,
   ops: [
     {
-      "type": "SAMPLE", sample: "FRENCH HORN", vel: 55, env: {a: 60, d: 2500, s: 85, r: 400}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "BRASS", wave: 3, pos: 86, cons: 55, env: {a: 45, s: 100, r: 200}, table: "", posY: 64,
+      morph: {stages: []}, damp: 47, snap: 30,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  lfo: [{}, {}, {rate: 85, delay: 400, depth: 48}],
+  lfo: [{rate: 84, delay: 700, depth: 15}, {shape: 0, rate: 50}],
   mod: [
-    {src: 5, dst: "CUTOFF", amt: 30}, {src: 12, dst: "PITCH", amt: 1.04},
-    {src: 7, dst: "LFO 3 AMOUNT", amt: 52},
+    {src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30},
   ],
 }
 
 # HORN 2
 horn_2.patch = {
-  name: "FRENCH HORN", cut: 63, keytrack: 40, fenv: 15, menv: {a: 80, d: 700, s: 60, r: 400}, gain: 1.2,
+  name: "French horn, model", "filter": 0, gain: 17.49, slop: 4, player: 50,
   ops: [
     {
-      "type": "SAMPLE", sample: "FRENCH HORN", vel: 55, env: {a: 60, d: 2500, s: 85, r: 400}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+      "type": "BRASS", wave: 3, pos: 86, cons: 55, env: {a: 45, s: 100, r: 200}, table: "", posY: 64,
+      morph: {stages: []}, damp: 47, snap: 30,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
     {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  lfo: [{}, {}, {rate: 85, delay: 400, depth: 48}],
+  lfo: [{rate: 84, delay: 700, depth: 15}, {shape: 0, rate: 50}],
   mod: [
-    {src: 5, dst: "CUTOFF", amt: 30}, {src: 12, dst: "PITCH", amt: 1.04},
-    {src: 7, dst: "LFO 3 AMOUNT", amt: 52},
+    {src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30},
   ],
 }
 
