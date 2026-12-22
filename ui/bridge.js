@@ -112,6 +112,7 @@
 //   audioPut(id, {name, bpm, rate, more, open} or {kind: 'CUBE', name, pts, dims}, base64) -> id (0: a new id)    audioHash(id) -> a hash of its sound
 //   audioEdit(id, op, from, to, {gain, effect, track, at}) -> the new take's id (-1 refused)    audioClipboard() -> frames
 //   audioRecord(t, inBar, outBar (-1: STOP), countBars) -> bool   audioRecStop()   audioGc(ids kept) -> how many went
+//   audioNext(id) -> the id the next take gets, at least that (each browser tab numbers its own takes)
 //   audioInput(on) -> bool             (the browser's microphone into the worklet; the plugin's input is the host's)
 // THE LOOPER (docs/STELLATE88.md section 60): four loops on the transport, recorded from the input
 //   loop(k, act) -> bool   act: REC PLAY DUB STOP CYCLE (the footswitch) UNDO REDO CLEAR HALF DOUBLE REVERSE

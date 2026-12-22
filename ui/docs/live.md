@@ -218,16 +218,16 @@ song.bpm value=96
 song.key value=7
 song.scale value="MINOR"
 let voices_ = [
-  ["FELT PIANO", "g2@8 d3@8 | eb2@8 bb2@8"],
-  ["FELT PIANO", "~@2 g3@2 bb3@2 d4@2 g3@2 bb3@2 d4@4 | ~@2 g3@2 bb3@2 eb4@2 g3@2 bb3@2 eb4@4"],
-  ["CELLO", "d3@16 | eb3@16"],
-  ["KALIMBA", "g4@3 bb4@3 d5@2 ~@8 | f5@3 d5@3 bb4@2 ~@8"],
+  ["Felt piano, sampled", "g2@8 d3@8 | eb2@8 bb2@8"],
+  ["Felt piano, sampled", "~@2 g3@2 bb3@2 d4@2 g3@2 bb3@2 d4@4 | ~@2 g3@2 bb3@2 eb4@2 g3@2 bb3@2 eb4@4"],
+  ["Cello, sampled", "d3@16 | eb3@16"],
+  ["Kalimba, sampled", "g4@3 bb4@3 d5@2 ~@8 | f5@3 d5@3 bb4@2 ~@8"],
   ["VOICE OOH", ""],
-  ["TIN WHISTLE", "~@8 d5@4 c5@4 | bb4@6 a4@2 g4@8"]
+  ["Tin whistle, sampled", "~@8 d5@4 c5@4 | bb4@6 a4@2 g4@8"]
 ]
 for t in range(passes.value)
   setup(t, 0, "PASS " + str(t + 1), round(82 * pow(left_.value / 100, passes.value - 1 - t)), [0, 0, 30])
-  preset.load for="patch" name=t == 4 ? "SAMPLED CHOIR" : voices_[t][0] t=t
+  preset.load for="patch" name=t == 4 ? "Choir, sampled" : voices_[t][0] t=t
   if t == 4
     phrase.put t=t bar=1 bars=2 text="[g3,bb3,d4]@16 | [g3,bb3,eb4]@16"
   else
@@ -258,12 +258,12 @@ song.name value="A AND B"
 song.bpm value=124
 song.key value=9
 song.scale value="MINOR"
-drums(0, "A DRUMS", "CLUB", 78, [0, 0, 0])
+drums(0, "A DRUMS", "Club kit", 78, [0, 0, 0])
 beat("A", {K: "x...x...x...x...", C: "....x.......x...", O: "..x...x...x...x."}, 106, 72, 118, 0)
 setup(1, 1, "A BASS", 74, [0, 0, 0])
 preset.load for="patch" name="Fat saw bass" t=1
 phrase.put t=1 bar=1 bars=1 text="~@2 a1@2 ~@2 a1@2 ~@2 a1@2 ~@2 g1@2"
-drums(4, "B DRUMS", "ELECTRO", 78, [0, 0, 0])
+drums(4, "B DRUMS", "Electro kit", 78, [0, 0, 0])
 beat("B", {K: "x.....x...x.....", S: "....x.......x..x", H: "x.xxx.xxx.xxx.xx"}, 106, 66, 118, 0)
 setup(2, 0, "B CHORDS", 66, [0, 0, 20])
 preset.load for="patch" name="Poly synth" t=2

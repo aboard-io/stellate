@@ -94,7 +94,7 @@ song.name value="MOVING"
 song.bpm value=122
 song.key value=5
 song.scale value="MINOR"
-drums(0, "DRUMS", "CLUB", 74, [0, 0, 6])
+drums(0, "DRUMS", "Club kit", 74, [0, 0, 6])
 beat("BEAT", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x."}, 104, 70, 118, 0)
 setup(1, 1, "RIFF", 72, [15, 0, 10])
 preset.load for="patch" name="Squelch acid bass" t=1

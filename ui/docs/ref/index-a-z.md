@@ -1748,6 +1748,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The ruler](page-vid.md#the-ruler), The VID page
 - [The rules](../counterpoint.md#the-rules), Counterpoint
 - [The rules of a library](../libraries.md#the-rules-of-a-library), Writing a library
+- [The s85 library](lib-s85.md)
 - [The SAMPLE page](../samples.md#the-sample-page), Samples
 - [The SAMPLE page](page-sample.md)
 - [The scale and the chord](../spl-mangles.md#the-scale-and-the-chord), The mangle block

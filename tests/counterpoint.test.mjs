@@ -10,7 +10,8 @@ let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 // a line as the course's voice() writes it: a word a note, a unit long (8 steps), /2 half, *2 twice, ~ a rest
 const pitch = w => { w = w.toLowerCase(); let n = 'c d ef g a b'.indexOf(w[0]), i = 1; if (w[1] === '#') { n++; i = 2; } else if (w[1] === 'b' && w.length > 2) { n--; i = 2; } return n + 12 * (+w.slice(i) + 1); };
-const voice = (t, u = 8) => { let at = 0; const out = []; for (const w of t.trim().split(/\s+/)) { let l = u; const p = w.split('/'); if (p.length > 1) l = u / +p[1]; const m = p[0].split('*'); if (m.length > 1) l = u * +m[1]; if (m[0] !== '~') out.push({ s: at, n: pitch(m[0]), l }); at += l; } return out; };
+const voice = (t, u = 8) => { let at = 0; const out = []; for (const w of t.trim().split(/\s+/)) { let l = u; const p = w.split('/'); if (p.length > 1) l = u / +p[1]; const m = p[0].split(/[*@]/); if (m.length > 1) l = u * +m[1]; // (c5*2, or c5@0.75)
+  if (m[0] !== '~') out.push({ s: at, n: pitch(m[0]), l }); at += l; } return out; };
 const run = (cf, cp, species) => CP.check({ cf: voice(cf), cp: voice(cp), species, key: 0, scale: 'MAJOR' });
 const rules = r => r.marks.map(m => m.rule + '@' + m.unit).join(' ');
 const CF = 'c4 d4 f4 e4 g4 f4 d4 c4', CF2 = 'c4 e4 d4 g4 f4 e4 d4 c4';

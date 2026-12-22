@@ -148,7 +148,7 @@ def plain()
   phrase.put t=1 bar=1 bars=1 text="a2@4 e3@2 a2@2 c3@4 b2@4"
   setup(2, 0, "CHORDS", 66, [15, 0, 25])
   phrase.put t=2 bar=1 bars=1 text="[a3,c4,e4]@8 [g3,b3,d4]@8"
-  drums(0, "DRUMS", "CLUB", 66, [0, 0, 8])
+  drums(0, "DRUMS", "Club kit", 66, [0, 0, 8])
   beat("BEAT", {K: "x...x...x...x...", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 100, 72, 116, 0)
 end
 def put(t, kind, settings)
@@ -252,7 +252,7 @@ song.init
 plain()
 track.level t=1 value=0
 track.level t=2 value=0
-drums(0, "THREE WHEELS", "RHYTHM BOX", 80, [0, 0, 20])
+drums(0, "THREE WHEELS", "Rhythm box kit", 80, [0, 0, 20])
 pattern.clear
 let wheels = [[e1.value, 16, 36], [e2.value, 12, 42], [e3.value, 10, 41]]
 for w in wheels as i

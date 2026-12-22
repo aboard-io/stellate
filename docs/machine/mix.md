@@ -327,7 +327,7 @@ A group runs its inserts, then its EQ, then its fader. A group may feed a later 
 ```spl
 use "songs"
 song.init
-drums(0, "DRUMS", "CLUB", 74, [0, 0, 10])
+drums(0, "DRUMS", "Club kit", 74, [0, 0, 10])
 setup(1, 0, "BASS", 70, [0, 0, 0])
 group.add
 track.out t=1 value=1

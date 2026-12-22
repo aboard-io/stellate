@@ -256,7 +256,7 @@ Draw a beat with one row for each pad.
 use "songs"
 song.init
 song.bpm value=122
-drums(0, "DRUMS", "CLUB", 85, [0, 0, 0])
+drums(0, "DRUMS", "Club kit", 85, [0, 0, 0])
 beat("BEAT", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x.", R: "......x..x......"}, 100, 75, 120, false)
 ```
 
@@ -340,7 +340,7 @@ use "songs"
 song.init
 song.bpm value=96
 song.swing value=amount.value
-drums(0, "DRUMS", "CLUB", 85, [0, 0, 0])
+drums(0, "DRUMS", "Club kit", 85, [0, 0, 0])
 beat("BEAT", {K: "x.....x.x.......", S: "....x.......x...", H: "xxxxxxxxxxxxxxxx"}, 100, 70, 120, false)
 ```
 
@@ -462,7 +462,7 @@ Compare sounds on the same notes.
 
 ```spl
 use "widgets"
-let names_ = ["KALIMBA", "SYNTH PLUCK", "HARPSICHORD", "TUBULAR BELLS"]
+let names_ = ["Kalimba, sampled", "Synth pluck", "Harpsichord, sampled", "Tubular bells, sampled"]
 let sound_ = choice("sound_", "Sound", names_, 0)
 ```
 
@@ -566,7 +566,7 @@ Lower the bass each time the kick plays.
 use "songs"
 song.init
 song.bpm value=124
-drums(0, "DRUMS", "CLUB", 85, [0, 0, 0])
+drums(0, "DRUMS", "Club kit", 85, [0, 0, 0])
 beat("KICK", {K: "x...x...x...x..."}, 110, 70, 120, false)
 preset.load for="patch" name="Fat saw bass" t=1
 phrase.put t=1 text="a1@16"

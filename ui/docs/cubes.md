@@ -195,7 +195,7 @@ let odd = slider("odd", "Syncopation", 0, 127, 40)
 song.init
 song.name value="RHYTHM CUBE"
 song.bpm value=100
-drums(0, "KIT", "ELECTRO", 80, [0, 0, 10])
+drums(0, "KIT", "Electro kit", 80, [0, 0, 10])
 let hits = rhythm_read(16, [dense.value, odd.value, 0], "METRIC", "SYNC")
 let bar = []
 for s in hits

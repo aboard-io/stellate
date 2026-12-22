@@ -96,7 +96,7 @@ use "songs"
 song.init
 song.name value="FOUR COUNTS"
 song.bpm value=108
-drums(0, "KIT", "RHYTHM BOX", 80, [0, 0, 12])
+drums(0, "KIT", "Rhythm box kit", 80, [0, 0, 12])
 def wheel(pad, hits, turn, level)
   let out = []
   if hits > 0
@@ -128,7 +128,7 @@ This cell plays the grid. Move the slider and listen to the hats: every second o
 song.init
 song.name value="DRAWN"
 song.bpm value=94
-drums(0, "KIT", "BOOM", 80, [0, 0, 12])
+drums(0, "KIT", "Boom kit", 80, [0, 0, 12])
 beat("DRAWN", {K: grid.value[0], S: grid.value[1], C: grid.value[2], H: grid.value[3]}, 104, 72, 118, 0)
 song.swing value=swing_.value
 ```
@@ -164,7 +164,7 @@ A meter of 7/8 has 14 steps. The bar here is two groups of 4 steps and one group
 song.init
 song.name value="SEVEN"
 song.bpm value=126
-drums(0, "KIT", "ELECTRO", 80, [0, 0, 10])
+drums(0, "KIT", "Electro kit", 80, [0, 0, 10])
 pattern.len value=14
 let groups = [4, 4, 6]
 let at = 0

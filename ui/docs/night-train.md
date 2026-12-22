@@ -38,7 +38,7 @@ On rails with joints, the two axles at each end of a carriage strike a joint one
 
 ```spl
 def wheels()
-  drums(0, "WHEELS", "BRUSH", 78, [0, 0, 10])
+  drums(0, "WHEELS", "Brush kit, sampled", 78, [0, 0, 10])
   beat("RAILS", {K: "xX......xX......", S: "xxXxxxXxxxXxxxXx", T: "........x......."}, 66, 40, 104, 0)
 end
 def ground()

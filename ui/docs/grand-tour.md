@@ -138,7 +138,7 @@ design.use
 Two uses of `onsets` place the kick and the hats, and a list adds the snare on beats 2 and 4. The bass is written as text, four bars long. Listen for the hats: the ones between the beats are louder.
 
 ```spl
-drums(0, "KIT", "RHYTHM BOX", 66, [0, 0, 12])
+drums(0, "KIT", "Rhythm box kit", 66, [0, 0, 12])
 let floor_ = []
 for s in onsets(16, 4, 0)
   push(floor_, {s: s, n: 0, l: 1, v: 112})

@@ -105,7 +105,7 @@ function pinned(p, el) {
     const x = Math.max(9, Math.min(o.width - 9, r.left - o.left + (p.spl ? r.width / 2 : 0))), y = Math.max(9, Math.min(o.height - 9, r.top - o.top - (p.spl ? 11 : 0))); pins.append(h('i', { style: { left: x + 'px', top: y + 'px' } }, String(i + 1))); });
   if (!p.spl) { const r = el.getBoundingClientRect(); pins.append(h('b', { style: { left: r.left - o.left + 'px', top: r.top - o.top + 'px', width: r.width + 'px', height: r.height + 'px' } })); }
 }
-root.S88Library = { parts: FAM, show, /** an example set something: lib_set {id, key, value | val} */ set(act) { if (act.do === 'lib_none' || !now) return; const s = state[act.id] || (state[act.id] = {}); s[act.key] = act.value !== undefined ? act.value : act.val; if (now.id === act.id && act.value !== undefined) draw(now); } };
+root.S88Components = { parts: FAM, show, /** an example set something: lib_set {id, key, value | val} */ set(act) { if (act.do === 'lib_none' || !now) return; const s = state[act.id] || (state[act.id] = {}); s[act.key] = act.value !== undefined ? act.value : act.val; if (now.id === act.id && act.value !== undefined) draw(now); } };
 async function start() {
   shell(); // (the Studio starts in its box)
   for (let i = 0; i < 600 && !(root.S88SplHome && root.S88SplHome.ui.ready); ++i) await frame();

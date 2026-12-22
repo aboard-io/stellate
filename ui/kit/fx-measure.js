@@ -99,7 +99,7 @@ function bench(e) {
   let gain = 0;
   const take = (name, f, n) => {
     const had = takes.get(name); if (had && had.n >= n) return had.id;
-    const x = new Int16Array(n * 2); for (let i = 0; i < n; ++i) x[2 * i] = x[2 * i + 1] = Math.round(32767 * clamp(f(i), -1, 1));
+    const x = new Float32Array(n * 2); for (let i = 0; i < n; ++i) x[2 * i] = x[2 * i + 1] = clamp(f(i), -1, 1);
     if (takes.size > 24) { takes.clear(); e.call('audioGc', []); }
     const id = e.call('audioPut', 0, { name: 'TEST' }, base64(new Uint8Array(x.buffer))); takes.set(name, { id, n }); return id;
   };

@@ -61,7 +61,7 @@ The next cells play bars, reeds, strings and bells that a hammer or a mallet str
 
 ```spl
 use "widgets"
-let ringing = ["MODEL TINE PIANO", "MODEL REED PIANO", "MODEL PIANET", "MODEL CLAVINET", "MODEL HARPSICHORD", "MODEL CELESTA", "MODEL MARIMBA", "MODEL VIBRAPHONE", "MODEL VIBES MOTOR", "MODEL XYLOPHONE", "MODEL GLOCKENSPIEL", "MODEL KALIMBA", "MODEL MUSIC BOX", "MODEL STEEL PAN", "MODEL CHIMES", "STRUCK GRAND"]
+let ringing = ["Tine piano, model", "Reed piano, model", "Pluck-reed piano, model", "Clav, model", "Harpsichord, model", "Celesta, model", "Marimba, model", "Vibraphone, model", "Vibraphone, model", "Xylophone, model", "Glockenspiel, model", "Kalimba, model", "Music box, model", "Steel pan, model", "Tubular bells, model", "Grand piano, model"]
 let which = choice("which", "Instrument", ringing, 0)
 let hammer = knob("hammer", "How hard the hammer is", 0, 127, 64)
 let blow = knob("blow", "How hard you play", 10, 127, 90)
@@ -89,7 +89,7 @@ Listen for the start of the note. A hard hammer adds high partials, and a hard b
 The next cells play plucked strings from several places.
 
 ```spl
-let plucked = ["MODEL HARP", "MODEL UKULELE", "MODEL BANJO", "MODEL SITAR", "MODEL MANDOLIN", "MODEL OUD", "MODEL KOTO", "MODEL DULCIMER"]
+let plucked = ["Harp, model", "Ukulele, model", "Banjo, model", "Sitar, model", "Mandolin, model", "Oud, model", "Koto, model", "Dulcimer, model"]
 let string_ = choice("string_", "String", plucked, 0)
 ```
 
@@ -109,7 +109,7 @@ phrase.put t=2 bar=1 bars=2 text="d3@2 a3@2 d4@2 e4@2 f4@2 e4@2 d4@2 a3@2 | c4@2
 A flute makes its tone from a stream of air at an edge. A clarinet has one reed on a straight tube, and an oboe has two reeds on a cone. In an accordion the reeds are steel and have their own pitch.
 
 ```spl
-let blown = ["MODEL FLUTE", "MODEL PICCOLO", "MODEL RECORDER", "MODEL PAN PIPES", "MODEL SHAKUHACHI", "MODEL OCARINA", "MODEL CLARINET", "MODEL OBOE", "MODEL ENGLISH HORN", "MODEL ACCORDION", "MODEL HARMONICA", "MODEL HARMONIUM", "MODEL MELODICA"]
+let blown = ["Flute, model", "Piccolo, model", "Recorder, model", "Pan pipes, model", "Shakuhachi, model", "Ocarina, model", "Clarinet, model", "Oboe, model", "English horn, model", "Accordion, model", "Harmonica, model", "Harmonium, model", "Melodica, model"]
 let wind_ = choice("wind_", "Wind", blown, 0)
 ```
 
@@ -129,7 +129,7 @@ Listen for the breath at the start of the notes, and for the hollow low notes of
 The next cells play the low winds, with a line of their own.
 
 ```spl
-let deep = ["MODEL BASS CLARINET", "MODEL BASSOON", "MODEL CONTRABASSOON"]
+let deep = ["Bass clarinet, model", "Bassoon, model", "Contrabassoon, model"]
 let low_ = choice("low_", "Low wind", deep, 1)
 ```
 
@@ -306,7 +306,7 @@ Table: The functions for an instrument
 The names that begin with MODEL are presets that one of these models plays. The next cells load some of them, with instruments made from the parts of two others.
 
 ```spl
-let shipped = ["STRUCK STRINGS", "PLUCKED STRINGS", "CLAVI STRINGS", "BOWED BARS", "REED PIPES", "FLUTEPIANO KEYS", "TROMBORGAN PIPES", "SAXOFLUTE LEAD", "SLAP TUBES", "PREPARED STRINGS", "MODEL GRAND", "MODEL NYLON GUITAR", "MODEL ELECTRIC GUITAR", "MODEL TENOR", "MODEL TRUMPET", "MODEL HORN"]
+let shipped = ["Struck string, built", "Plucked string, built", "Tangent string, built", "Bowed bar, built", "Reed pipe, built", "Flute and strings, built", "Lip-blown pipe, built", "Reed flute, built", "Slap tubes, built", "Prepared piano, built", "Grand piano, model", "Nylon guitar, model", "Electric guitar, model", "Tenor sax, model", "Trumpet, model", "French horn, model"]
 let pick = choice("pick", "Instrument", shipped, 7)
 ```
 
