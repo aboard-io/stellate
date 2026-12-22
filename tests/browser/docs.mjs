@@ -10,6 +10,7 @@ const quick = process.argv.includes('--hands'), only = process.argv.slice(2).fil
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const thrown = []; page.on('pageerror', e => { if (e.stack && /doc-(page|cells|views|nav|search|help|run)|song-runner/.test(e.stack)) thrown.push(e.stack); });
 const open = async (name, part = '') => { await page.evaluate(h => { location.hash = h; }, '#/docs/' + name + part); await page.waitForFunction(n => window.S88DocPage?.now?.name === n && document.querySelector('.doc-page h1'), name, { timeout: 60000 }); };
+const wrong = []; // (every cell that fails, not the first)
 const cell = i => page.locator('.doc-cell').nth(i - 1), said = i => cell(i).locator('.doc-say').innerText();
 const done = i => page.waitForFunction(i => { const c = document.querySelectorAll('.doc-cell')[i - 1]; return c.dataset.done === 'ok' && !c.classList.contains('stale') && !c.classList.contains('busy'); }, i);
 try {
@@ -23,9 +24,10 @@ try {
       for (const c of now.cells) { const i = c.cell.i, r = await now.run(i); let peak = -1; if (now.player.on === i) for (let n = 0; n < 60 && peak < 0.02; ++n) { await new Promise(f => setTimeout(f, 100)); peak = Math.max(peak, now.player.peak()); }
         out.push({ n: i + 1, ok: r.ok, why: r.error || '', peak, music: r.ok && now.plan()[i].changes && window.S88DocViews.hasNotes(r.song), error: c.box.querySelector('.doc-error').hidden ? '' : c.box.querySelector('.doc-error').textContent }); }
       await now.player.stop(); return out; });
-    for (const c of r) { assert.ok(c.ok && !c.error, d.name + ' cell ' + c.n + ': ' + (c.why || c.error)); if (c.music) assert.ok(c.peak >= 0.02, d.name + ' cell ' + c.n + ' is silent: ' + c.peak); }
+    for (const c of r) { if (!c.ok || c.error) wrong.push(d.name + ' cell ' + c.n + ': ' + (c.why || c.error)); else if (c.music && c.peak < 0.02) wrong.push(d.name + ' cell ' + c.n + ' is silent: ' + c.peak); }
     console.log('ok   ' + d.name + ': ' + r.length + ' cells, ' + r.filter(c => c.music).length + ' heard');
   }
+  assert.deepEqual(wrong, []);
   if (!only.length) {
     for (const h of links) { await page.evaluate(x => { location.hash = x; }, h); await page.waitForTimeout(700); const at = await page.evaluate(() => location.hash); assert(at === h || at.startsWith(h + '/'), 'a link that leads nowhere: ' + h + ' went to ' + at); /* (a list opens at its first item) */ }
     console.log('ok   ' + links.size + ' links out of the documents');

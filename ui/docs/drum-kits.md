@@ -70,7 +70,7 @@ The next cells play one bar on the kit that you choose. Click a square of the gr
 ```spl
 use "songs"
 use "widgets"
-let kit_ = choice("kit_", "Kit", ["BOOM", "CLUB", "RHYTHM BOX", "ELECTRO", "12-BIT", "PERC", "LO-FI", "ACOUSTIC", "BIG ROOM KIT", "WORLD PERC", "S84 DRUMS", "CHIP VOICE KIT", "STANDARD", "ROOM", "POWER", "ELECTRONIC", "JAZZ", "BRUSH", "ORCHESTRA", "MODELED JAZZ", "MODELED ACOUSTIC", "MODELED HANDS", "MODELED WORLD"], 0)
+let kit_ = choice("kit_", "Kit", ["Boom kit", "Club kit", "Rhythm box kit", "Electro kit", "Twelve-bit kit, sampled", "Hand drum kit, sampled", "Lo-fi kit, sampled", "Acoustic kit, sampled", "Loud room kit, sampled", "World kit, sampled", "Chip noise kit", "Chip kit", "Standard kit, sampled", "Room kit, sampled", "Power kit, sampled", "Electronic kit, sampled", "Jazz kit, sampled", "Brush kit, sampled", "Orchestral kit, sampled", "Jazz kit, model", "Room kit, model", "Hand drum kit, model", "World kit, model"], 0)
 let grid = stepgrid("grid", "A bar", ["KICK", "SNARE", "CLAP", "HAT", "OPEN HAT"], ["x.....x...x.....", "....x.......x..x", "............x...", "x.x.x.x.x.x.x.x.", "......x.......x."])
 ```
 
@@ -78,7 +78,7 @@ let grid = stepgrid("grid", "A bar", ["KICK", "SNARE", "CLAP", "HAT", "OPEN HAT"
 song.init
 song.name value="PADS"
 song.bpm value=98
-drums(0, "DRUMS", ["BOOM", "CLUB", "RHYTHM BOX", "ELECTRO", "12-BIT", "PERC", "LO-FI", "ACOUSTIC", "BIG ROOM KIT", "WORLD PERC", "S84 DRUMS", "CHIP VOICE KIT", "STANDARD", "ROOM", "POWER", "ELECTRONIC", "JAZZ", "BRUSH", "ORCHESTRA", "MODELED JAZZ", "MODELED ACOUSTIC", "MODELED HANDS", "MODELED WORLD"][kit_.value], 80, [0, 0, 12])
+drums(0, "DRUMS", ["Boom kit", "Club kit", "Rhythm box kit", "Electro kit", "Twelve-bit kit, sampled", "Hand drum kit, sampled", "Lo-fi kit, sampled", "Acoustic kit, sampled", "Loud room kit, sampled", "World kit, sampled", "Chip noise kit", "Chip kit", "Standard kit, sampled", "Room kit, sampled", "Power kit, sampled", "Electronic kit, sampled", "Jazz kit, sampled", "Brush kit, sampled", "Orchestral kit, sampled", "Jazz kit, model", "Room kit, model", "Hand drum kit, model", "World kit, model"][kit_.value], 80, [0, 0, 12])
 beat("BAR", {K: grid.value[0], S: grid.value[1], C: grid.value[2], H: grid.value[3], O: grid.value[4]}, 106, 74, 118, 0)
 for p in song.tracks[0].kit as i
   say str(i + 1) + ". " + p.name
@@ -122,7 +122,7 @@ let push_ = slider("push_", "Drive", 0, 100, 30)
 song.init
 song.name value="ONE PAD"
 song.bpm value=98
-drums(0, "DRUMS", "BOOM", 80, [0, 0, 12])
+drums(0, "DRUMS", "Boom kit", 80, [0, 0, 12])
 beat("BAR", {K: "x.....x...x.....", S: "....x.......x..x", H: "x.x.x.x.x.x.x.x."}, 106, 74, 118, 0)
 pad.select t=0 pad=0
 op.value k=0 key="ratio" value=pitch_.value + 1
@@ -175,7 +175,7 @@ let l3 = slider("l3", "Tom", 2, 16, 11)
 song.init
 song.name value="WHEELS"
 song.bpm value=112
-drums(0, "DRUMS", "PERC", 80, [10, 0, 14])
+drums(0, "DRUMS", "Hand drum kit, sampled", 80, [10, 0, 14])
 beat("BAR", {K: "x.......x.......", S: "....x.......x..."}, 104, 70, 118, 0)
 for w in [[6, l1.value], [7, l2.value], [5, l3.value]]
   drum.length pad=w[0] value=w[1]
@@ -191,16 +191,16 @@ Listen for the rim, the bell and the tom, which move against the kick and the sn
 A groove is a pattern for a kit, with the [mangles](mangles.md) that belong to it. The next cells load one. The number of mangles is the number of rules that change the hits as they play.
 
 ```spl
-let groove_ = choice("groove_", "Groove", ["DEEP BOOM-BAP", "CLUB FOUR ON THE FLOOR", "TECHNO DRIVE", "BREAKBEAT", "ELECTRO", "DEMBOW", "AFROBEAT", "ONE DROP", "BOSSA NOVA", "TRAP", "DISCO", "FUNK", "ROCK", "SHUFFLE BLUES", "DUB STEPPERS", "NEW WAVE"], 5)
+let groove_ = choice("groove_", "Groove", ["Deep boom-bap", "Four on the floor", "Driving techno", "Breakbeat", "Electro", "Dembow", "Afrobeat", "One drop", "Bossa nova", "Trap", "Disco", "Funk", "Rock", "Blues shuffle", "Dub steppers", "New wave"], 5)
 ```
 
 ```spl
 song.init
 song.name value="A GROOVE"
 song.bpm value=100
-drums(0, "DRUMS", "ACOUSTIC", 80, [0, 0, 10])
+drums(0, "DRUMS", "Acoustic kit, sampled", 80, [0, 0, 10])
 track.select t=0
-preset.load for="grooves" name=["DEEP BOOM-BAP", "CLUB FOUR ON THE FLOOR", "TECHNO DRIVE", "BREAKBEAT", "ELECTRO", "DEMBOW", "AFROBEAT", "ONE DROP", "BOSSA NOVA", "TRAP", "DISCO", "FUNK", "ROCK", "SHUFFLE BLUES", "DUB STEPPERS", "NEW WAVE"][groove_.value]
+preset.load for="grooves" name=["Deep boom-bap", "Four on the floor", "Driving techno", "Breakbeat", "Electro", "Dembow", "Afrobeat", "One drop", "Bossa nova", "Trap", "Disco", "Funk", "Rock", "Blues shuffle", "Dub steppers", "New wave"][groove_.value]
 let p = song.tracks[0].patterns[here.pattern]
 say p.name + ": " + len(p.notes) + " hits, " + len(p.mangles) + " mangles"
 ```
@@ -220,7 +220,7 @@ song.name value="A TUNE FOR TOMS"
 song.bpm value=108
 song.key value=2
 song.scale value="MINOR"
-drums(0, "DRUMS", "BOOM", 60, [0, 0, 8])
+drums(0, "DRUMS", "Boom kit", 60, [0, 0, 8])
 beat("BEAT", {K: "x.......x.x.....", H: "..x...x...x...x."}, 100, 66, 116, 0)
 setup(2, 0, "TOMS", 88, [25, 0, 30])
 let many = copy(song)

@@ -241,25 +241,26 @@ module.exports = (H, assert) => {
       H.click(...H.center(H.hit('au.sample'))); await settle();
       H.frames(1); assert(H.hit('au.cut') && H.hit('au.join') && H.hit('au.angle'), 'CUT HERE, SPLICE and ANGLE once there is a clip'); lints('AUDIO with the razor blade');
       const cl = () => M.song.tracks[t].clips;
-      assert(cl().length === 1 && M.takes.some(x => x.id === cl()[0].media && x.name === 'GONG' && x.frames === 88200), 'the GONG chosen on SAMPLE is a take, two seconds at 44.1 kHz, a clip on the track');
-      C.exec('audio.select', { from: 22050, to: 30000 }); H.frames(1); H.click(...H.center(H.hit('au.cut'))); await settle();
-      assert(cl().length === 2 && cl()[0].len === 22050 && cl()[1].from === 22050 && cl()[1].len === 66150 && cl()[1].media === cl()[0].media, 'CUT HERE: two clips of the one take, where the selection started');
-      const steps = fr => fr / 44100 / (60 / (M.song.bpm || 120) / 4);
-      assert(Math.abs(cl()[1].at - (cl()[0].at + steps(22050))) < 1e-9, 'the second where the first ends: nothing moved');
+      assert(cl().length === 1 && M.takes.some(x => x.id === cl()[0].media && x.name === 'GONG' && x.frames === 2 * x.rate), 'the GONG chosen on SAMPLE is a take, two seconds at its own rate, a clip on the track');
+      const SRt = M.takes.find(x => x.id === cl()[0].media).rate, HALF = SRt / 2; // (a take keeps the rate it was recorded at)
+      C.exec('audio.select', { from: HALF, to: HALF + 7950 }); H.frames(1); H.click(...H.center(H.hit('au.cut'))); await settle();
+      assert(cl().length === 2 && cl()[0].len === HALF && cl()[1].from === HALF && cl()[1].len === 3 * HALF && cl()[1].media === cl()[0].media, 'CUT HERE: two clips of the one take, where the selection started');
+      const steps = fr => fr / SRt / (60 / (M.song.bpm || 120) / 4);
+      assert(Math.abs(cl()[1].at - (cl()[0].at + steps(HALF))) < 1e-9, 'the second where the first ends: nothing moved');
       lints('AUDIO with two clips');
       C.exec('audio.clip', { k: 0 }); C.exec('audio.angle', { value: 40 }); H.frames(1); H.click(...H.center(H.hit('au.join'))); await settle();
-      const n = Math.round(0.04 * 44100);
-      assert(cl()[0].fadeOut === n && cl()[1].fadeIn === n && Math.abs(cl()[1].at - (cl()[0].at + steps(22050 - n))) < 1e-9, 'SPLICE THE NEXT ON: butted on, 40 ms across the join');
+      const n = Math.round(0.04 * SRt);
+      assert(cl()[0].fadeOut === n && cl()[1].fadeIn === n && Math.abs(cl()[1].at - (cl()[0].at + steps(HALF - n))) < 1e-9, 'SPLICE THE NEXT ON: butted on, 40 ms across the join');
       assert.deepStrictEqual(S.validate(M.song), [], 'a valid song');
       C.exec('edit.undo'); H.frames(1); assert(cl()[0].fadeOut === 0 && cl().length === 2, 'UNDO takes the splice back');
       // the blade by hand: the second clip's right edge dragged in halfway cuts it there
       M.song.sections = [Object.assign({}, M.song.sections[0], { bars: 4 })]; H.frames(2); // (a short song: the lane is eight bars, a clip wide enough to hold by an edge)
       const e = H.hit('au.e1.1'); assert(e && H.hit('au.e0.1'), 'each clip\'s two edges are handles: ' + K.hits.filter(q => /^au\.[ce]/.test(q.id)).map(q => q.id + ' ' + Math.round(q.w)).join(', ')); lints('AUDIO with its edges');
-      const c1 = H.hit('au.c1'), [ex, ey] = H.center(e), want = 22050 + Math.round((ex - 2 - c1.w / 2 - c1.x) / c1.w * 66150);
+      const c1 = H.hit('au.c1'), [ex, ey] = H.center(e), want = HALF + Math.round((ex - 2 - c1.w / 2 - c1.x) / c1.w * 3 * HALF);
       H.drag(ex, ey, ex - 2 - c1.w / 2, ey); await settle();
-      assert(cl().length === 3 && cl()[1].from === 22050 && Math.abs(cl()[1].len - (want - 22050)) < 700 && cl()[2].from === cl()[1].from + cl()[1].len && cl()[2].from + cl()[2].len === 88200, 'an edge dragged in: the clip cut where it was let go (' + (cl()[1].from + cl()[1].len) + ', about ' + want + ')');
+      assert(cl().length === 3 && cl()[1].from === HALF && Math.abs(cl()[1].len - (want - HALF)) < 700 && cl()[2].from === cl()[1].from + cl()[1].len && cl()[2].from + cl()[2].len === 4 * HALF, 'an edge dragged in: the clip cut where it was let go (' + (cl()[1].from + cl()[1].len) + ', about ' + want + ')');
       // a splice by hand: the last piece moved away, then dropped on the one before it, is butted on after it
-      C.exec('audio.move', { k: 2, at: 96 }); H.frames(2); const before = cl()[1].at, n2 = Math.round(0.04 * 44100);
+      C.exec('audio.move', { k: 2, at: 96 }); H.frames(2); const before = cl()[1].at, n2 = Math.round(0.04 * SRt);
       const a1 = H.center(H.hit('au.c1')), a2 = H.center(H.hit('au.c2')); H.drag(a2[0], a2[1], a1[0], a1[1]); await settle();
       assert(cl().length === 3 && cl()[1].fadeOut === n2 && cl()[2].fadeIn === n2 && cl()[1].at === before && Math.abs(cl()[2].at - (cl()[1].at + steps(cl()[1].len - n2))) < 1e-9, 'a clip dropped on the one before it: spliced on after it, the ANGLE across the join');
       C.exec('edit.undo'); H.frames(1); assert(cl()[2].at === 96 && cl()[2].fadeIn === 0, 'UNDO takes the dragged splice back');

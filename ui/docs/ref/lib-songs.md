@@ -740,7 +740,7 @@ Errors: preset.load REFUSED for a kit that is not there.
 
 ```spl alone
 use "songs"
-drums(0, "KIT", "BOOM", 80, [0, 0, 20])
+drums(0, "KIT", "Boom kit", 80, [0, 0, 20])
 say song.tracks[0].kit[0].name
 ```
 

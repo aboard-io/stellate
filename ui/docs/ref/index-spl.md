@@ -873,6 +873,7 @@ This index lists every function, library function, command and block word of SPL
 - [HIGHPASS](words-dsp.md#highpass), Sound program nodes
 - [highpass904b](lib-cabinet-filters.md#highpass904b), The cabinet-filters library
 - [hits](lib-genre-room.md#hits), The genre-room library
+- [hits85](lib-s85.md#hits85), The s85 library
 - [hitson](lib-room.md#hitson), The room library
 - [hold](lib-room.md#hold), The room library
 
@@ -942,6 +943,7 @@ This index lists every function, library function, command and block word of SPL
 - [keep_progression](lib-songs.md#keep-progression), The songs library
 - [key](lib-genres.md#key), The genres library
 - [KEY](words-dsp.md#key), Sound program nodes
+- [key85](lib-s85.md#key85), The s85 library
 - [keyboard](lib-studios.md#keyboard), The studios library
 - [keyboard951](lib-cabinet.md#keyboard951), The cabinet library
 - [keychange](lib-genres.md#keychange), The genres library
@@ -1344,6 +1346,7 @@ This index lists every function, library function, command and block word of SPL
 - [notes.svg](cmd-pattern.md#notes-svg), Pattern and note commands
 - [notes.transpose](cmd-pattern.md#notes-transpose), Pattern and note commands
 - [notes.view](cmd-pattern.md#notes-view), Pattern and note commands
+- [notes85](lib-s85.md#notes85), The s85 library
 - [notesof](lib-lesson.md#notesof), The lesson library
 - [num](functions.md#num), Built-in functions
 - [NUMBER](words-dsp.md#number), Sound program nodes
@@ -1639,6 +1642,7 @@ This index lists every function, library function, command and block word of SPL
 - [pattern.name](cmd-pattern.md#pattern-name), Pattern and note commands
 - [pattern.new](cmd-pattern.md#pattern-new), Pattern and note commands
 - [pattern.queue](cmd-pattern.md#pattern-queue), Pattern and note commands
+- [pattern85](lib-s85.md#pattern85), The s85 library
 - [pc](lib-theory.md#pc), The theory library
 - [pendulum_arm](lib-sdk.md#pendulum-arm), The sdk library
 - [perform.clearLane](cmd-transport.md#perform-clearlane), Transport and performance commands
@@ -1664,6 +1668,7 @@ This index lists every function, library function, command and block word of SPL
 - [PICK](words-note.md#pick), Note program nodes
 - [PICK](words-pixel.md#pick), Picture program nodes
 - [picture](lib-euclid.md#picture), The euclid library
+- [piece85](lib-s85.md#piece85), The s85 library
 - [pipe](lib-parts.md#pipe), The parts library
 - [pitch](lib-pitch.md#pitch), The pitch library
 - [pitch_class](lib-theory.md#pitch-class), The theory library
@@ -1926,6 +1931,7 @@ This index lists every function, library function, command and block word of SPL
 
 ## S
 
+- [said85](lib-s85.md#said85), The s85 library
 - [SAME](words-note.md#same), Note program nodes
 - [sametempo](lib-room.md#sametempo), The room library
 - [sample.audition](cmd-sample.md#sample-audition), Sample commands
@@ -2134,6 +2140,7 @@ This index lists every function, library function, command and block word of SPL
 - [sound.remove](cmd-sound.md#sound-remove), Sound commands
 - [sound.toChip](cmd-sound.md#sound-tochip), Sound commands
 - [sound.toDriver](cmd-sound.md#sound-todriver), Sound commands
+- [sound85](lib-s85.md#sound85), The s85 library
 - [spaced](lib-room.md#spaced), The room library
 - [spacing](lib-room.md#spacing), The room library
 - [spectral296](lib-west200-shapers.md#spectral296), The west200-shapers library

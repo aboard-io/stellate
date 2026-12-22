@@ -10284,12 +10284,52 @@
   ]
  },
  {
+  "name": "lib-s85",
+  "title": "The s85 library",
+  "about": "S85: words for writing a piece for the STELLATE 85 (docs/STELLATE-85.md). use \"s85\". A piece is data: the file makes.",
+  "part": "library",
+  "group": "Libraries",
+  "number": "6.48",
+  "path": "ref/lib-s85",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "key85",
+    "text": "key85"
+   },
+   {
+    "id": "notes85",
+    "text": "notes85"
+   },
+   {
+    "id": "hits85",
+    "text": "hits85"
+   },
+   {
+    "id": "said85",
+    "text": "said85"
+   },
+   {
+    "id": "sound85",
+    "text": "sound85"
+   },
+   {
+    "id": "pattern85",
+    "text": "pattern85"
+   },
+   {
+    "id": "piece85",
+    "text": "piece85"
+   }
+  ]
+ },
+ {
   "name": "lib-sdk",
   "title": "The sdk library",
   "about": "The sdk library builds a studio: a page of your own with panels, pads, pictures and rules that play the open song. Every function returns a map, and nothing happens until the studio opens.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.48",
+  "number": "6.49",
   "path": "ref/lib-sdk",
   "cells": 89,
   "heads": [
@@ -10661,7 +10701,7 @@
   "about": "The sideband library holds one function, the inside of a frequency shifter for a module of your own. A frequency shifter moves every part of a sound by the same number of Hz.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.49",
+  "number": "6.50",
   "path": "ref/lib-sideband",
   "cells": 1,
   "heads": [
@@ -10681,7 +10721,7 @@
   "about": "The songs library holds the words that the demo songs are written in: tracks, chord sequences, sections, lanes, and notes from short lists. A script that defines one of these names for itself uses its own.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.50",
+  "number": "6.51",
   "path": "ref/lib-songs",
   "cells": 30,
   "heads": [
@@ -10817,7 +10857,7 @@
   "about": "The step-compose library holds the decisions of the guided composer: its steps, the genres near a genre, and the variations it offers at each step. It returns plans and does not change the song.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.51",
+  "number": "6.52",
   "path": "ref/lib-step-compose",
   "cells": 11,
   "heads": [
@@ -10877,7 +10917,7 @@
   "about": "The studio library describes a loop studio, a screen for a phone with a drum kit and up to two bass lines. A script sets studio to a map, and the lists in it hold the controls made here.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.52",
+  "number": "6.53",
   "path": "ref/lib-studio",
   "cells": 13,
   "heads": [
@@ -10945,7 +10985,7 @@
   "about": "The studios library puts the tape, oscillator and grain tools on tracks, plays a recording from the keys, and writes the short pieces that use them. Its functions change the open song.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.53",
+  "number": "6.54",
   "path": "ref/lib-studios",
   "cells": 9,
   "heads": [
@@ -10997,7 +11037,7 @@
   "about": "The theory library works with scales, degrees, chords and numerals. It uses the same scales and chord qualities as the song.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.54",
+  "number": "6.55",
   "path": "ref/lib-theory",
   "cells": 36,
   "heads": [
@@ -11157,7 +11197,7 @@
   "about": "The theory-tables library holds the scales and the chord qualities of the program as maps and lists. The library theory reads them, and most scripts use the functions there.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.55",
+  "number": "6.56",
   "path": "ref/lib-theory-tables",
   "cells": 4,
   "heads": [
@@ -11189,7 +11229,7 @@
   "about": "The transform-lanes library changes a pattern bar by bar with lanes of values, and leaves the original notes alone. The transform lanes of the Studio run on it.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.56",
+  "number": "6.57",
   "path": "ref/lib-transform-lanes",
   "cells": 10,
   "heads": [
@@ -11245,7 +11285,7 @@
   "about": "The universal-gm library builds one instrument that blends between two sounds. The sounds come from twelve ways of making sound, called cores, and from a trained model of all 128 General MIDI programs.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.57",
+  "number": "6.58",
   "path": "ref/lib-universal-gm",
   "cells": 17,
   "heads": [
@@ -11329,7 +11369,7 @@
   "about": "The west library adds modules for a rack in the West Coast manner. A plain wave gains harmonics by modulation and folding, and a low-pass gate opens its tone and its level together.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.58",
+  "number": "6.59",
   "path": "ref/lib-west",
   "cells": 7,
   "heads": [
@@ -11373,7 +11413,7 @@
   "about": "The west200 library adds the numbered modules of a large West Coast system. This page holds its oscillators, its source of random voltages and its touch keyboard.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.59",
+  "number": "6.60",
   "path": "ref/lib-west200",
   "cells": 8,
   "heads": [
@@ -11421,7 +11461,7 @@
   "about": "The west200-cabinet library builds a whole West Coast system with one call: the full cabinet of 25 modules, or the small suitcase.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.60",
+  "number": "6.61",
   "path": "ref/lib-west200-cabinet",
   "cells": 3,
   "heads": [
@@ -11449,7 +11489,7 @@
   "about": "The west200-control library holds what makes voltages and time in the West Coast system: function generators, envelopes, a pulser, sequencers and voltage mixers.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.61",
+  "number": "6.62",
   "path": "ref/lib-west200-control",
   "cells": 12,
   "heads": [
@@ -11513,7 +11553,7 @@
   "about": "The west200-generators library holds a drawn envelope, a second complex oscillator, envelope detectors, a comb filter, random voltages and a panel of small modules.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.62",
+  "number": "6.63",
   "path": "ref/lib-west200-generators",
   "cells": 12,
   "heads": [
@@ -11577,7 +11617,7 @@
   "about": "The west200-shapers library holds what shapes a sound in the West Coast system: low-pass gates, a filter, a frequency shifter, a bank of bands, a delay and a mixer.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.63",
+  "number": "6.64",
   "path": "ref/lib-west200-shapers",
   "cells": 8,
   "heads": [
@@ -11625,7 +11665,7 @@
   "about": "The widgets library makes the controls of a document cell: knobs, switches, an XY pad, step grids and a wave cube. It brings in the controls library, so sliders, menus and text lines work too.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.64",
+  "number": "6.65",
   "path": "ref/lib-widgets",
   "cells": 5,
   "heads": [
@@ -11661,7 +11701,7 @@
   "about": "The writing library writes parts from short lines of text: chords by name, a bass, a chorale in four voices, and drums. Each function replaces the pattern that a track shows and makes it 64 steps long.",
   "part": "library",
   "group": "Libraries",
-  "number": "6.65",
+  "number": "6.66",
   "path": "ref/lib-writing",
   "cells": 8,
   "heads": [
@@ -11709,7 +11749,7 @@
   "about": "The arrangement is the order of the song. These commands make scenes and sections, move and repeat them, join them with transitions, and place tracks in the space around the listener.",
   "part": "library",
   "group": "Commands",
-  "number": "6.66",
+  "number": "6.67",
   "path": "ref/cmd-arrange",
   "cells": 49,
   "heads": [
@@ -11921,7 +11961,7 @@
   "about": "An AUDIO track plays recordings in place of notes. Each recording is a take, and a clip plays a take, or a part of it, at a place in the song. These commands record, place, cut and edit them.",
   "part": "library",
   "group": "Commands",
-  "number": "6.67",
+  "number": "6.68",
   "path": "ref/cmd-audio",
   "cells": 28,
   "heads": [
@@ -12057,7 +12097,7 @@
   "about": "Automation changes a setting as the music plays. A lane in a pattern holds a value for each step, and a song lane holds a curve over the bars of the song.",
   "part": "library",
   "group": "Commands",
-  "number": "6.68",
+  "number": "6.69",
   "path": "ref/cmd-automation",
   "cells": 31,
   "heads": [
@@ -12197,7 +12237,7 @@
   "about": "The band writes songs. Choose one of its genres and it makes a whole song: a drum part, a bass line, chords and a tune, with sections and a mix. These commands choose the genre and the players, and make the songs.",
   "part": "library",
   "group": "Commands",
-  "number": "6.69",
+  "number": "6.70",
   "path": "ref/cmd-band",
   "cells": 18,
   "heads": [
@@ -12285,7 +12325,7 @@
   "about": "These commands make a sound work as a sound chip does. A chip gives the sound chip voices and macros, and a driver gives it tables. Both change the sound many times a second, a tick at a time.",
   "part": "library",
   "group": "Commands",
-  "number": "6.70",
+  "number": "6.71",
   "path": "ref/cmd-chip",
   "cells": 33,
   "heads": [
@@ -12433,7 +12473,7 @@
   "about": "A chord sequence is a list of chords with a length for each one. These commands write sequences, change their chords, and choose which scenes play them. Tracks that follow the chords change their notes with the sequence.",
   "part": "library",
   "group": "Commands",
-  "number": "6.71",
+  "number": "6.72",
   "path": "ref/cmd-chord",
   "cells": 49,
   "heads": [
@@ -12645,7 +12685,7 @@
   "about": "The design commands make instruments, sound effects, pictures, wipes and pattern changes from small parts joined by cables. A finished design belongs to the song.",
   "part": "library",
   "group": "Commands",
-  "number": "6.72",
+  "number": "6.73",
   "path": "ref/cmd-design",
   "cells": 53,
   "heads": [
@@ -12881,7 +12921,7 @@
   "about": "The design.genre commands write a genre: a sketch from which the band composes whole songs. It holds a tempo, a beat, three themes, chords, players, a form and rules.",
   "part": "library",
   "group": "Commands",
-  "number": "6.73",
+  "number": "6.74",
   "path": "ref/cmd-design-genre",
   "cells": 105,
   "heads": [
@@ -13317,7 +13357,7 @@
   "about": "A drum track plays a kit of eight pads. These commands write the hits of its pattern, step by step, and mix each pad on a strip of its own.",
   "part": "library",
   "group": "Commands",
-  "number": "6.74",
+  "number": "6.75",
   "path": "ref/cmd-drum",
   "cells": 22,
   "heads": [
@@ -13421,7 +13461,7 @@
   "about": "An insert is an effect in the path of one track, pad, group or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.",
   "part": "library",
   "group": "Commands",
-  "number": "6.75",
+  "number": "6.76",
   "path": "ref/cmd-insert",
   "cells": 18,
   "heads": [
@@ -13509,7 +13549,7 @@
   "about": "The program teaches with tutorials and courses. A tutorial is a short set of steps that ends with a finished piece. A course teaches a subject in phases, each with an example, a task and a check.",
   "part": "library",
   "group": "Commands",
-  "number": "6.76",
+  "number": "6.77",
   "path": "ref/cmd-lesson",
   "cells": 23,
   "heads": [
@@ -13621,7 +13661,7 @@
   "about": "These commands work with recorded sound that goes round. They are for the LOOPER page, the Loss studio, the two DJ decks and the tape studio.",
   "part": "library",
   "group": "Commands",
-  "number": "6.77",
+  "number": "6.78",
   "path": "ref/cmd-loop",
   "cells": 47,
   "heads": [
@@ -13897,7 +13937,7 @@
   "about": "On a phone or another small screen, the program shows LO-RES pages: one thing at a time, with large controls. These commands move through those pages and set what a tap does. They change the screen, not the song.",
   "part": "library",
   "group": "Commands",
-  "number": "6.78",
+  "number": "6.79",
   "path": "ref/cmd-lores",
   "cells": 19,
   "heads": [
@@ -13989,7 +14029,7 @@
   "about": "A mangle changes the notes of a pattern each time it plays, and leaves the written notes as they are. The commands that start with mangle build a chain of mangles. The commands that start with sdk work the studio builder, a tool of the full machine for making a studio of your own.",
   "part": "library",
   "group": "Commands",
-  "number": "6.79",
+  "number": "6.80",
   "path": "ref/cmd-mangle",
   "cells": 30,
   "heads": [
@@ -14129,7 +14169,7 @@
   "about": "The mixer joins the tracks into one sound. These commands set the three shared effects, the order they run in, and the master strip that the whole song goes through. The level, pan and sends of one track are track commands.",
   "part": "library",
   "group": "Commands",
-  "number": "6.80",
+  "number": "6.81",
   "path": "ref/cmd-mix",
   "cells": 35,
   "heads": [
@@ -14285,7 +14325,7 @@
   "about": "Modulation moves a value of the sound while a note plays. These commands set the four LFOs, the envelopes, and the routes that join a source, such as an LFO, to a destination, such as the filter.",
   "part": "library",
   "group": "Commands",
-  "number": "6.81",
+  "number": "6.82",
   "path": "ref/cmd-modulation",
   "cells": 39,
   "heads": [
@@ -14457,7 +14497,7 @@
   "about": "The motion commands draw animated scenes for the video layers. A scene is a stage of 320 by 200 pixels with up to 16 shapes, and each shape moves between poses that are saved at keys on a timeline.",
   "part": "library",
   "group": "Commands",
-  "number": "6.82",
+  "number": "6.83",
   "path": "ref/cmd-motion",
   "cells": 29,
   "heads": [
@@ -14589,7 +14629,7 @@
   "about": "A sound has four operators, A to D. Each one is a source: a wave, a recording, a voice, a modelled instrument, or a whole FM voice. These commands choose what an operator is and set its values.",
   "part": "library",
   "group": "Commands",
-  "number": "6.83",
+  "number": "6.84",
   "path": "ref/cmd-op",
   "cells": 47,
   "heads": [
@@ -14805,7 +14845,7 @@
   "about": "The paint commands draw the pictures that the video layers show. A picture is 320 by 200 pixels in 256 colors, and it can hold up to 64 frames for an animation.",
   "part": "library",
   "group": "Commands",
-  "number": "6.84",
+  "number": "6.85",
   "path": "ref/cmd-paint",
   "cells": 86,
   "heads": [
@@ -15165,7 +15205,7 @@
   "about": "A path is a list of places that a point visits by itself, with a time for each. It can move an operator through a cube of waves, move the filter, or be the source of any modulation route.",
   "part": "library",
   "group": "Commands",
-  "number": "6.85",
+  "number": "6.86",
   "path": "ref/cmd-paths",
   "cells": 28,
   "heads": [
@@ -15293,7 +15333,7 @@
   "about": "A pattern is a list of notes that a track plays, step by step. These commands make, name and divide patterns, write and change their notes, and choose which pattern plays in each section.",
   "part": "library",
   "group": "Commands",
-  "number": "6.86",
+  "number": "6.87",
   "path": "ref/cmd-pattern",
   "cells": 43,
   "heads": [
@@ -15481,7 +15521,7 @@
   "about": "A studio is a small place to play, learn or build one thing, with its own controls and its own song. These commands open studios, work inside them, and bring what you made back to your song. They also set how the program looks and starts.",
   "part": "library",
   "group": "Commands",
-  "number": "6.87",
+  "number": "6.88",
   "path": "ref/cmd-room",
   "cells": 45,
   "heads": [
@@ -15717,7 +15757,7 @@
   "about": "A sample is a recorded sound. These commands look through the library of recorded instruments, put one on a sound, cut it into slices, find its loop, and set how it is played back.",
   "part": "library",
   "group": "Commands",
-  "number": "6.88",
+  "number": "6.89",
   "path": "ref/cmd-sample",
   "cells": 18,
   "heads": [
@@ -15813,7 +15853,7 @@
   "about": "These commands work only on the screen of the full machine. A script cannot run them, because each one opens a menu, moves the help, or works on the script itself.",
   "part": "library",
   "group": "Commands",
-  "number": "6.89",
+  "number": "6.90",
   "path": "ref/cmd-screen",
   "cells": 0,
   "heads": [
@@ -15833,7 +15873,7 @@
   "about": "These commands choose notes in the pattern shown now and change the chosen notes together. The commands that start with sub divide part of a pattern into versions that take turns.",
   "part": "library",
   "group": "Commands",
-  "number": "6.90",
+  "number": "6.91",
   "path": "ref/cmd-select",
   "cells": 30,
   "heads": [
@@ -15969,7 +16009,7 @@
   "about": "These commands set what every track shares: the tempo, the key, the scale and the tuning. They also start, save, open and export songs, and take back changes.",
   "part": "library",
   "group": "Commands",
-  "number": "6.91",
+  "number": "6.92",
   "path": "ref/cmd-song",
   "cells": 25,
   "heads": [
@@ -16085,7 +16125,7 @@
   "about": "A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wavetable along a path.",
   "part": "library",
   "group": "Commands",
-  "number": "6.92",
+  "number": "6.93",
   "path": "ref/cmd-sound",
   "cells": 44,
   "heads": [
@@ -16289,7 +16329,7 @@
   "about": "A wavetable set is a row or a cube of waves, called frames, that a TABLE operator reads. These commands make, draw, copy and order the frames of a set, and put the set on an operator.",
   "part": "library",
   "group": "Commands",
-  "number": "6.93",
+  "number": "6.94",
   "path": "ref/cmd-table",
   "cells": 30,
   "heads": [
@@ -16425,7 +16465,7 @@
   "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks, send them to groups, tune them, and connect them to keyboards and other equipment.",
   "part": "library",
   "group": "Commands",
-  "number": "6.94",
+  "number": "6.95",
   "path": "ref/cmd-track",
   "cells": 67,
   "heads": [
@@ -16725,7 +16765,7 @@
   "about": "These commands start and stop the music, play notes and record. They also hold the moves of the PERFORM view, the small studios that you play by hand, and the jam room for several players.",
   "part": "library",
   "group": "Commands",
-  "number": "6.95",
+  "number": "6.96",
   "path": "ref/cmd-transport",
   "cells": 61,
   "heads": [
@@ -16989,7 +17029,7 @@
   "about": "The vid commands make the picture that plays with a song. Four layers are drawn one over the other, and cues in the sequence change what a layer shows from bar to bar.",
   "part": "library",
   "group": "Commands",
-  "number": "6.96",
+  "number": "6.97",
   "path": "ref/cmd-video",
   "cells": 144,
   "heads": [
@@ -17621,7 +17661,7 @@
   "about": "These commands choose what the screen shows and set the options of the machine as a whole. The commands that start with go open the pages of the full machine.",
   "part": "library",
   "group": "Commands",
-  "number": "6.97",
+  "number": "6.98",
   "path": "ref/cmd-view",
   "cells": 43,
   "heads": [
@@ -17809,7 +17849,7 @@
   "about": "A VOICE operator sings the words of a pattern, with one to four singers. These commands choose who sings and how: the voice, the engine that makes it, the style, the vowels, the vibrato and the way the pitch moves.",
   "part": "library",
   "group": "Commands",
-  "number": "6.98",
+  "number": "6.99",
   "path": "ref/cmd-voice",
   "cells": 84,
   "heads": [
@@ -18161,7 +18201,7 @@
   "about": "Words are syllables on the notes of a pattern, and a VOICE operator sings them. These commands write the words, open the editors for them, and set how a word is pronounced.",
   "part": "library",
   "group": "Commands",
-  "number": "6.99",
+  "number": "6.100",
   "path": "ref/cmd-words",
   "cells": 6,
   "heads": [
@@ -18201,7 +18241,7 @@
   "about": "Lists the nodes of a sound design, the boxes you wire together to make an effect or a voice.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "6.100",
+  "number": "6.101",
   "path": "ref/words-dsp",
   "cells": 0,
   "heads": [
@@ -18557,7 +18597,7 @@
   "about": "Lists the functions of an effect, the program that runs for every sample of the sound of a track.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "6.101",
+  "number": "6.102",
   "path": "ref/words-effect",
   "cells": 1,
   "heads": [
@@ -18573,7 +18613,7 @@
   "about": "Lists what a mangle written in SPL can read, set and calculate for each note.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "6.102",
+  "number": "6.103",
   "path": "ref/words-mangle",
   "cells": 1,
   "heads": [
@@ -18601,7 +18641,7 @@
   "about": "Lists the nodes of a mangle design, the boxes you wire together to rewrite or make notes.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "6.103",
+  "number": "6.104",
   "path": "ref/words-note",
   "cells": 0,
   "heads": [
@@ -18761,7 +18801,7 @@
   "about": "Lists the nodes of a picture design, the boxes you wire together to give each pixel its color.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "6.104",
+  "number": "6.105",
   "path": "ref/words-pixel",
   "cells": 0,
   "heads": [

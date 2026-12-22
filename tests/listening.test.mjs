@@ -12,7 +12,7 @@ const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (
 const tmp = mkdtempSync(join(tmpdir(), 'listening')), dir = join(tmp, 'one');
 try {
   // the engine's renders: a model sounds, and the same job twice is the same sound
-  const job = i => ({ out: join(tmp, i + '.f32'), preset: 'MODEL TRUMPET', notes: [[.01, 60, 80, .4]], secs: .5 });
+  const job = i => ({ out: join(tmp, i + '.f32'), preset: 'Trumpet, model', notes: [[.01, 60, 80, .4]], secs: .5 });
   await render({ jobs: [job(0), job(1)] }, 1);
   const [x, y] = [0, 1].map(i => readFileSync(job(i).out)), f = new Float32Array(x.buffer, x.byteOffset, x.length / 4);
   check(f.some(v => Math.abs(v) > .001), 'a preset is played'); check(x.equals(y), 'and played alike twice');

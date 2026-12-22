@@ -201,9 +201,9 @@ song.name value="OLD HUNDREDTH"
 song.bpm value=84
 song.key value=7
 let sounds = [
-  ["ADDITIVE ORGAN", "ADDITIVE ORGAN", "ADDITIVE ORGAN", "ADDITIVE ORGAN"],
-  ["STRING SECTION", "STRING SECTION", "CELLO", "CELLO"],
-  ["TUBULAR BELLS", "GLASS PAD", "GLASS PAD", "SUB BASS"],
+  ["Drawbar and pipe organ", "Drawbar and pipe organ", "Drawbar and pipe organ", "Drawbar and pipe organ"],
+  ["String section, sampled", "String section, sampled", "Cello, sampled", "Cello, sampled"],
+  ["Tubular bells, sampled", "GLASS PAD", "GLASS PAD", "SUB BASS"],
   ["SQUARE LEAD", "SQUARE LEAD", "SQUARE LEAD", "SQUARE BASS"]
 ][who.value]
 for words in four_ as i
@@ -322,7 +322,7 @@ end
 let bars_ = ceil(len(hand) * each_.value / 16)
 pattern.len value=bars_ * 16
 note.add notes=out
-drums(0, "KIT", "BRUSH", 58, [0, 0, 16])
+drums(0, "KIT", "Brush kit, sampled", 58, [0, 0, 16])
 beat("SLOW", {K: "x.........x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 90, 56, 100, 0)
 section.bars k=0 bars=bars_
 ```

@@ -229,7 +229,7 @@ song.bpm value=112
 song.key value=0
 song.scale value="MINOR"
 sequence(0, [["i", "MIN"], ["VI", "MAJ"], ["III", "MAJ"], ["VII", "MAJ"]])
-drums(0, "DRUMS", "CLUB", 72, [0, 0, 8])
+drums(0, "DRUMS", "Club kit", 72, [0, 0, 8])
 beat("MAIN", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x."}, 100, 70, 118, 0)
 setup(1, 1, "BASS", 74, [0, 0, 0])
 preset.load for="patch" name="Fat saw bass" t=1

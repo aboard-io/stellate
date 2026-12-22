@@ -92,7 +92,7 @@ use "songs"
 use "widgets"
 def play_on_track(t, what, bar_, bars_)
   if what == "drums"
-    drums(t, "DRUMS", "ACOUSTIC", 78, [0, 0, 0])
+    drums(t, "DRUMS", "Acoustic kit, sampled", 78, [0, 0, 0])
     pattern.len value=bars_ * 16
     note.add notes=drum_grid({K: "x.....x.x.......", S: "....x..x.x..x...", H: "x.x.x.x.x.x.x.x."}, {X: 120, x: 104, hat: 74}, bar_ * 16)
   end

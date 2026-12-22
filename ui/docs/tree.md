@@ -357,27 +357,27 @@ def give(t, name, sound, level, sends, notes)
   pattern.len value=256
   note.add notes=notes
 end
-give(2, "SPRING", "KALIMBA", 80, [18, 0, 30], growing(all_, starts))
+give(2, "SPRING", "Kalimba, sampled", 80, [18, 0, 30], growing(all_, starts))
 give(4, "SUMMER", "SYNTH PLUCK", 62, [14, 0, 22], climbing(tree, 64))
-give(5, "AUTUMN", "MUSIC BOX", 70, [22, 0, 34], fall_notes(fell))
+give(5, "AUTUMN", "Music box, sampled", 70, [22, 0, 34], fall_notes(fell))
 let bare = []
 for b in [tree, tree.kids[0], tree.kids[1], tree, tree.kids[1]] as i
   push(bare, {s: 196 + i * 10, n: tone(b) + 12, l: 10, v: 88 - i * 8})
 end
-give(6, "WINTER", "TUBULAR BELLS", 58, [0, 0, 60], bare)
+give(6, "WINTER", "Tubular bells, sampled", 58, [0, 0, 60], bare)
 let floor_ = []
 for r in [[0, 38, 32], [32, 43, 32], [64, 43, 32], [96, 45, 32], [128, 47, 32], [160, 43, 32], [192, 40, 32], [224, 38, 32]]
   push(floor_, {s: r[0], n: r[1], l: r[2], v: 78})
 end
-give(1, "ROOTS", "CELLO", 58, [0, 0, 26], floor_)
+give(1, "ROOTS", "Cello, sampled", 58, [0, 0, 26], floor_)
 let air = []
 for r in [[0, [57, 62, 66]], [32, [59, 62, 66]], [64, [59, 62, 66, 69]], [96, [57, 61, 64, 69]], [128, [57, 62, 66]], [160, [59, 62, 66]], [192, [55, 59, 66]], [224, [57, 62, 64]]]
   for n in r[1]
     push(air, {s: r[0], n: n, l: 32, v: 70})
   end
 end
-give(3, "AIR", "WARM PAD", 48, [0, 24, 44], air)
-drums(0, "RAIN AND FEET", "BRUSH", 50, [0, 0, 20])
+give(3, "AIR", "Warm pad, sampled", 48, [0, 24, 44], air)
+drums(0, "RAIN AND FEET", "Brush kit, sampled", 50, [0, 0, 20])
 let feet = []
 for s in range(64, 176)
   if s % 16 == 0 or s % 16 == 10

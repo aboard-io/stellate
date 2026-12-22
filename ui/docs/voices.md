@@ -172,7 +172,7 @@ song.bpm value=78
 song.key value=0
 sequence(0, [["I", "MAJ"], ["VI", "MIN"], ["IV", "MAJ"], ["V", "MAJ"]])
 preset.load for="fx" slot=2 name="Small hall"
-drums(0, "DRUMS", "RHYTHM BOX", 46, [0, 0, 15])
+drums(0, "DRUMS", "Rhythm box kit", 46, [0, 0, 15])
 beat("SOFT", {K: "x.....x.x.......", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 90, 56, 104, 0)
 setup(1, 1, "BASS", 66, [0, 0, 0])
 preset.load for="patch" name="Sub bass" t=1

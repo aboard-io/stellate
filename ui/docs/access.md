@@ -152,7 +152,7 @@ A script can say what is in a song, as a check without the timeline. This cell m
 use "songs"
 song.init
 song.bpm value=110
-drums(0, "DRUMS", "CLUB", 74, [0, 0, 10])
+drums(0, "DRUMS", "Club kit", 74, [0, 0, 10])
 beat("FLOOR", {K: "x...x...x...x...", C: "....x.......x..."}, 100, 70, 118, 0)
 setup(1, 1, "BASS", 80, [0, 0, 0])
 phrase.put t=1 bar=1 bars=1 text="c2@4 c2@4 g2@4 c2@4"

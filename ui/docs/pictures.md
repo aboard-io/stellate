@@ -55,7 +55,7 @@ use "neon"
 song.init
 song.name value="FOUR LAMPS"
 song.bpm value=112
-drums(0, "KIT", "CLUB", 76, [0, 0, 14])
+drums(0, "KIT", "Club kit", 76, [0, 0, 14])
 beat("FLOOR", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x."}, 104, 70, 118, 0)
 
 motion.new bars=1 palette=[
@@ -161,7 +161,7 @@ let zoom = slider("zoom", "Zoom", 0, 3, 1)
 song.init
 song.name value="MUNCHING SQUARES"
 song.bpm value=126
-drums(0, "KIT", "CHIP VOICE KIT", 70, [0, 0, 0])
+drums(0, "KIT", "Chip kit", 70, [0, 0, 0])
 beat("CHIP", {K: "x..x..x.x..x..x.", S: "....x.......x..x", H: "x.x.x.x.x.x.x.x."}, 104, 60, 118, 0)
 setup(5, 1, "CHIP", 44, [25, 0, 0])
 preset.load for="patch" name="Chip duty sweep" t=5
@@ -257,7 +257,7 @@ use "songs"
 song.init
 song.name value="SLAP"
 song.bpm value=104
-drums(0, "DRUMS", "CLUB", 72, [0, 0, 0])
+drums(0, "DRUMS", "Club kit", 72, [0, 0, 0])
 beat("BEAT", {K: "x.....x...x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 104, 70, 118, 0)
 effect "SLAP"
   about "One echo and its repeats."

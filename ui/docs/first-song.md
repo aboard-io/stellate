@@ -134,7 +134,7 @@ song.bpm value=118
 song.key value=9
 song.scale value="MINOR"
 
-drums(0, "DRUMS", "CLUB", 74, [0, 0, 10])
+drums(0, "DRUMS", "Club kit", 74, [0, 0, 10])
 beat("FLOOR", {
   K: "x...x...x...x...",
   C: "....x.......x...",

@@ -16,7 +16,7 @@ You make a song with a bass line, a filter that moves over four bars, a drum pat
 
 ## Write sixteen plain steps
 
-This cell makes an empty song, loads the bass sound `ACID BOX` and writes one short note on each step. `n` is the pitch, and 33 is a low A. The list `line` holds how many semitones each note is above it.
+This cell makes an empty song, loads the bass sound `Acid bass` and writes one short note on each step. `n` is the pitch, and 33 is a low A. The list `line` holds how many semitones each note is above it.
 
 ```spl
 use "songs"
@@ -125,7 +125,7 @@ The plot under the cell shows the lane. Listen for the filter, which is widest i
 This cell adds a drum pattern and a second acid sound on another track. The second track has an [`ACID` mangle](mangles.md), which makes a line from a seed. The same seed gives the same line.
 
 ```spl
-drums(0, "KIT", "CLUB", 72, [0, 0, 8])
+drums(0, "KIT", "Club kit", 72, [0, 0, 8])
 beat("ROOM", {
   K: "x...x...x...x...",
   C: "....x.......x...",

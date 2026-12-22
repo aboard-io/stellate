@@ -158,7 +158,7 @@ marks
 song.init
 song.name value="PIECES"
 song.bpm value=104
-drums(0, "DRUMS", "LO-FI", 66, [0, 0, 5])
+drums(0, "DRUMS", "Lo-fi kit, sampled", 66, [0, 0, 5])
 beat("BEAT", {K: "x.....x...x.....", S: "....x.......x..x", H: "x.x.x.x.x.x.x.x."}, 104, 70, 118, 0)
 setup(2, 0, "CHIMES", 84, [25, 0, 20])
 sound.init

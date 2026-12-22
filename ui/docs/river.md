@@ -80,7 +80,7 @@ The bass does not follow the chords. Its low D stays while the pad changes above
 This cell adds drums and a riff of two bars. Listen for the low D under the second chord.
 
 ```spl
-drums(1, "DRUMS", "ACOUSTIC", 66, [0, 0, 12])
+drums(1, "DRUMS", "Acoustic kit, sampled", 66, [0, 0, 12])
 beat("VERSE", {
   K: "x.....x...x.....",
   S: "....x.......x...",

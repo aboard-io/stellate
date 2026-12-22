@@ -146,7 +146,7 @@ use "songs"
 song.init
 song.name value="LOOK INSIDE"
 song.bpm value=104
-drums(0, "DRUMS", "CLUB", 74, [0, 0, 8])
+drums(0, "DRUMS", "Club kit", 74, [0, 0, 8])
 beat("BEAT", {K: "x...x...x...x...", H: "..x...x...x...x."}, 104, 70, 118, 0)
 setup(2, 0, "KEYS", 70, [0, 0, 20])
 preset.load for="patch" name="Tine piano, FM" t=2
