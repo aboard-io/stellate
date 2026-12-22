@@ -298,7 +298,9 @@ const withGrooves = (k, v) => {
   return v;
 };
 // the song as the engine reads it (version 3)
-M.songForEngine = (source=M.song) => JSON.stringify(source, withGrooves);
+// (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
+const playedSong = (/** @type {any} */ s) => { const H = typeof window !== 'undefined' && window.S88Hosts; return H ? H.expand(s) : s; };
+M.songForEngine = (source=M.song) => JSON.stringify(playedSong(source), withGrooves);
 // what the engine has: the song as last sent (a copy), so an edit to patches alone goes as setValues, its changed values
 // ([path, value] pairs: a slider on SOUND, TABLE or MOD), not the whole song: the browser's engine reads a song in its
 // audio thread, and a whole song every 50 ms of a drag was heard as glitches. The video's values (section 43) go so too:
@@ -383,12 +385,12 @@ const sendSong = () => {
   commitTimer = null; lastCommit = performance.now();
   // a whole song in while it plays (COMPOSE's MIX IN, its UNDO): the engine takes it at the next bar, the place kept
   const atBar = M.replaceAtBar; M.replaceAtBar = false;
-  const edits = atBar ? null : patchEdits(sent, M.song);
+  const song = playedSong(M.song), edits = atBar ? null : patchEdits(sent, song);
   if (edits && !edits.length) return;
   if (edits) { sendEdit('setValues', edits).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v; } return; }
   const text = M.songForEngine();
   void sendEdit(atBar ? 'replaceSong' : 'setSong', text);
-  sent = M.song && (M.song.v || 0) >= 3 ? JSON.parse(JSON.stringify(M.song)) : null;
+  sent = song && (song.v || 0) >= 3 ? JSON.parse(JSON.stringify(song)) : null;
 };
 // the next song sent goes in at the next bar while playing (replaceSong), not at once (setSong)
 M.replaceAtBar = false;
@@ -410,7 +412,7 @@ M.songJSON = () => JSON.stringify(M.song);
 async function fetchSong(why) {
   const json = await call('getSong');
   if (!json || json === 'null') return; // (it has none yet)
-  if (M.onEngineSong && M.song) { M.onEngineSong(typeof json === 'string' ? JSON.parse(json) : json, why); return; }
+  if (M.onEngineSong && M.song) { const got = typeof json === 'string' ? JSON.parse(json) : json, H = window.S88Hosts; M.onEngineSong(H ? H.strip(got, M.song) : got, why); return; }
   loadSong(json);
   M.onSongChanged && M.onSongChanged(M.song);
 }
@@ -479,6 +481,7 @@ function applyParams(p) { // host automation and perform ramps: ops for the scre
   for (let i = 0; i < p.length && i < M.NUM_PARAMS; ++i) {
     const q = M.PARAMS[i];
     if (q.track != null && !s.tracks[q.track]) continue;
+    if (q.track != null && (s.tracks[q.track].host || { id: 'rack' }).id !== 'rack') continue; // (a studio's parts: their levels are worked out from the track's, never the other way)
     if (M.paramGet(s, i) === p[i]) continue;
     const path = paramPath(s, i);
     if (guard && guard.size) {
@@ -729,11 +732,14 @@ M.sampleRate = () => rate;
 M.stepSamples = () => M.sampleRate() * 60 / (T.bpm || M.song.bpm || 120) / 4;
 M.play = () => call('play');
 M.stop = () => call('stop');
-M.noteOn = (t, note, vel = 100) => call('noteOn', t, note, vel);
-M.noteOff = (t, note) => call('noteOff', t, note);
-M.liveNoteOn = (t, note, vel = 100) => call('liveNoteOn', t, note, vel);
-M.liveNoteOff = (t, note) => call('liveNoteOff', t, note);
-M.keyIn = (t, key, vel = 100) => call('keyIn', t, key, vel, 64); // (vel 0: the key up)
+// (a studio of several parts takes the note in each: os/core/hosts.js. What the first says is the answer)
+/** @type {(cmd: string, t: number, note: number, vel?: number, ...more: number[]) => any} */
+const toParts = (cmd, t, note, vel, ...more) => { const H = window.S88Hosts, list = H ? H.keysOf(t, note, vel) : [[t, note, vel]]; let r; list.forEach((/** @type {any[]} */ [i, n, v], /** @type {number} */ k) => { const x = vel === undefined ? call(cmd, i, n) : call(cmd, i, n, vel === 0 ? 0 : v, ...more); if (!k) r = x; }); return r; };
+M.noteOn = (t, note, vel = 100) => toParts('noteOn', t, note, vel);
+M.noteOff = (t, note) => toParts('noteOff', t, note);
+M.liveNoteOn = (t, note, vel = 100) => toParts('liveNoteOn', t, note, vel);
+M.liveNoteOff = (t, note) => toParts('liveNoteOff', t, note);
+M.keyIn = (t, key, vel = 100) => toParts('keyIn', t, key, vel, 64); // (vel 0: the key up)
 M.allOff = () => call('allOff');
 M.allOffSoft = () => call('allOffSoft');
 M.say = t => call('say', t);

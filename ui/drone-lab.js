@@ -12,6 +12,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const pct = v => Math.round(v) + '%', signed = (v, u = '') => (v > 0 ? '+' : '') + v + u;
 const lab = { state: D ? D.preset('cab55') : null, run: null, busy: false, say: '', box: null, host: null, timer: 0, raf: 0, sel: [0, 0, 0, 0] };
+/** what the pictures show: its own engine, or as a track's instrument the song's */
+const seen = () => lab.run || lab.tap || null;
 const st = () => lab.state, bpm = () => (root.S88.song && root.S88.song.bpm) || 120;
 
 // ============================================================================ the sound
@@ -56,7 +58,7 @@ function stop() {
   head();
 }
 // the state moved: the engine told, about 30 times a second at most. A cube's waves are swapped with the voice down (dip)
-function push() { const r = lab.run; if (r && !r.pending) r.pending = setTimeout(send, 30); }
+function push() { if (lab.hosted) lab.hosted.changed(st()); const r = lab.run; if (r && !r.pending) r.pending = setTimeout(send, 30); }
 function send() {
   const r = lab.run, s = st(); if (!r) return;
   r.pending = 0;
@@ -86,6 +88,14 @@ function asSong() { // (one undo step: the song before comes back)
 }
 
 // ============================================================================ controls
+/** the song's output to look at, and what its engine says of our four voices (host.hosted.status) */
+function listen() {
+  const W = root.S88Web, node = W && W.output && W.output(), ac = node && W.context(); if (!node || !ac) return null;
+  const split = ac.createChannelSplitter(2), tap = (size, smooth) => { const a = ac.createAnalyser(); a.fftSize = size; a.smoothingTimeConstant = smooth; return a; }, r = { ac, past: [], bpm: bpm(), whole: tap(32768, 0.55), left: tap(4096, 0), right: tap(4096, 0), get status() { return lab.hosted && lab.hosted.status(); }, off: () => { try { node.disconnect(r.whole); node.disconnect(split); } catch (e) { /* (the engine has gone) */ } } };
+  node.connect(r.whole); node.connect(split); split.connect(r.left, 0); split.connect(r.right, 1);
+  r.db = new Float32Array(r.whole.frequencyBinCount); r.bins = new Uint8Array(r.whole.frequencyBinCount); r.l = new Float32Array(4096); r.r = new Float32Array(4096); r.mono = new Float32Array(4096); return r;
+}
+const deaf = () => { if (lab.tap) lab.tap.off(); lab.tap = null; };
 function el(parent, tag, cls, text) { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; if (parent) parent.append(x); return x; }
 function button(parent, text, tone, on, act) { const b = el(parent, 'button', 'p-btn' + (on ? ' active' : '') + (tone ? ' ' + tone : ''), text); b.type = 'button'; b.onclick = act; return b; }
 // the Studio's infoslider on one value of an object
@@ -168,14 +178,14 @@ function cube(parent, { label, axes, color, get, set, live, pane }) {
 
 // ============================================================================ the LFOs
 // where LFO i of voice k is now: { at: its place in its cycle, v: its value, -1..1 }, or null with the drone off
-const lfoNow = (k, i) => { const s = lab.run && lab.run.status, x = s && s.lfoNow && s.lfoNow[k] && s.lfoNow[k][i]; return x ? { at: x[0], v: x[1] } : null; };
+const lfoNow = (k, i) => { const s = seen() && seen().status, x = s && s.lfoNow && s.lfoNow[k] && s.lfoNow[k][i]; return x ? { at: x[0], v: x[1] } : null; };
 // how far voice k's LFOs have moved one place now, as a share of its range (0 with the drone off)
-const swing = (k, id) => { const p = D.place(id); return !lab.run || !p ? 0 : st().voices[k].lfo.reduce((a, q, n) => { const amt = q.to.reduce((b, t) => b + (t.dst === id ? t.amt : 0), 0), now = amt && lfoNow(k, n); return now ? a + now.v * amt / 100 * p.scale / 100 : a; }, 0); };
+const swing = (k, id) => { const p = D.place(id); return !seen() || !p ? 0 : st().voices[k].lfo.reduce((a, q, n) => { const amt = q.to.reduce((b, t) => b + (t.dst === id ? t.amt : 0), 0), now = amt && lfoNow(k, n); return now ? a + now.v * amt / 100 * p.scale / 100 : a; }, 0); };
 const swung = (k, ids, get) => () => { const by = ids.map(id => swing(k, id)); if (!by.some(Boolean)) return null; return get().map((x, i) => clamp(x + by[i], 0, 1)); };
 const LONG = 30; // (seconds of an LFO's past the pictures keep)
-function remember(t) { const r = lab.run; if (!r || !r.status || !r.status.lfoNow || t - (r.kept || 0) < 90) return; r.kept = t; r.past.push({ t, v: r.status.lfoNow.map(x => x && x.map(y => y[1])) }); while (r.past.length && t - r.past[0].t > LONG * 1000) r.past.shift(); }
+function remember(t) { const r = seen(); if (!r || !r.status || !r.status.lfoNow || t - (r.kept || 0) < 90) return; r.kept = t; r.past.push({ t, v: r.status.lfoNow.map(x => x && x.map(y => y[1])) }); while (r.past.length && t - r.past[0].t > LONG * 1000) r.past.shift(); }
 function trace(g, k, i, x, y, w, h, color) { // what it did, the newest at the right
-  const r = lab.run; if (!r || r.past.length < 2) return; const now = r.past[r.past.length - 1].t; let on = false;
+  const r = seen(); if (!r || r.past.length < 2) return; const now = r.past[r.past.length - 1].t; let on = false;
   g.beginPath(); for (const p of r.past) { const v = p.v[k]; if (!v) { on = false; continue; } const px = x + w * (1 - (now - p.t) / (LONG * 1000)), py = y + h / 2 - v[i] * h * 0.42; g[on ? 'lineTo' : 'moveTo'](px, py); on = true; } g.strokeStyle = color; g.lineWidth = 1.6; g.stroke();
 }
 const dot = (g, x, y) => { g.fillStyle = '#FFB800'; g.strokeStyle = '#111'; g.lineWidth = 1.5; g.fillRect(x - 3.5, y - 3.5, 7, 7); g.strokeRect(x - 3.5, y - 3.5, 7, 7); };
@@ -183,7 +193,7 @@ const dot = (g, x, y) => { g.fillStyle = '#FFB800'; g.strokeStyle = '#111'; g.li
 function lfoPicture(g, x, y, w, h, k, i, color) {
   const M = root.S88, l = st().voices[k].lfo[i], now = lfoNow(k, i), d = clamp(l.depth / 100 + swing(k, 'D' + (i + 1)), 0, 1), Y = v => y + h / 2 - v * h * 0.42, random = D.RANDOM.includes(l.shape);
   g.strokeStyle = '#D4D1C7'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.stroke();
-  if (random && now && lab.run.past.length > 1) trace(g, k, i, x, y, w - 4, h, color);
+  if (random && now && seen().past.length > 1) trace(g, k, i, x, y, w - 4, h, color);
   else { const n = Math.max(24, Math.round(w / 2)), off = random ? 0 : phaseOf(k, l), pts = random ? M.lfoPicture(l, 6, n) : Array.from({ length: n + 1 }, (_, j) => M.lfoShapeAt(l.shape, ((j / n * 0.9999 + (now ? 0 : off)) % 1) || 0.0001, l));
     g.beginPath(); pts.forEach((v, j) => g[j ? 'lineTo' : 'moveTo'](x + j / n * w, Y(v * d))); g.strokeStyle = color; g.lineWidth = 1.6; g.stroke(); }
   if (now) dot(g, random ? x + w - 4 : x + now.at * w, Y(clamp(now.v, -1, 1)));
@@ -208,7 +218,7 @@ const xyz = el(card, 'div', 'dl-three'); [['X', 'pos'], ['Y', 'posY'], ['Z', 'po
   if (l.div) slider(three, 'TIME', l, 'div', 1, last, q => M.LFO_DIVS[Math.round(q)], { def: 14, color, done: () => { const m = card.querySelector('[aria-label="LFO time"]'); if (m) m.value = String(l.div); } });
   else slider(three, 'RATE', l, 'rate', LOW, D.FASTEST, q => D.lfoTime({ rate: q, div: 0 }), { def: 20, color });
   slider(three, 'DEPTH', l, 'depth', 0, 100, pct, { def: 100, color }); slider(three, 'PHASE', l, 'phase', 0, 360, q => Math.round(q) + '°', { step: 5, def: 0, color });
-  button(three, 'COPY TO ALL', 't-blue', false, () => { D.copyLfo(st(), k, i, lab.run && lab.run.status && lab.run.status.lfoNow); push(); draw(); }).title = 'LFO ' + (i + 1) + ' of every voice becomes this one';
+  button(three, 'COPY TO ALL', 't-blue', false, () => { D.copyLfo(st(), k, i, seen() && seen().status && seen().status.lfoNow); push(); draw(); }).title = 'LFO ' + (i + 1) + ' of every voice becomes this one';
   const places = D.places(v, i), free = l.to.findIndex(t => !t.dst);
   l.to.forEach((t, q) => { // its sends: each place, and one row more
     if (!t.dst && q !== free) return;
@@ -263,7 +273,7 @@ function voiceCard(parent, k) {
   mute.setAttribute('aria-pressed', !!v.mute); solo.setAttribute('aria-pressed', !!v.solo);
   menu(card, 'Wave cube', D.CUBES.map(n => [n, n]), v.cube, n => { v.cube = n; push(); draw(); });
   cube(card, { label: 'Wave', axes: ['X', 'Y', 'Z'], color, get: () => [v.x / 127, v.y / 127, v.z / 127], set: n => { [v.x, v.y, v.z] = n.map(q => q * 127); },
-    live: () => { const p = lab.run && lab.run.status && lab.run.status.tablePos && lab.run.status.tablePos[k]; return p ? p.map(q => q / 127) : null; }, pane: wavePane(v) });
+    live: () => { const p = seen() && seen().status && seen().status.tablePos && seen().status.tablePos[k]; return p ? p.map(q => q / 127) : null; }, pane: wavePane(v) });
   const a = el(card, 'div', 'dl-two');
   slider(a, 'RATIO', v, 'ratio', 0, D.RATIOS.length - 1, i => D.RATIOS[i][0], { def: 4, color, done: labels });
   slider(a, 'FINE', v, 'fine', -50, 50, q => signed(q, 'ct'), { step: 0.5, def: 0, color, spread: false, done: labels });
@@ -348,8 +358,8 @@ const NONE = { mono: new Float32Array(1024), l: new Float32Array(1024), r: new F
 let last = 0, slow = 0;
 function frame(t) {
   lab.raf = root.requestAnimationFrame(frame);
-  if (!lab.box || !lab.box.isConnected || t - last < 30) return; last = t;
-  const r = lab.run, p = lab.pics, S = lab.scope || (lab.scope = root.S88Scope.make(16384)), pal = S.getPalette(), due = t - slow >= 50;
+  if (!lab.box || !lab.box.isConnected || t - last < 30) return; last = t; if (lab.hosted && !lab.tap) lab.tap = listen();
+  const r = seen(), p = lab.pics, S = lab.scope || (lab.scope = root.S88Scope.make(16384)), pal = S.getPalette(), due = t - slow >= 50;
   let data = NONE;
   if (r) {
     r.left.getFloatTimeDomainData(r.l); r.right.getFloatTimeDomainData(r.r); for (let i = 0; i < r.l.length; ++i) r.mono[i] = (r.l[i] + r.r[i]) / 2;
@@ -370,8 +380,8 @@ function labels() { for (const f of lab.labels) f(); }
 function head() {
   const h = lab.top; if (!h || !h.isConnected) return; h.textContent = '';
   const on = !!lab.run;
-  button(h, lab.busy ? 'STARTING' : on ? 'STOP DRONE' : 'DRONE ON', on ? 't-red' : 't-green', on, () => lab.run || lab.busy ? stop() : start()).setAttribute('aria-pressed', on);
-  button(h, 'KEEP IN SONG', 't-blue', false, keep).title = 'Adds the four voices to the song as tracks';
+  button(h, lab.busy ? 'STARTING' : on ? 'STOP DRONE' : lab.hosted ? 'HEAR IT ALONE' : 'DRONE ON', on ? 't-red' : 't-green', on, () => lab.run || lab.busy ? stop() : start()).setAttribute('aria-pressed', on);
+  if (!lab.hosted) button(h, 'KEEP IN SONG', 't-blue', false, keep).title = 'Adds the four voices to the song as tracks';
   const say = el(h, 'span', 'dl-say', lab.say); say.setAttribute('role', 'status');
   if (lab.full) button(h, 'OPEN AS A NEW SONG', 't-blue', false, asSong);
 }
@@ -391,13 +401,17 @@ function draw() {
   bank(wrap);
   if (focus) { const name = card && card.getAttribute('aria-label'), at = name ? box.querySelector(`[aria-label="${name}"]`) : box, back = at && [...at.querySelectorAll('[aria-label]')].find(x => x.getAttribute('aria-label') === focus); if (back) back.focus({ preventScroll: true }); }
 }
+/** (host.hosted: it is a track's instrument, ui/host-window.js, and its state is the song's: { state(), changed(state) }) */
 function mount(container, host) {
+  const hosted = (host && host.hosted) || null; if (hosted && !lab.hosted) lab.own = lab.state; if (hosted) lab.state = hosted.state(); else if (lab.hosted) lab.state = lab.own; lab.hosted = hosted; deaf();
   lab.box = container; lab.host = host || null; draw();
   const M = root.S88;
   if (!M.TABLE_ROM.some(x => x.name === 'VOWEL CUBE') && !lab.tables) lab.tables = M.loadTables().then(() => { if (lab.box === container && container.isConnected) draw(); }, () => { lab.tables = null; }); // (the waves the cubes show)
   if (!lab.raf) lab.raf = root.requestAnimationFrame(frame);
   if (!lab.timer) lab.timer = root.setInterval(() => { if (lab.box && !lab.box.isConnected && ++lab.gone > 2) unmount(); else if (lab.box && lab.box.isConnected) lab.gone = 0; }, 200); // (the page left without a word: silent)
 }
-function unmount() { stop(); root.cancelAnimationFrame(lab.raf); root.clearInterval(lab.timer); lab.raf = lab.timer = 0; lab.box = lab.top = null; lab.say = ''; lab.full = false; }
-root.S88DroneLab = { mount, stop: unmount, runtime: lab };
+function unmount() { stop(); deaf(); root.cancelAnimationFrame(lab.raf); root.clearInterval(lab.timer); lab.raf = lab.timer = 0; lab.box = lab.top = null; lab.say = ''; lab.full = false; if (lab.hosted) { lab.state = lab.own; lab.hosted = null; } }
+/** the song's state moved under the page (an undo) */
+function refresh() { if (!lab.hosted || !lab.box) return; const h = lab.hosted; lab.state = h.state(); lab.hosted = null; push(); lab.hosted = h; draw(); }
+root.S88DroneLab = { mount, refresh, stop: unmount, runtime: lab };
 })(typeof window !== 'undefined' ? window : globalThis);

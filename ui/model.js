@@ -408,6 +408,7 @@ M.DESTS = (() => {
   for (let ch = 1; ch <= 4; ++ch) for (const [p, r] of /** @type {[string, number][]} */ ([['FADER', 255], ['ZOOM', 512], ['X', 320], ['Y', 200], ['ROT X', 360], ['ROT Y', 360], ['ROT Z', 360], ['SPEED', 128]])) row('VID ' + ch + ' ' + p, 'VIDEO', 'track', 'lin', -r, r, 0, 0, '');
   // (docs/CUBE.md part two; appended, as the engine's) a cube operator's ORIGIN, moved apart from its point
   for (let k = 0; k < 4; ++k) for (const a of 'XYZ') row('OP ' + 'ABCD'[k] + ' ORIGIN ' + a, 'OP ' + 'ABCD'[k], 'voice', 'lin', -127, 127, 0, 0, a === 'X' ? 'TABLE' : 'CUBE'); // (Y and Z heard on a cube, as TABLE Y and Z)
+  for (let k = 1; k <= 12; ++k) V('RACK ' + k, 'RACK', 'lin', 0, 100, 0, 0, 'RACK'); // (docs/STUDIO-INSTRUMENTS.md: a rack's parameters; appended, as the engine's)
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -415,7 +416,7 @@ M.destOf = id => M.DESTS.find(x => x.id === id) || null;
 // a route's dst as an id ('CUTOFF'), whatever it was (an older song's number: what it always moved)
 M.destId = dst => typeof dst === 'number' ? (M.DEST_OF_NUMBER[dst] || 'OFF') : dst && M.destOf(dst) ? dst : 'OFF';
 // the MOD page's clusters and the pickers' first level, in order; each destination's group
-M.DEST_GROUPS = ['OP A', 'OP B', 'OP C', 'OP D', 'VOICE', 'FILTER', 'AMP', 'ENVELOPES', 'LFOS', 'DAC', 'SPEECH', 'SINGER', 'CHOIR', 'DRIVER', 'TRACK/MIX', 'INSERTS', 'PADS', 'EFFECTS', 'VIDEO'];
+M.DEST_GROUPS = ['OP A', 'OP B', 'OP C', 'OP D', 'VOICE', 'FILTER', 'AMP', 'ENVELOPES', 'LFOS', 'DAC', 'SPEECH', 'SINGER', 'CHOIR', 'DRIVER', 'RACK', 'TRACK/MIX', 'INSERTS', 'PADS', 'EFFECTS', 'VIDEO'];
 M.LANE_ONLY = ['PADS']; // groups a lane moves and a route does not (a drum pad's mute: on or off at a step)
 M.DEST_GROUP_NAMES = { VOICE: 'VOICE (EVERY OPERATOR)', 'TRACK/MIX': 'TRACK / MIX', VIDEO: 'VIDEO (THE PICTURE)' };
 M.destsIn = group => M.DESTS.filter(x => x.group === group);

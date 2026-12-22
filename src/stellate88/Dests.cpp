@@ -234,6 +234,8 @@ std::vector<DestDef> build() {
         const std::string g = std::string("OP ") + char('A' + k);
         for (int a = 0; a < 3; ++a) put({ "", "", DS_VOICE, DC_LIN, -127, 127, F_OP_OX + a, 0, 0, 0, false, a ? "CUBE" : "TABLE" }, g + " ORIGIN " + char('X' + a), g, k, 0); // (Y and Z heard on a cube, as TABLE Y and Z)
     }
+    // (docs/STUDIO-INSTRUMENTS.md; appended, the indexes above hold) a rack's twelve parameters
+    for (int k = 0; k < 12; ++k) put({ "", "", DS_VOICE, DC_LIN, 0, 100, F_RACK, 0, 0, 0, false, "RACK" }, "RACK " + std::to_string(k + 1), "RACK", k, 0);
     return d;
 }
 } // namespace
@@ -322,6 +324,7 @@ float* fieldOf(const DestDef& d, Patch& p, int op) {
     case F_ACCENT: return &p.accent;
     case F_SLOP: return &p.slop;
     case F_FSHAPE: return &p.fshape;
+    case F_RACK: return &p.rack[std::clamp(d.op, 0, 11)];
     case F_PATCH_LEVEL: return &p.level;
     case F_KEYTRACK: return &p.keytrack;
     case F_FENV: return &p.fenv;

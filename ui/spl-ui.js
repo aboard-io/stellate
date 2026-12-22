@@ -2988,6 +2988,7 @@ function applyAutomationAtBar(s, bar) {
     if (norm == null) continue;
     const mod = lane.target.module || '';
     const pid = lane.target.param || 'cutoff';
+    if (pid.startsWith('host:')) { if (window.S88HostWindow) window.S88HostWindow.automate(lane, norm); continue; } // (a knob of the track's instrument)
     const k = clamp(lane.target.k | 0, 0, 3);
     const ti = lane.target.track | 0;
     const tr = s.tracks && s.tracks[ti];
@@ -3042,7 +3043,8 @@ function applyAutomationAtBar(s, bar) {
       setPatchField(ti, 0, pDef.opPath, scaled, 'AUTO EXPR', 'auto:' + lane.id, true);
     } else if (M.ramp) {
       const eIdx = findEngineParamIdx(ti, pid);
-      if (eIdx >= 0) M.ramp(eIdx, scaled, 'SMOOTH');
+      if (eIdx >= 0 && tr && tr.host && tr.host.id !== 'rack') dispatchQuiet([O.set(['tracks', ti, ...M.PARAMS[eIdx].at], scaled)], { label: 'AUTO TRACK', merge: 'auto:' + lane.id }); // (a studio's parts take it from the song)
+      else if (eIdx >= 0) M.ramp(eIdx, scaled, 'SMOOTH');
     }
     if (pid === 'level') syncMirroredSliders('m-trlvl-' + ti, clamp(scaled, 0, 100));
     else if (pid === 'pan') syncMirroredSliders('m-trpan-' + ti, clamp(scaled, -100, 100));
@@ -3636,6 +3638,7 @@ function applyPresetToTrack(trackIdx, preset) {
     const patch = clone(preset.patch || preset);
     if (preset.name && !patch.name) patch.name = preset.name;
     ops.push(O.set(['tracks', trackIdx, 'patch'], patch));
+    if (tr.host) ops.push(O.set(['tracks', trackIdx, 'host'], null)); // (a studio that was its instrument)
     if (preset.name) ops.push(O.set(['tracks', trackIdx, 'name'], String(preset.name).slice(0, 24)));
     const pOp0 = patch && Array.isArray(patch.ops) && patch.ops[0];
     const isVoxPatch = !!(pOp0 && pOp0.type === 'VOICE');
@@ -4729,7 +4732,8 @@ function buildSongSnapshot(s) {
         })),
         follow: tr.follow || 'DEGREE',
         lyric: tr.lyric || '',
-        patch_name: (tr.patch && tr.patch.name) || '',
+        patch_name: (window.S88HostWindow && window.S88HostWindow.nameOn(ti)) || (tr.patch && tr.patch.name) || '',
+        instrument: (window.S88HostWindow && window.S88HostWindow.nameOn(ti)) || '',
         patch: (() => {
           const snapEnv = e => {
             const out = {
@@ -8557,7 +8561,7 @@ async function dispatchAction(act, ev, el) {
     case 'add_auto_lane': {
       const cur = Array.isArray(s.automation) ? clone(s.automation) : [];
       const pid = act.param || 'cutoff';
-      const pDef = AUTO_PARAMS.find(x => x.id === pid) || AUTO_PARAMS[0];
+      const pDef = act.host || AUTO_PARAMS.find(x => x.id === pid) || AUTO_PARAMS[0];
       const bars = totalSongBars(s);
       cur.push({
         id: 'a' + (cur.length + 1) + '_' + Math.floor(Math.random() * 999),
@@ -9773,7 +9777,7 @@ async function dispatchAction(act, ev, el) {
           pw: 50, fb: 50, env: { a: 6, d: 650, s: 88, r: 380 },
           pos: defaults.morph, posY: defaults.my, posZ: defaults.dz, damp: defaults.damp, snap: defaults.snap, cons: defaults.cons, breath: defaults.br,
         });
-        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)], { label: 'NEURAL9 INST ' + (idx + 1) + ' ON' });
+        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURAL9 INST ' + (idx + 1) + ' ON' });
         previewNote(act.track, 60, 480);
       } else {
         scheduleRender();
@@ -9804,7 +9808,7 @@ async function dispatchAction(act, ev, el) {
           tSt.op = firstOn >= 0 ? firstOn : 0;
           tSt.env = tSt.op;
         }
-        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)], { label: 'NEURAL9 INST ' + (idx + 1) + ' OFF' });
+        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURAL9 INST ' + (idx + 1) + ' OFF' });
       } else {
         const instObj = await SPL.neural9Instrument(idx === 1 ? 4 : idx === 2 ? 1 : idx === 3 ? 7 : 0, idx === 1 ? 4 : idx === 2 ? 1 : idx === 3 ? 7 : 0, idx === 1 ? 98 : idx === 2 ? 38 : idx === 3 ? 52 : 128, idx === 1 ? 98 : idx === 2 ? 38 : idx === 3 ? 52 : 128);
         if (!instObj) return;
@@ -9815,7 +9819,7 @@ async function dispatchAction(act, ev, el) {
         });
         tSt.op = idx;
         tSt.env = idx;
-        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)], { label: 'NEURAL9 INST ' + (idx + 1) + ' ON' });
+        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURAL9 INST ' + (idx + 1) + ' ON' });
         previewNote(act.track, 60, 420);
       }
       return;
@@ -10725,6 +10729,8 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'open_instrument': { const t = act.track == null ? ui.active_track : act.track; ui.active_track = t; if (window.S88HostWindow) window.S88HostWindow.open(t); scheduleRender(); return; }
+    case 'close_instrument': { if (window.S88HostWindow) window.S88HostWindow.close(); scheduleRender(); return; }
     case 'open_perform': {
       ui.perf_open = true;
       ui.hub_open = false;
@@ -19745,6 +19751,7 @@ const OVERLAYS = {
   style: [() => ui.style_open, { do: 'toggle_style_pop' }, { do: 'toggle_style_pop' }],
   scope: [() => ui.scope_open, { do: 'toggle_scope_modal' }, { do: 'close_scope_modal' }],
   cpu: [() => ui.cpu_open, { do: 'toggle_cpu' }, { do: 'close_cpu' }],
+  instrument: [() => !!window.S88HostWindow && window.S88HostWindow.track >= 0, { do: 'open_instrument' }, { do: 'close_instrument' }],
   floppy: [() => ui.floppy_open, { do: 'open_floppy' }, { do: 'close_floppy' }],
 };
 
@@ -19781,7 +19788,7 @@ function readView() {
     for (const k of Object.keys(ui.row_views || {})) v.rows[Number(k) + 1] = effectiveRowView(k);
   }
   const open = Object.keys(OVERLAYS).find(k => OVERLAYS[k][0]());
-  if (open) v.over = open === 'perform' ? [open, ui.perf_tab] : [open];
+  if (open) v.over = open === 'perform' ? [open, ui.perf_tab] : open === 'instrument' ? [open, window.S88HostWindow.track + 1] : [open];
   else if (ui.tf) v.over = ['transforms', ui.tf.sec + 1, ui.tf.track + 1, ui.tf.tab];
   else if (ui.chord_pop) v.over = ['chords', ui.chord_pop.sec + 1, ui.chord_pop.sel + 1];
   else if (ui.editor) v.over = ['notes', ui.editor.sec + 1, ui.editor.track + 1, ui.editor.pat >= 0 ? ui.editor.pat + 1 : 'new'];
@@ -19876,7 +19883,8 @@ async function applyView(v) {
 
   if (OVERLAYS[over]) {
     if (over === 'perform' && x) ui.perf_tab = x;
-    if (!OVERLAYS[over][0]()) await act(OVERLAYS[over][1]);
+    if (over === 'instrument') await act({ do: 'open_instrument', track: inSong(x, s.tracks) });
+    else if (!OVERLAYS[over][0]()) await act(OVERLAYS[over][1]);
   } else if (over === 'notes' && s.sections.length && s.tracks.length) {
     const sec = inSong(x, s.sections), trk = inSong(y, s.tracks), pat = Number(z) - 1;
     openCellEditor(sec, trk, z === 'new', s.tracks[trk].patterns[pat] ? pat : null);
@@ -20273,7 +20281,7 @@ function buildRawMenuTree(act) {
     return params.map(([lbl, pid]) => ({
       label: lbl,
       onSelect: () => dispatchAction({ do: 'add_auto_lane', track: ti, param: pid }),
-    }));
+    })).concat(window.S88HostWindow ? window.S88HostWindow.laneItems(ti) : []);
   }
 
   if (menu === 'meter_menu') {
@@ -21062,7 +21070,7 @@ function buildRawMenuTree(act) {
       });
     }
 
-    const items = [];
+    const items = window.S88HostWindow ? window.S88HostWindow.items(ti) : [];
     for (const fam of VOICE_FAMILY_ORDER) {
       const tMap = tree.get(fam);
       if (!tMap) continue;
@@ -22480,6 +22488,6 @@ window.S88Abc.onStyle = css => {
   st.textContent = css;
   document.head.appendChild(st);
 };
-window.S88SplHome = { render: scheduleRender, ui, openGuide, openTransforms, toast: showToast };
+window.S88SplHome = { act: a => dispatchAction(a, null, null), quiet: dispatchQuiet, render: scheduleRender, ui, openGuide, openTransforms, toast: showToast };
 boot();
 })();

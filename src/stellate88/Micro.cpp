@@ -1795,12 +1795,17 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
         for (int i = 0; i < n; ++i) run(inL + i, inR + i, outL + i, outR + i, 1, p, bpm, pos16 + inc16 * i, inc16);
         return;
     }
+    if (lvOn) { bpm = lvBpm; pos16 = lvPos; inc16 = lvInc; if (running) lvPos += lvInc * n; }
     renderLength = n;
     const int chunk = std::min(CHUNK >> upShift, pr.automation > 0 ? pr.automation : CHUNK); // (BUP: x2, x4, x8 the chunk fits a block register)
     for (int i0 = 0; i0 < n; i0 += chunk) {
         const int m = std::min(chunk, n - i0);
         for (int q = 0; q < 4; ++q) K[q] = double(std::clamp(p[q], 0.f, 100.f) / 100); // (as a send slot's: a float)
         for (int q = 4; q < NKNOB; ++q) K[KP5 + q - 4] = double(std::clamp(p[q], 0.f, 100.f) / 100); // (version 4: P5..P16)
+        if (lvOn) { // (setLive: a rack's own knobs and the song's clock)
+            for (int q = 0; q < 12; ++q) K[KP5 + q] = double(std::clamp(lvK[q], 0.f, 100.f) / 100);
+            if (lvYZ) { K[1] = double(std::clamp(lvK[12], 0.f, 100.f) / 100); K[2] = double(std::clamp(lvK[13], 0.f, 100.f) / 100); }
+        }
         K[4] = srate; K[5] = bpm; K[6] = 1 / srate; K[7] = pos16 + inc16 * i0;
         for (int i = 0; i < m; ++i) { B[0][i] = inL[i0 + i]; B[1][i] = inR[i0 + i]; }
         if (coldUsedMask) { // the hoisted: only check input groups that actually feed a hoisted instruction

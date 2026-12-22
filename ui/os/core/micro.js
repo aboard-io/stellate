@@ -849,6 +849,7 @@
     const given = graph;
     const err = e => ({ ok: false, error: e, prog: null, cost: 0 });
     if (!graph || !Array.isArray(graph.nodes)) return err('NO GRAPH');
+    if (typeof window !== 'undefined' && window.S88RackPasses) graph = window.S88RackPasses.prepare(graph); // (a rack's matrix, cube and moves: os/core/rack-passes.js)
     const flat = flatten(graph); if (typeof flat === 'string') return err(flat);
     graph = flat;
     const nodes = new Map();
@@ -2198,7 +2199,7 @@
   // set scaled so its loudest point is full. The engine plays the set; the program is kept to print it again.
   const VOICE_PTS = 256, VOICE_FRAMES = 16;
   /** does a graph read KNOB 1 (SHAPE)? */
-  const readsShape = g => !!(g && (g.nodes || []).some(n => n.type === 'KNOB' && Math.round(+((n.p || {}).knob || 0)) === 0));
+  const readsShape = g => !!(g && (g.cube || (g.nodes || []).some(n => n.type === 'KNOB' && Math.round(+((n.p || {}).knob || 0)) === 0)));
   /** a voice design's frames: an array of Float32Array(256), each -1..1 */
   function voiceFrames(prog, shape, knobs, raw) {
     const nf = shape ? VOICE_FRAMES : 1, N = VOICE_PTS, ph = new Float32Array(2 * N), out = [];

@@ -1,0 +1,135 @@
+// STELLATE 88 core: WHAT A RACK'S PATCH BECOMES BEFORE IT IS COMPILED (docs/STUDIO-INSTRUMENTS.md). The song keeps a rack
+// as it was made: its modules and cables, the sliders of its matrix, the eight corners of its cube, and which knobs its
+// instrument moves. Three passes turn that into plain nodes and cables for S88Micro.compile, which calls prepare() on
+// every graph it is given; a graph with none of these goes through untouched (the same object).
+//   g.matrix  { lines, set: { "out|node|port": line } }  a slider at a line joins that jack to it (the matrix cabinets)
+//   g.cube    { corners: [{ "node.param": value }] x 8, cords: [[wire ...]] x 8, x, y, z }   eight patches, one a corner
+//   g.moves   [{ slot, node, param, lo, hi, curve }]     slot 0..11: the instrument's own knobs, RACK 1 to 12
+(function () {
+'use strict';
+const root = typeof window !== 'undefined' ? window : globalThis;
+const T = (/** @type {string} */ type) => root.S88Micro.NODES[type];
+const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
+const SLOTS = 12, FIRST = 4; // (KNOBs 5 to 16 of the compiled voice)
+
+const inPort = (/** @type {any} */ n, /** @type {any} */ x) => (typeof x === 'number' ? x : T(n.type).ins.findIndex(q => q[0] === x));
+const outPort = (/** @type {any} */ n, /** @type {any} */ x) => (typeof x === 'number' ? x : T(n.type).outs.findIndex(q => q[0] === x));
+const nodeMap = (/** @type {any} */ g) => new Map(g.nodes.map((/** @type {any} */ n) => [n.id, n]));
+const wiredTo = (/** @type {any} */ g, /** @type {any} */ n, /** @type {number} */ i) => g.wires.some((/** @type {any} */ w) => w.to === n.id && inPort(n, w.in) === i);
+
+/** can this setting be moved while a note sounds? 'node' (a number of its own), 'input' (a free input of its name), or why not
+ * @param {any} g @param {string} node @param {string} param */
+const movable = (g, node, param) => {
+  const n = g.nodes.find((/** @type {any} */ x) => x.id === node); if (!n || !T(n.type)) return { ok: false, why: 'It is not in this rack now' };
+  if (n.type === 'NUMBER' && param === 'v') return { ok: true, how: 'node' };
+  const i = T(n.type).ins.findIndex(q => q[0] === param);
+  if (i < 0) return { ok: false, why: 'It is read once, as a note starts' };
+  if (wiredTo(g, n, i)) return { ok: false, why: 'A cable moves it already' };
+  return { ok: true, how: 'input' };
+};
+
+/** a control that is a number, a KNOB or a mix of corners, put where a setting is @param {any} g @param {any} n @param {string} param @param {(id: string) => any[]} make */
+const feed = (g, n, param, make) => {
+  const how = movable(g, n.id, param); if (!how.ok) return false;
+  if (how.how === 'node') { // (its cables stay: the same id, its one output a control)
+    const at = g.nodes.indexOf(n), list = make(n.id); g.nodes.splice(at, 1, ...list.map((/** @type {any} */ q) => (q.id === n.id ? { ...n, ...q } : q))); return true;
+  }
+  const id = '_m.' + n.id + '.' + param, list = make(id); g.nodes.push(...list); g.wires.push({ from: id, out: 0, to: n.id, in: param }); return true;
+};
+
+// ---- the instrument's knobs
+const moves = (/** @type {any} */ g) => {
+  for (const m of g.moves || []) {
+    const n = g.nodes.find((/** @type {any} */ x) => x.id === m.node); if (!n) continue;
+    feed(g, n, m.param, id => [{ id, type: 'KNOB', x: n.x, y: n.y, p: { knob: FIRST + clamp(m.slot | 0, 0, SLOTS - 1), lo: +m.lo, hi: +m.hi, curve: m.curve ? 1 : 0 } }]);
+  }
+};
+
+// ---- the matrix: every slider standing at a line joins its jack to it. Outputs on one line are averaged, as sources of
+// equal impedance on one wire are (an average of two is half of each); an input takes the line's
+const matrix = (/** @type {any} */ g) => {
+  const X = g.matrix, by = nodeMap(g); if (!X || !X.set) return;
+  /** @type {Map<number, { outs: any[], ins: any[] }>} */ const lines = new Map();
+  for (const [key, line] of Object.entries(X.set)) {
+    const [dir, id, port] = key.split('|'), n = by.get(id); if (!n || line == null || !((dir === 'in' ? T(n.type).ins : T(n.type).outs)[+port])) continue;
+    const l = lines.get(+line) || { outs: [], ins: [] }; (dir === 'in' ? l.ins : l.outs).push({ n, port: +port }); lines.set(+line, l);
+  }
+  for (const [line, l] of lines) {
+    if (!l.outs.length || !l.ins.length) continue;
+    const base = '_l' + line, audio = l.outs.some(o => T(o.n.type).outs[o.port][1] === 'a'); let src = { id: l.outs[0].n.id, port: l.outs[0].port };
+    if (l.outs.length > 1) {
+      l.outs.slice(1).forEach((o, i) => { const id = base + 's' + i; g.nodes.push({ id, type: audio ? 'ADD' : 'C+', x: 0, y: 0, p: {} });
+        g.wires.push({ from: src.id, out: src.port, to: id, in: 0 }, { from: o.n.id, out: o.port, to: id, in: 1 }); src = { id, port: 0 }; });
+      const id = base + 'g'; g.nodes.push(audio ? { id, type: 'GAIN', x: 0, y: 0, p: { amt: 1 / l.outs.length } } : { id, type: 'Cx', x: 0, y: 0, p: { b: 1 / l.outs.length } });
+      g.wires.push({ from: src.id, out: src.port, to: id, in: 0 }); src = { id, port: 0 };
+    }
+    let ctl = '';
+    for (const i of l.ins) {
+      if (wiredTo(g, i.n, i.port)) continue; // (a cord in the jack takes it from the matrix)
+      let from = src;
+      if (audio && T(i.n.type).ins[i.port][1] === 'c') { if (!ctl) { ctl = base + 'c'; g.nodes.push({ id: ctl, type: 'CONTROL', x: 0, y: 0, p: {} }); g.wires.push({ from: src.id, out: src.port, to: ctl, in: 0 }); } from = { id: ctl, port: 0 }; }
+      g.wires.push({ from: from.id, out: from.port, to: i.n.id, in: i.port });
+    }
+  }
+};
+
+// ---- the cube: a rack whose eight corners are eight patches of it. X, Y and Z are the voice's knobs 1 to 3, so the
+// machine's cube X, Y and Z (its LFOs, its lanes, its paths) move through them. A knob that differs between corners is a
+// mix of the eight; a cable at some corners only is turned up and down by the same weights
+const cube = (/** @type {any} */ g) => {
+  const C = g.cube; if (!C || !Array.isArray(C.corners)) return;
+  const at = Array.from({ length: 8 }, (_, k) => C.corners[k] || C.corners[0] || {});
+  let n0 = 0; const ctl = (/** @type {string} */ type, /** @type {any} */ p) => { const id = '_c' + n0++; g.nodes.push({ id, type, x: 0, y: 0, p }); return id; };
+  const wire = (/** @type {string} */ a, /** @type {string} */ b, /** @type {any} */ i) => g.wires.push({ from: a, out: 0, to: b, in: i });
+  /** @type {string[]} */ const axis = [];
+  const ax = (/** @type {number} */ k) => axis[k] || (axis[k] = ctl('KNOB', { knob: k, lo: 0, hi: 1 }));
+  /** eight numbers at (x, y, z), as few nodes as they need: along an axis where nothing changes there is none @param {number[]} v @param {number} k @returns {number | string} */
+  const mix = (v, k) => { // v: 2^(k+1) numbers, axis k the highest
+    if (v.every(q => q === v[0])) return v[0];
+    const h = v.length / 2, lo = v.slice(0, h), hi = v.slice(h); if (lo.every((q, i) => q === hi[i])) return mix(lo, k - 1);
+    if (h === 1) { const m = ctl('Cx', { b: hi[0] - lo[0] }); wire(ax(k), m, 0); if (!lo[0]) return m; const s = ctl('C+', { b: lo[0] }); wire(m, s, 0); return s; }
+    const a = mix(lo, k - 1), d = mix(hi.map((q, i) => q - lo[i]), k - 1), m = ctl('Cx', typeof d === 'number' ? { b: d } : {}); wire(ax(k), m, 0); if (typeof d === 'string') wire(d, m, 1);
+    if (a === 0) return m; const s = ctl('C+', typeof a === 'number' ? { b: a } : {}); wire(m, s, 0); if (typeof a === 'string') wire(a, s, 1); return s;
+  };
+  const keys = [...new Set(at.flatMap(c => Object.keys(c)))];
+  for (const key of keys) {
+    const cut = key.lastIndexOf('.'), node = key.slice(0, cut), param = key.slice(cut + 1), n = g.nodes.find((/** @type {any} */ x) => x.id === node); if (!n) continue;
+    const own = n.p && n.p[param] != null ? +n.p[param] : (T(n.type).params.find(q => q[0] === param) || [])[1]; if (own == null) continue;
+    const v = at.map(c => (c[key] != null ? +c[key] : +own));
+    if (v.every(q => q === v[0])) { n.p = { ...n.p, [param]: v[0] }; continue; }
+    if (!movable(g, node, param).ok) { n.p = { ...n.p, [param]: v[0] }; continue; } // (read once: corner 1's, and the page says so)
+    const m = mix(v, 2);
+    if (typeof m === 'number') continue;
+    if (n.type === 'NUMBER') { g.wires = g.wires.map((/** @type {any} */ w) => (w.from === node ? { ...w, from: m, out: 0 } : w)); g.nodes = g.nodes.filter((/** @type {any} */ x) => x !== n); }
+    else wire(m, node, param);
+  }
+  if (!Array.isArray(C.cords)) return;
+  const by = nodeMap(g), all = new Map(), name = (/** @type {any} */ w) => [w.from, outPort(by.get(w.from), w.out), w.to, inPort(by.get(w.to), w.in)].join('|');
+  C.cords.forEach((/** @type {any[]} */ list, /** @type {number} */ k) => (list || []).forEach(w => { if (!by.has(w.from) || !by.has(w.to)) return; const id = name(w), e = all.get(id) || { w, on: Array(8).fill(0) }; e.on[k] = 1; all.set(id, e); }));
+  /** @type {Map<string, any[]>} */ const into = new Map();
+  for (const e of all.values()) { const k = e.w.to + '|' + inPort(by.get(e.w.to), e.w.in); (into.get(k) || into.set(k, []).get(k)).push(e); }
+  g.wires = g.wires.filter((/** @type {any} */ w) => !by.has(w.to) || !by.has(w.from) || !into.has(w.to + '|' + inPort(by.get(w.to), w.in)));
+  for (const list of into.values()) {
+    const to = by.get(list[0].w.to), port = inPort(to, list[0].w.in), sound = T(to.type).ins[port][1] === 'a'; /** @type {string | null} */ let sum = null;
+    if (list.length === 1 && list[0].on.every((/** @type {number} */ q) => q)) { g.wires.push(list[0].w); continue; }
+    for (const e of list) {
+      const w = mix(e.on, 2), gate = ctl(sound ? 'GAIN' : 'Cx', typeof w === 'number' ? (sound ? { amt: w } : { b: w }) : {}); g.wires.push({ ...e.w, to: gate, in: 0 }); if (typeof w === 'string') wire(w, gate, 1);
+      if (sum == null) sum = gate; else { const s = ctl(sound ? 'ADD' : 'C+', {}); wire(sum, s, 0); wire(gate, s, 1); sum = s; }
+    }
+    wire(/** @type {string} */ (sum), to.id, port);
+  }
+};
+
+/** the graph the compiler gets @param {any} g @returns {any} */
+const prepare = g => {
+  if (!g || !Array.isArray(g.nodes) || !(g.matrix || g.cube || (g.moves && g.moves.length))) return g;
+  const { matrix: m, cube: c, moves: v, ...rest } = g, out = { ...rest, matrix: m, cube: c, moves: v, nodes: g.nodes.map((/** @type {any} */ n) => ({ ...n, p: { ...n.p } })), wires: (g.wires || []).slice() };
+  moves(out); matrix(out); cube(out);
+  delete out.matrix; delete out.cube; delete out.moves; return out;
+};
+/** where a value stands on a move's reach, 0 to 100, and back (CURVE: even in octaves) */
+const norm = (/** @type {any} */ m, /** @type {number} */ v) => clamp(100 * (m.curve && m.lo > 0 && m.hi > 0 ? Math.log(Math.max(v, 1e-9) / m.lo) / Math.log(m.hi / m.lo) : (v - m.lo) / ((m.hi - m.lo) || 1)), 0, 100);
+const denorm = (/** @type {any} */ m, /** @type {number} */ q) => (m.curve && m.lo > 0 && m.hi > 0 ? m.lo * Math.pow(m.hi / m.lo, q / 100) : m.lo + (m.hi - m.lo) * q / 100);
+
+root.S88RackPasses = { SLOTS, prepare, movable, norm, denorm, inPort, outPort };
+})();

@@ -23,14 +23,14 @@ const say = (text, full = false) => { S.say = text; S.full = full; const el = S.
 
 // ============================================================================ the piece, in the song
 /** the song's piece, if it holds one */
-function read() { const raw = song() && song().s85, key = raw ? JSON.stringify(raw) : ''; if (key === S.seen) return false; S.seen = key; if (raw) S.p = D.clean(raw); settle(); return !!raw; }
+function read() { const raw = S.hosted ? S.hosted.state() : song() && song().s85, key = raw ? JSON.stringify(raw) : ''; if (key === S.seen) return false; S.seen = key; if (raw) S.p = D.clean(raw); settle(); return !!raw; }
 function settle() { S.pat = clamp(S.pat, 0, S.p.pats.length - 1); S.place = clamp(S.place, 0, S.p.chain.length - 1); const have = new Set(notes().map(id)); S.picked.forEach(k => have.has(k) || S.picked.delete(k)); S.dirty = true; }
 /** one edit, one step of undo. merge: a key that edits of one gesture share */
 function change(label, edit, { merge, quiet } = {}) {
   const next = copy(S.p); if (edit(next) === false) return false;
   const p = D.clean(next), text = JSON.stringify(p); if (text === JSON.stringify(S.p) && S.seen) return false;
   S.p = p; S.seen = text;
-  if (song() && doc()) doc().dispatch([root.S88Ops.set(['s85'], copy(p))], { label: 'S85 ' + label, merge: merge ? 'S85 ' + merge : undefined });
+  if (S.hosted) S.hosted.changed(copy(p), 'S85 ' + label, merge); else if (song() && doc()) doc().dispatch([root.S88Ops.set(['s85'], copy(p))], { label: 'S85 ' + label, merge: merge ? 'S85 ' + merge : undefined });
   settle(); push(); if (!quiet) draw(); return true;
 }
 const mine = list => !!(list && list.length && String(list[list.length - 1].label).startsWith('S85'));
@@ -268,8 +268,8 @@ function transport(box) {
   const k = el(box, 'div', 's5-row');
   menu(k, 'Open a demo', 'demos', [['', 'DEMOS']].concat(DEMOS), '', v => v && demo(v));
   button(k, 'NEW', 'new', () => { S.pat = S.place = S.page = 0; S.picked.clear(); change('NEW', p => { Object.assign(p, D.blank()); }); say('A new piece. UNDO brings the last one back.'); });
-  button(k, 'KEEP IN SONG', 'keep', keep, { label: 'Add the three tracks to your song as ordinary tracks' });
-  button(k, 'OPEN AS A NEW SONG', 'open', asSong, { label: 'Make a new song of the whole chain' });
+  if (!S.hosted) button(k, 'KEEP IN SONG', 'keep', keep, { label: 'Add the three tracks to your song as ordinary tracks' });
+  if (!S.hosted) button(k, 'OPEN AS A NEW SONG', 'open', asSong, { label: 'Make a new song of the whole chain' });
   el(k, 'div', 's5-say', S.say, { role: 'status' });
 }
 function buttons() { // what the transport and the document say now
@@ -362,13 +362,14 @@ function draw() {
   if (key) { const b = wrap.querySelector(`[data-k="${key}"]`); if (b) b.focus({ preventScroll: true }); }
 }
 async function mount(container, host) {
-  if (S.box) unmount(); S.box = container; S.host = host || null; S.gone = 0; S.width = container.clientWidth; S.say = ''; S.seen = '';
+  if (S.box) unmount(); S.hosted = (host && host.hosted) || null; if (S.hosted) S.p = null; // (a track's instrument, ui/host-window.js: the piece is the song's at that track)
+  S.box = container; S.host = host || null; S.gone = 0; S.width = container.clientWidth; S.say = ''; S.seen = '';
   if (!S.p) S.p = D.blank(); if (!S.listening && doc()) { doc().listeners.push(heard); S.listening = true; }
   root.addEventListener('keydown', keydown, true); root.addEventListener('keyup', keyup, true); root.addEventListener('blur', release);
   if (!read()) { if (!S.first) { try { S.first = await script('launch-window'); } catch (e) { console.error(e); S.first = D.blank(); } } if (S.box !== container) return; if (!read()) { S.p = copy(S.first); S.pat = S.p.chain[1] || 0; settle(); } }
   look(); draw(); if (root.document.fonts) root.document.fonts.load("12px 'S85 Pixel'").then(() => { S.dirty = true; }, () => {});
   if (!S.raf) S.raf = root.requestAnimationFrame(frame);
 }
-function unmount() { release(); hush(); root.cancelAnimationFrame(S.raf); S.raf = 0; S.box = null; S.drag = null; root.removeEventListener('keydown', keydown, true); root.removeEventListener('keyup', keyup, true); root.removeEventListener('blur', release); }
+function unmount() { release(); hush(); if (S.hosted) { S.hosted = null; S.p = null; S.seen = ''; } root.cancelAnimationFrame(S.raf); S.raf = 0; S.box = null; S.drag = null; root.removeEventListener('keydown', keydown, true); root.removeEventListener('keyup', keyup, true); root.removeEventListener('blur', release); }
 root.S88Stellate85 = { mount, stop: unmount, runtime: S, script, DEMOS };
 })(typeof window !== 'undefined' ? window : globalThis);

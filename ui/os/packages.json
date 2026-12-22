@@ -102,7 +102,10 @@
     "doc"
    ],
    "files": [
-    "stellate.js"
+    "stellate.js",
+    "drone-programs.js",
+    "drone-voices.js",
+    "stellate-85-voices.js"
    ]
   },
   {
@@ -152,7 +155,10 @@
     "spl-bands.js",
     "spl-effect.js",
     "spl-path.js",
+    "rack-passes.js",
     "racks.js",
+    "hosts.js",
+    "host-studios.js",
     "png.js",
     "fm.js",
     "instrument.js",

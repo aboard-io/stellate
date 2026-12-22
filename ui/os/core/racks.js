@@ -276,6 +276,7 @@ const mountOps = (song, t, x, o = {}) => {
   op.env = Object.assign({}, op.env, x.op ? { a: x.op.a, d: x.op.d, s: x.op.s, r: x.op.r } : {});
   Object.assign(patch, { name }, x.patch);
   ops.push(O.set(['tracks', t, 'patch'], patch));
+  if (tr.host) ops.push(O.set(['tracks', t, 'host'], null)); // (a studio that was its instrument: os/core/hosts.js)
   if (tr.mode !== 0 && tr.mode !== 1 && tr.mode !== 2) ops.push(O.set(['tracks', t, 'mode'], 0));
   // (the springs and the repeats a cabinet brings; the track's own other effects stay after them)
   const kept = (tr.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !(old && (q.type === 'SPRING' || q.type === 'BBD'))), list = x.inserts.map(type => M().insert({ type })).concat(kept).slice(0, 3);

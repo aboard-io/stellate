@@ -85,7 +85,7 @@ async function boot() {
   const IO = /** @type {any} */ (window).S88MidiIO, ac0 = ctx;
   if (IO) midiIO = IO.create({ // (to the node there is now: a revived one too)
     post: (/** @type {any} */ m) => /** @type {AudioWorkletNode} */ (node).port.postMessage(m), call: (/** @type {string} */ c, /** @type {unknown[]} */ ...a) => call(c, ...a),
-    midi: (/** @type {number} */ st, /** @type {number} */ d1, /** @type {number} */ d2) => /** @type {AudioWorkletNode} */ (node).port.postMessage({ type: 'midi', status: st, d1, d2 }),
+    midi: (/** @type {number} */ st, /** @type {number} */ d1, /** @type {number} */ d2) => { const M = /** @type {any} */ (window).S88; if (!M || !M.onMidiIn || !M.onMidiIn(st, d1, d2)) /** @type {AudioWorkletNode} */ (node).port.postMessage({ type: 'midi', status: st, d1, d2 }); }, // (M.onMidiIn: an instrument's learned knob, ui/host-window.js)
     now: () => performance.now(),
     sysex: (/** @type {Uint8Array} */ b) => { const M = /** @type {any} */ (window).S88; if (M && M.onMidiSysex) M.onMidiSysex(b); }, // (spec 70: a voice or a bank in)
     // a time on performance.now()'s clock as the audio's frame, and back: when a frame is heard (the output's own
@@ -578,6 +578,7 @@ window.S88Web = {
   removeEventListener: (name, fn) => { listeners[name] && listeners[name].delete(fn); },
   start,
   context: () => ctx,
+  output: () => node, // (what plays the song, to look at)
   revive, // (the engine's node made again, as after a failure: what onprocessorerror runs; the tests run it by hand)
   async loadStudioBanks() {
     await Promise.all([M.loadLibrary(),loadBanks(null)]);

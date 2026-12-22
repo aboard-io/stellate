@@ -30,6 +30,7 @@ const state = {
   notes: null,     // the notes a rack brought, to be taken off when another is put in its place
   status: '', bad: false, busy: false,
   el: null, host: null, room: false,
+  only: false,     // in an instrument's window (ui/host-window.js): this track's rack, with no tabs and no choice of track
   seen: null,      // the song's design as last drawn
   turn: null,      // a knob being turned: { at, graph, was, timer }
 };
@@ -137,6 +138,7 @@ const cabinetsOf = () => {
 };
 const opt = (v, label, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(label)}</option>`;
 function tabsHtml() {
+  if (state.only) return '';
   return `<nav class="rk-tabs" aria-label="Racks">${[{ id: 'eurorack', title: 'Eurorack' }].concat(cabinetsOf()).map(c => `<button type="button" class="rk-tab" data-rk-tab="${c.id}" aria-pressed="${state.tab === c.id}">${esc(c.title)}</button>`).join('')}</nav>`;
 }
 function barHtml(rack) {
@@ -145,14 +147,14 @@ function barHtml(rack) {
   const e = state.seen, groups = [['Cabinet', /^cabinet/], ['West', /^west/], ['Small', /^east$/]];
   const add = groups.map(([label, re]) => `<optgroup label="${label}">${state.data.modules.map((m, i) => (re.test(m.lib) ? opt(i, m.title.replace(/^(CABINET|WEST(?= \d{3} )) /, ''), false) : '')).join('')}</optgroup>`).join('');
   return `<div class="rk-bar">
-    <label>Patch <select data-rk-sel="patch">${cab ? cab.patches.map(p => opt(p.id, p.title, p.id === state.rack)).join('') : ''}</select></label>
+    ${state.only ? '' : `<label>Patch <select data-rk-sel="patch">${cab ? cab.patches.map(p => opt(p.id, p.title, p.id === state.rack)).join('') : ''}</select></label>`}
     <button type="button" data-rk-act="again" title="Put this patch back as it ships">Start again</button>
-    <label>Track <select data-rk-sel="track">${tracks}</select></label>
+    ${state.only ? '' : `<label>Track <select data-rk-sel="track">${tracks}</select></label>`}
     <label>Module <select data-rk-sel="add"><option value="">Add</option>${add}</select></label>
     <span class="rk-move">${state.sel ? `<b>${esc(state.sel)}</b><button type="button" data-rk-act="left" title="Move it left">◀</button><button type="button" data-rk-act="right" title="Move it right">▶</button><button type="button" data-rk-act="up" title="Move it up a row">▲</button><button type="button" data-rk-act="down" title="Move it down a row">▼</button><button type="button" data-rk-act="remove">Remove</button>` : ''}</span>
     <button type="button" data-rk-act="cables" aria-pressed="${state.cables}">Cables</button>
     <button type="button" data-rk-act="fit" aria-pressed="${state.fit}">Fit</button>
-    <button type="button" data-rk-act="undo">Undo</button>
+    ${state.only ? '' : '<button type="button" data-rk-act="undo">Undo</button>'}
   </div><div class="rk-note" role="status"><span class="${state.bad ? 'is-bad' : ''}">${esc(state.status || about)}</span><span>${e && e.wave ? `${rack.modules.length} modules, ${rack.cables.length} cables, ${e.cost} cycles` : ''}</span></div>`;
 }
 const BLACK = [1, 3, 6, 8, 10];
@@ -184,7 +186,8 @@ function redraw(el) {
   if (!now || !state.data) { el.innerHTML = `<div class="rk-page">${tabsHtml()}<div class="rk-empty">${esc(state.status || 'Loading')}</div></div>`; bindPage(el); return; }
   state.seen = now.entry;
   state.types = new Map(now.graph.nodes.map(n => [n.id, n.type]));
-  const rack = R().rackOf(now.graph), style = m => /^west/.test(m.face || '') ? 'west' : 'east', first = rack.modules.find(m => m.face), rows = [];
+  const rack = R().rackOf(now.graph); if (root.S88Hosts) { const list = root.S88Hosts.params(song(), state.track); for (const m of rack.modules) for (const k of m.knobs) { const p = list.find(q => q.slot >= 0 && q.node === k.node && q.param === k.param); if (p) { k.value = p.value / p.scale; k.slot = p.slot; } } }
+  const style = m => /^west/.test(m.face || '') ? 'west' : 'east', first = rack.modules.find(m => m.face), rows = [];
   for (const m of rack.modules) { if (!m.jacks.length && !m.knobs.length) continue; const r = m.name === 'OUT' && !m.face ? rows.length - 1 : m.row || 0; (rows[r] = rows[r] || []).push(m); }
   state.rack3 = rack;
   el.innerHTML = `<div class="rk-page">${tabsHtml()}${barHtml(rack)}<div class="rk-view"><div class="rk-size"><div class="rk-case${state.cables ? '' : ' no-cables'}">${
@@ -236,8 +239,14 @@ function edit(label, change, done = '') {
 }
 const sentence = t => { const s = String(t).trim(), low = /[a-z]/.test(s) ? s : s.charAt(0) + s.slice(1).toLowerCase(); return /loop without/i.test(low) ? 'That cable makes a loop. A voice has no delay to run it through, so it was not put in.' : low + (/[.!?]$/.test(low) ? '' : '.'); };
 
+/** a knob that is one of the instrument's twelve: only its number moves, with nothing compiled */
+function moved(el, value) {
+  const key = el.dataset.rkNode + '.' + el.dataset.rkParam, now = rackNow(); if (!now || !(now.graph.moves || []).some(m => m.node + '.' + m.param === key)) return false;
+  finishTurn(); const r = root.S88Hosts.setOps(song(), state.track, key, value); if (r.ops.length) Doc().dispatch(r.ops, { label: el.getAttribute('aria-label') || 'Knob', merge: 'rack ' + state.track + ' ' + key }); return true;
+}
 /** a knob turned: heard as it moves (the held voice takes the new number), written once when it comes to rest */
 function turn(el, value, done) {
+  if (root.S88Hosts && moved(el, value)) return;
   const node = el.dataset.rkNode, name = el.dataset.rkParam, num = value / (Number(el.dataset.rkScale) || 1);
   if (state.turn && (state.turn.node !== node || state.turn.name !== name)) finishTurn();
   if (!state.turn) { const now = rackNow(); if (!now) return; state.turn = { node, name, at: now.at, was: now.entry, graph: clone(now.graph), next: 0, end: 0, label: el.getAttribute('aria-label') || 'Knob' }; }
@@ -450,7 +459,7 @@ function bindPage(el) {
 function mount(container, host) {
   if (!container) return;
   state.host = host; const same = state.el === container && container.querySelector('.rk-page'); state.el = container;
-  if (!same) { state.room = false; if (state.tab !== 'eurorack') ready().then(draw, () => {}); draw(); if (!state.data) ready().then(() => { const n = container.querySelector('.rk-tabs'); if (n) n.outerHTML = tabsHtml(); }, () => {}); return; }
+  if (!same) { if (state.only) state.tab = 'eurorack'; state.only = false; state.room = false; if (state.tab !== 'eurorack') ready().then(draw, () => {}); draw(); if (!state.data) ready().then(() => { const n = container.querySelector('.rk-tabs'); if (n) n.outerHTML = tabsHtml(); }, () => {}); return; }
   if (state.tab === 'eurorack') { draw(); return; }
   refresh();
 }
@@ -459,13 +468,20 @@ function refresh() {
   if (!state.el || !state.el.isConnected || state.tab === 'eurorack' || state.turn || state.busy || state.pick || !R()) return;
   const now = rackNow(); if (now ? now.entry !== state.seen : state.seen) { state.seen = null; if (!now) state.status = 'This track has no rack now. Choose a cabinet above.'; draw(); }
 }
+/** track T's rack in an instrument's window: its own page, without the other racks */
+function mountTrack(container, t, host) {
+  if (state.el === container && state.only && state.track === t && container.querySelector('.rk-page')) { refresh(); return; }
+  Object.assign(state, { el: container, host, only: true, room: false, track: t, sel: '', pick: null, status: '', bad: false, seen: null });
+  container.innerHTML = '<div class="rk-page"><div class="rk-empty">Loading</div></div>'; bindPage(container);
+  ready().then(() => { if (state.el !== container) return; const at = R().rackAt(song(), t), it = at && state.data.racks.find(r => r.design === song().micro[at.design].name); state.rack = it ? it.id : ''; state.tab = it ? it.cabinet || 'small' : 'small'; draw(); }, () => {});
+}
 /** a rack file opened as a module (SYS > MODULES, SYSTEM's RUN, #/open/room/ID): the same page, with it on its track */
 function mountRoom(container, id, host) {
   if (state.el === container && state.room === id && container.querySelector('.rk-page')) { mount(container, host); return; }
-  state.el = container; state.host = host; state.room = id; state.tab = 'small'; state.status = ''; state.seen = null;
+  state.only = false; state.el = container; state.host = host; state.room = id; state.tab = 'small'; state.status = ''; state.seen = null;
   container.innerHTML = '<div class="rk-page"><div class="rk-empty">Loading</div></div>'; bindPage(container);
   mountRack(id);
 }
 
-root.S88RackStudio = { mount, mountRoom, rackOfRoom, mountRack, layout, carries, state, H, BODY, stopAll: () => { finishTurn(); letGo(); } };
+root.S88RackStudio = { mount, mountRoom, mountTrack, ready, refresh, fetchText, lib, rackOfRoom, mountRack, layout, carries, state, H, BODY, stopAll: () => { finishTurn(); letGo(); } };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -476,6 +476,10 @@ struct Patch {
     float cut = 110, res = 10, drive = 0;
     int grit = 0;
     float keytrack = 30, fenv = 0;
+    // THE RACKS as instruments (docs/STUDIO-INSTRUMENTS.md): a LIVE design's KNOBs 5 to 16, 0..100, moved by RACK 1..12
+    // (routes, lanes); rackCube: its KNOBs 2 and 3 are the operator's Y and Z, as KNOB 1 is its X
+    float rack[12] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 };
+    bool rackCube = false;
     float fshape = 64;  // the filter's SHAPE, 0..127: what it does is the type's (FilterLib.h, spec section 50)
     Env menv { 5, 300, 0, 300 };
     float glide = 0;    // ms

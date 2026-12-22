@@ -94,6 +94,14 @@ public:
     void setScale(int mask, int key) { scaleMask = (mask & 0xFFF) ? (mask & 0xFFF) : 0xFFF; scaleKey = ((key % 12) + 12) % 12; }
     // (THE RACKS) the voice's key, for KNOTE: its gate (1 held, 0 let go) and velocity (0..1); 1 and 1 until told
     void setNote(double g, double v) { gate = g; vel = v; }
+    // (docs/STUDIO-INSTRUMENTS.md) a rack's own inputs for the next samples, in place of what run is given: KNOBs 5 to 16
+    // (0..100), KNOBs 2 and 3 when YZ is given (0..1), and the song's clock, stepped a sample a call
+    void setLive(const float* k12, const float* yz, double tempo, double pos, double inc, bool run) {
+        for (int i = 0; i < 12; ++i) lvK[i] = k12[i];
+        lvYZ = yz != nullptr;
+        if (yz) { lvK[12] = yz[0] * 100; lvK[13] = yz[1] * 100; }
+        lvBpm = tempo; lvPos = pos; lvInc = inc; running = run; lvOn = true;
+    }
     // (49.4, the USER insert) its KEY's signal for this block (mono, nullptr: none), read by BSIDE; the track's newest note
     // (KNOTE 2, -1 none) and whether the song plays (BCLOCK)
     void setSide(const float* s) { side = s; }
@@ -177,6 +185,9 @@ private:
     double cst[MAXLIVE] = {};      // (live) the numbers block registers would have been filled with, by place in the program
     uint16_t cmask[MAXLIVE] = {};  //   and what each follows
     const double zero = 0;
+    float lvK[14] = {};            // (setLive)
+    double lvBpm = 120, lvPos = 0, lvInc = 0;
+    bool lvOn = false, lvYZ = false;
     const float* side = nullptr;
     int trackNote = -1;
     bool running = true;

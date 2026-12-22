@@ -104,6 +104,7 @@ interface S88WebApi {
   /** an engine of its own beside the project's, the wavetables in it, unconnected (web-backend.js) */
   engine?(o?: { status?: (s: any) => void, failed?: (why: string) => void }): Promise<{ node: AudioWorkletNode, context: AudioContext, call: (cmd: string, ...args: unknown[]) => Promise<any>, dispose: () => void }>;
   masterScope?():Float32Array|null;
+  output?(): AudioWorkletNode | null;
   masterSpectrum?():Uint8Array|null;
   masterScopeData?():{mono:Float32Array;l:Float32Array;r:Float32Array;bins:Uint8Array;sampleRate:number}|null;
   loadStudioBanks?():Promise<void>;
