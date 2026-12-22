@@ -133,7 +133,7 @@ pattern("GOOD NIGHT", 32, comp([G, D], [[0, 16, 74]], 0))
 
 # ---- the tenor: the tune, his words on his notes (the karaoke's lines are these). Pitch correction, set for once to
 # the song's key and not the station's
-singer(3, "POND TENOR", 19, 58, 0, [8, 0, 20])
+singer(3, "POND TENOR", 19, 36, 0, [8, 0, 20])
 preset.load for="insert" name="AUTO-TALENT" t=3
 insert.param k=0 slot=0 t=3 value=2
 pattern.name value="VERSE 1"

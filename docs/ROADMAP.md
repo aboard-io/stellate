@@ -4,26 +4,26 @@
 
 The Studio has its high-contrast design, in SPL drawn by `ui/spl-ui.js`; the machine has its page back at `ui/machine.html`, and every loader reads `ui/os/packages.json`. The [map](ARCHITECTURE.md#the-two-surfaces) says where things are. No sound was changed.
 
-Engine tests that fail and need a decision by ear, a fix and a rebuilt `s88engine.wasm`:
+Done since: the Studio installs offline, the 28 modal and drone genres are back on one chord, product names are gone, the presets are all within 0.3 LU of -20 LUFS, and every demo song is made again from its source. RIVER ROAD and KARAOKE MALL were rebalanced in their scripts. `s88level`, `s88songs`, `s88words`, `s88playernet` and `s88micro` pass.
 
-- [ ] `brass-model`: a tongued attack takes 80 ms and a breathed one 100. The test wants them further apart.
-- [ ] `cabinet-racks`: the pitch ratio is 1.29 and the test asks for 1.3.
+Needs the Mac:
+
+- [ ] **Rebuild `s88engine.wasm`.** Engine changes since the last build reach the browser only then.
+- [ ] **Train VOX-ML again:** `tools/vox2_train/retrain.sh`, then `tools/vox2_train/refit/run.sh` on the result ([why](VOICE.md#10-vox-ml-v4-and-its-card-mended)). The trainer's new targets, played straight through a model of the engine's mix, are picked 75 times of 80 by the recogniser, against 78 for the recordings they came from.
+- [ ] **`s88golden`:** the hashes belong to the machine type that made them. Listen, then `S88_UPDATE_GOLDEN=1 build/engine/s88golden` there.
+
+Engine tests that fail and need a decision by ear or a fix:
+
+- [ ] `brass-model`: MODEL HORN is 78 cents flat at key 80, three semitones over its range. Its top or the test's limit wants moving. Behind that, a tongued attack takes 80 ms and a breathed one 100, and the test wants them further apart.
+- [ ] `articulation`: the contrabassoon at key 49 repeats at half its period as well as at the whole one, so it may sound an octave high.
+- [ ] `piano-model`: the level spans 19.5 dB at key 33. See the repeatability item below too.
+- [ ] `guitar-model`, `cabinet-racks` and `buchla-modules` take over 100 seconds on a shared machine and were not seen to finish. Earlier, NYLON at key 45 clicked 8.8 dB on release, and a cabinet's pitch ratio was 1.29 for the 1.3 asked.
 - [ ] `microops`: one random program of the second batch gives a different last bit when it runs a sample at a time.
-- [ ] `guitar-model`: NYLON at key 45 clicks 8.8 dB on release.
-- [ ] `piano-model`: the repeatability item below.
-- [ ] `s88voice`: OVERSHOOT and JUST are too weak. `s88tune 4`: the vibrato ignores VIB DELAY and has half its extent. `s88voiceprint`: LIVE at rest does not match its print. `s88cast`: the death metal singer sings at 582 Hz.
+- [ ] `s88voice`: OVERSHOOT peaks 6 cents over the note and JUST barely lessens the beating. (Its TUBE cost check wants a quiet machine.)
+- [ ] `s88tune 4`: the vibrato starts before VIB DELAY and has half its extent, 24 cents for 49. CHOIR's alto and tenor sing 10 cents flat, CHANT BEAT's two singers 5.
+- [ ] `s88voiceprint` (LIVE at rest does not match its print) and `s88cast` (the death metal singer sings at 582 Hz) were not run again.
+- [ ] `s88wasmvsnative`: `new-river`, `river` and `trance-gate` differed from the browser's engine by -61 dBFS or less. Run it after the rebuild.
 - [ ] `tests/browser/studio-audio.mjs`: a loop with a low-pass insert should lose at least 4 dB of its top by the tenth pass. It loses about 2 to 3. The readings vary with timing, so check the test before the engine.
-- [ ] `s88words`: an older lyric repeats its first words instead of going on.
-- [ ] `s88level`: six presets are more than 1.5 LU from -20 LUFS: MODEL NYLON GUITAR, MODEL TROMBONE, MODEL HORN, CHANT BASSES, MODELED JAZZ and MODELED ACOUSTIC.
-- [ ] `s88wasmvsnative`: `new-river`, `river` and `trance-gate` differ from the browser's engine by -61 dBFS or less.
-- [ ] `s88golden`: 50 presets and 9 songs changed since the recordings of December 16. Listen, then record them again.
-- [ ] `s88songs`: seven songs in `ui/songs` are older than their SPL. `s88idiom`: VIENNA and DOWNTEMPO each miss a check.
-
-Musical decisions left open:
-
-- [ ] RIVER ROAD, CHANNEL 88 and KARAOKE MALL ship as JSON with an older mix and singer. Making them again from source changes how they sound.
-- [ ] About 25 modal and drone genres, GAGAKU and DOINA among them, were given chord cycles by the sweep.
-- [ ] The copy lint counts real product names in presets, comments and tools. Rename them or allow them.
 
 ## December 19 · Studio and string models
 

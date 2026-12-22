@@ -267,11 +267,11 @@ int main() {
         check(w.size() >= 4 && join(std::vector<std::string>(w.begin(), w.begin() + 4)) == "hal- le- lu- jah", "a pattern sings its notes' syllables: " + join(w));
     }
     {
-        // an older song: the lyric put onto its notes, a word an onset (a chord sings one)
+        // an older song: the lyric put onto its notes, a syllable an onset (docs/VOICE.md 7.1; a chord sings one)
         const std::string pat = "{\"name\":\"A\",\"len\":16,\"notes\":[" + note(0, 60, 2) + "," + note(0, 64, 2) + "," + note(4, 62, 2) + "," + note(8, 64, 2) + "]}";
         const auto w = sing(song(track(pat, ",\"lyric\":\"listen to the river\"", 0)), 0, 4.2);
-        check(w.size() >= 4 && w[0] == "listen" && w[1] == "to" && w[2] == "the", "an older lyric: a word an onset, the chord on one: " + join(w));
-        check(w.size() >= 4 && w[3] == "listen", "and the pattern sings the same words each loop (river goes to the next pattern)");
+        check(w.size() >= 4 && w[0] == "lis-" && w[1] == "ten" && w[2] == "to", "an older lyric: a syllable an onset, the chord on one: " + join(w));
+        check(w.size() >= 4 && w[3] == "lis-", "and the pattern sings the same syllables each loop (the rest goes to the next pattern)");
     }
     {
         // a melisma and a breath on a MONO track

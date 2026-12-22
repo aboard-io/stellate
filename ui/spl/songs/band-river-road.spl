@@ -8,6 +8,11 @@ band.lyric value="carry me home oh river road"
 band.newSong genre="DREAM POP"
 song.name value="RIVER ROAD"
 section.autoTx
+# The mix, by the leveller (s88level songs): the singer over the band and not alone.
+track.level t=1 value=100
+track.level t=2 value=31
+track.level t=3 value=17
+track.level t=4 value=31
 # Route tape echo into shimmer before the room.
 fx.order from=2 to=1
 

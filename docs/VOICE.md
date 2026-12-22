@@ -852,4 +852,6 @@ training: real speech through the same 48 bands and back is picked 38 times of 4
 
 `tools/vox2_train/retrain.sh` trains it again from the recordings, in one command. The trainer now reads the voice's
 envelope at its harmonics, learns breath and level as the engine mixes them, begins on the first sound as the engine
-does, matches each band's variance, and has a critic against averaged vowels. Tried only on a small made-up corpus.
+does, matches each band's variance, and has a critic against averaged vowels. Not yet
+run on the recordings: 280 made-up sentences run through it end to end but teach it no words. Its targets were checked:
+played straight through a model of the engine's mix, 75 of 80 are picked, against 78 for the audio they came from.

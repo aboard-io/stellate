@@ -154,7 +154,7 @@ pattern("MELODY OUT", 64, melody)
 fade("LEVEL", lane_levels(ramp(64, 100, 10), 49.9))
 
 # ---- the bells: chords held a bar, an octave up, through the ARP mangle (up, sixteenths, two octaves)
-setup(4, 0, "BELLS", 20.5, [30, 0, 24])
+setup(4, 0, "BELLS", 18.9, [30, 0, 24])
 preset.load for="patch" name="RING BELLS" t=4
 track.pan t=4 value=25
 let held = []
