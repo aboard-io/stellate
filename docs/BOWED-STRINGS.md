@@ -2,7 +2,7 @@
 
 Stellate 88, December 2026
 
-Violin, viola, cello and double bass are one model of a string and a bow, with four sets of constants fitted to recordings. The code is `src/stellate88/Bowed.cpp`. The constants are in `tools/fit/fitted/BOWED.json` and `tools/fit/radiation.json`. The presets are MODEL VIOLIN, MODEL VIOLA, MODEL CELLO, MODEL DOUBLE BASS and MODEL STRING QUARTET.
+Violin, viola, cello and double bass are one model of a string and a bow, with four sets of constants fitted to recordings. The code is `src/stellate88/Bowed.cpp`. The constants are in `tools/fit/fitted/BOWED.json` and `tools/fit/radiation.json`. The presets are Violin, model; Viola, model; Cello, model; Double bass, model and MODEL STRING QUARTET.
 
 The first listener found the strings flat, with no sense of a wooden instrument. A sketch of the wooden body below was heard on 22 December 2026 and called about right. The engine's own version of it is matched to that sketch by measurement and has not been heard yet.
 
