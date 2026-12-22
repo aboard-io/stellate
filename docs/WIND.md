@@ -1250,6 +1250,13 @@ stillness).
   note's start, which halves the hole between the notes (the median from 9 dB to 4). No slur of 1,600 lands wrong now.
 - **Brass sang on after the note's end**, a third of a second within 9 dB: the stopped lips closed a bore with no loss. A
   released horn now loses an e-fold each 60 ms.
+- **Reeds fell silent in slurs down over the break**, 20 to 39 dB for a tenth of a second at the worst (the alto's G4 down a
+  fifth, softly). The breath is eased for 18 ms, not 30, and the mouth leans at the new pitch: 10 dB at the worst on any reed.
+- **The flutes and the double reeds were held dead straight** (under a cent of movement). A flutist's vibrato, measured on
+  recordings at three dynamics: 5 a second, 25 cents from top to bottom, 4 dB, in step. PULSE gives that now at its old
+  setting; the oboe, cor anglais and bassoon have a smaller one, from the player, once a note is a third of a second old.
+- **Hiss.** The eddies of the flutes' jet and the air past the brass player's lips were white far above where the recordings'
+  end: +10 to +23 dB over 8 kHz. Each now falls off above its own size (6 kHz; 3.2 kHz).
 - **Saxophones over their range** speak at every velocity to 40 semitones over the lowest note: up there the reed speaks only
   near one breath, so the player keeps to it and the loudness follows by the gain.
 

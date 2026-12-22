@@ -284,7 +284,9 @@ void control(Mem m, const Ctl& c, bool first) {
         // down over a register's break the player eases the breath and builds the support again, as at a note's
         // start, or the cone stays up in the register it was in (fitted: without it most slurs down over the break
         // land an octave high)
-        if (mode < fromMode) S.tc = -0.03;
+        if (mode < fromMode) S.tc = -float(FITP("tcd", .018));
+        // (and the mouth leans at the new note's pitch, as at a start: a slur over the break fell silent for a tenth of a second)
+        S.lead = float(FITP("slead", .25)); S.leadK = float(s88m::exp(-1 / (.09 * sr))); S.leadW = float(hz / sr);
     }
     // ---- the reed (its constants from the lip as it is now, set again each block)
     const float e = clip(S.emb, 0, 1);
