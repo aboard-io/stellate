@@ -17,6 +17,15 @@ const CATEGORIES = [
   { id: 'manual', label: 'MANUAL', badge: 'DOC' },
 ];
 
+// the old manual's chapters (ui/manual) and the document that has taken each one's place: its address leads there
+const MANUAL_DOCS = {
+  arrange: 'timeline', audio: 'live', band: 'genres', chip: 'chips', chords: 'chords', cubes: 'cubes', design: 'effects', doomed: 'effects-rack',
+  driver: 'chips', files: 'files', genre: 'genres', library: 'effects-rack', machine: 'first-song', memory: 'memory', mix: 'mixing', mod: 'modulation',
+  notes: 'notes', paint: 'pictures', sample: 'samples', sound: 'sound', studios: 'live', table: 'cubes', vid: 'video',
+};
+/** the document in place of a chapter ('manual:mix', 'mix', 'mix.json'), or '' */
+const manualDoc = id => MANUAL_DOCS[String(id || '').replace(/^manual:|\.json$/g, '')] || '';
+
 const BUILTIN_GENRES = [
   { id: 'house', name: 'House', bpm: 124, scale: 'MINOR', family: 'ELECTRONIC', about: 'Four-on-the-floor kick, off-beat hats, warm minor 7th stabs.' },
   { id: 'acid-house', name: 'Acid House', bpm: 128, scale: 'MINOR', family: 'ELECTRONIC', about: 'Squelchy resonant 303 bassline twisting over punchy drums.' },
@@ -438,8 +447,8 @@ function buildCatalog(sources) {
       id: m.id,
       title: String(m.title || m.id).toUpperCase(),
       badge: 'MANUAL',
-      sub: 'Owner\'s Manual chapter',
-      about: 'Double-click to open in the clean editorial reader.',
+      sub: 'Chapter of the manual',
+      about: 'What each icon in the machine is a picture of, by where it is used.',
       path: 'manual/' + (m.file || (m.id + '.json')),
       splCat: 'manual',
       tone: 'blue',
@@ -503,7 +512,7 @@ const runtime = {
   selUid: '',
   workspace: null, // { type, id, title, badge, path, splCat }
   lastMountKey: '',
-  manualChapter: 'machine',
+  manualChapter: 'icons',
   docAt: '', // (the heading or the cell of the open document that the address names)
   genresCatalog: null,
   genresLoading: false,
@@ -704,10 +713,20 @@ function mountEarTrainer(stage, host) {
   paint();
 }
 
+// the machine's drawn icons (os/toolkit/iconsvg.js), read when the chapter that shows them opens
+let iconsWait = null;
+const iconSvgs = () => iconsWait || (iconsWait = fetch('os/toolkit/iconsvg.js').then(r => r.text()).then(t => { const box = { S88G: {} }; new Function('window', t)(box); return box.S88G.SVG; }).catch(() => null));
+function iconSvg(set, name) {
+  const e = set && set.icons && set.icons[name];
+  if (!e) return '';
+  const ink = k => (k === 0 ? 'none' : k === 1 ? 'currentColor' : k === 2 ? e.a : e.c[k - 3]);
+  return `<svg class="raw-man-icon" viewBox="0 0 ${set.v} ${set.v}" aria-hidden="true">${e.p.map(q => `<path d="${q[0]}" fill="${ink(q[1])}" stroke="${ink(q[2])}" stroke-width="${q[3]}" opacity="${q[4]}"${q[5] ? ' fill-rule="evenodd"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`).join('')}</svg>`;
+}
+
 function mountManualReader(stage, chapterId, host) {
   const list = (host && host.getSources && host.getSources().manual) || [];
-  let curId = chapterId || (list[0] && list[0].id) || 'machine';
-  let blocks = [];
+  let curId = chapterId || (list[0] && list[0].id) || 'icons';
+  let blocks = [], svgs = null;
   const load = async id => {
     curId = id;
     runtime.manualChapter = id;
@@ -720,6 +739,7 @@ function mountManualReader(stage, chapterId, host) {
       } else {
         blocks = [{ kind: 'h1', text: data.title || id }, { kind: 'p', text: data.lead || '' }];
       }
+      if (blocks.some(b => b.kind === 'icon_list')) svgs = await iconSvgs();
     } catch (_) {
       blocks = [{ kind: 'h1', text: id.toUpperCase() }, { kind: 'p', text: 'Could not load chapter.' }];
     }
@@ -740,7 +760,7 @@ function mountManualReader(stage, chapterId, host) {
       if (b.kind === 'note') return `<p class="raw-man-note">${esc(t)}</p>`;
       if (b.kind === 'area') return `<div class="raw-man-entry"><div class="raw-man-entry-hd"><span class="raw-man-entry-name">${esc(b.name || '')}</span>${b.where ? `<span class="raw-man-where">${esc(b.where)}</span>` : ''}</div>${t ? `<p class="raw-man-p">${esc(t)}</p>` : ''}</div>`;
       if (b.kind === 'howto') return `<div class="raw-man-howto">${b.title ? `<h3 class="raw-man-h3">${esc(b.title)}</h3>` : ''}<ol class="raw-man-steps">${(b.steps || []).map(st => `<li>${esc(st)}</li>`).join('')}</ol></div>`;
-      if (b.kind === 'icon_list') return `<div class="raw-man-icons">${(b.items || []).map(ic => `<div class="raw-man-icon-row"><span class="raw-man-icon-nm">${esc(ic.name || '')}</span><span class="raw-man-icon-desc">${esc(ic.desc || '')}</span></div>`).join('')}</div>`;
+      if (b.kind === 'icon_list') return `<div class="raw-man-icons">${(b.items || []).map(ic => `<div class="raw-man-icon-row">${iconSvg(svgs, ic.name)}<span class="raw-man-icon-nm">${esc(ic.name || '')}</span><span class="raw-man-icon-desc">${esc(ic.desc || '')}</span></div>`).join('')}</div>`;
       return `<p class="raw-man-p">${esc(t)}</p>`;
     }).join('');
     stage.innerHTML = `
@@ -1014,6 +1034,8 @@ function setCategory(cat) {
 root.S88SysModules = {
   CATEGORIES,
   BUILTIN_GENRES,
+  MANUAL_DOCS,
+  manualDoc,
   AGING_CHAINS,
   buildCatalog,
   filterItems,

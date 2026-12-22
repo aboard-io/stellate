@@ -915,7 +915,8 @@ function renderAgingPreviewHtml(item) {
 }
 
 function renderManualPreviewHtml(item, manualJson) {
-  const m = manualJson || {};
+  const m = Array.isArray(manualJson) // (the icons: families of them)
+    ? { lead: 'Every icon with a line on what it shows.', areas: manualJson.map(f => ({ name: f.title + ' ' + (f.icons || []).length })) } : manualJson || {};
   const lead = m.lead || '';
   const firstPara = Array.isArray(m.about) && m.about[0] ? String(m.about[0]) : '';
   const areas = Array.isArray(m.areas) ? m.areas : [];
@@ -926,7 +927,7 @@ function renderManualPreviewHtml(item, manualJson) {
       ${lead ? `<div class="sys-prev-lead">${esc(lead)}</div>` : ''}
       ${firstPara ? `<div class="sys-prev-prose">${esc(firstPara.slice(0, 260))}${firstPara.length > 260 ? '…' : ''}</div>` : ''}
       ${(areas.length || howto.length) ? `<div class="sys-prev-chips">
-        ${areas.slice(0, 4).map(a => chipHtml('AREA', a.name || a.title || a)).join('')}
+        ${areas.slice(0, Array.isArray(manualJson) ? areas.length : 4).map(a => chipHtml(Array.isArray(manualJson) ? 'ICONS' : 'AREA', a.name || a.title || a)).join('')}
         ${howto.slice(0, 3).map(h => chipHtml('HOWTO', h.title || h)).join('')}
       </div>` : ''}
     </div>`;
