@@ -57,13 +57,13 @@ const LFO_DIVS = [
 const LFO_SHAPES = ['SINE', 'TRI', 'SAW', 'SQR', 'S&H', 'CUBE'];
 
 const FX_SHOWCASE = [
-  { id: 'dly', type: 'PING-PONG', slot: 'FX 1', on: true, sync: true, p: [38, 52, 65, 48], labels: ['TIME', 'FDBK', 'DAMP', 'WIDTH'] },
-  { id: 'rev', type: 'SHIMMER', slot: 'FX 2', on: true, sync: false, p: [62, 44, 58, 70], labels: ['DECAY', 'SHIFT', 'TONE', 'MIX'] },
-  { id: 'mod', type: 'PHASER', slot: 'FX 3', on: true, sync: true, p: [45, 72, 50, 40], labels: ['RATE', 'DEPTH', 'POLES', 'FDBK'] },
-  { id: 'dyn', type: 'COMPRESSOR', slot: 'INS 1', on: true, sync: false, p: [34, 62, 42, 55], labels: ['THRESH', 'RATIO', 'ATK', 'REL'] },
-  { id: 'flt', type: 'MULTIMODE', slot: 'INS 2', on: true, sync: false, p: [58, 48, 30, 60], labels: ['CUT', 'RES', 'DRIVE', 'MODE'] },
-  { id: 'drv', type: 'TAPE', slot: 'INS 3', on: true, sync: false, p: [66, 54, 48, 78], labels: ['DRIVE', 'BIAS', 'FLUT', 'OUT'] },
-  { id: 'byp', type: 'HALL', slot: 'BUS 1', on: false, sync: false, p: [50, 50, 50, 50], labels: ['DECAY', 'SIZE', 'DAMP', 'PREDLY'] },
+  { id: 'dly', type: 'PING-PONG', slot: 'FX 1', on: true, sync: true, p: [3, 52, 65, 80], labels: ['TIME', 'FEEDBACK', 'TONE', 'SPREAD'] },
+  { id: 'rev', type: 'SHIMMER', slot: 'FX 2', on: true, sync: false, p: [62, 44, 58, 70], labels: ['SIZE', 'SHIMMER', 'DAMPING', 'WIDTH'] },
+  { id: 'mod', type: 'PHASER', slot: 'FX 3', on: true, sync: true, p: [45, 72, 50, 40], labels: ['RATE', 'DEPTH', 'FEEDBACK', 'STAGES'] },
+  { id: 'dyn', type: 'COMPRESSOR', slot: 'INS 1', on: true, sync: false, p: [34, 62, 42, 55], labels: ['THRESHOLD', 'RATIO', 'ATTACK', 'RELEASE'] },
+  { id: 'flt', type: 'MULTIMODE', slot: 'INS 2', on: true, sync: false, p: [58, 48, 50, 0], labels: ['CUTOFF', 'RESONANCE', 'SHAPE', 'DRIVE'] },
+  { id: 'drv', type: 'TAPE', slot: 'INS 3', on: true, sync: false, p: [66, 54, 0, 0], labels: ['DRIVE', 'WOW', 'HISS'] },
+  { id: 'byp', type: 'HALL', slot: 'BUS 1', on: false, sync: false, p: [50, 20, 50, 80], labels: ['SIZE', 'PRE-DELAY', 'DAMPING', 'WIDTH'] },
   { id: 'off', type: 'OFF', slot: 'SLOT 4', on: false, sync: false, p: [50, 50, 50, 50], labels: [] },
 ];
 
@@ -78,7 +78,7 @@ const MENU_DATA = {
     ],
   },
   fx: {
-    title: 'DSP-88 FX',
+    title: 'EFFECTS',
     cols: [
       { key: 'DELAY', items: ['ECHO', 'PING-PONG', 'TAPE ECHO', 'CLOUD', 'BBD'] },
       { key: 'SPACE', items: ['HALL', 'PLATE', 'ROOM', 'SHIMMER', 'SPRING'] },
@@ -280,6 +280,7 @@ function mountVNode(node, parentSvg = false, handlers = {}) {
       else dom.style[k] = String(val);
     }
   }
+  if (node.kit && node.kit.name === 'icon' && window.S88Icons) window.S88Icons.draw(dom, node.kit.icon, node.kit.size || 16);
   if (node.txt != null) dom.textContent = String(node.txt);
   if (Array.isArray(node.ch)) {
     node.ch.forEach(c => { const m = mountVNode(c, isSvg, handlers); if (m) dom.appendChild(m); });
@@ -739,72 +740,7 @@ function paintEqSvg(svg, readoutEl) {
   }
 }
 
-function paintFxSvg(svg, st, phase = 0) {
-  const dim = syncSvgViewBox(svg, 200, 56);
-  if (!dim) return;
-  const { w, h } = dim;
-  const kind = svg.getAttribute('data-fx-kind') || 'field';
-  const cs = getComputedStyle(document.documentElement);
-  const grid = cs.getPropertyValue('--screen-grid').trim() || '#DFDDD4';
-  const ink = cs.getPropertyValue('--ink').trim() || '#111111';
-  const p0 = st.p[0] / 100, p1 = st.p[1] / 100, p2 = st.p[2] / 100;
-  let body = `<line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="${grid}" stroke-width="1"/>`;
-  const accentMap = {
-    taps: cs.getPropertyValue('--fx-delay').trim() || '#0099CC',
-    space: cs.getPropertyValue('--fx-space').trim() || '#7B2CBF',
-    cycle: cs.getPropertyValue('--fx-mod').trim() || '#00A859',
-    transfer: st.type === 'TAPE' ? (cs.getPropertyValue('--fx-drive').trim() || '#E52521') : (cs.getPropertyValue('--fx-dyn').trim() || '#D99B00'),
-    response: cs.getPropertyValue('--fx-filter').trim() || '#1D5BFF',
-    field: ink,
-  };
-  const col = accentMap[kind] || ink;
-  if (kind === 'taps') {
-    const gap = 14 + p0 * 24;
-    let amp = h * 0.78;
-    for (let x = 14; x < w - 6 && amp > 3; x += gap) {
-      body += `<rect x="${x.toFixed(1)}" y="${(h - amp - 4).toFixed(1)}" width="8" height="${amp.toFixed(1)}" fill="${col}" stroke="${ink}" stroke-width="1.2"/>`;
-      amp *= 0.42 + p1 * 0.42;
-    }
-  } else if (kind === 'space') {
-    let pts = `0,${h - 6}`;
-    for (let x = 0; x <= w; x += 6) {
-      const env = Math.exp(-x / (40 + p0 * 140));
-      const y = h - 6 - env * (h - 14) * (0.72 + 0.25 * Math.sin(x * (0.14 + p1 * 0.15) + phase));
-      pts += ` ${x},${y.toFixed(1)}`;
-    }
-    pts += ` ${w},${h - 6}`;
-    body += `<polygon points="${pts}" fill="${col}" fill-opacity="0.24" stroke="${col}" stroke-width="2.2"/>`;
-  } else if (kind === 'cycle') {
-    let pts = '';
-    for (let x = 0; x <= w; x += 4) {
-      const y = h * 0.5 - Math.sin((x / w) * Math.PI * (2 + p0 * 6) + phase) * (h * 0.36 * (0.3 + p1 * 0.7));
-      pts += `${x},${y.toFixed(1)} `;
-    }
-    body += `<polyline points="${pts.trim()}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
-  } else if (kind === 'transfer') {
-    let pts = '';
-    for (let i = 0; i <= 40; i++) {
-      const u = i / 40;
-      const out = st.type === 'TAPE' ? Math.tanh(u * (1 + p0 * 4)) / Math.tanh(1 + p0 * 4) : (u < p0 ? u : p0 + (u - p0) / (1 + p1 * 6));
-      pts += `${(u * w).toFixed(1)},${(h - 4 - out * (h - 10)).toFixed(1)} `;
-    }
-    body += `<line x1="0" y1="${h-4}" x2="${w}" y2="6" stroke="${grid}" stroke-width="1" stroke-dasharray="3 3"/>`;
-    body += `<polyline points="${pts.trim()}" fill="none" stroke="${col}" stroke-width="2.6"/>`;
-  } else if (kind === 'response') {
-    const cx = 24 + p0 * (w - 48);
-    let pts = '';
-    for (let x = 0; x <= w; x += 4) {
-      const roll = x < cx ? 0 : (x - cx) * 0.72;
-      const peak = Math.exp(-Math.pow((x - cx) / 14, 2)) * p1 * 22;
-      const y = clamp(h * 0.52 + roll - peak, 4, h - 4);
-      pts += `${x},${y.toFixed(1)} `;
-    }
-    body += `<polyline points="${pts.trim()}" fill="none" stroke="${col}" stroke-width="2.6"/>`;
-  } else {
-    body += `<line x1="10" y1="${h-10}" x2="${w-10}" y2="10" stroke="${col}" stroke-width="2"/>`;
-  }
-  svg.innerHTML = body;
-}
+function paintFxSvg(svg, st) { window.S88FxPictures.paint(svg, { type: st.type, p: st.p.slice() }); }
 
 function paintAutoSvg(svg) {
   const dim = syncSvgViewBox(svg, 640, 76);
@@ -1106,9 +1042,9 @@ async function buildCatalog() {
         makeSwatch('ORANGE', '--orange'), makeSwatch('MAGENTA', '--magenta'),
       ])),
       makeCard('FX FACEPLATE FAMILIES', 'COLOR / MONO / SOLID', el('div', 'cl-swatch-grid', null, [
-        makeSwatch('DLY-88', '--fx-delay'), makeSwatch('REV-88', '--fx-space'), makeSwatch('MOD-88', '--fx-mod'),
-        makeSwatch('DYN-88', '--fx-dyn'), makeSwatch('FLT-88', '--fx-filter'), makeSwatch('DRV-88', '--fx-drive'),
-        makeSwatch('DSP-88', '--fx-util'),
+        makeSwatch('ECHO', '--fx-delay'), makeSwatch('ROOM', '--fx-space'), makeSwatch('MOVEMENT', '--fx-mod'),
+        makeSwatch('DYNAMICS', '--fx-dyn'), makeSwatch('FILTER', '--fx-filter'), makeSwatch('DISTORTION', '--fx-drive'),
+        makeSwatch('PITCH', '--fx-pitch'), makeSwatch('WIDTH', '--fx-util'),
       ])),
     ]),
     makeCard('BORDERS, TYPOGRAPHY & HARD CONTRACT', '0 RADIUS · 0 SHADOW · 0 ELLIPSIS', el('div', 'cl-grid cl-grid-3', null, [
@@ -1306,7 +1242,7 @@ async function buildCatalog() {
   // ---- 05: DEEP MENUS (p_menu)
   const menuReadout = el('span', 'cl-sec-sig', null, 'SELECTED: ' + state.menuVals.voices);
   const menuRow = el('div', 'cl-row');
-  for (const [ico, id, tone, tip] of [['wave', 'voices', 'violet', 'Voice Presets'], ['fx', 'fx', 'cyan', 'DSP-88 Insert FX'], ['mix', 'routing', 'blue', 'Output Routing'], ['arrange', 'meter', 'amber', 'Time Signature']]) {
+  for (const [ico, id, tone, tip] of [['wave', 'voices', 'violet', 'Voice Presets'], ['fx', 'fx', 'cyan', 'Insert effects'], ['mix', 'routing', 'blue', 'Output Routing'], ['arrange', 'meter', 'amber', 'Time Signature']]) {
     const mEl = mountVNode(await splCall('p_menu', ico, state.menuVals[id], id, {}, false, tone, tip), false, {
       onAction: (_a, _e, trig) => {
         openMenuPopover(trig, id, val => {
@@ -1540,7 +1476,7 @@ async function buildCatalog() {
     makeCard('COMPACT MASTER / TRACK EQ BAY', 'max-width: 248px', [el('div', 'cl-row', null, [eqBay, eqReadout])]),
   ]);
 
-  // ---- 09: HARDWARE FX UNITS (ALL 7 FAMILIES)
+  // ---- 09: EFFECT UNITS, A FAMILY EACH
   const fxGrid = el('div', 'cl-fx-grid');
   const fxSvgs = [];
   for (const spec of FX_SHOWCASE) {
@@ -1562,14 +1498,14 @@ async function buildCatalog() {
       });
       hdrR.push(sb);
     }
-    const visVNode = isOff ? null : await splCall('p_fx_vis', 'cl:' + st.id, st.type, meta.fam, meta.kind, st.type);
+    const visVNode = isOff ? null : await splCall('p_fx_vis', 'cl:' + st.id, st.type);
     const sliderEls = [];
     const deck = [];
     for (let pi = 0; pi < st.labels.length; pi++) {
       const slVNode = await splCall('p_slider', st.labels[pi], 0, 100, 1, st.p[pi], st.p[pi] + '%', { do: 'fxp' }, { col: meta.col, def: 50, unit: '%' });
       deck.push(slVNode);
     }
-    const unitVNode = await splCall('p_fx_unit', 'insert', st.type, st.slot, st.on, [], [], null, visVNode, isOff ? [] : [await splCall('p_grid', 'raw-fx-params', deck, null)], isOff ? 'EMPTY SLOT' : (st.on ? 'DRAG GRAPH TO SCULPT' : 'BYPASSED'));
+    const unitVNode = await splCall('p_fx_unit', 'insert', st.type, st.slot, st.on, [], [], null, visVNode, isOff ? [] : [await splCall('p_grid', 'raw-fx-params', deck, null)], st.on ? '' : 'Off', []);
     const unitEl = mountVNode(unitVNode, false, {
       onSlider: (v, _q, _d, dragSpec) => {
         const idx = st.labels.indexOf(dragSpec.lbl);
@@ -1590,8 +1526,8 @@ async function buildCatalog() {
       st.on = !st.on;
       ledBtn.querySelector('.p-fx-led').classList.toggle('on', st.on);
       unitEl.classList.toggle('is-bypass', !st.on);
-      const ft = unitEl.querySelector('.p-fx-foot');
-      if (ft) ft.textContent = st.on ? 'DRAG GRAPH TO SCULPT' : 'BYPASSED';
+      const ft = unitEl.querySelector('.p-fx-word');
+      if (ft) ft.textContent = st.on ? meta.word : 'Off';
     });
 
     const svg = unitEl.querySelector('.p-fx-svg');
@@ -1614,7 +1550,7 @@ async function buildCatalog() {
     }
     fxGrid.appendChild(unitEl);
   }
-  addSec(8, 'All 7 hardware FX families rendered via p_fx_unit + p_fx_vis (plus Bypassed and Empty states). Toggle COLOR / MONO / SOLID in the top bar.', [fxGrid]);
+  addSec(8, 'Every family of effect by p_fx_unit and p_fx_vis, one switched off, one empty. Each picture is measured: a test sound played through the effect.', [fxGrid]);
 
   // ---- 10: COMPOSITE DAW STRIPS
   const hdrVol = mountVNode(await splCall('p_slider', 'VOL', 0, 100, 1, state.mirrorVol, String(state.mirrorVol), { do: 'noop' }, { col: '#1D5BFF', def: 80, cls: 'raw-head-vol' }), false, {
@@ -1857,9 +1793,9 @@ async function buildCatalog() {
       snippet = `p_menu("${p.ico}", "${p.lbl || 'MENU'}", "fx_menu", {}, ${p.active}, "${p.tone}", "Open menu")`;
     } else {
       const meta = await splCall('p_fx_meta', p.fxType);
-      const vis = await splCall('p_fx_vis', 'pg:fx', p.fxType, meta.fam, meta.kind, p.fxType);
-      node = await splCall('p_fx_unit', 'insert', p.fxType, 'FX 1', p.active, [], [], null, vis, [], p.active ? 'LIVE PREVIEW' : 'BYPASSED');
-      snippet = `let meta = p_fx_meta("${p.fxType}")\nlet vis = p_fx_vis("ins:0:0", "${p.fxType}", meta.fam, meta.kind, "${p.fxType}")\np_fx_unit("insert", "${p.fxType}", "FX 1", ${p.active}, [], [], none, vis, [], "${p.active ? 'LIVE PREVIEW' : 'BYPASSED'}")`;
+      const vis = await splCall('p_fx_vis', 'pg:fx', p.fxType);
+      node = await splCall('p_fx_unit', 'insert', p.fxType, 'FX 1', p.active, [], [], null, vis, [], p.active ? '' : 'Off', []);
+      snippet = `let vis = p_fx_vis("ins:0:0", "${p.fxType}")\np_fx_unit("insert", "${p.fxType}", "FX 1", ${p.active}, [], [], none, vis, [], "${p.active ? 'LIVE PREVIEW' : 'BYPASSED'}")`;
     }
     const mounted = mountVNode(node, false, { onSlider: v => { p.val = v; renderPlayground(); } });
     pgStage.appendChild(mounted);

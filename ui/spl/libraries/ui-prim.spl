@@ -385,48 +385,41 @@ def _p_in_list(items, val)
   return false
 end
 
+# what an effect is (as ui/kit/icons.js FAMILIES and MEMBERS): its family, the word a person knows it by, its colour
 def p_fx_meta(fx_type)
   let ft = upper(str(fx_type ?? "OFF"))
-  if _p_in_list(["ECHO", "PING-PONG", "TAPE ECHO", "FIR ECHO", "CLOUD", "PING-PONG II", "MAIL ECHO", "BBD"], ft)
-    return {fam: "delay", code: "DLY-88", kind: "taps", col: "#0099CC"}
+  if _p_in_list(["ECHO", "PING-PONG", "TAPE ECHO", "FIR ECHO", "PING-PONG II", "MAIL ECHO", "BBD", "CLOUD"], ft)
+    return {fam: "delay", word: "Echo", col: "#0099CC"}
   elif _p_in_list(["HALL", "PLATE", "ROOM", "GATED", "SHIMMER", "REVERSE", "SPRING", "CONVOLVER", "HALL 16", "TANK", "SHOEBOX", "GRANULAR"], ft)
-    return {fam: "space", code: "REV-88", kind: "space", col: "#7B2CBF"}
-  elif _p_in_list(["ENSEMBLE", "FLANGER", "PHASER", "TREMOLO", "AUTOPAN", "ROTARY", "TRANCE GATE", "CHOPPER", "SPONSOR DUCK"], ft)
-    return {fam: "mod", code: "MOD-88", kind: "cycle", col: "#00A859"}
+    return {fam: "space", word: "Room", col: "#7B2CBF"}
+  elif _p_in_list(["ENSEMBLE", "FLANGER", "PHASER", "TREMOLO", "AUTOPAN", "ROTARY", "TRANCE GATE", "CHOPPER", "SPONSOR DUCK", "LAUGH TRACK"], ft)
+    return {fam: "mod", word: "Movement", col: "#00A859"}
   elif _p_in_list(["COMPRESSOR", "LIMITER", "NOISE GATE", "MULTIBAND", "DE-ESSER", "TRANSIENT"], ft)
-    return {fam: "dyn", code: "DYN-88", kind: "transfer", col: "#D99B00"}
-  elif _p_in_list(["FILTER", "MULTIMODE", "WAH", "FORMANT", "EXCITER", "LO-FI", "RESONATOR", "VOCODER"], ft)
-    return {fam: "filter", code: "FLT-88", kind: "response", col: "#1D5BFF"}
-  elif _p_in_list(["DRIVE", "FUZZ", "CRUSHER", "TAPE", "DIODE CLIP", "AMP", "VHS", "VINYL"], ft)
-    return {fam: "drive", code: "DRV-88", kind: "transfer", col: "#E52521"}
+    return {fam: "dyn", word: "Dynamics", col: "#D99B00"}
+  elif _p_in_list(["FILTER", "MULTIMODE", "WAH", "FORMANT", "EXCITER", "RESONATOR", "VOCODER"], ft)
+    return {fam: "filter", word: "Filter", col: "#1D5BFF"}
+  elif _p_in_list(["DRIVE", "FUZZ", "CRUSHER", "TAPE", "DIODE CLIP", "AMP", "VHS", "VINYL", "LO-FI"], ft)
+    return {fam: "drive", word: "Distortion", col: "#E52521"}
+  elif _p_in_list(["HARMONIZER", "AUTO-TALENT", "FREQ SHIFT", "RING MOD"], ft)
+    return {fam: "pitch", word: "Pitch", col: "#D91E85"}
+  elif ft == "USER"
+    return {fam: "util", word: "Written in SPL", col: "#111111"}
   end
-  return {fam: "util", code: "DSP-88", kind: "field", col: "#111111"}
+  return {fam: "util", word: "Width", col: "#111111"}
 end
 
-def p_fx_vis(vis_id, fx_type, fam, kind, readout_txt)
-  let svg = {
-    t: "svg",
-    svg: true,
-    c: "p-fx-svg",
-    a: {
-      viewBox: "0 0 200 56",
-      preserveAspectRatio: "none",
-      "data-fx-vis": str(vis_id),
-      "data-fx-type": str(fx_type),
-      "data-fx-family": str(fam),
-      "data-fx-kind": str(kind),
-      title: str(fx_type) + " — drag graph to sculpt (dbl-click: reset)"
-    },
-    ch: []
-  }
-  let ro = (readout_txt != none and readout_txt != "") ? str(readout_txt) : str(fx_type)
+# the picture of what an effect does, drawn by ui/kit/fx-pictures.js. vis_id names whose settings it shows and turns:
+# "ins:TRACK:SLOT", "send:N", "padins:TRACK:PAD", "bus:N:SLOT"; any other shows fx_type as it starts
+def p_fx_vis(vis_id, fx_type)
   return p_el("div", "p-fx-screen", [
-    svg,
-    p_txt("span", "p-fx-readout", ro)
+    {t: "svg", svg: true, c: "p-fx-svg", a: {"data-fx-vis": str(vis_id), "data-fx-type": str(fx_type), tabindex: "0"}, ch: []},
+    p_el("span", "p-fx-readout", [])
   ])
 end
 
-def p_fx_unit(variant, fx_type, slot_lbl, is_on, hdr_left, hdr_right, pick_node, vis_node, deck_nodes, foot_txt)
+# an effect with its settings: on or off, its icon and name (the menu that changes it), what takes it away; then the word
+# for what it does and any choices of its own (tags), its picture, its settings. slot_lbl is its place, spoken only.
+def p_fx_unit(variant, fx_type, slot_lbl, is_on, hdr_left, hdr_right, pick_node, vis_node, deck_nodes, foot_txt, tags)
   let ft = str(fx_type ?? "OFF")
   let is_off = (ft == "OFF" or ft == "NO FX" or ft == "")
   let meta = p_fx_meta(ft)
@@ -436,43 +429,34 @@ def p_fx_unit(variant, fx_type, slot_lbl, is_on, hdr_left, hdr_right, pick_node,
   elif is_on == false
     cls = cls + " is-bypass"
   end
-  let hl = type(hdr_left) == "list" ? hdr_left : []
-  let hr = type(hdr_right) == "list" ? hdr_right : []
-  let has_slot = (slot_lbl != none and str(slot_lbl) != "")
   let left_ch = []
-  for ln in hl
-    push(left_ch, ln)
+  if type(hdr_left) == "list"
+    for ln in hdr_left
+      push(left_ch, ln)
+    end
   end
-  let right_ch = []
+  push(left_ch, {t: "span", c: "k-ico p-fx-icon", kit: {name: "icon", icon: is_off ? "fx:OFF" : "fx:" + upper(ft), size: 18}})
+  push(left_ch, pick_node != none ? pick_node : p_txt("span", "p-fx-name", ft))
   let body_ch = []
-  if has_slot
-    let title_txt = is_off ? (str(slot_lbl) + " · EMPTY") : (str(slot_lbl) + " · " + meta.code)
-    push(left_ch, p_txt("span", "p-fx-code", title_txt))
-    if pick_node != none
-      push(body_ch, p_el("div", "p-fx-pick", [pick_node]))
+  if not is_off
+    let line = [p_txt("span", "p-fx-word", (foot_txt != none and foot_txt != "") ? foot_txt : meta.word)]
+    if type(tags) == "list"
+      for tg in tags
+        push(line, tg)
+      end
     end
-  else
-    if pick_node != none
-      push(left_ch, pick_node)
+    push(body_ch, p_el("div", "p-fx-line", line))
+    if vis_node != none
+      push(body_ch, vis_node)
     end
-    push(right_ch, p_txt("span", "p-fx-code", is_off ? "EMPTY" : meta.code))
-  end
-  for rn in hr
-    push(right_ch, rn)
-  end
-  if vis_node != none and not is_off
-    push(body_ch, vis_node)
   end
   if type(deck_nodes) == "list" and len(deck_nodes) > 0
     push(body_ch, p_el("div", "p-fx-deck", deck_nodes))
   end
-  if foot_txt != none and foot_txt != ""
-    push(body_ch, p_txt("div", "p-fx-foot", foot_txt))
-  end
-  return p_el("div", cls, [
+  return p_el_a("div", cls, {role: "group", "aria-label": (slot_lbl != none and str(slot_lbl) != "") ? str(slot_lbl) + ": " + ft : ft}, [
     p_el("div", "p-fx-hdr", [
       p_el("div", "p-fx-hdr-l", left_ch),
-      p_el("div", "p-fx-hdr-r", right_ch)
+      p_el("div", "p-fx-hdr-r", type(hdr_right) == "list" ? hdr_right : [])
     ]),
     p_el("div", "p-fx-body", body_ch)
   ])

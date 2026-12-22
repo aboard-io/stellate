@@ -18,6 +18,7 @@ const M = () => root.S88 || {};
 let soon = true, woken = 0;
 /** something came (a measurement, a picture into view): drawn at the next frame, though the Studio is still */
 function wake() { soon = true; if (!woken && doc) woken = root.requestAnimationFrame(() => { woken = 0; tick(performance.now()); }); }
+const kindOf = u => (u.type === 'AUTO-TALENT' ? 'snap' : X.kindOf(u));
 const stats = { drawn: 0, drawMs: 0, measured: 0, measureMs: 0, ticks: 0, tickMs: 0, most: 0 };
 
 // ================================================================== the pictures at the settings an effect starts with
@@ -32,7 +33,7 @@ function snapped(u) {
 }
 /** what the settings alone say, without asking the engine: null if they do not */
 function known(u) {
-  if (u.type === 'AUTO-TALENT') return snapped(u);
+  if (u.type === 'AUTO-TALENT') { const key = keyOf(u); if (!kept.has(key)) kept.set(key, snapped(u)); return kept.get(key); }
   const d = start && start[u.type], t = d && !u.send && (M().INSERT_TYPES || []).find(q => q.name === u.type);
   if (!t || (u.mode | 0) || (u.mix != null && u.mix < 100 && d.kind !== 'decay') || (u.steps != null && u.steps !== 0xffff) || (u.bpm !== 120 && !ALIKE.includes(d.kind))) return null;
   return t.params.every((q, i) => Number(u.p[i]) === q.def) ? d : null;
@@ -124,7 +125,7 @@ function draw(d, w, h, o = {}) {
     case 'decay': {
       if (!d.all.length) break;
       const n = d.all.length, y = v => up((v + 60) / 60), at = i => x0 + W * (i + 0.5) / n, step = d.secs > 2 ? 1 : d.secs > 1 ? 0.5 : d.secs > 0.5 ? 0.25 : d.secs / 5;
-      for (let s = 0; s <= d.secs + 1e-6; s += step) { line(x0 + W * s / d.secs, y0, x0 + W * s / d.secs, y1, 'fx-grid'); if (s && s < d.secs - 1e-6) under(x0 + W * s / d.secs, secsText(s), 'middle'); }
+      const each = Math.ceil(50 / (W * step / d.secs)); for (let k = 0, s = 0; s <= d.secs + 1e-6; s = ++k * step) { line(x0 + W * s / d.secs, y0, x0 + W * s / d.secs, y1, 'fx-grid'); if (s && !(k % each) && s < d.secs - 1e-6) under(x0 + W * s / d.secs, secsText(s), 'middle'); }
       line(x0, y1, x1, y1, 'fx-axis');
       put('M' + f1(x0) + ' ' + f1(y1) + d.all.map((v, i) => 'L' + f1(at(i)) + ' ' + f1(y(v))).join('') + 'L' + f1(x1) + ' ' + f1(y1) + 'Z', 'fx-fill');
       put(path(d.all.map((v, i) => [at(i), y(v)])), 'fx-line'); put(path(d.top.map((v, i) => [at(i), y(v)])), 'fx-thin'); // (thin: the highs)
@@ -152,7 +153,7 @@ function draw(d, w, h, o = {}) {
     }
     case 'cycle': {
       const n = d.left.length, top = Math.max(1.05, ...d.left, ...d.right), two = d.left.some((v, i) => Math.abs(v - d.right[i]) > 0.04), at = i => x0 + W * (i + 0.5) / n, len = d.beats || d.secs, step = d.beats ? (d.beats > 4 ? 4 : d.beats >= 2 ? 1 : d.beats / 4) : 0.5;
-      for (let b = 0; b <= len + 1e-6; b += step) { const x = x0 + W * b / len; line(x, y0, x, y1, 'fx-grid'); if (b && b < len - 1e-6) under(x, d.beats ? (d.beats > 4 ? 'bar ' + (b / 4 + 1) : d.beats >= 2 ? String(b + 1) : '') : secsText(b), 'middle'); }
+      for (let b = 0; b <= len + 1e-6; b += step) { const x = x0 + W * b / len; line(x, y0, x, y1, 'fx-grid'); if (b && b < len - 1e-6 && !(two && x > x1 - 100)) under(x, d.beats ? (d.beats > 4 ? 'bar ' + (b / 4 + 1) : d.beats >= 2 ? String(b + 1) : '') : secsText(b), 'middle'); }
       line(x0, up(1 / top), x1, up(1 / top), 'fx-was');
       if (two) { put(path(d.right.map((v, i) => [at(i), up(v / top)])), 'fx-thin'); under(x1, 'L thick, R thin', 'end'); }
       else put('M' + f1(x0) + ' ' + f1(y1) + d.left.map((v, i) => 'L' + f1(at(i)) + ' ' + f1(up(v / top))).join('') + 'L' + f1(x1) + ' ' + f1(y1) + 'Z', 'fx-fill');
@@ -196,8 +197,8 @@ const WAYS = {
 function waysOf(u, defs) {
   const n = Math.min(u.type === 'USER' ? 16 : 7, defs.length), named = names => { for (const nm of names) for (let i = 0; i < n; ++i) { const l = String(defs[i].label || '').toUpperCase(); if (l === nm) return i; } for (const nm of names) for (let i = 0; i < n; ++i) if (String(defs[i].label || '').toUpperCase().includes(nm)) return i; return -1; };
   let x = -1, y = -1; const line = u.type === 'USER' ? u.handles : ((M().FX_PICTURE || {})[u.type] || '').split(' ').slice(1).join(' ');
-  if (line && !u.send && (u.type === 'USER' || X.kindOf(u) === String((M().FX_PICTURE || {})[u.type]).split(' ')[0] || !WAYS[X.kindOf(u)])) { const w = line.split(' '); for (let i = 0; i + 1 < w.length; i += 2) { const id = w[i].split('|').pop() === 'sync' && u.p[3] >= 1 ? 'sync' : w[i].split('|')[0], k = defs.findIndex(q => String(q.id).toLowerCase() === id.toLowerCase() || String(q.label).toLowerCase() === id.toLowerCase()); if (k < 0) continue; if (w[i + 1] === 'up') y = k; else if (x < 0 && w[i + 1] !== 'shade') x = k; } }
-  const by = WAYS[X.kindOf(u)] || WAYS.hits; if (x < 0) x = named(by[0]); if (y < 0) y = named(by[1]);
+  if (line && !u.send && (u.type === 'USER' || kindOf(u) === String((M().FX_PICTURE || {})[u.type]).split(' ')[0] || !WAYS[kindOf(u)])) { const w = line.split(' '); for (let i = 0; i + 1 < w.length; i += 2) { const id = w[i].split('|').pop() === 'sync' && u.p[3] >= 1 ? 'sync' : w[i].split('|')[0], k = defs.findIndex(q => String(q.id).toLowerCase() === id.toLowerCase() || String(q.label).toLowerCase() === id.toLowerCase()); if (k < 0) continue; if (w[i + 1] === 'up') y = k; else if (x < 0 && w[i + 1] !== 'shade') x = k; } }
+  const by = WAYS[kindOf(u)] || WAYS.hits; if (x < 0) x = named(by[0]); if (y < 0) y = named(by[1]);
   if (x < 0) x = y === 0 ? 1 : 0; if (y < 0 || y === x) y = [0, 1, 2].find(i => i !== x); return { xi: Math.min(x, Math.max(0, n - 1)), yi: Math.min(y, Math.max(0, n - 1)) };
 }
 /** a setting's value as a person reads it: its list's word, its real unit (M.FX_CUBE's scales), else the number */
@@ -226,7 +227,7 @@ function target(visId) {
   const { xi, yi } = waysOf(u, defs), beat = send && x.sync && (m.FX_SYNC || {})[type], divs = beat && (beat === 'ECHO' ? m.ECHO_SYNC : m.RATE_SYNC);
   const way = k => { const q = defs[k] || { label: 'P' + (k + 1), min: 0, max: 100, def: 50 }; return { k, def: q, name: String(q.label), min: q.min || 0, max: q.max == null ? 100 : q.max, v: p[k], start: q.def == null ? 50 : q.def, list: q.list || null }; };
   const X1 = way(xi), Y1 = way(yi); if (divs && xi === 0) Object.assign(X1, { k: -1, div: true, name: 'DIV', def: { list: divs }, min: 0, max: divs.length - 1, v: clamp(u.div, 0, divs.length - 1), start: 3, list: divs });
-  const axis = AXES[X.kindOf(u)], unit = axis && !X1.list ? scaleOf(u, X1.def) : null; // (a frequency or a level stands where it is on the drawing)
+  const axis = AXES[kindOf(u)], unit = axis && !X1.list ? scaleOf(u, X1.def) : null; // (a frequency or a level stands where it is on the drawing)
   const t = { visId, scope, i, j, u, x: X1, y: Y1, name: spec && type === 'USER' ? spec.name : type, on: unit && unit.unit === axis.unit ? { q: unit, axis } : null }; return t;
 }
 /** the scales across, where they are real ones */ const AXES = { response: { unit: 'Hz', lo: 20, hi: 20000, log: true }, level: { unit: 'dB', lo: -60, hi: 0 } };
@@ -260,9 +261,9 @@ function render(svg, d, t) {
   stats.drawMs += performance.now() - at;
 }
 function tellValues(svg, t) {
-  const text = [t.x, t.y].map(w => w.name.charAt(0) + w.name.slice(1).toLowerCase() + ' ' + (w.div ? w.list[w.v] : inUnits(t.u, w.def, w.v))).join(', ');
+  const named = w => (w.div ? 'time' : w.name.toLowerCase()), text = [t.x, t.y].map(w => named(w).charAt(0).toUpperCase() + named(w).slice(1) + ' ' + (w.div ? w.list[w.v] : inUnits(t.u, w.def, w.v))).join(', ');
   const ro = svg.parentElement && svg.parentElement.querySelector('.p-fx-readout'); if (ro && ro.textContent !== text) ro.textContent = text; if (svg._fxSaid === text) return; svg._fxSaid = text;
-  for (const [k, v] of Object.entries({ role: 'slider', 'aria-label': t.name + ': ' + t.x.name.toLowerCase() + ' and ' + t.y.name.toLowerCase(), 'aria-valuemin': t.x.min, 'aria-valuemax': t.x.max, 'aria-valuenow': t.x.v, 'aria-valuetext': text })) svg.setAttribute(k, String(v));
+  for (const [k, v] of Object.entries({ role: 'slider', 'aria-label': t.name + ': ' + named(t.x) + ' and ' + named(t.y), 'aria-valuemin': t.x.min, 'aria-valuemax': t.x.max, 'aria-valuenow': t.x.v, 'aria-valuetext': text })) svg.setAttribute(k, String(v));
 }
 function show(svg) {
   const t = svg._fxDrag || target(svg.getAttribute('data-fx-vis')); if (!t) { if (svg._fxKey !== 'type') { svg._fxKey = 'type'; const ty = svg.getAttribute('data-fx-type'); if (ty && !svg._fxOwn) ready().then(() => { if (start && start[ty]) render(svg, start[ty], null); }); } return; }

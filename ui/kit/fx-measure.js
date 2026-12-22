@@ -38,7 +38,7 @@ for (const [kind, names] of Object.entries({
 function kindOf(u) {
   const t = u.type;
   if (t === 'USER') return u.picture && KINDS.includes(u.picture) ? u.picture : 'hits';
-  if (t === 'BBD') return u.mode === 3 ? 'taps' : 'response';
+  if (t === 'BBD') return u.mode === 3 ? 'taps' : 'field';
   if (t === 'TREMOLO' && Math.round(u.p[0]) === 2) return 'drift'; // (VIBRATO: the pitch moves, not the level)
   return KIND[t] || 'hits';
 }

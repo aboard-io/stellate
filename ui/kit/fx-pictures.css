@@ -8,7 +8,10 @@ html[data-theme="obsidian"] .p-fx-unit.fx-fam-util { --u-accent: var(--ink); }
 .p-fx-unit { overflow: visible; }
 .p-fx-hdr { padding: 3px; gap: 3px; min-height: 32px; font-size: 12px; letter-spacing: 0; }
 .p-fx-hdr-l { gap: 3px; }
-.p-fx-icon { width: 22px; justify-content: center; --accent: currentColor; }
+.p-fx-icon { width: 22px; justify-content: center; } /* (what an icon fills with its accent is a paler tone of it) */
+.p-fx-hdr .p-fx-icon { --accent: color-mix(in srgb, currentColor 40%, var(--u-hdr-bg)); }
+.raw-strip-hdr .p-fx-icon { --accent: color-mix(in srgb, currentColor 40%, var(--surf)); }
+.raw-mix-strip .raw-strip-hdr .p-menu { flex: 1 1 auto; min-width: 0; min-height: 24px; font-size: 11px; }
 .p-fx-hdr .p-menu { min-height: 26px; padding: 2px 6px; font-size: 12px; background: transparent; color: inherit; border-color: transparent; }
 .p-fx-hdr .p-menu:hover, .p-fx-hdr .p-menu[aria-expanded="true"] { background: var(--surf); color: var(--ink); border-color: var(--ink); }
 .p-fx-hdr .p-menu:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
@@ -51,7 +54,7 @@ html[data-theme="obsidian"] .p-fx-unit.fx-fam-util { --u-accent: var(--ink); }
 .p-fx-unit .p-slider, .raw-fx-params .p-slider { min-height: 24px; }
 
 /* in a menu */
-.raw-menu-item.is-effect .raw-menu-ico { color: var(--u-accent); --accent: currentColor; }
+.raw-menu-item.is-effect .raw-menu-ico { color: var(--u-accent); --accent: color-mix(in srgb, currentColor 40%, var(--surf)); }
 .raw-menu-item.is-effect:is(.active, :hover, :focus-visible, .open) .raw-menu-ico { color: inherit; }
 .raw-menu-item .fx-menu-art { flex: none; display: block; width: 60px; height: 22px; background: var(--screen-bg); }
 .fx-small { display: block; } .fx-small .fx-grid { display: none; }
@@ -76,6 +79,9 @@ html[data-theme="obsidian"] .p-fx-unit.fx-fam-util { --u-accent: var(--ink); }
 .lane-row.is-zoomed .raw-sndmix-tag { writing-mode: horizontal-tb; transform: none; }
 .lane-row.is-zoomed.raw-final-row .raw-final-body > * { flex: none; }
 .raw-final-row .raw-scope-bay .raw-scope-final { height: auto; }
+.lane-row:is(.raw-fx-row, .raw-buses-row, .raw-final-row, .mode-sound) :is(.lane-head, .raw-mix-strip, .raw-bus-card, .raw-sends-hdr, .raw-final-auto-deck, .raw-final-master-rack, .raw-inline-sound .raw-cluster) :is(.p-btn, .p-menu, .p-slider) { min-height: 24px; min-width: 24px; }
+.lane-row.mode-sound .raw-inline-sound .p-btn { min-width: 24px; }
+@media (pointer: coarse) { .lane-row:is(.raw-fx-row, .raw-buses-row, .raw-final-row, .mode-sound) :is(.lane-head, .raw-mix-strip, .raw-bus-card, .raw-sends-hdr, .raw-final-auto-deck, .raw-final-master-rack, .raw-inline-sound .raw-cluster) :is(.p-btn, .p-menu, .p-slider) { min-height: 44px; min-width: 44px; } .raw-strip-togs, .raw-strip-hdr { flex-wrap: wrap; } }
 @media (max-width: 640px) { /* (on a phone the row's head stands over it, so the effects have the whole width) */
   .lane-row.is-zoomed:is(.raw-fx-row, .raw-buses-row, .raw-final-row, .mode-sound) { flex-direction: column; }
   .lane-row.is-zoomed:is(.raw-fx-row, .raw-buses-row, .raw-final-row, .mode-sound) > .lane-head { position: static; width: 100%; min-width: 0; max-width: 100%; flex: none; border-right: 0; }

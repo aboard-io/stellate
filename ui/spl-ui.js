@@ -13832,7 +13832,6 @@ async function renderNow() {
     bindVecPadPointer();
     bindWavecubePointer();
     bindEqSvgPointer();
-    bindFxVisPointer();
     bindSceneStretchPointer();
     if (!canPatch) {
       const phEl = document.getElementById('playhead');
@@ -16775,615 +16774,14 @@ function applyCoreStylePrefs(prefs, persist) {
   if (persist) {
     try { localStorage.setItem(LS_STYLE_PREFS, JSON.stringify(p)); } catch {}
   }
-  document.querySelectorAll('svg.p-fx-svg[data-fx-vis]').forEach(svg => { delete svg.dataset.fxSig; });
 }
 
 ui.style_prefs = loadCoreStylePrefs();
 applyCoreStylePrefs(ui.style_prefs, false);
 
-// ======================================================================= HARDWARE FX VISUALIZERS
-const FX_FAM_COLORS = {
-  delay: '#0099CC',
-  space: '#7B2CBF',
-  mod: '#00A859',
-  dyn: '#D99B00',
-  filter: '#1D5BFF',
-  drive: '#E52521',
-  util: '#111111',
-};
-
-function fxFamForType(ft) {
-  const t = String(ft || 'OFF').toUpperCase();
-  if (['ECHO', 'PING-PONG', 'TAPE ECHO', 'FIR ECHO', 'CLOUD', 'PING-PONG II', 'MAIL ECHO', 'BBD'].includes(t)) return 'delay';
-  if (['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING', 'CONVOLVER', 'HALL 16', 'TANK', 'SHOEBOX', 'SPACE', 'GRANULAR'].includes(t)) return 'space';
-  if (['HARMONIZER'].includes(t)) return 'harmony';
-  if (['ENSEMBLE', 'FLANGER', 'PHASER', 'TREMOLO', 'AUTOPAN', 'ROTARY', 'TRANCE GATE', 'CHOPPER', 'SPONSOR DUCK'].includes(t)) return 'mod';
-  if (['COMPRESSOR', 'LIMITER', 'NOISE GATE', 'MULTIBAND', 'DE-ESSER', 'TRANSIENT'].includes(t)) return 'dyn';
-  if (['FILTER', 'MULTIMODE', 'WAH', 'FORMANT', 'EXCITER', 'LO-FI', 'RESONATOR', 'VOCODER'].includes(t)) return 'filter';
-  if (['DRIVE', 'FUZZ', 'CRUSHER', 'TAPE', 'DIODE CLIP', 'AMP', 'VHS', 'VINYL'].includes(t)) return 'drive';
-  return 'util';
-}
-
-function fxKindForFam(fam) {
-  if (fam === 'delay') return 'taps';
-  if (fam === 'space') return 'space';
-  if (fam === 'mod') return 'cycle';
-  if (fam === 'dyn' || fam === 'drive') return 'transfer';
-  if (fam === 'filter') return 'response';
-  if (fam === 'harmony') return 'harmony';
-  return 'field';
-}
-
-function fxVisHandleIndices(ft, fam, pdefs, labels) {
-  const t = String(ft || '').toUpperCase();
-  const findBy = names => {
-    for (const nm of names) {
-      for (let i = 0; i < Math.min(4, Math.max(pdefs.length, labels.length)); i++) {
-        const l = String((pdefs[i] && (pdefs[i].label || pdefs[i].id)) || labels[i] || '').toUpperCase();
-        if (l === nm || l.includes(nm)) return i;
-      }
-    }
-    return -1;
-  };
-  let xi = -1, yi = -1;
-  if (fam === 'delay') {
-    xi = findBy(['TIME', 'DELAY']);
-    yi = findBy(['FEEDBACK', 'DECAY', 'REGEN']);
-  } else if (fam === 'space') {
-    xi = findBy(['SIZE', 'DECAY', 'LENGTH', 'GATE TIME', 'TIME']);
-    yi = findBy(['DAMPING', 'SHIMMER', 'DRIP', 'EARLY', 'SWELL', 'HIGH CUT']);
-  } else if (fam === 'mod') {
-    xi = findBy(['RATE', 'SLICE', 'EVERY', 'SPEED']);
-    yi = findBy(['DEPTH', 'CHANCE', 'DRIVE', 'FEEDBACK']);
-  } else if (t === 'TRANSIENT') {
-    xi = findBy(['ATTACK']);
-    yi = findBy(['SUSTAIN']);
-  } else if (fam === 'dyn') {
-    xi = findBy(['THRESHOLD', 'INPUT', 'FREQ']);
-    yi = findBy(['RATIO', 'CEILING', 'RANGE']);
-  } else if (fam === 'drive') {
-    xi = findBy(['DRIVE', 'SUSTAIN', 'BITS', 'TRACKING', 'WEAR']);
-    yi = findBy(['BITE', 'TONE', 'RATE', 'ASYM', 'WOW', 'DROPOUTS', 'WARP']);
-  } else if (fam === 'filter') {
-    xi = findBy(['CUTOFF', 'POSITION', 'VOWEL', 'FREQ', 'TONE', 'NOTE']);
-    yi = findBy(['RESONANCE', 'Q', 'AMOUNT', 'FEEDBACK', 'DRIVE']);
-  } else {
-    xi = findBy(['SPREAD', 'WIDTH', 'INTERVAL', 'SHIFT', 'FREQ', 'P1']);
-    yi = findBy(['DEPTH', 'TIME', 'DETUNE', 'FEEDBACK', 'P2']);
-  }
-  if (xi < 0) xi = 0;
-  if (yi < 0 || yi === xi) yi = xi === 0 ? 1 : 0;
-  const maxIdx = Math.max(0, Math.min(3, Math.max(pdefs.length, labels.length) - 1));
-  if (xi > maxIdx) xi = 0;
-  if (yi > maxIdx) yi = Math.min(1, maxIdx);
-  return { xi, yi };
-}
-
-function readFxVisTarget(visId) {
-  const s = song();
-  if (!s || !visId) return null;
-  const parts = String(visId).split(':');
-  const scope = parts[0];
-  let obj = null, type = 'OFF', pdefs = [], labels = [], modes = null, syncKind = null, divList = null;
-  let ti = -1, si = -1, fi = -1, gi = -1;
-  if (scope === 'ins') {
-    ti = Number(parts[1]); si = Number(parts[2]);
-    const tr = s.tracks && s.tracks[ti];
-    obj = tr && Array.isArray(tr.inserts) ? tr.inserts[si] : null;
-    if (!obj) return null;
-    type = String(obj.type || 'OFF').toUpperCase();
-    const spec = insertSpec(s, obj);
-    pdefs = spec && Array.isArray(spec.params) ? spec.params : [];
-    modes = spec && Array.isArray(spec.modes) ? spec.modes : null;
-    labels = pdefs.map(d => d.label || d.id || 'P');
-  } else if (scope === 'send') {
-    fi = Number(parts[1]);
-    obj = Array.isArray(s.fx) ? s.fx[fi] : null;
-    if (!obj) return null;
-    type = String(obj.type || 'OFF').toUpperCase();
-    pdefs = (M.FX_PARAM_DEFS && Array.isArray(M.FX_PARAM_DEFS[type])) ? M.FX_PARAM_DEFS[type] : [];
-    labels = (M.FX_PARAMS && Array.isArray(M.FX_PARAMS[type])) ? M.FX_PARAMS[type] : [];
-    syncKind = (M.FX_SYNC && M.FX_SYNC[type]) || null;
-    if (syncKind === 'ECHO') divList = M.ECHO_SYNC || ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'];
-    else if (syncKind === 'RATE') divList = M.RATE_SYNC || ['4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32'];
-  } else if (scope === 'padins') {
-    ti = Number(parts[1]); si = clamp(Number(parts[2]) || 0, 0, 7);
-    const kp = s.tracks && s.tracks[ti] && s.tracks[ti].kit && s.tracks[ti].kit[si];
-    obj = kp && kp.strip ? kp.strip.insert : null;
-    if (!obj) return null;
-    type = String(obj.type || 'OFF').toUpperCase();
-    const spec = insertSpec(s, obj);
-    pdefs = spec && Array.isArray(spec.params) ? spec.params : [];
-    modes = spec && Array.isArray(spec.modes) ? spec.modes : null;
-    labels = pdefs.map(d => d.label || d.id || 'P');
-  } else if (scope === 'bus') {
-    gi = Number(parts[1]);
-    si = parts[2] != null ? Number(parts[2]) : 0;
-    const gp = Array.isArray(s.groups) ? s.groups[gi] : null;
-    obj = gp && Array.isArray(gp.inserts) ? gp.inserts[si] : null;
-    if (!obj) return null;
-    type = String(obj.type || 'OFF').toUpperCase();
-    const spec = insertSpec(s, obj);
-    pdefs = spec && Array.isArray(spec.params) ? spec.params : [];
-    modes = spec && Array.isArray(spec.modes) ? spec.modes : null;
-    labels = pdefs.map(d => d.label || d.id || 'P');
-  } else {
-    return null;
-  }
-  if (!type || type === 'OFF' || type === 'NO FX') return null;
-  const fam = fxFamForType(type);
-  const kind = fxKindForFam(fam);
-  const p = Array.isArray(obj.p) ? obj.p.slice() : [50, 50, 50, 50]; // (all of them: an insert may have more than four)
-  while (p.length < 4) p.push(50);
-  const { xi, yi } = fxVisHandleIndices(type, fam, pdefs, labels);
-  const useSyncDiv = (scope === 'send' && syncKind && !!obj.sync && divList);
-  const xDefObj = pdefs[xi] || null;
-  const yDefObj = pdefs[yi] || null;
-  const xMin = useSyncDiv ? 0 : (xDefObj && xDefObj.min != null ? Number(xDefObj.min) : 0);
-  const xMax = useSyncDiv ? Math.max(1, divList.length - 1) : (xDefObj && xDefObj.max != null ? Number(xDefObj.max) : 100);
-  const yMin = yDefObj && yDefObj.min != null ? Number(yDefObj.min) : 0;
-  const yMax = yDefObj && yDefObj.max != null ? Number(yDefObj.max) : 100;
-  const xVal = useSyncDiv ? clamp(Math.round(obj.div != null ? obj.div : (syncKind === 'ECHO' ? 3 : 2)), xMin, xMax) : clamp(Number(p[xi] != null ? p[xi] : 50), xMin, xMax);
-  const yVal = clamp(Number(p[yi] != null ? p[yi] : 50), yMin, yMax);
-  const xDef = useSyncDiv ? (syncKind === 'ECHO' ? 3 : 2) : (xDefObj && xDefObj.def != null ? Number(xDefObj.def) : 50);
-  const yDef = yDefObj && yDefObj.def != null ? Number(yDefObj.def) : 50;
-  const xLabel = useSyncDiv ? 'DIV' : String((xDefObj && xDefObj.label) || labels[xi] || ('P' + (xi + 1)));
-  const yLabel = String((yDefObj && yDefObj.label) || labels[yi] || ('P' + (yi + 1)));
-  const isOn = scope === 'send' ? true : (obj.on !== 0 && obj.on !== false);
-  const isDark = document.documentElement.dataset.theme === 'obsidian' || document.documentElement.dataset.fxLook === 'solid';
-  const col = (fam === 'util' && isDark) ? '#F4F3EE' : (FX_FAM_COLORS[fam] || '#1D5BFF');
-  return {
-    visId, scope, ti, si, fi, gi, type, fam, kind, on: isOn,
-    mode: clamp(Math.round(obj.mode || 0), 0, Math.max(0, (modes ? modes.length : 1) - 1)),
-    modes, modeName: modes ? String(modes[clamp(Math.round(obj.mode || 0), 0, modes.length - 1)] || '') : '',
-    sync: !!obj.sync, syncKind, divList, useSyncDiv,
-    div: obj.div != null ? Math.round(obj.div) : 3,
-    mix: obj.mix != null ? Number(obj.mix) : 100,
-    ret: obj.ret != null ? Number(obj.ret) : 70,
-    p, pdefs, labels, col, isDark,
-    xi, yi, xMin, xMax, yMin, yMax, xVal, yVal, xDef, yDef, xLabel, yLabel,
-    xList: useSyncDiv ? divList : (xDefObj && Array.isArray(xDefObj.list) ? xDefObj.list : null),
-    yList: yDefObj && Array.isArray(yDefObj.list) ? yDefObj.list : null,
-  };
-}
-
-function fxFormatShortVal(v, list) {
-  const r = Math.round(v);
-  if (list && list[r] != null) return String(list[r]);
-  return String(r);
-}
-
-function fxUpdateSiblingSlider(svg, label, val, list) {
-  const unit = svg.closest ? svg.closest('.p-fx-unit') : null;
-  if (!unit) return;
-  const want = String(label || '').toUpperCase();
-  unit.querySelectorAll('.p-slider[data-name]').forEach(sl => {
-    if (String(sl.getAttribute('data-name') || '').toUpperCase() !== want) return;
-    const lo = Number(sl.getAttribute('aria-valuemin')) || 0;
-    const hi = Number(sl.getAttribute('aria-valuemax')) || 100;
-    const pct = clamp(((val - lo) / Math.max(0.0001, hi - lo)) * 100, 0, 100);
-    sl.setAttribute('aria-valuenow', String(Math.round(val)));
-    sl.setAttribute('data-isl-pct', pct.toFixed(1));
-    const fill = sl.querySelector('.isl-fill');
-    if (fill) {
-      if (sl.getAttribute('data-isl-mode') === 'spread') {
-        fill.style.left = (50 - pct * 0.5).toFixed(1) + '%';
-        fill.style.width = pct.toFixed(1) + '%';
-      } else {
-        fill.style.width = pct.toFixed(1) + '%';
-      }
-    }
-    const valEl = sl.querySelector('.isl-val');
-    if (valEl) valEl.textContent = fxFormatShortVal(val, list);
-  });
-}
-
-function writeFxVisTarget(st, quiet) {
-  const s = song();
-  if (!s || !st) return;
-  if (st.scope === 'ins') {
-    const tr = s.tracks && s.tracks[st.ti];
-    if (!tr || !Array.isArray(tr.inserts) || !tr.inserts[st.si]) return;
-    const list = clone(tr.inserts);
-    list[st.si].p = st.p.slice();
-    const ops = [O.set(['tracks', st.ti, 'inserts'], list)];
-    if (quiet) dispatchQuiet(ops, { label: st.type + ' GRAPH', merge: 'fxg:ins:' + st.ti + ':' + st.si });
-    else Doc.dispatch(ops, { label: st.type + ' GRAPH', merge: 'fxg:ins:' + st.ti + ':' + st.si });
-  } else if (st.scope === 'send') {
-    const ops = [O.set(['fx', st.fi, 'p'], st.p.slice(0, 4))];
-    if (st.useSyncDiv) {
-      ops.push(O.set(['fx', st.fi, 'sync'], 1));
-      ops.push(O.set(['fx', st.fi, 'div'], Math.round(st.xVal)));
-    }
-    if (quiet) dispatchQuiet(ops, { label: st.type + ' GRAPH', merge: 'fxg:send:' + st.fi });
-    else Doc.dispatch(ops, { label: st.type + ' GRAPH', merge: 'fxg:send:' + st.fi });
-  } else if (st.scope === 'padins') {
-    const kp = s.tracks && s.tracks[st.ti] && s.tracks[st.ti].kit && s.tracks[st.ti].kit[st.si];
-    if (!kp || !kp.strip || !kp.strip.insert) return;
-    const stp = defaultPadStrip(kp.strip);
-    stp.insert.p = st.p.slice();
-    const ops = [O.set(['tracks', st.ti, 'kit', st.si, 'strip'], stp)];
-    if (quiet) dispatchQuiet(ops, { label: st.type + ' GRAPH', merge: 'fxg:pad:' + st.ti + ':' + st.si });
-    else Doc.dispatch(ops, { label: st.type + ' GRAPH', merge: 'fxg:pad:' + st.ti + ':' + st.si });
-  } else if (st.scope === 'bus') {
-    const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
-    const slot = st.si >= 0 ? st.si : 0;
-    if (!curG[st.gi] || !Array.isArray(curG[st.gi].inserts) || !curG[st.gi].inserts[slot]) return;
-    curG[st.gi].inserts[slot].p = st.p.slice();
-    const ops = [O.set(['groups'], curG)];
-    if (quiet) dispatchQuiet(ops, { label: st.type + ' GRAPH', merge: 'fxg:bus:' + st.gi + ':' + slot });
-    else Doc.dispatch(ops, { label: st.type + ' GRAPH', merge: 'fxg:bus:' + st.gi + ':' + slot });
-  }
-}
-
-function drawFxVisSvg(svg, st, nowMs) {
-  if (!svg || !st) return;
-  const W = 200, H = 56, pad = 5;
-  const iW = W - pad * 2, iH = H - pad * 2;
-  const xn = clamp((st.xVal - st.xMin) / Math.max(0.0001, st.xMax - st.xMin), 0, 1);
-  const yn = clamp((st.yVal - st.yMin) / Math.max(0.0001, st.yMax - st.yMin), 0, 1);
-  const col = st.col;
-  const inkCol = st.isDark ? '#F4F3EE' : '#111111';
-  const gridCol = st.isDark ? '#2E323C' : '#DFDDD4';
-  const p0 = clamp(Number(st.p[0] ?? 50) / 100, 0, 1);
-  const p1 = clamp(Number(st.p[1] ?? 50) / 100, 0, 1);
-  const p2 = clamp(Number(st.p[2] ?? 50) / 100, 0, 1);
-  const p3 = clamp(Number(st.p[3] ?? 50) / 100, 0, 1);
-  const tSec = (nowMs || performance.now()) * 0.001;
-  const parts = [];
-  const line = (x1, y1, x2, y2, sw, sc, dash) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${sc}" stroke-width="${sw}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
-  const rect = (x, y, w, h, f, op, sc, sw) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0, w).toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" fill="${f}"${op != null ? ` fill-opacity="${op}"` : ''}${sc ? ` stroke="${sc}" stroke-width="${sw || 1.5}"` : ''}/>`;
-  const pathStr = pts => pts.map((pt, i) => (i === 0 ? 'M' : 'L') + pt[0].toFixed(1) + ',' + pt[1].toFixed(1)).join(' ');
-
-  // Crisp flat background grid
-  for (let gx = 1; gx < 4; gx++) parts.push(line(pad + (iW * gx) / 4, 0, pad + (iW * gx) / 4, H, 1, gridCol));
-  parts.push(line(0, H * 0.5, W, H * 0.5, 1, gridCol, '3 3'));
-
-  const ft = st.type;
-  if (st.kind === 'taps') {
-    const isPP = ft === 'PING-PONG' || ft === 'PING-PONG II' || ft === 'MAIL ECHO';
-    const isBbd = ft === 'BBD' || ft === 'TAPE ECHO' || ft === 'CLOUD';
-    const spacing = 14 + xn * 28;
-    const fb = 0.14 + yn * 0.78;
-    const barW = Math.max(4, Math.min(11, 5 + (1 - p2) * 4 + (isBbd ? 2 : 0)));
-    const baseY = isPP ? H * 0.5 : (H - pad);
-    if (isPP) parts.push(line(pad, baseY, W - pad, baseY, 1.5, inkCol));
-    else parts.push(line(pad, baseY, W - pad, baseY, 1.5, inkCol));
-    let x = pad + 8;
-    let amp = 1.0;
-    for (let k = 0; k < 10 && x < W - pad - 2; k++) {
-      const h = Math.max(2, amp * (isPP ? (H * 0.42) : (iH * 0.94)));
-      const y = isPP ? (k % 2 === 0 ? baseY - h : baseY) : (baseY - h);
-      const fillOp = k === 0 ? 1 : clamp(0.28 + amp * 0.72, 0.25, 0.95);
-      parts.push(rect(x - barW * 0.5, y, barW, h, col, fillOp.toFixed(2), inkCol, 1.2));
-      if (ft === 'MAIL ECHO' && k % 3 === 1) x += spacing * 0.65;
-      else x += spacing;
-      amp *= fb;
-    }
-  } else if (st.kind === 'space') {
-    const preX = pad + (ft === 'CONVOLVER' ? p0 : (ft === 'HALL' ? p1 : 0.08)) * iW * 0.22;
-    const lenPx = (0.25 + xn * 0.72) * (W - pad - preX);
-    const baseY = H - pad;
-    parts.push(line(pad, baseY, W - pad, baseY, 1.5, inkCol));
-    if (ft === 'REVERSE' || ft === 'SHOEBOX') {
-      const pts = [[preX, baseY]];
-      for (let i = 0; i <= 20; i++) {
-        const u = i / 20;
-        pts.push([preX + u * lenPx, baseY - Math.pow(u, 1.4 + yn * 1.4) * iH * 0.9]);
-      }
-      pts.push([preX + lenPx, baseY]);
-      parts.push(`<path d="${pathStr(pts)} Z" fill="${col}" fill-opacity="0.26" stroke="${col}" stroke-width="2.2"/>`);
-    } else if (ft === 'GATED') {
-      const topY = pad + (1 - (0.5 + yn * 0.45)) * iH;
-      const gX = preX + lenPx;
-      const pts = [[preX, baseY], [preX + 6, topY], [gX, topY + (1 - yn) * 8], [gX, baseY]];
-      parts.push(`<path d="${pathStr(pts)} Z" fill="${col}" fill-opacity="0.28" stroke="${col}" stroke-width="2.2"/>`);
-    } else if (ft === 'SPRING') {
-      const pts = [];
-      const coils = 5 + Math.round(xn * 9);
-      for (let i = 0; i <= 48; i++) {
-        const u = i / 48;
-        const env = Math.exp(-u * (2.6 - xn * 1.6));
-        const y = baseY - (0.45 + 0.42 * Math.sin(u * Math.PI * 2 * coils) * env * (0.4 + yn * 0.6)) * iH;
-        pts.push([preX + u * lenPx, y]);
-      }
-      parts.push(`<path d="${pathStr(pts)}" fill="none" stroke="${col}" stroke-width="2.2"/>`);
-    } else {
-      const pts = [[preX, baseY], [preX + 5, pad + 4]];
-      const decayRate = 1.15 + (1 - xn) * 2.6 + (1 - yn) * 0.8;
-      for (let i = 1; i <= 22; i++) {
-        const u = i / 22;
-        const y = baseY - Math.exp(-u * decayRate) * (iH - 2);
-        pts.push([preX + 5 + u * (lenPx - 5), y]);
-      }
-      pts.push([preX + lenPx, baseY]);
-      parts.push(`<path d="${pathStr(pts)} Z" fill="${col}" fill-opacity="0.24" stroke="${col}" stroke-width="2.2"/>`);
-      if (ft === 'SHIMMER') {
-        const shPts = pts.slice(1, -1).map(([px, py]) => [px, Math.max(pad + 2, py - (4 + yn * 8))]);
-        parts.push(`<path d="${pathStr(shPts)}" fill="none" stroke="${inkCol}" stroke-width="1.4" stroke-dasharray="3 2"/>`);
-      }
-      // Early reflection impulse ticks
-      for (let e = 0; e < 5; e++) {
-        const ex = preX + 3 + e * 6;
-        if (ex < W - pad) parts.push(line(ex, baseY, ex, baseY - (iH * (0.85 - e * 0.13)), 2, inkCol));
-      }
-    }
-  } else if (st.kind === 'cycle') {
-    const rateHz = 0.25 + xn * 3.2;
-    const phase = tSec * rateHz * Math.PI * 2;
-    if (ft === 'TRANCE GATE' || ft === 'CHOPPER') {
-      const steps = 16;
-      const sw = iW / steps;
-      const prob = 0.25 + yn * 0.7;
-      for (let k = 0; k < steps; k++) {
-        const patOn = ((k * 5 + 3) % 11) / 11 < prob;
-        const playIdx = Math.floor((tSec * (2 + xn * 6)) % steps);
-        const h = patOn ? iH * (0.3 + yn * 0.62) : 4;
-        parts.push(rect(pad + k * sw + 1, H - pad - h, sw - 2, h, k === playIdx ? inkCol : col, patOn ? '0.82' : '0.2', null, 0));
-      }
-    } else {
-      const cycles = 1.2 + xn * 4.5;
-      const amp = (0.14 + yn * 0.36) * H;
-      const pts1 = [], pts2 = [];
-      const voices = ft === 'ENSEMBLE' ? 3 : (ft === 'AUTOPAN' || ft === 'ROTARY' || ft === 'PHASER' ? 2 : 1);
-      for (let i = 0; i <= 48; i++) {
-        const u = i / 48;
-        const x = pad + u * iW;
-        const a1 = u * Math.PI * 2 * cycles - phase;
-        pts1.push([x, H * 0.5 - Math.sin(a1) * amp]);
-        if (voices >= 2) pts2.push([x, H * 0.5 - Math.sin(a1 + (ft === 'AUTOPAN' || ft === 'ROTARY' ? Math.PI : 1.1)) * amp * 0.85]);
-      }
-      if (voices >= 2) parts.push(`<path d="${pathStr(pts2)}" fill="none" stroke="${inkCol}" stroke-width="1.5" stroke-dasharray="3 2"/>`);
-      parts.push(`<path d="${pathStr(pts1)}" fill="none" stroke="${col}" stroke-width="2.4"/>`);
-    }
-  } else if (st.kind === 'transfer') {
-    const isDyn = st.fam === 'dyn';
-    if (isDyn) {
-      parts.push(line(pad, H - pad, W - pad, pad, 1.3, gridCol, '3 3'));
-      if (ft === 'TRANSIENT') {
-        const atk = 0.4 + xn * 0.58;
-        const sus = 0.15 + yn * 0.72;
-        const pts = [[pad, H - pad], [pad + iW * 0.12, H - pad - atk * iH * 0.96], [pad + iW * 0.28, H - pad - sus * iH * 0.65], [pad + iW * 0.78, H - pad - sus * iH * 0.45], [W - pad, H - pad]];
-        parts.push(`<path d="${pathStr(pts)} Z" fill="${col}" fill-opacity="0.25" stroke="${col}" stroke-width="2.3"/>`);
-      } else if (ft === 'NOISE GATE') {
-        const tx = pad + xn * iW * 0.82;
-        const drop = (1 - yn * 0.88);
-        const pts = [[pad, H - pad * drop], [tx, H - pad - (tx - pad) * (iH / iW) * (1 - yn)], [tx, H - pad - (tx - pad) * (iH / iW)], [W - pad, pad]];
-        parts.push(`<path d="${pathStr(pts)}" fill="none" stroke="${col}" stroke-width="2.4"/>`);
-        parts.push(line(tx, pad, tx, H - pad, 1.2, inkCol, '2 2'));
-      } else {
-        const thr = 0.18 + xn * 0.68;
-        const ratio = 1 + yn * 14;
-        const pts = [];
-        for (let i = 0; i <= 32; i++) {
-          const u = i / 32;
-          const outU = u <= thr ? u : thr + (u - thr) / ratio;
-          pts.push([pad + u * iW, H - pad - outU * iH]);
-        }
-        const fillPts = [...pts, [W - pad, pad], [pad + thr * iW, H - pad - thr * iH]];
-        parts.push(`<path d="${pathStr(fillPts)} Z" fill="${col}" fill-opacity="0.2"/>`);
-        parts.push(`<path d="${pathStr(pts)}" fill="none" stroke="${col}" stroke-width="2.4"/>`);
-      }
-    } else {
-      // Drive / Fuzz / Crusher / Tape / Diode / Vinyl
-      parts.push(line(pad, H - pad, W - pad, pad, 1.2, gridCol, '3 3'));
-      const pts = [];
-      const isCrush = ft === 'CRUSHER' || ft === 'VHS' || ft === 'VINYL';
-      const gain = 1 + xn * (ft === 'FUZZ' ? 12 : 6.5);
-      const bias = (yn - 0.5) * 0.55;
-      const steps = Math.max(2, Math.round(2 + (1 - xn) * 18));
-      for (let i = 0; i <= 40; i++) {
-        const x = (i / 40) * 2 - 1;
-        let y = Math.tanh((x + bias) * gain);
-        if (isCrush) y = Math.round(x * steps) / steps;
-        if (ft === 'DIODE CLIP') y = clamp(Math.tanh((x + bias * 0.8) * gain) * 1.12, -0.92, 0.92);
-        pts.push([pad + (i / 40) * iW, H * 0.5 - y * (iH * 0.45)]);
-      }
-      parts.push(`<path d="${pathStr(pts)}" fill="none" stroke="${col}" stroke-width="2.4"/>`);
-    }
-  } else if (st.kind === 'response') {
-    const midY = H * 0.52;
-    if (ft === 'VOCODER') {
-      for (let b = 0; b < 16; b++) {
-        const bu = b / 15;
-        const bw = iW / 16 - 1;
-        const d = Math.abs(bu - xn);
-        const amp = Math.max(0.1, Math.exp(-d * d * (6 + yn * 12)));
-        const h = amp * iH * 0.88;
-        parts.push(rect(pad + b * (iW / 16), H - pad - h, bw, h, col, '0.8', inkCol, 0.8));
-      }
-    } else if (ft === 'FORMANT') {
-      const pts = [];
-      const q = 4 + yn * 14;
-      const f1 = clamp(0.16 + xn * 0.25, 0.1, 0.45);
-      const f2 = clamp(0.38 + (1 - xn) * 0.35, 0.25, 0.78);
-      const f3 = clamp(0.68 + xn * 0.22, 0.6, 0.92);
-      for (let i = 0; i <= 56; i++) {
-        const u = i / 56;
-        const r = Math.exp(-Math.pow((u - f1) * q, 2)) + 0.8 * Math.exp(-Math.pow((u - f2) * q, 2)) + 0.55 * Math.exp(-Math.pow((u - f3) * q, 2));
-        pts.push([pad + u * iW, H - pad - Math.min(1, r * 0.82) * iH * 0.92]);
-      }
-      parts.push(`<path d="M${pad},${H - pad} ${pathStr(pts).slice(1)} L${W - pad},${H - pad} Z" fill="${col}" fill-opacity="0.24" stroke="${col}" stroke-width="2.2"/>`);
-    } else if (ft === 'RESONATOR') {
-      const pts = [];
-      const base = 0.08 + xn * 0.16;
-      const sharp = 10 + yn * 28;
-      for (let i = 0; i <= 64; i++) {
-        const u = i / 64;
-        const comb = Math.pow(Math.abs(Math.cos((u / base) * Math.PI)), sharp * 0.25);
-        pts.push([pad + u * iW, H - pad - comb * iH * 0.88]);
-      }
-      parts.push(`<path d="${pathStr(pts)}" fill="none" stroke="${col}" stroke-width="2.1"/>`);
-    } else {
-      const pts = [];
-      const fMode = ft === 'WAH' || ft === 'LO-FI' ? 1 : (st.mode % 3);
-      const cut = 0.08 + xn * 0.84;
-      const resDb = yn * 13;
-      for (let i = 0; i <= 56; i++) {
-        const u = i / 56;
-        const d = u - cut;
-        let db = 0;
-        if (fMode === 1) db = -18 + Math.exp(-Math.pow(d * (4 + yn * 6), 2)) * (16 + resDb);
-        else if (fMode === 2) db = (d < 0 ? d * 42 : 0) + Math.exp(-Math.pow(d * 10, 2)) * resDb;
-        else db = (d > 0 ? -d * 42 : 0) + Math.exp(-Math.pow(d * 10, 2)) * resDb;
-        if (ft === 'EXCITER') db = d > 0 ? (yn * 14 * Math.min(1, d * 4)) : 0;
-        const y = clamp(midY - db * 1.15, pad + 2, H - pad - 1);
-        pts.push([pad + u * iW, y]);
-      }
-      parts.push(`<path d="M${pad},${H - pad} ${pathStr(pts).slice(1)} L${W - pad},${H - pad} Z" fill="${col}" fill-opacity="0.24" stroke="${col}" stroke-width="2.2"/>`);
-    }
-  } else if (st.kind === 'harmony') {
-    // Stacked interval pitch voices (root + harmony intervals)
-    const bars = 4;
-    const baseY = H - pad - 8;
-    const bw = (iW - (bars - 1) * 8) / bars;
-    const shifts = [0, (xn - 0.5) * 0.9, (xn - 0.5) * 1.4 + 0.35, -0.35 * (1 - yn)];
-    for (let i = 0; i < bars; i++) {
-      const bx = pad + i * (bw + 8);
-      const lift = clamp(0.45 + shifts[i] * 0.42, 0.14, 0.92);
-      const bh = Math.max(8, lift * iH);
-      const fillOp = i === 0 ? '0.68' : (0.28 + yn * 0.5).toFixed(2);
-      parts.push(rect(bx, H - pad - bh, bw, bh, i === 0 ? inkCol : col, fillOp, inkCol, 1.8));
-      parts.push(line(bx, baseY - lift * iH * 0.5, bx + bw, baseY - lift * iH * 0.5, 1.4, col, '2 2'));
-    }
-  } else {
-    // Field / Stereo / Pitch utility
-    parts.push(line(W * 0.5, pad, W * 0.5, H - pad, 1.4, inkCol, '3 2'));
-    const half = Math.max(8, (0.08 + xn * 0.88) * iW * 0.48);
-    const barH = Math.max(8, (0.28 + yn * 0.65) * iH);
-    const y0 = H * 0.5 - barH * 0.5;
-    parts.push(rect(W * 0.5 - half, y0, half * 2, barH, col, '0.28', col, 2.2));
-    parts.push(rect(W * 0.5 - half, y0, 4, barH, inkCol, '1', null, 0));
-    parts.push(rect(W * 0.5 + half - 4, y0, 4, barH, inkCol, '1', null, 0));
-  }
-
-  // Interactive crisp CSS square handle (never stretched by SVG preserveAspectRatio="none")
-  const screen = svg.parentElement;
-  if (screen) {
-    let hd = screen.querySelector('.p-fx-handle');
-    if (!hd) {
-      hd = document.createElement('div');
-      hd.className = 'p-fx-handle';
-      screen.appendChild(hd);
-    }
-    const leftPct = ((pad + xn * iW) / W) * 100;
-    const topPct = ((pad + (1 - yn) * iH) / H) * 100;
-    hd.style.left = leftPct.toFixed(1) + '%';
-    hd.style.top = topPct.toFixed(1) + '%';
-    hd.style.background = col;
-  }
-
-  svg.innerHTML = parts.join('');
-  const ro = screen ? screen.querySelector('.p-fx-readout') : null;
-  if (ro) {
-    const modeTag = st.modeName ? (st.modeName + ' · ') : '';
-    ro.textContent = modeTag + st.xLabel + ' ' + fxFormatShortVal(st.xVal, st.xList) + ' · ' + st.yLabel + ' ' + fxFormatShortVal(st.yVal, st.yList);
-  }
-}
-
-let _fxVisAnimAt = 0;
-function drawAllFxVisualizers(nowMs) {
-  const t = nowMs || performance.now();
-  const playingNow = isPlaying();
-  const animOk = playingNow && (t - _fxVisAnimAt >= 33);
-  if (animOk) _fxVisAnimAt = t;
-  const thKey = (document.documentElement.dataset.theme || 'paper') + ':' + (document.documentElement.dataset.fxLook || 'tinted');
-  document.querySelectorAll('svg.p-fx-svg[data-fx-vis]').forEach(svg => {
-    if (svg.dataset.fxDragging === '1') return;
-    const visId = svg.getAttribute('data-fx-vis') || '';
-    const st = readFxVisTarget(visId);
-    if (!st) return;
-    const sig = `${thKey}|${st.type}|${st.mode}|${st.sync ? 1 : 0}|${st.div}|${st.on ? 1 : 0}|${st.p.join(',')}`;
-    if (st.kind === 'cycle') {
-      if (svg.dataset.fxSig !== sig || animOk) {
-        if (svg.dataset.fxSig !== sig) svg.dataset.fxSig = sig;
-        drawFxVisSvg(svg, st, t);
-      }
-      return;
-    }
-    if (svg.dataset.fxSig === sig) return;
-    svg.dataset.fxSig = sig;
-    drawFxVisSvg(svg, st, t);
-  });
-}
-
-let _fxVisPointerBound = false;
-function bindFxVisPointer() {
-  if (_fxVisPointerBound) return;
-  _fxVisPointerBound = true;
-  let drag = null;
-  const apply = (ev, quiet) => {
-    if (!drag) return;
-    const rect = drag.svg.getBoundingClientRect();
-    const nx = clamp((ev.clientX - rect.left - 5) / Math.max(1, rect.width - 10), 0, 1);
-    const ny = clamp(1 - (ev.clientY - rect.top - 5) / Math.max(1, rect.height - 10), 0, 1);
-    const st = drag.st;
-    const xv = Math.round(st.xMin + nx * (st.xMax - st.xMin));
-    const yv = Math.round(st.yMin + ny * (st.yMax - st.yMin));
-    st.xVal = xv;
-    st.yVal = yv;
-    if (st.useSyncDiv) st.div = xv;
-    else st.p[st.xi] = xv;
-    st.p[st.yi] = yv;
-    drag.svg.dataset.fxSig = '';
-    drawFxVisSvg(drag.svg, st, performance.now());
-    fxUpdateSiblingSlider(drag.svg, st.xLabel, xv, st.xList);
-    fxUpdateSiblingSlider(drag.svg, st.yLabel, yv, st.yList);
-    writeFxVisTarget(st, quiet);
-  };
-  document.addEventListener('pointerdown', ev => {
-    const svg = ev.target && ev.target.closest ? ev.target.closest('svg.p-fx-svg[data-fx-vis]') : null;
-    if (!svg) return;
-    const st = readFxVisTarget(svg.getAttribute('data-fx-vis') || '');
-    if (!st) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    drag = { svg, st, ptrId: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false, cap: false };
-    svg.dataset.fxDragging = '1';
-  });
-  window.addEventListener('pointermove', ev => {
-    if (!drag) return;
-    if (!drag.moved && Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) > 3) {
-      drag.moved = true;
-      try { drag.svg.setPointerCapture(drag.ptrId); drag.cap = true; } catch {}
-    }
-    if (drag.moved) apply(ev, true);
-  });
-  window.addEventListener('pointerup', ev => {
-    if (!drag) return;
-    const endSvg = drag.svg;
-    const didMove = drag.moved;
-    if (drag.cap) { try { endSvg.releasePointerCapture(drag.ptrId); } catch {} }
-    if (didMove) apply(ev, false);
-    delete endSvg.dataset.fxDragging;
-    drag = null;
-    if (didMove) scheduleRender();
-  });
-  window.addEventListener('pointercancel', () => {
-    if (!drag) return;
-    delete drag.svg.dataset.fxDragging;
-    drag = null;
-  });
-  document.addEventListener('dblclick', ev => {
-    const svg = ev.target && ev.target.closest ? ev.target.closest('svg.p-fx-svg[data-fx-vis]') : null;
-    if (!svg) return;
-    const st = readFxVisTarget(svg.getAttribute('data-fx-vis') || '');
-    if (!st) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    st.xVal = st.xDef;
-    st.yVal = st.yDef;
-    if (st.useSyncDiv) st.div = st.xDef;
-    else st.p[st.xi] = st.xDef;
-    st.p[st.yi] = st.yDef;
-    svg.dataset.fxSig = '';
-    drawFxVisSvg(svg, st, performance.now());
-    fxUpdateSiblingSlider(svg, st.xLabel, st.xDef, st.xList);
-    fxUpdateSiblingSlider(svg, st.yLabel, st.yDef, st.yList);
-    writeFxVisTarget(st, false);
-    scheduleRender();
-  });
-}
+// The pictures on the effects: ui/kit/fx-pictures.js, told what it needs of the Studio.
+const fxPictures = window.S88FxPictures;
+fxPictures.host({ song, insertSpec, clone, O, padStrip: defaultPadStrip, render: () => scheduleRender(), dispatch: (ops, o, quiet) => (quiet ? dispatchQuiet(ops, o) : Doc.dispatch(ops, o)) });
 
 let _neZoomBound = false;
 function bindNeZoomGestures() {
@@ -19327,7 +18725,7 @@ function updateLiveMetersAndVisuals(nowMs) {
   drawAllEqSvgs();
   drawAllModulatedInfosliders(nowMs);
   stepGlobalLfoAudio(nowMs);
-  drawAllFxVisualizers(nowMs);
+  fxPictures.tick(nowMs);
   if (playingNow) stepVectorOrbits(nowMs);
   if (activeVid || !_idleCanvasPainted) renderVideoFrameNow(nowMs, samples, bins);
   _idleCanvasPainted = true;
@@ -20636,21 +20034,21 @@ function buildRawMenuTree(act) {
     const kp = tr && tr.kit && tr.kit[pi];
     const curType = (kp && kp.strip && kp.strip.insert && kp.strip.insert.type) || 'OFF';
     const names = (M.INSERT_TYPES || []).map(x => x.name).filter(n => n && n !== 'CHOPPER');
-    return names.map(ft => ({
+    return fxPictures.menu(names.map(ft => ({
       label: ft,
       radio: true,
       active: curType === ft,
       onSelect: () => {
         dispatchAction({ do: 'pad_ins_type', track: ti, pad: pi, type: ft });
       },
-    }));
+    })));
   }
 
   if (menu === 'ins_slot_pick') {
     const slot = Math.max(0, Number(act.slot) || 0);
     const curType = (tr && Array.isArray(tr.inserts) && tr.inserts[slot] && tr.inserts[slot].type) || 'OFF';
     const names = (M.INSERT_TYPES || []).map(x => x.name).filter(x => x && x !== 'USER' && (x !== 'OFF' || curType !== 'OFF'));
-    return splInsertItems(s, ti, slot, tr && Array.isArray(tr.inserts) ? tr.inserts[slot] : null).concat(names.map(ft => ({
+    return fxPictures.menu(splInsertItems(s, ti, slot, tr && Array.isArray(tr.inserts) ? tr.inserts[slot] : null).concat(names.map(ft => ({
       label: ft,
       radio: true,
       active: curType === ft,
@@ -20658,7 +20056,7 @@ function buildRawMenuTree(act) {
         dispatchAction({ do: 'mix_ins_type', track: ti, slot }, null, { value: ft });
         scheduleRender();
       },
-    })));
+    }))));
   }
 
   if (menu === 'cof_prog_pick') {
@@ -20766,7 +20164,7 @@ function buildRawMenuTree(act) {
     const fi = clamp(Number(act.idx) || 0, 0, 2);
     const fxTypes = M.FX_TYPES || ['OFF', 'HALL', 'PLATE', 'ROOM', 'ECHO', 'PING-PONG', 'ENSEMBLE'];
     const cur = (s.fx && s.fx[fi] && s.fx[fi].type) || 'OFF';
-    return fxTypes.map(ft => ({
+    return fxPictures.menu(fxTypes.map(ft => ({
       label: ft,
       radio: true,
       active: cur === ft,
@@ -20774,7 +20172,7 @@ function buildRawMenuTree(act) {
         dispatchAction({ do: 'mix_fx_type', idx: fi }, null, { value: ft });
         scheduleRender();
       },
-    }));
+    })));
   }
 
   if (menu === 'sub_fx_pick') {
@@ -20784,22 +20182,22 @@ function buildRawMenuTree(act) {
     const fxTypes = insNames.length ? (insNames.includes('OFF') ? insNames : ['OFF'].concat(insNames)) : ['OFF', 'COMPRESSOR', 'DRIVE', 'FILTER', 'CHORUS', 'BBD'];
     const g = Array.isArray(s.groups) && s.groups[bi];
     const cur = (g && Array.isArray(g.inserts) && g.inserts[slot] && g.inserts[slot].type) || 'OFF';
-    return fxTypes.map(ft => ({
+    return fxPictures.menu(fxTypes.map(ft => ({
       label: ft,
       radio: true,
       active: cur === ft,
       onSelect: () => dispatchAction({ do: 'sub_ins_type', idx: bi, slot }, null, { value: ft }),
-    }));
+    })));
   }
 
   if (menu === 'sub_fx_add') {
     const bi = clamp(Number(act.idx) || 0, 0, 3);
     const insNames = (M.INSERT_TYPES || []).map(x => x && x.name).filter(x => x && x !== 'OFF');
     const fxTypes = insNames.length ? insNames : ['COMPRESSOR', 'DRIVE', 'FILTER', 'CHORUS', 'BBD', 'PHASER', 'BITCRUSH', 'TREMOLO'];
-    return fxTypes.map(ft => ({
+    return fxPictures.menu(fxTypes.map(ft => ({
       label: ft,
       onSelect: () => dispatchAction({ do: 'sub_ins_add', idx: bi, type: ft }),
-    }));
+    })));
   }
 
   if (menu === 'sub_out_pick') {
@@ -20933,7 +20331,7 @@ function buildRawMenuTree(act) {
       return (g && g.name) ? String(g.name) : ('SUB ' + oi);
     });
     const items = [
-      { label: 'Add Insert FX', children: splInsertItems(s, ti, null, null).concat(fxTypes.map(ft => ({
+      { label: 'Add Insert FX', children: fxPictures.menu(splInsertItems(s, ti, null, null).concat(fxTypes.map(ft => ({
         label: ft,
         onSelect: () => {
           const liveTr = song().tracks && song().tracks[ti];
@@ -20946,7 +20344,7 @@ function buildRawMenuTree(act) {
           showS88Toast('Added ' + ft);
           scheduleRender();
         },
-      }))) },
+      })))) },
       { label: 'Route Output (' + (outOpts[tr.out || 0] || 'MASTER') + ')', children: outOpts.map((nm, oi) => ({
         label: nm,
         radio: true,
@@ -21183,6 +20581,7 @@ function renderRawDeepMenuCols(items, anchorRect, anchorEl) {
       lbl.textContent = it.label || '';
       if (it.icon) { const ic = document.createElement('span'); ic.className = 'k-ico raw-menu-ico'; window.S88Icons.draw(ic, it.icon, 16); btn.appendChild(ic); }
       btn.appendChild(lbl);
+      if (it.colour) fxPictures.dress(btn, it);
 
       const clearSibs = () => {
         col.querySelectorAll('.raw-menu-item.open').forEach(x => {
@@ -21203,11 +20602,12 @@ function renderRawDeepMenuCols(items, anchorRect, anchorEl) {
           btn.setAttribute('aria-expanded', 'true');
           const br = btn.getBoundingClientRect();
           const narrow = window.innerWidth <= 640;
+          if (narrow) col.style.left = '8px'; // (its icons stay in reach beside the one that opens over it)
           const childCol = showCol(
             it.children,
             depth + 1,
-            narrow ? Math.min(br.left + 16, window.innerWidth - 220) : br.right - 2,
-            narrow ? br.bottom + 2 : br.top,
+            narrow ? 60 + depth * 16 : br.right - 2,
+            br.top,
             btn
           );
           if (focusFirst && childCol) {
@@ -21289,9 +20689,9 @@ function rawOpenDeepMenu(act, anchorEl) {
     return;
   }
   const items = buildRawMenuTree(act);
-  rawDeepMenuAct = act;
   const rect = anchorEl && anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : { left: 40, bottom: 56 };
   renderRawDeepMenuCols(items, rect, anchorEl);
+  rawDeepMenuAct = act; // (after: opening closes the last one, which forgets its own)
 }
 
 // ============================================================================
