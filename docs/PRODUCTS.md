@@ -21,7 +21,7 @@ The list of who owns what is [products/products.json](../products/products.json)
 | Presets and sounds | One library, by name |
 | Engine | The sound, native and in the browser |
 | The repository | Building, checking, publishing |
-| The full machine | The first interface, drawn on a canvas. Old: see below |
+| The song's commands | Every edit and action by name, with no screen: `ui/os`. Listed as `machine` in `products.json` |
 
 There are no plugins to make.
 
@@ -45,7 +45,7 @@ There are no plugins to make.
 ## The order of the work
 
 1. **Homes and tests.** Done with this page.
-2. **The design system stands alone.** Most of `ui/kit` was parts of other products, and now has its home with them. What is left still reaches out seven times: the knobs and sliders into the song, the icons into the full machine, and the component library, which runs the whole Studio to draw its examples.
+2. **The design system stands alone.** Most of `ui/kit` was parts of other products, and now has its home with them. What is left still reaches out: the knobs and sliders into the song, and the component library, which runs the whole Studio to draw its examples.
 3. **The Studio's one large file.** `ui/spl-ui.js` is 21,000 lines, and holds the parts of every product's page. Each product takes its own.
 4. **A page each.** Every product opens at its own address and loads only its own files and the shared parts.
 5. **Folders.** `products/NAME/` holds a product's page code, SPL, docs and tests. The files move once their reaches are gone, so that a move changes no code.
@@ -54,8 +54,10 @@ There are no plugins to make.
 ## What each product needs first
 
 - **Play:** a STELLATE 85 script makes a piece, which only its own page can turn into a song. It needs an SPL step that does it.
-- **SPL, Play, Song, Studio:** they use the full machine's screen code. That has to end before the machine can go.
+- **Song:** the commands in `ui/os` move into it.
 
-## The full machine
+## The song's commands
 
-It is a second whole interface: about 95,000 lines, more than any product. Songs whose scripts do more than put a song still run inside it, in a hidden page (`ui/song-runner.js`), so its commands are in use even where its screens are not. Whether to retire the screens is Paul's decision. The commands would move to Song first.
+The first interface, drawn on a canvas, is gone, with its phone screens and the native app. The Studio is the only interface.
+
+What stays is `ui/os`: the song's commands and the logic under them. Songs whose scripts do more than put a song run there, in a hidden page (`ui/song-runner.js`, `ui/kernel.js`). So do lessons, the loop studios and pictures. [The guide](../ui/os/README.md) lists its packages. They belong with Song, and have not moved yet.

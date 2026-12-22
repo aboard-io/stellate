@@ -15,8 +15,6 @@ To hear it, choose Nylon Guitar and play two notes near each other, first with a
 
 **Player** is how much of this there is, 0 to 100. **Handling** is the noise of contact: fingers, rosin, keys or hammer, by instrument. A new sound from the modelled presets has Player at about 50. An older song has it at 0, and sounds as it did.
 
-On the full machine's SOUND page, two hands are drawn while you play a piano, teal for left and amber for right, with a dot for each finger down. A guitar shows its neck. These come from the engine and are not guessed by the page.
-
 ## Rules in the engine
 
 The score decides when, which and how hard. The player only decides how that is played. It adds no notes and moves none.

@@ -3,7 +3,7 @@
   "title": "THE STUDIOS",
   "lead": "STUDIOS is a shelf of small programs, each made for one kind of work: to play, to learn, to make loops, or to treat sound. A studio has a song of its own, and your song returns when you leave.",
   "about": [
-    "Each tile opens one studio, and its label says what kind it is. PLAY studios are surfaces to improvise on. LESSON studios teach one skill in steps. LOOPS and TOOLS open on one instrument or effect with a few controls. The tile STELLATE 88 DAW returns to the full machine.",
+    "Each tile opens one studio, and its label says what kind it is. PLAY studios are surfaces to improvise on. LESSON studios teach one skill in steps. LOOPS and TOOLS open on one instrument or effect with a few controls.",
     "While a studio is open, it takes the whole page. LEAVE closes it and brings your song back, and the studio keeps what you made for the next time. OPEN IN EDITOR makes the song of the studio your open song, so that you can work on it with every page.",
     "Some studios write into your song when you ask, with a button such as COMMIT TO SONG or USE ON SONG. Undo takes that back.",
     "A studio is a script in SPL. STUDIO BUILDER makes one from parts, without code, and DESIGN has the sound tools of the tape, oscillator and grain studios as designs to change."
@@ -12,7 +12,7 @@
     {
       "name": "THE SHELF",
       "where": "STUDIOS",
-      "text": "One tile for each studio, with its name, its kind and a line about it. ALL, PLAY, LESSONS, LOOPS and TOOLS filter the tiles. STELLATE 88 DAW returns to the full machine, STUDIO BUILDER opens the builder, and BUILD IN SPL opens SCRIPT on DESIGN.",
+      "text": "One tile for each studio, with its name, its kind and a line about it. ALL, PLAY, LESSONS, LOOPS and TOOLS filter the tiles. STUDIO BUILDER opens the builder, and BUILD IN SPL opens SCRIPT on DESIGN.",
       "cmds": [
         "go.studios",
         "room.tab"
@@ -273,9 +273,9 @@
       ]
     },
     {
-      "name": "STUDIO TOOLS ON THE SMALL SCREEN",
-      "where": "LO-RES: MORE, then STUDIOS",
-      "text": "The same tools on cards. A tool goes straight into a slot of the selected track, with its four knobs on MIX. A keyboard makes the track play the chosen sample. A piece opens its script at the console.",
+      "name": "STUDIO TOOLS",
+      "where": "The console, or a script",
+      "text": "A tool goes straight into a slot of the selected track, with its four knobs on MIX. A keyboard makes the track play the chosen sample. A piece opens its script at the console.",
       "cmds": [
         "studio.put"
       ]

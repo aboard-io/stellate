@@ -819,7 +819,7 @@ A new operator kind, MODEL, whose patch carries the description:
 - SPL: `instruments/lib.spl` becomes a library (`ui/spl/libraries/`), and its `json(i)` becomes a command that puts
   the map on an operator (`design.instrument` or a MODEL field), so a script on the DESIGN page makes a playable kind;
 - presets: `ui/spl/presets/ops/kinds.spl` and `ui/presets/ops.json`;
-- tests: `tests/s88kinds.cpp`, `tests/ui/kinds.js` (the kinds' list), and this test's descriptions as the kind's
+- tests: `tests/s88kinds.cpp`, `tests/commands/kinds.js` (the kinds' list), and this test's descriptions as the kind's
   presets.
 
 ### 10.7 What is not done
@@ -946,7 +946,6 @@ reed and a jet on one bore this way.
   a soft blow a drumhead's (within 50 cents at velocities 40 and 120, as `s88built` checks).
 - Nobody has listened to them: levels and pitch are measured, the sound is not judged.
 - Two solving exciters on one port; a user's description is priced by the estimate, never measured.
-- LO-RES has no way to make one (design.instrument is run from a script); it picks the shipped ones on the card.
 
 ## 12. Instruments from parts, in a few lines (`ui/spl/libraries/parts.spl`)
 

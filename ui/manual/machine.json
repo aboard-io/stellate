@@ -1,7 +1,7 @@
 {
   "key": "machine",
   "title": "THE MACHINE",
-  "lead": "The full machine is one window with everything a song needs: up to 16 tracks, their notes and sounds, a mixer, video, and tools to make new parts. A frame of controls surrounds the page you work on, and stays the same on every page.",
+  "lead": "A song has everything in one window: up to 16 tracks, their notes and sounds, a mixer, video, and tools to make new parts. A frame of controls surrounds the page you work on, and stays the same on every page.",
   "about": [
     "The frame has five parts. The top row plays the song and sets its tempo and key. The second row has the name of the song and the tabs of the pages. The tracks are on the left, the keyboard is along the bottom, and the status line is under it.",
     "One track is always selected, and has a light background. NOTES, SOUND, MOD and other pages show that track, and the keyboard plays it. Click another track to change what the page shows.",
@@ -62,7 +62,7 @@
     {
       "name": "DISPLAY SETTINGS",
       "where": "The foot of the song menu",
-      "text": "LO-RES changes to the small screen, made for a phone, and HI-RES under MORE changes back. START-UP SCREEN is FULL, SHORT or OFF, from the next start. LOOK is PIXEL, with pixel type, or SMOOTH, with the type of the system. These settings stay in this browser.",
+      "text": "These commands set a display that the Studio does not use. They change nothing you see.",
       "cmds": [
         "view.lores",
         "setup.boot",
@@ -252,7 +252,7 @@
     },
     {
       "name": "COURSES",
-      "where": "The console, or COURSES under MORE in LO-RES",
+      "where": "The console",
       "text": "Type course counterpoint for a course in nine phases, after Fux. You write a line for the oboe over a fixed line for the cello. HEAR plays the example, WRITE opens your line, and CHECK marks what to correct. NEXT goes on. STOP keeps your work, and a new start goes on from there.",
       "cmds": [
         "course.open",

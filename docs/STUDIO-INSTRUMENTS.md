@@ -61,11 +61,11 @@ A macro is several knobs on one of the twelve.
 
 ## Which studios
 
-Instruments now: every rack file; the Drone Lab; STELLATE 85; ACID and PULSE; and, through a frame of the machine's page,
+Instruments now: every rack file; the Drone Lab; STELLATE 85; ACID and PULSE; and, on a page of their own inside the window,
 Drum and Bass, Dub Cartridge, Perform Desk, Synth Drop Lab, Bandstand, Life Sequencer, Gravity Arp, Pendulum Clock, Pocket
 Canvas, Tonnetz, Harmony Lab, Cubes, Chords, Melody Room.
 
-The framed ones work on a small song of their own. The song plays what was left there: its tracks and patterns, at this
+Those last ones work on a small song of their own. The song plays what was left there: its tracks and patterns, at this
 song's tempo. What a studio makes as it runs (the falling balls, the cells) sounds here only once it has written notes.
 
 Not instruments, and why:
@@ -88,4 +88,4 @@ Not instruments, and why:
   apply only where the studio brings no bus.
 - The track's LFOs reach a studio through RACK 1 to 12, except the Drone Lab, whose voices use all four LFOs themselves.
 - There is no freeze on this branch. Export plays every instrument, since all of them sound in the engine.
-- HEAR IT ALONE (Drone Lab) and PLAY (STELLATE 85, the framed studios) sound on an engine of their own, over the song.
+- HEAR IT ALONE (Drone Lab) and PLAY (STELLATE 85, and the studios on a page of their own) sound on an engine of their own, over the song.

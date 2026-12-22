@@ -68,7 +68,7 @@ FEED A, B and C are modulation destinations, and so is each slot's setting, as F
 
 SHIMMER has a pitch shifter for each side and a soft, dark tail. ENSEMBLE has four lines a side with two rates, 0.25 to 3 Hz and 5 to 8.5 Hz.
 
-Tests: `tests/s88fxchain.cpp`, and `MIX: the effects chain` in `tests/ui/tests.js`.
+Tests: `tests/s88fxchain.cpp`, and `MIX: the effects chain` in `tests/commands/tests.js`.
 
 ## 14. The strip's EQ and the PERFORM view
 
@@ -90,32 +90,20 @@ A flat EQ is bypassed, so it leaves the samples untouched. EQ LOW, EQ MID, EQ MI
 
 The commands are `track.eq`, `track.eqCut` and `track.eqOn`, with `group.eq`, `pad.eq` and `mix.eq` for the others. Code: `src/stellate88/Eq.h`, `Eq.cpp`. Test: `tests/s88eq.cpp`.
 
-### 14.2 Controls are bars
+### 14.3 The PERFORM commands
 
-On the machine, a value is a bar you drag. Moving a strip's bar while recording writes a lane, as PERFORM does. The one page with round knobs is the RACK view on DESIGN, which draws a voice as hardware modules (`ui/os/hires/pages/v-design.js`). Studio uses sliders on its strips too.
+`perform.set` chooses a set of controls:
 
-### 14.3 PERFORM is a view of ARRANGE
-
-The machine's ARRANGE page has three views, chosen with `arrange.view`:
-
-| view | what it does |
-|---|---|
-| ARRANGE | the song's scenes, its sections and the patterns each track plays |
-| PERFORM | launches scenes and gives each track a row of bars to move live |
-| FORM | the scenes as places, with the sections as a path through them |
-
-In PERFORM, `perform.set` chooses the bars a row shows:
-
-| set | bars |
+| set | controls |
 |---|---|
 | TONE | cutoff, resonance, drive, envelope, decay |
 | MIX | level, pan, sends A, B and C |
 | EQ | low, mid, mid frequency, high |
 | ALL | every control |
 
-`perform.record` records moves into lanes, `perform.play` chooses how a lane repeats, and `perform.expand` opens one track to all its bars. Studio has no such page: its rows hold lanes and its FINAL MIX row has the automation buttons.
+`perform.record` records moves into lanes, and `perform.play` chooses how a lane repeats. The Studio has no page for these: its rows hold lanes, and its FINAL MIX row has the automation buttons.
 
-Code: `ui/os/app/arrange.js`, `ui/os/app/perform.js`, `ui/os/hires/pages/v-perform.js`; on the small display, `ui/os/lores/lo-play.js`. Tests are in `tests/ui/tests.js` and `tests/ui/lores.js`.
+Code: `ui/os/app/arrange.js`, `ui/os/app/perform.js`. Tests are in `tests/commands/tests.js`.
 
 ### 14.4 RIVER plays a cube
 
@@ -137,7 +125,7 @@ SMART MIX sets each track's fader, EQ and dynamics from its notes and its role. 
 | PAD | -5.5 |
 | OTHER | -7 |
 
-With fewer than six parts, KEYS, PAD and OTHER come up 0.5 dB for each part missing, 1.5 dB at most. On the machine, a genre's profile can move these places.
+With fewer than six parts, KEYS, PAD and OTHER come up 0.5 dB for each part missing, 1.5 dB at most. A genre's profile can move these places.
 
 **The level.** Every factory sound is levelled to -20 LUFS, so a part's loudness can be worked out by rule:
 
@@ -151,11 +139,11 @@ With fewer than six parts, KEYS, PAD and OTHER come up 0.5 dB for each part miss
 
 A part within 1.5 dB of its place is left alone. Past 2 dB it is brought to 1 dB from it, and between the two the move grows from nothing. SMART MIX never pushes a fader over 100: if a part has no room to come up, the others come down. LEVEL lanes move with their fader. Last, it sets the master's GAIN trim to aim for -14 LUFS.
 
-**Running it.** On the machine, `mix.smart` sets levels, EQ and dynamics and shows a report with a reason for each change. `mix.smartUndo` takes it all back and `mix.smartClose` closes the report. In Studio, the FINAL MIX row has two actions: A-EQ sets the EQ alone, and **Balance the mix** sets levels and EQ. Neither touches the inserts.
+**Running it.** The command `mix.smart` sets levels, EQ and dynamics, and gives a reason for each change. `mix.smartUndo` takes it all back. In Studio, the FINAL MIX row has two actions: A-EQ sets the EQ alone, and **Balance the mix** sets levels and EQ. Neither touches the inserts.
 
 SMART MIX does not set groups or pad strips.
 
-Code: `src/stellate88/SmartMix.cpp`. Tests: `tests/s88smartmix.cpp`, `tests/s88mixdesk.cpp`, and `SMART MIX` in `tests/ui/tests.js`.
+Code: `src/stellate88/SmartMix.cpp`. Tests: `tests/s88smartmix.cpp`, `tests/s88mixdesk.cpp`, and `SMART MIX` in `tests/commands/tests.js`.
 
 ### 17.3 SMART MIX's EQ and dynamics
 
@@ -367,11 +355,11 @@ If a block ever holds a value that is not a number, the engine silences that blo
 
 ### On the screens
 
-On the machine, MIX shows a strip for each track and group. `mix.pads` opens a kit's pad strips beside it. `mix.view` changes to the stage, where each track is a point you drag for pan, level and send A. `mix.mono` folds the output to mono without changing the song. `mix.ab` keeps two mixes and swaps them; a mix is every strip, group, effect and master setting, without the notes or sounds. `mix.flat` puts every level at 80, centred, with no sends. The small display has the same commands on its MIX page.
+In the Studio, each track's mix is in its row, and the console has a strip for each track and group. These are commands: `mix.mono` folds the output to mono without changing the song. `mix.ab` keeps two mixes and swaps them; a mix is every strip, group, effect and master setting, without the notes or sounds. `mix.flat` puts every level at 80, centred, with no sends.
 
 In Studio, each track's row opens to its inserts, EQ, pan, width, sends and output. The BUSES row holds the groups, the FX row the sends, and the FINAL MIX row the strips, the meters and the master.
 
-Code: `src/stellate88/Process.cpp`, `Mix.cpp`, `Master.cpp`, `ConsoleColor.h`; `ui/os/app/mix.js`, `ui/os/app/desk.js`; `ui/spl/libraries/ui-desk.spl`, `ui-desk-strips.spl`, `ui-desk-final.spl`, `ui-track-mix.spl`. Tests: `tests/s88mix.cpp`, `tests/s88mixdesk.cpp`, `tests/console-color.test.mjs`, `tests/insert-levels.test.mjs`, and the MIX tests in `tests/ui/tests.js` and `tests/ui/lores.js`.
+Code: `src/stellate88/Process.cpp`, `Mix.cpp`, `Master.cpp`, `ConsoleColor.h`; `ui/os/app/mix.js`, `ui/os/app/desk.js`; `ui/spl/libraries/ui-desk.spl`, `ui-desk-strips.spl`, `ui-desk-final.spl`, `ui-track-mix.spl`. Tests: `tests/s88mix.cpp`, `tests/s88mixdesk.cpp`, `tests/console-color.test.mjs`, `tests/insert-levels.test.mjs`, and the MIX tests in `tests/commands/tests.js`.
 
 ## 37. The inserts
 
@@ -443,7 +431,7 @@ Twelve of the send types also work as inserts, with the settings of [section 3](
 
 Many of these effects also exist as SPL programs you can open and change, in `ui/spl/effects`. [Tremolo](../../ui/spl/effects/modulation/tremolo.spl) is a short one to read. Each insert's settings as a cube are in `M.FX_CUBE` ([Cubes](../CUBE.md)), and its picture is described in [effect pictures](../PICTURES.md).
 
-Code: `src/stellate88/Insert.cpp`, `FxPack.cpp`. Tests: `tests/s88fxpack.cpp`, `tests/insert-levels.test.mjs`, and `MIX: the effects pack` in `tests/ui/tests.js`.
+Code: `src/stellate88/Insert.cpp`, `FxPack.cpp`. Tests: `tests/s88fxpack.cpp`, `tests/insert-levels.test.mjs`, and `MIX: the effects pack` in `tests/commands/tests.js`.
 
 ### 37.1 The novelty effects
 
@@ -525,7 +513,7 @@ place.value key="dist" value=4
 
 TRACK AZIMUTH, TRACK ELEVATION and TRACK DISTANCE are destinations for lanes and modulation. `place.orbit` writes lanes that take the track round the head, `place.path` turns a gesture into lanes, and `place.still` removes them. `place.reset` clears the place.
 
-On the machine, the page is `ui/os/hires/pages/v-place.js`, and `ui/os/lores/lo-place.js` on the small display. Code: `src/stellate88/Spatial.h`, `Spatial.cpp`. Tests: `tests/s88voicefx.cpp` and the PLACE tests in `tests/ui/vintage.js`.
+Code: `src/stellate88/Spatial.h`, `Spatial.cpp`, and `ui/os/app/vintage.js` for the commands. Test: `tests/s88voicefx.cpp`.
 
 ## 68. CHIP 12, LED 12 and the LED filter
 
@@ -538,7 +526,7 @@ CHIP 12 and LED 12 are filter types, for a voice or a MULTIMODE insert ([section
 
 The LED filter is the same low-pass on the whole output: two poles at 3.3 kHz, last in the master. `song.machine.led` turns it on; the command is `machine.led`.
 
-Code: `src/stellate88/FilterLib.cpp`, `Led.h`. Tests: `tests/s88filters.cpp`, `tests/s88voicefx.cpp`, `tests/ui/vintage.js`.
+Code: `src/stellate88/FilterLib.cpp`, `Led.h`. Tests: `tests/s88filters.cpp`, `tests/s88voicefx.cpp`.
 
 ## 69. Delay compensation
 
@@ -583,7 +571,7 @@ Built-in inserts glide their settings across each block. A USER program takes a 
 
 ### 69.4 Latency on the screen
 
-On the machine, MIX shows a late strip's latency in ms, with the total and the PDC switch on the master. The small display shows the same on its strip and master cards.
+The engine reports each strip's latency and the total in its status.
 
 ### 69.5 The rest of the machine
 
@@ -599,7 +587,7 @@ These also wait for the sound, by the output's delay:
 | the song position and playheads | show what is heard, `M.heardSteps()` |
 | the video | runs behind by the same amount, `M.lateSteps` |
 
-Tests: `tests/s88pdc.cpp`, the `mix: PDC` tests in `tests/ui/tests.js`, and `lo-res: MIX: LATENCY` in `tests/ui/lores.js`.
+Tests: `tests/s88pdc.cpp`, and the `mix: PDC` tests in `tests/commands/tests.js`.
 
 ## 71. The effects library
 

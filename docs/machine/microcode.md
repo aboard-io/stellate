@@ -1,6 +1,6 @@
 # Programs: microcode, effects and mangles you write
 
-The effects processor, the machine's effects processor, runs programs a song carries. This page covers the program format, its instructions and limits, the DESIGN page that draws programs, the racks, and the SPL blocks that write programs as text.
+The effects processor, the machine's effects processor, runs programs a song carries. This page covers the program format, its instructions and limits, the DESIGN commands that build programs, the racks, and the SPL blocks that write programs as text.
 
 ## 49. The effects processor's microcode
 
@@ -96,13 +96,13 @@ Where a song sets `limits.effects`, all its sends and inserts share those cycles
 
 The three sends do not take a program. Put one on a group, or on a track of its own.
 
-The insert's MIX sets how much of the program is heard. In the Studio and on the machine's mixer, a USER insert shows the name and the knobs its design gives. P1 to P4 and MIX can be moved by routes and lanes, and so can P5 to P16 ([section 73](#73-moving-knobs-5-to-16-and-nodes-for-the-newer-instructions)).
+The insert's MIX sets how much of the program is heard. In the Studio, a USER insert shows the name and the knobs its design gives. P1 to P4 and MIX can be moved by routes and lanes, and so can P5 to P16 ([section 73](#73-moving-knobs-5-to-16-and-nodes-for-the-newer-instructions)).
 
 A program that changes while it plays is made ready off the audio thread, then faded in. A value that stops being a number is set back to 0. An output that is not a number becomes silence, and the output is held within 12 dB over full scale.
 
 ### What the verifier refuses
 
-Both sides check a program with the same rules and the same words: `mc::verify` in `Micro.cpp`, and `S88Micro.verify`. A refused program does not play, and the page shows why.
+Both sides check a program with the same rules and the same words: `mc::verify` in `Micro.cpp`, and `S88Micro.verify`. A refused program does not play, and the refusal says why.
 
 | subject | examples of the words |
 |---|---|
@@ -221,9 +221,9 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 
 **Regions, rates and native blocks.** SAMPLE and END are [section 72](#72-sample-regions-and-version-4). BUP and BDOWN are [section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead). NATIVE runs one of the machine's own inserts as a block. Any insert will do except OFF, USER and MULTIMODE.
 
-### The DESIGN page
+### The DESIGN commands
 
-DESIGN is a page of the machine (`ui/machine.html`), in HI-RES. The Studio has no such page: there, a design is written as a script and shows as an insert's card. The commands are in `ui/os/app/design.js`, and `node tools/spl.js --commands design` lists them.
+In the Studio, a design is written as a script and shows as an insert's card. Commands can also build one a node at a time. They are in `ui/os/app/design.js`, and `node tools/spl.js --commands design` lists them.
 
 `design.tool` picks what is being made:
 
@@ -316,7 +316,7 @@ It can read the note, its velocity, start and length, its place among the bar's 
 | `tests/micro.test.mjs` | the nodes, the compiler and the library's designs |
 | `tests/voice.test.mjs` | voices, printed and LIVE |
 | `tests/note.test.mjs` | mangle programs |
-| `tests/ui/design.js` | the DESIGN page |
+| `tests/commands/design.js` | the DESIGN commands |
 
 ### 49.1 The racks
 
@@ -354,7 +354,7 @@ Pitch and time follow the voice:
 
 A rack has the room of a LIVE voice: 512 instructions, 256 numbers and 16 two-channel filters. A module left without cables costs nothing. A voice has no delay lines, so springs and echoes go on the track as inserts.
 
-The racks are scripts in `ui/spl/racks/`, and each runs from an empty machine. `op.modular` on the machine's SOUND page builds one on the operator you choose. The libraries are in `ui/spl/libraries/modular/`:
+The racks are scripts in `ui/spl/racks/`, and each runs from an empty machine. `op.modular` builds one on the operator you choose. The libraries are in `ui/spl/libraries/modular/`:
 
 | library | what |
 |---|---|
@@ -369,7 +369,7 @@ The racks are scripts in `ui/spl/racks/`, and each runs from an empty machine. `
 
 A comment `# @module` over a function puts it on the ADD MODULE list, with its name and the settings it starts with. `design.module lib="east" fn="oscillator"` adds one to the rack that is open (`ui/os/app/modular.js`).
 
-Tested by `tests/racks.test.mjs` and `tests/ui/racks.js`.
+Tested by `tests/racks.test.mjs` and `tests/commands/racks.js`.
 
 ### 49.2 Knobs and jacks
 
@@ -446,18 +446,7 @@ Tested by `tests/cabinet-racks.test.mjs`.
 
 ### 49.9 The rack view
 
-On DESIGN, `design.view value=1` draws a sound design as a rack. A rack that says where its rows start, with `row(r)`, is drawn row by row and scrolls sideways. Any other wraps to the width.
-
-| command | does |
-|---|---|
-| `design.rackZoom` | the size, 25 to 200 per cent |
-| `design.rackFit` | the whole rack at once |
-| `design.rackWide` | the whole width of the page |
-| `design.rackFind` | goes to a module by name, or by part of a name |
-| `design.rackTake` | takes a cable from an output, to plug in next |
-| `design.rackLook` | picks the colours ([49.12](#4912-colours-drift-and-the-frequency-shifter)) |
-
-These change only the view, apart from the colours, which the rack keeps. On LO-RES a rack is a list of modules, each opened to its knobs and jacks.
+The Studio draws a sound design as a rack (`ui/rack-studio.js`). [RACKS.md](../RACKS.md) says how. A rack that says where its rows start, with `row(r)`, is drawn row by row. Any other wraps to the width. `design.rackLook` picks the colors ([49.12](#4912-colours-drift-and-the-frequency-shifter)), which the rack keeps.
 
 ### 49.10 The West 200 modules
 
@@ -485,9 +474,9 @@ A TABLE operator plays the wave a design was printed to. With LIVE on, it runs t
 - **The knobs.** Knob 1 is the operator's table position, with its routes and lanes. Knobs 2 to 4 are the design's settings.
 - **What it may hold.** At most 512 instructions, and no delay lines, native blocks, banks, spectra, SAMPLE regions or rates other than x2. A design with any of these plays its print.
 - **One a voice.** The first LIVE operator of a sound gets the voice's program. The others play their prints.
-- **The price** is processor time, not effects processor cycles. The LIVE button on SOUND shows it.
+- **The price** is processor time, not effects processor cycles.
 
-LIVE is `op.live` in `ui/os/app/sound.js`, and `live` on the operator in the song. The engine's side is in `src/stellate88/Synth.cpp` (`Op::liveProg`, `Machine::bindLive`), with `mc::liveOk` to say which programs qualify. Tested by `tests/voice.test.mjs` and `tests/ui/design.js`.
+LIVE is `op.live` in `ui/os/app/sound.js`, and `live` on the operator in the song. The engine's side is in `src/stellate88/Synth.cpp` (`Op::liveProg`, `Machine::bindLive`), with `mc::liveOk` to say which programs qualify. Tested by `tests/voice.test.mjs` and `tests/commands/design.js`.
 
 A held note takes an edit that changes only numbers, at the next block. `Machine::retune` puts the new values into the running program when the instructions and registers are the same, so each knob on a rack's panel keeps a register of its own. An edit that changes the program itself, such as a cable, is heard from the next note.
 
@@ -553,7 +542,7 @@ design.use
 
 The design keeps the script, comments included, until it is edited another way. The machine's own are in `ui/spl/mangles/`. CHORD, HARMONY, ROLL, ECHO and SPLIT are played by the engine from their scripts: `node tools/mangle_progs.mjs` writes them into `src/stellate88/MangleProgs.h`. Those in `ui/spl/mangles/patched/` build their graph node by node, with the words of `ui/spl/libraries/mangles.spl`.
 
-The compiler is `ui/os/core/spl-mangle.js`. Tested by `tests/mangle.test.mjs` and `tests/ui/mangles.js`.
+The compiler is `ui/os/core/spl-mangle.js`. Tested by `tests/mangle.test.mjs` and `tests/commands/mangles.js`.
 
 ## 72. SAMPLE regions and version 4
 
@@ -704,7 +693,7 @@ An error names the line. The usual one for a large effect is `OVER BUDGET`, with
 
 The library `effects` turns knobs by name: `turn("TIME", 60)` sets a knob of an effect on the track shown, 0 to 100, and `turn_on` names the track and the insert. The machine's own effects, in `ui/spl/effects/`, are all blocks like these or graphs.
 
-Tested by `tests/spl-lang.test.mjs`, `tests/micro.test.mjs` and `tests/ui/design.js`.
+Tested by `tests/spl-lang.test.mjs`, `tests/micro.test.mjs` and `tests/commands/design.js`.
 
 ### 74.1 A part at a higher rate: `oversample`
 

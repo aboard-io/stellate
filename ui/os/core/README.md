@@ -1,6 +1,6 @@
-# core: the machine's core
+# core: the commands' core
 
-The command registry, the screen's state, the tables, the transport, and files. No drawing, no toolkit, no DOM: it runs
+The command registry, what is in front, the tables, the transport, and files. No drawing, no DOM: it runs
 headless (`tests/core.test.mjs`).
 
 ## Public API
@@ -8,15 +8,13 @@ headless (`tests/core.test.mjs`).
 - **`S88C`**: the command registry. Every action a person can take is a command.
   - Defining: `def(spec)`, `defs(scope, list)`, `need(name, test, says)`.
   - Running: `exec(id, args)`.
-  - For any surface: `describe(id, args)` (a control as data) and `act(id, args, value)`.
+  - For any page: `describe(id, args)` (a control as data) and `act(id, args, value)`.
   - Asking: `all()`, `get(id)`, `can(id, args)`, `whyNot`, `needsOf`, `labelOf`, `tipOf`, `range`, `getValue`.
-  - For the retro kit: `bind(id, args)` (a widget's options), `forKey(key)`, `lint()`.
-  - `fmt`: how a value reads on every surface (`pct`, `ms`, `db`, `signed`, `pan`); the toolkit's `K.pct` ... are these.
+  - `forKey(key)`, `lint()`, and `bind(id, args)` (a control's options).
+  - `fmt`: how a value reads everywhere (`pct`, `ms`, `db`, `signed`, `pan`).
   - A command's shape is in `ui/types/commands.d.ts` (`CommandSpec`).
-- **`S88App`**: the pages' shared logic (package app). HI-RES's `V` reads through to it. The core puts in what is in
-  front: `tr()`, `patch()`, `selectTrack(t)`, `selectPad(pad, openStrip)`, `drumFace(track, k)`, `inserts(track)`, `padName(track, k)`, `padShort(track, k)`.
-- **`S88State`**: the screen's state in one store, declared with its shape (`SHAPE`, `U`, `check()`, `reset()`): what
-  is selected and where. Not the song.
+- **`S88App`**: the commands' shared logic (package app). The core puts in what is in front: `tr()`, `patch()`, `selectTrack(t)`, `selectPad(pad, openStrip)`, `drumFace(track, k)`, `inserts(track)`, `padName(track, k)`, `padShort(track, k)`.
+- **`S88State`**: what is selected and shown, in one store, declared with its shape (`SHAPE`, `U`, `check()`, `reset()`). Not the song.
 - **`S88D`**: the tables: operator types, algorithms, filters, inserts, mangles, effects ... It prefers the engine's own.
   `normalize(song)`.
 - **`S88Transport`**: the transport as a statechart (`initial`, `next`, `fromEngine`, `STATES`, `EVENTS`).
@@ -34,7 +32,7 @@ headless (`tests/core.test.mjs`).
   module of your own is, and the layout of every panel from what its module declares.
 - **`S88RackCube`**: a rack as a cube (docs/RACK-CUBE.md): eight patches at its corners, one seen and edited at a time.
 - **`S88Racks`**: a rack as data (docs/RACKS.md): its modules, jacks and knobs read from a design (`rackOf`), and the edits
-  that wire, turn, add, move and remove them (`editOps`, `mountOps`). DESIGN and the Studio's rack page share it.
+  that wire, turn, add, move and remove them (`editOps`, `mountOps`). The `design.*` commands and the Studio's rack page share it.
 - **`S88MicroFrame`**: the microcode's frame instructions (spec 49.6): spectra on a hop (FFT, IFFT, the bin
   instructions), convolution (CONV, the convolver), the factory's impulses; `S88Micro`'s verifier and machine call it.
 - **`S88Pix`**: the VSE-88's pixel microcode (spec 43.20): its instructions (`OPS`, held to the chip's by
@@ -69,7 +67,7 @@ headless (`tests/core.test.mjs`).
 
 | Files | For |
 | --- | --- |
-| `state.js`, `defs.js`, `commands.js`, `transport.js` | The screen's state, the tables, the commands, play and stop |
+| `state.js`, `defs.js`, `commands.js`, `transport.js` | What is in front, the tables, the commands, play and stop |
 | `spl.js`, `spl-effect.js`, `spl-bands.js`, `spl-path.js`, `spl-mangle.js` | SPL: the language, effects, their signal path, mangles |
 | `micro.js`, `micro-frame.js`, `micro-note.js`, `micro-pix.js` | The microcode of effects, notes and pictures |
 | `micro-ported.js`, `micro-voices.js`, `micro-pictures.js` | Made from the scripts in `ui/spl` by `npm run spl:index`. Edit the scripts |

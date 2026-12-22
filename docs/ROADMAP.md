@@ -2,7 +2,7 @@
 
 ## December 21 · One map, one list
 
-The Studio has its high-contrast design, in SPL drawn by `ui/spl-ui.js`; the machine has its page back at `ui/machine.html`, and every loader reads `ui/os/packages.json`. The [map](ARCHITECTURE.md#the-two-surfaces) says where things are. No sound was changed.
+The Studio has its high-contrast design, in SPL drawn by `ui/spl-ui.js`. It is now the only interface. The older one, drawn on a canvas, is gone, with its phone screens and the native app. Lessons, loop studios, tutorials and pictures are pages of the Studio. The song's commands run in a hidden page. The [map](ARCHITECTURE.md#one-interface-and-the-commands-behind-it) says where things are. No sound was changed.
 
 Done since: the Studio installs offline, the 28 modal and drone genres are back on one chord, product names are gone, the presets are all within 0.3 LU of -20 LUFS, and every demo song is made again from its source. RIVER ROAD and KARAOKE MALL were rebalanced in their scripts. `s88level`, `s88songs`, `s88words`, `s88playernet` and `s88micro` pass.
 
@@ -23,18 +23,18 @@ Engine tests that fail and need a decision by ear or a fix:
 - [ ] `s88tune 4`: the vibrato starts before VIB DELAY and has half its extent, 24 cents for 49. CHOIR's alto and tenor sing 10 cents flat, CHANT BEAT's two singers 5.
 - [ ] `s88voiceprint` (LIVE at rest does not match its print) and `s88cast` (the death metal singer sings at 582 Hz) were not run again.
 - [ ] `s88wasmvsnative`: `new-river`, `river` and `trance-gate` differed from the browser's engine by -61 dBFS or less. Run it after the rebuild.
-- [ ] `tests/browser/studio-audio.mjs`: a loop with a low-pass insert should lose at least 4 dB of its top by the tenth pass. It loses about 2 to 3. The readings vary with timing, so check the test before the engine.
+- [ ] A loop in Loss with a low-pass insert should lose at least 4 dB of its top by the tenth pass. It lost about 2 to 3, and the readings varied with timing. The test for it went with the old screens. Write one against the engine, then decide.
 
 ## December 19 · Studio and string models
 
-Open Learn in the Studio toolbar for Fux, guided practice and the four courses. Energy opens the genre coach with the selected style. Closing a lesson returns to the same curve. Play in Energy runs a separate preview transport. The lesson workspace is the machine's own page, `ui/machine.html`, in a frame. [The two surfaces](ARCHITECTURE.md#the-two-surfaces) says which file belongs to which.
+Open Learn in the Studio toolbar for Fux, guided practice and the four courses. Energy opens the genre coach with the selected style. Closing a lesson returns to the same curve. Play in Energy runs a separate preview transport. A lesson is [a page of the Studio](../ui/lesson-room.js), with a song of its own.
 
 ### Next work, in order
 
 1. **Cello transitions and timbre.** The latest Bach BWV 1007 Prelude excerpt has less bow hiss, but the upper line still sounds nasal. On A3 and B3 the fundamental dominates where the Philharmonia references have a stronger second harmonic. Compare matched bow strokes at the same loudness before changing the overall spectral balance again. Measure onset, sustain and release separately. The first same-string wave transfer and open-string crossing checks are in place. Next compare fingered and open versions of the same note and check audible transitions under overlapping MIDI notes. See [bow motion and bridge measurements](BOWED-STRINGS.md).
 2. **Piano repeatability.** Reproduce the intermittent sample mismatch at MIDI key 100 in the direct Grand Piano path after changing keys. Compare a fresh engine with a silent gap and a hard reset. Check tails, voice reuse and capture history before changing tolerances.
 3. **Shared body.** Check coupling on unison copies and mixed-family Material patches. The current track takes its body profile from the first enabled string operator. Validate independent damping and energy transfer with simultaneous notes.
-4. **Learn and Energy.** Verify audible preview, lesson switching, saving progress and audio teardown on phones. The focused browser checks used silent fixtures for the band. The lessons still use the original canvas interface. Adapt the lesson controls and grid to the shared Studio components, especially in portrait.
+4. **Learn and Energy.** Verify audible preview, lesson switching, saving progress and audio teardown on phones. The focused browser checks used silent fixtures for the band. The lessons are now built from the Studio's own parts. Try each one in portrait on a real phone.
 5. **Studio accessibility.** Extend the picker contrast check to disabled controls, keyboard focus and other skins. Check toolbar reachability at narrow widths.
 
 Focused checks for this checkpoint include `tests/browser/studio-learn.mjs`, `tests/browser/studio-energy.mjs` and `tests/browser/studio-preset-contrast.mjs` with a local Studio URL, plus the articulation, Material, string-contact, capture and performer tests. The native bridge test is in `tests/string-body.cpp`. The full gate was not run.
@@ -48,17 +48,17 @@ The [live player](PLAYER.md) tracks two hands, checks guitar grips and applies m
 `main` includes the full multi-phase evolution ([Next-Generation Master Plan](archive/2026-12-21/NEXT-PLAN.md), Phases 1–6), rebuilt WebAssembly engine (`ui/s88engine.wasm`), and follow-up polish:
 
 - **Universal Instrument & Synthesis (`BUILT` v2 + `PlayerNet`):** 100 Hz `int8` GRU `PlayerNet` (`src/stellate88/PlayerNet.h`, 5 ROM cards in `ui/cards/*.bin`) trained with BPTT + Adam + STE QAT (`tools/playernet_train/train_cards.mjs`) plus optional WAV corpus extractor (`wav_features.mjs`); melodic `VOX-ML` vocal engine and CV onset intelligibility fix alongside all classic voices; `BUILT` v2 multi-osc synth (`PolyBLEP`, `Supersaw`, `FM`, `Noise`, `ZDF` filters, wavefolder, chorus, Neural-DDSP), full GM-128 (`gm-bank.spl`), 47-zone GM Drum Kit (`gm-drums.spl`), and 7 surreal hybrids wired directly into the `SOUND` preset picker and `SCRIPT` catalog.
-- **Notation & Visuals:** Bidirectional ABC 2.2 engine & SMuFL-proportioned vector `STAFF` view in `NOTES` (`ui/os/music/abc.js`), vendored `abc2svg` (`ui/vendor/abc2svg-1.js`, `abc2svg.ttf`) for publication-grade SVG engraving/export, native `Svg88` SDL3 rasterizer (`src/machine/Svg88.h`), `LOOK = PIXEL / SMOOTH` with multi-color `SMOOTH` icons, and updated 24 px drawings (`eraser`, `newnotes`, `stutter`, `studyLeave`, `budget`).
+- **Notation & Visuals:** Bidirectional ABC 2.2 engine & SMuFL-proportioned vector `STAFF` view in `NOTES` (`ui/os/music/abc.js`), vendored `abc2svg` (`ui/vendor/abc2svg-1.js`, `abc2svg.ttf`) for SVG engraving and export, and updated 24 px drawings (`eraser`, `newnotes`, `stutter`, `studyLeave`, `budget`).
 - **SPL, DSP & Pictures:** Modular SPL lexer/AST/analyzer (`tools/spl/`), LLM schema/verifier & `docs/llm/` authoring specs, live `SCRIPT` diagnostics & `use`/`BUILT` v2 Tab-completions, WebAssembly `microRun` routing for expensive live SPL previews (e.g. `vinyl.spl`), and effect pictures covering `FILTER` (LP/BP/HP), `TRANCE GATE`, and `COMPRESSOR` sidechain `KEY`.
-- **Studios v2 & Code Health:** `USE ON SONG`, live cable signal flow, Studio Floppy export, 5 flagship studios, regenerated demo songs, and zero errors across `npm run typecheck` (`tsc -p tsconfig.json`, `tsc.worklet.json`, `tsc_ui.mjs`, `os_packages.mjs`, `hig.mjs`).
+- **Studios v2 & Code Health:** `USE ON SONG`, live cable signal flow, Studio Floppy export, 5 flagship studios, regenerated demo songs, and zero errors across `npm run typecheck` (`tsc -p tsconfig.json`, `tsc.worklet.json`, `tsc_ui.mjs`, `os_packages.mjs`).
 
 ### Active priorities
 
 1. **Chip & synthesis depth.** Optional real-audio corpus training (VocalSet / OpenSinger / NSynth) via `train_cards.mjs --dataset-dir` to push `VOX-ML` and `DDSP` beyond synthetic targets; add chip regression tests for speed changes, stops, restarts, `DCUBIC` and `BQGATE` across SPL reference, JavaScript and WebAssembly.
-2. **Pictures, cubes & playing size.** Add pictures for Send A/B/C, faceplate and rack pages; enlarge the `SCRIPT` picture preview; finish remaining cube follow-ups in [CUBE.md](CUBE.md) (kernel cubes as curves, hover audition, send cubes, SPL movers); draw boot icons and review remaining icon families & screens at playing size.
-3. **Studios, learning & repertoire.** Observe first-time uncoached players (full machine and room lessons), continue listening-led tutorial rewrites, add an inline sequencer to the East/West Coast rooms, commission non-Western music rooms, test one-handed Acid on a real phone, and work through the remaining Genre catalogue listening checks below.
-4. **SPL panels & localization.** Ship the first real translation from [strings.json](../ui/spl/strings.json) (`S88_LANG=xx`) and extend i18n to `ui/os`; extend SPL-defined panels across notes, voices, effects and video.
-5. **Deferred native & plugin release checks.** Native desktop/SDL3 builds, AU/VST3 plugin builds, and retail DAW host verification remain deferred (tracked in [ISSUES.md](ISSUES.md)).
+2. **Pictures, cubes & playing size.** Add pictures for Send A/B/C, faceplate and rack pages; enlarge the `SCRIPT` picture preview; finish remaining cube follow-ups in [CUBE.md](CUBE.md) (kernel cubes as curves, hover audition, send cubes, SPL movers); review the remaining icon families and screens at playing size.
+3. **Studios, learning & repertoire.** Observe first-time uncoached players (the Studio and the lessons), continue listening-led tutorial rewrites, add an inline sequencer to the East/West Coast rooms, commission non-Western music rooms, test one-handed Acid on a real phone, and work through the remaining Genre catalogue listening checks below.
+4. **SPL panels & localization.** Ship the first real translation from [strings.json](../ui/spl/strings.json) (`S88_LANG=xx`) and extend i18n to the words in `ui/os`; extend SPL-defined panels across notes, voices, effects and video.
+5. **Deferred native & plugin release checks.** AU and VST3 plugin builds, and checks in other DAWs, remain deferred (tracked in [ISSUES.md](ISSUES.md)).
 
 The sections below retain detailed domain checklists and evidence for shipped milestones.
 
@@ -86,20 +86,16 @@ The sections below retain detailed domain checklists and evidence for shipped mi
 - [ ] Record the result of a first-time player completing a piece without coaching. Revise the steps where they hesitate.
 - [ ] Rewrite the remaining tutorials and screen text around listening and composing. Connect techniques to music history and give the player a choice they can hear.
 
-[Make a variation](IPHONE.md#make-a-variation) in Acid and Pulse lets players try linked repeats and independent copies on their draft, then points out the first changed hit and waits for playback to reach it in both sections. The [phone walkthrough](../tests/browser/studio-guide.mjs) checks feedback through step 256, follows both playheads to the changed hit, compares both sections in song and loop playback and reverses the edits. A first-time player still needs to try it.
+[Make a variation](IPHONE.md#make-a-variation) in Acid and Pulse lets players try linked repeats and independent copies on their draft, then points out the first changed hit and waits for playback to reach it in both sections. The [phone check](../tests/browser/pulse-phone.mjs) goes through its four steps. A first-time player still needs to try it.
 
 The five [guided tutorials](../ui/tutorials/README.md) are a card beside the Studio, on the open song. Each step is checked against the song itself, so any way of doing it counts and Undo takes it back. The [browser check](../tests/browser/tutorials.mjs) does every step by the Studio's own controls, and looks at each step's place on a phone. The notes page has no lane for slides and accents, so Acid house sets them with the REPL.
 
 ## Read the instrument at playing size
 
 - [ ] Continue the icon review across the remaining families, including the note tools, mixer, effects and video tools. Check every size on its actual button, selected, disabled and playing. Keep the glossary and artwork in sync.
-- [ ] Review each screen at playing size. Make the score and picture easy to read, keep controls consistent and remove ambiguous labels. Check both displays, keyboard, pointer and touch.
+- [ ] Review each screen at playing size. Make the score and picture easy to read, keep controls consistent and remove ambiguous labels. Check a phone's width and a desk's, with keyboard, pointer and touch.
 
-[Roll artwork](../tools/icons/src/zh-roll.mjs) shows the spacing of the seven drawing choices and four row filters. Both displays preview the chord name and pitches. The picker lists playable roots for pentatonic and blues scales. CHORD follows the section being edited, including its bass notes. [Pointer](../tests/ui/tests.js) and [touch](../tests/ui/lores.js) checks cover preview, length and Undo.
-
-[Mixer artwork](../tools/icons/src/z-effects.mjs) covers all effect choices at 12, 16 and 24 pixels. An empty socket marks OFF. Bypassed inserts keep their own switch symbol. [Icon checks](../tests/ui/kernel.js) compare the rendered drawings at each size.
-
-[Drum pad artwork](../tools/icons/src/zg-drums.mjs) follows the kit in Notes, Play, Mix, Arrange, Keys, Acid and Pulse. [Touch checks](../tests/ui/lores.js) follow a pad between Notes, Sound and Mix and check that choosing a drum leaves a group insert open. [Studio preview tests](../tests/browser/studio-app.mjs) check SPL overrides and the return of the original drawing after unmuting.
+Icons are [SVG drawings](../tools/icons/svg), one file each. [The icon check](../tests/icons-svg.test.mjs) fails when a name has no drawing.
 
 ## Compose in studios
 
@@ -113,111 +109,74 @@ The five [guided tutorials](../ui/tutorials/README.md) are a card beside the Stu
   terms. The room language has what they need: [a tuning, `tune` and `tuned`](../ui/spl/studios/README.md#rooms-from-other-musics).
 - [ ] Two people in one studio: one plays the line, one rides the filter, on two machines or one.
 
-[STUDIOS](../ui/os/hires/pages/v-studios.js) is a page of its own: big tiles, each a room written in SPL
-([room words](../ui/spl/libraries/room.spl)) that chooses its instruments and its surface. A room's lesson is a loop:
-GOAL, SHOW ME (the machine does it once and undoes it), MY TURN (every touch and key counted, a step met before you
-move not counted as done) and RECAP. Progress is kept between visits; LESSON hides it to just play. OPEN IN EDITOR
-keeps the room's song in the full machine (a line made in ACID LINE opens on NOTES, in view); LEAVE puts back the song
-you had. [Room checks](../tests/ui/rooms.js) cover each.
-
-What you make in a room is never thrown away: LEAVE keeps it as a take and the room opens on it next time (START
-FRESH builds it anew). The recap leads with listening, HEAR BEFORE and HEAR AFTER; the touches and seconds a step
-took show only on HOW IT WENT. A step met by your own moves, before the lesson asks, is named: YOU FOUND THIS
-YOURSELF. MAKE YOUR OWN copies a room's script into the editor; RUN opens the copy as a studio of yours, kept with the
-others. HEAR on DESIGN plays a patched design with no track (a voice run LIVE, an effect over the test buzz), and AS I
-TURN plays it again after each knob or cable.
+Each room is written in SPL ([room words](../ui/spl/libraries/room.spl)). It chooses its instruments and its surface.
+A lesson says what to do, can show it, and waits for you to do it. [The rules](../tests/commands/rooms.js) and
+[the pages](../tests/browser/lessons.mjs) each have a check.
 
 [East Coast](../ui/spl/studios/east-coast.spl) and [West Coast](../ui/spl/studios/west-coast.spl) teach patching on
 racks built in SPL from the [modules](../ui/spl/libraries/modular) (a big black cabinet and a cream one).
 [ACID LINE](../ui/spl/studios/acid-line.spl) teaches slides, accents, sweeps and a line of your own on a sixteen-step
-sequencer; [Fux](../ui/spl/studios/fux.spl) teaches species counterpoint on the Notes page. MODULAR puts any rack on an
-operator, and ADD MODULE on DESIGN adds a module from the libraries.
+sequencer; [Fux](../ui/spl/studios/fux.spl) teaches species counterpoint on a staff.
 
-The [SPL icon picker](../ui/spl/studios/README.md) groups the six studio drawings together. Script headers and individual controls preview matching artwork as you type. [Editor checks](../tests/ui/spl.js) cover the picker, completion and corrections.
+[Acid](../ui/spl/studios/acid.spl), [Pulse](../ui/spl/studios/pulse.spl) and Loss are [one page of the Studio](../ui/loop-studio.js), on a phone and on a desk. Acid and Pulse are each written in one SPL file. [Studio authoring](../ui/spl/studios/README.md#make-a-loop-studio) covers the layout.
 
-[Acid](../ui/spl/studios/acid.spl) runs from one SPL file on the phone and in the desktop web player. [Studio authoring](../ui/spl/studios/README.md) covers the first layout.
+| Check | It covers |
+| --- | --- |
+| [Acid on a phone](../tests/browser/acid-phone.mjs) | Opening at its short address, sound, the draft between visits, keeping it as your song |
+| [Gestures](../tests/browser/acid-gestures.mjs) | Dragging a note to its pitch, the filter, moves recorded and drawn, all of it by keyboard |
+| [Chords](../tests/browser/acid-chords.mjs) | Key and chords, changes, effects and envelopes |
+| [Pulse](../tests/browser/pulse-phone.mjs) | Pads, steps, a length for each drum, swing, the four-step guide |
+| [Loss](../tests/browser/loss-phone.mjs) | Capture, copies through a machine, recordings kept between visits and brought into the open song |
+| [Offline](../tests/browser/pwa-startup.mjs) | All three with no connection, at every address |
+| [Loops in the commands](../tests/commands/looper.js) | Mixed beat and bar starts, independent durations, reverse playback, every pair of capture lengths |
 
-[Studio gestures](../tests/browser/acid-gestures.mjs) keep a drag on its original slider across rows and display the value away from the finger. The empty grid and envelope diagram scroll without changing the song.
+[Capture lengths](../ui/spl/studios/README.md#set-capture-lengths-in-loss) in SPL use the same labels as Loss. Tab completes duration names. The [editor checks](../tests/commands/spl.js) cover invalid lengths before a tempo change and Undo across two loops.
 
-[Parameter sketches](../tests/browser/acid-sketch.mjs) cover adding and dragging handles, separate loop lengths, section copies, recording, reset and undo. Each SPL `takebar` uses the same automation lane as Notes. [Gesture tests](../tests/browser/acid-gestures.mjs) check scrolling, off-center drags and keyboard edits on a 64-step curve.
+[Tape timing](../ui/spl/studios/README.md#type-what-you-hear) follows the song clock. [Tool tests](../tests/commands/studios.js) measure the four echoes at three tempos and check that changing one insert leaves shared designs alone.
 
-[Section settings](IPHONE.md#make-a-loop-in-acid) distinguish a part default from a curve shared by linked repeats. [Touch checks](../tests/browser/acid-gestures.mjs) cover splitting a repeat with its current value, dragging the line and undoing the split.
+[Playback modulation](../ui/spl/README.md#move-a-loop-control) bends all five loss machines live. [Audio tests](../tests/s88loss.cpp) measure head motion on Freeze and Recopy at three playback rates and compare two block sizes. [Song volume](SCENES-AND-LOSS.md#how-much-of-the-original-do-you-want) blends the song under the returns without changing the recording feed.
 
-[Acid controls](../tests/browser/acid-controls.mjs) cover pitch stripes, restoring rests, mute and solo, the filter and volume envelopes, and recording filter depth. [Chord checks](../tests/browser/acid-chords.mjs) exercise in-key triads, note spellings and the Quality menu. [Editor tests](../tests/ui/kernel.js) cover the same choices in the full editor. [Touch tests](../tests/ui/lores.js) check all twelve keys at 320 × 200 and verify the bass pitch in a flat key.
-
-[Pulse](../ui/spl/studios/pulse.spl) uses the same player with a single drum part. Its SPL file declares the hit, accent, velocity and swing controls. [Studio tests](../tests/browser/studio-app.mjs) exercise menu launch and Script preview. [Phone tests](../tests/browser/pulse-phone.mjs) cover standalone editing and draft isolation.
-
-[Long patterns and repeats](../tests/browser/studio-repeats.mjs) cover editing through step 256, linked returns, unlinking, independent copies, playback and saving. [Independent drum loops](../tests/browser/pad-lengths.mjs) check the last hit in a 256-step row against a 16-step kit, including preview, playback positions and file recall. [Cache recovery](../tests/browser/pwa-mixed.mjs) exercises an older studio missing its chord helpers.
-
-[Section lengths](IPHONE.md#make-a-loop-in-acid) show how many times each part fits and where it stops. Acid and Pulse define the bar and step choices in SPL. [Length checks](../tests/browser/studio-lengths.mjs) cover partial loops, alignment, undo and returning to the selected instrument.
-
-The [studio picker](IPHONE.md#switch-studios) reads SPL metadata for Acid and Pulse and a [table of destinations](../ui/spl/libraries/studios.spl) for Tape, Oscillator, Grains and Loss. [Phone checks](../tests/browser/studio-picker.mjs) cover navigation, draft isolation and opening the selected track.
-
-[Track tools](IPHONE.md#shape-a-part-while-it-plays) load the DSP-88 compiler on demand for Tape, Oscillator and Grains. [Phone tests](../tests/browser/studio-tools.mjs) cover live edits, bypass, undo and saving the chain.
-
-[Live keyboards and pads](../tests/browser/studio-play.mjs) let you hold a note and shape it with a second finger. Tape, Oscillator and Grains open directly on an Acid or Pulse draft. Check the two-finger gesture on a real phone as part of the Acid review.
-
-[Chip readouts](../ui/spl/studios/README.md#set-a-knob-by-name) use the same range and curve in Script, Mix and the phone studios. [Graph checks](../tests/ui/studios.js) cover a changed range and a knob driven by a cable.
-
-[Group capture](../ui/spl/studios/README.md#set-capture-lengths-in-loss) arms empty decks with sends in a single engine command. [Clock checks](../tests/ui/looper.js) cover mixed beat and bar starts, independent durations and stale selections. The phone test reopens two recordings and captures three decks together while preserving a stopped take.
-
-[Two clocks](IPHONE.md#try-loss-studio) follows the actual loop positions in Loss and Looper. [Timing checks](../tests/ui/looper.js) cover reverse playback, late starts and every pair of capture lengths. The phone check follows a four-step and five-step pair to their shared start.
-
-[Capture lengths](../ui/spl/studios/README.md#set-capture-lengths-in-loss) in SPL use the same labels as Record. Tab completes duration names. The [editor checks](../tests/ui/spl.js) cover invalid lengths before a tempo change and Undo across two loops.
-
-[Tape timing](../ui/spl/studios/README.md#type-what-you-hear) follows the song clock in the phone player, both Mix displays and SPL. [Chip tests](../tests/ui/studios.js) measure the four echoes at three tempos and check that changing one insert leaves shared designs alone.
-
-The ten tools share [listening comparisons](../ui/spl/studios/README.md) across the player and both Mix displays. [Mixer checks](../tests/ui/studios.js) cover the studio icons, both settings and independent edits to tracks, pads and groups.
-
-[Playback modulation](../ui/spl/README.md#move-a-loop-control) bends all five machines live. [Audio tests](../tests/s88loss.cpp) measure head motion on Freeze and Recopy at three playback rates and compare two block sizes. [Script checks](../tests/ui/spl.js) cover control completion, unit mistakes and undo. [Song volume](SCENES-AND-LOSS.md#how-much-of-the-original-do-you-want) blends the song under the returns without changing the recording feed.
-
-[Loss](IPHONE.md#try-loss-studio) opens a private copy of an Acid or Pulse draft in a standalone player. The SPL panels share stepped bars and menus across the two displays and the phone. [Capture tests](../tests/browser/loss-phone.mjs) check timing before routing, starting the song from Capture, a single waveform request per take, all five machines, tape speed, solo and copy history. Each [machine](../ui/loss/machines.json) gives a listening cue during Recopy. [Offline startup](../tests/browser/pwa-startup.mjs) covers the extra looper code.
-
-- [ ] Test Acid with one thumb on a real phone, from a blank loop through saving and reopening. Keep the full editor available separately. Try [the inline song](IPHONE.md#make-a-loop-in-acid) with two saved loops. Record a filter sweep, copy a section and try a Mangle and a transition. Check whether players can hear and explain which edits affect one section and which affect the whole song. Leave desktop feature parity out of the phone workflow.
+- [ ] Test Acid with one thumb on a real phone, from a blank loop through saving and reopening. Record a filter sweep, copy a section and try a change and a transition. Check whether players can hear and explain which edits affect one section and which affect the whole song. Leave desktop feature parity out of the phone workflow.
 
 ## Build tools in SPL
 
 - [ ] Ask a translator for a first language from [the words](../ui/spl/strings.json) and deploy it with
-  `S88_LANG=xx S88_STRINGS=... node tools/build_pwa.mjs`. Then do the same for the screen's own words in ui/os.
+  `S88_LANG=xx S88_STRINGS=... node tools/build_pwa.mjs`. Then do the same for the words in ui/os.
 
 SPL scripts are [filed one folder down](../ui/spl/README.md#where-the-files-go) by family (effects/filter,
 effects/delay ...) with names unchanged. [The words](../ui/spl/README.md#words-and-their-translations) a script shows
 are kept in one list with an id, placeholders and the room each has on screen; a pseudo-translation, a third longer,
 passes every catalog check and runs the East Coast lesson ([checks](../tests/spl-strings.test.mjs)).
 
-DESIGN opens a patch on its rack, the cables, and with nothing open offers the machine's own as tiles to open.
 New presets were measured against the old in renders through the engine: CONCERT GRAND (twice the velocity range,
 string beating, hammer layers), TENOR and ALTO SAX PLAYED (a scoop into each note and a fall off it, dark and breathy
 soft, rasping loud) and NYLON GUITAR PLAYED (a recorded attack into a modelled string).
 
-The web machine starts before the sample and table ROMs arrive, and the bundle loses its comments and indentation (a
-sixth of its size); `FULL=1` keeps them.
+[Effect auditions](../ui/spl/README.md#follow-a-decision) keep the input and sweep running while you edit SPL. Knob and comment edits preserve chip memory. Changes to the circuit crossfade into a fresh chip over four milliseconds. Incomplete lines keep the last working sound.
 
-[Effect auditions](../ui/spl/README.md#follow-a-decision) keep the input and sweep running while you edit SPL in Script or Design. Knob and comment edits preserve chip memory. Changes to the circuit crossfade into a fresh chip over four milliseconds. Incomplete lines keep the last working sound.
+All eight [factory voices](../ui/spl/voices) play from the keyboard before installation. Hold a key while changing the controls to compare the printed waveform with its first sixteen harmonics. [Design tests](../tests/commands/design.js) check pitch, gain, control order, draft protection and release when leaving the page.
 
-All eight [factory voices](../ui/spl/voices) play from the keyboard before installation. Hold a key while changing the controls to compare the printed waveform with its first sixteen harmonics. Factory boards and shipped scripts have separate links. [Editor tests](../tests/ui/design.js) check pitch, gain, control order, draft protection and release when leaving the page.
+[Drum panels](../ui/docs/panels.md#changing-notes) use each hit’s row length. [Panel tests](../tests/commands/design.js) compare the audition with rendered SUB events across four kit passes, including a twenty-step pad, and restore selections across 64-step boundaries.
 
-[Drum panels](../ui/docs/panels.md#changing-notes) use each hit’s row length. [Panel tests](../tests/ui/design.js) compare the audition with rendered SUB events across four kit passes, including a twenty-step pad, and restore selections across 64-step boundaries.
+[Studio scripts](../ui/spl/studios/README.md#type-what-you-hear) accept measurements and show the nearest available setting. [Editor tests](../tests/commands/spl.js) check that each displayed value returns to the same position across 33 controls.
 
-[Studio scripts](../ui/spl/studios/README.md#type-what-you-hear) accept measurements and show the nearest available setting. [Editor tests](../tests/ui/spl.js) check that each displayed value returns to the same position across 33 controls.
-
-[Transition editing](../ui/spl/README.md) connects pad names, listening tips and chip operations through Tab. [Script checks](../tests/ui/spl.js) cover the single-operation pads, line errors and cancelled edits. [Splicer checks](../tests/ui/transitions.js) separate recording from playback in the preview and verify the two-bar edit and Undo.
+[Transition editing](../ui/spl/README.md) connects pad names, listening tips and chip operations through Tab. [Script checks](../tests/commands/spl.js) cover the single-operation pads, line errors and cancelled edits. [Splicer checks](../tests/commands/transitions.js) separate recording from playback in the preview and verify the two-bar edit and Undo.
 
 - [x] Make short SPL examples easy for people and models to adapt ([docs/llm](llm/), `tools/spl/spl_schema.mjs`, `spl_verify.mjs`, and live `SCRIPT` editor diagnostics & Tab-completions).
 - [ ] Extend SPL-defined panels across notes, voices, effects and video. Keep selection, audition, apply and undo consistent. Make a new transformation possible with a text file and documented examples.
-- [ ] Review the [chip and language plan](archive/2026-12-12/PLAN-MICROCODE-SPL.md) against the running engine. Move remaining suitable native effects and picture operations onto the chips. Compare cost, timing and output for each. [Lava and native Plasma](ARCHITECTURE.md#comparing-picture-programs) match across both display sizes. Keep native Plasma for its lower chip cost and wider range of settings.
+- [ ] Review the [chip and language plan](archive/2026-12-12/PLAN-MICROCODE-SPL.md) against the running engine. Move remaining suitable native effects and picture operations onto the chips. Compare cost, timing and output for each. [Lava and native Plasma](ARCHITECTURE.md#comparing-picture-programs) match at both picture sizes. Keep native Plasma for its lower chip cost and wider range of settings.
 
-[Note edit diagnostics](../ui/docs/panels.md#errors) mark the SPL line that created a bad edit and identify its position in the list. [Editor checks](../tests/ui/design.js) cover constructors, handwritten maps, helpers and loop variations.
+[Note edit diagnostics](../ui/docs/panels.md#errors) mark the SPL line that created a bad edit and identify its position in the list. [Editor checks](../tests/commands/design.js) cover constructors, handwritten maps, helpers and loop variations.
 
-[Effect controls](../ui/spl/README.md#follow-an-effect-into-the-dsp) link to the SPL lines that read them. The compiler records reads before it combines calculations and counts a line once even when the chip runs it on both channels. The Design and Script editors follow these links without applying the draft.
+[Effect controls](../ui/spl/README.md#follow-an-effect-into-the-dsp) link to the SPL lines that read them. The compiler records reads before it combines calculations and counts a line once even when the chip runs it on both channels. An editor can follow these links without applying the draft.
 
 [DSP register allocation](../ui/spl/README.md#follow-an-effect-into-the-dsp) keeps state and per-chunk controls available across samples. The [compiler checks](../tests/spl.test.mjs) compare a 64-pass calculation with both engines, check the reserved addresses for knobs 5 through 16 and check source locations for register and instruction limits.
 
-[Tremolo](../ui/spl/effects/modulation/tremolo.spl) uses [beatPhase](../ui/spl/README.md#follow-the-beat) to follow song position with BCLOCK. Both displays preview one bar. The program costs 51 cycles, down from 60. Tests cover transport jumps, tempo edits, Undo, clock sharing and the source line of the period calculation.
+[Tremolo](../ui/spl/effects/modulation/tremolo.spl) uses [beatPhase](../ui/spl/README.md#follow-the-beat) to follow song position with BCLOCK. Its preview is one bar. The program costs 51 cycles, down from 60. Tests cover transport jumps, tempo edits, Undo, clock sharing and the source line of the period calculation.
 
-[Key Swell](../ui/spl/effects/dynamics/key-swell.spl) uses `trackGate` and `trackVelocity` to shape the volume. [Engine tests](../tests/s88micro.cpp) cover overlapping notes, release and first-block inputs. Both Script displays simulate the release and strike strength without saving them in the song.
+[Key Swell](../ui/spl/effects/dynamics/key-swell.spl) uses `trackGate` and `trackVelocity` to shape the volume. [Engine tests](../tests/s88micro.cpp) cover overlapping notes, release and first-block inputs. The script editor simulates the release and strike strength without saving them in the song.
 
-[Second String](../ui/spl/effects/string/string.spl) reads the latest MIDI note with `trackNote` (KNOTE 2). Both Script displays offer a temporary Test note. [The example](../ui/spl/README.md#let-the-track-tune-an-effect) uses a fixed pitch before the first note arrives.
+[Second String](../ui/spl/effects/string/string.spl) reads the latest MIDI note with `trackNote` (KNOTE 2). The script editor offers a temporary Test note. [The example](../ui/spl/README.md#let-the-track-tune-an-effect) uses a fixed pitch before the first note arrives.
 
 [17 graph templates](../ui/spl/README.md#wire-a-dsp-patch) and [10 studio tools](../ui/spl/studios/README.md#wire-a-studio-tool) are built from `design.dsp` scripts. [Round-trip checks](../tests/dsp-patches.test.mjs) compare each script with its board and verify diagnostics for broken connections. [Studio checks](../tests/studio-patches.test.mjs) cover defaults, installation and Undo.
 
@@ -251,7 +210,7 @@ All eight [factory voices](../ui/spl/voices) play from the keyboard before insta
 
 [Drive](../ui/spl/effects/drive/drive.spl) filters the clipped wave. [Exciter](../ui/spl/effects/drive/exciter.spl) filters a parallel signal before and after distortion. Each matched its previous program across 2,482,176 samples at 44.1, 48 and 96 kHz. The shared clipping curve reduced Drive from 85 to 81 cycles and Exciter from 126 to 118. Their original assembler versions cost 71 and 114.
 
-All 14 DSP-88 factory designs now come from editable SPL files. [Chaos Vocoder](../ui/spl/effects/spectral/chaos-vocoder.spl) and [Band Shuffle](../ui/spl/effects/spectral/band-shuffle.spl) use the [band compiler and stereo meter](../ui/spl/README.md#change-the-number-of-bands). Both compile with 1 through 32 bands. Tap a bar on either display to hear its first second in stereo and see its starting centre frequency. At 16 bands, each matched all 2,482,176 samples in native comparisons across three sample rates with and without Input B. Costs rose from 876 to 889 and 829 to 834 cycles. At 48 kHz native medians rose from 219 to 222 and 197 to 200 ns per stereo sample. The separate ported inserts and graph designs remain distinct from this set.
+All 14 DSP-88 factory designs now come from editable SPL files. [Chaos Vocoder](../ui/spl/effects/spectral/chaos-vocoder.spl) and [Band Shuffle](../ui/spl/effects/spectral/band-shuffle.spl) use the [band compiler and stereo meter](../ui/spl/README.md#change-the-number-of-bands). Both compile with 1 through 32 bands. Tap a bar to hear its first second in stereo and see its starting centre frequency. At 16 bands, each matched all 2,482,176 samples in native comparisons across three sample rates with and without Input B. Costs rose from 876 to 889 and 829 to 834 cycles. At 48 kHz native medians rose from 219 to 222 and 197 to 200 ns per stereo sample. The separate ported inserts and graph designs remain distinct from this set.
 
 [OTA filter](../ui/spl/effects/filter/ota-filter.spl) and [Diode WDF](../ui/spl/effects/filter/diode-wdf.spl) supply slots 5 and 9. [Saturation](../ui/spl/README.md#hear-saturation-inside-a-filter) works inside feedback loops. The diode solver is an editable SPL function. Both ports matched all 2,482,176 samples across 101 settings at 44.1, 48 and 96 kHz. At 48 kHz, OTA rose from 263 to 285 cycles while the native median fell from 180 to 116 ns per stereo sample. The diode solver now costs 270 cycles, down from 358.
 
@@ -277,7 +236,7 @@ The compiler moves final mix and gain calculations to block instructions, bringi
 
 [FFmpeg comparison and host adapter](ARCHITECTURE.md#movie-export) · tested at 25 and 30 fps.
 
-[Three.js comparison](ARCHITECTURE.md#spinning-solid-renderer-comparison) · keep the chip for Spinning Solid.
+Three.js against the video engine for Spinning Solid, before December 2026: 2.6 to 2.7 ms a frame against 0.6 to 0.7. The video engine draws it, and the app does not download three.js. The scripts that compared them are gone.
 
 ## Release review
 

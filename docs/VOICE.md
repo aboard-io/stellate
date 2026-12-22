@@ -119,7 +119,7 @@ repo for listening.
 ## 2. SUNG: the measured singer
 
 SUNG is the `hn` path made an engine (`src/stellate88/Sung.h`), the sixth ENGINE on the VOICE operator. It is chosen
-like the others, on the card, the expanded choir and LO-RES. It adds no field: TYPE, VOWEL (and the lyric), EFFORT,
+like the others. It adds no field: TYPE, VOWEL (and the lyric), EFFORT,
 BREATH, STYLE, velocity and the choir's own vibrato, legato and drift drive it.
 
 **How it sounds a note.** Up to 96 harmonics, each a rotating phasor re-made from the choir's glottal phase every

@@ -38,7 +38,7 @@ note.add notes=[
 ]
 ```
 
-On the Studio, SOUND shows a voice bay for a track that sings: the singer, one to four voices, SPOKEN or POP, the language, a lyric field and a button to hear it. On the machine, SOUND's VOICE card has everything below, and LO-RES has a VOICE page (`ui/os/hires/pages/v-voice.js`, `ui/os/lores/lo-voice.js`).
+On the Studio, SOUND shows a voice bay for a track that sings: the singer, one to four voices, SPOKEN or POP, the language, a lyric field and a button to hear it. The commands in `ui/os/app/voice.js` set everything below.
 
 Tests: `tests/s88voice.cpp`, `tests/s88voicetypes.cpp`, `tests/s88voicedesign.cpp`, `tests/s88voicefx.cpp`, `tests/voice.test.mjs`, `tests/voice-sung.test.mjs`, `tests/voice-style.test.mjs` and `tests/voice-measure.test.mjs`. `build/s88sing` (`tools/sing_render.cpp`) renders a phrase to a file.
 
@@ -218,7 +218,7 @@ Choosing a voice writes its values into the operator as `voice`, and they can th
 
 The engine's status has `speechNow` with 44 areas in square cm from the folds to the lips, the opening of the nose, and how much of the sound is voiced. They are the areas of the last singer to sing, whichever engine sings. `Choir::areaNow` works them out.
 
-THE THROAT draws them as a side view of a head. It is a view of the VOICE card on the machine's SOUND page, beside THE SQUARE (the vowels) and THE CUBE ([section 47](#47-the-singer-as-a-cube)): `voice.show` with `v` 0 for THE SQUARE, 1 for THE THROAT and 2 for THE CUBE. LO-RES has the same views on its VOICE page.
+The older interface drew them as a side view of a head. The Studio does not.
 
 ### 21.9 STYLE, the voice's headroom, the words' noise and air
 
@@ -287,7 +287,7 @@ A track with the older `lyric` field has its text put on its notes as it loads. 
 | `track.lang`, `track.wordsFrom` | the language, and whose words |
 | `voice.say` | speaks the words of the pattern once |
 
-`note.add` also takes `words`, for the notes it adds. The Studio's lyric field splits a line into syllables and writes them to the notes of every pattern of the track in the order that the song plays them, starting the line again when it runs out. On the machine the words are over the notes on NOTES and are typed in place: a space goes to the next word and a hyphen to the next syllable.
+`note.add` also takes `words`, for the notes it adds. The Studio's lyric field splits a line into syllables and writes them to the notes of every pattern of the track in the order that the song plays them, starting the line again when it runs out.
 
 The engine answers `words(t, p)`, `lyricSplit(text, lang)` and `pron(word, lang)`. The code is `src/stellate88/Words.cpp`, `src/stellate88/Phonemes.cpp` and `ui/os/app/words.js`. The test is `tests/s88words.cpp`.
 
@@ -367,7 +367,7 @@ The commands are `op.morphMode k value` (0 OFF, 1 ENV, 2 AUTO), `op.morphAxis k 
 
 ## 42. Bring your own instrument
 
-Drop files on the machine's screen, or use IMPORT on its SAMPLE page, and they become one instrument across the keys. It takes a SoundFont (`.sf2`), an SFZ with its samples, or two or more WAV, AIFF or FLAC files with notes in their names. A song among the files is opened first. The code is `ui/os/core/instrument.js`, called from `ui/os/shell/drop.js`.
+`ui/os/core/instrument.js` makes one instrument across the keys from files. It takes a SoundFont (`.sf2`), an SFZ with its samples, or two or more WAV, AIFF or FLAC files with notes in their names.
 
 **Files by name.** The root is the last note in the name, where C4 is 60: `C#4`, `Cs4`, `Db4` and `F#-1` all work. Without one it is a number by itself from 12 to 120. A dynamic is `v`, `vel`, `velocity`, `layer` or `l` with a number, or a word from `ppp` to `fff`. `rr2` is a turn in a round robin. Each root's keys run halfway to its neighbours, the lowest down to 0 and the highest up to 127. The dynamics found become layers from 1. The instrument's name is the words that the files share, else the folder's, cut to 14 letters. A loop in a WAV's `smpl` chunk is kept.
 
@@ -391,7 +391,7 @@ Each sample is a user sample with a zone, set by the engine call `sampleZone(i, 
 
 A key plays the samples whose keys take it. The velocity picks the layer, in equal parts of 128.
 
-Tests: `tests/s88cards.cpp`, and the page's own in `tests/ui/tests.js`.
+Tests: `tests/s88cards.cpp`, and `tests/commands/tests.js`.
 
 ## 46. RESAMPLE TO CUBE
 
@@ -421,9 +421,9 @@ The work is done in small slices while the machine plays. `audioCube` starts it 
 
 The sound made for it reads the cube with MORPH on Z from the first moment to the last, KEY on TABLE X and VELOCITY on TABLE Y, with the filter off. It goes on an unused track, or on the source's when there is none left. It is one step to undo.
 
-### 46.4 The screens
+### 46.4 The commands
 
-`table.cube` resamples the track's sound, and `audio.cube` the selection or the chosen clip on AUDIO. Both are on the machine: `table.cube` on the TABLE and SAMPLE pages, and `audio.cube` on AUDIO, in HI-RES and LO-RES alike. The button counts the 32 notes as they are done. Tests: `tests/s88audio.cpp` and `tests/ui/cube.js`.
+`table.cube` resamples the track's sound, and `audio.cube` the selection or the chosen clip. Test: `tests/s88audio.cpp`.
 
 ## 47. The singer as a cube
 
@@ -451,11 +451,11 @@ RESON sings the consonants and the breath. Where the mouth closes for an M or an
 
 ### 47.3 THE CUBE: the singer in it
 
-`voice.show v=2` on the machine draws the lattice with the singer's place in it as it sings: the register, the vowel and the effort. It is in `ui/os/app/voice.js`.
+The singer's place in the lattice as it sings is the register, the vowel and the effort. `ui/os/app/voice.js` works it out.
 
 ## 56. The studios
 
-A studio is a card of tools that work the way a room of equipment did before keyboard synthesizers. The cards are on the machine's STUDIOS page.
+A studio here is a set of tools that work the way a room of equipment did before keyboard synthesizers.
 
 | Studio | Tools | Keyboard | Pieces |
 |---|---|---|---|
@@ -487,13 +487,9 @@ score("ONE CHORD", 32, [[0, 57, 28, 96], [0, 64, 28, 90]])
 tool(0, "PLATE", [])
 ```
 
-The commands are `studio.put` (a tool on or off the track), `studio.keys` and `design.studioPiece`, which opens a piece as a script. `studio.open`, `studio.leave`, `studio.keep` and `studio.fresh` are for the studios that are screens of their own, with a song in them: open one, go back to your song, keep its song and edit it, and start it again.
+The commands are `studio.put` (a tool on or off the track), `studio.keys` and `design.studioPiece`, which opens a piece as a script. The studios that are pages of their own are in [the manual](../../ui/docs/studios.md).
 
-Tests: `tests/studios.test.mjs` and `tests/ui/studios.js`.
-
-### 56.1 THE STUDIOS on LO-RES
-
-`ui/os/lores/lo-studios.js` has the same cards for a phone: tap a tool to put it on the track, and its knobs are then the insert's on MIX. A studio with a song of its own opens as a room there.
+Tests: `tests/studios.test.mjs` and `tests/commands/studios.js`.
 
 ### 56.2 THE GRANULAR OSCILLATOR: SPECTRA's GRAINS
 
@@ -521,7 +517,7 @@ The bank has five sine waves, three square waves and noise. The squares are the 
 
 ### 56.5 The splice by hand
 
-On the machine's AUDIO page a clip can be cut and joined as tape is.
+Commands can cut and join a clip as tape is.
 
 | Command | What it does |
 |---|---|
@@ -555,7 +551,7 @@ A card is two files. `ui/cards/gm.json` is the list:
 
 `Bank::loadCard` in `src/stellate88/Samples.cpp` reads it. The engine calls are `card(name, on)`, `cards()` and `gmProgram(t, p)`. `tools/make_gm_card.py` makes both files from FluidR3 GM (MIT).
 
-Tests: `tests/s88gm.cpp`, `tests/ui/gm.js` and `tests/gm_card.test.mjs`, which makes the card again when `GM_SF2` names the SoundFont.
+Tests: `tests/s88gm.cpp`, `tests/commands/gm.js` and `tests/gm_card.test.mjs`, which makes the card again when `GM_SF2` names the SoundFont.
 
 ## 59. Key zones
 
@@ -587,7 +583,7 @@ A key that no zone takes goes where it would with no zones at all. The screen's 
 | `tr` | -48 to 48 | 0 | semitones |
 | `vlo`, `vhi` | 1 to 127 | 1, 127 | the velocities |
 | `pedal` | 0 or 1 | 1 | whether the sustain pedal reaches it |
-| `thru` | 0 to 4 | 0 | a MIDI port to send the keys out of as well: off, or A to D ([section 60.5](recording.md#605-the-midi-page)) |
+| `thru` | 0 to 4 | 0 | a MIDI port to send the keys out of as well: off, or A to D ([section 60.5](recording.md#605-where-it-is-set)) |
 
 Zones may overlap, and a key then plays every track that takes it. When a track is moved or removed its zones follow.
 
@@ -597,9 +593,9 @@ Zones may overlap, and a key then plays every track that takes it. When a track 
 
 The status has `keyIn`, the last key pressed, for LEARN: a count, the source and the key, packed as count x 4096 + source x 128 + key. The source is 0 for the screen and 1 to 16 for a MIDI channel.
 
-### 59.4 The page and the card
+### 59.4 The commands
 
-The machine has a ZONES page (`ui/os/hires/pages/v-zones.js`, opened by `go.zones`) and a card on LO-RES. The Studio has a KEY ZONES tab in its Perform window.
+The Studio has a KEY ZONES tab in its Perform window.
 
 | Command | What it does |
 |---|---|
@@ -608,7 +604,7 @@ The machine has a ZONES page (`ui/os/hires/pages/v-zones.js`, opened by `go.zone
 | `zone.track`, `zone.lo`, `zone.hi`, `zone.ch`, `zone.tr`, `zone.vlo`, `zone.vhi`, `zone.pedal`, `zone.thru` | one field, with `z` for the zone |
 | `zone.learn z end` | sets `lo` or `hi` from the next key played |
 
-A LOW set past HIGH moves HIGH with it, and the other way round. Tests: `tests/s88zones.cpp` and `tests/ui/zones.js`.
+A LOW set past HIGH moves HIGH with it, and the other way round. Tests: `tests/s88zones.cpp`.
 
 ## 76. THE ARCHIVE CARD
 
@@ -629,4 +625,4 @@ Voices and dance sounds from old recordings, as a card like THE GM CARD. `machin
 
 A sample has the fields of [section 41](#41-rom-cards-instruments-as-wave-cubes) and also `sub`, `src` (the source's `id`), `file`, `at` and `secs` (where it was cut, in seconds) and `what` (what is said or played). The spoken ones are at 22050 Hz and the dance ones at 32000. All have a root of 60. `ui/cards/archive.bin` is mu-law, a byte a frame, as in [section 58](#58-the-gm-card).
 
-`tools/make_archive_card.py SRC [OUT] [--fetch]` makes the card, and `--fetch` downloads the sources first. The screen's part is `ui/os/app/archive.js`. Tests: `tests/archive_card.test.mjs`, which makes the card again when `ARCHIVE_SRC` names the folder of sources, and `tests/ui/archive.js`.
+`tools/make_archive_card.py SRC [OUT] [--fetch]` makes the card, and `--fetch` downloads the sources first. The commands are in `ui/os/app/archive.js`. Tests: `tests/archive_card.test.mjs`, which makes the card again when `ARCHIVE_SRC` names the folder of sources.

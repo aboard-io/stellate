@@ -35,7 +35,7 @@ Go to `#/source/effects/echo`. This is the whole echo, and the machine runs thes
 
 ## 6. A phone (one minute)
 
-Open `/machine.html?studio=acid` on a phone, or in a window 390 pixels wide. Tap steps, then slide the filter while it plays. [On a phone](IPHONE.md) has the rest.
+Open `/?studio=acid` on a phone, or in a window 390 pixels wide. Tap steps, then slide the filter while it plays. [On a phone](IPHONE.md) has the rest.
 
 ## If something goes wrong
 

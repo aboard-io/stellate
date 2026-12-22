@@ -1,4 +1,4 @@
-# SPL, the machine's own language
+# SPL, STELLATE 88's own language
 
 SPL is the Stellate Programming Language. Songs, genres, presets, effects, lessons and most of the Studio's screens are written in it. This page says what the language is, what its limits are, and what runs it.
 
@@ -151,11 +151,11 @@ The console runs one line at a time. Names and functions stay from line to line.
 | `alias` | makes a short form of a line. They are kept in the browser under `s88.console.alias` |
 | `lesson`, `course` | starts something to learn |
 
-Tab completes a word. Tests: `tests/ui/console.js` and `tests/ui/spl.js`.
+Tab completes a word. Tests: `tests/commands/console.js` and `tests/commands/spl.js`.
 
 ### The script editor
 
-On the full machine, DESIGN has a SCRIPT tool. It colours the words, marks the line with a mistake, and has RUN, FIND and a list of every command. Any other design on the page also has an SPL view, which shows the script that makes it. You can edit that text and press APPLY to change the design.
+The Studio opens the source of almost anything in its script editor. It colors the words and marks the line with a mistake. Change the text and apply it to hear the result. [SPL tools](../../ui/docs/spl-tools.md) in the manual has the rest.
 
 ### 54.1 Opening a script by name
 
@@ -222,13 +222,9 @@ A task may offer several tunes to write against. NEW CANTUS moves to the next. T
 
 Each phase makes two scenes, EXAMPLE and YOURS. HEAR plays one of them through once on the transport, so the mixer and the cursor work as usual.
 
-### 54.11 On LO-RES
-
-SHOW fits the whole pattern on the small screen, from the lowest note of the two voices to the highest.
-
 ### 54.20 The other checkers
 
-A check names its checker before a colon: `check("harmony:cadences")`, `check("bass:walking")`. Without a colon it is counterpoint. The library `writing` has the words these courses write music with: `chorale`, `changes`, `bassline` and `groove`. Tests: `tests/ui/course.js` and `tests/ui/courses.js`.
+A check names its checker before a colon: `check("harmony:cadences")`, `check("bass:walking")`. Without a colon it is counterpoint. The library `writing` has the words these courses write music with: `chorale`, `changes`, `bassline` and `groove`. Tests: `tests/commands/course.js`.
 
 ### 54.21 Harmony
 

@@ -126,7 +126,7 @@ A voice runs alone when its track is paraphonic, or when its patch uses the patc
 
 ### Where to edit a sound
 
-In the Studio, the SOUND bay of a track is drawn by `ui/spl/libraries/ui-track-sound.spl` and `ui-sound-src.spl`. On the machine, the SOUND page is `ui/os/hires/pages/v-sound.js` and `ui/os/lores/lo-sound.js`, with its commands in `ui/os/app/sound.js`: `op.kind`, `op.value`, `patch.value`, `env.value`. The [voices page](../../ui/docs/voices.md) in the Studio's docs teaches it.
+In the Studio, the SOUND bay of a track is drawn by `ui/spl/libraries/ui-track-sound.spl` and `ui-sound-src.spl`. The commands are in `ui/os/app/sound.js`: `op.kind`, `op.value`, `patch.value`, `env.value`. The [voices page](../../ui/docs/voices.md) in the Studio's docs teaches it.
 
 ```spl
 song.init
@@ -155,7 +155,7 @@ The chain is `op.mangles`. A song from version 3, which had a MANGLE operator, i
 
 `M.opLayers` and `refreshLayers` in `Model.cpp` find the layers. `layerBar` in `Mangles.cpp` makes their notes, and `Engine::liveInTo` does so for live playing.
 
-The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left` and `mangle.remove`, each with `op`. `op.tab` shows an operator's SOUND or MANGLE tab on the machine. GLASS ARP PAD, ECHO PLUCK, STRUM CHOIR and RATCHET BASS are factory patches made this way.
+The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left` and `mangle.remove`, each with `op`. GLASS ARP PAD, ECHO PLUCK, STRUM CHOIR and RATCHET BASS are factory patches made this way.
 
 ```spl
 song.init
@@ -165,7 +165,7 @@ mangle.add type="ARP" op=0
 phrase.put t=1 bar=1 bars=1 text="[a3,c4,e4]@16"
 ```
 
-Tests: `tests/s88opmangle.cpp`, `tests/ui/opmangle.js`, `tests/mangle.test.mjs`.
+Tests: `tests/s88opmangle.cpp`, `tests/commands/opmangle.js`, `tests/mangle.test.mjs`.
 
 ## 31. Oscillators, modulation and samples
 
@@ -349,7 +349,7 @@ A model is a `Model` in `src/stellate88/Kinds.h`: a name, `start` for a new note
 
 The steps to add a kind are at the top of `Kinds.cpp`. The [models page](../../ui/docs/models.md) in the Studio's docs plays them.
 
-Tests: `tests/s88kinds.cpp`, `tests/ui/kinds.js`.
+Tests: `tests/s88kinds.cpp`, `tests/commands/kinds.js`.
 
 ### 57.1 CHORUS
 
@@ -373,11 +373,11 @@ JET allows for the delay of its own filters when it sets the length of its pipe,
 
 ### 57.6 What a note costs, in three places
 
-The engine (`patchCost` in `Model.cpp`), the screens (`M.patchCost`) and the band (`B.patchCost` in `ui/stellate.js`) each work out a note's slots, and must agree. The band keeps its own list of which models take unison, `B.KIND_UNI`. `tests/s88kinds.cpp` and `tests/ui/kinds.js` hold them equal.
+The engine (`patchCost` in `Model.cpp`), the interface (`M.patchCost`) and the band (`B.patchCost` in `ui/stellate.js`) each work out a note's slots, and must agree. The band keeps its own list of which models take unison, `B.KIND_UNI`. `tests/s88kinds.cpp` and `tests/commands/kinds.js` hold them equal.
 
 ### 57.7 Editing release velocity
 
-On the machine's NOTES page, RELEASE VEL has a lane beside VELOCITY, and a selected note has REL VEL (`sel.field` with `k="rv"`). A MIDI recording keeps it. Test: `tests/ui/kernel.js`.
+`sel.field` with `k="rv"` sets the release velocity of the selected notes. A MIDI recording keeps it. Test: `tests/commands/kernel.js`.
 
 ### 57.8 RESYNTH kept and edited
 
@@ -392,9 +392,9 @@ RESYNTH listens to a sample as it plays and rebuilds it from sixteen partials an
 
 `op.rsPartial` changes one partial, or the noise at `h=16`.
 
-### 57.9 The radar
+### 57.9 Keeping a sound
 
-On the machine, a kind's controls are also drawn as one shape with a corner for each, over a dotted outline of the sound it was loaded from. `op.keep` saves the operator as a sound of your own. The design rules are in the [interface guide](../HIG.md). Test: `tests/ui/radar.js`.
+`op.keep` saves the operator as a sound of your own.
 
 ### 57.10 BUILT: instruments made of parts
 
@@ -440,7 +440,7 @@ A SAMPLE operator can read its sample as old machines did. The code is `Vintage.
 
 An insert after the console chips' echo: a delay with an eight-tap filter in its feedback (`FirEcho.h`). The delay is 16 to 240 ms in steps of 16. It has feedback, level, and INVERT for the right side. The tone is CLEAR, DARK, WARM, THIN, HOLLOW, or OWN with eight taps from −128 to 127, set by `insert.fir`.
 
-Tests: `tests/s88vintage.cpp`, `tests/ui/vintage.js`.
+Tests: `tests/s88vintage.cpp`.
 
 ### 62.5 Import era and song loops
 
@@ -486,7 +486,7 @@ chip.set mac=0 v=[0, 4, 7] loop=0
 phrase.put t=1 bar=1 bars=1 text="a3@16"
 ```
 
-`chip.start` begins from a ready program. The machine's CHIP page is `ui/os/hires/pages/v-chip.js` and `ui/os/lores/lo-chip.js`. Tests: `tests/s88chip.cpp`, `tests/chip.test.mjs`, `tests/ui/chip.js`.
+`chip.start` begins from a ready program. The commands are in `ui/os/app/chip.js`. Tests: `tests/s88chip.cpp`, `tests/chip.test.mjs`.
 
 ### 63.1 The console bus
 
@@ -524,7 +524,7 @@ env.point where="op" k=0 i=1 key="t" value=200
 phrase.put t=1 bar=1 bars=1 text="a3@16"
 ```
 
-Tests: `tests/s88voicefx.cpp`, `tests/ui/vintage.js`.
+Tests: `tests/s88voicefx.cpp`.
 
 ## 65. Paraphonic: many oscillators, one filter
 
@@ -569,7 +569,7 @@ System exclusive files come in and go out, for single voices and banks of 32. Th
 
 ### 70.3 The editor
 
-The editor is on the machine, in `ui/os/app/fm.js`. It shows the algorithm, each operator's level, pitch and envelope, and the key scaling. BANK holds 32 voices to hear, reorder, name and store, with the `fm.slot` commands. The bank belongs to the page, not to the song.
+The commands are in `ui/os/app/fm.js`: the algorithm, each operator's level, pitch and envelope, and the key scaling. A bank holds 32 voices to hear, reorder, name and store, with the `fm.slot` commands. The bank is not part of the song.
 
 ### 70.4 Presets
 
@@ -583,4 +583,4 @@ FM6's envelopes, scaling, velocity and LFO follow integer tables. Some parts are
 
 ### 70.6 Tests
 
-`tests/s88fm.cpp`, `tests/fm.test.mjs`, `tests/midi.test.mjs` and `tests/ui/fm.js`.
+`tests/s88fm.cpp`, `tests/fm.test.mjs` and `tests/midi.test.mjs`.

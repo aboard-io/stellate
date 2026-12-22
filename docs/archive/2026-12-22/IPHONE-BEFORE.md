@@ -418,8 +418,8 @@ The steps marked **(done)** are already done on your Mac.
 10. **Run.** Press the **Play** button (triangle) at the top left, or Cmd+R. Xcode builds (several minutes the
     first time), copies the app to the phone, and opens it. You see the start-up screen, then LO-RES:
 
-    ![The app starting, in the iPhone simulator](ios/simulator-boot.png)
-    ![The app in LO-RES, in the iPhone simulator](ios/simulator-lores.png)
+    (Picture: The app starting, in the iPhone simulator)
+    (Picture: The app in LO-RES, in the iPhone simulator)
 
     **Debug is slow to start.** Xcode's Run builds the Debug version, which takes half a minute or more to get
     past the start-up screen. For a normal speed: Product > Scheme > **Edit Scheme…** > **Run** > **Build

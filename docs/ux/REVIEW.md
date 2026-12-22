@@ -242,8 +242,8 @@ Home: LIBRARY, Studios.
 
 | Page | Address | For | 390 | 768 | 1280 | 1920 | Left at 390 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| phone-loop | `machine.html?studio=loop` | The loop studio, for a phone. | 1 → 1 | 1 → 1 | 1 → 1 | 1 → 1 | faint 1 |
-| phone-loss | `machine.html?studio=loss` | The tape loss studio, for a phone. | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | nothing |
+| phone-loop | `#/open/room/pulse` | The loop studio, for a phone. | 1 → 1 | 1 → 1 | 1 → 1 | 1 → 1 | faint 1 |
+| phone-loss | `#/open/room/loss` | The tape loss studio, for a phone. | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | nothing |
 | studio-acid | `#/open/room/acid` | Edit two bass lines, tap in drums and record filter moves as you play | 1 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | nothing |
 | studio-acid-line | `#/open/room/acid-line` | Build the beat, write a bass line that squelches, then answer it | 1 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | nothing |
 | studio-bandstand-live | `#/open/room/bandstand-live` | A bandstand for several players, with places on the stage, cues and a mixer | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | nothing |

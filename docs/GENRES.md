@@ -147,7 +147,7 @@ These are studies with cues. The Library's [scores](../ui/spl/scores) are 108 wh
 
 ## A score you can roll
 
-In the full machine, open COMPOSE, choose Waltz and turn on 1793 Dice Game. Roll, keep the part you like and roll the other. In SPL it is `dice_score("waltz-1793")`.
+In a script, `dice_score("waltz-1793")` rolls a waltz. Each half can be rolled again on its own.
 
 The [176 bars](../ui/scores/waltz-1793.json) are from the [Simrock print of the dice waltz, Bonn, 1793](https://s9.imslp.org/files/imglnks/usimg/b/bc/IMSLP20432-PMLP47543-mozart_-_dice_waltz.pdf), which names Mozart, though that is not certain. Two dice choose each bar. The [Humdrum encoding](https://github.com/craigsapp/Musikalisches-Wuerfelspiel) by Craig Stuart Sapp, Daniel Shanahan and Mauricio Rodriguez helped with the copying. Trills are left out.
 

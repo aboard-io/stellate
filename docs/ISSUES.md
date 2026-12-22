@@ -31,6 +31,5 @@ Older lists, some of it mended since: [gaps](archive/2026-12-12/GAPS.md), [walkt
 
 Tried by hand on a Mac before December 2026, and not repeated since. A study started without saving can be undone only until the page closes.
 
-- **In Chromium.** RIVER at 137 BPM, a study started with **Save & Start**, then the page crashed. RIVER opened from Files at 137.
-- **In the native app.** The same with `lesson three save` and the program stopped. RIVER opened at 137, and a second copy became RIVER 2. [A test](../tests/native/study.s88) checks that two saves at once leave the first file readable.
+- **In Chromium.** RIVER at 137 BPM, a study started with **Save & Start**, then the page crashed. RIVER opened again at 137.
 - **In the plugin**, AU and VST3, in a test host. The tempo, a note and its timing came back from the host's project in a new process. Hosts on sale were not tried.

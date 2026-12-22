@@ -1,6 +1,6 @@
 # Faces
 
-A face says which controls a panel of the full machine shows, and which it folds away. It is a list of commands, and the machine draws each as the control it is. There is one so far, [voice.spl](voice.spl), for the VOICE panel on SOUND.
+A face lists the commands of a panel: the ones that are always there, and the ones folded away. There is one so far, [voice.spl](voice.spl), for a voice's settings. `ui/os/app/faces.js` reads it. No page of the Studio draws a face now.
 
 ```spl part
 # @face voice
@@ -16,11 +16,9 @@ let face = {
 | Part | What it is |
 | --- | --- |
 | `rows` | Always on the panel. Each row holds up to six commands, side by side. |
-| `more` | Folded away until you press MORE. |
+| `more` | Folded away. |
 | `cube` | Three settings as one place: across, up, in depth. The voice uses cutoff, resonance and envelope amount. |
 | `point` | Two settings as one dot: the first across, the second up. |
-
-To bring a setting out of MORE, open the file in SCRIPT, move its line from `more` to `rows` and press RUN. The machine keeps your face and shows it at once.
 
 | Word | Gives |
 | --- | --- |

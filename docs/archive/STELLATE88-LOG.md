@@ -1461,7 +1461,7 @@ QuickJS-ng, draws every page through the VDP-88 at 60 Hz, plays RIVER through th
 mouse, the keys, a trackpad's scroll and CoreMIDI. CMake target `STELLATE88_Native` (option `S88_NATIVE`, on by default
 on a Mac with SDL3); README "STELLATE 88.app" has the build.
 
-![The native app: RIVER on the NOTES page, the VDP-88's framebuffer](../native/river.png)
+(Picture: The native app: RIVER on the NOTES page, the VDP-88's framebuffer)
 
 | device | file | as built |
 |---|---|---|
@@ -1514,7 +1514,7 @@ pixel, `G.line`/`poly`/`dots`/`fillPoly`/`disc`/`ring` hand the shape to it (bro
 In QuickJS the JavaScript rasteriser took a second a frame on TABLE. `ui/os/hires/pages/v-files.js`: INIT TRACK and INIT ALL PATTERNS no longer read `song.clips`, which a version 3 song does not
 have (the command-graph walk hit it now and then, depending on timing). `node tests/ui/run.js` passes, 55 of 55.
 
-![TABLE: the cube through the VDP-88's pixel rule](../native/table.png)
+(Picture: TABLE: the cube through the VDP-88's pixel rule)
 
 **Speed**: DMAOS draws a frame in 4 to 17 ms in QuickJS on an M1-class core (ARRANGE and PERFORM about 12, COMPOSE 17),
 so the screen runs at 60 Hz; the engine runs on its own thread.
@@ -1554,7 +1554,7 @@ The lints run per mode (pixel rule, overflow, overlap, every region a command, m
 
 #### 13.6.1 LO-RES as built (first pass, 2026-12-06, branch s88-lores)
 
-![PLAY on an iPhone in landscape (a mock frame round the x5 picture)](../lores/iphone-landscape.png)
+(Picture: PLAY on an iPhone in landscape (a mock frame round the x5 picture))
 
 **The mode.** `view.lores` (everywhere; `{on: 1|0}` or a toggle) switches DMAOS between HI-RES 1024x640 and LO-RES
 320x200: `G.setMode` sets `G.W`/`G.H`, and `G.resize` draws LO-RES at a whole number of device pixels a logical pixel
@@ -1574,24 +1574,24 @@ it in LO-RES too, and switching modes keeps you where you are. Every widget is t
 command; LO-RES adds 16 commands (scope `lores`, in force only in LO-RES; keys there go to LO-RES's and the everywhere
 ones only, never a HI-RES page's, whose commands can lean on their page having drawn).
 
-- **PLAY** ![PLAY](../lores/play.png): the track large (its colour, kind, name, pattern, step, scene, a meter); the one
+- **PLAY** (Picture: PLAY): the track large (its colour, kind, name, pattern, step, scene, a meter); the one
   before and the next by the arrows, the arrow keys or a swipe on its name; a tap on the name lists the tracks; MUTE,
   SOLO. Its patterns as chips as wide as their names (a tap queues one); RECORD GESTURES; then three bars of a SET (TONE,
   DRIVE, MIX, SENDS, EQ; a tap on the SET goes round) 26 px tall and full width, the PERFORM cell itself
   (`V.perfCell`, `perform.gesture`: smoothed, recorded into lanes).
-- **NOTES**: a drum track as a 1980 drum machine has it ![drums](../lores/notes-drums.png): eight pads (a tap plays one and
+- **NOTES**: a drum track as a 1980 drum machine has it (Picture: drums): eight pads (a tap plays one and
   chooses it), the chosen pad's sixteen steps as two rows of eight big keys coloured by the beat (a tap puts a hit there
   or takes it away), pages of sixteen for longer patterns, and the whole pattern small underneath, the page framed. A
-  pitched track as a piano roll a finger can use ![roll](../lores/notes-roll.png): only the scale's rows (and any row
+  pitched track as a piano roll a finger can use (Picture: roll): only the scale's rows (and any row
   holding a note), three zooms by - and + (no pinch), the arrows scroll, a tap draws a note LEN long (1, 2, 4, 8) or
   takes one away, a drag from an empty cell draws a longer one, a drag of a note moves it.
-- **MIX** ![MIX](../lores/mix.png): one strip at a time, with PLAY's header: LEVEL, PAN, the EQ (its switch down the side,
+- **MIX** (Picture: MIX): one strip at a time, with PLAY's header: LEVEL, PAN, the EQ (its switch down the side,
   LOW MID HIGH) and the three sends named by their effects, all PERFORM bars; past the last track, the master: its
   level, the three returns, LUFS and true peak.
-- **SCENES** ![SCENES](../lores/scenes.png): six big tiles a screen (name, what each track plays, which one you are on);
+- **SCENES** (Picture: SCENES): six big tiles a screen (name, what each track plays, which one you are on);
   a tap launches one; ADD SCENE, LOOP, pages. HI-RES dropped the scene grid; on a phone it is the screen a set is
   played from.
-- **MORE** ![SOUND's card](../lores/more-sound.png): a list of cards. Two are LO-RES's own: KEYS (sixteen pads in the
+- **MORE** (Picture: SOUND's card): a list of cards. Two are LO-RES's own: KEYS (sixteen pads in the
   key and scale, two octaves, lower on a pad for louder; on a drum track the eight pads) and SONG (name, BPM, swing,
   key, scale). SOUND (the sound's name and operators; PRESETS, INIT), FILES (OPEN: the demo, INIT, saved songs and
   templates; SAVE, SAVE AS, EXPORT, IMPORT, RENAME) and CHORDS, TABLE, MOD, SAMPLE, VOICE, COMPOSE (a summary each and
@@ -1800,9 +1800,9 @@ on a mode change; HI-RES's own copy of the tips is long for a phone's card (the 
 Paul: *"Can you make a boot loading screen that shows extensions and systems coming online and assets being loaded
 with memory tests. It should have icons and show the Stellate 88 Computer Music System logo."*
 
-![Loading, in a browser](../boot/hires-loading.png) ![At the end, the native machine](../boot/hires-end.png)
-![LO-RES, x3](../boot/lores-x3.png) ![A part that failed (the browser, no engine file)](../boot/failure.png)
-![A recording, 1.4 s](../boot/boot.gif)
+(Picture: Loading, in a browser) (Picture: At the end, the native machine)
+(Picture: LO-RES, x3) (Picture: A part that failed (the browser, no engine file))
+(Picture: A recording, 1.4 s)
 
 **The rule: it shows the log and nothing else.** Whatever loads or checks something while the machine starts writes
 a line to the start-up log (`ui/model.js`, `window.S88Boot`: `begin`, `done`, `fail`, `note`) when it happens, with
@@ -2220,7 +2220,7 @@ plays and loops it increments through the subsequences. This allows for ton of v
 Subsequences cannot overlap but there can be many per pattern. It could be for acid tracks drum tracks or to create
 interesting polyphony."*
 
-![NOTES on ACID JAM's drums: a SUB over the hats, its chain under the grid](../subseq/notes-drums.png)
+(Picture: NOTES on ACID JAM's drums: a SUB over the hats, its chain under the grid)
 
 **What a SUB is.** A rectangle of a pattern: a run of steps by a run of rows (pads on a drum track, a range of notes on
 a piano roll). The notes inside it change each time the pattern loops; the notes outside it play as written. So a
@@ -2270,7 +2270,7 @@ Commands: `roll.sub`, `sub.add {s, len, lo, hi}`, `sub.pick {k}`, `sub.show {k, 
 `E.subFits`, `E.variantAt` (the engine's, for the lit cell), `E.variantNotes`. A pattern's length cut short cuts its
 SUBs (one that starts past the end goes); INIT PATTERN removes them; a groove loads with its own (or none).
 
-![NOTES on ACID JAM's ACID: the ANSWER's second bar a SUB of four variants](../subseq/notes-303.png)
+(Picture: NOTES on ACID JAM's ACID: the ANSWER's second bar a SUB of four variants)
 
 **Elsewhere.** ARRANGE (and PERFORM, its other view) marks a cell whose pattern has SUBs with the three cards at its
 right. The engine's status carries `playPass` per track (bridge: `M.trackState[t].pass`), which lights the variant
@@ -2278,7 +2278,7 @@ playing. LO-RES NOTES draws the SUBs as amber frames (on a drum pad's steps, an 
 overview and the roll, the boxes) and, when the pattern has any, a SUB button with the letter of the variant playing
 (else shown); a tap opens the SUBS sheet: each variant (a tap shows it; the one playing says ON) and MORE and FEWER
 repeats for the shown one. Drawing a SUB is HI-RES only for now.
-![LO-RES NOTES with a SUB](../subseq/lores-notes.png) ![the SUBS sheet](../subseq/lores-subs.png) ![ARRANGE: FULL and ANSWER marked](../subseq/arrange.png)
+(Picture: LO-RES NOTES with a SUB) (Picture: the SUBS sheet) (Picture: ARRANGE: FULL and ANSWER marked)
 
 **SMART MIX** renders each section as it plays (renderPattern, playback's code), so a variant counts as many loops as
 it plays: its share. For a pattern with SUBs a section is rendered whole up to 128 bars (others: 32, as before); a
@@ -2307,7 +2307,7 @@ sheet, a variant shown, MORE, the variant playing marked, the roll's frames, the
 
 **Moving and resizing a SUB** (branch s88-subedit). Paul: *"how do i change the size of a sub"*.
 
-![a SUB under the SUB tool: its handles](../subseq/notes-handles.png) ![its end dragged two steps back: the box it will be, dashed, and what it drops](../subseq/notes-resize.png)
+(Picture: a SUB under the SUB tool: its handles) (Picture: its end dragged two steps back: the box it will be, dashed, and what it drops)
 
 - **The gestures.** With the SUB tool (B), the pointer over a SUB shows eight handles (its corners and the middles of
   its edges). Drag an edge or a corner to resize it, snapping to steps and rows; drag inside it to move it; a click
@@ -2336,7 +2336,7 @@ sheet, a variant shown, MORE, the variant playing marked, the roll's frames, the
   a button that would overlap or leave the pattern is off. On the notes, with the SUB tool, a drag that starts inside a
   SUB moves it.
 
-![LO-RES: the SUBS sheet's box buttons](../subseq/lores-box.png)
+(Picture: LO-RES: the SUBS sheet's box buttons)
 
 **Not done yet**: SUBs in the band composer;
 a lane per variant (lanes are the pattern's, by design for now); MIDI recording while another variant is sounding
@@ -2948,13 +2948,13 @@ Maybe you could put the words right above the notes and get rid of the whole 'la
   `menu.pron`; `note.add {notes, words?}` writes a sung line at once (each note's own `w` kept too). The engine answers `words(t, p)`, `lyricSplit(text, lang)` and `pron(word, lang)`
   (ui/bridge.js). The old `track.lyric` and the WORDS lane are gone.
 
-![NOTES: HYMN's soprano, her words above her notes](../words/words-notes.png)
-![a word typed in place](../words/words-typing.png)
-![a word picked: its sounds, where from, EARLY, SAY IT AS](../words/words-picked.png)
-![a melisma: the vowel carried on, a line](../words/words-melisma.png)
-![LYRIC: the whole line as text](../words/words-lyric.png)
-![the alto singing the soprano's words (SAME WORDS AS)](../words/words-notes-alto.png)
-![LO-RES NOTES, WORDS](../words/words-lores-notes.png) ![LO-RES: a word on the keyboard](../words/words-lores-typing.png)
+(Picture: NOTES: HYMN's soprano, her words above her notes)
+(Picture: a word typed in place)
+(Picture: a word picked: its sounds, where from, EARLY, SAY IT AS)
+(Picture: a melisma: the vowel carried on, a line)
+(Picture: LYRIC: the whole line as text)
+(Picture: the alto singing the soprano's words (SAME WORDS AS))
+(Picture: LO-RES NOTES, WORDS) (Picture: LO-RES: a word on the keyboard)
 
 **The demos** (tools/words_demo.js, run by tools/make_songs.js): every lyric is on its notes; CHANT BEAT's singers are
 Latin; **HYMN** is new: CHOIR's chorale at an eighth a step, one 8-bar pattern, the soprano's line a SUB of three
@@ -3132,9 +3132,9 @@ songs are untouched.
 - **Track sounds** in LO-RES: SOUND's TRACK SOUNDS sheet (add, edit, remove); a cell's sheet in ARRANGE has SOUND FOR THIS
   SECTION.
 
-![HI-RES: the gauge left of the master volume](../budget/hires.png) ![ARRANGE: sound changes](../budget/arrange.png)
-![SOUND: slots a note](../budget/sound.png) ![the socket picker: each kind's slots](../budget/socket.png)
-![COMPOSE: the list and a journey](../budget/band.png) ![LO-RES: the gauge in the LCD](../budget/lores_x4.png)
+(Picture: HI-RES: the gauge left of the master volume) (Picture: ARRANGE: sound changes)
+(Picture: SOUND: slots a note) (Picture: the socket picker: each kind's slots)
+(Picture: COMPOSE: the list and a journey) (Picture: LO-RES: the gauge in the LCD)
 
 ### 22.6 The demo songs on eight tracks
 
@@ -3269,7 +3269,7 @@ Paul: *"We need to be able to mute specific drum tracks where it is appropriate 
 kit (kick, snare, hats ...), dropped one at a time, as a drum machine's mutes drop one instrument. On DRUMS
 tracks only: a pitched track has nothing to drop but notes, and its track MUTE is there.
 
-![NOTES: the drum grid, the KICK muted and dimmed, MUTE and SOLO on each pad's row](../padmute/notes.png)
+(Picture: NOTES: the drum grid, the KICK muted and dimmed, MUTE and SOLO on each pad's row)
 
 **Live.** Each pad mutes and solos, at once and heard at once, the way the track's MUTE is (an edit to the song, one
 undo step, sent to the engine as the song). SOLO means only the soloed pads play; a pad can be muted inside a solo too.
@@ -3286,8 +3286,8 @@ track.padMute, track.padSolo   // bit n: pad n (0..255); optional, 0 when missin
 - A muted pad played live (the screen's pads, MIDI) is silent too. A pad muted while it rings is cut (a fast release,
   as a choke cuts it).
 
-![PERFORM: the drum row opened, every pad to mute or solo; the pads beside its name](../padmute/perform-row.png)
-![LO-RES: PLAY's PADS, the snare muted](../padmute/lores-play.png)
+(Picture: PERFORM: the drum row opened, every pad to mute or solo; the pads beside its name)
+(Picture: LO-RES: PLAY's PADS, the snare muted)
 
 **In the arrangement**, where it is appropriate: a section or scene drops pads without a new pattern (no kick in the
 breakdown, hats only in the intro).
@@ -3303,7 +3303,7 @@ scene.padMute = [mask, ...]   // per track (bit n: pad n dropped there); optiona
   when it builds each bar (from the bar's scene), so a SONG render is deterministic. Looping, the scene launched is the
   one whose mask applies (none before one is).
 
-![ARRANGE: a drum track's cell menu, its patterns and then its pads; the BREAK drops the kick](../padmute/arrange.png)
+(Picture: ARRANGE: a drum track's cell menu, its patterns and then its pads; the BREAK drops the kick)
 
 **Automatable.** Eight destinations, `PAD 1 MUTE` .. `PAD 8 MUTE` (group PADS, track scope, 0..1, a lane's 64 and up
 mutes): the names are numbered because destinations are one namespace for every track (Dests.cpp) and pads' names
@@ -3437,7 +3437,7 @@ typed on the number pad, the mode and the WAVE flags a tap), ROW, LOOP, END, del
 gets one or starts from a program. SETUP: the chip tricks first, then the rate, vibrato, portamento, restart, chord,
 digi and the operators WAVE and PULSE drive.
 
-![DRIVER](../driver/driver.png) ![LO-RES DRIVER](../driver/lores-driver.png)
+(Picture: DRIVER) (Picture: LO-RES DRIVER)
 
 **Factory sounds** (category S84; kit CHIP): S84 CHORD MAJOR, S84 CHORD MINOR, S84 CHORD 7TH (chord arps over a PWM
 pulse), S84 VIBRATO LEAD (a saw tick then pulse, PWM, vibrato after 18 ticks, slides at 80 cents a tick, hard restart),
@@ -4108,8 +4108,8 @@ other sounds', a kit's pads):
 - `OP_MANGLE` keeps its place in the engine's kinds (the SMART tables count by kind) but is never made: a `MANGLE` met
   anyway reads as OFF.
 
-![SOUND: GLASS ARP PAD, A's MANGLE tab (its ARP), the algorithm with A lifted out](../opmangle/sound-glass-arp-pad.png)
-![STRUM CHOIR: B's MANGLE tab, STRUM and ROLL on the soprano](../opmangle/sound-strum-choir.png) ![LO-RES: OPERATOR B, its MANGLE tab](../opmangle/lores-op.png)
+(Picture: SOUND: GLASS ARP PAD, A's MANGLE tab (its ARP), the algorithm with A lifted out)
+(Picture: STRUM CHOIR: B's MANGLE tab, STRUM and ROLL on the soprano) (Picture: LO-RES: OPERATOR B, its MANGLE tab)
 (`tools/opmangle_shots.s88` makes them.)
 
 **On the screen.**
@@ -4361,9 +4361,9 @@ black line between and sometimes don't."* *"Everything is weirdly centered and b
   preset (as KEEP keeps a sound); `preset.load` with `op` loads a set onto an operator's MANGLE tab. LO-RES: SETS.
 - **NOTES tools**: SUB has its word; the chord pick lost its DRAW caption so the row fits a MONO track.
 
-![MIX: each strip in the engine's order, the master strip at the right end](../pages2/mix.png) ![PERFORM: four tracks, the controls at each row's foot](../pages2/perform-4.png)
-![FILES: the disk box, EMPTY SONG first](../pages2/files-disk.png) ![an exported floppy: BOSSA BAND, WORLD's green, 132 BPM's amber](../pages2/floppy-bossa.png)
-![FILES: INIT](../pages2/files-init.png) ![NOTES: the mangle sets](../pages2/notes-mangles.png)
+(Picture: MIX: each strip in the engine's order, the master strip at the right end) (Picture: PERFORM: four tracks, the controls at each row's foot)
+(Picture: FILES: the disk box, EMPTY SONG first) (Picture: an exported floppy: BOSSA BAND, WORLD's green, 132 BPM's amber)
+(Picture: FILES: INIT) (Picture: NOTES: the mangle sets)
 
 ## 33. The toolkit's widgets: spinners that type, ghosts from the command graph, one bar (2026-12-06, branch s88-widgets)
 
@@ -4478,8 +4478,8 @@ start playing it."*
   the walks (NEW SONG, ANOTHER, MIX IN and `band.play` may start the transport: they are meant to),
   tools/test_band.js and tools/test_morelike.js without journeys.
 
-![COMPOSE: a new DUB song](../compose/compose_new.png) ![COMPOSE: TECHNO mixed in at 75%, still playing](../compose/compose_mix.png)
-![LO-RES: GENRES](../compose/lores_genres.png) ![LO-RES: NEW SONG](../compose/lores_new.png) ![LO-RES: MIX IN](../compose/lores_mix.png)
+(Picture: COMPOSE: a new DUB song) (Picture: COMPOSE: TECHNO mixed in at 75%, still playing)
+(Picture: LO-RES: GENRES) (Picture: LO-RES: NEW SONG) (Picture: LO-RES: MIX IN)
 
 ## 35. The MXA-88 desk: the key, pad strips, groups, pre and post (2026-12-06, branch s88-mixdesk)
 
@@ -4767,7 +4767,7 @@ cube's axes are named by what changes along them and the cube is laid flat as a 
 - **LO-RES**: TABLES has the same picture for the table shown (48 high, its cells finger-wide), the targets as a row
   of buttons, the toolbar above the rows, AUDITION beside the four tabs, STARTS (a sheet) at the end.
 
-![DRIVER](../drivecube/driver.png) ![SOUND: DRIVEN](../drivecube/sound.png) ![LO-RES DRIVER](../drivecube/lores-driver.png)
+(Picture: DRIVER) (Picture: SOUND: DRIVEN) (Picture: LO-RES DRIVER)
 
 ### The cube
 
@@ -4792,7 +4792,7 @@ cube's axes are named by what changes along them and the cube is laid flat as a 
 - **LO-RES**: GRID is TABLE's second view: the grid (a tap moves the operator, or aims), Z as a bar (or the layers as
   buttons), AIM and AUDITION.
 
-![GRID](../drivecube/table-grid.png) ![CUBE](../drivecube/table-cube.png) ![LO-RES GRID](../drivecube/lores-grid.png)
+(Picture: GRID) (Picture: CUBE) (Picture: LO-RES GRID)
 
 **Tests.** `s88driver`: the status's ticks, wave and width after ten ticks. tests/ui: DRIVER (38) (STARTS on the
 operators each table can drive; a SAMPLE and a PD as ghosts with their reasons; a target off, undo, ALL; the pictures
@@ -5416,7 +5416,7 @@ On WIPES with no cue the edge row is a line saying SOFT, EDGE and REVERSE belong
 
 ### 43.12 CABLE: the information channel (2026-12-08, as built; rebuilt as BLOCKS in 43.15)
 
-**Current interface (2026-12-13)** — [Broadcast Playlist](../SCENES-AND-LOSS.md#broadcast-playlist) reads the original `s88.vse.blocks` entries and can store a scene with each entry. Paint frames, compiled Motion lists and pixel programs belong to the playlist. During a wipe both scenes run on their own clocks. A Motion list may end with a `SPR1` section (0x53505231) after the optional legend. A count of 1–8 precedes the sprites. Each record contains a unique slot number from 0 to 7 and 16,000 words of indexed pixels, four per word, low byte first. The scene reads its own sprite before consulting the shared bank.
+**Current interface (2026-12-13)** — Broadcast Playlist reads the original `s88.vse.blocks` entries and can store a scene with each entry. Paint frames, compiled Motion lists and pixel programs belong to the playlist. During a wipe both scenes run on their own clocks. A Motion list may end with a `SPR1` section (0x53505231) after the optional legend. A count of 1–8 precedes the sprites. Each record contains a unique slot number from 0 to 7 and 16,000 words of indexed pixels, four per word, low byte first. The scene reads its own sprite before consulting the shared bank.
 
 
 The VSE-88 did not take the karaoke market. The cards that were sold ended up in the back rooms of cable companies,

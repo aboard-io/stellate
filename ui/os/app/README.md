@@ -1,11 +1,10 @@
-# app: each page's logic, no drawing
+# app: the commands by subject, no drawing
 
-A page's commands and the logic under them, so every surface runs the same thing by name. HI-RES and LO-RES draw these
-pages; the accessible surface and a phone's native app describe them (`S88C.describe`) and work them (`S88C.act`). What
-pages share is on `S88App` (A). HI-RES's `V` reads through to it, so the drawing code calls `V.chordLib` and gets
-`A.chordLib`.
+The commands and the logic under them, so everything that uses a song runs the same thing by name. The Studio's lessons
+and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script names them. What the files share is on
+`S88App` (A).
 
-## Pages here
+## What is here
 
 - `spl-editor.js` checks drafts, completes names and calculates text changes for Script, Design and Genre Code.
 - `song.js`: the song's own values (TEMPO, SWING, KEY, SCALE, NAME) and its history (`edit.undo`, `edit.redo`;
@@ -19,12 +18,12 @@ pages share is on `S88App` (A). HI-RES's `V` reads through to it, so the drawing
   - `A.destLabel(id, t)`: a destination as a person reads it
   - `A.routesTo(dest)`: the routes that move it
   - `A.routeAmountText(route)`: a route's amount in its unit
-  - `A.modLo`: what a surface reads to draw the routes and LFOs (groups, sources, units)
+  - `A.modLo`: what a page reads to draw the routes and LFOs (groups, sources, units)
 - `desk.js`: the MXA-88 desk, MIX's half (section 35): `track.out`, `track.phase`, the sends before the fader, the GROUP
   buses (`group.*`), a DRUMS track's pad strips (`pad.*`), the KEYs (`insert.key`, `insert.keyHp`), the master EQ, MONO,
   the A/B. Shared: `A.insList`, `A.insOwner`, `A.insOps` (an insert of a track, a GROUP or a pad), `A.keyChoices`,
-  `A.padStrip`, `A.groups`, `A.remapKeys`; `A.deskLo` for drawing.
-- `design.js`: DESIGN (section 49): the design tools; MUSIC EFFECT DESIGN's patches of nodes compiled to the DSP-88's
+  `A.padStrip`, `A.groups`, `A.remapKeys`; `A.deskLo` for a page.
+- `design.js`: DESIGN (section 49): the design tools; effects as patches of nodes compiled to the DSP-88's
   microcode (`S88Micro`) and kept in `song.micro` (`design.*`; `insert.prog` on MIX picks the one a USER insert plays).
   Shared: `A.DESIGN_TOOLS`, `A.DESIGN_FACTORY`, `A.DESIGN_NODE_TYPES`, `A.designProg`, `A.designEntry`, `A.designListing`.
 - `design-genre.js`: DESIGN's GENRE DESIGN (section 49): a genre of your own, opened from any of the band's or from
@@ -33,16 +32,15 @@ pages share is on `S88App` (A). HI-RES's `V` reads through to it, so the drawing
   `genres.js` (it empties COMPOSE's list when yours change). Shared: `A.designGenreList` (yours, then the factory's,
   those the search finds), `A.designGenreSync`, `A.DESIGN_GENRE` (the lanes, the rows, the choices, `stepsOf`,
   `soundsOf`, `isOwn`).
-- `paint.js`: PAINT, the VSE-88's paint program (43.18), a view of VID: a picture is a slot of the clip memory, its
+- `paint.js`: PAINT, the VSE-88's paint program (43.18), a picture is a slot of the clip memory, its
   frames the pages of an animation, its palette 256 of 4,096 (`paint.*`). Each tool is a pure function of the pointer's
   points (`A.paint.tool({key, kind, apply})`, a file of its own each); `paint.stroke` replays one on the frame and
-  stores that frame alone (a clip painted keeps a string a frame, `clip.fd`). The panels under the colours are
-  registered here (`A.paint.panel`) and drawn by the screen. Uses `S88Raster` and `S88Dve`, defined beside it:
+  stores that frame alone (a clip painted keeps a string a frame, `clip.fd`). Uses `S88Raster` and `S88Dve`, defined beside it:
   - `raster.js` (`S88Raster`): integer drawing on indexed pixels: lines, boxes, ellipses, flood fill, brushes and the
     draw modes; pure, so `tests/paint.test.mjs` runs it in node
   - `dve.js` (`S88Dve`): a brush (later a channel) turned about X, Y and Z, moved in X, Y and Z, in perspective, with
     MOVE's poses, easing and trails; integers only, so the chip's C++ can make the same pixels
-- `motion.js`: MOTION and SOLID, the VSE-88's animation programs (43.33, 43.34), two views of VID: a scene
+- `motion.js`: MOTION and SOLID, the VSE-88's animation programs (43.33, 43.34): a scene
   (`song.video.motion`) of shapes on a stage with keys on a timeline in bars and beats (`motion.*`, `solid.*`), the
   camera and lights keyed too if asked, drawn by the chip into a slot of the clip memory as the song plays
   (`vid.liveScene`, asked by the chip's driver: the scene list and its time). Shared: `A.motion` (the scenes, the pose
@@ -50,7 +48,7 @@ pages share is on `S88App` (A). HI-RES's `V` reads through to it, so the drawing
   - `motion-core.js` (`S88Motion`): the scene list the chip is sent (`MO.encode`), and the chip's drawing written out
     integer for integer (`MO.decode`, `MO.drawList`: the timeline in fixed point, the flat shapes filled and stroked),
     counted for the budget; `tests/vse88.test.mjs` holds it to `src/vse88/Motion.cpp` on random scenes
-  - `solid-core.js` (`S88Solid`): meshes (the primitives, a lathe, extruded letters, the teapot) made by the screen,
+  - `solid-core.js` (`S88Solid`): meshes (the primitives, a lathe, extruded letters, the teapot) made here,
     and the chip's turning, lighting and filling written out (a depth buffer, FLAT, SMOOTH and WIRE shading down a
     row of the palette, with a dither)
   - `solid-lib.js` (`S88SolidLib`): SOLID's LIBRARY, some six hundred solids in twelve folders, each made when first
@@ -59,7 +57,7 @@ pages share is on `S88App` (A). HI-RES's `V` reads through to it, so the drawing
     packed; thumbnails. `tests/solidlib.test.mjs` builds every item within the chip's limits
 - `mix.js`: MIX (sections 3 and 35): the inserts (`insert.*`), the sends, levels, pans, roles, the effects and their
   chain (`fx.*`), the master (`mix.*`, `song.master`), SMART MIX. Shared: `A.mixCols` (the strips in order),
-  `A.smartReport`, `A.smartItems`, `A.cutText`; `A.mixLo` for drawing.
+  `A.smartReport`, `A.smartItems`, `A.cutText`; `A.mixLo` for a page.
 
 - `zones.js`: KEY ZONES (section 59): `song.zones`, the keys of MIDI in and of the screen's keyboard sent to tracks by
   range, channel and velocity (`zone.*`), each track's MIDI channel (`track.midiCh`), Web MIDI (`midi.web`). Shared:
@@ -68,16 +66,13 @@ pages share is on `S88App` (A). HI-RES's `V` reads through to it, so the drawing
   (F2), REC, PLAY, OVERDUB, UNDO, HALF, DOUBLE, REVERSE, LEVEL, FADE, THROUGH, KEEP. `A.loopOf`, `A.loopWord`, `A.loopLen`.
 - `vintage.js`: the old instruments (sections 64..68): an envelope's MSEG, PARAPHONIC, a track's PLACE, the LED filter
 
-The other pages' commands still sit beside their drawing in `hires/pages` and are moving here a page at a time (the
-root README says how).
-
-What every page shares is the core's (`core/commands.js`): `A.tr()` and `A.patch()` (the track and sound in front),
+What they all share is the core's (`core/commands.js`): `A.tr()` and `A.patch()` (the track and sound in front),
 `A.selectTrack(t)`, `A.inserts(track)`, `A.padName(track, k)`, `A.padShort(track, k)`. A command that opens a page asks the host
 (`S88Host.go(page)`).
 
 ## Rules
 
-- No toolkit, no drawing, no `S88V`, no DOM. `tests/core.test.mjs` loads this package alone.
+- No drawing and no DOM. `tests/core.test.mjs` loads this package alone.
 - A command whose value is not a place in the song declares `get` and `opts` or `range`, so its description is whole.
 
 ## Files
@@ -86,13 +81,13 @@ What every page shares is the core's (`core/commands.js`): `A.tr()` and `A.patch
 
 | Files | For |
 | --- | --- |
-| `song.js`, `common.js`, `shell.js`, `files.js`, `help.js` | The song, what is in front, files and views, the manual |
+| `song.js`, `common.js`, `shell.js`, `pages.js`, `ready.js`, `files.js`, `help.js` | The song, what is in front, starting up, files, the manual's text |
 | `notes.js`, `arrange.js`, `automation.js`, `words.js`, `chords.js`, `melody.js`, `path.js` | Writing a song |
-| `sound.js`, `fm.js`, `chip.js`, `voice.js`, `table.js`, `cube.js`, `sample.js`, `audio.js`, `modular.js`, `vintage.js`, `driver.js`, `memory.js`, `budget.js` | Sounds, and where they are kept |
-| `mix.js`, `desk.js`, `mod.js`, `zones.js`, `looper.js`, `perform.js`, `tape.js`, `jam.js` | Mixing and playing |
+| `sound.js`, `fm.js`, `chip.js`, `voice.js`, `table.js`, `cube.js`, `sample.js`, `audio.js`, `modular.js`, `vintage.js`, `driver.js`, `memory.js`, `budget.js`, `limits.js` | Sounds, and where they are kept |
+| `mix.js`, `desk.js`, `mod.js`, `zones.js`, `mpe.js`, `looper.js`, `perform.js`, `tape.js`, `jam.js` | Mixing and playing |
 | `band.js`, `genres.js`, `design.js`, `design-genre.js` | The composer and the design tools |
 | `rooms.js`, `room-surfaces.js`, `studios.js`, `play-studios.js`, `dj.js`, `dnb.js`, `sdk.js`, `sdk-builder.js`, `faces.js`, `course.js` | Studios, rooms and courses |
-| `spl.js`, `spl-editor.js`, `spl-panel.js`, `spl-catalog.js` (made by `npm run spl:index`) | SPL on the page |
+| `spl.js`, `spl-editor.js`, `spl-panel.js`, `spl-catalog.js` (made by `npm run spl:index`) | SPL: running it, checking a draft, the catalog |
 | `console.js`, `console-compose.js`, `console-inspect.js`, `console-macros.js`, `console-teach.js` | The console and its lessons |
 | `vid.js`, `video.js`, `blocks.js`, `paint*.js`, `raster.js`, `dve.js`, `motion*.js`, `solid-*.js`, `art.js`, `render.js`, `karaoke.js` | Pictures |
 | `gm.js`, `archive.js` | Cards of samples |

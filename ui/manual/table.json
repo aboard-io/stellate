@@ -114,7 +114,7 @@
     {
       "name": "AUTOMORPH",
       "where": "the pictures of a set, and MORPH on the small display",
-      "text": "An automorph is an older kind of path that belongs to one operator. A new path is made with NEW under PATHS, at the right. A song with an automorph shows it as a path, and KEEP stores it in PATHS. On the small display (LO-RES), AIM adds its places, ON plays it, and CLEAR removes it.",
+      "text": "An automorph is an older kind of path that belongs to one operator. A new path is made with NEW under PATHS, at the right. A song with an automorph shows it as a path, and KEEP stores it in PATHS. The commands table.aim, morph.on and morph.clear add its places, play it and remove it.",
       "cmds": [
         "table.aim",
         "table.aimAt",

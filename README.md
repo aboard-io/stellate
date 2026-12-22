@@ -20,7 +20,6 @@ Then make your own. [A first song in five minutes](http://127.0.0.1:8088/#/docs/
 | Play without a plan | [Dub Cartridge](http://127.0.0.1:8088/#/open/room/dub-cartridge) or [an acid line](http://127.0.0.1:8088/#/open/room/acid-line) |
 | See how a sound is made | [The echo's source](http://127.0.0.1:8088/#/source/effects/echo) |
 | Use a phone | [On a phone](docs/IPHONE.md) |
-| Use the older, drawn screens | <http://127.0.0.1:8088/machine.html>. The native app and the plugin show these |
 
 ## Write a song as a script
 

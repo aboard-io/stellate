@@ -73,15 +73,15 @@ A step is `step(goal, show, ask, check, recap)`. `show` is what the room does on
 | `cube` | A space of sounds or chords | `cubestep`. See [Cubes](cubes.spl) |
 | `dnb` | A break and a bass | `phasestep`. See [Drum and Bass](drum-and-bass.spl) |
 
-The library has a comment over each function that says what it takes. A new surface is code: it registers itself in `A.roomKinds` and `V.roomViews`, as [room-surfaces.js](../../os/app/room-surfaces.js) and [v-room-surfaces.js](../../os/hires/pages/v-room-surfaces.js) do.
+The library has a comment over each function that says what it takes. A new surface is code: its rules go in `A.roomKinds`, as in [room-surfaces.js](../../os/app/room-surfaces.js), and its page in `S88LessonRoom.views`, as in [lesson-views.js](../../lesson-views.js).
 
 ### A room written from data
 
-[Genres](genres.spl) is one file for every genre there is. The machine has the band play the genre, then hands the file the genre's record as `genre` and the song's sections as `form`. [genre-room](../libraries/genre-room.spl) writes the steps from them: hear the band, then write its most important section one part at a time, each part checked against the genre's own rules. Change a sentence there and every genre's lesson changes.
+[Genres](genres.spl) is one file for every genre there is. The Studio has the band play the genre, then hands the file the genre's record as `genre` and the song's sections as `form`. [genre-room](../libraries/genre-room.spl) writes the steps from them: hear the band, then write its most important section one part at a time, each part checked against the genre's own rules. Change a sentence there and every genre's lesson changes.
 
 ### Rooms from other musics
 
-The machine has the tunings, and samples such as darbuka, koto, sitar and shakuhachi. Write a room in one of those traditions with someone who plays in it: their goals, their way of teaching and their words for what you hear.
+STELLATE 88 has the tunings, and samples such as darbuka, koto, sitar and shakuhachi. Write a room in one of those traditions with someone who plays in it: their goals, their way of teaching and their words for what you hear.
 
 ## Make a desk
 
@@ -110,7 +110,7 @@ say room.title
 | For | Use |
 | --- | --- |
 | Laying out | `split_h`, `split_v`, `split_hw` and `split_vw` with sizes, `panel`, `tabs` |
-| Parts of the machine | `note_editor`, `chord_lane`, `song_form`, `synth_face`, `rack_view`, `mixer_strip`, `play_keys`, `video_view` |
+| Parts of the Studio | `note_editor`, `chord_lane`, `song_form`, `synth_face`, `rack_view`, `mixer_strip`, `play_keys`, `video_view` |
 | Drawing your own | `canvas_view` with `pad_rect`, `pad_circle`, `drag_dot`, `step_grid`, `orbit_dot`, `draw_text`. Places run from 0 to 1 |
 | What a tap does | `act_note`, `act_chord`, `act_param`, `act_cmd`, `act_set`, `act_all` |
 | What the music does | `on_beat`, `on_chord`, `on_section`, `on_note`, in a `reactions` list |

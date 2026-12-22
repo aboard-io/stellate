@@ -10,101 +10,94 @@ On an iPhone or iPad you can use it as a web page kept on the home screen, or bu
 2. Choose **Share**, **Add to Home Screen**, then tap **Add**.
 3. Open the new icon. Let the first download finish before you go offline.
 
-The icon opens the Studio. (On 22 December 2026 the public site still had an older version, whose first page is the full machine.) On an Android phone, open the address in Chrome and choose **Install app** from its menu.
+The icon opens the Studio. On an Android phone, open the address in Chrome and choose **Install app** from its menu.
 
 | Address | For |
 | --- | --- |
 | [/](https://3.stellate.app/) | The whole song, as on a computer, on a narrow screen |
 | [?studio=acid](https://3.stellate.app/?studio=acid) | Two bass machines and drums, a step at a time |
 | [?studio=pulse](https://3.stellate.app/?studio=pulse) | Drums alone |
-| [?studio=tape](https://3.stellate.app/?studio=tape), [osc](https://3.stellate.app/?studio=osc), [grains](https://3.stellate.app/?studio=grains) | One tool, on the song you have open in Acid. Add `&from=pulse` for Pulse |
 | [?studio=loss](https://3.stellate.app/?studio=loss) | Recording loops and wearing them out |
 
-From your own copy, they are at `machine.html?studio=acid`.
+The three studios are also in the Library, under **Studios**. They are the same page on a phone and on a computer.
 
 ### Make a loop in Acid
 
-1. Tap **1**, then a stripe on a key. Higher stripes are higher octaves. Blue marks the notes of the key.
-2. Tap **5**, **9** and **13** and give each a note. Press the triangle.
-3. Choose **808**. Tap a pad to hear it, then tap steps.
-4. Back in **303 A**, drag **Cutoff** while it plays.
+Acid opens with a short loop: two bass lines, **303 A** and **303 B**, and drums, **808**.
 
-Tap a chosen step to make it a rest, and again to bring it back. **Slide** glides into a note, **Accent** hits it harder and **Tie** holds it. The speaker beside a part mutes it, and **Solo** plays it alone. Swipe a label or the grid to scroll: a slider keeps your finger until you lift it.
+1. Tap **Play**. The step that sounds is lit.
+2. Choose **303 A** and tap an empty step. It gets a note.
+3. Tap a key of the piano to change the note, or drag the step up or down. **Octave** moves it by twelve keys.
+4. Choose **808**. Tap a pad to choose a drum, then tap its steps.
+5. Back in **303 A**, drag the dot in the filter pad while it plays.
 
-**Give each part its own length.** Tap **-** beside **16 steps** once for 303 A. Its line now comes round a step early each time, against drums of 16. A part can be 1 to 256 steps, and each drum can have its own. Tap the step count to see them all together. If a longer section would let them all finish, a button there makes it so.
+Tap the chosen step again to make it a rest. **Add note** brings it back. **Slide** glides into a note, **Accent** hits it harder and **Tie** holds it. **Mute** silences the part and **Solo** plays it alone.
 
-**Shape a sound.** Raise **Env amount** and move **Decay**. A change goes to every section, until you tap **Part default** and choose **Set for Section 2**.
+**Give each part its own length.** Set **Steps** to 15 for 303 A. Its line now comes round a step early each time, against drums of 16. A part can be 1 to 256 steps. Each drum can have a length of its own too, or stay **As the kit**. If a longer section would let the parts finish together, a button there makes it so.
 
-**Draw a sweep.** Double tap low on the left of **Resonance**, then high in the middle. Play it. Drag a point to move it, and double tap it to take it away. Or press **Record moves**, move a slider, and press **End take**. The steps you touched are kept. The curve can have its own length: try 15 steps against 16.
+**Shape a sound.** Raise **Env amount**, then open **Envelopes** and move **Decay**.
 
-**Change the chords.** Open **Chords**. **Add chord** offers chords whose notes are all in the key. **All roots** offers the rest. **Follow** makes a bass move with them. A new section shares the chords of the one it came from until you tap **Separate chords**.
+**Draw a sweep.** Tap **Record moves** and move the filter while it plays. Tap **Stop recording** when you have it. The section repeats what you did. To draw it instead, open **Draw a curve** and choose a control. The curve can have its own length: try 15 steps against 16. **Clear moves** takes the curves off this part.
 
-**Add a section.** The green **+** adds an empty one. The two pages copy this one. The chain plays this one again, so a change to either changes both, and **Unlink** parts them. Tap a section while the song plays and it comes next.
+**Change the chords.** Open **Key and chords**. **Add a chord** offers chords whose notes are in the key, or on any root. **Parts that follow the chords** says which parts move with them. **Give this section its own chords** separates it from the others.
 
-**Borrow a part.** Tap **Copy from** in the part you want to fill, then **This song** or **Saved loops**.
+**Change the notes, or add an effect.** **Changes** has quick ways to vary a part, such as leaving gaps. **Effects** holds up to three effects on it.
 
-**Join two sections.** Open **Transition**, choose one, and drag **Duration**. **Listen from bar** plays the join.
+**Add a section.** **Add** makes an empty one after this one. Open **Section** for the rest: **Copy section** makes one to change on its own. **Repeat section** plays this one again, so a change to either changes both, and **Unlink** parts them. Tap a section while the song plays and it comes next.
 
-Your work is kept on the phone as you go. **Save** makes a named copy in **Files**, and **New draft** clears the page. **Full editor** opens it on the full machine as a separate song.
+**Borrow a part.** Open **Copy a pattern here** in the part you want to fill, and choose a pattern of this song.
+
+**Join two sections.** In **Section**, choose a **Transition at the end**. **Hear the ending** plays the join.
+
+Your work is kept on the phone as you go. **Keep as my song** puts it in place of the song open in the Studio, and Undo there brings yours back. **Start over** clears the draft. It asks for a second tap.
 
 ### Make a variation
 
-Tap the section number at the top right, then **Learn / Make a variation**, in Acid or Pulse. It works on the section you have open, so save a copy first if you want it untouched.
+Tap **Make a variation**, at the foot of Acid or Pulse. It works on the section you have open, in four steps.
 
-1. Pick a drum and tap a step. Or tap **Next** if you have a rhythm.
+1. Pick a drum and tap a step. If you have a rhythm, go on.
 2. Tap **Copy section**. The copy has its own notes.
 3. Add or remove a hit in the copy.
-4. Tap **Original**, wait for **Played**, then tap **Copy**. The white frames show the step that differs.
+4. Play **Original**, then **Copy**, and listen for the step that differs.
 
-**Skip** leaves and keeps your changes. **Undo** takes them back one at a time.
-
-### Switch studios
-
-Tap the button to the left of **Save**. It has the name of the studio you are in. You can look while the song plays, and stop it before you leave. Acid and Pulse each keep their own song. Switching clears Undo.
-
-### Shape a part while it plays
-
-Open Tape, Oscillator or Grains from that button. Pick a part, and play the keyboard before you add anything: nothing is written.
-
-1. Choose a tool and tap **Add**. It goes on this part, in every section.
-2. With the song playing, try **Tape Loop**. Tap **Short gaps**, then **Long gaps**. Set its length in milliseconds, or as **1 bar** to stay with the tempo.
-3. Tap **On** to hear the part without it. **Remove** takes it off.
-4. Under **Signal order**, tap a tool to change it. A part holds three. **Pattern** goes back to the notes.
+**Next** lights when a step is done. **Close** leaves and keeps your changes. **Undo** takes them back one at a time.
 
 ### Try Loss Studio
 
-Loss works on a copy of an Acid or Pulse song from this phone, so the song itself is safe. Write one first. Then open Loss from the button by **Save**.
+Loss works on a copy of an Acid or Pulse song from this phone, so the song itself is safe. Make one first. Then tap **Wear it out in Loss**, or open Loss and choose the song to start from.
 
-1. Choose loop **1** and raise the send for one part.
-2. Choose a length, and whether to start on the beat or the bar. Tap **Capture**. Red shows how much is recorded.
-3. Tap **Age tape**. Each pass copies the last copy. Compare **Original**, **First** and **Latest**. **Freeze** keeps the one you like, and **Discard copies** goes back to the start.
-4. Open **Machine** and drag **Playback** to 50%. The loop is an octave lower and twice as long.
-5. Raise **Song volume** to 25% to hear a little of the song under it.
-6. Stop, and tap **Save**. Nothing here is kept until you do.
+1. Choose **Loop 1**. Under **What to record**, raise one part.
+2. Choose **How long**, and whether to start on the bar or the beat. Tap **Capture**. Red shows how much is recorded.
+3. Tap **Age the tape**. Each turn copies the last copy. **Hear the original** compares them. **Freeze this pass** keeps the one you like, and **Discard the copies** goes back to the start.
+4. Under **The machine**, choose another machine or change its settings. The line under it says what to listen for.
+5. Raise **Song volume** to hear a little of the song under the loop.
 
-Raise a send on two empty decks and tap **Capture 1+2** to record both. Try three beats against one bar. [Scenes and loss](SCENES-AND-LOSS.md) has more on what the wear does.
+Raise a part on two empty loops and tap **Capture together** to record both. Try three beats against one bar. [Scenes and loss](SCENES-AND-LOSS.md) has more on what the wear does.
 
-### Update a studio
+The recordings are kept on this phone. **Keep as my song** brings the song and its recordings into the Studio.
 
-Opened online, it fetches a new version by itself. **Files** shows the version you have, and a down arrow means there is a new one. Stop, then choose **Files**, **Update and reopen**. Your song is kept and Undo is cleared. In the Studio, reload when it says **Update ready**.
+### Update
 
-If Acid says a chord helper is missing, open [Repair Acid](https://3.stellate.app/?studio=acid&repair=1) while online. If it shows an old screen with **Bass / Drums / Song**, open [Refresh Acid](https://3.stellate.app/acid.html?studio=acid). Do not clear the site's data: it holds your songs.
+Opened online, the app fetches a new version by itself. When it says **Update ready**, reload the page. Your song and your drafts are kept.
+
+If you see an old screen with **Bass / Drums / Song**, open [this address](https://3.stellate.app/acid.html) while online. Do not clear the site's data: it holds your songs.
 
 ### Good to know
 
 - **No sound.** Turn the volume up and tap the screen once. On an older iOS, turn the silent switch to ring.
 - **Leaving the app.** The sound stops while another app is in front. The Xcode app keeps playing.
-- **Your songs** are kept in the icon's own storage. Deleting the icon deletes them. On the full machine, **Files**, **Export** makes a picture with the song in it to keep elsewhere.
+- **Your song** is kept in the icon's own storage. Deleting the icon deletes it. The **SONG** menu saves it as a file, or as a picture with the song in it.
+- **The Studio on a small screen** has [a chapter in the manual](../ui/docs/phone.md).
 
 ---
 
 ## 2. The Xcode way (an iOS app and an Audio Unit)
 
-You need a Mac with Xcode and an Apple ID. These steps were not repeated for this guide.
+You need a Mac with Xcode and an Apple ID. These steps were not repeated for this guide, and the Studio has not been tried in the app on a phone since it replaced the older screens.
 
 ### What you get
 
-- **STELLATE 88.app.** The full machine, in landscape: LO-RES on a phone, HI-RES on an iPad. It plays in the background and beside other apps. A MIDI keyboard plays it. Its songs are in **Files**, **On My iPhone**, **STELLATE 88**.
+- **STELLATE 88.app.** The Studio, in landscape, on an iPhone or an iPad. It plays in the background and beside other apps. A MIDI keyboard plays it. Its songs are in **Files**, **On My iPhone**, **STELLATE 88**.
 - **An Audio Unit** inside it, for GarageBand, AUM and other hosts, once the app has been opened.
 
 ### What a first-timer does, step by step
@@ -146,13 +139,10 @@ You need a Mac with Xcode and an Apple ID. These steps were not repeated for thi
      app's, plus a dot: `io.github.ftrain.stellate88.stellate88AUv3`. Keep that.
    - Any red error here is a signing problem: see the troubleshooting below.
 10. **Run.** Press the **Play** button (triangle) at the top left, or Cmd+R. Xcode builds (several minutes the
-    first time), copies the app to the phone, and opens it. You see the start-up screen, then LO-RES:
+    first time), copies the app to the phone, and opens it on the Studio.
 
-    ![The app starting, in the iPhone simulator](ios/simulator-boot.png)
-    ![The app in LO-RES, in the iPhone simulator](ios/simulator-lores.png)
-
-    **Debug is slow to start.** Xcode's Run builds the Debug version, which takes half a minute or more to get
-    past the start-up screen. For a normal speed: Product > Scheme > **Edit Scheme…** > **Run** > **Build
+    **Debug is slow to start.** Xcode's Run builds the Debug version, which can take half a minute or more to
+    start. For a normal speed: Product > Scheme > **Edit Scheme…** > **Run** > **Build
     Configuration: Release**. (Debug builds let Safari's Web Inspector see the page: Safari > Develop > your
     phone > STELLATE 88.)
 11. **If the phone says "Untrusted Developer"**: on the phone, **Settings > General > VPN & Device Management**,
@@ -223,9 +213,8 @@ your own phone is fine either way; giving it to other people is where the choice
    a hardware keyboard, or another app).
 4. AUM's transport and tempo drive the sync. Save AUM's session to keep the song.
 
-Inside a host the Audio Unit keeps its song with the host's project. Its FILES page uses its own private folder
-(an Audio Unit cannot see the app's). Use EXPORT to get a floppy PNG out to iCloud Drive or Files, and IMPORT to
-bring one in.
+Inside a host the Audio Unit keeps its song with the host's project. Its files are in its own private folder
+(an Audio Unit cannot see the app's). Use the **SONG** menu to save a song as a file or a picture, and to open one.
 
 ### Troubleshooting
 
@@ -281,21 +270,19 @@ If it still is not there, restart the phone.
 
 For a web build, run `node tools/build_pwa.mjs build/pages` and serve the
 contents of `build/pages` over HTTPS or localhost. The [startup check](ARCHITECTURE.md#web-startup)
-covers installation, offline launch and handoff to the editor. The
+covers installation and offline use. The
 [Pages workflow](../.github/workflows/pages.yml) also uses this build.
 
-- `ui/manifest.webmanifest`, `ui/sw.js`, the tags at the top of `ui/machine.html`: the web app.
+- `ui/manifest.webmanifest`, `ui/sw.js`, the tags at the top of `ui/index.html`: the web app.
   `tools/build_pwa.mjs` makes the deployable folder (the service worker's file list and version);
   `.github/workflows/pages.yml` publishes it (by hand only).
-- `tools/make_app_icons.mjs` draws every icon (web, iOS) from `tools/icons/app.mjs` (the start-up screen's badge
-  and 88, on the icon pen). `--check` tells if they are stale.
+- `tools/make_app_icons.mjs` draws every icon (web, iOS) from `tools/icons/app.mjs`. `--check` tells if they are stale.
 - `cmake/ios.cmake`: the iOS project (bundle id, team, orientations, background audio, Files, the AUv3).
   `src/stellate88/Plugin.cpp` has the few iOS differences: where the big audio files are (the app's folder; the
-  AUv3 reads the app's), Documents instead of ~/Music, the document picker for IMPORT and EXPORT, no forced
+  AUv3 reads the app's), Documents instead of ~/Music, the document picker for opening and saving, no forced
   aspect ratio, and the status sent only once the page is up. `src/stellate88/IosWebView.mm` hands the page the
-  whole screen (no automatic safe-area insets; `ui/machine.html` keeps clear of the notch itself), turns off
+  whole screen (no automatic safe-area insets; `ui/index.html` keeps clear of the notch itself), turns off
   scrolling and zoom, and lets Safari's Web Inspector see a Debug build.
-- `ui/os/lores/lo-frame.js` `LO.startMode`: the plugin on an iPhone opens in LO-RES (an iPad in HI-RES).
 - The audio session (JUCE): Playback category, mixing with other apps (`-DS88_IOS_MIX_WITH_OTHERS=OFF` to take
   the sound for itself), interruptions (a call, Siri) stop and restart the audio. CoreMIDI inputs are opened
   automatically in the app; in a host, the host routes MIDI.

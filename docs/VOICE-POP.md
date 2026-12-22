@@ -741,7 +741,7 @@ What section 4 proposed and what pass two built. Nobody has listened to it yet: 
 **STYLE.** One key on the VOICE operator, `style` (Model.h `vstyle`, JSON `"style"`, 0..7: CLASSICAL, POP, INTIMATE,
 BELT, SOUL, ROCK, TUNED, COUNTRY). Each is a row of `STYLES` in `Speech.cpp` (`StyleFit`: 32 numbers): CLASSICAL holds
 pass one's fit unchanged, POP its differences from it (4.2), the six its differences from POP (4.3), as values,
-not new controls. On the card STYLE replaces VIB DELAY (HI-RES's singer panel, LO-RES's SINGER view): the style now
+not new controls. On the card STYLE replaces VIB DELAY: the style now
 decides when the vibrato comes (VIB DELAY stays as a key, a destination and a floor). Missing, a song's singer is
 CLASSICAL, so every old song sings as it did. VOX LEAD is POP; the casting (`ui/cast.json`) sets a style on every
 voice: LEAD and the pop, rock, soul and dance voices POP or a sub-style, the opera, choral, sacred and art-music voices

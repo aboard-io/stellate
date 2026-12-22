@@ -13,13 +13,12 @@ Each channel has a source, a place and size, an opacity with an envelope, an eff
 | the chip, in integer C++ | `src/vse88/` |
 | its C API | `src/vse88/VseApi.cpp` |
 | its browser build | `wasm/build_vse88.sh` makes `ui/vse88.js` and `ui/vse88.wasm` |
-| the interface the screens use | `ui/os/video/vse.js` ([43.17](#4317-the-video-chips-interface)) |
+| the interface to the chip | `ui/os/video/vse.js` ([43.17](#4317-the-video-chips-interface)) |
 | the song's video, commands, Paint, Motion and 3D, with no drawing | `ui/os/app/` |
-| the driver that plays the song into the chip | `ui/os/hires/vid.js` ([43.7](#437-the-chip-in-the-browser-the-driver-and-vid)) |
-| the pages | `ui/os/hires/pages/v-vid.js`, `v-paint*.js`, `v-motion.js`, `v-art.js`, and `ui/os/lores/lo-vid.js`, `lo-paint.js`, `lo-motion.js` |
+| the driver that plays the song into the chip | `ui/os/video/driver.js` ([43.7](#437-the-chip-in-the-browser-the-driver-and-vid)) |
 | the song format | `ui/os/doc/schema.js`, `S.vidChannel` and the parts round it |
 
-**Which screen.** VID, with Paint, Motion, 3D and everything else described here as a page, is on the machine (`ui/machine.html`). The Studio (`ui/index.html`) has a video row and stage of its own above the tracks (`ui/video-engine.js`, `ui/spl/libraries/ui-tl-video.spl`). Its scenes are a separate project kept in the browser's storage, not `song.video`. It uses this chip as one of its picture sources.
+**What shows it.** VID, Paint, Motion and 3D are commands. A song's script uses them, and what they make is in `song.video`. The older interface had a page for each, and some passages below still use a page's words for its settings. A picture script opened in the Library is drawn by this chip. The Studio also has a video row and stage of its own above the tracks (`ui/video-engine.js`, `ui/spl/libraries/ui-tl-video.spl`). Its scenes are a separate project kept in the browser's storage, not `song.video`. It uses this chip as one of its picture sources.
 
 A command counts channels, bars, slots and frames from 0. The pages count from 1. The pages call a channel a **layer**.
 
@@ -186,13 +185,11 @@ A channel is one voice, so a chord shows its newest note. Zoom is about the fram
 
 ### 43.7 The chip in the browser, the driver and VID
 
-**The module.** The chip is its own WebAssembly module. It loads at start-up, never in the audio worklet. The start-up list shows its channels and video RAM, or NOT IN THIS BUILD. The memory map has it at $C00000.
+**The module.** The chip is its own WebAssembly module. It loads at start-up, never in the audio worklet.
 
-**The driver** (`vid.step` in `ui/os/hires/vid.js`) pushes the song's video into the chip and ticks it once a frame period of real time, at most four at once. It runs whenever a song that uses the chip plays, whatever page is up. It reads notes from the engine's status, with the pattern each track plays asked of the engine through `render`, so mangles are included. The picture is about a frame late.
+**The driver** (`vid.step` in `ui/os/video/driver.js`) pushes the song's video into the chip and ticks it once a frame period of real time, at most four at once. It runs whenever a song that uses the chip plays in the hidden page. It reads notes from the engine's status, with the pattern each track plays asked of the engine through `render`, so mangles are included. The picture is about a frame late.
 
-**VID** on the machine shows the picture beside one view at a time. `vid.view` takes the view's place in `vid.VIEWS`: CHANNELS (MIX on the page), SETUP, CLIPS, CUES, WIPES, BLOCKS (BROADCAST PLAYLIST), SOURCE (GENERATOR SETTINGS), LIBRARY, PAINT, MOTION, SOLID (3D), TIMELINE (SEQUENCE, the cues drawn across the bars). VID opens on Sequence. The phone screen's views are listed at the end of `ui/os/lores/lo-vid.js`.
-
-How to build a film on Sequence is in [Scenes, teaching tools and Loss Studio](../SCENES-AND-LOSS.md#make-a-film-with-scenes).
+[Scenes and loss](../SCENES-AND-LOSS.md#make-a-film-with-scenes) lists the commands that build a film.
 
 ### 43.8 Sources, clips, cues and karaoke
 
@@ -282,11 +279,9 @@ The engine keeps the song's `video` but never reads it. So `ui/bridge.js` sends 
 
 ### 43.15 Setup, each source's settings, and the Broadcast Playlist
 
-**CHIP LOAD** under the picture shows the last frame's cost against the budget, and the frame rate that leaves.
+**CHIP LOAD** is the last frame's cost against the budget, and the frame rate that leaves.
 
 **PULSE** lifts the whole picture toward white on the beat: OFF, 1 BAR, 2 BEATS or 1 BEAT. It never lifts more than a quarter (`depth` 64 of 256). It rises over the first fifth of the pulse and falls over the rest. When a pulse would come faster than three times a second, it is spread over twice the beats. An old song's STROBE is read as PULSE.
-
-**FULL SCREEN** is `vid.full`, F on VID. Escape or a click leaves.
 
 **SCREEN** is how the picture is shown, not how it is drawn: SHARP has square pixels, SOFT is smoothed, and TV is smoothed with lines.
 
@@ -304,15 +299,13 @@ The engine keeps the song's `video` but never reads it. So `ui/bridge.js` sends 
 
 TONE is the test card's 1 kHz tone. It sounds only while the song is stopped.
 
-**The Broadcast Playlist** (view BLOCKS; `ui/os/app/blocks.js`, `ui/os/hires/channel.js`) is a repeating show of at most 24 items. An item is a source or a copy of a scene, with words (CARD, CLOCK, WEATHER, NONE or AD), a crawl, music, a length, how often it plays, and how it comes in. How to use it is in [Broadcast Playlist](../SCENES-AND-LOSS.md#broadcast-playlist).
-
-`vid.blocksAir` starts and stops the show. While it is on the air the chip shows the playlist instead of the song's video, edits make no undo steps, and music that cannot be made is passed over. The song you had comes back when it stops. The temperature is made up. The list is kept in the browser (`s88.vse.blocks`), not in a song. An item holds a full copy of its scene, so later edits to the song do not change it.
+**The Broadcast Playlist** (`ui/os/app/blocks.js`) is a list of at most 24 items, kept in the browser (`s88.vse.blocks`) and not in a song. An item is a source or a copy of a scene, with words (CARD, CLOCK, WEATHER, NONE or AD), a crawl, music, a length, how often it plays, and how it comes in. The commands `vid.box*` edit the list. What played it went with the older interface, so nothing shows a playlist now.
 
 ### 43.16 The film library, the rest of the settings, WIDE
 
 **Films.** LIBRARY's FILMS are loops of 64 frames at 12 a second, 160 x 100, each a PNG in `ui/clips/` listed in `ui/clips/index.json`. Some are cut from public films on archive.org (`tools/make_clips.mjs`, `tools/clips.json`). The rest are the machine's own (`tools/make_factory_clips.mjs`).
 
-`vid.libPick` picks one, `vid.libLen` chooses how many frames to bring (MOST that fits, 8, 16, 32 or 64, taken evenly), and `vid.libPut` puts it in a slot with its card. A card's NAME, NOTE, TITLE, YEAR, CAT. NO. and LICENCE can all be edited. On LIBRARY the edits are kept on this machine (`s88.vse.clipnotes`). On CLIPS they are the song's. The page a film came from is kept in the clip as `url` and is not shown.
+`vid.libPick` picks one, `vid.libLen` chooses how many frames to bring (MOST that fits, 8, 16, 32 or 64, taken evenly), and `vid.libPut` puts it in a slot with its card. A card's NAME, NOTE, TITLE, YEAR, CAT. NO. and LICENCE can all be edited. In the library the edits are kept in the browser (`s88.vse.clipnotes`). In a slot they are the song's. The page a film came from is kept in the clip as `url` and is not shown.
 
 | Source | Settings, from `k[0]` on |
 |---|---|
@@ -331,7 +324,7 @@ An ENTRANCE lasts 10 frames. SCRATCH rocks the film for 16 frames on each note. 
 
 ### 43.17 The video chip's interface
 
-`ui/os/video/vse.js` (`window.S88Vse`) is the only file on the machine's screens that knows the chip's module. Its protocol is written at its head. It takes plain values: numbers, strings and byte arrays.
+`ui/os/video/vse.js` (`window.S88Vse`) is the only file under `ui/os` that knows the chip's module. Its protocol is written at its head. It takes plain values: numbers, strings and byte arrays.
 
 | Group | Calls |
 |---|---|
@@ -339,11 +332,11 @@ An ENTRANCE lasts 10 frames. SCRATCH rocks the film for 16 frames on each note. 
 | running | `start(fps, wide)`, `set(ch, param, v)`, `master(param, v)`, `text`, `title`, `crawl`, `cart`, `disk`, `clip`, `cycle`, `prog`, `scene`, `sceneTime`, `sceneDraw`, `pitch`, `noteOn`, `noteOff`, `allOff`, `tick` |
 | reading | `stats`, `opacity`, `note`, `checksum`, `rgba(copy)`, `wipeCount` and the other wipe calls, `type` |
 
-`P` and `MS` hold the parameter numbers. They are the lists `VseParam` and `VseMaster` in `src/vse88/VseApi.cpp`, and the two must agree. `use(backend)` puts another chip behind the same calls, for example a native build of the same C++. A test in `tests/ui/vid.js` checks that no other file under `ui/os` reaches the module, and drives the driver with a stand-in.
+`P` and `MS` hold the parameter numbers. They are the lists `VseParam` and `VseMaster` in `src/vse88/VseApi.cpp`, and the two must agree. `use(backend)` puts another chip behind the same calls, for example a native build of the same C++. A test in `tests/commands/vid.js` checks that no other file under `ui/os` reaches the module, and drives the driver with a stand-in.
 
 ### 43.18 PAINT: the paint program and the TV's graphics
 
-PAINT is VID's paint program. It paints the frames of a clip.
+PAINT is a set of commands that paint the frames of a clip.
 
 | File | What is in it |
 |---|---|
@@ -351,7 +344,6 @@ PAINT is VID's paint program. It paints the frames of a clip.
 | `ui/os/app/raster.js` | integer drawing on indexed bitmaps (`S88Raster`) |
 | `ui/os/app/dve.js` | a brush turned in depth (`S88Dve`) |
 | `ui/os/app/paint-shapes.js`, `paint-brush.js`, `paint-text.js`, `paint-move.js`, `paint-palette.js`, `paint-photo.js` | one part each |
-| `ui/os/hires/pages/v-paint*.js`, `ui/os/lores/lo-paint.js` | the drawing |
 
 This script paints two frames and puts them on layer 3, looping every four beats.
 
@@ -508,7 +500,7 @@ A palette of its own is made by median cut and goes in entries 1 up. The entries
 
 #### Tests
 
-`tests/paint.test.mjs`, `paint-shapes.test.mjs`, `paint-palette.test.mjs` and `paint-photo.test.mjs` hold the maths and pixels. `tests/ui/paint.js`, `paint-shapes.js`, `paint-brush.js`, `paint-move.js`, `paint-text.js`, `paint-palette.js` and `paint-photo.js` run the page.
+`tests/paint.test.mjs`, `paint-shapes.test.mjs`, `paint-palette.test.mjs` and `paint-photo.test.mjs` hold the maths and pixels. `tests/commands/paint.js`, `paint-move.js` and `paint-photo.js` run the commands.
 
 ### 43.19 Cycling, depth and STEP in the chip
 
@@ -577,7 +569,7 @@ The fields are places in `song.micro`, -1 for none. A source names a palette: 0 
 
 **API.** Integers go in at `vse_ibuf`: kind, palette (16 added for `black`), count, then the instructions. `vse_prog(ch, slot, count)` loads them. Slot 0 is the source, 1 the effect, 2 the wipe. Count 0 clears. `vse_pix_eval` runs one pixel, for the tests.
 
-The commands are `vid.prog`, `vid.fx` and `vid.wprog`. Tests: `tests/vse88.cpp`, `tests/vse88.test.mjs` (the chip against the JavaScript interpreter) and `tests/ui/design.js`. Pictures to read are in `ui/spl/pictures/`.
+The commands are `vid.prog`, `vid.fx` and `vid.wprog`. Tests: `tests/vse88.cpp`, `tests/vse88.test.mjs` (the chip against the JavaScript interpreter) and `tests/commands/design.js`. Pictures to read are in `ui/spl/pictures/`.
 
 ### 43.21 Text on a cue, ads, SING ALONG
 
@@ -587,7 +579,7 @@ The commands are `vid.prog`, `vid.fx` and `vid.wprog`. Tests: `tests/vse88.cpp`,
 
 **SING ALONG** (`vid.karaSing`) needs KARAOKE on and a microphone from the host (`Host.mic`, `Host.micRead`). Nothing is recorded. The pitch tracker (`A.kara.detect` in `ui/os/app/karaoke.js`) works from 70 Hz to 1 kHz. A note counts when it is within 0.75 of a semitone, in any octave. The score is the share of the moments with a note to sing that were sung on it. The screen draws your pitch as dots over the pitch bars. They are not in the chip's picture, so a rendered film does not have them.
 
-Tests: `tests/karaoke.test.mjs`, `tests/ui/vid.js`.
+Tests: `tests/karaoke.test.mjs`, `tests/commands/vid.js`.
 
 ### 43.30 RENDER KARAOKE: the song as a film file
 
@@ -602,7 +594,7 @@ Frame k starts at sample `floor(k * 48000 / fps)`, so sound and picture never dr
 
 The encoder is the host's (`S88Host.encoder`). The browser's (`ui/os/host/encoder.js`) uses WebCodecs. The picture is three times its size: 960 x 600, or 1152 x 648 for WIDE. It takes the first the browser has of VP9, VP8, AV1 and H.264, at 3 Mbit/s, and of Opus and AAC, at 160 kbit/s. `ui/os/host/mkv.js` writes a WebM, or a Matroska file with H.264 or AAC.
 
-It refuses, and says why, when the song has no sections, there is no encoder or codec, the engine cannot run apart, or audio is missing. Tests: `tests/render.test.mjs`, `tests/ui/render.js`.
+It refuses, and says why, when the song has no sections, there is no encoder or codec, the engine cannot run apart, or audio is missing. Tests: `tests/render.test.mjs`, `tests/commands/render.js`.
 
 ### 43.31 NEW RIVER: the demo song
 
@@ -614,7 +606,7 @@ Its layers are a title in WORDS wiped by cues, a FLARE the drums play, STARS the
 
 Eight pixel faces for WORDS, the chip's fonts 12 to 19: BLOCK, DOTS, OUTLINE, STRIPES, SLANT, SHADOW, BUBBLE and TALL. All eight come from one alphabet drawn by hand in `tools/make_vse_disk.js`, which writes `src/vse88/VseDiskData.inc`.
 
-`vid.disk` puts the disk in or takes it out, as `vid.cart` does the cartridge (`s88.vse.disk`, in at first). Out, its faces are drawn as SANS. A page that offers faces lists the ones that are in (`vid.facesIn`). Tests: `tests/vse88.cpp`, `tests/ui/disk.js`.
+`vid.disk` puts the disk in or takes it out, as `vid.cart` does the cartridge (`s88.vse.disk`, in at first). Out, its faces are drawn as SANS. Tests: `tests/vse88.cpp`, `tests/commands/disk.js`.
 
 #### Timeline ruler and video time
 
@@ -715,13 +707,13 @@ Limits: 1,024 notes, 512 outlines, 128 corners an outline, 2,048 corners and 4,0
 | a pixel filled, outlined | 1, 2 |
 | a sprite pixel, and when sized or turned | 2, 3 |
 
-`MO.drawList` is the same drawing in JavaScript, integer for integer. The page's stage uses it and the tests hold the chip to it.
+`MO.drawList` is the same drawing in JavaScript, integer for integer. The tests hold the chip to it.
 
-Tests: `tests/vse88.test.mjs`, `tests/vse88.cpp`, `tests/motion.test.mjs`, `tests/ui/motion.js`.
+Tests: `tests/vse88.test.mjs`, `tests/vse88.cpp`, `tests/motion.test.mjs`, `tests/commands/motion.js`.
 
 ### 43.34 SOLID: shaded solids on Motion's stage
 
-The page is 3D and the commands are `solid.*`. A solid is a shape with the same keys as the flat ones, plus depth, tip and spin. The code is `ui/os/app/solid-core.js`, and `solid-lib.js` for the library.
+The commands are `solid.*`. A solid is a shape with the same keys as the flat ones, plus depth, tip and spin. The code is `ui/os/app/solid-core.js`, and `solid-lib.js` for the library.
 
 **Kinds:** CUBE, BALL, TUBE, CONE, RING, LATHE (a profile turned round), LETTER (text with depth), TEAPOT, MODEL and CHART. `shade` is FLAT, SMOOTH or WIRE, and `dither` mixes the steps. `n`, 3 to 24, is the steps round. A solid is shaded along the sixteen palette entries of its colour's row.
 
@@ -743,7 +735,7 @@ The page is 3D and the commands are `solid.*`. A solid is a shape with the same 
 
 Each slice, bar or stretch of ribbon goes to the chip as a solid of its own, and the floor is another. They count toward the scene's 16, and a change that would pass 16 is refused. A key with names and values is drawn along the foot. A pose's `g`, 0 to 1000, is how much of the chart is built, a piece at a time. `solid.grow beats` keys that, and `solid.spin turns tip` turns a solid over the scene.
 
-`ui/spl/pictures/solid.spl` and `chart.spl` are examples. Tests: `tests/solidlib.test.mjs`, `tests/motion.test.mjs`, `tests/ui/motion.js`.
+`ui/spl/pictures/solid.spl` and `chart.spl` are examples. Tests: `tests/solidlib.test.mjs`, `tests/motion.test.mjs`, `tests/commands/motion.js`.
 
 ### 43.35 CHIP LOAD: what a frame costs
 
@@ -788,7 +780,7 @@ A layer has one place, not keys. Modulation ([43.4](#434-notes-and-modulation-dr
 
 ### 43.37 CLIP ART DISK 1 and PHOTO DISK 1
 
-LIBRARY shows FILMS, CLIP ART or PHOTOS (`vid.libKind`). The logic is `ui/os/app/art.js` and the drawing is `ui/os/hires/pages/v-art.js`. PAINT's BRUSH and PHOTO panels open the two disks (`vid.libOpen`).
+The library has FILMS, CLIP ART and PHOTOS. The code is `ui/os/app/art.js`.
 
 **CLIP ART DISK 1** is icons of 16 x 16 in drawers by subject, drawn for the machine. They are text maps in `tools/clipart/*.txt`, a letter a pixel, baked by `tools/make_clipart.mjs` into `ui/clipart/icons.json`. Their pixels are indexes of a new picture's palette, with 0 the key.
 
@@ -809,7 +801,7 @@ A SPRITE that names the slot draws the icon. When the picture being painted has 
 | `vid.photoPut` | the photo in the slot with its card. One undo step |
 | `vid.photoPaint` | the photo held on PAINT's PHOTO panel, to change and KEEP |
 
-The photos are PNGs of 8-bit indexes. `ART.readPNG` decodes them itself, so their indexes and palette arrive exactly, in the browser and in node. `vid.libSlot` picks the slot for all three kinds. Test: `tests/ui/art.js`.
+The photos are PNGs of 8-bit indexes. `ART.readPNG` decodes them itself, so their indexes and palette arrive exactly, in the browser and in node. `vid.libSlot` picks the slot for all three kinds. Test: `tests/commands/art.js`.
 
 ### 43.38 One clock per video clip
 

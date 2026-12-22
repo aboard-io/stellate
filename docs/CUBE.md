@@ -70,7 +70,7 @@ band-limiting to worry about. Give `lfoValue` a table read and:
 - S&H and SMOOTH RANDOM stay generators: they are not cycles.
 
 Presets use four LFO shapes (SINE 495, SMOOTH RANDOM 342, TRIANGLE 27, S&H 2), so nothing old breaks. Every LFO
-picture on screen already comes from one function, `D.lfoArt`, so the chips, menus and MOD draw the morph for free.
+picture can come from one function.
 
 ## What it buys
 
@@ -105,15 +105,12 @@ passed its null tests on the factory songs.
   the DCW. `tests/cube.test.mjs` plays each against the old oscillator: the difference is zero, sample for sample.
 - **Lowering.** A cube standing still on one shape is played by the plain oscillator on the fast lanes, one slot.
   Moving (MORPH on, or a route to TABLE X) it mixes two shapes and costs two.
-- **One oscillator on SOUND.** OSC in the kinds makes a TABLE on BASICS. Its menu lists the shapes of the three
-  generated sets, then the wave sets. Two bars: SHAPE and WIDTH (or DCW). TABLE and PD are no longer kinds; NOISE is one.
+- **One oscillator.** The kind OSC makes a TABLE on BASICS. TABLE and PD are no longer kinds to pick; NOISE is one.
   A sound's plain OSC and PD operators become cube shapes when it loads (`M.cubeOps`), except those a chip voice or a
   driver's WAVE or PULSE table drives.
-- **The cube on the card.** On SOUND each oscillator draws its cube beside its envelope, in its own colour
-  (A blue, B green, C orange, D purple): the lattice ticked along the edges, the point where it reads now with a
-  trail, and through the point the wave it plays there, running. The engine reports every operator's place.
+- **The place.** The engine reports where every operator reads now.
 - **The LFO cube.** LFO shape CUBE reads a set's frames; LFO SHAPES holds the nine periodic shapes. `LFO 1..4 SHAPE`
-  are destinations, so one LFO can turn another's shape. MOD shows the set, SHAPE and the picture.
+  are destinations, so one LFO can turn another's shape.
 
 What is not built is listed once, at the end of this document ("What is not built").
 
@@ -122,7 +119,7 @@ What is not built is listed once, at the end of this document ("What is not buil
 A meta cube has a generator at a corner, not a stored wave, and mixes it with the waves at its other corners. The
 first is NOISE, a cube of [2, 4, 4]: X is noise on the left and a wave on the right, both between; Y is the noise's
 colour (brown, pink, white, violet, and between); Z is the wave at the far end (sine, triangle, saw, pulse, and
-between). The NOISE kind on SOUND makes it, with MIX, WAVE and COLOUR bars. Standing on a wave it is that plain
+between). The NOISE kind makes it, with MIX, WAVE and COLOUR settings. Standing on a wave it is that plain
 oscillator, sample for sample.
 
 ## The chip and the cube (2026-12-14)
@@ -133,7 +130,7 @@ oscillator, sample for sample.
 - **A stepped read.** The chip's CUBE setting, MIXED or STEPPED. Stepped plays the nearest frame, never two mixed.
   On a generated set it steps X (the shape); Y stays a setting (a width, a DCW). On NOISE it steps all three.
 - **Wave RAM as a set.** An oscillator on CHIP RAM reads the sound's own chip waves as frames along X, each of its
-  32 steps held. It is in the shape menu when the sound has a chip.
+  32 steps held.
 
 ## Vectors: a place in the cube as data (a design, not built)
 
@@ -628,7 +625,7 @@ checker (parallel fifths, a clash) reads two paths, not two cubes.
   `along(cube, path)`, `record`, `wander`, and relations (`follow`, `answer`). A song reads as paths laid
   through cubes.
 - Strategy: build the cube and the path together, never a cube without a way to move through it.
-- LO-RES: a cube, a point, a path. Touch plays the point; a held gesture is a path.
+- Touch: a cube, a point, a path. A finger plays the point; a held gesture is a path.
 
 ## Where it stops working
 
@@ -872,13 +869,10 @@ argument above is an argument.
 - **Status**: `pathPos[t][n]` = [x, y, z, the place left, the place headed for, 0..1 along], for the newest voice.
 - **Commands**: `path.add`, `path.remove`, `path.set`, `path.place`, `path.addPlace`, `path.delPlace`, `path.point`;
   the operator's settings through `op.value` (`drive`, `rule`, `wrapX/Y/Z`, `originX/Y/Z`); `chip.set` with mac 6, 7.
-  No screen yet (LO.EXCLUDE says so).
 
-AUTOMORPH and the path are one on the screen (done since, "the pages on the kit"): the CUBE page draws and edits
-AUTOMORPH's legs as the cube's path, and KEEP (`paths.fromMorph`) puts them in the song's PATHS for the operator to
-walk. Inside the engine AUTOMORPH still runs on its own clock, from the note, as a pure function of time, aiming at
-frames of its own set as well as points and with BACK AND FORTH, which a path does not have; that is kept by choice,
-not left undone. RANK, the per-part clock and the harmony cube came in steps 3 and 4 (below).
+AUTOMORPH runs inside the engine on its own clock, from the note, as a pure function of time. It aims at frames of its
+own set as well as points, and it has BACK AND FORTH, which a path does not. `paths.fromMorph` puts its legs in the
+song's paths for the operator to walk.
 
 ## What is built for part two: step 0, the cube library in SPL (2026-12-14)
 
@@ -903,7 +897,7 @@ Names that would have met other libraries' are changed: `pulse_wave`, `noise_wav
 `origin_at` (music, racks, songs and genre-room own `pulse`, `noise`, `slide`, `stretch`, `origin`, and a script may use
 both). Paths are plain lists, so `reverse` is SPL's. No CHANCE read for patterns (case 1 above). The same script gives
 the same song; RUN (and a console line) is one undo step; a corner that gives a bad frame is named. A lesson
-(`lesson cube`, eight steps) and three examples (ui/spl/examples/cube-*.spl). Tests: tests/ui/spl-cube.js, and
+(`lesson cube`, eight steps) and three examples (ui/spl/examples/cube-*.spl). Tests: tests/commands/spl-cube.js, and
 call() in tests/spl.test.mjs.
 
 ## What is built for part two: steps 3 and 4, the harmony and rhythm cubes (2026-12-14)
@@ -954,506 +948,114 @@ The per-part clock (case 3): a track's `clock` RESET (as before: its patterns st
 | `track.clock` | RESET or FREE at a section | `part_clock(mode)` |
 | | the nearest place of a bar | `bar_place(track, pattern, row)`, `rhythm_place(hits, n, a, b)` |
 
-Screens, only what reaches the commands: CHORDS has WALK (P L R and the fifths) on the chord's row and MOVE THE SONG
-under FIFTHS; NOTES has RHYTHM under MORE (the row's place, density, bars from places, feels, the clock). LO-RES: the
-CHORD view's WALK row, the SEQUENCE view's MOVE THE SONG, the PATTERN view's FEWER / MORE, a RHYTHM sheet and the clock.
-`prog.path` is a script's (LO.EXCLUDE). Tests: tests/ui/cubes-music.js, tests/cube-music.test.mjs.
+Test: tests/cube-music.test.mjs.
 
-Their pictures came later ("a cube on every page": CHORDS' CUBE view, NOTES' RHYTHM panel).
+## What is built: the cube in the Studio
 
-## What is built for part two: the cube in the kit (2026-12-14)
+A track's sound page has a cube for each cube oscillator. Drag it to blend, hold Shift for the second axis, drag or
+scroll the shapes to scan them, and double-click for the center. One control draws it, `p_cube` in
+`ui/spl/libraries/ui-prim.spl`. A rack's page has a cube of eight patches ([A rack as a cube](RACK-CUBE.md)). The
+harmony cube, the rhythm cube and the paths below have no page of their own: they are commands, and SPL's `cube` library.
+[Cubes](../ui/docs/cubes.md) in the manual is for players.
 
-The cube is one element of the toolkit, `K.cube(id, x, y, w, h, o)` (ui/os/toolkit/cube.js, docs/HIG.md 1). A page
-gives a description, never drawing code: `dims`, `wrap`, `axes`, `origin`, `point` (three bound values: a drag is one
-undo step, a right-click on an axis's name offers MODULATE and AUTOMATE), `live` (the engine's point), `read(x, y, z)`
-(a wave, a name, a colour), `marks`, `paths` with the one edited (`edit`, `pathEdit`: A.cubePathEdit(n) binds the
-path.* commands), `col`, and the commands every cube gets (`wander`, `retrace`) and `expand`.
+The [Cubes lesson](../ui/spl/studios/cubes.spl) teaches the point, a path, wrap, STEP, the chord lattice, density, an
+LFO's shape and the chip's registers. Its checks are in room.spl: `point_moved`, `path_drawn`, `axis_wrapped`,
+`read_stepped`, `chords_walked`, `density_swept`, `lfo_bent`, `chip_ticked`.
 
-| View | Shows | You do |
-|---|---|---|
-| WIRE | the cube in perspective, the lattice as dots, the point with its drop line and trail, the paths (each leg ticked at equal times, so an eased leg's ticks bunch at its ends), the wave read at the point running on its plane | drag empty space to turn it; drag the point (Shift: along Z) |
-| SLICES | X-Y, X-Z and Z-Y as pads, and what is read at the point; the default under 110 x 90 | drag in any pad; the wheel moves the axis the pad does not show |
-| FRAMES | the lattice laid flat, a picture of each corner, the corners the point mixes lit by their weights; a wrapped axis's first column again after the last, joined by a seam | click a corner to go there |
-| RIBBON | a path in time: a column a moment of what it reads, X, Y and Z under it, the loop and release points, the playhead from the engine's pathPos | drag a place's time |
-| TORUS | (an axis wrapped) the plane tiled, the copies faint, so the edges visibly join | as SLICES |
+## What is built: paths in the song
 
-While a path is edited (an operator's PATH setting names it), a click in space adds a place after the selected one
-(`path.addPlace` takes `at` now), a place drags, the handle in a leg's middle pulls a new place out of it (one undo
-step with the drag; a double-click eases or straightens the leg: legs are straight in space, SMOOTH eases their time),
-a double-click takes a place off, LOOP and REL flags drag onto places. Near the lattice a place snaps (Alt: always);
-hovering shows where the next place lands and what is read there. The arrow keys move the point or the selected
-place a lattice step (Shift with up and down: Z; Alt: one), Delete takes the place off. Without a note playing, a
-faint ring walks the edited path (M.pathStep) so it can be seen. K.still stops every motion.
+**The library.** `song.paths` (schema S.libPath, at most 32) holds named, colored paths: places, loop, release, and a
+clock (BARS 0..64, RATIO 1/8..8, FREE). A sound does not point into the library. `paths.lay` copies a library path into
+the sound's `patch.paths`, marked `lib` (its name), `scale` (the factor its times were laid at) and `free`. It is a copy
+because the engine, every saved sound, every `path.*` command and the sources `PATH n X/Y/Z` already speak of the
+sound's own paths, and a sound taken out of the song still plays. The cost is paid in one place (`synced` in
+ui/os/app/path.js): a `path.*` edit of a copy writes back to the library, with its times divided by its scale, and lays
+every other copy again in the same undo step. An edit of the library lays every copy again. Deleting a library path
+leaves the copies as the sounds' own. `paths.keep` puts a sound's own path into the library. On a DRUMS track,
+`paths.lay` uses the chosen pad's sound.
 
-Commands: `cube.view {id, v, yaw, pitch}` (a cube's view and turn, kept in U.cubeView and on this machine),
-`cube.wander {k, seed}` (eight eased places round where the point stands and home again, looping, the operator's PATH
-on it; again re-rolls the same path), `cube.retrace {k, places}` (the trail the screen saw, at most sixteen places with
-their times, made the operator's path), `cube.wide {k}` (EXPAND: the card's controls down the left, the cube the rest).
-On HI-RES SOUND only: an OSC card's cube (cubePic is gone) and its expanded form. LO.EXCLUDE has `cube.*` and `path.*`.
-
-Done since (the next sections): the sung vowels, ARRANGE and PERFORM's glyph, the CUBE page and its AUTOMORPH path,
-the LFO cube, the harmony and rhythm cubes and LO-RES (`LO.cube`) are all drawn by K.cube. A press held still on the
-point plays it (`o.audition`).
-
-## What is built for part two: a cube on every page (2026-12-14)
-
-Every cube the machine has is now drawn by `K.cube`, and the old pictures are gone.
-
-| Page | The cube | You do |
-|---|---|---|
-| SOUND | each cube oscillator's card, in its own colour (A to D); EXPAND opens it over the page (not a page of its own): every view as tabs, the set, ITS PATH (`cube.path`: a new path from where the point stands), MIX or STEP, WRAP X Y Z, ORIGIN, the three axes as bars | drag the point; draw the path; NARROW goes back. An LFO chip whose shape is CUBE shows its set as a small cube |
-| CUBE (was TABLE) | the CUBE view: WIRE and FRAMES above, SLICES and RIBBON under, one point and one set of paths in all four; the path the operator's PATH names is edited, or else AUTOMORPH's legs (a click adds a leg, a drag moves a leg's end: `morph.move`, a double-click takes one off). GENERATE (`menu.cubeMake`): a script's cube, NEW CUBE, RESAMPLE. GALLERY: the ROM's sets, the generated ones, LFO SHAPES, the scripts' cubes (ui/spl/examples/cube-glass, -pipe, -tide, -gravel) and the harmony cube, each drawn live | PLAY (`cube.try`) puts one on the operator (an LFO shape on LFO 1) and plays a note; MAKE (`cube.make`) runs a script first |
-| CHORDS | CUBE, the first view (`chords.view`): the 24 triads in FRAMES where they are (C at the corner), the sequence a path, HOME a mark; P, L, R and the fifths as arrows from the chord chosen | click a triad to add it, drag a chord to move it, double-click to take it out, click an arrow (`chord.walk`), drag HOME (`song.modulate`). VOICES and FIFTHS are the other views; under CUBE the chord row's WALK buttons fold away |
-| NOTES | RHYTHM (`rhythm.show`): a panel at the right, DENSITY x SYNCOPATION x TURN [5, 3, 4], each place drawn as its bar; the feel under it as a curve (the row's notes early or late, their levels; a FEEL button's curve shown while the mouse is on it) | drag the point: `rhythm.make` merged, one undo a drag; MORE keeps the old menu |
-| MOD | PATHS under the LFOs: each path a source with its cube glyph; a CUBE LFO's set as a cube under SET | drag a path onto a control (PATH n X moves it) or onto a cube oscillator's cube (its PATH set); click or drag in the LFO's cube for SHAPE and Y |
-| CHIP | CUBE, CUBE Y and CUBE Z: their ticks as a path through the operator's set, the tick sounding the point | (a picture beside the bars) |
-| VOICE | THE CUBE: the sung vowels [8, 5, 5], the singer the live point, its last places a dim path; the vowels and registers beside it | turn its view |
-| ARRANGE, PERFORM | the row's glyph is `K.cube` at 16 px (`o.click`), the paths drawn in it | a click opens CUBE on the set, every view |
-
-The kit grew: `views` (the views a cube offers), `click` (a glyph's click), `bare` (no strip: LO-RES's vowel cube),
-`depthNames` (a name under each FRAMES block), marks with `drop` (dragged to another place), `moves` (arrows from the
-selected place), and in FRAMES a path's places drawn and dragged cell to cell. Under 40 px a cube is a glyph.
-
-LO-RES's pages have their K.cube since ("cubes and paths on the pages": `LO.cube`).
-
-## What is built for part two: cubes you can learn (2026-12-14)
-
-**The CUBES studio** (ui/spl/studios/cubes.spl, surface `cube` in ui/os/app/room-surfaces.js, drawn by
-v-room-surfaces.js, LO-RES in lo-studios.js). Seven lessons on the HOUSE band with the GLASS cube (spl/examples/cube-glass)
-on the keys, each lit in the view it uses (a dot on its view tab; the other views a click away, and a hint names the step's
-view when you leave it):
-
-| Step | Cube, view | Met when | SHOW ME |
-|---|---|---|---|
-| Move the point | the keys' operator, SLICES | the point moved 48 steps in all | glides X, Y, Z |
-| Draw a path | WIRE | a path of 3 places (`cube.path` and clicks, or `cube.wander`) | wanders |
-| Wrap an axis | FRAMES (TORUS once wrapped) | X, Y or Z wraps | WRAP X, a glide past the edge |
-| Step, not mix | FRAMES | the read rule is STEP | STEP |
-| Walk the chords | the harmony cube, FRAMES | 4 chords, each a P, L, R or fifth from the last | R, L, UP |
-| Sweep the density | the rhythm cube (hat), FRAMES | DENSITY moved 4 times | MORE x4 |
-| Drive it from the chip | the chip's cube registers on the keys' set | 3 ticks in CUBE, CUBE Y, CUBE Z | three ticks |
-
-A click in the cube in the last step adds a tick to the three registers (`A.roomChipEdit`, three `chip.set`s). The
-studio's checks are room.spl's `point_moved`, `path_drawn`, `axis_wrapped`, `read_stepped`, `chords_walked`,
-`density_swept`, `chip_ticked`; each SHOW ME is undone after. Tests: `rooms: CUBES ...` (2) and `lo-res: STUDIOS: CUBES`.
-
-**HELP: the CUBES chapter** (ui/manual/cubes.json, after CUBE): a cube, the point, a path, mix or step, wrap, the origin,
-the views, the harmony cube, the rhythm cube, the chip. An area may now carry `pic`: a moving picture drawn under its
-words (v-help.js `PICS`, a bare `K.cube` with a made-up wave cube, the 24 triads, or a 16-step rhythm cube; the point
-moves by itself, still under `K.still`). A picture is ten rows of the list, drawn only when all of it is in view (a list
-row is clipped, and a half-drawn cube put its regions off the page); `K.list` took `bare(i)` for rows with no region.
-
-**Tips**: every cube control's tip states its effect in under 80 characters (K.cube's corners, places, legs, flags, axes;
-the path, rhythm and chord commands; the STUDIOS tiles). The tooltip copy check went from 175 faults to 135, none of them
-a cube's.
-
-**Left over from before, fixed**: a place's time is clamped to 600000 ms everywhere (path.place, path.set, path.make,
-the ribbon's drag, cube-paths.spl's `cube_leg`), as the schema and the engine already allowed. In K.cube, the LOOP and
-REL flags move off a handle rather than cover it.
-
-Looked at in a browser at 1280x800 and 1024x640 with RIVER playing: SOUND (cards, expanded, with a path), CUBE and
-GALLERY, MOD, CHIP, CHORDS, NOTES' rhythm cube, VOICE's cube, HELP's CUBES chapter and the seven CUBES steps; the kit's
-lints (overlap, fit, bounds, text over controls) find nothing on any of them. There is one theme, so no dark pass.
-
-LO-RES draws its cubes by `K.cube` since, and the test `table: the cube turns by dragging...` drives the CUBE view's
-four views; the old `cube()` is gone. The rhythm panel in NOTES opens its own `K.panel` and captures controls drawn
-after it, so a page drawing beside it must draw first or stop the panel (`K.panels.push({stop:true})`).
-
-## What is built for part two: the cube as an interactive, and paths in the song (2026-12-14)
-
-**The song's PATHS library: copy with sync.** `song.paths` (schema S.libPath, at most 32) holds named, coloured paths:
-places, loop, release, and a clock (BARS 0..64, RATIO 1/8..8, FREE). A sound does not point into the library; LAY
-copies a library path into the sound's `patch.paths`, marked `lib` (its name), `scale` (the factor its times were laid
-at) and `free`. Why a copy and not a reference: the engine, every saved sound, a sound sent to another song, every
-`path.*` command and the MOD sources `PATH n X/Y/Z` already speak of the sound's own paths, and keep working; a sound
-taken out of the song still plays. The cost, paid in one place (ui/os/app/path.js, `synced`): any `path.*` edit of a
-copy writes back to the library (times divided by its scale) and lays every other copy again, in the same undo step;
-an edit of the library (rename, clock, FREE) lays every copy again; deleting a library path leaves the copies as the
-sounds' own (`lib` emptied). KEEP (`paths.keep`) puts a sound's own path into the library.
-
-**The clock.** BARS 0 keeps the times as drawn; otherwise one round (the legs, and the way home when it loops) takes
-BARS × 4 × 60000 / BPM ms. RATIO divides the times. Both are applied as the copy is laid (`scale`). FREE is the engine's:
-`Path.free` (Model.h); in `Engine::start` (Synth.cpp) a new note of the track takes its path state from the voice that
-played the track's last note (`TrackRt.pathVoice`) instead of starting from the first place. Tested in
-tests/cube.test.mjs (a second note four steps in: FREE goes on from where the first left it, RESET starts again).
+**The clock.** BARS 0 keeps the times as drawn. Otherwise one round, with the way home when it loops, takes
+BARS x 4 x 60000 / BPM ms. RATIO divides the times. Both are applied as the copy is laid. FREE is the engine's
+(`Path.free` in Model.h): in `Engine::start` (Synth.cpp) a new note takes its path's state from the voice that played
+the track's last note, instead of starting from the first place. Tested in tests/cube.test.mjs.
 
 **Deriving.** `A.pathMath` (path.js) is the one place for the maths: mirror (axes), reverse (the legs kept in their
-order of travel), slide (clamped, or wrapped by the cube), stretch (times × k, or to bars), delay (a held copy of the
-first place), quantise (to an n-corner lattice), and `thin` (a gesture to at most 15 places, keeping the turning points).
-`paths.derive {i, how}` makes a new library path, named after the old one. SPL has its own copies (below), because a
-script's paths are values with names, not numbers.
+order of travel), slide (clamped, or wrapped by the cube), stretch (times x k, or to bars), delay (a held copy of the
+first place), quantise (to an n-corner lattice), and `thin` (a gesture to at most 15 places, keeping the turning
+points). `paths.derive {i, how}` makes a new library path, named after the old one.
 
-**Changing a path where it is.** Five tools change the path itself, one undo step each, every copy laid again:
-SLOWER and FASTER (every leg twice or half as long; a tempo division moves to the next division where there is one;
-a library path whose clock holds its round to BARS doubles or halves the bars instead, its places as they were),
-SMOOTH (every leg eased, again every leg straight), SIMPLER (about a third of the places go, the ones where the path
-turns least; its loop and release places stay, the legs that swallow others take their times, never under two) and
-EVEN (the same time on every leg, the whole as long). `paths.tool {i, how}` is the library's, `path.tool {n, how}` a
-sound's (a copy of a library path changes the library's). The maths is `A.pathMath` (`tempo`, `ease`, `simpler`,
-`even`, `length`, `said`); `A.pathTools({i} | {n})` gives a screen the command, its items and how long one round is,
-said as bars or beats at the tempo, else seconds. Where they are: the chosen path's row in the PATHS panel (`K.paths`;
-too low for a second row, the head of MAKE's menu), and on every strip the path's name with its length, a button whose
-menu is the five (`K.cubeBar`, through `pathEdit.tools` for the edited path, else the library path the cube shows by
-name: an LFO's, the filter's). LO-RES: a row under the chosen path on MOD's PATHS, and a PATH button beside any cube
-that shows one (the `pathTools` sheet). Paths that are not sound or library paths (the song's FORM, CHORDS, an effect's
-automation, PLACE's lanes) have no such tools yet.
+**Changing a path where it is.** `paths.tool {i, how}` changes a library path and `path.tool {n, how}` a sound's, one
+undo step each:
 
-**Played paths.** With REC armed on the cube's strip (`cube.rec`), or Cmd/Ctrl held, a drag of the point is recorded;
-let go, `paths.record` makes a library path `TAKE n` of what the hand did (thinned, its times kept, looping) and lays
-it on the operator in the same undo step as the drag. REC disarms after one take. RETRACE is the same command fed the
-trail of where the point has been (`cube.retrace` is gone). WANDER now makes (or re-rolls) a library path too.
+| Tool | Does |
+|---|---|
+| SLOWER, FASTER | every leg twice or half as long. A tempo division moves to the next one where there is one. A path whose clock holds its round to BARS doubles or halves the bars |
+| SMOOTH | every leg eased; again, every leg straight |
+| SIMPLER | about a third of the places go, the ones where the path turns least. Its loop and release places stay, and it never goes under two |
+| EVEN | the same time on every leg, the whole as long |
 
-**K.cube, the feel.** WIRE: edges drawn far to near (far ones faint, near ones heavier), the lattice dots by depth,
-numbered ticks along the three origin edges when there is room, the axis names past each end (left out when an axis is
-seen end on). A drag of empty space turns it freely in yaw and pitch (pitch wraps; no stop), edits nothing, and is
-remembered per cube (`cube.view`); let go, it coasts to a stop (none under `K.still`); a double-click squares it on.
-Cursors: rotate on empty WIRE, a cross in a pad, a pencil when REC is armed, a hand on the point. SLICES: a faint field
-under each pad of what is read there (a wave's brightness, a chord's shade), the axis names whole, a larger point.
-Hover names what is under the pointer on the strip (`HERE …`); a press held still for 350 ms plays it (`sound.audition`)
-until let go. The wheel zooms WIRE or steps the third axis; arrows move the point, with Shift the third axis.
-
-**One strip a page (HIG 13 "Sizes").** `K.cubeBar(id, x, y, w, o)` draws the strip alone (its read, WANDER, RETRACE,
-REC, EXPAND, the view button), and `K.cube(..., {bar: false})` a cube without one. The CUBE page draws one strip over
-its four views (`tb.k`), no view buttons, no position bars beside the cube (the cube is the point), and the PATHS panel
-in the right column.
-
-**K.paths(id, x, y, w, h, o).** The library as ribbons: NEW, a chip per path in its colour (drag onto a cube to lay it:
-the drop target is the cube's `lay {k}`, so K.source learned `lays`; a click selects), the sound's own paths after
-them (a click keeps one; a drag routes it), and for the chosen path: its name, FREE, BARS and RATIO (when wide), MAKE
-(the derive menu), DUP and DEL. On CUBE (beside the cube) and MOD (a drop there lays it and routes it in one step).
+**Recording and wandering.** `paths.record` makes a library path from a gesture (thinned, its times kept, looping) and
+lays it on the operator in one undo step. `cube.wander {k, seed}` makes eight eased places around where the point stands
+and home again, looping.
 
 **SPL** (cube-paths.spl): `delay_path(p, t)`, `then(a, b)`, `along(c, p)` (a path's names as C's numbers), `record(g)`
 (a gesture as places and ms), `wander(place, n)`, `follow_path(p, offset)` (late by a time, slid by a move, or both),
 `answer_path(p)` (back, the other way up), `save_path(name, p)` (via `paths.save`) and `path_named(name)` (reads
-`song.paths`). `follow` and `answer` carry `_path` because `answer` is a course's word (course.spl) and `follow` reads
-as a verb on a cube. Tests: `spl-cube: a path is a value ...`.
+`song.paths`). `follow` and `answer` carry `_path` because `answer` is a course's word (course.spl).
 
-**LO-RES.** The CUBE row is WANDER, RETRACE, REC, A PATH; REC arms the same take. The library itself is HI-RES's PATHS
-panel (excused in LO.EXCLUDE with that reason): on LO-RES a path is made on the cube and kept by script.
+## What is built: a path for more than an oscillator
 
-Since: a cube draws every path it is given, the edited one 2 px and each with its moving point ("the cube made
-sturdy"); `paths.lay` on a DRUMS track lays the path into the chosen pad's sound, so MOD lays into kit pads.
+Each of these writes what the song already keeps: lanes, routes, sections or a sequence. Each is one undo step.
 
-## What is built for part two: cubes and paths on the pages (2026-12-14)
+| Commands | The cube | What a path becomes |
+|---|---|---|
+| `filter.record`, `filter.wander`, `filter.lay` | the filter: cutoff, resonance, envelope | a sound path routed to CUTOFF, RESONANCE and ENV |
+| `lfo.record`, `lfo.wander` | an LFO's shape | a sound path routed to the LFO's SHAPE at 100 |
+| `chip.place`, `chip.record`, `chip.wander` | the chip's three cube registers | their ticks |
+| `insert.path`, `insert.wander`, `insert.lay` | an effect's three settings | the lanes INSERT n P1..P16 of the current pattern, one round a pattern |
+| `mix.path`, `mix.wander` | pan, level, send A | the track's lanes |
+| `place.path`, `place.orbit` | azimuth, distance, height | the pattern's three place lanes |
+| `rhythm.path` | density, syncopation, turn | a pattern's bars |
+| `prog.record`, `prog.wander`, `prog.lay`, `prog.keep` | the harmony cube | the chord sequence |
+| `form.wander`, `form.take`, `section.scene` | the scenes | the song's sections |
 
-HIG rule 13 taken page by page. Where three values pass the test the cube became the face and the bars went under
-MORE; where they fail, docs/archive/2026-12-22/SIMPLIFY.md says why and the page keeps its bars.
+The rest of the chord commands (`prog.*`, `chord.*`) are in [the composer](machine/composer.md).
 
-**New cubes.** SOUND's filter (`v.cube`: CUT, RES, ENV in the track's colour, declared by the VOICE face's `cube:`,
-the response read at each place, the filter envelope drawn as a path along CUT). CHIP's three cube registers are one
-path through one cube (`chip.place`, `chip.unplace`: a tick of all three, one undo), on HI-RES, on LO-RES (the same
-description, `V.chip.tickDesc`) and in the CUBES studio. PLACE is a stage (`pl.cube`: AZIMUTH wrapped, DISTANCE in log
-metres, HEIGHT; the other tracks named places): the track's motion is its pattern's three place lanes read as a path
-(`A.placePath`), made by WANDER (`place.orbit`), REC and RETRACE (`place.path`), taken away by STILL; while the song
-plays the point is where the lanes have it (`A.placeAt`, live). ARRANGE has a third view, FORM: each scene a place
-read from what it plays (`A.formOf`: DENSITY, ENERGY, BRIGHTNESS, its name a mark), the sections in order the path;
-a section's place dragged onto another scene's plays it (`section.scene`). DJ's mixer is THE BLEND (`dj.blend`:
-CROSSFADE, BASS, HIGHS, each from A to B). DESIGN's GENRE has FEEL (`dg.feel`: TEMPO, SWING, DENSITY, the factory's
-genres as dots, the tradition by year a path; `design.genre.density`). PAINT's PALETTE is the colour cube
-(`paint.pl.cube`: the 12-bit guns, the run to the background its path). CHORDS's sequence joins the library:
-`prog.wander`, `prog.keep` (KEEP on the strip), `prog.lay` (a library path dropped on the harmony cube).
+## What is built: the LFO cube
 
-**One strip a page.** SOUND's cards draw no strip of their own; `snd.k`, in the algorithm's row, speaks for the cube
-under the pointer, else the chosen operator's (and the filter's). EXPAND keeps its cube's own strip. FORM has one,
-`song.form`, over its two views.
-
-**The kit** (ui/os/toolkit/cube.js). `K.cubeBar` says each axis in the field's units: `o.fmt[a]`, else the point's
-bound value (its min, max and fmt), so TEMPO reads in BPM, ENV as +40, PLACE in degrees and metres. It has a KEEP slot
-(`o.keep`). A mark's name is not written over the point, a place's handle or a leg's: it tries under, over, then
-beside (FORM's scene names show beside the path's places). `o.touch` (LO-RES: `LO.MIN`) makes every handle a
-finger's size and a wheel-only region no target, in the kit and not after it. faces.js refuses a face whose `cube` is
-not three settings.
-
-**LO-RES.** One cube screen, `LO.cube` (lo-kit.js): HI-RES's description, bare, in SLICES unless the page shows the
-cube every way; its named places big buttons (a tap goes there, a hold adds it to the path); REC, WANDER, and on CUBE
-the view. Used on SOUND (a TABLE operator's own cube, `V.opCubeDesc`), CUBE, NOTES (the rhythm cube), MOD (a CUBE
-LFO), CHIP and PLACE (`V.placeCube`, AHEAD, LEFT, RIGHT, BEHIND its places). MOD has a PATHS view (LAY on the
-operator, MAKE, DUP, DELETE, the clock, KEEP).
-
-## What is built for part two: the kit the pages wait on (2026-12-14)
-
-All in `K.cube`, `K.cubeBar` and `K.paths` (ui/os/toolkit/cube.js), tested in tests/ui/cube-kit.js.
-
-- **Several points.** `o.points: [{ id, name, col, point, live }]`: every one a point of three bound values, drawn in its
-  colour with its name beside it (never over another name, a handle or a point), each a handle in every view; a press
-  chooses it (`U.cubeSel[id + '.pt']`, or the page's `o.chosen` and `o.choose(j)`), a drag moves it in one undo step. The
-  chosen one is the cube's point: its handle, the arrow keys, the strip. `o.point` stays the one-point form.
-- **Fixed places, an edited path.** `o.lattice: 'marks'`: the marks are the only places a path stands on, drawn as
-  stones. A click on a mark adds it after the selected place (once a double-click's time has passed: a double-click on a
-  place takes it off); a place dragged goes from mark to mark; a click on a place adds its mark after the selected one; no leg
-  handles; FRAMES' mark tags do not drag; on the RIBBON a place dragged along goes earlier or later
-  (`pathEdit.order(i, to)`). No point is needed: none is drawn.
-- **Edit beside drag.** With a path edited, the point keeps its own handle in every view and the places theirs; empty
-  space turns WIRE, or adds a place (WIRE after the double-click's wait). A path along one axis (`paths[i].axis`, an
-  envelope) stands on the line through the point along that axis, its places spread across the line by their times
-  (written beside them); a place dragged moves only that axis; the RIBBON drags its times.
-- **Units.** The strip says each axis through `o.fmt`, else the point's bound value: its `fmt`, its choices, its number
-  to its step. It never elides: the title, then Z, Y, what is read and X are dropped, in that order, until it fits.
-- **Flat sets.** A set one layer deep (dims `[n, 1, 1]` or `[n, m, 1]`) is a sheet on the floor in WIRE (a ribbon when Y
-  is one place and not bound), its frames standing on it as ridges back to front, the one at the point running in the
-  cube's colour; it turns as a cube does and squares on looking down at it (`flat: false` keeps the box).
-- **One set of path tools.** The strip holds REC, WANDER, RETRACE, KEEP and the edited path's name (`paths[i].name`);
-  NEW, a path's name and clock, MAKE, DUP and DEL are `K.paths` alone. The edited path's name on the strip is a button
-  (its length beside it): SLOWER, FASTER, SMOOTH, SIMPLER, EVEN, which the PATHS panel shows as a row. SOUND's EXPAND lost NEW (`cube.path`) and REMOVE
-  (`path.remove`) from ITS PATH, its PATHS panel drawn always (one line with NEW when empty); both commands stay on
-  LO-RES and in the CUBES studio. MOD draws one strip (`md.k`) for its CUBE LFOs.
-- **Every path moving.** Each path's live place is its own point in its colour (ringed, the centre amber).
-- **Live without the engine.** `K.cube.songAt(key, path, o)` walks a path by the transport's time (`posSteps` at the
-  song's tempo) as M.pathStep does, kept by key and stepped on, begun again on a seek back; null while stopped. A path
-  marked `song: true` is walked so by the kit.
-- **Coast.** A turn let go eases out within 400 ms, its speed capped, however fast the drag.
-
-## What is built for part two: the pages on the kit (2026-12-14)
-
-The page stages took up the kit (SOUND and the CUBE page; ARRANGE, PERFORM, MIX, PLACE, DJ, NOTES and CHORDS; GENRE,
-PALETTE and LO-RES), and the kit took the changes they asked for, each page's workaround then removed.
-
-**The kit, again** (ui/os/toolkit/cube.js, tests/ui/cube-kit.js):
-
-- **A path of fixed length.** `pathEdit.fixed` (an envelope's stages): no place added or taken off, no leg handles, no
-  add cursor or tip; empty space is the point's, as with no path edited. `add` and `del` are optional.
-- **Drops on an edited cube.** Empty space keeps the first axis's drop target (`dest`) and `lay` with a path edited, so
-  an LFO dropped there moves it (HIG 10).
-- **A path along one axis** spreads its places over a quarter of the space, up to 120 px; a place where the point is
-  (the sustain at S 0, the held level CUT's) stands clear of it, on its side. Its time names give way to leg handles too.
-- **The point on top.** The point's handle is drawn over every place, mark and other point, so a press on it is always
-  the point's (and REC records it): a recorded path's newest place, where the point is, is reached once the point moves
-  off. Of several points the page's chosen (`o.chosen`, a track chosen anywhere) is the point; the kit keeps its own
-  only where the page has none.
-- **What is read under the pointer** is written whole in a box as wide as it, beside the pointer where it covers no
-  name, number or handle, and none where none is free.
-- **Fixed places, finished.** The marks' handles go under the point's (a genre under the point is the point's), and the
-  mark nearest the pointer takes a click, not the last drawn. A click on a place adds its mark after the selected
-  place (a drag chooses it). Marks are taken space, so axis names give way. On the RIBBON each place is a block named by
-  its mark (whole or not at all), and a grip over its line drags its time (`pathEdit.time`) beside the reorder handle.
-- **A take on the strip.** `o.take: { cmd, args, on }`: REC on the strip of a cube with no point, the page's own take.
-- **FRAMES** draws the weight tags (53%) over the paths. **SLICES** draws a set one layer deep whose depth no hand
-  sets as its X-Y pad alone, larger, with what is read beside it.
-- `K.paths` says "No paths yet" whole, on as many lines as it needs.
-
-**The pages:**
-
-- SOUND's filter envelope is a fixed path along CUT, edited in every view (the voice panel's small WIRE and pads
-  too); REC, RETRACE and WANDER make the path the filter walks (`filter.record`, `filter.wander`, `filter.lay`,
-  `filter.wide`), routed by MOD to CUTOFF, RESONANCE and ENV. `V.filterCube` is the one description; LO-RES VOICE
-  draws it.
-- The CUBE page's AUTOMORPH is a path (KEEP: `paths.fromMorph`). FM was tested as a cube and fails (docs/archive/2026-12-22/SIMPLIFY.md).
-- FORM: scenes as fixed places, the form the path, walked by `K.cube.songAt`; its RIBBON names the sections and drags
-  their bars. PERFORM: the same map, REC on its strip a take (`form.go`, `form.take`).
-- MIX's STAGE (`mix.view`, `U.mix.view`): every track a point (pan, level, send A; a placed track's azimuth and
-  distance), the chosen track's lanes its path (`mix.path`). PLACE: every placed track a point.
-- DJ's BLEND has a move (`dj.blendWander`, `dj.blendPath`, `dj.blendGo`). NOTES' rhythm cube has a path over the bars
-  (`rhythm.path`). CHORDS' third axis is KIND; `V.harmonyDesc` is its description (LO-RES CHORDS draws it).
-- GENRE's FEEL: DENSITY a real value, the genres marks, the SET LIST a library path (`design.genre.wander`,
-  `design.genre.record`). PALETTE's run is an edited gradient path.
-- CHIP: the newest tick is the point, REC and WANDER (`chip.record`, `chip.wander`, now in os/app/chip.js) on HI-RES and
-  LO-RES alike. LO-RES MIX ends with THE STAGE; LO-RES ARRANGE has FORM; `LO.cube` places may run a command.
-
-Since: FORM's WANDER and REC, MIX STAGE's WANDER, CHORDS' REC and point, the LFO cube's REC, WANDER and live point,
-the filter's live point, LO-RES NOTES' rhythm REC and WANDER ("the LFO cube, and the path gaps", below).
-
-## What is built: the cube made sturdy, and EXPAND on every cube (2026-12-14)
-
-**Sturdy.** `K.cube` draws by the pixel rules (docs/HIG.md 13, "Pixel rules", `K.cube.PIX`): no alpha and no dotted
-lattice; near edges 2 px, far 1 px, the 8 corners and at most 9 strong ticks an axis; the point a 7 px white disc,
-outlined, ringed 2 px in its colour, outlined again (15 px); a path's moving point ringed in its colour; the edited path
-2 px, the others 1 px, the leg under the pointer white; places 7 px squares outlined; one flat `well` behind every cube
-and pad with a 1 px frame; what is read 2 px; names on a dark backing, whole or not drawn, outside SLICES' pads; every
-handle grabbed at least 13 px and 4 px past what is drawn; WIRE turns only after a 4 px drag. The size ladder
-(`K.cube.LADDER`: glyph under 40, the point on one face to 70, two pads to 110, else full) is `K.cube.state(id).step`,
-and `K.cube.state(id).m` holds what the frame drew, read back by the tests.
-
-**EXPAND.** Every cube 40 px or larger (not the CUBE page's four views, which are the cube large) has a 13 px EXPAND
-square at its top right; it, or Enter, runs `cube.focus {id}`. On LO-RES it is a button beside REC and WANDER in
-`LO.cube` (a column of squares beside the places when the row is too low for both), not on the cube. The page still draws its cube, which leaves a place
-holder and its description; `K.cube.overlay(R)`, called by the screen after the page (main.js; LO.frame after the transport and
-the tabs, over the whole screen, with finger sizes), lays that cube over the page as a modal layer: WIRE (its own view and turn, under `id.fx`, so the page's
-come back as they were), SLICES and the RIBBON; down the right a K.field per axis bound as the point is (`LO.num` on
-LO-RES), what is read large, `o.extra(x, y, w)` (SOUND's oscillator: the set, level, PATH, MIX or STEP, WRAP, ORIGIN;
-the filter: its kind, shape and drive) and `K.paths` with `o.library` (the filter's drop). Shift drags at a tenth;
-arrows step the bound value. Escape (`K.cubeKey`, before the keys go to the focused control), the same square or a
-click outside closes it. `cube.wide`, `filter.wide`, `A.cubeWideOp`, `A.filterWide`, `U.cubeWide` and SOUND's
-`cubeFocus`/`filterFocus` are gone. The text and overlap lints treat a modal region as hiding what was drawn under it.
-
-GENRE's and DJ's cubes set values the song's history does not keep. (A typed place on MIX's STAGE for a track not yet
-placed is one undo step now: below.)
-
-## What is built: the LFO cube, and the path gaps (2026-12-14)
-
-**Every LFO a point in its cube.** The nine closed-form shapes are the nine frames of LFO SHAPES, in order
-(`M.LFO_PLACE_SHAPES` = SINE, TRIANGLE, SAW UP, SAW DOWN, SQUARE, PULSE, STEPS, BOUNCE, EXPO RISE; place i at
-X = i × 127 / 8, `M.lfoPlacePos`; Model.h `lfoPlace`), so no frame was added. A closed-form LFO is that shape exactly
-(the engine still runs its closed form, sample for sample) and stands at its place (`M.lfo` sets `table`, `pos` and
-`posY` from the shape); a SHAPE route bends it along the set from there, as it would a CUBE LFO standing on that
-place (Synth.cpp `lfoValue`: a bent place reads the set; Model.cpp resolves LFO SHAPES for every place). Every edge
+The nine closed-form shapes are the nine frames of LFO SHAPES, in order (`M.LFO_PLACE_SHAPES` = SINE, TRIANGLE, SAW UP,
+SAW DOWN, SQUARE, PULSE, STEPS, BOUNCE, EXPO RISE; place i at X = i x 127 / 8, `M.lfoPlacePos`; Model.h `lfoPlace`). A
+closed-form LFO is that shape exactly and stands at its place (`M.lfo` sets `table`, `pos` and `posY` from the shape). A
+SHAPE route bends it along the set from there, as it would a CUBE LFO on that place (Synth.cpp `lfoValue`). Every edge
 of a closed form falls on one of a frame's 256 samples (PULSE's duty is 51/256, a hair under 20%, in Synth.cpp,
-Tables.cpp and `M.lfoValue` alike), and a frame's step is held, not ramped, so all nine places are their shapes exactly. Between two
-places, or in another set (SET, `lfo.table`), it is CUBE. A point set within half a step of a place of LFO SHAPES is
-that place's shape again (mod.js `toPlace`). The generators (S&H, SMOOTH RANDOM, GLIDE S&H, DRAWN) are no place: they
-keep their picture. Tested in tests/cube.test.mjs (SINE bent equals CUBE on the SINE place; each of the nine shapes is
-its frame: the steps, SQUARE, PULSE and STEPS, to the sample).
+Tables.cpp and `M.lfoValue` alike), and a frame's step is held, not ramped, so all nine places are their shapes exactly.
+Between two places, or in another set (`lfo.table`), it is CUBE. A point set within half a step of a place is that
+place's shape again. The generators (S&H, SMOOTH RANDOM, GLIDE S&H, DRAWN) are no place. The engine reports each LFO's
+place (Status `lfoPos`) and the filter's (`filtPos`). Tested in tests/cube.test.mjs.
 
-**Its face.** MOD draws every placed LFO as its cube (`V.lfoCube`, SLICES as one row: each shape's picture over the line
-the point rides, the cycle at the point a band over it; K.cube `row`): a click on a picture is that shape, one undo
-step; a drag between two blends them. The SHAPE menu stays (it holds the generators), SET under it when placed. The
-strip `md.k` speaks for them with REC, RETRACE and WANDER: `lfo.record {k, places}` and `lfo.wander {k}` (path.js) put
-a sound path in a slot routed PATH n X → LFO n SHAPE at 100, the LFO's own place the gesture's lowest (the filter's
-rule), drawn along X with its moving point. While it plays the amber ring is the engine's place (Status `lfoPos`,
-Studio.cpp, `M.lfoPos`). EXPAND's rows: SHAPE, SET, SYNC, RATE, DEPTH. SOUND's LFO chips show the same cube as a
-glyph. LO-RES MOD: `LO.cube`, its nine shapes three by three a finger each (`o.cols`). The CUBES studio has a step,
-"Bend an LFO" (`lfo_bent(n)`, the keys' LFO 1 routed to their cutoff by the room).
+## What is built: effects as setting cubes
 
-**The path gaps.**
-- CHORDS: the harmony cube has a point of its own, a finger on the lattice (`U.chords.walk`, not the song's); REC and a
-  drag of it (in FRAMES, frame to frame: the kit's frames take the point's drag while REC is armed) make the walk the
-  sequence, `prog.record` (each triad held as many beats as the point stayed, 1 to 16).
-- FORM: WANDER (`form.wander`: eight sections walked over the map, each a scene near the last) and REC, PERFORM's
-  take: while it records a click on a scene goes there and is the take's next place.
-- MIX STAGE: WANDER (`mix.wander`, a drift about where the track stands, home again, as `mix.path`'s lanes). Points
-  that stand on one another fan out under the pointer (the kit's, any cube of several points; `K.cube.state(id).m.fanned`).
-- LO-RES NOTES: the rhythm cube's REC and WANDER (`rhythm.path`) and its path bar by bar.
-- The filter's live point: the engine's Status `filtPos` (CUT and RES with their routes and lanes, ENV, from the newest
-  voice; Synth.cpp `filtAt`), drawn as the amber ring when it is a step or more from the point.
-
-(The test `arrange: FORM ... a click on a scene adds a section` passes again: a click on a free scene's mark adds that
-mark, the nearest.)
-
-## What is built: EXPAND and cubes by touch, finished (2026-12-14)
-
-- **The whole screen.** On LO-RES `K.cube.overlay` is called by LO.frame after the transport and the tabs, with the
-  screen's rect: they are covered and out of reach. A band at the top names the cube and holds BACK (`<id>.fx.back`,
-  LO.btn, a finger's size, `cube.focus`), the one way back; the overlay's main cube has no corner square by touch.
-- **Typing agrees with what is shown.** A field (`LO.num`) whose axis's places all have names (no digit in any: an LFO's
-  nine shapes), or whose point gives its own (`b.picks`: an effect's STEP axis of up to 24 places, ECHO's 1/16 .. 1 BAR,
-  FIR ECHO's 16 MS .. 240 MS), carries `picks`, and a tap opens the kit's menu over the screen (`K.openMenu`, LO.drawMenu) titled with the
-  axis; a pick is that place exactly, one undo. Any other field opens the number pad, which reads the typed number through
-  the field's own `parse` (`valueHooks.parse`): 3 on DISTANCE is 3 M, not 3 of 127.
-- **One undo.** The overlay's fields put a value that is several commands (`b.put`) under one merge key, and PLACE's
-  point does too (`V.placeCube`, `stagePoints`): a typed or picked place for a track not yet placed (PLACE on, then the
-  place) is one undo step.
-- **The CUBES studio by touch.** Its words go through `LO.touchWords` (Click is Tap, as the tips are). The LFO step
-  (`lead` from `surface`) puts LFO 1's cube and its nine shapes first, in view as it comes, the step's words under it.
-- **Names.** WIRE draws an axis's name out past its corner or not at all (`axisName(..., past)`): one the box would push
-  down onto the cube's top (the singer's VOWEL on LO-RES THROAT; the column beside it says VOWEL) is not drawn. Every
-  axis name stays inside the cube's own box (a SLICES pad's up name may run on over the band beside it): FORM's NOTES A
-  BAR, upright on LO-RES, no longer runs across WANDER. A named
-  place's button by touch says its name whole, a word a line where it is tall and narrow (3 / IN / 64 on NOTES), or a
-  shorter true one (`CubeRead.short`, `LoCubePlace.short`: 3/64), else its picture; never cut short.
-- **FRAMES' places** are grabbed as in the other views: each its reach (`grabOf(9)`) under all, then its own `PIX.grab`
-  square over them, so places crowded into one cell stay apart.
-
-Tested: tests/ui/lores.js (`a cube EXPANDed fills the whole screen...`, `SOUND THROAT...`, the CUBES studio's LFO step
-and its words, NOTES' place names), tests/ui/cube-pages.js (LO-RES EXPAND: the whole screen, BACK), tests/ui/cube-kit.js
-(`FRAMES' places have the two-layer grab`).
-
-## What is built: effects as cubes, and FORM's play position (2026-12-14)
-
-- **Every effect's face is a SETTING cube.** Its three most musical settings are X, Y and Z, chosen by data beside the
-  effect's definition: `M.FX_CUBE` (ui/model.js) gives each of the 56 insert types three strings, `id rule [scale low high
-  unit]`, the scale and units the engine's own mapping (FILTER's cutoff 40 Hz to 15.5 kHz in octaves, DRIVE 1 to 25 times
-  in decibels, ECHO's feedback ×0.85 as decay). An SPL effect names its own: `cube TIME step FEEDBACK decay TONE oct`
-  (ui/spl/effects/delay/echo.spl; spl-effect.js reads it into `face.cube`); without the line, its first three controls
-  that are not switches, each read by its own scale. A list setting is always STEP.
-- **Each axis declares its read rule** (`A.fxAxes`, ui/os/app/mix.js; `FxAxis`): `step` (each value its own place, never
-  between: the delay's divisions, a list), `oct` (log of the quantity), `db` (log of the gain; linear where the unit is
-  already dB), `time` (log), `decay` (−log(1−f): said as the repeats it takes to die away), `slope` (1 − 1/ratio), `lin`.
-  The axis is even in its rule: halfway along FILTER's cutoff is halfway in octaves; the stored value goes back from a
-  place to the nearest setting (`of`), and fields say and parse the units (`fmt`, `parse`).
-- **On MIX** (`V.fxCube`, v-mix.js) the cube stands at the insert editor's left, the panel's height; the type row and the
-  other settings beside it (a panel's MORE is not needed: the rest are few). An SPL effect with many controls, or a
-  narrow panel, has a small cube (its face and EXPAND) and the controls the room. A drag of the point is one undo step
-  (the kit's merge). REC, RETRACE, WANDER, SLICES and EXPAND as on every cube; KEEP saves the automation's path to the
-  PATHS library; a library path dropped on it plays (`insert.lay`).
-- **The path is the effect's automation**: `insert.path {t, slot, places}` writes the gesture as the lanes INSERT n P1..P16
-  of the track's current pattern, one round a pattern, one undo step (as MIX STAGE's `mix.path`); `insert.wander` six
-  places about where it is set and home; `insert.lay` a library path. `A.fxPath` reads the lanes back as the path drawn,
-  and `A.fxAt` the place they put the point at the step playing (the live point). The engine reads these lanes already
-  (DC_LIN, 0..127 over the setting's 0..100).
-- **LO-RES** gets the same through `LO.cube` (lo-mix.js, `lo.mx.ic`): under the effect's type and program, REC, WANDER and
-  EXPAND a finger's size; the rest of the settings under it.
-- **Read.** FIR ECHO's taps are drawn as what is read (`M.firTaps`), the one kernel the screen already holds; no other
-  effect has a read, since the engine keeps none as a curve.
-- A timed TAPE LOOP's first knob is its LOOP length, a pick of its own (bars or ms): its cube is the three after it.
-
-**FORM's play position, one rule.** STOP leaves the song where it stopped: the section it stopped in is chosen
-(`U.arrange.at`), FORM's point stays at the place the song had reached (`U.arrange.stopBar`, walked by `K.cube.songAt`,
-no ease back), and PLAY goes on from that section, or from a section chosen since (the statechart's `fromAt`: the
-transport's existing locate). STOP when stopped goes back to section 1 (`home`: locate 0). Said in the manual's ARRANGE
-chapter (THE FORM) and in the statechart's table (ui/os/core/transport.js).
-
-Tested: tests/ui/song-cubes.js (`mix: an effect's SETTING cube`: the rules, the SPL line, MIX's cube and lints, a drag one
-undo, REC as lanes and their live point playing, WANDER and a library path, EXPAND with the song unchanged, LO-RES with its
-lints and EXPAND; `arrange: FORM's play position`), tests/ui/cube-pages.js (an effect among the pages EXPAND is checked on),
-tests/ui/kernel.js (the statechart's PLAY and STOP).
-
-**Closed in review** (the same day). The manual's THE SETTING CUBE and THE FORM are under 400 characters. Beside the cube
-the insert editor's settings take one column where they fit, else two with narrower labels, and FIR ECHO's taps two rows
-of four, so no value is cut short (WAH, MULTIMODE, CONVOLVER, BBD, FIR ECHO). A typed value on a list axis is its
-place's name (`1/4`); a bare number is an index only where no name holds a digit. On the face, KEEP is the first tool
-dropped when the row is short, so REC stays; each axis is named once before any is named twice, at another corner of
-its pads if need be, and two names stand a space apart. A BLOCKS box playing YOUR SONG starts it at section 1 (PLAY
-goes from the chosen section). LO-RES card headings draw an icon at 12 where it has no 16 (the studios' own).
-
-## What is built: the picture is each effect's face (2026-12-14)
-
-An insert whose effect has a picture (docs/PICTURES.md, docs/HIG.md 14) shows the picture where its SETTING cube
-was, on HI-RES and LO-RES MIX. The cube is behind EXPAND, the picture's own corner (the cube's, `K.cube.corner`). Laid
-over the page, the cube's read is the picture measured at its point (`CubeRead.picture`), drawn large beside it. The
-built-ins that have pictures are listed in docs/PICTURES.md. Tested in tests/ui/picture-faces.js.
+- Every insert's three most musical settings are X, Y and Z. `M.FX_CUBE` (ui/model.js) gives each type three strings,
+  `id rule [scale low high unit]`, with the engine's own scales and units. An SPL effect names its own:
+  `cube TIME step FEEDBACK decay TONE oct` ([echo.spl](../ui/spl/effects/delay/echo.spl)). Without the line, it is the
+  first three controls that are not switches.
+- Each axis has a read rule (`A.fxAxes`, ui/os/app/mix.js): `step` (each value its own place), `oct` (log of the
+  quantity), `db` (log of the gain), `time` (log), `decay` (-log(1-f), said as the repeats it takes to die away),
+  `slope` (1 - 1/ratio) and `lin`. The axis is even in its rule: halfway along a cutoff is halfway in octaves.
+- An effect's picture is its face in the Studio ([PICTURES.md](PICTURES.md)). The cube is for the commands above.
 
 ## What is not built
 
-The cube work's parts one and two are built: every cube is drawn by `K.cube` on both screens, paths are the song's, and
-every effect is a SETTING cube. Left, by area:
-
-- **Sound.** VECTOR on the lattice; chip waves through the cube; the chip and driver table engines as one; NOISE as its
-  own engine type (it is a TABLE on NOISE); the library waves and OSC ADDITIVE play in kept sounds but are in no menu; a song's own set as an LFO's set draws as
-  the first ROM set.
-  Meta cubes: a wave set as the far end, a pluck or a formant as a generator, a generator as a corner. The chip: Y and Z
-  registers, a generator's output captured into RAM, a chip voice playing a cube, raw (unlevelled) wave RAM frames, its
-  other macros as one-axis paths.
-- **Effects.** True kernel cubes (a stored curve at each corner, read by the insert, run by the engine: no storage
-  exists). The send effects (FX A, B, C) have no cube; a GROUP's or a pad's insert has no lanes, so no REC or WANDER.
-  Some axes are `lin` where the engine's mapping was not read.
-- **SPL.** `orbit`, `walk`, `cascade`, and the setting and form kinds; marks live in the script, not the song; a path's
-  places are clamped to the cube. CHANCE for patterns, by design (case 1).
-- **Music.** Grooves of the library as corners; motif paths and the pitch cube; an engine test of the FREE clock. A
-  path's own curve per leg (it is the sound's, MIX or smooth). MOD's LFO as a looping path, its envelope and MSEG one
-  family in `K.paths`; an LFO's DRAWN steps as a path. VOICE's vowel cube has no point and no phrase path.
-- **Seeing and touching.** A hover audition (a place heard before it is clicked). The fan-out of points on one another
-  needs a hover, so LO-RES has none. LO-RES has no WIRE, its CUBE card no point, and its CHORDS path is edited only by
-  WALK. The rhythm cube's and the operator's axes have no units (0 to 127); AZIMUTH's pad has no L or R. FORM's WIRE
-  lines cross the scene names; a short RIBBON section has no name. Small spaces crowd (the voice panel's filter); the
-  rhythm cube's frames are small at 32 steps; one-axis paths stand at raw x, y, z in FRAMES. A name gives way to the
-  point's handles, so a face with its point in the corners (CONVOLVER's) may leave an axis unnamed. On LO-RES an
-  effect's cube is reached by scrolling the INSERTS list. PAINT's GRADIENT fills its RANGE from the drawing colour, not
-  along the edited run.
-- **Tests.** No test lays a path on a DRUMS track's pad. The walks, the gate and the CPU-time tests were not run on this
-  work. The demo songs differ from what tools/make_songs.js writes today (ctest s88songs, two `spl: the demo song` UI
-  tests): whether to take the new output or fix the composer is the owner's call.
-
-## CHORDS: the circle, the table, the voices
-
-CHORDS has two views. SEQUENCE (the default) puts the circle of fifths at the page's full height on the left: the 12
-major triads outside, their relative minors inside, the key's home at the top, its own chords lit and the scale's notes
-marked. The sequence is drawn over it in order, a numbered coloured dot a chord joined by arrows, each dot ringed by
-ticks for its beats (dragged round or wheeled, in half bars). A click on a triad adds it after the chord chosen, a dot
-dragged to another triad changes that chord, a dot double-clicked goes; HOME dragged round the circle moves the key
-(`song.modulate`), and a row of chips shows every scale and mode the song can be in (`song.mode`). Beside the circle,
-the operations: the whole sequence a semitone or a fifth, to the relative or the parallel, reversed, rotated, in double
-or half time (`prog.*`); for the chord chosen a semitone, a fifth, P, L, R (`chord.walk`) and WHAT COMES NEXT. On the
-right, a table: a row a chord with its name, root or degree, quality, inversion, bass, ADD BASS, PEDAL and beats, each
-edited in place, and under it WHO FOLLOWS. VOICES is the piano roll of each chord's notes with the voice-leading
-lines; a note dragged to another tone or octave voices the chord (`chord.voicing`: an inversion where it is one, else
-the chord's own notes, MINE), and a bass lane holds pedals (`chord.pedal`).
-
-LOOP (`prog.loop`) plays the sequence round and round on its own keys sound, no scene needed, the song untouched; the
-chord sounding is lit on the circle, in the table and in VOICES. Sequences have names: ADD TO ARRANGEMENT gives one to
-a scene by name (`prog.toArrange`), ARRANGE's chord lane and section menus choose a section's sequence by name
-(`scene.prog`) or make a copy for it alone (`scene.newProg`), and SETS holds the factory's sequences and the composer's
-own, kept with the library across songs (`prog.set.*`). LO-RES CHORDS is the same model on the small screen: the
-sequence as a table, a row a chord (name, beats, quality, inversion, bass a finger each), LOOP, MOVE ALL, the scales
-as chips, SETS and ADD TO ARRANGEMENT as sheets, and the chord opened with its voicing, pedal and moves.
-
-The harmony cube is no longer a view of CHORDS: it stays on CUBE's GALLERY and in the rooms (`V.harmonyCube`,
-`V.harmonyDesc`), with its paths, WANDER, REC and KEEP. The Tonnetz and the side-by-side keys are gone.
+- **In the Studio.** Pages for the harmony cube, the rhythm cube, the song's paths, and a path's playing point. A path
+  drawn or recorded by hand.
+- **Sound.** VECTOR on the lattice; the chip and driver table engines as one; NOISE as its own engine type (it is a
+  TABLE on NOISE); a wave set as a meta cube's far end, or a pluck, a formant or a generator as a corner; a generator's
+  output captured into the chip's RAM; raw (unlevelled) wave RAM frames.
+- **Effects.** True kernel cubes, with a stored curve at each corner that the insert reads. The send effects (FX A, B,
+  C) have no cube. A group's or a pad's insert has no lanes, so no recorded path. Some axes are `lin` where the
+  engine's mapping was not read.
+- **SPL.** `orbit`, `walk`, `cascade`, and the setting and form kinds. Marks live in the script, not the song. A path's
+  places are clamped to the cube. No CHANCE for patterns, by design (case 1).
+- **Music.** The library's grooves as corners; motif paths and the pitch cube; a curve for each leg of a path; an LFO's
+  DRAWN steps as a path.
+- **Tests.** No test lays a path on a DRUMS track's pad.

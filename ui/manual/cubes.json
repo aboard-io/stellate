@@ -42,7 +42,7 @@
     {
       "name": "LARGER",
       "where": "the square at the corner of a cube",
-      "text": "Opens the cube over the whole page. Enter does the same for the cube you touched last. At the right are a field for each direction, MIX or STEP, WRAP, ORIGIN, and the PATHS of the song. The square, Escape or a click outside closes it. On the small display (LO-RES) the button is EXPAND, and BACK closes it.",
+      "text": "Opens the cube over the whole page. Enter does the same for the cube you touched last. At the right are a field for each direction, MIX or STEP, WRAP, ORIGIN, and the PATHS of the song. The square, Escape or a click outside closes it.",
       "cmds": [
         "cube.focus"
       ]
@@ -159,12 +159,6 @@
       "name": "THE CHIP",
       "where": "CHIP, the CUBE registers",
       "text": "A chip voice can write the point on each tick with three registers: CUBE for X, CUBE Y and CUBE Z. A register jumps and never slides. With the chip on STEPPED, every cube is read one corner at a time, as an old sound chip changes its waves.",
-      "cmds": []
-    },
-    {
-      "name": "ON LO-RES",
-      "where": "the small display: SOUND, CUBE, NOTES, MOD, CHIP",
-      "text": "A cube fills the screen. Its slices are at the left and its named places at the right, as buttons. Tap a name to go there, and hold it to add it to the path. REC and WANDER are below. The paths of the sound are in the bottom row: tap one to follow it and tap it again to stop.",
       "cmds": []
     }
   ],

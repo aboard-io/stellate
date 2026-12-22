@@ -63,7 +63,7 @@ The song version is 4, in `v`. `S.migrate` in the schema and `migrateSong` in th
 | more than 8 tracks | folded into 8 ([22.1](#221-eight-tracks)) |
 | older names | read under the current ones: sound types, effects, destinations, sample and preset names |
 
-The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold` and `tests/fixtures/names.json`. `tests/ui/kernel.js` checks the screen's side and `tests/s88arrange.cpp` the engine's.
+The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold` and `tests/fixtures/names.json`. `tests/commands/kernel.js` checks the JavaScript side and `tests/s88arrange.cpp` the engine's.
 
 `S.validate` checks a whole song: types and ranges, and that every reference exists, lanes have their steps, SUBs fit and do not overlap, and a drum track has a kit. `S.checkOp` checks one edit.
 
@@ -432,9 +432,9 @@ mangle.add type="ARP"
 mangle.param i=0 k="oct" value=2
 ```
 
-The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left`, `mangle.right`, `mangle.remove`, `mangle.select` and `mangle.saveSet`. Chains are edited on the machine. A mangle of your own is written in SPL ([section 55](microcode.md#55-mangles-written-in-spl)) or drawn on DESIGN ([section 49](microcode.md#49-the-effects-processors-microcode)), and plays as USER.
+The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left`, `mangle.right`, `mangle.remove`, `mangle.select` and `mangle.saveSet`. A mangle of your own is written in SPL ([section 55](microcode.md#55-mangles-written-in-spl)) or drawn on DESIGN ([section 49](microcode.md#49-the-effects-processors-microcode)), and plays as USER.
 
-The code is `src/stellate88/Mangles.cpp`, whose table is `M.MANGLES` on the screen. The tests are `tests/mangle.test.mjs`, `tests/ui/mangles.js` and, for an operator's chain, `tests/s88opmangle.cpp`.
+The code is `src/stellate88/Mangles.cpp`, whose table is `M.MANGLES` on the screen. The tests are `tests/mangle.test.mjs`, `tests/commands/mangles.js` and, for an operator's chain, `tests/s88opmangle.cpp`.
 
 ## 5. Perform
 
@@ -448,7 +448,7 @@ A performance move turns a control while the song plays, in time with it. The mo
 
 The song's default is `perform.smooth`. A move can go ONCE, LOOP or PINGPONG, and RECORD writes it into the pattern as a lane. The voices follow a move every 16 samples and the strips every sample, so a slow filter fade has no steps in it.
 
-The page PERFORM is on the machine, on both the desk and the phone (`ui/os/app/perform.js`, `ui/os/lores/lo-play.js`). It runs `perform.gesture` and `perform.master` for a move, `perform.smooth`, `perform.play`, `perform.hold` and `perform.record` for how, and `perform.stop`, `perform.clearLane` and `perform.clearTrack` to undo.
+The commands are in `ui/os/app/perform.js`: `perform.smooth`, `perform.play`, `perform.hold` and `perform.record` for how a move goes, and `perform.stop`, `perform.clearLane` and `perform.clearTrack` to undo.
 
 ### Host parameters
 
@@ -493,12 +493,12 @@ The engine is in one of two modes. In the song it plays the sections in order. I
 | Commands | For |
 | --- | --- |
 | `transport.play`, `transport.loop`, `transport.stop`, `transport.rec`, `transport.fill` | playing the song, looping the scene, recording, holding the FILL notes on |
-| `scene.launch`, `scene.capture`, `scene.rename`, `scene.delete`, `scene.prog` | scenes |
+| `scene.launch`, `scene.rename`, `scene.delete`, `scene.prog` | scenes |
 | `section.add`, `section.append`, `section.copy`, `section.ghost`, `section.unlink`, `section.move`, `section.bars`, `section.scene`, `section.remove` | the order; `ghost` repeats a section with the same scene, `copy` with a scene of its own |
 | `section.transition`, `section.txLen`, `section.autoTx` | transitions |
 | `cell.set`, `cell.newNotes`, `cell.copyNotes`, `cell.pad` | one track in one section |
 
-The Studio's arrangement shows the sections along the top with a row a track under them. The machine's is ARRANGE. The code is `src/stellate88/Song3.cpp`, `Commands.cpp` and `ui/os/app/arrange.js`. The engine test is `tests/s88arrange.cpp`.
+The Studio's arrangement shows the sections along the top with a row a track under them. The code is `src/stellate88/Song3.cpp`, `Commands.cpp` and `ui/os/app/arrange.js`. The engine test is `tests/s88arrange.cpp`.
 
 ### Scene names
 
@@ -557,7 +557,7 @@ A voice's destinations are worked out for each voice every 16 samples. A track's
 
 ### 15.3 On the screen and in a pattern
 
-On the machine, `mod.add`, `mod.src`, `mod.dst`, `mod.amt`, `mod.via` and `mod.remove` edit the routes, and `mod.modulate` starts one from a control. `lane.automate` gives a control a lane. The code is `ui/os/app/mod.js`. The test is `tests/s88dests.cpp`.
+The commands `mod.add`, `mod.src`, `mod.dst`, `mod.amt`, `mod.via` and `mod.remove` edit the routes, and `mod.modulate` starts one from a control. `lane.automate` gives a control a lane. The code is `ui/os/app/mod.js`. The test is `tests/s88dests.cpp`.
 
 ## 19. SUBs
 
@@ -605,7 +605,7 @@ A song has at most eight tracks. One with more is folded when it is read. Each e
 
 That is also how one track plays several sounds. `track.sounds` holds the extras. A section's `pc` picks one for a track: -1 changes nothing, 0 is the track's own, 1 up are the extras. Playing from the middle of a song finds the sound that would be on by then. The commands are `sound.add`, `sound.edit`, `sound.remove` and `section.pc`.
 
-The code is `src/stellate88/Fold.cpp` and `ui/os/doc/fold.js`. `tests/ui/kernel.js` checks that both give the same song.
+The code is `src/stellate88/Fold.cpp` and `ui/os/doc/fold.js`. `tests/commands/kernel.js` checks that both give the same song.
 
 ### 22.2 The voice pool
 
@@ -642,11 +642,11 @@ The composer adds up what a song takes and thins it until it fits: `B.budget` an
 
 ### 22.5 Where it is shown
 
-The Studio's processor meter shows the pool, and sets a limit of 256, 512 or 2048. The machine has the MEMORY page ([45.3](#453-the-memory-page)).
+The Studio's processor meter shows the pool, and sets a limit of 256, 512 or 2048. `memory.*` has commands for the rest ([45.3](#453-the-commands)).
 
 ### 22.6 The demo songs
 
-The songs the machine comes with have eight tracks or fewer. `tests/ui/kernel.js` checks it.
+The songs that come with it have eight tracks or fewer. `tests/commands/kernel.js` checks it.
 
 ### 22.7 Tests
 
@@ -689,7 +689,7 @@ The full tables are `FX_COST` and `INS_COST` in `src/stellate88/Model.cpp`, and 
 
 ### 22.9 The CPU meter
 
-The engine times itself: each track's voices and inserts, the strips, the groups, the sends and the main mix. Once a second of audio it publishes the milliseconds of work, the longest block, the blocks that were late, and the slots in use. The `cpu` call reads it. The Studio's meter and the machine's MEMORY page (view CPU) show it. The code is `src/stellate88/Prof.h` and `Prof.cpp`.
+The engine times itself: each track's voices and inserts, the strips, the groups, the sends and the main mix. Once a second of audio it publishes the milliseconds of work, the longest block, the blocks that were late, and the slots in use. The `cpu` call reads it. The Studio's processor meter shows it. The code is `src/stellate88/Prof.h` and `Prof.cpp`.
 
 ### 22.10 What a voice costs
 
@@ -708,7 +708,7 @@ A drum pad can be silenced without its notes being removed. There are four ways,
 
 A muted pad chokes nothing. A pad that is ringing when it is muted is cut. SMART MIX leaves muted pads out. From a keyboard, note 36 is pad 1 and 43 is pad 8, and the row repeats.
 
-The commands are `pad.mute`, `pad.solo` and, for one section, `cell.pad`. `scene.capture` records the pads that are muted. The Studio mutes pads on the track's sound and in the note editor. The test is `tests/s88padmute.cpp`.
+The commands are `pad.mute`, `pad.solo` and, for one section, `cell.pad`. The Studio mutes pads on the track's sound and in the note editor. The test is `tests/s88padmute.cpp`.
 
 ## 24. The music driver
 
@@ -737,7 +737,7 @@ Each table is up to 32 `rows` and `ops`, a bit for each operator it works on. A 
 
 Notes struck within 30 ms of each other join one chord, up to eight. Hard restart is for written notes, and not for one that slides. A patch with its filter OFF and a FILTER table gets a LOW 12. Lanes and routes can move DRIVER SPEED, VIB DEPTH, VIB SPEED, VIB DELAY and PORTAMENTO.
 
-The page is DRIVER on the machine. The commands are `drv.add`, `drv.preset`, `drv.value`, `drv.row.add`, `drv.row.value`, `drv.clear`, `drv.remove`, and `sound.toDriver`, which turns a patch into one. The code is in `src/stellate88/Synth.cpp` and `Engine.cpp`. The test is `tests/s88driver.cpp`. [Section 63](voices.md#63-chip-macros-chip-voices-and-the-buzzer) has the chip voices that build on it.
+The commands are `drv.add`, `drv.preset`, `drv.value`, `drv.row.add`, `drv.row.value`, `drv.clear`, `drv.remove`, and `sound.toDriver`, which turns a patch into one. The code is in `src/stellate88/Synth.cpp` and `Engine.cpp`. The test is `tests/s88driver.cpp`. [Section 63](voices.md#63-chip-macros-chip-voices-and-the-buzzer) has the chip voices that build on it.
 
 ## 40. Tunings
 
@@ -787,14 +787,11 @@ A sample can be as long as there is room for, up to ten minutes. What does not f
 | `unloaded` | media the song names that is not there |
 | `cards` | the ROM cards that are in |
 
-### 45.3 The MEMORY page
-
-MEMORY is on the machine, desk and phone. It has three views: MEMORY, what each store holds and the largest items; CPU, the meter of 22.9; and SYSTEM, the whole machine.
+### 45.3 The commands
 
 | Commands | For |
 | --- | --- |
-| `go.memory`, `memory.view` | the page and its view |
 | `machine.gm`, `machine.archive` | the other ROM cards |
 | `machine.dac`, `machine.led` | the converter, the LED filter |
 
-The code is `ui/os/app/memory.js`, `ui/os/app/budget.js` and `ui/os/lores/lo-memory.js`. The tests are `tests/s88budget.cpp`, `tests/s88cards.cpp` and `tests/ui/memory.js`.
+The code is `ui/os/app/memory.js` and `ui/os/app/budget.js`. The tests are `tests/s88budget.cpp` and `tests/s88cards.cpp`.

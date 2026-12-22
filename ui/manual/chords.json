@@ -191,7 +191,7 @@
     },
     {
       "name": "ONE STEP AROUND THE CIRCLE",
-      "where": "the small display (LO-RES): CHORDS, FIFTHS",
+      "where": "The console, or a script",
       "text": "Shows two neighbouring keys and the notes they share. A step clockwise changes one note of the seven: from C major to G major, F becomes F sharp. The centre returns to the key of the song. The song does not change.",
       "cmds": [
         "chords.inspect"

@@ -1,60 +1,46 @@
 # Scenes and loss
 
-Two parts of the full machine that work with recordings: scenes, which are pictures cut to the song, and Loss, which copies a sound again and again until it wears away. They are on the VIDEO and LOOPER pages. Loss is also a [phone app](IPHONE.md#try-loss-studio). In the Studio, pictures play on the VIDEO row and open from the Library.
+Two things that work with recordings: scenes, which are pictures cut to the song, and Loss, which copies a sound again and again until it wears away.
 
 - [Make a film with scenes](#make-a-film-with-scenes)
-- [Broadcast playlist](#broadcast-playlist)
 - [Copy a sound until it wears away](#copy-a-sound-until-it-wears-away)
 - [The five machines](#the-five-machines)
 - [How it works](#how-it-works)
 
 ## Make a film with scenes
 
+The Studio has [a VIDEO row](../ui/docs/video.md) of its own, with its own scenes. This section is about the scenes a script makes, with the video commands. They are kept in the song. The command `vid.render` makes a film of the song with them ([the specification, 43.30](machine/video.md)).
+
 A **scene** is a picture that can play. A **clip** is one appearance of a scene. A **layer** holds clips, and there are four. A scene can be a painting, a moving drawing, a solid shape, a photograph, a title or [an SPL picture](../ui/docs/spl-pictures.md).
 
-| To | Do this |
+| Commands | For |
 | --- | --- |
-| Try a picture | Stop the song, open Scenes and choose one. It goes round silently until you place it |
-| Put it in the film | Select a layer in Sequence, press the ruler where it should start, then Scene at Bar |
-| Move a cut | Drag the edge between two clips |
-| Fade between two | Drag the amber tab above the cut, then choose Dissolve or Wipe on the clip that comes in |
-| Change every appearance | Select the clip, Edit Scene |
-| Change only this one | Make Independent first. It gets its own drawing and colours |
-| Play it differently | [Mangle](#change-how-a-clip-plays) |
-| Hide or fade a layer | The eye, and Opacity under the timeline |
+| `vid.gen`, `vid.preset`, `vid.knob` | What a layer shows, and its settings |
+| `vid.cueAdd`, `vid.cueBar`, `vid.cueDo`, `vid.cueWipe` | A cut or a wipe at a bar |
+| `vid.mangle` | Changes how one clip plays |
+| `vid.independent` | Gives one clip a drawing and colors of its own |
+| `vid.eye`, `vid.fader` | Hides or fades a layer |
+| `paint.*`, `motion.*`, `solid.*` | Draw what a scene shows |
 
-A clip with nothing chosen shows the layer's own picture, called Layer Default. A painting holds 64 frames. A song holds 8,000 cuts and other events, over 1,000 bars.
+`node tools/spl.js --commands vid.` lists them all with their arguments.
 
-The amber bars on a layer mean the chip has more to draw than it can. Stop and use Cache Preview to see the finished picture for up to four seconds.
+A clip with nothing chosen shows the layer's own picture. A painting holds 64 frames. A song holds 8,000 cuts and other events, over 1,000 bars. [The specification](machine/video.md) has every setting.
 
 ### Change how a clip plays
 
-Mangle changes the clip you picked and no other: its speed, a loop inside it, backwards, mirrored, closer, or moving colours. Compare Before and After, then Apply. Each Pass changes it every time round: Bounce goes forward and back, Advance starts a sixteenth later, Trade Sides swaps left and right.
-
-Save Variation makes a new scene of the result. In SPL it is [`vid.mangle`](../ui/docs/spl-pictures.md#change-one-clip).
-
-## Broadcast playlist
-
-For a show that repeats for hours without a song, open More, Broadcast Playlist.
-
-1. Press **+** and pick a scene, or one of the machine's own pictures.
-2. Add words, a clock or the weather, which is made up. Choose music, a length and a wipe.
-3. Choose how often it comes round. Skip leaves it for later.
-4. On Air starts, and Off Air goes back to your song.
-
-A playlist keeps copies. If you change a painting, pick it again. The list is kept in this browser and not in the song. If it says Unsaved Playlist, the browser is full: take out a long entry.
+[`vid.mangle`](../ui/docs/spl-pictures.md#change-one-clip) changes one clip and no other: its speed, a loop inside it, backwards, mirrored, closer, or moving colors. It can change every time round. `vid.saveVariation` makes a new scene of the result.
 
 ## Copy a sound until it wears away
 
 Loss records a track and then copies the recording, and copies the copy. Alvin Lucier's *I Am Sitting in a Room* works this way.
 
-1. Open Looper, Loss Studio, and choose a loop.
-2. Raise one track under Tracks. That is what it will record.
-3. Play the song and press the red button. It starts at the next bar and stops at the length you set.
-4. Choose a machine and press **Recopy**. Each time round it makes a copy of the last copy.
-5. Press **Freeze** to hold one, and compare Original, First and Latest. Match plays them equally loud.
+1. Make a loop in Acid or Pulse, then tap **Wear it out in Loss**. Or open **Loss** in the Library, under Studios.
+2. Choose a loop. Under **What to record**, raise one part.
+3. Tap **Capture**. It starts at the next bar or beat and stops at the length you set, then plays by itself.
+4. Choose a machine and tap **Age the tape**, or set the copying to **Recopy**. Each time round it makes a copy of the last copy.
+5. Tap **Freeze this pass** to hold one. **Hear the original** compares them.
 
-**Reset** goes back to the recording. **Once** makes a single copy. **Solo** plays the loop alone. **Stop All** stops the loops and leaves the song playing. The song keeps the original, the first copy and the latest.
+**Discard the copies** goes back to the recording. **Loop alone** plays the loop without the song. **Keep as my song** brings the song and its recordings into the Studio. [On a phone](IPHONE.md#try-loss-studio) goes through it step by step.
 
 In SPL:
 
@@ -68,7 +54,7 @@ loss.set k=0 key="copy" value=2
 
 ### How much of the original do you want?
 
-**Song** at the top of the page is how loud the song is under the loops. Start at nothing and bring it up until you hear the first attack against the softened copy. It does not change what is recorded.
+**Song volume** is how loud the song is under the loops. Start at nothing and bring it up until you hear the first attack against the softened copy. It does not change what is recorded.
 
 ## The five machines
 
@@ -84,8 +70,6 @@ Record something short with a sharp attack: a door latch, a pencil tap, a spoken
 
 Each loop has its own slow wave. Set it to Feedback, 40% and 3 beats on a loop of 4 beats, and each copy is worn at a different place. Freeze holds the sound and the wave goes on.
 
-For a film, choose Latest, leave the loop playing and render as usual.
-
 ## How it works
 
 The controls are data in [ui/loss](../ui/loss) and the sound is in the engine.
@@ -97,4 +81,4 @@ The controls are data in [ui/loss](../ui/loss) and the sound is in the engine.
 | Room | [RoomCopy.h](../src/stellate88/RoomCopy.h): three pairs of walls, sound at 343 metres a second |
 | Film, Disc | [SurfaceCopy.h](../src/stellate88/SurfaceCopy.h) |
 
-They are simple models made for listening, not measurements of real equipment. The same seed gives the same damage. Recordings are 44.1 kHz stereo, and all loops share 30 seconds. [s88loss.cpp](../tests/s88loss.cpp) checks each machine, and [looper.js](../tests/ui/looper.js) the page.
+They are simple models made for listening, not measurements of real equipment. The same seed gives the same damage. Recordings are 44.1 kHz stereo, and all loops share 30 seconds. [s88loss.cpp](../tests/s88loss.cpp) checks each machine, and [loss-phone.mjs](../tests/browser/loss-phone.mjs) the page.

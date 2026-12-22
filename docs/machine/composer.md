@@ -117,7 +117,7 @@ Some kinds of music need a mix of their own. `B.MIX_PROFILES` is a list of them.
 
 ## 18. Move a song toward another genre
 
-`B.moreLike(song, {genre, amount, seed})` moves a song toward a genre by an amount from 0 to 100. At 0 the song is unchanged. The same seed gives the same result. The screen's MIX IN button ([section 34](#34-compose-a-new-song-or-a-genre-mixed-in)) uses it.
+`B.moreLike(song, {genre, amount, seed})` moves a song toward a genre by an amount from 0 to 100. At 0 the song is unchanged. The same seed gives the same result. The command `band.mixIn` ([section 34](#34-compose-a-new-song-or-a-genre-mixed-in)) uses it.
 
 The target is a song the composer builds in that genre. Its tempo, note lengths, onsets, drums, chord style, instruments and mix are the aim.
 
@@ -248,7 +248,7 @@ The composer writes the parts of a song that a person would.
 - **SUBs** ([section 19](song.md#19-subs) in [the song](song.md)) hold the fills and turnarounds, so a section is one bar with variations rather than many bars.
 - **Lanes** open the filter in a build, bring in a high-pass on the bass and keys, and fade an outro.
 - **Echo throws** raise SEND B on the last beat of a pattern in dub, reggae and chill styles.
-- **Conditions** play the ghost notes on some loops only. The FILL button plays the style's fill.
+- **Conditions** play the ghost notes on some loops only. `transport.fill` plays the style's fill.
 - **Mangles** add ECHO to dub chords, ROLL to trap hats and HUMANIZE to a played kit.
 
 `B.budget(song)` works out how many voices the busiest section needs. `B.fitBudget` thins the most expensive sounds until it fits.
@@ -267,7 +267,7 @@ The words that change a single bar are also choices of the DEVELOP mangle, so yo
 
 ### 28.8 Members, length and lyric on the screen
 
-COMPOSE has a switch for each of DRUMS, BASS, KEYS and LEAD (`band.member`), a length (`band.length`) and a LYRIC box (`band.lyric`).
+There is a switch for each of DRUMS, BASS, KEYS and LEAD (`band.member`), a length (`band.length`) and a lyric (`band.lyric`).
 
 | Length | What is written |
 | --- | --- |
@@ -285,29 +285,26 @@ A blues is twelve bars of dominant sevenths: I7 for four bars, IV7 for two, I7 f
 
 ## 34. COMPOSE: a new song, or a genre mixed in
 
-COMPOSE is a page of the full machine. Its commands are in `ui/os/app/band.js`. The Studio has its own genre editor, described below.
+The commands are in `ui/os/app/band.js`. The Studio has its own genre editor, described below.
 
-The page lists the genres by family. You can sort them by name, year, place, tempo or mode, search them, or pick one at random. The panel beside the list does three things:
-
-| Button | Command | What it does |
+| Name | Command | What it does |
 | --- | --- | --- |
 | NEW SONG | `band.newSong` | builds a song in the genre at the SEED and plays it from the top |
 | ANOTHER | `band.another` | the same with the next seed |
 | MIX IN | `band.mixIn` | moves the open song toward the genre by 25, 50, 75 or 100% ([section 18](#18-move-a-song-toward-another-genre)), then runs SMART MIX |
 | UNDO | `band.undo` | takes back the last new song or mix |
-| OPEN IN ARRANGE | `band.toArrange` | shows the song on ARRANGE |
 
-Each is one undo step. A double-click on a genre makes its song and opens it on ARRANGE (`band.play`).
+Each is one undo step. `band.play` makes a genre's song and plays it.
 
 If the song is playing when you mix in a genre, the new version starts at the next bar line and the music does not stop. The screen sends `replaceSong` instead of `setSong`. The engine holds the new song until the first sample of the next bar and splits the audio block there. Notes already sounding ring out. If a newer song arrives while one is waiting, it takes its place. With the transport stopped, the song changes at once.
 
-GENRE DESIGN is a page for editing a genre: its drums, themes, changes, sections, members and rules. Its commands are `design.genre.*`. A genre you save is listed with the others.
+GENRE DESIGN edits a genre: its drums, themes, changes, sections, members and rules. The commands are `design.genre.*`. A genre you save is listed with the others.
 
 In the Studio, the genre editor keeps your own genres in the browser under `s88_custom_genres`. Each has a name, family, base style, scale, tempo and cast. The composer then builds a song from the base style.
 
 A song through several genres in turn, called JOURNEY, is retired. MIX IN replaced it.
 
-Tests: `tests/s88replace.cpp` for the change at the bar, and the UI tests named for COMPOSE.
+Tests: `tests/s88replace.cpp` for the change at the bar, and the command tests named for COMPOSE.
 
 ## 50. The library of themes and drum patterns
 
@@ -318,7 +315,6 @@ The library lists the genres' own patterns so you can use one in any song. `B.li
 | `preset.load` with `for: 'library'` | puts the pattern on the track. The tempo, swing and key stay |
 | `preset.hear` with `for: 'library'` | plays it once on the track's sound and changes nothing |
 | `library.keep` | keeps the pattern you see under a name of yours |
-| `library.open` | opens FILES at the library |
 
 A drum track is offered drum patterns, and any other track is offered themes. You can search by part of a name, a genre or a family, and filter by feel: STRAIGHT, SWUNG, IN 3, SLOW, MID or FAST. SLOW is below 95 BPM and FAST is above 125.
 
@@ -330,7 +326,7 @@ This is one of two sections with the number 50. The other is [the filter library
 
 ## 51. The blocks
 
-Every block of the three microcodes has a page in HELP, in a chapter called THE BLOCKS. The pages are made from the microcodes' own tables by `A.help.blocks()` in `ui/os/app/help.js`, so they always match the code.
+`A.help.blocks()` in `ui/os/app/help.js` describes every block of the three microcodes. It reads the microcodes' own tables, so it always matches the code. The console's `help` finds them.
 
 | Group | Used in | Table |
 | --- | --- | --- |
@@ -338,7 +334,7 @@ Every block of the three microcodes has a page in HELP, in a chapter called THE 
 | NOTES | MANGLER DESIGN | `S88Note.NODES` |
 | PICTURES | VIDEO EFFECT and WIPE DESIGN | `S88Pix.NODES` |
 
-A page gives the block's name, what it does, its inputs and outputs, and each setting's lowest, highest and first value. A sound block's sockets are marked S for a signal and C for a control. HEAR (`help.hear`) runs the block over four plucked notes in the browser and plays the result. It does not touch the engine or your tracks. NATIVE has no HEAR, because it calls the engine's own code.
+A description gives the block's name, what it does, its inputs and outputs, and each setting's lowest, highest and first value. A sound block's sockets are marked S for a signal and C for a control. `help.hear` runs the block over four plucked notes in the browser and plays the result. It does not touch the engine or your tracks. NATIVE has no HEAR, because it calls the engine's own code.
 
 ### Your own blocks
 
@@ -352,4 +348,4 @@ You can keep a sound design as a block and use it inside others.
 
 A design holds its own copy of a block, so deleting the block changes no design. Before compiling, `S88Micro.flatten` replaces each block with the nodes inside it. Blocks may hold blocks, four deep at most. See [microcode](microcode.md) for the rest of the design tools.
 
-Tests: `tests/ui/help.js` and `tests/ui/design.js`.
+Test: `tests/commands/design.js`.

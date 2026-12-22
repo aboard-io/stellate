@@ -1,25 +1,29 @@
 # How it is built
 
-For people who change the code. It says where things are, what happens between a press and a sound, and what to run after a change. Sounds, controls and numbers are in [the machine's reference](STELLATE88.md).
+For people who change the code. It says where things are, what happens between a press and a sound, and what to run after a change. Sounds, controls and numbers are in [the specification](STELLATE88.md).
 
-## The two surfaces
+## One interface, and the commands behind it
 
-One engine and one song sit under two screens.
+The Studio is the only interface. It is `ui/index.html`, and it runs in the browser, in the plugin and in the iPhone app.
 
-| | The Studio | The full machine |
+| | The Studio's page | The hidden page |
 | --- | --- | --- |
-| Page | `ui/index.html` | `ui/machine.html` |
-| What it is | The front door: a song on one page, and the Library | The older screen, drawn on a canvas, its phone screens, and the phone studios (`?studio=acid`) |
-| Drawn by | SPL, `ui/spl/libraries/ui-*.spl`. It returns a tree and `ui/spl-ui.js` makes HTML of it | `ui/os/toolkit` on a canvas, for `ui/os/hires` and `ui/os/lores` |
-| Code | `ui/spl-ui.js` and the scripts `ui/index.html` lists | `ui/os/`, by package ([guide](../ui/os/README.md)) |
-| Runs in | The browser | The browser, the native app, the plugin and the UI tests |
+| Page | `ui/index.html` | `ui/script.html`, opened by [kernel.js](../ui/kernel.js) |
+| What it is | The song on one page, the Library, and every editor | The song's commands, with a song and an engine of its own and no screen |
+| Code | `ui/spl-ui.js`, the SPL screens `ui/spl/libraries/ui-*.spl`, and the scripts `ui/index.html` lists | The packages in `ui/os`, in the order of `ui/os/packages.json` ([guide](../ui/os/README.md)) |
 
 They share the engine (`ui/model.js`, `ui/bridge.js`, `ui/web-backend.js`, `ui/worklet.js`), the song and its undo (`ui/os/doc`), the composer (`ui/stellate.js`) and SPL (`ui/os/core/spl.js`).
 
-The Studio also uses the full machine from inside:
+These parts of the Studio use the hidden page. What happens there does not change the open song.
 
-- [machine-frame.js](../ui/machine-frame.js) shows it in a frame for rooms, loop studios, courses, tutorials and pictures. A framed room has a song of its own. **KEEP AS MY SONG** brings it over.
-- [song-runner.js](../ui/song-runner.js) runs a script in a hidden one when the script needs every command. A script that only puts a song runs in the page.
+| Part | Code | What runs there |
+| --- | --- | --- |
+| Songs that use commands | [song-runner.js](../ui/song-runner.js) | The script, from an empty song. The song it makes comes back. A script that only puts a song runs in the Studio's page |
+| Lessons | [lesson-room.js](../ui/lesson-room.js), `ui/lesson-views*.js` | The lesson's rules, `ui/os/app/rooms.js` and `room-surfaces.js` |
+| Acid, Pulse and Loss | [loop-studio.js](../ui/loop-studio.js) | The loop's song. **Keep as my song** puts it in place of the open one, and Undo brings yours back |
+| Pictures and video effects | [picture-page.js](../ui/picture-page.js) | The picture's script |
+
+A guided tutorial ([tutorial.js](../ui/tutorial.js)) works on the open song. In Node, `tests/headless.js` loads the same packages.
 
 ## Inside the Studio
 
@@ -46,7 +50,7 @@ Everything has one, written after the `#`. [routes.js](../ui/routes.js) reads an
 
 ### Songs, scripts and documents
 
-- A song is an SPL script that makes it, in `ui/spl/songs`. The public-domain pieces are in `ui/spl/scores`, written from MIDI and MusicXML files by [import_midi.mjs](../tools/import_midi.mjs). [song-spl.js](../ui/os/doc/song-spl.js) writes a script from a song and builds a song from a script. The JSON in `ui/songs` is what the full machine's FILES and the tests open.
+- A song is an SPL script that makes it, in `ui/spl/songs`. The public-domain pieces are in `ui/spl/scores`, written from MIDI and MusicXML files by [import_midi.mjs](../tools/import_midi.mjs). [song-spl.js](../ui/os/doc/song-spl.js) writes a script from a song and builds a song from a script. The JSON in `ui/songs` is what commands and the tests open.
 - The Library lists scripts by folder from `ui/spl/scripts.json`. [spl_scripts.mjs](../tools/spl_scripts.mjs) writes that file.
 - Documents are Markdown in `ui/docs`, with boxes that play. [How these documents work](../ui/docs/documents.md) is one of them.
 
@@ -61,9 +65,8 @@ Put its SPL in `ui/spl/libraries/ui-<page>.spl`, its data and actions in `ui/spl
 | `ui/` | The web app, served as it is with no build step. `s88engine.wasm` is the engine, built by `wasm/build.sh` and checked in |
 | `ui/spl/` | Everything written in SPL: genres, songs, studios, effects, presets, lessons, the Studio's screens |
 | `src/stellate88`, `src/vse88` | The sound engine and the video engine, in C++ |
-| `src/machine` | The native app: an SDL window with the full machine's JavaScript in QuickJS |
 | `src/*.cpp`, `ops/` | The C64 plugin the repository began as |
-| `tests/` | Unit tests (`*.test.mjs`), the engine's (`s88*.cpp`), the full machine's screens (`tests/ui`), real browsers (`tests/browser`, `tests/daw`) |
+| `tests/` | Unit tests (`*.test.mjs`), the engine's (`s88*.cpp`), the song's commands (`tests/commands`), real browsers (`tests/browser`, `tests/daw`) |
 | `tools/` | Generators, checks and measuring tools. Each file starts with what it does and how to run it |
 | `docs/` | [The contents](README.md). Finished plans are in `docs/archive` |
 
@@ -71,14 +74,14 @@ Put its SPL in `ui/spl/libraries/ui-<page>.spl`, its data and actions in `ui/spl
 
 | Responsibility | Source | Check |
 | --- | --- | --- |
-| Devices, file access and playback | `ui/web-backend.js`, `ui/worklet.js`, `src/machine`, native hosts | Compare host output and timing |
+| Devices, file access and playback | `ui/web-backend.js`, `ui/worklet.js`, `src/stellate88/Plugin.cpp` | Compare host output and timing |
 | Rendering, scheduling and memory | `src/stellate88`, `src/vse88` | Native tests and WebAssembly renders |
 | DSP instruction metadata | `src/stellate88/Instructions.inc` | `node tools/instructions.mjs`, then native `s88micro` |
 | DSP compiler and verifier | `ui/os/core/micro.js`, `ui/os/core/spl-effect.js` | `node tests/micro.test.mjs`, `node tests/spl.test.mjs` |
 | Musical values and reusable programs | `ui/spl/libraries/music.spl`, `ui/spl/` | Run the script whole and in a session |
-| Editing, undo and command descriptions | `ui/os/doc`, `ui/os/core`, `ui/os/app` | Command and undo tests |
+| Editing, undo and command descriptions | `ui/os/doc`, `ui/os/core`, `ui/os/app` | `node tools/test.mjs "/^spl:/"`, with the command's own page |
 | The Studio's views and actions | `ui/spl/libraries/ui-*.spl`, `ui/spl-ui.js` | `node tests/browser/run.mjs studio` |
-| The machine's views and controls | `ui/os/toolkit`, `ui/os/shell`, `ui/os/hires`, `ui/os/lores` | Layout checks and real clicks at both sizes |
+| Lessons, loops, tutorials and pictures | `ui/lesson-room.js`, `ui/loop-studio.js`, `ui/tutorial.js`, `ui/picture-page.js` | `node tests/browser/run.mjs lessons`, `loop-page`, `tutorials`, `pictures` |
 | Historical audio renders | `tests/reference/audio` | Preserved for comparison. Fresh renders belong under `build/` |
 
 Follow the [package boundaries](../ui/os/README.md). The application runs without a bundler in several hosts. Keep the document and musical operations independent of drawing.
@@ -88,7 +91,7 @@ Follow the [package boundaries](../ui/os/README.md). The application runs withou
 | You changed | Run |
 | --- | --- |
 | Any `.spl` file | `npm run spl:check`. If it says something is out of date, `npm run spl:index` |
-| The full machine's screen | `node tools/test.mjs '/^console:/'`, with the page's own name |
+| The song's commands | `node tools/test.mjs '/^console:/'`, with the part's own name |
 | The Studio | `node tests/browser/run.mjs docs`, with part of a file name from `tests/browser` |
 | One module | Its file: `node tests/spl.test.mjs` |
 | A document | `node tests/doc-links.test.mjs` and `node tests/doc-spl.test.mjs` |
@@ -107,7 +110,7 @@ JOBS=6 sh wasm/build.sh
 The engine's own tests need CMake 3.22 and a C++20 compiler, and no plugin libraries:
 
 ```sh
-cmake -S . -B build/engine -DS88_PLUGINS=OFF -DS88_NATIVE=OFF -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build/engine -DS88_PLUGINS=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build/engine --target s88micro
 ctest --test-dir build/engine -R '^s88micro$' --output-on-failure
 ```
@@ -125,7 +128,7 @@ Follow [Tremolo](../ui/spl/effects/modulation/tremolo.spl) from the editor to an
 3. **Install the program.** Running the block calls [effect_build](../ui/spl/libraries/effects.spl). Its `design.program` command stores the program in the song. Use the design on a track to put its index in a USER insert. The faceplate changes knob values by index. Moving a control on screen leaves its parameter address intact.
 4. **Process the track.** [InsertProc::user](../src/stellate88/Insert.cpp) supplies the stereo buffers, controls and clock. [Micro.cpp](../src/stellate88/Micro.cpp) verifies the program on the engine side and runs the instructions in `Machine::run`. The browser builds this same C++ for WebAssembly. [Process.cpp](../src/stellate88/Process.cpp) measures the signal before and after the insert for Design.
 
-The [editor tests](../tests/ui/spl.js) check spelling, imports and undo. [SPL tests](../tests/spl.test.mjs) compare the compiled output with reference calculations. [Insert tests](../tests/insert-levels.test.mjs) check the signals on each side of the insert.
+The [editor tests](../tests/commands/spl.js) check spelling, imports and undo. [SPL tests](../tests/spl.test.mjs) compare the compiled output with reference calculations. [Insert tests](../tests/insert-levels.test.mjs) check the signals on each side of the insert.
 
 An SPL effect compiles to a verified program. Inspect a standalone effect with `open chip` before building it. The program stores source alongside its instructions. Keep optimized kernels native where a port loses sound quality or exceeds the machine budget. Compare the SPL reference, JavaScript machine and WebAssembly output at several settings, then test one audible property directly.
 
@@ -144,34 +147,24 @@ Run `node tests/vse88.test.mjs` to compare the two implementations in WebAssembl
 
 ## Web startup
 
-The full machine's page and the native hosts load its files one at a time, in package order.
-For the installed web app, `tools/build_pwa.mjs` groups consecutive required
-scripts from that list. The Studio's files are copied one by one, and each address carries the build's version. The browser fetches the groups together and executes
-them in order. Optional scripts keep their own URLs. The offline cache stores
-the groups once and omits the individual scripts inside them.
+`ui/index.html` lists the Studio's scripts. The browser downloads them together and runs them in order. The hidden page loads its packages from `ui/os/packages.json`.
 
-The screen and web audio engine share the wavetable download. The worklet
-receives a copy so transferring its buffer leaves the original readable for
-the display and audio recovery.
+For the installed web app, `node tools/build_pwa.mjs build/pages` makes a copy of `ui` for a site of its own. It writes the build's version into every address and into the service worker, `sw.js`. The worker keeps every file the app needs, so the app works with no connection.
 
-Build with `node tools/build_pwa.mjs build/pages`, then serve that directory
-on localhost. Run `node tests/browser/pwa-startup.mjs http://localhost:8107/` with
-the server's port. A fresh studio installation caches Acid and Pulse. The
-first handoff to the full editor needs a connection. The test checks both
-studios offline, then the shared wavetable download and both editor displays
-offline after handoff.
+The engine and the screen share one download of the wavetables. The worklet gets a copy, so the original stays readable.
 
-Run `node tests/browser/pwa-update.mjs build/pages` to serve two releases locally.
-The page and worker share a build identifier. The studio compares its
-stamp with the active worker after a change of controller or a return from
-the background. An untouched launch can reload on activation within 45 seconds.
-After input, Files offers a reload once installation succeeds. The test checks
-automatic adoption, playback, an unavailable draft store and offline recovery
-of the selected section.
+`?studio=acid`, `?studio=pulse` and `?studio=loss` open those studios in the Studio. The copy also has small pages at two old addresses, `acid.html` and `machine.html`, that lead to the same places.
 
-Early Acid builds registered bare `sw.js` and served the same cached shell for every navigation. They cannot react to a change of controller. On an explicit `acid.html?studio=acid` visit (or the older `?refresh=acid` link), the replacement worker installs the studio files and reopens only that recovery window. Navigation must start without awaiting its response inside activation, since the fetch waits for activation to finish. The current shell consumes the request immediately. The full editor registers separately with `?editor=1` so its offline installation still runs after recovery.
+These tests serve `build/pages`, so make it first:
 
-Run `node tests/browser/pwa-recovery.mjs build/pages` for the stale shell case. Pass an archived Acid release directory as a second argument to check an actual saved tempo across migration and offline reload. Set `WEBKIT=1` to repeat in WebKit.
+| Run | It checks |
+| --- | --- |
+| `node tests/browser/run.mjs pwa-startup` | Acid, Pulse and Loss open online and offline, with their sound and drafts, at every address |
+| `node tests/browser/run.mjs pwa-studio` | The Studio can be installed, works offline and keeps its draft and lessons |
+| `node tests/browser/run.mjs pwa-update` | A new release arrives while Acid plays. The song goes on, the page's title says **Update ready**, and a reload has the new release and the same draft |
+| `node tests/browser/run.mjs pwa-recovery` | A phone that still has the first Acid release gets the current one, and its draft |
+
+The first Acid releases registered a bare `sw.js` that served one saved page for every address, so they cannot say that they are out of date. A visit to `acid.html` or `?refresh=acid` on such a phone reopens that window in the current Studio. Its other tabs are left alone. The current worker registers as `sw.js?editor=1`.
 
 ## Layered sounds
 
@@ -186,12 +179,6 @@ The sounds in the Voice factory come from [ui/spl/voices](../ui/spl/voices). `np
 [Render](../ui/os/app/render.js) plays the song off line and codes the film with the browser's own encoder. [mkv.js](../ui/os/host/mkv.js) writes the file. A Node program can use FFmpeg in its place, if it is installed: import `encoder` from [ffmpeg-encoder.mjs](../tools/ffmpeg-encoder.mjs) and give it to `S88Host.use({encoder})`. Stellate ships no FFmpeg.
 
 `node tests/browser/run.mjs movie-export` makes the same card with both, and checks a flash against a click. When it was last measured, before December 2026, both kept every frame and 48,000 samples a second with the two in step. FFmpeg keeps transparency and the browser does not. It needs `ffmpeg` and `ffprobe` and was not run for this guide.
-
-## Spinning Solid renderer comparison
-
-[Spinning Solid](../ui/spl/pictures/solid.spl) can also be drawn by three.js, through [three-solid.mjs](../tools/three-solid.mjs), to check the chip's drawing. `node tests/browser/three-solid.mjs` compares the two and writes pictures to `build/review/three/`. It needs the page on port 8088 and was not run for this guide.
-
-Measured before December 2026, with no graphics card in use: the chip took 0.6 to 0.7 ms for a 320 by 200 frame and three.js 2.6 to 2.7 ms. So the chip draws the pictures, and the app does not download three.js.
 
 ## Libraries from elsewhere
 

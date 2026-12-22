@@ -49,13 +49,12 @@ You play along with what you hear, and you hear it late. The recorder places the
 | browser | the microphone, after you allow it |
 | standalone app | the first two inputs of the audio device |
 | plugin | an optional stereo input, off until you route something to it |
-| native machine | the computer's default recording device |
 
 ### 44.3 Import
 
 The engine reads WAV (8, 16, 24 or 32 bits, and floating point) and AIFF. The browser and the plugin decode other formats, such as MP3 and FLAC, and hand the engine the samples. A mono file becomes two equal channels. A file with more than two keeps the first two. A file keeps its own rate, and is read at the engine's as it plays.
 
-You can also drop a file on the machine. See [section 29](screens.md#29-dropping-files-on-the-machine) in [the screens](screens.md).
+You can also drop a file on the Studio's clip page ([44.9](#449-the-studios-clip-page-and-warping)).
 
 ### 44.4 Memory
 
@@ -100,12 +99,6 @@ SMART MIX measures an AUDIO track by playing its clips. It does not estimate it 
 | `audioHash` | a checksum, for the tests |
 
 The commands a script or a button uses are `audio.*`. List them with `node tools/spl.js --commands audio.`
-
-### 44.8 The AUDIO page
-
-The AUDIO page shows the song's bars with the clips on them, the chosen take below, then the tools, the clip's settings, the recorder and the list of takes. SAMPLE's AUDIO button opens it, and so does a click on an AUDIO track in ARRANGE. On LO-RES it is a card with three views: CLIPS, EDIT and RECORD.
-
-Tests: `tests/s88audio.cpp`, `tests/s88capture.cpp`, `tests/capture.test.mjs` and `tests/ui/audio.js`.
 
 ### 44.9 The Studio's clip page, and warping
 
@@ -193,7 +186,6 @@ A port can carry MIDI clock: 24 ticks a beat, following the tempo. Playing from 
 | --- | --- |
 | plugin | the plugin's MIDI output, all ports together. The host sorts them by channel |
 | browser | the devices you choose, through Web MIDI. The choice is kept in the browser under `s88.midi` |
-| native machine | the computer's MIDI devices ([60.6](#606-midi-out-from-the-native-machine)) |
 
 Each port has an offset in milliseconds, to line up a slow or early instrument. In the plugin a negative offset delays everything else, including the audio, and the plugin reports that delay to the host.
 
@@ -201,27 +193,17 @@ Each port has an offset in milliseconds, to line up a slow or early instrument. 
 
 The machine follows one of three clocks: INTERNAL, which is its own, MIDI, or HOST in a plugin.
 
-For MIDI, it fits a straight line through the last beat of ticks and takes the tempo from that, so uneven ticks do little harm. It leans at most 4% faster or slower to catch up. If it is a whole sixteenth away, it jumps. If no tick comes for half a second, it stops following. The same method is written twice: `ui/clockin.js` for the browser and `src/stellate88/ClockIn.h` for the native machine.
+For MIDI, it fits a straight line through the last beat of ticks and takes the tempo from that, so uneven ticks do little harm. It leans at most 4% faster or slower to catch up. If it is a whole sixteenth away, it jumps. If no tick comes for half a second, it stops following. The same method is written twice: `ui/clockin.js` for the browser and `src/stellate88/ClockIn.h` for C++.
 
 A plugin does not follow MIDI clock. It follows the host.
 
-### 60.5 The MIDI page
+### 60.5 Where it is set
 
-The page has three tabs.
-
-| Tab | What is on it |
-| --- | --- |
-| ZONES | which keys play which track. See [section 59](singing-and-samples.md#59-key-zones) in [singing and samples](singing-and-samples.md) |
-| OUT | each port's device and offset, and each track's port, channel and local switch |
-| CLOCK | the source, the input, a lamp that shows it is locked, and which ports carry the clock |
+The Studio sets key zones ([section 59](singing-and-samples.md#59-key-zones) in [singing and samples](singing-and-samples.md)) under SONG, **Perform**. [MIDI](../../ui/docs/midi.md) in the manual says what else it sets and what it does not play. The rest are commands: `midi.*`, `track.midiCh` and the clock's.
 
 A zone can also send its keys straight out on a port as you play them (`thru`, 0 for off or 1 to 4).
 
-Tests: `tests/s88midiout.cpp`, `tests/clockin.test.mjs`, `tests/midi.test.mjs` and `tests/ui/zones.js`.
-
-### 60.6 MIDI out from the native machine
-
-The sound thread puts each event in a queue with the time its sound will be heard. A second thread sends it at that time. This is `src/machine/MidiOut88.h`. On a Mac it uses CoreMIDI. On other systems the native machine has no MIDI library and sends nothing. The test is `tests/s88nativemidi.cpp`.
+Tests: `tests/s88midiout.cpp`, `tests/clockin.test.mjs`, `tests/midi.test.mjs`.
 
 ## 61. The looper
 
@@ -263,9 +245,9 @@ One press moves the chosen loop on: EMPTY to REC, REC to PLAY, PLAY to DUB, DUB 
 
 KEEP copies a loop to the AUDIO track in front, as a clip locked to the tempo.
 
-### 61.4 The page
+### 61.4 The commands
 
-LOOPER shows the input's level and a row for each loop. The loop button beside the keyboard opens it. On LO-RES it is a card under MORE. The commands are `loop.*`:
+The commands are `loop.*`. In the Studio, Loss uses them, and SONG, **Perform** has a looper.
 
 ```spl
 # Record exactly one bar into the first loop, and play it a little quieter.
@@ -275,10 +257,10 @@ loop.level k=0 value=80
 
 ### 61.5 Delay, monitoring and saving
 
-**Delay.** Sound takes time to leave the machine and to come back in. The looper records earlier by that time, so a loop falls on the beat. A browser and the native machine report the time themselves. A plugin cannot know it. TRIM adds or removes up to 100 ms by hand.
+**Delay.** Sound takes time to leave the machine and to come back in. The looper records earlier by that time, so a loop falls on the beat. A browser reports the time itself. A plugin cannot know it. TRIM adds or removes up to 100 ms by hand.
 
 **MONITOR** lets you hear the input through the loop's route. It is off when the machine starts, because a microphone near a speaker will howl.
 
 **Saving.** A loop that is playing or stopped is saved with the song. `song.loops` holds an entry for each: the loop's number, its take, its length in steps, where it starts, and its level, fade and route.
 
-Tests: `tests/s88looper.cpp` and `tests/ui/looper.js`. The loss machines, which record from tracks and wear the sound down, are in [SCENES-AND-LOSS.md](../SCENES-AND-LOSS.md).
+Tests: `tests/s88looper.cpp` and `tests/commands/looper.js`. The loss machines, which record from tracks and wear the sound down, are in [SCENES-AND-LOSS.md](../SCENES-AND-LOSS.md).
