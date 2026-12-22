@@ -328,8 +328,105 @@ const fugue = (subj, o = {}) => {
   return { voices: out, len, plan: plan.slice(0, Math.max(1, upto - 2)), stage: upto, ends };
 };
 
+// ============================================================ shapes: a cloud, a ramp, a cascade
+// A CLOUD: notes thrown at random inside bounds that move (a tendency mask): the pitch range, how many a bar, how loud
+// and how long each go from their first value to their last over the phrase, through any between. A RAMP: the notes that
+// are there, one thing of each filled in between a first and a last value. A CASCADE: a note sets off the next, moved,
+// later and softer by a rule, so many times and never more. Scales here may be of any size (the pentatonics too).
+/** how a way from 0 to 1 bends: 0 straight, above 0 slow at first, below 0 fast at first @param {number} f @param {number} [k] */
+const bend = (f, k = 0) => k ? (Math.exp(k * f) - 1) / (Math.exp(k) - 1) : f;
+/** where values passed through one after another are, t (0..1) of the way @param {number[]} vals @param {number} t @param {number} [k] */
+const along = (vals, t, k) => { if (vals.length < 2) return vals[0]; const x = Math.max(0, Math.min(1, t)) * (vals.length - 1), i = Math.min(Math.floor(x), vals.length - 2);
+  return vals[i] + (vals[i + 1] - vals[i]) * bend(x - i, k); };
+/** a random source of its own for each thing drawn, so that changing one leaves the others as they fell @param {number} seed @param {number} which */
+const dice = (seed, which) => { let a = (Math.imul(seed + 1, 0x9E3779B1) ^ Math.imul(which + 1, 0x85EBCA77)) >>> 0;
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+/** every note of the keyboard in a scale, low to high (null: every note) @param {number} key @param {string | number[] | null} [scale] */
+const ladder = (key, scale) => { const iv = scale === null ? null : Array.isArray(scale) ? scale : SCALES[String(scale || 'MAJOR').toUpperCase()] || SCALES.MAJOR;
+  return Array.from({ length: 128 }, (_, n) => n).filter(n => !iv || iv.includes((((n - key) % 12) + 12) % 12)); };
+/** the nearest rung (its place), the lower of two as near @param {number[]} rungs @param {number} n */
+const rung = (rungs, n) => { let b = 0; for (let i = 1; i < rungs.length; ++i) if (Math.abs(rungs[i] - n) < Math.abs(rungs[b] - n)) b = i; return b; };
+/** a note moved by rungs, what it was off its rung kept; -1 off the keyboard @param {number[]} rungs @param {number} n @param {number} by */
+const climb = (rungs, n, by) => { let i = rungs.length - 1; while (i > 0 && rungs[i] > n) --i; const to = rungs[i + by], m = to == null ? -1 : to + n - rungs[i]; return m > 127 ? -1 : m; };
+/** @typedef {{ s: number, n: number, l: number, v: number }} VNote */
+
+/** a cloud over `steps`, one note a place at most (`grid` steps each), the same for the same seed. hits: notes a bar;
+ * pitch, vel and hold: ranges [low, high] passed through in turn; weight: where in the pitch range notes gather, LOW,
+ * MID, HIGH or EVEN, and in what turn; scale null: every semitone
+ * @param {{ steps: number, bar?: number, grid?: number, seed?: number, hits: number[], pitch: number[][], vel: number[][], hold: number[][], weight?: string[], key?: number, scale?: string | number[] | null }} o
+ * @returns {VNote[]} */
+const cloud = o => {
+  const grid = Math.max(1, Math.round(o.grid || 1)), slots = Math.ceil(o.steps / grid), seed = o.seed || 0, bar = o.bar || BAR;
+  const when = dice(seed, 0), what = dice(seed, 1), loud = dice(seed, 2), long = dice(seed, 3);
+  const t = (/** @type {number} */ i) => slots > 1 ? i / (slots - 1) : 0;
+  const range = (/** @type {number[][]} */ ps, /** @type {number} */ x) => [along(ps.map(p => Math.min(p[0], p[1])), x), along(ps.map(p => Math.max(p[0], p[1])), x)];
+  // the hits: the phrase cut into as many shares of the density as there are notes, a note somewhere in each
+  const want = Array.from({ length: slots }, (_, i) => Math.max(0, Math.min(1, along(o.hits, t(i)) * grid / bar))), all = want.reduce((a, x) => a + x, 0);
+  const count = all > 0 ? Math.max(1, Math.round(all)) : 0, taken = /** @type {boolean[]} */ (Array(slots).fill(false));
+  for (let j = 0; j < count; ++j) {
+    const x = (j + when()) * all / count; let i = 0, sum = want[0];
+    while (i < slots - 1 && sum <= x) sum += want[++i];
+    const free = (/** @type {number} */ k) => k >= 0 && k < slots && !taken[k] && want[k] > 0;
+    let d = 0; while (d < slots && !free(i + d) && !free(i - d)) ++d;
+    if (d < slots) taken[free(i + d) ? i + d : i - d] = true;
+  }
+  const rungs = ladder(o.key || 0, o.scale), weight = o.weight && o.weight.length ? o.weight : ['EVEN'];
+  /** @type {VNote[]} */ const out = [];
+  for (let i = 0; i < slots; ++i) {
+    if (!taken[i]) continue;
+    const s = i * grid, [lo, hi] = range(o.pitch, t(i)).map(Math.round), a = what(), b = what(), c = what();
+    const w = weight.length < 2 ? weight[0] : (() => { const x = t(i) * (weight.length - 1), k = Math.min(Math.floor(x), weight.length - 2); return weight[c < x - k ? k + 1 : k]; })();
+    const u = w === 'LOW' ? Math.min(a, b) : w === 'HIGH' ? Math.max(a, b) : w === 'MID' ? (a + b) / 2 : a;
+    const inside = rungs.filter(n => n >= lo && n <= hi), n = inside.length ? inside[Math.floor(u * inside.length)] : rungs[rung(rungs, (lo + hi) / 2)];
+    const [v0, v1] = range(o.vel, t(i)), [l0, l1] = range(o.hold, t(i)), l = l0 + (l1 - l0) * long();
+    out.push({ s, n, l: Math.min(o.steps - s, l < 1 ? Math.max(0.05, Math.round(l * 100) / 100) : Math.round(l)), v: Math.max(1, Math.min(127, Math.round(v0 + (v1 - v0) * loud()))) });
+  }
+  return out;
+};
+/** the notes with one thing of each filled in from the first to the last, by where they start: vel, hold (in steps) or
+ * pitch (on the scale; a chord's lowest note is on the line and the rest go with it by steps of the scale)
+ * @template {PNote} T @param {T[]} ns @param {'vel' | 'hold' | 'pitch'} what @param {number[]} vals @param {{ curve?: number, key?: number, scale?: string | number[] | null }} [o] @returns {T[]} */
+const ramp = (ns, what, vals, o = {}) => {
+  if (!ns.length || !vals.length) return ns.slice();
+  const at = ns.map(x => x.s), a = Math.min(...at), b = Math.max(...at), val = (/** @type {number} */ s) => along(vals, b > a ? (s - a) / (b - a) : 0, o.curve);
+  if (what === 'vel') return ns.map(x => Object.assign({}, x, { v: Math.max(1, Math.min(127, Math.round(val(x.s)))) }));
+  if (what === 'hold') return ns.map(x => Object.assign({}, x, { l: Math.max(0.05, Math.round(val(x.s) * 100) / 100) }));
+  const rungs = ladder(o.key || 0, o.scale), seen = new Set(), low = /** @type {Record<number, number>} */ ({});
+  for (const x of ns) low[x.s] = Math.min(low[x.s] == null ? 127 : low[x.s], x.n);
+  return ns.map(x => { const to = rung(rungs, val(x.s)), n = climb(rungs, rungs[to], rung(rungs, x.n) - rung(rungs, low[x.s])); return Object.assign({}, x, { n }); })
+    .filter(x => { const id = x.s + ':' + x.n; if (x.n < 0 || seen.has(id)) return false; seen.add(id); return true; });
+};
+const CASCADE_MAX = 32, NOTES_MAX = 1024;
+/** each note (or those on the steps `on`) and up to `count` more set off by it, each from the one before: `step` steps
+ * of the scale and `up` semitones on, `every` steps later, `fade` % softer; a list is gone through in turn, over and over.
+ * It always ends: at the count (32 at most), the end of the phrase, the keyboard's, silence, or 1024 notes in all
+ * @template {VNote} T @param {T[]} ns @param {{ count: number, end: number, step?: number[], up?: number[], every?: number[], fade?: number, on?: Set<number> | null, key?: number, scale?: string | number[] | null }} o
+ * @returns {{ notes: T[], added: number, past: number, full: boolean }} (past: how many fell after the end) */
+const cascade = (ns, o) => {
+  const rungs = ladder(o.key || 0, o.scale), count = Math.max(0, Math.min(CASCADE_MAX, Math.round(o.count))), out = ns.slice(), seen = new Set(ns.map(x => x.s + ':' + x.n));
+  const turn = (/** @type {number[] | undefined} */ l, /** @type {number} */ k, /** @type {number} */ none) => l && l.length ? l[k % l.length] : none;
+  let past = 0, full = false;
+  for (const x of ns) {
+    if (o.on && !o.on.has(x.s)) continue;
+    let s = x.s, n = x.n, v = x.v;
+    for (let k = 0; k < count && !full; ++k) {
+      s += Math.max(1, Math.round(turn(o.every, k, 2)));
+      if (s >= o.end) { past += count - k; break; }
+      n = climb(rungs, n, Math.round(turn(o.step, k, 0))); if (n < 0) break;
+      n += Math.round(turn(o.up, k, 0)); v = v * (100 - (o.fade || 0)) / 100;
+      if (n < 0 || n > 127 || v < 1) break;
+      const id = s + ':' + n; if (seen.has(id)) continue;
+      if (out.length >= NOTES_MAX) { full = true; break; }
+      seen.add(id);
+      const y = /** @type {any} */ (Object.assign({}, x, { s, n, v: Math.min(127, Math.round(v)), l: Math.min(x.l, o.end - s) })); delete y.w; delete y.ph; delete y.cl; // (a word is sung once)
+      out.push(y);
+    }
+  }
+  return { notes: out.sort((a, b) => a.s - b.s || a.n - b.n), added: out.length - ns.length, past, full };
+};
+
 const P = {
-  BAR, FUGUE_STAGES, read, write, readTracker, writeTracker, rows, tname, name, scaleOf, stepBy, SCALES,
+  BAR, FUGUE_STAGES, CASCADE_MAX, cloud, ramp, cascade, read, write, readTracker, writeTracker, rows, tname, name, scaleOf, stepBy, SCALES,
   /** semitones */ transpose: (/** @type {PNote[]} */ ns, /** @type {number} */ by) => ns.map(x => Object.assign({}, x, { n: x.n + by })),
   /** steps of the key's scale */ diatonic: (/** @type {PNote[]} */ ns, /** @type {number} */ by, /** @type {number} */ key, /** @type {string} */ scale) => ns.map(x => Object.assign({}, x, { n: stepBy(x.n, by, key, scale) })),
   /** upside down about the first note, in the key */ invert: (/** @type {PNote[]} */ ns, /** @type {number} */ key, /** @type {string} */ scale) => {

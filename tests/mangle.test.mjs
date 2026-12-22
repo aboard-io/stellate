@@ -139,6 +139,14 @@ check(same(plays('acid'), plays('acid')) && plays('acid').length > line.length, 
   check(half.length > 1 && half.length < line.length && half.every(x => line.some(y => y.s === x.s && y.n === x.n && x.v === Math.trunc(y.v * 70 / 100))), 'CALL as it starts: the response ' + half.length + ' of the call\'s ' + line.length + ' notes, softer');
 }
 
+{
+  // CASCADE: at a STEP of 14 the line again, softer; at 16 a third up. SWELL: louder over two bars, then again
+  const c = plays('cascade', [2, 2, 14, 50]), up = plays('cascade', [1, 16, 16, 0], 2), first = line[0], on = plays('scale')[0].n === first.n;
+  check(on && c.some(x => x.s === first.s + 2 && x.n === first.n && x.v === Math.trunc(first.v / 2)) && barOf(up, 0).length === line.length && barOf(up, 1).length === 2 * line.length && barOf(up, 1).some(x => x.s === first.s && [3, 4].includes(x.n - first.n)), 'CASCADE: each note again two steps later and half as loud; with a STEP of 16 a third up, a bar later');
+  const w = plays('swell', [20, 120, 2, 0], 3);
+  check(w.every(x => x.v === 20 + Math.trunc(100 * Math.trunc((x.s % 32) * 1000 / 32) / 1000)) && same(barOf(w, 2), barOf(w, 0)), 'SWELL over two bars: 20 rising to 120, then from 20 again: ' + w.map(x => x.v).join(' '));
+}
+
 // ---- the five the machine plays as written in SPL (55): CHORD, HARMONY, ROLL, ECHO and SPLIT
 {
   const { files, PORTS } = await import('../tools/mangle_progs.mjs');

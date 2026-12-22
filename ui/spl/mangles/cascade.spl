@@ -1,0 +1,14 @@
+# CASCADE: a note sets off COUNT more, each from the one before: STEP - 14 steps of the scale on (14 none, 16 a third
+# up, 12 a third down), EVERY steps later and FADE % softer. As ECHO, but moving in the song's scale; the console's
+# `cascade` writes the same as plain notes. Only in SPL: the machine has no such mangle.
+mangle CASCADE
+  about "EACH NOTE SETS OFF MORE, EACH SOME SCALE STEPS ON, LATER AND SOFTER THAN THE ONE BEFORE"
+  knob COUNT = 3
+  knob EVERY = 3
+  knob STEP = 16
+  knob FADE = 20
+  copies = 1 + min(8, COUNT)
+  shift = copy * EVERY * 12          # a step is 12
+  note = degrees(note, copy * (min(28, STEP) - 14))
+  vel = max(1, vel * fade(FADE, copy) / 1000)
+end

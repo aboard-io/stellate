@@ -646,6 +646,13 @@ interface S88PhraseApi {
   name(n: number): string;
   /** a fugue from a figure: a voice each, the length in steps, what it did in words */
   fugue(subject: PNote[], o?: { voices?: number, key?: number, scale?: string, upto?: number }): { voices: PNote[][], len: number, plan: string[], stage: number, ends: number[] }; FUGUE_STAGES: string[];
+  /** notes at random inside bounds that move over the phrase (a tendency mask) */
+  cloud(o: { steps: number, bar?: number, grid?: number, seed?: number, hits: number[], pitch: number[][], vel: number[][], hold: number[][], weight?: string[], key?: number, scale?: string | number[] | null }): (PNote & { v: number })[];
+  /** one thing of each note filled in from a first value to a last */
+  ramp<T extends PNote>(ns: T[], what: 'vel' | 'hold' | 'pitch', vals: number[], o?: { curve?: number, key?: number, scale?: string | number[] | null }): T[];
+  /** each note sets off later ones by a rule, so many and no more */
+  cascade<T extends PNote & { v: number }>(ns: T[], o: { count: number, end: number, step?: number[], up?: number[], every?: number[], fade?: number, on?: Set<number> | null, key?: number, scale?: string | number[] | null }): { notes: T[], added: number, past: number, full: boolean };
+  CASCADE_MAX: number;
 }
 declare var S88Phrase: S88PhraseApi;
 

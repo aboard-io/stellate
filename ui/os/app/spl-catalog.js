@@ -630,6 +630,7 @@ window.S88App.splFiles = {
     "answer",
     "call",
     "canon",
+    "cascade",
     "chord",
     "drop",
     "echo",
@@ -641,6 +642,7 @@ window.S88App.splFiles = {
     "roll",
     "scale",
     "split",
+    "swell",
     "thin",
     "velocity"
   ],

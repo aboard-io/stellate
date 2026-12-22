@@ -144,3 +144,55 @@ await test('a track at rest in a section says so, and where it plays', async () 
   await ok('out'); await ok('out'); sec = 1; await no('= c4 e', /rests in section 2\. To write it a part there: in s 2\. It plays in section 1/);
   await ok('in s 2'); await ok('= c4 e'); assert.equal(inSec(1).notes.length, 2);
 });
+const undone = async (line, f) => { const before = JSON.stringify(pats(track)), n = Doc.history.length; await ok(line); assert.equal(Doc.history.length, n + 1, line + ': one undo step'); f(); await ok('undo'); assert.equal(JSON.stringify(pats(track)), before, line + ': undone'); };
+await test('cloud: random notes in the key inside moving bounds, the same each time, and another draw', async () => {
+  await ok('key D MINOR');
+  const line = 'cloud c3-c4 c5-c6 hits 2 14 vel 30 120 hold 1 4 low bars 4';
+  await ok(line);
+  const a = JSON.stringify(pat().notes), ns = pat().notes, inKey = [2, 4, 5, 7, 9, 10, 0];
+  assert.equal(pat().len, 64); assert.equal(ns.length, 32);
+  assert.ok(ns.every(x => inKey.includes(x.n % 12)), 'in D minor');
+  assert.ok(ns.every(x => x.n >= 48 + 24 * x.s / 63 - 1 && x.n <= 60 + 24 * x.s / 63 + 1), 'inside the bounds');
+  assert.ok(ns.filter(x => x.s >= 32).length > 2 * ns.filter(x => x.s < 32).length, 'thicker'); assert.ok(ns[0].v < ns[ns.length - 1].v);
+  await ok(line); assert.equal(JSON.stringify(pat().notes), a);
+  assert.match(await ok('cloud again'), /seed 2/); const b = JSON.stringify(pat().notes); assert.notEqual(b, a);
+  await ok(line + ' seed 2'); assert.equal(JSON.stringify(pat().notes), b);
+  await undone('cloud again', () => {});
+  await ok('unit 1/8'); await ok('cloud c4-c5 hits 4'); assert.ok(pat().notes.every(x => x.s % 2 === 0 && x.l <= 2)); await ok('unit off');
+  await no('cloud fish', /Usage/); await no('cloud c3-c4 hits', /number after/); await no('cloud hits 40', /0 to 16/); await no('cloud bars 99', /1 to 16/); await no('cloud hits 0', /No hits/);
+});
+await test('cloud over measures stays in them and moves across the sections they cover; on drums it draws pads', async () => {
+  await ok('= c2*16'); await ok('len 16'); await ok('in ' + (track + 1) + ' s 1 m 2'); await ok('cloud c5-c6 hits 4');
+  assert.deepEqual(inSec(0).notes.filter(x => x.s < 16).map(x => x.n), Array(16).fill(36)); assert.equal(inSec(0).notes.filter(x => x.s >= 16 && x.s < 32).length, 4);
+  await no('cloud bars 2', /measures/);
+  await ok('out all'); await ok('section copy'); const bars = M.song.sections[0].bars;
+  await ok('in ' + (track + 1)); await ok('in m ' + bars + '-' + (bars + 1)); await ok('cloud c3-c3 c5-c5 hits 16');
+  const x = inSec(0).notes.filter(n => n.s >= (bars - 1) * 16), y = inSec(1).notes.filter(n => n.s < 16);
+  assert.equal(x[0].n, 48); assert.equal(y[y.length - 1].n, 72); assert.ok(x[x.length - 1].n <= y[0].n);
+  start(3); await ok('cloud snare-hat hits 8'); assert.ok(pat().notes.length && pat().notes.every(n => n.n >= 1 && n.n <= 3)); await no('cloud c3-c5', /pads/);
+});
+await test('vel, pitch and hold fill in between the first note and the last', async () => {
+  await ok('= c4 c c c c'); await ok('= c4*4'); await ok('len 16');
+  const get = f => pat().notes.map(x => x[f]);
+  await ok('vel 40 100'); assert.deepEqual(get('v'), [40, 60, 80, 100]);
+  await ok('vel 40 100 slow'); assert.ok(get('v')[1] < 60 && get('v')[3] === 100); await ok('vel 40 100 fast'); assert.ok(get('v')[1] > 60 && get('v')[0] === 40);
+  await ok('vel 90'); assert.deepEqual(get('v'), [90, 90, 90, 90]); assert.match(await ok('vel'), /90 90 90 90/);
+  await ok('hold 1 4'); assert.deepEqual(get('l'), [1, 2, 3, 4]); await ok('hold 1/8'); assert.deepEqual(get('l'), [2, 2, 2, 2]);
+  await ok('key C MAJOR'); await ok('pitch c4 c5'); assert.deepEqual(get('n'), [60, 64, 67, 72]);
+  await ok('pitch c4 c5 chromatic'); assert.deepEqual(get('n'), [60, 64, 68, 72]);
+  await undone('vel 10 20', () => assert.deepEqual(get('v'), [10, 13, 17, 20]));
+  await no('vel 200', /Usage/); await no('vel loud', /Usage/); await no('pitch h4', /Usage/); await no('hold 0', /Usage/);
+  assert.match(await ok('let vel = 3; vel = 4; say vel'), /4/); // (SPL's own names keep working)
+  start(3); await ok('drums kick x...x...'); await ok('vel 40 100'); await no('pitch c3 c5', /pads/);
+});
+await test('cascade: a note sets off later ones by a rule, and always ends', async () => {
+  await ok('key C MAJOR'); await ok('= c4@4 ~@12'); await ok('len 16');
+  await undone('cascade 4 step 2 every 3 fade 20', () => assert.deepEqual(pat().notes.map(x => [x.s, x.n, x.v]), [[0, 60, 100], [3, 64, 80], [6, 67, 64], [9, 71, 51], [12, 74, 41]]));
+  await undone('cascade 4 step 2 -1 every 4 2', () => assert.deepEqual(pat().notes.map(x => [x.s, x.n]), [[0, 60], [4, 64], [6, 62], [10, 65], [12, 64]]));
+  await undone('cascade 2 up 12 every 4', () => assert.deepEqual(pat().notes.map(x => x.n), [60, 72, 84]));
+  assert.match(await ok('cascade 32 every 4'), /3 notes added; 29 past the end/);
+  await ok('= c4*16'); await ok('len 16'); await ok('cascade 1 on 0 8 step 1 every 1'); assert.deepEqual(pat().notes.filter(x => x.n === 62).map(x => x.s), [1, 9]);
+  await ok('len 256'); for (let i = 0; i < 6; ++i) await exec('cascade 32 step 1 every 1 fade 0'); assert.ok(pat().notes.length <= 1024);
+  await no('cascade', /Usage/); await no('cascade 99', /Usage/); await no('cascade 4 every 0', /every is/); await no('cascade 4 on 5 fade 5 step', /number after/);
+  start(3); await ok('del'); await ok('drums snare x...............'); await no('cascade 3 step 1', /pads/); await ok('cascade 3 every 2'); assert.deepEqual(pat().notes.map(x => x.n), [1, 1, 1, 1]);
+});

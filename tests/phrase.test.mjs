@@ -118,4 +118,19 @@ if (failures) { console.log(failures + ' FAILED'); process.exit(1); }
   let bad = 0; const lines = ['c4 e g c5 | b4 g f d', 'c@3 d', '[c4,e,g]@3 [d e f g] ~ | a', 'c ~ ~ ~ [d e] ~ g ~', '~ | c(5,8)'];
   for (const l of lines) for (const unit of [1, 2, 4, 8, 16]) for (const mode of [undefined, 'interval']) { const a = P.read(l), t = P.write(a.notes, { unit, mode, steps: a.steps }), b = P.read(t, { unit, mode }); if (J(sn(a)) !== J(sn(b))) { bad++; console.log(unit, l, '->', t); } }
   check(!bad, 'written for a unit and read back with it: the same notes'); }
+// a cloud, a ramp, a cascade
+{ const base = { steps: 256, bar: 16, seed: 3, hits: [8], pitch: [[36, 84]], vel: [[40, 60], [90, 110]], hold: [[1, 1], [2, 6]], key: 0, scale: 'MAJOR' };
+  const mean = l => l.reduce((a, x) => a + x, 0) / l.length, of = w => mean(P.cloud(Object.assign({}, base, { weight: [w] })).map(x => x.n));
+  const c = P.cloud(base);
+  check(c.length === 128 && new Set(c.map(x => x.s)).size === 128 && J(c) === J(P.cloud(base)) && J(c) !== J(P.cloud(Object.assign({}, base, { seed: 4 }))), 'a cloud: eight a bar over sixteen bars, a step each, the same for a seed');
+  check(of('LOW') < of('MID') - 3 && of('MID') < of('HIGH') - 3, 'gathered low, in the middle, high: ' + ['LOW', 'MID', 'HIGH'].map(w => of(w).toFixed(1)).join(' '));
+  check(c.every(x => x.v >= 39 + 50 * x.s / 255 && x.v <= 61 + 50 * x.s / 255 && x.s + x.l <= 256), 'its loudness inside its bounds all the way, none past the end');
+  const d = P.cloud(Object.assign({}, base, { pitch: [[60, 62]] })); check(J(d.map(x => [x.s, x.v, x.l])) === J(c.map(x => [x.s, x.v, x.l])), 'another range moves the pitches alone');
+  check(P.cloud(Object.assign({}, base, { hits: [16] })).length === 256 && !P.cloud(Object.assign({}, base, { hits: [0] })).length && P.cloud(Object.assign({}, base, { pitch: [[61, 61]] })).every(x => x.n === 60), 'full, empty, and a range with no note of the scale in it: the nearest');
+  check(P.cloud(Object.assign({}, base, { scale: [0, 2, 4, 7, 9] })).every(x => [0, 2, 4, 7, 9].includes(x.n % 12)), 'a scale of five notes');
+  const ch = [{ s: 0, n: 60, l: 1 }, { s: 0, n: 64, l: 1 }, { s: 8, n: 60, l: 1 }, { s: 8, n: 64, l: 1 }];
+  check(J(P.ramp(ch, 'pitch', [60, 67], { key: 0, scale: 'MAJOR' }).map(x => x.n)) === J([60, 64, 67, 71]), 'a chord goes up the line in its shape');
+  const r = P.cascade([{ s: 0, n: 120, l: 1, v: 100 }], { count: 32, end: 256, step: [2], every: [1], key: 0, scale: 'MAJOR' }), q = P.cascade([{ s: 0, n: 60, l: 1, v: 100 }], { count: 32, end: 256, step: [1], every: [1], fade: 90 });
+  check(r.notes.every(x => x.n <= 127) && r.added === 2 && q.added === 2, 'a cascade ends at the top of the keyboard and at silence: ' + r.added + ', ' + q.added);
+}
 if (failures) { console.log(failures + ' FAILED'); process.exit(1); }
