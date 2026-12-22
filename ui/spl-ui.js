@@ -7883,7 +7883,7 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
-    case 'lib_none': case 'lib_set': window.S88Library?.set(act); return; // (the component library's own settings)
+    case 'lib_none': case 'lib_set': window.S88Components?.set(act); return; // (the component library's own settings)
     case 'raw_toggle_kbd': {
       ui.raw_kbd_open = !ui.raw_kbd_open;
       saveUiStateSync();

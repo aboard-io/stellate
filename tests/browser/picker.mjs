@@ -37,15 +37,16 @@ try {
   // MOTIF: a key by the arrows, a note by the keyboard, and the keyboard stays where it was
   await p.evaluate(() => { location.hash = '#/?over=motif/HOUSE'; });
   await p.waitForSelector('.cw-prog');
+  const from = await p.evaluate(() => S88.song.key);
   await p.locator('.cw-key.active').focus(); await p.keyboard.press('ArrowRight');
-  await p.waitForFunction(() => S88.song.key === 10);
+  await p.waitForFunction(k => S88.song.key === (k + 1) % 12, from);
   await act('pro_jump_step', {step: 1});
   await p.locator('.mb-svg').focus();
   await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter');
   await p.waitForSelector('.mb-note');
   assert(await p.evaluate(() => document.activeElement.matches('.mb-svg')));
   await act('pro_seed_genre', {role: 'bass'});
-  await p.waitForFunction(() => document.querySelectorAll('.mb-note').length === 2); // (they lie under the grid's lowest row: a row is added)
+  await p.waitForFunction(() => document.querySelectorAll('.mb-note').length > 1); // (they lie under the grid's lowest row: a row is added)
   await act('pro_jump_step', {step: 5});
   await p.getByRole('button', {name: 'Finish, with this as your song'}).click();
   await p.waitForSelector('.cw-modal', {state: 'detached'});

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5269,
+ "count": 5273,
  "strings": [
   {
    "id": "001698d357",
@@ -693,7 +693,7 @@
    "id": "04f63580c5",
    "text": "O clemens o pia o dulcis Virgo Maria",
    "at": [
-    "songs/chant-beat:408 map:text"
+    "songs/chant-beat:486 map:text"
    ]
   },
   {
@@ -1281,6 +1281,13 @@
    "max": 12
   },
   {
+   "id": "097cbe8720",
+   "text": "JAZZ",
+   "at": [
+    "songs/band-jazz:2122 map:added"
+   ]
+  },
+  {
    "id": "09882b51c3",
    "text": "A guitar brought in with the volume knob: no attack at all.",
    "at": [
@@ -1654,7 +1661,7 @@
    "id": "0c2c668ec1",
    "text": "TRIP HOP",
    "at": [
-    "songs/chant-beat:423 map:added"
+    "songs/chant-beat:501 map:added"
    ]
   },
   {
@@ -7220,94 +7227,61 @@
    "id": "300a061f8c",
    "text": "LOOP",
    "at": [
-    "songs/band-acid-house:186 map:play",
-    "songs/band-acid-house:213 map:play",
-    "songs/band-acid-house:342 map:play",
-    "songs/band-acid-house:370 map:play",
-    "songs/band-acid-house:746 map:play",
-    "songs/band-acid-house:755 map:play",
-    "songs/band-acid-house:757 map:play",
-    "songs/band-acid-house:765 map:play",
-    "songs/band-acid-house:786 map:play",
-    "songs/band-acid-house:795 map:play",
-    "songs/band-acid-house:797 map:play",
-    "songs/band-acid-house:805 map:play",
-    "songs/band-acid-house:1098 map:play",
-    "songs/band-acid-house:1107 map:play",
-    "songs/band-acid-house:1109 map:play",
-    "songs/band-acid-house:1117 map:play",
-    "songs/band-acid-house:1136 map:play",
-    "songs/band-acid-house:1145 map:play",
-    "songs/band-acid-house:1147 map:play",
-    "songs/band-acid-house:1155 map:play",
-    "songs/band-acid-house:1490 map:play",
-    "songs/band-acid-house:1499 map:play",
-    "songs/band-acid-house:1501 map:play",
-    "songs/band-acid-house:1509 map:play",
-    "songs/band-acid-house:1533 map:play",
-    "songs/band-acid-house:1542 map:play",
-    "songs/band-acid-house:1544 map:play",
-    "songs/band-acid-house:1552 map:play",
+    "songs/band-acid-house:181 map:play",
+    "songs/band-acid-house:209 map:play",
+    "songs/band-acid-house:281 map:play",
+    "songs/band-acid-house:310 map:play",
+    "songs/band-acid-house:631 map:play",
+    "songs/band-acid-house:640 map:play",
+    "songs/band-acid-house:642 map:play",
+    "songs/band-acid-house:650 map:play",
+    "songs/band-acid-house:673 map:play",
+    "songs/band-acid-house:682 map:play",
+    "songs/band-acid-house:684 map:play",
+    "songs/band-acid-house:692 map:play",
+    "songs/band-acid-house:994 map:play",
+    "songs/band-acid-house:1003 map:play",
+    "songs/band-acid-house:1005 map:play",
+    "songs/band-acid-house:1013 map:play",
+    "songs/band-acid-house:1032 map:play",
+    "songs/band-acid-house:1041 map:play",
+    "songs/band-acid-house:1043 map:play",
+    "songs/band-acid-house:1051 map:play",
+    "songs/band-acid-house:1412 map:play",
+    "songs/band-acid-house:1421 map:play",
+    "songs/band-acid-house:1423 map:play",
+    "songs/band-acid-house:1431 map:play",
+    "songs/band-acid-house:1452 map:play",
+    "songs/band-acid-house:1461 map:play",
+    "songs/band-acid-house:1463 map:play",
+    "songs/band-acid-house:1471 map:play",
+    "songs/band-acid-house:1578 map:play",
     "songs/band-acid-house:1587 map:play",
-    "songs/band-acid-house:1596 map:play",
-    "songs/band-acid-house:1598 map:play",
-    "songs/band-acid-house:1606 map:play",
-    "songs/band-acid-house:1628 map:play",
-    "songs/band-acid-house:1637 map:play",
-    "songs/band-acid-house:1639 map:play",
-    "songs/band-acid-house:1647 map:play",
-    "songs/band-acid-house:1714 map:play",
-    "songs/band-acid-house:1723 map:play",
-    "songs/band-acid-house:1837 map:play",
-    "songs/band-acid-house:1846 map:play",
-    "songs/band-acid-house:1855 map:play",
-    "songs/band-afrobeat:122 map:play",
-    "songs/band-afrobeat:151 map:play",
-    "songs/band-afrobeat:288 map:play",
-    "songs/band-afrobeat:315 map:play",
-    "songs/band-afrobeat:513 map:play",
-    "songs/band-afrobeat:549 map:play",
-    "songs/band-afrobeat:584 map:play",
-    "songs/band-afrobeat:593 map:play",
-    "songs/band-afrobeat:595 map:play",
-    "songs/band-afrobeat:615 map:play",
-    "songs/band-afrobeat:624 map:play",
-    "songs/band-afrobeat:626 map:play",
-    "songs/band-afrobeat:677 map:play",
-    "songs/band-afrobeat:686 map:play",
-    "songs/band-afrobeat:688 map:play",
-    "songs/band-afrobeat:708 map:play",
-    "songs/band-afrobeat:717 map:play",
-    "songs/band-afrobeat:719 map:play",
-    "songs/band-afrobeat:868 map:play",
-    "songs/band-afrobeat:889 map:play",
-    "songs/band-afrobeat:924 map:play",
-    "songs/band-afrobeat:933 map:play",
-    "songs/band-afrobeat:935 map:play",
-    "songs/band-afrobeat:956 map:play",
-    "songs/band-afrobeat:965 map:play",
-    "songs/band-afrobeat:967 map:play",
-    "songs/band-afrobeat:1024 map:play",
-    "songs/band-afrobeat:1033 map:play",
-    "songs/band-afrobeat:1035 map:play",
-    "songs/band-afrobeat:1056 map:play",
-    "songs/band-afrobeat:1065 map:play",
-    "songs/band-afrobeat:1067 map:play",
-    "songs/band-afrobeat:1120 map:play",
-    "songs/band-afrobeat:1176 map:play",
+    "songs/band-acid-house:1589 map:play",
+    "songs/band-acid-house:1597 map:play",
+    "songs/band-acid-house:1616 map:play",
+    "songs/band-acid-house:1625 map:play",
+    "songs/band-acid-house:1627 map:play",
+    "songs/band-acid-house:1635 map:play",
+    "songs/band-acid-house:1712 map:play",
+    "songs/band-acid-house:1721 map:play",
+    "songs/band-acid-house:1956 map:play",
+    "songs/band-acid-house:1965 map:play",
+    "songs/band-acid-house:1974 map:play",
     "songs/band-afrobeat:1198 map:play",
-    "songs/band-afrobeat:1324 map:play",
-    "songs/band-afrobeat:1333 map:play",
-    "songs/band-afrobeat:1398 map:play",
-    "songs/band-afrobeat:1407 map:play",
-    "songs/band-afrobeat:1428 map:play",
-    "songs/band-afrobeat:1437 map:play",
-    "songs/band-bossa:860 map:play",
-    "songs/band-bossa:869 map:play",
-    "songs/band-bossa:1129 map:play",
-    "songs/band-jazz:1187 map:play",
-    "songs/band-jazz:1391 map:play",
-    "songs/band-jazz:1400 map:play",
+    "songs/band-afrobeat:1309 map:play",
+    "songs/band-afrobeat:1387 map:play",
+    "songs/band-afrobeat:1506 map:play",
+    "songs/band-afrobeat:1555 map:play",
+    "songs/band-afrobeat:1564 map:play",
+    "songs/band-afrobeat:1611 map:play",
+    "songs/band-afrobeat:1620 map:play",
+    "songs/band-bossa:1113 map:play",
+    "songs/band-bossa:1122 map:play",
+    "songs/band-bossa:1397 map:play",
+    "songs/band-jazz:1498 map:play",
+    "songs/band-jazz:1704 map:play",
+    "songs/band-jazz:1713 map:play",
     "songs/river:97 map:play",
     "songs/river:161 map:play",
     "songs/river:170 map:play",
@@ -8210,7 +8184,7 @@
    "id": "3571c16c08",
    "text": "Ad te clamamus exsules filii Hevae | ad te suspiramus gementes et flentes",
    "at": [
-    "songs/chant-beat:411 map:text"
+    "songs/chant-beat:489 map:text"
    ]
   },
   {
@@ -8889,7 +8863,7 @@
    "id": "39997a6af4",
    "text": "vita dulcedo et spes nostra salve",
    "at": [
-    "songs/chant-beat:407 map:text"
+    "songs/chant-beat:485 map:text"
    ]
   },
   {
@@ -13567,6 +13541,13 @@
    ]
   },
   {
+   "id": "5944ae2541",
+   "text": "keys",
+   "at": [
+    "songs/band-afrobeat:2294 map:added"
+   ]
+  },
+  {
    "id": "594b0cae53",
    "text": "Whichever edge arrives first wins. Try MAX to make a box.",
    "at": [
@@ -14650,7 +14631,7 @@
    "id": "6052f29cfd",
    "text": "Gloria Patri et Filio | et Spiritui Sancto",
    "at": [
-    "songs/chant-beat:413 map:text"
+    "songs/chant-beat:491 map:text"
    ]
   },
   {
@@ -15087,7 +15068,7 @@
    "id": "62abc4b478",
    "text": "bass",
    "at": [
-    "songs/chant-beat:423 map:added"
+    "songs/chant-beat:501 map:added"
    ]
   },
   {
@@ -16013,6 +15994,16 @@
    ]
   },
   {
+   "id": "6819b362cf",
+   "text": "AFROBEAT",
+   "at": [
+    "songs/band-afrobeat:2293 map:added",
+    "songs/band-afrobeat:2294 map:added",
+    "songs/band-afrobeat:2295 map:added",
+    "songs/band-afrobeat:2296 map:added"
+   ]
+  },
+  {
    "id": "683329f00e",
    "text": "Each repeat is crisper than the one before.",
    "at": [
@@ -16145,7 +16136,7 @@
    "id": "69000342ac",
    "text": "Eia ergo advocata nostra | illos tuos misericordes oculos ad nos converte",
    "at": [
-    "songs/chant-beat:412 map:text"
+    "songs/chant-beat:490 map:text"
    ]
   },
   {
@@ -20987,7 +20978,9 @@
    "id": "8aaee0548e",
    "text": "drums",
    "at": [
-    "songs/chant-beat:423 map:added"
+    "songs/band-afrobeat:2293 map:added",
+    "songs/band-bossa:1938 map:added",
+    "songs/chant-beat:501 map:added"
    ]
   },
   {
@@ -21380,6 +21373,16 @@
    "text": "STG",
    "at": [
     "studios/harmony-lab:38 tab(label)"
+   ]
+  },
+  {
+   "id": "8cb33b2754",
+   "text": "lead",
+   "at": [
+    "songs/band-afrobeat:2295 map:added",
+    "songs/band-afrobeat:2296 map:added",
+    "songs/band-bossa:1939 map:added",
+    "songs/band-jazz:2122 map:added"
    ]
   },
   {
@@ -22701,11 +22704,11 @@
     "scores/tchaikovsky-mazurka-in-d-minor:18 map:text",
     "scores/tchaikovsky-old-french-song:18 map:text",
     "scores/viardot-havanaise:19 map:text",
-    "songs/band-acid-house:14 map:text",
-    "songs/band-afrobeat:14 map:text",
-    "songs/band-bossa:14 map:text",
+    "songs/band-acid-house:13 map:text",
+    "songs/band-afrobeat:13 map:text",
+    "songs/band-bossa:13 map:text",
     "songs/band-jazz:14 map:text",
-    "songs/chant-beat:14 map:text"
+    "songs/chant-beat:25 map:text"
    ]
   },
   {
@@ -23427,7 +23430,9 @@
    "id": "996a8771d1",
    "text": "BOSSA",
    "at": [
-    "presets/mangles:75 map:text"
+    "presets/mangles:75 map:text",
+    "songs/band-bossa:1938 map:added",
+    "songs/band-bossa:1939 map:added"
    ]
   },
   {
@@ -35537,7 +35542,7 @@
    "id": "ea4a371e85",
    "text": "DUB",
    "at": [
-    "songs/chant-beat:423 map:added",
+    "songs/chant-beat:501 map:added",
     "studios/perform-desk:25 pad_rect(label)"
    ]
   },
@@ -35922,7 +35927,7 @@
    "id": "ec78a59b92",
    "text": "Salve Regina mater misericordiae",
    "at": [
-    "songs/chant-beat:407 map:text"
+    "songs/chant-beat:485 map:text"
    ]
   },
   {

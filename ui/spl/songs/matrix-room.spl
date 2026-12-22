@@ -16,8 +16,8 @@ song.bpm value=72
 song.key value=2
 song.scale value="MINOR"
 mix.gain value=2
-preset.load for="fx" slot=2 name="LONG HALL"
-preset.load for="fx" slot=0 name="ECHO 1/8 DOT"
+preset.load for="fx" slot=2 name="Long hall"
+preset.load for="fx" slot=0 name="Dotted-eighth echo"
 tracks(4)
 
 # ---- strings: the 1004s' pulses, each width moved by its own wander

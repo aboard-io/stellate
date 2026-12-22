@@ -77,7 +77,7 @@
   "bpm": 142,
   "bars": 56,
   "length": "1:35",
-  "tracks": 4
+  "tracks": 6
  },
  {
   "file": "band-afrobeat.json",
@@ -87,7 +87,7 @@
   "bpm": 119,
   "bars": 88,
   "length": "2:57",
-  "tracks": 4
+  "tracks": 8
  },
  {
   "file": "band-jazz.json",
@@ -97,7 +97,7 @@
   "bpm": 161,
   "bars": 80,
   "length": "1:59",
-  "tracks": 4
+  "tracks": 5
  },
  {
   "file": "band-acid-house.json",
