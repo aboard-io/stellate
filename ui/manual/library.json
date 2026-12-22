@@ -53,13 +53,13 @@
     {
       "name": "GRANULAR",
       "where": "MIX, an insert's TYPE",
-      "text": "Keeps the last seconds of the track and plays grains of it, scattered. POSITION is how far back they come from, up to 3 seconds. SIZE is how long each is, DENSITY how many a second. PITCH at 50 is as played; either way it goes to two octaves, in semitones. SPREAD puts each at its own place, left to right. FEEDBACK sends the grains round again. FREEZE ON stops the recording: the grains go on over what was kept.",
+      "text": "Keeps the last seconds of the track and plays grains of it, scattered. POSITION is how far back they come from, up to 3 seconds. SIZE is how long each is, DENSITY how many a second. PITCH at 50 is as played, and goes two octaves either way. SPREAD puts them left to right. FEEDBACK sends the grains round again. FREEZE ON stops the recording: the grains go on over what was kept.",
       "cmds": []
     },
     {
       "name": "AMP",
       "where": "MIX, an insert's TYPE",
-      "text": "A guitar amplifier and its speaker, worked out from the circuit. GAIN is how hard the first valve drives the second: clean, then a growl on the loud notes, then a wall. BASS, MIDDLE and TREBLE are a real tone stack, so each pulls on the others and MIDDLE down scoops the sound. MASTER drives the output pair until its supply sags and a hard chord blooms after it hits. CABINET is the speaker: a 1X12 open at the back, a closed 4X12, a 1X15 for a bass, or OFF to follow it with a CONVOLVER's impulse. What goes in is made mono. The level stays about where it was as you turn it up.",
+      "text": "A guitar amplifier and its speaker, worked out from the circuit. GAIN goes from clean, through a growl on the loud notes, to a wall. BASS, MIDDLE and TREBLE each pull on the others; MIDDLE down scoops the sound. MASTER drives the output pair until its supply sags. CABINET is the speaker: 1X12, 4X12, a 1X15 for a bass, or OFF. What goes in is made mono; the level stays about where it was.",
       "cmds": []
     },
     {

@@ -35,7 +35,7 @@
     {
       "name": "EFFECT, TRIM AND CUBE",
       "where": "the row under the tools",
-      "text": "GAIN sets how many dB the GAIN tool adds or takes away. STRETCH and WINDOW set how many times longer the STRETCH tool makes the sound, at its own pitch, and how smooth it comes out: up to five minutes. EFFECT picks one of the track's inserts (as set on MIX) or its EQ, and APPLY records it into the selection, or the take, as it sounds. TRIM makes the clip play only the selection; WHOLE plays all of the take again. REMOVE takes the clip off the track. CUBE makes the selection (or the clip) into a wave cube the song keeps.",
+      "text": "GAIN sets how many dB the GAIN tool adds or takes away. STRETCH and WINDOW set how much longer the STRETCH tool makes the sound, and how smooth. EFFECT picks one of the track's inserts or its EQ, and APPLY records it into the selection or the take. TRIM plays only the selection; WHOLE plays all of the take. REMOVE takes the clip off. CUBE makes it into a wave cube the song keeps.",
       "cmds": ["audio.gain", "audio.stretchBy", "audio.window", "audio.fx", "audio.effect", "audio.trim", "audio.untrim", "audio.remove", "audio.cube"]
     },
     {
