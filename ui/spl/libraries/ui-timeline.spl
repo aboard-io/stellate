@@ -252,4 +252,4 @@ def render_raw_timeline(song_d, st, ctx)
   ])
 end
 
-# ---- 4. HORIZONTAL BUSES, SEND FX & FINAL MIX ROWS (full DSP-88 FX controls!)
+# ---- 4. HORIZONTAL BUSES, SEND FX & FINAL MIX ROWS 
