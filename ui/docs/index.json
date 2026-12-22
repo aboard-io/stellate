@@ -1196,6 +1196,94 @@
   ]
  },
  {
+  "name": "panels",
+  "title": "Write a panel",
+  "about": "A panel is the set of controls that somebody else will use on what you made. This page starts with one knob, makes a row of them in a loop, builds a small instrument, and ends with the front of an effect.",
+  "group": "Scripting",
+  "order": 3,
+  "cells": 11,
+  "heads": [
+   {
+    "id": "one-control-is-a-map",
+    "text": "One control is a map"
+   },
+   {
+    "id": "all-the-kinds",
+    "text": "All the kinds"
+   },
+   {
+    "id": "many-from-a-loop",
+    "text": "Many from a loop"
+   },
+   {
+    "id": "a-panel-that-changes-with-a-choice",
+    "text": "A panel that changes with a choice"
+   },
+   {
+    "id": "name-what-the-ear-hears",
+    "text": "Name what the ear hears"
+   },
+   {
+    "id": "the-front-of-an-effect",
+    "text": "The front of an effect"
+   },
+   {
+    "id": "a-whole-studio",
+    "text": "A whole studio"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "commands",
+  "title": "Finding a command",
+  "about": "There are two sets of commands here: short words you type at the console, and the longer ones that scripts use, with a dot in them. This page shows how to find the one you want, and what to do when it refuses.",
+  "group": "Scripting",
+  "order": 4,
+  "cells": 8,
+  "heads": [
+   {
+    "id": "ask-the-console",
+    "text": "Ask the console"
+   },
+   {
+    "id": "look-round",
+    "text": "Look round"
+   },
+   {
+    "id": "the-short-words-by-what-they-do",
+    "text": "The short words by what they do"
+   },
+   {
+    "id": "many-at-once",
+    "text": "Many at once"
+   },
+   {
+    "id": "your-own-words",
+    "text": "Your own words"
+   },
+   {
+    "id": "commands-with-a-dot",
+    "text": "Commands with a dot"
+   },
+   {
+    "id": "find-the-name-of-something",
+    "text": "Find the name of something"
+   },
+   {
+    "id": "when-it-refuses",
+    "text": "When it refuses"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
   "name": "live",
   "title": "Playing live",
   "about": "A song on the timeline plays itself. This page is about the parts of the Studio you play with your hands: the looper, the two decks, the keyboard zones and the studios.",

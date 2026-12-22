@@ -1126,6 +1126,7 @@
     if (!m || !line) return message;
     const s = scope(src.split('\n').slice(0, line - 1).join('\n'));
     const hint = nearby(m[2], m[1] === 'FUNCTION' ? s.funcs.concat(funcs) : s.names.concat(s.local ? [] : names));
+    if (hint && hint.toUpperCase() === m[2].toUpperCase()) return 'NO ' + m[1] + ' ' + m[2] + ' here. A function sees what it is given: put it in the brackets'; // (it is made outside this function)
     return hint ? 'NO ' + m[1] + ' ' + m[2] + '. Did you mean ' + hint + '?' : message;
   }
 
