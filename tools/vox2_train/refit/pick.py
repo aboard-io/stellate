@@ -1,7 +1,8 @@
-"""Which of the sentences was that: a recogniser picks one for each render (pip install pocketsphinx scipy): pick.py PREFIX..."""
-import sys,glob,time,numpy as np,scipy.signal as S
+"""Which of the sentences was that: a recogniser picks one for each render (pip install pocketsphinx scipy): pick.py PREFIX...
+(SENTENCES=FILE: another list, NAME<tab>TEXT a line)"""
+import os,sys,glob,time,numpy as np,scipy.signal as S
 from pocketsphinx import Decoder
-T=dict(l.rstrip('\n').split('\t') for l in open(__file__.replace('pick.py','sentences.txt')));d=Decoder(samprate=16000,loglevel='FATAL',lm=None)
+T=dict(l.rstrip('\n').split('\t') for l in open(os.environ.get('SENTENCES') or __file__.replace('pick.py','sentences.txt')));d=Decoder(samprate=16000,loglevel='FATAL',lm=None)
 for k in list(T):
     if not all(d.lookup_word(w) for w in T[k].split()):T.pop(k)
 d.add_jsgf_string('g','#JSGF V1.0; grammar g; public <s> = '+' | '.join(T.values())+';');d.activate_search('g')
