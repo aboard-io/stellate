@@ -56,6 +56,23 @@ A player turns notes, velocity, MPE, lanes and phrase marks into movements over 
 - **Everything can move during a note**, including size, material and shape. When a stored length or stiffness changes, the energy is accounted for, so growing a body cannot make it louder for nothing.
 - One new format for patches and codes. The shipped presets, songs and demos are converted to it once, and the old readers are deleted.
 
+### Neural 9 keeps changing
+
+Neural 9 is never finished and never frozen. Any stream may improve it. While the rebuild is under way, changes go through the `modeller` branch so that two people do not rewrite one file.
+
+Its patch is also something that moves. Cables, amounts, joints and even which model sits in a slot can change while a note sounds, by crossfade, with no click.
+
+Ideas to build, best first:
+
+1. **A cube of patches.** Eight corners, each a whole Neural 9 patch. The place in the cube is the sound, a path through it is a performance, and an MPE finger moves its own note through it.
+2. **A rack in a slot, and Neural 9 as a module.** Either can hold the other, to a set depth.
+3. **A cube as a body.** X is size, Y is material, Z is shape. A cello becomes a bell becomes a room while it is bowed.
+4. **A patch that listens.** Another track, a kick or a voice sets where the patch is. The bass moves toward metal when the snare hits.
+5. **Growth.** From one patch, make eight neighbours to hear, keep one, and go again. The kept ones are the corners of a cube.
+6. **Memory.** A patch that drifts toward what has been played, and forgets slowly.
+7. **Sections.** One patch, many players, each at a slightly different place in the cube, who hear each other.
+8. **Patches as sequences.** Each step may carry a cable as well as a note.
+
 ## 6. Safety, cost and fitting
 
 - A joint may lose energy and never makes any, except through a player's work, which is counted. Tests keep the books.
