@@ -313,7 +313,7 @@ def read_speech(sdir, base):
 def corpus_rate(corpus_root):
     rates = []
     for _, dirname, _, _ in SPEAKERS:
-        labs = sorted(glob.glob(os.path.join(corpus_root, dirname, 'lab', '*.lab')))
+        labs = sorted(glob.glob(os.path.join(corpus_root, dirname, 'lab', 'arctic_*.lab')))   # (rms has a stray file named *.lab)
         if labs:
             rates.append(read_speech(os.path.join(corpus_root, dirname), os.path.splitext(os.path.basename(labs[0]))[0])[1])
     if not rates or not min(rates):
