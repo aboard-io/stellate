@@ -111,7 +111,9 @@
     ["BCMP","B","B","B",2,0,1,0,3,4],
     ["KSEL","W","K","K",1,1,0,0,0,4],
     ["DCUBIC","B","B","L",18,0,0,0,0,4],
-    ["BQGATE","B","B","Q",11,0,1,0,31,4]
+    ["BQGATE","B","B","Q",11,0,1,0,31,4],
+    ["BSTEP","B","B","W",10,0,1,9,8191,4],
+    ["BPICK","B","B","K",3,0,1,1,63,4]
   ]/*END*/;
   // the native blocks a program may call (NATIVE): the machine's own inserts, each at its price, in the engine's order
   // (USER and MULTIMODE left out; Model.cpp INSERT_NAMES and INS_COST, held to them by tests/s88micro.cpp). A name may end in ":m", the slot's mode.
@@ -165,13 +167,15 @@
   const kName = (/** @type {number} */ x) => x < KIN ? INPUTS[x] : isInput(x) ? 'P' + (x - KP5 + 5) : 'K' + x;
   /** the price of a program's line memory (mc::linePrice): nothing for the first 6.4 seconds, a cycle each 0.4 after */
   const linePrice = (/** @type {number} */ secs) => secs > LINE_FREE + 1e-9 ? Math.floor((secs - LINE_FREE) / LINE_STEP - 1e-9) + 1 : 0;
+  /** the scalar registers an instruction keeps from K b (mc::spanOf): BSTEP's and BPICK's by their stages */
+  const spanOf = (/** @type {any[]} */ o, /** @type {number} */ imm) => o[0] === 'BSTEP' ? 9 + ((imm >> 8) & 15) : o[0] === 'BPICK' ? (imm >= 32 ? 1 : 1 + (imm & 15)) : o[7] || 0;
   /** (version 4) the block registers an instruction reads and writes (mc::blockAccess): a region's copies in and out */
   function blockAccess(c) {
     const o = OPS[c[0]], q = o[8] ? c[4] | 0 : 0, rd = [], wr = [];
     if (o[2] === 'B') rd.push(c[2]); if (o[3] === 'B') rd.push(c[3]);
     switch (o[0]) {
       case 'BVCO': rd.push((q >> 4) & 15, (q >> 8) & 15, (q >> 12) & 15); break;
-      case 'BLADDER': case 'BSVF': case 'BDIODE': rd.push(q & 15, (q >> 4) & 15); break;
+      case 'BSTEP': case 'BLADDER': case 'BSVF': case 'BDIODE': rd.push(q & 15, (q >> 4) & 15); break;
       case 'BFOLD': case 'BSH': case 'BLPG': case 'BSEL': case 'BQGATE': rd.push(q & 15); break;
       case 'DLOOP': case 'BCOMB': rd.push((q >> 4) & 15); break;
     }
@@ -286,8 +290,9 @@
       if (o[0] === 'BQ' && imm !== 0 && imm !== 1) return fail(at + 'A CHANNEL IS 0 OR 1');
       if ((c[5] || 0) > 1 || (o[1] === 'V' && c[5])) return fail(at + 'A FLAG');
       if ((o[9] || 1) > v) return fail(at + 'AN INSTRUCTION OF A LATER MICROCODE');
-      if ((o[7] || 0) > 0 && (c[3] || 0) + (o[7] || 0) > nk) return fail(at + 'AN OPERAND OUT OF RANGE');
       if ((o[8] || 0) > 0 && !(Number.isInteger(imm) && imm >= 0 && imm <= (o[8] || 0))) return fail(at + 'A CONSTANT OUT OF RANGE');
+      if ((o[7] || 0) > 0 && (c[3] || 0) + spanOf(o, imm) > nk) return fail(at + 'AN OPERAND OUT OF RANGE');
+      if (o[0] === 'BPICK' && imm > 48) return fail(at + 'A CONSTANT OUT OF RANGE');
       const inside = rate >= 0;
       if (o[0] === 'SAMPLE') { // (spec 74: inside an UP, a sample of its rate at a time)
         if (region >= 0) return fail(at + 'A SAMPLE REGION INSIDE A SAMPLE REGION');
@@ -408,6 +413,7 @@
   // ---------------------------------------------------------------- the nodes a graph is made of
   // ins and outs: [name, 'a' (audio: a block) or 'c' (control: a value a chunk)]; params: [name, default, min, max]
   // (an input not wired takes the param of its name). A control wired to an audio input is held across the block.
+  const STAGES = Array.from({ length: 16 }, (_, i) => i + 1); // (a sequencer: STEPS, ROW)
   const NODES = /** @type {Record<string, MicroNodeType>} */ ({
     IN: { group: 'IO', ins: [], outs: [['L', 'a'], ['R', 'a']], params: [], about: 'THE TRACK, LEFT AND RIGHT' },
     OUT: { group: 'IO', ins: [['L', 'a'], ['R', 'a']], outs: [], params: [], about: 'WHAT COMES OUT, LEFT AND RIGHT' },
@@ -474,6 +480,13 @@
       about: 'A FUNCTION GENERATOR, 0 TO 1: IT RISES (SECONDS) AND FALLS. MODE 0: FIRED EACH TIME TRIG RISES OVER A HALF. MODE 1: IT CYCLES, AN LFO. MODE 2: HELD AT THE TOP WHILE TRIG IS HIGH, A GATE\'S ENVELOPE. SHAPE BENDS IT: -1 SLOW AT FIRST, 1 QUICK AT FIRST' },
     SH: { group: 'SHAPE', ins: [['in', 'a'], ['trig', 'a']], outs: [['out', 'a']], params: [], about: 'SAMPLE AND HOLD: THE SIGNAL AS IT WAS WHEN TRIG LAST ROSE OVER A HALF. NOISE IN: A NEW RANDOM VALUE EACH TIME' },
     SLEW: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['up', 0.05, 0, 60], ['down', 0.05, 0, 60]], about: 'A SLEW: THE SIGNAL FOLLOWED NO FASTER THAN 1 IN UP SECONDS RISING, DOWN SECONDS FALLING. A GLIDE BETWEEN NOTES; A GATE MADE AN ENVELOPE. A KNOB IN STARTS WHERE THE KNOB IS' },
+    STEPS: { group: 'SOURCE', ins: [['hz', 'c'], ['pulse', 'a'], ['reset', 'a']], outs: [['at', 'a'], ['v', 'c']],
+      params: [['hz', 4, 0, 1000], ['stages', 8, 1, 16], ['once', 0, 0, 1], ['timing', 0, -4, 4], ...STAGES.map(k => ['play' + k, 1, 0, 1]), ...STAGES.map(k => ['v' + k, 0, -5, 5])],
+      about: 'A SEQUENCER\'S STAGES, UP TO SIXTEEN: HZ STAGES A CYCLE OF THE NOTE (HERTZ IN: A SECOND), OR A STAGE EACH TIME PULSE RISES OVER A HALF; RESET BACK TO THE FIRST. AT: THE STAGE AND ITS PLACE IN IT, INTO ROW AND STAGE. PLAY 0 SKIPS A STAGE, ONCE STOPS AT THE LAST. V: A KNOB A STAGE; TIMING, OCTAVES OF PACE A UNIT OF IT' },
+    ROW: { group: 'CONTROL', ins: [['at', 'a']], outs: [['v', 'c'], ['glide', 'c']], params: [['stages', 8, 1, 16], ...STAGES.map(k => ['v' + k, 0, -5, 5])],
+      about: 'A ROW OF KNOBS, ONE A STAGE OF THE SEQUENCER CABLED TO AT. V: THE STAGE\'S. GLIDE: EACH SLOPING TO THE NEXT' },
+    STAGE: { group: 'LOGIC', ins: [['at', 'a']], outs: [['out', 'a']], params: [['stage', 0, 0, 16]],
+      about: 'A GATE FROM A SEQUENCER: 1 WHILE STAGE PLAYS, ELSE 0. STAGE 0 IS ITS CLOCK, 1 FOR THE FIRST HALF OF EVERY STAGE' },
     QUANT: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['scale', 0, 0, 4095], ['key', 0, 0, 11]],
       about: 'A QUANTISER: A PITCH IN OCTAVES MOVED TO THE NEAREST NOTE OF THE SONG\'S KEY AND SCALE (SCALE 0), OR OF YOUR OWN: SCALE A SUM OF 1, 2, 4 ... 2048 FOR EACH SEMITONE ABOVE KEY (MAJOR 2741)' },
     AND: { group: 'LOGIC', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: '1 WHILE A AND B ARE BOTH OVER A HALF, ELSE 0' },
@@ -1150,6 +1163,24 @@
           }
           done(pit, fm, sy, pw); continue;
         }
+        if (T === 'STEPS') { // (its stage, and its own row at that stage)
+          const hz = input(n, 0, 'c'), pu = input(n, 1, 'a'), rs = input(n, 2, 'a'), count = Math.round(P(n, 'stages')), on = STAGES.slice(0, count);
+          const play = on.reduce((/** @type {number} */ m, k) => m + (P(n, 'play' + k) >= 0.5 ? 1 << (k - 1) : 0), 0);
+          // (a pulse high as the note starts is not a step: the last one read as high)
+          const k0 = kRun([0, 0, 1, 1, -1, 1, play, P(n, 'timing'), ...on.map(k => P(n, 'v' + k))]), pace = kNew(), r = bTake(), b = bTake();
+          emit('KMUL', pace, hz.c, 6); emit('BK', r, pace);
+          emit('BSTEP', b, r, k0, pu.a + 16 * rs.a + 256 * (count - 1) + (P(n, 'once') >= 0.5 ? 4096 : 0));
+          give(r); done(pu, rs);
+          if (readers.get(n.id + ':1') > 0) { const v = bTake(), k = kNew(); emit('BPICK', v, b, k0 + 8, count - 1); emit('KLAST', k, v); give(v); out(1, { c: k }); }
+          if (readers.get(n.id + ':0') > 0) out(0, { a: b }); else give(b);
+          continue;
+        }
+        if (T === 'ROW') { // (V and GLIDE off the one row)
+          const x = input(n, 0, 'a'), count = Math.round(P(n, 'stages')), k0 = kRun(STAGES.slice(0, count).map(k => P(n, 'v' + k)));
+          for (const o of [0, 1]) if (readers.get(n.id + ':' + o) > 0) { const v = bTake(), k = kNew(); emit('BPICK', v, x.a, k0, count - 1 + 16 * o); emit('KLAST', k, v); give(v); out(o, { c: k }); }
+          done(x); continue;
+        }
+        if (T === 'STAGE') { const x = input(n, 0, 'a'), s = Math.round(P(n, 'stage')), b = bTake(); emit('BPICK', b, x.a, 8, s > 0 ? 31 + s : 48); done(x); out(0, { a: b }); continue; }
         if (T === 'DRIFT') {
           // (MODE 1, an old oscillator: it starts at its first aim, an offset of its own each note, and wanders at a
           // fixed slow pace, a new aim every two seconds, never reaching one before the next: RATE is not read. It keeps
@@ -1753,6 +1784,42 @@
             K[bi] = h; K[bi + 1] = tp;
             break;
           }
+          case 'BSTEP': {
+            const pu = B[im & 15], rs = B[(im >> 4) & 15], n = ((im >> 8) & 15) + 1, once = (im & 4096) !== 0, play = K[bi + 6] | 0, timing = K[bi + 7];
+            let ph = K[bi], lp = K[bi + 2], lr = K[bi + 3], at = K[bi + 4], pace = K[bi + 5], st = cl(K[bi + 1] | 0, 0, n - 1), first = 0;
+            while (first < n - 1 && !((play >> first) & 1)) ++first;
+            if (!((play >> first) & 1)) first = 0; // (none plays: it rests on the first)
+            const next = () => { for (let s = st + 1; s < n; ++s) if ((play >> s) & 1) return s; return -1; };
+            if (at < 0) { st = first; ph = 0; }
+            for (let i = 0; i < m; ++i) {
+              const p = pu[i], r = rs[i];
+              if (r > 0.5 && !(lr > 0.5)) { st = first; ph = 0; }
+              else if (p > 0.5 && !(lp > 0.5)) { const s = next(); st = s < 0 ? first : s; ph = 0; }
+              lp = p; lr = r;
+              if (at !== st) { at = st; pace = timing === 0 ? 1 : pow2(timing * K[bi + 8 + st]); }
+              const inc0 = a[i] * pace, inc = !(inc0 > 0) ? 0 : inc0 > 0.5 ? 0.5 : inc0;
+              d[i] = st + ph;
+              ph += inc;
+              if (ph >= 1) {
+                const s = next();
+                if (s < 0 && once) ph = 0.999999; // (it stays at the end of its last stage)
+                else { ph -= 1; st = s < 0 ? first : s; }
+              }
+            }
+            K[bi] = ph; K[bi + 1] = st; K[bi + 2] = lp; K[bi + 3] = lr; K[bi + 4] = at; K[bi + 5] = pace;
+            break;
+          }
+          case 'BPICK': {
+            const n = (im & 15) + 1;
+            for (let i = 0; i < m; ++i) {
+              const x = a[i], fl = Math.floor(x);
+              if (im >= 48) { d[i] = x - fl < 0.5 ? 1 : 0; continue; }
+              if (im >= 32) { d[i] = fl === im - 32 ? 1 : 0; continue; }
+              const s = !(fl > 0) ? 0 : fl > n - 1 ? n - 1 : fl, k = K[bi + s];
+              d[i] = im < 16 ? k : k + (K[bi + (s + 1 < n ? s + 1 : 0)] - k) * (x - fl);
+            }
+            break;
+          }
           case 'BSLEW': {
             const up = K[bi + 1], dn = K[bi + 2];
             let y = K[bi];
@@ -2212,6 +2279,10 @@
       // (two slow triangles, one every tenth of a second, one every quarter, as the gates: the test sound let through by them)
       case 'AND': case 'OR': case 'GREATER': return DG([['p', 'FUNC', { mode: 1, rise: 0.05, fall: 0.05 }], ['q', 'FUNC', { mode: 1, rise: 0.125, fall: 0.125 }], ['b', type], ['m', 'MULT']],
         [['p', 0, 'b', 'a'], ['q', 0, 'b', 'b'], ['in', 'L', 'm', 'a'], ['b', 0, 'm', 'b'], ['m', 0, 'out', 'L'], ['m', 0, 'out', 'R']]);
+      // (a sequencer eight stages a second, a tune in its row; and a gate a stage letting the test sound through)
+      case 'STEPS': case 'ROW': return DG([['s', 'STEPS', { hz: 8, v1: 0, v2: 0.583, v3: 1, v4: 0.25, v5: 0, v6: 0.833, v7: 0.417, v8: 1.25 }], ['w', 'ROW', { v1: 0, v2: 1, v3: 0.583, v4: 0, v5: 0.25, v6: 1.25, v7: 1, v8: 0.583 }], ['v', 'VCO', { hz: 220 }], ['g', 'GAIN', { amt: 0.3 }]],
+        [['s', 'at', 'w', 'at'], type === 'ROW' ? ['w', 'v', 'v', 'pitch'] : ['s', 'v', 'v', 'pitch'], ['v', 'saw', 'g', 'in'], ['g', 0, 'out', 'L'], ['g', 0, 'out', 'R']]);
+      case 'STAGE': return DG([['s', 'STEPS', { hz: 8, stages: 4 }], ['b', 'STAGE', { stage: 1 }], ['m', 'MULT']], [['s', 'at', 'b', 'at'], ['in', 'L', 'm', 'a'], ['b', 0, 'm', 'b'], ['m', 0, 'out', 'L'], ['m', 0, 'out', 'R']]);
       case 'DRIFT': return DG([['b', 'DRIFT', { rate: 3, depth: 0.25 }], ['v', 'VCO', { hz: 220 }], ['g', 'GAIN', { amt: 0.3 }]], [['b', 0, 'v', 'pitch'], ['v', 'saw', 'g', 'in'], ['g', 0, 'out', 'L'], ['g', 0, 'out', 'R']]);
       case 'RAMP': return DG([['b', 'RAMP', { hz: 220 }], ['s', 'SINE'], ['g', 'GAIN', { amt: 0.4 }]], [['b', 0, 's', 'in'], ['s', 0, 'g', 'in'], ['g', 0, 'out', 'L'], ['g', 0, 'out', 'R']]);
       case 'TAPE': return DG([['b', 'TAPE', { t1: 0.12, t2: 0.31, max: 1 }], ['m', 'ADD'], ['g', 'GAIN', { amt: 0.5 }], ['a', 'ADD']], [['in', 'L', 'b', 'in'], ['b', 'h1', 'm', 'a'], ['b', 'h2', 'm', 'b'], ['m', 0, 'g', 'in'], ['in', 'L', 'a', 'a'], ['g', 0, 'a', 'b'], ['a', 0, 'out', 'L'], ['a', 0, 'out', 'R']]);

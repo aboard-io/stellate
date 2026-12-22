@@ -144,6 +144,8 @@ enum Op : uint8_t {
     KSEL,       // d = a if b > 0.5, otherwise keep d
     DCUBIC,     // four-point fractional delay, three samples back or more
     BQGATE,     // process only while the gate is positive, otherwise bypass and freeze history
+    BSTEP,      // THE RACKS' sequencer: up to sixteen stages, by its own pace and by pulses, each stage's length its own
+    BPICK,      // a knob a stage, read at BSTEP's stage (or gliding to the next); or a gate a stage
     OP_COUNT
 };
 
@@ -153,6 +155,10 @@ enum Op : uint8_t {
 struct OpInfo { const char* name; Kind d, a, b; int cost; bool scalar; bool imm; int span = 0; int immMax = 0; int since = 1; };
 const OpInfo& info(int op);
 int opIndex(const std::string& name); // -1 if none
+
+// the scalar registers an instruction keeps from K b: OpInfo's span, BSTEP's and BPICK's by their stages
+struct Ins;
+int spanOf(const Ins& in);
 
 // one instruction: an opcode, three operands, the float flag (the result rounded to a float, as float arithmetic
 // would give it: exact, since a double holds a float's sum or product before its one rounding), an immediate

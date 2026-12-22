@@ -111,6 +111,12 @@ uint64_t fnv(uint64_t h, const void* p, size_t n) {
 }
 } // namespace
 
+int spanOf(const Ins& in) {
+    if (in.op == BSTEP) return 9 + ((int(in.imm) >> 8) & 15);
+    if (in.op == BPICK) return in.imm >= 32 ? 1 : 1 + (int(in.imm) & 15);
+    return OPS[in.op < OP_COUNT ? in.op : 0].span;
+}
+
 // (version 4) the block registers an instruction reads and writes, its immediate's hex digits too (a region's copies in
 // and out are worked out from these; the core's blockAccess is the same)
 void blockAccess(const Ins& in, int* rd, int& nr, int* wr, int& nw) {
@@ -120,6 +126,7 @@ void blockAccess(const Ins& in, int* rd, int& nr, int* wr, int& nw) {
     if (o.a == K_B) rd[nr++] = in.a;
     if (o.b == K_B) rd[nr++] = in.b;
     switch (in.op) {
+    case BSTEP: rd[nr++] = q & 15; rd[nr++] = (q >> 4) & 15; break;
     case BVCO: rd[nr++] = (q >> 4) & 15; rd[nr++] = (q >> 8) & 15; rd[nr++] = (q >> 12) & 15; break;
     case BLADDER: case BSVF: case BDIODE: rd[nr++] = q & 15; rd[nr++] = (q >> 4) & 15; break;
     case BFOLD: case BSH: case BLPG: case BSEL: case BQGATE: rd[nr++] = q & 15; break;
@@ -244,8 +251,9 @@ bool verify(Prog& p, int capacity) {
         if (in.op == BQ && !(in.imm == 0 || in.imm == 1)) return fail(at + "A CHANNEL IS 0 OR 1");
         if (in.f > 1) return fail(at + "A FLAG");
         if (o.since > p.version) return fail(at + "AN INSTRUCTION OF A LATER MICROCODE");
-        if (o.span > 0 && in.b + o.span > nk) return fail(at + "AN OPERAND OUT OF RANGE");
         if (o.immMax > 0 && !(in.imm >= 0 && in.imm <= double(o.immMax) && in.imm == std::floor(in.imm))) return fail(at + "A CONSTANT OUT OF RANGE");
+        if (o.span > 0 && in.b + spanOf(in) > nk) return fail(at + "AN OPERAND OUT OF RANGE");
+        if (in.op == BPICK && in.imm > 48) return fail(at + "A CONSTANT OUT OF RANGE");
         const bool inside = rate >= 0;
         if (in.op == SAMPLE) { // (spec 74: inside an UP, a sample of its rate at a time)
             if (region >= 0) return fail(at + "A SAMPLE REGION INSIDE A SAMPLE REGION");
@@ -472,6 +480,8 @@ int kept(int op) {
     case BLADDER: return 5;
     case BFOLD: case BSLEW: return 1;
     case BSH: return 2;
+    case BSTEP: return 6;
+    case BPICK: return 0;
     case BDRIFT: return 4;
     case DLOOP: case BCOMB: return 1;
     case BSVF: return 2;
@@ -496,7 +506,7 @@ bool access(const Ins& in, int* rd, int& nr, int* wr, int& nw) {
         else if (k[q] == K_Q && q == 0) wr[nw++] = NK + v[q];
         else if (k[q] == K_Q) rd[nr++] = NK + v[q];
     }
-    if (o.span > 0) for (int j = 1; j < o.span && in.b + j < NK; ++j) { rd[nr++] = in.b + j; if (j < kept(in.op)) wr[nw++] = in.b + j; }
+    if (o.span > 0) for (int j = 1, n = spanOf(in); j < n && in.b + j < NK; ++j) { rd[nr++] = in.b + j; if (j < kept(in.op)) wr[nw++] = in.b + j; }
     if (in.op == NATIVE) for (int j = 1; j < 4 && in.b + j < NK; ++j) rd[nr++] = in.b + j;
     if (in.op == VMIX && in.imm != 0) for (int j = 1; j < NLANE && in.b + j < NK; ++j) rd[nr++] = in.b + j; // (a pan a lane)
     return in.op < OP_COUNT; // (KNOWN: the ops this analysis knows)
@@ -618,7 +628,7 @@ void Machine::decode() {
         case DWRITE: x.p = &L[in.d]; break;
         case NATIVE: x.p = N[int(in.imm)].get(); x.x[0] = R[in.a + 1]; x.x[1] = R[in.d + 1]; x.k = &K[in.b]; break;
         case BVCO: x.x[0] = R[(q >> 4) & 15]; x.x[1] = R[(q >> 8) & 15]; x.x[2] = R[(q >> 12) & 15]; break;
-        case BLADDER: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15]; break;
+        case BSTEP: case BLADDER: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15]; break;
         case BFOLD: case BSH: case BLPG: x.x[0] = R[q & 15]; break;
         case DLOOP: case BCOMB: x.p = &L[q & 3]; x.x[0] = R[(q >> 4) & 15]; break;
         case BSVF: case BDIODE: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15]; break;
@@ -702,7 +712,7 @@ void Machine::decode() {
             int c = 0;
             if (x.a) out[c++] = &x.a;
             if (x.b) out[c++] = &x.b;
-            const int nx = x.op == BVCO ? 3 : x.op == BLADDER || x.op == BSVF || x.op == BDIODE ? 2 : x.op == BFOLD || x.op == BSH || x.op == BLPG || x.op == NATIVE || x.op == DLOOP || x.op == BCOMB || x.op == BSEL || x.op == BQGATE ? 1 : 0;
+            const int nx = x.op == BVCO ? 3 : x.op == BLADDER || x.op == BSTEP || x.op == BSVF || x.op == BDIODE ? 2 : x.op == BFOLD || x.op == BSH || x.op == BLPG || x.op == NATIVE || x.op == DLOOP || x.op == BCOMB || x.op == BSEL || x.op == BQGATE ? 1 : 0;
             for (int q = 0; q < nx; ++q) out[c++] = const_cast<const double**>(&x.x[q]);
             return c;
         };
@@ -1237,6 +1247,51 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
                 d[i] = h;
             }
             k[0] = h; k[1] = tp;
+            break;
+        }
+        case BSTEP: {
+            const double *pu = xi.x[0], *rs = xi.x[1];
+            double* k = &K[in.b];
+            const int q = int(im), n = ((q >> 8) & 15) + 1, play = int(k[6]);
+            const bool once = (q & 4096) != 0;
+            const double timing = k[7];
+            double ph = k[0], lp = k[2], lr = k[3], at = k[4], pace = k[5];
+            int st = std::clamp(int(k[1]), 0, n - 1);
+            int first = 0;
+            while (first < n - 1 && !((play >> first) & 1)) ++first;
+            if (!((play >> first) & 1)) first = 0; // (none plays: it rests on the first)
+            const auto next = [&] { for (int s = st + 1; s < n; ++s) if ((play >> s) & 1) return s; return -1; };
+            if (at < 0) { st = first; ph = 0; }
+            for (int i = 0; i < m; ++i) {
+                const double p = pu[i], r = rs[i];
+                if (r > 0.5 && !(lr > 0.5)) { st = first; ph = 0; }
+                else if (p > 0.5 && !(lp > 0.5)) { const int s = next(); st = s < 0 ? first : s; ph = 0; }
+                lp = p; lr = r;
+                if (at != st) { at = st; pace = timing == 0 ? 1 : pow2(timing * k[8 + st]); }
+                d[i] = st + ph;
+                double inc = a[i] * pace;
+                if (!(inc > 0)) inc = 0;
+                if (inc > 0.5) inc = 0.5;
+                ph += inc;
+                if (ph >= 1) {
+                    const int s = next();
+                    if (s < 0 && once) ph = 0.999999; // (it stays at the end of its last stage)
+                    else { ph -= 1; st = s < 0 ? first : s; }
+                }
+            }
+            k[0] = ph; k[1] = st; k[2] = lp; k[3] = lr; k[4] = at; k[5] = pace;
+            break;
+        }
+        case BPICK: {
+            const double* k = &K[in.b];
+            const int q = int(im), n = (q & 15) + 1;
+            for (int i = 0; i < m; ++i) {
+                const double x = a[i], fl = std::floor(x);
+                if (q >= 48) { d[i] = x - fl < 0.5 ? 1 : 0; continue; }
+                if (q >= 32) { d[i] = fl == q - 32 ? 1 : 0; continue; }
+                const int s = !(fl > 0) ? 0 : fl > n - 1 ? n - 1 : int(fl);
+                d[i] = q < 16 ? k[s] : k[s] + (k[s + 1 < n ? s + 1 : 0] - k[s]) * (x - fl);
+            }
             break;
         }
         case BSLEW: {
