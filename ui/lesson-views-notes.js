@@ -223,19 +223,26 @@ views.band = c => {
   const dials = h('div.ln-dials', null, bpm.f, swing.f);
   const el = h('div.lab.ln.ln-band-room', null, h('div.ln-top', null, h('p.ln-genre', null, name, about), h('div.lab-bar', null, change, hear, other)), pick, kin, dials, write, band);
   /** @type {any[]} */ let parts = [];
-  /** the band's four parts, each with its bar and its mute */
+  /** the band's parts, each with its mute and the bar it plays now, read from the song: the band makes its lines new for every song */
   const drawBand = (/** @type {any} */ g) => {
-    const lanes = Object.keys(g.drums || {}), who = g.who || [], steps = g.pulse.steps, words = /** @type {any} */ ({ K: 'Kick', S: 'Snare', C: 'Clap', H: 'Hat', O: 'Open hat', T: 'Tom', R: 'Rim', B: 'Bell' });
-    parts = [];
+    const who = g.who || [], mem = M.song.band && M.song.band.members; parts = [];
     for (let m = 0; m < 4; ++m) {
-      const t = M.song.band && M.song.band.members ? M.song.band.members[m] : m, role = title(A.band.ROLES[m]); if (t == null || !M.song.tracks[t]) continue;
-      const rows = m ? [['', String((g.themes || [])[m - 1] || '')]] : lanes.map(l => [words[l] || l, String(g.drums[l])]);
-      const mute = h('button.p-btn.ln-mute', { type: 'button', onclick: () => ex('track.mute', { t }) }), grid = h('div.ln-lanes', { style: { '--n': String(steps) }, 'aria-hidden': 'true' });
-      for (const [l, line] of rows) grid.append(h('span.ln-lane', null, l), h('span.ln-cells', null, ...Array.from({ length: steps }, (_, i) => h('i' + (/[^.\-]/.test(line[i] || '.') ? '.is-hit' : line[i] === '-' ? '.is-held' : '') + (g.pulse.starts.includes(i) ? '.is-beat' : ''), null, m && /[1-9]/.test(line[i] || '') ? line[i] : ''))));
-      const row = h('div.ln-part', null, h('div.ln-who', null, h('b', null, role), h('span', null, m && who[m - 1] ? title(who[m - 1]) : ''), mute), grid);
-      parts.push({ t, role, mute, row, cols: [...grid.querySelectorAll('.ln-cells')], at: -1 });
+      const t = mem ? mem[m] : m, tr = t == null ? null : M.song.tracks[t]; if (!tr || !tr.patterns.some((/** @type {any} */ q) => q.notes.length)) continue;
+      const role = g.study ? title(tr.name) : title(A.band.ROLES[m]), mute = h('button.p-btn.ln-mute', { type: 'button', onclick: () => ex('track.mute', { t }) }), grid = h('div.ln-lanes', { style: { '--n': String(g.pulse.steps) }, 'aria-hidden': 'true' });
+      parts.push({ t, role, mute, grid, row: h('div.ln-part', null, h('div.ln-who', null, h('b', null, role), h('span', null, !g.study && m && who[m - 1] ? title(who[m - 1]) : ''), mute), grid), cols: [], at: -1, lanes: '' });
     }
     band.replaceChildren(...parts.map(p => p.row));
+  };
+  const drawBar = (/** @type {any} */ g, /** @type {any} */ p, /** @type {any} */ pat, /** @type {number} */ from) => {
+    const n = g.pulse.steps, tr = M.song.tracks[p.t], drum = tr.mode === 3, rows = drum ? [...new Set(pat.notes.map((/** @type {any} */ q) => q.n))].sort((x, y) => Number(x) - Number(y)) : g.study ? ['High', 'Low'] : ['']; // (a score: its two hands apart)
+    if (!rows.length) { p.cols = []; p.at = -1; p.grid.replaceChildren(h('span.ln-lane', null, 'Silent here')); return; }
+    p.grid.replaceChildren(...rows.flatMap(r => {
+      const cells = Array.from({ length: n }, (_, i) => h('i' + (g.pulse.starts.includes(i) ? '.is-beat' : ''), null)), at = (/** @type {number} */ x) => Math.floor(x) - from;
+      for (const q of pat.notes) if (drum ? q.n === r : !r || (r === 'High') === (q.n >= 60)) { const i = at(q.s); if (i >= n || at(q.s + (q.l || 1) - 0.01) < 0) continue; if (cells[i]) { cells[i].className += ' is-hit'; if (!drum && (!cells[i].n || q.n < cells[i].n)) { cells[i].n = q.n; cells[i].textContent = kit.NOTES[mod(q.n, 12)]; } }
+        if (!drum) for (let k = Math.max(0, i + 1); k < Math.min(n, i + Math.round(q.l || 1)); ++k) if (!cells[k].classList.contains('is-hit')) cells[k].className += ' is-held'; }
+      return [h('span.ln-lane', null, drum ? title(((tr.kit || [])[/** @type {any} */ (r)] || {}).name || 'Drum') : r), h('span.ln-cells', null, ...cells)];
+    }));
+    p.cols = [...p.grid.querySelectorAll('.ln-cells')]; p.at = -1;
   };
   return { el, close: b.close, paint() {
     const g = A.roomGenre(), spec = A.room(); if (!g || !spec) return; const pad = A.roomPad(), s = c.step(), study = !!g.study;
@@ -244,7 +251,7 @@ views.band = c => {
       const near = (g.kin || []).slice(0, 5); kin.replaceChildren(...(near.length ? ['Related: ', ...near.map((/** @type {string} */ x) => h('button.ln-link', { type: 'button', onclick: () => go(x) }, title(x)))] : []));
       if (picker) { root.S88Kit.update(picker, { name: 'picker', label: 'Genre', source: 'lesson-genres', value: g.name }); }
     });
-    hide(write, !pad); hide(band, !!pad || study); hide(dials, !!pad); hide(kin, !!pad); hide(hear, !!spec.listen || study);
+    hide(write, !pad); hide(band, !!pad); hide(dials, !!pad); hide(kin, !!pad); hide(hear, !!spec.listen || study);
     off(hear, !C.when('room.example')); off(other, !C.when('room.another')); off(change, !!U.room.busy);
     if (pad) {
       const at = pad.rows.map((/** @type {any} */ r) => r.n), draw = JSON.stringify([U.room.step, g.name, pad.steps, pad.rows, pad.notes.map((/** @type {any} */ n) => [n.s, n.n, n.l])]);
@@ -255,14 +262,16 @@ views.band = c => {
           notes: pad.notes.filter((/** @type {any} */ n) => n.s < pad.steps && at.includes(n.n)).map((/** @type {any} */ n) => ({ s: n.s, n: n.n, l: pad.drum ? 1 : n.l || 1 })), word: (/** @type {number} */ x) => 'step ' + (x + 1) }, draw);
       }
       const t = s && s.part != null ? s.part | 0 : 0, p = A.playStep(t); b.tick(p == null ? -1 : p % pad.steps);
-      live(says, [s && s.section, t].join(), () => { says.textContent = title(A.band.ROLES[t]) + (t && g.who && g.who[t - 1] ? ' (' + String(g.who[t - 1]).toLowerCase() + ')' : '') + ', in the ' + String(s.section || '').toLowerCase(); });
+      live(says, [s && s.section, t].join(), () => { says.textContent = title(A.band.ROLES[t]) + (t && g.who && g.who[t - 1] ? ' (' + title(g.who[t - 1]) + ')' : '') + ', in the ' + String(s.section || '').toLowerCase(); });
       live(key.lastChild, String(pad.drum), () => hide(key.lastChild, pad.drum));
       const fit = A.roomFit(); live(rules, JSON.stringify(fit && fit.says), () => rules.replaceChildren(...(fit ? fit.says : []).map((/** @type {string} */ x) => { const ok = x.startsWith('✓'), note = x.startsWith('  '); return h('li' + (ok ? '.is-ok' : note ? '.is-note' : ''), null, h('i', { 'aria-hidden': 'true' }, ok ? '✓' : note ? '' : '○'), h('span', null, title(x.replace(/^[✓·\s]+/, '')))); })));
     } else {
-      const key2 = [g.name, M.song.tracks.length, JSON.stringify(M.song.band && M.song.band.members)].join(); if (made !== key2) { made = key2; drawBand(g); }
+      const key2 = [g.name, M.song.band && M.song.band.seed, U.band.seed, M.song.tracks.map((/** @type {any} */ t) => t.name), JSON.stringify(M.song.band && M.song.band.members)].join(); if (made !== key2) { made = key2; drawBand(g); }
       for (const p of parts) {
         const mu = !!(M.song.tracks[p.t] || {}).mute; live(p.mute, String(mu), () => { p.mute.textContent = mu ? 'Muted' : 'Mute'; p.mute.setAttribute('aria-pressed', String(mu)); p.mute.setAttribute('aria-label', 'Mute ' + p.role.toLowerCase()); p.mute.classList.toggle('active', mu); p.row.classList.toggle('is-off', mu); });
-        const x = A.playStep(p.t), at = x == null ? -1 : Math.floor(x) % g.pulse.steps; if (at !== p.at) { for (const l of p.cols) { if (l.children[p.at]) l.children[p.at].classList.remove('is-now'); if (l.children[at]) l.children[at].classList.add('is-now'); } p.at = at; }
+        const tr = M.song.tracks[p.t], n = g.pulse.steps, pat = tr.patterns[(M.status && M.status.cur && M.status.cur[p.t]) ?? tr.cur ?? 0] || tr.patterns[0], x = A.playStep(p.t), step = x == null ? -1 : Math.floor(x), bar = step < 0 ? p.bar || 0 : Math.floor(step / n); p.bar = bar;
+        live(p.grid, pat.name + tr.patterns.indexOf(pat) + ':' + bar + ':' + pat.notes.length + ':' + made, () => drawBar(g, p, pat, bar * n));
+        const at = step < 0 ? -1 : step % n; if (at !== p.at) { for (const l of p.cols) { if (l.children[p.at]) l.children[p.at].classList.remove('is-now'); if (l.children[at]) l.children[at].classList.add('is-now'); } p.at = at; }
       }
       bpm.paint(); swing.paint();
     }
@@ -391,23 +400,23 @@ views.cube = c => {
     },
     harmony() { // the chords as places, each one move from the last
       const MOVES = [['P', 'P', 'Major to minor, or back'], ['L', 'L', 'The leading note moves'], ['R', 'R', 'To the relative'], ['UP', 'Fifth up', 'Five notes higher'], ['DOWN', 'Fifth down', 'Five notes lower']];
-      const chs = () => ((M.song.progs || [])[0] || { chords: [] }).chords, nm = (/** @type {any} */ ch) => X.name(ch, M.song), chain = h('ol.ln-chain', { 'aria-label': 'The chords' }), net = h('div.ln-net', null), last = () => chs().length - 1;
+      const chs = () => ((M.song.progs || [])[0] || { chords: [] }).chords, nm = (/** @type {any} */ ch) => X.name(ch, M.song), letter = (/** @type {any} */ ch) => X.ROOTS[mod(X.rootPc(ch, M.song), 12)] + (/m$/.test(nm(ch)) ? 'm' : ''), chain = h('ol.ln-chain', { 'aria-label': 'The chords' }), net = h('div.ln-net', null), last = () => chs().length - 1;
       const step = (/** @type {string} */ mv) => { if (!locked() && last() >= 0) { ex('chord.walk', { p: 0, i: last(), move: mv }); U.chords.sel = last(); } }, bs = MOVES.map(([id, t, tip]) => h('button.lv-chord.ln-move', { type: 'button', title: tip, onclick: () => step(id) }, h('b', null, t), h('span', null)));
       const undo = kit.button('Take back the last', () => { if (!locked()) ex('chord.remove', { p: 0, i: last() }); }, { icon: 'undo' });
       return { kids: [chain, h('div.ln-moves', { role: 'group', 'aria-label': 'Add a chord one move away' }, ...bs), h('div.lab-bar', null, undo), net], paint() {
         const all = chs(), ps = A.progStep ? A.progStep() : -1; off(undo, locked() || all.length < 2);
-        live(chain, all.map(nm).join() + ps, () => chain.replaceChildren(...all.map((/** @type {any} */ ch, /** @type {number} */ i) => h('li' + (i === all.length - 1 ? '.is-last' : ''), null, nm(ch)))));
-        live(bs, (all.length ? nm(all[last()]) : '') + locked(), () => bs.forEach((b, i) => { b.disabled = locked(); b.lastChild.textContent = all.length ? 'to ' + nm(X.walk(all[last()], M.song, MOVES[i][0])) : ''; }));
+        live(chain, all.map(nm).join() + ps, () => chain.replaceChildren(...all.map((/** @type {any} */ ch, /** @type {number} */ i) => h('li' + (i === all.length - 1 ? '.is-last' : ''), null, h('b', null, letter(ch)), h('span', null, nm(ch))))));
+        live(bs, (all.length ? nm(all[last()]) : '') + locked(), () => bs.forEach((b, i) => { b.disabled = locked(); b.lastChild.textContent = all.length ? 'to ' + letter(X.walk(all[last()], M.song, MOVES[i][0])) : ''; }));
         live(net, all.map(nm).join() + net.clientWidth, () => { const CE = root.S88ChordEditor; if (!CE) return; const path = X.pathOf(all, M.song).map((/** @type {any} */ q, /** @type {number} */ i) => ({ pc: X.rootPc(all[i], M.song), z: q.at[2] ? 1 : 0, idx: i }));
           CE.mountTonnetz(net, { keyPc: mod(M.song.key | 0, 12), scaleSteps: [0, 2, 4, 5, 7, 9, 11], names: X.ROOTS, path, selIdx: all.length - 1, playingIdx: -1 }); net.inert = true; net.setAttribute('aria-hidden', 'true'); }); // (a picture: the buttons walk)
       } };
     },
     rhythm() { // the hat's bar as a place
       const q = () => A.rhythmPlace(C.ctx(), {}), row = () => A.rhythmRow(C.ctx()); let last = '', now = /** @type {any} */ (null);
-      const more = kit.button('More hits', () => { if (!locked()) ex('rhythm.density', { d: 1 }); }, { icon: 'plus' }), less = kit.button('Fewer hits', () => { if (!locked()) ex('rhythm.density', { d: -1 }); }, { icon: 'minus' }), bar = h('div.ln-hits', { role: 'img' }), count = h('p.ln-now', { role: 'status' });
+      const more = kit.button('More hits', () => { if (!locked()) ex('rhythm.density', { d: 1 }); }, {}), less = kit.button('Fewer hits', () => { if (!locked()) ex('rhythm.density', { d: -1 }); }, {}), bar = h('div.ln-hits', { role: 'img' }), count = h('p.ln-now', { role: 'status' });
       const go = (/** @type {number} */ x, /** @type {number} */ y) => { if (locked()) return; const p = q(); ex('rhythm.make', { x: x * 127, y: (1 - y) * 127, z: p.at[2], pad: p.row }); };
-      const s = kit.stage({ name: 'The hi-hat\'s place: hits across, off the beat up. The arrows move it', cls: 'ln-face', press: go, drag: go, move: go, grid: [16, 8] });
-      return { kids: [h('div.lab-bar', null, less, more), h('div.ln-two', null, named('The hi-hat', s, 'More hits to the right, more off the beat going up'), h('div.lv-stack', null, count, bar))], paint() {
+      const s = kit.stage({ name: 'The drum\'s place: hits across, off the beat up. The arrows move it', cls: 'ln-face', press: go, drag: go, move: go, grid: [16, 8] });
+      return { kids: [h('div.lab-bar', null, less, more), h('div.ln-two', null, named(title(((M.song.tracks[0].kit || [])[row().row] || {}).name || 'Drum'), s, 'More hits to the right, more off the beat going up'), h('div.lv-stack', null, count, bar))], paint() {
         const r = row(), ps = A.playStep(0), at0 = ps == null ? -1 : Math.floor(ps) % r.n, key = r.hits.join() + '/' + r.n; off(more, locked() || !C.when('rhythm.density', { d: 1 })); off(less, locked() || !C.when('rhythm.density', { d: -1 }));
         if (key !== last) { last = key; now = q(); s.dirty = true; count.textContent = r.hits.length + (r.hits.length === 1 ? ' hit in ' : ' hits in ') + r.n + ' steps'; const on = new Set(r.hits); bar.style.setProperty('--n', String(Math.min(16, r.n))); bar.setAttribute('aria-label', 'Hits on steps ' + r.hits.map((/** @type {number} */ x) => x + 1).join(', ')); bar.replaceChildren(...Array.from({ length: r.n }, (_, i) => h('i' + (on.has(i) ? '.is-hit' : '') + (i % 4 ? '' : '.is-beat')))); bar._at = -1; }
         if (at0 !== bar._at) { if (bar.children[bar._at]) bar.children[bar._at].classList.remove('is-now'); if (bar.children[at0]) bar.children[at0].classList.add('is-now'); bar._at = at0; }
