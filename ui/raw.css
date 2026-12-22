@@ -8287,7 +8287,7 @@ html[data-theme="obsidian"] .raw-final-row .lane-head-card { background: #17352A
 .doc-side a { display: block; padding: 4px 8px; color: var(--ink); text-decoration: none; border-left: 2px solid var(--line); }
 .doc-side a:hover { background: var(--rec); }
 .doc-side a.active { border-left-color: var(--blue); font-weight: 800; }
-.doc-side a.doc-side-head { padding-left: 20px; min-height: 16px; font-size: 11px; color: var(--mut); }
+.doc-side a.doc-side-head { padding-left: 20px; min-height: 24px; font-size: 11px; color: var(--mut); }
 .doc-page { min-width: 0; max-width: 860px; padding: 30px 28px 60px 0; font: 16px/1.62 var(--sans); color: var(--ink); overflow-wrap: break-word; }
 .doc-page h1 { margin: 0 0 14px; font: 800 30px/1.15 var(--sans); }
 .doc-page h2 { margin: 44px 0 10px; font: 800 21px/1.25 var(--sans); scroll-margin-top: 14px; }
