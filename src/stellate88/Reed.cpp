@@ -210,7 +210,8 @@ void control(Mem m, const Ctl& c, bool first) {
     // suddenly blown note jump the octave (the cone's first resonance is weaker than its second), and the size's own
     // by the top of the second register, where a long one would set its half-wave notch on the note
     const double xk = d <= 6 ? 0 : d >= 24 ? 1 : (d - 6) / 18;
-    const double x0 = x00 * (2.6 - 1.6 * xk) * FITP("apex", fit(fitted::WIND_APEX)); // (APEX: the half-wave notch it sets, moved)
+    const bool high = S.part > 2 && !S.cyl && !S.paired; // (a saxophone's altissimo, the throat tuned: past a longer stub, or on less breath, it does not speak)
+    const double x0 = x00 * (2.6 - 1.6 * xk) * (high ? std::min(1.2, FITP("apex", fit(fitted::WIND_APEX))) : FITP("apex", fit(fitted::WIND_APEX))); // (APEX: the half-wave notch it sets, moved)
     // the bell notes (the lowest four, every hole shut): the bell's cutoff, not the lattice's, and they radiate from the bell alone
     const double wb = dFing >= 4 ? 0 : dFing <= 0 ? 1 : (4 - dFing) / 4;
     double fc = fc0 * s88m::pow(fbell / fc0, wb);
@@ -246,7 +247,10 @@ void control(Mem m, const Ctl& c, bool first) {
     S.dynT = (0.15f + 0.85f * B) * float(s88m::pow(double(share), fDynV));
     // (the pressure over the reed's closing one: the lip closing for a soft note raised it, so soft notes beat harder
     // than loud ones; GAMV takes the breath down with the lip, as a player does)
-    S.gamT = 0.75f * B / kR * float(fGamS * s88m::pow(double(share), fGamV));
+    // (BREATH drawn down on a saxophone: the lip closes, by dynT, and the pressure falls less, down to where it no longer
+    // speaks. In step, the reed stopped beating under BREATH 65 and the note was louder, duller and sharp)
+    const float knee = float(FITP("bknee", .6)), hush = !S.paired && !S.cyl && B < knee ? knee * float(s88m::pow(double(B / knee), FITP("bexp", .35))) * clip(B * 12 - .9f, 0, 1) : B;
+    S.gamT = 0.75f * hush / kR * float((high ? std::max(1.16, fGamS) : fGamS) * s88m::pow(double(share), fGamV));
     S.nzT = clip(o.breath / 100, 0, 1);
     S.grT = c.growl >= 0 ? c.growl : clip(o.snap / 100, 0, 1);
     S.trT = clip(c.posZ + 0.05f * bend, 0, 1);
@@ -284,6 +288,7 @@ void control(Mem m, const Ctl& c, bool first) {
         S.fixes = 0;
     } else if (c.note != S.note) { // (a slur: the fingers move, the tongue stays put)
         S.note = c.note; S.vel = vel; S.fixes = 0; S.crack = 0; S.tn = 0;
+        S.accent = .4f; // (a push of breath under the fingers' move: with none, a slurred note more often stays in the way of moving it came from)
         // down over a register's break the player eases the breath and builds the support again, as at a note's
         // start, or the cone stays up in the register it was in (fitted: without it most slurs down over the break
         // land an octave high)
@@ -427,7 +432,7 @@ float tick(Mem m, float pm) {
     if (!S.stopped && S.t > S.tHold) S.tauT = 0;
     if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
     // ---- the mouth: the breath (an accent on a struck note), the hum in the throat, less the tract's answer to the flow
-    const float accent = S.accent * float(s88m::exp(-S.t / 0.07));
+    const float accent = S.accent * float(s88m::exp(-S.tn / 0.07));
     float gm = S.gam * S.env * (1 + accent);
     // a player starts a note at a little over its threshold and lets the support build behind it: the low register
     // takes hold first, and holds (the regimes' hysteresis) once the breath is full. Blown at once to full, a cone
@@ -522,15 +527,15 @@ float tick(Mem m, float pm) {
     S.w = (S.w + 1) & 4095;
     // ---- the player's ear: the octave over the note ten times the note's power (the note itself gone: a crack, not a
     // strong second harmonic, which a low note has), held 30 ms, from 50 ms into the note (or the slur) to two seconds:
-    // the note has cracked up. The breath is eased under the threshold for 40 ms, the jaw dropped a little, and the
-    // support built again as at a start, so the low register takes hold. Three tries at most: a bitten lip squeaks on.
+    // the note has cracked up. The breath is eased under the threshold for 40 ms, the jaw dropped a little, the mouth
+    // leant at the note's own pitch, and the support built again as at a start, so the low register takes hold. Three tries at most: a bitten lip squeaks on.
     // Fitted, not physics: a stand-in for what a player hears and does
     if (S.tn < 2 && S.fixes < 3) { // (it listens only then)
         const float a1 = S.ear1.run(p), a2 = S.ear2.run(p);
         S.e1 += (a1 * a1 - S.e1) * S.kEar;
         S.e2 += (a2 * a2 - S.e2) * S.kEar;
         if (S.tn > 0.05 && S.tn < 2 && S.fixes < 3 && S.e2 > 10 * S.e1 && S.e2 > 1e-4f) S.crack += dt; else S.crack = 0;
-        if (S.crack > 0.03f) { S.tc = -0.04; S.emb -= 0.08f; S.crack = 0; ++S.fixes; }
+        if (S.crack > 0.03f) { S.tc = -0.04; S.emb -= 0.08f; S.lead = .6f; S.crack = 0; ++S.fixes; }
     }
     // ---- the vocal tract hears the flow leave the mouth
     S.tractP = S.tract.run(u);

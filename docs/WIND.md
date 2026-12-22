@@ -1265,6 +1265,20 @@ stillness).
 - **The softest touches were silent** on brass, clarinets, low saxophones and free reeds. The player's breath has a floor a
   little over what the note needs to speak, and the loudness goes on falling under it by the gain.
 - **The trumpet's mutes were hardly quieter than its bell** once the horn was brighter: they are 5 to 9 dB down now.
+- **A harder touch could be quieter.** A reed has two ways of moving, one that never shuts and one that beats, and the
+  tenor changed from one to the other between velocity 66 and 76: 5 to 7 dB down and 10 to 18 cents flat on 21 of its 33
+  keys, 2 to 3 dB on 12 of the soprano's. The recordings hold two or three dynamics, so no fit had seen it. The fitter
+  (tools/model_lab/tonefit.py) now also plays each candidate up nine velocities on six keys, and it costs a setting to be
+  quieter, or to jump in pitch, for a harder touch. The tenor refitted so: none of its 33 keys; the soprano: 3, the topmost.
+- **BREATH drawn down did the same**, on 27 of the tenor's keys. On a saxophone the lip now closes with it and the pressure
+  falls less, so the reed goes on beating: 6 keys are left, 2 dB each.
+- **A slurred note could stay in the other way of moving** (a tenor's: 83 of 636 settled 3 dB or more, or 6 cents, from the
+  same note tongued). A slur has a push of breath now, a note heard to crack is leant on at its own pitch, and the fitter
+  plays each reed 14 slurs. 63 are left on the tenor: this is mended in part only.
+- **The contrabassoon sounded the octave** at the top of its range: at key 49 its odd partials were 21 dB under its even
+  ones, where eight recorded notes have them within 2 dB. tests/articulation.test.mjs caught it (the wave matched at half
+  its period by .98). The new model matches there by .06, and passes on all 35 keys at three velocities. (The check is
+  only good at the keys it names: a recorded key 48 has its odd partials 16 dB down, and would nearly fail it.)
 - **TONGUE under 50** (no preset is there) starts a brass note on the breath, over a tenth of a second.
 
 ## Sources

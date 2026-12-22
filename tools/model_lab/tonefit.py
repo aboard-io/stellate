@@ -97,6 +97,19 @@ def rungs(a):
     return o
 
 
+def settled(a):
+    """Pairs of a note tongued and the same note slurred to: how far apart they settle (dB of the second partial over the
+    first, cents, level)."""
+    jobs, bin_ = a
+    r = subprocess.run([str(bin_), '-', '1'], input=json.dumps({'sr': w.SR, 'jobs': jobs}).encode(), capture_output=True)
+    x = np.frombuffer(r.stdout, np.float32).astype(float).reshape(len(jobs), -1)[:, int(.95 * w.SR):int(1.25 * w.SR)]; o = []
+    N = 1 << 16; f = np.arange(N // 2 + 1) * w.SR / N; X = np.abs(np.fft.rfft(x * np.hanning(x.shape[1]), N))
+    for y, z, j in zip(x, X, jobs):
+        hz = w.hz(j['notes'][-1][1]); q = [(f > h * hz * .97) & (f < h * hz * 1.03) for h in (1, 2)]; a, b = z[q[0]].max() + 1e-9, z[q[1]].max() + 1e-9
+        o.append((20 * np.log10(b / a), 1200 * np.log2(f[q[1]][np.argmax(z[q[1]])] / hz / 2), 10 * np.log10(np.mean(y ** 2) + 1e-12)))
+    return [max(0, abs(p[0] - q[0]) - 3) + .2 * max(0, abs(p[1] - q[1]) - 4) + max(0, abs(p[2] - q[2]) - 1.5) for p, q in zip(o[::2], o[1::2])]
+
+
 class Fit:
     def __init__(s, inst, pool, bin_=BIN):
         s.inst, s.c, s.pool, s.bin = inst, INST[inst], pool, bin_
@@ -147,6 +160,11 @@ class Fit:
                 q = [m for m in flat[(i * len(K) + j) * len(LADDER):][:len(LADDER)] if m]
                 t += sum(max(0, a[0] - b[0]) + .1 * max(0, abs(a[1] - b[1]) - 6) + .3 * max(0, b[0] - a[0] - 6) for a, b in zip(q, q[1:]))
             out.append(t / len(K))
+        if s.c['table'] == 'WIND':  # (a reed slurred to can stay in the way of moving it came from)
+            K = [(lo + round((hi - lo) * a) + (1 if held else 0), d) for a, d in ((.1, 12), (.2, 5), (.3, 10), (.42, 8), (.5, -5), (.65, 3), (.8, -7))]
+            mk = lambda v, k, ns: {'patch': s.patch, 'mono': 1, 'notes': ns, 'secs': 1.27, 'set': s.setting(v, k) if v is not None else {}}
+            jobs = [j for v in vs for k, d in K for q in (55, 100) for j in (mk(v, k, [[.5, k, q, 1.4]]), mk(v, k, [[.05, k + d, q, .55], [.5, k, q, 1.4]]))]; n = 4 * len(K)
+            for i, m in enumerate(s.pool.map(settled, [(jobs[i:i + n], s.bin) for i in range(0, len(jobs), n)])): out[i] += .5 * float(np.mean(m))
         return out
 
     def rows(s, refs, ms):
