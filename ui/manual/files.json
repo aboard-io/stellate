@@ -18,7 +18,7 @@
       "name": "DISK BOX",
       "where": "the page, with the DISK BOX tab",
       "text": "YOUR SONGS first, starting with the EMPTY SONG disk, then the DEMOS. A disk lifts when you point at it; click it to open it (the EMPTY SONG starts a new song at 120 BPM). A saved disk shows a small trash button as you point at it, to throw it away. The wheel or the scroll bar shows more disks.",
-      "cmds": ["song.init", "disk.open", "disk.delete"]
+      "cmds": ["song.init", "song.put", "disk.open", "disk.delete"]
     },
     {
       "name": "PRESETS",
