@@ -137,7 +137,7 @@ for i in range(16)
   push(out, {s: i * 2, n: n, l: 1, v: i % 4 == 0 ? 112 : 88})
 end
 note.add notes=out
-drums(0, "DRUMS", "CLUB", 72, [0, 0, 8])
+drums(0, "DRUMS", "Club kit", 72, [0, 0, 8])
 beat("BEAT", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x."}, 104, 68, 118, 0)
 ```
 

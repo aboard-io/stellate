@@ -155,7 +155,7 @@ def beat_under()
   song.bpm value=112
   song.key value=9
   song.scale value="MINOR"
-  drums(0, "DRUMS", "ELECTRO", 74, [0, 0, 8])
+  drums(0, "DRUMS", "Electro kit", 74, [0, 0, 8])
   beat("BEAT", {K: "x...x...x...x...", S: "....x.......x...", H: "x.x.x.x.x.x.x.xx"}, 104, 66, 118, 0)
   setup(1, 1, "BASS", 74, [0, 0, 0])
   preset.load for="patch" name="Square bass" t=1

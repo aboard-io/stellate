@@ -272,4 +272,4 @@ say len(song.sections) + " sections from two bars"
 - [Chords and voices](chords.md): how to lead the voices of a row of chords.
 - [The theory library](ref/lib-theory.md): the functions for scales and intervals.
 - [The counterpoint course](#/open/course/counterpoint): the nine exercises.
-- [Fux](#/open/fux/fux): the same steps in a room with a coach.
+- [Fux](#/open/room/fux): the same steps in a room with a coach.

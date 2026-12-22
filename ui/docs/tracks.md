@@ -232,7 +232,7 @@ use "songs"
 song.init
 song.name value="THREE TRACKS"
 song.bpm value=112
-drums(0, "KIT", "ELECTRO", 84, [0, 0, 6])
+drums(0, "KIT", "Electro kit", 84, [0, 0, 6])
 setup(1, 1, "BASS", 80, [0, 0, 0])
 setup(2, 0, "KEYS", 70, [10, 0, 20])
 preset.load for="patch" name="FM bass" t=1

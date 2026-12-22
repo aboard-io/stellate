@@ -35,14 +35,19 @@ To make a track play audio:
 
 ## In SPL
 
-This cell makes track 1 an audio track and puts a recording from the library on it as a take. Listen for the cymbal at the start of the loop.
+This cell makes track 1 an audio track.
 
 ```spl
 song.init
 track.select t=0
 track.mode v=3
-audio.sample group="STD RIDE"
-say str(len(song.tracks[0].clips)) + " clip on track 1"
+say "Track 1 is " + (song.tracks[0].mode == "AUDIO" or song.tracks[0].mode == 4 ? "an AUDIO track" : "not an AUDIO track")
+```
+
+A cell has no sample library, so it cannot fetch a recording. On the full machine, this line puts a gong from the library on the track as a clip:
+
+```
+audio.sample group="GONG"
 ```
 
 [The commands for audio](ref/cmd-audio.md) list the rest.

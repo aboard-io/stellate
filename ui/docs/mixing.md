@@ -218,7 +218,7 @@ song.name value="MIX ME"
 song.bpm value=108
 song.key value=9
 song.scale value="MINOR"
-drums(0, "DRUMS", "CLUB", 80, [0, 0, 0])
+drums(0, "DRUMS", "Club kit", 80, [0, 0, 0])
 beat("BEAT", {K: "x...x...x...x...", S: "....x.......x..x", H: "x.x.x.x.x.x.x.x.", O: "......x.......x."}, 104, 70, 118, 0)
 setup(1, 1, "BASS", 80, [0, 0, 0])
 preset.load for="patch" name="Square bass" t=1

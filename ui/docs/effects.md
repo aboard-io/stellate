@@ -47,7 +47,7 @@ def bench(kind)
   song.key value=2
   song.scale value="MINOR"
   if kind == "DRUMS"
-    drums(0, "DRUMS", "CLUB", 72, [0, 0, 0])
+    drums(0, "DRUMS", "Club kit", 72, [0, 0, 0])
     beat("BEAT", {K: "x.....x...x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 104, 70, 118, 0)
   elif kind == "BASS"
     setup(1, 1, "BASS", 66, [0, 0, 0])
