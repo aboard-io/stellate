@@ -1,6 +1,6 @@
 # The machine that sings
 
-<!-- Sounds 4 -->
+<!-- Sounds 5 -->
 
 A voice here is a model of a mouth. It has a throat that buzzes, a tongue that moves and a nose. You give it notes and words.
 

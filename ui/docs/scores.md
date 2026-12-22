@@ -1,6 +1,6 @@
 # Taking scores apart
 
-<!-- Writing 7 -->
+<!-- Writing 9 -->
 
 The Studio comes with more than a hundred pieces that belong to everybody, from Renaissance dances to the 1920s, each written as a script. This page takes a few of them to pieces by code: it chases a tune with itself, turns it over, gives it to other instruments, and slows down the harmony.
 

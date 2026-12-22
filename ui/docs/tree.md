@@ -59,7 +59,7 @@ The height of a branch's tip chooses the note, from a scale of five tones. There
 ```spl
 def tone(b)
   let k = floor((178 - b.ty) / 7)
-  return scale_run("D3", "PENTA MAJOR", 26)[clamp(k, 0, 25)]
+  return scale_run("D2", "PENTA MAJOR", 26)[clamp(k, 0, 25)]
 end
 let heights = []
 for b in all_ as i
@@ -115,7 +115,7 @@ def climbing(tree, at)
   for way in ways(tree)
     for b in way as i
       if s < 62
-        push(out, {s: at + s, n: tone(b) + (i > 0 ? 12 : 0), l: 1, v: i == 0 ? 104 : 74})
+        push(out, {s: at + s, n: tone(b), l: 1, v: i == 0 ? 104 : 74})
         s = s + 1
       end
     end
@@ -143,7 +143,7 @@ def falling(all_, at)
   return out
 end
 def fall_notes(leaves)
-  let run_ = scale_run("D3", "PENTA MAJOR", 26)
+  let run_ = scale_run("D2", "PENTA MAJOR", 26)
   let out = []
   for f in leaves
     for i in range(f.steps)

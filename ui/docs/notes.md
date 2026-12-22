@@ -1,6 +1,6 @@
 # Notes and the note editor
 
-<!-- Writing 0 -->
+<!-- Writing 1 -->
 
 A note is five numbers, and a pattern is a list of them. This page writes notes as numbers, as text and as steps, then changes them all at once with a few lines.
 

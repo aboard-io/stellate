@@ -1,6 +1,6 @@
 # A sound from four operators
 
-<!-- Sounds 0 -->
+<!-- Sounds 1 -->
 
 Every sound in the Studio starts as four operators: small sources of tone that you hear, or that bend one another. This page builds one up, draws its waves with a few lines of arithmetic, and shapes a note from start to end.
 

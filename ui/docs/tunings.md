@@ -1,6 +1,6 @@
 # Tunings and scales
 
-<!-- Writing 2 -->
+<!-- Writing 3 -->
 
 A scale chooses which keys you use. A tuning chooses how high each key sounds. They are separate settings here, and you can change either while a song plays.
 

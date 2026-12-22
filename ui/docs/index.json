@@ -278,7 +278,7 @@
   "title": "Notes and the note editor",
   "about": "A note is five numbers, and a pattern is a list of them. This page writes notes as numbers, as text and as steps, then changes them all at once with a few lines.",
   "group": "Writing",
-  "order": 0,
+  "order": 1,
   "cells": 7,
   "heads": [
    {
@@ -312,7 +312,7 @@
   "title": "Chords and voices",
   "about": "A track that is POLY plays as many notes as you give it. This page starts with one chord and ends with four voices that move as little as they can.",
   "group": "Writing",
-  "order": 1,
+  "order": 2,
   "cells": 8,
   "heads": [
    {
@@ -346,7 +346,7 @@
   "title": "Tunings and scales",
   "about": "A scale chooses which keys you use. A tuning chooses how high each key sounds. They are separate settings here, and you can change either while a song plays.",
   "group": "Writing",
-  "order": 2,
+  "order": 3,
   "cells": 7,
   "heads": [
    {
@@ -372,7 +372,7 @@
   "title": "Rhythm from numbers",
   "about": "Many of the world's rhythms are one sum: spread some hits over some steps as evenly as they will go. This page builds a groove from that and then bends it.",
   "group": "Writing",
-  "order": 3,
+  "order": 4,
   "cells": 7,
   "heads": [
    {
@@ -398,7 +398,7 @@
   "title": "Two tunes at once",
   "about": "Counterpoint is writing a second tune that goes with the first and is still a tune by itself. It has rules, and rules can be checked by a machine.",
   "group": "Writing",
-  "order": 4,
+  "order": 5,
   "cells": 8,
   "heads": [
    {
@@ -424,37 +424,11 @@
   ]
  },
  {
-  "name": "genres",
-  "title": "Genres and the composer",
-  "about": "The machine knows several hundred styles. Each is a short SPL file that says how fast it goes, what the drummer plays, which chords come round, who is in the band and what they are allowed to do. The composer reads that and writes a song.",
-  "group": "Writing",
-  "order": 5,
-  "cells": 4,
-  "heads": [
-   {
-    "id": "ask-for-one",
-    "text": "Ask for one"
-   },
-   {
-    "id": "turn-the-dial",
-    "text": "Turn the dial"
-   },
-   {
-    "id": "what-a-genre-file-says",
-    "text": "What a genre file says"
-   },
-   {
-    "id": "write-over-the-band",
-    "text": "Write over the band"
-   }
-  ]
- },
- {
   "name": "mangles",
   "title": "Mangles",
   "about": "A mangle changes a pattern's notes as they play, and leaves what you wrote alone. This page plays every kind there is, and then writes a new one.",
   "group": "Writing",
-  "order": 5,
+  "order": 6,
   "cells": 14,
   "heads": [
    {
@@ -496,11 +470,37 @@
   ]
  },
  {
+  "name": "genres",
+  "title": "Genres and the composer",
+  "about": "The machine knows several hundred styles. Each is a short SPL file that says how fast it goes, what the drummer plays, which chords come round, who is in the band and what they are allowed to do. The composer reads that and writes a song.",
+  "group": "Writing",
+  "order": 7,
+  "cells": 4,
+  "heads": [
+   {
+    "id": "ask-for-one",
+    "text": "Ask for one"
+   },
+   {
+    "id": "turn-the-dial",
+    "text": "Turn the dial"
+   },
+   {
+    "id": "what-a-genre-file-says",
+    "text": "What a genre file says"
+   },
+   {
+    "id": "write-over-the-band",
+    "text": "Write over the band"
+   }
+  ]
+ },
+ {
   "name": "generative",
   "title": "Music that writes itself",
   "about": "Give a script some rules and some dice and it will play all day. The dice here start from the same number every time a box runs, so a piece you like is a piece you can keep.",
   "group": "Writing",
-  "order": 6,
+  "order": 8,
   "cells": 8,
   "heads": [
    {
@@ -530,7 +530,7 @@
   "title": "Taking scores apart",
   "about": "The Studio comes with more than a hundred pieces that belong to everybody, from Renaissance dances to the 1920s, each written as a script. This page takes a few of them to pieces by code: it chases a tune with itself, turns it over, gives it to other instruments, and slows down the harmony.",
   "group": "Writing",
-  "order": 7,
+  "order": 9,
   "cells": 15,
   "heads": [
    {
@@ -576,7 +576,7 @@
   "title": "A sound from four operators",
   "about": "Every sound in the Studio starts as four operators: small sources of tone that you hear, or that bend one another. This page builds one up, draws its waves with a few lines of arithmetic, and shapes a note from start to end.",
   "group": "Sounds",
-  "order": 0,
+  "order": 1,
   "cells": 12,
   "heads": [
    {
@@ -614,7 +614,7 @@
   "title": "An acid line from nothing",
   "about": "Acid is one bass sound, sixteen steps, and somebody's hand on a filter. We will build it a part at a time so you can hear what each part does.",
   "group": "Sounds",
-  "order": 1,
+  "order": 2,
   "cells": 7,
   "heads": [
    {
@@ -644,7 +644,7 @@
   "title": "A sound with three directions",
   "about": "A wavetable is a row of waves you can slide along. A wave cube is a block of them. Every point inside is a different tone, and moving through it is how a sound comes alive.",
   "group": "Sounds",
-  "order": 2,
+  "order": 3,
   "cells": 9,
   "heads": [
    {
@@ -670,7 +670,7 @@
   "title": "Instruments made of parts",
   "about": "A sampled piano is a set of recordings. A modelled one is a hammer, a string and a board, worked out as you play. You can change the hammer. You can also build something nobody has made.",
   "group": "Sounds",
-  "order": 3,
+  "order": 4,
   "cells": 7,
   "heads": [
    {
@@ -696,7 +696,7 @@
   "title": "The machine that sings",
   "about": "A voice here is a model of a mouth. It has a throat that buzzes, a tongue that moves and a nose. You give it notes and words.",
   "group": "Sounds",
-  "order": 4,
+  "order": 5,
   "cells": 6,
   "heads": [
    {
@@ -722,41 +722,11 @@
   ]
  },
  {
-  "name": "effects",
-  "title": "Write an effect and hear it",
-  "about": "An effect is a small program the engine runs for every sample, 48,000 times a second or so. You can write one in SPL and hear it a moment later. This page writes three.",
-  "group": "Sounds",
-  "order": 5,
-  "cells": 7,
-  "heads": [
-   {
-    "id": "something-to-put-it-on",
-    "text": "Something to put it on"
-   },
-   {
-    "id": "an-echo",
-    "text": "An echo"
-   },
-   {
-    "id": "hands-on-it",
-    "text": "Hands on it"
-   },
-   {
-    "id": "a-wavefolder",
-    "text": "A wavefolder"
-   },
-   {
-    "id": "the-ones-that-ship",
-    "text": "The ones that ship"
-   }
-  ]
- },
- {
   "name": "filters",
   "title": "The filters, one by one",
   "about": "A filter takes some of a sound away, by pitch, and what is left is most of what people call a synth's character. This page plays every filter in the Studio on the same note, a family at a time, and then gives you each family to turn.",
   "group": "Sounds",
-  "order": 5,
+  "order": 6,
   "cells": 21,
   "heads": [
    {
@@ -802,11 +772,41 @@
   ]
  },
  {
+  "name": "effects",
+  "title": "Write an effect and hear it",
+  "about": "An effect is a small program the engine runs for every sample, 48,000 times a second or so. You can write one in SPL and hear it a moment later. This page writes three.",
+  "group": "Sounds",
+  "order": 7,
+  "cells": 7,
+  "heads": [
+   {
+    "id": "something-to-put-it-on",
+    "text": "Something to put it on"
+   },
+   {
+    "id": "an-echo",
+    "text": "An echo"
+   },
+   {
+    "id": "hands-on-it",
+    "text": "Hands on it"
+   },
+   {
+    "id": "a-wavefolder",
+    "text": "A wavefolder"
+   },
+   {
+    "id": "the-ones-that-ship",
+    "text": "The ones that ship"
+   }
+  ]
+ },
+ {
   "name": "samples",
   "title": "Samples and slices",
   "about": "A sample is a recording, and the Studio plays one from any of a sound's four operators. This page plays some, tunes them, starts them late, turns them round, and cuts one up into a kit.",
   "group": "Sounds",
-  "order": 6,
+  "order": 8,
   "cells": 8,
   "heads": [
    {
@@ -840,7 +840,7 @@
   "title": "Drum kits and pads",
   "about": "A drum track has eight pads, and each pad is a whole sound of its own. This page plays the kits, turns the knobs of one pad, and gives each pad its own length and its own effect.",
   "group": "Sounds",
-  "order": 7,
+  "order": 9,
   "cells": 12,
   "heads": [
    {
@@ -878,7 +878,7 @@
   "title": "Chip sounds and the music driver",
   "about": "Early computers and consoles made music with a few plain waves, changed very fast by a small program. This page plays those waves and then writes the programs, first as short lists and then as a table like the ones composers typed.",
   "group": "Sounds",
-  "order": 8,
+  "order": 10,
   "cells": 8,
   "heads": [
    {

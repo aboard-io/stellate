@@ -1,6 +1,6 @@
 # Genres and the composer
 
-<!-- Writing 5 -->
+<!-- Writing 7 -->
 
 The machine knows several hundred styles. Each is a short SPL file that says how fast it goes, what the drummer plays, which chords come round, who is in the band and what they are allowed to do. The composer reads that and writes a song.
 

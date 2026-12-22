@@ -1,6 +1,6 @@
 # Samples and slices
 
-<!-- Sounds 6 -->
+<!-- Sounds 8 -->
 
 A sample is a recording, and the Studio plays one from any of a sound's four operators. This page plays some, tunes them, starts them late, turns them round, and cuts one up into a kit.
 

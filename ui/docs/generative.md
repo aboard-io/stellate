@@ -1,6 +1,6 @@
 # Music that writes itself
 
-<!-- Writing 6 -->
+<!-- Writing 8 -->
 
 Give a script some rules and some dice and it will play all day. The dice here start from the same number every time a box runs, so a piece you like is a piece you can keep.
 

@@ -1,6 +1,6 @@
 # The filters, one by one
 
-<!-- Sounds 5 -->
+<!-- Sounds 6 -->
 
 A filter takes some of a sound away, by pitch, and what is left is most of what people call a synth's character. This page plays every filter in the Studio on the same note, a family at a time, and then gives you each family to turn.
 

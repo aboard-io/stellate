@@ -1,6 +1,6 @@
 # Drum kits and pads
 
-<!-- Sounds 7 -->
+<!-- Sounds 9 -->
 
 A drum track has eight pads, and each pad is a whole sound of its own. This page plays the kits, turns the knobs of one pad, and gives each pad its own length and its own effect.
 

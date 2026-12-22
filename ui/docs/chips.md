@@ -1,6 +1,6 @@
 # Chip sounds and the music driver
 
-<!-- Sounds 8 -->
+<!-- Sounds 10 -->
 
 Early computers and consoles made music with a few plain waves, changed very fast by a small program. This page plays those waves and then writes the programs, first as short lists and then as a table like the ones composers typed.
 

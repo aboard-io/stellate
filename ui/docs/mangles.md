@@ -1,6 +1,6 @@
 # Mangles
 
-<!-- Writing 5 -->
+<!-- Writing 6 -->
 
 A mangle changes a pattern's notes as they play, and leaves what you wrote alone. This page plays every kind there is, and then writes a new one.
 

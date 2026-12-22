@@ -1,6 +1,6 @@
 # An acid line from nothing
 
-<!-- Sounds 1 -->
+<!-- Sounds 2 -->
 
 Acid is one bass sound, sixteen steps, and somebody's hand on a filter. We will build it a part at a time so you can hear what each part does.
 

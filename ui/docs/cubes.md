@@ -1,6 +1,6 @@
 # A sound with three directions
 
-<!-- Sounds 2 -->
+<!-- Sounds 3 -->
 
 A wavetable is a row of waves you can slide along. A wave cube is a block of them. Every point inside is a different tone, and moving through it is how a sound comes alive.
 
