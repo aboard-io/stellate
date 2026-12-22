@@ -1,4 +1,4 @@
-// The ISD-88's singing voice (spec sections 2 and 21): one to four singers per voice, each with its own glottis, its
+// The engine's singing voice (spec sections 2 and 21): one to four singers per voice, each with its own glottis, its
 // own pitch (a singer's: an F0 that overshoots and settles, a vibrato that comes in late and wanders) and one of three
 // tracts: KLATT (a cascade of formant resonators, the 1980s speech chip), TUBE (a tube-section waveguide of the vocal
 // tract's area function, with a nose; Tube.h) or FOF (formant wave functions, a grain per formant per period);

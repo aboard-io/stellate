@@ -1,4 +1,4 @@
-// The STELLATE 88 sound engine: eight ISD-88 chips (8 voices x 4 operators each), the
+// The STELLATE 88 sound engine: numTracks tracks (8 voices x 4 operators each), the
 // sequencer, the DSP-88 effects, the master, and capture (tape, resample).
 //
 // Threads: the message thread builds Snapshots (song + sample bank) and hands them over with
@@ -176,7 +176,7 @@ struct Status {
     float activity[numTracks][numVoices] = {};
     int pool[numTracks] = {};  // the slots each track's voices take now (section 22)
     int voices = 0;            // the notes sounding (their fades not counted)
-    int slots = 0, slotsMax = poolPeriod; // the whole machine's, and the pool
+    int slots = 0, slotsMax = poolSmall; // the whole machine's, and the pool
     uint32_t stolen[numTracks] = {}; // each track's notes taken by the budget, counted (a change: the screen flashes it)
     int snd[numTracks] = {};  // the sound each track plays now
     bool playing = false, rec = false, fill = false, metro = false;
@@ -315,7 +315,7 @@ public:
     // the operator slots the voices share, and the notes at once (0: as many as there are voices): Limits.h
     int poolSize() const {
         const int o = poolOverride.load(std::memory_order_relaxed);
-        return o > 0 ? o : cur == nullptr ? poolPeriod : operatorPool(cur->song);
+        return o > 0 ? o : cur == nullptr ? poolSmall : operatorPool(cur->song);
     }
     int voiceLimit() const { return cur == nullptr ? 0 : cur->song.limits.voices; }
     std::atomic<int> selected { 0 };
@@ -673,7 +673,7 @@ private:
     void hushInserts();
     StripEq eqs[numTracks]; // MXA-88 strip EQ (14.1), after the inserts
     isd::Ladder ladders[numTracks];    // each chip's converter (Converter.h): its ladder's own errors
-    isd::Ladder ladders8[numTracks];   // and as an ISD-86 (8-BIT)
+    isd::Ladder ladders8[numTracks];   // and as 8-BIT's
     int convMode[numTracks];                 // (-1: none yet) each track's converter last block (a change wakes it clean)
     isd::Converter convs[numTracks];   // after the voices (and their DC blocker), before the inserts
     consoleColor::Ramp consoleRamp;

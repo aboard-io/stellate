@@ -1,4 +1,4 @@
-// The ISD-88 voice controls four Neural9 slots in one of twelve algorithms, the filter (Filter.h: zero-delay
+// A voice controls four Neural9 slots in one of twelve algorithms, the filter (Filter.h: zero-delay
 // feedback in every mode), the DAC (bits and rate), glide and accent. Rev B's parts are in their own files:
 // Filter.h, Antialias.h (ADAA drive, 2x FM feedback, the crush's pre-filter, PD's edges), VoiceCard.h (tolerances).
 #include <cctype>
@@ -1142,6 +1142,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     // per-block operator constants
     b.clear();
     b.sr = sr;
+    b.fine = S.machine.dsp >= DSP_REV_D;
     double (&inc)[4][8] = b.inc;
     double (&srate)[4][8] = b.srate;
     int* nus = b.nus;

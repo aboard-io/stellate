@@ -260,7 +260,7 @@ module.exports = (H, assert) => {
         assert.strictEqual(p.name, m.name, m.name + ' opened as a design of its name');
         assert(!p.error && (p.code || []).length > 0, m.name + ' compiles: ' + (p.error || ''));
         if (m.ported) {
-          const src = (M.song.machine?.dsp==='C' && MC.REV_C[m.name]) || MC.PORTED[m.name] || MC.OWN[m.name], own = MC.verify(src);
+          const src = (['C','D'].includes(M.song.machine?.dsp) && MC.REV_C[m.name]) || MC.PORTED[m.name] || MC.OWN[m.name], own = MC.verify(src);
           H.frames(2);
           assert(p.spl && A.designText(p).trimEnd()===src.spl && p.about===src.about && H.hit('dz.text') && H.hit('dz.apply'),
             m.name+' opens its editable SPL with its description and Apply');

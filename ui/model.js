@@ -35,7 +35,7 @@ if (!BOOT.lines) {
   BOOT.set = (id, o) => { const l = line(id); if (l) { Object.assign(l, o); BOOT.version++; } return l; };
   BOOT.failed = () => BOOT.lines.filter(l => l.state === 'fail');
 }
-// bytes as a 1988 screen says them
+// bytes as the screen says them
 M.bytesText = n => n >= 1 << 20 ? (n / (1 << 20)).toFixed(n >= 10 << 20 ? 0 : 1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : (n | 0) + ' BYTES';
 // The memory map (spec 13.2, stage 3's 24-bit bus): what the start-up screen's memory test counts. One place for the
 // sizes; the sample ROM and RAM are the chip budget's (section 22, M.BUDGET below: 16 MB of ROM, 2 MB of RAM, 8 MB
@@ -88,7 +88,7 @@ M.VOICE_LEN = M.VOICES.map(v => v.len);
 M.GLIDE_MODES = ['ALWAYS', 'LEGATO', 'SLIDE'];
 M.DAC_RATES = ['FULL', '32K', '22K', '11K'];
 M.DAC_LAWS = ['LINEAR', 'COMPAND']; // a voice's word: linear, or mu-law (patch.law)
-M.DAC_MODES = ['PERIOD', 'CLEAN', '8-BIT'];   // the machine's converter (song.machine.dac): the ISD-88's own, a hi-fi card, or the ISD-86's 8-bit one; a track may choose its own (track.dac, SONG for the song's)
+M.DAC_MODES = ['LADDER', 'CLEAN', '8-BIT'];   // the converter (song.machine.dac): CLEAN, none, or a model of one, 16 bits at 39 kHz or 8 at 32; a track may choose its own (track.dac, SONG for the song's)
 M.MORPH_LOOPS = ['ONCE', 'LOOP', 'BACK AND FORTH']; // (an older song's 3, HOLD LAST, loads as LOOP)
 // a TABLE operator's position: pos (X), posY, posZ, 0..127 each
 M.MAX_TABLE_FRAMES = 64;       // a set: up to 64 frames, as a lattice dims [nx, ny, nz] (a 4x4x4 cube)
@@ -1448,7 +1448,7 @@ M.initSong = (n = 8) => Object.assign(M.SONG_DEFAULTS(), { name: 'NEW SONG', id:
   progs: [{ id: 'p1', name: 'CHORDS', chords: [{ deg: 'i', q: 'MIN', beats: 16 }], home: { deg: 'i', q: 'MIN', beats: 16 } }],
   // the chain A, B, C: the echo in A feeds the hall in C (3.1); the DSP-88 rev C's SHIMMER and ENSEMBLE
   fx: [{ type: 'PING-PONG', p: [50, 45, 50, 70], ret: 50, sync: 1, div: 3, feed: 35 }, { type: 'OFF', p: [50, 50, 50, 50], ret: 0, sync: 0, div: 0, feed: 0 }, { type: 'HALL', p: [60, 20, 50, 80], ret: 60, sync: 0, div: 0, feed: 0 }],
-  limits: {}, machine: { dsp: 'C' } }); // (limits: none, everything free: os/app/limits.js)
+  limits: {}, machine: { dsp: 'D' } }); // (limits: none, everything free: os/app/limits.js)
 // A song in, in place: the screen's old names, one insert as a list; one that does not say its version is taken as version 2,
 // its missing fields filled (version 1 is no longer read)
 M.migrateSong = song => {

@@ -1,5 +1,5 @@
 // The engine's runtime state, shared by Engine.cpp (the sequencer, MIDI, the mix) and Synth.cpp (the
-// ISD-88 voices). Internal: nothing outside the engine includes this.
+// voices). Internal: nothing outside the engine includes this.
 #pragma once
 #include "Antialias.h"
 #include "Capture.h"

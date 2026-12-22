@@ -3097,7 +3097,7 @@ module.exports = (H, assert) => {
     V.setSong(saved); H.frames(1);
   };
 
-  T['lo-res: MIX: the effects chain in its order, moved left and right, FEED, SYNC and its TIME, REVERB LAST, REV C, WIDTH'] = async () => {
+  T['lo-res: MIX: the effects chain in its order, moved left and right, FEED, SYNC and its TIME, REVERB LAST, REV D, WIDTH'] = async () => {
     const saved = M.songJSON ? M.songJSON() : JSON.stringify(M.song), slot = (type, feed) => ({ type, p: [50, 50, 50, 50], ret: 60, sync: 0, div: 0, feed: feed || 0 });
     V.setSong(Object.assign(JSON.parse(saved), { fx: [slot('HALL'), slot('ECHO', 25), slot('OFF')], fxOrder: [1, 0, 2], fxPin: 0 }));
     await lores(async () => {

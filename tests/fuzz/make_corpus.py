@@ -99,7 +99,7 @@ cmds = [('mpe', []), ('mpe', [{'lower': 15, 'bend': 48, 'masterBend': 2}]), ('mp
         ('noteOn', [0, 60, 100]), ('noteOff', [0, 60]), ('liveNoteOn', [2, 64, 90]), ('liveNoteOff', [2, 64]), ('queuePattern', [1, 2]), ('say', [0]),
         ('transport', {'mode': 'SONG', 'rec': True, 'metro': True, 'quant': 50}), ('fill', [True]), ('modWheel', [0.5]), ('select', [3]),
         ('settings', [{'follow': True, 'syncToHost': False, 'selected': 2}]), ('startResample', [-1, 1]), ('finishResample', []), ('grabTape', [2, 1]),
-        ('chop', [0, 'AUTO']), ('chop', [0, 16]), ('slicesToKit', [1, 0]), ('importPcm', ['AAAAAAAAgD8AAIC/AAAAAA==', 44100, 'PCM']), ('getSamples', []),
+        ('chop', [0, 'AUTO']), ('chop', [0, 16]), ('slicesToKit', [1, 0]), ('importWav', ['UklGRjQAAABXQVZFZm10IBAAAAABAAEAAHcBAADuAgACABAAZGF0YRAAAAAAACgjgD4oIwAA2NyAwdjc', 'WAV']), ('importPcm', ['AAAAAAAAgD8AAIC/AAAAAA==', 44100, 'PCM']), ('getSamples', []),
         ('getSample', [3]), ('launchScene', [1]), ('ramp', ['t1_cutoff', 20, '2 BARS']), ('ramp', [5, 0, 0]), ('stutter', [True, 2, 80]), ('bake', [0, 0]),
         ('mangles', []), ('params', []), ('launchScene', ['s2']), ('locate', [1]), ('locate', [{'bar': 3}]), ('loopScene', [True]), ('loopScene', [False]),
         ('motion', ['t1_cutoff', [{'t': 0, 'v': 20}, {'t': 4, 'v': 120}], 'PINGPONG']), ('motion', [3, [[0, 10], [250, 90], [600, 30]], 'LOOP']), ('motionStop', [-1]),

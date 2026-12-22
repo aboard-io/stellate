@@ -1417,7 +1417,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             if ((padKeyMask[t] >> p) & 1) std::fill_n(&keyPadBuf[size_t((t * 8 + p) * maxBlock)], maxBlock, 0.f);
         }
     std::fill(groupBuf.begin(), groupBuf.end(), 0.f);
-    // each track's converter: its own (Track.dac) or the song's; a change wakes it clean, as the ISD-88's or the ISD-86's
+    // each track's converter: its own (Track.dac) or the song's; a change wakes it clean, as either converter
     for (int t = 0; t < numTracks; ++t) {
         const int m = S.tracks[size_t(t)].dac >= 0 ? S.tracks[size_t(t)].dac : S.machine.dac;
         if (m == convMode[t]) continue;

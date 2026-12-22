@@ -41,7 +41,7 @@ constexpr int firstTracks = 8; // the tracks whose host parameters come first (t
 static_assert(numTracks >= firstTracks && numTracks <= 32, "bit masks over the tracks are ints");
 constexpr int numFx = 3;
 
-// the ISD-88's operator types (spec section 1), by their names in the song
+// the operator types (spec section 1), by their names in the song
 // OP_MANGLE: a version 3 song's MANGLE operator (its chain moved onto the operator to its left by the migration to
 // version 4, Song3.cpp migrateSong); never made now, and if met, played as OFF. Its place kept: tables count by kind
 enum OpType { OP_OFF, OP_OSC, OP_FM, OP_TABLE, OP_PD, OP_PLUCK, OP_SAMPLE, OP_VOICE, OP_DRUM, OP_MANGLE,
@@ -115,7 +115,7 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   INS_PINGPONG2, INS_MAILECHO, INS_WIDER, INS_SPONSOR, INS_LAUGH, INS_VHS, INS_AUTOTALENT, INS_SHOEBOX,
                   // USER (section 49): a program in the DSP-88's microcode, the song's own (song.micro[prog])
                   INS_USER,
-                  // MULTIMODE (section 50): any type of the ISD-88's filter library on a track (its `mode` the type, LOW 12 first)
+                  // MULTIMODE (section 50): any type of the filter library on a track (its `mode` the type, LOW 12 first)
                   INS_MULTIMODE,
                   // CONVOLVER (49.6): a track through an impulse, a room's or a body's (its `mode` the factory's impulse, or
                   // CONV_SAMPLE: the sample named `ir`)
@@ -168,14 +168,15 @@ extern const double ECHO_BEATS[6]; // v1's echo divisions, for migration
 extern const char* const FX_NAMES[FX_COUNT];
 extern const char* const OP_TYPE_NAMES[OP_TYPE_COUNT];
 
-// ---- the budget (docs/STELLATE88.md section 22): the ISD-88's shared pool of operator slots, and its sample memory.
+// ---- the budget: the operator slots and the sample memory a song may use. A song with `limits` says each itself (Limits.h:
+// a number, or free); one without has these, by its machine.expanded 0, 1 or 2.
 // A sounding operator costs OP_COST of its kind for each of its unison voices (a VOICE: each singer). The whole machine
-// shares the pool; a note that would go past it steals the least audible voice anywhere. EXPANDED is the memory card.
+// shares the pool; a note that would go past it steals the least audible voice anywhere. EXPANDED (1) has a disk as well.
 extern const int OP_COST[OP_TYPE_COUNT];
-constexpr int poolPeriod = 256, poolExpanded = 512, poolUltra = 2048;             // operator slots (0=Period, 1=Expanded, 2=Ultra)
+constexpr int poolSmall = 256, poolMedium = 512, poolLarge = 2048;             // operator slots
 constexpr long romBytes = 16L << 20;                                          // the sample and wavetable ROM: 16 MB
-constexpr long ramPeriod = 2L << 20, ramExpanded = 8L << 20;                  // user samples and drawn tables
-constexpr long diskExpanded = 40L << 20;                                      // EXPANDED's hard-disk recorder (period: none)
+constexpr long ramSmall = 2L << 20, ramLarge = 8L << 20;                  // user samples and drawn tables
+constexpr long diskExpanded = 40L << 20;                                      // EXPANDED's hard-disk recorder (0: none)
 // The machine's memory, tallied in one place (Studio::memory): what each thing takes and which store holds it. ROM is the
 // factory library; RAM holds what is made on the machine; the disk (EXPANDED only) is where audio goes when there is one.
 enum MemStore { MEM_ROM, MEM_RAM, MEM_DISK, MEM_STORES };
@@ -183,7 +184,7 @@ enum MemStore { MEM_ROM, MEM_RAM, MEM_DISK, MEM_STORES };
 // MK_CUBES: the song's cubes resampled on the machine (14.9: song.cubes, 512 frames of 1024 points, 1 MB each)
 enum MemKind { MK_LIBRARY, MK_TABLES_ROM, MK_USER_SAMPLES, MK_TABLES_DRAWN, MK_AUDIO, MK_LONG_SAMPLES, MK_CUBES, MK_KINDS };
 constexpr long longSampleFrames = 32000L * 8;  // a user sample past 8 seconds (at 32 kHz) is a long one: the card's disk
-constexpr long sampleSecsPeriod = 12, sampleSecsExpanded = 60; // the longest sample made or imported, without and with the card
+constexpr long sampleSecsSmall = 12, sampleSecsLarge = 60; // the longest sample made or imported, without and with the card
 // where a kind lives: audio, long samples and cubes on the disk when the card has one, else in RAM; the rest where they always are
 inline MemStore memStoreOf(MemKind k, bool expanded) {
     return k == MK_LIBRARY || k == MK_TABLES_ROM ? MEM_ROM : (k == MK_AUDIO || k == MK_LONG_SAMPLES || k == MK_CUBES) && expanded ? MEM_DISK : MEM_RAM;
@@ -508,7 +509,7 @@ struct Patch {
     std::array<Lfo, 4> lfo;
     std::array<Route, 32> mod; // (thirty-two routes: M.MAX_ROUTES)
     bool lfoUsed[4] = { true, true, false, false }; // LFO 3 and 4 run only when a route reads them (the dice as before)
-    int cost = 0; // the slots a note of this patch takes from the ISD-88's pool (OP_COST, section 22)
+    int cost = 0; // the slots a note of this patch takes from the engine's pool (OP_COST, section 22)
     Driver drv;   // ---- the music driver (section 24)
     PadStrip strip; // ---- the MXA-88 desk: a kit pad's strip (section 35; a patch that is not a pad ignores it)
     ChipPatch chip; // ---- CHIP (section 63): macros, chip voices, the console mix (Chip.h)
@@ -860,14 +861,14 @@ struct MixSettings {
     int dither = 1;
 };
 
-// the machine's settings (song.machine): the converter, PERIOD (the ISD-88's own, Converter.h) or CLEAN (a hi-fi card)
-enum { DAC_PERIOD = 0, DAC_CLEAN = 1, DAC_8BIT = 2 }; // (8-BIT: the ISD-86's converter, Converter.h)
+// the machine's settings (song.machine): the converter, CLEAN (none), or a model of one: LADDER, 8-BIT (Converter.h)
+enum { DAC_LADDER = 0, DAC_CLEAN = 1, DAC_8BIT = 2 };
 int dacFrom(const Json& j, int def); // a converter's name (LADDER, CLEAN, 8-BIT; PERIOD is LADDER's older name) or number
 const char* dacName(int dac);
-int dacFrom(const Json& j, int def); // "PERIOD" | "CLEAN" | "8-BIT" (or a number); anything else: def
 // dsp: the DSP-88's revision. B (a song without one: as it always sounded) or C (new songs: the lusher SHIMMER and
 // ENSEMBLE, section 3.1)
-enum { DSP_REV_B = 0, DSP_REV_C = 1 };
+// D (new songs since 2026-12-22): C, and the oscillators' edges band-limited past hearing (Antialias.h, FineStep)
+enum { DSP_REV_B = 0, DSP_REV_C = 1, DSP_REV_D = 2 };
 struct MachineSettings { int dac = DAC_CLEAN; // (CLEAN unless a song asks: Paul, 2026-12-09, "Default to clean chips")
     int dsp = DSP_REV_B;
     int led = 0; // (section 68) the late-80s home computer's LED low-pass on the output: 12 dB at 3.3 kHz, switched

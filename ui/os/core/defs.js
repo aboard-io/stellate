@@ -58,8 +58,8 @@ D.MODE_NAME = m => m === 3 ? 'DRUMS' : m === 4 ? 'AUDIO' : m === 0 ? 'POLY' : 'M
 D.GLIDE_MODES = ['ALWAYS', 'LEGATO', 'SLIDE'];
 D.DAC_RATES = ['FULL', '32K', '22K', '11K'];
 D.DAC_LAWS = ['LINEAR', 'COMPAND'];
-D.DAC_MODES = ['PERIOD', 'CLEAN', '8-BIT'];
-D.DAC_TIP = { PERIOD: 'The ISD-88\'s own converter, 16 bits at 39 kHz, a little warm and grainy', CLEAN: 'A spotless output card', '8-BIT': 'The ISD-86\'s converter, 8 bits at 32 kHz: steps on the quiet notes, dark on top' };
+D.DAC_MODES = ['LADDER', 'CLEAN', '8-BIT'];
+D.DAC_TIP = { LADDER: 'A 16-bit converter at 39 kHz: a little warm and grainy', CLEAN: 'Nothing added: the mix as it is', '8-BIT': 'An 8-bit converter at 32 kHz: steps on the quiet notes, dark on top' };
 // ---- alternate tunings (2b.4): a Scala scale laid on the keys (src/stellate88/Model.h's tuningTable). Twelve-note ones
 // sit on the song's key (keyed); the equal divisions run a step a key up from middle C; the gamelan scales on the keys
 // nearest (slendro's five) or the white keys (pelog's seven).

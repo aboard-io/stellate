@@ -1378,9 +1378,9 @@ Json Studio::budgetJson() const {
     const Json before = limitsBefore(doc);
     const int ov = eng->poolOverride.load(std::memory_order_relaxed);
     r.set("pool", ov > 0 ? ov : before["operators"].integer(0) > 0 ? before["operators"].integer(0) : operatorsFree);
-    r.set("poolPeriod", poolPeriod);
-    r.set("poolExpanded", poolExpanded);
-    r.set("poolUltra", poolUltra);
+    r.set("poolPeriod", poolSmall);
+    r.set("poolExpanded", poolMedium);
+    r.set("poolUltra", poolLarge);
     r.set("slots", s.slots);
     Json c = Json::object();
     for (int k = 0; k < OP_TYPE_COUNT; ++k) c.set(OP_TYPE_NAMES[k], OP_COST[k]);
@@ -1441,27 +1441,27 @@ Json Studio::budgetJson() const {
     Json cj = Json::array();
     for (auto& kv : cards) cj.push(std::move(kv.second));
     r.set("cards", cj);
-    // without the card (section 45): what the song holds that the period machine does not (the song plainly says so)
+    // without the card (section 45): what the song holds that the small machine (machine.expanded 0) would not
     Json per = Json::object();
     long ramUse = 0;
     for (int i = 0; i < MK_KINDS; ++i) if (memStoreOf(MemKind(i), false) == MEM_RAM) ramUse += m.kind[i];
     Json pout = Json::array();
-    long fill = ramUse - m.kind[MK_AUDIO] - m.kind[MK_LONG_SAMPLES] - m.kind[MK_CUBES]; // (the short things first, as the period machine loads them)
+    long fill = ramUse - m.kind[MK_AUDIO] - m.kind[MK_LONG_SAMPLES] - m.kind[MK_CUBES]; // (the short things first, as it loads them)
     for (size_t i = 0; i < items.size(); ++i) {
         const Json& it = items[i];
         const std::string kd = it["kind"].str("");
         if (kd != "audio" && kd != "longSamples" && kd != "cubes") continue;
         const long b = long(it["bytes"].num(0));
-        const bool tooLong = kd == "longSamples" && b / 2 > 32000L * sampleSecsPeriod; // (past the 12 s the period machine makes)
-        if (tooLong || fill + b > ramPeriod) {
+        const bool tooLong = kd == "longSamples" && b / 2 > 32000L * sampleSecsSmall; // (past the 12 s it makes)
+        if (tooLong || fill + b > ramSmall) {
             Json o = Json::object(); o.set("kind", kd); o.set("name", it["name"].str("")); o.set("bytes", double(b));
             o.set("why", tooLong ? "long" : "ram");
             pout.push(std::move(o));
         } else fill += b;
     }
-    per.set("ram", double(ramPeriod)); per.set("ramUsed", double(ramUse));
-    per.set("pool", poolPeriod);
-    per.set("over", ramUse > ramPeriod);
+    per.set("ram", double(ramSmall)); per.set("ramUsed", double(ramUse));
+    per.set("pool", poolSmall);
+    per.set("over", ramUse > ramSmall);
     per.set("out", pout);
     r.set("period", per);
     return r;

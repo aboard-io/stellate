@@ -1,4 +1,4 @@
-// STELLATE 88: an imaginary 1988 groovebox as an instrument plugin. The sound is the JUCE-free engine in this
+// STELLATE 88: the workstation as an instrument plugin. The sound is the JUCE-free engine in this
 // folder; the screen is the HTML in ui/, shown in a WebBrowserComponent and talking to the engine through
 // ui/bridge.js (the protocol is at the top of that file). Engine commands go to Studio::call (Commands.cpp), the
 // same code the browser's WebAssembly build runs; this file adds what is the plugin's: the host (parameters,

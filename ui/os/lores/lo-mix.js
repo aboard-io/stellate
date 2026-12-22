@@ -311,7 +311,7 @@ function effects(r, p) {
     D.FX_SYNC[fx.type] ? { row: [B('fx.sync', A, 'SYNC', 'metro', { col: 'select' }), fx.sync ? { pick: 'fx.div', args: A, label: 'TIME', w: '2fr' } : { label: 'FREE TIME', col: 'g5', w: '2fr' }] } : null,
     ...(D.FX_PARAMS[fx.type] || []).slice(0, 4).map((nm, j) => fxDef({ k, j }) && fxDef({ k, j }).list ? { pick: 'fx.param', args: { k, j }, label: nm } : { bar: 'fx.param', args: { k, j }, label: nm, col: SEND_COL[k] }),
     { head: 'THE CHAIN' },
-    { row: [B('fx.reverbLast', {}, 'REVERB LAST', 'mixReverbLast', { col: 'select', w: '2fr' }), B('machine.dsp', {}, 'REV C', null, { col: 'select' })] },
+    { row: [B('fx.reverbLast', {}, 'REVERB LAST', 'mixReverbLast', { col: 'select', w: '2fr' }), B('machine.dsp', {}, 'REV D', null, { col: 'select' })] },
     { text: 'DSP-88 ' + Math.round(d.load / d.cap * 100) + '%' + (d.bypassed ? ' · ' + d.bypassed + ' INSERT' + (d.bypassed > 1 ? 'S' : '') + ' OFF' : ''), col: d.bypassed ? 'rec' : 'g4' },
   ];
   LO.form('lo.mx.fx', b, rows);

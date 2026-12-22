@@ -104,7 +104,7 @@ function prodCheck(song, name, seed) {
       o.forEach((k, i) => { const f = song.fx[k], next = o.slice(i + 1).map(q => song.fx[q]).find(x => x.type !== 'OFF');
         if (/ECHO|PING-PONG/.test(f.type) && next && REV.includes(next.type) && !(f.feed > 0)) say('the ' + f.type + ' does not feed the ' + next.type); });
     }
-    if (!song.machine || song.machine.dsp !== 'C') say('not the DSP-88 rev C');
+    if (!song.machine || song.machine.dsp !== 'D') say('not rev D');
   }
   const members = song.band.members || [];
   // a genre with a mix profile (16.1): its reverb, the drums' own space on send B and the drums sending to it, its master

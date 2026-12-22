@@ -30,9 +30,9 @@ int Sub::variantAt(int pass) const {
 
 // mods[i]: the operators modulating operator i; out: the ones you hear; ring: multiplies instead of modulating
 // (FEEDBACK LOOP's A reads D's previous sample, since D is computed after it)
-const char* dacName(int dac) { return dac == DAC_PERIOD ? "LADDER" : dac == DAC_8BIT ? "8-BIT" : "CLEAN"; }
+const char* dacName(int dac) { return dac == DAC_LADDER ? "LADDER" : dac == DAC_8BIT ? "8-BIT" : "CLEAN"; }
 int dacFrom(const Json& j, int def) {
-    if (j.isString()) { const std::string v = j.str(""); return v == "LADDER" || v == "PERIOD" ? DAC_PERIOD : v == "CLEAN" ? DAC_CLEAN : v == "8-BIT" ? DAC_8BIT : def; }
+    if (j.isString()) { const std::string v = j.str(""); return v == "LADDER" || v == "PERIOD" ? DAC_LADDER : v == "CLEAN" ? DAC_CLEAN : v == "8-BIT" ? DAC_8BIT : def; }
     if (j.isNumber()) return std::clamp(int(j.integer(def)), 0, 2);
     return def;
 }
@@ -1903,7 +1903,7 @@ Song songFromJson(const Json& j0) {
         z.pedal = inum(zj, "pedal", 1) ? 1 : 0;
         z.thru = std::clamp(inum(zj, "thru", 0), 0, 4);
     }
-    s.expanded = std::clamp(int(j["machine"]["expanded"].integer(0)), 0, 2); // 0=Period 256, 1=Expanded 512, 2=Ultra 2048
+    s.expanded = std::clamp(int(j["machine"]["expanded"].integer(0)), 0, 2); // 256, 512 or 2048 slots
     // ---- the MXA-88 desk (section 35): the GROUP buses (missing: none)
     s.nGroups = 0;
     for (const auto& gj : j["groups"].items()) {
@@ -1942,11 +1942,11 @@ Song songFromJson(const Json& j0) {
         m.dither = inum(mx, "dither", m.dither) ? 1 : 0;
         eqFrom(mx["eq"], m.eq); // the master EQ (section 35; missing: flat)
     }
-    { // the machine: "dac": "PERIOD" | "CLEAN" (or 0 | 1); missing, CLEAN
+    { // the machine: "dac": "LADDER" | "CLEAN" | "8-BIT" (or 0, 1, 2); missing, CLEAN
         const Json& dj = j["machine"]["dac"];
         s.machine.dac = dacFrom(dj, DAC_CLEAN); // (missing: CLEAN, the default since 2026-12-09)
-        const Json& rj = j["machine"]["dsp"]; // "B" (missing: an older song) | "C"
-        s.machine.dsp = rj.isString() ? (rj.str("") == "C" ? DSP_REV_C : DSP_REV_B) : std::clamp(int(rj.integer(DSP_REV_B)), 0, 1);
+        const Json& rj = j["machine"]["dsp"]; // "B" (missing: an older song) | "C" | "D"
+        s.machine.dsp = rj.isString() ? (rj.str("") == "D" ? DSP_REV_D : rj.str("") == "C" ? DSP_REV_C : DSP_REV_B) : std::clamp(int(rj.integer(DSP_REV_B)), 0, 2);
         s.machine.led = j["machine"]["led"].integer(0) ? 1 : 0; // (section 68: the LED low-pass on the output; missing, off)
         s.limits = limitsFromJson(j["limits"]);
         if (s.limits.converter >= 0) s.machine.dac = s.limits.converter;
