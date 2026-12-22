@@ -105,11 +105,13 @@ void control(Mem m, const Ctl& c, bool first) {
     S.air.bandpass(std::min(1.5 * hz, 6000.), 0.5, 1, sr);
     S.hiss.bandpass(3200, 0.45, 1, sr);
     S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
-    S.gain = 0.5f * float(s88m::pow(double(share), fLv));
+    S.gain = 0.5f * float(s88m::pow(double(share), fLv) * s88m::exp(.11513 * FITP("even", fit(fitted::FLUE_EVEN)) * s88m::log2(hz / 440)));
     if (first) {
         S.radi.set(radiation::FLUE_RAD[row], sr);
         S.pipe.d = S.dT; S.j = S.jT; S.off = S.offT; S.nz = S.nzT; S.vib = S.vibT; S.u = S.uT; S.fl = S.flT;
-        S.tongue = TG; S.ease = 2.2f + 6.f * (1 - vel) * (1 - vel);
+        S.tongue = TG;
+        // (a flute's lips find the note as the breath builds; a duct is always aimed, and speaks in half the time)
+        S.ease = float(FITP("ease", row == 2 || row == 3 || row == 5 ? .4 : 1)) * (2.2f + 6.f * (1 - vel) * (1 - vel));
         S.tau = S.tauT = TG > 0.05f ? 1.f : 0.f;
         S.tHold = 0.004 + 0.008 * TG;
         S.tauK = rate(0.002 + 0.010 * (1 - TG));

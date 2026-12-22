@@ -21,8 +21,8 @@ constexpr Table BRASS_RAD[5] = { // trumpet, flugelhorn, trombone, horn, tuba
 constexpr Table FLUE_RAD[6] = { // flute, piccolo, recorder, panpipes, shakuhachi, ocarina
     { 6, 0.8723f, { { 1, 312.1f, 9.66f, 0.7f }, { 2, 10640.f, 21.81f, 0.7f }, { 0, 596.6f, 12.18f, 0.5f }, { 0, 1427.f, 5.36f, 0.742f }, { 0, 2318.f, 3.05f, 1.58f }, { 0, 8874.f, -3.53f, 2.04f } } },
     { 4, 0.7368f, { { 1, 520.f, 9.f, 0.7f }, { 2, 11000.f, 18.f, 0.7f }, { 0, 1200.f, 9.f, 0.5f }, { 0, 2800.f, 4.f, 0.74f } } },
-    { 0, 1.f, {  } },
-    { 0, 6.399f, {  } },
+    { 0, 2.47f, {  } },
+    { 0, 6.721f, {  } },
     { 3, 1.987f, { { 1, 300.f, 8.f, 0.7f }, { 2, 10500.f, 10.f, 0.7f }, { 0, 650.f, 6.f, 0.6f } } },
     { 0, 1.f, {  } },
 };

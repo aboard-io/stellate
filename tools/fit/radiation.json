@@ -560,12 +560,12 @@
   },
   {
    "name": "recorder",
-   "gain": 1,
+   "gain": 2.47,
    "bands": []
   },
   {
    "name": "panpipes",
-   "gain": 6.399,
+   "gain": 6.721,
    "bands": []
   },
   {
