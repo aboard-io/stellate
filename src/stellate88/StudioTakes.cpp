@@ -1,0 +1,62 @@
+// The machine's takes (docs/machine/recording.md 44.12; Take.h): put in whole or a piece at a time.
+#include "Studio.h"
+#include <algorithm>
+#include <cmath>
+
+namespace s88 {
+
+long Studio::takeRoom() const {
+    long used = 0;
+    for (const auto& kv : med.items) if (kv.second.take) used += kv.second.bytes();
+    for (const auto& kv : takesOpen) if (kv.second.second) used += (kv.second.second->frames() / Take::partFrames + 1) * Take::partFrames * 8;
+    return std::max(0L, takeBytesMost - used);
+}
+
+int Studio::addTake(TakePtr take, const std::string& name, double bpm) {
+    if (!take || take->n < 1) return -1;
+    Media m;
+    m.name = name.empty() ? "TAKE" : name.substr(0, 40);
+    m.bpm = bpm;
+    m.take = std::move(take);
+    const int id = med.add(std::move(m));
+    ++mediaVer;
+    return id;
+}
+
+int Studio::importAudioPcm(const float* x, size_t frames, int ch, double rate, const std::string& name) { // (at the file's own rate)
+    if (frames == 0 || !(rate >= 1000) || double(frames) > rate * takeSecsMost || double(frames) * 8 > double(takeRoom())) return -1;
+    const size_t dot = name.find_last_of('.');
+    return addTake(makeTake(x, frames, ch, rate), dot != std::string::npos && dot > 0 ? name.substr(0, dot) : name);
+}
+
+int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
+    if (id < 0 || (x == nullptr && frames > 0)) return -1;
+    const bool more = meta["more"].integer(0) != 0, open = meta["open"].integer(0) != 0;
+    if (!more) {
+        const double rate = meta["rate"].num(48000);
+        if (!(rate >= 1000 && rate <= 384000) || takesOpen.size() >= 16) return -1;
+        if (id == 0) { id = med.next++; }
+        else med.next = std::max(med.next, id + 1);
+        Media m;
+        m.id = id;
+        m.name = meta["name"].str("TAKE").substr(0, 40);
+        m.bpm = std::clamp(meta["bpm"].num(0), 0.0, 400.0);
+        takesOpen[id] = { m, std::make_unique<TakeWriter>(int(std::lround(rate))) };
+    }
+    const auto it = takesOpen.find(id);
+    if (it == takesOpen.end()) return -1;
+    TakeWriter& w = *it->second.second;
+    bool ok = w.frames() + long(frames) <= long(w.rate()) * takeSecsMost && long(frames) * 8 <= takeRoom();
+    ok = ok && w.add(x, long(frames));
+    if (!ok || (!open && w.frames() < 1)) { takesOpen.erase(it); return -1; }
+    if (open) return id;
+    Media m = it->second.first;
+    m.take = w.done();
+    takesOpen.erase(it);
+    med.put(std::move(m));
+    ++mediaVer;
+    publish();
+    return id;
+}
+
+} // namespace s88

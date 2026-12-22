@@ -1,9 +1,9 @@
-// The AUDIO track and the hard-disk recorder (docs/STELLATE88.md section 44; roadmap 14.5). A clip plays sample-exact on
+// The AUDIO track, its editor and its recorder (docs/machine/recording.md section 44). A clip plays sample-exact on
 // the grid (its first frame on the sample the song reaches its sixteenth, frame for frame after it), tempo-locked keeps
 // its bars at another tempo (stretched, its pitch kept) and free plays its own length; a destructive effect renders as it
 // sounds live (the track's insert on the clip against the clip with the insert rendered in); every edit makes a new take
-// and the old one keeps its bytes (undo returns them); the recorder punches in and out on the bars, counted in; WAV and
-// AIFF import (resampled); the memory: RAM in period mode, the card's disk with EXPANDED, and what does not fit is silent.
+// and the old one keeps its sound (undo returns it); the recorder punches in and out on the bars, counted in; WAV and
+// AIFF import at their own rate; a take read at another rate; the takes' room is not the samples' memory.
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/SmartMix.h"
 #include "../src/stellate88/SmartEq.h"
@@ -73,14 +73,16 @@ std::string clip(int media, double at, const std::string& more = "") {
 }
 
 // a take of n frames: a spike, then a 220 Hz tone with a slow wobble (left), its negative a little quieter (right)
-std::vector<int16_t> tone(long n, double hz = 220, bool spike = true) {
-    std::vector<int16_t> v(size_t(n) * 2);
+constexpr int audioRate = 44100; // (what these takes are made at)
+TakePtr takeOf(const std::vector<float>& x, double rate = audioRate) { return makeTake(x.data(), x.size() / 2, 2, rate); }
+TakePtr tone(long n, double hz = 220, bool spike = true) {
+    std::vector<float> v(size_t(n) * 2);
     for (long i = 0; i < n; ++i) {
         const double x = i == 0 && spike ? 0.9 : 0.5 * std::sin(2 * M_PI * hz * double(i) / audioRate) * (0.8 + 0.2 * std::sin(double(i) * 0.0007));
-        v[size_t(i * 2)] = int16_t(std::lround(x * 32767));
-        v[size_t(i * 2 + 1)] = int16_t(std::lround(-x * 0.7 * 32767));
+        v[size_t(i * 2)] = float(x);
+        v[size_t(i * 2 + 1)] = float(-x * 0.7);
     }
-    return v;
+    return takeOf(v);
 }
 long firstAbove(const std::vector<float>& x, float th, long from = 0) {
     for (long i = from; i < long(x.size()); ++i) if (std::fabs(x[size_t(i)]) > th) return i;
@@ -124,8 +126,8 @@ int main() {
         check(at == 88200, "the clip's first frame on bar 2's first sample at 120 BPM and 44.1 kHz (" + std::to_string(at) + ")");
         // frame for frame: the output over the take is one gain (the strip's), no interpolation, no drift
         const Media* m = rig.studio.media().find(id);
-        double g = out[size_t(at)] / (double((*m->pcm)[0]) / 32768), worst = 0;
-        for (long k = 0; k < N; k += 7) { const double want = double((*m->pcm)[size_t(k * 2)]) / 32768 * g; worst = std::max(worst, std::fabs(out[size_t(at + k)] - want)); }
+        double g = out[size_t(at)] / (double(m->take->at(0, 0))), worst = 0;
+        for (long k = 0; k < N; k += 7) { const double want = double(m->take->at(k, 0)) * g; worst = std::max(worst, std::fabs(out[size_t(at + k)] - want)); }
         check(worst < 1e-5, "frame for frame after it, a second long (worst " + std::to_string(worst) + ")");
         check(std::fabs(out[size_t(at + N + 10)]) < 1e-7 && std::fabs(out[size_t(at - 1)]) < 1e-9, "silent before it and after its end");
         // at 48 kHz: bar 2 is sample 96000, and the take is read at its own pitch
@@ -185,8 +187,7 @@ int main() {
             Rig live(audioRate);
             const long N = audioRate;
             bool ok = false;
-            // (no spike, 12 dB down: a take is 16-bit, so an effect that lifts it past full scale clips where the insert live would not)
-            const int id = live.studio.editAudio(live.studio.addTake(tone(N, 220, false), "TONE", 120), AE_GAIN, 0, N, Json::parse("{\"gain\":-12}", &ok));
+            const int id = live.studio.addTake(tone(N, 220, false), "TONE", 120);
             live.studio.setSong(song("[" + clip(id, 16) + "]", 120, std::string("[") + fxj + "]"));
             live.studio.setTransport(1, 0, 0, 100);
             live.studio.command({ Command::Play });
@@ -212,7 +213,7 @@ int main() {
         const int e = r.studio.editAudio(id, AE_EFFECT, 0, audioRate, Json::parse("{\"effect\":{\"eq\":{\"low\":64,\"mid\":64,\"high\":20}}}", &ok));
         const int e2 = r.studio.editAudio(id, AE_EFFECT, 0, audioRate, Json::parse("{\"effect\":{\"eq\":{\"low\":110,\"lowF\":127,\"mid\":64,\"high\":64}}}", &ok));
         double s0 = 0, s1 = 0;
-        for (long i = 1000; i < audioRate; ++i) { s0 += std::pow(double((*r.studio.media().find(id)->pcm)[size_t(i * 2)]), 2); s1 += std::pow(double((*r.studio.media().find(e2)->pcm)[size_t(i * 2)]), 2); }
+        for (long i = 1000; i < audioRate; ++i) { s0 += std::pow(double(r.studio.media().find(id)->take->at(i, 0)), 2); s1 += std::pow(double(r.studio.media().find(e2)->take->at(i, 0)), 2); }
         if (std::getenv("S88_AUDIO_DEBUG")) std::printf("  eq power %g against %g\n", s1, s0);
         check(e > 0 && e2 > 0 && s1 > s0 * 1.5, "the EQ rendered in (LOW up: a 220 Hz tone louder)");
     }
@@ -229,43 +230,51 @@ int main() {
         const int back = rig.studio.editAudio(rev, AE_REVERSE, 2000, 6000, none);
         check(mediaHash(*rig.studio.media().find(back)) == h, "REVERSE twice is the take");
         const int cut = rig.studio.editAudio(id, AE_CUT, 3000, 5000, none);
-        check(rig.studio.media().find(cut)->frames() == N - 2000 && rig.studio.audioClipboard().size() == 4000, "CUT: 2000 frames out, on the clipboard");
+        check(rig.studio.media().find(cut)->frames() == N - 2000 && rig.studio.audioClipboard()->n == 2000, "CUT: 2000 frames out, on the clipboard");
         const int paste = rig.studio.editAudio(cut, AE_PASTE, 3000, 3000, none);
         check(mediaHash(*rig.studio.media().find(paste)) == h, "PASTE where it was cut: the take again, byte for byte");
         const int cp = rig.studio.editAudio(id, AE_COPY, 0, 100, none);
-        check(cp == id && rig.studio.audioClipboard().size() == 200, "COPY: the clipboard, no new take");
+        check(cp == id && rig.studio.audioClipboard()->n == 100, "COPY: the clipboard, no new take");
         const int sil = rig.studio.editAudio(id, AE_SILENCE, 100, 200, none);
         bool zero = true;
-        for (long i = 100; i < 200; ++i) zero = zero && (*rig.studio.media().find(sil)->pcm)[size_t(i * 2)] == 0;
+        for (long i = 100; i < 200; ++i) zero = zero && rig.studio.media().find(sil)->take->at(i, 0) == 0;
         check(zero, "SILENCE");
         const int nrm = rig.studio.editAudio(id, AE_NORMALISE, 1, N, none);
-        int pk = 0;
-        for (int16_t v : *rig.studio.media().find(nrm)->pcm) pk = std::max(pk, std::abs(int(v)));
-        check(pk >= 32300 && pk <= 32767, "NORMALISE to full scale (" + std::to_string(pk) + ")");
+        float pk = 0;
+        for (long i = 1; i < N; ++i) pk = std::max(pk, std::fabs(rig.studio.media().find(nrm)->take->at(i, 0)));
+        check(std::fabs(20 * std::log10(pk) + 0.1) < 0.001, "NORMALISE to full scale less 0.1 dB (" + std::to_string(pk) + ")");
         bool ok = false;
         const int gn = rig.studio.editAudio(id, AE_GAIN, 0, N, Json::parse("{\"gain\":-6.0206}", &ok));
-        check(std::abs((*rig.studio.media().find(gn)->pcm)[2000] * 2 - (*rig.studio.media().find(id)->pcm)[2000]) <= 2, "GAIN -6 dB halves it");
+        check(std::fabs(rig.studio.media().find(gn)->take->at(1000, 0) * 2 - rig.studio.media().find(id)->take->at(1000, 0)) < 1e-5, "GAIN -6 dB halves it");
+        const int up = rig.studio.editAudio(id, AE_GAIN, 0, N, Json::parse("{\"gain\":24}", &ok)), dn = rig.studio.editAudio(up, AE_GAIN, 0, N, Json::parse("{\"gain\":-24}", &ok));
+        double wrong = 0;
+        for (long i = 0; i < N; ++i) wrong = std::max(wrong, std::fabs(double(rig.studio.media().find(dn)->take->at(i, 0)) - double(rig.studio.media().find(id)->take->at(i, 0))));
+        check(std::fabs(rig.studio.media().find(up)->take->at(0, 0)) > 10 && wrong < 1e-6, "GAIN 24 dB up, past full scale, and down again: nothing cut off (" + std::to_string(wrong) + ")");
         const int fo = rig.studio.editAudio(id, AE_FADE_OUT, 0, N, none);
-        check((*rig.studio.media().find(fo)->pcm)[size_t((N - 1) * 2)] == 0, "FADE OUT to nothing");
+        check(rig.studio.media().find(fo)->take->at(N - 1, 0) == 0, "FADE OUT to nothing");
         const int cr = rig.studio.editAudio(id, AE_CROP, 1000, 3000, none);
         check(rig.studio.media().find(cr)->frames() == 2000, "CROP keeps the region");
         { // STRETCH: a tone at the left and a quieter one at the right, each far longer, in its place and at its pitch
             const long T = audioRate;
-            std::vector<int16_t> two(size_t(T) * 2);
-            for (long i = 0; i < T; ++i) { two[size_t(i * 2)] = int16_t(std::lround(9000 * std::sin(2 * M_PI * 440 * double(i) / audioRate))); two[size_t(i * 2 + 1)] = int16_t(std::lround(3000 * std::sin(2 * M_PI * 1000 * double(i) / audioRate))); }
-            const std::vector<int16_t> s = stretchTake(two, 0, T, 8, 16384), again = stretchTake(two, 0, T, 8, 16384);
-            auto rms = [](const std::vector<int16_t>& x, int side, long a, long b) { double e = 0; for (long i = a; i < b; ++i) e += double(x[size_t(i * 2 + side)]) * x[size_t(i * 2 + side)]; return std::sqrt(e / double(b - a)); };
+            std::vector<float> two(size_t(T) * 2);
+            for (long i = 0; i < T; ++i) { two[size_t(i * 2)] = float(0.27 * std::sin(2 * M_PI * 440 * double(i) / audioRate)); two[size_t(i * 2 + 1)] = float(0.09 * std::sin(2 * M_PI * 1000 * double(i) / audioRate)); }
+            const TakePtr in = takeOf(two);
+            auto stretched = [&](const TakePtr& x, long a, long b, double by, int w) { return takeFrames(stretchTake(*x, a, b, by, w)); };
+            const std::vector<float> s = stretched(in, 0, T, 8, 16384), again = stretched(in, 0, T, 8, 16384);
+            auto rms = [](const std::vector<float>& x, int side, long a, long b) { double e = 0; for (long i = a; i < b; ++i) e += double(x[size_t(i * 2 + side)]) * x[size_t(i * 2 + side)]; return std::sqrt(e / double(b - a)); };
             auto tone = [&](int side, double hz) { double e = 0; int m = 0; for (long a = T; a + 4096 <= 7 * T; a += 4096, ++m) { double re = 0, im = 0; for (long i = 0; i < 4096; ++i) { const double w = 0.5 - 0.5 * std::cos(2 * M_PI * double(i) / 4096), p = 2 * M_PI * hz * double(i) / audioRate; re += w * s[size_t((a + i) * 2 + side)] * std::cos(p); im += w * s[size_t((a + i) * 2 + side)] * std::sin(p); } e += re * re + im * im; } return std::sqrt(e / m); };
             check(long(s.size() / 2) == T * 8 && s == again, "STRETCH by 8: eight times as long, the same twice");
             const double l = 20 * std::log10(rms(s, 0, T, 7 * T) / rms(two, 0, 0, T)), r = 20 * std::log10(rms(s, 1, T, 7 * T) / rms(two, 1, 0, T));
             check(std::fabs(l) < 1 && std::fabs(r) < 1, "... each side as loud as it was (" + std::to_string(l) + ", " + std::to_string(r) + " dB)");
             check(tone(0, 440) > 50 * tone(0, 1000) && tone(1, 1000) > 50 * tone(1, 440) && tone(0, 440) > 20 * tone(0, 466.2), "... at its pitch, each on its own side");
-            const std::vector<int16_t> mid = stretchTake(two, 1000, 11000, 3, 4096);
+            const std::vector<float> mid = stretched(in, 1000, 11000, 3, 4096);
             check(long(mid.size() / 2) == T + 20000 && std::equal(two.begin(), two.begin() + 2000, mid.begin()) && std::equal(two.begin() + 22000, two.end(), mid.end() - (T - 11000) * 2), "a region stretched: the take either side as it was");
-            std::vector<int16_t> loud(two.size()); for (size_t i = 0; i < loud.size(); ++i) loud[i] = (i / 100) % 2 ? 32767 : -32768;
-            const std::vector<int16_t> lo = stretchTake(loud, 0, T, 4, 16384); int top = 0; for (int16_t v : lo) top = std::max(top, std::abs(int(v)));
-            check(top <= 32200, "a full-scale take does not clip (" + std::to_string(top) + ")");
-            check(stretchTake(two, 0, T, 400, 16384).empty() && stretchTake(two, 5, 5, 8, 16384).empty() && stretchTake(two, 0, T, 8, 16384, T * 4).empty() && !stretchTake(two, 0, 40, 100, 65536).empty(), "past five minutes, nothing, or no room: refused; forty frames: stretched");
+            std::vector<float> loud(two.size()); for (size_t i = 0; i < loud.size(); ++i) loud[i] = (i / 100) % 2 ? 1.f : -1.f;
+            const std::vector<float> lo = stretched(takeOf(loud), 0, T, 4, 16384);
+            check(std::fabs(20 * std::log10(rms(lo, 0, T, 3 * T) / rms(loud, 0, 0, T))) < 1, "a full-scale take is as loud stretched, nothing turned down or cut off");
+            const TakePtr nine = stretchTake(*in, 0, T, 540, 65536);
+            check(nine && nine->n == T * 540, "nine minutes of a second: no limit but the room");
+            check(!stretchTake(*in, 5, 5, 8, 16384) && !stretchTake(*in, 0, T, 8, 16384, T * 4) && stretchTake(*in, 0, 40, 100, 65536), "nothing, or no room: refused; forty frames: stretched");
             const int st = rig.studio.editAudio(id, AE_STRETCH, 0, N, Json::parse("{\"by\":3,\"window\":4096}", &ok));
             check(st > 0 && rig.studio.media().find(st)->frames() == N * 3 && audioEditIndex("STRETCH") == AE_STRETCH, "STRETCH as the editor asks for it");
         }
@@ -306,7 +315,7 @@ int main() {
         long start = -1;
         for (long s = c0; s < c0 + BLOCK * 4 && m; ++s) { // (play starts at the command's block)
             bool same = true;
-            for (long k = 0; k < 64 && same; ++k) same = std::abs(int(std::lround(rig.input(s + 88200 + k) * 32767)) - int((*m->pcm)[size_t(k * 2)])) <= 1;
+            for (long k = 0; k < 64 && same; ++k) same = rig.input(s + 88200 + k) == m->take->at(k, 0);
             if (same) { start = s; break; }
         }
         check(start >= 0, "the take holds the input from the punch-in's own sample");
@@ -331,7 +340,7 @@ int main() {
         // the recorder refuses a track that is not AUDIO
         check(!r2.studio.recordAudio(3, 0, 1, 0), "no take on a track that is not AUDIO");
     }
-    // ---------------------------------------------------------------- import: WAV and AIFF, resampled
+    // ---------------------------------------------------------------- import: WAV and AIFF, at their own rate
     {
         Rig rig(audioRate);
         std::vector<uint8_t> wav;
@@ -343,10 +352,10 @@ int main() {
         bool ok = false;
         const Json r = rig.studio.call("audioImport", Json::parse("[\"" + b64(wav) + "\",\"take.wav\"]", &ok), ok);
         const Media* m = rig.studio.media().find(int(r.integer(-1)));
-        check(m && std::labs(m->frames() - audioRate) <= 1, "a 48 kHz mono WAV imported: a second at 44.1 kHz, both sides");
+        check(m && m->frames() == 48000 && m->rate() == 48000 && m->name == "take", "a 48 kHz mono WAV imported: its own frames at its own rate, both sides");
         std::vector<float> l;
-        if (m) for (long i = 0; i < m->frames(); ++i) l.push_back(float((*m->pcm)[size_t(i * 2)]) / 32768.f);
-        check(m && std::fabs(hzOf(l, 100, long(l.size()) - 100, audioRate) - 1000) < 1 && (*m->pcm)[1000] == (*m->pcm)[1001], "... at its pitch, mono on both sides");
+        if (m) for (long i = 0; i < m->frames(); ++i) l.push_back(m->take->at(i, 0));
+        check(m && std::fabs(hzOf(l, 100, long(l.size()) - 100, 48000) - 1000) < 1 && m->take->at(500, 0) == m->take->at(500, 1), "... at its pitch, mono on both sides");
         std::vector<uint8_t> aif;
         const int na = 22050;
         aif.insert(aif.end(), { 'F', 'O', 'R', 'M' }); put32be(aif, uint32_t(4 + 26 + 16 + na * 4)); aif.insert(aif.end(), { 'A', 'I', 'F', 'F', 'C', 'O', 'M', 'M' });
@@ -357,30 +366,39 @@ int main() {
         for (int i = 0; i < na; ++i) { put16be(aif, int(std::lround(0.4 * std::sin(2 * M_PI * 500 * i / 22050.0) * 32767))); put16be(aif, 1000); }
         const Json r2 = rig.studio.call("audioImport", Json::parse("[\"" + b64(aif) + "\",\"take.aiff\"]", &ok), ok);
         const Media* m2 = rig.studio.media().find(int(r2.integer(-1)));
-        check(m2 && std::labs(m2->frames() - audioRate) <= 2 && std::abs((*m2->pcm)[size_t(4000 * 2 + 1)] - 1000) < 40, "a 22.05 kHz stereo AIFF imported: a second, its sides as they were");
+        check(m2 && m2->frames() == na && m2->rate() == 22050 && std::fabs(m2->take->at(4000, 1) - 1000 / 32768.f) < 1e-4, "a 22.05 kHz stereo AIFF imported: its own frames, its sides as they were");
+        // another rate (what a paste, or a loop on another machine, asks for): the same sound, to and back
+        for (int to : { 44100, 96000, 32000 }) {
+            const TakePtr up = m ? takeAt(m->take, to) : nullptr, back = takeAt(up, 48000);
+            double worst = 0, wrong = 0;
+            for (long i = 1000; up && i < up->n - 1000; ++i) worst = std::max(worst, std::fabs(double(up->at(i, 0)) - 0.5 * std::sin(2 * M_PI * 1000 * double(i) / to)));
+            for (long i = 1000; back && i < 47000; ++i) wrong = std::max(wrong, std::fabs(double(back->at(i, 0)) - m->take->at(i, 0)));
+            check(up && back && up->n == to && worst < 1e-4 && wrong < 1e-4, "... read at " + std::to_string(to) + " Hz: the sine it was (worst " + std::to_string(20 * std::log10(worst / 0.5 + 1e-12)) + " dB), and back");
+        }
+        if (m) { // a paste between takes of two rates keeps its pitch and its length in seconds
+            Json none = Json::object();
+            rig.studio.editAudio(m->id, AE_COPY, 0, 24000, none);
+            const int p = rig.studio.editAudio(m2->id, AE_PASTE, 0, 0, none);
+            const Media* pm = rig.studio.media().find(p);
+            std::vector<float> a;
+            for (long i = 0; pm && i < 11025; ++i) a.push_back(pm->take->at(i, 0));
+            check(pm && pm->frames() == na + 11025 && std::fabs(hzOf(a, 100, 10900, 22050) - 1000) < 1, "a paste into a take of another rate: half a second still, 1000 Hz still");
+        }
         check(rig.studio.call("audioImport", Json::parse("[\"" + b64({ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 }) + "\",\"x.flac\"]", &ok), ok).integer(0) == -1, "anything else is the platform's to decode (-1)");
     }
-    // ---------------------------------------------------------------- memory: RAM in period mode, the card's disk, what does not fit
+    // ---------------------------------------------------------------- the takes' room is not the samples' memory
     {
         Rig rig(audioRate);
         rig.studio.setSong(song("[]"));
-        const long ram = rig.studio.memory().room(MEM_RAM);
-        const long big = ram / 4 + 1000; // (a take a little bigger than the RAM left)
-        check(rig.studio.addTake(tone(big), "BIG", 120) == -1, "a take bigger than the RAM left is refused in period mode");
-        rig.studio.setSong(song("[]", 120, "[]", 1));
-        const int b1 = rig.studio.addTake(tone(big), "BIG", 120), b2 = rig.studio.addTake(tone(big), "BIG 2", 120);
-        check(b1 > 0 && b2 > 0, "with EXPANDED it goes to the card's disk");
-        rig.studio.setSong(song("[" + clip(b1, 0) + "," + clip(b2, 0) + "]", 120, "[]", 1));
-        MemoryTally t = rig.studio.memory();
-        check(t.kind[MK_AUDIO] == big * 8 && t.used[MEM_DISK] == big * 8 && rig.studio.unloaded().empty(), "MK_AUDIO in the tally, on the disk");
-        rig.studio.setSong(song("[" + clip(b1, 0) + "," + clip(b2, 0) + "]", 120, "[]", 0));
-        t = rig.studio.memory();
-        const std::set<int> out = rig.studio.unloaded();
-        check(t.used[MEM_RAM] >= big * 8 && out.count(b1) && out.count(b2), "the card taken out: both in RAM, and neither fits (" + std::to_string(out.size()) + " out)");
+        const MemoryTally was = rig.studio.memory();
+        const long big = was.room(MEM_RAM) / 4 + 1000, room = rig.studio.takeRoom(); // (more than the RAM left)
+        const int id = rig.studio.addTake(tone(big), "BIG", 120);
+        rig.studio.setSong(song("[" + clip(id, 0) + "]"));
+        const MemoryTally now = rig.studio.memory();
+        check(id > 0 && now.used[MEM_RAM] == was.used[MEM_RAM] && rig.studio.takeRoom() == room - big * 8 && rig.studio.unloaded().empty(), "a take larger than the RAM left: kept, the RAM as it was, its own room less by its bytes");
         rig.studio.setTransport(1, 0, 0, 100);
         rig.studio.command({ Command::Play });
-        const std::vector<float> o = rig.run(BLOCK * 200);
-        check(firstAbove(o, 1e-7f) < 0, "... so they play nothing");
+        check(firstAbove(rig.run(BLOCK * 200), 1e-7f) >= 0, "... and it plays");
     }
     // ---------------------------------------------------------------- a scene looping plays the clips of its first section
     {
@@ -447,7 +465,7 @@ int main() {
         check(id > 0 && m && m->kind == MEDIA_CUBE && m->pts == 1024 && m->dims[0] == 8 && m->dims[1] == 4 && m->dims[2] == 8 && m->frames() == 256, "a cube: 8 keys x 4 velocities x 8 moments, 1024-point frames");
         check(calls > 32 && worst < 20, "rendered a slice at a time (no idle() longer than 20 ms)");
         if (m) {
-            const auto& pcm = *m->pcm;
+            const auto& pcm = *m->cube;
             // pitch-synchronous: a frame is one period, so a saw's harmonics fall away from the first, 1/h (filtered)
             const double h1 = harm(pcm, F(4, 3, 0), 1), h2 = harm(pcm, F(4, 3, 0), 2), off = harm(pcm, F(4, 3, 0), 0) + harm(pcm, F(4, 3, 0), 300);
             std::printf("     key %d, hard, at the start: harmonic 1 %.1f, 2 %.1f (a saw: half); DC and the 300th %.2f\n", Studio::cubeKey(4), h1, h2, off);
@@ -477,17 +495,17 @@ int main() {
         check(rms > 0.01, "the song's cube plays as a table, by its name");
         rig.e().noteOff(0, 57);
         // an AUDIO region as a cube: one recorded note (X the same across), Y tilted, Z its moments
-        std::vector<int16_t> t(size_t(audioRate) * 2 * 2);
+        std::vector<float> t(size_t(audioRate) * 2 * 2);
         for (size_t i = 0; i < t.size() / 2; ++i) {
             const double ph = 2 * M_PI * 196 * double(i) / audioRate, dec = std::exp(-double(i) / audioRate * 1.2);
             double v = 0; for (int h = 1; h <= 12; ++h) v += std::sin(h * ph) / h * std::exp(-double(i) / audioRate * 0.4 * h);
-            t[i * 2] = t[i * 2 + 1] = int16_t(std::lround(0.4 * v * dec * 32767));
+            t[i * 2] = t[i * 2 + 1] = float(0.4 * v * dec);
         }
-        const int tk = rig.studio.addTake(t, "PLUCK", 120), tc = rig.studio.cubeFromTake(tk, 0, 0, "PLUCK CUBE");
+        const int tk = rig.studio.addTake(takeOf(t), "PLUCK", 120), tc = rig.studio.cubeFromTake(tk, 0, 0, "PLUCK CUBE");
         const Media* tm = rig.studio.media().find(tc);
         check(tc > 0 && tm && tm->kind == MEDIA_CUBE && tm->frames() == 256 && tm->name == "PLUCK CUBE", "an AUDIO take's region becomes a cube");
         if (tm) {
-            const auto& pcm = *tm->pcm;
+            const auto& pcm = *tm->cube;
             bool same = true; for (int i = 0; i < 1024; ++i) same = same && pcm[size_t(F(0, 2, 3)) * 1024 + size_t(i)] == pcm[size_t(F(7, 2, 3)) * 1024 + size_t(i)];
             const double soft = centre(pcm, F(0, 0, 0)), hard = centre(pcm, F(0, 3, 0)), early = centre(pcm, F(0, 3, 0)), late = centre(pcm, F(0, 3, 7));
             std::printf("     PLUCK CUBE: soft %.2f, hard %.2f; at the start %.2f, at the end %.2f; harmonic 1 %.1f\n", soft, hard, early, late, harm(pcm, F(0, 3, 0), 1));

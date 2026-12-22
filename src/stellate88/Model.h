@@ -1,6 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "Take.h"
 #include "Tempo.h"
 #include "Chip.h"
 #include "Material.h"
@@ -172,14 +173,14 @@ constexpr long diskExpanded = 40L << 20;                                      //
 // The machine's memory, tallied in one place (Studio::memory): what each thing takes and which store holds it. ROM is the
 // factory library; RAM holds what is made on the machine; the disk (EXPANDED only) is where audio goes when there is one.
 enum MemStore { MEM_ROM, MEM_RAM, MEM_DISK, MEM_STORES };
-// MK_AUDIO: the AUDIO tracks' takes (section 44); MK_LONG_SAMPLES: a user sample longer than longSampleFrames (14.6);
+// (the AUDIO tracks' takes are not in it: they have a room of their own, Studio::takeRoom.) MK_LONG_SAMPLES: a user sample longer than longSampleFrames (14.6);
 // MK_CUBES: the song's cubes resampled on the machine (14.9: song.cubes, 512 frames of 1024 points, 1 MB each)
-enum MemKind { MK_LIBRARY, MK_TABLES_ROM, MK_USER_SAMPLES, MK_TABLES_DRAWN, MK_AUDIO, MK_LONG_SAMPLES, MK_CUBES, MK_KINDS };
+enum MemKind { MK_LIBRARY, MK_TABLES_ROM, MK_USER_SAMPLES, MK_TABLES_DRAWN, MK_LONG_SAMPLES, MK_CUBES, MK_KINDS };
 constexpr long longSampleFrames = 32000L * 8;  // a user sample past 8 seconds (at 32 kHz) is a long one: the card's disk
 constexpr long sampleSecsPeriod = 12, sampleSecsExpanded = 60; // the longest sample made or imported, without and with the card
-// where a kind lives: audio, long samples and cubes on the disk when the card has one, else in RAM; the rest where they always are
+// where a kind lives: long samples and cubes on the disk when the card has one, else in RAM; the rest where they always are
 inline MemStore memStoreOf(MemKind k, bool expanded) {
-    return k == MK_LIBRARY || k == MK_TABLES_ROM ? MEM_ROM : (k == MK_AUDIO || k == MK_LONG_SAMPLES || k == MK_CUBES) && expanded ? MEM_DISK : MEM_RAM;
+    return k == MK_LIBRARY || k == MK_TABLES_ROM ? MEM_ROM : (k == MK_LONG_SAMPLES || k == MK_CUBES) && expanded ? MEM_DISK : MEM_RAM;
 }
 struct MemoryTally {
     long kind[MK_KINDS] = {};      // bytes, by kind
@@ -668,12 +669,11 @@ struct Section { int scene = 0, bars = 1, repeat = 1; int8_t pc[numTracks];
     Section() { for (auto& p : pc) p = -1; } };
 struct ChordSeq { std::string id, name; std::vector<Chord> chords; std::vector<double> beats; double total = 0; Chord home; bool hasHome = false; };
 
-// ---- the AUDIO track (section 44): a clip plays a stretch of a take (stereo, 16-bit at audioRate, kept by the machine:
-// RAM, or the EXPANDED card's disk) at a place on the song's bars. at: sixteenths from the song's first bar; from, len:
-// the frames of the take it plays (len 0: to its end), loops times over; fades in and out over so many frames of the
-// whole; gain in dB. lock: tempo-locked (its bars kept at any tempo: stretched, the pitch kept), its bpm the tempo it was
-// made at; free: it plays at its own speed from where it starts.
-constexpr int audioRate = 44100;
+// ---- the AUDIO track (section 44): a clip plays a stretch of a take (Take.h) at a place on the song's bars. at: sixteenths
+// from the song's first bar; from, len: the frames of the take it plays (len 0: to its end), loops times over; fades in and
+// out over so many frames of the whole; gain in dB. lock: it keeps its bars at any tempo, its bpm the tempo it was made at;
+// free: it plays at its own speed from where it starts.
+struct ClipWarp; // (Warp.h)
 struct Clip {
     int media = -1;
     double at = 0;
@@ -683,8 +683,11 @@ struct Clip {
     float gain = 0;
     int lock = 1;
     double bpm = 120;
-    std::shared_ptr<const std::vector<int16_t>> pcm; // the take, resolved (resolveAudio); null: not on the machine
-    long frames() const { return pcm ? long(pcm->size() / 2) : 0; }
+    int mute = 0;
+    std::shared_ptr<const Take> take;               // resolved (resolveAudio); null: not on the machine
+    std::shared_ptr<const ClipWarp> warpSong, warp; // how it is turned, transposed and fitted to the song (Warp.h): as the song says, and worked out for its take
+    long frames() const { return take ? take->n : 0; }
+    int rate() const { return take ? take->rate : 0; }
     long playLen() const { const long n = frames() - from; return len > 0 ? std::min(len, n) : n; } // a pass's frames
 };
 

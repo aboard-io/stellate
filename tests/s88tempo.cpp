@@ -194,11 +194,11 @@ int main() {
     // ---------------------------------------------------------------- clips
     {
         constexpr long N = 44100 * 3;
-        std::vector<int16_t> take(size_t(N) * 2);
-        for (long i = 0; i < N; ++i) take[size_t(i) * 2] = take[size_t(i) * 2 + 1] = int16_t(std::lround(12000 * std::sin(2 * M_PI * 441 * double(i) / 44100)));
+        std::vector<float> take(size_t(N) * 2);
+        for (long i = 0; i < N; ++i) take[size_t(i) * 2] = take[size_t(i) * 2 + 1] = float(12000 / 32768.0 * std::sin(2 * M_PI * 441 * double(i) / 44100));
         auto played = [&](const std::string& tempo, const std::string& more, const std::vector<int>& sizes, int bar = 0) {
             Rig b(song(tempo, "[]", 120, 0), 44100);
-            const int id = b.st.addTake(take, "T");
+            const int id = b.st.addTake(makeTake(take.data(), size_t(N), 2, 44100), "T");
             check(b.st.setSong(song(tempo, "[{\"media\":" + std::to_string(id) + ",\"at\":16" + more + "}]", 120, 0)), "a clip");
             b.play(bar);
             b.run(44100 * 6, sizes);
@@ -250,7 +250,7 @@ int main() {
         bool same = m != nullptr;
         const long at = long(std::ceil(in * 44100 - 0.5));
         long lag = 99;
-        for (long q = -2; q <= 2 && m != nullptr; ++q) { bool all = true; for (long i = 0; i < 2000 && all; ++i) all = std::abs((*m->pcm)[size_t(i) * 2] - int(std::lround(Rig::sound(at + q + i) * 32767))) <= 1; if (all) lag = q; }
+        for (long q = -2; q <= 2 && m != nullptr; ++q) { bool all = true; for (long i = 0; i < 2000 && all; ++i) all = std::fabs(m->take->at(i, 0) - Rig::sound(at + q + i)) < 1e-6; if (all) lag = q; }
         check(same && lag != 99, "its first frame the one played on the bar's own sample");
     }
     // ---------------------------------------------------------------- nothing is allocated as it plays

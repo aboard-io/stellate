@@ -337,7 +337,7 @@ public:
         for (int id : studio.loopTakes()) used.insert(id);
         for (const auto& kv : studio.media().items) {
             const s88::Media& m = kv.second;
-            if (!used.count(m.id) || !m.pcm) continue;
+            if (!used.count(m.id) || m.empty()) continue;
             juce::ValueTree v("take");
             v.setProperty("id", m.id, nullptr);
             v.setProperty("kind", m.kind, nullptr);
@@ -345,7 +345,12 @@ public:
             v.setProperty("bpm", m.bpm, nullptr);
             v.setProperty("pts", m.pts, nullptr);
             v.setProperty("dims", juce::String(m.dims[0]) + " " + juce::String(m.dims[1]) + " " + juce::String(m.dims[2]), nullptr);
-            v.setProperty("pcm", juce::MemoryBlock(m.pcm->data(), m.pcm->size() * 2), nullptr);
+            if (m.take) { // (its frames as they are, 44.12)
+                const std::vector<float> x = s88::takeFrames(m.take);
+                juce::MemoryBlock b(x.data(), x.size() * 4);
+                v.setProperty("rate", m.take->rate, nullptr);
+                v.setProperty("f32", b, nullptr);
+            } else v.setProperty("pcm", juce::MemoryBlock(m.cube->data(), m.cube->size() * 2), nullptr);
             media.appendChild(v, nullptr);
         }
         state.appendChild(media, nullptr);
@@ -390,19 +395,26 @@ public:
         auto& md = studio.mediaForRestore();
         md.items.clear();
         for (const auto& v : state.getChildWithName("media")) {
+            if (const auto* f32 = v.getProperty("f32").getBinaryData()) {
+                s88::Json meta = s88::Json::object();
+                meta.set("name", v.getProperty("name").toString().toStdString());
+                meta.set("bpm", double(v.getProperty("bpm", 0.0)));
+                meta.set("rate", int(v.getProperty("rate", 48000)));
+                if (int(v.getProperty("id", 0)) > 0) studio.takePut(v.getProperty("id", 0), meta, static_cast<const float*>(f32->getData()), f32->getSize() / 8);
+                continue;
+            }
             const auto* pcm = v.getProperty("pcm").getBinaryData();
             if (pcm == nullptr || pcm->getSize() < 4) continue;
             s88::Media m;
             m.id = v.getProperty("id", 0);
-            m.kind = v.getProperty("kind", 0);
+            m.kind = s88::MEDIA_CUBE;
             m.name = v.getProperty("name").toString().toStdString();
-            m.bpm = v.getProperty("bpm", 0.0);
             m.pts = v.getProperty("pts", 1024);
             const auto dims = juce::StringArray::fromTokens(v.getProperty("dims").toString(), " ", "");
             for (int k = 0; k < 3 && k < dims.size(); ++k) m.dims[k] = juce::jlimit(1, 8, dims[k].getIntValue());
             auto d = std::make_shared<std::vector<int16_t>>(pcm->getSize() / 2);
             std::memcpy(d->data(), pcm->getData(), d->size() * 2);
-            m.pcm = std::move(d);
+            m.cube = std::move(d);
             if (m.id > 0) md.put(std::move(m));
         }
         auto& e = studio.engine();
@@ -577,7 +589,7 @@ private:
         fm.registerBasicFormats();
         std::unique_ptr<juce::AudioFormatReader> rd(fm.createReaderFor(std::make_unique<juce::MemoryInputStream>(bytes.getMemoryBlock(), false)));
         if (rd == nullptr || rd->lengthInSamples <= 0) return -1;
-        const int len = int(std::min<juce::int64>(rd->lengthInSamples, juce::int64(rd->sampleRate * 600)));
+        const int len = int(std::min<juce::int64>(rd->lengthInSamples, juce::int64(rd->sampleRate * s88::takeSecsMost)));
         const int ch = int(std::min(2u, rd->numChannels));
         juce::AudioBuffer<float> buf(int(rd->numChannels), len);
         rd->read(&buf, 0, len, 0, true, true);
