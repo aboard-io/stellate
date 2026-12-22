@@ -236,6 +236,28 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     }
     spread(c, o, unisonOf(o), 0);
     kind::noteOn(s.kind, s.pl.buf, c);
+    if(o.type==OP_PHYS && c.wave==11 && c.connection>0 && c.previous>=0 &&
+       v.gesture.connection>.86f && v.layer<0 && !c.drum && s.kind.nu==1){
+        // Only borrow from the most recent released note of this sound.
+        // A double stop must keep its own independent travelling waves.
+        Voice* prior=nullptr;
+        for(int i=0;i<numVoices;i++){
+            auto& q=voices[size_t(v.t*numVoices+i)];
+            if(q.on && q.age<v.age && q.layer<0 && q.snd==v.snd &&
+               (!prior || q.age>prior->age)) prior=&q;
+        }
+        if(!prior || !prior->released || prior->note!=c.previous)return;
+        auto& old=prior->ops[&s-v.ops];
+        if(old.done || old.fast || old.kind.opType!=OP_PHYS || old.kind.model!=11 ||
+           old.kind.nu!=1 || old.kind.tick!=kind::CELLO.tick)return;
+        const bool same=strings::Body::notch(3,note)==strings::Body::notch(3,prior->note);
+        if(kind::connectCello({s.pl.buf,s.kind.st},{old.pl.buf,old.kind.st},same)){
+            // The finger stops the old pitch on this string. Leave other
+            // courses ringing under their individual release envelopes.
+            old.fast=true;
+            if(!o.env.m.n)s.env=old.env*c.connection;
+        }
+    }
 }
 
 void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed) {

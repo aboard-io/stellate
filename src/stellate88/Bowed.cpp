@@ -68,7 +68,7 @@ struct String {
     const Body* profile;
     bool orchestral, cello, caught, sameSlur;
     int lastNote;
-    float connected, catchRate, hair, wood, treble, bite;
+    float direction, connected, catchRate, hair, wood, treble, bite;
     float heat, autoForce, bridgeLoad, bridgeRate;
     float speed, contact, target, smoothing, pressure, force;
     double neck, neckTarget, bridge; // the two parts' delays, in samples
@@ -116,12 +116,14 @@ void set(Mem m, const Ctl& c) {
         const int spacing = c.wave == 12 ? 5 : 7;
         const float course = clip(float((c.note-body.low)/spacing),0,3);
         s.touch.prepare(c,.5f,c.posY);
-        s.target = float(beta);
+        // Once lifted, keep this contact at its last location. Moving the
+        // reading tap to the next string's contact bends the release pitch.
+        if(!s.cello || c.held)s.target = float(beta);
         // A player's bow needs less load farther from the bridge.
         // Drawn force remains absolute, including a full lift.
         s.autoForce = (!c.lanes || c.lanes[LD_BOW_FORCE]<0) ? clip(2*c.player,0,1) : 0;
         s.force = c.pos;
-        s.speed = ((127*c.posZ-64)/64) * (.10f+.20f*c.vel)*c.bowMotion;
+        if(!s.cello || c.held)s.speed = ((127*c.posZ-64)/64) * (.10f+.20f*c.vel)*c.bowMotion;
         s.roughness=.013f*c.handling;
         s.gain = .998f - body.loss*(1-.18f*course) - .08f*c.damping;
         s.pole = .52f + .045f*float(c.wave-9) - .035f*course;
@@ -161,6 +163,7 @@ void start(Mem m, const Ctl& c) {
         // The lower courses lose more energy in the windings. The measured
         // plate band near 310 Hz is stronger than the broad upper bridge.
         s.warmth = clip((60-c.note)/12.f,0,1);
+        s.direction=0;
         s.previous=s.older=0;
         tuneCelloRadiation(s, c.hz, c.note, c.sr, true);
         s.plate.tune(310,c.sr,.0021);
@@ -219,11 +222,23 @@ float tick(Mem m, float pm) {
         }
 
     }
+    // A speed lane can reverse immediately after the key arrives, or
+    // pass through zero during a held note. Unload the old corner as the
+    // hairs slow down. Leave the body ringing through the change of grip.
+    if(s.cello && s.envT && s.caught && s.speed*s.direction<0 &&
+       s.vel*s.direction<=.015f && s.force>0){
+        for(int i=0;i<=int(s.bridge)+1;i++)bridge[(s.w-1-i)&(HALF-1)]*=.09f;
+        for(int i=0;i<=int(neckDelay)+1;i++)neck[(s.w-1-i)&(HALF-1)]*=.09f;
+        s.lp*=.09f;
+        s.lp2*=.09f;
+        s.caught=false;
+    }
     // Initialize a fraction of the travelling Helmholtz corner on first
     // contact. The two paths differ by one bridge delay, so the velocity
     // difference along the ramp equals the hair speed during sticking.
     if (s.cello && !s.caught && s.envT>0 && s.force>0 && std::abs(s.speed)>.0001f) {
         s.caught = true;
+        s.direction=s.speed>0 ? 1.f : -1.f;
         // Between connected notes the bow is already under load. Start
         // nearer the running velocity without a second hard scrape.
         s.bite = 1-.9f*s.connected;
@@ -320,6 +335,43 @@ float tick(Mem m, float pm) {
 }
 
 } // namespace
+// The bow follows the hand between courses. On the same course, map each
+// path by fractional distance from the bow to the new finger or bridge.
+// Only the incoming waves still in flight are needed, never the whole ring.
+bool connectCello(Mem current,Mem prior,bool sameString){
+    auto& s=state<String>(current);
+    const auto& p=state<String>(prior);
+    if(!p.caught || p.envS<.25f || p.pressure<.05f || s.force<=0 ||
+       std::abs(s.speed)<.0001f || p.bridge<1 || p.neck<=p.bridge)return false;
+    s.heat=p.heat;
+    s.hair=p.hair;
+    s.grainBand=p.grainBand;
+    // Reversing the bow releases its old grip. The residual wave rings
+    // through the release while the hair catches in the new direction.
+    // Forcing the old corner backwards produces a prolonged double slip.
+    if(!sameString || p.vel*s.speed<=0)return false;
+    const double bridge=std::max(1.,s.contact*s.neck);
+    const float carry=std::min(.97f,s.connected);
+    auto inherit=[&](int offset,double before,double after){
+        for(int j=0;j<=int(after)+1;j++){
+            const double age=std::min(before,j*before/after);
+            current.buf[offset+((-1-j)&(HALF-1))]=carry*tap(prior.buf+offset,p.w-1,age);
+        }
+    };
+    inherit(0,p.neck-p.bridge,s.neck-bridge);
+    inherit(HALF,p.bridge,bridge);
+    s.lp=p.lp*carry;
+    s.lp2=p.lp2*carry;
+    s.dcX=p.dcX*carry;
+    s.dcY=p.dcY*carry;
+    s.bridgeLoad=p.bridgeLoad;
+    s.direction=p.direction;
+    s.vel=p.vel;
+    s.envS=p.envS;
+    s.pressure=p.pressure;
+    s.caught=true;
+    return true;
+}
 const Model VIOLIN = { "VIOLIN", start, set, tick };
 const Model VIOLA = { "VIOLA", start, set, tick };
 const Model CELLO = { "CELLO", start, set, tick };

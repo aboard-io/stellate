@@ -29,6 +29,14 @@ For cello, `tools/model_lab/cello_radiation.py` fits harmonic corrections agains
 
 Run the command at the top of `tests/string-body.cpp` to check reciprocity, delay, decay and block boundaries. The articulation and string-contact tests exercise lane changes during sustained notes.
 
+## Connected cello strokes
+
+For a same-direction change on the same estimated string, the waveguide maps the two incoming waves to the new speaking length. Transfer is limited to the latest released voice of the same sound with a player gesture gap under about 50 ms and sufficient remaining grip. Simultaneously held notes keep their own waves. A crossing carries bow friction history while the old string rings at its previous contact point. A reversal lets the hair catch again as velocity approaches zero. This is an approximation and course selection still follows pitch.
+
+The radiation fit now accounts for the complex response of all twelve bands together at three tunings. To regenerate the uncorrected probe, temporarily use `out = .86f*s.roll;` in the cello output stage, rebuild and run `tools/model_lab/cello_probe.mjs` with an output directory. Restore the corrected output, generate the include with `tools/model_lab/cello_radiation.py` and rebuild. The fit uses normalized magnitudes from adjacent keys. It cannot reproduce the phase or directionality of a specific instrument.
+
+Run the command in `tests/cello-contact.cpp` for the state transfer, string crossing, late reversal and release checks at 44.1, 48 and 96 kHz.
+
 ## Original research priorities
 
 1. **Find the stable region for each string.** The 10 cm mismatch is sensitive to pressure. A fixed pressure reduction also spoils the 4 cm result. [Schoonderwaldt's bowing-machine work](https://dael.euracoustics.org/landing_pages/aaua/64871.html) found bow force was the strongest influence on spectral brightness in those experiments. Distance and speed change which forces work. Fit stable single-slip, double-slip and irregular regions across all three controls using [robotic G2 measurements](https://zenodo.org/records/17782538). Start with the default bow point, approximately 4.16 cm on a 68 cm string. Let Player coordinate the controls while manual lanes retain authority.
