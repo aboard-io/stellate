@@ -12,52 +12,71 @@ To write the notes of a chord part yourself, use [the note editor](notes.md) or 
 
 ## The chord window
 
-![The chord window: 1 the title, 2 the views, 3 the key and scale, 4 the circle of fifths, 5 the list of chords, 6 changes to one chord, 7 changes to all of them](img/chords-window.png)
+![The chord window: 1 the views, 2 the ready-made sets and the progression, 3 the circle of fifths, 4 the key and the mode, 5 the list of chords, 6 changes to all of them, 7 changes to the selected chord](img/chords-window.png)
 
-The title gives the section, the key and the number of sections that share the progression. **SHARED** and a number mean that so many sections use it, and a change here changes them all.
+The line above the list gives the name of the progression, the number of chords, and how many beats of the section they fill. If other scenes use the progression too, the line gives their number. A change here changes them all.
 
 On the circle, the outer ring holds the major chords and the inner ring the minor chords. A neighbour is a fifth away. The shaded chords belong to the key, and each numbered dot is a chord of the progression.
 
-Table: The buttons at the top
+Table: The controls at the top
 
 | Control | Function |
 | --- | --- |
-| **SEQUENCE** | Shows the circle of fifths and the list. This view is the default. |
+| **LOOP** | Plays the progression round and round, without the song. The button becomes **STOP**. |
+| **CIRCLE** | Shows the circle of fifths and the list. This view is the default. |
 | **TONNETZ** | Shows a map on which each triangle is a chord and each corner is a note. |
 | **BOTH** | Shows the circle and the map together. |
 | **VOICES** | Shows the notes that each chord uses. |
-| **LOOP** | Plays the progression round and round, without the song. The button becomes **STOP**. |
-| **PROG** | Chooses another progression of the song for this section, or gives this one to all sections. |
-| **UNIQUE** | Makes a copy of the progression for this section alone. |
 | **SETS** | Replaces the chords with a well-known progression, such as a 12-bar blues. |
-| **−5TH**, **+5TH** | Moves the whole song down or up a fifth, with its notes. |
-| **MAJOR** to **BLUES** | Sets the scale of the song. The notes of the patterns stay as they are. |
+| **PROGRESSION** | Chooses another progression of the song for this section, makes a copy for this section alone, or gives this one to all sections. |
+| **OWN COPY** | Makes a copy of the progression for this section alone. It appears when the progression is shared. |
 
-Table: The controls of one chord
+Table: The key and the mode, under the circle
+
+| Control | Function |
+| --- | --- |
+| The mode button | Shows the key, the mode and its notes. Its list sets the scale of the song. The notes of the patterns stay as they are, and the chords move to the degrees of the new scale. |
+| The arrow to the left | Moves the whole song down a fifth, with its notes. The button has the name of the new key. |
+| The arrow to the right | Moves the whole song up a fifth, with its notes. |
+
+Table: The controls in the list
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
+| The number | Drag | none | Puts the chord in another place. |
 | Name | Button | none | Selects the chord and plays it. |
+| Keyboard | none | none | Shows the notes of the chord. |
 | Quality | [the chord qualities](ref/ref-chords.md) | the chord of the scale | Sets the kind of chord, such as **MAJ7** or **SUS4**. |
-| **ROOT** | **ROOT**, **1ST**, **2ND**, **3RD** | **ROOT** | Sets the inversion: which note of the chord is lowest. |
-| **BASS** | OFF, or 12 notes | OFF | Puts another note under the chord. |
-| **+B** | ON, OFF | OFF | Adds the root an octave lower. |
-| **PED** | OFF, or 12 notes for 1 to 8 chords | OFF | Holds one low note under several chords. |
 | **−**, **+** | 1 to 64 beats | 4 beats | Changes the length by a beat, or by 2 beats with Shift. |
-| **DUP** | Button | none | Adds a copy after the chord. |
+| The cross | Button | none | Removes the chord. |
+| **CHORD** | Button | none | Adds the chord that most often follows the selected chord. |
 
-Table: The commands under the list
+Table: The controls of the selected chord
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **DUPLICATE** | Button | none | Puts a copy after the chord. |
+| **Lowest note** | **ROOT**, **1ST**, **2ND**, **3RD** | **ROOT** | Sets the inversion: which note of the chord is lowest. **3RD** is there for chords of four notes. |
+| **Move** | **SEMITONE** or **FIFTH**, down or up | none | Moves the chord. |
+| **Add what often follows** | Up to 5 chords | none | Adds the chord you click after this one. |
+| **Add a near chord** | 3 chords | none | Adds a chord that you reach by moving one note. The section on neighbour chords explains the three. |
+| **BASS NOTE** | OFF, or 12 notes | OFF | Puts another note under the chord. |
+| **LOW ROOT** | ON, OFF | OFF | Adds the root an octave lower. |
+| **HOLD A NOTE** | OFF, or 12 notes for 1 to 8 chords | OFF | Holds one low note under several chords: a pedal. |
+| **AUTO VOICING** | Button | none | Gives the octaves back to the program. It appears when you have moved a note of the chord. |
+
+**BASS NOTE**, **LOW ROOT** and **HOLD A NOTE** are in the fold named **BASS**.
+
+Table: The commands under CHANGE ALL CHORDS
 
 | Command | Function |
 | --- | --- |
-| **−1**, **+1** | Moves the chord by a semitone. In the **ALL** row, moves every chord. |
-| **−5**, **+5** | Moves the chord, or every chord, by a fifth. |
-| **P**, **L**, **R** | Adds the chord that you reach by moving one note. The section on neighbour chords explains the three. |
-| **NEXT** | Offers five chords that often follow this one. Click one to add it. |
-| **REL**, **PAR** | Changes every chord to its relative, or between major and minor. |
-| **REV**, **ROT** | Reverses the order, or moves the first chord to the end. |
-| **½×**, **2×** | Halves or doubles every length. |
-| **ADD** | Adds a suggested chord after the selected chord. |
+| **SEMITONE**, **FIFTH** | Moves every chord down or up by a semitone or a fifth. |
+| **C ↔ Am** | Changes every chord to its relative. |
+| **C ↔ Cm** | Changes every chord between major and minor on its own root. |
+| **REVERSE** | Reverses the order. |
+| **ROTATE** | Moves the first chord to the end. |
+| **HALF**, **DOUBLE** | Halves or doubles every length. |
 | **CLEAR** | Removes every chord. |
 
 ## Writing a progression
@@ -70,9 +89,9 @@ To open the chord window:
 
 To write a progression from nothing:
 
-1. Click **UNIQUE** if other sections must keep their chords.
-   The title no longer says **SHARED**.
-2. Click **CLEAR**.
+1. If other sections must keep their chords, click **OWN COPY**.
+   The line above the list no longer says that the progression is shared.
+2. Open **CHANGE ALL CHORDS** and click **CLEAR**.
    The list says that it has no chords.
 3. Click a chord on the circle for each chord that you want, in order.
    Each click adds a chord of 4 beats and plays it.
@@ -83,9 +102,10 @@ To change one chord:
 
 1. Click the name of the chord in the list.
    The row is outlined, and the chord plays.
-2. Choose a quality from the menu beside the name.
-3. Click **ROOT** to go to the first inversion.
-4. Click **+** to make the chord a beat longer.
+2. Choose a quality from the menu beside the keyboard.
+3. Click **1ST** under **Lowest note**.
+   The third of the chord is now the lowest note.
+4. Click **+** in the row to make the chord a beat longer.
 
 You can also drag a numbered dot to another chord on the circle. Drag the small yellow dot round the numbered one to change the length.
 
@@ -93,9 +113,9 @@ You can also drag a numbered dot to another chord on the circle. Drag the small 
 
 To move the song to another key:
 
-1. Click **SEQUENCE**.
+1. Click **CIRCLE**.
 2. Drag from the middle of the circle to a chord.
-   The key and scale in the title change, and the notes move to the new key.
+   The key and scale under the circle change, and the notes move to the new key.
 
 Shift-click a chord on the circle for the same result. The key button in the top bar has the same choices as a menu.
 
@@ -107,10 +127,11 @@ To choose a note yourself:
 
 1. Click **VOICES**.
 2. Drag a note up or down.
-   The row of that chord now says **MINE**.
-3. Click **AUTO** to give the choice back to the program.
+   The button at the top of that chord now says **YOURS**.
+3. Click **YOURS** to give the choice back to the program.
+   The button says **AUTO** again, and the notes go back.
 
-The **PEDAL** row at the bottom of this view holds a low note. Click under a chord to hold its root for up to four chords.
+The **HOLD** row at the bottom of this view holds a low note. Click under a chord to hold its root for up to four chords. Click again to remove it.
 
 ## How a track follows the chords
 
@@ -246,7 +267,7 @@ say names
 ## Notes
 
 - A progression repeats when it is shorter than its section.
-- **½×** and **2×** keep the order of the chords and change only their lengths.
+- **HALF** and **DOUBLE** keep the order of the chords and change only their lengths.
 - A chord outside the scale is allowed. A track set to DEGREE still moves by steps of the scale.
 - The window holds up to 64 chords in a progression.
 

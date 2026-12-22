@@ -15,9 +15,11 @@
   {"name": "Lane grid", "about": "Sets the size of one value in the lane: a bar, a half or a quarter of one.", "tip": "Cycle grid resolution"},
   {"name": "Lane repeat", "about": "Repeats the first 1, 2 or 4 bars of the lane, or uses the whole of it.", "tip": "Cycle repeat length"},
   {"name": "Remove transform lane", "about": "Removes the lane, so its change ends.", "tip": "Remove transform lane"},
-  {"name": "fit", "about": "Moves the notes on strong beats to the notes of the chord. The button says \"FIT\" while it is on.", "tip": "Snap strong beats to chord"},
+  {"name": "FIT", "about": "Moves the notes on strong beats to the notes of the chord.", "tip": "Snap strong beats to chord"},
   {"name": "RND", "about": "Applies one of the ready sets of transforms, chosen by chance.", "tip": "Apply random transform recipe"},
   {"name": "Reset", "about": "Sets every lane back to no change.", "tip": "Reset all transform lanes"},
-  {"name": "DEGREE, CHORD, ROOT, SCALE and OFF", "about": "Choose how the notes follow the chords of the section. \"DEGREE\" moves them by steps of the scale and \"OFF\" leaves them as written.", "tip": "Chord follow:"}
+  {"name": "DEGREE", "about": "Moves the notes by steps of the scale, with the chords of the section.", "tip": "Chord follow: DEGREE"},
+  {"name": "CHORD, ROOT and SCALE", "about": "Leave the way the track follows the chords as it is.", "tip": "Chord follow: SCALE"},
+  {"name": "OFF", "about": "Leaves the notes as written when the chord changes.", "tip": "Chord follow: OFF"}
  ]
 }

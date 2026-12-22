@@ -28,8 +28,9 @@ Table: Controls: the top bar
 | **OUT** | 0 to 100 % | Sets the level of the whole song. It is the same value as OUTPUT in the final mix. |
 | **Master L and Master R** | Meters | Show how loud the left and the right side of the song are. |
 | **D DORIAN** | Button | Opens a menu with the key, the scale and the tuning of the song. It also moves the song up or down a fifth. |
-| **SONG** | Button | Opens a menu to open and save songs, to compose from a genre or a motif, and to perform. |
-| **TRACK** | Button | Adds a melodic track, a voice track or a drum track. A song has room for 8. |
+| **SONG** | Button | Opens a menu to open, save and export songs, to compose from a genre or a motif, and to perform. |
+| **TRACK** | Button | Adds a melodic track, a voice, a drum track or a track for recordings. A song has room for 16. |
+| **OVERVIEW** | Button | Shows the whole song on one screen, or goes back to the timeline. |
 | **STAFF** | Button | Draws the notes of the tracks on staves in place of the bars of the grid. |
 | **SCORE** | Button | Opens or closes the score. |
 | **LIBRARY** | Button | Opens or closes the library. |
@@ -672,6 +673,39 @@ Table: Controls: the motif builder
 | **PLAY SECTION** | Button | Plays the selected section in the step "5 TRANSFORM SONG". |
 | **Recipe** | Button | Chooses how a part is changed in the selected section. ON and OFF let the part play there or not. |
 
+## The courses
+
+One page shows every course. The board and some of the controls change with the course.
+
+Open it at [`#/open/course/counterpoint/2`](#/open/course/counterpoint/2).
+
+Table: Controls: the courses
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **← LIBRARY** | Button | Goes back to the Library. |
+| **EDIT SPL** | Button | Opens the script of the course. |
+| **Lesson** | Button | Opens a lesson. A tick stands in place of the number when the lesson is passed. |
+| **HEAR EXAMPLE** | Button | Plays an example of the subject. The button then says "STOP". |
+| **HEAR MINE** | Button | Plays what you wrote. The button then says "STOP". |
+| **NEXT LESSON** | Button | Goes to the next lesson. It shows when your work is right. |
+| **HEAR A BETTER NOTE** | Button | Plays the wrong note and then one that fits. It is there in the counterpoint course. |
+| **GO BACK TO BAR 3** | Button | Removes the notes after the last bar from which the line can still be finished. It is there in the counterpoint course. |
+| **UNDO** | Button | Takes back your last change. |
+| **Bar** | 1 to 4 | Chooses the bar on the board. It is there in the drum course. |
+| **Length** | Button | Sets the length of a new note. It is there in the bass course. |
+| **Write** | Button | Chooses what a press writes: HIT, ACCENT, GHOST or ROLL for drums, and NOTE, ACCENT or SLIDE for the acid line. |
+| **Board** | Button | Writes a note where you press, or removes the one that is there. |
+| **MORE** | Button | Opens the controls below it. |
+| **Allowed notes** | ALWAYS, WHEN STUCK, NEVER | Sets when the board marks the notes that the rules allow. It is there in the counterpoint course. |
+| **Cantus 1** | 1 to 4 | Chooses the given tune. It is there in the counterpoint course. |
+| **Swing** | 50 to 75 % | Delays every second sixteenth. It is there in the drum course. |
+| **COPY BAR 1 TO ALL** | Button | Writes the beat of the bar you see in the other bars. It is there in the drum course. |
+| **SHOW ANSWER** | Button | Writes a right answer in place of your work. |
+| **CLEAR** | Button | Removes everything you wrote. |
+| **LOAD IN TIMELINE** | Button | Puts your work into the song as new patterns. |
+| **SCORE** | Button | Shows your work on staves. It is there in the counterpoint and harmony courses. |
+
 ## Perform
 
 Three pages for playing in front of people.
@@ -765,79 +799,90 @@ Table: Controls: the score
 
 ## The library
 
-The library holds the songs, the sounds, the rooms and the lessons.
+The library holds the songs, the studios, the effects, the pictures, the lessons and the genres.
 
-Open it at [`#/library/songs`](#/library/songs).
+Open it at [`#/library/songs/song:river`](#/library/songs/song:river).
 
 Table: Controls: the library
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **TIMELINE** | Button | Goes back to the timeline. |
-| **MODULES** | Button | Shows the whole library in groups. |
-| **RACK** | Button | Shows the rack. |
-| **SYSTEM** | Button | Shows the scripts of the program. |
-| **COMPONENTS** | Button | Shows the parts of the screen and of SPL that you can use in your own scripts. |
-| **Group** | Button | Shows only the entries of the group. The number tells how many there are. |
-| **Entry** | Button | Shows what the entry is. A double click opens it. |
-| **LOAD SONG** | Button | Opens the song in the timeline. |
-| **EDIT SPL** | Button | Opens the script of the entry. |
-| **AUDITION SONG** | Button | Plays the song without leaving the library. |
+| **LIBRARY** | Button | Shows the items of the program, with a picture of each. |
+| **SOURCE** | Button | Shows the scripts of the program. |
+| **Kind** | Button | Shows only the items of one kind or one group. The number tells how many there are. |
+| **Search the library** | Text | Leaves only the items that have the word in their name or description. |
+| **Item** | Button | Shows what the item is. A double click opens it. |
+| **OPEN SONG** | Button | Opens the song in the timeline in place of yours. |
+| **MAKE A SONG** | Button | Makes a new song in the genre and opens the composer. |
+| **ADD TO TRACK** | Button | Puts the effect in the first free insert of the selected track. |
+| **WATCH** | Button | Opens the picture and plays it. |
+| **READ** | Button | Opens the page of the manual. |
+| **OPEN** | Button | Opens the studio, the lesson or the rack. |
+| **HEAR** | Button | Plays the song or the genre without opening it. The button changes to "STOP". |
+| **MAKE MY OWN** | Button | Opens a copy of the genre in the genre editor. |
+| **EDIT SPL** | Button | Opens the script of the item. |
 
 ## The source browser
 
-The columns go from a group to a file, a part of the file and its text.
+The columns go from the kinds and the files to the text, and to the parts of the file.
 
-Open it at [`#/source`](#/source).
+Open it at [`#/source/songs/river`](#/source/songs/river).
 
 Table: Controls: the source browser
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Group** | Button | Shows the files of one kind. The number tells how many there are. |
-| **File** | Button | Selects the file. A double click opens or runs it. |
-| **RUN / OPEN** | Button | Does what fits the file: opens a studio, loads a song or adds an effect. |
+| **Search every file** | Text | Leaves only the files with the word in their name. |
+| **Kind** | Button | Shows the files of one kind. The number tells how many there are. |
+| **File** | Button | Opens the text of the file. |
+| **OPEN SONG** | Button | Does what fits the file: opens a song or a studio, plays a genre, or adds an effect. |
+| **APPLY** | Button | Checks the text and puts it to use in the running program. |
+| **REVERT** | Button | Brings back the original text. |
 | **EVAL** | Button | Runs the selected text, or the line. |
-| **DEF ONLY** | Button | Shows only the selected part of the file. |
-| **FULL FILE** | Button | Shows the whole file. |
-| **APPLY LIVE** | Button | Checks the text and puts it to use in the running program. |
-| **REVERT** | Button | Brings back the text without the changes that you did not apply. |
-| **CALLERS** | Button | Lists the places that use the selected name. |
-| **DEFS** | Button | Lists the places that define the selected name. |
+| **USES** | Button | Lists the places that use the name at the cursor. |
+| **DEFINITION** | Button | Lists the places that define the name at the cursor. |
 | **COPY** | Button | Copies the text. |
 | **CONSOLE** | Button | Shows or hides the console under the text. |
-| **HELP** | Button | Shows or hides what the browser knows about the selected part. |
-| **Quick commands** | Button | Run a common command of the console in one press. |
+| **State of the script** | Button | Says whether the script has an error. A click goes to the line of the error. |
+| **Part** | Button | Shows only that part of the file. "Whole file" shows everything. |
+| **HEAR** | Button | Plays the song without opening it. |
 
 ## The look
 
 Opens from "Change the look" in the top bar.
 
+Open it at [`#/?over=style`](#/?over=style).
+
 Table: Controls: the look
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **THEME** | Button | Chooses the colours: "PAPER", "CHALK", "SLATE" or "OBSIDIAN", which is dark. |
-| **LINE WEIGHT** | Button | Chooses how thick the lines are: "THIN", "BOLD" or "HEAVY". |
-| **DENSITY** | Button | Chooses the size of the controls: "COMPACT", "STD" or "ROOMY" for touch. |
-| **FX CHASSIS** | Button | Chooses how the effects are coloured: "TINTED", "MONO" or "SOLID". |
-| **SLIDER FILL** | 20 to 75 % | Sets how strong the colour inside the sliders is. |
-| **FX GRAPH HEIGHT** | 38 to 84 pixels | Sets the height of the drawing on each effect. |
-| **RESET** | Button | Brings back the first look. |
+| **Colours** | Button | Chooses the colours: "PAPER", "CHALK", "SLATE" or "OBSIDIAN", which is dark. |
+| **Lines** | Button | Chooses how thick the lines are: "THIN", "BOLD" or "HEAVY". |
+| **Size of the controls** | Button | Chooses the size of the controls: "COMPACT", "STANDARD" or "ROOMY", which is easier to hit. |
+| **Effects** | Button | Chooses how the effects are coloured: "TINTED", "PLAIN" or "DARK SCREEN". |
+| **MORE** | Button | Shows or hides the two sliders under it. |
+| **SLIDER COLOUR** | 20 to 75 % | Sets how strong the colour inside the sliders is. |
+| **EFFECT PICTURES** | 38 to 84 pixels | Sets the height of the picture on each effect. |
 
 ## The meter window
 
-Opens from the last lines of the meter menu in the top bar.
+Opens from "Another meter, and swing" in the meter menu of the top bar.
+
+Open it at [`#/?over=meter`](#/?over=meter).
 
 Table: Controls: the meter window
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Preset** | Button | Sets the meter you press, such as 3/4 or 7/8. |
-| **NUM** | 1 to 32 | Sets the number of beats in a bar. |
-| **DEN** | Button | Sets the length of a beat: 1, 2, 4, 8 or 16. |
-| **SWING** | 50 to 75 % | Delays every other step. 50 is straight. |
-| **MAKE PATTERNS ONE BAR LONG** | Button | Gives every pattern of the section the length of one bar. |
+| **SWING** | 50 to 75 % | Delays every second sixteenth. 50 is even. |
+| **Meter** | Button | Sets the meter you press, such as 3/4 or 7/8. |
+| **Beats in a bar** | 1 to 32 | Sets the number of beats in a bar. |
+| **-** | Button | Takes one beat from the bar. |
+| **+** | Button | Adds one beat to the bar. |
+| **Length of a beat** | Button | Sets the note that is one beat: 1, 2, 4, 8 or 16. |
+| **DONE** | Button | Closes the window. |
 
 ## The keyboard
 

@@ -53,7 +53,7 @@ Table: The commands for mangles
 
 ## The transform window
 
-![The transform window: 1 the commands for the whole track, 2 the tracks, 3 the buttons that add a lane, 4 the locks, 5 a lane, 6 the chain and its tiles](img/mangles-transforms.png)
+![The transform window: 1 the track, 2 the commands for the whole track, 3 the bars that stay as they are, 4 a lane, 5 the transforms in use, 6 the groups, 7 the tiles](img/mangles-transforms.png)
 
 A lane has one bar for each bar of the section. A bar in the middle position changes nothing. The first change writes a new pattern for this section, so the other sections keep the original.
 
@@ -61,15 +61,19 @@ Table: The controls of the transform window
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **CHORD SNAP** | ON, OFF | ON | Keeps the notes on strong beats in the chord. |
+| **PLAY** | Button | none | Plays the song, or stops it. |
+| The name of the track | Menu | none | Shows the transforms of another track. |
+| **FIT CHORDS** | ON, OFF | ON | Keeps the notes on strong beats in the chord. |
 | **SURPRISE** | Button | none | Replaces the chain with a set of transforms chosen by chance. |
-| **BAKE** | Button | none | Keeps the result as the new starting point, and clears the lanes. |
-| **RESET** | Button | none | Goes back to the notes before the transforms. |
 | **NOTES** | Button | none | Opens the note editor. |
+| **RESET** | Button | none | Goes back to the notes before the transforms. |
+| **BAKE** | Button | none | Keeps the result as the new starting point. The lanes return to neutral. |
 | **LANE** | Menu | none | Adds a lane from the full list. |
-| **BAR LOCKS** | ON, OFF for each bar | OFF | Keeps a bar as it was before the transforms. |
-| The repeat button of a lane | **ALL**, or 2, 4 or 8 bars | **ALL** | Repeats the first bars of the lane through the section. |
-| **TIME**, **PITCH**, **ORDER**, **SHAPE** | Button | none | Shows a group of tiles. A tile adds a transform of the whole section to the chain. |
+| **STEP**, **OCTAVE**, **DENSITY**, **TIME SPEED** | Button | none | Adds one of the common lanes. The buttons show while there is no lane. |
+| **KEEP AS IT IS** | A button for each bar | OFF | Keeps a bar as it was before the transforms. |
+| **ALL** on a lane | **ALL**, or 2, 4 or 8 bars | **ALL** | Repeats the first bars of the lane through the section. |
+| **TIME**, **PITCH**, **ORDER**, **SHAPE** | Button | **TIME** | Shows a group of tiles. A tile adds a transform of the whole section. |
+| A transform in use | Button | none | Removes that transform. |
 
 Table: The transform lanes
 
@@ -119,17 +123,25 @@ Table: The controls of the lanes on the timeline
 | **RND** | Button | none | Applies a set of transforms chosen by chance. |
 | **1B** | **1B**, **½B**, **¼B** | **1B** | Sets how much time one bar of the lane covers. |
 | **ALL** | **ALL**, **1B**, **2B**, **4B** | **ALL** | Repeats the start of the lane through the section. |
-| **DEGREE**, **OFF** | Button | **DEGREE**, or **OFF** on drums | Sets whether the track [follows the chords](chords.md#how-a-track-follows-the-chords). |
+| **DEGREE**, **OFF** | Button | Depends on the track | Sets whether the track [follows the chords](chords.md#how-a-track-follows-the-chords). |
 
 The bin button removes the lanes and returns to the notes from before.
 
-To keep a result in the transform window:
+To change a section in the transform window:
 
-1. Open the transform window with [this address](#/?over=transforms/3/2), which means section 3 and track 2.
-   The last step of the motif composer opens the same window with **TWEAK IN TRANSFORM LANES**.
-2. Click **PLAY** and listen to the section.
-3. Click **BAKE**.
-   The lanes disappear, and the notes stay.
+1. Open the window with [this address](#/?over=transforms/3/2), which means section 3 and track 2.
+   The button **LANES** in the last step of [the composer](genres.md) opens the same window.
+2. Click **OCTAVE**.
+   A lane appears, with a bar for each bar of the section.
+3. Drag the first bar of the lane up.
+   The notes of that bar move up.
+4. Click **BAR 1** in the row **KEEP AS IT IS**.
+   The first bar plays its old notes again, and the other bars still follow the lane.
+5. Click **BAR 1** again.
+6. Click **Legato** in the group **TIME**.
+   The notes of the section last until the next note. The transform stands above the groups, and a click removes it.
+7. Click **BAKE**.
+   The notes stay, and the lane returns to 0.
 
 ## In SPL
 

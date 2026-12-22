@@ -1123,6 +1123,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The controls of the filter](../filters.md#the-controls-of-the-filter), Filters
 - [The counterpoint course](../counterpoint.md#the-counterpoint-course), Counterpoint
 - [The course library](lib-course.md)
+- [The courses](ref-controls.md#the-courses), Controls of the Studio
 - [The cube in the sound row](../cubes.md#the-cube-in-the-sound-row), Cubes
 - [The cube library](lib-cube.md)
 - [The cube of a sound](ref-keys.md#the-cube-of-a-sound), Keyboard shortcuts

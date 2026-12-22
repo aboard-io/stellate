@@ -88,7 +88,7 @@
    ]
   },
   "SLIDE": {
-   "about": "Follows where the finger is along the key, from controller 74, from 0 to 1.",
+   "about": "Follows where the finger is along the key, from controller 74. It goes from -1 to 1, and 0 is where the finger rests.",
    "see": [
     "sources:PRESSURE"
    ]

@@ -1,9 +1,48 @@
 {
  "mangles-transforms": {
   "address": "#/?section=3&track=2&over=transforms/3/2",
-  "do": ["click:OCTAVE", "wait:700", "click:TIME", "wait:500"],
-  "part": [22, 22, 1236, 500],
+  "do": [
+   "click:Move notes by octaves, bar by bar",
+   "wait:700",
+   "click:Add Legato",
+   "wait:500"
+  ],
+  "part": [
+   22,
+   22,
+   1236,
+   480
+  ],
   "pad": 0,
-  "marks": [[740, 41], [470, 84], [480, 166], [1240, 190], [1240, 240], [1240, 330]]
+  "marks": [
+   [
+    268,
+    30
+   ],
+   [
+    884,
+    41
+   ],
+   [
+    1240,
+    97
+   ],
+   [
+    1240,
+    137
+   ],
+   [
+    168,
+    271
+   ],
+   [
+    340,
+    311
+   ],
+   [
+    1240,
+    440
+   ]
+  ]
  }
 }

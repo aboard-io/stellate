@@ -1881,7 +1881,7 @@
   "part": "modeler",
   "group": "Modeler",
   "number": "3.4",
-  "cells": 17,
+  "cells": 25,
   "heads": [
    {
     "id": "purpose",
@@ -1896,8 +1896,8 @@
     "text": "Choosing a model as a preset"
    },
    {
-    "id": "changing-a-model-in-the-full-machine",
-    "text": "Changing a model in the full machine"
+    "id": "playing-a-model-with-the-cube",
+    "text": "Playing a model with the cube"
    },
    {
     "id": "struck-and-plucked-instruments",
@@ -1910,6 +1910,43 @@
    {
     "id": "neural-9",
     "text": "Neural 9"
+   },
+   {
+    "id": "shouts-birds-and-machines",
+    "text": "Shouts, birds and machines"
+   },
+   {
+    "id": "building-a-patch-of-units",
+    "text": "Building a patch of units"
+   },
+   {
+    "id": "the-units",
+    "text": "The units",
+    "sub": 1
+   },
+   {
+    "id": "joints",
+    "text": "Joints",
+    "sub": 1
+   },
+   {
+    "id": "what-moves-a-patch",
+    "text": "What moves a patch",
+    "sub": 1
+   },
+   {
+    "id": "units-that-outlive-a-note",
+    "text": "Units that outlive a note",
+    "sub": 1
+   },
+   {
+    "id": "a-cube-of-patches",
+    "text": "A cube of patches",
+    "sub": 1
+   },
+   {
+    "id": "sounds-for-one-finger-at-a-time",
+    "text": "Sounds for one finger at a time"
    },
    {
     "id": "building-an-instrument-from-parts",
@@ -2006,20 +2043,12 @@
     "text": "Purpose"
    },
    {
-    "id": "the-sample-page",
-    "text": "The SAMPLE page"
-   },
-   {
     "id": "putting-a-sample-on-a-track",
     "text": "Putting a sample on a track"
    },
    {
-    "id": "cutting-a-sample-into-slices",
-    "text": "Cutting a sample into slices"
-   },
-   {
-    "id": "making-a-sample-of-your-own",
-    "text": "Making a sample of your own"
+    "id": "changing-where-a-sample-starts",
+    "text": "Changing where a sample starts"
    },
    {
     "id": "a-sample-in-a-script",
@@ -2030,8 +2059,8 @@
     "text": "The start, the direction and the pitch"
    },
    {
-    "id": "slices-in-a-script",
-    "text": "Slices in a script"
+    "id": "cutting-a-sample-into-slices",
+    "text": "Cutting a sample into slices"
    },
    {
     "id": "in-spl",
@@ -2416,11 +2445,6 @@
    {
     "id": "finding-a-command-of-spl",
     "text": "Finding a command of SPL"
-   },
-   {
-    "id": "by-the-control-on-the-screen",
-    "text": "By the control on the screen",
-    "sub": 1
    },
    {
     "id": "by-the-name",
@@ -2962,7 +2986,7 @@
  {
   "name": "play-acid",
   "title": "Follow along: Acid house",
-  "about": "This page makes the song of the ACID HOUSE tutorial with scripts. In that tutorial you do each step by hand in the full machine, and it checks the step. Here a cell does each stage, so that you can hear the result first.",
+  "about": "This page makes an acid house loop with scripts. Each cell makes one stage of the song and plays it.",
   "part": "spl",
   "group": "Tutorials",
   "number": "6.11",
@@ -2997,7 +3021,7 @@
  {
   "name": "play-minuet",
   "title": "Follow along: Minuet",
-  "about": "This page makes the song of the MINUET tutorial with scripts. A minuet is a court dance with three beats in a bar. The page shows how a pattern of three beats fits a song whose ruler counts four.",
+  "about": "This page makes a minuet with scripts. A minuet is a court dance with three beats in a bar. The page shows how a pattern of three beats fits a song whose ruler counts four.",
   "part": "spl",
   "group": "Tutorials",
   "number": "6.12",
@@ -3036,7 +3060,7 @@
  {
   "name": "play-mirror",
   "title": "Follow along: One picture",
-  "about": "This page makes a picture like the one of the ONE PICTURE tutorial with scripts. A mark appears on the left, and its reflection appears later on the right. In the tutorial you paint the mark by hand.",
+  "about": "This page makes a picture with scripts. A mark appears on the left, and its reflection appears later on the right.",
   "part": "spl",
   "group": "Tutorials",
   "number": "6.13",
@@ -3071,7 +3095,7 @@
  {
   "name": "play-return",
   "title": "Follow along: The return",
-  "about": "This page makes the song of THE RETURN tutorial with scripts. The song has three sections made from two notes. One voice is silent in the middle section and comes back in the last one with a new ending.",
+  "about": "This page makes a short song with scripts. The song has three sections made from two notes. One voice is silent in the middle section and comes back in the last one with a new ending.",
   "part": "spl",
   "group": "Tutorials",
   "number": "6.14",
@@ -3106,7 +3130,7 @@
  {
   "name": "play-rock",
   "title": "Follow along: Rock",
-  "about": "This page makes the song of the ROCK tutorial with scripts. The song has a drum beat, a bass and a guitar that enters after eight bars.",
+  "about": "This page makes a rock song with scripts. The song has a drum beat, a bass and a guitar that enters after eight bars.",
   "part": "spl",
   "group": "Tutorials",
   "number": "6.15",
@@ -17126,6 +17150,14 @@
     "text": "Moving through the Studio"
    },
    {
+    "id": "moving-on-the-timeline",
+    "text": "Moving on the timeline"
+   },
+   {
+    "id": "writing-notes-with-the-arrow-keys",
+    "text": "Writing notes with the arrow keys"
+   },
+   {
     "id": "starting-a-song-without-a-pointer",
     "text": "Starting a song without a pointer"
    },
@@ -17330,8 +17362,8 @@
     "text": "The final mix"
    },
    {
-    "id": "the-video-row",
-    "text": "The video row"
+    "id": "the-video",
+    "text": "The video"
    },
    {
     "id": "the-console",
@@ -17360,6 +17392,10 @@
    {
     "id": "the-motif-builder",
     "text": "The motif builder"
+   },
+   {
+    "id": "the-courses",
+    "text": "The courses"
    },
    {
     "id": "perform",

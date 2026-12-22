@@ -846,7 +846,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `c` | whole number, 0 to 5 | 0 | When the note plays: 0 ALWAYS, 1 1 IN 2, 2 1 IN 3, 3 1 IN 4, 4 FILL, 5 NOT FILL |
 | `r` | whole number, 1 to 8 | 1 | How many times the note repeats inside its length |
 | `o` | number, -100 to 100 | 0 | Early or late, in percent of a step |
-| `g` | 0 or 1 | 0 | Slides into the note from the last one |
+| `g` | 0 or 1 | 0 | Slides into the note from the last one, when `glideMode` is 2, SLIDE |
 | `a` | 0 or 1 | 0 | Accents the note |
 | `w` | text, up to 24 characters | empty | The syllable that the note sings. `hal-` goes on in the next note, `-` holds the vowel, `_` is a breath |
 | `ph` | text, up to 64 characters | empty | The sounds of the syllable, in ARPAbet |

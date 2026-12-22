@@ -2,99 +2,171 @@
 
 <!-- tutorial -->
 
-A lesson builds a short piece one step at a time, and asks you to change it. The lessons run in the console of the full machine. This page gives eight of them, each with a recording that uses the same idea.
+A course is a set of short lessons on one subject, and each lesson asks you to write something and checks it. The Studio has six courses, and one page that trains the ear. This page shows how to work through them, and gives a recording to hear beside each subject.
 
 ## What you make
 
-You make a small piece in each lesson. By the end you can hear one musical idea in the lesson, find it in a recording, and use it in a song of your own.
+You make a short piece in each lesson: a line, a row of chords, a beat or the plan of a song. By the end you can write to a rule, hear whether the result keeps it, and put the result in a song of your own.
 
 ## Before you start
 
-- Open the full machine at `machine.html`.
-- Press the backquote key to open the console.
-- Save the song that is open if you want to keep it. A lesson starts a new one.
+- Open the Studio. A lesson plays its notes with the sounds of the song that is open, so open a song with a melodic track and a drum track.
+- Know that a lesson does not change the song until you click **LOAD IN TIMELINE**.
 
-## Working through a lesson
+Table: The courses
 
-To do a lesson:
+| Course | Lessons | What you write |
+| --- | --- | --- |
+| [Counterpoint](#/open/course/counterpoint) | 9 | A second tune above a given one |
+| [Harmony](#/open/course/harmony) | 9 | Chords in four voices |
+| [Bass lines](#/open/course/bass) | 9 | A bass under four chords |
+| [Drum grooves](#/open/course/drums) | 9 | Four bars for eight drums |
+| [Chords](#/open/learn_studio/chords) | 6 | A row of four chords, chosen by numeral |
+| [Song form](#/open/learn_studio/form) | 5 | The order of the sections of a song |
 
-1. Type `lesson three save` in the console and press Return.
-   The song that was open is saved, and the first step of the lesson appears.
-2. Listen, and do what the step asks.
-3. Type `next` and press Return.
-   The next step appears. `back` returns to the step before.
-4. Type `lesson context` and press Return.
-   A note about a recording appears.
-5. Play the recording, and listen for the idea that the step named.
-6. Change the lesson as this page suggests.
+## Open a course
 
-Table: The lessons on this page
+To open a course from the Library:
 
-| Command | Idea |
+1. Click **LIBRARY** in the top bar.
+2. Click **Learn** in the list at the left.
+   The lessons stand at the top of the list in the middle.
+3. Click the name of a course.
+   The panel at the right shows a picture of it and the names of its lessons.
+4. Click **OPEN**.
+   The course opens at the lesson where you left it.
+
+Each lesson has an address of its own. The third lesson on drums is `#/open/course/drums/3`.
+
+## Work through a lesson
+
+The lessons stand in a row at the top. The lesson that you are in has a coloured number, and a lesson that you have passed has a tick. The task and its explanation are on the left, and the board on which you write is on the right.
+
+To do the first lesson on drums:
+
+1. Open [the first lesson](#/open/course/drums/1).
+   The task asks for a kick on each beat, a clap on beats two and four, and a hat between the beats.
+2. Click **HEAR EXAMPLE**.
+   A beat plays that shows the subject.
+3. Click the squares in the row **KICK** under 1, 2, 3 and 4.
+   A mark appears in each square, and the drum plays.
+4. Fill the rows **CLAP** and **HAT** in the same way.
+   The line beside **HEAR MINE** names the first thing that is wrong.
+5. Open **MORE** and click the button that copies bar 1 to all.
+   The other three bars get the same beat. The line says that the groove holds.
+6. Click **HEAR MINE** to play your beat.
+7. Click **NEXT LESSON**.
+
+Table: The controls of a course
+
+| Control | Function |
 | --- | --- |
-| `lesson three` | Three notes against two |
-| `lesson voices` | Two lines that move apart and together |
-| `lesson ground` | A tune over a bass that repeats |
-| `lesson fugue` | One tune in three voices |
-| `lesson bell` | A bell made with frequency modulation |
-| `lesson acid` | A filter that is played like a part |
-| `lesson space` | A beat with a gap in it |
-| `lesson echo` | A second rhythm from a delay |
+| The lessons | Open a lesson. You can take them in any order. |
+| **HEAR EXAMPLE** | Plays an example of the subject. The button becomes **STOP**. |
+| **HEAR MINE** | Plays what you wrote. |
+| **NEXT LESSON** | Goes on. It appears when the check has nothing against your work. |
+| **UNDO** | Takes back your last change, up to 60 changes. |
+| **MORE** | Opens the controls below it. |
+| **SHOW ANSWER** | Writes one correct answer in place of your work. **UNDO** brings your work back. |
+| **CLEAR** | Removes everything that you wrote. |
+| **LOAD IN TIMELINE** | Puts your work into the song as new patterns, and shows the timeline. Song form and Chords do not have it. |
+| **SCORE** | Shows your work on staves, in Counterpoint and Harmony. |
 
-## Three notes against two
+Some courses have controls of their own above the board.
 
-`lesson three` gives the piano a steady pair of notes. A harpsichord then plays three notes in the same time.
+Table: The controls of single courses
 
-Listen to bars 6 to 9 of Debussy's Arabesque No. 1. The right hand plays three notes to the left hand's two.
+| Course | Control | Range | Function |
+| --- | --- | --- | --- |
+| Counterpoint | **Allowed notes**, **Cantus** | See [the counterpoint course](counterpoint.md#the-counterpoint-course) | Sets how much help the board gives, and the given tune. |
+| Bass lines | **Length** | 1/16, 1/8, 1/4, or 1/4, 1/2, 3/4 | Sets the length of a new note. |
+| Bass lines | **Write** | **NOTE**, **ACCENT**, **SLIDE** | Chooses what a click writes, in the lesson on the acid line. |
+| Drum grooves | **Bar** | 1 to 4 | Chooses the bar on the board. |
+| Drum grooves | **Write** | **HIT**, **ACCENT**, **GHOST**, **ROLL** | Chooses what a click writes. |
+| Drum grooves | **Swing** | 50 to 75% | Delays every second sixteenth. |
+| Chords | **CIRCLE OF FIFTHS** | Button | Opens [the chord window](chords.md). |
 
-Try this: give the piano a second pitch. Find the place where both hands can change together.
+Your work, the lessons that you passed and the place where you stopped stay in this browser.
 
-## Two lines
+The board also works by keyboard. The arrow keys move a cursor, and Return writes a note or takes it out.
 
-In `lesson voices` the cello climbs the same four notes each time. The violin climbs, turns back and holds still.
+## Train the ear
 
-Listen to the canon in contrary motion from Bach's *Musical Offering*, BWV 1079. One player answers the other with the tune upside down.
+[Ear training](#/open/ear/ear) plays a sound and asks what it was. It has six stages: up or down, three drums, major or minor chords, three intervals, three chords, and major or minor scales.
 
-Try this: start the violin one beat later. Then write an answer of your own. [Counterpoint](counterpoint.md) has the rules for two lines.
+To answer questions:
 
-## A bass that repeats
+1. Open [Ear training](#/open/ear/ear).
+2. Click **NEW QUESTION**.
+   Two notes play.
+3. Click **UP** or **DOWN**.
+   The line at the bottom says whether the answer is right.
+4. Click **NEW QUESTION** again.
+   After four or five right answers, the next stage begins.
 
-`lesson ground` repeats four bass notes under an organ. Sing the four notes until you can continue under the organ.
+## Listen beside the lessons
 
-Listen to *When I am laid in earth* from Purcell's *Dido and Aeneas*. The bass falls by semitones under the singer. The bass of the lesson moves mostly by whole tones.
+Each recording here uses an idea from a course or from a page of this manual. Listen for the thing that is named, and then write it.
 
-Try this: put a C sharp between the D and the C, and shorten the first two notes to make room for it.
+Table: Recordings and what to listen for
 
-## One tune in three voices
+| Idea | Recording | Listen for | Write it |
+| --- | --- | --- | --- |
+| Three notes against two | Debussy, Arabesque No. 1, bars 6 to 9 | The right hand plays three notes to the left hand's two. | [Rhythm from numbers](rhythm.md) |
+| Two lines | Bach, *Musical Offering*, BWV 1079, the canon in contrary motion | One player answers the other with the tune upside down. | [Counterpoint](#/open/course/counterpoint) |
+| A bass that repeats | Purcell, *Dido and Aeneas*, "When I am laid in earth" | The bass falls by semitones under the singer, again and again. | [Bass lines](#/open/course/bass) |
+| One tune in several voices | Bach, Fugue in G minor, BWV 578 | The tune returns in another voice. Count the entries. | [A fugue from two bars](counterpoint.md#a-fugue-from-two-bars) |
+| A filter as a part | Phuture, *Acid Tracks*, 1987 | The notes hardly change, and the filter carries the piece. | [The acid line](#/open/course/bass/9), and [An acid line](acid.md) |
 
-`lesson fugue` starts from one note, makes a tune, and gives the tune to three voices in turn.
+## Hear two of the ideas
 
-Listen to Bach's Fugue in G minor, BWV 578. Raise a hand each time the tune returns.
+This cell plays three notes against two. The low part has two notes to a half bar, and the high part has three in the same time.
 
-Try this: change the first two notes of the tune. The other voices follow the change at the next step.
+```spl
+use "songs"
+song.init
+song.name value="THREE AGAINST TWO"
+song.bpm value=68
+setup(2, 0, "TWO", 74, [0, 0, 24])
+setup(3, 0, "THREE", 66, [0, 0, 24])
+let low = []
+let high = []
+for half in range(2)
+  for i in range(2)
+    push(low, {s: half * 8 + i * 4, n: i == 0 ? 48 : 55, l: 4, v: 80})
+  end
+  for i in range(3)
+    let at = half * 8 + i * 8 / 3
+    let on = round(at)
+    push(high, {s: on, o: round((at - on) * 100), n: [72, 76, 79][i], l: 2.5, v: 84})
+  end
+end
+track.select t=2
+note.add notes=low
+track.select t=3
+note.add notes=high
+```
 
-## A bell
+Count two with the low part, and then three with the high part. The two parts start together every half bar.
 
-`lesson bell` shapes a bell with two oscillators. One changes the pitch of the other so fast that the ear hears a new tone and no vibrato. John Chowning found this at Stanford in 1967. [Making a sound](sound.md) explains frequency modulation.
+This cell plays a bass that falls by semitones, and repeats. The bass falls from G to D, as it does in the piece by Purcell, and two chords are held above it.
 
-Try this: make the bright part of the sound die away fast. Then stretch it across the next note, and compare the two.
+```spl
+song.init
+song.name value="FALLING BASS"
+song.bpm value=60
+song.key value=7
+song.scale value="MINOR"
+setup(1, 0, "GROUND", 78, [0, 0, 20])
+setup(3, 0, "ORGAN", 58, [0, 0, 30])
+phrase.put t=1 bar=1 bars=2 text="g2@4 f#2@4 f2@4 e2@4 | eb2@4 d2@12"
+phrase.put t=3 bar=1 bars=2 text="[bb3,d4,g4]@16 | [a3,d4,f#4]@16"
+```
 
-## A filter as a part
-
-`lesson acid` gives a bass line slides, accents and a filter that moves.
-
-Listen to *Acid Tracks* by Phuture, from 1987. The notes hardly change, and the filter carries the piece.
-
-Try this: leave the notes alone. Start with the filter low, open it slowly, and close it a beat before the drums stop. [Acid from nothing](acid.md) builds a longer piece this way.
-
-## A gap and an echo
-
-`lesson space` takes a kick drum away and brings it back half a beat early. `lesson echo` turns the repeats of a delay into a second rhythm.
-
-Try this: change the time of the delay until its repeats fall between the notes that you play.
+Sing the bass until you can go on without it.
 
 ## Where to go next
 
-- [The counterpoint course](counterpoint.md#the-counterpoint-course) has nine steps, and it checks your notes.
-- [Studios and rooms](studios.md) has lessons on one screen, with controls.
-- [The lesson commands](ref/cmd-lesson.md) lists every command of a course.
+- [The counterpoint course](counterpoint.md#the-counterpoint-course): the rules that the course checks.
+- [Follow along: Acid house](play-acid.md): a song made in stages, one cell at a time.
+- [Studios and rooms](studios.md): instruments and studies on one screen, with controls.

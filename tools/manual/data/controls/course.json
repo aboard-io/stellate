@@ -1,0 +1,29 @@
+{
+ "title": "The courses",
+ "about": "One page shows every course. The board and some of the controls change with the course.",
+ "address": "#/open/course/counterpoint/2",
+ "controls": [
+  {"name": "← LIBRARY", "about": "Goes back to the Library."},
+  {"name": "EDIT SPL", "about": "Opens the script of the course."},
+  {"name": "Lesson", "about": "Opens a lesson. A tick stands in place of the number when the lesson is passed.", "tip": "Lesson 1, Hear the intervals"},
+  {"name": "HEAR EXAMPLE", "about": "Plays an example of the subject. The button then says \"STOP\"."},
+  {"name": "HEAR MINE", "about": "Plays what you wrote. The button then says \"STOP\"."},
+  {"name": "NEXT LESSON", "about": "Goes to the next lesson. It shows when your work is right."},
+  {"name": "HEAR A BETTER NOTE", "about": "Plays the wrong note and then one that fits. It is there in the counterpoint course."},
+  {"name": "GO BACK TO BAR 3", "about": "Removes the notes after the last bar from which the line can still be finished. It is there in the counterpoint course."},
+  {"name": "UNDO", "about": "Takes back your last change."},
+  {"name": "Bar", "range": "1 to 4", "about": "Chooses the bar on the board. It is there in the drum course."},
+  {"name": "Length", "about": "Sets the length of a new note. It is there in the bass course."},
+  {"name": "Write", "about": "Chooses what a press writes: HIT, ACCENT, GHOST or ROLL for drums, and NOTE, ACCENT or SLIDE for the acid line."},
+  {"name": "Board", "about": "Writes a note where you press, or removes the one that is there."},
+  {"name": "MORE", "about": "Opens the controls below it."},
+  {"name": "Allowed notes", "range": "ALWAYS, WHEN STUCK, NEVER", "about": "Sets when the board marks the notes that the rules allow. It is there in the counterpoint course."},
+  {"name": "Cantus 1", "range": "1 to 4", "about": "Chooses the given tune. It is there in the counterpoint course.", "tip": "Cantus 1"},
+  {"name": "Swing", "range": "50 to 75 %", "about": "Delays every second sixteenth. It is there in the drum course."},
+  {"name": "COPY BAR 1 TO ALL", "about": "Writes the beat of the bar you see in the other bars. It is there in the drum course."},
+  {"name": "SHOW ANSWER", "about": "Writes a right answer in place of your work."},
+  {"name": "CLEAR", "about": "Removes everything you wrote."},
+  {"name": "LOAD IN TIMELINE", "about": "Puts your work into the song as new patterns."},
+  {"name": "SCORE", "about": "Shows your work on staves. It is there in the counterpoint and harmony courses."}
+ ]
+}

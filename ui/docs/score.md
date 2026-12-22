@@ -51,7 +51,7 @@ To see the patterns of the timeline as music:
    Each pattern becomes a staff, and the bars become wider.
 2. Click **STAFF** again to return to blocks.
 
-The note editor has a **STAFF** tool too. It shows the one pattern that is open.
+The note editor has a **STAFF** button too. It shows the one pattern that is open.
 
 ## Writing a part as text
 
@@ -86,7 +86,7 @@ To write a part in ABC:
 
 The pattern gets a length of whole bars of 16 steps. Command-Z (Control-Z on Windows and Linux) brings the old notes back.
 
-> **Warning:** The new notes replace the pattern in every section that uses it. To keep the pattern in the other sections, open it in the note editor and click **DUP** in the top row first.
+> **Warning:** The new notes replace the pattern in every section that uses it. To keep the pattern in the other sections, open it in the note editor and choose **PATTERN > Duplicate the pattern** first.
 
 ## Saving a score
 
