@@ -44,6 +44,8 @@ What a note gives, as the start of a cable:
 | `knob.x`, `knob.y`, `knob.z` | The operator's X, Y and Z |
 | `in.audio` | The operators that modulate this one |
 
+The players (`bow`, `reed`, `lips`, `fold`, `jet`) and the hammer follow the key's velocity without a cable. `touch` on a player says how much, 0 for not at all. The bow also listens: it leans in when the string slips twice a cycle, or only slides, and eases off when the string is held fast.
+
 ## 2. Putting it in a song
 
 From SPL, on the selected operator:
@@ -146,3 +148,10 @@ A fitted instrument whose code has its own shape needs none of this to be used: 
     build/s88graph --time     # what each unit costs
 
 The patches in this guide are read from it and checked by `s88net`.
+
+To hear or measure a patch outside the Studio, give it to `s88play`. Every field but the operator's type has a default that sounds:
+
+    echo '{"sr":48000,"jobs":[{"out":"a.wav","secs":2,"notes":[[0.05,57,100,1.5]],"patch":{"ops":[{"type":"NET","wave":2}]}}]}' > a.json
+    build/s88play a.json
+
+A `net` in a job is the patch itself, as an object. A bowed or blown patch takes a tenth of a second or more to speak, so render at least a second.

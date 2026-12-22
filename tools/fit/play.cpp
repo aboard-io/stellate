@@ -4,6 +4,7 @@
 // bends: [[t, semitones], ...] }] }: each job's patch on one track of a fresh engine with the mix left flat, its left
 // channel written as a float WAV. Prints, a job a line, its CPU time as ns a sample a sounding voice.
 #include "Json.h"
+#include "Net.h"
 #include "Studio.h"
 #include <algorithm>
 #include <atomic>
@@ -45,6 +46,11 @@ std::string render(const Json& job, double sr, std::vector<float>* keep) {
     const std::string song = "{\"v\":4,\"mix\":{\"monoBass\":0,\"comp\":0,\"tape\":0,\"limiter\":0,\"dither\":0},\"tracks\":[{\"mode\":" + std::string(job["mono"].num() > 0 ? "1" : "0") +
         ",\"midiCh\":1,\"sends\":[0,0,0],\"patch\":" + job["patch"].dump() + "}],\"machine\":{\"dac\":\"CLEAN\"}}";
     if (!st->setSong(song)) return "the song does not load";
+    for (const Json& o : job["patch"]["ops"].items()) { // (a NET that cannot be played is silent in a song: here it is said why)
+        if (o["net"].isNull()) continue;
+        const auto c = graph::check(o["net"].isObject() ? o["net"].dump() : o["net"].str(""));
+        if (!c.ok) std::fprintf(stderr, "a NET patch is refused: %s\n", c.why.c_str());
+    }
     struct Ev { double t; MidiEvent m; };
     std::vector<Ev> ev;
     double sounding = 0;

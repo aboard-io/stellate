@@ -166,7 +166,17 @@ module.exports = (H, assert) => {
     M.song = start; V.selectTrack(0); H.page('sound');
   };
   T['kinds: NET: the guide\'s script puts a patch of joined units on the operator, it sounds, a broken one is refused in words'] = async () => {
-    H.page('sound'); const start = JSON.parse(JSON.stringify(M.song)); V.selectTrack(poly);
+    const A = window.S88App, start = V.clone(M.song), fs = require('fs');
+    const poly = M.song.tracks.findIndex(t => t.mode === 0);
+    V.selectTrack(poly); U.op = 0; H.page('sound');
+    const listen = (key) => {
+      H.eng('allOff'); H.engAudio(0.3, 0);
+      H.eng('noteOn', [poly, key, 100]);
+      let e = 0, n = 0, bad = 0;
+      H.engAudio(0.5, 0, 220, (L, R) => { for (let i = 0; i < L.length; ++i) { const v = L[i] + R[i]; if (!Number.isFinite(v)) ++bad; e += v * v; ++n; } });
+      H.eng('noteOff', [poly, key, 64]);
+      return { rms: Math.sqrt(e / Math.max(1, n)), bad };
+    };
     H.replyOverride = (cmd, args) => cmd === 'net.check' ? H.eng(cmd, args) : undefined;
     try {
       const guide = fs.readFileSync(require.resolve('../../docs/MODELLER-GUIDE.md'), 'utf8');

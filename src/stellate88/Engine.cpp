@@ -547,6 +547,26 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
             }
         }
     }
+    // THE BOWED STRINGS on a POLY track: a string is one voice. A note on a string let go but still sounding takes that voice
+    // up again, its waves with it: a finger moved under one stroke when the keys join, a new stroke on a ringing string when
+    // they do not. Another string is another voice, and the arm goes over to it (BowPlayer.h). Two keys held on one string
+    // sound both, as before: there is no other string to put the second on.
+    if (tr.mode == MODE_POLY && !paraOn(tr) && bowedOnly(P)) {
+        for (int i = 0; i < numVoices; ++i) {
+            Voice& w = vs[i];
+            if (!w.on || !w.released || w.fadeStep > 0 || w.snd != pg || w.pad >= 0 || w.gesture.slot < 0) continue;
+            bool same = true;
+            for (int k = 0; k < numOps && same; ++k) {
+                const Op& o = P.ops[size_t(k)];
+                if (o.type != OP_OFF) same = !w.ops[k].done && !w.ops[k].fast && strings::Body::notch(o.wave - 8, note) == strings::Body::notch(o.wave - 8, w.note);
+            }
+            if (!same) continue;
+            retarget(w, note, vel, P, flags, slide);
+            TrackRt& rt0 = trk[size_t(t)];
+            w.age = ++ageCount; rt0.newestAge = w.age; rt0.lastVoice = i; rt0.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos));
+            return i;
+        }
+    }
     // rev B: a free voice, or else the least audible: released voices before held ones, the quietest first
     // (a held voice still in its attack counts at the level it is heading for), the oldest on a tie
     int vi = 0;

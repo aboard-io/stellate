@@ -7,6 +7,7 @@
 // Maths.h's functions (s88m::) so the plugin and the browser compute alike.
 #pragma once
 #include "BuiltLib.h"
+#include "BowPlayer.h"
 #include "Expr.h"
 #include "Net.h"
 #include <cstddef>
@@ -22,8 +23,10 @@ namespace kind {
 
 constexpr int memLen = 4096;     // floats of memory an operator has (the PLUCK's string, EngineImpl.h pluckLen), zeroed at a note's start
 constexpr int stateBytes = 2048; // and its model's own state
+// a string's end at its bridge, opened: the wave that arrives there and the one sent back. A rigid bridge sends back -arrive.
+struct BridgeEnd { float arrive = 0, back = 0; };
 struct Mem { float* buf; void* st; float reaction = 0; float returning = 0; float* incident = nullptr;
-    float* side = nullptr; }; // (side: a model that is stereo by itself leaves half its right less its left here, zeroed by the caller)
+    float* side = nullptr; BridgeEnd* bridge = nullptr; }; // (side: a model that is stereo by itself leaves half its right less its left here, zeroed by the caller)
 // The bridge returns energy to the first few free modes. Limit the injection
 // by each pole's loss so a held key cannot accumulate unbounded resonance.
 template<class T> inline void bridgeReturn(T& n, float reaction) {
@@ -97,6 +100,7 @@ struct Ctl {
     // voice keeps an LFO of its own (a drum pad, a layer, a model run alone)
     Lfo* lfo = nullptr;
     uint64_t now = 0;
+    bow::BowHand* hand = nullptr;      // the track's bow (BowPlayer.h), for the bowed strings; null: a string played alone
 };
 using Start = void (*)(Mem, const Ctl&);
 using Block = void (*)(Mem, const Ctl&);
@@ -166,7 +170,6 @@ void vowelAt(float x, float size, float* f, float* a, float* b);
 extern const Model MATERIAL_VOICE;
 extern const Model MELODICA, TONEWHEEL, PIPE_ORGAN, ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
 extern const Model TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE; // HandPercussion.cpp (past MATERIAL)
-bool connectBow(Mem current, Mem prior, bool sameString); // Bowed.cpp
 extern const Model VIOLIN, VIOLA, CELLO, ARCO_BASS;
 extern const Model REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED; // Wind.cpp, Bowed.cpp, Modal.cpp, Scanned.cpp
 extern const Model DRAWN, RESYNTH;                                           // Additive.cpp
