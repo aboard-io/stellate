@@ -1,12 +1,24 @@
 # The grand tour
 
-<!-- Start here 3 -->
+<!-- start -->
 
-One piece of music, built from nothing on one page. It uses a wave cube made from a formula, an instrument made of parts, an effect written for it, a singer, drums from arithmetic, a picture that moves with the notes, and a fader for each. Every box adds one thing. Run them in order, or go to the last one and press RUN: it runs what it needs.
+The grand tour is one piece of music, made from an empty song on one page. It uses a sound made from a formula, an instrument made of parts, an effect written for the piece, a singer, drums, a moving picture and a set of controls. Each cell adds one thing.
 
-The key is D dorian and the tempo is 100. The chords go round in four bars.
+## Reading this chapter
+
+The piece is in D Dorian at 100 beats per minute, and its chords go round in four bars. Make [a first song](first-song.md) before this chapter if SPL is new to you. You do not need to understand every line here. Each section names the chapter that explains its subject.
+
+To hear the piece grow:
+
+1. Click **RUN** on the first cell, and listen.
+2. Click **RUN** on each cell after it, in order.
+   Each one plays the piece so far, with one part more.
+
+To hear the finished piece at once, run the last cell. It first runs the cells that it needs.
 
 ## The plan
+
+This cell makes the song, its key, its tempo and its three shared effects. It keeps the chords in a list that the later cells use, and prints them. It makes no sound yet.
 
 ```spl
 use "songs"
@@ -19,9 +31,9 @@ song.bpm value=100
 song.key value=2
 song.scale value="DORIAN"
 song.swing value=54
-preset.load for="fx" slot=0 name="PING-PONG 1/8"
-preset.load for="fx" slot=1 name="ENSEMBLE"
-preset.load for="fx" slot=2 name="BIG HALL"
+preset.load for="fx" slot=0 name="Eighth ping-pong"
+preset.load for="fx" slot=1 name="Ensemble chorus"
+preset.load for="fx" slot=2 name="Big hall"
 let chords_ = [[50, 57, 60, 65], [55, 59, 62, 65], [48, 55, 59, 64], [53, 57, 60, 64]]
 sequence(0, [["I", "MIN"], ["IV", "MAJ"], ["VII", "MAJ"], ["III", "MAJ"]])
 for c in chords_ as i
@@ -29,9 +41,11 @@ for c in chords_ as i
 end
 ```
 
-## 1. A sound that was a formula
+A swing of 54 delays every second step a little. The numbers in the list are keys, where 60 is middle C. [sequence](ref/lib-songs.md#sequence) writes the chord names in the row **CHORDS**.
 
-A cube of waves: sideways a sine turns to a square, upwards it folds. The pad drifts through it by itself, along a path that takes two bars to come home.
+## A sound from a formula
+
+A wave cube holds many waves, and a point inside it chooses the one that you hear. This function gives the wave at each point. From side to side a sine turns into a square, from bottom to top the wave folds, and in depth it gains noise.
 
 ```spl
 use "cube"
@@ -39,6 +53,8 @@ def breath_(x, y, z)
   return layer(noise_wave(z * 0.12, 11), fold(blend("sine", "square", x * 0.7), y * 2.2))
 end
 ```
+
+The next cell makes the cube and a track that plays it. Then it gives the point a path that takes two bars to come back to its start. Listen for a slow pad whose tone opens and closes.
 
 ```spl
 setup(3, 0, "CUBE PAD", 58, [10, 35, 45])
@@ -59,9 +75,11 @@ for c in chords_ as bar
 end
 ```
 
-## 2. An instrument that was a list
+[Wave cubes](cubes.md) explains the cube, its marks and its paths.
 
-A plectrum, a string and a body, as in [Instruments made of parts](models.md). It plays a broken chord, five notes spread over eight steps by Euclid.
+## An instrument made of parts
+
+This instrument has a plectrum, a string and a body. Each is a model of a real part, and the lines after them connect the parts. The instrument plays the notes of the chords one at a time, on 9 of the 16 steps of a bar. Listen for a plucked string over the pad.
 
 ```spl
 use "instrument"
@@ -88,9 +106,11 @@ end
 note.add notes=picked
 ```
 
-## 3. An effect that was a few lines
+`onsets` spreads the 9 notes as evenly as it can, by [the Euclidean rule](rhythm.md). [Models](models.md) explains the parts and the connections.
 
-A slow wobble with a short echo, so the string sounds as if it were on an old tape.
+## An effect of your own
+
+This block is an effect written in SPL. It delays the string by a time that wavers, as a worn tape does. **WOBBLE** and **BLEND** become its knobs. Listen for a pitch that moves up and down behind each note.
 
 ```spl
 effect "WORN TAPE"
@@ -111,10 +131,14 @@ track.select t=2
 design.use
 ```
 
-## 4. A floor
+[Effects](effects.md) explains how to write one.
+
+## Drums and bass
+
+Two uses of `onsets` place the kick and the hats, and a list adds the snare on beats 2 and 4. The bass is written as text, four bars long. Listen for the hats: the ones between the beats are louder.
 
 ```spl
-drums(0, "KIT", "RHYTHM BOX", 66, [0, 0, 12])
+drums(0, "KIT", "Rhythm box kit", 66, [0, 0, 12])
 let floor_ = []
 for s in onsets(16, 4, 0)
   push(floor_, {s: s, n: 0, l: 1, v: 112})
@@ -124,13 +148,15 @@ for s in onsets(16, 11, 2)
 end
 note.add notes=floor_ + [{s: 4, n: 1, l: 1, v: 104}, {s: 12, n: 1, l: 1, v: 108}, {s: 15, n: 6, l: 1, v: 62}]
 setup(1, 1, "BASS", 70, [0, 0, 0])
-preset.load for="patch" name="SUB BASS" t=1
+preset.load for="patch" name="Sub bass" t=1
 phrase.put t=1 bar=1 bars=4 text="d2@6 d2@2 a1@4 c2@4 | g1@6 g1@2 d2@4 b1@4 | c2@6 c2@2 g1@4 e2@4 | f1@6 f1@2 c2@4 a1@4"
 ```
 
-## 5. Someone to sing it
+## A singer
 
-The line is written in scale degrees and turned to notes by `degree`, so it cannot leave the key.
+The tune is a list with three numbers for each note. They are the step, the degree of the scale and the length.
+
+The function [degree](ref/lib-theory.md#degree) turns a degree into a key, so no note can leave the scale. `sing` puts one syllable on each note.
 
 ```spl
 singer(6, "SINGER", 3, 92, 0, [18, 0, 40])
@@ -148,9 +174,11 @@ end
 sing(sung, "turn the ma- chine a- round let the wheels come up from the ground")
 ```
 
-## 6. A picture of the same notes
+[Voices](voices.md) explains the singers and how to write words.
 
-The singer's line again, as a lantern that hangs where the note is, over four bars of a slow wheel.
+## A picture of the notes
+
+The picture uses the same list as the singer. Two wheels turn slowly for four bars, and a light moves to the height of each note as it is sung. Watch it while the piece plays.
 
 ```spl
 use "neon"
@@ -181,9 +209,11 @@ motion.at value=0
 motion.air ch=0
 ```
 
-## 7. The desk
+[Pictures](pictures.md) explains frames, colours and motion.
 
-Everything is running. These are the hands on it. Press RUN on the box after them and mix.
+## The controls
+
+This cell places six controls on the page.
 
 ```spl
 let pads = slider("pads", "Pad", 0, 100, 58)
@@ -193,6 +223,8 @@ let deep = knob("deep", "Worn tape", 0, 100, 45)
 let rate = slider("rate", "Tempo", 70, 140, 100)
 let drums_ = toggle("drums", "Drums", true)
 ```
+
+The next cell connects them to the levels, the tempo and the effect. Run it, then move the controls while the piece plays. **Drums** takes the kit away, and **Worn tape** sets how much of the tape you hear.
 
 ```spl
 use "effects"
@@ -204,9 +236,9 @@ track.level t=0 value=drums_.value ? 66 : 0
 turn_on(2, 0, "BLEND", deep.value)
 ```
 
-## 8. A shape
+## The form of the piece
 
-Parts come in, everything plays, parts leave. The numbers are patterns, and -1 is silence. In order: drums, bass, string, pad, percussion, lead, singer, texture. Two libraries here have a `part`, so the box says again which one it means.
+The last cell makes seven sections. Each list has one number for each track. The first four are the drums, the bass, the string and the pad, and the seventh is the singer. The other tracks are empty. `0` plays the first pattern of the track, and `-1` is silence. Two of the libraries have a function called `part`, so the cell names its library again.
 
 ```spl
 use "songs"
@@ -222,4 +254,19 @@ section.select k=0
 say "GRAND TOUR, " + len(song.sections) + " sections, " + sum([4, 4, 4, 8, 4, 8, 4]) + " bars"
 ```
 
-That is a finished piece. OPEN IN THE TIMELINE makes it yours, with the cube, the instrument, the effect and the picture inside it.
+Listen for the pad alone at the start, and for the string and the singer alone in the section **ALONE**.
+
+To work on the piece in the Studio:
+
+1. Click **OPEN IN THE TIMELINE** in the bar of the last cell.
+   The timeline opens with the seven sections. The cube, the instrument, the effect and the picture are in the song.
+2. Press Space to play it.
+3. If you want your own song back, press Command-Z (Control-Z on Windows and Linux).
+
+## Related topics
+
+- [The timeline](timeline.md) describes how to change the sections by hand.
+- [Mixing](mixing.md) describes levels, equalizers and the final mix.
+- [SPL](spl.md) explains the language from the start.
+- [SPL cookbook](spl-cookbook.md) holds short scripts for common tasks.
+- [An acid line](acid.md) is the first of the tutorials.

@@ -1,0 +1,78 @@
+{
+ "about": "Words are syllables on the notes of a pattern, and a VOICE operator sings them. These commands write the words, open the editors for them, and set how a word is pronounced.",
+ "intro": "The commands act on the current pattern of the selected track, which must not be in DRUMS. Each note holds one syllable. A syllable with a hyphen at its end belongs to the same word as the next one. The word hello is `\"hel-\"` and `\"lo\"`. `\"-\"` carries the vowel of the note before on to a new pitch, and `\"_\"` is a breath.\n\nNotes are counted from 0 in the pattern's list of notes.",
+ "guide": [
+  "voices",
+  "voices#a-sung-line",
+  "play-night-bus"
+ ],
+ "args": {
+  "i": "The note, counted from 0 in the pattern's list of notes.",
+  "word": "The word, in small letters."
+ },
+ "commands": {
+  "words.set": {
+   "about": "Writes syllables onto notes, one for each note.",
+   "args": {
+    "idxs": "The notes, as a list of numbers counted from 0, in the order in which they are sung.",
+    "syl": "The syllables, as a list of maps. `w` is the syllable as text, and `ph` its sounds if you want to give them."
+   },
+   "needs": "notes in the pattern",
+   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]\nwords.set idxs=[0, 1] syl=[{w: \"hel-\"}, {w: \"lo\"}]",
+   "see": [
+    "words.open",
+    "words.pron",
+    "note.word",
+    "voice.say"
+   ]
+  },
+  "words.open": {
+   "about": "Opens a field for the words of the whole pattern, or of the selected notes. You type the text, and it is divided over the notes.",
+   "needs": "notes in the pattern",
+   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]\nwords.open",
+   "see": [
+    "words.set",
+    "words.edit"
+   ]
+  },
+  "words.edit": {
+   "about": "Opens a field above one note for its word. A space or a hyphen moves on to the next note.",
+   "needs": "notes in the pattern",
+   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]\nwords.edit i=0",
+   "see": [
+    "words.open",
+    "words.set"
+   ]
+  },
+  "words.pick": {
+   "about": "Shows how the word of a note is sung, sound by sound.",
+   "args": {
+    "i": "The note, counted from 0 in the pattern's list of notes. -1 puts the picture away."
+   },
+   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]\nwords.set idxs=[0, 1] syl=[{w: \"hel-\"}, {w: \"lo\"}]\nwords.pick i=0",
+   "see": [
+    "words.pron",
+    "words.edit"
+   ]
+  },
+  "words.pron": {
+   "about": "Sets how a word is pronounced everywhere in the song.",
+   "args": {
+    "value": "The sounds of the word, as the ARPAbet writes them, with a space between them. A 1 after a vowel is the stress."
+   },
+   "example": "words.pron word=\"live\" value=\"L AY1 V\"",
+   "see": [
+    "words.unpron",
+    "words.pick"
+   ]
+  },
+  "words.unpron": {
+   "about": "Removes a pronunciation that `words.pron` set. The word is sung as the dictionary has it again.",
+   "needs": "a word that `words.pron` changed",
+   "example": "words.pron word=\"live\" value=\"L AY1 V\"\nwords.unpron word=\"live\"",
+   "see": [
+    "words.pron"
+   ]
+  }
+ }
+}

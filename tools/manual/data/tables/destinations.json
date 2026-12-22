@@ -1,0 +1,175 @@
+{
+ "items": {
+  "": {
+   "about": "Moves nothing. A route set to OFF stays in its slot and does no work.",
+   "see": [
+    "mod.wire",
+    "mod.remove",
+    "ref-sources"
+   ]
+  },
+  "OP A": {
+   "about": "Moves the controls of operator A alone.",
+   "see": [
+    "mod.wire",
+    "ref-sources",
+    "ref-operators",
+    "sound"
+   ]
+  },
+  "OP B": {
+   "about": "Moves the controls of operator B alone.",
+   "see": [
+    "mod.wire",
+    "ref-sources",
+    "ref-operators",
+    "sound"
+   ]
+  },
+  "OP C": {
+   "about": "Moves the controls of operator C alone.",
+   "see": [
+    "mod.wire",
+    "ref-sources",
+    "ref-operators",
+    "sound"
+   ]
+  },
+  "OP D": {
+   "about": "Moves the controls of operator D alone.",
+   "see": [
+    "mod.wire",
+    "ref-sources",
+    "ref-operators",
+    "sound"
+   ]
+  },
+  "VOICE": {
+   "about": "Moves the whole note, every operator at once.",
+   "see": [
+    "mod.wire",
+    "ref-sources",
+    "modulation"
+   ]
+  },
+  "FILTER": {
+   "about": "Moves the controls of the filter of each note.",
+   "see": [
+    "mod.wire",
+    "ref-filters",
+    "filters"
+   ]
+  },
+  "AMP": {
+   "about": "Moves the level of the whole sound.",
+   "see": [
+    "mod.wire",
+    "ref-sources",
+    "sound"
+   ]
+  },
+  "ENVELOPES": {
+   "about": "Moves the times and the levels of the two envelopes. A route from VELOCITY or KEY sets them for each note.",
+   "see": [
+    "mod.wire",
+    "env.value",
+    "modulation"
+   ]
+  },
+  "LFOS": {
+   "about": "Moves the LFOs themselves. LFO 1 on the rate of LFO 2 speeds it up and slows it down.",
+   "see": [
+    "mod.wire",
+    "ref-lfo",
+    "modulation"
+   ]
+  },
+  "DAC": {
+   "about": "Moves the converters of the track, which make it sound older.",
+   "see": [
+    "mod.wire",
+    "ref-inserts",
+    "aging"
+   ]
+  },
+  "SPEECH": {
+   "about": "Moves the speech of a voice operator: its speed, its size, its vibrato and its glide.",
+   "see": [
+    "mod.wire",
+    "ref-voices",
+    "voices"
+   ]
+  },
+  "SINGER": {
+   "about": "Moves the throat and the manner of a singing voice.",
+   "see": [
+    "mod.wire",
+    "ref-voices",
+    "voices"
+   ]
+  },
+  "CHOIR": {
+   "about": "Moves how the singers of a choir differ from each other and where they stand.",
+   "see": [
+    "mod.wire",
+    "voice.singers",
+    "voices"
+   ]
+  },
+  "TRACK/MIX": {
+   "about": "Moves the mixer channel of the track.",
+   "see": [
+    "mod.wire",
+    "lane.add",
+    "mixing"
+   ]
+  },
+  "INSERTS": {
+   "about": "Moves the controls of the three inserts by number. What P1 does depends on the insert, and the pages of the inserts list them in this order.",
+   "see": [
+    "mod.wire",
+    "ref-inserts",
+    "effects-rack"
+   ]
+  },
+  "PADS": {
+   "about": "Moves the level, the place and the sends of each drum pad, or mutes it. A lane can mute a pad, and a route cannot.",
+   "see": [
+    "lane.add",
+    "mod.wire",
+    "drum-kits"
+   ]
+  },
+  "DRIVER": {
+   "about": "Moves the player of a chip track: its speed, its vibrato and its slides between notes.",
+   "see": [
+    "mod.wire",
+    "chips"
+   ]
+  },
+  "EFFECTS": {
+   "about": "Moves the controls of the three effect slots that all tracks share. P1 to P4 are the controls in the order the effect shows them.",
+   "see": [
+    "mod.wire",
+    "ref-effects",
+    "mixing"
+   ]
+  },
+  "VIDEO": {
+   "about": "Moves the four pictures of the video, so that a track can move an image. The range is how far the control moves from its own setting.",
+   "see": [
+    "mod.wire",
+    "video",
+    "modulation"
+   ]
+  }
+ },
+ "about": "Lists every control that a route or a lane can move, by group.",
+ "intro": "A destination is the control at the far end of a route. The source adds to its setting, and the amount sets how far. The range in the table is the range of the control, and the result stays inside it. A control with a word under **Needs** does something only when the sound has that part.",
+ "example": "mod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nmod.wire src=\"VELOCITY\" dst=\"OP A LEVEL\" amt=60",
+ "guide": [
+  "modulation",
+  "automation",
+  "sound"
+ ]
+}

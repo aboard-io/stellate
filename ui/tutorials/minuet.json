@@ -33,10 +33,10 @@
     },
     {
       "watch": "preset.load",
-      "say": "Open PRESET on SOUND and pick HARPSICHORD, under KEYS.",
+      "say": "Open PRESET on SOUND and pick Harpsichord, sampled, under Keys.",
       "page": "sound",
-      "args": {"for": "patch", "name": "HARPSICHORD"},
-      "miss": "Choose HARPSICHORD."
+      "args": {"for": "patch", "name": "Harpsichord, sampled"},
+      "miss": "Choose Harpsichord, sampled."
     },
     {
       "watch": "pattern.len",
@@ -58,10 +58,10 @@
     {"watch": "track.select", "say": "Select PAD for the strings.", "page": "sound", "args": {"t": 3}},
     {
       "watch": "preset.load",
-      "say": "Open PRESET on SOUND and pick STRING SECTION, under STRINGS.",
+      "say": "Open PRESET on SOUND and pick String section, sampled, under Strings.",
       "page": "sound",
-      "args": {"for": "patch", "name": "STRING SECTION"},
-      "miss": "Choose STRING SECTION."
+      "args": {"for": "patch", "name": "String section, sampled"},
+      "miss": "Choose String section, sampled."
     },
     {
       "watch": "pattern.len",
@@ -83,10 +83,10 @@
     {"watch": "track.select", "say": "Select BASS for the cello.", "page": "sound", "args": {"t": 1}},
     {
       "watch": "preset.load",
-      "say": "Open PRESET on SOUND and pick CELLO, under STRINGS.",
+      "say": "Open PRESET on SOUND and pick Cello, sampled, under Strings.",
       "page": "sound",
-      "args": {"for": "patch", "name": "CELLO"},
-      "miss": "Choose CELLO."
+      "args": {"for": "patch", "name": "Cello, sampled"},
+      "miss": "Choose Cello, sampled."
     },
     {
       "watch": "pattern.len",

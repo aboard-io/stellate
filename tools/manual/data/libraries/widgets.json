@@ -1,0 +1,87 @@
+{
+ "about": "The widgets library makes the controls of a document cell: knobs, switches, an XY pad, step grids and a wave cube. It brings in the controls library, so sliders, menus and text lines work too.",
+ "intro": "A control is a map. Read its `value` in the cell, and the control appears under the cell. Moving it runs the cell again, and every cell that uses it. The program keeps what a person sets in `here.values`, under the key of the control, so the examples here show the starting values.\n\nThese five kinds are for document cells. A panel on **NOTES** takes only the controls of the controls library and the buttons of the panels library.",
+ "guide": [
+  "documents"
+ ],
+ "functions": {
+  "knob": {
+   "about": "Makes a knob for a whole number.",
+   "params": {
+    "low": "(whole number) The lowest value",
+    "high": "(whole number) The highest value",
+    "initial": "(whole number) The starting value. A value outside the range is moved to the nearest end",
+    "key": "(string) The name the value is kept under. It differs from the key of every other control in the cell",
+    "label": "(string) The words beside the control"
+   },
+   "returns": "a map with `value`, the number now",
+   "example": "use \"widgets\"\nlet cut = knob(\"cut\", \"Cutoff\", 20, 120, 70)\ntrack.select t=2\npatch.value key=\"cut\" value=cut.value\nsay song.tracks[2].patch.cut",
+   "see": [
+    "controls:slider",
+    "widgets:xypad"
+   ]
+  },
+  "toggle": {
+   "about": "Makes a switch that is on or off.",
+   "params": {
+    "initial": "(true or false) The starting state",
+    "key": "(string) The name the value is kept under. It differs from the key of every other control in the cell",
+    "label": "(string) The words beside the control"
+   },
+   "returns": "a map with `value`, `true` or `false`",
+   "example": "use \"widgets\"\nlet double = toggle(\"double\", \"Double time\", true)\nif double.value\n  song.bpm value=160\nend\nsay song.bpm",
+   "see": [
+    "widgets:stepgrid",
+    "controls:steps"
+   ]
+  },
+  "xypad": {
+   "about": "Makes a square pad that sets two numbers with one drag.",
+   "params": {
+    "xlabel": "(string) The name of the direction across",
+    "ylabel": "(string) The name of the direction up",
+    "x": "(whole number) The starting place across, 0 to 100",
+    "y": "(whole number) The starting place up, 0 to 100",
+    "key": "(string) The name the value is kept under. It differs from the key of every other control in the cell"
+   },
+   "returns": "a map with `x` and `y`, the two numbers now, and `value`, a list of both",
+   "example": "use \"widgets\"\nlet pad = xypad(\"tone\", \"Cutoff\", \"Resonance\", 60, 25)\nsay \"Cutoff \" + pad.x + \", resonance \" + pad.y",
+   "see": [
+    "widgets:wavecube",
+    "widgets:knob"
+   ]
+  },
+  "stepgrid": {
+   "about": "Makes a grid of steps to switch on and off, with a row for each name.",
+   "params": {
+    "rows": "(list) The names of the rows, from the top",
+    "initial": "(list) The starting state: a string for each row, `x` for a step that is on and `.` for one that is off",
+    "key": "(string) The name the value is kept under. It differs from the key of every other control in the cell",
+    "label": "(string) The words beside the control"
+   },
+   "returns": "a map with `value`, a list of strings in the same form",
+   "example": "use \"widgets\"\nlet beat = stepgrid(\"beat\", \"Beat\", [\"KICK\", \"SNARE\"], [\"x...x...\", \"..x...x.\"])\nfor line in beat.value as i\n  say beat.rows[i] + \" \" + line\nend",
+   "see": [
+    "controls:steps",
+    "widgets:toggle"
+   ]
+  },
+  "wavecube": {
+   "about": "Makes a picture of one wave cube with a point to drag. The square moves the point in X and Y, and the rail beside it moves Z.",
+   "params": {
+    "table": "(string) The name of a wave set, such as \"SAW\", \"FM\" or \"VOWELS\"",
+    "x": "(whole number) The starting place on X, 0 to 127",
+    "y": "(whole number) The starting place on Y, 0 to 127",
+    "z": "(whole number) The starting place on Z, 0 to 127",
+    "key": "(string) The name the value is kept under. It differs from the key of every other control in the cell"
+   },
+   "returns": "a map with `x`, `y` and `z`, the place now, and `value`, a list of the three",
+   "example": "use \"widgets\"\nlet place = wavecube(\"place\", \"VOWELS\", 40, 90, 0)\ntrack.select t=2\nop.shape k=0 table=place.table\nop.value k=0 key=\"pos\" value=place.x\nop.value k=0 key=\"posY\" value=place.y\nsay song.tracks[2].patch.ops[0].pos",
+   "see": [
+    "widgets:xypad",
+    "cube:play_on",
+    "op.shape"
+   ]
+  }
+ }
+}

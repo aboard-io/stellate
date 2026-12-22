@@ -28,7 +28,7 @@ song.key value=0
 song.scale value="MINOR"
 track.select t=1
 track.rename t=1 value="ACID"
-preset.load for="patch" name="ACID BOX" t=1
+preset.load for="patch" name="Acid bass" t=1
 phrase.put t=1 bar=1 text="c2 ~ ~ ~"
 say "Listen to the low C. Leave a little space after it and count four beats."
 # @try step.pitch s=0 n=38
@@ -79,7 +79,7 @@ say "In Chicago, Phuture took an early tape of Acid Tracks to DJ Ron Hardy at th
 step("DRUMS UNDER IT")
 track.select t=0
 if len(notesof(0)) == 0
-  preset.load for="kit" name="BOOM" t=0
+  preset.load for="kit" name="Boom kit" t=0
   beat("FOUR", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x.", O: "..............x."}, 104, 78, 122, 1)
 end
 say "Clap on two and four. Can you keep that pulse while you follow the bass?"

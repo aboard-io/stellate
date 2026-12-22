@@ -117,7 +117,7 @@ Extend the `Port.h` / `PortNet.h` graph so physical Kirchhoff ports `(effort, fl
 ### 4.2 Full General MIDI Coverage (128 Programs + Channel 10 Drum Kit)
 Build and fit a complete GM-128 + GM-Percussion library as clean SPL scripts in `ui/spl/instruments/gm/` backed by [`tools/fit/`](../../../tools/fit/fit.mjs):
 
-- **Piano & Chromatic Percussion (GM 1–16):** `MODEL GRAND` (acoustic/bright/honky-tonk), Electric Grand, Rhodes/Wurlitzer (struck tine/reed + magnetic pickup + bell), Harpsichord (plectrum), Clavinet (tangent + pickup), Celesta / Glockenspiel / Music Box / Vibraphone (motor tremolo) / Marimba / Xylophone / Tubular Bells / Dulcimer (modal bars + cavity resonators).
+- **Piano & Chromatic Percussion (GM 1–16):** `Grand piano, model` (acoustic/bright/honky-tonk), Electric Grand, Rhodes/Wurlitzer (struck tine/reed + magnetic pickup + bell), Harpsichord (plectrum), Clavinet (tangent + pickup), Celesta / Glockenspiel / Music Box / Vibraphone (motor tremolo) / Marimba / Xylophone / Tubular Bells / Dulcimer (modal bars + cavity resonators).
 - **Organ, Guitar & Bass (GM 17–40):** Drawbar/Percussive/Rock/Church/Reed Organs + Accordion/Harmonica (additive/reed bank + rotary/cabinet), Nylon/Steel/Jazz/Clean/Muted/Overdriven/Distortion Guitars (plectrum + string + pickup + diode/amp), Acoustic/Finger/Pick/Fretless/Slap/Synth Basses.
 - **Strings, Ensemble, Brass & Reed/Pipe (GM 41–80):** Bowed Violin/Viola/Cello/Contrabass + Tremolo/Pizzicato/Harp/Timpani + String Ensembles (multi-player `BUILT` sections), Brass (Trumpet, Trombone, Tuba, Muted, Horn, Brass Section, Synth Brass), Woodwinds (Soprano/Alto/Tenor/Bari Sax, Oboe, English Horn, Bassoon, Clarinet, Piccolo, Flute, Recorder, Pan Flute, Shakuhachi, Whistle, Ocarina).
 - **Synth Leads, Pads, FX & Ethnic (GM 81–128):** Multi-oscillator Square/Saw/Calliope/Chiff/Charang/Fifths/Bass+Lead, Warm/Polysynth/Choir/Bowed/Metallic/Halo/Sweep Pads, Sitar (jawari bridge), Banjo, Shamisen, Koto, Kalimba, Bagpipe (drone + chanter), Fiddle, Shanai, Steel Drums, Taiko, Melodic Tom.
@@ -231,7 +231,7 @@ node tools/spl_verify.mjs path/to/thing.spl [--audition out.wav] [--json]
 - **"Break It & Keep It" finale:** End every studio with a 2-minute creative remix challenge + export to song or Floppy PNG.
 
 ### 7.3 Five Flagship New Studios (Built Using the Track 6 LLM-SPL Contract)
-1. **`PIANO & PEDALS`** (`MODEL GRAND` touch, strike point, una corda, sympathetic ring, `GRAND 1/2/3`).
+1. **`PIANO & PEDALS`** (`Grand piano, model` touch, strike point, una corda, sympathetic ring, `GRAND 1/2/3`).
 2. **`HORNS`** (`WIND` + `BRASS` with `PlayerNet` legato lip slurs, trombone slide, aftertouch brassiness, mutes).
 3. **`SING A LINE`** (`VOX-88` melodic lyrics, `ENUNCIATION` sweep from choir wash to crisp words, 3-part harmony, plus talking-synth routing).
 4. **`BUILD AN INSTRUMENT`** (`BUILT` v2 wiring physical exciters + multi-oscillator synths + `PlayerNet` + transducers).

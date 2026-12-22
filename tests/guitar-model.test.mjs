@@ -12,6 +12,8 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fft, releaseClick } from '../tools/wind_measure.mjs';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -27,7 +29,7 @@ async function play({ preset, op = {}, patchOver = {}, mode = 0, notes, secs }) 
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(sr, block);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
-  const found = patches.find(p => p.name === preset);
+  const found = named(patches, preset);
   assert(found, 'a preset named ' + preset);
   const patch = JSON.parse(JSON.stringify(found.patch));
   Object.assign(patch.ops[0], op);
@@ -70,7 +72,7 @@ function centroid(x) {
 }
 const results = [];
 const check = (what, ok, detail) => { results.push([(ok ? '' : 'FAIL ') + what, detail]); if (!process.env.SOFT) assert(ok, `${what}: ${detail}`); };
-const MODELS = [['MODEL NYLON GUITAR', 40, 88], ['MODEL STEEL GUITAR', 40, 88], ['MODEL ELECTRIC GUITAR', 40, 88], ['MODEL ELECTRIC BASS', 28, 67], ['MODEL PICKED BASS', 28, 67], ['MODEL UPRIGHT BASS', 24, 60]];
+const MODELS = [['Nylon guitar, model', 40, 88], ['Steel guitar, model', 40, 88], ['Electric guitar, model', 40, 88], ['Finger bass, model', 28, 67], ['Picked bass, model', 28, 67], ['Upright bass, model', 24, 60]];
 const DYN = [['pp', 33], ['mf', 80], ['ff', 112]];
 
 // 1. The whole range at three dynamics: finite, in tune, no DC, silent after the release, under full scale
@@ -88,7 +90,7 @@ for (const [preset, lo, hi] of MODELS) {
     if (Math.abs(c) > Math.abs(worst[0])) worst = [c, key];
     tail = Math.max(tail, rmsDb(x, 2.0, 2.2) - 20 * Math.log10(pk));
   }
-  const name = preset.slice(6);
+  const name = preset;
   check(name + ': finite', nan === 0, `${n} notes, ${nan} with a sample not a number`);
   check(name + ': under full scale', loud === 0, `the loudest peak ${peak.toFixed(3)}`);
   check(name + ': no DC', dc === 0, `${dc} of ${n} notes with a mean over 1/1000 of the peak`);
@@ -100,7 +102,7 @@ for (const [preset, lo, hi] of MODELS) {
 for (const [preset, lo, hi] of MODELS) {
   const key = Math.round((lo + hi) / 2) - 6, got = [];
   for (const [, vel] of DYN) { const x = await play({ preset, notes: [{ t: 0, key, vel, off: 1 }], secs: 1.2 }); got.push([rmsDb(x, 0, 0.5), centroid(x)]); }
-  check(preset.slice(6) + ': louder and brighter played harder', got[0][0] < got[1][0] && got[1][0] < got[2][0] && got[0][1] < got[2][1],
+  check(preset + ': louder and brighter played harder', got[0][0] < got[1][0] && got[1][0] < got[2][0] && got[0][1] < got[2][1],
     got.map(([l, c], i) => `${DYN[i][0]} ${l.toFixed(1)} dB ${c.toFixed(0)} Hz`).join(', '));
 }
 
@@ -116,7 +118,7 @@ for (const [preset, lo, hi] of MODELS) {
       const x = await play({ preset, notes: [{ t: 0, key, vel, off }], secs: off + 0.6 });
       const c = releaseClick(x, sr, { tOff: off, ref: got[dyn + 'long'] });
       got[dyn + len] = c;
-      if (c) worst.push([`${preset.slice(6)} ${key} ${dyn} ${len}`, c.jumpDb, c.riseDb > -20 ? c.hfDb : -99]);
+      if (c) worst.push([`${preset} ${key} ${dyn} ${len}`, c.jumpDb, c.riseDb > -20 ? c.hfDb : -99]);
       if (c && process.env.REL_DEBUG) console.log(preset, key, dyn, len, c.jumpDb, c.hfDb, c.riseDb, c.decayMs);
     }
   }
@@ -130,23 +132,23 @@ for (const [preset, lo, hi] of MODELS) {
   const a = x.subarray(0, Math.round(0.4 * sr)), b = x.subarray(sr, sr + Math.round(0.4 * sr));
   let same = 0, diff = 0; for (let i = 0; i < a.length; ++i) { if (a[i] === b[i]) ++same; diff += (a[i] - b[i]) ** 2; }
   const rel = 10 * Math.log10(diff / a.reduce((s, v) => s + v * v, 0));
-  check(preset.slice(6) + ': a repeated note varies', same < a.length / 2 && rel > -60 && rel < 0, `the second against the first: ${rel.toFixed(1)} dB of difference`);
+  check(preset + ': a repeated note varies', same < a.length / 2 && rel > -60 && rel < 0, `the second against the first: ${rel.toFixed(1)} dB of difference`);
 }
 
 // 5. Six strings strummed: E major and G major, down 15 ms apart, ff: finite, under full scale, silent after
-for (const preset of ['MODEL NYLON GUITAR', 'MODEL STEEL GUITAR', 'MODEL ELECTRIC GUITAR']) {
+for (const preset of ['Nylon guitar, model', 'Steel guitar, model', 'Electric guitar, model']) {
   for (const chord of [[40, 47, 52, 56, 59, 64], [43, 47, 50, 55, 59, 67]]) {
     const x = await play({ preset, notes: chord.map((key, i) => ({ t: 0.015 * i, key, vel: 112, off: 2 })), secs: 3 });
     const pk = peakOf(x);
-    check(`${preset.slice(6)}: six strings at once (${chord.join(' ')})`, x.every(Number.isFinite) && pk < 1 && rmsDb(x, 2.8, 3) - 20 * Math.log10(pk) < -80,
+    check(`${preset}: six strings at once (${chord.join(' ')})`, x.every(Number.isFinite) && pk < 1 && rmsDb(x, 2.8, 3) - 20 * Math.log10(pk) < -80,
       `peak ${pk.toFixed(3)}, ${(rmsDb(x, 2.8, 3) - 20 * Math.log10(pk)).toFixed(1)} dB 0.8 s after`);
   }
 }
 
 // 6. NECK: up the neck a note moves to a lower string, thicker and darker (the same pitch)
 {
-  const x0 = await play({ preset: 'MODEL STEEL GUITAR', notes: [{ t: 0, key: 64, vel: 80, off: 1 }], secs: 1.2 });
-  const x1 = await play({ preset: 'MODEL STEEL GUITAR', op: { posZ: 100 }, notes: [{ t: 0, key: 64, vel: 80, off: 1 }], secs: 1.2 });
+  const x0 = await play({ preset: 'Steel guitar, model', notes: [{ t: 0, key: 64, vel: 80, off: 1 }], secs: 1.2 });
+  const x1 = await play({ preset: 'Steel guitar, model', op: { posZ: 100 }, notes: [{ t: 0, key: 64, vel: 80, off: 1 }], secs: 1.2 });
   const c0 = centroid(x0), c1 = centroid(x1);
   check('NECK: up the neck is darker', c1 < c0 && Math.abs(centsOf(x1, 64)) < 3, `E4 open ${c0.toFixed(0)} Hz, up the neck ${c1.toFixed(0)} Hz, ${centsOf(x1, 64).toFixed(2)} cents`);
 }
@@ -171,8 +173,8 @@ for (const preset of ['MODEL NYLON GUITAR', 'MODEL STEEL GUITAR', 'MODEL ELECTRI
     }
     return out;
   };
-  for (const preset of ['MODEL NYLON GUITAR', 'MODEL ELECTRIC GUITAR', 'MODEL ELECTRIC BASS']) {
-    const name = preset.slice(6), top = preset.includes('BASS') ? 43 : 65, under = preset.includes('BASS') ? 38 : 59;
+  for (const preset of ['Nylon guitar, model', 'Electric guitar, model', 'Finger bass, model']) {
+    const name = preset, top = /bass/i.test(preset) ? 43 : 65, under = /bass/i.test(preset) ? 38 : 59;
     // (a) the top string (on the guitars at its first fret: an open E4 is also the low E's 4th partial and the A's 3rd,
     // and those strings, which nobody stopped, rightly ring on at its pitch), then seven frets up on it (out of a slur's reach), or the next string down: the first
     // note's fundamental (its level by a 0.2 s DFT at its frequency) from 0.8 s on against the same note alone
@@ -182,7 +184,7 @@ for (const preset of ['MODEL NYLON GUITAR', 'MODEL STEEL GUITAR', 'MODEL ELECTRI
     const cross = await play({ preset, notes: [{ t: 0, key: top, vel: 100, off: 2 }, { t: 0.6, key: under, vel: 100, off: 2 }], secs: 2 });
     const ref = tone(first, hz(top), 0.8, 1.0), dSame = tone(same, hz(top), 0.8, 1.0) - ref, dCross = tone(cross, hz(top), 0.8, 1.0) - ref;
     check(`${name}: a string plucked again stops its old note; another string rings on`, dSame < -20 && Math.abs(dCross) < 3, `the first note's fundamental 0.2 s after: plucked again on its string ${dSame.toFixed(1)} dB, a note on another string ${dCross.toFixed(1)} dB`);
-    if (preset.includes('NYLON')) { // (and the open E4: what the low E and the A picked up of it, no more: with the struck string's part left in them it was -9.5 dB)
+    if (/nylon/i.test(preset)) { // (and the open E4: what the low E and the A picked up of it, no more: with the struck string's part left in them it was -9.5 dB)
       const e = await play({ preset, notes: [{ t: 0, key: 64, vel: 100, off: 2 }], secs: 1.1 });
       const again = await play({ preset, notes: [{ t: 0, key: 64, vel: 100, off: 2 }, { t: 0.6, key: 71, vel: 100, off: 2 }], secs: 1.1 });
       const d = tone(again, hz(64), 0.8, 1.0) - tone(e, hz(64), 0.8, 1.0);
@@ -202,14 +204,14 @@ for (const preset of ['MODEL NYLON GUITAR', 'MODEL STEEL GUITAR', 'MODEL ELECTRI
     check(`${name}: a palm mute is short and dark`, dl < -15 && cMute < cOpen, `0.5 s in ${dl.toFixed(1)} dB under the open note's fall, ${cMute.toFixed(0)} Hz against ${cOpen.toFixed(0)} Hz`);
   }
   // (c) a slide, A2 to C#3 up the A string (a glide of 300 ms): the fundamental by 10 ms frames passes the frets between
-  for (const [preset, steps] of [['MODEL NYLON GUITAR', true], ['MODEL UPRIGHT BASS', false]]) {
-    const k0 = preset.includes('UPRIGHT') ? 33 : 45, k1 = k0 + 4;
+  for (const [preset, steps] of [['Nylon guitar, model', true], ['Upright bass, model', false]]) {
+    const k0 = /upright/i.test(preset) ? 33 : 45, k1 = k0 + 4;
     const x = await play({ preset, patchOver: { glide: 300 }, notes: [{ t: 0, key: k0, vel: 100, off: 1.5 }, { t: 0.4, key: k1, vel: 100, off: 1.5 }], secs: 1.6 });
     const trk = f0(x, hz(k0) * 0.9, hz(k1) * 1.1), tr = trk.slice(Math.round(0.42 / 0.01), Math.round(0.75 / 0.01)).map(f => 12 * Math.log2(f / hz(k0)));
     const between = tr.filter(s => s > 0.5 && s < 3.5), onFret = between.filter(s => Math.abs(s - Math.round(s)) < 0.2).length;
     const end = 12 * Math.log2(trk[Math.round(1.0 / 0.01)] / hz(k0));
     const ok = Math.abs(end - 4) < 0.3 && between.length >= 2 && (steps ? onFret >= 0.7 * between.length : true);
-    check(`${preset.slice(6)}: a slide ${steps ? 'passes each fret' : 'is smooth'}`, ok, `${between.length} frames between, ${onFret} on a fret; at 1 s ${end.toFixed(2)} semitones up`);
+    check(`${preset}: a slide ${steps ? 'passes each fret' : 'is smooth'}`, ok, `${between.length} frames between, ${onFret} on a fret; at 1 s ${end.toFixed(2)} semitones up`);
   }
 }
 
@@ -222,8 +224,8 @@ for (const preset of ['MODEL NYLON GUITAR', 'MODEL STEEL GUITAR', 'MODEL ELECTRI
     await play({ preset, notes: [], secs: 10 });
     return Number(t1 - t0 - (process.hrtime.bigint() - t1)) / (10 * sr); // (ns a sample, the empty engine's taken off)
   };
-  const piano = await cost('MODEL GRAND', 52), got = [];
-  for (const [preset, lo] of MODELS) got.push([preset.slice(6), await cost(preset, lo + 12)]);
+  const piano = await cost('Grand piano, model', 52), got = [];
+  for (const [preset, lo] of MODELS) got.push([preset, await cost(preset, lo + 12)]);
   results.push(['cost', `ns a sample a voice (a held note, 10 s): ${got.map(([n, c]) => `${n} ${c.toFixed(0)}`).join(', ')}; MODEL GRAND ${piano.toFixed(0)}`]);
   assert(got.every(([, c]) => c < 2 * Math.max(piano, 20)), 'a guitar costs no more than twice the piano');
 }

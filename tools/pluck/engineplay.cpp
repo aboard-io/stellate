@@ -2,6 +2,7 @@
 // (a line: time key velocity length) -> float32 mono on stdout. NAME a patch's, or a kit's (its keys the pads 0 to 7)
 #include "../../src/stellate88/MixConst.h"
 #include "../../src/stellate88/Studio.h"
+#include "../preset_names.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -23,7 +24,7 @@ int main(int argc, char** argv) {
     Json list = Json::parse(read(ui + (kit ? "/presets/kits.json" : "/presets/patches.json")), &ok);
     Json song = Json::parse("{\"v\":2,\"name\":\"L\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":100}],\"master\":" + std::to_string(100.0 / s88::MASTER_GAIN) + ",\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":1}}", &ok);
     bool found = false;
-    for (auto& i : list.items()) if (i["name"].str("") == name) { Json& t = song.find("tracks")->at(0); t.set("mode", Json(kit ? 3 : 0)); t.set(kit ? "kit" : "patch", i[kit ? "kit" : "patch"]); found = true; }
+    for (auto& i : list.items()) if (presetIs(i, name)) { Json& t = song.find("tracks")->at(0); t.set("mode", Json(kit ? 3 : 0)); t.set(kit ? "kit" : "patch", i[kit ? "kit" : "patch"]); found = true; }
     if (!found) { std::fprintf(stderr, "no %s\n", name.c_str()); return 2; }
     st->setSong(song); Engine& e = st->engine();
     struct Ev { double t; int key, vel; }; std::vector<Ev> ev; double t, l; int k, v;

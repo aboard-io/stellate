@@ -19,7 +19,7 @@ const mount = (stage, what, host = {}) => {
   close();
   stage.innerHTML = `<div class="mf-wrap"><div class="mf-bar"><span class="mf-about">${esc(what.about || '')}</span><span class="mf-say" role="status"></span>
     ${host.keep ? '<button type="button" class="p-btn t-green" data-mf="keep" title="Replace the open song with the music made here. Undo brings yours back">KEEP AS MY SONG</button>' : ''}
-    ${host.source ? '<button type="button" class="p-btn" data-mf="source" title="The script of this room">EDIT SPL</button>' : ''}</div></div>`;
+    ${host.source && !stage.closest('.sys-ws-wrap')?.querySelector('[data-sys-ws=spl]') ? '<button type="button" class="p-btn" data-mf="source" title="Its script">EDIT SPL</button>' : ''}</div></div>`;
   const wrap = /** @type {HTMLElement} */ (stage.firstElementChild), f = document.createElement('iframe'), say = /** @type {HTMLElement} */ (wrap.querySelector('.mf-say'));
   f.className = 'mf-frame'; f.title = String(what.title || what.id); f.allow = 'autoplay; microphone; midi; fullscreen'; f.src = src;
   f.addEventListener('load', () => f.focus());

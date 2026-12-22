@@ -1,25 +1,104 @@
-# The effects rack, one by one
+# The effects rack
 
-<!-- Arranging and mixing 5 -->
+<!-- guide -->
 
-An insert is an effect that one track goes through, and there are three places for them on each track. This page plays every kind that comes with the Studio, a family at a time, with four knobs to turn on each.
+An insert is an effect that the whole sound of one track goes through. A track, a bus and a drum pad each have places for inserts, which work one after another.
+
+## Purpose
+
+Use an insert for an effect that belongs to one track: a compressor on a bass, a distortion on a lead, a tremolo on a chord. For a room or an echo that several tracks share, use [a send](mixing.md) instead. For a change that should happen in one bar only, use [a transition](timeline.md) or [automation](automation.md).
+
+This chapter explains the rack of a track, and then plays the effects by kind, so that you can compare them. [The effect types](ref/ref-inserts.md) lists every effect with its settings, ranges and defaults.
+
+## The inserts of a track
+
+![The Sound & Mix view: 1 the insert's switch, 2 its effect, 3 its graph, 4 its mix, 5 its settings, 6 the cross that removes it, 7 an empty place, 8 the equaliser](img/effects-rack-inserts.png)
+
+The inserts are in the [Sound & Mix](#/track/2?rows=2.sound) view of a track, under its sound. The sound goes through them from left to right, and then through the equaliser, the volume and the sends. A track has three places, a bus three, and a drum pad one.
+
+Table: Controls of an insert
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| Square switch | ON, OFF | ON | Bypasses the effect. The card then says **BYPASSED**. |
+| Name | [The effect types](ref/ref-inserts.md) | None | Chooses the effect. |
+| Graph | Drag | From the effect | Changes the two settings that its label names. |
+| **MIX** | 0 to 100% | 100%, or less for echoes and reverbs | Sets how much of the effect is heard. |
+| Settings | 0 to 100, or a list | From the effect | Sets the effect. |
+| Mode | The modes of the effect | The first | Goes to the next mode. Only some effects have it. |
+| Cross | Button | None | Removes the effect. |
+
+## Adding an effect
+
+To add an effect to a track:
+
+1. Click the fourth of the four buttons under the name of the track, **Sound & Mix**.
+   The row shows the sound of the track, and its mix with **INSERT 1**, **INSERT 2** and **INSERT 3**.
+2. Click **INSERT 1**.
+   A menu lists the effects. Its first entry holds the effects that are written in SPL.
+3. Choose **DRIVE**.
+   A card with the settings of the effect appears.
+4. Drag **DRIVE** on the card while the track plays.
+   The sound becomes rougher.
+5. Drag **MIX** to 50%.
+   Half of the sound is now the original.
+
+To change the effect in a place, click its name and choose another. Its settings start again from their defaults.
+
+## Comparing and removing
+
+To hear a track with and without an effect:
+
+1. Click **PLAY**.
+2. Click the square switch on the card.
+   The card turns grey and says **BYPASSED**. The track plays without the effect.
+3. Click the switch again.
+4. If the effect does not help, click the cross.
+   The place is empty again.
+
+> **Tip:** An effect often seems better only because it is louder. Lower its level setting until both states are equally loud, and then compare.
+
+## Choosing an effect
+
+Table: Where to start
+
+| To do this | Use |
+| --- | --- |
+| Make a part more even | **COMPRESSOR** |
+| Make a part cut through | **DRIVE**, **EXCITER**, **TRANSIENT** |
+| Make a part wider | **DOUBLER**, **ENSEMBLE** |
+| Put a part further away | **ROOM**, **HALL**, **PLATE** |
+| Fill the gaps between notes | **ECHO**, **PING-PONG** |
+| Give a held chord a rhythm | **TRANCE GATE**, **TREMOLO** |
+| Remove noise between notes | **NOISE GATE** |
+| Lower a part when another plays | **COMPRESSOR** with [a side chain](mixing.md#lowering-one-track-when-another-plays) |
+| Make a part sound like an amplifier | **AMP** |
+| Make a part sound old | **TAPE**, **VINYL**, **LO-FI** |
+
+## Ordering the effects
+
+The order changes the result. A reverb after a distortion is a clean room around a rough sound. A distortion after a reverb makes the room rough too. The usual order is a gate or compressor, then distortion, then movement, then echo, then reverb.
+
+The Studio puts a new effect in the place that you click, and has no control that moves one. The command [`insert.move`](ref/cmd-insert.md#insert-move) moves an effect to another place or another track.
 
 ## The bench
 
-Each family below has two boxes. The first plays all of them in a row, a bar each, on the same music: first the plain sound, then each effect in the order of the table. The second lets you choose one and turn its settings.
+The rest of this chapter plays the effects, one kind at a time. Each kind has a cell that plays the plain sound for one bar, and then each effect of the table for one bar. The knobs after it choose one effect and set it.
+
+This cell has the words that the others use, and makes no sound. `play_on_track` writes a bar of music, `in_a_row` plays several effects, and `alone` plays one.
 
 ```spl
 use "songs"
 use "widgets"
 def play_on_track(t, what, bar_, bars_)
   if what == "drums"
-    drums(t, "DRUMS", "ACOUSTIC", 78, [0, 0, 0])
+    drums(t, "DRUMS", "Acoustic kit, sampled", 78, [0, 0, 0])
     pattern.len value=bars_ * 16
     note.add notes=drum_grid({K: "x.....x.x.......", S: "....x..x.x..x...", H: "x.x.x.x.x.x.x.x."}, {X: 120, x: 104, hat: 74}, bar_ * 16)
   end
   if what == "line"
     setup(t, 1, "LINE", 72, [0, 0, 0])
-    preset.load for="patch" name="FAT BASS" t=t
+    preset.load for="patch" name="Fat saw bass" t=t
     pattern.len value=bars_ * 16
     for n in [48, 48, 60, 55, 51, 55, 58, 60] as i
       note.add notes=[{s: bar_ * 16 + i * 2, n: n, l: 2, v: 100}]
@@ -27,7 +106,7 @@ def play_on_track(t, what, bar_, bars_)
   end
   if what == "chords"
     setup(t, 0, "CHORDS", 72, [0, 0, 0])
-    preset.load for="patch" name="POLY SYNTH" t=t
+    preset.load for="patch" name="Poly synth" t=t
     pattern.len value=bars_ * 16
     for n in [48, 60, 63, 67, 70]
       note.add notes=[{s: bar_ * 16, n: n, l: 15, v: 88}]
@@ -35,7 +114,7 @@ def play_on_track(t, what, bar_, bars_)
   end
   if what == "stab"
     setup(t, 0, "STAB", 76, [0, 0, 0])
-    preset.load for="patch" name="SYNTH PLUCK" t=t
+    preset.load for="patch" name="Synth pluck" t=t
     pattern.len value=bars_ * 16
     for n in [60, 63, 67, 72]
       note.add notes=[{s: bar_ * 16, n: n, l: 1, v: 112}]
@@ -100,23 +179,29 @@ def alone(what, kind, a, b, c, d, mix)
 end
 ```
 
-## Louder, softer
+## Dynamics
 
-A compressor turns the loud parts down, a gate shuts the quiet parts out, and a transient shaper works on the front of each hit. Drums show it best.
+These effects change the loudness. The bench plays them on drums.
 
-| Effect | What it does | Its four settings |
+Table: Effects for dynamics
+
+| Effect | Function | Settings |
 | --- | --- | --- |
-| COMPRESSOR | Turns down what is over the threshold. | THRESHOLD, RATIO, ATTACK, RELEASE |
-| MULTIBAND | Three compressors: lows, middle and highs. | THRESHOLD, RATIO, SPEED, SPLIT |
-| LIMITER | Lets nothing past the ceiling. | INPUT, CEILING, RELEASE, LOOK |
-| NOISE GATE | Shuts when the sound is under the threshold. | THRESHOLD, RANGE, ATTACK, RELEASE |
-| TRANSIENT | More or less attack, more or less sustain. | ATTACK, SUSTAIN, SPEED, OUTPUT |
-| DE-ESSER | Turns only the hiss down. | FREQ, THRESHOLD, RANGE, LISTEN |
+| [COMPRESSOR](ref/ref-inserts.md#compressor) | Turns down what is above the threshold. | THRESHOLD, RATIO, ATTACK, RELEASE |
+| [MULTIBAND](ref/ref-inserts.md#multiband) | Compresses the lows, the middle and the highs apart from each other. | THRESHOLD, RATIO, SPEED, SPLIT |
+| [LIMITER](ref/ref-inserts.md#limiter) | Keeps every peak below a ceiling. | INPUT, CEILING, RELEASE, LOOK |
+| [NOISE GATE](ref/ref-inserts.md#noise-gate) | Silences what is below the threshold. | THRESHOLD, RANGE, ATTACK, RELEASE |
+| [TRANSIENT](ref/ref-inserts.md#transient) | Raises or lowers the start and the tail of each hit. | ATTACK, SUSTAIN, SPEED, OUTPUT |
+| [DE-ESSER](ref/ref-inserts.md#de-esser) | Turns down the sharp high part of a sound only when it is loud. | FREQ, THRESHOLD, RANGE, LISTEN |
+
+This cell plays them in the order of the table, after one plain bar. Listen to the front of each hit and to the space between hits.
 
 ```spl
 song.init
 in_a_row("drums", ["COMPRESSOR", "MULTIBAND", "LIMITER", "NOISE GATE", "TRANSIENT", "DE-ESSER"])
 ```
+
+Choose one effect here. The four knobs are its settings, in the order of the table.
 
 ```spl
 let pick1 = choice("pick1", "Effect", ["COMPRESSOR", "MULTIBAND", "LIMITER", "NOISE GATE", "TRANSIENT", "DE-ESSER"], 0)
@@ -132,23 +217,29 @@ song.init
 alone("drums", ["COMPRESSOR", "MULTIBAND", "LIMITER", "NOISE GATE", "TRANSIENT", "DE-ESSER"][pick1.value], a1.value, b1.value, c1.value, d1.value, mix1.value)
 ```
 
-## Dirt
+## Distortion
 
-Each of these bends the wave, and each bends it differently. Turn them up slowly.
+These effects bend the wave and so add new tones. The bench plays them on a bass line.
 
-| Effect | What it does | Its four settings |
+Table: Effects for distortion
+
+| Effect | Function | Settings |
 | --- | --- | --- |
-| DRIVE | Pushes the sound until it rounds off. | DRIVE, TONE, BITE, LEVEL |
-| FUZZ | Clips it twice and scoops the middle. | SUSTAIN, TONE, MIDS, LEVEL |
-| DIODE CLIP | Clips it like two small parts on a board. | DRIVE, TONE, ASYM, LEVEL |
-| CRUSHER | Fewer bits and fewer samples a second. | BITS, RATE, DRIVE, TONE |
-| EXCITER | Makes new high notes out of the old ones. | FREQ, DRIVE, AMOUNT, COLOUR |
-| LO-FI | A telephone, a radio or a megaphone. | MODE, DRIVE, NOISE, TONE |
+| [DRIVE](ref/ref-inserts.md#drive) | Rounds off the peaks. | DRIVE, TONE, BITE, LEVEL |
+| [FUZZ](ref/ref-inserts.md#fuzz) | Clips the sound twice and lowers the middle. | SUSTAIN, TONE, MIDS, LEVEL |
+| [DIODE CLIP](ref/ref-inserts.md#diode-clip) | Clips the sound as a pair of diodes does. | DRIVE, TONE, ASYM, LEVEL |
+| [CRUSHER](ref/ref-inserts.md#crusher) | Lowers the bits and the sample rate. | BITS, RATE, DRIVE, TONE |
+| [EXCITER](ref/ref-inserts.md#exciter) | Makes new high tones from the ones that are there. | FREQ, DRIVE, AMOUNT, COLOUR |
+| [LO-FI](ref/ref-inserts.md#lo-fi) | Gives the narrow sound of a telephone, a radio or a megaphone. | MODE, DRIVE, NOISE, TONE |
+
+This cell plays them in the order of the table, after one plain bar. Listen for the added high tones on the long notes.
 
 ```spl
 song.init
 in_a_row("line", ["DRIVE", "FUZZ", "DIODE CLIP", "CRUSHER", "EXCITER", "LO-FI"])
 ```
+
+Choose one effect here. The four knobs are its settings, in the order of the table.
 
 ```spl
 let pick2 = choice("pick2", "Effect", ["DRIVE", "FUZZ", "DIODE CLIP", "CRUSHER", "EXCITER", "LO-FI"], 0)
@@ -164,23 +255,29 @@ song.init
 alone("line", ["DRIVE", "FUZZ", "DIODE CLIP", "CRUSHER", "EXCITER", "LO-FI"][pick2.value], a2.value, b2.value, c2.value, d2.value, mix2.value)
 ```
 
-## Moving
+## Movement
 
-Slow waves on loudness, side, pitch or tone.
+These effects change the loudness, the side or the tone again and again. The bench plays them on a held chord.
 
-| Effect | What it does | Its four settings |
+Table: Effects for movement
+
+| Effect | Function | Settings |
 | --- | --- | --- |
-| TREMOLO | Loudness or pitch goes up and down. | MODE, RATE, DEPTH, SYNC |
-| AUTOPAN | Side to side. | RATE, DEPTH, SHAPE, PHASE |
-| WAH | A pedal, or one that follows how hard you play. | MODE, POSITION, RANGE, Q |
-| FILTER | A filter moved in time with the song. | CUTOFF, RESONANCE, SWEEP, RATE |
-| ROTARY | A speaker that spins. | SPEED, DRIVE, SPREAD, BALANCE |
-| FORMANT | Vowels. | VOWEL, RESONANCE, SIZE, MOVE |
+| [TREMOLO](ref/ref-inserts.md#tremolo) | Moves the loudness or the pitch up and down. | MODE, RATE, DEPTH, SYNC |
+| [AUTOPAN](ref/ref-inserts.md#autopan) | Moves the sound from side to side. | RATE, DEPTH, SHAPE, PHASE |
+| [WAH](ref/ref-inserts.md#wah) | Moves a narrow filter by hand, by itself or with the loudness. | MODE, POSITION, RANGE, Q |
+| [FILTER](ref/ref-inserts.md#filter) | Moves a filter in time with the song. | CUTOFF, RESONANCE, SWEEP, RATE |
+| [ROTARY](ref/ref-inserts.md#rotary) | Gives the sound of a turning speaker. | SPEED, DRIVE, SPREAD, BALANCE |
+| [FORMANT](ref/ref-inserts.md#formant) | Gives the sound the shape of a vowel. | VOWEL, RESONANCE, SIZE, MOVE |
+
+This cell plays them in the order of the table, after one plain bar. Listen for the speed of each movement.
 
 ```spl
 song.init
 in_a_row("chords", ["TREMOLO", "AUTOPAN", "WAH", "FILTER", "ROTARY", "FORMANT"])
 ```
+
+Choose one effect here. The four knobs are its settings, in the order of the table.
 
 ```spl
 let pick3 = choice("pick3", "Effect", ["TREMOLO", "AUTOPAN", "WAH", "FILTER", "ROTARY", "FORMANT"], 0)
@@ -196,24 +293,30 @@ song.init
 alone("chords", ["TREMOLO", "AUTOPAN", "WAH", "FILTER", "ROTARY", "FORMANT"][pick3.value], a3.value, b3.value, c3.value, d3.value, mix3.value)
 ```
 
-## Thicker
+## Chorus and width
 
-A copy of the sound, a little late and a little out of tune, laid over itself.
+These effects add a copy that is a little late and a little out of tune. The bench plays them on a held chord.
 
-| Effect | What it does | Its four settings |
+Table: Effects for chorus and width
+
+| Effect | Function | Settings |
 | --- | --- | --- |
-| DOUBLER | A second take on the other side. | TIME, DEPTH, SPREAD, TONE |
-| ENSEMBLE | Many copies. | RATE, DEPTH, WIDTH, TONE |
-| SPACE | A wide chorus with four settings. | MODE, WIDTH, TONE |
-| BBD | A delay on an old, dark chip. | TIME, DEPTH, RATE, REGEN |
-| FLANGER | The copy slides past the sound. | RATE, DEPTH, FEEDBACK, MANUAL |
-| PHASER | Notches that move. | RATE, DEPTH, FEEDBACK, STAGES |
-| WIDER | Very wide, and gone in mono. | WIDTH, TIME, MONO, TONE |
+| [DOUBLER](ref/ref-inserts.md#doubler) | Adds a second performance on the other side. | TIME, DEPTH, SPREAD, TONE |
+| [ENSEMBLE](ref/ref-inserts.md#ensemble) | Adds many copies. | RATE, DEPTH, WIDTH, TONE |
+| [SPACE](ref/ref-inserts.md#space) | Adds a wide chorus with four settings. | MODE, WIDTH, TONE |
+| [BBD](ref/ref-inserts.md#bbd) | Delays the sound with the dark tone of an analogue delay chip. | TIME, DEPTH, RATE, REGEN |
+| [FLANGER](ref/ref-inserts.md#flanger) | Slides a copy past the sound. | RATE, DEPTH, FEEDBACK, MANUAL |
+| [PHASER](ref/ref-inserts.md#phaser) | Moves several notches through the sound. | RATE, DEPTH, FEEDBACK, STAGES |
+| [WIDER](ref/ref-inserts.md#wider) | Widens the image. In mono, the added part disappears. | WIDTH, TIME, MONO, TONE |
+
+This cell plays them in the order of the table, after one plain bar. Listen to the width of the chord.
 
 ```spl
 song.init
 in_a_row("chords", ["DOUBLER", "ENSEMBLE", "SPACE", "BBD", "FLANGER", "PHASER", "WIDER"])
 ```
+
+Choose one effect here. The four knobs are its settings, in the order of the table.
 
 ```spl
 let pick4 = choice("pick4", "Effect", ["DOUBLER", "ENSEMBLE", "SPACE", "BBD", "FLANGER", "PHASER", "WIDER"], 0)
@@ -229,24 +332,30 @@ song.init
 alone("chords", ["DOUBLER", "ENSEMBLE", "SPACE", "BBD", "FLANGER", "PHASER", "WIDER"][pick4.value], a4.value, b4.value, c4.value, d4.value, mix4.value)
 ```
 
-## Echoes
+## Echo
 
-The time of these counts in parts of a bar.
+These effects repeat the sound. Their times are note values, so they follow the tempo. The bench plays them on a short chord.
 
-| Effect | What it does | Its four settings |
+Table: Effects for echo
+
+| Effect | Function | Settings |
 | --- | --- | --- |
-| ECHO | Repeats, each softer. | TIME, FEEDBACK, TONE, WOW |
-| PING-PONG | Repeats that change sides. | TIME, FEEDBACK, TONE, SPREAD |
-| TAPE ECHO | Repeats that get darker and wobble. | TIME, FEEDBACK, TONE, WOW |
-| FIR ECHO | The echo of an old game console. | DELAY, FEEDBACK, LEVEL, INVERT |
-| CLOUD | Each repeat more blurred. | TIME, FEEDBACK, DIFFUSE, MOD |
-| PING-PONG II | A ball that comes to rest. | BALL, TIME, DECAY, SPREAD |
-| MAIL ECHO | Repeats in the wrong order. | TIME, FEEDBACK, LOST, TONE |
+| [ECHO](ref/ref-inserts.md#echo) | Repeats the sound, each time softer. | TIME, FEEDBACK, TONE, WOW |
+| [PING-PONG](ref/ref-inserts.md#ping-pong) | Repeats the sound on alternate sides. | TIME, FEEDBACK, TONE, SPREAD |
+| [TAPE ECHO](ref/ref-inserts.md#tape-echo) | Repeats the sound, each time darker, with an unsteady pitch. | TIME, FEEDBACK, TONE, WOW |
+| [FIR ECHO](ref/ref-inserts.md#fir-echo) | Repeats the sound through the digital filter of a game console. | DELAY, FEEDBACK, LEVEL, INVERT |
+| [CLOUD](ref/ref-inserts.md#cloud) | Blurs each repeat more than the last. | TIME, FEEDBACK, DIFFUSE, MOD |
+| [PING-PONG II](ref/ref-inserts.md#ping-pong-ii) | Repeats the sound faster and faster, as a ball that comes to rest. | BALL, TIME, DECAY, SPREAD |
+| [MAIL ECHO](ref/ref-inserts.md#mail-echo) | Repeats the sound in a changed order, and leaves some repeats out. | TIME, FEEDBACK, LOST, TONE |
+
+This cell plays them in the order of the table, after one plain bar. Listen to the time between the repeats.
 
 ```spl
 song.init
 in_a_row("stab", ["ECHO", "PING-PONG", "TAPE ECHO", "FIR ECHO", "CLOUD", "PING-PONG II", "MAIL ECHO"])
 ```
+
+Choose one effect here. The four knobs are its settings, in the order of the table.
 
 ```spl
 let pick5 = choice("pick5", "Effect", ["ECHO", "PING-PONG", "TAPE ECHO", "FIR ECHO", "CLOUD", "PING-PONG II", "MAIL ECHO"], 0)
@@ -262,24 +371,30 @@ song.init
 alone("stab", ["ECHO", "PING-PONG", "TAPE ECHO", "FIR ECHO", "CLOUD", "PING-PONG II", "MAIL ECHO"][pick5.value], a5.value, b5.value, c5.value, d5.value, mix5.value)
 ```
 
-## Rooms
+## Reverb
 
-A reverb is so many echoes that you hear a place and not the echoes.
+A reverb is so many echoes that you hear a space. The bench plays them on a short chord.
 
-| Effect | What it does | Its four settings |
+Table: Effects for reverb
+
+| Effect | Function | Settings |
 | --- | --- | --- |
-| ROOM | Small. | SIZE, DAMPING, EARLY, WIDTH |
-| HALL | Large. | SIZE, PRE-DELAY, DAMPING, WIDTH |
-| HALL 16 | Large and smooth. | SIZE, TIME, LOW, HIGH |
-| PLATE | A sheet of metal. | DECAY, DAMPING, PRE-DELAY, WIDTH |
-| TANK | A bigger plate. | DECAY, DAMPING, SIZE, PRE-DELAY |
-| SPRING | A spring in a box. | TANKS, LENGTH, DRIP, BOING |
-| GATED | A room cut off short. | GATE TIME, DENSITY, DAMPING, WIDTH |
+| [ROOM](ref/ref-inserts.md#room) | Gives a small space. | SIZE, DAMPING, EARLY, WIDTH |
+| [HALL](ref/ref-inserts.md#hall) | Gives a large space. | SIZE, PRE-DELAY, DAMPING, WIDTH |
+| [HALL 16](ref/ref-inserts.md#hall-16) | Gives a large and even space, with separate lows and highs. | SIZE, TIME, LOW, HIGH |
+| [PLATE](ref/ref-inserts.md#plate) | Gives the dense sound of a metal plate. | DECAY, DAMPING, PRE-DELAY, WIDTH |
+| [TANK](ref/ref-inserts.md#tank) | Gives a larger plate. | DECAY, DAMPING, SIZE, PRE-DELAY |
+| [SPRING](ref/ref-inserts.md#spring) | Gives the sound of springs in a box. | TANKS, LENGTH, DRIP, BOING |
+| [GATED](ref/ref-inserts.md#gated) | Cuts a reverb off after a short time. | GATE TIME, DENSITY, DAMPING, WIDTH |
+
+This cell plays them in the order of the table, after one plain bar. Listen to the length and the brightness of the tail.
 
 ```spl
 song.init
 in_a_row("stab", ["ROOM", "HALL", "HALL 16", "PLATE", "TANK", "SPRING", "GATED"])
 ```
+
+Choose one effect here. The four knobs are its settings, in the order of the table.
 
 ```spl
 let pick6 = choice("pick6", "Effect", ["ROOM", "HALL", "HALL 16", "PLATE", "TANK", "SPRING", "GATED"], 0)
@@ -295,20 +410,28 @@ song.init
 alone("stab", ["ROOM", "HALL", "HALL 16", "PLATE", "TANK", "SPRING", "GATED"][pick6.value], a6.value, b6.value, c6.value, d6.value, mix6.value)
 ```
 
-## Rooms that are not places
+## Special reverb
 
-| Effect | What it does | Its four settings |
+These effects make spaces that do not exist, or take the sound apart. The bench plays them on a short chord.
+
+Table: Effects for special reverb
+
+| Effect | Function | Settings |
 | --- | --- | --- |
-| SHIMMER | The tail climbs by octaves. | SIZE, SHIMMER, DAMPING, WIDTH |
-| REVERSE | The tail comes first. | TIME, DENSITY, DAMPING, WIDTH |
-| SHOEBOX | A tail that swells. | SIZE, SWELL, RISE, DAMPING |
-| CONVOLVER | The sound of a real place, or of any sample. | PRE-DELAY, DECAY, LOW CUT, HIGH CUT |
-| GRANULAR | The last few seconds in small pieces. | POSITION, SIZE, DENSITY, PITCH |
+| [SHIMMER](ref/ref-inserts.md#shimmer) | Raises the tail by octaves. | SIZE, SHIMMER, DAMPING, WIDTH |
+| [REVERSE](ref/ref-inserts.md#reverse) | Plays the tail before the sound fades. | TIME, DENSITY, DAMPING, WIDTH |
+| [SHOEBOX](ref/ref-inserts.md#shoebox) | Gives a tail that swells. | SIZE, SWELL, RISE, DAMPING |
+| [CONVOLVER](ref/ref-inserts.md#convolver) | Gives the sound of a recorded space, or of any sample. | PRE-DELAY, DECAY, LOW CUT, HIGH CUT |
+| [GRANULAR](ref/ref-inserts.md#granular) | Plays the last few seconds in small pieces. | POSITION, SIZE, DENSITY, PITCH |
+
+This cell plays them in the order of the table, after one plain bar. Listen to the tail after the chord ends.
 
 ```spl
 song.init
 in_a_row("stab", ["SHIMMER", "REVERSE", "SHOEBOX", "CONVOLVER", "GRANULAR"])
 ```
+
+Choose one effect here. The four knobs are its settings, in the order of the table.
 
 ```spl
 let pick7 = choice("pick7", "Effect", ["SHIMMER", "REVERSE", "SHOEBOX", "CONVOLVER", "GRANULAR"], 0)
@@ -324,22 +447,28 @@ song.init
 alone("stab", ["SHIMMER", "REVERSE", "SHOEBOX", "CONVOLVER", "GRANULAR"][pick7.value], a7.value, b7.value, c7.value, d7.value, mix7.value)
 ```
 
-## Other notes
+## Pitch and harmony
 
-These change the pitches themselves.
+These effects add or change pitches. The bench plays them on a bass line.
 
-| Effect | What it does | Its four settings |
+Table: Effects for pitch and harmony
+
+| Effect | Function | Settings |
 | --- | --- | --- |
-| HARMONIZER | Adds a note some way from yours. | INTERVAL, MODE, DETUNE, SPREAD |
-| RING MOD | Multiplies the sound by a tone. | MODE, FREQ, DRIFT, SHAPE |
-| FREQ SHIFT | Moves every part by the same number of cycles. | SHIFT, FEEDBACK, SPREAD, CARRIER |
-| RESONATOR | Strings that ring along. | MODE, NOTE, FEEDBACK, DAMPING |
-| AUTO-TALENT | Pulls the pitch to a scale that may not be the song's. | KEY, SCALE, RETUNE, AMOUNT |
+| [HARMONIZER](ref/ref-inserts.md#harmonizer) | Adds a second note at an interval. | INTERVAL, MODE, DETUNE, SPREAD |
+| [RING MOD](ref/ref-inserts.md#ring-mod) | Multiplies the sound by a tone. | MODE, FREQ, DRIFT, SHAPE |
+| [FREQ SHIFT](ref/ref-inserts.md#freq-shift) | Moves every part of the sound by the same number of hertz. | SHIFT, FEEDBACK, SPREAD, CARRIER |
+| [RESONATOR](ref/ref-inserts.md#resonator) | Adds tuned strings that ring with the sound. | MODE, NOTE, FEEDBACK, DAMPING |
+| [AUTO-TALENT](ref/ref-inserts.md#auto-talent) | Moves the pitch to the notes of a scale. | KEY, SCALE, RETUNE, AMOUNT |
+
+This cell plays them in the order of the table, after one plain bar. Listen to the pitch and not to the tone.
 
 ```spl
 song.init
 in_a_row("line", ["HARMONIZER", "RING MOD", "FREQ SHIFT", "RESONATOR", "AUTO-TALENT"])
 ```
+
+Choose one effect here. The four knobs are its settings, in the order of the table.
 
 ```spl
 let pick8 = choice("pick8", "Effect", ["HARMONIZER", "RING MOD", "FREQ SHIFT", "RESONATOR", "AUTO-TALENT"], 0)
@@ -355,18 +484,26 @@ song.init
 alone("line", ["HARMONIZER", "RING MOD", "FREQ SHIFT", "RESONATOR", "AUTO-TALENT"][pick8.value], a8.value, b8.value, c8.value, d8.value, mix8.value)
 ```
 
-## Cut in time
+## Rhythm
 
-| Effect | What it does | Its four settings |
+These effects cut the sound in time with the song. The bench plays them on a held chord.
+
+Table: Effects for rhythm
+
+| Effect | Function | Settings |
 | --- | --- | --- |
-| TRANCE GATE | A gate of sixteen steps. | RATE, DEPTH, SMOOTH, SWING |
-| CHOPPER | Repeats and drops slices. | SLICE, CHANCE, REVERSE, PITCH DOWN |
-| SPONSOR DUCK | Dips every few bars, for an advert that does not come. | EVERY, DEPTH, LENGTH, FADE |
+| [TRANCE GATE](ref/ref-inserts.md#trance-gate) | Opens and closes the sound in a pattern of 16 steps. | RATE, DEPTH, SMOOTH, SWING |
+| [CHOPPER](ref/ref-inserts.md#chopper) | Repeats, reverses or drops slices of the sound. | SLICE, CHANCE, REVERSE, PITCH DOWN |
+| [SPONSOR DUCK](ref/ref-inserts.md#sponsor-duck) | Lowers the sound for a short time every few bars. | EVERY, DEPTH, LENGTH, FADE |
+
+This cell plays them in the order of the table, after one plain bar. Listen to the rhythm that the held chord gets.
 
 ```spl
 song.init
 in_a_row("chords", ["TRANCE GATE", "CHOPPER", "SPONSOR DUCK"])
 ```
+
+Choose one effect here. The four knobs are its settings, in the order of the table.
 
 ```spl
 let pick9 = choice("pick9", "Effect", ["TRANCE GATE", "CHOPPER", "SPONSOR DUCK"], 0)
@@ -382,21 +519,27 @@ song.init
 alone("chords", ["TRANCE GATE", "CHOPPER", "SPONSOR DUCK"][pick9.value], a9.value, b9.value, c9.value, d9.value, mix9.value)
 ```
 
-## Worn out
+## Age and wear
 
-Tape, records and video, in need of care.
+These effects add the faults of old equipment. The bench plays them on a held chord. [Ageing](aging.md) uses them at length.
 
-| Effect | What it does | Its four settings |
+Table: Effects for age and wear
+
+| Effect | Function | Settings |
 | --- | --- | --- |
-| TAPE | Drive, wow and hiss. | DRIVE, WOW, HISS, STOP |
-| VINYL | Crackle and a warp. | SPEED, WEAR, WARP, STOP |
-| VHS | Tracking and dropouts. | TRACKING, TICKS, DROPOUTS, TONE |
-| LAUGH TRACK | An audience on the downbeat. | ON, CROWD, CHANCE, LEVEL |
+| [TAPE](ref/ref-inserts.md#tape) | Adds drive, an unsteady speed and hiss. | DRIVE, WOW, HISS, STOP |
+| [VINYL](ref/ref-inserts.md#vinyl) | Adds crackle and the slow pitch change of a bent record. | SPEED, WEAR, WARP, STOP |
+| [VHS](ref/ref-inserts.md#vhs) | Adds the faults of a video tape. | TRACKING, TICKS, DROPOUTS, TONE |
+| [LAUGH TRACK](ref/ref-inserts.md#laugh-track) | Adds the sound of an audience on some downbeats. | ON, CROWD, CHANCE, LEVEL |
+
+This cell plays them in the order of the table, after one plain bar. Listen for the noise under the chord and the movement of its pitch.
 
 ```spl
 song.init
 in_a_row("chords", ["TAPE", "VINYL", "VHS", "LAUGH TRACK"])
 ```
+
+Choose one effect here. The four knobs are its settings, in the order of the table.
 
 ```spl
 let pick10 = choice("pick10", "Effect", ["TAPE", "VINYL", "VHS", "LAUGH TRACK"], 0)
@@ -412,9 +555,11 @@ song.init
 alone("chords", ["TAPE", "VINYL", "VHS", "LAUGH TRACK"][pick10.value], a10.value, b10.value, c10.value, d10.value, mix10.value)
 ```
 
-## One track speaking through another
+## The vocoder
 
-A vocoder needs two tracks. It splits the second into sixteen bands, listens to how loud each one is, and shapes the first the same way. Here the chords take the shape of the drums, and then of a voice.
+[VOCODER](ref/ref-inserts.md#vocoder) needs a second track. It splits that track into 16 bands, measures how loud each one is, and gives its own track the same shape. The two settings used here are the release and the level of the sharp consonants.
+
+The cell plays chords that take the shape of a drum pattern or of a singer. Listen for the words in the chords.
 
 ```spl
 let mouth = choice("mouth", "Shaped by", ["DRUMS", "A SINGER"], 1)
@@ -435,7 +580,7 @@ else
   sing(line([[0, 60, 4], [4, 60, 4], [8, 63, 6], [14, 62, 2], [16, 60, 12]], 104), "sing it through a wire")
 end
 setup(3, 0, "CHORDS", 84, [0, 0, 30])
-preset.load for="patch" name="POLY SYNTH" t=3
+preset.load for="patch" name="Poly synth" t=3
 pattern.len value=32
 note.add notes=[{s: 0, n: 48, l: 16, v: 100}, {s: 0, n: 60, l: 16, v: 90}, {s: 0, n: 63, l: 16, v: 90}, {s: 0, n: 67, l: 16, v: 90}, {s: 0, n: 72, l: 16, v: 90}, {s: 16, n: 44, l: 16, v: 100}, {s: 16, n: 56, l: 16, v: 90}, {s: 16, n: 60, l: 16, v: 90}, {s: 16, n: 63, l: 16, v: 90}, {s: 16, n: 68, l: 16, v: 90}]
 insert.add t=3 type="VOCODER"
@@ -447,9 +592,9 @@ if mouth.value == 1
 end
 ```
 
-## Three in a row
+## Order in practice
 
-The order matters. Dirt into a room is a dirty sound in a clean room. A room into dirt is a broken room.
+This cell puts three effects on a drum pattern. Turn the switch to put the reverb first, and listen to the end of each hit.
 
 ```spl
 let turn_round = toggle("turn_round", "The room first", false)
@@ -473,12 +618,41 @@ end
 say join(chain, ", then ")
 ```
 
-Two more are not here. MULTIMODE puts [any of the filters](filters.md) on the whole track. USER plays an effect [written in SPL](effects.md).
+## In SPL
 
-## Try this
+The cell loads a preset for an insert. The Studio has no menu for these presets, so a script is the way to use them. [The presets library](ref/lib-presets.md) and [the Library](library.md) describe others.
 
-Find the effect you liked least, turn its MIX to 15 and listen again. Then put it first in the chain above, in place of FUZZ.
+```spl alone
+track.select t=2
+insert.add t=2 type="TRANCE GATE"
+preset.load for="insert" name="Gallop gate" t=2 slot=0
+say song.tracks[2].inserts[0].type + " with a preset"
+```
 
-- [The rack itself](#/rack), with every effect as a unit.
-- [Mixing](mixing.md) has sends, for when many tracks share one effect.
-- [Automation](automation.md) turns these knobs as the song plays.
+Table: Commands for inserts
+
+| Command | Function |
+| --- | --- |
+| [`insert.add`](ref/cmd-insert.md#insert-add) | Adds an effect after the ones that are there. |
+| [`insert.param`](ref/cmd-insert.md#insert-param) | Changes one setting. |
+| [`insert.mix`](ref/cmd-insert.md#insert-mix) | Sets how much of the effect is heard. |
+| [`insert.bypass`](ref/cmd-insert.md#insert-bypass) | Turns the effect off, or on again. |
+| [`insert.move`](ref/cmd-insert.md#insert-move) | Moves the effect to another place or track. |
+| [`insert.copy`](ref/cmd-insert.md#insert-copy) | Copies the effect. |
+| [`insert.key`](ref/cmd-insert.md#insert-key) | Sets the track that the effect listens to. |
+| [`insert.remove`](ref/cmd-insert.md#insert-remove) | Removes the effect. |
+
+## Notes
+
+- The effects share a fixed amount of processing. An effect that does not fit is bypassed, and its card says **DSP FULL: NOT HEARD**. Remove another effect, or use one shared effect in place of several inserts.
+- [MULTIMODE](ref/ref-inserts.md#multimode) puts any of [the filters](filters.md) on a whole track.
+- [USER](ref/ref-inserts.md#user) runs an effect that you [wrote in SPL](effects.md).
+- [AMP](ref/ref-inserts.md#amp) models a guitar amplifier, and makes the track mono.
+
+## Related topics
+
+- [Mixing](mixing.md) describes the sends, the buses and the side chain.
+- [Writing an effect](effects.md) makes an effect that is not here.
+- [The effect types](ref/ref-inserts.md) has every setting of every insert.
+- [Commands for inserts](ref/cmd-insert.md) lists the commands with their arguments.
+- [Ageing](aging.md) uses the effects for wear.

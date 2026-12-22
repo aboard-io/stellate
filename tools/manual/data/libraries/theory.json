@@ -1,0 +1,518 @@
+{
+ "about": "The `theory` library works with scales, degrees, chords and numerals. It uses the same scales and chord qualities as the song.",
+ "intro": "Where a function takes a root or a key, it takes a number or a name: `57` and `\"A3\"` are the same. A chord is a list of keys. No function here changes the song, and no result is held to the range of keys from 0 to 127.\n\n- **Degrees** are counted from 0. The root is 0, and in a scale of seven notes the octave is 7. A degree below 0 lies under the root.\n- **Pitch classes** are the 12 places in an octave, from 0 for C to 11 for B.",
+ "guide": [
+  "chords",
+  "notes",
+  "counterpoint"
+ ],
+ "functions": {
+  "note_number": {
+   "about": "Returns the key number of a note that is given as a number or as a name.",
+   "params": {
+    "x": "(number or string) A key number, which is returned as it is, or a name such as `\"C4\"`."
+   },
+   "returns": "a number",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "example": "use \"theory\"\nsay note_number(\"C4\")\nsay note_number(60)",
+   "see": [
+    "pitch:pitch",
+    "pc"
+   ]
+  },
+  "pc": {
+   "about": "Returns the pitch class of a key: its place in the octave, from 0 for C to 11 for B.",
+   "params": {
+    "p": "(number or string) A key number or a name with its octave."
+   },
+   "returns": "a number from 0 to 11, also for a key below 0",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "example": "use \"theory\"\nsay pc(\"C#4\")\nsay pc(72)\nsay pc(-1)",
+   "see": [
+    "pitch_class",
+    "note_number"
+   ]
+  },
+  "scale": {
+   "about": "Returns the steps of a scale, in semitones from its root.",
+   "params": {
+    "name": "(string or list) The name of a scale. Capital letters do not matter. A list is returned as it is."
+   },
+   "returns": "a list that starts with 0. The octave is not in it",
+   "errors": "`Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check X` when the name is not a scale",
+   "example": "use \"theory\"\nsay scale(\"DORIAN\")\nsay len(scale(\"blues\"))\nsay scale([0, 5, 7])",
+   "see": [
+    "scale_names",
+    "scale_notes",
+    "theory-tables:scale_table"
+   ]
+  },
+  "scale_names": {
+   "about": "Returns the names of all the scales. The short names that the genres use, such as `\"ION\"` and `\"PENT\"`, come after the full ones.",
+   "params": {},
+   "returns": "a list of 25 strings",
+   "example": "use \"theory\"\nlet names = scale_names()\nsay len(names)\nsay slice(names, 0, 6)",
+   "see": [
+    "scale"
+   ]
+  },
+  "degree": {
+   "about": "Returns the key at a degree of a scale.",
+   "params": {
+    "root": "(number or string) The root, as a key number or a name such as `\"C4\"`.",
+    "name": "(string or list) A scale, such as `\"MAJOR\"` or `\"dorian\"`. A list of semitones from the root works too.",
+    "d": "(number) The degree, a whole number counted from 0. The scale goes on above the octave and below the root."
+   },
+   "returns": "a key number",
+   "errors": "`Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check X` when the name is not a scale. It gives `+ WANTS NUMBERS` when `d` is not whole",
+   "example": "use \"theory\"\nsay degree(\"C4\", \"MAJOR\", 4)\nsay degree(\"C4\", \"MAJOR\", 7)\nsay degree(\"C4\", \"MAJOR\", -1)",
+   "see": [
+    "scale_run",
+    "step_scale",
+    "triad"
+   ]
+  },
+  "scale_run": {
+   "about": "Returns a number of notes of a scale, going up from the root.",
+   "params": {
+    "root": "(number or string) The root, as a key number or a name such as `\"C4\"`.",
+    "name": "(string or list) A scale, such as `\"MAJOR\"` or `\"dorian\"`. A list of semitones from the root works too.",
+    "count": "(number) How many notes. With 0 the list is empty."
+   },
+   "returns": "a list of keys",
+   "errors": "`Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check X` when the name is not a scale",
+   "example": "use \"theory\"\nsay scale_run(\"A3\", \"PENTA MINOR\", 6)\nsay scale_run(\"C4\", \"MAJOR\", 0)",
+   "see": [
+    "scale_notes",
+    "degree"
+   ]
+  },
+  "scale_notes": {
+   "about": "Returns the notes of a scale over a number of octaves, going up from the root. The root at the top is not in it.",
+   "params": {
+    "root": "(number or string) The root, as a key number or a name such as `\"C4\"`.",
+    "name": "(string or list) A scale, such as `\"MAJOR\"` or `\"dorian\"`. A list of semitones from the root works too.",
+    "octaves": "(number) How many octaves."
+   },
+   "returns": "a list of keys",
+   "errors": "`Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check X` when the name is not a scale",
+   "example": "use \"theory\"\nsay scale_notes(\"A3\", \"MINOR\", 1)\nsay len(scale_notes(\"C2\", \"MAJOR\", 3))",
+   "see": [
+    "scale_run",
+    "scale"
+   ]
+  },
+  "in_scale": {
+   "about": "Tells whether a key belongs to a scale, in any octave.",
+   "params": {
+    "p": "(number or string) The key, as a number or a name.",
+    "root": "(number or string) The root, as a key number or a name such as `\"C4\"`.",
+    "name": "(string or list) A scale, such as `\"MAJOR\"` or `\"dorian\"`. A list of semitones from the root works too."
+   },
+   "returns": "`true` or `false`",
+   "errors": "`Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check X` when the name is not a scale",
+   "example": "use \"theory\"\nsay in_scale(\"F#4\", \"C4\", \"MAJOR\")\nsay in_scale(\"F#2\", \"G4\", \"MAJOR\")",
+   "see": [
+    "snap",
+    "scale"
+   ]
+  },
+  "snap": {
+   "about": "Returns the key of a scale that is nearest to a key. When two are equally near, it is the lower one.",
+   "params": {
+    "p": "(number or string) The key, as a number or a name.",
+    "root": "(number or string) The root, as a key number or a name such as `\"C4\"`.",
+    "name": "(string or list) A scale, such as `\"MAJOR\"` or `\"dorian\"`. A list of semitones from the root works too."
+   },
+   "returns": "a key number. A key that is in the scale is returned as it is",
+   "errors": "`Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check X` when the name is not a scale",
+   "example": "use \"theory\"\nsay snap(\"F#4\", \"C4\", \"MAJOR\")\nlet fixed = []\nfor key in [60, 63, 66]\n  push(fixed, snap(key, \"C4\", \"MAJOR\"))\nend\nsay fixed",
+   "see": [
+    "in_scale",
+    "step_scale"
+   ]
+  },
+  "chord_tones": {
+   "about": "Returns the notes of a chord quality, in semitones from the root.",
+   "params": {
+    "quality": "(string) A quality, such as `\"MAJ\"`, `\"MIN\"` or `\"7\"`. Capital letters do not matter. `chord_qualities` lists them."
+   },
+   "returns": "a list that starts with 0. A ninth is 14, above the octave",
+   "errors": "`Choose a chord quality the machine knows, such as MAJ, MIN or 7. Check X` when the name is not a quality",
+   "example": "use \"theory\"\nsay chord_tones(\"MIN9\")\nsay chord_tones(\"sus4\")",
+   "see": [
+    "chord",
+    "theory-tables:chord_qualities"
+   ]
+  },
+  "chord_quality": {
+   "about": "Returns the quality that a chord symbol names after its root.",
+   "params": {
+    "symbol": "(string) The part of a chord symbol after the root, such as `\"m7\"`. Capital letters matter here."
+   },
+   "returns": "a string such as `\"M7\"`, or `none` when the symbol is not known. Empty text gives `\"MAJ\"`",
+   "notes": "The quality `M7` is the minor seventh chord, written `m7`. The major seventh chord is `MAJ7`, written `maj7`.",
+   "example": "use \"theory\"\nsay chord_quality(\"m7\")\nsay chord_quality(\"\")\nsay chord_quality(\"M7\")",
+   "see": [
+    "chord_symbol",
+    "theory-tables:chord_symbols"
+   ]
+  },
+  "chord": {
+   "about": "Returns the notes of a chord, from its root and its quality.",
+   "params": {
+    "root": "(number or string) The root, as a key number or a name such as `\"C4\"`. The name needs its octave.",
+    "quality": "(string) A quality, such as `\"MAJ7\"`. Capital letters do not matter."
+   },
+   "returns": "a list of keys, lowest first",
+   "errors": "`Choose a chord quality the machine knows, such as MAJ, MIN or 7. Check X` when the name is not a quality. It gives `Give the octave after the name, as in F#3 or Bb4. Check C` when the root has no octave",
+   "example": "use \"theory\"\nsay chord(\"C4\", \"MAJ7\")\nsay chord(57, \"min\")",
+   "see": [
+    "triad",
+    "chord_symbol",
+    "invert",
+    "chord_tones"
+   ]
+  },
+  "pitch_class": {
+   "about": "Returns the pitch class of the name of a note without an octave.",
+   "params": {
+    "name": "(string) A letter from A to G, then any number of `#` or `b`. Other characters after the letter are ignored, an octave included."
+   },
+   "returns": "a number from 0 to 11",
+   "errors": "`Start with A to G, as in C or F#. Check H` when the first letter is not a note",
+   "example": "use \"theory\"\nsay pitch_class(\"F#\")\nsay pitch_class(\"Bb\")\nsay pitch_class(\"Cb\")",
+   "see": [
+    "pc",
+    "chord_symbol",
+    "pitch:pitch"
+   ]
+  },
+  "chord_symbol": {
+   "about": "Returns the root and the quality of a written chord symbol.",
+   "params": {
+    "word": "(string) A chord symbol, such as `\"Am7\"` or `\"Ebmaj7\"`. The root can be a small letter."
+   },
+   "returns": "a map: `root` is a pitch class, `quality` is a quality or `none` when the symbol is not known, and `symbol` is the text after the root",
+   "errors": "`Start with A to G, as in C or F#. Check H` when the root is not a note",
+   "notes": "It does not read a slash bass such as `C/E`: the quality is then `none`.",
+   "example": "use \"theory\"\nlet c = chord_symbol(\"Am7\")\nsay c\nsay chord(48 + c.root, c.quality)\nsay chord_symbol(\"Cfoo\").quality",
+   "see": [
+    "chord",
+    "chord_quality"
+   ]
+  },
+  "triad": {
+   "about": "Returns the chord of three notes on a degree of a scale. It takes every second note of the scale.",
+   "params": {
+    "root": "(number or string) The root, as a key number or a name such as `\"C4\"`.",
+    "name": "(string or list) A scale, such as `\"MAJOR\"` or `\"dorian\"`. A list of semitones from the root works too.",
+    "d": "(number) The degree of the lowest note, counted from 0."
+   },
+   "returns": "a list of 3 keys",
+   "errors": "`Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check X` when the name is not a scale",
+   "example": "use \"theory\"\nfor d in [0, 5, 3, 4]\n  say triad(\"C4\", \"MAJOR\", d)\nend",
+   "see": [
+    "seventh",
+    "chord",
+    "numeral"
+   ]
+  },
+  "seventh": {
+   "about": "Returns the chord of four notes on a degree of a scale. It takes every second note of the scale.",
+   "params": {
+    "root": "(number or string) The root, as a key number or a name such as `\"C4\"`.",
+    "name": "(string or list) A scale, such as `\"MAJOR\"` or `\"dorian\"`. A list of semitones from the root works too.",
+    "d": "(number) The degree of the lowest note, counted from 0."
+   },
+   "returns": "a list of 4 keys",
+   "errors": "`Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check X` when the name is not a scale",
+   "example": "use \"theory\"\nsay seventh(\"C4\", \"MAJOR\", 1)\nsay seventh(\"C4\", \"MAJOR\", 4)",
+   "see": [
+    "triad",
+    "chord"
+   ]
+  },
+  "numeral": {
+   "about": "Returns the Roman numeral of a degree of a scale. Capital letters mean a major third, small letters a minor third, and `°` a diminished chord.",
+   "params": {
+    "name": "(string or list) A scale, such as `\"MAJOR\"` or `\"dorian\"`. A list of semitones from the root works too. It needs seven notes.",
+    "d": "(number) The degree, counted from 0. Below 0 and above 6 it goes round."
+   },
+   "returns": "a string, such as `\"V\"` or `\"vii°\"`. An augmented chord has no sign of its own",
+   "errors": "`Numerals need a scale of seven notes. Check BLUES` when the scale has another number of notes",
+   "example": "use \"theory\"\nfor d in range(7)\n  say numeral(\"MAJOR\", d)\nend",
+   "see": [
+    "numeral_root",
+    "triad"
+   ]
+  },
+  "numeral_root": {
+   "about": "Returns the root that a Roman numeral names in a key.",
+   "params": {
+    "text": "(string) A numeral from `I` to `VII`. `b` or `#` before it moves the root by a semitone. Capital or small letters make no difference, and text after the numeral is ignored.",
+    "root": "(number or string) The root, as a key number or a name such as `\"C4\"`. It is the first degree.",
+    "name": "(string or list) A scale, such as `\"MAJOR\"` or `\"dorian\"`. A list of semitones from the root works too. A scale that does not have seven notes counts as MAJOR."
+   },
+   "returns": "a key number",
+   "errors": "`Write a numeral from I to VII, as in V, ii or bVII. Check X` when the text is not a numeral",
+   "example": "use \"theory\"\nfor n in [\"I\", \"vi\", \"IV\", \"V\"]\n  say chord(numeral_root(n, \"C4\", \"MAJOR\"), n == \"vi\" ? \"MIN\" : \"MAJ\")\nend\nsay numeral_root(\"bVII\", \"C4\", \"MAJOR\")",
+   "see": [
+    "numeral",
+    "chord",
+    "degree"
+   ]
+  },
+  "transpose": {
+   "about": "Returns a note or a list of notes moved by semitones.",
+   "params": {
+    "x": "(number, string or list) A key number, the name of a note, or a list of them.",
+    "semis": "(number) How far up. Below 0 it moves down."
+   },
+   "returns": "a key number, or a list of them when `x` is a list",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "example": "use \"theory\"\nsay transpose([\"C4\", \"E4\", \"G4\"], 5)\nsay transpose(\"C4\", -12)\nsay transpose([], 5)",
+   "see": [
+    "step_scale",
+    "notes:transpose_notes"
+   ]
+  },
+  "next_semitone": {
+   "about": "Returns a note or a chord one semitone higher.",
+   "params": {
+    "x": "(number, string or list) A key number, the name of a note, or a list of them."
+   },
+   "returns": "a key number, or a list of them when `x` is a list",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "example": "use \"theory\"\nsay next_semitone(\"E4\")\nsay next_semitone([60, 64, 67])",
+   "see": [
+    "prev_semitone",
+    "transpose"
+   ]
+  },
+  "prev_semitone": {
+   "about": "Returns a note or a chord one semitone lower.",
+   "params": {
+    "x": "(number, string or list) A key number, the name of a note, or a list of them."
+   },
+   "returns": "a key number, or a list of them when `x` is a list",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "example": "use \"theory\"\nsay prev_semitone(\"F4\")\nsay prev_semitone([60, 64, 67])",
+   "see": [
+    "next_semitone",
+    "transpose"
+   ]
+  },
+  "next_fifth": {
+   "about": "Returns a note or a chord one step clockwise on the circle of fifths. The root stays between the same two Cs, so it goes up a fifth or down a fourth.",
+   "params": {
+    "x": "(number, string or list) A key number, the name of a note, or a list of them. A chord moves as a whole, by the step of its first note."
+   },
+   "returns": "a key number, or a list of them when `x` is a list",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "example": "use \"theory\"\nsay next_fifth(\"C4\")\nsay next_fifth(\"G4\")\nsay next_fifth([60, 64, 67])",
+   "see": [
+    "prev_fifth",
+    "fifths_walk",
+    "next_chord"
+   ]
+  },
+  "prev_fifth": {
+   "about": "Returns a note or a chord one step back on the circle of fifths. The root stays between the same two Cs, so it goes up a fourth or down a fifth.",
+   "params": {
+    "x": "(number, string or list) A key number, the name of a note, or a list of them. A chord moves as a whole, by the step of its first note."
+   },
+   "returns": "a key number, or a list of them when `x` is a list",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "example": "use \"theory\"\nsay prev_fifth(\"C4\")\nsay prev_fifth(\"G4\")\nsay prev_fifth([60, 64, 67])",
+   "see": [
+    "next_fifth",
+    "fifths_walk",
+    "next_chord"
+   ]
+  },
+  "fifths_walk": {
+   "about": "Returns notes that follow the circle of fifths, all in the octave of the first.",
+   "params": {
+    "root": "(number or string) The root, as a key number or a name such as `\"C4\"`. It is the first note of the result.",
+    "count": "(number) How many notes. Above 0 the walk goes clockwise, and below 0 the other way."
+   },
+   "returns": "a list of keys. With 0 it is empty",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "example": "use \"theory\"\nsay map(fifths_walk(\"C4\", 7), notename)\nsay map(fifths_walk(\"C4\", -4), notename)",
+   "see": [
+    "next_fifth",
+    "prev_fifth"
+   ]
+  },
+  "step_scale": {
+   "about": "Returns a note or a chord moved by steps of a scale. A key outside the scale goes to the nearest one in it first.",
+   "params": {
+    "x": "(number, string or list) A key number, the name of a note, or a list of them.",
+    "root": "(number or string) The root, as a key number or a name such as `\"C4\"`.",
+    "name": "(string or list) A scale, such as `\"MAJOR\"` or `\"dorian\"`. A list of semitones from the root works too.",
+    "steps": "(number) How many steps of the scale, a whole number. Below 0 it moves down."
+   },
+   "returns": "a key number, or a list of them when `x` is a list",
+   "errors": "`Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check X` when the name is not a scale",
+   "example": "use \"theory\"\nsay step_scale(\"E4\", \"C4\", \"MAJOR\", 2)\nsay step_scale([60, 64, 67], \"C4\", \"MAJOR\", 1)\nsay step_scale(\"C#4\", \"C4\", \"MAJOR\", 0)",
+   "see": [
+    "next_scale_step",
+    "degree",
+    "snap"
+   ]
+  },
+  "next_scale_step": {
+   "about": "Returns a note or a chord one step higher in a scale.",
+   "params": {
+    "x": "(number, string or list) A key number, the name of a note, or a list of them.",
+    "root": "(number or string) The root, as a key number or a name such as `\"C4\"`.",
+    "name": "(string or list) A scale, such as `\"MAJOR\"` or `\"dorian\"`. A list of semitones from the root works too."
+   },
+   "returns": "a key number, or a list of them when `x` is a list",
+   "errors": "`Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check X` when the name is not a scale",
+   "example": "use \"theory\"\nsay next_scale_step(\"E4\", \"C4\", \"MAJOR\")\nsay next_scale_step([60, 64, 67], \"C4\", \"MAJOR\")",
+   "see": [
+    "prev_scale_step",
+    "step_scale"
+   ]
+  },
+  "prev_scale_step": {
+   "about": "Returns a note or a chord one step lower in a scale.",
+   "params": {
+    "x": "(number, string or list) A key number, the name of a note, or a list of them.",
+    "root": "(number or string) The root, as a key number or a name such as `\"C4\"`.",
+    "name": "(string or list) A scale, such as `\"MAJOR\"` or `\"dorian\"`. A list of semitones from the root works too."
+   },
+   "returns": "a key number, or a list of them when `x` is a list",
+   "errors": "`Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check X` when the name is not a scale",
+   "example": "use \"theory\"\nsay prev_scale_step(\"C4\", \"C4\", \"MAJOR\")\nsay prev_scale_step([60, 64, 67], \"C4\", \"MAJOR\")",
+   "see": [
+    "next_scale_step",
+    "step_scale"
+   ]
+  },
+  "invert": {
+   "about": "Returns an inversion of a chord. It moves the lowest note up an octave, or the highest note down.",
+   "params": {
+    "notes": "(list) The keys of the chord. Names such as `\"C4\"` work too.",
+    "n": "(number) How many times, a whole number. Above 0 it moves the lowest note up, and below 0 the highest note down."
+   },
+   "returns": "a list of key numbers, lowest first. A value that is not a list gives an empty list",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "example": "use \"theory\"\nsay invert([60, 64, 67], 1)\nsay invert([60, 64, 67], -1)\nsay invert([60, 64, 67], 3)",
+   "see": [
+    "voice_lead",
+    "chord",
+    "next_chord"
+   ]
+  },
+  "voice_lead": {
+   "about": "Returns a chord in the position nearest to another chord, so that the voices move little. It puts each note in the octave closest to the mean of the first chord.",
+   "params": {
+    "from_notes": "(list) The chord to start from. When it is empty, the mean is 60.",
+    "to_notes": "(list) The chord to move to, in any octave."
+   },
+   "returns": "a list of key numbers, lowest first. An empty second chord gives an empty list",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "notes": "It does not compare every possible position, so another one can be closer still.",
+   "example": "use \"theory\"\nlet c = chord(\"C4\", \"MAJ\")\nsay voice_lead(c, chord(\"F4\", \"MAJ\"))\nsay voice_lead(c, chord(\"G5\", \"7\"))\nsay voice_lead(c, [])",
+   "see": [
+    "invert",
+    "next_chord"
+   ]
+  },
+  "_triad_info": {
+   "row": true,
+   "about": "Returns the root and the kind of a triad, for the functions on this page: a map with `root`, a pitch class, and `kind`, which is `\"MAJ\"`, `\"MIN\"` or `\"OTHER\"`"
+  },
+  "parallel": {
+   "about": "Returns the minor chord on the root of a major chord, or the major chord on the root of a minor chord. The third moves by one semitone.",
+   "params": {
+    "notes": "(list) The keys of the chord. Names such as `\"C4\"` work too."
+   },
+   "returns": "a list of 3 keys near the first chord. A chord that holds no major or minor triad is returned as it is",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "example": "use \"theory\"\nsay parallel([60, 64, 67])\nsay parallel([60, 63, 67])\nsay parallel([60, 63, 66])",
+   "see": [
+    "relative",
+    "leading_tone",
+    "next_chord"
+   ]
+  },
+  "relative": {
+   "about": "Returns the relative minor of a major chord, or the relative major of a minor chord. C major and A minor lead to each other.",
+   "params": {
+    "notes": "(list) The keys of the chord. Names such as `\"C4\"` work too."
+   },
+   "returns": "a list of 3 keys near the first chord. A chord that holds no major or minor triad is returned as it is",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "example": "use \"theory\"\nsay relative([60, 64, 67])\nsay chord_name(relative([60, 64, 67]))",
+   "see": [
+    "parallel",
+    "leading_tone",
+    "next_chord"
+   ]
+  },
+  "leading_tone": {
+   "about": "Returns the chord that shares two notes with a triad when the third note moves by a semitone. C major and E minor lead to each other, and so do A minor and F major.",
+   "params": {
+    "notes": "(list) The keys of the chord. Names such as `\"C4\"` work too."
+   },
+   "returns": "a list of 3 keys near the first chord. A chord that holds no major or minor triad is returned as it is",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "example": "use \"theory\"\nsay leading_tone([60, 64, 67])\nsay chord_name(leading_tone([57, 60, 64]))",
+   "see": [
+    "parallel",
+    "relative",
+    "next_chord"
+   ]
+  },
+  "tritone_sub": {
+   "about": "Returns the same kind of chord with its root a tritone away, which is 6 semitones. Jazz uses it in place of a dominant seventh chord.",
+   "params": {
+    "notes": "(list) The keys of the chord. Names such as `\"C4\"` work too. The first one is taken as the root."
+   },
+   "returns": "a list of key numbers near the first chord, lowest first. An empty list gives an empty list",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "example": "use \"theory\"\nsay tritone_sub(chord(\"G4\", \"7\"))\nsay tritone_sub([])",
+   "see": [
+    "next_chord",
+    "voice_lead"
+   ]
+  },
+  "chord_name": {
+   "about": "Returns a short name for a major or minor chord, in any inversion.",
+   "params": {
+    "notes": "(list) The keys of the chord. Names such as `\"C4\"` work too."
+   },
+   "returns": "a string, such as `\"C\"` or `\"Cm\"`",
+   "notes": "It finds only major and minor triads. For another chord it returns the name of the first note, and for an empty list `\"C\"`. A seventh is not shown.",
+   "example": "use \"theory\"\nsay chord_name([64, 67, 72])\nsay chord_name([\"A3\", \"C4\", \"E4\"])\nsay chord_name([60, 63, 66])",
+   "see": [
+    "chord_symbol",
+    "chord"
+   ]
+  },
+  "next_chord": {
+   "about": "Returns the chord that a named move leads to.",
+   "params": {
+    "notes": "(list) The keys of the chord. Names such as `\"C4\"` work too.",
+    "move": "(string) The move: `\"fifth\"`, `\"fourth\"`, `\"fifth_raw\"`, `\"fourth_raw\"`, `\"semitone_up\"`, `\"semitone_down\"`, `\"P\"` for parallel, `\"R\"` for relative, `\"L\"` for leading tone, `\"tritone\"`, `\"invert\"` or `\"inv_down\"`. Capital letters do not matter."
+   },
+   "returns": "a list of key numbers. A move that is not in the list returns the chord as it is, with no error",
+   "errors": "the errors of `pitch`, when a name is not a note",
+   "notes": "The moves `\"fifth\"` and `\"fourth\"` keep the voices near. The ones with `_raw` move the chord as a whole.",
+   "example": "use \"theory\"\nlet c = chord(\"C4\", \"MAJ\")\nfor move in [\"fifth\", \"fourth\", \"R\", \"invert\"]\n  say move + \" \" + str(next_chord(c, move))\nend",
+   "see": [
+    "voice_lead",
+    "parallel",
+    "relative",
+    "leading_tone"
+   ]
+  }
+ },
+ "tableTitle": "Inside the library",
+ "tableIntro": "This function serves the others. A script has no need to call it.",
+ "tableExample": "use \"theory\"\nsay _triad_info([64, 67, 72])"
+}

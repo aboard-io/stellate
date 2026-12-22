@@ -83,17 +83,17 @@ def render_raw_buses_row(song_d, st, ctx)
             ch: [p_el("span", ins_on ? "p-fx-led on" : "p-fx-led", [])]
           }
           let rem_btn = p_btn("close", "", false, "red", "Remove bus insert FX", {do: "sub_ins_remove", idx: gi, slot: si})
-          let bus_pick = p_menu("fx", ins_lbl, "sub_fx_pick", {idx: gi, slot: si}, false, "", "Change bus DSP-88 insert effect")
+          let bus_pick = p_menu("", ins_lbl, "sub_fx_pick", {idx: gi, slot: si}, false, "", "Change effect " + str(si + 1))
           let bus_deck = [p_slider("FX MIX", 0, 100, 1, imix, str(imix) + "%", {do: "sub_ins_mix", idx: gi, slot: si, quiet: true}, {col: bmeta.col, def: 100, mod: {track: -3, pad: 0, dst: "BUS " + str(gi + 1) + " FX" + str(si + 1) + " MIX"}})]
           if len(p_sliders) > 0
             push(bus_deck, p_grid("raw-fx-params", p_sliders, none))
           end
-          let bus_vis = p_fx_vis("bus:" + str(gi) + ":" + str(si), ins_lbl, bmeta.fam, bmeta.kind, ins_lbl)
-          push(fx_stack, p_fx_unit("bus", ins_lbl, "FX " + str(si + 1), ins_on, [bus_led], [rem_btn], bus_pick, bus_vis, bus_deck, ins_on ? "" : "BYPASSED"))
+          let bus_vis = p_fx_vis("bus:" + str(gi) + ":" + str(si), ins_lbl)
+          push(fx_stack, p_fx_unit("bus", ins_lbl, "Effect " + str(si + 1), ins_on, [bus_led], [rem_btn], bus_pick, bus_vis, bus_deck, ins_on ? "" : "Off", []))
         end
       end
       if active_count < 3
-        push(fx_stack, p_menu("plus", active_count == 0 ? "ADD BUS FX" : "+ FX", "sub_fx_add", {idx: gi}, false, "cyan", "Add DSP-88 insert effect to bus (up to 3)"))
+        push(fx_stack, p_menu("plus", "ADD EFFECT", "sub_fx_add", {idx: gi}, false, "", "Add an effect to this bus (up to 3)"))
       end
 
       let card_ch = [
@@ -151,11 +151,10 @@ def render_raw_sends_row(song_d, st, ctx)
     let ft = (f.type != none and f.type != "") ? str(f.type) : "OFF"
     let f_on = (ft != "OFF")
     let fmeta = p_fx_meta(ft)
-    let led_el = p_el("span", f_on ? "p-fx-led on" : "p-fx-led", [])
-    let hdr_r = f_on ? [p_btn("", f.sync == true ? "SYNC" : "FREE", f.sync == true, "amber", "Toggle BPM beat sync", {do: "mix_fx_toggle_sync", idx: fi})] : []
-    let pick_node = p_menu("fx", ft, "send_fx_pick", {idx: fi}, false, "", "Choose effect " + str(fi + 1))
-    let vis_node = f_on ? p_fx_vis("send:" + str(fi), ft, fmeta.fam, fmeta.kind, ft) : none
-    let deck_nodes = [
+    let tags = (f_on and has(fx_sync, ft) and fx_sync[ft] != none) ? [p_btn("", "SYNC", f.sync == true, "amber", f.sync == true ? "In time with the song: turn off" : "Keep in time with the song", {do: "mix_fx_toggle_sync", idx: fi})] : []
+    let pick_node = p_menu("", ft, "send_fx_pick", {idx: fi}, false, "", "Choose effect " + str(fi + 1))
+    let vis_node = f_on ? p_fx_vis("send:" + str(fi), ft) : none
+    let deck_nodes = not f_on ? [] : [
       p_el("div", "raw-pair", [
         p_slider("RET", 0, 100, 1, round(f.ret ?? 70), str(round(f.ret ?? 70)) + "%", {do: "mix_fx_field", idx: fi, field: "ret", quiet: true, unit: "%"}, {col: fmeta.col, def: 70, cls: "m-fx-" + str(fi) + "-ret", mod: {track: -1, pad: 0, dst: "FX " + str(fi + 1) + " RET"}}),
         p_slider("FEED", 0, 100, 1, round(f.feed ?? 0), str(round(f.feed ?? 0)) + "%", {do: "mix_fx_field", idx: fi, field: "feed", quiet: true, unit: "%"}, {col: "#E52521", def: 0, cls: "m-fx-" + str(fi) + "-feed", mod: {track: -1, pad: 0, dst: "FX " + str(fi + 1) + " FEED"}})
@@ -187,8 +186,7 @@ def render_raw_sends_row(song_d, st, ctx)
         push(deck_nodes, p_grid("raw-fx-params", p_sliders, none))
       end
     end
-    let foot_txt = f_on ? ("DRAG GRAPH · DBL-CLICK RESET") : "EMPTY SLOT"
-    push(cards, p_fx_unit("send", ft, "", f_on, [led_el], hdr_r, pick_node, vis_node, deck_nodes, foot_txt))
+    push(cards, p_fx_unit("send", ft, "Send effect " + str(fi + 1), f_on, [], [], pick_node, vis_node, deck_nodes, "", tags))
   end
   let fx_cls = (st.zoom_row == "fx") ? "lane-row raw-sys-row raw-fx-row is-zoomed" : "lane-row raw-sys-row raw-fx-row"
   return p_el("div", fx_cls, [
@@ -196,7 +194,6 @@ def render_raw_sends_row(song_d, st, ctx)
       p_el("div", "raw-sys-head-top", [
         p_el("span", "raw-sys-title-wrap", [p_icon("fx", 14), p_txt("span", "raw-sys-title", "FX")]),
         p_el("div", "raw-cluster", [
-          p_txt("span", "raw-grp-lbl", "DSP-88"),
           _raw_zoom_btn(st, "fx")
         ])
       ]),

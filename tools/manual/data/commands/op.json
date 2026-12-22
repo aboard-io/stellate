@@ -1,0 +1,622 @@
+{
+ "about": "A sound has four operators, A to D. Each one is a source: a wave, a recording, a voice, a modelled instrument, or a whole FM voice. These commands choose what an operator is and set its values.",
+ "intro": "The commands act on the selected sound: the sound of the selected track, or the selected pad when the track is in DRUMS. Use `track.select` first. The algorithm, which `sound.algo` sets, decides which operators are heard and which ones bend another.\n\nThe commands that start with `fm` work on an operator that holds a complete FM voice of six operators (`\"FM6\"`) or four (`\"FM4\"`). They also keep a bank of 32 voices beside the song. The commands that start with `cube` work on an operator that reads a cube of waves.",
+ "guide": [
+  "sound",
+  "cubes",
+  "models"
+ ],
+ "args": {
+  "k": "The operator: 0 for A, 1 for B, 2 for C, 3 for D.",
+  "i": "The slot of the bank, counted from 0. There are 32.",
+  "id": "The name of the cube's picture on the page, such as `\"tb.k.wire\"` for the one on TABLE."
+ },
+ "commands": {
+  "op.kind": {
+   "about": "Chooses what an operator is. [Operator kinds](ref-operators.md) lists them all.",
+   "args": {
+    "type": "The kind: `\"OFF\"`, `\"OSC\"`, `\"TABLE\"`, `\"FM\"`, `\"NOISE\"`, `\"PLUCK\"`, `\"SAMPLE\"`, `\"VOICE\"`, `\"DRUM\"`, `\"ADD\"`, `\"FM6\"`, `\"PIANO\"` and others."
+   },
+   "notes": "`\"OSC\"` gives a TABLE operator on the set BASICS, where the plain waves are. `\"NOISE\"` gives one on the set NOISE.",
+   "example": "track.select t=2\nop.kind k=1 type=\"PLUCK\"",
+   "see": [
+    "op.value",
+    "sound.algo",
+    "op.init",
+    "op.shape"
+   ]
+  },
+  "op.shape": {
+   "about": "Puts an operator on a wavetable set, and on one of the waves in it. An operator of another kind becomes a TABLE operator.",
+   "args": {
+    "table": "The name of the set, such as `\"BASICS\"`, or `\"CHIP RAM\"` for the waves drawn on the CHIP page.",
+    "x": "The wave in the set, counted from 0. In `\"BASICS\"`, 0 is the sine, and 2 is the saw. Without it, the place in the set stays."
+   },
+   "example": "track.select t=2\nop.shape k=0 table=\"BASICS\" x=3",
+   "see": [
+    "op.table",
+    "op.kind",
+    "table.use"
+   ]
+  },
+  "op.tab": {
+   "about": "Shows the sound of an operator on its card, or its own mangles.",
+   "args": {
+    "tab": "`\"SOUND\"` or `\"MANGLE\"`."
+   },
+   "needs": "for `\"MANGLE\"`, an operator that is not OFF, on a track that is not in DRUMS",
+   "example": "track.select t=2\nop.tab k=0 tab=\"MANGLE\"",
+   "see": [
+    "op.select",
+    "mangles"
+   ]
+  },
+  "op.select": {
+   "about": "Selects an operator. The commands for its wavetable path act on the selected one.",
+   "example": "track.select t=2\nop.select k=1",
+   "see": [
+    "op.kind",
+    "morph.on"
+   ]
+  },
+  "op.init": {
+   "about": "Resets every value of an operator. It keeps its kind and its mangles.",
+   "changes": "the values, the envelope and the wavetable path of the operator",
+   "example": "track.select t=2\nop.value k=0 key=\"unison\" value=4\nop.init k=0",
+   "see": [
+    "sound.init",
+    "op.kind"
+   ]
+  },
+  "op.keep": {
+   "about": "Saves an operator in the library as an operator sound of your own. The library lists it under USER.",
+   "args": {
+    "value": "The name, up to 14 characters. Without it, the page asks for a name."
+   },
+   "needs": "an operator of a modelled kind, such as PIANO, WIND, BRASS, GUITAR or STRUCK",
+   "example": "track.select t=2\nop.kind k=0 type=\"PIANO\"\nop.keep k=0 value=\"DARK PIANO\"",
+   "see": [
+    "sound.keep",
+    "preset.load",
+    "models"
+   ]
+  },
+  "op.copy": {
+   "about": "Copies an operator to the one after it: A to B, B to C, C to D and D to A. The copy replaces what was there.",
+   "example": "track.select t=2\nop.copy k=0",
+   "see": [
+    "op.init",
+    "op.kind"
+   ]
+  },
+  "op.chorus": {
+   "about": "Tunes the unison of an operator by a ratio in place of cents. An operator with one voice gets a second.",
+   "args": {
+    "value": "The ratio between the voices. 1.005 thickens the sound, and 2.01 rings like a bell. 0 turns it off, and the setting `detune` tunes the unison again."
+   },
+   "needs": "a kind of operator that has a unison",
+   "example": "track.select t=2\nop.chorus k=0 value=1.005",
+   "see": [
+    "op.value"
+   ]
+  },
+  "op.value": {
+   "about": "Sets one value of an operator.",
+   "args": {
+    "key": "The setting, such as `\"level\"`, `\"ratio\"`, `\"fine\"`, `\"fb\"`, `\"unison\"`, `\"detune\"`, `\"pan\"`, `\"vel\"`, `\"pos\"` or `\"start\"`.",
+    "value": "The new value, in the unit of the setting."
+   },
+   "notes": [
+    "Most settings go from 0 to 100: `level`, `fb`, `vel`, `damp`, `snap`, `breath`, `sub` and `dens`. `pan` and `bend` go from -100 to 100, and `pmod` from 0 to 200.",
+    "The pitch: `ratio` is a place in a list, and 3 is the note itself. The tuning: `fine` is -50 to 50 cents, `coarse` is -48 to 48 semitones, and `hz` is 10 to 8000.",
+    "`fixed` at 1 plays the pitch `hz` on every key. `keytrack` at 0 stops the pitch from following the keys.",
+    "The unison: `unison` is 1 to 8 voices, and `detune` is 0 to 100.",
+    "A wavetable: `pos`, `posY` and `posZ` are 0 to 127. `drive` is the path that moves the point, 1 to 4, or 0 for none.",
+    "A recording: `start` is 0 to 100 percent, `rev` at 1 plays it backward, and `root` is the key of its own pitch."
+   ],
+   "example": "track.select t=2\nop.value k=0 key=\"unison\" value=4",
+   "see": [
+    "op.kind",
+    "op.chorus",
+    "env.value"
+   ]
+  },
+  "op.morphMode": {
+   "about": "Chooses what moves a TABLE operator through its wavetable set.",
+   "args": {
+    "value": "0 is OFF, 1 is ENV, an envelope for each note, and 2 is AUTO, the path on the TABLE page."
+   },
+   "ranges": {
+    "value": "0 to 2"
+   },
+   "needs": "a TABLE operator",
+   "example": "track.select t=2\nop.morphMode k=0 value=1",
+   "see": [
+    "op.morphDepth",
+    "op.morphAxis",
+    "op.morph"
+   ]
+  },
+  "op.morphDepth": {
+   "about": "Sets how far the envelope moves the operator through its set.",
+   "args": {
+    "value": "The distance at the top of the envelope, in percent of the set. Less than 0 moves it back."
+   },
+   "units": {
+    "value": "%"
+   },
+   "needs": "a TABLE operator with `op.morphMode` at 1",
+   "example": "track.select t=2\nop.morphMode k=0 value=1\nop.morphDepth k=0 value=60",
+   "see": [
+    "op.morphMode",
+    "op.morphAxis"
+   ]
+  },
+  "op.morphAxis": {
+   "about": "Chooses the axis of the set along which the envelope moves the operator.",
+   "args": {
+    "value": "0 for X, 1 for Y, 2 for Z."
+   },
+   "ranges": {
+    "value": "0 to 2"
+   },
+   "needs": "a TABLE operator with `op.morphMode` at 1",
+   "example": "track.select t=2\nop.morphMode k=0 value=1\nop.morphAxis k=0 value=1",
+   "see": [
+    "op.morphDepth",
+    "op.morphMode"
+   ]
+  },
+  "op.face": {
+   "about": "Turns the card of a TABLE operator to its other side.",
+   "args": {
+    "v": "0 shows the pitch, the unison, the pan and the volume envelope. 1 shows the place in the set and what moves it."
+   },
+   "needs": "a TABLE operator",
+   "example": "track.select t=2\nop.face k=0 v=1",
+   "see": [
+    "op.tab",
+    "op.toTable"
+   ]
+  },
+  "op.morph": {
+   "about": "Turns the AUTOMORPH of a TABLE operator on or off. On, each note follows the path that the TABLE page shows.",
+   "needs": "a TABLE operator",
+   "example": "track.select t=2\nop.morph k=0",
+   "see": [
+    "morph.on",
+    "op.morphMode",
+    "morph.aimPoint"
+   ]
+  },
+  "op.toTable": {
+   "about": "Opens the wavetable set of an operator on the TABLE page, and selects the operator.",
+   "needs": "a TABLE operator",
+   "example": "track.select t=2\nop.toTable k=0",
+   "see": [
+    "op.table",
+    "table.set",
+    "table.view"
+   ]
+  },
+  "op.table": {
+   "about": "Chooses the wavetable set of an operator by its number. `op.shape` takes the name.",
+   "args": {
+    "value": "The place in the list of sets, counted from 0. [Wavetable sets](ref-wavetables.md) lists them, and the song's own sets come last."
+   },
+   "needs": "a TABLE or VECTOR operator",
+   "example": "track.select t=2\nop.table k=0 value=30",
+   "see": [
+    "op.shape",
+    "op.toTable",
+    "table.set"
+   ]
+  },
+  "op.modular": {
+   "about": "Turns an operator into a modular synth: it builds one of the ready racks, prints its waves and plays the rack itself on each note.",
+   "args": {
+    "name": "The name of the rack's file, such as `\"acid-box\"`, `\"dnb-rig\"`, `\"east\"` or `\"west\"`."
+   },
+   "changes": "the operator, its envelope, the song's wavetable sets and its voice designs",
+   "example": "track.select t=2\nop.modular k=0 name=\"acid-box\"",
+   "see": [
+    "op.rackKnob",
+    "op.rack",
+    "op.live"
+   ]
+  },
+  "op.rack": {
+   "about": "Opens the rack that an operator plays on the DESIGN page, with its modules, knobs and cables.",
+   "needs": "an operator that plays a voice design, which `op.modular` makes",
+   "example": "track.select t=2\nop.modular k=0 name=\"acid-box\"\nop.rack k=0",
+   "see": [
+    "op.modular",
+    "op.rackKnob"
+   ]
+  },
+  "op.rackKnob": {
+   "about": "Turns one of the knobs that a rack gives to its operator.",
+   "args": {
+    "n": "The knob: 1, 2 or 3 for the second, third and fourth knob of the rack. The first one is the pitch.",
+    "value": "The new place of the knob."
+   },
+   "ranges": {
+    "n": "1 to 3",
+    "value": "0 to 100"
+   },
+   "needs": "an operator that plays a voice design, which `op.modular` makes",
+   "example": "track.select t=2\nop.modular k=0 name=\"acid-box\"\nop.rackKnob k=0 n=1 value=80",
+   "see": [
+    "op.modular",
+    "op.rack"
+   ]
+  },
+  "op.live": {
+   "about": "Switches an operator between its voice design and the waves printed from it. Live, the design runs as the note sounds, and its knobs can move.",
+   "notes": "The printed waves cost the computer less.",
+   "needs": "a TABLE operator on a set that was printed from a voice design with no DELAY",
+   "example": "track.select t=2\nop.modular k=0 name=\"acid-box\"\nop.live k=0",
+   "see": [
+    "op.modular",
+    "op.rack"
+   ]
+  },
+  "op.partial": {
+   "about": "Sets how loud one partial of a drawn additive sound is.",
+   "args": {
+    "h": "The partial, counted from 0. 0 is the note itself, and 1 is an octave up.",
+    "value": "The level."
+   },
+   "ranges": {
+    "h": "0 to 15",
+    "value": "0 to 100"
+   },
+   "needs": "an ADD operator that plays drawn partials",
+   "example": "track.select t=2\nop.kind k=0 type=\"ADD\"\nop.partial k=0 h=2 value=70",
+   "see": [
+    "op.rsPartial",
+    "table.harmonics",
+    "sound#sixteen-sines"
+   ]
+  },
+  "op.slice": {
+   "about": "Chooses which slice of a chopped recording an operator plays.",
+   "args": {
+    "value": "0 plays all of the recording. 1 plays a slice for each key. 2 plays the first slice on every key, 3 the second, and so on."
+   },
+   "needs": "a SAMPLE operator with slices, which `sample.toKeys` makes",
+   "example": "track.select t=2\nsample.audition group=\"CELLO\"\nsample.chop how=\"8 PARTS\"\nsample.toKeys\nop.slice k=0 value=3",
+   "see": [
+    "sample.chop",
+    "sample.toKeys",
+    "samples#cut-it-up"
+   ]
+  },
+  "op.sample": {
+   "about": "Chooses the recorded instrument that an operator plays.",
+   "args": {
+    "group": "The name of the instrument, as the SAMPLE page lists it, such as `\"CELLO\"`."
+   },
+   "notes": "The kind of the operator does not change. Use `op.kind` with `\"SAMPLE\"` first.",
+   "example": "track.select t=2\nop.kind k=0 type=\"SAMPLE\"\nop.sample k=0 group=\"CELLO\"",
+   "see": [
+    "sample.use",
+    "op.kind",
+    "samples"
+   ]
+  },
+  "op.resynth": {
+   "about": "Analyses the recording of an ADD operator, and keeps its partials in the song so that you can change them. Used again, it goes back to the partials as found.",
+   "needs": "an ADD operator with `wave` at 1, which is RESYNTH, and a recording",
+   "example": "track.select t=2\nop.kind k=0 type=\"ADD\"\nop.value k=0 key=\"wave\" value=1\nop.sample k=0 group=\"CELLO\"\nop.resynth k=0",
+   "why": "The analysis needs the sound engine, which the machine that makes this page does not have.",
+   "see": [
+    "op.rsPartial",
+    "op.sample",
+    "op.partial"
+   ]
+  },
+  "op.rsPartial": {
+   "about": "Sets how loud one partial of an analysed recording is. The partial keeps its own rise and fall.",
+   "args": {
+    "h": "The partial, counted from 0, or 16 for the noise between the partials.",
+    "value": "The level at the loudest moment of the partial."
+   },
+   "ranges": {
+    "h": "0 to 16",
+    "value": "0 to 100"
+   },
+   "needs": "an ADD operator that `op.resynth` analysed",
+   "example": "track.select t=2\nop.kind k=0 type=\"ADD\"\nop.value k=0 key=\"wave\" value=1\nop.sample k=0 group=\"CELLO\"\nop.resynth k=0\nop.rsPartial k=0 h=1 value=40",
+   "why": "It needs the partials that the sound engine finds, and the machine that makes this page has no engine.",
+   "see": [
+    "op.resynth",
+    "op.partial"
+   ]
+  },
+  "op.trick": {
+   "about": "Ties the wave of an operator to another operator, as sound chips do.",
+   "args": {
+    "key": "`\"sync\"` starts the wave again each time the other operator completes a cycle. `\"ring\"` flips its sign with the other operator.",
+    "value": "The other operator: 1 for A to 4 for D. 0 turns the trick off."
+   },
+   "example": "track.select t=2\nop.kind k=1 type=\"OSC\"\nop.trick k=1 key=\"sync\" value=1",
+   "see": [
+    "drv.row.flag",
+    "sound.algo"
+   ]
+  },
+  "fm.value": {
+   "about": "Sets one number of an FM voice.",
+   "args": {
+    "i": "The place of the number in the voice, counted from 0, in the order of the voice's file. In FM6, 134 is the algorithm, 135 is the feedback, and 121 is the level of operator 1.",
+    "value": "The new value. Most numbers of FM6 go from 0 to 99, and an algorithm from 0 to 31."
+   },
+   "ranges": {
+    "i": "0 to 154 in FM6"
+   },
+   "needs": "an FM6 or FM4 operator",
+   "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.value k=0 i=134 value=4",
+   "see": [
+    "fm.op",
+    "fm.view",
+    "op.kind"
+   ]
+  },
+  "fm.wide": {
+   "about": "Opens an FM voice across the whole SOUND page, or puts the four cards back.",
+   "needs": "an FM6 or FM4 operator",
+   "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.wide k=0",
+   "see": [
+    "fm.op",
+    "fm.view"
+   ]
+  },
+  "fm.op": {
+   "about": "Shows one operator inside the FM voice on the page.",
+   "args": {
+    "op": "The operator of the FM voice, counted from 1: up to 6 in FM6 and up to 4 in FM4."
+   },
+   "needs": "an FM6 or FM4 operator",
+   "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.op k=0 op=2",
+   "see": [
+    "fm.value",
+    "fm.wide"
+   ]
+  },
+  "fm.view": {
+   "about": "Chooses what the FM page shows.",
+   "args": {
+    "v": "0 shows the envelopes, levels and pitches. 1 shows the scaling over the keyboard and the velocity. 2 shows the bank of 32 voices."
+   },
+   "ranges": {
+    "v": "0 to 2"
+   },
+   "example": "track.select t=2\nfm.view v=2",
+   "see": [
+    "fm.op",
+    "fm.slot"
+   ]
+  },
+  "fm.name": {
+   "about": "Names an FM voice. The name is a part of the voice and goes into its file.",
+   "args": {
+    "value": "The name, up to 10 characters."
+   },
+   "needs": "an FM6 or FM4 operator",
+   "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.name k=0 value=\"GLASS KEYS\"",
+   "see": [
+    "fm.slotName",
+    "fm.export"
+   ]
+  },
+  "fm.export": {
+   "about": "Saves an FM voice as a `.syx` file, which the hardware synths of its kind can read.",
+   "needs": "an FM6 or FM4 operator",
+   "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.export k=0",
+   "see": [
+    "fm.exportBank",
+    "fm.send",
+    "fm.import"
+   ]
+  },
+  "fm.exportBank": {
+   "about": "Saves a `.syx` file of 32 voices: your presets of this kind that are in the category of the sound. With no such presets, the voice of the operator is the first.",
+   "needs": "an FM6 or FM4 operator",
+   "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.exportBank k=0",
+   "see": [
+    "fm.export",
+    "fm.bankSave"
+   ]
+  },
+  "fm.import": {
+   "about": "Opens the computer's file window to choose a `.syx` file, and puts its voices in the library as presets of your own.",
+   "needs": "a person to choose the file. A script cannot name it",
+   "example": "fm.import",
+   "why": "It opens the computer's file window, and a script cannot choose the file.",
+   "see": [
+    "fm.export",
+    "fm.listen",
+    "files"
+   ]
+  },
+  "fm.send": {
+   "about": "Sends an FM voice over MIDI to every connected output.",
+   "needs": "an FM6 or FM4 operator, a MIDI output, and the browser's permission to use MIDI",
+   "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.send k=0",
+   "see": [
+    "fm.export",
+    "fm.listen"
+   ]
+  },
+  "fm.slot": {
+   "about": "Selects a slot of the bank of FM voices.",
+   "example": "track.select t=2\nfm.view v=2\nfm.slot i=4",
+   "see": [
+    "fm.slotHear",
+    "fm.slotStore",
+    "fm.view"
+   ]
+  },
+  "fm.slotHear": {
+   "about": "Puts the voice of a slot on the selected track and plays one note.",
+   "changes": "the FM operator of the sound. When there is none, operator A becomes one",
+   "needs": "a track that is not in DRUMS",
+   "example": "track.select t=2\nfm.slotHear i=3",
+   "see": [
+    "fm.slotSend",
+    "fm.slot"
+   ]
+  },
+  "fm.slotSend": {
+   "about": "Puts the voice of a slot on a track, without a note.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the selected track."
+   },
+   "needs": "a track that is not in DRUMS",
+   "example": "fm.slotSend i=0 t=2",
+   "see": [
+    "fm.slotHear",
+    "fm.slotStore"
+   ]
+  },
+  "fm.slotMove": {
+   "about": "Moves a voice one slot up or down the bank. It changes places with the voice that is there.",
+   "args": {
+    "d": "-1 for up, 1 for down."
+   },
+   "ranges": {
+    "d": "-1 or 1"
+   },
+   "example": "track.select t=2\nfm.slotMove i=0 d=1",
+   "see": [
+    "fm.slot",
+    "fm.slotName"
+   ]
+  },
+  "fm.slotName": {
+   "about": "Names the voice in a slot of the bank.",
+   "args": {
+    "value": "The name, up to 10 characters."
+   },
+   "notes": "The bank is not a part of the song. Save it with `fm.bankSave`.",
+   "example": "track.select t=2\nfm.slotName i=0 value=\"GLASS KEYS\"",
+   "see": [
+    "fm.name",
+    "fm.bankSave"
+   ]
+  },
+  "fm.slotStore": {
+   "about": "Stores the FM voice of the selected sound in a slot of the bank. It replaces the voice that was there.",
+   "needs": "an FM operator of the same kind as the bank, FM6 or FM4",
+   "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.slotStore i=0",
+   "see": [
+    "fm.slotHear",
+    "fm.slotName",
+    "fm.bankSave"
+   ]
+  },
+  "fm.bankSave": {
+   "about": "Saves the bank of 32 voices as a `.syx` file.",
+   "example": "track.select t=2\nfm.bankSave",
+   "see": [
+    "fm.exportBank",
+    "fm.slotStore"
+   ]
+  },
+  "fm.listen": {
+   "about": "Starts to wait for an FM voice or bank sent over MIDI, and reads it into the library. Used again, it stops.",
+   "needs": "a MIDI input, and the browser's permission to use MIDI",
+   "example": "fm.listen",
+   "see": [
+    "fm.send",
+    "fm.import"
+   ]
+  },
+  "cube.wander": {
+   "about": "Makes a path of eight places that wanders around the operator's point in the cube, and comes back to it in a loop. Each use with no seed gives another path.",
+   "args": {
+    "seed": "A number that chooses the path. The same number gives the same path. Without it, the time chooses."
+   },
+   "changes": "the song's library of paths, the paths of the sound, and `drive` of the operator",
+   "needs": "a TABLE operator, and fewer than 4 paths on the sound",
+   "example": "track.select t=2\nop.shape k=0 table=\"ANALOG CUBE\"\ncube.wander k=0 seed=7",
+   "see": [
+    "cube.path",
+    "paths.lay",
+    "cubes#a-walk-through-it"
+   ]
+  },
+  "cube.path": {
+   "about": "Starts a new path at the point where the operator stands in its cube. The path has one place, and `paths.addPlace` adds more.",
+   "changes": "the song's library of paths, the paths of the sound, and `drive` of the operator",
+   "needs": "a TABLE operator, and fewer than 4 paths on the sound",
+   "example": "track.select t=2\nop.shape k=0 table=\"ANALOG CUBE\"\ncube.path k=0",
+   "see": [
+    "cube.wander",
+    "paths.new",
+    "modulation#a-walk-through-places"
+   ]
+  },
+  "cube.try": {
+   "about": "Puts the selected operator on a cube, or on any wavetable set, and plays a note.",
+   "args": {
+    "name": "The name of the set. `\"HARMONY\"` opens the CHORDS page in place of a set.",
+    "lfo": "`true` gives the set to LFO 1 as its shape, in place of the operator."
+   },
+   "needs": "a track that is not in AUDIO",
+   "example": "track.select t=2\ncube.try name=\"HORN CUBE\"",
+   "see": [
+    "op.shape",
+    "cube.make",
+    "cubes"
+   ]
+  },
+  "cube.make": {
+   "about": "Runs one of the four example scripts that compute a cube, adds the cube to the song and plays it on the selected operator.",
+   "args": {
+    "script": "`\"examples/cube-glass\"`, `\"examples/cube-pipe\"`, `\"examples/cube-tide\"` or `\"examples/cube-gravel\"`."
+   },
+   "needs": "a track that is not in AUDIO",
+   "example": "track.select t=2\ncube.make script=\"examples/cube-glass\"",
+   "see": [
+    "cube.try",
+    "table.put",
+    "cubes#build-your-own"
+   ]
+  },
+  "cube.rec": {
+   "about": "Arms the recording of a cube's point, or disarms it. While it is armed, the next drag of the point becomes a path that loops.",
+   "example": "track.select t=2\ngo.table\ncube.rec id=\"tb.k.wire\"",
+   "see": [
+    "paths.record",
+    "cube.view"
+   ]
+  },
+  "cube.view": {
+   "about": "Changes how the picture of a cube looks, or turns it.",
+   "args": {
+    "v": "The picture: `\"wire\"`, `\"slices\"`, `\"frames\"`, `\"ribbon\"` or `\"torus\"`. Without it, the picture stays the same kind.",
+    "yaw": "The turn around the upright axis.",
+    "pitch": "The tilt."
+   },
+   "units": {
+    "yaw": "radians",
+    "pitch": "radians"
+   },
+   "example": "go.table\ncube.view id=\"tb.k.wire\" v=\"slices\"",
+   "see": [
+    "cube.focus",
+    "table.view"
+   ]
+  },
+  "cube.focus": {
+   "about": "Shows the picture of a cube large over the page. Used again, it puts the page back.",
+   "example": "go.table\ncube.focus id=\"tb.k.wire\"",
+   "see": [
+    "cube.view",
+    "table.view"
+   ]
+  }
+ }
+}

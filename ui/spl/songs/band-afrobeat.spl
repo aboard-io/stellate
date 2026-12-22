@@ -559,7 +559,7 @@ let finger_bass = {
     {type: "COMPRESSOR", p: [55, 46, 45, 45], steps: 65535, mix: 100, on: 1},
     {type: "FILTER", p: [0, 10, 0, 2], steps: 65535, mix: 0, on: 1, mode: 2, band: "hp"},
   ],
-  role: "BASS", sound: "FINGER BASS",
+  role: "BASS", sound: "Finger bass, sampled",
   eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 finger_bass.patterns = [
@@ -898,7 +898,7 @@ let guitar = {
     {type: "WAH", p: [1, 10, 85, 75], steps: 65535, mix: 100, on: 1},
     {type: "FILTER", p: [0, 10, 0, 2], steps: 65535, mix: 0, on: 1, mode: 2, band: "hp"},
   ],
-  role: "KEYS", sound: "CLEAN GUITAR",
+  role: "KEYS", sound: "Clean guitar, sampled",
   eq: {on: 1, low: 51.2, lowF: 79.9, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 guitar.patterns = [
@@ -1207,7 +1207,7 @@ let horns = {
     {type: "DRIVE", p: [20, 55, 40, 70], steps: 65535, mix: 60, on: 1},
     {type: "HALL 16", p: [70, 50, 45, 55], steps: 65535, mix: 5, on: 1, band: "motion"},
   ],
-  role: "LEAD", sound: "BRASS SECTION",
+  role: "LEAD", sound: "Brass section, sampled",
   eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 horns.patterns = [
@@ -1534,7 +1534,7 @@ drums.kit = [
 
 # FINGER BASS
 finger_bass.patch = {
-  name: "FINGER BASS", cut: 82, fenv: 14, menv: {a: 0, d: 500, r: 200}, accent: 55, gain: 0.4,
+  name: "Finger bass, sampled", cut: 82, fenv: 14, menv: {a: 0, d: 500, r: 200}, accent: 55, gain: 0.4,
   ops: [
     {
       type: "SAMPLE", sample: "FINGER BASS", vel: 55, env: {a: 0, d: 2600, s: 30, r: 160}, table: "",
@@ -1548,7 +1548,7 @@ finger_bass.patch = {
 
 # GUITAR
 guitar.patch = {
-  name: "CLEAN GUITAR", cut: 89, keytrack: 35, fenv: 14, menv: {a: 0, d: 800, s: 10}, gain: -1.95,
+  name: "Clean guitar, sampled", cut: 89, keytrack: 35, fenv: 14, menv: {a: 0, d: 800, s: 10}, gain: -1.95,
   ops: [
     {
       type: "SAMPLE", sample: "CLEAN GUITAR", vel: 60, env: {a: 0, d: 4000, s: 10}, table: "",
@@ -1566,7 +1566,7 @@ guitar.patch = {
 
 # HORNS
 horns.patch = {
-  name: "BRASS SECTION", cut: 80, keytrack: 40, fenv: 18, menv: {a: 30, d: 500, s: 50, r: 250}, width: 60,
+  name: "Brass section, sampled", cut: 80, keytrack: 40, fenv: 18, menv: {a: 30, d: 500, s: 50, r: 250}, width: 60,
   gain: 0.41,
   ops: [
     {

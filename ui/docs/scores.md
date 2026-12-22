@@ -1,14 +1,42 @@
 # Taking scores apart
 
-<!-- Writing 9 -->
+<!-- guide -->
 
-The Studio comes with more than a hundred pieces that belong to everybody, from Renaissance dances to the 1920s, each written as a script. This page takes a few of them to pieces by code: it chases a tune with itself, turns it over, gives it to other instruments, and slows down the harmony.
+A score in the Library is a piece of music written as a script. A script can also read its notes, change them and play the result. This page takes tunes by Bach, Chopin and Grieg and shows what holds them together.
 
-Each heading links to the whole score. All of them are in the [Library](#/modules/songs).
+## Purpose
 
-## A subject
+Use these methods to study a piece, or to make new music from an old one. The pieces in the Library are in the public domain, so you can change them and publish the result.
 
-This is how Bach begins his [eighth Invention](#/source/repertoire/bach-invention-8). A bar is three beats, so 12 steps.
+To read a piece on staves, use [the score window](score.md). For the rules of writing a second voice, use [Counterpoint](counterpoint.md).
+
+Table: The methods on this page
+
+| Method | What changes | What stays |
+| --- | --- | --- |
+| Canon | When the second voice starts, and its pitch | The tune |
+| Inversion | The direction of each step | The rhythm |
+| New instruments | The sound | Every note |
+| Slower harmony | The time that each chord lasts | The order of the chords |
+| Growth | Speed, pitch, loudness and number of voices | The phrase |
+
+## Opening a score
+
+To open a score from the Library:
+
+1. Click **LIBRARY** in the top bar.
+2. Click **SONGS & PIECES** in the list of categories.
+3. Type a word, such as `invention`, in the filter field.
+   The list shows the pieces with that word in the name.
+4. Click a piece.
+   The right side shows its name, and the first lines of its script.
+5. Click **EDIT SPL** to read the whole script.
+
+**RUN AS MUSIC** loads the piece in place of the open song.
+
+## In SPL
+
+The page starts with the subject of Bach's [Invention 8](#/source/repertoire/bach-invention-8). The first cell also defines `read`, which turns words into notes. In `c4@2`, the pitch is C4 and the length is 2 steps. The meter is 3/4, so a bar has 12 steps.
 
 ```spl staff
 use "songs"
@@ -32,18 +60,18 @@ let subject = read("f4@2 a4@2 f4@2 c5@2 f4@2 f5@2 e5 d5 c5 d5 c5 a#4 a4 a#4 a4 g
 subject
 ```
 
-It climbs the chord in leaps and comes down the scale in small steps. That difference is what makes it easy to follow when there are two of it.
+The tune leaps up the chord and comes down the scale in small steps. The two halves differ clearly, so the ear can follow two copies of the tune at once.
 
-## Chase it
+### Making a canon
 
-In a canon the second voice plays what the first has played, a little later. Bach has the left hand follow one bar behind, an octave lower. Try other distances.
+In a canon, the second voice plays the tune of the first a little later. Bach starts the left hand one bar behind, an octave lower. Set the distance here.
 
 ```spl
 let behind = slider("behind", "Beats behind", 1, 6, 3)
 let below = choice("below", "How far below", ["The same notes", "A fifth", "An octave", "Two octaves"], 2)
 ```
 
-```spl
+```spl staff
 song.init
 song.name value="CHASE"
 song.bpm value=104
@@ -57,7 +85,6 @@ def fits(x)
 end
 for part_ in [subject, answer] as i
   setup(2 + i, 0, ["RIGHT HAND", "LEFT HAND"][i], 78, [0, 0, 18])
-  preset.load for="patch" name="HARPSICHORD" t=2 + i
   track.pan t=2 + i value=i == 0 ? 14 : -14
   track.select t=2 + i
   pattern.len value=72
@@ -66,9 +93,11 @@ end
 section.bars k=0 bars=5
 ```
 
-## Which distances work?
+Listen on the beats where both voices play. At 3 beats behind, they agree. At 1 or 5, some of the beats clash.
 
-You can hear that some are smoother than others. Count why. On every beat where both voices sound, take the distance between them. Seconds, fourths and sevenths rub, so they get an x. An octave or the same note is empty, so it gets an o. Thirds, fifths and sixths are what you want, and get a line.
+### Measuring which distances fit
+
+This cell looks at each beat where both voices sound. It writes a line for a third, a fifth or a sixth. An o is a unison or an octave, which is empty. An x is a second, a fourth or a seventh, which clashes.
 
 ```spl
 def sounding(notes, s)
@@ -97,18 +126,18 @@ for beats in range(1, 7)
 end
 ```
 
-Only 3 beats has no x at all, and almost no empty places. It is also the length of a bar, so the second voice begins where the first did. That is the one Bach chose.
+Only 3 beats has no x at all. It is the length of a bar, and it is the distance that Bach chose.
 
-## Turn it over
+### Turning a tune upside down
 
-Upside down, every step up is a step down. If you count in steps of the scale and not in semitones, the tune stays in its key.
+In an inversion, a step up becomes a step down. This cell counts in steps of the scale and not in semitones, so the tune stays in its key. The choice sets the note that the tune turns around.
 
 ```spl
 let mirror = choice("mirror", "Turn it round", ["F", "A", "C"], 1)
 let dark = toggle("dark", "In the minor", false)
 ```
 
-```spl
+```spl staff
 # where PITCH stands in the scale, counted from C0
 def stand(pitch, root, name)
   let tones = scale(name)
@@ -140,26 +169,24 @@ let three = copy(song)
 three.meter = {num: 3, den: 4}
 song.put value=three
 setup(2, 0, "UPRIGHT", 70, [0, 0, 20])
-preset.load for="patch" name="HARPSICHORD" t=2
 track.select t=2
 pattern.len value=108
 note.add notes=subject
 setup(3, 0, "TURNED OVER", 78, [0, 0, 20])
-preset.load for="patch" name="HARPSICHORD" t=3
 track.select t=3
 pattern.len value=108
 note.add notes=shift_notes(turned, 51)
 section.bars k=0 bars=7
 ```
 
-First you hear it upright, then turned over.
+The tune plays upright first. In the fifth bar, it starts upside down on the other track.
 
-## Other players
+### Giving the parts to other instruments
 
-[Old Hundredth](#/source/repertoire/old-hundredth) is a psalm tune from 1551 in four parts. This is its first line. The parts are written once, and only the instruments change.
+[Old Hundredth](#/source/repertoire/old-hundredth) is a psalm tune from 1551. Here is its first line in four parts, with plain chords in the three lower ones. Only the instruments change.
 
 ```spl
-let who = choice("who", "Played by", ["Organ", "Strings", "Bells and bass", "A choir", "Four square waves"], 1)
+let who = choice("who", "Played by", ["Organ", "Strings", "Bells and bass", "Square waves"], 1)
 let four_ = [
   "b4@8 b4@4 a4@4 g4@4 f#4@4 g4@4 a4@4 b4@12 ~@4",
   "d4@8 d4@4 d4@4 e4@4 d4@4 d4@4 f#4@4 g4@12 ~@4",
@@ -168,16 +195,15 @@ let four_ = [
 ]
 ```
 
-```spl
+```spl staff
 song.init
 song.name value="OLD HUNDREDTH"
 song.bpm value=84
 song.key value=7
 let sounds = [
-  ["ADDITIVE ORGAN", "ADDITIVE ORGAN", "ADDITIVE ORGAN", "ADDITIVE ORGAN"],
-  ["STRING SECTION", "STRING SECTION", "CELLO", "CELLO"],
-  ["TUBULAR BELLS", "GLASS PAD", "GLASS PAD", "SUB BASS"],
-  ["SPREAD CHOIR", "SPREAD CHOIR", "SPREAD CHOIR", "SPREAD CHOIR"],
+  ["Drawbar and pipe organ", "Drawbar and pipe organ", "Drawbar and pipe organ", "Drawbar and pipe organ"],
+  ["String section, sampled", "String section, sampled", "Cello, sampled", "Cello, sampled"],
+  ["Tubular bells, sampled", "GLASS PAD", "GLASS PAD", "SUB BASS"],
   ["SQUARE LEAD", "SQUARE LEAD", "SQUARE LEAD", "SQUARE BASS"]
 ][who.value]
 for words in four_ as i
@@ -192,11 +218,11 @@ end
 section.bars k=0 bars=4
 ```
 
-I have set the three lower parts plainly, a chord to each note of the tune. The score in the Library has the parts as they were published.
+Listen to the inner parts. A sound that fades, such as a bell, leaves them empty, and a sound that holds brings them forward.
 
-## Slow the harmony
+### Slowing the harmony
 
-The [Prelude in C](#/source/repertoire/bach-prelude-c) is one figure from start to end. Only the chord under it changes. So it can be written as a list of chords and a rule: five tones, low to high, played 1 2 3 4 5 3 4 5, twice.
+The [Prelude in C](#/source/repertoire/bach-prelude-c) by Bach repeats one figure, and only the chord changes. It is a list of chords and one rule. Each chord has five notes, numbered from the lowest, and the figure plays them in the order 1 2 3 4 5 3 4 5.
 
 ```spl
 let chords_ = ["c4,e4,g4,c5,e5", "c4,d4,a4,d5,f5", "b3,d4,g4,d5,f5", "c4,e4,g4,c5,e5", "c4,e4,a4,e5,a5", "c4,d4,f#4,a4,d5", "b3,d4,g4,d5,g5", "b3,c4,e4,g4,c5"]
@@ -238,14 +264,12 @@ end
 let total = steps_ * len(chords_)
 if feel.value == 0 or feel.value == 3
   setup(2, 0, "FIGURE", 78, [0, 0, 24])
-  preset.load for="patch" name="FELT PIANO" t=2
   track.select t=2
   pattern.len value=min(256, total)
   note.add notes=filter(run_, early)
 end
 if feel.value > 0
   setup(3, 0, "CHORDS", 58, [0, 20, 40])
-  preset.load for="patch" name="WARM PAD" t=3
   track.select t=3
   pattern.len value=min(256, total)
   note.add notes=filter(held, early)
@@ -253,11 +277,11 @@ end
 section.bars k=0 bars=min(16, total / 16)
 ```
 
-At four bars to a chord with held chords, it is no longer a prelude. The same eight chords would do for the end of a film.
+Set 4 bars to a chord with held chords. The figure is gone, and the movement of the harmony is easier to hear.
 
-## See what moves
+### Finding what moves
 
-Under the tune of the [Prelude in E minor](#/source/repertoire/chopin-prelude-4), Chopin's left hand sinks. This finds which finger moves at each change.
+In the [Prelude in E minor](#/source/repertoire/chopin-prelude-4) by Chopin, the left hand sinks slowly under the tune. This cell finds which note of the chord moves at each change.
 
 ```spl
 let hand = ["g3,b3,e4", "f#3,a3,e4", "f#3,a3,d#4", "f3,a3,d#4", "f3,a3,d4", "f3,g#3,d4", "e3,g#3,d4", "e3,g3,d4", "e3,g3,c#4", "e3,g3,c4", "e3,f#3,c4"]
@@ -275,20 +299,19 @@ for words in hand as i
 end
 ```
 
-After the first change, one finger moves at a time, by one or two semitones. The chords it passes through have no simple names, and it does not matter. Here is the same slide at a speed you choose, with the tune left out.
+Almost every change moves one note, by one or two semitones. The next cells play the chords without the tune, at the speed that you set.
 
 ```spl
 let each_ = slider("each_", "Steps to a chord", 4, 16, 8)
 ```
 
-```spl
+```spl staff
 song.init
 song.name value="SINKING"
 song.bpm value=80
 song.key value=4
 song.scale value="MINOR"
 setup(3, 0, "HAND", 72, [0, 18, 34])
-preset.load for="patch" name="POLY SYNTH" t=3
 track.select t=3
 let out = []
 for words in hand as i
@@ -299,14 +322,14 @@ end
 let bars_ = ceil(len(hand) * each_.value / 16)
 pattern.len value=bars_ * 16
 note.add notes=out
-drums(0, "KIT", "BRUSH", 58, [0, 0, 16])
+drums(0, "KIT", "Brush kit, sampled", 58, [0, 0, 16])
 beat("SLOW", {K: "x.........x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 90, 56, 100, 0)
 section.bars k=0 bars=bars_
 ```
 
-## Faster, higher, more of them
+### Repeating a phrase with growth
 
-Grieg's [Mountain King](#/source/repertoire/grieg-mountain-king) is one phrase that comes back again and again. Nothing in it develops. It gets higher, louder and faster, and more people join in.
+[In the Hall of the Mountain King](#/source/repertoire/grieg-mountain-king) by Grieg has one phrase that returns many times. Each time it is faster and louder, and more instruments play. This cell does the same with four tracks.
 
 ```spl
 let times = slider("times", "Times through", 2, 8, 6)
@@ -315,7 +338,7 @@ let rush = slider("rush", "Faster each time, percent", 0, 20, 9)
 
 ```spl
 song.init
-song.name value="MORE OF THEM"
+song.name value="FASTER AND HIGHER"
 song.bpm value=138
 song.key value=11
 song.scale value="MINOR"
@@ -323,7 +346,7 @@ let theme = read("b1 ~ c#2 ~ d2 ~ e2 ~ f#2 ~ d2 ~ f#2@2 ~@2 f2 ~ c#2 ~ f2@2 ~@2 
 def scaled(x, by)
   return round(x / by)
 end
-let parts_ = [[1, "PIZZ", "FAT BASS", 12], [2, "REEDS", "REED PIPE", 24], [3, "STRINGS", "STRING SECTION", 36], [4, "HIGH", "SQUARE LEAD", 48]]
+let parts_ = [[1, "FIRST", 12], [2, "SECOND", 24], [3, "THIRD", 36], [4, "FOURTH", 48]]
 let at = 0
 let all_ = [[], [], [], []]
 let beats_ = []
@@ -332,7 +355,7 @@ for k in range(times.value)
   for p in parts_ as i
     if k >= i
       for x in theme
-        push(all_[i], {s: round(at + x.s / quick), n: x.n + p[3] - 12 * (k % 2 == 0 ? 1 : 0) + 7 * (k % 4 == 2 or k % 4 == 3 ? 1 : 0), l: max(1, round(x.l / quick)), v: min(120, x.v + k * 8)})
+        push(all_[i], {s: round(at + x.s / quick), n: x.n + p[2] - 12 * (k % 2 == 0 ? 1 : 0) + 7 * (k % 4 == 2 or k % 4 == 3 ? 1 : 0), l: max(1, round(x.l / quick)), v: min(120, x.v + k * 8)})
       end
     end
   end
@@ -344,7 +367,6 @@ def inside(x)
 end
 for p in parts_ as i
   setup(p[0], 0, p[1], [82, 62, 60, 46][i], [0, 0, 26])
-  preset.load for="patch" name=p[2] t=p[0]
   track.select t=p[0]
   pattern.len value=bars_ * 16
   if len(all_[i]) > 0
@@ -354,12 +376,17 @@ end
 section.bars k=0 bars=bars_
 ```
 
-Notes can only begin on a sixteenth here, so when the phrase is squeezed some of it stumbles. Set the rush to 0 and to 20 to hear what the acceleration was doing.
+A note starts on a step, so a phrase that is made faster loses some of its rhythm to rounding. Compare 0 percent with 20.
 
-## Try this
+## Notes
 
-Open any score in the Library and look for its first `patterns`. Copy a line of notes, change it to words for `read`, and put it in [Chase it](#chase-it). Most tunes make bad canons. The ones that work are often built on a chord, as this one is.
+- `shift_notes` and `transpose_notes` are in [the notes library](ref/lib-notes.md). They take a list of notes and give a new one.
+- Most tunes do not fit with themselves. Those that do often outline one chord, as this subject by Bach does.
+- A script can read the open song as `song.tracks[0].patterns[0].notes`, so these methods work on your own parts too.
 
-- [Two tunes at once](counterpoint.md) has the rules for a second voice.
-- [Mangles](mangles.md) can do a canon while the pattern plays.
-- [Notes and the note editor](notes.md) for changing notes by hand.
+## Related topics
+
+- [Counterpoint](counterpoint.md): the rules for two voices.
+- [The score](score.md): the staff and ABC notation.
+- [The notes library](ref/lib-notes.md): functions that change lists of notes.
+- [Notes and the note editor](notes.md): how to change a part by hand.

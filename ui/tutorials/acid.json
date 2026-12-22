@@ -26,10 +26,10 @@
     },
     {
       "watch": "preset.load",
-      "say": "On SOUND, open KITS at the top of the page and pick CLUB.",
+      "say": "On SOUND, open KITS at the top of the page and pick Club kit.",
       "page": "sound",
-      "args": {"for": "kit", "name": "CLUB"},
-      "miss": "Choose CLUB."
+      "args": {"for": "kit", "name": "Club kit"},
+      "miss": "Choose Club kit."
     },
     {
       "watch": "drum.hit",
@@ -77,10 +77,10 @@
     },
     {
       "watch": "preset.load",
-      "say": "Open PRESET at the top of SOUND and pick ACID BOX, under BASS.",
+      "say": "Open PRESET at the top of SOUND and pick Acid bass, under Bass.",
       "page": "sound",
-      "args": {"for": "patch", "name": "ACID BOX"},
-      "miss": "Choose ACID BOX."
+      "args": {"for": "patch", "name": "Acid bass"},
+      "miss": "Choose Acid bass."
     },
     {
       "watch": "notes.view",

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "STELLATE 88",
   "short_name": "STELLATE 88",
-  "description": "STELLATE 88, a 1988 groovebox: eight tracks, the ISD-88 sound chip, the DSP-88 effects, a sequencer and a mixer.",
+  "description": "STELLATE 88: write, play, mix and film a song in the browser. Tracks, instruments, effects, a sequencer and a mixer.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

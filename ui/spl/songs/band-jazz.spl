@@ -573,7 +573,7 @@ drums.patterns = [
 let upright = {
   name: "UPRIGHT", mode: "MONO", level: 48.5, sends: [0, 0, 8], human: 18,
   inserts: [{type: "DRIVE", p: [12, 55, 40, 70], steps: 65535, mix: 50, on: 1}], follow: "OFF", role: "BASS",
-  sound: "UPRIGHT BASS", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
+  sound: "Upright bass, sampled", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 upright.patterns = [
   {name: "INTRO", len: 16,
@@ -824,7 +824,7 @@ upright.patterns = [
 # ---- 3 CONCERT GRAN
 let concert_gran = {
   name: "CONCERT GRAN", mode: "POLY", level: 74, pan: -45, sends: [0, 0, 44], human: 18, follow: "OFF",
-  role: "KEYS", sound: "CONCERT GRAND",
+  role: "KEYS", sound: "Layered grand, sampled",
   eq: {on: 1, low: 57.6, lowF: 79.9, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 concert_gran.patterns = [
@@ -1280,7 +1280,7 @@ concert_gran.patterns = [
 let tenor_sax = {
   name: "TENOR SAX", mode: "MONO", level: 77.6, pan: 31, sends: [15, 0, 44], human: 18,
   inserts: [{type: "HALL 16", p: [70, 50, 45, 55], steps: 65535, mix: 4, on: 1, band: "motion"}], role: "LEAD",
-  sound: "TENOR SAX PLAYED", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 66.1, highF: 90},
+  sound: "Scooped tenor, sampled", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 66.1, highF: 90},
 }
 tenor_sax.patterns = [
   {name: "HEAD 1", len: 64, notes: [
@@ -1517,7 +1517,7 @@ drums.kit = [
 
 # UPRIGHT
 upright.patch = {
-  name: "UPRIGHT BASS", cut: 74, keytrack: 35, fenv: 16, menv: {a: 0, d: 400, r: 200}, accent: 55, gain: 1.52,
+  name: "Upright bass, sampled", cut: 74, keytrack: 35, fenv: 16, menv: {a: 0, d: 400, r: 200}, accent: 55, gain: 1.52,
   ops: [
     {
       type: "SAMPLE", sample: "UPRIGHT BASS", vel: 60, env: {a: 0, d: 2200, s: 0, r: 200}, table: "",
@@ -1531,7 +1531,7 @@ upright.patch = {
 
 # CONCERT GRAN
 concert_gran.patch = {
-  name: "CONCERT GRAND", cut: 64, res: 3, keytrack: 60, fenv: 12, menv: {a: 0, d: 950}, panMode: 3, width: 45,
+  name: "Layered grand, sampled", cut: 64, res: 3, keytrack: 60, fenv: 12, menv: {a: 0, d: 950}, panMode: 3, width: 45,
   gain: -4.28, slop: 0, board: 32, sympathy: 38, hammerNoise: 56,
   ops: [
     {
@@ -1559,7 +1559,7 @@ concert_gran.patch = {
 
 # TENOR SAX
 tenor_sax.patch = {
-  name: "TENOR SAX PLAYED", cut: 70, res: 8, drive: 5, keytrack: 40, fenv: 10,
+  name: "Scooped tenor, sampled", cut: 70, res: 8, drive: 5, keytrack: 40, fenv: 10,
   menv: {a: 90, d: 10, s: 100, r: 260}, gain: -2.56, slop: 10,
   ops: [
     {

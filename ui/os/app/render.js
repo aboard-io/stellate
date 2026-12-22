@@ -80,8 +80,8 @@ R.start = async () => {
     if (job.stop) return refuse('stopped');
     if (s !== M.song) return refuse('the song changed while loading the audio');
     if (media.length !== window.S88L.mediaOf(song).length) return refuse('missing audio for the film');
-    for (const {id,pcm,...meta} of media) {
-      if (eng.call('audioPut',id,meta,pcm)!==id) return refuse('could not load '+meta.name);
+    for (const m of media) for (const [meta,pcm] of M.mediaPuts(m)) {
+      if (eng.call('audioPut',m.id,meta,pcm)!==m.id) return refuse('could not load '+m.name);
     }
     if (eng.call('setSong', JSON.stringify(song)) !== true) return refuse('the engine would not take the song');
     // (a second of silence first, thrown away: an engine new to a song glides to its tempo, and the first bar of a

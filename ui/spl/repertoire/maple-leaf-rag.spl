@@ -4,7 +4,7 @@ let study = {
   name: "MAPLE LEAF RAG", family: "RAGTIME", title: "Maple Leaf Rag", author: "Scott Joplin",
   edition: "John Stark & Son, Sedalia, 1899",
   url: "https://blogs.loc.gov/loc/2024/11/scott-joplin-the-magical-maple-leaf-rag/",
-  year: 1899, place: "Sedalia", key: 8, mode: "ION", meter: "24", bpm: 102, instrument: "UPRIGHT PIANO",
+  year: 1899, place: "Sedalia", key: 8, mode: "ION", meter: "24", bpm: 102, instrument: "Upright piano, sampled",
   pickup: 2, accents: [5, 2], room: 11, related: "RAGTIME",
   listen: "Tap along with the left hand. Hear the right hand enter between taps and hold across the next beat.",
   cue: 81, returnCue: "The first strain comes back once after B. Then the trio moves to D flat major, one flat further around the circle.",

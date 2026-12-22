@@ -1,0 +1,8 @@
+{
+  "pictures-effect": {
+    "address": "#mix", "machine": true,
+    "do": ["wait:2500", "eval:S88C.exec('go.mix',{})", "wait:1200"],
+    "part": [40, 180, 890, 570], "pad": 0,
+    "marks": [[72, 238], [48, 622], [170, 678], [250, 722]]
+  }
+}

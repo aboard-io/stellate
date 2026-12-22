@@ -1,0 +1,111 @@
+{
+ "about": "The `fm` library writes FM voices with six or four operators. A voice is a map of what differs from a plain one, and the library turns it into the numbers that an FM6 or FM4 operator holds.",
+ "intro": "The function `fm_patch` needs the library `presets` as well, so say `use \"presets\"` before you call it.",
+ "guide": [
+  "sound",
+  "presets"
+ ],
+ "functions": {
+  "char_code": {
+   "about": "Returns the code of a character, as a voice name holds it.",
+   "params": {
+    "c": "(string) A capital letter, a digit, `-`, `.` or `/`."
+   },
+   "returns": "a number. Any other character gives 32, the code of a space",
+   "example": "use \"fm\"\nsay char_code(\"A\")\nsay char_code(\"5\")\nsay char_code(\"a\")",
+   "see": [
+    "name10"
+   ]
+  },
+  "name10": {
+   "about": "Returns the name of a voice as ten codes.",
+   "params": {
+    "s": "(string) The name. It is put in capitals, cut after ten characters and filled with spaces."
+   },
+   "returns": "a list of 10 numbers",
+   "example": "use \"fm\"\nsay name10(\"Bell 1\")",
+   "see": [
+    "char_code",
+    "fm6"
+   ]
+  },
+  "op6": {
+   "about": "Returns the 21 numbers of one operator of a six-operator voice.",
+   "params": {
+    "o": "(map) What differs from a plain operator. `r` and `l` hold four rates and four levels of the envelope, 0 to 99. `level` is 0 to 99, `ratio` the pitch as a multiple of the note, and `fine` its fine tuning in per cent. `detune` goes from -7 to 7, `vel` and `ratekey` from 0 to 7, and `ams` from 0 to 3. With `hz` above 0 the pitch is fixed."
+   },
+   "returns": "a list of 21 numbers",
+   "notes": "The level over the keyboard comes from `bp`, a key where it breaks, with the depths `ld` and `rd` and the curves `lc` and `rc` on its two sides.",
+   "example": "use \"fm\"\nsay op6({level: 99, ratio: 2})\nsay op6({})[16]",
+   "see": [
+    "fm6",
+    "op4"
+   ]
+  },
+  "fm6": {
+   "about": "Returns the numbers of a six-operator voice.",
+   "params": {
+    "v": "(map) What differs from a plain voice. `ops` lists the operators from 1 to 6, each as `op6` takes it, and `alg` is the algorithm from 1 to 32. `fb` is the feedback from 0 to 7, and `transpose` counts semitones. `name`, `lfo`, `pitch` and `sync` can be given too."
+   },
+   "returns": "a list of 155 numbers. With no operators the voice is silent",
+   "example": "use \"fm\"\nlet bell = fm6({name: \"BELL\", alg: 5, ops: [{level: 99}, {level: 80, ratio: 14}]})\nsay len(bell)",
+   "see": [
+    "op6",
+    "fm_patch",
+    "fm4"
+   ]
+  },
+  "ratios4": {
+   "about": "Returns the pitch ratios that a four-operator voice can use.",
+   "params": {},
+   "returns": "a list of 64 numbers, from 0.5 to 25.95",
+   "example": "use \"fm\"\nsay slice(ratios4(), 0, 12)\nsay len(ratios4())",
+   "see": [
+    "op4"
+   ]
+  },
+  "op4": {
+   "about": "Returns the numbers of one operator of a four-operator voice.",
+   "params": {
+    "o": "(map) What differs from a plain operator. `ar`, `d1r`, `d2r` and `rr` are the rates of the envelope and `d1l` its level. `level` goes from 0 to 99, `ratio` is one of `ratios4`, and `wave` one of 8 shapes from 1. `detune` goes from -3 to 3. `fixed` is a map with `crs`, `range` and `fine` for a fixed pitch."
+   },
+   "returns": "a map: `v` holds 13 numbers, and `x` holds 5 more",
+   "errors": "FM4: no ratio 2.5 in its table",
+   "example": "use \"fm\"\nsay op4({level: 99, ratio: 1.41})\nsay op4({}).x",
+   "see": [
+    "ratios4",
+    "fm4"
+   ]
+  },
+  "fm4": {
+   "about": "Returns the numbers of a four-operator voice.",
+   "params": {
+    "v": "(map) What differs from a plain voice. `ops` lists the operators from 1 to 4, each as `op4` takes it, and `alg` is the algorithm from 1 to 8. `name`, `fb`, `lfo`, `transpose` and `rev` can be given too."
+   },
+   "returns": "a list of 116 numbers",
+   "errors": "FM4: no ratio 2.5 in its table",
+   "example": "use \"fm\"\nlet bass = fm4({name: \"BASS\", alg: 1, ops: [{level: 99}, {level: 75, ratio: 0.5}]})\nsay len(bass)",
+   "see": [
+    "op4",
+    "fm_patch",
+    "fm6"
+   ]
+  },
+  "fm_patch": {
+   "about": "Returns a patch preset with an FM voice in operator A and the filter open.",
+   "params": {
+    "p": "(map) The preset: its `name`, its `cat`, and anything else that `patch` of the library `presets` takes.",
+    "kind": "(string) `\"FM6\"` or `\"FM4\"`.",
+    "numbers": "(list) The voice, from `fm6` or `fm4`."
+   },
+   "returns": "a map with `name`, `cat` and `patch`",
+   "errors": "NO FUNCTION PATCH, when the script has no `use \"presets\"`",
+   "example": "use \"fm\"\nuse \"presets\"\nlet bell = fm6({name: \"BELL\", alg: 5, ops: [{level: 99}, {level: 80, ratio: 14}]})\nlet p = fm_patch({name: \"BELL\", cat: \"KEYS\"}, \"FM6\", bell)\nsay p.patch.ops[0].type",
+   "see": [
+    "fm6",
+    "fm4",
+    "presets:patch"
+   ]
+  }
+ }
+}

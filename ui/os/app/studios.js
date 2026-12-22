@@ -363,7 +363,7 @@ C.defs('global', [
 // chosen clip made two where the selection starts: nothing moves, nothing is heard); the splice (the clip after the
 // chosen one butted against its end, the two overlapping by the splice's ANGLE: the clips' own fades, sin² out and in,
 // so a join of a clip to what followed it on the take is the take again, and a join of strangers is a crossfade).
-const D = window.S88D, M = window.S88, P = window.S88PNG, AU = () => A.audioParts, RATE = 44100;
+const D = window.S88D, M = window.S88, P = window.S88PNG, AU = () => A.audioParts;
 const ast = () => { const a = AU().st(); if (a.angle == null) a.angle = 20; return a; };
 const isAudio = (/** @type {CommandCtx} */ c) => c.tr.mode === 4;
 const clips = (/** @type {CommandCtx} */ c) => /** @type {AudioClip[]} */ (c.tr.clips || []);
@@ -406,7 +406,7 @@ C.defs('audio', [
     run: (c, a) => {
       const k = clipK(c, a), cl = clips(c)[k], x = cutAt(c, a), [f, t] = span(cl), bpm = c.s.bpm || 120;
       const head = Object.assign({}, cl, { from: f, len: x - f, fadeOut: 0 }), tail = Object.assign({}, cl, { from: x, len: t - x, fadeIn: 0, at: (cl.at || 0) + A.clipSteps(Object.assign({}, cl, { from: f, len: x - f }), bpm) });
-      const l = clips(c).slice(); l.splice(k, 1, head, tail); ast().sel = null; ast().clip = k; Host.say('Cut at ' + AU().fmtSecs(x - f) + ': two clips');
+      const l = clips(c).slice(); l.splice(k, 1, head, tail); ast().sel = null; ast().clip = k; Host.say('Cut at ' + AU().fmtSecs(x - f, AU().rateOf(cl)) + ': two clips');
       return [O.set(['tracks', c.t, 'clips'], l)];
     } },
   // (a drag of one clip onto another splices them: K the earlier, J the later; BACK 1 when the earlier was the one
@@ -415,11 +415,11 @@ C.defs('audio', [
     when: (c, a) => isAudio(c) && !!pairOf(c, a), whyNot: () => 'A clip chosen, and one after it on the bars', tip: () => 'Butt the next clip against this one, overlapped by the ANGLE, ' + ast().angle + ' ms', gen: () => ({}),
     run: (c, x) => {
       const [k, j] = /** @type {number[]} */ (pairOf(c, x)), l = clips(c).map(q => Object.assign({}, q)), a = l[k], b = l[j], bpm = c.s.bpm || 120;
-      const la = span(a)[1] - span(a)[0], lb = span(b)[1] - span(b)[0], n = Math.max(0, Math.min(Math.round(ast().angle * RATE / 1000), Math.floor(la / 2), Math.floor(lb / 2)));
+      const la = span(a)[1] - span(a)[0], lb = span(b)[1] - span(b)[0], ra = AU().rateOf(a), rb = AU().rateOf(b), ms = Math.max(0, Math.min(ast().angle, la / 2 / ra * 1000, lb / 2 / rb * 1000)), n = Math.round(ms * ra / 1000);
       const steps = A.clipSteps(Object.assign({}, a, { len: la - n }), bpm) * (la - n > 0 ? 1 : 0);
-      a.fadeOut = n; b.fadeIn = n;
+      a.fadeOut = n; b.fadeIn = Math.round(ms * rb / 1000);
       if (x.back) a.at = Math.max(0, (b.at || 0) - steps); else b.at = Math.max(0, (a.at || 0) + steps);
-      ast().clip = k; Host.say('Spliced, ' + Math.round(n * 1000 / RATE) + ' ms across the join');
+      ast().clip = k; Host.say('Spliced, ' + Math.round(ms) + ' ms across the join');
       return [O.set(['tracks', c.t, 'clips'], l)];
     } },
   { id: 'audio.angle', needs: tapeNeeds, args: { value: 'num' }, label: 'THE SPLICE\'S ANGLE', short: 'ANGLE', noIcon: 'a field', tip: 'How long a splice takes to cross from one clip to the next, in ms', get: () => ast().angle,

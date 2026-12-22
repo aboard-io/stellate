@@ -1,0 +1,239 @@
+{
+ "about": "A sample is a recorded sound. These commands look through the library of recorded instruments, put one on a sound, cut it into slices, find its loop, and set how it is played back.",
+ "intro": "The library is a list of instruments, such as CELLO, and each has one or more recordings. `sample.audition` chooses an instrument. The commands that chop and loop act on it.\n\nThe commands that put a sample on a sound act on the selected operator of the selected track, or on the selected pad when the track is in DRUMS. Use `track.select` first. The search, the category and the slices belong to the page. They do not change the song.",
+ "guide": [
+  "samples",
+  "samples#a-break-from-anything",
+  "drum-kits"
+ ],
+ "args": {
+  "group": "The name of the instrument, as the list shows it, such as `\"CELLO\"`."
+ },
+ "commands": {
+  "sample.search": {
+   "about": "Shows only the instruments whose name contains a text.",
+   "args": {
+    "value": "The text to look for. An empty text shows all."
+   },
+   "example": "go.sample\nsample.search value=\"cello\"",
+   "see": [
+    "sample.clearSearch",
+    "sample.cat"
+   ]
+  },
+  "sample.clearSearch": {
+   "about": "Clears the search, so that the list shows every instrument again.",
+   "needs": "a search",
+   "example": "sample.search value=\"cello\"\nsample.clearSearch",
+   "see": [
+    "sample.search"
+   ]
+  },
+  "sample.cat": {
+   "about": "Shows the instruments of one category, and clears the search.",
+   "args": {
+    "cat": "`\"PIANO\"`, `\"KEYS\"`, `\"GUITAR\"`, `\"BASS\"`, `\"STRINGS\"`, `\"BRASS\"`, `\"WIND\"`, `\"VOX\"`, `\"SYNTH\"`, `\"FOUND\"`, `\"DRUM\"` or `\"PERC\"`."
+   },
+   "example": "go.sample\nsample.cat cat=\"STRINGS\"",
+   "see": [
+    "sample.search",
+    "sample.audition"
+   ]
+  },
+  "sample.audition": {
+   "about": "Plays an instrument and chooses it for the other commands. The song does not change.",
+   "example": "sample.audition group=\"CELLO\"",
+   "see": [
+    "sample.use",
+    "sample.next",
+    "sample.chop"
+   ]
+  },
+  "sample.next": {
+   "about": "Plays the next instrument in the list and chooses it. The song does not change.",
+   "example": "go.sample\nsample.next",
+   "see": [
+    "sample.prev",
+    "sample.audition"
+   ]
+  },
+  "sample.prev": {
+   "about": "Plays the previous instrument in the list and chooses it. The song does not change.",
+   "example": "go.sample\nsample.next\nsample.prev",
+   "see": [
+    "sample.next",
+    "sample.audition"
+   ]
+  },
+  "sample.use": {
+   "about": "Puts an instrument on the selected operator, which becomes a SAMPLE operator, or on the selected pad.",
+   "args": {
+    "group": "The name of the instrument, such as `\"CELLO\"`. Without it, the chosen one."
+   },
+   "example": "track.select t=2\nsample.use group=\"CELLO\"",
+   "see": [
+    "sample.play",
+    "op.sample",
+    "op.kind",
+    "samples#play-one"
+   ]
+  },
+  "sample.play": {
+   "about": "Puts the chosen instrument on the selected operator or pad, and plays a note.",
+   "needs": "a chosen instrument",
+   "example": "track.select t=2\nsample.audition group=\"CELLO\"\nsample.play",
+   "see": [
+    "sample.use",
+    "sample.audition"
+   ]
+  },
+  "sample.chopBy": {
+   "about": "Sets how `sample.chop` finds its slices.",
+   "args": {
+    "value": "0 TRANSIENTS, where each hit starts. 1, 2 and 3 are GRID 1/4, 1/8 and 1/16. 4, 5, 6 and 7 are 4, 8, 16 and 32 PARTS of the same length."
+   },
+   "ranges": {
+    "value": "0 to 7"
+   },
+   "example": "sample.chopBy value=5",
+   "see": [
+    "sample.chop"
+   ]
+  },
+  "sample.chop": {
+   "about": "Cuts the chosen recording into slices. `sample.toKeys` or `sample.toKit` then plays them.",
+   "args": {
+    "how": "`\"TRANSIENTS\"`, `\"GRID 1/8\"`, `\"8 PARTS\"` or another name from `sample.chopBy`. Without it, the choice that `sample.chopBy` made."
+   },
+   "needs": "a chosen instrument",
+   "example": "sample.audition group=\"CELLO\"\nsample.chop how=\"8 PARTS\"",
+   "see": [
+    "sample.toKeys",
+    "sample.toKit",
+    "sample.chopBy",
+    "samples#cut-it-up"
+   ]
+  },
+  "sample.toKeys": {
+   "about": "Puts the slices on the selected operator, one on each key from C4 up.",
+   "needs": "slices from `sample.chop`, and a track that is not in DRUMS",
+   "example": "track.select t=2\nsample.audition group=\"CELLO\"\nsample.chop how=\"8 PARTS\"\nsample.toKeys",
+   "see": [
+    "sample.toKit",
+    "op.slice",
+    "sample.chop"
+   ]
+  },
+  "sample.toKit": {
+   "about": "Makes the slices the drum kit of the selected track, one on each pad.",
+   "needs": "slices from `sample.chop`",
+   "example": "track.select t=0\nsample.audition group=\"CELLO\"\nsample.chop how=\"8 PARTS\"\nsample.toKit",
+   "why": "The sound engine writes the kit, and the machine that makes this page has no engine.",
+   "see": [
+    "sample.toKeys",
+    "sample.chop",
+    "drum-kits"
+   ]
+  },
+  "sample.interp": {
+   "about": "Chooses how a recording is read between its frames when it plays at another pitch.",
+   "args": {
+    "value": "0 NONE holds each frame, which sounds rough. 1 LINEAR draws straight lines. 2 CUBIC draws a smooth curve. 3 GAUSS is softer, with less treble."
+   },
+   "ranges": {
+    "value": "0 to 3"
+   },
+   "needs": "a SAMPLE operator",
+   "example": "track.select t=2\nsample.use group=\"CELLO\"\nsample.interp value=0",
+   "see": [
+    "sample.era",
+    "sample.codec"
+   ]
+  },
+  "sample.codec": {
+   "about": "Plays a recording as if it was stored in fewer bits, with the noise that this adds.",
+   "args": {
+    "value": "0 NONE, 1 BLOCK 4, 2 ADPCM 4, 3 MU-LAW 8, 4 LINEAR 8. The number in a name is the bits for each frame."
+   },
+   "ranges": {
+    "value": "0 to 4"
+   },
+   "needs": "a SAMPLE operator",
+   "example": "track.select t=2\nsample.use group=\"CELLO\"\nsample.codec value=2",
+   "see": [
+    "sample.era",
+    "sample.interp"
+   ]
+  },
+  "sample.era": {
+   "about": "Sets the interpolation, the codec, the bits and the rate together, to sound like one kind of machine.",
+   "args": {
+    "value": "0 CLEAN, 1 8-BIT COMPUTER, 2 16-BIT CONSOLE, 3 12-BIT SAMPLER."
+   },
+   "ranges": {
+    "value": "0 to 3"
+   },
+   "changes": "the operator, and the bits and the rate of the whole sound",
+   "needs": "a SAMPLE operator",
+   "example": "track.select t=2\nsample.use group=\"CELLO\"\nsample.era value=3",
+   "see": [
+    "sample.importEra",
+    "sample.interp",
+    "sample.codec"
+   ]
+  },
+  "sample.importEra": {
+   "about": "Chooses the era that the song gives to every sample you import from now on.",
+   "args": {
+    "value": "0 NONE, 1 CLEAN, 2 8-BIT COMPUTER, 3 16-BIT CONSOLE, 4 12-BIT SAMPLER."
+   },
+   "ranges": {
+    "value": "0 to 4"
+   },
+   "example": "sample.importEra value=4",
+   "see": [
+    "sample.era",
+    "sample.import"
+   ]
+  },
+  "sample.loopFind": {
+   "about": "Looks for loop points in the chosen recording where the wave joins without a click, and sets the best pair.",
+   "changes": "the song's loop points for that recording, `sampleLoops`",
+   "needs": "a chosen instrument",
+   "example": "sample.audition group=\"CELLO\"\nsample.loopFind",
+   "see": [
+    "sample.loopNext",
+    "op.value"
+   ]
+  },
+  "sample.loopNext": {
+   "about": "Sets the next pair of loop points that `sample.loopFind` found.",
+   "needs": "more than one pair from `sample.loopFind`",
+   "example": "sample.audition group=\"CELLO\"\nsample.loopFind\nsample.loopNext",
+   "see": [
+    "sample.loopFind"
+   ]
+  },
+  "sample.resample": {
+   "about": "Records two bars of the song's output into a new sample, from the start of the next bar.",
+   "example": "sample.resample",
+   "see": [
+    "table.cube",
+    "audio.record",
+    "samples#your-own"
+   ]
+  },
+  "sample.import": {
+   "about": "Opens the computer's file window to choose recordings, an SFZ instrument or a SoundFont, and adds them to the song's samples.",
+   "notes": "Files whose names hold a note become one instrument over the keyboard.",
+   "needs": "a person to choose the files. A script cannot name them",
+   "example": "sample.import",
+   "why": "It opens the computer's file window, and a script cannot choose the file.",
+   "see": [
+    "sample.importEra",
+    "sample.use",
+    "files"
+   ]
+  }
+ }
+}

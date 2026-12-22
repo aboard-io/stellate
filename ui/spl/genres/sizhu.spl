@@ -19,7 +19,7 @@ themes(themes_gamelan())
 
 drummer("DRUM:DRUM KIT", "STD", 19, 1)
 bass("FM6:BELL", "GONG", 0, 0, 0)
-chair3("PATCH:HARP", "HARP", "HORN", "LINE", -36, 1)
+chair3("PATCH:Harp, sampled", "HARP", "HORN", "LINE", -36, 1)
 lead("FM6:FLUTE", "FLUTE", "HORN", "LONG", "NONE", -26, 2)
 colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)

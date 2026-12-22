@@ -13,12 +13,12 @@ song.key value=5
 
 track.select t=0
 track.rename t=0 value="BREAK"
-preset.load for="kit" name="ROOM"
+preset.load for="kit" name="Room kit, sampled"
 pattern.len value=16
 
 track.select t=1
 track.rename t=1 value="SUB"
-preset.load for="patch" name="SUB BASS"
+preset.load for="patch" name="Sub bass"
 pattern.len value=32
 
 track.select t=2
@@ -47,7 +47,7 @@ pattern.len value=32
 
 track.select t=3
 track.rename t=3 value="STAB"
-preset.load for="patch" name="POLY SYNTH"
+preset.load for="patch" name="Poly synth"
 pattern.len value=32
 
 track.select t=0

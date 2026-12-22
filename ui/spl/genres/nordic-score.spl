@@ -20,7 +20,7 @@ themes(["1...............", "........3.......", "...3---3-......."])
 
 drummer("DRUM:DEEP KIT", "DEEP", 3, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 33, 0)
-chair3("PATCH:STRING SECTION", "STRING SECTION", "SYNTH", "STAB", -20, 0)
+chair3("PATCH:String section, sampled", "STRING SECTION", "SYNTH", "STAB", -20, 0)
 lead("ANALOG:VIOLIN", "CELLO", "HORN", "LONG", "NONE", -14, 2)
 colour(0, "OFF", 0, 0, 0, 60, 90, "NONE", 0, "FREE", 0)
 colour(1, "CHOR", 60, 100, 0, 0, 60, "NONE", 0, "FREE", 0)

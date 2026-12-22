@@ -6,7 +6,8 @@
    "path": "spl/effects/delay/doubler.spl",
    "about": "Turn Spread up on headphones. The original moves left. Raise Depth and listen to the pitch of the copy on the right.",
    "folder": "delay",
-   "makes": "DOUBLER"
+   "makes": "DOUBLER",
+   "icon": "fx:DOUBLER"
   },
   {
    "id": "echo",
@@ -14,7 +15,8 @@
    "path": "spl/effects/delay/echo.spl",
    "about": "Each line marks a beat. Try Delay at 4/16, then 3/16. Where does the first repeat land?",
    "folder": "delay",
-   "makes": "SPL ECHO"
+   "makes": "SPL ECHO",
+   "icon": "mg:ECHO"
   },
   {
    "id": "float-delay",
@@ -22,7 +24,8 @@
    "path": "spl/effects/delay/float-delay.spl",
    "about": "Set Speed to -1x and hold a chord. Each repeat comes back in reverse, a little darker and further out of tune.",
    "folder": "delay",
-   "makes": "FLOAT DELAY"
+   "makes": "FLOAT DELAY",
+   "icon": "fx:TAPE ECHO"
   },
   {
    "id": "machine-echo",
@@ -30,14 +33,16 @@
    "path": "spl/effects/delay/machine-echo.spl",
    "about": "Raise Feedback to hear several repeats. Lower Tone and listen to the high frequencies fade with each trip around the loop.",
    "folder": "delay",
-   "makes": "ECHO"
+   "makes": "ECHO",
+   "icon": "fx:ECHO"
   },
   {
    "id": "patch-tape-delay",
    "name": "TAPE DELAY PATCH",
    "path": "spl/effects/delay/patch-tape-delay.spl",
    "about": "Raise Feedback to hear the repeats. Lower Tone to take a little more treble away on each pass.",
-   "folder": "delay"
+   "folder": "delay",
+   "icon": "link"
   },
   {
    "id": "ping-pong",
@@ -45,7 +50,8 @@
    "path": "spl/effects/delay/ping-pong.spl",
    "about": "Turn up Feedback. Follow the repeats from left to right, then bring Spread down to hear them meet in the middle.",
    "folder": "delay",
-   "makes": "PING-PONG"
+   "makes": "PING-PONG",
+   "icon": "fx:PING-PONG"
   },
   {
    "id": "tape",
@@ -53,7 +59,8 @@
    "path": "spl/effects/delay/tape.spl",
    "about": "Hold a pitch and raise Wow. Listen for a slow bend with a quicker tremble riding on it. Turn on Brake and let the reel coast.",
    "folder": "delay",
-   "makes": "TAPE"
+   "makes": "TAPE",
+   "icon": "fx:TAPE"
   },
   {
    "id": "crusher",
@@ -61,7 +68,8 @@
    "path": "spl/effects/drive/crusher.spl",
    "about": "Raise Crush to see steps in the height of the wave. Raise Hold to stretch each step in time.",
    "folder": "drive",
-   "makes": "CRUSHER"
+   "makes": "CRUSHER",
+   "icon": "fx:CRUSHER"
   },
   {
    "id": "drive",
@@ -69,7 +77,8 @@
    "path": "spl/effects/drive/drive.spl",
    "about": "Raise Drive and watch the peaks flatten. Turn Bite up to clip one side sooner, then soften the edge with Tone.",
    "folder": "drive",
-   "makes": "DRIVE"
+   "makes": "DRIVE",
+   "icon": "fx:DRIVE"
   },
   {
    "id": "exciter",
@@ -77,7 +86,8 @@
    "path": "spl/effects/drive/exciter.spl",
    "about": "Start with Amount at zero. Bring it up slowly and sweep Frequency to hear which part of the sound brightens.",
    "folder": "drive",
-   "makes": "EXCITER"
+   "makes": "EXCITER",
+   "icon": "fx:EXCITER"
   },
   {
    "id": "folder-2x",
@@ -85,7 +95,8 @@
    "path": "spl/effects/drive/folder-2x.spl",
    "about": "Raise Fold slowly. The peaks turn back on themselves. Lower Tone to take the edge off.",
    "folder": "drive",
-   "makes": "FOLDER"
+   "makes": "FOLDER",
+   "icon": "fx:DRIVE"
   },
   {
    "id": "folder",
@@ -93,7 +104,8 @@
    "path": "spl/effects/drive/folder.spl",
    "about": "Raise Drive slowly. Listen for new harmonics each time the wave folds back.",
    "folder": "drive",
-   "makes": "FOLDER"
+   "makes": "FOLDER",
+   "icon": "fx:DRIVE"
   },
   {
    "id": "fuzz-2x",
@@ -101,7 +113,8 @@
    "path": "spl/effects/drive/fuzz-2x.spl",
    "about": "Lower Fuzz, then raise Bias. Listen for a brighter edge as the two halves of the wave become uneven.",
    "folder": "drive",
-   "makes": "FUZZ 2X"
+   "makes": "FUZZ 2X",
+   "icon": "fx:FUZZ"
   },
   {
    "id": "half-squash",
@@ -109,7 +122,8 @@
    "path": "spl/effects/drive/half-squash.spl",
    "about": "Lower Threshold on a bass. Only the top half of the wave folds down, which adds an octave's worth of bite.",
    "folder": "drive",
-   "makes": "HALF SQUASH"
+   "makes": "HALF SQUASH",
+   "icon": "fx:COMPRESSOR"
   },
   {
    "id": "lo-fi",
@@ -117,7 +131,8 @@
    "path": "spl/effects/drive/lo-fi.spl",
    "about": "Turn Noise down and compare Phone, Radio and Horn. Now bring the hiss back and listen for the occasional crackle.",
    "folder": "drive",
-   "makes": "LO-FI"
+   "makes": "LO-FI",
+   "icon": "fx:LO-FI"
   },
   {
    "id": "magnetic-tape",
@@ -125,7 +140,8 @@
    "path": "spl/effects/drive/magnetic-tape.spl",
    "about": "Raise Drive on drums. The loop opens and the peaks round off. Then lower Bias to hear a badly set machine.",
    "folder": "drive",
-   "makes": "MAGNETIC TAPE"
+   "makes": "MAGNETIC TAPE",
+   "icon": "fx:TAPE"
   },
   {
    "id": "one-cell",
@@ -133,28 +149,32 @@
    "path": "spl/effects/drive/one-cell.spl",
    "about": "Raise Stab on a held chord, then on drums. The cell starts to hang on to loud notes. Add Ring to give it a pitch.",
    "folder": "drive",
-   "makes": "ONE CELL"
+   "makes": "ONE CELL",
+   "icon": "fx:EXCITER"
   },
   {
    "id": "patch-bass-split",
    "name": "BASS SPLIT PATCH",
    "path": "spl/effects/drive/patch-bass-split.spl",
    "about": "Raise Drive. Move Split to hear how much of the bass stays clean.",
-   "folder": "drive"
+   "folder": "drive",
+   "icon": "link"
   },
   {
    "id": "patch-cab-sim",
    "name": "CAB SIM PATCH",
    "path": "spl/effects/drive/patch-cab-sim.spl",
    "about": "Turn Drive up and Level down. Listen to the speaker cabinet soften the top of the distorted sound.",
-   "folder": "drive"
+   "folder": "drive",
+   "icon": "link"
   },
   {
    "id": "patch-dirt-box",
    "name": "DIRT BOX PATCH",
    "path": "spl/effects/drive/patch-dirt-box.spl",
    "about": "Raise Drive for a rougher edge. Bring Tone down until the high frequencies soften.",
-   "folder": "drive"
+   "folder": "drive",
+   "icon": "link"
   },
   {
    "id": "thick-bass",
@@ -162,7 +182,8 @@
    "path": "spl/effects/drive/thick-bass.spl",
    "about": "Play a low note and raise Growl. Small speakers start to hear it. Then try each Type with Drive up.",
    "folder": "drive",
-   "makes": "THICK BASS"
+   "makes": "THICK BASS",
+   "icon": "fx:FUZZ"
   },
   {
    "id": "compressor",
@@ -170,7 +191,8 @@
    "path": "spl/effects/dynamics/compressor.spl",
    "about": "Start at 1:1. Raise Ratio, then lengthen Attack to let the start of the hit through.",
    "folder": "dynamics",
-   "makes": "COMPRESSOR"
+   "makes": "COMPRESSOR",
+   "icon": "fx:COMPRESSOR"
   },
   {
    "id": "de-esser",
@@ -178,7 +200,8 @@
    "path": "spl/effects/dynamics/de-esser.spl",
    "about": "Turn on Listen to isolate the hiss. Move Frequency until you hear the sharp edge, then turn Listen off and lower Threshold.",
    "folder": "dynamics",
-   "makes": "DE-ESSER"
+   "makes": "DE-ESSER",
+   "icon": "fx:DE-ESSER"
   },
   {
    "id": "duck",
@@ -186,7 +209,8 @@
    "path": "spl/effects/dynamics/duck.spl",
    "about": "Hear the dip as B hits. Raise Release.",
    "folder": "dynamics",
-   "makes": "DUCK"
+   "makes": "DUCK",
+   "icon": "mixSidechain"
   },
   {
    "id": "key-swell",
@@ -194,7 +218,8 @@
    "path": "spl/effects/dynamics/key-swell.spl",
    "about": "Shorten Test hold to hear the release. Lower Velocity to hear a softer strike.",
    "folder": "dynamics",
-   "makes": "KEY SWELL"
+   "makes": "KEY SWELL",
+   "icon": "fx:TRANSIENT"
   },
   {
    "id": "look-comp",
@@ -202,7 +227,8 @@
    "path": "spl/effects/dynamics/look-comp.spl",
    "about": "Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften.",
    "folder": "dynamics",
-   "makes": "LOOK COMP"
+   "makes": "LOOK COMP",
+   "icon": "fx:COMPRESSOR"
   },
   {
    "id": "noise-gate",
@@ -210,7 +236,8 @@
    "path": "spl/effects/dynamics/noise-gate.spl",
    "about": "Raise Threshold until the tail goes quiet. Lengthen Release to bring back a gentler fade.",
    "folder": "dynamics",
-   "makes": "NOISE GATE"
+   "makes": "NOISE GATE",
+   "icon": "fx:NOISE GATE"
   },
   {
    "id": "smoother",
@@ -218,7 +245,8 @@
    "path": "spl/effects/dynamics/smoother.spl",
    "about": "Lower Base, then raise Sense. Listen for the attack returning as the tail stays soft.",
    "folder": "dynamics",
-   "makes": "SMOOTHER"
+   "makes": "SMOOTHER",
+   "icon": "fx:FILTER"
   },
   {
    "id": "sponsor-duck",
@@ -226,7 +254,8 @@
    "path": "spl/effects/dynamics/sponsor-duck.spl",
    "about": "Listen for the dip at the end of bar eight. Switch Length to one beat, then raise Fade to soften the return.",
    "folder": "dynamics",
-   "makes": "SPONSOR DUCK"
+   "makes": "SPONSOR DUCK",
+   "icon": "fx:SPONSOR DUCK"
   },
   {
    "id": "transient",
@@ -234,7 +263,8 @@
    "path": "spl/effects/dynamics/transient.spl",
    "about": "Turn Attack below zero to soften the click. Raise Sustain to bring out the tail. Set both to zero to hear the original shape.",
    "folder": "dynamics",
-   "makes": "TRANSIENT"
+   "makes": "TRANSIENT",
+   "icon": "fx:TRANSIENT"
   },
   {
    "id": "diode-wdf",
@@ -242,7 +272,8 @@
    "path": "spl/effects/filter/diode-wdf.spl",
    "about": "Raise Drive and watch the peaks flatten. Lower Tone, then blend some of the sharp edge back with Mix.",
    "folder": "filter",
-   "makes": "DIODE WDF"
+   "makes": "DIODE WDF",
+   "icon": "fx:DRIVE"
   },
   {
    "id": "filter",
@@ -250,7 +281,8 @@
    "path": "spl/effects/filter/filter.spl",
    "about": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge.",
    "folder": "filter",
-   "makes": "FILTER"
+   "makes": "FILTER",
+   "icon": "fx:FILTER"
   },
   {
    "id": "formant",
@@ -258,7 +290,8 @@
    "path": "spl/effects/filter/formant.spl",
    "about": "Drag Vowel from EE to OO. The pitch stays put. Three peaks in the sound move together.",
    "folder": "filter",
-   "makes": "FORMANT"
+   "makes": "FORMANT",
+   "icon": "fx:FORMANT"
   },
   {
    "id": "line-enhancer",
@@ -266,7 +299,8 @@
    "path": "spl/effects/filter/line-enhancer.spl",
    "about": "Turn Mode from tones to noise. What can the filter predict?",
    "folder": "filter",
-   "makes": "LINE ENHANCER"
+   "makes": "LINE ENHANCER",
+   "icon": "fx:FILTER"
   },
   {
    "id": "lowpass",
@@ -274,7 +308,8 @@
    "path": "spl/effects/filter/lowpass.spl",
    "about": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle.",
    "folder": "filter",
-   "makes": "LOWPASS"
+   "makes": "LOWPASS",
+   "icon": "fx:FILTER"
   },
   {
    "id": "ota-filter",
@@ -282,28 +317,32 @@
    "path": "spl/effects/filter/ota-filter.spl",
    "about": "Set Cutoff near 400 Hz. Raise Resonance until the buzz whistles, then turn up Bass to bring back the bottom.",
    "folder": "filter",
-   "makes": "OTA FILTER"
+   "makes": "OTA FILTER",
+   "icon": "fx:FILTER"
   },
   {
    "id": "patch-auto-wah",
    "name": "AUTO-WAH PATCH",
    "path": "spl/effects/filter/patch-auto-wah.spl",
    "about": "Play a soft sound followed by a loud one. Raise Range and listen for the filter opening wider.",
-   "folder": "filter"
+   "folder": "filter",
+   "icon": "link"
   },
   {
    "id": "patch-isolator",
    "name": "ISOLATOR PATCH",
    "path": "spl/effects/filter/patch-isolator.spl",
    "about": "Turn Mid down. Move Split and listen for which frequencies disappear between the bass and treble.",
-   "folder": "filter"
+   "folder": "filter",
+   "icon": "link"
   },
   {
    "id": "patch-steep-band",
    "name": "STEEP BAND PATCH",
    "path": "spl/effects/filter/patch-steep-band.spl",
    "about": "Raise Low to cut the bass. Lower High until only a narrow band remains.",
-   "folder": "filter"
+   "folder": "filter",
+   "icon": "link"
   },
   {
    "id": "wah",
@@ -311,7 +350,8 @@
    "path": "spl/effects/filter/wah.spl",
    "about": "Start in Manual and sweep Position. Switch to Up and listen to the filter open with each hit.",
    "folder": "filter",
-   "makes": "WAH"
+   "makes": "WAH",
+   "icon": "fx:WAH"
   },
   {
    "id": "zdf-filter",
@@ -319,7 +359,8 @@
    "path": "spl/effects/filter/zdf-filter.spl",
    "about": "Raise Resonance and sweep Mode. At 50% the narrow band around Cutoff comes through on its own.",
    "folder": "filter",
-   "makes": "ZDF FILTER"
+   "makes": "ZDF FILTER",
+   "icon": "fx:FILTER"
   },
   {
    "id": "zdf-ladder",
@@ -327,7 +368,8 @@
    "path": "spl/effects/filter/zdf-ladder.spl",
    "about": "Set Cutoff near 500 Hz. Sweep Poles from 2 to 4 and listen for the top of the buzz to soften.",
    "folder": "filter",
-   "makes": "ZDF LADDER"
+   "makes": "ZDF LADDER",
+   "icon": "fx:FILTER"
   },
   {
    "id": "amp-tremolo",
@@ -335,7 +377,8 @@
    "path": "spl/effects/modulation/amp-tremolo.spl",
    "about": "Turn up Depth. Switch from Amp to Harmonic to hear the bass and treble take turns. Vibrato bends the pitch.",
    "folder": "modulation",
-   "makes": "TREMOLO"
+   "makes": "TREMOLO",
+   "icon": "fx:TREMOLO"
   },
   {
    "id": "autopan",
@@ -343,7 +386,8 @@
    "path": "spl/effects/modulation/autopan.spl",
    "about": "Use headphones. Raise Depth and listen to the sound cross the centre. Turn Shape up to make it jump between sides.",
    "folder": "modulation",
-   "makes": "AUTOPAN"
+   "makes": "AUTOPAN",
+   "icon": "fx:AUTOPAN"
   },
   {
    "id": "chopper",
@@ -351,7 +395,8 @@
    "path": "spl/effects/modulation/chopper.spl",
    "about": "Raise Chance to repeat earlier slices. Set Reverse to zero before trying Pitch down. Listen for a slower, lower copy.",
    "folder": "modulation",
-   "makes": "CHOPPER"
+   "makes": "CHOPPER",
+   "icon": "fx:CHOPPER"
   },
   {
    "id": "ensemble-c",
@@ -359,7 +404,8 @@
    "path": "spl/effects/modulation/ensemble-c.spl",
    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate.",
    "folder": "modulation",
-   "makes": "ENSEMBLE"
+   "makes": "ENSEMBLE",
+   "icon": "fx:ENSEMBLE"
   },
   {
    "id": "ensemble",
@@ -367,7 +413,8 @@
    "path": "spl/effects/modulation/ensemble.spl",
    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate.",
    "folder": "modulation",
-   "makes": "ENSEMBLE"
+   "makes": "ENSEMBLE",
+   "icon": "fx:ENSEMBLE"
   },
   {
    "id": "flanger",
@@ -375,28 +422,32 @@
    "path": "spl/effects/modulation/flanger.spl",
    "about": "Start with Depth at its lowest. Move Manual to hear the notches shift, then raise Depth to widen the sweep.",
    "folder": "modulation",
-   "makes": "FLANGER"
+   "makes": "FLANGER",
+   "icon": "fx:FLANGER"
   },
   {
    "id": "patch-orbit",
    "name": "ORBIT PATCH",
    "path": "spl/effects/modulation/patch-orbit.spl",
    "about": "Use headphones. Turn Mix up and listen for the sound circling in time with the song.",
-   "folder": "modulation"
+   "folder": "modulation",
+   "icon": "link"
   },
   {
    "id": "patch-ring-mod",
    "name": "RING MOD PATCH",
    "path": "spl/effects/modulation/patch-ring-mod.spl",
    "about": "Move Pitch slowly. Listen for the two new tones spreading away from the original pitch.",
-   "folder": "modulation"
+   "folder": "modulation",
+   "icon": "link"
   },
   {
    "id": "patch-tremolo",
    "name": "TREMOLO PATCH",
    "path": "spl/effects/modulation/patch-tremolo.spl",
    "about": "Turn Depth up and notice how far the level falls between pulses. Rate sets their speed.",
-   "folder": "modulation"
+   "folder": "modulation",
+   "icon": "link"
   },
   {
    "id": "pitch-ring",
@@ -404,7 +455,8 @@
    "path": "spl/effects/modulation/pitch-ring.spl",
    "about": "Play one note at a time. The sine follows your pitch, so the clang stays in tune up and down the keyboard.",
    "folder": "modulation",
-   "makes": "PITCH RING"
+   "makes": "PITCH RING",
+   "icon": "fx:RING MOD"
   },
   {
    "id": "ring-mod",
@@ -412,7 +464,8 @@
    "path": "spl/effects/modulation/ring-mod.spl",
    "about": "Sweep Frequency slowly. Each pitch splits into two. Raise Drift to hear the pair move, then raise Shape to add more pairs.",
    "folder": "modulation",
-   "makes": "RING MOD"
+   "makes": "RING MOD",
+   "icon": "fx:RING MOD"
   },
   {
    "id": "trance-gate",
@@ -420,7 +473,8 @@
    "path": "spl/effects/modulation/trance-gate.spl",
    "about": "Turn Depth up and listen to the gaps. Raise Swing to delay every other opening. In Source, replace an x with a dot to skip that step.",
    "folder": "modulation",
-   "makes": "TRANCE GATE"
+   "makes": "TRANCE GATE",
+   "icon": "fx:TRANCE GATE"
   },
   {
    "id": "tremolo",
@@ -428,7 +482,8 @@
    "path": "spl/effects/modulation/tremolo.spl",
    "about": "Set Depth to full. Double the pulse and count the swells between beat lines.",
    "folder": "modulation",
-   "makes": "TREMOLO"
+   "makes": "TREMOLO",
+   "icon": "pMod"
   },
   {
    "id": "vhs",
@@ -436,7 +491,8 @@
    "path": "spl/effects/modulation/vhs.spl",
    "about": "Hold a key and raise Tracking. Listen for the pitch to drift. Turn Tracking down and raise Ticks to hear the rotating heads switch.",
    "folder": "modulation",
-   "makes": "VHS"
+   "makes": "VHS",
+   "icon": "fx:VHS"
   },
   {
    "id": "diffuser",
@@ -444,7 +500,8 @@
    "path": "spl/effects/space/diffuser.spl",
    "about": "Set Mix to 100 and Ring to zero. Raise Diffuse to scatter a single hit into a cloud of echoes.",
    "folder": "space",
-   "makes": "DIFFUSER"
+   "makes": "DIFFUSER",
+   "icon": "fx:HALL"
   },
   {
    "id": "mid-side",
@@ -452,14 +509,16 @@
    "path": "spl/effects/space/mid-side.spl",
    "about": "Raise Side low cut to 150 Hz. The bass moves to the centre and the rest keeps its width.",
    "folder": "space",
-   "makes": "MID SIDE"
+   "makes": "MID SIDE",
+   "icon": "fx:WIDER"
   },
   {
    "id": "patch-fdn-4",
    "name": "FDN 4 PATCH",
    "path": "spl/effects/space/patch-fdn-4.spl",
    "about": "Begin with a short hit. Raise Decay and listen to four lines of echoes merge into a room.",
-   "folder": "space"
+   "folder": "space",
+   "icon": "link"
   },
   {
    "id": "wider",
@@ -467,7 +526,8 @@
    "path": "spl/effects/space/wider.spl",
    "about": "Raise Width with headphones on. Switch Mono on and listen for what disappears when the channels meet.",
    "folder": "space",
-   "makes": "WIDER"
+   "makes": "WIDER",
+   "icon": "fx:WIDER"
   },
   {
    "id": "band-shuffle",
@@ -475,7 +535,8 @@
    "path": "spl/effects/spectral/band-shuffle.spl",
    "about": "Set Every to one beat. Listen for a different part of the buzz to jump forward each beat. Raise Spread to pull neighbouring bands apart.",
    "folder": "spectral",
-   "makes": "BAND SHUFFLE"
+   "makes": "BAND SHUFFLE",
+   "icon": "fx:VOCODER"
   },
   {
    "id": "chaos-vocoder",
@@ -483,49 +544,56 @@
    "path": "spl/effects/spectral/chaos-vocoder.spl",
    "about": "Set Every to two beats. Raise Chaos and listen in stereo. The bands scatter, then meet in the centre every other beat.",
    "folder": "spectral",
-   "makes": "CHAOS VOCODER"
+   "makes": "CHAOS VOCODER",
+   "icon": "fx:VOCODER"
   },
   {
    "id": "patch-bank-vocoder",
    "name": "BANK VOCODER PATCH",
    "path": "spl/effects/spectral/patch-bank-vocoder.spl",
    "about": "Choose a second input. Increase Release and listen to each band hold its level longer.",
-   "folder": "spectral"
+   "folder": "spectral",
+   "icon": "link"
   },
   {
    "id": "patch-escalator",
    "name": "ESCALATOR PATCH",
    "path": "spl/effects/spectral/patch-escalator.spl",
    "about": "Choose how many strong frequencies to keep. Raise Climb and listen for them to move upwards.",
-   "folder": "spectral"
+   "folder": "spectral",
+   "icon": "link"
   },
   {
    "id": "patch-spectral-blur",
    "name": "SPECTRAL BLUR PATCH",
    "path": "spl/effects/spectral/patch-spectral-blur.spl",
    "about": "Raise Blur while playing short sounds. Listen to their edges melt into one another.",
-   "folder": "spectral"
+   "folder": "spectral",
+   "icon": "link"
   },
   {
    "id": "patch-spectral-freeze",
    "name": "SPECTRAL FREEZE PATCH",
    "path": "spl/effects/spectral/patch-spectral-freeze.spl",
    "about": "Move Hold above halfway during a sound, then stop playing. Listen to the captured spectrum.",
-   "folder": "spectral"
+   "folder": "spectral",
+   "icon": "link"
   },
   {
    "id": "patch-spectral-morph",
    "name": "SPECTRAL MORPH PATCH",
    "path": "spl/effects/spectral/patch-spectral-morph.spl",
    "about": "Choose a second input. Move Levels first, then Phases, and compare what each takes from that sound.",
-   "folder": "spectral"
+   "folder": "spectral",
+   "icon": "link"
   },
   {
    "id": "patch-whisper-robot",
    "name": "WHISPER/ROBOT PATCH",
    "path": "spl/effects/spectral/patch-whisper-robot.spl",
    "about": "Turn Whisper up. Listen for the pitched robot voice turning into breath.",
-   "folder": "spectral"
+   "folder": "spectral",
+   "icon": "link"
   },
   {
    "id": "eight-strings",
@@ -533,7 +601,8 @@
    "path": "spl/effects/string/eight-strings.spl",
    "about": "Play a drum or a short chord through it. Turn Detune up until the eight strings shimmer, then add Drive.",
    "folder": "string",
-   "makes": "EIGHT STRINGS"
+   "makes": "EIGHT STRINGS",
+   "icon": "fx:RESONATOR"
   },
   {
    "id": "plucked-string",
@@ -541,7 +610,8 @@
    "path": "spl/effects/string/plucked-string.spl",
    "about": "Raise Decay to hear the two strings ring together. Turn on Follow and move Test note.",
    "folder": "string",
-   "makes": "PLUCKED STRING"
+   "makes": "PLUCKED STRING",
+   "icon": "oPLUCK"
   },
   {
    "id": "stiff-string",
@@ -549,7 +619,8 @@
    "path": "spl/effects/string/stiff-string.spl",
    "about": "Set Pitch to E4. Raise Stiffness and watch the upper peaks move right of the numbered lines.",
    "folder": "string",
-   "makes": "STIFF STRING"
+   "makes": "STIFF STRING",
+   "icon": "oPLUCK"
   },
   {
    "id": "string",
@@ -557,7 +628,8 @@
    "path": "spl/effects/string/string.spl",
    "about": "Move Test note to hear the string retune. Turn Follow off to use the fixed pitch.",
    "folder": "string",
-   "makes": "SECOND STRING"
+   "makes": "SECOND STRING",
+   "icon": "oPLUCK"
   },
   {
    "id": "three-combs",
@@ -565,14 +637,16 @@
    "path": "spl/effects/string/three-combs.spl",
    "about": "Play a drum through it. Tune Second and Third to 7 and 12 semitones for a chord that rings from every hit.",
    "folder": "string",
-   "makes": "THREE COMBS"
+   "makes": "THREE COMBS",
+   "icon": "fx:RESONATOR"
   },
   {
    "id": "vinyl",
    "name": "VINYL",
    "path": "spl/effects/vinyl.spl",
    "about": "Raise Wear past halfway. Listen for the scratch once a turn. Switch from 33 to 45 and count how often it returns.",
-   "makes": "VINYL"
+   "makes": "VINYL",
+   "icon": "fx:VINYL"
   }
  ],
  "mangles": [
@@ -764,139 +838,162 @@
    "id": "01-half",
    "name": "HALF SPEED",
    "path": "spl/clip-mangles/01-half.spl",
-   "about": "Let one beat of movement take two beats."
+   "about": "Let one beat of movement take two beats.",
+   "icon": "clipHalf"
   },
   {
    "id": "02-normal",
    "name": "NORMAL SPEED",
    "path": "spl/clip-mangles/02-normal.spl",
-   "about": "Restore the original speed and keep the other changes."
+   "about": "Restore the original speed and keep the other changes.",
+   "icon": "clipNormal"
   },
   {
    "id": "03-double",
    "name": "DOUBLE SPEED",
    "path": "spl/clip-mangles/03-double.spl",
-   "about": "Fit two beats of movement into one."
+   "about": "Fit two beats of movement into one.",
+   "icon": "clipDouble"
   },
   {
    "id": "04-reverse",
    "name": "REVERSE",
    "path": "spl/clip-mangles/04-reverse.spl",
-   "about": "Run backward from the end of the picture or repeat window."
+   "about": "Run backward from the end of the picture or repeat window.",
+   "icon": "clipReverse"
   },
   {
    "id": "05-forward",
    "name": "FORWARD",
    "path": "spl/clip-mangles/05-forward.spl",
-   "about": "Play from the beginning of the source window."
+   "about": "Play from the beginning of the source window.",
+   "icon": "clipForward"
   },
   {
    "id": "06-quarter",
    "name": "REPEAT ONE BEAT",
    "path": "spl/clip-mangles/06-quarter.spl",
-   "about": "Return to the first beat on every pulse."
+   "about": "Return to the first beat on every pulse.",
+   "icon": "clipBeat"
   },
   {
    "id": "07-eighth",
    "name": "REPEAT HALF BEAT",
    "path": "spl/clip-mangles/07-eighth.spl",
-   "about": "Repeat two sixteenths. Try it on a spinning shape."
+   "about": "Repeat two sixteenths. Try it on a spinning shape.",
+   "icon": "clipHalfBeat"
   },
   {
    "id": "08-bar",
    "name": "REPEAT ONE BAR",
    "path": "spl/clip-mangles/08-bar.spl",
-   "about": "Repeat the first bar of a longer scene."
+   "about": "Repeat the first bar of a longer scene.",
+   "icon": "clipBar"
   },
   {
    "id": "09-hold",
    "name": "HOLD LAST FRAME",
    "path": "spl/clip-mangles/09-hold.spl",
-   "about": "Loop or freeze at the end. Zero uses the whole scene."
+   "about": "Loop or freeze at the end. Zero uses the whole scene.",
+   "icon": "clipHold"
   },
   {
    "id": "10-skip",
    "name": "SKIP FIRST BEAT",
    "path": "spl/clip-mangles/10-skip.spl",
-   "about": "Start partway through the scene. Four sixteenths skip one beat."
+   "about": "Start partway through the scene. Four sixteenths skip one beat.",
+   "icon": "vidSkip"
   },
   {
    "id": "11-mirror",
    "name": "MIRROR",
    "path": "spl/clip-mangles/11-mirror.spl",
-   "about": "Flip the picture left to right."
+   "about": "Flip the picture left to right.",
+   "icon": "clipMirror"
   },
   {
    "id": "12-crop",
    "name": "CLOSE UP",
    "path": "spl/clip-mangles/12-crop.spl",
-   "about": "Fill the screen with the middle of the picture."
+   "about": "Fill the screen with the middle of the picture.",
+   "icon": "magnifier"
   },
   {
    "id": "13-cycle",
    "name": "CYCLE COLOURS",
    "path": "spl/clip-mangles/13-cycle.spl",
-   "about": "Choose how many colours to move through each beat. Keep index zero for keying."
+   "about": "Choose how many colours to move through each beat. Keep index zero for keying.",
+   "icon": "vidTest"
   },
   {
    "id": "14-backspin",
    "name": "BACKSPIN",
    "path": "spl/clip-mangles/14-backspin.spl",
-   "about": "Mirror a loop and play it backward. Four sixteenths make a beat."
+   "about": "Mirror a loop and play it backward. Four sixteenths make a beat.",
+   "icon": "clipSpin"
   },
   {
    "id": "15-reset",
    "name": "RESET CLIP",
    "path": "spl/clip-mangles/15-reset.spl",
-   "about": "Remove all changes to this appearance."
+   "about": "Remove all changes to this appearance.",
+   "icon": "undo"
   },
   {
    "id": "16-bounce",
    "name": "BOUNCE",
    "path": "spl/clip-mangles/16-bounce.spl",
-   "about": "Play the loop forward, then backward."
+   "about": "Play the loop forward, then backward.",
+   "icon": "clipBounce"
   },
   {
    "id": "17-advance",
    "name": "ADVANCE",
    "path": "spl/clip-mangles/17-advance.spl",
-   "about": "Move the start later on each pass. Count the distance in sixteenths."
+   "about": "Move the start later on each pass. Count the distance in sixteenths.",
+   "icon": "clipAdvance"
   },
   {
    "id": "18-reflect",
    "name": "TRADE SIDES",
    "path": "spl/clip-mangles/18-reflect.spl",
-   "about": "Swap left and right on alternate passes. Works on stills too."
+   "about": "Swap left and right on alternate passes. Works on stills too.",
+   "icon": "clipTrade"
   },
   {
    "id": "19-fixed",
    "name": "SAME EACH PASS",
    "path": "spl/clip-mangles/19-fixed.spl",
-   "about": "Keep the repeat and turn off its changes."
+   "about": "Keep the repeat and turn off its changes.",
+   "icon": "loop"
   },
   {
    "id": "20-pull-back",
    "name": "FULL FRAME",
    "path": "spl/clip-mangles/20-pull-back.spl",
-   "about": "Undo the close-up. Keep the timing, mirror and colour changes."
+   "about": "Undo the close-up. Keep the timing, mirror and colour changes.",
+   "icon": "full"
   },
   {
    "id": "21-retreat",
    "name": "STEP BACK",
    "path": "spl/clip-mangles/21-retreat.spl",
-   "about": "Start earlier on each pass. Wrap around to the end of the scene."
+   "about": "Start earlier on each pass. Wrap around to the end of the scene.",
+   "icon": "clipRetreat"
   },
   {
    "id": "22-shuttle",
    "name": "SHUTTLE",
    "path": "spl/clip-mangles/22-shuttle.spl",
-   "about": "Loop a few frames. Shift the start each pass and watch the picture turn."
+   "about": "Loop a few frames. Shift the start each pass and watch the picture turn.",
+   "icon": "clipBounce"
   },
   {
    "id": "23-adjust",
    "name": "ADJUST",
    "path": "spl/clip-mangles/23-adjust.spl",
-   "about": "Start with this clip's settings. Try a change, then compare with Before."
+   "about": "Start with this clip's settings. Try a change, then compare with Before.",
+   "icon": "vidAdjust"
   }
  ],
  "lessons": [
@@ -910,7 +1007,8 @@
    "id": "bell",
    "name": "A BELL FROM TWO WAVES",
    "path": "spl/lessons/bell.spl",
-   "about": "Shape the strike and ring of a bell with two oscillators."
+   "about": "Shape the strike and ring of a bell with two oscillators.",
+   "icon": "oFM"
   },
   {
    "id": "bounce",
@@ -922,7 +1020,8 @@
    "id": "cube",
    "name": "A CUBE OF WAVES",
    "path": "spl/lessons/cube.spl",
-   "about": "Make a cube of waves from a function, name places in it and send the sound along a path."
+   "about": "Make a cube of waves from a function, name places in it and send the sound along a path.",
+   "icon": "cube16"
   },
   {
    "id": "echo",
@@ -952,7 +1051,8 @@
    "id": "one",
    "name": "ONE NOTE",
    "path": "spl/lessons/one.spl",
-   "about": "Make a rhythm with one key. Add an echoing voice and choose an ending."
+   "about": "Make a rhythm with one key. Add an echoing voice and choose an ending.",
+   "icon": "pPattern"
   },
   {
    "id": "space",
@@ -970,7 +1070,8 @@
    "id": "three",
    "name": "THREE AGAINST TWO",
    "path": "spl/lessons/three.spl",
-   "about": "Play triplets over a steady pair of notes."
+   "about": "Play triplets over a steady pair of notes.",
+   "icon": "mg:EUCLID"
   },
   {
    "id": "tremolo",
@@ -1052,43 +1153,50 @@
    "id": "accent",
    "name": "ACCENT",
    "path": "spl/panels/accent.spl",
-   "about": "Shift the emphasis without moving a note. Count chords as one attack."
+   "about": "Shift the emphasis without moving a note. Count chords as one attack.",
+   "icon": "noteEmphasis"
   },
   {
    "id": "drift",
    "name": "DRIFT",
    "path": "spl/panels/drift.spl",
-   "about": "Shift only the chosen hits. Hear them walk past the steady beat."
+   "about": "Shift only the chosen hits. Hear them walk past the steady beat.",
+   "icon": "noteDrift"
   },
   {
    "id": "fold",
    "name": "FOLD",
    "path": "spl/panels/fold.spl",
-   "about": "Reflect high notes across a movable pitch. Let the low notes hold steady."
+   "about": "Reflect high notes across a movable pitch. Let the low notes hold steady.",
+   "icon": "noteFold"
   },
   {
    "id": "interval",
    "name": "INTERVAL",
    "path": "spl/panels/interval.spl",
-   "about": "Change the spelling of a note and watch what happens to the interval."
+   "about": "Change the spelling of a note and watch what happens to the interval.",
+   "icon": "mPOLY"
   },
   {
    "id": "orbit",
    "name": "ORBIT",
    "path": "spl/panels/orbit.spl",
-   "about": "Pass pitches around a circle. Leave the rhythm where it is."
+   "about": "Pass pitches around a circle. Leave the rhythm where it is.",
+   "icon": "noteOrbit"
   },
   {
    "id": "ripple",
    "name": "RIPPLE",
    "path": "spl/panels/ripple.spl",
-   "about": "Turn one note into a little rhythm. The first switch keeps the original."
+   "about": "Turn one note into a little rhythm. The first switch keeps the original.",
+   "icon": "noteRipple"
   },
   {
    "id": "transforms",
    "name": "TRANSFORMS",
    "path": "spl/panels/transforms.spl",
-   "about": "Reshape a phrase in time, pitch, order and shape."
+   "about": "Reshape a phrase in time, pitch, order and shape.",
+   "icon": "noteOrbit"
   }
  ],
  "studios": [
@@ -1096,301 +1204,351 @@
    "id": "acid-line",
    "name": "ACID LINE",
    "path": "spl/studios/acid-line.spl",
-   "about": "Build the beat, write a bass line that squelches, then answer it"
+   "about": "Build the beat, write a bass line that squelches, then answer it",
+   "icon": "studioAcid"
   },
   {
    "id": "acid",
    "name": "ACID",
    "path": "spl/studios/acid.spl",
-   "about": "Edit two bass lines, tap in drums and record filter moves as you play"
+   "about": "Edit two bass lines, tap in drums and record filter moves as you play",
+   "icon": "studioAcid"
   },
   {
    "id": "bandstand-live",
    "name": "BANDSTAND LIVE",
    "path": "spl/studios/bandstand-live.spl",
-   "about": "A bandstand for several players, with places on the stage, cues and a mixer"
+   "about": "A bandstand for several players, with places on the stage, cues and a mixer",
+   "icon": "pBand"
   },
   {
    "id": "breaks-resample",
    "name": "BREAKS & RESAMPLE",
    "path": "spl/studios/breaks-resample.spl",
-   "about": "Shape a resonant bassline and set its accents against a break"
+   "about": "Shape a resonant bassline and set its accents against a break",
+   "icon": "studioDnb"
   },
   {
    "id": "build-instrument",
    "name": "BUILD INSTRUMENT",
    "path": "spl/studios/build-instrument.spl",
-   "about": "Build a hybrid instrument from a wavefolder, FM and a low-pass gate"
+   "about": "Build a hybrid instrument from a wavefolder, FM and a low-pass gate",
+   "icon": "studioWest200"
   },
   {
    "id": "cabinet",
    "name": "CABINET",
    "path": "spl/studios/cabinet.spl",
-   "about": "Patch the big cabinet from one oscillator to its sequencer and filter bank"
+   "about": "Patch the big cabinet from one oscillator to its sequencer and filter bank",
+   "icon": "studioCabinet"
   },
   {
    "id": "chord-compass",
    "name": "CHORD COMPASS",
    "path": "spl/studios/chord-compass.spl",
-   "about": "Pure-SPL harmonic compass: walk the circle of fifths, chromatic semitones, Neo-Riemannian P/R/L, tritone subs & inversions live with smooth voice-leading."
+   "about": "Pure-SPL harmonic compass: walk the circle of fifths, chromatic semitones, Neo-Riemannian P/R/L, tritone subs & inversions live with smooth voice-leading.",
+   "icon": "studioWest"
   },
   {
    "id": "chords",
    "name": "CHORDS",
    "path": "spl/studios/chords.spl",
-   "about": "Learn I, IV, V and vi, the four chords of pop, then write your own"
+   "about": "Learn I, IV, V and vi, the four chords of pop, then write your own",
+   "icon": "chord"
   },
   {
    "id": "cubes",
    "name": "CUBES",
    "path": "spl/studios/cubes.spl",
-   "about": "Move a point through a cube of waves, then of chords and of drums"
+   "about": "Move a point through a cube of waves, then of chords and of drums",
+   "icon": "cube16"
   },
   {
    "id": "dj",
    "name": "DJ",
    "path": "spl/studios/dj.spl",
-   "about": "Two records and a mixer, to match the tempo, swap the bass and cross over"
+   "about": "Two records and a mixer, to match the tempo, swap the bass and cross over",
+   "icon": "clipSpin"
   },
   {
    "id": "drum-and-bass",
    "name": "DRUM AND BASS",
    "path": "spl/studios/drum-and-bass.spl",
-   "about": "Chop a break and make it roll, put a reese under it, then switch to half-time"
+   "about": "Chop a break and make it roll, put a reese under it, then switch to half-time",
+   "icon": "studioDnb"
   },
   {
    "id": "dub-cartridge",
    "name": "DUB CARTRIDGE",
    "path": "spl/studios/dub-cartridge.spl",
-   "about": "All-in-one SPL cartridge: embedded Track 2 dub synth patch, TAPE echo insert, chord stabs, tape throw, XY orb, automation, mixer & coach."
+   "about": "All-in-one SPL cartridge: embedded Track 2 dub synth patch, TAPE echo insert, chord stabs, tape throw, XY orb, automation, mixer & coach.",
+   "icon": "studioEast"
   },
   {
    "id": "ear",
    "name": "EAR TRAINING",
    "path": "spl/studios/ear.spl",
-   "about": "Hear a sound and pick what it was, from up or down to the chords"
+   "about": "Hear a sound and pick what it was, from up or down to the chords",
+   "icon": "speaker"
   },
   {
    "id": "east-coast",
    "name": "EAST COAST",
    "path": "spl/studios/east-coast.spl",
-   "about": "Patch oscillators through a ladder filter and envelopes in a big black modular"
+   "about": "Patch oscillators through a ladder filter and envelopes in a big black modular",
+   "icon": "studioEast"
   },
   {
    "id": "form",
    "name": "FORM",
    "path": "spl/studios/form.spl",
-   "about": "Put a song's sections in order and hear why the chorus lands"
+   "about": "Put a song's sections in order and hear why the chorus lands",
+   "icon": "pSong"
   },
   {
    "id": "fux",
    "name": "FUX",
    "path": "spl/studios/fux.spl",
-   "about": "Two-voice counterpoint as Fux taught it in 1725, one species at a time"
+   "about": "Two-voice counterpoint as Fux taught it in 1725, one species at a time",
+   "icon": "studioFux"
   },
   {
    "id": "genre-ears",
    "name": "GENRE EARS",
    "path": "spl/studios/genre-ears.spl",
-   "about": "Hear the band play any genre, a part at a time"
+   "about": "Hear the band play any genre, a part at a time",
+   "icon": "pBand"
   },
   {
    "id": "genres",
    "name": "GENRES",
    "path": "spl/studios/genres.spl",
-   "about": "Pick any genre and learn its pulse, feel, bass, chords and lead"
+   "about": "Pick any genre and learn its pulse, feel, bass, chords and lead",
+   "icon": "pBand"
   },
   {
    "id": "grain-keys",
    "name": "GRAIN KEYS",
    "path": "spl/studios/grain-keys.spl",
-   "about": "GRAIN KEYS: THE GRANULAR OSCILLATOR as a keyboard (docs/STELLATE88.md 56.2). The choir from the library played from"
+   "about": "A choir and two bells played from the keys as clouds of grains.",
+   "icon": "studioGrains"
   },
   {
    "id": "grain-study",
    "name": "GRAIN STUDY",
    "path": "spl/studios/grain-study.spl",
-   "about": "GRAIN STUDY: THE GRANULAR OSCILLATOR in one small piece (docs/ROADMAP.md 1b.3). A choir from the library holds one"
+   "about": "One held chord read back as four grains at once, longer, lower and scattered.",
+   "icon": "studioGrains"
   },
   {
    "id": "gravity-arp",
    "name": "GRAVITY ARP",
    "path": "spl/studios/gravity-arp.spl",
-   "about": "Physics & audio-reactive SPL studio: bouncing arpeggiator particles, Euclidean rhythm polygons, live audio scope, QWERTY & MIDI CC bindings."
+   "about": "Physics & audio-reactive SPL studio: bouncing arpeggiator particles, Euclidean rhythm polygons, live audio scope, QWERTY & MIDI CC bindings.",
+   "icon": "pMod"
   },
   {
    "id": "harmony-lab",
    "name": "HARMONY LAB",
    "path": "spl/studios/harmony-lab.spl",
-   "about": "SPL SDK studio: Circle of Fifths, Notes, Chip, Synth, OST Jam, and XY Pad."
+   "about": "SPL SDK studio: Circle of Fifths, Notes, Chip, Synth, OST Jam, and XY Pad.",
+   "icon": "chord"
   },
   {
    "id": "horns",
    "name": "HORNS & BREATH",
    "path": "spl/studios/horns.spl",
-   "about": "Sculpt brass flare, breath pressure, warm horn chorus and expressive vibrato"
+   "about": "Sculpt brass flare, breath pressure, warm horn chorus and expressive vibrato",
+   "icon": "studioCabinet"
   },
   {
    "id": "life-sequencer",
    "name": "LIFE SEQUENCER",
    "path": "spl/studios/life-sequencer.spl",
-   "about": "Stateful Conway's Game of Life step sequencer in pure SPL that evolves melodies and commits to your song."
+   "about": "Stateful Conway's Game of Life step sequencer in pure SPL that evolves melodies and commits to your song.",
+   "icon": "pMod"
   },
   {
    "id": "melody",
    "name": "MELODY",
    "path": "spl/studios/melody.spl",
-   "about": "Write a tune someone could sing back, over four chords going round"
+   "about": "Write a tune someone could sing back, over four chords going round",
+   "icon": "studioMelody"
   },
   {
    "id": "mix",
    "name": "MIX",
    "path": "spl/studios/mix.spl",
-   "about": "Bring a band's song up from silence, one fader at a time"
+   "about": "Bring a band's song up from silence, one fader at a time",
+   "icon": "pMix"
   },
   {
    "id": "oscillator-study",
    "name": "OSCILLATOR STUDY",
    "path": "spl/studios/oscillator-study.spl",
-   "about": "OSCILLATOR STUDY: THE OSCILLATOR STUDIO's tools in one small piece (docs/ROADMAP.md 1b.2), after the radio studios of"
+   "about": "Nine tuned sources opened by a drum, a swept echo, and noise through octave filters.",
+   "icon": "studioOsc"
   },
   {
    "id": "pendulum-clock",
    "name": "PENDULUM CLOCK",
    "path": "spl/studios/pendulum-clock.spl",
-   "about": "Polyrhythmic swinging pendulums, orbital clock, and generative Euclidean beats in pure SPL."
+   "about": "Polyrhythmic swinging pendulums, orbital clock, and generative Euclidean beats in pure SPL.",
+   "icon": "studioWest"
   },
   {
    "id": "perform-desk",
    "name": "PERFORM DESK",
    "path": "spl/studios/perform-desk.spl",
-   "about": "Pure-SPL live performance desk: OST scene launcher, FX snapshots, XY pad, mixer, automation, and scale keys."
+   "about": "Pure-SPL live performance desk: OST scene launcher, FX snapshots, XY pad, mixer, automation, and scale keys.",
+   "icon": "studioEast"
   },
   {
    "id": "piano-pedals",
    "name": "PIANO & PEDALS",
    "path": "spl/studios/piano-pedals.spl",
-   "about": "Shape piano lid brightness, hammer strike, sympathetic decay and sustain pedal release"
+   "about": "Shape piano lid brightness, hammer strike, sympathetic decay and sustain pedal release",
+   "icon": "studioMelody"
   },
   {
    "id": "pocket-canvas",
    "name": "POCKET CANVAS",
    "path": "spl/studios/pocket-canvas.spl",
-   "about": "Pure-SPL port of Pocket Play: touch harp strings, song-writing chord pads, XY tone orb, and chord lane."
+   "about": "Pure-SPL port of Pocket Play: touch harp strings, song-writing chord pads, XY tone orb, and chord lane.",
+   "icon": "studioWest"
   },
   {
    "id": "pulse",
    "name": "PULSE",
    "path": "spl/studios/pulse.spl",
-   "about": "Tap a drum part, shape single hits and hear how swing changes the song"
+   "about": "Tap a drum part, shape single hits and hear how swing changes the song",
+   "icon": "studioPulse"
   },
   {
    "id": "sing-a-line",
    "name": "SING A LINE",
    "path": "spl/studios/sing-a-line.spl",
-   "about": "Sculpt vocal formants, throat timbre, expressive glide and harmonic choir shimmer"
+   "about": "Sculpt vocal formants, throat timbre, expressive glide and harmonic choir shimmer",
+   "icon": "oVOICE"
   },
   {
    "id": "splice-study",
    "name": "SPLICE STUDY",
    "path": "spl/studios/splice-study.spl",
-   "about": "SPLICE STUDY: the razor blade on the AUDIO track (docs/ROADMAP.md 1b.1). A gong from the library goes onto tape as"
+   "about": "One gong on tape, cut in four, put in another order and spliced.",
+   "icon": "T_SPLICE"
   },
   {
    "id": "synth-drop-lab",
    "name": "SYNTH DROP LAB",
    "path": "spl/studios/synth-drop-lab.spl",
-   "about": "Reactive filter drop studio with arrangement automation, XY pad, chip macros, and live coach."
+   "about": "Reactive filter drop studio with arrangement automation, XY pad, chip macros, and live coach.",
+   "icon": "pMod"
   },
   {
    "id": "tape-study",
    "name": "TAPE STUDY",
    "path": "spl/studios/tape-study.spl",
-   "about": "TAPE STUDY: THE TAPE STUDIO's tools in one small piece (docs/ROADMAP.md 1b.1), after the tape studios of the 1950s."
+   "about": "A hand bell at five speeds and a gong backwards, round a tape loop.",
+   "icon": "studioTape"
   },
   {
    "id": "tape",
    "name": "TAPE",
    "path": "spl/studios/tape.spl",
-   "about": "A phrase on tape: slow it, turn it round, cut, splice, loop, echo and wear it"
+   "about": "A phrase on tape: slow it, turn it round, cut, splice, loop, echo and wear it",
+   "icon": "studioReel"
   },
   {
    "id": "tonnetz-lattice",
    "name": "TONNETZ LATTICE",
    "path": "spl/studios/tonnetz-lattice.spl",
-   "about": "Neo-Riemannian harmonic triangle lattice built purely with SDK canvas_view, automation, and live keys."
+   "about": "Neo-Riemannian harmonic triangle lattice built purely with SDK canvas_view, automation, and live keys.",
+   "icon": "studioEast"
   },
   {
    "id": "tool-echo-chamber",
    "name": "ECHO CHAMBER",
    "path": "spl/studios/tool-echo-chamber.spl",
-   "about": "A loudspeaker and a microphone in a bare room"
+   "about": "A loudspeaker and a microphone in a bare room",
+   "icon": "studioOsc"
   },
   {
    "id": "tool-generation-loss",
    "name": "GENERATION LOSS",
    "path": "spl/studios/tool-generation-loss.spl",
-   "about": "A copy of a copy of a copy, each duller, noisier and less steady"
+   "about": "A copy of a copy of a copy, each duller, noisier and less steady",
+   "icon": "studioTape"
   },
   {
    "id": "tool-grain-cloud",
    "name": "GRAIN CLOUD",
    "path": "spl/studios/tool-grain-cloud.spl",
-   "about": "Four grains at once from the last seconds of the track"
+   "about": "Four grains at once from the last seconds of the track",
+   "icon": "studioGrains"
   },
   {
    "id": "tool-octave-filters",
    "name": "OCTAVE FILTERS",
    "path": "spl/studios/tool-octave-filters.spl",
-   "about": "Eight filters an octave apart, 63 Hz to 8 kHz, two octaves a knob"
+   "about": "Eight filters an octave apart, 63 Hz to 8 kHz, two octaves a knob",
+   "icon": "studioOsc"
   },
   {
    "id": "tool-oscillator-bank",
    "name": "OSCILLATOR BANK",
    "path": "spl/studios/tool-oscillator-bank.spl",
-   "about": "Mix five sine waves, three square waves and noise"
+   "about": "Mix five sine waves, three square waves and noise",
+   "icon": "studioOsc"
   },
   {
    "id": "tool-plate",
    "name": "PLATE",
    "path": "spl/studios/tool-plate.spl",
-   "about": "A steel plate on springs, driven and heard"
+   "about": "A steel plate on springs, driven and heard",
+   "icon": "studioOsc"
   },
   {
    "id": "tool-ring-modulator",
    "name": "RING MODULATOR",
    "path": "spl/studios/tool-ring-modulator.spl",
-   "about": "The track times an oscillator, or its left channel times its right"
+   "about": "The track times an oscillator, or its left channel times its right",
+   "icon": "studioOsc"
   },
   {
    "id": "tool-tape-loop",
    "name": "TAPE LOOP",
    "path": "spl/studios/tool-tape-loop.spl",
-   "about": "A loop of tape past four playback heads, the last recorded again"
+   "about": "A loop of tape past four playback heads, the last recorded again",
+   "icon": "studioTape"
   },
   {
    "id": "tool-wobbulator",
    "name": "WOBBULATOR",
    "path": "spl/studios/tool-wobbulator.spl",
-   "about": "A sine swept up and down by a slower one"
+   "about": "A sine swept up and down by a slower one",
+   "icon": "studioOsc"
   },
   {
    "id": "tool-wow-and-flutter",
    "name": "WOW AND FLUTTER",
    "path": "spl/studios/tool-wow-and-flutter.spl",
-   "about": "A transport never quite steady, so the pitch wanders and shakes"
+   "about": "A transport never quite steady, so the pitch wanders and shakes",
+   "icon": "studioTape"
   },
   {
    "id": "west-200",
    "name": "WEST 200",
    "path": "spl/studios/west-200.spl",
-   "about": "Patch the cream cabinet from one complex oscillator to a patch that plays itself"
+   "about": "Patch the cream cabinet from one complex oscillator to a patch that plays itself",
+   "icon": "studioWest200"
   },
   {
    "id": "west-coast",
    "name": "WEST COAST",
    "path": "spl/studios/west-coast.spl",
-   "about": "Bend sines into timbre and strike it through a low pass gate in a cream modular"
+   "about": "Bend sines into timbre and strike it through a low pass gate in a cream modular",
+   "icon": "studioWest"
   }
  ],
  "racks": [
@@ -1398,193 +1556,225 @@
    "id": "acid-box",
    "name": "ACID BOX",
    "path": "spl/racks/acid-box.spl",
-   "about": "A saw through a diode filter, a short envelope and accents: the talking bass."
+   "about": "A saw through a diode filter, a short envelope and accents: the talking bass.",
+   "icon": "studioAcid"
   },
   {
    "id": "acid-pair",
    "name": "ACID PAIR",
    "path": "spl/racks/acid-pair.spl",
-   "about": "Two saws through two diode filters, each with its own knobs: a line and its answer."
+   "about": "Two saws through two diode filters, each with its own knobs: a line and its answer.",
+   "icon": "studioAcid"
   },
   {
    "id": "cabinet-15-bass",
    "name": "CABINET 15 BASS",
    "path": "spl/racks/cabinet-15-bass.spl",
-   "about": "Two square waves into a ladder near singing: a bass that quacks."
+   "about": "Two square waves into a ladder near singing: a bass that quacks.",
+   "icon": "T_OSC"
   },
   {
    "id": "cabinet-15-wind",
    "name": "CABINET 15 WIND",
    "path": "spl/racks/cabinet-15-wind.spl",
-   "about": "Noise through a whistling filter: wind with a note in it."
+   "about": "Noise through a whistling filter: wind with a note in it.",
+   "icon": "T_OSC"
   },
   {
    "id": "cabinet-15",
    "name": "CABINET 15",
    "path": "spl/racks/cabinet-15.spl",
-   "about": "The small cabinet: three oscillators, the ladder, two envelopes, one amplifier."
+   "about": "The small cabinet: three oscillators, the ladder, two envelopes, one amplifier.",
+   "icon": "T_OSC"
   },
   {
    "id": "cabinet-35-brass",
    "name": "CABINET 35 BRASS",
    "path": "spl/racks/cabinet-35-brass.spl",
-   "about": "Three sawtooths that swell open: the ladder follows a slow envelope."
+   "about": "Three sawtooths that swell open: the ladder follows a slow envelope.",
+   "icon": "T_OSC"
   },
   {
    "id": "cabinet-35-choir",
    "name": "CABINET 35 CHOIR",
    "path": "spl/racks/cabinet-35-choir.spl",
-   "about": "A held chord tone through fixed bands, wavering slowly."
+   "about": "A held chord tone through fixed bands, wavering slowly.",
+   "icon": "T_OSC"
   },
   {
    "id": "cabinet-35",
    "name": "CABINET 35",
    "path": "spl/racks/cabinet-35.spl",
-   "about": "The middle cabinet: three oscillators, coupled filters, the fixed filter, a ribbon."
+   "about": "The middle cabinet: three oscillators, coupled filters, the fixed filter, a ribbon.",
+   "icon": "T_OSC"
   },
   {
    "id": "cabinet-55-bass",
    "name": "CABINET 55 BASS",
    "path": "spl/racks/cabinet-55-bass.spl",
-   "about": "Three oscillators a few cents apart into the ladder: the big cabinet's fat bass."
+   "about": "Three oscillators a few cents apart into the ladder: the big cabinet's fat bass.",
+   "icon": "T_OSC"
   },
   {
    "id": "cabinet-55-bell",
    "name": "CABINET 55 BELL",
    "path": "spl/racks/cabinet-55-bell.spl",
-   "about": "Two oscillators made a bell by the frequency shifter."
+   "about": "Two oscillators made a bell by the frequency shifter.",
+   "icon": "T_OSC"
   },
   {
    "id": "cabinet-55-burble",
    "name": "CABINET 55 BURBLE",
    "path": "spl/racks/cabinet-55-burble.spl",
-   "about": "Random steps into the ringing ladder: the sample and hold burble."
+   "about": "Random steps into the ringing ladder: the sample and hold burble.",
+   "icon": "T_OSC"
   },
   {
    "id": "cabinet-55-drone",
    "name": "CABINET 55 DRONE",
    "path": "spl/racks/cabinet-55-drone.spl",
-   "about": "A slow drone of three oscillators and noise through the fixed filter bank."
+   "about": "A slow drone of three oscillators and noise through the fixed filter bank.",
+   "icon": "T_OSC"
   },
   {
    "id": "cabinet-55-duet",
    "name": "CABINET 55 DUET",
    "path": "spl/racks/cabinet-55-duet.spl",
-   "about": "Two sequencers and two oscillator banks: a lead and the bass under it."
+   "about": "Two sequencers and two oscillator banks: a lead and the bass under it.",
+   "icon": "T_OSC"
   },
   {
    "id": "cabinet-55-sequence",
    "name": "CABINET 55 SEQUENCE",
    "path": "spl/racks/cabinet-55-sequence.spl",
-   "about": "A line of 24 stages from the sequencer's three rows, through the ladder."
+   "about": "A line of 24 stages from the sequencer's three rows, through the ladder.",
+   "icon": "T_OSC"
   },
   {
    "id": "cabinet-55-sync",
    "name": "CABINET 55 SYNC",
    "path": "spl/racks/cabinet-55-sync.spl",
-   "about": "A synced oscillator swept by an envelope: the big cabinet's lead."
+   "about": "A synced oscillator swept by an envelope: the big cabinet's lead.",
+   "icon": "T_OSC"
   },
   {
    "id": "cabinet-55",
    "name": "CABINET 55",
    "path": "spl/racks/cabinet-55.spl",
-   "about": "Forty modules: two banks of oscillators, two sequencers, a fixed filter bank."
+   "about": "Forty modules: two banks of oscillators, two sequencers, a fixed filter bank.",
+   "icon": "T_OSC"
   },
   {
    "id": "dnb-rig",
    "name": "DNB RIG",
    "path": "spl/racks/dnb-rig.spl",
-   "about": "A break kit, a sub, a reese of two detuned saws and a stab, at 172."
+   "about": "A break kit, a sub, a reese of two detuned saws and a stab, at 172.",
+   "icon": "studioDnb"
   },
   {
    "id": "east-coast",
    "name": "EAST COAST CABINET",
    "path": "spl/racks/east-coast.spl",
-   "about": "Three oscillators, a ladder filter, two envelopes, an LFO and sample and hold."
+   "about": "Three oscillators, a ladder filter, two envelopes, an LFO and sample and hold.",
+   "icon": "studioEast"
   },
   {
    "id": "east",
    "name": "EAST BASS",
    "path": "spl/racks/east.spl",
-   "about": "Two oscillators and noise through a swept four-pole filter: a classic bass."
+   "about": "Two oscillators and noise through a swept four-pole filter: a classic bass.",
+   "icon": "T_OSC"
   },
   {
    "id": "west-200",
    "name": "WEST 200",
    "path": "spl/racks/west-200.spl",
-   "about": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty."
+   "about": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty.",
+   "icon": "studioWest"
   },
   {
    "id": "west-208",
    "name": "WEST 208",
    "path": "spl/racks/west-208.spl",
-   "about": "The suitcase instrument: a pulser, a sequencer, a complex oscillator, two gates."
+   "about": "The suitcase instrument: a pulser, a sequencer, a complex oscillator, two gates.",
+   "icon": "studioWest"
   },
   {
    "id": "west-cabinet-arcs",
    "name": "WEST CABINET ARCS",
    "path": "spl/racks/west-cabinet-arcs.spl",
-   "about": "The arbitrary function generator drawing a melody, its curves and its times."
+   "about": "The arbitrary function generator drawing a melody, its curves and its times.",
+   "icon": "studioWest"
   },
   {
    "id": "west-cabinet-bell",
    "name": "WEST CABINET BELL",
    "path": "spl/racks/west-cabinet-bell.spl",
-   "about": "A struck complex oscillator shifted off its harmonics into a bell."
+   "about": "A struck complex oscillator shifted off its harmonics into a bell.",
+   "icon": "studioWest"
   },
   {
    "id": "west-cabinet-bongos",
    "name": "WEST CABINET BONGOS",
    "path": "spl/racks/west-cabinet-bongos.spl",
-   "about": "Two sines struck through low pass gates, two against three."
+   "about": "Two sines struck through low pass gates, two against three.",
+   "icon": "studioWest"
   },
   {
    "id": "west-cabinet-drift",
    "name": "WEST CABINET DRIFT",
    "path": "spl/racks/west-cabinet-drift.spl",
-   "about": "Slow cycling functions and chance sweeping a complex oscillator."
+   "about": "Slow cycling functions and chance sweeping a complex oscillator.",
+   "icon": "studioWest"
   },
   {
    "id": "west-cabinet-vocoder",
    "name": "WEST CABINET VOCODER",
    "path": "spl/racks/west-cabinet-vocoder.spl",
-   "about": "Two spectral processors make a drone speak with a struck voice."
+   "about": "Two spectral processors make a drone speak with a struck voice.",
+   "icon": "studioWest"
   },
   {
    "id": "west-cabinet",
    "name": "WEST CABINET",
    "path": "spl/racks/west-cabinet.spl",
-   "about": "Twenty-seven cream panels patched to play by themselves from one held key."
+   "about": "Twenty-seven cream panels patched to play by themselves from one held key.",
+   "icon": "studioWest"
   },
   {
    "id": "west-coast",
    "name": "WEST COAST CABINET",
    "path": "spl/racks/west-coast.spl",
-   "about": "A complex oscillator, two function generators, uncertainty and a low pass gate."
+   "about": "A complex oscillator, two function generators, uncertainty and a low pass gate.",
+   "icon": "studioWest"
   },
   {
    "id": "west-suitcase-bongos",
    "name": "WEST SUITCASE BONGOS",
    "path": "spl/racks/west-suitcase-bongos.spl",
-   "about": "Short strikes through a low pass gate, pitched by chance."
+   "about": "Short strikes through a low pass gate, pitched by chance.",
+   "icon": "studioWest"
   },
   {
    "id": "west-suitcase-tides",
    "name": "WEST SUITCASE TIDES",
    "path": "spl/racks/west-suitcase-tides.spl",
-   "about": "A slow envelope, a wandering voltage and a fold that rises and falls."
+   "about": "A slow envelope, a wandering voltage and a fold that rises and falls.",
+   "icon": "studioWest"
   },
   {
    "id": "west-suitcase",
    "name": "WEST SUITCASE",
    "path": "spl/racks/west-suitcase.spl",
-   "about": "The suitcase instrument whole: nine panels, played from its touch keys."
+   "about": "The suitcase instrument whole: nine panels, played from its touch keys.",
+   "icon": "studioWest"
   },
   {
    "id": "west",
    "name": "WEST PLUCK",
    "path": "spl/racks/west.spl",
-   "about": "A complex sine folded for harmonics and struck through a low-pass gate."
+   "about": "A complex sine folded for harmonics and struck through a low-pass gate.",
+   "icon": "studioWest"
   }
  ],
  "pictures": [
@@ -1592,283 +1782,350 @@
    "id": "80-cassette",
    "name": "SIDE B",
    "path": "spl/pictures/80-cassette.spl",
-   "about": "Watch the reels spin behind the label. Change Turns to wind the tape faster."
+   "about": "Watch the reels spin behind the label. Change Turns to wind the tape faster.",
+   "icon": "rx:BACKSPIN",
+   "gallery": "1980s Loops"
   },
   {
    "id": "80-channel",
    "name": "CHANNEL 8",
    "path": "spl/pictures/80-channel.spl",
-   "about": "Two offset shadows split into colour and snap back under the station name."
+   "about": "Two offset shadows split into colour and snap back under the station name.",
+   "icon": "pVid",
+   "gallery": "1980s Loops"
   },
   {
    "id": "80-city",
    "name": "LAST TRAIN",
    "path": "spl/pictures/80-city.spl",
-   "about": "Watch the near buildings slide past the distant skyline. Move the moon behind the towers."
+   "about": "Watch the near buildings slide past the distant skyline. Move the moon behind the towers.",
+   "icon": "rx:SPEED UP",
+   "gallery": "1980s Loops"
   },
   {
    "id": "80-coast",
    "name": "PACIFIC 88",
    "path": "spl/pictures/80-coast.spl",
-   "about": "Follow the stripes toward the horizon. Move the sun down behind the ridge."
+   "about": "Follow the stripes toward the horizon. Move the sun down behind the ridge.",
+   "icon": "rx:TAKEOFF",
+   "gallery": "1980s Loops"
   },
   {
    "id": "80-confetti",
    "name": "MEMPHIS SHUFFLE",
    "path": "spl/pictures/80-confetti.spl",
-   "about": "Push the dots apart. The zigzags keep their place while the triangles dance."
+   "about": "Push the dots apart. The zigzags keep their place while the triangles dance.",
+   "icon": "rx:SHUFFLE",
+   "gallery": "1980s Loops"
   },
   {
    "id": "80-levels",
    "name": "PEAK HOLD",
    "path": "spl/pictures/80-levels.spl",
-   "about": "Switch off beats 1, 3, 5 and 7. Watch the meters jump on the backbeat. Offset sends the wave across the display."
+   "about": "Switch off beats 1, 3, 5 and 7. Watch the meters jump on the backbeat. Offset sends the wave across the display.",
+   "icon": "eqBands",
+   "gallery": "1980s Loops"
   },
   {
    "id": "80-orbit",
    "name": "SATELLITES",
    "path": "spl/pictures/80-orbit.spl",
-   "about": "Three satellites trace the same tilted rings that hold the centre in place."
+   "about": "Three satellites trace the same tilted rings that hold the centre in place.",
+   "icon": "rx:SHUFFLE",
+   "gallery": "1980s Loops"
   },
   {
    "id": "80-prism",
    "name": "PRISM CLUB",
    "path": "spl/pictures/80-prism.spl",
-   "about": "The light fans travel in opposite directions. Pull the beams closer for a tighter crossing."
+   "about": "The light fans travel in opposite directions. Pull the beams closer for a tighter crossing.",
+   "icon": "rx:TRIPWIRE",
+   "gallery": "1980s Loops"
   },
   {
    "id": "80-radar",
    "name": "NIGHT WATCH",
    "path": "spl/pictures/80-radar.spl",
-   "about": "Sweep the scope. Count the contacts as they cross the rings."
+   "about": "Sweep the scope. Count the contacts as they cross the rings.",
+   "icon": "quarterTurn",
+   "gallery": "1980s Loops"
   },
   {
    "id": "80-rally",
    "name": "MATCH POINT",
    "path": "spl/pictures/80-rally.spl",
-   "about": "The paddles reach each bounce together. Change the angle of the return."
+   "about": "The paddles reach each bounce together. Change the angle of the return.",
+   "icon": "rx:BOUNCE",
+   "gallery": "1980s Loops"
   },
   {
    "id": "80-tunnel",
    "name": "HYPERSPACE",
    "path": "spl/pictures/80-tunnel.spl",
-   "about": "Turn the tunnel inside out. Change the number of sides and see how the spiral changes."
+   "about": "Turn the tunnel inside out. Change the number of sides and see how the spiral changes.",
+   "icon": "rx:VAPOUR",
+   "gallery": "1980s Loops"
   },
   {
    "id": "80-vector",
    "name": "VECTOR LAB",
    "path": "spl/pictures/80-vector.spl",
-   "about": "Tilt the wire cage and watch the smaller cube turn the other way."
+   "about": "Tilt the wire cage and watch the smaller cube turn the other way.",
+   "icon": "cube16",
+   "gallery": "1980s Loops"
   },
   {
    "id": "bloom",
    "name": "SPIRO BLOOM",
    "path": "spl/pictures/bloom.spl",
-   "about": "Trace each petal with your eye. Close the centre to turn the flower into a wheel, then open it again."
+   "about": "Trace each petal with your eye. Close the centre to turn the flower into a wheel, then open it again.",
+   "icon": "rx:SHUFFLE",
+   "gallery": "Optical Toys"
   },
   {
    "id": "brickwork",
    "name": "BRICKWORK",
    "path": "spl/pictures/brickwork.spl",
-   "about": "Pause the flight, line up the seams and shift every other row"
+   "about": "Pause the flight, line up the seams and shift every other row",
+   "icon": "rx:BUILD"
   },
   {
    "id": "chart",
    "name": "GROWING CHART",
    "path": "spl/pictures/chart.spl",
-   "about": "Watch the bars rise in sequence. Move Rise from four beats to eight and compare the timing."
+   "about": "Watch the bars rise in sequence. Move Rise from four beats to eight and compare the timing.",
+   "icon": "eqBands"
   },
   {
    "id": "diamonds",
    "name": "DIAMONDS",
    "path": "spl/pictures/diamonds.spl",
-   "about": "Turn Drift down, switch to squares and cut the colours into broad bands"
+   "about": "Turn Drift down, switch to squares and cut the colours into broad bands",
+   "icon": "vidDiamond"
   },
   {
    "id": "flip",
    "name": "FLIP",
    "path": "spl/pictures/flip.spl",
-   "about": "Reflect the top half of the picture in a horizontal line."
+   "about": "Reflect the top half of the picture in a horizontal line.",
+   "icon": "flip"
   },
   {
    "id": "iris",
    "name": "PAPER IRIS",
    "path": "spl/pictures/iris.spl",
-   "about": "Turn the square frames together, then spread their turns apart. Which way does the centre seem to spin?"
+   "about": "Turn the square frames together, then spread their turns apart. Which way does the centre seem to spin?",
+   "icon": "rx:VAPOUR",
+   "gallery": "Optical Toys"
   },
   {
    "id": "kaleidoscope",
    "name": "KALEIDOSCOPE",
    "path": "spl/pictures/kaleidoscope.spl",
-   "about": "Turn the upper left corner into four reflections."
+   "about": "Turn the upper left corner into four reflections.",
+   "icon": "vidDiamond"
   },
   {
    "id": "key-shadow",
    "name": "KEY SHADOW",
    "path": "spl/pictures/key-shadow.spl",
-   "about": "Give a cut-out title a shadow in colour 1. Use a dark first swatch and leave the background at zero."
+   "about": "Give a cut-out title a shadow in colour 1. Use a dark first swatch and leave the background at zero.",
+   "icon": "shText"
   },
   {
    "id": "lava",
    "name": "LAVA",
    "path": "spl/pictures/lava.spl",
-   "about": "Turn up Swirl to bend the edges of two crossing waves"
+   "about": "Turn up Swirl to bend the edges of two crossing waves",
+   "icon": "vidLava"
   },
   {
    "id": "marble",
    "name": "MARBLE",
    "path": "spl/pictures/marble.spl",
-   "about": "Hold the colour and move the diagonal wave for a quiet title background"
+   "about": "Hold the colour and move the diagonal wave for a quiet title background",
+   "icon": "vidLava"
   },
   {
    "id": "marquee",
    "name": "MARQUEE",
    "path": "spl/pictures/marquee.spl",
-   "about": "Run a border of lights around a square or a diamond"
+   "about": "Run a border of lights around a square or a diamond",
+   "icon": "vidTest"
   },
   {
    "id": "mirror",
    "name": "MIRROR",
    "path": "spl/pictures/mirror.spl",
-   "about": "Fold the left half of the picture over the right."
+   "about": "Fold the left half of the picture over the right.",
+   "icon": "clipMirror"
   },
   {
    "id": "monitor-wall",
    "name": "MONITOR WALL",
    "path": "spl/pictures/monitor-wall.spl",
-   "about": "Send one live picture to four monitors. Change both shifts from 1 to 2 for sixteen."
+   "about": "Send one live picture to four monitors. Change both shifts from 1 to 2 for sixteen.",
+   "icon": "eqBands"
   },
   {
    "id": "munching-squares",
    "name": "MUNCHING SQUARES",
    "path": "spl/pictures/munching-squares.spl",
-   "about": "Follow the corners as the squares trade colours."
+   "about": "Follow the corners as the squares trade colours.",
+   "icon": "shDither"
   },
   {
    "id": "pendulum",
    "name": "PENDULUM WAVE",
    "path": "spl/pictures/pendulum.spl",
-   "about": "Follow one pearl. Each moves straight up and down. Give its neighbours a head start and watch the wave travel sideways."
+   "about": "Follow one pearl. Each moves straight up and down. Give its neighbours a head start and watch the wave travel sideways.",
+   "icon": "rx:SHUFFLE",
+   "gallery": "Optical Toys"
   },
   {
    "id": "petals",
    "name": "PETALS",
    "path": "spl/pictures/petals.spl",
-   "about": "Follow a stripe around the opening. Switch to rings and watch the same flower come towards you."
+   "about": "Follow a stripe around the opening. Switch to rings and watch the same flower come towards you.",
+   "icon": "vidFlower"
   },
   {
    "id": "plasma",
    "name": "FOUR WAVES",
    "path": "spl/pictures/plasma.spl",
-   "about": "Watch four waves cross and move Slant to slide the diagonal one"
+   "about": "Watch four waves cross and move Slant to slide the diagonal one",
+   "icon": "vidWaves"
   },
   {
    "id": "pulse",
    "name": "FOUR CORNERS",
    "path": "spl/pictures/pulse.spl",
-   "about": "Tap once at each corner. Set Bars to 2 and see where the halfway points land."
+   "about": "Tap once at each corner. Set Bars to 2 and see where the halfway points land.",
+   "icon": "quarterTurn"
   },
   {
    "id": "rings",
    "name": "RINGS",
    "path": "spl/pictures/rings.spl",
-   "about": "Raise Density until the bands seem to turn back on themselves."
+   "about": "Raise Density until the bands seem to turn back on themselves.",
+   "icon": "shOval"
   },
   {
    "id": "shoulder",
    "name": "OVER THE SHOULDER",
    "path": "spl/pictures/shoulder.spl",
-   "about": "Put a half-size picture at the top right. Set this channel to Key over the presenter."
+   "about": "Put a half-size picture at the top right. Set this channel to Key over the presenter.",
+   "icon": "pVid"
   },
   {
    "id": "shutters",
    "name": "VENETIAN BLINDS",
    "path": "spl/pictures/shutters.spl",
-   "about": "Let the shutters sweep across the screen. Set Delay to zero for a single flash of colour on each turn."
+   "about": "Let the shutters sweep across the screen. Set Delay to zero for a single flash of colour on each turn.",
+   "icon": "eqBands",
+   "gallery": "Optical Toys"
   },
   {
    "id": "solid",
    "name": "SPINNING SOLID",
    "path": "spl/pictures/solid.spl",
-   "about": "Pause the turn and drag Light. Watch the highlight cross the pot while the wire stays the same colour."
+   "about": "Pause the turn and drag Light. Watch the highlight cross the pot while the wire stays the same colour.",
+   "icon": "cube16"
   },
   {
    "id": "spiral",
    "name": "SPIRAL",
    "path": "spl/pictures/spiral.spl",
-   "about": "Follow a single stripe all the way round. Switch Spiral off and see which stripes close into rings."
+   "about": "Follow a single stripe all the way round. Switch Spiral off and see which stripes close into rings.",
+   "icon": "vidSpiral"
   },
   {
    "id": "sundown",
    "name": "SUNDOWN",
    "path": "spl/pictures/sundown.spl",
-   "about": "Set the sun behind a title. Switch on the reflection and raise the swell to break up its edge."
+   "about": "Set the sun behind a title. Switch on the reflection and raise the swell to break up its edge.",
+   "icon": "vidSunrise"
   },
   {
    "id": "surf",
    "name": "SURF",
    "path": "spl/pictures/surf.spl",
-   "about": "Hold the colours. Let the waves slide under a title. Stop the waves and let the colours roll."
+   "about": "Hold the colours. Let the waves slide under a title. Stop the waves and let the colours roll.",
+   "icon": "shCurve"
   },
   {
    "id": "title-card",
    "name": "TITLE",
    "path": "spl/pictures/title-card.spl",
-   "about": "A slash starts a second line. Try a wide face for a short title or a narrow one for a long name."
+   "about": "A slash starts a second line. Try a wide face for a short title or a narrow one for a long name.",
+   "icon": "shText"
   },
   {
    "id": "title",
    "name": "MOVING TITLE",
    "path": "spl/pictures/title.spl",
-   "about": "Watch the marker turn at each corner. Move a point in motion.path and preview the new route."
+   "about": "Watch the marker turn at each corner. Move a point in motion.path and preview the new route.",
+   "icon": "pVid"
   },
   {
    "id": "tunnel",
    "name": "THROUGH THE TUBE",
    "path": "spl/pictures/tunnel.spl",
-   "about": "Watch the checks stretch as they approach. Switch to rings. Which motion disappears?"
+   "about": "Watch the checks stretch as they approach. Switch to rings. Which motion disappears?",
+   "icon": "vidStadium"
   },
   {
    "id": "tv-ident",
    "name": "STATION IDENT",
    "path": "spl/pictures/tv-ident.spl",
-   "about": "Three bands lock into the station mark. Let the last colour land before the call letters appear."
+   "about": "Three bands lock into the station mark. Let the last colour land before the call letters appear.",
+   "icon": "pVid",
+   "gallery": "1980s Broadcast"
   },
   {
    "id": "tv-lower-third",
    "name": "LOWER THIRD",
    "path": "spl/pictures/tv-lower-third.spl",
-   "about": "Channel 1 lays a name and location over the other pictures. Type a name and place, then try another face for the location."
+   "about": "Channel 1 lays a name and location over the other pictures. Type a name and place, then try another face for the location.",
+   "icon": "shText",
+   "gallery": "1980s Broadcast"
   },
   {
    "id": "tv-news",
    "name": "EVENING NEWS",
    "path": "spl/pictures/tv-news.spl",
-   "about": "A wire globe turns behind the headline. Hold the title long enough to read it aloud twice."
+   "about": "A wire globe turns behind the headline. Hold the title long enough to read it aloud twice.",
+   "icon": "quarterTurn",
+   "gallery": "1980s Broadcast"
   },
   {
    "id": "tv-tonight",
    "name": "TONIGHT",
    "path": "spl/pictures/tv-tonight.spl",
-   "about": "A programme card for the break between shows. Type the three titles in Preview. Set the times in Script."
+   "about": "A programme card for the break between shows. Type the three titles in Preview. Set the times in Script.",
+   "icon": "eqBands",
+   "gallery": "1980s Broadcast"
   },
   {
    "id": "wipe-cascade",
    "name": "CASCADE WIPE",
    "path": "spl/pictures/wipe-cascade.spl",
-   "about": "Eight strips slide in one after another. For four broad steps, change 8 to 4 and 16 to 37."
+   "about": "Eight strips slide in one after another. For four broad steps, change 8 to 4 and 16 to 37.",
+   "icon": "stairs"
   },
   {
    "id": "wipe-chevron",
    "name": "CHEVRON WIPE",
    "path": "spl/pictures/wipe-chevron.spl",
-   "about": "A point leads the shot in from the left. Change 192 and 128 to 224 and 64 for a flatter bend."
+   "about": "A point leads the shot in from the left. Change 192 and 128 to 224 and 64 for a flatter bend.",
+   "icon": "quarterTurn"
   },
   {
    "id": "wipe-ribbons",
    "name": "RIBBON WIPE",
    "path": "spl/pictures/wipe-ribbons.spl",
-   "about": "Three slanted ribbons sweep together. Change 768 to 512 for two."
+   "about": "Three slanted ribbons sweep together. Change 768 to 512 for two.",
+   "icon": "eqBands"
   }
  ],
  "courses": [
@@ -2085,49 +2342,57 @@
    "id": "abs-sine",
    "name": "ABS SINE",
    "path": "spl/voices/abs-sine.spl",
-   "about": "Fold the negative half upward. Compare the pitch with Half Sine."
+   "about": "Fold the negative half upward. Compare the pitch with Half Sine.",
+   "icon": "T_VECTOR"
   },
   {
    "id": "half-sine",
    "name": "HALF SINE",
    "path": "spl/voices/half-sine.spl",
-   "about": "Keep only the positive half of each cycle. Listen for the added edge."
+   "about": "Keep only the positive half of each cycle. Listen for the added edge.",
+   "icon": "T_SHAPER"
   },
   {
    "id": "organ",
    "name": "DRAWBAR ORGAN",
    "path": "spl/voices/organ.spl",
-   "about": "Hold a bass note. Bring in the octave and fifth, then raise the upper drawbars."
+   "about": "Hold a bass note. Bring in the octave and fifth, then raise the upper drawbars.",
+   "icon": "piano"
   },
   {
    "id": "parabolic",
    "name": "PARABOLIC",
    "path": "spl/voices/parabolic.spl",
-   "about": "Bend a straight ramp into a curve. Listen for a softer edge."
+   "about": "Bend a straight ramp into a curve. Listen for a softer edge.",
+   "icon": "oPD"
   },
   {
    "id": "pulse",
    "name": "PULSE",
    "path": "spl/voices/pulse.spl",
-   "about": "Move Shape from a hollow square to a narrow, nasal pulse."
+   "about": "Move Shape from a hollow square to a narrow, nasal pulse.",
+   "icon": "T_DRUM"
   },
   {
    "id": "saw",
    "name": "SAW",
    "path": "spl/voices/saw.spl",
-   "about": "A bright buzz. Listen for the octave and the fifth above it."
+   "about": "A bright buzz. Listen for the octave and the fifth above it.",
+   "icon": "oMANGLE"
   },
   {
    "id": "sine",
    "name": "SINE WAVE",
    "path": "spl/voices/sine.spl",
-   "about": "Hold a note and listen to a single steady pitch."
+   "about": "Hold a note and listen to a single steady pitch.",
+   "icon": "oOSC"
   },
   {
    "id": "triangle",
    "name": "TRIANGLE",
    "path": "spl/voices/triangle.spl",
-   "about": "Odd harmonics fade quickly. Compare the soft edge with a saw."
+   "about": "Odd harmonics fade quickly. Compare the soft edge with a saw.",
+   "icon": "oTABLE"
   }
  ]
 }

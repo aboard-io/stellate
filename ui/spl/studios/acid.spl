@@ -6,8 +6,8 @@ use "studio"
 let studio = {
   kind: "loop",
   title: "ACID",
-  voice: "ACID BOX",
-  kit: "BOOM",
+  voice: "Acid bass",
+  kit: "Boom kit",
   sectionBars: [1, 2, 4, 8, 12, 16, 24, 32],
   stepLengths: [4, 8, 12, 15, 16, 24, 32, 64, 96, 128, 192, 256],
   parts: [part(1, "303 A"), part(2, "303 B"), part(0, "808")],

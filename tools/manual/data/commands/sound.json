@@ -1,0 +1,638 @@
+{
+ "about": "A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wavetable along a path.",
+ "intro": "The commands act on the selected sound. That is the sound of the selected track, or the selected pad when the track is in DRUMS. Use `track.select` first.\n\nThe commands that start with `morph` set the AUTOMORPH of the selected operator: a path of legs through its wavetable set, which starts again on each note. Legs are counted from 0.\n\nThe commands that start with `presets` change what the list of presets shows. They do not change the song. The commands that start with `solid` put solids, lights and a camera into a MOTION scene, and they need a scene: `motion.new` makes one.",
+ "guide": [
+  "sound",
+  "tunings",
+  "files",
+  "models"
+ ],
+ "args": {
+  "k": "The leg of the path, counted from 0.",
+  "x": "The place along the X axis of the cube, 0 to 127.",
+  "y": "The place along the Y axis of the cube, 0 to 127.",
+  "z": "The place along the Z axis of the cube, 0 to 127.",
+  "axis": "The axis of the cube: 0 for X, 1 for Y, 2 for Z."
+ },
+ "commands": {
+  "sound.name": {
+   "about": "Names the selected sound. A pad of a drum track takes the name when the track is in DRUMS.",
+   "args": {
+    "value": "The new name, up to 24 characters."
+   },
+   "example": "track.select t=1\nsound.name value=\"RUBBER BASS\"",
+   "see": [
+    "sound.keep",
+    "sound.init",
+    "track.rename"
+   ]
+  },
+  "sound.init": {
+   "about": "Resets the selected sound to a plain saw wave: operator A plays the saw, and operators B, C and D are off. On a drum track it resets the selected pad, which keeps its MIDI note.",
+   "changes": "every value of the sound, its name and its modulation routes",
+   "example": "track.select t=1\npreset.load for=\"patch\" name=\"ACID SQUELCH\"\nsound.init",
+   "see": [
+    "op.init",
+    "preset.load",
+    "sound.name"
+   ]
+  },
+  "sound.add": {
+   "about": "Adds a copy of the track's sound to the track's list of sounds. Change the copy, and a section can then choose between the two.",
+   "needs": "fewer than 15 added sounds on the track",
+   "changes": "the track's list `sounds`",
+   "example": "track.select t=2\nsound.add",
+   "see": [
+    "sound.edit",
+    "sound.remove",
+    "sound"
+   ]
+  },
+  "sound.edit": {
+   "about": "Brings another sound of the track to the front, so that the sound commands and pages change it. The song plays the same as before, because the sections keep the sounds they had.",
+   "args": {
+    "p": "The sound, counted from 1 among the added ones. The sound that is at the front now takes its place in the list."
+   },
+   "needs": "a sound that `sound.add` made",
+   "example": "track.select t=2\nsound.add\nsound.name value=\"KEYS SOFT\"\nsound.edit p=1",
+   "see": [
+    "sound.add",
+    "sound.remove"
+   ]
+  },
+  "sound.remove": {
+   "about": "Removes an added sound from the track. A section that chose it goes on with the sound of the section before.",
+   "args": {
+    "p": "The sound to remove, counted from 1. The sound at the front cannot be removed."
+   },
+   "needs": "a sound that `sound.add` made",
+   "example": "track.select t=2\nsound.add\nsound.remove p=1",
+   "see": [
+    "sound.add",
+    "sound.edit"
+   ]
+  },
+  "sound.keep": {
+   "about": "Saves the selected sound in the library as a preset of your own. The category is USER, or DRUM for a pad.",
+   "args": {
+    "value": "The name of the preset, up to 14 characters. Without it, the page asks for a name."
+   },
+   "notes": "The preset is kept in the browser, not in the song.",
+   "example": "track.select t=1\nsound.keep value=\"RUBBER BASS\"",
+   "see": [
+    "preset.load",
+    "preset.delete",
+    "files"
+   ]
+  },
+  "sound.pad": {
+   "about": "Selects a pad of the drum track and plays it for a moment, so that the sound commands act on it.",
+   "args": {
+    "pad": "The pad, 0 to 7."
+   },
+   "needs": "a selected track in DRUMS",
+   "example": "track.select t=0\nsound.pad pad=2\nsound.name value=\"CLOSED HAT\"",
+   "see": [
+    "drum.pad",
+    "pad.select",
+    "drum-kits"
+   ]
+  },
+  "sound.algo": {
+   "about": "Chooses how the four operators connect: which ones are heard, and which ones bend another. [Algorithms](ref-algorithms.md) lists them.",
+   "args": {
+    "value": "The algorithm, counted from 0: 0 is STACK, where D bends C, C bends B and B bends A. 11 is LAYER, where nothing bends anything."
+   },
+   "ranges": {
+    "value": "0 to 11"
+   },
+   "example": "track.select t=2\nsound.algo value=0",
+   "see": [
+    "op.kind",
+    "sound#one-wave-bending-another",
+    "op.value"
+   ]
+  },
+  "morph.on": {
+   "about": "Turns the AUTOMORPH of the operator on or off. On, each note moves through the wavetable set along the path.",
+   "notes": "When the operator does not play the set on the TABLE page, it becomes a TABLE operator on that set.",
+   "example": "track.select t=2\ntable.set value=6\nmorph.on",
+   "see": [
+    "morph.aimPoint",
+    "morph.loop",
+    "op.morphMode"
+   ]
+  },
+  "morph.loop": {
+   "about": "Sets what the AUTOMORPH does at the end of its path.",
+   "args": {
+    "value": "0 plays the path once and stays at the end. 1 starts it again. 2 goes back and forth."
+   },
+   "ranges": {
+    "value": "0 to 2"
+   },
+   "needs": "an operator with an AUTOMORPH",
+   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.loop value=2",
+   "see": [
+    "morph.on",
+    "morph.time"
+   ]
+  },
+  "morph.time": {
+   "about": "Sets how long one leg of the path takes, in milliseconds or as a note length.",
+   "args": {
+    "time": "The time in milliseconds. It is not used when `sync` is given.",
+    "sync": "The note length: 1 is 4 bars, 2 is 2 bars, 3 a bar, 4 is 1/2, 5 is 1/4, 6 is 1/8, 7 is 1/16, 8 is 1/32, 9 is 1/4T, 10 is 1/8T, 11 is 1/16T and 12 is 1/8 dotted."
+   },
+   "ranges": {
+    "time": "10 to 20000",
+    "sync": "1 to 12"
+   },
+   "units": {
+    "time": "ms"
+   },
+   "needs": "a leg, which `morph.aimPoint` adds",
+   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.time k=0 sync=5",
+   "see": [
+    "morph.sync",
+    "morph.leg",
+    "morph.loop"
+   ]
+  },
+  "morph.leg": {
+   "about": "Makes a leg longer or shorter in steps, as a drag on the leg does.",
+   "args": {
+    "steps": "The number of steps. In milliseconds each step is 6 percent of the time, and in note lengths each step is one place in the list. More than 0 makes it longer."
+   },
+   "needs": "a leg, which `morph.aimPoint` adds",
+   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.leg k=0 steps=6",
+   "see": [
+    "morph.time",
+    "morph.sync"
+   ]
+  },
+  "morph.sync": {
+   "about": "Switches a leg between milliseconds and a note length. A leg that becomes a note length starts at 1/4.",
+   "needs": "a leg, which `morph.aimPoint` adds",
+   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.sync k=0",
+   "see": [
+    "morph.time",
+    "morph.leg"
+   ]
+  },
+  "morph.delLeg": {
+   "about": "Removes one leg of the path. The legs after it move up one place.",
+   "needs": "a leg, which `morph.aimPoint` adds",
+   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.aimPoint x=0 y=127 z=64\nmorph.delLeg k=0",
+   "see": [
+    "morph.clear",
+    "morph.aimPoint"
+   ]
+  },
+  "morph.aimPoint": {
+   "about": "Adds a leg to the path that ends at a point in the cube, and turns the AUTOMORPH on.",
+   "notes": "When the set on the TABLE page is not a cube, the command makes a cube of 2 by 2 by 2 from its first eight frames.",
+   "needs": "a cube on the TABLE page, or room for one: a song holds 64 sets",
+   "example": "track.select t=2\ntable.set value=36\nmorph.aimPoint x=127 y=64 z=0",
+   "see": [
+    "morph.move",
+    "morph.from",
+    "table.aimAt",
+    "cubes"
+   ]
+  },
+  "morph.point": {
+   "about": "Changes where a leg ends, along one axis of the cube.",
+   "args": {
+    "value": "The place along the axis, 0 to 127."
+   },
+   "needs": "a leg that ends at a point, which `morph.aimPoint` adds",
+   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.point k=0 axis=2 value=100",
+   "see": [
+    "morph.move",
+    "morph.from"
+   ]
+  },
+  "morph.move": {
+   "about": "Moves the end of a leg to another point in the cube. A leg that ended on a frame ends at the point instead.",
+   "needs": "a cube on the TABLE page, and a leg",
+   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.move k=0 x=64 y=127 z=64",
+   "see": [
+    "morph.point",
+    "morph.aimPoint"
+   ]
+  },
+  "morph.from": {
+   "about": "Sets where the path starts, along one axis of the cube.",
+   "args": {
+    "value": "The place along the axis, 0 to 127."
+   },
+   "needs": "a cube on the TABLE page",
+   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.from axis=0 value=30",
+   "see": [
+    "morph.aimPoint",
+    "morph.point"
+   ]
+  },
+  "morph.clear": {
+   "about": "Removes every leg of the path and turns the AUTOMORPH off.",
+   "needs": "at least one leg",
+   "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.clear",
+   "see": [
+    "morph.delLeg",
+    "morph.on"
+   ]
+  },
+  "sound.audition": {
+   "about": "Plays one note of the selected sound: the pad on a drum track, or C in the keyboard's octave on the others.",
+   "args": {
+    "on": "`true` starts the note and holds it. `false` lets go, and the release is heard.",
+    "tap": "`true` starts the note and lets go at once. Give this or `on`."
+   },
+   "example": "track.select t=2\nsound.audition tap=true",
+   "see": [
+    "sound.pad",
+    "preset.hear"
+   ]
+  },
+  "sound.toDriver": {
+   "about": "Opens the DRIVER page for the selected sound. There, tables change the pitch, the wave, the pulse width and the filter tick by tick.",
+   "example": "track.select t=1\nsound.toDriver",
+   "see": [
+    "drv.add",
+    "drv.preset",
+    "chips#the-driver"
+   ]
+  },
+  "sound.toChip": {
+   "about": "Opens the CHIP page for the selected sound, with its chip voices and its macros.",
+   "example": "track.select t=1\nsound.toChip",
+   "see": [
+    "chip.add",
+    "chip.start",
+    "chips"
+   ]
+  },
+  "presets.kind": {
+   "about": "Chooses which kind of preset the FILES page lists, and clears the search and the category.",
+   "args": {
+    "v": "0 SOUNDS, 1 KITS, 2 EFFECTS, 3 INSERTS, 4 MANGLES, 5 GROOVES, 6 LIBRARY, 7 VOICES."
+   },
+   "ranges": {
+    "v": "0 to 7"
+   },
+   "example": "presets.kind v=1",
+   "see": [
+    "presets.search",
+    "presets.cat",
+    "preset.load"
+   ]
+  },
+  "presets.feel": {
+   "about": "Shows only the patterns of the LIBRARY that have one feel or tempo.",
+   "args": {
+    "value": "The place in the list of feels, counted from 0. 0 is ALL."
+   },
+   "needs": "the LIBRARY list, which `library.open` shows",
+   "example": "library.open\npresets.feel value=2",
+   "see": [
+    "presets.kind",
+    "library.open"
+   ]
+  },
+  "presets.search": {
+   "about": "Shows only the presets whose name, or whose genre, contains a text.",
+   "args": {
+    "value": "The text to look for, up to 24 characters. Capital and small letters count the same. An empty text shows all."
+   },
+   "example": "presets.kind v=0\npresets.search value=\"acid\"",
+   "see": [
+    "presets.kind",
+    "presets.cat"
+   ]
+  },
+  "presets.cat": {
+   "about": "Shows only the presets of one category.",
+   "args": {
+    "cat": "The name of the category, such as `\"BASS\"` or `\"LEAD\"`. `\"ALL\"` shows every one."
+   },
+   "example": "presets.kind v=0\npresets.cat cat=\"BASS\"",
+   "see": [
+    "presets.kind",
+    "presets.search"
+   ]
+  },
+  "presets.pick": {
+   "about": "Marks a preset in the list. It does not load it.",
+   "args": {
+    "i": "The place in the whole list of that kind, counted from 0."
+   },
+   "example": "presets.kind v=1\npresets.pick i=2",
+   "see": [
+    "preset.load",
+    "presets.kind"
+   ]
+  },
+  "preset.delete": {
+   "about": "Deletes a preset of your own from the library. On screen the page asks first.",
+   "args": {
+    "kind": "The kind: `\"patches\"`, `\"kits\"`, `\"fx\"`, `\"inserts\"`, `\"mangles\"`, `\"grooves\"`, `\"library\"` or `\"voices\"`.",
+    "name": "The name it was saved with."
+   },
+   "notes": "A deleted preset does not come back with undo.",
+   "example": "track.select t=1\nsound.keep value=\"RUBBER BASS\"\npreset.delete kind=\"patches\" name=\"RUBBER BASS\"",
+   "see": [
+    "sound.keep",
+    "preset.load"
+   ]
+  },
+  "preset.load": {
+   "about": "Loads a preset by its name into a track, a pad, an operator, an effect slot or a pattern.",
+   "args": {
+    "for": "What to load: `\"patch\"`, `\"kit\"`, `\"pad\"`, `\"op\"`, `\"insert\"`, `\"fx\"`, `\"mangles\"`, `\"grooves\"`, `\"library\"` or `\"voice\"`.",
+    "name": "The name of the preset, as the list shows it.",
+    "pad": "The pad for `\"pad\"`, 0 to 7. Without it, the selected pad.",
+    "slot": "The insert slot, or the effect slot A to C, counted from 0. Without it, 0.",
+    "t": "The track, counted from 0. Without it, the selected track.",
+    "op": "The operator for `\"op\"`: 0 for A to 3 for D. Without it, the selected operator."
+   },
+   "needs": "a preset of that kind and name. `\"pad\"` needs a track in DRUMS, and `\"voice\"` a VOICE operator",
+   "notes": "The presets for `\"op\"` are those of the kind of operator that is there now.",
+   "example": "preset.load for=\"patch\" name=\"ACID SQUELCH\" t=1",
+   "see": [
+    "preset.hear",
+    "presets.kind",
+    "sound.keep"
+   ]
+  },
+  "preset.hear": {
+   "about": "Plays a pattern of the library once on the selected track, before you load it.",
+   "args": {
+    "for": "`\"grooves\"` or `\"library\"`.",
+    "name": "The name of the pattern, as the list shows it."
+   },
+   "example": "track.select t=0\npreset.hear for=\"grooves\" name=\"CLUB FOUR ON THE FLOOR\"",
+   "see": [
+    "preset.load",
+    "presets.kind"
+   ]
+  },
+  "solid.add": {
+   "about": "Adds a solid to the MOTION scene and selects it: a basic shape, letters, a chart, or a model from the library.",
+   "ranges": {
+    "w": "1 to 640",
+    "h": "1 to 400",
+    "col": "0 to 255",
+    "n": "3 to 24"
+   },
+   "args": {
+    "kind": "What to add, when `item` is not given: `\"CUBE\"`, `\"BALL\"`, `\"TUBE\"`, `\"CONE\"`, `\"RING\"`, `\"LATHE\"`, `\"LETTER\"`, `\"TEAPOT\"` or `\"CHART\"`.",
+    "item": "A model of the library, as `\"FOLDER/NAME\"`. It is used in place of `kind`.",
+    "text": "The letters of a `\"LETTER\"` solid.",
+    "x": "The center of the solid, from the left of a picture that is 320 wide. Without it, 160.",
+    "y": "The center of the solid, from the top of a picture that is 200 high. Without it, 100.",
+    "w": "The width. Without it, 80.",
+    "h": "The height. Without it, 60.",
+    "col": "The color, as its number in the palette.",
+    "n": "The number of sides of a round shape. Without it, 12.",
+    "mesh": "The points and faces of an imported model, as text. Use it with `item=\"IMPORT\"`.",
+    "data": "The numbers of a chart, as `solid.data` takes them.",
+    "chart": "How a chart is drawn: `\"PIE\"`, `\"BARS\"`, `\"LINE\"` or `\"AREA\"`. Without it, a pie."
+   },
+   "units": {
+    "x": "pixels",
+    "y": "pixels",
+    "w": "pixels",
+    "h": "pixels"
+   },
+   "needs": "a scene with fewer than 16 shapes",
+   "example": "motion.new\nsolid.add kind=\"LETTER\" text=\"HELLO\"",
+   "see": [
+    "solid.spin",
+    "solid.lib",
+    "solid.cam",
+    "video"
+   ]
+  },
+  "solid.lib": {
+   "about": "Shows the library of models beside the scene, or puts it away.",
+   "args": {
+    "on": "1 shows the library and 0 puts it away. Without it, the command switches between the two."
+   },
+   "example": "motion.new\nsolid.lib on=1",
+   "see": [
+    "solid.folder",
+    "solid.find",
+    "solid.add"
+   ]
+  },
+  "solid.folder": {
+   "about": "Opens one folder of the library of models.",
+   "args": {
+    "value": "0 PRIMITIVES, 1 POLYHEDRA, 2 LETTERS & NUMBERS, 3 SYMBOLS, 4 NATURE, 5 ARCHITECTURE, 6 VEHICLES, 7 FURNITURE, 8 FOOD, 9 CREATURES, 10 ABSTRACT, 11 PARAMETRIC."
+   },
+   "example": "motion.new\nsolid.folder value=1",
+   "see": [
+    "solid.lib",
+    "solid.find"
+   ]
+  },
+  "solid.find": {
+   "about": "Searches every folder of the library of models by name.",
+   "args": {
+    "value": "Part of a name, up to 16 characters. An empty text shows the folder again."
+   },
+   "example": "motion.new\nsolid.find value=\"star\"",
+   "see": [
+    "solid.folder",
+    "solid.add"
+   ]
+  },
+  "solid.import": {
+   "about": "Opens the computer's file window to choose an OBJ or STL model, and adds the model to the scene. A model with too many faces is simplified.",
+   "needs": "a person to choose the file. A script cannot name it",
+   "example": "solid.import",
+   "why": "It opens the computer's file window, and a script cannot choose the file.",
+   "see": [
+    "solid.add",
+    "solid.lib"
+   ]
+  },
+  "solid.cam": {
+   "about": "Sets one value of the camera that sees the solids.",
+   "args": {
+    "key": "`\"yaw\"` turns the camera around the center, `\"pitch\"` tilts it to look down, and `\"eye\"` is its distance.",
+    "value": "The new value: degrees for `\"yaw\"` and `\"pitch\"`, and units of the scene for `\"eye\"`. A small distance gives a stronger perspective."
+   },
+   "ranges": {
+    "value": "-360 to 360 for `\"yaw\"`, -90 to 90 for `\"pitch\"`, 64 to 4000 for `\"eye\"`"
+   },
+   "notes": "When the camera has keys, the value goes into a key at the cursor.",
+   "example": "motion.new\nsolid.add kind=\"CUBE\"\nsolid.cam key=\"yaw\" value=45",
+   "see": [
+    "solid.camKey",
+    "solid.light"
+   ]
+  },
+  "solid.light": {
+   "about": "Sets one value of one of the two lights on the solids.",
+   "args": {
+    "n": "The light: 0 or 1.",
+    "key": "`\"az\"` is the direction around the scene, where 0 is the front. `\"el\"` is the height, and `\"level\"` the brightness.",
+    "value": "The new value: degrees for `\"az\"` and `\"el\"`, and percent for `\"level\"`."
+   },
+   "ranges": {
+    "n": "0 to 1",
+    "value": "-360 to 360 for `\"az\"`, -90 to 90 for `\"el\"`, 0 to 100 for `\"level\"`"
+   },
+   "notes": "When the camera has keys, the value goes into a key at the cursor.",
+   "example": "motion.new\nsolid.add kind=\"BALL\"\nsolid.light n=0 key=\"az\" value=45",
+   "see": [
+    "solid.amb",
+    "solid.cam"
+   ]
+  },
+  "solid.amb": {
+   "about": "Sets the ambient light, which lights every face the same. A new scene has 20.",
+   "args": {
+    "value": "The brightness. At 0, a face that no light reaches is black."
+   },
+   "units": {
+    "value": "%"
+   },
+   "example": "motion.new\nsolid.add kind=\"BALL\"\nsolid.amb value=50",
+   "see": [
+    "solid.light",
+    "solid.cam"
+   ]
+  },
+  "solid.camKey": {
+   "about": "Adds a key for the camera and the lights at the cursor. The camera moves from key to key as the scene plays.",
+   "needs": "a scene with no camera key at the cursor, and fewer than 32 of them",
+   "example": "motion.new\nsolid.camKey",
+   "see": [
+    "solid.camKeyDel",
+    "solid.camEase",
+    "solid.cam"
+   ]
+  },
+  "solid.camKeyDel": {
+   "about": "Removes the camera key at the cursor. After the last key, the camera stays where it was.",
+   "needs": "a camera key at the cursor",
+   "example": "motion.new\nsolid.camKey\nsolid.camKeyDel",
+   "see": [
+    "solid.camKey",
+    "solid.camEase"
+   ]
+  },
+  "solid.camEase": {
+   "about": "Sets how the camera moves from the key at or before the cursor to the next one.",
+   "args": {
+    "value": "0 LINEAR, 1 EASE IN, 2 EASE OUT, 3 BOTH, 4 STEP, 5 GLIDE, 6 CURVE, 7 RISE, 8 FALL."
+   },
+   "ranges": {
+    "value": "0 to 8"
+   },
+   "needs": "a camera key",
+   "example": "motion.new\nsolid.camKey\nsolid.camEase value=3",
+   "see": [
+    "solid.camKey",
+    "solid.cam"
+   ]
+  },
+  "solid.spin": {
+   "about": "Turns the selected solid around over the whole scene. The two new keys replace the keys it had.",
+   "args": {
+    "turns": "The number of full turns. Less than 0 turns it the other way. Without it, 1.",
+    "tip": "How far the solid leans toward you. Without it, the lean it has, or 20."
+   },
+   "ranges": {
+    "turns": "-4 to 4",
+    "tip": "-360 to 360"
+   },
+   "units": {
+    "tip": "degrees"
+   },
+   "needs": "a selected solid",
+   "example": "motion.new\nsolid.add kind=\"TEAPOT\"\nsolid.spin turns=2",
+   "see": [
+    "solid.add",
+    "solid.cam"
+   ]
+  },
+  "solid.data": {
+   "about": "Sets the numbers that the selected chart draws.",
+   "args": {
+    "value": "The numbers as text, with a comma between them and a name before each if you want one. A list or a map of numbers is also possible."
+   },
+   "needs": "a selected chart",
+   "example": "motion.new\nsolid.add kind=\"CHART\"\nsolid.data value=\"KICK 12, SNARE 8, HAT 24\"",
+   "see": [
+    "solid.grow",
+    "solid.add"
+   ]
+  },
+  "solid.grow": {
+   "about": "Adds keys to the selected chart so that it builds up piece by piece from the start of the scene.",
+   "args": {
+    "beats": "How long the building takes. Without it, 4."
+   },
+   "units": {
+    "beats": "beats"
+   },
+   "needs": "a selected chart",
+   "example": "motion.new\nsolid.add kind=\"CHART\"\nsolid.grow beats=8",
+   "see": [
+    "solid.data",
+    "solid.spin"
+   ]
+  },
+  "sound.gm": {
+   "about": "Loads one of the sounds of THE GM CARD, a set of recorded instruments, into the selected track.",
+   "args": {
+    "value": "The General MIDI program: 0 to 127 for the instruments, counted from 0, and 128 for the drum kit."
+   },
+   "ranges": {
+    "value": "0 to 128"
+   },
+   "needs": "THE GM CARD in the machine's memory, which `machine.gm` fetches, and a track that is not in DRUMS or AUDIO",
+   "example": "track.select t=2\nsound.gm value=4",
+   "why": "THE GM CARD is a separate download, and the song here has no card.",
+   "see": [
+    "sound.builtGm",
+    "preset.load",
+    "memory"
+   ]
+  },
+  "sound.builtGm": {
+   "about": "Loads a General MIDI program as a modelled instrument, with no recordings, on operator A of the selected track.",
+   "args": {
+    "value": "The program: 0 to 127 for the instruments, counted from 0, and 128 for the drum kit."
+   },
+   "ranges": {
+    "value": "0 to 128"
+   },
+   "needs": "a track that is not in DRUMS or AUDIO",
+   "example": "track.select t=2\nsound.builtGm value=4",
+   "why": "The program refuses this command at present: the script it runs calls a function that does not exist.",
+   "see": [
+    "sound.gm",
+    "sound.builtHybrid",
+    "models"
+   ]
+  },
+  "sound.builtHybrid": {
+   "about": "Loads one of seven modelled instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. It turns operators B, C and D off.",
+   "args": {
+    "name": "`\"supersaw-board\"`, `\"talking-acid\"`, `\"bowed-fm-bell\"`, `\"sub-organ-brass\"`, `\"glass-choir-pluck\"`, `\"magnetic-rain-plate\"` or `\"neural-reed-synth\"`."
+   },
+   "needs": "a track that is not in DRUMS or AUDIO",
+   "example": "track.select t=3\nsound.builtHybrid name=\"magnetic-rain-plate\"",
+   "see": [
+    "sound.builtGm",
+    "op.kind",
+    "models"
+   ]
+  }
+ }
+}

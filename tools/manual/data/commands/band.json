@@ -1,0 +1,133 @@
+{
+ "about": "The band writes songs. Choose one of its genres and it makes a whole song: a drum part, a bass line, chords and a tune, with sections and a mix. These commands choose the genre and the players, and make the songs.",
+ "intro": "The BAND page lists more than 500 genres. Each one has rules for its tempo, its drums, its chords and its form.\n\nTwo things decide a song: the genre and the **seed**, a number from 1 to 9999. The same genre and seed always give the same song. Change the seed to hear another song in the same style.\n\n`band.newSong` replaces the song you are working on. `band.mixIn` keeps your song and moves it toward a genre. Both can be undone.",
+ "guide": ["genres", "generative", "first-song"],
+ "args": {
+  "genre": "The name of the genre, as the BAND page shows it, such as `\"HOUSE\"`.",
+  "name": "The name of the genre, as the BAND page shows it, such as `\"HOUSE\"`."
+ },
+ "commands": {
+  "band.newSong": {
+   "about": "Makes a new song in a genre, with the seed, players and length that are set, and plays it.",
+   "changes": "the whole song. The old one comes back with undo",
+   "example": "band.seed value=12\nband.newSong genre=\"REGGAE\"\nsay song.bpm",
+   "see": ["band.seed", "band.another", "band.mixIn", "genres"]
+  },
+  "band.play": {
+   "about": "Picks a genre, makes a new song in it, and opens the ARRANGE page to show it.",
+   "changes": "the whole song. The old one comes back with undo",
+   "example": "band.seed value=3\nband.play name=\"HOUSE\"\nsay song.bpm",
+   "see": ["band.newSong", "band.pick", "band.toArrange"]
+  },
+  "band.another": {
+   "about": "Adds 1 to the seed and makes a new song in the genre that is picked.",
+   "needs": "a genre from `band.pick`, `band.play` or `band.any`. The genre of `band.newSong` does not count",
+   "changes": "the whole song. The old one comes back with undo",
+   "example": "band.seed value=5\nband.pick name=\"HOUSE\"\nband.another\nsay song.name",
+   "see": ["band.seed", "band.newSong", "band.undo"]
+  },
+  "band.mixIn": {
+   "about": "Moves the song toward a genre, by the amount that `band.mixAmount` sets. The song keeps playing and the change comes at the next bar.",
+   "needs": "a genre that a band plays. The studies of single composers and scores cannot be mixed in",
+   "example": "band.newSong genre=\"HOUSE\"\nband.mixAmount value=50\nband.mixIn genre=\"KWAITO\"",
+   "see": ["band.mixAmount", "band.undo", "band.newSong"]
+  },
+  "band.mixAmount": {
+   "about": "Sets how far `band.mixIn` moves the song toward a genre.",
+   "args": {"value": "The amount in percent: 25, 50, 75 or 100. At 100, the genre plays your song in its own way."},
+   "ranges": {"value": "25, 50, 75 or 100"},
+   "changes": "the band, not the song",
+   "example": "band.mixAmount value=25",
+   "see": ["band.mixIn"]
+  },
+  "band.undo": {
+   "about": "Takes back the last new song or mix that the band made.",
+   "needs": "a song or a mix from the band",
+   "example": "band.newSong genre=\"HOUSE\"\nband.undo",
+   "see": ["band.newSong", "band.mixIn"]
+  },
+  "band.seed": {
+   "about": "Sets the number that chooses the song. The same genre and seed always give the same song.",
+   "args": {"value": "The seed, from 1 to 9999."},
+   "changes": "the band, not the song",
+   "example": "band.seed value=88\nband.newSong genre=\"HOUSE\"",
+   "see": ["band.another", "band.newSong", "generative"]
+  },
+  "band.length": {
+   "about": "Sets how long the next song is.",
+   "args": {"value": "The length: `\"LOOP\"` is only the main part, `\"SHORT\"` is at most 32 bars, and `\"FULL\"` is the whole form."},
+   "changes": "the band, not the song",
+   "example": "band.length value=\"SHORT\"\nband.newSong genre=\"HOUSE\"\nsay len(song.sections)\nband.length value=\"FULL\"",
+   "see": ["band.newSong", "band.member"]
+  },
+  "band.member": {
+   "about": "Takes a player out of the band for the next song, or brings the player back. At least one player stays.",
+   "args": {"m": "The player: 0 is DRUMS, 1 is BASS, 2 is KEYS and 3 is LEAD."},
+   "changes": "the band, not the song",
+   "example": "band.member m=3\nband.newSong genre=\"HOUSE\"\nband.member m=3",
+   "see": ["band.length", "band.newSong"]
+  },
+  "band.lyric": {
+   "about": "Sets the words that the singer sings in the next song, with one syllable on each note.",
+   "args": {"value": "The words, up to 240 characters. The value `\"\"` uses the words of the genre."},
+   "changes": "the band, not the song",
+   "example": "band.lyric value=\"we go up and we come down\"\nband.newSong genre=\"HOUSE\"\nband.lyric value=\"\"",
+   "see": ["band.newSong", "voices"]
+  },
+  "band.pick": {
+   "about": "Picks a genre on the BAND page and shows its details.",
+   "changes": "the band, not the song",
+   "example": "go.band\nband.pick name=\"HOUSE\"",
+   "see": ["band.search", "band.play", "band.any"]
+  },
+  "band.any": {
+   "about": "Picks a genre at random.",
+   "changes": "the band, not the song",
+   "example": "go.band\nband.any",
+   "see": ["band.pick", "band.search"]
+  },
+  "band.search": {
+   "about": "Shows the genres that match a word, and picks the best match.",
+   "args": {"value": "The word: a genre, place, family, meter, scale or instrument. The value `\"\"` shows them all."},
+   "changes": "the screen, not the song",
+   "example": "go.band\nband.search value=\"BRAZIL\"\nband.search value=\"\"",
+   "see": ["band.sort", "band.pick"]
+  },
+  "band.sort": {
+   "about": "Sorts the list of genres by a column. A second call with the same column turns the order round.",
+   "args": {"col": "The column: `\"NAME\"`, `\"YEAR\"`, `\"PLACE\"`, `\"FAMILY\"`, `\"BPM\"` or `\"MODE\"`."},
+   "changes": "the screen, not the song",
+   "example": "go.band\nband.sort col=\"BPM\"",
+   "see": ["band.search", "band.pick"]
+  },
+  "band.hand": {
+   "about": "Makes a song from one hand of a piano score, so that you can edit that hand alone.",
+   "args": {"staff": "The hand: 0 is the right hand and 1 is the left."},
+   "needs": "a genre with a part for two hands, such as MAZURKA, from `band.pick`",
+   "changes": "the whole song. The old one comes back with undo",
+   "example": "band.pick name=\"MAZURKA\"\nband.hand staff=1",
+   "see": ["band.pick", "band.dice", "scores"]
+  },
+  "band.dice": {
+   "about": "Turns the dice game on or off. In the game, the band builds a piece from the bars of an old keyboard score, chosen by dice.",
+   "needs": "a genre with a dice score, such as WALTZ, from `band.pick`",
+   "changes": "the band, not the song",
+   "example": "band.pick name=\"WALTZ\"\nband.dice\nband.newSong genre=\"WALTZ\"\nband.dice",
+   "see": ["band.hold", "band.newSong", "generative"]
+  },
+  "band.hold": {
+   "about": "Keeps one part of a dice piece for the next roll, or lets it change again. The other part gets new bars.",
+   "args": {"part": "The part of the piece: 0 is the first and 1 is the second."},
+   "needs": "a dice piece from `band.dice`",
+   "changes": "the band, not the song",
+   "example": "band.pick name=\"WALTZ\"\nband.dice\nband.newSong genre=\"WALTZ\"\nband.hold part=0\nband.dice",
+   "see": ["band.dice", "band.another"]
+  },
+  "band.toArrange": {
+   "about": "Opens the song on the ARRANGE page.",
+   "changes": "the screen, not the song",
+   "example": "band.newSong genre=\"HOUSE\"\nband.toArrange",
+   "see": ["band.play", "arrange.view"]
+  }
+ }
+}

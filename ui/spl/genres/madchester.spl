@@ -20,7 +20,7 @@ themes(["6..1.6...4...634", "..1...1...3...5.", "1...1.21252....."])
 
 drummer("DRUM:DEEP KIT", "DEEP", 10, 0)
 bass("TRIO:FAT BASS", "BASS", 0, 10, 0)
-chair3("PATCH:CLEAN GUITAR", "CLEAN GUITAR", "GUITAR", "STAB", 1, 0)
+chair3("PATCH:Clean guitar, sampled", "CLEAN GUITAR", "GUITAR", "STAB", 1, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", 0, 0)
 colour(0, "SOFT", 45, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 55, 100, 0, 0, 0, "NONE", 0, "FREE", 0)

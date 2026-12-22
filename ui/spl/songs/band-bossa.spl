@@ -454,7 +454,7 @@ drums.patterns = [
 # ---- 2 UPRIGHT
 let upright = {
   name: "UPRIGHT", mode: "MONO", level: 100, sends: [0, 0, 8], human: 18, follow: "OFF", role: "BASS",
-  sound: "UPRIGHT BASS", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
+  sound: "Upright bass, sampled", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 upright.patterns = [
   {name: "INTRO", len: 16,
@@ -632,7 +632,7 @@ upright.patterns = [
 let nylon_guitar = {
   name: "NYLON GUITAR", mode: "POLY", level: 75.3, pan: -45, sends: [15, 0, 44], human: 18,
   inserts: [{type: "TAPE", p: [40, 20, 0, 0], steps: 65535, mix: 4, on: 1, band: "motion"}], follow: "OFF",
-  role: "KEYS", sound: "NYLON GUITAR PLAYED",
+  role: "KEYS", sound: "Ringing nylon guitar",
   eq: {on: 1, low: 57.6, lowF: 79.9, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 nylon_guitar.patterns = [
@@ -1079,7 +1079,7 @@ nylon_guitar.patterns = [
 # ---- 4 FLUTE
 let flute = {
   name: "FLUTE", mode: "MONO", level: 83.6, pan: 31, sends: [30, 0, 44], human: 18, role: "LEAD",
-  sound: "FLUTE", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 66.1, highF: 90},
+  sound: "Flute, sampled", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 66.1, highF: 90},
 }
 flute.patterns = [
   {name: "VERSE 1", len: 64, notes: [
@@ -1256,7 +1256,7 @@ drums.kit = [
 
 # UPRIGHT
 upright.patch = {
-  name: "UPRIGHT BASS", cut: 74, keytrack: 35, fenv: 16, menv: {a: 0, d: 400, r: 200}, accent: 55, gain: 1.52,
+  name: "Upright bass, sampled", cut: 74, keytrack: 35, fenv: 16, menv: {a: 0, d: 400, r: 200}, accent: 55, gain: 1.52,
   ops: [
     {
       type: "SAMPLE", sample: "UPRIGHT BASS", vel: 60, env: {a: 0, d: 2200, s: 0, r: 200}, table: "",
@@ -1270,7 +1270,7 @@ upright.patch = {
 
 # NYLON GUITAR
 nylon_guitar.patch = {
-  name: "NYLON GUITAR PLAYED", cut: 84, res: 5, keytrack: 45, fenv: 15, menv: {a: 0, d: 700, r: 200},
+  name: "Ringing nylon guitar", cut: 84, res: 5, keytrack: 45, fenv: 15, menv: {a: 0, d: 700, r: 200},
   panMode: 3, gain: 0.82, slop: 5,
   ops: [
     {
@@ -1291,7 +1291,7 @@ nylon_guitar.patch = {
 
 # FLUTE
 flute.patch = {
-  name: "FLUTE", cut: 94, keytrack: 40, fenv: 10, menv: {a: 0, d: 250, r: 200}, gain: -1.43,
+  name: "Flute, sampled", cut: 94, keytrack: 40, fenv: 10, menv: {a: 0, d: 250, r: 200}, gain: -1.43,
   ops: [
     {
       type: "SAMPLE", sample: "FLUTE", env: {a: 30, d: 1500, s: 85, r: 250}, table: "", morph: {stages: []},

@@ -1,8 +1,8 @@
 # S85: words for writing a piece for the STELLATE 85 (docs/STELLATE-85.md). use "s85". A piece is data: the file makes
 # `let piece = piece85(...)` and the studio plays it. A step is a sixteenth, as everywhere in SPL.
 #   let piece = piece85("TWO BARS", 120,
-#     [sound85("LEAD", 12), sound85("BASS", 13), sound85("ROBOT", 14)],
-#     [pattern85(32, notes85(2, "c5 e5 g5@2 ~ c5!"), notes85(4, "c2 c3 g2 c3"), said85(notes85(4, "c3 c3 e3 g3"), "hel- lo out there"))],
+#     [sound85("LEAD", 12), sound85("BASS", 13), sound85("ROBOT", 14), sound85("PLAIN KIT", 13)],
+#     [pattern85(32, notes85(2, "c5 e5 g5@2 ~ c5!"), notes85(4, "c2 c3 g2 c3"), said85(notes85(4, "c3 c3 e3 g3"), "hel- lo out there"), hits85(32, "k.h.s.h."))],
 #     [0, 0])
 use "notes"
 
@@ -40,16 +40,16 @@ def notes85(unit, text)
   return out
 end
 
-# CHIP's hits from a line, a letter a step: k a low thud, s a snare, h a tick, m a crash, capitals loud, anything else
-# a rest. The line goes round until it has filled STEPS
+# DRUMS from a line, a letter a step: k kick, s snare, c clap, h hat, o open hat, t tom, m crash, b blip; capitals loud,
+# anything else a rest. The line goes round until it has filled STEPS
 def hits85(steps, text)
   let row = join(split(join(split(text, "|"), ""), " "), "")
   let out = []
   for s in range(steps)
     let c = row[s % len(row)]
-    let k = index("kshm", lower(c))
+    let k = index("kschotmb", lower(c))
     if k >= 0
-      let o = {s: s, n: [36, 66, 95, 82][k], l: 1, h: 1}
+      let o = {s: s, n: k, l: 1}
       if c != lower(c)
         o.a = 1
       end
@@ -89,12 +89,12 @@ def sound85(name, level)
   return {code: name, level: level}
 end
 
-# a pattern of 16, 32, 48 or 64 steps: the notes of CHIP, FM and SPEECH
-def pattern85(steps, chip, fm, speech)
-  return {len: steps, notes: [chip, fm, speech]}
+# a pattern of 16, 32, 48 or 64 steps: the notes of CHIP, FM, SPEECH and DRUMS
+def pattern85(steps, chip, fm, speech, drums)
+  return {len: steps, notes: [chip, fm, speech, drums]}
 end
 
-# a whole piece: its name, its tempo, three sounds, its patterns, and the order they play in (0 is pattern A)
+# a whole piece: its name, its tempo, four sounds, its patterns, and the order they play in (0 is pattern A)
 def piece85(name, bpm, sounds, patterns, chain)
   return {v: 1, name: name, bpm: bpm, tracks: sounds, pats: patterns, chain: chain}
 end

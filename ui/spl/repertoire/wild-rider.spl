@@ -3,7 +3,7 @@ let study = {
   name: "WILD RIDER", family: "CHARACTER PIECE", title: "The Wild Rider", author: "Robert Schumann",
   edition: "Album for the Young, Op. 68 No. 8, Schuberth, Hamburg, plate 1232, c. 1848",
   url: "https://imslp.org/wiki/Album_f%C3%BCr_die_Jugend_Op.68_(Schumann,_Robert)",
-  year: 1848, place: "Hamburg", key: 9, mode: "AEO", meter: "68", bpm: 154, instrument: "CONCERT GRAND",
+  year: 1848, place: "Hamburg", key: 9, mode: "AEO", meter: "68", bpm: 154, instrument: "Layered grand, sampled",
   pickup: 2, accents: [8, 3], room: 18, related: "CHARACTER",
   listen: "Let the first short note go by. Start counting on the next note, in two groups of three.",
   cue: 17, returnCue: "In the middle, follow the low notes. The left hand takes the tune as the music turns to F major.",

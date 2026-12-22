@@ -10,7 +10,7 @@
 //
 //   node tools/wind_measure.mjs --wav file.wav [--f0 220]
 //   node tools/wind_measure.mjs --sample "TENOR SAX" [--root 56]        every root of the sample, or one
-//   node tools/wind_measure.mjs --preset "TENOR SAX PLAYED" --key 56 --vel 100 [--vels 30,60,90,127]
+//   node tools/wind_measure.mjs --preset "Scooped tenor, sampled" --key 56 --vel 100 [--vels 30,60,90,127]
 //        [--dur 2] [--breath "0:0,0.15:1,1.5:1"] [--route "PRESSURE>TABLE X:60"] [--op pos=10] [--wav-out note.wav]
 //   add --json for the numbers alone, --harmonics to print the harmonics' levels over time
 //
@@ -19,6 +19,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -569,7 +571,7 @@ export async function render({ preset, key, vel = 100, dur = 2, tail = 0.5, brea
   { const pj = str(tjs), pb = m._malloc(tw.length); m.HEAPU8.set(tw, pb); m._s88_load_tables(pj, pb, tw.length); m._free(pj); m._free(pb); }
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); const r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return r; };
   const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
-  const found = patches.find(p => p.name === preset);
+  const found = named(patches, preset);
   if (!found) throw new Error('no preset named ' + preset);
   const patch = JSON.parse(JSON.stringify(found.patch));
   for (const o of ops) { const [k, v] = o.split('='); patch.ops[0][k] = Number.isFinite(+v) ? +v : v; } // (operator A's fields: --op pos=10)

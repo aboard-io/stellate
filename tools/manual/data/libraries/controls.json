@@ -1,0 +1,83 @@
+{
+ "about": "The controls library makes the sliders, menus, switches and text lines of a script. Panels, pictures and document cells use it.",
+ "intro": "A control is a map. Read its `value` in the script, and put the control in the list called `panel` to show it. In a document cell the control appears under the cell without a list.\n\nThe first parameter of each function is the key, a name of its own for the control. When somebody moves a control, the program keeps the new value under that key in `here.values` and runs the script again. Until then the control has its starting value, so the examples here show the starting values.",
+ "guide": [
+  "panels",
+  "documents"
+ ],
+ "functions": {
+  "setting": {
+   "about": "Returns the value that a person has given a control, or a starting value if nobody has moved it. The other functions of this library use it.",
+   "params": {
+    "initial": "(any value) The value to return when `here.values` has nothing under the key",
+    "key": "(string) The name the value is kept under. It starts with a letter, holds letters, digits and underscores, and differs from the key of every other control"
+   },
+   "returns": "The kept value, or `initial`",
+   "example": "use \"controls\"\nlet depth = setting(\"depth\", 40)\nsay \"Depth \" + depth",
+   "see": [
+    "controls:slider",
+    "controls:field"
+   ]
+  },
+  "slider": {
+   "about": "Makes a slider for a whole number.",
+   "params": {
+    "low": "(whole number) The lowest value",
+    "high": "(whole number) The highest value, above `low`",
+    "initial": "(whole number) The starting value. A value outside the range is moved to the nearest end",
+    "key": "(string) The name the value is kept under. It starts with a letter, holds letters, digits and underscores, and differs from the key of every other control",
+    "label": "(string) The words beside the control"
+   },
+   "returns": "a map with `value`, the number now",
+   "example": "use \"controls\"\nlet octaves = slider(\"oct\", \"Octaves\", -2, 2, 1)\nsay \"Up \" + octaves.value + \" octave\"\nsay octaves",
+   "see": [
+    "controls:choice",
+    "widgets:knob",
+    "panels:presetbutton"
+   ]
+  },
+  "steps": {
+   "about": "Makes a row of on and off switches, such as the steps of a rhythm.",
+   "params": {
+    "initial": "(list) The starting state of each switch, 1 for on and 0 for off. A panel takes 1 to 12 switches",
+    "key": "(string) The name the value is kept under. It starts with a letter, holds letters, digits and underscores, and differs from the key of every other control",
+    "label": "(string) The words beside the control"
+   },
+   "returns": "a map with `value`, a list of 1 and 0",
+   "example": "use \"controls\"\nlet gate = steps(\"gate\", \"Gate\", [1, 0, 1, 1])\nfor on in gate.value as i\n  say \"Step \" + i + \": \" + on\nend",
+   "see": [
+    "widgets:stepgrid",
+    "controls:slider"
+   ]
+  },
+  "choice": {
+   "about": "Makes a menu of names.",
+   "params": {
+    "options": "(list) The names to choose from. A panel takes 2 to 64 different names of up to 32 characters",
+    "initial": "(whole number) The place of the starting name, counted from 0",
+    "key": "(string) The name the value is kept under. It starts with a letter, holds letters, digits and underscores, and differs from the key of every other control",
+    "label": "(string) The words beside the control"
+   },
+   "returns": "a map with `value`, the place of the chosen name, and `selected`, the name itself",
+   "example": "use \"controls\"\nlet wave = choice(\"wave\", \"Wave\", [\"SINE\", \"SAW\", \"SQUARE\"], 1)\nsay wave.selected + \" is number \" + wave.value",
+   "see": [
+    "controls:slider",
+    "controls:field"
+   ]
+  },
+  "field": {
+   "about": "Makes a line of text that a person can edit. The text is data, and the program never runs it as a script.",
+   "params": {
+    "limit": "(whole number) The greatest number of characters. A panel takes 1 to 24",
+    "initial": "(string) The starting text",
+    "key": "(string) The name the value is kept under. It starts with a letter, holds letters, digits and underscores, and differs from the key of every other control",
+    "label": "(string) The words beside the control"
+   },
+   "returns": "a map with `value`, the text now",
+   "example": "use \"controls\"\nlet name = field(\"name\", \"Name\", 24, \"MARA\")\nsay \"HELLO \" + name.value",
+   "see": [
+    "controls:choice"
+   ]
+  }
+ }
+}

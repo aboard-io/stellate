@@ -3,7 +3,7 @@ let study = {
   name: "MAZURKA", family: "ROMANTIC DANCE", title: "Mazurka in D minor", author: "P. I. Tchaikovsky",
   edition: "Children's Album, Op. 39 No. 10, P. Jurgenson, Moscow 1878, plate 3347, pp. 15–16",
   url: "https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP1052567-PMLP19418-ChildrensAlbum_F.pdf#page=21",
-  year: 1878, place: "Moscow", key: 2, mode: "AEO", meter: "34", bpm: 124, instrument: "CONCERT GRAND",
+  year: 1878, place: "Moscow", key: 2, mode: "AEO", meter: "34", bpm: 124, instrument: "Layered grand, sampled",
   accents: [0, 0, 9],
   listen: "Follow the low D. The left hand leaves beat two empty, then answers on beat three.",
   cue: 35, returnCue: "Listen for the bass dropping from A to D. The opening tune comes back with that low D.",

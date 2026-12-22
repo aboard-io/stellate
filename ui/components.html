@@ -1,22 +1,25 @@
 <!DOCTYPE html>
-<html lang="en" class="cl-page" data-theme="studio" data-fx-look="color" data-density="default">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>STELLATE 88 — Component Library</title>
+<title>Components</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="raw.css?v=100">
-<link rel="stylesheet" href="hw-controls.css?v=3">
-<link rel="stylesheet" href="components.css?v=4">
 </head>
-<body class="cl-page">
-<div id="cl-app" class="cl-shell"><div class="loading">Loading Stellate 88 Component Library…</div></div>
-<div id="cl-toast" class="cl-toast" role="status" aria-live="polite"></div>
-<script>window.S88Studio = window.S88Studio || {};</script>
-<script src="drag-lock.js?v=2" defer></script>
-<script src="infoslider.js?v=8" defer></script>
-<script src="os/core/spl.js?v=3" defer></script>
-<script src="hw-controls.js?v=3" defer></script>
-<script src="components.js?v=9" defer></script>
+<body class="lib-page">
+<div id="app" class="app"></div>
+<script>
+// The Studio, whole, on a song of this page's own: what it would keep goes to a store that ends with the page. Its scripts
+// and styles are index.html's list, read from there.
+(async () => {
+  const keep = new Map(), store = { getItem: k => keep.has(k) ? keep.get(k) : null, setItem: (k, v) => { keep.set(k, String(v)); }, removeItem: k => { keep.delete(k); }, clear: () => keep.clear(), key: i => [...keep.keys()][i] ?? null, get length() { return keep.size; } };
+  Object.defineProperty(window, 'localStorage', { value: store }); Object.defineProperty(window, 'indexedDB', { value: undefined });
+  const page = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html');
+  await Promise.all([...page.querySelectorAll('link[rel=stylesheet]')].map(l => l.getAttribute('href')).concat('kit/library.css').map(href => new Promise(done => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = done; document.head.append(l); })));
+  const list = /const CORE = \[([\s\S]*?)\];/.exec([...page.scripts].map(s => s.textContent).join('\n'))[1].match(/'[^']+'/g).map(s => s.slice(1, -1)).filter(f => !f.startsWith('studio-offline'));
+  window.S88Motion = { LIMITS: { verts: 1200, tris: 2000 }, GLYPHS: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?&+-' }; window.S88Solid = {};
+  for (const src of [...list, 'kit/library-parts.js', 'kit/library.js']) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.append(s); }
+})();
+</script>
 </body>
 </html>

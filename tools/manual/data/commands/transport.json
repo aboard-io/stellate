@@ -1,0 +1,760 @@
+{
+ "about": "These commands start and stop the music, play notes and record. They also hold the moves of the PERFORM view, the small studios that you play by hand, and the jam room for several players.",
+ "intro": "PLAY plays the song, section after section. **LOOP SCENE** plays one scene again and again, and recording goes into that scene. A change that is made while the music plays starts at the next bar, so that nothing stops on the way.\n\nThe other commands come in groups:\n\n- `keys` plays notes on the selected track, as the keys of the computer do.\n- `follow` chooses whether the tracks move with the chords of the song.\n- `perform` moves the controls of the PERFORM view of ARRANGE. A move can be recorded as an automation lane.\n- `play` works the play studios, such as the orbits, the garden and the duet. Most of these change only their studio, until a command such as `play.gardenCapture` writes the music into the song.\n- `jam` connects several players.",
+ "guide": [
+  "first-song",
+  "live",
+  "automation",
+  "chords"
+ ],
+ "args": {
+  "t": "The track, counted from 0."
+ },
+ "commands": {
+  "follow.adopt": {
+   "about": "Makes a track follow the chords of the song, and rewrites its notes so that it sounds the same as before where it can.",
+   "args": {
+    "t": "The track, counted from 0. Without it, every melodic track that does not follow."
+   },
+   "needs": "a track that does not follow the chords",
+   "example": "follow.none\nfollow.adopt t=2",
+   "see": [
+    "follow.all",
+    "track.follow",
+    "chords"
+   ]
+  },
+  "follow.all": {
+   "about": "Makes every melodic track follow the chords of the song. The notes are rewritten so that the tracks sound the same as before where they can.",
+   "errors": "`EVERY PITCHED TRACK FOLLOWS ALREADY` when there is nothing to change",
+   "example": "follow.none\nfollow.all",
+   "see": [
+    "follow.none",
+    "follow.adopt",
+    "track.follow"
+   ]
+  },
+  "follow.none": {
+   "about": "Makes every track play its notes as they are written, whatever the chords of the song are.",
+   "errors": "`NO TRACK FOLLOWS THE CHORDS` when there is nothing to change",
+   "example": "follow.none\nsay song.tracks[2].follow",
+   "see": [
+    "follow.all",
+    "track.follow"
+   ]
+  },
+  "groove.save": {
+   "about": "Saves the current pattern of the selected track as a groove in the presets.",
+   "args": {
+    "value": "The name of the groove. A groove of yours with the same name is replaced."
+   },
+   "changes": "the presets of this browser, not the song",
+   "example": "track.select t=0\nnote.add notes=[{s: 0, n: 36}, {s: 4, n: 38}, {s: 8, n: 36}, {s: 12, n: 38}]\ngroove.save value=\"PLAIN BEAT\"",
+   "see": [
+    "library.keep",
+    "preset.load"
+   ]
+  },
+  "jam.accept": {
+   "about": "Uses a code from another player to connect the two computers. For an invite it makes the answer to send back, and for an answer it completes the connection.",
+   "args": {
+    "code": "The code. Without it, a window asks for it."
+   },
+   "example": "jam.accept",
+   "see": [
+    "jam.offer",
+    "jam.join"
+   ]
+  },
+  "jam.join": {
+   "about": "Opens a jam room, or enters one with the same name. Notes and changes then pass between the players in it.",
+   "args": {
+    "room": "The name of the room, up to 20 characters. Without it, the last one, or `\"STELLATE-1\"`.",
+    "mode": "`\"local\"` connects windows of the same browser. `\"relay\"` connects through a server, and `\"p2p\"` waits for a code. Without it, `\"local\"`.",
+    "url": "The address of the server for `\"relay\"`."
+   },
+   "ranges": {
+    "mode": "local, relay, p2p"
+   },
+   "example": "jam.join room=\"KITCHEN\" mode=\"local\"",
+   "see": [
+    "jam.leave",
+    "jam.sync",
+    "jam.offer"
+   ]
+  },
+  "jam.leave": {
+   "about": "Leaves the jam room. The song stays as it is.",
+   "errors": "`NOT CONNECTED TO A JAM ROOM` when there is no room",
+   "example": "jam.join room=\"KITCHEN\"\njam.leave",
+   "see": [
+    "jam.join"
+   ]
+  },
+  "jam.name": {
+   "about": "Sets the name that the other players see.",
+   "args": {
+    "value": "The name, up to 14 characters. Without it, a window asks for it."
+   },
+   "example": "jam.name value=\"BASS PLAYER\"",
+   "see": [
+    "jam.join"
+   ]
+  },
+  "jam.offer": {
+   "about": "Makes an invite code that connects two computers directly. Send it to the other player, who gives it to `jam.accept`.",
+   "example": "jam.offer",
+   "see": [
+    "jam.accept",
+    "jam.join"
+   ]
+  },
+  "jam.sync": {
+   "about": "Sends your song to every player in the jam room.",
+   "errors": "`JOIN A JAM ROOM FIRST` when there is no room",
+   "example": "jam.join room=\"KITCHEN\"\njam.sync",
+   "see": [
+    "jam.syncPlay",
+    "jam.join"
+   ]
+  },
+  "jam.syncPlay": {
+   "about": "Starts or stops the song for every player in the jam room.",
+   "errors": "`JOIN A JAM ROOM FIRST` when there is no room",
+   "example": "jam.join room=\"KITCHEN\"\njam.syncPlay\njam.syncPlay",
+   "see": [
+    "jam.sync",
+    "transport.toggle"
+   ]
+  },
+  "keys.modwheel": {
+   "about": "Moves the modulation wheel. It changes a sound that has the wheel as a source on the MOD page.",
+   "args": {
+    "value": "The place of the wheel, from 0 to 1. Parts such as 0.5 work."
+   },
+   "ranges": {
+    "value": "0 to 1"
+   },
+   "example": "keys.modwheel value=0.5\nkeys.modwheel value=0",
+   "see": [
+    "go.mod",
+    "modulation"
+   ]
+  },
+  "keys.note": {
+   "about": "Plays a note on the selected track, as a key of the computer keyboard does.",
+   "args": {
+    "n": "The note as a MIDI number: 60 is middle C.",
+    "on": "`true` starts the note and `false` ends it.",
+    "tap": "`true` starts and ends the note at once.",
+    "key": "The key that was pressed, which the keyboard on the screen shows as down."
+   },
+   "example": "track.select t=2\nkeys.note n=60 tap=true",
+   "see": [
+    "keys.play",
+    "keys.octUp",
+    "note.add"
+   ]
+  },
+  "keys.octDown": {
+   "about": "Moves the computer keyboard down an octave, to 3 octaves below its usual place at most.",
+   "example": "keys.octDown\nkeys.note n=48 tap=true\nkeys.octUp",
+   "see": [
+    "keys.octUp",
+    "keys.note"
+   ]
+  },
+  "keys.octUp": {
+   "about": "Moves the computer keyboard up an octave, to 3 octaves above its usual place at most.",
+   "example": "keys.octUp\nkeys.note n=72 tap=true\nkeys.octDown",
+   "see": [
+    "keys.octDown",
+    "keys.note"
+   ]
+  },
+  "keys.play": {
+   "about": "Plays a note on the selected track with the velocity you give, as the keyboard on the screen does.",
+   "args": {
+    "n": "The note as a MIDI number: 60 is middle C.",
+    "on": "`true` starts the note and `false` ends it.",
+    "tap": "`true` starts and ends the note at once.",
+    "vel": "The velocity. Without it, 100.",
+    "own": "`true` plays the selected track alone and passes over the key zones of the MIDI page."
+   },
+   "ranges": {
+    "vel": "1 to 127"
+   },
+   "example": "track.select t=2\nkeys.play n=64 vel=70 tap=true",
+   "see": [
+    "keys.note",
+    "go.zones"
+   ]
+  },
+  "perform.clearLane": {
+   "about": "Removes the automation lane of one control from the current pattern of a track.",
+   "args": {
+    "k": "The control, such as `\"CUTOFF\"`. The names are those of `perform.gesture`."
+   },
+   "errors": "`NO LANE MOVES THIS CONTROL IN THIS PATTERN` when there is no such lane",
+   "example": "perform.gesture t=1 k=\"CUTOFF\" value=40 final=true record=1\nperform.clearLane t=1 k=\"CUTOFF\"",
+   "see": [
+    "perform.clearTrack",
+    "perform.gesture",
+    "automation"
+   ]
+  },
+  "perform.clearTrack": {
+   "about": "Removes from the current pattern of a track every lane that a PERFORM control can record.",
+   "errors": "`THE TRACK HAS NO RECORDED LANES IN THIS PATTERN` when there are none",
+   "example": "perform.gesture t=1 k=\"CUTOFF\" value=40 final=true record=1\nperform.gesture t=1 k=\"PAN\" value=-30 final=true record=1\nperform.clearTrack t=1",
+   "see": [
+    "perform.clearLane",
+    "automation"
+   ]
+  },
+  "perform.expand": {
+   "about": "Opens the row of a track in the PERFORM view, to show all of its controls. A second call closes it.",
+   "example": "go.arrange\nperform.expand t=2",
+   "see": [
+    "perform.set",
+    "perform.gesture"
+   ]
+  },
+  "perform.gesture": {
+   "about": "Moves a control of a track, as a drag in the PERFORM view does. The control glides to the value in the time that `smooth` gives.",
+   "args": {
+    "k": "The control: `\"LEVEL\"`, `\"PAN\"`, `\"CUTOFF\"`, `\"RES\"`, `\"DRIVE\"`, `\"ENV\"`, `\"DECAY\"`, `\"AGE\"`, `\"SENDA\"`, `\"SENDB\"` or `\"SENDC\"`. For the equalizer, `\"EQLO\"`, `\"EQMID\"`, `\"EQMIDF\"` or `\"EQHI\"`.",
+    "value": "The new value, in the range of that control. `\"PAN\"` and `\"ENV\"` go from -100 to 100, `\"CUTOFF\"` and the equalizer from 0 to 127, and the rest from 0 to 100.",
+    "final": "`true` ends the move, as letting go does. `false` is a point on the way.",
+    "record": "1 writes the move into the current pattern as an automation lane, and 0 does not. Without it, the choice of `perform.record`.",
+    "play": "How the move plays: 0 once, 1 again and again, 2 forward and then back. Without it, the choice of `perform.play`.",
+    "smooth": "The time of the glide. Without it, the choice of `perform.smooth`."
+   },
+   "ranges": {
+    "record": "0 or 1",
+    "play": "0 to 2",
+    "smooth": "JUMP, STEP, 1/4, 1/2, 1 BAR, 2 BARS, 4 BARS, 8 BARS"
+   },
+   "changes": "the setting of the track, or a lane of its pattern when it records",
+   "example": "perform.gesture t=1 k=\"CUTOFF\" value=40 final=true smooth=\"JUMP\"",
+   "see": [
+    "perform.record",
+    "perform.smooth",
+    "perform.stop",
+    "automation"
+   ]
+  },
+  "perform.hold": {
+   "about": "Chooses what happens when you let go of a control in the PERFORM view.",
+   "args": {
+    "v": "1 returns the control to where it was, and 0 leaves it where you let go."
+   },
+   "ranges": {
+    "v": "0 or 1"
+   },
+   "example": "perform.hold v=1\nperform.hold v=0",
+   "see": [
+    "perform.gesture",
+    "perform.play"
+   ]
+  },
+  "perform.master": {
+   "about": "Moves the level of the whole song, or the return of a send effect, as a drag in the PERFORM view does. The move is not recorded.",
+   "args": {
+    "k": "The control: `\"MASTER\"`, or `\"RETURNA\"`, `\"RETURNB\"` or `\"RETURNC\"` for the send effects.",
+    "value": "The new level.",
+    "final": "`true` ends the move, as letting go does. `false` is a point on the way."
+   },
+   "ranges": {
+    "k": "MASTER, RETURNA, RETURNB, RETURNC",
+    "value": "0 to 100"
+   },
+   "example": "perform.smooth v=0\nperform.master k=\"MASTER\" value=60 final=true\nsay song.master",
+   "see": [
+    "song.master",
+    "perform.gesture",
+    "mixing"
+   ]
+  },
+  "perform.play": {
+   "about": "Chooses how a move in the PERFORM view plays after you let go.",
+   "args": {
+    "v": "0 plays it once and holds the end, 1 repeats it, and 2 plays it forward and then back."
+   },
+   "ranges": {
+    "v": "0 to 2"
+   },
+   "example": "perform.play v=2\nperform.play v=0",
+   "see": [
+    "perform.smooth",
+    "perform.gesture",
+    "perform.stop"
+   ]
+  },
+  "perform.record": {
+   "about": "Turns the recording of moves in the PERFORM view on or off. A recorded move becomes an automation lane in the current pattern.",
+   "example": "perform.record\nperform.gesture t=1 k=\"RES\" value=60 final=true\nperform.record\nsay song.tracks[1].patterns[0].lanes[0].dst",
+   "see": [
+    "perform.gesture",
+    "perform.clearLane",
+    "transport.rec"
+   ]
+  },
+  "perform.set": {
+   "about": "Chooses which controls each row of the PERFORM view shows.",
+   "args": {
+    "v": "0 is the tone: cutoff, resonance, drive, envelope and decay. 1 is the level, the place and the sends, 2 the equalizer, and 3 all of them."
+   },
+   "ranges": {
+    "v": "0 to 3"
+   },
+   "example": "perform.set v=1",
+   "see": [
+    "perform.slide",
+    "perform.expand"
+   ]
+  },
+  "perform.slide": {
+   "about": "Moves along the controls when each row of the PERFORM view shows all of them, 5 at a time.",
+   "args": {
+    "by": "The number of controls to move. A negative number goes to the left."
+   },
+   "errors": "`ONLY ALL HAS MORE CONTROLS THAN A ROW SHOWS` when another set is chosen",
+   "example": "perform.set v=3\nperform.slide by=5",
+   "see": [
+    "perform.set"
+   ]
+  },
+  "perform.smooth": {
+   "about": "Sets how long a control takes to reach a new value in the PERFORM view. The song keeps the choice.",
+   "args": {
+    "v": "0 jumps at once, 1 waits for the next step, and 2 glides over a beat. 3 is half a bar, and 4 to 7 are 1, 2, 4 and 8 bars."
+   },
+   "ranges": {
+    "v": "0 to 7"
+   },
+   "example": "perform.smooth v=4",
+   "see": [
+    "perform.play",
+    "perform.gesture"
+   ]
+  },
+  "perform.stop": {
+   "about": "Stops every move that is still playing in the PERFORM view. Automation lanes go on.",
+   "example": "perform.stop",
+   "see": [
+    "perform.gesture",
+    "perform.clearTrack"
+   ]
+  },
+  "play.duetAnswer": {
+   "about": "Plays an answer to your phrase in the duet studio, in the style that is chosen.",
+   "example": "track.select t=2\nplay.duetNote deg=0\nplay.duetNote deg=2\nplay.duetAnswer",
+   "see": [
+    "play.duetStyle",
+    "play.duetKeep",
+    "counterpoint"
+   ]
+  },
+  "play.duetClear": {
+   "about": "Empties your phrase and the answer in the duet studio.",
+   "example": "play.duetClear\nplay.duetNote deg=4",
+   "see": [
+    "play.duetNote"
+   ]
+  },
+  "play.duetKeep": {
+   "about": "Writes your phrase and its answer into the current pattern of the selected track, in place of its notes. The phrase starts at step 0 and the answer at step 8.",
+   "needs": "a track that is not an audio track",
+   "example": "track.select t=2\nplay.duetClear\nplay.duetNote deg=0\nplay.duetNote deg=2\nplay.duetNote deg=4\nplay.duetKeep",
+   "see": [
+    "play.duetNote",
+    "play.duetAnswer"
+   ]
+  },
+  "play.duetNote": {
+   "about": "Plays a note of the scale and adds it to your phrase in the duet studio. After 6 notes, the next one starts a new phrase.",
+   "args": {
+    "deg": "The note, counted in steps of the scale from the key: 0 is the key and 7 the octave in a scale of seven notes."
+   },
+   "ranges": {
+    "deg": "0 to 12"
+   },
+   "example": "track.select t=2\nplay.duetClear\nplay.duetNote deg=0\nplay.duetNote deg=4",
+   "see": [
+    "play.duetAnswer",
+    "play.duetKeep",
+    "play.duetClear"
+   ]
+  },
+  "play.duetStyle": {
+   "about": "Chooses how the duet studio answers your phrase.",
+   "args": {
+    "style": "`\"ECHO\"` stays near your notes, `\"ANSWER\"` turns them upside down, `\"HARMONY\"` plays a third above, and `\"JAZZ\"` plays them backward with changes."
+   },
+   "ranges": {
+    "style": "ECHO, ANSWER, HARMONY, JAZZ"
+   },
+   "example": "play.duetStyle style=\"HARMONY\"\nplay.duetAnswer",
+   "see": [
+    "play.duetAnswer"
+   ]
+  },
+  "play.gardenCapture": {
+   "about": "Writes the melody of the garden studio into the current pattern of the selected track, in place of its notes. A plant further right plays later, and a higher one plays a higher note.",
+   "needs": "a track that is not an audio track",
+   "example": "track.select t=2\nplay.gardenCapture",
+   "see": [
+    "play.gardenTool",
+    "play.gardenClear"
+   ]
+  },
+  "play.gardenClear": {
+   "about": "Replaces the plants of the garden studio with a new set.",
+   "example": "play.gardenClear",
+   "see": [
+    "play.gardenTool",
+    "play.gardenCapture"
+   ]
+  },
+  "play.gardenTool": {
+   "about": "Chooses what a click puts in the garden studio.",
+   "args": {
+    "tool": "`\"STONE\"` plays a short, loud note and `\"REED\"` a long, soft one an octave lower. `\"FIREFLY\"` moves about and sounds the plants, and `\"ERASE\"` removes one."
+   },
+   "ranges": {
+    "tool": "STONE, REED, FIREFLY, ERASE"
+   },
+   "example": "play.gardenTool tool=\"REED\"",
+   "see": [
+    "play.gardenCapture",
+    "play.gardenWeather"
+   ]
+  },
+  "play.gardenWeather": {
+   "about": "Sets the key, the scale and the tempo of the song together, as a weather of the garden studio.",
+   "args": {
+    "preset": "`\"DAWN\"` is C major at 104 beats per minute, `\"RAIN\"` D Dorian at 88, `\"DUSK\"` A minor at 96, and `\"BLOOM\"` F Lydian at 116."
+   },
+   "ranges": {
+    "preset": "DAWN, RAIN, DUSK, BLOOM"
+   },
+   "changes": "`song.key`, `song.scale` and `song.bpm`",
+   "example": "play.gardenWeather preset=\"RAIN\"",
+   "see": [
+    "song.key",
+    "song.bpm",
+    "play.gardenCapture"
+   ]
+  },
+  "play.pocketMode": {
+   "about": "Chooses the surface of the pocket studio.",
+   "args": {
+    "mode": "`\"HARP\"` has strings, `\"RIBBON\"` a strip to slide along, and `\"PADS\"` squares to press."
+   },
+   "ranges": {
+    "mode": "HARP, RIBBON, PADS"
+   },
+   "example": "play.pocketMode mode=\"PADS\"",
+   "see": [
+    "play.pocketVoice",
+    "play.pocketOct"
+   ]
+  },
+  "play.pocketOct": {
+   "about": "Moves the notes of the pocket studio by an octave, up to 2 octaves from their usual place.",
+   "args": {
+    "d": "1 goes up an octave and -1 goes down."
+   },
+   "ranges": {
+    "d": "-1 or 1"
+   },
+   "example": "play.pocketOct d=1\nplay.pocketOct d=-1",
+   "see": [
+    "play.pocketMode"
+   ]
+  },
+  "play.pocketVoice": {
+   "about": "Gives the selected track one of the instruments of the pocket studio. A drum track becomes a melodic one.",
+   "args": {
+    "preset": "The instrument."
+   },
+   "ranges": {
+    "preset": "PIANO, MARIMBA, GUITAR, STRINGS, BRASS, FLUTE"
+   },
+   "needs": "a track that is not an audio track",
+   "see": [
+    "play.pocketMode",
+    "sound.gm"
+   ],
+   "why": "It loads its instruments with `sound.builtGm`, which the program refuses at present, so the sound of the track stays as it was"
+  },
+  "play.run": {
+   "about": "Starts or stops a studio that makes its own notes, the orbits or the garden. The song stops, because the studio plays in its place.",
+   "args": {
+    "on": "1 starts it and 0 stops it. Without it, the command changes from one to the other."
+   },
+   "ranges": {
+    "on": "0 or 1"
+   },
+   "example": "go.studios\nplay.run on=1\nplay.run on=0",
+   "see": [
+    "transport.toggle",
+    "play.solarCommit",
+    "play.gardenCapture"
+   ]
+  },
+  "play.solarChord": {
+   "about": "Goes to another chord of the song in the orbits studio, and plays it.",
+   "args": {
+    "dir": "1 is the next chord and -1 the one before. Without it, the next."
+   },
+   "ranges": {
+    "dir": "-1 or 1"
+   },
+   "example": "play.solarChord dir=1",
+   "see": [
+    "play.solarCommit",
+    "chords"
+   ]
+  },
+  "play.solarCommit": {
+   "about": "Writes the orbits into the song: each track that is not muted gets a rhythm of evenly spread hits, on the notes of the chord.",
+   "changes": "the notes in the current pattern of each track that has an orbit, in place of the old ones",
+   "example": "play.solarOrbit t=1 radius=0.8 steps=5\nplay.solarCommit",
+   "see": [
+    "play.solarOrbit",
+    "play.solarChord",
+    "rhythm"
+   ]
+  },
+  "play.solarOrbit": {
+   "about": "Moves the orbit of a track in the orbits studio. A wide orbit is lower and has more of send effect A.",
+   "args": {
+    "radius": "The size of the orbit. Under 0.4 the notes go up an octave, and over 0.72 they go down one. Without it, the size stays.",
+    "steps": "The number of notes in one turn. Without it, the size decides: a small orbit has more."
+   },
+   "ranges": {
+    "radius": "0.22 to 0.94",
+    "steps": "1 to 12"
+   },
+   "changes": "the send of the track to effect A. The notes change with `play.solarCommit`",
+   "example": "play.solarOrbit t=2 radius=0.8 steps=5",
+   "see": [
+    "play.solarCommit",
+    "track.send"
+   ]
+  },
+  "play.stageCue": {
+   "about": "Changes the whole band at once in the bandstand studio.",
+   "args": {
+    "cue": "`\"POCKET\"` plays every track at an even level. `\"BREAK\"` leaves only the drums and the first track. `\"SWELL\"` makes everyone louder, with more of send effect A, and `\"SOLO\"` brings the selected track forward. `\"FILL\"` turns the fill steps on or off."
+   },
+   "ranges": {
+    "cue": "POCKET, BREAK, SWELL, SOLO, FILL"
+   },
+   "changes": "the mute, the level and the first send of the tracks",
+   "example": "track.select t=5\nplay.stageCue cue=\"SOLO\"",
+   "see": [
+    "play.stageEnergy",
+    "track.mute",
+    "transport.fill"
+   ]
+  },
+  "play.stageEnergy": {
+   "about": "Takes a player of the bandstand studio to the next of four states: silent, sparse, steady and solo. After solo comes silent again.",
+   "changes": "the mute and the level of the track",
+   "example": "play.stageEnergy t=2\nsay song.tracks[2].level",
+   "see": [
+    "play.stageCue",
+    "track.level"
+   ]
+  },
+  "play.stagePos": {
+   "about": "Places a player on the stage of the bandstand studio. A player at the back is softer and has more of send effect A.",
+   "args": {
+    "x": "The place from left to right: -1 is the left, 0 the middle and 1 the right.",
+    "y": "The distance: 0.04 is the front of the stage and 0.96 the back."
+   },
+   "ranges": {
+    "x": "-1 to 1",
+    "y": "0.04 to 0.96"
+   },
+   "changes": "the pan, the level and the first send of the track",
+   "example": "play.stagePos t=2 x=-0.5 y=0.3",
+   "see": [
+    "track.pan",
+    "go.place",
+    "play.stageCue"
+   ]
+  },
+  "play.storyCaption": {
+   "about": "Writes the line of text on a panel of the storyboard studio.",
+   "args": {
+    "k": "The panel, counted from 0.",
+    "text": "The text, up to 64 characters. Without it, a window asks for it."
+   },
+   "ranges": {
+    "k": "0 to 3"
+   },
+   "example": "play.storyCaption k=0 text=\"The street before anyone is awake\"",
+   "see": [
+    "play.storyMood",
+    "play.storyKeep"
+   ]
+  },
+  "play.storyKeep": {
+   "about": "Writes the four panels of the storyboard studio into the song: four chords, four scenes with the names of the panels, and four sections.",
+   "changes": "the first chord sequence, the scenes and the sections. Scenes and sections that are missing are added",
+   "example": "play.storyMood k=2 mood=\"TWIST\"\nplay.storyKeep",
+   "see": [
+    "play.storyMood",
+    "go.arrange",
+    "timeline"
+   ]
+  },
+  "play.storyMood": {
+   "about": "Changes the chord of a panel in the storyboard studio, and plays it.",
+   "args": {
+    "k": "The panel, counted from 0. It has the chord at that place in the first sequence.",
+    "mood": "`\"BRIGHTER\"` makes the chord major, or adds a note to a major one. `\"DARKER\"` makes it minor, and `\"TWIST\"` replaces it with a chord from outside the usual ones."
+   },
+   "ranges": {
+    "k": "0 to 3",
+    "mood": "BRIGHTER, DARKER, TWIST"
+   },
+   "changes": "one chord of the first chord sequence of the song",
+   "example": "play.storyMood k=1 mood=\"DARKER\"",
+   "see": [
+    "play.storySelect",
+    "play.storyKeep",
+    "chords"
+   ]
+  },
+  "play.storySelect": {
+   "about": "Chooses a panel of the storyboard studio and plays its chord.",
+   "args": {
+    "k": "The panel, counted from 0."
+   },
+   "ranges": {
+    "k": "0 to 3"
+   },
+   "example": "play.storySelect k=2",
+   "see": [
+    "play.storyMood"
+   ]
+  },
+  "play.subwayClear": {
+   "about": "Removes every stop from the route in the subway studio. The chords of the song stay as they are.",
+   "example": "play.subwayClear",
+   "see": [
+    "play.subwayStop",
+    "play.subwayLine"
+   ]
+  },
+  "play.subwayCommit": {
+   "about": "Writes the route of the subway studio into the song: each stop becomes one chord of 4 beats.",
+   "needs": "a route with at least one stop",
+   "changes": "the first chord sequence of the song, in place of its chords",
+   "example": "play.subwayLine line=\"BLUE\"\nplay.subwayCommit",
+   "see": [
+    "play.subwayLine",
+    "play.subwayStop",
+    "chords"
+   ]
+  },
+  "play.subwayLine": {
+   "about": "Fills the route of the subway studio with a known chord sequence, and plays its first chord.",
+   "args": {
+    "line": "The line. `\"GOLD\"` is the chords on steps 1, 5, 6 and 4 of the scale, and `\"BLUE\"` on 2, 5, 1 and 6. `\"CORAL\"` is 1, a flat 6, a flat 7 and 1, and `\"GREEN\"` is 6, 4, 1 and 3."
+   },
+   "ranges": {
+    "line": "GOLD, BLUE, CORAL, GREEN"
+   },
+   "example": "play.subwayLine line=\"GOLD\"",
+   "see": [
+    "play.subwayCommit",
+    "play.subwayStop"
+   ]
+  },
+  "play.subwayStop": {
+   "about": "Plays the chord of a station and adds it to the end of the route. A route holds 8 stops, and the ninth removes the first.",
+   "args": {
+    "i": "The station, counted from 0. In order, their chords stand on steps 1, 6, 4, 5, 2 and 3 of the scale. Then come a flat 6, a flat 7, a minor 4, and the first chord again with an added ninth."
+   },
+   "ranges": {
+    "i": "0 to 9"
+   },
+   "example": "play.subwayClear\nplay.subwayStop i=0\nplay.subwayStop i=8\nplay.subwayStop i=3\nplay.subwayCommit",
+   "see": [
+    "play.subwayCommit",
+    "play.subwayClear",
+    "play.subwayLine"
+   ]
+  },
+  "transport.fill": {
+   "about": "Turns the fill on or off. While it is on, notes with the condition FILL play, and notes with NOT FILL are silent.",
+   "args": {
+    "on": "`true` starts the fill and `false` ends it."
+   },
+   "example": "transport.fill on=true\ntransport.fill on=false",
+   "see": [
+    "sel.field",
+    "play.stageCue",
+    "live"
+   ]
+  },
+  "transport.loop": {
+   "about": "Plays the current scene again and again. If the song is playing, the scene that sounds now starts to loop at the next bar. A scene that loops already goes on.",
+   "example": "transport.loop\ntransport.stop",
+   "see": [
+    "transport.play",
+    "scene.launch",
+    "transport.rec"
+   ]
+  },
+  "transport.metro": {
+   "about": "Turns the metronome on or off.",
+   "example": "transport.metro\ntransport.metro",
+   "see": [
+    "transport.rec",
+    "song.bpm"
+   ]
+  },
+  "transport.play": {
+   "about": "Plays the song from the chosen section, or stops it if it is playing. If a scene loops, the song takes over at the next bar.",
+   "example": "transport.play\ntransport.stop",
+   "see": [
+    "transport.toggle",
+    "transport.loop",
+    "section.launch"
+   ]
+  },
+  "transport.rec": {
+   "about": "Turns recording on or off. What you play goes into the patterns of the scene that loops. With the music stopped, recording starts at the next **LOOP SCENE**.",
+   "example": "transport.rec\ntransport.rec",
+   "see": [
+    "transport.loop",
+    "transport.metro",
+    "perform.record"
+   ]
+  },
+  "transport.stop": {
+   "about": "Stops the music and ends every note. The song stays at the section where it stopped, and a second call returns to the first section.",
+   "example": "transport.play\ntransport.stop\ntransport.stop",
+   "see": [
+    "transport.play",
+    "transport.toggle"
+   ]
+  },
+  "transport.toggle": {
+   "about": "Stops the music if it plays. If not, starts the song or the scene, whichever played last. The space bar does this.",
+   "example": "transport.toggle\ntransport.toggle",
+   "see": [
+    "transport.play",
+    "transport.loop",
+    "transport.stop"
+   ]
+  }
+ }
+}

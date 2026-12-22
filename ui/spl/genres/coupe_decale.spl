@@ -20,7 +20,7 @@ themes(["5.11.6....4...3.", "..3...1-........", "5.2.....5..1-1-."])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 8, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 12, 0)
-chair3("PATCH:POLY SYNTH", "POLY SYNTH", "KEYS", "STAB", -1, 0)
+chair3("PATCH:Poly synth", "POLY SYNTH", "KEYS", "STAB", -1, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", 0, 0)
 colour(0, "SOFT", 45, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 55, 100, 0, 0, 0, "NONE", 0, "FREE", 0)

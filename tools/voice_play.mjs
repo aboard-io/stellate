@@ -18,6 +18,8 @@ import { readFileSync, writeFileSync, realpathSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve, relative, isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary;
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), opt = {}, pos = [];
@@ -49,7 +51,7 @@ const SRCS = ['OFF', 'MOD ENV', 'LFO 1', 'LFO 2', 'GLOBAL LFO', 'VELOCITY', 'KEY
  * [{ key, dur, vel }] one after another (a note straight after a note held 20 ms over it: legato), routes, and a
  * channel pressure curve [[t, 0..1], ...]. Stereo.
  */
-async function piece({ preset = 'VOX LEAD', set = {}, lyric = 'ah', notes, vel = 100, routes = [], pressure = null, tail = 1.2 }) {
+async function piece({ preset = 'Lead singer, sung', set = {}, lyric = 'ah', notes, vel = 100, routes = [], pressure = null, tail = 1.2 }) {
   const m = await require(join(root, 'ui/s88engine.js'))({ wasmBinary: files.wasm, print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(RATE, BLOCK);
@@ -57,7 +59,7 @@ async function piece({ preset = 'VOX LEAD', set = {}, lyric = 'ah', notes, vel =
   load(m._s88_load_library, files.lj, files.lb);
   load(m._s88_load_tables, files.tj, files.tb);
   const call = (cmd, ...a) => { const x = str(cmd), y = str(JSON.stringify(a)); m._s88_call(x, y); m._free(x); m._free(y); };
-  const found = PATCHES.find(p => p.name === preset);
+  const found = named(PATCHES, preset);
   if (!found) throw new Error('no preset named ' + preset);
   const patch = JSON.parse(JSON.stringify(found.patch));
   Object.assign(patch.ops.find(o => o && o.type === 'VOICE'), set, process.env.S88_STYLE != null ? { style: +process.env.S88_STYLE } : {}); // (S88_STYLE: every singer in that STYLE)
@@ -115,7 +117,7 @@ const PART = {
       { label: 'SOPRANO: the line', ...await piece({ set: { voiceType: 3 }, lyric: LINE.lyric, notes: line(67) }) }];
   },
   async choir() {
-    return [{ label: 'CHOIR 3: the line', ...await piece({ preset: 'CHOIR 3', lyric: LINE.lyric, notes: line(62), tail: 2 }) }];
+    return [{ label: 'CHOIR 3: the line', ...await piece({ preset: 'Alto trio, sung', lyric: LINE.lyric, notes: line(62), tail: 2 }) }];
   },
 };
 

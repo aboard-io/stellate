@@ -1,0 +1,388 @@
+{
+ "about": "The `grooves` library holds what many genres share: chord changes by name, bars of drums, and sets of three themes. Use it with the library `genres`, which its drum bars need.",
+ "intro": "A bar of drums has the name `drums_` and one of the genres that play it, and a set of themes the name `themes_` and a genre. Any genre can use any of them.",
+ "guide": [
+  "genres",
+  "rhythm"
+ ],
+ "functions": {
+  "cycle": {
+   "about": "Returns chord changes that players know by a name.",
+   "params": {
+    "name": "(string) The name, in capitals."
+   },
+   "returns": "a map with `name` and `chords`, for `verse`, `chorus` or `bridge`",
+   "errors": "NO CHANGES CALLED X",
+   "notes": [
+    "Dance and pop: HOUSE, FOUR, MINVAMP, ONE, DISCO, FIFTIES, SYNTH, POP, ANTHEM, UP45, AMBI, RELMIN, DROP, DRIVE, VAMP.",
+    "Bands and tradition: ROCK, PUNK, TWELVE, JAZZ, TWOFIVE, BOSSA, REGGAE, BOOM, GOSPEL, TANGO, JIG, PHRYG, CLASSIC, CADENCE, DORIAN, MIXOVAMP.",
+    "For parts of a song: VERSE, BRIDGE, TURN, OPEN, LIFT, DEPART, RISE, RETURN, RESOLVE, CLIMB, SWELL, ARISE, DRAMAT.",
+    "For a mood: DESC, MINOR, TENSION, DARK, STORM, STALK, PULSE, GROOVE, FLOAT, IV."
+   ],
+   "example": "use \"grooves\"\nsay cycle(\"TWOFIVE\")\nsay cycle(\"BOSSA\").chords\nuse \"genres\"\ngenre(\"MINE\", \"\")\nverse(cycle(\"HOUSE\"))",
+   "see": [
+    "genres:verse",
+    "genres:named"
+   ]
+  },
+  "drums_bigroom": {
+   "row": true,
+   "about": "Kick on every beat, clap on 2 and 4, open hat on every and"
+  },
+  "drums_nu_jazz": {
+   "row": true,
+   "about": "Kick on every beat, snare on 2 and 4, closed hat on every and"
+  },
+  "drums_electro_body": {
+   "row": true,
+   "about": "Kick on every beat, snare on 2 and 4, hat on all sixteen steps"
+  },
+  "drums_bleep_techno": {
+   "row": true,
+   "about": "Kick on every beat and a hat on every and, with no snare"
+  },
+  "drums_girl_group": {
+   "row": true,
+   "about": "Kick on 1 and 3, snare on 2 and 4, hat in eighths"
+  },
+  "drums_psych_funk": {
+   "row": true,
+   "about": "Kick on 1, the and of 2, 3 and the and of 4, with a galloping hat"
+  },
+  "drums_boom_bap": {
+   "row": true,
+   "about": "Kick on 1, the and of 2 and the and of 3, snare on 2 and 4, hat in eighths"
+  },
+  "drums_rock": {
+   "row": true,
+   "about": "Kick on 1 and 3 with a pickup one step before 4, hat in eighths"
+  },
+  "drums_coastrock": {
+   "row": true,
+   "about": "Kick on 1, the and of 2 and 3, with an open hat at the end of the bar"
+  },
+  "drums_jangle_pop": {
+   "row": true,
+   "about": "Kick on 1, the and of 2 and 3, snare on 2 and 4, hat in eighths"
+  },
+  "drums_punk": {
+   "row": true,
+   "about": "Kick on every beat, snare on 2 and 4, hat in eighths"
+  },
+  "drums_death_metal": {
+   "row": true,
+   "about": "Kick in eighths, snare on every and, hat on all sixteen steps"
+  },
+  "drums_speed_metal": {
+   "row": true,
+   "about": "Kick on every beat, snare on every and, hat in eighths"
+  },
+  "drums_pop__punk": {
+   "row": true,
+   "about": "Kick on 1, the and of 2, 3 and the and of 4, hat in eighths"
+  },
+  "drums_ska_punk": {
+   "row": true,
+   "about": "Kick on 1 and 3, snare on 2 and 4, rim on every and"
+  },
+  "drums_blues": {
+   "row": true,
+   "about": "Kick on 1, the and of 2 and 3, with a shuffled hat"
+  },
+  "drums_sludge_metal": {
+   "row": true,
+   "about": "Half time: snare on 3 alone, kick on 1 and the and of 3, hat on the beats"
+  },
+  "drums_folk_rock": {
+   "row": true,
+   "about": "Kick on 1, the and of 2 and 3, hat in eighths and a rim on every and"
+  },
+  "drums_doom_metal": {
+   "row": true,
+   "about": "Kick on 1 and the and of 3, snare on 2 and 4, hat on the beats"
+  },
+  "drums_rap_rock": {
+   "row": true,
+   "about": "Kick on 1, 3 and the and of 4, snare on 2 and 4, hat on the beats"
+  },
+  "drums_j_jazz": {
+   "row": true,
+   "about": "Kick on 1 and 3, snare on 2 and 4, with a galloping hat"
+  },
+  "drums_reggae": {
+   "row": true,
+   "about": "One drop: kick and rim together on 3, hat on every and"
+  },
+  "drums_vaporwave": {
+   "row": true,
+   "about": "Half time: snare on 3, kick on 1 and the and of 3, hat on 2 and 4"
+  },
+  "drums_dramascore": {
+   "row": true,
+   "about": "A rim alone, every three steps from the start of the bar"
+  },
+  "drums_chip": {
+   "row": true,
+   "about": "Kick on 1, 3 and the and of 3, snare on 2 and 4, hat in eighths"
+  },
+  "drums_bolero": {
+   "row": true,
+   "about": "Hat in eighths under a rim that plays two sixteenths and holds back, with no kick"
+  },
+  "drums_filmi": {
+   "row": true,
+   "about": "Kick, a broken hat and a busy rim that answer one another, with no snare"
+  },
+  "drums_mtn_ctry": {
+   "row": true,
+   "about": "Kick on 1 and 3, snare on 2 and 4, hat on the beats"
+  },
+  "drums_synth_soul": {
+   "row": true,
+   "about": "Kick on 1 and 3, snare on 2 and 4, hat on every and"
+  },
+  "drums_tango": {
+   "row": true,
+   "about": "Kick on every beat, rim on 1, 3 and the and of 4"
+  },
+  "drums_new_wave": {
+   "row": true,
+   "about": "Kick on 1 and 3, snare on 2 and 4, hat on all sixteen steps"
+  },
+  "drums_shidaiqu": {
+   "row": true,
+   "about": "Kick on 1 and 3, snare on 2 and 4, with a shuffled hat"
+  },
+  "drums_west_swing": {
+   "row": true,
+   "about": "Kick on every beat, snare on 2 and 4, with a galloping hat"
+  },
+  "drums_mandopop": {
+   "row": true,
+   "about": "Kick on 1, the and of 2 and the and of 3, with a galloping hat"
+  },
+  "drums_fantasyscore": {
+   "row": true,
+   "about": "A tom alone on 1 and 3"
+  },
+  "drums_ballad": {
+   "row": true,
+   "about": "Kick on 1 and 3, rim on 2 and 4, nothing between"
+  },
+  "drums_breakbeat": {
+   "row": true,
+   "about": "Kick on 1 and twice from 3, snare on 2 and 4 with one more at the end of the bar"
+  },
+  "drums_klezmer": {
+   "row": true,
+   "about": "Kick on 1 and 3, rim on every beat"
+  },
+  "drums_firqa": {
+   "row": true,
+   "about": "Kick on 1, the and of 2 and 3 under a galloping rim, hat on 2 and 4"
+  },
+  "drums_kunqu": {
+   "row": true,
+   "about": "Hat on 2 and 4, rim on 1 and 3, with no kick"
+  },
+  "themes_house": {
+   "row": true,
+   "about": "Bass on the and of each beat, short chords, and a lead that climbs by steps"
+  },
+  "themes_techno": {
+   "row": true,
+   "about": "Broken bass, keys that run up and down the scale, and a lead of two long notes"
+  },
+  "themes_disco": {
+   "row": true,
+   "about": "Bass in octaves on the eighths, chords on 2 and 4, and a short falling lead"
+  },
+  "themes_funk": {
+   "row": true,
+   "about": "A bass with jumps and gaps, chords on every and, and a lively lead"
+  },
+  "themes_boom_bap": {
+   "row": true,
+   "about": "A slow bass, two held chords, and a lead with space round it"
+  },
+  "themes_rock": {
+   "row": true,
+   "about": "Root notes in eighths, chords in a riff, and a lead that climbs and falls"
+  },
+  "themes_punk": {
+   "row": true,
+   "about": "Root notes and chords in eighths, with a lead in quarter notes"
+  },
+  "themes_blues": {
+   "row": true,
+   "about": "A shuffled bass on 1, 5 and 6, chords after the beat, and one long note that falls to 1"
+  },
+  "themes_jazz": {
+   "row": true,
+   "about": "A bass that walks up the seventh chord, two chord strikes, and a lead of falling pairs"
+  },
+  "themes_ambient": {
+   "row": true,
+   "about": "One held note in the bass, one held chord, and three long notes on top"
+  },
+  "themes_chip": {
+   "row": true,
+   "about": "Bass in octaves, keys that run up and down a chord, and a lead made of its notes"
+  },
+  "themes_country": {
+   "row": true,
+   "about": "Bass on 1 and 5, chords on 2 and 4, and a lead that goes up three steps and back"
+  },
+  "themes_synthpop": {
+   "row": true,
+   "about": "Bass in eighths with octave jumps, two long chords, and a falling lead"
+  },
+  "themes_gospel": {
+   "row": true,
+   "about": "A bass that climbs to 6, chords that lean over the beat, and a slow lead"
+  },
+  "themes_trap": {
+   "row": true,
+   "about": "Two long bass notes, keys that never rest, and a late lead"
+  },
+  "themes_afrobeat": {
+   "row": true,
+   "about": "A syncopated bass, chords in pairs on the ands, and a lead with a call and an answer"
+  },
+  "themes_dub": {
+   "row": true,
+   "about": "A heavy bass with rests, chords on every and, and three long lead notes"
+  },
+  "themes_kraut": {
+   "row": true,
+   "about": "Bass and keys on the root in eighths, with two long notes above"
+  },
+  "themes_dream_pop": {
+   "row": true,
+   "about": "A slow bass, one held chord, and three long lead notes"
+  },
+  "themes_waltz": {
+   "row": true,
+   "about": "For 3/4: bass on 1, chords on 2 and 3, and a short falling lead"
+  },
+  "themes_ska": {
+   "row": true,
+   "about": "A walking bass in eighths, chords on every and, and a singing lead"
+  },
+  "themes_cumbia": {
+   "row": true,
+   "about": "Bass on 1, 5 and 1, chords on every and, and a winding lead"
+  },
+  "themes_tango": {
+   "row": true,
+   "about": "Bass on the beats with a push into the next bar, chords with it, and a falling lead"
+  },
+  "themes_polka": {
+   "row": true,
+   "about": "Bass on 1 and 5, chords on 2 and 4, and a lead that climbs an octave and returns"
+  },
+  "themes_highlife": {
+   "row": true,
+   "about": "A syncopated bass, keys that roll through the chord, and a bright lead"
+  },
+  "themes_swing": {
+   "row": true,
+   "about": "A walking bass, chords in short pushes, and a lead in quarter notes"
+  },
+  "themes_samba": {
+   "row": true,
+   "about": "Bass on the beat and a sixteenth before the next, with syncopated chords"
+  },
+  "themes_reggaeton": {
+   "row": true,
+   "about": "Bass and chords on a pattern of three, three and two, with a lead in quarter notes"
+  },
+  "themes_city_pop": {
+   "row": true,
+   "about": "Bass with octave jumps, long chords after the beat, and a lead that rises first"
+  },
+  "themes_ballad": {
+   "row": true,
+   "about": "Two bass notes a bar, keys that roll through the chord, and a slow lead"
+  },
+  "themes_garage": {
+   "row": true,
+   "about": "Bass on 1, 4 and 5 in eighths, chords in a riff, and a lead that falls to 1"
+  },
+  "themes_chorale": {
+   "row": true,
+   "about": "Three lines that move together, a chord on each beat"
+  },
+  "themes_bluegrass": {
+   "row": true,
+   "about": "Bass on 1 and 5, chords on every and, and a lead in running eighths"
+  },
+  "themes_mariachi": {
+   "row": true,
+   "about": "For 12 steps: bass on 1 and 5, chords after it, and a lead in quarter notes"
+  },
+  "themes_trip_hop": {
+   "row": true,
+   "about": "A long bass note with two more after it, one held chord, and a sparse lead"
+  },
+  "themes_salsa": {
+   "row": true,
+   "about": "A bass that leaves out beat 1, keys that roll through the chord, and a lead ahead of the beat"
+  },
+  "themes_ragtime": {
+   "row": true,
+   "about": "Bass on 1 and 5, chords on every and, and a syncopated lead"
+  },
+  "themes_big_beat": {
+   "row": true,
+   "about": "A pushing bass, chords that go with it, and two long lead notes"
+  },
+  "themes_merengue": {
+   "row": true,
+   "about": "Bass on 1 and 5, keys in running eighths, and a lead in quarter notes"
+  },
+  "themes_bachata": {
+   "row": true,
+   "about": "Bass on the beat and a step ahead of the next one, with keys that roll through the chord"
+  },
+  "themes_grunge": {
+   "row": true,
+   "about": "Bass on 1, 6 and 4 in eighths, chords in a riff, and four plain lead notes"
+  },
+  "themes_prog_rock": {
+   "row": true,
+   "about": "Bass that goes up and down an octave, two long chords, and a long lead"
+  },
+  "themes_yacht_rock": {
+   "row": true,
+   "about": "Bass with octave jumps, a chord on each beat, and a lead that rises first"
+  },
+  "themes_new_jack": {
+   "row": true,
+   "about": "A broken bass, chords one step after the beat, and a lead with short breaths"
+  },
+  "themes_g__funk": {
+   "row": true,
+   "about": "A bass with a slide to the octave, two held chords, and a high slow lead"
+  },
+  "themes_klezmer": {
+   "row": true,
+   "about": "Bass on 1 and 5, chords on 2 and 4, and a lead that falls below 1 and comes back"
+  },
+  "themes_fado": {
+   "row": true,
+   "about": "Bass on 1 and 5, keys in running eighths, and a sighing lead"
+  },
+  "themes_gamelan": {
+   "row": true,
+   "about": "Two long bass notes under two lines that run in opposite directions"
+  },
+  "themes_barbershop": {
+   "row": true,
+   "about": "Bass on 1 and 5, two long chords, and a lead in quarter notes"
+  }
+ },
+ "tableTitle": "Drum bars and themes",
+ "tableIntro": "Each function takes nothing. A `drums_` function returns a map for `drums`, and a `themes_` function returns a list for `themes`, with the bass first, the keys second and the lead third. Here the and of a beat is the eighth note halfway to the next one.",
+ "tableExample": "use \"genres\"\nuse \"grooves\"\nsay drums_breakbeat()\nsay themes_disco()\ngenre(\"MINE\", \"\")\ndrums(drums_breakbeat())\nthemes(themes_disco())\ndesign.genre.make\nsay song.name"
+}

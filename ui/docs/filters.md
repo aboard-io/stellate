@@ -1,14 +1,68 @@
-# The filters, one by one
+# Filters
 
-<!-- Sounds 6 -->
+<!-- guide -->
 
-A filter takes some of a sound away, by pitch, and what is left is most of what people call a synth's character. This page plays every filter in the Studio on the same note, a family at a time, and then gives you each family to turn.
+A filter removes part of a sound by pitch, and can raise the sound at the place where it starts to work. Every sound has one filter after its operators, and each note has a filter of its own.
 
-## The four knobs
+## Purpose
 
-CUTOFF is where the filter works. RESONANCE rings at that place. DRIVE pushes the sound into it, and SHAPE does something different on each one. The sound underneath is a bright saw wave and never changes.
+Use a filter to make a sound darker or thinner, to give it a resonance, or to make it move. This chapter describes the controls and then plays the filters family by family.
 
-`row` puts one filter on each track and gives each a bar, so that a family plays in order. `one` plays one of them on a line.
+[The list of filters](ref/ref-filters.md) has one line for each of the 40 models, with what SHAPE does and what the model costs. A filter for a whole track is an insert effect: see [The effects rack](effects-rack.md).
+
+## The controls of the filter
+
+![The filter of a track: 1 the model, 2 the cutoff, 3 the resonance, 4 the drive, 5 the grit, 6 the envelope of the filter, 7 how far it moves the cutoff, 8 the key](img/filters-row.png)
+
+Table: The controls of a filter
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| Model | | | Chooses the filter. OFF lets the sound through. |
+| **CUT** | 0 to 127 | 100 | Sets the cutoff, the pitch at which the filter works. |
+| **RES** | 0 to 127 | 20 | Raises the sound at the cutoff. Near the top, many models ring or whistle. |
+| **DRIVE** | 0 to 100% | 0% | Pushes the sound into the filter, which distorts. |
+| **GRIT** | 0 to 100% | 0% | Adds rough distortion. |
+| **FLT** | | | Moves the cutoff over the note, by an envelope. |
+| **AMT** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. |
+| **KEY** | 0 to 100% | 30% | Makes the cutoff rise with the key, so that high notes keep their brightness. |
+| **SHAPE** | 0 to 127 | 64 | Changes the model. It is on the SOUND page of the full machine, and has the key `fshape` in a script. |
+
+A model that has a number in its name is that many decibels steep for each octave. LOW 24 removes more above the cutoff than LOW 12.
+
+## Choosing and setting a filter
+
+To set a filter in the Studio:
+
+1. Click **Sound & Mix** on the track.
+2. Click the name of the model.
+   The menu shows every model.
+3. Click a model.
+4. Drag **CUT** down until the sound is as dark as you want.
+   The number under the knob is the cutoff.
+5. Drag **RES** up to raise the sound at the cutoff.
+
+Hold Shift while you drag for fine steps. Double-click a knob to go back to its default.
+
+## Moving the cutoff with an envelope
+
+To open the filter at the start of each note:
+
+1. Drag **CUT** to about 40.
+2. Drag **AMT** to about +50.
+3. Drag the blue handle in the picture with **FLT** to the left, for a short decay.
+   Each note starts bright and turns dark.
+4. Click **PLAY** to hear one note.
+
+An LFO moves the cutoff in the same way, again and again. To connect one, drag its picture from the head of the track to **CUT**: see [Modulation](modulation.md).
+
+## The cells of this chapter
+
+The next cell has the tools that the others use.
+
+`row` puts one filter on each track and gives each one a bar, so that a family plays in order.
+
+`one` plays one filter on a line of notes. The sound under them is always the same saw wave, and an LFO moves the cutoff.
 
 ```spl
 use "songs"
@@ -50,21 +104,25 @@ end
 say "The numbers run from 0, OFF, to " + number_of("SCREAM 12") + ", SCREAM 12."
 ```
 
-## Take off the top, or the bottom
+## Low-pass, high-pass and band filters
 
-The numbers in the names are how steep they are, in decibels for each octave. A low-pass keeps what is under the cutoff, a high-pass what is over it.
+A low-pass filter keeps the sound under the cutoff, and a high-pass filter keeps the sound over it. The next cell plays two of one and three of the other.
 
 ```spl scope
 song.init
 row(["LOW 6", "LOW 12", "LOW 24", "HIGH", "HIGH 24"], 60, 25, 64)
 ```
 
-BAND keeps the middle and NOTCH takes only the middle out. PEAK lifts or dips it, and TILT leans the whole sound one way, by SHAPE.
+Listen for the bass, which goes away in the last two bars.
+
+BAND keeps the sound around the cutoff, and NOTCH removes it. PEAK raises or lowers it. TILT raises one side and lowers the other, by SHAPE.
 
 ```spl scope
 song.init
 row(["BAND", "BAND 24", "NOTCH", "PEAK", "TILT"], 64, 45, 100)
 ```
+
+The next two cells give you one of these ten with its controls.
 
 ```spl
 let k1 = choice("k1", "Filter", ["LOW 6", "LOW 12", "LOW 24", "HIGH", "HIGH 24", "BAND", "BAND 24", "NOTCH", "PEAK", "TILT"], 2)
@@ -78,22 +136,26 @@ song.init
 one(["LOW 6", "LOW 12", "LOW 24", "HIGH", "HIGH 24", "BAND", "BAND 24", "NOTCH", "PEAK", "TILT"][k1.value], c1.value, r1.value, s1.value, 0)
 ```
 
-## Ladders
+## Ladder filters
 
-A ladder is four small filters in a row with the end fed back to the start. The old synths had them, and each kind was built from different parts, so each distorts in its own way.
+A ladder is a low-pass filter of four stages, with its end fed back to its start. It distorts when it is driven, and resonance makes it whistle. SHAPE does a different thing in each one.
 
-| Filter | What SHAPE does |
+Table: The ladder filters
+
+| Model | What SHAPE does |
 | --- | --- |
-| ACID 24 | Nothing. The one for bass lines that squelch. |
-| LADDER 24 | Takes the sound out earlier: 24 down to 6 dB. |
-| DIODE 24 | Thins the bass. |
-| OTA 24 | Gives back the bass that resonance takes. |
-| POLE MIX | Goes from low-pass through band and notch to high-pass. |
+| **ACID 24** | Nothing. |
+| **LADDER 24** | Takes the sound from an earlier stage, from 24 down to 6 dB an octave. |
+| **DIODE 24** | Removes bass from the resonance. |
+| **OTA 24** | Gives back the bass that resonance takes away. |
+| **POLE MIX** | Moves from low-pass through band and notch to high-pass. |
 
 ```spl scope
 song.init
 row(["ACID 24", "LADDER 24", "DIODE 24", "OTA 24", "POLE MIX"], 48, 78, 40)
 ```
+
+Listen for the whistle at the cutoff and for how much bass stays under it. The next cells give you one ladder, with **Drive**.
 
 ```spl
 let k2 = choice("k2", "Ladder", ["ACID 24", "LADDER 24", "DIODE 24", "OTA 24", "POLE MIX"], 0)
@@ -108,9 +170,9 @@ song.init
 one(["ACID 24", "LADDER 24", "DIODE 24", "OTA 24", "POLE MIX"][k2.value], c2.value, r2.value, s2.value, d2.value)
 ```
 
-## State variable
+## State variable filters
 
-These work out low, band and high at once, so SHAPE can slide between them. MULTI and CLIP have diodes that clip. DUAL is a high-pass and a low-pass together.
+A state variable filter makes low-pass, band and high-pass at once. SHAPE moves between them. In CLIP 12, SHAPE sets how hard the resonance clips, and in DUAL 12 it sets the cutoff of a high-pass filter in front.
 
 ```spl scope
 song.init
@@ -129,18 +191,20 @@ song.init
 one(["SVF MORPH", "SVF 24", "MULTI 12", "CLIP 12", "DUAL 12"][k3.value], c3.value, r3.value, s3.value, 0)
 ```
 
-## Very steep
+## Steep filters
 
-These cut like an edge. They ring little and colour little. Use one to take away exactly what is over a place.
+BUTTER, RIPPLE and ELLIPTIC remove what is over the cutoff with a very steep slope and little ringing. SLOPE has a steepness that SHAPE sets.
 
 ```spl scope
 song.init
 row(["BUTTER", "RIPPLE", "ELLIPTIC", "SLOPE"], 58, 10, 100)
 ```
 
-## Mouths
+Each bar has a clear edge, over which nothing is heard.
 
-VOWEL and THROAT have peaks where a mouth has them. SHAPE goes through the vowels and CUTOFF makes the head bigger or smaller.
+## Vowel filters
+
+VOWEL and THROAT have several peaks at once, where a mouth has them. SHAPE moves through the vowels. The cutoff moves all the peaks up or down, as a smaller or a larger head does.
 
 ```spl
 let k4 = choice("k4", "Filter", ["VOWEL", "THROAT"], 0)
@@ -154,9 +218,11 @@ song.init
 one(["VOWEL", "THROAT"][k4.value], c4.value, r4.value, s4.value, 0)
 ```
 
-## Tuned pipes
+Move the vowel slider slowly. The tone of the saw wave changes as if a mouth opens and closes.
 
-A comb is a very short echo. It rings at a note, set by CUTOFF. RESONATOR has four of them, and SHAPE retunes them from a string to a bar, a bell and a drum.
+## Combs and resonators
+
+A comb is a very short echo that rings at one pitch, which the cutoff sets. RESONATOR has several of them. SHAPE changes their pitches from those of a string to those of a bar, a bell and a drum. PHASER and FLANGE put moving notches in the sound.
 
 ```spl scope
 song.init
@@ -175,9 +241,9 @@ song.init
 one(["COMB +", "COMB -", "FLANGE", "RESONATOR", "PHASER"][k5.value], c5.value, r5.value, s5.value, 0)
 ```
 
-## Ones that misbehave
+## Filters with distortion
 
-LPG closes slowly, like a lamp going out. SCREAM has diodes in its feedback. FOLD, RING, CHAOS, FM CUT and CRUSH each put something in the loop that does not belong there.
+LPG closes slowly after the note, and makes the sound darker as it fades. SCREAM 12 has diodes in its resonance. FOLD 24, RING 24, CHAOS, FM CUT and CRUSH 24 each put a distortion inside the filter.
 
 ```spl scope
 song.init
@@ -197,19 +263,44 @@ song.init
 one(["LPG", "SCREAM 12", "FOLD 24", "RING 24", "CHAOS", "FM CUT", "CRUSH 24"][k6.value], c6.value, r6.value, s6.value, d6.value)
 ```
 
-## From old machines
+Resonance and drive change these much more than they change LOW 24. Keep the level low when you try them.
 
-CHIP 12 is the filter of an 8-bit computer's sound chip: its cutoff moves in steps. LED 12 is the fixed filter on the way out of a 16-bit one. SHAPE turns on the second stage, which on that machine also dimmed the power light.
+## Filters of computer sound chips
+
+CHIP 12 moves its cutoff in steps. LED 12 is a filter at a fixed place, and SHAPE turns on its second stage.
 
 ```spl scope
 song.init
 row(["CHIP 12", "LED 12"], 60, 80, 110)
 ```
 
-## Try this
+## In SPL
 
-Take one you like from [Ones that misbehave](#ones-that-misbehave), and in the first box change `amt=55` to 100 and `value=14` to 9. The wave that moves the cutoff now goes all the way, once a beat.
+These lines set the filter of the selected track. The filter has a number, which is its place in the list: 0 is OFF and 2 is LOW 24.
 
-- [Modulation](modulation.md) moves the cutoff in other ways.
-- [An acid line from nothing](acid.md) spends a page on one of these.
-- [A track's sound](#/track/2?rows=2.sound) has the filter with its name, CUT, RES, DRIVE and GRIT.
+```spl
+song.init
+track.select t=2
+sound.init
+patch.value key="filter" value=2
+patch.value key="cut" value=50
+patch.value key="res" value=60
+patch.value key="fenv" value=40
+patch.value key="drive" value=20
+env.value where="menv" k=0 key="d" value=180
+note.add notes=[{s: 0, n: 36, l: 3, v: 100}, {s: 4, n: 36, l: 3, v: 100}, {s: 8, n: 48, l: 3, v: 100}, {s: 12, n: 39, l: 3, v: 100}]
+```
+
+Listen for the bright start of each note. [`patch.value`](ref/cmd-view.md#patch-value) and [`env.value`](ref/cmd-modulation.md#env-value) describe the arguments.
+
+## Notes
+
+- Models differ in cost, and the cost counts for each note. LOW 12 costs 1, and ACID 24 costs 6: see [the list](ref/ref-filters.md).
+- The filter of a pad on a drum track has the same models: see [Drum kits](drum-kits.md).
+
+## Related topics
+
+- [Filter models](ref/ref-filters.md): every model, its cost and its SHAPE.
+- [The sound of a track](sound.md): the operators and envelopes in front of the filter.
+- [Modulation](modulation.md): LFOs and other sources for the cutoff.
+- [An acid line](acid.md): a lesson that uses one resonant filter.

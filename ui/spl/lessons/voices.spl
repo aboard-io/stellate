@@ -14,14 +14,14 @@ song.name value="TWO VOICES"
 song.bpm value=76
 track.select t=2
 track.rename t=2 value="CELLO"
-preset.load for="patch" name="CELLO" t=2
+preset.load for="patch" name="Cello, sampled" t=2
 note.add notes=pulse([48, 50, 52, 53], 0, 4, 4, 84)
 say "Sing C, D, E, F with the cello. Trace its climb with one hand."
 
 step("Together")
 track.select t=3
 track.rename t=3 value="VIOLIN"
-preset.load for="patch" name="SOLO VIOLIN" t=3
+preset.load for="patch" name="Violin, sampled" t=3
 note.add notes=pulse([60, 62, 64, 65], 0, 4, 4, 78)
 say "The violin plays the same line one octave higher. Can you sing just the lower part?"
 say "The two lines keep the same distance. That is parallel motion."

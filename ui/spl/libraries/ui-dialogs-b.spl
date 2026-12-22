@@ -1,0 +1,167 @@
+# UI-DIALOGS-B: the Studio's dialogs, continued: routing, the song as a picture, perform. Pictures: ui/kit/dialogs.js.
+use "ui-prim"
+use "ui-kit"
+use "ui-dialogs"
+
+# ---- ROUTING: where each track goes, the order of the send effects, and which track an effect listens to
+def render_raw_patchbay(song_d, st, ctx)
+  if st.patchbay_open != true
+    return none
+  end
+  let groups = type(song_d.groups) == "list" ? song_d.groups : []
+  let outs = ["MIX"]
+  for g in groups as gi
+    push(outs, (g != none and str(g.name ?? "") != "") ? str(g.name) : ("BUS " + str(gi + 1)))
+  end
+  let head = [p_txt("span", "", "")]
+  for o in outs
+    push(head, p_txt("span", "dg-route-out", o))
+  end
+  let rows = [p_el("div", "dg-route dg-route-head", head)]
+  for tr in song_d.tracks as ti
+    let nm = str(tr.name ?? "") != "" ? str(tr.name) : ("Track " + str(ti + 1))
+    let to = clamp(round(tr.out ?? 0), 0, 4)
+    let cells = [p_txt("span", "dg-route-name", nm)]
+    for o in outs as oi
+      push(cells, {t: "button", c: "dg-route-cell" + (oi == to ? " active" : (oi < to ? " thru" : "")), a: {type: "button", role: "radio", "aria-checked": oi == to ? "true" : "false", "aria-label": o, title: nm + " to " + o}, on: {click: {do: "pb_set_track_out", track: ti, out: oi}}, ch: [p_el("i", "", [])]})
+    end
+    push(rows, {t: "div", c: "dg-route k-rove", s: {"--trk": raw_track_color(ti)}, a: {role: "radiogroup", "aria-label": nm + " goes to"}, ch: cells})
+  end
+  let grid = {t: "div", c: "dg-routes", s: {"--outs": str(len(outs))}, ch: rows}
+
+  # the three send effects, in the order they run
+  let order = (type(song_d.fxOrder) == "list" and len(song_d.fxOrder) == 3) ? song_d.fxOrder : [0, 1, 2]
+  let fx = type(song_d.fx) == "list" ? song_d.fx : []
+  let chain = []
+  for pos in range(3)
+    let slot = clamp(round(order[pos] ?? pos), 0, 2)
+    let f = slot < len(fx) ? fx[slot] : {type: "OFF"}
+    let feed = round(f.feed ?? 0)
+    let kids = [p_txt("span", "dg-chain-n", ["A", "B", "C"][slot]), p_effect(f.type ?? "OFF", 18, false)]
+    if pos < 2 and feed > 0
+      push(kids, p_txt("span", "dg-say", str(feed) + "% goes on to the next"))
+    end
+    let nudge = []
+    if pos > 0
+      push(nudge, p_btn("", "◂", false, "", "Run send " + ["A", "B", "C"][slot] + " earlier", {do: "pb_swap_fx", a: pos - 1, b: pos}))
+    end
+    if pos < 2
+      push(nudge, p_btn("", "▸", false, "", "Run send " + ["A", "B", "C"][slot] + " later", {do: "pb_swap_fx", a: pos, b: pos + 1}))
+    end
+    push(kids, p_el("span", "dg-chain-move", nudge))
+    push(chain, p_el("li", "dg-chain-one", kids))
+  end
+
+  # effects that can listen to another track
+  let keyed = []
+  for tr in song_d.tracks as ti
+    for ins in (type(tr.inserts) == "list" ? tr.inserts : []) as si
+      if ins != none and has(["COMPRESSOR", "NOISE GATE", "VOCODER", "USER"], ins.type)
+        let k = ins.key ?? -1
+        let k_nm = "ITS OWN SOUND"
+        if k >= 0 and k < len(song_d.tracks)
+          k_nm = str(song_d.tracks[k].name ?? "") != "" ? str(song_d.tracks[k].name) : ("TRACK " + str(k + 1))
+        end
+        push(keyed, p_el("div", "dg-key-row", [
+          p_el_s("span", "dg-route-name", {"--trk": raw_track_color(ti)}, [{t: "text", txt: str(tr.name ?? "") != "" ? str(tr.name) : ("Track " + str(ti + 1))}]),
+          p_effect(ins.type, 16, false),
+          p_menu("", k_nm, "ins_key", {track: ti, slot: si}, k >= 0, "blue", "Which sound moves this " + lower(str(ins.type)))
+        ]))
+      end
+    end
+  end
+  let bus = p_btn("plus", "BUS", len(groups) == 0, len(groups) == 0 ? "blue" : "", "Add a bus: tracks that go through one fader and one set of effects", {do: "sub_add"})
+  let where = len(groups) > 0 ? grid : p_empty("bus", "Every track goes straight to the mix. A bus puts some of them through one fader and one set of effects.", bus)
+  let body = [p_el("section", "", [p_txt("h3", "k-group-lbl", "Where each track goes"), where]),
+    p_el("section", "", [p_txt("h3", "k-group-lbl", "Send effects, in the order they run"), p_el("ol", "dg-chain", chain)])]
+  if len(keyed) > 0
+    push(body, p_el("section", "", [p_txt("h3", "k-group-lbl", "Effects that can listen to another track"), p_el("div", "dg-keys", keyed)]))
+  end
+  let more = [dg_gap()]
+  if len(groups) > 0 and len(groups) < 4
+    push(more, bus)
+  end
+  return dg_modal("pb-modal", "m", "ROUTING", {do: "close_patchbay"}, more, body)
+end
+
+# ---- THE SONG AS A PICTURE
+def render_raw_floppy(song_d, st, ctx)
+  if st.floppy_open != true
+    return none
+  end
+  let meta = st.floppy_meta
+  return dg_modal("floppy-modal", "s", "SONG AS A PICTURE", {do: "close_floppy"}, [dg_gap()], [
+    p_el("div", "floppy-body", [
+      p_el("div", "floppy-preview-wrap", [{t: "canvas", c: "floppy-cvs", a: {id: "floppy-preview-cvs", width: "1024", height: "1024", role: "img", "aria-label": "The picture that holds the song"}}]),
+      p_el("div", "dg-stack", [
+        p_txt("p", "dg-say", "The pattern on the label is the song. Send the picture, and it opens here."),
+        p_btn("export", "SAVE THE PICTURE", true, "blue", "Save this song as a PNG", {do: "floppy_download"}),
+        p_btn("", "OPEN A PICTURE", false, "", "Open a song from a saved picture", {do: "floppy_pick_file"}),
+        p_txt("div", "floppy-stat", meta != none ? (str(meta.fillPct) + "% of the picture is used") : "Drawing the picture")
+      ])
+    ])
+  ])
+end
+
+# ---- PERFORM: loops, decks, and a keyboard shared between tracks
+def render_raw_perform(song_d, st, ctx)
+  if st.perf_open != true
+    return none
+  end
+  let tab = has(["dj", "zones"], st.perf_tab) ? st.perf_tab : "looper"
+  let body = []
+  if tab == "looper"
+    let lp = ctx.looper ?? {}
+    let sel = clamp(round(lp.sel ?? 0), 0, 3)
+    let l = (type(lp.loops) == "list" and sel < len(lp.loops)) ? lp.loops[sel] : {}
+    let lvl = round(l.level ?? 100)
+    let keep = round(l.fade ?? 100)
+    let to = l.track ?? -1
+    let to_nm = "THE MIX"
+    if to >= 0 and to < len(song_d.tracks)
+      to_nm = str(song_d.tracks[to].name ?? "") != "" ? str(song_d.tracks[to].name) : ("TRACK " + str(to + 1))
+    end
+    body = [
+      p_kit("dg-looper", "dg-looper", {}),
+      p_el("div", "dg-pair", [
+        p_slider("LOOP " + str(sel + 1) + " LEVEL", 0, 200, 1, lvl, str(lvl) + "%", {do: "perf_loop_param", idx: sel, field: "level", quiet: true}, {col: "#1D5BFF", def: 100, unit: "%", tip: "How loud this loop is"}),
+        p_slider("KEEP OLD LAYERS", 0, 100, 1, keep, str(keep) + "%", {do: "perf_loop_param", idx: sel, field: "fade", quiet: true}, {col: "#1D5BFF", def: 100, unit: "%", tip: "How much of the layers under it stays each time a new one goes on"})
+      ]),
+      p_el("div", "dg-tools", [
+        p_menu("", "PLAYS THROUGH " + to_nm, "loop_track", {idx: sel}, false, "", "A track's effects can be put on the loop"),
+        p_btn("voice", ctx.mic_on == true ? "MICROPHONE ON" : "MICROPHONE OFF", ctx.mic_on == true, "red", ctx.mic_on == true ? "Let the microphone go" : "Turn the microphone on", {do: "perf_toggle_mic"})
+      ])
+    ]
+  elif tab == "dj"
+    body = [p_empty("mix", "Two songs side by side, with tempo, EQ and a crossfader, are in the DJ studio. Your song stays as it is.", {t: "a", c: "p-btn active t-blue", a: {href: "#/open/room/dj"}, ch: [p_txt("span", "p-lbl", "OPEN THE DJ STUDIO")]})]
+  else
+    let zones = type(song_d.zones) == "list" ? song_d.zones : []
+    if len(zones) == 0
+      body = [p_empty("keys", "A zone gives some keys of a MIDI keyboard to one track: bass on the left hand, lead on the right.", p_btn("plus", "ADD A ZONE", true, "blue", "Give some keys to the chosen track", {do: "perf_zone_add"}))]
+    else
+      let cols = []
+      let cards = []
+      for z in zones as zi
+        let zt = clamp(round(z.t ?? 0), 0, max(0, len(song_d.tracks) - 1))
+        let nm = str(song_d.tracks[zt].name ?? "") != "" ? str(song_d.tracks[zt].name) : ("TRACK " + str(zt + 1))
+        let zlo = clamp(round(z.lo ?? 0), 0, 127)
+        let zhi = clamp(round(z.hi ?? 127), 0, 127)
+        let zch = round(z.ch ?? 0)
+        push(cols, {col: raw_track_color(zt)})
+        push(cards, p_el_a("div", "dg-zone", {role: "group", "aria-label": "Zone " + str(zi + 1)}, [
+          p_el_s("span", "dg-zone-dot", {background: raw_track_color(zt)}, []),
+          p_menu("", nm, "zone_track", {idx: zi}, false, "", "Which track these keys play"),
+          p_slider("FROM", 0, 127, 1, zlo, _raw_note_name(zlo), {do: "perf_zone_num", idx: zi, field: "lo", quiet: true}, {col: raw_track_color(zt), def: 0, fmt: "note", tip: "The lowest key"}),
+          p_slider("TO", 0, 127, 1, zhi, _raw_note_name(zhi), {do: "perf_zone_num", idx: zi, field: "hi", quiet: true}, {col: raw_track_color(zt), def: 127, fmt: "note", tip: "The highest key"}),
+          p_menu("", zch == 0 ? "ANY CHANNEL" : ("CHANNEL " + str(zch)), "zone_ch", {idx: zi}, false, "", "Which MIDI channel it listens to"),
+          p_btn("trash", "", false, "", "Remove zone " + str(zi + 1), {do: "perf_zone_del", idx: zi})
+        ]))
+      end
+      body = [p_kit("dg-zones", "dg-zones", {zones: cols}), p_el("div", "dg-stack", cards), p_el("div", "", [p_btn("plus", "ZONE", false, "", "Give some keys to the chosen track", {do: "perf_zone_add"})])]
+    end
+  end
+  return dg_modal("perf-modal", "m", "PERFORM", {do: "close_perform"}, [
+    p_seg("Perform", [["looper", "LOOPER", "loop", "Record loops and play over them"], ["dj", "DECKS", "mix", "Mix two songs"], ["zones", "KEY ZONES", "keys", "Share a keyboard between tracks"]], tab, {do: "perf_set_tab"}, "tab", "blue"),
+    dg_gap()
+  ], body)
+end

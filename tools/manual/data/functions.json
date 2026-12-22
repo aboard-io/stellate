@@ -1,0 +1,785 @@
+{
+ "about": "The built-in functions are the 52 functions that every SPL script has without a `use` line. They work on numbers, text, lists and maps, and none of them changes the song.",
+ "intro": "A function stands in an expression: its name, then its values in round brackets. In the lines at the top of an entry, `...` stands for more values of the same kind. Where a function has more than one line, each is a way to call it.\n\n- **Places.** The first place of a list or a string is 0. Reading a place that is not there, as in `list[99]`, gives `none` and no error. In a list, `list[-1]` is the last item.\n- **Values that are left out.** A value that is not given is read as `none`, and a value too many is ignored. Neither gives an error of its own, except where an entry says so.\n- **Numbers.** `NaN` means not a number, and `Infinity` means past every limit. They come from sums that have no result. They are not errors.\n- **True and false.** `false`, `none`, 0, `NaN` and `\"\"` count as false. Everything else counts as true, an empty list and an empty map included.\n- **New values.** `push`, `pop` and `seed` change something. All the others leave their values as they are and return a new one.\n- **Names.** The name of a built-in function cannot be the name of a function in a script: `MAX IS RESERVED (ONE OF SPL'S OWN FUNCTIONS): PICK ANOTHER NAME`.\n- **Errors.** A message is in capital letters and comes with the number of its line. The script stops there.",
+ "guide": [
+  "spl-types",
+  "spl-expressions",
+  "spl-errors",
+  "libraries",
+  "spl"
+ ],
+ "functions": {
+  "abs": {
+   "about": "Returns the size of a number without its sign.",
+   "params": {
+    "x": "(number) Any number, whole or not."
+   },
+   "returns": "a number, 0 or more",
+   "errors": "`ABS WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "example": "say abs(60 - 67)\nsay abs(67 - 60)\nsay abs(0)",
+   "see": [
+    "sign",
+    "min",
+    "max",
+    "pitch:interval"
+   ]
+  },
+  "all": {
+   "about": "Tells whether a function is true for every item of a list. It stops at the first item that fails.",
+   "params": {
+    "list": "(list) The items.",
+    "f": "(function) The name of a function, bare or in double quotes: one of your own, one of a library, or one on this page. It gets one item. `false`, `none`, 0, `NaN` and empty text count as false. A function of your own with two parameters also gets the place, counted from 0."
+   },
+   "returns": "`true` or `false`. An empty list gives `true`",
+   "errors": "`ALL WANTS A LIST` when the first value is not a list. It gives `ALL WANTS A FUNCTION'S NAME` when the second is a text or a value that names no function, and `NO NAME DOUBLE` when a bare name `double` is nowhere. It gives `ALL WANTS (LIST, FN)` when there are not two values. It gives `ALL RUNS NO FUNCTION THAT RUNS A COMMAND: SETBPM` when the function `setbpm` runs a command: use `for`",
+   "example": "def white(key)\n  return has([0, 2, 4, 5, 7, 9, 11], key % 12)\nend\nsay all([60, 64, 67], white)\nsay all([60, 63, 67], white)\nsay all([], white)",
+   "see": [
+    "any",
+    "filter"
+   ]
+  },
+  "any": {
+   "about": "Tells whether a function is true for one or more items of a list. It stops at the first one.",
+   "params": {
+    "list": "(list) The items.",
+    "f": "(function) The name of a function, bare or in double quotes: one of your own, one of a library, or one on this page. It gets one item. `false`, `none`, 0, `NaN` and empty text count as false. A function of your own with two parameters also gets the place, counted from 0."
+   },
+   "returns": "`true` or `false`. An empty list gives `false`",
+   "errors": "`ANY WANTS A LIST` when the first value is not a list. It gives `ANY WANTS A FUNCTION'S NAME` when the second is a text or a value that names no function, and `NO NAME DOUBLE` when a bare name `double` is nowhere. It gives `ANY WANTS (LIST, FN)` when there are not two values. It gives `ANY RUNS NO FUNCTION THAT RUNS A COMMAND: SETBPM` when the function `setbpm` runs a command: use `for`",
+   "example": "def high(key)\n  return key > 84\nend\nsay any([60, 90], high)\nsay any([60, 72], high)\nsay any([], high)",
+   "see": [
+    "all",
+    "find",
+    "has"
+   ]
+  },
+  "atan2": {
+   "about": "Returns the angle of the point that is `x` to the right and `y` up from the center.",
+   "params": {
+    "y": "(number) The distance up. It comes first.",
+    "x": "(number) The distance to the right."
+   },
+   "returns": "an angle in radians, from about -3.1416 to 3.1416. For a point at the center it returns 0",
+   "errors": "`ATAN2 WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "example": "let pi = atan2(0, -1)\nsay pi\nsay atan2(1, 1) * 180 / pi\nsay atan2(0, 0)",
+   "see": [
+    "sin",
+    "cos",
+    "tan"
+   ]
+  },
+  "call": {
+   "about": "Runs a function whose name is held in a variable, and returns its result.",
+   "syntax": "call(f)\ncall(f, a, b, ...)",
+   "params": {
+    "f": "(function) The name of a function of the script or of a library, bare or in double quotes. A function on this page does not work here.",
+    "a": "(any value) The first value for that function. Give as many values as it has parameters."
+   },
+   "returns": "what the function returns, or `none` when it returns nothing",
+   "errors": "`CALL WANTS A FUNCTION'S NAME, NOT ABS` when the name is not one of the script or of a library. It gives `ADD TAKES 2, GOT 1. Try add(a, b)` when the number of values is wrong. It gives `CALL RUNS NO FUNCTION THAT RUNS A COMMAND: SETBPM` when the function `setbpm` runs a command: call it by its name. It gives `CALL WANTS A FUNCTION: call(f, ...)` when nothing is given",
+   "example": "def up(key, n)\n  return key + n\nend\ndef down(key, n)\n  return key - n\nend\nfor move in [up, down]\n  say call(move, 60, 7)\nend",
+   "see": [
+    "map",
+    "spl"
+   ]
+  },
+  "ceil": {
+   "about": "Returns the smallest whole number that is not below a number. A negative number moves toward zero.",
+   "params": {
+    "x": "(number) Any number."
+   },
+   "returns": "a whole number",
+   "errors": "`CEIL WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "example": "let steps = 40\nsay ceil(steps / 16)\nsay ceil(3)\nsay ceil(-1.5)",
+   "see": [
+    "floor",
+    "round"
+   ]
+  },
+  "clamp": {
+   "about": "Returns a number held between two limits. A number below the lower limit becomes the lower limit, and one above the upper limit becomes the upper limit.",
+   "params": {
+    "x": "(number) The number to hold.",
+    "low": "(number) The lower limit.",
+    "high": "(number) The upper limit."
+   },
+   "returns": "a number from `low` to `high`",
+   "errors": "`CLAMP WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "notes": [
+    "When `low` is above `high`, the result is `low`.",
+    "Give all three values. With one left out the result is `NaN`, and there is no error."
+   ],
+   "example": "say clamp(140, 0, 127)\nsay clamp(-5, 0, 127)\nsay clamp(64, 0, 127)\nsay clamp(5, 10, 0)",
+   "see": [
+    "min",
+    "max"
+   ]
+  },
+  "copy": {
+   "about": "Returns a copy of a value, with every list and map inside it copied too. A change to the copy does not change the original.",
+   "params": {
+    "x": "(any value) The value to copy. Numbers, text, `none`, `true` and `false` are returned as they are."
+   },
+   "returns": "a value equal to `x`. A list or a map more than 32 levels down becomes `none`",
+   "notes": "Writing `let b = a` does not copy a list or a map: both names then hold the same one.",
+   "example": "let a = [60, [64, 67]]\nlet same = a\nlet other = copy(a)\na[1][0] = 63\nsay same\nsay other",
+   "see": [
+    "fill",
+    "list",
+    "push"
+   ]
+  },
+  "cos": {
+   "about": "Returns the cosine of an angle.",
+   "params": {
+    "x": "(number) An angle in radians, not in degrees: a full turn is about 6.2832."
+   },
+   "returns": "a number from -1 to 1",
+   "errors": "`COS WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "example": "let turn = 2 * atan2(0, -1)\nsay cos(0)\nsay cos(turn / 2)\nsay round(cos(turn / 4))\nsay cos(180)",
+   "see": [
+    "sin",
+    "tan",
+    "atan2"
+   ]
+  },
+  "exp": {
+   "about": "Returns the number e, about 2.718, raised to a power. A falling power gives the curve of a decay.",
+   "params": {
+    "x": "(number) The power."
+   },
+   "returns": "a number above 0. A power above about 709 gives `Infinity`, and one below about -745 gives 0",
+   "errors": "`EXP WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "example": "say exp(0)\nfor i in range(4)\n  say round(127 * exp(-i))\nend\nsay exp(1000)",
+   "see": [
+    "log",
+    "pow"
+   ]
+  },
+  "fill": {
+   "about": "Returns a value filled in from a default: what is given wins, and the default supplies the rest. It works through maps and lists at every level.",
+   "params": {
+    "default": "(any value) The value that supplies what is missing.",
+    "given": "(any value) What is known. A map is filled in name by name, and a list place by place. Anything else is taken as it is, `none` included."
+   },
+   "returns": "a new value. Neither of the two changes",
+   "errors": "`FILL GOES 32 DEEP AT MOST` when lists and maps stand more than 32 levels inside each other. It gives `A LIST OF 65536 AT MOST` when a list becomes longer than that",
+   "notes": "A name that is given as `none` stays `none`. When all of the second value is `none`, or it is left out, the result is `none` and not the default.",
+   "example": "let plain = {wave: \"SAW\", env: {attack: 0, release: 40}}\nsay fill(plain, {env: {release: 90}, pan: 20})\nsay fill([1, 2, 3], [9])\nsay fill([1], [7, 8])\nsay fill(plain, {wave: none}).wave",
+   "see": [
+    "copy",
+    "list",
+    "genres"
+   ]
+  },
+  "filter": {
+   "about": "Returns the items of a list for which a function is true, in the same order.",
+   "params": {
+    "list": "(list) The items.",
+    "f": "(function) The name of a function, bare or in double quotes: one of your own, one of a library, or one on this page. It gets one item. The item stays unless the result is `false`, `none`, 0, `NaN` or empty text. A function of your own with two parameters also gets the place, counted from 0."
+   },
+   "returns": "a new list. It is empty when nothing passes",
+   "errors": "`FILTER WANTS A LIST` when the first value is not a list. It gives `FILTER WANTS A FUNCTION'S NAME` when the second is a text or a value that names no function, and `NO NAME DOUBLE` when a bare name `double` is nowhere. It gives `FILTER WANTS (LIST, FN)` when there are not two values. It gives `FILTER RUNS NO FUNCTION THAT RUNS A COMMAND: SETBPM` when the function `setbpm` runs a command: use `for`",
+   "example": "def low(key)\n  return key < 60\nend\nsay filter([36, 64, 48, 72], low)\nsay filter([72, 84], low)\nsay filter([3, 0, 5], abs)",
+   "see": [
+    "find",
+    "map",
+    "any"
+   ]
+  },
+  "find": {
+   "about": "Returns the first item of a list for which a function is true. It does not look at the items after it.",
+   "params": {
+    "list": "(list) The items.",
+    "f": "(function) The name of a function, bare or in double quotes: one of your own, one of a library, or one on this page. It gets one item. The item is found unless the result is `false`, `none`, 0, `NaN` or empty text. A function of your own with two parameters also gets the place, counted from 0."
+   },
+   "returns": "the item itself, not its place. It returns `none` when nothing passes or the list is empty",
+   "errors": "`FIND WANTS A LIST` when the first value is not a list. It gives `FIND WANTS A FUNCTION'S NAME` when the second is a text or a value that names no function, and `NO NAME DOUBLE` when a bare name `double` is nowhere. It gives `FIND WANTS (LIST, FN)` when there are not two values. It gives `FIND RUNS NO FUNCTION THAT RUNS A COMMAND: SETBPM` when the function `setbpm` runs a command: use `for`",
+   "example": "def loud(note)\n  return note.v > 100\nend\nlet notes = [{n: 60, v: 90}, {n: 64, v: 120}]\nsay find(notes, loud)\nsay find([], loud)",
+   "see": [
+    "filter",
+    "index",
+    "any"
+   ]
+  },
+  "float32": {
+   "about": "Returns the nearest number that the sound engine can hold in 32 bits. Use it to compare a value of a script with a value that has been through the engine.",
+   "params": {
+    "x": "(number) Any number."
+   },
+   "returns": "a number, close to `x` to about 7 digits",
+   "errors": "`FLOAT32 WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "example": "say float32(0.5)\nsay float32(0.1)\nsay float32(0.1) == 0.1",
+   "see": [
+    "round"
+   ]
+  },
+  "floor": {
+   "about": "Returns the largest whole number that is not above a number. A negative number moves away from zero.",
+   "params": {
+    "x": "(number) Any number."
+   },
+   "returns": "a whole number",
+   "errors": "`FLOOR WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "notes": "The result of `floor(x / 12)` for a key number `x` is its octave plus 1, and it is correct for negative numbers too.",
+   "example": "say floor(61 / 12)\nsay floor(2.9)\nsay floor(-1.5)",
+   "see": [
+    "ceil",
+    "round"
+   ]
+  },
+  "format": {
+   "about": "Returns a text in which each name in braces is replaced by its value from a map. The text stays one sentence, so it can be translated as one.",
+   "params": {
+    "s": "(string) The text, with places such as `{knob}`. A name in braces starts with a letter and holds letters and digits only.",
+    "values": "(map) The value for each name. A value that is not text is written as `str` writes it."
+   },
+   "returns": "a string. A name that is not in the map stays as it is written, with its braces",
+   "errors": "`FORMAT WANTS A STRING AND A MAP` when the first value is not text or the second is not a map",
+   "notes": "A name with an underscore, a space or a full stop is not replaced.",
+   "example": "say format(\"Turn {knob} to {value}\", {knob: \"CUTOFF\", value: 64})\nsay format(\"{a} and {b}\", {a: 1})",
+   "see": [
+    "str",
+    "join"
+   ]
+  },
+  "has": {
+   "about": "Tells whether a map has a name, a list holds a value, or a text holds another text.",
+   "params": {
+    "x": "(map, list or string) Where to look. A number is written as text first.",
+    "value": "(any value) What to look for: a name in a map, an item in a list, or a text in a text."
+   },
+   "returns": "`true` or `false`",
+   "notes": [
+    "A map has a name also when its value is `none`.",
+    "In a list the type counts: `has([5], \"5\")` is false. A list inside a list is found only when it is the same one, not an equal one."
+   ],
+   "example": "let sound = {wave: \"SAW\", detune: none}\nsay has(sound, \"detune\")\nsay has(sound, \"SAW\")\nsay has([60, 64, 67], 64)\nsay has(\"SUPER SAW\", \"SAW\")",
+   "see": [
+    "index",
+    "keys",
+    "any"
+   ]
+  },
+  "index": {
+   "about": "Returns the first place at which a list holds a value, or at which one text stands in another.",
+   "params": {
+    "x": "(list or string) Where to look. A number is written as text first.",
+    "value": "(any value) What to look for. In a list the type counts too: `\"5\"` is not 5."
+   },
+   "returns": "a place, counted from 0, or -1 when it is not there",
+   "notes": [
+    "A list or a map inside a list is found only when it is the same one, not an equal one.",
+    "Test the result against 0 and not as true or false: the first place is 0, and -1 counts as true."
+   ],
+   "example": "let names = [\"kick\", \"snare\", \"hat\"]\nsay index(names, \"hat\")\nsay index(names, \"tom\")\nsay index(\"c d ef g a b\", \"g\")\nsay index([5, 6], \"5\")",
+   "see": [
+    "has",
+    "find",
+    "slice"
+   ]
+  },
+  "join": {
+   "about": "Returns the items of a list as one text.",
+   "syntax": "join(list)\njoin(list, separator)",
+   "params": {
+    "list": "(list) The items. An item that is not text is written as `str` writes it.",
+    "separator": "(string) The text to put between two items. Without it, nothing stands between them."
+   },
+   "returns": "a string. An empty list gives an empty string",
+   "errors": "`JOIN WANTS A LIST` when the first value is not a list",
+   "example": "say join([\"C4\", \"E4\", \"G4\"], \" \")\nsay join([60, 64, 67], \", \")\nsay join([\"x\", \".\", \"x\"])\nsay join([], \", \") == \"\"",
+   "see": [
+    "split",
+    "str",
+    "format"
+   ]
+  },
+  "keys": {
+   "about": "Returns the names in a map. They come in the order in which they were added, but names that are whole numbers come first, from low to high.",
+   "params": {
+    "map": "(map) The map to read."
+   },
+   "returns": "a list of strings. An empty map gives an empty list",
+   "errors": "`KEYS WANTS A MAP` when the value is not a map, `none` included",
+   "notes": "To visit each name, `for name in map` does the same without this function.",
+   "example": "let mix = {bass: 100, lead: 80}\nsay keys(mix)\nsay mix[keys(mix)[0]]\nsay keys({b: 1, \"2\": 1})\nsay keys({})",
+   "see": [
+    "has",
+    "len",
+    "map"
+   ]
+  },
+  "knobvalue": {
+   "about": "Returns the place from 0 to 100 at which a control has a value that is written with its unit. It picks the nearest of the 101 places.",
+   "params": {
+    "control": "(map) The control: `low` and `high` are the numbers at its two ends, `unit` is its unit, and `scale` is `\"linear\"` or `\"exp\"`. `label` is a name for the error message, and can be left out.",
+    "text": "(string) A value with its unit, such as `\"440 Hz\"`. A control in Hz also takes `\"1.5 kHz\"`, and one in ms also takes `\"0.5 s\"`. Capital letters do not matter."
+   },
+   "returns": "a whole number from 0 to 100",
+   "errors": "`CUTOFF. Use 20Hz to 20000Hz in quotes or a whole number from 0 to 100.` when the value is out of range, has another unit or has none. It gives `Use a whole number from 0 to 100 for this knob.` when the control has no unit, has another scale, or has a `high` that is not above its `low`",
+   "notes": "With the scale `\"exp\"`, equal steps of the knob are equal ratios, and `low` must be above 0.",
+   "example": "let cutoff = {label: \"CUTOFF\", low: 20, high: 20000, unit: \"Hz\", scale: \"exp\"}\nsay knobvalue(cutoff, \"440 Hz\")\nsay knobvalue(cutoff, \"1.5 kHz\")\nsay knobvalue(cutoff, \"20 Hz\")",
+   "see": [
+    "num",
+    "clamp",
+    "log"
+   ]
+  },
+  "len": {
+   "about": "Returns how many items a list has, how many characters a string has, or how many names a map has.",
+   "params": {
+    "x": "(list, string or map) The value to measure."
+   },
+   "returns": "a whole number, 0 or more. A number, `none`, `true` and `false` have the length 0, and give no error",
+   "example": "say len([60, 64, 67])\nsay len(\"x..x\")\nsay len({bpm: 96})\nsay len([])\nsay len(127)",
+   "see": [
+    "type",
+    "range",
+    "keys"
+   ]
+  },
+  "list": {
+   "about": "Returns a list with the same value in every place.",
+   "syntax": "list(n)\nlist(n, value)",
+   "params": {
+    "n": "(number) How many places, from 0 to 65536. A number that is not whole is rounded down.",
+    "value": "(any value) What to put in each place. Without it, `none`. A list or a map is copied for each place, so that a change to one does not change the others."
+   },
+   "returns": "a new list",
+   "errors": "`A LIST OF 0 TO 65536` when `n` is not a number, is below 0 or is above 65536",
+   "example": "let row = list(4, \".\")\nrow[0] = \"x\"\nsay join(row)\nsay list(2)\nsay list(0, 1)",
+   "see": [
+    "range",
+    "copy",
+    "fill"
+   ]
+  },
+  "log": {
+   "about": "Returns the natural logarithm of a number, which is the power of e that gives it. It is the opposite of `exp`.",
+   "params": {
+    "x": "(number) A number above 0."
+   },
+   "returns": "a number. It returns `-Infinity` for 0 and `NaN` for a number below 0, with no error",
+   "errors": "`LOG WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "notes": "For decibels, write `20 * log(x) / log(10)`.",
+   "example": "say log(1)\nsay round(20 * log(0.5) / log(10))\nsay log(0)\nsay log(-1)",
+   "see": [
+    "log2",
+    "exp"
+   ]
+  },
+  "log2": {
+   "about": "Returns the logarithm of a number to base 2: how many times 1 is doubled to reach it. The result for a ratio of two frequencies is their distance in octaves.",
+   "params": {
+    "x": "(number) A number above 0."
+   },
+   "returns": "a number. It returns `-Infinity` for 0 and `NaN` for a number below 0, with no error",
+   "errors": "`LOG2 WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "example": "say log2(880 / 220)\nsay round(12 * log2(660 / 440))\nsay log2(0)",
+   "see": [
+    "log",
+    "pow"
+   ]
+  },
+  "lower": {
+   "about": "Returns a text in small letters. Use it to compare two texts without regard to capital letters.",
+   "params": {
+    "s": "(string) The text. A number is written as text first."
+   },
+   "returns": "a string of the same words. Digits and signs do not change",
+   "example": "say lower(\"SUPER SAW\")\nsay lower(\"Bass\") == lower(\"BASS\")\nsay lower(\"\")",
+   "see": [
+    "upper",
+    "trim"
+   ]
+  },
+  "map": {
+   "about": "Returns a list with the result of a function for each item of another list.",
+   "params": {
+    "list": "(list) The items.",
+    "f": "(function) The name of a function, bare or in double quotes: one of your own, one of a library, or one on this page. It gets one item and returns the new one. A function of your own with two parameters also gets the place, counted from 0."
+   },
+   "returns": "a new list, as long as the first. An empty list gives an empty list",
+   "errors": "`MAP WANTS A LIST` when the first value is not a list. It gives `MAP WANTS A FUNCTION'S NAME` when the second is a text or a value that names no function, and `NO NAME DOUBLE` when a bare name `double` is nowhere. It gives `MAP WANTS (LIST, FN)` when there are not two values. It gives `MAP RUNS NO FUNCTION THAT RUNS A COMMAND: SETBPM` when the function `setbpm` runs a command: use `for`",
+   "notes": [
+    "A function with no `return` gives `none`.",
+    "A function on this page gets the item alone. The functions of numbers do not check it here: `map([\"a\"], abs)` gives `NaN` and no error."
+   ],
+   "example": "def octave(key)\n  return key + 12\nend\ndef rise(key, place)\n  return key + place\nend\nsay map([60, 64, 67], octave)\nsay map([60, 60, 60], rise)",
+   "see": [
+    "filter",
+    "range",
+    "any"
+   ]
+  },
+  "max": {
+   "about": "Returns the largest of its values.",
+   "syntax": "max(a, b, ...)",
+   "params": {
+    "a": "(number) The first number.",
+    "b": "(number) The second number. More numbers can follow it, and one alone is returned as it is."
+   },
+   "returns": "a number. With no values it returns `-Infinity`",
+   "errors": "`MAX WANTS NUMBERS` when a value is not a number. A list is not a number: use `sort(xs)[-1]` for the largest item of a list",
+   "example": "say max(1, 0)\nsay max(127, 90, 40)\nsay sort([64, 100, 36])[-1]",
+   "see": [
+    "min",
+    "clamp",
+    "sort"
+   ]
+  },
+  "min": {
+   "about": "Returns the smallest of its values.",
+   "syntax": "min(a, b, ...)",
+   "params": {
+    "a": "(number) The first number.",
+    "b": "(number) The second number. More numbers can follow it, and one alone is returned as it is."
+   },
+   "returns": "a number. With no values it returns `Infinity`",
+   "errors": "`MIN WANTS NUMBERS` when a value is not a number. A list is not a number: use `sort(xs)[0]` for the smallest item of a list",
+   "example": "say min(64, 100)\nsay min(127, 90, 40)\nsay sort([64, 100, 36])[0]",
+   "see": [
+    "max",
+    "clamp",
+    "sort"
+   ]
+  },
+  "num": {
+   "about": "Returns the number that a text holds. Spaces around it do not count.",
+   "params": {
+    "x": "(any value) Usually a string, such as `\"96\"`, `\"-3.5\"` or `\"1e3\"`. A number is returned as it is."
+   },
+   "returns": "a number. Empty text, `none`, `false` and an empty list give 0, and `true` gives 1",
+   "errors": "`NOT A NUMBER: C4` when the text is not a whole number or a decimal number, with the value after the colon. A unit or a fraction, as in `\"5 st\"` or `\"1/4\"`, gives this error too",
+   "notes": "To read the name of a note, use `pitch` of the library `pitch`.",
+   "example": "say num(\"96\") + 4\nsay num(\" 7 \")\nsay num(\"\")\nsay num(true)",
+   "see": [
+    "str",
+    "type",
+    "pitch:pitch"
+   ]
+  },
+  "pick": {
+   "about": "Returns a random item of a list. Each place is as likely as the others, so an item that is there twice comes twice as often.",
+   "params": {
+    "list": "(list) The items to choose from."
+   },
+   "returns": "one item. The list does not change",
+   "errors": "`PICK WANTS A LIST WITH SOMETHING IN IT` when the list is empty, or when the value is not a list. For a text, write `pick(split(s))`",
+   "example": "seed(2)\nlet tune = []\nrepeat 8\n  push(tune, pick([60, 62, 64, 67, 69]))\nend\nsay tune\nsay pick(split(\"abc\"))",
+   "see": [
+    "randint",
+    "seed",
+    "find"
+   ]
+  },
+  "pop": {
+   "about": "Takes the last item off a list and returns it. It changes the list itself.",
+   "params": {
+    "list": "(list) The list to take from."
+   },
+   "returns": "the item, or `none` when the list is empty",
+   "errors": "`POP WANTS A LIST` when the value is not a list",
+   "example": "let line = [60, 64, 67]\nsay pop(line)\nsay line\nsay pop([])",
+   "see": [
+    "push",
+    "slice"
+   ]
+  },
+  "pow": {
+   "about": "Returns a number raised to a power. A power that is not whole gives a root, so `pow(2, 1 / 12)` is the ratio of one semitone.",
+   "params": {
+    "x": "(number) The number to raise.",
+    "power": "(number) The power. It can be negative or not whole."
+   },
+   "returns": "a number. A negative `x` with a power that is not whole gives `NaN`",
+   "errors": "`POW WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "example": "say pow(2, 7)\nsay 440 * pow(2, (60 - 69) / 12)\nsay pow(5, 0)\nsay pow(-8, 1 / 3)",
+   "see": [
+    "sqrt",
+    "log2",
+    "exp"
+   ]
+  },
+  "push": {
+   "about": "Adds a value at the end of a list. It changes the list itself.",
+   "params": {
+    "list": "(list) The list to add to.",
+    "value": "(any value) The value to add. A list is added as one item: to join two lists, use `+`."
+   },
+   "returns": "the same list, now one item longer",
+   "errors": "`PUSH WANTS A LIST` when the first value is not a list. It gives `A LIST OF 65536 AT MOST` when the list is full",
+   "notes": "Every name that holds this list sees the new item. Use `copy` first to keep the old list.",
+   "example": "let line = [60, 64]\npush(line, 67)\nsay line\npush(line, [72, 76])\nsay line\nsay [60] + [64, 67]",
+   "see": [
+    "pop",
+    "copy",
+    "list"
+   ]
+  },
+  "rand": {
+   "about": "Returns the next random number.",
+   "syntax": "rand()",
+   "params": {},
+   "returns": "a number from 0 up to 1. It can be 0 and it is never 1",
+   "notes": "For a chance of 30 percent, write `if rand() < 0.3`.",
+   "example": "seed(7)\nlet row = \"\"\nrepeat 16\n  row = row + (rand() < 0.3 ? \"x\" : \".\")\nend\nsay row",
+   "see": [
+    "randint",
+    "pick",
+    "seed"
+   ]
+  },
+  "randint": {
+   "about": "Returns a random whole number between two limits. Each number is as likely as the others, and both limits are included.",
+   "params": {
+    "low": "(number) The lowest result, a whole number.",
+    "high": "(number) The highest result, a whole number."
+   },
+   "returns": "a whole number from `low` to `high`",
+   "errors": "`RANDINT WANTS NUMBERS` when a limit is not a number or is left out",
+   "notes": [
+    "Give the lower limit first. The other way round gives numbers that are not certain to be between the two.",
+    "When `low` is not whole, the result has its fraction: `randint(0.5, 2.5)` gives 0.5, 1.5 or 2.5."
+   ],
+   "example": "seed(3)\nlet velocities = []\nrepeat 6\n  push(velocities, randint(70, 100))\nend\nsay velocities\nsay randint(5, 5)",
+   "see": [
+    "rand",
+    "pick",
+    "seed"
+   ]
+  },
+  "range": {
+   "about": "Returns a list of numbers at equal distances. The end is never in the list, so `range(16)` holds 0 to 15.",
+   "syntax": "range(to)\nrange(from, to)\nrange(from, to, step)",
+   "params": {
+    "from": "(number) The first number. With one value given, the list starts at 0.",
+    "to": "(number) The end, which is not in the list.",
+    "step": "(number) The distance from one number to the next. Without it, 1. Below 0 it counts down. It does not have to be whole."
+   },
+   "returns": "a list of numbers. It is empty when `from` is at or past `to`",
+   "errors": "`RANGE WANTS NUMBERS` when a value is not a number, or when `step` is 0. It gives `A LIST OF 65536 AT MOST` when the list is longer than that",
+   "notes": "To count down, give a step below 0: `range(4, 0)` is empty, and `range(4, 0, -1)` is not.",
+   "example": "say range(4)\nsay range(0, 16, 4)\nsay range(4, 0, -1)\nsay range(4, 0)\nsay range(0, 1, 0.25)",
+   "see": [
+    "list",
+    "len",
+    "map"
+   ]
+  },
+  "reverse": {
+   "about": "Returns a list or a text from its end to its start. The original does not change.",
+   "params": {
+    "x": "(list or string) What to turn around. A number is written as text first."
+   },
+   "returns": "a new list, or a string",
+   "example": "let tune = [60, 64, 67]\nsay reverse(tune)\nsay tune\nsay reverse(\"x..x..x.\")\nsay reverse([])",
+   "see": [
+    "sort",
+    "slice",
+    "index"
+   ]
+  },
+  "round": {
+   "about": "Returns the whole number nearest to a number. A number halfway between two goes up, also below zero.",
+   "params": {
+    "x": "(number) Any number."
+   },
+   "returns": "a whole number",
+   "errors": "`ROUND WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "notes": "There is no parameter for decimal places. For two places, write `round(x * 100) / 100`.",
+   "example": "say round(98.6)\nsay round(2.5)\nsay round(-2.5)\nsay round(2 / 3 * 100) / 100",
+   "see": [
+    "floor",
+    "ceil",
+    "float32"
+   ]
+  },
+  "seed": {
+   "about": "Sets the starting point of the random functions. The same seed gives the same numbers after it, in the same order.",
+   "params": {
+    "n": "(number) Any number. Only its whole part counts."
+   },
+   "returns": "`none`",
+   "errors": "`SEED WANTS A NUMBER` when the value is not a number or is left out",
+   "notes": "Every run starts at the seed 88, so a script without `seed` gives the same result each time. Change the seed to hear another version.",
+   "example": "seed(4)\nsay [randint(1, 6), randint(1, 6), randint(1, 6)]\nseed(4)\nsay [randint(1, 6), randint(1, 6), randint(1, 6)]\nseed(5)\nsay [randint(1, 6), randint(1, 6), randint(1, 6)]",
+   "see": [
+    "rand",
+    "randint",
+    "pick"
+   ]
+  },
+  "sign": {
+   "about": "Returns the direction of a number: -1 below zero, 1 above zero and 0 for zero.",
+   "params": {
+    "x": "(number) Any number, whole or not."
+   },
+   "returns": "-1, 0 or 1",
+   "errors": "`SIGN WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "example": "let tune = [60, 64, 62, 62]\nsay sign(tune[1] - tune[0])\nsay sign(tune[2] - tune[1])\nsay sign(tune[3] - tune[2])",
+   "see": [
+    "abs",
+    "clamp"
+   ]
+  },
+  "sin": {
+   "about": "Returns the sine of an angle.",
+   "params": {
+    "x": "(number) An angle in radians, not in degrees: a full turn is about 6.2832."
+   },
+   "returns": "a number from -1 to 1",
+   "errors": "`SIN WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "notes": "SPL has no name for pi. `atan2(0, -1)` returns it.",
+   "example": "let turn = 2 * atan2(0, -1)\nfor step in range(4)\n  say round(64 + 40 * sin(turn * step / 4))\nend\nsay sin(90)",
+   "see": [
+    "cos",
+    "tan",
+    "atan2"
+   ]
+  },
+  "slice": {
+   "about": "Returns a part of a list or of a string. The item at the end place is not in it, and the original does not change.",
+   "syntax": "slice(x)\nslice(x, from)\nslice(x, from, to)",
+   "params": {
+    "x": "(list or string) What to take a part of.",
+    "from": "(number) The first place, counted from 0. A place below 0 counts from the end: -1 is the last item. Without it, 0.",
+    "to": "(number) The place to stop before. Below 0 it counts from the end. Without it, the part runs to the end."
+   },
+   "returns": "a new list or a string. It is empty when `from` is at or past `to`, or past the end. A place that is not whole loses its fraction",
+   "errors": "`SLICE WANTS A LIST OR A STRING` when the first value is something else, `none` included",
+   "example": "let scale = [0, 2, 4, 5, 7, 9, 11]\nsay slice(scale, 0, 3)\nsay slice(scale, -2)\nsay slice(\"C#4\", 1, 2)\nsay slice(scale, 5, 2)\nsay slice(scale, 5, 99)",
+   "see": [
+    "split",
+    "len",
+    "reverse"
+   ]
+  },
+  "sort": {
+   "about": "Returns a list in rising order. The original does not change.",
+   "params": {
+    "list": "(list) The items. Two numbers are compared as numbers. Any other two are compared as text, letter by letter, and capital letters come before small ones."
+   },
+   "returns": "a new list",
+   "errors": "`SORT WANTS A LIST` when the value is not a list",
+   "notes": "Do not mix numbers and texts of digits in one list: their order is not certain. For falling order, write `reverse(sort(xs))`.",
+   "example": "let chord = [67, 100, 60, 64]\nsay sort(chord)\nsay chord\nsay sort([\"snare\", \"Kick\", \"hat\"])\nsay sort([])",
+   "see": [
+    "reverse",
+    "min",
+    "max"
+   ]
+  },
+  "split": {
+   "about": "Returns the parts of a text that stand between a separator.",
+   "syntax": "split(s)\nsplit(s, separator)",
+   "params": {
+    "s": "(string) The text. A number is written as text first.",
+    "separator": "(string) The text to cut at. It is not in the result. Without it, or with `\"\"`, the text is cut into single characters."
+   },
+   "returns": "a list of strings. Two separators in a row give an empty string between them. An empty text gives `[\"\"]`, or `[]` when there is no separator",
+   "errors": "`A LIST OF 65536 AT MOST` when there are more parts than that",
+   "notes": "The parts are strings. To get numbers, write `map(split(s, \" \"), num)`.",
+   "example": "say split(\"C4 E4 G4\", \" \")\nsay split(\"x..x\")\nsay split(\"60,,67\", \",\")\nsay map(split(\"60 64 67\", \" \"), num)",
+   "see": [
+    "join",
+    "slice",
+    "trim"
+   ]
+  },
+  "sqrt": {
+   "about": "Returns the square root of a number.",
+   "params": {
+    "x": "(number) A number, 0 or more."
+   },
+   "returns": "a number, 0 or more. For a number below 0 it returns `NaN`, which means not a number, and gives no error",
+   "errors": "`SQRT WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "example": "say sqrt(16)\nsay sqrt(2)\nsay sqrt(-1)",
+   "see": [
+    "pow"
+   ]
+  },
+  "str": {
+   "about": "Returns a value as text, in the form that `say` prints.",
+   "params": {
+    "x": "(any value) The value to write. Text is returned as it is. In a list or a map, text stands in double quotes."
+   },
+   "returns": "a string. For `none` it is `\"none\"`",
+   "notes": "The operator `+` does this by itself when one side is text.",
+   "example": "say \"BPM \" + str(96)\nsay str([60, \"C4\", none])\nsay len(str(100))\nsay str(1 / 3)",
+   "see": [
+    "num",
+    "format",
+    "join"
+   ]
+  },
+  "sum": {
+   "about": "Returns the total of a list of numbers.",
+   "params": {
+    "list": "(list) The numbers."
+   },
+   "returns": "a number. An empty list gives 0",
+   "errors": "`SUM WANTS A LIST OF NUMBERS` when the value is not a list, or when one item is not a number",
+   "notes": "The mean is `sum(xs) / len(xs)`. For an empty list that gives the error `DIVIDED BY 0`.",
+   "example": "let lengths = [4, 4, 2, 2, 4]\nsay sum(lengths)\nsay sum(lengths) / len(lengths)\nsay sum([])",
+   "see": [
+    "len",
+    "max",
+    "map"
+   ]
+  },
+  "tan": {
+   "about": "Returns the tangent of an angle.",
+   "params": {
+    "x": "(number) An angle in radians, not in degrees: a full turn is about 6.2832."
+   },
+   "returns": "a number. Close to a quarter turn it is very large",
+   "errors": "`TAN WANTS NUMBERS` when a value is not a number. Text such as `\"3\"` is not turned into a number: use `num` first",
+   "example": "say tan(0)\nsay tan(1)\nsay round(tan(atan2(3, 4)) * 100) / 100",
+   "see": [
+    "sin",
+    "cos",
+    "atan2"
+   ]
+  },
+  "trim": {
+   "about": "Returns a text without the spaces, tabs and line ends at its start and its end. Spaces between words stay.",
+   "params": {
+    "s": "(string) The text. A number is written as text first."
+   },
+   "returns": "a string",
+   "example": "say trim(\"  C4 E4  \") + \".\"\nsay len(trim(\"   \"))",
+   "see": [
+    "split",
+    "lower"
+   ]
+  },
+  "type": {
+   "about": "Returns the name of the type of a value.",
+   "params": {
+    "x": "(any value) The value to name."
+   },
+   "returns": "`\"none\"`, `\"list\"`, `\"map\"`, `\"bool\"`, `\"number\"` or `\"string\"`",
+   "notes": "`NaN` and `Infinity` have the type `\"number\"`. The name of a function, written without brackets, has the type `\"string\"`.",
+   "example": "say type(60)\nsay type(\"60\")\nsay type([])\nsay type(1 < 2)\nsay type(song.nowhere)",
+   "see": [
+    "num",
+    "str",
+    "len"
+   ]
+  },
+  "upper": {
+   "about": "Returns a text in capital letters.",
+   "params": {
+    "s": "(string) The text. A number is written as text first."
+   },
+   "returns": "a string of the same words. Digits and signs do not change",
+   "example": "say upper(\"cutoff\")\nsay upper(\"c#4\")\nsay upper(\"\")",
+   "see": [
+    "lower",
+    "trim"
+   ]
+  }
+ }
+}

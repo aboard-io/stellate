@@ -784,15 +784,15 @@ module.exports = (H, assert) => {
     const t = trackOfMode(3); keys(t); H.page('sound'); await H.tick(3);
     H.clickId('snd.preset'); H.frames(1);
     const labels = K.menu.opts.filter(o => !o.sep).map(o => o.label), kits = (L.presets.kits || []).map(k => k.name), pats = (L.presets.patches || []).map(p => p.name);
-    assert(labels.length > 2 && labels.every(l => kits.includes(l) || l === 'INIT KIT'), 'kits only: ' + labels.slice(0, 8));
+    assert(labels.length > 2 && labels.every(l => kits.includes(l) || l === 'Init kit'), 'kits only: ' + labels.slice(0, 8));
     assert(!labels.some(l => pats.includes(l) && !kits.includes(l)), 'no patches');
-    const i = labels.findIndex(l => l === 'CLUB') >= 0 ? labels.indexOf('CLUB') : 1, kit = L.presets.kits.find(k => k.name === labels[i]), mi = K.menu.opts.findIndex(o => !o.sep && o.label === labels[i]);
+    const i = labels.indexOf('Club kit') >= 0 ? labels.indexOf('Club kit') : 1, kit = L.presets.kits.find(k => k.name === labels[i]), mi = K.menu.opts.findIndex(o => !o.sep && o.label === labels[i]);
     const before = json(); H.click(...H.center(K.hits.find(h => h.menuItem === mi))); H.frames(1);
     assert.deepStrictEqual(M.song.tracks[t].kit.map(p => p.name), kit.kit.slice(0, 8).map(p => p.name), 'all eight pads');
     assert.notStrictEqual(json(), before, 'the song changed'); assert(V.canUndo(), 'and it committed (undo has it)');
     H.clickId('snd.padsnd'); H.frames(1);
-    const padNames = new Set([].concat(...L.presets.kits.filter(k => k.kit).map(k => k.kit.map(p => p.name))));
-    assert(K.menu.opts.filter(o => !o.sep).every(o => padNames.has(o.label)), 'a pad picks drum sounds only'); closeAll();
+    const padNames = new Set([].concat(...L.presets.kits.filter(k => k.kit).map(k => k.kit.map(p => p.name)), L.presets.patches.filter(p => p.cat === 'Drums').map(p => p.name)));
+    assert(K.menu.opts.filter(o => !o.sep).every(o => padNames.has(o.label)), 'a pad picks drum sounds only: ' + K.menu.opts.filter(o => !o.sep && !padNames.has(o.label)).map(o => o.label).slice(0, 9)); closeAll();
     keys(trackOfMode(0)); H.page('sound'); H.clickId('snd.preset'); H.frames(1);
     assert(!K.menu.opts.some(o => kits.includes(o.label) && o.label !== 'INIT'), 'POLY and MONO get patches, not kits');
     if (K.menu.opts.some(o => o.sep && o.label === 'CATEGORIES')) assert.strictEqual(K.menu.opts.filter(o => !o.sep && o.label === 'INIT').length, 1, 'by category: INIT once, its first line (no INIT category under it): ' + K.menu.opts.map(o => o.label).join('|'));
@@ -995,7 +995,7 @@ module.exports = (H, assert) => {
     H.clickId('bd.new'); await H.tick(8); H.frames(1);
     assert(M.song.band?.score, U.band.said);
     assert.deepStrictEqual(M.song.band.score.seeds, [7, 7]);
-    assert.deepStrictEqual(M.song.tracks.map(t => t.patch.name), ['CONCERT GRAND', 'CONCERT GRAND']);
+    assert.deepStrictEqual(M.song.tracks.map(t => t.patch.name), ['Layered grand, sampled', 'Layered grand, sampled']);
     assert.deepStrictEqual(M.song.sections.map(s => s.bars), [3, 3, 3]);
     const first = json();
     H.clickId('bd.keep0'); H.frames(1); await C.exec('band.another');

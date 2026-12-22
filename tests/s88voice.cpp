@@ -2,6 +2,7 @@
 // singer and four), a legato phrase without holes or clicks at the joins, the vowel landing on the beat, and a
 // detached phrase on a POLY track. Writes s88_voice_*.wav; with S88_WHISPER set to a command, they are transcribed.
 #include "../src/stellate88/Studio.h"
+#include "../tools/preset_names.h"
 #include "Formants.h"
 #include "Loudness.h"
 #include "../src/stellate88/Tract.h"
@@ -805,10 +806,9 @@ int main() {
         for (const Json& p : pj.items()) {
             const Patch q = patchFromJson(p["patch"]);
             for (const Op& o : q.ops) if (o.type == OP_VOICE) (o.engine == SE_SUNG ? moved : kept) += 1;
-            const std::string n = p["name"].str("");
-            if (n == "CHOIR 1" || n == "VOCODER") check(q.ops[0].engine == (n == "VOCODER" ? SE_CUBE : SE_SUNG), "default engine: the preset " + n);
+            for (const char* n : { "Alto, sung", "Vocoder voice" }) if (presetIs(p, n)) check(q.ops[0].engine == (std::string(n) == "Vocoder voice" ? SE_CUBE : SE_SUNG), std::string("default engine: the preset ") + n);
         }
-        check(ok && moved == 20 && kept == 7, "default engine: the factory singers, 20 SUNG and 7 non-SUNG (" + std::to_string(moved) + ", " + std::to_string(kept) + ")");
+        check(ok && moved == 17 && kept == 6, "default engine: the factory singers, 17 SUNG and 6 non-SUNG (" + std::to_string(moved) + ", " + std::to_string(kept) + ")");
 #endif
     }
 

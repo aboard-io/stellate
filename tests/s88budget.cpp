@@ -243,7 +243,7 @@ int main(int argc, char** argv) {
         check(made == 3 && last < 0 && m1.used[MEM_RAM] <= m1.size[MEM_RAM], "RAM full: the third cut short, the fourth refused");
         st.setSong(songOf(track("A", patch(1), ""), "[{\"id\":\"s1\",\"pats\":[0]}]", "[]", true));
         check(st.importSample(twelve.data(), twelve.size(), 32000, "TAKE") >= 0 && st.memory().size[MEM_DISK] == diskExpanded, "EXPANDED: more RAM, and a disk");
-        check(memStoreOf(MK_AUDIO, false) == MEM_RAM && memStoreOf(MK_AUDIO, true) == MEM_DISK && memStoreOf(MK_USER_SAMPLES, true) == MEM_RAM, "audio lives in RAM, or on EXPANDED's disk");
+        check(memStoreOf(MK_CUBES, false) == MEM_RAM && memStoreOf(MK_CUBES, true) == MEM_DISK && memStoreOf(MK_USER_SAMPLES, true) == MEM_RAM, "cubes live in RAM, or on EXPANDED's disk");
     }
 
     // ---- the EXPANDED card's disk (roadmap 14.6, section 45): long user samples go there; the period machine makes 12 s

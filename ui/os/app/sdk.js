@@ -20,7 +20,7 @@ const COMPONENTS = [
   { kind: 'auto_lane', about: 'Arrangement-spanning breakpoint automation curve bound to any ParamTarget', props: { target: 'ParamTarget', mode: '"override"|"offset"?' } },
   { kind: 'auto_lanes', about: 'Stacked arrangement-spanning automation lanes aligned to song sections', props: { targets: 'ParamTarget[]?' } },
   { kind: 'synth_face', about: 'Track voice mode (POLY/MONO/DRUMS/AUDIO), filter, and sound chip controls', props: { track: 'int?' } },
-  { kind: 'chip_macros', about: '1988 chip table arpeggiator and macro pattern controller', props: { track: 'int?' } },
+  { kind: 'chip_macros', about: 'Chip-music arpeggio and macro patterns', props: { track: 'int?' } },
   { kind: 'rack', about: 'Interactive modular synth rack with draggable patch cables and faceplates', props: { track: 'int?' } },
   { kind: 'knobs', about: 'Macro knob/slider strip wired to synth rack or track/song parameters', props: { items: '[{ label, module?, knob?, track?, param?, lo?, hi? }]' } },
   { kind: 'mixer', about: 'Multi-track mixer with level faders, pan, and mute toggles', props: { tracks: 'int[]?' } },

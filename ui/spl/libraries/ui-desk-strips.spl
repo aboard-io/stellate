@@ -123,13 +123,10 @@ def _render_final_desk_strips(song_d, st, tracks_l, groups, fx_list, desk_full)
     let ft = (f.type != none and f.type != "") ? str(f.type) : "OFF"
     let f_on = (ft != "OFF")
     let fmeta = p_fx_meta(ft)
-    let f_lbl = _raw_send_lbl(song_d, fi)
-    let s_hdr = [p_txt("span", "raw-strip-name", f_lbl)]
-    if f_on
-      push(s_hdr, p_btn("", f.sync == true ? "SYNC" : "FREE", f.sync == true, "amber", "Toggle BPM beat sync", {do: "mix_fx_toggle_sync", idx: fi}))
-    else
-      push(s_hdr, p_txt("span", "raw-grp-lbl", "OFF"))
-    end
+    let s_hdr = [
+      {t: "span", c: "k-ico p-fx-icon", kit: {name: "icon", icon: "fx:" + upper(ft), size: 18}},
+      p_menu("", f_on ? ft : "ADD EFFECT", "send_fx_pick", {idx: fi}, false, "", "Choose send effect " + str(fi + 1))
+    ]
     let snd_auto = [
       p_btn("", "A:RET", _raw_has_auto(song_d, "send", fi, "send_ret"), "green", "Toggle return automation", {do: "mix_console_auto", scope: "send", idx: fi, param: "send_ret"})
     ]
@@ -138,9 +135,6 @@ def _render_final_desk_strips(song_d, st, tracks_l, groups, fx_list, desk_full)
     end
     let snd_kids = [
       p_el("div", "raw-strip-hdr", s_hdr),
-      p_el("div", "raw-strip-togs", [
-        p_menu("fx", f_on ? ft : "PICK FX", "send_fx_pick", {idx: fi}, f_on, "", "Choose send effect " + str(fi + 1))
-      ]),
       p_slider("RET", 0, 100, 1, round(f.ret ?? 70), str(round(f.ret ?? 70)) + "%", {do: "mix_fx_field", idx: fi, field: "ret", quiet: true, unit: "%"}, {col: fmeta.col, def: 70, cls: "m-fx-" + str(fi) + "-ret", mod: {track: -1, pad: 0, dst: "FX " + str(fi + 1) + " RET"}})
     ]
     if desk_full

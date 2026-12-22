@@ -19,8 +19,8 @@ drums({K: "x.....x.x.......", S: "....x.......x...", H: "x.x.xxx.x.x.x.x.", R: "
 themes(["1.1.43--888.....", "..7...1.........", "5...5...5......."])
 
 drummer("DRUM:DEEP KIT", "DEEP", 2, 0)
-bass("PATCH:SUB BASS", "SUB BASS", 0, 0, 0)
-chair3("PATCH:TINE EP", "TINE EP", "KEYS", "STAB", 9, 0)
+bass("PATCH:Sub bass", "SUB BASS", 0, 0, 0)
+chair3("PATCH:Tine piano, FM", "TINE EP", "KEYS", "STAB", 9, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -15, 1)
 colour(0, "HARD", 50, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "FUZZ", 50, 60, 0, 0, 0, "NONE", 0, "FREE", 0)

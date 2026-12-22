@@ -1,17 +1,18 @@
 {
   "key": "chip",
   "title": "CHIP",
-  "lead": "CHIP plays a sound the way the old 8-bit and 16-bit sound chips did: macros a tick at a time, and chip voices.",
+  "lead": "CHIP makes a sound play as the sound chips of early computers and game consoles did. It has chip voices, such as a pulse or a stepped triangle, and macros, which change the note at a fixed rate.",
   "about": [
-    "A chip belongs to one sound: the track's sound, or on a drum track the pad picked. You reach this page from SOUND, and the SOUND button at the top takes you back.",
-    "The MACROS are five lists of values, one value a tick: ARP, PITCH, VOL, DUTY and NOISE. As a note plays, each steps along its list. A loop point sends it back; a release point holds it there until the key is let go.",
-    "The CHIP VOICES make an operator sound like a chip's channel: a pulse at four duties, a stepped triangle, a wave drawn in 32 steps, the noise, or the buzzer. Without a chip the sound plays as before."
+    "A chip belongs to one sound: that of the selected track, or of the selected pad on a drum track. Open the page with CHIP in the VOICE panel of SOUND. The button at the left of the title returns to SOUND.",
+    "A macro is a list of values, one for each tick. A tick is a fixed time, 20 ms by default. While a note sounds, each macro moves along its list and sets the pitch, the level or another part of the note.",
+    "A macro stops at its last value, or goes back to its LOOP point. With a REL point it waits there while the key is down, and goes on to the end when you release the key.",
+    "A chip voice takes the place of an oscillator in one of the operators A to D. The macros also work on operators that are not chip voices. REMOVE returns the sound to what it was."
   ],
   "areas": [
     {
       "name": "THE TOP BAR",
-      "where": "across the top, after the page's name",
-      "text": "The sound's name, then STARTS, which sets the whole chip from a program (MAJOR ARP, DUTY SWEEP, NOISE SNARE, BUZZ BASS and more). Hold AUDITION to hear a note; let go to hear its release. REMOVE takes the chip off. SOUND goes back.",
+      "where": "The top of the page",
+      "text": "AUDITION plays a note for as long as you hold it, and the release when you let go. STARTS has nine ready-made chips: MAJOR ARP, MINOR ARP, DUTY SWEEP, PLUCK FADE, NOISE SNARE, PITCH TOM, BUZZ BASS, WAVE BASS and VIBRATO. REMOVE takes the chip from the sound.",
       "cmds": [
         "menu.chipStart",
         "chip.start",
@@ -19,17 +20,17 @@
       ]
     },
     {
-      "name": "NO CHIP YET",
-      "where": "the middle of the page, when the sound has no chip",
-      "text": "ADD A CHIP gives the sound empty macros and no chip voices. STARTS fills them from a program instead.",
+      "name": "ADD",
+      "where": "The page, when the sound has no chip",
+      "text": "Gives the sound a chip with empty macros and no chip voices. STARTS gives it one that is filled in.",
       "cmds": [
         "chip.add"
       ]
     },
     {
       "name": "MACROS",
-      "where": "the large panel at the left",
-      "text": "A tab for each macro. The one picked is drawn as bars, a tick each: drag across them to draw. The arrow along the top is the loop; the white bar is the release point. The tick a note is on is lit amber. + and - add or drop a tick at the end; CLEAR empties it. A script writes one with chip.set.",
+      "where": "The large panel on the left",
+      "text": "The buttons choose a macro, with its number of ticks beside the name. ADD A TICK starts an empty one. Drag across the bars to draw the values. The two buttons under the bars remove the last tick or add one, up to 64. CLEAR empties the macro. The console command chip.set writes a whole macro.",
       "cmds": [
         "chip.mac",
         "chip.bar",
@@ -39,9 +40,15 @@
       ]
     },
     {
+      "name": "ARP, PITCH, VOL, DUTY AND NOISE",
+      "where": "The buttons over the bars",
+      "text": "ARP is -24 to 24 semitones. PITCH is -100 to 100 cents. VOL is the level, 0 to 15, in steps of 3 dB. DUTY is 0 to 7: the width of a pulse, the number of a wave or the shape of the buzzer. NOISE is 0 for the tone, 1 for long noise and 2 for the short loop, which has a pitch.",
+      "cmds": []
+    },
+    {
       "name": "CUBE",
-      "where": "the last macro tab",
-      "text": "CUBE, CUBE Y and CUBE Z are one path through the sound's cube, a tick a place: where its cube oscillators stand, tick by tick. Click in the cube to add a tick after the one chosen, drag a place, Delete drops it; LOOP and REL go on all three. The newest tick is the point: REC takes a drag of it as ticks, WANDER walks sixteen. MORE shows the three as bars.",
+      "where": "The last button over the bars",
+      "text": "The place of the cube oscillators of the sound, tick by tick, as one path through a cube. Click in the cube to add a tick after the chosen one, and drag a place to move it. Delete removes it. REC takes a drag of the point as the path. WANDER makes a path of sixteen ticks. MORE shows three rows of bars.",
       "cmds": [
         "chip.place",
         "chip.unplace",
@@ -50,9 +57,9 @@
       ]
     },
     {
-      "name": "LOOP, REL, MODE",
-      "where": "under the bars",
-      "text": "LOOP is the tick the macro goes back to at its end (OFF: the last value holds). REL is the release point: a held note waits there, or loops back to LOOP if it comes first; let go, the macro goes on. ARP is REL (semitones) or FIXED (a note); PITCH ADDs cents each tick or SETs them.",
+      "name": "LOOP, REL AND MODE",
+      "where": "Under the bars",
+      "text": "LOOP is the tick the macro returns to at its end, counted from 0. OFF, the default, holds the last value. REL is the tick where a held note waits. MODE of ARP is REL, semitones above or below the note, or FIXED, one pitch for every key. MODE of PITCH is ADD, which adds the cents of each tick to the last, or SET.",
       "cmds": [
         "chip.point",
         "chip.mode"
@@ -60,19 +67,26 @@
     },
     {
       "name": "VOICES",
-      "where": "the panel at the right",
-      "text": "On SOUND, CHIP is a kind of operator. A voice for each operator, A to D: OFF plays it as ever; PULSE, TRI, WAVE, NOISE or BUZZ make it a chip channel with a 4-bit level. CLOCK sets the period register: high notes go out of tune as on the chips. MIX CONSOLE squeezes the voices together. RATE is the ticks a second. BUS puts the track on the CONSOLE bus, mixed with the others there.",
+      "where": "The panel on the right",
+      "text": "A, B, C and D choose a voice for each operator. OFF, the default, is the operator as it was. PULSE has four widths, 12, 25, 50 and 75%. TRI is a triangle in steps, WAVE a wave that you draw, NOISE a noise and BUZZ an envelope repeated as a tone. MIX is LINEAR, or CONSOLE, which compresses the voices together.",
       "cmds": [
         "chip.voice",
         "chip.op",
-        "chip.value",
+        "chip.value"
+      ]
+    },
+    {
+      "name": "VOICES: MORE",
+      "where": "The panel on the right, after MORE",
+      "text": "CLOCK is FREE, or a clock whose high notes are out of tune as on that chip. RATE is the ticks a second: 50 HZ, 60 HZ, 2X, 4X, or SYNC, in time with the song. BLEP smooths the steps of TRI and WAVE. BUS joins the track to one CONSOLE mix with others. CUBE is MIXED, or STEPPED, which stays on the frames of a cube.",
+      "cmds": [
         "chip.bus"
       ]
     },
     {
       "name": "WAVE RAM",
-      "where": "the bottom left",
-      "text": "Up to eight waves of 32 steps, 0 to 15. Drag across the bars to draw the one shown; + adds a copy. A WAVE voice plays wave 0, or the one the DUTY macro names each tick. On SOUND an oscillator's shape menu offers CHIP RAM: these waves as a cube's frames. CUBE, under MORE, reads cubes MIXED or STEPPED (on a frame, never between two).",
+      "where": "The bottom of the page, when a voice is WAVE",
+      "text": "Up to eight waves of 32 steps, each 0 to 15. Drag across the bars to draw. The numbers choose a wave, and + adds a copy of the one shown. The voice plays wave 0, or the wave that DUTY names. The shape CHIP RAM of an oscillator on SOUND plays the same waves as a cube.",
       "cmds": [
         "chip.wave",
         "chip.wram"
@@ -80,8 +94,8 @@
     },
     {
       "name": "BUZZER",
-      "where": "the bottom right",
-      "text": "A BUZZ voice plays an envelope over and over, fast enough to be the wave. SHAPE picks it (the saws and triangles repeat, the others run once and hold). RATIO sets its period against the note. SQUARE gates it with a square at the note plus SEMI.",
+      "where": "The bottom of the page, when a voice is BUZZ",
+      "text": "SHAPE is the envelope that repeats: saws and triangles, or shapes that run once and stop. RATIO, 0.125 to 8 in steps of 0.125, sets its speed against the note, 1 by default. SQUARE, 0 to 100%, switches it on and off with a square wave. SEMI tunes that wave, -24 to 24 semitones from the note.",
       "cmds": [
         "chip.ratio"
       ]
@@ -89,29 +103,65 @@
   ],
   "howto": [
     {
-      "title": "Fake a chord with a fast arp",
+      "title": "Playing a chord with one voice",
+      "to": "To make a fast arpeggio that sounds as a chord:",
       "steps": [
-        "On SOUND, open CHIP.",
-        "Open STARTS and choose MAJOR ARP.",
-        "Hold AUDITION to hear one voice play the chord.",
-        "Draw other bars in ARP to change the chord."
+        "Select a track.",
+        "Click CHIP in the VOICE panel of SOUND. CHIP opens.",
+        "Open STARTS.",
+        "Choose MAJOR ARP. The macro ARP shows three bars that loop.",
+        "Hold AUDITION. One voice plays the three notes in turn.",
+        "Drag the second bar down one semitone. The chord becomes minor."
       ]
     },
     {
-      "title": "Make a chip snare",
+      "title": "Making a drum from noise",
+      "to": "To make a short snare:",
       "steps": [
-        "Open STARTS and choose NOISE SNARE.",
-        "Look at NOISE: noise for the first ticks, then the tone.",
-        "Draw VOL lower at the end for a shorter hit."
+        "Select a pad of a drum track.",
+        "Open CHIP from SOUND.",
+        "Choose NOISE SNARE under STARTS.",
+        "Click NOISE. The bars show which ticks are noise and which are tone.",
+        "Click VOL.",
+        "Drag the last bars down for a shorter sound."
       ]
     },
     {
-      "title": "Hold a note at the release point",
+      "title": "Holding a note at a tick",
+      "to": "To give a sound a sustained part and a release:",
       "steps": [
-        "Pick VOL and draw a fall over a few ticks.",
-        "Set REL to the tick it should wait on.",
-        "Hold AUDITION: it waits there, and falls when you let go."
+        "Click VOL.",
+        "Click ADD A TICK until the macro has eight ticks.",
+        "Drag across the bars to draw a level that falls.",
+        "Set REL to 4.",
+        "Hold AUDITION. The level stays at that tick.",
+        "Let go of the button. The level falls to the last value."
+      ]
+    },
+    {
+      "title": "Drawing a wave",
+      "to": "To play a wave of your own:",
+      "steps": [
+        "Set A to WAVE in the VOICES panel. WAVE RAM opens under it.",
+        "Drag across the bars of WAVE RAM to draw one period.",
+        "Hold AUDITION. The note plays the wave.",
+        "Click + to add a second wave.",
+        "Click DUTY to choose the wave of each tick."
+      ]
+    },
+    {
+      "title": "Running the macros in time with the song",
+      "to": "To make an arpeggio follow the tempo:",
+      "steps": [
+        "Click MORE in the VOICES panel.",
+        "Set RATE to SYNC. The field A 16TH appears.",
+        "Set A 16TH to 1, 2 or 3 ticks. Each step of the arpeggio lasts a fixed part of a beat."
       ]
     }
+  ],
+  "guide": [
+    "chips",
+    "sound",
+    "mangles"
   ]
 }

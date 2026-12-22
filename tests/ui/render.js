@@ -70,9 +70,9 @@ module.exports = (H, assert) => {
     // Stereo diagnostic impulses at different offsets distinguish the three
     // takes. The return is soloed so no other signal can mask a missing loop.
     const impulse=(frame,value)=>{
-      const bytes=Buffer.alloc(22050*4);
-      bytes.writeInt16LE(value,frame*4);
-      bytes.writeInt16LE(-value,(frame+39)*4+2);
+      const bytes=Buffer.alloc(24000*8);
+      bytes.writeFloatLE(value,frame*8);
+      bytes.writeFloatLE(-value,(frame+39)*8+4);
       return bytes.toString('base64');
     };
     const sink=()=>{
@@ -98,8 +98,8 @@ module.exports = (H, assert) => {
       const song=V.clone(M.song);
       song.bpm=120; song.video={...vid.defVideo(),fps:30};
       song.sections=[{...song.sections[0],bars:2,repeat:1}];
-      const put=(at,v)=>M.call('audioPut',0,{kind:'AUDIO',name:'TEST'},impulse(at,v));
-      const media=await put(500,18000),firstMedia=await put(1200,14000),latestMedia=await put(2800,9000);
+      const put=(at,v)=>M.call('audioPut',0,{kind:'AUDIO',name:'TEST',rate:48000},impulse(at,v));
+      const media=await put(500,.55),firstMedia=await put(1200,.43),latestMedia=await put(2800,.27);
       song.loops=[{k:0,media,firstMedia,latestMedia,passCount:4,passPhase:.375,steps:4,at:0,level:100,fade:100,track:-1,stop:0}];
       song.loss=[{on:1,solo:1,medium:2,copy:2,target:1,period:12,amount:30,listen:0},{},{},{}];
       A.setSong(song); M.flush(); await H.tick(3);

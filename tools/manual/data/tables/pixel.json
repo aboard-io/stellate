@@ -1,0 +1,328 @@
+{
+ "items": {
+  "OUT": {
+   "about": "Ends the design. The number is the color of the pixel, and it goes round the palette past 255. In a wipe it is the time when the wipe reaches the pixel.",
+   "see": [
+    "pixel:X",
+    "pixel:Y",
+    "pixel:FIT"
+   ]
+  },
+  "X": {
+   "about": "Gives the column of the pixel, from 0 at the left.",
+   "see": [
+    "pixel:Y",
+    "pixel:WIDTH",
+    "pixel:DIST"
+   ]
+  },
+  "Y": {
+   "about": "Gives the row of the pixel, from 0 at the top.",
+   "see": [
+    "pixel:X",
+    "pixel:HEIGHT",
+    "pixel:DIST"
+   ]
+  },
+  "WIDTH": {
+   "about": "Gives the width of the picture in pixels, 320 or 384.",
+   "see": [
+    "pixel:HEIGHT",
+    "pixel:X"
+   ]
+  },
+  "HEIGHT": {
+   "about": "Gives the height of the picture in pixels, 200 or 216.",
+   "see": [
+    "pixel:WIDTH",
+    "pixel:Y"
+   ]
+  },
+  "TIME": {
+   "about": "Gives the number of frames since the start, 30 a second. Add it to a color or a place to make the picture move.",
+   "see": [
+    "pixel:SPEED",
+    "pixel:ADD",
+    "pixel:SIN"
+   ]
+  },
+  "NOTE": {
+   "about": "Gives the last note of the channel, or -1 before the first one.",
+   "see": [
+    "pixel:TIME",
+    "pixel:SETTING"
+   ]
+  },
+  "SPEED": {
+   "about": "Gives the speed of the channel. A value of 64 is normal speed.",
+   "see": [
+    "pixel:TIME",
+    "pixel:SCALE"
+   ]
+  },
+  "SEED": {
+   "about": "Gives the seed of the channel, the number that chance starts from.",
+   "see": [
+    "pixel:ROLL",
+    "pixel:HASH"
+   ]
+  },
+  "SETTING": {
+   "about": "Gives one of the eight settings of the channel, from 0 to 255.",
+   "params": {
+    "k": "Sets which setting it is, counted from 0."
+   },
+   "see": [
+    "pixel:NUMBER",
+    "pixel:SCALE"
+   ]
+  },
+  "ROLL": {
+   "about": "Gives a random number that the seed of the channel decides. It is the same for every pixel.",
+   "params": {
+    "limit": "Sets the number that the result stays below.",
+    "draw": "Sets which of eight draws it is, for more than one number from a seed."
+   },
+   "see": [
+    "pixel:SEED",
+    "pixel:HASH"
+   ]
+  },
+  "AVG": {
+   "about": "Gives the number halfway between two others, without its fraction.",
+   "see": [
+    "pixel:ADD",
+    "pixel:BOX2"
+   ]
+  },
+  "NUMBER": {
+   "about": "Gives a number that does not change.",
+   "params": {
+    "v": "Sets the number."
+   },
+   "see": [
+    "pixel:SETTING",
+    "pixel:ADD"
+   ]
+  },
+  "ADD": {
+   "about": "Adds two numbers. **X** and **Y** added give diagonal stripes.",
+   "see": [
+    "pixel:SUB",
+    "pixel:TIME"
+   ]
+  },
+  "SUB": {
+   "about": "Takes the second number away from the first. A place minus the center gives the distance along one side.",
+   "see": [
+    "pixel:ADD",
+    "pixel:DIST",
+    "pixel:ANGLE"
+   ]
+  },
+  "MULT": {
+   "about": "Multiplies two numbers.",
+   "see": [
+    "pixel:SCALE",
+    "pixel:DIV"
+   ]
+  },
+  "SCALE": {
+   "about": "Multiplies two numbers and divides by 256, so 256 leaves the first as it is and 128 halves it.",
+   "params": {
+    "b": "Sets the size, with 256 for no change."
+   },
+   "see": [
+    "pixel:MULT",
+    "pixel:SIN"
+   ]
+  },
+  "DIV": {
+   "about": "Divides the first number by the second and drops the fraction. A division by 0 gives 0.",
+   "see": [
+    "pixel:MOD",
+    "pixel:SHIFT"
+   ]
+  },
+  "MOD": {
+   "about": "Gives what is left when the first number is divided by the second, which repeats a pattern.",
+   "see": [
+    "pixel:DIV",
+    "pixel:AND"
+   ]
+  },
+  "MIN": {
+   "about": "Gives the smaller of two numbers.",
+   "see": [
+    "pixel:MAX",
+    "pixel:PICK"
+   ]
+  },
+  "MAX": {
+   "about": "Gives the larger of two numbers.",
+   "see": [
+    "pixel:MIN",
+    "pixel:PICK"
+   ]
+  },
+  "ABS": {
+   "about": "Gives the number without its sign, which mirrors a pattern about 0.",
+   "see": [
+    "pixel:SUB",
+    "pixel:DIST"
+   ]
+  },
+  "LESS": {
+   "about": "Gives 1 where the first number is below the second, and 0 elsewhere.",
+   "see": [
+    "pixel:PICK",
+    "pixel:MIN"
+   ]
+  },
+  "PICK": {
+   "about": "Chooses between two numbers for each pixel. It gives **a** where **if** is not 0, and **b** elsewhere.",
+   "params": {
+    "if": "Sets the test when nothing is wired to it."
+   },
+   "see": [
+    "pixel:LESS",
+    "pixel:AND"
+   ]
+  },
+  "AND": {
+   "about": "Gives the bits that both numbers have. **X** and **Y** together give nested triangles.",
+   "see": [
+    "pixel:OR",
+    "pixel:XOR"
+   ]
+  },
+  "OR": {
+   "about": "Gives the bits that either number has.",
+   "see": [
+    "pixel:AND",
+    "pixel:XOR"
+   ]
+  },
+  "XOR": {
+   "about": "Gives the bits that only one of the numbers has. **X** and **Y** together give squares inside squares.",
+   "see": [
+    "pixel:AND",
+    "pixel:OR",
+    "pixel:TIME"
+   ]
+  },
+  "SHIFT": {
+   "about": "Moves the bits of a number, which doubles or halves it for each place.",
+   "params": {
+    "n": "Sets how many places. Above 0 is to the left, and below 0 is to the right."
+   },
+   "see": [
+    "pixel:MULT",
+    "pixel:DIV"
+   ]
+  },
+  "SIN": {
+   "about": "Gives a sine from -127 to 127. A phase of 256 is one full turn.",
+   "see": [
+    "pixel:TIME",
+    "pixel:SCALE",
+    "pixel:ANGLE"
+   ]
+  },
+  "DIST": {
+   "about": "Gives the distance to a point from how far off it is across and down. It draws circles.",
+   "see": [
+    "pixel:ANGLE",
+    "pixel:SUB"
+   ]
+  },
+  "ANGLE": {
+   "about": "Gives the direction of a point, from 0 to 255 clockwise from straight up. It draws rays and spirals.",
+   "see": [
+    "pixel:DIST",
+    "pixel:SIN"
+   ]
+  },
+  "RAMP": {
+   "about": "Rises from 0 over a span of its input and then holds.",
+   "params": {
+    "start": "Sets the input where it begins to rise.",
+    "span": "Sets how much input the rise takes.",
+    "rise": "Sets how far it rises. A number below 0 makes it fall."
+   },
+   "see": [
+    "pixel:MIN",
+    "pixel:MAX",
+    "pixel:FIT"
+   ]
+  },
+  "FIT": {
+   "about": "Stretches a wipe so that it uses the whole range from 0 to 255 across the picture. Wire it straight to **OUT**.",
+   "see": [
+    "pixel:WIPE",
+    "pixel:OUT"
+   ]
+  },
+  "HASHMOD": {
+   "about": "Gives a random number below a limit that is the same each time for the same inputs.",
+   "params": {
+    "limit": "Sets the number that the result stays below."
+   },
+   "see": [
+    "pixel:HASH",
+    "pixel:HASHLOW",
+    "pixel:ROLL"
+   ]
+  },
+  "HASHLOW": {
+   "about": "Gives the low byte of the number that **HASH** makes from the same inputs.",
+   "see": [
+    "pixel:HASH",
+    "pixel:HASHMOD"
+   ]
+  },
+  "HASH": {
+   "about": "Gives a random number from 0 to 255 for each pair of inputs. With **X** and **Y** it is still noise, and with **TIME** it flickers.",
+   "see": [
+    "pixel:HASHMOD",
+    "pixel:ROLL",
+    "pixel:TIME"
+   ]
+  },
+  "BOX2": {
+   "about": "Blends four neighboring pixels of the picture into one, for a clean copy at half size. Wire it straight to **OUT**.",
+   "see": [
+    "pixel:READ",
+    "pixel:AVG"
+   ]
+  },
+  "READ": {
+   "about": "Gives the color of the picture of the channel at a place, or 0 past the edge. A design that reads it is an effect on the picture.",
+   "see": [
+    "pixel:X",
+    "pixel:Y",
+    "pixel:BOX2"
+   ]
+  },
+  "WIPE": {
+   "about": "Gives the time when a stored wipe pattern reaches this pixel.",
+   "params": {
+    "wipe": "Sets the number of the pattern."
+   },
+   "see": [
+    "pixel:FIT",
+    "pixel:OUT"
+   ]
+  }
+ },
+ "about": "Lists the nodes of a picture design, the boxes you wire together to give each pixel its color.",
+ "intro": "A design runs once for every pixel of every frame. Numbers are whole. A color is a number from 0 to 255 that points into the palette. The picture is 320 by 200 pixels, or 384 by 216 when it is wide.",
+ "params": {
+  "a": "Sets the first number when nothing is wired to it.",
+  "b": "Sets the second number when nothing is wired to it."
+ },
+ "guide": [
+  "pictures",
+  "video"
+ ]
+}

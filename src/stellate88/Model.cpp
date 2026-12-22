@@ -1,3 +1,4 @@
+#include "Warp.h"
 #include "Model.h"
 #include "FmVoice.h"
 #include "Kinds.h"
@@ -1529,7 +1530,9 @@ void clipsFromJson(Track& tr, const Json& cj) {
         k.gain = clampf(float(c["gain"].num(0)), -60, 24);
         k.lock = c["lock"].integer(1) ? 1 : 0;
         k.bpm = std::clamp(c["bpm"].num(120), 20.0, 300.0);
-        tr.clips.push_back(k);
+        k.mute = c["mute"].integer(0) ? 1 : 0;
+        k.warpSong = warpFromJson(c); // (44.9)
+        tr.clips.push_back(std::move(k));
     }
 }
 

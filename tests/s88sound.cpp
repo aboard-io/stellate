@@ -657,7 +657,7 @@ int main(int argc, char** argv) {
                     if (h.bad || h.denormal) { ++bad; why = "NaN/denormal"; }
                     else if (pk < 0.005) { ++quiet; why = "silent"; }
                     else if (pk > 0.99) { ++loud; why = "clips"; }
-                    else if (pitched && cat != "FX" && cat != "TEXTURE" && cat != "BELL") {
+                    else if (pitched && cat != "Texture" && !(cat == "Mallets" && item["group"].str("") != "Mallets")) {
                         const double f = pitchOf(x, size_t(0.15 * SR), 8192, 30, 2500), c = cents(f, noteHz(note));
                         const double oct = c - 1200 * std::round(c / 1200);
                         if (std::fabs(oct) > 30) { ++offPitch; std::snprintf(line, sizeof line, "off pitch %.0f Hz for %.0f", f, noteHz(note)); why = line; }

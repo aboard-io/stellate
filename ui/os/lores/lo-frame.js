@@ -1,4 +1,4 @@
-// STELLATE 88 system software: LO-RES (spec 13.6, 13.7). The VDP-88's second video mode, the TV mode a 1988 home
+// STELLATE 88 system software: LO-RES (spec 13.6, 13.7). The VDP-88's second video mode, the TV mode a home
 // machine would have: 200 logical pixels high and 320 wide (16:10), or wider for a wider screen (LO.W: 360, 400, 433 for
 // a phone's 19.5:9), drawn at two dots a logical pixel (G.D) so its icons and lines are finer than its grid (its words are a font pixel a
 // logical pixel, 13.6.2: large enough to read on a phone at arm's length). On

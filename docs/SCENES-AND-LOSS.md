@@ -10,7 +10,7 @@ Two parts of the full machine that work with recordings: scenes, which are pictu
 
 ## Make a film with scenes
 
-A **scene** is a picture that can play. A **clip** is one appearance of a scene. A **layer** holds clips, and there are four. A scene can be a painting, a moving drawing, a solid shape, a photograph, a title or [an SPL picture](../ui/spl/PICTURES.md).
+A **scene** is a picture that can play. A **clip** is one appearance of a scene. A **layer** holds clips, and there are four. A scene can be a painting, a moving drawing, a solid shape, a photograph, a title or [an SPL picture](../ui/docs/spl-pictures.md).
 
 | To | Do this |
 | --- | --- |
@@ -31,7 +31,7 @@ The amber bars on a layer mean the chip has more to draw than it can. Stop and u
 
 Mangle changes the clip you picked and no other: its speed, a loop inside it, backwards, mirrored, closer, or moving colours. Compare Before and After, then Apply. Each Pass changes it every time round: Bounce goes forward and back, Advance starts a sixteenth later, Trade Sides swaps left and right.
 
-Save Variation makes a new scene of the result. In SPL it is [`vid.mangle`](../ui/spl/PICTURES.md#change-one-clip).
+Save Variation makes a new scene of the result. In SPL it is [`vid.mangle`](../ui/docs/spl-pictures.md#change-one-clip).
 
 ## Broadcast playlist
 

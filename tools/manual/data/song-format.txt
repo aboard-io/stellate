@@ -1,0 +1,1227 @@
+# The song format
+<!-- appendix -->
+
+A song is one object of plain data: numbers, texts, lists and objects. This page names every field of a song, with its type, its range, its default and its meaning. The names, ranges and defaults are those of the schema that the program checks each song against.
+
+## How a song is stored
+
+A song file (`.json`) is this object as JSON. A song picture and a song link hold the same object. The SPL command [song.put](ref/cmd-song.md#song-put) takes it as an SPL value, where [SPL types](spl-types.md) gives the ways to write one. For the ways to save and open a song, see [Songs and files](files.md).
+
+This cell makes a whole song out of the data. It has one track, one pattern of four notes, one scene and one section. A single bass line of two bars repeats four times.
+
+```spl
+song.put value={
+  name: "FOUR NOTES", bpm: 100, key: 9, scale: "MINOR",
+  tracks: [
+    {name: "BASS", mode: "MONO", patterns: [
+      {name: "A", len: 16, notes: [[0, "A1", 3], [4, "C2", 3], [8, "E2", 3, 90], [12, "G1", 4]]}
+    ]}
+  ],
+  scenes: [{id: "a", name: "LOOP", pats: [0]}],
+  sections: [{scene: "a", bars: 8}]
+}
+```
+
+### How to read the tables
+
+- The type "0 or 1" is a switch: 0 is off and 1 is on.
+- "Whole number" takes no fraction. "Number" takes one.
+- "Required" is a field that must be present. When any other field is missing, the song has its default.
+- Tracks, patterns, operators and the other lists count from 0 in the data. The screen and most commands count from 1.
+- An open object also accepts fields that this page does not name.
+
+The program refuses an edit with a value out of range, and says which field is wrong.
+
+### Short forms in SPL
+
+A song in a script can use shorter forms. The script turns them into the fields below.
+
+| In a script | In the data |
+| --- | --- |
+| A note as a list: `[step, pitch, length, velocity, {more}]` | A note object with `s`, `n`, `l` and `v`. The length is 1 and the velocity is 100 when they are left out |
+| A pitch as a name, such as `"A1"` | A key number, 0 to 127, where C4 is 60 |
+| A pad as a name on a drum track: `KICK`, `SNARE`, `CLAP`, `HAT`, `OPEN HAT`, `TOM`, `RIM`, `BELL` | A pad number, 0 to 7 |
+| A track's `mode` as `POLY`, `MONO`, `DRUMS` or `AUDIO` | 0, 1, 3 or 4 |
+
+## How the objects fit together
+
+A song holds a list of tracks. Each track holds its sound and a list of patterns, and each pattern holds notes, mangles, lanes and subs.
+
+The arrangement does not hold notes. It joins these objects by their places and names:
+
+- A scene names one pattern for each track, by its place in the track's list.
+- A section names a scene by its `id`, and says how many bars it lasts.
+- A scene also names a chord sequence by its `id`.
+- A group is chosen by a track, with `out`.
+- A recording stays outside the object. A clip, a loop or a cube names it by a number, in `media`.
+
+Two sections can name one scene, and two scenes can name one pattern. A change to the pattern is then heard in all of them.
+
+A sound is a patch. A patch holds up to four operators, one filter, the envelopes, and the routes that move them. A drum track has a kit, which is a list of patches with one for each pad.
+
+## Song
+
+The song object is the outermost one. It holds the tempo, the key, the tracks, the arrangement and the settings of the mixer.
+
+@@ song skip=prog,fold
+v = The version of the format
+name = The name of the song
+id = An identifier that the program gives the song
+bpm = The tempo, in beats per minute
+swing = How late the off steps fall, in percent. 50 is straight
+swingDiv = The note that swings: 8 for eighths, 16 for sixteenths
+key = The key note, where 0 is C and 11 is B
+scale{one of 16 names: see [Scales](ref/ref-scales.md)} = The scale
+meter = The meter that rules the grid and the staff: see [Meter](#meter). A bar still has 16 sixteenths
+tuning = The tuning of the whole song: see [Tuning](#tuning)
+master = The main level
+tracks = The tracks: see [Track](#track)
+tempo = The points of the tempo curve: see [Tempo point](#tempo-point)
+swell = Leans the time inside every bar, in percent. The bar keeps its length
+scenes = The scenes: see [Scene](#scene)
+sections = The arrangement, in order: see [Section](#section)
+curScene = The scene in hand
+fx = The three send effects, A, B and C: see [Send effect](#send-effect)
+fxOrder = The order in which the three send effects run
+fxPin = Keeps the order of the send effects as set by hand
+progs = The chord sequences: see [Chord sequence](#chord-sequence)
+perform = The settings of live playing: see [Perform](#perform)
+seed = The number that chance draws from. The same seed gives the same result
+tables = Wavetables drawn in the song: see [Wavetable](#wavetable)
+band = What the composer made the song from
+cubes = Wave cubes recorded in the song: see [Recorded cube](#recorded-cube)
+paths = The library of modulation paths: see [Library path](#library-path)
+micro = Designs made in the song: effects, mangles, oscillators and pictures. Each has a `name` and its program
+pron = The pronunciations of the song: a word and its sounds
+sampleLoops = Loop points moved for this song: a sample's name and its start and end
+importEra = The conversion that a brought in sample takes: 0 none, then the list in [Samples](samples.md)
+machine = The cards, the converter and the effects processor: see [Machine](#machine)
+mix = The master strip: see [Master strip](#master-strip)
+video = The picture: see [Video](#video). None is no picture
+zones = The key zones of the keyboard: see [Key zone](#key-zone)
+lossDry = How loud the song is under the Loss loops, in percent
+loss = The four Loss loops: see [Loss loop](#loss-loop)
+loops = The loops of the looper: see [Loop](#loop)
+groups = The group buses: see [Group](#group)
+remix = The transition that is played by hand: see [Hand transition](#hand-transition)
+automation = Curves as long as the arrangement: see [Automation curve](#automation-curve)
+@@end
+
+### Meter
+
+@@ meter
+num = How many beats a bar has
+den = The note that is one beat
+@@end
+
+### Tempo point
+
+@@ tempo.[]
+bar = Where the point is, in bars from 0
+bpm = The tempo at the point
+to = How the tempo goes to the next point. HOLD stays and then jumps, LINE goes straight there, LATE moves most at the end, EARLY moves most at the start
+@@end
+
+### Perform
+
+@@ perform
+smooth = How a control moves to a new value. JUMP moves at once, STEP moves on the next sixteenth, and the others take that length
+stutter = Repeats the main mix
+stutterLen = The length of a repeat: 0 1/4, 1 1/8, 2 1/16, 3 1/32, 4 SHRINK
+@@end
+
+### Machine
+
+@@ machine
+expanded = The memory card: 0 PERIOD, 1 EXPANDED, 2 ULTRA. See [Memory](memory.md)
+gm = The card of General MIDI sounds
+archive = The card of archive sounds
+dac = The converter of the main output
+dsp = The revision of the effects
+led = The low-pass filter after the converter
+@@end
+
+### Master strip
+
+@@ mix
+consoleDrive = How hard the mix drives the console stage
+consoleOn = The console stage
+gain = The gain before the master strip, in decibels
+monoBass = Makes the bass mono
+monoHz = The frequency under which the bass is mono, in hertz
+comp = The compressor
+glue = How much the compressor does
+tape = How much tape saturation
+limiter = The limiter
+ceiling = The highest level that the limiter lets through, in decibels
+bits = The word length of the output
+dither = Adds noise that hides the steps of a short word
+eq = The equalizer: see [Equalizer](#equalizer)
+@@end
+
+### Key zone
+
+@@ zones.[]
+t = The track that the zone plays
+lo = The lowest key
+hi = The highest key
+ch = The MIDI channel that the zone takes. 0 is every channel
+tr = Transposes the keys, in semitones
+vlo = The lowest velocity that the zone takes
+vhi = The highest velocity that the zone takes
+pedal = Lets the sustain pedal reach the zone
+thru = The port that the keys also go out on: 0 off, 1 to 4 are A to D
+@@end
+
+### Loop
+
+@@ loops.[]
+k = Which of the four loops it is
+media = The recording, by its number
+steps = The length, in sixteenths
+at = Where the first frame falls, in sixteenths
+level = The level, in percent
+fade = How much of the loop is left after each pass, in percent
+track = The track that the loop plays through. -1 is the main mix
+stop = Holds the loop stopped
+firstMedia = The recording of the first copy
+latestMedia = The recording of the latest copy
+passCount = How many copies there are
+passPhase = Where in a pass the loop stands, from 0 to 1
+@@end
+
+### Hand transition
+
+The names are in [Transitions](ref/ref-transitions.md).
+
+@@ remix
+mode{one of 24 names, or its number} = The transition
+length{1/4 BAR, 1/2 BAR, 1 BAR, 2 BARS, 4 BARS, 8 BARS, or its number, 0 to 5} = How long the transition lasts
+quant = When the transition starts after the button
+mix = How much of the transition you hear, in percent
+target = The track that it works on. -1 is the whole mix
+seed = The number that its chance draws from
+slice = The length of the pieces that the transition cuts
+curve = How the change runs
+hold = Keeps the transition on after the button is let go
+amount = How much the transition does
+edit = How SPLICER rearranges the bar
+@@end
+
+### Automation curve
+
+@@ automation.[]
+id = The identifier of the curve
+name = The name of the curve
+target = What the curve moves: see the next table
+mode = `override` replaces the value. `offset` adds to it
+on = Runs the curve
+points = The points of the curve: see the second table below
+@@end
+
+The target of a curve is an open object with these fields.
+
+@@ automation.[].target
+track = The track
+param = The parameter
+label = The name on the screen
+k = Which one, when the parameter has several, such as the sends
+lo = The value at the bottom of the curve
+hi = The value at the top of the curve
+module = The rack module, when the target is a module
+knob = The knob of the module
+@@end
+
+@@ automation.[].points.[]
+bar = Where the point is, in bars from 0
+val = The value, from the bottom to the top of the range
+curve = The shape of the line to the next point
+@@end
+
+## Track
+
+A track is one line of the song: its sounds, its patterns and its strip on the mixer. For what the fields do in use, see [Tracks](tracks.md).
+
+@@ tracks.[] skip=insert
+name = The name of the track
+color{RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK} = The colour of the track
+mode = How the track plays: 0 POLY, 1 MONO, 3 DRUMS, 4 AUDIO
+patch = The sound of the track: see [Patch](#patch)
+kit = The pads of a drum track, one patch for each. Pads 0 to 7 play
+lyric = The words that the track sings
+word = The word in hand
+level = The level of the fader
+pan = The place between left and right
+width = The stereo width, in percent
+sends = The amounts to send effects A, B and C
+mute = Silences the track
+solo = Plays only the soloed tracks
+padMute = The muted pads, one bit for each pad
+padSolo = The soloed pads, one bit for each pad
+patterns = The patterns: see [Pattern](#pattern)
+cur = The pattern in hand
+div = The length of a step: 0 1/8, 1 1/16, 2 1/32, 3 1/8 T, 4 1/16 T
+groove = Plays the track late or early. Under 0 is early
+human = Loosens the timing of the notes
+clock = RESET starts the pattern again with each section. FREE runs on
+snap = Keeps written notes in the scale
+midiCh = The MIDI channel that plays the track. 0 is every channel
+midiPort = The port that the notes go out on: 0 off, 1 to 4 are A to D
+midiOutCh = The channel that the notes go out on
+midiLocal = Plays the track here as well as by MIDI
+console = The console stage of the track
+follow = How the notes follow the chords. A drum track does not follow
+inserts = The effects of the track, in series: see [Insert](#insert)
+decay = One control over the decays of the sound. 50 leaves them as they are
+dac = The converter of the track. SONG uses the song's
+tuning = The track's own tuning: see [Tuning](#tuning)
+para = Many oscillators into one filter, on a POLY track
+paraTrig = The notes that start the shared envelopes: any note or the first
+place = The place of the track around the listener: see [Place](#place)
+role = What the automatic mixer takes the track for
+sounds = More sounds that a section can choose: see [Track sound](#track-sound)
+lang = The language of the words: English, Latin or Japanese
+wordsFrom = The track whose words this track sings. -1 is its own
+eq = The equalizer: see [Equalizer](#equalizer)
+lossSends = The amounts to the four Loss loops
+out = Where the strip goes: 0 the main mix, 1 to 4 a group
+sendPre = Takes each send before the fader
+phase = Turns the polarity over
+vecOn = The vector stick, which balances the four operators
+vecX = The stick from left to right
+vecY = The stick from bottom to top
+vecOrbit = Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 from side to side
+vid = The video layer that the notes play: 0 none
+clips = The recordings of an AUDIO track: see [Audio clip](#audio-clip)
+@@end
+
+### Track sound
+
+@@ tracks.[].sounds.[]
+name = The name of the sound
+patch = The sound: see [Patch](#patch)
+kit = The pads, on a drum track
+@@end
+
+### Place
+
+@@ tracks.[].place
+render = How the place is made: for headphones, for loudspeakers, or off
+az = The direction around the listener, in degrees. 0 is in front
+el = The height, in degrees. 90 is overhead
+dist = The distance, in metres
+doppler = Bends the pitch as the track moves
+air = Dulls the sound with distance
+@@end
+
+### Audio clip
+
+@@ tracks.[].clips.[]
+media = The recording, by its number
+at = Where the clip starts, in sixteenths
+from = The first frame of the recording that plays
+len = How many frames play. 0 is the whole recording
+loops = How many times the clip plays
+fadeIn = The length of the fade in, in frames
+fadeOut = The length of the fade out, in frames
+gain = The gain, in decibels
+lock = Follows the tempo of the song and keeps the pitch
+bpm = The tempo that the clip was recorded at
+@@end
+
+### Tuning
+
+@@ tuning
+name = The name of the tuning
+scale = The cents of each step above the root. The last is where the scale repeats
+map = The step that each key plays. -1 is no step
+size = The length of the map
+octave = The steps from one repeat of the map to the next. 0 is the whole scale
+first = The lowest key that is tuned
+last = The highest key that is tuned
+root = The key of step 0
+keyed = Puts the root on the key of the song
+ref = The key that has a set pitch. -1 is none
+hz = The pitch of that key, in hertz
+@@end
+
+## Patch
+
+A patch is a sound: up to four operators, an algorithm that joins them, a filter, envelopes, low-frequency oscillators and routes. The chapter [Sound](sound.md) describes them.
+
+@@ tracks.[].patch
+name = The name of the sound
+algo{+: see [Algorithms](ref/ref-algorithms.md)} = How the operators are joined. 11 is LAYER, where all four are heard
+filter{+: see [Filters](ref/ref-filters.md)} = The type of the filter
+fshape = The extra control of the filter. What it does depends on the type
+cut = The cutoff
+res = The resonance
+drive = The drive into the filter
+grit = The rough edge of the filter
+keytrack = How much the cutoff follows the key, in percent
+fenv = How far the modulation envelope moves the cutoff
+menv = The modulation envelope: see [Envelope](#envelope)
+glide = The time from one pitch to the next, in milliseconds
+glideMode = When notes glide: 0 ALWAYS, 1 LEGATO, 2 SLIDE
+accent = What an accented note adds
+panMode = How the voices spread: 0 CENTRE, 1 ALTERNATE, 2 RANDOM, 3 BY KEY
+width = How far the voices spread
+bits = The word length of the voice
+rate = The sample rate of the voice: 0 FULL, 1 32K, 2 22K, 3 11K
+law = How the word is coded: 0 LINEAR, 1 COMPAND
+crush = Lowers the sample rate further
+age = The wear of the machine
+level = The level of the sound
+note = The key that a pad plays at
+choke = Pads with the same number cut each other off. 0 is none
+slop = How far the voices drift apart
+micPair = Uses a pair of microphones in place of one
+micLX = The left microphone, from side to side
+micLY = The left microphone, from back to front
+micRX = The right microphone, from side to side
+micRY = The right microphone, from back to front
+micHeight = The height of the microphones
+micPattern = The pattern of the microphones
+player = How much a modelled instrument shapes a phrase as a player does, in percent
+handling = The noise of the hands on the instrument, in percent
+board = The body of a modelled instrument, in percent
+sympathy = The open strings that ring with the played ones, in percent
+hammerNoise = The noise of the hammers, in percent
+gain = Levels the sound with others, in decibels
+speech = The speaking voice: see [Speech](#speech)
+ops = The operators, A to D: see [Operator](#operator)
+lfo = The low-frequency oscillators: see [LFO](#lfo)
+mod = The routes: see [Route](#route)
+drv = The tick tables of the music driver: see [Music driver](#music-driver)
+chip = The chip voices and their macros: see [Chip](#chip)
+paths = The paths of the sound: see [Path](#path)
+strip = The strip of a drum pad: see [Pad strip](#pad-strip)
+materialMode = The kind of the shared body that the operators sound through
+materialOrigin = The resting place of each control of the body
+materialMix = The mix of the contacts, bodies and pickups
+materialCorners = The settings at the four corners of the body's square
+material = The controls of the shared body, in the order of `Material.h`
+n9Input = Inputs from other tracks: the track, the operator, the mode and the amount
+n9Mat = Links between the operators: from, to, the mode and the amount
+@@end
+
+### Speech
+
+@@ tracks.[].patch.speech
+rate = The speed of the speech, in percent
+size = The size of the speaker, in percent
+vib = The depth of the vibrato
+glide = How slowly the pitch moves between words
+@@end
+
+### Envelope
+
+An operator has an amplitude envelope in `env`, and a patch has a modulation envelope in `menv`. A new patch has a modulation envelope of 5, 300, 0 and 300.
+
+@@ tracks.[].patch.menv
+a = The attack, in milliseconds
+d = The decay, in milliseconds
+s = The sustain level, in percent
+r = The release, in milliseconds
+pts = The points of a drawn envelope, which replaces the four stages. Each is a time in milliseconds, a level of 0 to 100 and a curve of -100 to 100
+sus = The point where a held note waits. -1 is none
+ls = The first point of the loop. -1 is none
+le = The last point of the loop. -1 is none
+loop = How the loop runs. REPEAT goes back at once, ALTERNATE goes back and forth, HOLD runs through and stays on the last point
+inv = Turns the envelope upside down
+@@end
+
+### LFO
+
+@@ tracks.[].patch.lfo.[]
+shape{+: see [LFO shapes](ref/ref-lfo.md)} = The shape
+rate = The speed when `div` is 0. Under 0 is slower than 50 seconds for a cycle
+phase = Where in its cycle it starts, in degrees
+div{+: see [LFO shapes](ref/ref-lfo.md)} = The length of a cycle in the tempo of the song. 0 is free
+delay = The time before it comes in, in milliseconds
+retrig = Starts again with each note
+uni = Moves in one direction from the value and not both
+depth = The amount before any route changes it
+glide = How much of a step the drawn and the random shapes spend moving
+steps = The steps of the DRAWN shape, 16 or 32
+table = The wave set that the CUBE shape reads
+pos = The place in the set, first axis
+posY = The place in the set, second axis
+posZ = The place in the set, third axis
+@@end
+
+### Route
+
+A route sends a source to a destination by an amount.
+
+@@ tracks.[].patch.mod.[]
+src{+: see [Sources](ref/ref-sources.md)} = What moves the destination
+dst{a name: see [Destinations](ref/ref-destinations.md)} = What the route moves
+amt = How far, and in which direction
+via = A second source that scales the amount. 0 is none
+@@end
+
+### Path
+
+A path is a line through the three axes of a cube, which a sound walks in time.
+
+@@ tracks.[].patch.paths.[]
+places = The places on the line: see the next table
+loop = The place that the path returns to. -1 is none
+rel = The place where a held note waits. -1 is none
+lib = The library path that this path is a copy of
+scale = The time of the path over the time of the library path
+free = A note takes up the path where the last note left it
+@@end
+
+@@ tracks.[].patch.paths.[].places.[]
+x = The first axis
+y = The second axis
+z = The third axis
+time = The time to reach the place, in milliseconds
+sync = The time in the tempo of the song: 0 free, then 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16, 1/32, 1/4 T, 1/8 T, 1/16 T, 1/8 DOT
+smooth = Eases into and out of the leg
+@@end
+
+### Library path
+
+@@ paths.[]
+name = The name of the path
+col = The colour of the path
+places = The places, as in [Path](#path)
+loop = The place that the path returns to
+rel = The place where a held note waits. -1 is none
+bars = The length of the whole path in bars. 0 keeps its own times
+ratio = Scales the length
+free = A note takes up the path where the last note left it
+@@end
+
+### Pad strip
+
+@@ tracks.[].patch.strip
+level = The level of the pad. 100 leaves it as it is
+pan = The place between left and right
+sends = The amounts to send effects A, B and C
+sendPre = Takes each send before the pad's level
+insert = One effect: see [Insert](#insert)
+eq = The equalizer: see [Equalizer](#equalizer)
+@@end
+
+### Music driver
+
+The music driver changes a sound a fixed number of times each second, from tables. The chapter [Chips](chips.md) describes it.
+
+@@ tracks.[].patch.drv
+rate = The ticks in a second: 0 50 HZ, 1 60 HZ, 2 2X (100), 3 4X (200), 4 SYNC
+sync = The ticks in a sixteenth, with SYNC
+speed = Scales the ticks, in percent
+vib = The vibrato: `depth` 0 to 1200 cents, `speed` 1 to 255 ticks for a cycle, `delay` 0 to 1000 ticks
+porta = The glide, in cents for each tick
+hr = The silence before a new note, in ticks
+chord = Plays a held chord on one voice, a note every so many ticks. 0 is off
+digi = Plays a sample at 16 levels
+arp = The table of pitches
+wave = The table of waves
+pulse = The table of pulse widths
+filter = The table of cutoffs
+@@end
+
+Each table has `ops`, the operators that it works on as one bit for each, and up to 32 `rows`.
+
+@@ tracks.[].patch.drv.arp.rows.[]
+t = How many ticks the row lasts
+c = What the row does: 0 a value, 1 LOOP back to row `v`, 2 END
+m = How the value counts. In the pitch table 0 is semitones and 1 is a fixed note. In the width and cutoff tables 0 sets and 1 adds at each tick
+v = The value
+f = The flags of the wave table, added together: 1 SYNC, 2 RING, 4 TEST, 8 MUTE
+r = The resonance, in the cutoff table. -1 keeps it
+@@end
+
+### Chip
+
+@@ tracks.[].patch.chip
+rate = The ticks in a second, as in the music driver
+sync = The ticks in a sixteenth, with SYNC
+voice = The chip voice of each operator: 0 none, 1 PULSE, 2 TRI, 3 WAVE, 4 NOISE, 5 BUZZ
+clock = The clock that rounds the pitch: 0 FREE, 1 CONSOLE, 2 BUZZER, 3 HANDHELD, 4 PSG
+mix = How the voices add: 0 LINEAR, 1 CONSOLE
+buzz = The shape of the buzzer
+ratio = The period of the buzzer over the period of the note
+sq = How much the square cuts the buzzer
+semi = The pitch of that square, in semitones
+blep = Smooths the edges of the waves
+wram = Up to eight waves of 32 steps, each step 0 to 15
+arp = The macro of pitches, in semitones or fixed notes
+pitch = The macro of fine pitch, in cents
+vol = The macro of volume
+duty = The macro of pulse width
+noise = The macro of noise kinds
+cube = The macro of the first axis of a cube
+cubeY = The macro of the second axis
+cubeZ = The macro of the third axis
+step = Moves between frames of a wave set in steps
+@@end
+
+A macro has these fields.
+
+- `v` holds up to 64 values, one for each tick.
+- `loop` is the value that it returns to. -1 is none.
+- `rel` is the value that it goes to when the key is let go. -1 is none.
+- `mode` is 0 to add to the note, and 1 to set the pitch.
+
+## Operator
+
+An operator is one source of sound in a patch. Its type decides which of the fields it reads. [Operators](ref/ref-operators.md) lists the types.
+
+@@ tracks.[].patch.ops.[]
+type{one of 25 names: see [Operators](ref/ref-operators.md)} = The kind of sound that it makes
+wave{+: see [Waves](ref/ref-waves.md)} = The wave, shape or model. The type decides the list
+pos = The first main control of the type, or the place in a wave set
+ratio = The pitch over the note, as a place in this list: 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16
+fine = The fine tuning, in cents
+fixed = Plays at one pitch whatever the key
+hz = That pitch, in hertz
+level = The level of the operator
+fb = How much of its output returns to its own pitch
+unison = The number of voices for a note
+detune = How far apart those voices are, in cents
+chorus = Tunes the voices by a ratio and not by cents. 0 is off
+pan = The place between left and right
+pw = The width of the pulse, in percent
+bend = Bends the wave
+sample = The sample, by its name
+rrMode = Which recording of a sample plays: 0 ONE SAMPLE, 1 ROUND ROBIN, 2 RANDOM, 3 VARY
+slice = The slice of a sample. -1 is the whole and -2 chooses by the key
+start = Where in the sample a note starts, in percent
+rev = Plays the sample backwards
+keytrack = Lets the pitch of a sample follow the key
+vel = How much the velocity changes the level
+vowel = Moves every vowel of a singer along the line from EE to OO
+cons = The level of the consonants
+breath = The breath in the tone
+env = The amplitude envelope: see [Envelope](#envelope)
+table{text, up to 32 characters: see [Wavetables](ref/ref-wavetables.md)} = The wave set of a TABLE
+morph = Moves the operator through its wave set: see [Morph](#morph)
+damp = How fast a string or a body dies away
+snap = The attack of a drum
+choir = The number of singers
+harmony = What the singers sing: 0 UNISON, 1 OCTAVES, 2 FIFTHS, 3 TRIAD, 4 SPREAD
+voiceType{+: see [Voices](ref/ref-voices.md)} = The type of voice
+posY = The second main control, or the second axis of a wave set
+posZ = The third main control, or the third axis of a wave set
+live = Works the wave set out as it plays, from the design that made it
+voice = The singer's own voice, when it is not one of the types: see [Voice](#voice)
+engine = How the singer is made: 0 RESON, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG
+seng = The engine of each singer. -1 uses `engine`
+glottis = The source of the voice: 0 PULSE, 1 WAVE
+len{0, or 13 to 19} = The length of the throat, in centimetres. 0 is the length of the type
+rd = The shape of the pulse, from pressed to loose
+effort = How hard the singer sings
+singRing = The ring near 3 kHz of a trained voice
+open = How open the jaw is
+tongue = The tongue, from back to front
+nasal = How much goes through the nose
+growl = Makes every other period longer and weaker
+fry = The creak at the bottom of the voice
+vibRate = The speed of the vibrato, in hertz
+vibDelay = The time before the vibrato, in milliseconds
+style = The style of the singer
+vibReg = How even the vibrato is
+scoop = How far under the pitch a new note begins
+overshoot = How far a slide runs past its note
+diction = How clearly the consonants are said
+legato = How slowly the pitch moves between notes
+just = Tunes the singers to the chord and not to the keyboard
+scatter = How far apart the singers start
+spread = How far from the pitch each singer starts
+blend = How alike the singers are
+stage = How wide the singers stand
+inhale = Adds a breath before a phrase
+whistle = Lifts one harmonic, as a throat singer does
+wharm = Which harmonic
+shape = Effort and vibrato together
+vsq = How far the vowels go to the place of `pos` and `posY`
+singCoarse = Transposes the singer, in semitones
+singFine = Tunes the singer, in cents
+mangles = Mangles of the operator's own notes: see [Mangle](#mangle)
+sync = The operator that restarts this one: 0 none, 1 to 4 are A to D
+ring = The operator that rings this one: 0 none, 1 to 4 are A to D
+sub = The level of a square one octave lower
+dens = The number of clicks in the VELVET and CRACKLE noises
+pmod = How far the routes to PITCH move this operator, in percent
+partials = The levels of 16 partials
+drive = The path that moves the place in the wave set: 0 none, 1 to 4
+rule = Between frames: 0 mixes them, 1 steps to the nearest
+wrapX = Joins the ends of the first axis
+wrapY = Joins the ends of the second axis
+wrapZ = Joins the ends of the third axis
+originX = Added to the first axis
+originY = Added to the second axis
+originZ = Added to the third axis
+fm = The numbers of an FM voice, for the types FM6 and FM4
+coarse = Transposes a sample, in semitones
+root = The key at which a sample plays at its own pitch. -1 is the sample's own
+slices = Where the slices of the sample start, in frames
+interp = How a sample is read between frames: 0 NONE, 1 LINEAR, 2 CUBIC, 3 GAUSS
+codec = How a sample is coded: 0 NONE, 1 BLOCK 4, 2 ADPCM 4, 3 MU-LAW 8, 4 LINEAR 8
+xfade = The crossfade over the end of the loop, in milliseconds
+rs = The analysis of a sample that ADD plays: see [Analysis](#analysis)
+inst = The description of the user's own instrument, for the type BUILT
+out = Where the operator goes: 0 the track, 1 to 4 a group
+@@end
+
+### Morph
+
+@@ tracks.[].patch.ops.[].morph
+on = Runs the morph
+from{a frame, 0 to 63, or a point with `x`, `y` and `z`} = Where the morph starts
+stages = Where it goes, in order: see the next table
+loop = 0 ONCE, 1 LOOP, 2 BACK AND FORTH.
+mode = AUTO follows the stages. ENV follows an envelope on one axis
+env = The envelope: `a` 0 to 10000 ms, `d` 1 to 10000 ms, `s` 0 to 100, `r` 1 to 10000 ms
+depth = How far the envelope moves the axis
+axis = The axis that the envelope moves
+@@end
+
+@@ tracks.[].patch.ops.[].morph.stages.[]
+to = The frame to go to
+x = The point to go to, first axis, when there is no `to`
+y = The point to go to, second axis
+z = The point to go to, third axis
+time = The time to get there, in milliseconds
+sync = The time in the tempo of the song. 0 is free
+@@end
+
+### Voice
+
+@@ tracks.[].patch.ops.[].voice
+name = The name of the voice
+len = The length of the throat, in centimetres
+lo = The lowest note of the range
+hi = The highest note of the range
+keep = Sings a note out of range an octave or more inside it
+breath = The breath in the tone
+jitter = How much the pitch shakes from period to period
+shimmer = How much the level shakes from period to period
+vibDepth = The depth of the vibrato, times the patch's
+vibRate = The speed of the vibrato, times the operator's
+wobble = How unsteady the voice is
+gain = Levels the voice with others
+sharp = Tunes the voice, in cents
+nasal = How much goes through the nose
+round = Rounds the vowels towards OO
+bounce = The rise and fall of each note, in semitones
+swoop = The slide up into each note, in semitones
+apart = How fast the singers drift apart, in cents for each second
+cackle = Breaks the voice into a laugh
+speed = The speed of the words
+tail = The time that a vowel fades after the key, in milliseconds
+fewest = The fewest singers that sing
+buzz = A steady source with no vibrato and no drift
+unvoiced = Breath and no pitch
+press = How pressed the voice is
+growl = How much it growls
+whistle = How much it lifts one harmonic
+flip = A quick turn at the start of each note, in semitones
+cubeReg = Reads the vowels from a higher or a lower voice, in semitones
+snap = Steps from pitch to pitch with no slide
+scat = Sings scat syllables when a note has no word
+@@end
+
+### Analysis
+
+@@ tracks.[].patch.ops.[].rs
+hop = The time between frames, in milliseconds
+g = The gain of all partials
+n = The level of the noise between the partials
+r = The frequency of each partial over the pitch
+a = The levels of the partials, a list for each frame
+@@end
+
+### Wavetable
+
+@@ tables.[]
+name = The name of the table
+frames = The frames, each packed as text
+dims = How the frames lie on the three axes
+design = The voice design that the table was printed from. -1 is none
+@@end
+
+### Recorded cube
+
+@@ cubes.[]
+name = The name of the cube
+media = The recording that holds its frames, by its number
+dims = How the frames lie on the three axes
+@@end
+
+## Pattern
+
+A pattern is a stretch of notes that a track plays. The chapter [The note editor](notes.md) describes how to write one.
+
+@@ tracks.[].patterns.[]
+padSteps = The length of each pad's own cycle, on a drum track. 0 is the length of the pattern
+name = The name of the pattern
+len = The length, in steps
+notes = The notes: see [Note](#note)
+mangles = The mangles, in order: see [Mangle](#mangle)
+lanes = The lanes: see [Lane](#lane)
+subs = The sub patterns: see [Sub](#sub)
+@@end
+
+## Note
+
+@@ tracks.[].patterns.[].notes.[]
+s = The step where the note starts
+n = The key, or the pad on a drum track
+l = The length, in steps
+v = The velocity
+p = The chance that the note plays, in percent
+c = When the note plays: 0 ALWAYS, 1 1 IN 2, 2 1 IN 3, 3 1 IN 4, 4 FILL, 5 NOT FILL
+r = How many times the note repeats inside its length
+o = Early or late, in percent of a step
+g = Slides into the note from the last one
+a = Accents the note
+w = The syllable that the note sings. `hal-` goes on in the next note, `-` holds the vowel, `_` is a breath
+ph = The sounds of the syllable, in ARPAbet
+cl = How long before the beat the consonants start, in milliseconds. -1 is as long as they are
+rv = The release velocity
+@@end
+
+This cell writes notes with these fields. A hat plays every second step, and one in the bar has a chance of 50 percent and three repeats.
+
+```spl
+song.put value={
+  name: "NOTE FIELDS", bpm: 110,
+  tracks: [
+    {name: "DRUMS", mode: "DRUMS", patterns: [
+      {name: "A", len: 16, notes: [
+        [0, "KICK", 1, 118], [8, "KICK", 1, 110], [4, "SNARE", 1, 108], [12, "SNARE", 1, 108],
+        [2, "HAT"], [6, "HAT"], [10, "HAT", 1, 90, {p: 50}], [14, "HAT", 1, 100, {r: 3}]
+      ]}
+    ]}
+  ],
+  scenes: [{id: "a", name: "LOOP", pats: [0]}],
+  sections: [{scene: "a", bars: 4}]
+}
+```
+
+## Mangle
+
+A mangle writes notes or changes them. A pattern has a chain of them, and an operator has a chain of its own.
+
+@@ tracks.[].patterns.[].mangles.[]
+type{text, a name: see [Mangles](ref/ref-mangles.md)} = Which mangle it is
+on = Runs the mangle
+p = The controls of the mangle, by name
+prog = The design of a USER mangle, as a place in `micro`. -1 is none
+@@end
+
+## Lane
+
+A lane is a row of values, one for each step, that moves one control.
+
+@@ tracks.[].patterns.[].lanes.[]
+handles = The steps that the screen shows a handle for
+steps = The lane's own length. 0 is the length of the pattern
+tail = Values past the end of a lane that was made shorter, kept for when it grows again
+dst{text, a name: see [Lanes](ref/ref-lanes.md)} = What the lane moves
+vals = A value for each step. -1 holds the last one
+play = LOOP repeats, ONCE stays on the last value, PINGPONG goes back and forth
+on = Runs the lane
+shape = How the value moves from one step to the next
+intensity = How far the shape goes, in percent
+@@end
+
+## Sub
+
+A sub is a rectangle on the grid with up to 16 variants of the notes inside it, which play in turn.
+
+@@ tracks.[].patterns.[].subs.[]
+panel = An SPL panel kept with the sub: its script, its controls and its input
+s = The first step
+len = The length, in steps
+lo = The lowest key or pad
+hi = The highest key or pad
+sel = The variant that the grid shows
+vars = The variants. Each has `rep`, how many times it plays (1 to 16), and its `notes`
+@@end
+
+## Scene
+
+A scene says which pattern each track plays. The arrangement is a list of sections, and each section plays one scene.
+
+@@ scenes.[]
+id = The identifier that sections use
+name = The name of the scene
+pats = The pattern of each track. -1 rests
+padMute = The muted pads of each track, one bit for each pad
+color = The colour of the scene
+lanes = Lanes that belong to the scene: see [Lane](#lane)
+prog = The chord sequence of the scene, by its `id`. Empty is the first one
+@@end
+
+## Section
+
+@@ sections.[]
+scene = The scene that the section plays, by its `id`
+bars = The length of one pass, in bars
+repeat = How many times the section plays
+pc = The sound that each track changes to at the start. 0 is its own, 1 to 15 the others, -1 no change
+transition = What happens at the end: see [Transition](#transition)
+@@end
+
+### Transition
+
+The names are in [Transitions](ref/ref-transitions.md).
+
+@@ sections.[].transition
+beat = Where a transition of steps starts, in beats
+beats = How long a transition of steps lasts, in beats
+mode{one of 24 names, or SPL} = The transition
+title = The name of a transition written in SPL
+source = The script of a transition written in SPL
+steps = What each part of the transition does: `op`, one of 18 names, and `parts`, how long it lasts (1 to 16)
+length = How long the transition lasts
+mix = How much of it you hear, in percent
+seed = The number that its chance draws from
+slice = The length of the pieces
+edit = How SPLICER rearranges the bar
+amount = How much the transition does
+@@end
+
+## Group
+
+A group is a strip of the mixer that takes other strips. A track goes to it with `out`.
+
+@@ groups.[]
+name = The name of the group
+level = The level of the fader
+pan = The place between left and right
+out = Where the group goes: 0 the main mix, 1 to 4 another group
+fbLoop = How much of the group returns to its own input
+sends = The amounts to send effects A, B and C
+sendPre = Takes each send before the fader
+mute = Silences the group
+solo = Plays only the soloed strips
+inserts = The effects, in series: see [Insert](#insert)
+eq = The equalizer: see [Equalizer](#equalizer)
+@@end
+
+## Insert
+
+An insert is one effect in the path of a track, a pad, a group or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
+
+@@ tracks.[].inserts.[]
+type{a name: see [Inserts](ref/ref-inserts.md)} = Which effect it is
+p = The controls of the effect, in order
+steps = The pattern of a gate, one bit for each of 16 steps. 65535 is every step
+mix = How much of the effect you hear, in percent
+mode = The mode of the effect, or the type of the filter in a MULTIMODE
+on = Runs the effect
+key = The track that a compressor or a gate listens to. -1 is its own
+keyPad = The pad of that track. -1 is the whole track
+keyHp = The high-pass filter on what it listens to. 0 is off
+prog = The design of a USER insert, as a place in `micro`. -1 is none
+fir = The eight taps of a FIR ECHO of your own
+@@end
+
+### Send effect
+
+@@ fx.[]
+type{one of 20 names: see [Effects](ref/ref-effects.md)} = Which effect it is
+p = The four controls of the effect
+ret = How much of the effect comes back to the mix
+sync = Sets the time or the speed by the tempo
+div = The length, when `sync` is 1. The list depends on the effect
+feed = How much goes on into the next effect
+@@end
+
+### Equalizer
+
+A gain of 64 is flat, 0 is -15 dB and 127 is +15 dB.
+
+@@ mix.eq
+on = Runs the equalizer
+low = The gain of the low band
+lowF = The frequency of the low band, 20 to 500 Hz. 64 is 100 Hz
+mid = The gain of the middle band
+midF = The frequency of the middle band, 200 Hz to 8 kHz. 55 is 1 kHz
+midQ = The width of the middle band. A higher value is narrower
+high = The gain of the high band
+highF = The frequency of the high band, 1.5 to 16 kHz. 90 is 8 kHz
+cut = The low cut. 0 is off
+@@end
+
+### Loss loop
+
+A Loss loop records a sound and copies the copy. The fields after `medium` belong to one machine each.
+
+@@ loss.[]
+medium = The machine: 0 Digital, 1 Tape, 2 Room, 3 Film, 4 Disc
+slit = Film: how much of the track the reader sees, in microseconds
+contrast = Film: rounds off loud peaks
+filmRate = Film: the frames in a second
+weave = Film: the drift from side to side
+grain = Film: noise that is new on each copy
+dust = Film: marks that stay in the same places
+rpm = Disc: the speed in tenths of a turn a minute: 333, 450 or 780
+groove = Disc: the wear of the groove
+eccentric = Disc: bends the pitch once in each turn
+bleed = Disc: the next groove, heard one turn early
+scratch = Disc: a click once in each turn
+crackle = Disc: small clicks in new places
+depth = Room: the length, in centimetres
+width = Room: the width, in centimetres
+height = Room: the height, in centimetres
+target = What the slow wave moves: 0 Off, 1 Feedback, 2 Head, 3 Drift, 4 Filter, 5 Colour, 6 Playback
+amount = How far the slow wave moves it
+period = The cycle of the slow wave: over 0 in quarters of a beat, under 0 in hundredths of a hertz
+shape = The shape of the slow wave: 0 Soft, 1 Triangle, 2 Ramp, 3 Square
+offset = Where in its cycle the slow wave starts, in degrees
+reflections = Room: the balance of the direct sound and the echoes
+damping = Room: softens the high frequencies of the echoes
+axis = Room: the walls that you hear: 0 all, 1 length, 2 width, 3 height
+stock = Tape: 0 Ferric, 1 Chrome, 2 Metal
+playback = Tape: the speed of the playback, in percent
+speed = Tape: the speed of the copy, in hundredths of an inch a second
+bias = Tape: the bias. Over 0 dulls the high end
+wear = Tape: the wear of the head
+drive = Tape: how much the tape compresses peaks
+hiss = Tape: noise that is new on each copy
+wow = Tape: slow drift of the pitch
+flutter = Tape: fast drift of the pitch
+dropout = Tape: damaged places that stay the same
+seed = The number that the damage is drawn from
+copy = 0 Freeze, 1 Once, 2 Recopy
+listen = What you hear: 0 Latest, 1 Original, 2 First, 3 and 4 the matched levels
+hz = Digital: the sample rate of the copy. 0 is the machine's own
+bits = Digital: the word length of the copy
+linear = Digital: joins samples with a line. 0 holds each one
+on = Runs the loop
+monitor = Lets you hear the input
+solo = Plays the loop alone
+bypass = Passes the sound with no copy
+grid = The number of steps that the loop's grid shows
+length = The length of the loop, in steps
+inputSteps = The length of the input, in steps. 0 is the length of the loop
+inserts = Effects that run over each copy: see [Insert](#insert)
+@@end
+
+## Chord
+
+A chord names a degree of the scale or a root, a quality and a length. The chapter [Chords](chords.md) describes how to write a sequence.
+
+@@ progs.[].chords.[]
+deg = The degree of the scale, as a numeral
+root = The root as a note, when the chord does not use a degree
+q{one of 18 names: see [Chords](ref/ref-chords.md)} = The quality
+inv = The inversion
+bass = Another note in the bass
+beats = The length, in beats
+tr = Moves the chord, in semitones
+voicing = The notes of the chord as played, in semitones from the root at C4
+addBass = Doubles the root one octave lower
+pedal = A bass note held under this chord and the ones after it: `note`, and `span`, the number of chords
+@@end
+
+### Chord sequence
+
+@@ progs.[]
+id = The identifier that scenes use
+name = The name of the sequence
+chords = The chords, in order
+home = The chord that the patterns were written against. None is the first one
+@@end
+
+## Video
+
+The video object holds the four layers of the picture and the events that cut them. The chapter [Video](video.md) describes it.
+
+@@ video
+v = The order of the layers. In 2, layer 1 is on top
+fps = The frames in a second
+wide = Makes the picture 384 x 216 in place of 320 x 200
+channels = The four layers: see [Layer](#layer)
+generators = Scenes saved from a source. Each has a `name`, the fields of the source and a [variation](#variation)
+master = The effects over the whole picture: see [Picture effects](#picture-effects)
+cues = The events of the timeline: see [Cue](#cue)
+clips = Painted pictures and films: see [Clip](#clip)
+motion = Scenes of moving shapes: see [Motion scene](#motion-scene)
+kara = The lines of a song over the picture: `on`, `t` the track that sings (-1 finds it), and `bars` the bars of its pitch
+@@end
+
+### Layer
+
+@@ video.channels.[]
+gen = The source
+seed = The number that the source draws from
+speed = The speed of the source
+text = What the WORDS source says. A `/` starts a second line
+font{one of 20 names} = The lettering of the words
+look = The finish of the words
+k = The settings of the source, in order. 0 is the source's own
+prog = The design of a USER source, as a place in `micro`
+fader = How much of the layer shows
+blend = How the layer joins the picture under it
+mute = Hides the layer
+solo = Shows only the soloed layers
+env = The envelope that notes start: `on`, `a`, `d` and `r` in frames, and `s` 0 to 255
+x = The place across, in pixels from the middle
+y = The place down, in pixels from the middle
+zoom = The size. 256 is the size as made
+clip = The clip or scene that the CLIP source plays
+loopA = The first frame of the loop
+loopB = The last frame of the loop. 0 is the end
+ping = Plays the loop back and forth
+trig = What starts the envelope: the notes of the track, or also its syllables
+level = Lets the level of the track move the fader
+rotX = Turns the layer about the horizontal axis, in degrees
+rotY = Turns the layer about the vertical axis, in degrees
+rotZ = Turns the layer in its own plane, in degrees
+eye = How near the viewer is, in pixels
+fx = The design of an effect over the layer. -1 is none
+wprog = The design of the layer's own wipe. -1 is none
+@@end
+
+### Picture effects
+
+@@ video.master skip=strobe
+trails = SMEAR: how long the last picture stays
+echo = STUTTER: catches a picture every so many frames. 0 is off
+echoMix = STUTTER: how much of the caught picture shows
+pulse = PULSE: light on the beat: 0 off, 1 every bar, 2 every two beats, 3 every beat
+depth = PULSE: how bright
+scan = SCANLINES: how dark the odd lines are
+screen = The screen that the picture is shown on
+aa = ANTIALIAS: smooths the edges
+@@end
+
+### Cue
+
+@@ video.cues.[]
+join = Joins the cue to the clip before it, so that a wipe goes from one to the other
+generator = The saved source scene that the cue shows. -1 is none
+mangle = How this appearance plays: see [Variation](#variation)
+slot = The clip or the motion scene that the cue shows. -1 is none
+bar = The bar, from 0
+ch = The layer, from 0
+do = What happens
+wipe = The pattern of a wipe
+beats = The length of a wipe, in beats
+soft = How soft the edge of the wipe is
+border = The width of a border on the edge
+bcol = The colour of the border
+rev = Runs the wipe backwards
+text = What the layer says from here, with `do` WORDS
+@@end
+
+### Variation
+
+A variation changes how one appearance of a clip plays.
+
+@@ video.cues.[].mangle
+rate = The speed, in percent
+offset = Where in the clip it starts, in sixteenths
+repeat = The length of a loop inside the clip, in sixteenths. 0 is none
+reverse = Plays backwards
+stride = How much later each pass starts, in sixteenths
+alternate = Plays every second pass backwards
+flip = Swaps left and right on every second pass
+hold = Stays on the last picture
+mirror = Swaps left and right
+crop = How near the picture is, in percent
+cycle = Turns the palette, in steps for each beat
+bypass = Plays the clip with no variation
+@@end
+
+### Clip
+
+@@ video.clips.[] skip=info
+variation = How the clip plays: see [Variation](#variation)
+name = The name of the clip
+n = The number of frames
+pal = The palette. Each colour is a 12-bit number
+data = The frames, packed as text
+note = What the clip is
+url = Where the clip came from
+title = The title of the source
+year = The year of the source
+cat = The category
+licence = The licence
+beats = The length in beats. 0 plays at the frame rate
+fd = The frames of a painting, each packed as text
+cycle = Ranges of the palette that turn: `lo`, `hi`, `rate`, `beat`, `rev` and `on`
+@@end
+
+### Motion scene
+
+@@ video.motion.[]
+variation = How the scene plays: see [Variation](#variation)
+panel = An SPL panel kept with the scene
+pal = The palette of the scene
+name = The name of the scene
+slot = The address that a cue or a layer uses
+bars = The length, in bars
+loop = Repeats the scene
+bg = The colour of the background, as a place in the palette
+track = The track whose notes move the shapes. -1 is none
+shapes = The shapes: see the next table
+cam = The camera: `yaw`, `pitch` and `eye`, the distance
+lights = Two lights: `az`, `el` and `level`
+amb = The light that comes from everywhere
+camKeys = Keys of the camera and the lights on the timeline
+@@end
+
+A shape has these fields.
+
+@@ video.motion.[].shapes.[]
+kind{one of 16 names} = The kind: LINE, BOX, OVAL, POLY, TEXT, SPRITE, CUBE, BALL, TUBE, CONE, RING, LATHE, LETTER, TEAPOT, MODEL or CHART
+col = The colour, as a place in the palette
+fill = Fills the shape
+w = The width
+h = The height
+n = The number of sides or points
+pts = The points of a POLY or a LATHE, each an `x` and a `y`
+text = The words of a TEXT or a LETTER
+fit = The width that the words are made to fit. 0 is their own
+clip = The clip of a SPRITE
+path = The points of a line that the shape moves along
+follow = Turns the shape to face along the path
+vel = How much the velocity of a note changes the size
+pitch = What the pitch of a note moves
+shade = How a solid is shaded
+dither = Mixes two colours to shade between them
+keys = The poses on the timeline: see the next table
+item = The model from the library, by its name
+mesh = A model that was brought in, packed as text
+data = The numbers of a CHART, as text
+chart = The kind of chart
+pull = The slice of a pie that is pulled out. 0 is none
+@@end
+
+A key of a shape is a whole pose at a time.
+
+@@ video.motion.[].shapes.[].keys.[]
+t = The time, in sixteenths
+x = The place across
+y = The place down
+z = The place in depth
+s = The size, in percent
+r = The turn in its own plane, in degrees
+rx = The turn about the horizontal axis, in degrees
+ry = The turn about the vertical axis, in degrees
+p = How far along the path, in thousandths
+g = How much of the shape is drawn, in thousandths
+ease = How the shape moves to the next key
+wait = Holds the pose until the scene's track plays a note
+@@end
+
+## Related topics
+
+- [Songs and files](files.md) for the ways to save and open a song
+- [Limits](limits.md) for the numbers that a song cannot pass
+- [Song commands](ref/cmd-song.md) for the commands that read and write the song
+- [SPL types](spl-types.md) for values in a script
+
+<!-- ui/os/doc/schema.js (S88Schema), read through tools/manual/machine.mjs; ui/model.js; src/stellate88/Model.h; ui/loss/*.json -->

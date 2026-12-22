@@ -1,0 +1,1874 @@
+{
+ "commands": {
+  "vid.fader": {
+   "about": "Sets how strongly a layer shows over the layers behind it.",
+   "args": {
+    "value": "255 is full strength and 0 hides the layer."
+   },
+   "ranges": {
+    "value": "0 to 255"
+   },
+   "example": "vid.fader ch=1 value=140",
+   "see": [
+    "vid.visible",
+    "vid.mute",
+    "vid.blend"
+   ]
+  },
+  "vid.seed": {
+   "about": "Sets the number from which a generator draws its colors and shapes. The same number gives the same picture each time.",
+   "args": {
+    "value": "The seed."
+   },
+   "ranges": {
+    "value": "1 to 9999"
+   },
+   "example": "vid.seed ch=1 value=303",
+   "see": [
+    "vid.random",
+    "vid.preset",
+    "vid.gen"
+   ]
+  },
+  "vid.speed": {
+   "about": "Sets how fast the generator of a layer moves.",
+   "args": {
+    "value": "64 is the speed the generator was made for, 128 is twice as fast and 0 stands still."
+   },
+   "ranges": {
+    "value": "0 to 255"
+   },
+   "example": "vid.speed ch=1 value=32",
+   "see": [
+    "vid.gen",
+    "vid.preset"
+   ]
+  },
+  "vid.x": {
+   "about": "Moves a layer to the left or the right.",
+   "args": {
+    "value": "The distance from the middle in pixels. Below 0 is left."
+   },
+   "ranges": {
+    "value": "-320 to 320"
+   },
+   "example": "vid.x ch=0 value=-40",
+   "see": [
+    "vid.y",
+    "vid.zoom",
+    "motion.home"
+   ]
+  },
+  "vid.y": {
+   "about": "Moves a layer up or down.",
+   "args": {
+    "value": "The distance from the middle in pixels. Below 0 is up."
+   },
+   "ranges": {
+    "value": "-200 to 200"
+   },
+   "example": "vid.y ch=0 value=60",
+   "see": [
+    "vid.x",
+    "vid.zoom",
+    "motion.home"
+   ]
+  },
+  "vid.zoom": {
+   "about": "Sets the size of a layer around its middle.",
+   "args": {
+    "value": "256 is its own size, 128 is half and 512 is twice as large."
+   },
+   "ranges": {
+    "value": "32 to 1024"
+   },
+   "example": "vid.zoom ch=0 value=384",
+   "see": [
+    "vid.x",
+    "vid.y",
+    "motion.home"
+   ]
+  },
+  "vid.rotX": {
+   "about": "Tilts a layer toward the viewer or away, around a line across the screen.",
+   "args": {
+    "value": "The angle in degrees."
+   },
+   "ranges": {
+    "value": "-360 to 360"
+   },
+   "example": "vid.rotX ch=0 value=45",
+   "see": [
+    "vid.rotY",
+    "vid.rotZ",
+    "vid.eye"
+   ]
+  },
+  "vid.rotY": {
+   "about": "Turns a layer to the left or the right like a door, around an upright line.",
+   "args": {
+    "value": "The angle in degrees."
+   },
+   "ranges": {
+    "value": "-360 to 360"
+   },
+   "example": "vid.rotY ch=0 value=-30",
+   "see": [
+    "vid.rotX",
+    "vid.rotZ",
+    "vid.eye"
+   ]
+  },
+  "vid.rotZ": {
+   "about": "Turns a layer on the screen like a wheel.",
+   "args": {
+    "value": "The angle in degrees."
+   },
+   "ranges": {
+    "value": "-360 to 360"
+   },
+   "example": "vid.rotZ ch=0 value=10",
+   "see": [
+    "vid.rotX",
+    "vid.rotY",
+    "motion.home"
+   ]
+  },
+  "vid.eye": {
+   "about": "Sets how far the viewer is from a layer. It shows when the layer is tilted or turned.",
+   "args": {
+    "value": "The distance. A near viewer sees a stronger perspective."
+   },
+   "ranges": {
+    "value": "64 to 1024"
+   },
+   "example": "vid.rotY ch=0 value=40\nvid.eye ch=0 value=96",
+   "see": [
+    "vid.rotX",
+    "vid.rotY",
+    "paint.move.eye"
+   ]
+  },
+  "vid.a": {
+   "about": "Sets the attack of the layer's envelope: the time from the start of a note to full strength.",
+   "args": {
+    "value": "The time in frames of the video. There are 30 in a second, or 25 with `vid.fps value=1`."
+   },
+   "ranges": {
+    "value": "0 to 120"
+   },
+   "example": "vid.a ch=1 value=15",
+   "see": [
+    "vid.d",
+    "vid.s",
+    "vid.r",
+    "vid.env"
+   ]
+  },
+  "vid.d": {
+   "about": "Sets the decay of the layer's envelope: the time from full strength to the sustain level.",
+   "args": {
+    "value": "The time in frames of the video."
+   },
+   "ranges": {
+    "value": "0 to 120"
+   },
+   "example": "vid.d ch=1 value=20",
+   "see": [
+    "vid.a",
+    "vid.s",
+    "vid.r",
+    "vid.env"
+   ]
+  },
+  "vid.s": {
+   "about": "Sets the sustain of the layer's envelope: how strongly the layer shows while a note is held.",
+   "args": {
+    "value": "255 is full strength."
+   },
+   "ranges": {
+    "value": "0 to 255"
+   },
+   "example": "vid.s ch=1 value=120",
+   "see": [
+    "vid.a",
+    "vid.d",
+    "vid.r",
+    "vid.env"
+   ]
+  },
+  "vid.r": {
+   "about": "Sets the release of the layer's envelope: the time from the end of a note until the layer is gone.",
+   "args": {
+    "value": "The time in frames of the video."
+   },
+   "ranges": {
+    "value": "0 to 120"
+   },
+   "example": "vid.r ch=1 value=30",
+   "see": [
+    "vid.a",
+    "vid.d",
+    "vid.s",
+    "vid.env"
+   ]
+  },
+  "vid.loopA": {
+   "about": "Sets the frame at which the loop of a clip starts.",
+   "args": {
+    "value": "The frame, counted from 0."
+   },
+   "ranges": {
+    "value": "0 to 63"
+   },
+   "notes": "It counts on a layer whose generator is CLIP.",
+   "example": "vid.loopA ch=2 value=8",
+   "see": [
+    "vid.loopB",
+    "vid.ping",
+    "vid.clip"
+   ]
+  },
+  "vid.loopB": {
+   "about": "Sets the frame at which the loop of a clip ends.",
+   "args": {
+    "value": "The frame. 0 is the end of the clip."
+   },
+   "ranges": {
+    "value": "0 to 64"
+   },
+   "notes": "It counts on a layer whose generator is CLIP.",
+   "example": "vid.loopB ch=2 value=24",
+   "see": [
+    "vid.loopA",
+    "vid.ping",
+    "vid.clip"
+   ]
+  },
+  "vid.trails": {
+   "about": "Sets how much of the last picture stays while the next is drawn, so that movement leaves a smear.",
+   "args": {
+    "value": "0 is off. Higher numbers leave a longer smear."
+   },
+   "ranges": {
+    "value": "0 to 255"
+   },
+   "example": "vid.trails value=90",
+   "see": [
+    "vid.echo",
+    "vid.pulse"
+   ]
+  },
+  "vid.echo": {
+   "about": "Holds a picture from time to time and mixes it over the moving one, so that the picture stutters.",
+   "args": {
+    "value": "The time between held pictures in frames. 0 turns it off."
+   },
+   "ranges": {
+    "value": "0 to 60"
+   },
+   "needs": "the normal size of picture. The wide size uses the memory that the held picture needs.",
+   "example": "vid.echo value=12",
+   "see": [
+    "vid.echoMix",
+    "vid.trails",
+    "vid.wide"
+   ]
+  },
+  "vid.echoMix": {
+   "about": "Sets how strongly the held picture from `vid.echo` shows.",
+   "args": {
+    "value": "128 is half."
+   },
+   "ranges": {
+    "value": "0 to 255"
+   },
+   "example": "vid.echo value=12\nvid.echoMix value=200",
+   "see": [
+    "vid.echo",
+    "vid.trails"
+   ]
+  },
+  "vid.depth": {
+   "about": "Sets how much brighter `vid.pulse` makes the picture on the beat.",
+   "args": {
+    "value": "The amount. 64 lifts the picture by a quarter, which is the most."
+   },
+   "ranges": {
+    "value": "0 to 64"
+   },
+   "example": "vid.pulse value=3\nvid.depth value=24",
+   "see": [
+    "vid.pulse"
+   ]
+  },
+  "vid.scan": {
+   "about": "Darkens every second line of the picture, as a television tube shows it.",
+   "args": {
+    "value": "0 is off and 255 is darkest."
+   },
+   "ranges": {
+    "value": "0 to 255"
+   },
+   "example": "vid.scan value=80",
+   "see": [
+    "vid.screen",
+    "vid.aa"
+   ]
+  },
+  "vid.cueBar": {
+   "about": "Moves a cue to another bar.",
+   "args": {
+    "value": "The bar, counted from 0."
+   },
+   "ranges": {
+    "value": "0 to 999"
+   },
+   "notes": "The list stays in the order of the bars, so the cue can get another number.",
+   "example": "vid.cueAdd bar=4 ch=0 do=\"CUT IN\"\nvid.cueBar k=0 value=8",
+   "see": [
+    "vid.cueAdd",
+    "vid.cueCh",
+    "vid.clipLength"
+   ]
+  },
+  "vid.cueBeats": {
+   "about": "Sets how long the wipe of a cue takes.",
+   "args": {
+    "value": "The time in beats."
+   },
+   "ranges": {
+    "value": "1 to 64"
+   },
+   "example": "vid.cueAdd bar=4 ch=0 do=\"WIPE IN\" wipe=0\nvid.cueBeats k=0 value=8",
+   "see": [
+    "vid.cueWipe",
+    "vid.cueSoft",
+    "vid.join"
+   ]
+  },
+  "vid.cueSoft": {
+   "about": "Sets how soft the edge of a wipe is.",
+   "args": {
+    "value": "0 is a hard line and 64 is the softest."
+   },
+   "ranges": {
+    "value": "0 to 64"
+   },
+   "example": "vid.cueAdd bar=4 ch=0 do=\"WIPE IN\" wipe=0\nvid.cueSoft k=0 value=24",
+   "see": [
+    "vid.cueBorder",
+    "vid.cueWipe"
+   ]
+  },
+  "vid.cueBorder": {
+   "about": "Sets how wide the band of color along the edge of a wipe is.",
+   "args": {
+    "value": "The width. 0 is no band."
+   },
+   "ranges": {
+    "value": "0 to 32"
+   },
+   "example": "vid.cueAdd bar=4 ch=0 do=\"WIPE IN\" wipe=8\nvid.cueBorder k=0 value=6",
+   "see": [
+    "vid.cueBcol",
+    "vid.cueSoft"
+   ]
+  },
+  "vid.gen": {
+   "about": "Chooses the generator that draws a layer when no cue has given it a scene.",
+   "args": {
+    "value": "0 BARS, 1 PLASMA, 2 CYCLE, 3 TUNNEL, 4 STARS, 5 NOISE, 6 CUBE, 7 WORDS, 8 CLIP, 9 GRID, 10 SWOOP, 11 GLOBE, 12 FLARE, 13 LASER or 14 USER. USER draws a picture design of the song."
+   },
+   "example": "vid.gen ch=1 value=4",
+   "see": [
+    "vid.preset",
+    "vid.knob",
+    "vid.clip",
+    "vid.prog"
+   ]
+  },
+  "vid.blend": {
+   "about": "Sets how a layer mixes with the layers behind it.",
+   "args": {
+    "value": "0 ADD brightens, 1 MULTIPLY darkens, 2 SCREEN brightens gently, 3 DIFFERENCE inverts, and 4 KEY lets the layer behind show through black."
+   },
+   "example": "vid.blend ch=1 value=2",
+   "see": [
+    "vid.fader",
+    "paint.key"
+   ]
+  },
+  "vid.font": {
+   "about": "Chooses the typeface of a WORDS layer.",
+   "args": {
+    "value": "0 SANS, 1 WIDE, 2 SERIF, 3 PIXEL, 4 NEWS, 5 ROUND, 6 SCRIPT, 7 TECHNO, 8 SLAB, 9 TERMINAL, 10 SPORT, 11 STENCIL, 12 BLOCK, 13 DOTS, 14 OUTLINE, 15 STRIPES, 16 SLANT, 17 SHADOW, 18 BUBBLE or 19 TALL."
+   },
+   "notes": "4 to 11 need the type cartridge in, and 12 to 19 need the faces disk in. Without them the words are drawn in SANS.",
+   "example": "vid.font ch=0 value=2",
+   "see": [
+    "vid.look",
+    "vid.text",
+    "vid.cart",
+    "vid.disk"
+   ]
+  },
+  "vid.look": {
+   "about": "Chooses how the letters of a WORDS layer are finished.",
+   "args": {
+    "value": "0 CHROME, 1 AIRBRUSH, 2 NEON or 3 SOLID."
+   },
+   "example": "vid.look ch=0 value=2",
+   "see": [
+    "vid.font",
+    "vid.text"
+   ]
+  },
+  "vid.trig": {
+   "about": "Chooses what starts the envelope of a layer.",
+   "args": {
+    "value": "0 NOTES starts it on each note. 1 SYLLABLES also starts it on each syllable that is sung."
+   },
+   "example": "vid.trig ch=0 value=1",
+   "see": [
+    "vid.env",
+    "vid.from"
+   ]
+  },
+  "vid.visible": {
+   "about": "Shows or hides a layer. Showing it also releases its mute, raises a fader that is at 0 to 255, and adds it to the soloed layers if there are any.",
+   "args": {
+    "on": "1 shows the layer and 0 hides it."
+   },
+   "example": "vid.visible ch=2 on=1",
+   "see": [
+    "vid.mute",
+    "vid.solo",
+    "vid.fader"
+   ]
+  },
+  "vid.mute": {
+   "about": "Hides a layer and keeps its fader where it is, or shows it again.",
+   "example": "vid.mute ch=1",
+   "see": [
+    "vid.solo",
+    "vid.visible",
+    "vid.fader"
+   ]
+  },
+  "vid.solo": {
+   "about": "Shows a layer alone, or ends that. When several layers are soloed, all of them show.",
+   "example": "vid.solo ch=0",
+   "see": [
+    "vid.mute",
+    "vid.visible"
+   ]
+  },
+  "vid.env": {
+   "about": "Lets notes shape how strongly a layer shows, or stops that. With it on, the layer shows only while the notes and the envelope let it.",
+   "needs": "a track chosen with `vid.from`.",
+   "example": "vid.from ch=1 value=1\nvid.env ch=1",
+   "see": [
+    "vid.from",
+    "vid.trig",
+    "vid.a",
+    "vid.level"
+   ]
+  },
+  "vid.level": {
+   "about": "Lets the loudness of a track set how strongly a layer shows, or stops that.",
+   "needs": "a track chosen with `vid.from`.",
+   "example": "vid.from ch=1 value=1\nvid.level ch=1",
+   "see": [
+    "vid.from",
+    "vid.env"
+   ]
+  },
+  "vid.ping": {
+   "about": "Makes the loop of a clip run forward and then backward, or forward only.",
+   "notes": "It counts on a layer whose generator is CLIP.",
+   "example": "vid.ping ch=2",
+   "see": [
+    "vid.loopA",
+    "vid.loopB"
+   ]
+  },
+  "vid.text": {
+   "about": "Sets the words that a WORDS layer shows from the start of the song.",
+   "args": {
+    "value": "The words, up to 49 characters. A \"/\" starts the second line. An empty string shows the words that a track sings."
+   },
+   "example": "vid.text ch=0 value=\"NIGHT TRAIN/SIDE TWO\"",
+   "see": [
+    "vid.cueWords",
+    "vid.font",
+    "vid.look",
+    "vid.title"
+   ]
+  },
+  "vid.clip": {
+   "about": "Chooses the clip slot that a CLIP layer plays.",
+   "args": {
+    "value": "The slot, counted from 0."
+   },
+   "ranges": {
+    "value": "0 to 7"
+   },
+   "example": "vid.clipTest slot=1\nvid.gen ch=2 value=8\nvid.clip ch=2 value=1",
+   "see": [
+    "vid.gen",
+    "vid.clipTest",
+    "vid.loopA"
+   ]
+  },
+  "vid.from": {
+   "about": "Chooses the track whose notes and loudness drive a layer.",
+   "args": {
+    "value": "0 for no track, 1 for track 0, 2 for track 1, and so on."
+   },
+   "example": "vid.from ch=1 value=1",
+   "see": [
+    "vid.env",
+    "vid.level",
+    "vid.trig"
+   ]
+  },
+  "vid.fps": {
+   "about": "Sets how many frames the video draws in a second.",
+   "args": {
+    "value": "0 for 30, or 1 for 25. Fewer frames leave more time to draw each one."
+   },
+   "example": "vid.fps value=1",
+   "see": [
+    "vid.wide",
+    "vid.aa"
+   ]
+  },
+  "vid.wide": {
+   "about": "Sets the size of the picture.",
+   "args": {
+    "value": "0 is 320 by 200 pixels. 1 is 384 by 216, the wide shape of a modern screen."
+   },
+   "notes": "The wide size takes the memory that `vid.echo` uses, so the echo is off with it.",
+   "example": "vid.wide value=1",
+   "see": [
+    "vid.social",
+    "vid.fps",
+    "vid.echo"
+   ]
+  },
+  "vid.previewMix": {
+   "about": "Shows the scene that is being tried together with all layers, or shows it alone again.",
+   "needs": "a scene that `vid.previewLoop` is trying, with the song stopped.",
+   "example": "go.vid\nvid.previewLoop backdrop=\"SUNRISE\"\nvid.previewMix",
+   "see": [
+    "vid.previewLoop"
+   ]
+  },
+  "vid.previewLoop": {
+   "about": "Plays a scene in a short loop on the video page, without placing it in the song. With no arguments it loops up to four seconds of the sequence from the selected cut, and a second use stops it.",
+   "args": {
+    "backdrop": "The name of a ready-made scene, such as \"THE NEWS\", \"SUNRISE\" or \"WAVES\".",
+    "slot": "A painting, a motion scene or a clip, by its slot.",
+    "generator": "A saved scene of the song, counted from 0.",
+    "k": "A cue to try a change on.",
+    "value": "The ready-made change to try on the cue, from 1 to 23, as in `vid.mangle`.",
+    "before": "1 shows the cue without the change, to compare. 0 shows it with the change."
+   },
+   "needs": "the video page, with the song stopped.",
+   "example": "go.vid\nvid.previewLoop backdrop=\"THE NEWS\"",
+   "see": [
+    "vid.previewMix",
+    "vid.place",
+    "vid.mangle"
+   ]
+  },
+  "vid.scrub": {
+   "about": "Shows the picture as it is at one moment of the song. A song that plays is stopped.",
+   "args": {
+    "step": "The moment in sixteenth notes from the start of the song. Below 0 goes back to the normal picture."
+   },
+   "example": "vid.scrub step=64",
+   "see": [
+    "vid.cuePlay",
+    "vid.timeZoom"
+   ]
+  },
+  "vid.showMusic": {
+   "about": "Shows the notes of the song above the layers in the sequence, or hides them. They help to line up cuts with the music.",
+   "example": "vid.showMusic",
+   "see": [
+    "vid.timeZoom",
+    "vid.view"
+   ]
+  },
+  "vid.sel": {
+   "about": "Selects a layer, so that its settings are shown.",
+   "example": "vid.sel ch=2",
+   "see": [
+    "vid.source",
+    "vid.view"
+   ]
+  },
+  "vid.clipLength": {
+   "about": "Sets how many bars a scene stays on its layer. It moves the next cue of the layer, or adds a cue that takes the scene out.",
+   "args": {
+    "value": "The length in bars, from 1 up to where the cue after the next one stands."
+   },
+   "example": "vid.place ch=0 bar=0 backdrop=\"WAVES\"\nvid.clipLength k=0 value=4",
+   "see": [
+    "vid.cueBar",
+    "vid.place",
+    "vid.join"
+   ]
+  },
+  "vid.join": {
+   "about": "Sets how a scene follows the scene before it on the same layer.",
+   "args": {
+    "value": "0 CUT, 1 DISSOLVE or 2 WIPE.",
+    "beats": "How long the change takes, in beats. Left out, the time the cue has already."
+   },
+   "needs": "a scene that ends on the same layer where this one starts.",
+   "example": "vid.place ch=0 bar=0 backdrop=\"WAVES\"\nvid.place ch=0 bar=2 backdrop=\"SUNRISE\"\nvid.join k=1 value=1 beats=4",
+   "see": [
+    "vid.cueBeats",
+    "vid.cueWipe",
+    "vid.place"
+   ]
+  },
+  "vid.mangle": {
+   "about": "Changes how a scene plays at one cue, without changing the scene. It can run at another speed, repeat, stand still, play backward, or be mirrored and cropped.",
+   "args": {
+    "k": "The cue. Left out, the selected cue.",
+    "value": "A ready-made change, from 1 to 23: 1 half speed, 3 double speed, 4 reverse, 9 hold, 11 mirror, 12 crop, 13 cycle the colors, 14 backspin, 16 bounce. 0 takes the change away.",
+    "reset": "1 takes every change away.",
+    "stride": "How far the scene moves for each step of the song. 1 is normal, 2 is double and -1 is backward.",
+    "alternate": "1 plays forward and then backward in turn.",
+    "flip": "1 turns the direction around.",
+    "rate": "The speed in percent.",
+    "offset": "How far into the scene it starts, in sixteenth notes.",
+    "repeat": "The length of the part that repeats, in sixteenth notes. 0 repeats nothing.",
+    "reverse": "1 plays each repeat backward.",
+    "hold": "The time that each picture stands still, in sixteenth notes.",
+    "mirror": "1 mirrors the picture from left to right.",
+    "crop": "How far the picture is enlarged, in percent.",
+    "cycle": "How many colors the palette moves in a beat.",
+    "bypass": "1 keeps the settings and plays the scene without them."
+   },
+   "ranges": {
+    "stride": "-256 to 256",
+    "rate": "25 to 400",
+    "offset": "0 to 255",
+    "repeat": "0 to 256",
+    "crop": "100 to 400",
+    "cycle": "0 to 64"
+   },
+   "needs": "a cue that brings in a scene or a clip.",
+   "example": "vid.place ch=0 bar=0 backdrop=\"WAVES\"\nvid.mangle k=0 rate=50 mirror=1",
+   "see": [
+    "vid.saveVariation",
+    "vid.independent",
+    "vid.previewLoop"
+   ]
+  },
+  "vid.independent": {
+   "about": "Gives a cue its own copy of its scene. A change to the scene then stays with this cue and leaves the other cues alone.",
+   "needs": "a cue that brings in a scene.",
+   "example": "vid.place ch=0 bar=0 backdrop=\"WAVES\"\nvid.place ch=0 bar=4 generator=0\nvid.independent k=1",
+   "see": [
+    "vid.saveVariation",
+    "vid.place"
+   ]
+  },
+  "vid.saveVariation": {
+   "about": "Saves the scene of a cue, with the changes from `vid.mangle`, as a new scene. The cue then plays the new scene and holds no changes of its own.",
+   "needs": "a cue with changes from `vid.mangle` that are not bypassed.",
+   "example": "vid.place ch=0 bar=0 backdrop=\"WAVES\"\nvid.mangle k=0 value=1\nvid.saveVariation k=0",
+   "see": [
+    "vid.mangle",
+    "vid.independent"
+   ]
+  },
+  "vid.findClip": {
+   "about": "Opens the sequence at a cue and selects it.",
+   "args": {
+    "k": "The cue, counted from 0. -1 is the picture the layer opens with."
+   },
+   "example": "vid.place ch=1 bar=4 backdrop=\"SUNRISE\"\nvid.findClip k=0 ch=1",
+   "see": [
+    "vid.timeZoom",
+    "vid.view"
+   ]
+  },
+  "vid.generatorName": {
+   "about": "Renames a saved scene, everywhere it appears.",
+   "args": {
+    "generator": "The scene, counted from 0.",
+    "value": "The name, up to 24 characters. It turns into capitals."
+   },
+   "example": "vid.place ch=0 bar=0 backdrop=\"WAVES\"\nvid.generatorName generator=0 value=\"HARBOR\"",
+   "see": [
+    "vid.backdrop",
+    "vid.capture"
+   ]
+  },
+  "vid.title": {
+   "about": "Saves a scene of words among the scenes of the song. `vid.place` puts it into the sequence.",
+   "args": {
+    "text": "The words, up to 49 characters. A \"/\" starts the second line.",
+    "font": "The typeface by name: \"SANS\", \"WIDE\", \"SERIF\", \"PIXEL\" and the others of `vid.font`.",
+    "look": "\"CHROME\", \"AIRBRUSH\", \"NEON\" or \"SOLID\".",
+    "speed": "How fast the words move. 64 is normal.",
+    "knobs": "The settings of the WORDS generator, in the order of `vid.knob`. An empty list keeps them all at their own.",
+    "seed": "The seed of the colors. Left out, 1."
+   },
+   "ranges": {
+    "speed": "0 to 255",
+    "seed": "1 to 9999"
+   },
+   "example": "vid.title text=\"NIGHT TRAIN/SIDE TWO\" font=\"SERIF\" look=\"NEON\" speed=64 knobs=[1]",
+   "see": [
+    "vid.place",
+    "vid.backdrop",
+    "vid.cueWords"
+   ]
+  },
+  "vid.backdrop": {
+   "about": "Saves a scene drawn by a generator among the scenes of the song. `vid.place` puts it into the sequence.",
+   "args": {
+    "name": "The name, up to 24 characters.",
+    "gen": "The generator by name, such as \"STARS\" or \"PLASMA\".",
+    "speed": "How fast it moves. 64 is normal.",
+    "knobs": "The settings of the generator, in the order of `vid.knob`. An empty list keeps them all at their own.",
+    "seed": "The seed of the colors and shapes. Left out, 1."
+   },
+   "ranges": {
+    "speed": "0 to 255",
+    "seed": "1 to 9999"
+   },
+   "example": "vid.backdrop name=\"NIGHT SKY\" gen=\"STARS\" speed=40 knobs=[]",
+   "see": [
+    "vid.place",
+    "vid.layer",
+    "vid.capture",
+    "vid.title"
+   ]
+  },
+  "vid.capture": {
+   "about": "Saves what a layer draws now as a scene of the song, and makes the cues of the layer use that scene. If no cue opens the layer, one is added at bar 0.",
+   "args": {
+    "name": "The name of the scene, up to 24 characters. Left out, the scene is named after its generator."
+   },
+   "needs": "a layer whose generator is not CLIP.",
+   "example": "vid.capture ch=1 name=\"OPENING\"",
+   "see": [
+    "vid.backdrop",
+    "vid.place",
+    "vid.generatorName"
+   ]
+  },
+  "vid.place": {
+   "about": "Puts a scene or a clip on a layer from a bar on.",
+   "args": {
+    "bar": "The bar, counted from 0.",
+    "backdrop": "A ready-made scene: \"THE NEWS\", \"SUNRISE\", \"SNOWFALL\", \"SUNSET DRIVE\", \"WAVES\", \"LAVA LAMP\", \"TEST CARD\", \"WORN TAPE\", \"HYPNO SPIRAL\", \"DIAMOND\", \"FLOWER\", \"STADIUM\" or \"NIGHT ORBIT\".",
+    "slot": "A clip, a painting or a motion scene, by its slot. -1 is the layer's own picture.",
+    "generator": "A saved scene of the song, counted from 0."
+   },
+   "notes": [
+    "Give one of `backdrop`, `slot` and `generator`.",
+    "A ready-made scene is saved among the scenes of the song. The first scene on a layer whose fader is at 0 raises the fader to 255."
+   ],
+   "example": "vid.place ch=1 bar=4 backdrop=\"SUNRISE\"",
+   "see": [
+    "vid.clipLength",
+    "vid.join",
+    "vid.backdrop",
+    "vid.layer"
+   ]
+  },
+  "vid.layer": {
+   "about": "Sets what a layer shows when no cue changes it, from a saved scene or a slot. The layer takes a copy, so later changes to it leave the scene alone.",
+   "args": {
+    "slot": "A clip, a painting or a motion scene, by its slot.",
+    "generator": "A saved scene of the song, counted from 0."
+   },
+   "notes": "Give either `slot` or `generator`.",
+   "example": "vid.backdrop name=\"NIGHT SKY\" gen=\"STARS\" speed=40 knobs=[]\nvid.layer ch=2 generator=0",
+   "see": [
+    "vid.place",
+    "vid.gen",
+    "vid.capture"
+   ]
+  },
+  "vid.timeZoom": {
+   "about": "Sets how many bars of the sequence fit in the window.",
+   "args": {
+    "bars": "8, 16, 32 or 64. 0 shows the whole song.",
+    "k": "The cue that the view stays around. Left out, the selected cue."
+   },
+   "example": "vid.timeZoom bars=16",
+   "see": [
+    "vid.findClip",
+    "vid.showMusic"
+   ]
+  },
+  "vid.timeMenu": {
+   "about": "Opens the menu for the number of bars that the sequence shows.",
+   "notes": "The menu opens on the video page. A script uses `vid.timeZoom`.",
+   "example": "go.vid\nvid.timeMenu",
+   "see": [
+    "vid.timeZoom"
+   ]
+  },
+  "vid.scenes": {
+   "about": "Opens the menu of the song's scenes on the video page, where a new scene can be started too.",
+   "example": "go.vid\nvid.scenes",
+   "see": [
+    "vid.place",
+    "vid.more"
+   ]
+  },
+  "vid.more": {
+   "about": "Opens the menu of the video page that leads to the clip slots, the cue list, the generator settings and the playlist.",
+   "example": "go.vid\nvid.more",
+   "see": [
+    "vid.view",
+    "vid.scenes"
+   ]
+  },
+  "vid.view": {
+   "about": "Chooses which part of the video page is shown.",
+   "args": {
+    "value": "0 the layers, 1 the settings of the whole picture, 2 clip slots, 3 cue list, 4 wipes, 5 playlist, 6 generator settings, 7 film library, 8 paint, 9 motion, 10 solids or 11 the sequence."
+   },
+   "example": "go.vid\nvid.view value=3",
+   "see": [
+    "vid.source",
+    "vid.wipeSheet",
+    "vid.libOpen"
+   ]
+  },
+  "vid.cart": {
+   "about": "Takes out the cartridge with the typefaces 4 to 11, or puts it back. Without it, words in those faces are drawn in SANS.",
+   "example": "vid.cart",
+   "see": [
+    "vid.font",
+    "vid.disk"
+   ]
+  },
+  "vid.disk": {
+   "about": "Puts in the disk with the typefaces 12 to 19, or takes it out. Without it, words in those faces are drawn in SANS.",
+   "example": "vid.disk",
+   "see": [
+    "vid.font",
+    "vid.cart"
+   ]
+  },
+  "vid.wipeFam": {
+   "about": "Chooses the family of wipes that the sheet of wipes shows.",
+   "args": {
+    "value": "The family, counted from 0."
+   },
+   "ranges": {
+    "value": "0 to 16"
+   },
+   "example": "vid.wipeFam value=2",
+   "see": [
+    "vid.wipePage",
+    "vid.wipeSheet",
+    "vid.cueWipe"
+   ]
+  },
+  "vid.wipePage": {
+   "about": "Chooses the page of the sheet of wipes, for a family that has more wipes than fit on one.",
+   "args": {
+    "value": "The page, counted from 0."
+   },
+   "example": "vid.wipePage value=1",
+   "see": [
+    "vid.wipeFam",
+    "vid.wipeSheet"
+   ]
+  },
+  "vid.wipeSheet": {
+   "about": "Opens the sheet of all wipes to choose one for a cue.",
+   "example": "vid.cueAdd bar=4 ch=0 do=\"WIPE IN\"\nvid.wipeSheet k=0",
+   "see": [
+    "vid.cueWipe",
+    "vid.wipeTry"
+   ]
+  },
+  "vid.pulse": {
+   "about": "Makes the whole picture a little brighter in time with the song.",
+   "args": {
+    "value": "0 OFF, 1 every bar, 2 every two beats or 3 every beat."
+   },
+   "notes": "The change is a soft swell, never a flash, and there are three in a second at most.",
+   "example": "vid.pulse value=3",
+   "see": [
+    "vid.depth"
+   ]
+  },
+  "vid.screen": {
+   "about": "Chooses how the pixels of the picture are drawn on the screen.",
+   "args": {
+    "value": "0 SHARP squares, 1 SOFT edges or 2 TV, with the lines of a tube."
+   },
+   "example": "vid.screen value=2",
+   "see": [
+    "vid.scan",
+    "vid.aa"
+   ]
+  },
+  "vid.aa": {
+   "about": "Sets how much the slanted edges in the picture are smoothed.",
+   "args": {
+    "value": "0 OFF, 1 LOW or 2 HIGH. More smoothing takes more of the time there is for each frame."
+   },
+   "example": "vid.aa value=2",
+   "see": [
+    "vid.screen",
+    "vid.fps"
+   ]
+  },
+  "vid.full": {
+   "about": "Fills the window with the picture, or goes back. The Escape key also goes back.",
+   "example": "vid.full",
+   "see": [
+    "vid.fullOff"
+   ]
+  },
+  "vid.fullOff": {
+   "about": "Goes back from the full picture to the page.",
+   "needs": "the picture filling the window.",
+   "example": "vid.full\nvid.fullOff",
+   "see": [
+    "vid.full"
+   ]
+  },
+  "vid.knob": {
+   "about": "Sets one of the settings that belong to the generator of a layer. Each generator has its own list.",
+   "args": {
+    "j": "The setting, counted from 0 in the order of the generator settings. For PLASMA they are 0 waves, 1 scale, 2 swirl, 3 palette and 4 lava. For STARS they are 0 count, 1 depth speed, 2 warp, 3 colors, 4 size and 5 jump.",
+    "value": "The setting. 0 leaves most of them at the generator's own. Choices are counted from 0. The top differs from setting to setting."
+   },
+   "errors": "Refused when the generator has no such setting. A number past the top is taken as the top.",
+   "example": "vid.knob ch=1 j=2 value=120",
+   "see": [
+    "vid.preset",
+    "vid.random",
+    "vid.source"
+   ]
+  },
+  "vid.preset": {
+   "about": "Sets the generator of a layer to one of its ready-made looks. Its settings and its speed change.",
+   "args": {
+    "k": "The look, counted from 0. PLASMA has 0 OWN, 1 LAVA LAMP, 2 ACID and 3 MIAMI. WORDS has 0 POP, 1 CREDITS, 2 TELETYPE, 3 LOWER THIRD, 4 NEWS, 5 SPORTS, 6 IDENT and 7 LATE SHOW. The others have four."
+   },
+   "example": "vid.preset ch=1 k=1",
+   "see": [
+    "vid.knob",
+    "vid.random",
+    "vid.gen"
+   ]
+  },
+  "vid.random": {
+   "about": "Gives the generator of a layer new settings and a new seed by chance.",
+   "example": "vid.random ch=1",
+   "see": [
+    "vid.seed",
+    "vid.preset",
+    "vid.knob"
+   ]
+  },
+  "vid.source": {
+   "about": "Opens the settings and the ready-made looks of a layer's generator.",
+   "example": "vid.source ch=1",
+   "see": [
+    "vid.knob",
+    "vid.preset",
+    "vid.view"
+   ]
+  },
+  "vid.wipeTry": {
+   "about": "Runs a wipe once over the picture, to see it. The song does not change.",
+   "args": {
+    "value": "The wipe, counted from 0. -2 is the wipe design of the layer.",
+    "k": "A cue whose layer, edge and color the trial uses. Left out, the selected layer."
+   },
+   "ranges": {
+    "value": "-2 to 371"
+   },
+   "example": "vid.wipeTry value=8",
+   "see": [
+    "vid.cueWipe",
+    "vid.wipeSheet"
+   ]
+  },
+  "vid.kara": {
+   "about": "Shows the words that a track sings over the picture, each syllable lit as it is sung, or hides them. When no singer is chosen it takes the first track with sung words.",
+   "example": "vid.kara",
+   "see": [
+    "vid.karaFrom",
+    "vid.karaBars",
+    "vid.karaSing"
+   ]
+  },
+  "vid.karaBars": {
+   "about": "Shows the notes of the singer as bars above the words, higher for a higher note, or hides them.",
+   "example": "vid.karaBars",
+   "see": [
+    "vid.kara",
+    "vid.karaSing"
+   ]
+  },
+  "vid.karaSing": {
+   "about": "Listens to the microphone and draws the sung pitch as a line on the note bars, with a score. A second use stops it.",
+   "needs": "the words shown with `vid.kara`, and a microphone the browser may use.",
+   "why": "It needs a microphone, and the machine that made this page has none.",
+   "see": [
+    "vid.kara",
+    "vid.karaBars"
+   ]
+  },
+  "vid.karaFrom": {
+   "about": "Chooses the track whose words are shown.",
+   "args": {
+    "value": "0 for none, 1 for track 0, 2 for track 1, and so on."
+   },
+   "example": "vid.karaFrom value=1",
+   "see": [
+    "vid.kara"
+   ]
+  },
+  "vid.clipImport": {
+   "about": "Asks for a picture or a film file and puts it into a clip slot.",
+   "notes": "The browser opens its own window to choose the file.",
+   "example": "vid.clipImport slot=1",
+   "see": [
+    "vid.clipTest",
+    "vid.clipFill",
+    "vid.clip"
+   ]
+  },
+  "vid.clipTest": {
+   "about": "Fills a clip slot with a short film of moving color bars, to try a layer or a cue with.",
+   "example": "vid.clipTest slot=0",
+   "see": [
+    "vid.clip",
+    "vid.clipDel",
+    "vid.place"
+   ]
+  },
+  "vid.clipDel": {
+   "about": "Empties a clip slot.",
+   "example": "vid.clipTest slot=0\nvid.clipDel slot=0",
+   "see": [
+    "vid.clipTest",
+    "vid.clipImport"
+   ]
+  },
+  "vid.clipPick": {
+   "about": "Selects a clip slot, so that its name, its note and its source are shown.",
+   "example": "vid.clipPick slot=1",
+   "see": [
+    "vid.clipName",
+    "vid.clipFill"
+   ]
+  },
+  "vid.clipFill": {
+   "about": "Opens the film library to choose a film for a clip slot.",
+   "example": "vid.clipFill slot=1",
+   "see": [
+    "vid.libPick",
+    "vid.libPut"
+   ]
+  },
+  "vid.clipName": {
+   "about": "Names the clip in a slot.",
+   "args": {
+    "value": "The name, up to 24 characters. It turns into capitals, and an empty name becomes \"CLIP\"."
+   },
+   "needs": "a clip in the slot.",
+   "example": "vid.clipTest slot=0\nvid.clipName slot=0 value=\"INTRO BARS\"",
+   "see": [
+    "vid.clipNote",
+    "vid.clipTitle"
+   ]
+  },
+  "vid.clipNote": {
+   "about": "Writes a note about the clip in a slot.",
+   "args": {
+    "value": "The note, up to 200 characters."
+   },
+   "needs": "a clip in the slot.",
+   "example": "vid.clipTest slot=0\nvid.clipNote slot=0 value=\"Behind the first verse\"",
+   "see": [
+    "vid.clipName",
+    "vid.clipTitle"
+   ]
+  },
+  "vid.clipTitle": {
+   "about": "Writes down the film that a clip comes from.",
+   "args": {
+    "value": "The title, up to 60 characters."
+   },
+   "needs": "a clip in the slot.",
+   "example": "vid.clipTest slot=0\nvid.clipTitle slot=0 value=\"Harbor at Dawn\"",
+   "see": [
+    "vid.clipYear",
+    "vid.clipLicence",
+    "vid.clipCat"
+   ]
+  },
+  "vid.clipYear": {
+   "about": "Writes down when the film of a clip was made.",
+   "args": {
+    "value": "The year as text, up to 12 characters."
+   },
+   "needs": "a clip in the slot.",
+   "example": "vid.clipTest slot=0\nvid.clipYear slot=0 value=\"1931\"",
+   "see": [
+    "vid.clipTitle",
+    "vid.clipLicence"
+   ]
+  },
+  "vid.clipCat": {
+   "about": "Writes down the number that the film of a clip has in the catalogue it comes from.",
+   "args": {
+    "value": "The number as text, up to 24 characters."
+   },
+   "needs": "a clip in the slot.",
+   "example": "vid.clipTest slot=0\nvid.clipCat slot=0 value=\"A-1931-07\"",
+   "see": [
+    "vid.clipTitle",
+    "vid.clipYear"
+   ]
+  },
+  "vid.clipLicence": {
+   "about": "Writes down who owns the film of a clip and how it may be used.",
+   "args": {
+    "value": "The licence, up to 40 characters."
+   },
+   "needs": "a clip in the slot.",
+   "example": "vid.clipTest slot=0\nvid.clipLicence slot=0 value=\"Public domain\"",
+   "see": [
+    "vid.clipTitle",
+    "vid.clipYear"
+   ]
+  },
+  "vid.libPick": {
+   "about": "Selects a film of the library, so that its note and its source are shown.",
+   "args": {
+    "k": "The film, counted from 0."
+   },
+   "example": "vid.libPick k=2",
+   "see": [
+    "vid.libPut",
+    "vid.libSlot",
+    "vid.libOpen"
+   ]
+  },
+  "vid.libNote": {
+   "about": "Writes a note about a film of the library. The note is kept on this computer and not in the song.",
+   "args": {
+    "k": "The film, counted from 0.",
+    "value": "The note, up to 200 characters."
+   },
+   "needs": "the film library loaded.",
+   "why": "The film library loads a moment after a script first asks for it, and the command is refused until then.",
+   "see": [
+    "vid.libPick",
+    "vid.libName"
+   ]
+  },
+  "vid.libName": {
+   "about": "Renames a film of the library. The name is kept on this computer and not in the song.",
+   "args": {
+    "k": "The film, counted from 0.",
+    "value": "The name, up to 24 characters. It turns into capitals."
+   },
+   "needs": "the film library loaded.",
+   "why": "The film library loads a moment after a script first asks for it, and the command is refused until then.",
+   "see": [
+    "vid.libPick",
+    "vid.libNote"
+   ]
+  },
+  "vid.libTitle": {
+   "about": "Changes the title of the film that a library clip comes from. The title is kept on this computer and not in the song.",
+   "args": {
+    "k": "The film, counted from 0.",
+    "value": "The title, up to 60 characters."
+   },
+   "needs": "the film library loaded.",
+   "why": "The film library loads a moment after a script first asks for it, and the command is refused until then.",
+   "see": [
+    "vid.libPick",
+    "vid.libYear"
+   ]
+  },
+  "vid.libYear": {
+   "about": "Changes the year that the library gives for a film. The year is kept on this computer and not in the song.",
+   "args": {
+    "k": "The film, counted from 0.",
+    "value": "The year as text, up to 12 characters."
+   },
+   "needs": "the film library loaded.",
+   "why": "The film library loads a moment after a script first asks for it, and the command is refused until then.",
+   "see": [
+    "vid.libPick",
+    "vid.libTitle"
+   ]
+  },
+  "vid.libCat": {
+   "about": "Changes the catalogue number that the library gives for a film. The number is kept on this computer and not in the song.",
+   "args": {
+    "k": "The film, counted from 0.",
+    "value": "The number as text, up to 24 characters. It turns into capitals."
+   },
+   "needs": "the film library loaded.",
+   "why": "The film library loads a moment after a script first asks for it, and the command is refused until then.",
+   "see": [
+    "vid.libPick",
+    "vid.libTitle"
+   ]
+  },
+  "vid.libLicence": {
+   "about": "Changes what the library says about who owns a film and how it may be used. The text is kept on this computer and not in the song.",
+   "args": {
+    "k": "The film, counted from 0.",
+    "value": "The licence, up to 40 characters."
+   },
+   "needs": "the film library loaded.",
+   "why": "The film library loads a moment after a script first asks for it, and the command is refused until then.",
+   "see": [
+    "vid.libPick",
+    "vid.clipLicence"
+   ]
+  },
+  "vid.libSlot": {
+   "about": "Chooses the clip slot that films, icons and photos from the library go into.",
+   "args": {
+    "value": "The slot, counted from 0."
+   },
+   "ranges": {
+    "value": "0 to 7"
+   },
+   "example": "vid.libSlot value=2",
+   "see": [
+    "vid.libPut",
+    "vid.artPut",
+    "vid.photoPut"
+   ]
+  },
+  "vid.libLen": {
+   "about": "Sets how many frames of a film the library brings into a slot.",
+   "args": {
+    "value": "0 as many as there is room for, 1 for 8 frames, 2 for 16, 3 for 32 or 4 for 64."
+   },
+   "example": "vid.libLen value=2",
+   "see": [
+    "vid.libPut",
+    "vid.libPick"
+   ]
+  },
+  "vid.libPut": {
+   "about": "Puts the selected film of the library into a clip slot, with its note and its source. It goes into the slot that was picked, or into the first empty one.",
+   "needs": "the film library loaded.",
+   "notes": "The film is fetched, so it stands in the slot a moment later.",
+   "why": "The film library loads a moment after a script first asks for it, and the command is refused until then.",
+   "see": [
+    "vid.libPick",
+    "vid.libLen",
+    "vid.libSlot",
+    "vid.clip"
+   ]
+  },
+  "vid.cueAdd": {
+   "about": "Adds a cue to the sequence: a moment at which a layer comes in or goes out.",
+   "args": {
+    "bar": "The bar, counted from 0. Left out, four bars after the last cue, or the next bar while the song plays.",
+    "ch": "The layer, counted from 0. Left out, the layer after the one of the last cue.",
+    "do": "\"CUT IN\", \"CUT OUT\", \"WIPE IN\" or \"WIPE OUT\". Left out, \"WIPE IN\".",
+    "wipe": "The wipe, from 0 to 371, as in `vid.cueWipe`. Left out, 0."
+   },
+   "notes": "A cue that brings in a layer whose fader is at 0 raises the fader to 255.",
+   "example": "vid.cueAdd bar=4 ch=2 do=\"WIPE IN\" wipe=8",
+   "see": [
+    "vid.cueBeats",
+    "vid.cueWipe",
+    "vid.place",
+    "vid.cueWords"
+   ]
+  },
+  "vid.cuePlay": {
+   "about": "Moves the song to the bar before a cue, so that playing shows the cue.",
+   "example": "vid.cueAdd bar=4 ch=0 do=\"CUT IN\"\nvid.cuePlay k=0",
+   "see": [
+    "vid.scrub",
+    "vid.findClip"
+   ]
+  },
+  "vid.cueDel": {
+   "about": "Deletes a cue.",
+   "example": "vid.cueAdd bar=4 ch=0 do=\"CUT IN\"\nvid.cueDel k=0",
+   "see": [
+    "vid.cueAdd"
+   ]
+  },
+  "vid.cueCh": {
+   "about": "Moves a cue to another layer.",
+   "args": {
+    "value": "The layer, counted from 0."
+   },
+   "ranges": {
+    "value": "0 to 3"
+   },
+   "example": "vid.cueAdd bar=4 ch=0 do=\"CUT IN\"\nvid.cueCh k=0 value=1",
+   "see": [
+    "vid.cueBar",
+    "vid.cueDo"
+   ]
+  },
+  "vid.cueBcol": {
+   "about": "Sets the color of the band along the edge of a wipe. `vid.cueBorder` sets its width.",
+   "args": {
+    "value": "0 WHITE, 1 BLACK, 2 GOLD, 3 RED, 4 CYAN, 5 MAGENTA, 6 GREEN or 7 BLUE."
+   },
+   "example": "vid.cueAdd bar=4 ch=0 do=\"WIPE IN\" wipe=8\nvid.cueBcol k=0 value=2",
+   "see": [
+    "vid.cueBorder",
+    "vid.cueWipe"
+   ]
+  },
+  "vid.cueRev": {
+   "about": "Runs the wipe of a cue the other way, or the normal way again. An iris that opens then closes.",
+   "example": "vid.cueAdd bar=4 ch=0 do=\"WIPE IN\" wipe=8\nvid.cueRev k=0",
+   "see": [
+    "vid.cueWipe"
+   ]
+  },
+  "vid.cueDo": {
+   "about": "Sets what a cue does to its layer.",
+   "args": {
+    "value": "0 CUT IN, 1 CUT OUT, 2 WIPE IN, 3 WIPE OUT or 4 WORDS. WORDS changes the text of the layer."
+   },
+   "example": "vid.cueAdd bar=4 ch=0 do=\"CUT IN\"\nvid.cueDo k=0 value=2",
+   "see": [
+    "vid.cueAdd",
+    "vid.cueText",
+    "vid.cueWipe"
+   ]
+  },
+  "vid.cueWords": {
+   "about": "Changes the text of a WORDS layer from a bar on.",
+   "args": {
+    "bar": "The bar, counted from 0. Left out, four bars after the last cue of this kind, or bar 0.",
+    "ch": "The layer, counted from 0. Left out, a layer that shows words.",
+    "value": "The words, up to 49 characters. A \"/\" starts the second line. Left out, \"TITLE\" and a number."
+   },
+   "notes": "A cue of this kind at the same bar and layer is replaced.",
+   "example": "vid.cueWords bar=8 ch=0 value=\"CHORUS\"",
+   "see": [
+    "vid.cueText",
+    "vid.text",
+    "vid.title"
+   ]
+  },
+  "vid.cueText": {
+   "about": "Changes the words that a WORDS cue shows.",
+   "args": {
+    "value": "The words, up to 49 characters. A \"/\" starts the second line. An empty string goes back to the first words of the layer."
+   },
+   "needs": "a cue from `vid.cueWords`.",
+   "example": "vid.cueWords bar=8 ch=0 value=\"CHORUS\"\nvid.cueText k=0 value=\"CHORUS/ONE MORE TIME\"",
+   "see": [
+    "vid.cueWords",
+    "vid.text"
+   ]
+  },
+  "vid.cueWipe": {
+   "about": "Chooses the pattern of the wipe that a cue uses.",
+   "args": {
+    "value": "0 LEFT, 1 RIGHT, 2 DOWN, 3 UP, 4 and 5 diagonal, 6 BOX OUT, 7 BOX IN, 8 IRIS OUT, 9 IRIS IN, 10 DIAMOND OUT, 20 DISSOLVE, and so on. -2 is the wipe design of the layer."
+   },
+   "ranges": {
+    "value": "-2 to 371"
+   },
+   "notes": "`vid.wipeSheet` shows all of them.",
+   "example": "vid.cueAdd bar=4 ch=0 do=\"WIPE IN\"\nvid.cueWipe k=0 value=8",
+   "see": [
+    "vid.wipeSheet",
+    "vid.wipeTry",
+    "vid.cueBeats",
+    "vid.wprog"
+   ]
+  },
+  "vid.prog": {
+   "about": "Chooses which picture design of the song a USER layer draws.",
+   "args": {
+    "value": "The design, counted from 0 among the designs that draw a picture."
+   },
+   "needs": "a picture design in the song.",
+   "example": "design.open tool=1 value=0\nvid.gen ch=0 value=14\nvid.prog ch=0 value=0",
+   "see": [
+    "vid.gen",
+    "vid.fx",
+    "design.open"
+   ]
+  },
+  "vid.fx": {
+   "about": "Puts a picture effect from the design page on a layer, or takes it off.",
+   "args": {
+    "value": "0 for none, 1 for the first effect design of the song, 2 for the second, and so on."
+   },
+   "needs": "a design that changes a picture, made on the design page.",
+   "example": "design.open tool=1 value=13\nvid.fx ch=1 value=1",
+   "see": [
+    "vid.prog",
+    "vid.wprog",
+    "design.open"
+   ]
+  },
+  "vid.wprog": {
+   "about": "Chooses the wipe design that a layer uses for cues whose wipe is -2.",
+   "args": {
+    "value": "0 for none, 1 for the first wipe design of the song, 2 for the second, and so on."
+   },
+   "needs": "a wipe design in the song.",
+   "example": "design.open tool=4 value=0\nvid.wprog ch=0 value=1",
+   "see": [
+    "vid.cueWipe",
+    "vid.fx",
+    "design.open"
+   ]
+  },
+  "vid.social": {
+   "about": "Frames the picture for the place where the film is shown.",
+   "args": {
+    "format": "\"16:9\" wide, \"9:16\" tall, \"1:1\" square or \"OFF\". \"16:9\" also sets the wide size of the picture."
+   },
+   "example": "vid.social format=\"9:16\"",
+   "see": [
+    "vid.wide",
+    "vid.titleCard",
+    "vid.snapshot"
+   ]
+  },
+  "vid.titleCard": {
+   "about": "Shows the title, the key and the tempo of the song in the frame from `vid.social`, or hides them.",
+   "example": "vid.social format=\"9:16\"\nvid.titleCard",
+   "see": [
+    "vid.social",
+    "vid.snapshot"
+   ]
+  },
+  "vid.snapshot": {
+   "about": "Saves the picture that is shown as a PNG file. Its shape follows `vid.social`: 1280 by 720, 720 by 1280 or 1080 by 1080 pixels.",
+   "notes": "The browser puts the file in its folder of downloads.",
+   "example": "vid.social format=\"1:1\"\nvid.snapshot",
+   "see": [
+    "vid.social",
+    "vid.render"
+   ]
+  },
+  "vid.render": {
+   "about": "Makes a film file of the whole song with its picture. A second use stops it.",
+   "notes": "The browser puts the file in its folder of downloads.",
+   "example": "vid.render",
+   "see": [
+    "vid.snapshot",
+    "vid.social"
+   ]
+  },
+  "vid.libKind": {
+   "about": "Chooses what the library shows.",
+   "args": {
+    "value": "0 films, 1 clip art or 2 photos."
+   },
+   "example": "vid.libKind value=1",
+   "see": [
+    "vid.libOpen",
+    "vid.artCat",
+    "vid.photoCat"
+   ]
+  },
+  "vid.libOpen": {
+   "about": "Opens the library of films, clip art and photos.",
+   "args": {
+    "value": "0 films, 1 clip art or 2 photos."
+   },
+   "example": "vid.libOpen value=2",
+   "see": [
+    "vid.libPick",
+    "vid.artPick",
+    "vid.photoPick"
+   ]
+  },
+  "vid.artCat": {
+   "about": "Chooses which group of clip art the library shows, and selects its first icon.",
+   "args": {
+    "value": "The group, counted from 0."
+   },
+   "example": "vid.artCat value=1",
+   "see": [
+    "vid.artPick",
+    "vid.libOpen"
+   ]
+  },
+  "vid.artPick": {
+   "about": "Selects an icon of the clip art.",
+   "args": {
+    "k": "The icon, counted from 0 across all groups."
+   },
+   "example": "vid.artPick k=17",
+   "see": [
+    "vid.artSize",
+    "vid.artPut",
+    "vid.artBrush"
+   ]
+  },
+  "vid.artSize": {
+   "about": "Sets how large the selected icon is when it is used.",
+   "args": {
+    "value": "0 for 16 by 16 pixels, 1 for 32 by 32 or 2 for 64 by 64."
+   },
+   "example": "vid.artSize value=2",
+   "see": [
+    "vid.artPut",
+    "vid.artBrush"
+   ]
+  },
+  "vid.artPut": {
+   "about": "Puts the selected icon into the clip slot from `vid.libSlot` as a picture, for a CLIP layer or a SPRITE.",
+   "example": "vid.artCat value=1\nvid.artSize value=1\nvid.artPick k=17\nvid.artPut",
+   "see": [
+    "vid.artPick",
+    "vid.libSlot",
+    "motion.add"
+   ]
+  },
+  "vid.artBrush": {
+   "about": "Makes the selected icon the brush of the paint page, and opens that page on the clip slot from `vid.libSlot`.",
+   "example": "vid.artCat value=1\nvid.artSize value=1\nvid.artPick k=17\nvid.artBrush",
+   "see": [
+    "vid.artPut",
+    "paint.stroke",
+    "paint.brush"
+   ]
+  },
+  "vid.photoCat": {
+   "about": "Chooses which group of photos the library shows.",
+   "args": {
+    "value": "The group, counted from 0."
+   },
+   "example": "vid.photoCat value=1",
+   "see": [
+    "vid.photoPick",
+    "vid.libOpen"
+   ]
+  },
+  "vid.photoPick": {
+   "about": "Selects a photo of the library, so that its card is shown.",
+   "args": {
+    "k": "The photo, counted from 0 across all groups."
+   },
+   "example": "vid.photoPick k=3",
+   "see": [
+    "vid.photoPut",
+    "vid.photoPaint"
+   ]
+  },
+  "vid.photoPut": {
+   "about": "Puts the selected photo into the clip slot from `vid.libSlot`, with its card.",
+   "needs": "the photos loaded.",
+   "why": "The photos load a moment after a script first asks for them, and the command is refused until then.",
+   "see": [
+    "vid.photoPick",
+    "vid.libSlot",
+    "vid.photoPaint"
+   ]
+  },
+  "vid.photoPaint": {
+   "about": "Opens the selected photo on the paint page, where its colors can be changed. `paint.photo.keep` stores it in the slot.",
+   "needs": "the photos loaded.",
+   "why": "The photos load a moment after a script first asks for them, and the command is refused until then.",
+   "see": [
+    "vid.photoPick",
+    "paint.photo.set",
+    "paint.photo.keep"
+   ]
+  },
+  "vid.boxPick": {
+   "about": "Selects an item of the playlist, so that its settings are shown.",
+   "example": "vid.boxPick n=0",
+   "see": [
+    "vid.boxAdd",
+    "vid.blocksAir"
+   ]
+  },
+  "vid.boxPage": {
+   "about": "Chooses which page of the playlist is shown. A page holds six items.",
+   "args": {
+    "value": "The page, counted from 0."
+   },
+   "needs": "a playlist of more than six items.",
+   "example": "vid.boxAdd\nvid.boxAdd\nvid.boxAdd\nvid.boxAdd\nvid.boxPage value=0",
+   "see": [
+    "vid.boxPick",
+    "vid.boxAdd"
+   ]
+  },
+  "vid.boxAdd": {
+   "about": "Adds an item to the end of the playlist: a picture with words over it and music under it. The playlist runs on its own, as the screen in a shop or a lobby does.",
+   "needs": "a playlist of fewer than 24 items.",
+   "notes": "The playlist is kept on this computer and not in the song.",
+   "example": "vid.boxAdd",
+   "see": [
+    "vid.boxText",
+    "vid.boxBg",
+    "vid.boxMusic",
+    "vid.blocksAir"
+   ]
+  },
+  "vid.boxDup": {
+   "about": "Adds a copy of an item after it.",
+   "needs": "a playlist of fewer than 24 items.",
+   "example": "vid.boxDup n=0",
+   "see": [
+    "vid.boxAdd",
+    "vid.boxMove"
+   ]
+  },
+  "vid.boxDel": {
+   "about": "Deletes an item of the playlist. One item always stays.",
+   "example": "vid.boxAdd\nvid.boxDel n=1",
+   "see": [
+    "vid.boxAdd",
+    "vid.boxSkip"
+   ]
+  },
+  "vid.boxMove": {
+   "about": "Moves an item one place earlier or later in the playlist.",
+   "args": {
+    "d": "Below 0 moves it earlier. 0 or more moves it later."
+   },
+   "errors": "Refused when the item is at that end already.",
+   "example": "vid.boxAdd\nvid.boxMove n=0 d=1",
+   "see": [
+    "vid.boxAdd",
+    "vid.boxDup"
+   ]
+  },
+  "vid.boxSkip": {
+   "about": "Leaves an item out when the playlist runs, or takes it in again.",
+   "example": "vid.boxSkip n=1",
+   "see": [
+    "vid.boxEvery",
+    "vid.boxDel"
+   ]
+  },
+  "vid.boxBg": {
+   "about": "Chooses the picture of an item.",
+   "args": {
+    "value": "0 PLASMA, 1 BARS, 2 CYCLE, 3 TUNNEL, 4 STARS, 5 NOISE, 6 CUBE, 7 GRID, 8 SWOOP, 9 GLOBE, 10 FLARE or 11 LASER. Higher numbers copy the scenes of the open song."
+   },
+   "example": "vid.boxBg n=0 value=9",
+   "see": [
+    "vid.boxPre",
+    "vid.boxRandom",
+    "vid.gen"
+   ]
+  },
+  "vid.boxPre": {
+   "about": "Sets the picture of an item to one of its ready-made looks.",
+   "args": {
+    "value": "The look, counted from 0, as in `vid.preset`."
+   },
+   "ranges": {
+    "value": "0 to 3"
+   },
+   "example": "vid.boxPre n=0 value=1",
+   "see": [
+    "vid.boxBg",
+    "vid.boxRandom",
+    "vid.preset"
+   ]
+  },
+  "vid.boxRandom": {
+   "about": "Gives an item a new picture by chance: another generator with other settings.",
+   "example": "vid.boxRandom n=0",
+   "see": [
+    "vid.boxBg",
+    "vid.boxPre"
+   ]
+  },
+  "vid.boxKind": {
+   "about": "Chooses what an item shows over its picture.",
+   "args": {
+    "value": "0 the words from `vid.boxText`, 1 the time, 2 the weather, 3 nothing or 4 a short advertisement."
+   },
+   "example": "vid.boxKind n=0 value=1",
+   "see": [
+    "vid.boxText",
+    "vid.boxAd"
+   ]
+  },
+  "vid.boxAd": {
+   "about": "Chooses the advertisement that an item plays. The businesses are made up, and the item lasts as long as the advertisement.",
+   "args": {
+    "value": "The advertisement, counted from 0."
+   },
+   "example": "vid.boxKind n=0 value=4\nvid.boxAd n=0 value=1",
+   "see": [
+    "vid.boxKind"
+   ]
+  },
+  "vid.boxFont": {
+   "about": "Chooses the typeface of an item's words.",
+   "args": {
+    "value": "The place in the list of typefaces that are in the machine, counted from 0. The first four are SANS, WIDE, SERIF and PIXEL."
+   },
+   "example": "vid.boxFont n=0 value=2",
+   "see": [
+    "vid.boxLook",
+    "vid.boxText",
+    "vid.cart",
+    "vid.disk"
+   ]
+  },
+  "vid.boxLook": {
+   "about": "Chooses how the letters of an item are finished.",
+   "args": {
+    "value": "0 CHROME, 1 AIRBRUSH, 2 NEON or 3 SOLID."
+   },
+   "example": "vid.boxLook n=0 value=2",
+   "see": [
+    "vid.boxFont",
+    "vid.look"
+   ]
+  },
+  "vid.boxText": {
+   "about": "Sets the words of an item.",
+   "args": {
+    "value": "The words, up to 49 characters. A \"/\" starts the second line."
+   },
+   "example": "vid.boxText n=0 value=\"DOORS AT EIGHT/LIVE TONIGHT\"",
+   "see": [
+    "vid.boxCrawl",
+    "vid.boxFont",
+    "vid.boxKind"
+   ]
+  },
+  "vid.boxCrawl": {
+   "about": "Sets a line of words that runs along the bottom of the picture while an item shows.",
+   "args": {
+    "value": "The words, up to 120 characters. An empty string shows no line."
+   },
+   "example": "vid.boxCrawl n=0 value=\"The bar is open until midnight\"",
+   "see": [
+    "vid.boxText"
+   ]
+  },
+  "vid.boxMusic": {
+   "about": "Chooses the music of an item.",
+   "args": {
+    "value": "0 for the open song. The scenes of the song follow, then a genre for the band to play, and silence comes last."
+   },
+   "example": "vid.boxMusic n=0 value=0",
+   "see": [
+    "vid.boxLen",
+    "vid.boxBars"
+   ]
+  },
+  "vid.boxSecs": {
+   "about": "Sets how many seconds an item lasts, when `vid.boxLen` counts seconds.",
+   "args": {
+    "value": "The time in seconds."
+   },
+   "ranges": {
+    "value": "2 to 600"
+   },
+   "example": "vid.boxSecs n=0 value=20",
+   "see": [
+    "vid.boxLen",
+    "vid.boxBars"
+   ]
+  },
+  "vid.boxLen": {
+   "about": "Chooses how the length of an item is counted.",
+   "args": {
+    "value": "0 in seconds, 1 in bars of its music or 2 for as long as its song."
+   },
+   "example": "vid.boxLen n=0 value=1",
+   "see": [
+    "vid.boxSecs",
+    "vid.boxBars"
+   ]
+  },
+  "vid.boxBars": {
+   "about": "Sets how many bars an item lasts, when `vid.boxLen` counts bars.",
+   "args": {
+    "value": "The length in bars, at the tempo of the item's music."
+   },
+   "ranges": {
+    "value": "1 to 128"
+   },
+   "example": "vid.boxLen n=0 value=1\nvid.boxBars n=0 value=16",
+   "see": [
+    "vid.boxLen",
+    "vid.boxSecs"
+   ]
+  },
+  "vid.boxEvery": {
+   "about": "Sets how often an item plays as the playlist goes around.",
+   "args": {
+    "value": "1 plays it every time, 2 every second time, and so on."
+   },
+   "ranges": {
+    "value": "1 to 8"
+   },
+   "example": "vid.boxEvery n=0 value=2",
+   "see": [
+    "vid.boxSkip",
+    "vid.blocksAir"
+   ]
+  },
+  "vid.boxWipe": {
+   "about": "Chooses the wipe with which an item comes in over the one before.",
+   "args": {
+    "value": "0 is a cut. 1 to 32 are the wipes 0 to 31 of `vid.cueWipe`."
+   },
+   "ranges": {
+    "value": "0 to 32"
+   },
+   "example": "vid.boxWipe n=0 value=9",
+   "see": [
+    "vid.cueWipe",
+    "vid.wipeTry"
+   ]
+  },
+  "vid.blocksAir": {
+   "about": "Runs the playlist around and around with its pictures and music, or stops it. The open song comes back when it stops.",
+   "example": "vid.blocksAir",
+   "see": [
+    "vid.boxAdd",
+    "vid.boxEvery"
+   ]
+  }
+ },
+ "about": "The `vid` commands make the picture that plays with a song. Four layers are drawn one over the other, and cues in the sequence change what a layer shows from bar to bar.",
+ "intro": "Each layer has a generator that draws it, a fader, and a place in space. Layers are counted from 0 at the back to 3 in front. A new song has WORDS on layer 0, PLASMA on layer 1, CYCLE on layer 2 and BARS on layer 3. The faders of the last two start at 0. A command that names a layer also selects it. Bars, cues, scenes and clip slots are counted from 0. A **scene** is a saved picture that cues can place again and again, and a **clip slot** holds a film or a picture. Commands that only change what the page shows leave the song as it is. The first command that changes the picture of a song stores all four layers at once, and an example then shows `song.video: added a map`.",
+ "guide": [
+  "video",
+  "pictures"
+ ],
+ "args": {
+  "ch": "The layer, counted from 0 at the back to 3 in front.",
+  "k": "The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer.",
+  "slot": "The clip slot, counted from 0. There are eight.",
+  "n": "The item of the playlist, counted from 0."
+ }
+}

@@ -46,7 +46,7 @@ module.exports = (H, assert) => {
     assert.strictEqual(M.takes.find(x => x.id === clip().media).frames, 44100 - 4000, 'cut: 4000 frames shorter');
     C.exec('audio.select', { from: 5000, to: 5000 }); assert.strictEqual(U.audio.sel, null, 'an empty selection is none');
     U.audio.sel = [5000, 5000]; await C.exec('audio.edit', { op: 'PASTE' }); assert.strictEqual(await hash(clip().media), hr, 'pasted back where it was: the bytes before the cut');
-    // STRETCH: the selection so many times longer, the rest as it was; past five minutes it says so and changes nothing
+    // STRETCH: the selection so many times longer, the rest as it was; past twenty minutes it says so and changes nothing
     { const was = clip().media, n = M.takes.find(x => x.id === was).frames;
       C.exec('audio.stretchBy', { value: 3 }); C.exec('audio.window', { value: 0 }); C.exec('audio.select', { from: 10000, to: 20000 });
       await C.exec('audio.edit', { op: 'STRETCH' });

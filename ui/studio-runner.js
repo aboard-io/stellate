@@ -635,7 +635,9 @@ function renderSdkStudio(container, spec, host, roomPath) {
       .replace(/\{state\.([a-zA-Z0-9_]+)\}/g, (_, k) => String(st.state[k] != null ? st.state[k] : ''))
       .replace(/\{song\}/g, String((songNow && songNow.name) || 'SONG'))
       .replace(/\{bpm\}/g, String((songNow && songNow.bpm) || 120))
-      .replace(/\{track\}/g, 'TRK ' + ((Number(room.track) || 0) + 1));
+      .replace(/\{track\}/g, String(((songNow.tracks || [])[Number(room.track) || 0] || {}).name || 'Track ' + ((Number(room.track) || 0) + 1)))
+      .replace(/\{key\}/g, root.S88SdkPanels.keyName(songNow.key || 0)).replace(/\{scale\}/g, String(songNow.scale || 'MAJOR').toLowerCase())
+      .replace(/\s*[·|(]?\s*\{(bar|beat|rms|midi)\}\)?/g, ''); // (what only the machine counts as it plays is not made up here)
   }
 
   function toneClass(col) {
@@ -723,7 +725,7 @@ function renderSdkStudio(container, spec, host, roomPath) {
     }
     if (k === 'tabs') {
       const items = Array.isArray(node.items) ? node.items : [];
-      return items.map(it => `<div class="raw-card"><div class="raw-card-title">${esc(it.label || 'TAB')}</div>${renderNode(it.body)}</div>`).join('');
+      return items.map(it => [it, renderNode(it.body)]).filter(x => x[1]).map(([it, body]) => `<div class="raw-card"><div class="raw-card-title">${esc(interp(it.label || 'TAB'))}</div>${body}</div>`).join('');
     }
     if (k === 'jam_bar') {
       return `<div class="sr-toolbar">
@@ -789,14 +791,10 @@ function renderSdkStudio(container, spec, host, roomPath) {
           <polyline points="${poly}" class="sr-auto-line"></polyline>
           ${dots}
         </svg>
-        <div class="sr-auto-hint">Click to add point · Drag handles · ${pts.length} pts</div>
+        <div class="sr-auto-hint">Press to add a point. Drag one to move it.</div>
       </div>`;
     }
-    if (k === 'song_form') {
-      const secs = (songNow && songNow.sections && songNow.sections.length) ? songNow.sections : DEFAULT_FORM;
-      const named = s => s.name || ((songNow && songNow.scenes || []).find(x => x.id === s.scene) || {}).name || 'Section';
-      return `<div class="raw-cluster">${secs.map(s => `<span class="sr-sec-chip">${esc(named(s))} · ${s.bars || 4}B</span>`).join('')}</div>`;
-    }
+    if (root.S88SdkPanels.has(k)) return root.S88SdkPanels.draw(node, k === 'song_form' && !(songNow.sections || []).length ? { sections: DEFAULT_FORM } : songNow);
     if (k === 'mixer') {
       const trs = Array.isArray(node.tracks) ? node.tracks : [0, 1, 2, 3];
       return `<div class="hw-bank">${trs.map(ti => {
@@ -808,18 +806,15 @@ function renderSdkStudio(container, spec, host, roomPath) {
       const oct = Number(node.oct) || 4;
       const tr = Number(node.track) || 1;
       const notes = [0, 2, 4, 5, 7, 9, 11, 12];
-      return `<div class="raw-cluster">${notes.map(semi => {
+      return `<div class="raw-cluster k-rove" role="toolbar" aria-label="Keys">${notes.map(semi => {
         const m = oct * 12 + semi;
         return `<button type="button" class="p-btn sr-key-btn" data-sdk-note="${tr}:${m}">${midiName(m)}</button>`;
       }).join('')}</div>`;
     }
-    if (k === 'chip_macros' || k === 'knobs') {
+    if (k === 'chip_macros' || k === 'knobs' || k === 'synth_face') {
       return knobBank('data-sdk-param', [['cutoff', 'CUTOFF', st.params.cutoff], ['res', 'RESONANCE', st.params.res], ['send', 'SPACE', st.params.send], ['drive', 'DRIVE', st.params.drive]]);
     }
-    if (k === 'note_editor') {
-      return `<div class="sr-mono">TRACK ${Number(node.track) + 1} · Tap keys or use XY pad to audition notes.</div>`;
-    }
-    return `<div class="sr-mono">${esc(k || 'WIDGET')}</div>`;
+    return '';
   }
 
   function paint() {
@@ -872,6 +867,10 @@ function renderSdkStudio(container, spec, host, roomPath) {
         paint();
       });
     });
+    container.querySelectorAll('[data-sdk-chord]').forEach(btn => btn.addEventListener('click', () => {
+      st.played = true;
+      for (const m of btn.dataset.sdkChord.split(',').map(Number)) if (host && host.playNote) host.playNote(Number(room.track) || 1, m, 420); else playSynthTone(m, { dur: 0.45, cutoff: 1400 });
+    }));
     container.querySelectorAll('[data-sdk-note]').forEach(btn => btn.addEventListener('click', () => {
       const [tr, m] = btn.getAttribute('data-sdk-note').split(':').map(Number);
       st.played = true;

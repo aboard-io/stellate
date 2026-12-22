@@ -323,7 +323,7 @@ module.exports = (H, assert) => {
     assert(/None lands with the kick/.test(house.lesson[3].recap), 'the bass against the kick');
     const piano = await A.readRoom(src, 'PIANO SONATA'), gamelan = await A.readRoom(src, 'GAMELAN');
     assert.strictEqual(piano.lesson[1].goal, 'Trace the lead'); assert.deepStrictEqual(piano.lesson[1].check.hearing, [3], 'no drums: the lead alone');
-    assert(/concert grand/i.test(piano.lesson[1].ask), 'the instrument named: ' + piano.lesson[1].ask);
+    assert(/the layered grand with/.test(piano.lesson[1].ask), 'the instrument named: ' + piano.lesson[1].ask);
     assert(/pelog/i.test(gamelan.lesson[4].recap), 'a gamelan\'s keys: its pelog');
     const g2 = list.find(g => g.practice === 'DRONE'), g3 = list.find(g => g.practice === 'RESPONSE' || g.practice === 'INTERLOCK');
     if (g2) assert((await A.readRoom(src, g2.name)).lesson.some((/** @type {any} */ st) => st.goal === 'Find the drone'), g2.name + ': the drone');

@@ -257,9 +257,9 @@ def _raw_row_lfos(bank_id, ctx_banks, compact)
   let b = (type(ctx_banks) == "map" and has(ctx_banks, str(bank_id))) ? ctx_banks[str(bank_id)] : none
   let cls = compact == true ? "raw-head-lfos compact" : "raw-head-lfos"
   return p_el("div", cls, [
-    p_lfo_wave(bank_id, 0, 38, 18, _raw_lfo_mod_cnt(b, 0), _raw_lfo_is_cube(b, 0)),
-    p_lfo_wave(bank_id, 1, 38, 18, _raw_lfo_mod_cnt(b, 1), _raw_lfo_is_cube(b, 1)),
-    p_lfo_wave(bank_id, 2, 38, 18, _raw_lfo_mod_cnt(b, 2), _raw_lfo_is_cube(b, 2))
+    p_lfo_wave(bank_id, 0, 22, 22, _raw_lfo_mod_cnt(b, 0), _raw_lfo_is_cube(b, 0)),
+    p_lfo_wave(bank_id, 1, 22, 22, _raw_lfo_mod_cnt(b, 1), _raw_lfo_is_cube(b, 1)),
+    p_lfo_wave(bank_id, 2, 22, 22, _raw_lfo_mod_cnt(b, 2), _raw_lfo_is_cube(b, 2))
   ])
 end
 

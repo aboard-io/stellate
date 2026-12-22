@@ -20,7 +20,7 @@ themes(["14..4...........", "..5...1.......6.", "5..54..311...1.."])
 
 drummer("DRUM:DRUM KIT", "STD", 1, 0)
 bass("TRIO:FAT BASS", "BASS", 0, 6, 0)
-chair3("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "STAB", -20, 0)
+chair3("PATCH:Upright piano, sampled", "UPRIGHT PIANO", "KEYS", "STAB", -20, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -13, 0)
 colour(0, "HARD", 50, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
 colour(1, "FUZZ", 55, 60, 0, 0, 0, "NONE", 0, "FREE", 0)

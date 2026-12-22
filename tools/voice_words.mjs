@@ -53,7 +53,7 @@ async function engineVowels(eng) {
   for (const [who, vt, key] of [['man', 1, 55], ['woman', 3, 62]]) {
     const pts = {};
     for (const [k, ph] of VOWELS) {
-      const r = await sing({ preset: 'VOX LEAD', set: { engine: eng, voiceType: vt, choir: 1 }, notes: [{ key, dur: 1.4, w: 'ah', ph }], seq: true, bpm: 120, vib: 0 }).catch(() => null);
+      const r = await sing({ preset: 'Lead singer, sung', set: { engine: eng, voiceType: vt, choir: 1 }, notes: [{ key, dur: 1.4, w: 'ah', ph }], seq: true, bpm: 120, vib: 0 }).catch(() => null);
       if (!r) continue;
       pts[k] = f1f2(r.data, r.sr, 0.5, 1.2);
     }
@@ -104,7 +104,7 @@ async function engineConsonants(eng, { bpm = 100 } = {}) {
   const pitches = [50, 53, 55, 57, 60];
   for (const C of CONS) for (const V of NEXT) for (const key of [pitches[(CONS.indexOf(C) + NEXT.indexOf(V)) % 5]]) {
     const step = 60 / bpm / 4;
-    const r = await sing({ preset: 'VOX LEAD', set: { engine: eng, voiceType: 1, choir: 1 }, seq: true, bpm, vib: 0, tail: 0.3, notes: [{ key, dur: 4 * step, w: 'ah', ph: 'AA1' }, { key: key + 2, dur: 4 * step, w: 'ba', ph: `${C} ${V}` }] }).catch(e => { console.error(e.message); return null; });
+    const r = await sing({ preset: 'Lead singer, sung', set: { engine: eng, voiceType: 1, choir: 1 }, seq: true, bpm, vib: 0, tail: 0.3, notes: [{ key, dur: 4 * step, w: 'ah', ph: 'AA1' }, { key: key + 2, dur: 4 * step, w: 'ba', ph: `${C} ${V}` }] }).catch(e => { console.error(e.message); return null; });
     if (!r) continue;
     const sr = r.sr, x = r.data, beat = Math.round(4 * step * sr), bank = melBank(sr, 1024);
     const vow = melDb(x, sr, beat + Math.round(0.1 * sr), beat + Math.round(0.25 * sr), bank), vl = Math.max(...vow);
@@ -116,7 +116,7 @@ async function engineConsonants(eng, { bpm = 100 } = {}) {
   for (const C of CONS) for (const V of NEXT) for (let p = 0; p < 4; ++p) {
     const key = pitches[(CONS.indexOf(C) + NEXT.indexOf(V) + 1 + p) % 5] + (p === 3 ? 7 : 0);
     const step = 60 / bpm / 4;
-    const r = await sing({ preset: 'VOX LEAD', set: { engine: eng, voiceType: 1, choir: 1 }, seq: true, bpm, vib: 0, tail: 0.3, notes: [{ key, dur: 4 * step, w: 'ah', ph: 'AA1' }, { key: key + 2, dur: 4 * step, w: 'ba', ph: `${C} ${V}` }] }).catch(() => null);
+    const r = await sing({ preset: 'Lead singer, sung', set: { engine: eng, voiceType: 1, choir: 1 }, seq: true, bpm, vib: 0, tail: 0.3, notes: [{ key, dur: 4 * step, w: 'ah', ph: 'AA1' }, { key: key + 2, dur: 4 * step, w: 'ba', ph: `${C} ${V}` }] }).catch(() => null);
     if (!r) continue;
     const sr = r.sr, x = r.data, beat = Math.round(4 * step * sr), bank = melBank(sr, 1024);
     const vow = melDb(x, sr, beat + Math.round(0.1 * sr), beat + Math.round(0.25 * sr), bank), vl = Math.max(...vow);
@@ -175,7 +175,7 @@ function sibilants(x, sr) {
 const PHRASE = 'Soft voi- ces shift through thin fog now, sing sweet- ly sis- ter, so- lace starts'.split(' ');
 async function engineSibilants(eng) {
   const notes = PHRASE.map((w, i) => ({ key: [55, 57, 59, 60, 59, 57, 55, 57, 59, 60, 62, 60, 59, 57][i % 14], dur: 0.3, w }));
-  const r = await sing({ preset: 'VOX LEAD', set: { engine: eng, voiceType: 1, choir: 1 }, seq: true, bpm: 100, notes, tail: 0.5 });
+  const r = await sing({ preset: 'Lead singer, sung', set: { engine: eng, voiceType: 1, choir: 1 }, seq: true, bpm: 100, notes, tail: 0.5 });
   return sibilants(r.data, r.sr);
 }
 function decode(file) { // (an mp3 or flac read through ffmpeg, mono 44.1 kHz, the first 60 s)

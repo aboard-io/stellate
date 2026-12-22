@@ -19,7 +19,7 @@ themes(themes_gamelan())
 
 drummer("DRUM:DRUM KIT", "STD", -3, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("PATCH:OUD", "OUD", "GUITAR", "LINE", 28, 1)
+chair3("PATCH:Oud, sampled", "OUD", "GUITAR", "LINE", 28, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -8, 2)
 colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)

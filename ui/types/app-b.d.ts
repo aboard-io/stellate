@@ -180,14 +180,14 @@ interface S88AppApi {
   /** the takes no song in the history points at, let go */
   audioGc(): void; // (audio.js)
   audioParts: {
-    RATE: number; TOOLS: AudioTool[]; FX_SRC: string[]; st(): UiState['audio']; takeOf(id: number): Take | undefined;
-    fmtStep(v: number): string; fmtSecs(f: number): string; CLIPF: Record<string, AudioClipField>;
+    rateOf(cl: { media: number } | null | undefined): number; TOOLS: AudioTool[]; FX_SRC: string[]; st(): UiState['audio']; takeOf(id: number): Take | undefined;
+    fmtStep(v: number): string; fmtSecs(f: number, rate: number): string; CLIPF: Record<string, AudioClipField>;
     peaksOf(id: number, from: number, to: number, cols: number): number[] | null;
   }; // (audio.js)
   audioPeaksOf(id: number, from: number, to: number, cols: number): number[] | null; // (audio.js)
   /** a clip's length on the song, in sixteenths */
   clipSteps(cl: AudioClip, bpm: number): number; // (audio.js)
-  fmtTakeLen(f: number): string; // (audio.js)
+  fmtTakeLen(f: number, rate: number): string; // (audio.js)
   CHOP_BY: ChopBy[]; // (sample.js)
   sampleParts: {
     peakOf(i: number, cols: number): SamplePeaks | null; listNow(): SampleGroup[]; zoneFor(g: SampleGroup, note: number): number;
@@ -310,6 +310,7 @@ interface FilesParts {
  *  whole take), loops, fades (frames), gain (dB), lock (1: its bars kept at any tempo, at its bpm) */
 interface AudioClip {
   media: number; at?: number; from?: number; len?: number; loops?: number; fadeIn?: number; fadeOut?: number; gain?: number; lock?: number; bpm?: number;
+  mute?: number; rev?: number; pitch?: number; curve?: number; mode?: string; marks?: number[][]; hits?: number[]; passes?: number[]; name?: string; comp?: string;
 }
 /** a clip's field as AUDIO shows it: [label, min, max, default, step, tip] */
 type AudioClipField = [string, number, number, number, number, string];

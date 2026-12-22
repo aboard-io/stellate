@@ -1,0 +1,111 @@
+{
+ "about": "The west library adds modules for a rack in the West Coast manner. A plain wave gains harmonics by modulation and folding, and a low-pass gate opens its tone and its level together.",
+ "intro": "Every module takes the rack and a name, and returns a map of its jacks. `rack`, `patch` and `play` come with this library from [racks](lib-racks.md). Call `style(r, \"west\")` first for the cream panels.\n\nA common patch is a complex oscillator into a gate, with a function that opens the gate. Leave the function short and the note is plucked. A pitch input counts in octaves, and times are in milliseconds.",
+ "guide": [
+  "racks",
+  "racks#west"
+ ],
+ "functions": {
+  "complexosc": {
+   "about": "Adds a pair of oscillators. One pushes the pitch of the other, and the result is folded into a brighter wave.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `pitch` in octaves, `index` for more push and `timbre` for more folding. The outputs are `out`, the folded wave, `sine`, the round one, and `mod`, the pushing oscillator",
+   "example": "use \"west\"\ntrack.select t=2\nlet r = rack(\"COMPLEX\")\nlet osc = complexosc(r, \"OSC\")\nlet env = function(r, \"SHAPE\", 5, 600)\npatch(env.out, osc.timbre)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west200:complex259",
+    "west:wavefolder",
+    "racks:complex"
+   ],
+   "notes": "Knobs: MOD RATIO 2, INDEX 0.3, TIMBRE 1.2 and SYMMETRY 0."
+  },
+  "gate": {
+   "about": "Adds a low-pass gate, which opens the level and the tone together and lets go slowly.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `input` and `cv`, and the output `out`",
+   "example": "use \"west\"\ntrack.select t=2\nlet r = rack(\"PLUCKED WOOD\")\nlet osc = complexosc(r, \"OSC\")\nlet lp = gate(r, \"GATE\")\nlet hit = function(r, \"HIT\", 1, 30)\npatch(osc.out, lp.input)\npatch(hit.out, lp.cv)\npatch(lp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west:function",
+    "racks:lpg",
+    "west200-shapers:gates292"
+   ]
+  },
+  "function": {
+   "about": "Adds a function: a rise and a fall, started by the key or by a trigger. It can also repeat by itself.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "rise": "(number) The time up, in milliseconds",
+    "fall": "(number) The time down, in milliseconds"
+   },
+   "returns": "(map) A map of jacks: the input `trig`, and outputs `out` and `done`, which is high while the function rests",
+   "example": "use \"west\"\ntrack.select t=2\nlet r = rack(\"PULSING\")\nlet osc = complexosc(r, \"OSC\")\nlet lp = gate(r, \"GATE\")\nlet f = function(r, \"FUNC\", 10, 200)\nset(\"func.f\", \"mode\", 1)\npatch(osc.out, lp.input)\npatch(f.out, lp.cv)\npatch(lp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:func",
+    "west200-control:functions281"
+   ],
+   "notes": "Turn the CYCLE knob to 1 to make it repeat. SHAPE bends the slopes and starts at 0.4."
+  },
+  "uncertainty": {
+   "about": "Adds three random sources: noise, a control that wanders, and one that jumps.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "rate": "(number) How many times a second the jumping output changes"
+   },
+   "returns": "(map) A map of jacks: outputs `noise`, `smooth` and `stepped`",
+   "example": "use \"west\"\ntrack.select t=2\nlet r = rack(\"DICE MELODY\")\nlet osc = complexosc(r, \"OSC\")\nlet dice = uncertainty(r, \"DICE\", 6)\npatch(dice.stepped, osc.pitch)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west200:uncertainty266",
+    "racks:random",
+    "east:samplehold"
+   ],
+   "notes": "The WANDER knob sets how fast `smooth` moves."
+  },
+  "wavefolder": {
+   "about": "Adds a wavefolder for any signal. Its peaks turn back on themselves and add harmonics.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `input` and `cv`, and the output `out`",
+   "example": "use \"west\"\ntrack.select t=2\nlet r = rack(\"FOLD A SINE\")\nlet osc = complexosc(r, \"OSC\")\nlet fold = wavefolder(r, \"FOLD\")\nlet env = function(r, \"ENV\", 200, 800)\npatch(osc.sine, fold.input)\npatch(env.out, fold.cv)\npatch(fold.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:folder",
+    "west:complexosc"
+   ]
+  },
+  "balanced": {
+   "about": "Multiplies two signals, so that only the sums and differences of their pitches are heard.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `carrier` and `signal`, and the output `out`",
+   "example": "use \"west\"\ntrack.select t=2\nlet r = rack(\"CLANG\")\nlet osc = complexosc(r, \"OSC\")\nlet ring = balanced(r, \"RING\")\npatch(osc.sine, ring.signal)\npatch(osc.mod, ring.carrier)\npatch(ring.out, r.out)\nplay(r, 300)",
+   "see": [
+    "east:ringmod",
+    "west200-shapers:shifter285"
+   ],
+   "notes": "The LEVEL knob starts at 0.8."
+  },
+  "mix3": {
+   "about": "Adds a mixer of three signals, each with its own level. The levels start at 0.5.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `in1`, `in2` and `in3`, and the output `out`",
+   "example": "use \"west\"\ntrack.select t=2\nlet r = rack(\"SINE AND FOLD\")\nlet osc = complexosc(r, \"OSC\")\nlet mix = mix3(r, \"MIX\")\npatch(osc.out, mix.in1)\npatch(osc.sine, mix.in2)\npatch(mix.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:mixer",
+    "west200-shapers:mixer207"
+   ]
+  }
+ }
+}
