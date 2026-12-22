@@ -29,14 +29,13 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SPL = path.join(ROOT, 'ui', 'spl'), OUT = path.join(SPL, 'strings.json');
+const SPL = path.join(ROOT, 'ui', 'spl'), TUTORIALS = path.join(ROOT, 'ui', 'tutorials'), OUT = path.join(SPL, 'strings.json');
 /** the kinds that are data, not scripts: where each is, and its words ([text, line, how]) */
 /** @type {Record<string, { dir: string, words: (d: any, src: string) => [string, number, string][], view?: boolean }>} */
 const DATA = {
-  // a Loss Studio panel and a tutorial: the words of the script Script shows for it, found as a script's are, each on the
-  // line of the JSON file that holds it
+  // a Loss Studio panel: the words of the script Script shows for it, found as a script's are, each on the line of the
+  // JSON file that holds it
   loss: { dir: path.join(ROOT, 'ui', 'loss'), words: (d, src) => viewWords(S.lossScript(d), 'loss', src), view: true },
-  tutorials: { dir: path.join(ROOT, 'ui', 'tutorials'), words: (d, src) => viewWords(S.tutorialScript(d), 'tutorials', src), view: true },
   wipes: { dir: path.join(ROOT, 'ui', 'wipes'), words: d => [[d.title, 1, '@title'], [d.about, 2, '@about']] },
   transitions: { dir: path.join(ROOT, 'ui', 'transitions'), words: d => [[d.about, 2, '@about']] },
   backdrops: { dir: path.join(ROOT, 'ui', 'backdrops'), words: d => [[d.about, d.preset != null ? 3 : 2, '@about']] },
@@ -46,7 +45,7 @@ export const WORDS = new Set(['title', 'about', 'goal', 'ask', 'recap', 'done', 
   'guide', 'listen', 'listenFor', 'play', 'left', 'right', 'touch']);
 const HINT_MAPS = new Set(['hints', 'labels', 'tips']); // (a map of words by key: every string in it is words)
 // the hosts' own functions that take words (no def to read their parameters from)
-const BUILTIN = { watch: ['cmd', 'text', 'opts'], tutorial: ['title', 'opts'], format: ['text', 'values'] };
+const BUILTIN = { format: ['text', 'values'] };
 const TAGS = /^#\s*@(title|about|module|focus|gallery|section)\s+(.+)$/, STUDY = /^#\s*@study\s+\d+\s+(.+)$/;
 // How long a string may be where it is shown, as tools/spl_catalog.mjs checks it: [where (a script id or a prefix
 // of one), how it was found, the most characters]. A string used in several places keeps the shortest; --apply
@@ -55,7 +54,6 @@ const LIMITS = /** @type {[string, string, number][]} */ ([
   ['', '@title', 40], ['', '@about', 180], ['', '@gallery', 24], ['', '@section', 20], ['', 'design.control label=', 16], ['', 'design.control tip=', 140], // (S88Spl.metadata, S88Effect)
   ['studios/tool-', '@about', 80],
   ['clip-mangles/', 'slider(label)', 12], ['clip-mangles/', 'choice(label)', 12], // (tools/clip_panel.mjs)
-  ['tutorials/', 'map:listen', 30], ['tutorials/', 'map:left', 30], ['tutorials/', 'map:right', 30], // (S88Spl's watch)
   ['libraries/studios', 'map:title', 12], ['libraries/studios', 'map:play', 80], ['libraries/studios', 'map:hint', 160],
   ['libraries/studios', 'map:label', 10], ['libraries/studios', 'map:labels', 14],
   ['loss/', 'map:tip', 80], ['loss/', 'map:label', 12], ['loss/machines', 'map:title', 16],
@@ -68,13 +66,14 @@ const ctx = { window: {}, console }; ctx.window.window = ctx.window; vm.createCo
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui/os/core/spl.js'), 'utf8'), ctx, { filename: 'spl.js' });
 const S = ctx.window.S88Spl;
 
-/** every script: [id (kind/name), path] */
+/** every script: [id (kind/name), path] (the guided tutorials lie beside ui/spl) */
 function scripts() {
   /** @type {[string, string][]} */ const out = [];
   for (const p of fs.readdirSync(SPL, { recursive: true }).map(String).filter(f => f.endsWith('.spl')).sort()) {
     const parts = p.split(path.sep); if ((parts[0] === 'mangles' && parts[1] === 'patched') || parts[0] in DATA) continue;
     out.push([parts[0] + '/' + parts.at(-1).slice(0, -4), path.join(SPL, p)]);
   }
+  for (const f of fs.readdirSync(TUTORIALS).filter(f => f.endsWith('.spl')).sort()) out.push(['tutorials/' + f.slice(0, -4), path.join(TUTORIALS, f)]);
   return out;
 }
 /** every wipe, transition and backdrop: [id (kind/name), path] */
@@ -140,7 +139,7 @@ export const idOf = (/** @type {string} */ text) => crypto.createHash('sha1').up
 function catalog() {
   /** @type {Map<string, { id: string, text: string, vars?: string[], max?: number, at: string[] }>} */ const words = new Map();
   // (in the order of the paths, a data file where its script stood: kind/name.spl)
-  const all = [...scripts().map(([id, p]) => [id, p, path.relative(SPL, p).split(path.sep).join('/')]), ...data().map(([id, p]) => [id, p, id + '.spl'])].sort((a, b) => a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0);
+  const all = [...scripts().map(([id, p]) => [id, p, placeOf(p).split(path.sep).join('/')]), ...data().map(([id, p]) => [id, p, id + '.spl'])].sort((a, b) => a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0);
   for (const [id, p] of all) {
     let found; try { const src = fs.readFileSync(p, 'utf8'); found = p.endsWith('.json') ? dataWords(id, src) : wordsOf(src, id.split('/')[0]); } catch (e) { throw Error(id + ': ' + /** @type {Error} */ (e).message); }
     for (const [text, line, how] of found) {
@@ -156,6 +155,9 @@ function catalog() {
   return JSON.stringify({ about: 'The words SPL scripts show people, an id each (the text\'s hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.', count: list.length, strings: list }, null, 1) + '\n';
 }
 
+/** where a script stands: under ui/spl, or tutorials/NAME.spl beside it */
+const placeOf = (/** @type {string} */ p) => p.startsWith(TUTORIALS + path.sep) ? path.join('tutorials', path.basename(p)) : path.relative(SPL, p);
+
 /** a copy of ui/spl with TABLE's words ({id: text}) in place of the English, on the lines they were found */
 function apply(/** @type {Record<string, string>} */ table, /** @type {string} */ out) {
   let n = 0;
@@ -164,20 +166,20 @@ function apply(/** @type {Record<string, string>} */ table, /** @type {string} *
     for (const v of w.vars || []) if (!t.includes('{' + v + '}')) throw Error(w.id + ' (' + JSON.stringify(w.text) + '): the translation drops {' + v + '}'); }
   for (const [, p] of scripts()) {
     const src = fs.readFileSync(p, 'utf8'), lines = src.split('\n');
-    for (const [text, line, how] of wordsOf(src, path.relative(SPL, p).split(path.sep)[0])) {
+    for (const [text, line, how] of wordsOf(src, placeOf(p).split(path.sep)[0])) {
       const t = table[idOf(text)]; if (t == null) continue;
       const k = line - 1;
       if (how.startsWith('@') || how === 'header') { lines[k] = lines[k].replace(text, () => t.replace(/\n/g, ' ')); n++; continue; }
       const q = JSON.stringify(text), tq = JSON.stringify(t);
       if (lines[k].includes(q)) { lines[k] = lines[k].split(q).join(tq); n++; }
     }
-    const to = path.join(out, path.relative(SPL, p)); fs.mkdirSync(path.dirname(to), { recursive: true });
+    const to = p.startsWith(TUTORIALS + path.sep) ? path.join(path.dirname(path.resolve(out)), placeOf(p)) : path.join(out, placeOf(p)); fs.mkdirSync(path.dirname(to), { recursive: true });
     const res = lines.join('\n'), block = /^\s*(effect|mangle)\s/m.test(src), check = block ? { ok: true, line: 0, error: "" } : S.parse(res);
-    if (block && res.split('\n').some((l, k) => l !== src.split('\n')[k] && !/^#|^\s+about\s/.test(l))) throw Error(path.relative(SPL, p) + ': a translation reached past its tags and about lines');
-    if (!check.ok) throw Error(path.relative(SPL, p) + ' no longer reads after translation: line ' + check.line + ': ' + check.error);
+    if (block && res.split('\n').some((l, k) => l !== src.split('\n')[k] && !/^#|^\s+about\s/.test(l))) throw Error(placeOf(p) + ': a translation reached past its tags and about lines');
+    if (!check.ok) throw Error(placeOf(p) + ' no longer reads after translation: line ' + check.line + ': ' + check.error);
     fs.writeFileSync(to, res);
   }
-  // the wipes, transitions, backdrops, loss panels and tutorials, beside the copy of ui/spl: their words translated in place
+  // the wipes, transitions, backdrops and loss panels, beside the copy of ui/spl: their words translated in place
   for (const kind of Object.keys(DATA)) fs.mkdirSync(path.join(path.dirname(path.resolve(out)), kind), { recursive: true });
   for (const [id, p] of data()) {
     let src = fs.readFileSync(p, 'utf8'); const own = JSON.parse(src);

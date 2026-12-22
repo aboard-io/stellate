@@ -29,26 +29,9 @@ const named = (id, a) => {
 // the host the language is given: the commands as the page runs them (confirmed: the script is the answer), the song
 /** @type {Parameters<S88SplApi['run']>[1]} */
 const host = {
-  tutorial: t=>A.help.preview(t),
   song: () => M.song,
   suggest: id => P.nearby(id, C.all().map(c => c.id).filter(host.has)),
   has: id => !!C.get(id) && !/^(spl\.|menu\.|help\.|console\.)/.test(id), // (not SPL's own, a menu's or the manual's)
-  // Check spelling without reading song state or running a command. A watch
-  // can match a subset of the arguments, expressed as a literal map.
-  inspect(id, keys, field) {
-    if (!host.has(id)) {
-      const hint = host.suggest?.(id);
-      return hint ? 'Did you mean ' + hint + '?' : 'No command ' + id;
-    }
-    if (!keys.length || (!field && !C.get(id)?.args)) return;
-    const allowed = A.splArgs(id).map(([key]) => key);
-    for (const key of keys) if (!allowed.includes(key)) {
-      const hint = P.nearby(key, allowed) || (field && allowed.length===1 ? allowed[0] : '');
-      if (field) return hint ? 'In ' + field + ' use ' + hint + ': instead of ' + key + ': for ' + id
-        : id + ' takes no ' + key + (allowed.length ? '. Use ' + allowed.join(', ') : '');
-      return hint ? 'Try ' + hint + '= instead of ' + key + '= on ' + id : id + ' takes no ' + key;
-    }
-  },
   check: (id, args) => {
     if (id==='loss.set' && typeof args.key==='string') {
       const error=A.lossIssue(args.key,args.value);
@@ -1300,7 +1283,6 @@ const SHIPPED = [
   { kind: 'examples', name: 'EXAMPLES', about: 'Short scripts that show one thing', files: A.splFiles.examples },
   { kind: 'panels', name: 'PANELS', about: 'Musical tools for selected notes or a whole pattern', files: A.splFiles.panels },
   { kind: 'lessons', name: 'LESSONS', about: 'The console\'s lessons, run whole', files: A.splFiles.lessons },
-  { kind: 'tutorials', name: 'TUTORIALS', about: 'Follow a guided task or edit its steps and run it again', files: A.splFiles.tutorials },
   { kind: 'courses', name: 'COURSES', about: 'The courses, run whole: their examples and model answers', files: A.splFiles.courses },
   { kind: 'studios', name: 'STUDIOS', about: 'Playable studios and their studies', files: A.splFiles.studios },
   { kind: 'voices', name: 'VOICES', about: 'Build a playable waveform from the chip’s instructions', files: A.splFiles.voices },
@@ -1356,12 +1338,12 @@ A.openScriptAddress=async(path,wanted)=>{
   if (path.startsWith('effects/') && A.effectPlan(o.src)) C.exec('spl.effect',{});
 };
 A.factoryPanelOpen = () => !!factoryPanel && U.spl.src===factoryPanel && U.spl.name.startsWith('panels/');
-/** the machine's transitions, backdrops, Loss Studio panels and tutorials: data (ui/transitions, ui/backdrops, ui/loss,
- * ui/tutorials), not scripts; Script shows each as the script that does it (the song's own transition is a script) */
-const dataKind = (/** @type {string} */ p) => (p.startsWith('transitions/') && p !== 'transitions/current') || /^(backdrops|loss|tutorials)\//.test(p);
+/** the machine's transitions, backdrops and Loss Studio panels: data (ui/transitions, ui/backdrops, ui/loss), not
+ * scripts; Script shows each as the script that does it (the song's own transition is a script) */
+const dataKind = (/** @type {string} */ p) => (p.startsWith('transitions/') && p !== 'transitions/current') || /^(backdrops|loss)\//.test(p);
 /** @param {string} p @param {any} d */
 const dataScript = (p,d) => p.startsWith('transitions/') ? P.transitionScript(d) : p.startsWith('backdrops/') ? window.S88Pix.backdropScript(d) :
-  p.startsWith('loss/') ? P.lossScript(d) : P.tutorialScript(d);
+  P.lossScript(d);
 /** one of the machine's scripts, into SCRIPT (U.spl.src) to read and RUN @param {string} name
  * @param {()=>boolean} [stillWanted]
  * @returns {Promise<{ ok: boolean, path: string, src: string }>} */
@@ -1398,7 +1380,6 @@ A.splEdit = (src, name) => {
 const roomScript = (/** @type {string} */ src) => /^\s*use\s+"room"/m.test(src) && /^\s*let\s+room\b/m.test(src);
 A.splOpenHint = (path, src) => {
   if (P.parse(src).uses?.includes('studio')) return 'Run to open this studio in a separate preview. Your song stays here.';
-  if (path.startsWith('tutorials/')) return 'Run to try the tutorial. Each step waits for you to use the control.';
   if (path.startsWith('macros/')) return 'Edit the function, then Run to apply the call at the bottom.';
   const installed=installedPixel(path);
   if (installed) return 'Preview the '+installed.slot.label+' on channel '+(installed.ch+1)+'. Update keeps your changes.';
@@ -2138,7 +2119,7 @@ C.defs('global', [
       : roomScript(U.spl.src) && A.roomRun ? A.roomRun(U.spl.src).then(id => { Object.assign(U.spl, { err: '', line: 0 }); Host.say('YOUR STUDIO ' + id.toUpperCase() + ' IS OPEN, AND KEPT WITH THE OTHERS'); },
       (/** @type {any} */ e) => { Object.assign(U.spl, { err: String(e.message || e), line: e.line | 0 }); Host.say(e.line ? 'LINE ' + e.line + ': ' + e.message : String(e.message || e)); }) : A.splRun(U.spl.src).then(r => {
       if (!r.ok) return Host.say(r.line ? 'LINE ' + r.line + ': ' + r.error : r.error);
-      if (r.tutorial || r.studio) return;
+      if (r.studio) return;
       const updated=A.backdropEdit();
       if (updated) return Host.say('Updated '+updated.scene.name);
       if (A.pixelPlan(U.spl.src)?.backdrop) return Host.say('Saved in Video Scenes');

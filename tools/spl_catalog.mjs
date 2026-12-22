@@ -14,10 +14,11 @@ const wipesDir = process.env.S88_WIPES ? resolve(process.env.S88_WIPES) : join(u
 // Transitions and backdrops are data too, one command and its tags: ui/transitions/NAME.json, ui/backdrops/NN-name.json.
 const dataDirs = { transitions: process.env.S88_TRANSITIONS ? resolve(process.env.S88_TRANSITIONS) : join(ui, 'transitions'),
   backdrops: process.env.S88_BACKDROPS ? resolve(process.env.S88_BACKDROPS) : join(ui, 'backdrops') };
-// Loss Studio panels and tutorials are data that reads as a script: ui/loss/NAME.json and ui/tutorials/NAME.json are
-// checked as the script Script shows for each (S88Spl.lossScript, S88Spl.tutorialScript), in the script's place.
-const viewDirs = { loss: process.env.S88_LOSS ? resolve(process.env.S88_LOSS) : join(ui, 'loss'),
-  tutorials: process.env.S88_TUTORIALS ? resolve(process.env.S88_TUTORIALS) : join(ui, 'tutorials') };
+// Loss Studio panels are data that reads as a script: ui/loss/NAME.json is checked as the script Script shows for it
+// (S88Spl.lossScript), in the script's place.
+const viewDirs = { loss: process.env.S88_LOSS ? resolve(process.env.S88_LOSS) : join(ui, 'loss') };
+// The guided tutorials, a script each beside ui/spl (ui/tutorials/NAME.spl), checked as the Studio reads them (ui/tutorial.js).
+const tutorialsDir = process.env.S88_TUTORIALS ? resolve(process.env.S88_TUTORIALS) : join(ui, 'tutorials');
 const root = process.env.S88_SPL ? resolve(process.env.S88_SPL) : join(ui, 'spl'), out = process.env.S88_SPL_CATALOG ? resolve(process.env.S88_SPL_CATALOG) : join(ui, 'os/app/spl-catalog.js');
 const read = file => readFileSync(file, 'utf8');
 const ctx = createContext({ window: {} });
@@ -28,8 +29,8 @@ for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-man
 
 // Studio commands depend on the cards and tools. Read those literals first,
 // before loading the host that checks calls to tool() in other scripts.
-// ROM wipes, transitions, backdrops, Loss Studio panels and tutorials are data, not scripts: ui/wipes, ui/transitions,
-// ui/backdrops, ui/loss and ui/tutorials (read below), never their old folders in ui/spl.
+// ROM wipes, transitions, backdrops and Loss Studio panels are data, not scripts: ui/wipes, ui/transitions, ui/backdrops
+// and ui/loss (read below), never their old folders in ui/spl.
 const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f) && !['wipes','transitions','backdrops','loss','tutorials'].includes(f.split(sep)[0])).sort();
 // Each transition and backdrop stands in the index where its script stood (kind/name.spl), so the menus keep their order.
 const dataFiles = new Map(Object.entries(dataDirs).flatMap(([kind,dir]) => readdirSync(dir).filter(f => /\.json$/i.test(f))
@@ -103,7 +104,7 @@ if (!paletteSource.ok || !def || def.ps.length || def.body.length!==1 || def.bod
 const {rows:paletteRows}=ctx.window.S88Pix.literalArgs({rows:def.body[0].e});
 ctx.window.S88Pix.loadPalettes(paletteRows);
 
-const folders = ['songs','examples','panels','lessons','tutorials','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes','faces','instruments','stellate-85'];
+const folders = ['songs','examples','panels','lessons','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes','faces','instruments','stellate-85'];
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
 /** @type {string[]} */ const hostLibraries = [];
 const artwork = iconNames(), metadata = {}, libraries = {}, paths = {};
@@ -154,18 +155,13 @@ function readData({kind, file, dir}) {
     }
   } catch (e) { fail(e.message); }
 }
-// A Loss Studio panel or tutorial, checked as data, then as the script it shows as
-function viewScript({kind, file, dir}) {
+// A Loss Studio panel, checked as data, then as the script it shows as
+function viewScript({file, dir}) {
   const d = JSON.parse(read(join(dir,file))), line = v => typeof v==='string' && !/[\r\n]/.test(v);
   if (!d || typeof d!=='object' || Array.isArray(d)) throw Error('Write one JSON object');
-  if (kind==='loss') {
-    if (Object.keys(d).some(k=>!['title','about','panel'].includes(k)) || !line(d.title) || !line(d.about) || !Array.isArray(d.panel))
-      throw Error('Give a title, an about (one line each) and a panel');
-    return S.lossScript(d);
-  }
-  if (typeof d.title!=='string' || !Array.isArray(d.steps) || d.steps.some(st=>!st || typeof st!=='object' || typeof st.watch!=='string' || typeof st.say!=='string'))
-    throw Error('Give a title, the header and steps, each with watch and say');
-  return S.tutorialScript(d);
+  if (Object.keys(d).some(k=>!['title','about','panel'].includes(k)) || !line(d.title) || !line(d.about) || !Array.isArray(d.panel))
+    throw Error('Give a title, an about (one line each) and a panel');
+  return S.lossScript(d);
 }
 for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort()) {
   if (dataFiles.has(path)) { readData(dataFiles.get(path)); continue; }
@@ -370,12 +366,6 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
     if (!parsed.uses.includes('panels') || !label || !tip) fail('Include use "panels", a literal let title and a short # description');
     panels.push({ name, label, tip, pitched: /^# @pitched\s*$/m.test(source) });
   }
-  if (kind === 'tutorials') {
-    const t=ctx.window.S88Spl.tutorial(parsed,name);
-    if (!t) fail('Start with tutorial("TITLE", {page: "notes"})');
-    else if (!t.ok) fail('line '+t.line+' — '+t.error);
-    else tutorials.push(t.value);
-  }
   if (kind === 'lessons') {
     let step=false, goal=false;
     for (const line of source.split(/\r?\n/)) {
@@ -453,6 +443,16 @@ for (const line of read(join(root, 'first.txt')).split(/\r?\n/)) {
 if (picks.length !== 12) errors.push('ui/spl/first.txt: choose twelve starting points');
 // These slots have no native fallback. Moving them would change saved cues.
 for (let i=0;i<372;i++) if (!wipeCode[i]) errors.push('Missing wipe '+i);
+// The guided tutorials, each read as the Studio reads it
+{ const filename=join(ui,'tutorial.js'); runInContext(read(filename),ctx,{filename}); }
+for (const file of readdirSync(tutorialsDir).filter(f=>f.endsWith('.spl')).sort()) {
+  const id=file.slice(0,-4), fail=message=>errors.push('ui/tutorials/'+file+': '+message);
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) { fail('Use lowercase letters, digits and hyphens'); continue; }
+  try { const t=await ctx.window.S88Tutorial.read(read(join(tutorialsDir,file)));
+    tutorials.push({id,path:'tutorials/'+file,title:t.title,about:t.about,steps:t.steps.length,order:t.order??999});
+  } catch (e) { fail(e.message); }
+}
+tutorials.sort((a,b)=>a.order-b.order);
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 for (const names of Object.values(files)) names.sort();
 studies.sort((a,b) => a.order - b.order);
@@ -474,7 +474,6 @@ const text = [
   'window.S88App.editorStudios = ' + JSON.stringify(editorStudios) + ';',
   'window.S88App.splStudios = ' + JSON.stringify(studios) + ';',
   'window.S88App.splPicks = ' + rows(picks) + ';',
-  'window.S88App.tutorials = ' + rows(tutorials.sort((a,b)=>(a.order??999)-(b.order??999))) + ';',
   'window.S88App.studies = ' + rows(studies.map(o => o.entry)) + ';',
   'window.S88App.lossPanels = ' + JSON.stringify(lossPanels) + ';',
   'window.S88App.splPictureSources = ' + rows(pixels.filter(p=>p.kind==='GEN').map(({file,cost})=>({file,cost}))) + ';',
@@ -525,11 +524,11 @@ const racksText=JSON.stringify({
     return {id,title:m.title||id,design:designOf(id),about:m.about||'',cabinet}; }),
   modules, libs:Object.fromEntries(readdirSync(join(root,'libraries'),{recursive:true}).filter(f=>f.endsWith('.spl')).map(f=>f.split(sep).join('/')).sort().map(f=>[f.split('/').at(-1).slice(0,-4),f])),
 },null,1)+'\n';
-// (SYS > MODULES lists the same racks, from ui/library-index.json; its other lists have their own tools)
+// (SYS > MODULES lists the same racks, and the tutorials, from ui/library-index.json; its other lists have their own tools)
 const libraryFile=join(ui,'library-index.json'), library=read(libraryFile);
-const libraryText=JSON.stringify(Object.assign(JSON.parse(library),{racks:JSON.parse(racksText).racks.map(({id,title,about})=>({id,path:'spl/racks/'+id+'.spl',name:title.toUpperCase(),kind:'rack',about}))}));
+const libraryText=JSON.stringify(Object.assign(JSON.parse(library),{racks:JSON.parse(racksText).racks.map(({id,title,about})=>({id,path:'spl/racks/'+id+'.spl',name:title.toUpperCase(),kind:'rack',about})),tutorials}));
 if (process.argv.includes('--check')) {
-  if (libraryText!==library.trimEnd()) { console.error('The racks in the module list are stale. Run npm run spl:index and include ui/library-index.json.'); process.exit(1); }
+  if (libraryText!==library.trimEnd()) { console.error('The racks or tutorials in the module list are stale. Run npm run spl:index and include ui/library-index.json.'); process.exit(1); }
   if (racksText!==read(racksFile)) { console.error('The rack page\'s list is stale. Run npm run spl:index and include ui/spl/racks.json.'); process.exit(1); }
   if (paletteText!==read(paletteFile)) { console.error('Palette ROM is stale. Run npm run spl:index.'); process.exit(1); }
   if (romText!==read(romFile)) { console.error('Wipe ROM is stale. Run npm run spl:index.'); process.exit(1); }

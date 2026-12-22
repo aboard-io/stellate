@@ -51,9 +51,8 @@ const SHAPE = {
   modFocus: -1, // MOD: the route a MODULATE made (lit)
   modScroll: 0, // MOD: the matrix scrolled down, pixels // CHORDS and the chord lane: the sequence, the chord being edited
   transport: null, // the transport's statechart state (ui/os/core/transport.js), set at start
-  // HELP (the manual): the chapter shown, the command looked up (its row lit), the page it was opened from; the tutorial
-  // under way (its key, '' none) and the step it is on
-  help: { ch: 'machine', cmd: '', from: '', tut: '', step: 0 },
+  // HELP (the manual): the chapter shown, the command looked up (its row lit), the page it was opened from
+  help: { ch: 'machine', cmd: '', from: '' },
 };
 /** @param {unknown} v */
 const kindOf = v => v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v;

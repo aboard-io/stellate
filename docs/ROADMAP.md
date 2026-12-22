@@ -88,15 +88,7 @@ The sections below retain detailed domain checklists and evidence for shipped mi
 
 [Make a variation](IPHONE.md#make-a-variation) in Acid and Pulse lets players try linked repeats and independent copies on their draft, then points out the first changed hit and waits for playback to reach it in both sections. The [phone walkthrough](../tests/browser/studio-guide.mjs) checks feedback through step 256, follows both playheads to the changed hit, compares both sections in song and loop playback and reverses the edits. A first-time player still needs to try it.
 
-[Listening steps](../ui/tutorials/README.md#follow-a-return-by-ear) in The Return, Minuet and Rock follow the song through section changes. The [browser clock check](../tests/browser/tutorial-listen.mjs) verifies that the spotlight follows a silent three-section song through a shared scene and waits for the ending before offering Next.
-
-All five SPL tutorials now run on both displays. [Rock](../ui/tutorials/rock.json) keeps both pitches of the guitar chord visible and lets the player hear the backbeat before adding guitar. Its [touch test](../tests/ui/lores.js) checks the guitar entrance and a cancelled export followed by a successful retry.
-
-[One Picture](../ui/tutorials/mirror.json) checks the painted frame before the mirror exercise. The [browser check](../tests/browser/tutorial-picture.mjs) draws on both halves, trims the shared edge and finds the earlier dissolve. The touch walkthrough covers the dotted grip and the compact LEN control.
-
-[Acid House](../ui/tutorials/acid.json) follows the player's own bass notes across both touch pages. The [filter exercise](../tests/browser/tutorial-sweep.mjs) waits for a sweep in both directions during playback. The [touch walkthrough](../tests/ui/lores.js) changes an accent in a copied pattern, checks Undo, compares both sections and saves.
-
-[Minuet](../ui/tutorials/minuet.json) now runs on both displays. The [touch walkthrough](../tests/ui/lores.js) checks Setup, preset choices, drawing through a beat, counting pattern repeats and saving. [Save checks](../tests/ui/help.js) cover refused writes and stale replies.
+The five [guided tutorials](../ui/tutorials/README.md) are a card beside the Studio, on the open song. Each step is checked against the song itself, so any way of doing it counts and Undo takes it back. The [browser check](../tests/browser/tutorials.mjs) does every step by the Studio's own controls, and looks at each step's place on a phone. The notes page has no lane for slides and accents, so Acid house sets them with the REPL.
 
 ## Read the instrument at playing size
 

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5399,
+ "count": 5269,
  "strings": [
   {
    "id": "001698d357",
@@ -78,6 +78,13 @@
    "text": "Fold the melody",
    "at": [
     "panels/fold:5 let title"
+   ]
+  },
+  {
+   "id": "0094ea309a",
+   "text": "Press ADD. Choose Shapes, then Circle.",
+   "at": [
+    "tutorials/mirror:19 map:ask"
    ]
   },
   {
@@ -189,13 +196,6 @@
    ]
   },
   {
-   "id": "01b80a71a0",
-   "text": "NEW SCENE",
-   "at": [
-    "tutorials/mirror:20 map:touch"
-   ]
-  },
-  {
    "id": "01b9975976",
    "text": "Ladder filter resonance",
    "at": [
@@ -301,13 +301,6 @@
    ]
   },
   {
-   "id": "024282ecbd",
-   "text": "A scene chooses the patterns. Each section sets how long they play.",
-   "at": [
-    "tutorials/minuet:127 map:guide"
-   ]
-  },
-  {
    "id": "024600674c",
    "text": "Lengthen the breath",
    "at": [
@@ -359,6 +352,13 @@
    ]
   },
   {
+   "id": "029e7a7d04",
+   "text": "The rows of the key are now coloured in the note editor, with G as home.",
+   "at": [
+    "tutorials/minuet:21 map:recap"
+   ]
+  },
+  {
    "id": "02ab15f630",
    "text": "EACH NOTE DIVIDED INTO REPEATS: A COUNT OF PIECES OR ONE A STEP, THEIR VELOCITIES SHAPED",
    "at": [
@@ -395,13 +395,6 @@
    ]
   },
   {
-   "id": "02ffcb867d",
-   "text": "Click the first LOOP and choose PLAY FROM HERE. Does the return feel final?",
-   "at": [
-    "tutorials/return:112 watch(text)"
-   ]
-  },
-  {
    "id": "0305e6ba82",
    "text": "Bass Split patch",
    "at": [
@@ -414,13 +407,6 @@
    "text": "A recorded bowed cymbal over a synthesised string.",
    "at": [
     "presets/texture:109 map:about"
-   ]
-  },
-  {
-   "id": "030e011c02",
-   "text": "Two sections, one scene. Look for LOOP twice. Both sections follow the same pattern choices.",
-   "at": [
-    "tutorials/acid:154 map:done"
    ]
   },
   {
@@ -504,7 +490,7 @@
    "id": "03605bd7aa",
    "text": "Tuck the bass under the break",
    "at": [
-    "studios/breaks-resample:18 step(goal)"
+    "studios/breaks-resample:22 step(goal)"
    ]
   },
   {
@@ -512,20 +498,6 @@
    "text": "Each bar hurries and gives the time back (below 0: holds, then hurries)",
    "at": [
     "libraries/ui-tl-top:21 map:tip"
-   ]
-  },
-  {
-   "id": "037cd88291",
-   "text": "Listen to the bass.",
-   "at": [
-    "tutorials/acid:184 map:touch"
-   ]
-  },
-  {
-   "id": "0381e0652c",
-   "text": "Call the opening A and the middle B. Bringing A back gives you A-B-A.",
-   "at": [
-    "tutorials/return:80 map:guide"
    ]
   },
   {
@@ -543,13 +515,6 @@
    ]
   },
   {
-   "id": "038ea3d353",
-   "text": "Listen for the kick.",
-   "at": [
-    "tutorials/acid:137 map:touch"
-   ]
-  },
-  {
    "id": "0393e17912",
    "text": "Keep the repeat and turn off its changes.",
    "at": [
@@ -562,14 +527,6 @@
    "text": "How fast the tract moves between vowels",
    "at": [
     "instruments/hammered-voice:15 control(tip)"
-   ]
-  },
-  {
-   "id": "03a0201cc0",
-   "text": "BASS",
-   "at": [
-    "tutorials/acid:167 map:touch",
-    "tutorials/rock:97 map:touch"
    ]
   },
   {
@@ -792,13 +749,6 @@
    ]
   },
   {
-   "id": "054f23ab63",
-   "text": "RESTORE the reflection.",
-   "at": [
-    "tutorials/mirror:108 map:touch"
-   ]
-  },
-  {
    "id": "0570259db1",
    "text": "Tap along with the pluck. Count four beats before it comes back.",
    "at": [
@@ -809,7 +759,7 @@
    "id": "057a5d791f",
    "text": "High resonance focuses energy at the cutoff frequency, making filtered bass sweeps pop out of a dense break.",
    "at": [
-    "studios/breaks-resample:27 step(recap)"
+    "studios/breaks-resample:31 step(recap)"
    ]
   },
   {
@@ -855,6 +805,13 @@
     "studios/cabinet:21 knobrange(label)",
     "studios/drum-and-bass:116 knobrange(label)",
     "studios/east-coast:21 knobrange(label)"
+   ]
+  },
+  {
+   "id": "05bed9aa66",
+   "text": "One note at the start",
+   "at": [
+    "tutorials/return:10 map:goal"
    ]
   },
   {
@@ -1120,6 +1077,13 @@
    "max": 12
   },
   {
+   "id": "07c11e1bc4",
+   "text": "A harpsichord plucks its strings, so every note is as loud as the next.",
+   "at": [
+    "tutorials/minuet:28 map:recap"
+   ]
+  },
+  {
    "id": "07ca30e421",
    "text": "Sweep a low-pass filter above and below the cutoff in time with the song.",
    "at": [
@@ -1199,13 +1163,6 @@
    ]
   },
   {
-   "id": "0848869191",
-   "text": "Snare on two and four.",
-   "at": [
-    "tutorials/rock:61 map:touch"
-   ]
-  },
-  {
    "id": "085fa3b998",
    "text": "Matrix Strings",
    "at": [
@@ -1282,13 +1239,6 @@
    "text": "THE ANSWER",
    "at": [
     "lessons/fugue:35 step(title)"
-   ]
-  },
-  {
-   "id": "09103fecef",
-   "text": "ADD SECTION",
-   "at": [
-    "tutorials/rock:106 map:touch"
    ]
   },
   {
@@ -1429,10 +1379,10 @@
    ]
   },
   {
-   "id": "0a06ba7e25",
-   "text": "Slide CUT slowly.",
+   "id": "0a0ec4287d",
+   "text": "Get the fourth track's clip back with the first small button and open it. Make its pattern 12 steps long. Draw one note on step 1, then drag its right edge to the end of the bar.",
    "at": [
-    "tutorials/acid:125 map:touch"
+    "tutorials/minuet:53 map:ask"
    ]
   },
   {
@@ -1447,13 +1397,6 @@
    "text": "Sing the lower note, A, through the higher E. Both plucks have the same strength.",
    "at": [
     "lessons/string:35 say"
-   ]
-  },
-  {
-   "id": "0a42eab500",
-   "text": "Tap to stress a note.",
-   "at": [
-    "tutorials/acid:118 map:touch"
    ]
   },
   {
@@ -1491,13 +1434,6 @@
     "wipes/29-rain:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "0a9175976d",
-   "text": "On NOTES, set STEPS to 12 for the cello too.",
-   "at": [
-    "tutorials/minuet:93 watch(text)"
-   ]
   },
   {
    "id": "0aaaf19d57",
@@ -1609,7 +1545,6 @@
    "at": [
     "studios/acid-line:18 drumrow(label)",
     "studios/acid:14 padbutton(label)",
-    "studios/drum-and-bass:108 hit(label)",
     "studios/pulse:13 padbutton(label)"
    ]
   },
@@ -1688,6 +1623,13 @@
    ]
   },
   {
+   "id": "0c0234e75d",
+   "text": "A different ending",
+   "at": [
+    "tutorials/return:52 map:goal"
+   ]
+  },
+  {
    "id": "0c07720141",
    "text": "F MAJ",
    "at": [
@@ -1716,13 +1658,6 @@
    ]
   },
   {
-   "id": "0c3451cd55",
-   "text": "The backbeat stays steady. Which sounds bigger, the opening or the next section?",
-   "at": [
-    "tutorials/rock:137 map:guide"
-   ]
-  },
-  {
    "id": "0c3795695c",
    "text": "Modeled Grand morphing into shimmer grains.",
    "at": [
@@ -1744,13 +1679,6 @@
    ]
   },
   {
-   "id": "0c56d45617",
-   "text": "Click the outlined guitar cell in section 1. Choose REST to let drums and bass open the song.",
-   "at": [
-    "tutorials/rock:122 watch(text)"
-   ]
-  },
-  {
    "id": "0c5bc25224",
    "text": "Two oscillators bending and folding each other.",
    "at": [
@@ -1769,6 +1697,13 @@
    "text": "Listen to just the notes on your taps. Check for parallel fifths or octaves across those beats.",
    "at": [
     "courses/counterpoint:124 card(text)"
+   ]
+  },
+  {
+   "id": "0c80b3e583",
+   "text": "Listen across the change",
+   "at": [
+    "tutorials/acid:108 map:goal"
    ]
   },
   {
@@ -1977,20 +1912,6 @@
    ]
   },
   {
-   "id": "0dcca7fe8a",
-   "text": "In ARRANGE, choose ADD beside SCENES. Pick the opening scene to hear your loop for four more bars.",
-   "at": [
-    "tutorials/acid:148 watch(text)"
-   ]
-  },
-  {
-   "id": "0dce0bd0a8",
-   "text": "Follow KEYS from left to right. Find the opening, the rest and the new ending.",
-   "at": [
-    "tutorials/return:118 map:guide"
-   ]
-  },
-  {
    "id": "0de42488e1",
    "text": "Pins plucking a steel comb on a thin wooden lid.",
    "at": [
@@ -2112,13 +2033,6 @@
    ]
   },
   {
-   "id": "0e7a02d0e0",
-   "text": "Save any work you want to keep. Open EMPTY SONG in FILES to start your film.",
-   "at": [
-    "tutorials/mirror:11 watch(text)"
-   ]
-  },
-  {
    "id": "0e85666c89",
    "text": "Add a fifth above that octave. Listen for the chord inside one note.",
    "at": [
@@ -2143,13 +2057,6 @@
    "max": 40
   },
   {
-   "id": "0e9693d405",
-   "text": "SECTION 2 KEYS",
-   "at": [
-    "tutorials/return:68 map:touch"
-   ]
-  },
-  {
    "id": "0e9ab492f7",
    "text": "Lower Fuzz, then raise Bias. Listen for a brighter edge as the two halves of the wave become uneven.",
    "at": [
@@ -2162,6 +2069,13 @@
    "text": "Sound on sound lays each pass over the last. Les Paul made whole bands of himself this way.",
    "at": [
     "studios/tape:66 tapestep(recap)"
+   ]
+  },
+  {
+   "id": "0ea125c981",
+   "text": "In the third row, click steps 5 and 13. In this kit it is a clap.",
+   "at": [
+    "tutorials/acid:32 map:ask"
    ]
   },
   {
@@ -2207,10 +2121,10 @@
    ]
   },
   {
-   "id": "0edea9f02b",
-   "text": "Pick MIRROR, then APPLY.",
+   "id": "0ede68d0c1",
+   "text": "That was a mix: tempo, the one, the beat, the bass, the fade.",
    "at": [
-    "tutorials/mirror:90 map:touch"
+    "studios/dj:52 djstep(recap)"
    ]
   },
   {
@@ -2235,13 +2149,6 @@
    ]
   },
   {
-   "id": "0eeb0bae00",
-   "text": "Choose COPY SCENE to make the middle section. You can silence a part here and keep it in the opening.",
-   "at": [
-    "tutorials/return:59 watch(text)"
-   ]
-  },
-  {
    "id": "0eef0b0b4a",
    "text": "Draw a path",
    "at": [
@@ -2256,15 +2163,6 @@
     "studios/tool-wobbulator:3 @about"
    ],
    "max": 80
-  },
-  {
-   "id": "0f05c22501",
-   "text": "MANGLE AT BAR 3",
-   "at": [
-    "tutorials/mirror:90 map:touch",
-    "tutorials/mirror:99 map:touch",
-    "tutorials/mirror:108 map:touch"
-   ]
   },
   {
    "id": "0f0973483d",
@@ -2337,13 +2235,6 @@
     "effects/ping-pong:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "0fb25e913d",
-   "text": "A scene chooses a pattern or a rest for each track. A section sets how long the scene plays.",
-   "at": [
-    "tutorials/rock:108 map:guide"
-   ]
   },
   {
    "id": "0fb31a6e00",
@@ -2470,13 +2361,6 @@
    "max": 180
   },
   {
-   "id": "1034e6044f",
-   "text": "POWER CHORD",
-   "at": [
-    "tutorials/rock:80 map:touch"
-   ]
-  },
-  {
    "id": "10369f7d09",
    "text": "Tap a KICK slice, then cells 1 and 11 of the grid. Two kicks, the second one late.",
    "at": [
@@ -2498,6 +2382,13 @@
    ]
   },
   {
+   "id": "1075bbd9c5",
+   "text": "The third section is the first one again, but now it is a return, because you missed it.",
+   "at": [
+    "tutorials/return:49 map:recap"
+   ]
+  },
+  {
    "id": "108713261f",
    "text": "Pass pitches around a circle. Leave the rhythm where it is.",
    "at": [
@@ -2505,10 +2396,24 @@
    ]
   },
   {
+   "id": "109259ef37",
+   "text": "The second picture starts out the same as the first. One change is enough to make it an answer.",
+   "at": [
+    "tutorials/mirror:36 map:recap"
+   ]
+  },
+  {
    "id": "1096864492",
    "text": "Stellate 88 Component Library",
    "at": [
     "libraries/ui-home:40 map:title"
+   ]
+  },
+  {
+   "id": "10aba43418",
+   "text": "A power chord",
+   "at": [
+    "tutorials/rock:59 map:goal"
    ]
   },
   {
@@ -2612,13 +2517,6 @@
    ]
   },
   {
-   "id": "1155695e9c",
-   "text": "Listen for the first beat of the dance as the second section begins.",
-   "at": [
-    "tutorials/minuet:139 map:guide"
-   ]
-  },
-  {
    "id": "11594d8ebb",
    "text": "Clock the envelopes",
    "at": [
@@ -2659,7 +2557,7 @@
    "at": [
     "studios/acid-line:21 knobrange(label)",
     "studios/acid:24 takebar(label)",
-    "studios/breaks-resample:14 knobrange(label)",
+    "studios/breaks-resample:18 knobrange(label)",
     "studios/cabinet:20 knobrange(label)",
     "studios/drum-and-bass:116 knobrange(label)",
     "studios/east-coast:19 knobrange(label)"
@@ -2758,14 +2656,6 @@
    ]
   },
   {
-   "id": "121837ac4c",
-   "text": "Guitar joins the beat.",
-   "at": [
-    "tutorials/rock:135 map:listen"
-   ],
-   "max": 30
-  },
-  {
    "id": "12213215f4",
    "text": "octaves. GATE is held while the key is; VELOCITY how hard it was struck.",
    "at": [
@@ -2837,21 +2727,6 @@
     "libraries/studios:187 map:title"
    ],
    "max": 12
-  },
-  {
-   "id": "12ef52ad71",
-   "text": "Remember the bass accents.",
-   "at": [
-    "tutorials/acid:186 map:listen"
-   ],
-   "max": 30
-  },
-  {
-   "id": "12f454cf7c",
-   "text": "Set BARS to 2. A section tells the song how long to play a scene.",
-   "at": [
-    "tutorials/return:51 watch(text)"
-   ]
   },
   {
    "id": "12f84551ea",
@@ -2967,6 +2842,22 @@
    ]
   },
   {
+   "id": "13a1eb323f",
+   "text": "A part that rests first has an entrance to make.",
+   "at": [
+    "tutorials/rock:91 map:recap"
+   ]
+  },
+  {
+   "id": "13a7864d62",
+   "text": "Minuet",
+   "at": [
+    "tutorials/minuet:1 @title",
+    "tutorials/minuet:4 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "13aab23e58",
    "text": "Use the track to shape Input B. Without a second input, two saws follow the latest note.",
    "at": [
@@ -2996,10 +2887,24 @@
    ]
   },
   {
+   "id": "13c109755f",
+   "text": "Get the second track's clip back with the first small button and open it. Make its pattern 12 steps long. Draw a note on steps 1, 5 and 9.",
+   "at": [
+    "tutorials/minuet:67 map:ask"
+   ]
+  },
+  {
    "id": "13d91ceceb",
    "text": "Tap along with the left hand. Hear the right hand enter between taps and hold across the next beat.",
    "at": [
     "repertoire/maple-leaf-rag:9 map:listen"
+   ]
+  },
+  {
+   "id": "13e6065ab7",
+   "text": "Choose the cello",
+   "at": [
+    "tutorials/minuet:59 map:goal"
    ]
   },
   {
@@ -3166,13 +3071,6 @@
    ]
   },
   {
-   "id": "14f97ac33c",
-   "text": "Both scenes start with the same patterns.",
-   "at": [
-    "tutorials/rock:109 map:done"
-   ]
-  },
-  {
    "id": "150b7d7b44",
    "text": "Where the bow meets the bar, the end or further in",
    "at": [
@@ -3208,6 +3106,13 @@
    ]
   },
   {
+   "id": "156ed20c93",
+   "text": "The lines moving past are its beats. A heavy line starts each bar: one, two, three, four.",
+   "at": [
+    "studios/dj:17 djstep(recap)"
+   ]
+  },
+  {
    "id": "15727c1379",
    "text": "Resonance",
    "at": [
@@ -3238,13 +3143,6 @@
     "wipes/364-staircase:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "15da975a45",
-   "text": "Choose RESTORE to bring back the reflection. The first clip stays on the left.",
-   "at": [
-    "tutorials/mirror:107 watch(text)"
-   ]
   },
   {
    "id": "15e6e30b2f",
@@ -3283,20 +3181,6 @@
    "max": 180
   },
   {
-   "id": "160bd1654a",
-   "text": "Count a court dance in three. Learn how four turns of a short pattern fit into three bars on the ruler.",
-   "at": [
-    "tutorials/minuet:4 map:about"
-   ]
-  },
-  {
-   "id": "1622838ef9",
-   "text": "Drag the tempo on the top bar to 124 beats per minute. You can also double-click and type 124.",
-   "at": [
-    "tutorials/acid:17 watch(text)"
-   ]
-  },
-  {
    "id": "16265274e0",
    "text": "A drum beat under a sliding acid bass at 128.",
    "at": [
@@ -3330,14 +3214,6 @@
    "text": "The 212 dodecamodule: a dozen small modules on one panel, what a player needs beside a pair of oscillators. A",
    "at": [
     "libraries/west200-generators:385 @module about"
-   ]
-  },
-  {
-   "id": "166fc0af1f",
-   "text": "SMART MIX",
-   "at": [
-    "tutorials/acid:143 map:touch",
-    "tutorials/rock:143 map:touch"
    ]
   },
   {
@@ -3448,13 +3324,6 @@
    ]
   },
   {
-   "id": "16fddb111e",
-   "text": "Turn MODE 1 on 281 FUNCTIONS 1 to 1. It strikes five times a second now.",
-   "at": [
-    "studios/west-200:50 step(ask)"
-   ]
-  },
-  {
    "id": "170b11b6e6",
    "text": "Morphing spectral wavetable, shimmer halo.",
    "at": [
@@ -3475,6 +3344,13 @@
     "effects/folder-2x:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "174c862ffe",
+   "text": "Open the sound of the first track with the last of the four small buttons in its head. Press INIT and choose Acoustic kit, then Power kit, sampled.",
+   "at": [
+    "tutorials/rock:18 map:ask"
+   ]
   },
   {
    "id": "174eb21ee7",
@@ -3534,13 +3410,6 @@
    ]
   },
   {
-   "id": "17c7a4a5d8",
-   "text": "Tap two side by side.",
-   "at": [
-    "tutorials/acid:96 map:touch"
-   ]
-  },
-  {
    "id": "17cc2c1482",
    "text": "The 904B: a four-pole high pass, 24 dB an octave, to thin a sound from below or, with the 904A and the 904C, to make",
    "at": [
@@ -3566,13 +3435,6 @@
    "text": "A lighter recorded kit with a singing ride.",
    "at": [
     "presets/acoustic:146 map:about"
-   ]
-  },
-  {
-   "id": "17e218ab3f",
-   "text": "Pick COPY NOTES.",
-   "at": [
-    "tutorials/return:95 map:touch"
    ]
   },
   {
@@ -3632,13 +3494,6 @@
    ]
   },
   {
-   "id": "183cae0d6b",
-   "text": "One long note lasts as long as the three short ones.",
-   "at": [
-    "tutorials/minuet:81 map:done"
-   ]
-  },
-  {
    "id": "1846d6a975",
    "text": "Turn up Scratch. Try a four-bar loop so the stylus crosses the mark several times.",
    "at": [
@@ -3669,13 +3524,6 @@
    "max": 40
   },
   {
-   "id": "1881c0c6ed",
-   "text": "Set SCALE to MAJOR.",
-   "at": [
-    "tutorials/minuet:24 watch(text)"
-   ]
-  },
-  {
    "id": "1889cf9327",
    "text": "~ f4,a4 | ~ d4,f4 | ~ bb3,d4 | ~ c#4,e4",
    "at": [
@@ -3699,13 +3547,6 @@
     "wipes/29-rain:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "18aae2b21f",
-   "text": "Make three sections from two notes. Let one voice fall silent, then bring it back with a different ending.",
-   "at": [
-    "tutorials/return:4 map:about"
-   ]
   },
   {
    "id": "18d06ede05",
@@ -3763,13 +3604,6 @@
    "text": "The balanced modulator: carrier times signal, so only their sum and difference are heard. Jacks: CARRIER, SIGNAL;",
    "at": [
     "libraries/west:113 @module about"
-   ]
-  },
-  {
-   "id": "193c073323",
-   "text": "In ARRANGE, click the first LOOP heading and choose PLAY FROM HERE. Listen for the change in bass emphasis.",
-   "at": [
-    "tutorials/acid:183 watch(text)"
    ]
   },
   {
@@ -3834,13 +3668,6 @@
    "text": "8-mode bronze partials, FM clang.",
    "at": [
     "presets/recipes:133 map:about"
-   ]
-  },
-  {
-   "id": "1982e8d3ab",
-   "text": "Press PLAY. Count ONE two three as the harpsichord comes round. Can you keep counting without looking at the grid?",
-   "at": [
-    "tutorials/minuet:110 watch(text)"
    ]
   },
   {
@@ -4037,13 +3864,6 @@
    ]
   },
   {
-   "id": "1a6f32d366",
-   "text": "Kick 2",
-   "at": [
-    "studios/drum-and-bass:106 hit(label)"
-   ]
-  },
-  {
    "id": "1a8e8d0814",
    "text": "FLT ENV AMT",
    "at": [
@@ -4132,6 +3952,13 @@
    ]
   },
   {
+   "id": "1b48dd000a",
+   "text": "This track plays one note at a time (MONO), which is what lets one note slide into the next.",
+   "at": [
+    "tutorials/acid:56 map:recap"
+   ]
+  },
+  {
    "id": "1b5037aac6",
    "text": "One moment of a string section held as long as the key.",
    "at": [
@@ -4143,13 +3970,6 @@
    "text": "The modelled grand with softer hammers.",
    "at": [
     "presets/kinds:310 map:about"
-   ]
-  },
-  {
-   "id": "1b7698ad8c",
-   "text": "That was a mix: tempo, the one, the beat, the bass, the fade. Open DJ DECKS and try any two songs.",
-   "at": [
-    "studios/dj:52 djstep(recap)"
    ]
   },
   {
@@ -4190,13 +4010,6 @@
    ]
   },
   {
-   "id": "1bace26351",
-   "text": "All three parts now return together every 12 steps.",
-   "at": [
-    "tutorials/minuet:97 map:done"
-   ]
-  },
-  {
    "id": "1bb4a4eaf9",
    "text": "Audition genre-idiomatic grooves, sibling-genre takes, and rhythmic variations — or edit hits directly in the Note Editor.",
    "at": [
@@ -4217,6 +4030,13 @@
     "pictures/80-cassette:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "1be9403625",
+   "text": "The kick",
+   "at": [
+    "tutorials/rock:24 map:goal"
+   ]
   },
   {
    "id": "1bfab6ade9",
@@ -4347,18 +4167,18 @@
    ]
   },
   {
+   "id": "1cfe62941d",
+   "text": "Press the first of the four small buttons in the track's head to get its clip back, and click the clip. In the KICK row, click steps 1, 9 and 11.",
+   "at": [
+    "tutorials/rock:25 map:ask"
+   ]
+  },
+  {
    "id": "1d01ca0900",
    "text": " TOOLS ON ",
    "at": [
     "studios/oscillator-study:42 say",
     "studios/tape-study:28 say"
-   ]
-  },
-  {
-   "id": "1d258ba9ae",
-   "text": "Keep the beat running while you add the bass.",
-   "at": [
-    "tutorials/acid:62 map:done"
    ]
   },
   {
@@ -4397,10 +4217,10 @@
    ]
   },
   {
-   "id": "1d54a32d3e",
-   "text": "Keep all three parts.",
+   "id": "1d571f2c56",
+   "text": "Three bars, four turns",
    "at": [
-    "tutorials/rock:106 map:touch"
+    "tutorials/minuet:73 map:goal"
    ]
   },
   {
@@ -4490,13 +4310,6 @@
    ]
   },
   {
-   "id": "1de4352ed6",
-   "text": "Click the first LOOP heading and choose PLAY FROM HERE. Listen for the high voice to return.",
-   "at": [
-    "tutorials/return:84 watch(text)"
-   ]
-  },
-  {
    "id": "1deda9b265",
    "text": "Glide",
    "at": [
@@ -4548,6 +4361,15 @@
    "max": 40
   },
   {
+   "id": "1e28c2334d",
+   "text": "One picture",
+   "at": [
+    "tutorials/mirror:1 @title",
+    "tutorials/mirror:4 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1e4735419a",
    "text": "EURO COMPLEX OSC",
    "at": [
@@ -4559,13 +4381,6 @@
    "text": "2 a little, as the cabinet left the factory; more on an older one). The drift reaches the bank behind the panel.",
    "at": [
     "libraries/cabinet:79 @module about"
-   ]
-  },
-  {
-   "id": "1e7772071b",
-   "text": "Undo the repeat. Select section 2 and press REPEAT.",
-   "at": [
-    "tutorials/rock:118 map:miss"
    ]
   },
   {
@@ -4590,6 +4405,20 @@
    ]
   },
   {
+   "id": "1ea6c246a6",
+   "text": "Click the KEYS clip on the timeline to open its notes. Then click any row in the first beat, steps 1 to 4.",
+   "at": [
+    "tutorials/return:11 map:ask"
+   ]
+  },
+  {
+   "id": "1eaebc2cfc",
+   "text": "Press DUP on the section.",
+   "at": [
+    "tutorials/minuet:81 map:ask"
+   ]
+  },
+  {
    "id": "1eba140fdd",
    "text": "Jump",
    "at": [
@@ -4601,13 +4430,6 @@
    "text": "A steep curve: nearly a square.",
    "at": [
     "presets/kinds:241 map:about"
-   ]
-  },
-  {
-   "id": "1edd6d975b",
-   "text": "Click the gold part of the ruler at bar 1. This sets the first entrance.",
-   "at": [
-    "tutorials/mirror:57 watch(text)"
    ]
   },
   {
@@ -4658,6 +4480,13 @@
    "text": "EURO KEYS",
    "at": [
     "libraries/euro-sources:4 @module"
+   ]
+  },
+  {
+   "id": "1f3f10da10",
+   "text": "Click your scene in the row at the top. Then press the button with two sheets, Another like it, beside the scene's number.",
+   "at": [
+    "tutorials/mirror:33 map:ask"
    ]
   },
   {
@@ -4754,10 +4583,10 @@
    ]
   },
   {
-   "id": "2003533f87",
-   "text": "ADD SCENE",
+   "id": "20026b4da3",
+   "text": "Beats one and three, and one more half a beat later. The extra kick pushes into the snare.",
    "at": [
-    "tutorials/acid:149 map:touch"
+    "tutorials/rock:28 map:recap"
    ]
   },
   {
@@ -4826,13 +4655,6 @@
    ]
   },
   {
-   "id": "2060ebc715",
-   "text": "Press SAVE to keep this version. Look for it in FILES.",
-   "at": [
-    "tutorials/acid:192 watch(text)"
-   ]
-  },
-  {
    "id": "20659f2226",
    "text": "Sing D, C, B flat, A. Listen for the jump back to D.",
    "at": [
@@ -4859,13 +4681,6 @@
    "text": "The 291 voltage controlled filter, a state-variable one: FREQUENCY in Hz, moved in octaves by FREQ CV, Q its",
    "at": [
     "libraries/west200-shapers:56 @module about"
-   ]
-  },
-  {
-   "id": "20824e60cb",
-   "text": "PICK PAD",
-   "at": [
-    "tutorials/return:36 map:touch"
    ]
   },
   {
@@ -4977,13 +4792,6 @@
    "max": 12
   },
   {
-   "id": "210fb853d2",
-   "text": "Choose STEPS. In the ACCENT row, switch a marked square on or off. The first section keeps its accents.",
-   "at": [
-    "tutorials/acid:176 watch(text)"
-   ]
-  },
-  {
    "id": "21278713d4",
    "text": "A flanger with a strong whistle in its sweep.",
    "at": [
@@ -5003,14 +4811,6 @@
    "text": "NINE IN A CASE: ",
    "at": [
     "racks/eurorack-nine-in-a-case:26 say"
-   ]
-  },
-  {
-   "id": "213440dc7a",
-   "text": "Choose DRUMS in the track list on the left.",
-   "at": [
-    "tutorials/acid:23 watch(text)",
-    "tutorials/rock:23 watch(text)"
    ]
   },
   {
@@ -5074,13 +4874,6 @@
    "max": 80
   },
   {
-   "id": "21a36b65a4",
-   "text": "Saved in FILES.",
-   "at": [
-    "tutorials/minuet:145 map:done"
-   ]
-  },
-  {
    "id": "21a6372dc9",
    "text": "Raise Blur while playing short sounds. Listen to their edges melt into one another.",
    "at": [
@@ -5117,13 +4910,6 @@
     "racks/eurorack-scrapyard:5 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "21d33c389c",
-   "text": "GUITAR",
-   "at": [
-    "tutorials/rock:123 map:touch"
-   ]
   },
   {
    "id": "21d64db23b",
@@ -5200,6 +4986,13 @@
    "text": "A wavetable of vowels that turns slowly from one to the next.",
    "at": [
     "presets/synth:227 map:about"
+   ]
+  },
+  {
+   "id": "2284f0126a",
+   "text": "Go back to the start and play both sections. Count one, two, three, and lean on the one.",
+   "at": [
+    "tutorials/minuet:88 map:ask"
    ]
   },
   {
@@ -5302,7 +5095,7 @@
     "studios/acid-line:23 knobrange(label)",
     "studios/acid:16 stepbutton(label)",
     "studios/acid:21 stepbutton(label)",
-    "studios/breaks-resample:16 knobrange(label)",
+    "studios/breaks-resample:20 knobrange(label)",
     "studios/pulse:15 stepbutton(label)"
    ]
   },
@@ -5375,7 +5168,7 @@
    "id": "23a3297a36",
    "text": "Pull DECAY down short so every 16th-note stab hits tight and percussive.",
    "at": [
-    "studios/breaks-resample:30 step(ask)"
+    "studios/breaks-resample:34 step(ask)"
    ]
   },
   {
@@ -5394,17 +5187,17 @@
    ]
   },
   {
-   "id": "23a9180eca",
-   "text": "Tap bar 3, two bars on.",
-   "at": [
-    "tutorials/mirror:74 map:touch"
-   ]
-  },
-  {
    "id": "23ab143de4",
    "text": "cube: the kind is \"wave\" or \"lfo\", not ",
    "at": [
     "libraries/cube:58 fail"
+   ]
+  },
+  {
+   "id": "23b04a01de",
+   "text": "The clap falls on the second and fourth beats, over the kick. This is the backbeat.",
+   "at": [
+    "tutorials/acid:35 map:recap"
    ]
   },
   {
@@ -5427,13 +5220,6 @@
    "text": "A recorded electric bass slapped with the thumb.",
    "at": [
     "presets/bass:54 map:about"
-   ]
-  },
-  {
-   "id": "23da21c989",
-   "text": "Stack a perfect fifth.",
-   "at": [
-    "tutorials/rock:80 map:touch"
    ]
   },
   {
@@ -5528,6 +5314,13 @@
    "text": "A short pulse that repeats itself, quieter each time.",
    "at": [
     "presets/chip:253 map:about"
+   ]
+  },
+  {
+   "id": "2449e81b73",
+   "text": "G major",
+   "at": [
+    "tutorials/minuet:17 map:goal"
    ]
   },
   {
@@ -5740,24 +5533,10 @@
    ]
   },
   {
-   "id": "256fe65fa3",
-   "text": "Drag dots to bar 2.",
-   "at": [
-    "tutorials/mirror:139 map:touch"
-   ]
-  },
-  {
    "id": "25720469d6",
    "text": "Warm string pluck, classical body recording.",
    "at": [
     "presets/recipes:105 map:about"
-   ]
-  },
-  {
-   "id": "259032a118",
-   "text": "LOOP brings KEYS back.",
-   "at": [
-    "tutorials/return:77 map:touch"
    ]
   },
   {
@@ -5935,13 +5714,6 @@
    ]
   },
   {
-   "id": "2700554ac0",
-   "text": "PITCH",
-   "at": [
-    "tutorials/acid:103 map:touch"
-   ]
-  },
-  {
    "id": "2703cd6b95",
    "text": "A recorded hammered dulcimer that rings into the next note.",
    "at": [
@@ -6069,13 +5841,6 @@
    ]
   },
   {
-   "id": "27be58f9ab",
-   "text": "Can you hear the bass?",
-   "at": [
-    "tutorials/rock:143 map:touch"
-   ]
-  },
-  {
    "id": "27cd4bde5a",
    "text": "A long, dark spring that splashes.",
    "at": [
@@ -6143,10 +5908,25 @@
    "max": 140
   },
   {
+   "id": "2836b1f8aa",
+   "text": "Two scenes of video: one shape on the left, its reflection on the right",
+   "at": [
+    "tutorials/mirror:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "283acc909b",
    "text": ", which cannot start a sound. Put what plays it first: ",
    "at": [
     "libraries/parts:267 fail"
+   ]
+  },
+  {
+   "id": "284feb23d9",
+   "text": "Close the notes. In the SECTIONS row, press DUP on the section.",
+   "at": [
+    "tutorials/rock:81 map:ask"
    ]
   },
   {
@@ -6168,6 +5948,13 @@
    "text": "Note Stretch 100% (Overlap)",
    "at": [
     "libraries/transform-lanes:37 map:title"
+   ]
+  },
+  {
+   "id": "2891c68665",
+   "text": "Open the sound of the second track. Press INIT, choose Bass, then Acid bass, then Acid bass again.",
+   "at": [
+    "tutorials/acid:53 map:ask"
    ]
   },
   {
@@ -6337,13 +6124,6 @@
    "max": 140
   },
   {
-   "id": "29d2e1d9e4",
-   "text": "Open MIX. Listen to the kick and bass together. Which one is easier to pick out?",
-   "at": [
-    "tutorials/acid:136 watch(text)"
-   ]
-  },
-  {
    "id": "29d41904c4",
    "text": "Playback bends pitch live, even on Freeze. For other targets, choose Recopy in Machine.",
    "at": [
@@ -6474,13 +6254,6 @@
    ]
   },
   {
-   "id": "2a6da96aa5",
-   "text": "Which felt better, one bar or two? Set LEN on the first clip to keep your choice.",
-   "at": [
-    "tutorials/mirror:6 map:finish"
-   ]
-  },
-  {
    "id": "2a8913bf31",
    "text": "PARALLELS",
    "at": [
@@ -6602,13 +6375,6 @@
    "text": "B is a little late, its lines trail A's. Press AHEAD, a push at a time, until the lines meet.",
    "at": [
     "studios/dj:25 djstep(ask)"
-   ]
-  },
-  {
-   "id": "2aedf209a3",
-   "text": "The pictures now overlap. Watch one fade into the other.",
-   "at": [
-    "tutorials/mirror:123 map:done"
    ]
   },
   {
@@ -6831,10 +6597,17 @@
    ]
   },
   {
+   "id": "2c66d65e02",
+   "text": "Sweep the filter",
+   "at": [
+    "tutorials/acid:80 map:goal"
+   ]
+  },
+  {
    "id": "2c6aaa7315",
    "text": "Short filter decays turn basslines into rhythmic percussion ready to chop and resample.",
    "at": [
-    "studios/breaks-resample:32 step(recap)"
+    "studios/breaks-resample:36 step(recap)"
    ]
   },
   {
@@ -7070,6 +6843,13 @@
    ]
   },
   {
+   "id": "2dcfc0d01c",
+   "text": "Press DUP on the section, twice. Each press makes a copy that plays the same patterns.",
+   "at": [
+    "tutorials/return:32 map:ask"
+   ]
+  },
+  {
    "id": "2de379b98e",
    "text": "Where the rack stands in its cube, as three voltages, 0 to 1. The point is moved on the Cube page, by a path, a lane or an",
    "at": [
@@ -7130,7 +6910,7 @@
    "id": "2e57f253ec",
    "text": "Dial in resonant squelch",
    "at": [
-    "studios/breaks-resample:23 step(goal)"
+    "studios/breaks-resample:27 step(goal)"
    ]
   },
   {
@@ -7402,6 +7182,13 @@
    "max": 180
   },
   {
+   "id": "2fef9bc9e9",
+   "text": "Section 2 has a pattern of its own now. Section 1 still plays the first.",
+   "at": [
+    "tutorials/acid:98 map:recap"
+   ]
+  },
+  {
    "id": "2ff2945281",
    "text": "Semi +1",
    "at": [
@@ -7546,13 +7333,6 @@
     "studios/tool-tape-loop:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "301a83dbd9",
-   "text": "Set BARS to 3. Each green block is a 12-step turn. Amber shows where the dance breaks off.",
-   "at": [
-    "tutorials/minuet:115 watch(text)"
-   ]
   },
   {
    "id": "301bb78346",
@@ -7763,6 +7543,13 @@
    ]
   },
   {
+   "id": "31cb2a71fd",
+   "text": "Now one of them can be the opening.",
+   "at": [
+    "tutorials/rock:84 map:recap"
+   ]
+  },
+  {
    "id": "31d4798bb9",
    "text": "Raise Feedback to hear the repeats. Lower Tone to take a little more treble away on each pass.",
    "at": [
@@ -7775,13 +7562,6 @@
    "text": "Mark",
    "at": [
     "pictures/tv-ident:9 slider(label)"
-   ]
-  },
-  {
-   "id": "31eb4d69a2",
-   "text": "KEYS starts the phrase.",
-   "at": [
-    "tutorials/return:31 map:done"
    ]
   },
   {
@@ -7803,7 +7583,6 @@
    "text": "Snare",
    "at": [
     "studios/acid:14 padbutton(label)",
-    "studios/drum-and-bass:107 hit(label)",
     "studios/pulse:13 padbutton(label)"
    ]
   },
@@ -7932,6 +7711,14 @@
    "max": 40
   },
   {
+   "id": "32f257a674",
+   "text": "Balance the mix",
+   "at": [
+    "tutorials/acid:101 map:goal",
+    "tutorials/rock:94 map:goal"
+   ]
+  },
+  {
    "id": "330bc210c6",
    "text": "Write F major three times with F, then A, then C in the bass. Put bass and tenor on Lower, alto and soprano on Upper.",
    "at": [
@@ -7943,6 +7730,13 @@
    "text": "Listen for an open hi-hat halfway between each pair of kicks. Try singing only the hats.",
    "at": [
     "courses/drums:35 card(text)"
+   ]
+  },
+  {
+   "id": "330ebf54e3",
+   "text": "Listen in three",
+   "at": [
+    "tutorials/minuet:87 map:goal"
    ]
   },
   {
@@ -8233,13 +8027,6 @@
    "max": 12
   },
   {
-   "id": "34951ca89b",
-   "text": "Listen for the keys starting over as the second bar begins.",
-   "at": [
-    "tutorials/return:55 map:done"
-   ]
-  },
-  {
    "id": "349e14cdcc",
    "text": "A hand bell at five speeds and a gong backwards, round a tape loop.",
    "at": [
@@ -8420,13 +8207,6 @@
    ]
   },
   {
-   "id": "356a30e8c5",
-   "text": "Choose a pitch for each beat. Does the phrase sound different when the last note rises?",
-   "at": [
-    "tutorials/minuet:51 watch(text)"
-   ]
-  },
-  {
    "id": "3571c16c08",
    "text": "Ad te clamamus exsules filii Hevae | ad te suspiramus gementes et flentes",
    "at": [
@@ -8481,13 +8261,6 @@
    "max": 16
   },
   {
-   "id": "35cb8f137e",
-   "text": "REUSE A SCENE",
-   "at": [
-    "tutorials/return:77 map:touch"
-   ]
-  },
-  {
    "id": "35d7bde890",
    "text": "PLAY IN {key} {scale}",
    "at": [
@@ -8514,17 +8287,17 @@
    ]
   },
   {
-   "id": "3600ea7e40",
-   "text": "Choose SCENE AT BAR 1, then PAINT 1. The picture stays until the next cut.",
-   "at": [
-    "tutorials/mirror:65 watch(text)"
-   ]
-  },
-  {
    "id": "36075eef10",
    "text": "Snaps every note at once to C major.",
    "at": [
     "presets/inserts:647 map:about"
+   ]
+  },
+  {
+   "id": "362369c196",
+   "text": "Hold the guitar back",
+   "at": [
+    "tutorials/rock:87 map:goal"
    ]
   },
   {
@@ -8624,6 +8397,13 @@
    "max": 40
   },
   {
+   "id": "36b0e20975",
+   "text": "In the new scene, click the circle in the list. Drag ACROSS to the same distance from the other side: 25 becomes 75.",
+   "at": [
+    "tutorials/mirror:40 map:ask"
+   ]
+  },
+  {
    "id": "36b2164289",
    "text": "Plucked acoustic steel strings, body.",
    "at": [
@@ -8680,6 +8460,13 @@
     "racks/eurorack-scrapyard:6 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "3725681287",
+   "text": "124 beats a minute is a walking pace for dancers. Most house music sits between 118 and 130.",
+   "at": [
+    "tutorials/acid:14 map:recap"
+   ]
   },
   {
    "id": "37460d6c06",
@@ -8761,13 +8548,6 @@
    "text": "FIFTY HERTZ: ",
    "at": [
     "songs/fifty-hertz:199 say"
-   ]
-  },
-  {
-   "id": "37d34930d5",
-   "text": "Choose LOOP again.",
-   "at": [
-    "tutorials/acid:149 map:touch"
    ]
   },
   {
@@ -8865,13 +8645,6 @@
    ]
   },
   {
-   "id": "38441a8679",
-   "text": "On SOUND, choose MONO. The bass plays one note at a time, so a new pitch can take over from the last one.",
-   "at": [
-    "tutorials/acid:73 watch(text)"
-   ]
-  },
-  {
    "id": "386ed834ac",
    "text": "The 1027: ten steps, three rows of a knob each (octaves into a pitch, so 0.25 is three semitones), RATE steps a second,",
    "at": [
@@ -8923,13 +8696,6 @@
    "max": 40
   },
   {
-   "id": "38a4ad5bf0",
-   "text": "Rest the Keys part.",
-   "at": [
-    "tutorials/return:72 map:miss"
-   ]
-  },
-  {
    "id": "38a7702d1c",
    "text": "Scale step",
    "at": [
@@ -8949,13 +8715,6 @@
    "text": "In Notes, each row plays one drum. Tap to add or remove a hit. Four steps make one beat here.",
    "at": [
     "courses/drums:36 card(text)"
-   ]
-  },
-  {
-   "id": "38b01ceddf",
-   "text": "Click the outlined KEYS cell in section 2. Choose REST.",
-   "at": [
-    "tutorials/return:67 watch(text)"
    ]
   },
   {
@@ -9069,13 +8828,6 @@
    ]
   },
   {
-   "id": "394bad8a29",
-   "text": "FIRST CLIP",
-   "at": [
-    "tutorials/mirror:139 map:touch"
-   ]
-  },
-  {
    "id": "394e3c60f2",
    "text": "Listen for a gap after halfway, then a pickup into the next bar.",
    "at": [
@@ -9091,13 +8843,6 @@
    ]
   },
   {
-   "id": "395b9bafac",
-   "text": "Try resting the drums instead of the guitar in the opening. Which entrance makes the biggest change?",
-   "at": [
-    "tutorials/rock:5 map:finish"
-   ]
-  },
-  {
    "id": "3961dd2ad3",
    "text": "Two semis",
    "at": [
@@ -9110,13 +8855,6 @@
    "text": "Count to three. On which beat does the left hand answer the bass?",
    "at": [
     "repertoire/mazurka:11 map:question"
-   ]
-  },
-  {
-   "id": "39854699c4",
-   "text": "Editing the shared pattern changes both ends. Copy its notes to change just the return.",
-   "at": [
-    "tutorials/return:98 map:guide"
    ]
   },
   {
@@ -9243,6 +8981,13 @@
    ]
   },
   {
+   "id": "3a32d019d0",
+   "text": "Press the key button at the top, C MINOR. Choose Key, then G. Press it again and choose Scale, then MAJOR.",
+   "at": [
+    "tutorials/minuet:18 map:ask"
+   ]
+  },
+  {
    "id": "3a336d4180",
    "text": "THREE AGAINST TWO",
    "at": [
@@ -9276,6 +9021,13 @@
    "text": "Move mostly by step. After a leap larger than a fourth, step back. Approach the end by step in opposite directions.",
    "at": [
     "courses/counterpoint:68 card(text)"
+   ]
+  },
+  {
+   "id": "3a761f9059",
+   "text": "In a dance each strain is played twice, so the dancers know where they are.",
+   "at": [
+    "tutorials/minuet:84 map:recap"
    ]
   },
   {
@@ -9322,13 +9074,6 @@
    "text": "Hear the whole cabinet",
    "at": [
     "studios/cabinet:105 step(goal)"
-   ]
-  },
-  {
-   "id": "3aac5207e9",
-   "text": "Start at the first LOOP.",
-   "at": [
-    "tutorials/minuet:136 map:miss"
    ]
   },
   {
@@ -9450,13 +9195,6 @@
    ]
   },
   {
-   "id": "3b621731a8",
-   "text": "Pick DISSOLVE. See both?",
-   "at": [
-    "tutorials/mirror:117 map:touch"
-   ]
-  },
-  {
    "id": "3b71f3e406",
    "text": "Watch the bars rise in sequence. Move Rise from four beats to eight and compare the timing.",
    "at": [
@@ -9540,13 +9278,6 @@
    "text": "Automate glue compression",
    "at": [
     "libraries/ui-desk-final:54 p_btn(tip)"
-   ]
-  },
-  {
-   "id": "3c1bd5054c",
-   "text": "Opening the filter lets more high harmonics through. Where does the bass sound best against the kick?",
-   "at": [
-    "tutorials/acid:132 map:done"
    ]
   },
   {
@@ -9648,13 +9379,6 @@
    "text": "signal is plucked, the way a struck wooden bar sounds. Jacks: IN, CV; OUT. Knobs: LAG, RANGE, OFFSET, RES.",
    "at": [
     "libraries/west:48 @module about"
-   ]
-  },
-  {
-   "id": "3cd0cf7c4c",
-   "text": "Both sections share the same three voices.",
-   "at": [
-    "tutorials/minuet:128 map:done"
    ]
   },
   {
@@ -9760,13 +9484,6 @@
    ]
   },
   {
-   "id": "3d88a5f915",
-   "text": "Choose MAJOR beside the key.",
-   "at": [
-    "tutorials/minuet:26 map:miss"
-   ]
-  },
-  {
    "id": "3da474537a",
    "text": "Skip",
    "at": [
@@ -9830,6 +9547,13 @@
    "text": "A recorded string section with a slow bow.",
    "at": [
     "presets/strings:216 map:about"
+   ]
+  },
+  {
+   "id": "3e3b48bf24",
+   "text": "You have written a form: something is heard, it goes away, and it returns changed. SONG at the top saves it.",
+   "at": [
+    "tutorials/return:7 map:finish"
    ]
   },
   {
@@ -9974,6 +9698,13 @@
    ]
   },
   {
+   "id": "3f6035d129",
+   "text": "A note that slides does not start again: the pitch glides to it from the note before.",
+   "at": [
+    "tutorials/acid:70 map:recap"
+   ]
+  },
+  {
    "id": "3f605f69d1",
    "text": "Let chance in",
    "at": [
@@ -10013,6 +9744,13 @@
    "max": 180
   },
   {
+   "id": "3fc7aeaf96",
+   "text": "Listen for the return",
+   "at": [
+    "tutorials/return:45 map:goal"
+   ]
+  },
+  {
    "id": "3fc8ff9bba",
    "text": "first and 1 the second. Three envelopes come in, and E1 TO V1 to E3 TO V2 at 1 send each to either control voltage out.",
    "at": [
@@ -10031,6 +9769,13 @@
    "text": "A recorded piano with felt over the strings: quiet and close.",
    "at": [
     "presets/keys:31 map:about"
+   ]
+  },
+  {
+   "id": "3fe32a795a",
+   "text": "A minuet walks. The dancers take small steps, and three beats make a bar.",
+   "at": [
+    "tutorials/minuet:14 map:recap"
    ]
   },
   {
@@ -10094,13 +9839,6 @@
    "text": "Every fader is down. Drag the DRUMS fader up to about three quarters.",
    "at": [
     "studios/mix:14 mixstep(ask)"
-   ]
-  },
-  {
-   "id": "406bdde753",
-   "text": "Press REPEAT. The same scene now plays for another three bars.",
-   "at": [
-    "tutorials/minuet:123 watch(text)"
    ]
   },
   {
@@ -10183,13 +9921,6 @@
    ]
   },
   {
-   "id": "40f992442a",
-   "text": "A wrapped axis is a circle: after the last wave comes the first again, with no edge. TORUS shows it tiled.",
-   "at": [
-    "studios/cubes:25 cubestep(recap)"
-   ]
-  },
-  {
    "id": "411f7d2a15",
    "text": "record: two places or more, each [x, y, z, ms] or {at: [x, y, z], t: ms}",
    "at": [
@@ -10259,6 +9990,13 @@
    "text": "Make a looping SUB",
    "at": [
     "panels/drift:24 loopbutton(label)"
+   ]
+  },
+  {
+   "id": "41968a0e51",
+   "text": "Slide one note",
+   "at": [
+    "tutorials/acid:66 map:goal"
    ]
   },
   {
@@ -10344,6 +10082,13 @@
    ]
   },
   {
+   "id": "422d276813",
+   "text": "In the HAT row, click every other step from step 1: eight hits.",
+   "at": [
+    "tutorials/rock:39 map:ask"
+   ]
+  },
+  {
    "id": "422fd70144",
    "text": "A stepped triangle that falls into its note.",
    "at": [
@@ -10355,7 +10100,7 @@
    "text": "Decay",
    "at": [
     "studios/acid-line:22 knobrange(label)",
-    "studios/breaks-resample:15 knobrange(label)",
+    "studios/breaks-resample:19 knobrange(label)",
     "studios/build-instrument:15 sliderrange(label)"
    ]
   },
@@ -10441,21 +10186,26 @@
    ]
   },
   {
+   "id": "42aaab012e",
+   "text": "A shorter section",
+   "at": [
+    "tutorials/return:24 map:goal"
+   ]
+  },
+  {
+   "id": "42b07ffc5e",
+   "text": "B waits at its first beat. Press PLAY B just as one of A's heavy lines reaches the middle.",
+   "at": [
+    "studios/dj:20 djstep(ask)"
+   ]
+  },
+  {
    "id": "42c283c232",
    "text": "Play the loop forward, then backward.",
    "at": [
     "clip-mangles/16-bounce:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "42c5cda0ff",
-   "text": "PLAY",
-   "at": [
-    "tutorials/acid:61 map:touch",
-    "tutorials/minuet:111 map:touch",
-    "tutorials/rock:61 map:touch"
-   ]
   },
   {
    "id": "42c8595cc3",
@@ -10487,6 +10237,13 @@
    "max": 40
   },
   {
+   "id": "42f5c83089",
+   "text": "The guitar is no louder than before. It sounds bigger because you waited for it.",
+   "at": [
+    "tutorials/rock:105 map:recap"
+   ]
+  },
+  {
    "id": "4304fbcae4",
    "text": "The low saxophone.",
    "at": [
@@ -10498,13 +10255,6 @@
    "text": "A drawn wave that steps through several shapes.",
    "at": [
     "presets/chip:276 map:about"
-   ]
-  },
-  {
-   "id": "431517311f",
-   "text": "Choose Club kit.",
-   "at": [
-    "tutorials/acid:32 map:miss"
    ]
   },
   {
@@ -10521,6 +10271,13 @@
     "racks/matrix-cabinet-strings:6 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "434c2de4eb",
+   "text": "Write a bass line",
+   "at": [
+    "tutorials/acid:59 map:goal"
+   ]
   },
   {
    "id": "43606902f8",
@@ -10606,6 +10363,13 @@
    "text": "EURO FOLDER",
    "at": [
     "libraries/euro-shapers:107 @module"
+   ]
+  },
+  {
+   "id": "43c9eff50d",
+   "text": "Seven semitones is a fifth. With no third between them the chord is neither major nor minor, and it stays clear through the distortion.",
+   "at": [
+    "tutorials/rock:63 map:recap"
    ]
   },
   {
@@ -10775,20 +10539,6 @@
    ]
   },
   {
-   "id": "44bd39606a",
-   "text": "OPEN SEQUENCE",
-   "at": [
-    "tutorials/mirror:37 map:touch"
-   ]
-  },
-  {
-   "id": "44c5d67213",
-   "text": "OPEN SONG",
-   "at": [
-    "tutorials/return:60 map:touch"
-   ]
-  },
-  {
    "id": "44e64c406c",
    "text": "A voice squeezed through a speech coder, buzzing.",
    "at": [
@@ -10806,7 +10556,8 @@
    "id": "44f4e7e1ff",
    "text": "The backbeat",
    "at": [
-    "studios/acid-line:30 step(goal)"
+    "studios/acid-line:30 step(goal)",
+    "tutorials/rock:31 map:goal"
    ]
   },
   {
@@ -10816,6 +10567,13 @@
     "effects/diffuser:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "44fb4865f7",
+   "text": "Choose the harpsichord",
+   "at": [
+    "tutorials/minuet:24 map:goal"
+   ]
   },
   {
    "id": "4500b64b3f",
@@ -10857,7 +10615,7 @@
    "id": "455673bbb8",
    "text": "Snap",
    "at": [
-    "studios/breaks-resample:15 knobrange(label)"
+    "studios/breaks-resample:19 knobrange(label)"
    ]
   },
   {
@@ -10889,13 +10647,6 @@
     "transitions/build:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "45bb99ebea",
-   "text": "Click the number 1 beside the top layer. Both clips will share this layer.",
-   "at": [
-    "tutorials/mirror:43 watch(text)"
-   ]
   },
   {
    "id": "45be3bb530",
@@ -11026,6 +10777,13 @@
    ]
   },
   {
+   "id": "46818f521b",
+   "text": "A new scene",
+   "at": [
+    "tutorials/mirror:11 map:goal"
+   ]
+  },
+  {
    "id": "468426daed",
    "text": "Growing chart",
    "at": [
@@ -11039,6 +10797,15 @@
    "at": [
     "libraries/ui-sound-src:45 map:label"
    ]
+  },
+  {
+   "id": "468d79c2e0",
+   "text": "Rock",
+   "at": [
+    "tutorials/rock:1 @title",
+    "tutorials/rock:4 map:title"
+   ],
+   "max": 40
   },
   {
    "id": "469723b643",
@@ -11210,7 +10977,7 @@
    "id": "48148fa48c",
    "text": "Squelch",
    "at": [
-    "studios/breaks-resample:14 knobrange(label)"
+    "studios/breaks-resample:18 knobrange(label)"
    ]
   },
   {
@@ -11235,13 +11002,6 @@
     "wipes/07-box-in:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "483a2a4579",
-   "text": "The top row shows pitch. The switches below decide when a note sounds and how it starts.",
-   "at": [
-    "tutorials/acid:91 map:done"
-   ]
   },
   {
    "id": "483c6cb4e0",
@@ -11271,6 +11031,13 @@
    "at": [
     "instruments/clavi:15 control(tip)",
     "instruments/plucked-string:13 control(tip)"
+   ]
+  },
+  {
+   "id": "4852f56fe2",
+   "text": "A phrase, a blade, a loop and a tired machine: that is the tape studio.",
+   "at": [
+    "studios/tape:70 tapelisten(recap)"
    ]
   },
   {
@@ -11360,6 +11127,13 @@
    "text": "A bright spring with a hard splash.",
    "at": [
     "presets/fx:85 map:about"
+   ]
+  },
+  {
+   "id": "48ce72f9a5",
+   "text": "Copy the scene",
+   "at": [
+    "tutorials/mirror:32 map:goal"
    ]
   },
   {
@@ -11571,6 +11345,13 @@
    ]
   },
   {
+   "id": "4a670edc0d",
+   "text": "Press the first of the four small buttons in the track's head to get its clip back, and click the clip. In the top row, KICK, click steps 1, 5, 9 and 13: the first step of each beat.",
+   "at": [
+    "tutorials/acid:25 map:ask"
+   ]
+  },
+  {
    "id": "4a6886b8f0",
    "text": " is wedged on a string, and ",
    "at": [
@@ -11730,13 +11511,6 @@
    "max": 140
   },
   {
-   "id": "4b947cceb7",
-   "text": "Tap lower, halfway in.",
-   "at": [
-    "tutorials/return:43 map:touch"
-   ]
-  },
-  {
    "id": "4b989b3225",
    "text": "GRAVITY ARENA",
    "at": [
@@ -11798,6 +11572,14 @@
    "text": "Patch BLOOM OUT into COMPLEX OSC TIMBRE so each note sings open like a diphthong.",
    "at": [
     "studios/sing-a-line:29 step(ask)"
+   ]
+  },
+  {
+   "id": "4be75f2ccd",
+   "text": "Go down to FINAL MIX, the last row. Press MIX and choose Balance the mix.",
+   "at": [
+    "tutorials/acid:102 map:ask",
+    "tutorials/rock:95 map:ask"
    ]
   },
   {
@@ -11965,6 +11747,13 @@
    "text": "How strong the builds and echoes are. 0 leaves them out",
    "at": [
     "libraries/ui-modals-hub:80 genre_amount(tip)"
+   ]
+  },
+  {
+   "id": "4cf08291b2",
+   "text": "A clap on two and four",
+   "at": [
+    "tutorials/acid:31 map:goal"
    ]
   },
   {
@@ -12198,6 +11987,14 @@
    ]
   },
   {
+   "id": "4f3167ce8d",
+   "text": "Go back to the start and play from section 1 into section 2.",
+   "at": [
+    "tutorials/acid:109 map:ask",
+    "tutorials/rock:102 map:ask"
+   ]
+  },
+  {
    "id": "4f413364b4",
    "text": " and ",
    "at": [
@@ -12302,6 +12099,13 @@
    ]
   },
   {
+   "id": "4fcedd39dc",
+   "text": "An accent is louder and opens the filter further. Slides and accents make the line speak.",
+   "at": [
+    "tutorials/acid:77 map:recap"
+   ]
+  },
+  {
    "id": "4fd7c26309",
    "text": "Three slanted ribbons sweep together. Change 768 to 512 for two.",
    "at": [
@@ -12317,6 +12121,15 @@
    ]
   },
   {
+   "id": "4fe367b81b",
+   "text": "Acid house",
+   "at": [
+    "tutorials/acid:1 @title",
+    "tutorials/acid:4 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4fe875dc10",
    "text": "many it goes round. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C, STAGE 1 to STAGE 5 (a gate while each",
    "at": [
@@ -12328,13 +12141,6 @@
    "text": "Knobs: FREQUENCY, WIDTH, DRIFT (cents: how far each oscillator of the bank wanders, each its own way; 0 none,",
    "at": [
     "libraries/cabinet:78 @module about"
-   ]
-  },
-  {
-   "id": "4ff21131c4",
-   "text": "SECTION 3 KEYS",
-   "at": [
-    "tutorials/return:95 map:touch"
    ]
   },
   {
@@ -12423,14 +12229,6 @@
    "text": "Turn FOLD past halfway to fold a pure sine into rich West-Coast overtones.",
    "at": [
     "studios/build-instrument:19 step(ask)"
-   ]
-  },
-  {
-   "id": "508156a39b",
-   "text": "SAVE",
-   "at": [
-    "tutorials/acid:193 map:touch",
-    "tutorials/minuet:144 map:touch"
    ]
   },
   {
@@ -12588,13 +12386,6 @@
    ]
   },
   {
-   "id": "5150d6726d",
-   "text": "Paint one mark. Let its reflection answer from across the screen. How long should it wait?",
-   "at": [
-    "tutorials/mirror:5 map:about"
-   ]
-  },
-  {
    "id": "5154c77e7d",
    "text": "CUBES",
    "at": [
@@ -12628,6 +12419,20 @@
    "text": "A ride cymbal.",
    "at": [
     "presets/models:160 map:about"
+   ]
+  },
+  {
+   "id": "5183428495",
+   "text": "Open the sound of the fourth track. Press INIT, choose Strings, then Section, then String section, sampled.",
+   "at": [
+    "tutorials/minuet:46 map:ask"
+   ]
+  },
+  {
+   "id": "518f444d73",
+   "text": "Click the KEYS clip in section 2. Open PATTERN and choose Duplicate the pattern, so the change stays in this section. Then open PATTERN again and choose Clear the pattern.",
+   "at": [
+    "tutorials/return:39 map:ask"
    ]
   },
   {
@@ -12802,13 +12607,6 @@
    "max": 40
   },
   {
-   "id": "52a03be1d9",
-   "text": "ACID HOUSE",
-   "at": [
-    "tutorials/acid:2 tutorial(title)"
-   ]
-  },
-  {
    "id": "52af541d57",
    "text": " · step ",
    "at": [
@@ -12926,6 +12724,15 @@
    ]
   },
   {
+   "id": "536a41fd8f",
+   "text": "The return",
+   "at": [
+    "tutorials/return:1 @title",
+    "tutorials/return:4 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "536c1bd4a0",
    "text": "melody",
    "at": [
@@ -12947,13 +12754,6 @@
     "wipes/356-organic-iris:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "5394e70120",
-   "text": "Choose NEW PAINT.",
-   "at": [
-    "tutorials/mirror:20 map:touch"
-   ]
   },
   {
    "id": "5397e0583f",
@@ -13115,13 +12915,6 @@
    ]
   },
   {
-   "id": "5509bf1ac2",
-   "text": "Click the first LOOP heading and choose PLAY FROM HERE. Listen for the guitar at bar 9.",
-   "at": [
-    "tutorials/rock:131 watch(text)"
-   ]
-  },
-  {
    "id": "551566a0c3",
    "text": "from full to nothing) of each.",
    "at": [
@@ -13183,13 +12976,6 @@
    "text": "Short hard bars.",
    "at": [
     "presets/kinds:631 map:about"
-   ]
-  },
-  {
-   "id": "5558dbe59a",
-   "text": "Add the snare on beats two and four.",
-   "at": [
-    "tutorials/rock:44 watch(text)"
    ]
   },
   {
@@ -13301,13 +13087,6 @@
    ]
   },
   {
-   "id": "566ca099cd",
-   "text": "In section 2, click the BASS cell and choose COPY NOTES.",
-   "at": [
-    "tutorials/acid:166 watch(text)"
-   ]
-  },
-  {
    "id": "568f6a7c2d",
    "text": "MATRIX 1047 FILTER",
    "at": [
@@ -13340,13 +13119,6 @@
    "text": "Move the filter by hand or let the loudness of each hit move it for you.",
    "at": [
     "effects/wah:6 about"
-   ]
-  },
-  {
-   "id": "56b3aa03fb",
-   "text": "CUT AT BAR 3",
-   "at": [
-    "tutorials/mirror:117 map:touch"
    ]
   },
   {
@@ -13517,24 +13289,10 @@
    ]
   },
   {
-   "id": "5758cce8fd",
-   "text": "The lines moving past are its beats. A bright line starts each bar: one, two, three, four.",
-   "at": [
-    "studios/dj:17 djstep(recap)"
-   ]
-  },
-  {
    "id": "575f13bd64",
    "text": "The 208's random voltage source: a new level at each pulse (the key until the pulser is cabled), held until the next,",
    "at": [
     "libraries/west200-generators:353 @module about"
-   ]
-  },
-  {
-   "id": "577d18c067",
-   "text": "Add a hat every other step. Keep the gaps even.",
-   "at": [
-    "tutorials/rock:52 watch(text)"
    ]
   },
   {
@@ -13658,6 +13416,13 @@
    "max": 180
   },
   {
+   "id": "5859aa1b84",
+   "text": "0 is the left edge, 50 the middle and 100 the right. AT THE END is still 50, so the circle travels to the middle.",
+   "at": [
+    "tutorials/mirror:29 map:recap"
+   ]
+  },
+  {
    "id": "5860944245",
    "text": "GROOVE",
    "at": [
@@ -13720,6 +13485,20 @@
    "text": "MATRIX WIND: ",
    "at": [
     "racks/matrix-cabinet-wind:29 say"
+   ]
+  },
+  {
+   "id": "58bb2fe28a",
+   "text": "Under Where it is, keep AT THE START and drag ACROSS down to about 25.",
+   "at": [
+    "tutorials/mirror:26 map:ask"
+   ]
+  },
+  {
+   "id": "58ceb805ce",
+   "text": "A bar of three",
+   "at": [
+    "tutorials/minuet:31 map:goal"
    ]
   },
   {
@@ -13824,6 +13603,13 @@
    ]
   },
   {
+   "id": "5988cc0145",
+   "text": "The copy plays the same patterns, so the groove goes on.",
+   "at": [
+    "tutorials/acid:91 map:recap"
+   ]
+  },
+  {
    "id": "59a74a9412",
    "text": "An organ answers a bar later. Follow the tune up a fifth.",
    "at": [
@@ -13910,13 +13696,6 @@
    ]
   },
   {
-   "id": "5a4c688a49",
-   "text": "Find both marks at once.",
-   "at": [
-    "tutorials/mirror:128 map:touch"
-   ]
-  },
-  {
    "id": "5a7ee0268e",
    "text": "Repeat the first bar of a longer scene.",
    "at": [
@@ -13960,6 +13739,13 @@
    ]
   },
   {
+   "id": "5abc9dde21",
+   "text": "The bass walks",
+   "at": [
+    "tutorials/minuet:66 map:goal"
+   ]
+  },
+  {
    "id": "5ad7adb902",
    "text": "Eight steps, a diode filter that talks, drive and an echo.",
    "at": [
@@ -13988,13 +13774,6 @@
     "effects/chaos-vocoder:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "5af7568f34",
-   "text": "Two notes per beat.",
-   "at": [
-    "tutorials/rock:97 map:touch"
-   ]
   },
   {
    "id": "5b0e6e61fc",
@@ -14088,13 +13867,6 @@
     "pictures/pendulum:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "5b83b22c83",
-   "text": "Start at the first section.",
-   "at": [
-    "tutorials/rock:138 map:miss"
-   ]
   },
   {
    "id": "5b8b817e21",
@@ -14401,6 +14173,13 @@
    ]
   },
   {
+   "id": "5d2f349016",
+   "text": "Press the first of the four small buttons in the track's head to get its clip back, and click the clip. Next to STEPS, press the minus until it says 12, or type 12 into the box.",
+   "at": [
+    "tutorials/minuet:32 map:ask"
+   ]
+  },
+  {
    "id": "5d31e576ee",
    "text": "The repeats come back in the wrong order.",
    "at": [
@@ -14510,6 +14289,13 @@
    "text": "CABINET 994 MULTIPLES",
    "at": [
     "libraries/cabinet-sequence:176 @module"
+   ]
+  },
+  {
+   "id": "5d92171442",
+   "text": "Close the notes. In the SECTIONS row, press the minus on the section until it is 2 bars long.",
+   "at": [
+    "tutorials/return:25 map:ask"
    ]
   },
   {
@@ -14742,6 +14528,13 @@
    "max": 40
   },
   {
+   "id": "5f171a9fb3",
+   "text": "Drums, a line and its answer: 808, 303, 303. Keep it as your song to go on from here.",
+   "at": [
+    "studios/acid-line:94 step(recap)"
+   ]
+  },
+  {
    "id": "5f17a95e5e",
    "text": "The yarn on the strings: how quickly a note dies",
    "at": [
@@ -14802,24 +14595,10 @@
    ]
   },
   {
-   "id": "5fab109874",
-   "text": "Hear the backbeat?",
-   "at": [
-    "tutorials/rock:62 map:done"
-   ]
-  },
-  {
    "id": "5fb7505fc8",
    "text": "slow wave to MOD the pitch. In: V/OCT, GATE, CUTOFF, EXT. Out: VCO, VCF, ENV, LFO, OUT.",
    "at": [
     "libraries/euro-voices:28 @module about"
-   ]
-  },
-  {
-   "id": "5fb7ad0294",
-   "text": "Count four kicks.",
-   "at": [
-    "tutorials/acid:61 map:touch"
    ]
   },
   {
@@ -14843,13 +14622,6 @@
    "text": "No effect on this track has a control called ",
    "at": [
     "libraries/effects:48 fail"
-   ]
-  },
-  {
-   "id": "602d5c33fa",
-   "text": "Tap bar 1 for the start.",
-   "at": [
-    "tutorials/mirror:58 map:touch"
    ]
   },
   {
@@ -15143,13 +14915,6 @@
    "max": 12
   },
   {
-   "id": "61d87d9c71",
-   "text": "Three equal beats. Listen for the first one as the pattern repeats.",
-   "at": [
-    "tutorials/minuet:56 map:done"
-   ]
-  },
-  {
    "id": "61f1b13adc",
    "text": "A slow, soft swirl.",
    "at": [
@@ -15183,6 +14948,13 @@
    "text": "The felt, soft to hard. Harder is brighter",
    "at": [
     "instruments/struck-string:13 control(tip)"
+   ]
+  },
+  {
+   "id": "6220afdcd3",
+   "text": "Reflect it",
+   "at": [
+    "tutorials/mirror:39 map:goal"
    ]
   },
   {
@@ -15316,13 +15088,6 @@
    "text": "bass",
    "at": [
     "songs/chant-beat:423 map:added"
-   ]
-  },
-  {
-   "id": "62b57a2dc3",
-   "text": "Press SMART MIX. Listen again. Did the kick become clearer? Use Undo if you liked your balance better.",
-   "at": [
-    "tutorials/acid:142 watch(text)"
    ]
   },
   {
@@ -15508,13 +15273,6 @@
    "max": 180
   },
   {
-   "id": "63fd384638",
-   "text": "Set tempo to 132.",
-   "at": [
-    "tutorials/rock:19 map:miss"
-   ]
-  },
-  {
    "id": "6408783ee1",
    "text": "Numerals need a scale of seven notes. Check ",
    "at": [
@@ -15587,19 +15345,11 @@
    ]
   },
   {
-   "id": "644896c5c1",
-   "text": "Choose String section, sampled.",
+   "id": "645287bb9f",
+   "text": "Build a beat, choose where the bass slides from note to note, then play the filter like an instrument.",
    "at": [
-    "tutorials/minuet:64 map:miss"
+    "tutorials/acid:6 map:about"
    ]
-  },
-  {
-   "id": "644e8e16f3",
-   "text": "Keep counting in three.",
-   "at": [
-    "tutorials/minuet:137 map:listen"
-   ],
-   "max": 30
   },
   {
    "id": "6463467975",
@@ -15621,13 +15371,6 @@
    "text": "More attack, less tail.",
    "at": [
     "presets/inserts:413 map:about"
-   ]
-  },
-  {
-   "id": "649d36d793",
-   "text": "Three bars hold 48 steps. Count ONE two three across the bar lines.",
-   "at": [
-    "tutorials/minuet:119 map:done"
    ]
   },
   {
@@ -15820,13 +15563,6 @@
    "max": 180
   },
   {
-   "id": "65a26e59c3",
-   "text": "Choose Mirror.",
-   "at": [
-    "tutorials/mirror:94 map:miss"
-   ]
-  },
-  {
    "id": "65a54535c0",
    "text": "A loop of tape past four playback heads, the last recorded again",
    "at": [
@@ -15910,6 +15646,13 @@
    ]
   },
   {
+   "id": "66364dd925",
+   "text": "A clip holds a pattern of 16 steps, which goes round for as long as its section lasts.",
+   "at": [
+    "tutorials/return:14 map:recap"
+   ]
+  },
+  {
    "id": "663c8bc888",
    "text": "Song time signature (",
    "at": [
@@ -15974,13 +15717,6 @@
    ]
   },
   {
-   "id": "66845c5fef",
-   "text": "Add the kicks. The last pair comes closer together.",
-   "at": [
-    "tutorials/rock:36 watch(text)"
-   ]
-  },
-  {
    "id": "66851d5e28",
    "text": "Cabinet 55 Burble",
    "at": [
@@ -16000,6 +15736,13 @@
    "text": "Hear the octaves. Can you still follow two separate tunes?",
    "at": [
     "courses/counterpoint:104 card(text)"
+   ]
+  },
+  {
+   "id": "66a3ebdb76",
+   "text": "Write a court dance that counts one, two, three. Its patterns are 12 steps long, and four of them fill three bars of the ruler.",
+   "at": [
+    "tutorials/minuet:6 map:about"
    ]
   },
   {
@@ -16036,13 +15779,6 @@
    "text": "Strings, choir, grains and a pad at four corners; move between them.",
    "at": [
     "presets/programs:39 map:about"
-   ]
-  },
-  {
-   "id": "66d04a7758",
-   "text": "MONO",
-   "at": [
-    "tutorials/acid:74 map:touch"
    ]
   },
   {
@@ -16284,6 +16020,13 @@
    ]
   },
   {
+   "id": "684d3ef886",
+   "text": "Each hat falls halfway between two kicks. That is where the lift comes from.",
+   "at": [
+    "tutorials/acid:42 map:recap"
+   ]
+  },
+  {
    "id": "685be6c1f8",
    "text": "The reggaeton kick and snare at 95.",
    "at": [
@@ -16297,14 +16040,6 @@
     "pictures/brickwork:68 design.control tip="
    ],
    "max": 140
-  },
-  {
-   "id": "68620d4ad4",
-   "text": "REPEAT",
-   "at": [
-    "tutorials/minuet:124 map:touch",
-    "tutorials/rock:114 map:touch"
-   ]
   },
   {
    "id": "68663d6221",
@@ -16374,7 +16109,7 @@
    "id": "68acecda03",
    "text": "Tune",
    "at": [
-    "studios/breaks-resample:16 knobrange(label)"
+    "studios/breaks-resample:20 knobrange(label)"
    ]
   },
   {
@@ -16715,6 +16450,13 @@
    "max": 140
   },
   {
+   "id": "6acbf321b7",
+   "text": "The first voice rests",
+   "at": [
+    "tutorials/return:38 map:goal"
+   ]
+  },
+  {
    "id": "6ad7d8a926",
    "text": "Fast fluctuations in tape speed",
    "at": [
@@ -16895,13 +16637,6 @@
    ]
   },
   {
-   "id": "6bc4cbdf40",
-   "text": "Draw a long stroke on the left. Leave room on the right for its reflection.",
-   "at": [
-    "tutorials/mirror:26 watch(text)"
-   ]
-  },
-  {
    "id": "6bd827ab77",
    "text": "Ripple every other loop",
    "at": [
@@ -16951,6 +16686,13 @@
     "libraries/studios:180 map:title"
    ],
    "max": 12
+  },
+  {
+   "id": "6c1b1f40aa",
+   "text": "Make three sections from two notes. One part falls silent in the middle, then comes back with a different ending.",
+   "at": [
+    "tutorials/return:6 map:about"
+   ]
   },
   {
    "id": "6c2f655099",
@@ -17074,13 +16816,6 @@
    ]
   },
   {
-   "id": "6cc10cc8cf",
-   "text": "Set TEMPO to 96. Count ONE two three, with a little weight on ONE.",
-   "at": [
-    "tutorials/minuet:17 watch(text)"
-   ]
-  },
-  {
    "id": "6cc45d1404",
    "text": ", in sections of {b} bars.",
    "at": [
@@ -17154,6 +16889,13 @@
    "text": "Hold each root for three beats. Use beat four to lead into the next bar.",
    "at": [
     "courses/bass:112 task(text)"
+   ]
+  },
+  {
+   "id": "6d64de0ea4",
+   "text": "Click the KEYS clip in section 3. Choose Duplicate the pattern in PATTERN, then draw one more note in the last beat, steps 13 to 16.",
+   "at": [
+    "tutorials/return:53 map:ask"
    ]
   },
   {
@@ -17434,6 +17176,13 @@
    ]
   },
   {
+   "id": "6f5c6570a8",
+   "text": "One held key, and the cabinet plays: a clock, a tune, chance and struck gates.",
+   "at": [
+    "studios/west-200:82 step(recap)"
+   ]
+  },
+  {
    "id": "6f62a78cae",
    "text": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle.",
    "at": [
@@ -17588,6 +17337,13 @@
     "pictures/80-rally:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "703a5f300b",
+   "text": "Quick enough to push, slow enough to leave room for a heavy snare.",
+   "at": [
+    "tutorials/rock:14 map:recap"
+   ]
   },
   {
    "id": "7056170589",
@@ -17835,13 +17591,6 @@
    ]
   },
   {
-   "id": "71c78581d3",
-   "text": "Hear how the bass divides each beat in two.",
-   "at": [
-    "tutorials/rock:101 map:done"
-   ]
-  },
-  {
    "id": "71d1df362a",
    "text": "Subtract the angle from 255 and the clock runs backwards.",
    "at": [
@@ -18003,13 +17752,6 @@
    ]
   },
   {
-   "id": "729ee81e93",
-   "text": "Click the gold part of the ruler at bar 3. Count two bars from the start.",
-   "at": [
-    "tutorials/mirror:73 watch(text)"
-   ]
-  },
-  {
    "id": "72a55aa371",
    "text": "Rise ramp",
    "at": [
@@ -18154,20 +17896,6 @@
    "text": "The end",
    "at": [
     "studios/form:24 formstep(goal)"
-   ]
-  },
-  {
-   "id": "73e7937af3",
-   "text": "Oscillators, mixer, filters, amplifier, envelopes, sequencer, shifter: the whole cabinet. Open it in the editor.",
-   "at": [
-    "studios/cabinet:109 step(recap)"
-   ]
-  },
-  {
-   "id": "73ec7a0e5c",
-   "text": "ACCENT",
-   "at": [
-    "tutorials/acid:118 map:touch"
    ]
   },
   {
@@ -18321,10 +18049,10 @@
    ]
   },
   {
-   "id": "74ef8e20db",
-   "text": "Drag the first clip’s dotted right edge to bar 2. Or select that clip and set LEN to 1.",
+   "id": "74ece6e0e4",
+   "text": "Strings hold a note, which the harpsichord cannot do.",
    "at": [
-    "tutorials/mirror:138 watch(text)"
+    "tutorials/minuet:49 map:recap"
    ]
   },
   {
@@ -18346,13 +18074,6 @@
    "text": "Ring longer",
    "at": [
     "studios/west-coast:49 step(goal)"
-   ]
-  },
-  {
-   "id": "7502acb8ee",
-   "text": "Open PRESET on SOUND and pick Cello, sampled, under Strings.",
-   "at": [
-    "tutorials/minuet:86 watch(text)"
    ]
   },
   {
@@ -18516,13 +18237,6 @@
    "text": "Four places with names: hum, buzz, grit and glass. The sound stands nearest ",
    "at": [
     "lessons/cube:36 say"
-   ]
-  },
-  {
-   "id": "763cd8cb3d",
-   "text": "PAINT 1 starts a clip.",
-   "at": [
-    "tutorials/mirror:66 map:touch"
    ]
   },
   {
@@ -18709,13 +18423,6 @@
    "text": "FOUR DELAYS FED BACK THROUGH A MIXING MATRIX: A SMALL, DENSE ROOM",
    "at": [
     "effects/patch-fdn-4:7 design.dsp about="
-   ]
-  },
-  {
-   "id": "77a70ea561",
-   "text": "Press PLAY. Count one, TWO, three, FOUR with the snare. Keep the beat running as you add the guitar.",
-   "at": [
-    "tutorials/rock:60 watch(text)"
    ]
   },
   {
@@ -18922,6 +18629,13 @@
    "max": 140
   },
   {
+   "id": "79450edde8",
+   "text": "Listen for the entrance",
+   "at": [
+    "tutorials/rock:101 map:goal"
+   ]
+  },
+  {
    "id": "79483fe982",
    "text": "Add vibrato",
    "at": [
@@ -19006,13 +18720,6 @@
    ]
   },
   {
-   "id": "79d614f7d9",
-   "text": "Click the first LOOP heading and choose PLAY FROM HERE. Keep counting in three across the join.",
-   "at": [
-    "tutorials/minuet:132 watch(text)"
-   ]
-  },
-  {
    "id": "79d7b885e4",
    "text": "An iris opens from the centre. Raise 189 to reveal the corners sooner.",
    "at": [
@@ -19048,6 +18755,13 @@
    "text": "are the springs' chirp and its amount.",
    "at": [
     "libraries/euro-shapers:290 @module about"
+   ]
+  },
+  {
+   "id": "7a15fb26e9",
+   "text": "The beat holds still while the bass changes. A small change is easy to hear over a steady beat.",
+   "at": [
+    "tutorials/acid:112 map:recap"
    ]
   },
   {
@@ -19164,28 +18878,17 @@
    ]
   },
   {
+   "id": "7a47e4508f",
+   "text": "In the same line, type accent and the step of a different note, and press RUN.",
+   "at": [
+    "tutorials/acid:74 map:ask"
+   ]
+  },
+  {
    "id": "7a86b906d0",
    "text": "Turns each note into a seventh chord.",
    "at": [
     "presets/mangles:166 map:about"
-   ]
-  },
-  {
-   "id": "7aa8eb05af",
-   "text": "The empty song is ready.",
-   "at": [
-    "tutorials/acid:13 map:done",
-    "tutorials/minuet:13 map:done",
-    "tutorials/mirror:15 map:done",
-    "tutorials/return:15 map:done",
-    "tutorials/rock:13 map:done"
-   ]
-  },
-  {
-   "id": "7aab1bd826",
-   "text": "DRAW",
-   "at": [
-    "tutorials/mirror:27 map:touch"
    ]
   },
   {
@@ -19210,13 +18913,6 @@
    ]
   },
   {
-   "id": "7afb1fa35c",
-   "text": "REST leaves PAD alone.",
-   "at": [
-    "tutorials/return:68 map:touch"
-   ]
-  },
-  {
    "id": "7b0b7a6058",
    "text": "HARMONY LAB",
    "at": [
@@ -19237,13 +18933,6 @@
    "text": "FUGUE ON A SUBJECT: ",
    "at": [
     "songs/fugue-stellate:65 say"
-   ]
-  },
-  {
-   "id": "7b43013fad",
-   "text": "A scene remembers the patterns on each track. ADD puts that scene at the end of the song.",
-   "at": [
-    "tutorials/acid:152 map:guide"
    ]
   },
   {
@@ -19276,13 +18965,6 @@
    ]
   },
   {
-   "id": "7bac0cbf11",
-   "text": "Light six GATE switches anywhere. Put two side by side and leave some gaps for the drums.",
-   "at": [
-    "tutorials/acid:95 watch(text)"
-   ]
-  },
-  {
    "id": "7bae1cc5ab",
    "text": "Universal Trained Instrument (ML GM-128)",
    "at": [
@@ -19291,24 +18973,10 @@
    "max": 40
   },
   {
-   "id": "7be272422a",
-   "text": "Count three across the join. Does the dance keep moving?",
-   "at": [
-    "tutorials/minuet:5 map:finish"
-   ]
-  },
-  {
    "id": "7bef0a0b8b",
    "text": "Two copies a few cents apart, left and right.",
    "at": [
     "presets/fx:221 map:about"
-   ]
-  },
-  {
-   "id": "7bf02f0b99",
-   "text": "Tap below the note.",
-   "at": [
-    "tutorials/acid:110 map:touch"
    ]
   },
   {
@@ -19411,13 +19079,6 @@
     "loss/machines:28 map:hint"
    ],
    "max": 104
-  },
-  {
-   "id": "7c827b2d23",
-   "text": "CELLO",
-   "at": [
-    "tutorials/minuet:102 map:touch"
-   ]
   },
   {
    "id": "7cb16759ca",
@@ -19615,13 +19276,6 @@
    ]
   },
   {
-   "id": "7e10f5df49",
-   "text": "Follow the line joining the two pitches. Switch SLIDE off and on to hear the difference.",
-   "at": [
-    "tutorials/acid:113 map:done"
-   ]
-  },
-  {
    "id": "7e25ce4f12",
    "text": "Hold one bass note under the next chords: a pedal",
    "at": [
@@ -19693,13 +19347,6 @@
    ]
   },
   {
-   "id": "7eba835a69",
-   "text": "Select PAD. Give the first voice someone to answer it.",
-   "at": [
-    "tutorials/return:35 watch(text)"
-   ]
-  },
-  {
    "id": "7ee800e674",
    "text": "Sculpt vocal formants, throat timbre, expressive glide and harmonic choir shimmer",
    "at": [
@@ -19748,6 +19395,13 @@
    "text": "Two filters in series open together when the input changes quickly.",
    "at": [
     "effects/smoother:6 about"
+   ]
+  },
+  {
+   "id": "7f7df664aa",
+   "text": "Press PLAY and let it go round for two bars. It can keep playing while you work.",
+   "at": [
+    "tutorials/acid:46 map:ask"
    ]
   },
   {
@@ -19808,6 +19462,13 @@
    ]
   },
   {
+   "id": "7fdaa4dd3c",
+   "text": "The question is short and the answer is long. Try it the other way round and see which you like.",
+   "at": [
+    "tutorials/mirror:57 map:recap"
+   ]
+  },
+  {
    "id": "7fe86e02fe",
    "text": "The lit rows are the chord under the bar. A note from the chord on a strong beat sounds settled.",
    "at": [
@@ -19858,13 +19519,6 @@
     "studios/acid-line:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "80122a55f8",
-   "text": "Listen for where the kick comes through on its own. Move a gate if you want more space.",
-   "at": [
-    "tutorials/acid:98 map:done"
-   ]
   },
   {
    "id": "801323a189",
@@ -19991,13 +19645,6 @@
    ]
   },
   {
-   "id": "80c200fb95",
-   "text": "Set KEY on the top bar to G.",
-   "at": [
-    "tutorials/minuet:21 watch(text)"
-   ]
-  },
-  {
    "id": "80d2b0b8db",
    "text": "A ram, a valve and the rail it rings.",
    "at": [
@@ -20031,20 +19678,6 @@
    "text": "A fifth under the oboe, rounder at the bell.",
    "at": [
     "presets/woodwind:275 map:about"
-   ]
-  },
-  {
-   "id": "8100278dfc",
-   "text": "Keep your version.",
-   "at": [
-    "tutorials/acid:193 map:touch"
-   ]
-  },
-  {
-   "id": "810134573d",
-   "text": "Open PRESET at the top of SOUND and pick Acid bass, under Bass.",
-   "at": [
-    "tutorials/acid:80 watch(text)"
    ]
   },
   {
@@ -20152,13 +19785,6 @@
     "wipes/05-diag-r:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "8201bff5f9",
-   "text": "Set STEPS to 12 for the harpsichord. Each beat lasts four steps. How many beats make a turn?",
-   "at": [
-    "tutorials/minuet:43 watch(text)"
-   ]
   },
   {
    "id": "82030fa406",
@@ -20332,13 +19958,6 @@
    ]
   },
   {
-   "id": "834fc88a41",
-   "text": "Tap near the start.",
-   "at": [
-    "tutorials/return:27 map:touch"
-   ]
-  },
-  {
    "id": "835b12deac",
    "text": "Recorded drums, dulled and crushed.",
    "at": [
@@ -20357,13 +19976,6 @@
    "text": "SWEEP",
    "at": [
     "studios/pendulum-clock:22 drag_dot(label)"
-   ]
-  },
-  {
-   "id": "8363d1af34",
-   "text": "Ghost 2",
-   "at": [
-    "studios/drum-and-bass:112 hit(label)"
    ]
   },
   {
@@ -20497,15 +20109,6 @@
    ]
   },
   {
-   "id": "84328dbb94",
-   "text": "Count ONE two three.",
-   "at": [
-    "tutorials/minuet:111 map:touch",
-    "tutorials/minuet:137 map:listen"
-   ],
-   "max": 30
-  },
-  {
    "id": "846b559f0c",
    "text": "Three bands lock into the station mark. Let the last colour land before the call letters appear.",
    "at": [
@@ -20525,6 +20128,13 @@
    "text": "Only notes above it move.",
    "at": [
     "panels/fold:7 caption(label)"
+   ]
+  },
+  {
+   "id": "849435545e",
+   "text": "A track takes the name of its sound. The kit has eight drums, and each has its own row.",
+   "at": [
+    "tutorials/acid:21 map:recap"
    ]
   },
   {
@@ -20556,13 +20166,6 @@
    ]
   },
   {
-   "id": "84c32a8c1f",
-   "text": "Listen to the jump between those two pitches. Next, make the bass travel between them.",
-   "at": [
-    "tutorials/acid:105 map:done"
-   ]
-  },
-  {
    "id": "84da23864e",
    "text": "A tune with one peak has a shape. The line drawn over the grid is that shape.",
    "at": [
@@ -20581,13 +20184,6 @@
    "text": "Picks from the held chord in triplets, with an echo.",
    "at": [
     "presets/mangles:142 map:about"
-   ]
-  },
-  {
-   "id": "84f509b6ee",
-   "text": "Open PRESET on SOUND and pick Harpsichord, sampled, under Keys.",
-   "at": [
-    "tutorials/minuet:36 watch(text)"
    ]
   },
   {
@@ -20644,13 +20240,6 @@
    "max": 40
   },
   {
-   "id": "853ea23905",
-   "text": "The clap marks the backbeat.",
-   "at": [
-    "tutorials/acid:48 map:done"
-   ]
-  },
-  {
    "id": "853f7af88d",
    "text": "Patch a cable from BLOOM OUT to COMPLEX OSC TIMBRE. Each note now opens folded and bright, then softens.",
    "at": [
@@ -20662,13 +20251,6 @@
    "text": "A CUBE OF WAVES",
    "at": [
     "lessons/cube:6 lesson(title)"
-   ]
-  },
-  {
-   "id": "85500be351",
-   "text": "Put the hat halfway between kicks. Count one AND two AND.",
-   "at": [
-    "tutorials/acid:52 watch(text)"
    ]
   },
   {
@@ -20795,13 +20377,6 @@
    ]
   },
   {
-   "id": "8631da8b56",
-   "text": "Press PLAY. Count the four kicks. Can you hear the hat between them?",
-   "at": [
-    "tutorials/acid:60 watch(text)"
-   ]
-  },
-  {
    "id": "8636c2f0c2",
    "text": "A piano's strings with the pedal down, one set for the track. They ring with whatever comes in at PUSH.",
    "at": [
@@ -20859,6 +20434,13 @@
    ]
   },
   {
+   "id": "867b0bbb29",
+   "text": "Accent another",
+   "at": [
+    "tutorials/acid:73 map:goal"
+   ]
+  },
+  {
    "id": "8682f86d89",
    "text": "Move Test note to hear the string retune. Turn Follow off to use the fixed pitch.",
    "at": [
@@ -20871,6 +20453,13 @@
    "text": "A second wave",
    "at": [
     "lessons/bell:24 step(title)"
+   ]
+  },
+  {
+   "id": "86a3ea9cd1",
+   "text": "Drag BPM at the top until it says 132. The arrow keys move it by one.",
+   "at": [
+    "tutorials/rock:11 map:ask"
    ]
   },
   {
@@ -20917,6 +20506,13 @@
    ]
   },
   {
+   "id": "8741d41d06",
+   "text": "A steady bass",
+   "at": [
+    "tutorials/rock:73 map:goal"
+   ]
+  },
+  {
    "id": "8742f5ae00",
    "text": "A syncopated kick and a busy bass at 104.",
    "at": [
@@ -20929,14 +20525,6 @@
    "at": [
     "libraries/gm-bank:649 control(tip)"
    ]
-  },
-  {
-   "id": "875771aab4",
-   "text": "Hear your new ending.",
-   "at": [
-    "tutorials/return:116 map:listen"
-   ],
-   "max": 30
   },
   {
    "id": "87788a51a4",
@@ -20967,13 +20555,6 @@
    ]
   },
   {
-   "id": "87da12c250",
-   "text": "Open PRESET on SOUND and pick Driven guitar, sampled, under Guitar.",
-   "at": [
-    "tutorials/rock:72 watch(text)"
-   ]
-  },
-  {
    "id": "87e7d51c47",
    "text": "and one that never stops wandering. Jacks in: PULSE IN. Out: RANDOM, WANDER. Knobs: SPREAD, RATE.",
    "at": [
@@ -20991,7 +20572,7 @@
    "id": "87fa427f71",
    "text": "Rewrite the groove",
    "at": [
-    "studios/breaks-resample:33 step(goal)"
+    "studios/breaks-resample:37 step(goal)"
    ]
   },
   {
@@ -21017,17 +20598,17 @@
    ]
   },
   {
-   "id": "88216f1f1b",
-   "text": "The two bass patterns now stress different notes.",
-   "at": [
-    "tutorials/acid:179 map:done"
-   ]
-  },
-  {
    "id": "883cb7247a",
    "text": "A kick on every beat under a heavy bass at 140.",
    "at": [
     "presets/grooves:51 map:about"
+   ]
+  },
+  {
+   "id": "8845282367",
+   "text": "Drag BPM at the top until it says 124. The arrow keys move it by one.",
+   "at": [
+    "tutorials/acid:11 map:ask"
    ]
   },
   {
@@ -21063,10 +20644,10 @@
    ]
   },
   {
-   "id": "88ad12bcc0",
-   "text": "Drag across the gold bar. Pause when both marks look equally bright.",
+   "id": "8898c2992b",
+   "text": "Close the notes with the red cross. Open the LEAD clip and draw a lower note about halfway, between steps 7 and 11.",
    "at": [
-    "tutorials/mirror:127 watch(text)"
+    "tutorials/return:18 map:ask"
    ]
   },
   {
@@ -21104,6 +20685,14 @@
     "libraries/studios:166 map:hint"
    ],
    "max": 160
+  },
+  {
+   "id": "88d8984a18",
+   "text": "Three sections from two notes: one part falls silent, then comes back",
+   "at": [
+    "tutorials/return:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "88daa925b5",
@@ -21374,13 +20963,6 @@
    ]
   },
   {
-   "id": "8a7d56120b",
-   "text": "Play your loop again. Does the bass pull against the beat or move with it? Save a second version with a different accent.",
-   "at": [
-    "tutorials/acid:5 map:finish"
-   ]
-  },
-  {
    "id": "8a973e7686",
    "text": "A felt hammer on a string, its bridge and soundboard after it.",
    "at": [
@@ -21406,13 +20988,6 @@
    "text": "drums",
    "at": [
     "songs/chant-beat:423 map:added"
-   ]
-  },
-  {
-   "id": "8ab7b1a6d9",
-   "text": "Click the outlined KEYS cell in section 3. Choose COPY NOTES.",
-   "at": [
-    "tutorials/return:94 watch(text)"
    ]
   },
   {
@@ -21481,6 +21056,13 @@
    "max": 180
   },
   {
+   "id": "8afbc84427",
+   "text": "Get the second track's clip back with the first small button and open it. On the C3 row, draw a note on every other step from step 1: eight notes, two to a beat.",
+   "at": [
+    "tutorials/rock:74 map:ask"
+   ]
+  },
+  {
    "id": "8b00db4598",
    "text": "Drums played on a sound chip's own voices.",
    "at": [
@@ -21495,10 +21077,10 @@
    ]
   },
   {
-   "id": "8b0b4283c6",
-   "text": "Choose LOOP, the opening scene.",
+   "id": "8b0ba481d7",
+   "text": "A kick on every beat is the floor that house music stands on.",
    "at": [
-    "tutorials/acid:153 map:miss"
+    "tutorials/acid:28 map:recap"
    ]
   },
   {
@@ -21584,6 +21166,13 @@
     "studios/synth-drop-lab:11 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "8b783c7dd8",
+   "text": "You have a beat, a bass line with slides and accents, and two sections. SONG at the top saves it.",
+   "at": [
+    "tutorials/acid:7 map:finish"
+   ]
   },
   {
    "id": "8b97eafaa9",
@@ -21693,7 +21282,6 @@
    "at": [
     "studios/acid-line:18 drumrow(label)",
     "studios/acid:14 padbutton(label)",
-    "studios/drum-and-bass:105 hit(label)",
     "studios/pulse:13 padbutton(label)"
    ]
   },
@@ -21765,13 +21353,6 @@
    ]
   },
   {
-   "id": "8c92baaa6f",
-   "text": "In ARRANGE, choose ADD SECTION. The current patterns will play for four more bars.",
-   "at": [
-    "tutorials/rock:105 watch(text)"
-   ]
-  },
-  {
    "id": "8c9a2e0912",
    "text": "The track times an oscillator, or its left channel times its right",
    "at": [
@@ -21792,13 +21373,6 @@
    "text": "SPACE AUTOMATION",
    "at": [
     "studios/bandstand-live:39 panel_col(title)"
-   ]
-  },
-  {
-   "id": "8ca468f41c",
-   "text": "A phrase, a blade, a loop and a tired machine: that is the tape studio. TAPE in TOOLS has more.",
-   "at": [
-    "studios/tape:70 tapelisten(recap)"
    ]
   },
   {
@@ -21966,13 +21540,6 @@
    ]
   },
   {
-   "id": "8de678b612",
-   "text": "DRAW IN PAD",
-   "at": [
-    "tutorials/return:43 map:touch"
-   ]
-  },
-  {
    "id": "8deaa20015",
    "text": "Timbre",
    "at": [
@@ -22087,6 +21654,13 @@
    ]
   },
   {
+   "id": "8ebb3f58f8",
+   "text": "Open the sound of the third track with the last of the four small buttons in its head. Press INIT and choose Keys, then Harpsichord and clav, then Harpsichord, sampled.",
+   "at": [
+    "tutorials/minuet:25 map:ask"
+   ]
+  },
+  {
    "id": "8ec4f34c5a",
    "text": "Two notes each time. Tap OCTAVE, FIFTH or THIRD.",
    "at": [
@@ -22165,6 +21739,13 @@
    ]
   },
   {
+   "id": "8f24fe2240",
+   "text": "You have a dance in three for harpsichord, strings and cello. SONG at the top saves it.",
+   "at": [
+    "tutorials/minuet:7 map:finish"
+   ]
+  },
+  {
    "id": "8f25a85926",
    "text": "Effects",
    "at": [
@@ -22194,6 +21775,13 @@
    "max": 16
   },
   {
+   "id": "8f54719b78",
+   "text": "A line that answers the snare instead of doubling it leaves the break room to move.",
+   "at": [
+    "studios/breaks-resample:41 step(recap)"
+   ]
+  },
+  {
    "id": "8f72bee22b",
    "text": "Patch LFO TRI into OSC 1 PITCH for an expressive vibrato on held tones.",
    "at": [
@@ -22205,13 +21793,6 @@
    "text": "A fill",
    "at": [
     "studios/drum-and-bass:148 step(goal)"
-   ]
-  },
-  {
-   "id": "8f7e94d1cf",
-   "text": "STEPS",
-   "at": [
-    "tutorials/acid:88 map:touch"
    ]
   },
   {
@@ -22237,13 +21818,6 @@
    ]
   },
   {
-   "id": "8f97f5a81b",
-   "text": "ROCK",
-   "at": [
-    "tutorials/rock:2 tutorial(title)"
-   ]
-  },
-  {
    "id": "8fa626c908",
    "text": "STEPS: a new value RATE times a second, or at each TRIG. SMOOTH glides between them. WANDER drifts on its own. COIN is",
    "at": [
@@ -22265,19 +21839,19 @@
    ]
   },
   {
-   "id": "8fd2929f1f",
-   "text": "The right half is clear. Now give this picture two turns on screen.",
-   "at": [
-    "tutorials/mirror:32 map:done"
-   ]
-  },
-  {
    "id": "8fdab44a45",
    "text": "Turn the corners to the diagonals.",
    "at": [
     "pictures/diamonds:65 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "8fdd753f88",
+   "text": "The second voice answers in the space the first one leaves.",
+   "at": [
+    "tutorials/return:21 map:recap"
+   ]
   },
   {
    "id": "8fff039853",
@@ -22306,21 +21880,6 @@
    "at": [
     "libraries/euro-models:90 @module"
    ]
-  },
-  {
-   "id": "901de8c64d",
-   "text": "Did the guitar change how the same beat felt?",
-   "at": [
-    "tutorials/rock:136 map:done"
-   ]
-  },
-  {
-   "id": "90280f15d9",
-   "text": "Remember the first note.",
-   "at": [
-    "tutorials/return:116 map:listen"
-   ],
-   "max": 30
   },
   {
    "id": "902e5f9c18",
@@ -22479,13 +22038,6 @@
    ]
   },
   {
-   "id": "912c4258eb",
-   "text": "Open VID. Choose SCENES, then NEW PAINT. This picture will appear twice.",
-   "at": [
-    "tutorials/mirror:19 watch(text)"
-   ]
-  },
-  {
    "id": "913168c0dd",
    "text": "Ring Mod",
    "at": [
@@ -22519,13 +22071,6 @@
    "text": "Strings on a deep bowl, no frets.",
    "at": [
     "presets/kinds:704 map:about"
-   ]
-  },
-  {
-   "id": "9181e5bbcd",
-   "text": "Open CUT and choose DISSOLVE. Look for both marks halfway through the change.",
-   "at": [
-    "tutorials/mirror:116 watch(text)"
    ]
   },
   {
@@ -22726,13 +22271,6 @@
    "max": 40
   },
   {
-   "id": "92f2fc6b5e",
-   "text": "That quick second kick gives the beat a push.",
-   "at": [
-    "tutorials/rock:40 map:done"
-   ]
-  },
-  {
    "id": "92fde98f6e",
    "text": "Tap OUTRO to finish, and hear the whole song from the top.",
    "at": [
@@ -22744,6 +22282,13 @@
    "text": "FUGUE FOR THREE",
    "at": [
     "lessons/fugue:8 lesson(title)"
+   ]
+  },
+  {
+   "id": "93030e661f",
+   "text": "The rest is part of the music. The low voice sounds different when it is alone.",
+   "at": [
+    "tutorials/return:42 map:recap"
    ]
   },
   {
@@ -22761,17 +22306,17 @@
    ]
   },
   {
-   "id": "930e6c64cc",
-   "text": "The outlined scene at the end shares the opening. Look for the gap on KEYS.",
-   "at": [
-    "tutorials/return:90 map:guide"
-   ]
-  },
-  {
    "id": "9310cf4ae6",
    "text": "A crack in lake ice, high notes first.",
    "at": [
     "presets/kinds:736 wild_op(about)"
+   ]
+  },
+  {
+   "id": "931de93ba4",
+   "text": "Listen to the beat",
+   "at": [
+    "tutorials/acid:45 map:goal"
    ]
   },
   {
@@ -22816,6 +22361,14 @@
    "text": "The echo now waits three sixteenths. Tap four even beats against it.",
    "at": [
     "lessons/echo:33 say"
+   ]
+  },
+  {
+   "id": "933a17f2ff",
+   "text": "Choose the drums",
+   "at": [
+    "tutorials/acid:17 map:goal",
+    "tutorials/rock:17 map:goal"
    ]
   },
   {
@@ -22867,14 +22420,6 @@
    "at": [
     "libraries/ui-dialogs:185 p_btn(tip)"
    ]
-  },
-  {
-   "id": "93974f460e",
-   "text": "Hear the changed accent.",
-   "at": [
-    "tutorials/acid:186 map:listen"
-   ],
-   "max": 30
   },
   {
    "id": "93a1ef7eac",
@@ -23185,6 +22730,15 @@
    ]
   },
   {
+   "id": "9494eacfcb",
+   "text": "Set the tempo",
+   "at": [
+    "tutorials/acid:10 map:goal",
+    "tutorials/minuet:10 map:goal",
+    "tutorials/rock:10 map:goal"
+   ]
+  },
+  {
    "id": "949666c377",
    "text": "Two amplifiers. CV turns each up, by CV AMT; BIAS holds it open. SUM is the two together.",
    "at": [
@@ -23344,6 +22898,13 @@
    "max": 40
   },
   {
+   "id": "95c7e7b3f2",
+   "text": "Open the bass clip in section 2. Choose Duplicate the pattern in PATTERN, then add a note or take one out.",
+   "at": [
+    "tutorials/acid:95 map:ask"
+   ]
+  },
+  {
    "id": "95cb588944",
    "text": "The 208's sequential voltage source: five stages, two rows, moved on by a pulse (the 208's pulser).",
    "at": [
@@ -23358,10 +22919,10 @@
    ]
   },
   {
-   "id": "95e0f39fd4",
-   "text": "Both sections share the drums. Now the second bass pattern can change on its own.",
+   "id": "95e2219c1f",
+   "text": "Build a backbeat, a power chord and a steady bass. Keep the opening bare, and hear the lift when the guitar comes in.",
    "at": [
-    "tutorials/acid:172 map:done"
+    "tutorials/rock:6 map:about"
    ]
   },
   {
@@ -23441,13 +23002,6 @@
    ]
   },
   {
-   "id": "966b238c8d",
-   "text": "Give KEYS an answer.",
-   "at": [
-    "tutorials/return:36 map:touch"
-   ]
-  },
-  {
    "id": "9676fbe4ab",
    "text": "Turn the DETUNE knob up a little. Listen for a slow wobble between the two oscillators.",
    "at": [
@@ -23495,6 +23049,13 @@
    "text": "The 266 source of uncertainty. NOISE, white. FLUCT 1 and FLUCT 2 wander smoothly, a new aim RATE 1 and RATE 2 times",
    "at": [
     "libraries/west200:156 @module about"
+   ]
+  },
+  {
+   "id": "96dc2a460c",
+   "text": "Three parts now count the same three beats, each in its own way.",
+   "at": [
+    "tutorials/minuet:70 map:recap"
    ]
   },
   {
@@ -23669,13 +23230,6 @@
    ]
   },
   {
-   "id": "97f593cc37",
-   "text": "Only the return changed.",
-   "at": [
-    "tutorials/return:108 map:done"
-   ]
-  },
-  {
    "id": "97fa37f28c",
    "text": "LEADING IN",
    "at": [
@@ -23737,6 +23291,13 @@
    "text": "WEST COAST",
    "at": [
     "studios/west-coast:7 map:title"
+   ]
+  },
+  {
+   "id": "98474212f5",
+   "text": "Choose the strings",
+   "at": [
+    "tutorials/minuet:45 map:goal"
    ]
   },
   {
@@ -23938,13 +23499,6 @@
    ]
   },
   {
-   "id": "99a62a501c",
-   "text": "Build a backbeat. Keep the opening spare and listen for the lift when the guitar enters.",
-   "at": [
-    "tutorials/rock:4 map:about"
-   ]
-  },
-  {
    "id": "99a7d4936c",
    "text": "Bar ring damping",
    "at": [
@@ -24085,13 +23639,6 @@
    ]
   },
   {
-   "id": "9a82be5a5d",
-   "text": "Unlink lets you switch or rest a pattern here without changing the opening.",
-   "at": [
-    "tutorials/acid:161 map:guide"
-   ]
-  },
-  {
    "id": "9a8d622415",
    "text": "The shape of the sound",
    "at": [
@@ -24111,6 +23658,14 @@
    "at": [
     "presets/kinds:724 wild_op(about)"
    ]
+  },
+  {
+   "id": "9aa35be72e",
+   "text": "A court dance in three: patterns of 12 steps",
+   "at": [
+    "tutorials/minuet:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "9aa3f8fcfd",
@@ -24155,7 +23710,8 @@
    "id": "9ad5300091",
    "text": "Four on the floor",
    "at": [
-    "studios/acid-line:25 step(goal)"
+    "studios/acid-line:25 step(goal)",
+    "tutorials/acid:24 map:goal"
    ]
   },
   {
@@ -24180,20 +23736,6 @@
    ]
   },
   {
-   "id": "9af6ec8458",
-   "text": "Draw a note in the lit strip. Choose any pitch. This is your first pattern.",
-   "at": [
-    "tutorials/return:26 watch(text)"
-   ]
-  },
-  {
-   "id": "9af9514acf",
-   "text": "Draw on the left.",
-   "at": [
-    "tutorials/mirror:27 map:touch"
-   ]
-  },
-  {
    "id": "9aff5517e2",
    "text": "Closed where it is blown, open at the far end. Join a REED, LIPS or a FOLD to MOUTH.",
    "at": [
@@ -24213,6 +23755,13 @@
    "text": " one time more",
    "at": [
     "libraries/ui-editor-docks:51 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "9b13923975",
+   "text": "A driven amplifier makes notes long and thick, so a few of them go a long way.",
+   "at": [
+    "tutorials/rock:56 map:recap"
    ]
   },
   {
@@ -24280,12 +23829,18 @@
    ]
   },
   {
-   "id": "9bed018690",
-   "text": "Drums and bass alone.",
+   "id": "9bd5e057c8",
+   "text": "Get the third track's clip back with the first small button and open it. On step 1, draw a note on C3 and another on G3, seven rows higher.",
    "at": [
-    "tutorials/rock:135 map:listen"
-   ],
-   "max": 30
+    "tutorials/rock:60 map:ask"
+   ]
+  },
+  {
+   "id": "9bdcf021a2",
+   "text": "The bass joins the kick below and the guitar above.",
+   "at": [
+    "tutorials/rock:70 map:recap"
+   ]
   },
   {
    "id": "9bfd50f76f",
@@ -24360,13 +23915,6 @@
    ]
   },
   {
-   "id": "9c70dd1e44",
-   "text": "SOLO",
-   "at": [
-    "tutorials/mirror:51 map:touch"
-   ]
-  },
-  {
    "id": "9c85906887",
    "text": "Hold the colour and move the diagonal wave for a quiet title background",
    "at": [
@@ -24408,6 +23956,13 @@
    "text": "KEYS COME IN AT",
    "at": [
     "libraries/ui-modals-hub:78 genre_amount(title)"
+   ]
+  },
+  {
+   "id": "9cc059608c",
+   "text": "It measured each track and moved the faders. They are yours to move from here.",
+   "at": [
+    "tutorials/acid:105 map:recap"
    ]
   },
   {
@@ -24476,6 +24031,13 @@
    ]
   },
   {
+   "id": "9d4d6a98b4",
+   "text": "A held note under a moving one ties the three beats together.",
+   "at": [
+    "tutorials/minuet:56 map:recap"
+   ]
+  },
+  {
    "id": "9d51fc3fc0",
    "text": "Four tape heads play the same sound. Can you hear the echoes alternate left and right?",
    "at": [
@@ -24532,8 +24094,7 @@
    "text": "MIX",
    "at": [
     "studios/harmony-lab:39 tab(label)",
-    "studios/mix:8 map:title",
-    "tutorials/acid:137 map:touch"
+    "studios/mix:8 map:title"
    ]
   },
   {
@@ -24564,13 +24125,6 @@
    "at": [
     "studios/horns:13 knobrange(label)",
     "studios/sing-a-line:14 knobrange(label)"
-   ]
-  },
-  {
-   "id": "9e072883a5",
-   "text": "Choose SEQUENCE. A scene holds the picture. A clip is one appearance of it.",
-   "at": [
-    "tutorials/mirror:36 watch(text)"
    ]
   },
   {
@@ -24640,13 +24194,6 @@
    ]
   },
   {
-   "id": "9e5097b412",
-   "text": "CHANGE AN ACCENT",
-   "at": [
-    "tutorials/acid:177 map:touch"
-   ]
-  },
-  {
    "id": "9e6318aa60",
    "text": "Press ADD A CHIP, then click three places in the cube. Each place is a tick of the chip.",
    "at": [
@@ -24665,13 +24212,6 @@
    "text": "Filter MSEG breakpoint envelope",
    "at": [
     "libraries/ui-track-sound:44 p_btn(tip)"
-   ]
-  },
-  {
-   "id": "9e8fa46209",
-   "text": "Select PAD for the strings.",
-   "at": [
-    "tutorials/minuet:58 watch(text)"
    ]
   },
   {
@@ -24725,10 +24265,10 @@
    ]
   },
   {
-   "id": "9f0c35dd03",
-   "text": "Follow the third row across. The guitar rests at first, then plays in sections 2 and 3.",
+   "id": "9f073f5b7a",
+   "text": "The two places add up to 100. That is all a reflection is.",
    "at": [
-    "tutorials/rock:126 map:guide"
+    "tutorials/mirror:43 map:recap"
    ]
   },
   {
@@ -24900,13 +24440,6 @@
    ]
   },
   {
-   "id": "a0296b0851",
-   "text": "An outline marks the return of a scene. Sections 2 and 3 share the same pattern choices.",
-   "at": [
-    "tutorials/rock:117 map:guide"
-   ]
-  },
-  {
    "id": "a02bb45937",
    "text": "Drive",
    "at": [
@@ -24960,13 +24493,6 @@
     "effects/autopan:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "a0829295e0",
-   "text": "Play one low note per beat. Try repeating a pitch so you can hear the pulse clearly.",
-   "at": [
-    "tutorials/minuet:101 watch(text)"
-   ]
   },
   {
    "id": "a0b8e37c44",
@@ -25043,13 +24569,6 @@
    "text": "A modelled brass section, not blown hard.",
    "at": [
     "presets/programs:27 map:about"
-   ]
-  },
-  {
-   "id": "a128d03325",
-   "text": "The copy shares the notes until you choose COPY NOTES.",
-   "at": [
-    "tutorials/return:63 map:guide"
    ]
   },
   {
@@ -25177,6 +24696,13 @@
    "text": "MATTER",
    "at": [
     "libraries/ui-sound-src:43 map:label"
+   ]
+  },
+  {
+   "id": "a218d7296f",
+   "text": "The video is a row of scenes, each as many bars long as you like.",
+   "at": [
+    "tutorials/mirror:15 map:recap"
    ]
   },
   {
@@ -25473,13 +24999,6 @@
    ]
   },
   {
-   "id": "a3e1a2f6e4",
-   "text": "Hold one string note under all three beats. Listen for the keys moving above it.",
-   "at": [
-    "tutorials/minuet:76 watch(text)"
-   ]
-  },
-  {
    "id": "a3e40474ad",
    "text": "Compare two takes",
    "at": [
@@ -25547,6 +25066,13 @@
    "text": "A zone gives some keys of a MIDI keyboard to one track: bass on the left hand, lead on the right.",
    "at": [
     "libraries/ui-dialogs-b:140 p_empty(text)"
+   ]
+  },
+  {
+   "id": "a4342e1b57",
+   "text": "A second voice, lower",
+   "at": [
+    "tutorials/return:17 map:goal"
    ]
   },
   {
@@ -25672,10 +25198,10 @@
    ]
   },
   {
-   "id": "a523a93231",
-   "text": "Find both marks again.",
+   "id": "a511e6367b",
+   "text": "CUT is how much of the top gets through. Playing it by hand is the sound of acid house.",
    "at": [
-    "tutorials/mirror:148 map:touch"
+    "tutorials/acid:84 map:recap"
    ]
   },
   {
@@ -25729,13 +25255,6 @@
    "at": [
     "presets/models:138 map:about",
     "presets/kinds:625 map:about"
-   ]
-  },
-  {
-   "id": "a57223caa0",
-   "text": "Select KEYS. This track will play the harpsichord.",
-   "at": [
-    "tutorials/minuet:30 watch(text)"
    ]
   },
   {
@@ -25874,6 +25393,13 @@
    "text": "How loose the nut is, tight to barely touching",
    "at": [
     "instruments/prepared-string:11 knob(tip)"
+   ]
+  },
+  {
+   "id": "a5ea149585",
+   "text": "In the fourth row, HAT, click steps 3, 7, 11 and 15.",
+   "at": [
+    "tutorials/acid:39 map:ask"
    ]
   },
   {
@@ -26031,21 +25557,6 @@
    "max": 180
   },
   {
-   "id": "a762dd1eb0",
-   "text": "A. KEYS comes back.",
-   "at": [
-    "tutorials/return:88 map:listen"
-   ],
-   "max": 30
-  },
-  {
-   "id": "a77867a511",
-   "text": "Choose Acid bass.",
-   "at": [
-    "tutorials/acid:83 map:miss"
-   ]
-  },
-  {
    "id": "a77dc14b50",
    "text": "A pause leaves space for another part. Listen for what fills it when the players come back.",
    "at": [
@@ -26197,13 +25708,6 @@
    ]
   },
   {
-   "id": "a88256adbe",
-   "text": "Three beats of four steps. The grid now fits one turn of the dance.",
-   "at": [
-    "tutorials/minuet:47 map:done"
-   ]
-  },
-  {
    "id": "a88a3e54d0",
    "text": "CV AMT",
    "at": [
@@ -26281,10 +25785,10 @@
    ]
   },
   {
-   "id": "a92dedad4e",
-   "text": "Snare 2",
+   "id": "a94a668217",
+   "text": "Count one, TWO, three, FOUR. The snare on two and four is the backbeat.",
    "at": [
-    "studios/drum-and-bass:111 hit(label)"
+    "tutorials/rock:35 map:recap"
    ]
   },
   {
@@ -26434,14 +25938,6 @@
     "pictures/tv-news:8 slider(label)",
     "pictures/tv-tonight:8 slider(label)"
    ]
-  },
-  {
-   "id": "aa5af805a4",
-   "text": "A. KEYS and PAD answer.",
-   "at": [
-    "tutorials/return:88 map:listen"
-   ],
-   "max": 30
   },
   {
    "id": "aa6b59b699",
@@ -26669,13 +26165,6 @@
    "max": 40
   },
   {
-   "id": "ac3ee0c536",
-   "text": "A scene is your picture.",
-   "at": [
-    "tutorials/mirror:37 map:touch"
-   ]
-  },
-  {
    "id": "ac46577e02",
    "text": "TONE & SPACE",
    "at": [
@@ -26729,13 +26218,6 @@
    "text": ", and there is no such part. There are ",
    "at": [
     "libraries/parts:459 fail"
-   ]
-  },
-  {
-   "id": "ac97fd8044",
-   "text": "KEYS",
-   "at": [
-    "tutorials/minuet:52 map:touch"
    ]
   },
   {
@@ -26844,16 +26326,6 @@
    "text": "Tap a note above each cantus note. Aim for a 3, 5, 6 or 8.",
    "at": [
     "studios/fux:17 map:ask"
-   ]
-  },
-  {
-   "id": "ad5827a285",
-   "text": "RULER",
-   "at": [
-    "tutorials/mirror:58 map:touch",
-    "tutorials/mirror:74 map:touch",
-    "tutorials/mirror:128 map:touch",
-    "tutorials/mirror:148 map:touch"
    ]
   },
   {
@@ -26980,6 +26452,13 @@
    ]
   },
   {
+   "id": "ae6b3d8f86",
+   "text": "Click the small picture between your two scenes, then CHANGE, and choose anything but Crossfade.",
+   "at": [
+    "tutorials/mirror:47 map:ask"
+   ]
+  },
+  {
    "id": "ae746cc96e",
    "text": "Where the mallet meets the head, the middle or near the rim",
    "at": [
@@ -27017,13 +26496,6 @@
    ]
   },
   {
-   "id": "aea68f8ec7",
-   "text": "The snare answers the kick. That is the backbeat.",
-   "at": [
-    "tutorials/rock:48 map:done"
-   ]
-  },
-  {
    "id": "aeac8c994b",
    "text": "Create DRUMS, BASS & MUSIC buses with FX and route tracks",
    "at": [
@@ -27050,6 +26522,13 @@
    "text": "MATRIX 1050 MIXSEQ",
    "at": [
     "libraries/matrix-control:169 @module"
+   ]
+  },
+  {
+   "id": "aeddc2e3c5",
+   "text": "Open the sound of the second track. Press INIT, choose Strings, then Cello, then Cello, sampled.",
+   "at": [
+    "tutorials/minuet:60 map:ask"
    ]
   },
   {
@@ -27107,13 +26586,6 @@
    ]
   },
   {
-   "id": "af32fe40bf",
-   "text": "Choose COPY NOTES.",
-   "at": [
-    "tutorials/acid:167 map:touch"
-   ]
-  },
-  {
    "id": "af3bdf259c",
    "text": "Two bars that differ a little hold the ear longer than one bar over and over.",
    "at": [
@@ -27141,13 +26613,6 @@
     "wipes/32-linear:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "af59f415fe",
-   "text": "The strings now start each turn with the harpsichord.",
-   "at": [
-    "tutorials/minuet:72 map:done"
-   ]
   },
   {
    "id": "af5e2dafa4",
@@ -27248,20 +26713,6 @@
    "max": 180
   },
   {
-   "id": "b000686833",
-   "text": "Listen for the cello beginning each beat under the sustained strings.",
-   "at": [
-    "tutorials/minuet:106 map:done"
-   ]
-  },
-  {
-   "id": "b00ce1c0dc",
-   "text": "On NOTES, set STEPS to 12 here too, so the strings play in three.",
-   "at": [
-    "tutorials/minuet:68 watch(text)"
-   ]
-  },
-  {
    "id": "b02a352402",
    "text": "Vowel-like voices on the root and fifth, buzzing upward.",
    "at": [
@@ -27297,6 +26748,13 @@
    ]
   },
   {
+   "id": "b061ef38f1",
+   "text": "One, two, three",
+   "at": [
+    "tutorials/minuet:38 map:goal"
+   ]
+  },
+  {
    "id": "b0688f3987",
    "text": "How many different pitch names do you hear in the opening bass?",
    "at": [
@@ -27315,6 +26773,13 @@
    "text": "A small string section.",
    "at": [
     "presets/models:132 map:about"
+   ]
+  },
+  {
+   "id": "b087ff5293",
+   "text": "Hear the whole form",
+   "at": [
+    "tutorials/return:59 map:goal"
    ]
   },
   {
@@ -27466,12 +26931,11 @@
    ]
   },
   {
-   "id": "b1c4546e05",
-   "text": "B. PAD plays alone.",
+   "id": "b1bff709a3",
+   "text": "The return says a little more than the opening did. Section 1 still has its own pattern.",
    "at": [
-    "tutorials/return:88 map:listen"
-   ],
-   "max": 30
+    "tutorials/return:56 map:recap"
+   ]
   },
   {
    "id": "b1c687552a",
@@ -27589,17 +27053,17 @@
    ]
   },
   {
-   "id": "b26e45804b",
-   "text": "In the 1980s, Phuture helped shape acid house by experimenting with a programmable bass machine.",
-   "at": [
-    "tutorials/acid:69 map:done"
-   ]
-  },
-  {
    "id": "b26eb87693",
    "text": "A room cut off short after each hit.",
    "at": [
     "presets/inserts:78 map:about"
+   ]
+  },
+  {
+   "id": "b284136da8",
+   "text": "A wrapped axis is a circle: after the last wave comes the first again, with no edge.",
+   "at": [
+    "studios/cubes:25 cubestep(recap)"
    ]
   },
   {
@@ -27810,6 +27274,20 @@
    ]
   },
   {
+   "id": "b38b4cb1b3",
+   "text": "Answer sooner",
+   "at": [
+    "tutorials/mirror:53 map:goal"
+   ]
+  },
+  {
+   "id": "b3954335d1",
+   "text": "A cut surprises, a fade joins, and a wipe pushes one picture out with the next.",
+   "at": [
+    "tutorials/mirror:50 map:recap"
+   ]
+  },
+  {
    "id": "b398c044ea",
    "text": "A rotating speaker at full speed.",
    "at": [
@@ -27890,13 +27368,6 @@
    "text": "4, 60 Hz to 10 kHz) times a sine and a cosine at SHIFT. The balanced modulator is IN times CARRIER (the shifter's",
    "at": [
     "libraries/west200-shapers:95 @module about"
-   ]
-  },
-  {
-   "id": "b3f2a392ec",
-   "text": "Is the kick clearer?",
-   "at": [
-    "tutorials/acid:143 map:touch"
    ]
   },
   {
@@ -28130,13 +27601,6 @@
    ]
   },
   {
-   "id": "b4f3b38532",
-   "text": "Keep your dance.",
-   "at": [
-    "tutorials/minuet:144 map:touch"
-   ]
-  },
-  {
    "id": "b4f9943825",
    "text": "Four Tracks",
    "at": [
@@ -28217,14 +27681,6 @@
    ]
   },
   {
-   "id": "b55a4cc99b",
-   "text": "Brighter. Ease left again.",
-   "at": [
-    "tutorials/acid:128 map:left"
-   ],
-   "max": 30
-  },
-  {
    "id": "b55e7c12f7",
    "text": " is a number",
    "at": [
@@ -28286,20 +27742,6 @@
    "text": "A shout into a piano with the pedal down. All your notes ring one set of strings. The wheel is effort.",
    "at": [
     "presets/wild-joined:16 joined(about)"
-   ]
-  },
-  {
-   "id": "b5e1bbf9d2",
-   "text": "One note at a time.",
-   "at": [
-    "tutorials/acid:74 map:touch"
-   ]
-  },
-  {
-   "id": "b5f017019e",
-   "text": "Try an amber square.",
-   "at": [
-    "tutorials/acid:112 map:miss"
    ]
   },
   {
@@ -28410,10 +27852,10 @@
    ]
   },
   {
-   "id": "b68d7ed4c0",
-   "text": "Set tempo to 124.",
+   "id": "b6911ee595",
+   "text": "Three sections",
    "at": [
-    "tutorials/acid:19 map:miss"
+    "tutorials/return:31 map:goal"
    ]
   },
   {
@@ -28458,13 +27900,6 @@
     "loss/machines:51 map:listenFor"
    ],
    "max": 104
-  },
-  {
-   "id": "b6d662c218",
-   "text": "Open NOTES and choose STEPS. Read left to right. Each column is one sixteenth of a bar.",
-   "at": [
-    "tutorials/acid:87 watch(text)"
-   ]
   },
   {
    "id": "b6da5a89b9",
@@ -28524,13 +27959,6 @@
    ]
   },
   {
-   "id": "b79c4ee810",
-   "text": "In SOUND, drag the filter cube's point slowly along CUT and listen for a change in brightness. Sweep back until the bass sits with the kick.",
-   "at": [
-    "tutorials/acid:124 watch(text)"
-   ]
-  },
-  {
    "id": "b7a3852ee0",
    "text": "Every repeat comes sooner than the last, like a dropped ball, until it stops.",
    "at": [
@@ -28556,6 +27984,13 @@
    "text": "FM index",
    "at": [
     "studios/west-200:18 knobrange(label)"
+   ]
+  },
+  {
+   "id": "b7b30999ce",
+   "text": "Put it on the left",
+   "at": [
+    "tutorials/mirror:25 map:goal"
    ]
   },
   {
@@ -28595,13 +28030,6 @@
    ]
   },
   {
-   "id": "b7e5f9ea59",
-   "text": "One note per beat.",
-   "at": [
-    "tutorials/minuet:52 map:touch"
-   ]
-  },
-  {
    "id": "b7e8511f18",
    "text": "The energy at which the drums join. Lower is sooner",
    "at": [
@@ -28624,6 +28052,13 @@
    "max": 40
   },
   {
+   "id": "b7f1eed912",
+   "text": "Two hats to a beat are eighth notes, the pulse everyone else follows.",
+   "at": [
+    "tutorials/rock:42 map:recap"
+   ]
+  },
+  {
    "id": "b7fe1a0210",
    "text": "SENS. It is heard while a key is held here.",
    "at": [
@@ -28644,13 +28079,6 @@
     "wipes/28-teeth:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "b81af01b2b",
-   "text": "The ending has its own notes. Changes here leave the opening alone.",
-   "at": [
-    "tutorials/return:99 map:done"
-   ]
   },
   {
    "id": "b824072315",
@@ -28685,13 +28113,6 @@
    "text": "GLASS: a cube of ",
    "at": [
     "examples/cube-glass:10 say"
-   ]
-  },
-  {
-   "id": "b85b249d76",
-   "text": "Build a beat and choose where the bass slips between notes. Then play the filter like an instrument.",
-   "at": [
-    "tutorials/acid:4 map:about"
    ]
   },
   {
@@ -28752,13 +28173,6 @@
    ]
   },
   {
-   "id": "b8eb501a5e",
-   "text": "MINUET",
-   "at": [
-    "tutorials/minuet:2 tutorial(title)"
-   ]
-  },
-  {
    "id": "b8eec815e5",
    "text": "Hand each band's loudness to another band on every turn of the clock",
    "at": [
@@ -28792,7 +28206,7 @@
    "id": "b945423a34",
    "text": "Change at least two steps in the sequencer below to lock a fresh syncopated bounce.",
    "at": [
-    "studios/breaks-resample:35 step(ask)"
+    "studios/breaks-resample:39 step(ask)"
    ]
   },
   {
@@ -28896,13 +28310,6 @@
    ]
   },
   {
-   "id": "b9e6c03d99",
-   "text": "Draw a note in the lit strip near the end. Try ending higher or lower than you began.",
-   "at": [
-    "tutorials/return:103 watch(text)"
-   ]
-  },
-  {
    "id": "b9ee5c8c29",
    "text": "Small thick bronze discs that ring for many seconds.",
    "at": [
@@ -28914,6 +28321,13 @@
    "text": "Two banks of steel tongues, a little apart.",
    "at": [
     "presets/keys:482 map:about"
+   ]
+  },
+  {
+   "id": "ba1139db3e",
+   "text": "Close the notes. In the SECTIONS row, press the minus on the section until it is 3 bars long.",
+   "at": [
+    "tutorials/minuet:74 map:ask"
    ]
   },
   {
@@ -28935,13 +28349,6 @@
    "text": "Modulation is one module's output moving another's control. The same cable into CUTOFF would be a wah.",
    "at": [
     "studios/east-coast:53 step(recap)"
-   ]
-  },
-  {
-   "id": "ba383ef57a",
-   "text": "Draw a note in the lit strip halfway across the grid. Try a lower pitch for the answer.",
-   "at": [
-    "tutorials/return:42 watch(text)"
    ]
   },
   {
@@ -29026,6 +28433,13 @@
    ]
   },
   {
+   "id": "bad36967c8",
+   "text": "The bass plays with the hat and on the root of the chord. Together they drive.",
+   "at": [
+    "tutorials/rock:77 map:recap"
+   ]
+  },
+  {
    "id": "bad44fe625",
    "text": "Generation Loss",
    "at": [
@@ -29052,13 +28466,6 @@
    "text": "Toggle 3D Wavecube sweep",
    "at": [
     "libraries/ui-sound-src:62 p_btn(tip)"
-   ]
-  },
-  {
-   "id": "bafb6c466e",
-   "text": "Press EXPORT PNG on the song row. The disk picture contains the song. Use IMPORT in FILES to open it again.",
-   "at": [
-    "tutorials/rock:148 watch(text)"
    ]
   },
   {
@@ -29242,13 +28649,6 @@
    "max": 40
   },
   {
-   "id": "bc0d9570c9",
-   "text": "Open PRESET on SOUND and pick String section, sampled, under Strings.",
-   "at": [
-    "tutorials/minuet:61 watch(text)"
-   ]
-  },
-  {
    "id": "bc141b4f44",
    "text": "CABINET 911 ENVELOPE",
    "at": [
@@ -29383,14 +28783,6 @@
     "loss/film:26 map:label"
    ],
    "max": 12
-  },
-  {
-   "id": "bce388ca5b",
-   "text": "PLACE SCENE",
-   "at": [
-    "tutorials/mirror:66 map:touch",
-    "tutorials/mirror:82 map:touch"
-   ]
   },
   {
    "id": "bce92f0918",
@@ -29592,6 +28984,13 @@
    "max": 40
   },
   {
+   "id": "bf05ecad7f",
+   "text": "Hats in between",
+   "at": [
+    "tutorials/acid:38 map:goal"
+   ]
+  },
+  {
    "id": "bf1628edc4",
    "text": ": a leg of ",
    "at": [
@@ -29666,13 +29065,6 @@
    "max": 80
   },
   {
-   "id": "bf44c9857b",
-   "text": "Ghost",
-   "at": [
-    "studios/drum-and-bass:109 hit(label)"
-   ]
-  },
-  {
    "id": "bf4f88cae0",
    "text": "Which version would you use first? Back in Sections, Earlier and Later move the whole section.",
    "at": [
@@ -29703,17 +29095,6 @@
    ]
   },
   {
-   "id": "bf7bf2b0a7",
-   "text": "EMPTY SONG",
-   "at": [
-    "tutorials/acid:11 map:touch",
-    "tutorials/minuet:11 map:touch",
-    "tutorials/mirror:12 map:touch",
-    "tutorials/return:12 map:touch",
-    "tutorials/rock:11 map:touch"
-   ]
-  },
-  {
    "id": "bf93e5ce8b",
    "text": "Down",
    "at": [
@@ -29727,13 +29108,6 @@
    "text": "Choir breath shimmer",
    "at": [
     "instruments/glass-choir-pluck:18 control(tip)"
-   ]
-  },
-  {
-   "id": "bfb0f90429",
-   "text": "B waits at its first beat. Press PLAY B just as one of A's bright lines reaches the middle.",
-   "at": [
-    "studios/dj:20 djstep(ask)"
    ]
   },
   {
@@ -29805,13 +29179,6 @@
    ]
   },
   {
-   "id": "c069cd111e",
-   "text": "The hats keep time while the kick changes its spacing.",
-   "at": [
-    "tutorials/rock:56 map:done"
-   ]
-  },
-  {
    "id": "c06d1f281b",
    "text": "A recorded electric bass played with the fingers.",
    "at": [
@@ -29848,13 +29215,6 @@
    "text": "EURO BODY",
    "at": [
     "libraries/euro-units:78 @module"
-   ]
-  },
-  {
-   "id": "c0962dfe7b",
-   "text": "Listen for the new ending. Save this version, then try a shorter middle.",
-   "at": [
-    "tutorials/return:6 map:finish"
    ]
   },
   {
@@ -29897,20 +29257,6 @@
    "text": "How strong the wind is",
    "at": [
     "instruments/wind-harp:6 knob(tip)"
-   ]
-  },
-  {
-   "id": "c0b9641f51",
-   "text": "EXPORT",
-   "at": [
-    "tutorials/rock:149 map:touch"
-   ]
-  },
-  {
-   "id": "c0c486ca0f",
-   "text": "LAYER 1",
-   "at": [
-    "tutorials/mirror:44 map:touch"
    ]
   },
   {
@@ -30250,6 +29596,13 @@
    ]
   },
   {
+   "id": "c321b4e4db",
+   "text": "Make a scene with one shape on the left, and a second scene that answers it from the right. How long should the answer wait?",
+   "at": [
+    "tutorials/mirror:6 map:about"
+   ]
+  },
+  {
    "id": "c3248c8e3e",
    "text": "How long the strings ring on after the breath",
    "at": [
@@ -30276,13 +29629,6 @@
    "text": "A long narrow bore with the hand a little way into the bell.",
    "at": [
     "presets/brass:142 map:about"
-   ]
-  },
-  {
-   "id": "c36905521f",
-   "text": "Press SAVE to keep your minuet in FILES.",
-   "at": [
-    "tutorials/minuet:143 watch(text)"
    ]
   },
   {
@@ -30314,6 +29660,13 @@
    ]
   },
   {
+   "id": "c3c9d69aa9",
+   "text": "Oscillators, mixer, filters, amplifier, envelopes, sequencer, shifter: the whole cabinet.",
+   "at": [
+    "studios/cabinet:109 step(recap)"
+   ]
+  },
+  {
    "id": "c3cec53930",
    "text": "Bend sines into timbre and strike it through a low pass gate in a cream modular",
    "at": [
@@ -30326,6 +29679,13 @@
    "text": "EURO HARMONICS",
    "at": [
     "libraries/euro-sources:90 @module"
+   ]
+  },
+  {
+   "id": "c3da99acf3",
+   "text": "It measured each track and moved the faders, so the guitar does not bury the snare.",
+   "at": [
+    "tutorials/rock:98 map:recap"
    ]
   },
   {
@@ -30417,20 +29777,6 @@
    "max": 16
   },
   {
-   "id": "c46f1a5cc9",
-   "text": "Did the ending change?",
-   "at": [
-    "tutorials/return:113 map:touch"
-   ]
-  },
-  {
-   "id": "c472d745d5",
-   "text": "Drums, a line and its answer: 808, 303, 303. Open it in the editor to make a song around it.",
-   "at": [
-    "studios/acid-line:94 step(recap)"
-   ]
-  },
-  {
    "id": "c47d0c33d3",
    "text": "Write I, V, I, IV, V and I. Put one chord in first inversion to give the bass a step.",
    "at": [
@@ -30484,13 +29830,6 @@
    "text": "BODY",
    "at": [
     "libraries/euro-voices:293 fallen(label)"
-   ]
-  },
-  {
-   "id": "c4c5b78afd",
-   "text": "Choose Driven guitar, sampled.",
-   "at": [
-    "tutorials/rock:75 map:miss"
    ]
   },
   {
@@ -30654,13 +29993,6 @@
    "text": "Felt hammers on steel plates.",
    "at": [
     "presets/kinds:613 map:about"
-   ]
-  },
-  {
-   "id": "c642485eae",
-   "text": "Choose one lit note to stand out. Click its square in the ACCENT row.",
-   "at": [
-    "tutorials/acid:117 watch(text)"
    ]
   },
   {
@@ -30839,10 +30171,10 @@
    ]
   },
   {
-   "id": "c7c13d556b",
-   "text": "Put a clap on beats two and four. Each clap lands with a kick.",
+   "id": "c7a8c61b84",
+   "text": "Open the sound of the second track. Press INIT, choose Bass, then Synth bass, then Fat saw bass.",
    "at": [
-    "tutorials/acid:44 watch(text)"
+    "tutorials/rock:67 map:ask"
    ]
   },
   {
@@ -31145,13 +30477,6 @@
    ]
   },
   {
-   "id": "c9615c8634",
-   "text": "Try a low pitch.",
-   "at": [
-    "tutorials/minuet:102 map:touch"
-   ]
-  },
-  {
    "id": "c965fcc6c8",
    "text": "Press on cell 1 of the low F row and drag right eight cells or more. One long low note.",
    "at": [
@@ -31178,13 +30503,6 @@
    "text": "The example delays individual hats. The Swing control moves alternate sixteenths across the song.",
    "at": [
     "courses/drums:100 card(text)"
-   ]
-  },
-  {
-   "id": "c9a53d93c5",
-   "text": "Four kicks, evenly spaced. Count along to hear the pulse.",
-   "at": [
-    "tutorials/acid:40 map:done"
    ]
   },
   {
@@ -31223,20 +30541,6 @@
    ]
   },
   {
-   "id": "c9d29481a8",
-   "text": "Hear KEYS go and return.",
-   "at": [
-    "tutorials/return:85 map:touch"
-   ]
-  },
-  {
-   "id": "c9e6ce062b",
-   "text": "On SOUND, open KITS and pick Power kit, sampled.",
-   "at": [
-    "tutorials/rock:29 watch(text)"
-   ]
-  },
-  {
    "id": "c9eff5cc72",
    "text": "Hum the pitch after the strike. Oscillator B carries it. We call B the carrier.",
    "at": [
@@ -31257,6 +30561,13 @@
     "pictures/tv-news:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "ca3c87d54e",
+   "text": "A circle is its own reflection, so it can answer itself.",
+   "at": [
+    "tutorials/mirror:22 map:recap"
+   ]
   },
   {
    "id": "ca3f3d7cfa",
@@ -31334,13 +30645,6 @@
    "text": "A whole decade of slow dances. V at the end wants to go round again.",
    "at": [
     "studios/chords:22 chordstep(recap)"
-   ]
-  },
-  {
-   "id": "cac7deef11",
-   "text": "Select KEYS. This track will play the guitar.",
-   "at": [
-    "tutorials/rock:66 watch(text)"
    ]
   },
   {
@@ -31437,13 +30741,6 @@
    "text": "A choir held as long as the key.",
    "at": [
     "presets/kinds:130 map:about"
-   ]
-  },
-  {
-   "id": "cb80cce0d3",
-   "text": "PAD answers KEYS.",
-   "at": [
-    "tutorials/return:47 map:done"
    ]
   },
   {
@@ -31546,6 +30843,13 @@
     "backdrops/12-stadium:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "cc19630f62",
+   "text": "Click the first of your two scenes and press the minus under Length until it is 1 bar long.",
+   "at": [
+    "tutorials/mirror:54 map:ask"
+   ]
   },
   {
    "id": "cc1b424ce4",
@@ -31726,13 +31030,6 @@
    ]
   },
   {
-   "id": "ccedca0d3d",
-   "text": "The hats play on each AND. Listen for the space between kicks.",
-   "at": [
-    "tutorials/acid:56 map:done"
-   ]
-  },
-  {
    "id": "ccf2c61ae0",
    "text": "Knobs: LEVEL 1 to LEVEL 16.",
    "at": [
@@ -31775,13 +31072,6 @@
     "lessons/tremolo:17 step(title)"
    ],
    "max": 40
-  },
-  {
-   "id": "cd683071cb",
-   "text": "Select the second LOOP. Press UNLINK to give section 2 its own scene.",
-   "at": [
-    "tutorials/acid:158 watch(text)"
-   ]
   },
   {
    "id": "cd6e3d4bd8",
@@ -31894,17 +31184,17 @@
    "max": 180
   },
   {
+   "id": "ce0678b752",
+   "text": "Draw a note on the first step of each beat: steps 1, 5 and 9. The coloured rows belong to the key.",
+   "at": [
+    "tutorials/minuet:39 map:ask"
+   ]
+  },
+  {
    "id": "ce191f71eb",
    "text": "A bird that sings a phrase round the key.",
    "at": [
     "presets/kinds:729 wild_op(about)"
-   ]
-  },
-  {
-   "id": "ce192aae38",
-   "text": "Choose BASS in the track list.",
-   "at": [
-    "tutorials/rock:86 watch(text)"
    ]
   },
   {
@@ -32098,13 +31388,6 @@
    ]
   },
   {
-   "id": "cf8e086228",
-   "text": "Choose Cello, sampled.",
-   "at": [
-    "tutorials/minuet:89 map:miss"
-   ]
-  },
-  {
    "id": "cf90a17ddf",
    "text": "What the pipe is made of, cardboard to glass",
    "at": [
@@ -32124,7 +31407,6 @@
    "at": [
     "studios/acid-line:18 drumrow(label)",
     "studios/acid:15 padbutton(label)",
-    "studios/drum-and-bass:110 hit(label)",
     "studios/pulse:14 padbutton(label)"
    ]
   },
@@ -32140,13 +31422,6 @@
    "text": "Write another set to choose from",
    "at": [
     "libraries/ui-compose:48 p_btn(tip)"
-   ]
-  },
-  {
-   "id": "cfa7990795",
-   "text": "Start with a high voice.",
-   "at": [
-    "tutorials/return:20 map:touch"
    ]
   },
   {
@@ -32176,13 +31451,6 @@
    "at": [
     "repertoire/wild-rider:3 map:title",
     "scores/schumann-the-wild-rider:166 map:title"
-   ]
-  },
-  {
-   "id": "cfd01faf83",
-   "text": "Listen for a sharper attack. Try moving that accent between the kicks.",
-   "at": [
-    "tutorials/acid:120 map:done"
    ]
   },
   {
@@ -32397,13 +31665,6 @@
    ]
   },
   {
-   "id": "d133d056da",
-   "text": "Choose SCENE AT BAR 3, then PAINT 1 again. The chain links both clips to one drawing.",
-   "at": [
-    "tutorials/mirror:81 watch(text)"
-   ]
-  },
-  {
    "id": "d13ba9378f",
    "text": "6-op metallic tube, long bell tail.",
    "at": [
@@ -32539,13 +31800,6 @@
    "text": "A second voice a fifth up.",
    "at": [
     "presets/fx:215 map:about"
-   ]
-  },
-  {
-   "id": "d200948cc3",
-   "text": "Find both marks again on the gold bar. Does the quicker answer feel like an echo or a surprise?",
-   "at": [
-    "tutorials/mirror:147 watch(text)"
    ]
   },
   {
@@ -32686,6 +31940,13 @@
    ]
   },
   {
+   "id": "d2aaf642f3",
+   "text": "Drag BPM at the top until it says 96. The arrow keys move it by one.",
+   "at": [
+    "tutorials/minuet:11 map:ask"
+   ]
+  },
+  {
    "id": "d2beab97dd",
    "text": "TASK: ",
    "at": [
@@ -32793,13 +32054,6 @@
    ]
   },
   {
-   "id": "d35e198896",
-   "text": "Copy Notes makes one pattern independent. You can also use it directly on a linked section.",
-   "at": [
-    "tutorials/acid:171 map:guide"
-   ]
-  },
-  {
    "id": "d367c08d56",
    "text": "Strings in the current chord that ring along.",
    "at": [
@@ -32852,17 +32106,6 @@
    ]
   },
   {
-   "id": "d39a1a0ceb",
-   "text": "Save your work first.",
-   "at": [
-    "tutorials/acid:11 map:touch",
-    "tutorials/minuet:11 map:touch",
-    "tutorials/mirror:12 map:touch",
-    "tutorials/return:12 map:touch",
-    "tutorials/rock:11 map:touch"
-   ]
-  },
-  {
    "id": "d3a480c1e8",
    "text": "Stamp an arrangement filter sweep (3+ points)",
    "at": [
@@ -32881,20 +32124,6 @@
    "text": "Tape echo",
    "at": [
     "studios/tape:52 tapestep(goal)"
-   ]
-  },
-  {
-   "id": "d406889525",
-   "text": "Same notes, different emphasis. Which version would you use for the opening?",
-   "at": [
-    "tutorials/acid:188 map:done"
-   ]
-  },
-  {
-   "id": "d412ea4d4b",
-   "text": "Tap a marked bass note.",
-   "at": [
-    "tutorials/acid:177 map:touch"
    ]
   },
   {
@@ -32931,6 +32160,13 @@
    "text": "A vowel made of sine bursts, closed.",
    "at": [
     "presets/kinds:254 map:about"
+   ]
+  },
+  {
+   "id": "d436e59fb6",
+   "text": "Close the notes. In the line of the REPL row, type slide and the step of a note, and press RUN. It counts from 0, so the second step is slide 1.",
+   "at": [
+    "tutorials/acid:67 map:ask"
    ]
   },
   {
@@ -33017,7 +32253,7 @@
    "id": "d47b42ea32",
    "text": "Low cutoff clears the midrange for crisp breakbeat snares and hats before resampling.",
    "at": [
-    "studios/breaks-resample:22 step(recap)"
+    "studios/breaks-resample:26 step(recap)"
    ]
   },
   {
@@ -33061,13 +32297,6 @@
    "text": "ACID",
    "at": [
     "studios/acid:8 map:title"
-   ]
-  },
-  {
-   "id": "d4dd5287cc",
-   "text": "Click SOLO below the layers. The moving background disappears so you can see the drawing clearly.",
-   "at": [
-    "tutorials/mirror:50 watch(text)"
    ]
   },
   {
@@ -33187,13 +32416,6 @@
    ]
   },
   {
-   "id": "d571b388e5",
-   "text": "Tap here for Steps.",
-   "at": [
-    "tutorials/acid:88 map:touch"
-   ]
-  },
-  {
    "id": "d57b00ff15",
    "text": "A copy of a copy: more wobble, ticks and dropouts.",
    "at": [
@@ -33212,6 +32434,13 @@
    "text": "Env mod",
    "at": [
     "studios/acid-line:22 knobrange(label)"
+   ]
+  },
+  {
+   "id": "d59ac0e599",
+   "text": "The cello takes the bass line, as it did in the small bands of the time.",
+   "at": [
+    "tutorials/minuet:63 map:recap"
    ]
   },
   {
@@ -33422,6 +32651,13 @@
    ]
   },
   {
+   "id": "d750e42bb6",
+   "text": "Change how one becomes the other",
+   "at": [
+    "tutorials/mirror:46 map:goal"
+   ]
+  },
+  {
    "id": "d755add202",
    "text": "Sweep the SWEEP orb to open the filter",
    "at": [
@@ -33465,10 +32701,24 @@
    ]
   },
   {
+   "id": "d788f4ef94",
+   "text": "Space plays and stops too, anywhere in the Studio.",
+   "at": [
+    "tutorials/acid:49 map:recap"
+   ]
+  },
+  {
    "id": "d78e4c64d2",
    "text": "The answer lands on beat three. Leaving the second beat empty makes that chord stand out.",
    "at": [
     "repertoire/mazurka:12 map:answer"
+   ]
+  },
+  {
+   "id": "d79a8cf5df",
+   "text": "A tune can begin with a note to a beat.",
+   "at": [
+    "tutorials/minuet:42 map:recap"
    ]
   },
   {
@@ -33515,27 +32765,10 @@
    ]
   },
   {
-   "id": "d7ce664575",
-   "text": "Click the amber squares. Each group of four steps lasts one beat.",
-   "at": [
-    "tutorials/acid:36 watch(text)"
-   ]
-  },
-  {
    "id": "d7ce74466d",
    "text": "wave",
    "at": [
     "libraries/ui-tl-top:218 p_menu(tip)"
-   ]
-  },
-  {
-   "id": "d7d14648a1",
-   "text": "Save any work you want to keep. In FILES, open EMPTY SONG. Its first scene is LOOP.",
-   "at": [
-    "tutorials/acid:10 watch(text)",
-    "tutorials/minuet:10 watch(text)",
-    "tutorials/return:11 watch(text)",
-    "tutorials/rock:10 watch(text)"
    ]
   },
   {
@@ -33588,6 +32821,13 @@
    "at": [
     "studios/acid:16 stepbutton(label)",
     "studios/pulse:15 stepbutton(label)"
+   ]
+  },
+  {
+   "id": "d8195d738b",
+   "text": "A beat is four steps, so 12 steps are three beats.",
+   "at": [
+    "tutorials/minuet:35 map:recap"
    ]
   },
   {
@@ -33768,13 +33008,6 @@
    "text": "Two more oscillators",
    "at": [
     "studios/cabinet:55 step(goal)"
-   ]
-  },
-  {
-   "id": "d92084deea",
-   "text": "On SOUND, open KITS at the top of the page and pick Club kit.",
-   "at": [
-    "tutorials/acid:29 watch(text)"
    ]
   },
   {
@@ -34115,13 +33348,6 @@
    ]
   },
   {
-   "id": "db83fbee3a",
-   "text": "With section 2 selected, press REPEAT. That scene will play twice.",
-   "at": [
-    "tutorials/rock:113 watch(text)"
-   ]
-  },
-  {
    "id": "db8e4d2810",
    "text": "A struck steel disc that rings for many seconds.",
    "at": [
@@ -34171,18 +33397,17 @@
    ]
   },
   {
-   "id": "dbd25591d7",
-   "text": "Darker. Ease right again.",
-   "at": [
-    "tutorials/acid:128 map:right"
-   ],
-   "max": 30
-  },
-  {
    "id": "dbd68b8f8a",
    "text": "A soprano's vowel made from bursts of sine, held as long as the key.",
    "at": [
     "presets/voice:62 map:about"
+   ]
+  },
+  {
+   "id": "dbdc406804",
+   "text": "The numbers on the ruler still count four. Your ear counts three, and your ear is right.",
+   "at": [
+    "tutorials/minuet:91 map:recap"
    ]
   },
   {
@@ -34200,13 +33425,6 @@
    ]
   },
   {
-   "id": "dbebcffc7d",
-   "text": "Choose Power kit, sampled.",
-   "at": [
-    "tutorials/rock:32 map:miss"
-   ]
-  },
-  {
    "id": "dbf8fe9e79",
    "text": "Its own voice",
    "at": [
@@ -34218,13 +33436,6 @@
    "text": "Set another SPEED, or turn it backwards, then press RECORD. That pass goes down over the first.",
    "at": [
     "studios/tape:64 tapestep(ask)"
-   ]
-  },
-  {
-   "id": "dbfd844fc1",
-   "text": "PICK KEYS",
-   "at": [
-    "tutorials/return:20 map:touch"
    ]
   },
   {
@@ -34432,13 +33643,6 @@
    ]
   },
   {
-   "id": "dd0f544e72",
-   "text": "Repeat section 2.",
-   "at": [
-    "tutorials/rock:114 map:touch"
-   ]
-  },
-  {
    "id": "dd146c3ad4",
    "text": "The first kick still marks the start of each bar. Try moving just the second kick.",
    "at": [
@@ -34463,7 +33667,7 @@
    "id": "dd29d952d3",
    "text": "Turn CUTOFF down so the bass sits deep and subby beneath the snare.",
    "at": [
-    "studios/breaks-resample:20 step(ask)"
+    "studios/breaks-resample:24 step(ask)"
    ]
   },
   {
@@ -34510,13 +33714,6 @@
    ]
   },
   {
-   "id": "dd695797cc",
-   "text": "Save a disk picture.",
-   "at": [
-    "tutorials/rock:149 map:touch"
-   ]
-  },
-  {
    "id": "dd7ee3221e",
    "text": ": wants a cube, made by cube()",
    "at": [
@@ -34538,13 +33735,6 @@
    ]
   },
   {
-   "id": "dd8fe82b38",
-   "text": "Choose Fat saw bass.",
-   "at": [
-    "tutorials/rock:92 map:miss"
-   ]
-  },
-  {
    "id": "dd9ab129e7",
    "text": "Two saws, apart",
    "at": [
@@ -34558,6 +33748,13 @@
     "backdrops/08-worn-tape:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "ddbb5de4f7",
+   "text": "Turn MODE 1 on 281 FUNCTIONS 1 to CYCLE. It strikes five times a second now.",
+   "at": [
+    "studios/west-200:50 step(ask)"
+   ]
   },
   {
    "id": "ddbc5d1ca0",
@@ -34620,13 +33817,6 @@
    ]
   },
   {
-   "id": "de0003631e",
-   "text": "Tap COPY for a new scene.",
-   "at": [
-    "tutorials/return:60 map:touch"
-   ]
-  },
-  {
    "id": "de15c9d8dc",
    "text": "Harmonics added one by one, each fading in at its own time.",
    "at": [
@@ -34638,6 +33828,13 @@
    "text": "LOOK",
    "at": [
     "libraries/ui-dialogs:168 dg_modal(title)"
+   ]
+  },
+  {
+   "id": "de816824c8",
+   "text": "Listen to the drums",
+   "at": [
+    "tutorials/rock:45 map:goal"
    ]
   },
   {
@@ -34702,13 +33899,6 @@
    ]
   },
   {
-   "id": "deeb816ffe",
-   "text": "One bar. The reflection now arrives a bar sooner.",
-   "at": [
-    "tutorials/mirror:143 map:done"
-   ]
-  },
-  {
    "id": "df02682317",
    "text": "rack's track after OUT when the 905 is made; here is the springs' chirp, three all-passes that smear the highs",
    "at": [
@@ -34722,6 +33912,13 @@
     "pictures/80-coast:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "df0c8474da",
+   "text": "Open the sound of the third track. Press INIT, choose Guitar, then Electric guitar, then Driven guitar, sampled.",
+   "at": [
+    "tutorials/rock:53 map:ask"
+   ]
   },
   {
    "id": "df0d00144b",
@@ -34774,13 +33971,6 @@
    ]
   },
   {
-   "id": "df39e4eea0",
-   "text": "Guitar enters at bar 9.",
-   "at": [
-    "tutorials/rock:132 map:touch"
-   ]
-  },
-  {
    "id": "df3f23c980",
    "text": "Cabinet 35 Choir",
    "at": [
@@ -34807,13 +33997,6 @@
    "text": "Detune them",
    "at": [
     "studios/cabinet:60 step(goal)"
-   ]
-  },
-  {
-   "id": "df73edc3d3",
-   "text": "Choose Dissolve.",
-   "at": [
-    "tutorials/mirror:122 map:miss"
    ]
   },
   {
@@ -34845,6 +34028,13 @@
     "pictures/petals:69 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "dfd1eea925",
+   "text": "Keep time with the hat",
+   "at": [
+    "tutorials/rock:38 map:goal"
+   ]
   },
   {
    "id": "dfd54a9747",
@@ -34896,6 +34086,13 @@
    "text": "Eight plain synthesised pads: the place to start a kit from.",
    "at": [
     "presets/init:9 map:about"
+   ]
+  },
+  {
+   "id": "dff730ca90",
+   "text": "The ruler counts bars of 16 steps. Three of them are 48 steps, which is four turns of 12, so nothing is cut short.",
+   "at": [
+    "tutorials/minuet:77 map:recap"
    ]
   },
   {
@@ -35018,6 +34215,13 @@
    ]
   },
   {
+   "id": "e0e65082b2",
+   "text": "On the video page, press + SCENE at the end of the row of scenes. The scenes that are there already can stay.",
+   "at": [
+    "tutorials/mirror:12 map:ask"
+   ]
+  },
+  {
    "id": "e0f0caf6ec",
    "text": "The mixer adds what comes in into one signal. The 904A is the ladder, the low pass the cabinet is known for.",
    "at": [
@@ -35120,13 +34324,6 @@
    "text": "play_on: an operator, \"A\" to \"D\", or an LFO, \"LFO 1\" to \"LFO 4\"",
    "at": [
     "libraries/cube:195 fail"
-   ]
-  },
-  {
-   "id": "e181c91afb",
-   "text": "Four groups of three meet the next section on ONE.",
-   "at": [
-    "tutorials/minuet:138 map:done"
    ]
   },
   {
@@ -35246,13 +34443,6 @@
    "text": "Patch a cable from 256 CV MIXER OUT to 259 COMPLEX 1 TIMBRE CV.",
    "at": [
     "studios/west-200:65 step(ask)"
-   ]
-  },
-  {
-   "id": "e296065708",
-   "text": "Set tempo to 96.",
-   "at": [
-    "tutorials/minuet:19 map:miss"
    ]
   },
   {
@@ -35396,6 +34586,13 @@
    ]
   },
   {
+   "id": "e3a756ff46",
+   "text": "Short notes with gaps leave room for the kick. Two rows are enough for a line.",
+   "at": [
+    "tutorials/acid:63 map:recap"
+   ]
+  },
+  {
    "id": "e3ae591a18",
    "text": "WEST 208 PULSER",
    "at": [
@@ -35512,13 +34709,6 @@
    "max": 140
   },
   {
-   "id": "e46bc4219f",
-   "text": "STRINGS",
-   "at": [
-    "tutorials/minuet:77 map:touch"
-   ]
-  },
-  {
    "id": "e47f0fb449",
    "text": "EURO SEQUENCER",
    "at": [
@@ -35610,6 +34800,13 @@
    "text": "Glottal Rd: pressed to breathy",
    "at": [
     "libraries/gm-bank:712 control(tip)"
+   ]
+  },
+  {
+   "id": "e545419b11",
+   "text": "In the SNARE row, click steps 5 and 13.",
+   "at": [
+    "tutorials/rock:32 map:ask"
    ]
   },
   {
@@ -35814,6 +35011,14 @@
    ]
   },
   {
+   "id": "e69145ba3a",
+   "text": "A backbeat, a power chord, and an opening that waits for the guitar",
+   "at": [
+    "tutorials/rock:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e696ccf928",
    "text": "Now and then repeats, reverses or drops a sixteenth.",
    "at": [
@@ -35825,13 +35030,6 @@
    "text": "A FOLLOWING VOICE: THE SAME LINE SOME STEPS LATER, SOME SCALE STEPS UP OR DOWN. FOR A COPY OF THE LEADER'S PATTERN",
    "at": [
     "mangles/canon:5 about"
-   ]
-  },
-  {
-   "id": "e69fc18a69",
-   "text": "NOTES",
-   "at": [
-    "tutorials/acid:96 map:touch"
    ]
   },
   {
@@ -35878,6 +35076,14 @@
    ]
   },
   {
+   "id": "e6cc228f74",
+   "text": "Choose the bass",
+   "at": [
+    "tutorials/acid:52 map:goal",
+    "tutorials/rock:66 map:goal"
+   ]
+  },
+  {
    "id": "e6f00d01a6",
    "text": "Knobs: MODE 1, ATTACK 1, DECAY 1.",
    "at": [
@@ -35885,10 +35091,17 @@
    ]
   },
   {
-   "id": "e70a24d476",
-   "text": "Set TEMPO on the top bar to 132.",
+   "id": "e6f2fa649d",
+   "text": "The pattern did not change. It goes round twice now, where it went round four times.",
    "at": [
-    "tutorials/rock:17 watch(text)"
+    "tutorials/return:28 map:recap"
+   ]
+  },
+  {
+   "id": "e6fdea9e4c",
+   "text": "Close the notes. Press the button that goes back to the start, then PLAY, and listen through all three sections.",
+   "at": [
+    "tutorials/return:46 map:ask"
    ]
   },
   {
@@ -35914,13 +35127,6 @@
    "max": 180
   },
   {
-   "id": "e71e48a7e4",
-   "text": "Open PRESET on SOUND and pick Fat saw bass, under Bass.",
-   "at": [
-    "tutorials/rock:89 watch(text)"
-   ]
-  },
-  {
    "id": "e738c7d89a",
    "text": "Echo",
    "at": [
@@ -35928,13 +35134,6 @@
     "studios/acid:18 manglebutton(label)"
    ],
    "max": 40
-  },
-  {
-   "id": "e740de63b9",
-   "text": "One held key, and the cabinet plays: a clock, a tune, chance and struck gates. Open it in the editor to go on.",
-   "at": [
-    "studios/west-200:82 step(recap)"
-   ]
   },
   {
    "id": "e74348bfea",
@@ -35976,6 +35175,13 @@
    ]
   },
   {
+   "id": "e77060c257",
+   "text": "Press PLAY and count along for two bars.",
+   "at": [
+    "tutorials/rock:46 map:ask"
+   ]
+  },
+  {
    "id": "e77098a4e6",
    "text": "A room for the lead",
    "at": [
@@ -35997,6 +35203,13 @@
    ]
   },
   {
+   "id": "e7984cd89e",
+   "text": "These are recordings of real drums, one for each row.",
+   "at": [
+    "tutorials/rock:21 map:recap"
+   ]
+  },
+  {
    "id": "e7a5d82517",
    "text": "The 902 voltage controlled amplifier: two signals in, added, times the sum of two controls and GAIN (its fixed",
    "at": [
@@ -36014,7 +35227,7 @@
    "id": "e7c030769c",
    "text": "Turn SQUELCH up past two-thirds until the diode filter bites on every peak.",
    "at": [
-    "studios/breaks-resample:25 step(ask)"
+    "studios/breaks-resample:29 step(ask)"
    ]
   },
   {
@@ -36110,6 +35323,13 @@
    "text": "A small bass drum, left open.",
    "at": [
     "presets/models:140 map:about"
+   ]
+  },
+  {
+   "id": "e89513ab82",
+   "text": "Close the notes, go back to the start and play it through once more. Listen for the new note.",
+   "at": [
+    "tutorials/return:60 map:ask"
    ]
   },
   {
@@ -36255,13 +35475,6 @@
    ]
   },
   {
-   "id": "e9e8a6b8fe",
-   "text": "Choose BASS on the left. The drums will keep playing.",
-   "at": [
-    "tutorials/acid:66 watch(text)"
-   ]
-  },
-  {
    "id": "e9f0da40e3",
    "text": "Brass blade stiffness",
    "at": [
@@ -36273,13 +35486,6 @@
    "text": "People shouting into a bell, and only the bell is heard.",
    "at": [
     "presets/wild:248 sound(about)"
-   ]
-  },
-  {
-   "id": "e9f6e37e13",
-   "text": "Tap SOLO to see it alone.",
-   "at": [
-    "tutorials/mirror:51 map:touch"
    ]
   },
   {
@@ -36359,13 +35565,6 @@
    "max": 12
   },
   {
-   "id": "ea5d780ab6",
-   "text": "The drums stay the same. Does the bass in the second section pull you toward a different beat?",
-   "at": [
-    "tutorials/acid:187 map:guide"
-   ]
-  },
-  {
    "id": "ea60deba75",
    "text": " is kept as it is. Press to let the transforms change it",
    "at": [
@@ -36398,13 +35597,6 @@
    "text": "For these exercises keep soprano in C4 to G5, alto in G3 to D5, tenor in C3 to G4 and bass in E2 to C4.",
    "at": [
     "courses/harmony:51 card(text)"
-   ]
-  },
-  {
-   "id": "ea894afe1c",
-   "text": "BYPASS. Back on the left?",
-   "at": [
-    "tutorials/mirror:99 map:touch"
    ]
   },
   {
@@ -36526,6 +35718,13 @@
    ]
   },
   {
+   "id": "eb2f32f47c",
+   "text": "Three sections, still only two notes. A change to a pattern they share is heard in all three.",
+   "at": [
+    "tutorials/return:35 map:recap"
+   ]
+  },
+  {
    "id": "eb3957b9a3",
    "text": "EURO POLY SUB",
    "at": [
@@ -36619,6 +35818,13 @@
    ]
   },
   {
+   "id": "eb9ff6fae0",
+   "text": "If you nod on two and four, it works.",
+   "at": [
+    "tutorials/rock:49 map:recap"
+   ]
+  },
+  {
    "id": "ebb1f7fb18",
    "text": "WEST 246 SEQ",
    "at": [
@@ -36640,6 +35846,13 @@
    ]
   },
   {
+   "id": "ebc9f7bcb0",
+   "text": "Open the sound of the first track with the last of the four small buttons in its head. Press INIT and choose Electronic kit, then Club kit.",
+   "at": [
+    "tutorials/acid:18 map:ask"
+   ]
+  },
+  {
    "id": "ebd1f628d7",
    "text": "Measured lyric singing engine (SE_SUNG)",
    "at": [
@@ -36651,17 +35864,6 @@
    "text": "Write the ",
    "at": [
     "libraries/genre-room:506 let goal"
-   ]
-  },
-  {
-   "id": "ebf26fb94f",
-   "text": "PLAY FROM LOOP",
-   "at": [
-    "tutorials/acid:184 map:touch",
-    "tutorials/minuet:133 map:touch",
-    "tutorials/return:85 map:touch",
-    "tutorials/return:113 map:touch",
-    "tutorials/rock:132 map:touch"
    ]
   },
   {
@@ -36768,13 +35970,6 @@
    "max": 180
   },
   {
-   "id": "eccf4a3753",
-   "text": "Click ADD beside SCENES and pick LOOP. The opening returns after the quieter middle.",
-   "at": [
-    "tutorials/return:76 watch(text)"
-   ]
-  },
-  {
    "id": "ecd213afb9",
    "text": "Plays many of the slices backwards.",
    "at": [
@@ -36788,13 +35983,6 @@
     "effects/sponsor-duck:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "ece7d5e27a",
-   "text": "Would you keep that last note or leave the ending open?",
-   "at": [
-    "tutorials/return:117 map:done"
-   ]
   },
   {
    "id": "ecefd9afc5",
@@ -36815,13 +36003,6 @@
    "text": "Turn the INDEX knob on the right up past a quarter. Listen for the sine growing metal and bells.",
    "at": [
     "studios/west-coast:31 step(ask)"
-   ]
-  },
-  {
-   "id": "ecfd87d8b7",
-   "text": "Drag a note up or down.",
-   "at": [
-    "tutorials/acid:103 map:touch"
    ]
   },
   {
@@ -36933,8 +36114,7 @@
     "studios/tonnetz-lattice:29 track_knob(label)",
     "studios/tonnetz-lattice:32 track_knob(label)",
     "studios/tonnetz-lattice:38 track_knob(label)",
-    "studios/tonnetz-lattice:42 track_knob(label)",
-    "tutorials/acid:125 map:touch"
+    "studios/tonnetz-lattice:42 track_knob(label)"
    ]
   },
   {
@@ -36949,13 +36129,6 @@
    "text": "FM droplet shimmer",
    "at": [
     "instruments/magnetic-rain-plate:16 control(tip)"
-   ]
-  },
-  {
-   "id": "edddd043c3",
-   "text": "Choose BYPASS. Does the mark return to its original side?",
-   "at": [
-    "tutorials/mirror:98 watch(text)"
    ]
   },
   {
@@ -37038,13 +36211,6 @@
    ]
   },
   {
-   "id": "ee50e7ad50",
-   "text": "THE RETURN",
-   "at": [
-    "tutorials/return:2 tutorial(title)"
-   ]
-  },
-  {
    "id": "ee5e4c8542",
    "text": "5-stage wavefold squelch, analog sub.",
    "at": [
@@ -37116,13 +36282,6 @@
    ]
   },
   {
-   "id": "eed1033000",
-   "text": "Choose G.",
-   "at": [
-    "tutorials/minuet:21 map:miss"
-   ]
-  },
-  {
    "id": "eed99be570",
    "text": "Loop Fill",
    "at": [
@@ -37181,20 +36340,6 @@
    ]
   },
   {
-   "id": "ef32602bfa",
-   "text": "Add a note near the end.",
-   "at": [
-    "tutorials/return:104 map:touch"
-   ]
-  },
-  {
-   "id": "ef37bbf411",
-   "text": "On MIX, press SMART MIX.",
-   "at": [
-    "tutorials/rock:142 watch(text)"
-   ]
-  },
-  {
    "id": "ef4cc3b14b",
    "text": "Sing F down to E, then B up to C. Those two half steps resolve the tension. You can omit D for space.",
    "at": [
@@ -37206,13 +36351,6 @@
    "text": "Kx...x...x...x...Hx.x.x.x.x.x.x.x.",
    "at": [
     "presets/mangles:209 map:text"
-   ]
-  },
-  {
-   "id": "ef696b63a4",
-   "text": "Tap 1 above PLACE SCENE.",
-   "at": [
-    "tutorials/mirror:44 map:touch"
    ]
   },
   {
@@ -37357,12 +36495,26 @@
    ]
   },
   {
+   "id": "f074df97e2",
+   "text": "You have a backbeat, a power chord and an entrance. SONG at the top saves the song, or exports it as audio.",
+   "at": [
+    "tutorials/rock:7 map:finish"
+   ]
+  },
+  {
    "id": "f08bcf27a0",
    "text": "Trace a smooth curve, triangle, rising ramp or square wave",
    "at": [
     "loss/motion:53 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "f08d395dcc",
+   "text": "Get the second track's clip back with the first small button and open it. Draw at least six notes on two or more rows. Put two of them on steps side by side.",
+   "at": [
+    "tutorials/acid:60 map:ask"
+   ]
   },
   {
    "id": "f092863561",
@@ -37376,13 +36528,6 @@
    "text": "Slow wavetable scan, shimmering grain bed.",
    "at": [
     "presets/recipes:161 map:about"
-   ]
-  },
-  {
-   "id": "f0a6df9ec7",
-   "text": "SLIDE",
-   "at": [
-    "tutorials/acid:110 map:touch"
    ]
   },
   {
@@ -37460,13 +36605,6 @@
    "text": "HOLD PAST HALF: THE SOUND HELD STILL, STILL MOVING",
    "at": [
     "effects/patch-spectral-freeze:7 design.dsp about="
-   ]
-  },
-  {
-   "id": "f1702334c7",
-   "text": "In NOTES, select KEYS. Give the piece a high voice.",
-   "at": [
-    "tutorials/return:19 watch(text)"
    ]
   },
   {
@@ -37607,13 +36745,6 @@
    ]
   },
   {
-   "id": "f26cee20dd",
-   "text": "Without a third, the chord leaves major or minor open. Listen to how the bass changes its color.",
-   "at": [
-    "tutorials/rock:84 map:done"
-   ]
-  },
-  {
    "id": "f279d062c6",
    "text": "Two-voice counterpoint as Fux taught it in 1725, one species at a time",
    "at": [
@@ -37649,6 +36780,13 @@
    "text": "An ending",
    "at": [
     "lessons/one:58 step(title)"
+   ]
+  },
+  {
+   "id": "f2a651b948",
+   "text": "One shape",
+   "at": [
+    "tutorials/mirror:18 map:goal"
    ]
   },
   {
@@ -37796,6 +36934,13 @@
    ]
   },
   {
+   "id": "f3551bb66d",
+   "text": "Statement, absence, return: many songs are built on no more than this.",
+   "at": [
+    "tutorials/return:63 map:recap"
+   ]
+  },
+  {
    "id": "f3569d4087",
    "text": "The 995: three attenuators, a level each between a cable's two ends (a sequencer's row made a smaller interval, an",
    "at": [
@@ -37909,7 +37054,7 @@
    "id": "f46041ee5a",
    "text": "Snap the filter envelope",
    "at": [
-    "studios/breaks-resample:28 step(goal)",
+    "studios/breaks-resample:32 step(goal)",
     "studios/cabinet:50 step(goal)"
    ]
   },
@@ -38081,6 +37226,13 @@
    ]
   },
   {
+   "id": "f55a33f6ba",
+   "text": "Change the bass there",
+   "at": [
+    "tutorials/acid:94 map:goal"
+   ]
+  },
+  {
    "id": "f55a9145e1",
    "text": "Neural voice engine (SE_VOX_ML)",
    "at": [
@@ -38225,17 +37377,17 @@
    "max": 40
   },
   {
+   "id": "f63d133c7d",
+   "text": "In the SECTIONS row, press DUP on the section.",
+   "at": [
+    "tutorials/acid:88 map:ask"
+   ]
+  },
+  {
    "id": "f64d2e5829",
    "text": "Enable Neural9 voice ",
    "at": [
     "libraries/ui-sound-src:18 p_btn(tip)"
-   ]
-  },
-  {
-   "id": "f65765302f",
-   "text": "Choose MANGLE, then MIRROR. Look for your mark on the right. Choose APPLY.",
-   "at": [
-    "tutorials/mirror:89 watch(text)"
    ]
   },
   {
@@ -38267,10 +37419,10 @@
    ]
   },
   {
-   "id": "f6a4349711",
-   "text": "Click SLIDE under a marked note. The pitch will glide into that note from its neighbor.",
+   "id": "f6a0ae656d",
+   "text": "Open the guitar clip in section 1. In PATTERN, choose Duplicate the pattern, so that section 2 keeps its chord. Then open PATTERN again and choose Clear the pattern.",
    "at": [
-    "tutorials/acid:109 watch(text)"
+    "tutorials/rock:88 map:ask"
    ]
   },
   {
@@ -38340,24 +37492,10 @@
    "max": 16
   },
   {
-   "id": "f732d63d36",
-   "text": "Choose Harpsichord, sampled.",
-   "at": [
-    "tutorials/minuet:39 map:miss"
-   ]
-  },
-  {
    "id": "f74007ecc5",
    "text": "A mix starts with the drums. They are the floor, and everything else stands on them.",
    "at": [
     "studios/mix:16 mixstep(recap)"
-   ]
-  },
-  {
-   "id": "f741ec613a",
-   "text": "ONE PICTURE",
-   "at": [
-    "tutorials/mirror:2 tutorial(title)"
    ]
   },
   {
@@ -38558,6 +37696,15 @@
    ]
   },
   {
+   "id": "f87418a9b7",
+   "text": "A second section",
+   "at": [
+    "tutorials/acid:87 map:goal",
+    "tutorials/minuet:80 map:goal",
+    "tutorials/rock:80 map:goal"
+   ]
+  },
+  {
    "id": "f874cddceb",
    "text": "Loops each",
    "at": [
@@ -38570,14 +37717,6 @@
    "at": [
     "libraries/ui-dialogs-b:98 p_btn(tip)"
    ]
-  },
-  {
-   "id": "f884754445",
-   "text": "Listen to the gap.",
-   "at": [
-    "tutorials/return:116 map:listen"
-   ],
-   "max": 30
   },
   {
    "id": "f8880d7539",
@@ -38614,13 +37753,6 @@
     "racks/acid-pair:5 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "f8e5eecf75",
-   "text": "Hold for three beats.",
-   "at": [
-    "tutorials/minuet:77 map:touch"
-   ]
   },
   {
    "id": "f8f30ee51c",
@@ -38797,6 +37929,14 @@
    ]
   },
   {
+   "id": "fa1e33cf38",
+   "text": "A beat, a bass line that slides, and a filter to play like an instrument",
+   "at": [
+    "tutorials/acid:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "fa1e54514b",
    "text": "Chance 50%",
    "at": [
@@ -38808,6 +37948,13 @@
    "text": "Toggle volume automation lane",
    "at": [
     "libraries/ui-desk-strips:40 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "fa2fed96c3",
+   "text": "One shape and its reflection make a small film. Press PLAY to see the video go round with the song.",
+   "at": [
+    "tutorials/mirror:7 map:finish"
    ]
   },
   {
@@ -38907,13 +38054,6 @@
    "max": 180
   },
   {
-   "id": "fac75a61f4",
-   "text": "Drag a marked note up or down. Give two neighboring notes different pitches.",
-   "at": [
-    "tutorials/acid:102 watch(text)"
-   ]
-  },
-  {
    "id": "fac7dbf30b",
    "text": "A stereo delay with a gently wandering tape speed.",
    "at": [
@@ -38999,10 +38139,10 @@
    ]
   },
   {
-   "id": "fb3c9e1668",
-   "text": "Undo that change. Choose REST in row 3 of section 1.",
+   "id": "fb39e3797b",
+   "text": "Open the sound of the second track. While the song plays, turn the CUT knob a long way down and back up.",
    "at": [
-    "tutorials/rock:127 map:miss"
+    "tutorials/acid:81 map:ask"
    ]
   },
   {
@@ -39066,13 +38206,6 @@
    ]
   },
   {
-   "id": "fba15bc209",
-   "text": "Use the same scene.",
-   "at": [
-    "tutorials/minuet:124 map:touch"
-   ]
-  },
-  {
    "id": "fba7bc5607",
    "text": "The plectrum, soft leather to hard quill",
    "at": [
@@ -39115,13 +38248,6 @@
    ]
   },
   {
-   "id": "fbf4ff8258",
-   "text": "Use USE ON SONG above to carry your custom sound straight onto your active track, or OPEN IN EDITOR to resample it.",
-   "at": [
-    "studios/breaks-resample:37 step(recap)"
-   ]
-  },
-  {
    "id": "fbfce30805",
    "text": "Start the line",
    "at": [
@@ -39141,13 +38267,6 @@
    "at": [
     "libraries/ui-track-mix:67 p_btn(tip)",
     "libraries/ui-track-mix:214 p_btn(tip)"
-   ]
-  },
-  {
-   "id": "fc102b2e1b",
-   "text": "Choose REST in LOOP.",
-   "at": [
-    "tutorials/rock:123 map:touch"
    ]
   },
   {
@@ -39265,14 +38384,6 @@
    ]
   },
   {
-   "id": "fd1a41f547",
-   "text": "DRAW IN KEYS",
-   "at": [
-    "tutorials/return:27 map:touch",
-    "tutorials/return:104 map:touch"
-   ]
-  },
-  {
    "id": "fd1cab4e0d",
    "text": "Swirl",
    "at": [
@@ -39306,20 +38417,6 @@
    "text": "EURO FOLD",
    "at": [
     "libraries/euro-units:54 @module"
-   ]
-  },
-  {
-   "id": "fd583b8325",
-   "text": "Select BASS for the cello.",
-   "at": [
-    "tutorials/minuet:83 watch(text)"
-   ]
-  },
-  {
-   "id": "fd5ae3c4d2",
-   "text": "You heard A-B-A. A return can make a piece feel complete.",
-   "at": [
-    "tutorials/return:89 map:done"
    ]
   },
   {
@@ -39462,17 +38559,17 @@
    ]
   },
   {
-   "id": "fdf2550a7f",
-   "text": "Draw the lower note first. Listen, then stack the second note above it. That distance is a perfect fifth. Together they make a power chord.",
-   "at": [
-    "tutorials/rock:79 watch(text)"
-   ]
-  },
-  {
    "id": "fe004aadb4",
    "text": "Type route A to follow the signal.",
    "at": [
     "lessons/bell:29 say"
+   ]
+  },
+  {
+   "id": "fe1ae30e49",
+   "text": "One long note",
+   "at": [
+    "tutorials/minuet:52 map:goal"
    ]
   },
   {
@@ -39534,13 +38631,6 @@
    ]
   },
   {
-   "id": "fe75f2298a",
-   "text": "Use CUT to open the filter.",
-   "at": [
-    "tutorials/acid:131 map:miss"
-   ]
-  },
-  {
    "id": "fea9402056",
    "text": "HORNS AND BREATH",
    "at": [
@@ -39590,13 +38680,6 @@
     "effects/patch-isolator:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "ff20cdfa1e",
-   "text": "Count across the join.",
-   "at": [
-    "tutorials/minuet:133 map:touch"
-   ]
   },
   {
    "id": "ff2552d226",
@@ -39650,17 +38733,10 @@
    "max": 180
   },
   {
-   "id": "ff680a1eac",
-   "text": "The scene has a new name. It sounds the same because both scenes still use the same notes.",
+   "id": "ff6993bfb4",
+   "text": "Choose the guitar",
    "at": [
-    "tutorials/acid:162 map:done"
-   ]
-  },
-  {
-   "id": "ff68fafb18",
-   "text": "Same scene, new clip.",
-   "at": [
-    "tutorials/mirror:82 map:touch"
+    "tutorials/rock:52 map:goal"
    ]
   },
   {
@@ -39716,13 +38792,6 @@
    ]
   },
   {
-   "id": "ffb72d077d",
-   "text": "Follow the KEYS row across. Resting here leaves PAD alone in the middle.",
-   "at": [
-    "tutorials/return:71 map:guide"
-   ]
-  },
-  {
    "id": "ffc326122b",
    "text": "Sing the root while the bass jumps between low and high versions of it. That distance is an octave.",
    "at": [
@@ -39749,13 +38818,6 @@
    "text": "Five bell strokes spread evenly over twelve steps.",
    "at": [
     "presets/mangles:53 map:about"
-   ]
-  },
-  {
-   "id": "fffb2ed813",
-   "text": "Give the bass an even pulse. Choose the pitches. Can you hear two bass notes for every beat?",
-   "at": [
-    "tutorials/rock:96 watch(text)"
    ]
   },
   {

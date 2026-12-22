@@ -106,8 +106,6 @@ A.splInspect = (src, mode = 'script') => {
   if (mode==='script' && parsed.ok) {
     const problem=P.transitionIssue(parsed,window.S88.TX_OPS,window.S88.TRANSITIONS) || A.studioToolIssue(parsed);
     if (problem) Object.assign(parsed,{ok:false,...problem});
-    const guide=parsed.ok && P.tutorial(parsed,'draft',host.has,host.inspect);
-    if (guide && !guide.ok) Object.assign(parsed,guide);
     if (parsed.ok && parsed.uses?.includes('studio')) {
       const issue=A.studioIssue(parsed);
       if (issue) Object.assign(parsed,{ok:false,...issue});
@@ -185,11 +183,6 @@ function fieldCorrection(name,part,fields) {
   if (fields.some(f=>f.startsWith(name+'.'+part))) return '';
   return P.nearby(part,fields.map(f=>f.slice(name.length+1)));
 }
-
-// Inside a tutorial the first string in watch names a command. All other
-// quoted text is prose, even when it happens to look like a command.
-/** @param {string} src */
-const tutorialSource = src => /^(?:\s|#[^\n]*\n)*tutorial\s*\(/.test(src);
 
 // An unfinished call need not parse. Ignore commas in strings, maps,
 // nested calls and comments. Cache the last caret position across frames.
@@ -619,12 +612,6 @@ function callHint(src,caret,mode) {
     const scope=P.scope(before.slice(0,line));
     if (scope.block && scope.block!=='effect') return '';
     if (scope.block==='effect' && !Object.hasOwn(window.S88Effect.signatures,name) && !Object.hasOwn(scope.parameters,name)) return '';
-    if (mode==='script' && name==='watch' && tutorialSource(before)) {
-      const id=/^\s*"([\w.]+)"/.exec(before.slice(i+1))?.[1];
-      if (!id || !host.has(id)) return '';
-      const fields=A.splArgs(id).map(([k])=>k+':').join(' ');
-      return id+(fields ? '   args: { '+fields+' }' : '   No arguments');
-    }
     if (!scope.block) includeLibraries(scope,mode);
     let params=/** @type {string[]|undefined} */ (scope.block==='effect' ?
       scope.parameters[name] ?? window.S88Effect.signatures[name] : parsed.defs?.[name]?.ps ?? scope.parameters[name]);
@@ -713,13 +700,6 @@ A.splComplete = (src, caret, mode = 'script') => {
   if (!word || /[\w.]/.test(src[caret] || '')) return none;
   const kind = P.paint(before)[before.length - 1];
   const head = before.slice(0, -word.length), first = !head.trim();
-  if (mode==='script' && /^\s*watch\s*\(\s*"$/.test(head) && tutorialSource(src)) {
-    const commands=A.splCommands();
-    const hits=commands.filter(id=>id.startsWith(word));
-    if (hits.length) return {insert:A.splCommonPrefix(hits).slice(word.length),list:hits.length>1?hits:[]};
-    const match=P.nearby(word,commands);
-    return match ? {insert:match,replace:word.length,list:[]} : none;
-  }
   if (kind===3 && head.endsWith('"')) {
     const control=mode==='script' && studioArgument(src.slice(0,caret));
     const choices=control && control.word===word ? control.choices : pixelChoices(src,start,head,mode);

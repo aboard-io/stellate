@@ -302,8 +302,8 @@ function buildCatalog(sources) {
       name: String(t.title || t.id), title: String(t.title || t.id).toUpperCase(),
       badge: 'TUTORIAL',
       sub: 'Step-by-step song walkthrough',
-      about: String(t.about || 'Guided interactive song-building tutorial.'),
-      path: t.path || ('tutorials/' + t.id + '.json'),
+      about: String(t.about || 'Steps to follow in the Studio, on your own song.'),
+      path: t.path || ('tutorials/' + t.id + '.spl'),
       splCat: 'tutorials',
       tone: 'green',
     });
@@ -559,7 +559,7 @@ function launchItem(item, host, container) {
   if (!item) return;
   const act = classifyAction(item);
   if (act === 'workspace_lab' || act === 'workspace_room' ||
-      act === 'workspace_course' || act === 'workspace_tutorial' || act === 'workspace_picture' || act === 'workspace_learn_studio' ||
+      act === 'workspace_course' || act === 'workspace_picture' || act === 'workspace_learn_studio' ||
       act === 'workspace_ear' || act === 'workspace_manual' || act === 'workspace_doc') {
     if (act === 'workspace_doc') runtime.docAt = '';
     stopAll();
@@ -576,7 +576,9 @@ function launchItem(item, host, container) {
     if (container) mount(container, host, { force: true });
     return;
   }
-  if (act === 'open_components') {
+  if (act === 'workspace_tutorial') { // (it goes on under the Studio, not in a page of its own)
+    if (host && host.openTutorial) host.openTutorial(item.id);
+  } else if (act === 'open_components') {
     if (host && host.openComponents) host.openComponents();
   } else if (act === 'open_eurorack') {
     if (host && host.openEurorack) host.openEurorack();
@@ -668,8 +670,6 @@ function renderWorkspace(container, host) {
   } else if (ws.type === 'workspace_learn_studio' && root.S88Learn) {
     const lHost = host && host.makeLearnHost ? host.makeLearnHost() : {};
     root.S88Learn.mountStudiosStage(stage, ws.id, lHost);
-  } else if (ws.type === 'workspace_tutorial') {
-    mountTutorial(stage, ws, host);
   } else if (ws.type === 'workspace_picture') {
     root.S88PicturePage.mount(stage, { id: ws.id, title: ws.title, source: ws.source });
   } else if (ws.type === 'workspace_ear') {
@@ -681,14 +681,6 @@ function renderWorkspace(container, host) {
   } else if (ws.type === 'workspace_manual') {
     mountManualReader(stage, ws.id, host);
   }
-}
-
-/** a tutorial, on the machine it teaches: it watches each step being done */
-function mountTutorial(stage, ws, host) {
-  if (!root.S88MachineFrame) return;
-  const sHost = host && host.makeStudioHost ? host.makeStudioHost() : {};
-  root.S88MachineFrame.mount(stage, { kind: 'tutorial', id: ws.id, title: ws.title, about: 'Follow the steps on the screen. It watches what you do.' },
-    { keep: sHost.keepSong, source: () => host.openInSystem('tutorials/' + ws.id + '.json', ws.title, 'tutorials', ws.id) });
 }
 
 function mountEarTrainer(stage, host) {

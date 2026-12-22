@@ -913,13 +913,6 @@
     let pr = PARSED.get(src); if (!pr) { pr = parse(src); if (PARSED.size >= 256) PARSED.clear(); PARSED.set(src, pr); }
     const out = /** @type {string[]} */ ([]);
     if (!pr.ok) return { ok: false, error: pr.error, line: pr.line, out, cmds: 0, steps: 0 };
-    const lesson=tutorial(pr,'draft',host.has,host.inspect);
-    if (lesson) {
-      if (!lesson.ok) return {...lesson,out,cmds:0,steps:0};
-      if (!host.tutorial) return {ok:false,error:'Open the tutorial in Stellate.',line:1,out,cmds:0,steps:0};
-      host.tutorial(lesson.value);
-      return {ok:true,tutorial:true,out:[lesson.value.title],cmds:0,steps:0};
-    }
     /** @type {Record<string, any>} */ const defs = sess ? sess.defs : Object.create(null);
     // the libraries: each one's functions, and the ones it uses (a name the script makes again is the script's)
     /** @type {Set<string>} */ const loaded = sess ? sess.loaded : new Set();
@@ -1178,191 +1171,6 @@
     if (e.k==='neg' && e.a.k==='lit' && typeof e.a.v==='number') return -e.a.v;
   }
 
-  // Read a whole tutorial before starting it. No watched command, sample
-  // argument or other line of contributed code runs while reading the file.
-  /** @type {S88SplApi['tutorial']} */
-  function tutorial(p,key='draft',has,inspect) {
-    const prog=p.prog || [];
-    if (prog[0]?.e?.f!=='tutorial' || prog[0].k!=='expr' || p.defs?.tutorial) return null;
-    let line=prog[0].line;
-    /** @param {any} e @returns {any} */
-    function literal(e) {
-      const value=scalarLiteral(e);
-      if (value!==undefined) return value;
-      if (e.k==='list') return e.items.map(literal);
-      if (e.k==='map') {
-        const keys=new Set();
-        return Object.fromEntries(e.kv.map(([k,v])=>{
-          if (keys.has(k)) throw spErr(line,'Duplicate tutorial field '+k);
-          keys.add(k);
-          return [k,literal(v)];
-        }));
-      }
-      throw spErr(line,'Use a literal value in a tutorial.');
-    }
-    const header='page about chapters finish order';
-    const fields='page touch pointer focus miss done args try hits steps part guide loopTrack listen sweep mark bar clipBar trimFrom midFade clipState painting clipTool';
-    const string=(/** @type {any} */ v)=>typeof v==='string' && !!v.trim();
-    const map=(/** @type {any} */ v)=>v && typeof v==='object' && !Array.isArray(v);
-    /** @type {HelpStep[]} */
-    const steps=[];
-    let title='',options;
-    try {
-      if (p.uses?.length || Object.keys(p.defs || {}).length) throw spErr(line,'Keep only tutorial and watch calls in this file.');
-      for (const [i,s] of prog.entries()) {
-        line=s.line;
-        const name=i?'watch':'tutorial';
-        if (s.k!=='expr' || s.e.f!==name || s.e.args.length<(i?2:1) || s.e.args.length>(i?3:2))
-          throw spErr(line,'Expected '+name+' here.');
-        const args=s.e.args.map(literal), id=args[0], opts=args[i?2:1] ?? {};
-        if (!string(id) || !map(opts)) throw spErr(line,'Give '+name+' a name and an options map.');
-        for (const [k,v] of Object.entries(opts)) {
-          const allowed=(i?fields:header).split(' ');
-          if (!allowed.includes(k)) {
-            const hint=nearby(k,allowed);
-            throw spErr(line,'Unknown '+name+' option '+k+(hint?'. Did you mean '+hint+'?':''));
-          }
-          const valid=k==='pointer'?Array.isArray(v) && [2,4].includes(v.length) && v.every(n=>Number.isFinite(n) && n>=0 && n<=1)
-            : k==='hits'?Array.isArray(v) && v.length>0 && v.length<=16 && new Set(v).size===v.length &&
-                v.every(n=>Number.isInteger(n) && n>=1 && n<=16)
-            : k==='listen'?Array.isArray(v) && v.length>=2 && v.length<=16 && v.every(cue=>string(cue) && cue.trim() && cue.length<=30)
-            : ['args','try','part','steps','sweep','mark'].includes(k)?map(v)
-            : ['touch','chapters'].includes(k)?Array.isArray(v) && v.every(string) && (k!=='touch' || v.length===2)
-            : ['order','bar','clipBar','trimFrom','loopTrack'].includes(k)?Number.isInteger(v)
-            : ['painting','midFade'].includes(k)?typeof v==='boolean':string(v);
-          if (!valid) throw spErr(line,'Check the value of '+k);
-        }
-        if (!i) { title=id; options=opts; continue; }
-        if (!string(args[1])) throw spErr(line,'Write an instruction for '+id);
-        const error=inspect?.(id,Object.keys(opts.args || {}),'args') ||
-          (opts.try && inspect?.(id,Object.keys(opts.try),'try'));
-        if (error) throw spErr(line,error);
-        if (has && !has(id)) throw spErr(line,'Unknown command '+id);
-        if (opts.mark) {
-          const {side,span}=opts.mark;
-          if (id!=='paint.stroke' || !['left','right'].includes(side) || Object.keys(opts.mark).length!==2 ||
-              !Number.isInteger(span) || span<1 || span>160)
-            throw spErr(line,'Use mark with paint.stroke, side "left" or "right" and span from 1 to 160 pixels.');
-          opts.page ??= 'vid';
-          opts.focus ??= 'paint.canvas';
-        }
-        if (opts.sweep) {
-          const {track,left,right}=opts.sweep;
-          if (id!=='patch.value' || !string(opts.args?.key) || !Number.isInteger(track) || track<0 || track>7 ||
-              Object.keys(opts.sweep).length!==3 || ![left,right].every(s=>string(s) && s.trim() && s.length<=30))
-            throw spErr(line,'Use sweep with patch.value, args.key, a track from 0 to 7 and short left and right listening hints.');
-          opts.page ??= 'sound';
-        }
-        if (opts.listen) {
-          const k=opts.args?.k;
-          if (id!=='section.launch' || !Number.isInteger(k) || k<0 || k+opts.listen.length>512)
-            throw spErr(line,'Use listen with section.launch and a starting section k in args.');
-          opts.page ??= 'arrange';
-          opts.touch ??= ['PLAY FROM '+(k+1),'Follow each section.'];
-        }
-        if (opts.loopTrack!==undefined) {
-          const {k,bars}=opts.args || {};
-          if (id!=='section.bars' || opts.loopTrack<0 || opts.loopTrack>7)
-            throw spErr(line,'Use loopTrack with section.bars and a track index from 0 to 7.');
-          if (!Number.isInteger(k) || k<0 || k>=512 || !Number.isInteger(bars) || bars<1 || bars>256)
-            throw spErr(line,'Give section.bars a section k from 0 to 511 and bars from 1 to 256 in args.');
-          opts.page ??= 'arrange';
-          opts.touch ??= ['SET '+bars+(bars===1?' BAR':' BARS'),'Tap the bar count.'];
-        }
-        if (id==='section.unlink') {
-          const k=opts.args?.k;
-          if (!Number.isInteger(k) || k<0 || k>=512)
-            throw spErr(line,'Give section.unlink a section index from 0 to 511 in args.k.');
-          opts.page ??= 'arrange';
-          opts.touch ??= ['SECTION '+(k+1),'Tap UNLINK.'];
-        }
-        if (id==='pattern.len' && opts.part) {
-          const length=opts.args?.value;
-          if (!Number.isInteger(length) || length<1 || length>256)
-            throw spErr(line,'Give pattern.len a value from 1 to 256 steps in args.');
-          opts.page ??= 'notes';
-          opts.touch ??= ['TRACK '+(opts.part.t+1),'Set STEPS to '+length+'.'];
-        }
-        if (opts.steps) {
-          const {track,count,section,compare}=opts.steps;
-          if (!['step.gate','step.pitch','step.slide','step.accent'].includes(id) ||
-              !Number.isInteger(track) || track<0 || opts.args || opts.try || opts.focus || opts.part ||
-              Object.keys(opts.steps).some(k=>!['track','count','section','compare'].includes(k)))
-            throw spErr(line,'Use steps with a track index and step.gate, step.pitch, step.slide or step.accent.');
-          if (section!==undefined || compare!==undefined) {
-            if (id!=='step.accent' || section===compare || ![section,compare].every(k=>Number.isInteger(k) && k>=0 && k<512))
-              throw spErr(line,'For step.accent choose two different sections from 0 to 511 in section and compare.');
-            opts.part={k:section,t:track,separate:true};
-          }
-          if (count!==undefined && (id!=='step.gate' || !Number.isInteger(count) || count<1 || count>16))
-            throw spErr(line,'Use count with step.gate and choose 1 to 16 notes.');
-          opts.page ??= 'notes';
-        }
-        if (opts.hits && (id!=='drum.hit' || !Number.isInteger(opts.args?.pad) ||
-            opts.args.pad<0 || opts.args.pad>7 || Object.keys(opts.args).length!==1 || opts.try))
-          throw spErr(line,'Use hits with drum.hit and args containing only a pad from 0 to 7.');
-        if (opts.hits) {
-          opts.page ??= 'notes';
-          opts.touch ??= ['DRUMS','Tap the marked step.'];
-        }
-        if (opts.part && (![opts.part.k,opts.part.t].every(n=>Number.isInteger(n) && n>=0)))
-          throw spErr(line,'Give part a section k and a track t.');
-        if (opts.part) {
-          const {range,separate,check}=opts.part;
-          if (Object.keys(opts.part).some(k=>!['k','t','separate','range','check'].includes(k)) ||
-              (separate!==undefined && typeof separate!=='boolean'))
-            throw spErr(line,'Use k, t, separate, check and range in part. Set separate to true or false.');
-          if (check!==undefined) {
-            if (id!=='note.add' || !['beats','notes'].includes(check) || range!==undefined || opts.args)
-              throw spErr(line,'Use part.check "beats" or "notes" with note.add, without range or args.');
-            const notes=opts.try?.notes;
-            if (!Array.isArray(notes) || !notes.length || notes.length>32 ||
-                notes.some(n=>!map(n) || ![n.s,n.n,n.l].every(Number.isInteger) ||
-                  n.s<0 || n.n<0 || n.n>127 || n.l<1 || n.s+n.l>256) ||
-                new Set(notes.map(n=>n.s+'/'+n.n)).size!==notes.length)
-              throw spErr(line,'Give try.notes up to 32 distinct notes with step s, pitch n and length l.');
-            if (check==='beats' && (notes.length!==1 || notes[0].s!==0))
-              throw spErr(line,'For beats, put one example at step zero in try.notes.');
-          }
-          if (range!==undefined) {
-            if (id!=='note.add' || !Array.isArray(range) || range.length!==2 ||
-                !range.every(n=>Number.isInteger(n) && n>=1 && n<=256) || range[0]>range[1])
-              throw spErr(line,'For note.add, give range a first and last step from 1 to 256.');
-          }
-          if (range!==undefined || check!==undefined) {
-            opts.page ??= 'notes';
-            opts.focus ??= 'roll.grid';
-          }
-        }
-        // Derive both displays from one command address. Authors can still
-        // override the hint or point to a different control.
-        if (id==='track.select' && opts.args?.t!==undefined) {
-          const t=opts.args.t;
-          if (!Number.isInteger(t) || t<0) throw spErr(line,'Choose a track index starting at 0.');
-          opts.focus ??= 'trk.'+t;
-          opts.miss ??= 'Choose track '+(t+1)+'.';
-          opts.page ??= options.page;
-          if (opts.page==='notes' || opts.page==='sound') opts.touch ??= ['TRACK '+(t+1),'Pick it in the list.'];
-        }
-        if (id==='song.bpm' && Number.isInteger(opts.args?.value))
-          opts.touch ??= ['TEMPO '+opts.args.value,'Tap BPM to type it.'];
-        if (id==='song.key' && Number.isInteger(opts.args?.value))
-          opts.touch ??= ['KEY','Choose the root.'];
-        if (id==='song.scale' && string(opts.args?.value))
-          opts.touch ??= ['SCALE','Choose '+opts.args.value+'.'];
-        if (id==='preset.load' && ['kit','patch'].includes(opts.args?.for) && string(opts.args.name)) {
-          opts.page ??= 'sound';
-          opts.touch ??= [opts.args.for==='kit'?'KIT':'SOUND',opts.args.name];
-        }
-        steps.push({...opts,cmd:id,text:args[1]});
-      }
-      if (!steps.length) throw spErr(line,'Add a watch step.');
-      return {ok:true,value:{about:'',...options,key,title,steps}};
-    } catch (e) {
-      return {ok:false,line,error:e instanceof Error?e.message:String(e)};
-    }
-  }
-
   // Inspect only the literal parts of a score. Expressions still belong to
   // the interpreter, including calculated weights and whole step lists.
   /** @type {S88SplApi['transitionIssue']} */
@@ -1472,20 +1280,10 @@
     if (Array.isArray(v)) return '[\n'+v.map(x=>pad+'  '+literalText(x,ind+1)).join(',\n')+'\n'+pad+']';
     return '{\n'+Object.entries(v).map(([k,x])=>pad+'  '+k+': '+literalText(x,ind+1)).join(',\n')+'\n'+pad+'}';
   }
-  // A factory tutorial is data (ui/tutorials/NAME.json: title, its header fields, steps each {watch, say, ...}); Script
-  // shows it as the tutorial() and watch() calls a tutorial of your own is written in
-  /** @param {{ title: string, steps: { watch: string, say: string }[] } & Record<string, any>} d */
-  function tutorialScript(d) {
-    const {title,steps,...head}=d;
-    return 'tutorial('+JSON.stringify(title)+', '+literalText(head)+')\n'+steps.map(st=>{
-      const {watch,say,...rest}=st;
-      return '\nwatch('+JSON.stringify(watch)+', '+JSON.stringify(say)+(Object.keys(rest).length ? ', '+literalText(rest) : '')+')\n';
-    }).join('');
-  }
   // A Loss Studio panel is data (ui/loss/NAME.json: title, about, panel); Script shows it as its let panel
   /** @param {{ title: string, about: string, panel: any[] }} d */
   function lossScript(d) { return '# @title '+d.title+'\n# @about '+d.about+'\nlet panel = '+literalText(d.panel)+'\n'; }
 
-  window.S88Spl = { controlNumber, literalText, tutorialScript, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, tutorial, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  window.S88Spl = { controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
   if (window.S88SongSpl) window.S88SongSpl.reserved = [...(window.S88Spl.KEYWORDS || []), ...(window.S88Spl.FUNCS || [])]; // (a script it writes names nothing after them)
 })();

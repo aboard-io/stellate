@@ -14,7 +14,7 @@ try {
   // each address, opened from nothing, is where the page is and stays
   const moved=[];
   for (const h of ['#/track/2','#/row/buses','#/video/2','#/video/2/change','#/video/1/thing/3','#/score?section=2&track=3','#/?view=sound','#/?rows=2.ops,3.sound','#/rack','#/components',
-    '#/library/songs/song:river','#/library/learn.icons','#/open/room/acid-line','#/open/lab/gravity','#/open/tutorial/acid',
+    '#/library/songs/song:river','#/library/learn.icons','#/open/room/acid-line','#/open/lab/gravity',
     '#/source/effects/fuzz-2x/effect:FUZZ+2X','#/source/ui/ui-prim','#/source/ui/ui-prim/def:p_btn',
     '#/?over=scope','#/?over=cpu','#/?over=tuning','#/?over=floppy','#/?over=machine','#/?over=style','#/?over=meter','#/?over=voices','#/?over=perform/looper',
     '#/?section=5&over=chords/5/1','#/?section=5&over=notes/5/1/1','#/?over=transforms/1/2/lanes','#/track/2?over=scope']) {
@@ -23,6 +23,8 @@ try {
     if (got!==h&&!(h==='#/library/learn.icons'&&got.startsWith(h+'/'))) moved.push(h+' became '+got);
     }
   assert.deepEqual(moved,[]);
+  // a tutorial opens as a card beside the timeline
+  await open('#/open/tutorial/acid'); await p.waitForFunction(()=>window.S88Tutorial.now?.id==='acid'); assert(!(await hash()).startsWith('#/open'),await hash()); await p.locator('.tut-x').click();
   // moving about writes the address, and Back and Forward follow it
   await open('#/');
   await p.evaluate(()=>{window.kept=1;});

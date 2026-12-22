@@ -126,7 +126,7 @@ The number after `@study` is its place among the lessons. Keep the first `say` o
 
 A **course** has phases with an example, a task and a check that reads what the player wrote. The four checks are in the machine, so a new course has to use one of them: [counterpoint](courses/counterpoint.spl), [harmony](courses/harmony.spl), [bass](courses/bass.spl) or [drums](courses/drums.spl). `guide(prompt, bars, length)` before a `task` puts a question under the grid.
 
-A **tutorial** watches the player press the real controls. It is a JSON file: see [tutorials](../tutorials/README.md). A **document** is a page with boxes that run: see [How these documents work](../docs/documents.md). For most teaching, a document is the easiest to write.
+A **tutorial** is a card beside the Studio that checks the open song as the player works on it. Its steps are one list: see [tutorials](../tutorials/README.md). A **document** is a page with boxes that run: see [How these documents work](../docs/documents.md). For most teaching, a document is the easiest to write.
 
 ## Data beside the scripts
 

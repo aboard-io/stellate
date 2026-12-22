@@ -1,0 +1,60 @@
+# @title One picture
+# @about Two scenes of video: one shape on the left, its reflection on the right
+let tutorial = {
+  title: "One picture",
+  order: 50,
+  about: "Make a scene with one shape on the left, and a second scene that answers it from the right. How long should the answer wait?",
+  finish: "One shape and its reflection make a small film. Press PLAY to see the video go round with the song.",
+  song: "yours",
+  steps: [
+    {
+      goal: "A new scene",
+      ask: "On the video page, press + SCENE at the end of the row of scenes. The scenes that are there already can stay.",
+      at: "#/video", focus: ["new scene"],
+      check: {scenes: 1},
+      recap: "The video is a row of scenes, each as many bars long as you like.",
+    },
+    {
+      goal: "One shape",
+      ask: "Press ADD. Choose Shapes, then Circle.",
+      at: "#/video", focus: ["add thing"],
+      check: {things: 1},
+      recap: "A circle is its own reflection, so it can answer itself.",
+    },
+    {
+      goal: "Put it on the left",
+      ask: "Under Where it is, keep AT THE START and drag ACROSS down to about 25.",
+      at: "#/video", focus: ["across"],
+      check: {side: "left"},
+      recap: "0 is the left edge, 50 the middle and 100 the right. AT THE END is still 50, so the circle travels to the middle.",
+    },
+    {
+      goal: "Copy the scene",
+      ask: "Click your scene in the row at the top. Then press the button with two sheets, Another like it, beside the scene's number.",
+      at: "#/video", focus: ["scene", "copy scene"],
+      check: {scenes: 2},
+      recap: "The second picture starts out the same as the first. One change is enough to make it an answer.",
+    },
+    {
+      goal: "Reflect it",
+      ask: "In the new scene, click the circle in the list. Drag ACROSS to the same distance from the other side: 25 becomes 75.",
+      at: "#/video", focus: ["thing", "across"],
+      check: {mirror: true},
+      recap: "The two places add up to 100. That is all a reflection is.",
+    },
+    {
+      goal: "Change how one becomes the other",
+      ask: "Click the small picture between your two scenes, then CHANGE, and choose anything but Crossfade.",
+      at: "#/video", focus: ["change", "swap change"],
+      check: {change: true},
+      recap: "A cut surprises, a fade joins, and a wipe pushes one picture out with the next.",
+    },
+    {
+      goal: "Answer sooner",
+      ask: "Click the first of your two scenes and press the minus under Length until it is 1 bar long.",
+      at: "#/video", focus: ["scene", "shorter scene"],
+      check: {scene_bars: 1},
+      recap: "The question is short and the answer is long. Try it the other way round and see which you like.",
+    },
+  ],
+}

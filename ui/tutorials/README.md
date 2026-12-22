@@ -1,103 +1,96 @@
-# Write a guided tutorial
+# Tutorials
 
-A tutorial watches someone use the real controls and says what to do next. It never does the step for them. Each one here is a JSON file, with a title and a list of steps. They open in the Studio at addresses like `#/open/tutorial/return`, and in the older full machine from HELP.
+A tutorial is a card along the bottom of the Studio. It asks for one thing at a time, and the person does it with the real controls, on the open song. The card reads the song itself, so any way of doing a step counts, and Undo takes it back.
 
-If you want to explain something with sounds to play and code to change, write [a document](../docs/documents.md) instead. It is less work.
+[The return](return.spl), [Acid house](acid.spl), [Rock](rock.spl), [Minuet](minuet.spl) and [One picture](mirror.spl) are the ones that ship. Each opens at `#/open/tutorial/NAME`, or from Library. [ui/tutorial.js](../tutorial.js) reads and shows them.
 
-## Try one
+## Write one
 
-A step names the command to watch for and what to say. Written as a script, a tutorial is a `tutorial` line and then `watch` lines:
+A tutorial is one value, `let tutorial`. This is a whole one:
 
-```spl part
-tutorial("Find the keys", {page: "notes"})
-watch("track.select", "Select the third track.", {args: {t: 2}})
+```spl
+let tutorial = {
+  title: "Three notes",
+  about: "Write a short tune in C minor and hear it go round.",
+  finish: "That is a loop. Change one note and play it again.",
+  steps: [
+    {
+      goal: "Draw the tune",
+      ask: "Click the KEYS clip on the timeline. Draw three notes, on three different rows.",
+      at: "#/?track=3&over=notes/1/3", focus: ["clip 1 3", "notes"],
+      check: {track: 3, notes: 3, pitches: 3},
+      recap: "Three pitches are enough for people to remember.",
+    },
+    {
+      goal: "Hear it",
+      ask: "Close the notes and press PLAY.",
+      at: "#/", focus: ["play"],
+      check: {listen: 2},
+      recap: "The pattern goes round once in every bar.",
+    },
+  ],
+}
 ```
 
-Run it in the full machine's SCRIPT page. Close the preview to go back to your own work. The machine shows its own JSON files this way when you open one there: `open tutorials/return`, then `open run`.
-
-Values are written out: a tutorial may not calculate. Tracks and sections count from 0, and so `t: 2` is the third track. `node tools/spl.js --commands track.` lists commands with their arguments.
-
-## The options
-
-On `tutorial`: `page` (where it opens), `about`, `finish` (what to say at the end), `order` and `chapters`.
-
-On `watch`:
-
-| Option | Does |
+| Field | Is |
 | --- | --- |
-| `args` | The arguments the command must have. Leave it out to accept any |
-| `page` | Where the step happens |
-| `done`, `miss` | What to say when it is right, and when it is not |
-| `touch` | A short label and a hint for a phone |
-| `focus` | The control to light, by its id. Without it the guide finds the one that gives the command |
-| `pointer` | A place in the control as `[x, y]`, or a drag as `[x, y, x, y]`, each from 0 to 1 |
-| `try` | What the automatic test does at this step |
+| `title`, `about`, `finish` | Its name, what it is for, and what to say at the end |
+| `order` | Its place in the list, a number |
+| `song` | `"yours"` to work in the open song. Without it, the tutorial starts a new empty song, and asks first when the open one has notes |
+| `steps` | The steps, in order |
 
-A step for tempo, key, scale, track or a preset writes its own `touch` label from `args`.
+A step has a `goal` (a short heading), an `ask` (one or two sentences that name the controls as they are printed), a `check`, and a `recap` (what doing it showed). `at` is the address **Show me where** goes to. `focus` lists places to mark, from the outside in: the last one that is on screen gets the outline.
 
-## Check the music
+Tracks, sections and steps count from 1, as they do on screen.
 
-These look at the notes after each edit, and follow Undo.
+## Checks
 
-| For | Write | With |
-| --- | --- | --- |
-| Drum hits | `hits: [1, 5, 9, 13]` and `args: {pad: 0}` | `drum.hit`. Steps count from 1, as printed |
-| How many steps are on | `steps: {track: 1, count: 6}` | `step.gate` |
-| Two notes that differ, a slide, an accent | `steps: {track: 1}` | `step.pitch`, `step.slide`, `step.accent` |
-| An accent changed in a copy | `steps: {track: 1, section: 1, compare: 0}` | `step.accent` |
-| A note in a certain place | `part: {k: 2, t: 2, range: [13, 16]}` | `note.add` |
-| These very notes | `part: {k: 0, t: 1, check: "notes"}` and `try: {notes: [...]}` | `note.add` |
-| A note on every beat | `check: "beats"` and one example at 0 | `note.add` |
-| A part with notes of its own | `separate: true` in `part` | `note.add`, `pattern.len` |
-| A pattern's length | `part: {k: 0, t: 2}` and `args: {value: 12}` | `pattern.len` |
-| How often a loop fits a section | `loopTrack: 2` | `section.bars` |
+A check is a map. Everything in it has to be true. A list of maps is several checks.
 
-`section.copy`, `section.unlink`, `cell.copyNotes`, `file.save` and `file.export` have checks of their own. A cancelled save leaves the step open.
+These read a track's pattern. Say which with `track`, and `section` if it matters which one.
 
-[Acid House](acid.json) uses the drum and slide checks, [Rock](rock.json) exact notes, [Minuet](minuet.json) beats, and [The Return](return.json) a part copied and changed.
+| Check | Is met when |
+| --- | --- |
+| `notes: 3` | There are at least three notes. `from` and `to` count only the ones that start on those steps. `below: 3` counts only the ones lower than every note of track 3 |
+| `on: [1, 5, 9, 13]` | Something starts on each of those steps. `drum: 1` reads only the first row of a kit |
+| `pitches: 2` | It uses at least two pitches |
+| `beside: true` | Two notes start on steps side by side |
+| `apart: 7` | Two notes that start together are seven semitones apart |
+| `len: 12` | The pattern is 12 steps long |
+| `long: 12` | One note lasts at least 12 steps |
+| `slides: 1`, `accents: 1` | That many notes slide, or are accented |
+| `in_key: true` | There are notes, and all are in the song's scale |
 
-## Hear a control move
+These read the song.
 
-`sweep` waits for the player to move a control one way and then back, while the track plays.
+| Check | Is met when |
+| --- | --- |
+| `bpm: 124`, `key: "G"`, `scale: "MAJOR"` | The song says so |
+| `sound: "Acid bass"` with `track` | The track has that preset |
+| `sections: 2` | There are at least two sections |
+| `bars: 2` with `section` | The section is two bars long |
+| `silent: true` with `section` and `track` | The track has no notes there. `false` asks for some |
+| `own: true` with `section` and `track` | The section plays a pattern unlike every other section's |
+| `mixed: true` | The levels changed since the step began |
+| `sweep: 40` with `track` | The filter moved over a range of 40 since the step began |
+| `listen: 2`, `listen: [1, 2, 3]` | Two bars were heard, or those sections, one after the other |
 
-```spl part
-tutorial("Brightness", {page: "sound"})
-watch("patch.value", "Sweep Cut and come back.", {
-  args: {key: "cut"},
-  sweep: {track: 1, left: "Brighter. Ease left again.", right: "Darker. Ease right again."},
-  touch: ["FILTER", "Drag CUTOFF slowly."]
-})
-```
+These read the scenes added since the tutorial began: `scenes: 1` (how many), `things: true` (one has a shape in it), `side: "left"`, `mirror: true` (two shapes as far from the middle as each other), `change: true` (the change between them is no longer Crossfade) and `scene_bars: 1` (the first one's length).
 
-They can start in either direction. Each cue may be 30 letters.
+## Places
 
-## Follow a return by ear
+`play`, `tempo`, `key`, `repl`, `mix`, `clip SECTION TRACK`, `clips TRACK`, `sound TRACK`, `sound menu`, `cut`, `notes`, `drum ROW`, `steps`, `pattern menu`, `section N`, `shorter N`, `copy N`, `new scene`, `add thing`, `across`, `thing`, `scene`, `copy scene`, `shorter scene`, `change`, `swap change`. They are listed in `PLACES` in [ui/tutorial.js](../tutorial.js), with the control each one stands for.
 
-`listen` gives a cue for each section as it plays, 2 to 16 of them, starting at `args.k`.
+## Try it, and add it
 
-```spl part
-tutorial("Hear the return", {page: "arrange"})
-watch("section.launch", "Play from the first section.", {
-  args: {k: 0},
-  listen: ["Remember the opening.", "What drops out?", "What comes back?"],
-  done: "Does the return sound different after the middle?"
-})
-```
+Open a tutorial's source in Library, change it and press OPEN. Your copy opens as a card. A mistake is named in the card.
 
-Next appears near the end of the last section's first bar. Stopping starts the listening again.
-
-## Paint and film steps
-
-[One Picture](mirror.json) shows these. `mark: {side: "left", span: 24}` on `paint.stroke` asks for paint on one half of the canvas and none on the other. `clipBar`, `trimFrom`, `midFade` and `clipState` check a clip on the video tracks, and `bar` where the playhead stands.
-
-## Add yours
-
-Save a JSON file here with a lowercase name, laid out like [return.json](return.json). Then run
+To add one to the Studio, save it here as `NAME.spl` in lowercase, add it to `LEARN_TUTORIALS` in [ui/spl-ui.js](../spl-ui.js), and run
 
 ```sh
 npm run spl:index
 npm run spl:check
-node tools/test.mjs '/^help: (SPL|each tutorial)/'
+node tests/browser/tutorials.mjs
 ```
 
-The last one plays each tutorial through with the values in `try`. Commit the lists the first one writes.
+The last one does every step with the pointer and the keys. Give yours its steps in `WALK` there. Commit the lists the first one writes.

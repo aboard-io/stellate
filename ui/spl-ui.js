@@ -624,7 +624,7 @@ function getWbItems(cat) {
   if (cat === 'genres') return genreScripts.concat(window.S88GenreBook.ids().filter(window.S88GenreBook.own)).map(id => ({ id, name: id.replace(/-/g, ' ').replace(/_/g, '-').toUpperCase(), sub: 'Genre', path: 'spl/genres/' + id + '.spl', kind: 'genres', modified: false }));
   if (cat === 'tutorials') {
     const list = (idx.tutorials && idx.tutorials.length) ? idx.tutorials : LEARN_TUTORIALS;
-    return list.map(x => ({ id: x.id, name: x.title || x.id, sub: 'Interactive Tutorial', path: x.path || ('tutorials/' + x.id + '.json'), kind: 'tutorials', modified: false }));
+    return list.map(x => ({ id: x.id, name: x.title || x.id, sub: 'Guided, in the Studio', path: x.path || ('tutorials/' + x.id + '.spl'), kind: 'tutorials', modified: false }));
   }
   if (cat === 'pictures') return (idx.pictures || []).map(x => ({ id: x.id, name: x.name, sub: 'VSE-88 Procedural Scene', path: x.path, kind: 'pictures', modified: mod(x.id) }));
   if (cat === 'wipes') return (idx.wipes || []).map(x => ({ id: x.id, name: x.name, sub: x.family || 'WIPE', path: 'wipes/' + x.id + '.json', kind: 'wipes', modified: false }));
@@ -5203,9 +5203,6 @@ function buildHostContext(s) {
     repl_last: wbRuntime.replLog.length ? wbRuntime.replLog[wbRuntime.replLog.length - 1].txt : '',
     learn_courses: LEARN_COURSES,
     learn_phases: learnRuntime.phases || [],
-    learn_tutorials: LEARN_TUTORIALS,
-    learn_tut_steps: learnRuntime.tutSteps || [],
-    learn_tut_meta: learnRuntime.tutMeta || null,
     learn_manual: (() => {
       const order = ['machine', 'arrange', 'notes', 'chords', 'sound', 'mix', 'mod', 'sample', 'vid', 'table', 'chip', 'driver', 'band', 'genre', 'paint', 'audio', 'memory', 'files', 'studios', 'cubes', 'design', 'library', 'doomed', 'icons'];
       const rank = id => { const i = order.indexOf(String(id || '')); return i >= 0 ? i : 99; };
@@ -8015,15 +8012,16 @@ async function dispatchAction(act, ev, el) {
         scheduleRender();
         return;
       }
-      if (cat === 'tutorials' || cat === 'courses' || cat === 'manual') {
+      if (cat === 'tutorials') { openTutorial(id, ui.wb_sel_id === id && wbRuntime.dirty ? wbWholeSource() : ''); return; }
+      if (cat === 'courses' || cat === 'manual') {
         ui.raw_drawer = 'browser';
         ui.wb_tab = 'modules';
         if (window.S88SysModules) {
           window.S88SysModules.openWorkspace({
-            type: cat === 'manual' ? 'workspace_manual' : (cat === 'courses' ? 'workspace_course' : 'workspace_tutorial'),
+            type: cat === 'manual' ? 'workspace_manual' : 'workspace_course',
             id,
             title: String(name).toUpperCase(),
-            badge: cat === 'manual' ? 'MANUAL' : (cat === 'courses' ? 'COURSE' : 'TUTORIAL'),
+            badge: cat === 'manual' ? 'MANUAL' : 'COURSE',
             path: it.path || '',
             splCat: cat,
           });
@@ -8165,23 +8163,6 @@ async function dispatchAction(act, ev, el) {
       const maxI = Math.max(0, (learnRuntime.phases || []).length - 1);
       ui.learn_phase_idx = clamp(Number(act.idx) || 0, 0, maxI);
       scheduleRender();
-      return;
-    }
-    case 'learn_open_tut': {
-      stopLearnAudio();
-      ui.learn_tut_id = String(act.id || 'acid');
-      ui.learn_tut_step = 0;
-      loadLearnTutorial(ui.learn_tut_id);
-      return;
-    }
-    case 'learn_tut_step': {
-      const maxI = Math.max(0, (learnRuntime.tutSteps || []).length - 1);
-      ui.learn_tut_step = clamp(Number(act.idx) || 0, 0, maxI);
-      scheduleRender();
-      return;
-    }
-    case 'learn_apply_tut_step': {
-      applyLearnTutorialStep(Number(act.idx ?? ui.learn_tut_step ?? 0));
       return;
     }
     case 'learn_open_manual': {
@@ -11304,14 +11285,13 @@ async function dispatchAction(act, ev, el) {
               wbApplyLoadedSource(wbBuildManualDoc(obj), 'manual', id, opts);
               return;
             }
-          } else if (kind === 'wipes' || kind === 'tutorials') { // (data, shown as the script that makes it)
+          } else if (kind === 'wipes') { // (data, shown as the script that makes it)
             let obj = null;
             try { obj = JSON.parse(txt); } catch (e) {}
             if (obj && typeof obj === 'object') {
               wbRuntime.meta = Object.assign({ type: kind, id }, obj);
               const show = src => { if (ui.wb_sel_id === id) wbApplyLoadedSource(src, kind, id, Object.assign({}, opts, { whole: true })); };
-              if (kind === 'tutorials') show('# @title ' + obj.title + '\n' + window.S88Spl.tutorialScript(obj));
-              else loadPix().then(P => show(P.wipeScripts(obj)[0]));
+              loadPix().then(P => show(P.wipeScripts(obj)[0]));
               return;
             }
           }
@@ -18609,7 +18589,8 @@ async function applyView(v) {
     const ws = S.findWorkspace(moduleSources(), 'doc', a || '');
     if (ws) S.openWorkspace(ws);
     else { S.openWorkspace(S.findWorkspace(moduleSources(), 'doc', '')); if (a) showS88Toast('There is no document called ' + a); }
-  } else if (page === 'library' || page === 'open' || page === 'source' || page === 'rack' || page === 'components') {
+  } else if (page === 'open' && a === 'tutorial' && LEARN_TUTORIALS.some(t => t.id === b)) openTutorial(b);
+  else if (page === 'library' || page === 'open' || page === 'source' || page === 'rack' || page === 'components') {
     const S = window.S88SysModules;
     if (S) S.stopAll();
     ui.raw_drawer = 'browser';
@@ -19984,11 +19965,11 @@ const LEARN_COURSES = [
   { id: 'drums', title: 'Drum Grooves' },
 ];
 const LEARN_TUTORIALS = [
-  { id: 'acid', title: 'Acid House' },
-  { id: 'rock', title: 'Rock Beat' },
+  { id: 'return', title: 'The return' },
+  { id: 'acid', title: 'Acid house' },
+  { id: 'rock', title: 'Rock' },
   { id: 'minuet', title: 'Minuet' },
-  { id: 'mirror', title: 'Mirror' },
-  { id: 'return', title: 'Return' },
+  { id: 'mirror', title: 'One picture' },
 ];
 const LEARN_MANUAL_FALLBACK = [
   { id: 'icons', title: 'ICONS', file: 'icons.json' },
@@ -20007,14 +19988,10 @@ const EAR_TRIADS = [
 ];
 const learnRuntime = {
   courseCache: {},
-  tutCache: {},
   manualCache: {},
   phases: [],
-  tutSteps: [],
-  tutMeta: null,
   manualBlocks: [],
   loadedCourse: '',
-  loadedTut: '',
   loadedManual: '',
   ear: {
     score: 0,
@@ -20131,56 +20108,35 @@ async function loadLearnCourse(id) {
   scheduleRender();
 }
 
-async function loadLearnTutorial(id) {
-  const tid = id || 'acid';
-  if (!learnRuntime.tutCache[tid]) {
-    try {
-      const resp = await fetch('tutorials/' + encodeURIComponent(tid) + '.json');
-      const data = await resp.json();
-      learnRuntime.tutCache[tid] = {
-        meta: { title: data.title || tid, about: data.about || '', finish: data.finish || '' },
-        steps: Array.isArray(data.steps) ? data.steps : [],
-      };
-    } catch (_) {
-      learnRuntime.tutCache[tid] = { meta: { title: tid, about: '' }, steps: [] };
-    }
-  }
-  learnRuntime.loadedTut = tid;
-  learnRuntime.tutMeta = learnRuntime.tutCache[tid].meta;
-  learnRuntime.tutSteps = learnRuntime.tutCache[tid].steps || [];
+/** a tutorial goes on under the Studio (ui/tutorial.js): the Library closes, and the timeline is there to work on */
+function openTutorial(id, source) {
+  if (window.S88SysModules) { window.S88SysModules.stopAll(); window.S88SysModules.runtime.workspace = null; }
+  ui.raw_drawer = '';
+  ui.zoom_row = null;
+  saveUiStateSync();
   scheduleRender();
+  return window.S88Tutorial.open({ id, source: source || '' });
 }
-
-function applyLearnTutorialStep(idx) {
-  const st = (learnRuntime.tutSteps || [])[idx];
-  if (!st) return;
-  const s = song();
-  if (!s) return;
-  const args = st.args || {};
-  if (st.watch === 'song.bpm' && args.value) {
-    Doc.dispatch([O.set(['bpm'], clamp(Number(args.value) || 120, 40, 240))], { label: 'TUTORIAL BPM' });
-  } else if (st.watch === 'track.select' && args.t != null) {
-    ui.active_track = clamp(Number(args.t) || 0, 0, Math.max(0, s.tracks.length - 1));
-  } else if (st.watch === 'track.mode' && args.v != null) {
-    const ti = clamp(ui.active_track || 0, 0, Math.max(0, s.tracks.length - 1));
-    Doc.dispatch([O.set(['tracks', ti, 'mode'], Number(args.v))], { label: 'TUTORIAL MODE' });
-  } else if (st.watch === 'drum.hit' && Array.isArray(st.hits)) {
-    const di = s.tracks.findIndex(t => t && t.mode === 3);
-    const ti = di >= 0 ? di : 0;
-    const tr = s.tracks[ti];
-    const pi = tr.cur || 0;
-    const pad = Number(args.pad) || 0;
-    const curNotes = clone((tr.patterns[pi] && tr.patterns[pi].notes) || []).filter(n => !(n.n === pad));
-    st.hits.forEach(h1 => {
-      const step = Math.max(0, (Number(h1) || 1) - 1);
-      curNotes.push({ s: step, n: pad, l: 1, v: 108 });
-    });
-    Doc.dispatch([O.set(['tracks', ti, 'patterns', pi, 'notes'], curNotes)], { label: 'TUTORIAL DRUMS' });
-  } else if (st.watch === 'transport.play') {
-    try { if (M.start) M.start(); if (M.play) M.play(); } catch (_) {}
-  }
-  scheduleRender();
-}
+window.S88Tutorial.host({
+  ready: () => !!(ui.ready && song()),
+  song,
+  playing: isPlaying,
+  steps: () => (typeof M.heardSteps === 'function' ? M.heardSteps() : (M.transport && M.transport.posSteps) || 0),
+  video: ensureVideoProject,
+  go: async address => { lastAddress = ''; try { history.pushState(null, '', address); } catch (e) { /* the browser's limit on changes a minute */ } await openAddress(address); },
+  /** the empty song of the Library, one step of Undo from the one that was open. Its id says which song a tutorial goes on in */
+  newSong: async title => {
+    const r = await window.S88Songs.run(await window.S88Songs.source('init'));
+    if (!r.ok) throw new Error(r.error);
+    stopPlayback();
+    const id = 'tutorial-' + Date.now().toString(36);
+    Doc.load(Object.assign(r.song, { id, name: String(title).toUpperCase() }), { undoable: true, label: 'NEW SONG' });
+    ui.active_track = 0; ui.selected_sec = 0; ui.editor = null; ui.zoom_row = null;
+    flushDraftSync();
+    scheduleRender();
+    return id;
+  },
+});
 
 async function loadLearnManual(id) {
   const mid = id || 'machine';
@@ -20204,7 +20160,6 @@ function ensureLearnDataLoaded() {
   const tab = ui.learn_tab || 'fux';
   if (tab === 'fux' && learnRuntime.loadedCourse !== 'counterpoint') loadLearnCourse('counterpoint');
   if (tab === 'courses' && learnRuntime.loadedCourse !== (ui.learn_course_id || 'counterpoint')) loadLearnCourse(ui.learn_course_id || 'counterpoint');
-  if (tab === 'tutorials' && learnRuntime.loadedTut !== (ui.learn_tut_id || 'acid')) loadLearnTutorial(ui.learn_tut_id || 'acid');
   if (tab === 'manual' && learnRuntime.loadedManual !== (ui.learn_manual_id || 'icons')) loadLearnManual(ui.learn_manual_id || 'icons');
   if (tab === 'ear' && !learnRuntime.ear.target) newEarQuestion(false);
 }
@@ -20371,6 +20326,7 @@ function hydrateSysModules() {
       ensureUnifiedLibIndex();
       dispatchAction({ do: 'wb_select_item', id: id || name, path, name, kind: cat || 'studios' }, null, null);
     },
+    openTutorial,
     openComponents: () => dispatchAction({ do: 'wb_set_tab', tab: 'components' }, null, null),
     openEurorack: () => dispatchAction({ do: 'wb_set_tab', tab: 'rack' }, null, null),
     openCof: () => dispatchAction({ do: 'open_cof', sec: 0, chord: -1 }, null, null),

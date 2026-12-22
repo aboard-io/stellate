@@ -1,0 +1,27 @@
+/* A tutorial's card (ui/tutorial.js): a strip at the bottom, and the Studio ends where it begins, dialogs too, so nothing is covered */
+body.has-tut .app { height: calc(100dvh - var(--win-h, 0px) - var(--tut-h, 0px)) !important; min-height: 0 !important; }
+body.has-tut :is(.raw-modal, .ne-modal, .cof-modal, .tf-modal, .hub-modal, .pb-modal):not(.dg) { bottom: calc(20px + var(--tut-h, 0px)); }
+body.has-tut .raw-modal.dg { max-height: calc(100dvh - 40px - var(--tut-h, 0px)) !important; }
+body.has-tut .kw[data-mode="dock"] { bottom: var(--tut-h, 0px) !important; } body.has-tut .kw[data-mode="fill"] { height: calc(100dvh - var(--tut-h, 0px)) !important; }
+.tut { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8200; display: grid; grid-template: "head head" auto "body foot" auto / minmax(0, 1fr) auto; gap: 6px 24px; box-sizing: border-box; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--surf); color: var(--ink); border-top: 3px solid var(--ink); font-family: var(--sans); outline: none; }
+.tut [hidden], .tut-ring[hidden] { display: none !important; }
+.tut-head { grid-area: head; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tut-name { margin: 0; font: 700 13px/1.2 var(--sans); white-space: nowrap; } .tut-count { font-size: 12px; color: var(--mut); white-space: nowrap; }
+.tut-dots { display: flex; flex: 1 1 60px; max-width: 360px; gap: 3px; margin: 0; padding: 0; list-style: none; } .tut-dots li { flex: 1 1 0; height: 6px; background: var(--line); }
+.tut-dots .is-done { background: var(--green); } .tut-dots .is-at { outline: 2px solid var(--ink); outline-offset: 1px; }
+.tut-x { margin-left: auto; width: 28px; height: 28px; min-height: 0; }
+.tut-body { grid-area: body; display: grid; gap: 3px; max-width: 86ch; align-content: start; }
+.tut-goal { margin: 0; font: 700 18px/1.2 var(--sans); } .tut-ask { margin: 0; font-size: 15px; line-height: 1.4; }
+.tut-learned { margin: 0 0 3px; padding-left: 8px; border-left: 3px solid var(--green); font-size: 13px; line-height: 1.4; } .tut.is-done .tut-learned { order: 3; margin: 3px 0 0; font-size: 14px; } .tut.is-bad .tut-ask { color: var(--red); }
+.tut-far { display: flex; align-items: center; gap: 10px; min-height: 18px; font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.tut-meter { flex: 0 1 200px; height: 8px; background: var(--rec); } .tut-meter i { display: block; height: 100%; background: var(--blue); }
+.tut-foot { grid-area: foot; display: flex; align-items: flex-end; gap: 6px; }
+.tut-ring { position: fixed; z-index: 9650; box-sizing: border-box; border: 3px solid var(--blue); outline: 2px solid var(--surf); pointer-events: none; animation: tut-ring 1.2s ease-out 3; }
+@keyframes tut-ring { from { outline-width: 10px; outline-color: color-mix(in srgb, var(--blue) 40%, transparent); } }
+@media (max-width: 760px) {
+  .tut { grid-template: "head" auto "body" auto "foot" auto / minmax(0, 1fr); gap: 6px; padding: 6px 10px calc(8px + env(safe-area-inset-bottom)); }
+  .tut-goal { font-size: 16px; } .tut-ask { font-size: 14px; } .tut-foot > * { flex: 1 1 auto; justify-content: center; } .tut-x { width: 44px; height: 36px; }
+  body.has-tut :is(.raw-modal, .ne-modal):not(.dg) { bottom: calc(4px + var(--tut-h, 0px)); }
+}
+@media (pointer: coarse) { .tut-foot .p-btn, .tut-foot button { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .tut-ring { animation: none; } }

@@ -100,8 +100,8 @@ const DRAW = {
     put(h('div.shelf-doc', null, h('pre.shelf-code', null, shown.src.split('\n').slice(0, 14).join('\n')), made)); return song;
   },
   async made({ it, facts, put, live }) { // (a tutorial: what you will have made, from the document that goes with it)
-    const t = await json('tutorials/' + it.id + '.json'), d = root.S88DocCells.read(await text('docs/play-' + it.id + '.md'), it.id); let from = {};
-    facts(list('The first steps', ((t && t.steps) || []).map(s => s.say).filter(Boolean).slice(0, 4)));
+    const t = await root.S88Tutorial.read(await text('tutorials/' + it.id + '.spl')), d = root.S88DocCells.read(await text('docs/play-' + it.id + '.md'), it.id); let from = {};
+    facts(list('The first steps', t.steps.map(s => s.goal).slice(0, 4)));
     for (const c of d.cells) { const r = await root.S88Songs.cell(c.src, from); if (!live()) return; if (!r.ok) throw new Error(r.error); from = { song: r.song, at: r.at, vars: r.vars, defs: r.defs }; }
     const p = it.id === 'mirror' ? await root.S88Songs.picture(from.song, 8) : null; put(p ? h('div.shelf-scene', null, canvas(p)) : songSvg(from.song)); return from.song;
   },

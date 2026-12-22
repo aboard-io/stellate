@@ -125,7 +125,7 @@ C.fmt = {
 };
 C.reached = new Map(); // id -> times run (the fuzz walk's coverage)
 C.ran = []; // the last commands run, for a replay
-C.watchers = []; // fn(id, args) told of each command as it runs (a tutorial's steps: os/app/help.js)
+C.watchers = []; // fn(id, args) told of each command as it runs (a lesson's steps)
 C.all = () => [...reg.values()];
 C.get = id => reg.get(id);
 C.def = spec => {

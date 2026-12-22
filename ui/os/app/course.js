@@ -245,7 +245,6 @@ const begin = async (name, at, save = false) => {
     K.out('Saved ' + copy + ' in Files.');
   }
   saveLine();
-  if (U.help.tut) C.exec('tutorial.stop',{});
   if (A.lessonStop) A.lessonStop(); // (one at a time: a lesson under way is left, as its STOP leaves it)
   if (!at && kept[name] && kept[name].end) { const { drafts, solved } = kept[name]; kept[name] = { at: 0, done: {}, pick: {}, drafts, solved }; keep(); } // (finished, begun again: a new go)
   const kp = progOf(name), pick = co.phases.map((p, i) => Math.min(Number(kp.pick[i]) || 0, p.choices.length));
