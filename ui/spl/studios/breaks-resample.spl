@@ -7,10 +7,14 @@ let room = {
   title: "BREAKS AND RESAMPLE",
   surface: "rack",
   setup: "racks/acid-pair",
+  kit: "Boom kit",
   track: 1,
   tempo: 132,
   steps: true,
-  start: [turn("DIODE", "CUTOFF", 3.2), turn("DIODE", "REGEN", 0.25), turn("FILTER ENV", "DECAY", 360)],
+  start: [hit(0, 0), hit(0, 2), hit(0, 10), hit(0, 11), hit(1, 4), hit(1, 7), hit(1, 9), hit(1, 12),
+          hit(3, 0), hit(3, 2), hit(3, 4), hit(3, 6), hit(3, 8), hit(3, 10), hit(3, 12), hit(3, 14),
+          setstep(0, 36), setstep(3, 36), setstep(6, 39), setstep(8, 36), setstep(11, 34), setstep(14, 48),
+          turn("DIODE", "CUTOFF", 3.2), turn("DIODE", "REGEN", 0.25), turn("FILTER ENV", "DECAY", 360)],
   knobs: [knobrange("DIODE", "CUTOFF", "Cutoff", 0.5, 7), knobrange("DIODE", "REGEN", "Squelch", 0, 0.95),
           knobrange("DIODE", "ENV MOD", "Snap", 0, 32), knobrange("FILTER ENV", "DECAY", "Decay", 40, 1500),
           knobrange("DIODE", "ACCENT", "Accent", 0, 24), knobrange("OSC", "TUNE", "Tune", 0.5, 2)],
@@ -34,6 +38,6 @@ let room = {
       [setstep(2, 48), accenton(2), listen(2500)],
       "Change at least two steps in the sequencer below to lock a fresh syncopated bounce.",
       changed(2),
-      "Use USE ON SONG above to carry your custom sound straight onto your active track, or OPEN IN EDITOR to resample it.")
+      "A line that answers the snare instead of doubling it leaves the break room to move.")
   ]
 }

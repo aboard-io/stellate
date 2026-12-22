@@ -58,6 +58,11 @@ def setstep(s, n)
   return {do: "step", s: s, n: n}
 end
 
+# A hit on pad N of the kit (track 0) at step S
+def hit(n, s)
+  return {do: "hit", n: n, s: s}
+end
+
 # Slide into step S from the note before it
 def slideon(s)
   return {do: "slide", s: s}

@@ -91,6 +91,6 @@ let room = {
       [slideon(3)],
       "Add a slide and an accent to the second line.",
       both(slides(1), accents(1)),
-      "Drums, a line and its answer: 808, 303, 303. Open it in the editor to make a song around it."))
+      "Drums, a line and its answer: 808, 303, 303. Keep it as your song to go on from here."))
   ]
 }

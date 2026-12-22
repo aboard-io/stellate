@@ -29,6 +29,7 @@ Table: Functions of room
 | [`passage`](#passage) | Makes the action that plays from a measure of a score. |
 | [`note`](#note) | Makes the action that shows a sentence while the demonstration runs. |
 | [`setstep`](#setstep) | Makes the action that puts a note on a step of the pattern. |
+| [`hit`](#hit) | Makes the action that puts a drum on a step of the drum track. |
 | [`slideon`](#slideon) | Makes the action that slides into a step from the note before it. |
 | [`accenton`](#accenton) | Makes the action that accents a step. |
 | [`slides`](#slides) | Makes the check that the pattern has enough slides. |
@@ -385,6 +386,34 @@ say [setstep(0, 36), setstep(1, 48), setstep(2, 0)]
 ```
 
 See also: [`slideon`](lib-room.md#slideon), [`accenton`](lib-room.md#accenton), [`changed`](lib-room.md#changed).
+
+## hit
+
+```text
+hit(n, s)
+```
+
+Makes the action that puts a drum on a step of the drum track. Doing it again takes the drum off.
+
+Table: Parameters of hit
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `n` | whole number | The pad of the kit, counted from 0. 0 is the kick. |
+| `s` | whole number | The step of the pattern, counted from 0. |
+
+Returns: an action for the `start` list of a room, or the `show` list of a step.
+
+```spl alone
+use "room"
+say [hit(0, 0), hit(1, 4)]
+```
+
+```result
+[{do: "hit", n: 0, s: 0}, {do: "hit", n: 1, s: 4}]
+```
+
+See also: [`setstep`](lib-room.md#setstep), [`hitson`](lib-room.md#hitson).
 
 ## slideon
 

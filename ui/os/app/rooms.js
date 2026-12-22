@@ -433,6 +433,7 @@ async function act(x) {
     else { C.exec('step.accent', { s }); const on = A.roomPattern().notes.find((/** @type {Note} */ q) => q.s === s); if (on) C.exec('step.velocity', { s, v: on.a ? 127 : 92 }); }
     return;
   }
+  if (x.do === 'hit') { if (U.track !== 0) A.selectTrack(0); C.exec('drum.hit', { pad: x.n | 0, s: x.s | 0 }); return; }
   selectRack();
   if (x.do === 'patch') { const a = jackOf(String(x.from), 'out'), b = jackOf(String(x.to), 'in'); if (a && b) C.exec('design.wire', { from: a.node, out: a.port, to: b.node, in: b.port }); }
   else if (x.do === 'unpatch') { const b = jackOf(String(x.to), 'in'); if (b) C.exec('design.unwire', { to: b.node, in: b.port }); }

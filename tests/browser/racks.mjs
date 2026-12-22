@@ -3,7 +3,7 @@
 // and moved, each undone in one step, and the rack is there again after a reload. ONLY=west-cabinet takes one.
 // (the matrix cabinet has no cables: matrix.mjs works it; eurorack.mjs builds a case)
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {chromium, root, studio} from './site.mjs';
 
@@ -25,7 +25,7 @@ try {
 
   // every rack file, by its address
   for (const r of racks) {
-    await p.goto('about:blank'); await p.goto(home+'#/open/room/'+r.id);
+    await p.goto('about:blank'); await p.goto(home+'#/open/room/'+r.id+(existsSync(join(root,'ui/spl/studios',r.id+'.spl'))?'-rack':'')); // (a lesson has the name)
     await p.waitForFunction(()=>document.querySelector('.rk-mod')&&!S88RackStudio.state.busy).catch(()=>assert.fail(r.id+' did not open'));
     const got=await p.evaluate(()=>({design:S88.song.micro[S88Racks.rackAt(S88.song,S88RackStudio.state.track).design].name, mods:document.querySelectorAll('.rk-mod').length, cables:document.querySelectorAll('.rk-cable').length, want:S88RackStudio.state.rack3.cables.length, bad:S88RackStudio.state.bad, patch:document.querySelector('[data-rk-sel="patch"]').value}));
     assert.equal(got.design,r.design,r.id); assert.equal(got.patch,r.id); assert(!got.bad,r.id); assert(got.mods>=4,r.id+' panels '+got.mods); assert.equal(got.cables,got.want,r.id+' cables drawn');

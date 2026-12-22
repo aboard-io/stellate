@@ -1,9 +1,9 @@
-// What the instrument host's tests share: the machine's screen in node (tests/ui/harness.js) with the studios' sounds, and
+// What the instrument host's tests share: the app in node, with no screen (tests/headless.js) with the studios' sounds, and
 // the browser's engine to hear a song by.
 import { createRequire } from 'node:module';
 import { readFileSync, existsSync } from 'node:fs';
 const require = createRequire(import.meta.url);
-export const root = new URL('../', import.meta.url), H = require('./ui/harness.js').boot(), SR = 48000;
+export const root = new URL('../', import.meta.url), H = require('./headless.js').boot(), SR = 48000;
 await H.ready;
 export const { S88App: A, S88C: C, S88Micro: MC, S88Racks: R, S88Doc: Doc, S88Hosts: Hosts, S88Ops: O, S88RackPasses: Passes } = window, M = H.M, V = H.V;
 export const clone = x => JSON.parse(JSON.stringify(x));

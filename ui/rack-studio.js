@@ -13,10 +13,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const clone = x => JSON.parse(JSON.stringify(x));
 const song = () => M() && M().song;
 const NEW_TRACK = '+';
-/** the studios that are a rack to look at (spl/studios, surface: "rack"), by the rack file each sets up */
-const STUDIOS = {'east-coast': 'east-coast', 'west-coast': 'west-coast', 'west-200': 'west-200', cabinet: 'cabinet-55'};
 /** the rack file a module of SYS stands for, or '' */
-const rackOfRoom = (id, path) => /^spl\/racks\//.test(path) ? id : /^spl\/studios\//.test(path) ? STUDIOS[id] || '' : '';
+const rackOfRoom = (id, path) => (/^spl\/racks\/(.+)\.spl$/.exec(path) || [])[1] || '';
 
 const state = {
   data: null,      // racks.json

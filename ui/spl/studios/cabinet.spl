@@ -106,6 +106,6 @@ let room = {
       [listen(6000)],
       "Listen to the whole patch go round. Press NEXT when you have heard enough.",
       listened(8),
-      "Oscillators, mixer, filters, amplifier, envelopes, sequencer, shifter: the whole cabinet. Open it in the editor.")
+      "Oscillators, mixer, filters, amplifier, envelopes, sequencer, shifter: the whole cabinet.")
   ]
 }

@@ -12,7 +12,19 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 860 } }), 
 await page.addInitScript(() => { const join = AudioNode.prototype.connect; AudioNode.prototype.connect = function (to, ...rest) { if (to instanceof AudioDestinationNode) { const c = to.context; if (!c.ear) { c.ear = new AnalyserNode(c, { fftSize: 2048 }); (window.top.EARS = window.top.EARS || []).push(c.ear); } join.call(this, c.ear); } return join.call(this, to, ...rest); }; });
 page.on('pageerror', e => thrown.push(e.stack || String(e)));
 const room = f => page.evaluate(f), passed = () => page.waitForFunction(() => { const R = window.S88LessonRoom.kernel.S88State.U.room; return R.step > 0 || R.done[0]; }, null, { timeout: 15000 });
+/** the cables this step asks for, patched, and the next step waited for */
+const cables = async () => {
+  const asked = await room(() => { const w = window.S88LessonRoom.kernel, rack = window.S88Racks.rackOf(w.S88App.roomRack()), c = w.S88App.roomStep().check;
+    const jack = (name, dir) => { for (const m of rack.modules) for (const j of m.jacks) if (j.dir === dir && m.name + ' ' + j.name === name) return `.lrk [data-rk-jack="${dir}|${j.node}|${j.port}"]`; };
+    return { step: w.S88State.U.room.step, list: (c.all || [c]).filter(q => q.cable).map(q => [jack(q.cable[0], 'out'), jack(q.cable[1], 'in')]) }; });
+  for (const ends of asked.list) for (const end of ends) { await page.locator(end).focus(); await page.keyboard.press('Enter'); }
+  await page.waitForFunction(k => window.S88LessonRoom.kernel.S88State.U.room.step > k, asked.step, { timeout: 15000 });
+};
 const HANDS = {
+  // (a rack is silent until it is patched: the first cables, each picked up and put down by the keyboard)
+  async cabinet() { for (let i = 0; i < 4; ++i) await cables(); },
+  'east-coast': () => cables(), 'west-200': () => cables(), 'west-coast': () => cables(),
+  async 'acid-line'() { for (const k of [0, 4, 8, 12]) await page.locator(`[data-hit="0:${k}"]`).click(); }, // (silent until something is written)
   async mix() { // (the fader, by the keyboard, to the middle of what the step asks)
     const to = await room(() => { const w = window.S88LessonRoom.kernel, q = w.S88App.roomScore(); return Math.round((q.lo + q.hi) * 50); });
     const f = page.locator('.lv-fader.is-on [role=slider], .lv-fader.is-on[role=slider]').first(); await f.focus();

@@ -26,7 +26,7 @@ try {
     await p.goto(studio()); await p.reload(); await ready();
     await p.locator('.raw-top button', { hasText: 'SONG' }).click(); await p.getByText('Compose', { exact: true }).click(); await p.getByText(name, { exact: true }).click();
     await p.waitForTimeout(1200);
-    assert.ok(await song(() => !!document.querySelector('.hub-modal, dialog[open], [role=dialog], .popover-backdrop, .raw-modal')), name + ' opens something');
+    assert.ok(await song(() => !!document.querySelector('.hub-modal, dialog[open], [role=dialog], .popover-backdrop, .raw-modal') || location.hash.startsWith('#/open/')), name + ' opens something');
   }
   for (const name of ['Perform: looper, decks and zones', 'Voice test', 'Routing', 'Samples']) {
     await p.goto(studio()); await p.reload(); await ready();
@@ -38,10 +38,10 @@ try {
   await p.goto(studio('#/source/pictures/80-city')); await p.reload(); await ready();
   await p.evaluate(() => window.S88SysModules.openWorkspace({ type: 'workspace_picture', id: '80-city', title: 'Last train' }));
   await p.evaluate(() => { location.hash = '#/library/pictures'; });
-  const stage = await p.evaluate(() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff'; document.body.append(d); window.S88MachineFrame.mount(d, { kind: 'picture', id: '80-city', title: 'Last train' }); return true; });
-  assert.ok(stage);
-  await p.waitForFunction(() => { const w = [...document.querySelectorAll('.mf-frame')].pop()?.contentWindow; return w && w.S88 && w.S88.song && w.S88.transport && w.S88.transport.playing !== undefined && w.S88State && w.document.body.classList.contains('lesson') && JSON.stringify(w.S88.song).includes('motion'); }, null, { timeout: 60000 });
-  await p.waitForTimeout(2500); await p.screenshot({ path: process.env.TMPDIR + '/pic.png' });
+  await p.evaluate(() => { location.hash = '#/open/picture/80-city'; });
+  await p.waitForSelector('.pic-screen[data-drawn]', { timeout: 60000 }); assert.equal(await p.locator('.lr-say.is-bad').count(), 0);
+  const colours = () => song(() => { const c = document.querySelector('.pic-screen'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return new Set(new Uint32Array(d.buffer)).size; });
+  assert.ok(await colours() > 3, 'the picture is drawn');
   assert.deepEqual(errors, []);
   console.log('menus and pictures: ok');
 } finally { await b.close(); }

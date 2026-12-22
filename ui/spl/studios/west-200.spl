@@ -47,7 +47,7 @@ let room = {
       "A short pulse opens the gate at once, and it dies away slowly. The sound is struck, like a wooden bar."),
     step("Let the function cycle",
       [turn("281 FUNCTIONS 1", "MODE 1", 1), listen(3000)],
-      "Turn MODE 1 on 281 FUNCTIONS 1 to 1. It strikes five times a second now.",
+      "Turn MODE 1 on 281 FUNCTIONS 1 to CYCLE. It strikes five times a second now.",
       turned("281 FUNCTIONS 1", "MODE 1", "above", 0.5),
       "Cycling, the function fires itself again at the end of each fall. It is a clock and a slow wave at once."),
     step("Let chance pick the pitch",
@@ -79,6 +79,6 @@ let room = {
       [listen(6000)],
       "Listen to the cabinet play. Press NEXT when you have heard enough.",
       listened(8),
-      "One held key, and the cabinet plays: a clock, a tune, chance and struck gates. Open it in the editor to go on.")
+      "One held key, and the cabinet plays: a clock, a tune, chance and struck gates.")
   ]
 }

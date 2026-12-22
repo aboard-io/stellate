@@ -125,6 +125,19 @@
     "room:changed"
    ]
   },
+  "hit": {
+   "about": "Makes the action that puts a drum on a step of the drum track. Doing it again takes the drum off.",
+   "params": {
+    "n": "(whole number) The pad of the kit, counted from 0. 0 is the kick",
+    "s": "(whole number) The step of the pattern, counted from 0"
+   },
+   "returns": "an action for the `start` list of a room, or the `show` list of a step",
+   "example": "use \"room\"\nsay [hit(0, 0), hit(1, 4)]",
+   "see": [
+    "room:setstep",
+    "room:hitson"
+   ]
+  },
   "slideon": {
    "about": "Makes the action that slides into a step from the note before it.",
    "returns": "an action for the `show` list of a step",

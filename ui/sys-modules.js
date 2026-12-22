@@ -536,7 +536,6 @@ function stopAll() {
   if (root.S88StudioLabs && root.S88StudioLabs.stopAll) root.S88StudioLabs.stopAll();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   if (root.S88RackStudio && root.S88RackStudio.stopAll) root.S88RackStudio.stopAll();
-  if (root.S88LessonRoom) root.S88LessonRoom.close();
   if (root.S88PicturePage) root.S88PicturePage.close();
   if (root.S88SysPreviews && root.S88SysPreviews.stopAudition) root.S88SysPreviews.stopAudition();
 }
@@ -555,6 +554,11 @@ function ensureGenresLoaded(container, host) {
   }).catch(() => { runtime.genresLoading = false; });
 }
 
+// (three racks have the name of the lesson about them: the lesson is #/open/room/east-coast, the rack #/open/room/east-coast-rack)
+const LESSON_RACKS = ['east-coast', 'west-coast', 'west-200'];
+const rackFile = path => (/^spl\/racks\/(.+)\.spl$/.exec(path || '') || [])[1] || '';
+const addressed = ws => (LESSON_RACKS.includes(rackFile(ws.path)) ? Object.assign({}, ws, { id: rackFile(ws.path) + '-rack' }) : ws);
+
 function launchItem(item, host, container) {
   if (!item) return;
   const act = classifyAction(item);
@@ -563,14 +567,14 @@ function launchItem(item, host, container) {
       act === 'workspace_ear' || act === 'workspace_manual' || act === 'workspace_doc') {
     if (act === 'workspace_doc') runtime.docAt = '';
     stopAll();
-    runtime.workspace = {
+    runtime.workspace = addressed({
       type: act,
       id: item.id,
       title: item.title,
       badge: item.badge || 'APP',
       path: item.path || '',
       splCat: item.splCat || 'studios',
-    };
+    });
     if (act === 'workspace_manual') runtime.manualChapter = item.id;
     if (host && host.onWorkspaceOpen) host.onWorkspaceOpen(runtime.workspace);
     if (container) mount(container, host, { force: true });
@@ -625,7 +629,7 @@ function renderWorkspace(container, host) {
   if (splBtn) {
     splBtn.addEventListener('click', () => {
       stopAll();
-      if (host && host.openInSystem) host.openInSystem(ws.path, ws.title, ws.splCat || 'studios', ws.id);
+      if (host && host.openInSystem) host.openInSystem(ws.path, ws.title, ws.splCat || 'studios', rackFile(ws.path) || ws.id);
     });
   }
 
@@ -805,13 +809,13 @@ function findWorkspace(sources, type, id) {
   if (type === 'doc' && (!id || id === 'search' || id === 'contents')) return { type: 'workspace_doc', id: id || '', title: 'MANUAL', badge: 'MANUAL', path: '', splCat: 'docs' };
   const want = String(id).toLowerCase();
   if (type === 'genre') return { type: 'workspace_genre', id: want, title: want.toUpperCase().replace(/-/g, ' '), badge: 'GENRE', path: '', splCat: 'genres' }; // (genre-page.js finds it)
-  const it = buildCatalog(sources).all.find(x => classifyAction(x) === 'workspace_' + type && String(x.id).toLowerCase() === want);
+  const it = buildCatalog(sources).all.find(x => classifyAction(x) === 'workspace_' + type && String((LESSON_RACKS.includes(rackFile(x.path)) && x.id + '-rack') || x.id).toLowerCase() === want);
   return it ? { type: 'workspace_' + type, id: it.id, title: it.title, badge: it.badge || 'APP', path: it.path || '', splCat: it.splCat || 'studios' } : null;
 }
 
 function openWorkspace(ws) {
   stopAll();
-  runtime.workspace = ws;
+  runtime.workspace = addressed(ws);
   runtime.lastMountKey = '';
 }
 

@@ -75,12 +75,13 @@
 .lrk-tools { grid-area: tools; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
 /* narrow: what the lesson is about first, then the knobs, all of them in reach of a thumb */
-.lrk-want.is-big { display: none; }
+.lrk-want.is-big, .lrk-find:not(:has(.lrk-want:not(.is-big))) { display: none; }
 @container lrk (max-width: 900px) {
   .lrk-in { grid-template: "find" "rack" "knobs" "seq" "tools" / minmax(0, 1fr); }
   .lrk.is-line .lrk-in { grid-template-areas: "find" "seq" "knobs" "rack" "tools"; }
   .lrk-dials, .is-line .lrk-dials { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
   .lrk-want.is-big { display: inline-flex; }
+  .lrk-find:not(:has(.lrk-want:not(.is-big))):not([hidden]) { display: flex; }
 }
 @container lrk (max-width: 640px) {
   .lrk-hand { height: 70px; }

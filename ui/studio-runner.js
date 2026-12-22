@@ -1078,7 +1078,7 @@ async function mountRoom(container, roomInfo, host) {
   const path = (roomInfo && roomInfo.path) || ('spl/studios/' + id + '.spl');
   // (a rack's file: mounted in the rack page with the engine's own sound, ui/rack-studio.js)
   const rack = root.S88RackStudio ? root.S88RackStudio.rackOfRoom(id, path) : '';
-  if (rack) { stopAll(); moved(container); runtime.activeKey = ''; runtime.holder = null; root.S88RackStudio.mountRoom(container, rack, host); return; }
+  if (rack) { publicStopAll(); root.S88RackStudio.mountRoom(container, rack, host); return; }
   const title = (roomInfo && roomInfo.title) || id.toUpperCase();
   const edited = (roomInfo && roomInfo.source) || '';
   const key = id + '|' + path + (edited ? '|' + edited : '');
@@ -1089,8 +1089,8 @@ async function mountRoom(container, roomInfo, host) {
   }
   const left = container.querySelector('.sr-taken');
   if (left && left.getAttribute('data-key') === key) return; // (it was opened somewhere else since)
-  stopAll();
   moved(container);
+  stopAll();
   runtime.activeKey = key;
   runtime.holder = { container, room: roomInfo, host, title: sentence(title), key };
 
