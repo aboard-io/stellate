@@ -1697,30 +1697,34 @@ window.S88App.splLibraries = {
   "theory-tables": {"funcs":{"scale_table":[],"chord_qualities":[],"chord_table":[],"chord_symbols":[]},"fields":{"scale_table":["MAJOR","MINOR","DORIAN","PHRYGIAN","LYDIAN","MIXOLYDIAN","BLUES","HIJAZ","SHUR","HOMAYUN","CHAHARGAH","PELOG","CHROMATIC","ION","DOR","PHR","LYD","MIX","AEO","HAR","PENT","PMAJ"],"chord_table":["MAJ","MIN","MAJ7","M7","DIM","M7B5","AUG","SUS2","SUS4","M6","ADD9","MIN9"],"chord_symbols":["MAJ","MIN","MAJ7","M7","DIM","M7B5","AUG","SUS2","SUS4","M6","ADD9","MIN9"]},"uses":[]},
   "theory": {"funcs":{"note_number":["x"],"pc":["p"],"scale":["name"],"scale_names":[],"degree":["root","name","d"],"scale_run":["root","name","count"],"scale_notes":["root","name","octaves"],"in_scale":["p","root","name"],"snap":["p","root","name"],"chord_tones":["quality"],"chord_quality":["symbol"],"chord":["root","quality"],"pitch_class":["name"],"chord_symbol":["word"],"triad":["root","name","d"],"seventh":["root","name","d"],"numeral":["name","d"],"numeral_root":["text","root","name"],"transpose":["x","semis"],"next_semitone":["x"],"prev_semitone":["x"],"next_fifth":["x"],"prev_fifth":["x"],"fifths_walk":["root","count"],"step_scale":["x","root","name","steps"],"next_scale_step":["x","root","name"],"prev_scale_step":["x","root","name"],"invert":["notes","n"],"voice_lead":["from_notes","to_notes"],"_triad_info":["notes"],"parallel":["notes"],"relative":["notes"],"leading_tone":["notes"],"tritone_sub":["notes"],"chord_name":["notes"],"next_chord":["notes","move"]},"fields":{},"uses":["pitch","theory-tables"]},
   "transform-lanes": {"funcs":{"lane_defs":[],"deck_defs":[],"lane_v2f":["ax","v"],"lane_f2v":["ax","f"],"lane_fmt_val":["ax","v"],"lane_repeat_cycle":["arr","cycle_len","num_cells"],"_apply_subbar_lane":["cur","ax","arr","b","div","bar_steps","ctx"],"_apply_one_lane":["cur","ax","arr","b","div","bar_steps","is_drums","voice","ctx"],"apply_lanes_pattern":["base_notes","base_len","num_bars","bar_steps","key_pc","scale_name","bar_chords","is_drums","state"],"transform_pattern_notes":["pat_notes","pat_len","bar_steps","key_pc","scale_name","ch_root","ch_tones","is_drums","ops","fit_strong"],"lane_render_view":["ax","vals","num_cells"]},"fields":{"deck_defs":["time","pitch","order","shape"]},"uses":["motif-ops"]},
-  "ui-browser": {"funcs":{"render_raw_repl":["st","ctx"],"_wb_outline_badge":["kind"],"_wb_outline_col":["kind"],"render_raw_browser":["st","ctx"]},"fields":{},"uses":["ui-prim"]},
+  "ui-browser": {"funcs":{"render_raw_repl":["st","ctx"],"wb_ico":["name","size"],"wb_btn":["ico","lbl","on","tone","tip","act"],"_wb_row":["cls","on","attrs","act","kids"],"_wb_file_rows":["st","ctx","found"],"_wb_tree":["st","ctx"],"_wb_outline":["st","ctx"],"_wb_toolbar":["st","ctx"],"render_raw_browser":["st","ctx"]},"fields":{"wb_ico":["t","c","kit"]},"uses":["ui-prim"]},
+  "ui-compose": {"funcs":{"cw_window":["cls","name","genre","close_act","steps","at","jump","body","playing","play_act","quiet","main"],"cw_cands":["cands","sel","name","building","cls"],"render_raw_guide":["song_d","st","ctx"],"cw_key_octave":["names","key","act_name"],"cw_chords":["chords"],"render_raw_pro":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim","ui-kit"]},
   "ui-desk-final": {"funcs":{"_render_final_auto_deck":["song_d","display_bars"],"render_raw_final_mix_row":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-desk-strips": {"funcs":{"_render_final_desk_strips":["song_d","st","tracks_l","groups","fx_list","desk_full"]},"fields":{},"uses":["ui-prim"]},
   "ui-desk": {"funcs":{"render_raw_buses_row":["song_d","st","ctx"],"render_raw_sends_row":["song_d","st","ctx"],"render_raw_repl_row":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
-  "ui-editor-docks": {"funcs":{"_render_editor_sub_dock":["ed","pat","plen"],"_render_editor_adj_dock":["ti","pi","pat","plen","step_w","key_w","cells_w","col","adj_mode"]},"fields":{},"uses":["ui-prim"]},
-  "ui-editor-grid": {"funcs":{"_render_editor_grid":["ed","ti","pi","pat","is_drums","is_staff","plen","bar_steps","beat_steps","step_w","row_h","key_w","cells_w","grid_w","col","tool","snap_on","fold_on","root_pc","scale_pcs","chord_pcs","mutes","solos"]},"fields":{},"uses":["ui-prim"]},
+  "ui-dialogs-b": {"funcs":{"render_raw_patchbay":["song_d","st","ctx"],"render_raw_floppy":["song_d","st","ctx"],"render_raw_perform":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim","ui-kit","ui-dialogs"]},
+  "ui-dialogs": {"funcs":{"dg_modal":["cls","size","title","close_act","head_nodes","body"],"dg_gap":[],"dg_tile":["pic","label","on","tip","act"],"dg_tiles":["name","tiles"],"dg_named":["name","node"],"render_raw_meter_modal":["song_d","st","ctx"],"render_raw_tuning":["song_d","st","ctx"],"render_raw_style_modal":["st"],"render_raw_scope_modal":["song_d","st","ctx"],"dg_hook":["cls","id","first"],"render_raw_cpu":["song_d","st","ctx"]},"fields":{"dg_tile":["t","c","a","on","ch"]},"uses":["ui-prim","ui-kit"]},
+  "ui-editor-docks": {"funcs":{"_ed_pop":["icon","label","tip","nodes","cls"],"_ed_pic":["what","key","args"],"p_tool":["icon","name","act"],"_ed_act":["icon","label","tip","act"],"_render_editor_sub_dock":["ed","pat","plen","narrow"],"_ed_adj_of":["nt","mode"],"_render_editor_adj_dock":["ti","pi","pat","plen","step_w","key_w","cells_w","col","adj_mode","sel","narrow"]},"fields":{"_ed_pic":["t","c","kit"],"p_tool":["t","c","a","on","ch"],"_ed_act":["t","c","a","on","ch"]},"uses":["ui-prim"]},
+  "ui-editor-grid": {"funcs":{"_ed_val_of":["nt","mode"],"_ed_val_txt":["v","mode"],"_render_editor_grid":["ed","ti","pi","pat","is_drums","is_staff","plen","bar_steps","beat_steps","step_w","row_h","key_w","cells_w","grid_w","col","tool","adj_mode","snap_on","fold_on","root_pc","scale_pcs","chord_pcs","mutes","solos","narrow"]},"fields":{},"uses":["ui-prim"]},
   "ui-editor": {"funcs":{"render_raw_editor":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-helpers-a": {"funcs":{"_raw_pan_str":["p"],"_raw_eq_db":["v"],"_raw_is_vox_track":["tr"],"_raw_mode_icon":["mode"],"_raw_preset_lbl":["tr"],"_raw_zoom_btn":["st","row_id"],"_raw_zoom_bar":["song_d","zr"],"_raw_scene_of":["song_d","k"],"_raw_prog_of":["song_d","sc"],"_raw_note_name":["midi"],"_raw_drum_name":["pad"],"_raw_list_has":["arr","val"],"_raw_row_view":["st","ti"],"_raw_clip_roll_svg":["pat","is_drums","bars","col"],"_raw_lane_col":["lane_def"],"render_lane_svg_rich":["lane","n_bars","cyc","locked","vals","div","note_ts"],"_raw_find_lane_def":["all_lanes","op_nm"],"_raw_lbl_overlay":["labels"]},"fields":{},"uses":["ui-prim"]},
   "ui-helpers-b": {"funcs":{"_raw_head_wrap":["card_cls","ch"],"_raw_fx_param_val_lbl":["pd","raw_v"],"_raw_lfo_mod_cnt":["pch","li"],"_raw_mod_has":["pch","dst"],"_raw_lfo_is_cube":["pch","li"],"_raw_cube_name":["tr","ctx"],"_raw_cube_idx":["tr","ctx"],"_raw_view_icon":["rv"],"_raw_fmt_ms":["ms"],"_raw_adsr_svg":["ti","pad","env_obj","col","pch","env_idx_opt"],"_raw_mseg_svg":["ti","pad","env_obj","col","pch","env_idx_opt"],"_raw_eq_svg":["target_id","eq_obj","col","ti_opt"],"_raw_row_lfos":["bank_id","ctx_banks","compact"],"_raw_send_lbl":["song_d","fi"],"_raw_has_auto":["song_d","scope","idx","param"],"_raw_is_mix_auto_lane":["ln"]},"fields":{"_raw_adsr_svg":["t","svg","c","a","ch"]},"uses":["ui-prim"]},
-  "ui-home": {"funcs":{"render_home":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim","transform-lanes","ui-helpers-a","ui-helpers-b","ui-sound-drums","ui-sound-src","ui-track-sound","ui-track-mix","ui-tl-head","ui-tl-video","ui-tl-top","ui-timeline","ui-desk-strips","ui-desk-final","ui-desk","ui-editor-grid","ui-editor-docks","ui-editor","ui-browser","ui-modals-a","ui-modals-b","ui-modals-c","ui-modals-hub","ui-modals-d","ui-modals-e"]},
+  "ui-home": {"funcs":{"render_home":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim","ui-kit","transform-lanes","ui-helpers-a","ui-helpers-b","ui-sound-drums","ui-sound-src","ui-track-sound","ui-track-mix","ui-tl-head","ui-tl-video","ui-tl-top","ui-timeline","ui-desk-strips","ui-desk-final","ui-desk","ui-editor-grid","ui-editor-docks","ui-editor","ui-browser","ui-dialogs","ui-dialogs-b","ui-modals-b","ui-modals-c","ui-modals-hub","ui-modals-d","ui-modals-e","ui-compose"]},
   "ui-icons": {"funcs":{"_p_icon_svg_el":["tag","attrs","ch"],"_p_sw":["v"],"_p_fc":["d","col","sw"],"_p_rc":["x","y","w","h","col","sw"],"_p_sc":["d","col","sw"],"_p_dc":["cx","cy","r","col","sw"],"p_icon":["name","sz"]},"fields":{"_p_icon_svg_el":["t","svg","a","ch"]},"uses":[]},
-  "ui-modals-a": {"funcs":{"render_raw_tuning":["song_d","st","ctx"],"render_raw_style_modal":["st"],"render_raw_scope_modal":["song_d","st","ctx"],"render_raw_cpu":["song_d","st","ctx"],"render_raw_floppy":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
-  "ui-modals-b": {"funcs":{"render_raw_cof":["song_d","st","ctx"],"render_raw_score":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
+  "ui-kit": {"funcs":{"p_kit":["name","cls","spec"],"p_art":["icon","size"],"p_sq":["icon","name","active","tone","act"],"p_effect":["fx_type","size","word"],"p_seg":["name","opts","value","act","key","tone"],"p_group":["name","nodes","cls"],"p_more":["name","nodes","open"],"p_steps":["name","steps","at","act","key"],"p_empty":["icon","text","button"],"p_error":["text","try_txt","button"]},"fields":{"p_art":["t","c","kit"],"p_effect":["t","c","kit"]},"uses":["ui-prim"]},
+  "ui-library": {"funcs":{"_lib":["id","key"],"lib_example":["id","s"]},"fields":{"_lib":["do","id","key"]},"uses":["ui-prim","ui-kit"]},
+  "ui-modals-b": {"funcs":{"render_raw_cof":["song_d","st","ctx"],"_cof_moves":["what","where"],"render_raw_score":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-modals-c": {"funcs":{},"fields":{},"uses":["ui-prim"]},
-  "ui-modals-d": {"funcs":{"render_raw_patchbay":["song_d","st","ctx"],"render_raw_pro":["song_d","st","ctx"],"render_raw_tf":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
-  "ui-modals-e": {"funcs":{"render_raw_keyboard":["song_d","st","ctx"],"render_raw_guide":["song_d","st","ctx"],"render_raw_vcheck":["st","ctx"],"render_raw_meter_modal":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
-  "ui-modals-hub": {"funcs":{"genre_families":[],"genre_pick":["title","options","chosen","field"],"genre_amount":["title","field","value","lo","hi","unit","start","color","tip"],"genre_row":["genre","i"],"render_raw_genre":["song_d","st","ctx"],"render_raw_perform":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
-  "ui-prim": {"funcs":{"p_f1":["x"],"p_el":["tag","cls","ch"],"p_el_s":["tag","cls","st","ch"],"p_el_a":["tag","cls","attrs","ch"],"p_txt":["tag","cls","text_val"],"p_svg_el":["tag","attrs","ch"],"p_modal":["cls","aria_label","close_act","body_nodes"],"raw_track_color":["ti"],"p_btn":["ico","lbl","active","tone","tip","act"],"p_slider":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_menu":["ico","lbl","menu_id","meta","active","tone","tip"],"p_cube":["ti","pad","col","w","h","tip","dbl_act","cube_idx"],"p_wave":["cls","ch","attrs"],"p_vu_track":["ti","col"],"p_vu_master":["ch_lbl","col"],"p_lfo_wave":["ti","li","w","h","mod_cnt","is_cube"],"p_grid":["cls","ch","attrs"],"p_field":["id","val","placeholder","act_in","act_key","multiline","cls"],"_p_in_list":["items","val"],"p_fx_meta":["fx_type"],"p_fx_vis":["vis_id","fx_type","fam","kind","readout_txt"],"p_fx_unit":["variant","fx_type","slot_lbl","is_on","hdr_left","hdr_right","pick_node","vis_node","deck_nodes","foot_txt"],"p_panel_control":["kind","lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_knob":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_fader":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_fader_bank":["faders"],"p_toggle":["lbl","is_on","off_lbl","on_lbl","act","opts"],"p_spinner":["lbl","options","idx","act","opts"]},"fields":{"p_el":["t","c","ch"],"p_el_s":["t","c","s","ch"],"p_el_a":["t","c","a","ch"],"p_txt":["t","c","txt"],"p_svg_el":["t","svg","a","ch"],"p_modal":["t","ch"]},"uses":["ui-icons"]},
+  "ui-modals-d": {"funcs":{"render_raw_tf":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
+  "ui-modals-e": {"funcs":{"render_raw_keyboard":["song_d","st","ctx"],"render_raw_vcheck":["st","ctx"]},"fields":{},"uses":["ui-prim"]},
+  "ui-modals-hub": {"funcs":{"genre_families":[],"genre_pick":["title","options","chosen","field"],"genre_amount":["title","field","value","lo","hi","unit","start","color","tip"],"genre_row":["genre","i"],"render_raw_genre":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
+  "ui-prim": {"funcs":{"p_f1":["x"],"p_el":["tag","cls","ch"],"p_el_s":["tag","cls","st","ch"],"p_el_a":["tag","cls","attrs","ch"],"p_txt":["tag","cls","text_val"],"p_svg_el":["tag","attrs","ch"],"p_modal":["cls","aria_label","close_act","body_nodes"],"raw_track_color":["ti"],"raw_ink_on":["ti"],"p_btn":["ico","lbl","active","tone","tip","act"],"p_slider":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_menu":["ico","lbl","menu_id","meta","active","tone","tip"],"p_cube":["ti","pad","col","w","h","tip","dbl_act","cube_idx"],"p_wave":["cls","ch","attrs"],"p_vu_track":["ti","col"],"p_vu_master":["ch_lbl","col"],"p_lfo_wave":["ti","li","w","h","mod_cnt","is_cube"],"p_grid":["cls","ch","attrs"],"p_field":["id","val","placeholder","act_in","act_key","multiline","cls"],"_p_in_list":["items","val"],"p_fx_meta":["fx_type"],"p_fx_vis":["vis_id","fx_type"],"p_fx_unit":["variant","fx_type","slot_lbl","is_on","hdr_left","hdr_right","pick_node","vis_node","deck_nodes","foot_txt","tags"],"p_panel_control":["kind","lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_knob":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_fader":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_fader_bank":["faders"],"p_toggle":["lbl","is_on","off_lbl","on_lbl","act","opts"],"p_spinner":["lbl","options","idx","act","opts"]},"fields":{"p_el":["t","c","ch"],"p_el_s":["t","c","s","ch"],"p_el_a":["t","c","a","ch"],"p_txt":["t","c","txt"],"p_svg_el":["t","svg","a","ch"],"p_modal":["t","ch"]},"uses":["ui-icons"]},
   "ui-sound-drums": {"funcs":{"_render_drum_sound_bay":["tr","ti","col","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-sound-src": {"funcs":{"_render_sound_n9_bay":["tr","ti","col","pch","sd","uml","n9_op","op_lets","op_let"],"_render_sound_vox_bay":["tr","ti","v_eng","v_lbl","v_choir","v_spoken"],"_render_sound_cube_bay":["ti","col","pch","cube_nm","cube_i"]},"fields":{},"uses":["ui-prim"]},
   "ui-timeline": {"funcs":{"_render_tl_track_rows":["song_d","st","ctx","show_staff","bar_w","display_bars","gbanks","zr"],"render_raw_timeline":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-tl-head": {"funcs":{"render_raw_topbar":["song_d","st","ctx"],"_render_ops_sublanes":["song_d","tr","ti","st","col","bar_w","display_bars","ctx"],"_render_auto_sublanes":["song_d","tr","ti","display_bars","bar_w","col"],"_render_genre_qual_svg":["gq","display_bars","bar_w","sections"]},"fields":{},"uses":["ui-prim","transform-lanes"]},
   "ui-tl-top": {"funcs":{"_render_tl_tempo_row":["tc"],"_render_tl_top_rows":["song_d","st","ctx","bar_w","display_bars","gbanks","zr"]},"fields":{},"uses":["ui-prim"]},
-  "ui-tl-video": {"funcs":{"_render_tl_video_rows":["st","ctx","bar_w","gbanks","zr"]},"fields":{},"uses":["ui-prim"]},
+  "ui-tl-video": {"funcs":{"render_video_row":["st","ctx","bar_w","gbanks"],"render_video_page":["ctx"],"render_video_dialog":["st","ctx"]},"fields":{},"uses":["ui-prim","ui-kit","ui-dialogs"]},
   "ui-track-mix": {"funcs":{"_render_row_mix":["song_d","tr","ti","col","ctx"],"_render_drum_pad_rows":["song_d","tr","ti","st","col","ctx"],"_render_row_sound_mix":["song_d","tr","ti","col","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-track-sound": {"funcs":{"_render_sound_env_bays":["ti","col","pch","n9_op","op_env","is_mseg","atk_v","dec_v","sus_v","rel_v","menv_obj","fenv_is_mseg","fatk_v","fdec_v","fsus_v","frel_v","fenv_amt","fenv_lbl","key_v"],"_render_row_sound":["tr","ti","col","ctx"]},"fields":{},"uses":["ui-prim"]},
   "universal-gm": {"funcs":{"universal_gm_families":[],"universal_gm_names":[],"_ugm_profile":["prog"],"neural9_cores":[],"physical_model_presets":[],"acoustic_drum_presets":[],"drum_circuit_presets":[],"_n9_circuit":["d"],"neural9_drum_kit_defaults":[],"neural9_core_voices":["core_idx"],"physical_program":["models","prog"],"neural9_recipes":[],"neural9_instrument":["core_a","core_b","prog_a","prog_b"],"universal_gm_chip":["prog_a","prog_b","chip_mode"],"universal_gm_continuum":["prog_a","prog_b"],"universal_gm_instrument":["prog"],"neural9_sound_presets":[]},"fields":{"_n9_circuit":["name","cat","sub","ca","cb","pa","pb","morph","matter","drive","uni","strike","bright","space"]},"uses":["instrument"]},
@@ -2552,6 +2556,7 @@ window.S88App.splMetadata = {
   },
   "pictures/flip": {
     "title": "FLIP",
+    "icon": "flip",
     "about": "Reflect the top half of the picture in a horizontal line."
   },
   "pictures/iris": {
@@ -2562,6 +2567,7 @@ window.S88App.splMetadata = {
   },
   "pictures/kaleidoscope": {
     "title": "KALEIDOSCOPE",
+    "icon": "vidDiamond",
     "about": "Turn the upper left corner into four reflections."
   },
   "pictures/key-shadow": {
@@ -2586,6 +2592,7 @@ window.S88App.splMetadata = {
   },
   "pictures/mirror": {
     "title": "MIRROR",
+    "icon": "clipMirror",
     "about": "Fold the left half of the picture over the right."
   },
   "pictures/monitor-wall": {
@@ -2696,7 +2703,7 @@ window.S88App.splMetadata = {
   },
   "pictures/wipe-cascade": {
     "title": "Cascade wipe",
-    "icon": "pVid",
+    "icon": "stairs",
     "about": "Eight strips slide in one after another. For four broad steps, change 8 to 4 and 16 to 37."
   },
   "pictures/wipe-chevron": {
@@ -2985,6 +2992,14 @@ window.S88App.splMetadata = {
     "icon": "pBand",
     "about": "Pick any genre and learn its pulse, feel, bass, chords and lead"
   },
+  "studios/grain-keys": {
+    "icon": "studioGrains",
+    "about": "A choir and two bells played from the keys as clouds of grains."
+  },
+  "studios/grain-study": {
+    "icon": "studioGrains",
+    "about": "One held chord read back as four grains at once, longer, lower and scattered."
+  },
   "studios/gravity-arp": {
     "title": "GRAVITY ARP",
     "about": "Physics & audio-reactive SPL studio: bouncing arpeggiator particles, Euclidean rhythm polygons, live audio scope, QWERTY & MIDI CC bindings.",
@@ -3014,6 +3029,10 @@ window.S88App.splMetadata = {
     "title": "Mix",
     "icon": "pMix",
     "about": "Bring a band's song up from silence, one fader at a time"
+  },
+  "studios/oscillator-study": {
+    "icon": "studioOsc",
+    "about": "Nine tuned sources opened by a drum, a swept echo, and noise through octave filters."
   },
   "studios/pendulum-clock": {
     "title": "PENDULUM CLOCK",
@@ -3045,10 +3064,18 @@ window.S88App.splMetadata = {
     "icon": "oVOICE",
     "about": "Sculpt vocal formants, throat timbre, expressive glide and harmonic choir shimmer"
   },
+  "studios/splice-study": {
+    "icon": "T_SPLICE",
+    "about": "One gong on tape, cut in four, put in another order and spliced."
+  },
   "studios/synth-drop-lab": {
     "title": "SYNTH DROP LAB",
     "about": "Reactive filter drop studio with arrangement automation, XY pad, chip macros, and live coach.",
     "icon": "pMod"
+  },
+  "studios/tape-study": {
+    "icon": "studioTape",
+    "about": "A hand bell at five speeds and a gong backwards, round a tape loop."
   },
   "studios/tape": {
     "title": "Tape",

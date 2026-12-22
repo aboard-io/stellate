@@ -2751,7 +2751,7 @@ const soundTrim = (snd, m) => { const T = trimsNow || B.SOUND_TRIMS || {}; retur
 
 // ======================================================================= the budget (docs/STELLATE88.md 22)
 // The ISD-88's pool of operator slots, shared by the whole machine; what each operator kind costs (ui/model.js has the
-// same: M.OP_COST, M.BUDGET). The band plans within it as a 1988 programmer would: it reckons the slots each section
+// same: M.OP_COST, M.BUDGET). The band plans within it as a careful programmer would: it reckons the slots each section
 // can ask for at once (each track's notes sounding together, their release tails included, times what a note of its
 // sound costs) and, where the busiest section asks for more than the pool, thins the dearest sounds first (a unison
 // halved, a choir of four down to two) until it fits.

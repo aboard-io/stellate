@@ -24,6 +24,7 @@ const LIB_NAMES = [
   'universal-gm',
   'ui-icons',
   'ui-prim',
+  'ui-kit',
   'ui-helpers-a',
   'ui-helpers-b',
   'ui-sound-drums',
@@ -41,12 +42,14 @@ const LIB_NAMES = [
   'ui-editor-docks',
   'ui-editor',
   'ui-browser',
-  'ui-modals-a',
+  'ui-dialogs',
+  'ui-dialogs-b',
   'ui-modals-b',
   'ui-modals-c',
   'ui-modals-hub',
   'ui-modals-d',
   'ui-modals-e',
+  'ui-compose',
   'ui-home',
 ];
 
@@ -398,8 +401,15 @@ function getLibrarySource(name) {
   return libCache.get(name) || '';
 }
 
+// one more library in the running session (the component library page's examples)
+async function useLibrary(name) {
+  await ensureReady(); await fetchLib(name);
+  return runQueued(async () => { const r = await root.S88Spl.run('use "' + name + '"', makeHost({}), session); if (!r.ok) throw new Error(name + ' line ' + r.line + ': ' + r.error); });
+}
+
 const API = {
   LIB_NAMES,
+  useLibrary,
   meta,
   stats: () => ({ ...stats, ready, loadedLibs: session ? [...session.loaded] : [] }),
   ensureReady,

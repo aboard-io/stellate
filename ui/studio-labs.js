@@ -1,5 +1,6 @@
-// STELLATE 88 — Studio, Drone Lab, Visual Experiments & Play Studios
-// Self-contained module powering the top-bar STUDIO drawer in minimal-design style.
+// The labs (#/open/lab/<id>): the Visual Lab, the play studios and the racks. The Drone Lab's page is ui/drone-lab.js; what
+// they are all built of is ui/kit/labs.js. Each makes its controls once and tells them what changed; nothing sounds or
+// starts to sound before PLAY, and what stands still is drawn as it will move.
 (function (root) {
 'use strict';
 
@@ -7,30 +8,30 @@ const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 
 const APPS = [
-  { id: 'gallery', title: 'ALL STUDIOS', cat: 'INDEX', col: 'amber', about: 'Launchpad for every lab, visual experiment, play studio, and modular rack.' },
-  { id: 'drone', title: 'DRONE LAB', cat: 'LABS', col: 'amber', about: 'Four voices, each a wave cube with its own feedback and inserts, through a 12-band filter bank.' },
-  { id: 'stellate-85', title: 'STELLATE 85', cat: '8-BIT', col: 'violet', about: 'An 8-bit studio of its own: four tracks, for a chip, FM, a voice that says what you type, and drums.' },
-  { id: 'visuals', title: 'VISUAL LAB', cat: 'VISUAL', col: 'cyan', about: '10 real-time generative shaders, 32×20 Pixel Paint + 3D DVE, and 47 SPL picture scripts.' },
-  { id: 'solar', title: 'SOLAR SYSTEM', cat: 'PLAY', col: 'blue', about: 'Orbital Euclidean rhythm planets around a chord-cycling Sun.' },
-  { id: 'life', title: 'LIFE SEQUENCER', cat: 'PLAY', col: 'green', about: 'Conway Game of Life 8×16 toroidal scale-locked cellular sequencer.' },
-  { id: 'gravity', title: 'GRAVITY & PENDULUM', cat: 'PLAY', col: 'violet', about: 'Bouncing arpeggiator particles, Euclidean polygons & polyrhythmic pendulums.' },
-  { id: 'garden', title: 'GARDEN & POCKET', cat: 'PLAY', col: 'green', about: 'Sound Garden with wandering fireflies, plus Pocket Harp & chord pads.' },
-  { id: 'subway', title: 'HARMONIC SUBWAY', cat: 'PLAY', col: 'amber', about: '10-station chord transit map with 4 colored progression lines.' },
-  { id: 'bandstand', title: 'THE BANDSTAND', cat: 'PLAY', col: 'blue', about: '2D acoustic stage controlling real stereo pan, level, and reverb depth.' },
-  { id: 'racks', title: 'TAPE & RACKS', cat: 'RACKS', col: 'red', about: '4-loop generation-loss / tape wear lab and modular rack launcher.' },
+  { id: 'gallery', title: 'ALL STUDIOS', cat: 'INDEX', col: 'amber', about: 'Every lab, play studio and rack.' },
+  { id: 'drone', title: 'DRONE LAB', cat: 'LABS', col: 'amber', about: 'Four held voices, each a wave cube with its own feedback and inserts, through a filter bank.' },
+  { id: 'stellate-85', title: 'STELLATE 85', cat: '8-BIT', col: 'violet', about: 'An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.' },
+  { id: 'visuals', title: 'VISUAL LAB', cat: 'VISUAL', col: 'cyan', about: 'Ten moving pictures to shape, a pixel painter, and the scripted pictures, for the video track.' },
+  { id: 'solar', title: 'SOLAR SYSTEM', cat: 'PLAY', col: 'blue', about: 'Four rings of different lengths turning round one chord.' },
+  { id: 'life', title: 'LIFE SEQUENCER', cat: 'PLAY', col: 'green', about: 'A grid of notes that grows by the rules of Life.' },
+  { id: 'gravity', title: 'GRAVITY & PENDULUM', cat: 'PLAY', col: 'violet', about: 'Balls that play a note when they bounce, and pendulums that swing in different counts.' },
+  { id: 'garden', title: 'GARDEN & POCKET', cat: 'PLAY', col: 'green', about: 'Plant notes for fireflies to find, or play a harp and four chords.' },
+  { id: 'subway', title: 'HARMONIC SUBWAY', cat: 'PLAY', col: 'amber', about: 'Chords as stations: ride a line, or make a route of your own.' },
+  { id: 'bandstand', title: 'THE BANDSTAND', cat: 'PLAY', col: 'blue', about: 'Your tracks on a stage: left and right is pan, front and back is level.' },
+  { id: 'racks', title: 'TAPE & RACKS', cat: 'RACKS', col: 'red', about: 'Make a track sound old, or open a modular rack.' },
 ];
 
 const VISUAL_MODES = [
-  { id: 'plasma', name: 'PLASMA' },
-  { id: 'munch', name: 'MUNCHING SQUARES' },
-  { id: 'tunnel', name: 'TUNNEL' },
-  { id: 'kaleido', name: 'KALEIDOSCOPE' },
-  { id: 'orbit', name: 'VECTOR ORBIT' },
-  { id: 'bloom', name: 'BLOOM' },
-  { id: 'spiral', name: 'SPIRAL' },
-  { id: 'pendwave', name: 'PENDULUM WAVE' },
-  { id: 'lava', name: 'LAVA / MARBLE' },
-  { id: 'scope', name: 'MATRIX SCOPE' },
+  { id: 'plasma', name: 'PLASMA', icon: 'vidWaves' },
+  { id: 'munch', name: 'MUNCHING SQUARES', icon: 'grid16' },
+  { id: 'tunnel', name: 'TUNNEL', icon: 'shBox' },
+  { id: 'kaleido', name: 'KALEIDOSCOPE', icon: 'vidDiamond' },
+  { id: 'orbit', name: 'ORBITS', icon: 'vidGlobe' },
+  { id: 'bloom', name: 'BLOOM', icon: 'vidFlower' },
+  { id: 'spiral', name: 'SPIRAL', icon: 'vidSpiral' },
+  { id: 'pendwave', name: 'PENDULUMS', icon: 'bullseye' },
+  { id: 'lava', name: 'LAVA', icon: 'vidLava' },
+  { id: 'scope', name: 'BARS', icon: 'eqBands' },
 ];
 
 const VISUAL_PALETTES = {
@@ -42,7 +43,10 @@ const VISUAL_PALETTES = {
   VAPOR: ['#120428', '#3A0CA3', '#7209B7', '#F72585', '#4CC9F0', '#F4F1EA'],
 };
 
-const PAINT_COLORS = ['#FFB800', '#1D5BFF', '#00A859', '#FF4B4B', '#2DD4BF', '#A78BFA', '#F4F1EA', '#F97316', '#EC4899', '#38BDF8', '#84CC16', '#111111'];
+const PAINT_COLORS = [['Amber', '#FFB800'], ['Blue', '#1D5BFF'], ['Green', '#00A859'], ['Red', '#FF4B4B'], ['Teal', '#2DD4BF'], ['Violet', '#A78BFA'], ['Paper', '#F4F1EA'], ['Orange', '#F97316'], ['Pink', '#EC4899'], ['Sky', '#38BDF8'], ['Lime', '#84CC16'], ['Black', '#111111']];
+// what the painter starts with: a flower, to change or to clear
+const PAINT_START = ['..............aaaa..............', '..........rrraaaaaarrr..........', '.........rrrraaaaaarrrr.........', '.........rrrrraaaarrrrr.........', '..........rrrrryyrrrrr..........', '........aaaarryyyyrraaaa........', '........aaaaayyyyyyaaaaa........', '........aaaaarryyrraaaaa........', '.........aaarrrrrrrraaa.........', '..........rrrrraarrrrr..........', '...........rrraaaarrr...........', '..............aggga.............', '...............gg....ggg........', '........ggg....gg..ggggg........', '........ggggg..gg.gggg..........', '..........gggg.gggg.............', '............ggggg...............', '...............gg...............', 'gggggggggggggggggggggggggggggggg', 'gggggggggggggggggggggggggggggggg'];
+const PAINT_KEY = { a: '#FFB800', r: '#EC4899', y: '#F4F1EA', g: '#00A859' };
 
 const SUBWAY_STATIONS = [
   { id: 0, x: 0.16, y: 0.50, name: 'CENTRAL', roman: 'I', deg: 0, q: 'MAJ7' },
@@ -65,28 +69,51 @@ const SUBWAY_LINES = [
 ];
 
 const RACKS_CATALOG = [
-  { id: 'cabinet-55-drone', title: 'CABINET 55 DRONE', path: 'spl/racks/cabinet-55-drone.spl', about: '3 oscillators + pink noise through 914 fixed filter bank.', cut: 48, res: 54, rev: 78, drive: 22 },
-  { id: 'east-coast', title: 'EAST COAST', path: 'spl/racks/east-coast.spl', about: 'Ladder filter, punchy envelopes & subtractive lead.', cut: 62, res: 32, rev: 28, drive: 18 },
-  { id: 'west-200', title: 'WEST 200', path: 'spl/racks/west-200.spl', about: 'Wavefolder, complex oscillator & low-pass gate.', cut: 78, res: 40, rev: 48, drive: 64 },
-  { id: 'acid-box', title: 'ACID BOX', path: 'spl/racks/acid-box.spl', about: 'Squelchy resonant monophonic bass machine.', cut: 42, res: 82, rev: 18, drive: 56 },
-  { id: 'dnb-rig', title: 'DNB RIG', path: 'spl/racks/dnb-rig.spl', about: 'Reese detune stack & punchy breakbus.', cut: 55, res: 48, rev: 22, drive: 44 },
-  { id: 'west-vocoder', title: 'WEST VOCODER', path: 'spl/racks/west-cabinet-vocoder.spl', about: 'Dual spectral filter bank talking drone.', cut: 68, res: 62, rev: 60, drive: 30 },
+  { id: 'cabinet-55-drone', title: 'CABINET 55 DRONE', path: 'spl/racks/cabinet-55-drone.spl', about: 'Three oscillators and pink noise through a bank of fixed filters.', cut: 48, res: 54 },
+  { id: 'east-coast', title: 'EAST COAST', path: 'spl/racks/east-coast.spl', about: 'A ladder filter and quick envelopes: basses and leads.', cut: 62, res: 32 },
+  { id: 'west-200', title: 'WEST 200', path: 'spl/racks/west-200.spl', about: 'A folded wave through a low-pass gate.', cut: 78, res: 40 },
+  { id: 'acid-box', title: 'ACID BOX', path: 'spl/racks/acid-box.spl', about: 'One saw, a filter near singing, and accents.', cut: 42, res: 82 },
+  { id: 'dnb-rig', title: 'DNB RIG', path: 'spl/racks/dnb-rig.spl', about: 'A stack of detuned saws under a break.', cut: 55, res: 48 },
+  { id: 'west-vocoder', title: 'WEST VOCODER', room: 'west-cabinet-vocoder', path: 'spl/racks/west-cabinet-vocoder.spl', about: 'Two banks of filters: a drone that talks.', cut: 68, res: 62 },
 ];
 
+// each adds its effects to the track (hub_apply_loss, ui/spl-ui.js); wear(y, x) is its picture: what it does to a sine
 const LOSS_PRESETS = [
-  { id: 'tape', label: 'TAPE', speed: 98, wow: 28, hiss: 22, drive: 34, fb: 48 },
-  { id: 'film', label: 'FILM', speed: 96, wow: 38, hiss: 34, drive: 24, fb: 40 },
-  { id: 'disc', label: 'DISC', speed: 100, wow: 18, hiss: 48, drive: 44, fb: 30 },
-  { id: 'digital', label: 'DIGITAL', speed: 100, wow: 4, hiss: 16, drive: 68, fb: 52 },
-  { id: 'room', label: 'ROOM', speed: 100, wow: 12, hiss: 10, drive: 12, fb: 72 },
+  { id: 'tape', label: 'TAPE', fx: ['DRIVE', 'FILTER'], about: 'Rounded and duller.', wear: y => Math.tanh(y * 2.4) * 0.8 },
+  { id: 'film', label: 'FILM', fx: ['CRUSHER', 'FILTER'], about: 'Grain, then the top taken off.', wear: (y, x) => y * 0.8 + 0.09 * Math.sin(x * 61) * Math.sin(x * 23) },
+  { id: 'disc', label: 'DISC', fx: ['CRUSHER', 'DRIVE'], about: 'Crackle and a hard edge.', wear: (y, x) => Math.tanh(y * 1.6) * 0.8 + (Math.sin(x * 9.7) > 0.985 ? 0.5 : 0) },
+  { id: 'digital', label: 'DIGITAL', fx: ['CRUSHER'], about: 'Few bits: the wave in steps.', wear: (y, x) => Math.round(Math.sin(Math.floor(x * 5) / 5) * 3) / 3 * 0.85 },
+  { id: 'room', label: 'ROOM', fx: ['COMPRESSOR', 'FILTER'], about: 'Pressed level, as from across a room.', wear: y => Math.sign(y) * Math.pow(Math.abs(y), 0.55) * 0.6 },
 ];
 
 // ============================================================================
 // PURE TESTABLE HELPERS
 // ============================================================================
 // a lab's settings as panel knobs (ui/hw-controls.js): [key, label, lowest, highest, where a double-click puts it]
-const labKnobs = (attr, o, list, unit) => list.map(([k, label, min, max, def]) => root.S88HwControls.renderKnobHtml({ skin: 'studio', label, min, max, value: o[k], def, unit, attrs: { [attr]: k } })).join('');
-const bindLabKnobs = (box, attr, o, after) => box.querySelectorAll(`[${attr}]`).forEach(x => root.S88HwControls.bindControls(x.parentNode, (el, v) => { o[el.getAttribute(attr)] = v; if (after) after(); }));
+function knobs(o, list, unit, after) {
+  const box = LK().h('div.hw-bank'), HW = root.S88HwControls;
+  box.innerHTML = list.map(([k, label, min, max, def]) => HW.renderKnobHtml({ skin: 'studio', label, min, max, value: o[k], def, unit, attrs: { 'data-lab': k } })).join('');
+  HW.bindControls(box, (el, v) => { o[el.getAttribute('data-lab')] = v; if (after) after(); });
+  return box;
+}
+const LK = () => root.S88LabKit;
+const calm = () => !!(root.S88Kit && root.S88Kit.reduced());
+/** a lab's page: emptied, and what is in it now */
+function page(container, ...kids) { container.replaceChildren(LK().h('div.lab', null, ...kids)); return container.firstChild; }
+/** draws a lab's picture for as long as it is on the page: step(seconds) while on(), paint() when that moved it, when the
+ * canvas is marked dirty, or when its size changed */
+function run(app, cvs, on, step, paint) {
+  let was = 0, size = '';
+  const tick = t => {
+    if (!cvs.isConnected || runtime.activeApp !== app) return;
+    const dt = Math.min(0.05, (t - (was || t)) / 1000), now = cvs.clientWidth + 'x' + cvs.clientHeight, go = on(); was = t;
+    if (go) step(dt);
+    if (go || cvs.dirty || now !== size) { cvs.dirty = false; size = now; paint(t / 1000); }
+    runtime.raf = requestAnimationFrame(tick);
+  };
+  clearRafAndTimers(); runtime.raf = requestAnimationFrame(tick);
+}
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -147,6 +174,7 @@ function seedLifePreset(kind) {
 // ============================================================================
 // RUNTIME STATE & AUDIO/ANIMATION LIFECYCLE
 // ============================================================================
+const START_BALLS = () => [{ x: 0.28, y: 0.32, vx: 0.34, vy: 0.42, deg: 0 }, { x: 0.66, y: 0.48, vx: -0.28, vy: 0.36, deg: 4 }, { x: 0.48, y: 0.22, vx: 0.22, vy: -0.34, deg: 6 }];
 const runtime = {
   raf: 0,
   timers: [],
@@ -155,7 +183,7 @@ const runtime = {
     sub: 'shaders', // shaders | paint | pictures
     mode: 'plasma',
     palette: 'STELLATE',
-    playing: true,
+    playing: true, // (still for a person who asks for less motion, until PLAY)
     speed: 55,
     paramA: 48,
     paramB: 52,
@@ -165,8 +193,9 @@ const runtime = {
     t: 0,
     picFilter: '',
     paintTool: 'draw',
-    paintCol: '#FFB800',
-    paintGrid: Array.from({ length: 32 * 20 }, () => ''),
+    paintCol: '#1D5BFF',
+    paintGrid: PAINT_START.flatMap(row => [...row].map(c => PAINT_KEY[c] || '')),
+    paintPast: [],
     dveRx: 0,
     dveRy: 0,
     dveRz: 0,
@@ -192,19 +221,14 @@ const runtime = {
   },
   gravity: {
     sub: 'arena', // arena | pendulum
-    playing: true,
+    playing: false,
     t: 0,
-    xyX: 0.62,
-    xyY: 0.45,
-    balls: [
-      { x: 0.28, y: 0.32, vx: 0.34, vy: 0.42, deg: 0, label: 'I', col: '#FFB800' },
-      { x: 0.66, y: 0.48, vx: -0.28, vy: 0.36, deg: 4, label: 'V', col: '#1D5BFF' },
-      { x: 0.48, y: 0.22, vx: 0.22, vy: -0.34, deg: 6, label: 'VII', col: '#FF4B4B' },
-    ],
+    deg: 0, // (the next ball's note)
+    balls: START_BALLS(),
     pendulums: [
       { period: 2, label: '2B', deg: 0, col: '#FFB800', lastSide: 0 },
       { period: 3, label: '3B', deg: 2, col: '#00A859', lastSide: 0 },
-      { period: 4, label: '4B', deg: 4, col: '#1D5BFF', lastSide: 0 },
+      { period: 4, label: '4B', deg: 4, col: '#38BDF8', lastSide: 0 },
       { period: 5, label: '5B', deg: 5, col: '#A78BFA', lastSide: 0 },
       { period: 7, label: '7B', deg: 6, col: '#FF4B4B', lastSide: 0 },
     ],
@@ -212,32 +236,23 @@ const runtime = {
   garden: {
     sub: 'garden', // garden | pocket
     weather: 'DAWN',
-    playing: true,
-    items: [
-      { x: 0.25, y: 0.35, kind: 'stone', deg: 0, lastHit: 0 },
-      { x: 0.52, y: 0.55, kind: 'reed', deg: 2, lastHit: 0 },
-      { x: 0.74, y: 0.32, kind: 'stone', deg: 4, lastHit: 0 },
-      { x: 0.38, y: 0.72, kind: 'reed', deg: 5, lastHit: 0 },
+    playing: false,
+    items: [ // (the higher it stands the higher it sounds)
+      { x: 0.25, y: 0.35, kind: 'stone', lastHit: 0 },
+      { x: 0.52, y: 0.55, kind: 'reed', lastHit: 0 },
+      { x: 0.74, y: 0.22, kind: 'stone', lastHit: 0 },
+      { x: 0.38, y: 0.72, kind: 'reed', lastHit: 0 },
     ],
     flies: [
-      { x: 0.2, y: 0.4, vx: 0.16, vy: 0.12 },
-      { x: 0.7, y: 0.6, vx: -0.14, vy: 0.15 },
+      { x: 0.2, y: 0.4, vx: 0.16, vy: 0.12 }, { x: 0.7, y: 0.6, vx: -0.14, vy: 0.15 }, { x: 0.45, y: 0.25, vx: 0.13, vy: -0.16 }, { x: 0.85, y: 0.45, vx: -0.17, vy: -0.11 }, { x: 0.12, y: 0.8, vx: 0.15, vy: -0.13 },
     ],
     tool: 'stone',
-    lastPad: 'I',
   },
   subway: {
-    route: [0, 1, 2, 3],
+    route: [0, 3, 1, 2],
     line: 'GOLD',
   },
-  loss: {
-    preset: 'tape',
-    speed: 98,
-    wow: 28,
-    hiss: 22,
-    drive: 34,
-    fb: 48,
-  },
+  loss: { preset: 'tape', rack: 'cabinet-55-drone' },
 };
 
 function clearRafAndTimers() {
@@ -252,7 +267,7 @@ function stopAll() {
   if (root.S88Stellate85) root.S88Stellate85.stop();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   runtime.solar.playing = false;
-  runtime.life.playing = false;
+  runtime.life.playing = runtime.gravity.playing = runtime.garden.playing = false;
   runtime.life.step = -1;
 }
 
@@ -272,9 +287,9 @@ function categorizeSplStudio(sd) {
 
 function mountGallery(container, host) {
   const groups = [
-    { label: 'EXPERIMENTAL LABS', ids: ['drone', 'stellate-85', 'visuals'] },
-    { label: 'INTERACTIVE PLAY STUDIOS', ids: ['solar', 'life', 'gravity', 'garden', 'subway', 'bandstand'] },
-    { label: 'TAPE, LOSS & MODULAR RACKS', ids: ['racks'] },
+    { label: 'LABS', ids: ['drone', 'stellate-85', 'visuals'] },
+    { label: 'PLAY STUDIOS', ids: ['solar', 'life', 'gravity', 'garden', 'subway', 'bandstand'] },
+    { label: 'TAPE AND RACKS', ids: ['racks'] },
   ];
   const sections = groups.map(grp => {
     const tiles = grp.ids.map(id => {
@@ -336,8 +351,8 @@ function mountGallery(container, host) {
     <div class="st-wrap">
       <div class="raw-fux-banner">
         <div class="raw-fux-goal">
-          <div class="raw-card-title">STELLATE 88 STUDIOS & EXPERIMENTAL LABS</div>
-          <div class="raw-fux-ask">Hands-on instruments, spectral drones, real-time shaders, grooveboxes, modular racks, DSP tools, and interactive music rooms.</div>
+          <div class="raw-card-title">STUDIOS AND LABS</div>
+          <div class="raw-fux-ask">Pick one to open it.</div>
         </div>
         <div class="raw-cluster">
           <button type="button" class="p-btn t-amber" data-st-open="drone">OPEN DRONE LAB</button>
@@ -367,7 +382,7 @@ function mountGallery(container, host) {
 }
 
 // ============================================================================
-// 3. VISUAL EXPERIMENTS LAB (10 Shaders + Pixel Paint/DVE + 47 SPL Pictures)
+// 3. VISUAL LAB: moving pictures, a pixel painter, and the picture scripts
 // ============================================================================
 function renderShaderFrame(ctx, w, h, v) {
   const pal = VISUAL_PALETTES[v.palette] || VISUAL_PALETTES.STELLATE;
@@ -495,702 +510,422 @@ function renderShaderFrame(ctx, w, h, v) {
   }
 }
 
+const SHADER_W = 640, SHADER_H = 320;
+let shaderSheet = null;
+/** a generator's picture, small: the same painter, scaled down */
+function shaderThumb(id) {
+  return (g, w, h, t) => {
+    const v = runtime.vis; shaderSheet = shaderSheet || Object.assign(document.createElement('canvas'), { width: SHADER_W, height: SHADER_H });
+    renderShaderFrame(shaderSheet.getContext('2d'), SHADER_W, SHADER_H, { mode: id, palette: v.palette, paramA: 50, paramB: 50, px: 0.5, py: 0.5, t: 2 + t });
+    const sh = SHADER_W * h / w; g.drawImage(shaderSheet, 0, (SHADER_H - sh) / 2, SHADER_W, sh, 0, 0, w, h);
+  };
+}
+const VIS_TABS = [['shaders', 'MOVING', 'vidWaves'], ['paint', 'PAINT', 'pencil'], ['pictures', 'SCRIPTS', 'newdoc']];
+
 function mountVisualLab(container, host) {
-  const v = runtime.vis;
-  const subBtns = [
-    ['shaders', 'GENERATIVE SHADERS'],
-    ['paint', 'PIXEL PAINT & DVE'],
-    ['pictures', 'SPL PICTURES'],
-  ].map(([id, lbl]) => `<button type="button" class="p-btn ${v.sub === id ? 'active t-cyan' : ''}" data-vs-sub="${id}">${lbl}</button>`).join('');
+  const K = LK(), v = runtime.vis;
+  const tabs = K.seg('Kind of picture', VIS_TABS, v.sub, id => { v.sub = id; clearRafAndTimers(); mountVisualLab(container, host); container.querySelector('[aria-checked=true]').focus({ preventScroll: true }); });
+  if (v.sub === 'paint') paintLab(container, host, tabs);
+  else if (v.sub === 'pictures') scriptLab(container, host, tabs);
+  else shaderLab(container, host, tabs);
+}
 
-  let body = '';
-  if (v.sub === 'shaders') {
-    const modeBtns = VISUAL_MODES.map(m => `<button type="button" class="p-btn ${v.mode === m.id ? 'active t-amber' : ''}" data-vs-mode="${m.id}">${m.name}</button>`).join('');
-    const palBtns = Object.keys(VISUAL_PALETTES).map(p => `<button type="button" class="p-btn ${v.palette === p ? 'active t-blue' : ''}" data-vs-pal="${p}">${p}</button>`).join('');
-    body = `
-      <div class="raw-cluster">${modeBtns}</div>
-      <div class="st-vis-layout">
-        <div class="raw-card st-vis-stage-card">
-          <canvas id="st-vis-cvs" class="st-canvas st-vis-cvs" width="640" height="320"></canvas>
-          <div class="raw-cluster">
-            <button type="button" class="p-btn ${v.playing ? 'active t-amber' : 't-green'}" data-vs-act="toggle">${v.playing ? 'PAUSE' : 'PLAY'}</button>
-            <button type="button" class="p-btn t-blue" data-vs-act="send-video">SEND TO VIDEO TRACK</button>
-            <button type="button" class="p-btn" data-vs-act="snap">SNAPSHOT PNG</button>
-            <button type="button" class="p-btn" data-vs-act="full">FULLSCREEN</button>
-          </div>
-        </div>
-        <div class="raw-card">
-          <div class="raw-card-title">SHADER PARAMETERS</div>
-          <div class="hw-bank">${labKnobs('data-vs-bar', v, [['speed', 'SPEED', 0, 100, 55], ['paramA', 'SLANT', 0, 100, 50], ['paramB', 'BEND', 0, 100, 50]], '%')}</div>
-          <div class="raw-card-title">PALETTE</div>
-          <div class="raw-cluster">${palBtns}</div>
-          <div class="raw-note-txt">Drag across the canvas to warp perspective & phase live.</div>
-        </div>
-      </div>`;
-  } else if (v.sub === 'paint') {
-    const swatches = PAINT_COLORS.map(c => `<button type="button" class="st-swatch ${v.paintCol === c ? 'is-on' : ''}" data-vp-col="${c}" style="background:${c}" title="${c}"></button>`).join('');
-    body = `
-      <div class="st-vis-layout">
-        <div class="raw-card">
-          <div class="raw-card-title">32 × 20 PIXEL PAINT & 3D DVE</div>
-          <div class="st-dve-wrap">
-            <canvas id="st-paint-cvs" class="st-canvas" width="512" height="320" style="transform:perspective(700px) rotateX(${v.dveRx}deg) rotateY(${v.dveRy}deg) rotateZ(${v.dveRz}deg)"></canvas>
-          </div>
-          <div class="raw-cluster">
-            <button type="button" class="p-btn ${v.paintTool === 'draw' ? 'active t-amber' : ''}" data-vp-tool="draw">DRAW</button>
-            <button type="button" class="p-btn ${v.paintTool === 'mirror' ? 'active t-blue' : ''}" data-vp-tool="mirror">MIRROR</button>
-            <button type="button" class="p-btn ${v.paintTool === 'erase' ? 'active t-red' : ''}" data-vp-tool="erase">ERASE</button>
-            <button type="button" class="p-btn" data-vp-act="fill">FILL</button>
-            <button type="button" class="p-btn" data-vp-act="clear">CLEAR</button>
-            <button type="button" class="p-btn t-green" data-vp-act="send-video">SEND TO VIDEO TRACK</button>
-          </div>
-        </div>
-        <div class="raw-card">
-          <div class="raw-card-title">PALETTE</div>
-          <div class="st-swatches">${swatches}</div>
-          <div class="raw-card-title">3D DVE TILT</div>
-          <div class="hw-bank">${labKnobs('data-dve-bar', v, [['dveRx', 'TILT X', -45, 45, 0], ['dveRy', 'TILT Y', -45, 45, 0], ['dveRz', 'TURN', -45, 45, 0]], '°')}</div>
-          <button type="button" class="p-btn" data-vp-act="dve-reset">RESET DVE</button>
-        </div>
-      </div>`;
-  } else {
-    const pics = (host && host.getPictures ? host.getPictures() : []) || [];
-    const q = v.picFilter.toLowerCase();
-    const filtered = q ? pics.filter(p => (p.name + ' ' + p.id).toLowerCase().includes(q)) : pics;
-    const cards = filtered.map(p => `
-      <div class="st-pic-card">
-        <div class="raw-card-title">${esc(p.name || p.id)}</div>
-        <div class="raw-cluster">
-          <button type="button" class="p-btn t-blue" data-vpic-add="${esc(p.id)}" data-vpic-name="${esc(p.name || p.id)}">WATCH</button>
-          <button type="button" class="p-btn" data-vpic-ide="${esc(p.path || ('spl/pictures/' + p.id + '.spl'))}" data-vpic-name="${esc(p.name || p.id)}">EDIT SPL</button>
-        </div>
-      </div>`).join('');
-    body = `
-      <div class="raw-cluster">
-        <input type="text" class="raw-search-inp" id="st-pic-search" value="${esc(v.picFilter)}" placeholder="Filter ${pics.length} SPL picture scripts...">
-      </div>
-      <div class="st-gallery">${cards || '<div class="raw-note-txt">Loading SPL pictures catalog…</div>'}</div>`;
-  }
+function shaderLab(container, host, tabs) {
+  const K = LK(), v = runtime.vis; if (calm() && !v.asked) v.playing = false;
+  const name = () => VISUAL_MODES.find(m => m.id === v.mode).name;
+  const say = () => { cvs.setAttribute('aria-label', name() + ', ' + v.palette.toLowerCase() + ' colours. The arrow keys move its centre'); cvs.dirty = true; };
+  const cvs = K.stage({ name: '', cls: 'wide2', press: at, drag: at, move: at });
+  cvs.width = SHADER_W; cvs.height = SHADER_H;
+  function at(x, y) { v.px = clamp(x, 0.05, 0.95); v.py = clamp(y, 0.05, 0.95); }
+  const modes = K.picker('Picture', VISUAL_MODES.map(m => ({ id: m.id, name: m.name, icon: m.icon, paint: shaderThumb(m.id) })), v.mode, id => { v.mode = id; say(); }, { cls: 'ten' });
+  const pals = K.picker('Colours', Object.keys(VISUAL_PALETTES).map(p => ({ id: p, name: p, paint: (g, w, h) => VISUAL_PALETTES[p].forEach((c, i, all) => { g.fillStyle = c; g.fillRect(Math.floor(i * w / all.length), 0, Math.ceil(w / all.length) + 1, h); }) })), v.palette, p => { v.palette = p; modes.paint(v.t); say(); }, { cls: 'small' });
+  const play = K.button('', () => { v.playing = !v.playing; v.asked = true; lit(); });
+  const lit = () => play.set(v.playing ? 'PAUSE' : 'PLAY', v.playing ? 'stop' : 'play');
+  const still = () => cvs.toDataURL('image/png');
+  lit(); say();
+  page(container, K.bar(tabs), K.group('Picture', modes),
+    K.h('div.lab-cols', null, cvs, K.h('div.lab-side', null,
+      K.bar(K.button('ADD TO VIDEO', () => host && host.sendImageToVideo && host.sendImageToVideo(still(), name()), { main: true, icon: 'pVid', title: 'Puts the picture as it is now on the video track' }), play),
+      K.group('Shape', knobs(v, [['speed', 'SPEED', 0, 100, 55], ['paramA', 'SLANT', 0, 100, 50], ['paramB', 'BEND', 0, 100, 50]], '%', say)),
+      K.group('Colours', pals),
+      K.bar(K.button('SAVE PNG', () => { const link = document.createElement('a'); link.download = 'stellate-' + v.mode + '.png'; link.href = still(); link.click(); }, { icon: 'export' }),
+        cvs.requestFullscreen && K.button('FULL SCREEN', () => cvs.requestFullscreen().catch(() => {}), { icon: 'full' })))));
+  const g = cvs.getContext('2d'); let small = 0;
+  run('visuals', cvs, () => v.playing, dt => { v.t += dt * 60 * (0.015 + (v.speed / 100) * 0.055); }, t => {
+    renderShaderFrame(g, SHADER_W, SHADER_H, v);
+    if (cvs.at) K.cross(g, v.px * SHADER_W, v.py * SHADER_H);
+    if (v.playing && t - small > 0.14) { small = t; modes.paint(v.t); } // (the small ones a few times a second)
+  });
+}
 
-  container.innerHTML = `<div class="st-wrap"><div class="raw-cluster">${subBtns}</div>${body}</div>`;
+function paintLab(container, host, tabs) {
+  const K = LK(), v = runtime.vis, W = 32, H = 20; let last = null;
+  const colour = () => (PAINT_COLORS.find(c => c[1] === v.paintCol) || PAINT_COLORS[0])[0].toLowerCase();
+  const keep = () => { v.paintPast.push(v.paintGrid.slice()); if (v.paintPast.length > 40) v.paintPast.shift(); back.disabled = false; };
+  const dab = (x, y) => { const c = v.paintTool === 'erase' ? '' : v.paintCol; v.paintGrid[y * W + x] = c; if (v.paintTool === 'mirror') v.paintGrid[y * W + W - 1 - x] = c; };
+  const cell = (x, y) => [clamp(Math.floor(x * W), 0, W - 1), clamp(Math.floor(y * H), 0, H - 1)];
+  const line = (x, y) => { const to = cell(x, y), from = last || to, n = Math.max(1, Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1])); for (let i = 0; i <= n; ++i) dab(Math.round(from[0] + (to[0] - from[0]) * i / n), Math.round(from[1] + (to[1] - from[1]) * i / n)); last = to; };
+  const cvs = K.stage({ name: 'Painting, 32 by 20. The arrow keys move, Space paints', grid: [W, H], press: (x, y) => { keep(); last = null; line(x, y); }, drag: line, up: () => { last = null; },
+    key: (x, y) => { keep(); const [cx, cy] = cell(x, y); dab(cx, cy); root.S88Kit.announce((v.paintTool === 'erase' ? 'cleared' : colour()) + ', column ' + (cx + 1) + ', row ' + (cy + 1)); } });
+  const back = K.button('UNDO', () => { const was = v.paintPast.pop(); if (was) v.paintGrid = was; back.disabled = !v.paintPast.length; cvs.dirty = true; }, { icon: 'undo', name: 'Undo the last stroke' }); back.disabled = !v.paintPast.length;
+  const all = c => { keep(); v.paintGrid = v.paintGrid.map(() => c); cvs.dirty = true; };
+  const sheet = () => { const s = Object.assign(document.createElement('canvas'), { width: W * 16, height: H * 16 }); draw(s.getContext('2d'), s.width, s.height); return s.toDataURL('image/png'); };
+  const draw = (g, w, h) => { g.fillStyle = '#0E141A'; g.fillRect(0, 0, w, h); v.paintGrid.forEach((c, i) => { if (!c) return; const x = i % W, y = Math.floor(i / W); g.fillStyle = c; g.fillRect(Math.floor(x * w / W), Math.floor(y * h / H), Math.ceil(w / W) + 1, Math.ceil(h / H) + 1); }); };
+  const lean = () => { cvs.style.transform = v.dveRx || v.dveRy || v.dveRz ? `perspective(900px) rotateX(${v.dveRx}deg) rotateY(${v.dveRy}deg) rotateZ(${v.dveRz}deg) scale(0.86)` : ''; };
+  const swatches = K.h('div.vl-swatches.k-rove', { role: 'radiogroup', 'aria-label': 'Colour' });
+  const chosen = () => swatches.querySelectorAll('button').forEach(b => { const is = b.dataset.v === v.paintCol; b.classList.toggle('active', is); b.setAttribute('aria-checked', String(is)); b.tabIndex = is ? 0 : -1; });
+  for (const [n, c] of PAINT_COLORS) swatches.append(K.h('button.vl-sw', { role: 'radio', 'aria-label': n, title: n, 'data-v': c, style: { '--c': c }, onclick: () => { v.paintCol = c; chosen(); } }));
+  chosen(); lean();
+  let tilt = null; const tiltKnobs = () => knobs(v, [['dveRx', 'TILT', -45, 45, 0], ['dveRy', 'TURN', -45, 45, 0], ['dveRz', 'ROLL', -45, 45, 0]], '°', lean);
+  tilt = tiltKnobs();
+  page(container, K.bar(tabs), K.h('div.lab-cols', null, K.h('div.vl-sheet', null, cvs), K.h('div.lab-side', null,
+    K.bar(K.button('ADD TO VIDEO', () => host && host.sendImageToVideo && host.sendImageToVideo(sheet(), 'PAINT FRAME', { rx: v.dveRx, ry: v.dveRy, rz: v.dveRz }), { main: true, icon: 'pVid', title: 'Puts the painting on the video track' })),
+    K.group('Brush', K.seg('Brush', [['draw', 'DRAW', 'pencil'], ['mirror', 'MIRROR', 'flip', 'Paints both halves at once'], ['erase', 'ERASE', 'eraser']], v.paintTool, id => { v.paintTool = id; })),
+    K.group('Colour', swatches),
+    K.group('Whole picture', back, K.button('FILL', () => all(v.paintCol), { icon: 'fill' }), K.button('CLEAR', () => all(''), { icon: 'trash' })),
+    K.more('TILT', [tilt, K.button('STRAIGHTEN', () => { v.dveRx = v.dveRy = v.dveRz = 0; lean(); const next = tiltKnobs(); tilt.replaceWith(next); tilt = next; })], { open: v.tiltOpen, toggle: x => { v.tiltOpen = x; } }))));
+  run('visuals', cvs, () => false, () => {}, () => {
+    const f = K.fit(cvs); if (!f) return; const { g, w, h } = f; draw(g, w, h);
+    g.strokeStyle = 'rgba(255,255,255,0.1)'; g.lineWidth = 1; g.beginPath(); for (let x = 1; x < W; ++x) { g.moveTo(Math.round(x * w / W) + 0.5, 0); g.lineTo(Math.round(x * w / W) + 0.5, h); } for (let y = 1; y < H; ++y) { g.moveTo(0, Math.round(y * h / H) + 0.5); g.lineTo(w, Math.round(y * h / H) + 0.5); } g.stroke();
+    if (cvs.at) { const [x, y] = cell(cvs.at.x, cvs.at.y); K.cross(g, (x + 0.5) * w / W, (y + 0.5) * h / H, w / W / 2 + 1); }
+  });
+}
 
-  container.querySelectorAll('[data-vs-sub]').forEach(b => b.addEventListener('click', () => {
-    clearRafAndTimers();
-    v.sub = b.getAttribute('data-vs-sub');
-    mountVisualLab(container, host);
+const scripts = new Map(); // (a picture script's icon and colours, read from its text once)
+function readScript(p) {
+  const path = p.path || 'spl/pictures/' + p.id + '.spl';
+  if (!scripts.has(path)) scripts.set(path, fetch(path).then(r => (r.ok ? r.text() : '')).catch(() => '').then(text => {
+    const S = root.S88SysPreviews, read = S && S.parsePictureSpl && text ? S.parsePictureSpl(text) : { palette: [] };
+    return { icon: (/^#\s*@icon\s+(.+)$/m.exec(text) || [])[1] || 'pVid', colours: read.palette.map(c => c.hex) };
   }));
-
-  if (v.sub === 'shaders') {
-    const cvs = container.querySelector('#st-vis-cvs');
-    const ctx = cvs ? cvs.getContext('2d') : null;
-    const tick = () => {
-      if (!container.isConnected || runtime.activeApp !== 'visuals' || v.sub !== 'shaders') return;
-      if (v.playing) v.t += 0.015 + (v.speed / 100) * 0.055;
-      if (ctx) renderShaderFrame(ctx, cvs.width, cvs.height, v);
-      runtime.raf = requestAnimationFrame(tick);
-    };
-    runtime.raf = requestAnimationFrame(tick);
-    if (cvs) {
-      let down = false;
-      const move = ev => {
-        const r = cvs.getBoundingClientRect();
-        v.px = clamp((ev.clientX - r.left) / Math.max(1, r.width), 0.05, 0.95);
-        v.py = clamp((ev.clientY - r.top) / Math.max(1, r.height), 0.05, 0.95);
-      };
-      cvs.addEventListener('pointerdown', ev => { down = true; move(ev); });
-      cvs.addEventListener('pointermove', ev => { if (down) move(ev); });
-      window.addEventListener('pointerup', () => { down = false; });
-    }
-    container.querySelectorAll('[data-vs-mode]').forEach(b => b.addEventListener('click', () => { v.mode = b.getAttribute('data-vs-mode'); clearRafAndTimers(); mountVisualLab(container, host); }));
-    container.querySelectorAll('[data-vs-pal]').forEach(b => b.addEventListener('click', () => { v.palette = b.getAttribute('data-vs-pal'); clearRafAndTimers(); mountVisualLab(container, host); }));
-    container.querySelectorAll('[data-vs-act]').forEach(b => b.addEventListener('click', () => {
-      const a = b.getAttribute('data-vs-act');
-      if (a === 'toggle') { v.playing = !v.playing; clearRafAndTimers(); mountVisualLab(container, host); }
-      else if (a === 'send-video' && cvs && host && host.sendImageToVideo) host.sendImageToVideo(cvs.toDataURL('image/png'), v.mode.toUpperCase());
-      else if (a === 'snap' && cvs) { const link = document.createElement('a'); link.download = 'stellate-' + v.mode + '.png'; link.href = cvs.toDataURL('image/png'); link.click(); }
-      else if (a === 'full' && cvs && cvs.requestFullscreen) cvs.requestFullscreen().catch(() => {});
-    }));
-    bindLabKnobs(container, 'data-vs-bar', v);
-  } else if (v.sub === 'paint') {
-    const cvs = container.querySelector('#st-paint-cvs');
-    const ctx = cvs ? cvs.getContext('2d') : null;
-    const W = 32, H = 20, px = 16;
-    const drawPaint = () => {
-      if (!ctx) return;
-      ctx.fillStyle = '#0E141A';
-      ctx.fillRect(0, 0, cvs.width, cvs.height);
-      for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
-          const c = v.paintGrid[y * W + x];
-          if (c) { ctx.fillStyle = c; ctx.fillRect(x * px, y * px, px, px); }
-        }
-      }
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x <= W; x++) { ctx.beginPath(); ctx.moveTo(x * px, 0); ctx.lineTo(x * px, H * px); ctx.stroke(); }
-      for (let y = 0; y <= H; y++) { ctx.beginPath(); ctx.moveTo(0, y * px); ctx.lineTo(W * px, y * px); ctx.stroke(); }
-    };
-    drawPaint();
-    if (cvs) {
-      let down = false;
-      const paint = ev => {
-        const r = cvs.getBoundingClientRect();
-        const gx = clamp(Math.floor(((ev.clientX - r.left) / r.width) * W), 0, W - 1);
-        const gy = clamp(Math.floor(((ev.clientY - r.top) / r.height) * H), 0, H - 1);
-        const col = v.paintTool === 'erase' ? '' : v.paintCol;
-        v.paintGrid[gy * W + gx] = col;
-        if (v.paintTool === 'mirror') v.paintGrid[gy * W + (W - 1 - gx)] = col;
-        drawPaint();
-      };
-      cvs.addEventListener('pointerdown', ev => { down = true; paint(ev); });
-      cvs.addEventListener('pointermove', ev => { if (down) paint(ev); });
-      window.addEventListener('pointerup', () => { down = false; });
-    }
-    container.querySelectorAll('[data-vp-tool]').forEach(b => b.addEventListener('click', () => { v.paintTool = b.getAttribute('data-vp-tool'); mountVisualLab(container, host); }));
-    container.querySelectorAll('[data-vp-col]').forEach(b => b.addEventListener('click', () => { v.paintCol = b.getAttribute('data-vp-col'); mountVisualLab(container, host); }));
-    container.querySelectorAll('[data-vp-act]').forEach(b => b.addEventListener('click', () => {
-      const a = b.getAttribute('data-vp-act');
-      if (a === 'clear') { v.paintGrid = v.paintGrid.map(() => ''); drawPaint(); }
-      else if (a === 'fill') { v.paintGrid = v.paintGrid.map(() => v.paintCol); drawPaint(); }
-      else if (a === 'dve-reset') { v.dveRx = 0; v.dveRy = 0; v.dveRz = 0; mountVisualLab(container, host); }
-      else if (a === 'send-video' && cvs && host && host.sendImageToVideo) host.sendImageToVideo(cvs.toDataURL('image/png'), 'PAINT FRAME', { rx: v.dveRx, ry: v.dveRy, rz: v.dveRz });
-    }));
-    bindLabKnobs(container, 'data-dve-bar', v, () => { if (cvs) cvs.style.transform = `perspective(700px) rotateX(${v.dveRx}deg) rotateY(${v.dveRy}deg) rotateZ(${v.dveRz}deg)`; });
-  } else {
-    const inp = container.querySelector('#st-pic-search');
-    if (inp) inp.addEventListener('input', () => { v.picFilter = inp.value; mountVisualLab(container, host); });
-    container.querySelectorAll('[data-vpic-add]').forEach(b => b.addEventListener('click', () => {
-      if (host && host.addPictureScene) host.addPictureScene(b.getAttribute('data-vpic-add'), b.getAttribute('data-vpic-name'));
-    }));
-    container.querySelectorAll('[data-vpic-ide]').forEach(b => b.addEventListener('click', () => {
-      if (host && host.openInIde) host.openInIde(b.getAttribute('data-vpic-ide'), b.getAttribute('data-vpic-name'), 'pictures');
-    }));
-  }
+  return scripts.get(path);
+}
+function scriptLab(container, host, tabs) {
+  const K = LK(), v = runtime.vis, pics = (host && host.getPictures ? host.getPictures() : []) || [], list = K.h('div.vl-pics'), none = K.h('p.lab-say', { role: 'status' });
+  const look = new root.IntersectionObserver(seen => seen.forEach(e => { if (!e.isIntersecting) return; look.unobserve(e.target); const card = e.target; readScript(card._pic).then(s => { root.S88Icons.draw(card.querySelector('.k-ico'), s.icon, 26); card.querySelector('.vl-strip').append(...s.colours.map(c => K.h('i', { style: { background: c } }))); }); }));
+  const cards = pics.map(p => { const name = p.name || p.id, card = K.h('div.vl-pic', null,
+    K.h('button.vl-watch', { title: p.about, 'aria-label': 'Watch ' + name, onclick: () => host.addPictureScene && host.addPictureScene(p.id, name) }, K.icon('pVid', 26), K.h('span', null, name, K.h('span.vl-strip', { 'aria-hidden': 'true' }))),
+    K.h('button.vl-code', { title: 'Open its script', 'aria-label': 'Open the script of ' + name, onclick: () => host.openInIde && host.openInIde(p.path || 'spl/pictures/' + p.id + '.spl', name, 'pictures') }, K.icon('newdoc', 16)));
+    card._pic = p; look.observe(card); return card; });
+  const filter = () => { const q = v.picFilter.trim().toLowerCase(); let n = 0; for (const c of cards) { c.hidden = !!q && !((c._pic.name || '') + ' ' + c._pic.id + ' ' + (c._pic.about || '')).toLowerCase().includes(q); if (!c.hidden) ++n; } none.textContent = !pics.length ? 'Reading the list of pictures.' : n ? '' : 'No picture has that in its name.'; };
+  list.append(...cards);
+  page(container, K.bar(tabs, K.h('input.vl-find', { type: 'search', value: v.picFilter, placeholder: 'Find a picture', 'aria-label': 'Find a picture', oninput: e => { v.picFilter = e.target.value; filter(); } })), none, list);
+  filter();
+  if (!pics.length) { let tries = 0; const wait = () => { if (!list.isConnected || ++tries > 20) return; if ((host.getPictures ? host.getPictures() : []).length) mountVisualLab(container, host); else runtime.timers.push(setTimeout(wait, 500)); }; runtime.timers.push(setTimeout(wait, 300)); }
 }
 
 // ============================================================================
-// 4. SOLAR SYSTEM (Orbital Euclidean Rhythm Composer)
+// 4. SOLAR SYSTEM: four rings of different lengths, each a ball that plays the notes it passes
 // ============================================================================
+const SOLAR_CHORDS = [{ label: 'I', name: 'C', semis: [0, 4, 7] }, { label: 'vi', name: 'Am', semis: [9, 12, 16] }, { label: 'IV', name: 'F', semis: [5, 9, 12] }, { label: 'V', name: 'G', semis: [7, 11, 14] }];
+const melodic = host => (host && host.melodicTrack ? host.melodicTrack() : 0);
+
 function mountSolar(container, host) {
-  const s = runtime.solar;
-  const chords = [{ label: 'I', semis: [0, 4, 7] }, { label: 'vi', semis: [9, 12, 16] }, { label: 'IV', semis: [5, 9, 12] }, { label: 'V', semis: [7, 11, 14] }];
-  const ch = chords[s.chordIdx % chords.length];
-  const controls = s.planets.map((p, i) => `
-    <div class="st-planet-row">
-      <button type="button" class="p-btn ${p.muted ? '' : 'active t-amber'}" data-sol-mute="${i}">${p.name}</button>
-      <span class="raw-mono">${p.hits}/${p.steps}</span>
-      <button type="button" class="p-btn" data-sol-hit="${i}" data-d="-1">-H</button>
-      <button type="button" class="p-btn" data-sol-hit="${i}" data-d="1">+H</button>
-      <button type="button" class="p-btn" data-sol-st="${i}" data-d="-1">-S</button>
-      <button type="button" class="p-btn" data-sol-st="${i}" data-d="1">+S</button>
-    </div>`).join('');
-
-  container.innerHTML = `
-    <div class="st-wrap">
-      <div class="raw-fux-banner">
-        <div class="raw-fux-goal">
-          <div class="raw-card-title">SOLAR SYSTEM · ORBITAL EUCLIDEAN COMPOSER</div>
-          <div class="raw-fux-ask">Click the Sun to cycle chords (${ch.label}). Planets trigger notes as they cross 12 o'clock on Euclidean ratios.</div>
-        </div>
-        <div class="raw-cluster">
-          <button type="button" class="p-btn ${s.playing ? 'active t-red' : 't-green'}" data-sol-act="play">${s.playing ? 'STOP ORBITS' : 'PLAY ORBITS'}</button>
-          <button type="button" class="p-btn" data-sol-act="rand">RANDOMIZE</button>
-          <button type="button" class="p-btn t-blue" data-sol-act="commit">COMMIT TO SONG</button>
-        </div>
-      </div>
-      <div class="st-vis-layout">
-        <div class="raw-card"><canvas id="st-solar-cvs" class="st-canvas" width="520" height="360"></canvas></div>
-        <div class="raw-card"><div class="raw-card-title">ORBITAL PLANETS (HITS / STEPS)</div>${controls}</div>
-      </div>
-    </div>`;
-
-  const cvs = container.querySelector('#st-solar-cvs');
-  const ctx = cvs ? cvs.getContext('2d') : null;
-  if (cvs) cvs.addEventListener('click', ev => {
-    const r = cvs.getBoundingClientRect();
-    const dx = ((ev.clientX - r.left) / r.width) * cvs.width - cvs.width / 2;
-    const dy = ((ev.clientY - r.top) / r.height) * cvs.height - cvs.height / 2;
-    if (Math.hypot(dx, dy) < 42) {
-      s.chordIdx = (s.chordIdx + 1) % chords.length;
-      const c = chords[s.chordIdx];
-      if (host && host.playNote) c.semis.forEach(sm => host.playNote(host.melodicTrack ? host.melodicTrack() : 0, 60 + sm, 380, 90));
-      clearRafAndTimers();
-      mountSolar(container, host);
-    }
+  const K = LK(), s = runtime.solar, ch = () => SOLAR_CHORDS[s.chordIdx % 4];
+  const say = () => { cvs.setAttribute('aria-label', 'Rings round the chord ' + ch().name + ': ' + s.planets.map(p => p.name.toLowerCase() + (p.muted ? ' off' : ' ' + p.hits + ' notes in ' + p.steps)).join(', ') + '. Space changes the chord'); cvs.dirty = true; };
+  const chord = (i, tell) => { s.chordIdx = i % 4; chords.set(s.chordIdx); say(); if (host && host.playNote) ch().semis.forEach(sm => host.playNote(melodic(host), 60 + sm, 380, 90)); if (tell) root.S88Kit.announce('Chord ' + ch().name); };
+  const chords = K.seg('Chord', SOLAR_CHORDS.map((c, i) => [i, c.name, '', c.label]), s.chordIdx % 4, i => chord(i));
+  const cvs = K.stage({ name: '', cursor: false, press: (x, y) => { const w = cvs.clientWidth, h = cvs.clientHeight; if (Math.hypot((x - 0.5) * w, (y - 0.5) * h) < 34) chord(s.chordIdx + 1, true); }, key: () => chord(s.chordIdx + 1, true) });
+  const play = K.button('', () => { s.playing = !s.playing; lit(); }, { main: true }), lit = () => play.set(s.playing ? 'STOP RINGS' : 'PLAY RINGS', s.playing ? 'stop' : 'play', s.playing);
+  const rows = s.planets.map(p => {
+    const name = p.name.toLowerCase(), on = K.h('button.p-btn', { title: 'Silences it, or lets it play', 'aria-pressed': String(!p.muted), onclick: () => { p.muted = !p.muted; on.setAttribute('aria-pressed', String(!p.muted)); say(); } }, K.h('span.lab-dot', { style: { '--c': p.col } }), p.name);
+    const hits = K.stepper(name + ' notes', p.hits, 1, p.steps, n => { p.hits = n; say(); }), steps = K.stepper(name + ' steps', p.steps, 4, 16, n => { p.steps = n; p.hits = Math.min(p.hits, n); hits.set(p.hits, n); say(); });
+    return { el: K.h('div.lab-sol-row', null, on, K.group('Notes', hits), K.group('In steps', steps)), set: () => { steps.set(p.steps); hits.set(p.hits, p.steps); } };
   });
-  const tick = () => {
-    if (!container.isConnected || runtime.activeApp !== 'solar') return;
-    if (s.playing) s.angle += 0.025;
-    if (ctx) {
-      const w = cvs.width, h = cvs.height, cx = w / 2, cy = h / 2, maxR = Math.min(w, h) * 0.45;
-      ctx.fillStyle = '#0E141A';
-      ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#33414E';
-      ctx.beginPath(); ctx.moveTo(cx, 12); ctx.lineTo(cx, cy); ctx.stroke();
-      ctx.fillStyle = '#FFB800';
-      ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#111'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(ch.label, cx, cy + 5);
-
-      s.planets.forEach(p => {
-        const rad = p.r * maxR * 2.0;
-        ctx.strokeStyle = p.muted ? '#25313D' : '#415161';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
-        const eu = euclidSteps(p.hits, p.steps, 0);
-        eu.forEach(st => {
-          const a = (st / p.steps) * Math.PI * 2 - Math.PI / 2;
-          ctx.fillStyle = p.col;
-          ctx.fillRect(cx + Math.cos(a) * rad - 3, cy + Math.sin(a) * rad - 3, 6, 6);
-        });
-        const ang = s.angle * (16 / Math.max(4, p.steps)) - Math.PI / 2;
-        const stepNow = Math.floor((((ang + Math.PI / 2) % (Math.PI * 2)) / (Math.PI * 2)) * p.steps);
-        if (s.playing && !p.muted && stepNow !== p.lastStep && eu.includes(stepNow)) {
-          if (p.isDrum && host && host.playDrum) host.playDrum(p.pad, 108);
-          else if (host && host.playNote) host.playNote(host.melodicTrack ? host.melodicTrack() : 0, 60 + p.noteOff + ch.semis[stepNow % ch.semis.length], 220, 92);
-        }
-        p.lastStep = stepNow;
-        ctx.fillStyle = p.muted ? '#55606E' : p.col;
-        ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad, 9, 0, Math.PI * 2); ctx.fill();
-      });
-    }
-    runtime.raf = requestAnimationFrame(tick);
-  };
-  runtime.raf = requestAnimationFrame(tick);
-
-  container.querySelectorAll('[data-sol-mute]').forEach(b => b.addEventListener('click', () => { const p = s.planets[Number(b.getAttribute('data-sol-mute'))]; p.muted = !p.muted; clearRafAndTimers(); mountSolar(container, host); }));
-  container.querySelectorAll('[data-sol-hit]').forEach(b => b.addEventListener('click', () => { const p = s.planets[Number(b.getAttribute('data-sol-hit'))]; p.hits = clamp(p.hits + Number(b.getAttribute('data-d')), 1, p.steps); clearRafAndTimers(); mountSolar(container, host); }));
-  container.querySelectorAll('[data-sol-st]').forEach(b => b.addEventListener('click', () => { const p = s.planets[Number(b.getAttribute('data-sol-st'))]; p.steps = clamp(p.steps + Number(b.getAttribute('data-d')), 4, 16); p.hits = clamp(p.hits, 1, p.steps); clearRafAndTimers(); mountSolar(container, host); }));
-  container.querySelectorAll('[data-sol-act]').forEach(b => b.addEventListener('click', () => {
-    const a = b.getAttribute('data-sol-act');
-    if (a === 'play') { s.playing = !s.playing; clearRafAndTimers(); mountSolar(container, host); }
-    else if (a === 'rand') { s.planets.forEach(p => { p.steps = 4 + Math.floor(Math.random() * 13); p.hits = 1 + Math.floor(Math.random() * Math.min(8, p.steps)); }); clearRafAndTimers(); mountSolar(container, host); }
-    else if (a === 'commit' && host && host.commitNotes) {
-      const mel = s.planets[2];
-      const notes = euclidSteps(mel.hits, mel.steps, 0).map(st => ({ s: Math.round((st / mel.steps) * 16), n: 60 + ch.semis[st % ch.semis.length], l: 2, v: 98 }));
-      host.commitNotes('SOLAR ' + ch.label, notes, 16);
-    }
-  }));
+  lit(); say();
+  page(container, K.bar(play,
+    K.button('SHUFFLE', () => { s.planets.forEach(p => { p.steps = 4 + Math.floor(Math.random() * 13); p.hits = 1 + Math.floor(Math.random() * Math.min(8, p.steps)); }); rows.forEach(r => r.set()); say(); }, { icon: 'random', title: 'Every ring another count' }),
+    K.button('KEEP IN SONG', () => {
+      const notes = s.planets.filter(p => !p.isDrum && !p.muted).flatMap(p => euclidSteps(p.hits, p.steps, 0).map(st => ({ s: Math.round((st / p.steps) * 16) % 16, n: 60 + p.noteOff + ch().semis[st % 3], l: 2, v: 98 })));
+      if (host && host.commitNotes) host.commitNotes('SOLAR ' + ch().label, notes.filter((n, i) => notes.findIndex(m => m.s === n.s && m.n === n.n) === i), 16);
+    }, { icon: 'down', title: 'Adds the bass, keys and lead to the song as a pattern' })),
+    K.h('div.lab-cols', null, cvs, K.h('div.lab-side', null, K.group('Chord', chords), K.h('div.lab-sol-rows', null, ...rows.map(r => r.el)))));
+  run('solar', cvs, () => s.playing, dt => {
+    s.angle += dt * 1.5;
+    s.planets.forEach(p => {
+      const now = Math.floor(((s.angle * (16 / Math.max(4, p.steps))) % (Math.PI * 2)) / (Math.PI * 2) * p.steps);
+      if (now !== p.lastStep && !p.muted && euclidSteps(p.hits, p.steps, 0).includes(now)) { p.hit = performance.now(); if (p.isDrum && host && host.playDrum) host.playDrum(p.pad, 108); else if (host && host.playNote) host.playNote(melodic(host), 60 + p.noteOff + ch().semis[now % 3], 220, 92); }
+      p.lastStep = now;
+    });
+  }, () => {
+    const f = K.fit(cvs); if (!f) return; const { g, w, h } = f, c = K.ink(), cx = w / 2, cy = h / 2, most = Math.min(w, h) / 2 - 22; g.fillStyle = c.bg; g.fillRect(0, 0, w, h);
+    s.planets.forEach((p, i) => { // (the ball goes round its ring and sounds at each square)
+      const rad = 46 + (most - 46) * (i + 1) / 4, turn = 2 * Math.PI / p.steps, eu = euclidSteps(p.hits, p.steps, 0), at = s.angle * (16 / Math.max(4, p.steps)), y = a => [cx + Math.sin(a) * rad, cy - Math.cos(a) * rad];
+      g.strokeStyle = c.line; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.stroke();
+      for (let k = 0; k < p.steps; ++k) { const on = eu.includes(k), [px, py] = y(k * turn), r = on ? 6 : 2; g.fillStyle = on && !p.muted ? p.col : c.mut; g.globalAlpha = p.muted ? 0.35 : 1; g.fillRect(px - r, py - r, 2 * r, 2 * r); if (on) { g.strokeStyle = c.ink; g.lineWidth = 1; g.strokeRect(px - r, py - r, 2 * r, 2 * r); } }
+      const [bx, by] = y(at), ring = performance.now() - (p.hit || 0) < 160; g.fillStyle = p.col; g.strokeStyle = c.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(bx, by, ring ? 14 : 10, 0, Math.PI * 2); g.fill(); g.stroke(); g.globalAlpha = 1;
+    });
+    g.fillStyle = '#FFB800'; g.strokeStyle = c.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, 30, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = '#111'; g.font = '700 17px ' + MONO; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch().name, cx, cy + 1);
+    if (cvs.matches(':focus-visible')) { g.strokeStyle = c.ink; g.beginPath(); g.arc(cx, cy, 35, 0, Math.PI * 2); g.stroke(); }
+  });
 }
 
 // ============================================================================
 // 5. LIFE SEQUENCER (8x16 Conway's Game of Life)
 // ============================================================================
 function mountLife(container, host) {
-  const lf = runtime.life;
-  const rows = lf.grid.map((row, r) => {
-    const cells = row.map((on, c) => `<button type="button" class="st-life-cell ${on ? 'is-on' : ''} ${c === lf.step ? 'is-col' : ''}" data-lf-r="${r}" data-lf-c="${c}"></button>`).join('');
-    return `<div class="st-life-row"><span class="raw-mono st-life-lbl">${NOTE_NAMES[lf.pitches[r] % 12]}${Math.floor(lf.pitches[r] / 12) - 1}</span>${cells}</div>`;
-  }).join('');
-
-  container.innerHTML = `
-    <div class="st-wrap">
-      <div class="raw-fux-banner">
-        <div class="raw-fux-goal">
-          <div class="raw-card-title">LIFE SEQUENCER · GENERATION ${lf.gen}</div>
-          <div class="raw-fux-ask">Click cells to seed a pattern. Evolve grows living scale-locked melodies via Conway's Game of Life.</div>
-        </div>
-        <div class="raw-cluster">
-          <button type="button" class="p-btn ${lf.playing ? 'active t-red' : 't-green'}" data-lf-act="play">${lf.playing ? 'STOP' : 'PLAY'}</button>
-          <button type="button" class="p-btn t-amber" data-lf-act="evolve">EVOLVE</button>
-          <button type="button" class="p-btn ${lf.auto ? 'active t-blue' : ''}" data-lf-act="auto">AUTO: ${lf.auto ? 'ON' : 'OFF'}</button>
-          <button type="button" class="p-btn" data-lf-act="glider">GLIDER</button>
-          <button type="button" class="p-btn" data-lf-act="pulsar">PULSAR</button>
-          <button type="button" class="p-btn" data-lf-act="rand">RANDOM</button>
-          <button type="button" class="p-btn" data-lf-act="clear">CLEAR</button>
-          <button type="button" class="p-btn t-blue" data-lf-act="commit">COMMIT TO SONG</button>
-        </div>
-      </div>
-      <div class="st-life-grid">${rows}</div>
-    </div>`;
-
-  const stepLoop = () => {
-    if (!container.isConnected || runtime.activeApp !== 'life' || !lf.playing) return;
-    lf.step = (lf.step + 1) % 16;
-    if (lf.step === 0 && lf.auto) {
-      lf.grid = evolveLifeGrid(lf.grid, 8, 16);
-      lf.gen++;
-      clearRafAndTimers();
-      mountLife(container, host);
-      if (lf.playing) runtime.timers.push(setTimeout(stepLoop, 150));
-      return;
-    }
-    container.querySelectorAll('.st-life-cell').forEach(el => {
-      el.classList.toggle('is-col', Number(el.getAttribute('data-lf-c')) === lf.step);
-    });
-    const ti = host && host.melodicTrack ? host.melodicTrack() : 0;
-    for (let r = 0; r < 8; r++) {
-      if (lf.grid[r][lf.step] && host && host.playNote) host.playNote(ti, lf.pitches[r], 180, 92);
-    }
-    runtime.timers.push(setTimeout(stepLoop, 150));
+  const K = LK(), lf = runtime.life, note = r => K.noteName(lf.pitches[r]), cells = [], grid = K.h('div.lab-life', { role: 'grid', 'aria-label': 'Notes: pitches by steps. The arrow keys move, Space sets a note' });
+  const nameOf = (r, c) => note(r) + ', step ' + (c + 1);
+  const cell = (r, c) => { const b = cells[r][c]; b.classList.toggle('on', lf.grid[r][c]); b.setAttribute('aria-pressed', String(!!lf.grid[r][c])); };
+  const paint = () => { for (let r = 0; r < 8; ++r) for (let c = 0; c < 16; ++c) cell(r, c); gen.textContent = 'Generation ' + lf.gen; };
+  const head = () => { cells.forEach(row => row.forEach((b, c) => b.classList.toggle('now', c === lf.step))); };
+  lf.grid.forEach((row, r) => {
+    cells.push(row.map((_, c) => { const b = K.h('button.lab-life-cell' + (c % 4 ? '' : '.beat'), { 'aria-label': nameOf(r, c), tabindex: r || c ? -1 : 0, onclick: () => { lf.grid[r][c] = !lf.grid[r][c]; cell(r, c); if (lf.grid[r][c] && host && host.playNote) host.playNote(melodic(host), lf.pitches[r], 220, 96); } }); b._at = [r, c]; return b; }));
+    grid.append(K.h('div.lab-life-row', { role: 'row' }, K.h('span.lab-life-lbl', { role: 'rowheader' }, note(r)), cells[r].map(b => K.h('span', { role: 'gridcell', style: { display: 'contents' } }, b))));
+  });
+  grid.addEventListener('focusin', e => { if (e.target._at) cells.flat().forEach(b => { b.tabIndex = b === e.target ? 0 : -1; }); });
+  grid.addEventListener('keydown', e => {
+    const at = e.target._at; if (!at || e.metaKey || e.ctrlKey || e.altKey) return; let x = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft'), y = Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp'); if (!x && !y) return;
+    if (getComputedStyle(grid).gridAutoFlow.includes('column')) [x, y] = [y, x]; // (on a phone the steps go down)
+    e.preventDefault(); e.stopPropagation(); cells[clamp(at[0] + y, 0, 7)][clamp(at[1] + x, 0, 15)].focus();
+  });
+  const play = K.button('', () => { lf.playing = !lf.playing; lit(); clearRafAndTimers(); if (lf.playing) step(); else { lf.step = -1; head(); } }, { main: true }), lit = () => play.set(lf.playing ? 'STOP GRID' : 'PLAY GRID', lf.playing ? 'stop' : 'play', lf.playing);
+  const grow = () => { lf.grid = evolveLifeGrid(lf.grid, 8, 16); lf.gen++; paint(); };
+  const auto = K.button('EVERY BAR', () => { lf.auto = !lf.auto; auto.set('EVERY BAR', 'loop', lf.auto); }, { icon: 'loop', pressed: lf.auto, title: 'A new generation each time the grid comes round' });
+  const step = () => {
+    if (!grid.isConnected || runtime.activeApp !== 'life' || !lf.playing) return;
+    lf.step = (lf.step + 1) % 16; if (lf.step === 0 && lf.auto && lf.began) grow(); lf.began = true; head();
+    for (let r = 0; r < 8; ++r) if (lf.grid[r][lf.step] && host && host.playNote) host.playNote(melodic(host), lf.pitches[r], 180, 92);
+    runtime.timers = [setTimeout(step, 150)];
   };
-  if (lf.playing) runtime.timers.push(setTimeout(stepLoop, 150));
-
-  container.querySelectorAll('.st-life-cell').forEach(b => b.addEventListener('click', () => {
-    const r = Number(b.getAttribute('data-lf-r')), c = Number(b.getAttribute('data-lf-c'));
-    lf.grid[r][c] = !lf.grid[r][c];
-    b.classList.toggle('is-on', lf.grid[r][c]);
-    if (lf.grid[r][c] && host && host.playNote) host.playNote(host.melodicTrack ? host.melodicTrack() : 0, lf.pitches[r], 220, 96);
-  }));
-  container.querySelectorAll('[data-lf-act]').forEach(b => b.addEventListener('click', () => {
-    const a = b.getAttribute('data-lf-act');
-    if (a === 'play') lf.playing = !lf.playing;
-    else if (a === 'evolve') { lf.grid = evolveLifeGrid(lf.grid, 8, 16); lf.gen++; }
-    else if (a === 'auto') lf.auto = !lf.auto;
-    else if (a === 'glider') { lf.grid = seedLifePreset('glider'); lf.gen = 0; }
-    else if (a === 'pulsar') { lf.grid = seedLifePreset('pulsar'); lf.gen = 0; }
-    else if (a === 'rand') { lf.grid = seedLifePreset('rand'); lf.gen = 0; }
-    else if (a === 'clear') { lf.grid = makeEmptyLifeGrid(8, 16); lf.gen = 0; }
-    else if (a === 'commit' && host && host.commitNotes) {
-      const notes = [];
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) if (lf.grid[r][c]) notes.push({ s: c, n: lf.pitches[r], l: 1, v: 94 });
-      host.commitNotes('LIFE GEN ' + lf.gen, notes, 16);
-      return;
-    }
-    clearRafAndTimers();
-    mountLife(container, host);
-  }));
+  const mini = kind => (g, w, h) => { const c = K.ink(), z = kind === 'clear' ? makeEmptyLifeGrid() : kind === 'rand' ? Array.from({ length: 8 }, (_, r) => Array.from({ length: 16 }, (_, x) => (r * 37 + x * 53 + r * x * 11) % 7 < 2)) : seedLifePreset(kind); g.fillStyle = c.bg; g.fillRect(0, 0, w, h); const u = Math.min(w / 16, h / 8), ox = (w - u * 16) / 2, oy = (h - u * 8) / 2; z.forEach((row, r) => row.forEach((on, x) => { g.fillStyle = on ? '#00A859' : c.grid; g.fillRect(ox + x * u, oy + r * u, u - 1, u - 1); })); };
+  const from = K.picker('Start from', [['glider', 'GLIDER'], ['pulsar', 'PULSAR'], ['rand', 'RANDOM'], ['clear', 'EMPTY']].map(([id, name]) => ({ id, name, paint: mini(id) })), '', id => { lf.grid = id === 'clear' ? makeEmptyLifeGrid(8, 16) : seedLifePreset(id); lf.gen = 0; paint(); }, { acts: true, cls: 'small' });
+  const gen = K.h('span.lab-say');
+  lit(); paint();
+  const starts = K.group('Start from', from); starts.classList.add('full');
+  page(container, K.bar(play, K.button('KEEP IN SONG', () => {
+    const notes = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) if (lf.grid[r][c]) notes.push({ s: c, n: lf.pitches[r], l: 1, v: 94 });
+    if (host && host.commitNotes) host.commitNotes('LIFE GEN ' + lf.gen, notes, 16);
+  }, { icon: 'down', title: 'Adds the grid to the song as a pattern' }), K.h('span.lab-gap'), gen), grid,
+  K.h('div.lab-cols', null, starts, K.group('Next generation', K.button('GROW', grow, { icon: 'right', title: 'A note with two or three neighbours lives on; three round an empty place make one' }), auto)));
 }
 
 // ============================================================================
-// 6. GRAVITY ARP & PENDULUM CLOCK
+// 6. GRAVITY: balls that sound where they bounce, and pendulums that sound as they pass the middle
 // ============================================================================
+const BALL_COLS = ['#FFB800', '#F97316', '#2DD4BF', '#EC4899', '#38BDF8', '#84CC16', '#A78BFA'];
+const degree = d => 60 + MAJOR_SCALE[((d % 7) + 7) % 7];
+/** a ball moved on by one sixtieth of a second; true when it met a side */
+function fall(b, n = 1) {
+  b.vy += 0.008 * n; b.x += b.vx * 0.016 * n; b.y += b.vy * 0.016 * n; let hit = false;
+  if (b.x < 0.03 || b.x > 0.97) { b.vx *= -1; b.x = clamp(b.x, 0.03, 0.97); hit = true; }
+  if (b.y < 0.05 || b.y > 0.93) { b.vy *= -0.98; b.y = clamp(b.y, 0.05, 0.93); hit = true; }
+  return hit;
+}
 function mountGravity(container, host) {
-  const g = runtime.gravity;
-  container.innerHTML = `
-    <div class="st-wrap">
-      <div class="raw-fux-banner">
-        <div class="raw-fux-goal">
-          <div class="raw-card-title">${g.sub === 'arena' ? 'GRAVITY ARENA · BOUNCING ARPEGGIATOR' : 'PENDULUM CLOCK · POLYRHYTHMS (2B..7B)'}</div>
-          <div class="raw-fux-ask">${g.sub === 'arena' ? 'Click anywhere to spawn a bouncing scale particle.' : 'Five harmonic pendulums fire scale degrees as they cross center.'}</div>
-        </div>
-        <div class="raw-cluster">
-          <button type="button" class="p-btn ${g.sub === 'arena' ? 'active t-violet' : ''}" data-gr-sub="arena">GRAVITY ARENA</button>
-          <button type="button" class="p-btn ${g.sub === 'pendulum' ? 'active t-violet' : ''}" data-gr-sub="pendulum">PENDULUM CLOCK</button>
-          <button type="button" class="p-btn ${g.playing ? 'active t-red' : 't-green'}" data-gr-act="play">${g.playing ? 'PAUSE' : 'PLAY'}</button>
-          ${g.sub === 'arena' ? '<button type="button" class="p-btn" data-gr-act="add">ADD BALL</button>' : ''}
-          <button type="button" class="p-btn" data-gr-act="reset">RESET</button>
-        </div>
-      </div>
-      <div class="raw-card"><canvas id="st-grav-cvs" class="st-canvas" width="760" height="360"></canvas></div>
-    </div>`;
-
-  const cvs = container.querySelector('#st-grav-cvs');
-  const ctx = cvs ? cvs.getContext('2d') : null;
-  if (cvs && g.sub === 'arena') {
-    cvs.addEventListener('click', ev => {
-      if (g.balls.length >= 12) return;
-      const r = cvs.getBoundingClientRect();
-      const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
-      const deg = g.balls.length % 7;
-      g.balls.push({ x, y, vx: (Math.random() - 0.5) * 0.7, vy: -0.35 - Math.random() * 0.3, deg, label: ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][deg], col: ['#FFB800', '#1D5BFF', '#00A859', '#FF4B4B', '#A78BFA'][deg % 5] });
-    });
-  }
-  const tick = () => {
-    if (!container.isConnected || runtime.activeApp !== 'gravity') return;
-    if (ctx) {
-      const w = cvs.width, h = cvs.height;
-      ctx.fillStyle = '#0E141A';
-      ctx.fillRect(0, 0, w, h);
-      const ti = host && host.melodicTrack ? host.melodicTrack() : 0;
-      if (g.sub === 'arena') {
-        g.balls.forEach(b => {
-          if (g.playing) {
-            b.vy += 0.008;
-            b.x += b.vx * 0.016;
-            b.y += b.vy * 0.016;
-            let hit = false;
-            if (b.x < 0.03 || b.x > 0.97) { b.vx *= -1; b.x = clamp(b.x, 0.03, 0.97); hit = true; }
-            if (b.y < 0.05 || b.y > 0.93) { b.vy *= -0.98; b.y = clamp(b.y, 0.05, 0.93); hit = true; }
-            if (hit && host && host.playNote) host.playNote(ti, 60 + MAJOR_SCALE[b.deg % 7], 180, 82);
-          }
-          ctx.fillStyle = b.col;
-          ctx.fillRect(b.x * w - 13, b.y * h - 13, 26, 26);
-          ctx.fillStyle = '#111'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-          ctx.fillText(b.label, b.x * w, b.y * h + 4);
-        });
-      } else {
-        if (g.playing) g.t += 0.025;
-        ctx.strokeStyle = '#33414E'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(0, h * 0.14); ctx.lineTo(w, h * 0.14); ctx.stroke();
-        g.pendulums.forEach((p, i) => {
-          const px = ((i + 1) / (g.pendulums.length + 1)) * w;
-          const py = h * 0.14;
-          const arm = 160 + i * 24;
-          const sVal = Math.sin(g.t * (6 / p.period));
-          const side = sVal >= 0 ? 1 : -1;
-          if (g.playing && side !== p.lastSide && p.lastSide !== 0 && host && host.playNote) {
-            host.playNote(ti, 60 + MAJOR_SCALE[p.deg % 7], 260, 86);
-          }
-          p.lastSide = side;
-          const ang = sVal * 0.55;
-          const bx = px + Math.sin(ang) * arm, by = py + Math.cos(ang) * arm;
-          ctx.strokeStyle = '#6B7C8D'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(bx, by); ctx.stroke();
-          ctx.fillStyle = p.col;
-          ctx.beginPath(); ctx.arc(bx, by, 18, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#111'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-          ctx.fillText(p.label, bx, by + 4);
-        });
-      }
+  const K = LK(), g = runtime.gravity, arena = g.sub === 'arena', MOST = 12, name = d => K.noteName(degree(d)).replace(/\d/, '');
+  const tabs = K.seg('Kind', [['arena', 'BALLS'], ['pendulum', 'PENDULUMS']], g.sub, id => { g.sub = id; mountGravity(container, host); container.querySelector('.lab-bar [aria-checked=true]').focus({ preventScroll: true }); });
+  const say = () => { cvs.setAttribute('aria-label', arena ? g.balls.length + ' balls, playing ' + g.balls.map(b => name(b.deg)).join(', ') + '. The arrow keys move, Space drops one' : 'Pendulums: ' + g.pendulums.map(p => p.period + ' beats plays ' + name(p.deg) + (p.off ? ', off' : '')).join(', ')); if (arena) { count.textContent = g.balls.length + ' of ' + MOST; add.disabled = g.balls.length >= MOST; } cvs.dirty = true; };
+  const drop = (x, y, tell) => { if (g.balls.length >= MOST) return; g.balls.push({ x, y, vx: (Math.random() - 0.5) * 0.7, vy: -0.35 - Math.random() * 0.3, deg: g.deg }); say(); if (tell) root.S88Kit.announce('Ball ' + name(g.deg) + ', ' + g.balls.length + ' of ' + MOST); };
+  const cvs = K.stage({ name: '', cursor: arena, press: arena ? (x, y) => drop(x, y) : null, key: arena ? (x, y) => drop(x, y, true) : null }), count = K.h('span.lab-say'), add = K.button('ADD BALL', () => drop(0.2 + Math.random() * 0.6, 0.25), { icon: 'plus' });
+  const what = arena ? 'BALLS' : 'PENDULUMS', play = K.button('', () => { g.playing = !g.playing; lit(); }, { main: true }), lit = () => play.set((g.playing ? 'STOP ' : 'PLAY ') + what, g.playing ? 'stop' : 'play', g.playing);
+  const reset = K.button('START OVER', () => { if (arena) g.balls = START_BALLS(); g.t = 0; say(); }, { icon: 'left' });
+  lit(); say();
+  page(container, K.bar(play, reset, K.h('span.lab-gap'), tabs), cvs,
+    arena ? K.h('div.lab-bar.low', null, K.group('Next ball', K.seg('Next ball', MAJOR_SCALE.map((_, d) => [d, name(d)]), g.deg, d => { g.deg = d; })), add, count)
+      : K.group('Which swing', ...g.pendulums.map(p => { const b = K.h('button.p-btn', { 'aria-pressed': String(!p.off), title: p.period + ' beats there and back', onclick: () => { p.off = !p.off; b.setAttribute('aria-pressed', String(!p.off)); say(); } }, K.h('span.lab-dot', { style: { '--c': p.col } }), p.period + ' BEATS, ' + name(p.deg)); return b; })));
+  run('gravity', cvs, () => g.playing, dt => {
+    const note = (d, ms, vel) => host && host.playNote && host.playNote(melodic(host), degree(d), ms, vel);
+    if (arena) g.balls.forEach(b => { if (fall(b, dt * 60)) { b.hit = performance.now(); note(b.deg, 180, 82); } });
+    else { g.t += dt * 1.5; g.pendulums.forEach(p => { const side = Math.sin(g.t * 6 / p.period) >= 0 ? 1 : -1; if (side !== p.lastSide && p.lastSide && !p.off) { p.hit = performance.now(); note(p.deg, 260, 86); } p.lastSide = side; }); }
+  }, () => {
+    const f = K.fit(cvs); if (!f) return; const { g: G, w, h } = f, c = K.ink(), lately = x => performance.now() - (x.hit || 0) < 160; G.fillStyle = c.bg; G.fillRect(0, 0, w, h); G.textAlign = 'center'; G.textBaseline = 'middle'; G.font = '700 12px ' + MONO;
+    const disc = (x, y, r, col, text, x2) => { G.fillStyle = col; G.strokeStyle = c.ink; G.lineWidth = lately(x2) ? 4 : 1.5; G.beginPath(); G.arc(x, y, r, 0, Math.PI * 2); G.fill(); G.stroke(); G.fillStyle = '#111'; G.fillText(text, x, y + 1); };
+    if (arena) {
+      g.balls.forEach(b => { // where it is going: the next second and a half, and where it will sound
+        const q = { x: b.x, y: b.y, vx: b.vx, vy: b.vy }; G.fillStyle = BALL_COLS[b.deg % 7]; G.strokeStyle = c.ink; G.lineWidth = 1;
+        for (let i = 1; i <= 100; ++i) { const hit = fall(q); if (hit) G.strokeRect(q.x * w - 5, q.y * h - 5, 10, 10); if (i % 5 === 0) G.fillRect(q.x * w - 1.5, q.y * h - 1.5, 3, 3); }
+      });
+      g.balls.forEach(b => disc(b.x * w, b.y * h, 15, BALL_COLS[b.deg % 7], name(b.deg), b));
+      if (cvs.at) K.cross(G, cvs.at.x * w, cvs.at.y * h, 17);
+    } else {
+      const top = 22; G.strokeStyle = c.ink; G.lineWidth = 2; G.beginPath(); G.moveTo(0, top); G.lineTo(w, top); G.stroke();
+      g.pendulums.forEach((p, i) => {
+        const x = ((i + 0.5) / g.pendulums.length) * w, arm = (h - top - 34) * (0.55 + i * 0.11), reach = Math.min(0.55, Math.asin(Math.min(1, (w / g.pendulums.length / 2 - 19) / arm))), a = reach * Math.sin(g.t * 6 / p.period + (g.t ? 0 : 0.9)), bx = x + Math.sin(a) * arm, by = top + Math.cos(a) * arm;
+        G.globalAlpha = p.off ? 0.35 : 1; G.strokeStyle = c.line; G.lineWidth = 1; G.setLineDash([3, 4]); G.beginPath(); G.moveTo(x, top); G.lineTo(x, top + arm); G.stroke(); G.setLineDash([]); G.beginPath(); G.arc(x, top, arm, Math.PI / 2 - reach, Math.PI / 2 + reach); G.stroke();
+        G.strokeStyle = c.mut; G.lineWidth = 2; G.beginPath(); G.moveTo(x, top); G.lineTo(bx, by); G.stroke(); disc(bx, by, 17, p.col, name(p.deg), p); G.globalAlpha = 1;
+      });
     }
-    runtime.raf = requestAnimationFrame(tick);
-  };
-  runtime.raf = requestAnimationFrame(tick);
-
-  container.querySelectorAll('[data-gr-sub]').forEach(b => b.addEventListener('click', () => { g.sub = b.getAttribute('data-gr-sub'); clearRafAndTimers(); mountGravity(container, host); }));
-  container.querySelectorAll('[data-gr-act]').forEach(b => b.addEventListener('click', () => {
-    const a = b.getAttribute('data-gr-act');
-    if (a === 'play') g.playing = !g.playing;
-    else if (a === 'add' && g.balls.length < 12) g.balls.push({ x: 0.5, y: 0.2, vx: (Math.random() - 0.5) * 0.7, vy: 0.1, deg: g.balls.length % 7, label: 'N', col: '#00A859' });
-    else if (a === 'reset') { g.balls = g.balls.slice(0, 3); g.t = 0; }
-    clearRafAndTimers();
-    mountGravity(container, host);
-  }));
+  });
 }
 
 // ============================================================================
 // 7. SOUND GARDEN & POCKET PLAY
 // ============================================================================
+// the weather: how many fireflies, how fast they go, how long a note rings and how far up it sounds
+const WEATHER = { DAWN: { flies: 2, speed: 1, ring: 340, up: 0, sky: '#FCE9C6', ground: '#D9E3B4' }, RAIN: { flies: 4, speed: 2, ring: 160, up: 0, sky: '#D3DEE9', ground: '#B7CBBE' }, DUSK: { flies: 2, speed: 0.55, ring: 900, up: -12, sky: '#DCCFEA', ground: '#B9B4CF' }, BLOOM: { flies: 5, speed: 1.2, ring: 340, up: 12, sky: '#D7F0F2', ground: '#BFE0A8' } };
+const gardenNote = it => (it.kind === 'stone' ? 60 : 48) + MAJOR_SCALE[clamp(Math.floor((1 - it.y) * 7), 0, 6)];
+function gardenGround(g, w, h, kind) {
+  const W = WEATHER[kind]; g.fillStyle = W.sky; g.fillRect(0, 0, w, h); g.fillStyle = W.ground; g.fillRect(0, h * 0.86, w, h);
+  if (kind === 'RAIN') { g.strokeStyle = '#7F9BB5'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < w * h / 1500 + 8; ++i) { const x = (i * 97.3) % w, y = (i * 61.7) % (h * 0.84), n = Math.min(10, h / 6); g.moveTo(x, y); g.lineTo(x - n * 0.3, y + n); } g.stroke(); }
+  else if (kind === 'BLOOM') { const n = Math.round(w / 24); for (let i = 0; i < n; ++i) { const x = (i + 0.5) * w / n, y = h * (0.9 + 0.05 * (i % 2)), r = Math.min(4, h / 16); g.fillStyle = ['#EC4899', '#FFB800', '#FFFFFF'][i % 3]; g.fillRect(x - r, y - r, 2 * r, 2 * r); } }
+  else { const r = Math.min(26, h * 0.2); g.fillStyle = kind === 'DAWN' ? '#F5B342' : '#F4F1EA'; g.beginPath(); g.arc(w * 0.84, h * (kind === 'DAWN' ? 0.86 : 0.24), r, kind === 'DAWN' ? Math.PI : 0, 2 * Math.PI); g.fill(); }
+}
+function plant(g, x, y, r, kind, text, lit) {
+  g.fillStyle = kind === 'stone' ? '#8FB4FF' : '#5FCB92'; g.strokeStyle = '#111'; g.lineWidth = lit ? 4 : 1.5; g.beginPath();
+  if (kind === 'stone') { [[-1, 0.55], [-0.75, -0.5], [0.1, -0.85], [0.9, -0.3], [1, 0.6]].forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](x + a * r, y + b * r)); g.closePath(); }
+  else { g.moveTo(x, y + r * 1.6); g.lineTo(x, y + r * 0.7); g.rect(x - r * 0.9, y - r, r * 1.8, r * 1.7); }
+  g.fill(); g.stroke(); if (text) { g.fillStyle = '#111'; g.font = '700 11px ' + MONO; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x, y + 1); }
+}
+const GARDEN_TABS = [['garden', 'GARDEN', 'vidFlower'], ['pocket', 'HARP', 'mg:STRUM']];
+
 function mountGarden(container, host) {
-  const gd = runtime.garden;
-  let body = '';
-  if (gd.sub === 'garden') {
-    body = `
-      <div class="raw-cluster">
-        ${['DAWN', 'RAIN', 'DUSK', 'BLOOM'].map(w => `<button type="button" class="p-btn ${gd.weather === w ? 'active t-amber' : ''}" data-gd-w="${w}">${w}</button>`).join('')}
-        <button type="button" class="p-btn ${gd.tool === 'stone' ? 'active t-blue' : ''}" data-gd-tool="stone">PLANT STONE</button>
-        <button type="button" class="p-btn ${gd.tool === 'reed' ? 'active t-green' : ''}" data-gd-tool="reed">PLANT REED</button>
-        <button type="button" class="p-btn" data-gd-act="clear">CLEAR</button>
-      </div>
-      <div class="raw-card"><canvas id="st-garden-cvs" class="st-canvas" width="760" height="330"></canvas></div>`;
-  } else {
-    const strings = [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<button type="button" class="st-harp-str" data-pk-str="${i}">${i + 1}</button>`).join('');
-    const pads = [{ l: 'I', s: [60, 64, 67] }, { l: 'V', s: [67, 71, 74] }, { l: 'vi', s: [57, 60, 64] }, { l: 'IV', s: [65, 69, 72] }]
-      .map(p => `<button type="button" class="st-st-pad" data-pk-pad="${p.l}" data-pk-n="${p.s.join(',')}">${p.l}</button>`).join('');
-    body = `
-      <div class="raw-card"><div class="raw-card-title">SCALE-LOCKED HARP STRINGS</div><div class="st-harp-row">${strings}</div></div>
-      <div class="raw-card"><div class="raw-card-title">EXPRESSIVE CHORD PADS (LAST: ${gd.lastPad})</div><div class="raw-st-slots">${pads}</div></div>`;
-  }
-  container.innerHTML = `
-    <div class="st-wrap">
-      <div class="raw-cluster">
-        <button type="button" class="p-btn ${gd.sub === 'garden' ? 'active t-green' : ''}" data-gd-sub="garden">SOUND GARDEN</button>
-        <button type="button" class="p-btn ${gd.sub === 'pocket' ? 'active t-amber' : ''}" data-gd-sub="pocket">POCKET HARP</button>
-      </div>
-      ${body}
-    </div>`;
-
-  container.querySelectorAll('[data-gd-sub]').forEach(b => b.addEventListener('click', () => { gd.sub = b.getAttribute('data-gd-sub'); clearRafAndTimers(); mountGarden(container, host); }));
-  if (gd.sub === 'garden') {
-    const cvs = container.querySelector('#st-garden-cvs');
-    const ctx = cvs ? cvs.getContext('2d') : null;
-    if (cvs) cvs.addEventListener('click', ev => {
-      const r = cvs.getBoundingClientRect();
-      gd.items.push({ x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height, kind: gd.tool, deg: gd.items.length % 7, lastHit: 0 });
-    });
-    const tick = () => {
-      if (!container.isConnected || runtime.activeApp !== 'garden' || gd.sub !== 'garden') return;
-      if (ctx) {
-        const w = cvs.width, h = cvs.height;
-        const bg = { DAWN: '#1C242D', RAIN: '#111A26', DUSK: '#211829', BLOOM: '#15261E' }[gd.weather] || '#14191D';
-        ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-        gd.items.forEach(it => {
-          ctx.fillStyle = it.kind === 'stone' ? '#3B9EFF' : '#3FE07D';
-          ctx.fillRect(it.x * w - 12, it.y * h - 12, 24, 24);
-          if (Date.now() - it.lastHit < 220) {
-            ctx.strokeStyle = '#FFB800'; ctx.lineWidth = 3;
-            ctx.strokeRect(it.x * w - 18, it.y * h - 18, 36, 36);
-          }
-        });
-        gd.flies.forEach(f => {
-          f.x += f.vx * 0.015; f.y += f.vy * 0.015;
-          if (f.x < 0.03 || f.x > 0.97) f.vx *= -1;
-          if (f.y < 0.05 || f.y > 0.95) f.vy *= -1;
-          gd.items.forEach(it => {
-            if (Math.hypot(f.x - it.x, f.y - it.y) < 0.045 && Date.now() - it.lastHit > 350) {
-              it.lastHit = Date.now();
-              if (host && host.playNote) host.playNote(host.melodicTrack ? host.melodicTrack() : 0, (it.kind === 'stone' ? 60 : 48) + MAJOR_SCALE[it.deg % 7], 340, 82);
-            }
-          });
-          ctx.fillStyle = '#FFB800';
-          ctx.beginPath(); ctx.arc(f.x * w, f.y * h, 6, 0, Math.PI * 2); ctx.fill();
-        });
-      }
-      runtime.raf = requestAnimationFrame(tick);
-    };
-    runtime.raf = requestAnimationFrame(tick);
-    container.querySelectorAll('[data-gd-w]').forEach(b => b.addEventListener('click', () => { gd.weather = b.getAttribute('data-gd-w'); clearRafAndTimers(); mountGarden(container, host); }));
-    container.querySelectorAll('[data-gd-tool]').forEach(b => b.addEventListener('click', () => { gd.tool = b.getAttribute('data-gd-tool'); clearRafAndTimers(); mountGarden(container, host); }));
-    container.querySelectorAll('[data-gd-act]').forEach(b => b.addEventListener('click', () => { gd.items = []; clearRafAndTimers(); mountGarden(container, host); }));
-  } else {
-    const ti = host && host.melodicTrack ? host.melodicTrack() : 0;
-    container.querySelectorAll('[data-pk-str]').forEach(b => b.addEventListener('click', () => {
-      const i = Number(b.getAttribute('data-pk-str'));
-      if (host && host.playNote) host.playNote(ti, 60 + MAJOR_SCALE[i % 7] + (i >= 7 ? 12 : 0), 420, 96);
-    }));
-    container.querySelectorAll('[data-pk-pad]').forEach(b => b.addEventListener('click', () => {
-      gd.lastPad = b.getAttribute('data-pk-pad');
-      b.getAttribute('data-pk-n').split(',').map(Number).forEach(n => host && host.playNote && host.playNote(ti, n, 520, 92));
-      mountGarden(container, host);
-    }));
-  }
-}
-
-// ============================================================================
-// 8. HARMONIC SUBWAY (Chord Transit Map)
-// ============================================================================
-function mountSubway(container, host) {
-  const sw = runtime.subway;
-  const W = 760, H = 340;
-  const linesSvg = SUBWAY_LINES.map(ln => {
-    const pts = ln.stops.map(id => SUBWAY_STATIONS[id]).map(st => `${st.x * W},${st.y * H}`).join(' ');
-    return `<polyline points="${pts}" fill="none" stroke="${ln.col}" stroke-width="${sw.line === ln.id ? 8 : 3}" opacity="${sw.line === ln.id ? 1 : 0.4}"/>`;
-  }).join('');
-  const nodesSvg = SUBWAY_STATIONS.map(st => {
-    const on = sw.route.includes(st.id);
-    return `
-      <g class="st-sub-node" data-sub-id="${st.id}" style="cursor:pointer">
-        <circle cx="${st.x * W}" cy="${st.y * H}" r="${on ? 19 : 15}" fill="${on ? '#FFB800' : '#F4F1EA'}" stroke="#111" stroke-width="3"/>
-        <text x="${st.x * W}" y="${st.y * H + 4}" text-anchor="middle" fill="#111" font-family="monospace" font-size="10" font-weight="900">${st.roman}</text>
-        <text x="${st.x * W}" y="${st.y * H + 32}" text-anchor="middle" fill="#F4F1EA" font-family="monospace" font-size="9" font-weight="700">${st.name}</text>
-      </g>`;
-  }).join('');
-  const routeTxt = sw.route.map(id => SUBWAY_STATIONS[id].roman).join(' → ') || 'EMPTY';
-
-  container.innerHTML = `
-    <div class="st-wrap">
-      <div class="raw-fux-banner">
-        <div class="raw-fux-goal">
-          <div class="raw-card-title">HARMONIC SUBWAY · ROUTE: ${esc(routeTxt)}</div>
-          <div class="raw-fux-ask">Pick a transit line or click stations to build and audition a chord journey.</div>
-        </div>
-        <div class="raw-cluster">
-          <button type="button" class="p-btn t-green" data-sub-act="play">PLAY ROUTE</button>
-          <button type="button" class="p-btn" data-sub-act="clear">CLEAR</button>
-        </div>
-      </div>
-      <div class="raw-cluster">${SUBWAY_LINES.map(ln => `<button type="button" class="p-btn ${sw.line === ln.id ? 'active t-amber' : ''}" data-sub-line="${ln.id}">${ln.label}</button>`).join('')}</div>
-      <div class="raw-fux-board"><svg viewBox="0 0 ${W} ${H}" width="100%" class="st-subway-svg"><rect width="${W}" height="${H}" fill="#14191D"/>${linesSvg}${nodesSvg}</svg></div>
-    </div>`;
-
-  const audition = id => {
-    const st = SUBWAY_STATIONS[id];
-    if (!st || !host || !host.playNote) return;
-    const base = 60 + (st.semi != null ? st.semi : MAJOR_SCALE[st.deg % 7]);
-    const ivs = /M7|m|iv/i.test(st.q) && !/MAJ7/.test(st.q) ? [0, 3, 7] : [0, 4, 7];
-    ivs.forEach(iv => host.playNote(host.melodicTrack ? host.melodicTrack() : 0, base + iv, 520, 88));
+  const K = LK(), gd = runtime.garden;
+  const tabs = K.seg('Kind', GARDEN_TABS, gd.sub, id => { gd.sub = id; gd.playing = false; clearRafAndTimers(); mountGarden(container, host); container.querySelector('.lab-bar [aria-checked=true]').focus({ preventScroll: true }); });
+  if (gd.sub === 'pocket') { harp(container, host, tabs); return; }
+  const MOST = 24, W = () => WEATHER[gd.weather], sound = it => { it.lastHit = Date.now(); if (host && host.playNote) host.playNote(melodic(host), gardenNote(it) + W().up, W().ring, 82); };
+  const near = (x, y) => gd.items.findIndex(it => Math.hypot((it.x - x) * cvs.clientWidth, (it.y - y) * cvs.clientHeight) < 20);
+  const say = () => { cvs.setAttribute('aria-label', 'Garden, ' + gd.weather.toLowerCase() + '. ' + (gd.items.length ? gd.items.map(it => it.kind + ' ' + K.noteName(gardenNote(it))).join(', ') : 'Nothing planted') + '. The arrow keys move, Space plants'); clear.disabled = !gd.items.length; cvs.dirty = true; };
+  const act = (x, y, tell) => {
+    const i = near(x, y); let what = '';
+    if (gd.tool === 'dig') { if (i >= 0) { what = 'Dug up ' + K.noteName(gardenNote(gd.items[i])); gd.items.splice(i, 1); } }
+    else if (i >= 0) sound(gd.items[i]);
+    else if (gd.items.length < MOST) { const it = { x, y: clamp(y, 0.06, 0.94), kind: gd.tool, lastHit: 0 }; gd.items.push(it); sound(it); what = it.kind + ' ' + K.noteName(gardenNote(it)); }
+    say(); if (tell && what) root.S88Kit.announce(what);
   };
-  container.querySelectorAll('[data-sub-line]').forEach(b => b.addEventListener('click', () => {
-    const ln = SUBWAY_LINES.find(l => l.id === b.getAttribute('data-sub-line'));
-    if (ln) { sw.line = ln.id; sw.route = ln.stops.slice(); }
-    mountSubway(container, host);
-  }));
-  container.querySelectorAll('[data-sub-id]').forEach(el => el.addEventListener('click', () => {
-    const id = Number(el.getAttribute('data-sub-id'));
-    sw.route.push(id);
-    if (sw.route.length > 8) sw.route.shift();
-    audition(id);
-    mountSubway(container, host);
-  }));
-  container.querySelectorAll('[data-sub-act]').forEach(b => b.addEventListener('click', () => {
-    if (b.getAttribute('data-sub-act') === 'clear') { sw.route = []; mountSubway(container, host); }
-    else sw.route.forEach((id, i) => runtime.timers.push(setTimeout(() => audition(id), i * 560)));
-  }));
+  const cvs = K.stage({ name: '', grid: [24, 14], press: (x, y) => act(x, y), key: (x, y) => act(x, y, true) });
+  const play = K.button('', () => { gd.playing = !gd.playing; lit(); }, { main: true }), lit = () => play.set(gd.playing ? 'STOP GARDEN' : 'PLAY GARDEN', gd.playing ? 'stop' : 'play', gd.playing);
+  const clear = K.button('CLEAR', () => { gd.items = []; say(); }, { icon: 'trash' });
+  const weather = K.picker('Weather', Object.keys(WEATHER).map(k => ({ id: k, name: k, paint: (g, w, h) => { gardenGround(g, w, h, k); for (let i = 0; i < WEATHER[k].flies; ++i) { g.fillStyle = '#FFB800'; g.strokeStyle = '#111'; g.lineWidth = 1; g.beginPath(); g.arc(w * (0.12 + i * 0.15), h * (0.35 + 0.22 * (i % 2)), 3.5, 0, 7); g.fill(); g.stroke(); } } })), gd.weather, k => { gd.weather = k; say(); });
+  lit(); say(); const sky = K.group('Weather', weather); sky.classList.add('full');
+  page(container, K.bar(play, K.h('span.lab-gap'), tabs), cvs,
+    K.h('div.lab-cols', null, sky, K.group('Tool', K.seg('Tool', [['stone', 'STONE', '', 'Plants a high note'], ['reed', 'REED', '', 'Plants a low note'], ['dig', 'DIG UP', '', 'Takes one out']], gd.tool, t => { gd.tool = t; }), clear)));
+  run('garden', cvs, () => gd.playing, dt => {
+    gd.flies.slice(0, W().flies).forEach(f => {
+      f.x += f.vx * 0.9 * dt * W().speed; f.y += f.vy * 0.9 * dt * W().speed; if (f.x < 0.03 || f.x > 0.97) { f.vx *= -1; f.x = clamp(f.x, 0.03, 0.97); } if (f.y < 0.05 || f.y > 0.95) { f.vy *= -1; f.y = clamp(f.y, 0.05, 0.95); }
+      gd.items.forEach(it => { if (Math.hypot(f.x - it.x, f.y - it.y) < 0.045 && Date.now() - it.lastHit > 350) sound(it); });
+    });
+  }, () => {
+    const f = K.fit(cvs); if (!f) return; const { g, w, h } = f; gardenGround(g, w, h, gd.weather);
+    gd.items.forEach(it => plant(g, it.x * w, it.y * h, 16, it.kind, K.noteName(gardenNote(it) + W().up), Date.now() - it.lastHit < 220));
+    gd.flies.slice(0, W().flies).forEach(q => { // each firefly, and the way it is going
+      g.strokeStyle = '#111'; g.lineWidth = 1; g.setLineDash([2, 5]); g.beginPath(); g.moveTo(q.x * w, q.y * h); g.lineTo((q.x + q.vx * 0.7) * w, (q.y + q.vy * 0.7) * h); g.stroke(); g.setLineDash([]);
+      g.fillStyle = '#FFB800'; g.lineWidth = 1.5; g.beginPath(); g.arc(q.x * w, q.y * h, 7, 0, Math.PI * 2); g.fill(); g.stroke();
+    });
+    if (cvs.at) K.cross(g, cvs.at.x * w, cvs.at.y * h, 18);
+    if (!gd.playing && gd.items.some(it => Date.now() - it.lastHit < 400)) cvs.dirty = true; // (a plant touched lights and goes out)
+  });
+}
+const POCKET_CHORDS = [['C', 'I', [60, 64, 67], '#FFB800'], ['G', 'V', [67, 71, 74], '#38BDF8'], ['Am', 'vi', [57, 60, 64], '#A78BFA'], ['F', 'IV', [65, 69, 72], '#2DD4BF']];
+function harp(container, host, tabs) {
+  const K = LK(), flash = b => { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 180); };
+  // pressed: the note at once; the keyboard's press comes as a click with no pointer before it
+  const pressed = (b, act) => { b.addEventListener('pointerdown', e => { if (!e.button) act(); }); b.addEventListener('click', e => { if (!e.detail) act(); }); };
+  const strings = K.h('div.lab-harp.k-rove', { role: 'toolbar', 'aria-label': 'Harp strings' }); let over = null;
+  for (let i = 0; i < 8; ++i) {
+    const n = 60 + MAJOR_SCALE[i % 7] + (i >= 7 ? 12 : 0), b = K.h('button.lab-harp-str', { 'aria-label': 'String ' + K.noteName(n), style: { '--l': (82 - i * 6) + '%', '--w': (4 - i * 0.35).toFixed(1) + 'px' } }, K.h('span', null, K.noteName(n)));
+    b._pluck = () => { flash(b); if (host && host.playNote) host.playNote(melodic(host), n, 420, 96); }; b.addEventListener('click', e => { if (!e.detail) b._pluck(); }); strings.append(b);
+  }
+  const under = e => { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest('.lab-harp-str'); if (b !== over) { over = b; if (b && b._pluck) b._pluck(); } };
+  strings.addEventListener('pointerdown', e => { if (e.button) return; strings.setPointerCapture(e.pointerId); over = null; under(e); });
+  strings.addEventListener('pointermove', e => { if (strings.hasPointerCapture(e.pointerId)) under(e); });
+  const chords = K.h('div.lab-chords.k-rove', { role: 'toolbar', 'aria-label': 'Chords' }, POCKET_CHORDS.map(([name, , notes, col]) => { const b = K.h('button.lab-chord', { style: { '--c': col } }, name, K.h('small', null, notes.map(n => K.noteName(n).replace(/\d/, '')).join(' '))); pressed(b, () => { flash(b); notes.forEach(n => host && host.playNote && host.playNote(melodic(host), n, 520, 92)); }); return b; }));
+  page(container, K.bar(K.h('span.lab-say', null, 'Drag across the strings to strum.'), K.h('span.lab-gap'), tabs), strings, chords);
 }
 
 // ============================================================================
-// 9. THE BANDSTAND (2D Acoustic Stage Pan/Depth Mixer)
+// 8. HARMONIC SUBWAY: chords as stations, a route of up to eight
 // ============================================================================
+const chordOf = st => { const minor = /M7|m|iv/i.test(st.q) && !/MAJ7/.test(st.q), base = 60 + (st.semi != null ? st.semi : MAJOR_SCALE[st.deg % 7]); return { notes: [0, minor ? 3 : 4, 7].map(i => base + i), name: ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'][base % 12] + (minor ? 'm' : '') }; };
+function mountSubway(container, host) {
+  const K = LK(), sw = runtime.subway, NS = 'http://www.w3.org/2000/svg', MOST = 8, station = id => SUBWAY_STATIONS[id], label = id => chordOf(station(id)).name;
+  const make = (tag, attrs, ...kids) => { const el = document.createElementNS(NS, tag); for (const [k, x] of Object.entries(attrs)) el.setAttribute(k, x); el.append(...kids); return el; };
+  const sound = id => { if (host && host.playNote) chordOf(station(id)).notes.forEach(n => host.playNote(melodic(host), n, 520, 88)); };
+  let narrow = null, map = null, riding = -1;
+  const path = K.h('ol.lab-route', { 'aria-label': 'Route' }), play = K.button('', ride, { main: true });
+  const lit = () => play.set(riding < 0 ? 'PLAY ROUTE' : 'STOP ROUTE', riding < 0 ? 'play' : 'stop', riding >= 0);
+  const draw = () => {
+    lit(); play.disabled = back.disabled = clear.disabled = keep.disabled = !sw.route.length;
+    path.replaceChildren(...sw.route.map((id, i) => K.h('li' + (i === riding ? '.now' : ''), null, label(id))));
+    if (!sw.route.length) path.append(K.h('span.lab-say', null, 'Press a station to begin a route.'));
+    const col = (SUBWAY_LINES.find(l => l.id === sw.line) || { col: '#FFB800' }).col; map.style.setProperty('--sel', col); map.style.setProperty('--sel-ink', col === '#1D5BFF' ? '#fff' : '#111');
+    map.querySelectorAll('.lab-sub-node').forEach(n => { const id = Number(n.dataset.subId); n.classList.toggle('on', sw.route.includes(id)); n.classList.toggle('now', riding >= 0 && sw.route[riding] === id); });
+    map.querySelectorAll('polyline').forEach(p => { const on = p.dataset.line === sw.line; p.setAttribute('stroke-width', on ? 9 : 4); p.setAttribute('opacity', on ? 1 : 0.45); });
+  };
+  function halt() { for (const t of runtime.timers) clearTimeout(t); runtime.timers = []; riding = -1; }
+  function ride() { if (riding >= 0) { halt(); draw(); return; } const go = i => { if (!path.isConnected) return; if (i >= sw.route.length) { halt(); draw(); return; } riding = i; sound(sw.route[i]); draw(); runtime.timers = [setTimeout(() => go(i + 1), 560)]; }; go(0); }
+  const visit = id => { halt(); sw.route.push(id); if (sw.route.length > MOST) sw.route.shift(); sw.line = ''; lines.set(''); sound(id); draw(); root.S88Kit.announce('Route ' + sw.route.map(label).join(', ')); };
+  const back = K.button('BACK ONE', () => { halt(); sw.route.pop(); draw(); }, { icon: 'left' }), clear = K.button('CLEAR', () => { halt(); sw.route = []; sw.line = ''; lines.set(''); draw(); }, { icon: 'trash' });
+  const keep = K.button('KEEP IN SONG', () => { const n = sw.route.length, l = Math.min(16, Math.floor(64 / n / 4) * 4); if (n && host && host.commitNotes) host.commitNotes('ROUTE', sw.route.flatMap((id, i) => chordOf(station(id)).notes.map(p => ({ s: i * l, n: p, l, v: 92 }))), n * l); }, { icon: 'down', title: 'Adds the route to the song as a pattern of chords' });
+  const lines = K.picker('Line', SUBWAY_LINES.map(l => ({ id: l.id, name: l.label, tip: l.stops.map(label).join(', '), paint: (g, w, h) => { const c = K.ink(); g.fillStyle = l.col; g.fillRect(8, h / 2 - 3, w - 16, 6); g.font = '700 10px ' + MONO; g.textAlign = 'center'; l.stops.forEach((id, i) => { const x = 20 + i * (w - 40) / 3; g.fillStyle = c.surf; g.strokeStyle = c.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(x, h / 2, 5, 0, 7); g.fill(); g.stroke(); g.fillStyle = c.ink; g.fillText(label(id), x, h / 2 - 11); }); } })), sw.line, id => { halt(); sw.line = id; sw.route = SUBWAY_LINES.find(l => l.id === id).stops.slice(); draw(); });
+  const build = () => { // (a phone's map stands on end, its names big enough to read)
+    const W = narrow ? 400 : 860, H = narrow ? 560 : 380, xy = s => (narrow ? [(s.y - 0.2) / 0.6 * 0.72 * W + 0.14 * W, (s.x - 0.16) / 0.66 * 0.8 * H + 0.09 * H] : [s.x * W, s.y * H - 6]);
+    const next = make('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lab-sub-map', role: 'group', 'aria-label': 'Stations' });
+    for (const l of SUBWAY_LINES) next.append(make('polyline', { points: l.stops.map(id => xy(station(id)).join()).join(' '), fill: 'none', stroke: l.col, 'stroke-linejoin': 'round', 'data-line': l.id }));
+    for (const s of SUBWAY_STATIONS) {
+      const [x, y] = xy(s), t = (dy, size, cls, text) => { const e = make('text', { x, y: y + dy, 'font-size': size, class: cls }); e.textContent = text; return e; }, name = s.name[0] + s.name.slice(1).toLowerCase();
+      const n = make('g', { class: 'lab-sub-node', 'data-sub-id': s.id, tabindex: 0, role: 'button', 'aria-label': label(s.id) + ', ' + name }, make('circle', { class: 'halo', cx: x, cy: y, r: 27 }), make('circle', { class: 'stop', cx: x, cy: y, r: 21 }), t(5, 14, 'deg', label(s.id)), t(39, 12, '', name));
+      n.addEventListener('click', () => visit(s.id)); n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); visit(s.id); } }); next.append(n);
+    }
+    if (map) map.replaceWith(next); map = next; draw();
+  };
+  const stop = K.group('Line', lines); stop.classList.add('full');
+  const size = () => { const n = container.clientWidth < 560; if (n !== narrow) { narrow = n; build(); } }; size();
+  page(container, K.bar(play, keep, back, clear), stop, path, map);
+  const watch = new root.ResizeObserver(() => { if (!path.isConnected) watch.disconnect(); else size(); }); watch.observe(container);
+}
+
+// ============================================================================
+// 9. THE BANDSTAND: left and right is a track's pan, front and back its level
+// ============================================================================
+const PLAYER_COLS = ['#ff6633', '#ffbb22', '#99dd44', '#33ccbb', '#55aaff', '#8877ff', '#cc66ee', '#ff77bb']; // (the tracks' own: spl-ui.js TRACK_COLS)
+const panName = p => (p ? (p < 0 ? 'L' : 'R') + Math.abs(p) : 'C');
 function mountBandstand(container, host) {
-  const song = host && host.getSong ? host.getSong() : null;
-  const tracks = (song && Array.isArray(song.tracks)) ? song.tracks.slice(0, 8) : [];
-  const pucks = tracks.map((tr, i) => {
-    const pan = Number(tr.pan) || 0;
-    const lv = Number(tr.level != null ? tr.level : 80);
-    const x = 50 + (pan / 100) * 42;
-    const y = 85 - (lv / 100) * 68;
-    return `<div class="st-bs-puck ${tr.muted ? 'is-muted' : ''}" data-bs-t="${i}" style="left:${x}%;top:${y}%" title="Drag to pan & set level/depth">${esc(String(tr.name || ('T' + (i + 1))).slice(0, 8))}</div>`;
-  }).join('');
-
-  container.innerHTML = `
-    <div class="st-wrap">
-      <div class="raw-fux-banner">
-        <div class="raw-fux-goal">
-          <div class="raw-card-title">THE BANDSTAND · 2D ACOUSTIC STAGE</div>
-          <div class="raw-fux-ask">Drag players left/right for stereo pan, and front/back for level & room depth directly on the live song.</div>
-        </div>
-      </div>
-      <div class="st-bandstand" id="st-bs-stage">${pucks || '<div class="raw-note-txt">Add tracks to place players on the stage.</div>'}</div>
-    </div>`;
-
-  const stage = container.querySelector('#st-bs-stage');
-  if (!stage) return;
-  stage.querySelectorAll('.st-bs-puck').forEach(pk => {
-    let down = false;
-    const ti = Number(pk.getAttribute('data-bs-t'));
-    const apply = ev => {
-      const r = stage.getBoundingClientRect();
-      const nx = clamp((ev.clientX - r.left) / Math.max(1, r.width), 0.06, 0.94);
-      const ny = clamp((ev.clientY - r.top) / Math.max(1, r.height), 0.1, 0.9);
-      pk.style.left = (nx * 100) + '%';
-      pk.style.top = (ny * 100) + '%';
-      if (host && host.setTrackMix) host.setTrackMix(ti, Math.round((nx - 0.5) * 200), Math.round((1 - ny) * 100));
-    };
-    pk.addEventListener('pointerdown', ev => { down = true; pk.setPointerCapture(ev.pointerId); });
-    pk.addEventListener('pointermove', ev => { if (down) apply(ev); });
-    pk.addEventListener('pointerup', () => { down = false; });
+  const K = LK(), song = () => (host && host.getSong ? host.getSong() : null), tracks = () => { const s = song(); return s && Array.isArray(s.tracks) ? s.tracks.slice(0, 8) : []; };
+  if (!tracks().length) { page(container, K.h('div.k-empty', null, K.icon('speaker', 32), K.h('p.k-empty-txt', null, 'Each track stands here once the song has one.'))); return; }
+  const floor = K.h('canvas.lab-band-floor', { 'aria-hidden': 'true' }), room = K.h('div.lab-band', { id: 'st-bs-stage', role: 'group', 'aria-label': 'Stage. The arrow keys move a player: across for pan, up for quieter' }, floor); let told = 0; const players = [];
+  const seal = () => { if (root.S88Doc && root.S88Doc.seal) root.S88Doc.seal(); };
+  tracks().forEach((tr, i) => {
+    const name = String(tr.name || 'T' + (i + 1)), read = K.h('small'), el = K.h('div.lab-band-p' + (tr.mute ? '.is-muted' : ''), { tabindex: 0, role: 'button', 'aria-roledescription': 'player', 'data-bs-t': i, style: { '--c': PLAYER_COLS[i % 8] }, title: 'Across: pan. Front: louder' }, name.slice(0, 12), read);
+    let pan = Number(tr.pan) || 0, level = Number(tr.level != null ? tr.level : 80), off = null;
+    const show = () => { el.style.left = 50 + pan * 0.42 + '%'; el.style.top = 12 + Math.sqrt(level / 100) * 76 + '%'; read.textContent = panName(pan) + ' ' + Math.round(level) + '%'; el.setAttribute('aria-label', name + ', pan ' + panName(pan) + ', level ' + Math.round(level) + ' percent'); };
+    const set = (p, l) => { p = p === pan ? pan : clamp(Math.round(p), -100, 100); l = l === level ? level : clamp(Math.round(l), 0, 100); if (p === pan && l === level) return; pan = p; level = l; show(); floor.dirty = true; if (host && host.setTrackMix) host.setTrackMix(i, pan, level); };
+    el.addEventListener('pointerdown', e => { if (e.button) return; const r = el.getBoundingClientRect(); off = [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { if (!off) return; const r = room.getBoundingClientRect(); let p = ((e.clientX - off[0] - players[i].shift - r.left) / r.width - 0.5) / 0.0042; if (Math.abs(p) < 4) p = 0; set(p, 100 * (clamp((e.clientY - off[1] - r.top) / r.height - 0.12, 0, 0.76) / 0.76) ** 2); });
+    for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { if (off) { seal(); apart(); } off = null; });
+    el.addEventListener('keydown', e => { const x = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft'), y = Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp'), k = e.shiftKey ? 1 : 5; if (!x && !y) return; e.preventDefault(); e.stopPropagation(); set(pan + x * k, level + y * k); clearTimeout(told); told = setTimeout(() => { seal(); apart(); root.S88Kit.announce('Pan ' + panName(pan) + ', level ' + Math.round(level)); }, 500); });
+    show(); room.append(el); players.push({ el, col: PLAYER_COLS[i % 8], y: () => 0.12 + Math.sqrt(level / 100) * 0.76, x: () => 0.5 + pan * 0.0042, shift: 0,
+      follow: t => { const p = Number(t.pan) || 0, l = Number(t.level ?? 80); if (off || (p === pan && l === level && !!t.mute === el.classList.contains('is-muted'))) return false; pan = p; level = l; el.classList.toggle('is-muted', !!t.mute); show(); return true; } });
+  });
+  // two at one place stand side by side, each with a line to where it is
+  function apart() {
+    const W = room.clientWidth, H = room.clientHeight, put = []; floor.dirty = true;
+    for (const p of [...players].sort((a, b) => b.y() - a.y())) {
+      const w = p.el.offsetWidth + 6, h = p.el.offsetHeight + 4, y = p.y() * H, x = p.x() * W, side = p.x() < 0.5 ? -1 : 1; p.shift = 0;
+      for (const d of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5, 3, -3]) { const at = x + d * side * w; if (at < w / 2 || at > W - w / 2 || put.some(q => Math.abs(q.x - at) < (q.w + w) / 2 && Math.abs(q.y - y) < (q.h + h) / 2)) continue; p.shift = d * side * w; break; }
+      put.push({ x: x + p.shift, y, w, h }); p.el.style.marginLeft = p.shift + 'px';
+    }
+  }
+  page(container, room); apart(); let wide = room.clientWidth;
+  run('bandstand', floor, () => { // (an undo, or the mixer, moved one: the stage follows)
+    const now = tracks(); if (now.length !== players.length) { runtime.timers.push(setTimeout(() => mountBandstand(container, host), 0)); return false; }
+    if (players.filter((p, i) => p.follow(now[i])).length) apart(); return false;
+  }, () => {}, () => { // the stage: its rows, the middle, and which side is which
+    const f = K.fit(floor); if (!f) return; const { g, w, h } = f, c = K.ink(); g.fillStyle = c.bg; g.fillRect(0, 0, w, h); g.font = '600 11px ' + MONO; g.textBaseline = 'middle';
+    for (const l of [0, 10, 25, 50, 75, 100]) { const y = h * (0.12 + Math.sqrt(l / 100) * 0.76); g.strokeStyle = c.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(w * 0.5 - w * (0.32 + l * 0.0016), y - h * 0.03); g.quadraticCurveTo(w / 2, y + h * 0.03, w * 0.5 + w * (0.32 + l * 0.0016), y - h * 0.03); g.stroke(); g.fillStyle = c.mut; g.textAlign = 'left'; g.fillText(l + '%', 6, y); }
+    g.strokeStyle = c.line; g.setLineDash([4, 5]); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); g.setLineDash([]);
+    if (w !== wide) { wide = w; apart(); }
+    for (const p of players) { const x = p.x() * w, y = p.y() * h; g.strokeStyle = c.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + p.shift, y); g.stroke(); g.fillStyle = p.col; g.fillRect(x - 5, y - 5, 10, 10); g.strokeRect(x - 5, y - 5, 10, 10); }
+    g.fillStyle = c.mut; for (const [t, x, a] of [['LEFT', w * 0.08, 'center'], ['CENTRE', w / 2 + 6, 'left'], ['RIGHT', w * 0.92, 'center']]) { g.textAlign = a; g.fillText(t, x, h - 12); }
   });
 }
 
 // ============================================================================
-// 10. TAPE, LOSS & MODULAR RACKS
+// 10. TAPE & RACKS: effects that make a track sound old, and the modular racks
 // ============================================================================
 function mountRacks(container, host) {
-  const ls = runtime.loss;
-  const presetBtns = LOSS_PRESETS.map(p => `<button type="button" class="p-btn ${ls.preset === p.id ? 'active t-red' : ''}" data-ls-p="${p.id}">${p.label}</button>`).join('');
-  const cards = RACKS_CATALOG.map(r => `
-    <div class="st-pic-card">
-      <div class="raw-card-title">${esc(r.title)}</div>
-      <div class="raw-learn-prose">${esc(r.about)}</div>
-      <div class="raw-cluster">
-        <button type="button" class="p-btn t-amber" data-rk-load="${r.id}">LOAD PATCH</button>
-        <button type="button" class="p-btn" data-rk-ide="${esc(r.path)}" data-rk-name="${esc(r.title)}">OPEN SPL</button>
-      </div>
-    </div>`).join('');
-
-  container.innerHTML = `
-    <div class="st-wrap">
-      <div class="raw-card">
-        <div class="raw-card-title">GENERATION-LOSS & TAPE WEAR LAB</div>
-        <div class="raw-cluster">${presetBtns}</div>
-        <div class="st-vis-layout">
-          <div class="hw-bank">${labKnobs('data-ls-k', ls, [['speed', 'SPEED', 0, 100, 98], ['wow', 'WOW', 0, 100, 28], ['hiss', 'HISS', 0, 100, 22], ['drive', 'DRIVE', 0, 100, 34], ['fb', 'FEEDBACK', 0, 100, 48]], '%')}</div>
-          <div class="raw-col">
-            <button type="button" class="p-btn t-green" data-ls-act="apply">APPLY AGING TO SONG</button>
-          </div>
-        </div>
-      </div>
-      <div class="raw-card-title">MODULAR RACKS & STUDIO RIGS</div>
-      <div class="st-gallery">${cards}</div>
-    </div>`;
-
-  container.querySelectorAll('[data-ls-p]').forEach(b => b.addEventListener('click', () => {
-    const p = LOSS_PRESETS.find(x => x.id === b.getAttribute('data-ls-p'));
-    if (p) Object.assign(ls, { preset: p.id, speed: p.speed, wow: p.wow, hiss: p.hiss, drive: p.drive, fb: p.fb });
-    mountRacks(container, host);
-  }));
-  bindLabKnobs(container, 'data-ls-k', ls);
-  container.querySelectorAll('[data-ls-act]').forEach(b => b.addEventListener('click', () => {
-    if (host && host.applyLossPreset) host.applyLossPreset(ls.preset);
-  }));
-  container.querySelectorAll('[data-rk-load]').forEach(b => b.addEventListener('click', () => {
-    const rk = RACKS_CATALOG.find(x => x.id === b.getAttribute('data-rk-load'));
-    if (rk && host && host.setTrackFilter) host.setTrackFilter(rk.cut, rk.res, rk.rev, rk.title);
-  }));
-  container.querySelectorAll('[data-rk-ide]').forEach(b => b.addEventListener('click', () => {
-    if (host && host.openInIde) host.openInIde(b.getAttribute('data-rk-ide'), b.getAttribute('data-rk-name'), 'racks');
-  }));
+  const K = LK(), ls = runtime.loss, sine = x => Math.sin(x);
+  const wear = p => (g, w, h) => { const c = K.ink(), curve = (fn, col, width) => { g.strokeStyle = col; g.lineWidth = width; g.beginPath(); for (let i = 0; i <= w; ++i) { const x = i / w * 4 * Math.PI, y = h / 2 - clamp(fn(sine(x), x), -1, 1) * h * 0.42; g[i ? 'lineTo' : 'moveTo'](i, y); } g.stroke(); }; curve(y => y * 0.85, c.line, 1.5); curve(p.wear, c.ink, 2); };
+  const response = r => (g, w, h) => { const c = K.ink(), fc = 40 * Math.pow(400, r.cut / 127), q = 0.6 + r.res / 127 * 7; g.beginPath(); for (let i = 0; i <= w; ++i) { const f = 30 * Math.pow(600, i / w) / fc, m = 1 / Math.sqrt((1 - f * f) ** 2 + (f / q) ** 2), y = h * 0.42 - 20 * Math.log10(m) * h / 60; g[i ? 'lineTo' : 'moveTo'](i, clamp(y, 2, h)); } g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fillStyle = '#1D5BFF33'; g.fill(); g.strokeStyle = c.ink; g.lineWidth = 2; g.stroke(); };
+  const age = K.h('p.lab-say'), chain = K.h('span.lab-fx'), about = K.h('p.lab-say'), open = K.h('a.p-btn', { style: { 'text-decoration': 'none' } }, K.icon('mixRoute'), K.h('span', null, 'OPEN RACK'));
+  const loss = () => LOSS_PRESETS.find(p => p.id === ls.preset) || LOSS_PRESETS[0], rack = () => RACKS_CATALOG.find(r => r.id === ls.rack) || RACKS_CATALOG[0];
+  const show = () => { age.textContent = loss().about; chain.replaceChildren(...loss().fx.map(n => { const el = K.h('span'); root.S88Kit.mount(el, { name: 'effect', effect: n }); return el; })); about.textContent = rack().about; open.href = '#/open/room/' + (rack().room || rack().id); };
+  const ages = K.picker('Age', LOSS_PRESETS.map(p => ({ id: p.id, name: p.label, paint: wear(p) })), loss().id, id => { ls.preset = id; show(); });
+  const racks = K.picker('Rack', RACKS_CATALOG.map(r => ({ id: r.id, name: r.title, paint: response(r) })), rack().id, id => { ls.rack = id; show(); });
+  show();
+  page(container, K.h('h3.lab-h', null, 'Make a track sound old'), ages, K.bar(K.button('ADD TO TRACK', () => { if (!host || !host.applyLossPreset) return; host.applyLossPreset(ls.preset); if (host.toast) host.toast(loss().label + ' is on the chosen track. Undo takes it off'); }, { main: true, icon: 'plus', title: 'Adds these effects to the chosen track' }), chain, age),
+    K.h('h3.lab-h', null, 'Racks'), racks, K.bar(open, K.button('USE ITS FILTER', () => host && host.setTrackFilter && host.setTrackFilter(rack().cut, rack().res, 0, rack().title), { icon: 'lowcut', title: 'Gives the chosen track this cutoff and resonance' }), K.button('SCRIPT', () => host && host.openInIde && host.openInIde(rack().path, rack().title, 'racks'), { icon: 'newdoc', title: 'Opens the rack as a script' }), about));
 }
 
 function mountStudioStage(container, appId, host) {

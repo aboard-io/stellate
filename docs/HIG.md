@@ -6,8 +6,8 @@ There are two surfaces, and not every rule is for both.
 
 | Working on | Read | Built with |
 |---|---|---|
-| The Studio (`ui/index.html`) | 4, 7, 8, 9, 11, [16](#16-the-studios-knobs-and-sliders), [17](#17-words) | SPL screens (`ui/spl/libraries/ui-*.spl`), `ui/hw-controls.js`, `ui/raw.css` |
-| The full machine (`ui/machine.html`) and the plugins | All but 16 | The canvas toolkit, `ui/os/toolkit` |
+| The Studio (`ui/index.html`) | 4, 7, 8, 9, 11, [16](#16-the-studios-knobs-and-sliders), [17](#17-words), [18](#18-the-studios-parts) | SPL screens (`ui/spl/libraries/ui-*.spl`), `ui/hw-controls.js`, `ui/raw.css` |
+| The full machine (`ui/machine.html`) and the plugins | All but 16 and 18 | The canvas toolkit, `ui/os/toolkit` |
 | A phone studio | 4, 8, 11, 17 | `ui/studios` |
 
 `node tools/hig.mjs` counts the breaches it can see in the full machine's source, and fails when any file's count
@@ -358,8 +358,8 @@ bitmap.
 
 **Adding one.** Draw `tools/icons/svg/<name>.svg`, its name with `:` written `.` and a space `+` (`fx:TAPE ECHO` is
 `fx.TAPE+ECHO.svg`); a pointer adds `data-hot="x y"`. Then `node tools/make_icon_svgs.mjs` writes
-`ui/os/toolkit/iconsvg.js`, and the bitmap follows (tools/icons/src, `node tools/make_icons.mjs`). `ui/icons.html` shows
-every icon in both forms side by side.
+`ui/os/toolkit/iconsvg.js`, and the bitmap follows (tools/icons/src, `node tools/make_icons.mjs`). The library's
+Icon part (`ui/components.html?c=icon`) shows them all.
 
 **The check.** `node tools/make_icon_svgs.mjs --check` and `node tests/icons-svg.test.mjs` fail when an icon or a
 pointer has no SVG, when a file breaks the style, or when `iconsvg.js` is stale. An icon without its SVG draws its
@@ -410,3 +410,64 @@ For labels, help, lessons and these documents.
 - **Say what is a guess**: which parts of a historical example we made up, and what a model leaves out.
 - Words in a script are collected for translation. Put values in with `format`, and do not join sentences with `+`
   ([Words and translation](../ui/spl/CONTRIBUTING.md#words-and-translation)).
+
+## 18. The Studio's parts
+
+LIBRARY, COMPONENTS (`ui/components.html`) shows every part: its pieces, sizes, states, keys and address. The examples
+are the Studio itself, running on a song that is not kept, so an example cannot differ from the app. A new part gets an
+entry in `ui/kit/library-parts.js`. This section is the rules the parts share.
+
+**Sizes.** A control is 30 px (`--btn-h`), one in a row's head 24 (`--sq`), one under a finger 44
+(`@media (pointer: coarse)`), or 24 where a dense grid has no room. Nothing pressed is smaller than 24. Nothing runs off
+a screen 390 px wide.
+
+**The square.** Every option in a row's head is one 24 px square: a picture, or one letter (`p_sq`; `p_btn` with no
+label). Its name is spoken, and shown on hover. Squares that belong together share their edges. A row's name comes
+first, its options next, and its three LFOs last, at the right edge. An LFO is a faint line until it moves something.
+
+**Many buttons.** Eight or more different buttons side by side are a fault
+([BUTTON-CLUSTERS.md](ux/BUTTON-CLUSTERS.md)). Say what the person came to do, and then:
+
+| They are | Make them |
+| --- | --- |
+| one of a few | `p_seg`, a row of choices, with a picture each when it has a shape |
+| one of many | a picker: search, groups and a picture of each (`ui/kit/picker.js`) |
+| done now and then | `p_more`, or a menu named by what it is about |
+| done in order | `p_steps`, one main action a step |
+| for what is selected | beside the selection, and only while there is one |
+
+A grid that is played or drawn on (pads, steps, keys, a lattice) is an instrument, not a cluster.
+
+**A picture tells the truth.** An effect's picture is what it did to a test sound, measured in the engine
+(`ui/kit/fx-measure.js`). A picture that is only modelled, or a lamp nothing drives, is not drawn as if it were.
+
+**An icon and a home.** Each effect, sound, picture, lab, course and page has an icon (`ui/kit/icons.js`), a preview,
+one place in the LIBRARY and an address.
+
+**Values on the thing itself.** What is set per note, clip or point is shown on it and changed there: a note carries its
+own velocity as a line along its foot, and a drag on the note changes that note alone. A lane below shows them all.
+Things chosen together keep their differences.
+
+**An instrument opens in the window** (`ui/kit/window.js`), over the timeline and never instead of it: the song goes on,
+and the page above a docked window ends where the window begins. A tab for each open instrument. What is inside fits any
+width from 390 px.
+
+**What joins what** (`ui/kit/patch.js`). A signal goes one way: a thin line with an arrow, as thick as it is strong. A
+joint goes both ways: a double line between two diamonds. The two are told apart by their form, not only their colour. A
+line never passes behind a part it is not joined to. The same patch is also a list, where everything can be done.
+
+**A patch of models** (`ui/kit/net.js`). The patch, with what is in hand beside it: a unit's inputs in their own units, a
+cable's amount, a joint's kind. Two players cannot be joined, and the picture does not let you try; for the rest the
+engine says whether the patch plays, in one line at the foot. In a cube, one corner is edited at a time, and the place
+between them is a dot on a square.
+
+**Keys.** Tab goes from group to group; the arrows move inside one (`k-rove`). Enter or Space does it, Escape closes the
+top thing and gives the focus back. Focus is a 3 px blue line. A thing that can be dragged can be moved by keys too.
+
+**Contrast.** Words are 4.5 to 1, edges and marks 3 to 1. White on green, orange, cyan or amber is not: use `#111`
+(`raw_ink_on`). Colour is never the only sign.
+
+**Motion** stops for a person who asks for less (`S88Kit.reduced()`), and a picture still shows its last state.
+
+**Nothing there, or something wrong.** `p_empty` is an icon, what is missing and the button that adds it. `p_error` is
+what went wrong and what to try.

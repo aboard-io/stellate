@@ -1,0 +1,183 @@
+/* The note editor, the chord editor and the transforms window (ui-editor*.spl, ui-modals-b.spl, ui-modals-d.spl,
+   ui/kit/editors.js, ui/kit/note-keys.js). raw.css has their older rules; these come after it. */
+
+/* ---- a fold that opens over the page */
+.ed-pop { position: relative; flex: none; }
+.ed-pop-sum { display: inline-flex; align-items: center; gap: 6px; min-height: var(--btn-h); padding: 0 8px; border: var(--b2); background: var(--surf); color: var(--ink);
+  font: 800 var(--ctrl-fs) var(--mono); cursor: pointer; list-style: none; white-space: nowrap; }
+.ed-pop-sum::-webkit-details-marker { display: none; }
+.ed-pop-sum::after { content: "▾"; }
+.ed-pop[open] > .ed-pop-sum { background: var(--amber); color: #111; }
+.ed-pop-body { position: absolute; right: 0; top: calc(100% + 4px); z-index: 40; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 344px; max-height: 60vh; overflow: auto;
+  padding: 10px; border: var(--b3); background: var(--surf); }
+.ed-pop.up > .ed-pop-body { top: auto; bottom: calc(100% + 4px); }
+.raw-menu-ico { width: 16px; }
+.raw-menu-ico + .raw-menu-lbl { margin-left: 2px; }
+.raw-menu-item:has(.raw-menu-ico)::before { display: none; }
+.ed-pic, .ed-pic svg { display: inline-flex; flex: none; }
+
+/* ---- the head and the tools: one line each */
+.ne-modal > .ne-head, .cof-modal > .ne-head, .tf-modal > .ne-head { justify-content: flex-start; gap: 8px; position: relative; z-index: 30; }
+.ne-modal > .ne-toolbar { gap: 8px; min-height: 43px; box-sizing: border-box; position: relative; z-index: 25; }
+.ne-head-gap { flex: 1 1 0; }
+.ne-modal .ne-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ne-len { display: inline-flex; align-items: stretch; border: var(--b2); background: var(--surf); }
+.ne-len-lbl { align-self: center; padding: 0 7px; font: 600 var(--meta-fs) var(--sans); color: var(--mut); }
+.ne-len > .p-btn, .ne-len > .p-menu, .ne-len > .ne-len-inp { min-height: calc(var(--btn-h) - 2px); height: auto; min-width: 28px; justify-content: center; border: 0; border-left: var(--b1); }
+.ne-len > .ne-len-inp { width: 46px; font-size: 13px; appearance: textfield; -moz-appearance: textfield; }
+.ne-len > .ne-len-inp::-webkit-inner-spin-button { display: none; }
+.ne-len .p-menu-lbl { display: none; }
+.ne-len .p-menu-caret { transform: rotate(90deg); }
+.ne-modal .ne-zoom-isl { flex: 1 1 140px; width: auto; min-height: var(--btn-h); }
+.ne-modal .ne-legend { flex-basis: 100%; }
+.ne-leg-chip { font-size: 10px; border-width: 1px; }
+
+/* what is selected, and what can be done to it */
+.ne-sel-bar { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: auto; }
+.ne-sel-what { font: 700 var(--ctrl-fs) var(--mono); padding: 0 4px; white-space: nowrap; }
+.ne-sel-acts { display: flex; align-items: center; gap: 4px; }
+.ne-modal .ne-sel-isl { flex: 0 0 104px; width: 104px; min-height: var(--btn-h); }
+
+/* ---- the grid */
+.ne-modal .ne-key, .ne-modal .ne-key-spacer, .ne-modal .ne-row:has(.ne-drum-pad-ctrl) .ne-key { min-width: 0; width: auto; box-sizing: border-box; }
+.ne-modal .ne-grid.is-drums .ne-key { padding: 0 4px; }
+.ne-modal .ne-row.drum .ne-notes-layer { left: var(--ne-kw); }
+.ne-modal .ne-drum-pad-btn { align-self: stretch; margin: 2px 0; min-width: 0; min-height: 24px; border: 0; background: transparent; font-size: 11px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ne-modal .ne-drum-pad-btn:hover { background: var(--surf); }
+.ne-modal .ne-drum-pad-btn.is-mute { text-decoration: line-through; color: var(--mut); }
+.ne-modal .ne-drum-pad-btn.is-solo { background: var(--amber); color: #111; }
+.ne-modal .ne-drum-pad-ctrl .p-btn, .ne-modal .ne-drum-pad-ctrl .p-menu { min-width: 26px; min-height: 26px; padding: 0 4px; justify-content: center; }
+.ne-modal .ne-row-menu { border-color: transparent; background: transparent; }
+.ne-modal .ne-row:hover .ne-row-menu, .ne-modal .ne-row-menu:focus-visible, .ne-modal .ne-row-menu[aria-expanded="true"] { border-color: var(--ink); background: var(--surf); }
+/* a note is as strong in colour as it is loud, and carries its own value as a line along its foot */
+.ne-modal .ne-note { background: color-mix(in srgb, var(--col) calc(35% + 65% * var(--lv, 1)), #fff); }
+.ne-modal .ne-note-val { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #fff; border-top: 1px solid #111; pointer-events: none; }
+.ne-modal .ne-note-val::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(100% * var(--v, 1)); background: #111; }
+.ne-modal .ne-note.m-o .ne-note-val::after { left: calc(100% * min(var(--v), .5)); width: max(2px, calc(100% * max(var(--v) - .5, .5 - var(--v)))); }
+.ne-modal .is-drums .ne-note-val { height: 6px; }
+.ne-modal .ne-note.is-pale .ne-note-lbl, .ne-modal .ne-note-num { color: #111; text-shadow: none; }
+.ne-modal .ne-note.is-setting { cursor: ns-resize; } .ne-modal .ne-note.is-setting.m-o { cursor: ew-resize; }
+.ne-modal .ne-note-num { margin: 0 auto 3px; padding: 0 2px; background: #fff; font: 700 10px/13px var(--mono); pointer-events: none; white-space: nowrap; }
+.ne-modal .ne-note:has(.ne-note-num) { padding: 0 1px; justify-content: center; } .ne-modal .ne-note.is-held { z-index: 8; overflow: visible; }
+.ne-modal .ne-note-lbl { font-size: 10px; } .ne-modal .ne-note-lbl.on-light { color: #111; text-shadow: none; }
+.ne-modal .ne-key-name { font-size: 10px; }
+.ne-modal .ne-sub-tag { white-space: nowrap; overflow: hidden; max-width: 100%; box-sizing: border-box; }
+.ne-modal .ne-sub-box.selected .ne-sub-tag { color: #111; }
+html[data-theme="obsidian"] .ne-modal .ne-row:is(.is-black, .is-root, .is-chord) .ne-key { color: #111; }
+/* the pattern is panned by its names and its ruler; a finger on the steps draws */
+.ne-modal .ne-grid { touch-action: pan-x pan-y; outline: none; box-shadow: none; }
+.ne-modal .ne-row > .ne-cells, .ne-modal .ne-notes-layer { touch-action: none; }
+/* where the keyboard is */
+.ne-cursor { display: none; position: absolute; z-index: 7; pointer-events: none; box-sizing: border-box; left: calc(var(--ne-kw) + var(--c, 0) * var(--ne-sw)); top: calc(var(--ne-hh) + var(--r, 0) * var(--ne-rh));
+  width: var(--ne-sw); height: var(--ne-rh); border: 3px solid var(--blue); box-shadow: 0 0 0 1px var(--surf), inset 0 0 0 1px var(--surf); }
+.ne-cursor.on { display: block; }
+
+/* ---- the Sub, on one line */
+.ne-modal .ne-subs-dock { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 10px; position: relative; z-index: 12; }
+.ne-dock-lbl { display: inline-flex; align-items: center; gap: 6px; font: 600 var(--meta-fs) var(--sans); color: var(--mut); white-space: nowrap; }
+.ne-sub-name { font: 700 var(--ctrl-fs) var(--mono); color: var(--ink); }
+.ne-sub-resize { display: inline-flex; align-items: center; gap: 6px; }
+.ne-modal .ne-sub-vars-row { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; }
+.ne-modal .ne-sub-vars-row > * { flex: none; }
+.ne-modal .ne-sub-var-grp .p-btn { min-width: 28px; min-height: calc(var(--btn-h) - 2px); }
+.ne-modal .ne-sub-cycle-badge { border: 0; background: none; color: var(--mut); }
+.ne-modal .ne-sub-isl { flex: 1 1 140px; min-height: var(--btn-h); }
+
+/* ---- the lane under the notes: notes that start together stand side by side */
+.ne-modal .ne-adj-col { top: 14px; justify-content: flex-end; }
+.ne-modal .ne-adj-bar { position: relative; box-sizing: border-box; }
+.ne-modal .ne-adj-val { position: absolute; bottom: 100%; transform: translateX(-50%); font-size: 10px; line-height: 13px; white-space: nowrap; color: var(--ink); pointer-events: none; }
+.ne-modal .ne-adj-stem.sel .ne-adj-bar { outline: 2px solid var(--amber); }
+
+/* ---- chords */
+.cof-modal .ne-title, .tf-modal .ne-title { white-space: nowrap; }
+.cof-svg text, .tonnetz-svg text, .cof-voices-svg text { font-family: var(--mono); }
+.cof-side { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.cof-box { border-width: 1px; }
+.cof-mode-bar { flex-wrap: nowrap; gap: 6px; padding: 0; border: 0; margin: 0; align-items: stretch; }
+.cof-mode-bar .p-btn { min-height: 44px; font-size: var(--ctrl-fs); white-space: nowrap; }
+.ed-mode { flex: 1 1 auto; min-width: 0; }
+.ed-mode-sum { width: 100%; box-sizing: border-box; min-height: 44px; padding: 3px 8px; white-space: normal; }
+.ed-mode-sum::after { margin-left: auto; }
+.ed-mode-sum svg, .ed-mode-opt svg { flex: none; }
+.ed-mode-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-align: left; }
+.ed-mode-txt strong { font: 800 var(--ctrl-fs) var(--mono); } .ed-mode-txt span { font: 500 11px var(--sans); }
+.ed-pop-body.ed-modes { left: 0; right: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: min(430px, 88vw); padding: 6px; }
+.ed-mode-opt { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 3px 6px; border: 1px solid transparent; background: none; color: var(--ink); cursor: pointer; }
+.ed-mode-opt:hover { border-color: var(--ink); } .ed-mode-opt[aria-selected="true"] { background: var(--amber); color: #111; }
+.ed-ring-root { fill: var(--blue); stroke: var(--ink); } .ed-ring-in { fill: currentColor; } .ed-ring-out { fill: none; stroke: currentColor; opacity: .45; }
+.cof-table-head { justify-content: flex-start; flex-wrap: wrap; gap: 10px; }
+.cof-table-head .raw-card-title { border: 0; margin: 0; padding: 0; }
+.cof-table-head .p-btn { margin-left: auto; }
+.cof-one-notes { word-spacing: .35em; }
+.cof-sum, .cof-one-notes { font: 500 12px var(--sans); color: var(--mut); }
+.cof-table { max-height: none; }
+.cof-row { gap: 8px; padding: 5px 6px; border-width: 1px; flex-wrap: nowrap; }
+.cof-row > .p-btn:not(.ico-only) { min-width: 62px; }
+.cof-row .p-btn, .cof-row .p-menu { min-height: 28px; min-width: 28px; justify-content: center; font-size: var(--ctrl-fs); }
+.cof-row .p-menu { min-width: 62px; justify-content: space-between; }
+.cof-row-grip { border: 0; background: none; font-size: 11px; min-height: 28px; }
+.ed-keys { flex: none; display: flex; }
+.ed-k-w { fill: #fff; stroke: #55534b; stroke-width: .8; } .ed-k-b { fill: #111; } .ed-k-w.on, .ed-k-b.on { fill: var(--blue); }
+.ed-k-b.on { stroke: #fff; stroke-width: .8; }
+.cof-marks { display: flex; flex-wrap: wrap; gap: 3px 8px; flex: 1 1 0; min-width: 0; }
+.cof-mark { font: 600 11px var(--sans); color: var(--ink); }
+.cof-row-beats { gap: 0; } .cof-bt-txt { min-width: 58px; font: 600 12px var(--sans); }
+html[data-theme="obsidian"] .cof-row { color: var(--ink); }
+.cof-one { display: flex; flex-direction: column; gap: 10px; }
+.cof-one-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cof-one-head .cof-one-notes { flex: 1; } .cof-one-name { font: 900 18px var(--mono); }
+.cof-groups { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.cof-modal .k-group-row .p-btn, .cof-modal .k-more .p-btn, .cof-modal .k-more .p-menu { min-width: 32px; justify-content: center; }
+.cof-svg [data-wkey]:focus { outline: none; } .cof-svg [data-wkey]:focus-visible path { stroke: var(--blue); stroke-width: 5; }
+
+/* ---- transforms */
+.tf-track { box-shadow: none; border-left: 8px solid var(--trk); font-size: 13px; }
+.tf-modal .raw-card { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.tf-modal .raw-card > .k-seg { align-self: flex-start; }
+.tf-modal .k-empty { padding: 14px; min-height: 0; } .tf-modal .k-empty .raw-cluster { justify-content: center; flex-wrap: wrap; }
+.tf-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 4px; }
+.tf-tile { justify-content: flex-start; gap: 8px; min-height: 34px; text-align: left; white-space: normal; line-height: 1.15; }
+.tf-tile .p-lbl, .tf-tile span:last-child { white-space: normal; min-width: 0; }
+.tf-chain .tf-chip { background: var(--violet, #7B2CBF); color: #fff; } .tf-x { font-weight: 900; margin-left: 4px; }
+
+@media (max-width: 1080px) { .ne-modal .ne-sel-what, .ne-modal .ne-toolbar .k-seg .p-lbl { display: none; } }
+@media (max-width: 768px) {
+  .ne-modal > .ne-head, .ne-modal > .ne-toolbar { flex-wrap: nowrap; gap: 6px; padding: 5px 6px; }
+  .ne-modal > .ne-head > .p-btn, .ne-modal > .ne-toolbar > .p-menu, .ne-modal .ed-pop-sum { min-height: 44px; min-width: 40px; justify-content: center; }
+  .ne-modal > .ne-toolbar > .p-menu { flex: 1 1 0; min-width: 0; padding: 0 6px; white-space: nowrap; overflow: hidden; }
+  .ne-modal .ne-title { flex: 1 1 0; font-size: 12px; white-space: normal; line-height: 1.15; max-height: 2.3em; }
+  .ne-len-lbl { display: none; }
+  .ne-len > .p-btn, .ne-len > .p-menu, .ne-len > .ne-len-inp { min-height: 42px; min-width: 34px; padding: 0 2px; }
+  .ne-len > .ne-len-inp { width: 40px; font-size: 16px; }
+  .ne-modal .ne-toolbar .k-seg { flex-wrap: nowrap; } .ne-modal .ne-toolbar .k-seg-btn { min-height: 42px; min-width: 38px; padding: 0 8px; }
+  .ne-modal .ed-pop { position: static; } .ne-modal .ed-pop-body { left: 0; right: 0; width: auto; }
+  .ne-modal .ed-pop-body .p-btn, .ne-modal .ed-pop-body .p-slider { min-height: 44px; }
+  .ne-modal .ne-subs-dock { padding: 4px 6px; gap: 6px; }
+  .ne-modal .ne-sub-var-grp .p-btn, .ne-modal .ne-sub-vars-row > .p-btn { min-height: 40px; min-width: 36px; }
+  .ne-modal .ne-sub-cycle-badge { display: none; }
+  .ne-modal .ne-drum-pad-ctrl .p-menu { min-width: 34px; min-height: 32px; border-color: transparent; }
+  .ne-modal .ne-drum-pad-btn { padding: 0 2px; min-height: 32px; }
+  .ne-modal .ne-adj-dock { padding-top: 0; } .ne-modal .ne-adj-tools { padding: 0; gap: 8px; } .ne-modal .ne-adj-tools .k-seg { border-width: 0; border-right: var(--b2); }
+  .ne-modal .ne-adj-tools .k-seg-btn { min-height: 40px; padding: 0 8px; } .ne-modal .ne-adj-canvas { height: 60px; }
+  .ne-modal .ne-adj-readout { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .ne-modal .ne-adj-tools { flex-wrap: nowrap; }
+  .cof-row { flex-wrap: wrap; } .cof-row .p-btn, .cof-row .p-menu, .cof-modal .k-group-row .p-btn, .cof-modal .p-menu, .tf-modal .p-btn, .tf-modal .p-menu, .cof-modal .p-btn { min-height: 40px; min-width: 40px; }
+  .cof-modal .raw-drawer-body, .tf-modal .raw-drawer-body { padding: 6px; }
+  .ed-pop-body.ed-modes { grid-template-columns: 1fr; width: 300px; max-height: 50vh; }
+  .tf-modal > .ne-head, .cof-modal > .ne-head { gap: 6px; } .tf-tiles { grid-template-columns: 1fr 1fr; } .tf-tile { white-space: normal; }
+  .cof-modal > .ne-head > .p-btn:first-child .p-lbl, .tf-modal > .ne-head > .p-btn:first-child .p-lbl, .cof-modal > .ne-head .k-seg .k-ico, .cof-modal > .ne-head .p-menu-caret, .tf-modal > .ne-head > .p-btn:not(:first-child, :last-child) .k-ico,
+  .ne-modal .ne-sub-vars-row > .p-btn > .p-lbl:not(:first-child) { display: none; }
+  .cof-modal > .ne-head > .k-seg { order: 2; flex: 1 1 100%; } .cof-modal > .ne-head > .k-seg .k-seg-btn { flex: 1; min-height: 40px; }
+  .cof-modal .ne-title { flex: 1 1 60px; min-width: 0; font-size: 12px; white-space: normal; line-height: 1.15; }
+  .tf-modal .ne-title { flex: 1 1 110px; } .tf-modal > .ne-head > .p-btn:last-child { order: 1; } .tf-modal > .ne-head > .p-btn:not(:first-child, :last-child) { order: 2; flex: 1 1 auto; padding: 0 5px; }
+  .ne-head-gap { display: none; }
+  .raw-menu-col { max-width: calc(100vw - 16px); } .raw-menu-item { min-height: 40px; }
+}
+@media (pointer: coarse) {
+  .ne-modal > .ne-head .p-btn, .ne-modal > .ne-head .p-menu, .ne-modal > .ne-toolbar .p-btn, .ne-modal .ed-pop-sum, .ne-modal .ed-pop-body .p-btn { min-height: 44px; }
+  .ne-modal .ne-drum-pad-ctrl .p-btn, .ne-modal .ne-drum-pad-ctrl .p-menu { min-height: 36px; min-width: 32px; }
+}
+
+@media (max-width: 480px) { .ne-modal > .ne-toolbar { gap: 5px; } .ne-modal > .ne-toolbar .p-seg-btn { min-width: 0; padding: 0 7px; } .ne-modal > .ne-toolbar > .p-menu { flex: none; } }
+.ne-modal .ne-adj-stem .ne-adj-val { color: #111; background: #fff; opacity: 1; z-index: 1; } .ne-modal .ne-key-badge.chord { color: var(--ink); }

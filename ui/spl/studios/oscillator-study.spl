@@ -3,6 +3,8 @@
 # drum itself is not heard: only its loudness, opening the bank); a wobbulator swept slowly in an echo chamber; and
 # the bank's noise through the octave filters into a ring modulator, a band opening as the bars go by.
 # RUN starts from an empty machine (song.init); headless: node tools/spl.js ui/spl/studios/oscillator-study.spl
+# @icon studioOsc
+# @about Nine tuned sources opened by a drum, a swept echo, and noise through octave filters.
 use "studios"
 
 song.init

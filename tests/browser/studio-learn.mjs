@@ -12,7 +12,7 @@ try {
   const song=()=>page.evaluate(()=>JSON.stringify(S88.song)), original=await song();
   await page.locator('button[title^="Songs, sounds, rooms"]').click();
   await page.locator('[data-sys-cat="learn"]').click();
-  const lessons=await page.locator('.sys-mod-row').evaluateAll(rows=>rows.map(r=>r.dataset.sysUid));
+  const lessons=await page.locator('.sys-mod-row').evaluateAll(rows=>rows.map(r=>r.dataset.sysUid).filter(u=>!u.startsWith('doc:'))); // (docs.mjs opens the documents)
   assert(lessons.length>=10,'the lessons are listed');
   for (const uid of lessons) {
     if (uid==='learn:cof') continue; // (it opens the chord editor, tests/daw)

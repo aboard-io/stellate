@@ -60,14 +60,15 @@ def _render_row_mix(song_d, tr, ti, col, ctx)
         ch: [p_el("span", ion ? "p-fx-led on" : "p-fx-led", [])]
       }
       let hdr_r = []
+      let tags = []
       if spec != none and type(spec.modes) == "list" and len(spec.modes) > 0
         let mi = clamp(round(ins.mode ?? 0), 0, len(spec.modes) - 1)
         let nm = (mi + 1) % len(spec.modes)
-        push(hdr_r, p_btn("", str(spec.modes[mi]), false, "amber", "Cycle mode", {do: "mix_ins_mode", track: ti, slot: si, value: nm}))
+        push(tags, p_btn("", str(spec.modes[mi]), false, "", "Mode: " + str(spec.modes[mi]) + ". Next: " + str(spec.modes[nm]), {do: "mix_ins_mode", track: ti, slot: si, value: nm}))
       end
       push(hdr_r, p_btn("close", "", false, "red", "Remove insert FX", {do: "mix_ins_remove", track: ti, slot: si}))
-      let pick_node = p_menu("fx", iname, "ins_slot_pick", {track: ti, slot: si}, false, "", "Change insert FX type")
-      let vis_node = p_fx_vis("ins:" + str(ti) + ":" + str(si), itype, fmeta.fam, fmeta.kind, iname)
+      let pick_node = p_menu("", iname, "ins_slot_pick", {track: ti, slot: si}, false, "", "Change insert FX type")
+      let vis_node = p_fx_vis("ins:" + str(ti) + ":" + str(si), itype)
       # (an SPL effect with a MIX of its own needs no second one, unless this one was moved)
       let own_mix = false
       if ins.spec != none
@@ -82,7 +83,7 @@ def _render_row_mix(song_d, tr, ti, col, ctx)
       if len(p_sliders) > 0
         push(deck_nodes, p_grid("raw-fx-params", p_sliders, none))
       end
-      push(ins_cards, p_fx_unit("insert", itype, "INS " + str(si + 1), ion, [led_btn], hdr_r, pick_node, vis_node, deck_nodes, ion ? (ins.fits == false ? "DSP FULL: NOT HEARD" : "") : "BYPASSED"))
+      push(ins_cards, p_fx_unit("insert", itype, "Insert " + str(si + 1), ion, [led_btn], hdr_r, pick_node, vis_node, deck_nodes, ion ? (ins.fits == false ? "Not heard: the effects are full" : "") : "Off", tags))
     end
   end
 
@@ -206,21 +207,22 @@ def _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
         ch: [p_el("span", ion ? "p-fx-led on" : "p-fx-led", [])]
       }
       let hdr_r = []
+      let tags = []
       if spec != none and type(spec.modes) == "list" and len(spec.modes) > 0
         let mi = clamp(round(stp_ins.mode ?? 0), 0, len(spec.modes) - 1)
         let nm = (mi + 1) % len(spec.modes)
-        push(hdr_r, p_btn("", str(spec.modes[mi]), false, "amber", "Cycle mode", {do: "pad_ins_mode", track: ti, pad: pi, value: nm}))
+        push(tags, p_btn("", str(spec.modes[mi]), false, "", "Mode: " + str(spec.modes[mi]) + ". Next: " + str(spec.modes[nm]), {do: "pad_ins_mode", track: ti, pad: pi, value: nm}))
       end
       push(hdr_r, p_btn("close", "", false, "red", "Remove pad insert FX", {do: "pad_ins_remove", track: ti, pad: pi}))
-      let pick_node = p_menu("fx", itype, "pad_ins_pick", {track: ti, pad: pi}, false, "", "Change pad insert FX")
-      let vis_node = p_fx_vis("padins:" + str(ti) + ":" + str(pi), itype, fmeta.fam, fmeta.kind, itype)
+      let pick_node = p_menu("", itype, "pad_ins_pick", {track: ti, pad: pi}, false, "", "Change pad insert FX")
+      let vis_node = p_fx_vis("padins:" + str(ti) + ":" + str(pi), itype)
       let deck_nodes = [
         p_slider("MIX", 0, 100, 1, imix, str(imix) + "%", {do: "pad_ins_mix", track: ti, pad: pi, quiet: true}, {col: fmeta.col, def: 100})
       ]
       if len(p_sliders) > 0
         push(deck_nodes, p_grid("raw-fx-params", p_sliders, none))
       end
-      push(ins_rack_ch, p_fx_unit("insert", itype, "PAD FX", ion, [led_btn], hdr_r, pick_node, vis_node, deck_nodes, ion ? "" : "BYPASSED"))
+      push(ins_rack_ch, p_fx_unit("insert", itype, "Pad effect", ion, [led_btn], hdr_r, pick_node, vis_node, deck_nodes, ion ? "" : "Off", tags))
     else
       push(ins_rack_ch, p_menu("", "INSERT", "pad_ins_pick", {track: ti, pad: pi}, false, "", "Choose an insert effect for " + pnm))
     end

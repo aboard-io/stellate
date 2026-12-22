@@ -70,7 +70,7 @@
     '.wb-pane',
   ].join(', ');
 
-  const IGNORE_INPUT_SELECTOR = 'input, textarea, select, .isl-mod-badge';
+  const IGNORE_INPUT_SELECTOR = 'input, textarea, select, .isl-mod-badge, .ne-key, .ne-step-head'; // (the note grid is panned by its edges)
 
   function createDragLock(win, doc) {
     const w = win || (typeof window !== 'undefined' ? window : null);

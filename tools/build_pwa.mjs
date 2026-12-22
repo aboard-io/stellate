@@ -18,7 +18,7 @@ import { lite } from './minify_lite.mjs'; // (whole-line comments and indentatio
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UI = path.join(ROOT, 'ui');
 const OUT = path.resolve(ROOT, process.argv[2] || 'build/pages');
-const SKIP = new Set(['sheet.html', 'sw.js', 'spl/strings.json']); // the icon sheet is a tool; sw.js is written below; the words are for translators
+const SKIP = new Set(['sw.js', 'spl/strings.json']); // sw.js is written below; the words are for translators
 // A translated deploy: S88_LANG=fr S88_STRINGS=strings.fr.json (the translator's {id: text} for ui/spl/strings.json).
 // tools/spl_strings.mjs --build writes the translated scripts and the catalog, pictures and voices made from them,
 // and the copy takes each of those in place of the English.

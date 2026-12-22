@@ -33,6 +33,6 @@ try{
   await page.locator('.sys-mod-row').first().waitFor();
   for(const theme of ['paper','chalk','slate','obsidian']){
     await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;},theme);
-    await check('.p-btn:not(.t-green),.wb-row-lbl,.sys-row-badge,.sys-insp-title,.sys-insp-about',theme);
+    await check('.p-btn:not(.t-green),.wb-row-lbl,.wb-row-cnt,.shelf-note,.sys-insp-title,.sys-insp-about',theme);
   }
 }finally{await browser.close();}

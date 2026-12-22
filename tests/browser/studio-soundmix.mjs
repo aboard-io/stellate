@@ -94,7 +94,9 @@ try {
     assert(await row.evaluate(r=>!!(r.querySelector('.raw-ins-rack').compareDocumentPosition(r.querySelector('.raw-inline-sends'))&4)));
     const pick = async (slot,type) => {
       await slots.nth(slot).locator('xpath=descendant-or-self::button[@data-raw-menu]').click();
-      await p.locator('#raw-deep-menu').getByText(type,{exact:true}).first().click();
+      const shelf = await p.evaluate(t=>S88Icons.effect(t).word,type); // (the menu has a shelf for each family of effect)
+      await p.locator('#raw-deep-menu').getByRole('menuitem',{name:new RegExp('^'+shelf)}).click({position:{x:18,y:14}});
+      await p.locator('#raw-deep-menu').getByRole('menuitemradio',{name:type,exact:true}).click();
       await p.waitForTimeout(150);
     };
     before = await steps();
@@ -121,8 +123,8 @@ try {
     before = await steps();
     const spl = async (slot,name) => {
       await slots.nth(slot).locator('xpath=descendant-or-self::button[@data-raw-menu]').click();
-      const group = p.locator('#raw-deep-menu').getByText(/^SPL Effects/i).first();
-      await group.waitFor(); await group.click();
+      const group = p.locator('#raw-deep-menu').getByRole('menuitem',{name:/^SPL Effects/});
+      await group.waitFor(); await group.click({position:{x:18,y:14}});
       await p.locator('#raw-deep-menu').getByText(name,{exact:true}).first().click();
       await p.waitForFunction(([t,k,n])=>{const x=S88.song.tracks[t].inserts[k];return x&&x.type==='USER'&&S88.song.micro[x.prog]?.name===n;},[T,slot,name]);
       await p.waitForTimeout(200);
@@ -138,7 +140,7 @@ try {
     assert.equal(await slots.nth(1).getByText('MIX',{exact:true}).count(),1);
     await shot('spl');
     await spl(2,'MAGNETIC TAPE');
-    assert.match(await slots.nth(2).innerText(),/DSP FULL/,'one past the budget says so');
+    assert.match(await slots.nth(2).innerText(),/Not heard/,'one past the budget says so');
     for (let k=0;k<4;k++) await undo();
     assert.deepEqual([await inserts(),await steps()],[[],before]);
 

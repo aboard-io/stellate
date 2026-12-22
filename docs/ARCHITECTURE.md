@@ -28,7 +28,7 @@ The Studio also uses the full machine from inside:
 - A control in SPL carries an action, `{do: "mix_track_level", track: 2}`. `dispatchAction` in `spl-ui.js` answers it.
 - Every edit to the song goes through `Doc.dispatch`, or `dispatchQuiet` while a drag moves. So it can be undone.
 - Knobs and sliders are [hw-controls.js](../ui/hw-controls.js). [Section 16 of the interface rules](HIG.md#16-the-studios-knobs-and-sliders) says how they behave.
-- `ui/raw.css` has the look. `hw-controls.css`, `eurorack.css` and `components.css` have the widgets.
+- `ui/raw.css` has the look. `hw-controls.css`, `eurorack.css` and `kit/*.css` have the widgets.
 
 ### Addresses
 
@@ -39,7 +39,7 @@ Everything has one, written after the `#`. [routes.js](../ui/routes.js) reads an
 | `#/` | The timeline |
 | `#/track/2` or `#/track/2/pad/3` | One track, or one drum of it |
 | `#/score` | The score |
-| `#/modules/songs` | The Library, at a category |
+| `#/library/songs` | The Library, at a category |
 | `#/open/room/acid-line` | A room, running. Also `tutorial`, `course`, `picture`, `lab` |
 | `#/source/effects/echo` | The source of an effect. Also `songs`, `genres`, `ui` and the rest of `ui/spl` |
 | `#/docs/first-song` | A document that runs |

@@ -3,6 +3,8 @@
 # drop from the chord's own pitch to an octave under it, and scatter. A second cloud on a bell plays it an octave up
 # in short grains, far back in time.
 # RUN starts from an empty machine (song.init); headless: node tools/spl.js ui/spl/studios/grain-study.spl
+# @icon studioGrains
+# @about One held chord read back as four grains at once, longer, lower and scattered.
 use "studios"
 
 song.init

@@ -127,7 +127,7 @@ A studio is one instrument that fills the page, made to be played with fingers. 
 | [Cubes](#/open/room/cubes) | Move through a wave cube. | [Cubes](cubes.md) |
 | [Chords](#/open/room/chords) | Lead one chord to the next. | [Chords and voices](chords.md) |
 
-All of them are in the library, under [studios](#/modules/studios).
+All of them are in the library, under [studios](#/library/studios).
 
 ## Try this
 

@@ -106,80 +106,6 @@ def render_raw_keyboard(song_d, st, ctx)
 end
 
 
-def render_raw_guide(song_d, st, ctx)
-  let g = st.guide
-  if g == none or g.suspended == true
-    return none
-  end
-  let step = round(g.step ?? 0)
-  let steps_meta = [[0, "GENRE"], [1, "CHORDS"], [2, "DRUMS"], [3, "BASS"], [4, "KEYS"], [5, "LEAD"]]
-  let step_btns = []
-  for sm in steps_meta
-    push(step_btns, p_btn("", str(sm[0] + 1) + " " + sm[1], step == sm[0], "blue", "Jump to " + sm[1], {do: "guide_jump_step", step: sm[0]}))
-  end
-
-  let body = []
-  if step == 0
-    let g_opts = type(ctx.genre_options) == "list" ? ctx.genre_options : []
-    let g_btns = []
-    let gi = 0
-    for go in g_opts
-      if gi < 42
-        let gn = (type(go) == "map") ? str(go.label ?? go.name ?? go.v) : str(go)
-        let gv = (type(go) == "map") ? (go.v ?? go.id ?? gn) : gn
-        push(g_btns, p_btn("", gn, str(g.genre ?? "") == str(gv), "amber", "Select genre " + gn, {do: "guide_pick_genre", genre: gv}))
-      end
-      gi = gi + 1
-    end
-    body = [
-      p_el("div", "raw-cluster", [
-        p_field("guide-search", g.search ?? "", "Search 516 genres...", {do: "guide_search"}, none, false, "raw-search-inp"),
-        p_btn("", "RANDOM GENRE", false, "amber", "Pick a random genre", {do: "guide_random_genre"}),
-        p_btn("", "NEW SEED", false, "", "Re-roll song seed", {do: "guide_new_seed"})
-      ]),
-      p_el("div", "raw-cluster", g_btns)
-    ]
-  else
-    let cands = []
-    if type(ctx.guide_cands) == "list"
-      for c in ctx.guide_cands as ci
-        let c_ch = [
-          p_el_a("div", "raw-cand-preview", {"data-cand-idx": str(ci)}, []),
-          p_txt("span", "raw-cand-title", str(c.label ?? c.title ?? ("Option " + str(ci + 1))))
-        ]
-        if c.sub != none and c.sub != ""
-          push(c_ch, p_txt("span", "raw-cand-sub", str(c.sub)))
-        end
-        push(cands, {t: "button", c: ci == g.sel ? "raw-cand-btn active" : "raw-cand-btn", a: {type: "button"}, on: {click: {do: "guide_select_cand", idx: ci}}, ch: c_ch})
-      end
-    end
-    body = [
-      p_el("div", "raw-cluster", [
-        p_btn("", "ROLL VARIATIONS", false, "amber", "Generate fresh musical ideas", {do: "guide_more"}),
-        p_btn("", "EDIT CHORDS", false, "cyan", "Open Harmony Lab", {do: "guide_open_cof"}),
-        p_btn("keys", "EDIT NOTES", false, "", "Open Note Editor", {do: "guide_open_ne"})
-      ]),
-      p_el("div", "raw-cand-grid", cands)
-    ]
-  end
-
-  return p_modal("guide-modal", "Compose Guide", {do: "guide_close", keep: true}, [
-    p_el("div", "ne-head", [
-      p_txt("span", "ne-title", "STEP-BY-STEP COMPOSE · " + str(g.genre ?? "GENRE")),
-      p_el("div", "raw-cluster", [
-        p_btn(ctx.playing == true ? "stop" : "play", ctx.playing == true ? "STOP" : "PLAY", ctx.playing == true, "green", "Audition draft", {do: "guide_toggle_play"}),
-        (g.step ?? 0) > 0 ? p_btn("", "BACK", false, "", "Previous step", {do: "guide_back"}) : none,
-        p_btn("", "ROLL", false, "", "More variations", {do: "guide_more"}),
-        (g.step ?? 0) < len(step_btns) - 1 ? p_btn("", "NEXT", true, "blue", "Next step", {do: "guide_next"}) : p_btn("", "KEEP THIS SONG", true, "green", "Finish, with this as your song", {do: "guide_close", keep: true}),
-        p_btn("close", "", false, "", "Close", {do: "guide_close", keep: true})
-      ])
-    ]),
-    p_el("div", "ne-toolbar", step_btns),
-    p_el("div", "raw-drawer-body", [p_el("div", "raw-col", body)])
-  ])
-end
-
-
 def render_raw_vcheck(st, ctx)
   if st.vcheck_open != true
     return none
@@ -226,48 +152,5 @@ def render_raw_vcheck(st, ctx)
   ])
 end
 
-
-def render_raw_meter_modal(song_d, st, ctx)
-  if st.meter_open != true
-    return none
-  end
-  let cur_num = ctx.meter_num ?? 4
-  let cur_den = ctx.meter_den ?? 4
-  let meter_lbl = str(ctx.meter_label ?? (str(cur_num) + "/" + str(cur_den)))
-  let bar_steps = max(1, ctx.bar_steps ?? 16)
-  let preset_pairs = [[2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [5, 8], [6, 8], [7, 8], [9, 8], [11, 8], [12, 8], [13, 16], [15, 16]]
-  let preset_btns = []
-  for pr in preset_pairs
-    let p_n = pr[0]
-    let p_d = pr[1]
-    let is_act = (cur_num == p_n and cur_den == p_d)
-    push(preset_btns, p_btn("", str(p_n) + "/" + str(p_d), is_act, "blue", "Set time signature " + str(p_n) + "/" + str(p_d), {do: "set_song_meter", num: p_n, den: p_d}))
-  end
-  let den_btns = []
-  for dn in [1, 2, 4, 8, 16]
-    push(den_btns, p_btn("", str(dn), cur_den == dn, "amber", "Beat unit 1/" + str(dn), {do: "set_song_meter", den: dn}))
-  end
-  return p_modal("meter-modal", "Time Signature", {do: "close_meter_modal"}, [
-    p_el("div", "ne-head", [
-      p_txt("span", "ne-title", "METER · " + meter_lbl + " · " + str(bar_steps) + " STEPS / BAR"),
-      p_btn("close", "DONE", true, "blue", "Close Time Signature modal", {do: "close_meter_modal"})
-    ]),
-    p_el("div", "meter-modal-body", [
-      p_el("div", "meter-custom-row", [
-        p_txt("span", "raw-badge", "NUM"),
-        p_btn("", "−", false, "", "Decrease numerator", {do: "set_song_meter", delta_num: -1}),
-        {t: "input", c: "ne-len-inp", a: {type: "number", min: "1", max: "32", step: "1", value: str(cur_num), "aria-label": "Time signature numerator"}, on: {change: {do: "set_song_meter"}, keydown: {do: "meter_num_keydown"}}},
-        p_btn("", "+", false, "", "Increase numerator", {do: "set_song_meter", delta_num: 1}),
-        p_txt("span", "raw-badge", "DEN"),
-        p_el("div", "raw-cluster", den_btns)
-      ]),
-      p_el("div", "raw-cluster meter-presets", preset_btns),
-      p_slider("SWING", 50, 75, 1, round(song_d.swing ?? 50), str(round(song_d.swing ?? 50)) + "%", {do: "set_swing", quiet: true}, {col: "#FFB800", def: 50, tip: "How late the second half of each pair comes. 50 is straight"}),
-      p_el("div", "raw-cluster", [
-        p_btn("", "MAKE PATTERNS ONE BAR LONG", false, "cyan", "Resize active scene patterns to match 1 bar of " + meter_lbl, {do: "snap_patterns_to_meter"})
-      ])
-    ])
-  ])
-end
 
 # ---- 8. ROOT ENTRY POINT (one screen: horizontal tracks + pinned master footer)

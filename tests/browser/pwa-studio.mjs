@@ -36,7 +36,7 @@ try {
   assert.equal(await page.evaluate(async()=>(await (await fetch('cards/vox-ml.bin')).arrayBuffer()).byteLength),3594316,'the big voice model is there offline');
   await page.locator('button[title^="Songs, sounds, rooms"]').click();
   await page.locator('[data-sys-cat="learn"]').click();
-  await page.locator('[data-sys-uid="learn:fux"]').click();
+  await page.locator('[data-sys-uid="course:counterpoint"]').click();
   await page.locator('[data-sys-act="run"]').click();
   await page.waitForFunction(()=>{const el=document.querySelector('#sys-modules-app-host');return el?.querySelector('button')&&!/^\s*Loading/.test(el.textContent);},null,{timeout:20000});
   // the other pages have names of their own: the worker must not answer them with the Studio

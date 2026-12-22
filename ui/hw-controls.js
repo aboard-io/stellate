@@ -203,7 +203,7 @@ function renderSliderHtml(opts) {
 function renderToggleHtml(opts) {
   const o = opts || {}, skin = getSkin(o.skin), isOn = !!o.on, label = o.label != null ? String(o.label) : '';
   const text = o.valueText != null ? String(o.valueText) : (isOn ? (o.onLabel ?? 'ON') : (o.offLabel ?? 'OFF'));
-  return `<button type="button" class="hw-toggle hw-tog-${o.style || skin.toggleStyle || 'bat'} hw-skin-${skin.id}${isOn ? ' is-on' : ''}${o.cls ? ' ' + o.cls : ''}" aria-pressed="${isOn}" title="${esc(label)}: ${esc(text)}"${attrsOf(o)}><span class="hw-lbl hw-tog-lbl">${esc(label)}</span><span class="hw-tog-body"><span class="hw-tog-cap"></span></span><span class="hw-val hw-tog-val">${esc(text)}</span></button>`;
+  return `<button type="button" class="hw-toggle hw-tog-${o.style || skin.toggleStyle || 'bat'} hw-skin-${skin.id}${isOn ? ' is-on' : ''}${o.cls ? ' ' + o.cls : ''}" aria-pressed="${isOn}"${o.name ? ` aria-label="${esc(o.name)}: ${esc(text)}"` : ''} title="${esc(label)}: ${esc(text)}"${attrsOf(o)}><span class="hw-lbl hw-tog-lbl">${esc(label)}</span><span class="hw-tog-body"><span class="hw-tog-cap"></span></span><span class="hw-val hw-tog-val">${esc(text)}</span></button>`;
 }
 
 function renderJackHtml(opts) {
@@ -455,7 +455,7 @@ function renderSpinnerHtml(opts) {
     for (const [k, v] of Object.entries(o.attrs)) dataAttrs.push(` ${k}="${esc(v)}"`);
   }
   const cls = `hw-spinner ${useLeds ? 'hw-spin-leds' : 'hw-spin-readout'}${inlineCls} hw-skin-${skin.id}${o.cls ? ' ' + o.cls : ''}`;
-  const commonAttrs = `data-hw-spinner="1" data-hw-spin-mode="${useLeds ? 'leds' : 'readout'}" data-hw-spin-idx="${idx}" data-hw-spin-opts="${esc(JSON.stringify(optsList))}" data-hw-skin="${skin.id}" aria-label="${esc(label ? label + ': ' + curTxt : curTxt)}" title="${esc(label ? label + ': ' + curTxt : curTxt)} (click to cycle)"${dataAttrs.join('')}`;
+  const commonAttrs = `data-hw-spinner="1" data-hw-spin-mode="${useLeds ? 'leds' : 'readout'}" data-hw-spin-idx="${idx}" data-hw-spin-opts="${esc(JSON.stringify(optsList))}" data-hw-skin="${skin.id}" aria-label="${esc(label ? (o.name || label) + ': ' + curTxt : curTxt)}" title="${esc(label ? label + ': ' + curTxt : curTxt)} (click to cycle)"${dataAttrs.join('')}`;
 
   if (useLeds) {
     const rows = optsList.map((opt, i) => {

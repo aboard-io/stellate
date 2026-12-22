@@ -177,4 +177,4 @@ section.select k=0
 say len(song.sections) + " sections from two bars"
 ```
 
-Only the first two bars were given. Rewrite them and you have another fugue. The course in the Library, [Fux counterpoint](#/open/fux/fux), teaches the same rules by ear.
+Only the first two bars were given. Rewrite them and you have another fugue. The course in the Library, [Counterpoint](#/open/course/counterpoint), teaches the same rules by ear.

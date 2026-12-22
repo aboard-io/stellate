@@ -4,7 +4,7 @@
 
 The Studio's video plays in time with the song, on four layers that lie one over another, the first on top. This page puts scenes on the layers, changes from one to the next with a wipe, and draws solid things that turn.
 
-[Pictures that hear the music](pictures.md) comes first: it moves shapes on the beat. The [video row](#/row/video) on the timeline is where all this is laid out by hand.
+[Pictures that hear the music](pictures.md) comes first: it moves shapes on the beat. The [video page](#/video) on the timeline is where all this is laid out by hand.
 
 ## Four layers
 
@@ -200,4 +200,4 @@ In [A picture for each part](#a-picture-for-each-part) change the title to your 
 
 - [Pictures that hear the music](pictures.md) has shapes that move and pictures from arithmetic.
 - [One picture, twice](play-mirror.md) follows the painting tutorial.
-- [The factory's pictures](#/modules/pictures), each a script to open and change.
+- [The factory's pictures](#/library/pictures), each a script to open and change.

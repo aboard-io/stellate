@@ -853,7 +853,7 @@ M.ready = (async () => {
   if (juce) B.done('audio', 'THE HOST' + (settings.sampleRate > 0 ? ', ' + (settings.sampleRate | 0) + ' HZ' : ''), { rate: settings.sampleRate | 0 });
   // the sound chips answered (the engine's settings): how many ISD-88s it holds, the DSP-88's effects, the MXA-88
   B.note('isd', 'ISD-88 x' + (settings.maxTracks || M.MAX_TRACKS), (M.OPTYPES.length - 1) + ' OPERATOR KINDS', { icon: 'bt:isd' });
-  B.note('dsp', 'DSP-88', (M.FX_TYPES.length - 1) + ' EFFECTS, ' + (M.INSERT_TYPES.length - 1) + ' INSERTS', { icon: 'bt:dsp' });
+  B.note('dsp', 'EFFECTS', (M.FX_TYPES.length - 1) + ' EFFECTS, ' + (M.INSERT_TYPES.length - 1) + ' INSERTS', { icon: 'bt:dsp' });
   B.note('mxa', 'MXA-88', 'MIX AND MASTER', { icon: 'bt:mxa' });
   T.mode = settings.mode; T.rec = settings.rec; T.metro = settings.metro; T.quant = settings.quant;
   if (settings.sampleRate) rate = settings.sampleRate;

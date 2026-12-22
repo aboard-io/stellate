@@ -44,6 +44,7 @@ def render_raw_topbar(song_d, st, ctx)
   ])
 
   let right = p_el("div", "raw-cluster desk-only", [
+    p_btn("overview", "OVERVIEW", str(st.zoom_row ?? "") == "overview", "blue", "The whole song on one screen (O)", {do: "toggle_row_zoom", row: "overview"}),
     p_btn("score", "STAFF", st.arr_notation == true, "cyan", "Show the tracks as staff notation", {do: "toggle_arr_notation"}),
     p_btn("score", "SCORE", cur_drawer == "score", "blue", "Full score", {do: "raw_open_drawer", drawer: cur_drawer == "score" ? "" : "score"}),
     p_btn("browser", "LIBRARY", cur_drawer == "browser", "amber", "Songs, sounds, rooms, lessons, and the scripts behind them", {do: "raw_open_drawer", drawer: cur_drawer == "browser" ? "" : "browser"}),

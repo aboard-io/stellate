@@ -138,7 +138,7 @@ insert.param t=2 slot=0 k=1 value=35
 
 The Studio has loops that wear out while you listen. [Tape loops](#/open/room/tool-tape-loop) and [Generation loss](#/open/room/tool-generation-loss) are two to play with. [Tape](#/open/room/tape) puts a phrase on a loop that you can slow, turn round and record over.
 
-The samples in the library have the same treatment as chains: [tape](#/modules/samples/aging:tape), [film](#/modules/samples/aging:film), [disc](#/modules/samples/aging:disc) and [digital](#/modules/samples/aging:digital).
+The samples in the library have the same treatment as chains: [tape](#/library/effects.aging/aging:tape), [film](#/library/effects.aging/aging:film), [disc](#/library/effects.aging/aging:disc) and [digital](#/library/effects.aging/aging:digital).
 
 ## Try this
 

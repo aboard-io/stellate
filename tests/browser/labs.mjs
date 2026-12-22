@@ -1,0 +1,65 @@
+// The labs: each opens with a picture and silent until PLAY, nothing passes a phone's edge, and the keyboard alone picks
+// a program, plays the grid, plants, drops a ball, rides a route and moves a player.
+import assert from 'node:assert/strict';
+import {chromium, studio} from './site.mjs';
+const home = studio('index.html'), browser = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']});
+try {
+  const p = await browser.newPage({viewport: {width: 1280, height: 900}}), errors = [];
+  p.on('pageerror', e => errors.push(e.message)); p.setDefaultTimeout(60000);
+  const open = async id => { await p.goto('about:blank'); await p.goto(home + '#/open/lab/' + id); await p.waitForSelector('.lab'); await p.waitForTimeout(400); };
+  const at = f => p.evaluate(f), runtime = f => p.evaluate(`(${f})(window.S88StudioLabs.runtime)`);
+  const press = async (...keys) => { for (const k of keys) await p.keyboard.press(k); };
+  const ink = sel => p.evaluate(s => { const c = document.querySelector(s), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, seen = new Set(); for (let i = 0; i < d.length; i += 4 * 97) seen.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); return seen.size; }, sel);
+
+  // the Drone Lab
+  await open('drone');
+  assert.equal(await at(() => !!window.S88DroneLab.runtime.run), false, 'silent until PLAY');
+  for (const n of [1, 2, 3]) assert(await ink(`.dl-pics .dl-pic:nth-child(${n}) canvas`) > 3, 'picture ' + n + ' is drawn before it sounds');
+  await p.locator('[role=radiogroup][aria-label=Program] [aria-checked=true]').focus(); await press('ArrowRight');
+  assert.equal(await at(() => window.S88DroneLab.runtime.state.preset), 'tanpura');
+  assert.equal(await at(() => document.activeElement.textContent), 'TANPURA / RAGA', 'the keyboard stays on the program');
+  await p.getByRole('radio', {name: 'F#', exact: true}).click(); assert.equal(await at(() => window.S88DroneLab.runtime.state.root), 6);
+  await p.getByRole('radio', {name: 'F#', exact: true}).focus(); await press('ArrowRight'); assert.equal(await at(() => window.S88DroneLab.runtime.state.root), 7);
+  await p.getByText('PLAY DRONE').click(); await p.waitForFunction(() => window.S88DroneLab.runtime.run); await p.getByText('STOP DRONE').click();
+  assert.equal(await at(() => !!window.S88DroneLab.runtime.run), false);
+
+  // the Visual Lab
+  await open('visuals'); assert(await ink('.lab-stage') > 2);
+  assert.equal(await p.locator('.lab-pick-btn canvas').count(), 16, 'ten pictures and six sets of colours, each shown');
+  await p.getByRole('radio', {name: 'PAINT', exact: true}).click(); await p.locator('.lab-stage').focus();
+  const was = await runtime(r => r.vis.paintGrid.join()); await press('ArrowLeft', 'Space'); assert.notEqual(await runtime(r => r.vis.paintGrid.join()), was, 'Space paints');
+  await p.getByRole('button', {name: 'Undo the last stroke'}).click(); assert.equal(await runtime(r => r.vis.paintGrid.join()), was);
+
+  // the play studios: still until PLAY
+  await open('life'); await p.locator('.lab-life-cell').first().focus(); await press('ArrowRight', 'ArrowDown', 'Space');
+  assert.equal(await runtime(r => r.life.grid[1][1]), true); assert.equal(await runtime(r => r.life.playing), false);
+  await p.getByText('PLAY GRID').click(); await p.waitForFunction(() => window.S88StudioLabs.runtime.life.step > 1); await p.getByText('STOP GRID').click();
+  await open('gravity'); const balls = () => runtime(r => JSON.stringify(r.gravity.balls.map(b => [b.x, b.y]))), first = await balls();
+  await p.waitForTimeout(300); assert.equal(await balls(), first, 'the balls wait for PLAY'); await p.locator('.lab-stage').focus(); await press('ArrowUp', 'Space'); assert.equal(await runtime(r => r.gravity.balls.length), 4);
+  await open('garden'); await p.locator('.lab-stage').focus(); await press('ArrowUp', 'ArrowUp', 'Space'); assert.equal(await runtime(r => r.garden.items.length), 5);
+  await open('solar'); await p.getByRole('spinbutton', {name: 'kick notes'}).focus(); await press('ArrowUp'); assert.equal(await runtime(r => r.solar.planets[0].hits), 5);
+  await open('subway'); await p.getByRole('button', {name: 'Em, Lantern'}).focus(); await press('Enter'); assert.equal(await p.locator('.lab-route li').count(), 5);
+
+  // the bandstand moves the song's own track, one undo step a gesture
+  await open('bandstand'); const song = () => at(() => ({pan: window.S88.song.tracks[0].pan, level: window.S88.song.tracks[0].level})), from = await song();
+  await p.locator('.lab-band-p').first().focus(); await press('ArrowRight', 'ArrowRight', 'ArrowRight'); assert.equal((await song()).pan, from.pan + 15);
+  await p.waitForTimeout(700); await at(() => window.S88Doc.undo()); assert.deepEqual(await song(), from);
+
+  const box = await p.locator('.lab-band-p').first().boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2, floor = await p.locator('.lab-band').boundingBox();
+  await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + floor.width * 0.21, y, {steps: 8}); await p.mouse.up();
+  const moved = await song(); assert(Math.abs(moved.pan - from.pan - 50) <= 2, 'half way right is pan 50, not ' + moved.pan); assert(Math.abs(moved.level - from.level) < 2);
+  await at(() => window.S88Doc.undo()); assert.deepEqual(await song(), from);
+
+  // the racks have addresses
+  await open('racks'); await p.getByRole('radio', {name: 'WEST VOCODER'}).click(); await p.getByText('OPEN RACK').click(); await p.waitForTimeout(800);
+  assert.equal(await at(() => location.hash), '#/open/room/west-cabinet-vocoder');
+
+  // a phone: nothing past the edge
+  await p.setViewportSize({width: 390, height: 844});
+  for (const id of ['drone', 'visuals', 'solar', 'life', 'gravity', 'garden', 'subway', 'bandstand', 'racks']) {
+    await open(id);
+    const out = await at(() => [...document.querySelectorAll('.lab *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('svg') && (r.right > innerWidth + 1 || r.left < -1); }).map(e => e.className || e.tagName).slice(0, 3));
+    assert.deepEqual(out, [], id);
+  }
+  assert.deepEqual(errors, []);
+} finally { await browser.close(); }

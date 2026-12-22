@@ -47,7 +47,8 @@ function dialog(name,label){
   document.body.append(d);
   return d;
 }
-DS.fullVideo=()=>{
+DS.fullVideo=(gone)=>{
+  if(document.querySelector('.video-screen'))return;
   const d=document.createElement('div');
   d.className='studio-dialog video-screen';
   d.setAttribute('role','dialog');
@@ -58,10 +59,12 @@ DS.fullVideo=()=>{
   const exit=d.querySelector('button');
   const close=()=>{
     if(document.fullscreenElement===d)document.exitFullscreen().catch(()=>{});
+    if(!d.isConnected)return;
     d.remove();
     previous?.focus();
+    gone?.();
   };
-  exit.onclick=close;
+  exit.onclick=close;d.close=close;
   d.onkeydown=e=>{
     if(e.key==='Escape')close();
     if(e.key==='Tab')e.preventDefault();
