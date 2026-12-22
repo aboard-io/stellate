@@ -334,7 +334,7 @@ function likeness(a, b) {
 /** the genres nearest a map: [[name, distance]...]. all: name to traits */
 const nearest = (m, all, n = 5) => { const t = traits(m); return [...all].filter(([k]) => k !== m.name).map(([k, x]) => [k, likeness(t, x)]).sort((a, b) => a[1] - b[1]).slice(0, n); };
 
-const API = { WORDS, PLANS, LANES, ROLES, METERS, MEMBERS, EXTRAS, FIELDS, GROUPS, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near };
+const API = { WORDS, SEMIS, PLANS, LANES, ROLES, METERS, MEMBERS, EXTRAS, FIELDS, GROUPS, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near };
 root.S88GenreSpl = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

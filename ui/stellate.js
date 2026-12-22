@@ -85,11 +85,12 @@ const coin = (r, pct) => r() * 100 < pct;
 let GENRES = /** @type {BandGenre[]} */ ([]), BY = /** @type {Map<string, BandGenre>} */ (new Map());
 // the factory's genres (ui/genres.json), then yours (GENRE DESIGN's, kept as presets): one list, a factory name never
 // taken by one of yours
-let FACTORY = /** @type {BandGenre[]} */ ([]), OWN = /** @type {BandGenre[]} */ ([]);
+// WRITTEN: the Studio's genre scripts (ui/genre-book.js), new ones and factory ones you have changed
+let FACTORY = /** @type {BandGenre[]} */ ([]), OWN = /** @type {BandGenre[]} */ ([]), WRITTEN = /** @type {BandGenre[]} */ ([]);
 // Compose uses the list identity to invalidate its genre and player previews.
 const genreRows = () => GENRES.map(g => ({ name: g.name, family: g.family, tradition: g.tradition, tags: g.tags, practice: g.practice, meter: g.meter, tuning: g.tuning, mode: g.mode, subj: g.subj, tag: B.tagOf(g), bpm: g.bpm, x: g.x, y: g.y, year: g.year, place: g.place }));
 let listedGenres = /** @type {ReturnType<typeof genreRows> | null} */ (null);
-const mergeGenres = () => { listedGenres = null; const names = new Set(FACTORY.map(g => g.name)); GENRES = FACTORY.concat(OWN.filter(g => g && g.name && !names.has(g.name))); BY = new Map(GENRES.map(g => [g.name, g])); return GENRES.length; };
+const mergeGenres = () => { listedGenres = null; const all = new Map([...OWN, ...FACTORY, ...WRITTEN].map(g => [g && g.name, g])), order = [...FACTORY, ...OWN, ...WRITTEN].map(g => g && g.name); GENRES = /** @type {BandGenre[]} */ ([...new Set(order)].filter(Boolean).map(n => all.get(n))); BY = new Map(GENRES.map(g => [g.name, g])); return GENRES.length; };
 B.studies = [];
 B.setGenres = doc => {
   FACTORY = Array.isArray(doc) ? doc : doc?.genres || [];
@@ -100,6 +101,7 @@ B.setGenres = doc => {
 /** @param {BandGenreRef} g @returns {string} */
 const idiom = g => /** @type {{ as?: string }} */ (g).as || g.name || '';
 B.setOwnGenres = list => { OWN = (list || []).map(g => Object.assign({}, g, { own: 1 })); mergeGenres(); return OWN.length; };
+B.setWrittenGenres = list => { WRITTEN = list || []; mergeGenres(); return WRITTEN.length; };
 B.isFactoryGenre = name => FACTORY.some(g => g.name === name);
 B.genres = () => listedGenres || (listedGenres = genreRows());
 B.genre = name => BY.has(/** @type {string} */ (name)) ? deepen(clone(/** @type {BandGenre} */ (BY.get(/** @type {string} */ (name))))) : null;   // (with what the arranger derives for it: section 28)

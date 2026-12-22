@@ -1,0 +1,60 @@
+// The page of a genre (ui/genre-page.js): a change to each picture is in the script, a change to the script is in the
+// pictures, and what plays is the song of the script as it is now. Then a mistake, completion, UNDO, a genre between two,
+// a reload, 390 px and the keys.
+import assert from 'node:assert/strict';
+import { chromium, studio } from './site.mjs';
+
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const thrown = []; page.on('pageerror', e => { if (/genre-|doc-page/.test(e.stack || '')) thrown.push(e.stack); });
+const ok = s => console.log('ok   ' + s), src = () => page.locator('.gp-code textarea').inputValue(), k = n => page.locator('[data-k="' + n + '"]');
+const now = f => page.evaluate(f), ready = async () => { await page.waitForFunction(() => { const n = window.S88GenrePage?.now; return n && n.song && n.near && n.whole; }, null, { timeout: 60000 }); };
+const rest = () => page.waitForTimeout(150), whole = async p => { await rest(); return page.evaluate(p => window.S88GenreSpl.get(window.S88GenrePage.now.whole, p), p); };
+try {
+  await page.goto(studio() + '#/open/genre/house'); await ready();
+
+  await k('kick2').click(); assert.deepEqual(await whole('drums.kick'), [0, 2, 4, 8, 12]); assert.match(await src(), /kick: \[0, 2, 4, 8, 12\]/);
+  await k('kick2').click(); assert.deepEqual((await whole('drums.kick'))[1], { at: 2, hard: true });
+  await k('chance').click(); await k('kick2').click(); assert.deepEqual((await whole('drums.kick'))[1], { at: 2, hard: true, chance: 75 });
+  await k('kick2').press('3'); assert.equal((await whole('drums.kick'))[1].chance, 30); await k('kick2').press('ArrowRight'); assert.equal(await now(() => document.activeElement.dataset.k), 'kick3');
+  await k('never').click(); await k('kick5').click(); assert.deepEqual(await whole('drums.never'), { kick: [5] });
+  ok('the drums: a hit, how hard, how often, never, and the keys');
+
+  await k('tempo').fill('126'); await k('tempo+').fill('4'); assert.deepEqual(await whole('tempo'), [122, 130]);
+  await k('swing').fill('60'); assert.equal(await whole('feel.swing'), 60);
+  await k('deg4').click(); await k('deg1').press('Enter'); assert.deepEqual((await whole('harmony.verse')).slice(0, 2), [4, 1]);
+  ok('tempo, swing and a progression');
+
+  await k('en3').press('ArrowUp'); assert.equal((await whole('form.energy')).length, 8); await k('fix').click(); await rest(); await k('len0').selectOption('4'); assert.equal((await whole('form.sections'))[0].bars, 4);
+  ok('energy and sections');
+
+  const line = page.locator('.gp-lines.bass'); await line.evaluate(x => x.scrollIntoView({ block: 'center' })); const b = await line.boundingBox(); await page.mouse.move(b.x + b.width * 0.5 / 16, b.y + b.height * 3.5 / 8); await page.mouse.down(); await page.mouse.move(b.x + b.width * 1.5 / 16, b.y + b.height * 3.5 / 8); await page.mouse.up();
+  assert.deepEqual((await whole('bass.line'))[0], [0, 5, 2]); await line.focus(); await line.press('ArrowUp'); await line.press('Shift+ArrowRight'); await line.press('Space'); assert.ok((await whole('bass.line')).some(n => n[1] === 6));
+  await k('bassSUB BASS').click(); await k('find').fill('ACID'); await k('pickACID BOX').click(); assert.equal(await whole('bass.sound'), 'ACID BOX'); await k('bass+').click(); await k('pickFM BASS').click(); assert.deepEqual(await whole('bass.sound'), { 'ACID BOX': 1, 'FM BASS': 1 });
+  ok('a line drawn, a sound picked, and a second one for some songs');
+
+  await page.waitForFunction(() => window.S88GenrePage.now.on && window.S88GenrePage.now.player.peak() > 0.01, null, { timeout: 60000 });
+  await k('snare3').click(); // (with NEVER on: a tap marks it)
+  await k('hit').click(); await now(() => { window.__sent = 0; const p = window.S88GenrePage.now.player, f = p.engine.call.bind(p.engine); p.engine.call = (n, ...a) => { if (n === 'setSong') window.__sent = performance.now(); return f(n, ...a); }; window.__t = performance.now(); });
+  await k('snare6').click(); await page.waitForFunction(() => window.__sent, null, { timeout: 5000 }); const late = await now(() => window.__sent - window.__t); assert.ok(late < 1900, 'a change is heard in ' + late + ' ms');
+  assert.ok(await now(() => window.S88GenrePage.now.player.song.tracks[0].patterns.some(p => p.notes.some(n => n.s % 16 === 6 && n.n === 1)))); ok('a change is in the song that sounds after ' + Math.round(late) + ' ms, and it is heard');
+
+  const area = page.locator('.gp-code textarea'); await area.evaluate(a => { a.value = a.value.replace(/tempo: \[122, 130\]/, 'tempo: 999'); a.dispatchEvent(new Event('input')); });
+  await page.waitForFunction(() => document.querySelector('.gp-error')); assert.match(await page.locator('.gp-error').innerText(), /Line \d+: tempo needs/);
+  await area.evaluate(a => { a.value = a.value.replace('tempo: 999', 'tempo: 118'); a.dispatchEvent(new Event('input')); }); await page.waitForFunction(() => !document.querySelector('.gp-error')); await page.waitForTimeout(300); assert.equal(await k('tempo').inputValue(), '118');
+  await area.evaluate(a => { const i = a.value.indexOf('bass: {') + 7; a.focus(); a.setSelectionRange(i, i); }); await page.keyboard.type(' wal'); await page.locator('.gp-words button', { hasText: 'walks' }).waitFor(); await page.keyboard.press('Tab'); await page.keyboard.type(': true,'); await page.waitForTimeout(400); assert.equal(await whole('bass.walks'), true);
+  ok('typed: a mistake named at its line, the slider follows, and completion');
+
+  await k('play').click(); const was = await src(); await k('undo').click(); await rest(); assert.notEqual(await src(), was); await k('redo').click(); await rest(); assert.equal(await src(), was);
+  await k('vdiffers').click(); assert.ok(await page.locator('.gp-differs tr').count() > 5); await k('vscript').click();
+  await page.reload(); await ready(); assert.equal(await src(), was); await k('back').click(); await rest(); assert.equal(await now(() => window.S88GenreBook.written('house')), false);
+  ok('UNDO, what is unlike its parent, kept over a reload, and as it came');
+
+  await k('mapfind').fill('SAMBA'); await k('mapfind').press('Enter'); await k('blend').click(); await page.waitForFunction(() => /samba/i.test(location.hash)); await ready(); assert.match(await src(), /from: "HOUSE"[\s\S]*blend: \{SAMBA: 50\}/);
+  await k('mixSAMBA').fill('80'); assert.deepEqual(await whole('blend'), { SAMBA: 80 }); await k('drop').click(); await k('drop').click(); await page.waitForFunction(() => location.hash === '#/open/genre/house');
+  ok('a genre between two, more of the second, and deleted');
+
+  await page.setViewportSize({ width: 390, height: 844 }); await rest(); assert.ok(await page.locator('.gp').evaluate(g => g.scrollWidth <= g.clientWidth), 'it fits 390 px');
+  for (const m of ['TAQSIM', 'WALTZ', 'JIG', 'KRITI']) { await now(`location.hash='#/open/genre/${m.toLowerCase()}'`); await page.waitForFunction(m => window.S88GenrePage.now?.whole?.name === m && window.S88GenrePage.now.song, m); assert.deepEqual(await now(() => window.S88GenrePage.now.errors), []); }
+  ok('390 px, and other meters');
+  assert.deepEqual(thrown, []);
+} finally { await browser.close(); }

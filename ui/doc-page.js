@@ -175,5 +175,5 @@ function go(id) { const x = id && document.getElementById('doc-' + id); if (x) x
 /** leaving: the sound stops, its engine goes */
 function stop() { const m = page.now; page.now = null; if (!m) return; m.gone = true; m.player.end(); if (m.near) m.near.disconnect(); }
 
-root.S88DocPage = Object.assign(page, { ready, mount, go, stop });
+root.S88DocPage = Object.assign(page, { ready, mount, go, stop, player });
 })(window);

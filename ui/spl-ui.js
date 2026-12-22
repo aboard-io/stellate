@@ -3522,6 +3522,7 @@ async function ensureBandReady() {
       SPL.ensureReady(),
     ]);
     B.setGenres(genresDoc);
+    if (window.S88GenreBook) window.S88GenreBook.load(genresDoc);
     if (B.setCast) B.setCast(castDoc);
     B.usePresets({ patches: patchesDoc, kits: kitsDoc });
     bandState.ready = true;
@@ -10563,8 +10564,13 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
-    case 'open_genre_editor': { // (base: a style to start one of your own from)
+    case 'open_genre_editor': { // (the genre page; mine: a profile of the ENERGY kind, which is not a script)
       await ensureBandReady();
+      if (!act.mine && window.S88GenrePage) {
+        ui.hub_open = ui.perf_open = false;
+        location.hash = '#/open/genre/' + (window.S88GenreBook.idOf(act.base || '') || 'house');
+        return;
+      }
       const base = act.base && M.band ? M.band.genre(act.base) : null;
       if (base) {
         editingGenreId = null;
@@ -21629,6 +21635,9 @@ function makeStudioHost() {
   const lHost = getLearnHost();
   return {
     toast: showS88Toast,
+    ready: ensureBandReady, // (the genre page's: genre-page.js)
+    composeGenre: (genre, seed) => composerSong(genre, undefined, seed),
+    openComposed: (made, name) => { Doc.load(clone(made), { undoable: true, label: 'NEW ' + name }); ui.raw_drawer = ''; saveUiStateSync(); flushDraftSync(); scheduleRender(); },
     getSong: () => song(),
     melodicTrack: lHost.melodicTrack,
     changed: ti => { if (ti >= 0) ui.active_track = ti; flushDraftSync(); scheduleRender(); },
@@ -21891,7 +21900,7 @@ function hydrateSysModules() {
       if (item && item.kind === 'custom_genre') {
         const at = loadCustomGenres().findIndex(g => g.name === item.raw.name);
         dispatchAction({ do: 'hub_edit_genre', idx: at }, null, null);
-        dispatchAction({ do: 'open_genre_editor' }, null, null);
+        dispatchAction({ do: 'open_genre_editor', mine: true }, null, null);
       } else dispatchAction({ do: 'open_genre_editor', base: item && ((item.raw && item.raw.name) || item.title) }, null, null);
     },
     installMicro: (id, file, name) => {

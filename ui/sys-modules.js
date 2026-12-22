@@ -520,6 +520,7 @@ const runtime = {
 
 function stopAll() {
   if (root.S88DocPage) root.S88DocPage.stop();
+  if (root.S88GenrePage) root.S88GenrePage.stop();
   if (root.S88StudioLabs && root.S88StudioLabs.stopAll) root.S88StudioLabs.stopAll();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   if (root.S88Eurorack && root.S88Eurorack.stopAll) root.S88Eurorack.stopAll();
@@ -673,6 +674,8 @@ function renderWorkspace(container, host) {
     mountEarTrainer(stage, host);
   } else if (ws.type === 'workspace_doc' && root.S88DocPage) {
     root.S88DocPage.mount(stage, ws.id, Object.assign({ at: runtime.docAt }, host && host.makeStudioHost ? host.makeStudioHost() : {}));
+  } else if (ws.type === 'workspace_genre' && root.S88GenrePage) {
+    root.S88GenrePage.mount(stage, ws.id, host && host.makeStudioHost ? host.makeStudioHost() : {});
   } else if (ws.type === 'workspace_manual') {
     mountManualReader(stage, ws.id, host);
   }
@@ -1014,6 +1017,7 @@ function mountView(container, host, opts) {
 // the module an address names (#/open/room/acid-line): what kind of workspace it opens, and its id
 function findWorkspace(sources, type, id) {
   const want = String(id).toLowerCase();
+  if (type === 'genre') return { type: 'workspace_genre', id: want, title: want.toUpperCase().replace(/-/g, ' '), badge: 'GENRE', path: '', splCat: 'genres' }; // (genre-page.js finds it)
   const it = buildCatalog(sources).all.find(x => classifyAction(x) === 'workspace_' + type && String(x.id).toLowerCase() === want);
   return it ? { type: 'workspace_' + type, id: it.id, title: it.title, badge: it.badge || 'APP', path: it.path || '', splCat: it.splCat || 'studios' } : null;
 }
