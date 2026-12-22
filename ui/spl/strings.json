@@ -3265,7 +3265,7 @@
    "text": "Attack",
    "at": [
     "lessons/one:46 step(title)",
-    "studios/build-instrument:15 knobrange(label)"
+    "studios/build-instrument:15 sliderrange(label)"
    ]
   },
   {
@@ -7722,7 +7722,7 @@
    "id": "3efb78e51e",
    "text": " (click to cycle)",
    "at": [
-    "libraries/ui-prim:590 map:title"
+    "libraries/ui-prim:584 map:title"
    ]
   },
   {
@@ -8009,7 +8009,7 @@
    "at": [
     "studios/acid-line:22 knobrange(label)",
     "studios/breaks-resample:15 knobrange(label)",
-    "studios/build-instrument:15 knobrange(label)"
+    "studios/build-instrument:15 sliderrange(label)"
    ]
   },
   {
@@ -10244,7 +10244,7 @@
    "text": "Rise",
    "at": [
     "pictures/chart:6 slider(label)",
-    "studios/west-200:20 knobrange(label)"
+    "studios/west-200:20 sliderrange(label)"
    ]
   },
   {
@@ -10853,7 +10853,7 @@
    "id": "5c1ae82c29",
    "text": "Fall",
    "at": [
-    "studios/west-200:20 knobrange(label)"
+    "studios/west-200:20 sliderrange(label)"
    ]
   },
   {
