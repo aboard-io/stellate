@@ -2,7 +2,7 @@
 Each is worked out: its strings from their gauge, tension and length (tension, stiffness), its losses and its box from the
 nearest relative this lab has fitted, the box scaled in size (a box s times smaller has every mode s times higher, at the
 same Q, and moves s squared times more). What then is not known (the pick's hardness, how much the bridge takes, the noise)
-is five numbers, set by the machine's own sample of the instrument where it has one (ui/samples.json, FluidR3: three short
+is six numbers, set by the machine's own sample of the instrument where it has one (ui/samples.json, FluidR3: three short
 notes, a check on the ear and no more) and by its relative's where not.
   python tools/pluck/derive.py mandolin oud koto dulcimer"""
 import json, os, sys, wave, numpy as np
@@ -32,10 +32,10 @@ I = dict(
              pluck=.085, fc=1.7, course=2, courseCents=4, lossUp=1.15, fretLoss=[1.6, 1.2], sample=None, key=(38, 72)),
     # thirteen strings of one gauge on moving bridges, tetron, an ivory pick by the fixed bridge; the long paulownia box
     koto=dict(model=12, frm='dantranh', of=None, size=.62, open=[50, 57, 64, 71, 78, 86], L=[1.25, .98, .72, .52, .38, .26], every=1, mu=[wire(1.75e-3, 1380)] * 6, core=[1.75e-3] * 6, E=TETRON, frets=0,
-              pluck=.05, fc=.9, course=1, courseCents=0, lossUp=1.6, sample='KOTO', key=(48, 90)),
-    # courses of three plain steel strings, struck by light wooden hammers a seventh of the way along; a shallow flat box
-    dulcimer=dict(model=13, frm='dantranh', of=None, size=.8, open=[43, 52, 61, 70, 79, 90], L=[.86, .74, .56, .41, .29, .17], every=1, mu=[wire(d) for d in (1.0e-3, .66e-3, .56e-3, .5e-3, .46e-3, .43e-3)], core=[.55e-3, .66e-3, .56e-3, .5e-3, .46e-3, .43e-3], E=STEEL, frets=0,
-                  pluck=.09, fc=.7, course=3, courseCents=3, lossUp=1., struck=1, sample='DULCIMER', key=(45, 96)),
+              pluck=.05, fc=.9, course=1, courseCents=0, lossUp=1.6, sample='KOTO', key=(48, 80), early=.35), # (its sample is looped from there: it says nothing of the decay)
+    # courses of three plain steel strings, struck by light wooden hammers an eighth of the way along; a shallow flat box
+    dulcimer=dict(model=13, frm='dantranh', of=None, size=1.6, open=[43, 52, 61, 70, 79, 90], L=[.86, .74, .56, .41, .29, .17], every=1, mu=[wire(d) for d in (1.0e-3, .66e-3, .56e-3, .5e-3, .46e-3, .43e-3)], core=[.55e-3, .66e-3, .56e-3, .5e-3, .46e-3, .43e-3], E=STEEL, frets=0,
+                  pluck=.05, fc=.7, course=3, courseCents=3, lossUp=1., struck=1, sample='DULCIMER', key=(45, 96)),
 )
 
 
@@ -53,9 +53,9 @@ def build(n):
     P['gain'] = P['gain'] * .3; P['B0'] = np.array(B); P['open'] = d['open']; P['strings'] = ns; P['scale'] = Ls[0]; P['frets'] = d['frets']; P['every'] = d.get('every', 0); P['len'] = Ls if d.get('every') else []
     P['G'] = shift(GHZ, P['G'], s) * s; P['H'] = shift(HHZ, P['H'], s); P['R'] = shift(GHZ, P['R'], s)
     if P['nMode']: P['mHz'] = np.array(P['mHz'][:int(P['nMode'])]) * s; P['mLoss'] = np.array(P['mLoss'][:int(P['nMode'])]) * s; P['mG'] = np.array(P['mG'][:int(P['nMode'])]) * s; q = P['mHz'] < 15000; P['mHz'], P['mLoss'], P['mG'] = P['mHz'][q], P['mLoss'][q], P['mG'][q]
-    P['pluckM'] = d['pluck'] if not d.get('every') else P['pluckM'] * (1.3 if n == 'dulcimer' else .8)
+    P['pluckM'] = d['pluck'] if not d.get('every') else P['pluckM'] * .8
     P['fc'] = np.array(P['fc']) * d['fc']; P['course'], P['courseCents'] = d['course'], d['courseCents']; P['struck'] = d.get('struck', 0)
-    if d.get('struck'): P['steep'] = 2.2
+    if d.get('struck'): P['steep'], P['pluckM'], P['follow'] = 2.2, d['pluck'], 1
     if 'fretLoss' in d: P['fretLoss'] = d['fretLoss']
     print('==', n, 'from', d['frm'], '| tension', ' '.join('%.0f' % t for t in T), 'N | stiffness', ' '.join('%.1e' % b for b in B)); return d, P
 
@@ -78,22 +78,24 @@ def full(d, P): return fit.full(dict(name='derived', model=d['model'], open=d['o
 
 def run(n):
     d, P = build(n); J = dict(name=n, model=d['model'], open=d['open'], frets=d['frets'], every=d.get('every'), scale=P['scale'], len=P['len'], course=d['course']); ref = samples(d['sample'], *d['key']) if d['sample'] else []
-    sig = np.array([.5, .5, .4, 5, 2.])
+    for r in ref: r['len'] = min(r['len'], d.get('early', 9))
+    sig = np.array([.5, 1., 0. if 'early' in d else .6, 5, 2., 5])
 
     def apply(x):
-        z = x * sig; Q = dict(P); Q['fc'] = np.clip(np.array(P['fc']) * np.exp(z[0]), 100, 20000); Q['w'] = np.array(P['w']) * np.exp(z[1]); Q['la'] = np.array(P['la']) * np.exp(z[2]); Q['lb'] = np.array(P['lb']) * np.exp(z[2])
+        z = x * sig; Q = dict(P); Q['fc'] = np.clip(np.array(P['fc']) * np.exp(z[0]), 100, 20000); Q['w'] = np.array(P['w']) * np.exp(z[1]); Q['la'] = np.array(P['la']) * np.exp(z[2]); Q['lb'] = np.array(P['lb']) * np.exp(z[2]); Q['lc'] = np.array(P['lc']) * np.exp(z[2])
         if P.get('burstDb') is not None: Q['burstDb'] = np.clip(np.array(P['burstDb']) + z[3], -120, -14)
+        Q['R'] = np.minimum(np.array(P['R']) + z[5], 0)
         t = z[4] * np.log2(HHZ / 1000); Q['H'] = P['H'] + t
         if P['nMode']: Q['mG'] = P['mG'] * 10 ** (np.interp(np.log(P['mHz']), np.log(HHZ), t) / 20)
         return Q
     if ref:
         from drumfit import polish
         sc = lambda Q: fit.score(J, ref, full(d, Q), tag='_drv'); print('  against the sample, as worked out:', fit.summary(sc(P)))
-        _, _, x = polish(lambda x: float(np.mean([min(q['E'] + .25 * q['ATT'], 25) for q in sc(apply(x))]) + .08 * (x ** 2).sum()), np.zeros(5), np.arange(5), 60); P = apply(x)
-        a = fit.summary(sc(P)); print('  with the five numbers set:        ', a, '| pick x%.2f bridge x%.2f strings x%.2f noise %+.0f dB tilt %+.1f dB/oct' % tuple([*np.exp(x[:3] * sig[:3]), x[3] * 5, x[4] * 2]))
+        _, _, x = polish(lambda x: float(np.mean([min(q['E'] + .25 * q['ATT'], 25) for q in sc(apply(x))]) + .08 * (x ** 2).sum()), np.zeros(6), np.arange(6), 110); P = apply(x)
+        a = fit.summary(sc(P)); print('  with the six numbers set:         ', a, '| pick x%.2f bridge x%.2f strings x%.2f noise %+.0f dB tilt %+.1f dB/oct slow %+.0f dB' % tuple([*np.exp(x[:3] * sig[:3]), x[3] * 5, x[4] * 2, x[5] * 5]))
     else: a = 'no recording'
     fit.loudness(dict(J, loud=-26), [], P)
-    json.dump(dict(name=n, model=d['model'], notes=[len(ref), 0], note='worked out from its strings and %s\'s box and losses%s' % (d['frm'].upper(), ', five numbers set by the machine\'s own sample' if ref else '; no recording'), before=None, after=a, prof=full(d, P)), open(os.path.join(HERE, 'fitted', n + '.json'), 'w'))
+    json.dump(dict(name=n, model=d['model'], notes=[len(ref), 0], note='worked out from its strings and %s\'s box and losses%s' % (d['frm'].upper(), ', six numbers set by the machine\'s own sample' if ref else '; no recording'), before=None, after=a, prof=full(d, P)), open(os.path.join(HERE, 'fitted', n + '.json'), 'w'))
 
 
 if __name__ == '__main__':
