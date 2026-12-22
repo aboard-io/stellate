@@ -13,7 +13,7 @@ try {
   const before=await velocities();
   await page.locator('button[title^="The curves\' shape"]').click();
   await page.getByText('Another shape',{exact:true}).click();
-  await page.locator('button[title^="Change the song to follow the curves"]').click();
+  await page.locator('button[title^="Apply: change the song to follow the curves"]').click();
   for (let i=0;i<40&&await velocities()===before;i++) await page.waitForTimeout(100);
   assert.notEqual(await velocities(),before,'the curves changed how hard the notes are played');
   await page.locator('button[title^="Undo ("]').first().click();

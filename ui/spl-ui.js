@@ -16644,11 +16644,11 @@ function drawAllLfoCanvases(nowMs) {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Flat crisp white surface + light zero axis
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, w, h);
+    const clear = w < 40; // (a square in a row head is only its line, on the paper behind it)
+    ctx.clearRect(0, 0, w, h);
+    if (!clear) { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h); }
     const midY = uni ? h - 3 : h * 0.5;
-    ctx.strokeStyle = '#D4D1C7';
+    ctx.strokeStyle = clear ? 'transparent' : '#D4D1C7';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
 

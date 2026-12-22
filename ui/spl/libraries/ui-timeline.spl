@@ -50,11 +50,13 @@ def _render_tl_track_rows(song_d, st, ctx, show_staff, bar_w, display_bars, gban
           p_slider("VOL", 0, 100, 1, tr_lvl, str(tr_lvl), {do: "mix_track_level", track: ti, quiet: true}, {col: col, def: 80, cls: "raw-head-vol m-trlvl-" + str(ti), mod: {track: ti, pad: 0, dst: "VOICE VOLUME"}}),
           p_el("div", "raw-head-vu", [p_el_a("div", "track-vu-fill", {"data-vu-track": str(ti), style: "background:" + col}, [])])
         ]),
-        p_el("div", "raw-mode-seg", mode_tabs),
-        p_el("div", "raw-head-lfos", [
-          p_lfo_wave(ti, 0, 38, 20, _raw_lfo_mod_cnt(lfo_pch, 0), _raw_lfo_is_cube(lfo_pch, 0)),
-          p_lfo_wave(ti, 1, 38, 20, _raw_lfo_mod_cnt(lfo_pch, 1), _raw_lfo_is_cube(lfo_pch, 1)),
-          p_lfo_wave(ti, 2, 38, 20, _raw_lfo_mod_cnt(lfo_pch, 2), _raw_lfo_is_cube(lfo_pch, 2))
+        p_el("div", "raw-head-tools", [
+          p_el("div", "raw-mode-seg", mode_tabs),
+          p_el("div", "raw-head-lfos", [
+            p_lfo_wave(ti, 0, 22, 22, _raw_lfo_mod_cnt(lfo_pch, 0), _raw_lfo_is_cube(lfo_pch, 0)),
+            p_lfo_wave(ti, 1, 22, 22, _raw_lfo_mod_cnt(lfo_pch, 1), _raw_lfo_is_cube(lfo_pch, 1)),
+            p_lfo_wave(ti, 2, 22, 22, _raw_lfo_mod_cnt(lfo_pch, 2), _raw_lfo_is_cube(lfo_pch, 2))
+          ])
         ])
       ])
     ]

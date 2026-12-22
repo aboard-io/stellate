@@ -32,16 +32,18 @@ def _render_tl_video_rows(st, ctx, bar_w, gbanks, zr)
         p_el("div", "raw-vid-meta", [
           p_el("div", "raw-sys-head-top", [
             p_el("span", "raw-sys-title-wrap", [p_icon("video", 14), p_txt("span", "raw-sys-title", "VIDEO")]),
+            p_btn("plus", "", false, "blue", "Add video scene", {do: "vid_scene_add"}),
             _raw_zoom_btn(st, "video")
           ]),
-          p_el("div", "raw-cluster", [
-            p_btn("", v_open ? "HIDE" : "STAGE", v_open, "violet", "Expand / collapse Video Stage", {do: "toggle_viz"}),
-            p_btn("", "FULL", false, "", "Fullscreen Video", {do: "video_full"}),
-            p_btn("plus", "", false, "blue", "Add video scene", {do: "vid_scene_add"})
+          p_el("div", "raw-head-tools", [
+            p_el("div", "raw-all-seg", [
+              p_btn("video", "", v_open, "violet", v_open ? "Hide the stage" : "Show the stage", {do: "toggle_viz"}),
+              p_sq("full", "The video, full screen", none, "", {do: "video_full"})
+            ]),
+            _raw_row_lfos(-4, gbanks, true)
           ])
         ])
       ]),
-      _raw_row_lfos(-4, gbanks, true),
       {t: "button", c: "mob-compact-badge", a: {type: "button", title: "Tap to expand header"}, on: {click: {do: "mob_expand_head"}}, ch: [p_txt("span", "", "VID")]}
     ]),
     p_el("div", "lane-body raw-vid-body", v_blocks)

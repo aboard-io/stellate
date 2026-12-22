@@ -13,6 +13,15 @@ def p_art(icon, size)
   return {t: "span", c: "k-ico", kit: {name: "icon", icon: icon, size: size ?? 16}}
 end
 
+# THE SQUARE: the one button of every row head, 24 px, a picture whose name is spoken and shown on hover (p_btn's own squares wear the same shape)
+def p_sq(icon, name, active, tone, act)
+  let b = {t: "button", c: "p-btn ico-only" + (tone != "" ? " t-" + tone : "") + (active ? " active" : ""), a: {type: "button", title: name, "aria-label": name}, on: {click: act}, ch: [p_art(icon, 14)]}
+  if active != none
+    b.a["aria-pressed"] = active ? "true" : "false"
+  end
+  return b
+end
+
 # an effect's icon on its family's colour, with its name
 def p_effect(fx_type, size, word)
   return {t: "span", c: "k-fx", kit: {name: "effect", effect: str(fx_type ?? "OFF"), size: size ?? 16, word: word == true}}

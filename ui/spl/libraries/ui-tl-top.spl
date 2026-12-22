@@ -42,8 +42,8 @@ def _render_tl_top_rows(song_d, st, ctx, bar_w, display_bars, gbanks, zr)
   end
   let rows = [p_el("div", "lane-row row-ruler", [
     _raw_head_wrap("raw-row-head", [
-      p_el("div", "raw-sys-head-top", [p_el("span", "raw-sys-title-wrap", [p_icon("ruler", 14), p_txt("span", "raw-sys-title", "BARS")]), p_btn("", "TEMPO", type(ctx.tempo_curve) == "map", "amber", "Tempo curve", {do: "toggle_tempo_row"}), p_el("div", "raw-all-seg", all_btns)]),
-      _raw_row_lfos(-8, gbanks, true)
+      p_el("div", "raw-sys-head-top", [p_el("span", "raw-sys-title-wrap", [p_icon("ruler", 14), p_txt("span", "raw-sys-title", "BARS")]), p_sq("metro", "Tempo curve", type(ctx.tempo_curve) == "map", "amber", {do: "toggle_tempo_row"})]),
+      p_el("div", "raw-head-tools", [p_el("div", "raw-all-seg", all_btns), _raw_row_lfos(-8, gbanks, true)])
     ]),
     p_el("div", "lane-body ruler-bars", ruler_bars)
   ])]
@@ -89,9 +89,9 @@ def _render_tl_top_rows(song_d, st, ctx, bar_w, display_bars, gbanks, zr)
     _raw_head_wrap("raw-row-head", [
       p_el("div", "raw-sys-head-top", [
         p_el("span", "raw-sys-title-wrap", [p_icon("sections", 14), p_txt("span", "raw-sys-title", "SECTIONS")]),
-        p_btn("plus", "", false, "amber", "Add section", {do: "add_scene"})
-      ]),
-      _raw_row_lfos(-7, gbanks, true)
+        p_btn("plus", "", false, "amber", "Add section", {do: "add_scene"}),
+        _raw_row_lfos(-7, gbanks, true)
+      ])
     ]),
     p_el("div", "lane-body raw-scene-body", scene_kids)
   ]))
@@ -139,8 +139,7 @@ def _render_tl_top_rows(song_d, st, ctx, bar_w, display_bars, gbanks, zr)
   end
   push(rows, p_el("div", "lane-row row-chords", [
     _raw_head_wrap("raw-row-head", [
-      p_el("div", "raw-sys-head-top", [p_el("span", "raw-sys-title-wrap", [p_icon("chords", 14), p_txt("span", "raw-sys-title", "CHORDS")])]),
-      _raw_row_lfos(-6, gbanks, true)
+      p_el("div", "raw-sys-head-top", [p_el("span", "raw-sys-title-wrap", [p_icon("chords", 14), p_txt("span", "raw-sys-title", "CHORDS")]), _raw_row_lfos(-6, gbanks, true)])
     ]),
     p_el("div", "lane-body", chord_secs)
   ]))
@@ -187,8 +186,7 @@ def _render_tl_top_rows(song_d, st, ctx, bar_w, display_bars, gbanks, zr)
   end
   push(rows, p_el("div", "lane-row row-trans", [
     _raw_head_wrap("raw-row-head", [
-      p_el("div", "raw-sys-head-top", [p_el("span", "raw-sys-title-wrap", [p_icon("trans", 14), p_txt("span", "raw-sys-title", "TRANSITIONS")])]),
-      _raw_row_lfos(-5, gbanks, true)
+      p_el("div", "raw-sys-head-top", [p_el("span", "raw-sys-title-wrap", [p_icon("trans", 14), p_txt("span", "raw-sys-title", "TRANSITIONS")]), _raw_row_lfos(-5, gbanks, true)])
     ]),
     p_el("div", "lane-body", trans_secs)
   ]))
@@ -214,15 +212,15 @@ def _render_tl_top_rows(song_d, st, ctx, bar_w, display_bars, gbanks, zr)
   let gq_row = p_el("div", zr == "genre" ? "lane-row row-genre-qual is-zoomed" : "lane-row row-genre-qual", [
     _raw_head_wrap("raw-row-head raw-gq-head", [
       p_el("div", "raw-sys-head-top", [
-        p_el_a("span", "raw-gq-ico", {title: "Energy and five other curves over the song", "aria-label": "Energy & Genre Qualities"}, [p_icon("energy", 15)]),
+        p_txt("span", "raw-sys-title", "CURVES"),
         p_el("div", "raw-gq-actions", [
-          p_btn("", "APPLY", false, "green", "Change the song to follow the curves", {do: "gq_apply"}),
-          p_menu("", upper(str(gq.arc ?? "wave")), "gq_more", {}, gq_live, "", "The curves' shape, applying as you draw, and starting again"),
+          p_sq("check", "Apply: change the song to follow the curves", none, "green", {do: "gq_apply"}),
+          p_menu("", "", "gq_more", {}, gq_live, "", "The curves' shape (" + str(gq.arc ?? "wave") + "), applying as you draw, and starting again"),
           _raw_zoom_btn(st, "genre")
-        ])
+        ]),
+        _raw_row_lfos(-10, gbanks, true)
       ]),
-      p_el("div", "raw-gq-chips", gq_chips),
-      _raw_row_lfos(-10, gbanks, true)
+      p_el("div", "raw-gq-chips", gq_chips)
     ]),
     p_el("div", "lane-body raw-gq-body", [_render_genre_qual_svg(gq, display_bars, bar_w, song_d.sections)])
   ])
