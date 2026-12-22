@@ -1,0 +1,85 @@
+# PATCHES: WILD's units joined to other things in NET (docs/WILD.md, docs/MODELLER-GUIDE.md): a shout in a piano's strings, a
+# bird on a string, machines that strike throats. Each pushes the other back, within the sample. Made into
+# ui/presets/patches.json by node tools/presets.js
+#
+# The mod wheel turns X, which does the most useful thing. Those tagged mpe also take a finger's slide and pressure.
+use "presets"
+let presets = []
+
+def joined(name, group, tags, about, x, net, release)
+  return patch({name: name, cat: "FX", group: group, tags: tags, about: about, patch: {filter: 0, slop: 0,
+    ops: [{type: "NET", vel: 0, pos: x, posY: 0, posZ: 0, net: fill({v: 2, name: name}, net), env: {a: 0, d: 200, s: 100, r: release}}, {}, {}, {}],
+    mod: [{src: 7, dst: "OP A TABLE X", amt: 100}]}})
+end
+
+push(presets, joined("Yeah, held to a piano", "Voices", ["voice", "sympathetic", "mpe"],
+  "Somebody shouts into a piano with the pedal down, and all the notes you play ring one set of strings. The wheel is effort", 30, {
+  slots: [{unit: "shout", level: 0.8}, {unit: "open_strings", level: 1.5}],
+  cables: [["knob.x", "shout.effort", 0.4], ["note.slide", "shout.effort", 0.3], ["note.press", "shout.rough", 0.6]],
+  joints: [["shout.mouth", "open_strings.bridge", "turn"]]}, 3000))
+
+push(presets, joined("Chant in a piano", "Voices", ["crowd", "sympathetic"],
+  "A crowd shouting HEY together, and a piano's strings that go on after them. The wheel brings the thousands", 20, {
+  slots: [{unit: "crowd", level: 0.35, set: {say: 3, together: 1, people: 16, roar: 0.1}}, {unit: "open_strings", level: 4}],
+  cables: [["knob.x", "crowd.roar", 0.9], ["note.press", "crowd.rough", 0.6]],
+  joints: [["crowd.air", "open_strings.bridge", "turn"]]}, 3000))
+
+push(presets, joined("Bell, shouted at", "Voices", ["voice", "bell", "mpe"],
+  "A mouth held against a bell. Slide, or the wheel, makes the bell bigger while it rings", 0, {
+  slots: [{unit: "shout", level: 0.25, set: {word: 11, effort: 0.9}}, {unit: "body", level: 1.5, set: {shape: 5, decay: 5, material: 0.9}}],
+  cables: [["note.slide", "body.size", 0.2], ["knob.x", "body.size", 0.4], ["note.press", "shout.rough", 0.6]],
+  joints: [["shout.mouth", "body.strike", "turn"]]}, 4000))
+
+push(presets, joined("Bird blows a string", "Birds", ["bird", "string", "mpe"],
+  "A bird's beak where the bow would be. The string decides which of its notes are easy. The wheel lengthens each syllable's sweep", 20, {
+  slots: [{unit: "syrinx", level: 0.12, set: {rate: 3, sweep: 1, tone: 0.4, size: 20}}, {unit: "string", level: 4, set: {decay: 2, place: 0.2}}],
+  cables: [["knob.x", "syrinx.sweep", 0.5], ["note.slide", "syrinx.second", 0.5], ["note.press", "syrinx.breath", 0.3]],
+  joints: [["syrinx.beak", "string.contact", "turn", {ratio: 0.1}]]}, 1500))
+
+push(presets, joined("Two birds, one string", "Birds", ["bird", "string"],
+  "One sings what the other must work against: they share a string and each feels the other through it. The wheel parts them", 0, {
+  slots: [{name: "left", unit: "syrinx", level: 0.1, pan: -0.7, set: {rate: 4, sweep: 2, tone: 0.3}}, {name: "right", unit: "syrinx", level: 0.1, pan: 0.7, set: {rate: 3, sweep: 3, shape: 0.25, tune: 7, tone: 0.3}}, {unit: "string", level: 4, set: {decay: 3, place: 0.3}}],
+  cables: [["knob.x", "right.tune", 0.13]],
+  joints: [["left.beak", "string.contact", "turn", {ratio: 0.1}], ["right.beak", "string.contact", "turn", {ratio: 0.1}]]}, 1500))
+
+push(presets, joined("Press on a throat", "Machines", ["machine", "voice"],
+  "Each stroke of a press strikes an iron bar and squeezes a pair of lungs. The wheel is how hard it squeezes", 40, {
+  slots: [{unit: "press", set: {rate: 2, rattle: 0.4, mass: 30}}, {unit: "body", level: 0.5, set: {shape: 2, decay: 0.6}}, {unit: "shout", level: 0.7, set: {word: 0, effort: 0.45, rough: 0.5, scoop: 0, fall: 3}}],
+  cables: [["press.force", "shout.push", 0.4], ["knob.x", "press.speed", 0.3], ["press.turn", "shout.effort", 0.35]],
+  joints: [["press.head", "body.strike"]]}, 600))
+
+push(presets, joined("Gearbox in a growing bell", "Machines", ["machine", "bell", "mpe"],
+  "Teeth that meet at the note, shaking a bell. Slide, or the wheel, makes the bell bigger as it runs", 0, {
+  slots: [{unit: "gears", set: {turn: 4, wear: 0.45, bearing: 0.3, spin: 0.4}}, {unit: "body", level: 2, set: {shape: 5, decay: 1.5}}],
+  cables: [["knob.x", "body.size", 0.5], ["note.slide", "body.size", 0.25], ["note.press", "gears.load", 0.4]],
+  joints: [["gears.shaft", "body.strike"]]}, 2000))
+
+push(presets, joined("Comb over anything", "Machines", ["scrape", "mpe"],
+  "A point drawn over ridges on a bar. Slide, or the wheel, turns the bar to a drum, a plate and a bell under it", 0, {
+  slots: [{unit: "scrape", set: {rough: 0.35, weight: 3}}, {unit: "body", level: 3, set: {shape: 2, decay: 0.8}}],
+  cables: [["knob.x", "body.shape", 0.5], ["note.slide", "body.shape", 0.4], ["note.press", "scrape.weight", 0.5]],
+  joints: [["scrape.point", "body.strike"]]}, 1200))
+
+push(presets, joined("Drum under ice", "Ice and radio", ["ice", "drum"],
+  "A drum heard through a sheet of lake ice: its high notes reach you first, so every blow falls. The wheel is how much ice", 60, {
+  slots: [{unit: "hammer"}, {unit: "body", level: 0.1, set: {shape: 3, decay: 0.4}}, {unit: "ice", level: 1.5, set: {far: 0.3, depth: 0.8, shore: 0.45}}],
+  cables: [["body", "ice.in", 1], ["knob.x", "ice.far", 0.6]],
+  joints: [["hammer.head", "body.strike"]]}, 2500))
+
+push(presets, joined("Shout under ice", "Ice and radio", ["ice", "voice"],
+  "Somebody yelling from the other side of a frozen lake. The wheel moves them further off", 40, {
+  slots: [{unit: "shout", level: 0.05, set: {word: 2}}, {unit: "ice", set: {far: 0.2, depth: 0.7, shore: 0.5, ring: 0.7}}],
+  cables: [["shout", "ice.in", 1], ["knob.x", "ice.far", 0.7]]}, 2500))
+
+push(presets, joined("Startled crickets", "Swarms", ["insect", "machine"],
+  "A field of crickets, each in its own time, until a press lands and they all jump together. The wheel is how easily they startle", 100, {
+  slots: [{unit: "press", set: {rate: 0.5}}, {unit: "body", level: 0.4, set: {shape: 2, decay: 0.4, follow: 0.5}}, {unit: "swarm", set: {count: 14, tune: 24, chirp: 5, together: 0.25, apart: 1.5, wing: 0.7}}],
+  cables: [["body", "swarm.hear", 1], ["knob.x", "swarm.startle", 1]],
+  joints: [["press.head", "body.strike"]]}, 800))
+
+push(presets, joined("Person into bird", "Voices", ["voice", "bird", "mpe"],
+  "Slide a finger up the key, or turn the wheel, and whoever is shouting turns into a bird, on one string all the while", 0, {
+  cube: [
+    {slots: [{unit: "shout", level: 1, set: {word: 5, pace: 0.5}}, {unit: "string", level: 1.5, set: {decay: 2}}], joints: [["shout.mouth", "string.contact", "turn"]]},
+    {slots: [{unit: "syrinx", level: 0.8, set: {tune: 12, sweep: 4, rate: 5}}, {unit: "string", level: 3, set: {decay: 2}}], joints: [["syrinx.beak", "string.contact", "turn", {ratio: 0.1}]]}],
+  place: [0, 0, 0], paths: [["knob.x", "x", 1], ["note.slide", "x", 1]]}, 1500))

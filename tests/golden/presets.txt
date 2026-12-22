@@ -54,6 +54,8 @@ patch BREATH AND SAW	89d8115e1e98c59f
 patch BREATHY WIND	319fd13f06f5aca3
 patch BRIGHT PIANO	c49c860815ad6033
 patch BUTTERFLY DRONE	8d8aaa15f47e50e0
+patch Bell, shouted at	8a5ac5c51ef00f1b
+patch Bird blows a string	03019859b25fcce7
 patch Bird on a cello	503f11c96be5243f
 patch Brake squeal	9f2c232084256543
 patch CANTOR	95bba408c79d4b3f
@@ -128,7 +130,9 @@ patch CUBE TRUMPET	a534a40fada0c73b
 patch CUBE TUBA	7cbfe0eec16ec843
 patch CUBE VIOLIN	099bbc0417b06b6f
 patch CURVED BASS	cfbf630b66895f1b
+patch Chant in a piano	e4c9618b68ec9e03
 patch Choir in a bell	96525581169ffa6b
+patch Comb over anything	421fdc72742f8e23
 patch Crane call	b3f4285a2ae1b18b
 patch Crickets that agree	aca25cd94ca1f764
 patch Crowd, chanting	e8a26052817a247a
@@ -142,6 +146,7 @@ patch DRONE STRING	70176459390bfa09
 patch DULCIMER	23eaa97ea32af0c6
 patch DUST	b64fbb7e3ee66cdf
 patch Drum into bell	7a488afc45e9d807
+patch Drum under ice	d3140b25788697cf
 patch ECHO PLUCK	2355dc9c13d7dc97
 patch EP 86	4ddab60e9e839af8
 patch ERHU	978a9121ec44c867
@@ -233,6 +238,7 @@ patch GRAIN DUST	6748d6737507f9eb
 patch GRAIN PIANO	c09afbaa5f4dad8f
 patch GRAND PIANO	769734783327b4bf
 patch Gear train	39eb86962ce7baef
+patch Gearbox in a growing bell	131c0f4345668a9f
 patch Go, gated	08246815b7fea0cb
 patch HALO PAD	f4f3c1a9e3c24609
 patch HAMMERED VOICE	0127ec77f9c5ecf3
@@ -276,11 +282,13 @@ patch MODEL BASS CLARINET	a537aeae2327b1af
 patch MODEL BASSOON	d2807c87b515a847
 patch MODEL BRASS SECTION	3845af03c75debae
 patch MODEL CELESTA	0b6e141aa1f2039f
+patch MODEL CELLO	37d0a75119e6d793
 patch MODEL CHIMES	333706f25b98841b
 patch MODEL CLARINET	abc49067c381d3db
 patch MODEL CLAVINET	7f1174700014b5db
 patch MODEL CONTRABASSOON	f7b4c6921c2b19d7
 patch MODEL CROTALES	a30cf0e1f589138b
+patch MODEL DOUBLE BASS	ab56709541f4ca57
 patch MODEL DULCIMER	87a5f9a292cd35d7
 patch MODEL ELECTRIC BASS	d9c63bdf09441c5f
 patch MODEL ELECTRIC GUITAR	a118df845988e72b
@@ -318,6 +326,7 @@ patch MODEL SOPRANO	c6e9cad724b31d17
 patch MODEL STAGE GRAND	37f9b0a3189ca28f
 patch MODEL STEEL GUITAR	a23911eddd945c97
 patch MODEL STEEL PAN	5915b99b52df58b3
+patch MODEL STRING QUARTET	60a8d0a43032fe3e
 patch MODEL TENOR	63698be208a7cdaf
 patch MODEL TENOR GROWL	19b73ac09884513f
 patch MODEL TENOR SUBTONE	fd0cb881bb642b13
@@ -331,6 +340,8 @@ patch MODEL UPRIGHT	6edc92b971dad897
 patch MODEL UPRIGHT BASS	e170e01b19ebf47b
 patch MODEL VIBES MOTOR	5c00c5c2bf114b5b
 patch MODEL VIBRAPHONE	91ea0c844be0cc9f
+patch MODEL VIOLA	48b58be0e2795f2b
+patch MODEL VIOLIN	3cd609abdf63225f
 patch MODEL XYLOPHONE	1b1623af2382dd73
 patch MUSIC BOX	79c573b6f7a7a9ef
 patch MUTED GUITAR	3e8c8273e69c1a0f
@@ -363,10 +374,12 @@ patch PULSAR WAVES	86b3c944dd3b92b3
 patch PULSE LEAD	48df7e2404386823
 patch PULSE TRI ORGAN	a0326b24f15b82d3
 patch PWM STRINGS	74fb3d66354a6995
+patch Person into bird	1bca29e4449dfe97
 patch Piano, answered	d7be5f8fbfe66f8f
 patch Press hit	0cfd44d3335f38f3
 patch Press in a throat	eb8defb81c26396f
 patch Press line	950bde78ad250073
+patch Press on a throat	b52e42444b66c3bb
 patch QUILL AND SQUARE	5eca479b6efb604b
 patch RATCHET BASS	b511c6b5ad4570af
 patch RATIO BELL	08f6dcc70be5882b
@@ -447,10 +460,12 @@ patch SYNTH BASS	296aff42be280867
 patch SYNTH BRASS	5d23e187be73e5db
 patch SYNTH PLUCK	7322bda0757d7b9c
 patch SYNTH STRINGS	390e1aa9817424c6
+patch Shout under ice	f29135622e817413
 patch Shouted stack	90d574a10699bb31
 patch Shouter, held	a0308d7381811d0f
 patch Slow sine bird	9d9775fa3e67c4fb
 patch Small bird	c59386ac0f16ff43
+patch Startled crickets	abc782d268a15863
 patch Steam engine	47a67ae8574980a3
 patch Steam whistle	0d32a5259115f97f
 patch Stone, rolling	8ffb2c8700620503
@@ -475,6 +490,7 @@ patch TWELVE STRING	161eb234080f7172
 patch TWO INTO TWO	f97d35aee2cb7c7f
 patch Thrush in threes	58dc4a70ec11536f
 patch Train stops	c1b69c00effb0cdb
+patch Two birds, one string	5443680109e248a5
 patch Two in one throat	961c8da3e07ca443
 patch UKULELE	91991b8e0290bf83
 patch UPRIGHT BASS	1f1cdcf3887bdfcf
@@ -498,4 +514,5 @@ patch WOW BASS	8180fcb2718b3527
 patch Whale	990e1b40e23753fb
 patch Woo, high	64ae828d2f16a197
 patch XYLOPHONE	1f29a9410178b9e5
+patch Yeah, held to a piano	3386898e7490573a
 patch Yeah, short	b2c6138009e7e9d3

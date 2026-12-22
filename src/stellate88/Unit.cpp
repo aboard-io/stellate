@@ -10,6 +10,7 @@ namespace unit {
 
 const std::vector<const Decl*>& kindDecls(); // UnitsKind.cpp
 const std::vector<const Decl*>& partDecls(); // UnitsPart.cpp
+const std::vector<const Decl*>& wildDecls(); // UnitsWild.cpp
 
 const std::vector<const Decl*>& all() {
     static const std::vector<const Decl*> list = [] {
@@ -18,6 +19,7 @@ const std::vector<const Decl*>& all() {
         S88_UNITS(S88_UNIT_LIST)
 #undef S88_UNIT_LIST
         for (const Decl* d : partDecls()) v.push_back(d);
+        for (const Decl* d : wildDecls()) v.push_back(d);
         for (const Decl* d : kindDecls()) v.push_back(d);
         return v;
     }();

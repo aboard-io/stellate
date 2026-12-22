@@ -1,8 +1,10 @@
 // WILD's models by themselves (docs/WILD.md): one note to a WAV, or measured, without a song or an engine.
+//   build/s88wild net '{"slots": [...]}'|FILE out.wav [note=60 secs=2 hold=1.5 vel=0.8 seed=3 x= y= z=]
 //   build/s88wild play MODEL out.wav [note=60 secs=2 hold=1.5 vel=0.8 bpm=120 pos= posY= posZ= dens= detune= snap= cons= damp= breath= sub= feed=HZ]
 //   build/s88wild song song.json out.wav SECS       a whole song through the engine (run from the repository's root)
 //   build/s88wild fuzz [rounds]     every model at chance settings, moved and pushed at chance: nothing breaks
 //   build/s88wild cost              each model's time a sample
+#include "../../tests/NetPlay.h"
 #include "../../src/stellate88/Kinds.h"
 #include "../../src/stellate88/Model.h"
 #include "../../src/stellate88/Studio.h"
@@ -79,6 +81,24 @@ int main(int argc, char** argv) {
         double e = 0, p = 0;
         for (size_t i = 0; i < L.size(); ++i) { e += 0.5 * (double(L[i]) * L[i] + double(R[i]) * R[i]); p = std::max(p, double(std::max(std::fabs(L[i]), std::fabs(R[i])))); }
         std::printf("%s rms %.3f peak %.3f\n", argv[2], std::sqrt(e / double(L.size())), p);
+        return 0;
+    }
+    if (what == "net" && argc > 3) { // a patch of units (docs/MODELLER-GUIDE.md), as text or a file of it
+        std::map<std::string, double> a;
+        for (int i = 4; i < argc; ++i) if (const char* q = std::strchr(argv[i], '=')) a[std::string(static_cast<const char*>(argv[i]), q)] = std::atof(q + 1);
+        auto get = [&](const char* k, double v) { return a.count(k) ? a[k] : v; };
+        std::string j = argv[2]; if (j[0] != '{') { std::ifstream f(j); std::stringstream b; b << f.rdbuf(); j = b.str(); }
+        NetPlay n(j); if (!n.ok) { std::printf("%s\n", n.why.c_str()); return 1; }
+        n.note(get("note", 60), float(get("vel", .8)), uint32_t(get("seed", 3)));
+        n.c.knob[0] = float(get("x", 0)); n.c.knob[1] = float(get("y", 0)); n.c.knob[2] = float(get("z", 0));
+        const double hold = get("hold", 1.5), secs = get("secs", 2);
+        const auto t0 = std::chrono::steady_clock::now();
+        const auto y = n.play(secs, [&](double t) { n.c.held = t < hold; });
+        const double ns = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() * 1e9 / double(y.size() / 2);
+        std::vector<float> L, R; double e = 0, p = 0; bool bad = false;
+        for (size_t i = 0; i < y.size(); i += 2) { L.push_back(y[i]); R.push_back(y[i + 1]); e += .5 * (double(y[i]) * y[i] + double(y[i + 1]) * y[i + 1]); p = std::max(p, double(std::max(std::fabs(y[i]), std::fabs(y[i + 1])))); bad = bad || !std::isfinite(y[i] + y[i + 1]); }
+        wav(argv[3], L, R);
+        std::printf("rms %.3f peak %.3f, %.0f ns a sample%s\n", std::sqrt(e / double(L.size())), p, ns, bad || n.run.broken() ? ", BROKEN" : "");
         return 0;
     }
     if (what == "song" && argc > 4) {

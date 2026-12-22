@@ -2,6 +2,7 @@
 // the whole of it: how it swells and stops, how its pitch moves, how bright and how rough it is. What is printed is the
 // middle and the spread of a folder, never one file's. The recordings are studied and stay where they are.
 //   node tools/wild/shouts.mjs FOLDER [name pattern]      a folder of recordings (read only)
+//   node tools/wild/shouts.mjs unit ['{"rough":0.4}']     the unit shout (UnitShout.cpp), the same spread
 //   node tools/wild/shouts.mjs model                      SHOUT over its words, two sizes and three efforts (build/s88wild)
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -45,7 +46,12 @@ const [, , what, like] = process.argv;
 if (what) {
   const dir = mkdtempSync(join(tmpdir(), 's88shout-')), w = join(dir, 'a.wav'), rows = [];
   const add = () => { const a = readWav(readFileSync(w)); rows.push(shout(a.data, a.sr)); };
-  if (what === 'model') {
+  if (what === 'unit') {
+    const set = JSON.parse(like || '{}');
+    for (const [size, note] of [[1, 52], [1, 59], [1.18, 64], [1.18, 71]]) for (const effort of [0.65, 0.8, 0.95]) for (let word = 1; word < 12; ++word) {
+      execFileSync('build/s88wild', ['net', JSON.stringify({ slots: [{ unit: 'shout', set: { size, effort, word, ...set } }] }), w, 'secs=1.6', 'hold=0.3', 'vel=1', `note=${note}`]); add();
+    }
+  } else if (what === 'model') {
     for (const [posY, note] of [[54, 52], [54, 59], [76, 64], [76, 71]]) for (const pos of [80, 100, 120]) for (let word = 1; word < 12; ++word) {
       execFileSync('build/s88wild', ['play', 'SHOUT', w, 'secs=1.6', 'hold=0.3', 'vel=1', `note=${note}`, `posY=${posY}`, `pos=${pos}`, 'posZ=24', `cons=${word * 9}`, 'dens=0']); add();
     }
