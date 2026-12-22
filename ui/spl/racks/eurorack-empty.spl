@@ -1,0 +1,19 @@
+# EMPTY CASE: the key and the way out, three rows of 104 HP, and nothing else.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-empty.spl
+# @icon T_OSC
+# @title Empty case
+# @about The key, an oscillator to hear, the way out, and three empty rows.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("EMPTY CASE", 3, 104)
+let k = keyed(r, "KEYS")
+let o = oscillator(r, "OSCILLATOR", 1)
+let a = amplifiers(r, "VCA")
+let y = output2(r, "OUTPUT")
+cords([[o.tri, a.in1], [k.gate, a.cv1], [a.out1, y.in1]])
+
+play(r, 60)
+pattern.len value=16
+note.add notes=[{s: 0, n: 57, l: 4, v: 100}, {s: 8, n: 60, l: 4, v: 100}]
+say "EMPTY CASE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

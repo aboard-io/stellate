@@ -21,45 +21,51 @@ int main(){
         c.sr=rate;c.wave=k.wave;c.note=k.note;c.hz=440*std::exp2((k.note-69)/12.);c.vel=.65f;
         c.pos=k.pos/127.f;c.posY=k.posY/127.f;c.posZ=k.posZ/127.f;
         c.player=.58f;c.handling=.58f;c.seed=13;
-        String old{},next{},other{};
-        float a[memLen]{},b[memLen]{},d[memLen]{};
-        Mem from{a,&old},to{b,&next},cross{d,&other};
-        k.model.start(from,c);
-        for(int j=0;j<rate*.2;++j)k.model.tick(from,0);
-        const float speed=old.speed;
-        const float point=old.target;
+        // The track's bow, as the engine keeps it from note to note (BowPlayer.h).
+        s88::bow::BowHand hand;
+        c.hand=&hand;c.n=16;c.env=.8f;
+        String one{},two{};
+        float a[memLen]{},b[memLen]{};
+        Mem first{a,&one},other{b,&two};
+        const auto play=[&](Mem m,double seconds){
+            double power=0;const int n=int(rate*seconds/16);
+            for(int i=0;i<n;++i){
+                c.now+=16;k.model.block(m,c);
+                for(int j=0;j<16;++j){const float x=k.model.tick(m,0);assert(std::isfinite(x));if(i>n/2)power+=x*x;}
+            }
+            return power;
+        };
+        k.model.start(first,c);
+        assert(play(first,.2)>1e-5);
+        // Lifted, the bow stays where it was: the lanes no longer reach it.
+        const float speed=one.speed,point=one.target;
         c.held=false;c.posY=.9f;c.posZ=40/127.f;
-        k.model.block(from,c);
-        assert(old.target==point && old.speed==speed);
-        c.held=true;c.note=k.note+2;c.hz*=std::exp2(2/12.);c.connection=.58f;
-        c.posY=(k.posY+4)/127.f;c.posZ=(64+direction*24)/127.f;
-        k.model.start(cross,c);
-        assert(!connectBow(cross,from,false));
-        assert(!other.caught && other.heat==old.heat);
-        for(float x:d)assert(x==0);
-        k.model.start(to,c);
-        if(direction<0){
-            assert(!connectBow(to,from,true));
-            assert(!next.caught && next.heat==old.heat);
-        }else{
-            assert(connectBow(to,from,true));
-            assert(next.caught && next.vel==old.vel && next.pressure==old.pressure);
-            assert(b[HALF-1]==.97f*a[(old.w-1)&(HALF-1)]);
-        }
-        double power=0;
-        for(int j=0;j<rate*.2;++j){
-            float x=k.model.tick(to,0);
-            assert(std::isfinite(x));
-            if(j>rate*.1)power+=x*x;
-        }
-        assert(next.vel*direction>0 && power>1e-5);
+        k.model.block(first,c);
+        assert(one.target==point && one.speed==speed);
+        c.posY=k.posY/127.f;c.connection=.58f;
+        // Another string: its waves start from nothing, the arm goes on, if it is still going the same way.
+        c.now+=16;c.note=k.note+2;c.hz*=std::exp2(2/12.);c.held=true;
+        c.posZ=(64+direction*24)/127.f;
+        const auto was=hand;
+        k.model.start(other,c);
+        assert(!two.caught);
+        for(float x:b)assert(x==0);
+        assert(hand.taken==(direction>0));
+        if(direction>0)assert(two.heat==was.heat && two.carried==was.up);
+        // The same string: the voice goes on with its own waves, or turns the bow on them.
+        assert(play(first,.2)>1e-5);
+        assert(one.vel*direction>0 && one.caught);
+        // Too late: the arm has left the string.
+        String late{};float d[memLen]{};
+        c.now+=uint64_t(.05*rate);
+        k.model.start(Mem{d,&late},c);
+        assert(!hand.taken && late.carried==0);
         // A direction lane can arrive just after note-on.
         c.posZ=(64-direction*24)/127.f;
-        k.model.block(to,c);
-        for(int j=0;j<rate*.05;++j)assert(std::isfinite(k.model.tick(to,0)));
-        assert(next.direction*direction<0 && next.vel*direction<0);
-        c.pos=0;
-        k.model.start(cross,c);
-        assert(!connectBow(cross,from,true));
+        play(first,.05);
+        assert(one.direction*direction<0 && one.vel*direction<0);
+        // Held then let go for long enough, the next stroke is a new one.
+        c.held=false;play(first,.1);
+        assert(!one.caught);
     }
 }

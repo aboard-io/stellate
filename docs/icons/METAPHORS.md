@@ -382,7 +382,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `fx:GATED` | 12, 16, 24 | a fence: the reverb cut short | insert.type, fx.type |
 | `fx:ECHO` | 12, 16, 24 | repeats, dying away | insert.type, fx.type, effects/machine-echo.spl |
 | `fx:PING-PONG` | 12, 16, 24 | a bat and its ball: left, right | insert.type, fx.type, effects/ping-pong.spl |
-| `fx:ENSEMBLE` | 12, 16, 24 | three singers: a chorus | insert.type, fx.type, effects/ensemble-c.spl, effects/ensemble.spl |
+| `fx:ENSEMBLE` | 12, 16, 24 | three singers: a chorus | insert.type, fx.type, effects/ensemble.spl |
 | `fx:FLANGER` | 12, 16, 24 | a comb | insert.type, fx.type, effects/flanger.spl |
 | `fx:PHASER` | 12, 16, 24 | a swirl | insert.type, fx.type |
 | `fx:TAPE ECHO` | 12, 16, 24 | a reel of tape, the tape wound on it | insert.type, fx.type, effects/float-delay.spl |

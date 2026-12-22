@@ -18,7 +18,7 @@ Table: Functions of racks
 
 | Function | What it does |
 | --- | --- |
-| [`rack`](#rack) | Makes a new voice design with nothing in it but the key and the output, and opens it on the DESIGN page. |
+| [`rack`](#rack) | Makes a new voice design with nothing in it but the key and the output. |
 | [`row`](#row) | Starts the next row of the cabinet. |
 | [`style`](#style) | Sets the look of the faceplates made after it, and gives the rack the colours of that look to choose from. |
 | [`colourways`](#colourways) | Lists the colours that a style can wear. |
@@ -52,7 +52,7 @@ Table: Functions of racks
 rack(name)
 ```
 
-Makes a new voice design with nothing in it but the key and the output, and opens it on the DESIGN page.
+Makes a new voice design with nothing in it but the key and the output.
 
 Table: Parameters of rack
 

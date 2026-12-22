@@ -2,7 +2,7 @@
 
 The sound engine (`src/stellate88`) as it was in December 2026, what was changed, and what is worth doing next. Every number came from the tools named beside it, on one Mac that was also building other things, so read the CPU figures as rough. Nobody has listened to any of this.
 
-A song made before these changes plays as it did. `s88golden` renders 461 older presets and 23 songs to the same samples, bit for bit, and compares the SIMD voices with the scalar ones.
+Nothing old is kept. Every song uses the same oscillators, the same limits and the same parameters, and the shipped songs were converted once. `s88golden` holds the sound of 410 presets and 26 songs, and compares the SIMD voices with the scalar ones.
 
 ## What it is
 
@@ -18,9 +18,9 @@ A song made before these changes plays as it did. `s88golden` renders 461 older 
 | --- | --- | --- | --- |
 | Mix path | 32 or 64-bit float | Float, residue −128.8 dB | The same |
 | Tracks | Hundreds | 8 | 16, and 32 measured |
-| Limits | The computer | 256 operator slots, 2 MB, 1536 effect cycles, in every song | None in a new song. Each can be set |
-| Saw aliasing under 20 kHz, worst note | −60 to −100 dB | −28.5 dB | −87.8 dB in a new song |
-| Saw at 15 kHz | Flat | −4.0 dB | 0.0 dB in a new song |
+| Limits | The computer | 256 operator slots, 2 MB, 1536 effect cycles, in every song | None. Each can be set |
+| Saw aliasing under 20 kHz, worst note | −60 to −100 dB | −28.5 dB | −87.8 dB |
+| Saw at 15 kHz | Flat | −4.0 dB | 0.0 dB |
 | FM feedback at full, worst note | Oversampled | +5.8 dB of alias | The same. See the plan |
 | An imported sample | Its own rate | 32 kHz, straight lines between samples | Its own rate up to 48 kHz |
 | Per-note expression | MPE | Channel bend and pressure | MPE, recorded and played back |
@@ -32,7 +32,7 @@ A song made before these changes plays as it did. `s88golden` renders 461 older 
 
 ### Sixteen tracks
 
-`numTracks` is 16. The first eight tracks' host parameters keep their ids and their places. Tracks 9 to 16 are appended, which makes 273. The plugin has 16 stereo outputs as well as the mix.
+`numTracks` is 16. The host parameters are one block of 15 for each track, all alike (11 for its strip and sound, 4 for its EQ), then 33 for the song: 273. The plugin has 16 stereo outputs as well as the mix.
 
 Eight was hard to pass because the number was written into the screens, the parameter list, the plugin's outputs and the fold that packs a longer song into eight. The engine itself did not mind: 32 tracks also built and ran.
 
@@ -42,7 +42,7 @@ Eight was hard to pass because the number was written into the screens, the para
 | 16 | 1.1% | 24% (128) | 5.4 MB |
 | 32 | 2.1% | 42% (256) | 9.5 MB |
 
-Going to 32 is a one-line change in the engine (`-DS88_TRACKS=32`). It adds 240 host parameters and needs screens that can show 32 rows.
+Going to 32 is a one-line change in the engine (`-DS88_TRACKS=32`). It adds 240 host parameters, which move the song's along, and needs screens that can show 32 rows.
 
 ### LIMITS
 
@@ -60,15 +60,19 @@ Going to 32 is a one-line change in the engine (`-DS88_TRACKS=32`). It adds 240 
 | `memory` | 64 to 1048576 KB | Samples, tables, takes and cubes together |
 | `converter` | `CLEAN`, `LADDER`, `8-BIT` | Every track's, unless the track has its own |
 
-There are seven presets, from `FREE` to `3 VOICES`. A song with no `limits` keeps the rules it was made under. A new song has `limits: {}`, which is everything free.
+There are seven presets, from `FREE` to `3 VOICES`. A song with no `limits` is free. An operator budget of 256 is `limits.operators`, not a mode of the machine.
 
 Set them from the console or a script with the `limits.*` commands, or from code with `M.call('limits', 'NAME' or {...})`. The call returns the limits, what the song uses of each, and the presets, which is what a page needs. **There is no page yet.**
 
-### Clean oscillators (rev D)
+### Clean oscillators
 
-`song.machine.dsp` is `D` in a new song. The step in a saw, a pulse, SUPERSAW and SUB is then band-limited by a 24-sample windowed sinc in place of a 4-sample spline (`Antialias.h`, `FineStep`). Eight voices of four saws went from 1.85% to 2.3% of a core. Loudness is within 0.1 dB.
+There is one set of oscillators, for every song. The step in a saw, a pulse, SUPERSAW and SUB is then band-limited by a 24-sample windowed sinc in place of a 4-sample spline (`Antialias.h`, `FineStep`). Eight voices of four saws went from 1.85% to 2.3% of a core. Loudness is within 0.1 dB.
 
-Songs marked `B` or `C`, or not marked, are untouched. REV D on the MIX page turns it on for an older song. The demo songs stay on `C`.
+Moving the shipped sounds to them changed 45 of 410 presets and 15 of 26 songs. The level moved by 0.04 dB at most, except QUARTERLY RESULTS, which is 0.13 dB louder with a peak 1.15 dB higher.
+
+### A new song starts plain
+
+Glue and tape are 0 unless a song sets them. They used to start at 30 and 20. The shipped songs have those numbers written in, and render the same samples as before. The presets are heard without them, so some are louder on their own: Music box, model, by 3.7 dB, and the others by 0.8 dB or less.
 
 ### Samples keep their rate
 
@@ -105,29 +109,18 @@ Known gaps:
 
 ### Names
 
-`PERIOD`, the 16-bit converter at 39 kHz, is now `LADDER`. A song that says `PERIOD` still opens. The story of a 1988 machine is out of the engine's settings, defaults and comments. Names on screen such as MXA-88 and DSP-88 are left for the docs and UX streams.
+`PERIOD`, the 16-bit converter at 39 kHz, is now `LADDER`. The story of a 1988 machine is out of the engine's settings, defaults and comments. Names on screen such as MXA-88 and DSP-88 are left for the docs and UX streams.
 
 ## The plan, ranked
 
-Nothing old has to be kept (`docs/ux/STREAMS.md`, 22 December 2026). So the first work after the merge with the modeller is to take the old paths out, not to add to them:
-
-- Rev B and C, and the switch between revisions. Every song is on the clean oscillators.
-- `machine.expanded`, its memory rules and its card. A song without limits is free.
-- The host parameters in two parts. One block for each track, all alike, then the song's.
-- The `PERIOD` alias. `LADDER` and `8-BIT` stay as effects.
-- The shipped songs converted once, with the glue and tape they rely on written into them, so that new songs can start with neither.
-
-After that:
-
-| | What | Why | Cost | Risk | Old songs change |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Oversample FM with feedback, and phase distortion, 2 or 4 times in rev D | The worst aliasing left: +5.8 dB for FM feedback at full, −30 dB for the resonant PD shapes | Medium. Up to twice the CPU for those operators | Feedback sounds different when it is oversampled, so presets need levelling and hearing | No, rev D only |
-| 2 | A page for LIMITS and one for MPE | Both work and neither can be seen | Small, UX | Low | No |
-| 3 | GLUE and TAPE at 0 in a new song | A new song starts with 30 of glue and 20 of tape on the master. A DAW starts with nothing | One line in `M.MIX_DEFAULTS` | New songs get a little quieter and plainer. Needs ears | No |
-| 4 | 32 tracks | People expect it | Small in the engine, large on screen | Tracks 17 to 32 must be appended to the host's parameters | No |
-| 5 | Stereo samples | An import is mixed to mono | Medium: the sample path, SIMD, memory | Medium | No |
-| 6 | Band-limit the triangle's corners and the combined waves | They alias too, more quietly | Small | Low | No, rev D only |
-| 7 | More than one core | See below | Large | High | No |
+| | What | Why | Cost | Risk |
+| --- | --- | --- | --- | --- |
+| 1 | Oversample FM with feedback, and phase distortion, 2 or 4 times | The worst aliasing left: +5.8 dB for FM feedback at full, −30 dB for the resonant PD shapes | Medium. Up to twice the CPU for those operators | Feedback sounds different when it is oversampled, so presets need levelling and hearing |
+| 2 | A page for LIMITS and one for MPE | Both work and neither can be seen | Small, UX | Low |
+| 3 | 32 tracks | People expect it | Small in the engine, large on screen | A host's list grows to 513 parameters |
+| 4 | Stereo samples | An import is mixed to mono | Medium: the sample path, SIMD, memory | Medium |
+| 5 | Band-limit the triangle's corners and the combined waves | They alias too, more quietly | Small | Low |
+| 6 | More than one core | See below | Large | High |
 
 Several cores are not worth it yet. A full 16 tracks of 8 voices took 20 to 24% of one core, and 256 voices took about 40%. In the browser, threads need special server headers. Rendering tracks on a few threads would be the way in, since each track's voices and inserts are independent until the mix. Rendering ahead, as DAWs do for tracks nobody is playing, would come after that.
 

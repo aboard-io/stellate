@@ -1,0 +1,39 @@
+# MATRIX STEPPER: the 1050 opens its eight inputs in turn, one row of eight. Oscillators, their octaves and a breath of noise
+# stand on lines 1 to 6, linked down to it; what it lets through comes back up line 9 to the 1006.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/matrix-cabinet-stepper.spl
+# @icon T_OSC
+# @title Matrix Stepper
+# @about Eight sources, one at a time: the mix-sequencer cutting a chord into a rhythm.
+use "matrix-systems"
+
+track.select t=1
+let r = rack("MATRIX STEPPER")
+let c = maincabinet(r)
+sequencewing(r, c)
+for l in [1, 2, 3, 4, 5, 9]
+  linked(0, "above", l)
+end
+sound(1, [c.osc1.saw, c.mixseq.ch1, c.mixseq.ch4])
+sound(2, [c.osc2.square, c.mixseq.ch3, c.mixseq.ch7])
+sound(3, [c.osc1.pulse, c.mixseq.ch2])
+sound(4, [c.osc2.saw, c.mixseq.ch6, c.mixseq.ch8])
+sound(5, [c.noise.white1, c.mixseq.ch5])
+sound(9, [c.mixseq.both, c.filt.in1])
+sound(10, [c.filt.amp])
+turn("1004 OSC 2", "tune", "v", 1.5)
+turn("1050 MIXSEQ", "one", "v", 1)
+turn("1050 MIXSEQ", "hz", "hz", 8)
+turn("1050 MIXSEQ", "ch5", "amt", 0.35)
+turn("1006 FILTAMP", "cut", "v", 5)
+turn("1006 FILTAMP", "ladder", "res", 0.35)
+turn("1006 FILTAMP", "i1", "amt", 1)
+control(1, [c.env.env1, c.filt.acv1])
+control(2, [c.env.env2, c.filt.fcv1])
+turn("1006 FILTAMP", "fa1", "b", 1.5)
+shape("1003 ENVELOPES", 1, 3, 500, 0.9, 200)
+shape("1003 ENVELOPES", 2, 900, 900, 0.6, 200)
+
+play(r, 300)
+pattern.len value=32
+note.add notes=[{s: 0, n: 45, l: 16, v: 106}, {s: 16, n: 48, l: 16, v: 106}]
+say "MATRIX STEPPER: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

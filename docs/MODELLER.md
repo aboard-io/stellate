@@ -105,3 +105,62 @@ Ideas to build, best first:
 8. SPL words, the editor's data, the documentation.
 
 Instruments wait until step 4: the bird, shouts, machines, and the world instruments with new recordings.
+
+## 9. Where it stands, 22 December 2026
+
+How to write a patch or a unit is in [MODELLER-GUIDE.md](MODELLER-GUIDE.md).
+
+| Item | State |
+| --- | --- |
+| 1. Shipped content | The presets and songs with stored hashes render as before, apart from those that play bowed strings: five presets and FUGUE STELLATE, which now have their wood. Nothing has been converted to a new format, and the old readers remain. |
+| 2. A model in one file | True of units: one file, with `S88_UNIT(name)` in it, and no list to edit. It is then in NET patches and SPL. There is no editor for a patch yet, and the fitter does not read declarations. |
+| 3. Reed on a cello | Passes: 0.9 to 3.9 cents flat over keys 36 to 60. |
+| 4. Shout on a piano | Passes with a stand-in, the `crowd` unit on `open_strings`. One voice costs 34 and eight cost 57, where the strings alone are 24. No shouting voice exists. |
+| 5. Growing drum | Passes: the energy never rises, the pitch falls an octave, no jump. |
+| 6. Slurs | Passes: one string voice and one bow a track. The median dip is under 1 dB, from 5 to 7 on poly tracks. |
+| 7. MPE | Passes on the branch `modeller-mpe`, which merges the engine stream: the other note changes by exactly nothing. |
+| 8. Fuzzing | `tests/fuzz/fuzz_net.cpp`. It found a recorder driven past sense at 2,570 times full scale. A unit's output now bends over from 16 and stays under 32. It also found that the FM table was read one point past its end, in FM voices everywhere; mended. |
+| 9. Cost | Below. |
+
+Costs are for one voice, against one `osc` in a patch (about 30 ns a sample on a busy machine).
+
+| Unit | Cost | Unit | Cost |
+| --- | --- | --- | --- |
+| open_strings | 24 | body | 3.8 |
+| string | 4.4 | tube | 3.6 |
+| cello | 3.2 | crowd | 2.7 |
+| doorstop | 2.4 | wood (violin) | 2.2 |
+| filter, delay, drive, noise, gain | 0.9 to 1.1 | hammer, bow, reed, lips, fold, jet | 0.5 |
+
+A joint held rigid costs 1.0, a spring 1.2 and a turn 1.2. A cube of eight patches with two joints costs 14.
+
+Added after the first machines and voices were built on units:
+
+- **The song's time.** `Block::song` has the beat at the block's first sample, its step, the tempo and whether the song plays. Patches have `song.beat`, `song.bar` and `song.tempo`. A kind has `beat` and `running` beside `bpm`.
+- **A kind as a unit** has its `detune`, `sub` and `pw` fields too.
+- **The bowed strings keep books.** `work()` is what the bow gave and `lost()` is what is neither on the string nor gone through a port. The second must never fall. Over five ways of joining a cello, still and with every setting moving, it dips by at most 2.5% of the most the string held, which is the sample counted at one end or the other.
+- **A player may belong to the instrument.** One bow, motor or press then plays every note's string, across the same 16-sample line as the other shared units. It has no note of its own: its pitch is 440 Hz and it is always held.
+
+Still to do: ports on the piano, guitar, reeds, brass and struck models; quality settings; one format for patches; slots counted by LIMITS (the engine stream has the setting).
+
+### Which other models are too smooth
+
+`tools/model_lab/smooth.py`, recorded against modelled, the median note. Nothing was changed.
+
+| Model | Scatter of the partials, dB | Scatter of their decay rates, octaves | Between the partials, first 120 ms, dB |
+| --- | --- | --- | --- |
+| Nylon guitar | 6.8, 5.1 | 0.4, 0.1 | -20, -14 |
+| Steel guitar | 7.7, 3.5 | 0.5, 0.2 | -9, -7 |
+| Electric guitar | 6.6, 7.7 | 0.5, 0.2 | -32, -33 |
+| Upright bass | 6.9, 5.5 | 0.4, 0.4 | -12, -16 |
+| Harp | 6.9, 3.8 | 0.5, 0.2 | -14, -20 |
+| Ukulele | 6.4, 3.4 | 0.3, 0.1 | -16, -19 |
+| Banjo | 6.3, 3.5 | 0.4, 0.1 | -11, -26 |
+| Grand (PIANO) | 5.2, 4.9 | 0.7, 0.4 | -20, -23 |
+| Stage grand | 5.4, 4.5 | 0.7, 0.1 | -20, -32 |
+| Upright piano | 5.9, 4.5 | 0.8, 0.2 | -17, -30 |
+| Harpsichord | 7.1, 6.6 | 0.7, 0.1 | -15, -21 |
+
+Steel guitar, harp, ukulele and banjo are the smoothest. Except on the upright bass, the partials of the models die away too evenly, which a body joined two-way would change. The two struck pianos and the banjo lack the knock between the partials. Part of the scatter comes from where a string is plucked and from the room, and the steel guitar and ukulele have only 12 and 9 notes, so these are leads and not targets.
+
+Drums are the other way round. Their scatter by twelfth octaves is 5.7 to 7.5 dB in the conga, bongo, frame drum, timpani, bass drum and toms, against 3.6 to 5.3 recorded: too few modes, not too smooth a body. The snare agrees (4.1 and 4.4).

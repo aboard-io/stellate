@@ -1,0 +1,29 @@
+# TWO SEMIS: a whole bass voice and a whole drum voice in one case, on one clock.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-semis.spl
+# @icon T_OSC
+# @title Two semis
+# @about A bass and a drum, two whole voices on one clock, the drum bending the bass.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("TWO SEMIS", 2, 84)
+let d = drum88(r, "DRUM88")
+let v = mono32(r, "MONO32")
+row(r)
+let c = clocks(r, "CLOCK")
+let s = sequencer8(r, "SEQUENCER")
+let x = mixer4(r, "MIXER")
+let y = output2(r, "OUTPUT")
+notes("SEQUENCER", [0, "-", 12, 0, "-", 7, 10, 3])
+cords([[c.clock, d.clock], [c.clock, s.clock], [s.cv, v.voct], [s.gate, v.gate], [d.vel, v.cutoff]])
+cords([[v.out, x.in1], [d.out, x.in2], [x.out, y.in1]])
+turn("MONO32", "tune", "v", 0.5)
+turn("MONO32", "es", "v", 0.1)
+turn("MONO32", "ed", "v", 180)
+turn("MIXER", "g1", "amt", 0.75)
+turn("MIXER", "g2", "amt", 0.8)
+
+play(r, 200)
+pattern.len value=32
+note.add notes=[{s: 0, n: 45, l: 16, v: 104}, {s: 16, n: 48, l: 8, v: 104}, {s: 24, n: 43, l: 8, v: 104}]
+say "TWO SEMIS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

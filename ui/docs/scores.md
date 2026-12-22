@@ -25,14 +25,17 @@ Table: The methods on this page
 To open a score from the Library:
 
 1. Click **LIBRARY** in the top bar.
-2. Click **SONGS & PIECES** in the list of categories.
-3. Type a word, such as `invention`, in the filter field.
+2. Click **Songs**.
+   Its groups appear under it.
+3. Click **Scores**.
+4. Type a word, such as `invention`, in the field **Search the library**.
    The list shows the pieces with that word in the name.
-4. Click a piece.
-   The right side shows its name, and the first lines of its script.
-5. Click **EDIT SPL** to read the whole script.
+5. Click a piece.
+   The right side shows its notes, its tempo and its length.
+6. Click **HEAR** to listen to it.
+7. Click **EDIT SPL** to read the script.
 
-**RUN AS MUSIC** loads the piece in place of the open song.
+**OPEN SONG** loads the piece in place of the open song.
 
 ## In SPL
 
@@ -203,8 +206,8 @@ song.key value=7
 let sounds = [
   ["Drawbar and pipe organ", "Drawbar and pipe organ", "Drawbar and pipe organ", "Drawbar and pipe organ"],
   ["String section, sampled", "String section, sampled", "Cello, sampled", "Cello, sampled"],
-  ["Tubular bells, sampled", "GLASS PAD", "GLASS PAD", "SUB BASS"],
-  ["SQUARE LEAD", "SQUARE LEAD", "SQUARE LEAD", "SQUARE BASS"]
+  ["Tubular bells, sampled", "Glass pad", "Glass pad", "Sub bass"],
+  ["Square lead", "Square lead", "Square lead", "Square bass"]
 ][who.value]
 for words in four_ as i
   let t = i + 2

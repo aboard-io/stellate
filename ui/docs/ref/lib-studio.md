@@ -25,7 +25,7 @@ Table: Functions of studio
 | [`takebar`](#takebar) | Makes a slider for the list `sliders` that can also be drawn or recorded as it moves. |
 | [`sendbar`](#sendbar) | Makes a slider for the list `sends` that sets how much of the part goes to a send effect. |
 | [`timebar`](#timebar) | Makes the timing slider for the list `timing`. |
-| [`startpart`](#startpart) | Says what a part plays when the studio opens for the first time on the full machine. |
+| [`startpart`](#startpart) | Says what a part plays when the studio opens for the first time. |
 | [`variation`](#variation) | Returns the lesson called "Make a variation", for the field `guide`. |
 
 ## part
@@ -327,7 +327,7 @@ See also: [`song.swing`](cmd-song.md#song-swing).
 startpart(track, notes)
 ```
 
-Says what a part plays when the studio opens for the first time on the full machine. It goes in the list `start`.
+Says what a part plays when the studio opens for the first time. It goes in the list `start`.
 
 Table: Parameters of startpart
 

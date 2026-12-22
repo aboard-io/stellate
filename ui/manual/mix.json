@@ -222,8 +222,7 @@
       "where": "the bar over the effects, at the right",
       "text": "The order in which the three effects run. Drag a title, or use its arrows, to change the order. A track that sends to B still sends to B. REVERB LAST moves the reverbs to the end. REV C or REV B is the version of the reverb chip, which changes SHIMMER and ENSEMBLE. DSP shows how busy the effects are.",
       "cmds": [
-        "fx.reverbLast",
-        "machine.dsp"
+        "fx.reverbLast"
       ]
     },
     {
@@ -289,6 +288,8 @@
         "zone.thru",
         "track.midiCh",
         "midi.web",
+        "midi.mpe",
+        "midi.mpeBend",
         "midi.tab"
       ]
     },

@@ -287,14 +287,6 @@
     "chip.wram"
    ]
   },
-  "chip.mac": {
-   "about": "Shows a macro on the CHIP page.",
-   "example": "track.select t=1\nchip.op k=0 value=1\nchip.mac mac=3",
-   "see": [
-    "chip.set",
-    "chip.bar"
-   ]
-  },
   "chip.bar": {
    "about": "Sets the value of one tick of a macro.",
    "args": {

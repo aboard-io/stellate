@@ -783,7 +783,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpm; songCtx.running = playing;
     songCtx.keyPc = ((S.key % 12) + 12) % 12;
     songCtx.scale = pack::scaleMask(S.scale);
-    songCtx.dspRev = S.machine.dsp;
     songCtx.tune = S.retuned ? S.tune.data() : hostTuned ? hostTune.data() : nullptr; // (the song's, or the DAW's: MTS-ESP)
     {
         long sceneBar = 0;
@@ -1114,7 +1113,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].genT) v += tmove(t, dFxp + k * 4 + q, own) - own;
             slot.p[q] = clampf(v, 0, 100);
         }
-        fx[k].set(slot, bpm, S.machine.dsp);
+        fx[k].set(slot, bpm);
         fx[k].setClock(clk.pos16, clk.inc16);
         fx[k].setCtx(&songCtx);
         if (slot.type == FX_OFF || ran[k]) continue;
@@ -1282,7 +1281,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
 }
 
 void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n, const MidiEvent* midi, int numMidi) {
-    const isd::FlushDenormals ftz; // rev B: denormals are zero on the audio thread, whatever the host set
+    const isd::FlushDenormals ftz; // denormals are zero on the audio thread, whatever the host set
     // MIDI out (section 60): the whole block's events, collected through its pieces, each at its frame in the whole
     struct OutScope { Engine& e; explicit OutScope(Engine& x) : e(x) { if (e.procDepth++ == 0) { e.nMout = 0; e.outBase = 0; e.outLate = e.pdcTotal.load(std::memory_order_relaxed); } } ~OutScope() { if (--e.procDepth == 0) e.outFinish(); } } outScope(*this);
     const int outBase0 = outBase;
@@ -1416,6 +1415,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     warpBlock(n);
 
     std::fill_n(bridgeBuf.data(), S.nTracks * maxBlock, 0.f);
+    std::fill_n(woodBuf.data(), S.nTracks * numOps * maxBlock, 0.f);
     for (int t = 0; t < S.nTracks; ++t) std::fill_n(&trackBuf[size_t(t * 2 * maxBlock)], 2 * maxBlock, 0.f);
     deskMasks(); // ---- the MXA-88 desk (section 35): the split pads and the keys, their buffers clean
     for (int t = 0; t < S.nTracks; ++t)

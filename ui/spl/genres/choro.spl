@@ -15,18 +15,14 @@ let genre = {
     kick: [],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     rim: [0, 3, 6, 8, 11, 14],
-    level: 5, reverb: 19,
+    reverb: 19,
   },
-  bass: {
-    line: [[0, 1, 2], [4, 5, 2], [8, 1, 1], [10, 2, 1], [12, 3, 1], [14, 4, 1], [16, 5, 2], [20, 3, 2], [24, 1, 2], [28, 5, 1]],
-    walks: true, level: 10, reverb: 2,
-  },
-  chords: {
-    line: [[2, 3, 1], [6, 1, 1], [10, 1, 1]],
-    level: -33, pan: 4, reverb: 8, grows: {type: "HALL 16", low: 4, high: 12},
-  },
-  lead: {
-    line: [[0, 2, 1], [1, 3, 1], [3, 3, 1], [4, 1, 1], [6, 1, 1], [7, 2, 1], [8, 3, 1], [10, 2, 1], [12, 3, 1]],
-    pan: -1, reverb: 26, grows: none,
-  },
+  bass: {reverb: 2},
+  chords: {pan: 4, reverb: 8, grows: {type: "HALL 16", low: 4, high: 12}},
+  lead: {pan: -1, reverb: 26, grows: none},
+  bassline: {style: "samba"},
+  comping: {style: "samba"},
+  melody: {style: "choro"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
+  counter: {sound: "Nylon guitar, sampled", plays: "counter", level: 8},
 }

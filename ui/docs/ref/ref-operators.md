@@ -27,7 +27,7 @@ song.tracks[2].patch.ops[1].posY: was 0, now 64
 and 2 more changes
 ```
 
-See also: [`op.shape`](cmd-op.md#op-shape), [Oscillator waves](ref-waves.md), [Filters](ref-filters.md), [The sound of a track](../sound.md).
+See also: [`op.shape`](cmd-op.md#op-shape), [Oscillator waves](ref-waves.md), [Filters](ref-filters.md), [`sound`](lib-matrix.md#sound).
 
 ## FM
 
@@ -42,7 +42,7 @@ op.kind k=0 type="FM"
 song.tracks[2].patch.ops[0].type: was "TABLE", now "FM"
 ```
 
-See also: [`op.kind`](cmd-op.md#op-kind), [Operator algorithms](ref-algorithms.md), [`FM6`](ref-operators.md#fm6), [The sound of a track](../sound.md).
+See also: [`op.kind`](cmd-op.md#op-kind), [Operator algorithms](ref-algorithms.md), [`FM6`](ref-operators.md#fm6), [`sound`](lib-matrix.md#sound).
 
 ## TABLE
 
@@ -76,7 +76,7 @@ song.tracks[2].patch.ops[0].table: was "BASICS", now "PD"
 song.tracks[2].patch.ops[0].posY: was 64, now 85
 ```
 
-See also: [`op.kind`](cmd-op.md#op-kind), [`OSC`](ref-operators.md#osc), [The sound of a track](../sound.md).
+See also: [`op.kind`](cmd-op.md#op-kind), [`OSC`](ref-operators.md#osc), [`sound`](lib-matrix.md#sound).
 
 ## PLUCK
 
@@ -178,6 +178,8 @@ Table: Controls of PHYS
 | **ROLL** (13 models) | 0 to 127 | Repeats the stroke while the note is held. |
 | **SHAKE** (SHAKER, TAMBOURINE) | 0 to 127 | Keeps the instrument shaking while the note is held. |
 | **SPEED** (VIOLIN, VIOLA, CELLO, ARCO BASS) | 0 to 127 | Sets the direction and the speed of the bow. The middle stops it. |
+| **BODY** (VIOLIN, VIOLA, CELLO, ARCO BASS) | 0 to 127 | The wood: none, the instrument itself in the middle, then more than it has. |
+| **OPEN** (VIOLIN, VIOLA, CELLO, ARCO BASS) | 0 to 127 | The open strings ringing with what is played. |
 | **BREATH** (REED, JET) | 0 to 127 | Sets how hard the player blows. |
 | **BOW** (5 models) | 0 to 127 | Sets how hard the bow presses on the string. |
 | **HARD** (6 models) | 0 to 127 | Sets the hardness of the mallet, from soft felt to hard wood. A harder one is brighter. |
@@ -228,7 +230,7 @@ song.tracks[2].patch.ops[0].type: was "TABLE", now "ADD"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
 ```
 
-See also: [`op.partial`](cmd-op.md#op-partial), [`op.resynth`](cmd-op.md#op-resynth), [`SPECTRA`](ref-operators.md#spectra), [The sound of a track](../sound.md).
+See also: [`op.partial`](cmd-op.md#op-partial), [`op.resynth`](cmd-op.md#op-resynth), [`SPECTRA`](ref-operators.md#spectra), [`sound`](lib-matrix.md#sound).
 
 ## SPECTRA
 
@@ -363,7 +365,7 @@ song.tracks[2].patch.ops[0].type: was "TABLE", now "SHAPER"
 song.tracks[2].patch.ops[0].pos: was 85, now 100
 ```
 
-See also: [`op.partial`](cmd-op.md#op-partial), [`FM`](ref-operators.md#fm), [`OSC`](ref-operators.md#osc), [The sound of a track](../sound.md).
+See also: [`op.partial`](cmd-op.md#op-partial), [`FM`](ref-operators.md#fm), [`OSC`](ref-operators.md#osc), [`sound`](lib-matrix.md#sound).
 
 ## FORMANT
 
@@ -420,7 +422,7 @@ song.tracks[2].patch.ops[0].type: was "TABLE", now "CHAOS"
 song.tracks[2].patch.ops[0].pos: was 85, now 30
 ```
 
-See also: [`op.kind`](cmd-op.md#op-kind), [`OSC`](ref-operators.md#osc), [Filters](ref-filters.md), [The sound of a track](../sound.md).
+See also: [`op.kind`](cmd-op.md#op-kind), [`OSC`](ref-operators.md#osc), [Filters](ref-filters.md), [`sound`](lib-matrix.md#sound).
 
 ## FM6
 
@@ -447,7 +449,7 @@ song.tracks[2].patch.ops[0].pos: was 85, now 64
 song.tracks[2].patch.ops[0].fm: added a list of 155
 ```
 
-See also: [`fm.import`](cmd-op.md#fm-import), [`fm.op`](cmd-op.md#fm-op), [`FM4`](ref-operators.md#fm4), [The sound of a track](../sound.md).
+See also: [`fm.import`](cmd-op.md#fm-import), [`fm.op`](cmd-op.md#fm-op), [`FM4`](ref-operators.md#fm4), [`sound`](lib-matrix.md#sound).
 
 ## FM4
 
@@ -474,7 +476,7 @@ song.tracks[2].patch.ops[0].pos: was 85, now 64
 song.tracks[2].patch.ops[0].fm: added a list of 116
 ```
 
-See also: [`fm.import`](cmd-op.md#fm-import), [`fm.op`](cmd-op.md#fm-op), [`FM6`](ref-operators.md#fm6), [The sound of a track](../sound.md).
+See also: [`fm.import`](cmd-op.md#fm-import), [`fm.op`](cmd-op.md#fm-op), [`FM6`](ref-operators.md#fm6), [`sound`](lib-matrix.md#sound).
 
 ## PIANO
 
@@ -735,7 +737,7 @@ See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articula
 
 Plays a patch of joined parts, such as a bow, a string and a body, in which each part acts on the others.
 
-Models: BOWED STRING, REED CELLO, CROWD PIANO, GROWING DRUM, DOUBLE VOICE, GONG LION, EIGHT CORNERS, PLAIN.
+Models: BOWED STRING, REED CELLO, CROWD PIANO, GROWING DRUM, DOUBLE VOICE, GONG LION, EIGHT CORNERS, PLAIN, CELLO IN WOOD.
 
 Table: Controls of NET
 

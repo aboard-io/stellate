@@ -1,4 +1,5 @@
 #include "Insert.h"
+#include "NetInsert.h"
 #include "ConsoleColor.h"
 #include "Mangles.h"
 #include "Ring.h"
@@ -76,7 +77,13 @@ void InsertProc::provisionLib(int t) {
     delete libNew[t - INS_HALL16].exchange(f.release(), std::memory_order_acq_rel);
 }
 
-void InsertProc::provisionMicro(const InsertSlot& s, const Song& song) {
+InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); }
+
+void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
+    if (s.type == INS_USER && s.net) {
+        NetInsert* k = net.load(std::memory_order_acquire); if (k == nullptr) k = new NetInsert();
+        k->provision(s, sr); net.store(k, std::memory_order_release); return;
+    }
     if (s.type != INS_USER || s.prog < 0 || s.prog >= int(song.micro.size())) return;
     const mc::Prog& p = song.micro[size_t(s.prog)];
     if (!p.ok || p.hash == mcHash) return;
@@ -555,7 +562,7 @@ void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Cloc
         for (int q = 0; q < 4; ++q) fs.p[q] = clampf(p[q], 0, 100);
         if (fxT == FX_ECHO || fxT == FX_PINGPONG || fxT == FX_TAPE) { fs.sync = 1; fs.div = std::clamp(int(std::lround(p[0])), 0, numEchoSync - 1); fs.p[0] = 50; }
         if (type == INS_SHOEBOX) { fs.p[0] = 60 + 0.4f * clampf(p[0], 0, 100); fs.p[1] = 0; fs.p[2] = clampf(p[3], 0, 100); fs.p[3] = 80; } // (the cathedral: a big hall, SIZE 60..100)
-        host->set(fs, clk.bpm, c.dspRev);
+        host->set(fs, clk.bpm);
         g = fxT == FX_FLANGER || fxT == FX_PHASER ? 0.7f : fxT == FX_ENSEMBLE ? 0.45f : 1.4f;
     }
     for (int i0 = 0; i0 < n; i0 += 256) {
@@ -615,6 +622,15 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
 // USER (section 49): the song's program on the track, in pieces of 256, against the track by MIX. The engine owns the
 // output: a NaN or an infinity is silence, and the level is held to +-4 (+12 dBFS), whatever the program does.
 void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c) {
+    if (s.net) {
+        NetInsert* k = net.load(std::memory_order_acquire); if (k == nullptr) return;
+        for (int i0 = 0; i0 < n; i0 += 256) {
+            const int m = std::min(256, n - i0); Clock at = clk; at.pos16 += clk.inc16 * i0; FxCtx cc = c; if (cc.side) cc.side += i0;
+            if (!k->process(s, L + i0, R + i0, tw[0], tw[1], m, at, cc)) return;
+            for (int j = 0; j < m; ++j) { wet += (target - wet) * wk; L[i0 + j] += (clampf(tw[0][j], -4, 4) - L[i0 + j]) * wet; R[i0 + j] += (clampf(tw[1][j], -4, 4) - R[i0 + j]) * wet; }
+        }
+        return;
+    }
     if (mc::Machine* m = mcNew.load(std::memory_order_acquire)) { // (a new program: taken up when the old one can be handed back)
         if (mcOld.load(std::memory_order_acquire) == nullptr && mcNew.compare_exchange_strong(m, nullptr, std::memory_order_acq_rel)) {
             m->reset();

@@ -5,7 +5,7 @@
 
 let data = {
   name: "CHOIR", bpm: 72, key: 5, scale: "MAJOR", prog: {text: "I V I I IV I V I vi V I V7 I IV I I", bars: 1},
-  id: "demo-choir", mix: {gain: 1.71},
+  id: "demo-choir", mix: {gain: 1.71, glue: 30, tape: 20},
   fx: [
     {type: "ECHO", p: [50, 35, 50, 5], ret: 70, sync: 1, div: 5},
     {type: "ENSEMBLE", p: [30, 50, 80, 60], ret: 60, sync: 0},

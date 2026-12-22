@@ -57,5 +57,7 @@ const Decl& doorstop() {
     return d;
 }
 
+S88_UNIT(doorstop)
+
 } // namespace unit
 } // namespace s88

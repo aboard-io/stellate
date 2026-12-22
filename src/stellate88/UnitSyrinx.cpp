@@ -104,5 +104,7 @@ const Decl& syrinx() {
     return d;
 }
 
+S88_UNIT(syrinx)
+
 } // namespace unit
 } // namespace s88

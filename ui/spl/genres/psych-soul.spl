@@ -18,20 +18,24 @@ let genre = {
     kit: "Standard kit, sampled", reverb: 27, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [3, 1, 1], [6, 3, 1], [8, 5, 1], [11, 5, 1], [13, 7, 1], [16, 1, 1], [19, 1, 1], [22, 3, 1], [24, 8, 1], [27, 7, 1], [29, 5, 1]],
-    level: 18, reverb: 2, effect: {type: "warm", amount: 35, mix: 70},
+    sound: "Finger bass, sampled", player: "UPRIGHT", level: 2, reverb: 2,
+    effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "Tine piano, FM", player: "TINES",
-    line: [[6, 5, 1], [10, 7, 1], [14, 5, 1]],
-    level: -4, pan: -5, reverb: 33, effect: {type: "warm", amount: 45, mix: 60},
+    sound: "Tine piano, FM", player: "TINES", level: 0, pan: -5, reverb: 33,
+    effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: none,
   },
   lead: {
-    line: [[0, 1, 1], [1, 1, 1], [6, 2, 1], [7, 1, 2], [9, 2, 1], [11, 3, 1]],
     pan: 3, chorus: 20, echo: 0, reverb: 52,
     moves: {shape: "wobble", depth: 12, every: "1 bar"},
     grows: {type: "HALL 16", low: 5, high: 14},
   },
+  bassline: {style: "busy soul"},
+  comping: {style: "funk"},
+  melody: {
+    by: {answer: 3, riff: 1}, rests: 34, shape: {falls: 2, level: 2}, repeats: 28,
+  },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -9},
+  rhythm: {sound: "Wah guitar, sampled", plays: "clav", level: -23},
 }

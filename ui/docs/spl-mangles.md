@@ -252,7 +252,7 @@ Listen for the same line each time the same bar of the song plays.
 - `design.use` puts the mangle that was made last on the pattern of the selected track. The song keeps the program.
 - [`mangle.param`](ref/cmd-mangle.md#mangle-param) sets a knob of the mangle. It takes the place of the mangle in the chain, from 0, and the knob: `k1` to `k4`, in the order of their lines.
 - [Mangle commands](ref/cmd-mangle.md) lists the commands that turn a mangle on, print it into notes and take it off.
-- [Mangle nodes](ref/words-mangle.md) lists the nodes that the formulas become. The board on the DESIGN page of the full machine shows them.
+- [Mangle nodes](ref/words-mangle.md) lists the nodes that the formulas become.
 
 The mangles that STELLATE has are written in the same language. Read [Thin](#/source/mangles/thin), [Echo](#/source/mangles/echo), [Humanize](#/source/mangles/humanize) and [Euclid](#/source/mangles/euclid).
 

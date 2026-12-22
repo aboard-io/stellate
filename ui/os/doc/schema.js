@@ -139,7 +139,7 @@ function build(M) {
   // the song's PATHS library (M.libPath): named, coloured, with its own clock
   S.libPath = obj({ name: str(16, 'PATH'), col: int(0, 7, 0), places: arr(place, 1, 16), loop: int(-1, 15, 0), rel: int(-1, 15, -1), bars: num(0, 64, 0), ratio: num(0.125, 8, 1), free: bit(0) });
   S.patch = obj({
-    name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
+    name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), rack: arr(num(0, 100, 50), 0, 12), rackCube: bit(0), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
     keytrack: num(0, 100, 30), fenv: num(-127, 127, 0), menv: env, glide: num(0, 5000, 0), glideMode: int(0, 2, 0), accent: num(0, 100, 50), panMode: int(0, 3, 0),
     width: num(0, 100, 30), bits: int(8, 16, 16), rate: int(0, 3, 0), law: int(0, 1, 0), crush: num(0, 100, 0), age: num(0, 127, 0), level: num(0, 127, 90), note: int(0, 127, 60), choke: int(0, 16, 0), slop: num(0, 100, 15),
     micPair: int(0, 1, 0), micLX: int(0, 100, 27), micLY: int(0, 100, 62), micRX: int(0, 100, 73), micRY: int(0, 100, 62), micHeight: int(0, 100, 32), micPattern: int(0, 2, 1),
@@ -206,6 +206,8 @@ function build(M) {
     lossSends: arr(num(0, 100, 0), 4, 4),
     out: int(0, M.MAX_GROUPS || 4, 0), sendPre: arr(bit(0), 3, 3), phase: bit(0),
     vecOn: bit(0), vecX: num(0, 100, 50), vecY: num(0, 100, 50), vecOrbit: int(0, 3, 0),
+    // a studio as this track's instrument (docs/STUDIO-INSTRUMENTS.md): which, its version, its name, what plays it, all it is
+    host: nul(obj({ id: str(16, ''), v: int(1, 999, 1), name: str(24, ''), notes: oneOf(['KEYS', 'OWN'], 'KEYS') }, { open: true })),
     vid: int(0, 4, 0), // the VSE-88 channel this track's notes play (43.4; 0: none)
     // an AUDIO track's clips (section 44.1): a take (media, by id) placed at a sixteenth, trimmed, looped, faded
     clips: arr(obj({ media: int(1, 0x7FFFFFFF, 1), at: num(0, 1 << 20, 0), from: int(0, 0x7FFFFFFF, 0), len: int(0, 0x7FFFFFFF, 0), loops: int(1, 64, 1),
@@ -326,13 +328,13 @@ function build(M) {
     sampleLoops: obj({}, { open: true }), importEra: int(0, 4, 0), // (62.5) library loops moved for this song (a name to [start, end]); the ERA an imported sample takes (0 none)
     s85: nul(any(null)), // the STELLATE 85's piece (ui/stellate-85-voices.js checks it: D.clean)
     fold: nul(any(null)), // what the fold-down did to a song of more tracks than there are (section 22; ui/os/doc/fold.js)
-    machine: obj({ expanded: int(0, 2, 0), gm: bit(0), archive: bit(0), dac: oneOf(['LADDER', 'CLEAN', '8-BIT'], 'CLEAN'), dsp: oneOf(['B', 'C', 'D'], 'B'), led: bit(0) }), // expanded: 256, 512 or 2048 slots
+    machine: obj({ gm: bit(0), archive: bit(0), dac: oneOf(['LADDER', 'CLEAN', '8-BIT'], 'CLEAN'), led: bit(0) }), //
     // what the song may use of the engine (src/stellate88/SongLimits.h), each a number or free (left out); no limits at all: a
     // song from before them, on the rules it was made under
     limits: nul(obj({ tracks: int(0, 16, 0), voices: int(0, 1024, 0), operators: int(0, 65535, 0), slots: int(0, 4, 0), effects: int(0, 65535, 0), rate: int(0, 192000, 0), bits: int(0, 24, 0), memory: int(0, 1048576, 0), converter: oneOf(['CLEAN', 'LADDER', '8-BIT'], 'CLEAN') })),
     // MXA-88 (src/stellate88/Mix.h, Master.h): the master section; every field optional (an old arbiter is ignored)
-    mix: obj({ consoleDrive: num(0, 100, 0), consoleOn: bit(1), gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), comp: bit(1), glue: num(0, 100, 30),
-      tape: num(0, 100, 20), limiter: bit(1), ceiling: num(-12, 0, -1), bits: int(4, 16, 16), dither: bit(1),
+    mix: obj({ consoleDrive: num(0, 100, 0), consoleOn: bit(1), gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), comp: bit(1), glue: num(0, 100, 0),
+      tape: num(0, 100, 0), limiter: bit(1), ceiling: num(-12, 0, -1), bits: int(4, 16, 16), dither: bit(1),
       eq: eqS }), // (section 35: the master EQ; missing: flat)
     video: nul(S.video), // the VSE-88 (section 43)
     // KEY ZONES (section 59): the keys of MIDI in and the screen's keyboard sent to tracks: t the track, lo..hi the keys,
@@ -817,8 +819,6 @@ function build(M) {
       for (const k of ['type', 'sample', 'table']) { const m = /** @type {Record<string, string>} */ (/** @type {any} */ (R)[k]), v = o[k]; if (typeof v === 'string' && Object.prototype.hasOwnProperty.call(m, v)) o[k] = m[v]; }
       for (const k in o) if (o[k] && typeof o[k] === 'object') walk(o[k]);
     };
-    // (the 16-bit converter's older name)
-    for (const o of [s.machine].concat(Array.isArray(s.tracks) ? s.tracks : [])) if (isObj(o) && o.dac === 'PERIOD') o.dac = 'LADDER';
     walk(s.tracks); walk(s.fx); walk(s.groups); walk(s.mix);
     if (isObj(s.remix) && typeof s.remix.mode === 'string' && Object.prototype.hasOwnProperty.call(R.mode, s.remix.mode)) s.remix.mode = R.mode[s.remix.mode];
     return s;

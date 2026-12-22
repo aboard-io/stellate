@@ -6,7 +6,7 @@ The sound of a track is four operators, a filter, and envelopes that shape each 
 
 ## Purpose
 
-This chapter covers the parts that every sound has. It describes the row **Sound & Mix** in the Studio, then the SOUND page of the full machine, where the operators are.
+This chapter covers the parts that every sound has. It describes the row **Sound & Mix** of a track, then the four operators and how they are joined.
 
 To pick a finished sound, see [Choosing a sound](tracks.md#choosing-a-sound). The filter, the models, the voices, the recordings and the cubes have [chapters of their own](#related-topics).
 
@@ -14,7 +14,7 @@ To pick a finished sound, see [Choosing a sound](tracks.md#choosing-a-sound). Th
 
 ![The row Sound & Mix of a track: 1 the sound, 2 the wave set and the cube, 3 the filter, 4 the envelope of operator A, 5 the envelope of the filter, 6 the effects and the mix](img/sound-row.png)
 
-The first line shapes the sound. The second line has the effects, the EQ, the pan and the sends, which [Mixing](mixing.md) describes.
+The part over the line **MIX** shapes the sound. The part under it has the effects, the EQ, the pan and the sends, which [Mixing](mixing.md) describes. The row opens alone in the window, and **EXIT ZOOM** goes back to the timeline.
 
 Table: The controls of the sound row
 
@@ -24,9 +24,10 @@ Table: The controls of the sound row
 | **PLAY** | | | Plays one note. |
 | **MONO**, **POLY** | | | Changes between one note at a time and chords. |
 | **N9 SYNTH** | | | Makes operator A a Neural 9 model, and the algorithm LAYER. See [Models](models.md#neural-9). |
-| Wave set | | | Chooses the wave set of operator A. It becomes a table operator. |
-| **X**, **Y**, **Z**, **3D** | On, off | Off | Connects LFO 1, 2 or 3, or all three, to an axis of the cube. |
+| Wave set | | | Chooses the wave set of operator A, which becomes a wavetable. |
+| **X**, **Y**, **Z**, **3D** | On, reversed, off | Off | Connects LFO 1, 2 or 3, or all three, to a direction of the cube. |
 | Cube | 0 to 127 | | Sets the place in the wave set. See [Cubes](cubes.md). |
+| Filter | | | Chooses the model of the [filter](filters.md), or turns it off. |
 | **CUT** | 0 to 127 | 100 | Sets the cutoff of the filter. |
 | **RES** | 0 to 127 | 20 | Sets the resonance of the filter. |
 | **DRIVE** | 0 to 100% | 0% | Drives the signal into the filter. |
@@ -36,43 +37,42 @@ Table: The controls of the sound row
 | **AMT** | −127 to 127 | 0 | Sets how far the filter envelope moves the cutoff. A negative value closes it. |
 | **KEY** | 0 to 100% | 30% | Makes high notes brighter than low ones. |
 
-Drag a knob up or down to turn it. Hold Shift for fine steps, and double-click to go back to the default.
+Drag a knob up or down to turn it, or click it and type a number. Hold Shift for fine steps, and double-click to go back to the default.
 
 > **Note:** The defaults are those of a control that you double-click. A preset sets values of its own.
 
 ## The operators and the algorithms
 
-![The SOUND page of the full machine: 1 the presets and SAVE, 2 the algorithms, 3 the card of operator A, 4 the kind of the operator, 5 its envelope, 6 the filter and the voice](img/sound-machine.png)
+The four operators have the letters A, B, C and D. The row **Sound & Mix** shows operator A. The others are heard, and they are in [the script of the song](#choosing-an-algorithm-and-operators). A [Neural 9](models.md#neural-9) sound is the exception: its row shows all four as voices.
 
-The four operators have the letters A, B, C and D. The Studio shows operator A. To see all four, open the full machine, which is the page `machine.html` at the address of the Studio, and click the tab **SOUND**.
+An algorithm says how the operators are joined. An operator is either heard or used as a modulator, which means that it bends the wave of another operator. In TWO PAIRS, A bends B, and C bends D, so B and D are heard. In LAYER, all four are heard side by side. [The algorithms](ref/ref-algorithms.md) shows all 12, with their numbers.
 
-An algorithm says how the operators are joined. An operator is either heard or used as a modulator, which means that it bends the wave of another operator. In TWO PAIRS, A bends B, and C bends D, so B and D are heard. In LAYER, all four are heard side by side. [The algorithms](ref/ref-algorithms.md) shows all 12.
+Table: The values of an operator
 
-Table: The card of an operator
-
-| Control | Range | Function |
+| Key | Range | What it sets |
 | --- | --- | --- |
-| Picture at the left | | Opens the kinds of operator. [Operators](ref/ref-operators.md) describes each one. |
-| Star | | Opens sounds for this operator alone. |
-| **LEVEL** | 0 to 100 | Sets the level. On a modulator, sets how strongly it bends the other wave. |
-| Ratio | ×0.25 to ×16 | Sets the pitch of the operator as a multiple of the note. |
-| **FIXED** | On, off | Keeps the operator at one pitch in Hz for every key. |
-| **FINE** | | Changes the pitch by small steps. |
-| **MORPH** | | Moves the place in the wave set during the note. |
-| **MANGLE** | | Opens the [mangles](mangles.md) of this operator. |
+| `type` | A kind | The kind of source. [Operators](ref/ref-operators.md) describes each one. |
+| `level` | 0 to 100 | The level. On a modulator, how strongly it bends the other wave. |
+| `ratio` | 0 to 19 | The pitch as a multiple of the note, by its place in a list from ×0.25 to ×16. 3 is the note itself. |
+| `fine`, `coarse` | −50 to 50 cents, −48 to 48 semitones | Changes to the pitch. |
+| `fixed`, `hz` | 0 or 1, 10 to 8000 Hz | One pitch for every key. |
+| `fb` | 0 to 100 | How far the operator bends its own wave. |
+| `unison`, `detune` | 1 to 8, 0 to 100 | Copies of the operator, and how far apart they are. |
+| `pan` | −100 to 100 | The place from left to right. |
+| `vel` | 0 to 100 | How much a hard note is louder. |
+| `env` | `{a, d, s, r}` | The envelope, in milliseconds, with `s` from 0 to 100. |
 
-Table: The VOICE panel
+Table: The values of the whole sound
 
-| Control | Range | Function |
+| Key | Range | What it sets |
 | --- | --- | --- |
-| **FILTER** | | Chooses the [filter](filters.md). |
-| **SHAPE** | 0 to 127 | Changes the character of a filter that has a shape. |
-| **DRIVE** | 0 to 100 | Drives the signal into the filter. |
-| **KEY** | 0 to 100% | Makes the cutoff follow the key. |
-| **GLIDE** | 0 to 1000 ms | Sets the slide between notes. See [Mono, poly and glide](tracks.md#mono-poly-and-glide). |
-| **ACCENT** | 0 to 100% | Sets how much more an accented note does. |
-| **WIDE** | 0 to 100% | Spreads the voices from left to right. |
-| **LEVEL** | 0 to 100 | Sets the level of the whole sound. |
+| `algo` | 0 to 11 | The algorithm. |
+| `filter`, `cut`, `res`, `drive` | | The [filter](filters.md). |
+| `fshape` | 0 to 127 | The character of a filter that has a shape. |
+| `glide` | 0 to 1000 ms | The slide between notes. See [Mono, poly and glide](tracks.md#mono-poly-and-glide). |
+| `accent` | 0 to 100% | How much more an accented note does. |
+| `width` | 0 to 100% | How far the voices spread from left to right. |
+| `level` | 0 to 100 | The level of the whole sound. |
 
 ## Shaping a note with an envelope
 
@@ -87,7 +87,7 @@ To shape the envelope in the Studio:
 4. Drag the red handle to set the release.
 5. Click **PLAY** to hear one note.
 
-The AMP envelope is that of operator A. In an algorithm where A is a modulator, it changes the tone and not the level. The other operators have their envelopes on their cards in the full machine.
+The AMP envelope is that of operator A. In an algorithm where A is a modulator, it changes the tone and not the level. Each of the other operators has its own, `env` in the script.
 
 **MSEG** changes the four stages into a line of 2 to 16 points.
 
@@ -147,18 +147,33 @@ Listen to the start and the end of each note. A PLUCK stops while the key is sti
 
 ## Choosing an algorithm and operators
 
-To build a sound from operators in the full machine:
+The Studio has no page for operators B, C and D or for the algorithm. You choose them in the script of the song, which shows each value that differs from an empty sound.
 
-1. Click the tab **SOUND**.
-2. Click the track in the list at the left.
-3. Click **INIT** to start from one plain operator.
-4. Click a picture in the row of algorithms.
-   The name of the algorithm appears under the row.
-5. Click the picture at the left of a card.
-   The kinds of operator appear. The small number is the cost in voice slots.
-6. Click a kind.
-   The card shows the controls of that kind.
-7. Drag **LEVEL** on each card to balance them.
+To build a sound from operators:
+
+1. Open [the script of the open song](#/source/songs/this-song).
+2. Find the line that has the name of the track after a `#`.
+   Its sound is under it, as `patch`.
+3. Write `algo: 2`, or another number, before `ops` in the patch.
+4. Write an operator for each letter in the list `ops`, in the order A to D.
+5. Click **APPLY**.
+   The track has the new sound. A line in red says what is wrong with a value that cannot be used.
+
+This is a patch of four operators in TWO PAIRS:
+
+```text
+bass.patch = {
+  name: "Two pairs", algo: 2, filter: 2, cut: 90,
+  ops: [
+    {type: "FM", ratio: 12, level: 40, env: {a: 0, d: 600, s: 0, r: 300}},
+    {type: "FM", ratio: 3, level: 90, env: {a: 0, d: 1800, s: 30, r: 300}},
+    {type: "FM", ratio: 5, level: 25, env: {a: 0, d: 200, s: 0, r: 300}},
+    {type: "FM", ratio: 3, level: 60, env: {a: 0, d: 1800, s: 30, r: 300}},
+  ],
+}
+```
+
+A command changes one value of your own sound: see [Running a command on the open song](tracks.md#running-a-command-on-the-open-song). The cells below use commands, so that you can try each value. **OPEN IN THE TIMELINE** over a cell makes its song yours.
 
 ## One wave
 
@@ -357,4 +372,4 @@ Table: The commands of a sound
 - [Voices and lyrics](voices.md): operators that sing and speak.
 - [Samples](samples.md): operators that play recordings.
 - [Cubes](cubes.md): wave sets with three directions.
-- [The SOUND page](ref/page-sound.md): every part of the page in the full machine.
+- [Operators](ref/ref-operators.md): every kind of operator, with its controls.

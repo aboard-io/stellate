@@ -62,5 +62,7 @@ const Decl& scrape() {
     return d;
 }
 
+S88_UNIT(scrape)
+
 } // namespace unit
 } // namespace s88

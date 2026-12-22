@@ -16,12 +16,10 @@ let genre = {
   },
   bass: {player: "UPRIGHT"},
   chords: {
-    sound: "Driven guitar, sampled",
-    line: [[[0, 1, 2], [2, 1, 2], [4, 1, 2], [6, 1, 2], [8, 1, 2], [10, 1, 2], [12, 1, 2], [14, 1, 2]], [[0, 1, 16]]],
-    amp: "drive", level: 14, pan: -20, reverb: 11,
+    sound: "Driven guitar, sampled", amp: "drive", level: 1, pan: -20, reverb: 11,
   },
-  lead: {
-    line: [[[0, 5, 2], [2, 5, 1], [3, 3, 1], [4, 5, 2], [6, 6, 2], [8, 5, 4], [12, 3, 4]], [[2, 3, 2], [4, 3, 1], [5, 2, 1], [6, 1, 2], [8, 3, 2], [10, 5, 4]]],
-    in_thirds: true, level: -13, pan: 20, reverb: 21,
-  },
+  lead: {in_thirds: true, pan: 20, reverb: 21},
+  bassline: {style: "rock eighths"},
+  comping: {style: "rock chords"},
+  melody: {style: "pop punk"},
 }

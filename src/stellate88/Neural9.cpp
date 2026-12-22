@@ -53,6 +53,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
     auto& plate=engine.trk[size_t(v.t)].stringBody;
     float notch[4]={}, opW[4]={};
     int stringKind[4]={};
+    const bool woodSend = engine.voiceOut == nullptr && v.pad < 0 && Engine::woodOps(P) == 2;
     if(plate.family)for(int k=0;k<4;k++){
         const Op& ok=P.ops[size_t(k)];
         stringKind[k]=strings::Body::profile(P,ok);
@@ -300,6 +301,10 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                     ol = outm * (1 - pp); or_ = outm * (1 + pp);
                     if (wide != 0 && !n9MatAny) { const float w = wide * lv2 * (ring ? ringIn : 1.f) * rsign; ol -= w * (1 - pp); or_ += w * (1 + pp); }
                 }
+                if (woodSend && stringKind[k] >= 1 && stringKind[k] <= 4 && o.type == OP_PHYS && o.out == 0) { // (one sound among others: to its own body, Engine::renderWood)
+                    engine.woodBuf[size_t((v.t * numOps + k) * engine.maxBlock + i + j)] += .5f * (ol + or_) * vlev * .3f * (v.fadeStep > 0 ? v.fade : 1.f);
+                    ol = or_ = 0;
+                }
                 // Per-Instance Split Routing: route individual INST 1–4 directly to a dedicated Submix DSP-88 card!
                 if (o.out > 0 && o.out <= engine.cur->song.nGroups && engine.voiceOut == nullptr && !engine.groupBuf.empty()) {
                     const float sg = vlev * 0.3f * (v.fadeStep > 0 ? v.fade : 1.f);
@@ -359,7 +364,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             v.sat[1] = v.sat[0];
             v.flt.split();
         }
-        if (crush) { // rev B: an anti-alias filter before the sample-and-hold
+        if (crush) { // an anti-alias filter before the sample-and-hold
             L = v.crushLp.run(0, L);
             R = v.stereo ? v.crushLp.run(1, R) : L;
             if (v.crushN-- <= 0) { v.crushN = crush; v.crushL = L; v.crushR = R; }

@@ -20,34 +20,34 @@ What mattered to the sound, in the order that it separated songs: the instrument
 
 `node tools/genre_distinct.mjs` makes four songs in every genre (seeds 1, 7, 88 and 301) and takes a fingerprint of each: where the drums fall, tempo, swing, changes, bass, tune, how full it is, form, sounds and mix. The distance between two genres is 0 when all ten are the same and about 1 when nothing is shared. Each genre's nearest neighbour is the figure to watch.
 
-| | Before | Genres reworked | With dials | Longer grooves, more changes |
+| | Before | Genres reworked | Longer grooves, more changes | Generators, metres, more players |
 | --- | --- | --- | --- | --- |
-| Nearest neighbour, median | .280 | .293 | .290 | .281 |
-| Nearest neighbour, mean | .274 | .296 | .294 | .285 |
+| Nearest neighbour, median | .280 | .293 | .281 | .266 |
+| Nearest neighbour, mean | .274 | .296 | .285 | .272 |
 | Nearest neighbour, lowest | .007 | .114 | .114 | .114 |
 | Genres closer than .10 to another | 21 | 0 | 0 | 0 |
-| Genres closer than .15 to another | 33 | 4 | 4 | 4 |
-| How far a genre's own songs are apart | .03 | .043 | .050 | .059 |
+| Genres closer than .15 to another | 33 | 4 | 4 | 6 |
+| How far a genre's own songs are apart | .03 | .043 | .059 | .133 |
 | Different tempos | 71 | 91 | 91 | 91 |
 | Different forms | 33 | 47 | 47 | 47 |
-| Different sets of instruments | 370 | 381 | 382 | 382 |
+| Different sets of instruments | 370 | 381 | 382 | 383 |
 
-The middle hardly moved. The gain is at the bottom: genres that were nearly another genre are now their own. The dials were not made to separate genres and do not. They let one genre's songs differ more.
+The last step was for how far a genre's own songs are apart. Two songs in one genre used to share a tune and a bass line. Now each seed has its own, and a genre's songs are more than four times as far apart as they were at the start.
 
-The last step made genres slightly more alike, not less. Many bass lines had been random notes, and a random line is unlike everything. They are now the lines each style is known for, and related styles share those. A genre's own songs are further apart than before.
+Genres are a little nearer each other than before, because one genre's songs now cover more ground and related genres share styles of tune. The gain between genres is at the bottom: those that were nearly another genre are their own.
 
 ### The closest pairs
 
 | Before | | Now | |
 | --- | --- | --- | --- |
 | Sticheron, Chazzanut | .007 | Gregorian, Antiphon | .114 |
-| Gregorian, Sequence | .012 | Field Holler, Hohle Fels | .136 |
-| Organum, Winchester | .013 | Coast Rock, Jangle Pop | .151 |
-| Hohle Fels, Jiahu | .013 | Punk, Pop-Punk | .161 |
-| Lyre of Ur, Hurrian Cult | .013 | Thrash Metal, Speed Metal | .165 |
-| Abbasid, Qiyan Court | .013 | Latin Pop, Iranian Pop | .166 |
-| Taqsim, Ottoman | .014 | Kriti, Varnam | .168 |
-| Gregorian, Antiphon | .020 | Filmi, Afghan Pop | .169 |
+| Gregorian, Sequence | .012 | Field Holler, Hohle Fels | .137 |
+| Organum, Winchester | .013 | NWOBHM, Power Metal | .144 |
+| Hohle Fels, Jiahu | .013 | Country, Neotrad Country | .162 |
+| Lyre of Ur, Hurrian Cult | .013 | Power Metal, Symphonic Metal | .163 |
+| Abbasid, Qiyan Court | .013 | Classical, Variations | .165 |
+| Taqsim, Ottoman | .014 | Symphony, String Quartet | .165 |
+| Gregorian, Antiphon | .020 | Opera Seria, Bel Canto | .167 |
 
 Some of these ought to be near. An antiphon is Gregorian chant. Field Holler and a flute from 33,000 BC are near only because both are one line with no metre, and that is a limit of the measure and of the model.
 
@@ -73,6 +73,9 @@ A genre is one small SPL program in [ui/spl/genres](../ui/spl/genres). Its lines
 - **Longer grooves.** A drum pattern and a line can go round over four bars. 197 genres have a groove of two bars or more and 303 a bass line of two or more. The tabla in Khyal has the bar where the low drum drops out, and the gamelan's gong comes once in four bars.
 - **Fuller changes.** A chord can say its kind, and a bar can hold two. 446 genres now have more than one set of changes, 62 stay on one chord because that is right for them, and 8 have one set.
 - **No fill where none belongs.** Hand drums, court music and electronic dance music no longer get a snare or tom fill every fourth bar. `steady` does the same for any genre.
+- **Generators** write the tune, the bass, the chords, the drummer's part and a rapper's words. A genre names a style and says only what it does differently.
+- **Up to six more players** beside the four.
+- **Metres as they are counted**, such as `"2+2+2+3/8"`.
 - **Dials** say how it is played. They are described below.
 
 One table of fields, in [genre-spl.js](../ui/genre-spl.js), says how each is written, read, checked, offered as you type and compared with the parent. The Studio's genre page, the source browser, the REPL and the tools all use it. `node tools/genres.js` runs the scripts and writes `ui/genres.json`; `--check` fails if the two differ. The move changed no song at three seeds in 463 genres. 48 changed on purpose, where the swing now comes from the script, and 5 went back to one chord.
@@ -81,9 +84,37 @@ About 190 genres were then reworked, the most used first. Later, 440 had their g
 
 Seven names that told nothing apart were changed: GOTHIC ROC 2 is OCCULT ROCK, LAUTARI 2 is HORA, R&B 2 is CLUB R&B, PSYCH SOUL 2 is HEAVY SOUL, NEW JACK 2 is SLOW JAM, MUSIC-HALL is MUSICHALLPOP and SPY is SPY THEME. No genre was retired, because no two were close enough to be the same.
 
+### The generators
+
+Each is a model of its own in [ui/generators](../ui/generators), and all have the same shape: styles by name, a table of parameters, and one function that makes the music. One can be made better without touching the others or a genre.
+
+| In a genre | Writes | Styles | Genres that use it |
+| --- | --- | --- | --- |
+| `melody` | The tune: its rhythm, contour, phrases, answers and solo | 143 | 508 |
+| `bassline` | The bass | 88 | 499 |
+| `comping` | How the chords are struck | 88 | 503 |
+| `beat` | What the drummer does with the groove: ghosts, fills, a change in the chorus | | 428 |
+| `flow` | The rhythm of a rapper's words | | 24 |
+
+`melody: {style: "tarab", notes: [4, 9]}` is a whole description of a tune. A new seed gives a new one. The genres that do not use a generator, chants among them, have a writer of their own or keep lines written by hand.
+
+There is no generator for harmony. A genre's sets of changes already differ with the seed.
+
+### The other players
+
+`percussion`, `drone`, `rhythm`, `texture`, `counter` and `voice` can join the four. Each hears what the four wrote: a `voice` that `answers` sings in the lead's rests, and a `counter` moves while the tune holds. 212 genres call in one or more, and most songs now have four to six tracks. A child does not inherit them.
+
+Their levels were measured. Each was played alone for 18 seconds of one song and compared with the four together, and its level was set to sit under them: percussion 11 dB below, drone 13, rhythm 9, texture 12, counter and voice 7. A player who comes in later than that was left as it was. That is a rule for all and not a mix made by ear.
+
+`level` is now in half decibels for every player, as the page always said. Before, it was a straight line and a step meant less the louder a player was.
+
+### Metres
+
+479 genres are in 4/4. The rest are in 3/4, 6/8, 12/8, 2/4, 5/4, 5/8, 7/8, 9/8 or a metre of uneven groups: 2+2+2+3 in Rebetiko and Anadolu Rock, 3+2+2+3 in Ottoman and 3+2+2 in Afghan Pop. Iranian Pop went to 6/8 and Estampie to 3/4. The language also has 2+2+3+2+2, which no genre uses yet.
+
 ### Editing
 
-The genre page (`#/open/genre/minuet`) has the script on one side and pictures of it on the other: dials, a drum grid with chances, the swing as a curve, the changes on a circle, the sections and their energy, the band, and a map of genres by likeness where two can be mixed. A picture writes to the script and the script draws the pictures. A change was in the playing song in about a tenth of a second in the test. In the REPL, `genre minuet` picks one, and `genre dials.trills 60` changes it.
+The genre page (`#/open/genre/minuet`) has the script on one side and pictures of it on the other: dials, a drum grid with chances, the swing as a curve, the changes on a circle, the sections and their energy, the band, and a map of genres by likeness where two can be mixed. A picture writes to the script and the script draws the pictures. A change was in the playing song in about a tenth of a second in the test. The page shows the tune, bass and chords a generator wrote and has its style and parameters beside them. The compose and motif pages show the genre's dials on their first step, for that song only. In the REPL, `genre minuet` picks one, and `genre dials.trills 60` changes it.
 
 ### Dials
 
@@ -104,13 +135,14 @@ The settings each genre comes with are my judgment, for the most part general kn
 
 ## What is still weak
 
-- **Metre.** 485 genres are in 4/4, where many traditions have cycles of their own. A cycle can now last four bars of one metre, which is enough for tintal or adi tala. One of ten or seven beats across bars, or a change of metre, is not possible.
+- **Metre.** 479 genres are in 4/4, where many traditions have cycles of their own. Each genre has one metre, and a song cannot change it. Khyal is still in 4/4, though one of its usual cycles has twelve beats.
 - **Free time.** Rubato bends the tempo of the whole band. No player is free of the others.
 - **Pitch.** An ornament is made of scale notes and half steps. Meend, gamaka and quarter tones are only hinted at by slides.
-- **Players.** Four, and at most two more. Aka polyphony, a gamelan or a choir in many parts is only suggested, and the texture and voice players hear only the dials for time and loudness.
+- **Players.** Ten at most, one to a line. Aka polyphony, a gamelan or a choir in many parts is only suggested. The added players hear only the dials for time and loudness.
 - **Stand-ins.** Many folk and court instruments are played by a near relation.
 - **Forms.** 229 genres use the song plan and 121 the arc.
-- **Tunes.** The lead lines were not rewritten. Many are still short and without much shape.
+- **Tunes.** They differ, stay in key and keep a shape. Whether they are good tunes is not known, because nobody has listened. The styles are general knowledge for the most part.
+- **Levels** come from one song of each genre and one rule.
 - **The machine's own GENRE DESIGN page** does not show dials and does not see genres written in the Studio. A profile made on the ENERGY page still opens in the older window.
 - **Drum steps** come mostly from general knowledge. Scholars seldom print a grid.
 
@@ -127,6 +159,20 @@ Extracts seen later, for Aka polyphony, varnam, funk carioca, dembow and Peking 
 - Wikipedia, [Funk carioca](https://en.wikipedia.org/wiki/Funk_carioca); SIMPOM paper 5598, UNIRIO. Extract.
 - Berklee, "Dembow Explained"; Wikipedia, [Dembow beat](https://en.wikipedia.org/wiki/Dembow_beat). Extract.
 - Open Washington, World Music, on Peking opera; ISMIR 2017, paper 119. Extract. Nothing was found on qinqiang.
+
+Extracts seen for the uneven metres and for a check of some grooves and bass lines:
+
+- Wikipedia, [Zeibekiko](https://en.wikipedia.org/wiki/Zeibekiko) and [Aksak](https://en.wikipedia.org/wiki/Aksak), for nine as 2+2+2+3. A slow zeibekiko is also counted 4+5. Extract.
+- Wikipedia, Saz semai; AMAR Foundation, on samai thaqil, for ten as 3+2+2+3. Extract.
+- Wikipedia, Estampie, for triple metre. Extract.
+- Wikipedia, Anatolian rock, which says the metres are aksak. The grouping here came from a production guide. Extract.
+- Wikipedia, Iranian pop music; Melodigging, for 6/8. Weak. Extract.
+- Afghan mogholi is in seven. No source was found for 3+2+2, which is a guess.
+- [The bass tumbao](https://scalar.usc.edu/works/music-in-global-america/the-bass-tumbao-1), Music in Global America, for salsa's bass, which was already so. The same search gave the danzón its cinquillo over two bars and a bass in half notes. Extract.
+- Wikipedia, [Kroncong](https://en.wikipedia.org/wiki/Kroncong), for the interlocking cak and cuk. Extract.
+- Audio.com, [What is amapiano](https://audio.com/blog/what-is-amapiano), for one log drum rhythm. Extract.
+- On benga and makossa, only that the bass is a soloist. No pattern was found. Benga's bass is now of the same style as soukous, a related music. Extract.
+- Nothing was found on dangdut's drum, or on a gqom kick pattern step by step.
 
 ### Popular and dance music
 

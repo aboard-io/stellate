@@ -39,7 +39,7 @@ for (const n of Object.keys(B.SOUND_TRIMS)) want(n.startsWith('KIT ') ? 'kits' :
 for (const n of [...B.MACHINE_KITS, ...Object.values(B.KITS)]) want('kits', n, 'B.KITS');
 for (const g of J('ui/genres.json').genres) {                              // (what the seed may choose, and the players some songs add)
   for (const [m, some] of Object.entries(g.choose?.sounds || {})) for (const [n] of some || []) want(+m ? 'patches' : 'kits', n, 'the genre ' + g.name);
-  for (const x of g.extras || []) want('patches', x.sound, 'the genre ' + g.name);
+  for (const x of g.extras || []) want(x.role === 'DRUMS' ? 'kits' : 'patches', x.sound, 'the genre ' + g.name);
 }
 
 assert.deepEqual([...missing].map(([n, f]) => n + ' in ' + f), []);

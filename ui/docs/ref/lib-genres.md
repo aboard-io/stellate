@@ -506,7 +506,7 @@ changes(1, named("LIFT", "IV V I VI"))
 
 The song does not change.
 
-See also: [`verse`](lib-genres.md#verse), [`named`](lib-faces.md#named), [`cycle`](lib-grooves.md#cycle).
+See also: [`verse`](lib-genres.md#verse), [`named`](lib-genres.md#named), [`cycle`](lib-grooves.md#cycle).
 
 ## named
 
@@ -657,7 +657,7 @@ song.name: was "UNTITLED", now "MINE 3"
 song.sections length: was 1, now 27
 song.tracks length: was 8, now 4
 song.scenes length: was 1, now 27
-and 18 more changes
+and 17 more changes
 ```
 
 See also: [`lane`](lib-genre-room.md#lane), [`four`](lib-genres.md#four), [`drumbar`](lib-genres.md#drumbar).
@@ -691,7 +691,7 @@ lane("H", "..x...x...x...x.")
 
 The song does not change.
 
-See also: [`drums`](lib-faces.md#drums), [`spread`](lib-genres.md#spread).
+See also: [`drums`](lib-genres.md#drums), [`spread`](lib-genres.md#spread).
 
 ## four
 
@@ -871,7 +871,7 @@ song.name: was "UNTITLED", now "MINE 3"
 song.sections length: was 1, now 27
 song.tracks length: was 8, now 3
 song.scenes length: was 1, now 27
-and 18 more changes
+and 17 more changes
 ```
 
 See also: [`bassline`](lib-genres.md#bassline), [`comp`](lib-genres.md#comp), [`tune`](lib-genres.md#tune), [`themes_house`](lib-grooves.md#drum-bars-and-themes).
@@ -985,7 +985,7 @@ drummer("DRUM:DRUM KIT", "DEEP", 6, 0)
 
 The song does not change.
 
-See also: [`bass`](lib-genres.md#bass), [`colour`](lib-genres.md#colour), [`drums`](lib-faces.md#drums).
+See also: [`bass`](lib-genres.md#bass), [`colour`](lib-genres.md#colour), [`drums`](lib-genres.md#drums).
 
 ## bass
 
@@ -1112,7 +1112,7 @@ Errors: design.genre.member REFUSED for a patch that is not there.
 ```spl alone
 use "genres"
 genre("MINE", "")
-lead("PATCH:ACID BOX", "ACID BOX", "KEYS", "VARY", "NONE", -18, 0)
+lead("PATCH:Kalimba, sampled", "ACID BOX", "KEYS", "VARY", "NONE", -18, 0)
 tune("....5-------4---")
 ```
 
@@ -1218,7 +1218,7 @@ began(1984, "Chicago", "common")
 
 The song does not change.
 
-See also: [`placed`](lib-genres.md#placed), [`notes`](lib-genres.md#notes).
+See also: [`placed`](lib-genres.md#placed), [`notes`](lib-euro-sequence.md#notes).
 
 ## placed
 
@@ -1299,7 +1299,7 @@ tags(["DARK", "SLOW"])
 
 The song does not change.
 
-See also: [`notes`](lib-genres.md#notes), [`tradition`](lib-genres.md#tradition).
+See also: [`notes`](lib-euro-sequence.md#notes), [`tradition`](lib-genres.md#tradition).
 
 ## tempos
 
@@ -1827,7 +1827,7 @@ drumbar(1, "FILL", {K: four(), S: "....x...x.x.xxxx"})
 
 The song does not change.
 
-See also: [`drums`](lib-faces.md#drums), [`sectionplays`](lib-genres.md#sectionplays).
+See also: [`drums`](lib-genres.md#drums), [`sectionplays`](lib-genres.md#sectionplays).
 
 ## sectionplays
 

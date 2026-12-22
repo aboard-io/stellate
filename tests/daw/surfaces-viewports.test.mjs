@@ -420,139 +420,19 @@ describe('Layer 3: Surface Contracts & Multi-Viewport Sweep', () => {
     }
   });
 
-  it('mounts STELLATE RACK (Eurorack) from the Library with colorways, cables, flip, and add module', async () => {
+  it('opens the Eurorack builder from the Library, with a patch in its case', async () => {
     const { page } = daw;
     await page.locator('header.raw-top button[title*="Unified SPL IDE"]').click();
     await page.waitForSelector('.sys-drawer-bar', { timeout: 8000 });
+    await page.locator('.sys-drawer-bar button:has-text("RACK")').click();
+    await page.waitForSelector('#sys-eurorack-stage .rc-start', { timeout: 8000 });
+    await page.locator('[data-rc-patch="eurorack"]').click();
+    await page.waitForSelector('.rc-rail .rk-mod', { timeout: 8000 });
     await waitFrames(page, 3);
-
-    // It is in the list, under Racks
-    await page.locator('#sys-modules-stage [data-sys-cat="racks"]').click();
-    await waitFrames(page, 3);
-    const rackEntry = page.locator('#sys-modules-stage [data-sys-uid="sys:eurorack"]');
-    expect(await rackEntry.count()).toBe(1);
-    await rackEntry.dblclick();
-    await page.waitForSelector('.sys-eurorack-stage .er-module', { timeout: 8000 });
-    await waitFrames(page, 5);
-
-    const init = await page.evaluate(() => {
-      const mods = [...document.querySelectorAll('.er-module')];
-      const names = mods.map((m) => m.querySelector('.er-mod-name')?.textContent?.trim());
-      const bgs = new Set(mods.map((m) => getComputedStyle(m).backgroundColor));
-      const cables = document.querySelectorAll('#er-cable-svg .er-cable-path').length;
-      const ranges = document.querySelectorAll('.sys-eurorack-stage input[type="range"]').length;
-      const knobSkins = new Set([...document.querySelectorAll('.sys-eurorack-stage .hw-knob')].map((k) => k.dataset.hwSkin));
-      const toggles = document.querySelectorAll('.sys-eurorack-stage .hw-toggle').length;
-      const innerEl = document.querySelector('.er-rack-inner');
-      const rackWidth = innerEl ? innerEl.getBoundingClientRect().width : 0;
-      const patchBtnTxt = document.querySelector('[data-er-act="patch_list"]')?.textContent?.trim() || '';
-      return { names, distinctColors: bgs.size, cables, ranges, knobSkins: [...knobSkins], toggles, rackWidth, patchBtnTxt };
-    });
-    expect(init.names).toEqual(['S88-MASTER', 'DRUM-88', 'POLY-SUB 88', 'MONO-32']);
-    expect(init.distinctColors).toBeGreaterThanOrEqual(4);
-    expect(init.rackWidth, 'Eurorack chassis should stay compact (<= 840px wide)').toBeGreaterThan(300);
-    expect(init.rackWidth, 'Eurorack chassis should stay compact (<= 840px wide)').toBeLessThanOrEqual(840);
-    expect(init.cables, 'cables default OFF to avoid visual spaghetti').toBe(0);
-    expect(init.patchBtnTxt).toBe('LIST (6)');
-    expect(init.ranges).toBe(0);
-    expect(init.knobSkins.length, 'each module should render its own adapted knob skin').toBeGreaterThanOrEqual(4);
-    expect(init.toggles, 'rack should render mechanical toggle switches').toBeGreaterThanOrEqual(5);
-
-    // Toggling CABLES ON reveals the 6 catenary SVG paths; OFF hides them again
-    await page.locator('[data-er-act="toggle_cables"]').click();
-    await waitFrames(page, 3);
-    expect(await page.locator('#er-cable-svg .er-cable-path').count()).toBeGreaterThanOrEqual(6);
-    await page.locator('[data-er-act="toggle_cables"]').click();
-    await waitFrames(page, 2);
-    expect(await page.locator('#er-cable-svg .er-cable-path').count()).toBe(0);
-
-    // Drag a rotary knob upward and verify aria-valuenow + rotor angle update
-    const firstKnob = page.locator('.er-mod-dfam .hw-knob[data-er-param="cutoff"]').first();
-    const kBefore = Number(await firstKnob.getAttribute('aria-valuenow'));
-    const kBox = await firstKnob.boundingBox();
-    await page.mouse.move(kBox.x + kBox.width / 2, kBox.y + kBox.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(kBox.x + kBox.width / 2, kBox.y + kBox.height / 2 - 40, { steps: 4 });
-    await page.mouse.up();
-    await waitFrames(page, 2);
-    expect(Number(await firstKnob.getAttribute('aria-valuenow'))).toBeGreaterThan(kBefore);
-
-    // Flip a mechanical bat toggle switch
-    const firstTog = page.locator('.er-mod-dfam .hw-toggle').first();
-    const tBefore = await firstTog.getAttribute('aria-pressed');
-    await firstTog.click();
-    await waitFrames(page, 2);
-    expect(await page.locator('.er-mod-dfam .hw-toggle').first().getAttribute('aria-pressed')).not.toBe(tBefore);
-
-    // Verify POLY-SUB 88 QUANT uses a readout spinner (never a binary toggle)
-    const quantSpin = page.locator('.er-mod-subh .hw-spinner.hw-spin-readout[data-er-param="quant"]');
-    expect(await quantSpin.count(), 'QUANT (5 options) should be a readout spinner, not a toggle').toBe(1);
-    expect(await page.locator('.er-mod-subh .hw-toggle[data-er-param="quant"]').count()).toBe(0);
-    expect(await quantSpin.locator('.hw-spin-val').innerText()).toBe('JUST MAJ');
-    await quantSpin.click();
-    await waitFrames(page, 2);
-    expect(await page.locator('.er-mod-subh .hw-spinner.hw-spin-readout[data-er-param="quant"] .hw-spin-val').innerText()).toBe('JUST MIN');
-
-    // Verify MONO-32 RAT uses an inline 3-option LED spinner and lights up ×2 on click
-    const ratSpin = page.locator('.er-mod-m32 .hw-spinner.hw-spin-leds[data-er-m32-flag$=":ratchet"]');
-    expect(await ratSpin.count(), 'RAT (3 options) should be an illuminated LED spinner').toBe(1);
-    expect(await ratSpin.locator('.hw-spin-opt.is-active .hw-spin-opt-txt').innerText()).toBe('×1');
-    await ratSpin.click();
-    await waitFrames(page, 2);
-    expect(await page.locator('.er-mod-m32 .hw-spinner.hw-spin-leds[data-er-m32-flag$=":ratchet"] .hw-spin-opt.is-active .hw-spin-opt-txt').innerText()).toBe('×2');
-
-    // Add ACID BOX and BOOM BOX
-    await page.locator('[data-er-add]').click();
-    await page.locator('.rkk-modal [role=option]:has-text("ACID BOX")').click();
-    await waitFrames(page, 3);
-    await page.locator('[data-er-add]').click();
-    await page.locator('.rkk-modal [role=option]:has-text("BOOM BOX")').click();
-    await waitFrames(page, 3);
-    expect(await page.locator('.er-module').count()).toBe(6);
-
-    // Reorder last module (BOOM BOX) up
-    await page.locator('.er-module').last().locator('[data-er-move*="-1"]').click();
-    await waitFrames(page, 3);
-    expect(await page.locator('.er-module').nth(4).getAttribute('data-er-mod-type')).toBe('tr808');
-
-    // Virtual Patchbay popover: click any jack to see all compatible targets across modules
-    const patchesBeforeTxt = await page.locator('[data-er-act="patch_list"]').innerText();
-    const patchesBefore = Number((patchesBeforeTxt.match(/\((\d+)\)/) || [])[1] || 0);
-    await page.locator('[data-er-jack="mst:div4_out"]').click();
-    await page.waitForSelector('.er-vpb-pop', { timeout: 6000 });
-    await waitFrames(page, 2);
-    expect(await page.locator('.er-vpb-pop .er-vpb-item').count()).toBeGreaterThanOrEqual(20);
-    // Patch sb1:r1_in from the popover listing
-    await page.locator('.er-vpb-pop [data-er-vpb-target="sb1:r1_in"]').click();
-    await waitFrames(page, 2);
-    expect(await page.locator('.er-vpb-pop [data-er-vpb-target="sb1:r1_in"]').getAttribute('class')).toContain('is-patched');
-    expect(await page.locator('[data-er-act="patch_list"]').innerText()).toBe(`LIST (${patchesBefore + 1})`);
-    // Click again to unplug
-    await page.locator('.er-vpb-pop [data-er-vpb-target="sb1:r1_in"]').click();
-    await waitFrames(page, 2);
-    expect(await page.locator('[data-er-act="patch_list"]').innerText()).toBe(`LIST (${patchesBefore})`);
-    // Escape closes Virtual Patchbay popover without closing the rack drawer
-    await page.keyboard.press('Escape');
-    await waitFrames(page, 2);
-    expect(await page.locator('.er-vpb-pop').count()).toBe(0);
-    expect(await page.locator('#sys-eurorack-stage').count()).toBe(1);
-
-    // Flip rack to oversized rear patchbay with cables visible
-    await page.locator('[data-er-act="toggle_cables"]').click();
-    await waitFrames(page, 2);
-    await page.locator('[data-er-act="flip"]').click();
-    await waitFrames(page, 4);
-    expect(await page.locator('.er-mod-rear').count()).toBe(6);
-    expect(await page.locator('#er-cable-svg .er-cable-path').count()).toBeGreaterThanOrEqual(4);
-
-    // Flip back to front
-    await page.locator('[data-er-act="flip"]').click();
-    await waitFrames(page, 3);
-    expect(await page.locator('.er-mod-rear').count()).toBe(0);
-
-    await page.keyboard.press('Escape');
-    await waitFrames(page, 2);
-    assertCleanErrors(daw, 'STELLATE RACK');
+    // (tests/browser/eurorack.mjs builds, patches and saves one)
+    expect(await page.locator('.rc-rail').count()).toBe(2);
+    expect(await page.locator('.rk-cable').count()).toBeGreaterThanOrEqual(10);
+    assertCleanErrors(daw, 'the Eurorack builder');
   });
 
   it('draws a picture of the thing in hand for every kind in the Library', async () => {

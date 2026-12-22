@@ -140,7 +140,7 @@
    ]
   },
   "startpart": {
-   "about": "Says what a part plays when the studio opens for the first time on the full machine. It goes in the list `start`.",
+   "about": "Says what a part plays when the studio opens for the first time. It goes in the list `start`.",
    "params": {
     "track": "(whole number) The track, counted from 0, one that `parts` has",
     "notes": "(list) The notes, each `[step, note]`. The step counts from 0. The note is a pad from 0 to 7 on track 0, and a key number from 24 to 84 on the others. A third entry, \"accent\" or \"slide\", marks the note"

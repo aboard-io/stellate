@@ -14,19 +14,17 @@ let genre = {
     tom: [],
     rim: [],
     then: none,
-    plays: false, level: 0, reverb: 5,
+    plays: false, reverb: 5,
   },
-  bass: {line: [[0, 1, 8], [8, 5, 8]], level: -12, reverb: 24},
-  chords: {
-    player: "DRONE STRING",
-    line: [[0, 1, 16]],
-    level: 22, pan: 0, chorus: 0, reverb: 36,
-  },
+  bass: {level: -1, reverb: 24},
+  chords: {player: "DRONE STRING", level: 2, pan: 0, chorus: 0, reverb: 36},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[[0, 1, 8], [8, -1, 2], [10, 1, 6]], [[0, 2, 5], [5, 1, 1], [6, 2, 2], [8, 3, 3], [11, 2, 1], [12, 1, 4]], [[0, 4, 2], [2, 5, 8], [10, 4, 2], [12, 5, 4]]],
-    phrases: "vary", sings: "DHRUPAD", level: -11, dark: 0, pan: 15, chorus: 10, echo: 0,
-    reverb: 46, moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", sings: "DHRUPAD", level: -1,
+    dark: 0, pan: 15, chorus: 10, echo: 0, reverb: 46, moves: {shape: "vibrato", depth: 1},
   },
+  melody: {
+    notes: [2, 7], rests: 28, range: [-7, 8], figures: [[1, -1], [1, 1, -1]],
+  },
+  drone: {sound: "Sitar, sampled", plays: "drone and fifth", level: -8},
   style: {glue: 2},
 }

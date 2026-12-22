@@ -135,6 +135,10 @@ interface S88HostApi {
   clamp(v: number, a: number, b: number): number;
 }
 declare var S88Host: S88HostApi;
+/** instruments a track can hold: racks and studios (os/core/hosts.js) */
+declare var S88Hosts: any;
+declare var S88RackMatrix: any;
+declare var S88RackCase: any;
 // the screen's modules not yet typed
 
 /** a command bound for a control (C.bind): what a widget needs to show it, read it and set it */
@@ -171,7 +175,7 @@ interface S88AppApi {
   drumFace(tr: Track | null | undefined, k:number): {icon:string|null;label:string;role:string;kit:string};
   padShort(tr: Track | null | undefined, k: number): string;
   // (ui/os/app/memory.js, typed with it)
-  MEM_KINDS: any; memCpu: any; memStoreOf: any; memWithout: any; memoryParts: any; memPoll: () => void; memSystem: (R: Partial<EngineBudget>, ex: boolean, sc: any) => { lines: string[][], verdict: string[][] };
+  MEM_KINDS: any; memCpu: any; memStoreOf: any; memoryParts: any; memPoll: () => void; memSystem: (R: Partial<EngineBudget>, sc: any) => { lines: string[][], verdict: string[][] };
 }
 /** the screen (window.S88V): HI-RES, made from the app (Object.create(S88App)), so every app member is one of its own */
 interface S88ScreenApi extends S88AppApi {

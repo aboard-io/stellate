@@ -1,0 +1,189 @@
+# The seven products
+
+<!-- guide -->
+
+STELLATE is seven products in one window. Each has a purpose of its own, and you can use one without the others. What you make in one goes into the same song, or passes to another as a script in SPL.
+
+## Purpose
+
+Read this chapter to choose where to begin. Each section says what a product is for, what you make in it, how to open it, and what it gives to the others.
+
+Table: The seven products
+
+| Product | What you do there | What you have at the end |
+| --- | --- | --- |
+| [Composer](#composer) | Pick a genre and turn its dials. | A whole song, with its notes on tracks |
+| [Studio](#studio) | Arrange, edit notes, record, mix and export. | A finished song, with or without a picture |
+| [Modeler](#modeler) | Build an instrument and play it. | The sound of a track |
+| [Rack](#rack) | Join modules with cables. | A sound, and the notes that its sequencers play |
+| [Voice](#voice) | Type words and choose who sings them. | A track that sings or speaks |
+| [SPL](#spl) | Write music as code. | A script that makes a song, a sound, an effect or a picture |
+| [Play](#play) | Pick up a small instrument and make a noise. | A short piece that a song can take in |
+
+You do not have to choose at the start. A song that the Composer wrote opens in the Studio, and each of its tracks can take a sound from the Modeler, the Rack or the Voice.
+
+## How the products work together
+
+A song is the thing that they share. It has tracks, patterns and sounds, and each product writes into it.
+
+SPL is how work passes between them. Everything in a song can be written as a script, and running the script makes the song again. A sound, a rack, a genre and a piece from Play are scripts too, and **SOURCE** in the Library shows them.
+
+This cell uses four of the products. The Composer writes a song, and three of its tracks take new sounds.
+
+```spl
+song.init
+band.seed value=7
+band.newSong genre="HOUSE"
+track.select t=1
+op.modular k=0 name="acid-box"
+track.select t=2
+preset.load for="patch" name="Kalimba, sampled" t=2
+track.select t=3
+preset.load for="patch" name="Lead singer, sung" t=3
+```
+
+The bass is now a rack, the next track is a sampled kalimba, and the one after it sings. Press the play button under the cell to hear them together.
+
+To see the open song as a script:
+
+1. Click **LIBRARY** in the top bar.
+2. Click **SOURCE**.
+   The list of every script opens.
+3. Click **Songs**.
+4. Click **THIS SONG**.
+   The script of the open song appears.
+
+## Composer
+
+The Composer writes a whole song in a style that you choose. There are more than 500 genres, from house to the music of the medieval church. Each one says how its drums, chords, bass and tune are played.
+
+Use it when you want a song to start from, or a part that you can change. You make songs in it, and genres of your own.
+
+To open the Composer:
+
+1. Click **LIBRARY** in the top bar.
+2. Click **Genres**.
+   The genres appear in groups.
+3. Click a genre.
+   What the genre is, and genres near it, appear at the right.
+4. Click **HEAR** to listen to it.
+5. Click **MAKE A SONG**.
+   The compose window opens with a song in that genre.
+
+**SONG > Compose** has the other ways in: step by step, from a motif, from an energy curve, and the genre editor with its dials.
+
+It gives the others a song, on the timeline. A genre is a script too, so SPL can write one, and `band.newSong` makes a song from a script.
+
+Read next: [Genres and the composer](genres.md), [Chords](chords.md) and [Generative music](generative.md).
+
+## Studio
+
+The Studio is where a song is put together. It shows time from left to right and a row for each track. In it you arrange sections, edit notes, record, mix, add pictures and export.
+
+Use it for every song that you want to finish. The other products lead here.
+
+The Studio is the first page of STELLATE. To come back to it from another page, click **TIMELINE**.
+
+It gives the others a song to work on. It takes sounds from the Modeler, the Rack and the Voice, and songs from the Composer and Play. **SONG > Export: sound, stems, MIDI** makes files for other programs.
+
+Read next: [The Studio window](studio-window.md), [The timeline](timeline.md) and [Mixing](mixing.md).
+
+## Modeler
+
+The Modeler makes the sound of a track. A sound can be a wave, a cube of waves, a recording, or a model that works out how a string, a pipe or a drum moves. Neural 9 joins up to four models and moves between them.
+
+Use it when a preset is close to what you want, or when you want an instrument that does not exist. You make instruments and kits.
+
+To open the Modeler on a track:
+
+1. Move the pointer to the head of a melodic track on the timeline.
+2. Click the button for sound and mix, the last of the four small buttons under **VOL**.
+   The sound of the track opens in its row.
+3. Click **N9 SYNTH** to use Neural 9, or click the name of the sound to choose a preset.
+
+It gives the others an instrument. The sound belongs to the track, so the Composer's notes play it, and the Rack can stand in its place. In a script, the `instrument` libraries build one from parts.
+
+Read next: [The sound of a track](sound.md), [Models of instruments](models.md) and [Cubes](cubes.md).
+
+## Rack
+
+The Rack is a set of modular synthesizers. A module does one job, and cables carry sound and control from one module to the next. There are cabinets in the style of three large systems, and a rack that you fill yourself.
+
+Use it when you want to choose the parts of a sound and their order, or to let sequencers and clocks make the notes.
+
+To open the Rack:
+
+1. Click **LIBRARY** in the top bar.
+2. Click **Racks**.
+   The racks appear in groups.
+3. Double-click a rack, for example **Cabinet 55**.
+   The rack opens with its modules and its cables, and the song has a new track that plays it.
+
+It gives the others a sound, on a track that the Studio mixes. The Eurorack, which opens as **Stellate Rack**, plays apart from the song. Its button **PUT IN SONG** writes what it plays into the tracks. In a script, [`op.modular`](ref/cmd-op.md#op-modular) puts a rack on a track, and the [`racks`](ref/lib-racks.md) library builds a new one.
+
+Read next: [Modular racks](racks.md).
+
+## Voice
+
+The Voice sings or speaks the words that you type. It is a model of a mouth and a throat, so it can sing any word at any pitch.
+
+Use it for a lead line with words, a choir, or a speaker. You make a track that takes its notes from a pattern and one syllable for each note.
+
+To open the Voice:
+
+1. Click **TRACK** in the top bar.
+2. Click **Neural Voice (VOX-ML)**.
+   A track with a voice appears.
+3. Type the words in the lyrics field of the track.
+
+It gives the others a singer on a track, which the Studio mixes as any other. The Composer can write the tune that it sings. In a script, the `voice` and `word` commands set the singer and the words.
+
+Read next: [Voices and lyrics](voices.md) and [Singing voices](ref/ref-voices.md).
+
+## SPL
+
+SPL is a language for music. A script can write notes, choose sounds, mix, draw pictures, and make effects that no menu has. The command line takes one line at a time, and a document such as this one holds scripts that you can run.
+
+Use it to do a thing many times, to do it exactly, or to do something that has no button. You make scripts, and libraries of functions for other scripts.
+
+To open SPL:
+
+1. Click the command line in the **REPL** row at the top of the timeline.
+2. Type `bpm 118` and press Return.
+   The tempo of the song changes.
+3. Click **SOURCE** in the Library to read and change longer scripts.
+
+It joins the others. Each product writes what it made as SPL, and runs what another wrote.
+
+Read next: [SPL, a tour](spl.md), [The command line](repl.md) and [Commands in common use](commands.md).
+
+## Play
+
+Play is a set of small instruments that need no preparation. The Stellate 85 is an 8-bit studio with four tracks. Drone Lab holds long tones that change slowly. Acid Line is a bass machine with a lesson. Others work with tape and loops.
+
+Use it to begin without a plan, or for ten minutes with no song in mind. You make short pieces, and each works apart from your song until you keep it.
+
+To open an instrument from Play:
+
+1. Click **LIBRARY** in the top bar.
+2. Click **Studios**.
+   The groups appear, from **Things to play with** to **Mixing and parts**.
+3. Double-click **Stellate 85**, **Drone Lab** or another one.
+   The instrument opens in place of the timeline.
+
+It gives the others tracks or a song. In the Stellate 85, **FILE** has **KEEP IN SONG**, which adds its four tracks to your song, and **OPEN AS A NEW SONG**. Drone Lab has **KEEP IN SONG** too. In a room such as Acid Line, **KEEP AS MY SONG** replaces the open song with the one that you made there.
+
+Read next: [Studios and rooms](studios.md).
+
+## Notes
+
+- Every product uses the same library, the same files and the same limits. [The Library](library.md), [Files](files.md) and [Limits](limits.md) describe them.
+- A script of a Stellate 85 piece makes a piece, and not yet a song. The Stellate 85 itself turns it into tracks.
+- Undo takes back a song that another product put in the place of yours.
+
+## Related topics
+
+- [Setting up](setting-up.md) for what you need to run STELLATE
+- [A first song](first-song.md) for a song from start to end in the Studio
+- [The grand tour](grand-tour.md) for one piece that uses nearly everything
+- [About this manual](about-manual.md) for how its pages are arranged

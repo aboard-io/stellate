@@ -26,9 +26,8 @@
 //                                    each port's offset in ms (the plugin delays by it; a browser times by its own)
 //   cpu() -> {ready, seconds, blockMs, blocks, late, total, peak, voices[], inserts[], strips, groups, sends, master,   MEMORY's CPU (Prof.h):
 //            slots, slotsPeak, pool, sampleRate, engine}                    the last second's work, ms, by part
-//   budget() -> {expanded, pool, slots, costs: {OSC: 1 ...}, rom, romUsed, ram, ramUsed, disk, diskUsed, kinds,   the ISD-88's budget (section 22)
-//     items: [{kind, name, bytes, store}], cards: [{name, bytes, sets, samples, used}], unloaded: [{id, name, bytes}],
-//     period: {ram, ramUsed, pool, over, out: [{kind, name, bytes, why}]}}   the MEMORY page's (section 45)
+//   budget() -> {pool, slots, costs: {OSC: 1 ...}, rom, romUsed, ram, ramUsed, kinds,   the ISD-88's budget (section 22)
+//     items: [{kind, name, bytes, store}], cards: [{name, bytes, sets, samples, used}], unloaded: [{id, name, bytes}]}   the MEMORY page's (section 45)
 // Notes (t: track 0..7; on a drum track note is the pad 0..7)
 //   noteOn(t, note, vel)   noteOff(t, note)          a sound, as is (previews)
 //   liveNoteOn(t, note, vel)   liveNoteOff(t, note)  played: through the track's mangles, recorded when recording
@@ -172,8 +171,8 @@
 //     scene playing: the section's, or the one looping), loopScene (true: looping a scene, false: playing the song),
 //     stutter (the TRANSITION armed or running), reduction (limiter dB),
 //     speechNow: {k, word, f1, f2, t}, resample: 0 idle | 1 waiting for the bar | 2 recording,
-//     samplesVersion, songVersion, params: [249] (M.PARAMS order: per slot LEVEL PAN CUTOFF RES DRIVE ENV DECAY AGE
-//     SEND A B C for 16 slots, then MASTER, RETURN A-C, STUTTER, STUTTER LEN, TRANSITION MODE, LEN, MIX, then EQ LOW MID MIDF HIGH for 16 slots),
+//     samplesVersion, songVersion, params: [273] (M.PARAMS order: a track's LEVEL PAN CUTOFF RES DRIVE ENV DECAY AGE
+//     SEND A B C and EQ LOW MID MIDF HIGH, for 16 tracks, then MASTER, RETURN A-C, STUTTER, STUTTER LEN, TRANSITION MODE, LEN, MIX, each GROUP's five, the master EQ's four),
 //     tape: [256] (sometimes), tapeSecs,
 //     mix: { MXA-88, for the MIX page (src/stellate88/Mix.h MixStatus)
 //       bands: [n][5] dB (SUB <120, LOW 120-500, MID 500-2k, PRESENCE 2k-6k, AIR >6k; -100 silent), role: [n] M.ROLES name
@@ -302,7 +301,9 @@ const withGrooves = (k, v) => {
   return v;
 };
 // the song as the engine reads it (version 3)
-M.songForEngine = (source=M.song) => JSON.stringify(source, withGrooves);
+// (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
+const playedSong = (/** @type {any} */ s) => { const H = /** @type {any} */ (M).hosts; return H ? H.expand(s) : s; };
+M.songForEngine = (source=M.song) => JSON.stringify(playedSong(source), withGrooves);
 // what the engine has: the song as last sent (a copy), so an edit to patches alone goes as setValues, its changed values
 // ([path, value] pairs: a slider on SOUND, TABLE or MOD), not the whole song: the browser's engine reads a song in its
 // audio thread, and a whole song every 50 ms of a drag was heard as glitches. The video's values (section 43) go so too:
@@ -387,12 +388,12 @@ const sendSong = () => {
   commitTimer = null; lastCommit = performance.now();
   // a whole song in while it plays (COMPOSE's MIX IN, its UNDO): the engine takes it at the next bar, the place kept
   const atBar = M.replaceAtBar; M.replaceAtBar = false;
-  const edits = atBar ? null : patchEdits(sent, M.song);
+  const song = playedSong(M.song), edits = atBar ? null : patchEdits(sent, song);
   if (edits && !edits.length) return;
   if (edits) { sendEdit('setValues', edits).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v; } return; }
   const text = M.songForEngine();
   void sendEdit(atBar ? 'replaceSong' : 'setSong', text);
-  sent = M.song && (M.song.v || 0) >= 3 ? JSON.parse(JSON.stringify(M.song)) : null;
+  sent = song && (song.v || 0) >= 3 ? JSON.parse(JSON.stringify(song)) : null;
 };
 // the next song sent goes in at the next bar while playing (replaceSong), not at once (setSong)
 M.replaceAtBar = false;
@@ -414,7 +415,7 @@ M.songJSON = () => JSON.stringify(M.song);
 async function fetchSong(why) {
   const json = await call('getSong');
   if (!json || json === 'null') return; // (it has none yet)
-  if (M.onEngineSong && M.song) { M.onEngineSong(typeof json === 'string' ? JSON.parse(json) : json, why); return; }
+  if (M.onEngineSong && M.song) { const got = typeof json === 'string' ? JSON.parse(json) : json, H = /** @type {any} */ (M).hosts; M.onEngineSong(H ? H.strip(got, M.song) : got, why); return; }
   loadSong(json);
   M.onSongChanged && M.onSongChanged(M.song);
 }
@@ -483,6 +484,7 @@ function applyParams(p) { // host automation and perform ramps: ops for the scre
   for (let i = 0; i < p.length && i < M.NUM_PARAMS; ++i) {
     const q = M.PARAMS[i];
     if (q.track != null && !s.tracks[q.track]) continue;
+    if (q.track != null && (s.tracks[q.track].host || { id: 'rack' }).id !== 'rack') continue; // (a studio's parts: their levels are worked out from the track's, never the other way)
     if (M.paramGet(s, i) === p[i]) continue;
     const path = paramPath(s, i);
     if (guard && guard.size) {
@@ -742,11 +744,14 @@ M.sampleRate = () => rate;
 M.stepSamples = () => M.sampleRate() * 60 / (T.bpm || M.song.bpm || 120) / 4;
 M.play = () => call('play');
 M.stop = () => call('stop');
-M.noteOn = (t, note, vel = 100) => call('noteOn', t, note, vel);
-M.noteOff = (t, note) => call('noteOff', t, note);
-M.liveNoteOn = (t, note, vel = 100) => call('liveNoteOn', t, note, vel);
-M.liveNoteOff = (t, note) => call('liveNoteOff', t, note);
-M.keyIn = (t, key, vel = 100) => call('keyIn', t, key, vel, 64); // (vel 0: the key up)
+// (a studio of several parts takes the note in each: os/core/hosts.js. What the first says is the answer)
+/** @type {(cmd: string, t: number, note: number, vel?: number, ...more: number[]) => any} */
+const toParts = (cmd, t, note, vel, ...more) => { const H = /** @type {any} */ (M).hosts, list = H ? H.keysOf(t, note, vel) : [[t, note, vel]]; let r; list.forEach((/** @type {any[]} */ [i, n, v], /** @type {number} */ k) => { const x = vel === undefined ? call(cmd, i, n) : call(cmd, i, n, vel === 0 ? 0 : v, ...more); if (!k) r = x; }); return r; };
+M.noteOn = (t, note, vel = 100) => toParts('noteOn', t, note, vel);
+M.noteOff = (t, note) => toParts('noteOff', t, note);
+M.liveNoteOn = (t, note, vel = 100) => toParts('liveNoteOn', t, note, vel);
+M.liveNoteOff = (t, note) => toParts('liveNoteOff', t, note);
+M.keyIn = (t, key, vel = 100) => toParts('keyIn', t, key, vel, 64); // (vel 0: the key up)
 M.allOff = () => call('allOff');
 M.allOffSoft = () => call('allOffSoft');
 M.say = t => call('say', t);

@@ -1,0 +1,32 @@
+# MATRIX STRINGS: the pulses of both 1004s, each width moved by its own slow wander from the 1016, so the pair never
+# stands still.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/matrix-cabinet-strings.spl
+# @icon T_OSC
+# @title Matrix Strings
+# @about Two pulses whose widths drift apart, slow in and slow out.
+use "matrix-systems"
+
+track.select t=1
+let r = rack("MATRIX STRINGS")
+let c = maincabinet(r)
+plainvoice(c, [c.osc1.pulse, c.osc2.pulse])
+turn("1004 OSC 1", "w", "v", 0.42)
+turn("1004 OSC 2", "w", "v", 0.38)
+turn("1004 OSC 2", "fine", "v", 0.007)
+turn("1004 OSC 1", "wg", "amt", 0.25)
+turn("1004 OSC 2", "wg", "amt", 0.25)
+control(3, [c.noise.slow1, c.osc1.pwm])
+control(4, [c.noise.slow2, c.osc2.pwm])
+turn("1016 NOISE", "aslow", "rate", 1.6)
+turn("1016 NOISE", "bslow", "rate", 1.1)
+turn("1006 FILTAMP", "cut", "v", 5)
+turn("1006 FILTAMP", "fa1", "b", 0.8)
+turn("1006 FILTAMP", "ladder", "res", 0.1)
+turn("1006 FILTAMP", "i1", "amt", 0.9)
+shape("1003 ENVELOPES", 1, 450, 800, 0.85, 900)
+shape("1003 ENVELOPES", 2, 900, 900, 0.7, 900)
+
+play(r, 1100)
+pattern.len value=16
+note.add notes=[{s: 0, n: 50, l: 16, v: 96}, {s: 0, n: 57, l: 16, v: 90}, {s: 0, n: 62, l: 16, v: 92}, {s: 0, n: 65, l: 16, v: 88}]
+say "MATRIX STRINGS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

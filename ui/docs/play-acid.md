@@ -2,7 +2,7 @@
 
 <!-- tutorial -->
 
-This page makes the song of the [ACID HOUSE tutorial](#/open/tutorial/acid) with scripts. In that tutorial you do each step by hand in the full machine, and it checks the step. Here a cell does each stage, so that you can hear the result first.
+This page makes an acid house loop with scripts. Each cell makes one stage of the song and plays it.
 
 ## What you make
 
@@ -77,6 +77,6 @@ Turn "Cutoff" slowly from low to high over four bars. The bass gets brighter and
 
 ## Where to go next
 
-- [ACID HOUSE](#/open/tutorial/acid): the tutorial, by hand.
+- [The lesson on the acid line](#/open/course/bass/9): write a bass with accents and slides, and have it checked.
 - [An acid line](acid.md): a longer line, with a lane for the filter and a second voice.
 - [Filters](filters.md): what cutoff and resonance do.

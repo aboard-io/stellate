@@ -14,17 +14,16 @@ let genre = {
     hat: [7],
     rim: [3, {at: 5, chance: 50}, {at: 9, chance: 50}, {at: 12, chance: 60}],
     then: [{kick: [7, 10], hat: [0], rim: [2, 4, 9, 12]}],
-    level: 0, dark: 1, reverb: 16,
+    dark: 1, reverb: 16,
   },
-  bass: {line: [[0, 1, 7], [7, 5, 7]], level: 14, reverb: 0},
-  chords: {
-    sound: "Harmonium, sampled",
-    line: [[7, 5, 3], [10, 4, 2], [12, 3, 2]],
-    level: 29, dark: 1, pan: 9, reverb: 11,
+  bass: {level: 1, reverb: 0},
+  chords: {sound: "Harmonium, sampled", dark: 1, pan: 9, reverb: 11},
+  lead: {level: -2, dark: 1, pan: 22, chorus: 0, echo: 15, reverb: 30},
+  melody: {
+    style: "tarab", notes: [3, 10], rests: 30, figures: [[1, -1, -1], [1, 1, -1, -1]],
+    phrases: {aaab: 3, aabc: 1},
   },
-  lead: {
-    line: [[[0, 5, 3], [3, 6, 1], [4, 5, 1], [5, 4, 2], [7, 3, 4]], [[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 4, 4], [7, 5, 1], [8, 4, 1], [9, 3, 5]], [[0, 8, 3], [3, 7, 1], [4, 6, 1], [5, 5, 5]]],
-    level: -17, dark: 1, pan: 22, chorus: 0, echo: 15, reverb: 30,
-  },
+  drone: {sound: "Sitar, sampled", plays: "drone and fifth", level: -7},
+  counter: {sound: "Violin, sampled", plays: "answers", level: -6},
   style: {glue: 4},
 }

@@ -160,7 +160,7 @@ int main() {
         check(cut.second < flat.second * 0.85, "EQ HIGH as a perform control (host parameter t1_eqHigh) moves the sound");
         char id[32], nm[32];
         const ParamInfo pi = paramInfo(paramIndex("t3_eqMidF"), id, nm);
-        check(P_GROUP == 129 && std::string(pi.name) == "T3 EQ MID FREQ" && pi.max == 127, "the host parameters: 97, then 8 tracks x EQ LOW, MID, MID FREQ, HIGH (129; the desk's after them, section 35)");
+        check(std::string(pi.name) == "T3 EQ MID FREQ" && pi.max == 127, "the host parameters: each track's EQ LOW, MID, MID FREQ, HIGH after its strip");
     }
 
     // ---------------------------------------------------------------- the LOW CUT (17.3): a 12 dB/octave high-pass

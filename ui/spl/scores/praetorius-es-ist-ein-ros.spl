@@ -11,6 +11,7 @@
 
 let data = {
   name: "ES IST EIN ROS", bpm: 84, key: 5, scale: "MAJOR", id: "score-praetorius-es-ist-ein-ros",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

@@ -1,0 +1,34 @@
+# BOWED WOOD: a bow on a string on a violin's wood, played by modules. The envelope is the hand's weight, the slow wave its
+# vibrato. The two square cables are joints: the string feels the bow, and the wood feels the string.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-bowed-wood.spl
+# @icon T_OSC
+# @title Bowed wood
+# @about A bow, a string and a wooden body as three modules, with an envelope for the hand and a slow vibrato.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("BOWED WOOD", 2, 104)
+let k = keyed(r, "KEYS")
+let e = envelope(r, "ENVELOPE")
+let l = lfo4(r, "LFO")
+let q = offsets(r, "OFFSETS")
+let a = amplifiers(r, "VCA")
+let y = output2(r, "OUTPUT")
+row(r)
+let b = bow(r, "BOW")
+let s = string(r, "STRING")
+let w = wood(r, "WOOD")
+cords([[k.gate, e.gate], [e.out, b.force], [l.sine, q.in1], [q.out1, s.tune], [b.hair, s.contact], [s.bridge, w.bridge], [w.sound, a.in1], [k.gate, a.cv1], [a.out1, y.in1]])
+shape_env("ENVELOPE", 90, 500, 0.7, 300)
+turn("BOW", "i_force", "v", 0.6)
+turn("BOW", "i_force", "amt", 0.25)
+turn("STRING", "i_tune", "amt", 0.02)
+turn("STRING", "i_place", "v", 0.09)
+turn("LFO", "hz", "hz", 5.4)
+turn("WOOD", "i_strings", "v", 0.4)
+turn("VCA", "c1", "amt", 3)
+
+play(r, 500)
+pattern.len value=32
+note.add notes=[{s: 0, n: 55, l: 8, v: 90}, {s: 8, n: 62, l: 7, v: 96}, {s: 16, n: 60, l: 4, v: 88}, {s: 20, n: 58, l: 4, v: 88}, {s: 24, n: 57, l: 8, v: 100}]
+say "BOWED WOOD: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

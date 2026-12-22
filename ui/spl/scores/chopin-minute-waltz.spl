@@ -11,6 +11,7 @@
 
 let data = {
   name: "MINUTE WALTZ", bpm: 264, key: 1, scale: "MAJOR", id: "score-chopin-minute-waltz",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 3, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

@@ -6,6 +6,7 @@
 
 let data = {
   name: "GENERAL MIDI", bpm: 100, scale: "MAJOR", machine: {gm: 1}, prog: {text: "I vi IV V", bars: 1},
+  mix: {glue: 30, tape: 20},
   id: "demo-general-midi",
   fx: [
     {type: "ECHO", p: [50, 45, 55, 10], ret: 70, sync: 1, div: 3},

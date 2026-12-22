@@ -10,6 +10,7 @@
 
 let data = {
   name: "SAKURA MIYOTOTE", bpm: 100, key: 4, scale: "PHRYGIAN", id: "score-sakura-miyotote",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

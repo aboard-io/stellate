@@ -7,7 +7,7 @@
    "name": "Composer",
    "does": "Pick a genre, turn the dials, get a song",
    "uses": ["song", "engine", "presets", "design", "spl"],
-   "files": ["ui/kit/compose.css", "ui/kit/genre-picks.js", "ui/stellate.js", "ui/genre*", "ui/cast.json", "ui/motif-builder.js", "ui/chord-editor.js", "ui/spl/genres/**", "docs/GENRE*", "docs/genre-eval.html", "docs/compose/**", "docs/composer-depth.txt", "tools/*genre*", "tools/test_band.js", "tools/cast_render*", "tests/genre*", "tests/compose*", "tests/motif*", "tests/chord*", "tests/harmony*", "tests/bassline*", "tests/counterpoint*", "tests/phrase*", "tests/drums.test.mjs", "tests/browser/genre*", "tests/ui/chords-voices.js", "tests/fixtures/band/**", "tests/chart*", "tests/performer.test.mjs", "tests/parts.test.mjs", "tools/band*", "tools/cast_check.js", "tools/chordlib_shots.s88"]
+   "files": ["ui/kit/compose.css", "ui/kit/genre-picks.js", "ui/stellate.js", "ui/genre*", "ui/generators/**", "tests/melody*", "tests/generators*", "ui/cast.json", "ui/motif-builder.js", "ui/chord-editor.js", "ui/spl/genres/**", "docs/GENRE*", "docs/genre-eval.html", "docs/compose/**", "docs/composer-depth.txt", "tools/*genre*", "tools/test_band.js", "tools/cast_render*", "tests/genre*", "tests/compose*", "tests/motif*", "tests/chord*", "tests/harmony*", "tests/bassline*", "tests/counterpoint*", "tests/phrase*", "tests/drums.test.mjs", "tests/browser/genre*", "tests/ui/chords-voices.js", "tests/fixtures/band/**", "tests/chart*", "tests/performer.test.mjs", "tests/parts.test.mjs", "tools/band*", "tools/cast_check.js", "tools/chordlib_shots.s88"]
   },
   "voice": {
    "kind": "product",
@@ -21,7 +21,7 @@
    "name": "Rack",
    "does": "Patch cables: the 2500, the System 55, the Buchla, and a Eurorack of your own",
    "uses": ["song", "engine", "presets", "design", "spl"],
-   "files": ["ui/kit/rack*", "ui/rack*", "ui/eurorack*", "ui/spl/racks/**", "docs/RACK*", "tests/*rack*", "tests/moog*", "tests/buchla*", "tests/browser/rack*", "tests/ui/racks.js"]
+   "files": ["ui/kit/rack*", "ui/rack*", "ui/spl/racks/**", "docs/RACK*", "tests/*rack*", "tests/moog*", "tests/buchla*", "tests/browser/rack*", "tests/ui/racks.js", "ui/os/core/hosts.js", "docs/EURORACK.md", "docs/MATRIX*", "docs/pictures/*rack*", "tests/browser/eurorack*", "tests/browser/matrix*", "tests/hosts*", "tests/matrix-cabinet*"]
   },
   "modeler": {
    "kind": "product",
@@ -49,14 +49,14 @@
    "name": "The full machine",
    "does": "The first interface, drawn on a canvas: a second whole Studio",
    "uses": ["song", "engine", "presets", "design", "spl", "composer"],
-   "files": ["ui/machine.html", "ui/machine-frame.js", "ui/os/app/**", "ui/os/hires/**", "ui/os/lores/**", "ui/os/toolkit/**", "ui/os/host/**", "ui/os/*", "src/machine/**", "docs/lores/**", "docs/machine/**", "docs/boot/**", "docs/budget/**", "docs/drivecube/**", "docs/padmute/**", "docs/pages2/**", "docs/opmangle/**", "docs/subseq/**", "docs/HIG.md", "tools/hig.mjs", "tools/os_*", "tests/ui/**", "ui/os/shell/**", "ui/os/video/**", "tools/lores_phone.mjs", "tools/phone_shots.mjs", "tools/mixdesk_shots.s88", "tools/opmangle_shots.s88", "tools/minify_lite.mjs", "tests/budget-zones*", "tests/archive_card*"]
+   "files": ["ui/machine.html", "ui/os/app/**", "ui/os/hires/**", "ui/os/lores/**", "ui/os/toolkit/**", "ui/os/host/**", "ui/os/*", "src/machine/**", "docs/lores/**", "docs/machine/**", "docs/boot/**", "docs/budget/**", "docs/drivecube/**", "docs/padmute/**", "docs/pages2/**", "docs/opmangle/**", "docs/subseq/**", "docs/HIG.md", "tools/hig.mjs", "tools/os_*", "tests/ui/**", "ui/os/shell/**", "ui/os/video/**", "tools/lores_phone.mjs", "tools/phone_shots.mjs", "tools/mixdesk_shots.s88", "tools/opmangle_shots.s88", "tools/minify_lite.mjs", "tests/budget-zones*", "tests/archive_card*"]
   },
   "studio": {
    "kind": "product",
    "name": "Studio",
    "does": "Arrange, edit notes, record, mix, export",
    "uses": ["song", "engine", "presets", "design", "spl", "composer", "voice", "rack", "modeler", "play"],
-   "files": ["ui/kit/dialogs.*", "ui/kit/editors.*", "ui/kit/fx-*", "ui/kit/note-keys.js", "ui/kit/timeline*", "ui/kit/overview.*", "ui/kit/shelf*", "ui/kit/shelf/**", "ui/kit/video*", "ui/index.html", "ui/spl-ui.js", "ui/raw.css", "ui/studio*", "ui/sys-*", "ui/routes.js", "ui/console.js", "ui/clip*", "ui/export*", "ui/takes.js", "ui/articulation-lanes.js", "ui/video*", "ui/vse88*", "ui/clockin.js", "ui/library*", "ui/s88-floppy.js", "ui/sw.js", "ui/manifest*", "ui/_headers", "ui/spl/studios/**", "ui/spl/panels/**", "ui/spl/pictures/**", "ui/wipes/**", "ui/transitions/**", "ui/backdrops/**", "ui/photos/**", "src/vse88/**", "docs/STUDIO*", "docs/PICTURES.md", "docs/ux/**", "tests/daw/**", "tests/browser/**", "tests/studio*", "tests/clip*", "tests/export*", "tests/paint*", "tests/picture*", "tests/vse88*", "tests/routes*", "tests/sys-*", "tests/shelf*", "tests/console*", "ui/clips/**", "tools/*clip*", "tools/ffmpeg-encoder.mjs", "tools/make_photos.mjs", "tools/photos.json", "tools/make_vse_disk.js", "tools/*vse*", "tools/three-solid.mjs", "tools/shelf_thumbs.mjs", "tests/clockin*", "tests/capture*", "tests/articulation*", "tests/motion*", "tests/solidlib*"]
+   "files": ["ui/kit/dialogs.*", "ui/kit/editors.*", "ui/kit/fx-*", "ui/kit/note-keys.js", "ui/kit/timeline*", "ui/kit/overview.*", "ui/kit/shelf*", "ui/kit/shelf/**", "ui/kit/video*", "ui/index.html", "ui/spl-ui.js", "ui/raw.css", "ui/studio*", "ui/sys-*", "ui/routes.js", "ui/console.js", "ui/clip*", "ui/export*", "ui/takes.js", "ui/articulation-lanes.js", "ui/video*", "ui/vse88*", "ui/clockin.js", "ui/library*", "ui/s88-floppy.js", "ui/sw.js", "ui/manifest*", "ui/_headers", "ui/spl/studios/**", "ui/spl/panels/**", "ui/spl/pictures/**", "ui/wipes/**", "ui/transitions/**", "ui/backdrops/**", "ui/photos/**", "src/vse88/**", "docs/STUDIO*", "docs/PICTURES.md", "docs/ux/**", "tests/daw/**", "tests/browser/**", "tests/studio*", "tests/clip*", "tests/export*", "tests/paint*", "tests/picture*", "tests/vse88*", "tests/routes*", "tests/sys-*", "tests/shelf*", "tests/console*", "ui/clips/**", "tools/*clip*", "tools/ffmpeg-encoder.mjs", "tools/make_photos.mjs", "tools/photos.json", "tools/make_vse_disk.js", "tools/*vse*", "tools/three-solid.mjs", "tools/shelf_thumbs.mjs", "tests/clockin*", "tests/capture*", "tests/articulation*", "tests/motion*", "tests/solidlib*", "ui/host-window*", "ui/machine-frame.js", "ui/os/core/host-studios.js"]
   },
   "design": {
    "kind": "shared",
@@ -84,7 +84,7 @@
    "name": "Engine",
    "does": "The sound: native and in the browser",
    "uses": [],
-   "files": ["src/**", "wasm/**", "third_party/**", "CMakeLists.txt", "ui/s88engine*", "ui/bridge.js", "ui/web-backend.js", "ui/worklet.js", "ui/compute.js", "ui/micro/**", "docs/ENGINE*", "docs/native/**", "docs/driver/**", "docs/archive/**", "tests/*.cpp", "tests/*.h", "tests/fuzz/**", "tests/golden/**", "tests/native/**", "tests/wasm*", "tests/bridge*", "cmake/**", ".clang-*", "tests/fixtures/micro/**", "tests/fixtures/smarteq/**", "tests/chip*", "tests/fm.test.mjs", "tests/micro*", "tests/mangle*", "tests/dsp-patches*", "tests/fx-pictures*", "tests/render*", "tests/worklet*", "tests/tuning-reference.mjs", "tests/s88*.mjs", "tools/*.cpp", "tools/dsp_registry_audit.mjs", "tools/make_fx_pictures.mjs", "tools/make_micro_ports.mjs", "tools/mangle_progs.mjs", "tools/microbench_wasm.sh", "tools/musl_prefix.sh", "tools/validate_plugin.sh", "tools/golden_diff.py", "tools/mix_levels.js"]
+   "files": ["src/**", "wasm/**", "tools/net_units.mjs", "tools/units.cmake", "third_party/**", "CMakeLists.txt", "ui/s88engine*", "ui/bridge.js", "ui/web-backend.js", "ui/worklet.js", "ui/compute.js", "ui/micro/**", "docs/ENGINE*", "docs/native/**", "docs/driver/**", "docs/archive/**", "tests/*.cpp", "tests/*.h", "tests/fuzz/**", "tests/golden/**", "tests/native/**", "tests/wasm*", "tests/bridge*", "cmake/**", ".clang-*", "tests/fixtures/micro/**", "tests/fixtures/smarteq/**", "tests/chip*", "tests/fm.test.mjs", "tests/micro*", "tests/mangle*", "tests/dsp-patches*", "tests/fx-pictures*", "tests/render*", "tests/worklet*", "tests/tuning-reference.mjs", "tests/s88*.mjs", "tools/*.cpp", "tools/dsp_registry_audit.mjs", "tools/make_fx_pictures.mjs", "tools/make_micro_ports.mjs", "tools/mangle_progs.mjs", "tools/microbench_wasm.sh", "tools/musl_prefix.sh", "tools/validate_plugin.sh", "tools/golden_diff.py", "tools/mix_levels.js"]
   },
   "repo": {
    "kind": "shared",

@@ -28,7 +28,6 @@ Table: Commands on this page
 | [`course.read`](#course-read) | Shows one step of the score on the grid and on the keys, and selects the note there. |
 | [`course.restore`](#course-restore) | Puts the fixed melody of the cello back as it was. |
 | [`course.resume`](#course-resume) | Goes back to the place where you left a course. |
-| [`course.show`](#course-show) | Opens the NOTES page at the example, or at the place where you write your line. |
 | [`course.skip`](#course-skip) | Goes to the next phase without the check. |
 | [`course.staff`](#course-staff) | Changes between the staff, where you read both voices, and the grid, where you edit the notes. |
 | [`course.stop`](#course-stop) | Leaves the course. |
@@ -54,11 +53,11 @@ course.back
 ```
 
 ```result
-song.tracks[1].patterns[0].notes[1].n: changed
-song.tracks[1].patterns[0].notes[2].n: changed
-song.tracks[1].patterns[0].notes[3].n: changed
-song.tracks[2].patterns[0].notes length: changed
-and 14 more changes
+song.tracks[1].patterns[0].notes[1].n: was 64, now 62
+song.tracks[1].patterns[0].notes[2].n: was 62, now 64
+song.tracks[1].patterns[0].notes[3].n: was 67, now 60
+song.tracks[3].patterns[0].notes[1].n: was 62, now 60
+and 13 more changes
 ```
 
 See also: [`course.skip`](cmd-lesson.md#course-skip), [`course.visit`](cmd-lesson.md#course-visit).
@@ -80,7 +79,9 @@ course.cantus
 ```
 
 ```result
-song.tracks[2].patterns[0].notes length: was 20, now 0
+song.tracks[1].patterns[0].notes[2].n: was 62, now 65
+song.tracks[1].patterns[0].notes[4].n: was 65, now 64
+song.tracks[1].patterns[0].notes[5].n: was 64, now 65
 ```
 
 See also: [`course.visit`](cmd-lesson.md#course-visit), [`course.map`](cmd-lesson.md#course-map).
@@ -108,7 +109,7 @@ course.card open=false
 
 The song does not change.
 
-See also: [`course.map`](cmd-lesson.md#course-map), [`course.show`](cmd-lesson.md#course-show).
+See also: [`course.map`](cmd-lesson.md#course-map).
 
 ## course.check
 
@@ -127,9 +128,7 @@ course.skip
 course.check
 ```
 
-```result
-song.tracks[2].patterns[0].notes length: changed
-```
+The song does not change.
 
 See also: [`course.mark`](cmd-lesson.md#course-mark), [`course.find`](cmd-lesson.md#course-find), [`course.mend`](cmd-lesson.md#course-mend), [`course.next`](cmd-lesson.md#course-next).
 
@@ -178,9 +177,7 @@ course.open name="counterpoint"
 course.forget name="counterpoint"
 ```
 
-```result
-song.tracks[2].patterns[0].notes length: was 0, now 20
-```
+The song does not change.
 
 See also: [`course.resume`](cmd-lesson.md#course-resume), [`course.open`](cmd-lesson.md#course-open).
 
@@ -207,7 +204,7 @@ course.hear which="example"
 
 The song does not change.
 
-See also: [`course.show`](cmd-lesson.md#course-show), [`course.check`](cmd-lesson.md#course-check).
+See also: [`course.check`](cmd-lesson.md#course-check).
 
 ## course.map
 
@@ -224,9 +221,7 @@ course.open name="counterpoint"
 course.map
 ```
 
-```result
-song.tracks[2].patterns[0].notes length: changed
-```
+The song does not change.
 
 See also: [`course.visit`](cmd-lesson.md#course-visit), [`course.cantus`](cmd-lesson.md#course-cantus).
 
@@ -254,9 +249,7 @@ course.check
 course.mark number=1
 ```
 
-```result
-song.tracks[2].patterns[0].notes length: changed
-```
+The song does not change.
 
 See also: [`course.check`](cmd-lesson.md#course-check), [`course.find`](cmd-lesson.md#course-find), [`course.mend`](cmd-lesson.md#course-mend).
 
@@ -354,7 +347,9 @@ room.open name="fux"
 course.place s=0 n=69
 ```
 
-The song does not change.
+```result
+song.tracks[2].patterns[0].notes length: was 0, now 1
+```
 
 See also: [`room.open`](cmd-room.md#room-open), [`course.check`](cmd-lesson.md#course-check), [Counterpoint](../counterpoint.md).
 
@@ -377,13 +372,10 @@ Needs: a course that shows a score. `course.show` opens it. Changes: the screen,
 ```spl alone
 course.open name="counterpoint"
 course.skip
-course.show which="task"
 course.read step=16
 ```
 
-```result
-song.tracks[2].patterns[0].notes length: changed
-```
+The song does not change.
 
 See also: [`course.staff`](cmd-lesson.md#course-staff), [`course.mark`](cmd-lesson.md#course-mark).
 
@@ -434,41 +426,9 @@ course.stop
 course.resume name="counterpoint"
 ```
 
-```result
-song.tracks[3].patterns[0].notes[2].n: was 65, now 62
-song.tracks[3].patterns[0].notes[4].n: was 67, now 65
-song.tracks[3].patterns[0].notes[5].n: was 65, now 64
-song.tracks[5].patterns[0].notes[4].n: was 71, now 74
-and 1 more changes
-```
-
-See also: [`course.stop`](cmd-lesson.md#course-stop), [`course.forget`](cmd-lesson.md#course-forget), [`course.open`](cmd-lesson.md#course-open).
-
-## course.show
-
-```text
-course.show [which=TEXT]
-```
-
-Opens the NOTES page at the example, or at the place where you write your line.
-
-Table: Arguments of course.show
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `which` | string | No |  |  | What to use: `"example"` is the example of the course and `"task"` is your own line. Without it, the command uses your line in a phase with a task, and the example in the others. |
-
-Needs: a phase that has an example, or a task for `which="task"`. Changes: the screen, and the pattern that the tracks show.
-
-```spl alone
-course.open name="counterpoint"
-course.skip
-course.show which="task"
-```
-
 The song does not change.
 
-See also: [`course.hear`](cmd-lesson.md#course-hear), [`course.staff`](cmd-lesson.md#course-staff), [`course.place`](cmd-lesson.md#course-place).
+See also: [`course.stop`](cmd-lesson.md#course-stop), [`course.forget`](cmd-lesson.md#course-forget), [`course.open`](cmd-lesson.md#course-open).
 
 ## course.skip
 
@@ -508,13 +468,12 @@ Needs: a course that shows a score. `course.show` opens it. Changes: the screen,
 ```spl alone
 course.open name="counterpoint"
 course.skip
-course.show which="task"
 course.staff
 ```
 
 The song does not change.
 
-See also: [`course.read`](cmd-lesson.md#course-read), [`course.show`](cmd-lesson.md#course-show), [Taking scores apart](../scores.md).
+See also: [`course.read`](cmd-lesson.md#course-read), [Taking scores apart](../scores.md).
 
 ## course.stop
 

@@ -26,7 +26,8 @@ Table: The controls of a filter
 | **FLT** | | | Moves the cutoff over the note, by an envelope. |
 | **AMT** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. |
 | **KEY** | 0 to 100% | 30% | Makes the cutoff rise with the key, so that high notes keep their brightness. |
-| **SHAPE** | 0 to 127 | 64 | Changes the model. It is on the SOUND page of the full machine, and has the key `fshape` in a script. |
+
+Some models have one more value, SHAPE, from 0 to 127 with a default of 64. It changes the character of the model. The Studio has no control for it. In a script its key is `fshape`: `patch.value key="fshape" value=90`. See [Running a command on the open song](tracks.md#running-a-command-on-the-open-song).
 
 A model that has a number in its name is that many decibels steep for each octave. LOW 24 removes more above the cutoff than LOW 12.
 

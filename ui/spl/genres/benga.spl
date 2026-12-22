@@ -16,19 +16,11 @@ let genre = {
     open_hat: [],
     rim: [0, 2, 4, 6, 8, 10, 12, 14],
     then: none,
-    level: -1, dark: 0, reverb: 16,
+    dark: 0, reverb: 16,
   },
-  bass: {
-    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 8, 1], [10, 5, 1], [12, 3, 1], [14, 5, 1], [16, 1, 1], [18, 3, 1], [20, 5, 1], [22, 8, 1], [26, 6, 1], [28, 5, 1], [30, 3, 1]],
-    level: 15,
-  },
-  chords: {
-    line: [[2, 3, 1], [10, 7, 1]],
-    plays: "chords", level: 20, pan: -14, reverb: 13,
-  },
-  lead: {
-    line: [[2, 5, 1], [6, 1, 1], [7, 1, 1], [9, 5, 1], [10, 4, 1], [11, 5, 1]],
-    level: -12, pan: 17, reverb: 27,
-  },
-  voice: {sound: none, line: none},
+  beat: {style: "hand drums"},
+  chords: {plays: "chords", pan: -14, reverb: 13},
+  lead: {pan: 17, reverb: 27},
+  melody: {by: {riff: 2, sequence: 2}, notes: [9, 15], range: [1, 11], leaps: 34},
+  counter: {sound: "Clean guitar, sampled", plays: "answers", level: -10},
 }

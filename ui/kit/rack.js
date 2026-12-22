@@ -1,4 +1,4 @@
-// What both racks are worked with (SYS > RACK: ui/eurorack-studio.js, ui/rack-studio.js): the pictures of a module and of a
+// What the racks are worked with (SYS > RACK: ui/rack-studio.js): the pictures of a module and of a
 // patch, the window they are picked in, and the keyboard's way round the jacks.
 //
 //   S88RackKit.pick({title, source, value, pick(item)})   the picker (ui/kit/picker.js) in a window; Escape closes it
@@ -6,7 +6,7 @@
 //                                                         across the whole rack. Call .rove() after the page is drawn again.
 //   S88RackKit.keep(host, attrs)                          remembers the control the keyboard is on; call what it returns
 //                                                         after a redraw and the focus is back
-// The sources: "rack-modules", "rack-patches" (the Eurorack), "cabinet-modules", "cabinet-patches".
+// The sources: "cabinet-modules", "cabinet-patches".
 (function (root) {
 'use strict';
 const K = root.S88Kit, doc = root.document;
@@ -22,48 +22,7 @@ const box = (x, y, w, H, fill, more = '') => '<rect x="' + n1(x) + '" y="' + n1(
 const cable = (a, b, col, wide, sag) => { const d = 'M' + n1(a.x) + ',' + n1(a.y) + 'Q' + n1((a.x + b.x) / 2) + ',' + n1(Math.max(a.y, b.y) + sag) + ' ' + n1(b.x) + ',' + n1(b.y);
   return '<path d="' + d + '" fill="none" stroke="#000" stroke-width="' + n1(wide * 1.9) + '"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + wide + '"/>'; };
 
-/** one panel: a head, its knobs, its row of steps or faders, its jacks. p: {bg, head, ink, knobs, steps, ins, outs} */
-function panel(x, y, w, H, p, k = 1) {
-  const pad = 3 * k, r = 2.6 * k, out = [box(x, y, w, H, p.bg, ' stroke="#000" stroke-width="1"'), box(x, y, w, 3.5 * k, p.head)];
-  const inner = w - pad * 2, row = (n, top, draw, least) => { const cols = Math.max(1, Math.min(n, Math.floor(inner / least))), step = inner / cols; for (let i = 0; i < n; i++) draw(x + pad + step * (i % cols + 0.5), top + Math.floor(i / cols) * least, step); return Math.ceil(n / cols) * least; };
-  const jacks = p.ins + p.outs, cols = Math.max(1, Math.floor(inner / (6 * k))), jackH = Math.ceil(jacks / cols) * 6 * k;
-  let top = y + 3.5 * k + 2.5 * k + r; const foot = y + H - jackH - 1 * k;
-  const knobs = Math.min(p.knobs, Math.max(0, Math.floor((foot - top + r) / (7.4 * k))) * Math.max(1, Math.floor(inner / (7.4 * k))));
-  if (knobs) top += row(knobs, top, (cx, cy) => { out.push('<circle cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + n1(r) + '" fill="none" stroke="' + p.ink + '" stroke-width="' + k + '"/><path d="M' + n1(cx) + ',' + n1(cy) + 'l' + n1(r * 0.6) + ',' + n1(-r * 0.7) + '" stroke="' + p.ink + '" stroke-width="' + k + '"/>'); }, 7.4 * k);
-  if (p.steps && foot - top > 4 * k) { const s = inner / p.steps, sh = Math.min(8 * k, foot - top - 1 * k); for (let i = 0; i < p.steps; i++) { const up = [0.9, 0.4, 0.65, 0.3, 0.8, 0.5, 1, 0.45][i % 8] * sh; out.push(box(x + pad + s * i + s * 0.15, foot - 1 * k - up, s * 0.7, up, p.head)); } }
-  for (let i = 0; i < jacks; i++) { const cx = x + pad + (inner / Math.min(cols, jacks)) * (i % cols + 0.5), cy = foot + (Math.floor(i / cols) + 0.5) * 6 * k; out.push('<circle cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + n1(1.9 * k) + '" fill="#000" stroke="' + (i < p.ins ? p.ink : p.head) + '" stroke-width="' + n1(1.1 * k) + '"/>'); }
-  return out.join('');
-}
-
-// ---- the Eurorack's
-const DSP = () => root.S88EurorackDsp;
-const euroPanel = spec => ({ bg: spec.colorway.bg, head: spec.colorway.accent, ink: spec.colorway.ink, knobs: spec.params.length, steps: { dfam: 8, subh: 4, m32: 16, acid303: 16, tr808: 16 }[spec.type] || 0,
-  ins: spec.jacks.filter(j => j.dir === 'in').length, outs: spec.jacks.filter(j => j.dir === 'out').length });
-const specOf = type => Object.assign({ type }, DSP().MODULE_SPECS[type]);
-function euroModule(type, big) { const p = euroPanel(specOf(type)); return big ? svg(264, 132, panel(12, 6, 240, 120, p, 2), true) : svg(120, 44, panel(1, 1, 118, 42, p, 1)); }
-/** the modules of a rig side by side and its cables between them */
-function euroPatch(rig, big) {
-  const W = big ? 264 : 104, H = big ? 132 : 44, k = big ? 2 : 1, list = rig.modules, w = Math.min((W - 2) / list.length, big ? 72 : 32), x0 = (W - w * list.length) / 2, body = list.map((m, i) => panel(x0 + w * i + 0.5, 1, w - 1, H * 0.72, Object.assign(euroPanel(specOf(m.type)), { steps: 0, knobs: big ? 12 : 3, ins: 0, outs: 0 }), k));
-  const at = (id, jack) => { const i = list.findIndex(m => m.id === id); if (i < 0) return null; const js = specOf(list[i].type).jacks, j = Math.max(0, js.findIndex(q => q.id === jack)); return { x: x0 + w * i + w * (0.14 + 0.72 * (j / Math.max(1, js.length - 1))), y: H * 0.62 }; };
-  const wires = rig.cables.map(c => { const a = at(c.fromMod, c.fromJack), b = at(c.toMod, c.toJack); return a && b ? cable(a, b, SIG[c.sig] || c.color || SIG.cv, k * 1.3, H * (0.18 + 0.36 * Math.min(1, Math.abs(a.x - b.x) / (W * 0.6)))) : ''; });
-  return svg(W, H, body.join('') + wires.join(''), big);
-}
-K.picker.source('rack-modules', {
-  items: () => ['dfam', 'tr808', 'acid303', 'subh', 'm32'].map(type => { const s = specOf(type); return { id: type, label: s.title, group: /^(dfam|tr808)$/.test(type) ? 'Drums' : type === 'acid303' ? 'Bass' : 'Voices', line: sentence(s.subtitle) }; }),
-  picture: it => euroModule(it.id), big: it => euroModule(it.id, true),
-  facts: it => { const s = specOf(it.id); return [['Knobs', s.params.length], ['Inputs', s.jacks.filter(j => j.dir === 'in').length], ['Outputs', s.jacks.filter(j => j.dir === 'out').length]]; },
-  pick: it => picked(it),
-});
-const rigs = new Map(), rigOf = id => { if (!rigs.has(id)) rigs.set(id, DSP().createRigFromPreset(id)); return rigs.get(id); };
-K.picker.source('rack-patches', {
-  items: () => DSP().PRESET_RIGS.map(p => ({ id: p.id, label: p.name, sub: p.modules.length + ' modules, ' + (p.cables || []).length + ' cables', line: p.about })),
-  picture: it => euroPatch(rigOf(it.id)), big: it => euroPatch(rigOf(it.id), true),
-  facts: it => [['Modules', rigOf(it.id).modules.map(m => specOf(m.type).title).join(', ')], ['Cables', rigOf(it.id).cables.length], ['Tempo', rigOf(it.id).bpm + ' BPM']],
-  pick: it => picked(it),
-});
-const sentence = t => { const s = String(t || ''); return /[a-z]/.test(s) || !s ? s : s.charAt(0) + s.slice(1).toLowerCase(); };
-
-// ---- the cabinets'
+// ---- the cabinets' and the case's
 const RS = () => root.S88RackStudio;
 const KINDS = [['Sequencers and triggers', /\bSEQ|SWITCH|TRIGGERS|PULSER|CURVES|INTERFACE/], ['Keys and touch', /KEY|RIBBON|VELOCITY/], ['Random', /RANDOM|UNCERTAINTY|SAMPLE HOLD/], ['Gates and levels', /VCA|GATE/], ['Mixers and multiples', /MIX|MULTIPLE|ATTENUATOR|OUTPUTS/],
   ['Listening to a sound', /DETECT|FOLLOWER/], ['Envelopes and slow waves', /ENV|FUNC|LFO|LAG|911A|PROCESS/], ['Filters', /FILTER|PASS|COMB|BANDS|PAIR/], ['Effects', /REVERB|DELAY|SHIFTER|RING|BALANCED|FOLDER/], ['Sources', /./]];
@@ -88,7 +47,7 @@ function casePicture(rack, looks, types, big) {
       const lamps = F.lamps(m);
       const put = (p, px, py, h) => { if (!p) return;
         if (p.jack) { where.set(p.jack.dir + p.jack.node + '|' + p.jack.port, { x: px, y: py }); if (big || rack.modules.length === 1) dot(px, py, 8, '#000', F.jack(m, p.jack), 5); }
-        else if (p.kind === 'knob') { const cap = F.capOf(m, p.name), r = p.big ? 27 : 13; dot(px, py, r, cap.body, cap.rim, p.big ? 3 : 4); if (cap.top) dot(px, py, n1(r * cap.r), cap.top, 'none', 0); }
+        else if (p.kind === 'knob') { const cap = F.capOf(m, p.name), r = { lg: 27, md: 18 }[p.size] || 13; dot(px, py, r, cap.body, cap.rim, r > 13 ? 3 : 4); if (cap.top) dot(px, py, n1(r * cap.r), cap.top, 'none', 0); }
         else if (p.kind === 'switch') body.push(box(px - 6, py - 10, 12, 20, F.tint(m, p.name)));
         else { const l = Math.max(18, (h || 60) - 26); body.push(box(px - 3, py - l / 2, 6, l, look.slot), box(px - 9, py - l * 0.2, 18, 11, F.tint(m, p.name), ' stroke="#000" stroke-width="2"')); }
         if (big && lamps.some(q => q.of === p.name)) dot(px - 17, py - 4, 4, lamps.find(q => q.of === p.name).col, '#000', 2); };
@@ -165,5 +124,5 @@ function keep(host, re) {
   back.sel = sel; return back;
 }
 
-root.S88RackKit = { pick, close, jacks, keep, euroModule, euroPatch, patchPicture, sentence };
+root.S88RackKit = { pick, close, jacks, keep, patchPicture };
 })(typeof window !== 'undefined' ? window : globalThis);

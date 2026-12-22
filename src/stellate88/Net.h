@@ -12,7 +12,7 @@
 #include <memory>
 
 // the shipped patches, in the MODEL row's order (NetKind.cpp has them)
-#define S88_NET_MODEL_NAMES(X) X("BOWED STRING") X("REED CELLO") X("CROWD PIANO") X("GROWING DRUM") X("DOUBLE VOICE") X("GONG LION") X("EIGHT CORNERS") X("PLAIN")
+#define S88_NET_MODEL_NAMES(X) X("BOWED STRING") X("REED CELLO") X("CROWD PIANO") X("GROWING DRUM") X("DOUBLE VOICE") X("GONG LION") X("EIGHT CORNERS") X("PLAIN") X("CELLO IN WOOD")
 
 namespace s88 {
 struct Song;
@@ -43,7 +43,7 @@ struct Use {
     std::shared_ptr<Pool> pool; std::shared_ptr<const Numbers> num;
     std::shared_ptr<const std::vector<std::shared_ptr<Pool>>> peers; // every pool a voice may still be sounding on
     std::shared_ptr<const std::string> text;
-    float level = 1; float knob[3] = {};
+    float level = 1; float knob[15] = {};
     bool knows(const Pool* p) const { if (peers) for (const auto& q : *peers) if (q.get() == p) return true; return false; }
 };
 struct Registry {
@@ -58,9 +58,9 @@ struct TrackNets {
     struct At { Pool* pool = nullptr; const Pool* next = nullptr; } at[most];
     using List = std::vector<std::shared_ptr<Use>>;
     // before a span's voices: a changed patch's shared units on their way out, or handed over
-    void before(const List& l, int t, uint64_t now, int n);
+    void before(const List& l, int t, uint64_t now, int n, const unit::SongClock& song);
     // after them: the instruments' own sound, added to L and R times gain; true while any sounds
-    bool after(const List& l, int t, uint64_t now, int n, float gain, float* L, float* R);
+    bool after(const List& l, int t, uint64_t now, int n, const unit::SongClock& song, float gain, float* L, float* R);
 };
 
 } // namespace graph

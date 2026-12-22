@@ -1,7 +1,7 @@
 # Studios and rooms
 <!-- guide -->
 
-A studio is a small instrument or lesson with a screen of its own, written as one SPL script. A studio with a lesson in steps is called a room. Each one works on a song of its own, which you can keep.
+A studio is a small instrument or lesson with a screen of its own, which opens from the Library. A studio with a lesson in steps is called a room. Most studios work on a song of their own, which you can keep.
 
 ## Purpose
 
@@ -15,10 +15,11 @@ Table: The kinds of studio
 
 | Kind | What it is | Examples |
 | --- | --- | --- |
-| Room | A lesson in steps on one instrument. | **ACID LINE**, **EAR TRAINING** |
-| Desk | Panels, pads and pictures, laid out by the person who wrote it. | **DUB CARTRIDGE** |
-| Loop studio | A drum kit and up to two bass lines, sized for a phone. | **ACID**, **PULSE** |
-| Study | A script that makes a small piece with tape and grains. | **TAPE STUDY** |
+| Room | A lesson in steps on one instrument. | Acid Line, Ear training |
+| Desk | Panels, pads and pictures that play your open song. | Dub Cartridge |
+| Loop studio | A drum kit and up to two bass lines, sized for a phone. | Acid, Pulse |
+| Study | A script that makes a small piece with tape and grains. | Tape Study |
+| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Stellate 85](#stellate-85) |
 
 The rooms use the surface that suits their subject.
 
@@ -26,60 +27,56 @@ Table: The surfaces of the rooms
 
 | Surface | What you work on | Example |
 | --- | --- | --- |
-| `rack` | A modular synthesizer and its sequencer | **EAST COAST** |
-| `counterpoint` | Two voices on a staff | **FUX** |
-| `ear` | A question, and two or three answers to press | **EAR TRAINING** |
-| `mix` | A song that plays with its faders down | **MIX** |
-| `chords` | Four places for chords | **CHORDS** |
-| `form` | The sections of a song as blocks | **FORM** |
-| `melody` | A tune over four chords | **MELODY** |
-| `dj` | Two decks and a mixer | **DJ** |
-| `tape` | A tape machine | **TAPE** |
-| `cube` | A space of sounds or chords | **CUBES** |
-| `dnb` | A break and a bass | **DRUM AND BASS** |
-
-[The studios](ref/page-studios.md) describes the parts of each one.
+| `rack` | A modular synthesizer and its sequencer | East Coast |
+| `counterpoint` | Two voices on a staff | Fux |
+| `ear` | A question, and two or three answers to press | Ear training |
+| `mix` | A song that plays with its faders down | Mix |
+| `chords` | Four places for chords | Chords |
+| `form` | The sections of a song as blocks | Form |
+| `melody` | A tune over four chords | Melody |
+| `dj` | Two decks and a mixer | DJ |
+| `tape` | A tape machine | Tape |
+| `cube` | A space of sounds or chords | Cubes |
+| `dnb` | A break and a bass | Drum and Bass |
 
 ## The window of a room
 
-![A room in the Library: 1 closes it, 2 keeps its song, 3 the buttons of the room, 4 the instrument, 5 the sequencer, 6 the main knobs, 7 the lesson](img/studios-room.png)
+<!-- to write: The figure of a room, and the controls inside it, once the rooms are drawn in the Studio -->
 
-Table: The controls of a room
+Table: The controls around a room
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **MODULES** | Button | None | Goes back to the Library. |
+| **← LIBRARY** | Button | None | Goes back to the Library. |
 | **KEEP AS MY SONG** | Button | None | Replaces the open song with the song of the room. |
 | **EDIT SPL** | Button | None | Opens the script of the room. |
-| **MAKE YOUR OWN** | Button | None | Copies the script into an editor for you to change. |
-| **START FRESH** | Button | None | Builds the room again from the beginning, and keeps what you made. |
-| **LESSON** | Button | On | Shows or hides the lesson. |
-| **OPEN IN EDITOR** | Button | None | Keeps the song of the room and opens it in the full machine. |
-| **LEAVE** | Button | None | Closes the room and shows your own song. |
-| **SKIP**, **BACK** | Button | None | Goes to the next step, or to the one before. |
 
-The first three are in the Library around the room. The others belong to the room.
+Table: The controls inside a room
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **START FRESH** | Button | None | Builds the room again from the beginning. |
+| **LESSON** | ON, OFF | ON | Shows or hides the lesson. |
+| Numbers | Buttons | 1 | Go to a step of the lesson. |
+| **SKIP**, **BACK** | Button | None | Goes to the next step, or to the one before. |
 
 ## Opening a room
 
 To open a room from the Studio:
 
 1. Click **LIBRARY** in the top bar.
-2. Click **MODULES**.
-3. Click **STUDIOS & LABS**.
-   The list shows the studios.
-4. Double-click **ACID LINE**.
+2. Click **Studios**.
+   The list shows the studios in groups, such as Beats and lines.
+3. Double-click Acid Line.
    The room opens with its first step.
 
-To leave, click **MODULES** at the top left. Your own song has not changed.
-
-In the full machine, the **STUDIOS** page has the studios as cards. The buttons **PLAY**, **LESSONS**, **LOOPS** and **TOOLS** show only one kind of card.
+To leave, click **← LIBRARY**. Your own song has not changed.
 
 ## Doing a lesson
 
 A step asks for one thing and waits until it hears or sees it.
 
-To do a step of ACID LINE:
+To do a step of Acid Line:
 
 1. Read the sentence at the bottom of the room.
 2. Click the squares of **KICK** at 1, 5, 9 and 13.
@@ -94,42 +91,161 @@ To take the song of a room into the Studio:
 
 1. Click **KEEP AS MY SONG** above the room.
    The song of the room replaces the open song.
-2. Click **TIMELINE**.
+2. Look at the timeline, which returns by itself.
    The tracks show what you made.
 
 > **Note:** Undo in the top bar brings back the song that was open before.
 
-In the full machine, click **OPEN IN EDITOR** instead.
+A desk has no such button, because it plays the open song from the start. A study has **OPEN IN THE TIMELINE** instead.
 
-## Making a studio from parts
+## Drone Lab
 
-The studio builder makes a desk without a script. It is on the **STUDIOS** page of the full machine.
+[Drone Lab](#/open/lab/drone) is an instrument of four voices that sound without end. Each voice is a point in [a wave cube](cubes.md), tuned as a ratio of one low note. The voices beat against each other slowly, and oscillators move their sound.
 
-To make a desk:
+![Drone Lab: 1 plays the drone, 2 puts it in the song, 3 the programs, 4 the note, 5 the spectrum, 6 the beating between pairs of voices, 7 a voice](img/studios-drone.png)
 
-1. Click **STUDIOS** in the full machine.
-2. Click **STUDIO BUILDER**.
-   The builder shows a list of parts, a layout and the settings of one part.
-3. Drag a part from the list to the edge of a panel.
-   The panel divides, and the part is in the new half.
-4. Click **SAVE & RUN**.
-   The desk opens, and its card is on the **STUDIOS** page.
+To make a drone and put it in a song:
 
-## Writing a room
+1. Double-click Drone Lab in the studios of the Library.
+   The lab opens, silent.
+2. Click a program, such as **GLASS CATHEDRAL**.
+   The pictures show its sound.
+3. Click **PLAY DRONE**.
+4. Click a key under **Note**.
+   All four voices move to the new note.
+5. Drag **FINE** of one voice.
+   The picture **BEATING** shows how fast it beats against the others.
+6. Click **KEEP IN SONG**.
+   Four tracks, DRONE 1 to DRONE 4, are added to the open song.
 
-A room is a script that sets the name `room` to a map. To write one:
+A song needs four free tracks for this. When there is no room, the button **OPEN AS A NEW SONG** appears.
 
-1. Open the **STUDIOS** page of the full machine.
-2. Open the room nearest to your idea.
-3. Click **MAKE YOUR OWN**.
-   The script opens in the editor, with MY before its title.
-4. Change the script.
-5. Click **RUN**.
-   Your room opens. Its card is on the **STUDIOS** page.
+Table: The controls of Drone Lab
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **PLAY DRONE**, **STOP DRONE** | Button | Stopped | Starts and stops the drone. |
+| **KEEP IN SONG** | Button | None | Adds the four voices to the open song as tracks. |
+| Program | 6 programs | **CABINET 55 DRONE** | Sets all the controls at once. |
+| Note | 12 keys | D | Sets the note that all the voices are tuned from. |
+| Octave | 1 to 4 | 2 | Sets the octave of that note. |
+| **MORE PICTURES** | Button | Closed | Shows the sound over time, its width, its partials and the oscillators. |
+
+Table: The controls of one voice
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **MUTE**, **SOLO** | ON, OFF | OFF | Silences the voice, or all the others. |
+| Wave cube | 9 cubes | The program | Chooses the family of waves. |
+| Cube | Three directions | The program | Chooses the wave by the place of a point. |
+| **RATIO** | 26 ratios | The program | Sets the pitch as a fraction of the note, such as 3/2. |
+| **FINE** | −50 to 50 cents | The program | Tunes the voice a little, which sets how fast it beats. |
+| **LEVEL** | 0 to 100% | The program | Sets how loud the voice is. |
+| **PAN** | L100 to R100 | The program | Places the voice from left to right. |
+| **NOISE** | 0 to 100% | The program | Adds noise to the voice. |
+| **LFOS** | Button | Closed | Shows four oscillators that move the controls of the voice. |
+| **FEEDBACK** | Button | Closed | Shows how the voice goes back into itself and into the next voice. |
+| **INSERTS** | Button | Closed | Shows two places for effects. |
+
+Table: The controls for all the voices
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **LFO PHASE, VOICE TO VOICE** | 0 to 180° | 0° | Sets how far the oscillators of each voice run behind those of the voice before. |
+| **FILTER BANK** | 12 bands, 0 to 100% | The program | Sets the level of each band from 125 Hz to 5.6 kHz. |
+| **DRIVE** | 0 to 100% | The program | Adds distortion. |
+| **SPACE** | 0 to 100% | The program | Adds reverberation. |
+| **LEVEL** | 0 to 100% | The program | Sets the level of the drone. |
+
+## Stellate 85
+
+[Stellate 85](#/open/lab/stellate-85) is a small 8-bit studio on one blue screen. It has four tracks: a chip, FM, speech and drums. Every sound is eight digits from 0 to F, such as `14031873`, so a sound can be written on paper or typed in.
+
+![Stellate 85: 1 plays, 2 the four screens, 3 the places of the song, 4 the volume of a track, 5 the patterns of a track, 6 the pattern of the selected place](img/studios-85.png)
+
+Table: The four screens
+
+| Screen | Key | What it has |
+| --- | --- | --- |
+| **SONG** | 1 | The four tracks and the places of the song, each with one pattern. |
+| **NOTES** | 2 | The notes of one track in one pattern. |
+| **SOUND** | 3 | The eight digits of the sound of a track. |
+| **FILE** | 4 | The name, a new piece, two ways out and five demos. |
+
+On **SONG** and **FILE**, **PLAY** plays the whole piece. On **NOTES** and **SOUND** it repeats one pattern.
+
+To write a piece and put it in a song:
+
+1. Double-click Stellate 85 in the studios of the Library.
+   The blue screen opens with a demo.
+2. Click **FILE**, and choose **NEW PIECE** in the list.
+   The four tracks are empty.
+3. Press 2.
+   The notes of **CHIP** appear, with an empty grid.
+4. Click in the grid to add notes. A drag sets the length of a note.
+5. Click **DRUMS** to add hits in the same way.
+6. Press Space to hear the pattern.
+7. Press 3.
+   The eight digits of the sound appear. Drag a row of squares to change one.
+8. Click **FILE**, and choose **KEEP IN SONG** in the list.
+   Four tracks are added to the open song. They play the pattern at the tempo of that song.
+
+**OPEN AS A NEW SONG** makes a song of the whole piece instead, with all its places. **KEEP IN SONG** needs four free tracks.
+
+Table: The tracks
+
+| Track | Notes at once | The eight digits |
+| --- | --- | --- |
+| **CHIP** | 4 | Wave, width, arpeggio, movement, attack, decay, sustain, release |
+| **FM** | 4 | Ratio, depth, bite, feedback, attack, decay, sustain, release |
+| **SPEECH** | 2 | Voice, size, speed, tune, breath, growl, buzz, release |
+| **DRUMS** | 4 | One digit for each of the eight drums |
+
+Table: The controls of the screens
+
+| Control | Screen | Range | Function |
+| --- | --- | --- | --- |
+| **BPM** | All | 40 to 240 | Sets the tempo of the piece. |
+| Volume | **SONG** | 0 to 15 | Sets how loud the track is. |
+| **MUTE** | **SONG** | ON, OFF | Silences the track. |
+| Menu beside the place | **SONG** | A to P | Chooses the pattern that the selected place plays, an empty one, or a copy. |
+| **ADD PLACE**, **REMOVE** | **SONG** | Buttons | Adds a place after the selected one, or removes it. |
+| **◀**, **▶** | **SONG** | Buttons | Moves the place earlier or later. |
+| **PATTERN** | **NOTES** | A to P | Chooses the pattern that you see. |
+| Pattern length | **NOTES** | 1 to 4 bars | Sets the length of the pattern. |
+| Note length | **NOTES** | 1 to 32 steps | Sets the length of the next note. |
+| Chord | **NOTES** | 12 shapes | Sets what one click adds, from one note to a chord of four. |
+| **LOUD** | **NOTES** | Button | Makes the selected notes loud or plain. |
+| **LOWER**, **HIGHER** | **NOTES** | Buttons | Shows lower or higher rows. |
+| **STEP ENTRY** | **NOTES** | ON, OFF | Puts each note that you play at the cursor. |
+| Sound | **SOUND** | List | Loads a sound that comes with the track. |
+| Digits | **SOUND** | 0 to F | Change one part of the sound each. |
+
+Under the notes of **SPEECH** is a field for words. Each note says or sings one syllable. A hyphen cuts a word in two, as in `hel-lo`, and a hyphen alone holds the vowel.
+
+The letters from A to the semicolon play notes, and Z and X change the octave. In the grid, the arrows move a cursor, Return adds or removes a note, and `[` and `]` change its length.
+
+The piece is saved in the open song. The program has no filter, echo or automation in this studio, so use **KEEP IN SONG** when you want them.
+
+## Writing a studio
+
+A studio is a script that sets the name `room` to a map. A map with the surface `sdk` makes a desk, and you can run a desk that you wrote.
+
+To write a desk:
+
+1. Open [the script of Dub Cartridge](#/source/studios/dub-cartridge).
+2. Click in the editor.
+3. Press Command-A (Control-A on Windows and Linux), then paste your own script.
+   The line under the editor says whether it reads well.
+4. Click **COPY** to keep the text.
+5. Click **OPEN**.
+   Your desk opens in the Library.
+
+> **Warning:** Opening the desk does not save your script. **EDIT SPL** then shows the script of Dub Cartridge again. Keep your own script in a file, and paste it again to change it.
 
 ## In SPL
 
-This script is a room of two steps. The first step waits for two notes. The second one turns the cutoff once to show it, and waits for you to turn it. Copy the script into the editor of the procedure above to open it as a room.
+This script describes a room of two steps. The first step waits for two notes. The second one turns the cutoff once to show it, and waits for you to turn it. A room like this one is [added to STELLATE as a file](libraries.md#adding-a-file-to-stellate), in the folder `ui/spl/studios`.
 
 ```spl
 use "room"
@@ -168,14 +284,13 @@ Table: The fields of a room
 
 [`step`](ref/lib-room.md#step) takes five values: the goal, what the room shows, the sentence that asks, the check and the sentence at the end. The check is what the room waits for, such as `played`, `turned`, `patched` or `hitson`. Choose a check for a result that the player can hear. There may be several ways to reach it, and all of them are right.
 
-A desk uses the same map with the surface `sdk` and a `layout`. This one has three pads, and each plays a chord.
+A desk uses the same map with the surface `sdk` and a `layout`. This one has three pads, and each plays a chord. Use it in the procedure above.
 
 ```spl
 use "sdk"
 let room = {
   title: "THREE CHORDS",
   surface: "sdk",
-  keep_song: true,
   track: 1,
   layout: split_vw([
     jam_bar(),
@@ -189,14 +304,14 @@ let room = {
 say room.title
 ```
 
-With `keep_song: true` the desk works on the song that is open in the full machine. Without it, the desk starts from an empty song.
+The desk plays the sounds of the open song. Here, `track: 1` and the first number of `act_chord` are the second track.
 
-The libraries have all of the functions: [room](ref/lib-room.md) for rooms, [sdk](ref/lib-sdk.md) for desks, [studio](ref/lib-studio.md) for loop studios and [studios](ref/lib-studios.md) for studies.
+The libraries have all of the functions: [room](ref/lib-room.md) for rooms, [sdk](ref/lib-sdk.md) for desks, [studio](ref/lib-studio.md) for loop studios, [studios](ref/lib-studios.md) for studies and [s85](ref/lib-s85.md) for pieces of Stellate 85.
 
 ## Notes
 
-- A room in the Library is the full machine in a frame. It keeps what you made in each room, in this browser.
-- **ACID** and **PULSE** also open by themselves, at `machine.html?studio=acid` and `machine.html?studio=pulse`. See [STELLATE on a phone](phone.md).
+- The browser keeps what you made in each room.
+- Every studio has an address, such as [Pulse](#/open/room/pulse). A bookmark opens it.
 - The person who changes the program itself can check a file with `node tools/spl_verify.mjs`. The file `ui/spl/studios/README.md` describes the rest.
 
 ## Related topics

@@ -10,6 +10,7 @@
 
 let data = {
   name: "AI QUE BROMA", bpm: 132, scale: "MAJOR", id: "score-gonzaga-ai-que-broma", meter: {"num": 3, den: 4},
+  mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},

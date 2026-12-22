@@ -1,0 +1,60 @@
+# THE MATRIX SYSTEMS: a main cabinet and two wings, each built by one word and left with every slider off but the way out.
+# Each cabinet is a row of the rack with lines of its own; linked(row, side, line) joins one to the cabinet under it. The
+# words return their modules by short names, as cabinet-systems does. A library (use "matrix-systems").
+use "matrix-sound"
+use "matrix-control"
+
+# a module's node by its name and its part: at("1004 OSC 1", "tune")
+def at(name, p)
+  return lower(join(split(name, " "), "")) + "." + p
+end
+
+# a setting of a module by its name: turn("1006 FILTAMP", "cut", "v", 3)
+def turn(name, p, param, value)
+  set(at(name, p), param, value)
+end
+
+# THE MAIN CABINET: the keyboard, two 1004s, the 1016, the 1005, the 1047, the 1006, the 1003, the 1036 and the way out
+def maincabinet(r)
+  matrixrack(r)
+  let c = {}
+  c.keys = keyboard(r, "KEYBOARD")
+  c.osc1 = osc1004(r, "1004 OSC 1", 1)
+  c.osc2 = osc1004(r, "1004 OSC 2", 1)
+  c.noise = noise1016(r, "1016 NOISE")
+  c.ring = modamp1005(r, "1005 MODAMP")
+  c.multi = filter1047(r, "1047 FILTER")
+  c.filt = filtamp1006(r, "1006 FILTAMP")
+  c.env = envelopes1003(r, "1003 ENVELOPES")
+  c.hold = hold1036(r, "1036 SAMPLE HOLD")
+  c.out = output(r, "OUTPUT")
+  sound(10, [c.out.in1])
+  return c
+end
+
+# THE FIRST WING, added to C on the next row: the 1027, the 1050 and the 1033
+def sequencewing(r, c)
+  row(r)
+  c.seq = sequencer1027(r, "1027 SEQUENCER", 6)
+  c.mixseq = mixsequencer1050(r, "1050 MIXSEQ", 6)
+  c.late = envelopes1033(r, "1033 DELAYED")
+end
+
+# THE SECOND WING: the 1023, two 1045 voices, a second 1005 and 1006
+def voicewing(r, c)
+  row(r)
+  c.pair = osc1023(r, "1023 TWO OSC", 1, 1.004)
+  c.voice1 = voice1045(r, "1045 VOICE 1")
+  c.voice2 = voice1045(r, "1045 VOICE 2")
+  c.ring2 = modamp1005(r, "1005 MODAMP 2")
+  c.filt2 = filtamp1006(r, "1006 FILTAMP 2")
+end
+
+# The plain voice most patches start from: line 1 the sources into the 1006, line 10 out; below, line 1 the first envelope
+# to the amplifier and line 2 the second to the cutoff
+def plainvoice(c, sources)
+  sound(1, sources + [c.filt.in1])
+  sound(10, [c.filt.amp])
+  control(1, [c.env.env1, c.filt.acv1])
+  control(2, [c.env.env2, c.filt.fcv1])
+end

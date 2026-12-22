@@ -1,0 +1,38 @@
+# BUTTONS: sixteen buttons a row, a kick, a snare and hats, pushed into a clip.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-drums.spl
+# @icon T_OSC
+# @title Buttons
+# @about A drum machine: three rows of sixteen buttons, kick, snare and hats, driven.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("BUTTONS", 2, 84)
+let t = triggers16(r, "BIG TRIGGERS")
+let k = kick(r, "KICK")
+let s = snare(r, "SNARE")
+let h = hats(r, "HATS")
+let b = spreadbeats(r, "SPREAD BEATS")
+row(r)
+let x = mixer4(r, "MIXER")
+let d = driver(r, "DRIVE")
+let e = threebands(r, "THREE BANDS")
+let y = output2(r, "OUTPUT")
+beats("BIG TRIGGERS", "a", "x..x..x...x.....")
+beats("BIG TRIGGERS", "b", "....x.......x..x")
+beats("BIG TRIGGERS", "c", "x.xxx.x.x.xxx.x.")
+turn("SPREAD BEATS", "hits", "v", 3)
+turn("SPREAD BEATS", "of", "v", 16)
+turn("SPREAD BEATS", "seq", "stages", 16)
+turn("SPREAD BEATS", "turn", "v", 6)
+cords([[t.a, k.trig], [t.b, s.trig], [t.c, h.shut], [b.hits, h.open], [k.out, x.in1], [s.out, x.in2], [h.out, x.in3]])
+cords([[x.out, d.input], [d.out, e.input], [e.out, y.in1]])
+turn("MIXER", "g1", "amt", 0.9)
+turn("MIXER", "g2", "amt", 0.7)
+turn("MIXER", "g3", "amt", 0.35)
+turn("DRIVE", "d", "drive", 1.8)
+turn("DRIVE", "hz", "hz", 12000)
+
+play(r, 150)
+pattern.len value=16
+note.add notes=[{s: 0, n: 48, l: 16, v: 110}]
+say "BUTTONS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

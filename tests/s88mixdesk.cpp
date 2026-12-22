@@ -279,15 +279,15 @@ int main() {
         // the pad strips and the track's mute: the pad's send is cut with its track
         const Out mutedSend = render(song({ drumTrack(",\"mute\":1", { "", "{\"sends\":[100,0,0]}" }) }, "", HALL), 2);
         check(rms(mutedSend.L) < 1e-6, "a muted drum track: its pads' sends go silent too");
-        // a pad strip in the PERIOD converter: its own (the song in PERIOD, the pad at unity): within the chips' noise
+        // a pad strip in the LADDER converter: its own (the song in LADDER, the pad at unity): within the chips' noise
         std::string pd = song({ drumTrack("", { "{\"level\":100,\"insert\":{\"type\":\"TRANSIENT\",\"mix\":0}}" }) });
         std::string pp = song({ drumTrack() });
         const std::string clean = ",\"machine\":{\"dac\":\"CLEAN\"}";
         pd.replace(pd.find(clean), clean.size(), "");
         pp.replace(pp.find(clean), clean.size(), "");
         const double dp = diffDb(render(pp, 2).L, render(pd, 2).L);
-        std::printf("     a pad on its own converter (PERIOD) against the kit's: %.1f dB\n", dp);
-        check(dp < -40, "PERIOD: a split pad through its own converter sounds as through the kit's");
+        std::printf("     a pad on its own converter (LADDER) against the kit's: %.1f dB\n", dp);
+        check(dp < -40, "LADDER: a split pad through its own converter sounds as through the kit's");
     }
     // ---------------------------------------------------------------- the master EQ, the phase meter, MONO
     {
@@ -306,7 +306,7 @@ int main() {
     {
         char a[32], b[32];
         check(paramIndex("g1_level") == P_GROUP && paramIndex("g2_sendC") == P_GROUP + GP_COUNT + GP_SENDC && paramIndex("masterEqHigh") == P_MEQ + EP_HIGH, "the GROUPs' and the master EQ's host parameters, appended");
-        check(std::string(paramInfo(P_MORE - 1, a, b).name) == "MASTER EQ HIGH" && paramIndex("t1_mute") == P_MUTE, "the mutes after them");
+        check(std::string(paramInfo(numParams - 1, a, b).name) == "MASTER EQ HIGH" && paramIndex("t1_mute") == P_MUTE, "the mutes after them");
         Song s = songFromJson(Json::parse(song({ sineTrack("A", 57) }, ",\"groups\":[{\"name\":\"VOX\"}]")));
         paramToSong(s, P_GROUP + GP_LEVEL, 42);
         paramToSong(s, P_MEQ + EP_LOW, 30);

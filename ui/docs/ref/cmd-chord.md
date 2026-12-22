@@ -28,7 +28,6 @@ Table: Commands on this page
 | [`chord.addBass`](#chord-addbass) | Adds the root of a chord below it as a bass note, or takes the bass note out. |
 | [`chord.bass`](#chord-bass) | Puts a different note in the bass of a chord, as in C/G. |
 | [`chord.beats`](#chord-beats) | Sets how long a chord lasts. |
-| [`chord.close`](#chord-close) | Closes the chord editor. |
 | [`chord.deg`](#chord-deg) | Sets a chord to a step of the scale, from `I` to `VII`. |
 | [`chord.dup`](#chord-dup) | Copies a chord and puts the copy after it. |
 | [`chord.fifth`](#chord-fifth) | Moves one chord a step round the circle of fifths. |
@@ -38,16 +37,10 @@ Table: Commands on this page
 | [`chord.q`](#chord-q) | Sets the quality of a chord: major, minor, a seventh and so on. |
 | [`chord.remove`](#chord-remove) | Takes a chord out of the sequence. |
 | [`chord.root`](#chord-root) | Sets the root of a chord to a fixed note. |
-| [`chord.select`](#chord-select) | Opens the editor of one chord on the CHORDS page and plays the chord. |
 | [`chord.semitone`](#chord-semitone) | Moves one chord up or down a semitone. |
-| [`chord.suggest`](#chord-suggest) | Adds a chord that the CHORDS page suggested. |
+| [`chord.suggest`](#chord-suggest) | Adds a chord after another one, as a click on a suggested chord does. |
 | [`chord.voicing`](#chord-voicing) | Sets the exact notes of a chord. |
 | [`chord.walk`](#chord-walk) | Adds a chord that shares notes with the one it follows, so the change is smooth. |
-| [`chords.inspect`](#chords-inspect) | Turns the circle of fifths on the CHORDS page to show the chords of another key. |
-| [`chords.pick`](#chords-pick) | Chooses the sequence that the CHORDS page edits. |
-| [`chords.view`](#chords-view) | Chooses what the CHORDS page shows. |
-| [`pop.close`](#pop-close) | Closes the list that `pop.open` opened. |
-| [`pop.open`](#pop-open) | Opens the list of kinds for an operator on the SOUND page. |
 | [`prog.chords`](#prog-chords) | Replaces all the chords of a sequence. |
 | [`prog.dup`](#prog-dup) | Copies a sequence and adds the copy to the song. |
 | [`prog.fifth`](#prog-fifth) | Moves every chord of a sequence a step round the circle of fifths. |
@@ -88,7 +81,7 @@ Table: Arguments of chord.add
 | --- | --- | --- | --- | --- | --- |
 | `i` | whole number | Yes |  |  | The chord to add after, counted from 0. The value -1 adds at the start. |
 | `p` | whole number | Yes |  |  | The sequence, counted from 0. |
-| `chord` | map | No |  |  | The chord to add, as a map with the keys in the table above. Without it, the command adds the first chord that the CHORDS page suggests for this place. |
+| `chord` | map | No |  |  | The chord to add, as a map with the keys in the table above. Without it, the command adds a chord that suits this place. |
 
 ```spl alone
 chord.add p=0 i=3 chord={deg: "V", q: "7", beats: 4}
@@ -180,26 +173,6 @@ song.progs[0].chords[1].beats: was 8, now 4
 ```
 
 See also: [`prog.time`](cmd-chord.md#prog-time), [`chord.add`](cmd-chord.md#chord-add).
-
-## chord.close
-
-```text
-chord.close
-```
-
-Closes the chord editor.
-
-Needs: an open chord editor. Without one, the command is refused. Changes: the screen, not the song.
-
-```spl alone
-go.chords
-chord.select p=0 i=2
-chord.close
-```
-
-The song does not change.
-
-See also: [`chord.select`](cmd-chord.md#chord-select).
 
 ## chord.deg
 
@@ -445,32 +418,6 @@ song.progs[0].chords[3].root: added "F"
 
 See also: [`chord.deg`](cmd-chord.md#chord-deg), [`chord.bass`](cmd-chord.md#chord-bass), [`chord.semitone`](cmd-chord.md#chord-semitone).
 
-## chord.select
-
-```text
-chord.select i=WHOLE p=WHOLE
-```
-
-Opens the editor of one chord on the CHORDS page and plays the chord.
-
-Table: Arguments of chord.select
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
-| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.chords
-chord.select p=0 i=2
-```
-
-The song does not change.
-
-See also: [`chord.close`](cmd-chord.md#chord-close), [`chords.pick`](cmd-chord.md#chords-pick), [`chord.voicing`](cmd-chord.md#chord-voicing).
-
 ## chord.semitone
 
 ```text
@@ -504,7 +451,7 @@ See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`chord.fifth`](cmd-cho
 chord.suggest chord=MAP i=WHOLE p=WHOLE
 ```
 
-Adds a chord that the CHORDS page suggested. A script can give any chord.
+Adds a chord after another one, as a click on a suggested chord does. A script can give any chord.
 
 Table: Arguments of chord.suggest
 
@@ -549,7 +496,7 @@ chord.voicing p=0 i=0 notes=[48, 55, 63, 70]
 song.progs[0].chords[0].voicing: added [-12,-5,3,10]
 ```
 
-See also: [`chord.inv`](cmd-chord.md#chord-inv), [`chords.view`](cmd-chord.md#chords-view), [`chord.q`](cmd-chord.md#chord-q).
+See also: [`chord.inv`](cmd-chord.md#chord-inv), [`chord.q`](cmd-chord.md#chord-q).
 
 ## chord.walk
 
@@ -578,127 +525,6 @@ song.progs[0].chords length: was 5, now 6
 ```
 
 See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.path`](cmd-chord.md#prog-path), [Cubes](../cubes.md).
-
-## chords.inspect
-
-```text
-chords.inspect step=WHOLE
-```
-
-Turns the circle of fifths on the CHORDS page to show the chords of another key. The song keeps its own key.
-
-Table: Arguments of chords.inspect
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  | The number of fifths clockwise from the key of the song. The circle has 12 places, so 12 is the same as 0. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.chords
-chords.inspect step=1
-```
-
-The song does not change.
-
-See also: [`chords.view`](cmd-chord.md#chords-view), [`prog.fifth`](cmd-chord.md#prog-fifth), [`song.key`](cmd-song.md#song-key).
-
-## chords.pick
-
-```text
-chords.pick value=WHOLE
-```
-
-Chooses the sequence that the CHORDS page edits. A number past the last sequence chooses the last one.
-
-Table: Arguments of chords.pick
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | The sequence, counted from 0. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.chords
-prog.new
-chords.pick value=1
-```
-
-The song does not change.
-
-See also: [`prog.new`](cmd-chord.md#prog-new), [`prog.toArrange`](cmd-chord.md#prog-toarrange), [`chord.select`](cmd-chord.md#chord-select).
-
-## chords.view
-
-```text
-chords.view v=WHOLE
-```
-
-Chooses what the CHORDS page shows. SEQUENCE shows the circle of fifths and the table of chords, and VOICES shows the notes of each chord.
-
-Table: Arguments of chords.view
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  | The view: 0 is SEQUENCE and 1 is VOICES. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.chords
-chords.view v=1
-```
-
-The song does not change.
-
-See also: [`chord.voicing`](cmd-chord.md#chord-voicing), [`chords.inspect`](cmd-chord.md#chords-inspect), [Chords and voices](../chords.md).
-
-## pop.close
-
-```text
-pop.close
-```
-
-Closes the list that `pop.open` opened.
-
-Needs: an open list. Without one, the command is refused. Changes: the screen, not the song.
-
-```spl alone
-go.sound
-pop.open id="kind0"
-pop.close
-```
-
-The song does not change.
-
-See also: [`pop.open`](cmd-chord.md#pop-open).
-
-## pop.open
-
-```text
-pop.open id=TEXT
-```
-
-Opens the list of kinds for an operator on the SOUND page. If the list is open, the command closes it.
-
-Table: Arguments of pop.open
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  | The list: `"kind0"` is for operator A, `"kind1"` for B, `"kind2"` for C and `"kind3"` for D. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.sound
-pop.open id="kind0"
-```
-
-The song does not change.
-
-See also: [`pop.close`](cmd-chord.md#pop-close).
 
 ## prog.chords
 
@@ -783,7 +609,7 @@ song.progs[0].chords[2].deg: was "III", now "VI"
 and 1 more changes
 ```
 
-See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`chord.fifth`](cmd-chord.md#chord-fifth), [`chords.inspect`](cmd-chord.md#chords-inspect).
+See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`chord.fifth`](cmd-chord.md#chord-fifth).
 
 ## prog.keep
 
@@ -892,7 +718,7 @@ prog.loop p=0
 
 The song does not change.
 
-See also: [`chord.select`](cmd-chord.md#chord-select), [`transport.play`](cmd-transport.md#transport-play).
+See also: [`transport.play`](cmd-transport.md#transport-play).
 
 ## prog.new
 

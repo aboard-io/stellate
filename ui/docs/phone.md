@@ -20,6 +20,7 @@ Table: The menu MORE
 
 | Item | Function |
 | --- | --- |
+| **Overview of the song** | Shows [the whole song on one screen](studio-window.md). |
 | **Staff in the tracks** | Shows the patterns on staves. |
 | **Score** | Opens [the score](score.md). |
 | **Library** | Opens [the library](library.md). |
@@ -66,16 +67,17 @@ The note editor fills the screen. Its commands take several lines at the top.
 
 To write a drum pattern:
 
-1. Tap an empty pattern of a drum track.
+1. Tap a pattern in the row of a drum track.
    The drum editor opens.
 2. Tap a step in the row of a drum.
    A hit appears.
-3. Drag **ZOOM X** to the right to make the steps wider.
+3. Tap the last button of the row of tools, which has the settings of the view.
+4. Drag **ACROSS** to the right.
    Fewer steps are in view, and each is easier to hit.
-4. Tap **PLAY** in the editor to hear the pattern.
-5. Tap the cross to close the editor.
+5. Tap the last button again, and tap the green arrow to hear the pattern.
+6. Tap the cross to close the editor.
 
-The buttons **E** and **F** beside a drum write a whole row at one tap. For a melody, typing can be quicker than drawing: enter `= c4 e g c5` in the console.
+The three dots beside a drum open a menu. **Fill every step** and **Spread evenly** in it write a whole row at once. For a melody, typing can be quicker than drawing: enter `= c4 e g c5` in the console.
 
 ## Installing STELLATE on the Home Screen
 
@@ -83,7 +85,7 @@ An installed copy has an icon, uses the whole screen, and can work with no netwo
 
 To install it on an iPhone or an iPad:
 
-1. Open the address of STELLATE in Safari.
+1. Open [3.stellate.app](https://3.stellate.app/) in Safari.
 2. Tap the Share button.
 3. Choose "Add to Home Screen".
 4. Tap the button that adds the icon.
@@ -93,7 +95,7 @@ To install it on an iPhone or an iPad:
 
 To install it on an Android phone:
 
-1. Open the address of STELLATE in Chrome.
+1. Open [3.stellate.app](https://3.stellate.app/) in Chrome.
 2. Open the menu of Chrome.
 3. Choose the command that installs the app.
    The icon appears on the Home Screen.
@@ -112,7 +114,7 @@ To bring a song from a computer to a phone:
 5. Choose the file of the song.
    The song opens in place of the one that was open.
 
-The same steps in the other direction bring a song back. A saved picture of a song works in the same way, with **A saved picture**. An app that makes a picture smaller can damage the song in it, so send the original.
+The file also has the recordings of the song. The same steps in the other direction bring a song back. A saved picture of a song works in the same way, with **A saved picture**. An app that makes a picture smaller can damage the song in it, so send the original.
 
 ## In SPL
 
@@ -134,4 +136,4 @@ drums kick x...x...x...x... snare ....x.......x... hat ..x...x...x...x.
 - [Setting up](setting-up.md) says what the browser keeps and how to work with no network.
 - [Files](files.md) describes each way to save and open a song.
 - [Notes and the note editor](notes.md) describes the tools of the editor.
-- [Live performance](live.md) describes the pages made for playing on a stage.
+- [Playing live](live.md) describes the looper and the decks.

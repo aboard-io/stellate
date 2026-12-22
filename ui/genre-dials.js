@@ -46,7 +46,7 @@ const copy = (x, o) => Object.assign({}, x, o), sorted = l => l.sort((a, b) => a
 /** a syllable's vowel again, for a note put in where someone sings */
 const vowel = x => x.tok ? { tok: (/[aeiouy]+/i.exec(x.tok) || [x.tok.slice(-1)])[0] } : {};
 /** a note in place of itself and more: [step from its start, half steps?, pitch, length, louder] */
-const turnInto = (c, e, m, list) => { const l = bar(c, m, e.b), i = l.indexOf(e.x); if (i < 0) return; l.splice(i, 1, ...list.map(([s, o, n, len, v], k) => copy(e.x, Object.assign({ s: e.x.s + s, o: clamp((e.x.o || 0) + o, -48, 48), n, l: len, v: clamp(e.x.v + (v || 0), 1, 126) }, k ? vowel(e.x) : {})))); };
+const turnInto = (c, e, m, list) => { const l = bar(c, m, e.b), i = l.indexOf(e.x); if (i < 0) return; l.splice(i, 1, ...list.filter(([s]) => e.x.s + s < c.BN).map(([s, o, n, len, v], k) => copy(e.x, Object.assign({ s: e.x.s + s, o: clamp((e.x.o || 0) + o, -48, 48), n, l: len, v: clamp(e.x.v + (v || 0), 1, 126) }, k ? vowel(e.x) : {})))); };
 const beats = c => { const out = []; for (let s = 0; s < c.BN; s += c.BT) out.push(s); return out; };
 const chordHits = (c, b) => { const m = new Map(); for (const x of c.bars[CHORDS][b] || []) { if (!m.has(x.s)) m.set(x.s, []); m.get(x.s).push(x); } return m; };
 /** a chord of three in the middle player's range */

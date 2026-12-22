@@ -253,7 +253,7 @@ bool verify(Prog& p, int capacity) {
         if (o.since > p.version) return fail(at + "AN INSTRUCTION OF A LATER MICROCODE");
         if (o.immMax > 0 && !(in.imm >= 0 && in.imm <= double(o.immMax) && in.imm == std::floor(in.imm))) return fail(at + "A CONSTANT OUT OF RANGE");
         if (o.span > 0 && in.b + spanOf(in) > nk) return fail(at + "AN OPERAND OUT OF RANGE");
-        if (in.op == BPICK && in.imm > 48) return fail(at + "A CONSTANT OUT OF RANGE");
+        if (in.op == BPICK && in.imm > 49) return fail(at + "A CONSTANT OUT OF RANGE");
         const bool inside = rate >= 0;
         if (in.op == SAMPLE) { // (spec 74: inside an UP, a sample of its rate at a time)
             if (region >= 0) return fail(at + "A SAMPLE REGION INSIDE A SAMPLE REGION");
@@ -264,7 +264,7 @@ bool verify(Prog& p, int capacity) {
             if (in.op == NATIVE) return fail(at + "A NATIVE BLOCK IN A SAMPLE REGION");
             if (in.op == BUP || in.op == BDOWN) return fail(at + "AN UP OR DOWN IN A SAMPLE REGION");
             if (in.op == BSLIDE) return fail(at + "A CONTROL RAMP IN A SAMPLE REGION");
-            if (in.op == BSIDE || in.op == BCLOCK) return fail(at + "THE KEY OR THE CLOCK IN A SAMPLE REGION");
+            if (in.op == BSIDE || in.op == BCLOCK || in.op == BRECV || in.op == BSEND) return fail(at + "THE KEY OR THE CLOCK IN A SAMPLE REGION");
             if (o.d == K_V || o.a == K_V || o.b == K_V) return fail(at + "A VECTOR IN A SAMPLE REGION");
             if (isFrameOp(in.op)) return fail(at + "A SPECTRUM IN A SAMPLE REGION");
         }
@@ -303,7 +303,7 @@ bool verify(Prog& p, int capacity) {
         if (inside && (in.op == DTAP || in.op == DCUBIC || in.op == DWRITE || in.op == DLOOP || in.op == BCOMB)) return fail(at + "A LINE BETWEEN UP AND DOWN");
         // (the KEY and the clock run at the song's rate, a sample of theirs a sample; a vector's lanes are priced once)
         if (inside && in.op == BSLIDE) return fail(at + "A CONTROL RAMP BETWEEN UP AND DOWN");
-        if (inside && (in.op == BSIDE || in.op == BCLOCK)) return fail(at + "THE KEY OR THE CLOCK BETWEEN UP AND DOWN");
+        if (inside && (in.op == BSIDE || in.op == BCLOCK || in.op == BRECV || in.op == BSEND)) return fail(at + "THE KEY OR THE CLOCK BETWEEN UP AND DOWN");
         if (inside && (o.d == K_V || o.a == K_V)) return fail(at + "A VECTOR BETWEEN UP AND DOWN");
         if (o.d == K_V && in.f) return fail(at + "A FLAG");
         if (isFrameOp(in.op)) { // (49.6: priced by its spectrum's size, or its impulse's length; at the song's rate)
@@ -474,6 +474,18 @@ bool sameReach(const Ins& x, const Ins& y) {
 }
 }
 
+uint64_t shapeOf(const Prog& p) {
+    uint64_t h = 1469598103934665603ull;
+    for (const Ins& in : p.code) {
+        const uint8_t q[5] = { in.op, in.d, in.a, in.b, in.f }; h = fnv(h, q, sizeof q);
+        int rd[16], wr[16], nr = 0, nw = 0; blockAccess(in, rd, nr, wr, nw);
+        const int span = spanOf(in); h = fnv(h, &span, sizeof span); h = fnv(h, rd, sizeof(int) * size_t(nr));
+        if (in.op == BRECV || in.op == BSEND) h = fnv(h, &in.imm, sizeof in.imm);
+    }
+    for (const Prog::Table& t : p.tables) h = fnv(h, t.data->data(), t.data->size() * sizeof(float));
+    return h;
+}
+
 bool Machine::retune(const Prog& p) {
     if (!live || !pr.ok || p.hash == pr.hash) return live && pr.ok;
     if (p.hash == refused) return false;
@@ -485,7 +497,7 @@ bool Machine::retune(const Prog& p) {
         // (an immediate that names registers, as a block's second operand: the same, or it is another patch)
         if (x.imm != y.imm && !sameReach(x, y)) return false;
     }
-    for (size_t i = 0; i < p.tables.size(); ++i) if (pr.tables[i].data != p.tables[i].data) return false;
+    for (size_t i = 0; i < p.tables.size(); ++i) if (pr.tables[i].data != p.tables[i].data && *pr.tables[i].data != *p.tables[i].data) return false;
     std::copy(p.code.begin(), p.code.end(), pr.code.begin());
     for (int r = 0; r < NK; ++r) if (pr.init[r] != p.init[r]) pr.init[r] = K[r] = p.init[r];
     pr.hash = p.hash; pr.cost = p.cost;
@@ -1318,7 +1330,8 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             const int q = int(im), n = (q & 15) + 1;
             for (int i = 0; i < m; ++i) {
                 const double x = a[i], fl = std::floor(x);
-                if (q >= 48) { d[i] = x - fl < 0.5 ? 1 : 0; continue; }
+                if (q == 49) { d[i] = fl >= 0 && fl < 16 ? (int(k[0]) >> int(fl)) & 1 : 0; continue; } // (a switch a stage, 16 in one number)
+                if (q == 48) { d[i] = x - fl < 0.5 ? 1 : 0; continue; }
                 if (q >= 32) { d[i] = fl == q - 32 ? 1 : 0; continue; }
                 const int s = !(fl > 0) ? 0 : fl > n - 1 ? n - 1 : int(fl);
                 d[i] = q < 16 ? k[s] : k[s] + (k[s + 1 < n ? s + 1 : 0] - k[s]) * (x - fl);
@@ -1666,6 +1679,8 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             else for (int i = 0; i < m; ++i) d[i] = 0;
             break;
         }
+        case BRECV: for (int i = 0; i < m; ++i) d[i] = double(auxIn[int(im)]); break;
+        case BSEND: auxOut[int(im)] = float(a[m - 1]); break;
         case BCLOCK: { // (the transport, read every chunk: never hoisted)
             double* k = xi.k;
             const double nb = std::max(k[0], 1.0 / 16);
@@ -1795,12 +1810,17 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
         for (int i = 0; i < n; ++i) run(inL + i, inR + i, outL + i, outR + i, 1, p, bpm, pos16 + inc16 * i, inc16);
         return;
     }
+    if (lvOn) { bpm = lvBpm; pos16 = lvPos; inc16 = lvInc; if (running) lvPos += lvInc * n; side = lvSide; if (lvSide) lvSide += n; }
     renderLength = n;
     const int chunk = std::min(CHUNK >> upShift, pr.automation > 0 ? pr.automation : CHUNK); // (BUP: x2, x4, x8 the chunk fits a block register)
     for (int i0 = 0; i0 < n; i0 += chunk) {
         const int m = std::min(chunk, n - i0);
         for (int q = 0; q < 4; ++q) K[q] = double(std::clamp(p[q], 0.f, 100.f) / 100); // (as a send slot's: a float)
         for (int q = 4; q < NKNOB; ++q) K[KP5 + q - 4] = double(std::clamp(p[q], 0.f, 100.f) / 100); // (version 4: P5..P16)
+        if (lvOn) { // (setLive: a rack's own knobs and the song's clock)
+            for (int q = 0; q < 12; ++q) K[KP5 + q] = double(std::clamp(lvK[q], 0.f, 100.f) / 100);
+            if (lvYZ) { K[1] = double(std::clamp(lvK[12], 0.f, 100.f) / 100); K[2] = double(std::clamp(lvK[13], 0.f, 100.f) / 100); }
+        }
         K[4] = srate; K[5] = bpm; K[6] = 1 / srate; K[7] = pos16 + inc16 * i0;
         for (int i = 0; i < m; ++i) { B[0][i] = inL[i0 + i]; B[1][i] = inR[i0 + i]; }
         if (coldUsedMask) { // the hoisted: only check input groups that actually feed a hoisted instruction

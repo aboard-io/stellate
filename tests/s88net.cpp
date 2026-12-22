@@ -126,9 +126,27 @@ void guide() { // the patches in docs/MODELLER-GUIDE.md play as written
     check(n >= 2, "the guide has its examples");
 }
 } // namespace
+// a patch hears the song's beat: a level that rises over each beat, at two tempos, played and stopped, a voice's unit and
+// the instrument's
+void beat() {
+    std::printf("-- the song's beat\n");
+    for (const char* life : { "note", "instrument" }) for (int bpm : { 120, 60 }) for (int playing = 0; playing < 2; ++playing) {
+        // (an instrument's unit sounds while a voice plays it: here the crowd that is held to the strings)
+        const bool all = std::string(life) == "instrument";
+        std::string text = song(0, all ? R"({"v":2,"slots":[{"unit":"crowd","level":0},{"unit":"open_strings","level":0},{"unit":"osc","life":"instrument","level":0}],"cables":[["song.beat","osc.level",1]],"joints":[["crowd.air","open_strings.bridge"]]})"
+                                       : R"({"v":2,"slots":[{"unit":"osc","level":0}],"cables":[["song.beat","osc.level",1]]})");
+        text.replace(text.find("\"bpm\":120"), 9, "\"bpm\":" + std::to_string(bpm));
+        Rig r(text); if (playing) r.st.engine().play();
+        r.midi(0x90, 57, 100); r.run(4.1);
+        const double b = 60. / bpm; double low = 0, high = 1e9; // (the quiet after each beat, the loud before the next)
+        for (double t = 2; t + b <= 4; t += b) { low = std::max(low, rms(r.y, t + .1 * b, t + .2 * b)); high = std::min(high, rms(r.y, t + .8 * b, t + .9 * b)); }
+        check(finite(r.y) && high > 1e-3 && low < .4 * high, std::string(life) + ", " + std::to_string(bpm) + (playing ? ", playing" : ", stopped") + ": " + num(low) + " after a beat, " + num(high) + " before the next");
+    }
+}
+
 int main(int argc, char** argv) {
     const std::string only = argc > 1 ? argv[1] : "";
-    const std::pair<const char*, void (*)()> all[] = { { "shipped", shipped }, { "shared", shared }, { "edited", edited }, { "played", played }, { "guide", guide } };
+    const std::pair<const char*, void (*)()> all[] = { { "shipped", shipped }, { "shared", shared }, { "edited", edited }, { "played", played }, { "guide", guide }, { "beat", beat } };
     for (const auto& a : all) if (std::string(a.first).find(only) != std::string::npos) a.second();
     std::printf(failures ? "%d FAILED\n" : "NET TEST PASSED\n", failures);
     return failures != 0;

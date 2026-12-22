@@ -756,7 +756,7 @@ interface MicroNode { slider?: [string,number,number]; id: string; type: string;
 /** (THE RACKS) a module's node: the module's name, and its sockets and settings shown on the faceplate, each by its name there */
 interface RackJackT { name: string; dir: 'in' | 'out'; node: string; port: number; kind: string; wired: boolean }
 interface RackModuleT { name: string; face?: string; row?: number; nodes: string[]; jacks: RackJackT[]; knobs: { name: string; node: string; param: string; value: number; min: number; max: number; def: number }[] }
-interface MicroNode { mod?: string; face?: string; row?: number; jin?: Record<string, string>; jout?: Record<string, string>; knobs?: Record<string, string> }
+interface MicroNode { mod?: string; dial?: Record<string, any>; face?: string; row?: number; jin?: Record<string, string>; jout?: Record<string, string>; knobs?: Record<string, string> }
 /** a cable: from a node's output to another's input (a port's name or its place) */
 interface MicroWire { from: string; out: string | number; to: string; in: string | number }
 interface MicroGraph { controls?: Record<number, FaceControl>; name?: string; knobs?: string[]; defaults?: number[]; /** (a picture design) its palette, 0..8 */ pal?: number; black?: boolean; /** (THE RACKS, 49.12) the colourways its SPL declared, and the one worn */ looks?: Record<string, string>[]; look?: string; nodes: MicroNode[]; wires: MicroWire[] }
@@ -783,7 +783,7 @@ interface S88MicroApi {
   knobRange(n:MicroNode):{k:number;lo:number;hi:number;exp:boolean};
   VERSION: number; CHUNK: number; NBUF: number; NK: number; NK1: number; NK3: number; nkOf(version: number): number; KIN: number; KP5: number; NKNOB: number; isInput(k: number): boolean; kName(k: number): string; linePrice(secs: number): number; blockAccess(ins: number[]): { rd: number[]; wr: number[] }; MAXLIVE: number; REGION_STEP: number; LINE_FREE: number; NBQ: number; NLINE: number; LINE_SECS: number; NTAB: number; TAB_POINTS: number; MAXCODE: number; CAPACITY: number;
   OPS: (string | number)[][]; INPUTS: string[]; NODES: Record<string, MicroNodeType>; NNAT: number;
-  NATIVES: [string, number][]; PORTED?: Record<string, MicroProg>; REV_C?: Record<string, MicroProg>; OWN?: Record<string, MicroProg>; NVEC: number; NLANE: number; nativeCost(name: string): number;
+  NATIVES: [string, number][]; PORTED?: Record<string, MicroProg>; OWN?: Record<string, MicroProg>; NVEC: number; NLANE: number; nativeCost(name: string): number;
   verify(p: Partial<MicroProg>, capacity?: number): { ok: boolean; cost: number; error: string; latency?: number };
   /** (spec 69) a program's declared delay, read as the engine reads it, and counted in samples at a rate */
   lateOf(p: any): { k: number; lo: number; hi: number; bad: boolean }; lateSamples(p: any, knobs: number[] | null, sr: number): number; LATE_MS: number;

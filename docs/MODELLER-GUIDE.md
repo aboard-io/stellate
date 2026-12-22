@@ -42,6 +42,7 @@ What a note gives, as the start of a cable:
 | `note.dpress`, `note.dslide`, `note.dbend` | How fast each of those is moving |
 | `note.key`, `note.gate`, `note.age`, `note.random` | The key, whether it is down, its first four seconds, one throw of the dice |
 | `knob.x`, `knob.y`, `knob.z` | The operator's X, Y and Z |
+| `song.beat`, `song.bar`, `song.tempo` | A ramp from 0 to 1 over each beat and each four beats, and the tempo, 1 for 240. The first two run on when the song is stopped |
 | `in.audio` | The operators that modulate this one |
 
 The players (`bow`, `reed`, `lips`, `fold`, `jet`) and the hammer follow the key's velocity without a cable. `touch` on a player says how much, 0 for not at all. The bow also listens: it leans in when the string slips twice a cycle, or only slides, and eases off when the string is held fast.
@@ -84,7 +85,7 @@ Several players may share a port. They are solved one after another, each feelin
 
 A unit has a life of its own (a bow is `player`, `open_strings` is `instrument`), and a slot may ask for another. A joint from a note's unit to an instrument's costs a third of a millisecond each way and loses nothing. So eight voices on a piano's open strings pay for one set of strings.
 
-What plays (a law port) cannot be `instrument`.
+A player may be `instrument` too: one bow, motor or press for every note's string. It has no note of its own, so its pitch is 440 Hz (set `tune`), its velocity is full, and it plays for as long as anything sounds.
 
 ## 5. Changing a patch while it sounds
 
@@ -113,12 +114,18 @@ One, two, four or eight corners, along x, then y, then z. All the corners are ma
 
 The unit `nest` takes a patch as its `config`, up to three deep. It has an input, two outputs and three knobs. It has no ports: joints do not reach into it, and it may not hold units of the instrument's life.
 
+The unit `rack` plays a voice design, a [rack](RACK-CUBE.md), in a slot. In a song its `config` may be `{"design": "NAME"}`: the page puts the design in before the engine sees it. Inputs `in.1` to `in.8` and outputs `out.1` to `out.8` are the rack's receives and sends. `key` is the track it hears, `x`, `y`, `z` its cube's point, `1` to `12` its controllers. In a cube of patches, a later corner's slot with no `config` has that of the first corner's slot of the same name and unit.
+
+A USER insert may hold a patch as its `net`. It plays always, `in.audio` is the track it is on, and its twelve knobs and point arrive as `knob.1` and on.
+
 ## 8. Adding a model
 
 One file, and one word in a list.
 
 1. Write `src/stellate88/UnitThing.cpp`. The whole of [UnitDoorstop.cpp](../src/stellate88/UnitDoorstop.cpp) is an example, under a hundred lines, with one audio input, one port and the energy accounts. It is built and tested.
-2. Add `thing` to `S88_UNITS` in `Unit.h`, and the file to the list in `CMakeLists.txt`.
+2. End it with a line of its own, `S88_UNIT(thing)`. Nothing else is to be changed: both builds read those lines out of `src/stellate88/Unit*.cpp`.
+
+In `control()`, `Block::song` says where the song is: `beat` in quarter notes at the block's first sample, `step` a sample, `bpm`, and `running`. A machine that should turn with the song follows that to the sample.
 
 It is then in every patch, in `net.units`, and in the tests, which make it, play it, and check that it stays finite and allocates nothing.
 
@@ -155,3 +162,15 @@ To hear or measure a patch outside the Studio, give it to `s88play`. Every field
     build/s88play a.json
 
 A `net` in a job is the patch itself, as an object. A bowed or blown patch takes a tenth of a second or more to speak, so render at least a second.
+
+## A wooden body
+
+`wood` is a body with hundreds of modes, for anything that sounds too smooth. It belongs to the instrument, so all voices share it. Play into it by a cable to `wood.push`, where an amount of 1 is the sound as it comes. Join its `bridge` to a string's `bridge` and its eight lowest modes load the string. `size` 2 is an octave lower, and it can move during a note. The two outputs are the two ears.
+
+It has the bodies of the violin, viola, cello and bass. Any other is a table of modes, `[hz, Q, height, side]`, up to 500:
+
+```json
+{"v":2,"slots":[{"unit":"string","level":0},{"unit":"hammer"},{"unit":"wood","config":{"modes":[[98,22,1],[190,30,-0.8],[225,34,0.7,0.2],[410,36,-0.6,-0.3]]}}],"cables":[["string","wood.push",1]],"joints":[["hammer.head","string.contact"]]}
+```
+
+When a cable carries the sound, set `heard` to 0, or the joint is heard as well. The patch CELLO IN WOOD does this. The bowed strings also have a port `bridge` now, beside `contact`: join a body, open strings or a mute there and the bow plays on.

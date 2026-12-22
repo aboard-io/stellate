@@ -226,6 +226,8 @@ X.plain = (/** @type {any} */ song) => {
   });
   return f;
 };
+/** any value as SPL writes it (an instrument's preset: os/core/hosts.js) */
+X.value = (/** @type {any} */ v, used = 0) => { words = new Set(X.reserved); return text(v, '', used); };
 /** whether a script needs nothing of the machine but song.put (the Studio runs it itself) */
 X.alone = (/** @type {string} */ src) => !/^\s*(use\s|(?!song\.put\b)[a-z][a-zA-Z0-9]*\.[a-zA-Z]+(?!\s*=[^=])(\s|$))/m.test(String(src).replace(/#.*$/gm, ''))
   && /^\s*song\.put\b/m.test(src);

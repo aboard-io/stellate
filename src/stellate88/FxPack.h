@@ -43,7 +43,6 @@ struct FxCtx {
     const float* tune = nullptr;            // the tuning (2b.4): each key's pitch as a fractional note, or nullptr (equal)
     const float* side = nullptr;            // the key, mono (a VOCODER's modulator), or nullptr: the track itself
     uint32_t seed = 0;
-    int dspRev = DSP_REV_B;                 // the song's DSP-88 (a send's program as an insert: SHIMMER, ENSEMBLE)
 };
 
 namespace pack {

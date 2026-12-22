@@ -8,7 +8,7 @@ A cube is a set of waves in three directions, X, Y and Z. A point in the cube gi
 
 Use a cube when one tone must turn into another while a note sounds. A wavetable has one row of waves, and so one direction. A cube has three, for example the shape, the brightness and the width.
 
-This chapter covers the cube of an operator in the Studio and in the full machine, paths, and cubes made by a script. The full machine is the page `machine.html` at the address of the Studio.
+This chapter covers the cube of a track, the cube of a Neural 9 voice, paths that move the point, and cubes made by a script.
 
 ## The cube in the sound row
 
@@ -19,9 +19,13 @@ Table: The controls of the cube
 | Control | Range | Function |
 | --- | --- | --- |
 | Menu | | Chooses a set. **3D Wavecubes** have three directions, and **Wavetables** have one or two. |
-| Point | 0 to 127 in each direction | Sets the place in the cube. Drag to the side for X, and up or down for Z. Hold Shift to move Y in place of Z. |
-| Rail | 0 to 127 | Sets Z. If the set has two directions, it sets Y. |
-| **X**, **Y**, **Z**, **3D** | On, off | Moves the point with an LFO in one direction, or in all three. |
+| Point | 0 to 127 in each direction | Sets the place in the cube. Drag to the side for X, and up or down for the last direction of the set. Hold Shift for Y. |
+| Rail | 0 to 127 | Sets the last direction of the set: Z in a cube, Y in a set with two directions, X in a set with one. |
+| Shapes | | Lists the waves of the set in order. Drag or scroll in the list to go from one wave to the next. |
+| **X**, **Y**, **Z** | On, reversed, off | Lets an LFO move the point in one direction. The second click reverses the movement, and the third stops it. |
+| **3D** | On, off | Lets three LFOs move the point in all three directions. |
+
+A double click in the cube puts the point in the middle. The numbers over the shapes are the place of the point. The arrow keys go from wave to wave when the cube has the focus.
 
 [Wave sets](ref/ref-wavetables.md) lists every set, with the names of its directions.
 
@@ -31,14 +35,14 @@ To give an operator a cube in the Studio:
 
 1. Click **Sound & Mix** on the track.
 2. Click the menu above the cube.
-3. Move the pointer to **3D Wavecubes**.
+3. Point at **3D Wavecubes**.
 4. Click a set, for example **VOWEL CUBE**.
    The picture shows the waves of the set.
 5. Drag the point in the cube.
 6. Click **PLAY** to hear the tone at this place.
 7. Click **3D** to make the point move by itself.
 
-If the operator is not an oscillator, it has no cube. Change its kind first: see [Sound](sound.md).
+The menu makes a wavetable of operator A. If the track plays a model or a recording, the wavetable takes its place, and Undo brings it back.
 
 ## Drag through one
 
@@ -67,57 +71,86 @@ phrase.put t=2 bar=1 bars=4 text="[c3,g3,eb4]@16 | [ab2,eb3,c4]@16 | [f2,c3,ab3]
 
 Listen for the vowels, which change with the place of the point.
 
-## The large cube
+## A cube in a Neural 9 voice
 
-![The large view of a cube in the full machine: 1 the cube in space, 2 the three flat views, 3 the path along time, 4 the place of the point, 5 how the cube is read, 6 the paths of the song](img/cubes-large.png)
+A voice of [Neural 9](models.md#neural-9) can read a cube as its source. Up to four voices then have a cube each, and each voice has its own point, brightness and tuning. The family Keys and others have ready sounds of this kind, such as Grand cube, neural.
 
-In the full machine, a cube opens over the page. The picture at the left shows the cube in space, and you can drag it to turn it. The three flat views each show two directions.
+![A Neural 9 voice that reads a cube: 1 the core of the voice, 2 the set, 3 the movement by LFOs, 4 the point, 5 the rail, 6 the shapes](img/cubes-neural9.png)
 
-Table: The controls of the large cube
+To make a voice of Neural 9 read a cube:
 
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| Three fields | 0 to 127 | 0 | Sets the point in each direction. The names come from the set. |
-| **PATH** | None, or a path of the sound | None | Chooses the path that moves the point. |
-| **MIX**, **STEP** | | **MIX** | Blends the waves around the point, or plays the nearest one. |
-| **WRAP** | X, Y, Z | Off | Joins the two ends of a direction, so that a path can go round. |
-| **ORIGIN** | −127 to 127 | 0 | Moves every place of the cube by the same amount. |
-| **REC** | | | Records the movement of the point as a path. |
-| **RETRACE** | | | Makes a path from the last movement of the point. |
-| **WANDER** | | | Makes a slow path around the point. |
+1. Click **N9 SYNTH** in the row Sound & Mix.
+2. Click the menu that starts with **A:**.
+3. Click the core CUBE.
+   The cube takes the place of the square beside the voice.
+4. Choose a set from the wide menu under the voices.
+5. Drag the point in the cube.
+
+**RND** puts the voice on a set and a place chosen at random. The square that balances the voices comes back when you select a voice with another core.
 
 ## Making the point move
 
-A path is a list of places with a time between them. The point follows it on each note.
+An LFO moves the point round and round at its own speed. A path is a list of places with a time between them, and the point follows it on each note.
 
-To add a slow movement to a tone:
+To move the point with an LFO:
 
-1. Click the tab **SOUND** in the full machine.
-2. Click a track whose sound has an oscillator.
-3. Click the square at the corner of the cube.
-   The cube opens large.
-4. Drag the point in one of the flat views to choose the middle of the movement.
-5. Click **WANDER**.
-   The path is in the cube and in the list **PATHS**.
-6. Click **SLOWER** to double its time.
-7. Press Escape to close the cube.
+1. Click **3D** over the cube.
+   The point moves in all directions, and the picture draws its way.
+2. Click an LFO picture in the head of the track to set its speed and its shape.
+3. Click **X** until it is off, to keep that direction still.
 
-A path belongs to the song, and several cubes can follow the same one. [The CUBES page](ref/page-cubes.md) has the steps for paths that you draw or record, and for paths that keep time with the bar.
+[Modulation](modulation.md) describes the LFOs. The Studio has no page for paths, so [a command](tracks.md#running-a-command-on-the-open-song) writes them. [`cube.wander`](ref/cmd-op.md#cube-wander) makes a slow path of eight places around the point. This cell plays one chord while the point wanders.
+
+```spl
+let walk = slider("walk", "Number of the walk", 1, 50, 7)
+```
+
+```spl
+song.init
+song.name value="WANDER"
+song.bpm value=70
+track.select t=2
+sound.init
+op.shape k=0 table="ANALOG CUBE"
+for key in ["pos", "posY", "posZ"]
+  op.value k=0 key=key value=64
+end
+cube.wander k=0 seed=walk.value
+patch.value key="cut" value=112
+phrase.put t=2 bar=1 bars=4 text="[c3,g3,d4]@16 | ~@16 | [bb2,f3,c4]@16 | ~@16"
+```
+
+Listen for the tone, which changes through each chord and comes back to where it was. The same number always gives the same walk. [A walk through it](#a-walk-through-it) makes a path place by place.
+
+## Reading a cube another way
+
+These settings have no control in the Studio. Set them with [`op.value`](ref/cmd-op.md#op-value). [Running a command on the open song](tracks.md#running-a-command-on-the-open-song) tells how to use it on your own track.
+
+Table: The keys that say how a cube is read
+
+| Key | Values | What it does |
+| --- | --- | --- |
+| `rule` | 0, 1 | 0 blends the waves around the point. 1 plays the nearest one, so the tone changes in steps. |
+| `wrapX`, `wrapY`, `wrapZ` | 0, 1 | 1 joins the two ends of a direction, so that a movement can go round. |
+| `originX`, `originY`, `originZ` | −127 to 127 | Moves every place in that direction by the same amount. |
+| `drive` | 0 to 4 | Chooses which path of the sound moves the point. 0 is none. |
 
 ## Making a cube from a sound
 
-To turn the sound of a track into a cube:
+[`table.cube`](ref/cmd-table.md#table-cube) records the sound of a track at eight keys and four strengths, and makes a cube of the 32 notes.
 
-1. Click the track in the list at the left of the full machine. Choose one that is not a drum track.
-2. Click the tab **SAMPLE**.
-3. Click **RESAMPLE TO CUBE**.
-   The line at the bottom says that the cube is made, and which track plays it. The cube has the name of the track.
+To make a cube from the sound of a track:
 
-A new track plays the cube, and the first track keeps its sound.
+1. Open [the script of the open song](#/source/songs/this-song).
+2. Click after the last line.
+3. Press Enter.
+4. Type `track.select t=1`, with the number of your track counted from 0.
+5. Press Enter.
+6. Type `table.cube`.
+7. Click **APPLY**.
+   After some seconds a new track plays the cube, and the first track keeps its sound.
 
-> **Warning:** In a song with every track in use, the cube replaces the sound of the track. Click the button for undo at the top to have the old sound back.
-
-To draw waves by hand, or to change the set that you made, see [the page for wave sets](ref/page-table.md).
+A cube holds the wave of each note and not its fall, so a plucked sound becomes one that holds. The cube has the name of the track, and it is saved in the song.
 
 ## Build your own
 
@@ -176,13 +209,10 @@ The same picture is used for other things that have a place between others.
 
 Table: Other cubes
 
-| Cube | Place | What a point gives |
+| Cube | Where | What a point gives |
 | --- | --- | --- |
-| Filter | SOUND | A setting of the [filter](filters.md). |
-| LFO | MOD | The shape of an [LFO](modulation.md). |
-| Harmony | CHORDS | A [chord](chords.md), next to the chords that share notes with it. |
-| Rhythm | NOTES | A bar of one drum. |
-| Effect | MIX | The settings of an [effect](effects-rack.md). |
+| LFO | [The LFO window](modulation.md) | The shape of an LFO. |
+| Rhythm | [`rhythm_read`](ref/lib-cube-rhythm.md) in a script | A bar of one drum. |
 
 In the rhythm cube, X is the number of hits, Y is the syncopation and Z turns the bar. One place always gives the same bar, and more hits leave the old ones where they are. The next cells play a kick from one place and a hat from another.
 
@@ -218,7 +248,6 @@ Table: The functions and commands for cubes
 | --- | --- |
 | `op.table`, `op.shape` | Gives an operator a wave set. |
 | `op.value key="pos"`, `"posY"`, `"posZ"` | Sets the point. |
-| `op.value key="rule"` | Chooses MIX, 0, or STEP, 1. |
 | [`cube.wander`](ref/cmd-op.md#cube-wander) | Makes a slow path for an operator. |
 | [`cube_as`, `play_on`, `mark`, `read`](ref/lib-cube.md) | Makes a cube and uses it. |
 | [`path`, `slide_path`, `mirror_path`](ref/lib-cube-paths.md) | Makes and changes paths. |
@@ -233,6 +262,6 @@ Table: The functions and commands for cubes
 
 - [Sound](sound.md): operators, envelopes and algorithms.
 - [Wave sets](ref/ref-wavetables.md): the sets to choose from.
-- [The CUBES page](ref/page-cubes.md): every part of the large cube.
+- [Models of instruments](models.md): Neural 9, whose voices can read a cube.
 - [The library cube](ref/lib-cube.md): every function for cubes.
 - [Modulation](modulation.md): other ways to move a value.

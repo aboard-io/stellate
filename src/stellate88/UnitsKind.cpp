@@ -28,7 +28,8 @@ const char* keep(std::string s) { words().push_back(std::move(s)); return words(
 
 // where a field lives, and its top on the card
 struct Dial { const char* key; float top; float Op::*at; };
-const Dial dials[] = { { "pos", 127, &Op::pos }, { "posY", 127, &Op::posY }, { "posZ", 127, &Op::posZ }, { "damp", 100, &Op::damp }, { "snap", 100, &Op::snap }, { "cons", 100, &Op::cons }, { "breath", 100, &Op::breath }, { "dens", 100, &Op::dens } };
+const Dial dials[] = { { "pos", 127, &Op::pos }, { "posY", 127, &Op::posY }, { "posZ", 127, &Op::posZ }, { "damp", 100, &Op::damp }, { "snap", 100, &Op::snap }, { "cons", 100, &Op::cons }, { "breath", 100, &Op::breath }, { "dens", 100, &Op::dens },
+                       { "detune", 100, &Op::detune }, { "sub", 100, &Op::sub }, { "pw", 100, &Op::pw } };
 constexpr int nDial = int(sizeof dials / sizeof dials[0]);
 
 const KindDecl& kindOf(const Decl& d);
@@ -42,14 +43,14 @@ struct KindUnit : Unit {
     float lanes[LD_COUNT];
     float side = 0, env = 0, attack = 0, fall = 0, peak = 0;
     uint64_t now = 0, w = 0;
-    bool on = false; double src = 0;
+    bool on = false; double put = 0, through = 0; // (the books of a bowed string: what the bow gave, in squares of its waves, and what the ports did, J)
     float *left = nullptr, *right = nullptr;
     static constexpr double Z = 12; // the waves' impedance in the joint's units, set so that a full breath on a cello moves it about as far as a full bow
     kind::BridgeEnd bridge;
     double nominalY(int p) const override { return p == 1 ? .004 / Z : 1 / (2 * Z); } // (a bridge hardly moves: what is joined there is matched to that)
     void reset() override {
         state = kind::State {}; std::fill(mem.begin(), mem.end(), 0.f);
-        on = false; env = peak = side = 0; w = 0; src = 0; left = right = nullptr; line[0] = { 0, 1 / (2 * Z) }; line[1] = { 0, 1 / Z }; effort[0] = effort[1] = 0; bridge = {};
+        on = false; env = peak = side = 0; w = 0; put = through = 0; left = right = nullptr; line[0] = { 0, 1 / (2 * Z) }; line[1] = { 0, 1 / Z }; effort[0] = effort[1] = 0; bridge = {};
     }
     void fill(const float* in) {
         const int nf = int(K->field.size());
@@ -68,7 +69,7 @@ struct KindUnit : Unit {
     }
     bool pending = false, slur = false;
     void control(const Block& b) override {
-        c.hz = c.key = b.hz * s88m::exp2(b.in[1] / 12.0); c.held = b.held; c.now = now; now += uint64_t(b.n);
+        c.hz = c.key = b.hz * s88m::exp2(b.in[1] / 12.0); c.held = b.held; c.bpm = b.song.bpm; c.beat = b.song.beat; c.running = b.song.running; c.now = now; now += uint64_t(b.n);
         fill(b.in);
         if (pending) {
             pending = false; c.n = 0; c.env = 1;
@@ -81,7 +82,7 @@ struct KindUnit : Unit {
     void begin(const float* in) override {
         if (!on || state.tick == nullptr) { now_ = 0; return; }
         side = 0;
-        kind::Mem m { mem.data(), state.st }; m.side = &side; if (K->bowed && (joinedPorts & 2)) m.bridge = &bridge;
+        kind::Mem m { mem.data(), state.st }; m.side = &side; if (K->bowed && (joinedPorts & 2)) m.bridge = &bridge; if (K->bowed && books) m.put = &put;
         now_ = state.tick(m, in[0]);
         if (!std::isfinite(now_)) now_ = 0;
         if (K->bowed) {
@@ -92,6 +93,7 @@ struct KindUnit : Unit {
     }
     void end(const float* in, float* out) override {
         if (K->bowed) bridge.back = float(effort[1] / Z - bridge.arrive * (joinedPorts & 2 ? -1 : 1));
+        if (K->bowed && books) for (int p = 0; p < 2; ++p) if (joinedPorts >> p & 1) through += effort[p] * (line[p].f0 + line[p].Y * effort[p]) / sr;
         if (!K->bowed) begin(in);
         else if (effort[0] != 0 && left != nullptr) { const float d = float(effort[0] / (2 * Z)); *left += d; *right += d; }
         if (!K->own) { if (c.held) env = std::min(1.f, env + attack); else env -= env * fall; }
@@ -99,10 +101,13 @@ struct KindUnit : Unit {
         out[0] = y - side * env; out[1] = y + side * env;
         peak = std::max(std::fabs(y), peak * .9998f);
     }
-    double energy() const override { // (the bowed string's waves; the others keep their own counsel)
-        if (!K->bowed) return 0;
-        double e = 0; for (float x : mem) e += double(x) * x; return e * Z / sr;
-    }
+    // The bowed string's books; the other kinds keep their own counsel. What it lost is what was put in and is neither on
+    // the string nor gone through a port, so the sum is no check of itself. The check is that lost() never falls: a string
+    // that gives back more than it was given is one that makes energy, and a joint to it could run away.
+    double energy() const override { return K->bowed && on ? kind::bowedWaves(memOf()) * Z / sr : 0; }
+    double work() const override { return put * Z / sr; }
+    double lost() const override { return K->bowed ? work() + through - energy() : 0; }
+    kind::Mem memOf() const { auto* me = const_cast<KindUnit*>(this); return { me->mem.data(), me->state.st }; }
     bool done() const override { return !on || (K->own && state.tick ? kind::finished(const_cast<kind::State&>(state), const_cast<float*>(mem.data()), K->type) : env < 1e-4f) ; }
 };
 
@@ -138,6 +143,7 @@ std::deque<KindDecl>& table() {
                 k.d.in.push_back({ "tune", "semitones", -48, 48, 0, Rate::Control, Curve::Lin, "From the note" });
                 for (int f = 0; f < def.nFields; ++f) {
                     if (def.fields[f].models != 0 && !(def.fields[f].models >> m & 1)) continue;
+                    if (k.bowed && (std::strcmp(def.fields[f].key, "dens") == 0 || std::strcmp(def.fields[f].key, "breath") == 0)) continue; // (the wood is a unit of its own)
                     for (int q = 0; q < nDial; ++q) if (std::strcmp(dials[q].key, def.fields[f].key) == 0 && std::find(k.field.begin(), k.field.end(), q) == k.field.end()) {
                         std::string n = def.fields[f].label; for (char& ch : n) ch = ch == ' ' ? '_' : char(ch >= 'A' && ch <= 'Z' ? ch + 32 : ch);
                         bool twice = n == "push" || n == "tune"; for (const In& i : k.d.in) twice = twice || n == i.name;
@@ -171,6 +177,8 @@ const std::vector<const Decl*>& kindDecls() { static const std::vector<const Dec
 
 // the cello by its plain name: what most patches want
 const Decl& cello() { static const Decl d = [] { Decl c = *kindDecls().front(); for (const KindDecl& k : table()) if (k.type == OP_PHYS && k.model == 11) c = k.d; c.name = "cello"; return c; }(); return d; }
+
+S88_UNIT(cello)
 
 } // namespace unit
 } // namespace s88

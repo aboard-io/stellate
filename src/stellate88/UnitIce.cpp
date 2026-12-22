@@ -57,5 +57,7 @@ const Decl& ice() {
     return d;
 }
 
+S88_UNIT(ice)
+
 } // namespace unit
 } // namespace s88

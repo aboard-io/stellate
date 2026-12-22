@@ -11,6 +11,7 @@
 
 let data = {
   name: "EL GRILLO", bpm: 200, key: 2, scale: "DORIAN", id: "score-josquin-el-grillo",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 2, den: 2},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

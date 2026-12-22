@@ -4,8 +4,8 @@
   "lead": "MEMORY shows how much of its memory a song uses, and how much of the computer's time the sound takes. It also puts cards in and out of the machine, which add memory or instruments.",
   "about": [
     "The gauge beside the console button in the top bar opens the page. It has three views: MEMORY for the stores and the cards, CPU for the work of the moment, and SYSTEM for a summary in words.",
-    "Memory has limits that STELLATE keeps to on every computer, so that a song plays the same everywhere. The ROM, 16 MB, holds the samples and wavetables that come with the program. The RAM holds what the song brings: your samples, the tables you draw and the takes of AUDIO tracks.",
-    "The EXPANDED card gives a song 8 MB of RAM instead of 2, a disk of 40 MB, and 512 slots for notes instead of 256. A slot is one operator of one voice. The card belongs to the song, and stays in when the song is opened elsewhere.",
+    "A song may have limits of its own, and a new song has none. The ROM, 16 MB, holds the samples and wavetables that come with the program. The RAM holds what the song brings: your samples, the tables you draw and the takes of AUDIO tracks.",
+    "A slot is one operator of one voice. Some songs have no limits field: those have 256 slots and 2 MB of RAM, and the EXPANDED card gives them 512 slots, 8 MB and a disk of 40 MB. A song with limits of its own does not take the card.",
     "When the RAM is full, what does not fit is not loaded and stays silent. The page lists it."
   ],
   "areas": [
@@ -26,9 +26,12 @@
     {
       "name": "EXPANDED",
       "where": "The first card of the MEMORY view",
-      "text": "Click the card to put it in or to take it out. EXPANDED in the menu of the song does the same, and Undo returns. With the card out, a song has 2 MB of RAM, no disk and 256 slots.",
+      "text": "In a song without a limits field, click the card to put it in or to take it out. With the card out, the song has 2 MB of RAM, no disk and 256 slots. In any other song the card does nothing, and a script sets the memory and the slots.",
       "cmds": [
-        "limits"
+        "machine.expanded",
+        "limits.set",
+        "limits.preset",
+        "limits.converter"
       ]
     },
     {

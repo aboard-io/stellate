@@ -26,13 +26,7 @@ Table: Commands on this page
 | [`morph.sync`](#morph-sync) | Switches a leg between milliseconds and a note length. |
 | [`morph.time`](#morph-time) | Sets how long one leg of the path takes, in milliseconds or as a note length. |
 | [`preset.delete`](#preset-delete) | Deletes a preset of your own from the library. |
-| [`preset.hear`](#preset-hear) | Plays a pattern of the library once on the selected track, before you load it. |
 | [`preset.load`](#preset-load) | Loads a preset by its name into a track, a pad, an operator, an effect slot or a pattern. |
-| [`presets.cat`](#presets-cat) | Shows only the presets of one category. |
-| [`presets.feel`](#presets-feel) | Shows only the patterns of the LIBRARY that have one feel or tempo. |
-| [`presets.kind`](#presets-kind) | Chooses which kind of preset the FILES page lists, and clears the search and the category. |
-| [`presets.pick`](#presets-pick) | Marks a preset in the list. |
-| [`presets.search`](#presets-search) | Shows only the presets whose name, or whose genre, contains a text. |
 | [`solid.add`](#solid-add) | Adds a solid to the MOTION scene and selects it: a basic shape, letters, a chart, or a model from the library. |
 | [`solid.amb`](#solid-amb) | Sets the ambient light, which lights every face the same. |
 | [`solid.cam`](#solid-cam) | Sets one value of the camera that sees the solids. |
@@ -59,8 +53,6 @@ Table: Commands on this page
 | [`sound.name`](#sound-name) | Names the selected sound. |
 | [`sound.pad`](#sound-pad) | Selects a pad of the drum track and plays it for a moment, so that the sound commands act on it. |
 | [`sound.remove`](#sound-remove) | Removes an added sound from the track. |
-| [`sound.toChip`](#sound-tochip) | Opens the CHIP page for the selected sound, with its chip voices and its macros. |
-| [`sound.toDriver`](#sound-todriver) | Opens the DRIVER page for the selected sound. |
 
 ## morph.aimPoint
 
@@ -78,9 +70,9 @@ Table: Arguments of morph.aimPoint
 | `y` | whole number | Yes |  |  | The place along the Y axis of the cube, 0 to 127. |
 | `z` | whole number | Yes |  |  | The place along the Z axis of the cube, 0 to 127. |
 
-Needs: a cube on the TABLE page, or room for one: a song holds 64 sets.
+Needs: a cube chosen with `table.set`, or room for one: a song holds 64 sets.
 
-> **Note:** When the set on the TABLE page is not a cube, the command makes a cube of 2 by 2 by 2 from its first eight frames.
+> **Note:** When the set that `table.set` chose is not a cube, the command makes a cube of 2 by 2 by 2 from its first eight frames.
 
 ```spl alone
 track.select t=2
@@ -165,7 +157,7 @@ Table: Arguments of morph.from
 | `axis` | whole number | Yes |  |  | The axis of the cube: 0 for X, 1 for Y, 2 for Z. |
 | `value` | whole number | Yes |  |  | The place along the axis, 0 to 127. |
 
-Needs: a cube on the TABLE page.
+Needs: a cube chosen with `table.set`.
 
 ```spl alone
 track.select t=2
@@ -253,7 +245,7 @@ Table: Arguments of morph.move
 | `y` | whole number | Yes |  |  | The place along the Y axis of the cube, 0 to 127. |
 | `z` | whole number | Yes |  |  | The place along the Z axis of the cube, 0 to 127. |
 
-Needs: a cube on the TABLE page, and a leg.
+Needs: a cube chosen with `table.set`, and a leg.
 
 ```spl alone
 track.select t=2
@@ -277,7 +269,7 @@ morph.on
 
 Turns the AUTOMORPH of the operator on or off. On, each note moves through the wavetable set along the path.
 
-> **Note:** When the operator does not play the set on the TABLE page, it becomes a TABLE operator on that set.
+> **Note:** When the operator does not play the set that `table.set` chose, it becomes a TABLE operator on that set.
 
 ```spl alone
 track.select t=2
@@ -290,7 +282,7 @@ song.tracks[2].patch.ops[0].morph.on: was 0, now 1
 song.tracks[2].patch.ops[0].morph.mode: added "AUTO"
 ```
 
-See also: [`morph.aimPoint`](cmd-sound.md#morph-aimpoint), [`morph.loop`](cmd-sound.md#morph-loop), [`op.morphMode`](cmd-op.md#op-morphmode).
+See also: [`morph.aimPoint`](cmd-sound.md#morph-aimpoint), [`morph.loop`](cmd-sound.md#morph-loop).
 
 ## morph.point
 
@@ -413,30 +405,6 @@ The song does not change.
 
 See also: [`sound.keep`](cmd-sound.md#sound-keep), [`preset.load`](cmd-sound.md#preset-load).
 
-## preset.hear
-
-```text
-preset.hear for=TEXT name=TEXT
-```
-
-Plays a pattern of the library once on the selected track, before you load it.
-
-Table: Arguments of preset.hear
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `for` | string | Yes |  |  | `"grooves"` or `"library"`. |
-| `name` | string | Yes |  |  | The name of the pattern, as the list shows it. |
-
-```spl alone
-track.select t=0
-preset.hear for="grooves" name="CLUB FOUR ON THE FLOOR"
-```
-
-The song does not change.
-
-See also: [`preset.load`](cmd-sound.md#preset-load), [`presets.kind`](cmd-sound.md#presets-kind).
-
 ## preset.load
 
 ```text
@@ -472,123 +440,7 @@ song.tracks[1].patch.res: was 10, now 90
 and 39 more changes
 ```
 
-See also: [`preset.hear`](cmd-sound.md#preset-hear), [`presets.kind`](cmd-sound.md#presets-kind), [`sound.keep`](cmd-sound.md#sound-keep).
-
-## presets.cat
-
-```text
-presets.cat cat=TEXT
-```
-
-Shows only the presets of one category.
-
-Table: Arguments of presets.cat
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `cat` | string | Yes |  |  | The name of the category, such as `"BASS"` or `"LEAD"`. `"ALL"` shows every one. |
-
-```spl alone
-presets.kind v=0
-presets.cat cat="BASS"
-```
-
-The song does not change.
-
-See also: [`presets.kind`](cmd-sound.md#presets-kind), [`presets.search`](cmd-sound.md#presets-search).
-
-## presets.feel
-
-```text
-presets.feel value=WHOLE
-```
-
-Shows only the patterns of the LIBRARY that have one feel or tempo.
-
-Table: Arguments of presets.feel
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | The place in the list of feels, counted from 0. 0 is ALL. |
-
-Needs: the LIBRARY list, which `library.open` shows.
-
-```spl alone
-library.open
-presets.feel value=2
-```
-
-The song does not change.
-
-See also: [`presets.kind`](cmd-sound.md#presets-kind), [`library.open`](cmd-view.md#library-open).
-
-## presets.kind
-
-```text
-presets.kind v=WHOLE
-```
-
-Chooses which kind of preset the FILES page lists, and clears the search and the category.
-
-Table: Arguments of presets.kind
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 7 |  | 0 SOUNDS, 1 KITS, 2 EFFECTS, 3 INSERTS, 4 MANGLES, 5 GROOVES, 6 LIBRARY, 7 VOICES. |
-
-```spl alone
-presets.kind v=1
-```
-
-The song does not change.
-
-See also: [`presets.search`](cmd-sound.md#presets-search), [`presets.cat`](cmd-sound.md#presets-cat), [`preset.load`](cmd-sound.md#preset-load).
-
-## presets.pick
-
-```text
-presets.pick i=WHOLE
-```
-
-Marks a preset in the list. It does not load it.
-
-Table: Arguments of presets.pick
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The place in the whole list of that kind, counted from 0. |
-
-```spl alone
-presets.kind v=1
-presets.pick i=2
-```
-
-The song does not change.
-
-See also: [`preset.load`](cmd-sound.md#preset-load), [`presets.kind`](cmd-sound.md#presets-kind).
-
-## presets.search
-
-```text
-presets.search value=TEXT
-```
-
-Shows only the presets whose name, or whose genre, contains a text.
-
-Table: Arguments of presets.search
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  | The text to look for, up to 24 characters. Capital and small letters count the same. An empty text shows all. |
-
-```spl alone
-presets.kind v=0
-presets.search value="acid"
-```
-
-The song does not change.
-
-See also: [`presets.kind`](cmd-sound.md#presets-kind), [`presets.cat`](cmd-sound.md#presets-cat).
+See also: [`sound.keep`](cmd-sound.md#sound-keep).
 
 ## solid.add
 
@@ -971,7 +823,7 @@ sound.add
 song.tracks[2].sounds: added a list of 1
 ```
 
-See also: [`sound.edit`](cmd-sound.md#sound-edit), [`sound.remove`](cmd-sound.md#sound-remove), [The sound of a track](../sound.md).
+See also: [`sound.edit`](cmd-sound.md#sound-edit), [`sound.remove`](cmd-sound.md#sound-remove), [`sound`](lib-matrix.md#sound).
 
 ## sound.algo
 
@@ -1020,7 +872,7 @@ sound.audition tap=true
 
 The song does not change.
 
-See also: [`sound.pad`](cmd-sound.md#sound-pad), [`preset.hear`](cmd-sound.md#preset-hear).
+See also: [`sound.pad`](cmd-sound.md#sound-pad).
 
 ## sound.builtGm
 
@@ -1256,40 +1108,6 @@ song.tracks[2].sounds: removed
 ```
 
 See also: [`sound.add`](cmd-sound.md#sound-add), [`sound.edit`](cmd-sound.md#sound-edit).
-
-## sound.toChip
-
-```text
-sound.toChip
-```
-
-Opens the CHIP page for the selected sound, with its chip voices and its macros.
-
-```spl alone
-track.select t=1
-sound.toChip
-```
-
-The song does not change.
-
-See also: [`chip.add`](cmd-chip.md#chip-add), [`chip.start`](cmd-chip.md#chip-start), [Chip sounds and the music driver](../chips.md).
-
-## sound.toDriver
-
-```text
-sound.toDriver
-```
-
-Opens the DRIVER page for the selected sound. There, tables change the pitch, the wave, the pulse width and the filter tick by tick.
-
-```spl alone
-track.select t=1
-sound.toDriver
-```
-
-The song does not change.
-
-See also: [`drv.add`](cmd-chip.md#drv-add), [`drv.preset`](cmd-chip.md#drv-preset), [Chip sounds and the music driver](../chips.md#the-driver).
 
 ## Related topics
 

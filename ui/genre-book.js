@@ -58,7 +58,7 @@ function start(name, from, blend, head) { return G.write(Object.assign({ name, f
 /** a name nothing has yet */
 const fresh = base => { let n = String(base).slice(0, 20), i = 2; while (record(slug(n))) n = String(base).slice(0, 20) + ' ' + i++; return n; };
 /** [path, what the parent has, what it has] for each field that differs */
-const differences = (parent, whole) => (parent ? G.FIELDS : []).filter(f => !['name', 'from', 'blend', 'about', 'tags', 'score'].includes(f.path)).map(f => [f.path, G.get(parent, f.path), G.get(whole, f.path)]).filter(([, a, b]) => JSON.stringify(a) !== JSON.stringify(b));
+const differences = (parent, whole) => (parent ? G.FIELDS : []).filter(f => !G.OWN.includes(f.path.split('.')[0])).map(f => [f.path, G.get(parent, f.path), G.get(whole, f.path)]).filter(([, a, b]) => JSON.stringify(a) !== JSON.stringify(b));
 /** the names a script may use, for completion */
 function words() {
   const B = band(), P = B ? B.presets() : { patches: [], kits: [] }, all = [...book.factory.values()], pick = f => [...new Set(all.map(f).filter(Boolean))].sort();

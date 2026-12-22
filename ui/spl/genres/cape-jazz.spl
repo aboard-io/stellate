@@ -18,19 +18,20 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [13],
     then: [{snare: [4, 12, 15]}],
-    kit: "Standard kit, sampled", level: -4, dark: 0, reverb: 16,
+    kit: "Standard kit, sampled", dark: 0, reverb: 16,
   },
-  bass: {
-    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [11, 5, 1], [14, 3, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 6, 1], [27, 5, 1], [30, 3, 1]],
-    walks: false, level: 17,
-  },
-  chords: {
-    line: [[0, 3, 1], [3, 7, 2], [6, 7, 2], [10, 2, 1], [12, 2, 1]],
-    level: -15, pan: -16, grows: {type: "TAPE", low: 4, high: 12},
-  },
+  bass: {level: 1},
+  chords: {level: -1, pan: -16, grows: {type: "TAPE", low: 4, high: 12}},
   lead: {
-    sound: "Scooped alto, sampled", player: "ALTO SAX",
-    line: [[0, 5, 1], [1, 4, 1], [5, 3, 1], [6, 2, 1], [8, 5, 1], [10, 4, 1]],
-    phrases: "vary", pan: 24,
+    sound: "Scooped alto, sampled", player: "ALTO SAX", phrases: "vary", pan: 24,
   },
+  bassline: {style: "mbaqanga"},
+  comping: {style: "gospel"},
+  melody: {
+    style: "hymn", by: {song: 2, riff: 1}, solo: {line: 2, song: 2}, notes: [3, 7],
+    rhythms: [[0, 3, 6, 8, 12], [0, 4, 6, 10, 12], [0, 3, 4, 8, 11]], offbeat: 40, held: 90,
+    repeats: 26,
+  },
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
+  voice: {sound: "Tenor sax, sampled", plays: "thirds", level: -4},
 }

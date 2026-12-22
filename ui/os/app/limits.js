@@ -1,9 +1,7 @@
-// STELLATE 88 core: the commands of LIMITS (os/doc/limits.js has the logic), and a song put back on the rules before them
+// STELLATE 88 core: the commands of LIMITS (os/doc/limits.js has the logic)
 (function () {
 'use strict';
-const M = window.S88, C = window.S88C, A = window.S88App, O = window.S88Ops, L = window.S88Limits, Host = window.S88Host;
-/** the song put back on the rules before limits, for a script written under them (not a step to undo) */
-A.limitsAsBefore = () => { if (M.song && M.song.limits) window.S88Doc.load(Object.assign(O.clone(M.song), { limits: null })); };
+const M = window.S88, C = window.S88C, L = window.S88Limits, Host = window.S88Host;
 const field = (/** @type {CommandArgs} */ a) => L.FIELDS.find(f => f.key === a.key);
 C.defs('global', [
   { id: 'limits.set', args: { key: 'str', value: 'num' }, label: (c, a) => (field(a) || { name: 'A' }).name + ' LIMIT', short: 'LIMIT', noIcon: 'a number', when: (c, a) => !!field(a) && Number.isFinite(a.value), whyNot: () => 'A limit is one of ' + L.FIELDS.map(f => f.key).join(', '),

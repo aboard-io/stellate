@@ -1,5 +1,5 @@
 // A voice controls four Neural9 slots in one of twelve algorithms, the filter (Filter.h: zero-delay
-// feedback in every mode), the DAC (bits and rate), glide and accent. Rev B's parts are in their own files:
+// feedback in every mode), the DAC (bits and rate), glide and accent. Its parts are in their own files:
 // Filter.h, Antialias.h (ADAA drive, 2x FM feedback, the crush's pre-filter, PD's edges), VoiceCard.h (tolerances).
 #include <cctype>
 #include "VoiceDsp.h"
@@ -377,7 +377,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.dacPh = 1;
     v.dacL = v.dacR = 0;
     v.dacX[0] = v.dacX[1] = v.dacY[0] = v.dacY[1] = 0;
-    v.fade = 1; // rev B: a slot faded out by a steal starts again at full level
+    v.fade = 1; // a slot faded out by a steal starts again at full level
     v.fadeStep = 0;
     v.stereo = false;
     for (auto& o : v.outv) o = 0;
@@ -515,6 +515,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
                 // drawn from, so nothing else the note throws changes and a render repeats; QUANT: the song's scale)
                 s.live->setVoice(hash32(seeds[size_t(t)], uint32_t(vix), 0xD71Fu));
                 s.live->setScale(pack::scaleMask(cur->song.scale), cur->song.key);
+                { const float none[12] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; s.live->setLive(none, nullptr, bpm, 0, 0, playing); } // (its own from the first control block on)
                 s.live->setNote(1, v.vel); // (THE RACKS: GATE held, VELOCITY the note's; GATE falls at release)
                 s.liveX = s.liveY = 0;
                 taken = true;
@@ -1146,7 +1147,6 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     // per-block operator constants
     b.clear();
     b.sr = sr;
-    b.fine = S.machine.dsp >= DSP_REV_D;
     double (&inc)[4][8] = b.inc;
     double (&srate)[4][8] = b.srate;
     int* nus = b.nus;
@@ -1227,7 +1227,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         case Kernel::PhaseDistortion: { // the DCW, eased off high up as the phase-distortion synths' key follow did, so it does not fold over
             float a = clampf((o.pos + tpos + (o.lowY ? tposY + tLane[1] : 0.f)) / 127, 0, 1);
             if (opHz[k] > 1200) a *= float(1200 / opHz[k]);
-            pdAmt[k] = isd::pdLimit(wv, a, opHz[k] / sr); // rev B: no edge steeper than two samples
+            pdAmt[k] = isd::pdLimit(wv, a, opHz[k] / sr); // no edge steeper than two samples
             break;
         }
         case Kernel::LiveTable: case Kernel::Table: {
@@ -1298,6 +1298,13 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                 pt[1] = pt[2] = 0;
             }
             cornersOf(*ws, pt, tc[k], o.wrap);
+            if (s.live) { // (docs/STUDIO-INSTRUMENTS.md: the rack's parameters, its cube's point and the song's clock)
+                const float yz[2] = { clampf(axis[1] / 127, 0, 1), clampf(axis[2] / 127, 0, 1) };
+                // (TRACK IN: the track named in Neural 9's inputs, as it was mixed a block ago, before its fader and its mute)
+                const int from = P.n9Input[size_t(k)].track;
+                const float* sd = from >= 0 && i + n <= tapFrames ? &subTapBuf[size_t((numGroups + from) * maxBlock + i)] : nullptr;
+                s.live->setLive(P.rack, P.rackCube ? yz : nullptr, bpm, playing ? spanP0 + i / spanSps : 0, 1 / s16(), playing, sd);
+            }
             s.liveShape = clampf(axis[0] / 127, 0, 1); // (52, LIVE: SHAPE, KNOB 1, from the table's X as the print's frames run)
             mip[k] = ws->levelFor(maxInc);
             VoiceBlock::TableMix& tm = b.tmx[k];

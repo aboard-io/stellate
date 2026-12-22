@@ -158,7 +158,7 @@ static void testZeroAudioThreadAllocations(Suite& t) {
         FxSlot slot;
         slot.type = type;
         slot.ret = 100.f;
-        fx.set(slot, 120.0, DSP_REV_C);
+        fx.set(slot, 120.0);
         fx.process(inL.data(), inR.data(), outL.data(), outR.data(), 256);
         {
             ScopedNoAlloc guard;
@@ -271,7 +271,7 @@ static void testBlockSizeInvariance(Suite& t) {
             slot.type = type;
             slot.ret = 100.f;
             slot.p[0] = slot.p[1] = slot.p[2] = slot.p[3] = 50.f;
-            fx.set(slot, 120.0, DSP_REV_B);
+            fx.set(slot, 120.0);
             Stereo out = silence(M);
             for (size_t i = 0; i < M; i += size_t(blk)) {
                 const int n = int(std::min<size_t>(size_t(blk), M - i));

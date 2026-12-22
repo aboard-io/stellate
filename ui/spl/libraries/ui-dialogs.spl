@@ -210,7 +210,7 @@ def render_raw_cpu(song_d, st, ctx)
   if st.cpu_open != true
     return none
   end
-  let tier = (song_d.machine != none and song_d.machine.expanded != none) ? song_d.machine.expanded : 0
+  let most = (song_d.limits != none and song_d.limits.operators != none) ? song_d.limits.operators : 0
   let stages = []
   for sl in ["Voices", "Tracks and their effects", "Send effects", "Mix and limiter", "Notes and timing", "The browser"] as si
     push(stages, p_el("div", "cpu-stage-row", [
@@ -242,8 +242,8 @@ def render_raw_cpu(song_d, st, ctx)
       p_el("section", "", [
         p_txt("h3", "k-group-lbl", "Voices"),
         p_el("div", "dg-voices", [p_el("div", "cpu-bar-track lg", [p_el_a("div", "cpu-bar-fill chip", {"data-cpu-m": "isd-bar"}, [])]), dg_hook("", "isd-slots", "0")]),
-        dg_named("The most at once", p_seg("The most voices at once", [[0, "256", "", "The lightest"], [1, "512", "", "Room for a full song"], [2, "2048", "", "Room for anything, on a fast computer"]], tier, {do: "toggle_machine_expanded"}, "tier", "blue")),
-        p_txt("p", "dg-say", "Past the limit the oldest notes stop early. A big sound takes several voices for each note.")
+        dg_named("The most at once", p_seg("The most voices at once", [[0, "FREE", "", "As many as the computer can play"], [256, "256", "", "The lightest"], [512, "512", "", "Room for a full song"], [2048, "2048", "", "Room for anything, on a fast computer"]], most, {do: "operator_limit"}, "value", "blue")),
+        p_txt("p", "dg-say", "Past a limit the quietest notes stop early. A big sound takes several voices for each note.")
       ])
     ]),
     p_more("DETAILS", [

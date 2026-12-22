@@ -10,6 +10,7 @@
 
 let data = {
   name: "AVE MARIA", bpm: 28, key: 10, scale: "MAJOR", id: "score-schubert-ave-maria",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

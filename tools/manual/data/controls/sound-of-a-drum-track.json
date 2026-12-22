@@ -1,0 +1,31 @@
+{
+ "title": "The sound of a drum track",
+ "about": "The first part holds the controls of the selected pad. Under it is a strip for each pad with its own insert, EQ and sends.",
+ "address": "#/track/1?rows=1.sound",
+ "controls": [
+  {"name": "Kit", "about": "Chooses the sounds of all the pads.", "tip": "Pick Drum Kit"},
+  {"name": "HIT PAD", "about": "Plays the selected pad.", "tip": "Audition selected pad"},
+  {"name": "MAKE IT WITH", "about": "Replaces the pad with a recorded drum or a Neural 9 model.", "tip": "Make the selected pad's sound another way"},
+  {"name": "Pad name", "about": "Selects the pad and plays it.", "tip": "Select & audition"},
+  {"name": "TUNE", "range": "-24 to 24 semitones", "about": "Moves the pitch of the pad.", "tip": "TUNE:"},
+  {"name": "DECAY", "range": "10 to 4000 ms", "about": "Sets how long the pad rings.", "tip": "DECAY:"},
+  {"name": "CUT", "range": "0 to 127", "about": "Sets the cutoff of the filter of the pad.", "tip": "CUT:"},
+  {"name": "RES", "range": "0 to 127", "about": "Sets the resonance of the filter of the pad.", "tip": "RES:"},
+  {"name": "DRV", "range": "0 to 100 %", "about": "Distorts the pad.", "tip": "DRV:"},
+  {"name": "LVL", "range": "0 to 100 %", "about": "Sets the level of the sound before its filter and its insert.", "tip": "LVL:"},
+  {"name": "GAIN", "range": "0 to 100 %", "about": "Is the same value as LVL, on the strip of the pad.", "tip": "GAIN:"},
+  {"name": "AMT", "range": "-127 to 127", "about": "Sets how far the filter envelope of the pad moves its cutoff.", "tip": "AMT:"},
+  {"name": "KEY", "range": "0 to 100 %", "about": "Sets how far the cutoff of the pad follows its pitch.", "tip": "KEY:"},
+  {"name": "ADSR", "about": "Uses an envelope of four values for the filter of the pad.", "tip": "Pad filter ADSR envelope"},
+  {"name": "MSEG", "about": "Uses an envelope with as many points as you place for the filter of the pad.", "tip": "Switch pad filter envelope to MSEG"},
+  {"name": "Play the pad", "about": "Plays the pad of this strip.", "tip": "Audition KICK"},
+  {"name": "M", "about": "Silences the pad.", "tip": "Mute pad"},
+  {"name": "S", "about": "Plays only this pad and the others that have it on.", "tip": "Solo pad"},
+  {"name": "Filter", "about": "Chooses the filter of the pad.", "tip": "Choose pad filter model"},
+  {"name": "INSERT", "about": "Puts an effect on this pad only.", "tip": "Choose an insert effect for"},
+  {"name": "LEVEL", "range": "0 to 127", "about": "Sets how loud the pad is in the kit. VOL on the strip is the same value.", "tip": "LEVEL:"},
+  {"name": "PAN", "range": "Left 100 to right 100", "about": "Places the pad between the left and the right side.", "tip": "PAN:"},
+  {"name": "EQ ON", "about": "Turns the EQ of the pad on or off.", "tip": "Toggle KICK EQ"},
+  {"name": "FLAT", "about": "Sets the EQ of the pad back to no change.", "tip": "Reset KICK EQ flat"}
+ ]
+}

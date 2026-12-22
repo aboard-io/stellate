@@ -190,5 +190,14 @@ S88_SIGNAL(delay, Delay, 1, "A delay. config: most, the seconds it can hold", L(
 #undef S88_SIGNAL
 #undef S88_HEARD
 #undef L
+S88_UNIT(osc)
+S88_UNIT(noise)
+S88_UNIT(envelope)
+S88_UNIT(lfo)
+S88_UNIT(filter)
+S88_UNIT(drive)
+S88_UNIT(gain)
+S88_UNIT(delay)
+
 } // namespace unit
 } // namespace s88

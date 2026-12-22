@@ -92,7 +92,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     // ---- the converters: a held sine, what is not the sine; and the floor under a silent voice
-    for (const char* dac : { "CLEAN", "PERIOD", "8-BIT" }) {
+    for (const char* dac : { "CLEAN", "LADDER", "8-BIT" }) {
         Rig r(48000, 256);
         r.st.setSong(song(1, SINE, std::string(",\"machine\":{\"dac\":\"") + dac + "\"}"));
         r.run(0.1);

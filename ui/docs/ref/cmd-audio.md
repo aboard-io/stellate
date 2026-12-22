@@ -137,7 +137,7 @@ say song.tracks[7].clips[1].fadeIn
 ```
 
 ```result
-2205
+1600
 ```
 
 See also: [`audio.join`](cmd-audio.md#audio-join).
@@ -350,7 +350,7 @@ say song.tracks[7].clips[1].fadeIn
 ```
 
 ```result
-2205
+1600
 ```
 
 See also: [`audio.angle`](cmd-audio.md#audio-angle), [`audio.split`](cmd-audio.md#audio-split).
@@ -565,7 +565,7 @@ Table: Arguments of audio.sample
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `group` | string | No |  |  | The name of the instrument, such as `"GRAND PIANO"`. Without it, the one chosen on the SAMPLE page. |
+| `group` | string | No |  |  | The name of the instrument, such as `"GRAND PIANO"`. Without it, the one that `sample.audition` chose. |
 
 Needs: an AUDIO track with fewer than 256 clips.
 

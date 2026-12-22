@@ -81,7 +81,7 @@ song.tracks[2].sends[1]: was 0, now 10
 song.tracks[2].sends[2]: was 0, now 30
 ```
 
-See also: [`drums`](lib-faces.md#drums), [`singer`](lib-songs.md#singer), [`track.mode`](cmd-track.md#track-mode).
+See also: [`drums`](lib-genres.md#drums), [`singer`](lib-songs.md#singer), [`track.mode`](cmd-track.md#track-mode).
 
 ## tracks
 
@@ -730,7 +730,7 @@ Table: Parameters of drums
 | --- | --- | --- |
 | `t` | number | The track, counted from 0. |
 | `name` | string | The name of the track. |
-| `kit` | string | The name of a kit preset, such as `"BOOM"`. |
+| `kit` | string | The name of a kit preset, such as `"Boom kit"`. |
 | `level` | number | The level, from 0 to 100. |
 | `sends` | list | Three amounts from 0 to 100, for the sends A, B and C. |
 
@@ -778,7 +778,7 @@ say song.tracks[6].patch.name
 ```
 
 ```result
-VOX LEAD
+Lead singer, sung
 ```
 
 See also: [`sing`](lib-songs.md#sing), [`voice.type`](cmd-voice.md#voice-type).

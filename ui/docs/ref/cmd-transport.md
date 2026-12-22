@@ -2,7 +2,7 @@
 
 <!-- reference -->
 
-These commands start and stop the music, play notes and record. They also hold the moves of the PERFORM view, the small studios that you play by hand, and the jam room for several players.
+These commands start and stop the music, play notes and record. They also hold the small studios that you play by hand, and the jam room for several players.
 
 PLAY plays the song, section after section. **LOOP SCENE** plays one scene again and again, and recording goes into that scene. A change that is made while the music plays starts at the next bar, so that nothing stops on the way.
 
@@ -10,7 +10,7 @@ The other commands come in groups:
 
 - `keys` plays notes on the selected track, as the keys of the computer do.
 - `follow` chooses whether the tracks move with the chords of the song.
-- `perform` moves the controls of the PERFORM view of ARRANGE. A move can be recorded as an automation lane.
+- `perform` takes out lanes that were recorded. A move can be recorded as an automation lane.
 - `play` works the play studios, such as the orbits, the garden and the duet. Most of these change only their studio, until a command such as `play.gardenCapture` writes the music into the song.
 - `jam` connects several players.
 
@@ -36,16 +36,6 @@ Table: Commands on this page
 | [`keys.play`](#keys-play) | Plays a note on the selected track with the velocity you give, as the keyboard on the screen does. |
 | [`perform.clearLane`](#perform-clearlane) | Removes the automation lane of one control from the current pattern of a track. |
 | [`perform.clearTrack`](#perform-cleartrack) | Removes from the current pattern of a track every lane that a PERFORM control can record. |
-| [`perform.expand`](#perform-expand) | Opens the row of a track in the PERFORM view, to show all of its controls. |
-| [`perform.gesture`](#perform-gesture) | Moves a control of a track, as a drag in the PERFORM view does. |
-| [`perform.hold`](#perform-hold) | Chooses what happens when you let go of a control in the PERFORM view. |
-| [`perform.master`](#perform-master) | Moves the level of the whole song, or the return of a send effect, as a drag in the PERFORM view does. |
-| [`perform.play`](#perform-play) | Chooses how a move in the PERFORM view plays after you let go. |
-| [`perform.record`](#perform-record) | Turns the recording of moves in the PERFORM view on or off. |
-| [`perform.set`](#perform-set) | Chooses which controls each row of the PERFORM view shows. |
-| [`perform.slide`](#perform-slide) | Moves along the controls when each row of the PERFORM view shows all of them, 5 at a time. |
-| [`perform.smooth`](#perform-smooth) | Sets how long a control takes to reach a new value in the PERFORM view. |
-| [`perform.stop`](#perform-stop) | Stops every move that is still playing in the PERFORM view. |
 | [`play.duetAnswer`](#play-duetanswer) | Plays an answer to your phrase in the duet studio, in the style that is chosen. |
 | [`play.duetClear`](#play-duetclear) | Empties your phrase and the answer in the duet studio. |
 | [`play.duetKeep`](#play-duetkeep) | Writes your phrase and its answer into the current pattern of the selected track, in place of its notes. |
@@ -328,7 +318,7 @@ See also: [`jam.sync`](cmd-transport.md#jam-sync), [`transport.toggle`](cmd-tran
 keys.modwheel value=NUMBER
 ```
 
-Moves the modulation wheel. It changes a sound that has the wheel as a source on the MOD page.
+Moves the modulation wheel. It changes a sound that has the wheel as a source.
 
 Table: Arguments of keys.modwheel
 
@@ -343,7 +333,7 @@ keys.modwheel value=0
 
 The song does not change.
 
-See also: [`go.mod`](cmd-view.md#go-mod), [Modulation](../modulation.md).
+See also: [Modulation](../modulation.md).
 
 ## keys.note
 
@@ -423,7 +413,7 @@ Table: Arguments of keys.play
 | `on` | true or false | No |  |  | `true` starts the note and `false` ends it. |
 | `tap` | true or false | No |  |  | `true` starts and ends the note at once. |
 | `vel` | whole number | No | 1 to 127 |  | The velocity. Without it, 100. |
-| `own` | true or false | No |  |  | `true` plays the selected track alone and passes over the key zones of the MIDI page. |
+| `own` | true or false | No |  |  | `true` plays the selected track alone and passes over the key zones. |
 
 ```spl alone
 track.select t=2
@@ -432,7 +422,7 @@ keys.play n=64 vel=70 tap=true
 
 The song does not change.
 
-See also: [`keys.note`](cmd-transport.md#keys-note), [`go.zones`](cmd-view.md#go-zones).
+See also: [`keys.note`](cmd-transport.md#keys-note).
 
 ## perform.clearLane
 
@@ -452,7 +442,8 @@ Table: Arguments of perform.clearLane
 Errors: `NO LANE MOVES THIS CONTROL IN THIS PATTERN` when there is no such lane.
 
 ```spl alone
-perform.gesture t=1 k="CUTOFF" value=40 final=true record=1
+track.select t=1
+lane.add dst="CUTOFF"
 perform.clearLane t=1 k="CUTOFF"
 ```
 
@@ -460,7 +451,7 @@ perform.clearLane t=1 k="CUTOFF"
 song.tracks[1].patterns[0].lanes length: was 1, now 0
 ```
 
-See also: [`perform.clearTrack`](cmd-transport.md#perform-cleartrack), [`perform.gesture`](cmd-transport.md#perform-gesture), [Automation](../automation.md).
+See also: [`perform.clearTrack`](cmd-transport.md#perform-cleartrack), [Automation](../automation.md).
 
 ## perform.clearTrack
 
@@ -479,8 +470,9 @@ Table: Arguments of perform.clearTrack
 Errors: `THE TRACK HAS NO RECORDED LANES IN THIS PATTERN` when there are none.
 
 ```spl alone
-perform.gesture t=1 k="CUTOFF" value=40 final=true record=1
-perform.gesture t=1 k="PAN" value=-30 final=true record=1
+track.select t=1
+lane.add dst="CUTOFF"
+lane.add dst="PAN"
 perform.clearTrack t=1
 ```
 
@@ -489,243 +481,6 @@ song.tracks[1].patterns[0].lanes length: was 2, now 0
 ```
 
 See also: [`perform.clearLane`](cmd-transport.md#perform-clearlane), [Automation](../automation.md).
-
-## perform.expand
-
-```text
-perform.expand t=WHOLE
-```
-
-Opens the row of a track in the PERFORM view, to show all of its controls. A second call closes it.
-
-Table: Arguments of perform.expand
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
-
-```spl alone
-go.arrange
-perform.expand t=2
-```
-
-The song does not change.
-
-See also: [`perform.set`](cmd-transport.md#perform-set), [`perform.gesture`](cmd-transport.md#perform-gesture).
-
-## perform.gesture
-
-```text
-perform.gesture final=TRUE k=TEXT [play=WHOLE] [record=WHOLE] [smooth=TEXT] t=WHOLE value=WHOLE
-```
-
-Moves a control of a track, as a drag in the PERFORM view does. The control glides to the value in the time that `smooth` gives.
-
-Table: Arguments of perform.gesture
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `final` | true or false | Yes |  |  | `true` ends the move, as letting go does. `false` is a point on the way. |
-| `k` | string | Yes |  |  | The control: `"LEVEL"`, `"PAN"`, `"CUTOFF"`, `"RES"`, `"DRIVE"`, `"ENV"`, `"DECAY"`, `"AGE"`, `"SENDA"`, `"SENDB"` or `"SENDC"`. For the equalizer, `"EQLO"`, `"EQMID"`, `"EQMIDF"` or `"EQHI"`. |
-| `play` | whole number | No | 0 to 2 |  | How the move plays: 0 once, 1 again and again, 2 forward and then back. Without it, the choice of `perform.play`. |
-| `record` | whole number | No | 0 or 1 |  | 1 writes the move into the current pattern as an automation lane, and 0 does not. Without it, the choice of `perform.record`. |
-| `smooth` | string | No | JUMP, STEP, 1/4, 1/2, 1 BAR, 2 BARS, 4 BARS, 8 BARS |  | The time of the glide. Without it, the choice of `perform.smooth`. |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
-| `value` | whole number | Yes |  |  | The new value, in the range of that control. `"PAN"` and `"ENV"` go from -100 to 100, `"CUTOFF"` and the equalizer from 0 to 127, and the rest from 0 to 100. |
-
-Changes: the setting of the track, or a lane of its pattern when it records.
-
-```spl alone
-perform.gesture t=1 k="CUTOFF" value=40 final=true smooth="JUMP"
-```
-
-```result
-song.tracks[1].patch.cut: was 110, now 40
-```
-
-See also: [`perform.record`](cmd-transport.md#perform-record), [`perform.smooth`](cmd-transport.md#perform-smooth), [`perform.stop`](cmd-transport.md#perform-stop), [Automation](../automation.md).
-
-## perform.hold
-
-```text
-perform.hold v=WHOLE
-```
-
-Chooses what happens when you let go of a control in the PERFORM view.
-
-Table: Arguments of perform.hold
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 or 1 |  | 1 returns the control to where it was, and 0 leaves it where you let go. |
-
-```spl alone
-perform.hold v=1
-perform.hold v=0
-```
-
-The song does not change.
-
-See also: [`perform.gesture`](cmd-transport.md#perform-gesture), [`perform.play`](cmd-transport.md#perform-play).
-
-## perform.master
-
-```text
-perform.master final=TRUE k=TEXT value=WHOLE
-```
-
-Moves the level of the whole song, or the return of a send effect, as a drag in the PERFORM view does. The move is not recorded.
-
-Table: Arguments of perform.master
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `final` | true or false | Yes |  |  | `true` ends the move, as letting go does. `false` is a point on the way. |
-| `k` | string | Yes | MASTER, RETURNA, RETURNB, RETURNC |  | The control: `"MASTER"`, or `"RETURNA"`, `"RETURNB"` or `"RETURNC"` for the send effects. |
-| `value` | whole number | Yes | 0 to 100 |  | The new level. |
-
-```spl alone
-perform.smooth v=0
-perform.master k="MASTER" value=60 final=true
-say song.master
-```
-
-```result
-85
-```
-
-See also: [`song.master`](cmd-song.md#song-master), [`perform.gesture`](cmd-transport.md#perform-gesture), [Mixing](../mixing.md).
-
-## perform.play
-
-```text
-perform.play v=WHOLE
-```
-
-Chooses how a move in the PERFORM view plays after you let go.
-
-Table: Arguments of perform.play
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 2 |  | 0 plays it once and holds the end, 1 repeats it, and 2 plays it forward and then back. |
-
-```spl alone
-perform.play v=2
-perform.play v=0
-```
-
-The song does not change.
-
-See also: [`perform.smooth`](cmd-transport.md#perform-smooth), [`perform.gesture`](cmd-transport.md#perform-gesture), [`perform.stop`](cmd-transport.md#perform-stop).
-
-## perform.record
-
-```text
-perform.record
-```
-
-Turns the recording of moves in the PERFORM view on or off. A recorded move becomes an automation lane in the current pattern.
-
-```spl alone
-perform.record
-perform.gesture t=1 k="RES" value=60 final=true
-perform.record
-say song.tracks[1].patterns[0].lanes[0].dst
-```
-
-```result
-RESONANCE
-```
-
-See also: [`perform.gesture`](cmd-transport.md#perform-gesture), [`perform.clearLane`](cmd-transport.md#perform-clearlane), [`transport.rec`](cmd-transport.md#transport-rec).
-
-## perform.set
-
-```text
-perform.set v=WHOLE
-```
-
-Chooses which controls each row of the PERFORM view shows.
-
-Table: Arguments of perform.set
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 3 |  | 0 is the tone: cutoff, resonance, drive, envelope and decay. 1 is the level, the place and the sends, 2 the equalizer, and 3 all of them. |
-
-```spl alone
-perform.set v=1
-```
-
-The song does not change.
-
-See also: [`perform.slide`](cmd-transport.md#perform-slide), [`perform.expand`](cmd-transport.md#perform-expand).
-
-## perform.slide
-
-```text
-perform.slide by=WHOLE
-```
-
-Moves along the controls when each row of the PERFORM view shows all of them, 5 at a time.
-
-Table: Arguments of perform.slide
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  | The number of controls to move. A negative number goes to the left. |
-
-Errors: `ONLY ALL HAS MORE CONTROLS THAN A ROW SHOWS` when another set is chosen.
-
-```spl alone
-perform.set v=3
-perform.slide by=5
-```
-
-The song does not change.
-
-See also: [`perform.set`](cmd-transport.md#perform-set).
-
-## perform.smooth
-
-```text
-perform.smooth v=WHOLE
-```
-
-Sets how long a control takes to reach a new value in the PERFORM view. The song keeps the choice.
-
-Table: Arguments of perform.smooth
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 7 |  | 0 jumps at once, 1 waits for the next step, and 2 glides over a beat. 3 is half a bar, and 4 to 7 are 1, 2, 4 and 8 bars. |
-
-```spl alone
-perform.smooth v=4
-```
-
-```result
-song.perform.smooth: was "STEP", now "1 BAR"
-```
-
-See also: [`perform.play`](cmd-transport.md#perform-play), [`perform.gesture`](cmd-transport.md#perform-gesture).
-
-## perform.stop
-
-```text
-perform.stop
-```
-
-Stops every move that is still playing in the PERFORM view. Automation lanes go on.
-
-```spl alone
-perform.stop
-```
-
-The song does not change.
-
-See also: [`perform.gesture`](cmd-transport.md#perform-gesture), [`perform.clearTrack`](cmd-transport.md#perform-cleartrack).
 
 ## play.duetAnswer
 
@@ -1003,7 +758,6 @@ Table: Arguments of play.run
 | `on` | whole number | No | 0 or 1 |  | 1 starts it and 0 stops it. Without it, the command changes from one to the other. |
 
 ```spl alone
-go.studios
 play.run on=1
 play.run on=0
 ```
@@ -1173,7 +927,7 @@ song.tracks[2].pan: was 0, now -50
 song.tracks[2].sends[0]: was 0, now 23
 ```
 
-See also: [`track.pan`](cmd-track.md#track-pan), [`go.place`](cmd-view.md#go-place), [`play.stageCue`](cmd-transport.md#play-stagecue).
+See also: [`track.pan`](cmd-track.md#track-pan), [`play.stageCue`](cmd-transport.md#play-stagecue).
 
 ## play.storyCaption
 
@@ -1218,7 +972,7 @@ song.sections length: was 1, now 4
 song.scenes length: was 1, now 4
 ```
 
-See also: [`play.storyMood`](cmd-transport.md#play-storymood), [`go.arrange`](cmd-view.md#go-arrange), [The timeline](../timeline.md).
+See also: [`play.storyMood`](cmd-transport.md#play-storymood), [The timeline](../timeline.md).
 
 ## play.storyMood
 
@@ -1449,7 +1203,7 @@ transport.rec
 
 The song does not change.
 
-See also: [`transport.loop`](cmd-transport.md#transport-loop), [`transport.metro`](cmd-transport.md#transport-metro), [`perform.record`](cmd-transport.md#perform-record).
+See also: [`transport.loop`](cmd-transport.md#transport-loop), [`transport.metro`](cmd-transport.md#transport-metro).
 
 ## transport.stop
 

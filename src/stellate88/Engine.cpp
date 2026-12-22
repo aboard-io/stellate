@@ -25,7 +25,7 @@ Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numT
         for (int i = 0; i < numVoices; ++i) {
             Voice& v = voices[size_t(t * numVoices + i)];
             v.t = t;
-            v.card = isd::VoiceCard::make(t, i); // rev B: this slot's own tolerances
+            v.card = isd::VoiceCard::make(t, i); // this slot's own tolerances
             Voice& l = voiceAt(t, numVoices + i); // (a layer's voices: their own slots on the chip)
             l.t = t;
             l.card = isd::VoiceCard::make(t, numVoices + i);
@@ -36,6 +36,8 @@ Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numT
     (void)oscLib(); // (section 31: the library's cycles are made now, not on the first note)
     for (int i = 0; i < numPerformTargets; ++i) { paramOut[i] = 0; paramDirty[i] = false; }
     seedStreams(1);
+    for (auto& w : woods) w = std::make_unique<wood::Voicing>();
+    for (auto& rt : trk) rt.wood.resize(size_t(numOps));
     for (auto& rt : trk) {
         for (float& l : rt.lane) l = -1;
         rt.glane.assign(dests().size(), -1.f);
@@ -61,6 +63,9 @@ void Engine::prepare(double rate, int block) {
     sing::pulseTables(); // the singing voice's glottal tables, built here rather than on the audio thread
     maxBlock = std::max(16, block);
     bridgeBuf.assign(size_t(numTracks * maxBlock), 0.f);
+    woodBuf.assign(size_t(numTracks * numOps * maxBlock), 0.f);
+    for (int m = 0; m < 4; ++m) wood::make(*woods[size_t(m)], m, sr);
+    for (auto& rt : trk) for (auto& s : rt.wood) { s.rest(); s.model = -1; }
     trackBuf.assign(size_t(numTracks * 2 * maxBlock), 0.f);
     vblocks.clear(); // four voices' control blocks for a whole block, and the reference's one
     for (int k = 0; k < 4 * (maxBlock / CTL + 2) + 1; ++k) vblocks.push_back(std::make_unique<VoiceBlock>());
@@ -142,7 +147,7 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     // a loop's inserts (the Loss Studio): their memory and the copy's journal, the first time a song asks
     if (s) for (int k = 0; k < numLoops; ++k)
         for (int i = 0; i < std::min(maxInserts, s->song.loss[k].nInserts); ++i) {
-            const InsertSlot& is = s->song.loss[k].inserts[size_t(i)];
+            InsertSlot& is = s->song.loss[k].inserts[size_t(i)];
             lossIns[k][i].provision(is.type);
             lossIns[k][i].provisionRing(is.type);
             lossIns[k][i].provisionPack(is.type);
@@ -153,10 +158,10 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         }
     // a DRUMS track's pads' inserts: every kit it may play (its own and its programs')
     if (s) for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t) {
-        const auto& tr = s->song.tracks[size_t(t)];
-        auto padsOf = [&](const std::vector<Patch>& kit) { for (int p = 0; p < std::min(8, int(kit.size())); ++p) { padIns[t][p].provisionPack(kit[size_t(p)].strip.insert.type); padIns[t][p].provisionMicro(kit[size_t(p)].strip.insert, s->song); padIns[t][p].provisionConv(kit[size_t(p)].strip.insert); padIns[t][p].provisionTest(kit[size_t(p)].strip.insert.type); } };
+        auto& tr = s->song.tracks[size_t(t)];
+        auto padsOf = [&](std::vector<Patch>& kit) { for (int p = 0; p < std::min(8, int(kit.size())); ++p) { padIns[t][p].provisionPack(kit[size_t(p)].strip.insert.type); padIns[t][p].provisionMicro(kit[size_t(p)].strip.insert, s->song); padIns[t][p].provisionConv(kit[size_t(p)].strip.insert); padIns[t][p].provisionTest(kit[size_t(p)].strip.insert.type); } };
         padsOf(tr.kit);
-        for (const auto& pr : tr.sounds) padsOf(pr.kit);
+        for (auto& pr : tr.sounds) padsOf(pr.kit);
     }
     // ---- PDC (section 69): the lines a song with latency needs, made here the first time one asks (then kept)
     if (s) {
@@ -568,7 +573,7 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
             return i;
         }
     }
-    // rev B: a free voice, or else the least audible: released voices before held ones, the quietest first
+    // a free voice, or else the least audible: released voices before held ones, the quietest first
     // (a held voice still in its attack counts at the level it is heading for), the oldest on a tie
     int vi = 0;
     if (tr.mode == MODE_POLY) {
@@ -680,7 +685,7 @@ void Engine::makeRoom(int t, int need, int keep) {
         Voice& v = voices[size_t(q)];
         used -= patchOf(v).cost;
         --notes;
-        // rev B: it fades out where it is, over 4 ms (its slots leave the pool's count now)
+        // it fades out where it is, over 4 ms (its slots leave the pool's count now)
         v.fade = 1;
         v.fadeStep = float(1 / (0.004 * sr));
         if (v.gesture.slot>=0)
@@ -910,11 +915,51 @@ void Engine::deskMasks() {
     for (int g = 0; g < S.nGroups; ++g) for (int k = 0; k < S.groups[size_t(g)].nInserts; ++k) key(S.groups[size_t(g)].inserts[size_t(k)]);
 }
 
+// The bowed strings' wood (Wood.h). A patch that is one bowed string plays its whole voice into it, so the voice's filter and
+// drive come before the body. Where it is one sound among others (a quartet, a layer) each bowed operator has a body of its
+// own, fed at the operator's output (Neural9.cpp, woodBuf).
+int Engine::woodOps(const Patch& P) {
+    int n = 0;
+    for (const Op& o : P.ops) n += o.type == OP_PHYS && o.wave >= 9 && o.wave <= 12 && o.level > 0;
+    return n == 0 ? 0 : n == 1 && bowedOnly(P) ? 1 : 2;
+}
+bool Engine::renderWood(int t, int i0, int i1) {
+    const Track& tr = cur->song.tracks[size_t(t)];
+    TrackRt& rt = trk[size_t(t)];
+    const Patch& P = tr.sound(tr.soundOk(rt.snd));
+    const int how = tr.mode == MODE_DRUMS ? 0 : woodOps(P);
+    float *left = &trackBuf[size_t(t * 2 * maxBlock)], *right = left + maxBlock;
+    bool any = false;
+    for (int k = 0; k < numOps; ++k) {
+        const Op& o = P.ops[size_t(k)];
+        wood::State& s = rt.wood[size_t(k)];
+        const bool on = how > 0 && o.type == OP_PHYS && o.wave >= 9 && o.wave <= 12 && o.level > 0;
+        if (on && s.model != o.wave - 9) { s.rest(); s.model = o.wave - 9; }
+        if (!on && !s.ringing()) continue;
+        unsigned busy = 0;
+        if (on) for (int i = 0; i < numVoices; ++i) {
+            const Voice& v = voices[size_t(t * numVoices + i)];
+            if (v.on && v.held) busy |= 1u << int((strings::Body::notch(o.wave - 8, v.note) + 1) * 1.5f + .5f);
+        }
+        const float pan = std::clamp(o.pan / 64.f, -1.f, 1.f), body = o.dens / 50, open = o.breath * o.breath / 2500; // (OPEN at 50: 19 dB under the wood)
+        for (int a = i0; a < i1; a += CTL) {
+            const int n = std::min(CTL, i1 - a);
+            float x[CTL] = {}, l[CTL] = {}, r[CTL] = {};
+            if (on && how == 1) for (int i = 0; i < n; ++i) { x[i] = .5f * (left[a + i] + right[a + i]); left[a + i] = right[a + i] = 0; }
+            else if (on) for (int i = 0; i < n; ++i) x[i] = woodBuf[size_t((t * numOps + k) * maxBlock + a + i)];
+            s.run(*woods[size_t(s.model)], x, l, r, n, body, open, busy, sr);
+            for (int i = 0; i < n; ++i) { left[a + i] += l[i] * (1 - pan); right[a + i] += r[i] * (1 + pan); }
+        }
+        any |= s.ringing();
+    }
+    return any;
+}
+
 void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
     bool any = false;
     const int padRoute = cur->song.tracks[size_t(t)].mode == MODE_DRUMS ? padSplit[t] | padKeyMask[t] : 0; // (section 35)
     int padAny = 0;
-    // rev B: a POLY track's voices share a patch: four at a time in SIMD lanes when its operators allow
+    // a POLY track's voices share a patch: four at a time in SIMD lanes when its operators allow
     // (VoiceSimd.cpp), in the voices' order, so the sum comes out as the reference's
     const Track& tr = cur->song.tracks[size_t(t)];
     const bool para = paraOn(tr); // PARAPHONIC (section 65): the voices one at a time, then the shared filter and VCA
@@ -990,12 +1035,13 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         for(int begin=i0;begin<i1;begin+=graph::lag) {
             const int end=std::min(i1,begin+graph::lag);
             const uint64_t now=sampleClock+uint64_t(begin);
-            nets.before(tr.nets,t,now,end-begin);
+            const unit::SongClock song { beatAt(now), 1 / (4 * s16()), bpm, playing };
+            nets.before(tr.nets,t,now,end-begin,song);
             plate.start=begin;
             renderSpan(begin,end);
             if(family)plate.finish(end-begin);
             float* left=&trackBuf[size_t(t*2*maxBlock+begin)];
-            any|=nets.after(tr.nets,t,now,end-begin,tr.sound(tr.soundOk(trk[size_t(t)].snd)).level/100*.3f,left,left+maxBlock);
+            any|=nets.after(tr.nets,t,now,end-begin,song,tr.sound(tr.soundOk(trk[size_t(t)].snd)).level/100*.3f,left,left+maxBlock);
         }
     }
     else if(!family)renderSpan(i0,i1);
@@ -1005,6 +1051,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         renderSpan(begin,end);
         plate.finish(end-begin);
     }
+    any |= renderWood(t, i0, i1);
     // a split pad's own DC blocker and converter (its individual output), as the track's below
     for (int p = 0; padSplit[t] && p < 8; ++p) {
         if (!((padSplit[t] >> p) & 1)) continue;
@@ -1067,7 +1114,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
 }
 
 void Engine::trackTail(int t, int i0, int i1, bool any) {
-    // rev B: the voices' DC blocker (a one-pole high-pass at 5 Hz: PD, ring, FM feedback and the AND-ed waves
+    // the voices' DC blocker (a one-pole high-pass at 5 Hz: PD, ring, FM feedback and the AND-ed waves
     // carry DC), run while anything sounds and until its own tail is gone
     TrackRt& rt = trk[size_t(t)];
     float* bL = &trackBuf[size_t(t * 2 * maxBlock)];

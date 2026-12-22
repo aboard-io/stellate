@@ -1,0 +1,30 @@
+{
+ "title": "The transforms window",
+ "about": "The window shows the transforms of one track in one section. The other sections keep their notes.",
+ "address": "#/?over=transforms/3/2",
+ "controls": [
+  {"name": "PLAY", "about": "Starts or stops the song.", "tip": "Play / Stop"},
+  {"name": "Track name", "about": "Shows the transforms of another track.", "tip": "Which track"},
+  {"name": "FIT CHORDS", "about": "Keeps the notes on strong beats on the notes of the chord.", "tip": "Strong beats are kept on the chord's notes"},
+  {"name": "SURPRISE", "about": "Puts one of the ready sets of transforms in place of yours, by chance.", "tip": "Choose some transforms by chance"},
+  {"name": "NOTES", "about": "Opens the pattern in the note editor.", "tip": "Open the note editor"},
+  {"name": "RESET", "about": "Removes the transforms, sets the lanes to no change and brings the notes back.", "tip": "Take every transform and lane away"},
+  {"name": "BAKE", "about": "Keeps the result as the notes of the pattern and sets the lanes to no change.", "tip": "Write what you hear into the pattern as notes"},
+  {"name": "Close", "about": "Closes the window and keeps the transforms.", "tip": "Close"},
+  {"name": "LANE", "about": "Adds a lane from the list.", "tip": "Add a transform lane"},
+  {"name": "STEP", "about": "Adds a lane that moves the notes by steps of the scale.", "tip": "Move notes up and down the scale, bar by bar"},
+  {"name": "OCTAVE", "about": "Adds a lane that moves the notes by octaves.", "tip": "Move notes by octaves, bar by bar"},
+  {"name": "DENSITY", "about": "Adds a lane that adds notes or takes some away.", "tip": "More or fewer notes, bar by bar"},
+  {"name": "TIME SPEED", "about": "Adds a lane that plays the notes faster or slower.", "tip": "Faster or slower, bar by bar"},
+  {"name": "BAR 1", "about": "Keeps the bar as it was before the transforms. It shows when there is a lane.", "tip": "Keep bar 1 as it is"},
+  {"name": "ALL", "about": "Repeats the first bars of the lane: 2, 4 or 8 of them.", "tip": "How many bars the lane takes before it repeats"},
+  {"name": "Remove lane", "about": "Removes the lane.", "tip": "Remove lane"},
+  {"name": "Lane", "about": "Sets one value for each bar. A double click resets a bar.", "tip": "Drag bars to apply Octave"},
+  {"name": "TIME", "about": "Shows the transforms that change the time.", "tip": "When notes start and how long they last"},
+  {"name": "PITCH", "about": "Shows the transforms that change the pitch.", "tip": "Which notes"},
+  {"name": "ORDER", "about": "Shows the transforms that change the order of the notes.", "tip": "In what order"},
+  {"name": "SHAPE", "about": "Shows the transforms that change how the notes are played.", "tip": "How loud, and which of them play"},
+  {"name": "Transform", "about": "Adds the transform to the whole section. Each group has its own.", "tip": "Add Slice ×2"},
+  {"name": "Transform in use", "about": "Removes the transform.", "tip": "Remove LEGATO"}
+ ]
+}

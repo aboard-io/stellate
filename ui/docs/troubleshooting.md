@@ -58,10 +58,11 @@ The sound breaks up when the processor cannot finish its work in time. The proce
 To find what takes the time:
 
 1. Click the processor button in the top bar.
-   The panel opens. "XRUN" counts the times that the sound was late.
-2. Click **RESET** in the panel.
+   The panel opens. **Breaks in the sound** counts the times that the sound was late.
+2. Click **COUNT AGAIN** in the panel.
+   The count starts at 0.
 3. Play the part of the song that breaks up.
-4. Look at the list of tracks at the foot of the panel.
+4. Look at the list **Which track asks the most**.
    The track at the top uses the most.
 
 Table: Sound that breaks up
@@ -73,9 +74,9 @@ Table: Sound that breaks up
 | Many insert effects are on. | Turn off the ones that you do not hear. |
 | A laptop saves its battery. | Connect it to power. |
 | Wireless headphones play with gaps. | Use a cable, or the speakers. |
-| The picture takes the time. | Close **STAGE** and **FULL**. |
+| The picture takes the time. | Leave the full-screen picture with Escape. |
 
-If notes are cut short in a full passage while "XRUN" stays at 0, the song has more notes at once than the engine can play. The panel shows this count beside "STOLEN". [Limits](limits.md) gives the numbers.
+If notes are cut short in a full passage and the count stays at 0, the song has more notes at once than the engine is set to play. The panel shows the number beside **Voices**. Click a higher number under **The most at once**. [Limits](limits.md) gives the other numbers.
 
 ## A song that is missing
 
@@ -105,6 +106,7 @@ Table: Messages about files, pictures and links
 
 | Message | Cause | Remedy |
 | --- | --- | --- |
+| "Not saved" and a reason | A recording of the song is missing, or the recordings are larger than 300 MB. | [Export the sound](exporting.md), or remove a recording and save again. |
 | None. The open song stays. | The file is not a song of STELLATE, or it is damaged. | Choose a file whose name ends in `.s88.json`. |
 | "Floppy decode failed", "Floppy import error" | The picture holds no song, or it was made smaller or compressed. | Use the original picture. |
 | "Floppy export failed" | The song could not be put in a picture. | Save the song as a file. |
@@ -168,18 +170,9 @@ To find the error in a long script:
 
 ## MIDI that is not seen
 
-The Studio has no control for a MIDI keyboard. The full machine has one, and it asks the browser for leave.
+The Studio does not play from a MIDI keyboard. The piano keyboard at the foot of the window plays notes without MIDI. The keyboard button of the top bar shows it.
 
-Table: MIDI that is not seen
-
-| Cause | Remedy |
-| --- | --- |
-| The keyboard is used in the Studio. | Use [the full machine](midi.md) for MIDI. |
-| The browser has no MIDI. The message is "No MIDI here". | Use Chrome, Edge or Firefox. |
-| The browser was told to refuse MIDI. | Allow MIDI for this address in the settings of the browser, then reload the page. |
-| Another program holds the keyboard. | Close the program, then connect the keyboard again. |
-
-In the Studio, the piano keyboard at the foot of the window plays notes without MIDI. The keyboard button of the top bar shows it.
+[MIDI](midi.md) describes what STELLATE does with MIDI.
 
 ## Storage that is full
 
@@ -221,7 +214,8 @@ Table: Limits that stop a control
 
 | Message | Cause | Remedy |
 | --- | --- | --- |
-| "Maximum", "Max" and a number | The song has as many tracks or effects as it can hold. | Remove one that you do not need. |
+| "A song has 16 tracks at most" | The song has as many tracks as it can hold. | Remove one that you do not need. |
+| "Max 3 insert FX per track" | The track has as many effects as it can hold. | Remove an effect, or use [a bus](mixing.md). |
 | "Every insert is taken. Remove one first" | The track has no free place for an effect. | Remove an effect, or use [a bus](mixing.md). |
 | "Engine not ready" | The sound engine still starts. | Wait some seconds and try again. |
 | None. A key types a letter. | A field has the keyboard. | Click outside the field. |

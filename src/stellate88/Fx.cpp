@@ -49,7 +49,7 @@ FxSlotProc::~FxSlotProc() = default;
 
 void FxSlotProc::prepare(double rate) {
     sr = rate;
-    // ---- DSP-88 rev B hook: the reverbs and echoes (Reverb.cpp)
+    // the reverbs and echoes (Reverb.cpp)
     if (!verb) verb = std::make_unique<Reverb>();
     if (!echo) echo = std::make_unique<Echo>();
     if (!rvs) rvs = std::make_unique<Reverse>();
@@ -69,7 +69,7 @@ void FxSlotProc::prepare(double rate) {
 }
 
 void FxSlotProc::reset() {
-    if (verb) verb->reset(); // ---- DSP-88 rev B hook
+    if (verb) verb->reset();
     if (echo) echo->reset();
     if (rvs) rvs->reset();
     if (spring) spring->reset();
@@ -82,7 +82,7 @@ void FxSlotProc::reset() {
     for (auto& d : dl) d.clear();
     for (auto& d : ens) d.clear();
     tone.reset();
-    for (auto& b : lp2) b.reset();
+    lp2.reset();
     for (auto& b : aps) b.reset();
     phFb[0] = phFb[1] = 0;
     hold[0] = hold[1] = 0;
@@ -96,24 +96,23 @@ void FxSlotProc::restart() {
     lfo[0] = lfo[1] = lfo[2] = 0;
 }
 
-void FxSlotProc::set(const FxSlot& slot, double newBpm, int newRev) {
+void FxSlotProc::set(const FxSlot& slot, double newBpm) {
     float np[4];
     for (int i = 0; i < 4; ++i) np[i] = clampf(slot.p[i], 0, 100) / 100;
     for (int i = 0; i < 4; ++i) raw[i] = clampf(slot.p[i], 0, 100);
     const bool changed = slot.type != type || np[0] != p[0] || np[1] != p[1] || np[2] != p[2] || np[3] != p[3]
-        || slot.sync != sync || slot.div != div || (slot.sync && newBpm != bpm) || newRev != rev;
+        || slot.sync != sync || slot.div != div || (slot.sync && newBpm != bpm);
     if (!changed && !dirty) return;
-    if (slot.type != type || newRev != rev) reset();
+    if (slot.type != type) reset();
     type = slot.type;
-    rev = newRev;
     for (int i = 0; i < 4; ++i) p[i] = np[i];
     sync = slot.sync; div = slot.div; bpm = newBpm;
     dirty = false;
 
     switch (type) {
-    // ---- DSP-88 rev B hook: the reverbs and echoes take their parameters (Reverb.cpp)
+    // the reverbs and echoes take their parameters (Reverb.cpp)
     case FX_HALL: case FX_PLATE: case FX_ROOM: case FX_GATED: case FX_SHIMMER:
-        verb->set(type, p, rev);
+        verb->set(type, p);
         break;
     case FX_REVERSE:
         rvs->set(p);
@@ -122,7 +121,7 @@ void FxSlotProc::set(const FxSlot& slot, double newBpm, int newRev) {
         echo->set(type, p, sync, div, bpm);
         break;
     case FX_ENSEMBLE:
-        for (auto& b : lp2) b.lowpass(2000 + p[3] * 16000, 0.75, sr);
+        lp2.lowpass(2000 + p[3] * 16000, 0.75, sr);
         break;
     case FX_CRUSHER:
         tone.lowpass(1200 + p[3] * 16000, 0.75, sr);
@@ -141,12 +140,12 @@ double FxSlotProc::lfoInc(double freeHz, int k) {
     return clkInc / (beats * 4);
 }
 
-// ENSEMBLE, rev C: the string machines' ensemble (bucket-brigade lines whose delays move with
+// ENSEMBLE: the string machines' ensemble (bucket-brigade lines whose delays move with
 // the sum of a slow chorus and a fast vibrato, their phases spread round the cycle), four lines a side, the right side's
 // oscillators an eighth of a cycle on from the left's (as a stereo chorus runs its lines in antiphase). RATE moves both
 // oscillators (the slow 0.25..3 Hz, the fast 5..8.5 Hz), DEPTH both depths, WIDTH how far apart the sides are, TONE the
 // lines' low-pass (the BBD's clock filter, one a side after the lines). SYNC locks the slow oscillator to the bar.
-void FxSlotProc::ensembleC(const float* inL, const float* inR, float* outL, float* outR, int n) {
+void FxSlotProc::ensemble(const float* inL, const float* inR, float* outL, float* outR, int n) {
     constexpr int LINES = 4;
     const double slowHz = 0.25 + p[0] * 2.75, fastHz = 5 + p[0] * 3.5;
     const double dSlow = (0.0006 + p[1] * 0.0034) * sr, dFast = (0.00008 + p[1] * 0.00022) * sr, base = 0.0095 * sr;
@@ -172,9 +171,9 @@ void FxSlotProc::ensembleC(const float* inL, const float* inR, float* outL, floa
                 const double d = base + k * 0.0009 * sr + dSlow * (1 + ss * co[c][k] + cs * so[c][k]) + dFast * (1 + sf * co[c][k] + cf * so[c][k]);
                 acc += ens[c].tap(d);
             }
-            side[c] = lp2[0].run(acc, c);
+            side[c] = lp2.run(acc, c);
         }
-        // the sides, 1.19 each (at rev B's level); WIDTH from mono to apart
+        // the sides, 1.19 each; WIDTH from mono to apart
         const float l = side[0] * 1.19f, r = side[1] * 1.19f, m = (l + r) * 0.5f;
         outL[i] = m + (l - m) * w;
         outR[i] = m + (r - m) * w;
@@ -212,7 +211,7 @@ void FxSlotProc::run(const float* inL, const float* inR, float* outL, float* out
         for (int k = 0; k < 3; ++k) { double ph = clkPos / (beats * 4) + k / 3.0; lfo[k] = ph - std::floor(ph) + 1e-9; }
     }
     switch (type) {
-    // ---- DSP-88 rev B hook: the reverbs and echoes (Reverb.cpp)
+    // the reverbs and echoes (Reverb.cpp)
     case FX_HALL: case FX_PLATE: case FX_ROOM: case FX_GATED: case FX_SHIMMER:
         verb->process(inL, inR, outL, outR, n);
         return;
@@ -233,28 +232,9 @@ void FxSlotProc::run(const float* inL, const float* inR, float* outL, float* out
     case FX_REVERSE:
         rvs->process(inL, inR, outL, outR, n);
         return;
-    case FX_ENSEMBLE: {
-        if (rev >= DSP_REV_C) { ensembleC(inL, inR, outL, outR, n); return; }
-        const PanGains pans[3] = { PanGains(float(0 - 1) * p[2]), PanGains(float(1 - 1) * p[2]), PanGains(float(2 - 1) * p[2]) };
-        for (int i = 0; i < n; ++i) {
-            ens[0].push(inL[i]);
-            ens[1].push(inR[i]);
-            float L = 0, R = 0;
-            for (int k = 0; k < 3; ++k) {
-                if (lfo[k] == 0) lfo[k] = (0.2 + p[0] * 5 + k * 0.13) * 0.3 * k; // the oscillators start 0.3 s apart
-                lfo[k] += lfoInc(0.2 + p[0] * 5 + k * 0.13, k);
-                if (lfo[k] >= 1) lfo[k] -= 1;
-                const double d = (0.01 + k * 0.005 + s88m::sin(2 * PI * lfo[k]) * (0.001 + p[1] * 0.006)) * sr;
-                float l = lp2[k].run(ens[0].tap(d), 0), r = lp2[k].run(ens[1].tap(d), 1);
-                pans[k].run(l, r);
-                L += l;
-                R += r;
-            }
-            outL[i] = L;
-            outR[i] = R;
-        }
+    case FX_ENSEMBLE:
+        ensemble(inL, inR, outL, outR, n);
         return;
-    }
     case FX_FLANGER: {
         const float g = p[2] * 0.9f;
         for (int i = 0; i < n; ++i) {

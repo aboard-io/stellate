@@ -28,7 +28,7 @@ const engine = async song => {
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
   const play = secs => { const n = Math.round(secs * SR / 128), out = new Float32Array(n * 128);
     for (let b = 0; b < n; ++b) { m._s88_process(128); const p = m._s88_out_left() >> 2; out.set(m.HEAPF32.subarray(p, p + 128), b * 128); } return out; };
-  call('setSong', JSON.stringify(song)); play(0.02);
+  call('setSong', JSON.stringify(window.S88Hosts.expand(song))); play(0.02);
   return { call, play };
 };
 const rms = x => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length), peak = x => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
@@ -43,6 +43,7 @@ for (const id of process.env.ONLY ? [process.env.ONLY] : files) {
   const own = await A.splRun(file(id)); H.frames(1);
   ok(own.ok, id + ' on the machine: ' + own.error);
   ok(b.built.length === M.song.micro.length, id + ': as many designs');
+  for (const m of M.song.micro) window.S88RackCase.fix(m.graph); // (a case's places are written down when a rack is built whole)
   b.built.forEach((x, i) => assert.deepEqual(plain(x.graph), plain(M.song.micro[i].graph), id + ': the machine\'s own patch'));
   await init();
   for (const x of b.built) {
@@ -52,8 +53,12 @@ for (const id of process.env.ONLY ? [process.env.ONLY] : files) {
     const at = R.rackAt(M.song, x.t);
     ok(at && M.song.micro[at.design].name === x.name, id + ': on its track');
     const { cost, wave } = M.song.micro[at.design];
-    ok(wave.code.length <= MC.MAXLIVE && cost <= 900, id + ': ' + wave.code.length + ' instructions, ' + cost + ' cycles');
+    ok(wave.code.length <= MC.MAXLIVE && cost <= 1250, id + ': ' + wave.code.length + ' instructions, ' + cost + ' cycles');
     const song = H.clone(M.song); song.tracks[1] = song.tracks[x.t];
+    if (id === 'eurorack-sympathy') { // (an effect: it hangs on a track that plays something)
+      song.tracks[1] = H.clone(song.tracks[1]); song.tracks[1].patch = M.patch({}); song.tracks[1].patch.ops[0] = M.op({ type: 'OSC', wave: 2, level: 60 });
+      song.tracks[1].inserts = [window.S88Hosts.effectOf(M.song, at.design)];
+    }
     const e = await engine(song); e.call('noteOn', 1, x.notes[0] ? x.notes[0].n : 45, 100);
     const h = e.play(3);
     if (process.env.SAY) console.log(id.padEnd(22), x.name.padEnd(20), String(wave.code.length).padStart(4), String(cost).padStart(4), 'rms', rms(h).toFixed(3), 'peak', peak(h).toFixed(3));

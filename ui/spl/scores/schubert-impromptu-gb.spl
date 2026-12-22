@@ -10,6 +10,7 @@
 
 let data = {
   name: "IMPROMPTU IN G FLAT", bpm: 126, key: 6, scale: "MAJOR", id: "score-schubert-impromptu-gb",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 2},
   tempo: [
     {bar: 0, bpm: 126}, {bar: 109.5, bpm: 105}, {bar: 109.583, bpm: 84}, {bar: 109.667, bpm: 63},

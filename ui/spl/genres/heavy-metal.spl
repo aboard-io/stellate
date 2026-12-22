@@ -16,21 +16,21 @@ let genre = {
     kick: [0, {at: 3, chance: 25}, {at: 6, chance: 30}, 8, 10],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{kick: [0, 7, 8, 10], snare: [4, 12, 14]}],
-    level: 9,
+    level: 1,
   },
-  bass: {
-    player: "UPRIGHT",
-    line: [[0, 1, 1], [2, 1, 1], [3, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [11, 1, 1], [12, 1, 1], [14, 7, 1], [16, 1, 1], [18, 1, 1], [19, 1, 1], [20, 1, 1], [22, 1, 1], [24, 6, 1], [26, 6, 1], [28, 7, 1], [30, 7, 1]],
-    walks: false, level: 32,
-  },
+  beat: {style: "metal"},
+  bass: {player: "UPRIGHT", level: 3},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR",
-    line: [[2, 5, 1], [6, 1, 1], [10, 5, 1], [14, 1, 1]],
-    amp: "fuzz", level: 18, pan: -23, reverb: 32, grows: {type: "TAPE", low: 5, high: 16},
+    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 2, pan: -23,
+    reverb: 32, grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {
-    line: [[1, 5, 1], [2, 5, 1], [6, 4, 2], [8, 5, 1], [10, 1, 2], [12, 1, 1], [14, 5, 1], [15, 4, 1]],
-    sings: "METAL TENOR", reverb: 35,
+  lead: {sings: "METAL TENOR", reverb: 35},
+  bassline: {style: "gallop"},
+  comping: {style: "heavy riff"},
+  melody: {
+    style: "metal song", by: {song: 2, riff: 1}, range: [-1, 8],
+    shape: {falls: 2, late: 1, arch: 1}, repeats: 28,
   },
+  counter: {sound: "Driven guitar, sampled", plays: "thirds", level: -18},
   style: {sound: "metal", mix: "METAL"},
 }

@@ -1,6 +1,6 @@
 {
- "about": "These commands start and stop the music, play notes and record. They also hold the moves of the PERFORM view, the small studios that you play by hand, and the jam room for several players.",
- "intro": "PLAY plays the song, section after section. **LOOP SCENE** plays one scene again and again, and recording goes into that scene. A change that is made while the music plays starts at the next bar, so that nothing stops on the way.\n\nThe other commands come in groups:\n\n- `keys` plays notes on the selected track, as the keys of the computer do.\n- `follow` chooses whether the tracks move with the chords of the song.\n- `perform` moves the controls of the PERFORM view of ARRANGE. A move can be recorded as an automation lane.\n- `play` works the play studios, such as the orbits, the garden and the duet. Most of these change only their studio, until a command such as `play.gardenCapture` writes the music into the song.\n- `jam` connects several players.",
+ "about": "These commands start and stop the music, play notes and record. They also hold the small studios that you play by hand, and the jam room for several players.",
+ "intro": "PLAY plays the song, section after section. **LOOP SCENE** plays one scene again and again, and recording goes into that scene. A change that is made while the music plays starts at the next bar, so that nothing stops on the way.\n\nThe other commands come in groups:\n\n- `keys` plays notes on the selected track, as the keys of the computer do.\n- `follow` chooses whether the tracks move with the chords of the song.\n- `perform` takes out lanes that were recorded. A move can be recorded as an automation lane.\n- `play` works the play studios, such as the orbits, the garden and the duet. Most of these change only their studio, until a command such as `play.gardenCapture` writes the music into the song.\n- `jam` connects several players.",
  "guide": [
   "first-song",
   "live",
@@ -128,7 +128,7 @@
    ]
   },
   "keys.modwheel": {
-   "about": "Moves the modulation wheel. It changes a sound that has the wheel as a source on the MOD page.",
+   "about": "Moves the modulation wheel. It changes a sound that has the wheel as a source.",
    "args": {
     "value": "The place of the wheel, from 0 to 1. Parts such as 0.5 work."
    },
@@ -137,7 +137,6 @@
    },
    "example": "keys.modwheel value=0.5\nkeys.modwheel value=0",
    "see": [
-    "go.mod",
     "modulation"
    ]
   },
@@ -179,15 +178,14 @@
     "on": "`true` starts the note and `false` ends it.",
     "tap": "`true` starts and ends the note at once.",
     "vel": "The velocity. Without it, 100.",
-    "own": "`true` plays the selected track alone and passes over the key zones of the MIDI page."
+    "own": "`true` plays the selected track alone and passes over the key zones."
    },
    "ranges": {
     "vel": "1 to 127"
    },
    "example": "track.select t=2\nkeys.play n=64 vel=70 tap=true",
    "see": [
-    "keys.note",
-    "go.zones"
+    "keys.note"
    ]
   },
   "perform.clearLane": {
@@ -196,155 +194,19 @@
     "k": "The control, such as `\"CUTOFF\"`. The names are those of `perform.gesture`."
    },
    "errors": "`NO LANE MOVES THIS CONTROL IN THIS PATTERN` when there is no such lane",
-   "example": "perform.gesture t=1 k=\"CUTOFF\" value=40 final=true record=1\nperform.clearLane t=1 k=\"CUTOFF\"",
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nperform.clearLane t=1 k=\"CUTOFF\"",
    "see": [
     "perform.clearTrack",
-    "perform.gesture",
     "automation"
    ]
   },
   "perform.clearTrack": {
    "about": "Removes from the current pattern of a track every lane that a PERFORM control can record.",
    "errors": "`THE TRACK HAS NO RECORDED LANES IN THIS PATTERN` when there are none",
-   "example": "perform.gesture t=1 k=\"CUTOFF\" value=40 final=true record=1\nperform.gesture t=1 k=\"PAN\" value=-30 final=true record=1\nperform.clearTrack t=1",
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.add dst=\"PAN\"\nperform.clearTrack t=1",
    "see": [
     "perform.clearLane",
     "automation"
-   ]
-  },
-  "perform.expand": {
-   "about": "Opens the row of a track in the PERFORM view, to show all of its controls. A second call closes it.",
-   "example": "go.arrange\nperform.expand t=2",
-   "see": [
-    "perform.set",
-    "perform.gesture"
-   ]
-  },
-  "perform.gesture": {
-   "about": "Moves a control of a track, as a drag in the PERFORM view does. The control glides to the value in the time that `smooth` gives.",
-   "args": {
-    "k": "The control: `\"LEVEL\"`, `\"PAN\"`, `\"CUTOFF\"`, `\"RES\"`, `\"DRIVE\"`, `\"ENV\"`, `\"DECAY\"`, `\"AGE\"`, `\"SENDA\"`, `\"SENDB\"` or `\"SENDC\"`. For the equalizer, `\"EQLO\"`, `\"EQMID\"`, `\"EQMIDF\"` or `\"EQHI\"`.",
-    "value": "The new value, in the range of that control. `\"PAN\"` and `\"ENV\"` go from -100 to 100, `\"CUTOFF\"` and the equalizer from 0 to 127, and the rest from 0 to 100.",
-    "final": "`true` ends the move, as letting go does. `false` is a point on the way.",
-    "record": "1 writes the move into the current pattern as an automation lane, and 0 does not. Without it, the choice of `perform.record`.",
-    "play": "How the move plays: 0 once, 1 again and again, 2 forward and then back. Without it, the choice of `perform.play`.",
-    "smooth": "The time of the glide. Without it, the choice of `perform.smooth`."
-   },
-   "ranges": {
-    "record": "0 or 1",
-    "play": "0 to 2",
-    "smooth": "JUMP, STEP, 1/4, 1/2, 1 BAR, 2 BARS, 4 BARS, 8 BARS"
-   },
-   "changes": "the setting of the track, or a lane of its pattern when it records",
-   "example": "perform.gesture t=1 k=\"CUTOFF\" value=40 final=true smooth=\"JUMP\"",
-   "see": [
-    "perform.record",
-    "perform.smooth",
-    "perform.stop",
-    "automation"
-   ]
-  },
-  "perform.hold": {
-   "about": "Chooses what happens when you let go of a control in the PERFORM view.",
-   "args": {
-    "v": "1 returns the control to where it was, and 0 leaves it where you let go."
-   },
-   "ranges": {
-    "v": "0 or 1"
-   },
-   "example": "perform.hold v=1\nperform.hold v=0",
-   "see": [
-    "perform.gesture",
-    "perform.play"
-   ]
-  },
-  "perform.master": {
-   "about": "Moves the level of the whole song, or the return of a send effect, as a drag in the PERFORM view does. The move is not recorded.",
-   "args": {
-    "k": "The control: `\"MASTER\"`, or `\"RETURNA\"`, `\"RETURNB\"` or `\"RETURNC\"` for the send effects.",
-    "value": "The new level.",
-    "final": "`true` ends the move, as letting go does. `false` is a point on the way."
-   },
-   "ranges": {
-    "k": "MASTER, RETURNA, RETURNB, RETURNC",
-    "value": "0 to 100"
-   },
-   "example": "perform.smooth v=0\nperform.master k=\"MASTER\" value=60 final=true\nsay song.master",
-   "see": [
-    "song.master",
-    "perform.gesture",
-    "mixing"
-   ]
-  },
-  "perform.play": {
-   "about": "Chooses how a move in the PERFORM view plays after you let go.",
-   "args": {
-    "v": "0 plays it once and holds the end, 1 repeats it, and 2 plays it forward and then back."
-   },
-   "ranges": {
-    "v": "0 to 2"
-   },
-   "example": "perform.play v=2\nperform.play v=0",
-   "see": [
-    "perform.smooth",
-    "perform.gesture",
-    "perform.stop"
-   ]
-  },
-  "perform.record": {
-   "about": "Turns the recording of moves in the PERFORM view on or off. A recorded move becomes an automation lane in the current pattern.",
-   "example": "perform.record\nperform.gesture t=1 k=\"RES\" value=60 final=true\nperform.record\nsay song.tracks[1].patterns[0].lanes[0].dst",
-   "see": [
-    "perform.gesture",
-    "perform.clearLane",
-    "transport.rec"
-   ]
-  },
-  "perform.set": {
-   "about": "Chooses which controls each row of the PERFORM view shows.",
-   "args": {
-    "v": "0 is the tone: cutoff, resonance, drive, envelope and decay. 1 is the level, the place and the sends, 2 the equalizer, and 3 all of them."
-   },
-   "ranges": {
-    "v": "0 to 3"
-   },
-   "example": "perform.set v=1",
-   "see": [
-    "perform.slide",
-    "perform.expand"
-   ]
-  },
-  "perform.slide": {
-   "about": "Moves along the controls when each row of the PERFORM view shows all of them, 5 at a time.",
-   "args": {
-    "by": "The number of controls to move. A negative number goes to the left."
-   },
-   "errors": "`ONLY ALL HAS MORE CONTROLS THAN A ROW SHOWS` when another set is chosen",
-   "example": "perform.set v=3\nperform.slide by=5",
-   "see": [
-    "perform.set"
-   ]
-  },
-  "perform.smooth": {
-   "about": "Sets how long a control takes to reach a new value in the PERFORM view. The song keeps the choice.",
-   "args": {
-    "v": "0 jumps at once, 1 waits for the next step, and 2 glides over a beat. 3 is half a bar, and 4 to 7 are 1, 2, 4 and 8 bars."
-   },
-   "ranges": {
-    "v": "0 to 7"
-   },
-   "example": "perform.smooth v=4",
-   "see": [
-    "perform.play",
-    "perform.gesture"
-   ]
-  },
-  "perform.stop": {
-   "about": "Stops every move that is still playing in the PERFORM view. Automation lanes go on.",
-   "example": "perform.stop",
-   "see": [
-    "perform.gesture",
-    "perform.clearTrack"
    ]
   },
   "play.duetAnswer": {
@@ -497,7 +359,7 @@
    "ranges": {
     "on": "0 or 1"
    },
-   "example": "go.studios\nplay.run on=1\nplay.run on=0",
+   "example": "play.run on=1\nplay.run on=0",
    "see": [
     "transport.toggle",
     "play.solarCommit",
@@ -584,7 +446,6 @@
    "example": "play.stagePos t=2 x=-0.5 y=0.3",
    "see": [
     "track.pan",
-    "go.place",
     "play.stageCue"
    ]
   },
@@ -609,7 +470,6 @@
    "example": "play.storyMood k=2 mood=\"TWIST\"\nplay.storyKeep",
    "see": [
     "play.storyMood",
-    "go.arrange",
     "timeline"
    ]
   },
@@ -735,8 +595,7 @@
    "example": "transport.rec\ntransport.rec",
    "see": [
     "transport.loop",
-    "transport.metro",
-    "perform.record"
+    "transport.metro"
    ]
   },
   "transport.stop": {

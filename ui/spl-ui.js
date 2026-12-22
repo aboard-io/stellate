@@ -1238,6 +1238,7 @@ function installProgram(prog, track, at, settings) {
 /** the compilers of effects and mangles, fetched when one is first read, for the editor's check */
 let chipWait = null;
 const loadChips = () => chipWait || (chipWait = ['micro', 'micro-note', 'spl-bands', 'spl-effect', 'spl-mangle'].reduce((wait, f) => wait.then(() => new Promise((ok, no) => {
+  if (f === 'micro' && window.S88Micro) { ok(); return; }
   const s = document.createElement('script');
   s.src = 'os/core/' + f + '.js';
   s.onload = ok;
@@ -2969,6 +2970,7 @@ function applyAutomationAtBar(s, bar) {
     if (norm == null) continue;
     const mod = lane.target.module || '';
     const pid = lane.target.param || 'cutoff';
+    if (pid.startsWith('host:')) { if (window.S88HostWindow) window.S88HostWindow.automate(lane, norm); continue; } // (a knob of the track's instrument)
     const k = clamp(lane.target.k | 0, 0, 3);
     const ti = lane.target.track | 0;
     const tr = s.tracks && s.tracks[ti];
@@ -2989,7 +2991,7 @@ function applyAutomationAtBar(s, bar) {
         dispatchQuiet([O.set(['master'], mv)], { label: 'AUTO MASTER', merge: 'auto:' + lane.id });
         syncMirroredSliders('master-vol-isl', mv);
       } else {
-        const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+        const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
         const cur = Object.assign({}, defMix, s.mix || {});
         cur[pid] = scaled;
         dispatchQuiet([O.set(['mix'], cur)], { label: 'AUTO MASTER', merge: 'auto:' + lane.id });
@@ -3023,7 +3025,8 @@ function applyAutomationAtBar(s, bar) {
       setPatchField(ti, 0, pDef.opPath, scaled, 'AUTO EXPR', 'auto:' + lane.id, true);
     } else if (M.ramp) {
       const eIdx = findEngineParamIdx(ti, pid);
-      if (eIdx >= 0) M.ramp(eIdx, scaled, 'SMOOTH');
+      if (eIdx >= 0 && tr && tr.host && tr.host.id !== 'rack') dispatchQuiet([O.set(['tracks', ti, ...M.PARAMS[eIdx].at], scaled)], { label: 'AUTO TRACK', merge: 'auto:' + lane.id }); // (a studio's parts take it from the song)
+      else if (eIdx >= 0) M.ramp(eIdx, scaled, 'SMOOTH');
     }
     if (pid === 'level') syncMirroredSliders('m-trlvl-' + ti, clamp(scaled, 0, 100));
     else if (pid === 'pan') syncMirroredSliders('m-trpan-' + ti, clamp(scaled, -100, 100));
@@ -3546,6 +3549,7 @@ const isEmptyInsert = x => !x || !x.type || x.type === 'OFF';
 // what an insert is and its settings: a built-in's by its type, a USER insert's its program's (song.micro[prog])
 function insertSpec(s, ins) {
   const type = String((ins && ins.type) || 'OFF').toUpperCase(), m = type === 'USER' ? (s.micro || [])[ins.prog == null ? -1 : ins.prog] : null;
+  if (m && m.tool === 'VOICE' && m.graph && window.S88Hosts) return { name: String(m.name), params: window.S88Hosts.effectNames(m).map((label, i) => ({ id: 'p' + (i + 1), label, min: 0, max: 100, def: 50 })).filter(p => p.label) }; // (a rack)
   if (m) return { name: String(m.name || 'USER'), params: (m.knobs || []).slice(0, 16).map((label, i) => ({ id: 'p' + (i + 1), label, min: 0, max: 100, def: m.defaults && m.defaults[i] != null ? m.defaults[i] : 50 })) };
   return (M.INSERT_TYPES || []).find(it => it.name === type) || null;
 }
@@ -3571,7 +3575,16 @@ function splInsertItems(s, ti, slot, cur) {
       scheduleRender();
     } });
   });
-  return items.length ? [{ label: 'SPL Effects (' + items.length + ')', children: items.sort((a, b) => a.label.localeCompare(b.label)) }] : [];
+  // the song's racks that listen (TRACK IN): each may hang on a track as an effect
+  const racks = (s.micro || []).flatMap((m, prog) => (m && m.tool === 'VOICE' && m.wave && m.graph && m.graph.nodes.some(n => n.type === 'KEY') && window.S88Hosts ? [{ label: m.name, radio: slot != null, active: !!cur && cur.type === 'USER' && cur.prog === prog, onSelect: () => {
+    if (full()) return;
+    const tr = song().tracks[ti], at = slot != null ? slot : firstEmptyInsert(tr.inserts), list = insertsWith(tr.inserts, at, 'OFF') || clone(tr.inserts || []);
+    while (list.length <= at) list.push(M.insert({ type: 'OFF' }));
+    list[at] = window.S88Hosts.effectOf(song(), prog);
+    Doc.dispatch([O.set(['tracks', ti, 'inserts'], list)], { label: 'INSERT ' + m.name });
+    scheduleRender();
+  } }] : []));
+  return (items.length ? [{ label: 'SPL Effects (' + items.length + ')', children: items.sort((a, b) => a.label.localeCompare(b.label)) }] : []).concat(racks.length ? [{ label: 'Racks (' + racks.length + ')', children: racks }] : []);
 }
 function firstEmptyInsert(inserts) {
   const list = Array.isArray(inserts) ? inserts : [], i = list.findIndex(isEmptyInsert);
@@ -3621,6 +3634,7 @@ function applyPresetToTrack(trackIdx, preset) {
     const patch = clone(preset.patch || preset);
     if (preset.name && !patch.name) patch.name = preset.name;
     ops.push(O.set(['tracks', trackIdx, 'patch'], patch));
+    if (tr.host) ops.push(O.set(['tracks', trackIdx, 'host'], null)); // (a studio that was its instrument)
     if (preset.name) ops.push(O.set(['tracks', trackIdx, 'name'], trackNameOf(preset)));
     const pOp0 = patch && Array.isArray(patch.ops) && patch.ops[0];
     const isVoxPatch = !!(pOp0 && pOp0.type === 'VOICE');
@@ -3973,7 +3987,7 @@ async function buildGuideCandidates() {
     if (item.kind === 'build') {
       let built;
       const gBase = B.genre(item.genre);
-      const buildOpts = { genre: item.genre, curve:studioHost.composerCurve(item.genre), seed: item.seed, palette: item.palette || 'classic' };
+      const buildOpts = { genre: item.genre, curve:studioHost.composerCurve(item.genre), seed: item.seed, palette: item.palette || 'classic', dials: window.S88GenreStrip?.of(item.genre) };
       if (gBase) {
         if (item.keyShift) buildOpts.key = ((gBase.key || 0) + item.keyShift + 12) % 12;
         if (item.bpmScale && item.bpmScale !== 1) buildOpts.bpm = clamp(Math.round((gBase.bpm || 120) * item.bpmScale), 48, 210);
@@ -4202,8 +4216,8 @@ function extractGenreBar1Motif(genreSong, trackIdx, isDrums) {
   return out.sort((a, b) => a.s - b.s || a.n - b.n);
 }
 
-async function composerSong(genre,curve,seed){
-  const built=M.band.build(null,{genre,curve,seed});
+async function composerSong(genre,curve,seed,takes){
+  const built=M.band.build(null,{genre,curve,seed,takes,dials:window.S88GenreStrip?.of(genre)});
   await applyBandPalette(built);
   return built;
 }
@@ -4577,7 +4591,7 @@ function ensureDrumsBusForTrack(ti) {
 }
 
 function buildSongSnapshot(s) {
-  const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+  const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
   const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
   const rawMix = Object.assign({}, defMix, s.mix || {});
   const masterEq = Object.assign({}, defEq, (s.mix && s.mix.eq) || {});
@@ -4589,7 +4603,7 @@ function buildSongSnapshot(s) {
     swing: s.swing != null ? s.swing : 50,
     tuning: s.tuning ? { name: s.tuning.name || 'SCALA', scale: Array.isArray(s.tuning.scale) ? s.tuning.scale.slice() : [], root: s.tuning.root != null ? s.tuning.root : 60, keyed: s.tuning.keyed || 0 } : null,
     master: s.master != null ? s.master : 85,
-    machine: { expanded: clamp(Math.round((s.machine && s.machine.expanded) || 0), 0, 2) },
+    limits: Object.assign({}, s.limits || {}),
     mix: {
       consoleOn: rawMix.consoleOn !== 0 && rawMix.consoleOn !== false,
       consoleDrive: rawMix.consoleDrive != null ? rawMix.consoleDrive : 0,
@@ -4597,8 +4611,8 @@ function buildSongSnapshot(s) {
       monoBass: !!rawMix.monoBass,
       monoHz: rawMix.monoHz != null ? rawMix.monoHz : 120,
       comp: !!rawMix.comp,
-      glue: rawMix.glue != null ? rawMix.glue : 30,
-      tape: rawMix.tape != null ? rawMix.tape : 20,
+      glue: rawMix.glue != null ? rawMix.glue : 0,
+      tape: rawMix.tape != null ? rawMix.tape : 0,
       limiter: !!rawMix.limiter,
       ceiling: rawMix.ceiling != null ? rawMix.ceiling : -1,
       bits: rawMix.bits != null ? rawMix.bits : 16,
@@ -4729,7 +4743,8 @@ function buildSongSnapshot(s) {
         })),
         follow: tr.follow || 'DEGREE',
         lyric: tr.lyric || '',
-        patch_name: (tr.patch && tr.patch.name) || '',
+        patch_name: (window.S88HostWindow && window.S88HostWindow.nameOn(ti)) || (tr.patch && tr.patch.name) || '',
+        instrument: (window.S88HostWindow && window.S88HostWindow.nameOn(ti)) || '',
         patch: (() => {
           const snapEnv = e => {
             const out = {
@@ -8208,7 +8223,7 @@ async function dispatchAction(act, ev, el) {
     case 'raw_close_drawer': {
       stopLearnAudio();
       if (window.S88StudioLabs && window.S88StudioLabs.stopAll) window.S88StudioLabs.stopAll();
-      if (window.S88Eurorack && window.S88Eurorack.stopAll) window.S88Eurorack.stopAll();
+      if (window.S88RackStudio && window.S88RackStudio.stopAll) window.S88RackStudio.stopAll();
       closeRawDeepMenu();
       ui.raw_drawer = '';
       ui.wb_open = false;
@@ -8542,7 +8557,7 @@ async function dispatchAction(act, ev, el) {
     case 'add_auto_lane': {
       const cur = Array.isArray(s.automation) ? clone(s.automation) : [];
       const pid = act.param || 'cutoff';
-      const pDef = AUTO_PARAMS.find(x => x.id === pid) || AUTO_PARAMS[0];
+      const pDef = act.host || AUTO_PARAMS.find(x => x.id === pid) || AUTO_PARAMS[0];
       const bars = totalSongBars(s);
       cur.push({
         id: 'a' + (cur.length + 1) + '_' + Math.floor(Math.random() * 999),
@@ -9776,7 +9791,7 @@ async function dispatchAction(act, ev, el) {
           pw: 50, fb: 50, env: { a: 6, d: 650, s: 88, r: 380 },
           pos: defaults.morph, posY: defaults.my, posZ: defaults.dz, damp: defaults.damp, snap: defaults.snap, cons: defaults.cons, breath: defaults.br,
         });
-        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)], { label: 'NEURAL9 INST ' + (idx + 1) + ' ON' });
+        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURAL9 INST ' + (idx + 1) + ' ON' });
         previewNote(act.track, 60, 480);
       } else {
         scheduleRender();
@@ -9807,7 +9822,7 @@ async function dispatchAction(act, ev, el) {
           tSt.op = firstOn >= 0 ? firstOn : 0;
           tSt.env = tSt.op;
         }
-        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)], { label: 'NEURAL9 INST ' + (idx + 1) + ' OFF' });
+        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURAL9 INST ' + (idx + 1) + ' OFF' });
       } else {
         const instObj = await SPL.neural9Instrument(idx === 1 ? 4 : idx === 2 ? 1 : idx === 3 ? 7 : 0, idx === 1 ? 4 : idx === 2 ? 1 : idx === 3 ? 7 : 0, idx === 1 ? 98 : idx === 2 ? 38 : idx === 3 ? 52 : 128, idx === 1 ? 98 : idx === 2 ? 38 : idx === 3 ? 52 : 128);
         if (!instObj) return;
@@ -9818,7 +9833,7 @@ async function dispatchAction(act, ev, el) {
         });
         tSt.op = idx;
         tSt.env = idx;
-        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)], { label: 'NEURAL9 INST ' + (idx + 1) + ' ON' });
+        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)].concat(s.tracks[act.track].host ? [O.set(['tracks', act.track, 'host'], null)] : []), { label: 'NEURAL9 INST ' + (idx + 1) + ' ON' });
         previewNote(act.track, 60, 420);
       }
       return;
@@ -10724,6 +10739,8 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'open_instrument': { const t = act.track == null ? ui.active_track : act.track; ui.active_track = t; if (window.S88HostWindow) window.S88HostWindow.open(t); scheduleRender(); return; }
+    case 'close_instrument': { if (window.S88HostWindow) window.S88HostWindow.close(); scheduleRender(); return; }
     case 'open_perform': {
       ui.perf_open = true;
       ui.hub_open = false;
@@ -11072,7 +11089,7 @@ async function dispatchAction(act, ev, el) {
     case 'wb_set_tab': {
       const next = String(act.tab || 'modules');
       if (next !== 'modules' && window.S88SysModules && window.S88SysModules.stopAll) window.S88SysModules.stopAll();
-      if (next !== 'rack' && window.S88Eurorack && window.S88Eurorack.stopAll) window.S88Eurorack.stopAll();
+      if (next !== 'rack' && window.S88RackStudio && window.S88RackStudio.stopAll) window.S88RackStudio.stopAll();
       ui.wb_tab = next;
       ensureUnifiedLibIndex();
       if (ui.wb_tab === 'browser' && !ui.wb_sel_id) {
@@ -12300,7 +12317,7 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'mix_toggle_bus': {
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
       const cur = Object.assign({}, defMix, s.mix || {});
       cur[act.field] = cur[act.field] ? 0 : 1;
       Doc.dispatch([O.set(['mix'], cur)], { label: 'MASTER BUS' });
@@ -12310,7 +12327,7 @@ async function dispatchAction(act, ev, el) {
       const v = Number(el.value);
       if (el.nextElementSibling && el.nextElementSibling.classList.contains('se-val')) el.nextElementSibling.textContent = String(v) + (act.unit || '');
       syncMirroredSliders('m-mx-' + act.field, v);
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
       const cur = Object.assign({}, defMix, s.mix || {});
       cur[act.field] = v;
       const ops = [O.set(['mix'], cur)];
@@ -12319,7 +12336,7 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'mix_reset_master': {
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
       Doc.dispatch([O.set(['mix'], defMix), O.set(['master'], 85)], { label: 'RESET MASTER MIX' });
       return;
     }
@@ -12413,7 +12430,7 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'mix_master_eq_toggle': {
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
       const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
       const cur = Object.assign({}, defMix, s.mix || {});
       cur.eq = Object.assign({ cut: 0 }, defEq, cur.eq || {});
@@ -12423,7 +12440,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'mix_master_eq_flat':
     case 'mix_reset_master_eq': {
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
       const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
       const cur = Object.assign({}, defMix, s.mix || {});
       cur.eq = Object.assign({ on: 1, cut: 0 }, defEq);
@@ -12443,7 +12460,7 @@ async function dispatchAction(act, ev, el) {
           return;
         }
         const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
-        const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+        const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
         const eqByTrack = new Map();
         const mixPatch = {};
         let mixTouched = false;
@@ -13245,20 +13262,9 @@ async function dispatchAction(act, ev, el) {
       updateCpuMonitorDom(performance.now(), true);
       return;
     }
-    case 'toggle_machine_expanded': {
-      const sNow = song();
-      if (!sNow) return;
-      if (sNow.limits) { // (a song with LIMITS: its starting points in turn)
-        const L = window.S88Limits, to = L.PRESETS[(L.PRESETS.findIndex(p => p.name === L.presetOf(sNow)) + 1) % L.PRESETS.length];
-        Doc.dispatch(L.preset(sNow, to.name), { label: to.name });
-        cpuMon.budgetAt = 0; pollCpuAndBudget(performance.now(), true); scheduleRender();
-        return;
-      }
-      const curTier = clamp(Math.round((sNow.machine && sNow.machine.expanded) || 0), 0, 2);
-      const nextTier = act.tier != null ? clamp(Number(act.tier) || 0, 0, 2) : (curTier + 1) % 3;
-      const tierNames = ['256 VOICES', '512 VOICES', '2048 VOICES'];
-      const nextM = Object.assign({}, sNow.machine || {}, { expanded: nextTier });
-      Doc.dispatch([O.set(['machine'], nextM)], { label: tierNames[nextTier] });
+    case 'operator_limit': {
+      const ops = window.S88Limits.set(song(), 'operators', Number(act.value) || 0);
+      if (ops.length) Doc.dispatch(ops, { label: 'VOICE LIMIT' });
       cpuMon.budgetAt = 0;
       pollCpuAndBudget(performance.now(), true);
       scheduleRender();
@@ -13585,7 +13591,7 @@ async function renderNow() {
       hydrateStudioLabs();
       hydrateWorkbenchWidgets();
       hydrateSysModules();
-      hydrateSysEurorack();
+      hydrateSysRack();
       wbSyncIdeDom();
     }
     bindTimelineScrollShrink();
@@ -13614,6 +13620,7 @@ async function renderNow() {
     }
     if (ui.pro) hydrateProMotifBuilder();
     if (ui.guide) hydrateGuidePreviews();
+    { const strip = document.getElementById('genre-strip'); if (strip && window.S88GenreStrip) window.S88GenreStrip.draw(strip, (ui.pro || ui.guide).genre, () => { if (ui.pro) initProGenre(ui.pro.genre, true); else if (ui.guide) buildGuideCandidates(); }); }
     if (ui.zoom_row === 'video') {
       ensureVizLoaded();
       ensureVseStarted();
@@ -14182,9 +14189,7 @@ function pollCpuAndBudget(nowMs, force) {
         cpuMon.lateAll += lateN;
         if (lateN > 0) cpuMon.lateAt = performance.now();
         if (pVal > cpuMon.peakHold) cpuMon.peakHold = pVal;
-        const sNow = song();
-        const exTier = clamp(Math.round((sNow && sNow.machine && sNow.machine.expanded) || 0), 0, 2);
-        const poolMax = Number((M.status && M.status.slotsMax) || r.pool || (exTier >= 2 ? 2048 : (exTier === 1 ? 512 : 256))) || 256;
+        const poolMax = Number(r.pool) || M.BUDGET.pool;
         const slotsNow = Number((M.status && M.status.slots != null) ? M.status.slots : (r.slots || 0)) || 0;
         const chipPct = clamp((100 * slotsNow) / Math.max(1, poolMax), 0, 100);
         cpuMon.hist.push({ load: lVal, peak: pVal, chip: chipPct });
@@ -14205,10 +14210,8 @@ function pollCpuAndBudget(nowMs, force) {
 function computeChipStats(s) {
   const st = M.status || {};
   const r = cpuMon.lastCpu && cpuMon.lastCpu.ready ? cpuMon.lastCpu : null;
-  const exTier = clamp(Math.round((s && s.machine && s.machine.expanded) || 0), 0, 2);
-  const ex = exTier > 0;
-  const tierLabel = s && s.limits ? (window.S88Limits.presetOf(s) || 'LIMITS') : exTier >= 2 ? '2048' : (exTier === 1 ? '512' : '256');
-  const pool = Number(st.slotsMax || (cpuMon.lastBudget && cpuMon.lastBudget.pool) || (r && r.pool) || (exTier >= 2 ? 2048 : (exTier === 1 ? 512 : 256))) || 256;
+  const limit = ((s && s.limits) || {}).operators || 0, pool = limit || M.BUDGET.pool; // (no limit: free)
+  const slotsOf = limit ? ` of ${limit}` : '';
   const slots = Number(st.slots != null ? st.slots : (r ? r.slots : 0)) || 0;
   const slotsPeak = Number(r ? r.slotsPeak : slots) || slots;
   const isdPct = clamp((100 * slots) / Math.max(1, pool), 0, 100);
@@ -14335,7 +14338,7 @@ function computeChipStats(s) {
   }
 
   return {
-    pool, ex, tierLabel, slots, slotsPeak, isdPct, stolenTotal, activeVoices,
+    pool, slotsOf, slots, slotsPeak, isdPct, stolenTotal, activeVoices,
     coreCfg, coreFire, n9Instances, n9ActiveTracks, n9Pct,
     dspInserts, dspSends, dspPct,
     mxaUnmuted, mxaEqOn, mxaPct, limDb, lufsM,
@@ -14376,7 +14379,7 @@ function updateCpuMonitorDom(nowMs, force) {
     hl.title = cpuMon.lateAll > 0 ? `${cpuMon.lateAll} late audio block(s) since page load` : 'Zero late audio blocks';
   }
   const cv = document.querySelector('[data-cpu="chip-val"]');
-  if (cv) cv.textContent = `${ch.slots}/${ch.pool}`;
+  if (cv) cv.textContent = `${ch.slots}${ch.slotsOf.replace(' of ', '/')}`;
   const cb = document.querySelector('[data-cpu="chip-bar"]');
   if (cb) cb.style.width = clamp(ch.isdPct, 0, 100).toFixed(1) + '%';
 
@@ -14492,7 +14495,7 @@ function updateCpuMonitorDom(nowMs, force) {
 
   // ---- Right Column: What the engine is running, part by part
   const isdSlotsEl = document.querySelector('[data-cpu-m="isd-slots"]');
-  if (isdSlotsEl) isdSlotsEl.textContent = `${ch.slots} of ${ch.pool}`;
+  if (isdSlotsEl) isdSlotsEl.textContent = `${ch.slots}${ch.slotsOf}`;
   const isdPkEl = document.querySelector('[data-cpu-m="isd-peak"]');
   if (isdPkEl) isdPkEl.textContent = String(ch.slotsPeak);
   const isdStEl = document.querySelector('[data-cpu-m="isd-stolen"]');
@@ -14534,23 +14537,23 @@ function updateCpuMonitorDom(nowMs, force) {
     ce.classList.toggle('firing', !!ch.coreFire[ci]);
   }
   updateChipCard('isd', ch.isdPct,
-    `${ch.slots} of ${ch.pool} slots (${ch.tierLabel}) · ${ch.activeVoices} active voices`,
+    `${ch.slots}${ch.slotsOf} slots · ${ch.activeVoices} active voices`,
     ch.isdPct >= 85 ? 'heat-hot' : (ch.isdPct >= 60 ? 'heat-warn' : 'chip'));
   const nSub = (s && Array.isArray(s.groups)) ? s.groups.length : 0;
   const dspCards = 1 + nSub;
   updateChipCard('dsp', ch.dspPct,
-    `${dspCards} effect unit(s) (${dspCards * 1536} cyc) · ${ch.dspInserts} ins · ${ch.dspSends}/3 sends`, 'chip');
+    `${dspCards} effect unit(s) · ${ch.dspInserts} ins · ${ch.dspSends}/3 sends`, 'chip');
   updateChipCard('mxa', ch.mxaPct,
     `${ch.mxaUnmuted} strips · ${ch.mxaEqOn} EQ · LIM ${ch.limDb.toFixed(1)} dB${ch.lufsM > -90 ? ` · ${ch.lufsM.toFixed(1)} LUFS` : ''}`, 'chip');
   updateChipCard('vse', ch.vse.pct, ch.vse.text, ch.vse.active ? 'n9' : 'chip');
 
-  // ROM / RAM / DISK banks
+  // ROM / RAM
   const bud = cpuMon.lastBudget || {};
   const setMem = (id, used, cap) => {
     const ve = document.querySelector(`[data-cpu-mem-val="${id}"]`);
     const be = document.querySelector(`[data-cpu-mem-bar="${id}"]`);
     if (!cap) {
-      if (ve) ve.textContent = id === 'disk' ? 'NO CARD' : '—';
+      if (ve) ve.textContent = '—';
       if (be) be.style.width = '0%';
       return;
     }
@@ -14560,8 +14563,7 @@ function updateCpuMonitorDom(nowMs, force) {
     if (be) { be.style.width = p.toFixed(1) + '%'; be.className = 'cpu-bar-fill ' + barCls; }
   };
   setMem('rom', bud.romUsed || 0, bud.rom || (16 << 20));
-  setMem('ram', bud.ramUsed || 0, bud.ram || (ch.ex ? (8 << 20) : (2 << 20)));
-  setMem('disk', bud.diskUsed || 0, bud.disk || 0);
+  setMem('ram', bud.ramUsed || 0, bud.ram || M.BUDGET.ram);
 
   // Per-track ISD-88 slots
   const chipTrEl = document.getElementById('cpu-chip-tracks');
@@ -14708,8 +14710,8 @@ function _resolveGlobalDstSpec(s, bankId, dst) {
   if (bankId === MIX_LFO_BANK) {
     const mx = s.mix || {};
     const eq = mx.eq || {};
-    if (dst === 'MIX GLUE') return { path: ['mix', 'glue'], base: Number(mx.glue != null ? mx.glue : 30), lo: 0, hi: 100, round: true };
-    if (dst === 'MIX TAPE') return { path: ['mix', 'tape'], base: Number(mx.tape != null ? mx.tape : 20), lo: 0, hi: 100, round: true };
+    if (dst === 'MIX GLUE') return { path: ['mix', 'glue'], base: Number(mx.glue != null ? mx.glue : 0), lo: 0, hi: 100, round: true };
+    if (dst === 'MIX TAPE') return { path: ['mix', 'tape'], base: Number(mx.tape != null ? mx.tape : 0), lo: 0, hi: 100, round: true };
     if (dst === 'CONSOLE DRIVE') return { path: ['mix', 'consoleDrive'], base: Number(mx.consoleDrive != null ? mx.consoleDrive : 0), lo: 0, hi: 100, round: true };
     if (dst === 'MIX GAIN') return { path: ['mix', 'gain'], base: Number(mx.gain != null ? mx.gain : 0), lo: -12, hi: 12, round: false };
     if (dst === 'MIX CEIL') return { path: ['mix', 'ceiling'], base: Number(mx.ceiling != null ? mx.ceiling : -1), lo: -6, hi: 0, round: false };
@@ -18499,6 +18501,7 @@ const OVERLAYS = {
   style: [() => ui.style_open, { do: 'toggle_style_pop' }, { do: 'toggle_style_pop' }],
   scope: [() => ui.scope_open, { do: 'toggle_scope_modal' }, { do: 'close_scope_modal' }],
   cpu: [() => ui.cpu_open, { do: 'toggle_cpu' }, { do: 'close_cpu' }],
+  instrument: [() => !!window.S88HostWindow && window.S88HostWindow.track >= 0, { do: 'open_instrument' }, { do: 'close_instrument' }],
   floppy: [() => ui.floppy_open, { do: 'open_floppy' }, { do: 'close_floppy' }],
   export: [() => window.S88ExportPage.isOpen(), { do: 'open_export' }, { do: 'close_export' }],
   clips: [() => window.S88ClipPage.isOpen(), { do: 'open_clips' }, { do: 'close_clips' }],
@@ -18542,7 +18545,7 @@ function readView() {
     for (const k of Object.keys(ui.row_views || {})) v.rows[Number(k) + 1] = effectiveRowView(k);
   }
   const open = Object.keys(OVERLAYS).find(k => OVERLAYS[k][0]());
-  if (open) v.over = open === 'perform' ? [open, ui.perf_tab] : open === 'clips' ? [open, window.S88ClipPage.track() + 1] : [open];
+  if (open) v.over = open === 'perform' ? [open, ui.perf_tab] : open === 'clips' ? [open, window.S88ClipPage.track() + 1] : open === 'instrument' ? [open, window.S88HostWindow.track + 1] : [open];
   else if (ui.tf) v.over = ['transforms', ui.tf.sec + 1, ui.tf.track + 1, ui.tf.tab];
   else if (ui.chord_pop) v.over = ['chords', ui.chord_pop.sec + 1, ui.chord_pop.sel + 1];
   else if (ui.editor) v.over = ['notes', ui.editor.sec + 1, ui.editor.track + 1, ui.editor.pat >= 0 ? ui.editor.pat + 1 : 'new'];
@@ -18639,6 +18642,7 @@ async function applyView(v) {
   if (OVERLAYS[over]) {
     if (over === 'perform' && x) ui.perf_tab = x;
     if (over === 'clips') await act({ do: 'open_clips', track: inSong(x, s.tracks) });
+    if (over === 'instrument') await act({ do: 'open_instrument', track: inSong(x, s.tracks) });
     else if (!OVERLAYS[over][0]()) await act(OVERLAYS[over][1]);
   } else if (over === 'notes' && s.sections.length && s.tracks.length) {
     const sec = inSong(x, s.sections), trk = inSong(y, s.tracks), pat = Number(z) - 1;
@@ -18944,7 +18948,7 @@ function buildRawMenuTree(act) {
     return params.map(([lbl, pid]) => ({
       label: lbl,
       onSelect: () => dispatchAction({ do: 'add_auto_lane', track: ti, param: pid }),
-    }));
+    })).concat(window.S88HostWindow ? window.S88HostWindow.laneItems(ti) : []);
   }
 
   if (menu === 'meter_menu') {
@@ -19659,11 +19663,11 @@ function buildRawMenuTree(act) {
       const at = window.S88Library.find(np.name, 'programs');
       return { name: np.name, cat: at ? at.family : 'Neural 9', group: at ? at.group : 'Programs', n9: idx };
     });
-    const items = libraryGroups(patches.concat(programs), 'cat', p => ({
+    const items = (window.S88HostWindow ? window.S88HostWindow.items(ti) : []).concat(libraryGroups(patches.concat(programs), 'cat', p => ({
       label: p.name, radio: true, active: !!curPatchName && window.S88Library.named([p], curPatchName) === p,
       onSelect: p.n9 != null ? () => { dispatchAction({ do: 'snd_n9_load_sound_preset', track: ti }, null, { value: String(p.n9) }); }
         : () => { applyPresetToTrack(ti, p); previewNote(ti, 60, 420); },
-    }), { Voice: engines });
+    }), { Voice: engines }));
     if (!patches.length) {
       items.push({ label: 'Loading presets…', onSelect: () => {} });
     }
@@ -20210,7 +20214,7 @@ function makeStudioHost() {
   return {
     toast: showS88Toast,
     ready: ensureBandReady, // (the genre page's: genre-page.js)
-    composeGenre: (genre, seed) => composerSong(genre, undefined, seed),
+    composeGenre: (genre, seed, takes) => composerSong(genre, undefined, seed, takes),
     openComposed: (made, name, hear) => { Doc.load(clone(made), { undoable: true, label: 'NEW ' + name }); if (hear) { if (!isPlaying()) dispatchAction({ do: 'toggle_play' }, null, null); } else ui.raw_drawer = ''; saveUiStateSync(); flushDraftSync(); scheduleRender(); },
     getSong: () => song(),
     melodicTrack: lHost.melodicTrack,
@@ -20314,88 +20318,13 @@ function makeStudioHost() {
   };
 }
 
-function hydrateSysEurorack() {
-  if (ui.raw_drawer !== 'browser' || ui.wb_tab !== 'rack' || !window.S88Eurorack) return;
+function hydrateSysRack() {
+  if (ui.raw_drawer !== 'browser' || ui.wb_tab !== 'rack' || !window.S88RackStudio) return;
   const el = document.getElementById('sys-eurorack-stage');
   if (!el) return;
-  (window.S88RackStudio || window.S88Eurorack).mount(el, {
+  window.S88RackStudio.mount(el, {
     melodicTrack: () => getLearnHost().melodicTrack(),
     changed: ti => { if (ti >= 0) ui.active_track = ti; flushDraftSync(); scheduleRender(); },
-    commitRigToSong: rig => {
-      try {
-        const s = song();
-        if (!s || !Array.isArray(s.tracks) || !rig || !Array.isArray(rig.modules)) return { ok: false, msg: 'NO SONG' };
-        const ops = [O.set(['bpm'], clamp(Math.round(rig.bpm || 120), 40, 220))];
-        const tracks = s.tracks;
-        const drumTi = tracks.findIndex(t => t && t.mode === 3);
-        const bassTi = tracks.findIndex((t, i) => i !== drumTi && t && /bass|sub/i.test(t.name || '')) >= 0
-          ? tracks.findIndex((t, i) => i !== drumTi && t && /bass|sub/i.test(t.name || ''))
-          : tracks.findIndex((t, i) => i !== drumTi && t && t.mode !== 3);
-        const padTi = tracks.findIndex((t, i) => i !== drumTi && i !== bassTi && t && /pad|key|chord|poly/i.test(t.name || '')) >= 0
-          ? tracks.findIndex((t, i) => i !== drumTi && i !== bassTi && t && /pad|key|chord|poly/i.test(t.name || ''))
-          : tracks.findIndex((t, i) => i !== drumTi && i !== bassTi && t && t.mode !== 3);
-        let committed = 0;
-
-        for (const m of rig.modules) {
-          if (m.type === 'tr808' && drumTi >= 0) {
-            const notes = [];
-            const map = { BD: 0, SD: 1, CP: 2, CH: 3, OH: 4, RM: 5, TM: 6, CB: 7 };
-            for (const [vn, row] of Object.entries(m.grid || {})) {
-              const pad = map[vn] ?? 0;
-              for (let i = 0; i < 16; i++) if (row[i]) notes.push({ n: pad, s: i, l: 1, v: 108 });
-            }
-            if (notes.length) {
-              ops.push(O.set(['tracks', drumTi, 'patterns', 0, 'len'], 16));
-              ops.push(O.set(['tracks', drumTi, 'patterns', 0, 'notes'], notes));
-              committed++;
-            }
-          } else if (m.type === 'dfam' && drumTi >= 0 && !rig.modules.some(x => x.type === 'tr808')) {
-            const notes = [];
-            for (let i = 0; i < 8; i++) {
-              if (m.seq.on[i]) notes.push({ n: i % 2 === 0 ? 0 : 1, s: i * 2, l: 1, v: clamp(Math.round(m.seq.vel[i] || 96), 1, 127) });
-            }
-            if (notes.length) {
-              ops.push(O.set(['tracks', drumTi, 'patterns', 0, 'len'], 16));
-              ops.push(O.set(['tracks', drumTi, 'patterns', 0, 'notes'], notes));
-              committed++;
-            }
-          } else if (m.type === 'm32' && bassTi >= 0) {
-            const { len, notes } = window.S88EurorackDsp.seqNotes(m);
-            if (notes.length) {
-              ops.push(O.set(['tracks', bassTi, 'patterns', 0, 'len'], len));
-              ops.push(O.set(['tracks', bassTi, 'patterns', 0, 'notes'], notes));
-              committed++;
-            }
-          } else if (m.type === 'acid303' && bassTi >= 0) {
-            const notes = [];
-            for (let i = 0; i < 16; i++) {
-              const cell = m.seq[i];
-              if (cell && cell.on) notes.push({ n: clamp(Math.round(cell.n || 36), 24, 96), s: i, l: 1, v: cell.acc ? 118 : 92 });
-            }
-            if (notes.length) {
-              ops.push(O.set(['tracks', bassTi, 'patterns', 0, 'len'], 16));
-              ops.push(O.set(['tracks', bassTi, 'patterns', 0, 'notes'], notes));
-              committed++;
-            }
-          } else if (m.type === 'subh' && padTi >= 0) {
-            const notes = [];
-            for (let i = 0; i < 4; i++) {
-              notes.push({ n: clamp(48 + Math.round(m.seq1[i] || 0), 24, 84), s: i * 4, l: 3, v: 90 });
-              notes.push({ n: clamp(60 + Math.round(m.seq2[i] || 0), 36, 96), s: i * 4, l: 3, v: 82 });
-            }
-            ops.push(O.set(['tracks', padTi, 'patterns', 0, 'len'], 16));
-            ops.push(O.set(['tracks', padTi, 'patterns', 0, 'notes'], notes));
-            committed++;
-          }
-        }
-        Doc.dispatch(ops, { label: 'COMMIT STELLATE RACK' });
-        flushDraftSync();
-        scheduleRender();
-        return { ok: true, msg: 'COMMITTED ' + committed + ' PART' + (committed === 1 ? '' : 'S') };
-      } catch (e) {
-        return { ok: false, msg: 'ERR' };
-      }
-    },
   });
 }
 
@@ -21051,6 +20980,6 @@ function paintInto(el, nodes) {
   if (was && canPatchNode(was, tree)) patchNode(el, was, tree, false); else el.replaceChildren(...nodes.map(n => mountNode(n)).filter(Boolean));
   el._tree = tree; _idleCanvasPainted = false; // (its canvases are painted once, playing or not)
 }
-window.S88SplHome = { render: scheduleRender, ui, openGuide, openTransforms, toast: showToast, paint: paintInto, automation: { eval: evalAutoLane, params: AUTO_PARAMS, engineParam: findEngineParamIdx } };
+window.S88SplHome = { act: a => dispatchAction(a, null, null), quiet: dispatchQuiet, render: scheduleRender, ui, openGuide, openTransforms, toast: showToast, paint: paintInto, automation: { eval: evalAutoLane, params: AUTO_PARAMS, engineParam: findEngineParamIdx } };
 boot();
 })();

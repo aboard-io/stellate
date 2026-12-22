@@ -1,0 +1,5 @@
+{
+ "genres-compose": {"address": "#/?over=compose/HOUSE", "do": ["wait:2500"], "part":[20,20,1240,860], "pad":0, "marks":[[29,72],[33,115],[33,154],[212,154],[957,154],[33,690],[1142,836]]},
+ "genres-motif": {"address": "#/?over=motif/HOUSE", "do": ["wait:2500","click:3 MELODY","wait:900","click:HOOK","wait:900"], "part":[20,20,1240,620], "pad":0, "marks":[[33,130],[214,130],[317,130],[251,172],[33,218]]},
+ "genres-page": {"address": "#/open/genre/house", "size":[1280,1100], "do": ["wait:2000"], "part":[0,140,1280,860], "pad":0, "marks":[[8,150],[8,196],[8,362],[8,664],[440,664],[872,196]]}
+}

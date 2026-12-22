@@ -10,6 +10,7 @@
 
 let data = {
   name: "TRAUMEREI", bpm: 66, key: 5, scale: "MAJOR", id: "score-schumann-traumerei", meter: {"num": 4, den: 4},
+  mix: {glue: 30, tape: 20},
   tempo: [
     {bar: 0.75, bpm: 66}, {bar: 0.813, bpm: 110}, {bar: 0.875, bpm: 61.6}, {bar: 8.125, bpm: 58.3},
     {bar: 8.25, bpm: 55}, {bar: 8.375, bpm: 51.7}, {bar: 8.5, bpm: 48.4}, {bar: 8.625, bpm: 45.1},

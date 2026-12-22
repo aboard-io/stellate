@@ -10,6 +10,7 @@
 
 let data = {
   name: "SONATA IN C MAJOR", bpm: 132, scale: "MAJOR", id: "score-scarlatti-c-major",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 12, den: 8},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

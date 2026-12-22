@@ -10,6 +10,7 @@
 
 let data = {
   name: "THE LARK, FINALE", bpm: 146, key: 2, scale: "MAJOR", id: "score-haydn-lark-4",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 2, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

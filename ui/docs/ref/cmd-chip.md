@@ -18,7 +18,6 @@ Table: Commands on this page
 | [`chip.bar`](#chip-bar) | Sets the value of one tick of a macro. |
 | [`chip.bus`](#chip-bus) | Joins the track to the console bus, or takes it off. |
 | [`chip.clear`](#chip-clear) | Deletes every tick of a macro. |
-| [`chip.mac`](#chip-mac) | Shows a macro on the CHIP page. |
 | [`chip.mode`](#chip-mode) | Chooses how the ARP or the PITCH macro counts. |
 | [`chip.op`](#chip-op) | Makes an operator a chip voice. |
 | [`chip.place`](#chip-place) | Sets where the operators stand in their cubes on one tick. |
@@ -150,30 +149,6 @@ song.tracks[1].patch.chip.arp.loop: was 0, now -1
 ```
 
 See also: [`chip.set`](cmd-chip.md#chip-set), [`chip.remove`](cmd-chip.md#chip-remove).
-
-## chip.mac
-
-```text
-chip.mac mac=WHOLE
-```
-
-Shows a macro on the CHIP page.
-
-Table: Arguments of chip.mac
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `mac` | whole number | Yes |  |  | The macro: 0 ARP, 1 PITCH, 2 VOL, 3 DUTY, 4 NOISE, 5 CUBE, 6 CUBE Y, 7 CUBE Z. |
-
-```spl alone
-track.select t=1
-chip.op k=0 value=1
-chip.mac mac=3
-```
-
-The song does not change.
-
-See also: [`chip.set`](cmd-chip.md#chip-set), [`chip.bar`](cmd-chip.md#chip-bar).
 
 ## chip.mode
 

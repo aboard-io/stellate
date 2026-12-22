@@ -149,5 +149,7 @@ const Decl& crowd() {
     return d;
 }
 
+S88_UNIT(crowd)
+
 } // namespace unit
 } // namespace s88

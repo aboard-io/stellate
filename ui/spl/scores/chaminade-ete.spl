@@ -10,6 +10,7 @@
 
 let data = {
   name: "L'ETE", bpm: 132, key: 9, scale: "MAJOR", id: "score-chaminade-ete", meter: {"num": 6, den: 8},
+  mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},

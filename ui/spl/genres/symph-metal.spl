@@ -13,22 +13,23 @@ let genre = {
   drums: {
     kick: [0, 6, 8, 14],
     hat: [0, 2, 4, 5, 6, 8, 10, 12, 14],
-    level: 4, dark: 0, reverb: 21, effect: {type: "warm", amount: 35, mix: 70},
+    dark: 0, reverb: 21, effect: {type: "warm", amount: 35, mix: 70},
   },
-  bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 6, 1], [30, 7, 1]],
-    level: 29, reverb: 1,
-  },
+  bass: {level: 2, reverb: 1},
   chords: {
-    sound: "Driven guitar, sampled", player: "STRINGS",
-    line: [[2, 5, 1], [6, 4, 1], [10, 3, 1], [14, 4, 1]],
-    amp: none, level: -12, pan: -24, chorus: 15, reverb: 25, effect: none,
-    grows: {type: "TAPE", low: 5, high: 16},
+    sound: "Driven guitar, sampled", player: "STRINGS", amp: none, level: -1, pan: -24,
+    chorus: 15, reverb: 25, effect: none, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    line: [[1, 3, 1], [6, 2, 2], [8, 3, 1], [11, 2, 1], [12, 1, 1], [14, 1, 1]],
-    level: -14, dark: 0, pan: -1, reverb: 39, effect: {type: "warm", amount: 45, mix: 60},
+    dark: 0, pan: -1, reverb: 39, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "vibrato", depth: 2}, grows: none,
   },
+  comping: {style: "tremolo strings"},
+  melody: {
+    style: "aria", solo: {line: 2, arpeggio: 1}, notes: [3, 7], offbeat: 12, triplets: 4,
+    leaps: 42, chorus: "higher",
+  },
+  texture: {sound: "String section, sampled", plays: "held", level: -14},
+  counter: {sound: "Wide choir, sung", plays: "counter", level: -8},
   style: {glue: 4},
 }

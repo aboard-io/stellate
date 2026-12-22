@@ -1,6 +1,7 @@
 # AFGHAN POP
 let genre = {
-  name: "AFGHAN POP", group: "AFGHAN POP", year: 1972, place: "Kabul", tempo: 96,
+  name: "AFGHAN POP", group: "AFGHAN POP", year: 1972, place: "Kabul", tempo: [104, 120],
+  meter: "3+2+2/8",
   feel: {swing: 52, loose: true},
   key: "G", scale: "harmonic minor", tune_scale: "minor",
   harmony: {
@@ -9,26 +10,27 @@ let genre = {
   },
   dials: {trills: 20, slides: 15, answers: 15, unison: 25, claps: 10, lilt: 10},
   drums: {
-    kick: [0, 6, 8, 14],
-    hat: [2, 5, 6, 10, 13, 14],
-    rim: [0, 2, 4, 7, 8, 10, 12, 15],
-    kit: "Hand drum kit, sampled", level: -3, dark: 1, reverb: 16,
+    kick: [{at: 0, hard: true}, 10],
+    hat: [2, 4, 8, 12],
+    rim: [4, 6, 8, 12],
+    kit: "Hand drum kit, sampled", dark: 1, reverb: 16,
   },
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 4, 1], [28, 3, 1], [30, 2, 1]],
-    level: 15,
-  },
+  beat: {style: "hand drums"},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1},
   chords: {
-    sound: "Harmonium, sampled", player: "HARMONIUM",
-    line: [[6, 5, 1], [10, 1, 1], [14, 4, 1]],
-    level: -7, dark: 1, reverb: 10,
+    sound: "Harmonium, sampled", player: "HARMONIUM", level: -1, dark: 1, reverb: 10,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[4, 2, 2], [6, 3, 1], [7, 3, 1], [8, 3, 1], [9, 2, 1], [12, 1, 1], [13, 2, 1]],
-    in_thirds: true, sings: "MAQAM", level: -18, dark: 1, pan: 13, echo: 15, reverb: 30,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "MAQAM", level: -2,
+    dark: 1, pan: 13, echo: 15, reverb: 30, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "TAPE", low: 4, high: 12},
   },
+  bassline: {style: "cumbia"},
+  comping: {style: "arab strings"},
+  melody: {
+    style: "film song", offbeat: 34, triplets: 14, range: [-2, 7], leaps: 14,
+    figures: [[1, -1, -1], [-1, -1, 1]],
+  },
+  counter: {sound: "Oud, sampled", plays: "answers", level: 4},
   style: {sound: "world", mix: "PERSIAN"},
 }

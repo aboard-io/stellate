@@ -10,6 +10,7 @@
 
 let data = {
   name: "RAINDROP PRELUDE", bpm: 72, key: 1, scale: "MAJOR", id: "score-chopin-raindrop",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

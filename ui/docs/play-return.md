@@ -2,7 +2,7 @@
 
 <!-- tutorial -->
 
-This page makes the song of [THE RETURN tutorial](#/open/tutorial/return) with scripts. The song has three sections made from two notes. One voice is silent in the middle section and comes back in the last one with a new ending.
+This page makes a short song with scripts. The song has three sections made from two notes. One voice is silent in the middle section and comes back in the last one with a new ending.
 
 ## What you make
 
@@ -74,6 +74,5 @@ To make the silence shorter, change the `2` after `"MIDDLE"` to `1` in the cell 
 
 ## Where to go next
 
-- [THE RETURN](#/open/tutorial/return): the tutorial, by hand.
 - [Timeline](timeline.md): sections in the Studio.
 - [Follow along: Rock](play-rock.md): another song that uses a rest.

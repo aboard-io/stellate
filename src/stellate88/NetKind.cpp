@@ -37,6 +37,8 @@ const char* const LIB[] = {
     R"J({"slots":[{"unit":"osc","level":0.2},{"unit":"noise","level":0.02}]})J"
     R"J(],"place":[0,0,0],"paths":[["note.slide","x",0.5],["note.press","y",1],["knob.x","x",1],["knob.y","y",1],["knob.z","z",1]]})J",
     R"J({"v":2,"name":"PLAIN","slots":[{"unit":"osc","level":0.5}]})J",
+    // CELLO IN WOOD: the fitted cello, its bow and player, on a cello's body: heard through the wood, and loaded by it
+    R"J({"v":2,"name":"CELLO IN WOOD","slots":[{"unit":"cello","level":0},{"unit":"wood","level":1,"set":{"heard":0,"strings":0.4}}],"cables":[["cello","wood.push",1],["knob.x","wood.size",0.5]],"joints":[["cello.bridge","wood.bridge"]]})J",
 };
 } // namespace
 
@@ -99,6 +101,7 @@ void Registry::provision(Song& s, double sr) {
                 auto u = std::make_shared<Use>();
                 u->pool = pool; u->num = c.num; u->text = o.net; u->level = o.level / 100;
                 u->knob[0] = o.pos / 127; u->knob[1] = o.posY / 127; u->knob[2] = o.posZ / 127;
+                for (int i = 0; i < 12; ++i) u->knob[3 + i] = p.rack[i] / 100;
                 o.netUse = u; uses.push_back(u);
                 ++here[pool.get()];
                 Want& w = want[pool.get()]; w.tracks.resize(size_t(numTracks)); w.tracks[size_t(t)] = true;
@@ -132,7 +135,7 @@ void Registry::provision(Song& s, double sr) {
     for (auto& u : uses) { u->peers = still; kept.push_back(u); }
 }
 
-void TrackNets::before(const List& l, int t, uint64_t now, int n) {
+void TrackNets::before(const List& l, int t, uint64_t now, int n, const unit::SongClock& song) {
     for (int i = 0; i < most; ++i) {
         At& a = at[i]; const Use* u = i < int(l.size()) ? l[size_t(i)].get() : nullptr; Pool* p = u ? u->pool.get() : nullptr;
         if (a.pool == p) { if (a.next) { if (Shared* s = p->sharedOf(t)) s->run.stay(); a.next = nullptr; } continue; }
@@ -141,20 +144,20 @@ void TrackNets::before(const List& l, int t, uint64_t now, int n) {
         if (was == nullptr || is == nullptr) { a.pool = p; a.next = nullptr; continue; }
         if (a.next != p) { was->run.leave(*p->prog); a.next = p; continue; }
         if (!was->run.ready()) continue;
-        Context c; c.num = u->num.get(); c.now = now; c.n = n; std::copy(u->knob, u->knob + 3, c.knob);
+        Context c; c.num = u->num.get(); c.now = now; c.n = n; c.song = song; std::copy(u->knob, u->knob + 15, c.knob);
         is->take(*was, c);
         a.pool = p; a.next = nullptr;
     }
 }
 
-bool TrackNets::after(const List& l, int t, uint64_t now, int n, float gain, float* L, float* R) {
+bool TrackNets::after(const List& l, int t, uint64_t now, int n, const unit::SongClock& song, float gain, float* L, float* R) {
     bool any = false;
     for (int i = 0; i < most && i < int(l.size()); ++i) {
         Pool* p = at[i].pool; const Use& u = *l[size_t(i)];
         if (p == nullptr || !(p == u.pool.get() || u.knows(p))) continue;
         Shared* s = p->sharedOf(t); if (s == nullptr || !(s->sounding() || at[i].next)) continue;
         p->used.store(now, std::memory_order_relaxed);
-        Context c; c.num = u.num.get(); c.now = now; c.n = n; c.held = true; std::copy(u.knob, u.knob + 3, c.knob);
+        Context c; c.num = u.num.get(); c.now = now; c.n = n; c.song = song; c.held = true; std::copy(u.knob, u.knob + 15, c.knob);
         float a[lag] = {}, b[lag] = {};
         s->render(c, a, b, n);
         for (int k = 0; k < n; ++k) { L[k] += a[k] * gain * u.level; R[k] += b[k] * gain * u.level; }
@@ -176,7 +179,10 @@ static_assert(sizeof(St) <= stateBytes && std::is_trivially_copyable<St>::value,
 graph::Runtime* runOf(const St& S) { return !S.dead && S.v != nullptr && S.v->gen == S.gen ? S.v->run.get() : nullptr; }
 graph::Context told(const St& S, const Ctl& c, const graph::Use& u) {
     graph::Context k; k.num = u.num.get(); k.expr = &S.x; k.hz = c.hz; k.key = c.note; k.vel = clip(c.vel, 0, 1); k.held = c.held; k.now = c.now; k.n = c.n > 0 ? c.n : 16;
+    k.song = { c.beat, c.bpm / 60 / c.sr, c.bpm, c.running };
     k.knob[0] = c.pos; k.knob[1] = c.posY; k.knob[2] = c.posZ;
+    for (int i = 0; i < 12; ++i) k.knob[3 + i] = c.rack ? clip(c.rack[i] / 100, 0, 1) : .5f;
+    k.track = c.n > 0 ? c.side : nullptr;
     return k;
 }
 unit::NoteOn noteOf(const Ctl& c, bool slur) { unit::NoteOn n; n.hz = c.hz; n.key = c.note; n.vel = clip(c.vel, 0, 1); n.seed = c.seed; n.slur = slur; return n; }

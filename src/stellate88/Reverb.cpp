@@ -61,10 +61,9 @@ void Reverb::restart() {
     shimPh = 0; shimPhR = 0.25;
 }
 
-void Reverb::set(int t, const float* p, int r) {
-    if (t != type || r != rev) reset();
+void Reverb::set(int t, const float* p) {
+    if (t != type) reset();
     type = t;
-    rev = r;
     // the old network's lengths in seconds (engine.js convolved with noise bursts this long), kept for the ranges
     double secs, size, rt60, hf, difScale = 1, mod = 0.00028;
     difG = 0.62;
@@ -89,9 +88,9 @@ void Reverb::set(int t, const float* p, int r) {
         break;
     case FX_SHIMMER:
         secs = 1 + p[0] * 5; size = 0.8 + p[0] * 0.7; rt60 = secs * 0.535; hf = 1 - p[2] * 0.8;
-        preLen = 0.02 * sr; shimAmt = p[1] * 0.5; difG = 0.7; difScale = 1.5;
-        wet = 0.77;
-        if (rev >= DSP_REV_C) { shimAmt = p[1] * 0.62; mod = 0.00085; wet = 0.74; } // (the lines sway three times as far: a chorused tail)
+        preLen = 0.02 * sr; shimAmt = p[1] * 0.62; difG = 0.7; difScale = 1.5;
+        mod = 0.00085; // (the lines sway three times as far as HALL's: a chorused tail)
+        wet = 0.74;
         break;
     default: // HALL
         secs = 1 + p[0] * 5; size = 0.8 + p[0] * 0.7; rt60 = secs * 0.535; hf = 1 - p[2] * 0.8;
@@ -135,7 +134,7 @@ void Reverb::process(const float* inL, const float* inR, float* outL, float* out
                 if (k & 1) erR += a; else erL += a;
             }
         }
-        if (shimAmt > 0 && rev >= DSP_REV_C) { // rev C: each side's tail an octave up (the right 8 cents sharper), grains of 100 ms
+        if (shimAmt > 0) { // each side's tail an octave up (the right 8 cents sharper), grains of 100 ms
             shim.push(shimLp.run(shimHp.run(shimFb, 0), 0));
             shimR.push(shimLp.run(shimHp.run(shimFbR, 1), 1));
             const double W = sr * 0.1, WR = W * 1.0046; // (a grain read at twice speed rises an octave; the right's a little longer: sharper)
@@ -150,19 +149,6 @@ void Reverb::process(const float* inL, const float* inR, float* outL, float* out
             }
             x[0] += padeTanh(float(o * shimAmt) * 1.5f) * (1 / 1.5f); // a soft limit: the loop cannot run away
             x[1] += padeTanh(float(orr * shimAmt) * 1.5f) * (1 / 1.5f);
-        } else if (shimAmt > 0) { // an octave up of the tail, back into the tank
-            shim.push(shimHp.run(shimFb, 0));
-            const double W = sr * 0.08;
-            shimPh += 1.0 / W;
-            if (shimPh >= 1) shimPh -= 1;
-            double o = 0;
-            for (int h = 0; h < 2; ++h) {
-                double ph = shimPh + h * 0.5;
-                ph -= std::floor(ph);
-                o += shim.tap((1 - ph) * W + 2) * s88m::sin(PI * ph);
-            }
-            x[0] += float(o * shimAmt);
-            x[1] += float(o * shimAmt);
         }
         if (gated) { // the gate opens on a hit and holds for the gate time
             const double a = std::fabs(0.5 * (x[0] + x[1]));
@@ -211,8 +197,7 @@ void Reverb::process(const float* inL, const float* inR, float* outL, float* out
         const float mid = (L + R) * 0.5f, side = (L - R) * 0.5f * wd;
         float ol = (mid + side) * wv, orr = (mid - side) * wv;
         if (gated) { ol *= float(gate); orr *= float(gate); }
-        if (rev >= DSP_REV_C) { shimFb = ol; shimFbR = orr; }
-        else shimFb = (ol + orr) * 0.5f;
+        shimFb = ol; shimFbR = orr;
         outL[i] = ol;
         outR[i] = orr;
     }
