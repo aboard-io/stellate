@@ -7,7 +7,8 @@
 //                                           pluck and a pad alike. --write trims each preset to the target: the trim
 //                                           in dB is its `level` field and its patch.gain (every pad's, on a kit), which
 //                                           the MXA-88 applies per track, and goes into tools/levels.json (which
-//                                           tools/presets.js applies through tools/mix_levels.js).
+//                                           tools/presets.js applies through tools/mix_levels.js). --only NAME (as often as
+//                                           wanted): just the presets so named
 //   build/s88level presets [ui] --check     fails (exit 1) when a preset is more than 1.5 LU from the target (ctest
 //                                           s88levels: a preset too quiet for the 24 dB trim, as CLAV and BOWED
 //                                           STRING were, or one changed without levelling)
@@ -19,6 +20,7 @@
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/SmartMix.h"
 #include "../tests/Loudness.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <dirent.h>
@@ -153,7 +155,9 @@ int main(int argc, char** argv) {
     std::string ui = "ui";
     bool write = false, check = false;
     int off = 0;
+    std::vector<std::string> only;
     for (int i = 2; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--only") == 0 && i + 1 < argc) { only.push_back(argv[++i]); continue; }
         if (std::strcmp(argv[i], "--write") == 0) write = true;
         else if (std::strcmp(argv[i], "--check") == 0) check = true;
         else ui = argv[i];
@@ -171,9 +175,12 @@ int main(int argc, char** argv) {
             Json list = Json::parse(readFile(ui + "/presets/" + file), &ok);
             Json& rec = section(kits ? "kits" : "patches");
             std::vector<double> before, after;
+            std::vector<size_t> at; // (which each is in the list)
+            for (size_t i = 0; i < list.size(); ++i) if (only.empty() || std::find(only.begin(), only.end(), list[i]["name"].str("")) != only.end()) at.push_back(i);
             for (int pass = 0; pass < (write ? 3 : 1); ++pass) {
                 std::vector<double> now;
-                for (auto& item : list.items()) {
+                for (const size_t k : at) {
+                    Json& item = list.at(k);
                     const double l = m.preset(item);
                     now.push_back(l);
                     if (!write || pass == 2) continue;
@@ -202,13 +209,13 @@ int main(int argc, char** argv) {
             if (write) {
                 spread(after, "after", file);
                 for (size_t i = 0; i < after.size(); ++i)
-                    if (std::fabs(after[i] - PRESET_TARGET) > 1.5) std::printf("     outside: %s %.1f LUFS (trim %+.1f dB, the most it takes)\n", list[i]["name"].str("?").c_str(), after[i], list[i]["level"].num(0));
+                    if (std::fabs(after[i] - PRESET_TARGET) > 1.5) std::printf("     outside: %s %.1f LUFS (trim %+.1f dB, the most it takes)\n", list[at[i]]["name"].str("?").c_str(), after[i], list[at[i]]["level"].num(0));
                 writeFile(ui + "/presets/" + file, presetsText(list));
             } else {
                 for (size_t i = 0; i < before.size(); ++i) {
                     const bool out = std::fabs(before[i] - PRESET_TARGET) > 1.5;
                     off += out;
-                    if (!check || out) std::printf("     %-22s %6.1f%s\n", list[i]["name"].str("?").c_str(), before[i], out ? "  OUTSIDE 1.5 LU" : "");
+                    if (!check || out) std::printf("     %-22s %6.1f%s\n", list[at[i]]["name"].str("?").c_str(), before[i], out ? "  OUTSIDE 1.5 LU" : "");
                 }
             }
         }
