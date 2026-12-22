@@ -13,7 +13,7 @@ INST = dict(
                   pickHz=3500, pickQ=2.5, symp=.3, relLoss=30, relMs=20, was=True, loud='before', modes=0),
     bass=dict(model=3, sets=['bass'], open=[28, 33, 38, 43], scale=.864, frets=20, B0=[1.3e-4, 1.1e-4, 5e-5, 3e-5], pluck=(.04, [.09, .16], .35), fc=[300, 1500, 4000], pickup=(.02, [.05, .1, .15], .3),
               pickHz=3000, pickQ=1.5, symp=.3, relLoss=25, relMs=25, was=True, loud='before', modes=0),
-    picked=dict(model=4, sets=['picked'], open=[28, 33, 38, 43], scale=.864, frets=20, B0=[9e-5, 8e-5, 6e-5, 5e-5], pluck=(.03, [.08], .3), fc=[1500, 3000, 5000], pickup=(.02, [.05, .1], .2), levels=False, lev=[-36, -27, -21],
+    picked=dict(model=4, sets=['picked'], open=[28, 33, 38, 43], scale=.864, frets=20, B0=[9e-5, 8e-5, 6e-5, 5e-5], pluck=(.03, [.08], .3), fc=[1500, 3000, 5000], pickup=(.02, [.05, .1], .2), levels=False, lev=[-36, -27, -22],
                 pickHz=3000, pickQ=1.5, symp=.3, relLoss=25, relMs=25, was=True, loud='before', modes=0),
     upright=dict(least=(.2, 1e-3), model=5, sets=['upright'], open=[24, 31, 38, 45], scale=1.06, frets=24, B0=[2e-4, 1.5e-4, 3e-5, 2e-5], pluck=(.12, [.2, .3], .5), fc=[500, 700, 1600], Q=(8, 18, 40),
                  relLoss=20, relMs=30, was=True, loud='before'),

@@ -159,6 +159,9 @@ struct Note {
     float level0;               // the modes' summed size at the start
     float ramp, rampStep;       // (unused since the hold below: kept at 1)
     bool box; float xA1[NBOX], xA2[NBOX], xS1[NBOX], xS2[NBOX]; // the body's lateness: all-pass resonances in a chain
+    // another string answering: its mode `at`, and which share of the struck string's mode `from` is that string's own
+    struct Answer { int at, from; float r, i; } ans[NSYM];
+    int nAns;
     int nStr, bodyAt, nBodyM;   // the modes: the string's own first, then the other strings', then the body's (from bodyAt)
     float amp0;                 // the pluck's size (what a hammer, a pull or a fret passed is measured against)
     float scr, scrMul, scrG, sB0, sA1, sA2, sS1, sS2; // the finger on the string: a band of noise, let fall (a slide's scrape, a hammer's tap)
@@ -422,8 +425,13 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
             const double h = nB ? 1 : s88m::pow(10.0, (grid(P.H, cd.f) - grid(P.H, fN[cd.to / (2 * nC)])) / 20);
             // the struck mode takes + a k / d, the open string's - a k / d (through the body at its own frequency)
             n.zr[cd.to] += float(cd.ar); n.zi[cd.to] += float(cd.ai);
+            if (n.nM < MAXM) n.ans[n.nAns++] = { n.nM, cd.to, float(cd.ar), float(cd.ai) }; // (its share, put over the whole below)
             addMode(n, -cd.ar * h, -cd.ai * h, cd.sig, cd.f, finger(cd.f) * 0.5);
         }
+    }
+    for (int i = 0; i < n.nAns; ++i) {
+        Note::Answer& w = n.ans[i]; const float zr = n.zr[w.from], zi = n.zi[w.from], d = zr * zr + zi * zi, ar = w.r, ai = w.i;
+        if (d > 0) { w.r = (ar * zr + ai * zi) / d; w.i = (ai * zr - ar * zi) / d; } else w.r = w.i = 0;
     }
     // the body's low modes, struck: each rises from nothing (sine phase), at its level against the note's
     n.bodyAt = n.nM;
@@ -513,6 +521,19 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     n.at = n.nOut = 0;
 }
 
+// What another string holds is the difference of two modes, its own and a share of the struck string's (startNote): while
+// both ring as they were set going that is right, but a finger on the struck string takes only that string's part. So
+// before one lands each answering string is given its share back: what is left ringing is what it had truly picked up
+void part(Note& n) {
+    for (int i = 0; i < n.nAns; ++i) {
+        Note::Answer& w = n.ans[i]; if (w.at < 0 || w.from < 0) { w.from = -1; continue; }
+        const float zr = n.zr[w.from], zi = n.zi[w.from], ar = zr * w.r - zi * w.i, ai = zr * w.i + zi * w.r;
+        n.zr[w.at] += ar; n.zi[w.at] += ai; w.r = ar; w.i = ai; // (each share is of the mode whole: taken off when all are read)
+    }
+    for (int i = 0; i < n.nAns; ++i) if (n.ans[i].from >= 0) { n.zr[n.ans[i].from] -= n.ans[i].r; n.zi[n.ans[i].from] -= n.ans[i].i; }
+    n.nAns = 0;
+}
+
 void render(Note& n, strings::Modal* port) {
     static_assert(CHUNK==16);
     float* out = n.out;
@@ -585,6 +606,7 @@ void render(Note& n, strings::Modal* port) {
         if (n.releaseAt < 0) n.releaseAt = 0;
         n.releaseAt += CHUNK;
         if (n.releaseAt > n.landAt && n.landDone < 1) {
+            if (n.nAns > 0) part(n);
             const float want = std::min(1.f, float(n.releaseAt - n.landAt) / float(n.landLen));
             // the loss grows as the finger settles: smooth (its square), so the decay bends and does not break
             const float g0 = n.landDone * n.landDone, g1 = want * want;
@@ -600,10 +622,12 @@ void render(Note& n, strings::Modal* port) {
     n.prune -= CHUNK;
     if (n.prune <= 0) {
         n.prune = 256;
-        const float floor = n.level0 * 1e-5f; // (-100 dB under the start)
+        const float floor = std::min(n.level0 * 1e-5f, 5e-7f); // (-100 dB under the start, and never a step to be heard)
         int k = 0, stringsLeft = 0;
+        const auto moved = [&](int from, int to) { for (int i = 0; i < n.nAns; ++i) { if (n.ans[i].at == from) n.ans[i].at = to; if (n.ans[i].from == from) n.ans[i].from = to; } };
         for (int j = 0; j < n.nM; ++j) {
-            if (std::fabs(n.zr[j]) + std::fabs(n.zi[j]) < floor || !std::isfinite(n.zr[j])) continue;
+            if (std::fabs(n.zr[j]) + std::fabs(n.zi[j]) < floor || !std::isfinite(n.zr[j])) { if (n.nAns > 0) moved(j, -1); continue; }
+            if (n.nAns > 0 && k != j) moved(j, k);
             if (j < n.nStr) ++stringsLeft;
             n.zr[k] = n.zr[j]; n.zi[k] = n.zi[j]; n.pr[k] = n.pr[j]; n.pi[k] = n.pi[j]; n.dmp[k] = n.dmp[j]; n.turn[k] = n.turn[j]; n.fed[k] = n.fed[j]; n.top[k] = n.top[j]; n.part[k] = n.part[j];
             ++k;
@@ -696,10 +720,20 @@ void block(kind::Mem m, const kind::Ctl& c) {
     }
     n.bend = r;
 }
+// What the body gives back to the string (kind::bridgeReturn), by what each mode loses at the bridge. The loss of the
+// finger that stops the note is not the bridge's: counted, the body pushed a damped string harder than a ringing one,
+// a step every CHUNK, heard as a hiss at the note off
+void bridgeReturn(Note& n, float reaction) {
+    const float g = 2 * n.landDone * n.landDone;
+    for (int j = 0; j < n.nM && j < 6; ++j) {
+        const float loss = 1.f - (n.pr[j] * n.pr[j] + n.pi[j] * n.pi[j]) - g * n.dmp[j];
+        if (loss > 0 && loss < .1f) n.zr[j] += reaction * loss / (j + 1);
+    }
+}
 float tick(kind::Mem m, float) {
     Note& n = noteOf(m);
     if (n.phase == 2) return 0;
-    if (m.reaction != 0 && n.phase == 1) kind::bridgeReturn(n, m.reaction*1.f);
+    if (m.reaction != 0 && n.phase == 1) bridgeReturn(n, m.reaction);
     if (n.at >= n.nOut) {
         if (m.st && n.phase == 1)
             kind::state<strings::Modal>(m).drive(n,std::min(n.nStr,n.nM),CHUNK);
@@ -707,7 +741,7 @@ float tick(kind::Mem m, float) {
     }
     if(m.incident && m.st){
         *m.incident=kind::state<strings::Modal>(m).bridgeDrive[n.at];
-        if(n.phase==1)kind::bridgeReturn(n,m.returning*.35f);
+        if(n.phase==1)bridgeReturn(n,m.returning*.35f);
     }
     return n.out[n.at++];
 }
@@ -721,11 +755,12 @@ bool done(kind::Mem m) { return noteOf(m).phase == 2; }
 // other strings' and the box's modes move whole (nothing touched them); the string's own partials at the same pitch
 // keep a share (the finger rests on the string a moment before it lets go: the highs go), at their own phase, so no
 // two plucks of a ringing string are the same. Partials the new length has no place for stay behind and die
-void inherit(float* mem, const float* was, float* live) {
+void inherit(float* mem, float* was, float* live) {
     Note& n = *reinterpret_cast<Note*>(mem);
-    const Note& o = *reinterpret_cast<const Note*>(was);
+    Note& o = *reinterpret_cast<Note*>(was);
     Note* l = reinterpret_cast<Note*>(live);
     if (o.phase != 1 || n.phase != 1 || o.sr != n.sr || o.nM <= 0 || o.nM > MAXM) return;
+    part(o); if (l) part(*l); // (the finger takes the struck string's part, not what the others picked up)
     float ang[MAXM];
     for (int j = 0; j < n.nM; ++j) ang[j] = float(s88m::atan2(double(n.pi[j]), double(n.pr[j])));
     for (int j = 0; j < o.nM; ++j) {
