@@ -186,6 +186,14 @@ def _raw_row_view(st, ti)
     end
     return v
   end
+  # no view of its own: the page's
+  let page = st.tab
+  if page == "mix"
+    return "sound"
+  end
+  if page == "lanes" or page == "ops" or page == "sound"
+    return page
+  end
   return "arrange"
 end
 

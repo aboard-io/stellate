@@ -100,5 +100,7 @@ Press **OPEN IN THE TIMELINE** on that last box. The song becomes your project, 
 
 - [How the REPL thinks](repl.md) is a faster way to type notes.
 - [An acid line from nothing](acid.md) takes one bass line a long way.
+- [The timeline and its rows](timeline.md) builds a whole song out of sections.
+- [A sound from four operators](sound.md) makes a sound of your own.
 - [The grand tour](grand-tour.md) puts the whole machine in one piece.
 - [How these documents work](documents.md) shows how to write one.

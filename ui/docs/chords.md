@@ -1,6 +1,6 @@
 # Chords and voices
 
-<!-- Writing 1 -->
+<!-- Writing 2 -->
 
 A track that is POLY plays as many notes as you give it. This page starts with one chord and ends with four voices that move as little as they can.
 

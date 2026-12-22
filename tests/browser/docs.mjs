@@ -27,7 +27,7 @@ try {
     console.log('ok   ' + d.name + ': ' + r.length + ' cells, ' + r.filter(c => c.music).length + ' heard');
   }
   if (!only.length) {
-    for (const h of links) { await page.evaluate(x => { location.hash = x; }, h); await page.waitForTimeout(700); assert.equal(await page.evaluate(() => location.hash), h, 'a link that leads nowhere'); }
+    for (const h of links) { await page.evaluate(x => { location.hash = x; }, h); await page.waitForTimeout(700); const at = await page.evaluate(() => location.hash); assert(at === h || at.startsWith(h + '/'), 'a link that leads nowhere: ' + h + ' went to ' + at); /* (a list opens at its first item) */ }
     console.log('ok   ' + links.size + ' links out of the documents');
 
     // pictures are drawn

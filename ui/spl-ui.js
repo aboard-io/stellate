@@ -380,6 +380,7 @@ function ensureUnifiedLibIndex() {
         for (const x of data.repertoire || []) P[x.id] = x.path;
         for (const x of splScripts.examples || []) { x.id = 'example-' + x.id; P[x.id] = x.path; }
       }
+      if (data && window.S88SysModules) data.manual = (data.manual || []).filter(m => !window.S88SysModules.manualDoc(m.id)); // (a chapter a document has replaced: the document is listed)
       if (data) for (const x of data.micro || []) { const e = (splScripts.effects || []).find(y => y.makes === x.name || y.name === x.name); if (e) x.path = e.path; } // (the script that makes it)
       for (const k of ['studios', 'racks', 'pictures']) if (data && data[k]) data[k] = data[k].map(x => Object.assign({}, x, (splScripts[k] || []).find(y => y.id === x.id))); // (their own names and words)
       unifiedLibRuntime.loading = false;
@@ -531,7 +532,7 @@ const WB_SPL_LIBS = [
   'genre-ears', 'genre-room', 'genres', 'gm-bank', 'gm-bank-ext', 'grooves',
   'lesson', 'lists', 'mangles', 'music', 'neon', 'notes', 'palettes', 'panels', 'parts',
   'presets', 'rhythm', 'river-form', 'room', 'sdk', 'songs', 'studio', 'studios',
-  'writing',
+  'widgets', 'writing',
 ];
 const WB_PATCH_BANKS = [
   'bass', 'bell', 'brass', 'built', 'chip', 'four-op', 'fx', 'guitar', 'init',
@@ -1137,6 +1138,11 @@ function wbGetFilteredMethods() {
 
 function wbBuildManualDoc(obj) {
   const lines = [];
+  if (Array.isArray(obj)) { // (the icons: families of them, each a name and what it is a picture of)
+    lines.push('# ICONS');
+    for (const f of obj) lines.push('', '## ' + f.title, '', ...(f.icons || []).map(i => i.name + ': ' + i.is));
+    return lines.join('\n');
+  }
   if (obj.title) lines.push('# ' + obj.title);
   if (obj.lead) lines.push('', String(obj.lead));
   if (Array.isArray(obj.about) && obj.about.length) {
@@ -7971,6 +7977,7 @@ async function dispatchAction(act, ev, el) {
             badge: cat === 'racks' ? 'RACK' : 'STUDIO',
             path: it.path || ('spl/' + cat + '/' + id + '.spl'),
             splCat: cat,
+            source: ui.wb_sel_id === id && wbRuntime.dirty ? wbWholeSource() : '', // (edited: what the editor shows is what runs)
           });
         }
         saveUiStateSync();
@@ -8178,7 +8185,8 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'learn_open_manual': {
-      ui.learn_manual_id = String(act.id || 'machine');
+      ui.learn_manual_id = String(act.id || 'icons');
+      if (openManualDoc(ui.learn_manual_id)) return;
       loadLearnManual(ui.learn_manual_id);
       return;
     }
@@ -8322,7 +8330,7 @@ async function dispatchAction(act, ev, el) {
       const rawV = act.view === 'mix' ? 'sound' : act.view;
       const nextView = (rawV === 'lanes' || rawV === 'ops' || rawV === 'sound') ? rawV : 'arrange';
       ui.active_track = ti;
-      if (nextView === 'arrange') delete ui.row_views[String(ti)];
+      if (nextView === (['lanes', 'ops', 'sound'].includes(ui.tab) ? ui.tab : ui.tab === 'mix' ? 'sound' : 'arrange')) delete ui.row_views[String(ti)]; // (the page's own)
       else ui.row_views[String(ti)] = nextView;
       ui.cell_pop = null;
       if (nextView === 'sound' && s.tracks[ti]) {
@@ -11263,7 +11271,7 @@ async function dispatchAction(act, ev, el) {
             let obj = null;
             try { obj = JSON.parse(txt); } catch (e) {}
             if (obj && typeof obj === 'object') {
-              wbRuntime.meta = Object.assign({ type: 'manual', id }, obj);
+              wbRuntime.meta = Object.assign({ type: 'manual', id }, Array.isArray(obj) ? { title: 'ICONS', areas: obj.map(f => ({ name: f.title, text: (f.icons || []).map(i => i.name).join(', ') })) } : obj);
               wbApplyLoadedSource(wbBuildManualDoc(obj), 'manual', id, opts);
               return;
             }
@@ -19796,6 +19804,8 @@ function syncAddress() {
 async function openAddress(hash) {
   const view = window.S88Routes.parse(hash);
   if (!view) return tryImportFromHash(hash);
+  const doc = view.at[1] === 'manual' && window.S88SysModules && window.S88SysModules.manualDoc(view.at[2]); // (#/open/manual/mix, #/modules/manual/manual:mix)
+  if (doc) view.at = ['docs', doc];
   if (hash === lastAddress) return true;
   routing++;
   try { await applyView(view); await renderNow(); } finally { routing--; }
@@ -19805,6 +19815,12 @@ async function openAddress(hash) {
   return true;
 }
 
+/** a chapter of the old manual, asked for by its name: the document that has replaced it, opened. False if none has */
+function openManualDoc(id) {
+  const doc = window.S88SysModules && window.S88SysModules.manualDoc(id);
+  if (doc) location.hash = '#/docs/' + doc;
+  return !!doc;
+}
 async function applyView(v) {
   const act = a => dispatchAction(a, null, null), s = song(), [page, a, b, c] = v.at, [over, x, y, z] = v.over;
   const inSong = (n, list) => clamp((Number(n) || 1) - 1, 0, Math.max(0, list.length - 1));
@@ -21391,11 +21407,7 @@ const LEARN_TUTORIALS = [
   { id: 'return', title: 'Return' },
 ];
 const LEARN_MANUAL_FALLBACK = [
-  { id: 'arrange', title: 'Arrange', file: 'arrange.json' },
-  { id: 'chords', title: 'Chords', file: 'chords.json' },
-  { id: 'sound', title: 'Sound', file: 'sound.json' },
-  { id: 'mix', title: 'Mix', file: 'mix.json' },
-  { id: 'cubes', title: 'Cubes', file: 'cubes.json' },
+  { id: 'icons', title: 'ICONS', file: 'icons.json' },
 ];
 const EAR_INTERVALS = [
   { label: 'm2', semi: 1 }, { label: 'M2', semi: 2 }, { label: 'm3', semi: 3 }, { label: 'M3', semi: 4 },
@@ -21609,13 +21621,14 @@ function ensureLearnDataLoaded() {
   if (tab === 'fux' && learnRuntime.loadedCourse !== 'counterpoint') loadLearnCourse('counterpoint');
   if (tab === 'courses' && learnRuntime.loadedCourse !== (ui.learn_course_id || 'counterpoint')) loadLearnCourse(ui.learn_course_id || 'counterpoint');
   if (tab === 'tutorials' && learnRuntime.loadedTut !== (ui.learn_tut_id || 'acid')) loadLearnTutorial(ui.learn_tut_id || 'acid');
-  if (tab === 'manual' && learnRuntime.loadedManual !== (ui.learn_manual_id || 'machine')) loadLearnManual(ui.learn_manual_id || 'machine');
+  if (tab === 'manual' && learnRuntime.loadedManual !== (ui.learn_manual_id || 'icons')) loadLearnManual(ui.learn_manual_id || 'icons');
   if (tab === 'ear' && !learnRuntime.ear.target) newEarQuestion(false);
 }
 
 function makeStudioHost() {
   const lHost = getLearnHost();
   return {
+    toast: showS88Toast,
     getSong: () => song(),
     melodicTrack: lHost.melodicTrack,
     changed: ti => { if (ti >= 0) ui.active_track = ti; flushDraftSync(); scheduleRender(); },

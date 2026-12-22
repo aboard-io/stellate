@@ -93,7 +93,7 @@ Every heading and every box has an address: click a heading, or a box's number, 
 ## Writing one
 
 1. Make `ui/docs/my-page.md`. Start it with a `#` title.
-2. Under the title put a comment with its shelf and its place on it, such as `Sounds 6`, in the form this page uses. The shelves are Start here, Sounds, Writing, Pictures and Follow along.
+2. Under the title put a comment with its shelf and its place on it, such as `Sounds 6`, in the form this page uses. The shelves are Start here, Pieces, Writing, Sounds, Arranging and mixing, Pictures, Scripting, The Studio and Follow along.
 3. Write. Put SPL in fences marked `spl`.
 4. Run `node tools/docs_index.mjs`, which lists it in the Library.
 5. Run `node tests/browser/docs.mjs my-page`, which runs every box on it.

@@ -1,6 +1,6 @@
 # Write an effect and hear it
 
-<!-- Sounds 5 -->
+<!-- Sounds 7 -->
 
 An effect is a small program the engine runs for every sample, 48,000 times a second or so. You can write one in SPL and hear it a moment later. This page writes three.
 

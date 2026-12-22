@@ -585,7 +585,7 @@ function parseManualJson(data) {
   const blocks = [];
   if (Array.isArray(data)) {
     blocks.push({ kind: 'title', txt: 'ICONS' });
-    blocks.push({ kind: 'lead', txt: 'Visual guide to the symbols and studio emblems used across the machine.' });
+    blocks.push({ kind: 'lead', txt: 'Every icon in the machine, by where it is used, and what it is a picture of.' });
     for (const fam of data) {
       if (!fam || typeof fam !== 'object') continue;
       blocks.push({ kind: 'section', txt: String(fam.title || fam.family || 'ICONS').toUpperCase() });

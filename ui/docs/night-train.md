@@ -1,0 +1,340 @@
+# Night train
+
+<!-- Pieces 2 -->
+
+This is a song about a train, sixteen bars long, with the view from the window. You set the speed, name the town it goes through, and choose if there is a tunnel and if it snows.
+
+## Your journey
+
+A hyphen after part of a word says that the word goes on, so `Lan- cas- ter` is three syllables and is sung as three notes.
+
+```spl
+use "songs"
+use "neon"
+use "theory"
+use "notes"
+use "widgets"
+let town = field("town", "The town", 32, "Lan- cas- ter")
+let speed = slider("speed", "Speed", 88, 168, 126)
+let tunnel = toggle("tunnel", "A tunnel", true)
+let snow = toggle("snow", "Snow", true)
+let whistle = xypad("whistle", "Far to near", "Low to high", 60, 40)
+```
+
+## The wheels
+
+The sound of a train on old rails is the gaps between the rails. Each carriage has a pair of wheels at both ends. So you hear two knocks, a space, two knocks. Over it a brush plays sixteenths, leaning on the second eighth of each beat. Drummers have called that a train beat for as long as there have been trains.
+
+```spl
+def wheels()
+  drums(0, "WHEELS", "BRUSH", 78, [0, 0, 10])
+  beat("RAILS", {K: "xX......xX......", S: "xxXxxxXxxxXxxxXx", T: "........x......."}, 66, 40, 104, 0)
+end
+def ground()
+  song.key value=2
+  song.scale value="MINOR"
+  setup(1, 1, "BASS", 76, [0, 0, 0])
+  preset.load for="patch" name="SUB BASS" t=1
+  phrase.put t=1 bar=1 bars=4 text="d2@2 a2@2 d2@2 a2@2 d2@2 a2@2 c3@2 a2@2 | d2@2 a2@2 d2@2 a2@2 f2@2 g2@2 a2@2 c3@2 | bb1@2 f2@2 bb1@2 f2@2 bb1@2 f2@2 a2@2 f2@2 | c2@2 g2@2 c2@2 g2@2 c2@2 e2@2 g2@2 bb2@2"
+  setup(3, 0, "ENGINE", 56, [0, 22, 24])
+  preset.load for="patch" name="POLY SYNTH" t=3
+  phrase.put t=3 bar=1 bars=4 text="~@2 [d3,f3,a3,e4]@1 ~@5 [d3,f3,a3,e4]@1 ~@7 | ~@2 [d3,f3,a3,e4]@1 ~@5 [d3,f3,c4,e4]@1 ~@7 | ~@2 [bb2,f3,a3,d4]@1 ~@5 [bb2,f3,a3,d4]@1 ~@7 | ~@2 [c3,e3,bb3,d4]@1 ~@5 [c3,e3,g3,bb3]@1 ~@7"
+end
+song.init
+song.name value="ON THE RAILS"
+song.bpm value=speed.value
+wheels()
+ground()
+section.bars k=0 bars=4
+```
+
+## The whistle
+
+An American engine's whistle is several pipes blown at once, tuned to a chord. The chord that people remember has a sixth in it, and it is neither glad nor sad. Two long, one short, one long is what it blows before a crossing.
+
+```spl
+def blow(at, far, high)
+  let out = []
+  let root = 57 + round(high / 100 * 12)
+  for call_ in [[0, 6], [8, 6], [16, 2], [20, 10]]
+    for up in [0, 3, 7, 9] as i
+      push(out, {s: at + call_[0], n: root + up, l: call_[1], v: round(34 + far * 0.7 - i * 3)})
+    end
+  end
+  return out
+end
+def whistle_track(notes, far)
+  setup(5, 0, "WHISTLE", round(40 + far * 0.3), [0, 0, round(70 - far * 0.5)])
+  preset.load for="patch" name="REED PIPE" t=5
+  track.select t=5
+  pattern.len value=256
+  note.add notes=notes
+end
+song.init
+song.name value="WHISTLE"
+song.bpm value=speed.value
+wheels()
+whistle_track(blow(4, whistle.x, whistle.y), whistle.x)
+section.bars k=0 bars=4
+```
+
+## The crossing
+
+A bell at a road crossing always rings the same note. From a train it does not. While you come nearer it sounds a little high, and as you pass it drops. It also goes from ahead to behind, which is here from right to left.
+
+```spl
+def crossing(at)
+  let out = []
+  for i in range(16)
+    let near = 1 - abs(i - 7.5) / 8
+    push(out, {s: at + i * 2, n: (i % 2 == 0 ? 81 : 78) - (i > 7 ? 1 : 0), l: 1, v: round(24 + near * 92)})
+  end
+  return out
+end
+def crossing_track(at)
+  setup(4, 0, "CROSSING", 66, [0, 0, 24])
+  preset.load for="patch" name="STRUCK BELL" t=4
+  track.select t=4
+  pattern.len value=256
+  note.add notes=crossing(at)
+  let where_ = list(256, 64)
+  for i in range(32)
+    where_[at + i] = round(120 - i * 3.6)
+  end
+  lane("PAN", where_)
+end
+song.init
+song.name value="THE CROSSING"
+song.bpm value=speed.value
+wheels()
+crossing_track(16)
+section.bars k=0 bars=4
+```
+
+## The words
+
+The guard calls the town on one note and lets the last syllable fall, however many there are. The verse is written out.
+
+```spl
+def calling(town, at)
+  let bits = []
+  for w in split(trim(town), " ")
+    if len(w) > 0
+      push(bits, w)
+    end
+  end
+  let words = concat_(["next", "stop"], slice(bits, 0, min(8, len(bits))))
+  let out = []
+  for w in words as i
+    let end_ = i == len(words) - 1
+    push(out, {s: at + i * 3 + (i > 1 ? 3 : 0), n: end_ ? 57 : 62, l: end_ ? 6 : 2, v: 100})
+  end
+  return {notes: out, words: join(words, " ")}
+end
+def concat_(a, b)
+  let out = copy(a)
+  for x in b
+    push(out, x)
+  end
+  return out
+end
+def verse(at)
+  let out = []
+  for x in [[0, 62, 2], [2, 65, 2], [4, 69, 4], [8, 67, 2], [10, 65, 2], [12, 67, 4], [18, 69, 2], [20, 67, 2], [22, 65, 2], [24, 64, 2], [26, 62, 6], [32, 65, 2], [34, 65, 2], [36, 70, 4], [40, 69, 2], [42, 67, 2], [44, 69, 4], [50, 67, 2], [52, 64, 2], [54, 67, 2], [56, 72, 8]]
+    push(out, {s: at + x[0], n: x[1], l: x[2], v: 96})
+  end
+  return out
+end
+def voice(town, at, from)
+  let call_ = calling(town, at)
+  singer(6, "GUARD", 2, 88, 0, [16, 0, 34])
+  track.select t=6
+  pattern.len value=256
+  sing(concat_(call_.notes, verse(from)), call_.words + " all the lights are go- ing by some- bo- dy's still a- wake I will be there when the morn- ing comes back")
+end
+song.init
+song.name value="THE GUARD"
+song.bpm value=speed.value
+wheels()
+ground()
+voice(town.value, 0, 48)
+section.bars k=0 bars=8
+```
+
+## The window
+
+There are four layers, from the back: the hills and the town, the poles by the line, the snow, and the carriage you sit in. The nearer a thing is, the faster it goes by. That is all there is to it, and the eye believes it.
+
+```spl
+# little squares in one shape: W by H at each place, each joined to one corner by a line too thin to see
+def panes(places, w, h)
+  let out = []
+  for p in places
+    push(out, places[0])
+    push(out, [p[0], p[1]])
+    push(out, [p[0] + w, p[1]])
+    push(out, [p[0] + w, p[1] + h])
+    push(out, [p[0], p[1] + h])
+    push(out, [p[0], p[1]])
+  end
+  return out
+end
+def hills(width, low, high, n)
+  let out = [[0, 200]]
+  for i in range(n)
+    push(out, [round(i * width / (n - 1)), round(low - (high * (0.5 + 0.5 * sin(i * 2.4)) * (0.6 + 0.4 * sin(i * 0.9))))])
+  end
+  push(out, [width, 200])
+  return out
+end
+def view(inks, stop)
+  motion.scene value=0
+  motion.new slot=0 bars=16 palette=inks
+  motion.bg value=1
+  disc(236, 46, 34, 34, 2)
+  disc(228, 42, 30, 30, 1)
+  paper(0, 0, hills(760, 128, 44, 30), 3)
+  glide(0, 0, 0)
+  glide(256, -420, 0)
+  paper(0, 0, hills(1500, 160, 30, 40), 4)
+  glide(0, 0, 0)
+  glide(256, -1160, 0)
+  # the town: roofs, then lit windows
+  paper(700, 0, [[0, 200], [0, 120], [20, 104], [40, 120], [40, 98], [90, 98], [90, 126], [120, 126], [120, 84], [132, 60], [144, 84], [144, 130], [190, 130], [205, 114], [220, 130], [220, 104], [280, 104], [280, 200]], 5)
+  glide(stop - 24, 700, 0)
+  glide(stop + 40, -500, 0)
+  paper(700, 0, panes([[8, 130], [24, 130], [48, 106], [76, 122], [98, 136], [128, 96], [128, 112], [198, 140], [228, 112], [244, 112]], 7, 9), 6)
+  glide(stop - 24, 700, 0)
+  glide(stop + 40, -500, 0)
+  motion.at value=0
+  motion.air ch=3
+end
+def poles(inks)
+  motion.scene value=1
+  motion.new slot=1 bars=1 palette=inks
+  motion.bg value=0
+  let posts = []
+  for i in range(7)
+    let x = i * 160
+    for c in [[x, 176], [x, 70], [x - 9, 70], [x - 9, 66], [x + 13, 66], [x + 13, 70], [x + 4, 70], [x + 4, 176]]
+      push(posts, c)
+    end
+  end
+  paper(0, 0, posts, 7)
+  glide(0, 60, 0)
+  glide(16, -580, 0)
+  motion.at value=0
+  motion.air ch=2
+  vid.blend ch=2 value=4
+end
+def carriage(inks, town, cross, stop, dark)
+  motion.scene value=2
+  motion.new slot=2 bars=16 palette=inks
+  motion.bg value=0
+  # the crossing's two lamps
+  for i in range(2)
+    disc(400, 100 + i * 24, 16, 16, 9)
+    glide(cross + 12, 400, 100 + i * 24)
+    glide(cross + 19, -80, 100 + i * 24)
+  end
+  # the board with the town's name
+  let name = upper(join(split(town, "- "), ""))
+  box(520, 118, 40 + len(name) * 13, 30, 10)
+  glide(stop, 520, 118)
+  glide(stop + 14, -200, 118)
+  caption(name, 520, 118, 20, 11)
+  glide(stop, 520, 118)
+  glide(stop + 14, -200, 118)
+  if dark
+    box(520, 100, 380, 200, 12)
+    glide(158, 520, 100)
+    glide(160, 160, 100)
+    glide(190, 160, 100)
+    glide(192, -200, 100)
+    disc(400, 84, 20, 10, 13)
+    for i in range(7)
+      glide(162 + i * 4, 400, 84)
+      glide(164.9 + i * 4, -80, 84)
+    end
+  end
+  box(160, 7, 320, 14, 14)
+  box(160, 188, 320, 30, 14)
+  box(160, 172, 320, 5, 15)
+  box(7, 100, 14, 200, 14)
+  box(313, 100, 14, 200, 14)
+  box(160, 92, 7, 160, 15)
+  # the cup on the sill jumps at the rail joints
+  paper(222, 160, [[-8, -9], [8, -9], [8, -6], [12, -6], [12, 3], [7, 3], [6, 9], [-6, 9]], 8)
+  for i in range(16)
+    glide(i * 16, 222, 163)
+    glide(i * 16 + 1, 222, 159)
+  end
+  motion.at value=0
+  motion.air ch=0
+  vid.blend ch=0 value=4
+end
+def out_of_the_window(town, cross, stop, dark, snow)
+  let inks = [[1, 1, 1, 4], [2, 15, 15, 11], [3, 2, 3, 7], [4, 1, 2, 4], [5, 1, 1, 2], [6, 15, 12, 4], [7, 3, 2, 3], [8, 14, 14, 13], [9, 15, 2, 2], [10, 1, 5, 11], [11, 15, 15, 15], [12, 1, 1, 1], [13, 15, 9, 3], [14, 7, 3, 2], [15, 11, 6, 3]]
+  view(inks, stop)
+  poles(inks)
+  carriage(inks, town, cross, stop, dark)
+  if snow
+    vid.gen ch=1 value=4
+    vid.preset ch=1 k=2
+    vid.fader ch=1 value=170
+    vid.blend ch=1 value=2
+  end
+end
+```
+
+## Night train
+
+The tunnel takes the high sounds away from the wheels and the engine, and brings the walls nearer. In the bar before it, the whistle blows.
+
+```spl
+def muffled(t)
+  track.select t=t
+  let n = song.tracks[t].patterns[0].len
+  let s = copy(song)
+  let p = s.tracks[t].patterns[0]
+  let long = []
+  for from in range(0, 256, n)
+    for x in p.notes
+      let o = copy(x)
+      o.s = x.s + from
+      push(long, o)
+    end
+  end
+  p.notes = long
+  p.len = 256
+  song.put value=s
+  let highs = list(256, 64)
+  for i in range(158, 194)
+    highs[i] = 14
+  end
+  lane("EQ HIGH", highs)
+end
+song.init
+song.name value="NIGHT TRAIN"
+song.bpm value=speed.value
+preset.load for="fx" slot=2 name="LONG HALL"
+section.bars k=0 bars=16
+wheels()
+ground()
+if tunnel.value
+  muffled(0)
+  muffled(3)
+end
+whistle_track(concat_(blow(4, whistle.x, whistle.y), tunnel.value ? blow(136, 100, whistle.y) : []), whistle.x)
+crossing_track(40)
+voice(town.value, 80, 194)
+out_of_the_window(town.value, 40, 84, tunnel.value, snow.value)
+```
+
+## Try this
+
+Send it to a place you know. Type its name with a hyphen and a space where the syllables join. Then change the verse in [The words](#the-words): a syllable for each note, and there are 21 notes.
+
+- [The machine that sings](voices.md) for the voice.
+- [Scenes, layers and transitions](video.md) for the four layers.
+- [A tree in four seasons](tree.md) and [The clock shop](clocks.md) are the other two pieces.

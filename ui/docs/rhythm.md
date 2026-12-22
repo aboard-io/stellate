@@ -1,6 +1,6 @@
 # Rhythm from numbers
 
-<!-- Writing 3 -->
+<!-- Writing 4 -->
 
 Many of the world's rhythms are one sum: spread some hits over some steps as evenly as they will go. This page builds a groove from that and then bends it.
 

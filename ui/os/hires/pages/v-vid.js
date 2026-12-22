@@ -1042,7 +1042,7 @@ function source(x, y, w, h, s) {
   const i = vid.ui().sel | 0, gen = vid.get(s, i, 'gen'), list = vid.knobList(s, i), pre = vid.PRESETS[gen] || [];
   const block=vid.layerBlock(s,i), more=K.isMore('vid.source');
   const pr = block ? 264 : 166, pt = 'CREATE · ' + gen; // (a narrow page: the source's name alone, the tab says CREATE)
-  panel(x, y, w, h, G.tw(pt, 'head') > w - pr - 16 ? G.fit(gen, w - pr - 16, 'head') : pt, { own: CHCOL[i], right: pr });
+  panel(x, y, w, h, G.tw(pt, 'ui') > w - pr - 16 ? G.fit(gen, w - pr - 16, 'ui') : pt, { own: CHCOL[i], right: pr });
   if (block) K.button('vid.restore',x+w-260,y+1,96,18,{cmd:block.cmd,args:{ch:i},
     label:block.action,icon:'vidSolo',tip:block.tip,on:false});
   K.seg('vid.srcCh', x + w - 160, y + 1, 100, 18, { items: CH.map(k => ({ cmd: 'vid.sel', args: { ch: k }, label: String(k + 1) })), col: 'amber', ink: 'black', idOf: k => 'vid.srcCh' + k });

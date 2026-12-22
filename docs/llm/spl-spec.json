@@ -5473,6 +5473,9 @@
     "notes.abc": [
       "value"
     ],
+    "notes.svg": [
+      "value"
+    ],
     "notes.transpose": [
       "d",
       "value"
@@ -7493,7 +7496,10 @@
       "name",
       "value"
     ],
-    "staff.n.": [],
+    "staff.n.": [
+      "idxs",
+      "value"
+    ],
     "step.pitch": [
       "n",
       "s",

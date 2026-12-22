@@ -157,9 +157,11 @@ const after = (made, i) => made.map((p, k) => (p.needs.includes(i) ? k : -1)).fi
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const CONTROLS = ['slider', 'knob', 'choice', 'toggle', 'xy', 'steps', 'grid', 'cube', 'field'];
 const control = v => isMap(v) && CONTROLS.includes(v.kind) && typeof v.key === 'string';
+/** the controls in a value: one, or a list of them (a panel, made in a loop) */
+const controls = v => control(v) ? [v] : Array.isArray(v) && v.length && v.every(control) ? v : [];
 /** 'control' | 'notes' | 'hits' | 'steps' | 'wave' | 'value' */
 function shape(v) {
-  if (control(v)) return 'control';
+  if (controls(v).length) return 'control';
   if (Array.isArray(v) && v.length) {
     if (v.every(x => isMap(x) && typeof x.s === 'number' && typeof x.n === 'number')) return v.every(x => x.n < 8) ? 'hits' : 'notes';
     if (v.length >= 4 && v.length <= 64 && (v.every(x => typeof x === 'boolean') || v.every(x => x === 0 || x === 1))) return 'steps';
@@ -168,5 +170,5 @@ function shape(v) {
   return 'value';
 }
 
-root.S88DocCells = { VIEWS, STARTS, CONTROLS, read, inline, link, slug, hash, plain, facts, doing, plan, after, control, shape };
+root.S88DocCells = { VIEWS, STARTS, CONTROLS, read, inline, link, slug, hash, plain, facts, doing, plan, after, control, controls, shape };
 })(typeof window !== 'undefined' ? window : globalThis);

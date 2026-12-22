@@ -10,7 +10,7 @@
 //   #/docs/acid/the-filter               a document, and a heading or a cell (cell-3) in it
 //   #/rack   #/components               SYS: the rack, the component library
 // then ?section=3&track=2 (counted from 1), view=sound (every row's view), rows=2.sound,5.ops, and what is open over
-// it all: over=notes/1/2/1 (section, track, pattern), over=chords/1/3, over=mixer...
+// it all: over=notes/1/2/1 (section, track, pattern), over=chords/1/3, over=menu...
 // A shared song (#s=) and a shared sound (#p=) are n9-pack.js's: isRoute says no to them.
 (function (root) {
 'use strict';

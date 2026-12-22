@@ -1,6 +1,6 @@
 # Instruments made of parts
 
-<!-- Sounds 3 -->
+<!-- Sounds 4 -->
 
 A sampled piano is a set of recordings. A modelled one is a hammer, a string and a board, worked out as you play. You can change the hammer. You can also build something nobody has made.
 

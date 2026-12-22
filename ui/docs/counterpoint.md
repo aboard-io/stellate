@@ -1,6 +1,6 @@
 # Two tunes at once
 
-<!-- Writing 4 -->
+<!-- Writing 5 -->
 
 Counterpoint is writing a second tune that goes with the first and is still a tune by itself. It has rules, and rules can be checked by a machine.
 

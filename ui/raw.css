@@ -5045,11 +5045,23 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
 }
 
 .raw-man-icon-row {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  column-gap: 12px;
+  align-items: start;
   padding: 6px 0;
   border-bottom: 1px solid var(--line);
 }
 
+.raw-man-icon {
+  grid-row: 1 / 3;
+  width: 40px;
+  height: 40px;
+  color: var(--ink);
+}
+
 .raw-man-icon-nm {
+  grid-column: 2;
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 900;
@@ -5057,6 +5069,7 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
 }
 
 .raw-man-icon-desc {
+  grid-column: 2;
   margin: 2px 0 0 0;
   font-size: 13px;
   line-height: 1.45;
