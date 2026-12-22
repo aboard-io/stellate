@@ -82,6 +82,7 @@ push(presets, patch({
 
 push(presets, patch({
   name: "Soft steel guitar", was: ["TWELVE STRING"], cat: "Guitar", group: "Acoustic guitar", tags: ["pick"],
+  retired: "The six-string steel guitar's recording, with no octave strings. Use 'Twelve-string, model'.",
   about: "The recorded steel guitar with a longer release, panned note by note.",
   patch: {
     cut: 96, keytrack: 35, fenv: 14, menv: {a: 0, d: 900, r: 400}, panMode: 2, width: 25,
@@ -98,6 +99,7 @@ push(presets, patch({
 
 push(presets, patch({
   name: "Short nylon guitar", was: ["UKULELE"], cat: "Guitar", group: "Acoustic guitar", tags: ["finger"],
+  retired: "The nylon guitar's recording, let go sooner. Use 'Ukulele, model'.",
   about: "The recorded nylon guitar cut shorter; its strum is a ukulele's.",
   patch: {
     cut: 99, keytrack: 35, fenv: 12, menv: {a: 0, d: 400},
@@ -147,6 +149,23 @@ push(presets, patch({
   patch: {
     filter: 0, slop: 0,
     ops: [{type: "GUITAR", wave: 1, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
+}))
+
+# Six pairs of strings: the second of each an octave up and a hair sharp, fading over the top strings, whose pairs are
+# unisons.
+push(presets, patch({
+  name: "Twelve-string, model", cat: "Guitar", group: "Acoustic guitar", tags: ["pick"],
+  about: "Each string doubled by a thin one an octave up.",
+  patch: {
+    filter: 0, slop: 3,
+    ops: [
+      {type: "GUITAR", wave: 1, vel: 0, pos: 70, posY: 58, posZ: 0, damp: 52, snap: 50, cons: 60},
+      {type: "GUITAR", wave: 1, ratio: 5, fine: 4, level: 55, vel: 0, pos: 78, posY: 50, posZ: 0, damp: 50, snap: 40, cons: 40},
+      {type: "OFF"}, {type: "OFF"},
+    ],
+    mod: [{src: 6, dst: "OP B LEVEL", amt: -40}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
 }))

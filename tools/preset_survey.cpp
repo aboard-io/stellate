@@ -1,7 +1,7 @@
 // The factory's sounds measured, for the library (docs/PRESET-LIBRARY.md, tools/library.js): every patch and kit of
 // ui/presets rendered through the engine alone and described in numbers. Nobody listens here.
 //
-//   build/s88survey [ui] [part K N] [--only NAME]...  > survey.jsonl     one JSON object a line, a preset each:
+//   build/s88survey [ui] [part K N] [--only NAME]... [--wav DIR]  > survey.jsonl     one JSON object a line, a preset each:
 //     home       the note it is measured at (its `home`, else C3), a kit's pads in turn
 //     lufs       the loudest 400 ms at home, velocity 100, held a second; peak: its largest sample (dBFS, before the master)
 //     dc         the mean of the held note against its RMS; attack: ms to within 6 dB of its loudest 10 ms
@@ -16,6 +16,7 @@
 #include "../src/stellate88/Studio.h"
 #include "../tests/Loudness.h"
 #include "../tests/Pitch.h"
+#include "preset_names.h"
 #include <cstdio>
 #include <cstring>
 #include <ctime>
@@ -47,7 +48,7 @@ struct Rig {
                                 "\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":1}}", &ok);
         Json& tr = song.find("tracks")->at(0);
         if (kit) { tr.set("mode", Json(3)); tr.set("kit", item["kit"]); }
-        else { tr.set("mode", Json(0)); tr.set("patch", item["patch"]); tr.set("lyric", Json("la la la")); }
+        else { tr.set("mode", Json(0)); tr.set("patch", item["patch"]); tr.set("lyric", item["lyric"].isString() ? item["lyric"] : Json("la la la")); }
         st.setSong(song);
         Engine& e = st.engine();
         Sound o;
@@ -110,9 +111,11 @@ int main(int argc, char** argv) {
     std::string ui = "ui";
     int K = 0, N = 1;
     std::vector<std::string> only;
+    std::string wavDir;
     for (int i = 1; i < argc; ++i) {
         if (!std::strcmp(argv[i], "part") && i + 2 < argc) { K = std::atoi(argv[i + 1]); N = std::max(1, std::atoi(argv[i + 2])); i += 2; }
         else if (!std::strcmp(argv[i], "--only") && i + 1 < argc) only.push_back(argv[++i]);
+        else if (!std::strcmp(argv[i], "--wav") && i + 1 < argc) wavDir = argv[++i];
         else ui = argv[i];
     }
     const Rig rig { readFile(ui + "/samples.json"), readFile(ui + "/samples.wav"), readFile(ui + "/tables.json"), readFile(ui + "/tables.wav") };
@@ -123,10 +126,14 @@ int main(int argc, char** argv) {
         for (const auto& item : list.items()) {
             const std::string name = item["name"].str("?");
             if (at++ % N != K) continue;
-            if (!only.empty() && std::find(only.begin(), only.end(), name) == only.end()) continue;
+            if (!only.empty() && std::none_of(only.begin(), only.end(), [&](const std::string& n) { return presetIs(item, n); })) continue;
             const bool kit = item["kit"].isArray();
             const int home = int(item["home"].num(48));
             const Sound s = rig.render(item, home, 100, 2.0, 1.5);
+            if (!wavDir.empty()) { // (the held note as raw 32-bit floats, mono, for a closer look)
+                std::ofstream f(wavDir + "/" + name + ".f32", std::ios::binary);
+                f.write(reinterpret_cast<const char*>(s.M.data()), std::streamsize(s.M.size() * sizeof(float)));
+            }
             Json o = Json::object();
             auto r = [](double v, double q = 100) { return Json(std::round(v * q) / q); };
             o.set("kind", Json(std::string(file))); o.set("name", Json(name)); o.set("home", Json(home));

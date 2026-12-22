@@ -74,10 +74,10 @@ push(presets, patch({
 
 push(presets, patch({
   name: "Log drum, sampled", was: ["LOG DRUM"], cat: "Mallets", group: "Mallets", tags: ["mallet"],
-  about: "A recorded log drum; it sounds a ninth under the key.",
+  about: "A recorded log drum; it sounds an octave under the key.",
   patch: {
     cut: 104, keytrack: 35,
-    ops: [{type: "SAMPLE", sample: "LOG DRUM", env: {a: 0, d: 800, s: 0, r: 400}}],
+    ops: [{type: "SAMPLE", sample: "LOG DRUM", fine: 98, env: {a: 0, d: 800, s: 0, r: 400}}],
     mod: [{src: 5, dst: "VOICE VOLUME", amt: 20}, {src: 5, dst: "CUTOFF", amt: 18}, {src: 7, dst: "CUTOFF", amt: -25}],
   },
 }))

@@ -297,7 +297,7 @@ push(presets, patch({
   name: "Chip triangle bass", was: ["CHIP TRI BASS"], cat: "Synth", group: "Chip", tags: ["held"],
   about: "A stepped triangle that falls into its note.",
   patch: {filter: 0, ops: [chip_op(1, 600, 100, 60)],
-    chip: chip_of({clock: 1, voice: [2], pitch: macro([60, 30, 10, 0], -1, -1)})},
+    chip: chip_of({clock: 1, voice: [2], pitch: {v: [60, 30, 10, 0], loop: -1, rel: -1, mode: 1}})}, # (mode 1: cents from the note, not added up)
 }))
 
 push(presets, patch({

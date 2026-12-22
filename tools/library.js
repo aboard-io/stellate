@@ -20,7 +20,7 @@ const MADE = { 'model': ['PHYS', 'PIANO', 'GUITAR', 'WIND', 'BRASS', 'STRUCK', '
 const TAGS = ('held short legato glide slide chord harmony arpeggio rhythm accent drone noise hammer mallet strike hit pick finger pluck slap mute palm-mute arco pizzicato '
   + 'tremolo staccato breath vowel aah ooh lyrics spoken swell fall rise scoop growl stab wide vibrato soft decay '
   + 'analog wavetable fm physical sampled additive spectral formant chaos vector noise-made built sung neural chip '
-  + 'bright dark slow fast long low high wide-range heavy').split(' ');
+  + 'bright dark slow fast long low high wide-range heavy mpe').split(' ');
 function nameFaults(kind, p) {
   const n = p.name, bad = [], [body, maker, more] = n.split(', ');
   if (n.length > LONGEST) bad.push('longer than ' + LONGEST);

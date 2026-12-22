@@ -180,7 +180,7 @@ push(presets, patch({
 
 # A flute simulated: a jet of breath across an edge, a tube, and the player's own vibrato.
 push(presets, patch({
-  name: "Flute, model", was: ["MODEL FLUTE"], cat: "Woodwind", group: "Flute", tags: ["legato", "breath"],
+  name: "Flute, model", was: ["MODEL FLUTE"], cat: "Woodwind", group: "Flute", home: 76, tags: ["legato", "breath"],
   about: "A jet of breath across an edge, with the player's own vibrato.",
   patch: {
     filter: 0, slop: 0, player: 58,
@@ -191,7 +191,7 @@ push(presets, patch({
 
 # A piccolo simulated: the flute's little sister. Play it high.
 push(presets, patch({
-  name: "Piccolo, model", was: ["MODEL PICCOLO"], cat: "Woodwind", group: "Flute", tags: ["legato", "breath"],
+  name: "Piccolo, model", was: ["MODEL PICCOLO"], cat: "Woodwind", group: "Flute", home: 88, tags: ["legato", "breath"],
   about: "The flute's little sister. Play it from C6 up.",
   patch: {
     filter: 0, slop: 0, player: 58,
@@ -202,7 +202,7 @@ push(presets, patch({
 
 # A recorder simulated: the windway aims the breath, so the tone is plain and steady.
 push(presets, patch({
-  name: "Recorder, model", was: ["MODEL RECORDER"], cat: "Woodwind", group: "Flute", tags: ["legato", "breath"],
+  name: "Recorder, model", was: ["MODEL RECORDER"], cat: "Woodwind", group: "Flute", home: 77, tags: ["legato", "breath"],
   about: "A windway aims the breath, so the tone is plain and steady.",
   patch: {
     filter: 0, slop: 0, player: 58,
@@ -213,7 +213,7 @@ push(presets, patch({
 
 # Pan pipes simulated, a stopped tube a note. Set by physics: there was no recording to fit.
 push(presets, patch({
-  name: "Pan pipes, model", was: ["MODEL PAN PIPES"], cat: "Woodwind", group: "Flute", tags: ["breath"],
+  name: "Pan pipes, model", was: ["MODEL PAN PIPES"], cat: "Woodwind", group: "Flute", home: 74, tags: ["breath"],
   about: "A stopped tube for each note, with more breath than edge.",
   patch: {
     filter: 0, slop: 0, player: 58,
@@ -224,7 +224,7 @@ push(presets, patch({
 
 # A shakuhachi simulated: a wide mouth and a lot of breath. Set by physics: there was no recording to fit.
 push(presets, patch({
-  name: "Shakuhachi, model", was: ["MODEL SHAKUHACHI"], cat: "Woodwind", group: "Flute", tags: ["legato", "breath"],
+  name: "Shakuhachi, model", was: ["MODEL SHAKUHACHI"], cat: "Woodwind", group: "Flute", home: 72, tags: ["legato", "breath"],
   about: "A wide mouth and a lot of breath.",
   patch: {
     filter: 0, slop: 0, player: 58,
@@ -235,7 +235,7 @@ push(presets, patch({
 
 # An ocarina simulated: a closed vessel, almost a pure tone.
 push(presets, patch({
-  name: "Ocarina, model", was: ["MODEL OCARINA"], cat: "Woodwind", group: "Flute", tags: ["legato", "breath"],
+  name: "Ocarina, model", was: ["MODEL OCARINA"], cat: "Woodwind", group: "Flute", home: 77, tags: ["legato", "breath"],
   about: "A closed vessel, almost a pure tone.",
   patch: {
     filter: 0, slop: 0, player: 58,
@@ -307,7 +307,7 @@ push(presets, patch({
 
 # A clarinet simulated: a reed on a straight tube, so the low notes are hollow.
 push(presets, patch({
-  name: "Clarinet, model", was: ["MODEL CLARINET"], cat: "Woodwind", group: "Clarinet", tags: ["legato", "breath"],
+  name: "Clarinet, model", was: ["MODEL CLARINET"], cat: "Woodwind", group: "Clarinet", home: 67, tags: ["legato", "breath"],
   about: "A reed on a straight tube, so the low notes are hollow.",
   patch: {
     filter: 0, slop: 0, player: 58,
@@ -318,7 +318,7 @@ push(presets, patch({
 
 # A bass clarinet simulated: dark, woody, slow to speak at the bottom.
 push(presets, patch({
-  name: "Bass clarinet, model", was: ["MODEL BASS CLARINET"], cat: "Woodwind", group: "Clarinet",
+  name: "Bass clarinet, model", was: ["MODEL BASS CLARINET"], cat: "Woodwind", group: "Clarinet", home: 53,
   tags: ["legato", "breath"],
   about: "Dark and woody, slow to speak at the bottom.",
   patch: {
@@ -384,7 +384,7 @@ push(presets, patch({
 
 # An oboe simulated: a double reed on a narrow cone.
 push(presets, patch({
-  name: "Oboe, model", was: ["MODEL OBOE"], cat: "Woodwind", group: "Oboe and bassoon", tags: ["legato", "breath"],
+  name: "Oboe, model", was: ["MODEL OBOE"], cat: "Woodwind", group: "Oboe and bassoon", home: 72, tags: ["legato", "breath"],
   about: "A double reed on a narrow cone.",
   patch: {
     filter: 0, slop: 0, player: 58,
@@ -395,7 +395,7 @@ push(presets, patch({
 
 # An English horn simulated: a fifth under the oboe, rounder at the bell.
 push(presets, patch({
-  name: "English horn, model", was: ["MODEL ENGLISH HORN"], cat: "Woodwind", group: "Oboe and bassoon",
+  name: "English horn, model", was: ["MODEL ENGLISH HORN"], cat: "Woodwind", group: "Oboe and bassoon", home: 65,
   tags: ["legato", "breath"],
   about: "A fifth under the oboe, rounder at the bell.",
   patch: {
@@ -419,7 +419,7 @@ push(presets, patch({
 
 # A contrabassoon simulated: an octave under the bassoon. You hear the reed's beats.
 push(presets, patch({
-  name: "Contrabassoon, model", was: ["MODEL CONTRABASSOON"], cat: "Woodwind", group: "Oboe and bassoon",
+  name: "Contrabassoon, model", was: ["MODEL CONTRABASSOON"], cat: "Woodwind", group: "Oboe and bassoon", home: 36,
   tags: ["legato", "breath"],
   about: "An octave under the bassoon; the reed's beats can be heard.",
   patch: {

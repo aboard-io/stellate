@@ -25,6 +25,7 @@ push(presets, patch({
 
 push(presets, patch({
   name: "Open grand, sampled", was: ["BRIGHT PIANO"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  retired: "The same sound as 'Grand piano, sampled': its filter opens a little further and no more.",
   about: "The recorded grand with its filter a little further open.",
   patch: {
     cut: 101, keytrack: 40, fenv: 8, menv: {a: 0, d: 1200, r: 350}, panMode: 3, width: 40,
@@ -661,6 +662,7 @@ push(presets, patch({
 
 push(presets, patch({
   name: "Dry accordion, sampled", was: ["BANDONEON"], cat: "Keys", group: "Accordion and reeds", tags: ["held"],
+  retired: "The accordion's own recording without its tremolo, never a bandoneon. Use 'Bandoneon, model'.",
   about: "The recorded accordion without its tremolo, a little slower to speak.",
   patch: {
     cut: 97, keytrack: 35, fenv: 8, menv: {a: 40, s: 60, r: 200},
@@ -681,7 +683,7 @@ push(presets, patch({
 
 # An accordion simulated: two banks of steel tongues, a little apart.
 push(presets, patch({
-  name: "Accordion, model", was: ["MODEL ACCORDION"], cat: "Keys", group: "Accordion and reeds", tags: ["held"],
+  name: "Accordion, model", was: ["MODEL ACCORDION"], cat: "Keys", group: "Accordion and reeds", home: 60, tags: ["held"],
   about: "Two banks of steel tongues, a little apart.",
   patch: {
     filter: 0, slop: 0,
@@ -690,9 +692,24 @@ push(presets, patch({
   flat: {env: "the model shapes its own tone as it is blown"},
 }))
 
+# A bandoneon simulated: every button opens two tongues an octave apart, tuned true, so nothing beats as an accordion does.
+push(presets, patch({
+  name: "Bandoneon, model", cat: "Keys", group: "Accordion and reeds", home: 60, tags: ["held"],
+  about: "Two tongues an octave apart and no tremolo.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [
+      {type: "PHYS", wave: 13, vel: 50, pos: 110, posY: 58, posZ: 127, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 18, d: 300, s: 100, r: 130}},
+      {type: "PHYS", wave: 13, ratio: 5, level: 62, vel: 50, pos: 110, posY: 58, posZ: 127, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 18, d: 300, s: 100, r: 130}},
+      {type: "OFF"}, {type: "OFF"},
+    ],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
 # A harmonica simulated: brass tongues and the player's mouth.
 push(presets, patch({
-  name: "Harmonica, model", was: ["MODEL HARMONICA"], cat: "Keys", group: "Accordion and reeds", tags: ["breath"],
+  name: "Harmonica, model", was: ["MODEL HARMONICA"], cat: "Keys", group: "Accordion and reeds", home: 72, tags: ["breath"],
   about: "Brass tongues and the player's mouth.",
   patch: {
     filter: 0, slop: 0, player: 58,
@@ -703,7 +720,7 @@ push(presets, patch({
 
 # A harmonium simulated: free reeds in a wooden box.
 push(presets, patch({
-  name: "Harmonium, model", was: ["MODEL HARMONIUM"], cat: "Keys", group: "Accordion and reeds", tags: ["held"],
+  name: "Harmonium, model", was: ["MODEL HARMONIUM"], cat: "Keys", group: "Accordion and reeds", home: 60, tags: ["held"],
   about: "Free reeds in a wooden box.",
   patch: {
     filter: 0, slop: 0,
@@ -714,7 +731,7 @@ push(presets, patch({
 
 # A melodica simulated: free reeds blown from a keyboard. Set from its neighbours: there was no recording to fit.
 push(presets, patch({
-  name: "Melodica, model", was: ["MODEL MELODICA"], cat: "Keys", group: "Accordion and reeds",
+  name: "Melodica, model", was: ["MODEL MELODICA"], cat: "Keys", group: "Accordion and reeds", home: 72,
   tags: ["breath", "held"],
   about: "Free reeds blown from a keyboard.",
   patch: {
