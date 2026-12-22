@@ -43,6 +43,8 @@ const Field PHYS_FIELDS[] = {
     { "snap", "ROLL", "Repeated strokes on a held note", SKIN },
     { "snap", "SHAKE", "Keep collisions going on a held note", LOOSE },
     { "posZ", "SPEED", "Bow direction and speed, still in the middle", 0x1e00 },
+    { "dens", "BODY", "The wood: none, the instrument itself in the middle, then more than it has", 0x1e00 },
+    { "breath", "OPEN", "The open strings ringing with what is played", 0x1e00 },
     { "pos", "BREATH", "How hard it is blown", WIND },
     { "pos", "BOW", "How hard the bow presses", BOW },
     { "pos", "HARD", "The mallet, soft felt to hard wood", MODAL | SCAN },

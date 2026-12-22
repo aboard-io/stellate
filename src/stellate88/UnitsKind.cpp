@@ -138,6 +138,7 @@ std::deque<KindDecl>& table() {
                 k.d.in.push_back({ "tune", "semitones", -48, 48, 0, Rate::Control, Curve::Lin, "From the note" });
                 for (int f = 0; f < def.nFields; ++f) {
                     if (def.fields[f].models != 0 && !(def.fields[f].models >> m & 1)) continue;
+                    if (k.bowed && (std::strcmp(def.fields[f].key, "dens") == 0 || std::strcmp(def.fields[f].key, "breath") == 0)) continue; // (the wood is a unit of its own)
                     for (int q = 0; q < nDial; ++q) if (std::strcmp(dials[q].key, def.fields[f].key) == 0 && std::find(k.field.begin(), k.field.end(), q) == k.field.end()) {
                         std::string n = def.fields[f].label; for (char& ch : n) ch = ch == ' ' ? '_' : char(ch >= 'A' && ch <= 'Z' ? ch + 32 : ch);
                         bool twice = n == "push" || n == "tune"; for (const In& i : k.d.in) twice = twice || n == i.name;

@@ -104,7 +104,7 @@ struct Unit {
 // fitter and the tests.
 #define S88_UNITS(X) \
     X(osc) X(noise) X(envelope) X(lfo) X(filter) X(drive) X(gain) X(delay) \
-    X(string) X(body) X(tube) X(open_strings) \
+    X(string) X(body) X(tube) X(open_strings) X(wood) \
     X(hammer) X(bow) X(reed) X(lips) X(fold) X(jet) \
     X(crowd) X(cello) X(nest) X(doorstop)
 #define S88_UNIT_DECL(name) const Decl& name();

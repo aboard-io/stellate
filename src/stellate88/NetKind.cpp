@@ -37,6 +37,8 @@ const char* const LIB[] = {
     R"J({"slots":[{"unit":"osc","level":0.2},{"unit":"noise","level":0.02}]})J"
     R"J(],"place":[0,0,0],"paths":[["note.slide","x",0.5],["note.press","y",1],["knob.x","x",1],["knob.y","y",1],["knob.z","z",1]]})J",
     R"J({"v":2,"name":"PLAIN","slots":[{"unit":"osc","level":0.5}]})J",
+    // CELLO IN WOOD: the fitted cello, its bow and player, on a cello's body: heard through the wood, and loaded by it
+    R"J({"v":2,"name":"CELLO IN WOOD","slots":[{"unit":"cello","level":0},{"unit":"wood","level":1,"set":{"heard":0,"strings":0.4}}],"cables":[["cello","wood.push",1],["knob.x","wood.size",0.5]],"joints":[["cello.bridge","wood.bridge"]]})J",
 };
 } // namespace
 

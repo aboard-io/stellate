@@ -20,6 +20,7 @@
 #include "Spatial.h"
 #include "Built.h"
 #include "Net.h"
+#include "Wood.h"
 #include "Led.h"
 #include "Mix.h"
 #include "Remix.h"
@@ -408,6 +409,8 @@ private:
     Prof prof; // MEMORY's CPU (Prof.h)
     // Engine.cpp (the voices)
     void renderTrackVoices(int t, int i0, int i1, bool tail = true);
+    static int woodOps(const Patch& P); // 0: no bowed string sounds; 1: the patch is one; 2: there are others beside it
+    bool renderWood(int t, int i0, int i1);
     void trackTail(int t, int i0, int i1, bool any); // (the voices' DC blocker and the track's converter, after its voices)
     // ---- CHIP (63.1): the CONSOLE bus. The voices of its tracks put what goes into the console's two DACs here (each
     // track's, numTracks * maxBlock), not through their own mix; consoleBus() runs the one mixer on their sum and gives
@@ -645,6 +648,8 @@ private:
     Due due[maxPending];
 
     // buffers
+    std::unique_ptr<wood::Voicing> woods[4]; // violin, viola, cello, double bass (Wood.h)
+    std::vector<float> woodBuf;   // a track's bowed operators, each to its own body, when it has more than one sound (Wood.h)
     std::vector<float> bridgeBuf; // dry excitation for the grand under movable mics
     std::vector<float> trackBuf;  // numTracks * 2 * maxBlock
     std::vector<float> sendBuf;   // numFx * 2 * maxBlock

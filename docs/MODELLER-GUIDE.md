@@ -155,3 +155,15 @@ To hear or measure a patch outside the Studio, give it to `s88play`. Every field
     build/s88play a.json
 
 A `net` in a job is the patch itself, as an object. A bowed or blown patch takes a tenth of a second or more to speak, so render at least a second.
+
+## A wooden body
+
+`wood` is a body with hundreds of modes, for anything that sounds too smooth. It belongs to the instrument, so all voices share it. Play into it by a cable to `wood.push`. Join its `bridge` to a string's `bridge` and its eight lowest modes load the string. `size` 2 is an octave lower, and it can move during a note. The two outputs are the two ears.
+
+It has the bodies of the violin, viola, cello and bass. Any other is a table of modes, `[hz, Q, height, side]`, up to 500:
+
+```json
+{"v":2,"slots":[{"unit":"string","level":0},{"unit":"hammer"},{"unit":"wood","config":{"modes":[[98,22,1],[190,30,-0.8],[225,34,0.7,0.2],[410,36,-0.6,-0.3]]}}],"cables":[["string","wood.push",1]],"joints":[["hammer.head","string.contact"]]}
+```
+
+When a cable carries the sound, set `heard` to 0, or the joint is heard as well. The patch CELLO IN WOOD does this. The bowed strings also have a port `bridge` now, beside `contact`: join a body, open strings or a mute there and the bow plays on.

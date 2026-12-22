@@ -12,7 +12,7 @@
 #include <memory>
 
 // the shipped patches, in the MODEL row's order (NetKind.cpp has them)
-#define S88_NET_MODEL_NAMES(X) X("BOWED STRING") X("REED CELLO") X("CROWD PIANO") X("GROWING DRUM") X("DOUBLE VOICE") X("GONG LION") X("EIGHT CORNERS") X("PLAIN")
+#define S88_NET_MODEL_NAMES(X) X("BOWED STRING") X("REED CELLO") X("CROWD PIANO") X("GROWING DRUM") X("DOUBLE VOICE") X("GONG LION") X("EIGHT CORNERS") X("PLAIN") X("CELLO IN WOOD")
 
 namespace s88 {
 struct Song;

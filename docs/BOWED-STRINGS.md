@@ -4,7 +4,7 @@ Stellate 88, December 2026
 
 Violin, viola, cello and double bass are one model of a string and a bow, with four sets of constants fitted to recordings. The code is `src/stellate88/Bowed.cpp`. The constants are in `tools/fit/fitted/BOWED.json` and `tools/fit/radiation.json`. The presets are MODEL VIOLIN, MODEL VIOLA, MODEL CELLO, MODEL DOUBLE BASS and MODEL STRING QUARTET.
 
-Nobody has listened to this version yet. Every figure below is a measurement.
+The first listener found the strings flat, with no sense of a wooden instrument. A sketch of the wooden body below was heard on 22 December 2026 and called about right. The engine's own version of it is matched to that sketch by measurement and has not been heard yet.
 
 ## What is built
 
@@ -15,6 +15,36 @@ Nobody has listened to this version yet. Every figure below is a measurement.
 5. **Body.** Eight or nine fixed filter bands an instrument. They replace the cello's table of twelve corrections a key, and the hand-placed corrections at A3 and B3.
 6. **Hands.** Bow speed and pitch drift. Vibrato at about 5.4 Hz begins after 0.22 seconds. The lowest open string has none.
 
+## The wooden body
+
+`src/stellate88/Wood.h`. The nine filter bands set the broad balance but left the harmonics too even. A real body has a mode every 14 to 42 Hz, so each harmonic is loud or soft by where it falls, and a vibrato carries it across them.
+
+Each instrument has 181 to 514 modes and 100 more for its four open strings. A track has one body for each bowed operator and all its voices play into it. It goes on ringing after them. The two ears hear the modes slightly differently above 300 Hz.
+
+- **BODY** is the amount: 0 is the bare bridge, 50 is the instrument, 100 is twice its unevenness.
+- **OPEN** is the open strings. 50 puts them about 19 dB under the wood, as in the sketch. The presets use 40. A string with a finger or a bow on it does not ring openly.
+
+A patch with one bowed string goes through its filter and drive before the wood. A patch with several gives each its own body, and the filter does not act on them.
+
+| Four notes at mf | Violin | Viola | Cello | Double bass |
+| --- | --- | --- | --- | --- |
+| Unevenness of the harmonics, bare, dB | 2.2 | 2.7 | 3.9 | 4.1 |
+| Engine | 5.3 | 5.1 | 5.4 | 6.6 |
+| Approved sketch | 5.3 | 5.1 | 5.4 | 6.6 |
+| Third octaves, engine against sketch, dB | 0.6 | 0.1 | 0.3 | 0.5 |
+
+| Every key held out of the string fits | Violin | Viola | Cello | Double bass |
+| --- | --- | --- | --- | --- |
+| Unevenness, bare to wood (recorded), dB | 2.2 to 4.3 (4.4) | 2.3 to 5.8 (4.4) | 3.4 to 6.6 (4.7) | 3.9 to 7.1 (5.1) |
+| How far a harmonic moves under vibrato, bare to wood, dB | 0.2 to 1.2 | 0.3 to 1.1 | 0.3 to 1.0 | 0.6 to 1.2 |
+| Spectrum error, bare to wood, dB | 7.2 to 8.6 | 6.2 to 8.2 | 5.9 to 7.1 | 6.0 to 7.6 |
+| One voice, bare to wood and open strings, ns a sample | 190 to 355 | 191 to 362 | 201 to 424 | 203 to 499 |
+
+The spectrum error rises because the modes stand in chance places, not where one recorded instrument has them. A smooth spectrum scores better on that measure and sounds worse. The wood was fitted to recordings of every key, so these keys are not unseen by it. The cost of the wood is paid once a track, not once a voice.
+
+    python tools/model_lab/wood.py match build/s88play patches.json ~/dev/stellate-ref/listening/wooden-strings-2026-12-22
+    python tools/model_lab/wood.py score build/s88play patches.json
+
 ## Connected strokes
 
 These work on all four instruments.
@@ -23,7 +53,7 @@ These work on all four instruments.
 - **String crossing.** The new string starts afresh. It keeps the heat of the rosin, and the old string rings.
 - **Bow reversal.** The hairs let go as the speed nears zero and catch again the other way.
 
-Transfer is limited to the latest released voice of the same sound, with a gap under about 50 ms. On a mono track, a slur is one key held into the next. A string is still chosen from the pitch. Run the command in `tests/cello-contact.cpp` to check all four at 44.1, 48 and 96 kHz.
+A string is one voice. A note on a string that still rings takes that voice up again, waves and all, on a poly track as on a mono one. The bow belongs to the track (`BowPlayer.h`): its speed, weight and heat go over to another string if it is there within 30 ms. The dip at a slur on a poly track is now under 1 dB at the median, from 5 to 7. A string is still chosen from the pitch. Run the command in `tests/cello-contact.cpp` to check all four at 44.1, 48 and 96 kHz.
 
 ## Before and after
 
@@ -49,7 +79,6 @@ The brightness shelf was added after comparing the dynamics of all the recording
 - **Speaking time.** Violin and viola notes start sooner than the recordings. The recorded players swell into soft notes.
 - **Cello A3 to D4.** The second harmonic is 4 to 8 dB under the first on every key. Recordings swing from 18 dB under to 7 dB over, key by key. Nine bands cannot follow a real body that closely.
 - **Cello brightness.** The cello is still duller than the recordings at mf and ff.
-- **Cello slurs.** The dip on a poly track is 1.5 dB deeper than before.
 - **Violin at the top.** Tuning drifts by up to 19 cents.
 - **Viola F5.** One soft velocity shows a weak double period.
 - **Low bass at 96 kHz.** Notes under about 47 Hz do not fit the delay line and sound sharp.

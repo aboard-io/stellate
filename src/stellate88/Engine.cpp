@@ -36,6 +36,8 @@ Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numT
     (void)oscLib(); // (section 31: the library's cycles are made now, not on the first note)
     for (int i = 0; i < numPerformTargets; ++i) { paramOut[i] = 0; paramDirty[i] = false; }
     seedStreams(1);
+    for (auto& w : woods) w = std::make_unique<wood::Voicing>();
+    for (auto& rt : trk) rt.wood.resize(size_t(numOps));
     for (auto& rt : trk) {
         for (float& l : rt.lane) l = -1;
         rt.glane.assign(dests().size(), -1.f);
@@ -60,6 +62,9 @@ void Engine::prepare(double rate, int block) {
     sing::pulseTables(); // the singing voice's glottal tables, built here rather than on the audio thread
     maxBlock = std::max(16, block);
     bridgeBuf.assign(size_t(numTracks * maxBlock), 0.f);
+    woodBuf.assign(size_t(numTracks * numOps * maxBlock), 0.f);
+    for (int m = 0; m < 4; ++m) wood::make(*woods[size_t(m)], m, sr);
+    for (auto& rt : trk) for (auto& s : rt.wood) { s.rest(); s.model = -1; }
     trackBuf.assign(size_t(numTracks * 2 * maxBlock), 0.f);
     vblocks.clear(); // four voices' control blocks for a whole block, and the reference's one
     for (int k = 0; k < 4 * (maxBlock / CTL + 2) + 1; ++k) vblocks.push_back(std::make_unique<VoiceBlock>());
@@ -909,6 +914,46 @@ void Engine::deskMasks() {
     for (int g = 0; g < S.nGroups; ++g) for (int k = 0; k < S.groups[size_t(g)].nInserts; ++k) key(S.groups[size_t(g)].inserts[size_t(k)]);
 }
 
+// The bowed strings' wood (Wood.h). A patch that is one bowed string plays its whole voice into it, so the voice's filter and
+// drive come before the body. Where it is one sound among others (a quartet, a layer) each bowed operator has a body of its
+// own, fed at the operator's output (Neural9.cpp, woodBuf).
+int Engine::woodOps(const Patch& P) {
+    int n = 0;
+    for (const Op& o : P.ops) n += o.type == OP_PHYS && o.wave >= 9 && o.wave <= 12 && o.level > 0;
+    return n == 0 ? 0 : n == 1 && bowedOnly(P) ? 1 : 2;
+}
+bool Engine::renderWood(int t, int i0, int i1) {
+    const Track& tr = cur->song.tracks[size_t(t)];
+    TrackRt& rt = trk[size_t(t)];
+    const Patch& P = tr.sound(tr.soundOk(rt.snd));
+    const int how = tr.mode == MODE_DRUMS ? 0 : woodOps(P);
+    float *left = &trackBuf[size_t(t * 2 * maxBlock)], *right = left + maxBlock;
+    bool any = false;
+    for (int k = 0; k < numOps; ++k) {
+        const Op& o = P.ops[size_t(k)];
+        wood::State& s = rt.wood[size_t(k)];
+        const bool on = how > 0 && o.type == OP_PHYS && o.wave >= 9 && o.wave <= 12 && o.level > 0;
+        if (on && s.model != o.wave - 9) { s.rest(); s.model = o.wave - 9; }
+        if (!on && !s.ringing()) continue;
+        unsigned busy = 0;
+        if (on) for (int i = 0; i < numVoices; ++i) {
+            const Voice& v = voices[size_t(t * numVoices + i)];
+            if (v.on && v.held) busy |= 1u << int((strings::Body::notch(o.wave - 8, v.note) + 1) * 1.5f + .5f);
+        }
+        const float pan = std::clamp(o.pan / 64.f, -1.f, 1.f), body = o.dens / 50, open = o.breath * o.breath / 2500; // (OPEN at 50: 19 dB under the wood)
+        for (int a = i0; a < i1; a += CTL) {
+            const int n = std::min(CTL, i1 - a);
+            float x[CTL] = {}, l[CTL] = {}, r[CTL] = {};
+            if (on && how == 1) for (int i = 0; i < n; ++i) { x[i] = .5f * (left[a + i] + right[a + i]); left[a + i] = right[a + i] = 0; }
+            else if (on) for (int i = 0; i < n; ++i) x[i] = woodBuf[size_t((t * numOps + k) * maxBlock + a + i)];
+            s.run(*woods[size_t(s.model)], x, l, r, n, body, open, busy, sr);
+            for (int i = 0; i < n; ++i) { left[a + i] += l[i] * (1 - pan); right[a + i] += r[i] * (1 + pan); }
+        }
+        any |= s.ringing();
+    }
+    return any;
+}
+
 void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
     bool any = false;
     const int padRoute = cur->song.tracks[size_t(t)].mode == MODE_DRUMS ? padSplit[t] | padKeyMask[t] : 0; // (section 35)
@@ -1004,6 +1049,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         renderSpan(begin,end);
         plate.finish(end-begin);
     }
+    any |= renderWood(t, i0, i1);
     // a split pad's own DC blocker and converter (its individual output), as the track's below
     for (int p = 0; padSplit[t] && p < 8; ++p) {
         if (!((padSplit[t] >> p) & 1)) continue;
