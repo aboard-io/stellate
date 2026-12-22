@@ -25,6 +25,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A control is a map](../panels.md#a-control-is-a-map), Panels and controls
 - [A control that does nothing](../troubleshooting.md#a-control-that-does-nothing), Troubleshooting
 - [A copy of a copy](../aging.md#a-copy-of-a-copy), Ageing and loss
+- [A cube of patches](../models.md#a-cube-of-patches), Models of instruments
 - [A drum beat from rows](../spl-cookbook.md#a-drum-beat-from-rows), Recipes
 - [A drum that plays a melody](../drum-kits.md#a-drum-that-plays-a-melody), Drum kits
 - [A Euclidean rhythm](../spl-cookbook.md#a-euclidean-rhythm), Recipes
@@ -172,6 +173,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Build on it](../libraries.md#build-on-it), Writing a library
 - [Build your own](../cubes.md#build-your-own), Cubes
 - [Building a library](../libraries.md#building-a-library), Writing a library
+- [Building a patch of units](../models.md#building-a-patch-of-units), Models of instruments
 - [Building a song from motifs](../genres.md#building-a-song-from-motifs), Genres and the composer
 - [Building an instrument from parts](../models.md#building-an-instrument-from-parts), Models of instruments
 - [Building the form of a song](../timeline.md#building-the-form-of-a-song), The timeline
@@ -180,7 +182,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Buttons of the SOURCE page](../spl-tools.md#buttons-of-the-source-page), Tools
 - [By a script that does it](../commands.md#by-a-script-that-does-it), Commands and the console
 - [By the change in the song](../commands.md#by-the-change-in-the-song), Commands and the console
-- [By the control on the screen](../commands.md#by-the-control-on-the-screen), Commands and the console
 - [By the name](../commands.md#by-the-name), Commands and the console
 
 ## C
@@ -201,7 +202,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Changing a cell](../documents.md#changing-a-cell), How these documents work
 - [Changing a clip of video](../spl-mangles.md#changing-a-clip-of-video), The mangle block
 - [Changing a genre from the console](../genres.md#changing-a-genre-from-the-console), Genres and the composer
-- [Changing a model in the full machine](../models.md#changing-a-model-in-the-full-machine), Models of instruments
 - [Changing a script](../spl-tools.md#changing-a-script), Tools
 - [Changing how a scene comes in](../video.md#changing-how-a-scene-comes-in), Video
 - [Changing notes by a rule](../notes.md#changing-notes-by-a-rule), Notes and the note editor
@@ -217,6 +217,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Changing the picture that is there](../spl-pictures.md#changing-the-picture-that-is-there), Picture programs
 - [Changing the singer](../voices.md#changing-the-singer), Voices and lyrics
 - [Changing the tempo during a song](../timeline.md#changing-the-tempo-during-a-song), The timeline
+- [Changing where a sample starts](../samples.md#changing-where-a-sample-starts), Samples
 - [CHAOS](ref-operators.md#chaos), Operators
 - [Character](ref-filters.md#character), Filters
 - [Characters and lines](../spl-lexical.md#characters-and-lines), Lexical structure
@@ -564,6 +565,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [JOIN](ref-mangles.md#join), Mangles
 - [JOIN WANTS A LIST](../spl-errors.md#join-wants-a-list), Error messages
+- [Joints](../models.md#joints), Models of instruments
 
 ## K
 
@@ -653,7 +655,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Making a Euclidean rhythm](../rhythm.md#making-a-euclidean-rhythm), Rhythm from numbers
 - [Making a function](../spl-functions.md#making-a-function), Functions
 - [Making a genre of your own](../genres.md#making-a-genre-of-your-own), Genres and the composer
-- [Making a sample of your own](../samples.md#making-a-sample-of-your-own), Samples
 - [Making a song from a genre](../library.md#making-a-song-from-a-genre), The Library
 - [Making a song smaller](../memory.md#making-a-song-smaller), Memory and the budget
 - [Making a song with no page](../access.md#making-a-song-with-no-page), Using STELLATE by keyboard
@@ -719,6 +720,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Moving a song between a phone and a computer](../phone.md#moving-a-song-between-a-phone-and-a-computer), STELLATE on a phone
 - [Moving about with a finger](../phone.md#moving-about-with-a-finger), STELLATE on a phone
 - [Moving and repeating](../timeline.md#moving-and-repeating), The timeline
+- [Moving on the timeline](../access.md#moving-on-the-timeline), Using STELLATE by keyboard
 - [Moving one voice of a chord](../chords.md#moving-one-voice-of-a-chord), Chords and voices
 - [Moving the cutoff with an envelope](../filters.md#moving-the-cutoff-with-an-envelope), Filters
 - [Moving the mix](../automation.md#moving-the-mix), Automation
@@ -862,6 +864,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [PLATE](ref-inserts.md#plate), Insert effects
 - [Play](../products.md#play), The seven products
 - [Playing a chord with one voice](../chips.md#playing-a-chord-with-one-voice), Chip sounds and the music driver
+- [Playing a model with the cube](../models.md#playing-a-model-with-the-cube), Models of instruments
 - [Playing four chords](../chords.md#playing-four-chords), Chords and voices
 - [Playing four operators as layers](../sound.md#playing-four-operators-as-layers), The sound of a track
 - [Playing live](../live.md)
@@ -996,6 +999,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [SHIMMER](ref-inserts.md#shimmer), Insert effects
 - [SHOEBOX](ref-inserts.md#shoebox), Insert effects
 - [Short forms in SPL](../song-format.md#short-forms-in-spl), The song format
+- [Shouts, birds and machines](../models.md#shouts-birds-and-machines), Models of instruments
 - [Showing staves on the timeline](../score.md#showing-staves-on-the-timeline), The score
 - [Simple expressions](../spl-expressions.md#simple-expressions), Expressions
 - [Sing the words](../night-train.md#sing-the-words), Night train
@@ -1003,7 +1007,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Singing voices](ref-voices.md)
 - [skin](ref-articulations.md#skin), Articulations
 - [SLICE WANTS A LIST OR A STRING](../spl-errors.md#slice-wants-a-list-or-a-string), Error messages
-- [Slices in a script](../samples.md#slices-in-a-script), Samples
 - [Slicing](../spl-expressions.md#slicing), Expressions
 - [SLIDE](ref-mangles.md#slide), Mangles
 - [Sliders](ref-keys.md#sliders), Keyboard shortcuts
@@ -1024,6 +1027,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Sound program nodes](words-dsp.md)
 - [Sound that breaks up](../troubleshooting.md#sound-that-breaks-up), Troubleshooting
 - [Sounds](../limits.md#sounds), Limits
+- [Sounds for one finger at a time](../models.md#sounds-for-one-finger-at-a-time), Models of instruments
 - [Sources, routes and destinations](../modulation.md#sources-routes-and-destinations), Modulation
 - [SPACE](ref-effects.md#space), Send effects
 - [SPACE](ref-inserts.md#space), Insert effects
@@ -1228,7 +1232,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The rules of a faster block](../effects.md#the-rules-of-a-faster-block), The effect block
 - [The rules of a library](../libraries.md#the-rules-of-a-library), Writing a library
 - [The s85 library](lib-s85.md)
-- [The SAMPLE page](../samples.md#the-sample-page), Samples
 - [The scale and the chord](../spl-mangles.md#the-scale-and-the-chord), The mangle block
 - [The score](../score.md)
 - [The score](ref-controls.md#the-score), Controls of the Studio
@@ -1277,10 +1280,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The transform-lanes library](lib-transform-lanes.md)
 - [The transforms window](ref-controls.md#the-transforms-window), Controls of the Studio
 - [The tuning window](../tunings.md#the-tuning-window), Tunings and scales
+- [The units](../models.md#the-units), Models of instruments
 - [The universal-gm library](lib-universal-gm.md)
 - [The verifier](../spl-tools.md#the-verifier), Tools
+- [The video](ref-controls.md#the-video), Controls of the Studio
 - [The video row](../video.md#the-video-row), Video
-- [The video row](ref-controls.md#the-video-row), Controls of the Studio
 - [The vocoder](../effects-rack.md#the-vocoder), The effects rack
 - [The ways out](../exporting.md#the-ways-out), Exporting
 - [The west library](lib-west.md)
@@ -1340,6 +1344,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Undo of commands](../spl-commands.md#undo-of-commands), Commands in a script
 - [Undoing and redoing](../making-changes.md#undoing-and-redoing), Making changes
 - [Units of time](../spl-time.md#units-of-time), Time in a script
+- [Units that outlive a note](../models.md#units-that-outlive-a-note), Models of instruments
 - [Units used by commands](../spl-types.md#units-used-by-commands), Types and values
 - [Unknown tutorial option X](../spl-errors.md#unknown-tutorial-option-x), Error messages
 - [Use](../spl-modules.md#use), Modules
@@ -1416,6 +1421,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [What is checked by tests](../spl-stability.md#what-is-checked-by-tests), Stability and versions
 - [WHAT IS X?](../spl-errors.md#what-is-x), Error messages
 - [What may stand in a block](../spl-blocks.md#what-may-stand-in-a-block), Blocks and other programs
+- [What moves a patch](../models.md#what-moves-a-patch), Models of instruments
 - [What the browser keeps](../setting-up.md#what-the-browser-keeps), Setting up
 - [What works](../access.md#what-works), Using STELLATE by keyboard
 - [What you need](../setting-up.md#what-you-need), Setting up
@@ -1473,6 +1479,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Writing four voices](../chords.md#writing-four-voices), Chords and voices
 - [Writing notes](../repl.md#writing-notes), The command line
 - [Writing notes as text](../notes.md#writing-notes-as-text), Notes and the note editor
+- [Writing notes with the arrow keys](../access.md#writing-notes-with-the-arrow-keys), Using STELLATE by keyboard
 
 ## X
 

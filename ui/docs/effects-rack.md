@@ -12,7 +12,7 @@ This chapter explains the rack of a track, and then plays the effects by kind, s
 
 ## The inserts of a track
 
-![The Sound & Mix view: 1 the insert's switch, 2 its effect, 3 its graph, 4 its mix, 5 its settings, 6 the cross that removes it, 7 an empty place, 8 the equaliser](img/effects-rack-inserts.png)
+![The Sound & Mix view: 1 the insert's switch, 2 its effect, 3 its picture, 4 its mix, 5 its settings, 6 the cross that removes it, 7 an empty place, 8 the equaliser, 9 the pan and width, 10 the sends](img/effects-rack-inserts.png)
 
 The inserts are in the [Sound & Mix](#/track/2?rows=2.sound) view of a track, under its sound. The sound goes through them from left to right, and then through the equaliser, the volume and the sends. A track has three places, a bus three, and a drum pad one.
 
@@ -20,12 +20,12 @@ Table: Controls of an insert
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| Square switch | ON, OFF | ON | Bypasses the effect. The card then says **BYPASSED**. |
+| Square switch | ON, OFF | ON | Bypasses the effect. The card then says **Off**. |
 | Name | [The effect types](ref/ref-inserts.md) | None | Chooses the effect. |
-| Graph | Drag | From the effect | Changes the two settings that its label names. |
+| Picture | Drag | From the effect | Shows what the effect does. [The square](pictures.md#the-picture-on-an-effect) changes two settings at once. |
 | **MIX** | 0 to 100% | 100%, or less for echoes and reverbs | Sets how much of the effect is heard. |
 | Settings | 0 to 100, or a list | From the effect | Sets the effect. |
-| Mode | The modes of the effect | The first | Goes to the next mode. Only some effects have it. |
+| Mode | The modes of the effect | The first | Shows the mode, and goes to the next one. Only some effects have it. |
 | Cross | Button | None | Removes the effect. |
 
 ## Adding an effect
@@ -35,13 +35,27 @@ To add an effect to a track:
 1. Click the fourth of the four buttons under the name of the track, **Sound & Mix**.
    The row shows the sound of the track, and its mix with **INSERT 1**, **INSERT 2** and **INSERT 3**.
 2. Click **INSERT 1**.
-   A menu lists the effects. Its first entry holds the effects that are written in SPL.
-3. Choose **DRIVE**.
+   A menu shows the kinds of effect.
+3. Choose **Distortion > DRIVE**.
    A card with the settings of the effect appears.
 4. Drag **DRIVE** on the card while the track plays.
    The sound becomes rougher.
 5. Drag **MIX** to 50%.
    Half of the sound is now the original.
+
+Table: The menu of effects
+
+| Kind | Effects |
+| --- | --- |
+| **Echo** | Echoes and delays, such as **ECHO**, **PING-PONG** and **BBD**. |
+| **Room** | Reverbs, such as **HALL**, **PLATE** and **SPRING**, and **GRANULAR**. |
+| **Movement** | Effects that change again and again, such as **ENSEMBLE**, **PHASER**, **TREMOLO** and **ROTARY**. |
+| **Dynamics** | Effects that change the loudness, such as **COMPRESSOR** and **NOISE GATE**. |
+| **Filter** | Filters, such as **WAH** and **FORMANT**, and **EXCITER** and **VOCODER**. |
+| **Distortion** | Distortions, and the sound of old equipment, such as **AMP**, **TAPE** and **VINYL**. |
+| **Pitch** | **HARMONIZER**, **AUTO-TALENT**, **FREQ SHIFT** and **RING MOD**. |
+| **Width** | **DOUBLER**, **SPACE** and **WIDER**. |
+| **SPL Effects** | [Effects written in SPL](effects.md). |
 
 To change the effect in a place, click its name and choose another. Its settings start again from their defaults.
 
@@ -51,7 +65,7 @@ To hear a track with and without an effect:
 
 1. Click **PLAY**.
 2. Click the square switch on the card.
-   The card turns grey and says **BYPASSED**. The track plays without the effect.
+   The card turns grey and says **Off**. The track plays without the effect.
 3. Click the switch again.
 4. If the effect does not help, click the cross.
    The place is empty again.
@@ -644,7 +658,7 @@ Table: Commands for inserts
 
 ## Notes
 
-- The effects share a fixed amount of processing. An effect that does not fit is bypassed, and its card says **DSP FULL: NOT HEARD**. Remove another effect, or use one shared effect in place of several inserts.
+- A song can have [a budget for its effects](limits.md#what-a-song-may-use). A new song has none. With a budget, an effect that does not fit passes its sound through unchanged, and its card says **Not heard: the effects are full**.
 - [MULTIMODE](ref/ref-inserts.md#multimode) puts any of [the filters](filters.md) on a whole track.
 - [USER](ref/ref-inserts.md#user) runs an effect that you [wrote in SPL](effects.md).
 - [AMP](ref/ref-inserts.md#amp) models a guitar amplifier, and makes the track mono.

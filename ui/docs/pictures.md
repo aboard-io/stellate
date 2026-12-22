@@ -14,25 +14,26 @@ All sizes are in pixels. The screen is 320 across and 200 down.
 
 [VIDEO SCENES](#/library/pictures) lists the pictures that STELLATE has. Each is a script.
 
-Table: Controls for a picture in the Library
+Table: Parts of a picture in the Library
 
-| Control | Function |
+| Part | Function |
 | --- | --- |
-| The name | Shows a preview, the colours and the settings of the picture. |
-| **WATCH** | Opens the picture on the VID page of the full machine and plays it. |
-| **EDIT SPL** | Opens the script in **SYSTEM**. |
+| Large picture | Shows the picture as it moves. |
+| **EDIT SPL** | Opens the script in **SOURCE**. |
+| **As it plays** | Shows three moments of the picture. |
+| Sliders | Names the settings that the script has. |
 
-To watch a picture and read its script:
+To look at a picture and copy its script:
 
 1. Click **LIBRARY** in the top bar.
-2. Click **MODULES**.
-3. Click **VIDEO SCENES** in the list of categories.
-4. Click **MUNCHING SQUARES** in the list of scenes.
-   The preview appears at the right.
-5. Click **WATCH**.
-   The picture opens on layer 1 of the VID page and moves with the song.
-6. Click **EDIT SPL**.
-   The script appears in the editor.
+2. Click **Pictures** in the list at the left.
+3. Click a group under it, such as **Patterns**.
+4. Click **Munching Squares** in the list of pictures.
+   The picture moves at the right.
+5. Click **EDIT SPL**.
+   The script opens in **SOURCE**.
+6. Click **COPY**.
+   The script can now be pasted into a cell of [a document](documents.md), which draws the picture under it.
 
 ## Drawing shapes that move
 
@@ -213,35 +214,50 @@ Drag the point in the pad. The rings follow it. [Picture programs](spl-pictures.
 
 ## The picture on an effect
 
-An effect can show a picture of what it does. STELLATE makes it by running the effect on a test sound, so it is correct for an effect that you wrote. The picture has a handle for some of the knobs. The MIX page and the DESIGN page of the full machine show these pictures.
+The card of each effect shows a picture of what the effect does. STELLATE makes it by running the effect on a test sound, so it is correct for an effect that you wrote. The cards are in the Sound & Mix view of a track, in the effects row, in the buses and on the drum pads.
 
-![The compressor on the MIX page: (1) the insert on the track, (2) the picture, (3) the handle, (4) the values](img/pictures-effect.png)
+![The compressor of a track: 1 the picture, 2 the square, 3 the two settings that the square turns](img/pictures-effect.png)
+
+To set an effect in its picture:
+
+1. Open [Sound & Mix](#/track/2?rows=2.sound) of a track that has an insert.
+2. Drag the square in the picture of the insert.
+   Two settings change: one across, and one up and down. Their sliders move with the square, and the picture is drawn again.
+3. Click **PLAY**.
+   Some pictures show the sound as it goes through the effect.
+4. Double-click the picture to put both settings back to their start.
+5. Click the undo arrow in the top bar to take back a whole drag.
+
+The arrow keys move the square by a twentieth of the range. With Shift, they move it by one step.
 
 Table: Kinds of picture
 
-| Kind | What it shows | Effects |
-| --- | --- | --- |
-| `taps` | Each repeat as a line on the beats. A darker line is a duller repeat. | Echoes |
-| `response` | How much of each frequency gets through. | Filters, wahs, strings |
-| `transfer` | The level that goes out for each level that comes in. | Drives, compressors |
-| `cycle` | One turn of a change that repeats. | Tremolo, chorus, flanger |
-| `field` | The place between the speakers, and the width. | Doublers, wideners |
-
-To turn the knobs of an effect in its picture:
-
-1. Open the full machine and click **MIX**.
-2. Click an insert on a track.
-   Its settings appear at the bottom of the page, with the picture at the left.
-3. Drag the handle in the picture.
-   Two knobs change, and the picture is drawn again. The values stand under it.
-4. Click the undo arrow in the top bar.
-   One click takes back the whole drag.
-
-A drag across the whole picture is the whole range of a knob. With Shift, the handle moves a tenth as fast. A double-click puts the knobs back to where they start.
+| What it shows | Effects |
+| --- | --- |
+| Each repeat of one click, on the beats | Echoes |
+| How long the sound takes to fade, with a thin line for the high notes | Reverbs |
+| How much of each frequency gets through | **FILTER**, **WAH**, **FLANGER**, **PHASER**, **LO-FI** and other filters |
+| The level that goes out for each level that comes in, and the changed wave | **DRIVE**, **FUZZ**, **CRUSHER**, **TAPE**, **AMP** |
+| The level that goes out for each level that comes in, and one bar of hits | **COMPRESSOR**, **LIMITER**, **NOISE GATE**, **MULTIBAND**, **DE-ESSER** |
+| One turn of a change that repeats | **TREMOLO**, **AUTOPAN**, **ROTARY**, **TRANCE GATE** |
+| The movement of the pitch | **VHS**, **VINYL** |
+| The new pitches beside the old one | **HARMONIZER**, **FREQ SHIFT**, **RING MOD** |
+| The place between the speakers, and the width | **DOUBLER**, **SPACE**, **WIDER**, **ENSEMBLE** |
+| What happens to a few hits | **CHOPPER**, **TRANSIENT**, **GRANULAR**, and an effect of your own without a `picture` line |
 
 ### Giving an effect a picture
 
-An effect written in SPL needs a `picture` line and one to three `handle` lines. The knob of a handle needs a `control` line and cannot be a switch. Each handle has a role of its own.
+An effect written in SPL needs a `picture` line and one to three `handle` lines. The square on the card turns the knob with the role `up` and the first of the others, except `shade`. The knob of a handle needs a `control` line and cannot be a switch. Each handle has a role of its own.
+
+Table: Kinds of the picture line
+
+| Kind | What it shows |
+| --- | --- |
+| `taps` | Each repeat as a line on the beats. |
+| `response` | How much of each frequency gets through. |
+| `transfer` | The level that goes out for each level that comes in. |
+| `cycle` | One turn of a change that repeats. |
+| `field` | The place between the speakers, and the width. |
 
 Table: Roles of a handle
 
@@ -277,7 +293,7 @@ end
 design.use
 ```
 
-Listen for the echo behind the snare. The lines `picture` and `handle` do not change the sound, and they add nothing to the cost of the effect.
+Listen for the echo behind the snare. Click **OPEN IN THE TIMELINE** under the cell, and open the Sound & Mix view of the first track to see the picture on its card. The lines `picture` and `handle` do not change the sound, and they add nothing to the cost of the effect.
 
 Leave the picture out when no still drawing can show what the effect does. Examples are a gate that opens by chance, noise, and an effect that listens to another track.
 
@@ -297,8 +313,7 @@ The picture depends on the program, the knobs and the tempo. During a drag the m
 
 ## Notes
 
-- The Studio shows the knobs of an effect and not its picture.
-- **RUN / OPEN** in **SYSTEM** opens a picture as it is in the Library. To change a picture, copy the script into a cell of a document.
+- A script of the Library that you change in **SOURCE** does not change the song. Copy it into a cell of a document to use it.
 - A picture made by a cell is part of the song. The [video row](video.md) of the timeline is separate.
 
 ## Related topics

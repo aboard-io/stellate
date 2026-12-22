@@ -15,7 +15,7 @@ Table: Commands on this page
 | [`list.choose`](#list-choose) | The act of choosing a row in a list. |
 | [`machine.archive`](#machine-archive) | Adds a set of old recorded voices and dance hits to the samples of the song, or takes it out. |
 | [`machine.dac`](#machine-dac) | Sets the converter of the song, the stage that gives a sound its last color. |
-| [`machine.dsp`](#machine-dsp) | Changes between two versions of the effects SHIMMER and ENSEMBLE. |
+| [`machine.dsp`](#machine-dsp) | Changes the version of the effects between D and B. |
 | [`machine.gm`](#machine-gm) | Adds the 128 General MIDI sounds and a drum kit to the song, or takes them out. |
 | [`machine.led`](#machine-led) | Turns a filter on the output on or off. |
 | [`patch.value`](#patch-value) | Sets one value of the sound of the selected track, or of the selected pad on a drum track. |
@@ -131,9 +131,9 @@ See also: [`track.dac`](cmd-track.md#track-dac), [`machine.led`](cmd-view.md#mac
 machine.dsp
 ```
 
-Changes between two versions of the effects SHIMMER and ENSEMBLE. Version C is wider and softer than version B, which is the one a song starts with.
+Changes the version of the effects between D and B. A new song uses D.
 
-Changes: the field `machine.dsp` of the song, `"B"` or `"C"`.
+Changes: the field `machine.dsp` of the song, `"D"` or `"B"`.
 
 ```spl alone
 machine.dsp

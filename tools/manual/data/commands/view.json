@@ -72,8 +72,8 @@
    ]
   },
   "machine.dsp": {
-   "about": "Changes between two versions of the effects SHIMMER and ENSEMBLE. Version C is wider and softer than version B, which is the one a song starts with.",
-   "changes": "the field `machine.dsp` of the song, `\"B\"` or `\"C\"`",
+   "about": "Changes the version of the effects between D and B. A new song uses D.",
+   "changes": "the field `machine.dsp` of the song, `\"D\"` or `\"B\"`",
    "example": "machine.dsp\nsay song.machine.dsp",
    "see": [
     "fx.type",

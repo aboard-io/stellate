@@ -243,10 +243,11 @@ Table: Controls: the mix part of a track
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **INSERT 1** | Button | Puts an effect in the empty place. |
+| **INSERT 1** | Button | Puts an effect in the empty place. The menu shows the kinds of effect. |
 | **Effect name** | Button | Puts another effect in the same place. |
-| **Bypass** | Button | Lets the sound pass the effect unchanged. The light shows that the effect is on. |
-| **Mode** | Button | Goes to the next mode of the effect. Only some effects have modes. |
+| **Bypass** | Button | Lets the sound pass the effect unchanged. The light is on while the effect works. |
+| **Mode** | Button | Shows the mode of the effect, and goes to the next one. Only some effects have modes. |
+| **Picture** | Button | Shows what the effect does. Drag the square to change the two settings that its name gives. |
 | **Remove** | Button | Takes the effect out. |
 | **MIX** | 0 to 100 % | Sets how much of the changed sound you hear. At 0 you hear only the sound before the effect. |
 | **Effect controls** | By effect | Are listed with each effect in [Inserts](ref-inserts.md). |
@@ -256,7 +257,7 @@ Table: Controls: the mix part of a track
 | **Track meter** | Meter | Shows how loud the track is. |
 | **PAN** | Left 100 to right 100 | Places the track between the left and the right side. |
 | **WIDTH** | 0 to 200 % | Sets how wide the track is. 0 is mono and 100 leaves it as it is. |
-| **ST** | Button | Makes the track mono, or brings back its width. |
+| **ST** | Button | Makes the track mono, or brings back its width. The button says "MONO" while the track is mono. |
 | **Phase** | Button | Turns the wave of the track upside down. |
 | **OUT MST** | Button | Sends the track to the master or to a bus. |
 | **Sends** | 0 to 100 | Set how much of the track goes to each of the three send effects. Each slider has the name of its effect. |
@@ -303,10 +304,12 @@ Table: Controls: the transform lanes
 | **Lane grid** | Button | Sets the size of one value in the lane: a bar, a half or a quarter of one. |
 | **Lane repeat** | Button | Repeats the first 1, 2 or 4 bars of the lane, or uses the whole of it. |
 | **Remove transform lane** | Button | Removes the lane, so its change ends. |
-| **fit** | Button | Moves the notes on strong beats to the notes of the chord. The button says "FIT" while it is on. |
+| **FIT** | Button | Moves the notes on strong beats to the notes of the chord. |
 | **RND** | Button | Applies one of the ready sets of transforms, chosen by chance. |
 | **Reset** | Button | Sets every lane back to no change. |
-| **DEGREE, CHORD, ROOT, SCALE and OFF** | Button | Choose how the notes follow the chords of the section. "DEGREE" moves them by steps of the scale and "OFF" leaves them as written. |
+| **DEGREE** | Button | Moves the notes by steps of the scale, with the chords of the section. |
+| **CHORD, ROOT and SCALE** | Button | Leave the way the track follows the chords as it is. |
+| **OFF** | Button | Leaves the notes as written when the chord changes. |
 
 ## The buses
 
@@ -318,15 +321,21 @@ Table: Controls: the buses
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **STUDIO** | Button | Makes three buses with an effect on each and sends the tracks to them. |
+| **STUDIO** | Button | Makes three buses with an effect on each and sends the tracks to them. The button is there while the song has no bus. |
 | **BUS** | Button | Adds an empty bus. |
+| **Output** | Button | Chooses where the bus plays to: the master or a later bus. |
 | **M** | Button | Silences the bus. |
 | **S** | Button | Plays only this bus and the others that have it on. |
+| **Remove bus** | Button | Removes the bus. |
 | **LVL** | 0 to 100 | Sets the level of the bus. |
 | **PAN** | Left 100 to right 100 | Places the bus between the left and the right side. |
 | **Sends** | 0 to 100 | Set how much of the bus goes to each of the three send effects. |
 | **FB** | 0 to 100 | Turns on a soft limiter in the bus and drives it harder as it rises. It keeps feedback between buses in bounds. |
 | **FX MIX** | 0 to 100 % | Sets how much of the changed sound you hear from an effect of the bus. |
+| **ADD EFFECT** | Button | Puts another effect on the bus, up to three. |
+| **Effect name** | Button | Puts another effect in the same place. |
+| **Bypass** | Button | Lets the sound pass the effect unchanged. |
+| **Remove effect** | Button | Takes the effect out of the bus. |
 
 ## The send effects
 
@@ -339,10 +348,11 @@ Table: Controls: the send effects
 | Control | Range | Function |
 | --- | --- | --- |
 | **Effect** | Button | Chooses the effect. |
-| **SYNC** | Button | Ties the time or the speed of the effect to the tempo. The button says "FREE" while it is off. |
+| **SYNC** | Button | Ties the time or the speed of the effect to the tempo. Only some effects have it. |
+| **Picture** | Button | Shows what the effect does. Drag the square to change the two settings that its name gives. |
 | **RET** | 0 to 100 % | Sets the level of the effect in the mix. |
 | **FEED** | 0 to 100 % | Sends the sound of the effect on into the next one. |
-| **DIV** | Note lengths | Sets the time or the speed as a length in the meter. An echo goes from 1/16 to 1 bar, and other effects from 4 bars to 1/32. |
+| **DIV** | Note lengths | Sets the time or the speed as a length in the meter. It shows while SYNC is on. |
 | **Effect controls** | By effect | Are listed with each effect in [Send effects](ref-effects.md). |
 
 ## The final mix
@@ -359,10 +369,25 @@ Table: Controls: the final mix
 | **A-EQ** | Button | Measures the tracks and sets the EQ of each. |
 | **ALL** | Button | Shows more controls on each strip: width, sends, phase, EQ and more automation. The button then says "TRIM". |
 | **MST** | Button | Opens a menu of the track to add an insert, choose the output or change the EQ. |
+| **M** | Button | Silences the track. |
+| **S** | Button | Plays only this track and the others that have it on. |
+| **ST** | Button | Makes the track mono, or brings back its width. The button says "MN" while the track is mono. |
+| **Phase** | Button | Turns the wave of the track upside down. |
+| **EQ** | Button | Turns the EQ of the track on or off. |
 | **SND** | Button | Shows the sound of the track in its row. |
+| **VOL** | 0 to 100 | Sets the level of the track. |
+| **PAN** | Left 100 to right 100 | Places the track between the left and the right side. |
+| **WID** | 0 to 200 % | Sets how wide the track is. 0 is mono and 100 leaves it as it is. |
+| **Sends** | 0 to 100 | Set how much of the track goes to each of the three send effects. Each slider has the name of its effect. |
 | **A:V** | Button | Adds a lane for the level of the track, or turns it off. |
+| **A:P** | Button | Adds a lane for the pan of the track, or turns it off. |
+| **A:W** | Button | Adds a lane for the width of the track, or turns it off. |
+| **A:S** | Button | Adds a lane for the first send of the track, or turns it off. |
+| **Send effect** | Button | Chooses the effect. |
+| **RET** | 0 to 100 % | Sets the level of the send effect in the mix. |
+| **FEED** | 0 to 100 % | Sends the sound of the effect on into the next one. |
 | **A:RET** | Button | Adds a lane for the level of the send effect, or turns it off. |
-| **A:FD** | Button | Adds a lane for FEED of the send effect, or turns it off. |
+| **A:FD** | Button | Adds a lane for FEED of the send effect, or turns it off. The button shows after ALL. |
 | **DUAL** | Button | Draws the wave over the frequencies. |
 | **WAVE** | Button | Draws the wave, and holds it still by its pitch. |
 | **SPEC** | Button | Draws the level of each frequency and the highest level it reached. |
@@ -391,41 +416,58 @@ Table: Controls: the final mix
 | **GLUE lane** | Button | Adds a lane for GLUE under the mix. |
 | **TAPE lane** | Button | Adds a lane for TAPE under the mix. |
 
-## The video row
+## The video
 
-A song may have a video made of scenes with objects in them.
+The film of a song is made of scenes, each with things on four layers. The settings at the right belong to the thing, the scene or the change that is chosen.
 
 Open it at [`#/video`](#/video).
 
-Table: Controls: the video row
+Table: Controls: the video
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **STAGE** | Button | Shows or hides the picture and its tools. |
-| **FULL** | Button | Shows the picture on the whole screen. |
-| **Add video scene** | Button | Adds a scene after the last one. |
-| **Scene** | Button | Selects the scene for the tools. |
-| **ENTER:** | Button | Chooses how the picture changes into this scene. |
-| **OBJECT** | Button | Adds an object from a list. |
-| **DUP** | Button | Puts a copy of the scene after it. |
-| **-** | Button | Makes the scene one bar shorter. |
-| **+** | Button | Makes the scene one bar longer. |
-| **SYNC ON** | Button | Lets the picture follow the song, or frees it. |
-| **Delete video scene** | Button | Removes the scene. |
-| **SCRUB** | 0 to 100 % | Moves through the video by hand. |
-| **SCENE TRANSITION** | Button | Chooses how the picture changes into the selected scene. |
-| **L1** | Button | Shows or hides one of the layers. |
-| **Object name** | Button | Selects the object for the tools under it. |
-| **SHOWN** | Button | Shows or hides the object. |
-| **COLOUR** | Button | Chooses the colour of the object. |
-| **BACK** | Button | Puts the object behind the others. |
-| **FRONT** | Button | Puts the object in front of the others. |
-| **COPY** | Button | Adds a copy of the object. |
-| **Take out** | Button | Removes the object from the scene. |
-| **X** | 0 to 100 | Sets the place of the object from left to right. |
-| **Y** | 0 to 100 | Sets the place of the object up and down. |
-| **SIZE** | 0 to 300 | Sets the size of the object. 100 is its own size. |
-| **OPACITY** | 0 to 100 | Sets how solid the object is. 0 hides it. |
+| **TIMELINE** | Button | Goes back to the timeline. |
+| **FOLLOW THE SONG** | Button | Shows the picture at the playhead while the song plays. When it is off, the page keeps the chosen scene. |
+| **FULL SCREEN** | Button | Shows the picture on the whole screen. Escape goes back. |
+| **Scene** | Button | Selects the scene for the picture and the settings. |
+| **Change between scenes** | Button | Opens the settings of how the picture changes into the next scene. |
+| **+ SCENE** | Button | Adds a scene after the chosen one. |
+| **Picture** | Button | Shows the scene. Drag a thing to move it, and its corner to change its size. |
+| **PLACE IN THE SCENE** | 0 to 100 % | Chooses the moment of the scene that the picture shows while the song is stopped. |
+| **ADD** | Button | Opens the list of things for the scene. |
+| **Layer** | Button | Shows or hides everything on a layer. |
+| **Thing** | Button | Selects the thing for the settings. The eye beside it hides the thing. |
+| **Earlier** | Button | Moves the scene one place to the left. |
+| **Later** | Button | Moves the scene one place to the right. |
+| **Another like it** | Button | Adds a copy of the scene or the thing. |
+| **Take it out** | Button | Removes the scene or the thing. The last scene stays. |
+| **Name** | Text | Names the scene. |
+| **-** | 1 to 32 bars | Makes the scene one bar shorter. |
+| **+** | 1 to 32 bars | Makes the scene one bar longer. |
+| **Background** | Button | Chooses the colour behind everything in the scene. |
+| **Forward** | Button | Puts the thing in front of the next one. |
+| **Back** | Button | Puts the thing behind the next one. |
+| **CHANGE** | Button | Puts another thing in the same place, or chooses another change between scenes. |
+| **Colour** | Button | Chooses the colour of the thing. |
+| **AT THE START** | Button | Lets the place controls set where the thing is when the scene begins. |
+| **AT THE END** | Button | Lets the place controls set where the thing is when the scene ends. |
+| **ACROSS** | 0 to 100 | Sets the place of the thing from left to right. |
+| **DOWN** | 0 to 100 | Sets the place of the thing from top to bottom. |
+| **SIZE** | 10 to 300 | Sets the size of the thing. 100 is its own size. |
+| **TURN** | -180 to 180 | Turns the thing, in degrees. |
+| **STRENGTH** | 0 to 100 | Sets how solid the thing is. 0 hides it. |
+| **MOVES AND BLENDS** | Button | Opens the settings for movement, fades and blends. |
+| **SPEED** | 0 to 255, or 2 to 30 pictures a second | Sets how fast a pattern or a clip moves. |
+| **SPIN** | -240 to 240 | Sets how fast a solid turns. |
+| **FADE IN** | 0 to 16 beats | Sets how long the thing takes to appear. |
+| **FADE OUT** | 0 to 16 beats | Sets how long the thing takes to disappear. |
+| **SHOW IT** | Button | Plays the change between two scenes. |
+| **Beats it takes** | 1, 2, 3, 4 or 8 beats | Sets the length of the change. |
+| **SOFT EDGE** | 0 to 100 | Softens the edge between the two pictures. |
+| **LINE** | 0 to 24 | Sets the width of a line on the edge. 0 draws none. |
+| **SLANT** | 0 to 360 | Sets the direction of a wipe on a slant. |
+| **FORWARD** | Button | Lets the edge of the change move its usual way. |
+| **BACKWARD** | Button | Lets the edge of the change move the other way. |
 
 ## The console
 
@@ -445,7 +487,7 @@ Table: Controls: the console
 
 ## The note editor
 
-The tools act on the selected notes. QUANT, HUMAN, SPLIT, JOIN, LEGATO, REV and the arrows act on all notes when none is selected.
+The tools act where you press. The buttons for selected notes stand above the grid while a note is selected.
 
 Open it at [`#/?over=notes/3/2/1`](#/?over=notes/3/2/1).
 
@@ -454,49 +496,37 @@ Table: Controls: the note editor
 | Control | Range | Function |
 | --- | --- | --- |
 | **PLAY** | Button | Starts or stops the song. |
-| **DUP** | Button | Makes a copy of the pattern for this section, so a change does not reach the other sections. |
 | **−** | Button | Makes the pattern one step shorter. |
-| **Length** | 1 to 256 steps | Sets the length of the pattern. Type a number and press Return. |
+| **STEPS** | 1 to 256 steps | Sets the length of the pattern. Type a number and press Return. |
 | **+** | Button | Makes the pattern one step longer. |
-| **½×** | Button | Makes the pattern half as long. |
-| **2×** | Button | Makes the pattern twice as long. |
-| **16 and 32** | Button | Set the length to 1 or to 2 bars of 4/4. |
+| **Lengths** | Button | Opens a menu that sets the length in bars, or halves or doubles it. |
+| **SNAP** | Button | Ties the notes to the steps. While it is off, you can place a note between two steps. |
+| **STAFF** | Button | Shows the notes on a staff, or on the grid. |
+| **VIEW** | Button | Opens the controls for the size of the grid. |
+| **ACROSS** | 14 to 240 pixels | Sets the width of a step on the screen. |
+| **DOWN** | 14 to 52 pixels | Sets the height of a row on the screen. |
 | **FIT** | Button | Shows the whole pattern in the window. |
-| **ZOOM X** | 14 to 240 pixels | Sets the width of a step on the screen. |
-| **ZOOM Y** | 14 to 52 pixels, or 24 to 88 for drums | Sets the height of a row on the screen. |
+| **SCALE ROWS ONLY** | Button | Hides the rows of the notes that are not in the scale. |
+| **PATTERN** | Button | Opens the commands for the whole pattern, such as a copy for this section, reverse and clear. |
 | **Close editor** | Button | Closes the editor. The notes stay in the song. |
 | **DRAW** | Button | Adds a note where you press. |
-| **SEL** | Button | Selects the notes inside the box you drag. |
+| **SELECT** | Button | Selects the notes inside the box you drag. |
 | **CUT** | Button | Cuts a note in two where you press. |
 | **ERASE** | Button | Removes the notes you press. |
-| **CHORD** | Button | Adds a chord of three notes where you press. |
+| **CHORD** | Button | Adds three notes of the scale where you press. |
+| **VELOCITY tool** | Button | Changes how hard a note is played when you drag it up or down. |
 | **SUB** | Button | Marks some steps to play something else as the pattern repeats. |
-| **STAFF** | Button | Shows the notes on a staff, or on the grid. |
-| **−1 and +1** | Button | Move the notes by one semitone. |
-| **−OCT and +OCT** | Button | Move the notes by one octave. |
-| **← and →** | Button | Move the notes by one step, or by a tenth of a step when SNAP is off. |
-| **SPLIT** | Button | Makes two notes of each, half as long. |
-| **JOIN** | Button | Makes one note of notes that have the same pitch. |
-| **DUP notes** | Button | Copies the selected notes to the place after them. With nothing selected it doubles the pattern. |
-| **DEL** | Button | Removes the selected notes. |
-| **QUANT** | Button | Moves the notes to the steps and rounds their lengths. |
-| **HUMAN** | Button | Shifts the notes a little in time and velocity. Each press gives another result. |
-| **SNAP** | Button | Ties the notes to the steps. The button says "FREE" while it is off. |
-| **LEGATO** | Button | Makes each note last until the next one. |
-| **REV** | Button | Plays the notes from last to first. |
-| **FOLD** | Button | Shows only the rows of the scale. |
-| **SUB from selection** | Button | Makes a SUB that holds the selected notes. |
-| **CLEAR** | Button | Removes every note of the pattern. |
+| **Grid** | Button | Shows the notes of the pattern, with one column for each step. |
 | **Key** | Button | Plays the note of the row. |
 | **Note** | Button | Moves when you drag it and changes its length when you drag its end. A double click removes it. |
-| **VEL** | 1 to 127 | Shows a bar for each note that sets how hard it is played. |
-| **PROB** | 0 to 100 % | Shows a bar for each note that sets how often it plays. |
+| **VELOCITY** | 1 to 127 | Shows a bar for each note that sets how hard it is played. |
+| **PROBABILITY** | 0 to 100 % | Shows a bar for each note that sets how often it plays. |
 | **TIMING** | -50 to 50 % of a step | Shows a bar for each note that moves it earlier or later. |
 | **RATCHET** | 1 to 8 | Shows a bar for each note that sets how many times it sounds. |
 
 ## The SUB of a pattern
 
-A SUB is a box of steps with several versions. The pattern plays one version after the other as it repeats.
+A SUB is a box of steps with several variants. The pattern plays one variant after the other as it repeats.
 
 Open it at [`#/?over=notes/3/2/1`](#/?over=notes/3/2/1).
 
@@ -504,23 +534,23 @@ Table: Controls: the sub of a pattern
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **SUB 1** | Button | Selects the box. |
-| **START** | 1 to the length of the pattern | Sets the first step of the box. |
-| **LEN** | 1 to the length of the pattern | Sets the number of steps in the box. |
-| **½×** | Button | Makes the box half as long. |
-| **2×** | Button | Makes the box twice as long. |
-| **CROP** | Button | Leaves out the notes that do not fit when you change the length. |
+| **SUB 1 on the grid** | Button | Moves the box when you drag it, and shows which variant is on the grid. |
+| **V1 ×3** | Button | Shows one variant. The number after × is how often it plays in a row. |
+| **−** | Button | Plays the variant one time less. |
+| **+** | Button | Plays the variant one time more. |
+| **VARIANT** | Button | Adds an empty variant. |
+| **CROP** | Button | Leaves the notes where they are when you change the length. |
 | **TILE** | Button | Repeats the notes to fill the new length. |
 | **STRETCH** | Button | Spreads the notes over the new length. |
-| **MUTATE** | Button | Changes some pitches and velocities of the notes in the box, by chance and inside the scale. |
-| **UNSUB** | Button | Removes the box. |
-| **V1 ×3** | Button | Shows one version. The number after × is how often it plays in a row. |
-| **−** | Button | Plays the version one time less. |
-| **+** | Button | Plays the version one time more. |
-| **+VAR** | Button | Adds an empty version. |
-| **DUP VAR** | Button | Adds a copy of the version you see. |
-| **DEL VAR** | Button | Removes the version you see. |
-| **PLAYS** | 1 to 16 | Sets how often the version plays in a row. |
+| **MORE** | Button | Opens the controls for the place, the length and the variants. |
+| **STARTS AT** | 1 to the length of the pattern | Sets the first step of the box. |
+| **LENGTH** | 1 to the length of the pattern | Sets the number of steps in the box. |
+| **HALF** | Button | Makes the box half as long. |
+| **DOUBLE** | Button | Makes the box twice as long. |
+| **MUTATE** | Button | Changes some of the notes in the box by chance. |
+| **DUPLICATE VARIANT** | Button | Adds a copy of the variant you see. |
+| **DELETE VARIANT** | Button | Removes the variant you see. |
+| **REMOVE SUB** | Button | Removes the box and keeps the notes that show. |
 
 ## The note editor for drums
 
@@ -532,17 +562,17 @@ Table: Controls: the note editor for drums
 
 | Control | Range | Function |
 | --- | --- | --- |
+| **Grid** | Button | Shows the hits of every pad, with one column for each step. |
+| **DOWN** | 24 to 88 pixels | Sets the height of a row on the screen. |
 | **Pad name** | Button | Plays the pad. |
 | **M** | Button | Silences the pad. |
 | **S** | Button | Plays only this pad and the others that have it on. |
-| **32** | Button | Sets the number of steps after which this pad starts again: 4, 6, 8, 12, 16, 24 or 32. |
-| **E** | Button | Spreads hits evenly over the row. Each press gives another number of hits: 3, 4, 5, 7, then 2. |
-| **F** | Button | Puts a hit on every step. |
-| **×** | Button | Removes the hits of the pad. |
+| **Row menu** | Button | Opens a menu that sets the loop length of the pad, spreads hits evenly, fills the row or clears it. |
+| **Hit** | Button | Moves when you drag it. A double click removes it. |
 
 ## The chord editor
 
-The chords of a section stand in a table next to a drawing of the keys.
+The chords of a section stand in a list next to a drawing of the keys.
 
 Open it at [`#/?over=chords/1/1`](#/?over=chords/1/1).
 
@@ -550,44 +580,49 @@ Table: Controls: the chord editor
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **SEQUENCE** | Button | Shows the circle of fifths and the table. |
-| **TONNETZ** | Button | Shows the lattice of chords and the table. Chords that share two notes are neighbours there. |
-| **BOTH** | Button | Shows the circle, the lattice and the table. |
-| **VOICES** | Button | Shows the notes of the chords as lines, so you can move a single one. |
-| **LOOP** | Button | Plays the chords round and round. The button then says "STOP". |
-| **PROG** | Button | Opens a menu to use another chord list of the song here. |
-| **UNIQUE** | Button | Makes a copy of the chords for this section only. |
+| **LOOP** | Button | Plays the chords round and round, until you press it again. |
+| **CIRCLE** | Button | Shows the circle of fifths. A press on a segment adds its chord. |
+| **TONNETZ** | Button | Shows the lattice of chords. Chords that share two notes are neighbours there. |
+| **BOTH** | Button | Shows the circle and the lattice. |
+| **VOICES** | Button | Shows the notes of the chords, so you can move a single one. |
 | **SETS** | Button | Loads a ready set of chords. |
-| **−5TH** | Button | Moves the whole song to the key a fifth lower. |
-| **+5TH** | Button | Moves the whole song to the key a fifth higher. |
-| **Scale name** | Button | Changes the scale of the song. |
+| **PROGRESSION** | Button | Opens a menu to use another chord list of the song here, or this one in every section. |
+| **Close** | Button | Closes the window. The chords stay in the song. |
+| **Segment** | Button | Adds the chord to the end of the list. The colour shows whether it belongs to the key. |
+| **Mode name** | Button | Opens the list of scales, with the notes of each. A press on one changes the scale of the song. |
+| **Scale** | Button | Changes the scale of the song to this one. |
+| **Key to the left** | Button | Moves the key of the song down a fifth. |
+| **Key to the right** | Button | Moves the key of the song up a fifth. |
+| **OWN COPY** | Button | Makes a copy of the chords for this section only. |
 | **Handle** | Button | Moves the chord to another place in the list. |
 | **Chord name** | Button | Selects the chord and plays it. |
-| **M7** | Button | Changes the kind of the chord, such as major, minor or seventh. |
-| **ROOT** | Button | Puts another note of the chord at the bottom. Each press goes on to the next. |
-| **BASS** | Button | Sets a bass note that is not the lowest note of the chord. |
-| **+B** | Button | Adds the root one octave lower. |
-| **PED** | Button | Holds one bass note under this chord and the ones after it. |
+| **Kind** | Button | Changes the kind of the chord, such as major, minor or seventh. |
 | **−** | Button | Makes the chord one beat shorter, or 2 with Shift. |
 | **+** | Button | Makes the chord one beat longer, or 2 with Shift. |
-| **DUP** | Button | Adds the same chord after it. |
 | **Remove chord** | Button | Removes the chord. |
-| **CHORD −1 and +1** | Button | Move the selected chord by one semitone. |
-| **CHORD −5 and +5** | Button | Move the selected chord by a fifth. |
-| **P** | Button | Adds the chord with the same root in the other mode, such as C minor after C major. |
-| **L** | Button | Adds the chord that keeps the third and the fifth of a major chord, such as E minor after C major. |
-| **R** | Button | Adds the relative chord, such as A minor after C major. |
-| **AUTO** | Button | Lets the program place the notes of the chord again. |
-| **NEXT** | Button | Adds one of the chords that often follow the selected one. |
-| **ALL −1 and +1** | Button | Move every chord by one semitone. |
-| **ALL −5 and +5** | Button | Move every chord by a fifth. |
-| **REL** | Button | Changes every chord to its relative. |
-| **PAR** | Button | Changes every major chord to minor and every minor chord to major. |
-| **REV** | Button | Puts the chords in the opposite order. |
-| **ROT** | Button | Moves the first chord to the end. |
-| **½×** | Button | Makes every chord half as long. |
-| **2×** | Button | Makes every chord twice as long. |
+| **CHORD** | Button | Adds the chord that follows the selected one best. |
+| **CHANGE ALL CHORDS** | Button | Opens the controls that change every chord at once. |
+| **SEMITONE down** | Button | Moves every chord down a semitone. |
+| **SEMITONE up** | Button | Moves every chord up a semitone. |
+| **FIFTH down** | Button | Moves every chord down a fifth. |
+| **FIFTH up** | Button | Moves every chord up a fifth. |
+| **C ↔ Am** | Button | Changes every chord to its relative. |
+| **C ↔ Cm** | Button | Changes every major chord to minor and every minor chord to major. |
+| **REVERSE** | Button | Puts the chords in the opposite order. |
+| **ROTATE** | Button | Moves the first chord to the end. |
+| **HALF** | Button | Makes every chord half as long. |
+| **DOUBLE** | Button | Makes every chord twice as long. |
 | **CLEAR** | Button | Removes all the chords. |
+| **DUPLICATE** | Button | Adds the same chord after the selected one. |
+| **ROOT** | Button | Puts the root at the bottom of the chord. |
+| **1ST** | Button | Puts the third at the bottom of the chord. |
+| **2ND** | Button | Puts the fifth at the bottom of the chord. |
+| **3RD** | Button | Puts the fourth note at the bottom of the chord. |
+| **Next chord** | Button | Adds the chord on the button after the selected one. Its tip says how the two are related. |
+| **BASS** | Button | Opens the controls for the bass note. |
+| **BASS NOTE** | Button | Puts another note under the chord, as in C/G. |
+| **LOW ROOT** | Button | Adds the root one octave lower. |
+| **HOLD A NOTE** | Button | Holds one bass note under this chord and the ones after it. |
 
 ## Compose from a genre
 
@@ -675,7 +710,7 @@ Table: Controls: perform
 
 ## The transforms window
 
-The window shows the transforms of one pattern. The notes you wrote stay as they are until BAKE.
+The window shows the transforms of one track in one section. The other sections keep their notes.
 
 Open it at [`#/?over=transforms/3/2`](#/?over=transforms/3/2).
 
@@ -684,22 +719,28 @@ Table: Controls: the transforms window
 | Control | Range | Function |
 | --- | --- | --- |
 | **PLAY** | Button | Starts or stops the song. |
-| **CHORD SNAP ON** | Button | Moves the notes on strong beats to the notes of the chord. |
+| **Track name** | Button | Shows the transforms of another track. |
+| **FIT CHORDS** | Button | Keeps the notes on strong beats on the notes of the chord. |
 | **SURPRISE** | Button | Puts one of the ready sets of transforms in place of yours, by chance. |
-| **BAKE** | Button | Writes the result as the notes of the pattern and empties the lanes. |
-| **RESET** | Button | Removes all the transforms and brings the notes back. |
 | **NOTES** | Button | Opens the pattern in the note editor. |
-| **DONE** | Button | Closes the window and keeps the transforms. |
-| **Track name** | Button | Shows the transforms of that track. |
-| **LANE** | Button | Adds a lane from the list. STEP, OCTAVE, DENSITY and TIME SPEED add those lanes in one press. |
-| **B1** | Button | Locks the bar, so that no lane changes it. |
+| **RESET** | Button | Removes the transforms, sets the lanes to no change and brings the notes back. |
+| **BAKE** | Button | Keeps the result as the notes of the pattern and sets the lanes to no change. |
+| **Close** | Button | Closes the window and keeps the transforms. |
+| **LANE** | Button | Adds a lane from the list. |
+| **STEP** | Button | Adds a lane that moves the notes by steps of the scale. |
+| **OCTAVE** | Button | Adds a lane that moves the notes by octaves. |
+| **DENSITY** | Button | Adds a lane that adds notes or takes some away. |
+| **TIME SPEED** | Button | Adds a lane that plays the notes faster or slower. |
+| **BAR 1** | Button | Keeps the bar as it was before the transforms. It shows when there is a lane. |
 | **ALL** | Button | Repeats the first bars of the lane: 2, 4 or 8 of them. |
+| **Remove lane** | Button | Removes the lane. |
 | **Lane** | Button | Sets one value for each bar. A double click resets a bar. |
 | **TIME** | Button | Shows the transforms that change the time. |
 | **PITCH** | Button | Shows the transforms that change the pitch. |
 | **ORDER** | Button | Shows the transforms that change the order of the notes. |
 | **SHAPE** | Button | Shows the transforms that change how the notes are played. |
-| **Active transform** | Button | Removes the transform from the chain. |
+| **Transform** | Button | Adds the transform to the whole section. Each group has its own. |
+| **Transform in use** | Button | Removes the transform. |
 
 ## The score
 
