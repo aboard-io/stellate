@@ -1349,7 +1349,7 @@ function wipes(x, y, w, h, s) {
   else K.elide('vid.wcount', x + 8, y + h - 15, w - 16, list.length + ' WIPES · ' + vid.WIPE_COUNT + ' IN ALL', 'g5', 'small');
 }
 
-// BLOCKS (43.12): the boxes in a row (a tile each: its picture, its number, its seconds), + to add; the box picked
+// BLOCKS (43.15): the boxes in a row (a tile each: its picture, its number, its seconds), + to add; the box picked
 // opened below: its BACKGROUND, its TEXT, its MUSIC, its LENGTH, its WIPE in, how often it plays. ON AIR runs them in
 // order, in a loop. ui/os/hires/channel.js keeps them and plays them.
 /** @param {number} x @param {number} y @param {number} w @param {number} h */

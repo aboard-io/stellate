@@ -1,4 +1,4 @@
-// STELLATE 88: BLOCKS, the VSE-88's channel (docs/STELLATE88.md 43.12; it was CABLE). The card ended its days in the
+// STELLATE 88: BLOCKS, the VSE-88's channel (docs/STELLATE88.md 43.15; it was CABLE). The card ended its days in the
 // back rooms of cable companies running the information channel overnight; here that channel is yours to make. A row
 // of boxes, each a picture (a source with its settings), words over it (your own, the clock, the temperature), a line
 // crawling along the bottom, the music under it (your song, a scene of it, a song the Stellate band makes, or

@@ -1,4 +1,4 @@
-// STELLATE 88 page: THE LOOPER (docs/STELLATE88.md 60). Four loops on the transport, recorded from the input: a row a
+// STELLATE 88 page: THE LOOPER (docs/STELLATE88.md 61). Four loops on the transport, recorded from the input: a row a
 // loop (its number, the footswitch's when lit; its state and length; where it plays; REC, PLAY, DUB, STOP, UNDO, REDO,
 // HALF, DOUBLE, REVERSE, CLEAR; its LEVEL, FADE, the track it plays through, KEEP). Above: the input's level, the
 // FOOTSWITCH (F2) and its MIDI CC; below: KEEP AT, MONITOR, the round trip's TRIM. No tab: LOOPER by the keyboard opens it. The commands are the core's (os/app/looper.js).

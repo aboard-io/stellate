@@ -357,7 +357,7 @@ juce_add_plugin(STELLATE88
 # is copied into each bundle's Resources folder instead, and the browser-only engine (WebAssembly, the worklet).
 file(GLOB_RECURSE STELLATE88_UI CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/ui/*)
 set(STELLATE88_BIG ${CMAKE_SOURCE_DIR}/ui/samples.wav ${CMAKE_SOURCE_DIR}/ui/tables.wav)
-set(STELLATE88_CARDS ${CMAKE_SOURCE_DIR}/ui/cards/gm.bin ${CMAKE_SOURCE_DIR}/ui/cards/archive.bin) # (THE GM CARD's data, section 58, and THE ARCHIVE CARD's, 72: into Resources/cards, read when put in)
+set(STELLATE88_CARDS ${CMAKE_SOURCE_DIR}/ui/cards/gm.bin ${CMAKE_SOURCE_DIR}/ui/cards/archive.bin) # (THE GM CARD's data, section 58, and THE ARCHIVE CARD's, 76: into Resources/cards, read when put in)
 list(FILTER STELLATE88_UI EXCLUDE REGEX "/ui/(samples|tables)\\.wav$|/ui/cards/[^/]*\\.bin$|/ui/s88engine\\.(js|wasm)$|/ui/(worklet|web-backend)\\.js$|/\\.[^/]*$")
 # BinaryData keeps only file names: each file goes in under its path with the folders as "__" (os/hires/pages/a.js is
 # os__views__a.js), so the page's folders survive (Plugin.cpp's resource provider turns them back)

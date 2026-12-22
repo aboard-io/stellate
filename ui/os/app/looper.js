@@ -1,4 +1,4 @@
-// STELLATE 88 core: THE LOOPER (docs/STELLATE88.md 60): four loops on the transport, recorded from the input (the
+// STELLATE 88 core: THE LOOPER (docs/STELLATE88.md 61): four loops on the transport, recorded from the input (the
 // browser's microphone, the host's input bus, the native machine's capture), each a bar or more, locked to the bars.
 // REC, PLAY, OVERDUB, STOP, UNDO and REDO of the last layer, CLEAR, HALF, DOUBLE, REVERSE; a level and a FADE (what an
 // overdub keeps of the layers under it); a track whose inserts it plays through; KEEP, a loop a take on an AUDIO track.
