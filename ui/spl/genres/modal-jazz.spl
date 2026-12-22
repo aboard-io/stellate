@@ -15,7 +15,10 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
     kit: "BRUSH", level: -2, dark: 1, reverb: 22,
   },
-  bass: {level: 18, reverb: 3},
+  bass: {
+    line: [[0, 1, 4], [4, 3, 4], [8, 5, 4], [12, 7, 4]],
+    level: 18, reverb: 3,
+  },
   chords: {
     sound: "CONCERT GRAND",
     line: [[[0, 3, 6], [6, 5, 2]], [[10, 5, 1], [12, 4, 4]]],

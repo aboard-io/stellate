@@ -1,7 +1,10 @@
 # BOOGIE
 let genre = {
   name: "BOOGIE", from: "DISCO", year: 1981, tempo: 114, scale: "minor", tune_scale: "minor",
-  harmony: {verse: [1, 1, 6, 6, 7, 7, 1, 1], chorus: [1, 1, 6, 6, 7, 7, 1, 1]},
+  harmony: {
+    verse: [[1, 1, 6, 6, 7, 7, 1, 1], [1, 1, 7, 7, 4, 4, 5, 5]],
+    chorus: [[1, 1, 6, 6, 7, 7, 1, 1], [6, 6, 7, 7, 1, 1, 1, 1]],
+  },
   dials: {
     slides: 15, layers: none, stops: 10, octaves: 20, strum: none, rich: 35, pushes: none,
     fills: none, pocket: 57, swells: none,
@@ -12,11 +15,12 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
     open_hat: [],
     tom: [],
+    then: [{kick: [0, 7, 10, 13]}],
     kit: "12-BIT", level: 21, dark: 1, reverb: 10,
   },
   bass: {
     sound: "SQUARE BASS", player: "BASS",
-    line: [[5, 3, 1], [7, 4, 1], [9, 6, 1], [10, 5, 1], [15, 1, 1]],
+    line: [[0, 1, 1], [4, 8, 1], [6, 7, 1], [8, 5, 1], [12, 3, 1], [14, 4, 1], [16, 1, 1], [20, 8, 1], [22, 7, 1], [24, 5, 1], [26, 4, 1], [28, 3, 1], [30, 1, 1]],
     level: 3,
   },
   chords: {

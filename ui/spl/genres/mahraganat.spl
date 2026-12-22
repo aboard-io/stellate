@@ -4,8 +4,8 @@ let genre = {
   feel: {swing: 52},
   key: "C#", scale: "phrygian", tune_scale: "phrygian",
   harmony: {
-    voicing: "triads", follow: "degree", verse: [1, 1, 7, 7], chorus: [1, 7, 6, 7],
-    bridge: [6, 6, 1, 1],
+    voicing: "triads", follow: "degree", verse: [[1, 1, 7, 7], [1, 1, 2, 1]],
+    chorus: [[1, 7, 6, 7], [1, 7, 2, 1]], bridge: [6, 6, 1, 1],
   },
   form: {bars: 8, even: true},
   dials: {
@@ -14,6 +14,7 @@ let genre = {
   },
   drums: {
     clap: [],
+    then: none,
     rolls: true, kit: "BOOM", reverb: 4, effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {

@@ -4,7 +4,8 @@ let genre = {
   feel: {loose: true},
   key: "E", scale: "minor", tune_scale: "minor",
   harmony: {
-    verse: [1, 1, 7, 7, 6, 6, 1, 1], chorus: [1, 1, 7, 7, 6, 6, 1, 1], bridge: [4, 4, 5, 5],
+    verse: [[1, 1, 7, 7, 6, 6, 1, 1], [1, 1, 1, 1, 7, 7, 1, 1]],
+    chorus: [[1, 1, 7, 7, 6, 6, 1, 1], [1, 3, 4, 6, 6, 7, 1, 1]], bridge: [4, 4, 5, 5],
     lean: true, split: true,
   },
   dials: {varies: 0, layers: 35, octaves: 15, broken: 25, touch: 35, echo: 20},
@@ -17,7 +18,7 @@ let genre = {
   },
   bass: {
     sound: "LADDER BASS", player: "ACID",
-    line: [[2, 1, 1], [3, 1, 2], [6, 5, 1], [7, 1, 1], [8, 1, 2], [11, 1, 1], [15, 1, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 8, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 7, 1], [16, 1, 1], [18, 1, 1], [20, 8, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 4, 1], [30, 3, 1]],
     slides: true, level: 6, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {

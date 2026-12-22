@@ -4,7 +4,11 @@ let genre = {
   tempo: 80,
   feel: {swing: 64},
   key: "D#",
-  harmony: {verse: [2, 5, 1, 1], chorus: [1, 1, 4, 4], split: true},
+  harmony: {
+    verse: [[2, 5, 1, 1], [{chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 1, as: "maj7"}, {chord: 6, as: "7"}]],
+    chorus: [[1, 1, 4, 4], [{chord: 2, as: "m9"}, {chord: 5, as: "13"}, {chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}]],
+    split: true,
+  },
   form: {plan: "song"},
   dials: {
     room: 20, dropouts: 15, rich: 45, ghosts: none, chops: none, lilt: none, pocket: 65,
@@ -15,11 +19,12 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 9, 10, 12, 13, 14],
     open_hat: [2],
+    then: [{kick: [0, 3, 7, 10], snare: [4, 12, 15]}],
     kit: "LO-FI", reverb: 15, effect: {type: "crush", amount: 75, mix: 60},
   },
   bass: {
     sound: "SUB BASS",
-    line: [[0, 1, 6], [8, 5, 2], [12, 3, 2]],
+    line: [[0, 1, 6], [8, 5, 2], [12, 3, 2], [16, 1, 6], [24, 6, 2], [28, 5, 2]],
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {

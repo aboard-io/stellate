@@ -2,7 +2,10 @@
 let genre = {
   name: "EURODANCE", from: "HI-NRG", group: "CLUB POP", year: 1993, place: "Milan", tempo: 136,
   key: "A",
-  harmony: {verse: [1, 6, 3, 7], chorus: [1, 6, 3, 7], bridge: [6, 4, 1, 5]},
+  harmony: {
+    verse: [[1, 6, 3, 7], [1, 6, 7, 3]], chorus: [[1, 6, 3, 7], [6, 7, 3, 5]],
+    bridge: [6, 4, 1, 5],
+  },
   dials: {
     layers: 20, dropouts: 15, octaves: 40, pushes: 20, claps: 20, cross: none, hurries: none,
     bright: none,
@@ -16,7 +19,7 @@ let genre = {
   },
   bass: {
     sound: "SQUARE BASS", player: "BASS",
-    line: [[2, 1, 2], [6, 8, 2], [10, 1, 2], [14, 8, 2]],
+    line: [[2, 1, 2], [6, 8, 2], [10, 1, 2], [14, 8, 2], [18, 1, 2], [22, 8, 2], [26, 5, 2], [30, 7, 2]],
     slides: false, level: 3, reverb: 0, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {

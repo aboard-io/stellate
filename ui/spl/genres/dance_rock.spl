@@ -2,7 +2,10 @@
 let genre = {
   name: "DANCE-ROCK", from: "NEW WAVE", group: "SYNTHPOP", year: 1983, place: "Manchester",
   tempo: 130, key: "D",
-  harmony: {verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5], bridge: [2, 5, 1, 1]},
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 1, 7, 5]], chorus: [[1, 6, 4, 5], [6, 7, 3, 5]],
+    bridge: [2, 5, 1, 1],
+  },
   form: {plan: "dance", bars: 16},
   dials: {
     octaves: 25, broken: none, strum: 20, ghosts: 15, touch: none, dirt: 15, bright: none,
@@ -12,12 +15,13 @@ let genre = {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     open_hat: [2, 6, 10, 14],
     rim: [],
+    then: [{kick: [0, 4, 8, 10, 12]}],
     with_bass: false, level: 10, dark: 1, reverb: 17,
     effect: {type: "warm", amount: 35, mix: 80},
   },
   bass: {
     sound: "FINGER BASS", player: "ACID",
-    line: [[0, 3, 1], [4, 1, 1], [5, 1, 1], [8, 1, 1], [9, 1, 1], [10, 4, 1], [11, 6, 3], [14, 6, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 7, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 7, 1], [30, 7, 1]],
     slides: true, level: 3, effect: {type: "warm", amount: 45, mix: 90},
   },
   chords: {

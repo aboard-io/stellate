@@ -12,6 +12,7 @@ let genre = {
   drums: {
     kick: [],
     rim: [],
+    then: none,
     plays: false, kit: "WORLD PERC", level: 0,
   },
   bass: {sound: "DRONE STRING", line: [[0, 1, 16]], level: -22, reverb: 25},

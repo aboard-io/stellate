@@ -2,7 +2,8 @@
 let genre = {
   name: "GRAND OPERA", from: "BEL CANTO", place: "Paris", tempo: 130, key: "D",
   harmony: {
-    voicing: "ninths", verse: [1, 4, 5, 1, 6, 4, 5, 1], chorus: [1, 4, 5, 1, 6, 4, 5, 1],
+    voicing: "ninths", verse: [[1, 4, 5, 1, 6, 4, 5, 1], [1, 1, 5, 5, 4, 5, 1, 1]],
+    chorus: [[1, 4, 5, 1, 6, 4, 5, 1], [4, 1, {chord: 6, as: "7"}, 2, 5, 5, 1, 1]],
   },
   dials: {
     trills: 15, turns: none, runs: none, tremolo: 20, broken: none, rubato: 30, pauses: 10,

@@ -2,8 +2,9 @@
 let genre = {
   name: "JAZZ WALTZ", from: "JAZZ", year: 1957, dated: "common", tempo: 150, meter: "3/4",
   harmony: {
-    verse: [1, 6, 2, 5, 3, 6, 2, 5], chorus: [1, 6, 2, 5, 3, 6, 2, 5], bridge: [2, 5, 1, 1],
-    split: false,
+    verse: [[1, 6, 2, 5, 3, 6, 2, 5], [1, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 3, as: "m7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}]],
+    chorus: [[1, 6, 2, 5, 3, 6, 2, 5], [{chord: 2, as: "m7"}, {chord: 5, as: "7"}, 1, 1, {chord: 3, as: "m7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}]],
+    bridge: [2, 5, 1, 1], split: false,
   },
   dials: {
     graces: none, bends: none, varies: 20, room: none, fours: 0, walking: 25, rich: 45,

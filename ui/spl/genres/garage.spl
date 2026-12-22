@@ -5,7 +5,8 @@ let genre = {
   feel: {swing: 60, loose: true},
   key: "E", scale: "minor", tune_scale: "penta minor",
   harmony: {
-    verse: [1, 1, 4, 4], chorus: [1, 6, 3, 7], bridge: [1, 4, 5, 5], held: false,
+    verse: [[1, 1, 4, 4], [1, 4, 1, 5]], chorus: [[1, 6, 3, 7], [1, 6, 4, 5]],
+    bridge: [1, 4, 5, 5], held: false,
   },
   form: {bars: 8},
   dials: {
@@ -17,11 +18,12 @@ let genre = {
     clap: [],
     hat: [2, 3, 6, 7, 10, 11, 14, {at: 15, chance: 60}],
     rim: [{at: 3, chance: 40}, {at: 9, chance: 30}],
+    then: [{snare: [{at: 4, hard: true}, 7, {at: 12, hard: true}], rim: [1, 6, 9, 14]}],
     with_bass: true, level: 2, reverb: 20, effect: {type: "hard", amount: 50, mix: 70},
   },
   bass: {
     sound: {"PERC ORGAN": 3, "SUB BASS": 3}, player: "SYNTH BASS",
-    line: [[[2, 1, 1], [3, 1, 1], [6, 8, 1], [10, 1, 1], [11, 7, 1], [14, 5, 1]], [[0, 1, 1], [3, 1, 1], [6, 5, 1], [10, 7, 1], [13, 8, 1]]],
+    line: [[[2, 1, 1], [3, 1, 1], [6, 8, 1], [10, 1, 1], [12, 7, 1], [14, 5, 1], [18, 1, 1], [19, 1, 1], [22, 8, 1], [26, 4, 1], [28, 5, 1], [30, 7, 1]], [[0, 1, 1], [3, 1, 1], [6, 5, 1], [10, 7, 1], [13, 8, 1]]],
     level: 0, effect: {type: "fuzz", amount: 50, mix: 60},
   },
   chords: {

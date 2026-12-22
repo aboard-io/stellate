@@ -3,6 +3,7 @@ let genre = {
   name: "NEWJACKBAND", from: "NEW JACK", place: "Minneapolis", tempo: 104,
   feel: {swing: 64},
   scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {chorus: [[6, 4, 1, 5], [4, 1, 7, 5]]},
   dials: {
     melisma: none, thirds: 15, answers: 25, stops: 20, fills: 25, claps: 25, kicks: none,
     lilt: 25,
@@ -10,11 +11,12 @@ let genre = {
   drums: {
     kick: [0, 3, 8, 10],
     rim: [7, 15],
+    then: [{kick: [0, 3, 10, 11], snare: [4, 7, 12]}],
     kit: "STANDARD", level: 2, reverb: 9,
   },
   bass: {
     sound: "LADDER BASS",
-    line: [[0, 1, 1], [3, 6, 1], [4, 7, 1], [6, 6, 1], [7, 7, 1], [8, 8, 1], [9, 6, 1], [10, 5, 1], [13, 6, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 8, 1], [8, 7, 1], [11, 5, 1], [13, 6, 1], [16, 1, 1], [19, 1, 1], [22, 8, 1], [24, 4, 1], [27, 5, 1], [29, 7, 1]],
     level: 11,
   },
   chords: {

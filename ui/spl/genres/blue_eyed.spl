@@ -4,7 +4,10 @@ let genre = {
   tempo: 104,
   feel: {swing: 54},
   key: "E",
-  harmony: {verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5], held: false, lean: false},
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 6, 2, 5]], chorus: [[1, 6, 4, 5], [4, 3, 6, 5]], held: false,
+    lean: false,
+  },
   form: {even: true},
   dials: {
     melisma: 15, bends: none, answers: 15, stops: none, octaves: 10, rich: 30, pushes: none,
@@ -13,11 +16,12 @@ let genre = {
   drums: {
     kick: [0, 6, 8],
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    then: none,
     kit: "STANDARD", level: 3, reverb: 9, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
     sound: "SLAP BASS", player: "UPRIGHT",
-    line: [[0, 1, 1], [1, 3, 1], [2, 1, 1], [5, 3, 1], [6, 1, 1], [7, 1, 1], [9, 3, 1], [15, 5, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [5, 5, 1], [8, 1, 1], [11, 1, 1], [13, 3, 1], [15, 5, 1], [16, 1, 1], [19, 1, 1], [21, 5, 1], [24, 6, 1], [27, 5, 1], [29, 3, 1], [31, 2, 1]],
     level: 12, reverb: 1, effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {

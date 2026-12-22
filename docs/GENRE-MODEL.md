@@ -20,19 +20,21 @@ What mattered to the sound, in the order that it separated songs: the instrument
 
 `node tools/genre_distinct.mjs` makes four songs in every genre (seeds 1, 7, 88 and 301) and takes a fingerprint of each: where the drums fall, tempo, swing, changes, bass, tune, how full it is, form, sounds and mix. The distance between two genres is 0 when all ten are the same and about 1 when nothing is shared. Each genre's nearest neighbour is the figure to watch.
 
-| | Before | Genres reworked | With dials |
-| --- | --- | --- | --- |
-| Nearest neighbour, median | .280 | .293 | .290 |
-| Nearest neighbour, mean | .274 | .296 | .294 |
-| Nearest neighbour, lowest | .007 | .114 | .114 |
-| Genres closer than .10 to another | 21 | 0 | 0 |
-| Genres closer than .15 to another | 33 | 4 | 4 |
-| How far a genre's own songs are apart | .03 | .043 | .050 |
-| Different tempos | 71 | 91 | 91 |
-| Different forms | 33 | 47 | 47 |
-| Different sets of instruments | 370 | 381 | 382 |
+| | Before | Genres reworked | With dials | Longer grooves, more changes |
+| --- | --- | --- | --- | --- |
+| Nearest neighbour, median | .280 | .293 | .290 | .281 |
+| Nearest neighbour, mean | .274 | .296 | .294 | .286 |
+| Nearest neighbour, lowest | .007 | .114 | .114 | .114 |
+| Genres closer than .10 to another | 21 | 0 | 0 | 0 |
+| Genres closer than .15 to another | 33 | 4 | 4 | 4 |
+| How far a genre's own songs are apart | .03 | .043 | .050 | .060 |
+| Different tempos | 71 | 91 | 91 | 91 |
+| Different forms | 33 | 47 | 47 | 47 |
+| Different sets of instruments | 370 | 381 | 382 | 382 |
 
 The middle hardly moved. The gain is at the bottom: genres that were nearly another genre are now their own. The dials were not made to separate genres and do not. They let one genre's songs differ more.
+
+The last step made genres slightly more alike, not less. Many bass lines had been random notes, and a random line is unlike everything. They are now the lines each style is known for, and related styles share those. A genre's own songs are further apart than before.
 
 ### The closest pairs
 
@@ -40,12 +42,12 @@ The middle hardly moved. The gain is at the bottom: genres that were nearly anot
 | --- | --- | --- | --- |
 | Sticheron, Chazzanut | .007 | Gregorian, Antiphon | .114 |
 | Gregorian, Sequence | .012 | Field Holler, Hohle Fels | .136 |
-| Organum, Winchester | .013 | Punk, Pop-Punk | .161 |
-| Hohle Fels, Jiahu | .013 | Thrash Metal, Speed Metal | .165 |
-| Lyre of Ur, Hurrian Cult | .013 | Kriti, Varnam | .168 |
-| Abbasid, Qiyan Court | .013 | Coast Rock, Jangle Pop | .169 |
-| Taqsim, Ottoman | .014 | Field Holler, Sean-nós | .174 |
-| Gregorian, Antiphon | .020 | Dhrupad, Doina | .178 |
+| Organum, Winchester | .013 | Coast Rock, Jangle Pop | .151 |
+| Hohle Fels, Jiahu | .013 | Punk, Pop-Punk | .161 |
+| Lyre of Ur, Hurrian Cult | .013 | Thrash Metal, Speed Metal | .165 |
+| Abbasid, Qiyan Court | .013 | Latin Pop, Iranian Pop | .166 |
+| Taqsim, Ottoman | .014 | Kriti, Varnam | .168 |
+| Gregorian, Antiphon | .020 | Filmi, Afghan Pop | .169 |
 
 Some of these ought to be near. An antiphon is Gregorian chant. Field Holler and a flute from 33,000 BC are near only because both are one line with no metre, and that is a limit of the measure and of the model.
 
@@ -62,17 +64,22 @@ Left as they were: the concerto of 1725 has a grand piano for its soloist, becau
 
 ## What it is now
 
-A genre is one small SPL program in [ui/spl/genres](../ui/spl/genres). Its lines, chords, sounds, colour and form are what is played. Two things still come from its style and not from the script: how the drummer fills, ends and accents, and a swing where the genre gives none. The rules in `cast.json` still choose some sounds for a genre that names none of its own.
+A genre is one small SPL program in [ui/spl/genres](../ui/spl/genres). Its lines, chords, sounds, colour and form are what is played. One thing still comes from its style and not from the script: how the drummer fills, ends and accents. Nothing is chosen by a genre's name.
 
 - **It starts from another** (`from`) and says only what differs. `none` takes something away.
 - **Ranges and weights.** `tempo: [119, 127]`, two or three sounds with how often each is chosen, several progressions or lines. The seed chooses.
 - **Rules in plain words.** `always` and `never` say which steps a drum must or may not play. `form.must` names sections every song has.
 - **Blending.** `blend: {SAMBA: 30}` mixes one genre into another, field by field.
+- **Longer grooves.** A drum pattern and a line can go round over four bars. 197 genres have a groove of two bars or more and 303 a bass line of two or more. The tabla in Khyal has the bar where the low drum drops out, and the gamelan's gong comes once in four bars.
+- **Fuller changes.** A chord can say its kind, and a bar can hold two. 446 genres now have more than one set of changes, 62 stay on one chord because that is right for them, and 8 have one set.
+- **No fill where none belongs.** Hand drums, court music and electronic dance music no longer get a snare or tom fill every fourth bar. `steady` does the same for any genre.
 - **Dials** say how it is played. They are described below.
 
 One table of fields, in [genre-spl.js](../ui/genre-spl.js), says how each is written, read, checked, offered as you type and compared with the parent. The Studio's genre page, the source browser, the REPL and the tools all use it. `node tools/genres.js` runs the scripts and writes `ui/genres.json`; `--check` fails if the two differ. The move changed no song at three seeds in 463 genres. 48 changed on purpose, where the swing now comes from the script, and 5 went back to one chord.
 
-About 190 genres were then reworked, the most used first.
+About 190 genres were then reworked, the most used first. Later, 440 had their groove, bass line or changes written again. Those patterns are general knowledge and not from a source.
+
+Seven names that told nothing apart were changed: GOTHIC ROC 2 is OCCULT ROCK, LAUTARI 2 is HORA, R&B 2 is CLUB R&B, PSYCH SOUL 2 is HEAVY SOUL, NEW JACK 2 is SLOW JAM, MUSIC-HALL is MUSICHALLPOP and SPY is SPY THEME. No genre was retired, because no two were close enough to be the same.
 
 ### Editing
 
@@ -97,13 +104,13 @@ The settings each genre comes with are my judgment, for the most part general kn
 
 ## What is still weak
 
-- **Metre.** 485 genres are in 4/4, where many traditions have cycles of their own. A tala, an usul or a compás longer than a bar is not there.
+- **Metre.** 485 genres are in 4/4, where many traditions have cycles of their own. A cycle can now last four bars of one metre, which is enough for tintal or adi tala. One of ten or seven beats across bars, or a change of metre, is not possible.
 - **Free time.** Rubato bends the tempo of the whole band. No player is free of the others.
 - **Pitch.** An ornament is made of scale notes and half steps. Meend, gamaka and quarter tones are only hinted at by slides.
 - **Players.** Four, and at most two more. Aka polyphony, a gamelan or a choir in many parts is only suggested, and the texture and voice players hear only the dials for time and loudness.
 - **Stand-ins.** Many folk and court instruments are played by a near relation.
 - **Forms.** 229 genres use the song plan and 121 the arc.
-- **Harmony barely varies with the seed** in 276 genres.
+- **Tunes.** The lead lines were not rewritten. Many are still short and without much shape.
 - **The machine's own GENRE DESIGN page** does not show dials and does not see genres written in the Studio. A profile made on the ENERGY page still opens in the older window.
 - **Drum steps** come mostly from general knowledge. Scholars seldom print a grid.
 

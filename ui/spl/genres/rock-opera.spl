@@ -3,7 +3,9 @@ let genre = {
   name: "ROCK OPERA", from: "PROG ROCK", group: "ROCK", year: 1979, place: "Provence",
   tempo: 109, scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "triads", verse: [1, 1, 7, 7, 1, 1, 5, 5], chorus: [1, 1, 7, 7, 1, 1, 5, 5],
+    voicing: "triads",
+    verse: [[1, 1, 7, 7, 1, 1, 5, 5], [1, {chord: 5, as: "7"}, 1, 7, 6, 3, 2, {chord: 5, as: "7"}]],
+    chorus: [[1, 1, 7, 7, 1, 1, 5, 5], [3, 3, 7, 7, 4, 4, 1, 1]],
   },
   form: {plan: "song"},
   dials: {
@@ -14,9 +16,12 @@ let genre = {
     kick: [0, 6, 8],
     hat: [2, 6, 10, 14],
     open_hat: [14],
+    then: none,
     kit: "POWER", level: 6, reverb: 17,
   },
-  bass: {line: [[0, 1, 1], [8, 1, 1], [10, 6, 5]]},
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 4, 1], [26, 4, 1], [28, 5, 1], [30, 5, 1]],
+  },
   chords: {
     sound: "STRING MACHINE", player: "PAD",
     line: [[0, 1, 1], [4, 4, 1]],

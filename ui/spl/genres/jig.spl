@@ -5,7 +5,8 @@ let genre = {
   feel: {loose: true},
   key: "D", scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {
-    verse: [1, 7, 1, 5], chorus: [1, 7, 1, 5], bridge: [1, 5, 6, 4], held: true,
+    verse: [[1, 7, 1, 5], [1, 1, 7, 4]], chorus: [[1, 7, 1, 5], [1, 4, 7, 5]],
+    bridge: [1, 5, 6, 4], held: true,
   },
   form: {plan: "strophic", even: true},
   dials: {
@@ -14,9 +15,14 @@ let genre = {
   drums: {
     kick: [{at: 0, hard: true}, 6],
     tom: [{at: 2, chance: 40}, 4, {at: 8, chance: 40}, 10],
+    then: [{tom: [2, 5, 8, 11]}],
     kit: "WORLD PERC", level: -2, reverb: 25,
   },
-  bass: {sound: "DRONE STRING", line: [[0, 1, 1], [6, 5, 1]], level: -20},
+  bass: {
+    sound: "DRONE STRING",
+    line: [[0, 1, 1], [6, 5, 1], [12, 1, 1], [18, 7, 1]],
+    level: -20,
+  },
   chords: {
     sound: {HARP: 3, BANJO: 2}, player: "STEEL GUITAR",
     line: [[0, 1, 2], [3, 1, 2], [6, 1, 2], [9, 1, 2]],

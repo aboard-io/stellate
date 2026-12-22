@@ -3,7 +3,8 @@ let genre = {
   name: "GEORGIAN", group: "GEORGIAN VOCAL", year: 1966, place: "Tbilisi", tempo: 76, key: "G",
   scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {
-    verse: [1, 4, 5, 1, 1, 2, 5, 1], chorus: [1, 4, 5, 1, 1, 2, 5, 1], bridge: [1, 5, 6, 4],
+    verse: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 7, 1, 4, 5, 1, 7, 1]],
+    chorus: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 4, 7, 1, 5, 4, 7, 1]], bridge: [1, 5, 6, 4],
     settle: true, lean: true,
   },
   form: {plan: "arc", even: true},

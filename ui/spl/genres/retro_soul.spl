@@ -3,7 +3,9 @@ let genre = {
   name: "RETRO-SOUL", from: "SOUL", year: 2006, place: "London", dated: "stellate", tempo: 106,
   feel: {swing: 54},
   key: "F", scale: "minor", tune_scale: "minor",
-  harmony: {verse: [1, 3, 6, 5], chorus: [1, 3, 6, 5], split: true},
+  harmony: {
+    verse: [[1, 3, 6, 5], [1, 4, 5, 5]], chorus: [[1, 3, 6, 5], [1, 6, 7, 5]], split: true,
+  },
   dials: {
     melisma: 20, bends: none, answers: 25, stops: 10, pushes: none, fills: none, claps: 10,
     pocket: 60, wear: 25,
@@ -11,11 +13,12 @@ let genre = {
   drums: {
     kick: [0, 6, 8, 14],
     rim: [2, 6, 10, 14],
+    then: [{kick: [0, 3, 8, 10], snare: [4, 12, 15]}],
     level: 0, reverb: 24, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
     sound: "FINGER BASS", player: "UPRIGHT",
-    line: [[0, 1, 1], [1, 5, 1], [2, 5, 1], [3, 6, 1], [5, 6, 1], [6, 5, 1], [7, 6, 1], [8, 5, 1], [9, 6, 1], [11, 5, 1], [12, 8, 1], [13, 3, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 6, 1], [11, 6, 1], [13, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 3, 1], [27, 4, 1], [29, 5, 1]],
     walks: true, level: 15, reverb: 4, effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {

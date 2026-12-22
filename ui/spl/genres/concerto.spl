@@ -2,7 +2,10 @@
 let genre = {
   name: "CONCERTO", from: "CONTINUO", year: 1725, place: "Venice", tempo: 120,
   scale: "harmonic minor",
-  harmony: {verse: [1, 4, 5, 1, 6, 2, 5, 1], chorus: [1, 4, 5, 1, 6, 2, 5, 1]},
+  harmony: {
+    verse: [[1, 4, 5, 1, 6, 2, 5, 1], [{chord: 1, then: 4}, {chord: 7, then: 3}, {chord: 6, then: 2}, 5]],
+    chorus: [[1, 4, 5, 1, 6, 2, 5, 1], [1, 5, 1, 4, 6, 2, 5, 5]],
+  },
   form: {plan: "arc"},
   dials: {
     trills: 20, graces: none, runs: 25, hands: 15, imitation: 15, broken: none, strum: none,

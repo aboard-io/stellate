@@ -3,8 +3,9 @@ let genre = {
   name: "DOO-WOP", group: "VOCAL GROUPS", year: 1955, place: "Harlem", tempo: 64, meter: "12/8",
   feel: {on: 8, loose: true},
   harmony: {
-    voicing: "sevenths", verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5], bridge: [4, 4, 5, 5],
-    lean: true, split: true,
+    voicing: "sevenths", verse: [[1, 6, 4, 5], [1, 6, 2, 5]],
+    chorus: [[1, 6, 4, 5], [{chord: 1, then: 6}, {chord: 4, then: 5}, {chord: 1, then: 6}, {chord: 4, then: 5}], [4, {chord: 4, as: "minor"}, 1, {chord: 1, as: "7"}]],
+    bridge: [4, 4, 5, 5], lean: true, split: true,
   },
   form: {plan: "arc"},
   dials: {

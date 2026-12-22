@@ -17,11 +17,12 @@ let genre = {
     snare: [{at: 4, hard: true}, {at: 12, hard: true}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [{at: 6, chance: 20}, {at: 14, chance: 30}],
+    then: [{kick: [0, 2, 7, 10, 13], snare: [{at: 4, hard: true}, {at: 12, hard: true}, 15]}],
     kit: "BOOM", level: 2, reverb: 10, effect: {type: "crush", amount: 70, mix: 55},
   },
   bass: {
     sound: {"SUB BASS": 3, "UPRIGHT BASS": 3}, player: "BASS",
-    line: [[[0, 1, 6], [6, 1, 4], [10, 1, 2], [14, 5, 1]], [[0, 1, 2], [3, 5, 1], [7, 7, 1], [10, 8, 3]]],
+    line: [[[0, 1, 6], [6, 1, 4], [10, 1, 2], [14, 5, 1], [16, 1, 6], [22, 1, 4], [26, 7, 2], [30, 5, 1]], [[0, 1, 2], [3, 5, 1], [7, 7, 1], [10, 8, 3]]],
     level: -9, reverb: 0, effect: {type: "warm", amount: 50, mix: 90},
   },
   chords: {

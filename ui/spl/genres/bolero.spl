@@ -4,7 +4,9 @@ let genre = {
   feel: {swing: 52, loose: true},
   key: "G",
   harmony: {
-    verse: [1, 6, 2, 5], chorus: [1, 6, 2, 5], bridge: [4, 4, 5, 5], held: true, lean: true,
+    verse: [[1, 6, 2, 5], [1, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}]],
+    chorus: [[1, 6, 2, 5], [{chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 3, as: "m7"}, {chord: 6, as: "7"}]],
+    bridge: [4, 4, 5, 5], held: true, lean: true,
   },
   dials: {
     slides: 15, thirds: 25, broken: 15, rich: 30, rubato: 25, slows: 25, swells: 25,

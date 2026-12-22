@@ -3,8 +3,8 @@ let genre = {
   name: "SOFT FOLK", from: "FOLKDUO", year: 1970, place: "Chapel Hill", tempo: 88,
   scale: "major", tune_scale: "penta major",
   harmony: {
-    voicing: "sevenths", follow: "degree", verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5],
-    bridge: [4, 4, 5, 5],
+    voicing: "sevenths", follow: "degree", verse: [[1, 6, 4, 5], [1, 4, 6, 5]],
+    chorus: [[1, 6, 4, 5], [4, 1, 2, 5]], bridge: [4, 4, 5, 5],
   },
   dials: {room: 10, thirds: none, broken: 45, strum: none, swells: 20, touch: 60},
   drums: {

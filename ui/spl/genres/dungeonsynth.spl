@@ -3,7 +3,8 @@ let genre = {
   name: "DUNGEONSYNTH", from: "AMBIENT", year: 1994, place: "Notodden", tempo: 80,
   scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "sevenths", verse: [1, 1, 1, 1], chorus: [1, 7, 6, 5], bridge: [4, 6, 7, 1],
+    voicing: "sevenths", verse: [[1, 1, 1, 1], [1, 1, 7, 1]],
+    chorus: [[1, 7, 6, 5], [1, 6, 4, 5]], bridge: [4, 6, 7, 1],
   },
   form: {energy: "auto"},
   dials: {

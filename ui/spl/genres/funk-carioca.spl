@@ -2,7 +2,7 @@
 let genre = {
   name: "FUNK CARIOCA", from: "MIAMI BASS", group: "BRAZILIAN", year: 2022,
   place: "Rio de Janeiro", tempo: 130, tune_scale: "minor",
-  harmony: {bridge: [1, 1, 1, 1]},
+  harmony: {verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1]},
   dials: {
     slides: none, answers: 25, dropouts: 25, hat_rolls: none, claps: 20, kicks: 15, chops: 20,
     dirt: 20,
@@ -14,10 +14,11 @@ let genre = {
     hat: [],
     tom: [{at: 6, chance: 40}, 7, 10, {at: 14, chance: 60}, 15],
     bell: [],
+    then: [{kick: [0, 3, 8, 10], tom: [6, 7, 9, 11, 14, 15]}],
     level: 3, reverb: 11,
   },
   bass: {
-    line: [[0, 1, 1], [2, 1, 1], [8, 1, 1], [11, 1, 1], [12, 1, 1], [13, 1, 1], [15, 1, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [10, 1, 1], [12, 1, 1], [16, 1, 1], [19, 1, 1], [22, 1, 1], [26, 1, 1], [28, 5, 1]],
     reverb: 0,
   },
   chords: {

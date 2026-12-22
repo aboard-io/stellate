@@ -2,7 +2,10 @@
 let genre = {
   name: "GOTHIC METAL", from: "DOOM METAL", group: "METAL", year: 1991, place: "Halifax",
   tempo: 88, scale: "harmonic minor", tune_scale: "minor",
-  harmony: {chorus: [1, 5, 6, 5], bridge: [6, 4, 5, 1]},
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 6, 5]], chorus: [[1, 5, 6, 5], [1, 6, 4, 5]],
+    bridge: [6, 4, 5, 1],
+  },
   dials: {
     room: none, drone: 10, broken: 20, half_time: none, pocket: none, slows: none, swells: 20,
     contrast: 40, space: 63, dirt: 25,
@@ -11,10 +14,11 @@ let genre = {
     kick: [0, 6, 10],
     hat: [0, 4, 8, 12],
     rim: [],
+    then: [{kick: [0, 7, 8, 10]}],
     level: 9, reverb: 21,
   },
   bass: {
-    line: [[0, 1, 2], [2, 4, 1], [3, 6, 1], [5, 1, 1], [7, 1, 1], [9, 1, 1], [11, 8, 1], [12, 1, 1]],
+    line: [[0, 1, 6], [6, 1, 2], [10, 5, 4], [16, 1, 6], [22, 1, 2], [26, 6, 4], [30, 7, 1]],
     level: 29, reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {

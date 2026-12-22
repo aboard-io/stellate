@@ -2,7 +2,10 @@
 let genre = {
   name: "NASHVILLE", from: "COUNTRY", year: 1957, tempo: 89,
   feel: {swing: 71},
-  harmony: {verse: [1, 4, 1, 2, 5, 1, 4, 5], chorus: [1, 4, 1, 2, 5, 1, 4, 5]},
+  harmony: {
+    verse: [[1, 4, 1, 2, 5, 1, 4, 5], [1, 1, 4, 4, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
+    chorus: [[1, 4, 1, 2, 5, 1, 4, 5], [4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
+  },
   dials: {
     graces: none, slides: 15, walking: none, broken: 20, strum: none, slows: 15, swells: 25,
     space: 60,
@@ -10,11 +13,12 @@ let genre = {
   drums: {
     kick: [0, 3, 8, 11],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    then: none,
     level: -2, reverb: 18,
   },
   bass: {
     sound: "UPRIGHT BASS",
-    line: [[3, 3, 1], [12, 6, 1], [13, 4, 1], [15, 3, 1]],
+    line: [[0, 1, 3], [8, 5, 3], [16, 1, 3], [21, 5, 1], [24, 3, 3], [28, 2, 1]],
     level: 12, reverb: 3,
   },
   chords: {

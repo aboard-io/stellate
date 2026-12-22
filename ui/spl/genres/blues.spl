@@ -3,7 +3,10 @@ let genre = {
   name: "BLUES", from: "DELTA BLUES", year: 1952, place: "Chicago", tempo: [92, 124],
   feel: {swing: 66},
   key: ["E", "A", "G"],
-  harmony: {settle: false, lean: false},
+  harmony: {
+    verse: [[1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], [{chord: 1, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 4, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}]],
+    settle: false, lean: false,
+  },
   dials: {
     slides: 15, bends: 40, drone: none, stops: 15, walking: 15, stomp: none, lilt: 20,
     pocket: 58, rubato: none, hurries: none,

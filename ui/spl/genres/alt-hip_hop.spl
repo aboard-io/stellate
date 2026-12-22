@@ -3,7 +3,10 @@ let genre = {
   name: "ALT HIP-HOP", from: "BOOM BAP", year: 1992, place: "South Central", tempo: 96,
   feel: {swing: 58},
   key: "E", scale: "major", tune_scale: "major",
-  harmony: {verse: [1, 4, 1, 6], chorus: [1, 4, 1, 6], bridge: [4, 4, 5, 5]},
+  harmony: {
+    verse: [[1, 4, 1, 6], [1, 6, 2, 5]], chorus: [[1, 4, 1, 6], [4, 3, 6, 5]],
+    bridge: [4, 4, 5, 5],
+  },
   dials: {
     room: 15, dropouts: 20, ghosts: none, half_time: 0, chops: 15, lilt: none, pocket: 60,
     wear: 25,
@@ -13,11 +16,12 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
     open_hat: [],
+    then: [{kick: [0, 3, 10, 11], snare: [4, 12, 15]}],
     level: 3, reverb: 5, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
     sound: "SLAP BASS", player: "UPRIGHT",
-    line: [[2, 5, 2], [5, 5, 1], [8, 4, 1], [9, 1, 1], [13, 5, 1]],
+    line: [[0, 1, 2], [4, 1, 1], [6, 5, 1], [8, 4, 2], [12, 5, 1], [16, 1, 2], [20, 1, 1], [22, 5, 1], [24, 6, 2], [28, 5, 1], [30, 3, 1]],
     level: 14, effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {

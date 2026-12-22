@@ -5,8 +5,8 @@ let genre = {
   feel: {swing: 50},
   key: "E", scale: "harmonic minor", tune_scale: "harmonic minor",
   harmony: {
-    voicing: "triads", follow: "degree", verse: [1, 1, 6, 5], chorus: [1, 7, 6, 5],
-    bridge: [4, 4, 5, 5],
+    voicing: "triads", follow: "degree", verse: [[1, 1, 6, 5], [1, 7, 6, 5], [1, 4, 5, 5]],
+    chorus: [[1, 7, 6, 5], [4, 1, 6, 5]], bridge: [4, 4, 5, 5],
   },
   dials: {
     graces: none, runs: 10, slides: 20, bends: none, leaps: 5, stops: none, walking: none,

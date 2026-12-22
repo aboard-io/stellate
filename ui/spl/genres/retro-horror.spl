@@ -1,7 +1,7 @@
 # RETRO HORROR
 let genre = {
   name: "RETRO HORROR", from: "HORROR SYNTH", year: 2016, place: "Austin", tempo: 110,
-  harmony: {bridge: [6, 4, 3, 7]},
+  harmony: {verse: [[1, 1, 1, 1], [1, 1, 6, 1]], bridge: [6, 4, 3, 7]},
   dials: {
     tremolo: 10, drone: 10, stops: none, octaves: 30, broken: 30, clusters: 15, space: 60,
     dirt: none,
@@ -12,7 +12,7 @@ let genre = {
     level: 13, reverb: 18,
   },
   bass: {
-    line: [[0, 3, 1], [1, 4, 1], [4, 3, 1], [6, 5, 1], [7, 6, 2], [9, 1, 1], [10, 5, 1], [11, 6, 1], [13, 8, 1], [14, 3, 1], [15, 8, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 6, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 6, 1], [26, 6, 1], [28, 7, 1], [30, 7, 1]],
     level: 26, reverb: 4,
   },
   chords: {

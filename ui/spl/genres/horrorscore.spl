@@ -3,8 +3,8 @@ let genre = {
   name: "HORRORSCORE", from: "GOLDEN AGE", year: 1958, place: "Bray", tempo: 76, key: "D",
   scale: "phrygian", tune_scale: "phrygian",
   harmony: {
-    voicing: "sevenths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 2, 3, 2],
-    bridge: [2, 4, 3, 2],
+    voicing: "sevenths", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 1, 2]],
+    chorus: [[1, 2, 3, 2], [1, 1, {chord: 2, as: "dim"}, 1]], bridge: [2, 4, 3, 2],
   },
   dials: {
     trills: none, runs: none, tremolo: 40, imitation: none, drone: 25, stops: 15, clusters: 45,

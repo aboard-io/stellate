@@ -4,7 +4,8 @@ let genre = {
   feel: {swing: 60, on: 8},
   key: "E", scale: "dorian", tune_scale: "dorian",
   harmony: {
-    verse: [1, 4, 5, 1, 1, 4, 5, 2], chorus: [1, 4, 5, 1, 1, 4, 5, 2], bridge: [4, 4, 5, 5],
+    verse: [[1, 4, 5, 1, 1, 4, 5, 2], [{chord: 1, as: "m9"}, {chord: 4, as: "9"}, {chord: 1, as: "m9"}, {chord: 4, as: "9"}, {chord: 2, as: "m9"}, {chord: 5, as: "7"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}]],
+    chorus: [[1, 4, 5, 1, 1, 4, 5, 2], [1, 1, 4, 4, 7, 7, 3, 3]], bridge: [4, 4, 5, 5],
   },
   dials: {
     leaps: none, varies: none, room: 10, layers: none, dropouts: none, rich: 50, clusters: none,

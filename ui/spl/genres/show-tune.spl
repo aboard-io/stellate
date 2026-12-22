@@ -4,8 +4,9 @@ let genre = {
   feel: {swing: 62, on: 8, loose: true},
   key: "E",
   harmony: {
-    verse: [1, 6, 4, 5, 1, 6, 2, 5], chorus: [1, 6, 4, 5, 1, 6, 2, 5], bridge: [1, 5, 5, 1],
-    settle: true,
+    verse: [[1, 6, 4, 5, 1, 6, 2, 5], [1, 1, {chord: 6, as: "7"}, 2, 5, 5, 1, 1]],
+    chorus: [[1, 6, 4, 5, 1, 6, 2, 5], [4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    bridge: [1, 5, 5, 1], settle: true,
   },
   form: {even: false},
   dials: {

@@ -3,7 +3,10 @@ let genre = {
   name: "MERSEYBEAT", from: "SKIFFLE", group: "ROCK AND ROLL", year: 1963, place: "Liverpool",
   feel: {swing: 50},
   key: "E", tune_scale: "major",
-  harmony: {verse: [1, 5, 4, 1], chorus: [1, 5, 4, 1], held: false, split: true},
+  harmony: {
+    verse: [[1, 5, 4, 1], [1, 6, 4, 5]],
+    chorus: [[1, 5, 4, 1], [4, {chord: 4, as: "minor"}, 1, 1]], held: false, split: true,
+  },
   form: {plan: "song"},
   dials: {
     leaps: 10, thirds: 35, answers: none, stops: 10, strum: 30, chugs: none, fills: 20,
@@ -20,7 +23,7 @@ let genre = {
   },
   bass: {
     sound: "FINGER BASS",
-    line: [[2, 5, 2], [4, 6, 1], [5, 4, 1], [7, 3, 1], [10, 1, 1], [12, 5, 1], [13, 6, 1], [14, 4, 1], [15, 3, 1]],
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [14, 6, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1], [30, 5, 1]],
     level: 22, reverb: 3, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {

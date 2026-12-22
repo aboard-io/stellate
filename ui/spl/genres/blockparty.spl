@@ -3,7 +3,10 @@ let genre = {
   name: "BLOCKPARTY", from: "FUNK", group: "HIP-HOP", year: 1973, place: "Bronx", tempo: 112,
   feel: {swing: 56},
   key: "E", scale: "minor", tune_scale: "blues",
-  harmony: {follow: "stay", chorus: [1, 6, 3, 7], bridge: [4, 6, 7, 1]},
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 1]], chorus: [[1, 6, 3, 7], [1, 4, 7, 5]],
+    bridge: [4, 6, 7, 1],
+  },
   form: {plan: "dance"},
   dials: {
     bends: none, answers: 25, locked: none, dropouts: 15, stops: none, pushes: none, busy: none,
@@ -14,11 +17,12 @@ let genre = {
     snare: [4, 7, 9, 12, 15],
     hat: [0, 2, 4, 6, 8, 10, 12, 13, 14],
     open_hat: [],
+    then: [{kick: [0, 2, 7, 10, 11], snare: [4, 9, 12, 14]}],
     kit: "BOOM SAMPLES", level: 1, reverb: 6,
   },
   bass: {
     sound: "SLAP BASS", player: "UPRIGHT",
-    line: [[0, 5, 1], [2, 1, 1], [4, 5, 1], [5, 4, 1], [8, 1, 1], [14, 4, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [6, 8, 1], [8, 7, 1], [12, 5, 1], [16, 1, 1], [18, 1, 1], [22, 8, 1], [24, 5, 1], [28, 3, 1], [30, 4, 1]],
     level: 14, reverb: 1,
   },
   chords: {

@@ -3,8 +3,9 @@ let genre = {
   name: "MINUET", group: "SOCIAL DANCE", year: 1650, place: "Paris", dated: "common",
   meter: "3/4", key: "G",
   harmony: {
-    verse: [1, 4, 5, 1, 1, 2, 5, 1], chorus: [1, 4, 5, 1, 1, 2, 5, 1], bridge: [1, 5, 6, 4],
-    settle: true, lean: true,
+    verse: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 5, 1, 4, 1, 2, 5, 1]],
+    chorus: [[1, 4, 5, 1, 1, 2, 5, 1], [5, 5, 1, 1, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}, 1]],
+    bridge: [1, 5, 6, 4], settle: true, lean: true,
   },
   form: {even: true},
   dials: {

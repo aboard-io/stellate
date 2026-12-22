@@ -3,7 +3,9 @@ let genre = {
   name: "TIN PAN", from: "PARLOUR", year: 1924, tempo: 108,
   feel: {swing: 60, on: 16},
   harmony: {
-    voicing: "sevenths", verse: [2, 5, 1, 1, 6, 2, 5, 1], chorus: [2, 5, 1, 1, 6, 2, 5, 1],
+    voicing: "sevenths",
+    verse: [[2, 5, 1, 1, 6, 2, 5, 1], [1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7", then: {chord: 5, as: "7"}}, 1]],
+    chorus: [[2, 5, 1, 1, 6, 2, 5, 1], [{chord: 6, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
   },
   dials: {
     trills: none, graces: 10, turns: none, thirds: none, stops: 5, broken: 20, rich: 20,

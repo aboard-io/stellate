@@ -3,7 +3,11 @@ let genre = {
   name: "MARCH", group: "BAND MUSIC", year: 1889, place: "Washington",
   feel: {on: 8},
   key: "A#",
-  harmony: {verse: [1, 1, 5, 5], chorus: [1, 6, 4, 5], bridge: [1, 1, 5, 5]},
+  harmony: {
+    verse: [[1, 1, 5, 5], [1, 5, 5, 1]],
+    chorus: [[1, 6, 4, 5], [4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
+    bridge: [1, 1, 5, 5],
+  },
   form: {even: true},
   dials: {
     trills: 20, runs: 10, imitation: 5, stops: 10, fills: 25, accents: 40, echoes: 10,
@@ -12,11 +16,12 @@ let genre = {
   drums: {
     kick: [0, 8],
     snare: [0, 2, 4, 5, 7, 9, 11, 12, 14],
+    then: [{snare: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14, 15]}, {snare: [0, 2, 4, 5, 7, 9, 11, 12, 14]}, {snare: [0, 1, 2, 3, 4, 6, 8, 12]}],
     kit: "ORCHESTRA", level: -6, reverb: 25,
   },
   bass: {
     sound: "TUBA", player: "TUBA",
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1]],
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 1, 1], [26, 7, 1], [28, 6, 1], [30, 5, 1]],
     level: 6, reverb: 20,
   },
   chords: {

@@ -2,7 +2,8 @@
 let genre = {
   name: "DEATHROCK", from: "GOTHIC ROCK", year: 1982, place: "Pomona", tempo: 148,
   harmony: {
-    voicing: "triads", verse: [1, 1, 1, 1], chorus: [1, 2, 3, 2], bridge: [2, 4, 3, 2],
+    voicing: "triads", verse: [[1, 1, 1, 1], [1, 1, 2, 1]],
+    chorus: [[1, 2, 3, 2], [1, 6, 7, 2]], bridge: [2, 4, 3, 2],
   },
   dials: {
     room: none, drone: none, stops: 10, broken: none, clusters: 10, kicks: 15, hurries: 5,
@@ -12,10 +13,11 @@ let genre = {
     kick: [0, 6, 8],
     tom: [1, 2, 7, 9, 10, 13, 14],
     rim: [],
+    then: [{tom: [0, 3, 6, 8, 11, 14]}],
     kit: "POWER", level: -2, dark: 1, reverb: 17, effect: {type: "hard", amount: 55, mix: 70},
   },
   bass: {
-    line: [[0, 1, 1], [1, 8, 1], [6, 8, 1], [7, 6, 2], [10, 4, 1], [11, 5, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 2, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 7, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 2, 1], [24, 3, 1], [26, 3, 1], [28, 2, 1], [30, 2, 1]],
     level: 12, effect: {type: "fuzz", amount: 60, mix: 70},
   },
   chords: {

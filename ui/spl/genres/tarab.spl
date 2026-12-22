@@ -15,6 +15,7 @@ let genre = {
     kick: [{at: 0, hard: true}, {at: 8, chance: 40}],
     hat: [{at: 4, chance: 40}],
     rim: [{at: 3, chance: 25}, 6, 10, 12, {at: 14, chance: 35}],
+    then: [{kick: [{at: 0, hard: true}, 6, 8], rim: [3, 4, 10, 11, 12, 14]}],
     kit: "WORLD PERC", level: -2, reverb: 26,
   },
   bass: {

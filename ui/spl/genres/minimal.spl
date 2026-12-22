@@ -3,8 +3,9 @@ let genre = {
   name: "MINIMAL", group: "MODERN CLASSICAL", year: 1967, place: "New York", key: "D",
   scale: "dorian", tune_scale: "dorian",
   harmony: {
-    voicing: "ninths", verse: [1, 7, 1, 7, 4, 7, 4, 7], chorus: [1, 7, 1, 7, 4, 7, 4, 7],
-    bridge: [1, 5, 6, 4], held: true,
+    voicing: "ninths", verse: [[1, 7, 1, 7, 4, 7, 4, 7], [1, 1, 1, 1, 7, 7, 7, 7]],
+    chorus: [[1, 7, 1, 7, 4, 7, 4, 7], [1, 4, 7, 4, 1, 4, 7, 4]], bridge: [1, 5, 6, 4],
+    held: true,
   },
   form: {plan: "arc"},
   dials: {

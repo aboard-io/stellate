@@ -5,7 +5,9 @@ let genre = {
   feel: {loose: true},
   key: "E",
   harmony: {
-    voicing: "sevenths", verse: [1, 6, 4, 5, 1, 6, 2, 5], chorus: [1, 6, 4, 5, 1, 6, 2, 5],
+    voicing: "sevenths",
+    verse: [[1, 6, 4, 5, 1, 6, 2, 5], [1, {chord: 6, as: "7"}, 2, 2, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    chorus: [[1, 6, 4, 5, 1, 6, 2, 5], [6, {chord: 3, as: "7"}, 6, {chord: 1, as: "7"}, 4, 1, {chord: 5, as: "7"}, 1]],
     bridge: [1, 5, 5, 1], settle: true, lean: true,
   },
   form: {plan: "arc"},
@@ -31,7 +33,5 @@ let genre = {
     phrases: "long", sings: "ART SONG", level: -6, pan: 3, reverb: 42,
     grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {
-    sound: "classical", mix: "CLASSICAL", glue: 3,
-  },
+  style: {sound: "classical", mix: "CLASSICAL", glue: 3},
 }

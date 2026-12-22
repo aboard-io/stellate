@@ -3,7 +3,10 @@ let genre = {
   name: "PIANO SONATA", from: "CLASSICAL", group: "PIANO MUSIC",
   about: "Follow the three registers of the piano. This sketch does not model a complete sonata form",
   year: 1802, tempo: 114, scale: "minor", tune_scale: "minor",
-  harmony: {verse: [1, 1, 6, 6, 4, 5, 1, 5], chorus: [1, 1, 6, 6, 4, 5, 1, 5]},
+  harmony: {
+    verse: [[1, 1, 6, 6, 4, 5, 1, 5], [1, 1, 2, 2, 5, 5, 1, 1]],
+    chorus: [[1, 1, 6, 6, 4, 5, 1, 5], [3, 3, 6, 6, 7, 7, 3, 3]],
+  },
   form: {plan: "arc"},
   dials: {
     trills: 15, turns: 15, hands: 15, broken: 35, rubato: 15, slows: none, accents: 20,

@@ -4,8 +4,8 @@ let genre = {
   feel: {swing: 64},
   scale: "harmonic minor", tune_scale: "harmonic minor",
   harmony: {
-    follow: "degree", verse: [1, 1, 6, 5], chorus: [1, 1, 6, 5], bridge: [4, 4, 5, 5],
-    lean: false, split: false,
+    follow: "degree", verse: [[1, 1, 6, 5], [1, 6, 4, 1]], chorus: [[1, 1, 6, 5], [4, 1, 6, 5]],
+    bridge: [4, 4, 5, 5], lean: false, split: false,
   },
   form: {plan: "song"},
   dials: {

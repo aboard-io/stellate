@@ -4,8 +4,9 @@ let genre = {
   feel: {swing: 60, on: 8},
   key: "G", scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "dominant", follow: "semitone", verse: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
-    chorus: [1, 7, 6, 5], bridge: [6, 4, 3, 7],
+    voicing: "dominant", follow: "semitone",
+    verse: [[1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], [1, 1, 4, 4, 7, 7, 4, 4]],
+    chorus: [[1, 7, 6, 5], [1, 4, 7, 4]], bridge: [6, 4, 3, 7],
   },
   dials: {
     runs: 15, bends: 20, varies: 30, stops: none, fours: 0, chugs: none, rich: 20, ghosts: 25,
@@ -14,12 +15,13 @@ let genre = {
   drums: {
     kick: [0, 6, 8],
     rim: [11],
+    then: [{kick: [0, 3, 8, 10], snare: [4, 12, 15]}],
     with_bass: false, kit: "ACOUSTIC", level: 2, reverb: 22,
     effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
     player: "UPRIGHT",
-    line: [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 1, 1], [6, 1, 1], [7, 1, 1], [8, 1, 1], [10, 1, 1], [11, 1, 1], [14, 1, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [5, 3, 1], [7, 5, 1], [10, 6, 1], [12, 5, 1], [16, 1, 1], [19, 1, 1], [21, 3, 1], [23, 5, 1], [26, 8, 1], [28, 7, 1], [30, 5, 1]],
     walks: true, level: 29, reverb: 2, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {

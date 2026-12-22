@@ -3,8 +3,10 @@ let genre = {
   name: "MODERN PROG", from: "HEAVY PROG", year: 2012, tempo: 144, key: "A", scale: "phrygian",
   tune_scale: "phrygian",
   harmony: {
-    follow: "degree", verse: [1, 1, 1, 2, 1, 1, 4, 4, 1, 1, 7, 2],
-    chorus: [1, 1, 1, 2, 1, 1, 4, 4, 1, 1, 7, 2], bridge: [4, 4, 5, 5], lean: true,
+    follow: "degree",
+    verse: [[1, 1, 1, 2, 1, 1, 4, 4, 1, 1, 7, 2], [1, 1, 1, 1, 2, 2, 1, 1, 7, 7, 1, 1]],
+    chorus: [[1, 1, 1, 2, 1, 1, 4, 4, 1, 1, 7, 2], [1, 1, 6, 6, 7, 7, 2, 2, 1, 1, 5, 5]],
+    bridge: [4, 4, 5, 5], lean: true,
   },
   form: {plan: "arc"},
   dials: {
@@ -15,10 +17,11 @@ let genre = {
     kick: [0, 2, 6, 8, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [],
+    then: [{kick: [0, 3, 6, 8, 11, 14], snare: [4, 12]}, {kick: [0, 2, 6, 8, 12]}, {kick: [0, 5, 8, 13], snare: [4, 10, 12]}],
     kit: "STANDARD", level: 3, reverb: 15,
   },
   bass: {
-    line: [[0, 1, 1], [2, 1, 1], [8, 8, 1], [11, 6, 1], [12, 1, 1], [15, 1, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 1, 1], [11, 2, 1], [14, 1, 1], [16, 1, 1], [19, 1, 1], [22, 1, 1], [24, 1, 1], [27, 8, 1], [30, 7, 1]],
     level: 8, reverb: 0, effect: {type: "warm", amount: 45, mix: 70},
   },
   chords: {

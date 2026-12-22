@@ -3,7 +3,8 @@ let genre = {
   name: "CHRISTMAS", from: "CROONER", year: 1942, place: "New York", tempo: 84,
   feel: {swing: 62, on: 8},
   harmony: {
-    voicing: "jazz", verse: [1, 4, 1, 5, 1, 6, 2, 5], chorus: [1, 4, 1, 5, 1, 6, 2, 5],
+    voicing: "jazz", verse: [[1, 4, 1, 5, 1, 6, 2, 5], [1, 1, 2, 5, 2, 5, 1, 1]],
+    chorus: [[1, 4, 1, 5, 1, 6, 2, 5], [4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
   },
   dials: {
     trills: 5, slides: none, thirds: 20, walking: none, broken: 15, rich: 25, pocket: none,
@@ -14,7 +15,7 @@ let genre = {
     kit: "ROOM", level: 1, reverb: 11,
   },
   bass: {
-    line: [[0, 3, 1], [1, 6, 1], [2, 4, 3], [8, 6, 1]],
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1]],
     level: 20, reverb: 9,
   },
   chords: {

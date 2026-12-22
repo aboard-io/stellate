@@ -3,7 +3,10 @@ let genre = {
   name: "KLEZMER", group: "JEWISH", year: 1923, place: "New York",
   feel: {swing: 52, loose: true},
   key: "D", scale: "harmonic minor", tune_scale: "harmonic minor",
-  harmony: {verse: [1, 5, 5, 1], chorus: [1, 5, 5, 1], bridge: [1, 1, 5, 5]},
+  harmony: {
+    verse: [[1, 5, 5, 1], [1, 1, 5, 1]], chorus: [[1, 5, 5, 1], [4, 1, 5, 1]],
+    bridge: [1, 1, 5, 5],
+  },
   form: {even: true},
   dials: {
     trills: 35, graces: 30, slides: 20, bends: 25, unison: 25, hurries: 30, accents: 15,
@@ -11,10 +14,11 @@ let genre = {
   drums: {
     kick: [0, 8],
     rim: [0, 4, 8, 12],
+    then: [{rim: [0, 3, 6, 8, 12]}],
     kit: "PERC", level: -1, reverb: 15,
   },
   bass: {
-    line: [[2, 1, 1], [4, 1, 1], [6, 1, 1], [7, 5, 1], [9, 1, 1], [10, 1, 1], [12, 1, 1], [13, 4, 1]],
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 4, 1], [28, 2, 1]],
     level: 18,
   },
   chords: {

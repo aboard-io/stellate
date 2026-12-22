@@ -16,7 +16,10 @@ let genre = {
     open_hat: [14],
     kit: "12-BIT", level: 12, dark: 1, reverb: 12,
   },
-  bass: {line: [[0, 1, 6], [6, 5, 2], [8, 1, 6], [14, 5, 2]], level: 26},
+  bass: {
+    line: [[0, 1, 6], [6, 5, 2], [8, 1, 6], [14, 5, 2], [16, 1, 6], [22, 5, 2], [24, 3, 4], [28, 2, 4]],
+    level: 26,
+  },
   chords: {
     sound: {"EP 86": 3, "STRING SECTION": 2}, player: "PAD",
     line: [[0, 3, 8], [8, 5, 8]],

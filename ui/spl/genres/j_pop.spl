@@ -1,7 +1,10 @@
 # J-POP
 let genre = {
   name: "J-POP", from: "CITY POP", year: 1999, tempo: 104,
-  harmony: {voicing: "triads", verse: [6, 4, 1, 5], chorus: [6, 4, 1, 5]},
+  harmony: {
+    voicing: "triads", verse: [[6, 4, 1, 5], [1, 5, 3, 6]],
+    chorus: [[6, 4, 1, 5], [{chord: 4, as: "maj7"}, {chord: 5, as: "7"}, {chord: 3, as: "m7"}, {chord: 6, as: "m7"}]],
+  },
   dials: {
     runs: 10, thirds: 20, octaves: 15, rich: none, ghosts: none, fills: 30, contrast: 30,
     bright: none,
@@ -14,7 +17,7 @@ let genre = {
   },
   bass: {
     sound: "FINGER BASS", player: "UPRIGHT",
-    line: [[0, 6, 1], [2, 4, 1], [3, 6, 1], [5, 4, 1], [6, 6, 1], [7, 6, 1], [10, 4, 1], [12, 3, 1], [13, 8, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 1, 1], [11, 1, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 6, 1], [27, 5, 1], [30, 3, 1]],
     level: 22,
   },
   chords: {

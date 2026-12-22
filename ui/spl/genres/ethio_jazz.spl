@@ -4,7 +4,10 @@ let genre = {
   place: "Addis Ababa", tempo: 94,
   feel: {swing: 64},
   scale: "major", tune_scale: "penta major",
-  harmony: {chorus: [1, 6, 4, 5], bridge: [4, 1, 2, 5]},
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 4, 1]], chorus: [[1, 6, 4, 5], [1, 4, 5, 1]],
+    bridge: [4, 1, 2, 5],
+  },
   dials: {
     trills: 15, varies: none, room: none, answers: 15, unison: 25, drone: 10, fours: none,
     walking: none, comping: none, rich: none, ghosts: 25, lilt: 15, echo: 10,
@@ -15,10 +18,11 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     tom: [2, 5, 8, 11, 14],
     rim: [0, 3, 6, 10, 12],
+    then: [{tom: [2, 5, 7, 11, 14]}],
     kit: "STANDARD", level: -7, dark: 0, reverb: 24,
   },
   bass: {
-    line: [[0, 1, 1], [1, 3, 2], [10, 1, 1], [11, 3, 1], [13, 1, 1], [14, 3, 1], [15, 1, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [11, 7, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 4, 1], [27, 3, 1], [30, 1, 1]],
     walks: false, level: 23, reverb: 0,
   },
   chords: {

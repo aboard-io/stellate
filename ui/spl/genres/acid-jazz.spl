@@ -4,8 +4,8 @@ let genre = {
   feel: {swing: 60},
   scale: "minor", tune_scale: "blues",
   harmony: {
-    voicing: "ninths", follow: "stay", verse: [1, 1, 1, 1], chorus: [6, 7, 1, 3],
-    bridge: [4, 6, 7, 1],
+    voicing: "ninths", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 4]],
+    chorus: [[6, 7, 1, 3], [2, 5, 1, 5]], bridge: [4, 6, 7, 1],
   },
   form: {plan: "dance"},
   dials: {
@@ -16,11 +16,12 @@ let genre = {
     kick: [0, 6, 9, 14],
     snare: [4, 12, 15],
     hat: [0, 2, 3, 4, 6, 8, 9, 10, 12, 14, 15],
+    then: [{kick: [0, 3, 9, 10], snare: [4, 7, 12]}],
     level: 2, reverb: 6,
   },
   bass: {
     sound: "SLAP BASS", player: "UPRIGHT",
-    line: [[3, 7, 1], [12, 2, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [10, 7, 1], [12, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 4, 1], [26, 3, 1], [28, 5, 1]],
     level: 14, reverb: 1,
   },
   chords: {

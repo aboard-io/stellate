@@ -3,7 +3,8 @@ let genre = {
   name: "ROCK ESPANOL", from: "BEAT GROUP", group: "ROCK", year: 1967, place: "Buenos Aires",
   tempo: 110, key: "G",
   harmony: {
-    follow: "semitone", verse: [1, 7, 4, 1, 1, 4, 5, 1], chorus: [1, 7, 4, 1, 1, 4, 5, 1],
+    follow: "semitone", verse: [[1, 7, 4, 1, 1, 4, 5, 1], [1, 1, 4, 4, 7, 7, 1, 1]],
+    chorus: [[1, 7, 4, 1, 1, 4, 5, 1], [1, 4, 7, 5, 1, 4, 7, 1]],
     bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], lean: false, split: false,
   },
   dials: {
@@ -18,7 +19,7 @@ let genre = {
   },
   bass: {
     sound: "PICK BASS", player: "BASS",
-    line: [[3, 1, 1], [5, 1, 1], [6, 1, 1], [11, 1, 1], [12, 1, 1], [13, 1, 1], [14, 1, 2]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 5, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 5, 1], [22, 1, 1], [24, 6, 1], [26, 6, 1], [28, 5, 1], [30, 5, 1]],
     level: 13, reverb: 4, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {

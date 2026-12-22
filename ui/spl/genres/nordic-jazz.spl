@@ -4,8 +4,8 @@ let genre = {
   feel: {swing: 64, loose: false},
   key: "C",
   harmony: {
-    follow: "degree", verse: [1, 1, 6, 6], chorus: [1, 6, 2, 5], bridge: [4, 5, 1, 1],
-    held: true, settle: false, lean: false, split: false,
+    follow: "degree", verse: [[1, 1, 6, 6], [1, 1, 7, 4]], chorus: [[1, 6, 2, 5], [1, 4, 7, 5]],
+    bridge: [4, 5, 1, 1], held: true, settle: false, lean: false, split: false,
   },
   form: {plan: "arc"},
   dials: {

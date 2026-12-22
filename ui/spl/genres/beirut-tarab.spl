@@ -13,6 +13,7 @@ let genre = {
     snare: [4, 12],
     hat: [],
     rim: [],
+    then: none,
     reverb: 23,
   },
   bass: {line: [[0, 1, 8], [8, 5, 8]], level: 20},

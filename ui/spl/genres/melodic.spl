@@ -4,8 +4,8 @@ let genre = {
   feel: {swing: 53},
   key: "A",
   harmony: {
-    voicing: "triads", verse: [1, 6, 4, 5, 1, 6, 4, 5], chorus: [1, 6, 4, 5, 1, 6, 4, 5],
-    bridge: [1, 1, 6, 5],
+    voicing: "triads", verse: [[1, 6, 4, 5, 1, 6, 4, 5], [1, 1, 7, 7, 4, 4, 4, 4]],
+    chorus: [[1, 6, 4, 5, 1, 6, 4, 5], [1, 6, 3, 7, 4, 4, 5, 5]], bridge: [1, 1, 6, 5],
   },
   dials: {
     layers: 50, dropouts: 20, octaves: 20, broken: 30, claps: none, stomp: none, pocket: none,
@@ -17,11 +17,12 @@ let genre = {
     clap: [],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [],
+    then: [{kick: [0, 6, 8, 11, 14], snare: [4, 12, 15]}],
     level: 32, dark: 1, reverb: 11,
   },
   bass: {
     sound: "SYNTH BASS", player: "SYNTH BASS",
-    line: [[0, 8, 1], [1, 8, 1], [3, 1, 1], [6, 1, 1], [7, 1, 1], [8, 1, 1], [10, 1, 1], [11, 1, 1], [12, 1, 1], [15, 1, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 7, 1], [30, 7, 1]],
     slides: true, level: 9,
   },
   chords: {

@@ -1,7 +1,10 @@
 # STRING QT
 let genre = {
   name: "STRING QT", from: "CLASSICAL", tags: ["STRING QUARTET"], year: 1782, tempo: 118,
-  harmony: {verse: [1, 1, 5, 5, 6, 2, 5, 1], chorus: [1, 1, 5, 5, 6, 2, 5, 1]},
+  harmony: {
+    verse: [[1, 1, 5, 5, 6, 2, 5, 1], [{chord: 1, then: 4}, {chord: 5, then: 1}, {chord: 6, then: 2}, 5]],
+    chorus: [[1, 1, 5, 5, 6, 2, 5, 1], [5, 1, {chord: 2, as: "7"}, 5, 1, 4, {chord: 5, as: "7"}, 1]],
+  },
   form: {plan: "arc"},
   dials: {
     trills: 15, turns: 15, hands: 20, imitation: 25, broken: none, rubato: 10, slows: none,

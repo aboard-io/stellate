@@ -2,7 +2,10 @@
 let genre = {
   name: "SACRED HARP", from: "HYMN", year: 1844, place: "Philadelphia", tempo: 96,
   scale: "minor", tune_scale: "minor",
-  harmony: {verse: [1, 1, 5, 1, 4, 1, 5, 1], chorus: [1, 1, 5, 1, 4, 1, 5, 1]},
+  harmony: {
+    verse: [[1, 1, 5, 1, 4, 1, 5, 1], [1, 1, 5, 4, 3, 1, 5, 1]],
+    chorus: [[1, 1, 5, 1, 4, 1, 5, 1], [1, 3, 1, 5, 1, 4, 5, 1]],
+  },
   form: {plan: "song"},
   dials: {
     slides: 15, thirds: none, imitation: 20, unison: 15, broken: none, stomp: 0, pauses: none,

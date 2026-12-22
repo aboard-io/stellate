@@ -1,7 +1,10 @@
 # VARIATIONS
 let genre = {
   name: "VARIATIONS", from: "CLASSICAL", year: 1873, tempo: 100,
-  harmony: {verse: [1, 5, 1, 5, 6, 2, 5, 1], chorus: [1, 5, 1, 5, 6, 2, 5, 1]},
+  harmony: {
+    verse: [[1, 5, 1, 5, 6, 2, 5, 1], [1, 1, 5, 5, 2, 5, 5, 1]],
+    chorus: [[1, 5, 1, 5, 6, 2, 5, 1], [1, 5, 1, 4, 6, 2, 5, 1]],
+  },
   form: {plan: "arc"},
   dials: {
     turns: 20, runs: 20, varies: 55, hands: 15, broken: none, rubato: 10, slows: none,

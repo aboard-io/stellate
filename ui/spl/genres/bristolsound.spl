@@ -4,7 +4,8 @@ let genre = {
   feel: {swing: 56},
   scale: "phrygian", tune_scale: "phrygian",
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 2, 3, 2], bridge: [2, 4, 3, 2],
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 3, 1]], chorus: [[1, 2, 3, 2], [1, 2, 7, 1]],
+    bridge: [2, 4, 3, 2],
   },
   dials: {
     dropouts: 20, chops: none, pocket: 62, echo: 30, dirt: 10, wear: 30, bright: none,
@@ -13,6 +14,7 @@ let genre = {
     kick: [0, 6, 14],
     hat: [0, 3, 6, 8, 11, 14],
     open_hat: [],
+    then: none,
     level: 10, dark: 1, reverb: 16,
   },
   bass: {

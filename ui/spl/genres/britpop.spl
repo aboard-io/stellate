@@ -3,8 +3,8 @@ let genre = {
   name: "BRITPOP", from: "JANGLE POP", year: 1994, tempo: 92, key: "G", scale: "mixolydian",
   tune_scale: "mixolydian",
   harmony: {
-    follow: "semitone", verse: [7, 4, 1, 4], chorus: [7, 4, 1, 4],
-    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    follow: "semitone", verse: [[7, 4, 1, 4], [1, 7, 4, 1]],
+    chorus: [[7, 4, 1, 4], [1, 5, 7, 4]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
   },
   dials: {
     broken: none, pushes: none, fills: 25, slows: 10, swells: 15, contrast: 20, space: none,
@@ -14,10 +14,11 @@ let genre = {
     kick: [0, 6, 8, 10],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [],
+    then: [{kick: [0, 6, 8, 10, 14]}],
     with_bass: false, level: 2, reverb: 17, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    line: [[0, 1, 1], [4, 1, 1], [5, 1, 1], [7, 8, 1], [9, 8, 1], [10, 6, 2], [12, 8, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 7, 1], [26, 7, 1], [28, 5, 1], [30, 5, 1]],
     walks: false, level: 29, reverb: 0, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {

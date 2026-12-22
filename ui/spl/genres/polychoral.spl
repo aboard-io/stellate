@@ -3,7 +3,7 @@
 let genre = {
   name: "POLYCHORAL", from: "FRANCO-FLEMI", year: 1570, place: "London", tempo: [84, 104],
   scale: "mixolydian", tune_scale: "mixolydian",
-  harmony: {verse: [[1, 4, 5, 1], [1, 5, 4, 1]]},
+  harmony: {verse: [[1, 4, 5, 1], [1, 5, 4, 1]], chorus: [2, 5, 1, 1]},
   form: {energy: "rise"},
   practice: "response",
   dials: {

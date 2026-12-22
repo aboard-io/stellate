@@ -3,8 +3,9 @@ let genre = {
   name: "INDIE FOLK", from: "FOLK ROCK", year: 2009, place: "London", tempo: 110,
   scale: "major", tune_scale: "major",
   harmony: {
-    follow: "degree", verse: [1, 4, 1, 4, 1, 4, 1, 5], chorus: [1, 4, 1, 4, 1, 4, 1, 5],
-    bridge: [4, 4, 5, 5], held: true, lean: true,
+    follow: "degree", verse: [[1, 4, 1, 4, 1, 4, 1, 5], [1, 1, 6, 6, 4, 4, 1, 1]],
+    chorus: [[1, 4, 1, 4, 1, 4, 1, 5], [4, 1, 6, 5, 4, 1, 5, 5]], bridge: [4, 4, 5, 5],
+    held: true, lean: true,
   },
   dials: {
     thirds: 15, layers: 30, strum: none, pushes: none, fills: none, claps: 15, stomp: 20,
@@ -19,7 +20,7 @@ let genre = {
   },
   bass: {
     sound: "UPRIGHT BASS", player: "UPRIGHT",
-    line: [[4, 1, 1], [5, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [13, 5, 1], [14, 1, 1], [15, 1, 1]],
+    line: [[0, 1, 8], [8, 5, 8], [16, 1, 8], [24, 3, 4], [28, 5, 4]],
     level: 11, reverb: 0, effect: none,
   },
   chords: {

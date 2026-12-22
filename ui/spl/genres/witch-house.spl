@@ -3,7 +3,8 @@ let genre = {
   name: "WITCH HOUSE", from: "TRAP", group: "TRAP", year: 2010, place: "Traverse City",
   tempo: 72, key: "G", scale: "phrygian", tune_scale: "phrygian",
   harmony: {
-    verse: [1, 1, 6, 6], chorus: [1, 1, 6, 6], bridge: [2, 5, 1, 1], held: false,
+    verse: [[1, 1, 6, 6], [1, 1, 6, 1]], chorus: [[1, 1, 6, 6], [1, 6, 7, 2]],
+    bridge: [2, 5, 1, 1], held: false,
   },
   form: {plan: "dance"},
   dials: {
@@ -14,6 +15,7 @@ let genre = {
     kick: [0, 10],
     snare: [8],
     hat: [0, 2, 3, 4, 6, 8, 9, 10, 12, 14, 15],
+    then: none,
     rolls: false, with_bass: true, level: 9, dark: 1,
   },
   bass: {

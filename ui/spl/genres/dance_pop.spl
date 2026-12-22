@@ -3,7 +3,9 @@ let genre = {
   name: "DANCE-POP", from: "DISCO", group: "CLUB POP", year: 1983, tempo: 116,
   feel: {swing: 52},
   scale: "major", tune_scale: "major",
-  harmony: {verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5]},
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 5, 6, 4]], chorus: [[1, 6, 4, 5], [4, 1, 6, 5]],
+  },
   dials: {
     thirds: 15, layers: 25, dropouts: 15, octaves: 20, strum: none, pushes: none, fills: 20,
     swells: none,
@@ -12,11 +14,12 @@ let genre = {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     open_hat: [],
     tom: [],
+    then: [{clap: [4, 12, 15]}],
     kit: "CLUB", level: 12, dark: 1, reverb: 9,
   },
   bass: {
     sound: "FINGER BASS", player: "UPRIGHT",
-    line: [[0, 1, 1], [3, 5, 1], [7, 6, 1], [9, 5, 1], [12, 6, 1], [13, 5, 1], [14, 1, 1], [15, 1, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 1, 1], [11, 1, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 1, 1], [24, 1, 1], [27, 5, 1], [30, 7, 1]],
     level: 17,
   },
   chords: {

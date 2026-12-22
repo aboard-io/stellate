@@ -4,8 +4,9 @@ let genre = {
   tempo: [118, 132],
   feel: {loose: false},
   harmony: {
-    follow: "semitone", verse: [1, 1, 6, 7], chorus: [1, 1, 6, 7], bridge: [1, 1, 1, 1],
-    held: true, lean: false, split: false,
+    follow: "semitone", verse: [[1, 1, 6, 7], [1, 1, 7, 7]],
+    chorus: [[1, 1, 6, 7], [1, 6, 3, 7]], bridge: [1, 1, 1, 1], held: true, lean: false,
+    split: false,
   },
   form: {plan: "dance", bars: 16},
   dials: {
@@ -20,12 +21,13 @@ let genre = {
     open_hat: [14],
     rim: [2, 10, 15],
     bell: [{at: 2, chance: 40}, {at: 5, chance: 40}, {at: 8, chance: 40}, {at: 11, chance: 40}],
+    then: [{kick: [0, 3, 7, 10, 12], snare: [{at: 4, hard: true}, {at: 12, hard: true}]}],
     with_bass: true, kit: "BOOM SAMPLES", level: 6, dark: 0, reverb: 9,
     effect: {type: "hard", amount: 50, mix: 70},
   },
   bass: {
     sound: "SYNTH BASS", player: "SYNTH BASS",
-    line: [[0, 1, 1], [2, 5, 1], [3, 6, 1], [6, 4, 1], [9, 8, 1], [10, 4, 1], [13, 6, 1], [14, 5, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 8, 1], [8, 1, 1], [11, 7, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 8, 1], [24, 1, 1], [27, 3, 1], [30, 4, 1]],
     level: 7, reverb: 4, effect: {type: "fuzz", amount: 50, mix: 60},
   },
   chords: {

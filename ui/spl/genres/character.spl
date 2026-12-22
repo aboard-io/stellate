@@ -2,7 +2,9 @@
 let genre = {
   name: "CHARACTER", from: "NOCTURNE", year: 1832, place: "London", tempo: 70, meter: "4/4",
   harmony: {
-    voicing: "triads", verse: [1, 4, 5, 1, 6, 2, 5, 1], chorus: [1, 4, 5, 1, 6, 2, 5, 1],
+    voicing: "triads",
+    verse: [[1, 4, 5, 1, 6, 2, 5, 1], [1, 6, {chord: 2, as: "7"}, 5, 1, 4, 5, 1]],
+    chorus: [[1, 4, 5, 1, 6, 2, 5, 1], [6, {chord: 3, as: "7"}, 6, 6, 2, 5, 1, 1]],
   },
   form: {plan: "song"},
   practice: none,

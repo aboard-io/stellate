@@ -4,6 +4,10 @@ let genre = {
   tempo: 112,
   feel: {swing: 51},
   key: "E",
+  harmony: {
+    verse: [[2, 5, 1, 1], [{chord: 4, as: "maj7"}, {chord: 3, as: "7"}, {chord: 6, as: "m7"}, {chord: 1, as: "7"}]],
+    chorus: [[1, 6, 2, 5, 3, 6, 2, 5], [{chord: 4, as: "maj7"}, {chord: 5, as: "7"}, {chord: 3, as: "m7"}, {chord: 6, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 1, as: "maj7"}, {chord: 6, as: "7"}]],
+  },
   dials: {
     bends: none, thirds: none, octaves: 25, fills: 20, pocket: none, bright: 56,
   },
@@ -11,11 +15,12 @@ let genre = {
     kick: [0, 8, 10],
     hat: [0, 2, 4, 6, 8, 10, 11, 12, 14, 15],
     open_hat: [6],
+    then: [{kick: [0, 3, 8, 10], snare: [4, 12, 15]}],
     kit: "12-BIT", level: 2,
   },
   bass: {
     sound: "SLAP BASS",
-    line: [[3, 3, 1], [4, 4, 1], [5, 6, 1], [6, 5, 2], [10, 6, 1], [11, 4, 1], [12, 1, 1], [13, 1, 1], [14, 5, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 8, 1], [8, 7, 1], [11, 5, 1], [14, 3, 1], [16, 1, 1], [19, 1, 1], [22, 8, 1], [24, 6, 1], [27, 5, 1], [30, 4, 1]],
     level: 1, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {

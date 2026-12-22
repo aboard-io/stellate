@@ -5,8 +5,9 @@ let genre = {
   feel: {swing: 50, loose: false},
   key: "D", scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {
-    voicing: "triads", verse: [1, 1, 4, 4, 1, 1, 4, 4], chorus: [1, 1, 4, 4, 1, 1, 4, 4],
-    bridge: [4, 4, 5, 5], held: true,
+    voicing: "triads", verse: [[1, 1, 4, 4, 1, 1, 4, 4], [1, 1, 1, 1, 7, 7, 4, 4]],
+    chorus: [[1, 1, 4, 4, 1, 1, 4, 4], [1, 7, 4, 4, 1, 7, 4, 4]], bridge: [4, 4, 5, 5],
+    held: true,
   },
   form: {even: false},
   dials: {
@@ -19,12 +20,13 @@ let genre = {
     clap: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12],
     open_hat: [14],
+    then: [{kick: [0, 3, 8, 10], snare: [4, 12, 15]}],
     with_bass: false, kit: "12-BIT", level: 9, dark: 1, reverb: 21,
     effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
     sound: "LADDER BASS", player: "ACID",
-    line: [[0, 1, 1], [1, 4, 1], [3, 6, 1], [4, 5, 1], [7, 6, 1], [8, 1, 1], [9, 5, 1], [10, 6, 1], [11, 5, 1], [14, 5, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 8, 1], [8, 1, 1], [11, 7, 1], [13, 5, 1], [16, 1, 1], [19, 1, 1], [22, 8, 1], [24, 4, 1], [27, 3, 1], [29, 1, 1]],
     slides: true, level: 3, effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {

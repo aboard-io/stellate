@@ -3,7 +3,8 @@ let genre = {
   name: "NEWS FANFARE", group: "SCREEN MUSIC", year: 1970, place: "London", tempo: 132,
   scale: "harmonic minor", tune_scale: "minor",
   harmony: {
-    verse: [1, 1, 6, 7, 1, 4, 5, 1], chorus: [1, 1, 6, 7, 1, 4, 5, 1], held: true,
+    verse: [[1, 1, 6, 7, 1, 4, 5, 1], [1, 1, 4, 4, 6, 6, 5, 5]],
+    chorus: [[1, 1, 6, 7, 1, 4, 5, 1], [1, 6, 4, 5, 1, 6, 5, 5]], held: true,
   },
   form: {plan: "arc"},
   dials: {trills: 10, tremolo: 15, stops: 15, slows: 15, swells: 20, accents: 35},

@@ -5,7 +5,8 @@ let genre = {
   feel: {loose: true},
   key: "A#", scale: "minor", tune_scale: "minor",
   harmony: {
-    follow: "stay", verse: [1, 1, 5, 1], chorus: [4, 1, 5, 1], bridge: [4, 3, 7, 1],
+    follow: "stay", verse: [[1, 1, 5, 1], [1, 5, 1, 1]], chorus: [[4, 1, 5, 1], [1, 7, 5, 1]],
+    bridge: [4, 3, 7, 1],
   },
   form: {plan: "dance", even: true},
   dials: {trills: 15, unison: 20, busy: 58, claps: 20, hurries: 20, accents: 35},

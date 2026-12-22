@@ -16,11 +16,12 @@ let genre = {
   drums: {
     tom: [0],
     bell: [0, 4, 8, 12],
+    then: [{tom: [4, 8], bell: [0, 4, 12]}, {tom: [0, 6, 10], bell: [0, 4, 12]}, {tom: [2, 4, 8, 10, 12, 14], bell: [0, 4, 12]}],
     kit: "PERC", level: -3, reverb: 30,
   },
   bass: {
     sound: "GONG", player: "GONG",
-    line: [[0, 1, 8], [8, 5, 8]],
+    line: [[0, 1, 24], [24, 5, 16], [40, 3, 16], [56, 5, 8]],
     level: -2, reverb: 40,
   },
   chords: {

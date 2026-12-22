@@ -3,8 +3,9 @@ let genre = {
   name: "SONGWRITER", from: "FOLKDUO", year: 1972, place: "New York", tempo: 100, key: "E",
   scale: "major", tune_scale: "major",
   harmony: {
-    follow: "degree", verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5], bridge: [4, 4, 5, 5],
-    held: false, lean: false,
+    follow: "degree",
+    verse: [[1, 6, 4, 5], [{chord: 1, then: 5}, {chord: 6, then: 4}, {chord: 1, then: 5}, 1]],
+    chorus: [[1, 6, 4, 5], [4, 1, 5, 6]], bridge: [4, 4, 5, 5], held: false, lean: false,
   },
   form: {even: true},
   dials: {varies: 15, room: 10, thirds: none, broken: 25, strum: 40, swells: 20},

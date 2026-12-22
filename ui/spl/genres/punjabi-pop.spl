@@ -3,7 +3,10 @@ let genre = {
   name: "PUNJABI POP", from: "BHANGRA", year: 2022, place: "Chandigarh", tempo: 100,
   feel: {swing: 51, loose: false},
   key: "D", scale: "mixolydian", tune_scale: "mixolydian",
-  harmony: {verse: [1, 1, 1, 1], chorus: [1, 7, 4, 1], bridge: [4, 1, 7, 4]},
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 7, 1]], chorus: [[1, 7, 4, 1], [4, 1, 7, 1]],
+    bridge: [4, 1, 7, 4],
+  },
   dials: {
     trills: none, slides: 20, answers: 20, dropouts: 15, octaves: 10, busy: none, claps: 15,
     lilt: 20, accents: none,
@@ -14,12 +17,13 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     tom: [],
     rim: [2, 3, 6, 7, 10, 11, 14, 15],
+    then: [{tom: [11, 13, 15]}],
     with_bass: true, kit: "12-BIT", level: 3, reverb: 11,
     effect: {type: "warm", amount: 45, mix: 80},
   },
   bass: {
     sound: "FINGER BASS",
-    line: [[0, 1, 2], [4, 1, 2], [8, 6, 2], [12, 4, 2]],
+    line: [[0, 1, 2], [4, 1, 2], [8, 7, 2], [12, 5, 2], [16, 1, 2], [20, 1, 2], [24, 4, 2], [28, 2, 2]],
     level: 18, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {

@@ -3,7 +3,8 @@ let genre = {
   name: "INSTR HIP", from: "BOOM BAP", group: "BEAT MUSIC", year: 1996, place: "San Francisco",
   tempo: 88, scale: "minor", tune_scale: "minor",
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 6, 3, 7], bridge: [4, 6, 7, 1],
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 4]], chorus: [[1, 6, 3, 7], [1, 6, 4, 5]],
+    bridge: [4, 6, 7, 1],
   },
   dials: {
     room: 15, dropouts: none, rich: 35, ghosts: 25, chops: 15, lilt: none, pocket: 65, wear: 30,
@@ -13,11 +14,12 @@ let genre = {
     snare: [4, 7, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 13, 14],
     open_hat: [],
+    then: [{kick: [0, 7, 9], snare: [4, 12, 15]}, {kick: [0, 3, 6, 9, 12]}, {kick: [0, 10, 11], snare: [4, 7, 12, 14]}],
     kit: "ROOM", level: 5, dark: 1, reverb: 4,
   },
   bass: {
     sound: "BOOM SUB", player: "UPRIGHT",
-    line: [[0, 1, 1], [5, 1, 1], [7, 5, 1], [11, 1, 1], [12, 5, 1], [13, 4, 1]],
+    line: [[0, 1, 2], [4, 1, 1], [6, 5, 1], [9, 7, 2], [12, 5, 1], [16, 1, 2], [20, 1, 1], [22, 5, 1], [25, 4, 2], [28, 3, 1]],
     level: 19, reverb: 2,
   },
   chords: {

@@ -3,7 +3,10 @@ let genre = {
   name: "POLKA", group: "SOCIAL DANCE", year: 1837, place: "Prague", tempo: 126, meter: "2/4",
   feel: {loose: true},
   key: "A#",
-  harmony: {verse: [1, 1, 5, 5], chorus: [1, 5, 5, 1], bridge: [4, 4, 5, 5]},
+  harmony: {
+    verse: [[1, 1, 5, 5], [1, 5, 5, 1]], chorus: [[1, 5, 5, 1], [4, 1, 5, 5]],
+    bridge: [4, 4, 5, 5],
+  },
   form: {plan: "strophic", even: true},
   dials: {
     trills: 20, graces: 15, thirds: 20, pauses: 5, hurries: 10, accents: 30, echoes: 10,
@@ -15,7 +18,7 @@ let genre = {
   },
   bass: {
     sound: "TUBA", player: "TUBA",
-    line: [[4, 2, 1], [8, 4, 1]],
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 3, 1], [20, 5, 1], [24, 1, 1], [26, 2, 1], [28, 3, 1], [30, 4, 1]],
     level: 10, effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {

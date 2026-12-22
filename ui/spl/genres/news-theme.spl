@@ -2,7 +2,9 @@
 let genre = {
   name: "NEWS THEME", from: "NEWS FANFARE", year: 2006, place: "New York", tempo: 128,
   scale: "minor",
-  harmony: {verse: [1, 6, 3, 7], chorus: [1, 6, 3, 7]},
+  harmony: {
+    verse: [[1, 6, 3, 7], [1, 1, 7, 5]], chorus: [[1, 6, 3, 7], [6, 7, 3, 1]],
+  },
   form: {plan: "dance"},
   dials: {
     trills: none, tremolo: none, layers: 20, stops: none, broken: 20, pushes: 20, fills: 25,

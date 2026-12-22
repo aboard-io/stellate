@@ -4,8 +4,8 @@ let genre = {
   feel: {swing: 58, on: 8, loose: true},
   key: "G", scale: "minor", tune_scale: "blues",
   harmony: {
-    voicing: "dominant", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 6, 3, 7],
-    bridge: [6, 4, 3, 7],
+    voicing: "dominant", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 1]],
+    chorus: [[1, 6, 3, 7], [1, 6, 4, 5]], bridge: [6, 4, 3, 7],
   },
   form: {plan: "blues", bars: 12},
   dials: {answers: 30, ghosts: 20, claps: 35, cross: 30, stomp: 20, echo: 15},

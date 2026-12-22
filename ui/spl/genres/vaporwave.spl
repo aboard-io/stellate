@@ -5,7 +5,9 @@ let genre = {
   feel: {swing: 56},
   key: "D",
   harmony: {
-    voicing: "ninths", verse: [4, 5, 3, 6], chorus: [4, 5, 3, 6], bridge: [1, 5, 6, 4],
+    voicing: "ninths",
+    verse: [[4, 5, 3, 6], [{chord: 4, as: "maj7"}, {chord: 3, as: "7"}, {chord: 6, as: "m7"}, {chord: 5, as: "m7", then: {chord: 1, as: "7"}}]],
+    chorus: [[4, 5, 3, 6], [4, 3, 6, 5]], bridge: [1, 5, 6, 4],
   },
   form: {plan: "dance"},
   dials: {
@@ -17,11 +19,12 @@ let genre = {
     snare: [8],
     hat: [3, 4, 12, 13],
     tom: [],
+    then: none,
     with_bass: false, level: -4, echo: 30, reverb: 57, effect: none,
   },
   bass: {
     sound: "FAT BASS",
-    line: [[0, 1, 1], [4, 6, 2], [6, 4, 1], [7, 1, 1], [9, 1, 1], [10, 1, 2]],
+    line: [[0, 1, 6], [8, 5, 2], [12, 6, 2], [16, 1, 6], [24, 3, 2], [28, 5, 2]],
     level: 10, reverb: 27, effect: {type: "chorus", amount: 60, mix: 100},
   },
   chords: {

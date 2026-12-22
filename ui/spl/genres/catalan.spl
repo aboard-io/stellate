@@ -2,7 +2,10 @@
 let genre = {
   name: "CATALAN", from: "SONGWRITER", group: "IBERIAN", year: 1970, place: "Barcelona",
   tempo: 116, key: "G", scale: "phrygian", tune_scale: "phrygian",
-  harmony: {verse: [1, 5, 1, 5], chorus: [1, 5, 1, 5], held: true, lean: true},
+  harmony: {
+    verse: [[1, 5, 1, 5], [1, 4, 5, 4]], chorus: [[1, 5, 1, 5], [4, 3, 2, 1]], held: true,
+    lean: true,
+  },
   form: {plan: "dance", even: false},
   dials: {
     melisma: 10, varies: none, room: none, answers: 20, broken: none, strum: 55, claps: 45,

@@ -4,7 +4,8 @@ let genre = {
   feel: {swing: 53},
   key: "A", scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "triads", verse: [1, 6, 4, 7], chorus: [1, 6, 4, 7], bridge: [1, 1, 6, 5],
+    voicing: "triads", verse: [[1, 6, 4, 7], [1, 4, 6, 5]],
+    chorus: [[1, 6, 4, 7], [1, 6, 7, 3]], bridge: [1, 1, 6, 5],
   },
   dials: {
     layers: 30, dropouts: none, octaves: none, broken: 20, claps: none, stomp: none,
@@ -16,11 +17,12 @@ let genre = {
     hat: [2, 6, 10, 13, 14],
     open_hat: [],
     rim: [],
+    then: [{snare: [4, 12, 15]}],
     level: 17, dark: 1, reverb: 9,
   },
   bass: {
     sound: "SYNTH BASS", player: "UPRIGHT",
-    line: [[1, 1, 1], [2, 1, 1], [3, 8, 1], [8, 3, 2], [11, 5, 1], [12, 1, 1], [14, 1, 1], [15, 1, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 1, 1], [11, 5, 1], [13, 8, 1], [16, 1, 1], [19, 1, 1], [22, 1, 1], [24, 7, 1], [27, 5, 1], [29, 3, 1]],
     level: 11, reverb: 4,
   },
   chords: {

@@ -3,8 +3,9 @@ let genre = {
   name: "FOLK ROCK", from: "FOLKDUO", group: "FOLK ROCK", year: 1965, place: "Los Angeles",
   tempo: 115, scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {
-    follow: "semitone", verse: [1, 1, 4, 7], chorus: [1, 1, 4, 7],
-    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], held: false, lean: false,
+    follow: "semitone", verse: [[1, 1, 4, 7], [1, 4, 7, 4]],
+    chorus: [[1, 1, 4, 7], [1, 5, 7, 5]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    held: false, lean: false,
   },
   dials: {
     thirds: 20, pushes: 10, fills: 15, rubato: none, slows: none, swells: 10,
@@ -18,7 +19,7 @@ let genre = {
     effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    line: [[0, 8, 1], [2, 8, 1], [3, 6, 1], [4, 1, 1], [5, 1, 1], [9, 1, 1], [10, 1, 1], [13, 1, 1], [15, 1, 1]],
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [14, 6, 1], [16, 1, 1], [20, 5, 1], [24, 8, 1], [28, 6, 1], [30, 5, 1]],
     level: 13, reverb: 4, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {

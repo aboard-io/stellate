@@ -10,11 +10,12 @@ let genre = {
   },
   drums: {
     open_hat: [14],
+    then: [{kick: [0, 6, 8, 10]}],
     with_bass: true, level: 0, reverb: 15, effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
     sound: "PICK BASS",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 3, 1], [30, 2, 1]],
     level: 18, reverb: 4, effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {

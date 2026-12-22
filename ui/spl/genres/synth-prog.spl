@@ -2,7 +2,10 @@
 let genre = {
   name: "SYNTH PROG", from: "NEWWAVE PROG", year: 1984, tempo: 124, scale: "lydian",
   tune_scale: "lydian",
-  harmony: {verse: [1, 1, 2, 2, 6, 6, 5, 5], chorus: [1, 1, 2, 2, 6, 6, 5, 5]},
+  harmony: {
+    verse: [[1, 1, 2, 2, 6, 6, 5, 5], [1, 1, 2, 2, 1, 1, 2, 2]],
+    chorus: [[1, 1, 2, 2, 6, 6, 5, 5], [6, 6, 5, 5, 2, 2, 1, 1]],
+  },
   dials: {
     runs: 15, layers: 25, stops: none, octaves: 20, broken: 40, ghosts: none, cross: none,
     swells: 15, contrast: 25, touch: none,
@@ -14,7 +17,7 @@ let genre = {
     level: 9, dark: 1, reverb: 20,
   },
   bass: {
-    line: [[0, 1, 1], [2, 1, 1], [3, 5, 1], [5, 1, 1], [7, 1, 1], [9, 1, 1], [11, 1, 1], [13, 8, 1], [14, 5, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 2, 1], [26, 2, 1], [28, 4, 1], [30, 5, 1]],
     level: 8, reverb: 2,
   },
   chords: {

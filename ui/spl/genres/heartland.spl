@@ -3,7 +3,8 @@ let genre = {
   name: "HEARTLAND", from: "ROCK", year: 1975, place: "Asbury Park", tempo: 120, key: "G",
   tune_scale: "mixolydian",
   harmony: {
-    follow: "semitone", verse: [1, 1, 1, 1, 4, 4, 7, 7], chorus: [1, 1, 1, 1, 4, 4, 7, 7],
+    follow: "semitone", verse: [[1, 1, 1, 1, 4, 4, 7, 7], [1, 1, 7, 7, 1, 1, 4, 4]],
+    chorus: [[1, 1, 1, 1, 4, 4, 7, 7], [1, 4, 1, 7, 1, 4, 1, 1]],
     bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
   },
   dials: {
@@ -14,11 +15,12 @@ let genre = {
     kick: [0, 6, 8, 14],
     hat: [0, 2, 3, 4, 6, 8, 10, 12, 14],
     open_hat: [2],
+    then: none,
     with_bass: false, kit: "ACOUSTIC", level: 5, reverb: 22,
     effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    line: [[3, 1, 1], [6, 1, 1], [7, 1, 1], [9, 1, 1], [13, 6, 1], [14, 8, 1], [15, 6, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 1, 1], [26, 1, 1], [28, 5, 1], [30, 6, 1]],
     level: 13, reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {

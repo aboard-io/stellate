@@ -2,7 +2,12 @@
 let genre = {
   name: "WEST SWING", from: "SWING", group: "COUNTRY", year: 1940, place: "Tulsa", tempo: 116,
   feel: {swing: 62},
-  harmony: {voicing: "jazz", verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1]},
+  harmony: {
+    voicing: "jazz",
+    verse: [[1, 4, 5, 1], [1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}]],
+    chorus: [[1, 4, 5, 1], [1, {chord: 1, as: "7"}, 4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7", then: {chord: 5, as: "7"}}, 1]],
+    bridge: [2, 5, 1, 1],
+  },
   form: {energy: "auto"},
   dials: {
     trills: 5, slides: 20, thirds: 20, answers: 20, stops: none, fours: 0, walking: 45,
@@ -16,7 +21,7 @@ let genre = {
     level: -7, reverb: 18,
   },
   bass: {
-    line: [[0, 1, 1], [1, 1, 1], [6, 6, 1], [9, 4, 1], [12, 2, 1], [13, 7, 1]],
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1]],
     level: 20, reverb: 2,
   },
   chords: {

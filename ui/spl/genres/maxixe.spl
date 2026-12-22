@@ -2,7 +2,10 @@
 let genre = {
   name: "MAXIXE", from: "LUNDU", year: 1895, place: "Rio de Janeiro", tempo: 100,
   feel: {swing: 58},
-  harmony: {verse: [1, 5, 1, 5, 2, 5, 1, 1], chorus: [1, 5, 1, 5, 2, 5, 1, 1]},
+  harmony: {
+    verse: [[1, 5, 1, 5, 2, 5, 1, 1], [1, 1, {chord: 6, as: "7"}, 2, 5, 5, 1, 1]],
+    chorus: [[1, 5, 1, 5, 2, 5, 1, 1], [1, {chord: 1, as: "7"}, 4, 4, 1, 5, 1, 1]],
+  },
   dials: {
     trills: 15, graces: 15, turns: 10, answers: none, broken: 15, strum: none, pushes: 20,
     claps: none, cross: none,
@@ -14,7 +17,7 @@ let genre = {
   },
   bass: {
     sound: "UPRIGHT BASS", player: "UPRIGHT",
-    line: [[7, 1, 1], [8, 5, 1], [10, 4, 1], [11, 6, 1], [12, 1, 1], [14, 5, 1], [15, 4, 1]],
+    line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2], [16, 1, 2], [20, 5, 2], [24, 3, 2], [28, 2, 2]],
     level: 12,
   },
   chords: {

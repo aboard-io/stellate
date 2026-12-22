@@ -4,7 +4,8 @@ let genre = {
   feel: {swing: 54, loose: true},
   key: "G",
   harmony: {
-    verse: [1, 1, 1, 5], chorus: [1, 1, 1, 5], bridge: [4, 4, 5, 5], held: true, lean: true,
+    verse: [[1, 1, 1, 5], [1, 4, 5, 1]], chorus: [[1, 1, 1, 5], [4, 1, 5, 1]],
+    bridge: [4, 4, 5, 5], held: true, lean: true,
   },
   dials: {slides: 5, thirds: 20, answers: 15, broken: 40, busy: 52, lilt: 15},
   drums: {
@@ -14,7 +15,7 @@ let genre = {
   },
   bass: {
     sound: "UPRIGHT BASS", player: "UPRIGHT",
-    line: [[3, 5, 2], [5, 6, 1], [11, 4, 1], [13, 4, 1], [14, 5, 1], [15, 1, 1]],
+    line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2], [16, 1, 2], [20, 5, 2], [24, 3, 2], [28, 5, 2]],
     level: 13,
   },
   chords: {

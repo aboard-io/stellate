@@ -4,7 +4,8 @@ let genre = {
   feel: {loose: true},
   key: "E", scale: "major", tune_scale: "major",
   harmony: {
-    voicing: "triads", verse: [1, 1, 2, 5, 5, 2, 5, 5], chorus: [1, 1, 2, 5, 5, 2, 5, 5],
+    voicing: "triads", verse: [[1, 1, 2, 5, 5, 2, 5, 5], [1, 1, 5, 5, 4, 5, 1, 1]],
+    chorus: [[1, 1, 2, 5, 5, 2, 5, 5], [5, 5, {chord: 2, as: "7"}, 5, 1, 4, 5, 1]],
     bridge: [1, 5, 5, 1], held: false, settle: true,
   },
   dials: {

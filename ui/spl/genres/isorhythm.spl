@@ -3,7 +3,9 @@
 let genre = {
   name: "ISORHYTHM", from: "ARS NOVA", year: 1436, place: "Florence", tempo: [92, 116],
   meter: "6/8",
-  harmony: {verse: [1, 1, 5, 5], chorus: [4, 4, 1, 1]},
+  harmony: {
+    verse: [[1, 1, 5, 5], [1, 7, 1, 1]], chorus: [[4, 4, 1, 1], [2, 1, 7, 1]],
+  },
   form: {plan: "strophic"},
   dials: {
     graces: 10, layers: 20, rubato: none, swells: none, accents: 10, touch: 58,

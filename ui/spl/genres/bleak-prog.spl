@@ -2,8 +2,9 @@
 let genre = {
   name: "BLEAK PROG", from: "PROG ROCK", year: 1976, place: "London", tempo: 116,
   harmony: {
-    voicing: "triads", verse: [1, 1, 1, 1, 7, 7, 4, 4, 1, 1, 5, 5],
-    chorus: [1, 1, 1, 1, 7, 7, 4, 4, 1, 1, 5, 5],
+    voicing: "triads",
+    verse: [[1, 1, 1, 1, 7, 7, 4, 4, 1, 1, 5, 5], [1, 1, 1, 1, 4, 4, 1, 1, 7, 7, 1, 1]],
+    chorus: [[1, 1, 1, 1, 7, 7, 4, 4, 1, 1, 5, 5], [4, 4, 4, 4, 1, 1, 7, 7, 6, 6, 5, 5]],
   },
   dials: {
     runs: none, bends: 20, varies: none, room: 15, imitation: none, broken: none, fills: none,
@@ -13,6 +14,7 @@ let genre = {
     kick: [0, 10],
     hat: [0, 4, 8, 12],
     open_hat: [],
+    then: none,
     level: 3, reverb: 23,
   },
   bass: {

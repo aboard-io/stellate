@@ -65,7 +65,7 @@ const stepsOf = g => band().pulse(g?.meter).steps;
 /** a lane or theme fitted to n steps @param {string} s @param {number} n */
 const fit = (s, n) => (String(s || '') + '.'.repeat(n)).slice(0, n);
 // Count against the original meter before resizing a theme.
-const barsOf = (/** @type {string | undefined} */ s, n = stepsOf(draft())) => String(s || '').length > n ? 2 : 1;
+const barsOf = (/** @type {string | undefined} */ s, n = stepsOf(draft())) => Math.max(1, Math.min(4, Math.ceil(String(s || '').length / n)));   // (a line runs up to four bars)
 /** a theme fitted to its bars at the genre's steps @param {BandGenre} g @param {string | undefined} s */
 const fitT = (g, s) => fit(s || '', stepsOf(g) * barsOf(s, stepsOf(g)));
 /** the steps of chair t's theme @param {number} t */
@@ -114,6 +114,7 @@ const BLANK = () => /** @type {BandGenre} */ ({ name: 'MY GENRE', family: 'YOURS
 /** @param {BandGenre} g */
 const open = g => { const d = /** @type {BandGenre} */ (clone(g)); const n = stepsOf(d), fitN = (/** @type {string} */ t) => fit(t, n * barsOf(t, n)); d.themes = [0, 1, 2].map(i => fitN((d.themes || [])[i])); d.drums = Object.assign({}, d.drums || {}); d.cycles = (d.cycles || [[0, 0, 0, 0]]).slice(0, 3).map(c => c.slice()); while (d.cycles.length < 3) d.cycles.push(d.cycles[0].slice());
   if (d.tunes) d.tunes.forEach(l => l.forEach(x => { x.text = fitN(x.text); }));
+  if (d.changes) { if (!d.progs) d.progs = band().genreParts(d).progs.map(p => ({ name: p.name, chords: p.chords.map(c => keptChord(c, bpbOf(d))) })); delete d.changes; }   // (a chord's quality and a bar's second chord are a progression's)
   if (d.progs || d.tunes || d.beats) settle(d, null);
   D().g = d; D().gdirty = 0; D().gv = 0; if (!(D().gt >= 0 && D().gt < 3)) D().gt = 0; D().gsec = 0; D().gundo = []; D().gredo = []; D().gsi = -1; };
 // ---- a genre's named parts (section 49): any number of progressions, themes a chair and drum bars, and what each of
@@ -437,7 +438,7 @@ const playsLine = (g, q) => { if (q.prog == null && q.tunes == null && q.beat ==
   return ['sectionplays(' + [nm(q.prog, P.progs), nm((q.tunes || [])[0], P.tunes[0]), nm((q.tunes || [])[1], P.tunes[1]), nm((q.tunes || [])[2], P.tunes[2]), nm(q.beat, P.beats)].join(', ') + ')']; };
 /** @param {BandGenre} g @param {{ drums?: string, themes?: string, cycles?: boolean, run?: string }} [o] drums, themes: a grooves function that says them; cycles: named changes are the grooves library's; run: how to run it */
 // what a genre keeps of the one it came from that GENRE DESIGN has no control for
-const IDIOM = ['plan', 'mode', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'voice', 'extras', 'chance', 'always', 'never', 'contour', 'choose', 'dials'];
+const IDIOM = ['plan', 'mode', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'voice', 'extras', 'chance', 'always', 'never', 'contour', 'choose', 'dials', 'then'];
 /** a genre a script made as a map, opened as a draft; what is wrong with it, or '' @param {any} map */
 A.designGenreMap = map => {
   const S = window.S88GenreSpl, b = band(), whole = (/** @type {string} */ n) => { const g = factory(n); return g ? S.read(g) : null; };
@@ -557,7 +558,7 @@ C.defs('design', [
     when: (c, a) => has() && String(a.f) in NUMS, tip: (c, a) => (/** @type {Record<string, { tip: string }>} */ (NUMS)[String(a.f)] || { tip: 'Tempo, swing' }).tip,
     get: (c, a) => { const g = /** @type {Record<string, any> | null} */ (draft()); return g ? +g[String(a.f)] || 0 : 0; },
     gen: (c, r) => has() ? { f: rnd(r, 2) ? 'bpm' : 'swing', value: 60 + rnd(r, 80) } : null,
-    run: (c, a) => edit(g => { const q = /** @type {Record<string, { min: number, max: number }>} */ (NUMS)[String(a.f)]; /** @type {Record<string, any>} */ (g)[String(a.f)] = Math.round(clamp(+a.value || 0, q.min, q.max)); if (a.f === 'swing' && g.feel) g.feel = { swing: clamp(50 + Math.round(g.swing / 4), 50, 75), div: g.feel.div }; }) },
+    run: (c, a) => edit(g => { const q = /** @type {Record<string, { min: number, max: number }>} */ (NUMS)[String(a.f)]; /** @type {Record<string, any>} */ (g)[String(a.f)] = Math.round(clamp(+a.value || 0, q.min, q.max)); if (a.f === 'bpm') { delete g.bpmLo; delete g.bpmHi; } if (a.f === 'swing' && g.feel) g.feel = { swing: clamp(50 + Math.round(g.swing / 4), 50, 75), div: g.feel.div }; }) },
   { id: 'design.genre.density', args: { value: 'int' }, label: 'DENSITY', noIcon: 'a place in the genre cube', when: has, whyNot: () => 'Open a genre first',
     tip: 'Drum hits a bar, the weakest taken away first, the strongest gaps filled first',
     get: () => density(draft()),

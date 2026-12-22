@@ -2,7 +2,8 @@
 let genre = {
   name: "HYMN", group: "SACRED VOCAL", year: 1831, place: "Boston", tempo: 72, key: "A#",
   harmony: {
-    verse: [1, 4, 1, 5, 1, 6, 4, 5], chorus: [1, 4, 1, 5, 1, 6, 4, 5], bridge: [1, 5, 6, 4],
+    verse: [[1, 4, 1, 5, 1, 6, 4, 5], [{chord: 1, then: 4}, {chord: 1, then: 5}, {chord: 6, then: 2}, 5]],
+    chorus: [[1, 4, 1, 5, 1, 6, 4, 5], [4, 1, 5, 1, 2, 5, 5, 1]], bridge: [1, 5, 6, 4],
     settle: true, lean: true,
   },
   form: {plan: "arc", even: true},

@@ -1,7 +1,9 @@
 # INDIETRONICA
 let genre = {
   name: "INDIETRONICA", from: "SYNTHPOP", year: 2003, place: "Seattle", tempo: 114,
-  harmony: {verse: [1, 3, 1, 3], chorus: [1, 3, 1, 3]},
+  harmony: {
+    verse: [[1, 3, 1, 3], [1, 6, 3, 6]], chorus: [[1, 3, 1, 3], [1, 4, 7, 5]],
+  },
   dials: {
     room: none, layers: 30, octaves: none, broken: 25, chops: 10, touch: none, echo: 15,
     wear: 20,
@@ -9,11 +11,12 @@ let genre = {
   drums: {
     kick: [0, 6, 10],
     hat: [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15],
+    then: [{kick: [0, 3, 10]}],
     kit: "ELECTRONIC", level: 12, dark: 1, reverb: 20,
   },
   bass: {
     sound: "LADDER BASS",
-    line: [[0, 1, 2], [2, 5, 1], [4, 6, 1], [8, 8, 1], [14, 3, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 5, 1], [12, 3, 1], [16, 1, 1], [19, 1, 1], [22, 1, 1], [24, 6, 1], [28, 5, 1]],
     level: 2, reverb: 3,
   },
   chords: {

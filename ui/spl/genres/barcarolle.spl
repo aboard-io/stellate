@@ -4,7 +4,8 @@ let genre = {
   about: "Rock gently between the two main beats in each bar", year: 1881, tempo: 76,
   meter: "6/8", key: "E",
   harmony: {
-    voicing: "triads", verse: [1, 5, 1, 5, 4, 5, 1, 5], chorus: [1, 5, 1, 5, 4, 5, 1, 5],
+    voicing: "triads", verse: [[1, 5, 1, 5, 4, 5, 1, 5], [1, 1, 5, 5, 1, 1, 5, 5]],
+    chorus: [[1, 5, 1, 5, 4, 5, 1, 5], [6, {chord: 3, as: "7"}, 6, 2, 1, 5, 1, 1]],
   },
   form: {plan: "song"},
   dials: {

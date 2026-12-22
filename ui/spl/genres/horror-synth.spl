@@ -4,8 +4,8 @@ let genre = {
   feel: {loose: true},
   key: "E", scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "sevenths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 6, 3, 7],
-    bridge: [4, 6, 7, 1], lean: true, split: true,
+    voicing: "sevenths", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 1]],
+    chorus: [[1, 6, 3, 7], [1, 6, 4, 5]], bridge: [4, 6, 7, 1], lean: true, split: true,
   },
   form: {plan: "arc"},
   dials: {tremolo: 15, stops: 15, octaves: 35, broken: 25, clusters: 20, dirt: 25},
@@ -16,7 +16,7 @@ let genre = {
   },
   bass: {
     sound: "LADDER BASS", player: "UPRIGHT",
-    line: [[0, 5, 1], [2, 6, 1], [3, 5, 1], [4, 1, 1], [5, 5, 1], [6, 6, 1], [7, 4, 1], [8, 4, 1], [9, 6, 1], [10, 5, 1], [11, 1, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 5, 1], [6, 1, 1], [8, 6, 1], [10, 1, 1], [12, 5, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 5, 1], [22, 1, 1], [24, 3, 1], [26, 1, 1], [28, 2, 1], [30, 1, 1]],
     level: 24, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {

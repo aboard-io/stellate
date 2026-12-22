@@ -12,6 +12,7 @@ let genre = {
   drums: {
     kick: [{at: 0, hard: true}, 12],
     rim: [{at: 3, chance: 40}, 6, {at: 9, chance: 40}, {at: 14, chance: 60}],
+    then: [{kick: [{at: 0, hard: true}, 8], rim: [3, 6, 10, 12, 14]}],
     plays: true, level: -2, reverb: 23,
   },
   bass: {

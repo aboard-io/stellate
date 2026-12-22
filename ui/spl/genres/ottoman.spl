@@ -15,6 +15,7 @@ let genre = {
   drums: {
     kick: [{at: 0, hard: true}, 8],
     rim: [2, 6, 12],
+    then: [{kick: [{at: 0, hard: true}, 6], rim: [3, 8, 10, 12, 14]}],
     kit: "MODELED WORLD", level: -12, reverb: 13,
   },
   bass: {

@@ -4,7 +4,9 @@ let genre = {
   name: "FRANCO-FLEMI", from: "CONTENANCE", group: "RENAISSANCE", tags: ["FRANCO-FLEMISH"],
   year: 1502, place: "Venice", tempo: [72, 92], meter: "4/4", key: "A#", scale: "dorian",
   tune_scale: "dorian",
-  harmony: {verse: [1, 6, 4, 5], chorus: [2, 5, 1, 1]},
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 7, 4, 1]], chorus: [[2, 5, 1, 1], [6, 2, 5, 1]],
+  },
   dials: {thirds: 10, imitation: 45, lilt: none, touch: 65, space: 65},
   drums: {reverb: 21},
   bass: {line: [[8, 1, 4], [12, 3, 4]], reverb: 26},

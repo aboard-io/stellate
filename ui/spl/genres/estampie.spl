@@ -3,8 +3,8 @@ let genre = {
   name: "ESTAMPIE", from: "TROUBADOUR", year: 1300, place: "Paris", tempo: 120, meter: "4/4",
   key: "C",
   harmony: {
-    verse: [1, 7, 1, 7], chorus: [1, 6, 7, 1], bridge: [6, 7, 1, 1], held: true, settle: false,
-    lean: false,
+    verse: [[1, 7, 1, 7], [1, 7, 7, 1]], chorus: [[1, 6, 7, 1], [7, 1, 7, 1]],
+    bridge: [6, 7, 1, 1], held: true, settle: false, lean: false,
   },
   form: {plan: "arc", even: false},
   dials: {

@@ -13,6 +13,7 @@ let genre = {
     kick: [{at: 0, hard: true}, {at: 10, chance: 60}],
     hat: [7],
     rim: [3, {at: 5, chance: 50}, {at: 9, chance: 50}, {at: 12, chance: 60}],
+    then: [{kick: [7, 10], hat: [0], rim: [2, 4, 9, 12]}],
     level: 0, dark: 1, reverb: 16,
   },
   bass: {line: [[0, 1, 7], [7, 5, 7]], level: 14, reverb: 0},

@@ -3,7 +3,8 @@ let genre = {
   name: "POWER POP", from: "BEAT GROUP", group: "ROCK", year: 1972, place: "Memphis",
   tempo: 130, scale: "major", tune_scale: "major",
   harmony: {
-    follow: "semitone", verse: [1, 2, 4, 1], chorus: [1, 2, 4, 1], lean: false, split: false,
+    follow: "semitone", verse: [[1, 2, 4, 1], [1, 4, 6, 5]],
+    chorus: [[1, 2, 4, 1], [4, {chord: 4, as: "minor"}, 1, 1]], lean: false, split: false,
   },
   dials: {
     thirds: 20, stops: 15, walking: none, fills: 25, claps: 15, contrast: 25,
@@ -15,7 +16,7 @@ let genre = {
   },
   bass: {
     sound: "PICK BASS", player: "BASS",
-    line: [[0, 1, 1], [1, 1, 1], [2, 5, 1], [5, 1, 1], [6, 1, 1], [7, 1, 1], [8, 1, 1], [9, 1, 1], [10, 1, 1], [11, 1, 1], [12, 1, 1], [13, 1, 1], [14, 1, 1], [15, 6, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 6, 1], [30, 7, 1]],
     level: 6, reverb: 1, effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {

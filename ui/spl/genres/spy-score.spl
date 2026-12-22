@@ -4,7 +4,8 @@ let genre = {
   feel: {swing: 60},
   key: "E", scale: "dorian", tune_scale: "dorian",
   harmony: {
-    voicing: "sevenths", chorus: [1, 4, 1, 7], bridge: [4, 7, 1, 1], settle: false,
+    voicing: "sevenths", verse: [[1, 1, 1, 1], [1, 1, 6, 1]],
+    chorus: [[1, 4, 1, 7], [1, 4, 7, 1]], bridge: [4, 7, 1, 1], settle: false,
   },
   form: {plan: "arc"},
   dials: {
@@ -17,7 +18,7 @@ let genre = {
   },
   bass: {
     sound: "FINGER BASS",
-    line: [[0, 8, 1], [2, 3, 1], [5, 4, 1], [6, 3, 1], [9, 4, 1], [10, 4, 1], [13, 8, 1], [15, 8, 1]],
+    line: [[0, 1, 1], [4, 5, 1], [6, 6, 1], [8, 7, 1], [12, 6, 1], [14, 5, 1], [16, 1, 1], [20, 5, 1], [22, 6, 1], [24, 8, 1], [28, 7, 1], [30, 5, 1]],
     level: 23, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {

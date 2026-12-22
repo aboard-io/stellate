@@ -1,7 +1,10 @@
 # BENGA
 let genre = {
   name: "BENGA", from: "SOUKOUS", group: "KENYAN POP", year: 1972, place: "Nairobi", tempo: 140,
-  harmony: {voicing: "sevenths", verse: [1, 1, 5, 5], chorus: [1, 1, 5, 5]},
+  harmony: {
+    voicing: "sevenths", verse: [[1, 1, 5, 5], [1, 4, 5, 1]],
+    chorus: [[1, 1, 5, 5], [1, 4, 5, 5]],
+  },
   practice: none,
   dials: {
     runs: 10, varies: none, thirds: none, answers: 25, octaves: 15, broken: 45, busy: 58,
@@ -12,10 +15,11 @@ let genre = {
     snare: [4, 12],
     open_hat: [],
     rim: [0, 2, 4, 6, 8, 10, 12, 14],
+    then: none,
     level: -1, dark: 0, reverb: 16,
   },
   bass: {
-    line: [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 6, 1], [5, 7, 1], [6, 6, 1]],
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 8, 1], [10, 5, 1], [12, 3, 1], [14, 5, 1], [16, 1, 1], [18, 3, 1], [20, 5, 1], [22, 8, 1], [26, 6, 1], [28, 5, 1], [30, 3, 1]],
     level: 15,
   },
   chords: {

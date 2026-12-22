@@ -3,8 +3,8 @@ let genre = {
   name: "TAPEMUSIC", group: "STUDIO EXPERIMENTS", year: 1948, place: "Paris", tempo: 88,
   key: "D", scale: "phrygian", tune_scale: "phrygian",
   harmony: {
-    voicing: "ninths", verse: [1, 1, 4, 4, 6, 6, 5, 5], chorus: [1, 1, 4, 4, 6, 6, 5, 5],
-    bridge: [1, 5, 6, 4], held: true,
+    voicing: "ninths", verse: [[1, 1, 4, 4, 6, 6, 5, 5], [1, 1, 2, 2, 1, 1, 4, 4]],
+    chorus: [1, 1, 4, 4, 6, 6, 5, 5], bridge: [1, 5, 6, 4], held: true,
   },
   form: {plan: "arc"},
   dials: {

@@ -3,7 +3,9 @@ let genre = {
   name: "HONKY-TONK", from: "OLD-TIME", group: "COUNTRY", year: 1941, place: "Fort Worth",
   tempo: 96,
   feel: {swing: 66, on: 8},
-  harmony: {verse: [1, 1, 4, 5], chorus: [1, 1, 4, 5]},
+  harmony: {
+    verse: [[1, 1, 4, 5], [1, 4, 5, 5]], chorus: [[1, 1, 4, 5], [4, 1, {chord: 2, as: "7"}, 5]],
+  },
   dials: {
     slides: 30, bends: 15, varies: none, room: 10, unison: none, drone: none, walking: 20,
     stomp: none,
@@ -15,7 +17,10 @@ let genre = {
     rim: [15],
     plays: true, kit: "ACOUSTIC", level: -2, reverb: 9,
   },
-  bass: {line: [[0, 1, 3], [8, 5, 1], [15, 1, 1]], level: 17, reverb: 11},
+  bass: {
+    line: [[0, 1, 1], [8, 5, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1]],
+    level: 17, reverb: 11,
+  },
   chords: {
     sound: "CLEAN GUITAR", player: "GUITAR",
     line: [[0, 1, 1]],

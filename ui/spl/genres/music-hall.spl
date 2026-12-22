@@ -3,7 +3,9 @@ let genre = {
   name: "MUSIC HALL", group: "POPULAR SONG", year: 1892, place: "London", tempo: 112,
   feel: {swing: 58},
   harmony: {
-    voicing: "ninths", verse: [1, 1, 5, 5, 1, 4, 5, 1], chorus: [1, 1, 5, 5, 1, 4, 5, 1],
+    voicing: "ninths",
+    verse: [[1, 1, 5, 5, 1, 4, 5, 1], [1, 1, 5, 5, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
+    chorus: [[1, 1, 5, 5, 1, 4, 5, 1], [1, {chord: 3, as: "7"}, 6, {chord: 1, as: "7"}, 4, 1, {chord: 2, as: "7", then: 5}, 1]],
     bridge: [4, 4, 5, 5], lean: true,
   },
   form: {even: true},

@@ -5,7 +5,8 @@ let genre = {
   feel: {swing: 57},
   scale: "phrygian", tune_scale: "phrygian",
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 2, 7, 1], bridge: [2, 4, 3, 2],
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 1, 2]], chorus: [[1, 2, 7, 1], [1, 1, 6, 1]],
+    bridge: [2, 4, 3, 2],
   },
   form: {plan: "dance"},
   dials: {
@@ -18,11 +19,12 @@ let genre = {
     clap: [4, 12],
     hat: [0, 2, 4, 6, 8, 9, 11, 12, 14],
     open_hat: [],
+    then: [{kick: [0, 3, 7, 10, 14]}],
     kit: "BOOM SAMPLES", level: -1, reverb: 7,
   },
   bass: {
     sound: "BOOM SUB", player: "UPRIGHT",
-    line: [[0, 1, 1], [1, 1, 1], [2, 6, 1], [5, 4, 1], [10, 6, 1], [13, 1, 1]],
+    line: [[0, 1, 3], [3, 1, 3], [6, 1, 4], [12, 1, 1], [14, 2, 1], [16, 1, 3], [19, 1, 3], [22, 1, 4], [28, 5, 1], [30, 4, 1]],
     level: 16,
   },
   chords: {

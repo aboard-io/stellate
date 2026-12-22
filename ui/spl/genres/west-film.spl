@@ -2,7 +2,10 @@
 let genre = {
   name: "WEST FILM", from: "GOLDEN AGE", year: 1958, tempo: 126, scale: "mixolydian",
   tune_scale: "mixolydian",
-  harmony: {verse: [1, 4, 1, 5, 1, 4, 5, 1], chorus: [1, 4, 1, 5, 1, 4, 5, 1]},
+  harmony: {
+    verse: [[1, 4, 1, 5, 1, 4, 5, 1], [1, 1, 7, 7, 4, 4, 1, 1]],
+    chorus: [[1, 4, 1, 5, 1, 4, 5, 1], [1, 4, 1, 7, 5, 4, 1, 1]],
+  },
   dials: {
     trills: none, runs: none, leaps: 10, imitation: none, strum: 20, gallop: 35, rubato: none,
     slows: 20, swells: 30, accents: 25,

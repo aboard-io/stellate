@@ -3,8 +3,8 @@ let genre = {
   name: "PSYCH", from: "PSYCH ROCK", dated: "common", tempo: 96, key: "E", scale: "mixolydian",
   tune_scale: "mixolydian",
   harmony: {
-    voicing: "triads", follow: "degree", verse: [1, 1, 6, 5], chorus: [1, 1, 1, 1],
-    bridge: [4, 4, 5, 5],
+    voicing: "triads", follow: "degree", verse: [[1, 1, 6, 5], [1, 1, 7, 1]],
+    chorus: [[1, 1, 1, 1], [1, 7, 4, 1]], bridge: [4, 4, 5, 5],
   },
   form: {plan: "arc"},
   dials: {
@@ -15,12 +15,13 @@ let genre = {
     kick: [0, 8, 10],
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 14],
     open_hat: [6],
+    then: [{kick: [0, 7, 8, 10]}],
     kit: "STANDARD", level: 0, echo: 25, reverb: 30,
     effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
     sound: "FINGER BASS", player: "BASS",
-    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 6, 2], [14, 5, 2]],
+    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 6, 2], [14, 5, 2], [16, 1, 4], [20, 5, 4], [24, 8, 4], [28, 7, 2], [30, 5, 2]],
     level: 16,
   },
   chords: {

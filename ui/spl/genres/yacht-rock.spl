@@ -2,7 +2,9 @@
 let genre = {
   name: "YACHT ROCK", from: "SOFT ROCK", year: 1979, place: "Austin", tempo: 98, key: "D",
   harmony: {
-    voicing: "sevenths", verse: [2, 5, 1, 1], chorus: [1, 6, 2, 5, 3, 6, 2, 5],
+    voicing: "sevenths",
+    verse: [[2, 5, 1, 1], [{chord: 4, as: "maj7"}, {chord: 3, as: "7"}, {chord: 6, as: "m7"}, {chord: 5, as: "m7", then: {chord: 1, as: "7"}}]],
+    chorus: [[1, 6, 2, 5, 3, 6, 2, 5], [{chord: 4, as: "maj7"}, {chord: 5, as: "7"}, {chord: 3, as: "m7"}, {chord: 6, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}]],
   },
   dials: {
     bends: 10, broken: none, strum: none, rich: 50, pushes: 25, ghosts: 25, pocket: 56,
@@ -12,11 +14,12 @@ let genre = {
     kick: [0, 7, 9],
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
     open_hat: [],
+    then: [{kick: [0, 3, 7, 9], snare: [4, 12]}],
     level: 3, reverb: 20,
   },
   bass: {
     player: "BASS",
-    line: [[0, 1, 2], [2, 1, 1], [6, 1, 1], [7, 1, 1], [8, 1, 1], [9, 6, 1], [10, 8, 1], [11, 6, 1], [12, 8, 1], [14, 6, 1], [15, 4, 1]],
+    line: [[0, 1, 2], [2, 1, 1], [6, 1, 1], [8, 8, 2], [12, 7, 1], [14, 5, 1], [16, 1, 2], [18, 1, 1], [22, 1, 1], [24, 3, 2], [28, 4, 1], [30, 5, 1]],
     level: 3, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {

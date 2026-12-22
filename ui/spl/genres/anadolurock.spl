@@ -2,7 +2,10 @@
 let genre = {
   name: "ANADOLUROCK", from: "PSYCH ROCK", group: "TURKISH", year: 1972, place: "Istanbul",
   tempo: 106, key: "E", scale: "phrygian", tune_scale: "phrygian",
-  harmony: {voicing: "triads", chorus: [1, 2, 1, 7], bridge: [2, 7, 1, 2]},
+  harmony: {
+    voicing: "triads", verse: [[1, 1, 1, 1], [1, 1, 7, 1]],
+    chorus: [[1, 2, 1, 7], [1, 7, 2, 1]], bridge: [2, 7, 1, 2],
+  },
   dials: {
     trills: 15, unison: 25, fills: 20, contrast: none, echo: none, dirt: 25, wear: none,
   },
@@ -10,11 +13,12 @@ let genre = {
     kick: [0, 6, 8, 14],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [2, 3, 5, 10, 11, 13],
+    then: [{kick: [0, 3, 6, 8, 14]}],
     with_bass: true, kit: "STANDARD", level: 0, reverb: 14,
     effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 4, 1], [14, 1, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 4, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 4, 1], [26, 3, 1], [28, 2, 1], [30, 1, 1]],
     level: 20, effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {

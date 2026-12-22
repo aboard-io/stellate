@@ -2,7 +2,9 @@
 let genre = {
   name: "GREBO", from: "PUNK", year: 1990, place: "Stourbridge", tempo: 148, scale: "minor",
   tune_scale: "minor",
-  harmony: {verse: [1, 4, 1, 5], chorus: [1, 4, 1, 5]},
+  harmony: {
+    verse: [[1, 4, 1, 5], [1, 1, 7, 4]], chorus: [[1, 4, 1, 5], [1, 7, 4, 1]],
+  },
   dials: {
     answers: 15, stops: 15, chugs: none, claps: 10, kicks: 15, half_time: none, chops: 10,
     hurries: none, touch: none, dirt: 35,
@@ -14,7 +16,7 @@ let genre = {
   },
   bass: {
     player: "UPRIGHT",
-    line: [[0, 1, 1], [2, 1, 1], [3, 1, 1], [9, 1, 2], [12, 1, 1], [15, 8, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 7, 1], [16, 1, 1], [19, 1, 1], [22, 1, 1], [24, 4, 1], [26, 4, 1], [28, 5, 1], [30, 5, 1]],
     level: 13,
   },
   chords: {

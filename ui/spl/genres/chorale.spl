@@ -3,7 +3,9 @@ let genre = {
   name: "CHORALE", from: "FRANCO-FLEMI", group: "BAROQUE", year: 1586, place: "Nuremberg",
   tempo: 66, key: "G", scale: "major", tune_scale: "major",
   harmony: {
-    voicing: "sevenths", verse: [1, 4, 5, 1, 1, 2, 5, 1], chorus: [1, 4, 5, 1, 1, 2, 5, 1],
+    voicing: "sevenths",
+    verse: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 5, 1, 6, 4, 1, 5, 5], [{chord: 1, then: 5}, {chord: 6, then: 3}, {chord: 4, then: 1}, 5, {chord: 1, then: 4}, {chord: 1, then: 5}, {chord: 6, then: 2}, {chord: 5, then: 1}]],
+    chorus: [[1, 4, 5, 1, 1, 2, 5, 1], [4, 1, 5, 2, 6, 2, 5, 1]],
   },
   form: {plan: "song"},
   dials: {

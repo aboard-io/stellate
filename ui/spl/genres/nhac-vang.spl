@@ -4,7 +4,8 @@ let genre = {
   feel: {swing: 52, loose: true},
   key: "G", scale: "minor", tune_scale: "minor",
   harmony: {
-    verse: [1, 6, 2, 5], chorus: [1, 6, 2, 5], bridge: [4, 4, 5, 5], held: true, lean: true,
+    verse: [[1, 6, 2, 5], [1, 4, 6, 5]], chorus: [[1, 6, 2, 5], [4, 7, 3, 5]],
+    bridge: [4, 4, 5, 5], held: true, lean: true,
   },
   dials: {melisma: 25, slides: 20, rich: 20, rubato: 20, slows: 25, swells: 20},
   drums: {

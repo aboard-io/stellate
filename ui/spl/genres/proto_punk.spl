@@ -3,8 +3,8 @@ let genre = {
   name: "PROTO-PUNK", from: "GARAGE ROCK", group: "PUNK", year: 1966, place: "New York",
   tempo: 108, scale: "major", tune_scale: "penta major",
   harmony: {
-    voicing: "dominant", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 6, 4, 5],
-    bridge: [6, 4, 1, 5],
+    voicing: "dominant", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 4]],
+    chorus: [[1, 6, 4, 5], [1, 4, 1, 5]], bridge: [6, 4, 1, 5],
   },
   form: {plan: "punk"},
   dials: {
@@ -17,7 +17,7 @@ let genre = {
     level: 0, reverb: 11,
   },
   bass: {
-    line: [[0, 1, 1], [1, 1, 1], [7, 1, 1], [8, 5, 1], [9, 5, 1], [12, 4, 1], [13, 4, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 4, 1], [26, 4, 1], [28, 5, 1], [30, 5, 1]],
     level: 29, effect: {type: "warm", amount: 25, mix: 50},
   },
   chords: {

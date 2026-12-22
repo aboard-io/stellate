@@ -5,7 +5,8 @@ let genre = {
   feel: {swing: 64},
   scale: "major", tune_scale: "major",
   harmony: {
-    follow: "degree", verse: [1, 4, 5, 4], chorus: [1, 4, 5, 4], bridge: [2, 5, 1, 1],
+    follow: "degree", verse: [[1, 4, 5, 4], [1, 4, 1, 5]], chorus: [[1, 4, 5, 4], [1, 4, 5, 5]],
+    bridge: [2, 5, 1, 1],
   },
   dials: {
     bends: 15, varies: none, room: none, thirds: 20, answers: 15, drone: none, fours: none,
@@ -16,10 +17,11 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [13],
+    then: [{snare: [4, 12, 15]}],
     kit: "STANDARD", level: -4, dark: 0, reverb: 16,
   },
   bass: {
-    line: [[0, 1, 1], [1, 3, 1], [2, 1, 1], [4, 7, 1], [5, 7, 1], [6, 2, 1], [10, 5, 1], [14, 3, 1], [15, 5, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [11, 5, 1], [14, 3, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 6, 1], [27, 5, 1], [30, 3, 1]],
     walks: false, level: 17,
   },
   chords: {

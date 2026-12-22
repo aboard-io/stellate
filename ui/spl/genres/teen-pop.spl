@@ -5,7 +5,8 @@ let genre = {
   feel: {swing: 51},
   scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "triads", verse: [1, 6, 3, 7], chorus: [1, 6, 3, 7], bridge: [4, 4, 5, 5],
+    voicing: "triads", verse: [[1, 6, 3, 7], [1, 4, 6, 3]],
+    chorus: [[1, 6, 3, 7], [6, 3, 7, 5]], bridge: [4, 4, 5, 5],
   },
   form: {plan: "song", bars: 8},
   dials: {
@@ -16,11 +17,12 @@ let genre = {
     kick: [0, 4, 6, 8, 11, 12, 14],
     snare: [4, 12],
     rim: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    then: [{kick: [0, 3, 6, 8, 11, 14]}],
     kit: "12-BIT", level: 7, dark: 0, reverb: 14, effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
     sound: "LADDER BASS",
-    line: [[0, 1, 1], [1, 5, 1], [3, 1, 1], [5, 5, 1], [6, 1, 1], [7, 8, 1], [8, 1, 1], [9, 5, 1], [13, 6, 1], [14, 5, 1], [15, 1, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 6, 1], [11, 6, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 3, 1], [27, 4, 1], [30, 5, 1]],
     level: 24, effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {

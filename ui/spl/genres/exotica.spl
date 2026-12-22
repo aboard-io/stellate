@@ -4,7 +4,8 @@ let genre = {
   feel: {swing: 64, on: 8, loose: true},
   key: "F", scale: "dorian", tune_scale: "dorian",
   harmony: {
-    voicing: "sevenths", verse: [2, 5, 1, 1], chorus: [1, 6, 2, 5, 3, 6, 2, 5],
+    voicing: "sevenths", verse: [[2, 5, 1, 1], [1, 4, 1, 4]],
+    chorus: [[1, 6, 2, 5, 3, 6, 2, 5], [{chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 1, as: "maj7"}, {chord: 4, as: "maj7"}]],
     bridge: [4, 4, 5, 5], settle: true, lean: true, split: true,
   },
   form: {plan: "arc"},

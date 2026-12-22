@@ -4,9 +4,10 @@ let genre = {
   name: "JAZZ", from: "SWING", group: "JAZZ", year: 1945, place: "New York", tempo: [124, 216],
   feel: {swing: 63},
   harmony: {
-    voicing: "jazz", verse: [[1, 6, 2, 5, 3, 6, 2, 5], [2, 5, 1, 1, 2, 5, 1, 1]],
+    voicing: "jazz",
+    verse: [[{chord: 1, then: 6}, {chord: 2, then: 5}, {chord: 3, then: 6}, {chord: 2, then: 5}, {chord: 1, then: {chord: 1, as: "7"}}, {chord: 4, then: {chord: 4, as: "m7"}}, {chord: 3, then: 6}, {chord: 2, then: 5}], [1, 6, 2, 5, 3, 6, 2, 5], [2, 5, 1, 1, 2, 5, 1, 1]],
     chorus: [[2, 5, 1, 6, 2, 5, 1, 1], [1, 6, 2, 5, 3, 6, 2, 5]],
-    bridge: [[3, 3, 6, 6, 2, 2, 5, 5], [4, 4, 1, 1, 2, 2, 5, 5]],
+    bridge: [[3, 3, 6, 6, 2, 2, 5, 5], [4, 4, 1, 1, 2, 2, 5, 5], [{chord: 3, as: "7"}, {chord: 3, as: "7"}, {chord: 6, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}]],
   },
   form: {energy: "auto"},
   dials: {
@@ -18,7 +19,10 @@ let genre = {
     snare: [{at: 3, chance: 20}, {at: 6, chance: 30}, {at: 10, chance: 35}, {at: 14, chance: 20}],
     level: -5,
   },
-  bass: {line: [[0, 1, 4], [4, 3, 4], [8, 5, 4], [12, 7, 4]], level: 16},
+  bass: {
+    line: [[0, 1, 4], [4, 3, 4], [8, 5, 4], [12, 7, 4], [16, 8, 4], [20, 7, 4], [24, 5, 4], [28, 3, 4]],
+    level: 16,
+  },
   chords: {
     sound: {"CONCERT GRAND": 5, "JAZZ GUITAR": 2, VIBES: 1}, player: "CONCERT GRAND",
     line: [[[0, 3, 6], [6, 5, 2]], [[3, 3, 2], [10, 5, 3]], [[6, 5, 1], [11, 3, 3]]],

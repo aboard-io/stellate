@@ -5,8 +5,8 @@ let genre = {
   feel: {loose: false},
   key: "A", scale: "phrygian", tune_scale: "phrygian",
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 2, 1, 7], bridge: [2, 4, 3, 2], held: true,
-    lean: false, split: false,
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 1, 2]], chorus: [[1, 2, 1, 7], [1, 1, 7, 1]],
+    bridge: [2, 4, 3, 2], held: true, lean: false, split: false,
   },
   form: {plan: "dance", bars: 16},
   dials: {
@@ -16,12 +16,13 @@ let genre = {
   drums: {
     kick: [0, 4, 8, 12],
     rim: [],
+    then: [{snare: [4, 12, 14]}],
     kit: "ELECTRONIC", level: 5, dark: 0, reverb: 4,
     effect: {type: "warm", amount: 55, mix: 100},
   },
   bass: {
     sound: "ACID BOX",
-    line: [[0, 1, 1], [2, 1, 1], [3, 1, 1], [6, 1, 1], [7, 4, 1], [15, 5, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [15, 8, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 1, 1], [26, 1, 1], [28, 5, 1], [30, 7, 1], [31, 1, 1]],
     level: 7, effect: {type: "hard", amount: 60, mix: 80},
     moves: {shape: "wobble", depth: 30, every: "2 bars"},
   },

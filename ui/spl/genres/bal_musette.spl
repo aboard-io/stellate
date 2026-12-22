@@ -2,7 +2,10 @@
 let genre = {
   name: "BAL-MUSETTE", from: "WALTZ", year: 1880, place: "Paris", tempo: 152, scale: "dorian",
   tune_scale: "dorian",
-  harmony: {verse: [1, 1, 5, 5, 1, 1, 5, 1], chorus: [1, 1, 5, 5, 1, 1, 5, 1]},
+  harmony: {
+    verse: [[1, 1, 5, 5, 1, 1, 5, 1], [1, 1, 4, 4, 5, 5, 1, 1]],
+    chorus: [[1, 1, 5, 5, 1, 1, 5, 1], [4, 4, 1, 1, 5, 5, 1, 1]],
+  },
   form: {plan: "strophic"},
   dials: {
     trills: 25, graces: 20, turns: 20, runs: 20, slides: none, thirds: 20, lilt: 15,

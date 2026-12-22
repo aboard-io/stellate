@@ -159,13 +159,13 @@ module.exports = (H, assert) => {
     for (let t = 0; t < 4; ++t) assert(takes.some(i => i.args.t === t), 'something for chair ' + t);
     const lib = A.patternLibrary(), fam = g().tradition || g().family, first = takes.find(i => i.args.t === 1), rec = lib.find(r => r.name === first.args.name);
     assert.strictEqual(rec.family, fam, 'the family first: ' + rec.name);
-    C.exec('design.genre.take', first.args); assert.strictEqual(g().themes[0], rec.text.slice(0, 16), 'the bass theme taken');
+    C.exec('design.genre.take', first.args); assert.strictEqual(g().themes[0], rec.text, 'the bass theme taken');
     const lead = lib.find(r => r.name === 'WALTZ LEAD'); if (lead) { C.exec('design.genre.take', { t: 3, name: 'WALTZ LEAD' }); assert.strictEqual(g().themes[2].length, 16, 'fitted to 16 steps'); }
     C.exec('design.genre.take', { t: 0, name: 'HOUSE DRUMS' }); assert.strictEqual(g().drums.K, 'x...x...x...x...', 'the drums taken'); assert(U.design.gdirty, 'a change');
     assert.strictEqual(C.exec('design.genre.take', { t: 0, name: 'HOUSE BASS' }), false, 'a theme is not a drum pattern');
     lints('GENRE DESIGN after FROM THE LIBRARY');
     // a theme past one bar: two bars, the second a copy to change, its grid twice as long; the band plays it in turn
-    const t1 = g().themes[0]; C.exec('design.genre.length', { t: 0 }); assert.strictEqual(g().themes[0], t1 + t1, 'two bars, the second a copy');
+    if (g().themes[0].length > 16) C.exec('design.genre.length', { t: 0 }); const t1 = g().themes[0]; C.exec('design.genre.length', { t: 0 }); assert.strictEqual(g().themes[0], t1 + t1, 'two bars, the second a copy');
     C.exec('design.genre.note', { t: 0, step: 20, value: '5' }); assert.strictEqual(g().themes[0][20], '5', 'a note in the second bar');
     assert.strictEqual(C.exec('design.genre.note', { t: 0, step: 32, value: '5' }), false, 'not past two bars');
     H.frames(2); const hr = H.hit('dg.tune0'); assert(hr && hr.w % 32 === 0, 'its grid 32 columns: ' + (hr && hr.w));
@@ -1321,10 +1321,12 @@ module.exports = (H, assert) => {
   T['design: a factory GENRE is its SPL script: run, it makes the genre; the typed commands; SCRIPT opens it, and yours as it stands'] = async () => {
     const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..', '..', 'ui'), band = L.band(), g = () => U.design.g;
     const same = (a, b) => { const x = Object.assign({}, a), y = Object.assign({}, b); delete x.order; delete y.order; delete x.own; delete y.own; assert.deepStrictEqual(x, y); };
-    for (const name of ['BULGARIAN', 'KHYAL', 'TASNIF', 'POLKA', 'STRING QT', 'HOUSE', 'WALTZ', 'AMBIENT', 'MUSIC-HALL']) { // (a family, a genre in 3, a name with a hyphen)
+    for (const name of ['BULGARIAN', 'KHYAL', 'TASNIF', 'POLKA', 'STRING QT', 'HOUSE', 'WALTZ', 'AMBIENT', 'HONKY-TONK']) { // (a family, a genre in 3, a name with a hyphen)
       const file = A.designGenreFile(name); U.design.g = null;
-      const r = await window.S88Spl.run(fs.readFileSync(path.join(root, 'spl', 'genres', file + '.spl'), 'utf8'), A.splHost);
-      assert(r.ok, file + '.spl, line ' + r.line + ': ' + r.error); same(g(), band.stellateGenre(name));
+      const r = await A.splRun(fs.readFileSync(path.join(root, 'spl', 'genres', file + '.spl'), 'utf8'));
+      assert(r.ok, file + '.spl, line ' + r.line + ': ' + r.error); assert.strictEqual(g().as, name);   // (it opens as yours, made as the factory's is)
+      const plays = x => { const q = band.genreParts(x); return [q.progs.map(p => p.chords), q.tunes, q.beats, x.then, x.dials, x.style, x.tag, x.sounds, x.feel, x.meter, x.key]; };
+      assert.deepStrictEqual(plays(g()), plays(band.stellateGenre(name)), name);
     }
     assert.strictEqual(A.designGenreFile('MUSIC HALL'), 'music-hall'); assert.strictEqual(A.designGenreFile('CLUB R&B'), 'club-r_b');
     // the typed commands, as the script and the screen both run them

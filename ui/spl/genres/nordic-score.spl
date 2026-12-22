@@ -2,7 +2,10 @@
 let genre = {
   name: "NORDIC SCORE", from: "DRAMASCORE", year: 2015, place: "Reykjavík", tempo: 70,
   scale: "phrygian", tune_scale: "phrygian",
-  harmony: {chorus: [1, 2, 7, 1], bridge: [2, 4, 3, 2]},
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 6, 1]], chorus: [[1, 2, 7, 1], [1, 6, 3, 7]],
+    bridge: [2, 4, 3, 2],
+  },
   dials: {
     tremolo: 10, room: 25, drone: 25, layers: none, broken: none, swells: 40, contrast: none,
     space: 65,

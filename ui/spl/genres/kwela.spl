@@ -1,7 +1,10 @@
 # KWELA
 let genre = {
   name: "KWELA", from: "TSABA-TSABA", year: 1955, place: "Johannesburg",
-  harmony: {voicing: "ninths", verse: [1, 4, 1, 5], chorus: [1, 4, 1, 5]},
+  harmony: {
+    voicing: "ninths", verse: [[1, 4, 1, 5], [1, 4, 5, 1]],
+    chorus: [[1, 4, 1, 5], [1, 1, 5, 5]],
+  },
   dials: {
     graces: 15, slides: 25, bends: none, answers: 15, walking: 10, strum: 20, claps: none,
     cross: none, lilt: 20,
@@ -13,7 +16,7 @@ let genre = {
     level: -5, dark: 1, reverb: 25,
   },
   bass: {
-    line: [[0, 1, 1], [7, 3, 1], [9, 5, 1], [10, 3, 1], [13, 5, 1], [15, 6, 1]],
+    line: [[0, 1, 1], [4, 3, 1], [8, 5, 1], [12, 3, 1], [16, 1, 1], [20, 3, 1], [24, 4, 1], [28, 5, 1]],
     walks: true, level: 16, reverb: 2,
   },
   chords: {

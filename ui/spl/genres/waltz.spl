@@ -6,7 +6,11 @@ let genre = {
   tempo: 150, meter: "3/4",
   feel: {loose: true},
   key: "D",
-  harmony: {verse: [1, 6, 4, 5], bridge: [4, 4, 5, 5], held: true, lean: true},
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 1, 5, 5], [1, 2, 5, 1]],
+    chorus: [[1, 5, 6, 4], [{chord: 6, as: "7"}, 2, 5, 1]], bridge: [4, 4, 5, 5], held: true,
+    lean: true,
+  },
   dials: {
     trills: 15, slides: 10, lilt: 45, rubato: 25, pauses: 10, slows: 25, swells: 35,
   },

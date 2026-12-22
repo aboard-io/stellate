@@ -147,19 +147,15 @@ The targets are grouped by production style. `B.productionStyleOf(genre)` says w
 
 ## 27. Casting: who plays and who sings
 
-Casting picks the instruments, the kit and the singer for a genre. The rules are data in `ui/cast.json`. The composer reads them through `B.setCast`.
+Each genre's script names its instruments, its kit and its singer. `ui/cast.json` says what those singers sound like, and what a style tag stands for where a genre does not say. The composer reads it through `B.setCast`.
 
 ### 27.1 The rules
 
 | Key | What it holds |
 | --- | --- |
-| `styles` | a style tag for each genre, such as METAL, CELTIC or HIP HOP |
-| `productionStyle` | a broad production style for each genre |
+| `productionStyle` | the broad production style of each tag |
 | `voices` | the vocal styles |
-| `singers` | patterns on a genre's name, each with a vocal style |
-| `singerStyles` | the vocal style for a tag, where no name matches |
-| `sounds` | patterns that give a member another instrument, each with its reason |
-| `kits` | patterns that give a genre another kit |
+| `singerStyles` | the vocal style for a tag, where the genre names no singer |
 | `crash` | which tags put a crash cymbal on the clap pad |
 
 A vocal style names a range of notes and the settings of the VOICE operator:
@@ -199,9 +195,9 @@ The ctest `s88cast` runs `tools/cast_render_check.js` on that program.
 
 A genre has two labels and they do different jobs. `B.tagOf(genre)` is the style tag: singers, words, mix profiles and MORE LIKE read it. `B.productionStyleOf(genre)` is broader. It gives the style that [section 28](#28-how-a-style-shapes-the-song) works from, and the measuring tools in [section 25](#25-measuring-the-genres) read it.
 
-### 27.7 The genre's own choice wins
+### 27.7 The genre names its players
 
-`B.ownSound(genre, member)` and `B.ownKit(genre)` say what the genre's record asks for. A rule in `cast.json` replaces that only when its pattern names the genre. A style tag alone never changes an instrument or a kit.
+`B.soundFor(genre, member)` and `B.kitFor(genre)` give what the script names. Nothing is chosen by a genre's name or its tag, so a preset is renamed in the scripts and nowhere else.
 
 ## 28. How a style shapes the song
 

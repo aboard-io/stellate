@@ -3,8 +3,8 @@ let genre = {
   name: "PARLOUR", group: "POPULAR SONG", year: 1892, place: "New York", tempo: 96,
   feel: {swing: 62, on: 8},
   harmony: {
-    voicing: "jazz", verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5], bridge: [4, 4, 5, 5],
-    lean: true,
+    voicing: "jazz", verse: [[1, 6, 4, 5], [1, 1, 4, 4, 1, 1, 5, 5]],
+    chorus: [[1, 6, 4, 5], [4, 1, {chord: 2, as: "7"}, 5]], bridge: [4, 4, 5, 5], lean: true,
   },
   form: {even: true},
   dials: {

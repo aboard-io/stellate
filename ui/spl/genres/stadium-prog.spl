@@ -3,7 +3,8 @@ let genre = {
   name: "STADIUM PROG", from: "NEWWAVE PROG", year: 1987, place: "London", tempo: 96, key: "D",
   scale: "major", tune_scale: "major",
   harmony: {
-    verse: [1, 4, 6, 5, 1, 4, 5, 5], chorus: [1, 4, 6, 5, 1, 4, 5, 5], split: true,
+    verse: [[1, 4, 6, 5, 1, 4, 5, 5], [1, 6, 4, 5, 1, 6, 4, 5]],
+    chorus: [[1, 4, 6, 5, 1, 4, 5, 5], [4, 1, 5, 2, 6, 4, 5, 5]], split: true,
   },
   dials: {
     thirds: 15, stops: none, octaves: none, broken: none, ghosts: none, fills: 30, claps: 10,
@@ -17,7 +18,7 @@ let genre = {
   },
   bass: {
     sound: "FINGER BASS",
-    line: [[0, 1, 1], [4, 1, 1], [5, 1, 1], [9, 1, 1], [10, 1, 1], [11, 1, 1], [12, 6, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 4, 1], [26, 4, 1], [28, 5, 1], [30, 5, 1]],
     level: 27, reverb: 2, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {

@@ -1,7 +1,10 @@
 # CHAMBER POP
 let genre = {
   name: "CHAMBER POP", from: "BAROQUE POP", year: 1994, place: "Boston",
-  harmony: {verse: [1, 1, 4, 4, 6, 6, 3, 3], chorus: [1, 1, 4, 4, 6, 6, 3, 3]},
+  harmony: {
+    verse: [[1, 1, 4, 4, 6, 6, 3, 3], [1, {chord: 3, as: "7"}, 6, 4, 1, 5, 1, 1]],
+    chorus: [[1, 1, 4, 4, 6, 6, 3, 3], [4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, 2, 5, 1, 1]],
+  },
   dials: {
     trills: 5, turns: none, imitation: 10, layers: 20, slows: 10, swells: 25, touch: none,
   },
@@ -11,7 +14,7 @@ let genre = {
   },
   bass: {
     player: "BASS",
-    line: [[0, 1, 1], [7, 5, 1], [8, 6, 3], [13, 5, 1]],
+    line: [[0, 1, 6], [6, 5, 2], [8, 1, 4], [12, 5, 4], [16, 1, 6], [22, 5, 2], [24, 8, 4], [28, 7, 4]],
     level: 7,
   },
   chords: {

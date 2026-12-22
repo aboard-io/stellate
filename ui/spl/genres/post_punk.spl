@@ -2,7 +2,9 @@
 let genre = {
   name: "POST-PUNK", from: "PUNK", group: "POST-PUNK", year: 1979, place: "Manchester",
   tempo: 138, scale: "dorian", tune_scale: "dorian",
-  harmony: {verse: [1, 4, 1, 5], chorus: [1, 4, 1, 5]},
+  harmony: {
+    verse: [[1, 4, 1, 5], [1, 1, 7, 1]], chorus: [[1, 4, 1, 5], [1, 7, 4, 1]],
+  },
   form: {plan: "song"},
   dials: {
     room: 20, octaves: 10, broken: 15, chugs: none, clusters: 10, half_time: none,
@@ -10,11 +12,12 @@ let genre = {
   },
   drums: {
     kick: [0, 4, 10, 12],
+    then: [{kick: [0, 4, 7, 10, 12]}],
     kit: "STANDARD", level: 0, reverb: 14,
   },
   bass: {
     player: "UPRIGHT",
-    line: [[0, 1, 2], [6, 1, 2], [8, 6, 1], [9, 4, 1], [11, 6, 1], [13, 8, 1], [14, 5, 1], [15, 4, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 8, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 7, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 8, 1], [22, 1, 1], [24, 4, 1], [26, 4, 1], [28, 3, 1], [30, 2, 1]],
     level: 13, chorus: 10,
   },
   chords: {

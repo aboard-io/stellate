@@ -18,6 +18,7 @@ let genre = {
     clap: [{at: 4, chance: 45}, {at: 12, chance: 45}],
     hat: [0, {at: 1, chance: 65}, 2, {at: 3, chance: 65}, 4, {at: 5, chance: 65}, 6, {at: 7, chance: 65}, 8, {at: 9, chance: 65}, 10, {at: 11, chance: 65}, 12, {at: 13, chance: 65}, 14, {at: 15, chance: 65}],
     rim: [{at: 3, chance: 30}, {at: 6, chance: 30}, {at: 11, chance: 30}],
+    then: [{rim: [2, 6, 9, 13]}, {rim: [3, 6, 11]}, {rim: [2, 5, 9, 12, 15], clap: [4, 12, 14]}],
     level: 6, reverb: 8, effect: {type: "warm", amount: 55, mix: 100},
   },
   bass: {

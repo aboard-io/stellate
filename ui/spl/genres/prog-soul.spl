@@ -3,7 +3,10 @@ let genre = {
   name: "PROG SOUL", from: "SOUL", year: 1971, place: "Detroit", dated: "stellate", tempo: 102,
   feel: {swing: 59},
   key: "E",
-  harmony: {verse: [1, 6, 1, 6], chorus: [1, 6, 1, 6], held: false, lean: false},
+  harmony: {
+    verse: [[1, 6, 1, 6], [1, {chord: 3, as: "7"}, 6, {chord: 1, as: "7"}]],
+    chorus: [[1, 6, 1, 6], [4, 5, 3, 6]], held: false, lean: false,
+  },
   form: {plan: "arc", even: true},
   dials: {
     melisma: 20, bends: none, answers: none, layers: 20, stops: none, rich: 45, clusters: 10,
@@ -13,11 +16,12 @@ let genre = {
     kick: [0, 3, 6, 8, 13],
     hat: [0, 2, 4, 5, 6, 8, 10, 12, 13, 14],
     rim: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    then: [{kick: [0, 3, 8, 11], snare: [4, 12, 15]}],
     kit: "STANDARD", level: 1, reverb: 13, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
     sound: "SLAP BASS", player: "UPRIGHT",
-    line: [[1, 1, 1], [2, 3, 1], [7, 6, 1], [8, 7, 3], [11, 3, 1], [13, 5, 1], [14, 6, 1], [15, 5, 1]],
+    line: [[0, 1, 2], [3, 1, 1], [6, 5, 1], [8, 8, 2], [11, 7, 1], [13, 5, 1], [16, 1, 2], [19, 1, 1], [22, 5, 1], [24, 4, 2], [27, 3, 1], [29, 2, 1]],
     level: 13, effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {

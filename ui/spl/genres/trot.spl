@@ -3,7 +3,7 @@ let genre = {
   name: "TROT", from: "ENKA", year: 1965, place: "Seoul", tempo: 108,
   feel: {swing: 50, loose: true},
   key: "G",
-  harmony: {voicing: "triads", held: true},
+  harmony: {voicing: "triads", chorus: [[1, 4, 5, 1], [4, 1, 7, 5]], held: true},
   form: {even: false},
   dials: {
     trills: 10, melisma: 25, slides: 20, room: none, answers: 15, octaves: 10, claps: 10,
@@ -16,7 +16,7 @@ let genre = {
     level: -3, reverb: 15,
   },
   bass: {
-    line: [[1, 4, 1], [2, 6, 1], [3, 1, 1], [4, 1, 1], [5, 5, 1], [7, 1, 1], [12, 4, 3]],
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 3, 1], [28, 2, 1]],
     level: 10, reverb: 2,
   },
   chords: {

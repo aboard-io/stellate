@@ -3,8 +3,8 @@ let genre = {
   name: "LEEDS GOTH", from: "GOTHIC ROCK", year: 1981, place: "York", tempo: 120,
   scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "triads", follow: "semitone", verse: [1, 1, 6, 4], chorus: [1, 1, 6, 4],
-    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    voicing: "triads", follow: "semitone", verse: [[1, 1, 6, 4], [1, 1, 6, 7]],
+    chorus: [[1, 1, 6, 4], [6, 7, 4, 5]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
   },
   dials: {
     room: none, broken: 25, stomp: 20, swells: none, space: 62, echo: 20, dirt: 15,
@@ -14,10 +14,11 @@ let genre = {
     hat: [0, 1, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [2],
     rim: [],
+    then: none,
     kit: "ELECTRO", level: 9, dark: 1, reverb: 29,
   },
   bass: {
-    line: [[0, 5, 1], [2, 3, 1], [6, 5, 1], [10, 1, 1], [12, 6, 2], [15, 3, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 7, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 3, 1], [30, 2, 1]],
     reverb: 3,
   },
   chords: {

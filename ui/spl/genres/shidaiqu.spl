@@ -4,8 +4,9 @@ let genre = {
   feel: {swing: 62, on: 8, loose: true},
   key: "F", tune_scale: "penta major",
   harmony: {
-    voicing: "ninths", verse: [1, 6, 2, 5], chorus: [1, 6, 2, 5], bridge: [2, 5, 1, 1],
-    settle: true, lean: true, split: true,
+    voicing: "ninths", verse: [[1, 6, 2, 5], [1, 4, 6, 5]],
+    chorus: [[1, 6, 2, 5], [6, 2, 5, 1]], bridge: [2, 5, 1, 1], settle: true, lean: true,
+    split: true,
   },
   form: {plan: "aaba"},
   dials: {
@@ -19,7 +20,7 @@ let genre = {
   },
   bass: {
     sound: "UPRIGHT BASS", player: "UPRIGHT",
-    line: [[0, 1, 1], [1, 1, 1], [13, 6, 2], [15, 4, 1]],
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 3, 1], [28, 6, 1]],
     walks: true, level: 19, reverb: 3, effect: {type: "warm", amount: 25, mix: 50},
   },
   chords: {

@@ -17,11 +17,12 @@ let genre = {
     hat: [{at: 0, hard: true}, 1, 2, {at: 3, hard: true}, {at: 4, hard: true}, 5, 6, {at: 7, hard: true}, {at: 8, hard: true}, 9, 10, {at: 11, hard: true}, {at: 12, hard: true}, 13, 14, {at: 15, hard: true}],
     rim: [0, 2, 5, 7, 9, 12, 14],
     bell: [0, 3, {at: 6, chance: 60}, 8, {at: 11, chance: 60}, 14],
+    then: [{kick: [0, {at: 4, hard: true}, 8, 11, {at: 12, hard: true}], rim: [1, 3, 5, 6, 9, 11, 13, 14]}],
     level: 0, dark: 0, reverb: 20,
   },
   bass: {
     sound: "FINGER BASS", player: "BASS",
-    line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2]],
+    line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2], [16, 1, 2], [20, 5, 2], [24, 8, 2], [28, 5, 2], [30, 3, 1]],
     level: 22, reverb: 0, effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {

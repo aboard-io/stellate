@@ -3,8 +3,9 @@ let genre = {
   name: "ISKELMA", from: "SCHLAGER", year: 1955, place: "Helsinki", tempo: 104, key: "D",
   scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "jazz", verse: [5, 1, 4, 1, 1, 4, 7, 3], chorus: [5, 1, 4, 1, 1, 4, 7, 3],
-    bridge: [1, 5, 5, 1], settle: true, lean: true,
+    voicing: "jazz", verse: [[5, 1, 4, 1, 1, 4, 7, 3], [1, 1, 4, 4, 5, 5, 1, 1]],
+    chorus: [[5, 1, 4, 1, 1, 4, 7, 3], [4, 4, 1, 1, 7, 7, 5, 5]], bridge: [1, 5, 5, 1],
+    settle: true, lean: true,
   },
   form: {even: false},
   dials: {
@@ -17,9 +18,13 @@ let genre = {
     hat: [],
     open_hat: [],
     rim: [2, 6, 10, 14],
+    then: none,
     kit: "STANDARD", reverb: 20,
   },
-  bass: {line: [[0, 1, 1], [1, 3, 3], [14, 2, 2]], level: 7, effect: none},
+  bass: {
+    line: [[0, 1, 1], [8, 5, 1], [16, 1, 1], [24, 3, 1], [28, 2, 1]],
+    level: 7, effect: none,
+  },
   chords: {
     sound: "ACCORDION", player: "SQUEEZE",
     line: [[0, 3, 1], [10, 3, 1]],

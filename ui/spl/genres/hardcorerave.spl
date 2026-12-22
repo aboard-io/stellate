@@ -1,7 +1,10 @@
 # HARDCORERAVE
 let genre = {
   name: "HARDCORERAVE", from: "TECHNO", group: "RAVE", year: 1991, place: "Essex", tempo: 138,
-  harmony: {chorus: [1, 7, 6, 5], bridge: [4, 6, 7, 1]},
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 7, 7]], chorus: [[1, 7, 6, 5], [1, 6, 7, 5]],
+    bridge: [4, 6, 7, 1],
+  },
   form: {even: false},
   dials: {
     layers: none, dropouts: 20, fills: 30, hat_rolls: none, cross: none, stomp: 60,
@@ -14,6 +17,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
     rim: [],
+    then: [{kick: [0, 2, 10], snare: [4, 7, 12, 15]}, {kick: [0, 6, 10]}, {kick: [0, 3, 8], snare: [4, 6, 9, 12, 13, 14]}],
     level: 11, dark: 1, reverb: 4,
   },
   bass: {

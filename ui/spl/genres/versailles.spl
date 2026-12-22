@@ -4,7 +4,8 @@ let genre = {
   feel: {loose: true},
   key: "E",
   harmony: {
-    verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5], bridge: [4, 4, 5, 5], lean: true, split: true,
+    verse: [[1, 6, 4, 5], [1, 4, 6, 5]], chorus: [[1, 6, 4, 5], [4, 5, 3, 6]],
+    bridge: [4, 4, 5, 5], lean: true, split: true,
   },
   dials: {
     slides: 10, layers: 20, rich: 35, touch: 58, space: 65, echo: 25, wear: 10,

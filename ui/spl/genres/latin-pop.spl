@@ -5,8 +5,8 @@ let genre = {
   feel: {swing: 51, loose: true},
   scale: "harmonic minor", tune_scale: "harmonic minor",
   harmony: {
-    voicing: "triads", verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1], bridge: [4, 4, 5, 5],
-    held: false,
+    voicing: "triads", verse: [[1, 4, 5, 1], [1, 4, 4, 1]],
+    chorus: [[1, 4, 5, 1], [6, 4, 5, 1]], bridge: [4, 4, 5, 5], held: false,
   },
   form: {plan: "song", bars: 8, even: true},
   dials: {
@@ -19,10 +19,11 @@ let genre = {
     clap: [],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [0, 3, 6, 9, 12],
+    then: [{kick: [0, 3, 8, 11, 14]}],
     kit: "STANDARD", level: -8, dark: 0, reverb: 19, effect: none,
   },
   bass: {
-    line: [[0, 1, 1], [9, 3, 1]],
+    line: [[0, 1, 2], [6, 5, 1], [8, 1, 2], [14, 5, 1], [16, 1, 2], [22, 5, 1], [24, 8, 2], [28, 7, 1], [30, 5, 1]],
     level: 40, effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {

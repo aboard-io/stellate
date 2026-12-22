@@ -4,7 +4,8 @@ let genre = {
   feel: {swing: 52, loose: true},
   key: "E", scale: "phrygian", tune_scale: "phrygian",
   harmony: {
-    verse: [1, 5, 1, 5], chorus: [1, 5, 1, 5], bridge: [1, 5, 5, 1], settle: true, lean: true,
+    verse: [[1, 5, 1, 5], [1, 1, 5, 5]], chorus: [[1, 5, 1, 5], [1, 7, 2, 1]],
+    bridge: [1, 5, 5, 1], settle: true, lean: true,
   },
   dials: {
     trills: 20, graces: 15, runs: 15, slides: 15, tremolo: 30, unison: 15, drone: 10,

@@ -10,6 +10,7 @@ let genre = {
   drums: {
     rim: [{at: 0, hard: true}, {at: 4, chance: 30}, {at: 8, chance: 80}, {at: 12, chance: 30}],
     bell: [{at: 0, chance: 30}],
+    then: [{rim: [{at: 0, hard: true}, 2, 4, 8, 10, 12], bell: [0, 8]}, {rim: [{at: 0, hard: true}, 4, 6, 8, 12, 14], bell: [0]}, {rim: [{at: 0, hard: true}, 2, 3, 4, 6, 8], bell: [0, 8]}],
     level: -1, dark: 0,
   },
   bass: {

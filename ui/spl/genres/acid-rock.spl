@@ -4,8 +4,10 @@ let genre = {
   feel: {swing: 58},
   scale: "mixolydian", tune_scale: "blues",
   harmony: {
-    voicing: "triads", follow: "semitone", verse: [1, 1, 4, 5, 1, 1, 4, 5],
-    chorus: [1, 1, 4, 5, 1, 1, 4, 5], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    voicing: "triads", follow: "semitone",
+    verse: [[1, 1, 4, 5, 1, 1, 4, 5], [1, 1, 7, 7, 4, 4, 1, 1]],
+    chorus: [[1, 1, 4, 5, 1, 1, 4, 5], [1, 4, 1, 7, 1, 4, 1, 7]],
+    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
   },
   dials: {
     trills: 10, slides: none, bends: 30, varies: 25, contrast: none, echo: 30, dirt: 30,
@@ -14,10 +16,11 @@ let genre = {
   drums: {
     kick: [0, 6, 8, 14],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    then: [{kick: [0, 3, 8, 10, 14]}],
     level: 2, reverb: 15,
   },
   bass: {
-    line: [[0, 1, 1], [2, 1, 1], [3, 5, 1], [5, 1, 1], [8, 8, 1], [10, 8, 1], [11, 8, 1], [13, 8, 1], [15, 8, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [5, 5, 1], [8, 8, 1], [11, 7, 1], [13, 5, 1], [16, 1, 1], [19, 1, 1], [21, 5, 1], [24, 4, 1], [27, 3, 1], [29, 1, 1]],
     level: 32, reverb: 2,
   },
   chords: {

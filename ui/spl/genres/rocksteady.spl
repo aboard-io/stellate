@@ -2,7 +2,9 @@
 let genre = {
   name: "ROCKSTEADY", from: "SKA", year: 1966, tempo: 78,
   feel: {swing: 57, on: 16},
-  harmony: {verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5]},
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 4, 1, 4]], chorus: [[1, 6, 4, 5], [1, 4, 2, 5]],
+  },
   dials: {
     trills: none, room: 15, thirds: 20, answers: none, locked: 10, stops: none, fours: none,
     walking: none, skank: 40, lilt: none, pocket: 60, swells: 5, echo: 15,
@@ -15,7 +17,7 @@ let genre = {
   },
   bass: {
     sound: "FINGER BASS",
-    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 6, 1], [8, 8, 1], [10, 6, 1], [12, 5, 1], [14, 3, 1]],
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [8, 8, 1], [10, 6, 1], [12, 5, 1], [16, 1, 1], [18, 3, 1], [20, 5, 1], [24, 4, 1], [26, 3, 1], [28, 2, 1]],
     walks: false, level: 18, reverb: 1,
   },
   chords: {

@@ -4,8 +4,10 @@ let genre = {
   feel: {swing: 60},
   key: "G", scale: "dorian", tune_scale: "dorian",
   harmony: {
-    voicing: "jazz", verse: [1, 6, 2, 5], chorus: [3, 6, 2, 5], settle: false, lean: false,
-    split: false,
+    voicing: "jazz",
+    verse: [[1, 6, 2, 5], [1, 1, 4, 4, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    chorus: [[3, 6, 2, 5], [{chord: 3, as: "7"}, {chord: 3, as: "7"}, {chord: 6, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1]],
+    bridge: [2, 5, 1, 1], settle: false, lean: false, split: false,
   },
   form: {plan: "song", energy: "auto", even: true},
   dials: {

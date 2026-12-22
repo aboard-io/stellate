@@ -6,6 +6,8 @@
   "parent": "the genre it is from",
   "x": "its place on the map of genres, by likeness",
   "choose": "what a song may use in place of the genre's first choice, and how often",
+  "then": "the drum bars after the first, up to three, each the drums that differ",
+  "changes": "the progressions again where a chord has a quality or shares its bar: d degree, q quality, d2 and q2 the second half",
   "chance": "how often a drum hit plays, by lane and step",
   "meter": "44 34 24 54 38 58 68 78 98 use sixteenth steps. 128 uses twelve triplet steps",
   "tuning": "tuning preset from the machine's Chords library",

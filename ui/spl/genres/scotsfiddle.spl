@@ -17,6 +17,7 @@ let genre = {
   drums: {
     kick: [],
     tom: [],
+    then: none,
     plays: false, level: -4, reverb: 12,
   },
   bass: {

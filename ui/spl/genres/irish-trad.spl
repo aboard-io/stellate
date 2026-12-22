@@ -5,17 +5,21 @@ let genre = {
   dated: "stellate", tempo: [104, 120], meter: "4/4",
   feel: {swing: 56, on: 8, loose: false},
   key: "C", scale: "dorian", tune_scale: "dorian",
-  harmony: {verse: [1, 1, 7, 7], chorus: [1, 4, 1, 5], bridge: [1, 7, 4, 1]},
+  harmony: {
+    verse: [[1, 1, 7, 7], [1, 1, 7, 4]], chorus: [[1, 4, 1, 5], [4, 1, 7, 5]],
+    bridge: [1, 7, 4, 1],
+  },
   dials: {trills: 10, graces: 30, rolls: 45, varies: none, unison: 45, drone: 15},
   drums: {
     kick: [{at: 0, hard: true}, {at: 6, chance: 60}, 8, {at: 14, chance: 50}],
     tom: [],
     rim: [2, 3, 5, 7, 10, 11, 13, 15],
+    then: [{kick: [{at: 0, hard: true}, 3, 8, 10]}],
     level: -3, reverb: 27,
   },
   bass: {
     player: "GONG",
-    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
+    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4], [16, 1, 4], [20, 5, 4], [24, 7, 4], [28, 5, 4]],
     level: -3, reverb: 18,
   },
   chords: {

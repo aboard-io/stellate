@@ -4,8 +4,8 @@ let genre = {
   feel: {swing: 58},
   key: "E", scale: "mixolydian", tune_scale: "blues",
   harmony: {
-    voicing: "sevenths", verse: [1, 1, 4, 5, 1, 1, 4, 5], chorus: [1, 1, 4, 5, 1, 1, 4, 5],
-    bridge: [4, 4, 5, 5],
+    voicing: "sevenths", verse: [[1, 1, 4, 5, 1, 1, 4, 5], [1, 1, 4, 4, 1, 1, 7, 4]],
+    chorus: [[1, 1, 4, 5, 1, 1, 4, 5], [1, 4, 7, 4]], bridge: [4, 4, 5, 5],
   },
   dials: {
     bends: none, locked: none, dropouts: 20, stops: none, pushes: none, busy: none, ghosts: 30,
@@ -16,11 +16,12 @@ let genre = {
     snare: [4, 7, 9, 12, 15],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
+    then: [{}, {kick: [0, 2, 10], snare: [4, 7, 9, 14]}, {kick: [2, 3, 10], snare: [1, 4, 7, 9, 14], open_hat: [10]}],
     kit: "ROOM", level: 0,
   },
   bass: {
     sound: "SUB BASS", player: "UPRIGHT",
-    line: [[1, 6, 1], [6, 4, 1], [7, 6, 1], [11, 8, 1], [13, 8, 1], [14, 6, 1]],
+    line: [[0, 1, 6], [8, 1, 2], [12, 5, 2], [16, 1, 6], [24, 4, 2], [28, 5, 2]],
     level: 12, reverb: 4,
   },
   chords: {

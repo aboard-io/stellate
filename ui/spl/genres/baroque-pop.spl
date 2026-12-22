@@ -4,7 +4,8 @@ let genre = {
   feel: {loose: true},
   key: "E",
   harmony: {
-    voicing: "sevenths", verse: [1, 6, 2, 5, 1, 6, 4, 5], chorus: [1, 6, 2, 5, 1, 6, 4, 5],
+    voicing: "sevenths", verse: [[1, 6, 2, 5, 1, 6, 4, 5], [1, 5, 6, 3, 4, 1, 2, 5]],
+    chorus: [[1, 6, 2, 5, 1, 6, 4, 5], [1, {chord: 3, as: "7"}, 6, {chord: 1, as: "7"}, 4, {chord: 4, as: "minor"}, 1, 5]],
     bridge: [4, 4, 5, 5], lean: true, split: true,
   },
   dials: {trills: 20, turns: 10, imitation: 20, broken: 25, swells: 15, touch: 45},
@@ -16,7 +17,7 @@ let genre = {
   },
   bass: {
     player: "UPRIGHT",
-    line: [[3, 3, 1], [4, 8, 1], [5, 8, 1], [6, 3, 1], [11, 1, 1], [12, 5, 1]],
+    line: [[0, 1, 1], [4, 1, 1], [8, 7, 1], [12, 7, 1], [16, 6, 1], [20, 6, 1], [24, 5, 1], [28, 5, 1]],
     level: 26, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {

@@ -3,7 +3,9 @@ let genre = {
   name: "FURNITURE", from: "CHARACTER", year: 1888, place: "Paris", tempo: [66, 80],
   meter: "3/4", scale: "lydian", tune_scale: "lydian",
   harmony: {
-    voicing: "sevenths", verse: [1, 4, 1, 4, 1, 4, 1, 4], chorus: [1, 4, 1, 4, 1, 4, 5, 4],
+    voicing: "sevenths",
+    verse: [[1, 4, 1, 4, 1, 4, 1, 4], [{chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 4, as: "maj7"}, {chord: 4, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 5, as: "m7"}, {chord: 5, as: "m7"}]],
+    chorus: [1, 4, 1, 4, 1, 4, 5, 4],
   },
   form: {plan: "arc", energy: "flat"},
   dials: {

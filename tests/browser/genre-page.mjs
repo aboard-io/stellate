@@ -24,9 +24,9 @@ try {
   await k('deg4').click(); await k('deg1').press('Enter'); assert.deepEqual((await whole('harmony.verse'))[0].slice(0, 2), [4, 1]);
   ok('tempo, swing and a progression');
   await k('fills').click(); assert.equal(await whole('drums.steady'), true); await k('fills').click(); assert.equal(await whole('drums.steady'), false);
-  await k('hit').click(); await k('round+').click(); await k('kick6').click(); assert.ok((await whole('drums.then'))[0].kick.includes(6)); assert.ok(!(await whole('drums.kick')).includes(6)); await k('round-').click(); assert.ok(!(await whole('drums.then'))?.length); await k('never').click();
+  await k('hit').click(); await k('round+').click(); await k('kick6').click(); assert.ok((await whole('drums.then'))[1].kick.includes(6)); assert.ok(!(await whole('drums.kick')).includes(6)); await k('round-').click(); assert.equal((await whole('drums.then')).length, 1); await k('never').click();
   await k('bar1').click(); await k('quality').selectOption('m7'); await k('then').selectOption('5'); const rich = (await whole('harmony.verse'))[0][1]; assert.equal(rich.as, 'm7'); assert.equal(rich.then.chord ?? rich.then, 5); await k('quality').selectOption(''); await k('then').selectOption('');
-  assert.equal((await whole('harmony.verse'))[0][1], 1); await k('basslong').selectOption('2'); assert.ok([].concat(...(await whole('bass.line'))).length > 0); await k('basslong').selectOption('1');
+  assert.equal((await whole('harmony.verse'))[0][1], 1); const bars = async () => Math.ceil(Math.max(...(await whole('bass.line'))[0].map(n => n[0] + n[2])) / 16); assert.equal(await bars(), 2); await k('basslong').selectOption('4'); assert.equal(await bars(), 4); await k('basslong').selectOption('1'); assert.equal(await bars(), 1);
   ok('a groove and a line over more bars, a chord with a quality and a second one in its bar');
 
   await k('en3').press('ArrowUp'); assert.equal((await whole('form.energy')).length, 8); await k('fix').click(); await rest(); await k('len0').selectOption('4'); assert.equal((await whole('form.sections'))[0].bars, 4);

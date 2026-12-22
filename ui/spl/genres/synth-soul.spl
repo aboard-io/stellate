@@ -4,7 +4,8 @@ let genre = {
   feel: {swing: 50, loose: false},
   key: "D", scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "ninths", verse: [1, 1, 6, 6], chorus: [1, 1, 6, 6], lean: false, split: false,
+    voicing: "ninths", verse: [[1, 1, 6, 6], [1, 1, 4, 4]],
+    chorus: [[1, 1, 6, 6], [4, 3, 7, 5]], lean: false, split: false,
   },
   form: {plan: "dance"},
   dials: {
@@ -15,12 +16,13 @@ let genre = {
     kick: [0, 8],
     hat: [2, 5, 6, 9, 10, 14],
     open_hat: [14],
+    then: [{snare: [4, 12, 15]}],
     with_bass: false, kit: "BOOM SAMPLES", level: 9, reverb: 18,
     effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
     player: "ACID",
-    line: [[0, 1, 1], [3, 5, 1], [5, 6, 1], [6, 5, 1], [8, 5, 2], [10, 5, 1], [11, 4, 1], [12, 3, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [11, 7, 1], [13, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 3, 1], [27, 4, 1], [29, 5, 1]],
     slides: true, level: 5, effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {

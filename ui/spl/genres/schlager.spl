@@ -4,7 +4,8 @@ let genre = {
   feel: {swing: 52, on: 8, loose: true},
   key: "A#",
   harmony: {
-    verse: [5, 1, 5, 1, 5, 1, 4, 1], chorus: [5, 1, 5, 1, 5, 1, 4, 1], bridge: [4, 4, 5, 5],
+    verse: [[5, 1, 5, 1, 5, 1, 4, 1], [1, 1, 4, 4, 1, 5, 5, 1]],
+    chorus: [[5, 1, 5, 1, 5, 1, 4, 1], [4, 4, 1, 1, 5, 5, 1, 1]], bridge: [4, 4, 5, 5],
   },
   form: {plan: "strophic", even: true},
   dials: {slides: 5, thirds: 20, octaves: 15, fills: 15, claps: 25, stomp: 15},
@@ -13,11 +14,12 @@ let genre = {
     snare: [4, 12],
     hat: [0, 1, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [14],
+    then: [{snare: [4, 12, 14]}],
     kit: "ROOM", level: -4, reverb: 14,
   },
   bass: {
     sound: "FAT BASS",
-    line: [[0, 5, 1], [2, 6, 1], [9, 4, 1], [10, 4, 1], [12, 3, 1], [13, 1, 1], [14, 3, 1]],
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 3, 1], [28, 5, 1]],
     level: 13, effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {

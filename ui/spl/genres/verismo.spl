@@ -2,7 +2,10 @@
 let genre = {
   name: "VERISMO", from: "BEL CANTO", year: 1890, place: "Rome", tempo: [60, 84],
   scale: "minor", tune_scale: "minor",
-  harmony: {verse: [1, 6, 4, 5, 1, 3, 5, 1], chorus: [1, 6, 4, 5, 1, 3, 5, 1]},
+  harmony: {
+    verse: [[1, 6, 4, 5, 1, 3, 5, 1], [1, 6, 4, 2, 1, 5, 1, 1]],
+    chorus: [[1, 6, 4, 5, 1, 3, 5, 1], [6, 7, 3, 6, 4, 2, 5, 1]],
+  },
   form: {energy: "rise"},
   practice: "flexible",
   dials: {

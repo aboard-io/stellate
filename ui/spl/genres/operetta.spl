@@ -4,7 +4,9 @@ let genre = {
   name: "OPERETTA", from: "GRAND OPERA", year: 1878, place: "London", tempo: [128, 152],
   key: "E",
   harmony: {
-    voicing: "triads", verse: [1, 5, 1, 5, 1, 4, 5, 1], chorus: [1, 5, 1, 5, 1, 4, 5, 1],
+    voicing: "triads",
+    verse: [[1, 5, 1, 5, 1, 4, 5, 1], [1, 1, {chord: 6, as: "7"}, 2, 5, 5, 1, 1]],
+    chorus: [[1, 5, 1, 5, 1, 4, 5, 1], [4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
   },
   form: {plan: "strophic"},
   dials: {

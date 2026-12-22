@@ -3,8 +3,8 @@ let genre = {
   name: "METAL", from: "HEAVY METAL", year: 1968, place: "Birmingham", dated: "common",
   tempo: 176, key: "E", scale: "phrygian",
   harmony: {
-    voicing: "triads", follow: "degree", verse: [1, 1, 2, 1], chorus: [1, 1, 2, 1],
-    bridge: [4, 4, 5, 5],
+    voicing: "triads", follow: "degree", verse: [[1, 1, 2, 1], [1, 1, 7, 2]],
+    chorus: [[1, 1, 2, 1], [1, 6, 7, 2]], bridge: [4, 4, 5, 5],
   },
   dials: {
     trills: none, bends: 15, tremolo: 20, stops: 20, chugs: 35, gallop: 30, double_time: 15,
@@ -12,6 +12,7 @@ let genre = {
   drums: {
     kick: [0, 2, 4, 6, 8, 10, 12, 14],
     hat: [0, 4, 8, 12],
+    then: none,
     level: 0, reverb: 15, effect: {type: "hard", amount: 50, mix: 70},
   },
   bass: {

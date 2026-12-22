@@ -5,7 +5,8 @@ let genre = {
   feel: {swing: 56, loose: true},
   key: "E", scale: "major", tune_scale: "major",
   harmony: {
-    voicing: "ninths", verse: [1, 4, 2, 4], chorus: [1, 4, 2, 4], bridge: [4, 4, 5, 5],
+    voicing: "ninths", verse: [[1, 4, 2, 4], [1, 4, 1, 5]],
+    chorus: [[1, 4, 2, 4], [1, 6, 2, 4]], bridge: [4, 4, 5, 5],
   },
   form: {plan: "song", bars: 8},
   dials: {
@@ -19,11 +20,12 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
     open_hat: [],
     rim: [],
+    then: none,
     level: 7, echo: 10, reverb: 40, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
     player: "SUB BASS",
-    line: [[0, 1, 1], [1, 5, 1], [4, 5, 1], [14, 4, 1]],
+    line: [[0, 1, 6], [6, 5, 2], [10, 1, 2], [14, 5, 2], [16, 1, 6], [22, 5, 2], [26, 6, 2], [30, 5, 2]],
     level: 18, reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {

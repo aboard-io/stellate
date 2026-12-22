@@ -3,7 +3,8 @@ let genre = {
   name: "STUDIO PROG", from: "PROG ROCK", year: 1973, place: "St John's Wood", tempo: 126,
   scale: "minor", tune_scale: "blues",
   harmony: {
-    voicing: "triads", verse: [1, 1, 4, 4, 5, 4, 1, 1], chorus: [1, 1, 4, 4, 5, 4, 1, 1],
+    voicing: "triads", verse: [[1, 1, 4, 4, 5, 4, 1, 1], [1, 1, 7, 7, 4, 4, 1, 1]],
+    chorus: [[1, 1, 4, 4, 5, 4, 1, 1], [6, 6, 7, 7, 4, 4, {chord: 5, as: "m7"}, {chord: 5, as: "m7"}]],
   },
   dials: {
     runs: none, varies: none, thirds: 15, imitation: none, layers: 30, fills: none, swells: 20,
@@ -13,10 +14,11 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 11, 12, 14],
     open_hat: [],
     rim: [11],
+    then: none,
     reverb: 16,
   },
   bass: {
-    line: [[0, 1, 1], [1, 1, 1], [3, 8, 1], [4, 8, 1], [8, 1, 1], [11, 4, 1], [12, 4, 1], [15, 5, 1]],
+    line: [[0, 1, 6], [6, 5, 2], [8, 8, 4], [12, 7, 2], [14, 5, 2], [16, 1, 6], [22, 5, 2], [24, 6, 4], [28, 5, 2], [30, 3, 2]],
     level: 6,
   },
   chords: {

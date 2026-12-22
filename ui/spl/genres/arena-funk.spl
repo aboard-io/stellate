@@ -3,8 +3,9 @@ let genre = {
   name: "ARENA FUNK", from: "FUNK ROCK", place: "Minneapolis", tempo: 113, scale: "major",
   tune_scale: "major",
   harmony: {
-    voicing: "sevenths", follow: "semitone", verse: [1, 1, 6, 6, 5, 5, 1, 1],
-    chorus: [1, 1, 6, 6, 5, 5, 1, 1],
+    voicing: "sevenths", follow: "semitone",
+    verse: [[1, 1, 6, 6, 5, 5, 1, 1], [1, 1, 4, 4, 5, 5, 1, 1]],
+    chorus: [[1, 1, 6, 6, 5, 5, 1, 1], [4, 5, 3, 6, 2, 5, 1, 1]],
   },
   form: {even: false},
   dials: {
@@ -17,11 +18,12 @@ let genre = {
     clap: [4, 12],
     hat: [2, 6, 10, 14],
     open_hat: [14],
+    then: [{clap: [4, 12, 14]}],
     kit: "POWER", level: 4, reverb: 8, effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
     sound: "PICK BASS", player: "BASS",
-    line: [[0, 1, 1], [6, 3, 1], [8, 8, 1], [9, 7, 1], [10, 6, 1], [11, 5, 1], [12, 6, 2]],
+    line: [[0, 1, 1], [2, 1, 1], [5, 8, 1], [7, 7, 1], [9, 1, 1], [12, 5, 1], [14, 3, 1], [16, 1, 1], [18, 1, 1], [21, 8, 1], [23, 7, 1], [25, 6, 1], [28, 5, 1], [30, 4, 1]],
     level: 9, reverb: 2, effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {

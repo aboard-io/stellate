@@ -4,7 +4,9 @@ let genre = {
   feel: {swing: 62, on: 8, loose: true},
   key: "E",
   harmony: {
-    voicing: "triads", follow: "semitone", verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5],
+    voicing: "triads", follow: "semitone",
+    verse: [[1, 6, 4, 5], [1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, 5]],
+    chorus: [[1, 6, 4, 5], [4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
     lean: false,
   },
   form: {even: false},
@@ -22,7 +24,7 @@ let genre = {
   },
   bass: {
     player: "BASS",
-    line: [[0, 1, 1], [1, 4, 1], [4, 4, 1]],
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 6, 1], [28, 5, 1], [30, 3, 1]],
     level: 6, reverb: 0, effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {

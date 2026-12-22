@@ -5,8 +5,8 @@ let genre = {
   feel: {swing: 58, loose: false},
   key: "A", scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {
-    voicing: "triads", follow: "degree", verse: [1, 7, 4, 1], chorus: [1, 7, 4, 1],
-    bridge: [1, 1, 6, 5], held: true,
+    voicing: "triads", follow: "degree", verse: [[1, 7, 4, 1], [1, 1, 7, 1]],
+    chorus: [[1, 7, 4, 1], [1, 4, 7, 4]], bridge: [1, 1, 6, 5], held: true,
   },
   form: {plan: "dance", bars: 16},
   dials: {
@@ -17,11 +17,12 @@ let genre = {
     kick: [0, 3, 6, 8, 13],
     snare: [4, 10, 12],
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14],
+    then: [{kick: [0, 3, 8, 10], snare: [4, 7, 12]}],
     kit: "ROOM", level: 10, reverb: 11, effect: {type: "warm", amount: 45, mix: 90},
   },
   bass: {
     sound: "FINGER BASS", player: "BASS",
-    line: [[0, 6, 1], [3, 1, 1], [5, 6, 1], [9, 4, 1], [13, 6, 1], [14, 3, 1], [15, 4, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [5, 5, 1], [8, 8, 1], [11, 7, 1], [13, 5, 1], [16, 1, 1], [19, 1, 1], [21, 5, 1], [24, 4, 1], [27, 5, 1], [29, 7, 1]],
     level: 10, reverb: 2, effect: {type: "warm", amount: 55, mix: 100},
   },
   chords: {

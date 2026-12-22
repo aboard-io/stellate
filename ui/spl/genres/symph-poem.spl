@@ -1,7 +1,10 @@
 # SYMPH POEM
 let genre = {
   name: "SYMPH POEM", from: "SYMPHONY", year: 1854, place: "Weimar", tempo: 110,
-  harmony: {verse: [1, 1, 3, 3, 6, 4, 5, 1], chorus: [1, 1, 3, 3, 6, 4, 5, 1]},
+  harmony: {
+    verse: [[1, 1, 3, 3, 6, 4, 5, 1], [1, 6, 6, 3, 1, 4, 5, 1]],
+    chorus: [[1, 1, 3, 3, 6, 4, 5, 1], [1, {chord: 3, as: "major"}, 6, 4, 1, 5, 1, 1]],
+  },
   dials: {
     trills: 15, runs: 20, tremolo: 25, imitation: none, rubato: 35, hurries: 10, slows: none,
     swells: 45, accents: none, contrast: 45,

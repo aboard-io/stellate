@@ -3,7 +3,10 @@ let genre = {
   name: "CONTINUO", from: "SECONDA PRAT", year: 1602, place: "Florence", tempo: 72,
   feel: {loose: true},
   key: "E", scale: "minor", tune_scale: "minor",
-  harmony: {verse: [1, 7, 6, 5], chorus: [1, 7, 6, 5], bridge: [1, 5, 5, 1]},
+  harmony: {
+    verse: [[1, 7, 6, 5], [{chord: 1, then: 7}, {chord: 6, then: 5}, {chord: 1, then: 4}, 5]],
+    chorus: [[1, 7, 6, 5], [1, 4, 7, 3, 6, 2, 4, 5]], bridge: [1, 5, 5, 1],
+  },
   form: {plan: "song", even: false},
   dials: {
     trills: 15, graces: 15, broken: 20, strum: 40, clusters: none, rubato: 50, pauses: 20,

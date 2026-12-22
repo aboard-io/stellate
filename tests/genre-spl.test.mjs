@@ -75,6 +75,20 @@ ok('every record reads back as its script\'s map (' + genres.size + ')');
   B.setOwnGenres([]);
   ok('blends, ranges, choices, always, never, energy and a texture reach the song');
 }
+// ---- a groove over four bars, a line over two, chords with a quality and two in a bar, and no fills
+{
+  const text = 'let genre = {name: "ROUND", from: "ROCK", tempo: 100, dials: none, feel: {loose: false}, form: {even: true, plan: "song"}, harmony: {verse: [{chord: 2, as: "m7", then: {chord: 5, as: "7"}}, 1, {chord: 4, as: "maj7"}, 1], chorus: [[1, 4, 5, 1]], split: false, lean: false, held: false}, drums: {kick: [0], snare: [4, 12], hat: [], open_hat: [], tom: [], with_bass: false, then: [{kick: [2]}, {kick: [6], snare: []}, {}]}, bass: {line: [[0, 1, 4], [16, 5, 4]], walks: false}}';
+  const r = await G.run(text, o); assert.deepEqual(r.errors, []);
+  assert.deepEqual(G.read(r.genre).drums.then, [{ kick: [2] }, { kick: [6], snare: [] }, {}]); assert.deepEqual(G.read(r.genre).harmony.verse, r.whole.harmony.verse); assert.deepEqual(G.read(r.genre).bass.line, [[0, 1, 4], [16, 5, 4]]);
+  B.setOwnGenres([Object.assign(r.genre, { family: 'ROCK', x: 0, y: 0, kin: [] })]);
+  const s = B.build(null, { genre: 'ROUND', seed: 3 }), f = s.band.form.find(x => x.role === 'VERSE'), bars = m => B.flatten(s, s.band.members[m]).slice(f.start + 4, f.start + 8);
+  const kicks = B.flatten(s, s.band.members[0]).slice(f.start, f.start + 4).map(b => b.filter(n => n.n === 0).map(n => n.s)); assert.deepEqual(kicks.slice(0, 3).map(k => k[0]), [0, 2, 6]);
+  assert.deepEqual(B.flatten(s, s.band.members[1]).slice(f.start, f.start + 2).map(b => b.length > 0), [true, true]);
+  assert.equal(s.band.chords[f.start].split(/[ |]+/).length, 2, 'two chords in the first bar: ' + s.band.chords[f.start]); assert.ok(bars(2).some(b => b.length));
+  for (const [bad, re] of [['drums: {then: [{kick: [16]}]}', /step 16/], ['drums: {then: [{}, {}, {}, {}]}', /1 to 3 bars/], ['harmony: {verse: [{chord: 2, as: "zz"}]}', /no chord called zz/], ['bass: {line: [[64, 1, 1]]}', /four bars/]]) { const x = await G.run('let genre = {name: "X", from: "ROCK", ' + bad + '}', o); assert.match(x.errors[0].say, re); }
+  B.setOwnGenres([]);
+  ok('a groove goes round over four bars, a line over two, and a bar holds two chords');
+}
 // ---- every genre plays
 for (const { name } of B.genres()) {
   const s = B.build(null, { genre: name, seed: 5 }), notes = s.tracks.reduce((n, t) => n + t.patterns.reduce((a, p) => a + p.notes.length, 0), 0);

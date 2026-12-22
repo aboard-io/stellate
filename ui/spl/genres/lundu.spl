@@ -4,7 +4,8 @@ let genre = {
   feel: {swing: 60, loose: true},
   key: "G",
   harmony: {
-    verse: [1, 1, 5, 1, 4, 5, 1, 1], chorus: [1, 1, 5, 1, 4, 5, 1, 1], bridge: [4, 4, 5, 5],
+    verse: [[1, 1, 5, 1, 4, 5, 1, 1], [1, 1, 5, 5, 1, 1, 5, 5]],
+    chorus: [[1, 1, 5, 1, 4, 5, 1, 1], [1, 4, 5, 1, 1, 5, 5, 1]], bridge: [4, 4, 5, 5],
     held: true, lean: true,
   },
   dials: {graces: 10, answers: 20, strum: 20, claps: 15, cross: 20, lilt: 15},
@@ -15,7 +16,7 @@ let genre = {
   },
   bass: {
     sound: "NYLON GUITAR",
-    line: [[1, 1, 2], [5, 1, 1]],
+    line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2], [16, 1, 2], [20, 3, 2], [24, 5, 2], [28, 5, 1]],
     level: 14, reverb: 3,
   },
   chords: {

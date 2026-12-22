@@ -1,7 +1,10 @@
 # CROONER
 let genre = {
   name: "CROONER", from: "TIN PAN", year: 1931, place: "Los Angeles", tempo: 88,
-  harmony: {verse: [1, 6, 2, 5, 1, 6, 2, 5], chorus: [1, 6, 2, 5, 1, 6, 2, 5]},
+  harmony: {
+    verse: [[1, 6, 2, 5, 1, 6, 2, 5], [1, {chord: 3, as: "7"}, 6, {chord: 6, as: "7"}, 2, {chord: 5, as: "7"}, 1, 1]],
+    chorus: [[1, 6, 2, 5, 1, 6, 2, 5], [{chord: 4, as: "maj7"}, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}]],
+  },
   dials: {
     graces: none, slides: 20, stops: none, walking: 10, broken: none, rich: 35, lilt: none,
     pocket: 68, slows: 25, swells: 25,
@@ -14,7 +17,7 @@ let genre = {
   },
   bass: {
     sound: "UPRIGHT BASS", player: "UPRIGHT",
-    line: [[3, 1, 1], [8, 3, 1], [9, 5, 1], [10, 7, 1], [12, 5, 1]],
+    line: [[0, 1, 4], [8, 5, 4], [16, 1, 4], [24, 6, 4], [28, 5, 4]],
     level: 18,
   },
   chords: {

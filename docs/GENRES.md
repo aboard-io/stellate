@@ -55,12 +55,12 @@ let genre = {
 | `form` | The plan, the sections every song must have, and how full each is |
 | `practice` | How the players share the time: a drone, answers, interlocking or free |
 | `dials` | [How it is played](#dials) |
-| `drums` | Each drum's steps, 0 to 15, with a chance where it is not every bar. `always` and `never` are rules |
+| `drums` | Each drum's steps, 0 to 15, with a chance where it is not every bar. `always` and `never` are rules. `then` gives up to three more bars, `steady` leaves out the small fill every fourth bar |
 | `bass` `chords` `lead` | Each player's sound, line, level and effects |
 | `texture` `voice` | Players some songs add |
 | `style` | The kind of record it sounds like |
 
-A line is a list of notes, each `[step, degree of the scale, length]`. `none` takes away what the parent had. A sound can be a list with weights, `{"FM ORGAN": 5, "TINE EP": 3}`, and the seed chooses. The editor offers what can come next and names the field when something is wrong.
+A line is a list of notes, each `[step, degree of the scale, length]`, and may run four bars. A bar's chord is a number, or `{chord: 2, as: "m7", then: 5}` for a kind of chord and a second one from the middle of the bar. A bar in `then` says only the drums that differ, so `then: [{}, {kick: [0, 10]}]` is a groove of three bars. `none` takes away what the parent had. A sound can be a list with weights, `{"FM ORGAN": 5, "TINE EP": 3}`, and the seed chooses. The editor offers what can come next and names the field when something is wrong.
 
 In the REPL:
 

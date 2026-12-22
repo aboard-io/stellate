@@ -4,8 +4,9 @@ let genre = {
   feel: {loose: true},
   key: "E", scale: "lydian", tune_scale: "lydian",
   harmony: {
-    verse: [1, 6, 4, 5, 1, 6, 5, 1], chorus: [1, 6, 4, 5, 1, 6, 5, 1], bridge: [4, 4, 5, 5],
-    lean: true, split: true,
+    verse: [[1, 6, 4, 5, 1, 6, 5, 1], [1, 2, 1, 2, 6, 2, 5, 1]],
+    chorus: [[1, 6, 4, 5, 1, 6, 5, 1], [1, {chord: 3, as: "major"}, 6, 2, 1, 2, 5, 1]],
+    bridge: [4, 4, 5, 5], lean: true, split: true,
   },
   form: {plan: "arc"},
   dials: {trills: 20, runs: 20, imitation: 15, rubato: 30, slows: 25, swells: 40},

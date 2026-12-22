@@ -1,7 +1,9 @@
 # ZODIAK
 let genre = {
   name: "ZODIAK", from: "TAPEMUSIC", year: 1968, place: "Berlin", tempo: 84,
-  harmony: {voicing: "sevenths"},
+  harmony: {
+    voicing: "sevenths", verse: [[1, 1, 4, 4, 6, 6, 5, 5], [1, 1, 2, 2, 7, 7, 1, 1]],
+  },
   dials: {
     leaps: none, drone: 40, dropouts: none, clusters: 25, swells: 30, contrast: none, wear: 15,
   },

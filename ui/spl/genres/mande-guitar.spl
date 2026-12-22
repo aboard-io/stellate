@@ -4,8 +4,8 @@ let genre = {
   feel: {swing: 52, loose: true},
   key: "D", scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {
-    voicing: "ninths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 4, 7, 1],
-    bridge: [2, 4, 1, 7],
+    voicing: "ninths", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 1]],
+    chorus: [[1, 4, 7, 1], [1, 7, 4, 7]], bridge: [2, 4, 1, 7],
   },
   form: {plan: "arc", bars: 16},
   dials: {trills: 10, runs: 20, varies: 25, unison: 15, broken: 45, cross: 15},

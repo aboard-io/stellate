@@ -4,8 +4,9 @@ let genre = {
   feel: {loose: false},
   key: "D", tune_scale: "penta major",
   harmony: {
-    voicing: "sevenths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 5, 6, 4],
-    bridge: [4, 1, 2, 5], held: true, lean: false, split: false,
+    voicing: "sevenths", follow: "stay", verse: [[1, 1, 1, 1], [1, 4, 1, 5]],
+    chorus: [[1, 5, 6, 4], [6, 4, 1, 5]], bridge: [4, 1, 2, 5], held: true, lean: false,
+    split: false,
   },
   dials: {
     trills: none, runs: none, tremolo: 15, layers: 30, broken: 25, fills: none, rubato: 15,

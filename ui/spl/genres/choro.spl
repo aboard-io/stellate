@@ -2,7 +2,10 @@
 let genre = {
   name: "CHORO", from: "MAXIXE", year: 1900, tempo: 116,
   feel: {swing: 52},
-  harmony: {verse: [1, 5, 1, 5, 3, 6, 5, 1], chorus: [1, 5, 1, 5, 3, 6, 5, 1]},
+  harmony: {
+    verse: [[1, 5, 1, 5, 3, 6, 5, 1], [1, {chord: 6, as: "7"}, 2, 2, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}, 1]],
+    chorus: [[1, 5, 1, 5, 3, 6, 5, 1], [6, {chord: 3, as: "7"}, 6, {chord: 6, as: "7"}, 2, {chord: 5, as: "7"}, 1, 1]],
+  },
   form: {plan: "arc"},
   dials: {
     trills: 20, turns: 20, runs: 25, answers: 15, imitation: 15, broken: none, pushes: none,
@@ -15,7 +18,7 @@ let genre = {
     level: 5, reverb: 19,
   },
   bass: {
-    line: [[1, 5, 1], [2, 1, 1], [3, 1, 1], [6, 1, 1], [9, 1, 1], [11, 1, 3]],
+    line: [[0, 1, 2], [4, 5, 2], [8, 1, 1], [10, 2, 1], [12, 3, 1], [14, 4, 1], [16, 5, 2], [20, 3, 2], [24, 1, 2], [28, 5, 1]],
     walks: true, level: 10, reverb: 2,
   },
   chords: {

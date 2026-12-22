@@ -2,7 +2,10 @@
 let genre = {
   name: "TRAILER", from: "EPICHYBRID", year: 2012, place: "Los Angeles", tempo: 128,
   scale: "phrygian", tune_scale: "phrygian",
-  harmony: {chorus: [1, 2, 3, 2], bridge: [4, 2, 1, 7]},
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 6, 1]], chorus: [[1, 2, 3, 2], [1, 6, 7, 2]],
+    bridge: [4, 2, 1, 7],
+  },
   dials: {
     tremolo: none, layers: 45, stops: 35, fills: 40, hurries: 10, swells: none, accents: 40,
     contrast: 60,

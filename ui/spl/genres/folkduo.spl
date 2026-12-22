@@ -4,8 +4,8 @@ let genre = {
   feel: {swing: 52, on: 8, loose: true},
   key: "G", scale: "minor", tune_scale: "penta minor",
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [6, 7, 1, 3], bridge: [4, 6, 7, 1], held: true,
-    lean: true,
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 5]], chorus: [[6, 7, 1, 3], [3, 7, 6, 1]],
+    bridge: [4, 6, 7, 1], held: true, lean: true,
   },
   form: {plan: "strophic"},
   dials: {thirds: 30, broken: 35, strum: 30, rubato: 15, slows: 15, swells: 15},

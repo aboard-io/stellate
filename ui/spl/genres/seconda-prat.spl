@@ -3,7 +3,8 @@ let genre = {
   name: "SECONDA PRAT", group: "BAROQUE", year: 1610, place: "Venice", tempo: 84, key: "A#",
   scale: "dorian", tune_scale: "dorian",
   harmony: {
-    verse: [1, 1, 4, 5, 1, 4, 5, 1], chorus: [1, 1, 4, 5, 1, 4, 5, 1], bridge: [1, 5, 6, 4],
+    verse: [[1, 1, 4, 5, 1, 4, 5, 1], [{chord: 1, then: 7}, {chord: 6, then: 5}, {chord: 1, then: 7}, {chord: 6, then: 5}]],
+    chorus: [[1, 1, 4, 5, 1, 4, 5, 1], [1, 4, 7, 3, 1, 4, 5, 1]], bridge: [1, 5, 6, 4],
     settle: true, lean: true,
   },
   form: {plan: "arc", even: true},

@@ -3,7 +3,10 @@ let genre = {
   name: "CONGORUMBA", group: "CENTRAL AFRICAN", year: 1960, place: "Kinshasa", tempo: 116,
   feel: {swing: 52, loose: true},
   key: "D",
-  harmony: {verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5], bridge: [4, 4, 5, 5]},
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 4, 5, 1]], chorus: [[1, 6, 4, 5], [1, 4, 5, 4]],
+    bridge: [4, 4, 5, 5],
+  },
   form: {plan: "arc", bars: 16},
   dials: {thirds: 30, answers: 25, layers: 15, broken: 35, cross: 25, lilt: 5},
   drums: {
@@ -11,11 +14,12 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [0, 3, 6],
+    then: [{snare: [4, 7, 12]}],
     with_bass: true, kit: "ACOUSTIC", reverb: 13, effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
     player: "UPRIGHT",
-    line: [[0, 1, 1], [5, 3, 2], [7, 5, 1], [11, 6, 1], [14, 3, 1], [15, 1, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [11, 5, 1], [14, 3, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 4, 1], [27, 5, 1], [30, 7, 1]],
     level: 19, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {

@@ -4,7 +4,8 @@ let genre = {
   feel: {swing: 56},
   scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {
-    voicing: "sevenths", verse: [1, 7, 4, 4, 1, 7, 4, 5], chorus: [1, 7, 4, 4, 1, 7, 4, 5],
+    voicing: "sevenths", verse: [[1, 7, 4, 4, 1, 7, 4, 5], [1, 1, 7, 7, 4, 4, 4, 4]],
+    chorus: [[1, 7, 4, 4, 1, 7, 4, 5], [4, 7, 1, 1, 4, 7, 5, 5]],
   },
   form: {plan: "song"},
   dials: {
@@ -14,11 +15,12 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
     rim: [7, 15],
+    then: [{kick: [0, 3, 8, 10]}],
     kit: "12-BIT", level: 12, dark: 1,
   },
   bass: {
     sound: "LADDER BASS", player: "BASS",
-    line: [[0, 1, 2], [6, 5, 1], [7, 1, 1], [12, 1, 1], [14, 4, 1], [15, 6, 1]],
+    line: [[0, 1, 1], [3, 1, 1], [6, 8, 1], [10, 7, 1], [12, 5, 1], [14, 1, 1], [16, 1, 1], [19, 1, 1], [22, 8, 1], [26, 4, 1], [28, 5, 1], [30, 7, 1]],
     slides: false, level: 2, reverb: 3,
   },
   chords: {

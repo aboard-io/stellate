@@ -2,7 +2,10 @@
 let genre = {
   name: "COUNTERPOINT", from: "FRANCO-FLEMI", year: 1725, place: "Vienna", tempo: 100, key: "G",
   scale: "minor", tune_scale: "minor",
-  harmony: {verse: [1, 4, 5, 1, 1, 2, 5, 1], chorus: [1, 4, 5, 1, 1, 2, 5, 1]},
+  harmony: {
+    verse: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 5, 1, 6, 4, 1, 4, 5]],
+    chorus: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 4, 7, 3, 6, 2, 5, 1]],
+  },
   dials: {
     trills: 15, turns: 10, thirds: none, hands: 25, swells: none, touch: 45, space: none,
   },

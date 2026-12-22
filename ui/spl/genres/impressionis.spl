@@ -3,7 +3,9 @@ let genre = {
   name: "IMPRESSIONIS", from: "CHARACTER", group: "MODERN CLASSICAL", tags: ["IMPRESSIONISM"],
   year: 1894, place: "Paris", tempo: 94, scale: "lydian", tune_scale: "lydian",
   harmony: {
-    voicing: "ninths", verse: [1, 1, 4, 4, 6, 6, 2, 5], chorus: [1, 1, 4, 4, 6, 6, 2, 5],
+    voicing: "ninths",
+    verse: [[1, 1, 4, 4, 6, 6, 2, 5], [{chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 2, as: "9"}, {chord: 2, as: "9"}, {chord: 1, as: "maj7"}, {chord: 6, as: "m9"}, {chord: 2, as: "9"}, {chord: 2, as: "9"}]],
+    chorus: [[1, 1, 4, 4, 6, 6, 2, 5], [{chord: 1, as: "9"}, {chord: 2, as: "9"}, {chord: 1, as: "9"}, {chord: 2, as: "9"}, {chord: 4, as: "9"}, {chord: 3, as: "9"}, {chord: 2, as: "9"}, {chord: 1, as: "9"}]],
   },
   form: {plan: "arc"},
   dials: {
