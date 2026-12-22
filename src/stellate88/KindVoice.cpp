@@ -212,11 +212,10 @@ ExprValues Engine::expression(const Voice& v) const {
     return x;
 }
 
-// what a patch of units may hear besides the note (Graph.h): the song's time, the instrument's knobs, and the track named in
+// what a patch of units may hear besides the note (Graph.h): the instrument's knobs, and the track named in
 // Neural 9's inputs, as it was mixed a block ago, before its fader and its mute (TRACK IN)
 void Engine::tell(kind::Ctl& c, const Op& o, const Voice& v) const {
     const int i = int(c.now - sampleClock);
-    c.clock.bpm = bpm; c.clock.running = playing; c.clock.inc16 = 1 / s16(); c.clock.pos16 = playing ? spanP0 + i / spanSps : 0;
     const Patch& p = patchOf(v); c.rack = p.rack;
     int from = -1; for (size_t k = 0; k < size_t(numOps); ++k) if (&p.ops[k] == &o) from = p.n9Input[k].track;
     if (o.type == OP_NET && from >= 0 && i >= 0 && i + 16 <= tapFrames) c.side = &subTapBuf[(size_t(numGroups) + size_t(from)) * size_t(maxBlock) + size_t(i)];
@@ -236,6 +235,8 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.hz = o.fixed ? double(o.hz) : c.key * RATIOS[o.ratio] * s88m::pow(2.0, (double(o.coarse) * 100.0 + double(o.fine)) / 1200.0);
     c.sr = sr;
     c.bpm = bpm;
+    c.beat = beatAt(now);
+    c.running = playing;
     c.note = note;
     c.vel = vel;
     c.seed = seed;
@@ -274,6 +275,8 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.fed = fed;
     c.sr = sr;
     c.bpm = bpm;
+    c.beat = beatAt(now);
+    c.running = playing;
     c.n = n;
     c.note = v.note;
     c.vel = v.vel;

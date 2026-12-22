@@ -1,14 +1,22 @@
 # The clock shop
 
-<!-- Pieces 1 -->
+<!-- tutorial -->
 
-This is a piece for eight clocks, a music box and a cuckoo, about half a minute long. You choose the hour it strikes and how badly the clocks agree, and both the sound and the picture follow.
+The clock shop is a piece of sixteen bars for eight clocks, a music box, bells and a cuckoo. You choose the hour that the clocks strike and how far they disagree, and the sound and the picture follow. This tutorial builds the piece one part at a time.
 
-Press RUN on the last box to hear all of it first, if you like. It runs the ones above for itself.
+## What you make
 
-## The clocks
+You make a song with six tracks and a picture of eight clocks whose pendulums swing in time. By the end you can keep the data of a piece in one list, and write functions that turn the list into notes and into shapes.
 
-Each clock has a name, how many sixteenths it takes to tick, and a note for the tick. A large clock is slow and low. The numbers are chosen so that they all fall together once every three bars, and not before.
+## Before you start
+
+- Run the cells in order. A cell also runs the cells above it that it needs.
+- To hear the finished piece first, click **RUN** on the last cell.
+- Read [Rhythm](rhythm.md) for patterns of different lengths, and [Pictures](pictures.md) for scenes.
+
+## Describe the clocks
+
+Each clock is a map: its name, how many steps pass between two ticks, the pitch of its tick, and its size in the picture. This cell makes the list and five controls.
 
 ```spl
 use "songs"
@@ -31,7 +39,7 @@ let wrong = slider("wrong", "How wrong they are, in minutes", 0, 9, 3)
 let many = slider("many", "How many clocks", 1, 8, 8)
 ```
 
-A clock can be fast or slow. This is by how much, for each: the first is always right, because the others are set by it.
+A clock can be fast or slow. This cell works out the mistake of each clock from the second control. The first clock is always right.
 
 ```spl
 let errors = map([0, 1, -1, 2, -2, 0.5, 3, -0.5], round)
@@ -42,9 +50,11 @@ for c in slice(clocks, 0, many.value) as i
 end
 ```
 
-## The ticking
+Move the control named "How wrong they are, in minutes" and read the lines under the cell.
 
-They start one after another, half a bar apart. A tick goes high, a tock a fourth lower.
+## Make the clocks tick
+
+`ticking` goes through the list. Each clock starts half a bar after the one before. Every second tick is a fourth lower. The steps between the ticks are 16, 12, 8, 6, 4, 3 and 2, so the whole pattern repeats every 48 steps, which is three bars.
 
 ```spl
 def ticking(clocks, many, to)
@@ -60,21 +70,25 @@ def ticking(clocks, many, to)
 end
 ```
 
+This cell writes only the clocks in a song.
+
 ```spl
 song.init
 song.name value="ONLY THE CLOCKS"
 song.bpm value=120
 setup(2, 0, "CLOCKS", 74, [0, 0, 22])
-preset.load for="patch" name="WOOD BAR" t=2
+preset.load for="patch" name="Marimba, model" t=2
 track.select t=2
 pattern.len value=192
 note.add notes=ticking(clocks, many.value, 192)
 section.bars k=0 bars=12
 ```
 
-## The tune inside
+Listen for the clocks as they come in, from the slowest to the fastest. Set the number of clocks to 1 or 2 to hear a clock by itself.
 
-Behind the ticking somebody winds up a music box. The tune only uses five notes, so whatever tick falls on it, it does not clash. A cello holds the floor.
+## Add the music box and the cello
+
+`wound` reads a line of notation and returns notes. `shop` writes the clocks, a melody for a music box and a bass line for a cello. The melody uses the five notes of a pentatonic scale.
 
 ```spl
 def wound(text, from, v)
@@ -90,21 +104,21 @@ def shop(clocks, many)
   song.bpm value=120
   song.key value=0
   song.scale value="MAJOR"
-  preset.load for="fx" slot=2 name="LONG HALL"
+  preset.load for="fx" slot=2 name="Long hall"
   setup(2, 0, "CLOCKS", 66, [0, 0, 22])
-  preset.load for="patch" name="WOOD BAR" t=2
+  preset.load for="patch" name="Marimba, model" t=2
   track.pan t=2 value=-8
   track.select t=2
   pattern.len value=256
   note.add notes=ticking(clocks, many, 246)
   setup(3, 0, "MUSIC BOX", 76, [16, 0, 34])
-  preset.load for="patch" name="MUSIC BOX" t=3
+  preset.load for="patch" name="Music box, sampled" t=3
   track.pan t=3 value=14
   track.select t=3
   pattern.len value=256
   note.add notes=wound("~@12 g5@4 e5@4 g5@2 a5@6 g5@4 e5@4 d5@2 c5@6 d5@4 e5@4 g5@2 e5@2 d5@4 c5@4 a4@10 c5@2 d5@4 e5@4 g5@2 a5@6 c6@4 a5@4 g5@2 e5@6 d5@4 c5@12 ~@4", 32, 92)
   setup(4, 0, "CELLO", 60, [0, 0, 30])
-  preset.load for="patch" name="CELLO" t=4
+  preset.load for="patch" name="Cello, sampled" t=4
   track.select t=4
   pattern.len value=256
   note.add notes=wound("c3@16 a2@16 f2@16 c3@16 f2@8 g2@8 a2@16 f2@8 g2@8 c2@16", 32, 84)
@@ -115,9 +129,11 @@ shop(clocks, many.value)
 section.bars k=0 bars=10
 ```
 
-## The hour
+Listen for the music box, which enters in the third bar.
 
-First come the four quarters that are rung at Westminster and in half the hall clocks of the world. They are four notes in four orders. Then the hour is struck. A clock that is fast strikes early, so the more wrong they are, the longer the crowd takes to agree. The cuckoo counts too, in thirds.
+## Strike the hour
+
+The bells first play four short phrases of four notes. They are the Westminster Quarters, which the clock of the Palace of Westminster plays on the hour. Then each clock strikes. A fast clock strikes early and a slow one strikes late. The cuckoo sings a falling third for each hour.
 
 ```spl
 def striking(hour, errors, many)
@@ -147,9 +163,11 @@ let struck = striking(hour.value, errors, many.value)
 say str(len(struck.bells)) + " bells and " + str(len(struck.bird)) + " notes for the cuckoo"
 ```
 
-## The picture
+This cell writes no music. It prints how many notes the bells and the cuckoo have.
 
-The hands show the hour you chose, and each clock's own mistake. The pendulums swing at the speed the clocks tick. The bird comes out when it sings.
+## Draw the clocks
+
+These functions draw three scenes: the faces with their hands, the pendulums, and the bird. The hands show the hour that you chose and the mistake of each clock. Each pendulum has a key on every tick of its clock.
 
 ```spl
 def place(i)
@@ -219,7 +237,11 @@ def bird_(many, hour, errors)
 end
 ```
 
-## All of it
+The cell makes the functions and draws nothing yet. The next cell uses them.
+
+## Put the piece together
+
+This cell writes the whole song and the picture.
 
 ```spl
 song.init
@@ -227,13 +249,13 @@ song.name value="THE CLOCK SHOP"
 shop(clocks, many.value)
 section.bars k=0 bars=16
 setup(5, 0, "THE HOUR", 74, [0, 0, 44])
-preset.load for="patch" name="TUBULAR BELLS" t=5
+preset.load for="patch" name="Tubular bells, sampled" t=5
 track.select t=5
 pattern.len value=256
 note.add notes=striking(hour.value, errors, many.value).bells
 if many.value > 3
   setup(6, 0, "CUCKOO", 70, [0, 0, 26])
-  preset.load for="patch" name="REED PIPE" t=6
+  preset.load for="patch" name="Clarinet, model" t=6
   track.pan t=6 value=26
   track.select t=6
   pattern.len value=256
@@ -243,12 +265,11 @@ picture_(clocks, many.value, hour.value, errors)
 bird_(many.value, hour.value, errors)
 ```
 
-Set the mistake to 0 and all of them strike as one large clock. Set it to 9 and it is a shop.
+Listen for the bells at bar 11 and for the strikes at the end of bar 13. Set the mistake to 0, and all clocks strike together. Set it to 9, and the strikes are spread over more than a bar. In the picture the bird comes out on each call.
 
-## Try this
+## Where to go next
 
-Add a clock of your own in place of the Watch: give it 5 for `every`. Now they never all meet inside three bars. Listen for the bar where it slips past the Ship's clock.
-
-- [Rhythm from numbers](rhythm.md) has more about counts that go past each other.
-- [Night train](night-train.md) and [A tree in four seasons](tree.md) are the other two pieces.
-- [Pictures that hear the music](pictures.md) for how the shapes are made.
+- [Rhythm](rhythm.md): more patterns whose lengths differ.
+- [Generative music](generative.md): other ways to make notes from rules.
+- [Pictures](pictures.md): how scenes and shapes work.
+- [Night train](night-train.md) and [A tree in four seasons](tree.md): two more pieces with pictures.

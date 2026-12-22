@@ -117,7 +117,7 @@ CPU A sends the sequencer commands through a queue, using the same command names
 | ROM | `0x000000` | 1 MB |
 | RAM | `0x100000` | 8 MB |
 | Video RAM | `0xA00000` | 640 KB |
-| VSE-88 | `0xC00000` | 512 KB |
+| Video chip | `0xC00000` | 512 KB |
 
 The sample ROM and RAM have sizes of their own. See [section 22](song.md#22-the-budget) in [the song](song.md).
 

@@ -424,6 +424,18 @@
     }
   },
   "libraries": {
+    "birdsong": {
+      "uses": [
+        "pitch"
+      ],
+      "exports": [
+        "answered",
+        "bird_shape",
+        "bird_sweep",
+        "birdsong",
+        "syllable"
+      ]
+    },
     "broadcast": {
       "uses": [
         "neon"
@@ -729,11 +741,13 @@
         "edited",
         "eighths",
         "energy",
+        "feel",
         "form",
         "four",
         "fromsong",
         "genre",
         "harmony",
+        "idiom",
         "key",
         "keychange",
         "keyplayer",
@@ -1077,6 +1091,7 @@
       ],
       "exports": [
         "att",
+        "capped",
         "clockin",
         "cutoff",
         "dialed",
@@ -1690,6 +1705,7 @@
         "bass_line",
         "chain",
         "chip_of",
+        "entry",
         "fx",
         "groove",
         "hat_choke",
@@ -2134,10 +2150,29 @@
         "ui-prim"
       ],
       "exports": [
-        "_wb_outline_badge",
-        "_wb_outline_col",
+        "_wb_file_rows",
+        "_wb_outline",
+        "_wb_row",
+        "_wb_toolbar",
+        "_wb_tree",
         "render_raw_browser",
-        "render_raw_repl"
+        "render_raw_repl",
+        "wb_btn",
+        "wb_ico"
+      ]
+    },
+    "ui-compose": {
+      "uses": [
+        "ui-prim",
+        "ui-kit"
+      ],
+      "exports": [
+        "cw_cands",
+        "cw_chords",
+        "cw_key_octave",
+        "cw_window",
+        "render_raw_guide",
+        "render_raw_pro"
       ]
     },
     "ui-desk": {
@@ -2167,6 +2202,37 @@
         "_render_final_desk_strips"
       ]
     },
+    "ui-dialogs": {
+      "uses": [
+        "ui-prim",
+        "ui-kit"
+      ],
+      "exports": [
+        "dg_gap",
+        "dg_hook",
+        "dg_modal",
+        "dg_named",
+        "dg_tile",
+        "dg_tiles",
+        "render_raw_cpu",
+        "render_raw_meter_modal",
+        "render_raw_scope_modal",
+        "render_raw_style_modal",
+        "render_raw_tuning"
+      ]
+    },
+    "ui-dialogs-b": {
+      "uses": [
+        "ui-prim",
+        "ui-kit",
+        "ui-dialogs"
+      ],
+      "exports": [
+        "render_raw_floppy",
+        "render_raw_patchbay",
+        "render_raw_perform"
+      ]
+    },
     "ui-editor": {
       "uses": [
         "ui-prim"
@@ -2180,8 +2246,13 @@
         "ui-prim"
       ],
       "exports": [
+        "_ed_act",
+        "_ed_adj_of",
+        "_ed_pic",
+        "_ed_pop",
         "_render_editor_adj_dock",
-        "_render_editor_sub_dock"
+        "_render_editor_sub_dock",
+        "p_tool"
       ]
     },
     "ui-editor-grid": {
@@ -2189,6 +2260,8 @@
         "ui-prim"
       ],
       "exports": [
+        "_ed_val_of",
+        "_ed_val_txt",
         "_render_editor_grid"
       ]
     },
@@ -2243,6 +2316,7 @@
     "ui-home": {
       "uses": [
         "ui-prim",
+        "ui-kit",
         "transform-lanes",
         "ui-helpers-a",
         "ui-helpers-b",
@@ -2261,12 +2335,14 @@
         "ui-editor-docks",
         "ui-editor",
         "ui-browser",
-        "ui-modals-a",
+        "ui-dialogs",
+        "ui-dialogs-b",
         "ui-modals-b",
         "ui-modals-c",
         "ui-modals-hub",
         "ui-modals-d",
-        "ui-modals-e"
+        "ui-modals-e",
+        "ui-compose"
       ],
       "exports": [
         "render_home"
@@ -2284,16 +2360,31 @@
         "p_icon"
       ]
     },
-    "ui-modals-a": {
+    "ui-kit": {
       "uses": [
         "ui-prim"
       ],
       "exports": [
-        "render_raw_cpu",
-        "render_raw_floppy",
-        "render_raw_scope_modal",
-        "render_raw_style_modal",
-        "render_raw_tuning"
+        "p_art",
+        "p_effect",
+        "p_empty",
+        "p_error",
+        "p_group",
+        "p_kit",
+        "p_more",
+        "p_seg",
+        "p_sq",
+        "p_steps"
+      ]
+    },
+    "ui-library": {
+      "uses": [
+        "ui-prim",
+        "ui-kit"
+      ],
+      "exports": [
+        "_lib",
+        "lib_example"
       ]
     },
     "ui-modals-b": {
@@ -2301,6 +2392,7 @@
         "ui-prim"
       ],
       "exports": [
+        "_cof_moves",
         "render_raw_cof",
         "render_raw_score"
       ]
@@ -2316,8 +2408,6 @@
         "ui-prim"
       ],
       "exports": [
-        "render_raw_patchbay",
-        "render_raw_pro",
         "render_raw_tf"
       ]
     },
@@ -2326,9 +2416,7 @@
         "ui-prim"
       ],
       "exports": [
-        "render_raw_guide",
         "render_raw_keyboard",
-        "render_raw_meter_modal",
         "render_raw_vcheck"
       ]
     },
@@ -2341,8 +2429,7 @@
         "genre_families",
         "genre_pick",
         "genre_row",
-        "render_raw_genre",
-        "render_raw_perform"
+        "render_raw_genre"
       ]
     },
     "ui-prim": {
@@ -2377,6 +2464,7 @@
         "p_vu_master",
         "p_vu_track",
         "p_wave",
+        "raw_ink_on",
         "raw_track_color"
       ]
     },
@@ -2430,10 +2518,14 @@
     },
     "ui-tl-video": {
       "uses": [
-        "ui-prim"
+        "ui-prim",
+        "ui-kit",
+        "ui-dialogs"
       ],
       "exports": [
-        "_render_tl_video_rows"
+        "render_video_dialog",
+        "render_video_page",
+        "render_video_row"
       ]
     },
     "ui-track-mix": {
@@ -3211,6 +3303,8 @@
       "kind",
       "whole",
       "curve",
+      "size",
+      "cap",
       "value"
     ],
     "design.dsp": [
@@ -3316,6 +3410,11 @@
     "design.genre.each": [
       "value"
     ],
+    "design.genre.feel": [
+      "swing",
+      "on",
+      "value"
+    ],
     "design.genre.flag": [
       "name",
       "on",
@@ -3336,6 +3435,9 @@
       "v",
       "lane",
       "step",
+      "value"
+    ],
+    "design.genre.idiom": [
       "value"
     ],
     "design.genre.kin": [
@@ -8940,7 +9042,7 @@
       "value"
     ]
   },
-  "iconsCount": 439,
+  "iconsCount": 440,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",

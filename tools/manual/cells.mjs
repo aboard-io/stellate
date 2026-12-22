@@ -1,0 +1,45 @@
+// The manual's cells run without a browser: each chapter's in order, as the reader runs them (ui/doc-run.js), on the machine
+// without a screen. No sound is made, so whether a cell can be heard is tests/browser/docs.mjs's to say.
+//   node tools/manual/cells.mjs NAME ...     run them, and print what each says
+import { createRequire } from 'node:module';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { machine } from './machine.mjs';
+import { splNames, splRead } from '../spl_files.mjs';
+
+const root = fileURLToPath(new URL('../..', import.meta.url)), require = createRequire(import.meta.url), docs = join(root, 'ui/docs');
+let set = null;
+const ready = () => set || (set = (async () => {
+  const { w, quiet, H } = await machine();
+  // (the runner looks for the machine in a hidden page of its own: here it is this one)
+  const doc = globalThis.document, make = doc.createElement, own = doc.body.appendChild; w.S88V = w.S88V || { ready: Promise.resolve() };
+  for (const f of ['doc-cells.js', 'repl-engine.js', 'song-runner.js', 'doc-run.js']) if (!(f === 'doc-cells.js' && w.S88DocCells)) require(join(root, 'ui', f));
+  doc.createElement = t => (t === 'iframe' ? { style: {}, setAttribute() {}, remove() {}, contentWindow: w } : make.call(doc, t)); doc.body.appendChild = x => (x && x.contentWindow === w ? x : own.call(doc.body, x));
+  await w.S88Songs.machine(); doc.createElement = make; doc.body.appendChild = own;
+  const json = f => JSON.parse(readFileSync(join(root, 'ui', f), 'utf8')), list = (d, k) => (Array.isArray(d) ? d : d[k] || []);
+  const libs = Object.fromEntries(Object.entries(json('docs/libraries.json')).map(([n, m]) => [n, new Map(Object.entries(m))]));
+  return { w, quiet, H, libs, shelf: { patches: list(json('presets/patches.json'), 'patches'), kits: list(json('presets/kits.json'), 'kits') } };
+})());
+void splNames; void splRead;
+export const pathOf = name => { const a = join(docs, name + '.md'); return existsSync(a) ? a : join(docs, 'ref', name + '.md'); };
+/** run a chapter's cells: [{ n, line, ok, error, out, alone, result (the fence under it), src }] */
+export async function runChapter(name, text = readFileSync(pathOf(name), 'utf8')) {
+  const { w, quiet, libs, shelf } = await ready(), d = w.S88DocCells.read(text, name), cells = d.cells.map(cell => ({ cell, src: cell.src, values: {} })), out = [];
+  const b = w.S88DocRun.book({ cells: () => cells, libs, run: w.S88Songs.cell, live: () => true, show() {}, shelf: async () => shelf }); b.replan();
+  for (const c of cells) { const r = await quiet(() => b.made(c.cell.i)); out.push({ n: c.cell.i + 1, line: c.cell.line, ok: r.ok, error: r.ok ? '' : (r.line ? 'line ' + r.line + ': ' : '') + r.error, out: r.out || [], log: r.log || null, alone: c.cell.alone, odd: c.cell.odd, src: c.src }); }
+  return out;
+}
+/** the scripts that are wrong on purpose: a "text wrong" fence, and the message in the result fence under it: [{ line, src, want, got }] */
+export async function runWrong(text) {
+  const { run } = await machine(), out = [];
+  for (const m of text.matchAll(/^```text wrong\n([\s\S]*?)\n```\s*\n+```result\n([\s\S]*?)\n```/gm)) { const r = await run(m[1]); out.push({ line: text.slice(0, m.index).split('\n').length, src: m[1], want: m[2].trim(), got: r.ok ? 'it runs' : 'Line ' + r.line + ': ' + r.error }); }
+  return out;
+}
+if (process.argv[1] && process.argv[1].endsWith('cells.mjs')) {
+  let bad = 0;
+  for (const name of process.argv.slice(2)) { const text = readFileSync(pathOf(name), 'utf8');
+    for (const c of await runChapter(name, text)) { if (!c.ok) ++bad; console.log((c.ok ? 'ok   ' : 'FAIL ') + name + ' cell ' + c.n + ' (line ' + c.line + ')' + (c.error ? ': ' + c.error : '') + (c.out.length ? '\n     ' + c.out.slice(0, 6).join('\n     ').slice(0, 400) : '')); }
+    for (const x of await runWrong(text)) if (x.got !== x.want) { ++bad; console.log('FAIL ' + name + ' line ' + x.line + ': the message is "' + x.got + '", the page says "' + x.want + '"'); } }
+  process.exit(bad ? 1 : 0);
+}

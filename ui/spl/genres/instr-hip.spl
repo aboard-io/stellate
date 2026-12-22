@@ -1,32 +1,35 @@
-# INSTR HIP, BEAT MUSIC · 88 BPM, swung 38, 4/4, in D AEO.
-# Run from an empty machine: node tools/genres.js instr-hip
-use "genres"
-use "grooves"
-
-genre("INSTR HIP", "BOOM BAP")
-tradition("BEAT MUSIC")
-tempo(88, 38)
-meter("4/4")
-motion_insert(2, "VINYL", 10, 26)
-key("D", "AEO", "AEO")
-harmony("SEVENS", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("CLIMB"))
-bridge(cycle("BRIDGE"))
-
-drums({K: "x..x..x..x..x...", S: "....x..x....x...", H: "x.x.x.x.x.x.xxx."})
-themes(["1....1.5...154..", "3.....5.........", "1..3....2--..2.."])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 5, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -15, 0)
-lead("FM6:TINE EP", "E.PIANO", "KEYS", "VARY", "NONE", 0, 0)
-colour(0, "CRUSH", 70, 55, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 50, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 50, 80, 0, 0, 25, "TREM", 40, "4", -8)
-colour(3, "OFF", 0, 0, 0, 25, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 5, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1996, "San Francisco", "stellate")
-placed(0.594, 0.3824, "near BOOM BAP", ["BOOM BAP", "STHN HIP-HOP", "CRUNK", "LO-FI", "WHISPER RAP", "HIP-HOP SOUL"])
+# INSTR HIP
+let genre = {
+  name: "INSTR HIP", from: "BOOM BAP", group: "BEAT MUSIC", year: 1996, place: "San Francisco",
+  tempo: 88, scale: "minor", tune_scale: "minor",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 4]], chorus: [[1, 6, 3, 7], [1, 6, 4, 5]],
+    bridge: [4, 6, 7, 1],
+  },
+  dials: {
+    room: 15, dropouts: none, rich: 35, ghosts: 25, chops: 15, lilt: none, pocket: 65, wear: 30,
+  },
+  drums: {
+    kick: [0, 3, 6, 9, 12],
+    snare: [4, 7, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 13, 14],
+    open_hat: [],
+    then: [{kick: [0, 7, 9], snare: [4, 12, 15]}, {kick: [0, 3, 6, 9, 12]}, {kick: [0, 10, 11], snare: [4, 7, 12, 14]}],
+    kit: "Room kit, sampled", level: 5, dark: 1, reverb: 4,
+  },
+  bass: {
+    sound: "Boom sub bass", player: "UPRIGHT",
+    line: [[0, 1, 2], [4, 1, 1], [6, 5, 1], [9, 7, 2], [12, 5, 1], [16, 1, 2], [20, 1, 1], [22, 5, 1], [25, 4, 2], [28, 3, 1]],
+    level: 19, reverb: 2,
+  },
+  chords: {
+    sound: "String section, sampled", player: "STRINGS",
+    line: [[0, 3, 1], [6, 5, 1]],
+    level: -15, pan: -7, reverb: 23, grows: {type: "VINYL", low: 10, high: 26},
+  },
+  lead: {
+    sound: "FM piano, sampled", player: "E.PIANO",
+    line: [[0, 1, 1], [3, 3, 1], [8, 2, 3], [13, 2, 1]],
+    level: 0, pan: 8, reverb: 26, grows: none,
+  },
+}

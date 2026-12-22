@@ -1,32 +1,28 @@
-# FIELD HOLLER, BLUES · 70 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js field-holler
-use "genres"
-use "grooves"
-
-genre("FIELD HOLLER", "CHORALE")
-tradition("BLUES")
-tempo(70, 0)
-meter("4/4")
-practice("FLEXIBLE")
-key("G", "AEO", "BLUES")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_chorale())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -13, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", -10, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -13, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1853, "South Carolina", "stellate")
-placed(0.4816, 0.602, "near CHORALE", ["CHORALE", "WINCHESTER", "ANTIPHON", "STICHERON", "CONTENANCE", "SEANNOS"])
+# FIELD HOLLER: one voice, free, falling from a high cry through the blue notes.
+let genre = {
+  name: "FIELD HOLLER", from: "SPIRITUALS", group: "BLUES", year: 1853, place: "South Carolina",
+  tempo: [52, 70], key: "G", scale: "minor", tune_scale: "blues",
+  harmony: {
+    voicing: "triads", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],
+    bridge: [1, 1, 1, 1],
+  },
+  form: {plan: "arc"},
+  dials: {
+    melisma: 35, slides: 20, bends: 30, leaps: 10, answers: none, rubato: 45, pauses: 30,
+    slows: none, swells: none,
+  },
+  drums: {reverb: 10},
+  bass: {sound: "Low cello, sampled", player: "BASSES", line: [], level: -13, reverb: 21},
+  chords: {
+    sound: "Drawbar and pipe organ", player: "ORGAN",
+    line: [],
+    plays: "line", level: -10, pan: -3, reverb: 42,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[[0, 8, 6], [6, 7, 1], [7, 5, 3]], [[1, 5, 1], [2, 7, 4], [6, 5, 1], [7, 4, 1], [8, 3, 1], [9, 1, 5]]],
+    phrases: "pairs", in_thirds: true, sings: "BLUES", level: -13, pan: 26, chorus: 10,
+    reverb: 46, grows: none,
+  },
+  style: {sound: "blues", mix: "BLUES", glue: 2},
+}

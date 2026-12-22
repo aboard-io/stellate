@@ -1,32 +1,40 @@
-# CHOPPED, SOUTHERN RAP · 70 BPM, swung 50, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js chopped
-use "genres"
-use "grooves"
-
-genre("CHOPPED", "G-FUNK")
-tradition("SOUTHERN RAP")
-tempo(70, 50)
-meter("4/4")
-motion_insert(2, "VINYL", 10, 26)
-key("G", "AEO", "BLUES")
-harmony("NINE", "NONE")
-form("DANCE", 8)
-verse(cycle("ONE"))
-chorus(cycle("CLIMB"))
-bridge(cycle("SWELL"))
-
-drums({K: "x.........x.....", S: "....x.......x..x", H: "x...x...x...xx.."})
-themes(themes_g__funk())
-
-drummer("DRUM:TIGHT KIT", "80", 8, 0)
-bass("PATCH:SUB BASS", "SUB BASS", 0, 15, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -21, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -19, 0)
-colour(0, "SOFT", 40, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 45, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 30, 15, 30, "TREM", 15, "8", -12)
-colour(3, "OFF", 0, 0, 0, 30, 35, "VIB", 3, "FREE", 10)
-rules(0, 0, 5, ["LOCK", "SQUARE"])
-
-began(1995, "Houston", "stellate")
-placed(0.6743, 0.4994, "parents", ["G-FUNK", "WITCH HOUSE", "CRUNK", "STHN HIP-HOP", "TRAP", "INSTR HIP"])
+# CHOPPED
+let genre = {
+  name: "CHOPPED", from: "STHN HIP-HOP", year: 1995, place: "Houston", tempo: 70,
+  feel: {swing: 63, loose: false},
+  key: "G", scale: "minor", tune_scale: "blues",
+  harmony: {
+    voicing: "ninths", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 6, 1]],
+    chorus: [[1, 6, 3, 7], [1, 6, 7, 5]], bridge: [4, 3, 7, 1],
+  },
+  form: {plan: "dance"},
+  dials: {
+    slides: none, dropouts: none, rich: none, hat_rolls: none, claps: none, half_time: 20,
+    chops: 15, pocket: 65, echo: 25, wear: 40, bright: 40,
+  },
+  drums: {
+    kick: [0, 10],
+    snare: [4, 12, 15],
+    hat: [0, 4, 8, 12, 13],
+    rim: [],
+    then: [{kick: [0, 7, 10], snare: [4, 12]}],
+    level: 8, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  bass: {
+    sound: "Sub bass", player: "SUB BASS",
+    line: [[0, 1, 8], [8, 1, 4], [12, 5, 2], [16, 1, 8], [24, 7, 4], [28, 5, 2]],
+    level: 15, effect: {type: "warm", amount: 45, mix: 80},
+  },
+  chords: {
+    sound: "Soft saw pad", player: "PAD",
+    line: [[0, 3, 10], [10, 5, 6]],
+    level: -21, pan: -23, chorus: 30, echo: 15, reverb: 24, effect: none,
+    moves: {shape: "tremolo", depth: 15, every: "1/8"},
+    grows: {type: "VINYL", low: 10, high: 26},
+  },
+  lead: {
+    line: [[0, 8, 8], [8, 7, 4], [12, 5, 4]],
+    phrases: "hold", sings: "SCREWED", level: -19, pan: 7, echo: 30, reverb: 25,
+    moves: {shape: "vibrato", depth: 3}, grows: none,
+  },
+}

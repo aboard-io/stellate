@@ -1,31 +1,35 @@
-# ESTAMPIE, MEDIEVAL · 120 BPM, straight, 4/4, in C DOR.
-# Run from an empty machine: node tools/genres.js estampie
-use "genres"
-use "grooves"
-
-genre("ESTAMPIE", "GAMELAN")
-tradition("MEDIEVAL")
-tempo(120, 0)
-meter("4/4")
-key("C", "DOR", "DOR")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({S: four()})
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", -2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("PATCH:LUTE", "LUTE", "GUITAR", "LINE", -32, 1)
-lead("PHYS:PLUCK", "DULCIMER", "GUITAR", "LONG", "NONE", 16, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, ["LEADGTR"])
-
-began(1300, "Paris", "stellate")
-placed(0.1953, 0.9507, "near GAMELAN", ["GAMELAN", "HUI OPERA", "QINQIANG", "LAUTARI 2", "SIZHU", "PEKING OPERA"])
+# ESTAMPIE
+let genre = {
+  name: "ESTAMPIE", from: "TROUBADOUR", year: 1300, place: "Paris", tempo: 120, meter: "4/4",
+  key: "C",
+  harmony: {
+    verse: [[1, 7, 1, 7], [1, 7, 7, 1]], chorus: [[1, 6, 7, 1], [7, 1, 7, 1]],
+    bridge: [6, 7, 1, 1], held: true, settle: false, lean: false,
+  },
+  form: {plan: "arc", even: false},
+  dials: {
+    trills: 15, graces: 25, varies: 30, drone: 30, strum: none, busy: 52, lilt: none,
+    rubato: none, pauses: none, hurries: 10, accents: 20,
+  },
+  drums: {
+    snare: [0, 4, 8, 12],
+    plays: true, level: -2, reverb: 32,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 16]],
+    level: 19, reverb: 30,
+  },
+  chords: {
+    sound: "Lute, synth",
+    line: [[0, 1, 8], [8, 5, 8]],
+    level: -32, dark: 1, pan: -13, chorus: 20, echo: 10, reverb: 47,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: "Dulcimer, sampled", player: "DULCIMER",
+    line: [[0, 3, 2], [2, 3, 2], [4, 4, 2], [6, 5, 2], [8, 4, 2], [10, 3, 4], [14, 1, 2]],
+    phrases: "long", in_thirds: false, sings: "CHORAL", level: 16, dark: 2, pan: -1, chorus: 0,
+    echo: 15, reverb: 41, moves: none,
+  },
+}

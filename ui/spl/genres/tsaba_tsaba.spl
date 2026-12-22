@@ -1,31 +1,36 @@
-# TSABA-TSABA, SOUTH AFRICAN · 138 BPM, straight, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js tsaba_tsaba
-use "genres"
-use "grooves"
-
-genre("TSABA-TSABA", "SWING")
-tradition("SOUTH AFRICAN")
-tempo(138, 0)
-meter("4/4")
-key("F", "ION", "ION")
-harmony("JAZZ", "DEG")
-form("HEAD", 8)
-verse("I IV V I")
-chorus("I IV V I")
-bridge(cycle("TWOFIVE"))
-
-drums({K: "x.....x.x.......", S: "....x.......x...", H: "x.x.x.xxx.x.x.x.", R: ".......x........"})
-themes(["1.1-.....1-1..1.", "3..2......2.....", "51.3.1......31.3"])
-
-drummer("DRUM:DRUM KIT", "STD", -7, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 15, 0)
-chair3("PATCH:TINE EP", "TINE EP", "KEYS", "STAB", 4, 0)
-lead("PATCH:TENOR SAX PLAYED", "TENOR SAX", "HORN", "VARY", "NONE", 7, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "SOFT", 40, 60, 0, 10, 35, "VIB", 1, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "HARM", "SPLIT"])
-
-began(1947, "Bulawayo", "stellate")
-placed(0.3107, 0.6642, "parents", ["SWING", "KWELA", "JUMP BLUES", "CRIME JAZZ", "SHIDAIQU", "HOT SWING"])
+# TSABA-TSABA
+let genre = {
+  name: "TSABA-TSABA", from: "MARABI", year: 1947, place: "Bulawayo", tempo: 138,
+  feel: {loose: true},
+  key: "F",
+  harmony: {
+    voicing: "jazz", verse: [[1, 4, 5, 1], [1, 4, 1, 5]], chorus: [[1, 4, 5, 1], [1, 1, 5, 5]],
+    bridge: [2, 5, 1, 1], settle: true, split: true,
+  },
+  form: {plan: "head", even: false},
+  dials: {
+    graces: none, bends: 15, varies: none, hands: none, answers: 25, walking: 15, comping: none,
+    claps: 10, cross: 15,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    rim: [7],
+    kit: "Brush kit, sampled", level: -7, dark: 0, reverb: 19,
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [4, 5, 1], [6, 5, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 5, 1], [22, 5, 1], [24, 3, 1], [26, 3, 1], [28, 2, 1], [30, 2, 1]],
+    walks: false, reverb: 0, effect: {type: "warm", amount: 25, mix: 50},
+  },
+  chords: {
+    sound: "Tine piano, FM", player: "TINE EP",
+    line: [[0, 3, 1], [3, 2, 1], [10, 2, 1]],
+    level: 4, pan: -16, reverb: 30, grows: none,
+  },
+  lead: {
+    sound: "Scooped tenor, sampled", player: "TENOR SAX",
+    line: [[0, 5, 1], [1, 1, 1], [3, 3, 1], [5, 1, 1], [12, 3, 1], [13, 1, 1], [15, 3, 1]],
+    phrases: "vary", in_thirds: true, sings: "AFRO", level: 7, pan: 10, echo: 10, reverb: 35,
+    effect: {type: "warm", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
+  },
+  style: {glue: 3},
+}

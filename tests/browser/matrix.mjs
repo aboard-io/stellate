@@ -39,7 +39,7 @@ try {
   // cabinets joined by a line, and a line's own number tells what it joins
   await p.locator('[data-mx-link="0|a|10"]').click(); assert.equal(await p.locator('[data-mx-link="0|a|10"]').getAttribute('aria-pressed'),'true'); await p.locator('[data-mx-num="0|b|2"]').click(); assert.match(await p.locator('.rk-note span').first().textContent(),/Line 2 below: 1003 ENVELOPES ENV 2 into 1006 FILTAMP F CV 1/);
   // a module of another cabinet added: its jacks are sliders too
-  await p.selectOption('[data-rk-sel="add"]',{label:'901 LFO'}); await p.waitForFunction(()=>document.querySelector('[data-rk-module="901 LFO"]')); assert(await p.locator('.mx-mod:has([data-rk-module="901 LFO"]) .mx-slot').count()>4);
+  await p.click('[data-rk-sel="add"]'); await p.fill('.rkk-modal .k-pick-search','901 lfo'); await p.keyboard.press('Enter'); await p.waitForFunction(()=>document.querySelector('[data-rk-module="901 LFO"]')); assert(await p.locator('.mx-mod:has([data-rk-module="901 LFO"]) .mx-slot').count()>4);
   const kept=JSON.stringify(await set()); await p.waitForTimeout(1200); await p.reload(); await open(); assert.equal(JSON.stringify(await set()),kept,'there after a reload');
 
   // a finger on a phone

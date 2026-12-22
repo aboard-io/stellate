@@ -148,17 +148,17 @@ int main() {
         check(clips.size() == 1 && clips[size_t(0)]["at"].num(-1) == 16, "the take lands as a clip at bar 2");
         const Media* m = clips.size() ? studio.media().find(int(clips[size_t(0)]["media"].integer(-1))) : nullptr;
         const long n = m ? long(m->frames()) : 0;
-        check(m && std::labs(n - 2L * audioRate) <= 2, "a bar of it, at the recorder's rate (" + std::to_string(n) + " frames)");
+        check(m && std::labs(n - 2L * RATE) <= 2, "a bar of it, at the recorder's rate (" + std::to_string(n) + " frames)");
         if (m && n > 1000) {
             double sl = 0, sr = 0, cross = 0;
             int rises = 0;
             long first = -1, last = -1;
             for (long i = 0; i < n; ++i) {
-                const double l = (*m->pcm)[size_t(i * 2)] / 32767.0, r = (*m->pcm)[size_t(i * 2 + 1)] / 32767.0;
+                const double l = double(m->take->at(i, 0)), r = double(m->take->at(i, 1));
                 sl += l * l; sr += r * r; cross += l * r;
-                if (i > 0 && (*m->pcm)[size_t((i - 1) * 2)] < 0 && (*m->pcm)[size_t(i * 2)] >= 0) { if (first < 0) first = i; last = i; ++rises; }
+                if (i > 0 && m->take->at(i - 1, 0) < 0 && m->take->at(i, 0) >= 0) { if (first < 0) first = i; last = i; ++rises; }
             }
-            const double rl = std::sqrt(sl / double(n)), rr = std::sqrt(sr / double(n)), f = rises > 1 ? double(rises - 1) * audioRate / double(last - first) : 0;
+            const double rl = std::sqrt(sl / double(n)), rr = std::sqrt(sr / double(n)), f = rises > 1 ? double(rises - 1) * RATE / double(last - first) : 0;
             check(std::fabs(f - hz) < 1, "the take is the device's tone (" + std::to_string(f) + " Hz)");
             check(std::fabs(rl - 0.4 / std::sqrt(2.0)) < 0.01 && std::fabs(rr - 0.2 / std::sqrt(2.0)) < 0.01 && cross < 0,
                   "at its level, the right side its own (" + std::to_string(rl) + ", " + std::to_string(rr) + ")");
@@ -173,7 +173,7 @@ int main() {
         const Json& clips2 = studio.song()["tracks"][size_t(0)]["clips"];
         const Media* m2 = clips2.size() == 2 ? studio.media().find(int(clips2[size_t(1)]["media"].integer(-1))) : nullptr;
         bool quiet = m2 != nullptr;
-        for (size_t i = 0; m2 && i < m2->pcm->size() && quiet; ++i) quiet = (*m2->pcm)[i] == 0;
+        for (long i = 0; m2 && i < m2->frames() && quiet; ++i) quiet = m2->take->at(i, 0) == 0 && m2->take->at(i, 1) == 0;
         check(quiet, "off: the recorder hears nothing");
     }
     std::printf(failures ? "\n%d FAILED\n" : "\nall passed\n", failures);

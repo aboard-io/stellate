@@ -18,6 +18,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
         for (int t = 0; t < s.nTracks; ++t)
             for (int p = 0; p < int(s.tracks[size_t(t)].patterns.size()) && p < 4; ++p) { int len = 0; (void)s88::renderPattern(s, t, p, 0, -1, len); }
     }
+    fz::takes(st);
     if (!st.setSong(j)) { fz::settle(st); return 0; }
     st.setTransport(d.upTo(2), 0, d.upTo(2), 100);
     st.command({ s88::Command::Play });

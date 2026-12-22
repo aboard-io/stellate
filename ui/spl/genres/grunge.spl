@@ -1,32 +1,36 @@
-# GRUNGE · 120 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js grunge
-use "genres"
-use "grooves"
-
-genre("GRUNGE", "")
-tradition("GRUNGE")
-tempo(120, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("E", "AEO", "PENT")
-harmony("PLAIN", "SEMI")
-form("SONG", 8)
-verse(cycle("ROCK"))
-chorus(cycle("MINVAMP"))
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.xxx.x."})
-themes(themes_grunge())
-
-drummer("DRUM:DEEP KIT", "DEEP", 3, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 4, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 13, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "FUZZ", -15, 0)
-colour(0, "HARD", 50, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 55, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "SOFT", 40, 60, 0, 15, 25, "NONE", 0, "FREE", 10)
-rules(0, 0, 6, ["HUMAN", "LOCK"])
-
-began(1991, "Seattle", "stellate")
-placed(0.442, 0.7254, "map", ["MUSIC-HALL", "POST-GRUNGE", "KHMERROCK", "SITCOM STING", "SYMPH METAL", "STUDIO PROG"])
+# GRUNGE
+let genre = {
+  name: "GRUNGE", group: "GRUNGE", year: 1991, place: "Seattle",
+  feel: {loose: true},
+  key: "E", scale: "minor", tune_scale: "penta minor",
+  harmony: {
+    follow: "semitone", verse: [[1, 1, 7, 7, 4, 4, 1, 1], [1, 1, 6, 6, 3, 3, 7, 7]],
+    chorus: [[1, 1, 6, 5], [1, 6, 3, 7]], bridge: [4, 4, 5, 5],
+  },
+  dials: {bends: 15, stops: 10, fills: 25, pocket: 57, contrast: 65, dirt: 40},
+  drums: {
+    kick: [0, 8, 10],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 11, 12, 14],
+    then: [{kick: [0, 7, 8, 10]}],
+    with_bass: true, kit: "Power kit, sampled", level: 3, reverb: 15,
+    effect: {type: "hard", amount: 50, mix: 70},
+  },
+  bass: {
+    sound: "Picked bass, sampled",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 6, 1], [10, 6, 1], [12, 4, 1], [14, 4, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 6, 1], [26, 6, 1], [28, 5, 1], [30, 7, 1]],
+    level: 4, effect: {type: "fuzz", amount: 55, mix: 60},
+  },
+  chords: {
+    sound: "Fuzz guitar, sampled", player: "GUITAR",
+    line: [[0, 1, 3], [4, 1, 3], [8, 6, 2], [11, 6, 2], [13, 4, 2]],
+    amp: "fuzz", level: 13,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 5, 4], [4, 4, 4], [8, 3, 4], [12, 1, 4]],
+    sings: "GRUNGE", level: -15, pan: 10, echo: 15, reverb: 25,
+    effect: {type: "warm", amount: 40, mix: 60}, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  style: {sound: "grunge", mix: "GRUNGE", glue: 6},
+}

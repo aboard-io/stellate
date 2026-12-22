@@ -1,0 +1,64 @@
+{
+ "items": {
+  "5": {
+   "about": "Plays the root and the fifth. With no third it is neither major nor minor, and distortion leaves it clear."
+  },
+  "6": {
+   "about": "Plays a major chord with a sixth, a warm way to end a phrase."
+  },
+  "7": {
+   "about": "Plays a major chord with a low seventh, which leans toward the chord a fifth below."
+  },
+  "9": {
+   "about": "Plays the 7 chord with a ninth on top, common in funk."
+  },
+  "11": {
+   "about": "Plays the 9 chord with an eleventh. The eleventh rubs against the third."
+  },
+  "13": {
+   "about": "Plays the 9 chord with a thirteenth, a full chord of jazz and soul."
+  },
+  "MAJ": {
+   "about": "Plays the major chord, bright and at rest."
+  },
+  "MIN": {
+   "about": "Plays the minor chord, with a third one semitone lower than in the major chord."
+  },
+  "MAJ7": {
+   "about": "Plays a major chord with a high seventh, soft and warm."
+  },
+  "M7": {
+   "about": "Plays a minor chord with a low seventh."
+  },
+  "DIM": {
+   "about": "Plays two minor thirds in a row, a tense chord that wants to move on."
+  },
+  "M7B5": {
+   "about": "Plays a minor seventh chord with a lowered fifth. It often comes before a 7 chord in a minor key."
+  },
+  "AUG": {
+   "about": "Plays two major thirds in a row, an unsettled chord with a raised fifth."
+  },
+  "SUS2": {
+   "about": "Plays the second in place of the third, for an open sound."
+  },
+  "SUS4": {
+   "about": "Plays the fourth in place of the third. It often resolves to the major chord on the same root."
+  },
+  "M6": {
+   "about": "Plays a minor chord with a major sixth."
+  },
+  "ADD9": {
+   "about": "Plays a major chord with a ninth and no seventh."
+  },
+  "MIN9": {
+   "about": "Plays a minor seventh chord with a ninth on top, common in soul and house."
+  }
+ },
+ "about": "Lists the kinds of chord the program knows, how each one is written and the notes it holds.",
+ "intro": "The tones count semitones up from the root, so 4 is a major third, 3 is a minor third and 7 is a fifth. Tones above 12 lie in the next octave.",
+ "guide": [
+  "chords",
+  "counterpoint"
+ ]
+}

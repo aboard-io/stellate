@@ -1,32 +1,36 @@
-# JUMP BLUES, BLUES · 158 BPM, swung 82, 4/4, in F AEO.
-# Run from an empty machine: node tools/genres.js jump-blues
-use "genres"
-use "grooves"
-
-genre("JUMP BLUES", "SWING")
-tradition("BLUES")
-tempo(158, 82)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 14)
-key("F", "AEO", "BLUES")
-harmony("DOM7", "DEG")
-form("HEAD", 8)
-verse("I I I I IV IV I I V IV I V")
-chorus("I I I I IV IV I I V IV I V")
-bridge(cycle("TWOFIVE"))
-
-drums({K: "x.....x.x.....x.", S: backbeat(), C: backbeat(), H: eighths()})
-themes(["1...31..7......2", "3.....5...3.3...", "....3....112..21"])
-
-drummer("DRUM:DRUM KIT", "STD", -8, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 15, 0)
-chair3("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "STAB", -9, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -14, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "SOFT", 40, 60, 0, 10, 35, "VIB", 1, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "HARM", "SPLIT"])
-
-began(1946, "Los Angeles", "stellate")
-placed(0.3168, 0.6627, "parents", ["SWING", "KWELA", "TSABA-TSABA", "CRIME JAZZ", "SHIDAIQU", "HOT SWING"])
+# JUMP BLUES
+let genre = {
+  name: "JUMP BLUES", from: "BOOGIEWOOGIE", group: "BLUES", year: 1946, place: "Los Angeles",
+  tempo: 158,
+  feel: {swing: 62, loose: true},
+  key: "F",
+  harmony: {settle: true, split: true},
+  form: {plan: "aaba", even: false},
+  dials: {
+    trills: none, graces: none, runs: none, bends: 20, hands: none, answers: 30, stops: 20,
+    walking: 45, claps: 20, lilt: 15, hurries: none, accents: none,
+  },
+  drums: {
+    kick: [0, 6, 8, 14],
+    snare: [4, 12],
+    clap: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    plays: true, kit: "Jazz kit, sampled", level: -8, reverb: 18,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT", level: 15, reverb: 0,
+    effect: {type: "warm", amount: 25, mix: 50},
+  },
+  chords: {
+    line: [[0, 3, 1], [6, 5, 1], [10, 3, 1], [12, 3, 1]],
+    level: -9, pan: 2, reverb: 22, grows: none,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[4, 3, 1], [9, 1, 1], [10, 1, 1], [11, 2, 1], [14, 2, 1], [15, 1, 1]],
+    phrases: "vary", in_thirds: true, sings: "JAZZ", level: -14, pan: 8, echo: 10, reverb: 28,
+    effect: {type: "warm", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "HALL 16", low: 4, high: 14},
+  },
+  style: {mix: "SWING", glue: 3},
+}

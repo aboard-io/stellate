@@ -1,32 +1,31 @@
-# TRAILER, FILM SCORE · 128 BPM, straight, 4/4, in E PHR.
-# Run from an empty machine: node tools/genres.js trailer
-use "genres"
-use "grooves"
-
-genre("TRAILER", "CITY POP")
-tradition("FILM SCORE")
-tempo(128, 0)
-meter("4/4")
-motion_insert(2, "BBD", 8, 24)
-key("E", "PHR", "PHR")
-harmony("SEVENS", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("PULSE"))
-bridge(cycle("STALK"))
-
-drums({K: four(), T: "x.....x.x.....x."})
-themes(["..6.55.6.1.11..5", "..3...6...6...6.", "3.5566.26.52-.65"])
-
-drummer("DRUM:DEEP KIT", "DEEP", -2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 24, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", 11, 0)
-lead("PATCH:BRASS SECTION", "BRASS SECTION", "HORN", "VARY", "NONE", 18, 2)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT", "LEADGTR"])
-
-began(2012, "Los Angeles", "stellate")
-placed(0.5055, 0.6566, "near CITY POP", ["CITY POP", "ROBOT POP", "ANALOGUE", "WEST FILM", "OUTRUN", "NEW POP"])
+# TRAILER
+let genre = {
+  name: "TRAILER", from: "EPICHYBRID", year: 2012, place: "Los Angeles", tempo: 128,
+  scale: "phrygian", tune_scale: "phrygian",
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 6, 1]], chorus: [[1, 2, 3, 2], [1, 6, 7, 2]],
+    bridge: [4, 2, 1, 7],
+  },
+  dials: {
+    tremolo: none, layers: 45, stops: 35, fills: 40, hurries: 10, swells: none, accents: 40,
+    contrast: 60,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    tom: [0, 6, 8, 14],
+    reverb: 25,
+  },
+  bass: {
+    line: [[2, 6, 1], [4, 5, 1], [5, 5, 1], [7, 6, 1], [9, 1, 1], [11, 1, 1], [12, 1, 1], [15, 5, 1]],
+    level: 24, reverb: 12,
+  },
+  chords: {
+    line: [[2, 3, 1], [6, 6, 1], [10, 6, 1], [14, 6, 1]],
+    level: 11, pan: 0, reverb: 34,
+  },
+  lead: {
+    sound: "Brass section, sampled", player: "BRASS SECTION",
+    line: [[0, 3, 1], [2, 5, 1], [3, 5, 1], [4, 6, 1], [5, 6, 1], [7, 2, 1], [8, 6, 1], [10, 5, 1], [11, 2, 2], [14, 6, 1], [15, 5, 1]],
+    sings: "MAQAM", level: 18, dark: 2, pan: 10, reverb: 42,
+  },
+}

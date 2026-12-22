@@ -1,32 +1,35 @@
-# DEEP FUNK, FUNK · 110 BPM, swung 35, 4/4, in E MIX.
-# Run from an empty machine: node tools/genres.js deep-funk
-use "genres"
-use "grooves"
-
-genre("DEEP FUNK", "FUNK")
-tradition("FUNK")
-tempo(110, 35)
-meter("4/4")
-motion_insert(3, "HALL 16", 5, 14)
-key("E", "MIX", "MIX")
-harmony("NINE", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("RISE"))
-bridge(cycle("DROP"))
-
-drums({K: "x..x......x.....", S: ".x..x..x.x..xx.x", H: "xxxxxxxxxxxxxxx.", O: "...............x"})
-themes(["17...656.53533..", "..5...3...3...3.", "1.........1....1"])
-
-drummer("DRUM:DRUM KIT", "STD", 3, 0)
-bass("PATCH:FINGER BASS", "FINGER BASS", 0, 1, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 32, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "CLEAN", -7, 0)
-colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 45, 90, 0, 0, 20, "TREM", 35, "8", -12)
-colour(3, "SOFT", 60, 90, 0, 25, 25, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1970, "Cincinnati", "stellate")
-placed(0.6821, 0.5908, "parents", ["FUNK", "CONSCIOUS", "AMENBREAK", "BLOCKPARTY", "FUNK ROCK", "RETROFUNKPOP"])
+# DEEP FUNK
+let genre = {
+  name: "DEEP FUNK", from: "FUNK", year: 1970, tempo: 110,
+  feel: {swing: 59},
+  key: "E", scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 4], [1, 1, 1, 1]], chorus: [[4, 4, 1, 1], [4, 1, 5, 1]],
+    bridge: [2, 4, 1, 7],
+  },
+  dials: {
+    bends: none, locked: 20, pushes: none, busy: none, ghosts: 45, fills: 20, wear: 25,
+  },
+  drums: {
+    kick: [0, 3, 10],
+    snare: [1, 4, 7, 9, 12, 13, 15],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+    open_hat: [15],
+    then: [{kick: [0, 2, 8, 10], snare: [4, 7, 9, 12, 15]}],
+    level: 3, reverb: 5,
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [5, 8, 1], [7, 7, 1], [9, 5, 1], [12, 3, 1], [14, 4, 1], [16, 1, 1], [18, 1, 1], [21, 8, 1], [23, 7, 1], [25, 8, 1], [28, 5, 1], [30, 3, 1]],
+    level: 1,
+  },
+  chords: {
+    sound: "Clav, sampled",
+    line: [[2, 5, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]],
+    amp: "clean", level: 32, pan: -4, reverb: 12,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 1, 1], [10, 1, 1], [15, 1, 1]],
+    level: -7, pan: 0, reverb: 16,
+  },
+}

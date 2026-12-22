@@ -1,33 +1,26 @@
-# PIPA, CHINESE · 100 BPM, straight, 4/4, in C PMAJ.
-# Run from an empty machine: node tools/genres.js pipa
-use "genres"
-use "grooves"
-
-genre("PIPA", "RAGTIME")
-tradition("CHINESE")
-tempo(100, 0)
-meter("4/4")
-key("C", "PMAJ", "PMAJ")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_ragtime())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, -16, 0)
-chair3("PATCH:LUTE", "LUTE", "GUITAR", "LINE", 38, 0)
-lead("PATCH:LUTE", "LUTE", "GUITAR", "AABB", "NONE", 22, 2)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT", "LEADGTR"])
-
-began(1819, "Wuxi", "stellate")
-placed(0.253, 0.6878, "near RAGTIME", ["RAGTIME", "DELPHIC", "HOHLEFELS", "BOOGIEWOOGIE", "JIAHU", "COLOGNE"])
-
-notes("This example uses a lute preset as a stand-in for the pipa")
+# PIPA
+let genre = {
+  name: "PIPA", from: "GUQIN",
+  about: "This example uses a lute preset as a stand-in for the pipa", year: 1819,
+  place: "Wuxi", tempo: 100, key: "C",
+  harmony: {settle: false},
+  dials: {
+    trills: none, graces: 20, runs: 15, slides: none, bends: 20, tremolo: 50, room: none,
+    rubato: 20, pauses: none, hurries: 20, contrast: 35, touch: none,
+  },
+  drums: {reverb: 6},
+  bass: {
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1]],
+    level: -16, reverb: 14,
+  },
+  chords: {
+    sound: "Lute, synth", player: "LUTE",
+    line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [14, 5, 1]],
+    level: 38, reverb: 23,
+  },
+  lead: {
+    sound: "Lute, synth", player: "LUTE",
+    line: [[0, 5, 1], [2, 6, 1], [4, 5, 1], [6, 3, 2], [9, 5, 1], [11, 3, 1], [13, 1, 1]],
+    level: 22, pan: 22, chorus: 0, reverb: 29, moves: none,
+  },
+}

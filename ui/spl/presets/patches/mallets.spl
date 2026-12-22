@@ -1,0 +1,461 @@
+# PATCHES: MALLETS: bars, bells, glass and metal, music boxes
+# Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
+use "presets"
+let presets = []
+
+# ---- mallets
+
+push(presets, patch({
+  name: "Vibraphone, FM", cat: "Mallets", group: "Mallets", home: 60, tags: ["mallet"],
+  about: "Three operators with the recorded vibraphone's bar.",
+  patch: {
+    algo: 2, keytrack: 35, panMode: 3, width: 35,
+    ops: [
+      {type: "FM", ratio: 9, level: 24, vel: 80, env: {a: 0, d: 700, s: 0, r: 500}},
+      {type: "FM", vel: 60, env: {a: 0, d: 2500, s: 0, r: 1200}},
+      {type: "FM", ratio: 15, level: 13, vel: 80, env: {a: 0, d: 300, s: 0}},
+      {type: "SAMPLE", level: 60, sample: "VIBRAPHONE", vel: 60, env: {a: 0, d: 2500, s: 0, r: 1200}},
+    ],
+    lfo: [
+      {},
+      {shape: 0, rate: 86, depth: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 3, dst: "VOICE VOLUME", amt: 30}, {src: 7, dst: "LFO 2 AMOUNT", amt: 100}],
+  },
+}))
+
+push(presets, patch({
+  name: "Marimba, sampled", cat: "Mallets", group: "Mallets", home: 60, tags: ["mallet"],
+  about: "A recorded marimba.",
+  patch: {
+    cut: 74, keytrack: 50, fenv: 10, menv: {a: 0, d: 150, r: 200}, panMode: 3, width: 40,
+    ops: [{type: "SAMPLE", sample: "MARIMBA", vel: 65, env: {a: 0, d: 1500, s: 0, r: 1200}}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 36}, {src: 7, dst: "CUTOFF", amt: -25}],
+  },
+}))
+
+push(presets, patch({
+  name: "Xylophone, sampled", cat: "Mallets", group: "Mallets", home: 72, tags: ["mallet"],
+  about: "A recorded xylophone, dry and hard.",
+  patch: {
+    cut: 96, keytrack: 40, panMode: 3, width: 35,
+    ops: [{type: "SAMPLE", sample: "XYLOPHONE", vel: 60, env: {a: 0, d: 1200, s: 0, r: 1000}}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "CUTOFF", amt: -20}],
+  },
+}))
+
+push(presets, patch({
+  name: "Steel pans, sampled", cat: "Mallets", group: "Mallets", home: 60, tags: ["mallet"],
+  about: "Recorded steel pans.",
+  patch: {
+    cut: 98, keytrack: 35, panMode: 3,
+    ops: [{type: "SAMPLE", sample: "STEEL DRUMS", vel: 60, env: {a: 0, d: 2000, s: 0, r: 1500}}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 24}, {src: 7, dst: "CUTOFF", amt: -25}],
+  },
+}))
+
+push(presets, patch({
+  name: "Gamelan, FM", cat: "Mallets", group: "Mallets", tags: ["mallet"],
+  about: "Bronze-like operators struck with a recorded wooden bar.",
+  patch: {
+    algo: 2, filter: 0, keytrack: 35, panMode: 2, width: 40,
+    ops: [
+      {type: "FM", ratio: 6, level: 43, vel: 80, env: {a: 0, d: 1500, s: 0, r: 1000}},
+      {type: "FM", vel: 55, env: {a: 0, d: 3500, s: 0, r: 2000}},
+      {type: "FM", ratio: 10, level: 27, vel: 80, env: {a: 0, d: 900, s: 0, r: 600}},
+      {type: "SAMPLE", level: 60, sample: "BALAFON", vel: 55, env: {a: 0, d: 2000, s: 0, r: 800}},
+    ],
+    mod: [{src: 7, dst: "FM AMOUNT", amt: 30}],
+  },
+}))
+
+push(presets, patch({
+  name: "Log drum, sampled", cat: "Mallets", group: "Mallets", tags: ["mallet"],
+  about: "A recorded log drum; it sounds an octave under the key.",
+  patch: {
+    cut: 104, keytrack: 35,
+    ops: [{type: "SAMPLE", sample: "LOG DRUM", fine: 98, env: {a: 0, d: 800, s: 0, r: 400}}],
+    mod: [{src: 5, dst: "VOICE VOLUME", amt: 20}, {src: 5, dst: "CUTOFF", amt: 18}, {src: 7, dst: "CUTOFF", amt: -25}],
+  },
+}))
+
+push(presets, patch({
+  name: "Mallet into sine", cat: "Mallets", group: "Mallets", tags: ["mallet"],
+  about: "A recorded marimba's knock for the attack, a sine for the note.",
+  patch: {
+    filter: 0,
+    ops: [
+      {
+        type: "SPLICE", wave: 4, pos: 35, sample: "MARIMBA", env: {a: 0, d: 2500, s: 0, r: 800}, snap: 75, posY: 60,
+        posZ: 0, dens: 50,
+      },
+    ],
+    mod: [{src: 5, dst: "TABLE Y", amt: 20}],
+  },
+}))
+
+# A marimba modelled: arched rosewood bars, yarn mallets, a tube under each bar.
+push(presets, patch({
+  name: "Marimba, model", cat: "Mallets", group: "Mallets", home: 60, tags: ["mallet"],
+  about: "Rosewood bars, yarn mallets and a tube under each bar.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 6, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A vibraphone modelled, its motor off. MOTOR turns the fans in the tubes.
+push(presets, patch({
+  name: "Vibraphone, model", cat: "Mallets", group: "Mallets", home: 60, tags: ["mallet"],
+  about: "Aluminium bars with the motor off.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 7, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A xylophone modelled: short hard bars tuned to the twelfth, hard rubber mallets.
+push(presets, patch({
+  name: "Xylophone, model", cat: "Mallets", group: "Mallets", home: 72, tags: ["mallet"],
+  about: "Short hard bars under hard rubber mallets.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 8, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A glockenspiel modelled: steel bars, plastic mallets, no tubes.
+push(presets, patch({
+  name: "Glockenspiel, model", cat: "Mallets", group: "Mallets", home: 84,
+  tags: ["mallet"],
+  about: "Steel bars under plastic mallets, with no tubes. Play it from C5 up.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 9, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A steel pan modelled: a dented note whose octave and twelfth swell in after the strike.
+push(presets, patch({
+  name: "Steel pan, model", cat: "Mallets", group: "Mallets", home: 60, tags: ["mallet"],
+  about: "A dented note whose octave and twelfth swell in after the strike.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 15, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# The vibraphone with its motor on.
+# ---- bells
+
+push(presets, patch({
+  name: "FM bell", cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "Four operators and a long, bright ring.",
+  patch: {
+    algo: 2, filter: 0, keytrack: 35, panMode: 3,
+    ops: [
+      {type: "FM", ratio: 8, level: 59, vel: 80, env: {a: 0, d: 2000, s: 0, r: 1500}},
+      {type: "FM", vel: 55, env: {a: 0, d: 4000, s: 0, r: 2500}},
+      {type: "FM", ratio: 12, level: 32, vel: 80, env: {a: 0, d: 800, s: 0, r: 600}},
+      {type: "FM", ratio: 5, level: 50, vel: 55, env: {a: 0, d: 3000, s: 0, r: 2000}},
+    ],
+    mod: [{src: 7, dst: "FM AMOUNT", amt: 30}],
+  },
+}))
+
+push(presets, patch({
+  name: "Ring-mod bell", cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "Oscillators multiplied together: a bell with no clear note.",
+  patch: {
+    algo: 7, cut: 102, keytrack: 35, panMode: 3,
+    ops: [
+      {type: "OSC", ratio: 8, vel: 55, env: {a: 0, d: 2500, s: 0, r: 1500}},
+      {type: "OSC", vel: 55, env: {a: 0, d: 2500, s: 0, r: 1500}},
+      {type: "OSC", wave: 1, ratio: 10, vel: 55, env: {a: 0, d: 1500, s: 0, r: 1000}},
+      {type: "OSC", ratio: 5, vel: 55, env: {a: 0, d: 1500, s: 0, r: 1000}},
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "CUTOFF", amt: -25}],
+  },
+}))
+
+push(presets, patch({
+  name: "Tubular bells, sampled", cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "Recorded orchestral chimes.",
+  patch: {
+    cut: 100, keytrack: 40, panMode: 3,
+    ops: [{type: "SAMPLE", sample: "TUBULAR BELLS", vel: 60, env: {a: 0, d: 6000, s: 0, r: 3000}}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "CUTOFF", amt: -30}],
+  },
+}))
+
+push(presets, patch({
+  name: "Church bell, sampled", cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "A recorded tower bell; the pitch heard is not the key's.",
+  patch: {
+    cut: 106, keytrack: 35,
+    ops: [{type: "SAMPLE", sample: "CHURCH BELL", vel: 60, env: {a: 0, d: 8000, s: 0, r: 4000}}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 16}, {src: 7, dst: "CUTOFF", amt: -30}],
+  },
+}))
+
+push(presets, patch({
+  name: "Gong, sampled", cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "A recorded gong with an FM shimmer; no clear note.",
+  patch: {
+    cut: 78,
+    ops: [
+      {type: "SAMPLE", sample: "GONG", vel: 60, env: {a: 0, d: 8000, s: 0, r: 4000}},
+      {type: "FM", ratio: 4, level: 22, fb: 50, vel: 90, env: {a: 0, d: 3000, s: 0, r: 2000}},
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 18}, {src: 7, dst: "OP B LEVEL", amt: 40}],
+  },
+}))
+
+push(presets, patch({
+  name: "Bell tree, sampled", cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "A recorded bell tree and wind chimes: a glitter with no note.",
+  patch: {
+    cut: 108, panMode: 2, width: 50,
+    ops: [
+      {type: "SAMPLE", sample: "BELL TREE", env: {a: 0, d: 3000, s: 0, r: 1500}},
+      {type: "SAMPLE", level: 40, sample: "WIND CHIMES", env: {a: 0, d: 3000, s: 0, r: 1500}},
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 14}, {src: 7, dst: "CUTOFF", amt: -25}],
+  },
+}))
+
+push(presets, patch({
+  name: "Wavetable bells", cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "A wavetable of bells, plain and long.",
+  patch: {
+    cut: 94, keytrack: 35, panMode: 3,
+    ops: [
+      {
+        type: "TABLE", vel: 55, env: {a: 0, d: 3000, s: 0, r: 1500}, table: "BELLS",
+        morph: {on: 1, stages: [{to: 7, time: 2500, sync: 0}]},
+      },
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 16}, {src: 7, dst: "TABLE X", amt: 30}],
+  },
+}))
+
+push(presets, patch({
+  name: "Bell plate, model", cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "A struck bell's own modes; the pitch is an octave or two under the key.",
+  patch: {
+    filter: 0,
+    ops: [{type: "PHYS", wave: 3, pos: 90, env: {a: 0, d: 8000, s: 100, r: 3000}, damp: 20, posY: 30, posZ: 0, dens: 50}],
+    mod: [{src: 5, dst: "TABLE X", amt: 30}],
+  },
+  note: "a bank of ringing modes, struck: harder is brighter",
+}))
+
+push(presets, patch({
+  name: "Ratio bell", cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "Two operators in simple ratios, clear and long.",
+  patch: {
+    filter: 0, width: 60,
+    ops: [
+      {type: "FM", env: {a: 0, d: 5000, s: 0, r: 2200}, chorus: 2.01},
+      {type: "FM", level: 45, env: {a: 0, d: 2600, s: 0, r: 1400}, chorus: 3.17},
+    ],
+    mod: [{src: 5, dst: "OP B LEVEL", amt: 40}],
+  },
+  note: "two sines, each doubled at a ratio: 2.01 and 3.17 ring like a bell",
+}))
+
+# Crotales modelled: small thick bronze discs that ring for many seconds.
+push(presets, patch({
+  name: "Crotales, model", cat: "Mallets", group: "Bells", home: 84, tags: ["strike"],
+  about: "Small thick bronze discs that ring for many seconds.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 11, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# Orchestral chimes modelled: hanging tubes, the note heard an octave under what they sound.
+push(presets, patch({
+  name: "Tubular bells, model", cat: "Mallets", group: "Bells", home: 60, tags: ["strike"],
+  about: "Hanging tubes; the note heard is an octave under what they sound.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 12, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# ---- glass and metal
+
+push(presets, patch({
+  name: "Glass harmonica", cat: "Mallets", group: "Glass and metal", tags: ["held"],
+  about: "A recorded wine glass, rubbed, over bell partials.",
+  patch: {
+    cut: 102, keytrack: 35, width: 70,
+    ops: [
+      {type: "SAMPLE", sample: "WINE GLASS", vel: 40, env: {a: 150, d: 4000, s: 90, r: 1500}},
+      {type: "TABLE", pos: 10, level: 30, vel: 40, env: {a: 200, d: 4000, r: 1500}, table: "BELL PARTIALS"},
+    ],
+    lfo: [
+      {rate: 40, depth: 33},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "VOICE VOLUME", amt: 30}, {src: 5, dst: "CUTOFF", amt: 8}, {src: 7, dst: "LFO 1 AMOUNT", amt: 67}],
+  },
+}))
+
+push(presets, patch({
+  name: "Steel disc, model", cat: "Mallets", group: "Glass and metal", tags: ["strike"],
+  about: "A struck steel disc that rings for many seconds.",
+  patch: {
+    filter: 0, width: 60,
+    ops: [
+      {type: "PHYS", wave: 6, pos: 100, env: {a: 0, d: 9000, s: 100, r: 4000}, damp: 15, posY: 20, posZ: 0, dens: 50},
+      {
+        type: "PHYS", wave: 7, pos: 70, level: 50, pan: 30, env: {a: 0, d: 6000, s: 100, r: 3000}, damp: 30, posY: 40,
+        posZ: 0, dens: 50,
+      },
+    ],
+    mod: [{src: 5, dst: "TABLE X", amt: 25}],
+  },
+}))
+
+push(presets, patch({
+  name: "Glass partials", cat: "Mallets", group: "Glass and metal", tags: ["strike"],
+  about: "Sine waves at a glass's ratios, a little sharp.",
+  patch: {
+    filter: 0, width: 50,
+    ops: [
+      {
+        type: "ADD", pos: 110, env: {a: 0, d: 5000, s: 0, r: 2500}, posY: 50, posZ: 0, dens: 50,
+        partials: [100, 40, 60, 20, 45, 10, 30, 0, 20, 0, 12, 0, 0, 0, 0, 0],
+      },
+    ],
+    mod: [{src: 5, dst: "TABLE Y", amt: 10}],
+  },
+  note: "each partial with its own decay, the highs first, pulled a little sharp",
+}))
+
+push(presets, patch({
+  name: "Crystal, sampled", cat: "Mallets", group: "Glass and metal", tags: ["strike"],
+  about: "A recorded synthesiser crystal: a soft ping with a halo.",
+  patch: {
+    cut: 104, panMode: 2, width: 40,
+    ops: [{type: "SAMPLE", sample: "CRYSTAL", env: {a: 0, d: 3000, s: 0, r: 1500}}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "CUTOFF", amt: -25}],
+  },
+}))
+
+push(presets, patch({
+  name: "Bowed glass, sampled", cat: "Mallets", group: "Glass and metal", tags: ["held"],
+  about: "A recorded synthesiser pad like a bow on glass.",
+  patch: {
+    cut: 116,
+    ops: [{type: "SAMPLE", sample: "BOWED GLASS", vel: 30, env: {a: 400, d: 3000, s: 90, r: 2000}}],
+    lfo: [
+      {rate: 35},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 8}, {src: 2, dst: "VOICE PAN", amt: 20}, {src: 7, dst: "CUTOFF", amt: -20}],
+  },
+}))
+
+push(presets, patch({
+  name: "Bright FM decay", cat: "Mallets", group: "Glass and metal", tags: ["strike"],
+  about: "Four operators in a stack, struck and slowly clearing.",
+  patch: {
+    algo: 0, cut: 96,
+    ops: [
+      {type: "FM", ratio: 7, level: 15, env: {a: 0, d: 1500, s: 30, r: 1000}},
+      {type: "FM", ratio: 5, level: 23, env: {a: 0, d: 2000, s: 40, r: 1000}},
+      {type: "FM", level: 30, env: {a: 0, d: 2500, s: 50, r: 1000}},
+      {type: "FM", vel: 35, env: {a: 5, d: 3000, r: 1500}},
+    ],
+    lfo: [
+      {},
+      {shape: 1, rate: 25},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 5, dst: "FM AMOUNT", amt: 20}, {src: 3, dst: "FM AMOUNT", amt: 12}, {src: 7, dst: "FM AMOUNT", amt: 30}],
+  },
+}))
+
+# ---- music box
+
+push(presets, patch({
+  name: "Celesta, sampled", cat: "Mallets", group: "Music box", home: 72, tags: ["hammer"],
+  about: "A recorded celesta, small and round.",
+  patch: {
+    cut: 100, keytrack: 40, fenv: 8, menv: {a: 0, d: 600, r: 400}, panMode: 3, width: 35,
+    ops: [{type: "SAMPLE", sample: "CELESTA", vel: 60, env: {a: 0, d: 3000, s: 0, r: 400}}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "CUTOFF", amt: -25}],
+  },
+}))
+
+push(presets, patch({
+  name: "Music box, sampled", cat: "Mallets", group: "Music box", home: 72, tags: ["pluck"],
+  about: "A recorded music box.",
+  patch: {
+    cut: 127, panMode: 3, width: 25,
+    ops: [{type: "SAMPLE", sample: "MUSIC BOX", vel: 10, env: {a: 0, d: 2500, s: 0, r: 2000}}],
+    mod: [{src: 7, dst: "CUTOFF", amt: -20}],
+  },
+  flat: {vel: "a music box's comb is plucked by a pin, the same every time"},
+}))
+
+push(presets, patch({
+  name: "Kalimba, sampled", cat: "Mallets", group: "Music box", home: 60, tags: ["pluck"],
+  about: "A recorded thumb piano.",
+  patch: {
+    cut: 96, keytrack: 40, fenv: 10, menv: {a: 0, d: 200, r: 1500}, panMode: 3,
+    ops: [{type: "SAMPLE", sample: "KALIMBA", vel: 60, env: {a: 0, d: 2000, s: 0, r: 1500}}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 24}, {src: 7, dst: "CUTOFF", amt: -25}],
+  },
+}))
+
+# A celesta modelled: felt hammers on steel plates over wooden boxes.
+push(presets, patch({
+  name: "Celesta, model", cat: "Mallets", group: "Music box", home: 72, tags: ["hammer"],
+  about: "Felt hammers on steel plates over wooden boxes.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 10, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A music box modelled: pins plucking a steel comb on a thin wooden lid.
+push(presets, patch({
+  name: "Music box, model", cat: "Mallets", group: "Music box", home: 72, tags: ["pluck"],
+  about: "Pins plucking a steel comb on a thin wooden lid.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 13, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A kalimba modelled: steel tongues plucked by the thumbs over a box.
+push(presets, patch({
+  name: "Kalimba, model", cat: "Mallets", group: "Music box", home: 60, tags: ["pluck"],
+  about: "Steel tongues plucked by the thumbs over a box.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 14, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))

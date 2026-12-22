@@ -1,31 +1,37 @@
-# NORDIC JAZZ, JAZZ · 88 BPM, straight, 4/4, in C DOR.
-# Run from an empty machine: node tools/genres.js nordic-jazz
-use "genres"
-use "grooves"
-
-genre("NORDIC JAZZ", "GAMELAN")
-tradition("JAZZ")
-tempo(88, 0)
-meter("4/4")
-key("C", "DOR", "DOR")
-harmony("JAZZ", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x...............", H: "x.....x.....x...", R: ".....x....x....."})
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 22, 0)
-chair3("PHYS:BOWED METAL", "GLASS", "SYNTH", "LINE", 22, 1)
-lead("PATCH:TENOR SAX PLAYED", "TENOR SAX", "HORN", "LONG", "NONE", 8, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1970, "Oslo", "stellate")
-placed(0.4518, 0.2408, "parents", ["GAMELAN", "SHAABI", "BEIRUT TARAB", "TARAB", "MUWASHSHAH", "LAUTARI"])
+# NORDIC JAZZ
+let genre = {
+  name: "NORDIC JAZZ", from: "MODAL JAZZ", year: 1970, place: "Oslo", tempo: 88,
+  feel: {swing: 64, loose: false},
+  key: "C",
+  harmony: {
+    follow: "degree", verse: [[1, 1, 6, 6], [1, 1, 7, 4]], chorus: [[1, 6, 2, 5], [1, 4, 7, 5]],
+    bridge: [4, 5, 1, 1], held: true, settle: false, lean: false, split: false,
+  },
+  form: {plan: "arc"},
+  dials: {
+    varies: none, room: 30, drone: none, fours: none, walking: none, comping: none, rich: 35,
+    rubato: 15, swells: 25, touch: 60, space: 68,
+  },
+  drums: {
+    kick: [0],
+    hat: [0, 6, 12],
+    rim: [5, 10],
+    kit: "Jazz kit, sampled", level: 2, dark: 0, reverb: 20,
+  },
+  bass: {
+    line: [[2, 1, 4], [6, 2, 4], [10, 3, 4], [14, 5, 2]],
+    walks: false, level: 22, reverb: 16, effect: none,
+  },
+  chords: {
+    sound: "Glass harmonica", player: "GLASS",
+    line: [[2, 1, 2], [10, 1, 2]],
+    plays: "line", level: 22, dark: 1, pan: -18, chorus: 20, echo: 10, reverb: 36, effect: none,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: "Scooped tenor, sampled",
+    line: [[0, 5, 2], [2, 7, 2], [4, 8, 2], [6, 7, 2], [8, 6, 2], [10, 5, 2], [12, 4, 4]],
+    level: 8, dark: 2, pan: 6, reverb: 37, moves: none,
+  },
+  style: {glue: 2},
+}

@@ -1,31 +1,28 @@
-# ANDALUSI, MAGHREB · 80 BPM, straight, 4/4, in E PHR.
-# Run from an empty machine: node tools/genres.js andalusi
-use "genres"
-use "grooves"
-
-genre("ANDALUSI", "FADO")
-tradition("MAGHREB")
-tempo(80, 0)
-meter("4/4")
-key("E", "PHR", "PHR")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_fado())
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, 17, 0)
-chair3("PHYS:PLUCK", "OUD", "GUITAR", "LINE", 26, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -23, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "NOKIT"])
-
-began(822, "Córdoba", "stellate")
-placed(0.4252, 0.5396, "parents", ["FADO", "REBETIKO", "ABBASID", "TASNIF", "DELTA BLUES", "OLD-TIME"])
+# ANDALUSI: a grave song in three with a bowed rebab beside the lute, the mode falling to its lowered second.
+let genre = {
+  name: "ANDALUSI", from: "ABBASID", group: "MAGHREB", year: 822, place: "Córdoba",
+  tempo: [76, 96], meter: "3/4",
+  feel: {swing: 52},
+  scale: "phrygian", tune_scale: "phrygian",
+  form: {plan: "arc"},
+  dials: {
+    graces: none, melisma: 25, varies: none, answers: 25, unison: 45, drone: 10, rubato: 10,
+    hurries: 20,
+  },
+  drums: {
+    kick: [],
+    rim: [],
+    plays: false, kit: "World kit, sampled", level: -4, reverb: 8,
+  },
+  bass: {sound: "Swelling string drone", line: [[0, 1, 12]], level: 17, reverb: 16},
+  chords: {
+    sound: {"Oud, sampled": 3, "Fiddle, sampled": 2},
+    line: [[0, 5, 2], [2, 4, 2], [4, 3, 2], [6, 2, 2], [8, 1, 4]],
+    level: 26, pan: -9, reverb: 30,
+  },
+  lead: {
+    line: [[[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 4, 4]], [[0, 1, 2], [2, 2, 2], [4, 3, 4], [8, 2, 4]]],
+    level: -23, pan: 16, reverb: 36,
+  },
+  style: {sound: "world"},
+}

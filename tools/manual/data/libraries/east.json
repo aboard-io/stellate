@@ -1,0 +1,229 @@
+{
+ "about": "The east library adds modules for a rack in the East Coast manner. Bright waves are carved by a filter, shaped by envelopes and opened by an amplifier.",
+ "intro": "Every module takes the rack and a name, and returns a map of its jacks. `rack`, `patch` and `play` come with this library from [racks](lib-racks.md). Call `style(r, \"east\")` first for the black panels.\n\nThe usual path is an oscillator, a mixer, a filter and an amplifier, with one envelope on the filter and one on the amplifier. A pitch is a multiple of the note, and a pitch input counts in octaves. A cutoff is a harmonic of the note, so the tone stays even up the keyboard. Times are in milliseconds unless the page says seconds.",
+ "guide": [
+  "racks",
+  "racks#east",
+  "filters"
+ ],
+ "functions": {
+  "oscillator": {
+   "about": "Adds an oscillator that wanders by a few cents, with four waves at once.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "tune": "(number) Its pitch as a multiple of the note: 1 is the note, 2 an octave up, 0.5 an octave down"
+   },
+   "returns": "(map) A map of jacks: inputs `pitch` in octaves, `fm`, `sync` and `pwm`, and outputs `saw`, `pulse`, `tri` and `sine`",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"VIBRATO SAW\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet vib = lfo2(r, \"LFO\", 5.5, 0.01)\npatch(vib.tri, osc.pitch)\npatch(osc.saw, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:vco",
+    "cabinet:vco921",
+    "east:lfo2"
+   ],
+   "notes": "Knobs: TUNE, FINE in octaves, WIDTH for the pulse, and FM AMT."
+  },
+  "ladder": {
+   "about": "Adds a low-pass filter of 24 dB an octave, with three control inputs.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `input`, `cv1`, `cv2` and `cv3`, and the output `out`. The entry `cut` is the id of the node that holds the cutoff, for `set`",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"BASS\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet filter = ladder(r, \"LADDER\")\nlet shape = adsr(r, \"ENV\", 2, 250, 0.1)\nset(filter.cut, \"b\", 3)\npatch(osc.saw, filter.input)\npatch(shape.out, filter.cv1)\npatch(filter.out, r.out)\nplay(r, 300)",
+   "see": [
+    "east:diode",
+    "east:highpass",
+    "cabinet-filters:lowpass904a"
+   ],
+   "notes": "CUTOFF starts at harmonic 8. `cv1` adds up to 24 harmonics and `cv2` up to 6, each with its own knob, and `cv3` adds what it is given. REGEN past 1 makes the filter sing."
+  },
+  "highpass": {
+   "about": "Adds a high-pass filter, which thins the bottom of a sound.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: the input `input` and the output `out`",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"THIN SAW\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet thin = highpass(r, \"HIGH PASS\")\nset(\"highpass.hp\", \"hz\", 6)\npatch(osc.saw, thin.input)\npatch(thin.out, r.out)\nplay(r, 300)",
+   "see": [
+    "east:ladder",
+    "cabinet-filters:highpass904b"
+   ],
+   "notes": "CUTOFF starts at 1, the note itself. PEAK lifts the sound around it."
+  },
+  "filterbank": {
+   "about": "Adds four fixed bands with a level for each. Raise one to give a plain wave a vowel.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: the input `input` and the output `out`",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"NASAL\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet bank = filterbank(r, \"BANK\")\npatch(osc.pulse, bank.input)\npatch(bank.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-filters:filterbank914",
+    "cabinet-filters:fixedfilter907"
+   ],
+   "notes": "Its knobs are LOW, MID, HIGH and AIR. The bands are harmonics of the note, so they move with the key."
+  },
+  "diode": {
+   "about": "Adds a diode ladder filter, thin and squelchy, for acid bass lines.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `input`, `cv` for the envelope and `accent` for the velocity, and the output `out`",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"ACID\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet filter = diode(r, \"DIODE\")\nlet shape = adsr(r, \"ENV\", 1, 200, 0)\nlet hard = velocity(r, \"ACCENT\")\npatch(osc.saw, filter.input)\npatch(shape.out, filter.cv)\npatch(hard.out, filter.accent)\npatch(filter.out, r.out)\nplay(r, 300)",
+   "see": [
+    "east:ladder",
+    "east:velocity"
+   ],
+   "notes": "CUTOFF starts at harmonic 3, REGEN at 0.55, ENV MOD at 16 harmonics and ACCENT at 10."
+  },
+  "velocity": {
+   "about": "Adds a jack that says how hard the key was struck.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: the output `out`, 0 to 1",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"TOUCH\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet hard = velocity(r, \"VELOCITY\")\nlet loud = amp(r, \"VCA\")\npatch(osc.tri, loud.input)\npatch(hard.out, loud.cv)\npatch(loud.out, r.out)\nplay(r, 300)",
+   "see": [
+    "east:diode",
+    "east:amp"
+   ]
+  },
+  "adsr": {
+   "about": "Adds an envelope that follows the key: up, down to a held level, and down to nothing when the key lifts.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "attack": "(number) The time to the top, in milliseconds",
+    "decay": "(number) The time down to the held level, in milliseconds. The release starts at the same length",
+    "sustain": "(number) The held level, 0 to 1"
+   },
+   "returns": "(map) A map of jacks: the output `out`, 0 to 1",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"ORGAN SWELL\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet shape = adsr(r, \"ENV\", 60, 200, 0.8)\nlet loud = amp(r, \"VCA\")\npatch(osc.pulse, loud.input)\npatch(shape.out, loud.cv)\npatch(loud.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:env",
+    "cabinet:envelope911",
+    "east:amp"
+   ]
+  },
+  "amp": {
+   "about": "Adds an amplifier: the signal multiplied by a control. With nothing in the control it is silent.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `input` and `cv`, and the output `out`",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"STAB\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet shape = adsr(r, \"ENV\", 1, 120, 0)\nlet loud = amp(r, \"VCA\")\npatch(osc.saw, loud.input)\npatch(shape.out, loud.cv)\npatch(loud.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:vca",
+    "east:adsr",
+    "cabinet-filters:vca902"
+   ]
+  },
+  "mixer4": {
+   "about": "Adds a mixer of four signals, each with its own level.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `in1` to `in4`, and the output `out`",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"TWO OSCS\")\nlet a = oscillator(r, \"OSC 1\", 1)\nlet b = oscillator(r, \"OSC 2\", 1.004)\nlet mix = mixer4(r, \"MIXER\")\npatch(a.saw, mix.in1)\npatch(b.saw, mix.in2)\npatch(mix.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:mixer",
+    "cabinet-control:mixercp3",
+    "racks:set"
+   ],
+   "notes": "To set a level from a script, name its node: `set(\"mixer.g3\", \"amt\", 0.35)` turns the third input of MIXER down."
+  },
+  "noisesource": {
+   "about": "Adds white noise and a darker noise beside it.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: outputs `white` and `color`",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"WIND\")\nlet hiss = noisesource(r, \"NOISE\")\nlet shape = adsr(r, \"ENV\", 500, 800, 0.4)\nlet loud = amp(r, \"VCA\")\npatch(hiss.color, loud.input)\npatch(shape.out, loud.cv)\npatch(loud.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:noise",
+    "cabinet:noise903a"
+   ],
+   "notes": "COLOR sets how dark `color` is, as a harmonic of the note. LEVEL starts at 0.5."
+  },
+  "lfo2": {
+   "about": "Adds a slow oscillator at a speed in hertz, the same on every key.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "rate": "(number) Cycles in a second",
+    "depth": "(number) How far it swings to each side of 0. Into a pitch input, 0.01 is a gentle vibrato"
+   },
+   "returns": "(map) A map of jacks: outputs `tri` and `square`",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"SWEEP\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet filter = ladder(r, \"LADDER\")\nlet slow = lfo2(r, \"LFO\", 2, 1)\npatch(osc.saw, filter.input)\npatch(slow.tri, filter.cv2)\npatch(filter.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:lfo",
+    "cabinet:lfo901"
+   ]
+  },
+  "ringmod": {
+   "about": "Multiplies two signals, so that only the sums and differences of their pitches are heard.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `x` and `y`, and the output `out`",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"METAL\")\nlet a = oscillator(r, \"OSC 1\", 1)\nlet b = oscillator(r, \"OSC 2\", 2.76)\nlet ring = ringmod(r, \"RING\")\npatch(a.sine, ring.x)\npatch(b.sine, ring.y)\npatch(ring.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west:balanced",
+    "cabinet-filters:shifter1630"
+   ]
+  },
+  "samplehold": {
+   "about": "Adds a random control that takes a new value eight times a second.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "slew": "(number) How long it slides to each new value, in milliseconds. 0 jumps",
+    "depth": "(number) How far the values reach to each side of 0"
+   },
+   "returns": "(map) A map of jacks: the output `out`",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"BURBLE\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet filter = ladder(r, \"LADDER\")\nlet dice = samplehold(r, \"S AND H\", 15, 2)\npatch(osc.saw, filter.input)\npatch(dice.out, filter.cv2)\npatch(filter.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:random",
+    "east:lag",
+    "west:uncertainty"
+   ]
+  },
+  "lag": {
+   "about": "Slows the changes of a control, so that a jump becomes a slide.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: the input `input` and the output `out`",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"SLIDING DICE\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet dice = samplehold(r, \"DICE\", 0, 1)\nlet slide = lag(r, \"LAG\")\npatch(dice.out, slide.input)\npatch(slide.out, osc.pitch)\npatch(osc.tri, r.out)\nplay(r, 300)",
+   "see": [
+    "east:samplehold",
+    "east:attenuator"
+   ],
+   "notes": "RISE and FALL are in seconds, and both start at 0.08."
+  },
+  "attenuator": {
+   "about": "Adds a level between the two ends of a cable. Below 0 it turns the signal upside down.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: the input `input` and the output `out`",
+   "example": "use \"east\"\ntrack.select t=2\nlet r = rack(\"SMALLER STEPS\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet dice = samplehold(r, \"DICE\", 0, 1)\nlet less = attenuator(r, \"LESS\")\nset(\"less.g\", \"amt\", 0.2)\npatch(dice.out, less.input)\npatch(less.out, osc.pitch)\npatch(osc.pulse, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-control:attenuators995",
+    "racks:set"
+   ],
+   "notes": "AMOUNT starts at 0.5."
+  }
+ }
+}

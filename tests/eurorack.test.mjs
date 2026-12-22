@@ -20,14 +20,26 @@ test('every module makes a panel of whole HP, says what it takes, and each of it
     for (const j of m.jacks.filter(q => q.dir === 'out' && q.kind !== 'j')) { const g = clone(r.graph); R.wire(g, MC.NODES, { from: j.node, out: j.port, to: 'out', in: 0 }); const e = R.entry(g, 'T'); assert(!e.error, d.title + ' ' + j.name + ': ' + e.error); }
   }
 });
+test('a knob says its size and its cap: the panel makes room for it, a script keeps both, another size or cap is refused', async () => {
+  const g0 = await blank(1, 104), mod = more => `use "euro"\n\n# @module MY FOLD\n# Folds a sound over at its FOLD.\ndef myfold(r, name)\n  let m = unit(r, name, "SHAPE", 25, 40, 30, "")\n  let f = node(m, "f", "FOLD", {in: "IN"}, {out: "OUT"}, {fold: "FOLD"})\n  dialed(f, "fold", 2, "x", 0, 10)\n${more}  return {input: jack(f, 0), out: jack(f, 0)}\nend\n`;
+  const put = async more => { const o = K.own(mod(more)); assert(!o.error, o.error); return R.addModule(g0, o.defs[0], 0, lib); }, wide = r => K.places(r.graph).list[0].hp, dial = r => r.graph.nodes.find(n => n.dial).dial.fold;
+  const plain = await put(''), mid = await put('  capped(f, "fold", "md", "red")\n'), big = await put('  capped(f, "fold", "lg", "violet")\n'); for (const r of [plain, mid, big]) assert(r.ok, r.error);
+  assert.deepEqual([wide(plain), wide(mid), wide(big)], [4, 4, 8]); assert.deepEqual([dial(mid).size, dial(mid).cap, dial(mid).unit, dial(mid).high], ['md', 'red', 'x', 10], 'over the dial that is there');
+  const back = await R.run(A.rackScript(R.entry(big.graph, 'T')), { lib }); assert(back.ok, back.error); assert.deepEqual(back.built[0].graph.nodes.map(n => n.dial), big.graph.nodes.map(n => n.dial));
+  for (const [size, cap] of [['huge', 'red'], ['lg', 'tartan']]) { const r = await put(`  capped(f, "fold", "${size}", "${cap}")\n`); assert(!r.ok); }
+});
+test('a module with every sort of part, of every size, still stands in 3U', () => {
+  const k = (name, kind, size) => ({ name, node: name, param: 'v', value: 0, dial: { kind, size } }), m = { name: 'ALL', nodes: [], euro: 'YOURS', knobs: [k('A', 'knob', 'lg'), k('B', 'knob', 'md'), k('C', 'knob'), k('D', 'switch'), ...'EFGHI'.split('').map(q => k(q, 'slider'))], jacks: [{ name: 'IN', dir: 'in', node: 'a', port: 0 }, { name: 'OUT', dir: 'out', node: 'a', port: 0 }] };
+  const L = K.panel(m, q => q.dial); assert.equal(L.cells.length, 11); assert(L.hp < 30); for (const c of L.cells) assert(c.x >= -1 && c.x + c.w <= L.w + 1 && c.y + c.h <= K.BODY + 1, c.part.name);
+});
 test('modules make way for one set down among them, and a row that is full refuses', async () => {
-  let g = await blank(2, 40); for (const t of ['LADDER', 'VCA', 'LFO', 'FOLDER', 'SWARM']) { const r = await R.addModule(g, def(t), 0, lib); g = r.graph; }
-  assert.deepEqual(at(g), { LADDER: [0, 0], VCA: [0, 8], LFO: [0, 16], FOLDER: [0, 20], SWARM: [0, 24] });
+  let g = await blank(2, 48); for (const t of ['LADDER', 'VCA', 'LFO', 'FOLDER', 'SWARM']) { const r = await R.addModule(g, def(t), 0, lib); g = r.graph; }
+  assert.deepEqual(at(g), { LADDER: [0, 0], VCA: [0, 11], LFO: [0, 19], FOLDER: [0, 23], SWARM: [0, 31] });
   assert(K.move(g, 'LFO', 0, 0)); assert.equal(at(g).LFO[1], 0); assert.equal(at(g).LADDER[1], 4); const xs = K.places(g).list.map(m => [m.x, m.x + m.hp]).sort((a, b) => a[0] - b[0]); xs.reduce((e, [a, b]) => (assert(a >= e, 'none over another'), b), 0);
-  assert(K.move(g, 'SWARM', 1, 90)); assert.deepEqual(at(g).SWARM, [1, 32], 'as far right as the case goes');
+  assert(K.move(g, 'SWARM', 1, 90)); assert.deepEqual(at(g).SWARM, [1, 33], 'as far right as the case goes');
   const r = await R.addModule(g, def('SEQUENCER'), 0, lib); g = r.graph; assert.equal(at(g).SEQUENCER[0], 1, 'the first room there is'); const was = JSON.stringify(g); assert.equal(K.move(g, 'SEQUENCER', 0, 0), false); assert.equal(JSON.stringify(g), was, 'refused, and nothing moved');
   assert.equal(K.move(g, 'LFO', 2, 0), false, 'no third row');
-  const u = K.usage(g); assert.equal(u[0].hp, 24); assert.equal(u[1].hp, 27); assert.deepEqual(u[0].over, []); K.start(g, { depth: 20, plus: 50 }); assert.deepEqual(K.usage(g)[0].over, ['depth', 'plus']);
+  const u = K.usage(g); assert.equal(u[0].hp, 31); assert.equal(u[1].hp, 34); assert.deepEqual(u[0].over, []); K.start(g, { depth: 20, plus: 50 }); assert.deepEqual(K.usage(g)[0].over, ['depth', 'plus']);
   K.start(g, { rows: 1 }); const { rows } = K.places(g); assert(rows.length > 1 && rows[1].length, 'a smaller case: what has no room is outside it, not lost'); assert(K.usage(g)[1].over.includes('case'));
   R.removeModule(g, 'LFO'); assert(!g.case.mods.LFO);
 });

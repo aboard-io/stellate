@@ -169,7 +169,7 @@ LO.PATHS = Object.assign(LO.PATHS || {}, {
   'drum.accent': [['lo.tool', { value: 0 }, DRUM], ['drum.hit', {}, DRUM], ['lo.tool', { value: 1 }, DRUM]], 'drum.accentStep': [['lo.tool', { value: 0 }, DRUM], ['drum.hit', {}, DRUM], ['lo.tool', { value: 2 }, DRUM]], 'drum.velocity': [['lo.tool', { value: 0 }, DRUM], ['drum.hit', {}, DRUM], ['lo.tool', { value: 3 }, DRUM]],
   'sel.toggle': [['roll.draw', {}, PITCHED], ['note.add', {}, PITCHED], ['roll.select', {}, PITCHED]], 'sub.add': [['roll.sub', {}, PITCHED]],
   'sample.use': [['sample.audition', {}]], 'sample.play': [['sample.audition', {}]], 'sample.chop': [['sample.audition', {}]], 'sample.toKit': [['sample.audition', {}]],
-  'track.add': [['track.remove', {}]], 'track.addPreset': [['track.remove', {}]], 'track.dup': [['track.remove', {}]], // (a full song, eight tracks, takes none: one away first)
+  'track.add': [['track.remove', {}]], 'track.addPreset': [['track.remove', {}]], 'track.dup': [['track.remove', {}]], // (a full song takes none: one away first)
   'table.delFrame': [['op.kind', { type: 'TABLE' }], ['table.new', {}], ['table.addFrame', {}]], 'table.dupFrame': [['op.kind', { type: 'TABLE' }], ['table.new', {}]], 'table.open': [['op.kind', { type: 'TABLE' }, PITCHED], ['op.kind', { type: 'SAMPLE' }, DRUM], ['lo.card', { card: 'table' }, DRUM]], // (a track with no wavetable: TABLE offers the ones that have one)
   'mod.src': [['mod.add', {}]], 'mod.dst': [['mod.add', {}]], 'mod.group': [['mod.add', {}]], 'mod.amt': [['mod.add', {}]], 'mod.remove': [['mod.add', {}]],
   'mix.slot': [['insert.add', {}]], 'insert.bypass': [['insert.add', {}]], 'insert.copy': [['insert.add', {}]], 'insert.move': [['insert.add', {}], ['insert.add', {}]], 'insert.type': [['insert.add', {}]],

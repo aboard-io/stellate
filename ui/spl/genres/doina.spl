@@ -1,32 +1,33 @@
-# DOINA, BALKAN · 70 BPM, straight, 4/4, in G HAR.
-# Run from an empty machine: node tools/genres.js doina
-use "genres"
-use "grooves"
-
-genre("DOINA", "CHORALE")
-tradition("BALKAN")
-tempo(70, 0)
-meter("4/4")
-practice("FLEXIBLE")
-key("G", "HAR", "HAR")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_chorale())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, -13, 0)
-chair3("PATCH:ACCORDION", "ACCORDION", "KEYS", "LINE", -11, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -16, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1912, "Maramureș", "stellate")
-placed(0.4252, 0.5396, "parents", ["CHORALE", "TAQSIM", "OTTOMAN", "DASTGAH", "ZEMA", "GREGORIAN"])
+# DOINA: a lament without a beat. A held high note, a tumble of ornaments, and a drone that waits.
+let genre = {
+  name: "DOINA", group: "BALKAN", year: 1912, place: "Maramureș", tempo: [48, 62],
+  feel: {swing: 52},
+  key: "G", scale: "harmonic minor", tune_scale: "harmonic minor",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
+    settle: true, lean: true,
+  },
+  form: {even: true},
+  practice: "flexible",
+  dials: {
+    trills: 30, turns: 20, melisma: 30, drone: 25, rubato: 60, pauses: 35, slows: 25,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 6},
+  bass: {
+    sound: "Swelling string drone", player: "DRONE STRING",
+    line: [[0, 1, 16]],
+    level: -13, reverb: 26,
+  },
+  chords: {
+    sound: "Accordion, sampled", player: "ACCORDION",
+    line: [[0, 1, 16]],
+    plays: "line", level: -24, pan: -24, reverb: 41,
+  },
+  lead: {
+    sound: {"Lead singer, sung": 3, "Pan flute, sampled": 2}, player: "SINGER",
+    line: [[[0, 5, 7], [7, 6, 1], [8, 5, 1], [9, 4, 1], [10, 3, 1], [11, 4, 1], [12, 3, 4]], [[0, 8, 5], [5, 7, 1], [6, 6, 1], [7, 5, 1], [8, 6, 1], [9, 5, 5]], [[0, 3, 1], [1, 4, 1], [2, 3, 1], [3, 2, 1], [4, 1, 8]]],
+    in_thirds: true, sings: "MAQAM", level: -16, pan: 16, chorus: 10, reverb: 44,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "world", mix: "BALKAN", glue: 2},
+}

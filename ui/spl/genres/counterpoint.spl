@@ -1,32 +1,30 @@
-# COUNTERPOINT, RENAISSANCE · 100 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js counterpoint
-use "genres"
-use "grooves"
-
-genre("COUNTERPOINT", "CHORALE")
-tradition("RENAISSANCE")
-tempo(100, 0)
-meter("4/4")
-motion_insert(3, "TANK", 6, 16)
-key("G", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse(cycle("CLASSIC"))
-chorus(cycle("CLASSIC"))
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1..5-4..55......", "1...3...5.......", "........4..5.434"])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:CELLO", "CELLO", 0, -12, 0)
-chair3("FM6:PLUCK", "HARPSI", "KEYS", "STAB", 8, 0)
-lead("FM6:PLUCK", "HARPSI", "KEYS", "AABB", "NONE", 11, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1725, "Vienna", "stellate")
-placed(0.4464, 0.6303, "near CHORALE", ["CHORALE", "KHYAL", "BADA KHYAL", "CONTENANCE", "ANTIPHON", "SEANNOS"])
+# COUNTERPOINT
+let genre = {
+  name: "COUNTERPOINT", from: "FRANCO-FLEMI", year: 1725, place: "Vienna", tempo: 100, key: "G",
+  scale: "minor", tune_scale: "minor",
+  harmony: {
+    verse: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 5, 1, 6, 4, 1, 4, 5]],
+    chorus: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 4, 7, 3, 6, 2, 5, 1]],
+  },
+  dials: {
+    trills: 15, turns: 10, thirds: none, hands: 25, swells: none, touch: 45, space: none,
+  },
+  drums: {reverb: 16},
+  bass: {
+    sound: "Cello, sampled", player: "CELLO",
+    line: [[0, 1, 1], [3, 5, 2], [5, 4, 1], [8, 5, 1], [9, 5, 1]],
+    reverb: 43,
+  },
+  chords: {
+    sound: "Harpsichord, sampled", player: "HARPSI",
+    line: [[0, 1, 1], [4, 3, 1], [8, 5, 1]],
+    plays: "chords", level: 8, pan: -14, reverb: 53, grows: none,
+  },
+  lead: {
+    sound: "Harpsichord, sampled", player: "HARPSI",
+    line: [[8, 4, 1], [11, 5, 1], [13, 4, 1], [14, 3, 1], [15, 4, 1]],
+    phrases: "pairs", in_thirds: true, level: 11, pan: 21, chorus: 10, reverb: 57,
+    grows: {type: "TANK", low: 6, high: 16},
+  },
+  style: {glue: 2},
+}

@@ -1,0 +1,269 @@
+{
+ "about": "The cube-paths library makes paths: lists of places in a cube and the times between them. A path moves the point of a sound through its wave cube, and it can be moved, mirrored, stretched, joined and kept in the song.",
+ "intro": "A path is a list such as `[\"dark\", 1, \"bright\", \"2 beats\"]`. A place is `[x, y, z]`, each from 0 to 127, or a name given with [`mark`](lib-cube.md#mark). A path holds 1 to 16 places. A number between two places is a time in bars. A string is a time too: \"3 beats\", \"500 ms\", or a tempo division such as \"1/8\", \"1/4 T\" and \"1/8 DOT\". Two places with no time between them make a jump. A time after the last place is the way back to the first when the path loops.\n\nA map in the list holds settings. With `{loop: 0}` the path loops from place 0. The setting `{release: 2}` makes a held note wait at place 2 until the key is released. With `{smooth: true}` the movement eases in and out of each place. Places count from 0.\n\nThe [cube](lib-cube.md) library brings this library in. `along` and `save_path` need it, so a script that uses them starts with `use \"cube\"`. To hear a path, give it to [`drive`](lib-cube.md#drive).",
+ "guide": [
+  "cubes",
+  "modulation"
+ ],
+ "tableTitle": "Functions the library uses itself",
+ "tableIntro": "These read the items of a path and prepare it for the commands `path.set` and `paths.save`.",
+ "tableExample": "use \"cube-paths\"\nsay cube_time(\"3 beats\", \"my path\")\nsay cube_item([0, 0, 0])",
+ "functions": {
+  "path": {
+   "about": "Checks a path and returns a copy of it.",
+   "params": {
+    "items": "(list) The places, times and settings, in order"
+   },
+   "returns": "the path",
+   "errors": "`path: no places in it`, `a path holds 16` for more than 16 places, or a message with the number of the item that is no place, time or setting",
+   "example": "use \"cube-paths\"\nlet sweep = path([[0, 0, 0], 1, [127, 0, 0], \"2 beats\", {loop: 0}])\nsay sweep",
+   "see": [
+    "cube:drive",
+    "cube-paths:save_path",
+    "cube-paths:steps_path"
+   ]
+  },
+  "slide_path": {
+   "about": "Returns a path with every place moved by the same amount, as a melody is transposed. A place that leaves the cube is brought to its edge when the path is played.",
+   "params": {
+    "by": "(list or number) The move, `[x, y, z]`. A number moves X alone",
+    "p": "(list) The path"
+   },
+   "returns": "the new path",
+   "example": "use \"cube-paths\"\nsay slide_path([[0, 0, 0], 1, [64, 0, 0]], [10, 20, 0])",
+   "see": [
+    "cube-paths:mirror_path",
+    "cube-paths:follow_path"
+   ]
+  },
+  "mirror_path": {
+   "about": "Returns a path mirrored across the middle of the cube, as a melody is inverted. On a mirrored axis a value becomes 127 minus itself.",
+   "params": {
+    "axes": "(string or list) The axes to mirror, as letters: \"y\", \"xz\" or `[\"x\", \"z\"]`",
+    "p": "(list) The path"
+   },
+   "returns": "the new path",
+   "errors": "`mirror_path: the axes are letters x, y and z` for another letter",
+   "example": "use \"cube-paths\"\nsay mirror_path([[10, 20, 0], 1, [100, 64, 0]], \"x\")",
+   "see": [
+    "cube-paths:slide_path",
+    "cube-paths:answer_path"
+   ]
+  },
+  "stretch_path": {
+   "about": "Returns a path with every time multiplied by a number.",
+   "params": {
+    "k": "(number) The number to multiply by, 0 or more. 2 takes twice as long and 0.5 half as long",
+    "p": "(list) The path"
+   },
+   "returns": "the new path",
+   "example": "use \"cube-paths\"\nsay stretch_path([[0, 0, 0], 1, [64, 0, 0], \"500 ms\"], 2)",
+   "see": [
+    "cube-paths:slide_path",
+    "cube-paths:delay_path"
+   ]
+  },
+  "euclid_walk": {
+   "about": "Returns a list with a place for each step. On each hit of an evenly spread rhythm the list goes on to the next place, and between hits it stays.",
+   "params": {
+    "places": "(list) The places to go round, or numbers from 0 to 127 for one axis",
+    "steps": "(whole number) The number of steps",
+    "hits": "(whole number) The number of hits, spread as evenly as the steps allow",
+    "rot": "(whole number) How many steps the rhythm is turned by. 0 leaves it"
+   },
+   "returns": "a list of places, one for each step, for `chip_ticks` or `steps_path`",
+   "example": "use \"cube-paths\"\nsay euclid_walk([0, 64, 127], 8, 3, 0)",
+   "see": [
+    "cube-paths:steps_path",
+    "cube:chip_ticks",
+    "euclid:euclid"
+   ]
+  },
+  "steps_path": {
+   "about": "Returns a path that jumps from place to place and holds each one, round and round. Equal places next to each other become one longer hold.",
+   "params": {
+    "places": "(list) The places, one for each step",
+    "each": "(number or string) How long a step lasts: bars, or a time such as \"1/16\""
+   },
+   "returns": "the path, which loops",
+   "errors": "`a path holds 16` when the places change more than eight times. Each change takes two places",
+   "example": "use \"cube-paths\"\nlet places = euclid_walk([[0, 0, 0], [127, 0, 0]], 8, 3, 0)\nsay steps_path(places, \"1/16\")",
+   "see": [
+    "cube-paths:euclid_walk",
+    "cube-paths:path",
+    "cube:drive"
+   ]
+  },
+  "delay_path": {
+   "about": "Returns a path that waits at its first place before it starts, as the second voice of a canon does.",
+   "params": {
+    "t": "(number or string) How long to wait: bars, or a time such as \"500 ms\"",
+    "p": "(list) The path"
+   },
+   "returns": "the new path",
+   "notes": [
+    "The path gets one more place, so it can start with 15 at most"
+   ],
+   "example": "use \"cube-paths\"\nsay delay_path([[0, 0, 0], 1, [127, 0, 0]], \"2 beats\")",
+   "see": [
+    "cube-paths:follow_path",
+    "cube-paths:then"
+   ]
+  },
+  "then": {
+   "about": "Returns two paths joined into one. A time at the end of the first is the way to the second. Without it the path jumps.",
+   "params": {
+    "a": "(list) The first path",
+    "b": "(list) The second path"
+   },
+   "returns": "the new path",
+   "example": "use \"cube-paths\"\nlet rise = [[0, 0, 0], 1, [127, 0, 0], \"1/4\"]\nlet fall = [[127, 64, 0], 2, [0, 64, 0]]\nsay then(rise, fall)",
+   "see": [
+    "cube-paths:delay_path",
+    "cube-paths:path"
+   ]
+  },
+  "along": {
+   "about": "Returns a path with its names replaced by the places they have in a cube. Any cube can then use the path.",
+   "params": {
+    "c": "(map) The cube, made with `cube` or `cube_as`",
+    "p": "(list) The path"
+   },
+   "returns": "the path, with numbers for places",
+   "errors": "`no place called` when the path has a name that the cube has not. Give the cube the name with `mark` first",
+   "example": "use \"cube\"\nlet c = cube(\"wave\", [2], [\"sine\", \"saw\"])\nmark(c, \"dark\", [10, 0, 0])\nmark(c, \"bright\", [120, 0, 0])\nsay along(c, [\"dark\", \"1/2\", \"bright\", {loop: \"dark\"}])",
+   "see": [
+    "cube:mark",
+    "cube-paths:save_path",
+    "cube:drive"
+   ]
+  },
+  "record": {
+   "about": "Returns a path made from a movement of the hand. It takes up to 15 places spread evenly over the list, keeps their times, and makes the path smooth and looping.",
+   "params": {
+    "g": "(list) Two places or more, each `[x, y, z, ms]` or `{at: [x, y, z], t: ms}`. `ms` is the time from the start in milliseconds"
+   },
+   "returns": "the path",
+   "example": "use \"cube-paths\"\nsay record([[0, 0, 0, 0], [64, 20, 0, 400], [127, 40, 0, 900]])",
+   "see": [
+    "cube-paths:wander",
+    "cube-paths:save_path"
+   ]
+  },
+  "wander": {
+   "about": "Returns a slow smooth path of nine places that starts at a place, strays round it and comes home. It loops.",
+   "params": {
+    "place": "(list) The place to start from and come back to, `[x, y, z]`",
+    "n": "(whole number) The number that picks the walk. The same number gives the same walk"
+   },
+   "returns": "the path",
+   "example": "use \"cube-paths\"\nlet walk = wander([64, 64, 0], 3)\nsay walk[0]\nsay walk[1]\nsay walk[2]",
+   "see": [
+    "cube-paths:record",
+    "cube:drive"
+   ]
+  },
+  "follow_path": {
+   "about": "Returns a path that follows another one, later, at a distance, or both.",
+   "params": {
+    "offset": "(number, string, list or map) A time makes the path start late. A list `[x, y, z]` moves its places. A map such as `{late: 0.5, by: [0, 20, 0]}` does both",
+    "p": "(list) The path"
+   },
+   "returns": "the new path",
+   "example": "use \"cube-paths\"\nlet lead = [[0, 0, 0], 1, [64, 0, 0]]\nsay follow_path(lead, {late: 0.5, by: [0, 20, 0]})",
+   "see": [
+    "cube-paths:delay_path",
+    "cube-paths:slide_path",
+    "cube-paths:answer_path"
+   ]
+  },
+  "answer_path": {
+   "about": "Returns a path that goes back the way another one came, mirrored in Y. The settings of the first path, such as its loop, are left out.",
+   "returns": "the new path",
+   "example": "use \"cube-paths\"\nsay answer_path([[0, 0, 0], 1, [64, 40, 0]])",
+   "see": [
+    "cube-paths:mirror_path",
+    "cube-paths:follow_path"
+   ],
+   "params": {
+    "p": "(list) The path"
+   }
+  },
+  "save_path": {
+   "about": "Keeps a path in the paths of the song under a name. A path that has that name already is replaced.",
+   "params": {
+    "name": "(string) The name",
+    "p": "(list) The path"
+   },
+   "returns": "the name as the song keeps it, in capitals",
+   "errors": "`is a place's name: lay the path through its cube first` when the path has names. Use `along` first",
+   "example": "use \"cube\"\nsay save_path(\"hook\", [[0, 0, 0], 1, [127, 0, 0], {loop: 0}])\nsay song.paths[0].name",
+   "see": [
+    "cube-paths:path_named",
+    "cube-paths:along",
+    "paths.save"
+   ]
+  },
+  "path_named": {
+   "about": "Returns a path that the song keeps, by its name.",
+   "params": {
+    "name": "(string) The name. Small letters and capitals count as the same"
+   },
+   "returns": "the path",
+   "errors": "`path_named: no path called` when the song has none of that name",
+   "example": "use \"cube\"\nsave_path(\"hook\", [[0, 0, 0], 1, [127, 0, 0], {loop: 0}])\nsay path_named(\"hook\")",
+   "see": [
+    "cube-paths:save_path",
+    "cube:drive"
+   ]
+  },
+  "cube_xyz": {
+   "row": true,
+   "about": "Returns a place as three numbers, with 0 for those left out of `p`. An error starts with `where`"
+  },
+  "cube_move": {
+   "row": true,
+   "about": "Returns the place `at` after one move `mv`, which is `[\"slide\", [x, y, z]]` or `[\"mirror\", [1, 0, 0]]`"
+  },
+  "cube_item": {
+   "row": true,
+   "about": "Returns what an item of a path is: \"place\", \"time\", \"set\" for settings, or an empty string"
+  },
+  "cube_time": {
+   "row": true,
+   "about": "Returns a time as `{bars: number}` or `{ms: number}`. An error starts with `where`"
+  },
+  "cube_divs": {
+   "row": true,
+   "about": "Returns the tempo divisions a path can keep, each with its length in bars"
+  },
+  "cube_leg": {
+   "row": true,
+   "about": "Returns a time `t` as the pair `time` and `sync` that `path.set` takes. Ten minutes is the longest"
+  },
+  "cube_moved": {
+   "row": true,
+   "about": "Returns the path `p` with one move `mv` added to every place"
+  },
+  "cube_same": {
+   "row": true,
+   "about": "Returns `true` if two places are equal"
+  },
+  "cube_path": {
+   "row": true,
+   "about": "Returns a path as `path.set` takes it, with its names looked up in the cube `c`"
+  },
+  "cube_point": {
+   "row": true,
+   "about": "Returns the number of the place that a loop or release setting names"
+  },
+  "cube_bounce": {
+   "row": true,
+   "about": "Returns a value brought back inside 0 to 127, as far in as it was out"
+  },
+  "cube_list": {
+   "row": true,
+   "about": "Returns a path that the song keeps, `w`, as a list of places and times"
+  }
+ }
+}

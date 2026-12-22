@@ -33,7 +33,7 @@ const RE = word(NAMES, 'i'), RE_CASED = word(CASED, '');
 // own credits and source paths (ui/CREDITS.txt, ui/samples.json, the library tools), the film clips' sources
 // (tools/clips.json, ui/clips/index.json: their titles), the pronouncing dictionary, the old songs kept as fixtures,
 // the roadmap and its history, the C64 plugin the repository began as (src/*.cpp at the top), and this file.
-const SCOPE = ['ui', 'src/stellate88', 'src/vse88', 'src/machine', 'docs/STELLATE88.md', 'docs/machine', 'docs/datasheet.html', 'tools', 'tests', 'wasm', 'CMakeLists.txt'];
+const SCOPE = ['ui', 'src/stellate88', 'src/vse88', 'src/machine', 'docs/STELLATE88.md', 'docs/machine', 'tools', 'tests', 'wasm', 'CMakeLists.txt'];
 const SKIP = /^(ui\/cards\/[^/]*\.bin$|tools\/cmudict\/|tests\/fixtures\/|ui\/CREDITS\.txt$|tools\/\w*_library\.py$|tools\/make_cube\.py$|tools\/clips\.json$|ui\/clips\/index\.json$|tools\/real_names\.js$|tests\/renamed\.test\.mjs$)/;
 
 function scan() {
@@ -44,6 +44,7 @@ function scan() {
     if (buf.includes(0)) continue; // (binary)
     let off = false;
     buf.toString('utf8').split('\n').forEach((l, i) => {
+      if (/^ui\/(spl\/)?presets\//.test(f)) l = l.replace(/"?was"?: ?\[[^\]]*\]/g, ''); // (the names a preset had: kept so that old songs find it)
       l = l.replace(/Roland Goretzki/g, ''); // (a person: who encoded two of the scores)
       if (/real-names: off/.test(l)) off = true;
       if (!off) { const m = RE.exec(l) || RE_CASED.exec(l); if (m) bad.push(f + ':' + (i + 1) + ' "' + m[1] + '": ' + l.trim().slice(0, 100)); }

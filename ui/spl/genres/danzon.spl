@@ -1,32 +1,35 @@
-# DANZON, AFRO-CUBAN · 84 BPM, swung 25, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js danzon
-use "genres"
-use "grooves"
-
-genre("DANZON", "COUNTRY")
-tradition("AFRO-CUBAN")
-tempo(84, 25)
-meter("4/4")
-motion_insert(3, "BBD", 8, 24)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I V I V IV V I V")
-chorus("I V I V IV V I V")
-bridge(cycle("UP45"))
-
-drums({H: eighths(), R: "x..xx.x.x..xx.x."})
-themes(["...134....3.513.", "..3...3...5.....", "1.2-.......12..."])
-
-drummer("DRUM:DRUM KIT", "STD", 5, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 14, 0)
-chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "STAB", -16, 1)
-lead("ANALOG:CLARINET", "CLARINET", "HORN", "VARY", "NONE", -12, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1879, "Matanzas", "stellate")
-placed(0.3925, 0.5106, "near COUNTRY", ["COUNTRY", "LUNDU", "SON CUBANO", "CATALAN", "CUBAN RUMBA", "PALM-WINE"])
+# DANZON
+let genre = {
+  name: "DANZON", from: "HABANERA", year: 1879, place: "Matanzas", tempo: 84,
+  feel: {swing: 56},
+  scale: "major", tune_scale: "major",
+  harmony: {
+    verse: [[1, 5, 1, 5, 4, 5, 1, 5], [1, 1, 5, 5, 1, 5, 5, 1]],
+    chorus: [[1, 5, 1, 5, 4, 5, 1, 5], [1, {chord: 6, as: "7"}, 2, 2, 5, 5, 1, 1]],
+  },
+  dials: {
+    trills: 25, graces: 20, thirds: 15, broken: none, cross: 15, rubato: none, slows: 15,
+    swells: 15,
+  },
+  drums: {
+    kick: [],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [0, 3, 4, 6, 8, 11, 12, 14],
+    then: [{rim: [0, 2, 4, 6, 8, 10, 12]}],
+    level: 5,
+  },
+  bass: {
+    line: [[0, 1, 3], [3, 5, 3], [6, 1, 2], [8, 1, 4], [12, 5, 4], [16, 1, 3], [19, 5, 3], [22, 1, 2], [24, 3, 4], [28, 5, 4]],
+    level: 14, reverb: 4,
+  },
+  chords: {
+    sound: "Violin, sampled", player: "SOLO VIOLIN",
+    line: [[2, 3, 1], [6, 3, 1], [10, 5, 1]],
+    amp: none, level: -16, pan: -14, reverb: 8,
+  },
+  lead: {
+    sound: "Clarinet, sampled", player: "CLARINET",
+    line: [[0, 1, 1], [2, 2, 2], [11, 1, 1], [12, 2, 1]],
+    level: -12, pan: -6, reverb: 26,
+  },
+}

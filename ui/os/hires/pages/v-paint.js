@@ -1,4 +1,4 @@
-// STELLATE 88 page: VID's PAINT view (docs/STELLATE88.md 43.18), the paint program's screen in the manner of 1988: the
+// STELLATE 88 page: VID's PAINT view (docs/STELLATE88.md 43.18), the paint program's screen in the manner of the old paint programs: the
 // picture big on the left (where VID shows its picture), the toolbox down the right. The canvas is the frame painted,
 // its palette's colours; a stroke is previewed as the pointer moves (the tool run on a copy) and stored on release as
 // one command, paint.stroke, which replays it (os/app/paint.js). The other button draws in the background colour. The

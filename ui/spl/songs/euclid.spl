@@ -62,35 +62,35 @@ song.scale value="PENTA MINOR"
 mix.gain value=4.48
 # one chord the whole song: A minor, held (the wheels are the harmony)
 sequence(0, [["I", "MIN"]])
-preset.load for="fx" slot=2 name="DRUM ROOM"
-preset.load for="fx" slot=0 name="PING-PONG 1/4 T"
-preset.load for="fx" slot=1 name="ENSEMBLE"
+preset.load for="fx" slot=2 name="Drum room"
+preset.load for="fx" slot=0 name="Triplet ping-pong"
+preset.load for="fx" slot=1 name="Ensemble chorus"
 tracks(7)
 
 # ---- the wheels
-drums(0, "KICK 5/16", "BOOM", 58.9, 0, 0, 0, 0)
+drums(0, "KICK 5/16", "Boom kit", 58.9, 0, 0, 0, 0)
 wheel("5 IN 16", 16, 5, 0, 0, 110)
 spare(0, 16, 5, 0, 0, 110, 0)
 pattern.new
 wheel("4 FLOOR", 16, 4, 0, 0, 110)
 spare(0, 16, 5, 0, 0, 110, 0)
 
-drums(1, "CONGA 7/12", "PERC", 69.2, -20, 15, 0, 12)
+drums(1, "CONGA 7/12", "Hand drum kit, sampled", 69.2, -20, 15, 0, 12)
 wheel("7 IN 12", 12, 7, 2, 0, 100)
 hits(12, 2, 0, 1, 90)
 spare(1, 12, 7, 2, 0, 100, 3)
 
-drums(2, "SHAKE 9/16", "PERC", 83.9, 25, 0, 0, 10)
+drums(2, "SHAKE 9/16", "Hand drum kit, sampled", 83.9, 25, 0, 0, 10)
 wheel("9 IN 16", 16, 9, 1, 2, 90)
 hits(16, 3, 2, 4, 80)
 spare(2, 16, 9, 1, 2, 90, 2)
 
-drums(3, "WORLD 3/7", "WORLD PERC", 57.9, 10, 20, 15, 0)
+drums(3, "WORLD 3/7", "World kit, sampled", 57.9, 10, 20, 15, 0)
 wheel("3 IN 7", 7, 3, 0, 0, 100)
 hits(7, 2, 3, 6, 85)
 spare(3, 7, 3, 0, 0, 100, 0)
 
-drums(4, "BELL 5/12", "WORLD PERC", 100, -35, 25, 30, 0)
+drums(4, "BELL 5/12", "World kit, sampled", 100, -35, 25, 30, 0)
 wheel("5 IN 12", 12, 5, 0, 3, 90)
 spare(4, 12, 5, 0, 3, 90, 0)
 
@@ -99,7 +99,7 @@ track.select t=5
 track.mode v=0
 track.rename t=5 value="LOG 4/9"
 track.follow t=5 value=0
-preset.load for="patch" name="LOG DRUM" t=5
+preset.load for="patch" name="Log drum, sampled" t=5
 track.level t=5 value=28.8
 track.pan t=5 value=0
 track.send t=5 k=2 value=20
@@ -120,7 +120,7 @@ track.select t=6
 track.mode v=1
 track.rename t=6 value="BASS 3/8"
 track.follow t=6 value=0
-preset.load for="patch" name="FM BASS" t=6
+preset.load for="patch" name="FM bass" t=6
 track.level t=6 value=54.3
 track.pan t=6 value=0
 pattern.name value="3 IN 8"

@@ -44,7 +44,7 @@ data.sections = [
 
 # ---- 1 DOUBLE HARPSI
 let double_harpsi = {
-  name: "DOUBLE HARPSI", mode: "POLY", level: 74, sends: [0, 0, 18], follow: "OFF", sound: "DOUBLE HARPSI",
+  name: "DOUBLE HARPSI", mode: "POLY", level: 74, sends: [0, 0, 18], follow: "OFF", sound: "Double harpsichord",
 }
 double_harpsi.patterns = [
   {name: "A", "len": 64, notes: [

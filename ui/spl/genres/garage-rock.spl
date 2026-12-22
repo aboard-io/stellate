@@ -1,32 +1,40 @@
-# GARAGE ROCK, HARD-ROCK · 126 BPM, straight, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js garage-rock
-use "genres"
-use "grooves"
-
-genre("GARAGE ROCK", "BLUES")
-tradition("HARD-ROCK")
-tempo(126, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("G", "MIX", "BLUES")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("I IV V IV")
-chorus("I IV V IV")
-bridge(cycle("TWELVE"))
-
-drums({K: "x...x...x...x...", S: "....x.......x...", H: "x.x.xxx.x.x.x.x.", R: ".......x........"})
-themes([".1164....6..1..5", "..1...5...1.....", ".4.5..5...21.2.."])
-
-drummer("DRUM:DRUM KIT", "STD", -1, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 32, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 18, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "VARY", "CRUNCH", -15, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1963, "Portland", "stellate")
-placed(0.4061, 0.4483, "parents", ["BLUES", "ENGLISHPSYCH", "ROOTS ROCK", "PROTO-PUNK", "DEADPAN GLAM", "PROG FOLK"])
+# GARAGE ROCK
+let genre = {
+  name: "GARAGE ROCK", from: "BEAT GROUP", group: "HARD-ROCK", year: 1963, place: "Portland",
+  tempo: 126, key: "G", tune_scale: "blues",
+  harmony: {
+    follow: "semitone", verse: [[1, 4, 5, 4], [1, 4, 7, 4]],
+    chorus: [[1, 4, 5, 4], [1, 7, 4, 5]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    lean: false, split: false,
+  },
+  dials: {
+    bends: 15, thirds: none, stops: 15, walking: none, strum: none, fills: none, claps: 15,
+    hurries: 5, dirt: 40, wear: 20,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    hat: [0, 2, 4, 5, 6, 8, 10, 12, 14],
+    open_hat: [],
+    rim: [7],
+    kit: "Power kit, sampled", reverb: 18, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    sound: "Picked bass, sampled",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 5, 1], [10, 5, 1], [12, 5, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 4, 1], [26, 4, 1], [28, 3, 1], [30, 2, 1]],
+    level: 32, reverb: 0, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "Crunch guitar, sampled",
+    line: [[2, 1, 1], [6, 5, 1], [10, 1, 1]],
+    amp: "crunch", level: 18, dark: 0, pan: -9, chorus: 15, echo: 0, reverb: 25, effect: none,
+    moves: none, grows: none,
+  },
+  lead: {
+    sound: "Soprano quartet, sung", player: "CHOIR",
+    line: [[1, 4, 1], [3, 5, 1], [6, 5, 1], [10, 2, 1], [11, 1, 1], [13, 2, 1]],
+    sings: "PUNK", level: -15, dark: 0, pan: 1, chorus: 0, reverb: 31,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+    grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  style: {sound: "hard-rock", mix: "PUNK"},
+}

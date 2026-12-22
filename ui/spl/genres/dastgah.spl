@@ -1,34 +1,33 @@
-# DASTGAH, PERSIAN · 76 BPM, straight, 4/4, in G SHUR.
-# Run from an empty machine: node tools/genres.js dastgah
-use "genres"
-use "grooves"
-
-genre("DASTGAH", "CHORALE")
-tradition("PERSIAN")
-tempo(76, 0)
-meter("4/4")
-temperament("SHUR")
-key("G", "SHUR", "SHUR")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_chorale())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, -13, 0)
-chair3("PATCH:OUD", "OUD", "GUITAR", "LINE", 23, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -13, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1925, "Tehran", "stellate")
-placed(0.4252, 0.5396, "parents", ["CHORALE", "TAQSIM", "OTTOMAN", "DOINA", "ZEMA", "GREGORIAN"])
-
-notes("Listen for the lowered second in the Shur tuning preset")
+# DASTGAH: a voice without a beat, and a lute that says each phrase again a moment later. It starts low, climbs,
+# and falls home.
+let genre = {
+  name: "DASTGAH", group: "PERSIAN",
+  about: "Listen for the lowered second in the Shur tuning preset", year: 1925, place: "Tehran",
+  tempo: [52, 68],
+  feel: {swing: 52},
+  key: "G", scale: "shur", tune_scale: "shur", tuning: "SHUR",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
+    settle: true, lean: true,
+  },
+  form: {plan: "arc", energy: "arc", even: true},
+  practice: "flexible",
+  dials: {
+    trills: 35, graces: 20, melisma: 30, tremolo: 15, leaps: 15, answers: 15, rubato: 55,
+    pauses: 30,
+  },
+  drums: {plays: false, kit: "World kit, sampled", reverb: 11},
+  bass: {sound: "Swelling string drone", player: "DRONE STRING", level: -13, reverb: 21},
+  chords: {
+    sound: "Oud, sampled", player: "OUD",
+    line: [[4, 2, 1], [5, 3, 1], [6, 4, 1], [7, 3, 1], [8, 2, 1], [9, 1, 3]],
+    plays: "line", level: 23, pan: -14, reverb: 43,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[[0, 2, 1], [1, 3, 1], [2, 4, 1], [3, 3, 1], [4, 2, 1], [5, 1, 5]], [[0, 4, 3], [3, 5, 1], [4, 4, 1], [5, 5, 1], [6, 4, 1], [7, 5, 1], [8, 4, 4]], [[0, 1, 2], [2, 1, 1], [3, 2, 1], [4, 1, 6]]],
+    sings: "MAQAM", level: -13, pan: 14, chorus: 10, reverb: 50,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "world", mix: "PERSIAN", glue: 2},
+}

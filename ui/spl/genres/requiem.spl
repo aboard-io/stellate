@@ -1,32 +1,31 @@
-# REQUIEM, SACRED VOCAL · 66 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js requiem
-use "genres"
-use "grooves"
-
-genre("REQUIEM", "CHORALE")
-tradition("SACRED VOCAL")
-tempo(66, 0)
-meter("4/4")
-motion_insert(3, "TANK", 6, 16)
-key("G", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I VI IV V I VI V I")
-chorus("I VI IV V I VI V I")
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1..5......1..2..", "3.......1...1...", "545-5.5......52."])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 15, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -19, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "AABB", "NONE", -20, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1791, "Vienna", "stellate")
-placed(0.3044, 0.7796, "parents", ["CHORALE", "ORATORIO", "SACRED CONC", "COUNTERPOINT", "KHYAL", "BADA KHYAL"])
+# REQUIEM: a slow tread in the bass, voices entering from the lowest, and grief that turns now and then to fury.
+let genre = {
+  name: "REQUIEM", group: "SACRED VOCAL", year: 1791, place: "Vienna", tempo: 66, key: "G",
+  scale: "harmonic minor", tune_scale: "harmonic minor",
+  harmony: {
+    verse: [[1, 5, 1, 4], [1, 4, 5, 5]], chorus: [1, 6, 4, 5, 1, 6, 5, 1], bridge: [1, 5, 6, 4],
+    settle: true, lean: true,
+  },
+  form: {plan: "arc", energy: [30, 45, 95, 25, 70, 40], even: true},
+  dials: {
+    tremolo: 10, imitation: 15, pauses: 15, slows: 25, swells: 35, contrast: 45, touch: 65,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 24},
+  bass: {
+    sound: "Low cello, sampled", player: "UPRIGHT",
+    line: [[0, 1, 2], [4, 1, 2], [8, 5, 2], [12, 5, 2]],
+    level: 15, reverb: 44,
+  },
+  chords: {
+    sound: "String section, sampled", player: "STRINGS",
+    line: [[2, 3, 2], [6, 3, 2], [10, 3, 2], [14, 3, 2]],
+    level: -19, pan: -6, reverb: 51,
+  },
+  lead: {
+    sound: "Soprano quartet, sung", player: "CHOIR",
+    line: [[[0, 1, 4], [4, 2, 2], [6, 3, 2], [8, 2, 6]], [[0, 5, 6], [6, 4, 1], [7, 3, 1], [8, 2, 2], [10, 1, 6]]],
+    phrases: "pairs", in_thirds: true, sings: "CHORAL", level: -20, pan: 11, chorus: 10,
+    reverb: 57, moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
+  },
+  style: {sound: "choral", mix: "CHORAL", glue: 2},
+}

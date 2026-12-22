@@ -4,6 +4,7 @@
 //   score OUT.f32 PRESET|@patch.json SECS  T,KEY,VEL,DUR  T,KEY,VEL,DUR ...
 #include "../../../src/stellate88/MixConst.h"
 #include "../../../src/stellate88/Studio.h"
+#include "../../preset_names.h"
 #include "../../../src/stellate88/AcousticModels.h"
 #include <algorithm>
 #include <cstdio>
@@ -45,7 +46,7 @@ int main(int argc, char** argv) {
         }
         Json patch;
         if (name[0] == '@') patch = Json::parse(slurp(name.substr(1)), &ok);
-        else for (const auto& p : all.items()) if (p["name"].str() == name) patch = p["patch"];
+        else for (const auto& p : all.items()) if (presetIs(p, name)) patch = p["patch"];
         if (!patch.isObject()) { std::fprintf(stderr, "no %s\n", name.c_str()); return 1; }
         std::vector<Ev> ev; double secs = 0;
         if (what == "note") { int k, v; double h; in >> k >> v >> h >> secs; ev = { { 0, k, v, true }, { h, k, 0, false } }; }

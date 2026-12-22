@@ -1,0 +1,1886 @@
+# Track, group and zone commands
+
+<!-- reference -->
+
+A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks, send them to groups, tune them, and connect them to keyboards and other equipment.
+
+Tracks, groups, sends and zones are counted from 0. A song has 1 to 16 tracks and up to 4 groups. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.
+
+A command with the argument `t` acts on that track, selected or not. A track command without it, such as `track.human`, acts on the selected track, so use `track.select` first. Where a value is one of a list of names, give the name: `track.div value="1/8"`.
+
+A command that starts with `group` needs a group, and one that starts with `zone` needs a zone. Add them with `group.add` and `zone.add`. A zone sends some of the keys of a keyboard to one track. With no zones, a keyboard plays the selected track or the track on its MIDI channel.
+
+Table: Commands on this page
+
+| Command | What it does |
+| --- | --- |
+| [`group.add`](#group-add) | Adds a group: a mixer strip that several tracks go through on their way to the master. |
+| [`group.eq`](#group-eq) | Sets one control of the EQ of a group. |
+| [`group.eqOn`](#group-eqon) | Turns the EQ of a group on or off. |
+| [`group.level`](#group-level) | Sets the fader of a group. |
+| [`group.mute`](#group-mute) | Silences a group, or plays it again if it was silent. |
+| [`group.pan`](#group-pan) | Places a group between left and right. |
+| [`group.remove`](#group-remove) | Removes a group and sends its tracks to the master. |
+| [`group.rename`](#group-rename) | Renames a group. |
+| [`group.select`](#group-select) | Selects a group in the mixer, so that its insert effects show. |
+| [`group.send`](#group-send) | Sets how much of a group goes to a send effect. |
+| [`group.sendPre`](#group-sendpre) | Changes a send of a group between before and after its fader. |
+| [`group.solo`](#group-solo) | Solos a group, or stops soloing it. |
+| [`midi.clock`](#midi-clock) | Turns the MIDI clock on a port on or off. |
+| [`midi.clockIn`](#midi-clockin) | Chooses the MIDI input that the clock comes from, when the tempo follows MIDI. |
+| [`midi.offset`](#midi-offset) | Sends everything on a MIDI port later or earlier, to make up for equipment that is slow or fast to answer. |
+| [`midi.port`](#midi-port) | Chooses the MIDI output of the computer that a port sends to. |
+| [`midi.source`](#midi-source) | Chooses which tempo leads: the song's own, or one from outside. |
+| [`midi.tab`](#midi-tab) | Chooses the tab that shows on the MIDI page of the full machine. |
+| [`midi.web`](#midi-web) | Turns on MIDI in the browser, so that a MIDI keyboard plays STELLATE. |
+| [`track.add`](#track-add) | Adds a track at the end of the song and selects it. |
+| [`track.addPreset`](#track-addpreset) | Adds a track that plays a sound or a drum kit from the library. |
+| [`track.clock`](#track-clock) | Chooses what the patterns of the selected track do when a new section starts. |
+| [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
+| [`track.div`](#track-div) | Sets how long each step of the selected track is. |
+| [`track.dup`](#track-dup) | Copies the selected track with its sound, patterns and mixer settings. |
+| [`track.eq`](#track-eq) | Sets one control of the EQ of a track. |
+| [`track.eqCut`](#track-eqcut) | Sets the low cut of a track, which removes the sound below a frequency. |
+| [`track.eqOn`](#track-eqon) | Turns the EQ of a track on or off. |
+| [`track.follow`](#track-follow) | Chooses how the notes of a track follow the chord track of the song. |
+| [`track.groove`](#track-groove) | Makes the selected track play late or early against the others. |
+| [`track.human`](#track-human) | Sets how loosely the selected track plays: each note is a little off in time and in level. |
+| [`track.lang`](#track-lang) | Sets the language of the words that the selected track sings. |
+| [`track.level`](#track-level) | Sets the fader of a track. |
+| [`track.midiCh`](#track-midich) | Sets the MIDI channel that plays a track. |
+| [`track.midiLocal`](#track-midilocal) | Chooses whether STELLATE plays a track itself while the track sends its notes to other equipment. |
+| [`track.midiOutCh`](#track-midioutch) | Sets the MIDI channel on which a track sends its notes. |
+| [`track.midiPort`](#track-midiport) | Chooses the MIDI port on which a track sends its notes. |
+| [`track.mode`](#track-mode) | Changes the kind of the selected track. |
+| [`track.move`](#track-move) | Moves a track to another place in the order and selects it. |
+| [`track.mute`](#track-mute) | Silences a track, or plays it again if it was silent. |
+| [`track.out`](#track-out) | Chooses where a track goes: straight to the master, or through a group. |
+| [`track.pan`](#track-pan) | Places a track between left and right. |
+| [`track.para`](#track-para) | Makes the selected track paraphonic: all its notes share one filter and one amplifier. |
+| [`track.paraTrig`](#track-paratrig) | Chooses which notes start the envelopes of a paraphonic track again. |
+| [`track.phase`](#track-phase) | Inverts the polarity of a track, or puts it back. |
+| [`track.remove`](#track-remove) | Removes the selected track with its patterns and sound. |
+| [`track.rename`](#track-rename) | Renames a track. |
+| [`track.role`](#track-role) | Tells the automatic mixer what part a track plays. |
+| [`track.select`](#track-select) | Selects a track. |
+| [`track.send`](#track-send) | Sets how much of a track goes to a send effect. |
+| [`track.sendPre`](#track-sendpre) | Changes a send of a track between before and after its fader. |
+| [`track.snap`](#track-snap) | Turns the scale snap of the selected track on or off. |
+| [`track.solo`](#track-solo) | Solos a track, or stops soloing it. |
+| [`track.tuning`](#track-tuning) | Gives the selected track a tuning of its own, or lets it use the tuning of the song. |
+| [`track.width`](#track-width) | Sets how wide a track is between left and right. |
+| [`track.wordsFrom`](#track-wordsfrom) | Makes the selected track sing the words of another track. |
+| [`tuning.import`](#tuning-import) | Opens a window to choose a Scala file, and uses it as a tuning. |
+| [`tuning.set`](#tuning-set) | Sets a tuning from a list of cents, for the song or for the selected track. |
+| [`zone.add`](#zone-add) | Adds a zone that plays the selected track. |
+| [`zone.ch`](#zone-ch) | Sets the MIDI channel that a zone listens to. |
+| [`zone.clear`](#zone-clear) | Removes every zone. |
+| [`zone.hi`](#zone-hi) | Sets the highest key of a zone. |
+| [`zone.learn`](#zone-learn) | Waits for a key, and makes it the lowest or the highest key of a zone. |
+| [`zone.lo`](#zone-lo) | Sets the lowest key of a zone. |
+| [`zone.pedal`](#zone-pedal) | Chooses whether the sustain pedal holds the notes of a zone. |
+| [`zone.remove`](#zone-remove) | Removes one zone. |
+| [`zone.thru`](#zone-thru) | Sends the keys that are played in a zone to a MIDI port as well, with the pedal and the pressure. |
+| [`zone.tr`](#zone-tr) | Transposes the keys of a zone before they reach the track. |
+| [`zone.track`](#zone-track) | Chooses the track that a zone plays. |
+| [`zone.vhi`](#zone-vhi) | Sets the hardest velocity that a zone plays. |
+| [`zone.vlo`](#zone-vlo) | Sets the softest velocity that a zone plays. |
+
+## group.add
+
+```text
+group.add
+```
+
+Adds a group: a mixer strip that several tracks go through on their way to the master. Its name is SUB 1, SUB 2 and so on, and its level is 80.
+
+Needs: fewer than 4 groups in the song. Changes: the song's list of groups. No track goes to the group until `track.out` sends it there.
+
+```spl alone
+group.add
+track.out t=0 value=1
+track.out t=4 value=1
+say song.groups[0].name
+```
+
+```result
+SUB 1
+```
+
+See also: [`track.out`](cmd-track.md#track-out), [`group.rename`](cmd-track.md#group-rename), [`group.level`](cmd-track.md#group-level), [Mixing](../mixing.md).
+
+## group.eq
+
+```text
+group.eq band=TEXT g=WHOLE value=WHOLE
+```
+
+Sets one control of the EQ of a group.
+
+Table: Arguments of group.eq
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `band` | string | Yes | low, mid, midF, high, cut |  | `"low"`, `"mid"` and `"high"` are the gains of the three bands. `"midF"` is the frequency of the middle band, and `"cut"` is the low cut, which removes what is below it. |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `value` | whole number | Yes | 0 to 127 |  | For a gain, 64 is 0 dB, 0 is -15 dB and 127 is +15 dB. For `"midF"`, 0 is 200 Hz and 127 is 8 kHz. For `"cut"`, 0 is off and 127 is 500 Hz. |
+
+```spl alone
+group.add
+group.eq g=0 band="low" value=80
+```
+
+```result
+song.groups[0].eq: added a map
+```
+
+See also: [`group.eqOn`](cmd-track.md#group-eqon), [`track.eq`](cmd-track.md#track-eq), [Mixing](../mixing.md).
+
+## group.eqOn
+
+```text
+group.eqOn g=WHOLE
+```
+
+Turns the EQ of a group on or off. Its settings are kept while it is off.
+
+Table: Arguments of group.eqOn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+
+```spl alone
+group.add
+group.eq g=0 band="low" value=80
+group.eqOn g=0
+```
+
+```result
+song.groups[0].eq.on: was 1, now 0
+```
+
+See also: [`group.eq`](cmd-track.md#group-eq), [`track.eqOn`](cmd-track.md#track-eqon).
+
+## group.level
+
+```text
+group.level g=WHOLE value=NUMBER
+```
+
+Sets the fader of a group.
+
+Table: Arguments of group.level
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `value` | number | Yes | 0 to 100 |  | The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence. |
+
+```spl alone
+group.add
+group.level g=0 value=70
+```
+
+```result
+song.groups[0].level: was 80, now 70
+```
+
+See also: [`group.pan`](cmd-track.md#group-pan), [`group.mute`](cmd-track.md#group-mute), [`track.level`](cmd-track.md#track-level).
+
+## group.mute
+
+```text
+group.mute g=WHOLE
+```
+
+Silences a group, or plays it again if it was silent. The tracks in the group keep their own sends to the effects.
+
+Table: Arguments of group.mute
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+
+```spl alone
+group.add
+group.mute g=0
+```
+
+```result
+song.groups[0].mute: was 0, now 1
+```
+
+See also: [`group.solo`](cmd-track.md#group-solo), [`track.mute`](cmd-track.md#track-mute).
+
+## group.pan
+
+```text
+group.pan g=WHOLE value=NUMBER
+```
+
+Places a group between left and right.
+
+Table: Arguments of group.pan
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `value` | number | Yes | -100 to 100 |  | -100 is full left, 0 is the center and 100 is full right. |
+
+```spl alone
+group.add
+group.pan g=0 value=-20
+```
+
+```result
+song.groups[0].pan: was 0, now -20
+```
+
+See also: [`group.level`](cmd-track.md#group-level), [`track.pan`](cmd-track.md#track-pan).
+
+## group.remove
+
+```text
+group.remove g=WHOLE
+```
+
+Removes a group and sends its tracks to the master. The groups after it move down by one number, and their tracks stay with them.
+
+Table: Arguments of group.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+
+```spl alone
+group.add
+track.out t=0 value=1
+group.remove g=0
+```
+
+```result
+song.tracks[0].out: was 1, now 0
+song.groups length: was 1, now 0
+```
+
+See also: [`group.add`](cmd-track.md#group-add), [`track.out`](cmd-track.md#track-out).
+
+## group.rename
+
+```text
+group.rename g=WHOLE value=TEXT
+```
+
+Renames a group. The name is written in capitals.
+
+Table: Arguments of group.rename
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `value` | string | Yes |  |  | The new name. Only the first 16 characters are kept, and an empty name becomes GROUP. |
+
+```spl alone
+group.add
+group.rename g=0 value="DRUMS"
+```
+
+```result
+song.groups[0].name: was "SUB 1", now "DRUMS"
+```
+
+See also: [`group.add`](cmd-track.md#group-add), [`track.rename`](cmd-track.md#track-rename).
+
+## group.select
+
+```text
+group.select g=WHOLE
+```
+
+Selects a group in the mixer, so that its insert effects show.
+
+Table: Arguments of group.select
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+
+```spl alone
+group.add
+group.select g=0
+```
+
+The song does not change.
+
+See also: [`group.add`](cmd-track.md#group-add), [`insert.add`](cmd-insert.md#insert-add).
+
+## group.send
+
+```text
+group.send g=WHOLE k=WHOLE value=NUMBER
+```
+
+Sets how much of a group goes to a send effect.
+
+Table: Arguments of group.send
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `k` | whole number | Yes |  |  | The send effect: 0 is A, 1 is B and 2 is C. |
+| `value` | number | Yes | 0 to 100 |  | The amount. 0 sends nothing. |
+
+```spl alone
+group.add
+group.send g=0 k=2 value=30
+```
+
+```result
+song.groups[0].sends[2]: was 0, now 30
+```
+
+See also: [`group.sendPre`](cmd-track.md#group-sendpre), [`track.send`](cmd-track.md#track-send), [The effect block](../effects.md).
+
+## group.sendPre
+
+```text
+group.sendPre g=WHOLE k=WHOLE
+```
+
+Changes a send of a group between before and after its fader. A send before the fader stays up when the group is turned down.
+
+Table: Arguments of group.sendPre
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+| `k` | whole number | Yes |  |  | The send effect: 0 is A, 1 is B and 2 is C. |
+
+```spl alone
+group.add
+group.sendPre g=0 k=2
+```
+
+```result
+song.groups[0].sendPre[2]: was 0, now 1
+```
+
+See also: [`group.send`](cmd-track.md#group-send), [`track.sendPre`](cmd-track.md#track-sendpre).
+
+## group.solo
+
+```text
+group.solo g=WHOLE
+```
+
+Solos a group, or stops soloing it. Other solos stay on.
+
+Table: Arguments of group.solo
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `g` | whole number | Yes |  |  | The group, counted from 0. |
+
+```spl alone
+group.add
+group.solo g=0
+```
+
+```result
+song.groups[0].solo: was 0, now 1
+```
+
+See also: [`group.mute`](cmd-track.md#group-mute), [`track.solo`](cmd-track.md#track-solo).
+
+## midi.clock
+
+```text
+midi.clock p=WHOLE
+```
+
+Turns the MIDI clock on a port on or off. With the clock on, equipment on the port follows the tempo and the transport.
+
+Table: Arguments of midi.clock
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `p` | whole number | Yes |  |  | The MIDI port, counted from 0: 0 is A, 1 is B, 2 is C and 3 is D. |
+
+Changes: the setup of this computer, not the song.
+
+```spl alone
+midi.clock p=0
+```
+
+The song does not change.
+
+See also: [`midi.offset`](cmd-track.md#midi-offset), [`midi.port`](cmd-track.md#midi-port), [`midi.source`](cmd-track.md#midi-source).
+
+## midi.clockIn
+
+```text
+midi.clockIn [value=WHOLE]
+```
+
+Chooses the MIDI input that the clock comes from, when the tempo follows MIDI.
+
+Table: Arguments of midi.clockIn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | No |  |  | 0 is any input, and the inputs of the computer follow from 1. A name works too. Without it, 0. |
+
+Changes: the setup of this computer, not the song.
+
+Errors: `THE HOST SENDS THE CLOCK` in the plugin, where the host leads.
+
+This command has no example here. It needs a browser with MIDI turned on. In the plugin, and on the machine that runs the examples, the host sends the clock.
+
+See also: [`midi.source`](cmd-track.md#midi-source), [`midi.web`](cmd-track.md#midi-web).
+
+## midi.offset
+
+```text
+midi.offset p=WHOLE [value=NUMBER]
+```
+
+Sends everything on a MIDI port later or earlier, to make up for equipment that is slow or fast to answer.
+
+Table: Arguments of midi.offset
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `p` | whole number | Yes |  |  | The MIDI port, counted from 0: 0 is A, 1 is B, 2 is C and 3 is D. |
+| `value` | number | No | -100 to 200 ms |  | The time in milliseconds. A negative number is earlier. Without it, 0. |
+
+Changes: the setup of this computer, not the song.
+
+```spl alone
+midi.offset p=0 value=-12
+```
+
+The song does not change.
+
+See also: [`midi.clock`](cmd-track.md#midi-clock), [`midi.port`](cmd-track.md#midi-port).
+
+## midi.port
+
+```text
+midi.port p=WHOLE [value=WHOLE]
+```
+
+Chooses the MIDI output of the computer that a port sends to.
+
+Table: Arguments of midi.port
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `p` | whole number | Yes |  |  | The MIDI port, counted from 0: 0 is A, 1 is B, 2 is C and 3 is D. |
+| `value` | whole number | No |  |  | 0 is none, and the outputs of the computer follow from 1. A name works too. Without it, 0. |
+
+Changes: the setup of this computer, not the song.
+
+Errors: `THE HOST ROUTES THE MIDI` in the plugin, where the host does this.
+
+This command has no example here. It needs a browser with MIDI turned on and a device. In the plugin, and on the machine that runs the examples, the host routes the MIDI.
+
+See also: [`track.midiPort`](cmd-track.md#track-midiport), [`midi.web`](cmd-track.md#midi-web), [`midi.offset`](cmd-track.md#midi-offset).
+
+## midi.source
+
+```text
+midi.source [value=WHOLE]
+```
+
+Chooses which tempo leads: the song's own, or one from outside.
+
+Table: Arguments of midi.source
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | No | 0 or 1 |  | 0 is the song's tempo. 1 is the clock at the MIDI input, or the host's tempo in the plugin. Without it, 0. |
+
+Changes: the setup of this computer, not the song.
+
+```spl alone
+midi.source value=0
+```
+
+The song does not change.
+
+See also: [`midi.clockIn`](cmd-track.md#midi-clockin), [`midi.clock`](cmd-track.md#midi-clock).
+
+## midi.tab
+
+```text
+midi.tab v=WHOLE
+```
+
+Chooses the tab that shows on the MIDI page of the full machine.
+
+Table: Arguments of midi.tab
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `v` | whole number | Yes | 0 to 2 |  | 0 is ZONES, which divides the keyboard. 1 is OUT, which sends tracks to other equipment. 2 is CLOCK, which keeps time with it. |
+
+```spl alone
+midi.tab v=1
+```
+
+The song does not change.
+
+See also: [`zone.add`](cmd-track.md#zone-add), [`track.midiPort`](cmd-track.md#track-midiport), [`midi.clock`](cmd-track.md#midi-clock).
+
+## midi.web
+
+```text
+midi.web
+```
+
+Turns on MIDI in the browser, so that a MIDI keyboard plays STELLATE. The browser asks for permission the first time.
+
+Errors: `THE HOST SENDS THE MIDI` in the plugin, which needs no permission.
+
+This command has no example here. It needs a browser that has MIDI, and a person to give permission.
+
+See also: [`midi.port`](cmd-track.md#midi-port), [`track.midiCh`](cmd-track.md#track-midich), [`zone.add`](cmd-track.md#zone-add).
+
+## track.add
+
+```text
+track.add mode=WHOLE
+```
+
+Adds a track at the end of the song and selects it. Its name is its kind and its number, such as `POLY 8`.
+
+Table: Arguments of track.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `mode` | whole number | Yes | 0, 1, 3 |  | The kind of track: 0 is POLY, which plays chords, 1 is MONO, which plays one note at a time, and 3 is a drum track with eight pads. |
+
+Needs: fewer than 16 tracks in the song.
+
+```spl alone
+track.select t=7
+track.remove
+track.add mode=1
+```
+
+```result
+song.tracks length: was 7, now 8
+song.scenes[0].pats length: was 7, now 8
+```
+
+See also: [`track.addPreset`](cmd-track.md#track-addpreset), [`track.dup`](cmd-track.md#track-dup), [`track.remove`](cmd-track.md#track-remove), [`track.mode`](cmd-track.md#track-mode).
+
+## track.addPreset
+
+```text
+track.addPreset kind=TEXT name=TEXT
+```
+
+Adds a track that plays a sound or a drum kit from the library. The track has the name of the preset, and a bass or a lead makes a MONO track.
+
+Table: Arguments of track.addPreset
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `kind` | string | Yes | kit, patch |  | `"kit"` for a drum kit, or `"patch"` for a sound. |
+| `name` | string | Yes |  |  | The name of the preset, in capitals as the library shows it. |
+
+Needs: fewer than 16 tracks in the song.
+
+> **Note:** A name that is not in the library adds nothing, and no error is given.
+
+```spl alone
+track.select t=7
+track.remove
+track.addPreset kind="patch" name="SUB BASS"
+```
+
+```result
+song.tracks length: was 7, now 8
+song.scenes[0].pats length: was 7, now 8
+```
+
+See also: [`track.add`](cmd-track.md#track-add), [`preset.load`](cmd-sound.md#preset-load).
+
+## track.clock
+
+```text
+track.clock value=NUMBER
+```
+
+Chooses what the patterns of the selected track do when a new section starts.
+
+Table: Arguments of track.clock
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes | RESET, FREE | RESET | `"RESET"` starts the pattern again from its first step. `"FREE"` lets it carry on, so that a pattern of an odd length keeps moving against the others. |
+
+```spl alone
+track.select t=2
+pattern.len value=12
+track.clock value="FREE"
+```
+
+```result
+song.tracks[2].clock: added "FREE"
+```
+
+See also: [`track.div`](cmd-track.md#track-div), [`pattern.len`](cmd-pattern.md#pattern-len).
+
+## track.dac
+
+```text
+track.dac value=NUMBER
+```
+
+Chooses the output converter of the selected track, which colors its sound.
+
+Table: Arguments of track.dac
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes | SONG, PERIOD, CLEAN, 8-BIT | SONG | `"SONG"` uses the converter of the song. `"PERIOD"` is a little warm and grainy, with 16 bits at 39 kHz. `"CLEAN"` adds nothing, and `"8-BIT"` has 8 bits at 32 kHz. |
+
+```spl alone
+track.select t=0
+track.dac value="8-BIT"
+```
+
+```result
+song.tracks[0].dac: added "8-BIT"
+```
+
+See also: [`insert.add`](cmd-insert.md#insert-add), [Ageing and loss](../aging.md).
+
+## track.div
+
+```text
+track.div value=NUMBER
+```
+
+Sets how long each step of the selected track is.
+
+Table: Arguments of track.div
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 1/8, 1/16, 1/32, 1/8 T, 1/16 T | 1 | The note value of a step. T is a triplet. The place in the list, counted from 0, works too. |
+
+> **Note:** At 1/8 a pattern takes twice as long to play as at 1/16.
+
+```spl alone
+track.select t=3
+track.div value="1/8"
+```
+
+```result
+song.tracks[3].div: was 1, now 0
+```
+
+See also: [`pattern.len`](cmd-pattern.md#pattern-len), [`track.clock`](cmd-track.md#track-clock), [`track.groove`](cmd-track.md#track-groove).
+
+## track.dup
+
+```text
+track.dup
+```
+
+Copies the selected track with its sound, patterns and mixer settings. The copy goes after it and becomes the selected track.
+
+Needs: fewer than 16 tracks in the song.
+
+```spl alone
+track.select t=7
+track.remove
+track.select t=1
+track.dup
+```
+
+```result
+song.tracks length: was 7, now 8
+song.scenes[0].pats length: was 7, now 8
+```
+
+See also: [`track.add`](cmd-track.md#track-add), [`track.move`](cmd-track.md#track-move), [`pattern.dup`](cmd-pattern.md#pattern-dup).
+
+## track.eq
+
+```text
+track.eq band=TEXT t=WHOLE value=NUMBER
+```
+
+Sets one control of the EQ of a track.
+
+Table: Arguments of track.eq
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `band` | string | Yes | low, lowF, mid, midF, midQ, high, highF |  | `"low"`, `"mid"` and `"high"` are the gains of the three bands. `"lowF"`, `"midF"` and `"highF"` are their frequencies, and `"midQ"` is how narrow the middle band is. |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | number | Yes | 0 to 127 |  | For a gain, 64 is 0 dB, 0 is -15 dB and 127 is +15 dB. For a frequency, 0 to 127 is 20 to 500 Hz for the low band, 200 Hz to 8 kHz for the middle one and 1.5 to 16 kHz for the high one. |
+
+Errors: `track.eq REFUSED` when `band` is not one of the names.
+
+```spl alone
+track.eq t=2 band="low" value=50
+track.eq t=2 band="high" value=76
+```
+
+```result
+song.tracks[2].eq.high: was 64, now 76
+```
+
+See also: [`track.eqCut`](cmd-track.md#track-eqcut), [`track.eqOn`](cmd-track.md#track-eqon), [`group.eq`](cmd-track.md#group-eq), [Mixing](../mixing.md).
+
+## track.eqCut
+
+```text
+track.eqCut t=WHOLE value=WHOLE
+```
+
+Sets the low cut of a track, which removes the sound below a frequency.
+
+Table: Arguments of track.eqCut
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | whole number | Yes | 0 to 127 |  | 0 is off, 64 is 100 Hz and 127 is 500 Hz. |
+
+```spl alone
+track.eqCut t=3 value=64
+```
+
+```result
+song.tracks[3].eq: added a map
+```
+
+See also: [`track.eq`](cmd-track.md#track-eq), [`track.eqOn`](cmd-track.md#track-eqon).
+
+## track.eqOn
+
+```text
+track.eqOn t=WHOLE
+```
+
+Turns the EQ of a track on or off. Its settings are kept while it is off.
+
+Table: Arguments of track.eqOn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+
+```spl alone
+track.eq t=2 band="low" value=50
+track.eqOn t=2
+```
+
+```result
+song.tracks[2].eq.on: was 1, now 0
+```
+
+See also: [`track.eq`](cmd-track.md#track-eq), [`track.eqCut`](cmd-track.md#track-eqcut).
+
+## track.follow
+
+```text
+track.follow t=WHOLE value=WHOLE
+```
+
+Chooses how the notes of a track follow the chord track of the song.
+
+Table: Arguments of track.follow
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | whole number | Yes | 0 to 3: OFF, DEGREE, SEMITONE, CHORD TONES |  | 0 plays the notes as they are written. 1 moves them with the chord inside the scale. 2 transposes them by the root of the chord, and 3 moves each one to the nearest tone of the chord. |
+
+Errors: `A DRUM TRACK FOLLOWS NOTHING: ITS FOLLOW IS OFF` when a drum track is given 1 to 3.
+
+```spl alone
+track.follow t=1 value=3
+```
+
+```result
+song.tracks[1].follow: was "DEGREE", now "CHORD TONES"
+```
+
+See also: [`track.snap`](cmd-track.md#track-snap), [Chords and voices](../chords.md).
+
+## track.groove
+
+```text
+track.groove value=NUMBER
+```
+
+Makes the selected track play late or early against the others.
+
+Table: Arguments of track.groove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | -100 to 100 | 0 | How late: 100 is half a step. A negative number is early. |
+
+```spl alone
+track.select t=1
+track.groove value=15
+```
+
+```result
+song.tracks[1].groove: was 0, now 15
+```
+
+See also: [`track.human`](cmd-track.md#track-human), [`song.swing`](cmd-song.md#song-swing), [`rhythm.feel`](cmd-pattern.md#rhythm-feel).
+
+## track.human
+
+```text
+track.human value=NUMBER
+```
+
+Sets how loosely the selected track plays: each note is a little off in time and in level. The notes in the pattern do not change.
+
+Table: Arguments of track.human
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 100 | 0 | The amount. 0 plays exactly what is written. |
+
+```spl alone
+track.select t=2
+track.human value=25
+```
+
+```result
+song.tracks[2].human: was 0, now 25
+```
+
+See also: [`track.groove`](cmd-track.md#track-groove), [`rhythm.feel`](cmd-pattern.md#rhythm-feel).
+
+## track.lang
+
+```text
+track.lang value=NUMBER
+```
+
+Sets the language of the words that the selected track sings.
+
+Table: Arguments of track.lang
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes | EN, LA, JA | EN | `"EN"` is English, `"LA"` is church Latin and `"JA"` is Japanese. |
+
+Needs: a melodic track.
+
+```spl alone
+track.select t=6
+track.lang value="LA"
+```
+
+```result
+song.tracks[6].lang: added "LA"
+```
+
+See also: [`track.wordsFrom`](cmd-track.md#track-wordsfrom), [`words.set`](cmd-words.md#words-set), [Voices and lyrics](../voices.md#a-choir).
+
+## track.level
+
+```text
+track.level t=WHOLE value=NUMBER
+```
+
+Sets the fader of a track.
+
+Table: Arguments of track.level
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | number | Yes | 0 to 100 |  | The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence. |
+
+```spl alone
+track.level t=2 value=65
+```
+
+```result
+song.tracks[2].level: was 80, now 65
+```
+
+See also: [`track.pan`](cmd-track.md#track-pan), [`track.mute`](cmd-track.md#track-mute), [`group.level`](cmd-track.md#group-level), [Mixing](../mixing.md).
+
+## track.midiCh
+
+```text
+track.midiCh t=WHOLE value=NUMBER
+```
+
+Sets the MIDI channel that plays a track. The track hears the notes on that channel that no zone takes, and the program changes.
+
+Table: Arguments of track.midiCh
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | number | Yes | 0 to 16 |  | The channel. 0 is off. |
+
+```spl alone
+track.midiCh t=2 value=5
+```
+
+```result
+song.tracks[2].midiCh: was 3, now 5
+```
+
+See also: [`zone.ch`](cmd-track.md#zone-ch), [`track.midiOutCh`](cmd-track.md#track-midioutch), [`midi.web`](cmd-track.md#midi-web).
+
+## track.midiLocal
+
+```text
+track.midiLocal t=WHOLE
+```
+
+Chooses whether STELLATE plays a track itself while the track sends its notes to other equipment. Each call changes it from on to off, or back.
+
+Table: Arguments of track.midiLocal
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+
+Changes: the field `midiLocal` of the track, where 0 leaves the notes to the equipment.
+
+```spl alone
+track.midiPort t=5 value="A"
+track.midiLocal t=5
+```
+
+```result
+song.tracks[5].midiLocal: added 0
+```
+
+See also: [`track.midiPort`](cmd-track.md#track-midiport), [`track.midiOutCh`](cmd-track.md#track-midioutch).
+
+## track.midiOutCh
+
+```text
+track.midiOutCh t=WHOLE value=NUMBER
+```
+
+Sets the MIDI channel on which a track sends its notes. A track that has none set uses its own number, so track 0 sends on channel 1.
+
+Table: Arguments of track.midiOutCh
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | number | Yes | 1 to 16 |  | The channel. |
+
+```spl alone
+track.midiPort t=5 value="A"
+track.midiOutCh t=5 value=3
+```
+
+```result
+song.tracks[5].midiOutCh: added 3
+```
+
+See also: [`track.midiPort`](cmd-track.md#track-midiport), [`track.midiCh`](cmd-track.md#track-midich).
+
+## track.midiPort
+
+```text
+track.midiPort t=WHOLE value=NUMBER
+```
+
+Chooses the MIDI port on which a track sends its notes.
+
+Table: Arguments of track.midiPort
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | number | Yes | OFF, A, B, C, D |  | The port. `"OFF"` sends nothing. |
+
+```spl alone
+track.midiPort t=5 value="A"
+```
+
+```result
+song.tracks[5].midiPort: added 1
+```
+
+See also: [`midi.port`](cmd-track.md#midi-port), [`track.midiOutCh`](cmd-track.md#track-midioutch), [`track.midiLocal`](cmd-track.md#track-midilocal).
+
+## track.mode
+
+```text
+track.mode v=WHOLE
+```
+
+Changes the kind of the selected track. A track that becomes a drum track gets a drum kit if it has none.
+
+Table: Arguments of track.mode
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `v` | whole number | Yes | 0 to 3 |  | 0 is POLY, with up to eight voices. 1 is MONO, with one note at a time and glide. 2 is a drum track with eight pads, and 3 is an audio track. |
+
+> **Note:** The numbers are not those of `track.add`, where a drum track is 3. The song keeps them as in `track.add`, with 4 for audio.
+
+```spl alone
+track.select t=3
+track.mode v=1
+```
+
+```result
+song.tracks[3].mode: was 0, now 1
+```
+
+See also: [`track.add`](cmd-track.md#track-add), [`track.para`](cmd-track.md#track-para).
+
+## track.move
+
+```text
+track.move from=WHOLE to=WHOLE
+```
+
+Moves a track to another place in the order and selects it.
+
+Table: Arguments of track.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | whole number | Yes |  |  | The track to move, counted from 0. |
+| `to` | whole number | Yes |  |  | Its new place, counted from 0. The tracks between move over by one. |
+
+```spl alone
+track.move from=4 to=1
+say song.tracks[1].name
+```
+
+```result
+PERC
+```
+
+See also: [`track.dup`](cmd-track.md#track-dup), [`track.remove`](cmd-track.md#track-remove).
+
+## track.mute
+
+```text
+track.mute t=WHOLE
+```
+
+Silences a track, or plays it again if it was silent.
+
+Table: Arguments of track.mute
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+
+```spl alone
+track.mute t=4
+```
+
+```result
+song.tracks[4].mute: was 0, now 1
+```
+
+See also: [`track.solo`](cmd-track.md#track-solo), [`track.level`](cmd-track.md#track-level), [`cell.set`](cmd-pattern.md#cell-set).
+
+## track.out
+
+```text
+track.out t=WHOLE value=NUMBER
+```
+
+Chooses where a track goes: straight to the master, or through a group.
+
+Table: Arguments of track.out
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | number | Yes | 0 to 4 |  | 0 is the master, 1 is the first group, 2 the second, and so on. The number after the last group adds a group and sends the track to it. |
+
+```spl alone
+track.out t=0 value=1
+track.out t=4 value=1
+```
+
+```result
+song.tracks[4].out: added 1
+```
+
+See also: [`group.add`](cmd-track.md#group-add), [`group.remove`](cmd-track.md#group-remove), [Mixing](../mixing.md).
+
+## track.pan
+
+```text
+track.pan t=WHOLE value=NUMBER
+```
+
+Places a track between left and right.
+
+Table: Arguments of track.pan
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | number | Yes | -100 to 100 |  | -100 is full left, 0 is the center and 100 is full right. |
+
+```spl alone
+track.pan t=4 value=-35
+```
+
+```result
+song.tracks[4].pan: was 0, now -35
+```
+
+See also: [`track.width`](cmd-track.md#track-width), [`track.level`](cmd-track.md#track-level), [`group.pan`](cmd-track.md#group-pan).
+
+## track.para
+
+```text
+track.para value=NUMBER
+```
+
+Makes the selected track paraphonic: all its notes share one filter and one amplifier.
+
+Table: Arguments of track.para
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes | OFF, PARA, DIVIDE | OFF | `"OFF"` gives each note its own filter. `"PARA"` shares one between the notes. `"DIVIDE"` also makes every note from one top octave, as an electronic organ does. |
+
+Needs: a track in POLY.
+
+```spl alone
+track.select t=3
+track.para value="PARA"
+```
+
+```result
+song.tracks[3].para: added "PARA"
+```
+
+See also: [`track.paraTrig`](cmd-track.md#track-paratrig), [`track.mode`](cmd-track.md#track-mode).
+
+## track.paraTrig
+
+```text
+track.paraTrig value=NUMBER
+```
+
+Chooses which notes start the envelopes of a paraphonic track again.
+
+Table: Arguments of track.paraTrig
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes | ANY, FIRST | ANY | `"ANY"` is every new note. `"FIRST"` is only a note that is played when no other sounds. |
+
+Needs: a selected track in POLY, with `track.para` at PARA or DIVIDE.
+
+```spl alone
+track.select t=3
+track.para value="PARA"
+track.paraTrig value="FIRST"
+```
+
+```result
+song.tracks[3].paraTrig: added "FIRST"
+```
+
+See also: [`track.para`](cmd-track.md#track-para).
+
+## track.phase
+
+```text
+track.phase t=WHOLE
+```
+
+Inverts the polarity of a track, or puts it back. Use it when two tracks with the same source cancel each other.
+
+Table: Arguments of track.phase
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+
+```spl alone
+track.phase t=1
+```
+
+```result
+song.tracks[1].phase: added 1
+```
+
+See also: [`track.width`](cmd-track.md#track-width), [`track.eq`](cmd-track.md#track-eq).
+
+## track.remove
+
+```text
+track.remove
+```
+
+Removes the selected track with its patterns and sound. The tracks after it move down by one number.
+
+Needs: two tracks or more, because a song keeps at least one.
+
+```spl alone
+track.select t=7
+track.remove
+```
+
+```result
+song.tracks length: was 8, now 7
+song.scenes[0].pats length: was 8, now 7
+```
+
+See also: [`track.add`](cmd-track.md#track-add), [`track.dup`](cmd-track.md#track-dup).
+
+## track.rename
+
+```text
+track.rename t=WHOLE value=TEXT
+```
+
+Renames a track.
+
+Table: Arguments of track.rename
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | string | Yes |  |  | The new name. Only the first 10 characters are kept. |
+
+```spl alone
+track.rename t=2 value="RHODES"
+```
+
+```result
+song.tracks[2].name: was "KEYS", now "RHODES"
+```
+
+See also: [`track.role`](cmd-track.md#track-role), [`pattern.name`](cmd-pattern.md#pattern-name), [`group.rename`](cmd-track.md#group-rename).
+
+## track.role
+
+```text
+track.role t=WHOLE value=NUMBER
+```
+
+Tells the automatic mixer what part a track plays.
+
+Table: Arguments of track.role
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | string | Yes | AUTO, DRUMS, BASS, LEAD, VOICE, PAD, KEYS, OTHER |  | The part. `"AUTO"` lets the mixer work it out. |
+
+```spl alone
+track.role t=5 value="LEAD"
+```
+
+```result
+song.tracks[5].role: was "AUTO", now "LEAD"
+```
+
+See also: [`track.level`](cmd-track.md#track-level), [Mixing](../mixing.md).
+
+## track.select
+
+```text
+track.select t=WHOLE
+```
+
+Selects a track. The commands that have no argument for a track act on the selected one, and the editors show it.
+
+Table: Arguments of track.select
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+
+Errors: `track.select REFUSED` when the song has no track `t`.
+
+```spl alone
+track.select t=2
+pattern.name value="VERSE"
+```
+
+```result
+song.tracks[2].patterns[0].name: was "A", now "VERSE"
+```
+
+See also: [`pattern.launch`](cmd-pattern.md#pattern-launch), [`track.add`](cmd-track.md#track-add).
+
+## track.send
+
+```text
+track.send k=WHOLE t=WHOLE value=NUMBER
+```
+
+Sets how much of a track goes to a send effect.
+
+Table: Arguments of track.send
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The send effect: 0 is A, 1 is B and 2 is C. |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | number | Yes | 0 to 100 |  | The amount. 0 sends nothing. |
+
+```spl alone
+track.send t=2 k=0 value=40
+```
+
+```result
+song.tracks[2].sends[0]: was 0, now 40
+```
+
+See also: [`track.sendPre`](cmd-track.md#track-sendpre), [`fx.type`](cmd-mix.md#fx-type), [The effect block](../effects.md).
+
+## track.sendPre
+
+```text
+track.sendPre k=WHOLE t=WHOLE
+```
+
+Changes a send of a track between before and after its fader. A send before the fader stays up when the track is turned down.
+
+Table: Arguments of track.sendPre
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The send effect: 0 is A, 1 is B and 2 is C. |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+
+```spl alone
+track.send t=2 k=0 value=40
+track.sendPre t=2 k=0
+```
+
+```result
+song.tracks[2].sendPre: added [1,0,0]
+```
+
+See also: [`track.send`](cmd-track.md#track-send), [`group.sendPre`](cmd-track.md#group-sendpre).
+
+## track.snap
+
+```text
+track.snap
+```
+
+Turns the scale snap of the selected track on or off. With it on, notes that are drawn or moved in the note editor stay in the scale of the song.
+
+```spl alone
+track.select t=2
+track.snap
+```
+
+```result
+song.tracks[2].snap: was 1, now 0
+```
+
+See also: [`track.follow`](cmd-track.md#track-follow), [`song.scale`](cmd-song.md#song-scale).
+
+## track.solo
+
+```text
+track.solo t=WHOLE
+```
+
+Solos a track, or stops soloing it. While any track is soloed, the tracks that are not are silent.
+
+Table: Arguments of track.solo
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+
+```spl alone
+track.solo t=1
+```
+
+```result
+song.tracks[1].solo: was 0, now 1
+```
+
+See also: [`track.mute`](cmd-track.md#track-mute), [`group.solo`](cmd-track.md#group-solo).
+
+## track.tuning
+
+```text
+track.tuning value=WHOLE
+```
+
+Gives the selected track a tuning of its own, or lets it use the tuning of the song.
+
+Table: Arguments of track.tuning
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes | 0 to 12 |  | The tuning by name, such as `"JUST"`, or by its place in the list of tunings. 0 uses the tuning of the song. |
+
+Needs: a melodic track.
+
+```spl alone
+track.select t=3
+track.tuning value="JUST"
+```
+
+```result
+song.tracks[3].tuning: added a map
+```
+
+See also: [`tuning.set`](cmd-track.md#tuning-set), [`song.tuning`](cmd-song.md#song-tuning), [Tunings and scales](../tunings.md).
+
+## track.width
+
+```text
+track.width t=WHOLE value=NUMBER
+```
+
+Sets how wide a track is between left and right.
+
+Table: Arguments of track.width
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | number | Yes | 0 to 200 |  | 0 is mono, 100 leaves the sound as it is and 200 is twice as wide. |
+
+```spl alone
+track.width t=3 value=150
+```
+
+```result
+song.tracks[3].width: added 150
+```
+
+See also: [`track.pan`](cmd-track.md#track-pan), [`track.phase`](cmd-track.md#track-phase).
+
+## track.wordsFrom
+
+```text
+track.wordsFrom value=NUMBER
+```
+
+Makes the selected track sing the words of another track. Each note sings the syllable that sounds in the other track when the note starts.
+
+Table: Arguments of track.wordsFrom
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 8 | -1 | 0 gives the track its own words again. 1 is the first track, 2 the second, and so on: one more than the number in `t`. |
+
+Needs: a melodic track.
+
+```spl alone
+track.select t=5
+track.wordsFrom value=7
+say "LEAD sings the words of " + song.tracks[6].name
+```
+
+```result
+LEAD sings the words of VOICE
+```
+
+See also: [`track.lang`](cmd-track.md#track-lang), [`words.set`](cmd-words.md#words-set), [`note.word`](cmd-pattern.md#note-word).
+
+## tuning.import
+
+```text
+tuning.import where=TEXT
+```
+
+Opens a window to choose a Scala file, and uses it as a tuning. A file that ends in .scl is a scale, and one that ends in .kbm places a scale on the keys.
+
+Table: Arguments of tuning.import
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `where` | string | Yes | song, track |  | `"track"` for the selected track, or `"song"` for the whole song. |
+
+Errors: `Open a scale (.scl) before its keyboard map` when a .kbm file is chosen and there is no tuning yet.
+
+This command has no example here. It needs a file that a person chooses.
+
+See also: [`tuning.set`](cmd-track.md#tuning-set), [`track.tuning`](cmd-track.md#track-tuning), [Tunings and scales](../tunings.md).
+
+## tuning.set
+
+```text
+tuning.set t=MAP where=TEXT
+```
+
+Sets a tuning from a list of cents, for the song or for the selected track.
+
+Table: Arguments of tuning.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | map | Yes |  |  | The tuning: a map with `name`, a string, `scale`, the steps above the root in cents with the octave as the last one, and `root`, the key that the scale starts on. |
+| `where` | string | Yes | song, track |  | `"track"` for the selected track, or `"song"` for the whole song. |
+
+> **Note:** The map is not checked. Give `scale` its full list, or the tuning has no effect.
+
+```spl alone
+tuning.set where="song" t={name: "FIVE EQUAL", scale: [240, 480, 720, 960, 1200], root: 60}
+```
+
+```result
+song.tuning: added a map
+```
+
+See also: [`track.tuning`](cmd-track.md#track-tuning), [`tuning.import`](cmd-track.md#tuning-import), [Tunings and scales](../tunings.md).
+
+## zone.add
+
+```text
+zone.add
+```
+
+Adds a zone that plays the selected track. The first zone has the whole keyboard, and the next one divides it at middle C.
+
+Needs: fewer than 8 zones.
+
+```spl alone
+track.select t=1
+zone.add
+track.select t=5
+zone.add
+say song.zones
+```
+
+```result
+[{t: 1, lo: 0, hi: 59}, {t: 5, lo: 60, hi: 127}]
+```
+
+See also: [`zone.lo`](cmd-track.md#zone-lo), [`zone.hi`](cmd-track.md#zone-hi), [`zone.track`](cmd-track.md#zone-track), [`zone.remove`](cmd-track.md#zone-remove).
+
+## zone.ch
+
+```text
+zone.ch z=WHOLE value=NUMBER
+```
+
+Sets the MIDI channel that a zone listens to.
+
+Table: Arguments of zone.ch
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `value` | number | Yes | 0 to 16 |  | The channel. 0 is every channel. |
+
+```spl alone
+zone.add
+zone.ch z=0 value=2
+```
+
+```result
+song.zones[0].ch: added 2
+```
+
+See also: [`track.midiCh`](cmd-track.md#track-midich), [`zone.track`](cmd-track.md#zone-track).
+
+## zone.clear
+
+```text
+zone.clear
+```
+
+Removes every zone. The keyboard then plays the selected track again.
+
+Errors: `THERE ARE NO ZONES` when there is nothing to remove.
+
+```spl alone
+zone.add
+zone.clear
+```
+
+```result
+song.zones: removed
+```
+
+See also: [`zone.remove`](cmd-track.md#zone-remove), [`zone.add`](cmd-track.md#zone-add).
+
+## zone.hi
+
+```text
+zone.hi z=WHOLE value=NUMBER
+```
+
+Sets the highest key of a zone. If the lowest key is above it, the lowest key moves down to it.
+
+Table: Arguments of zone.hi
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `value` | number | Yes | 0 to 127 |  | The key. 60 is middle C. |
+
+```spl alone
+zone.add
+zone.hi z=0 value=59
+```
+
+```result
+song.zones[0].hi: was 127, now 59
+```
+
+See also: [`zone.lo`](cmd-track.md#zone-lo), [`zone.learn`](cmd-track.md#zone-learn).
+
+## zone.learn
+
+```text
+zone.learn z=WHOLE end=TEXT
+```
+
+Waits for a key, and makes it the lowest or the highest key of a zone. A second call for the same end stops waiting.
+
+Table: Arguments of zone.learn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `end` | string | Yes | lo, hi |  | `"lo"` for the lowest key, or `"hi"` for the highest. |
+
+```spl alone
+zone.add
+zone.learn z=0 end="hi"
+```
+
+The song does not change.
+
+See also: [`zone.lo`](cmd-track.md#zone-lo), [`zone.hi`](cmd-track.md#zone-hi).
+
+## zone.lo
+
+```text
+zone.lo z=WHOLE value=NUMBER
+```
+
+Sets the lowest key of a zone. If the highest key is below it, the highest key moves up to it.
+
+Table: Arguments of zone.lo
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `value` | number | Yes | 0 to 127 |  | The key. 60 is middle C. |
+
+```spl alone
+zone.add
+zone.lo z=0 value=48
+```
+
+```result
+song.zones[0].lo: was 0, now 48
+```
+
+See also: [`zone.hi`](cmd-track.md#zone-hi), [`zone.learn`](cmd-track.md#zone-learn).
+
+## zone.pedal
+
+```text
+zone.pedal z=WHOLE
+```
+
+Chooses whether the sustain pedal holds the notes of a zone. Each call changes it from on to off, or back. It is on in a new zone.
+
+Table: Arguments of zone.pedal
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+
+```spl alone
+zone.add
+zone.pedal z=0
+```
+
+```result
+song.zones[0].pedal: added 0
+```
+
+See also: [`zone.track`](cmd-track.md#zone-track), [`zone.add`](cmd-track.md#zone-add).
+
+## zone.remove
+
+```text
+zone.remove z=WHOLE
+```
+
+Removes one zone. The zones after it move down by one number.
+
+Table: Arguments of zone.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+
+```spl alone
+zone.add
+zone.remove z=0
+```
+
+```result
+song.zones: removed
+```
+
+See also: [`zone.clear`](cmd-track.md#zone-clear), [`zone.add`](cmd-track.md#zone-add).
+
+## zone.thru
+
+```text
+zone.thru z=WHOLE value=NUMBER
+```
+
+Sends the keys that are played in a zone to a MIDI port as well, with the pedal and the pressure.
+
+Table: Arguments of zone.thru
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `value` | number | Yes | OFF, A, B, C, D |  | The port: `"OFF"`, `"A"`, `"B"`, `"C"` or `"D"`. The channel is the output channel of the zone's track. |
+
+```spl alone
+zone.add
+zone.thru z=0 value="A"
+```
+
+```result
+song.zones[0].thru: added 1
+```
+
+See also: [`track.midiOutCh`](cmd-track.md#track-midioutch), [`midi.port`](cmd-track.md#midi-port).
+
+## zone.tr
+
+```text
+zone.tr z=WHOLE value=NUMBER
+```
+
+Transposes the keys of a zone before they reach the track.
+
+Table: Arguments of zone.tr
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `value` | number | Yes | -48 to 48 |  | The number of semitones. A negative number is lower. |
+
+> **Note:** In a zone that plays a drum track, the lowest key plays the first pad.
+
+```spl alone
+zone.add
+zone.tr z=0 value=-12
+```
+
+```result
+song.zones[0].tr: added -12
+```
+
+See also: [`zone.lo`](cmd-track.md#zone-lo), [`zone.track`](cmd-track.md#zone-track).
+
+## zone.track
+
+```text
+zone.track z=WHOLE value=NUMBER
+```
+
+Chooses the track that a zone plays.
+
+Table: Arguments of zone.track
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `value` | number | Yes | 0 to 7 |  | The track, counted from 0. |
+
+```spl alone
+zone.add
+zone.track z=0 value=1
+```
+
+```result
+song.zones[0].t: was 0, now 1
+```
+
+See also: [`zone.add`](cmd-track.md#zone-add), [`track.select`](cmd-track.md#track-select).
+
+## zone.vhi
+
+```text
+zone.vhi z=WHOLE value=NUMBER
+```
+
+Sets the hardest velocity that a zone plays. Harder notes pass it by, so two zones on the same keys can play two sounds.
+
+Table: Arguments of zone.vhi
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `value` | number | Yes | 1 to 127 |  | The velocity. If the softest one is above it, the softest one moves down to it. |
+
+```spl alone
+zone.add
+zone.vhi z=0 value=90
+```
+
+```result
+song.zones[0].vhi: added 90
+```
+
+See also: [`zone.vlo`](cmd-track.md#zone-vlo), [`zone.add`](cmd-track.md#zone-add).
+
+## zone.vlo
+
+```text
+zone.vlo z=WHOLE value=NUMBER
+```
+
+Sets the softest velocity that a zone plays. Softer notes pass it by.
+
+Table: Arguments of zone.vlo
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `z` | whole number | Yes |  |  | The zone, counted from 0. |
+| `value` | number | Yes | 1 to 127 |  | The velocity. If the hardest one is below it, the hardest one moves up to it. |
+
+```spl alone
+zone.add
+zone.vlo z=0 value=91
+```
+
+```result
+song.zones[0].vlo: added 91
+```
+
+See also: [`zone.vhi`](cmd-track.md#zone-vhi), [`zone.add`](cmd-track.md#zone-add).
+
+## Related topics
+
+- [Mixing](../mixing.md)
+- [The sound of a track](../sound.md)
+- [Tunings and scales](../tunings.md)
+- [Chords and voices](../chords.md)

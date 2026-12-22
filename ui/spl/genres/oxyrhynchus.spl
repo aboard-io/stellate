@@ -1,31 +1,25 @@
-# OXYRHYNCHUS, ANCIENT · 76 BPM, straight, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js oxyrhynchus
-use "genres"
-use "grooves"
-
-genre("OXYRHYNCHUS", "CHORALE")
-tradition("ANCIENT")
-tempo(76, 0)
-meter("4/4")
-key("G", "MIX", "MIX")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_chorale())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:BASS SINGERS", "BASS SINGERS", 0, -12, 0)
-chair3("PATCH:CHOIR 4", "CHOIR 4", "KEYS", "LINE", -10, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "AABB", "NONE", -19, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(300, "Oxyrhynchus", "stellate")
-placed(0.4252, 0.6055, "near CHORALE", ["CHORALE", "DHRUPAD", "GUQIN", "BADA KHYAL", "SEANNOS", "SEQUENCE"])
+# OXYRHYNCHUS: a hymn in short, short, long for voices in unison, calm and without a chromatic note.
+let genre = {
+  name: "OXYRHYNCHUS", from: "DELPHIC", year: 300, place: "Oxyrhynchus", tempo: [84, 100],
+  meter: "4/4", key: "G", scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {settle: true},
+  dials: {
+    melisma: none, unison: 0, drone: 0, rubato: 15, pauses: 20, slows: 10, accents: none,
+  },
+  drums: {reverb: 19},
+  bass: {
+    sound: "Bass choir, sung", player: "BASS SINGERS",
+    line: [],
+    level: -12, reverb: 38,
+  },
+  chords: {
+    sound: "Soprano quartet, sung", player: "CHOIR 4",
+    line: [],
+    level: -10, pan: 0, reverb: 49,
+  },
+  lead: {
+    line: [[[0, 1, 2], [2, 2, 2], [4, 3, 4], [8, 5, 2], [10, 4, 2], [12, 3, 4]], [[0, 5, 2], [2, 6, 2], [4, 5, 4], [8, 3, 1], [9, 4, 1], [10, 2, 2], [12, 1, 4]]],
+    phrases: "long", level: -19, pan: 19, chorus: 10, reverb: 56,
+    moves: {shape: "vibrato", depth: 1},
+  },
+}

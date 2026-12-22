@@ -1,0 +1,21 @@
+# @title Four Tracks
+# @about The machine says what it is, over an arpeggio that makes chords out of one voice
+use "s85"
+
+let beat = "k.hh .kh. s.hh .khc"
+let low = "d2 ~ d3 d2 ~ d2 f2 a2 | bb1 ~ bb2 bb1 ~ bb1 d2 f2 | g2 ~ g3 g2 ~ g2 bb2 d3 | a1 ~ a2 a1 ~ a1 c#2 e2"
+
+let piece = piece85("FOUR TRACKS", 112,
+  [sound85("MINOR ARP", 11), sound85("SOLID BASS", 14), sound85("ANNOUNCER", 14), sound85("BIG KIT", 13)],
+  [
+    pattern85(64, notes85(2, "d5 ~ d5 ~ d5@2 ~@2 | d5 ~ d5 ~ d5@2 ~@2 | g4 ~ g4 ~ g4@2 ~@2 | a4 ~ a4 ~ a4@2 ~@2"), notes85(2, low),
+      said85(notes85(2, "a2 a2@2 a2@2 a2@3 | a2@2 a2@2 ~@4 | a2 a2 a2@2 a2@3 ~"), "I am a small ma- chine with four loud tracks"), hits85(64, beat)),
+    pattern85(64, notes85(2, "d5 ~ d5 ~ d5@2 ~@2 | d5 ~ d5 ~ d5@2 ~@2 | g4 ~ g4 ~ g4@2 ~@2 | a4 ~ a4 ~ a4@2 ~@2"), notes85(2, low),
+      said85(notes85(2, "a2@2 a2 a2 a2@2 ~@2 | a2@2 a2 a2@2 ~@3 | a2@2 a2 a2@2 ~@3 | a2 a2 a2 a2@3 ~@2"), "one is a chip one is bells one is drums and this one talks"), hits85(64, beat)),
+    pattern85(64, notes85(4, "d5 a5 f5 d5 | f5 d5 bb4 f5 | bb5 g5 d5 bb4 | e5 c#5 a4 e5"),
+      notes85(2, low) + notes85(8, "~ f4,a4 | ~ d4,f4 | ~ bb3,d4 | ~ c#4,e4"), [], hits85(64, "k.hh s.hh k.kh s.hh")),
+    pattern85(64, notes85(2, "d5 ~ d5 ~ d5@2 ~@2 | d5 ~ d5 ~ d5@2 ~@2 | g4 ~ g4 ~ g4@2 ~@2 | a4 ~ a4 ~ a4@2 ~@2"), notes85(2, low),
+      said85(notes85(2, "a2 a2@2 a2@2 ~@3 | a2 a2 a2 a2 a2@2 ~@2 | a2@2 a2@2 a2@2 ~@2 | a2@2 a2@4 ~@2"), "eight bits is e- nough for a tune type words here press play"), hits85(64, beat)),
+    pattern85(16, notes85(16, "d4"), notes85(16, "d2,a2,d3"), said85(notes85(8, "d3@2"), "thanks"), hits85(16, "M"))
+  ],
+  [0, 1, 2, 3, 2, 4])

@@ -1,32 +1,39 @@
-# SOUKOUS, CENTRAL AFRICAN · 148 BPM, straight, 4/4, in D ION.
-# Run from an empty machine: node tools/genres.js soukous
-use "genres"
-use "grooves"
-
-genre("SOUKOUS", "AFROBEAT")
-tradition("CENTRAL AFRICAN")
-tempo(148, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("D", "ION", "ION")
-harmony("NINE", "DEG")
-form("DANCE", 16)
-verse("I IV V I")
-chorus("I IV V I")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.....x.", S: backbeat(), H: sixteenths(), O: "......x.......x.", R: "x.xx.xx.x.xx.xx."})
-themes(["1.3....53..78-.5", "......5...1.....", "...3.4.5....1..5"])
-
-drummer("DRUM:DRUM KIT", "STD", -2, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 16, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 19, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "CLEAN", -15, 0)
-colour(0, "SOFT", 40, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 50, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "SOFT", 40, 60, 0, 15, 30, "NONE", 0, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LOCK", "HARM"])
-
-began(1985, "Kinshasa", "stellate")
-placed(0.3185, 0.6874, "parents", ["AFROBEAT", "CONGORUMBA", "MANDE GUITAR", "BENGA", "MAKOSSA", "AFROBEATS"])
+# SOUKOUS: a sung half, then the guitars take over: short bright loops, a snare figure that rolls, and a busy
+# bass.
+let genre = {
+  name: "SOUKOUS", from: "CONGORUMBA", year: 1985, tempo: [128, 152],
+  harmony: {
+    verse: [[1, 4, 5, 4], [1, 4, 1, 5]], chorus: [[1, 4, 5, 4], [1, 5, 4, 5]],
+  },
+  form: {plan: "dance"},
+  practice: "interlock",
+  dials: {
+    varies: 15, thirds: 0, answers: 0, layers: none, broken: 0, busy: 60, cross: none,
+    double_time: 10, lilt: none, hurries: 10,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    snare: [0, 3, 6, 10, {at: 11, chance: 50}, {at: 12, chance: 60}],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    open_hat: [6, 14],
+    rim: [],
+    then: [{snare: [0, 3, 6, 10, 12, 14, 15]}],
+    level: -2, dark: 1, reverb: 21,
+  },
+  bass: {
+    line: [[[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [11, 5, 1], [14, 3, 1], [16, 4, 1], [19, 4, 1], [22, 5, 1], [24, 5, 1], [27, 3, 1], [30, 2, 1]], [[0, 1, 1], [2, 3, 1], [7, 5, 1], [8, 3, 1], [11, 7, 1], [12, 8, 2], [15, 5, 1]]],
+    level: 16,
+  },
+  chords: {
+    line: [[[0, 8, 1], [2, 5, 1], [3, 3, 1], [5, 5, 1], [6, 8, 1], [8, 6, 1], [10, 5, 1], [11, 3, 1], [13, 5, 1], [14, 6, 1]], [[0, 5, 1], [2, 3, 1], [3, 1, 1], [6, 5, 1], [8, 3, 1], [10, 1, 1], [11, 5, 1], [14, 3, 1]]],
+    plays: "line", level: 19, reverb: 16, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    line: [[3, 3, 1], [5, 4, 1], [7, 5, 1], [12, 1, 1], [15, 5, 1]],
+    level: -15, pan: 24, reverb: 26,
+  },
+  voice: {
+    sound: "Electric guitar, model",
+    line: [[0, 5, 1], [1, 6, 1], [2, 8, 1], [4, 6, 1], [6, 5, 1], [8, 5, 1], [9, 6, 1], [10, 8, 1], [12, 6, 1], [14, 5, 1]],
+  },
+}

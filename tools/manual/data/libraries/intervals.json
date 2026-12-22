@@ -1,0 +1,22 @@
+{
+ "about": "The `intervals` library holds the table of interval qualities. The library `pitch` uses it to name an interval, and most scripts use `interval` there.",
+ "guide": [
+  "chords",
+  "notes"
+ ],
+ "functions": {
+  "tonalquality": {
+   "about": "Returns the quality of an interval from the letters and the semitones it spans.",
+   "params": {
+    "steps": "(number) The letters between the two notes: 0 for a unison, 2 for a third, 7 for an octave. A whole number, 0 or more.",
+    "span": "(number) The semitones between the two notes. For a spelling such as Cb to B# it can lie outside the usual size."
+   },
+   "returns": "`\"perfect\"`, `\"major\"`, `\"minor\"`, `\"augmented\"`, `\"diminished\"`, `\"doubly augmented\"`, `\"doubly diminished\"`, `\"triply augmented\"` or `\"triply diminished\"`. It returns `none` when the span is too wide for that number of letters",
+   "notes": "A span that is too narrow is not checked. Use `interval` of the library `pitch`, which works out both values.",
+   "example": "use \"intervals\"\nsay tonalquality(2, 4)\nsay tonalquality(2, 3)\nsay tonalquality(4, 7)\nsay tonalquality(2, 12)",
+   "see": [
+    "pitch:interval"
+   ]
+  }
+ }
+}

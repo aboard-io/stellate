@@ -1,0 +1,397 @@
+{
+ "about": "The racks library builds a modular synthesizer: modules side by side, joined by cables. A rack is a voice design, so every note runs its own copy of it.",
+ "intro": "Start with `rack`, add modules, join their jacks with `patch`, and end with `play`, which puts the rack on operator A of the selected track. Each module takes the rack and a name, and returns a map of its jacks. A cable goes from an output to an input, so `patch(osc.saw, r.out)` is heard at once.\n\nPitch is a multiple of the note: 1 is the note, 2 an octave above it. A cutoff is counted in harmonics of the note in the same way, so a sound keeps its colour up the keyboard. Times are in milliseconds.\n\nThe modules here are plain. The libraries [east](lib-east.md), [west](lib-west.md), [cabinet](lib-cabinet.md) and [west200](lib-west200.md) add larger ones and bring this library with them. The functions from `module` to `jack` are for writing a module of your own.",
+ "guide": [
+  "racks",
+  "sound"
+ ],
+ "functions": {
+  "rack": {
+   "about": "Makes a new voice design with nothing in it but the key and the output, and opens it on the DESIGN page.",
+   "params": {
+    "name": "(string) The name of the design"
+   },
+   "returns": "(map) The rack. `r.keys` is the phase of the note, 0 to 1 in each cycle, and `r.out` is the output",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"ONE SAW\")\nlet osc = vco(r, \"VCO\")\npatch(osc.saw, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:patch",
+    "racks:play",
+    "racks:vco",
+    "design.new"
+   ],
+   "notes": "A song holds up to 64 designs. Several modules may be patched to one input only through a mixer."
+  },
+  "row": {
+   "about": "Starts the next row of the cabinet. Modules made after it are drawn there.",
+   "params": {
+    "r": "(map) The rack that `rack` returned"
+   },
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"TWO ROWS\")\nlet osc = vco(r, \"VCO\")\nrow(r)\nlet amp = vca(r, \"VCA\")\npatch(osc.saw, amp.input)\npatch(amp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:rack",
+    "racks:style"
+   ],
+   "notes": "A rack that never calls it wraps its modules to the width of the view."
+  },
+  "style": {
+   "about": "Sets the look of the faceplates made after it, and gives the rack the colours of that look to choose from.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) \"east\" for black panels with silver knobs, \"west\" for cream panels with coloured knobs, or \"\" for plain grey"
+   },
+   "example": "use \"racks\"\nlet r = rack(\"DARK BOX\")\nstyle(r, \"east\")\nlet osc = vco(r, \"VCO\")\npatch(osc.saw, r.out)",
+   "see": [
+    "racks:colourways",
+    "racks:role"
+   ]
+  },
+  "colourways": {
+   "about": "Lists the colours that a style can wear.",
+   "params": {
+    "name": "(string) The style, \"east\" or \"west\". Any other name gives an empty list"
+   },
+   "returns": "(list) For each one, a list of its name and a map of its colours. East has BLACK, WALNUT, SILVER and YELLOW, and west has CREAM, GREY, RED and DARK",
+   "example": "use \"racks\"\nfor c in colourways(\"west\")\n  say c[0] + \" \" + c[1].plate\nend",
+   "see": [
+    "racks:style"
+   ]
+  },
+  "patch": {
+   "about": "Plugs a cable from an output into an input.",
+   "params": {
+    "a": "(map) The output jack, such as `osc.saw`",
+    "b": "(map) The input jack, such as `filter.input`, or `r.out`"
+   },
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"FILTERED SAW\")\nlet osc = vco(r, \"VCO\")\nlet filter = vcf(r, \"VCF\")\npatch(osc.saw, filter.input)\npatch(filter.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:rack",
+    "racks:mixer",
+    "racks:wire"
+   ],
+   "notes": "An output can feed many inputs. An input holds one cable, so a second one replaces the first. A cable that would make a loop is refused."
+  },
+  "play": {
+   "about": "Puts the rack on operator A of the selected track, where it plays live. The own envelope of the operator is held open, so the envelopes in the rack shape the sound.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "hold": "(number) How long the voice runs on after the key lifts, in milliseconds. Make it as long as the release of the rack"
+   },
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"PLUCK\")\nlet osc = vco(r, \"VCO\")\nlet shape = env(r, \"ENV\", 2, 250, 0)\nlet amp = vca(r, \"VCA\")\npatch(osc.pulse, amp.input)\npatch(shape.out, amp.cv)\npatch(amp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:rack",
+    "design.use",
+    "op.live"
+   ]
+  },
+  "module": {
+   "about": "Begins a module of your own. The nodes added to it next are drawn as one panel.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) The module, which `node` takes",
+   "example": "use \"racks\"\nlet r = rack(\"HOME MADE\")\nlet m = module(r, \"BUZZ\")\nlet osc = node(m, \"osc\", \"VCO\", {}, {saw: \"OUT\"}, {hz: \"PITCH\"})\nset(osc, \"hz\", 2)\npatch(jack(osc, 0), r.out)",
+   "see": [
+    "racks:node",
+    "racks:role",
+    "racks:jack"
+   ]
+  },
+  "role": {
+   "about": "Sets the job of the next module, which gives the stripe of colour under its name.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) \"osc\", \"filter\", \"env\", \"vca\", \"mix\", \"mod\", \"noise\" or \"util\""
+   },
+   "example": "use \"racks\"\nlet r = rack(\"STRIPES\")\nstyle(r, \"east\")\nrole(r, \"osc\")\nlet osc = vco(r, \"VCO\")\npatch(osc.saw, r.out)",
+   "see": [
+    "racks:style",
+    "racks:module"
+   ],
+   "notes": "It holds for one module. The modules of the other libraries set their own."
+  },
+  "node": {
+   "about": "Adds one node to a module, with the sockets and settings that show on its panel.",
+   "params": {
+    "m": "(map) The module that `module` returned",
+    "part": "(string) The name of the node inside the module. A part \"osc\" of the module \"BUZZ\" has the id \"buzz.osc\"",
+    "kind": "(string) The kind of node, such as \"VCO\", \"LADDER\", \"FUNC\", \"GAIN\" or \"MULT\"",
+    "ins": "(map) The inputs that show as jacks, each with its name on the panel, such as `{in: \"IN\"}`",
+    "outs": "(map) The outputs that show as jacks, in the same form",
+    "knobs": "(map) The settings that show as knobs, in the same form"
+   },
+   "returns": "(string) The id of the node",
+   "example": "use \"racks\"\nlet r = rack(\"DIRT BOX\")\nlet osc = vco(r, \"VCO\")\nlet m = module(r, \"DIRT\")\nlet d = node(m, \"d\", \"DRIVE\", {in: \"IN\"}, {out: \"OUT\"}, {drive: \"DIRT\"})\npatch(osc.saw, jack(d, 0))\npatch(jack(d, 0), r.out)",
+   "see": [
+    "racks:module",
+    "racks:formula",
+    "racks:set",
+    "design.add"
+   ]
+  },
+  "formula": {
+   "about": "Adds a node that works out a formula at every sample.",
+   "params": {
+    "m": "(map) The module that `module` returned",
+    "part": "(string) The name of the node inside the module",
+    "f": "(string) The formula. A and B are its two inputs, as in \"A * (1 - B)\"",
+    "outs": "(map) The outputs that show as jacks, or an empty map"
+   },
+   "returns": "(string) The id of the node",
+   "example": "use \"racks\"\nlet r = rack(\"SQUARED\")\nlet osc = vco(r, \"VCO\")\nlet m = module(r, \"SHAPER\")\nlet f = formula(m, \"f\", \"A * A * A\", {out: \"OUT\"})\npatch(osc.tri, jack(f, 0))\npatch(jack(f, 0), r.out)",
+   "see": [
+    "racks:node",
+    "design.formula"
+   ]
+  },
+  "set": {
+   "about": "Sets one setting of a node.",
+   "params": {
+    "id": "(string) The id of the node, as `node` returns it",
+    "name": "(string) The setting, such as \"hz\", \"amt\" or \"res\"",
+    "value": "(number) The value, in the unit of that setting"
+   },
+   "example": "use \"racks\"\nlet r = rack(\"OCTAVE UP\")\nlet osc = vco(r, \"VCO\")\nset(\"vco.osc\", \"hz\", 2)\npatch(osc.saw, r.out)",
+   "see": [
+    "racks:node",
+    "design.param"
+   ]
+  },
+  "wire": {
+   "about": "Plugs the first output of one node into an input of another. Use it between the nodes inside a module.",
+   "params": {
+    "from": "(string) The id of the node that sends",
+    "to": "(string) The id of the node that receives",
+    "port": "(whole number) Which input, counted from 0"
+   },
+   "example": "use \"racks\"\nlet r = rack(\"SHAKE\")\nlet m = module(r, \"SHAKER\")\nlet n = node(m, \"n\", \"NOISE\", {}, {}, {})\nlet g = node(m, \"g\", \"GAIN\", {}, {out: \"OUT\"}, {amt: \"LEVEL\"})\nwire(n, g, 0)\npatch(jack(g, 0), r.out)",
+   "see": [
+    "racks:patch",
+    "racks:jack",
+    "design.wire"
+   ]
+  },
+  "jack": {
+   "about": "Names one socket of a node, so that `patch` can use it.",
+   "params": {
+    "id": "(string) The id of the node",
+    "port": "(whole number) Which socket, counted from 0. Inputs and outputs are counted apart"
+   },
+   "returns": "(map) The jack, with `id` and `port`",
+   "example": "use \"racks\"\nsay jack(\"vco.osc\", 1)",
+   "see": [
+    "racks:patch",
+    "racks:node"
+   ]
+  },
+  "panel": {
+   "about": "Adds the four knobs of the voice as jacks, so that a knob on the operator can move anything in the rack.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "names": "(list of strings) Up to four names. The first is the SHAPE knob of the operator",
+    "start": "(list of numbers) Where knobs 2 to 4 stand, 0 to 100. Give one number fewer than the names"
+   },
+   "returns": "(map) A map of jacks: `k1`, `k2`, `k3` and `k4`, one for each name. Each gives 0 to 1",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"KNOBS\")\nlet osc = vco(r, \"VCO\")\nlet filter = vcf(r, \"VCF\")\nlet p = panel(r, [\"OPEN\", \"WIDTH\"], [30])\npatch(p.k1, filter.cv)\npatch(p.k2, osc.pwm)\npatch(osc.pulse, filter.input)\npatch(filter.out, r.out)\nplay(r, 300)",
+   "see": [
+    "design.knob",
+    "design.setting",
+    "racks:rack"
+   ]
+  },
+  "vco": {
+   "about": "Adds an oscillator locked to the key. It gives a saw, a pulse, a triangle and a sine at the pitch of the note.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `key` and `pwm`, which moves the width of the pulse, and outputs `saw`, `pulse`, `tri` and `sine`",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"PULSE\")\nlet osc = vco(r, \"VCO\")\nlet wob = lfo(r, \"LFO\", 0.01, 0.3)\npatch(wob.out, osc.pwm)\npatch(osc.pulse, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:vco_free",
+    "racks:complex",
+    "east:oscillator"
+   ],
+   "notes": "Its one knob is WIDTH, 0.5 at first, which is a square wave."
+  },
+  "vco_free": {
+   "about": "Adds an oscillator that runs on its own pitch and wanders by a few cents. Mix it with a locked one for a thick sound.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "tune": "(number) Its pitch as a multiple of the note: 1.005 beats slowly, 2 is an octave up, 0.5 an octave down"
+   },
+   "returns": "(map) A map of jacks: outputs `saw`, `pulse` and `sine`",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"FAT\")\nlet a = vco(r, \"VCO 1\")\nlet b = vco_free(r, \"VCO 2\", 1.005)\nlet mix = mixer(r, \"MIX\")\npatch(a.saw, mix.in1)\npatch(b.saw, mix.in2)\npatch(mix.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:vco",
+    "racks:mixer"
+   ],
+   "notes": "Knobs: TUNE, and EDGE, which is how square the pulse is."
+  },
+  "vcf": {
+   "about": "Adds a low-pass filter of four poles.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `input`, `cv` for an envelope, `mod` for a second control and `bright`, and the output `out`",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"ZAP\")\nlet osc = vco(r, \"VCO\")\nlet filter = vcf(r, \"VCF\")\nlet shape = env(r, \"ENV\", 1, 180, 0.1)\npatch(osc.saw, filter.input)\npatch(shape.out, filter.cv)\npatch(filter.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:lpg",
+    "racks:env",
+    "east:ladder"
+   ],
+   "notes": "CUTOFF starts at harmonic 10, ENV adds 30 harmonics at the top of the `cv`, MOD adds 6 for `mod`, and RES starts at 0.4. At RES 1 the filter sings."
+  },
+  "env": {
+   "about": "Adds an envelope that follows the key: up, down to a held level, and down to nothing when the key lifts.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "attack": "(number) The time to the top, in milliseconds",
+    "decay": "(number) The time down to the held level, in milliseconds. The release starts at the same length",
+    "sustain": "(number) The held level, 0 to 1"
+   },
+   "returns": "(map) A map of jacks: the output `out`, 0 to 1",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"SWELL\")\nlet osc = vco(r, \"VCO\")\nlet shape = env(r, \"ENV\", 400, 300, 0.7)\nlet amp = vca(r, \"VCA\")\npatch(osc.saw, amp.input)\npatch(shape.out, amp.cv)\npatch(amp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:func",
+    "racks:vca",
+    "east:adsr"
+   ],
+   "notes": "Its knobs are ATTACK, DECAY, SUSTAIN and RELEASE."
+  },
+  "vca": {
+   "about": "Adds an amplifier: the signal multiplied by a control. With nothing in the control it is silent.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `input` and `cv`, and the output `out`",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"GATED\")\nlet osc = vco(r, \"VCO\")\nlet shape = env(r, \"ENV\", 5, 100, 0.8)\nlet amp = vca(r, \"VCA\")\npatch(osc.tri, amp.input)\npatch(shape.out, amp.cv)\npatch(amp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:env",
+    "racks:mixer",
+    "east:amp"
+   ]
+  },
+  "mixer": {
+   "about": "Adds a mixer of three signals, each with its own level. The levels start at 0.5.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `in1`, `in2` and `in3`, and the output `out`",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"SAW AND HISS\")\nlet osc = vco(r, \"VCO\")\nlet hiss = noise(r, \"NOISE\")\nlet mix = mixer(r, \"MIX\")\npatch(osc.saw, mix.in1)\npatch(hiss.out, mix.in2)\npatch(mix.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:patch",
+    "east:mixer4"
+   ]
+  },
+  "noise": {
+   "about": "Adds white noise, at half level to start.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: the output `out`",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"HAT\")\nlet hiss = noise(r, \"NOISE\")\nlet shape = env(r, \"ENV\", 1, 60, 0)\nlet amp = vca(r, \"VCA\")\npatch(hiss.out, amp.input)\npatch(shape.out, amp.cv)\npatch(amp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:random",
+    "east:noisesource"
+   ]
+  },
+  "lfo": {
+   "about": "Adds a slow sine wave whose speed follows the key.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "rate": "(number) Cycles in each cycle of the note. 0.02 is about two a second at A2, and faster on higher keys",
+    "depth": "(number) How far it swings to each side of 0"
+   },
+   "returns": "(map) A map of jacks: the output `out`",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"WAH\")\nlet osc = vco(r, \"VCO\")\nlet filter = vcf(r, \"VCF\")\nlet slow = lfo(r, \"LFO\", 0.02, 0.8)\npatch(osc.saw, filter.input)\npatch(slow.out, filter.mod)\npatch(filter.out, r.out)\nplay(r, 300)",
+   "see": [
+    "east:lfo2",
+    "racks:random"
+   ],
+   "notes": "For a speed in hertz that stays the same on every key, use `lfo2` of the east library."
+  },
+  "random": {
+   "about": "Adds a random control that takes a new value eight times a second.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "slew": "(number) How long it slides to each new value, in milliseconds. 0 jumps",
+    "depth": "(number) How far the values reach to each side of 0"
+   },
+   "returns": "(map) A map of jacks: the output `out`",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"SAMPLE AND HOLD\")\nlet osc = vco(r, \"VCO\")\nlet filter = vcf(r, \"VCF\")\nlet dice = random(r, \"DICE\", 5, 1)\npatch(osc.saw, filter.input)\npatch(dice.out, filter.mod)\npatch(filter.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:noise",
+    "west:uncertainty",
+    "east:samplehold"
+   ]
+  },
+  "complex": {
+   "about": "Adds a sine wave whose phase a second oscillator pushes, for bell and clang tones.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `key` and `fm`, which deepens the push, and outputs `out` and `mod`, the second oscillator alone",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"BELL\")\nlet osc = complex(r, \"COMPLEX\")\nlet hit = func(r, \"HIT\", 1, 600)\npatch(hit.out, osc.fm)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west:complexosc",
+    "racks:folder"
+   ],
+   "notes": "RATIO is the pitch of the second oscillator as a multiple of the note, 2 at first. INDEX is the depth, 0.25 at first."
+  },
+  "folder": {
+   "about": "Adds a wavefolder. As the level rises, the peaks of the wave turn back on themselves and add harmonics.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `input` and `cv`, which folds further, and the output `out`",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"FOLDED\")\nlet osc = vco(r, \"VCO\")\nlet fold = folder(r, \"FOLD\")\nlet hit = func(r, \"HIT\", 5, 400)\npatch(osc.sine, fold.input)\npatch(hit.out, fold.cv)\npatch(fold.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west:wavefolder",
+    "racks:complex"
+   ],
+   "notes": "FOLD starts at 0.25, where a full wave begins to turn. DEPTH is how much the control adds."
+  },
+  "lpg": {
+   "about": "Adds a low-pass gate. One control opens the level and the tone together, and both close slowly, as a struck bar fades.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `input` and `cv`, and the output `out`",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"BONGO\")\nlet osc = complex(r, \"COMPLEX\")\nlet gate = lpg(r, \"GATE\")\nlet hit = func(r, \"HIT\", 1, 40)\npatch(osc.out, gate.input)\npatch(hit.out, gate.cv)\npatch(gate.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:func",
+    "racks:vcf",
+    "west:gate"
+   ],
+   "notes": "LAG is the time it takes to open, 4 ms. RANGE and OFFSET set how far the filter opens, in harmonics. RES starts at 0.3."
+  },
+  "func": {
+   "about": "Adds a function: one rise and one fall when the key goes down, as high as the key was struck.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "rise": "(number) The time up, in milliseconds",
+    "fall": "(number) The time down, in milliseconds"
+   },
+   "returns": "(map) A map of jacks: the output `out`, 0 to the velocity",
+   "example": "use \"racks\"\ntrack.select t=2\nlet r = rack(\"BLIP\")\nlet osc = vco(r, \"VCO\")\nlet hit = func(r, \"HIT\", 2, 120)\nlet amp = vca(r, \"VCA\")\npatch(osc.tri, amp.input)\npatch(hit.out, amp.cv)\npatch(amp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:env",
+    "west:function"
+   ],
+   "notes": "It does not hold while the key is down. Use `env` for that."
+  }
+ }
+}

@@ -1,0 +1,144 @@
+{
+ "about": "The studios library puts the tape, oscillator and grain tools on tracks, plays a recording from the keys, and writes the short pieces that use them. Its functions change the open song.",
+ "intro": "A track counts from 0. A tool is an insert effect made of wired parts. Its four knobs go from 0 to 100. `sweep`, `glide` and `score` work on the pattern that is shown, so select the track first.",
+ "guide": [
+  "samples",
+  "effects-rack",
+  "effects"
+ ],
+ "functions": {
+  "tool": {
+   "about": "Puts a studio tool on a track as an insert and sets its knobs. A knob that is left out keeps its usual setting.",
+   "params": {
+    "name": "(string) The tool: \"TAPE LOOP\", \"WOW AND FLUTTER\", \"GENERATION LOSS\", \"OSCILLATOR BANK\", \"WOBBULATOR\", \"RING MODULATOR\", \"OCTAVE FILTERS\", \"ECHO CHAMBER\", \"PLATE\" or \"GRAIN CLOUD\"",
+    "knobs": "(map or list) The knobs by name, or up to four values in their order. A value is a whole number from 0 to 100, or what the knob reads in quotes, such as \"500ms\". A name of two words takes an underscore, as `wow_rate`. `{}` changes nothing",
+    "t": "(whole number) The track, counted from 0"
+   },
+   "returns": "the slot of the insert, counted from 0",
+   "errors": "`Unknown studio tool` for another name. `Remove an insert before adding` when the track has three inserts. A knob that the tool does not have is named with the ones it has",
+   "notes": [
+    "The length of a \"TAPE LOOP\" also takes a length of music up to one bar, such as \"1 bar\" or \"dotted 1/8\". It then follows the tempo"
+   ],
+   "example": "use \"studios\"\nlet slot = tool(0, \"TAPE LOOP\", {length: \"1 bar\", again: \"38%\"})\nsay \"Slot \" + slot\nsay here.tools[\"TAPE LOOP\"].knobs",
+   "see": [
+    "studios:sweep",
+    "design.studio",
+    "insert.duration",
+    "insert.param"
+   ]
+  },
+  "recording": {
+   "about": "Makes a track play a recording of the library from the keys. A key an octave down plays it at half the speed, as tape does. The track becomes a polyphonic track with its filter open.",
+   "params": {
+    "name": "(string) The new name of the track",
+    "group": "(string) The name of the recording, such as \"GRAND PIANO\"",
+    "level": "(whole number) The fader of the track, 0 to 100",
+    "ring": "(number) How long a note rings after its key is released, in milliseconds",
+    "t": "(whole number) The track, counted from 0"
+   },
+   "errors": "`op.sample REFUSED` when the library has no recording of that name",
+   "example": "use \"studios\"\nrecording(2, \"SLOW PIANO\", \"GRAND PIANO\", 90, 600)\nlet track = song.tracks[2]\nsay track.name + \" plays \" + track.patch.ops[0].sample",
+   "see": [
+    "studios:keyboard",
+    "studios:backwards",
+    "op.sample"
+   ]
+  },
+  "keyboard": {
+   "about": "Makes a recording the sound of a track, with one of the keyboards of the studios.",
+   "params": {
+    "name": "(string) \"VARISPEED\" plays the recording at a speed set by the key. \"GRAINS\" plays it as a cloud of grains at the pitch of the key",
+    "group": "(string) The name of the recording, such as \"GRAND PIANO\"",
+    "t": "(whole number) The track, counted from 0"
+   },
+   "notes": [
+    "When the library has no recording of that name, the first recording of the library is used and no error is given"
+   ],
+   "example": "use \"studios\"\nkeyboard(2, \"GRAINS\", \"GRAND PIANO\")\nlet op = song.tracks[2].patch.ops[0]\nsay op.type + \" \" + op.sample",
+   "see": [
+    "studios:recording",
+    "studio.keys"
+   ]
+  },
+  "backwards": {
+   "about": "Sets whether the recording on a track plays backwards.",
+   "params": {
+    "on": "(number) 1 for backwards, 0 for forwards",
+    "t": "(whole number) The track, counted from 0"
+   },
+   "example": "use \"studios\"\nrecording(2, \"SWELL\", \"GRAND PIANO\", 90, 600)\nbackwards(2, 1)\nsay song.tracks[2].patch.ops[0].rev",
+   "see": [
+    "studios:recording",
+    "op.value"
+   ]
+  },
+  "score": {
+   "about": "Names the pattern that is shown, sets its length and adds notes to it. Notes that are already there stay.",
+   "params": {
+    "name": "(string) The name of the pattern",
+    "steps": "(whole number) The length in steps",
+    "notes": "(list) The notes, each `[step, key, length, velocity]`. The step counts from 0 and the length is in steps"
+   },
+   "example": "use \"studios\"\ntrack.select t=2\nscore(\"TWO CHORDS\", 32, [[0, 57, 14, 96], [0, 64, 14, 90], [16, 55, 14, 96], [16, 62, 14, 90]])\nlet pattern = song.tracks[2].patterns[here.pattern]\nsay pattern.name + \": \" + len(pattern.notes) + \" notes, \" + pattern.len + \" steps\"",
+   "see": [
+    "note.add",
+    "pattern.len",
+    "pattern.name"
+   ]
+  },
+  "sweep": {
+   "about": "Moves one knob of an insert along the pattern that is shown. It adds an automation lane that goes in a straight line from the first step to the last.",
+   "params": {
+    "slot": "(whole number) The slot of the insert, counted from 0",
+    "k": "(whole number) The knob, counted from 0 to 3",
+    "a": "(number) The value on the first step, 0 to 100",
+    "b": "(number) The value on the last step, 0 to 100"
+   },
+   "notes": [
+    "The insert is the one on the selected track, and the lane is stored in values from 0 to 127"
+   ],
+   "example": "use \"studios\"\ntrack.select t=2\nlet slot = tool(2, \"PLATE\", {decay: 60})\nsweep(slot, 0, 0, 100)\nsay song.tracks[2].patterns[here.pattern].lanes[0].dst",
+   "see": [
+    "studios:glide",
+    "lane.add",
+    "lane.set"
+   ]
+  },
+  "glide": {
+   "about": "Moves any automation destination along the pattern that is shown. It adds a lane that goes in a straight line from the first step to the last.",
+   "params": {
+    "dst": "(string) The destination of the lane, such as \"CUTOFF\" or \"TABLE X\"",
+    "a": "(number) The value on the first step, 0 to 100",
+    "b": "(number) The value on the last step, 0 to 100"
+   },
+   "notes": [
+    "The lane is stored in values from 0 to 127"
+   ],
+   "example": "use \"studios\"\ntrack.select t=2\nglide(\"CUTOFF\", 10, 90)\nsay song.tracks[2].patterns[here.pattern].lanes[0].vals",
+   "see": [
+    "studios:sweep",
+    "lane.add"
+   ]
+  },
+  "stage": {
+   "about": "Reduces the song to its first tracks and sets the length of the first section.",
+   "params": {
+    "n": "(whole number) How many tracks to keep. The last tracks are removed first",
+    "bars": "(whole number) The length of the first section, in bars"
+   },
+   "example": "use \"studios\"\nstage(3, 4)\nsay \"\" + len(song.tracks) + \" tracks, \" + song.sections[0].bars + \" bars\"",
+   "see": [
+    "track.remove",
+    "section.bars"
+   ]
+  },
+  "editorstudios": {
+   "about": "Returns the four studio cards that the full machine shows, with the tools on each. It changes nothing.",
+   "returns": "a list of maps with `id`, `title`, `about` and `tools`. Each tool has its `name`, the `units` of its knobs, one `knob` with two `values` to compare, and a `hint`",
+   "example": "use \"studios\"\nfor card in editorstudios()\n  say card.title + \": \" + card.about\nend",
+   "see": [
+    "studios:tool"
+   ]
+  }
+ }
+}

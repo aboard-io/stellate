@@ -1,32 +1,38 @@
-# POLKA, SOCIAL DANCE · 126 BPM, straight, 2/4, in A# ION.
-# Run from an empty machine: node tools/genres.js polka
-use "genres"
-use "grooves"
-
-genre("POLKA", "")
-tradition("SOCIAL DANCE")
-tempo(126, 0)
-meter("2/4")
-motion_insert(2, "HALL 16", 5, 14)
-key("A#", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("IV"))
-chorus(cycle("TANGO"))
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", S: backbeat()})
-themes(["....2...4.......", "..1...1...1.....", "185.5..........."])
-
-drummer("DRUM:DRUM KIT", "STD", -5, 0)
-bass("FM6:BRASS", "TUBA", 0, 10, 0)
-chair3("ANALOG:WIND", "SQUEEZE", "KEYS", "STAB", -13, 0)
-lead("FM6:SAX", "REEDS", "HORN", "AABB", "NONE", 4, 2)
-colour(0, "OFF", 0, 0, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 40, 60, 0, 0, 20, "TREM", 16, "8", -10)
-colour(3, "OFF", 0, 0, 0, 10, 30, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "HARM", "SQUARE"])
-
-began(1837, "Prague", "stellate")
-placed(0.2571, 0.6974, "parents", ["CORRIDOS", "NORTENO", "BANDA", "PIZZICA", "SCHLAGER"])
+# POLKA
+let genre = {
+  name: "POLKA", group: "SOCIAL DANCE", year: 1837, place: "Prague", tempo: 126, meter: "2/4",
+  feel: {loose: true},
+  key: "A#",
+  harmony: {
+    verse: [[1, 1, 5, 5], [1, 5, 5, 1]], chorus: [[1, 5, 5, 1], [4, 1, 5, 5]],
+    bridge: [4, 4, 5, 5],
+  },
+  form: {plan: "strophic", even: true},
+  dials: {
+    trills: 20, graces: 15, thirds: 20, pauses: 5, hurries: 10, accents: 30, echoes: 10,
+  },
+  drums: {
+    kick: [0],
+    snare: [4],
+    kit: "Room kit, sampled", level: -5, reverb: 15,
+  },
+  bass: {
+    sound: "Tuba, sampled", player: "TUBA",
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 3, 1], [20, 5, 1], [24, 1, 1], [26, 2, 1], [28, 3, 1], [30, 4, 1]],
+    level: 10, effect: {type: "warm", amount: 30, mix: 50},
+  },
+  chords: {
+    sound: "Accordion, sampled", player: "SQUEEZE",
+    line: [[2, 1, 1], [6, 1, 1], [10, 1, 1]],
+    level: -13, pan: -10, reverb: 20, effect: {type: "chorus", amount: 40, mix: 60},
+    moves: {shape: "tremolo", depth: 16, every: "1/8"},
+    grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  lead: {
+    sound: "Clarinet, sampled", player: "REEDS",
+    line: [[0, 1, 1], [1, 8, 1], [2, 5, 1], [4, 5, 1], [8, 0, 8]],
+    phrases: "pairs", in_thirds: true, sings: "FOLK", level: 4, dark: 2, pan: 10, echo: 10,
+    reverb: 30, moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "folk", mix: "POLKA"},
+}

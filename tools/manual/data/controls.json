@@ -1,0 +1,2868 @@
+{
+ "about": "Lists the controls of the Studio, window by window, with what each one does.",
+ "intro": "A control that repeats for each bar, track, pad or genre stands here once. An icon without a word is listed by the text that shows when the pointer rests on it.\n\nDrag a slider to change it. Shift makes the drag finer and a double click brings back the first value. Press F1 over a control to read about it.",
+ "guide": [
+  "grand-tour",
+  "timeline",
+  "mixing"
+ ],
+ "screens": [
+  {
+   "title": "The top bar",
+   "about": "The bar stays on the screen in every window of the timeline.",
+   "address": "#/",
+   "controls": [
+    {
+     "name": "Return to start",
+     "about": "Moves the song to its first bar.",
+     "tip": "Return to start"
+    },
+    {
+     "name": "PLAY",
+     "about": "Starts the song. While it plays the button says \"STOP\".",
+     "tip": "Play or stop"
+    },
+    {
+     "name": "Undo",
+     "about": "Takes back the last change to the song.",
+     "tip": "Undo (Cmd/Ctrl+Z)"
+    },
+    {
+     "name": "Redo",
+     "about": "Makes the change again after you take it back.",
+     "tip": "Redo (Cmd/Ctrl+Shift+Z)"
+    },
+    {
+     "name": "LOOP",
+     "about": "Ends the loop. The button is there only while a bar or a section repeats, and it shows which one.",
+     "tip": "Clear loop (Esc)"
+    },
+    {
+     "name": "BPM",
+     "range": "20 to 300 beats per minute",
+     "about": "Sets the tempo of the song.",
+     "tip": "BPM:"
+    },
+    {
+     "name": "4/4",
+     "about": "Opens a menu of meters. Its last lines open the meter window and make the patterns of the section one bar long.",
+     "tip": "Song time signature"
+    },
+    {
+     "name": "OUT",
+     "range": "0 to 100 %",
+     "about": "Sets the level of the whole song. It is the same value as OUTPUT in the final mix.",
+     "tip": "OUT:"
+    },
+    {
+     "name": "Master L and Master R",
+     "range": "Meters",
+     "about": "Show how loud the left and the right side of the song are.",
+     "tip": "Master"
+    },
+    {
+     "name": "D DORIAN",
+     "about": "Opens a menu with the key, the scale and the tuning of the song. It also moves the song up or down a fifth.",
+     "tip": "Key, scale and tuning"
+    },
+    {
+     "name": "SONG",
+     "about": "Opens a menu to open and save songs, to compose from a genre or a motif, and to perform.",
+     "tip": "Open, save, compose and perform"
+    },
+    {
+     "name": "TRACK",
+     "about": "Adds a melodic track, a voice track or a drum track. A song has room for 8.",
+     "tip": "Add track"
+    },
+    {
+     "name": "STAFF",
+     "about": "Draws the notes of the tracks on staves in place of the bars of the grid.",
+     "tip": "Show the tracks as staff notation"
+    },
+    {
+     "name": "SCORE",
+     "about": "Opens or closes the score.",
+     "tip": "Full score"
+    },
+    {
+     "name": "LIBRARY",
+     "about": "Opens or closes the library.",
+     "tip": "Songs, sounds, rooms, lessons, and the scripts behind them"
+    },
+    {
+     "name": "Show the keyboard",
+     "about": "Opens a piano at the foot of the screen, which plays the selected track.",
+     "tip": "Show the keyboard"
+    },
+    {
+     "name": "Change the look",
+     "about": "Opens the window with the colours, the line weight and the size of the controls.",
+     "tip": "Change the look"
+    },
+    {
+     "name": "Processor load",
+     "about": "Opens a window that shows how much of the processor each part of the sound takes.",
+     "tip": "Processor load"
+    },
+    {
+     "name": "?",
+     "about": "Waits for a press on a control and then shows what the control does.",
+     "tip": "Help: press this, then a control"
+    },
+    {
+     "name": "MORE",
+     "about": "Holds the buttons of the right side on a narrow screen.",
+     "tip": "Staff, score, library, keyboard, look and processor load"
+    }
+   ]
+  },
+  {
+   "title": "The rows of the timeline",
+   "about": "Each row has a heading at the left and its content, bar by bar, at the right.",
+   "address": "#/",
+   "controls": [
+    {
+     "name": "Zoom row to fill screen",
+     "about": "Shows one row alone on the whole screen.",
+     "tip": "Zoom row to fill screen"
+    },
+    {
+     "name": "Previous row",
+     "about": "Goes to the row above, while one row fills the screen.",
+     "tip": "Previous row"
+    },
+    {
+     "name": "NEXT",
+     "about": "Goes to the row below, while one row fills the screen.",
+     "tip": "Next row"
+    },
+    {
+     "name": "EXIT ZOOM",
+     "about": "Shows all the rows again.",
+     "tip": "Exit Row Zoom (Esc)"
+    },
+    {
+     "name": "TEMPO",
+     "about": "Shows or hides the row with the tempo curve.",
+     "tip": "Tempo curve"
+    },
+    {
+     "name": "CLEAR",
+     "about": "Removes every point of the tempo curve and the swell.",
+     "tip": "Back to one tempo"
+    },
+    {
+     "name": "SWELL",
+     "range": "-50 to 50 %",
+     "about": "Bends the tempo inside each bar. Above 0 the bar hurries first, and below 0 it holds first.",
+     "tip": "Each bar hurries and gives the time back"
+    },
+    {
+     "name": "All tracks: Arrange",
+     "about": "Shows every track as its patterns.",
+     "tip": "All tracks: Arrange"
+    },
+    {
+     "name": "All tracks: Ops / Transforms",
+     "about": "Shows every track with its transform lanes.",
+     "tip": "All tracks: Ops / Transforms"
+    },
+    {
+     "name": "All tracks: Automation Lanes",
+     "about": "Shows every track with its automation lanes.",
+     "tip": "All tracks: Automation Lanes"
+    },
+    {
+     "name": "All tracks: Sound & Mix",
+     "about": "Shows every track with its sound and its part of the mix.",
+     "tip": "All tracks: Sound & Mix"
+    },
+    {
+     "name": "Waveform tile",
+     "about": "Is one LFO. Drag it onto a slider, a knob or the cube to make that value move, or click it to change its shape and speed.",
+     "tip": "Drag waveform onto a slider or cube to modulate"
+    },
+    {
+     "name": "Bar number",
+     "about": "Moves the song to that bar. A double click repeats the bar, and another ends the loop.",
+     "tip": "Click to locate"
+    },
+    {
+     "name": "Add section",
+     "about": "Adds a section after the selected one. The button after the last section does the same.",
+     "tip": "Add section"
+    },
+    {
+     "name": "Section",
+     "about": "Repeats the section after a double click. Drag its right edge to change its length.",
+     "tip": "Double-click to loop scene"
+    },
+    {
+     "name": "-",
+     "about": "Makes the section one bar shorter, or 4 with Shift.",
+     "tip": "Decrease section length"
+    },
+    {
+     "name": "+",
+     "about": "Makes the section one bar longer, or 4 with Shift.",
+     "tip": "Increase section length"
+    },
+    {
+     "name": "DUP",
+     "about": "Puts a copy of the section after it.",
+     "tip": "Duplicate section"
+    },
+    {
+     "name": "Remove scene",
+     "about": "Removes the section from the song, with no question first.",
+     "tip": "Remove scene"
+    },
+    {
+     "name": "Chord",
+     "about": "Opens the chord editor at that chord. The block shows the chord and its length in beats.",
+     "tip": "Edit chord"
+    },
+    {
+     "name": "+ Trans",
+     "about": "Chooses what happens at the end of the section and for how long.",
+     "tip": "Set section transition mode & length"
+    }
+   ]
+  },
+  {
+   "title": "The genre qualities",
+   "about": "Six curves over the bars of the song change its notes, its sounds and its swing.",
+   "address": "#/",
+   "controls": [
+    {
+     "name": "ENERGY",
+     "about": "Selects the curve that raises the velocities and opens the filters.",
+     "tip": "Energy:"
+    },
+    {
+     "name": "COMPLEXITY",
+     "about": "Selects the curve that adds notes, ornaments and soft hits.",
+     "tip": "Complexity:"
+    },
+    {
+     "name": "TENSION",
+     "about": "Selects the curve that adds sevenths and ninths and more resonance.",
+     "tip": "Tension:"
+    },
+    {
+     "name": "GROOVE",
+     "about": "Selects the curve that changes the swing and the small shifts in time.",
+     "tip": "Groove:"
+    },
+    {
+     "name": "SPACE",
+     "about": "Selects the curve that shortens or lengthens the notes and changes how much goes to the effects.",
+     "tip": "Space:"
+    },
+    {
+     "name": "WARMTH",
+     "about": "Selects the curve that moves the sound between drive and a clear top.",
+     "tip": "Warmth:"
+    },
+    {
+     "name": "APPLY",
+     "about": "Changes the song by all six curves. One undo takes it back.",
+     "tip": "Transform song by all 6 overlapping curves"
+    },
+    {
+     "name": "LIVE",
+     "about": "Applies the curves each time you let go of one.",
+     "tip": "Auto-apply on curve drag release"
+    },
+    {
+     "name": "WAVE",
+     "about": "Goes to the next set of ready curves: \"wave\", \"build\", \"drop\", \"climax\" and \"flat\". The button shows the set in use.",
+     "tip": "Cycle curve arc preset"
+    },
+    {
+     "name": "RST",
+     "about": "Makes the curves flat and brings back the song as it was before the first APPLY. Other changes since then go too.",
+     "tip": "Reset curves & restore baseline"
+    }
+   ]
+  },
+  {
+   "title": "A track heading",
+   "about": "Every track has the same heading. The four small buttons choose what the row of this track shows.",
+   "address": "#/",
+   "controls": [
+    {
+     "name": "Name",
+     "about": "Shows the name of the track. Type a new one in it."
+    },
+    {
+     "name": "M",
+     "about": "Silences the track.",
+     "tip": "Mute"
+    },
+    {
+     "name": "S",
+     "about": "Plays only this track and the others that have it on.",
+     "tip": "Solo"
+    },
+    {
+     "name": "Track actions",
+     "about": "Opens a menu to play a note, open the sound or the editor, set a tuning, rename, copy or remove the track.",
+     "tip": "Track actions"
+    },
+    {
+     "name": "VOL",
+     "range": "0 to 100",
+     "about": "Sets the level of the track.",
+     "tip": "VOL:"
+    },
+    {
+     "name": "Arrange",
+     "about": "Shows the patterns of the track.",
+     "tip": "Switch track to Arrange"
+    },
+    {
+     "name": "Ops / Transforms",
+     "about": "Shows the transform lanes of the track under it.",
+     "tip": "Switch track to Ops / Transforms"
+    },
+    {
+     "name": "Automation Lanes",
+     "about": "Shows the automation lanes of the track under it.",
+     "tip": "Switch track to Automation Lanes"
+    },
+    {
+     "name": "Sound & Mix",
+     "about": "Shows the sound of the track and its part of the mix under it.",
+     "tip": "Switch track to Sound & Mix"
+    },
+    {
+     "name": "Pattern",
+     "about": "Opens the pattern in the note editor. An empty place gives you a new pattern.",
+     "tip": "Click to open Note/Drum Editor"
+    }
+   ]
+  },
+  {
+   "title": "The sound of a melodic track",
+   "about": "The controls follow the sound from its source to the filter and the envelopes. The parts of the mix come after them.",
+   "address": "#/track/2?rows=2.sound",
+   "controls": [
+    {
+     "name": "Instrument",
+     "about": "Opens the list of sounds. The button shows the sound in use.",
+     "tip": "Pick instrument, model, voice, or kit"
+    },
+    {
+     "name": "PLAY",
+     "about": "Plays middle C with the sound.",
+     "tip": "Audition"
+    },
+    {
+     "name": "MONO",
+     "about": "Switches between one note at a time and chords. The button says \"MONO\" or \"POLY\".",
+     "tip": "Toggle Poly / Mono"
+    },
+    {
+     "name": "N9 SYNTH",
+     "about": "Replaces the sound with a synthesizer of four mixed models.",
+     "tip": "Switch track to 4-voice Neural9 synth"
+    },
+    {
+     "name": "Wave set",
+     "about": "Chooses the set of waves that the operator reads.",
+     "tip": "Choose Wavecube ROM table"
+    },
+    {
+     "name": "X",
+     "about": "Lets the first LFO move the place from side to side. It goes on, then on in reverse, then off.",
+     "tip": "Toggle L1 → Wavecube X LFO"
+    },
+    {
+     "name": "Y",
+     "about": "Lets the second LFO move the place up and down. It goes on, then on in reverse, then off.",
+     "tip": "Toggle L2 → Wavecube Y LFO"
+    },
+    {
+     "name": "Z",
+     "about": "Lets the third LFO move the place in depth. It goes on, then on in reverse, then off.",
+     "tip": "Toggle L3 → Wavecube Z LFO"
+    },
+    {
+     "name": "3D",
+     "about": "Lets the three LFOs move the place together, or stops them all.",
+     "tip": "Toggle 3D Wavecube LFO orbit"
+    },
+    {
+     "name": "Cube",
+     "about": "Shows the waves as a solid. Drag in it to go from one wave to another, with Shift for the up and down direction. A double click goes to the middle.",
+     "tip": "Drag the cube to blend"
+    },
+    {
+     "name": "Filter",
+     "about": "Chooses the filter, or turns it off.",
+     "tip": "Choose filter model"
+    },
+    {
+     "name": "CUT",
+     "range": "0 to 127",
+     "about": "Sets the frequency at which the filter works.",
+     "tip": "CUTOFF. Drag"
+    },
+    {
+     "name": "RES",
+     "range": "0 to 127",
+     "about": "Sets how strongly the filter raises the sound around the cutoff.",
+     "tip": "RESONANCE. Drag"
+    },
+    {
+     "name": "DRIVE",
+     "range": "0 to 100 %",
+     "about": "Distorts the sound in the filter.",
+     "tip": "DRIVE. Drag"
+    },
+    {
+     "name": "GRIT",
+     "range": "0 to 100 %",
+     "about": "Adds roughness to the sound.",
+     "tip": "GRIT. Drag"
+    },
+    {
+     "name": "ADSR",
+     "about": "Uses an envelope of four values: attack, decay, sustain and release. Drag the points of the drawing.",
+     "tip": "ADSR envelope"
+    },
+    {
+     "name": "MSEG",
+     "about": "Uses an envelope with as many points as you place.",
+     "tip": "Switch to interactive MSEG curve"
+    },
+    {
+     "name": "PLK",
+     "about": "Loads the curve of a plucked string: fast up, then down.",
+     "tip": "Pluck MSEG preset"
+    },
+    {
+     "name": "SWL",
+     "about": "Loads a curve that rises slowly.",
+     "tip": "Swell MSEG preset"
+    },
+    {
+     "name": "+PT",
+     "about": "Adds a point to the curve.",
+     "tip": "Add MSEG breakpoint"
+    },
+    {
+     "name": "AMT",
+     "range": "-127 to 127",
+     "about": "Sets how far the filter envelope moves the cutoff. Below 0 it moves it down.",
+     "tip": "AMT:"
+    },
+    {
+     "name": "KEY",
+     "range": "0 to 100 %",
+     "about": "Sets how far the cutoff follows the pitch of the note.",
+     "tip": "KEY:"
+    },
+    {
+     "name": "REVERSE",
+     "about": "Plays the sample from its end. It is there only for a sound made from a sample.",
+     "tip": "Play the sample backwards"
+    },
+    {
+     "name": "START",
+     "range": "0 to 99 %",
+     "about": "Sets the place in the sample where the sound begins.",
+     "tip": "START:"
+    },
+    {
+     "name": "BROWSE 90S / ARCHIVE",
+     "about": "Opens the list of samples.",
+     "tip": "Open Samples Hub"
+    }
+   ]
+  },
+  {
+   "title": "The four models of a Neural 9 sound",
+   "about": "These controls take the place of the cube after you press N9 SYNTH or choose a Neural 9 sound.",
+   "controls": [
+    {
+     "name": "A, B, C and D",
+     "about": "Selects one of the four voices of the sound, and turns it on if it is off.",
+     "tip": "Edit Neural9 voice"
+    },
+    {
+     "name": "Turn off voice",
+     "about": "Turns off the selected voice.",
+     "tip": "Turn off voice"
+    },
+    {
+     "name": "A:",
+     "about": "Chooses the first model of the voice.",
+     "tip": "Pick Neural9 Core A"
+    },
+    {
+     "name": "B:",
+     "about": "Chooses the second model, which MORPH moves to.",
+     "tip": "Pick Neural9 Morph Core B"
+    },
+    {
+     "name": "Model",
+     "about": "Chooses a ready setting of the first model.",
+     "tip": "Pick Neural9 model / voice"
+    },
+    {
+     "name": "MORPH",
+     "range": "0 to 127",
+     "about": "Moves the sound from the first model to the second.",
+     "tip": "MORPH:"
+    },
+    {
+     "name": "MATTER",
+     "range": "0 to 127",
+     "about": "Changes the material that the model behaves like.",
+     "tip": "MATTER:"
+    },
+    {
+     "name": "DRIVE",
+     "range": "0 to 127",
+     "about": "Sets how hard the model is driven.",
+     "tip": "DRIVE:"
+    },
+    {
+     "name": "UNI",
+     "range": "0 to 100",
+     "about": "Sets how much the doubled copies of the voice spread.",
+     "tip": "UNI:"
+    },
+    {
+     "name": "STRIKE",
+     "range": "0 to 100",
+     "about": "Sets the strength of the attack.",
+     "tip": "STRIKE:"
+    },
+    {
+     "name": "BRIGHT",
+     "range": "0 to 100",
+     "about": "Sets how much of the high part of the sound is heard.",
+     "tip": "BRIGHT:"
+    },
+    {
+     "name": "SPACE",
+     "range": "0 to 100",
+     "about": "Sets how much room there is around the voice.",
+     "tip": "SPACE:"
+    },
+    {
+     "name": "TUNE",
+     "range": "-24 to 24 semitones",
+     "about": "Moves the pitch of the voice.",
+     "tip": "TUNE:"
+    },
+    {
+     "name": "XY",
+     "about": "Mixes the four voices by the place of a point in a square.",
+     "tip": "Toggle Vector XY 4-voice morph"
+    },
+    {
+     "name": "Orbit",
+     "about": "Moves the point by itself along one of three paths, or keeps it still.",
+     "tip": "Cycle Vector XY Orbit"
+    },
+    {
+     "name": "Square",
+     "about": "Is the square with a voice at each corner. The nearer the point, the louder the voice.",
+     "tip": "Drag puck to morph voices"
+    },
+    {
+     "name": "CLR",
+     "about": "Removes every link by which one voice changes another.",
+     "tip": "Clear cross-mod matrix"
+    }
+   ]
+  },
+  {
+   "title": "The sound of a drum track",
+   "about": "The first part holds the controls of the selected pad. Under it is a strip for each pad with its own insert, EQ and sends.",
+   "address": "#/track/1?rows=1.sound",
+   "controls": [
+    {
+     "name": "Kit",
+     "about": "Chooses the sounds of all the pads.",
+     "tip": "Pick Drum Kit"
+    },
+    {
+     "name": "HIT PAD",
+     "about": "Plays the selected pad.",
+     "tip": "Audition selected pad"
+    },
+    {
+     "name": "MAKE IT WITH",
+     "about": "Replaces the pad with a recorded drum or a Neural 9 model.",
+     "tip": "Make the selected pad's sound another way"
+    },
+    {
+     "name": "Pad name",
+     "about": "Selects the pad and plays it.",
+     "tip": "Select & audition"
+    },
+    {
+     "name": "TUNE",
+     "range": "-24 to 24 semitones",
+     "about": "Moves the pitch of the pad.",
+     "tip": "TUNE:"
+    },
+    {
+     "name": "DECAY",
+     "range": "10 to 4000 ms",
+     "about": "Sets how long the pad rings.",
+     "tip": "DECAY:"
+    },
+    {
+     "name": "CUT",
+     "range": "0 to 127",
+     "about": "Sets the cutoff of the filter of the pad.",
+     "tip": "CUT:"
+    },
+    {
+     "name": "RES",
+     "range": "0 to 127",
+     "about": "Sets the resonance of the filter of the pad.",
+     "tip": "RES:"
+    },
+    {
+     "name": "DRV",
+     "range": "0 to 100 %",
+     "about": "Distorts the pad.",
+     "tip": "DRV:"
+    },
+    {
+     "name": "LVL",
+     "range": "0 to 100 %",
+     "about": "Sets the level of the sound before its filter and its insert.",
+     "tip": "LVL:"
+    },
+    {
+     "name": "GAIN",
+     "range": "0 to 100 %",
+     "about": "Is the same value as LVL, on the strip of the pad.",
+     "tip": "GAIN:"
+    },
+    {
+     "name": "AMT",
+     "range": "-127 to 127",
+     "about": "Sets how far the filter envelope of the pad moves its cutoff.",
+     "tip": "AMT:"
+    },
+    {
+     "name": "KEY",
+     "range": "0 to 100 %",
+     "about": "Sets how far the cutoff of the pad follows its pitch.",
+     "tip": "KEY:"
+    },
+    {
+     "name": "ADSR",
+     "about": "Uses an envelope of four values for the filter of the pad.",
+     "tip": "Pad filter ADSR envelope"
+    },
+    {
+     "name": "MSEG",
+     "about": "Uses an envelope with as many points as you place for the filter of the pad.",
+     "tip": "Switch pad filter envelope to MSEG"
+    },
+    {
+     "name": "M",
+     "about": "Silences the pad.",
+     "tip": "Mute pad"
+    },
+    {
+     "name": "S",
+     "about": "Plays only this pad and the others that have it on.",
+     "tip": "Solo pad"
+    },
+    {
+     "name": "Filter",
+     "about": "Chooses the filter of the pad.",
+     "tip": "Choose pad filter model"
+    },
+    {
+     "name": "INSERT",
+     "about": "Puts an effect on this pad only.",
+     "tip": "Choose an insert effect for"
+    },
+    {
+     "name": "LEVEL",
+     "range": "0 to 127",
+     "about": "Sets how loud the pad is in the kit. VOL on the strip is the same value.",
+     "tip": "LEVEL:"
+    },
+    {
+     "name": "PAN",
+     "range": "Left 100 to right 100",
+     "about": "Places the pad between the left and the right side.",
+     "tip": "PAN:"
+    },
+    {
+     "name": "EQ ON",
+     "about": "Turns the EQ of the pad on or off.",
+     "tip": "Toggle KICK EQ"
+    },
+    {
+     "name": "FLAT",
+     "about": "Sets the EQ of the pad back to no change.",
+     "tip": "Reset KICK EQ flat"
+    }
+   ]
+  },
+  {
+   "title": "The sound of a voice track",
+   "about": "A voice track sings its words on its notes.",
+   "address": "#/?view=sound",
+   "controls": [
+    {
+     "name": "SING",
+     "about": "Sings the words of the track once. HEAR does the same.",
+     "tip": "Sing track lyric phrase"
+    },
+    {
+     "name": "VOX-ML",
+     "about": "Sings with the neural voice.",
+     "tip": "Neural voice engine"
+    },
+    {
+     "name": "SUNG",
+     "about": "Sings with the voice made from measurements of singers.",
+     "tip": "Measured lyric singing engine"
+    },
+    {
+     "name": "KLATT",
+     "about": "Sings with a voice made of formants, the peaks that make one vowel differ from another.",
+     "tip": "Klatt formant & choir engine"
+    },
+    {
+     "name": "TUBE",
+     "about": "Sings with a model of the mouth and the throat as a tube.",
+     "tip": "Articulatory vocal tract tube"
+    },
+    {
+     "name": "FOF",
+     "about": "Sings with a voice made of short grains, one row for each formant.",
+     "tip": "FOF formant grain synthesis"
+    },
+    {
+     "name": "CUBE",
+     "about": "Sings vowels from a cube of recorded waves.",
+     "tip": "Sung vowel cube engine"
+    },
+    {
+     "name": "Singer",
+     "about": "Chooses the voice, such as \"TENOR\" or \"SOPRANO\".",
+     "tip": "Pick singer voice character"
+    },
+    {
+     "name": "1V",
+     "about": "Sets the number of singers, from 1 to 4.",
+     "tip": "Cycle choir voices"
+    },
+    {
+     "name": "SNG",
+     "about": "Switches between singing and speaking. The button says \"SNG\" or \"SPK\".",
+     "tip": "Toggle Spoken Speech vs Sung style"
+    },
+    {
+     "name": "SYNC",
+     "about": "Shares the words out over the notes of the track, one syllable for each.",
+     "tip": "Sync lyrics across track notes"
+    },
+    {
+     "name": "LAB",
+     "about": "Opens a listening test of the voices with a few phrases.",
+     "tip": "Open VOX-ML v4 Voice Lab"
+    },
+    {
+     "name": "Lyrics",
+     "range": "Text",
+     "about": "Holds the words. Return sings them, and Shift-Return starts a new line."
+    }
+   ]
+  },
+  {
+   "title": "The mix part of a track",
+   "about": "The controls stand in the order of the sound: inserts, EQ, pan and width, sends, output.",
+   "address": "#/track/2?rows=2.sound",
+   "controls": [
+    {
+     "name": "INSERT 1",
+     "about": "Puts an effect in the empty place.",
+     "tip": "Choose an effect for insert"
+    },
+    {
+     "name": "Effect name",
+     "about": "Puts another effect in the same place.",
+     "tip": "Change insert FX type"
+    },
+    {
+     "name": "Bypass",
+     "about": "Lets the sound pass the effect unchanged. The light shows that the effect is on.",
+     "tip": "Bypass insert FX"
+    },
+    {
+     "name": "Mode",
+     "about": "Goes to the next mode of the effect. Only some effects have modes.",
+     "tip": "Cycle mode"
+    },
+    {
+     "name": "Remove",
+     "about": "Takes the effect out.",
+     "tip": "Remove insert FX"
+    },
+    {
+     "name": "MIX",
+     "range": "0 to 100 %",
+     "about": "Sets how much of the changed sound you hear. At 0 you hear only the sound before the effect.",
+     "tip": "MIX:"
+    },
+    {
+     "name": "Effect controls",
+     "range": "By effect",
+     "about": "Are listed with each effect in [Inserts](ref-inserts.md)."
+    },
+    {
+     "name": "EQ ON",
+     "about": "Turns the EQ of the track on or off.",
+     "tip": "Toggle Track EQ"
+    },
+    {
+     "name": "FLAT",
+     "about": "Sets the EQ of the track back to no change.",
+     "tip": "Reset EQ flat"
+    },
+    {
+     "name": "EQ curve",
+     "range": "-15 to 15 dB",
+     "about": "Shows what the EQ does over the frequencies. Drag its points."
+    },
+    {
+     "name": "Track meter",
+     "range": "Meter",
+     "about": "Shows how loud the track is.",
+     "tip": "Track meter"
+    },
+    {
+     "name": "PAN",
+     "range": "Left 100 to right 100",
+     "about": "Places the track between the left and the right side.",
+     "tip": "PAN:"
+    },
+    {
+     "name": "WIDTH",
+     "range": "0 to 200 %",
+     "about": "Sets how wide the track is. 0 is mono and 100 leaves it as it is.",
+     "tip": "WIDTH:"
+    },
+    {
+     "name": "ST",
+     "about": "Makes the track mono, or brings back its width.",
+     "tip": "Toggle Stereo / Mono"
+    },
+    {
+     "name": "Phase",
+     "about": "Turns the wave of the track upside down.",
+     "tip": "Phase invert"
+    },
+    {
+     "name": "OUT MST",
+     "about": "Sends the track to the master or to a bus.",
+     "tip": "Choose the track output"
+    },
+    {
+     "name": "Sends",
+     "range": "0 to 100",
+     "about": "Set how much of the track goes to each of the three send effects. Each slider has the name of its effect."
+    }
+   ]
+  },
+  {
+   "title": "The automation lanes",
+   "about": "A lane changes one value over the bars of the song. Drag its points to shape it.",
+   "address": "#/?view=lanes",
+   "controls": [
+    {
+     "name": "LANE",
+     "about": "Adds a lane for a value you choose from a list.",
+     "tip": "Add automation lane for any parameter"
+    },
+    {
+     "name": "CUTOFF",
+     "about": "Adds a lane for the cutoff of the filter.",
+     "tip": "Add cutoff automation lane"
+    },
+    {
+     "name": "LEVEL",
+     "about": "Adds a lane for the level of the track.",
+     "tip": "Add level lane"
+    },
+    {
+     "name": "PAN",
+     "about": "Adds a lane for the place between left and right.",
+     "tip": "Add pan lane"
+    },
+    {
+     "name": "ON",
+     "about": "Turns the lane off and on, and keeps its points.",
+     "tip": "Toggle lane"
+    },
+    {
+     "name": "RISE",
+     "about": "Draws a line that goes up over the first 8 bars.",
+     "tip": "Rise ramp"
+    },
+    {
+     "name": "FALL",
+     "about": "Draws a line that goes down over the first 8 bars.",
+     "tip": "Fall ramp"
+    },
+    {
+     "name": "WAVE",
+     "about": "Draws a line that goes up and down over the first 8 bars.",
+     "tip": "Wave curve"
+    },
+    {
+     "name": "Remove lane",
+     "about": "Removes the lane and its points.",
+     "tip": "Remove lane"
+    }
+   ]
+  },
+  {
+   "title": "The transform lanes",
+   "about": "A transform lane changes the notes of a pattern, bar by bar. Drag in it to paint a value, and double-click to reset one.",
+   "address": "#/?view=ops",
+   "controls": [
+    {
+     "name": "LANE",
+     "about": "Adds a lane from the list of all transforms.",
+     "tip": "Add a transform lane"
+    },
+    {
+     "name": "STEP",
+     "about": "Adds a lane that moves the notes by steps of the scale.",
+     "tip": "Add STEP lane"
+    },
+    {
+     "name": "OCTAVE",
+     "about": "Adds a lane that moves the notes by octaves.",
+     "tip": "Add OCTAVE lane"
+    },
+    {
+     "name": "DENSITY",
+     "about": "Adds a lane that adds notes or takes some away.",
+     "tip": "Add DENSITY lane"
+    },
+    {
+     "name": "TIME SPEED",
+     "about": "Adds a lane that plays the notes faster or slower.",
+     "tip": "Add TIME SPEED lane"
+    },
+    {
+     "name": "SLICE",
+     "about": "Adds a lane that cuts each hit into as many as 8 shorter ones. It is there on a drum track.",
+     "tip": "Add SLICE lane"
+    },
+    {
+     "name": "VELOCITY",
+     "about": "Adds a lane that makes the hits louder or softer. It is there on a drum track.",
+     "tip": "Add VELOCITY lane"
+    },
+    {
+     "name": "SWING",
+     "about": "Adds a lane that delays every other step. It is there on a drum track.",
+     "tip": "Add SWING lane"
+    },
+    {
+     "name": "Lane type",
+     "about": "Changes the lane to another transform.",
+     "tip": "Change transform lane type"
+    },
+    {
+     "name": "Lane grid",
+     "about": "Sets the size of one value in the lane: a bar, a half or a quarter of one.",
+     "tip": "Cycle grid resolution"
+    },
+    {
+     "name": "Lane repeat",
+     "about": "Repeats the first 1, 2 or 4 bars of the lane, or uses the whole of it.",
+     "tip": "Cycle repeat length"
+    },
+    {
+     "name": "Remove transform lane",
+     "about": "Removes the lane, so its change ends.",
+     "tip": "Remove transform lane"
+    },
+    {
+     "name": "fit",
+     "about": "Moves the notes on strong beats to the notes of the chord. The button says \"FIT\" while it is on.",
+     "tip": "Snap strong beats to chord"
+    },
+    {
+     "name": "RND",
+     "about": "Applies one of the ready sets of transforms, chosen by chance.",
+     "tip": "Apply random transform recipe"
+    },
+    {
+     "name": "Reset",
+     "about": "Sets every lane back to no change.",
+     "tip": "Reset all transform lanes"
+    },
+    {
+     "name": "DEGREE, CHORD, ROOT, SCALE and OFF",
+     "about": "Choose how the notes follow the chords of the section. \"DEGREE\" moves them by steps of the scale and \"OFF\" leaves them as written.",
+     "tip": "Chord follow:"
+    }
+   ]
+  },
+  {
+   "title": "The buses",
+   "about": "A bus carries several tracks together. A song has up to 4.",
+   "address": "#/row/buses",
+   "controls": [
+    {
+     "name": "STUDIO",
+     "about": "Makes three buses with an effect on each and sends the tracks to them.",
+     "tip": "Create DRUMS, BASS & MUSIC buses with FX"
+    },
+    {
+     "name": "BUS",
+     "about": "Adds an empty bus.",
+     "tip": "Add submix bus"
+    },
+    {
+     "name": "M",
+     "about": "Silences the bus.",
+     "tip": "Mute bus"
+    },
+    {
+     "name": "S",
+     "about": "Plays only this bus and the others that have it on.",
+     "tip": "Solo bus"
+    },
+    {
+     "name": "LVL",
+     "range": "0 to 100",
+     "about": "Sets the level of the bus.",
+     "tip": "LVL:"
+    },
+    {
+     "name": "PAN",
+     "range": "Left 100 to right 100",
+     "about": "Places the bus between the left and the right side.",
+     "tip": "PAN:"
+    },
+    {
+     "name": "Sends",
+     "range": "0 to 100",
+     "about": "Set how much of the bus goes to each of the three send effects."
+    },
+    {
+     "name": "FB",
+     "range": "0 to 100",
+     "about": "Turns on a soft limiter in the bus and drives it harder as it rises. It keeps feedback between buses in bounds.",
+     "tip": "FB:"
+    },
+    {
+     "name": "FX MIX",
+     "range": "0 to 100 %",
+     "about": "Sets how much of the changed sound you hear from an effect of the bus.",
+     "tip": "FX MIX:"
+    }
+   ]
+  },
+  {
+   "title": "The send effects",
+   "about": "Three effects that all tracks share. Each track sets how much of it goes to them.",
+   "address": "#/row/fx",
+   "controls": [
+    {
+     "name": "Effect",
+     "about": "Chooses the effect.",
+     "tip": "Choose effect"
+    },
+    {
+     "name": "SYNC",
+     "about": "Ties the time or the speed of the effect to the tempo. The button says \"FREE\" while it is off.",
+     "tip": "Toggle BPM beat sync"
+    },
+    {
+     "name": "RET",
+     "range": "0 to 100 %",
+     "about": "Sets the level of the effect in the mix.",
+     "tip": "RET:"
+    },
+    {
+     "name": "FEED",
+     "range": "0 to 100 %",
+     "about": "Sends the sound of the effect on into the next one.",
+     "tip": "FEED:"
+    },
+    {
+     "name": "DIV",
+     "range": "Note lengths",
+     "about": "Sets the time or the speed as a length in the meter. An echo goes from 1/16 to 1 bar, and other effects from 4 bars to 1/32.",
+     "tip": "DIV:"
+    },
+    {
+     "name": "Effect controls",
+     "range": "By effect",
+     "about": "Are listed with each effect in [Send effects](ref-effects.md)."
+    }
+   ]
+  },
+  {
+   "title": "The final mix",
+   "about": "The strips of the tracks, the buses and the effects stand first. The master follows, in the order of the sound.",
+   "address": "#/row/final",
+   "controls": [
+    {
+     "name": "MIX",
+     "about": "Opens a menu to balance the mix, set the EQ of every track, add a bus or see the routing.",
+     "tip": "Balance, buses and routing"
+    },
+    {
+     "name": "A-EQ",
+     "about": "Measures the tracks and sets the EQ of each.",
+     "tip": "Auto EQ all tracks"
+    },
+    {
+     "name": "ALL",
+     "about": "Shows more controls on each strip: width, sends, phase, EQ and more automation. The button then says \"TRIM\".",
+     "tip": "Show or hide extended strip controls"
+    },
+    {
+     "name": "MST",
+     "about": "Opens a menu of the track to add an insert, choose the output or change the EQ.",
+     "tip": "Output routing & insert FX"
+    },
+    {
+     "name": "SND",
+     "about": "Shows the sound of the track in its row.",
+     "tip": "Open Track Sound & Mix row"
+    },
+    {
+     "name": "A:V",
+     "about": "Adds a lane for the level of the track, or turns it off.",
+     "tip": "Toggle volume automation lane"
+    },
+    {
+     "name": "A:RET",
+     "about": "Adds a lane for the level of the send effect, or turns it off.",
+     "tip": "Toggle return automation"
+    },
+    {
+     "name": "A:FD",
+     "about": "Adds a lane for FEED of the send effect, or turns it off.",
+     "tip": "Toggle feedback automation"
+    },
+    {
+     "name": "DUAL",
+     "about": "Draws the wave over the frequencies.",
+     "tip": "Waveform + log spectrum"
+    },
+    {
+     "name": "WAVE",
+     "about": "Draws the wave, and holds it still by its pitch.",
+     "tip": "Pitch-locked stereo waveform"
+    },
+    {
+     "name": "SPEC",
+     "about": "Draws the level of each frequency and the highest level it reached.",
+     "tip": "Log spectrum + peak hold"
+    },
+    {
+     "name": "X-Y",
+     "about": "Draws the left side against the right. A thin upright line is mono.",
+     "tip": "Stereo Lissajous goniometer & phase"
+    },
+    {
+     "name": "HOLD",
+     "about": "Stops the drawing where it is. The sound goes on.",
+     "tip": "Freeze scope snapshot"
+    },
+    {
+     "name": "MAX",
+     "about": "Opens the large drawing with more choices.",
+     "tip": "Open expanded Oscilloscope & Analyzer"
+    },
+    {
+     "name": "Drawing",
+     "about": "Goes to the next of the four drawings after a click, and opens the large one after a double click.",
+     "tip": "Click to cycle mode"
+    },
+    {
+     "name": "ON",
+     "about": "Turns the EQ of the whole song on or off.",
+     "tip": "Toggle Master EQ"
+    },
+    {
+     "name": "FLAT",
+     "about": "Sets the EQ of the whole song back to no change.",
+     "tip": "Reset Master EQ flat"
+    },
+    {
+     "name": "CONSOLE",
+     "about": "Lets DRIVE work, or takes it out.",
+     "tip": "Console summing color"
+    },
+    {
+     "name": "DRIVE",
+     "range": "0 to 100 %",
+     "about": "Adds the distortion of a mixing desk to the whole song. 0 leaves it clean.",
+     "tip": "DRIVE:"
+    },
+    {
+     "name": "TAPE",
+     "range": "0 to 100 %",
+     "about": "Adds the soft distortion of tape.",
+     "tip": "TAPE:"
+    },
+    {
+     "name": "MONO",
+     "about": "Makes the lowest part of the song mono, up to the frequency of XOVER.",
+     "tip": "Mono Bass Crossover"
+    },
+    {
+     "name": "XOVER",
+     "range": "40 to 300 Hz",
+     "about": "Sets the frequency under which MONO works.",
+     "tip": "XOVER:"
+    },
+    {
+     "name": "COMP",
+     "about": "Turns the compressor of the whole song on or off.",
+     "tip": "Glue Compressor"
+    },
+    {
+     "name": "GLUE",
+     "range": "0 to 100 %",
+     "about": "Sets how strongly the compressor works.",
+     "tip": "GLUE:"
+    },
+    {
+     "name": "GAIN",
+     "range": "-24 to 24 dB",
+     "about": "Raises or lowers the song before the limiter.",
+     "tip": "GAIN:"
+    },
+    {
+     "name": "LIMIT",
+     "about": "Keeps the song under the level of CEIL.",
+     "tip": "Brickwall Limiter"
+    },
+    {
+     "name": "CEIL",
+     "range": "-12 to 0 dB",
+     "about": "Sets the highest level that the limiter lets through.",
+     "tip": "CEIL:"
+    },
+    {
+     "name": "DITH",
+     "about": "Adds a very soft noise that hides the rounding to the number of bits.",
+     "tip": "16-bit Dither"
+    },
+    {
+     "name": "BITS",
+     "range": "4 to 16 bits",
+     "about": "Sets the number of bits of the output. Fewer bits add noise and roughness.",
+     "tip": "BITS:"
+    },
+    {
+     "name": "OUTPUT",
+     "range": "0 to 100 %",
+     "about": "Sets the level of the whole song.",
+     "tip": "OUTPUT:"
+    },
+    {
+     "name": "A:OUT",
+     "about": "Adds a lane for OUTPUT, or turns it off.",
+     "tip": "Toggle master output automation"
+    },
+    {
+     "name": "RST",
+     "about": "Sets everything in the master back, and OUTPUT to 85.",
+     "tip": "Reset master mix to defaults"
+    },
+    {
+     "name": "MASTER OUT",
+     "about": "Adds a lane for OUTPUT under the mix.",
+     "tip": "Automate master output volume"
+    },
+    {
+     "name": "GLUE lane",
+     "about": "Adds a lane for GLUE under the mix.",
+     "tip": "Automate glue compression"
+    },
+    {
+     "name": "TAPE lane",
+     "about": "Adds a lane for TAPE under the mix.",
+     "tip": "Automate tape saturation"
+    }
+   ]
+  },
+  {
+   "title": "The video row",
+   "about": "A song may have a video made of scenes with objects in them.",
+   "address": "#/video",
+   "controls": [
+    {
+     "name": "STAGE",
+     "about": "Shows or hides the picture and its tools.",
+     "tip": "Expand / collapse Video Stage"
+    },
+    {
+     "name": "FULL",
+     "about": "Shows the picture on the whole screen.",
+     "tip": "Fullscreen Video"
+    },
+    {
+     "name": "Add video scene",
+     "about": "Adds a scene after the last one.",
+     "tip": "Add video scene"
+    },
+    {
+     "name": "Scene",
+     "about": "Selects the scene for the tools.",
+     "tip": "Select video scene"
+    },
+    {
+     "name": "ENTER:",
+     "about": "Chooses how the picture changes into this scene.",
+     "tip": "Video transition into scene"
+    },
+    {
+     "name": "OBJECT",
+     "about": "Adds an object from a list.",
+     "tip": "Add something to this scene"
+    },
+    {
+     "name": "DUP",
+     "about": "Puts a copy of the scene after it.",
+     "tip": "Duplicate video scene"
+    },
+    {
+     "name": "-",
+     "about": "Makes the scene one bar shorter.",
+     "tip": "A bar shorter"
+    },
+    {
+     "name": "+",
+     "about": "Makes the scene one bar longer.",
+     "tip": "A bar longer"
+    },
+    {
+     "name": "SYNC ON",
+     "about": "Lets the picture follow the song, or frees it.",
+     "tip": "Sync video playhead with song"
+    },
+    {
+     "name": "Delete video scene",
+     "about": "Removes the scene.",
+     "tip": "Delete video scene"
+    },
+    {
+     "name": "SCRUB",
+     "range": "0 to 100 %",
+     "about": "Moves through the video by hand.",
+     "tip": "SCRUB:"
+    },
+    {
+     "name": "SCENE TRANSITION",
+     "about": "Chooses how the picture changes into the selected scene.",
+     "tip": "Choose wipe / fade / iris transition"
+    },
+    {
+     "name": "L1",
+     "about": "Shows or hides one of the layers.",
+     "tip": "Toggle video layer"
+    },
+    {
+     "name": "Object name",
+     "about": "Selects the object for the tools under it.",
+     "tip": "Select visual object"
+    },
+    {
+     "name": "SHOWN",
+     "about": "Shows or hides the object.",
+     "tip": "Show or hide it"
+    },
+    {
+     "name": "COLOUR",
+     "about": "Chooses the colour of the object.",
+     "tip": "Its colour"
+    },
+    {
+     "name": "BACK",
+     "about": "Puts the object behind the others.",
+     "tip": "Draw it earlier, behind the others"
+    },
+    {
+     "name": "FRONT",
+     "about": "Puts the object in front of the others.",
+     "tip": "Draw it later, over the others"
+    },
+    {
+     "name": "COPY",
+     "about": "Adds a copy of the object.",
+     "tip": "Another like it"
+    },
+    {
+     "name": "Take out",
+     "about": "Removes the object from the scene.",
+     "tip": "Take it out of the scene"
+    },
+    {
+     "name": "X",
+     "range": "0 to 100",
+     "about": "Sets the place of the object from left to right.",
+     "tip": "X:"
+    },
+    {
+     "name": "Y",
+     "range": "0 to 100",
+     "about": "Sets the place of the object up and down.",
+     "tip": "Y:"
+    },
+    {
+     "name": "SIZE",
+     "range": "0 to 300",
+     "about": "Sets the size of the object. 100 is its own size.",
+     "tip": "SIZE:"
+    },
+    {
+     "name": "OPACITY",
+     "range": "0 to 100",
+     "about": "Sets how solid the object is. 0 hides it.",
+     "tip": "OPACITY:"
+    }
+   ]
+  },
+  {
+   "title": "The console",
+   "about": "The console takes commands and SPL. [REPL commands](ref-repl.md) lists its words.",
+   "address": "#/row/repl",
+   "controls": [
+    {
+     "name": "Input line",
+     "range": "Text",
+     "about": "Holds the line you type. Return runs it."
+    },
+    {
+     "name": "RUN",
+     "about": "Runs the line.",
+     "tip": "Run command (Enter)"
+    },
+    {
+     "name": "Undo last command",
+     "about": "Takes back the last change to the song.",
+     "tip": "Undo last command"
+    },
+    {
+     "name": "Clear REPL log",
+     "about": "Empties the console.",
+     "tip": "Clear REPL log"
+    },
+    {
+     "name": "Open SYS Console",
+     "about": "Opens the larger console of the source browser.",
+     "tip": "Open SYS Console"
+    }
+   ]
+  },
+  {
+   "title": "The note editor",
+   "about": "The tools act on the selected notes. QUANT, HUMAN, SPLIT, JOIN, LEGATO, REV and the arrows act on all notes when none is selected.",
+   "address": "#/?over=notes/3/2/1",
+   "controls": [
+    {
+     "name": "PLAY",
+     "about": "Starts or stops the song.",
+     "tip": "Play / Stop"
+    },
+    {
+     "name": "DUP",
+     "about": "Makes a copy of the pattern for this section, so a change does not reach the other sections.",
+     "tip": "Duplicate pattern"
+    },
+    {
+     "name": "−",
+     "about": "Makes the pattern one step shorter.",
+     "tip": "Shorten pattern by 1 step"
+    },
+    {
+     "name": "Length",
+     "range": "1 to 256 steps",
+     "about": "Sets the length of the pattern. Type a number and press Return.",
+     "tip": "Pattern length in steps"
+    },
+    {
+     "name": "+",
+     "about": "Makes the pattern one step longer.",
+     "tip": "Extend pattern by 1 step"
+    },
+    {
+     "name": "½×",
+     "about": "Makes the pattern half as long.",
+     "tip": "Halve pattern length"
+    },
+    {
+     "name": "2×",
+     "about": "Makes the pattern twice as long.",
+     "tip": "Double pattern length"
+    },
+    {
+     "name": "16 and 32",
+     "about": "Set the length to 1 or to 2 bars of 4/4.",
+     "tip": "16 steps (1 bar)"
+    },
+    {
+     "name": "FIT",
+     "about": "Shows the whole pattern in the window.",
+     "tip": "Fit pattern to editor width"
+    },
+    {
+     "name": "ZOOM X",
+     "range": "14 to 240 pixels",
+     "about": "Sets the width of a step on the screen.",
+     "tip": "ZOOM X:"
+    },
+    {
+     "name": "ZOOM Y",
+     "range": "14 to 52 pixels, or 24 to 88 for drums",
+     "about": "Sets the height of a row on the screen.",
+     "tip": "ZOOM Y:"
+    },
+    {
+     "name": "Close editor",
+     "about": "Closes the editor. The notes stay in the song.",
+     "tip": "Close editor (Esc)"
+    },
+    {
+     "name": "DRAW",
+     "about": "Adds a note where you press.",
+     "tip": "Draw notes"
+    },
+    {
+     "name": "SEL",
+     "about": "Selects the notes inside the box you drag.",
+     "tip": "Select notes (drag box)"
+    },
+    {
+     "name": "CUT",
+     "about": "Cuts a note in two where you press.",
+     "tip": "Slice note at click"
+    },
+    {
+     "name": "ERASE",
+     "about": "Removes the notes you press.",
+     "tip": "Erase notes"
+    },
+    {
+     "name": "CHORD",
+     "about": "Adds a chord of three notes where you press.",
+     "tip": "Stamp chord triad"
+    },
+    {
+     "name": "SUB",
+     "about": "Marks some steps to play something else as the pattern repeats.",
+     "tip": "Draw resizable SUB box"
+    },
+    {
+     "name": "STAFF",
+     "about": "Shows the notes on a staff, or on the grid.",
+     "tip": "Toggle engraved staff view"
+    },
+    {
+     "name": "−1 and +1",
+     "about": "Move the notes by one semitone.",
+     "tip": "Transpose down 1 semitone"
+    },
+    {
+     "name": "−OCT and +OCT",
+     "about": "Move the notes by one octave.",
+     "tip": "Transpose down 1 octave"
+    },
+    {
+     "name": "← and →",
+     "about": "Move the notes by one step, or by a tenth of a step when SNAP is off.",
+     "tip": "Nudge left 1 step"
+    },
+    {
+     "name": "SPLIT",
+     "about": "Makes two notes of each, half as long.",
+     "tip": "Split notes in half"
+    },
+    {
+     "name": "JOIN",
+     "about": "Makes one note of notes that have the same pitch.",
+     "tip": "Join selected notes"
+    },
+    {
+     "name": "DUP notes",
+     "about": "Copies the selected notes to the place after them. With nothing selected it doubles the pattern.",
+     "tip": "Duplicate selected / double pattern"
+    },
+    {
+     "name": "DEL",
+     "about": "Removes the selected notes.",
+     "tip": "Delete selected notes"
+    },
+    {
+     "name": "QUANT",
+     "about": "Moves the notes to the steps and rounds their lengths.",
+     "tip": "Quantize timing to grid"
+    },
+    {
+     "name": "HUMAN",
+     "about": "Shifts the notes a little in time and velocity. Each press gives another result.",
+     "tip": "Humanize velocity & timing"
+    },
+    {
+     "name": "SNAP",
+     "about": "Ties the notes to the steps. The button says \"FREE\" while it is off.",
+     "tip": "Toggle grid snap"
+    },
+    {
+     "name": "LEGATO",
+     "about": "Makes each note last until the next one.",
+     "tip": "Extend notes to next onset"
+    },
+    {
+     "name": "REV",
+     "about": "Plays the notes from last to first.",
+     "tip": "Reverse pattern"
+    },
+    {
+     "name": "FOLD",
+     "about": "Shows only the rows of the scale.",
+     "tip": "Fold rows to scale tones"
+    },
+    {
+     "name": "SUB from selection",
+     "about": "Makes a SUB that holds the selected notes.",
+     "tip": "Create SUB from selection"
+    },
+    {
+     "name": "CLEAR",
+     "about": "Removes every note of the pattern.",
+     "tip": "Clear pattern"
+    },
+    {
+     "name": "Key",
+     "about": "Plays the note of the row.",
+     "tip": "Click to audition"
+    },
+    {
+     "name": "Note",
+     "about": "Moves when you drag it and changes its length when you drag its end. A double click removes it."
+    },
+    {
+     "name": "VEL",
+     "range": "1 to 127",
+     "about": "Shows a bar for each note that sets how hard it is played.",
+     "tip": "Edit velocity"
+    },
+    {
+     "name": "PROB",
+     "range": "0 to 100 %",
+     "about": "Shows a bar for each note that sets how often it plays.",
+     "tip": "Edit probability"
+    },
+    {
+     "name": "TIMING",
+     "range": "-50 to 50 % of a step",
+     "about": "Shows a bar for each note that moves it earlier or later.",
+     "tip": "Edit timing offset"
+    },
+    {
+     "name": "RATCHET",
+     "range": "1 to 8",
+     "about": "Shows a bar for each note that sets how many times it sounds.",
+     "tip": "Edit ratchets"
+    }
+   ]
+  },
+  {
+   "title": "The SUB of a pattern",
+   "about": "A SUB is a box of steps with several versions. The pattern plays one version after the other as it repeats.",
+   "address": "#/?over=notes/3/2/1",
+   "controls": [
+    {
+     "name": "SUB 1",
+     "about": "Selects the box.",
+     "tip": "Select SUB"
+    },
+    {
+     "name": "START",
+     "range": "1 to the length of the pattern",
+     "about": "Sets the first step of the box.",
+     "tip": "START:"
+    },
+    {
+     "name": "LEN",
+     "range": "1 to the length of the pattern",
+     "about": "Sets the number of steps in the box.",
+     "tip": "LEN:"
+    },
+    {
+     "name": "½×",
+     "about": "Makes the box half as long.",
+     "tip": "Halve SUB"
+    },
+    {
+     "name": "2×",
+     "about": "Makes the box twice as long.",
+     "tip": "Double SUB"
+    },
+    {
+     "name": "CROP",
+     "about": "Leaves out the notes that do not fit when you change the length.",
+     "tip": "Crop notes"
+    },
+    {
+     "name": "TILE",
+     "about": "Repeats the notes to fill the new length.",
+     "tip": "Tile notes"
+    },
+    {
+     "name": "STRETCH",
+     "about": "Spreads the notes over the new length.",
+     "tip": "Stretch notes"
+    },
+    {
+     "name": "MUTATE",
+     "about": "Changes some pitches and velocities of the notes in the box, by chance and inside the scale.",
+     "tip": "Mutate SUB"
+    },
+    {
+     "name": "UNSUB",
+     "about": "Removes the box.",
+     "tip": "Dissolve SUB"
+    },
+    {
+     "name": "V1 ×3",
+     "about": "Shows one version. The number after × is how often it plays in a row.",
+     "tip": "Show & edit variant"
+    },
+    {
+     "name": "−",
+     "about": "Plays the version one time less.",
+     "tip": "Decrease plays for"
+    },
+    {
+     "name": "+",
+     "about": "Plays the version one time more.",
+     "tip": "Increase plays for"
+    },
+    {
+     "name": "+VAR",
+     "about": "Adds an empty version.",
+     "tip": "Add empty variation"
+    },
+    {
+     "name": "DUP VAR",
+     "about": "Adds a copy of the version you see.",
+     "tip": "Duplicate current variation"
+    },
+    {
+     "name": "DEL VAR",
+     "about": "Removes the version you see.",
+     "tip": "Delete current variation"
+    },
+    {
+     "name": "PLAYS",
+     "range": "1 to 16",
+     "about": "Sets how often the version plays in a row.",
+     "tip": "PLAYS:"
+    }
+   ]
+  },
+  {
+   "title": "The note editor for drums",
+   "about": "Each row is a pad. The tools of the note editor work here too, without those for pitch.",
+   "address": "#/?over=notes/3/1/1",
+   "controls": [
+    {
+     "name": "Pad name",
+     "about": "Plays the pad."
+    },
+    {
+     "name": "M",
+     "about": "Silences the pad.",
+     "tip": "Mute pad"
+    },
+    {
+     "name": "S",
+     "about": "Plays only this pad and the others that have it on.",
+     "tip": "Solo pad"
+    },
+    {
+     "name": "32",
+     "about": "Sets the number of steps after which this pad starts again: 4, 6, 8, 12, 16, 24 or 32.",
+     "tip": "Cycle polymetric length"
+    },
+    {
+     "name": "E",
+     "about": "Spreads hits evenly over the row. Each press gives another number of hits: 3, 4, 5, 7, then 2.",
+     "tip": "Euclidean fill"
+    },
+    {
+     "name": "F",
+     "about": "Puts a hit on every step.",
+     "tip": "Fill pad"
+    },
+    {
+     "name": "×",
+     "about": "Removes the hits of the pad.",
+     "tip": "Clear pad"
+    }
+   ]
+  },
+  {
+   "title": "The chord editor",
+   "about": "The chords of a section stand in a table next to a drawing of the keys.",
+   "address": "#/?over=chords/1/1",
+   "controls": [
+    {
+     "name": "SEQUENCE",
+     "about": "Shows the circle of fifths and the table.",
+     "tip": "Circle of Fifths + Chord Table"
+    },
+    {
+     "name": "TONNETZ",
+     "about": "Shows the lattice of chords and the table. Chords that share two notes are neighbours there.",
+     "tip": "Tonnetz Lattice + Chord Table"
+    },
+    {
+     "name": "BOTH",
+     "about": "Shows the circle, the lattice and the table.",
+     "tip": "Circle of Fifths & Tonnetz"
+    },
+    {
+     "name": "VOICES",
+     "about": "Shows the notes of the chords as lines, so you can move a single one.",
+     "tip": "Voice-leading piano roll & pedal editor"
+    },
+    {
+     "name": "LOOP",
+     "about": "Plays the chords round and round. The button then says \"STOP\".",
+     "tip": "Loop voiced progression"
+    },
+    {
+     "name": "PROG",
+     "about": "Opens a menu to use another chord list of the song here.",
+     "tip": "Switch, fork, or apply progression across scenes"
+    },
+    {
+     "name": "UNIQUE",
+     "about": "Makes a copy of the chords for this section only.",
+     "tip": "Fork unique progression copy for this scene"
+    },
+    {
+     "name": "SETS",
+     "about": "Loads a ready set of chords.",
+     "tip": "Load chord progression preset"
+    },
+    {
+     "name": "−5TH",
+     "about": "Moves the whole song to the key a fifth lower.",
+     "tip": "Modulate down a fifth"
+    },
+    {
+     "name": "+5TH",
+     "about": "Moves the whole song to the key a fifth higher.",
+     "tip": "Modulate up a fifth"
+    },
+    {
+     "name": "Scale name",
+     "about": "Changes the scale of the song.",
+     "tip": "Switch song scale/mode to"
+    },
+    {
+     "name": "Handle",
+     "about": "Moves the chord to another place in the list.",
+     "tip": "Drag to reorder chord"
+    },
+    {
+     "name": "Chord name",
+     "about": "Selects the chord and plays it.",
+     "tip": "Select & audition chord"
+    },
+    {
+     "name": "M7",
+     "about": "Changes the kind of the chord, such as major, minor or seventh.",
+     "tip": "Change chord quality"
+    },
+    {
+     "name": "ROOT",
+     "about": "Puts another note of the chord at the bottom. Each press goes on to the next.",
+     "tip": "Cycle inversion"
+    },
+    {
+     "name": "BASS",
+     "about": "Sets a bass note that is not the lowest note of the chord.",
+     "tip": "Set slash bass note"
+    },
+    {
+     "name": "+B",
+     "about": "Adds the root one octave lower.",
+     "tip": "Double chord root an octave lower"
+    },
+    {
+     "name": "PED",
+     "about": "Holds one bass note under this chord and the ones after it.",
+     "tip": "Hold bass pedal under following chords"
+    },
+    {
+     "name": "−",
+     "about": "Makes the chord one beat shorter, or 2 with Shift.",
+     "tip": "Shorten chord"
+    },
+    {
+     "name": "+",
+     "about": "Makes the chord one beat longer, or 2 with Shift.",
+     "tip": "Lengthen chord"
+    },
+    {
+     "name": "DUP",
+     "about": "Adds the same chord after it.",
+     "tip": "Duplicate chord"
+    },
+    {
+     "name": "Remove chord",
+     "about": "Removes the chord.",
+     "tip": "Remove chord"
+    },
+    {
+     "name": "CHORD −1 and +1",
+     "about": "Move the selected chord by one semitone.",
+     "tip": "Chord down semitone"
+    },
+    {
+     "name": "CHORD −5 and +5",
+     "about": "Move the selected chord by a fifth.",
+     "tip": "Chord down fifth"
+    },
+    {
+     "name": "P",
+     "about": "Adds the chord with the same root in the other mode, such as C minor after C major.",
+     "tip": "Append Neo-Riemannian Parallel"
+    },
+    {
+     "name": "L",
+     "about": "Adds the chord that keeps the third and the fifth of a major chord, such as E minor after C major.",
+     "tip": "Append Neo-Riemannian Leading-tone"
+    },
+    {
+     "name": "R",
+     "about": "Adds the relative chord, such as A minor after C major.",
+     "tip": "Append Neo-Riemannian Relative"
+    },
+    {
+     "name": "AUTO",
+     "about": "Lets the program place the notes of the chord again.",
+     "tip": "Reset custom voicing back to automatic"
+    },
+    {
+     "name": "NEXT",
+     "about": "Adds one of the chords that often follow the selected one.",
+     "tip": "Append suggested chord"
+    },
+    {
+     "name": "ALL −1 and +1",
+     "about": "Move every chord by one semitone.",
+     "tip": "Whole progression down semitone"
+    },
+    {
+     "name": "ALL −5 and +5",
+     "about": "Move every chord by a fifth.",
+     "tip": "Whole progression down fifth"
+    },
+    {
+     "name": "REL",
+     "about": "Changes every chord to its relative.",
+     "tip": "Flip all chords to relative major/minor"
+    },
+    {
+     "name": "PAR",
+     "about": "Changes every major chord to minor and every minor chord to major.",
+     "tip": "Flip all chords to parallel major/minor"
+    },
+    {
+     "name": "REV",
+     "about": "Puts the chords in the opposite order.",
+     "tip": "Reverse chord order"
+    },
+    {
+     "name": "ROT",
+     "about": "Moves the first chord to the end.",
+     "tip": "Rotate progression left"
+    },
+    {
+     "name": "½×",
+     "about": "Makes every chord half as long.",
+     "tip": "Halve all chord lengths"
+    },
+    {
+     "name": "2×",
+     "about": "Makes every chord twice as long.",
+     "tip": "Double all chord lengths"
+    },
+    {
+     "name": "CLEAR",
+     "about": "Removes all the chords.",
+     "tip": "Clear progression"
+    }
+   ]
+  },
+  {
+   "title": "Compose from a genre",
+   "about": "Six steps build a song. Each step offers several results, and you choose one.",
+   "address": "#/?over=compose/house",
+   "controls": [
+    {
+     "name": "Step name",
+     "about": "Goes to that step.",
+     "tip": "Jump to"
+    },
+    {
+     "name": "PLAY",
+     "about": "Plays the song as it is now.",
+     "tip": "Audition draft"
+    },
+    {
+     "name": "ROLL",
+     "about": "Makes other results for this step.",
+     "tip": "More variations"
+    },
+    {
+     "name": "NEXT",
+     "about": "Keeps the result and goes on.",
+     "tip": "Next step"
+    },
+    {
+     "name": "BACK",
+     "about": "Goes back one step.",
+     "tip": "Previous step"
+    },
+    {
+     "name": "KEEP THIS SONG",
+     "about": "Ends the last step and keeps the song.",
+     "tip": "Finish, with this as your song"
+    },
+    {
+     "name": "Search field",
+     "range": "Text",
+     "about": "Shows the genres whose names contain the text."
+    },
+    {
+     "name": "RANDOM GENRE",
+     "about": "Chooses a genre by chance.",
+     "tip": "Pick a random genre"
+    },
+    {
+     "name": "NEW SEED",
+     "about": "Starts the genre again with other random numbers.",
+     "tip": "Re-roll song seed"
+    },
+    {
+     "name": "Genre name",
+     "about": "Chooses the genre.",
+     "tip": "Select genre"
+    },
+    {
+     "name": "ROLL VARIATIONS",
+     "about": "Does the same as ROLL.",
+     "tip": "Generate fresh musical ideas"
+    },
+    {
+     "name": "EDIT CHORDS",
+     "about": "Opens the chord editor and comes back here after it.",
+     "tip": "Open Harmony Lab"
+    },
+    {
+     "name": "EDIT NOTES",
+     "about": "Opens the note editor and comes back here after it.",
+     "tip": "Open Note Editor"
+    }
+   ]
+  },
+  {
+   "title": "The motif builder",
+   "about": "Six steps build a song from short ideas that you write yourself.",
+   "address": "#/?over=motif/house",
+   "controls": [
+    {
+     "name": "Step name",
+     "about": "Goes to that step.",
+     "tip": "Jump to"
+    },
+    {
+     "name": "PLAY",
+     "about": "Plays the song from its start.",
+     "tip": "Audition"
+    },
+    {
+     "name": "BACK",
+     "about": "Goes back one step.",
+     "tip": "Previous step"
+    },
+    {
+     "name": "NEXT",
+     "about": "Goes on to the next step.",
+     "tip": "Next step"
+    },
+    {
+     "name": "RANDOM",
+     "about": "Chooses a genre by chance.",
+     "tip": "Random genre"
+    },
+    {
+     "name": "EDIT IN HARMONY LAB",
+     "about": "Opens the chord editor and comes back here after it.",
+     "tip": "Open Circle of Fifths & Tonnetz"
+    },
+    {
+     "name": "Genre name",
+     "about": "Chooses the genre.",
+     "tip": "Pick genre"
+    },
+    {
+     "name": "Key name",
+     "about": "Sets the key of the song.",
+     "tip": "Set key"
+    },
+    {
+     "name": "Scale name",
+     "about": "Sets the scale of the song.",
+     "tip": "Set scale"
+    },
+    {
+     "name": "Chord list",
+     "about": "Chooses the chords from the lists that belong to the genre.",
+     "tip": "Choose chord progression"
+    },
+    {
+     "name": "Arc",
+     "about": "Chooses the order of the sections, in the step \"5 TRANSFORM SONG\"."
+    },
+    {
+     "name": "PLAY SECTION",
+     "about": "Plays the selected section in the step \"5 TRANSFORM SONG\"."
+    },
+    {
+     "name": "Recipe",
+     "about": "Chooses how a part is changed in the selected section. ON and OFF let the part play there or not."
+    }
+   ]
+  },
+  {
+   "title": "Perform",
+   "about": "Three pages for playing in front of people.",
+   "address": "#/?over=perform",
+   "controls": [
+    {
+     "name": "LOOPER",
+     "about": "Shows the looper.",
+     "tip": "Live Looper"
+    },
+    {
+     "name": "DJ MIXER",
+     "about": "Shows two decks that each play a song.",
+     "tip": "DJ Mixer"
+    },
+    {
+     "name": "KEY ZONES",
+     "about": "Shows which keys of a MIDI keyboard play which track.",
+     "tip": "MIDI Key Zones"
+    },
+    {
+     "name": "CLOSE",
+     "about": "Closes the window.",
+     "tip": "Close Perform"
+    },
+    {
+     "name": "REC",
+     "about": "Records a loop, or adds to the one that is there.",
+     "tip": "Record / overdub loop"
+    },
+    {
+     "name": "PLAY",
+     "about": "Plays the loop.",
+     "tip": "Play loop"
+    },
+    {
+     "name": "STOP",
+     "about": "Stops the loop.",
+     "tip": "Stop loop"
+    },
+    {
+     "name": "UNDO",
+     "about": "Removes the last part you added.",
+     "tip": "Undo overdub"
+    },
+    {
+     "name": "CLEAR",
+     "about": "Empties the loop.",
+     "tip": "Clear loop"
+    },
+    {
+     "name": "MIC OFF",
+     "about": "Turns the microphone on or off. The browser asks for permission first.",
+     "tip": "Toggle live mic input"
+    },
+    {
+     "name": "LEVEL",
+     "range": "0 to 100 %",
+     "about": "Sets the level of the loop.",
+     "tip": "LEVEL:"
+    },
+    {
+     "name": "FEEDBACK",
+     "range": "0 to 100 %",
+     "about": "Sets how much of the old loop stays each time you add to it.",
+     "tip": "FEEDBACK:"
+    },
+    {
+     "name": "Song",
+     "about": "Chooses the song of the deck.",
+     "tip": "Load song into"
+    },
+    {
+     "name": "PLAY deck",
+     "about": "Starts or stops the deck.",
+     "tip": "Play/pause"
+    },
+    {
+     "name": "CUE",
+     "about": "Stops the deck and gets it ready.",
+     "tip": "Cue DECK"
+    },
+    {
+     "name": "SYNC",
+     "about": "Changes the speed of the deck to the tempo of the other one, up to 8 %.",
+     "tip": "Sync BPM to other deck"
+    },
+    {
+     "name": "LEVEL deck",
+     "range": "0 to 100 %",
+     "about": "Sets the level of the deck.",
+     "tip": "LEVEL:"
+    },
+    {
+     "name": "PITCH",
+     "range": "-8 to 8 %",
+     "about": "Makes the deck slower or faster."
+    },
+    {
+     "name": "CROSSFADER",
+     "range": "0 to 100 %",
+     "about": "Goes from deck A at 0 to deck B at 100."
+    },
+    {
+     "name": "ADD MIDI ZONE",
+     "about": "Adds a zone that covers the whole keyboard and plays the selected track.",
+     "tip": "Add keyboard split zone"
+    },
+    {
+     "name": "TRK 1",
+     "about": "Chooses the track that the zone plays.",
+     "tip": "Cycle target track"
+    },
+    {
+     "name": "ALL CH",
+     "about": "Chooses the MIDI channel that the zone listens to, or all of them.",
+     "tip": "Cycle MIDI channel"
+    },
+    {
+     "name": "LOW",
+     "range": "C-1 to G9",
+     "about": "Sets the lowest key of the zone.",
+     "tip": "LOW:"
+    },
+    {
+     "name": "HIGH",
+     "range": "C-1 to G9",
+     "about": "Sets the highest key of the zone.",
+     "tip": "HIGH:"
+    },
+    {
+     "name": "Remove key zone",
+     "about": "Removes the zone.",
+     "tip": "Remove key zone"
+    }
+   ]
+  },
+  {
+   "title": "The transforms window",
+   "about": "The window shows the transforms of one pattern. The notes you wrote stay as they are until BAKE.",
+   "address": "#/?over=transforms/3/2",
+   "controls": [
+    {
+     "name": "PLAY",
+     "about": "Starts or stops the song.",
+     "tip": "Play / Stop"
+    },
+    {
+     "name": "CHORD SNAP ON",
+     "about": "Moves the notes on strong beats to the notes of the chord.",
+     "tip": "Lock strong beats to chords"
+    },
+    {
+     "name": "SURPRISE",
+     "about": "Puts one of the ready sets of transforms in place of yours, by chance.",
+     "tip": "Randomize transform chain"
+    },
+    {
+     "name": "BAKE",
+     "about": "Writes the result as the notes of the pattern and empties the lanes.",
+     "tip": "Bake transforms to notes"
+    },
+    {
+     "name": "RESET",
+     "about": "Removes all the transforms and brings the notes back.",
+     "tip": "Reset transforms"
+    },
+    {
+     "name": "NOTES",
+     "about": "Opens the pattern in the note editor.",
+     "tip": "Open Note Editor"
+    },
+    {
+     "name": "DONE",
+     "about": "Closes the window and keeps the transforms.",
+     "tip": "Close"
+    },
+    {
+     "name": "Track name",
+     "about": "Shows the transforms of that track.",
+     "tip": "Switch track"
+    },
+    {
+     "name": "LANE",
+     "about": "Adds a lane from the list. STEP, OCTAVE, DENSITY and TIME SPEED add those lanes in one press.",
+     "tip": "Add a transform lane"
+    },
+    {
+     "name": "B1",
+     "about": "Locks the bar, so that no lane changes it.",
+     "tip": "Toggle lock bar"
+    },
+    {
+     "name": "ALL",
+     "about": "Repeats the first bars of the lane: 2, 4 or 8 of them.",
+     "tip": "Cycle repeat period"
+    },
+    {
+     "name": "Lane",
+     "about": "Sets one value for each bar. A double click resets a bar.",
+     "tip": "Drag bars to apply"
+    },
+    {
+     "name": "TIME",
+     "about": "Shows the transforms that change the time.",
+     "tip": "TIME transforms"
+    },
+    {
+     "name": "PITCH",
+     "about": "Shows the transforms that change the pitch.",
+     "tip": "PITCH transforms"
+    },
+    {
+     "name": "ORDER",
+     "about": "Shows the transforms that change the order of the notes.",
+     "tip": "ORDER transforms"
+    },
+    {
+     "name": "SHAPE",
+     "about": "Shows the transforms that change how the notes are played.",
+     "tip": "SHAPE transforms"
+    },
+    {
+     "name": "Active transform",
+     "about": "Removes the transform from the chain.",
+     "tip": "Remove"
+    }
+   ]
+  },
+  {
+   "title": "The score",
+   "about": "The score shows the notes of the song on staves.",
+   "address": "#/score",
+   "controls": [
+    {
+     "name": "TIMELINE",
+     "about": "Goes back to the timeline.",
+     "tip": "Return to tracks"
+    },
+    {
+     "name": "Part name",
+     "about": "Shows that track.",
+     "tip": "Select part"
+    },
+    {
+     "name": "SINGLE PART",
+     "about": "Switches between one track and all of them. The button says \"SINGLE PART\" or \"FULL SCORE\".",
+     "tip": "Toggle full multi-part score"
+    },
+    {
+     "name": "AUTO",
+     "about": "Chooses the clef by the height of the notes.",
+     "tip": "Auto clef"
+    },
+    {
+     "name": "TREBLE",
+     "about": "Uses the treble clef.",
+     "tip": "Treble clef"
+    },
+    {
+     "name": "BASS",
+     "about": "Uses the bass clef.",
+     "tip": "Bass clef"
+    },
+    {
+     "name": "ABC",
+     "about": "Shows the notes as ABC text that you can change.",
+     "tip": "Toggle ABC 2.2 editor"
+    },
+    {
+     "name": "APPLY ABC",
+     "about": "Writes the ABC text into the pattern as notes.",
+     "tip": "Import ABC to active pattern"
+    },
+    {
+     "name": "COPY ABC",
+     "about": "Copies the ABC text to the clipboard.",
+     "tip": "Copy ABC text"
+    },
+    {
+     "name": "SVG",
+     "about": "Saves the score as a picture.",
+     "tip": "Export SVG"
+    }
+   ]
+  },
+  {
+   "title": "The library",
+   "about": "The library holds the songs, the sounds, the rooms and the lessons.",
+   "address": "#/library/songs",
+   "controls": [
+    {
+     "name": "TIMELINE",
+     "about": "Goes back to the timeline.",
+     "tip": "Return to tracks"
+    },
+    {
+     "name": "MODULES",
+     "about": "Shows the whole library in groups.",
+     "tip": "Studios, Songs, Genres, Learn, Tutorials"
+    },
+    {
+     "name": "RACK",
+     "about": "Shows the rack.",
+     "tip": "Scrollable Eurorack Studio"
+    },
+    {
+     "name": "SYSTEM",
+     "about": "Shows the scripts of the program.",
+     "tip": "SPL-native System IDE & Console"
+    },
+    {
+     "name": "COMPONENTS",
+     "about": "Shows the parts of the screen and of SPL that you can use in your own scripts.",
+     "tip": "Live Stellate 88 Component Library"
+    },
+    {
+     "name": "Group",
+     "about": "Shows only the entries of the group. The number tells how many there are."
+    },
+    {
+     "name": "Entry",
+     "about": "Shows what the entry is. A double click opens it.",
+     "tip": "Click to inspect"
+    },
+    {
+     "name": "LOAD SONG",
+     "about": "Opens the song in the timeline."
+    },
+    {
+     "name": "EDIT SPL",
+     "about": "Opens the script of the entry."
+    },
+    {
+     "name": "AUDITION SONG",
+     "about": "Plays the song without leaving the library."
+    }
+   ]
+  },
+  {
+   "title": "The source browser",
+   "about": "The columns go from a group to a file, a part of the file and its text.",
+   "address": "#/source",
+   "controls": [
+    {
+     "name": "Group",
+     "about": "Shows the files of one kind. The number tells how many there are."
+    },
+    {
+     "name": "File",
+     "about": "Selects the file. A double click opens or runs it.",
+     "tip": "Interactive Studio (dbl-click to run)"
+    },
+    {
+     "name": "RUN / OPEN",
+     "about": "Does what fits the file: opens a studio, loads a song or adds an effect.",
+     "tip": "Run studio, load song, install FX"
+    },
+    {
+     "name": "EVAL",
+     "about": "Runs the selected text, or the line.",
+     "tip": "Evaluate selection or line"
+    },
+    {
+     "name": "DEF ONLY",
+     "about": "Shows only the selected part of the file.",
+     "tip": "Selected definition slice"
+    },
+    {
+     "name": "FULL FILE",
+     "about": "Shows the whole file.",
+     "tip": "Full module source"
+    },
+    {
+     "name": "APPLY LIVE",
+     "about": "Checks the text and puts it to use in the running program.",
+     "tip": "Parse & live-reload"
+    },
+    {
+     "name": "REVERT",
+     "about": "Brings back the text without the changes that you did not apply.",
+     "tip": "Revert edits"
+    },
+    {
+     "name": "CALLERS",
+     "about": "Lists the places that use the selected name.",
+     "tip": "Find callers across libraries"
+    },
+    {
+     "name": "DEFS",
+     "about": "Lists the places that define the selected name.",
+     "tip": "Find definitions across libraries"
+    },
+    {
+     "name": "COPY",
+     "about": "Copies the text.",
+     "tip": "Copy code to clipboard"
+    },
+    {
+     "name": "CONSOLE",
+     "about": "Shows or hides the console under the text.",
+     "tip": "Toggle integrated SPL Console / REPL"
+    },
+    {
+     "name": "HELP",
+     "about": "Shows or hides what the browser knows about the selected part.",
+     "tip": "Toggle SPL Inspector & Reference"
+    },
+    {
+     "name": "Quick commands",
+     "about": "Run a common command of the console in one press.",
+     "tip": "Run help"
+    }
+   ]
+  },
+  {
+   "title": "The look",
+   "about": "Opens from \"Change the look\" in the top bar.",
+   "controls": [
+    {
+     "name": "THEME",
+     "about": "Chooses the colours: \"PAPER\", \"CHALK\", \"SLATE\" or \"OBSIDIAN\", which is dark.",
+     "tip": "Warm studio paper palette"
+    },
+    {
+     "name": "LINE WEIGHT",
+     "about": "Chooses how thick the lines are: \"THIN\", \"BOLD\" or \"HEAVY\".",
+     "tip": "Crisp 1px / 1px rules"
+    },
+    {
+     "name": "DENSITY",
+     "about": "Chooses the size of the controls: \"COMPACT\", \"STD\" or \"ROOMY\" for touch.",
+     "tip": "Balanced studio controls"
+    },
+    {
+     "name": "FX CHASSIS",
+     "about": "Chooses how the effects are coloured: \"TINTED\", \"MONO\" or \"SOLID\".",
+     "tip": "Color-tinted FX faceplates"
+    },
+    {
+     "name": "SLIDER FILL",
+     "range": "20 to 75 %",
+     "about": "Sets how strong the colour inside the sliders is.",
+     "tip": "SLIDER FILL:"
+    },
+    {
+     "name": "FX GRAPH HEIGHT",
+     "range": "38 to 84 pixels",
+     "about": "Sets the height of the drawing on each effect.",
+     "tip": "FX GRAPH HEIGHT:"
+    },
+    {
+     "name": "RESET",
+     "about": "Brings back the first look.",
+     "tip": "Reset default style tokens"
+    }
+   ]
+  },
+  {
+   "title": "The meter window",
+   "about": "Opens from the last lines of the meter menu in the top bar.",
+   "controls": [
+    {
+     "name": "Preset",
+     "about": "Sets the meter you press, such as 3/4 or 7/8.",
+     "tip": "Set time signature"
+    },
+    {
+     "name": "NUM",
+     "range": "1 to 32",
+     "about": "Sets the number of beats in a bar."
+    },
+    {
+     "name": "DEN",
+     "about": "Sets the length of a beat: 1, 2, 4, 8 or 16.",
+     "tip": "Beat unit"
+    },
+    {
+     "name": "SWING",
+     "range": "50 to 75 %",
+     "about": "Delays every other step. 50 is straight.",
+     "tip": "How late the second half of each pair comes"
+    },
+    {
+     "name": "MAKE PATTERNS ONE BAR LONG",
+     "about": "Gives every pattern of the section the length of one bar.",
+     "tip": "Resize active scene patterns"
+    }
+   ]
+  },
+  {
+   "title": "The keyboard",
+   "about": "Opens from \"Show the keyboard\" in the top bar.",
+   "controls": [
+    {
+     "name": "Key",
+     "about": "Plays the selected track at that pitch."
+    },
+    {
+     "name": "61",
+     "about": "Shows five octaves.",
+     "tip": "5-octave 61-key range"
+    },
+    {
+     "name": "88",
+     "about": "Shows the whole range of a piano.",
+     "tip": "Full 88-key piano"
+    },
+    {
+     "name": "-",
+     "about": "Moves the five octaves down.",
+     "tip": "Shift octave down"
+    },
+    {
+     "name": "+",
+     "about": "Moves the five octaves up.",
+     "tip": "Shift octave up"
+    }
+   ]
+  },
+  {
+   "title": "The rack",
+   "about": "The rack holds modules with sockets. A cable from an output to an input lets one module move another.",
+   "address": "#/rack",
+   "controls": [
+    {
+     "name": "Rack tabs",
+     "about": "Show another rack or a cabinet of modules."
+    },
+    {
+     "name": "PLAY",
+     "about": "Starts or stops the rack."
+    },
+    {
+     "name": "BPM",
+     "range": "40 to 220 beats per minute",
+     "about": "Sets the tempo of the rack.",
+     "tip": "BPM:"
+    },
+    {
+     "name": "SWING",
+     "range": "50 to 75 %",
+     "about": "Delays every other step of the rack.",
+     "tip": "SWING:"
+    },
+    {
+     "name": "Preset rig",
+     "range": "List",
+     "about": "Loads a ready rack with its cables."
+    },
+    {
+     "name": "PATCHES",
+     "about": "Lists the cables, so you can remove one.",
+     "tip": "View and manage all active patches"
+    },
+    {
+     "name": "CABLES OFF",
+     "about": "Shows or hides the cables.",
+     "tip": "Toggle visual hanging patch cables"
+    },
+    {
+     "name": "FLIP RACK",
+     "about": "Turns the modules around to show the sockets.",
+     "tip": "Flip every unit to the rear patchbay (Tab)"
+    },
+    {
+     "name": "ADD MODULE",
+     "range": "List",
+     "about": "Adds a module to the rack."
+    },
+    {
+     "name": "CLEAR",
+     "about": "Removes all the cables."
+    },
+    {
+     "name": "COMMIT TO SONG",
+     "about": "Writes the patterns and the tempo of the rack into the song."
+    },
+    {
+     "name": "FOLD",
+     "about": "Shows only the title of the module.",
+     "tip": "Collapse module"
+    },
+    {
+     "name": "▲ and ▼",
+     "about": "Move the module up or down in the rack.",
+     "tip": "Move module up"
+    },
+    {
+     "name": "M",
+     "about": "Silences the module.",
+     "tip": "Mute module"
+    },
+    {
+     "name": "×",
+     "about": "Takes the module out of the rack.",
+     "tip": "Remove module"
+    },
+    {
+     "name": "Socket",
+     "about": "Opens a list of the sockets that fit, to put a cable in or to take one out.",
+     "tip": "S88-MASTER"
+    },
+    {
+     "name": "VCO",
+     "range": "Depends on the module",
+     "about": "Sets the pitch of the oscillator, in Hz.",
+     "tip": "VCO 1. Drag"
+    },
+    {
+     "name": "CUTOFF",
+     "range": "Depends on the module",
+     "about": "Sets the frequency at which the filter works, in Hz.",
+     "tip": "CUTOFF. Drag"
+    },
+    {
+     "name": "RES",
+     "range": "0 to 100 %",
+     "about": "Sets how strongly the filter raises the sound around the cutoff.",
+     "tip": "RES. Drag"
+    },
+    {
+     "name": "VCF EG",
+     "range": "-100 to 100 % on the drum, 0 to 100 % on POLY-SUB 88",
+     "about": "Sets how far the envelope moves the filter.",
+     "tip": "VCF EG. Drag"
+    },
+    {
+     "name": "Decay knobs",
+     "range": "In ms",
+     "about": "Set how long the sound or its filter takes to fall.",
+     "tip": "VCA DEC. Drag"
+    },
+    {
+     "name": "SUB ÷",
+     "range": "1 to 16",
+     "about": "Divides the pitch of the oscillator by a whole number, which gives a lower voice.",
+     "tip": "SUB 1A ÷. Drag"
+    },
+    {
+     "name": "R1 ÷ to R4 ÷",
+     "range": "1 to 16",
+     "about": "Divide the clock, so that the sequence steps in another rhythm.",
+     "tip": "R1 ÷. Drag"
+    },
+    {
+     "name": "QUANT",
+     "about": "Chooses the notes that the pitches are rounded to.",
+     "tip": "QUANT:"
+    },
+    {
+     "name": "LEVEL",
+     "range": "0 to 100 %",
+     "about": "Sets the level of the module.",
+     "tip": "LEVEL. Drag"
+    },
+    {
+     "name": "CH 1 to CH 4",
+     "range": "0 to 100 %",
+     "about": "Set the levels of the four inputs of the mixer.",
+     "tip": "CH 1. Drag"
+    },
+    {
+     "name": "OUT",
+     "range": "0 to 100 %",
+     "about": "Sets the level of the rack.",
+     "tip": "OUT. Drag"
+    },
+    {
+     "name": "DLY TIME",
+     "range": "80 to 750 ms",
+     "about": "Sets the time between the echoes.",
+     "tip": "DLY TIME. Drag"
+    },
+    {
+     "name": "DLY FB",
+     "range": "0 to 85 %",
+     "about": "Sets how many echoes follow.",
+     "tip": "DLY FB. Drag"
+    },
+    {
+     "name": "DLY WET",
+     "range": "0 to 100 %",
+     "about": "Sets the level of the echo.",
+     "tip": "DLY WET. Drag"
+    },
+    {
+     "name": "REV WET",
+     "range": "0 to 100 %",
+     "about": "Sets the level of the reverb.",
+     "tip": "REV WET. Drag"
+    },
+    {
+     "name": "LFO HZ",
+     "range": "0.05 to 12 Hz",
+     "about": "Sets the speed of the LFO of the master.",
+     "tip": "LFO HZ. Drag"
+    }
+   ]
+  }
+ ]
+}

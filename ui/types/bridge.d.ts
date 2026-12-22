@@ -46,7 +46,7 @@ interface CubeJob { state: number; done: number; id: number }
 /** a take in the engine's media store */
 interface Take { id: number; kind: string; name: string; frames: number; bytes: number; rate: number; bpm?: number; used?: boolean; loaded?: boolean; pts?: any; dims?: any }
 /** a take as a song file carries it (M.audioOut, M.audioIn) */
-interface TakeFile { id: number; kind: string; name: string; pcm: string; bpm?: number; pts?: any; dims?: any }
+interface TakeFile { id: number; kind: string; name: string; pcm: string | string[]; rate?: number; bpm?: number; pts?: any; dims?: any }
 
 /** the captured tape (RESAMPLE's GRAB): its envelope's 256 peaks */
 interface Tape { buf: Float32Array | null; pos: number; len: number; envelope: Float32Array; secs: number }
@@ -134,7 +134,7 @@ interface S88Model {
   // in or out, whether it is in; a card's data as the browser fetched it (ui/web-backend.js)
   cards: Record<string, any>; cardError: string; card(name: string, on: boolean | number): Promise<any>; cardIn(name?: string): boolean; CARD_BITS: Record<string, string>;
   onCardsChanged?: (name: string, result: unknown) => void;
-  cardBytes: Record<string, { bytes: Uint8Array; samples: any[] }>;
+  cardBytes: Record<string, { json?: string; bytes: Uint8Array; samples: any[] }>;
 
   // the AUDIO track
   audioRec: AudioRec; takes: Take[];
@@ -165,6 +165,7 @@ interface S88Model {
   /** ADD RESYNTH (57.8): the sample's analysis, to keep in the operator (null: no such sample) */
   resynthOf(group: string): Promise<Resynth | null>;
   audioOut(ids: number[]): Promise<TakeFile[]>;
+  mediaPuts(m: TakeFile): [any, string][];
   audioIn(list: TakeFile[] | null | undefined): Promise<Record<number, number>>;
 
   // samples

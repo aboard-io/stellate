@@ -1,32 +1,39 @@
-# JAZZ FUSION · 100 BPM, swung 50, 4/4, in D DOR.
-# Run from an empty machine: node tools/genres.js jazz-fusion
-use "genres"
-use "grooves"
-
-genre("JAZZ FUSION", "YACHT ROCK")
-tradition("JAZZ FUSION")
-tempo(100, 50)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 14)
-key("D", "DOR", "DOR")
-harmony("JAZZ", "DEG")
-form("SONG", 8)
-verse("I I IV IV V V III III")
-chorus("I I IV IV V V III III")
-bridge(cycle("UP45"))
-
-drums(drums_mandopop())
-themes(["1...........353.", "3.....3.........", "..5..35.....3..."])
-
-drummer("DRUM:DRUM KIT", "STD", 3, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 29, 0)
-chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -14, 0)
-lead("PATCH:ALTO SAX PLAYED", "ALTO SAX", "HORN", "HOLD", "NONE", -19, 0)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 40, 15, 35, "TREM", 18, "8", -12)
-colour(3, "OFF", 0, 0, 20, 15, 35, "VIB", 1, "FREE", 8)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1977, "Los Angeles", "stellate")
-placed(0.5473, 0.6547, "near YACHT ROCK", ["YACHT ROCK", "SITCOM THEME", "SITCOM STING", "IRANIAN POP", "STADIUM PROG", "SMOOTH JAZZ"])
+# JAZZ FUSION
+let genre = {
+  name: "JAZZ FUSION", group: "JAZZ FUSION", year: 1977, place: "Los Angeles", tempo: 100,
+  feel: {swing: 63, on: 8, loose: true},
+  key: "D", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    voicing: "jazz", verse: [[1, 1, 4, 4, 5, 5, 3, 3], [1, 1, 7, 7, 2, 2, 1, 1]],
+    chorus: [[1, 1, 4, 4, 5, 5, 3, 3], [{chord: 4, as: "m7"}, {chord: 7, as: "7"}, {chord: 3, as: "maj7"}, {chord: 6, as: "maj7"}]],
+    bridge: [4, 4, 5, 5], lean: true, split: true,
+  },
+  dials: {
+    runs: 20, bends: 20, unison: 15, stops: 20, rich: 50, ghosts: 30, fills: 35,
+  },
+  drums: {
+    kick: [0, 6, 10],
+    snare: [4, 12],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    then: [{kick: [0, 3, 7, 10], snare: [4, 12, 15]}],
+    level: 3, reverb: 19, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    player: "UPRIGHT",
+    line: [[0, 1, 1], [3, 1, 1], [6, 8, 1], [10, 7, 1], [12, 5, 1], [14, 3, 1], [16, 1, 1], [19, 1, 1], [22, 8, 1], [26, 5, 1], [28, 6, 1], [30, 7, 1]],
+    walks: true, level: 29, reverb: 1, effect: {type: "warm", amount: 35, mix: 60},
+  },
+  chords: {
+    sound: "Tine piano, FM", player: "TINES",
+    line: [[0, 3, 1], [6, 3, 1]],
+    level: -14, chorus: 40, echo: 15, reverb: 29,
+    moves: {shape: "tremolo", depth: 18, every: "1/8"},
+  },
+  lead: {
+    sound: "Scooped alto, sampled", player: "ALTO SAX",
+    line: [[2, 5, 1], [5, 3, 1], [6, 5, 1], [12, 3, 1]],
+    phrases: "hold", sings: "JAZZ", level: -19, pan: 22, chorus: 20, echo: 15, reverb: 27,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "HALL 16", low: 4, high: 14},
+  },
+  style: {sound: "jazz", mix: "JAZZ"},
+}

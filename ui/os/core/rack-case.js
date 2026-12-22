@@ -15,67 +15,94 @@ const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {num
 // them in a table, a column each. The rest is a grid of knobs over the module's jacks. All panels are one height, 3U: 368
 // px for 128.5 mm, so an HP is 14.55 px.
 const H = 368, HEAD = 26, PAD = 7, BODY = H - HEAD - PAD * 2, CELL = 60, HP = 14.55;
-const TALL = /** @type {Record<string, number>} */ ({ jack: 34, switch: 44, choice: 60, knob: 60, slider: 104 });
+const TALL = /** @type {Record<string, number>} */ ({ jack: 34, switch: 44, choice: 60, knob: 60, slider: 104 }), BIG = 106, MID = 74, TITLE = 13;
 
 /** a table's sliders grown to fill HEIGHT @param {any} t @param {number} height */
 function stretch(t, height) {
-  const n = t.rows.filter((/** @type {any} */ r) => r.kind === 'slider').length, more = n ? clamp(Math.floor((height - t.least) / n), 0, 60) : 0; let y = 14;
+  const n = t.rows.filter((/** @type {any} */ r) => r.kind === 'slider').length, more = n ? clamp(Math.floor((height - t.least) / n), 0, 60) : 0; let y = t.top;
   for (const r of t.rows) { r.h = r.least + (r.kind === 'slider' ? more : 0); r.y = y; y += r.h; }
 }
-/** a module's parts placed on its panel: { w, h, tables: [{x, y, gutter, cw, cols, rows: [{label, h, cells}]}], cells: [{x, y, w, h, kind, part}] }
- * @param {any} m a module of S88Racks.rackOf @param {(k: any) => any} dialOf @param {{ cell?: number, pad?: number }} [o] */
+/** a module's parts placed on its panel: { w, h, tables: [{x, y, gutter, cw, cols, rows: [{label, h, cells}]}], cells: [{x, y, w, h, kind, part}],
+ * marks: [{x, y, w, title, sign}] the lines and words printed between them, posts: [x] the upright lines }. A part has its SIZE: "sm", "md" or "lg".
+ * FACE is what is known of the real panel (ui/kit/rack-faces.js): its sections, and whether its stages have lamps
+ * @param {any} m a module of S88Racks.rackOf @param {(k: any) => any} dialOf @param {{ cell?: number, pad?: number, face?: any, size?: (p: any) => string }} [o] */
 function layout(m, dialOf, o = {}) {
-  const CW = o.cell || CELL, EDGE = o.pad == null ? PAD : o.pad;
-  const parts = m.knobs.map((/** @type {any} */ k) => ({ kind: dialOf(k).kind, name: k.name, knob: k, dial: dialOf(k) })).concat(m.jacks.map((/** @type {any} */ j) => ({ kind: 'jack', name: j.name, jack: j })));
+  const CW = o.cell || CELL, EDGE = o.pad == null ? PAD : o.pad, face = o.face || {}, staged = !!(face.lamps && face.lamps.some((/** @type {any} */ l) => l[2] === 'stage')), top = staged ? 27 : 14, marks = /** @type {any[]} */ ([]), posts = /** @type {number[]} */ ([]);
+  const parts = m.knobs.map((/** @type {any} */ k) => { const d = dialOf(k); return { kind: d.kind, name: k.name, knob: k, dial: d, size: d.kind === 'knob' && o.size ? o.size(k) : 'sm' }; }).concat(m.jacks.map((/** @type {any} */ j) => ({ kind: 'jack', name: j.name, jack: j })));
   const groups = new Map();
   for (const p of parts) {
     const q = /^(.*?)\s*(\d+)$/.exec(p.name); if (!q) continue;
     const key = (p.jack ? p.jack.dir : 'k') + ':' + q[1]; if (!groups.has(key)) groups.set(key, { label: q[1], at: new Map() }); groups.get(key).at.set(q[2], p);
   }
-  const numbered = [...groups.values()].filter(g => g.at.size >= 3), wide = Math.max(0, ...numbered.map(g => g.at.size)), tables = [];
+  const numbered = face.cols ? [] : [...groups.values()].filter(g => g.at.size >= 3), wide = Math.max(0, ...numbered.map(g => g.at.size)), tables = [];
   let x = EDGE;
   // (a pair of a quad's beside its fours, QUAD 2 and QUAD 4, belongs in the table too)
   const rows = numbered.concat(wide ? [...groups.values()].filter(g => g.at.size === 2 && wide === 4 && g.label && !numbered.includes(g)) : []);
-  const ORDER = ['choice', 'knob', 'slider', 'switch', 'jack'], rank = (/** @type {any} */ g) => { const p = [...g.at.values()][0]; return ORDER.indexOf(p.kind) * 2 + (p.jack && p.jack.dir === 'out' ? 1 : 0); };
+  const ORDER = ['choice', 'knob', 'slider', 'switch', 'jack'], one = (/** @type {any} */ g) => /** @type {any} */ ([...g.at.values()][0]), rank = (/** @type {any} */ g) => { const p = one(g); return ORDER.indexOf(p.kind) * 2 + (p.jack && p.jack.dir === 'out' ? 1 : 0); };
   rows.sort((a, b) => rank(a) - rank(b) || (a.label.length === 1 && b.label.length === 1 ? a.label.localeCompare(b.label) : 0));
   const loose = parts.filter((/** @type {any} */ p) => !rows.some(g => [...g.at.values()].includes(p)));
   if (rows.length) {
-    let left = rows.slice();
+    let left = rows.slice(); const low = o.cell ? 26 : 30; // (a case's 3U is 4 px less than a cabinet's panel)
     while (left.length) {
       const cols = [...new Set(left.flatMap(g => [...g.at.keys()]))].sort((a, b) => a - b), many = cols.length > 4, take = /** @type {any[]} */ ([]);
-      const least = (/** @type {any} */ g) => { const k = [...g.at.values()][0].kind; return k === 'jack' ? 26 : k === 'switch' ? 26 : k === 'slider' ? 52 : many ? 40 : 52; };
-      let sum = 14; for (const g of left) if (sum + least(g) <= BODY) { sum += least(g); take.push(g); }
+      const least = (/** @type {any} */ g) => { const k = one(g).kind; return k === 'jack' ? low : k === 'switch' ? low : k === 'slider' ? 52 : many ? 40 : 52; };
+      let sum = top; for (const g of left) if (sum + least(g) <= BODY) { sum += least(g); take.push(g); }
       if (!take.length) take.push(left[0]);
       left = left.filter(g => !take.includes(g));
-      const names = cols.filter(c => take.some(g => g.at.has(c))), plain = take.every(g => !g.label), gutter = plain ? 0 : Math.max(...take.map(g => g.label.length)) * 5.4 + 7, cw = many || take.every(g => /** @type {any} */ ([...g.at.values()][0]).kind === 'jack') ? 30 : 44;
-      const list = take.map(g => ({ label: g.label, kind: /** @type {any} */ ([...g.at.values()][0]).kind, h: 0, y: 0, least: least(g), cells: names.map(c => g.at.get(c) || null) }));
-      const t = { x, y: 0, gutter, cw, cols: names, rows: list, least: sum, w: gutter + cw * names.length }; stretch(t, BODY); tables.push(t); x += t.w + 8;
+      const names = cols.filter(c => take.some(g => g.at.has(c))), plain = take.every(g => !g.label), gutter = plain ? 0 : Math.max(...take.map(g => g.label.length)) * 5.4 + 7, cw = many ? (take.some(g => one(g).kind === 'knob') ? 36 : 30) : take.every(g => one(g).kind === 'jack') ? 30 : 44;
+      const list = take.map(g => ({ label: g.label, kind: one(g).kind, h: 0, y: 0, least: least(g), cells: names.map(c => g.at.get(c) || null) }));
+      const t = { x, y: 0, gutter, cw, cols: names, rows: list, least: sum, top, staged: staged && take.some(g => g.label === 'STAGE'), w: gutter + cw * names.length }; stretch(t, BODY); tables.push(t); x += t.w + 8;
     }
   }
-  const cells = /** @type {any[]} */ ([]), of = (/** @type {string[]} */ ...kinds) => loose.filter((/** @type {any} */ p) => kinds.includes(p.kind)), jacks = (/** @type {string} */ dir) => loose.filter((/** @type {any} */ p) => p.jack && p.jack.dir === dir);
-  // (in a case's narrow panels a switch stands among the knobs)
-  const blocks = [[o.cell ? of('knob', 'choice', 'switch') : of('knob', 'choice'), TALL.knob], [o.cell ? [] : of('switch'), TALL.switch], [of('slider'), TALL.slider], [jacks('in'), TALL.jack], [jacks('out'), TALL.jack]].filter(b => b[0].length);
-  const tall = (/** @type {number} */ cols) => blocks.reduce((sum, [list, h]) => sum + Math.ceil(list.length / cols) * h, 0);
-  /** the grid of the rest, COLS wide at X: controls from TOP down, jacks at the foot */
-  const put = (/** @type {number} */ x0, /** @type {number} */ top, /** @type {number} */ cols) => {
-    let y = top; const foot = blocks.filter(b => b[0][0].jack).reduce((sum, [list, h]) => sum + Math.ceil(list.length / cols) * h, 0);
-    for (const [list, h] of blocks) { if (list[0].jack && y < BODY - foot) y = BODY - foot; list.forEach((/** @type {any} */ p, /** @type {number} */ i) => cells.push({ x: x0 + (i % cols) * CW, y: y + Math.floor(i / cols) * h, w: CW, h, kind: p.kind, part: p })); y += Math.ceil(list.length / cols) * h; }
+  const cells = /** @type {any[]} */ ([]);
+  // the rest: large knobs, middling ones, knobs, switches, sliders, inputs, outputs, each sort in rows across WIDTH (in a case's narrow panels a switch stands among the knobs)
+  const sorts = (/** @type {any[]} */ list) => { const of = (/** @type {string[]} */ ...kinds) => list.filter(p => kinds.includes(p.kind) && (p.size || 'sm') === 'sm'), big = (/** @type {string} */ z) => list.filter(p => p.size === z), jacks = (/** @type {string} */ dir) => list.filter(p => p.jack && p.jack.dir === dir);
+    return /** @type {[any[], number, number][]} */ ([[big('lg'), BIG, Math.max(CW * 2, 102)], [big('md'), MID, CW], [o.cell ? of('knob', 'choice', 'switch') : of('knob', 'choice'), TALL.knob, CW], [o.cell ? [] : of('switch'), TALL.switch, CW], [of('slider'), TALL.slider, CW], [jacks('in'), TALL.jack, CW], [jacks('out'), TALL.jack, CW]]).filter(b => b[0].length); };
+  const per = (/** @type {any} */ b, /** @type {number} */ width) => Math.max(1, Math.floor((width + 4) / b[2])), tall = (/** @type {any[]} */ list, /** @type {number} */ width) => sorts(list).reduce((sum, b) => sum + Math.ceil(b[0].length / per(b, width)) * b[1], 0);
+  /** LIST set out at X0, TOP down, WIDTH wide; its jacks at the bottom when there is a BOTTOM */
+  const put = (/** @type {any[]} */ list, /** @type {number} */ x0, /** @type {number} */ from, /** @type {number} */ width, /** @type {number} */ bottom) => {
+    let y = from; const ways = sorts(list), low = ways.filter(b => b[0][0].jack).reduce((sum, b) => sum + Math.ceil(b[0].length / per(b, width)) * b[1], 0);
+    for (const b of ways) { if (b[0][0].jack && bottom && y < bottom - low) { y = bottom - low; if (y > from) marks.push({ x: x0, y: y - 2, w: width }); }
+      const n = per(b, width); b[0].forEach((/** @type {any} */ p, /** @type {number} */ i) => { const here = Math.min(n, b[0].length - Math.floor(i / n) * n); cells.push({ x: x0 + (i % n + 0.5) * width / (b[0][0].jack || here === n ? n : here) - b[2] / 2, y: y + Math.floor(i / n) * b[1], w: b[2], h: b[1], kind: p.kind, part: p }); }); y += Math.ceil(b[0].length / n) * b[1]; }
+    return y;
   };
-  if (blocks.length) {
+  const least = (/** @type {any[]} */ list) => (list.some(p => p.size === 'lg') ? Math.max(CW * 2, 102) : CW);
+  if (face.cols) {
+    let left = loose.slice();
+    face.cols.forEach((/** @type {any[]} */ secs, /** @type {number} */ c) => {
+      const boxes = secs.map(([title, re, sign], i) => { const mine = left.filter((/** @type {any} */ p) => (c === face.cols.length - 1 && i === secs.length - 1) || re.test(p.name)); left = left.filter((/** @type {any} */ p) => !mine.includes(p)); return { title, sign, list: mine }; }).filter(b => b.list.length);
+      if (!boxes.length) return;
+      let width = Math.max(...boxes.map(b => Math.max(least(b.list), b.title.length * 5.6 + (b.sign ? 20 : 4))));
+      const sum = () => boxes.reduce((n, b) => n + (b.title ? TITLE : 0) + tall(b.list, width), 0); while (sum() > BODY - 6 * (boxes.length - 1) && width < 420) width += CW / 2;
+      const gap = Math.max(0, (BODY - sum()) / boxes.length); let y = 0;
+      boxes.forEach((b, i) => { if (b.title || i) marks.push({ x, y, w: width, title: b.title, sign: b.sign, first: !i }); const from = y + (b.title ? TITLE : 0), end = i === boxes.length - 1 ? BODY : from + tall(b.list, width) + gap; put(b.list, x, from, width, boxes.length === 1 ? BODY : 0); y = end; });
+      x += width + 8; posts.push(x - 5);
+    });
+    posts.pop(); x -= 8;
+  } else if (loose.length) {
     // under the table when there is room for it there, else beside it
-    const t = tables.length === 1 ? tables[0] : null, under = t ? Math.floor((t.w + 4) / CW) : 0;
-    if (t && under && t.least + tall(under) + 6 <= BODY) { const h = BODY - tall(under) - 6; stretch(t, h); put(t.x, h + 6, under); x = t.x + t.w; }
-    else { const s = of('slider').length; let cols = s >= 8 && !(s % 4) ? 4 : 1; while (tall(cols) > BODY) ++cols; put(x, 0, cols); x += cols * CW; }
+    const t = tables.length === 1 ? tables[0] : null, under = t && t.w + 4 >= least(loose) ? t.w : 0;
+    if (t && under && t.least + tall(loose, under) + 6 <= BODY) { const h = BODY - tall(loose, under) - 6; stretch(t, h); marks.push({ x: t.x, y: h + 2, w: t.w }); put(loose, t.x, h + 6, under, 0); x = t.x + t.w; }
+    else {
+      // (every sort in one row and still too tall: its sliders stand beside the rest)
+      const over = sorts(loose).reduce((n, b) => n + b[1], 0) > BODY, stacks = over ? [loose.filter((/** @type {any} */ p) => p.kind !== 'slider'), loose.filter((/** @type {any} */ p) => p.kind === 'slider')] : [loose];
+      for (const list of stacks) {
+        const s = list.filter((/** @type {any} */ p) => p.kind === 'slider').length; let width = !over && s >= 8 && !(s % 4) ? CW * 4 : least(list); while (tall(list, width) > BODY && width < 4000) width += CW / (o.cell || !(width % CW) ? 1 : 2);
+        if (x > EDGE) posts.push(x - 5); put(list, x, 0, width, BODY); x += width + 8;
+      }
+      x -= 8;
+    }
   } else x -= 8;
-  return { w: Math.max(Math.round(x + EDGE), o.cell ? CW + EDGE * 2 : 74), h: H, tables, cells };
+  return { w: Math.max(Math.round(x + EDGE), o.cell ? CW + EDGE * 2 : 74), h: o.cell ? H : H + 4, tables, cells, marks, posts };
 }
-const EURO = { cell: 51, pad: 3.5 };
+const EURO = { cell: 51, pad: 3.5, size: (/** @type {any} */ k) => (k.dial && k.dial.size) || 'sm' };
 /** a module's panel in a case: the layout, as wide as a whole number of HP and centred in it: { ..., hp } @param {any} m @param {(k: any) => any} dialOf */
-const panel = (m, dialOf) => { const L = layout(m, dialOf, EURO), hp = Math.max(m.face || m.knobs.length || m.jacks.length ? 4 : 2, Math.ceil((L.w - 1) / HP)), w = hp * HP, off = Math.round((w - L.w) / 2); for (const t of L.tables) t.x += off; for (const c of L.cells) c.x += off; return { ...L, w, hp }; };
+const panel = (m, dialOf) => { const L = layout(m, dialOf, EURO), hp = Math.max(m.face || m.knobs.length || m.jacks.length ? 4 : 2, Math.ceil((L.w - 1) / HP)), w = hp * HP, off = Math.round((w - L.w) / 2); for (const t of L.tables) t.x += off; for (const c of L.cells) c.x += off; for (const k of L.marks) k.x += off; L.posts = L.posts.map(p => p + off); return { ...L, w, hp }; };
 
 // ======================================================================= a knob's reach, as its module declares it
 // UNIT: "%" (the number is 0 to 1), "st" (octaves shown in semitones), "Hz", "ms", "s", "oct", "x", "" as they are;
-// "switch"; CURVE "lin" or "log" says it is in the module's own numbers, whatever the unit; or the names of its places, "SAW/PULSE/OFF". LOW and HIGH are what is shown. KIND "slider" stands it up
+// "switch"; CURVE "lin" or "log" says it is in the module's own numbers, whatever the unit; or the names of its places, "SAW/PULSE/OFF". LOW and HIGH are what is shown. KIND "slider" stands it up.
+// SIZE is "sm", "md" or "lg" and CAP one of CAPS (drawn by ui/kit/rack-faces.js): both may be said by themselves, over a dial that is there
 const UNITS = ['%', 'st', 'Hz', 'ms', 's', 'oct', 'x', 'beat', 'N', 'g', 'm/s', 'kg/s', ''];
 /** @param {any} d { unit, low, high, kind } */
 const dial = d => {
@@ -88,13 +115,17 @@ const dial = d => {
   return { kind, min: lo, max: hi, step: u === '%' || u === 'st' || d.whole ? 1 : u === 'beat' ? 0.125 : curve === 'log' ? Math.min(0.01, lo) : 0.01, scale, curve, unit: u };
 };
 /** what design.dial says, checked and kept on the node: true, or why not @param {any} g @param {any} a */
+const CAPS = ['skirt', 'bar', 'dial', 'mini', 'black', 'pale', 'red', 'orange', 'yellow', 'green', 'navy', 'violet'];
 const setDial = (g, a) => {
   const n = g.nodes.find((/** @type {any} */ q) => q.id === a.id), T = n && root.S88Micro.NODES[n.type]; if (!n) return 'No node ' + a.id;
   if (!(T.params || []).some((/** @type {any} */ q) => q[0] === a.name)) return n.type + ' has no ' + a.name;
+  const was = (n.dial || {})[a.name], wear = /** @type {any} */ ({});
+  for (const [k, all] of /** @type {[string, string[]][]} */ ([['size', ['sm', 'md', 'lg']], ['cap', CAPS]])) { const v = a[k] == null ? was && was[k] : String(a[k]).toLowerCase(); if (!v) continue; if (!all.includes(v)) return 'A knob\'s ' + k + ' is ' + all.join(', '); wear[k] = v; }
+  if (['unit', 'low', 'high', 'kind', 'curve'].every(k => a[k] == null) && (a.size != null || a.cap != null)) { n.dial = { ...n.dial, [a.name]: { ...was, ...wear } }; return true; }
   const unit = String(a.unit || ''), low = a.low == null ? 0 : +a.low, high = a.high == null ? (unit === '%' ? 100 : 1) : +a.high;
   if (!UNITS.includes(unit) && unit !== 'switch' && !/^[^/]{1,8}(\/[^/]{1,8}){1,7}$/.test(unit)) return 'No unit called ' + unit;
   if (!(high > low)) return 'A knob goes from low to high';
-  n.dial = { ...n.dial, [a.name]: { unit, low, high, ...(a.kind ? { kind: String(a.kind) } : {}), ...(a.whole ? { whole: 1 } : {}), ...(a.curve === 'log' && low > 0 || a.curve === 'lin' ? { curve: a.curve } : {}) } }; return true;
+  n.dial = { ...n.dial, [a.name]: { unit, low, high, ...wear, ...(a.kind ? { kind: String(a.kind) } : {}), ...(a.whole ? { whole: 1 } : {}), ...(a.curve === 'log' && low > 0 || a.curve === 'lin' ? { curve: a.curve } : {}) } }; return true;
 };
 
 // ======================================================================= the case
@@ -119,7 +150,7 @@ const place = (g, a) => {
 
 /** the rack as its case shows it: the key's phase and the design's own way out are behind the panels @param {any} g */
 const faces = g => {
-  const ends = new Set(g.nodes.filter((/** @type {any} */ n) => !n.mod).map((/** @type {any} */ n) => n.id)), r = R().rackOf(g), fromEnds = new Set(r.cables.filter((/** @type {any} */ c) => ends.has(c.from.node)).map((/** @type {any} */ c) => c.to.node + '|' + c.to.port)), modules = r.modules.map((/** @type {any} */ m) => ({ ...m, jacks: m.jacks.filter((/** @type {any} */ j) => !ends.has(j.node) && !(j.dir === 'in' && j.wired && fromEnds.has(j.node + '|' + j.port))) })).filter((/** @type {any} */ m) => m.nodes.some((/** @type {string} */ id) => !ends.has(id)));
+  const ends = new Set(g.nodes.filter((/** @type {any} */ n) => !n.mod).map((/** @type {any} */ n) => n.id)), r = R().rackOf(g), fromEnds = new Set(r.cables.filter((/** @type {any} */ c) => ends.has(c.from.node)).map((/** @type {any} */ c) => c.to.node + '|' + c.to.port)), modules = r.modules.map((/** @type {any} */ m) => ({ ...m, euro: ((g.case.mods || {})[m.name] || {}).group || '', jacks: m.jacks.filter((/** @type {any} */ j) => !ends.has(j.node) && !(j.dir === 'in' && j.wired && fromEnds.has(j.node + '|' + j.port))) })).filter((/** @type {any} */ m) => m.nodes.some((/** @type {string} */ id) => !ends.has(id)));
   return { modules, cables: r.cables.filter((/** @type {any} */ c) => !ends.has(c.from.node) && !ends.has(c.to.node)) };
 };
 /** every module that has a panel, with its HP and what it takes (one that does not say: guessed from its parts) @param {any} g */
@@ -188,5 +219,5 @@ const script = g => {
   for (const src of new Set(Object.values(c.own || {}))) out.push('design.own value=' + q(src));
   return out;
 };
-root.S88RackCase = { H, BODY, HP, CASES, SIZES, layout, panel, dial, setDial, start, place, faces, sizes, places, fix, move, usage, prune, own, keep, script };
+root.S88RackCase = { CAPS, H, BODY, HP, CASES, SIZES, layout, panel, dial, setDial, start, place, faces, sizes, places, fix, move, usage, prune, own, keep, script };
 })();

@@ -55,7 +55,7 @@ function slotsHtml(now) {
     <h3>As an effect</h3>${has('KEY') ? `<p>The rack can hang on a track, always playing. TRACK IN is then that track.${hung(now).map(i => ` It is on <a href="#/?track=${i + 1}">${esc(s.tracks[i].name)}</a>.`).join('')}</p><label class="cu-row"><span>Put it on</span><select data-cu-hang>${option('', 'Choose a track', true)}${s.tracks.map((tr, i) => (hung(now).includes(i) ? '' : option(i, (i + 1) + ' ' + tr.name, false))).join('')}</select></label>` : '<p>A rack with a TRACK IN module can hang on a track as an effect.</p>'}`;
 }
 const drawer = now => `<aside class="rc-drawer cu-drawer" aria-label="${P.state.side === 'cube' ? 'Cube' : 'Slots'}">${P.state.side === 'cube' ? cubeHtml(now) : slotsHtml(now)}</aside>`;
-const buttons = () => [['cube', 'Cube'], ['slots', 'Slots']].map(([k, n]) => `<button type="button" data-cu-side="${k}" aria-pressed="${P.state.side === k}">${n}</button>`).join('');
+const buttons = () => [['cube', 'CUBE'], ['slots', 'SLOTS']].map(([k, n]) => `<button type="button" class="p-btn${P.state.side === k ? ' active' : ''}" data-cu-side="${k}" aria-pressed="${P.state.side === k}">${n}</button>`).join('');
 
 // ======================================================================= the hands
 const point = (at, label = 'POINT') => write(label, (p, op) => { AX.forEach((a, i) => { if (at[i] != null) op[a] = Math.round(clamp(at[i], 0, 1) * 1270) / 10; }); op.drive = 0; }, 'rack point');

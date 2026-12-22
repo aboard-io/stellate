@@ -1,0 +1,141 @@
+{
+ "about": "The cabinet-filters library holds the filters, the amplifier, the frequency shifter and the reverb of the cabinet modules.",
+ "intro": "`use \"cabinet\"` brings this library with the others, and the examples here do that. A cutoff is a harmonic of the note, so the low pass and the high pass follow the key. The bands of the fixed filters are in hertz and stay where they are, as the body of a violin does.",
+ "guide": [
+  "racks",
+  "filters"
+ ],
+ "functions": {
+  "lowpass904a": {
+   "about": "Adds the low-pass filter of the cabinet, 24 dB an octave.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `input`, `cv1`, `cv2` and `cv3`, and the output `out`. The entry `cut` is the id of the node that holds the cutoff, for `set`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"DARK SAW\")\nlet osc = vco921(r, \"VCO\", 1)\nlet lp = lowpass904a(r, \"LOW PASS\")\nset(lp.cut, \"b\", 4)\npatch(osc.saw, lp.input)\npatch(lp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "east:ladder",
+    "cabinet-filters:highpass904b",
+    "cabinet-filters:coupler904c"
+   ],
+   "notes": "It is the `ladder` of the east library under its number. CUTOFF starts at harmonic 8, and REGEN past 1 makes it sing."
+  },
+  "highpass904b": {
+   "about": "Adds a high-pass filter of 24 dB an octave, to thin a sound from below.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `input`, `cv` and `cv2`, and the output `out`. The entry `cut` is the id of the node that holds the cutoff",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"THIN PULSE\")\nlet osc = vco921(r, \"VCO\", 1)\nlet hp = highpass904b(r, \"HIGH PASS\")\nset(hp.cut, \"b\", 5)\npatch(osc.pulse, hp.input)\npatch(hp.out, r.out)\nplay(r, 300)",
+   "see": [
+    "east:highpass",
+    "cabinet-filters:lowpass904a",
+    "cabinet-filters:coupler904c"
+   ],
+   "notes": "CUTOFF starts at 1, the note itself. CV AMT starts at 8 harmonics."
+  },
+  "coupler904c": {
+   "about": "Joins a low pass and a high pass into one filter, a band or a notch, that moves as one.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "lp": "(map) The low pass that `lowpass904a` returned",
+    "hp": "(map) The high pass that `highpass904b` returned",
+    "mode": "(whole number) 0 for a band pass, 1 for a notch"
+   },
+   "returns": "(map) A map of jacks: inputs `input` and `cv`, and the output `out`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"BAND\")\nlet osc = vco921(r, \"VCO\", 1)\nlet lp = lowpass904a(r, \"LOW PASS\")\nlet hp = highpass904b(r, \"HIGH PASS\")\nlet band = coupler904c(r, \"COUPLER\", lp, hp, 0)\npatch(osc.saw, band.input)\npatch(band.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-filters:lowpass904a",
+    "cabinet-filters:highpass904b",
+    "cabinet-systems:ladderalone"
+   ],
+   "notes": "It puts in the cables between the three and sets both cutoffs to 0, because its own knobs take over. FREQUENCY is the middle of the band, harmonic 4 at first. WIDTH is the ratio from the middle to each edge, 2 at first, an octave each way."
+  },
+  "fixedbank": {
+   "about": "Adds a bank of fixed filters of your own design, with a level for each band.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "bands": "(list) One list for each band: a short name for the node, the label of its knob, its frequency in hertz, and its type. The types are 0 low pass, 1 band pass and 2 high pass"
+   },
+   "returns": "(map) A map of jacks: the input `input` and the output `out`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"AH\")\nlet osc = vco921(r, \"VCO\", 1)\nlet ah = fixedbank(r, \"AH\", [[\"b1\", \"700\", 700, 1], [\"b2\", \"1100\", 1100, 1], [\"b3\", \"2600\", 2600, 1]])\npatch(osc.saw, ah.input)\npatch(ah.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-filters:filterbank914",
+    "cabinet-filters:fixedfilter907"
+   ]
+  },
+  "filterbank914": {
+   "about": "Adds a fixed filter bank of twelve bands, from 125 Hz to 5.6 kHz.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: the input `input` and the output `out`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"BODY\")\nlet osc = vco921(r, \"VCO\", 1)\nlet bank = filterbank914(r, \"BANK\")\npatch(osc.saw, bank.input)\npatch(bank.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-filters:fixedfilter907",
+    "east:filterbank"
+   ],
+   "notes": "The lowest band is a low pass, the highest a high pass, and the ten between them are half an octave apart."
+  },
+  "fixedfilter907": {
+   "about": "Adds a fixed filter bank of eight bands, from 250 Hz to 2.8 kHz.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: the input `input` and the output `out`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"SMALL BODY\")\nlet osc = vco921(r, \"VCO\", 1)\nlet bank = fixedfilter907(r, \"FIXED\")\npatch(osc.pulse, bank.input)\npatch(bank.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-filters:filterbank914",
+    "cabinet-filters:fixedbank"
+   ]
+  },
+  "shifter1630": {
+   "about": "Adds a frequency shifter. It moves every harmonic by the same number of hertz, so a tuned sound turns into a bell or a clang.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `input`, `expcv` in octaves and `lincv` at 100 Hz a unit. The outputs are `a` shifted up, `b` shifted down, `mix` of the two, and `carrier`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"CLANG\")\nlet osc = vco921(r, \"VCO\", 1)\nlet shift = shifter1630(r, \"SHIFTER\")\npatch(osc.saw, shift.input)\npatch(shift.a, r.out)\nplay(r, 300)",
+   "see": [
+    "west200-shapers:shifter285",
+    "east:ringmod"
+   ],
+   "notes": "SHIFT is in hertz and RANGE multiplies it, 0.01 to 10. A slow shift sounds like a phaser that climbs without end."
+  },
+  "vca902": {
+   "about": "Adds an amplifier with two inputs and two controls, and a second output upside down.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `in1`, `in2`, `cv1` and `cv2`, and outputs `out` and `inverted`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"OPEN AND SHUT\")\nlet osc = vco921(r, \"VCO\", 1)\nlet env1 = envelope911(r, \"ENV\", 5, 200, 0.5, 200)\nlet amp1 = vca902(r, \"VCA\")\npatch(osc.saw, amp1.in1)\npatch(env1.out, amp1.cv1)\npatch(amp1.out, r.out)\nplay(r, 300)",
+   "see": [
+    "east:amp",
+    "cabinet:envelope911"
+   ],
+   "notes": "GAIN adds to the controls and starts at 0, so nothing is heard until a control is patched. RESPONSE goes from an even slope at 0 to a slow start at 1."
+  },
+  "reverb905": {
+   "about": "Adds a spring reverb. The module smears the sound as springs do, and the track gains a SPRING insert for the tail.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: the input `input` and the output `out`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"SPRINGS\")\nlet osc = vco921(r, \"VCO\", 1)\nlet rev = reverb905(r, \"REVERB\")\npatch(osc.tri, rev.input)\npatch(rev.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west200-shapers:mixer207",
+    "insert.add"
+   ],
+   "notes": "The insert goes on the selected track at the moment the module is made. CHIRP is how much of the smear is mixed in, 0.5 at first."
+  }
+ }
+}

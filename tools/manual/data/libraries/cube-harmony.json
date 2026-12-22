@@ -1,0 +1,142 @@
+{
+ "about": "The cube-harmony library treats chords as places in a small cube, so that a progression is a path and neighbouring places share notes. It reads and writes the chord sequences of the song.",
+ "intro": "A place is `[x, y, z]`. X counts major thirds up from the home note, 0 to 2. Y counts minor thirds, 0 to 3. Z is 0 for a major chord and 1 for a minor chord. Home is the key of the song, so in C the place `[0, 0, 0]` is C major and `[1, 1, 0]` is G major. The 24 places hold each major and minor chord once.\n\nA place in a sequence is a map: `at` holds the place, `beats` the length, and `add` a colour such as \"7\". A chord that is not on the cube, such as a diminished one, keeps its quality in `q`. Sequences and chords count from 0. The [cube](lib-cube.md) library brings this library in.",
+ "guide": [
+  "cubes",
+  "chords"
+ ],
+ "tableTitle": "Functions the library uses itself",
+ "tableIntro": "These turn names and numerals into numbers for the other functions.",
+ "tableExample": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nsay harmony_scale()\nsay harmony_root({deg: \"V\"})",
+ "functions": {
+  "place_of": {
+   "about": "Returns the place of a chord in the cube.",
+   "params": {
+    "ch": "(map) The chord as a sequence holds it: `deg`, a numeral such as \"ii\", or `root`, a note name. `q` is the quality and `beats` the length. Without `q`, a numeral in small letters is minor and one in capitals is major"
+   },
+   "returns": "a map with `at` and `beats`, and with `add`, `q`, `root`, `inv`, `bass` or `tr` where the chord has them. `beats` is 4 if the chord has none",
+   "errors": "`A quality the machine knows` for an unknown `q`. `A degree is a numeral from I to VII` for an unknown `deg`",
+   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nsay place_of({deg: \"V\", q: \"MAJ\", beats: 4})\nsay place_of({deg: \"ii\", q: \"M7\", beats: 2})",
+   "see": [
+    "cube-harmony:chord_at",
+    "cube-harmony:progression_path"
+   ]
+  },
+  "chord_at": {
+   "about": "Returns the chord at a place, written as a degree of the key.",
+   "returns": "a map with `deg` (or `root`, if the place keeps one), `q`, `inv` and `beats`",
+   "errors": "`A colour is 7, MAJ7, 6, 9, ADD9, 11 or 13` when `add` is something else",
+   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nsay chord_at([1, 1, 0])\nsay chord_at({at: [0, 3, 1], beats: 8, add: \"7\"})",
+   "see": [
+    "cube-harmony:place_of",
+    "cube-harmony:set_progression"
+   ],
+   "params": {
+    "place": "(map or list) A place, as `[x, y, z]` or as a map with `at`"
+   }
+  },
+  "progression_path": {
+   "about": "Returns a chord sequence of the song as a list of places.",
+   "returns": "a list of maps, one for each chord",
+   "errors": "`No sequence` when the song has fewer sequences",
+   "example": "use \"cube-harmony\"\nfor place in progression_path(0)\n  say place\nend",
+   "see": [
+    "cube-harmony:set_progression",
+    "cube-harmony:place_of"
+   ],
+   "params": {
+    "p": "(whole number) The sequence, counted from 0"
+   }
+  },
+  "set_progression": {
+   "about": "Replaces the chords of a sequence with the chords at a list of places. Undo takes the whole change back in one step.",
+   "params": {
+    "path": "(list) The places, each `[x, y, z]` or a map with `at` and `beats`. A place without a length lasts 4 beats",
+    "p": "(whole number) The sequence, counted from 0"
+   },
+   "errors": "`prog.path REFUSED` when the song has no such sequence or a place is not valid",
+   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nset_progression(0, [[0, 0, 0], [0, 3, 1], [2, 3, 0], [1, 1, 0]])\nfor chord in song.progs[0].chords\n  say chord.deg + \" \" + chord.q\nend",
+   "see": [
+    "cube-harmony:progression_path",
+    "cube-harmony:walk_chord",
+    "prog.path"
+   ]
+  },
+  "harmony_move": {
+   "about": "Returns the place one move away. The chords on both sides of a move share notes.",
+   "params": {
+    "mv": "(string) \"P\" goes to the major or minor chord on the same root. \"R\" goes to the relative chord, such as C major to A minor. \"L\" goes from a major chord to the minor chord a major third up, and from a minor chord to the major chord a major third down. These three keep two notes. \"UP\" and \"DOWN\" move by a fifth and keep one",
+    "place": "(map or list) A place, as `[x, y, z]` or as a map with `at`"
+   },
+   "returns": "a map with `at` and `beats`, and the colour of the starting place",
+   "errors": "`A move is P, L, R, UP or DOWN` for another word",
+   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nlet home = [0, 0, 0]\nfor move in [\"P\", \"R\", \"L\", \"UP\"]\n  let chord = chord_at(harmony_move(home, move))\n  say move + \": \" + chord.deg + \" \" + chord.q\nend",
+   "see": [
+    "cube-harmony:walk_chord",
+    "cube-harmony:chord_at"
+   ]
+  },
+  "walk_chord": {
+   "about": "Adds a chord to a sequence after another one, one move away from it.",
+   "params": {
+    "i": "(whole number) The chord to start from, counted from 0",
+    "mv": "(string) The move: \"P\", \"L\", \"R\", \"UP\" or \"DOWN\", as for `harmony_move`",
+    "p": "(whole number) The sequence, counted from 0"
+   },
+   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nset_progression(0, [[0, 0, 0]])\nwalk_chord(0, 0, \"R\")\nwalk_chord(0, 1, \"L\")\nfor chord in song.progs[0].chords\n  say chord.deg + \" \" + chord.q\nend",
+   "see": [
+    "cube-harmony:harmony_move",
+    "chord.walk"
+   ]
+  },
+  "modulate": {
+   "about": "Moves the song to another key. Every chord and every note of the pitched tracks goes with it, and Undo takes the whole change back in one step.",
+   "params": {
+    "mv": "(string) \"UP\" and \"DOWN\" move the key by a fifth. \"RELATIVE\" goes to the relative major or minor, and \"PARALLEL\" to the other mode on the same note"
+   },
+   "errors": "`song.modulate REFUSED` for another word",
+   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nmodulate(\"RELATIVE\")\nsay \"Key \" + song.key + \", \" + song.scale",
+   "see": [
+    "song.modulate",
+    "song.key",
+    "song.scale"
+   ]
+  },
+  "lattice_point": {
+   "about": "Returns a place of the harmony cube as a point of the drawn cube, with each axis from 0 to 127.",
+   "returns": "a list of three numbers",
+   "example": "use \"cube-harmony\"\nsay lattice_point([1, 1, 0])\nsay lattice_point([2, 3, 1])",
+   "see": [
+    "cube-harmony:place_of",
+    "cube-paths:path"
+   ],
+   "params": {
+    "place": "(map or list) A place, as `[x, y, z]` or as a map with `at`"
+   }
+  },
+  "harmony_mod": {
+   "row": true,
+   "about": "Returns the whole number `a` counted round a circle of `n`, from 0 to `n` minus 1"
+  },
+  "harmony_scale": {
+   "row": true,
+   "about": "Returns the seven steps of the song's scale in semitones, or those of MAJOR when the scale does not have seven notes"
+  },
+  "harmony_name_pc": {
+   "row": true,
+   "about": "Returns the pitch class of a note name, from 0 for C to 11 for B"
+  },
+  "harmony_root": {
+   "row": true,
+   "about": "Returns the pitch class of the root of a chord `ch`, from its `root` or from its numeral in the key of the song"
+  },
+  "harmony_on": {
+   "row": true,
+   "about": "Returns the chord qualities that are on the cube, each with its Z and its colour"
+  },
+  "harmony_off": {
+   "row": true,
+   "about": "Returns the chord qualities that are not on the cube, each with the Z of the nearest place"
+  }
+ }
+}

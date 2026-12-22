@@ -1,33 +1,36 @@
-# BULGARIAN, BALKAN · 96 BPM, straight, 7/8, in D# PHR.
-# Run from an empty machine: node tools/genres.js bulgarian
-use "genres"
-use "grooves"
-
-genre("BULGARIAN", "BALLAD")
-tradition("BALKAN")
-tempo(96, 0)
-meter("7/8")
-key("D#", "PHR", "PHR")
-harmony("SEVENS", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums(drums_ballad())
-themes(themes_ballad())
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("VOICE:CHOIR AAH", "CHOIR", "SINGER", "LINE", -13, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -21, 1)
-colour(0, "OFF", 0, 0, 0, 0, 18, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 10, 26, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 20, 20, 32, "VIB", 1, "FREE", 6)
-rules(1, 0, 3, ["HUMAN", "LEAN"])
-
-began(1975, "Sofia", "stellate")
-placed(0.4168, 0.5747, "near BALLAD", ["BALLAD", "SEA SHANTY", "APPALACHIAN", "NORDIC FOLK", "NURSERY"])
-
-notes("Count two short groups and a long one in this example of 7/8")
+# BULGARIAN
+let genre = {
+  name: "BULGARIAN", group: "BALKAN",
+  about: "Count two short groups and a long one in this example of 7/8", year: 1975,
+  place: "Sofia", tempo: 96, meter: "7/8",
+  feel: {loose: true},
+  key: "D#", scale: "phrygian", tune_scale: "phrygian",
+  harmony: {
+    voicing: "sevenths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],
+    bridge: [1, 1, 1, 1], held: true, lean: true,
+  },
+  form: {plan: "arc"},
+  dials: {trills: 20, leaps: 15, thirds: 0, drone: 25, clusters: 35, accents: 25},
+  drums: {
+    kick: [0, 8],
+    rim: [4, 12],
+    kit: "World kit, sampled", level: 1, reverb: 17,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 8], [8, 5, 8]],
+    level: 19,
+  },
+  chords: {
+    sound: "Soprano quartet, sung", player: "CHOIR",
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 8, 1], [8, 5, 1], [10, 3, 1], [12, 1, 1], [14, 3, 1]],
+    plays: "line", level: -13, pan: 1, echo: 10, reverb: 30,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 3, 4], [4, 2, 2], [6, 1, 2], [8, 2, 4], [12, 5, 4]],
+    phrases: "long", sings: "THROAT", level: -21, dark: 1, pan: 20, chorus: 20, echo: 20,
+    reverb: 35, moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "world", mix: "BALKAN", glue: 3},
+}

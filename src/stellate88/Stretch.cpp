@@ -33,32 +33,32 @@ struct BigFft { // radix 2, in place, any power of two; the inverse is not divid
 };
 } // namespace
 
-std::vector<int16_t> stretchTake(const std::vector<int16_t>& in, long from, long to, double by, int window, long maxFrames) {
-    const long N = long(in.size() / 2);
+TakePtr stretchTake(const Take& in, long from, long to, double by, int window, long maxFrames) {
+    const long N = in.n;
     from = std::clamp(from, 0L, N);
     to = std::clamp(to, from, N);
     const long n = to - from;
-    if (n < 1 || !(by >= 1)) return {};
+    if (n < 1 || !(by >= 1)) return nullptr;
+    const double want = std::round(double(n) * std::min(by, stretchMost));
+    if (maxFrames > 0 && want + double(N - n) > double(maxFrames)) return nullptr;
     by = std::min(by, stretchMost);
-    const double want = std::round(double(n) * by);
-    if (want > double(stretchFrames) || (maxFrames > 0 && want + double(N - n) > double(maxFrames))) return {};
     const long len = long(want);
     int size = 1024;
     while (size < window && size < 65536) size <<= 1;
     const int hop = size / 2;
     const BigFft fft(size);
     // (in: a raised cosine; out: a sine, whose squares half over each other add to one, as sounds with nothing in common do)
-    std::vector<float> wi(static_cast<size_t>(size)), wo(static_cast<size_t>(size)), re(static_cast<size_t>(size)), im(static_cast<size_t>(size));
+    std::vector<float> wi(static_cast<size_t>(size)), wo(static_cast<size_t>(size)), re(static_cast<size_t>(size)), im(static_cast<size_t>(size)), out(static_cast<size_t>(size) * 2, 0.f);
     double power = 0;
     for (int i = 0; i < size; ++i) {
         wo[size_t(i)] = float(s88m::sin(PI_S * (i + 0.5) / size));
         wi[size_t(i)] = wo[size_t(i)] * wo[size_t(i)];
         power += double(wi[size_t(i)]) * double(wi[size_t(i)]);
     }
-    const float norm = float(1.0 / std::sqrt(power / size) / size / 32768.0);
-    std::vector<float> L(size_t(len), 0.f), R(size_t(len), 0.f);
+    const float norm = float(1.0 / std::sqrt(power / size) / size);
     uint32_t dice = 0x57E7C4u; // (xorshift32: the same take stretches the same way)
-    const int16_t* d = in.data() + from * 2;
+    TakeWriter w(in.rate);
+    if (!w.add(in, 0, from)) return nullptr;
     for (long at = -hop; at < len; at += hop) { // (from half a window before, so the first samples have two windows too)
         // the middle of what comes out, and the moment of the region it stands for; a window past an end is moved inside
         long src = long(std::floor((double(at) + hop) / by)) - hop;
@@ -66,8 +66,8 @@ std::vector<int16_t> stretchTake(const std::vector<int16_t>& in, long from, long
         for (int i = 0; i < size; ++i) {
             const long j = src + i;
             const bool there = j >= 0 && j < n;
-            re[size_t(i)] = there ? float(d[j * 2]) * wi[size_t(i)] : 0.f;
-            im[size_t(i)] = there ? float(d[j * 2 + 1]) * wi[size_t(i)] : 0.f;
+            re[size_t(i)] = there ? in.at(from + j, 0) * wi[size_t(i)] : 0.f;
+            im[size_t(i)] = there ? in.at(from + j, 1) * wi[size_t(i)] : 0.f;
         }
         fft.run(re.data(), im.data(), false);
         // both sides go through one transform (left real, right imaginary): a band turned one way and its mirror the
@@ -84,19 +84,12 @@ std::vector<int16_t> stretchTake(const std::vector<int16_t>& in, long from, long
             }
         }
         fft.run(re.data(), im.data(), true);
-        for (int i = int(std::max(0L, -at)); i < size && at + i < len; ++i) {
-            const float g = wo[size_t(i)] * norm;
-            L[size_t(at + i)] += re[size_t(i)] * g; R[size_t(at + i)] += im[size_t(i)] * g;
-        }
+        for (int i = 0; i < size; ++i) { const float g = wo[size_t(i)] * norm; out[size_t(i) * 2] += re[size_t(i)] * g; out[size_t(i) * 2 + 1] += im[size_t(i)] * g; }
+        // (the first half has both its windows now)
+        if (at >= 0 && !w.add(out.data(), std::min(long(hop), len - at))) return nullptr;
+        std::copy(out.begin() + size, out.end(), out.begin());
+        std::fill(out.begin() + size, out.end(), 0.f);
     }
-    float peak = 0;
-    for (long i = 0; i < len; ++i) peak = std::max(peak, std::max(std::fabs(L[size_t(i)]), std::fabs(R[size_t(i)])));
-    const float g = peak > 0.98f ? 0.98f / peak : 1.f; // (the bands' chance meetings can stand higher than the take did)
-    std::vector<int16_t> out;
-    out.reserve(size_t(N - n + len) * 2);
-    out.insert(out.end(), in.begin(), in.begin() + from * 2);
-    for (long i = 0; i < len; ++i) { out.push_back(int16_t(std::lround(L[size_t(i)] * g * 32767.f))); out.push_back(int16_t(std::lround(R[size_t(i)] * g * 32767.f))); }
-    out.insert(out.end(), in.begin() + to * 2, in.end());
-    return out;
+    return w.add(in, to, N) ? w.done() : nullptr;
 }
 } // namespace s88

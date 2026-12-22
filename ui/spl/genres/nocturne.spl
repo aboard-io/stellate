@@ -1,32 +1,37 @@
-# NOCTURNE, PIANO MUSIC · 72 BPM, straight, 4/4, in E DOR.
-# Run from an empty machine: node tools/genres.js nocturne
-use "genres"
-use "grooves"
-
-genre("NOCTURNE", "FADO")
-tradition("PIANO MUSIC")
-tempo(72, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("E", "DOR", "DOR")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I VI IV V I VI II V")
-chorus("I VI IV V I VI II V")
-bridge(cycle("TANGO"))
-
-drums({})
-themes(["11.64...4..6--.3", "..........3...1.", "5.1...2.3234...."])
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PATCH:CONCERT GRAND", "CONCERT GRAND", 0, 17, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LINE", -9, 0)
-lead("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LONG", "NONE", -6, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1835, "Paris", "stellate")
-placed(0.2094, 0.8949, "parents", ["FADO", "FURNITURE", "ROMANTIC", "PIANO SONATA", "PHOTOPLAY", "ETUDE"])
+# NOCTURNE: a singing line, decorated more each time, over a left hand in wide broken chords.
+let genre = {
+  name: "NOCTURNE", group: "PIANO MUSIC", year: 1835, place: "Paris", tempo: [58, 76],
+  meter: "12/8",
+  feel: {loose: true},
+  key: "E",
+  harmony: {
+    voicing: "sevenths",
+    verse: [[1, 6, 4, 5, 1, 6, 2, 5], [1, {chord: 6, as: "7"}, 2, 2, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    chorus: [[1, 6, 4, 5, 1, 6, 2, 5], [6, {chord: 3, as: "7"}, 6, {chord: 1, as: "7"}, 4, 1, {chord: 5, as: "7"}, 1]],
+    bridge: [1, 5, 5, 1], settle: true, lean: true,
+  },
+  form: {plan: "arc"},
+  practice: "flexible",
+  dials: {
+    trills: 15, turns: 25, melisma: 25, broken: 50, rubato: 50, slows: 25, swells: 35,
+    touch: 66,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 11},
+  bass: {
+    sound: "Layered grand, sampled", player: "CONCERT GRAND",
+    line: [[0, 1, 3], [6, 1, 3]],
+    level: 17, reverb: 20,
+  },
+  chords: {
+    sound: "Layered grand, sampled", player: "CONCERT GRAND",
+    line: [[1, 5, 1], [2, 8, 1], [4, 5, 1], [5, 3, 1], [7, 5, 1], [8, 8, 1], [10, 5, 1], [11, 3, 1]],
+    plays: "line", level: -9, pan: -26, reverb: 34,
+  },
+  lead: {
+    sound: "Layered grand, sampled", player: "CONCERT GRAND",
+    line: [[[0, 5, 5], [5, 6, 1], [6, 5, 3], [9, 3, 2], [11, 4, 1]], [[0, 8, 3], [3, 7, 1], [4, 8, 1], [5, 6, 1], [6, 5, 6]]],
+    phrases: "long", sings: "ART SONG", level: -6, pan: 3, reverb: 42,
+    grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "classical", mix: "CLASSICAL", glue: 3},
+}

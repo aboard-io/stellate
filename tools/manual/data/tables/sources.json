@@ -1,0 +1,98 @@
+{
+ "items": {
+  "MOD ENV": {
+   "about": "Follows the modulation envelope of the note, from 0 to 1."
+  },
+  "LFO 1": {
+   "about": "Follows LFO 1. It goes from -1 to 1, or from 0 to 1 with UNI on."
+  },
+  "LFO 2": {
+   "about": "Follows LFO 2, with the range of LFO 1."
+  },
+  "LFO 3": {
+   "about": "Follows LFO 3, with the range of LFO 1."
+  },
+  "LFO 4": {
+   "about": "Follows LFO 4, with the range of LFO 1."
+  },
+  "GLOBAL LFO": {
+   "about": "Follows one sine that takes four beats and that every track shares, from -1 to 1."
+  },
+  "VELOCITY": {
+   "about": "Gives how hard the note is played, from 0 to 1."
+  },
+  "KEY": {
+   "about": "Gives the pitch of the note. It is 0 at middle C, 1 two octaves above and -1 two octaves below."
+  },
+  "MOD WHEEL": {
+   "about": "Follows the modulation wheel, from 0 to 1."
+  },
+  "RANDOM": {
+   "about": "Gives each note a random value from -1 to 1 that stays for the whole note."
+  },
+  "AMP ENV": {
+   "about": "Follows the loudness envelope of the operators that are heard, from 0 to 1."
+  },
+  "LANE": {
+   "about": "Follows the first lane of the pattern. A value of 64 gives 0, and the ends give -1 and 1."
+  },
+  "SINGER": {
+   "about": "Follows the mouth of a singing voice, from -1 when it is closed to 1 when it is open."
+  },
+  "RELEASE VEL": {
+   "about": "Gives how fast the key is released, from 0 to 1. It is 0 while the key is down."
+  },
+  "PRESSURE": {
+   "about": "Follows how hard the key is pressed after the note starts, from 0 to 1."
+  },
+  "PATH 1 X": {
+   "about": "Gives the X place of path 1 of the sound, from 0 to 1."
+  },
+  "PATH 1 Y": {
+   "about": "Gives the Y place of path 1, from 0 to 1."
+  },
+  "PATH 1 Z": {
+   "about": "Gives the Z place of path 1, from 0 to 1."
+  },
+  "PATH 2 X": {
+   "about": "Gives the X place of path 2, from 0 to 1."
+  },
+  "PATH 2 Y": {
+   "about": "Gives the Y place of path 2, from 0 to 1."
+  },
+  "PATH 2 Z": {
+   "about": "Gives the Z place of path 2, from 0 to 1."
+  },
+  "PATH 3 X": {
+   "about": "Gives the X place of path 3, from 0 to 1."
+  },
+  "PATH 3 Y": {
+   "about": "Gives the Y place of path 3, from 0 to 1."
+  },
+  "PATH 3 Z": {
+   "about": "Gives the Z place of path 3, from 0 to 1."
+  },
+  "PATH 4 X": {
+   "about": "Gives the X place of path 4, from 0 to 1."
+  },
+  "PATH 4 Y": {
+   "about": "Gives the Y place of path 4, from 0 to 1."
+  },
+  "PATH 4 Z": {
+   "about": "Gives the Z place of path 4, from 0 to 1."
+  },
+  "SLIDE": {
+   "about": "Follows where the finger is along the key, from controller 74, from 0 to 1.",
+   "see": [
+    "sources:PRESSURE"
+   ]
+  }
+ },
+ "about": "Lists the sources of a route: what can move a control as a note plays.",
+ "intro": "A route joins a source to a destination by an amount. Some sources go from 0 to 1 and push the control one way. Others go from -1 to 1 and move it both ways. Each note has its own copy of most sources.",
+ "example": "mod.wire src=\"VELOCITY\" dst=\"CUTOFF\" amt=40\nmod.wire src=\"LFO 2\" dst=\"PAN\" amt=60",
+ "guide": [
+  "modulation",
+  "cubes"
+ ]
+}

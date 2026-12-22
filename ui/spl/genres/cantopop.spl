@@ -1,32 +1,34 @@
-# CANTOPOP, EAST ASIAN POP · 96 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js cantopop
-use "genres"
-use "grooves"
-
-genre("CANTOPOP", "CITY POP")
-tradition("EAST ASIAN POP")
-tempo(96, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 6, 18)
-key("E", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x.......x..x....", S: backbeat(), H: eighths(), O: "..............x."})
-themes([".1.3...84.383868", "..1...........3.", "356-563....2..12"])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 12, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 26, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -1, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -13, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1984, "Hong Kong", "stellate")
-placed(0.3551, 0.683, "parents", ["CITY POP", "EPICHYBRID", "VERSAILLES", "BAROQUE POP", "HORROR SYNTH", "RETRO HORROR"])
+# CANTOPOP
+let genre = {
+  name: "CANTOPOP", from: "SOFT ROCK", group: "EAST ASIAN POP", year: 1984, place: "Hong Kong",
+  tempo: [72, 100],
+  feel: {swing: 51},
+  harmony: {
+    verse: [[1, 5, 6, 3, 4, 1, 2, 5], [1, 3, 4, 5]], chorus: [[4, 5, 3, 6], [1, 5, 6, 4]],
+  },
+  form: {key_change: 2},
+  dials: {
+    melisma: 10, thirds: none, strum: none, rich: 25, pushes: none, slows: 20, swells: 25,
+    contrast: 35,
+  },
+  drums: {
+    kick: [0, 8, 11],
+    open_hat: [14],
+    kit: "Twelve-bit kit, sampled", level: 12, dark: 1, reverb: 12,
+  },
+  bass: {
+    line: [[0, 1, 6], [6, 5, 2], [8, 1, 6], [14, 5, 2], [16, 1, 6], [22, 5, 2], [24, 3, 4], [28, 2, 4]],
+    level: 26,
+  },
+  chords: {
+    sound: {"Bell piano, FM": 3, "String section, sampled": 2}, player: "PAD",
+    line: [[0, 3, 8], [8, 5, 8]],
+    pan: -8, echo: 13, reverb: 30, grows: none,
+  },
+  lead: {
+    line: [[0, 3, 1], [1, 5, 1], [2, 6, 2], [4, 5, 1], [5, 6, 1], [6, 3, 1], [11, 2, 1], [14, 1, 1], [15, 2, 1]],
+    sings: "IDOL", level: -13, pan: 5, echo: 20, reverb: 33,
+    grows: {type: "TAPE", low: 6, high: 18},
+  },
+  style: {sound: "dance-pop", mix: "EAST ASIAN"},
+}

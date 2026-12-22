@@ -1,0 +1,149 @@
+# BIRDSONG: a melody said the way a bird would say it. A tune is rows of [step, key, length]; the song is a line of
+# signs, one a note, going round again when there are more notes than signs. For a sound of the WILD kind on SYRINX, its
+# PHRASE at HOLD ("Small bird" and "Two-voice bird"): the signs become notes, and lanes that move each syllable.
+#   use "birdsong"
+#   let bird = birdsong([[0, "G5", 4], [4, "E5", 4], [8, "D5", 8]], "- / t6", 16)
+#   # bird.notes for note.add or a pattern's notes, bird.lanes for its lanes
+#
+# The signs:
+#   -   a plain whistle          /   rises to the note          \   falls to it         ^   arches over it
+#   v   dips under it            tN  a trill, N to the step      <   starts slow and speeds up
+#   >   starts fast and slows    ~   to and fro with the note above                      x   a harsh churr
+#   3   the note three times, a breath after it                  .   silence
+# After a sign: ! sweeps wide, , sweeps a little.
+
+use "pitch"
+
+# one syllable: where, which key, how long, how loud, and how many to its step
+def syllable(s, key, l, v, r)
+  return {s: s, n: key, l: l, v: v, r: r}
+end
+
+# what each sign does to the syllable's shape (OP A TABLE Y): a dip, a rise, an arch, a fall
+def bird_shape(mark)
+  if mark == "/"
+    return 32
+  end
+  if mark == "^"
+    return 64
+  end
+  if mark == "\\"
+    return 95
+  end
+  if mark == "v"
+    return 0
+  end
+  if mark == "x"
+    return 100
+  end
+  return 64
+end
+
+# how far it sweeps (OP A TABLE Z) before ! or , is counted
+def bird_sweep(mark)
+  if mark == "-" or mark == "3" or mark == "~"
+    return 5
+  end
+  if mark == "t" or mark == "<" or mark == ">"
+    return 30
+  end
+  return 48
+end
+
+# the song: {notes, lanes}. STEPS is the pattern's length
+def birdsong(tune, line, steps)
+  let signs = []
+  for w in split(trim(line), " ")
+    if len(w) > 0
+      push(signs, w)
+    end
+  end
+  let notes = []
+  let shape = []
+  let sweep = []
+  let harsh = []
+  for i in range(steps)
+    push(shape, -1)
+    push(sweep, -1)
+    push(harsh, -1)
+  end
+  for row in tune as i
+    let w = signs[i % len(signs)]
+    let mark = w[0]
+    if mark == "."
+      continue
+    end
+    let at = row[0]
+    let key = row[1]
+    if type(key) == "string"
+      key = pitch(key)
+    end
+    let long = row[2]
+    let far = bird_sweep(mark)
+    if has(w, "!")
+      far = min(127, far * 2 + 20)
+    end
+    if has(w, ",")
+      far = floor(far / 3)
+    end
+    for s in range(long)
+      if at + s < steps
+        shape[at + s] = bird_shape(mark)
+        sweep[at + s] = far
+        harsh[at + s] = 12
+        if mark == "x"
+          harsh[at + s] = 84
+        end
+      end
+    end
+    if mark == "t"
+      let times = 4
+      let digits = join(split(join(split(slice(w, 1, len(w)), "!"), ""), ","), "")
+      if len(digits) > 0
+        times = clamp(num(digits), 1, 8)
+      end
+      for s in range(long)
+        push(notes, syllable(at + s, key, 0.8, 82 + 18 * (s % 2), times))
+      end
+    elif mark == "<" or mark == ">"
+      for s in range(long)
+        let k = s
+        if mark == ">"
+          k = long - 1 - s
+        end
+        push(notes, syllable(at + s, key, 0.8, 76 + floor(34 * k / max(1, long - 1)), 1 + floor(5 * k / max(1, long - 1))))
+      end
+    elif mark == "x"
+      for s in range(long)
+        push(notes, syllable(at + s, key, 0.9, 92, 6))
+      end
+    elif mark == "~"
+      for s in range(long)
+        push(notes, syllable(at + s, key + 2 * (s % 2), 0.9, 92, 1))
+      end
+    elif mark == "3"
+      let gap = max(1, floor(long / 4))
+      for k in range(3)
+        if k * gap < long
+          push(notes, syllable(at + k * gap, key, gap * 0.7, 100 - 8 * k, 1))
+        end
+      end
+    else
+      push(notes, syllable(at, key, long * 0.92, 100, 1))
+    end
+  end
+  return {notes: notes, lanes: [{dst: "OP A TABLE Y", vals: shape}, {dst: "OP A TABLE Z", vals: sweep}, {dst: "OP A SNAP", vals: harsh}]}
+end
+
+# a phrase answered: the tune, then the same again KEYS higher (lower when negative) and STEPS later
+def answered(tune, keys_up, later)
+  let out = copy(tune)
+  for row in tune
+    let key = row[1]
+    if type(key) == "string"
+      key = pitch(key)
+    end
+    push(out, [row[0] + later, key + keys_up, row[2]])
+  end
+  return out
+end

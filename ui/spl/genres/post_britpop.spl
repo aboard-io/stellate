@@ -1,32 +1,31 @@
-# POST-BRITPOP, INDIE ROCK · 88 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js post_britpop
-use "genres"
-use "grooves"
-
-genre("POST-BRITPOP", "BLUES")
-tradition("INDIE ROCK")
-tempo(88, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "ION", "ION")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("I IV VI V")
-chorus("I IV VI V")
-bridge(cycle("TWELVE"))
-
-drums({K: "x.....x.x.......", S: backbeat(), H: sixteenths()})
-themes(["...116.4.6.468..", "..1...1...4...3.", "5-5-4.3..5.3...."])
-
-drummer("DRUM:DRUM KIT", "STD", 4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 26, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -9, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -11, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(2000, "London", "stellate")
-placed(0.4458, 0.5889, "parents", ["BLUES", "WORSHIP", "COLLEGE ROCK", "LEEDS GOTH", "GOTHIC ROCK", "HEARTLAND"])
+# POST-BRITPOP
+let genre = {
+  name: "POST-BRITPOP", from: "BRITPOP", year: 2000, place: "London", tempo: 88, scale: "major",
+  tune_scale: "major",
+  harmony: {
+    verse: [[1, 4, 6, 5], [1, 6, 3, 4]], chorus: [[1, 4, 6, 5], [4, 1, 5, 6]],
+  },
+  dials: {
+    thirds: none, broken: 30, strum: 20, fills: none, slows: none, swells: 25, contrast: 35,
+    space: 60, echo: 20,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    then: none,
+    level: 4,
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 3, 1], [30, 3, 1]],
+    level: 26, reverb: 4,
+  },
+  chords: {
+    sound: "Grand piano, sampled", player: "PIANO",
+    line: [[2, 1, 1], [6, 1, 1], [10, 4, 1], [14, 3, 1]],
+    level: -9, pan: -21, reverb: 30,
+  },
+  lead: {
+    line: [[0, 5, 2], [2, 5, 2], [4, 4, 1], [6, 3, 1], [9, 5, 1], [11, 3, 1]],
+    level: -11, pan: 7,
+  },
+}

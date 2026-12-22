@@ -30,7 +30,7 @@ try {
   await p.locator('[data-hw-learn]').first().click(); await p.evaluate(()=>S88.onMidiIn(0xb0,21,64)); await p.evaluate(()=>S88.onMidiIn(0xb0,21,127)); assert(await p.evaluate(()=>S88.song.tracks[0].patch.rack[0]===100&&S88.song.tracks[0].host.cc['21']),'learned');
   await p.locator('[data-hw-lane]').first().click(); assert(await p.evaluate(()=>S88.song.automation.some(l=>l.target.param.startsWith('host:')))); await p.evaluate(()=>S88Doc.undo());
   // each studio: opened, heard, edited on its own page, saved, and the same after a reload
-  for (const [id,edit] of [['drone',async()=>{ await p.click('.hw-body .raw-cluster button:has-text("OCT 3")'); }],['s85',async()=>{ await p.selectOption('[data-hw-sel="preset"]',{index:5}); }]]) {
+  for (const [id,edit] of [['drone',async()=>{ await p.locator('.hw-body [role=radiogroup][aria-label="Octave"] [role=radio][aria-checked="false"]').last().click(); }],['s85',async()=>{ await p.selectOption('[data-hw-sel="preset"]',{index:5}); }]]) {
     await p.evaluate(i=>S88HostWindow.putStudio(0,i),id); await p.waitForFunction(i=>S88HostWindow.state.id===i&&document.querySelector('.hw-stage').children.length>0,id); await p.waitForTimeout(500);
     const first=await render(); assert(first.rms>0.003,id+' is heard '+first.rms); const before=await p.evaluate(()=>JSON.stringify(S88.song.tracks[0].host)); await edit(); await p.waitForTimeout(300);
     assert.notEqual(await p.evaluate(()=>JSON.stringify(S88.song.tracks[0].host)),before,id+' edited'); await shot(id+'-1280');

@@ -326,6 +326,7 @@ void Engine::keyDown(int src, int key, int vel, int fallback) {
     thruDown(src, key, vel); // (60.5: the zones' THRU, the key as played)
     for (int i = 0; i < r.n; ++i) {
         trk[size_t(r.t[i])].sustained[r.note[i]] = false;
+        trk[size_t(r.t[i])].polySlide[r.note[i]] = chSlide[src];
         liveNoteOn(r.t[i], r.note[i], vel); // (recording: into each track it plays, section 59)
     }
 }
@@ -369,6 +370,10 @@ void Engine::handleMidi(const MidiEvent& e) {
         for (int i = 0; i < r.n; ++i) { trk[size_t(r.t[i])].polyPressure[r.note[i]] = float(e.d2 & 127) / 127.f; outPolyPressure(r.t[i], r.note[i], e.d2 & 127); }
         thruMsg(ch, e.status, e.d1, e.d2);
         return;
+    }
+    if (type == 0xB0 && e.d1 == 74) { // SLIDE: the keys down on this channel (one key, on an MPE keyboard)
+        chSlide[ch] = float(e.d2 & 127) / 127.f;
+        for (const KeyRoute& r : keyRoutes[ch]) for (int i = 0; i < r.n; ++i) trk[size_t(r.t[i])].polySlide[r.note[i]] = chSlide[ch];
     }
     if (type == 0xD0 || type == 0xE0 || type == 0xB0) thruMsg(ch, e.status, e.d1, e.d2); // (60.5: the zones' THRU)
     // the channel's messages: the tracks on the channel (or the selected one), and the tracks of the zones that listen
@@ -442,7 +447,7 @@ void Engine::handleMidi(const MidiEvent& e) {
                 numLive = w;
                 break;
             }
-            case 121: rt.bend = 0; rt.modWheel = 0; rt.pressure = 0; for (float& p : rt.polyPressure) p = 0; rt.sustain = false; rt.pedal = 0; rt.soft = 0; rt.sostenuto = false; for (bool& c : rt.sostCaught) c = false; rt.ccGlide = -1; rt.ccGlideOn = -1; tr.patch.glide = tr.baseGlide; break;
+            case 121: rt.bend = 0; rt.modWheel = 0; rt.pressure = 0; for (float& p : rt.polyPressure) p = 0; for (float& p : rt.polySlide) p = 0; chSlide[ch] = 0; rt.sustain = false; rt.pedal = 0; rt.soft = 0; rt.sostenuto = false; for (bool& c : rt.sostCaught) c = false; rt.ccGlide = -1; rt.ccGlideOn = -1; tr.patch.glide = tr.baseGlide; break;
             default: break;
             }
         }

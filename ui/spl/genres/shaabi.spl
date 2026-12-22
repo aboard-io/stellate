@@ -1,31 +1,37 @@
-# SHAABI, ARAB POP · 112 BPM, straight, 4/4, in C AEO.
-# Run from an empty machine: node tools/genres.js shaabi
-use "genres"
-use "grooves"
-
-genre("SHAABI", "GAMELAN")
-tradition("ARAB POP")
-tempo(112, 0)
-meter("4/4")
-key("C", "AEO", "AEO")
-harmony("PLAIN", "NONE")
-form("DANCE", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.....x.x.......", S: "..x.x.....x.x.x.", H: eighths(), R: "..xx.x.x..xx.x.x"})
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", -6, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 20, 0)
-chair3("ANALOG:POLY BRASS", "HORNS", "HORN", "LINE", 1, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -11, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1978, "Cairo", "stellate")
-placed(0.4252, 0.5396, "parents", ["GAMELAN", "TARAB", "BEIRUT TARAB", "MUWASHSHAH", "LAUTARI", "NUBA"])
+# SHAABI
+let genre = {
+  name: "SHAABI", group: "ARAB POP", year: 1978, place: "Cairo", tempo: 112,
+  feel: {swing: 52},
+  scale: "minor", tune_scale: "minor",
+  harmony: {
+    verse: [[1, 7, 6, 5], [1, 1, 7, 1]], chorus: [[1, 7, 1, 7], [1, 7, 6, 5]],
+    bridge: [6, 5, 1, 1], held: true,
+  },
+  form: {plan: "dance"},
+  dials: {trills: 20, slides: 20, answers: 35, unison: 20, claps: 30, hurries: 10},
+  drums: {
+    kick: [0, 6, 8],
+    snare: [2, 4, 10, 12, 14],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [2, 3, 5, 7, 10, 11, 13, 15],
+    then: [{snare: [2, 4, 6, 10, 12, 14]}],
+    kit: "World kit, sampled", level: -6, reverb: 21,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[2, 1, 8], [10, 5, 6]],
+    level: 20, reverb: 24,
+  },
+  chords: {
+    sound: "Brass section, sampled", player: "HORNS",
+    line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
+    plays: "line", level: 1, dark: 1, pan: -7, chorus: 20, echo: 10, reverb: 33,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 4, 2], [2, 5, 2], [4, 4, 2], [6, 2, 2], [8, 1, 2], [10, -1, 2], [12, 1, 2], [14, 2, 2]],
+    phrases: "long", sings: "MAQAM", level: -11, dark: 2, pan: 14, echo: 15, reverb: 36,
+  },
+  style: {sound: "world", mix: "ARABIC", glue: 2},
+}

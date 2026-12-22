@@ -1,32 +1,34 @@
-# MARIACHI, MEXICAN · 160 BPM, straight, 3/4, in D ION.
-# Run from an empty machine: node tools/genres.js mariachi
-use "genres"
-use "grooves"
-
-genre("MARIACHI", "")
-tradition("MEXICAN")
-tempo(160, 0)
-meter("3/4")
-motion_insert(3, "TAPE", 4, 12)
-key("D", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("IV"))
-chorus(cycle("TANGO"))
-bridge(cycle("UP45"))
-
-drums({})
-themes(themes_mariachi())
-
-drummer("DRUM:PERC KIT", "PERC", -3, 0)
-bass("PATCH:UPRIGHT BASS", "UPRIGHT BASS", 0, 10, 0)
-chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 23, 0)
-lead("FM6:TRUMPET", "TRUMPETS", "HORN", "AABB", "NYLON", 0, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 35, "VIB", 2, "FREE", 12)
-rules(0, 0, 3, ["HUMAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1950, "Guadalajara", "stellate")
-placed(0.2571, 0.6974, "parents", ["NATIONALISM", "NORTENO", "BANDA", "CORRIDOS", "CHIP", "POLKA"])
+# MARIACHI
+let genre = {
+  name: "MARIACHI", group: "MEXICAN", year: 1950, place: "Guadalajara", tempo: 160,
+  meter: "3/4",
+  feel: {loose: true},
+  key: "D",
+  harmony: {
+    verse: [[1, 1, 5, 5], [1, 5, 5, 1]],
+    chorus: [[1, 5, 5, 1], [4, 1, 5, 1], [1, {chord: 1, as: "7"}, 4, 4, 1, 5, 1, 1]],
+    bridge: [4, 4, 5, 5],
+  },
+  form: {even: true},
+  dials: {
+    trills: 20, leaps: 10, thirds: 40, answers: 25, strum: 35, slows: 25, swells: 20,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled", level: -3},
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT BASS",
+    line: [[0, 1, 2], [8, 5, 1], [12, 1, 2], [20, 3, 1], [22, 2, 1]],
+    level: 10, reverb: 25,
+  },
+  chords: {
+    sound: "Ringing nylon guitar", player: "NYLON GUITAR",
+    line: [[4, 3, 2], [8, 3, 2]],
+    amp: "nylon", level: 23, pan: -12, reverb: 30,
+  },
+  lead: {
+    sound: "Brass section, sampled", player: "TRUMPETS",
+    line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 2], [10, 1, 2]],
+    phrases: "pairs", in_thirds: true, sings: "LATIN", pan: 12, echo: 10, reverb: 35,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "latin", mix: "MEXICAN", glue: 3},
+}

@@ -144,16 +144,16 @@ C.defs('global', [
     }) },
   { id: 'track.rename', args: { t: 'int' }, label: 'RENAME TRACK', icon: 'rename', tip: 'Rename the track', requires: ['track.at'], prompt: { title: 'RENAME TRACK', text: "The track's name:", value: (c, a) => c.s.tracks[a.t].name, max: 10 },
     gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length), value: 'T' + Math.floor(r() * 99) }), run: (c, a) => [O.set(['tracks', a.t, 'name'], String(a.value).slice(0, 10))] },
-  { id: 'menu.addTrack', args: { open: 'fn?' }, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: 'ADD TRACK', short: 'TRACK', icon: 'plus', requires: ['tracks.room'], tip: c => c.s.tracks.length < A.maxTracks() ? 'Add a POLY, MONO or DRUM track, or one from a preset' : 'Eight tracks is the most', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.addTrack', args: { open: 'fn?' }, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: 'ADD TRACK', short: 'TRACK', icon: 'plus', requires: ['tracks.room'], tip: c => c.s.tracks.length < A.maxTracks() ? 'Add a POLY, MONO or DRUM track, or one from a preset' : A.maxTracks() + ' tracks is the most', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'track.add', args: { mode: 'int' }, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: (c, a) => ['POLY', 'MONO', '', 'DRUM'][a.mode || 0] + ' TRACK', icon: (c, a) => ['mPOLY', 'mMONO', 'mMONO', 'mDRUMS'][a.mode || 0], requires: ['tracks.room'],
     tip: (c, a) => ['Chords and pads, up to eight voices', 'One note at a time, with glide', '', 'Eight drum pads'][a.mode || 0], gen: (c, r) => ({ mode: [0, 1, 3][Math.floor(r() * 3)] }),
     run: (c, a) => { const n = c.s.tracks.length + 1; A.addTrack({ name: ['POLY ', 'MONO ', '', 'DRUMS '][a.mode || 0] + n, mode: a.mode || 0 }); } },
   { id: 'track.addPreset', args: { kind: 'str', name: 'str' }, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: (c, a) => a.name || 'FROM A PRESET', icon: (c, a) => a.kind === 'kit' ? 'mDRUMS' : 'mPOLY', requires: ['tracks.room'], tip: (c, a) => 'A track playing ' + (a.name || 'a preset'),
     gen: (c, r) => { const k = (L.presets.kits || []).filter(p => p.kit); return k.length ? { kind: 'kit', name: k[Math.floor(r() * k.length)].name } : null; },
     run: (c, a) => {
-      const all = a.kind === 'kit' ? (L.presets.kits || []) : (L.presets.patches || []), p = all.find(q => q.name === a.name); if (!p) return;
+      const all = a.kind === 'kit' ? (L.presets.kits || []) : (L.presets.patches || []), p = window.S88Library.named(all, a.name); if (!p) return;
       if (a.kind === 'kit') A.addTrack({ name: p.name.slice(0, 10), mode: 3, kit: /** @type {Init[]} */ (p.kit).map((q, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(q)))) });
-      else { const mono = /BASS|LEAD/.test(String(p.cat)); A.addTrack({ name: p.name.slice(0, 10), mode: mono ? 1 : 0, patch: L.patchFrom(p) }); }
+      else { const mono = /^(Bass|Woodwind)$/i.test(String(p.cat)) || /^Lead$/i.test(String(p.group || p.cat)); A.addTrack({ name: p.name.slice(0, 10), mode: mono ? 1 : 0, patch: L.patchFrom(p) }); }
     } },
   { id: 'track.dup', args: {}, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: 'DUPLICATE TRACK', icon: 'dup', requires: ['tracks.room'], tip: 'Duplicate the selected track', gen: () => ({}), run: c => { A.dupTrack(c.t); } },
   { id: 'track.remove', args: {}, whyNot: 'A song keeps at least one track', label: 'REMOVE TRACK', icon: 'trash', requires: ['tracks.more'], tip: 'Remove the selected track', gen: () => ({}), run: c => { A.removeTrack(c.t); } },
@@ -171,10 +171,10 @@ C.defs('global', [
   { id: 'keys.play', args: { n: 'int', on: 'bool?', tap: 'bool?', vel: 'int?', own: 'bool?' }, label: 'PLAY A KEY', icon: 'piano', tip: 'Play the note. Lower on the key is louder', gen: (c, r) => ({ n: 36 + Math.floor(r() * 48), vel: 100, tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (!a.own && U.zones.learn) A.zoneLearn(a.n); if (a.own) M.liveNoteOn(c.t, a.n, a.vel || 100); else keyDown(c.t, a.n, a.vel || 100); U.sample.last = a.n; } if (a.tap || a.on === false) { if (a.own) M.liveNoteOff(c.t, a.n); else keyUp(c.t, a.n); } } },
   // presets, by where you are (A.presetPicker): only what fits
-  { id: 'preset.load', args: { for: 'str', name: 'str', pad: 'int?', slot: 'int?', t: 'int?', op: 'int?' }, label: (c, a) => a.name || 'A PRESET', icon: 'star', when: (c, a) => !!A.presetPicker(a).items.find(i => i.name === a.name) && (a.for !== 'voice' || !!(A.hasVoice && A.hasVoice(c))) && (a.for !== 'pad' || (M.song.tracks[a.t != null ? a.t : U.track] || {}).mode === 3), // (a drum sound goes on a pad: a drum track's)
-    tip: (c, a) => { const pk = A.presetPicker(a), it = pk.items.find(i => i.name === a.name); return it && it.rec && it.rec.about ? /** @type {string} */ (it.rec.about) : it ? 'Load ' + it.name + (it.cat ? ' (' + it.cat + ')' : '') + ' into ' + ({ op: 'operator ' + 'ABCD'[a.op != null ? a.op | 0 : U.op | 0], kit: 'the kit', pad: 'pad ' + ((a.pad != null ? a.pad : U.pad) + 1), patch: 'the sound', insert: 'insert slot ' + ((a.slot || 0) + 1), fx: 'effect slot ' + 'ABC'[a.slot || 0], mangles: 'the mangles', grooves: 'the pattern', library: 'the pattern', voice: 'the singer' })[pk.for] : 'Load a preset'; }, // a preset with a note (its about: spec 37.1) says that instead
+  { id: 'preset.load', args: { for: 'str', name: 'str', pad: 'int?', slot: 'int?', t: 'int?', op: 'int?' }, label: (c, a) => a.name || 'A PRESET', icon: 'star', when: (c, a) => !!A.presetPicker(a).named(a.name) && (a.for !== 'voice' || !!(A.hasVoice && A.hasVoice(c))) && (a.for !== 'pad' || (M.song.tracks[a.t != null ? a.t : U.track] || {}).mode === 3), // (a drum sound goes on a pad: a drum track's)
+    tip: (c, a) => { const pk = A.presetPicker(a), it = pk.named(a.name); return it && it.rec && it.rec.about ? /** @type {string} */ (it.rec.about) : it ? 'Load ' + it.name + (it.cat ? ' (' + it.cat + ')' : '') + ' into ' + ({ op: 'operator ' + 'ABCD'[a.op != null ? a.op | 0 : U.op | 0], kit: 'the kit', pad: 'pad ' + ((a.pad != null ? a.pad : U.pad) + 1), patch: 'the sound', insert: 'insert slot ' + ((a.slot || 0) + 1), fx: 'effect slot ' + 'ABC'[a.slot || 0], mangles: 'the mangles', grooves: 'the pattern', library: 'the pattern', voice: 'the singer' })[pk.for] : 'Load a preset'; }, // a preset with a note (its about: spec 37.1) says that instead
     gen: (c, r) => { const fors = /** @type {PresetFor[]} */ (c.drum ? ['kit', 'pad'] : ['patch']).concat(['insert', 'fx', 'mangles', 'grooves', 'library', 'voice']), f = fors[Math.floor(r() * fors.length)], cx = { for: f, slot: f === 'fx' ? Math.floor(r() * 3) : 0, pad: f === 'pad' ? Math.floor(r() * 8) : undefined }, it = A.presetPicker(cx).items; return it.length ? Object.assign(cx, { name: it[Math.floor(r() * it.length)].name }) : null; },
-    run: (c, a) => { const it = A.presetPicker(a).items.find(i => i.name === a.name); if (!it) return []; Host.say('Loaded ' + it.name); if (a.for === 'op' && A.opFromSet) A.opFromSet(a.op != null ? a.op | 0 : U.op | 0, it.name); return A.presetOps(a, it.rec); } }, // (an operator sound: its shape the radar's outline, 57.9)
+    run: (c, a) => { const it = A.presetPicker(a).named(a.name); if (!it) return []; Host.say('Loaded ' + it.name); if (a.for === 'op' && A.opFromSet) A.opFromSet(a.op != null ? a.op | 0 : U.op | 0, it.name); return A.presetOps(a, it.rec); } }, // (an operator sound: its shape the radar's outline, 57.9)
   // a pattern heard before it is picked (a groove, THE LIBRARY's): once through, on the track's own sound at the song's
   // tempo; the pattern you have is not touched. Again, or another, stops the one playing
   { id: 'preset.hear', args: { for: 'str', name: 'str' }, label: 'HEAR IT', icon: 'speaker', when: (c, a) => (a.for === 'library' || a.for === 'grooves') && !!hearable(a),
@@ -183,7 +183,7 @@ C.defs('global', [
     run: (c, a) => { const p = hearable(a); if (p) A.hearPattern(c.t, p); } },
 ]);
 /** @param {{ for?: string, name?: string }} a */
-function hearable(a) { const it = A.presetPicker(/** @type {PresetContext} */ (a)).items.find(i => i.name === a.name), p = it && it.rec.pattern; return p && Array.isArray(p.notes) && p.notes.length ? p : null; }
+function hearable(a) { const it = A.presetPicker(/** @type {PresetContext} */ (a)).named(a.name), p = it && it.rec.pattern; return p && Array.isArray(p.notes) && p.notes.length ? p : null; }
 /** @type {ReturnType<typeof setTimeout>[]} */
 let hearing = [];
 /** @type {Set<{t:number, n:number}>} */
@@ -296,12 +296,12 @@ C.defs('global', [
 A.songMenu = () => [{ cmd: 'file.new' }, { cmd: 'file.open' }, { cmd: 'file.save' }, { cmd: 'file.saveAs' }, { cmd: 'file.rename' }, { sep: true }, { cmd: 'file.export' }, { cmd: 'file.import' }, { sep: true }, { cmd: 'view.lores', args: { on: 1 } }, { cmd: 'machine.expanded' }, { cmd: 'setup.boot' }, { cmd: 'setup.look' }, { cmd: 'setup.workspace' }];
 A.addTrackItems = () => {
   const items = /** @type {MenuItem[]} */ ([{ cmd: 'track.add', args: { mode: 0 } }, { cmd: 'track.add', args: { mode: 1 } }, { cmd: 'track.add', args: { mode: 3 } }]);
-  const kits = (L.presets.kits || []).filter(k => k.kit), pats = (L.presets.patches || []).filter(p => p.patch);
+  const kits = (L.presets.kits || []).filter(k => k.kit && !k.retired), pats = (L.presets.patches || []).filter(p => p.patch && !p.retired);
   if (kits.length || pats.length) items.push({ sep: true, label: 'FROM A PRESET' });
   for (const k of kits.slice(0, 8)) items.push({ cmd: 'track.addPreset', args: { kind: 'kit', name: k.name }, hint: 'KIT' });
   /** @type {Record<string, PresetRec[]>} */
   const cats = {}; for (const p of pats) { const k = String(p.cat); (cats[k] = cats[k] || []).push(p); }
-  for (const c of Object.keys(cats).filter(c => !/DRUM|PERC/.test(c)).slice(0, 12)) items.push({ cmd: 'track.addPreset', args: { kind: 'patch', name: cats[c][0].name }, hint: c });
+  for (const c of Object.keys(cats).filter(c => !/DRUM|PERC|INIT/i.test(c)).slice(0, 12)) items.push({ cmd: 'track.addPreset', args: { kind: 'patch', name: cats[c][0].name }, hint: c });
   return items;
 };
 // The floppy, out: through the claude.ai downloads capability when the page is an artifact (its sandbox refuses a

@@ -77,6 +77,7 @@ const cell = (src, from = {}) => queue(async () => {
   const U = w.S88State.U, base = w.S88App.splHost, copy = (/** @type {any} */ v) => v === undefined ? null : JSON.parse(JSON.stringify(v)), cmds = /** @type {string[]} */ ([]);
   drawing = null;
   await w.S88C.exec('song.init', {}, { confirmed: true });
+  if (!from.song) { U.track = 0; U.arrange.at = 0; } // (nothing of the last cell's: an empty song is entered at its first track)
   if (from.song) { w.S88Doc.load(copy(from.song)); if (from.at) { U.track = from.at.track; if (w.S88.song.sections[from.at.section]) await w.S88C.exec('section.select', { k: from.at.section }); U.track = from.at.track; } }
   const sess = { vars: new Map([...(from.vars || new Map())].map(([k, v]) => [k, copy(v)])), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const host = { ...base, steps: 50000000, here: () => Object.defineProperty(base.here(), 'values', { value: from.values || {}, enumerable: true }),

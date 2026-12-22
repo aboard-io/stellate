@@ -6,11 +6,11 @@ This page covers sound and signals that cross the edge of the machine: recording
 
 A track has one of four kinds: POLY, MONO, DRUMS or AUDIO. An AUDIO track plays recordings instead of notes. Notes sent to it are refused, and its patterns are kept but silent.
 
-The code is `src/stellate88/Audio.cpp`, `Audio.h` and `Stretch.cpp`. The commands are in `ui/os/app/audio.js`.
+The code is in `src/stellate88`: `Take.h` (a take), `Audio.cpp` (the store and the readers), `TakeEdit.cpp` and `Stretch.cpp` (the editor) and `Warp.cpp` (playing clips). The commands are in `ui/os/app/audio.js`.
 
 ### 44.1 Takes and clips
 
-A **take** is a recording: stereo, 16-bit, 44,100 frames a second whatever rate the engine runs at. Each take has a number. It is stored apart from the tracks, in the studio's media store.
+A **take** is a recording: stereo, 32-bit float, at its own rate. A recording is made at the engine's rate and a file keeps the rate it came with ([44.12](#4412-how-a-take-is-kept)). Each take has a number. It is stored apart from the tracks, in the studio's media store.
 
 A **clip** puts part of a take on a track. A track holds up to 256 clips in `clips`.
 
@@ -24,14 +24,21 @@ A **clip** puts part of a take on a track. A track holds up to 256 clips in `cli
 | `gain` | -60 to 24 dB | 0 | level |
 | `lock` | 0 or 1 | 1 | 1 keeps the clip on its bars at any tempo. 0 plays it at its own speed |
 | `bpm` | 20 to 300 | 120 | the tempo it was played at |
+| `pitch` | -48 to 48 semitones | 0 | transposes it, in time. A fraction is allowed |
+| `rev`, `mute` | 0 or 1 | 0 | plays it backwards; silences it |
+| `curve` | 0, 1, 2 | 0 | the fades: smooth, equal power, straight |
+| `mode` | BEATS, TONES, TEXTURE, FULL, REPITCH | FULL | how it is fitted to the tempo ([44.9](#449-the-studios-clip-page-and-warping)) |
+| `grain`, `flux` | 10 to 500 ms, 0 to 100 | 100, 25 | for TEXTURE |
+| `marks` | up to 4096 `[frame, sixteenths]` | none | markers |
+| `hits` | up to 20,000 frames | none | its attacks |
 
 Clips may overlap, and then they add. The clip's sound goes through the track's inserts, EQ, sends and fader like any other sound.
 
-A free clip at 44,100 Hz comes out sample for sample as it was recorded, times its gain. A locked clip at another tempo is stretched. Its pitch does not change. The method is called WSOLA: short overlapping pieces, each lined up with the one before.
+A clip at its own tempo and pitch comes out sample for sample as it was recorded, times its gain, when the take is at the engine's rate. That holds under a tempo curve too, if the tempo is the clip's own for as long as the clip lasts. A locked clip at another tempo is stretched, and its pitch does not change.
 
 ### 44.2 Recording
 
-You choose a bar to start, a bar to stop, and how many bars of click to hear first. The transport plays from the first click. Recording starts and stops on the exact samples of those bars. With no stop bar, it runs until you press STOP. A take can be five minutes long at most, or less if memory runs out.
+You choose a bar to start, a bar to stop, and how many bars of click to hear first. The transport plays from the first click. Recording starts and stops on the exact samples of those bars. With no stop bar, it runs until you press STOP. A take can be an hour long at most, or less if memory runs out.
 
 When recording stops, the take goes on the track as one clip. One UNDO takes it off.
 
@@ -46,15 +53,13 @@ You play along with what you hear, and you hear it late. The recorder places the
 
 ### 44.3 Import
 
-The engine reads WAV (8, 16, 24 or 32 bits, and floating point) and AIFF. The browser and the plugin decode other formats, such as MP3 and FLAC, and hand the engine the samples. A mono file becomes two equal channels. A file with more than two keeps the first two. Every file is converted to 44,100 Hz.
+The engine reads WAV (8, 16, 24 or 32 bits, and floating point) and AIFF. The browser and the plugin decode other formats, such as MP3 and FLAC, and hand the engine the samples. A mono file becomes two equal channels. A file with more than two keeps the first two. A file keeps its own rate, and is read at the engine's as it plays.
 
 You can also drop a file on the machine. See [section 29](screens.md#29-dropping-files-on-the-machine) in [the screens](screens.md).
 
 ### 44.4 Memory
 
-Takes that clips point at count against the machine's memory, 4 bytes a frame. In the period machine that is its 2 MB of RAM, about 11 seconds. With the EXPANDED card, takes go on its disk. See [section 22](song.md#22-the-budget) in [the song](song.md).
-
-If a song's takes do not fit, the latest ones are left out and play silence. The editor and the MEMORY page say which. They come back when there is room.
+Takes have a room of their own: 1 GB, 8 bytes a frame, which is 46 minutes at 48 kHz. They do not count against the machine's RAM or its disk ([section 22](song.md#22-the-budget) in [the song](song.md)). When there is no room, a recording, an import or an edit is refused. `budget` answers `takes`, with `used` and `room` in bytes.
 
 Takes are saved inside the song file.
 
@@ -67,12 +72,12 @@ Select part of a take, then choose a tool.
 | CUT, COPY, PASTE | as in a text editor |
 | SILENCE | clears the part |
 | REVERSE | turns it backwards |
-| NORMALISE | raises its peak to just under full scale |
+| NORMALISE | raises its peak to 0.1 dB under full scale |
 | FADE IN, FADE OUT | fades across the part |
-| GAIN | changes its level by the decibels you set |
+| GAIN | changes its level by the decibels you set. Nothing is cut off past full scale |
 | CROP | keeps only the part |
 | EFFECT | runs one of the track's inserts, or its EQ, over the part and keeps the result |
-| STRETCH | makes it many times longer at the same pitch, up to five minutes. The window is 1,024 to 65,536 frames |
+| STRETCH | makes it many times longer at the same pitch, up to twenty minutes on the screen. The window is 1,024 to 65,536 frames |
 
 Every edit makes a new take and points the clip at it. The old take is kept while the song or its undo list needs it. UNDO brings back the exact bytes.
 
@@ -87,8 +92,8 @@ SMART MIX measures an AUDIO track by playing its clips. It does not estimate it 
 | Call | What it does |
 | --- | --- |
 | `audioImport`, `audioImportPcm` | adds a file, or samples already decoded |
-| `audioList`, `audioPeaks`, `audioPcm` | lists the takes, gives the lines of a waveform, gives the samples |
-| `audioPut` | puts back a take under its number |
+| `audioList`, `audioPeaks`, `audioPcm` | lists the takes, gives the lines of a waveform, gives the samples (float for a take, 16-bit for a cube) |
+| `audioPut` | puts back a take or a cube under its number. A take is `{name, bpm, rate}` and float samples, with `open` and `more` when it arrives in pieces |
 | `audioEdit`, `audioClipboard` | runs a tool from 44.5, and says how much the clipboard holds |
 | `audioRecord`, `audioRecStop` | starts and stops recording |
 | `audioGc` | forgets the takes that are not on a list |
@@ -101,6 +106,53 @@ The commands a script or a button uses are `audio.*`. List them with `node tools
 The AUDIO page shows the song's bars with the clips on them, the chosen take below, then the tools, the clip's settings, the recorder and the list of takes. SAMPLE's AUDIO button opens it, and so does a click on an AUDIO track in ARRANGE. On LO-RES it is a card with three views: CLIPS, EDIT and RECORD.
 
 Tests: `tests/s88audio.cpp`, `tests/s88capture.cpp`, `tests/capture.test.mjs` and `tests/ui/audio.js`.
+
+### 44.9 The Studio's clip page, and warping
+
+Song menu, **Audio clips**, opens the page. So does a click on a clip in the timeline, or the address `over=clips/<track>`. TRACK, **Audio** adds a track for it. Drop sound files on it: a WAV keeps its own rate, anything else is decoded by the browser.
+
+| To | Do |
+| --- | --- |
+| move a clip, trim it | drag it, drag an edge |
+| fade | drag the dot at a top corner. Two clips that meet or overlap: **Crossfade** |
+| keep its place and move the sound inside | **Slip**, then drag |
+| go off the grid for one drag | hold Alt |
+| edit by key | arrows move and change gain, Shift+arrows move a bar, S split, D duplicate, R reverse, X crossfade, M marker, 0 mute, comma and full stop transpose, [ and ] choose |
+| move or zoom the view | drag the background or scroll; pinch, or Ctrl and scroll |
+
+`clip` and `clips` in the REPL, and `track.clip` in SPL, make the same edits.
+
+A clip that follows the song's tempo is warped. `bpm` is its own tempo. Markers (`marks`) tie a frame of the take to a sixteenth of it, and what is between two markers is stretched evenly. **Transpose** changes the pitch, in semitones and fractions of one, and leaves the time alone.
+
+| `mode` | For | How |
+| --- | --- | --- |
+| `BEATS` | drums | slices at the attacks (`hits`), each played at its own speed |
+| `TONES` | one voice or instrument | overlapping pieces, each moved to where it matches what came before |
+| `TEXTURE` | noise, pads | grains. `grain` is their length in ms, `flux` their scatter |
+| `FULL` | anything, and a whole mix | a phase vocoder with its phases locked to the peaks, begun again at each attack |
+| `REPITCH` | tape | speed and pitch together |
+
+`FULL` is what a clip has when it says nothing. `BEATS` and `FULL` want the attacks, so the page finds them by itself when a clip is locked to the tempo. The code is `Warp.cpp`; the edits are pure functions in `ui/clip-ops.js`.
+
+### 44.10 What a recording says of itself
+
+**Find attacks** and **Find tempo** listen in a worker (`ui/clip-analysis.js`), to the first twenty minutes. The tempo comes with the first downbeat, which goes on a bar. It is sometimes half or double the real one: **Half** and **Double** put that right. **Straighten** puts a marker on each attack and moves it to the grid, all the way or part of it.
+
+### 44.11 Takes round a loop, and comps
+
+**Record takes** records round the loop, or four bars from the cursor if there is none. Each time round is a lane. Drag across a lane to use that part of it.
+
+A comp is data on the track (`track.comps`): lanes, each a take and a frame to begin at, and parts, each a lane and the sixteenth it begins. The takes are never changed. Its clips are made from it, with an equal-power crossfade at each join, and carry `comp` so that they are edited through the lanes. **Hear it alone** plays one lane. **Flatten** makes one new take of the comp.
+
+### 44.12 How a take is kept
+
+There is one kind of take: 32-bit float, stereo, up to an hour long. What is over full scale is kept. It is stored in parts of 65,536 frames, so a recording grows without ever moving. The recorder, the importers, the editor, the looper's saved loops and KEEP all make this kind.
+
+The editor writes a new take part by part. A paste between takes of different rates is converted with a windowed sinc; the 1 kHz test tone stays within -80 dB of itself. The looper still plays from 16-bit buffers of its own, and what it saves is exactly what it plays.
+
+The browser keeps takes in IndexedDB (`ui/takes.js`), and a saved song file carries them, up to 300 MB.
+
+Tests: `tests/s88clips.cpp`, `tests/s88audio.cpp`, `tests/clips.test.mjs`, `tests/browser/studio-clips.mjs`.
 
 ## 60. MIDI out and the clock
 

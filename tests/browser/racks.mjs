@@ -55,7 +55,7 @@ try {
     await p.waitForTimeout(800); const turned=await entry(); assert.notEqual(turned,before,id+' a knob'); assert.equal(await p.evaluate(()=>S88Doc.history.length),depth+1,id+' one step for the whole turn');
     await undo(); assert.equal(await entry(),before,id+' the knob undone'); assert.equal(await p.locator('.rk-mod').count()>4,true);
     // a module in, moved and out again
-    const count=await p.locator('.rk-mod').count(); await p.selectOption('[data-rk-sel="add"]',{index:3});
+    const count=await p.locator('.rk-mod').count(); await p.click('[data-rk-sel="add"]'); await p.fill('.rkk-modal .k-pick-search','ladder'); await p.keyboard.press('Enter');
     await p.waitForFunction(c=>document.querySelectorAll('.rk-mod').length===c+1,count); const with1=await entry();
     await p.click('[data-rk-act="left"]'); assert.notEqual(await entry(),with1,id+' moved left'); await p.click('[data-rk-act="down"]');
     // kept: the page opened again has the cable and the module

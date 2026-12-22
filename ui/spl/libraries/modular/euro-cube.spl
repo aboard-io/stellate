@@ -9,6 +9,7 @@ def cubed(r, name)
   let m = unit(r, name, "CONTROL", 25, 40, 20, "#22252c")
   let c = node(m, "clock", "CLOCK", {}, {}, {beats: "BEATS"})
   dialed(c, "beats", 4, "beat", 0.25, 32)
+  capped(c, "beats", "md", "orange")
   let o = pot(m, "orbit", "ORBIT", 0, "%", 0, 100)
   let j = {}
   let turns = ["sine(A) * B", "sine(A + 0.25) * B", "sine(A * 0.5) * B"]
@@ -86,10 +87,12 @@ def trackin(r, name)
   let k = node(m, "key", "KEY", {}, {}, {})
   let g = node(m, "level", "GAIN", {}, {out: "OUT"}, {amt: "LEVEL"})
   dialed(g, "amt", 1, "x", 0, 8)
+  capped(g, "amt", "md", "black")
   let e = node(m, "env", "FOLLOW", {}, {out: "ENV"}, {ms: "FOLLOW"})
   dialed(e, "ms", 15, "ms", 1, 500)
   design.dial id=e name="ms" unit="ms" low=1 high=500 kind="knob"
   let s = pot(m, "sens", "SENS", 0.08, "%", 0, 100)
+  capped(s, "v", "sm", "yellow")
   let t = node(m, "gate", "GREATER", {}, {out: "GATE"}, {})
   wire(k, g, 0)
   wire(g, e, 0)
@@ -120,6 +123,7 @@ def slotsin(r, name)
   wire(turn, back, 0)
   let g = node(m, "level", "GAIN", {}, {out: "OUT"}, {amt: "LEVEL"})
   dialed(g, "amt", 1, "x", 0, 8)
+  capped(g, "amt", "md", "black")
   wire(back, g, 0)
   return {out: jack(g, 0)}
 end

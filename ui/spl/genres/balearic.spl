@@ -1,32 +1,44 @@
-# BALEARIC, DOWNTEMPO · 104 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js balearic
-use "genres"
-use "grooves"
-
-genre("BALEARIC", "DREAM POP")
-tradition("DOWNTEMPO")
-tempo(104, 0)
-meter("4/4")
-motion_insert(2, "CLOUD", 10, 28)
-key("E", "ION", "ION")
-harmony("NINE", "DEG")
-form("SONG", 8)
-verse("I IV II IV")
-chorus("I IV II IV")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.......", S: backbeat(), H: "x.x.x.x.x.x.x.xx"})
-themes(["15..5.........4.", "1.......5.......", "..2-33-2.....1.2"])
-
-drummer("DRUM:DRUM KIT", "10", 7, 0)
-bass("PATCH:SUB BASS", "SUB BASS", 0, 18, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -21, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -22, 1)
-colour(0, "SOFT", 30, 60, 0, 20, 60, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 40, 30, 90, "WOB", 10, "2BAR", 10)
-rules(1, 0, 4, ["HUMAN"])
-
-began(2011, "Montreal", "stellate")
-placed(0.3872, 0.6599, "parents", ["DREAM POP", "SHOEGAZE", "AMBIENT POP", "DOWNTEMPO", "TRIP HOP", "CHILL-OUT"])
+# BALEARIC
+let genre = {
+  name: "BALEARIC", from: "HOUSE", group: "DOWNTEMPO", year: 2011, place: "Montreal",
+  tempo: 104,
+  feel: {swing: 56, loose: true},
+  key: "E", scale: "major", tune_scale: "major",
+  harmony: {
+    voicing: "ninths", verse: [[1, 4, 2, 4], [1, 4, 1, 5]],
+    chorus: [[1, 4, 2, 4], [1, 6, 2, 4]], bridge: [4, 4, 5, 5],
+  },
+  form: {plan: "song", bars: 8},
+  dials: {
+    layers: 30, dropouts: none, octaves: none, broken: 25, strum: 15, claps: 10, stomp: none,
+    pocket: none, space: 65, echo: 25,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    clap: [],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
+    open_hat: [],
+    rim: [],
+    then: none,
+    level: 7, echo: 10, reverb: 40, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    player: "SUB BASS",
+    line: [[0, 1, 6], [6, 5, 2], [10, 1, 2], [14, 5, 2], [16, 1, 6], [22, 5, 2], [26, 6, 2], [30, 5, 2]],
+    level: 18, reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "Soft saw pad", player: "PAD",
+    line: [[0, 1, 1], [8, 5, 1]],
+    level: -21, pan: 7, chorus: 0, echo: 13, reverb: 19, effect: none, moves: none,
+    grows: {type: "CLOUD", low: 10, high: 28},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[2, 2, 2], [4, 3, 1], [5, 3, 2], [7, 2, 1], [13, 1, 1], [15, 2, 1]],
+    phrases: "long", sings: "AIRY", level: -22, dark: 1, pan: 13, chorus: 40, echo: 30,
+    reverb: 60, effect: none, moves: {shape: "wobble", depth: 10, every: "2 bars"},
+  },
+  style: {sound: "chill", glue: 4},
+}

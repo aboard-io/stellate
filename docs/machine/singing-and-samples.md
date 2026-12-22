@@ -320,7 +320,7 @@ A sound that plays a cube sends the KEY to TABLE X and the VELOCITY to TABLE Y, 
 ```spl
 song.init
 track.select t=1
-preset.load for="patch" name="CUBE GRAND" t=1
+preset.load for="patch" name="Grand piano, sampled" t=1
 note.add notes=[
   {s: 0, n: 48, l: 8, v: 40},
   {s: 8, n: 60, l: 8, v: 120}

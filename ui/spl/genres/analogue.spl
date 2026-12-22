@@ -1,32 +1,32 @@
-# ANALOGUE, ELECTRONIC · 124 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js analogue
-use "genres"
-use "grooves"
-
-genre("ANALOGUE", "CITY POP")
-tradition("ELECTRONIC")
-tempo(124, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 6, 18)
-key("E", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("UP45"))
-
-drums(drums_synth_soul())
-themes(themes_city_pop())
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 12, 1)
-bass("ANALOG:ACID", "ACID", 0, 5, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", 9, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -20, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT", "ACID"])
-
-began(1980, "Basildon", "stellate")
-placed(0.4812, 0.6489, "near CITY POP", ["CITY POP", "TRAILER", "WEST FILM", "ROBOT POP", "NEW POP", "TECHNO-POP"])
+# ANALOGUE
+let genre = {
+  name: "ANALOGUE", from: "DUSSELDORF", year: 1980, place: "Basildon", tempo: 124,
+  scale: "major", tune_scale: "major",
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 4, 1, 5]], chorus: [[1, 6, 4, 5], [6, 4, 5, 1]],
+  },
+  dials: {
+    varies: none, layers: 30, dropouts: 10, octaves: 20, broken: 30, touch: 42, echo: none,
+    dirt: 10,
+  },
+  drums: {
+    kick: [0, 8],
+    hat: [2, 6, 10, 14],
+    rim: [],
+    kit: "Rhythm box kit", level: 12, reverb: 17,
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 8, 1], [5, 1, 1], [7, 8, 1], [9, 1, 1], [11, 6, 1], [13, 5, 1], [16, 1, 1], [18, 8, 1], [21, 1, 1], [23, 8, 1], [25, 4, 1], [27, 3, 1], [29, 2, 1]],
+    level: 5, reverb: 3,
+  },
+  chords: {
+    sound: "Chorus pad", player: "PAD",
+    line: [[2, 5, 2], [6, 5, 2], [10, 5, 2], [14, 5, 2]],
+    level: 9, pan: -24, reverb: 33, grows: none,
+  },
+  lead: {
+    player: "SINGER",
+    line: [[0, 3, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 2], [10, 2, 2], [12, 1, 4]],
+    level: -20, pan: 3, reverb: 37, grows: {type: "TAPE", low: 6, high: 18},
+  },
+}

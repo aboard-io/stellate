@@ -26,7 +26,8 @@ constexpr int stateBytes = 2048; // and its model's own state
 // a string's end at its bridge, opened: the wave that arrives there and the one sent back. A rigid bridge sends back -arrive.
 struct BridgeEnd { float arrive = 0, back = 0; };
 struct Mem { float* buf; void* st; float reaction = 0; float returning = 0; float* incident = nullptr;
-    float* side = nullptr; BridgeEnd* bridge = nullptr; }; // (side: a model that is stereo by itself leaves half its right less its left here, zeroed by the caller)
+    float* side = nullptr; BridgeEnd* bridge = nullptr;
+    double* put = nullptr; }; // (put: what a bowed string's player gave it is added here, in squares of its waves; UnitsKind.cpp keeps books with it) // (side: a model that is stereo by itself leaves half its right less its left here, zeroed by the caller)
 // The bridge returns energy to the first few free modes. Limit the injection
 // by each pole's loss so a held key cannot accumulate unbounded resonance.
 template<class T> inline void bridgeReturn(T& n, float reaction) {
@@ -74,6 +75,8 @@ struct Ctl {
     const Sample* smp = nullptr; // the operator's sample (a kind that takes one), or null
     const WaveSet* tab = nullptr; // its wavetable set (VECTOR, SPECTRA's CROSS and WAVE PARTICLES)
     double hz = 440, sr = 48000, bpm = 120;
+    double beat = 0;             // quarter notes since the song's start, at this block's first sample
+    bool running = false;        // the song plays
     double key = 440;            // the note's own pitch, bend and glide in it, whatever RATIO, FINE or FIXED make of hz
     bool fed = false;            // the algorithm feeds the operator another that sounds (SPECTRA's CROSS takes it as its tone)
     int n = 0, note = 60, wave = 0;
@@ -99,9 +102,8 @@ struct Ctl {
     // the instrument's one LFO (FM6, FM4), and the sample clock at this block's (or the note's) first sample; null: the
     // voice keeps an LFO of its own (a drum pad, a layer, a model run alone)
     Lfo* lfo = nullptr;
-    // the song's time at this block's first sample; the instrument's twelve knobs (0..100, or null); another track's sound,
+    // the instrument's twelve knobs (0..100, or null); another track's sound,
     // n samples of it, or null
-    unit::Clock clock;
     const float* rack = nullptr;
     const float* side = nullptr;
     uint64_t now = 0;
@@ -176,6 +178,7 @@ extern const Model MATERIAL_VOICE;
 extern const Model MELODICA, TONEWHEEL, PIPE_ORGAN, ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
 extern const Model TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE; // HandPercussion.cpp (past MATERIAL)
 extern const Model VIOLIN, VIOLA, CELLO, ARCO_BASS;
+double bowedWaves(Mem); // what those have on the string now, in squares of its waves
 extern const Model REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED; // Wind.cpp, Bowed.cpp, Modal.cpp, Scanned.cpp
 extern const Model DRAWN, RESYNTH;                                           // Additive.cpp
 extern const Model STRETCH, FREEZE, SMEAR, HOLD, CROSS;                      // Spectral.cpp

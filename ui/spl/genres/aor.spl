@@ -1,32 +1,35 @@
-# AOR, SOFT ROCK · 92 BPM, swung 20, 4/4, in D MIX.
-# Run from an empty machine: node tools/genres.js aor
-use "genres"
-use "grooves"
-
-genre("AOR", "YACHT ROCK")
-tradition("SOFT ROCK")
-tempo(92, 20)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("D", "MIX", "MIX")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I VI VI IV IV VII VII")
-chorus("I I VI VI IV IV VII VII")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.......x.", S: backbeat(), H: sixteenths(), T: "...x..x.x..x..x."})
-themes(themes_yacht_rock())
-
-drummer("DRUM:DRUM KIT", "STD", 0, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 29, 0)
-chair3("ANALOG:PWM STR", "STRINGS", "SYNTH", "STAB", -20, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -17, 0)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 40, 15, 35, "TREM", 18, "8", -12)
-colour(3, "OFF", 0, 0, 20, 15, 35, "VIB", 1, "FREE", 8)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1982, "Los Angeles", "stellate")
-placed(0.5041, 0.3685, "parents", ["YACHT ROCK", "SMOOTH JAZZ", "STADIUM PROG", "IRANIAN POP", "SITCOM THEME", "JAZZ FUSION"])
+# AOR
+let genre = {
+  name: "AOR", from: "SOFT ROCK", year: 1982, place: "Los Angeles", tempo: 92,
+  feel: {swing: 55},
+  key: "D", scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    verse: [[1, 1, 6, 6, 4, 4, 7, 7], [1, 1, 7, 7, 4, 4, 1, 1]],
+    chorus: [[1, 1, 6, 6, 4, 4, 7, 7], [4, 7, 1, 1, 4, 7, 5, 5]],
+  },
+  dials: {
+    broken: none, strum: none, rich: none, pushes: 15, fills: 25, swells: none, contrast: 40,
+    space: 60, dirt: 15,
+  },
+  drums: {
+    kick: [0, 6, 14],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    open_hat: [],
+    tom: [3, 6, 8, 11, 14],
+    level: 0, reverb: 16,
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 6, 1], [30, 7, 1]],
+    level: 29, effect: {type: "warm", amount: 35, mix: 60},
+  },
+  chords: {
+    sound: "String section, sampled", player: "STRINGS",
+    line: [[0, 3, 4], [4, 5, 4], [8, 3, 4], [12, 4, 4]],
+    level: -20, pan: -13, chorus: 40, echo: 15, reverb: 26, effect: none,
+    moves: {shape: "tremolo", depth: 18, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    line: [[0, 3, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 2], [10, 2, 2], [12, 1, 4]],
+    phrases: "hold", sings: "ARENA", dark: 0, pan: -1, chorus: 20, reverb: 33,
+  },
+}

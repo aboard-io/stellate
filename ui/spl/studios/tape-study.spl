@@ -3,6 +3,8 @@
 # backwards, so its long tail swells to its strike. The bell goes round a TAPE LOOP with four heads; the gong is a copy
 # of a copy of a copy (GENERATION LOSS) on a transport with WOW AND FLUTTER.
 # RUN starts from an empty machine (song.init); headless: node tools/spl.js ui/spl/studios/tape-study.spl
+# @icon studioTape
+# @about A hand bell at five speeds and a gong backwards, round a tape loop.
 use "studios"
 
 song.init

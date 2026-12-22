@@ -268,7 +268,7 @@ A.opPresets = (/** @type {string} */ ty) => {
   const src = /** @type {PickRec[]} */ (L.loadPresets('patches') || []), key = ty + ':' + src.length;
   if (opCache.has(key)) return /** @type {PickRec[]} */ (opCache.get(key));
   /** @type {PickRec[]} */ const out = []; const seen = new Set();
-  for (const p of src) { if (!p.patch || /^(INIT|DRUM|PERC)$/i.test(p.cat || '')) continue; const full = L.patchFrom(/** @type {PresetRec} */ (p)), ks = full.ops.map((o, k) => o.type === ty && o.level > 0 ? k : -1).filter(k => k >= 0);
+  for (const p of src) { if (!p.patch || /^(INIT|DRUMS?|PERC)$/i.test(p.cat || '')) continue; const full = L.patchFrom(/** @type {PresetRec} */ (p)), ks = full.ops.map((o, k) => o.type === ty && o.level > 0 ? k : -1).filter(k => k >= 0);
     for (const k of ks) { const o = A.clone(full.ops[k]); delete o.mangles; const sig = JSON.stringify(o); if (seen.has(sig)) continue; seen.add(sig);
       out.push(/** @type {PickRec} */ ({ name: p.name + (ks.length > 1 ? ' ' + 'ABCD'[k] : ''), cat: 'FROM ' + (p.cat || 'PATCHES'), src: 'ROM', op: o })); } }
   opCache.set(key, out); return out;
@@ -296,7 +296,7 @@ A.presetPicker = (cx = {}) => {
   let list;
   if (want === 'kit') { kind = 'kits'; list = rom('kits').concat(users('kits')).filter(p => p.kit); }
   else if (want === 'pad') { kind = 'patches'; list = pads().concat(rom('patches'), users('patches').map(shape)).filter(p => p.patch && (p.cat && (/DRUM|PERC|KIT/i.test(p.cat) || p.name.includes(' · ')))); }
-  else if (want === 'patch') { kind = 'patches'; list = rom('patches').concat(users('patches')).filter(p => p.patch && !/^(DRUM|PERC)$/i.test(p.cat || '')); }
+  else if (want === 'patch') { kind = 'patches'; list = rom('patches').concat(users('patches')).filter(p => p.patch && !/^(DRUMS?|PERC)$/i.test(p.cat || '')); }
   else if (want === 'insert') { kind = 'inserts'; list = rom('inserts').concat(users('inserts')).filter(p => p.insert); }
   else if (want === 'fx') { kind = 'fx'; list = rom('fx').concat(users('fx').map(shape)).filter(p => p.slot); }
   else if (want === 'mangles') { // (a set fits when this track can run every mangle in it; cx.all: the ones that do not too, marked)
@@ -310,7 +310,8 @@ A.presetPicker = (cx = {}) => {
   else if (want === 'grooves') { kind = 'grooves'; list = rom('grooves').concat(users('grooves').map(shape)).filter(p => p.pattern && Array.isArray(p.pattern.notes) && (p.mode == null || (p.mode === 3) === drum)); }
   else list = [];
   const TITLE = { op: 'OPERATOR SOUNDS', kit: 'KITS', pad: 'DRUM SOUNDS', patch: 'SOUNDS', insert: 'INSERTS', fx: 'EFFECTS', mangles: 'MANGLE CHAINS', grooves: 'GROOVES', voice: 'VOICES', library: 'THE LIBRARY' };
-  return { kind, for: want, title: TITLE[want] || '', t, items: list.map(p => ({ name: p.name, cat: p.cat || (p.mode != null ? D.MODE_NAME(p.mode) : 'OTHER'), src: p.src, rec: p, fits: p.fits !== false, kind: p.kind })) };
+  const all = list.map(p => ({ name: p.name, cat: (want === 'kit' || want === 'mangles' || want === 'grooves' || want === 'op') && p.group ? String(p.group) : p.cat || (p.mode != null ? D.MODE_NAME(p.mode) : 'OTHER'), src: p.src, rec: p, fits: p.fits !== false, kind: p.kind }));
+  return { kind, for: want, title: TITLE[want] || '', t, items: all, named: (/** @type {string | undefined} */ n) => window.S88Library.named(all, n) };
 };
 // what the page's drawing reads
 A.commonLo = { U };

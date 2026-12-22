@@ -86,7 +86,7 @@ const dial = (/** @type {RackKnob} */ k, /** @type {string} */ type, moduleName 
   /** @type {(o: Partial<Dial>) => Dial} */
   const as = o => { const d = Object.assign({ kind: 'knob', min: 0, max: 1, step: 0.01, scale: 1, curve: 'lin', unit: '' }, o), s = v * d.scale;
     if (d.kind === 'knob' || d.kind === 'slider') { if (s > d.max) d.max = Math.ceil(s); if (s < d.min) d.min = d.curve === 'log' ? s : Math.floor(s); } return /** @type {Dial} */ (d); };
-  const own = /** @type {any} */ (k).dial ? K().dial(/** @type {any} */ (k).dial) : X().dial(n, type, M0); if (own) return as(own);
+  const own = /** @type {any} */ (k).dial && /** @type {any} */ (k).dial.high != null ? K().dial(/** @type {any} */ (k).dial) : X().dial(n, type, M0); if (own) return as(own);
   const secs = (/** @type {number} */ scale) => as({ kind: 'slider', min: 1, max: 10000, step: 1, scale, curve: 'log', unit: 'ms' });
   const pct = (o = {}) => as({ max: 100, step: 1, scale: 100, unit: '%', ...o });
   if (type === 'MODEL') { const names = window.S88NetUnits.library.map((/** @type {any} */ q) => q.name); return as({ kind: 'choice', max: names.length - 1, step: 1, names }); }

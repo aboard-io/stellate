@@ -1,32 +1,35 @@
-# CHIP · 150 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js chip
-use "genres"
-use "grooves"
-
-genre("CHIP", "")
-tradition("CHIP")
-tempo(150, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("C", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("FOUR"))
-chorus(cycle("FIFTIES"))
-bridge(cycle("RELMIN"))
-
-drums({K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.xxx.x.x.x."})
-themes(themes_chip())
-
-drummer("DRUM:TIGHT KIT", "TIGHT", -1, 0)
-bass("PATCH:CHIP TRI BASS", "CHIP TRI BASS", 0, 7, 0)
-chair3("LOFI:ARP 8BIT", "ARP", "SYNTH", "LINE", -1, 0)
-lead("LOFI:PULSE LD", "SQUARE", "SYNTH", "VARY", "NONE", -6, 2)
-colour(0, "CRUSH", 80, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "CRUSH", 70, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CRUSH", 75, 80, 0, 40, 10, "NONE", 0, "FREE", -12)
-colour(3, "CRUSH", 60, 60, 0, 25, 10, "VIB", 2, "FREE", 12)
-rules(1, 0, 4, [])
-
-began(1985, "Kyoto", "stellate")
-placed(0.6427, 0.6936, "near CHIP", ["NEWS FANFARE", "NEWS THEME", "MARIACHI", "NORTENO", "BANDA", "POLKA"])
+# CHIP
+let genre = {
+  name: "CHIP", group: "CHIP", year: 1985, place: "Kyoto", tempo: 150,
+  harmony: {
+    verse: [[1, 5, 6, 4], [1, 4, 6, 5]], chorus: [[1, 6, 4, 5], [1, 4, 5, 2]], held: true,
+  },
+  dials: {
+    trills: 10, runs: 10, octaves: 25, broken: 45, hat_rolls: 10, echoes: 15, touch: 42,
+  },
+  drums: {
+    kick: [0, 8, 10],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 7, 8, 10, 12, 14],
+    kit: "Electronic kit, sampled", level: -1, effect: {type: "crush", amount: 80, mix: 80},
+  },
+  bass: {
+    sound: "Chip triangle bass", player: "CHIP TRI BASS",
+    line: [[0, 1, 1], [2, 8, 1], [4, 1, 1], [6, 8, 1], [8, 1, 1], [10, 8, 1], [12, 1, 1], [14, 8, 1]],
+    level: 7, effect: {type: "crush", amount: 70, mix: 70},
+  },
+  chords: {
+    sound: "Crushed arp pluck", player: "ARP",
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 8, 1], [8, 5, 1], [10, 3, 1], [12, 1, 1], [14, 3, 1]],
+    plays: "line", level: -1, pan: -12, echo: 40, reverb: 10,
+    effect: {type: "crush", amount: 75, mix: 80},
+  },
+  lead: {
+    sound: "Square lead", player: "SQUARE",
+    line: [[0, 1, 2], [2, 3, 2], [4, 5, 2], [6, 8, 4], [10, 7, 2], [12, 5, 4]],
+    sings: "RAP", level: -6, dark: 2, pan: 12, echo: 25, reverb: 10,
+    effect: {type: "crush", amount: 60, mix: 60}, moves: {shape: "vibrato", depth: 2},
+    grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "chip", mix: "CHIP"},
+}

@@ -1,0 +1,9 @@
+{
+ "repl-row": {
+  "address": "#/?section=3&track=2",
+  "do": ["click:css=#wb-repl-inp", "type:in b s 3", "key:Enter", "wait:400", "type:= c2 eb2 g2 bb2", "key:Enter", "wait:400", "type:euclid 5 16", "wait:300"],
+  "part": [0, 43, 1280, 113],
+  "pad": 0,
+  "marks": [[128, 112], [243, 58], [700, 64], [1070, 97], [900, 138], [188, 81]]
+ }
+}

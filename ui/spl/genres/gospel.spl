@@ -1,32 +1,48 @@
-# GOSPEL · 76 BPM, swung 55, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js gospel
-use "genres"
-use "grooves"
-
-genre("GOSPEL", "")
-tradition("GOSPEL")
-tempo(76, 55)
-meter("4/4")
-motion_insert(3, "HALL 16", 5, 14)
-key("F", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse(cycle("GOSPEL"))
-chorus(cycle("FIFTIES"))
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.......", S: "....x.......x...", H: "x..xx..xx.xxx..x", O: "..............x."})
-themes(themes_gospel())
-
-drummer("DRUM:DRUM KIT", "STD", 4, 0)
-bass("FM6:FM BASS", "BASS", 0, 4, 0)
-chair3("WHEEL:GOSPEL", "ORGAN", "KEYS", "STAB", -6, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "HOLD", "NONE", -18, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 45, 60, 40, 0, 35, "TREM", 22, "8", -10)
-colour(3, "OFF", 0, 0, 20, 0, 70, "WOB", 12, "1", 8)
-rules(1, 0, 4, ["HUMAN", "LOCK", "LEAN", "HARM", "SPLIT"])
-
-began(1932, "Chicago", "stellate")
-placed(0.4459, 0.6011, "map", ["PSYCH SOUL", "NEW JACK 2", "HIP-HOP SOUL", "DETROIT SOUL", "R&B", "POWER BALLAD", "BOY BAND", "ALT R&B", "YACHT SOUL", "PIANO", "PHILLYSOUL", "QUIET STORM", "R&B 2", "RETRO-SOUL"])
+# GOSPEL: a choir answering a leader over an organ, chords that walk up to the four, and a last part that keeps
+# climbing.
+let genre = {
+  name: "GOSPEL", from: "JUBILEE QT", group: "GOSPEL", year: 1932, place: "Chicago",
+  tempo: [66, 96],
+  feel: {swing: 65, on: 16, loose: true},
+  key: "F", tune_scale: "major",
+  harmony: {
+    verse: [[1, 4, 5, 1], [1, 3, 4, 5]], chorus: [[4, 5, 1, 1], [1, 6, 2, 5]], held: true,
+    settle: false, split: true,
+  },
+  form: {energy: "rise", even: false, key_change: 1},
+  practice: none,
+  dials: {
+    melisma: 30, slides: none, answers: 40, stops: none, walking: none, rich: 30, claps: 30,
+    lilt: none, rubato: 10, slows: 25, swells: 20,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    clap: [{at: 4, chance: 70}, {at: 12, chance: 70}],
+    hat: [0, 3, 4, 7, 8, 10, 11, 12, 15],
+    open_hat: [14],
+    then: [{kick: [0, 3, 8, 10], snare: [4, 12, 15]}],
+    plays: true, with_bass: true, kit: "Room kit, sampled", level: 4, reverb: 30,
+    effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    sound: {"Upright bass, sampled": 3, "Drawbar and pipe organ": 1}, player: "UPRIGHT",
+    line: [[[0, 1, 3], [3, 3, 3], [6, 5, 2], [8, 6, 3], [11, 5, 3], [14, 3, 2], [16, 1, 3], [19, 3, 3], [22, 5, 2], [24, 8, 3], [27, 7, 3], [30, 5, 2]], [[0, 1, 4], [8, 1, 2], [10, 2, 2], [12, 3, 2], [14, 3, 2]]],
+    level: 4, reverb: 0, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  chords: {
+    sound: {"Gospel organ, sampled": 4, "Upright piano, sampled": 3}, player: "ORGAN",
+    line: [[0, 5, 4], [5, 3, 3], [8, 5, 4], [13, 3, 3]],
+    level: -6, pan: -10, chorus: 40, reverb: 35, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: none,
+  },
+  lead: {
+    sound: "Soprano quartet, sung", player: "CHOIR",
+    line: [[0, 1, 6], [6, 2, 2], [8, 3, 6], [14, 2, 2]],
+    in_thirds: true, sings: "GOSPEL", level: -18, dark: 1, pan: 8, chorus: 20, reverb: 70,
+    moves: {shape: "wobble", depth: 12, every: "1 bar"},
+    grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  voice: {sound: "Lead singer, sung", line: [[8, 5, 2], [10, 6, 2], [12, 8, 4]]},
+  style: {glue: 4},
+}

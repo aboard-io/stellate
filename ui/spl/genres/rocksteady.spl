@@ -1,32 +1,34 @@
-# ROCKSTEADY, JAMAICAN · 78 BPM, straight, 4/4, in A# ION.
-# Run from an empty machine: node tools/genres.js rocksteady
-use "genres"
-use "grooves"
-
-genre("ROCKSTEADY", "SKA")
-tradition("JAMAICAN")
-tempo(78, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 26)
-key("A#", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("UP45"))
-
-drums({K: "........x.......", S: "........x.......", H: "x.x.x.x.x.x.x.x.", R: "....x.......x..."})
-themes(themes_ska())
-
-drummer("DRUM:DRUM KIT", "STD", 12, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("WHEEL:JAZZ PERC", "ORGAN", "KEYS", "STAB", -2, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -4, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 20, 25, "NONE", 0, "FREE", -12)
-colour(3, "SOFT", 40, 60, 0, 20, 35, "NONE", 0, "FREE", 12)
-rules(1, 0, 5, ["HUMAN", "HARM"])
-
-began(1966, "Kingston", "stellate")
-placed(0.5032, 0.5547, "parents", ["SKA", "REGGAE", "DUB", "SOUNDSYSTEM", "DANCEHALL", "MENTO"])
+# ROCKSTEADY
+let genre = {
+  name: "ROCKSTEADY", from: "SKA", year: 1966, tempo: 78,
+  feel: {swing: 57, on: 16},
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 4, 1, 4]], chorus: [[1, 6, 4, 5], [1, 4, 2, 5]],
+  },
+  dials: {
+    trills: none, room: 15, thirds: 20, answers: none, locked: 10, stops: none, fours: none,
+    walking: none, skank: 40, lilt: none, pocket: 60, swells: 5, echo: 15,
+  },
+  drums: {
+    kick: [8],
+    snare: [8],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    level: 12, echo: 5, reverb: 18,
+  },
+  bass: {
+    sound: "Finger bass, sampled",
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [8, 8, 1], [10, 6, 1], [12, 5, 1], [16, 1, 1], [18, 3, 1], [20, 5, 1], [24, 4, 1], [26, 3, 1], [28, 2, 1]],
+    walks: false, level: 18, reverb: 1,
+  },
+  chords: {
+    sound: "Jazz organ, synth", player: "ORGAN",
+    line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [14, 5, 1]],
+    amp: none, level: -2, pan: -4, echo: 25, reverb: 31,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 4], [10, 3, 2], [12, 1, 4]],
+    level: -4, pan: 0, echo: 25, reverb: 37,
+  },
+  style: {mix: "REGGAE"},
+}

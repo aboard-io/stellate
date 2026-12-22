@@ -31,7 +31,7 @@ interface PickRec {
 /** a preset the picker offers */
 interface PresetItem { name: string; cat: string; src: string | undefined; rec: PickRec; fits: boolean; kind: string | undefined }
 /** what fits where you are (A.presetPicker): the presets' kind, what for, its title, the track */
-interface PresetPick { kind: string | undefined; for: PresetFor; title: string; t: number; items: PresetItem[] }
+interface PresetPick { kind: string | undefined; for: PresetFor; title: string; t: number; items: PresetItem[]; /** the item of that name, in any case */ named(name: string | undefined): PresetItem | undefined }
 /** a chord of the one-line chord track (A.chords): its place, its symbol, bars, its pitch classes */
 interface ChordBar { i: number; text: string; bar: number; len: number; notes: number[] }
 /** something a ramp can set by itself when there is no engine (A.ramp) */

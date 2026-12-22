@@ -1,12 +1,22 @@
-# An acid line from nothing
+# An acid line
 
-<!-- Sounds 2 -->
+<!-- tutorial -->
 
-Acid is one bass sound, sixteen steps, and somebody's hand on a filter. We will build it a part at a time so you can hear what each part does.
+An acid line is a bass line of sixteen steps in which some notes slide into the next one and a low-pass filter opens and closes. This tutorial builds one in six stages, with one change of the sound in each.
 
-## Sixteen steps
+## What you make
 
-Start with a plain line. The preset is ACID BOX: one oscillator into a filter that rings. `n` is a note's key number, and 33 is a low A.
+You make a song with a bass line, a filter that moves over four bars, a drum pattern and a second line made by a mangle. By the end you can write slides and accents, set a filter from a pad, and draw a lane from a formula.
+
+## Before you start
+
+- Open this chapter in the Studio, so that the cells can run.
+- Run the cells in order. Click **RUN** on a cell to run it and to hear the song.
+- Read [Notes](notes.md) first if steps and velocity are new to you.
+
+## Write sixteen plain steps
+
+This cell makes an empty song, loads the bass sound `Acid bass` and writes one short note on each step. `n` is the pitch, and 33 is a low A. The list `line` holds how many semitones each note is above it.
 
 ```spl
 use "songs"
@@ -18,7 +28,7 @@ song.scale value="MINOR"
 
 track.select t=1
 track.mode v=1
-preset.load for="patch" name="ACID BOX" t=1
+preset.load for="patch" name="Acid bass" t=1
 let line = [0, 0, 12, 0, 3, 0, 10, 12, 0, 0, 7, 0, 5, 3, 0, 10]
 let notes = []
 for up in line as s
@@ -28,13 +38,13 @@ note.add notes=notes
 pattern.name value="PLAIN"
 ```
 
-It is even, and a little dull. Every note is the same length and the same weight.
+Listen to the line go round twice. Every note has the same length and the same velocity.
 
-## Slides and accents
+## Add slides and accents
 
-A slide holds a note into the next, so the pitch glides and the filter is not struck again. An accent hits harder and pushes the filter open. In a note these are `g: 1` and `a: 1`.
+A slide joins a note to the one before it. The pitch glides, and the envelope of the filter does not start again. The step before a slide needs a note. An accent plays a note harder and opens the filter further. In a note, `g: 1` is a slide and `a: 1` is an accent.
 
-A function keeps the pattern in one place. Below, `_` in the third line slides into the step and `^` accents it.
+The function in this cell makes a line from three lists. In the second, a full stop is a rest. In the third, `_` marks a slide and `^` an accent.
 
 ```spl
 def acid(ups, gates, marks)
@@ -44,7 +54,6 @@ def acid(ups, gates, marks)
       let x = {s: s, n: 33 + up, l: 1, v: 92}
       if marks[s] == "_"
         x.g = 1
-        x.l = 2
       end
       if marks[s] == "^"
         x.a = 1
@@ -57,15 +66,19 @@ def acid(ups, gates, marks)
 end
 ```
 
+This cell replaces the plain notes.
+
 ```spl
 pattern.clear
-note.add notes=acid(line, "xx.xxxxx.xxxx.xx", "^.._^..._..^._.^")
+note.add notes=acid(line, "xx.xxxxx.xxxx.xx", "^..._^._...^_..^")
 pattern.name value="SLID"
 ```
 
-## The hand on the filter
+Listen for the glides into steps 5, 8 and 13, and for the louder notes, which are brighter as well.
 
-Now the part everyone waits for. Press RUN on the box after the controls, then drag across the pad. Left to right opens the filter. Up makes it ring.
+## Set the filter
+
+This cell makes the controls. **Cutoff** is the frequency above which the filter takes the sound away. **Ring** is the resonance, which makes the filter louder at that frequency.
 
 ```spl
 use "widgets"
@@ -74,6 +87,8 @@ let bite = knob("bite", "Envelope", 0, 63, 38)
 let dirt = knob("dirt", "Drive", 0, 100, 35)
 ```
 
+This cell gives the values to the sound.
+
 ```spl
 patch.value key="cut" value=20 + round(squelch.x * 0.9)
 patch.value key="res" value=round(squelch.y * 1.2)
@@ -81,14 +96,16 @@ patch.value key="fenv" value=bite.value
 patch.value key="drive" value=dirt.value
 ```
 
-## A hand that is written down
+Drag across the pad from left to right. The sound gets brighter. Drag up, and a whistle appears at the cutoff. Turn **Envelope** up to make each note open the filter further.
 
-A lane is a row of values under a pattern, one a step. This one makes the pattern four bars long and turns the cutoff up and back with a sine.
+## Write the filter as a lane
+
+A lane is a row of values under a pattern, with one for each step. This cell makes the pattern four bars long and writes one turn of a sine wave as the lane of the cutoff.
 
 ```spl
 let four = []
 for bar in range(4)
-  four = four + shift_notes(acid(line, "xx.xxxxx.xxxx.xx", "^.._^..._..^._.^"), bar * 16)
+  four = four + shift_notes(acid(line, "xx.xxxxx.xxxx.xx", "^..._^._...^_..^"), bar * 16)
 end
 pattern.clear
 pattern.len value=64
@@ -101,14 +118,14 @@ lane("CUTOFF", turn)
 turn
 ```
 
-The plot is the lane itself. A cell that ends with a value shows it.
+The plot under the cell shows the lane. Listen for the filter, which is widest in the middle of the four bars.
 
-## The room it is played in
+## Add drums and a second line
 
-A kick on every beat, a clap, hats, and a second voice from the ACID mangle, which makes a line up from a seed and keeps it.
+This cell adds a drum pattern and a second acid sound on another track. The second track has an [`ACID` mangle](mangles.md), which makes a line from a seed. The same seed gives the same line.
 
 ```spl
-drums(0, "KIT", "CLUB", 72, [0, 0, 8])
+drums(0, "KIT", "Club kit", 72, [0, 0, 8])
 beat("ROOM", {
   K: "x...x...x...x...",
   C: "....x.......x...",
@@ -117,8 +134,8 @@ beat("ROOM", {
 }, 104, 66, 120, 0)
 
 setup(2, 1, "ANSWER", 34, [30, 0, 14])
-preset.load for="patch" name="ACID RUBBER" t=2
-preset.load for="fx" slot=0 name="ECHO 1/8 DOT"
+preset.load for="patch" name="Acid bass" t=2
+preset.load for="fx" slot=0 name="Dotted-eighth echo"
 track.pan t=2 value=26
 note.add notes=[{s: 0, n: 45, l: 1, v: 100}]
 mangle.add type="ACID"
@@ -127,4 +144,11 @@ mangle.param i=0 k="density" value=55
 mangle.param i=0 k="lock" value=1
 ```
 
-Change the seed to any other number for a different answer. A song about this, with its parts coming and going, is [ACID LINE](#/source/songs/acid-line).
+Listen for the second line, at the right and with an echo. Change `value=88` after `"seed"` to another number and run the cell again to get another line.
+
+## Where to go next
+
+- [Follow along: Acid house](play-acid.md): the same style with a grid of switches.
+- [Filters](filters.md): every kind of filter and its controls.
+- [Automation](automation.md): lanes drawn by hand.
+- [Acid line](#/source/songs/acid-line): a whole song of this kind, as a script.

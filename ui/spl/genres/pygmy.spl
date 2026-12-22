@@ -1,31 +1,39 @@
-# PYGMY, CENTRAL AFRICAN · 108 BPM, straight, 4/4, in A# ION.
-# Run from an empty machine: node tools/genres.js pygmy
-use "genres"
-use "grooves"
-
-genre("PYGMY", "BARBERSHOP")
-tradition("CENTRAL AFRICAN")
-tempo(108, 0)
-meter("4/4")
-key("A#", "ION", "PMAJ")
-harmony("SEVENS", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_barbershop())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:BASS SINGERS", "BASS SINGERS", 0, -13, 0)
-chair3("VOICE:CHOIR AAH", "CHOIR", "SINGER", "STAB", -29, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "HOLD", "NONE", -24, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 0, 35, "VIB", 1, "FREE", 10)
-rules(0, 1, 3, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1958, "Epulu", "stellate")
-placed(0.3685, 0.6922, "near BARBERSHOP", ["BARBERSHOP", "ISORHYTHM", "FRANCO-FLEMI", "ARS NOVA", "SKOLION", "JUBILEE QT"])
+# PYGMY: four parts, each a short pattern of its own that is sung round and varied, fitting into the gaps of the
+# others, with yodelled leaps and hand claps.
+let genre = {
+  name: "PYGMY", group: "CENTRAL AFRICAN", year: 1958, place: "Epulu", tempo: [92, 116],
+  meter: "12/8", key: "A#", tune_scale: "penta major",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
+    settle: true, lean: true,
+  },
+  form: {plan: "dance", even: true},
+  practice: "interlock",
+  dials: {leaps: 45, varies: 25, imitation: 30, layers: 35, claps: 25, cross: 40},
+  drums: {
+    clap: [0, 3, 6, 9],
+    tom: [{at: 2, chance: 60}, 5, {at: 8, chance: 60}, 11],
+    kit: "Hand drum kit, model", level: -14, reverb: 20,
+  },
+  bass: {
+    sound: "Bass choir, sung", player: "BASS SINGERS",
+    line: [[0, 1, 2], [5, 3, 1], [6, 1, 2], [11, 2, 1]],
+    level: -13, reverb: 31,
+  },
+  chords: {
+    sound: "Alto trio, sung", player: "CHOIR",
+    line: [[1, 5, 1], [3, 8, 1], [4, 5, 1], [7, 6, 1], [9, 8, 1], [10, 5, 1]],
+    plays: "line", level: -29, pan: 2, reverb: 41,
+  },
+  lead: {
+    sound: "Soprano quartet, sung", player: "CHOIR",
+    line: [[[0, 8, 1], [1, 3, 1], [2, 8, 1], [5, 6, 2], [8, 5, 1], [9, 2, 2]], [[2, 5, 1], [3, 9, 2], [6, 5, 1], [7, 8, 1], [10, 6, 1], [11, 3, 1]]],
+    sings: "SACRED HARP", level: -24, pan: 24, reverb: 37, moves: {shape: "vibrato", depth: 1},
+  },
+  voice: {
+    sound: "Soprano, sung",
+    line: [[0, 5, 1], [2, 6, 1], [4, 8, 2], [8, 6, 1], [10, 5, 1]],
+    level: -6,
+  },
+  style: {sound: "choral", mix: "AFRO", glue: 3},
+}

@@ -1,32 +1,38 @@
-# PIZZICA, FOLK · 138 BPM, swung 75, 4/4, in A# AEO.
-# Run from an empty machine: node tools/genres.js pizzica
-use "genres"
-use "grooves"
-
-genre("PIZZICA", "POLKA")
-tradition("FOLK")
-tempo(138, 75)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("A#", "AEO", "AEO")
-harmony("PLAIN", "NONE")
-form("DANCE", 8)
-verse(cycle("ONE"))
-chorus(cycle("STORM"))
-bridge(cycle("SWELL"))
-
-drums({K: four(), H: "xx.xxx.xxx.xxx.x"})
-themes([".5.....1.551--51", "..3...1...3...1.", "1....87..7.353.."])
-
-drummer("DRUM:DRUM KIT", "STD", -5, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 23, 0)
-chair3("ANALOG:VIOLIN", "VIOLIN", "HORN", "STAB", -4, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -12, 2)
-colour(0, "OFF", 0, 0, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 40, 60, 0, 0, 20, "TREM", 16, "8", -10)
-colour(3, "OFF", 0, 0, 0, 10, 30, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "HARM", "SQUARE"])
-
-began(1959, "Galatina", "stellate")
-placed(0.2654, 0.6815, "near POLKA", ["POLKA", "BANDA", "NORTENO", "CORRIDOS", "SCHLAGER"])
+# PIZZICA: a fast six on the tambourine that does not let up, fiddle and squeezebox over two chords.
+let genre = {
+  name: "PIZZICA", group: "FOLK", year: 1959, place: "Galatina", tempo: [168, 192],
+  meter: "6/8",
+  feel: {loose: true},
+  key: "A#", scale: "minor", tune_scale: "minor",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 5, 1], [1, 5, 1, 1]], chorus: [[4, 1, 5, 1], [1, 7, 5, 1]],
+    bridge: [4, 3, 7, 1],
+  },
+  form: {plan: "dance", even: true},
+  dials: {trills: 15, unison: 20, busy: 58, claps: 20, hurries: 20, accents: 35},
+  drums: {
+    kick: [{at: 0, hard: true}, 6],
+    hat: [0, 2, 4, 6, 8, 10],
+    open_hat: [{at: 4, chance: 40}, {at: 10, chance: 40}],
+    rim: [4, 10],
+    kit: "Room kit, sampled", level: -5, reverb: 18,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 4], [6, 5, 4]],
+    level: 23, effect: {type: "warm", amount: 30, mix: 50},
+  },
+  chords: {
+    sound: {"Accordion, sampled": 4, "Steel guitar, sampled": 2}, player: "VIOLIN",
+    line: [[0, 3, 2], [4, 3, 1], [6, 3, 2], [10, 3, 1]],
+    level: -4, pan: -19, reverb: 23, effect: {type: "chorus", amount: 40, mix: 60},
+    moves: {shape: "tremolo", depth: 16, every: "1/8"},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[[0, 5, 2], [2, 5, 2], [4, 4, 2], [6, 3, 4], [10, 2, 2]], [[0, 8, 4], [4, 7, 2], [6, 5, 2], [8, 4, 2], [10, 3, 2]]],
+    phrases: "pairs", in_thirds: true, sings: "FOLK", level: -12, dark: 2, pan: -4, echo: 10,
+    reverb: 32, moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "folk", mix: "FOLK"},
+}

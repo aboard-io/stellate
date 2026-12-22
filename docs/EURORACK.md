@@ -66,6 +66,14 @@ outputs and knobs on the panel. `dialed` gives a knob its start, unit and reach:
 `beat`, `switch`, or names such as `SAW/PULSE`. The source is kept in the song with the rack.
 [euro.spl](../ui/spl/libraries/modular/euro.spl) has the rest.
 
+`capped(f, "fold", "lg", "red")` says how a knob looks. The panel widens to hold it, in whole HP.
+
+- Size: `sm`, `md` or `lg`. A large one has numbers round it.
+- Cap: `skirt`, `bar`, `dial`, `mini`, `black`, `pale`, `red`, `orange`, `yellow`, `green`, `navy` or `violet`.
+
+A knob that does not say is small, with its drawer's cap. On the modules here the pitch or the cutoff is large, a resonance is
+red, a drive orange, a decay green, and an amount a cord moves by is yellow.
+
 ## Limits
 
 - One voice holds 512 instructions, 256 values and 32 filters. The page shows the instructions. The largest patch here takes
@@ -93,6 +101,7 @@ Those with the engine's models, measured later on a busy machine where `eurorack
 | Empty jacks and fixed sums folded away before compiling | `lean` in `ui/os/core/rack-passes.js` |
 | The modules | `ui/spl/libraries/modular/euro*.spl` |
 | The patches | `ui/spl/racks/eurorack*.spl` |
+| The caps, scales and colours | `ui/kit/rack-faces.js` |
 | Tests | `tests/eurorack.test.mjs`, `tests/browser/eurorack.mjs` |
 
 It replaces the rig of Web Audio modules that was at this address.

@@ -97,10 +97,12 @@
    "name": "composer",
    "dir": "..",
    "optional": true,
-   "about": "The Stellate band composer (stellate.js): it adds S88.band to the engine's S88. Optional: a build without it loads without it. It loads after doc, whose S88Names names the scenes it makes.",
+    "about": "The Stellate band composer (stellate.js): it adds S88.band to the engine's S88; genre-spl.js reads and writes a genre as SPL. Optional: a build without it loads without it. It loads after doc, whose S88Names names the scenes it makes.",
    "exports": [
     "S88DronePrograms",
     "S88DroneVoices",
+    "S88GenreDials",
+    "S88GenreSpl",
     "S88S85"
    ],
    "uses": [
@@ -108,10 +110,24 @@
     "doc"
    ],
    "files": [
+    "genre-dials.js",
+    "genre-spl.js",
     "stellate.js",
     "drone-programs.js",
     "drone-voices.js",
     "stellate-85-voices.js"
+   ]
+  },
+  {
+   "name": "library",
+   "dir": "..",
+   "about": "The library (library.js): one index of every sound, kit, effect, phrase and part, by the names they have and the ones they had (docs/PRESET-LIBRARY.md).",
+   "exports": [
+    "S88Library"
+   ],
+   "uses": [],
+   "files": [
+    "library.js"
    ]
   },
   {
@@ -151,7 +167,8 @@
     "composer",
     "host",
     "music",
-    "doc"
+    "doc",
+    "library"
    ],
    "files": [
     "state.js",
@@ -201,7 +218,9 @@
     "host",
     "music",
     "doc",
-    "core"
+    "library",
+    "core",
+    "composer"
    ],
    "files": [
     "common.js",
@@ -491,6 +510,7 @@
   "os/doc/schema.js",
   "os/doc/edits.js",
   "os/doc/store.js",
+  "library.js",
   "os/core/state.js",
   "os/core/defs.js",
   "os/core/transport.js",

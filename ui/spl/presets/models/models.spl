@@ -1,0 +1,174 @@
+# MODELS: the parts of the Material engine and the Neural 9 editor (ui/model-kit.js), by id. The names there are the
+# engine's; here is what each is called in the library and where it stands.
+use "presets"
+let presets = []
+push(presets, entry({name: "Sine wave", ref: "classic0", cat: "Synth", group: "Lead",
+  about: "A plain sine, the simplest tone there is."}))
+push(presets, entry({name: "Triangle wave", ref: "classic1", cat: "Synth", group: "Lead",
+  about: "A triangle: soft, with a few odd harmonics."}))
+push(presets, entry({name: "Saw wave", ref: "classic2", cat: "Synth", group: "Lead",
+  about: "A saw: every harmonic, bright."}))
+push(presets, entry({name: "Pulse wave", ref: "classic3", cat: "Synth", group: "Lead",
+  about: "A pulse: hollow, or thin as it narrows."}))
+push(presets, entry({name: "Violin", ref: "violin", cat: "Strings", group: "Violin",
+  about: "A bowed violin."}))
+push(presets, entry({name: "Viola", ref: "viola", cat: "Strings", group: "Viola",
+  about: "A bowed viola."}))
+push(presets, entry({name: "Cello", ref: "cello", cat: "Strings", group: "Cello",
+  about: "A bowed cello."}))
+push(presets, entry({name: "Double bass", ref: "arcoBass", cat: "Strings", group: "Double bass",
+  about: "A bowed double bass."}))
+push(presets, entry({name: "Oboe", ref: "oboe", cat: "Woodwind", group: "Oboe and bassoon",
+  about: "A double reed on a narrow cone."}))
+push(presets, entry({name: "English horn", ref: "englishHorn", cat: "Woodwind", group: "Oboe and bassoon",
+  about: "A fifth under the oboe."}))
+push(presets, entry({name: "Bassoon", ref: "bassoon", cat: "Woodwind", group: "Oboe and bassoon",
+  about: "A double reed on a long cone."}))
+push(presets, entry({name: "Contrabassoon", ref: "contra", cat: "Woodwind", group: "Oboe and bassoon",
+  about: "An octave under the bassoon."}))
+push(presets, entry({name: "Clarinet", ref: "clarinet", cat: "Woodwind", group: "Clarinet",
+  about: "A single reed on a straight tube."}))
+push(presets, entry({name: "Bass clarinet", ref: "bassClarinet", cat: "Woodwind", group: "Clarinet",
+  about: "An octave under the clarinet."}))
+push(presets, entry({name: "Flute", ref: "flute", cat: "Woodwind", group: "Flute",
+  about: "A jet of breath across an edge."}))
+push(presets, entry({name: "Piccolo", ref: "piccolo", cat: "Woodwind", group: "Flute",
+  about: "An octave above the flute."}))
+push(presets, entry({name: "Recorder", ref: "recorder", cat: "Woodwind", group: "Flute",
+  about: "A windway that aims the breath."}))
+push(presets, entry({name: "Pan pipes", ref: "panpipes", cat: "Woodwind", group: "Flute",
+  about: "A stopped tube for each note."}))
+push(presets, entry({name: "Shakuhachi", ref: "shakuhachi", cat: "Woodwind", group: "Flute",
+  about: "A wide mouth and a lot of breath."}))
+push(presets, entry({name: "Ocarina", ref: "ocarina", cat: "Woodwind", group: "Flute",
+  about: "A closed vessel."}))
+push(presets, entry({name: "Accordion", ref: "accordion", cat: "Keys", group: "Accordion and reeds",
+  about: "Banks of steel tongues."}))
+push(presets, entry({name: "Harmonica", ref: "harmonica", cat: "Keys", group: "Accordion and reeds",
+  about: "Brass tongues and the player's mouth."}))
+push(presets, entry({name: "Reed organ", ref: "reedOrgan", cat: "Keys", group: "Accordion and reeds",
+  about: "Free reeds in a wooden box."}))
+push(presets, entry({name: "Melodica", ref: "melodica", cat: "Keys", group: "Accordion and reeds",
+  about: "Free reeds blown from a keyboard."}))
+push(presets, entry({name: "Pipe organ, flutes", ref: "pipeFlute", cat: "Keys", group: "Organ",
+  about: "The organ's soft flute ranks."}))
+push(presets, entry({name: "Pipe organ, principals", ref: "pipeOrgan", cat: "Keys", group: "Organ",
+  about: "The organ's plain open ranks."}))
+push(presets, entry({name: "Pipe organ, full", ref: "pipeFull", cat: "Keys", group: "Organ",
+  about: "Every rank drawn."}))
+push(presets, entry({name: "Tonewheels, ballad", ref: "wheelsBallad", cat: "Keys", group: "Organ",
+  about: "Few drawbars and a slow rotary."}))
+push(presets, entry({name: "Tonewheels, jazz", ref: "wheelsJazz", cat: "Keys", group: "Organ",
+  about: "The low three drawbars and percussion."}))
+push(presets, entry({name: "Tonewheels, shout", ref: "wheelsShout", cat: "Keys", group: "Organ",
+  about: "Every drawbar and a fast rotary."}))
+push(presets, entry({name: "Conga", ref: "conga", cat: "Drums", group: "Tuned drum",
+  about: "A tall drum struck by hand."}))
+push(presets, entry({name: "Bongo", ref: "bongo", cat: "Drums", group: "Tuned drum",
+  about: "A small high hand drum."}))
+push(presets, entry({name: "Tabla, dayan", ref: "dayan", cat: "Drums", group: "Tuned drum",
+  about: "The tabla's tuned right-hand drum."}))
+push(presets, entry({name: "Tabla, bayan", ref: "bayan", cat: "Drums", group: "Tuned drum",
+  about: "The tabla's low left-hand drum."}))
+push(presets, entry({name: "Djembe", ref: "djembe", cat: "Drums", group: "Tuned drum",
+  about: "A goblet drum struck by hand."}))
+push(presets, entry({name: "Frame drum", ref: "frame", cat: "Drums", group: "Tuned drum",
+  about: "A wide shallow drum."}))
+push(presets, entry({name: "Shaker", ref: "shaker", cat: "Drums", group: "Tuned drum",
+  about: "Loose beads in a shell."}))
+push(presets, entry({name: "Tambourine", ref: "tambourine", cat: "Drums", group: "Tuned drum",
+  about: "Jingles on a frame."}))
+push(presets, entry({name: "Church bell", ref: "churchBell", cat: "Mallets", group: "Bells",
+  about: "A cast bell and its slow beats."}))
+push(presets, entry({name: "Grand piano", ref: "piano_grand3", cat: "Keys", group: "Piano",
+  about: "Hammers, strings and a soundboard."}))
+push(presets, entry({name: "Nylon guitar", ref: "gtr_nylon", cat: "Guitar", group: "Acoustic guitar",
+  about: "A classical guitar."}))
+push(presets, entry({name: "Steel guitar", ref: "gtr_steel", cat: "Guitar", group: "Acoustic guitar",
+  about: "A flat-top guitar."}))
+push(presets, entry({name: "Electric guitar", ref: "gtr_elec", cat: "Guitar", group: "Electric guitar",
+  about: "A solid body through its pickup."}))
+push(presets, entry({name: "Finger bass", ref: "gtr_ebass", cat: "Bass", group: "Electric bass",
+  about: "An electric bass, fingered."}))
+push(presets, entry({name: "Picked bass", ref: "gtr_pbass", cat: "Bass", group: "Electric bass",
+  about: "An electric bass, picked."}))
+push(presets, entry({name: "Upright bass", ref: "gtr_upright", cat: "Bass", group: "Upright bass",
+  about: "A double bass, plucked."}))
+push(presets, entry({name: "Trumpet", ref: "brs_trumpet", cat: "Brass", group: "Trumpet",
+  about: "Lips, a mouthpiece and a narrow bore."}))
+push(presets, entry({name: "Flugelhorn", ref: "brs_flugel", cat: "Brass", group: "Trumpet",
+  about: "A wider, darker trumpet."}))
+push(presets, entry({name: "Trombone", ref: "brs_trombone", cat: "Brass", group: "Trombone",
+  about: "A slide in place of valves."}))
+push(presets, entry({name: "French horn", ref: "brs_horn", cat: "Brass", group: "Horn",
+  about: "A long narrow bore."}))
+push(presets, entry({name: "Tuba", ref: "brs_tuba", cat: "Brass", group: "Tuba",
+  about: "The widest bore."}))
+push(presets, entry({name: "Soprano sax", ref: "wnd_soprano", cat: "Woodwind", group: "Saxophone",
+  about: "The smallest common saxophone."}))
+push(presets, entry({name: "Alto sax", ref: "wnd_alto", cat: "Woodwind", group: "Saxophone",
+  about: "The alto saxophone."}))
+push(presets, entry({name: "Tenor sax", ref: "wnd_tenor", cat: "Woodwind", group: "Saxophone",
+  about: "The tenor saxophone."}))
+push(presets, entry({name: "Baritone sax", ref: "wnd_bari", cat: "Woodwind", group: "Saxophone",
+  about: "The low saxophone."}))
+push(presets, entry({name: "Tine piano", ref: "ep_tine", cat: "Keys", group: "Electric piano",
+  about: "A hammer on a tine beside a coil."}))
+push(presets, entry({name: "Reed piano", ref: "ep_reed", cat: "Keys", group: "Electric piano",
+  about: "A hammer on a reed in a charged plate."}))
+push(presets, entry({name: "Clav", ref: "ep_clav", cat: "Keys", group: "Harpsichord and clav",
+  about: "Strings pinned to an anvil."}))
+push(presets, entry({name: "Cathedral organ", ref: "org_pipe", cat: "Keys", group: "Organ",
+  about: "A large pipe organ."}))
+push(presets, entry({name: "Tonewheel organ", ref: "org_tonewheel", cat: "Keys", group: "Organ",
+  about: "A tonewheel organ."}))
+push(presets, entry({name: "Positive organ", ref: "org_combo", cat: "Keys", group: "Organ",
+  about: "A small, bright pipe organ."}))
+push(presets, entry({name: "Violin, fitted", ref: "str_violin", cat: "Strings", group: "Violin",
+  about: "A violin fitted to recordings."}))
+push(presets, entry({name: "Cello, fitted", ref: "str_cello", cat: "Strings", group: "Cello",
+  about: "A cello fitted to recordings."}))
+push(presets, entry({name: "Chamber strings", ref: "str_chamber", cat: "Strings", group: "Section",
+  about: "A small string section."}))
+push(presets, entry({name: "Flute, fitted", ref: "wnd_flute", cat: "Woodwind", group: "Flute",
+  about: "A concert flute fitted to recordings."}))
+push(presets, entry({name: "Marimba", ref: "mal_marimba", cat: "Mallets", group: "Mallets",
+  about: "Rosewood bars over tubes."}))
+push(presets, entry({name: "Vibraphone", ref: "mal_vibes", cat: "Mallets", group: "Mallets",
+  about: "Aluminium bars over tubes."}))
+push(presets, entry({name: "Jazz kick", ref: "ad_jkick", cat: "Drums", group: "Tuned drum",
+  about: "A small bass drum, left open."}))
+push(presets, entry({name: "Room kick", ref: "ad_rkick", cat: "Drums", group: "Tuned drum",
+  about: "A bass drum in a room."}))
+push(presets, entry({name: "Jazz snare", ref: "ad_jsnare", cat: "Drums", group: "Tuned drum",
+  about: "A light snare drum."}))
+push(presets, entry({name: "Room snare", ref: "ad_rsnare", cat: "Drums", group: "Tuned drum",
+  about: "A snare drum in a room."}))
+push(presets, entry({name: "Brush snare", ref: "ad_brush", cat: "Drums", group: "Tuned drum",
+  about: "A snare drum with brushes."}))
+push(presets, entry({name: "Jazz tom", ref: "ad_jtom", cat: "Drums", group: "Tuned drum",
+  about: "A small tom."}))
+push(presets, entry({name: "Floor tom", ref: "ad_ftom", cat: "Drums", group: "Tuned drum",
+  about: "A large low tom."}))
+push(presets, entry({name: "Side stick", ref: "ad_rim", cat: "Drums", group: "Tuned drum",
+  about: "The stick laid across the rim."}))
+push(presets, entry({name: "Closed hat", ref: "ad_jhat", cat: "Drums", group: "Tuned drum",
+  about: "A pair of hi-hats, shut."}))
+push(presets, entry({name: "Open hat", ref: "ad_johat", cat: "Drums", group: "Tuned drum",
+  about: "A pair of hi-hats, open."}))
+push(presets, entry({name: "Jazz ride", ref: "ad_jride", cat: "Drums", group: "Tuned drum",
+  about: "A ride cymbal."}))
+push(presets, entry({name: "Crash", ref: "ad_crash", cat: "Drums", group: "Tuned drum",
+  about: "A crash cymbal."}))
+push(presets, entry({name: "Timpani", ref: "timpani", cat: "Drums", group: "Tuned drum",
+  about: "A tuned kettle drum."}))
+push(presets, entry({name: "Concert bass drum", ref: "bassDrum", cat: "Drums", group: "Tuned drum",
+  about: "A large orchestral bass drum."}))
+push(presets, entry({name: "Bass singer", ref: "singer0", cat: "Voice", group: "Solo voice",
+  about: "A bass voice."}))
+push(presets, entry({name: "Tenor singer", ref: "singer1", cat: "Voice", group: "Solo voice",
+  about: "A tenor voice."}))
+push(presets, entry({name: "Alto singer", ref: "singer2", cat: "Voice", group: "Solo voice",
+  about: "An alto voice."}))
+push(presets, entry({name: "Soprano singer", ref: "singer3", cat: "Voice", group: "Solo voice",
+  about: "A soprano voice."}))

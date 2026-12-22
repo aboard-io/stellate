@@ -1,0 +1,358 @@
+// STELLATE 88: a genre as a small SPL program, `let genre = {...}` (ui/spl/genres), and the record the band plays from it.
+// One table of fields (FIELDS) says how each is written, read, checked and offered, so that the two never differ:
+//   read(record) gives the whole map; make(map) gives the record, or what is wrong and where
+//   resolve(map, of) lays a map over its parent (`from`) and what it blends in; differ(parent, map) is what is left to say
+//   write(map) is the script; put(source, path, value) changes one field of a script and leaves the rest as it was typed
+// No screen and no engine: tools/genres.js, the Studio's genre page and the tests all use it.
+(function (root) {
+'use strict';
+const { DIALS } = root.S88GenreDials || require('./genre-dials.js');
+const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const flip = o => Object.fromEntries(Object.entries(o).map(([a, b]) => [b, a]));
+const isMap = x => x != null && typeof x === 'object' && !Array.isArray(x);
+const copy = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const num = x => typeof x === 'number' && Number.isFinite(x);
+
+// ---- the words a script uses, and the record's codes for them
+const WORDS = {
+  scale: { major: 'ION', dorian: 'DOR', phrygian: 'PHR', lydian: 'LYD', mixolydian: 'MIX', minor: 'AEO', 'harmonic minor': 'HAR', 'penta major': 'PMAJ', hijaz: 'HIJAZ', shur: 'SHUR', homayun: 'HOMAYUN', chahargah: 'CHAHARGAH', pelog: 'PELOG' },
+  voicing: { triads: 'PLAIN', sevenths: 'SEVENS', ninths: 'NINE', dominant: 'DOM7', jazz: 'JAZZ' },
+  follow: { degree: 'DEG', semitone: 'SEMI', stay: 'NONE' },
+  plays: { chords: 'STAB', line: 'LINE' },
+  phrases: { vary: 'VARY', long: 'LONG', hold: 'HOLD', pairs: 'AABB' },
+  effect: { warm: 'SOFT', hard: 'HARD', fuzz: 'FUZZ', crush: 'CRUSH', chorus: 'CHOR', phaser: 'PHASR', flanger: 'FLANG' },
+  wave: { tremolo: 'TREM', wobble: 'WOB', vibrato: 'VIB' },
+  energy: { auto: 'AUTO', rise: 'RISE', fall: 'FALL', arc: 'ARC', wave: 'WAVE', flat: 'FLAT' },
+  amp: { clean: 'CLEAN', wah: 'WAH', jazz: 'JAZZ', drive: 'DRIVE', crunch: 'CRUNCH', fuzz: 'FUZZ', nylon: 'NYLON', wash: 'WASH' },
+  practice: { drone: 'DRONE', response: 'RESPONSE', interlock: 'INTERLOCK', flexible: 'FLEXIBLE' },
+};
+WORDS.tune_scale = Object.assign({}, WORDS.scale, { 'penta minor': 'PENT', blues: 'BLUES' });
+// the plans: the form, and the plan the rest of the composer goes by where a form is not one of its own
+const PLANS = { song: ['SONG'], arc: ['ARC'], dance: ['DANCE'], head: ['HEAD'], blues: ['BLUES'], dub: ['DUB'], aaba: ['HEAD', 'AABA'], strophic: ['SONG', 'STROPHIC'], rap: ['SONG', 'RAP'], punk: ['SONG', 'PUNK'], rondo: ['SONG', 'RONDO'], edm: ['DANCE', 'EDM'] };
+const LANES = { kick: 'K', snare: 'S', clap: 'C', hat: 'H', open_hat: 'O', tom: 'T', rim: 'R', bell: 'B' }, LANE_OF = flip(LANES);
+const ROLES = ['INTRO', 'VERSE', 'CHORUS', 'BRIDGE', 'BUILD', 'DROP', 'BREAK', 'HEAD', 'SOLO', 'TAG', 'OUTRO'];
+const METERS = { '4/4': 16, '3/4': 12, '12/8': 12, '2/4': 8, '6/8': 12, '5/4': 20, '5/8': 10, '7/8': 14, '9/8': 18, '3/8': 6 };
+const MEMBERS = ['drums', 'bass', 'chords', 'lead'], EXTRAS = { texture: 'KEYS', voice: 'LEAD' };
+const meterOf = r => r.meter === '128' ? '12/8' : r.meter[0] + '/' + r.meter.slice(1);
+const LIFTS = [0, -1, 1, 2, 3];
+
+// ---- the kinds of value: ok(v, field, ctx) is '' or what is wrong with it
+// what a chord can be, in the words a chart uses
+const QUALITIES = { major: 'MAJ', minor: 'MIN', '7': '7', maj7: 'MAJ7', m7: 'M7', dim: 'DIM', 'm7b5': 'M7B5', aug: 'AUG', sus2: 'SUS2', sus4: 'SUS4', '6': '6', m6: 'M6', '9': '9', add9: 'ADD9', m9: 'MIN9', '13': '13', '5': '5' };
+const list = (v, what) => Array.isArray(v) ? '' : 'needs a list ' + what;
+const whole = (lo, hi) => v => Number.isInteger(v) && v >= lo && v <= hi ? '' : 'needs a whole number from ' + lo + ' to ' + hi;
+const number = (lo, hi) => v => num(v) && v >= lo && v <= hi ? '' : 'needs a number from ' + lo + ' to ' + hi;
+const range = (lo, hi) => v => { const l = Array.isArray(v) ? v : [v]; return (l.length === 1 || l.length === 2) && l.every(x => Number.isInteger(x) && x >= lo && x <= hi) && !(l[1] < l[0]) ? '' : 'needs a number from ' + lo + ' to ' + hi + ', or [slowest, fastest]'.replace('slowest, fastest', 'least, most'); };
+const flag = v => typeof v === 'boolean' ? '' : 'needs true or false';
+const text = v => typeof v === 'string' ? '' : 'needs a text in quotes';
+const says = l => l.length < 3 ? l.join(' or ') : l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1];
+const word = words => v => typeof v === 'string' && Object.hasOwn(words, v.toLowerCase()) ? '' : 'needs ' + says(Object.keys(words));
+// one name, or several with how often each is chosen: {"TINE EP": 3, "GRAND PIANO": 1}
+const names = (v, has, what) => { const l = typeof v === 'string' ? [v] : isMap(v) && Object.keys(v).length ? Object.keys(v) : null; if (!l) return 'needs a ' + what + ', or several with how often each is chosen';
+  if (isMap(v) && !Object.values(v).every(w => num(w) && w > 0)) return 'needs a number above 0 after each ' + what; const no = has && l.find(x => !has(x)); return no ? 'has no ' + what + ' called ' + no : ''; };
+const steps = (v, f, c) => { const bad = list(v, 'of steps, counted from 0'); if (bad) return bad;
+  for (const h of v) { const at = isMap(h) ? h.at : h; if (!Number.isInteger(at) || at < 0) return 'needs steps counted from 0'; if (at >= c.steps) return 'has step ' + at + ', and a bar of ' + c.meter + ' ends at ' + (c.steps - 1);
+    if (isMap(h)) { const k = Object.keys(h).find(q => !['at', 'hard', 'chance'].includes(q)); if (k) return 'has a hit with ' + k + '. A hit takes at, hard and chance'; if (h.chance !== undefined && !(num(h.chance) && h.chance > 0 && h.chance <= 100)) return 'needs a chance from 1 to 100'; } } return ''; };
+const deep = v => Array.isArray(v) && Array.isArray(v[0]) && Array.isArray(v[0][0]);   // (several lines, one chosen for each song)
+const line = (v, f, c) => { if (deep(v)) return v.map(x => line(x, f, c)).find(Boolean) || ''; const bad = list(v, 'of notes, each [step, degree, length]'); if (bad) return bad; let end = 0;
+  for (const n of v) { if (!Array.isArray(n) || n.length !== 3 || !n.every(Number.isInteger)) return 'needs notes written [step, degree, length]'; const [s, d, l] = n;
+    if (s < 0 || l < 1 || s + l > c.steps * 4) return 'has a note at step ' + s + ' that does not fit in four bars'; if (s < end) return 'has two notes at step ' + s + '. One plays at a time'; if (d > 9 || d < -9) return 'has degree ' + d + '. Use 1 to 9, -1 for the note below 1, or 0 for a rest'; end = s + l; } return ''; };
+const degree = d => Number.isInteger(d) && d >= 1 && d <= 7;
+// a bar's chord: 2, or {chord: 2, as: "m7", then: 5}, whose then is another chord from the middle of the bar
+const chord = (d, inner) => { if (degree(d)) return ''; if (!isMap(d)) return 'needs chords by number, 1 to 7, a bar each'; const k = Object.keys(d).find(q => !['chord', 'as', 'then'].includes(q)); if (k) return 'has a chord with ' + k + '. A chord takes chord, as and then';
+  if (!degree(d.chord)) return 'needs a chord from 1 to 7'; if (d.as !== undefined && !Object.hasOwn(QUALITIES, d.as)) return 'has no chord called ' + d.as + '. Use ' + says(Object.keys(QUALITIES)); return d.then === undefined ? '' : inner ? 'has three chords in a bar. Use two' : chord(d.then, true); };
+const degrees = v => { if (Array.isArray(v) && Array.isArray(v[0])) return v.map(degrees).find(Boolean) || ''; return list(v, 'of chords, a bar each') || (v.length ? v.map(d => chord(d)).find(Boolean) || '' : 'needs chords by number, 1 to 7, a bar each'); };
+const chordIn = d => { if (!isMap(d)) return d - 1; const o = { d: d.chord - 1 }; if (d.as) o.q = QUALITIES[d.as]; if (d.then !== undefined) { const t = isMap(d.then) ? d.then : { chord: d.then }; o.d2 = t.chord - 1; if (t.as) o.q2 = QUALITIES[t.as]; } return o.q || o.d2 !== undefined ? o : o.d; };
+const chordOut = x => { if (typeof x === 'number') return x + 1; const o = { chord: x.d + 1 }; if (x.q) o.as = uncode(QUALITIES, x.q); if (x.d2 !== undefined) o.then = x.q2 ? { chord: x.d2 + 1, as: uncode(QUALITIES, x.q2) } : x.d2 + 1; return o; };
+const degreeOf = d => isMap(d) ? d.chord : d;
+const energy = v => Array.isArray(v) ? (v.length > 1 && v.every(x => num(x) && x >= 0 && x <= 100) ? '' : 'needs two or more numbers from 0 to 100') : word(WORDS.energy)(v);
+const code = (words, v) => words[String(v).toLowerCase()];
+const uncode = (words, c) => Object.keys(words).find(k => words[k] === c);
+const heaviest = v => isMap(v) ? Object.keys(v).reduce((a, b) => v[b] > v[a] ? b : a) : v;
+const caps = v => isMap(v) ? Object.entries(v).map(([k, w]) => [k.toUpperCase(), w]) : null;
+
+// a line's steps, as the record keeps them (a character a step), and back
+const lineText = (v, n) => { const long = Math.max(1, ...v.map(([s, , l]) => Math.ceil((s + l) / n))), a = Array(n * long).fill('.'); for (const [s, d, l] of v) { if (!d) continue; a[s] = d > 0 ? String(d) : String.fromCharCode(96 - d); for (let k = 1; k < l; ++k) a[s + k] = '-'; } return a.join(''); };
+const lineOf = (t, n) => { const out = []; [...String(t || '')].forEach((c, i) => { const last = out[out.length - 1]; if (/[1-9]/.test(c)) out.push([i, +c, 1]); else if (/[a-i]/.test(c)) out.push([i, 96 - c.charCodeAt(0), 1]); else if (c === '-' && last && last[0] + last[2] === i) ++last[2]; }); const last = out[out.length - 1]; if (last && String(t).length > n && last[0] + last[2] <= n) out.push([n, 0, n]); return out; };
+
+// ---- the fields: [path, how it is checked, read from the record, put on the record, what it is, the words it takes]
+/** @type {{ path: string, ok: Function, read: Function, put: Function, about: string, words?: object | string, own?: boolean }[]} */
+const FIELDS = [];
+const F = (path, ok, read, put, about, words) => FIELDS.push({ path, ok, read, put, about, words });
+const choose = r => r.choose || (r.choose = {});
+const flagged = (path, name, about) => F(path, flag, r => (r.flags || []).includes(name), (r, v) => { if (v) r.flags.push(name); }, about);
+const on = (path, key, about) => F(path, flag, r => !!r[key], (r, v) => { r[key] = v ? 1 : 0; }, about);
+
+F('name', v => text(v) || (/^[^"\\]{1,24}$/.test(v.trim()) ? '' : 'needs a name of 24 letters or fewer'), r => r.name, (r, v) => { r.name = v.trim().toUpperCase(); }, 'Its name');
+F('from', text, r => r.parent || undefined, (r, v) => { r.parent = v.toUpperCase(); }, 'The genre it starts from', 'genre');
+F('blend', v => isMap(v) && Object.values(v).every(x => num(x) && x > 0 && x < 100) ? '' : 'needs genres and how much of each, 1 to 99', r => r.blend, (r, v) => { r.blend = copy(v); }, 'Genres mixed in, and how much of each', 'genre');
+F('group', text, r => r.tradition, (r, v) => { r.tradition = v.toUpperCase(); }, 'Where it is listed');
+F('about', text, r => r.notes, (r, v) => { r.notes = v; }, 'What it is, in a sentence');
+F('tags', v => list(v, 'of words') || (v.every(x => typeof x === 'string') ? '' : 'needs words in quotes'), r => r.tags, (r, v) => { r.tags = copy(v); }, 'Other names people look for');
+F('year', whole(-50000, 2100), r => r.year, (r, v) => { r.year = v; }, 'When it began');
+F('place', text, r => r.place, (r, v) => { r.place = v; }, 'Where it began');
+F('dated', word({ stellate: 1, common: 1, parent: 1 }), r => r.yearSource, (r, v) => { r.yearSource = v.toLowerCase(); }, 'Whose date it is', { stellate: 1, common: 1, parent: 1 });
+F('tempo', range(20, 300), r => r.bpmLo && r.bpmHi > r.bpmLo ? [r.bpmLo, r.bpmHi] : r.bpm, (r, v) => { const l = [].concat(v); r.bpm = Math.round((l[0] + l[l.length - 1]) / 2); if (l[1] > l[0]) { r.bpmLo = l[0]; r.bpmHi = l[1]; } }, 'Beats a minute, or [slowest, fastest]');
+F('meter', v => Object.hasOwn(METERS, v) ? '' : 'needs ' + says(Object.keys(METERS)), meterOf, (r, v) => { r.meter = v.replace('/', ''); }, 'The beats in a bar', METERS);
+F('feel.swing', range(50, 75), r => r.choose?.swing || r.feel.swing, (r, v) => { const l = [].concat(v); r.feel.swing = Math.round((l[0] + l[l.length - 1]) / 2); if (l[1] > l[0]) choose(r).swing = l.slice(); }, 'How late the second of each pair comes: 50 even, 67 a triplet');
+F('feel.on', v => v === 8 || v === 16 ? '' : 'needs 8 or 16', r => r.feel.div, (r, v) => { r.feel.div = v; }, 'What swings: eighths or sixteenths', { 8: 1, 16: 1 });
+flagged('feel.loose', 'HUMAN', 'Players a little early or late');
+F('key', v => { const l = [].concat(v); return l.length && l.every(k => KEYS.includes(k)) ? '' : 'needs a note such as "A" or "C#", or a list of them'; }, r => r.choose?.key ? r.choose.key.map(k => KEYS[k]) : KEYS[r.key], (r, v) => { const l = [].concat(v).map(k => KEYS.indexOf(k)); r.key = l[0]; if (l.length > 1) choose(r).key = l; }, 'The home note, or a list to choose from', Object.fromEntries(KEYS.map(k => [k, 1])));
+F('scale', word(WORDS.scale), r => uncode(WORDS.scale, r.mode), (r, v) => { r.mode = code(WORDS.scale, v); }, 'What the chords are built on', WORDS.scale);
+F('tune_scale', word(WORDS.tune_scale), r => uncode(WORDS.tune_scale, r.subj), (r, v) => { r.subj = code(WORDS.tune_scale, v); }, 'What the lines walk on', WORDS.tune_scale);
+F('tuning', text, r => r.tuning?.name, (r, v, c) => { r.tuning = c.tuning ? copy(c.tuning(v)) : { name: v }; }, 'A tuning from Chords');
+F('harmony.voicing', word(WORDS.voicing), r => uncode(WORDS.voicing, r.chord), (r, v) => { r.chord = code(WORDS.voicing, v); }, 'How full the chords are', WORDS.voicing);
+F('harmony.follow', word(WORDS.follow), r => uncode(WORDS.follow, r.follow), (r, v) => { r.follow = code(WORDS.follow, v); }, 'How the lines move with the chords', WORDS.follow);
+['verse', 'chorus', 'bridge'].forEach((part, i) => F('harmony.' + part, degrees, r => r.choose?.cycles?.[i]?.map(c => c.map(chordOut)) || (r.changes?.[i] || r.cycles[i]).map(chordOut), (r, v) => { const l = (Array.isArray(v[0]) ? v : [v]).map(c => c.map(chordIn)); r.cycles[i] = l[0].map(x => isMap(x) ? x.d : x); if (l[0].some(isMap)) (r.changes ||= [null, null, null])[i] = l[0]; if (l.length > 1) (choose(r).cycles ||= {})[i] = l; }, 'The chords of a ' + part + ', a bar each'));
+on('harmony.held', 'hold', 'A chord that changes each bar lasts two');
+on('harmony.settle', 'anchor', 'Long notes move onto the chord');
+flagged('harmony.lean', 'LEAN', 'The bar before a change leans into it');
+flagged('harmony.split', 'SPLIT', 'A dominant shares its bar with the chord before it');
+on('harmony.blues', 'blues', 'Dominant chords under a blues-scale lead');
+on('harmony.major_home', 'majorTonic', 'A major chord on 1, whatever the scale');
+F('form.plan', v => names(v, x => Object.hasOwn(PLANS, x.toLowerCase()), 'plan'), r => r.choose?.plan ? Object.fromEntries(r.choose.plan) : Object.keys(PLANS).find(k => PLANS[k][1] === r.form && (r.form || PLANS[k][0] === r.plan)),
+  (r, v) => { const p = PLANS[heaviest(v).toLowerCase()]; r.plan = p[0]; if (p[1]) r.form = p[1]; if (isMap(v)) choose(r).plan = Object.entries(v).map(([k, w]) => [k.toLowerCase(), w]); }, 'The order of its sections', PLANS);
+F('form.bars', v => [8, 12, 16].includes(v) ? '' : 'needs 8, 12 or 16', r => r.secbars, (r, v) => { r.secbars = v; }, 'Bars in a full section', { 8: 1, 12: 1, 16: 1 });
+F('form.energy', energy, r => r.contour?.map(x => Math.round(x * 100)) || uncode(WORDS.energy, r.curve || 'AUTO'), (r, v) => { if (Array.isArray(v)) r.contour = v.map(x => x / 100); else if (v.toLowerCase() !== 'auto') r.curve = code(WORDS.energy, v); }, 'How full it is from start to end', WORDS.energy);
+flagged('form.even', 'SQUARE', 'No sections cut short or stretched, and no key change');
+F('form.sections', v => list(v, 'of sections') || v.map(s => !isMap(s) || !ROLES.includes(String(s.role).toUpperCase()) ? 'needs sections such as {role: "verse", bars: 8}' : s.bars !== undefined && !(Number.isInteger(s.bars) && s.bars >= 1 && s.bars <= 64) ? 'needs 1 to 64 bars in a section' : s.times !== undefined && !(Number.isInteger(s.times) && s.times >= 1 && s.times <= 8) ? 'needs 1 to 8 times for a section' : s.chance !== undefined && !(num(s.chance) && s.chance >= 1 && s.chance <= 100) ? 'needs a chance from 1 to 100' : '').find(Boolean) || '',
+  r => r.sections?.map(s => Object.assign({ role: s.role.toLowerCase() }, s.bars ? { bars: s.bars } : {}, s.reps > 1 ? { times: s.reps } : {}, s.keep < 100 ? { chance: s.keep } : {})), (r, v) => { if (v.length) r.sections = v.map(s => ({ role: s.role.toUpperCase(), bars: s.bars || 0, reps: s.times || 1, keep: s.chance ?? 100, use: [-1, -1, -1] })); }, 'Its own sections in order, in place of the plan');
+F('form.must', v => list(v, 'of sections') || (v.every(x => ROLES.includes(String(x).toUpperCase())) ? '' : 'needs sections: ' + ROLES.join(', ').toLowerCase()), r => r.must?.map(x => x.toLowerCase()), (r, v) => { if (v.length) r.must = v.map(x => x.toUpperCase()); }, 'Sections every song has');
+F('form.length', v => Array.isArray(v) && v.length === 2 && v.every(x => Number.isInteger(x) && x >= 0 && x < 1000) && v[0] <= v[1] ? '' : 'needs [least, most] bars', r => r.barsHi ? [r.barsLo || 0, r.barsHi] : undefined, (r, v) => { [r.barsLo, r.barsHi] = v; }, 'The bars in a song, [least, most]');
+F('form.key_change', v => LIFTS.includes(v) ? '' : 'needs -1 for never, 0 for now and then, or 1 to 3 semitones', r => r.lift || 0, (r, v) => { if (v) r.lift = v; }, 'The key change at the peak: -1 never, 0 now and then, 1 to 3 up', { '-1': 1, 0: 1, 1: 1, 2: 1, 3: 1 });
+F('practice', word(WORDS.practice), r => uncode(WORDS.practice, r.practice), (r, v) => { r.practice = code(WORDS.practice, v); }, 'How the players share the time', WORDS.practice);
+
+// how it is played apart from what is written: each a number from 0 to 100 (genre-dials.js)
+for (const d of Object.values(DIALS)) F('dials.' + d.name, whole(0, 100), r => r.dials?.[d.name], (r, v) => { (r.dials ||= {})[d.name] = v; }, d.about + (d.mid ? ', 50 as written' : ''));
+
+// the drummer's bar, and what always and never happens in it
+for (const [name, k] of Object.entries(LANES)) F('drums.' + name, steps, r => { const t = r.drums[k]; if (!t) return []; const p = r.chance?.[k] || {}; return [...t].flatMap((c, i) => c === '.' ? [] : [c === 'X' || p[i] ? Object.assign({ at: i }, c === 'X' ? { hard: true } : {}, p[i] ? { chance: p[i] } : {}) : i]); },
+  (r, v, c) => { if (!v.length) return; const a = Array(c.steps).fill('.'); for (const h of v) { const at = isMap(h) ? h.at : h; a[at] = h.hard ? 'X' : 'x'; if (h.chance && h.chance < 100) ((r.chance ||= {})[k] ||= {})[at] = h.chance; } r.drums[k] = a.join(''); }, 'The steps it plays on, from 0');
+const lanesOk = (v, f, c) => !isMap(v) ? 'needs drums and their steps, such as {kick: [0, 8]}' : Object.keys(v).find(k => !LANES[k]) ? 'has no drum called ' + Object.keys(v).find(k => !LANES[k]) : Object.values(v).map(s => steps(s, f, c)).find(Boolean) || '';
+for (const [when, about] of [['always', 'Steps a drum plays in every bar it is in'], ['never', 'Steps a drum stays off']]) F('drums.' + when, lanesOk, r => r[when] && Object.fromEntries(Object.entries(r[when]).map(([k, s]) => [LANE_OF[k], s.slice()])), (r, v) => { if (Object.keys(v).length) r[when] = Object.fromEntries(Object.entries(v).map(([k, s]) => [LANES[k], s.slice()])); }, about);
+F('drums.grooves', (v, f, c) => list(v, 'of other bars, such as {chance: 30, kick: [0, 10]}') || v.map(g => !isMap(g) || !(num(g.chance) && g.chance >= 1 && g.chance <= 99) ? 'needs a chance from 1 to 99 for each' : lanesOk(Object.fromEntries(Object.entries(g).filter(([k]) => k !== 'chance')), f, c)).find(Boolean) || '',
+  r => r.choose?.drums?.map(g => Object.assign({ chance: g.chance }, copy(g.lanes))), (r, v) => { if (v.length) choose(r).drums = v.map(({ chance, ...lanes }) => ({ chance, lanes: copy(lanes) })); }, 'Other bars a song may use, and how often');
+F('drums.then', (v, f, c) => list(v, 'of the bars after the first, such as [{kick: [0, 10]}]') || (v.length < 1 || v.length > 3 ? 'needs 1 to 3 bars' : v.map(b => lanesOk(b, f, c)).find(Boolean) || ''),
+  r => r.then?.map(b => Object.fromEntries(Object.entries(b).map(([k, l]) => [LANE_OF[k], l.map(h => h.hard || h.chance ? Object.assign({ at: h.at }, h.hard ? { hard: true } : {}, h.chance ? { chance: h.chance } : {}) : h.at)]))),
+  (r, v) => { r.then = v.map(b => Object.fromEntries(Object.entries(b).map(([k, l]) => [LANES[k], l.map(h => isMap(h) ? Object.assign({ at: h.at }, h.hard ? { hard: true } : {}, h.chance && h.chance < 100 ? { chance: h.chance } : {}) : { at: h })]))); }, 'The bars after the first, 1 to 3 of them, each the drums that differ');
+F('drums.plays', flag, r => !(r.flags || []).includes('NOKIT'), (r, v) => { if (!v) r.flags.push('NOKIT'); }, 'Whether there is a drummer');
+flagged('drums.rolls', 'ROLLS', 'The hat rolls at the end of a bar');
+flagged('drums.steady', 'STEADY', 'No small fill every fourth bar');
+flagged('drums.with_bass', 'LOCK', 'The hat keeps eighths while the bass is sparse');
+
+// the players
+F('drums.kit', (v, f, c) => names(v, c.kit, 'kit'), r => r.choose?.sounds?.[0] ? Object.fromEntries(r.choose.sounds[0]) : r.sounds[0].slice(4), (r, v) => { r.sounds[0] = 'KIT:' + heaviest(v); const l = isMap(v) ? Object.entries(v) : null; if (l) (choose(r).sounds ||= {})[0] = l; }, 'The kit', 'kit');
+['bass', 'chords', 'lead'].forEach((who, i) => { const m = i + 1;
+  F(who + '.sound', (v, f, c) => names(v, c.sound, 'sound'), r => r.choose?.sounds?.[m] ? Object.fromEntries(r.choose.sounds[m]) : r.sounds[m].slice(6), (r, v) => { r.sounds[m] = 'PATCH:' + heaviest(v); const l = isMap(v) ? Object.entries(v) : null; if (l) (choose(r).sounds ||= {})[m] = l; }, 'Its sound, or several and how often each is chosen', 'sound');
+  F(who + '.player', text, r => r.who[i], (r, v) => { r.who[i] = v.toUpperCase(); }, 'Who plays it');
+  F(who + '.line', line, r => r.choose?.themes?.[i]?.map(t => lineOf(t, METERS[meterOf(r)])) || lineOf(r.themes[i], METERS[meterOf(r)]), (r, v, c) => { const l = deep(v) ? v : [v]; r.themes[i] = lineText(l[0], c.steps); if (l.length > 1) (choose(r).themes ||= {})[i] = l.map(x => lineText(x, c.steps)); }, 'Its line: notes as [step, degree, length]');
+});
+on('bass.walks', 'walk', 'It walks in the solos');
+flagged('bass.slides', 'ACID', 'It slides into notes and leans on the beats');
+F('chords.plays', word(WORDS.plays), r => uncode(WORDS.plays, r.keys), (r, v) => { r.keys = code(WORDS.plays, v); }, 'Its line as chords, or as single notes', WORDS.plays);
+F('chords.amp', word(WORDS.amp), r => uncode(WORDS.amp, r.amp), (r, v) => { r.amp = code(WORDS.amp, v); }, 'The guitar\'s amplifier', WORDS.amp);
+F('lead.phrases', word(WORDS.phrases), r => uncode(WORDS.phrases, r.sent), (r, v) => { r.sent = code(WORDS.phrases, v); }, 'How its phrases go', WORDS.phrases);
+flagged('lead.in_thirds', 'HARM', 'A second voice in the choruses');
+flagged('lead.tremolo', 'TREM', 'Long notes are picked over and over');
+F('lead.sings', text, r => r.voice, (r, v) => { r.voice = v.toUpperCase(); }, 'How the singer sings', 'voice');
+MEMBERS.forEach((who, m) => {
+  const col = (i, zero) => [r => r.colour[m][i] || zero, (r, v) => { r.colour[m][i] = v; }];
+  F(who + '.level', whole(-60, 60), r => r.trim[m], (r, v) => { r.trim[m] = v; }, 'Louder or softer, in half decibels');
+  F(who + '.dark', whole(0, 3), r => r.tone[m], (r, v) => { r.tone[m] = v; }, 'How far the top is closed, 0 to 3');
+  F(who + '.pan', whole(-100, 100), ...col(9, 0), 'Left below 0, right above');
+  F(who + '.chorus', whole(0, 127), ...col(3, 0), 'How much goes to the chorus');
+  F(who + '.echo', whole(0, 127), ...col(4, 0), 'How much goes to the echo');
+  F(who + '.reverb', whole(0, 127), ...col(5, 0), 'How much goes to the reverb');
+  const part = (path, words, amounts, about, has, read, put) => F(who + '.' + path, v => !isMap(v) ? 'needs ' + about.toLowerCase() : has(v) || Object.keys(v).map(k => k === words[0] ? '' : amounts[k] ? amounts[k](v[k]) && k + ' ' + amounts[k](v[k]) : 'has no ' + k).find(Boolean) || '', read, put, about, words[1]);
+  part('effect', ['type', WORDS.effect], { amount: whole(0, 100), mix: whole(0, 100) }, 'An effect: {type: "phaser", amount: 50, mix: 80}', v => v.type === 'none' ? '' : word(WORDS.effect)(v.type) && 'type ' + word(WORDS.effect)(v.type), r => { const [t, amount, mix] = r.colour[m]; return t === 'OFF' ? undefined : { type: uncode(WORDS.effect, t), amount, mix }; }, (r, v) => { if (v.type !== 'none') { r.colour[m][0] = code(WORDS.effect, v.type); r.colour[m][1] = v.amount ?? 50; r.colour[m][2] = v.mix ?? 100; } });
+  part('moves', ['shape', WORDS.wave], { depth: whole(0, 100), every: v => ['free', '1/8', '1/4', '1/2', '1 bar', '2 bars', '4 bars'].includes(v) ? '' : 'needs free, 1/8, 1/4, 1/2, 1 bar, 2 bars or 4 bars' }, 'A slow movement: {shape: "tremolo", depth: 25, every: "1/8"}', v => word(WORDS.wave)(v.shape) && 'shape ' + word(WORDS.wave)(v.shape),
+    r => { const c = r.colour[m]; return c[6] === 'NONE' ? undefined : Object.assign({ shape: uncode(WORDS.wave, c[6]), depth: c[7] }, c[8] === 'FREE' ? {} : { every: EVERY[c[8]] }); }, (r, v) => { r.colour[m][6] = code(WORDS.wave, v.shape); r.colour[m][7] = v.depth ?? 20; r.colour[m][8] = uncode(EVERY, v.every || 'free'); });
+  part('grows', ['type', 'insert'], { low: whole(0, 100), high: whole(0, 100) }, 'An effect that opens with the part: {type: "BBD", low: 6, high: 20}', v => typeof v.type === 'string' ? '' : 'needs a type', r => { const x = (r.motion || []).find(q => q.m === m); return x && { type: x.type, low: x.low, high: x.high }; }, (r, v) => { (r.motion ||= []).push({ m, type: v.type.toUpperCase(), low: v.low ?? 0, high: v.high ?? 20 }); });
+});
+const EVERY = { FREE: 'free', 8: '1/8', 4: '1/4', 2: '1/2', 1: '1 bar', '2BAR': '2 bars', '4BAR': '4 bars' };
+// two more players, silent unless they have a sound
+for (const [who, role] of Object.entries(EXTRAS)) {
+  const of = r => (r.extras || []).find(x => x.name === who.toUpperCase()), to = r => { let x = of(r); if (!x) (r.extras ||= []).push(x = { name: who.toUpperCase(), role, sound: '', theme: '' }); return x; };
+  F(who + '.sound', (v, f, c) => text(v) || names(v, c.sound, 'sound'), r => of(r)?.sound || undefined, (r, v) => { to(r).sound = v; }, who === 'voice' ? 'Another voice beside the lead' : 'A layer behind the band', 'sound');
+  F(who + '.line', line, r => of(r)?.theme ? lineOf(of(r).theme, METERS[meterOf(r)]) : undefined, (r, v, c) => { to(r).theme = lineText(v, c.steps); }, 'Its line: notes as [step, degree, length]');
+  F(who + '.level', whole(-60, 60), r => of(r)?.trim, (r, v) => { to(r).trim = v; }, 'Louder or softer, in half decibels');
+}
+// how it is produced: the lists the composer keeps by kind of music
+F('style.sound', text, r => r.style, (r, v) => { r.style = v.toLowerCase(); }, 'The kind of record it sounds like', 'style');
+F('style.mix', text, r => r.tag, (r, v) => { r.tag = v.toUpperCase(); }, 'The mix it takes', 'mix');
+F('style.like', text, r => r.as, (r, v) => { r.as = v.toUpperCase(); }, 'The genre whose idioms it keeps', 'genre');
+F('style.glue', whole(0, 9), r => r.glue, (r, v) => { r.glue = v; }, 'How hard the band is pressed together');
+F('score', text, r => r.score, (r, v) => { r.score = v; }, 'A printed score that plays in its place');
+const AT = new Map(FIELDS.map(f => [f.path, f])), GROUPS = [...new Set(FIELDS.filter(f => f.path.includes('.')).map(f => f.path.split('.')[0]))];
+
+// what a genre is before it says anything
+const PLAIN = { dated: 'stellate', tempo: 120, meter: '4/4', feel: { swing: 50, on: 16, loose: false }, key: 'C', scale: 'major', tune_scale: 'major',
+  harmony: { voicing: 'triads', follow: 'degree', verse: [1, 5, 6, 4], chorus: [1, 5, 6, 4], bridge: [6, 4, 1, 5], held: false, settle: false, lean: false, split: false, blues: false, major_home: false },
+  form: { plan: 'song', bars: 8, energy: 'auto', even: false, key_change: 0 },
+  drums: Object.assign({ plays: true, kit: 'Standard kit, sampled', rolls: false, steady: false, with_bass: false }, Object.fromEntries(Object.keys(LANES).map(k => [k, []])), { level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }),
+  bass: { sound: 'Finger bass, sampled', player: 'BASS', line: [], walks: false, slides: false, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
+  chords: { sound: 'Grand piano, sampled', player: 'KEYS', line: [], plays: 'chords', level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
+  lead: { sound: 'Saw lead', player: 'LEAD', line: [], phrases: 'vary', in_thirds: false, tremolo: false, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }, style: { glue: 4 } };
+
+// ---- maps
+const get = (m, path) => path.split('.').reduce((o, k) => o == null ? undefined : o[k], m);
+const set = (m, path, v) => { const ks = path.split('.'), last = ks.pop(); let o = m; for (const k of ks) o = isMap(o[k]) ? o[k] : (o[k] = {}); if (v === undefined) delete o[last]; else o[last] = v; return m; };
+/** the record as a whole map */
+function read(r) { r = Object.assign({ flags: [] }, r); if (!r.feel) r.feel = { swing: Math.max(50, Math.min(75, 50 + Math.round((r.swing | 0) / 4))), div: r.walk || r.plan === 'HEAD' || r.plan === 'BLUES' || r.meter === '128' ? 8 : 16 };
+  const m = {}; for (const f of FIELDS) { const v = f.read(r); if (v !== undefined) set(m, f.path, copy(v)); } return m; }
+/** b laid over a: a role's fields one by one, everything else whole; `none` takes a field away */
+const over = (a, b) => { const o = copy(a) || {}; for (const k of Object.keys(b || {})) { if (GROUPS.includes(k) && isMap(b[k])) { o[k] = isMap(o[k]) ? o[k] : {}; for (const q of Object.keys(b[k])) if (b[k][q] === null) delete o[k][q]; else o[k][q] = copy(b[k][q]); } else if (b[k] === null) delete o[k]; else o[k] = copy(b[k]); } return o; };
+/** what b says that a does not: over(a, differ(a, b)) is b */
+const differ = (a, b) => { const o = {}; for (const f of FIELDS) { const x = get(a, f.path), y = get(b, f.path); if (!same(x, y)) set(o, f.path, y === undefined ? null : copy(y)); } return o; };
+const OWN = ['name', 'from', 'blend', 'about', 'tags', 'score'];   // (a child does not take these from its parent)
+/** a map with everything its parent and its blends give it. of(name) is another genre's whole map */
+function resolve(m, of) {
+  const from = typeof m.from === 'string' && m.from ? m.from.toUpperCase() : '', P = from && from !== String(m.name || '').toUpperCase() ? of(from) : null;
+  if (from && !P) throw problem('from', 'has no genre called ' + m.from);
+  let base = P ? copy(P) : copy(PLAIN); for (const k of OWN) delete base[k];
+  if (isMap(m.blend)) for (const [name, amount] of Object.entries(m.blend)) { const Q = of(name.toUpperCase()); if (!Q) throw problem('blend', 'has no genre called ' + name); if (num(amount)) base = blend(base, Q, amount); }
+  return over(base, m);
+}
+const problem = (path, say) => Object.assign(new Error(path + ' ' + say), { path });
+
+/** two genres mixed: numbers part way; a drum hit only one has plays that often; sounds by weight; a line, the changes and
+ * the form from the nearer of the two. At 0 it is a, at 100 b's music in a's name */
+function blend(a, b, amount) {
+  const t = Math.max(0, Math.min(100, amount)) / 100, o = copy(a), mid = (x, y) => Math.round(x + (y - x) * t), ends = v => [].concat(v), N = METERS[a.meter] || 16, M = METERS[b.meter] || 16;
+  const lerp = (x, y) => { if (x === undefined || y === undefined) return t < 0.5 ? x : y; const p = ends(x), q = ends(y), r = [mid(p[0], q[0]), mid(p[p.length - 1], q[q.length - 1])]; return r[0] === r[1] ? r[0] : r; };
+  if (t >= 0.5) for (const p of ['meter', 'scale', 'tune_scale', 'harmony', 'form', 'practice', 'tuning']) if (b[p] === undefined) delete o[p]; else o[p] = copy(b[p]);
+  o.tempo = lerp(a.tempo, b.tempo); o.feel = Object.assign({}, (t < 0.5 ? a : b).feel, { swing: lerp(a.feel.swing, b.feel.swing) });
+  const n = METERS[o.meter] || 16, hits = (d, k, w, len, into) => { for (const h of d?.[k] || []) { const at = Math.floor((isMap(h) ? h.at : h) * n / len); const [c, hard] = into.get(at) || [0, 0], more = w * ((isMap(h) && h.chance) || 100); into.set(at, [c + more, hard + (isMap(h) && h.hard ? more : 0)]); } };
+  o.drums = {}; for (const f of FIELDS) if (/^(drums|bass|chords|lead)\./.test(f.path)) { const x = get(a, f.path), y = get(b, f.path), key = f.path.split('.')[1];
+    if (LANES[key]) { const w = new Map(); hits(a.drums.plays ? a.drums : null, key, 1 - t, N, w); hits(b.drums.plays ? b.drums : null, key, t, M, w); set(o, f.path, [...w].sort((p, q) => p[0] - q[0]).flatMap(([at, [c, hard]]) => { if (c < 8) return []; const h = { at }; if (hard > c / 2) h.hard = true; if (c < 95) h.chance = Math.round(c); return [Object.keys(h).length > 1 ? h : at]; })); }
+    else if (key === 'plays' && f.path.startsWith('drums')) set(o, f.path, t < 0.5 ? x || (y && t >= 0.2) : y || (x && t <= 0.8));
+    else if (key === 'sound' || key === 'kit') set(o, f.path, same(x, y) ? x : mixNames(x, y, t));
+    else if (['level', 'pan', 'chorus', 'echo', 'reverb', 'dark'].includes(key)) set(o, f.path, lerp(x, y));
+    else set(o, f.path, copy(t < 0.5 ? x : y)); }
+  const turned = new Set([...Object.keys(a.dials || {}), ...Object.keys(b.dials || {})]); delete o.dials;
+  for (const k of turned) set(o, 'dials.' + k, lerp(a.dials?.[k] ?? DIALS[k].rest, b.dials?.[k] ?? DIALS[k].rest));
+  if (t >= 0.5) { o.style = copy(b.style); }
+  return o;
+}
+const mixNames = (x, y, t) => { const o = {}, add = (v, w) => { const m = isMap(v) ? v : { [v]: 1 }, sum = Object.values(m).reduce((p, q) => p + q, 0); for (const k in m) o[k] = (o[k] || 0) + Math.round(100 * w * m[k] / sum); }; if (x) add(x, 1 - t); if (y) add(y, t); for (const k in o) if (o[k] < 1) delete o[k]; return o; };
+
+/** the record a whole map makes: {genre} or {errors: [{path, say}]}. c: {sound(name), kit(name)} say whether there is one, tuning(name) gives it */
+function make(m, c = {}) {
+  const errors = [], known = new Set([...AT.keys()]), top = new Set([...known].map(p => p.split('.')[0]));
+  for (const k of Object.keys(m)) { if (!top.has(k)) errors.push({ path: k, say: 'is not a field of a genre' + near(k, [...top]) }); else if (GROUPS.includes(k)) { if (!isMap(m[k])) errors.push({ path: k, say: 'needs its fields in { }' }); else for (const q of Object.keys(m[k])) if (!known.has(k + '.' + q)) errors.push({ path: k + '.' + q, say: 'is not a field of ' + k + near(q, [...known].filter(p => p.startsWith(k + '.')).map(p => p.slice(k.length + 1))) }); } }
+  const ctx = Object.assign({}, c, { meter: Object.hasOwn(METERS, m.meter) ? m.meter : '4/4' }); ctx.steps = METERS[ctx.meter];
+  for (const f of FIELDS) { const v = get(m, f.path); if (v === undefined || v === null) continue; const bad = f.ok(v, f, ctx); if (bad) errors.push({ path: f.path, say: bad }); }
+  if (!m.name) errors.unshift({ path: 'name', say: 'needs a name' });
+  if (errors.length) return { errors };
+  const r = { name: '', family: '', bpm: 120, swing: 0, key: 0, meter: '44', mode: 'ION', subj: 'ION', follow: 'DEG', chord: 'PLAIN', plan: 'SONG', secbars: 8, hold: 0, anchor: 0, keys: 'STAB', walk: 0, sent: 'VARY', kit: 'STD', cycles: [[0], [0], [0]], cycleNames: [], sounds: ['', '', '', ''], who: ['', '', ''], look: ['KEYS', 'SINGER'], amp: 'NONE',
+    flags: [], drums: {}, themes: ['', '', ''], glue: 4, trim: [0, 0, 0, 0], tone: [0, 0, 0, 0], colour: MEMBERS.map(() => ['OFF', 0, 0, 0, 0, 0, 'NONE', 0, 'FREE', 0]), feel: { swing: 50, div: 16 }, parent: null };
+  for (const f of FIELDS) { const v = get(m, f.path); if (v !== undefined && v !== null) f.put(r, v, ctx); }
+  for (const k of ['blues', 'majorTonic']) if (!r[k]) delete r[k];
+  if (r.blues) r.scale = 'BLUES';
+  if (r.extras) { r.extras = r.extras.filter(x => x.sound); if (!r.extras.length) delete r.extras; }
+  r.swing = r.feel.div === 8 || r.feel.swing > 57 ? Math.min(100, (r.feel.swing - 50) * 4) : 0;   // (the older fields read this one)
+  r.cycleNames = r.cycles.map(x => x.every(d => !d) ? 'ONE' : CHANGES[x.join(' ')] || null);
+  r.flags.sort((a, b) => FLAGS.indexOf(a) - FLAGS.indexOf(b));
+  return { genre: r };
+}
+const FLAGS = ['ACID', 'HARM', 'HUMAN', 'LOCK', 'SQUARE', 'LEADGTR', 'LEAN', 'SPLIT', 'NOKIT', 'TREM', 'ROLLS', 'STEADY'];
+// changes players know by name, by their degrees from 0
+const CHANGES = { '0 4 5 3': 'FOUR', '0 5 3 4': 'DOOWOP', '1 4 0 5': 'HOUSE', '1 4 0 0': 'TWOFIVE', '0 5 2 6': 'MINOR', '0 6 5 4': 'ANDALUSIAN', '0 0 0 0 3 3 0 0 4 3 0 4': 'TWELVE', '0 3 0 0 3 3 0 0 4 3 0 4': 'QUICK CHANGE', '0 5 1 4': 'I-VI-II-V', '2 5 1 4': 'III-VI-II-V' };
+function near(w, all) { const d = (a, b) => { const p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; ++i) { let q = p[0]; p[0] = i; for (let j = 1; j <= b.length; ++j) { const z = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, q + (a[i - 1] === b[j - 1] ? 0 : 1)); q = z; } } return p[b.length]; };
+  const best = all.map(x => [d(w.toLowerCase(), x), x]).sort((a, b) => a[0] - b[0])[0]; return best && best[0] <= Math.max(1, w.length / 3) ? '. Try ' + best[1] : ''; }
+
+// ---- a script from a map
+const plainKey = k => /^[A-Za-z_][A-Za-z0-9_]*$/.test(k) ? k : JSON.stringify(k);
+const say = v => v === null ? 'none' : typeof v === 'string' ? JSON.stringify(v) : Array.isArray(v) ? '[' + v.map(say).join(', ') + ']' : isMap(v) ? '{' + Object.entries(v).map(([k, x]) => plainKey(k) + ': ' + say(x)).join(', ') + '}' : String(v);
+const WIDTH = 96;
+// fields side by side as far as they fit, a long one on its own line
+function rows(m, pad, alone) { const out = []; let cur = ''; const push = () => { if (cur) out.push(pad + cur); cur = ''; };
+  for (const [k, v] of Object.entries(m)) { const one = plainKey(k) + ': ' + (GROUPS.includes(k) && isMap(v) && pad === '  ' ? group(v) : say(v)) + ','; if (alone(k, one)) { push(); out.push(pad + one); } else { if (cur && pad.length + cur.length + one.length + 1 > WIDTH) push(); cur += (cur ? ' ' : '') + one; } } push(); return out; }
+const group = v => { const one = say(v); return one.length < 74 && !Object.keys(v).some(k => LANES[k]) ? one : '{\n' + rows(v, '    ', k => !!LANES[k] || ['line', 'always', 'never', 'grooves', 'then', 'sections'].includes(k)).join('\n') + '\n  }'; };
+/** @param {object} m @param {string} [head] the comment over it, each line with its # */
+const write = (m, head) => { const o = {}; for (const f of FIELDS) { const k = f.path.split('.')[0]; if (m[k] === undefined || o[k] !== undefined) continue; o[k] = GROUPS.includes(k) && isMap(m[k]) ? Object.fromEntries(FIELDS.filter(q => q.path.startsWith(k + '.')).map(q => q.path.slice(k.length + 1)).filter(q => m[k][q] !== undefined).map(q => [q, m[k][q]])) : m[k]; }
+  return (head ? head.replace(/\n*$/, '\n') : '') + 'let genre = {\n' + rows(o, '  ', k => GROUPS.includes(k)).join('\n') + '\n}\n'; };
+
+// ---- where things are in a script. The fields of `let genre = {...}`: path to {from, at, to, line}: the name, its value, the value's end
+function places(src) {
+  const out = new Map(), start = /^[ \t]*(?:let[ \t]+)?genre[ \t]*=[ \t]*(?=\{)/m.exec(src); if (!start) return out;
+  let i = start.index + start[0].length; const lineAt = p => src.slice(0, p).split('\n').length;
+  const blank = () => { for (;;) { while (/\s/.test(src[i] || '')) ++i; if (src[i] !== '#') return; while (i < src.length && src[i] !== '\n') ++i; } };
+  const quoted = () => { const a = i++; while (i < src.length && src[i] !== '"') i += src[i] === '\\' ? 2 : 1; ++i; return src.slice(a, i); };
+  const value = () => { let deep = 0, end = i; for (; i < src.length; ) { const c = src[i]; if (c === '"') { quoted(); end = i; continue; } if (c === '#') { blank(); continue; } if (!deep && (c === ',' || c === '}')) break; if ('([{'.includes(c)) ++deep; else if (')]}'.includes(c)) --deep; ++i; if (!/\s/.test(c)) end = i; } return end; };
+  const map = path => { const open = i++; for (;;) { blank(); if (src[i] === '}' || i >= src.length) break; if (src[i] === ',') { ++i; continue; }
+    const from = i, name = src[i] === '"' ? JSON.parse(quoted()) : (/^\w+/.exec(src.slice(i)) || [''])[0]; if (src[from] !== '"') i += name.length; if (!name) { ++i; continue; } blank(); if (src[i] === ':') ++i; blank();
+    const at = i, p = path ? path + '.' + name : name; if (src[i] === '{' && !path && GROUPS.includes(name)) { map(p); out.set(p, { from, at, to: i, line: lineAt(from), open: at }); } else { const to = value(); out.set(p, { from, at, to, line: lineAt(from) }); } }
+    ++i; if (!path) out.set('', { from: open, at: open, to: i, line: lineAt(open), open }); };
+  map(''); return out;
+}
+/** one field of a script changed: v undefined takes it out. Comments, order and everything else stay as typed */
+function put(src, path, v) {
+  const at = places(src), here = at.get(path);
+  if (v === undefined) { if (!here) return src; let a = here.from, b = here.to; const tail = /^[ \t]*,?[ \t]*(#[^\n]*)?/.exec(src.slice(b))[0]; b += tail.length;
+    const bol = src.lastIndexOf('\n', a - 1) + 1; if (!src.slice(bol, a).trim() && src[b] === '\n') { a = bol; ++b; } let s = src.slice(0, a) + src.slice(b);
+    const up = path.includes('.') ? path.split('.')[0] : ''; if (up && ![...places(s).keys()].some(k => k.startsWith(up + '.'))) s = put(s, up, undefined); return s; }
+  if (here) return src.slice(0, here.at) + (GROUPS.includes(path) && isMap(v) ? group(v) : say(v)) + src.slice(here.to);
+  const [up, key] = path.includes('.') ? path.split('.') : ['', path], box = at.get(up);
+  if (!box) return up && at.has('') ? put(src, up, { [key]: v }) : src;
+  const order = FIELDS.map(f => up ? f.path : f.path.split('.')[0]), rank = p => order.indexOf(p), kids = [...at].filter(([p]) => p && (up ? p.startsWith(up + '.') : !p.includes('.'))).sort((a, b) => a[1].from - b[1].from);
+  const text = plainKey(key) + ': ' + (GROUPS.includes(key) && !up && isMap(v) ? group(v) : say(v)) + ',', before = kids.filter(([p]) => rank(p) < rank(path)).pop(), many = src.slice(box.at, box.to).includes('\n'), pad = up ? '    ' : '  ';
+  if (before) { let p = before[1].to; const c = /^[ \t]*,/.exec(src.slice(p)); const comma = c ? '' : ','; if (c) p += c[0].length; if (!many) return src.slice(0, p) + comma + ' ' + (kids[kids.length - 1] === before ? text.slice(0, -1) : text) + src.slice(p); const eol = src.indexOf('\n', p); return src.slice(0, p) + comma + src.slice(p, eol) + '\n' + pad + text + src.slice(eol); }
+  const p = box.open + 1; return many ? src.slice(0, p) + '\n' + pad + text + src.slice(p) : src.slice(0, p) + (kids.length ? text + ' ' : text.slice(0, -1)) + src.slice(p);
+}
+
+// ---- what may be typed at a place in a script: [{text, about}]. c: {genres, sounds, kits, styles, mixes, voices, inserts}: names
+function complete(src, at, c = {}) {
+  const left = src.slice(0, at), start = /^[ \t]*(?:let[ \t]+)?genre[ \t]*=[ \t]*\{/m.exec(left); if (!start) return { from: at, list: [] };
+  const path = []; let i = start.index + start[0].length, name = '', valued = false, str = -1;
+  for (; i < left.length; ++i) { const ch = left[i]; if (str >= 0) { if (ch === '\\') ++i; else if (ch === '"') str = -1; continue; }
+    if (ch === '"') str = i; else if (ch === '#') { const e = left.indexOf('\n', i); if (e < 0) return { from: at, list: [] }; i = e; } else if ('{[('.includes(ch)) { path.push(name); name = ''; valued = false; } else if ('}])'.includes(ch)) { path.pop(); name = ''; valued = false; } else if (ch === ',') { name = ''; valued = false; } else if (ch === ':') { valued = true; } else if (/\w/.test(ch) && !valued) { const w = /^\w+/.exec(left.slice(i))[0]; name = w; i += w.length - 1; } }
+  const typed = str >= 0 ? left.slice(str + 1) : (/\w*$/.exec(left) || [''])[0], from = at - typed.length, hit = l => ({ from, list: l.filter(x => x.text.toLowerCase().startsWith(typed.toLowerCase()) || (typed.length > 1 && x.text.toLowerCase().includes(typed.toLowerCase()))) }), up = path.filter(Boolean).join('.');
+  const lists = { genre: c.genres, sound: c.sounds, kit: c.kits, style: c.styles, mix: c.mixes, voice: c.voices, insert: c.inserts }, q = s => str >= 0 ? s : JSON.stringify(s);
+  const field = AT.get((up ? up + '.' : '') + name) || AT.get(up);
+  if (valued || (field && (field.words === 'genre' || field.words === 'sound' || field.words === 'kit') && up === field.path)) { if (!field) return { from: at, list: [] };
+    if (typeof field.words === 'string') return hit((lists[field.words] || []).map(x => ({ text: q(x), about: '' }))); if (field.words) return hit(Object.keys(field.words).map(x => ({ text: field.path === 'form.bars' || field.path === 'feel.on' || field.path === 'form.key_change' ? x : q(x), about: '' }))); return hit(field.ok === flag ? [{ text: 'true', about: '' }, { text: 'false', about: '' }] : [{ text: '', about: field.about }]); }
+  const used = new Set(places(src).keys()), inside = up ? FIELDS.filter(f => f.path.startsWith(up + '.')).map(f => ({ text: f.path.slice(up.length + 1), about: f.about })) : [...new Set(FIELDS.map(f => f.path.split('.')[0]))].map(k => ({ text: k, about: AT.get(k)?.about || '' }));
+  return hit(inside.filter(x => !used.has((up ? up + '.' : '') + x.text) || x.text === typed));
+}
+
+/** a script run: {genre, map, whole, errors: [{line, path, say}]}. o: {Spl, of(name) a genre's whole map, sound, kit, tuning, host} */
+async function run(src, o) {
+  const session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }, host = Object.assign({ song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => '', lib: () => null }, o.host);
+  const r = await o.Spl.run(src, host, session); if (!r.ok) return { errors: [{ line: r.line, path: '', say: r.error }] };
+  const map = copy(session.vars.get('genre')), at = places(src), where = p => (at.get(p) || at.get(p.split('.')[0]) || at.get('') || { line: 1 }).line;
+  if (!isMap(map)) return { errors: [{ line: 1, path: '', say: 'Write a genre as: let genre = {name: "MINE", from: "HOUSE"}' }] };
+  let whole; try { whole = resolve(map, o.of); } catch (e) { return { map, errors: [{ line: where(e.path || ''), path: e.path || '', say: e.message }] }; }
+  const made = make(whole, o), errors = (made.errors || []).map(e => ({ line: where(e.path), path: e.path, say: e.path + ' ' + e.say }));
+  return errors.length ? { map, whole, errors } : { map, whole, genre: made.genre, errors };
+}
+
+// ---- how alike two genres are, from their maps alone: 0 the same, about 1 nothing shared. The map of genres is drawn from it
+const SEMIS = { major: [0, 2, 4, 5, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 3, 5, 7, 8, 10], lydian: [0, 2, 4, 6, 7, 9, 11], mixolydian: [0, 2, 4, 5, 7, 9, 10], minor: [0, 2, 3, 5, 7, 8, 10], 'harmonic minor': [0, 2, 3, 5, 7, 8, 11], 'penta major': [0, 2, 4, 7, 9], 'penta minor': [0, 3, 5, 7, 10], blues: [0, 3, 5, 6, 7, 10], hijaz: [0, 1, 4, 5, 7, 8, 10], pelog: [0, 1, 3, 7, 8] };
+const nameWords = v => { const s = new Set(); for (const n of isMap(v) ? Object.keys(v) : v ? [v] : []) for (const w of n.toUpperCase().split(/[^A-Z0-9]+/)) if (w) s.add(w); return s; };
+const share = (a, b) => { if (!a.size && !b.size) return 0; let n = 0; for (const x of a) if (b.has(x)) ++n; return 1 - n / (a.size + b.size - n); };
+/** what likeness reads, worked out once a genre */
+function traits(m) {
+  const n = METERS[m.meter] || 16, grid = {}, onto = at => Math.min(15, Math.floor(at * 16 / n)), one = v => deep(v) ? v[0] : v || [];
+  for (const k in LANES) { const g = Array(16).fill(0); if (m.drums?.plays !== false) for (const h of m.drums?.[k] || []) g[onto(isMap(h) ? h.at : h)] = (isMap(h) && h.chance ? h.chance : 100) / 100; grid[k] = g; }
+  const lines = ['bass', 'chords', 'lead'].map(w => { const g = Array(16).fill(0), d = Array(8).fill(0); for (const [s, x, l] of one(m[w]?.line)) { if (!x) continue; g[onto(s % n)] = Math.max(g[onto(s % n)], Math.min(1, 0.6 + l / n)); d[(Math.abs(x) - 1) % 7] += 1; } return { g, d }; });
+  const chords = Array(7).fill(0); for (const [p, w] of [['verse', 2], ['chorus', 2], ['bridge', 1]]) { const v = m.harmony?.[p] || []; for (const d of Array.isArray(v[0]) ? v[0] : v) chords[degreeOf(d) - 1] += w / (Array.isArray(v[0]) ? v[0] : v).length; }
+  return { grid, lines, chords, tempo: Math.log2([].concat(m.tempo).reduce((a, b) => a + b, 0) / [].concat(m.tempo).length), n, swing: ([].concat(m.feel?.swing ?? 50)[0] - 50) / 20 * (m.feel?.on === 8 ? 1.3 : 1), scale: new Set(SEMIS[m.scale] || SEMIS.minor), tune: new Set(SEMIS[m.tune_scale] || SEMIS.minor), voicing: m.harmony?.voicing,
+    sounds: [m.drums?.plays === false ? new Set() : nameWords(m.drums?.kit), nameWords(m.bass?.sound), nameWords(m.chords?.sound), nameWords(m.lead?.sound)], plan: heaviest(m.form?.plan || 'song'), mix: m.style?.mix, sound: m.style?.sound };
+}
+function likeness(a, b) {
+  a = a.grid ? a : traits(a); b = b.grid ? b : traits(b);
+  const far = (x, y) => { let d = 0, s = 0; x.forEach((v, i) => { d += Math.abs(v - y[i]); s += Math.max(v, y[i]); }); return s ? d / s : 0; }, W = { kick: 3, snare: 3, clap: 2, hat: 2, open_hat: 1, tom: 1, rim: 1, bell: 1 };
+  let drums = 0, w = 0; for (const k in W) if (a.grid[k].some(Boolean) || b.grid[k].some(Boolean)) { drums += W[k] * far(a.grid[k], b.grid[k]); w += W[k]; }
+  const tempo = Math.min(1, Math.abs(a.tempo - b.tempo) / 0.8), lines = a.lines.reduce((q, l, i) => q + 0.6 * far(l.g, b.lines[i].g) + 0.4 * far(l.d, b.lines[i].d), 0) / 3;
+  return (3 * (w ? drums / w : 0) + 2 * tempo + Math.min(1, Math.abs(a.swing - b.swing)) + (a.n !== b.n ? 1 : 0) + 1.5 * lines + far(a.chords, b.chords) + 0.7 * share(a.scale, b.scale) + 0.4 * share(a.tune, b.tune) + (a.voicing !== b.voicing ? 0.4 : 0)
+    + 3 * a.sounds.reduce((q, x, i) => q + share(x, b.sounds[i]), 0) / 4 + (a.plan !== b.plan ? 0.5 : 0) + (a.sound !== b.sound ? 1 : 0) + (a.mix !== b.mix ? 0.6 : 0)) / 16.1;
+}
+/** the genres nearest a map: [[name, distance]...]. all: name to traits */
+const nearest = (m, all, n = 5) => { const t = traits(m); return [...all].filter(([k]) => k !== m.name).map(([k, x]) => [k, likeness(t, x)]).sort((a, b) => a[1] - b[1]).slice(0, n); };
+
+const API = { WORDS, SEMIS, PLANS, LANES, ROLES, METERS, MEMBERS, EXTRAS, FIELDS, GROUPS, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near, QUALITIES, degreeOf };
+root.S88GenreSpl = API;
+if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,112 @@
+# TURNSTILE: 128 BPM, F MINOR, 8 tracks, 56 bars
+# A dance track sung by people who are not singing: one shout played up and down the keys, a gang on the off-beat, a
+# stadium in the break, a stamping press for a clap and a motor that spins up into the drop. No recordings: every voice
+# and every machine is the WILD kind (docs/WILD.md).
+# Change anything and RUN. A note is [step, pitch, length, velocity].
+use "notes"
+
+let data = {
+  name: "TURNSTILE", bpm: 128, swing: 53, key: 5, scale: "MINOR", id: "demo-turnstile",
+  mix: {gain: 3.5, monoHz: 110, glue: 40},
+  fx: [
+    {type: "PING-PONG", p: [50, 60, 55, 70], ret: 45, sync: 1, div: 5, feed: 0},
+    {type: "PLATE", p: [40, 45, 30, 80], ret: 60, sync: 0},
+    {type: "HALL", p: [70, 40, 45, 80], ret: 70, sync: 0},
+  ],
+}
+data.progs = [{id: "p1", name: "ALL", home: {deg: "i", q: "MIN", inv: 0, beats: 4}, chords: [{deg: "i", q: "MIN", inv: 0, beats: 4}]}]
+
+# ---- the parts
+def drum(name, lines, bars)
+  return {name: name, len: 16 * bars, notes: drum_grid(lines, {X: 120, x: 102, o: 62, hat: 74, steps: 16 * bars}, 0)}
+end
+let drums = {name: "DRUMS", mode: "DRUMS", role: "DRUMS", sound: "Club kit", level: 82, sends: [0, 4, 0],
+  inserts: [{type: "COMPRESSOR", p: [42, 62, 30, 35], steps: 65535, mix: 45, on: 1}]}
+drums.patterns = [
+  drum("HATS", {H: "x.o.x.o.x.o.x.oo"}, 1),
+  drum("FOUR", {K: "X...X...X...X...", H: "x.o.x.o.x.o.x.oo", O: "..x...x...x...x."}, 1),
+  drum("FULL", {K: "X...X...X...X...", C: "....X.......X...", H: "x.oox.o.x.oox.oo", O: "..x...x...x...x.", R: "...x..x....x..x."}, 1),
+  drum("ROLL", {K: "X...X...X...X...X.X.X.X.XXXXXXXX", S: "x...x...x...x...x.x.x.x.xxxxxxxx", H: "x.o.x.o.x.o.x.oo"}, 2),
+]
+
+let bass = {name: "BASS", mode: "MONO", role: "BASS", sound: "Boom sub bass", level: 100, sends: [0, 0, 0], follow: "OFF"}
+def low(name, roots)
+  let out = []
+  for r in roots as b
+    for s in [2, 3, 6, 10, 11, 14]
+      let key = r
+      if s == 11
+        key = r + 12
+      end
+      push(out, [b * 16 + s, key, 0.9, 96 + 4 * (s % 3)])
+    end
+  end
+  return {name: name, len: 16 * len(roots), notes: out}
+end
+bass.patterns = [low("F", [29, 29, 29, 29]), low("MOVE", [29, 29, 32, 27])]
+
+# the hook: one "yeah", played as a sampler would play it, the throat going up with the key
+let hook = {name: "YEAH", mode: "MONO", role: "LEAD", sound: "Short yeah", level: 78, pan: 0, sends: [34, 18, 0], follow: "OFF"}
+hook.patterns = [
+  {name: "ONE", len: 64, notes: [[0, "F3", 3, 118], [6, "F3", 2, 104], [38, "D#3", 2, 104], [48, "F3", 4, 118]]},
+  {name: "HOOK", len: 64, notes: [
+    [0, "F3", 2, 120], [3, "F3", 1, 96], [6, "G#3", 2, 116], [10, "F3", 2, 106], [14, "C4", 2, 118],
+    [19, "A#3", 1, 100], [22, "G#3", 2, 112], [26, "F3", 3, 108], [32, "F3", 2, 120], [35, "F3", 1, 96],
+    [38, "G#3", 2, 116], [42, "F3", 2, 106], [46, "D#4", 2, 120], [51, "C4", 1, 104], [54, "A#3", 2, 112],
+    [58, "G#3", 1, 104], [59, "F3", 1, 100], [60, "D#3", 1, 100], [61, "F3", 3, 116],
+  ]},
+  {name: "STUTTER", len: 32, notes: [
+    [0, "F3", 1, 118], [2, "F3", 1, 100], [4, "F3", 1, 118], [6, "F3", 1, 100], [8, "G#3", 1, 118], [10, "G#3", 1, 100],
+    [12, "G#3", 1, 118], [14, "G#3", 1, 100], [16, "C4", 0.5, 120, {r: 2}], [18, "C4", 0.5, 110, {r: 2}], [20, "C4", 0.5, 120, {r: 2}],
+    [22, "C4", 0.5, 112, {r: 2}], [24, "D#4", 0.5, 122, {r: 4}], [26, "D#4", 0.5, 116, {r: 4}], [28, "F4", 0.5, 124, {r: 4}],
+  ]},
+]
+
+# a gang of twelve on the off-beats, and twice as a call
+let gang = {name: "GANG", mode: "MONO", role: "OTHER", sound: "Gang hey", level: 58, pan: 0, sends: [0, 22, 14], follow: "OFF"}
+gang.patterns = [
+  {name: "OFF BEAT", len: 32, notes: [[4, "F3", 2, 108], [12, "F3", 2, 112], [20, "F3", 2, 108], [28, "F3", 2, 116], [30, "C4", 1.5, 116]]},
+  {name: "CALL", len: 32, notes: [[0, "F3", 3, 118], [16, "G#3", 3, 118], [24, "C4", 3, 120]]},
+]
+
+let crowd = {name: "CROWD", mode: "POLY", role: "PAD", sound: "Loose crowd", level: 56, sends: [0, 0, 26], follow: "OFF",
+  inserts: [{type: "COMPRESSOR", p: [70, 80, 20, 45], steps: 65535, mix: 100, on: 1, key: 0}]}
+crowd.patterns = [
+  {name: "FAR", len: 64, notes: [[0, "F3", 64, 74]]},
+  {name: "NEAR", len: 64, notes: [[0, "F3", 64, 118]]},
+]
+let chanting = {name: "CHANT", mode: "MONO", role: "PAD", sound: "Chanting crowd", level: 42, sends: [0, 0, 22], follow: "OFF"}
+chanting.patterns = [{name: "HEY", len: 64, notes: [[0, "F3", 32, 112], [32, "G#3", 16, 114], [48, "D#3", 16, 118]]}]
+
+# the machines: a press where the clap would be, and a motor for the riser
+let press = {name: "PRESS", mode: "MONO", role: "OTHER", sound: "Press hit", level: 44, pan: 12, sends: [0, 16, 0], follow: "OFF"}
+press.patterns = [
+  {name: "TWO AND FOUR", len: 32, notes: [[4, "F3", 3, 112], [12, "F3", 3, 116], [20, "F3", 3, 112], [27, "C4", 1, 96], [28, "F3", 3, 118]]},
+]
+let motor = {name: "MOTOR", mode: "MONO", role: "OTHER", sound: "Rising motor", level: 28, sends: [0, 0, 20], follow: "OFF"}
+motor.patterns = [{name: "UP", len: 64, notes: [[0, "F3", 62, 112]]}]
+
+# ---- scenes: the pattern each track plays (-1 a rest): drums, bass, hook, gang, crowd, chant, press, motor
+data.scenes = [
+  {id: "s1", name: "DOORS", color: "SKY", pats: [0, -1, -1, -1, 0, -1, -1, -1], prog: "p1"},
+  {id: "s2", name: "IN", color: "SKY", pats: [1, -1, 0, -1, 0, -1, 0, -1], prog: "p1"},
+  {id: "s3", name: "GROOVE", color: "GREEN", pats: [1, 0, 0, 0, -1, -1, 0, -1], prog: "p1"},
+  {id: "s4", name: "BUILD", color: "YELLOW", pats: [3, -1, 2, -1, 0, -1, -1, 0], prog: "p1"},
+  {id: "s5", name: "DROP", color: "RED", pats: [2, 1, 1, 0, -1, -1, 0, -1], prog: "p1"},
+  {id: "s6", name: "BREAK", color: "YELLOW", pats: [-1, -1, -1, 1, 1, 0, -1, -1], prog: "p1"},
+  {id: "s7", name: "OUT", color: "SKY", pats: [1, 0, 0, -1, 0, -1, 0, -1], prog: "p1"},
+]
+data.sections = [
+  {scene: "s1", bars: 4}, {scene: "s2", bars: 4}, {scene: "s3", bars: 8}, {scene: "s4", bars: 4}, {scene: "s5", bars: 8},
+  {scene: "s6", bars: 8}, {scene: "s4", bars: 4}, {scene: "s5", bars: 8}, {scene: "s7", bars: 8},
+]
+data.tracks = [drums, bass, hook, gang, crowd, chanting, press, motor]
+song.put value=data
+# each track's sound, from the library by name
+for t in data.tracks as i
+  if t.mode == "DRUMS"
+    preset.load for="kit" name=t.sound t=i
+  else
+    preset.load for="patch" name=t.sound t=i
+  end
+end

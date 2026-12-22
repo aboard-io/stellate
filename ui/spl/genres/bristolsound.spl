@@ -1,32 +1,35 @@
-# BRISTOLSOUND, DOWNTEMPO · 80 BPM, straight, 4/4, in D PHR.
-# Run from an empty machine: node tools/genres.js bristolsound
-use "genres"
-use "grooves"
-
-genre("BRISTOLSOUND", "TRIP HOP")
-tradition("DOWNTEMPO")
-tempo(80, 0)
-meter("4/4")
-motion_insert(3, "TANK", 10, 26)
-key("D", "PHR", "PHR")
-harmony("SEVENS", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("PULSE"))
-bridge(cycle("RESOLVE"))
-
-drums({K: "x.....x.......x.", S: backbeat(), H: spread(6, 16, 0)})
-themes(themes_trip_hop())
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 10, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 27, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -20, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -21, 0)
-colour(0, "CRUSH", 70, 50, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 20, 50, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 20, 30, 55, "WOB", 10, "2BAR", 10)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1998, "Bristol", "stellate")
-placed(0.509, 0.4594, "parents", ["TRIP HOP", "TORCH BREAKS", "NOIR-HOP", "CHILL-OUT", "WHISPER RAP"])
+# BRISTOLSOUND
+let genre = {
+  name: "BRISTOLSOUND", from: "TRIP HOP", year: 1998, tempo: 80,
+  feel: {swing: 56},
+  scale: "phrygian", tune_scale: "phrygian",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 3, 1]], chorus: [[1, 2, 3, 2], [1, 2, 7, 1]],
+    bridge: [2, 4, 3, 2],
+  },
+  dials: {
+    dropouts: 20, chops: none, pocket: 62, echo: 30, dirt: 10, wear: 30, bright: none,
+  },
+  drums: {
+    kick: [0, 6, 14],
+    hat: [0, 3, 6, 8, 11, 14],
+    open_hat: [],
+    then: none,
+    level: 10, dark: 1, reverb: 16,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 8], [8, 6, 4], [12, 4, 4]],
+    level: 27,
+  },
+  chords: {
+    sound: "Soft saw pad", player: "PAD",
+    line: [[0, 3, 16]],
+    level: -20, pan: 1, echo: 23, reverb: 46, grows: none,
+  },
+  lead: {
+    sound: "Lead singer, sung",
+    line: [[0, 5, 4], [4, 4, 2], [6, 3, 6], [12, 2, 4]],
+    level: -21, reverb: 43, grows: {type: "TANK", low: 10, high: 26},
+  },
+}

@@ -1,34 +1,38 @@
-# SEANNOS, IRISH · 70 BPM, straight, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js seannos
-use "genres"
-use "grooves"
-
-genre("SEANNOS", "CHORALE")
-tradition("IRISH")
-tempo(70, 0)
-meter("4/4")
-practice("FLEXIBLE")
-key("G", "MIX", "MIX")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_chorale())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:BASS SINGERS", "BASS SINGERS", 0, -12, 0)
-chair3("PATCH:CHOIR 4", "CHOIR 4", "KEYS", "STAB", -10, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -12, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1957, "Carna", "stellate")
-placed(0.4459, 0.6011, "parents", ["CHORALE", "ORGANUM", "CONTENANCE", "BADA KHYAL", "STICHERON", "OXYRHYNCHUS"])
-
-tags(["SEAN-NÓS", "SEAN NOS"])
+# SEANNOS: a voice alone, unhurried, the turns different in every verse.
+let genre = {
+  name: "SEANNOS", from: "BALLAD", group: "IRISH", tags: ["SEAN-NÓS", "SEAN NOS"], year: 1957,
+  place: "Carna", tempo: [54, 70],
+  feel: {loose: false},
+  key: "G", scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    voicing: "triads", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],
+    bridge: [1, 1, 1, 1], held: false, settle: true,
+  },
+  form: {even: true},
+  practice: "flexible",
+  dials: {
+    graces: 30, rolls: 25, melisma: 35, slides: 15, varies: 25, drone: none, rubato: 50,
+    pauses: 25, slows: none,
+  },
+  drums: {
+    kick: [],
+    rim: [],
+    kit: "World kit, sampled", level: 0, reverb: 9,
+  },
+  bass: {
+    sound: "Bass choir, sung", player: "BASS SINGERS",
+    line: [],
+    level: -12, reverb: 23,
+  },
+  chords: {
+    sound: "Soprano quartet, sung", player: "CHOIR 4",
+    line: [],
+    level: -10, pan: -23, echo: 0, reverb: 34,
+  },
+  lead: {
+    line: [[[0, 1, 2], [2, 3, 1], [3, 4, 1], [4, 5, 5], [9, 6, 1], [10, 5, 1], [11, 4, 1], [12, 3, 4]], [[0, 5, 1], [1, 6, 1], [2, 8, 5], [7, 7, 1], [8, 5, 2], [10, 4, 1], [11, 2, 1], [12, 1, 4]]],
+    phrases: "pairs", in_thirds: true, sings: "THROAT", level: -12, dark: 0, pan: 9, chorus: 10,
+    echo: 0, reverb: 48, grows: none,
+  },
+  style: {mix: "CELTIC", glue: 2},
+}

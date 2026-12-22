@@ -1,0 +1,561 @@
+{
+ "about": "Modulation moves a value of the sound while a note plays. These commands set the four LFOs, the envelopes, and the routes that join a source, such as an LFO, to a destination, such as the filter.",
+ "intro": "The commands act on the selected sound: the sound of the selected track, or the selected pad when the track is in DRUMS. Use `track.select` first.\n\nA sound has four LFOs, counted from 0: `k=0` is LFO 1. It has up to 32 routes, also counted from 0. An LFO is heard only when a route uses it. `mod.wire` makes a route in one line. [Modulation sources](ref-sources.md) and [destinations](ref-destinations.md) have the names.\n\nThe commands that start with `env` and act on points need an envelope that `env.mseg` turned into points. They act on the point that `env.pick` chose.",
+ "guide": [
+  "modulation",
+  "sound#the-life-of-a-note",
+  "acid"
+ ],
+ "args": {
+  "seed": "A number that chooses the path. The same number gives the same path. Without it, the time chooses.",
+  "name": "The name of the new path in the song's library. Without it, the program chooses one."
+ },
+ "commands": {
+  "mod.init": {
+   "about": "Resets the four LFOs, the MOD ENV and all the routes of the sound. The operators and the filter stay as they are.",
+   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nmod.init",
+   "see": [
+    "mod.remove",
+    "sound.init"
+   ]
+  },
+  "lfo.shape": {
+   "about": "Chooses the shape of an LFO.",
+   "args": {
+    "k": "The LFO, 0 to 3. 0 is LFO 1.",
+    "value": "0 SINE, 1 TRIANGLE, 2 SAW UP, 3 SAW DOWN, 4 SQUARE, 5 PULSE, 6 SAMPLE & HOLD, 7 SMOOTH RANDOM, 8 STEPS, 9 BOUNCE, 10 EXPO RISE, 11 DRAWN, 12 GLIDE S&H, 13 CUBE."
+   },
+   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nlfo.shape k=0 value=4",
+   "see": [
+    "lfo.sync",
+    "lfo.rate",
+    "lfo.step",
+    "modulation#a-wave-that-repeats"
+   ]
+  },
+  "lfo.table": {
+   "about": "Chooses the wavetable set that an LFO reads its shape from. The shape becomes CUBE for every set but LFO SHAPES.",
+   "args": {
+    "k": "The LFO, 0 to 3.",
+    "value": "The place of the set in the list of [wavetable sets](ref-wavetables.md), counted from 0, or its name in quotes."
+   },
+   "ranges": {
+    "value": "a set in the list"
+   },
+   "example": "track.select t=2\nlfo.table k=0 value=\"ANALOG CUBE\"",
+   "see": [
+    "lfo.pos",
+    "lfo.shape",
+    "cube.try"
+   ]
+  },
+  "lfo.pos": {
+   "about": "Moves an LFO through its set of shapes. Between two shapes it plays a blend of both.",
+   "args": {
+    "k": "The LFO, 0 to 3.",
+    "value": "The place in the set, where 0 is the first shape."
+   },
+   "needs": "an LFO on a set of shapes. DRAWN and the random shapes have no place in one",
+   "example": "track.select t=2\nlfo.pos k=0 value=30",
+   "see": [
+    "lfo.posY",
+    "lfo.table",
+    "lfo.wander"
+   ]
+  },
+  "lfo.posY": {
+   "about": "Moves an LFO along the second side of its set.",
+   "args": {
+    "k": "The LFO, 0 to 3.",
+    "value": "The place along the Y axis."
+   },
+   "needs": "an LFO on a set that has a second side, such as a cube",
+   "example": "track.select t=2\nlfo.table k=0 value=\"ANALOG CUBE\"\nlfo.posY k=0 value=64",
+   "see": [
+    "lfo.pos",
+    "lfo.table"
+   ]
+  },
+  "lfo.sync": {
+   "about": "Ties the length of an LFO's cycle to the tempo, or leaves it free.",
+   "args": {
+    "k": "The LFO, 0 to 3.",
+    "value": "0 FREE. From 1 the lengths grow: 1 is 1/32, 3 is 1/16, 6 is 1/8, 9 is 1/4, 12 is 1/2 and 14 is a bar. 15 to 20 are 2, 3, 4, 8, 16 and 32 bars."
+   },
+   "notes": [
+    "The numbers between are the triplets and the dotted notes. The triplets are 2 for 1/16T, 5 for 1/8T, 8 for 1/4T and 11 for 1/2T.",
+    "The dotted notes are 4 for 1/16, 7 for 1/8, 10 for 1/4 and 13 for 1/2."
+   ],
+   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nlfo.sync k=0 value=9",
+   "see": [
+    "lfo.rate",
+    "lfo.retrig"
+   ]
+  },
+  "lfo.depth": {
+   "about": "Sets how much of an LFO reaches all of its routes.",
+   "args": {
+    "k": "The LFO, 0 to 3.",
+    "value": "The amount. 100 is all of it."
+   },
+   "units": {
+    "value": "%"
+   },
+   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nlfo.depth k=0 value=50",
+   "see": [
+    "mod.amt",
+    "lfo.delay"
+   ]
+  },
+  "lfo.glide": {
+   "about": "Sets how much of each step an LFO spends on the way from the last one.",
+   "args": {
+    "k": "The LFO, 0 to 3.",
+    "value": "The part of the step. 0 jumps, and 100 glides for the whole step."
+   },
+   "units": {
+    "value": "%"
+   },
+   "needs": "an LFO on DRAWN (11) or GLIDE S&H (12)",
+   "example": "track.select t=2\nlfo.shape k=0 value=12\nlfo.glide k=0 value=60",
+   "see": [
+    "lfo.step",
+    "lfo.shape"
+   ]
+  },
+  "lfo.step": {
+   "about": "Sets the level of one step of a drawn LFO. An LFO on another shape becomes DRAWN.",
+   "args": {
+    "k": "The LFO, 0 to 3.",
+    "i": "The step, counted from 0.",
+    "value": "The level."
+   },
+   "ranges": {
+    "i": "0 to 15, or to 31 with 32 steps",
+    "value": "-100 to 100"
+   },
+   "example": "track.select t=2\nlfo.step k=0 i=4 value=100\nlfo.step k=0 i=12 value=-60",
+   "see": [
+    "lfo.steps",
+    "lfo.glide",
+    "modulation#draw-the-wave"
+   ]
+  },
+  "lfo.steps": {
+   "about": "Sets how many steps a drawn LFO has. The steps drawn already are stretched to fit.",
+   "args": {
+    "k": "The LFO, 0 to 3.",
+    "n": "16 or 32."
+   },
+   "ranges": {
+    "n": "16 or 32"
+   },
+   "example": "track.select t=2\nlfo.steps k=0 n=32",
+   "see": [
+    "lfo.step",
+    "lfo.shape"
+   ]
+  },
+  "lfo.rate": {
+   "about": "Sets the speed of a free LFO.",
+   "args": {
+    "k": "The LFO, 0 to 3.",
+    "value": "The speed on a scale from about 0.02 Hz at the bottom to about 80 Hz at the top."
+   },
+   "notes": "It has no effect while `lfo.sync` gives the LFO a note length.",
+   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nlfo.rate k=0 value=70",
+   "see": [
+    "lfo.sync",
+    "lfo.shape"
+   ]
+  },
+  "lfo.delay": {
+   "about": "Sets how long an LFO takes to come in after a note starts.",
+   "args": {
+    "k": "The LFO, 0 to 3.",
+    "value": "The time until the LFO is at its full depth."
+   },
+   "units": {
+    "value": "ms"
+   },
+   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"PITCH\" amt=5\nlfo.delay k=0 value=600",
+   "see": [
+    "lfo.depth",
+    "lfo.retrig"
+   ]
+  },
+  "lfo.retrig": {
+   "about": "Chooses whether an LFO starts its cycle again with each note. The command switches between the two, and a new sound has it on.",
+   "args": {
+    "k": "The LFO, 0 to 3."
+   },
+   "example": "track.select t=2\nlfo.retrig k=0",
+   "see": [
+    "lfo.sync",
+    "lfo.uni"
+   ]
+  },
+  "lfo.uni": {
+   "about": "Switches an LFO between two ranges: from -1 to 1 around the value, or from 0 to 1 on one side of it.",
+   "args": {
+    "k": "The LFO, 0 to 3."
+   },
+   "example": "track.select t=2\nlfo.uni k=0",
+   "see": [
+    "mod.amt",
+    "lfo.depth"
+   ]
+  },
+  "lfo.wander": {
+   "about": "Makes a path that wanders slowly around an LFO's place in its set, and routes it to the LFO's shape.",
+   "args": {
+    "k": "The LFO, 0 to 3."
+   },
+   "changes": "the paths of the sound, the song's library of paths, and one or more routes",
+   "needs": "fewer than 4 paths on the sound",
+   "example": "track.select t=2\nlfo.wander k=0 seed=7",
+   "see": [
+    "lfo.record",
+    "filter.wander",
+    "cube.wander"
+   ]
+  },
+  "lfo.record": {
+   "about": "Keeps a movement of an LFO's place in its set as a path that loops. The page uses it when you record a drag.",
+   "args": {
+    "k": "The LFO, 0 to 3.",
+    "places": "The movement: a list of 2 or more maps with `x`, `y` and `z` from 0 to 127, and `t`, the time in milliseconds."
+   },
+   "needs": "fewer than 4 paths on the sound",
+   "example": "track.select t=2\nlfo.record k=0 places=[{x: 0, t: 0}, {x: 100, t: 600}, {x: 30, t: 1200}]",
+   "see": [
+    "lfo.wander",
+    "filter.record",
+    "paths.record"
+   ]
+  },
+  "mod.wire": {
+   "about": "Makes a route from a source to a destination. When a route joins the two already, it takes the new amount.",
+   "args": {
+    "src": "The source, by its name, such as `\"LFO 1\"`, `\"VELOCITY\"` or `\"MOD WHEEL\"`, or by its number.",
+    "dst": "The destination, by its name, such as `\"CUTOFF\"`, `\"PITCH\"` or `\"PAN\"`.",
+    "amt": "The amount. Less than 0 turns the movement upside down."
+   },
+   "ranges": {
+    "amt": "-100 to 100"
+   },
+   "needs": "a free route: a sound has 32",
+   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40",
+   "see": [
+    "mod.modulate",
+    "mod.via",
+    "mod.remove",
+    "lfo.shape"
+   ]
+  },
+  "mod.modulate": {
+   "about": "Adds a route from an LFO to a destination, and opens the MOD page on it. The amount is 25, or 10 cents for a pitch.",
+   "args": {
+    "dst": "The destination, by its name, such as `\"CUTOFF\"`.",
+    "t": "The track, counted from 0. The command selects it.",
+    "src": "The source, by its number. Without it, the first LFO that no route uses.",
+    "stay": "`true` stays on the page shown."
+   },
+   "needs": "a free route",
+   "example": "mod.modulate dst=\"CUTOFF\" t=2",
+   "see": [
+    "mod.wire",
+    "mod.amt"
+   ]
+  },
+  "mod.add": {
+   "about": "Adds a route from LFO 1 to the first destination of a group, with an amount of 0.",
+   "args": {
+    "g": "The group of destinations, counted from 0, in the order of the list on the MOD page."
+   },
+   "needs": "a free route",
+   "example": "track.select t=2\nmod.add g=6",
+   "see": [
+    "mod.wire",
+    "mod.group",
+    "mod.amt"
+   ]
+  },
+  "mod.remove": {
+   "about": "Removes a route. The other routes keep their numbers.",
+   "args": {
+    "k": "The route, counted from 0."
+   },
+   "needs": "a route that has a destination",
+   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nmod.remove k=0",
+   "see": [
+    "mod.wire",
+    "mod.init"
+   ]
+  },
+  "mod.src": {
+   "about": "Sets the source of a route.",
+   "args": {
+    "k": "The route, counted from 0.",
+    "value": "0 OFF, 1 MOD ENV, 2 LFO 1, 3 LFO 2, 4 GLOBAL LFO, 5 VELOCITY, 6 KEY, 7 MOD WHEEL, 8 RANDOM, 9 AMP ENV, 10 LANE, 11 SINGER, 12 LFO 3, 13 LFO 4, 14 RELEASE VEL, 15 PRESSURE. 16 to 27 are the X, Y and Z of paths 1 to 4. 28 is SLIDE, where a finger is along its key."
+   },
+   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nmod.src k=0 value=1",
+   "see": [
+    "mod.dst",
+    "mod.via",
+    "mod.wire"
+   ]
+  },
+  "mod.group": {
+   "about": "Sets the destination of a route to the first one of a group.",
+   "args": {
+    "k": "The route, counted from 0.",
+    "value": "The group, counted from 0, in the order of the list on the MOD page."
+   },
+   "ranges": {
+    "value": "a group in the list"
+   },
+   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nmod.group k=0 value=6",
+   "see": [
+    "mod.dst",
+    "mod.add"
+   ]
+  },
+  "mod.dst": {
+   "about": "Sets the destination of a route.",
+   "args": {
+    "k": "The route, counted from 0.",
+    "value": "The name of the destination, such as `\"RESONANCE\"`. [Modulation destinations](ref-destinations.md) lists them."
+   },
+   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nmod.dst k=0 value=\"RESONANCE\"",
+   "see": [
+    "mod.src",
+    "mod.group",
+    "mod.wire"
+   ]
+  },
+  "mod.via": {
+   "about": "Sets a second source that scales a route. With the mod wheel, the route comes in as the wheel goes up.",
+   "args": {
+    "k": "The route, counted from 0.",
+    "value": "The second source, by its number, as in `mod.src`. 0 is none, and 7 is the mod wheel."
+   },
+   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"PITCH\" amt=5\nmod.via k=0 value=7",
+   "see": [
+    "mod.src",
+    "mod.amt"
+   ]
+  },
+  "mod.amt": {
+   "about": "Sets how far a route moves its destination.",
+   "args": {
+    "k": "The route, counted from 0.",
+    "value": "The amount. Less than 0 moves the destination the other way."
+   },
+   "example": "track.select t=2\nmod.wire src=\"LFO 1\" dst=\"CUTOFF\" amt=40\nmod.amt k=0 value=-30",
+   "see": [
+    "mod.wire",
+    "lfo.depth"
+   ]
+  },
+  "env.value": {
+   "about": "Sets one of the four values of an envelope: attack, decay, sustain or release.",
+   "args": {
+    "where": "`\"op\"` for the volume envelope of an operator, `\"menv\"` for the MOD ENV, or `\"morph\"` for the envelope that moves a TABLE operator through its set.",
+    "k": "The operator for `\"op\"` and `\"morph\"`: 0 for A to 3 for D. With `\"menv\"`, give 0.",
+    "key": "`\"a\"` for the attack, `\"d\"` for the decay, `\"s\"` for the sustain level, `\"r\"` for the release.",
+    "value": "The time in milliseconds, or the level in percent for `\"s\"`."
+   },
+   "ranges": {
+    "value": "0 to 10000 for `\"a\"`, 1 to 10000 for `\"d\"` and `\"r\"`, 0 to 100 for `\"s\"`"
+   },
+   "example": "track.select t=2\nenv.value where=\"op\" k=0 key=\"a\" value=250",
+   "see": [
+    "env.mseg",
+    "op.value",
+    "sound#the-life-of-a-note"
+   ]
+  },
+  "env.mseg": {
+   "about": "Turns an envelope into points that you can move, with a curve between them and a loop. Used again, it goes back to attack, decay, sustain and release.",
+   "args": {
+    "where": "`\"op\"` for the volume envelope of an operator, or `\"menv\"` for the MOD ENV.",
+    "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
+   },
+   "example": "track.select t=2\nenv.mseg where=\"op\" k=0",
+   "see": [
+    "env.point",
+    "env.add",
+    "env.loop",
+    "env.value"
+   ]
+  },
+  "env.point": {
+   "about": "Changes one point of an envelope.",
+   "args": {
+    "where": "`\"op\"` for the volume envelope of an operator, or `\"menv\"` for the MOD ENV.",
+    "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0.",
+    "i": "The point, counted from 0.",
+    "key": "`\"t\"` for the time to reach the point, `\"l\"` for its level, `\"c\"` for the curve on the way to it.",
+    "value": "The time in milliseconds, or the level or the curve in percent. A curve of 0 is a straight line."
+   },
+   "ranges": {
+    "value": "0 to 30000 for `\"t\"`, 0 to 100 for `\"l\"`, -100 to 100 for `\"c\"`"
+   },
+   "needs": "an envelope that `env.mseg` turned into points",
+   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.point where=\"op\" k=0 i=1 key=\"l\" value=40",
+   "see": [
+    "env.pick",
+    "env.add",
+    "env.mseg"
+   ]
+  },
+  "env.pick": {
+   "about": "Chooses the point that the other point commands act on.",
+   "args": {
+    "where": "`\"op\"` for the volume envelope of an operator, or `\"menv\"` for the MOD ENV.",
+    "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0.",
+    "i": "The point, counted from 0."
+   },
+   "needs": "an envelope that `env.mseg` turned into points",
+   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.pick where=\"op\" k=0 i=0",
+   "see": [
+    "env.point",
+    "env.add",
+    "env.sus"
+   ]
+  },
+  "env.add": {
+   "about": "Adds a point after the chosen one, 100 ms later and at the same level.",
+   "args": {
+    "where": "`\"op\"` for the volume envelope of an operator, or `\"menv\"` for the MOD ENV.",
+    "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
+   },
+   "needs": "an envelope that `env.mseg` turned into points, with fewer than 16 of them",
+   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.pick where=\"op\" k=0 i=0\nenv.add where=\"op\" k=0",
+   "see": [
+    "env.remove",
+    "env.point",
+    "env.pick"
+   ]
+  },
+  "env.remove": {
+   "about": "Removes the chosen point.",
+   "args": {
+    "where": "`\"op\"` for the volume envelope of an operator, or `\"menv\"` for the MOD ENV.",
+    "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
+   },
+   "needs": "an envelope that `env.mseg` turned into points, with 2 of them or more",
+   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.pick where=\"op\" k=0 i=0\nenv.remove where=\"op\" k=0",
+   "see": [
+    "env.add",
+    "env.pick"
+   ]
+  },
+  "env.sus": {
+   "about": "Makes the chosen point the one where the envelope waits while the key is down. Used again on the same point, it removes the wait.",
+   "args": {
+    "where": "`\"op\"` for the volume envelope of an operator, or `\"menv\"` for the MOD ENV.",
+    "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
+   },
+   "needs": "an envelope that `env.mseg` turned into points",
+   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.pick where=\"op\" k=0 i=0\nenv.sus where=\"op\" k=0",
+   "see": [
+    "env.loop",
+    "env.pick"
+   ]
+  },
+  "env.ls": {
+   "about": "Makes the chosen point the start of the loop. Used again on the same point, it removes the start.",
+   "args": {
+    "where": "`\"op\"` for the volume envelope of an operator, or `\"menv\"` for the MOD ENV.",
+    "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
+   },
+   "needs": "an envelope that `env.mseg` turned into points",
+   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.pick where=\"op\" k=0 i=0\nenv.ls where=\"op\" k=0",
+   "see": [
+    "env.le",
+    "env.loop"
+   ]
+  },
+  "env.le": {
+   "about": "Makes the chosen point the end of the loop. Used again on the same point, it removes the end.",
+   "args": {
+    "where": "`\"op\"` for the volume envelope of an operator, or `\"menv\"` for the MOD ENV.",
+    "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
+   },
+   "needs": "an envelope that `env.mseg` turned into points",
+   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.pick where=\"op\" k=0 i=1\nenv.le where=\"op\" k=0",
+   "see": [
+    "env.ls",
+    "env.loop"
+   ]
+  },
+  "env.loop": {
+   "about": "Sets how an envelope repeats between the start and the end of its loop.",
+   "args": {
+    "where": "`\"op\"` for the volume envelope of an operator, or `\"menv\"` for the MOD ENV.",
+    "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0.",
+    "value": "`\"NONE\"` plays it once. `\"REPEAT\"` goes from the end to the start again. `\"ALTERNATE\"` goes back and forth. `\"HOLD\"` waits at the last point."
+   },
+   "needs": "an envelope that `env.mseg` turned into points",
+   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.loop where=\"op\" k=0 value=\"REPEAT\"",
+   "see": [
+    "env.ls",
+    "env.le",
+    "env.sus"
+   ]
+  },
+  "env.invert": {
+   "about": "Turns an envelope upside down, so that it falls where it rose. Used again, it turns it back.",
+   "args": {
+    "where": "`\"op\"` for the volume envelope of an operator, or `\"menv\"` for the MOD ENV.",
+    "k": "The operator for `\"op\"`: 0 for A to 3 for D. With `\"menv\"`, give 0."
+   },
+   "needs": "an envelope that `env.mseg` turned into points",
+   "example": "track.select t=2\nenv.mseg where=\"op\" k=0\nenv.invert where=\"op\" k=0",
+   "see": [
+    "env.mseg",
+    "mod.amt"
+   ]
+  },
+  "filter.record": {
+   "about": "Keeps a movement of the filter as a path that loops, and routes it to the cutoff, the resonance and the envelope amount.",
+   "args": {
+    "places": "The movement: a list of 2 or more maps. `x` is the cutoff, `y` the resonance and `z` the envelope amount, each from 0 to 127, and `t` is the time in milliseconds."
+   },
+   "changes": "the filter's three values, the paths of the sound, the song's library of paths, and three routes",
+   "needs": "fewer than 4 paths on the sound",
+   "example": "track.select t=2\nfilter.record places=[{x: 40, y: 20, z: 64, t: 0}, {x: 100, y: 60, z: 64, t: 1000}, {x: 40, y: 20, z: 64, t: 2000}]",
+   "see": [
+    "filter.wander",
+    "filter.lay",
+    "lfo.record"
+   ]
+  },
+  "filter.wander": {
+   "about": "Makes a path that wanders slowly around the filter's settings, and routes it to the cutoff, the resonance and the envelope amount.",
+   "changes": "the filter's three values, the paths of the sound, the song's library of paths, and three routes",
+   "needs": "fewer than 4 paths on the sound",
+   "example": "track.select t=2\nfilter.wander seed=7",
+   "see": [
+    "filter.record",
+    "cube.wander",
+    "filters"
+   ]
+  },
+  "filter.lay": {
+   "about": "Makes the filter follow a path of the song's library: X moves the cutoff, Y the resonance and Z the envelope amount.",
+   "args": {
+    "i": "The path in the library, counted from 0."
+   },
+   "needs": "a path in the library, and fewer than 4 paths on the sound",
+   "example": "track.select t=2\npaths.new name=\"RISE\"\nfilter.lay i=0",
+   "see": [
+    "paths.lay",
+    "paths.new",
+    "filter.wander"
+   ]
+  }
+ }
+}

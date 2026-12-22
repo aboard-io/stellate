@@ -1,32 +1,46 @@
-# MINNEAPOLIS, SYNTHPOP · 120 BPM, straight, 4/4, in D MIX.
-# Run from an empty machine: node tools/genres.js minneapolis
-use "genres"
-use "grooves"
-
-genre("MINNEAPOLIS", "SYNTHPOP")
-tradition("SYNTHPOP")
-tempo(120, 0)
-meter("4/4")
-motion_insert(2, "BBD", 8, 24)
-key("D", "MIX", "MIX")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I IV IV I I IV IV")
-chorus("I I IV IV I I IV IV")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.....x.", S: backbeat(), C: backbeat(), H: "x.x.x.x.x.x.x...", O: "..............x."})
-themes(["14.65..61565..5.", "1...3...5.......", "5.3.4....5-54.32"])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 9, 1)
-bass("ANALOG:ACID", "ACID", 0, 3, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -15, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -12, 0)
-colour(0, "SOFT", 40, 80, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 100, 30, 30, 40, "NONE", 0, "FREE", -14)
-colour(3, "SOFT", 40, 70, 0, 40, 40, "VIB", 1, "FREE", 12)
-rules(1, 0, 5, ["ACID"])
-
-began(1982, "Minneapolis", "stellate")
-placed(0.6118, 0.6049, "parents", ["SYNTHPOP", "INDIETRONICA", "TEEN POP", "COUNTRY POP", "INDUS DANCE", "HI-NRG"])
+# MINNEAPOLIS
+let genre = {
+  name: "MINNEAPOLIS", from: "FUNK", group: "SYNTHPOP", year: 1982, place: "Minneapolis",
+  tempo: 120,
+  feel: {swing: 50, loose: false},
+  key: "D", scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    voicing: "triads", verse: [[1, 1, 4, 4, 1, 1, 4, 4], [1, 1, 1, 1, 7, 7, 4, 4]],
+    chorus: [[1, 1, 4, 4, 1, 1, 4, 4], [1, 7, 4, 4, 1, 7, 4, 4]], bridge: [4, 4, 5, 5],
+    held: true,
+  },
+  form: {even: false},
+  dials: {
+    slides: 15, bends: none, locked: 20, pushes: none, ghosts: none, claps: 25, accents: none,
+    dirt: 10,
+  },
+  drums: {
+    kick: [0, 6, 8, 14],
+    snare: [4, 12],
+    clap: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12],
+    open_hat: [14],
+    then: [{kick: [0, 3, 8, 10], snare: [4, 12, 15]}],
+    with_bass: false, kit: "Twelve-bit kit, sampled", level: 9, dark: 1, reverb: 21,
+    effect: {type: "warm", amount: 40, mix: 80},
+  },
+  bass: {
+    sound: "Ladder bass", player: "ACID",
+    line: [[0, 1, 1], [3, 1, 1], [6, 8, 1], [8, 1, 1], [11, 7, 1], [13, 5, 1], [16, 1, 1], [19, 1, 1], [22, 8, 1], [24, 4, 1], [27, 3, 1], [29, 1, 1]],
+    slides: true, level: 3, effect: {type: "warm", amount: 40, mix: 90},
+  },
+  chords: {
+    sound: "Chorus pad", player: "PAD",
+    line: [[0, 1, 1], [4, 3, 1], [8, 5, 1]],
+    amp: none, level: -15, dark: 0, pan: 0, chorus: 30, echo: 23, reverb: 37,
+    effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
+    grows: {type: "BBD", low: 8, high: 24},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 5, 1], [2, 3, 1], [4, 4, 1], [9, 5, 2], [11, 5, 1], [12, 4, 1], [14, 3, 1], [15, 2, 1]],
+    phrases: "vary", sings: "FALSETTO", level: -12, pan: 16, chorus: 8, echo: 33, reverb: 32,
+    effect: {type: "warm", amount: 40, mix: 70}, grows: none,
+  },
+  style: {sound: "synthpop", glue: 5},
+}

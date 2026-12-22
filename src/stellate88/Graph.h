@@ -50,8 +50,8 @@ struct Cube {
 
 // what a cable may start from besides a slot's output. vel, press, lift, gate and age (4 s) go 0..1; key is octaves from
 // middle C over 5; bend is semitones over 48, so an amount of 1 into a tune follows it; slide is -1..1, nothing in the middle
-enum Source { S_VEL, S_KEY, S_BEND, S_PRESS, S_SLIDE, S_LIFT, S_DBEND, S_DPRESS, S_DSLIDE, S_GATE, S_AGE, S_RANDOM, S_IN, S_TRACK, S_X, S_Y, S_Z, S_1, S_COUNT = S_1 + 12 };
-extern const char* const sourceNames[S_COUNT]; // "note.vel" ... "in.audio", "in.track" (another track's sound), "knob.x" .. z, "knob.1" .. 12
+enum Source { S_VEL, S_KEY, S_BEND, S_PRESS, S_SLIDE, S_LIFT, S_DBEND, S_DPRESS, S_DSLIDE, S_GATE, S_AGE, S_RANDOM, S_IN, S_TRACK, S_X, S_Y, S_Z, S_1, S_BEAT = S_1 + 12, S_BAR, S_TEMPO, S_COUNT };
+extern const char* const sourceNames[S_COUNT]; // "note.vel" ... "in.audio", "in.track" (another track's sound), "knob.x" .. z, "knob.1" .. 12, "song.beat"
 
 // ---- what is built
 struct Program {
@@ -81,10 +81,10 @@ struct Context { // what a control block is told
     double hz = 440;
     int key = 69; float vel = 1; bool held = true;
     float knob[15] = {};       // x, y, z, then the instrument's twelve, 0..1
-    unit::Clock clock;
     const float* track = nullptr; // another track's sound, n samples, or null
     uint64_t now = 0; // the sample clock at its first sample
     int n = 16;
+    unit::SongClock song;
 };
 
 struct Shared;

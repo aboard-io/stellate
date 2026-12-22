@@ -265,5 +265,12 @@ const Decl& jet() {
     return d;
 }
 
+S88_UNIT(hammer)
+S88_UNIT(bow)
+S88_UNIT(reed)
+S88_UNIT(lips)
+S88_UNIT(fold)
+S88_UNIT(jet)
+
 } // namespace unit
 } // namespace s88

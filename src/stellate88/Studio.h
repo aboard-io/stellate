@@ -84,17 +84,22 @@ public:
     // ---- the AUDIO track and the hard-disk recorder (section 44): the takes and cubes the machine holds, by id
     const MediaStore& media() const { return med; }
     MediaStore& mediaForRestore() { return med; } // (a saved state's takes back, with their ids; then publish)
-    // a take (stereo 16-bit at audioRate) added: its id, or -1 when it does not fit (RAM, or the card's disk)
-    int addTake(std::vector<int16_t> pcm, const std::string& name, double bpm = 0);
+    // a take (Take.h: in floating point, at its own rate) added: its id, or -1 (null: none)
+    int addTake(TakePtr take, const std::string& name, double bpm = 0);
     int importAudio(const uint8_t* file, size_t n, const std::string& name);                                 // WAV, AIFF; -1 neither
     int importAudioPcm(const float* x, size_t frames, int ch, double rate, const std::string& name);         // decoded by the platform
     // an edit of take id over frames [from, to): the new take's id (COPY: id itself; -1 refused: nothing there, no room).
     // opts: {gain (dB), effect: {type, p, mix, mode} | {eq: {...}}, track (whose slot's seed), at (sixteenths: where it sits)}
     int editAudio(int id, int op, long from, long to, const Json& opts);
-    long audioRoom() const;      // bytes free where takes go (RAM, or the card's disk)
-    std::set<int> unloaded() const; // the song's takes and cubes that do not fit the machine (later ones first out)
+    long cubeRoom() const;       // bytes free where cubes go (RAM, or the card's disk)
+    std::set<int> unloaded() const; // the song's cubes that do not fit the machine (later ones first out)
     // record a take on AUDIO track t: counted in (bars), punched in at bar `in`, out at `out` (-1: until stopped)
+    // (at the engine's rate, an hour at most: 44.12)
     bool recordAudio(int t, int in, int out, int count);
+    // ---- the takes' own doors (StudioTakes.cpp, 44.12): a take's frames in, a piece at a time. meta: {name, bpm, rate;
+    // more: this piece goes on from the last; open: another follows}. id 0: a new one. Its id, or -1 (no room, no such take open)
+    int takePut(int id, const Json& meta, const float* x, size_t frames);
+    long takeRoom() const; // bytes free for them
     int mediaVersion() const { return mediaVer; }
     // ---- THE LOOPER (section 60): loop k told what to do (a LoopAct's name); its buffers made the first time it records
     // (loopSecs of stereo at the engine's rate, its undo beside it). KEEP: loop k as a take, a clip on AUDIO track t at
@@ -118,7 +123,7 @@ public:
     Json cubeStatus() const; // {state: 0 idle, 1 rendering; done: notes of 32; id: the last cube made (0 none, -1 failed)}
     static int cubeKey(int x); // the key frame x is rendered at (where the preset's KEY route puts it)
     static constexpr int cubeVels[4] = { 16, 48, 88, 127 };
-    const std::vector<int16_t>& audioClipboard() const { return clipboard; }
+    const TakePtr& audioClipboard() const { return clipboard; }
     const Bank& bank() const { return bnk; }
     Bank& bankForRestore() { return bnk; }
     void samplesChanged() { ++samplesVer; publish(); }
@@ -155,8 +160,11 @@ private:
     std::unique_ptr<std::vector<float>> rsBuf;
     bool rsActive = false;
     MediaStore med;
-    std::vector<int16_t> clipboard;
-    std::unique_ptr<std::vector<int16_t>> arBuf;
+    TakePtr clipboard;
+    std::unique_ptr<TakeSink> arSink;
+    WarpPools warpPools;
+    std::map<int, std::pair<Media, std::unique_ptr<TakeWriter>>> takesOpen;
+    void takeOnTrack(int id, int t, int in, double bpm); // (a recorded take, as a clip)
     int mediaVer = 0;
     void takeRecorded(); // (idle: a finished take onto its track as a clip)
     std::unique_ptr<uint64_t[]> loopMem[numLoops]; // (THE LOOPER's buffers: Looper::bytes each, made once)
@@ -170,7 +178,7 @@ private:
         bool loading = false, full = false;
         void write(Json& o) const;
     } passes[numLoops];
-    void syncPasses(int k, const LoopStatus& l, bool saving, long& reserved);
+    void syncPasses(int k, const LoopStatus& l, bool saving);
     bool loopMonitor = false;
     struct LoopLoad { unsigned seq = 0; int k = 0; std::unique_ptr<std::vector<int16_t>> pcm; std::unique_ptr<float[]> at; std::unique_ptr<LossRecall> recall; };
     std::vector<LoopLoad> loopLoading;     // saved loops handed to the engine, freed once it has copied them

@@ -1,32 +1,30 @@
-# FOLKDUO, FOLK · 96 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js folkduo
-use "genres"
-use "grooves"
-
-genre("FOLKDUO", "COUNTRY")
-tradition("FOLK")
-tempo(96, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("G", "AEO", "PENT")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("STORM"))
-bridge(cycle("BRIDGE"))
-
-drums({})
-themes(["13.3.......6..46", "..3-......3...1.", "12.1.....23...31"])
-
-drummer("DRUM:DRUM KIT", "STD", -6, 1)
-bass("PATCH:FINGER BASS", "FINGER BASS", 0, 9, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 25, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -19, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM", "NOKIT"])
-
-began(1964, "Greenwich Village", "stellate")
-placed(0.499, 0.5808, "parents", ["COUNTRY", "INDIE FOLK", "NASHVILLE", "MENTO", "SOFT FOLK", "WORLD FOLK"])
+# FOLKDUO
+let genre = {
+  name: "FOLKDUO", group: "FOLK", year: 1964, place: "Greenwich Village", tempo: 96,
+  feel: {swing: 52, on: 8, loose: true},
+  key: "G", scale: "minor", tune_scale: "penta minor",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 5]], chorus: [[6, 7, 1, 3], [3, 7, 6, 1]],
+    bridge: [4, 6, 7, 1], held: true, lean: true,
+  },
+  form: {plan: "strophic"},
+  dials: {thirds: 30, broken: 35, strum: 30, rubato: 15, slows: 15, swells: 15},
+  drums: {plays: false, level: -6, dark: 1, reverb: 22},
+  bass: {
+    player: "FINGER BASS",
+    line: [[0, 1, 1], [1, 3, 1], [3, 3, 1], [11, 6, 1], [14, 4, 1], [15, 6, 1]],
+    level: 9, reverb: 3,
+  },
+  chords: {
+    sound: "Steel guitar, sampled", player: "GUITAR",
+    line: [[2, 3, 2], [10, 3, 1], [14, 1, 1]],
+    level: 25, dark: 1, pan: 6, reverb: 8,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 1, 1], [1, 2, 1], [3, 1, 1], [9, 2, 1], [10, 3, 1], [14, 3, 1], [15, 1, 1]],
+    in_thirds: true, sings: "FOLK", level: -19, dark: 1, pan: 21, echo: 15, reverb: 34,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "folk", mix: "FOLK"},
+}

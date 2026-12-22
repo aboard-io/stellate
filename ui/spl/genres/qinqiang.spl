@@ -1,31 +1,36 @@
-# QINQIANG, CHINESE OPERA · 132 BPM, straight, 4/4, in C AEO.
-# Run from an empty machine: node tools/genres.js qinqiang
-use "genres"
-use "grooves"
-
-genre("QINQIANG", "GAMELAN")
-tradition("CHINESE OPERA")
-tempo(132, 0)
-meter("4/4")
-key("C", "AEO", "PENT")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.....x.x.....x.", H: four(), R: "x.xxx.xxx.xxx.xx"})
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", -7, 0)
-bass("FM6:BELL", "GONG", 0, -4, 0)
-chair3("ANALOG:VIOLIN", "FIDDLE", "HORN", "LINE", 1, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -12, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1807, "Xi'an", "stellate")
-placed(0.1938, 0.9775, "near GAMELAN", ["GAMELAN", "LAUTARI 2", "ARABESQUE", "ESTAMPIE", "HUI OPERA", "PEKING OPERA"])
+# QINQIANG: loud and high, struck wood on every beat, a coconut fiddle, and a scale whose fourth and seventh
+# lean for grief.
+let genre = {
+  name: "QINQIANG", group: "CHINESE OPERA", year: 1807, place: "Xi'an", tempo: [136, 164],
+  feel: {swing: 52},
+  scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+  },
+  form: {plan: "arc"},
+  dials: {
+    slides: 25, leaps: 15, unison: 35, cross: 10, hurries: 20, accents: 35, contrast: 40,
+  },
+  drums: {
+    hat: [{at: 2, chance: 50}, {at: 6, chance: 50}, {at: 10, chance: 50}, {at: 14, chance: 50}],
+    bell: [0, 4, 8, 12],
+    kit: "Hand drum kit, sampled", level: -7, reverb: 26,
+  },
+  bass: {
+    sound: "Shamisen, sampled", player: "GONG",
+    line: [[0, 1, 2], [8, 5, 2]],
+    level: -4, reverb: 23,
+  },
+  chords: {
+    sound: "Fiddle, sampled", player: "FIDDLE",
+    line: [[0, 8, 1], [2, 7, 1], [4, 5, 1], [6, 4, 1], [8, 5, 1], [10, 7, 1], [12, 4, 1], [14, 5, 1]],
+    plays: "line", level: 1, dark: 1, pan: -9, chorus: 20, echo: 10, reverb: 31,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[[0, 8, 4], [4, 7, 2], [6, 5, 2], [8, 4, 1], [9, 5, 1], [10, 7, 2], [12, 5, 4]], [[0, 5, 1], [1, 7, 1], [2, 8, 6], [8, 7, 1], [9, 5, 1], [10, 4, 2], [12, 1, 4]]],
+    phrases: "long", sings: "ENKA", level: -12, dark: 2, pan: 25, echo: 15, reverb: 41,
+  },
+  style: {sound: "world", mix: "EAST ASIAN", glue: 2},
+}

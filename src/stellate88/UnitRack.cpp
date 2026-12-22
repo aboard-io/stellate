@@ -47,7 +47,7 @@ struct Rack : Unit {
         m.setRate(1 / inc);
         float k[12]; for (int i = 0; i < 12; ++i) k[i] = b.in[K1 + i] * 100;
         const float yz[2] = { b.in[Y], b.in[Z_] };
-        m.setLive(k, c.cube ? yz : nullptr, b.clock.bpm, b.clock.pos16, b.clock.inc16, b.clock.running);
+        m.setLive(k, c.cube ? yz : nullptr, b.song.bpm, b.song.beat * 4, b.song.step * 4, b.song.running);
     }
     void end(const float* in, float* out) override {
         ph += inc; ph -= std::floor(ph);
@@ -96,6 +96,7 @@ Decl declare() {
 } // namespace
 
 const Decl& rack() { static const Decl d = declare(); return d; }
+S88_UNIT(rack)
 
 } // namespace unit
 } // namespace s88

@@ -191,7 +191,7 @@ organ.patterns = [
 # ---- the sounds
 # SOPRANO
 soprano.patch = {
-  name: "SOPRANO", cut: 84, width: 70, gain: -4.01, speech: {vib: 85},
+  name: "Soprano, sung", cut: 84, width: 70, gain: -4.01, speech: {vib: 85},
   ops: [
     {
       type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
@@ -205,7 +205,7 @@ soprano.patch = {
 
 # ALTO
 alto.patch = {
-  name: "CHOIR 1", cut: 86, width: 70, gain: -3.81,
+  name: "Alto, sung", cut: 86, width: 70, gain: -3.81,
   ops: [
     {
       type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
@@ -219,7 +219,7 @@ alto.patch = {
 
 # TENOR
 tenor.patch = {
-  name: "CANTOR", cut: 88, width: 70, gain: -5.75, speech: {rate: 85, vib: 20, glide: 50},
+  name: "Cantor, sung", cut: 88, width: 70, gain: -5.75, speech: {rate: 85, vib: 20, glide: 50},
   ops: [
     {
       type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
@@ -233,7 +233,7 @@ tenor.patch = {
 
 # BASS
 bass.patch = {
-  name: "BASS SINGERS", cut: 90, width: 70, gain: -4.75,
+  name: "Bass choir, sung", cut: 90, width: 70, gain: -4.75,
   ops: [
     {
       type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
@@ -247,7 +247,7 @@ bass.patch = {
 
 # ORGAN
 organ.patch = {
-  name: "CHURCH ORGAN", filter: 0, width: 70, gain: -0.84,
+  name: "Church organ, sampled", filter: 0, width: 70, gain: -0.84,
   ops: [
     {
       type: "SAMPLE", sample: "CHURCH ORGAN", vel: 0, env: {a: 40, d: 500, s: 100, r: 600}, table: "",

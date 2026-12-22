@@ -1,32 +1,30 @@
-# METALCORE, EXTREME-METAL · 157 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js metalcore
-use "genres"
-use "grooves"
-
-genre("METALCORE", "PUNK")
-tradition("EXTREME-METAL")
-tempo(157, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "AEO", "AEO")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("CLIMB"))
-bridge(cycle("BRIDGE"))
-
-drums({K: eighths(), S: backbeat(), H: eighths()})
-themes(["1116.45.4..51...", "1...3.....3-....", "3......32......."])
-
-drummer("DRUM:DEEP KIT", "DEEP", 3, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 7, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 16, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "FUZZ", -16, 1)
-colour(0, "HARD", 55, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 60, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "HARD", 75, 100, 0, 0, 15, "NONE", 0, "FREE", -15)
-colour(3, "SOFT", 50, 60, 0, 15, 20, "WOB", 15, "1", 12)
-rules(0, 0, 6, ["HUMAN"])
-
-began(2002, "Westfield", "stellate")
-placed(0.5404, 0.683, "parents", ["PUNK", "SKATE PUNK", "SCREAMO", "PROG METAL", "BLACK METAL", "INDUS METAL"])
+# METALCORE
+let genre = {
+  name: "METALCORE", from: "THRASH METAL", year: 2002, place: "Westfield", tempo: 157,
+  scale: "minor", tune_scale: "minor",
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 6, 7]], chorus: [1, 6, 3, 7], bridge: [4, 6, 7, 1],
+  },
+  dials: {
+    locked: 40, stops: 25, chugs: 40, gallop: none, half_time: 35, double_time: none,
+    contrast: 35, dirt: 30,
+  },
+  drums: {
+    snare: [4, 12],
+    grooves: [{chance: 40, kick: [0, 3, 6, 10, 11, 14], snare: [8]}],
+    level: 3, reverb: 8,
+  },
+  bass: {
+    line: [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 6, 1], [5, 4, 1], [6, 5, 1], [8, 4, 1], [11, 5, 1], [12, 1, 1]],
+    reverb: 2,
+  },
+  chords: {
+    sound: "Fuzz guitar, sampled", player: "GUITAR",
+    line: [[0, 1, 1], [4, 3, 1], [10, 3, 2]],
+    plays: "chords", amp: "fuzz", level: 16, pan: -24, reverb: 16,
+  },
+  lead: {
+    line: [[0, 3, 1], [7, 3, 1], [8, 2, 1]],
+    sings: "SCREAM", level: -16, pan: 13, reverb: 17,
+  },
+}

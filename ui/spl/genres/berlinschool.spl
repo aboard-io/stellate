@@ -1,32 +1,32 @@
-# BERLINSCHOOL, ELECTRONIC · 96 BPM, straight, 4/4, in C PHR.
-# Run from an empty machine: node tools/genres.js berlinschool
-use "genres"
-use "grooves"
-
-genre("BERLINSCHOOL", "RAGTIME")
-tradition("ELECTRONIC")
-tempo(96, 0)
-meter("4/4")
-key("C", "PHR", "PHR")
-harmony("JAZZ", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("PULSE"))
-bridge(named("BRIDGE", "II VII I II"))
-
-drums({})
-themes(themes_ragtime())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("PATCH:POLY SYNTH", "POLY SYNTH", "KEYS", "STAB", -3, 0)
-lead("PATCH:SAW LEAD", "SAW LEAD", "KEYS", "AABB", "NONE", -15, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-motion_insert(2, "BBD", 12, 26)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1972, "Berlin", "stellate")
-placed(0.3245, 0.5998, "parents", ["RAGTIME", "MARABI", "TRAD JAZZ", "NEWORLEANS", "TERRITORY", "COLOGNE"])
+# BERLINSCHOOL
+let genre = {
+  name: "BERLINSCHOOL", from: "ZODIAK", group: "ELECTRONIC", year: 1972, tempo: 96, key: "C",
+  harmony: {
+    voicing: "jazz", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 1]],
+    chorus: [[1, 2, 3, 2], [1, 7, 1, 6]], bridge: [2, 7, 1, 2], held: false, lean: true,
+  },
+  form: {even: true},
+  dials: {
+    varies: 20, room: none, drone: 20, layers: 45, broken: 40, clusters: none, swells: 25,
+    wear: none,
+  },
+  drums: {kit: "Rhythm box kit", level: 0, echo: 0, reverb: 23},
+  bass: {
+    sound: "Ladder bass", player: "UPRIGHT",
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1]],
+    level: 19, reverb: 30, effect: none,
+  },
+  chords: {
+    sound: "Poly synth", player: "POLY SYNTH",
+    line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [14, 5, 1]],
+    level: -3, pan: -15, chorus: 0, echo: 15, reverb: 37, effect: none, moves: none,
+    grows: {type: "BBD", low: 12, high: 26},
+  },
+  lead: {
+    sound: "Saw lead", player: "SAW LEAD",
+    line: [[0, 5, 1], [2, 6, 1], [4, 5, 1], [6, 3, 2], [9, 5, 1], [11, 3, 1], [13, 1, 1]],
+    phrases: "pairs", sings: "CHORAL", level: -15, dark: 0, pan: 2, echo: 20, reverb: 41,
+    moves: none, grows: none,
+  },
+  style: {mix: "SYNTH"},
+}

@@ -1,31 +1,38 @@
-# BALKAN BRASS, BALKAN · 152 BPM, straight, 4/4, in F HAR.
-# Run from an empty machine: node tools/genres.js balkan-brass
-use "genres"
-use "grooves"
-
-genre("BALKAN BRASS", "JAZZ")
-tradition("BALKAN")
-tempo(152, 0)
-meter("4/4")
-key("F", "HAR", "AEO")
-harmony("JAZZ", "NONE")
-form("HEAD", 8)
-verse(cycle("ONE"))
-chorus(cycle("CADENCE"))
-bridge(cycle("ARISE"))
-
-drums({K: "x.......x.......", S: "..xxx.xx..xxx.xx", T: "..............x."})
-themes(["13.5....77.7...2", "3.....3-..3.....", "54.32..3..2-...."])
-
-drummer("DRUM:DRUM KIT", "STD", -7, 0)
-bass("PATCH:TUBA", "TUBA", 0, 17, 0)
-chair3("FM6:TRUMPET", "TRUMPET", "HORN", "STAB", 1, 0)
-lead("PATCH:TRUMPET", "TRUMPET", "HORN", "VARY", "NONE", -20, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "VIB", 2, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1985, "Guča", "stellate")
-placed(0.4252, 0.5396, "parents", ["JAZZ", "CAPE JAZZ", "LATIN JAZZ", "ETHIO-JAZZ", "MODAL JAZZ", "INDO JAZZ"])
+# BALKAN BRASS
+let genre = {
+  name: "BALKAN BRASS", group: "BALKAN", year: 1985, place: "Guča", tempo: 152,
+  feel: {swing: 52, loose: true},
+  key: "F", scale: "harmonic minor", tune_scale: "minor",
+  harmony: {
+    voicing: "jazz", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 5, 1]],
+    chorus: [[1, 4, 5, 1], [4, 1, 5, 1]], bridge: [6, 4, 5, 1], settle: true, lean: true,
+    split: true,
+  },
+  form: {plan: "head"},
+  dials: {
+    trills: 30, graces: 25, runs: 10, thirds: 25, unison: 15, hurries: 15, accents: 25,
+  },
+  drums: {
+    kick: [0, 8],
+    snare: [2, 3, 4, 6, 7, 10, 11, 12, 14, 15],
+    tom: [14],
+    level: -7, reverb: 26,
+  },
+  bass: {
+    sound: "Tuba, sampled", player: "TUBA",
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 4, 1], [28, 2, 1]],
+    level: 17, effect: {type: "warm", amount: 25, mix: 50},
+  },
+  chords: {
+    sound: "Trumpet, sampled", player: "TRUMPET",
+    line: [[0, 3, 1], [6, 3, 2], [10, 3, 1]],
+    level: 1, pan: -11, reverb: 31, effect: {type: "chorus", amount: 35, mix: 50},
+  },
+  lead: {
+    sound: "Trumpet, sampled", player: "TRUMPET",
+    line: [[0, 5, 1], [1, 4, 1], [3, 3, 1], [4, 2, 1], [7, 3, 1], [10, 2, 2]],
+    sings: "THROAT", level: -20, pan: -1, echo: 15, reverb: 40,
+    moves: {shape: "vibrato", depth: 2},
+  },
+  style: {sound: "world", mix: "BALKAN", glue: 3},
+}

@@ -1,32 +1,32 @@
-# DHRUPAD, HINDUSTANI · 70 BPM, straight, 4/4, in G PHR.
-# Run from an empty machine: node tools/genres.js dhrupad
-use "genres"
-use "grooves"
-
-genre("DHRUPAD", "CHORALE")
-tradition("HINDUSTANI")
-tempo(70, 0)
-meter("4/4")
-practice("DRONE")
-key("G", "PHR", "PHR")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_chorale())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:TANPURA", "TANPURA", 0, -12, 0)
-chair3("PATCH:DRONE STRING", "DRONE STRING", "GUITAR", "LINE", 22, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -11, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1501, "Gwalior", "stellate")
-placed(0.4239, 0.6037, "near CHORALE", ["CHORALE", "OXYRHYNCHUS", "GUQIN", "SEQUENCE", "TROUBADOUR", "BADA KHYAL"])
+# DHRUPAD: a deep voice over a drone, without words or beat at first, one note at a time, slowly upward.
+let genre = {
+  name: "DHRUPAD", from: "RAGA", year: 1501, place: "Gwalior", dated: "stellate",
+  tempo: [48, 62],
+  feel: {loose: false},
+  key: "G", scale: "phrygian", tune_scale: "phrygian",
+  harmony: {held: false, settle: true, lean: true},
+  form: {energy: "rise", even: true},
+  dials: {
+    trills: none, runs: none, slides: 50, tremolo: none, varies: none, room: 20, answers: none,
+    drone: 55, rubato: 40, pauses: 15, hurries: 20, touch: 68,
+  },
+  drums: {
+    tom: [],
+    rim: [],
+    then: none,
+    plays: false, level: 0, reverb: 5,
+  },
+  bass: {line: [[0, 1, 8], [8, 5, 8]], level: -12, reverb: 24},
+  chords: {
+    player: "DRONE STRING",
+    line: [[0, 1, 16]],
+    level: 22, pan: 0, chorus: 0, reverb: 36,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[[0, 1, 8], [8, -1, 2], [10, 1, 6]], [[0, 2, 5], [5, 1, 1], [6, 2, 2], [8, 3, 3], [11, 2, 1], [12, 1, 4]], [[0, 4, 2], [2, 5, 8], [10, 4, 2], [12, 5, 4]]],
+    phrases: "vary", sings: "DHRUPAD", level: -11, dark: 0, pan: 15, chorus: 10, echo: 0,
+    reverb: 46, moves: {shape: "vibrato", depth: 1},
+  },
+  style: {glue: 2},
+}

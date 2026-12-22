@@ -1,0 +1,233 @@
+{
+ "about": "The cube-rhythm library treats the hits of a bar as a place in a cube. The three axes are the number of hits, how syncopated they are, and how far the bar is turned. The same place gives the same bar every time.",
+ "intro": "A place is `[density, syncopation, turn]`, each from 0 to 127. Density sets the number of hits, and 127 plays every step. Syncopation mixes two orders of the steps, called corners. Turn moves the bar later round its circle.\n\nEach step of a bar has a rank, and a bar with five hits plays the steps of rank 0 to 4. A denser bar keeps the hits of a thinner one, so a rhythm grows by a hit at a time. A corner is a ranking given by name: \"METRIC\" takes the strong beats first, \"SYNC\" the 3-3-2 pattern first, \"EUCLID 5\" five hits spread evenly, and \"EUCLID 5 2\" the same turned by two steps. A list of steps is a corner too.\n\nSteps count from 0. The functions that write notes use the selected track and its pattern. The [cube](lib-cube.md) library brings this library in.",
+ "guide": [
+  "rhythm",
+  "cubes"
+ ],
+ "tableTitle": "Functions the library uses itself",
+ "tableIntro": "These do the arithmetic of the rankings.",
+ "tableExample": "use \"cube-rhythm\"\nsay rank_play(rank_metric(8), 3)",
+ "functions": {
+  "rank_metric": {
+   "about": "Returns a ranking that takes the strong beats first. In a bar of 16 steps the order is 0, 8, 4, 12, 2 and so on.",
+   "returns": "a list with the rank of each step",
+   "example": "use \"cube-rhythm\"\nsay rank_metric(16)",
+   "see": [
+    "cube-rhythm:rank_sync",
+    "cube-rhythm:rank_euclid"
+   ],
+   "params": {
+    "n": "(whole number) The number of steps in the bar"
+   }
+  },
+  "rank_sync": {
+   "about": "Returns a ranking that takes the 3-3-2 pattern first and then fills the gaps, the weak steps before the strong ones.",
+   "returns": "a list with the rank of each step",
+   "example": "use \"cube-rhythm\"\nsay rank_sync(16)",
+   "see": [
+    "cube-rhythm:rank_metric",
+    "cube-rhythm:rhythm_read"
+   ],
+   "params": {
+    "n": "(whole number) The number of steps in the bar"
+   }
+  },
+  "rank_hits": {
+   "about": "Returns a ranking that takes the steps of a list first, and then the others in the order of `rank_metric`.",
+   "params": {
+    "hits": "(list) The steps of a rhythm of your own, counted from 0",
+    "n": "(whole number) The number of steps in the bar"
+   },
+   "returns": "a list with the rank of each step",
+   "example": "use \"cube-rhythm\"\nsay rank_hits([0, 3, 7, 10], 16)",
+   "see": [
+    "cube-rhythm:rank_euclid",
+    "cube-rhythm:rhythm_corner"
+   ]
+  },
+  "rank_euclid": {
+   "about": "Returns a ranking that first takes hits spread as evenly as the bar allows.",
+   "params": {
+    "k": "(whole number) The number of hits",
+    "t": "(whole number) How many steps to turn the hits by. 0 leaves them",
+    "n": "(whole number) The number of steps in the bar"
+   },
+   "returns": "a list with the rank of each step",
+   "example": "use \"cube-rhythm\"\nsay rank_euclid(8, 3, 0)",
+   "see": [
+    "euclid:onsets",
+    "cube-rhythm:rank_hits"
+   ]
+  },
+  "rhythm_corner": {
+   "about": "Returns the ranking of a corner.",
+   "params": {
+    "spec": "(string or list) \"METRIC\", \"SYNC\", \"EUCLID k\", \"EUCLID k t\" with numbers for k and t, or a list of steps",
+    "n": "(whole number) The number of steps in the bar"
+   },
+   "returns": "a list with the rank of each step",
+   "errors": "`A corner is METRIC, SYNC, \"EUCLID k\", \"EUCLID k t\" or a list of steps` for anything else",
+   "example": "use \"cube-rhythm\"\nsay rhythm_corner(\"EUCLID 3\", 8)\nsay rhythm_corner([0, 3, 5], 8)",
+   "see": [
+    "cube-rhythm:rhythm_read",
+    "cube-rhythm:rank_mix"
+   ]
+  },
+  "rank_mix": {
+   "about": "Returns a ranking between two others.",
+   "params": {
+    "a": "(list) The first ranking",
+    "b": "(list) The second ranking, for a bar of the same length",
+    "f": "(number) How far from the first to the second, 0 to 1"
+   },
+   "returns": "a list with the rank of each step",
+   "example": "use \"cube-rhythm\"\nsay rank_mix(rank_metric(8), rank_sync(8), 0.5)",
+   "see": [
+    "cube-rhythm:rhythm_corner",
+    "cube-rhythm:rank_turn"
+   ]
+  },
+  "rank_turn": {
+   "about": "Returns a ranking with every step moved later. Steps that pass the end of the bar come round to its start.",
+   "params": {
+    "t": "(whole number) How many steps later",
+    "rank": "(list) A ranking: the rank of each step, 0 for the first to play"
+   },
+   "returns": "a list with the rank of each step",
+   "example": "use \"cube-rhythm\"\nsay rank_metric(8)\nsay rank_turn(rank_metric(8), 1)",
+   "see": [
+    "cube-rhythm:rank_mix",
+    "cube-rhythm:rhythm_read"
+   ]
+  },
+  "rhythm_read": {
+   "about": "Returns the steps that a place plays, without writing them.",
+   "params": {
+    "a": "(string or list) The corner at syncopation 0",
+    "b": "(string or list) The corner at syncopation 127",
+    "n": "(whole number) The number of steps in the bar",
+    "place": "(list) The place, `[density, syncopation, turn]`, each 0 to 127"
+   },
+   "returns": "a list of steps, counted from 0",
+   "example": "use \"cube-rhythm\"\nsay rhythm_read(16, [32, 0, 0], \"METRIC\", \"SYNC\")\nsay rhythm_read(16, [40, 127, 0], \"METRIC\", \"SYNC\")\nsay rhythm_read(16, [40, 0, 0], \"EUCLID 5\", \"SYNC\")",
+   "see": [
+    "cube-rhythm:rhythm_place",
+    "cube-rhythm:rhythm_make"
+   ]
+  },
+  "rhythm_place": {
+   "about": "Returns the place nearest to a rhythm. The number of hits is always right, and the syncopation and turn are those that miss the fewest hits.",
+   "params": {
+    "hits": "(list) The steps of the rhythm, counted from 0",
+    "a": "(string or list) The corner at syncopation 0",
+    "b": "(string or list) The corner at syncopation 127",
+    "n": "(whole number) The number of steps in the bar"
+   },
+   "returns": "a map with `at`, the place, and `miss`, how many hits of the place fall on other steps",
+   "example": "use \"cube-rhythm\"\nsay rhythm_place([0, 4, 8, 12], 16, \"METRIC\", \"SYNC\")\nsay rhythm_place([0, 3, 6, 10, 12], 16, \"METRIC\", \"SYNC\")",
+   "see": [
+    "cube-rhythm:rhythm_read",
+    "cube-rhythm:bar_place"
+   ]
+  },
+  "bar_place": {
+   "about": "Returns the place nearest to one row of a pattern, between the corners \"METRIC\" and \"SYNC\".",
+   "params": {
+    "t": "(whole number) The track, counted from 0",
+    "k": "(whole number) The pattern of the track, counted from 0",
+    "row": "(whole number) The pad on a drum track, 0 to 7. On another track, the key number"
+   },
+   "returns": "a map with `at`, the place, and `miss`, how many hits of the place fall on other steps",
+   "example": "use \"cube-rhythm\"\ntrack.select t=0\nnote.add notes=[{s: 0, n: 0}, {s: 6, n: 0}, {s: 10, n: 0}]\nsay bar_place(0, here.pattern, 0)",
+   "see": [
+    "cube-rhythm:rhythm_place",
+    "cube-rhythm:rhythm_make"
+   ]
+  },
+  "rhythm_make": {
+   "about": "Writes one row of the selected pattern from a place, between the corners \"METRIC\" and \"SYNC\". The hits that the row had are replaced.",
+   "example": "use \"cube-rhythm\"\ntrack.select t=0\nrhythm_make(0, [32, 0, 0])\nfor note in song.tracks[0].patterns[here.pattern].notes\n  say \"Kick on step \" + note.s\nend",
+   "see": [
+    "cube-rhythm:rhythm_make_from",
+    "cube-rhythm:sweep_density",
+    "rhythm.make"
+   ],
+   "params": {
+    "row": "(whole number) The pad on a drum track, 0 to 7. On another track, the key number",
+    "place": "(list) The place, `[density, syncopation, turn]`, each 0 to 127"
+   }
+  },
+  "rhythm_make_from": {
+   "about": "Writes one row of the selected pattern from a place, between two corners of your choice. The hits that the row had are replaced.",
+   "params": {
+    "a": "(string) The corner at syncopation 0: \"METRIC\", \"SYNC\", \"EUCLID k t\" with numbers for k and t, or \"PATTERN name\" for the hits of a pattern",
+    "b": "(string) The corner at syncopation 127, in the same form",
+    "row": "(whole number) The pad on a drum track, 0 to 7. On another track, the key number",
+    "place": "(list) The place, `[density, syncopation, turn]`, each 0 to 127"
+   },
+   "example": "use \"cube-rhythm\"\ntrack.select t=0\nrhythm_make_from(3, [56, 0, 0], \"EUCLID 7\", \"SYNC\")\nsay \"\" + len(song.tracks[0].patterns[here.pattern].notes) + \" hats\"",
+   "see": [
+    "cube-rhythm:rhythm_make",
+    "rhythm.make"
+   ]
+  },
+  "sweep_density": {
+   "about": "Adds or removes one hit in a row of the selected pattern. The row is written again from the place nearest to it, so hits that do not fit that place can move.",
+   "params": {
+    "d": "(whole number) 1 adds a hit and -1 removes one",
+    "row": "(whole number) The pad on a drum track, 0 to 7. On another track, the key number"
+   },
+   "errors": "`rhythm.density REFUSED` when every step of the row plays, or when there is no hit to remove",
+   "example": "use \"cube-rhythm\"\ntrack.select t=0\nrhythm_make(0, [32, 0, 0])\nsweep_density(0, 1)\nsay \"\" + len(song.tracks[0].patterns[here.pattern].notes) + \" kicks\"",
+   "see": [
+    "cube-rhythm:rhythm_make",
+    "rhythm.density"
+   ]
+  },
+  "feel_mix": {
+   "about": "Sets the timing and velocity of every note in the selected pattern from a mix of two feels. The old velocities are replaced, and the swing of the song is added when the pattern plays.",
+   "params": {
+    "a": "(string) The first feel: \"STRAIGHT\", \"SWING\", \"PUSH\", \"LAID BACK\" or \"ACCENT\"",
+    "b": "(string) The second feel, one of the same names",
+    "f": "(whole number) How far from the first to the second, in percent"
+   },
+   "errors": "`rhythm.feel REFUSED` when the pattern has no notes or a feel has another name",
+   "example": "use \"cube-rhythm\"\ntrack.select t=0\nrhythm_make(3, [127, 0, 0])\nfeel_mix(\"STRAIGHT\", \"SWING\", 60)\nlet notes = song.tracks[0].patterns[here.pattern].notes\nsay \"Step 1 is \" + notes[1].o + \" hundredths of a step late, velocity \" + notes[1].v",
+   "see": [
+    "rhythm.feel",
+    "song.swing"
+   ]
+  },
+  "part_clock": {
+   "about": "Sets what the patterns of the selected track do when a new section starts.",
+   "params": {
+    "mode": "(string) \"FREE\" lets the patterns go on counting from the start of the song. Any other word counts as \"RESET\", and the patterns start again"
+   },
+   "example": "use \"cube-rhythm\"\ntrack.select t=1\npart_clock(\"FREE\")\nsay song.tracks[1].clock",
+   "see": [
+    "track.clock"
+   ]
+  },
+  "rank_mod": {
+   "row": true,
+   "about": "Returns the whole number `a` counted round a circle of `n`, from 0 to `n` minus 1"
+  },
+  "rank_digits": {
+   "row": true,
+   "about": "Returns the order of the steps of a bar by its divisions, which breaks ties in the other rankings"
+  },
+  "rank_take": {
+   "row": true,
+   "about": "Gives the step `i` the rank `k` and updates the distance of every other step to the nearest one taken"
+  },
+  "rank_far": {
+   "row": true,
+   "about": "Returns a ranking that starts from the steps in `first` and then always takes the step farthest from those taken. `prefer` breaks ties"
+  },
+  "rank_play": {
+   "row": true,
+   "about": "Returns the steps whose rank is below `d`"
+  }
+ }
+}

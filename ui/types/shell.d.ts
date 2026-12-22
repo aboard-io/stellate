@@ -100,6 +100,8 @@ interface S88BootScreenApi {
 
 // ======================================================================= the browser's backend (ui/web-backend.js; the native machine's src/machine/js/host.js): window.S88Web
 interface S88WebApi {
+  /** a take's part k (65536 frames at most, stereo) or null; a piece of one put in: its id (44.12) */
+  takePart?(take: number, k: number): Promise<Float32Array | null>; takePut?(take: number, meta: object, x: Float32Array): Promise<number>;
   previewSong?(json: string, position: (steps: number) => void, ended: () => void): () => void;
   /** an engine of its own beside the project's, the wavetables in it, unconnected (web-backend.js) */
   engine?(o?: { status?: (s: any) => void, failed?: (why: string) => void }): Promise<{ node: AudioWorkletNode, context: AudioContext, call: (cmd: string, ...args: unknown[]) => Promise<any>, dispose: () => void }>;

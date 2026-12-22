@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>T_WILD</title>
+  <path d="M7 13V20H11V13" style="fill:var(--shade,#742)"/>
+  <path d="M3 8L18 3V18L3 13Z" style="fill:var(--accent,#ac9)"/>
+  <line x1="21" y1="3" x2="21" y2="18"/>
+</svg>

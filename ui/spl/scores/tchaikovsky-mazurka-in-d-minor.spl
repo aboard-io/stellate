@@ -48,7 +48,7 @@ data.sections = [
 
 # ---- 1 CONCERT GRAND
 let concert_grand = {
-  name: "CONCERT GRAND", mode: "POLY", level: 74, sends: [0, 0, 24], follow: "OFF", sound: "CONCERT GRAND",
+  name: "CONCERT GRAND", mode: "POLY", level: 74, sends: [0, 0, 24], follow: "OFF", sound: "Layered grand, sampled",
 }
 concert_grand.patterns = [
   {name: "A", "len": 96, notes: [

@@ -1,0 +1,242 @@
+{
+ "about": "The `presets` library writes presets as SPL: patches, kits, effects, chains, mangle chains and grooves. A preset holds only what differs from a plain one, and the library fills in the rest.",
+ "intro": "These functions return maps and do not change the song. The factory writes its own presets this way: each script puts them in a list with the name `presets`.",
+ "guide": [
+  "sound",
+  "drum-kits",
+  "effects-rack"
+ ],
+ "functions": {
+  "operator": {
+   "about": "Returns a plain operator, which is off.",
+   "params": {},
+   "returns": "a map of all its settings",
+   "example": "use \"presets\"\nsay operator().type\nsay operator().env",
+   "see": [
+    "voice",
+    "op"
+   ]
+  },
+  "lfo": {
+   "about": "Returns an LFO.",
+   "params": {
+    "shape": "(number) The number of the shape, counted from 0.",
+    "rate": "(number) The speed."
+   },
+   "returns": "a map",
+   "example": "use \"presets\"\nsay lfo(0, 50)",
+   "see": [
+    "route",
+    "voice"
+   ]
+  },
+  "route": {
+   "about": "Returns a modulation route that goes nowhere.",
+   "params": {},
+   "returns": "a map with `src`, `dst` and `amt`",
+   "example": "use \"presets\"\nsay route()\nsay fill(route(), {src: 1, dst: \"CUTOFF\", amt: 30})",
+   "see": [
+    "lfo",
+    "voice",
+    "modulation"
+   ]
+  },
+  "voice": {
+   "about": "Returns a plain voice: four operators, two LFOs, six routes and the filter.",
+   "params": {
+    "name": "(string) The name."
+   },
+   "returns": "a map",
+   "example": "use \"presets\"\nlet v = voice(\"PLAIN\")\nsay v.cut\nsay len(v.ops)",
+   "see": [
+    "patch",
+    "pad",
+    "operator"
+   ]
+  },
+  "patch": {
+   "about": "Returns a patch preset.",
+   "params": {
+    "p": "(map) `name`, `cat` for the category, and `patch` with the settings that differ from `voice`. Lists such as `ops` are filled place by place."
+   },
+   "returns": "a map with `name`, `cat` and `patch`",
+   "example": "use \"presets\"\nlet warm = patch({name: \"WARM BASS\", cat: \"BASS\", patch: {cut: 80, ops: [{type: \"OSC\", wave: 2}]}})\nsay warm.patch.cut\nsay warm.patch.ops[0].level\nsay warm.patch.ops[1].type",
+   "see": [
+    "voice",
+    "kit",
+    "fm:fm_patch"
+   ]
+  },
+  "op": {
+   "about": "Returns the preset of one operator.",
+   "params": {
+    "p": "(map) `name`, `cat`, and `op` with the settings that differ from `operator`."
+   },
+   "returns": "a map with `name`, `cat` and `op`",
+   "example": "use \"presets\"\nlet saw = op({name: \"THICK SAW\", cat: \"OSC\", op: {type: \"OSC\", wave: 2, unison: 5}})\nsay saw.op.unison\nsay saw.op.detune",
+   "see": [
+    "operator",
+    "patch"
+   ]
+  },
+  "pad": {
+   "about": "Returns a plain pad of a kit.",
+   "params": {
+    "i": "(number) The pad, from 0 for the kick to 7 for the bell."
+   },
+   "returns": "a voice with the name and the key of the pad and no filter",
+   "example": "use \"presets\"\nsay pad(0).name\nsay pad(4).choke",
+   "see": [
+    "kit",
+    "hat_choke"
+   ]
+  },
+  "hat_choke": {
+   "about": "Returns the choke group of a pad. The two hats share a group, so one stops the other.",
+   "params": {
+    "i": "(number) The pad, from 0 to 7."
+   },
+   "returns": "1 for the pads 3 and 4, and 0 for the others",
+   "example": "use \"presets\"\nsay map(range(8), hat_choke)",
+   "see": [
+    "pad"
+   ]
+  },
+  "kit": {
+   "about": "Returns a drum kit preset with eight pads.",
+   "params": {
+    "k": "(map) `name`, `cat`, and `kit`, a list of what differs on each pad."
+   },
+   "returns": "a map with `name`, `cat`, `pads` and `kit`",
+   "example": "use \"presets\"\nlet k = kit({name: \"DRY\", cat: \"ROOM\", kit: [{cut: 70}, {}, {cut: 90}]})\nsay k.pads\nsay k.kit[0].cut",
+   "see": [
+    "pad",
+    "patch",
+    "drum-kits"
+   ]
+  },
+  "fx": {
+   "about": "Returns the preset of a send effect.",
+   "params": {
+    "f": "(map) `name`, and `fx` with `type`, the four knobs `p`, the return `ret` and `sync`."
+   },
+   "returns": "a map. A plain one is a HALL with its knobs at 50 and its return at 70",
+   "example": "use \"presets\"\nsay fx({name: \"LONG HALL\", fx: {p: [80, 50, 50, 50]}})",
+   "see": [
+    "insert",
+    "chain"
+   ]
+  },
+  "insert": {
+   "about": "Returns the preset of an insert effect.",
+   "params": {
+    "i": "(map) `name`, and `insert` with `type`, the four knobs `p`, `mix`, and `steps`, the steps of the bar on which it works."
+   },
+   "returns": "a map. A plain one is OFF, on all steps, with a mix of 100",
+   "example": "use \"presets\"\nsay insert({name: \"LAST BEAT\", insert: {type: \"DRIVE\", steps: steps(\"............xxxx\")}})",
+   "see": [
+    "steps",
+    "fx",
+    "insert.param"
+   ]
+  },
+  "steps": {
+   "about": "Returns a line of sixteen steps as one number, for `insert`.",
+   "params": {
+    "s": "(string) The steps. `x` is on, and any other character is off, `X` too."
+   },
+   "returns": "a number in which the first step counts 1, the second 2, the third 4, and so on",
+   "example": "use \"presets\"\nsay steps(\"x.x.\")\nsay steps(\"xxxxxxxxxxxxxxxx\")\nsay steps(\"X...\")",
+   "see": [
+    "insert"
+   ]
+  },
+  "chain": {
+   "about": "Returns a chain preset: a sound with its inserts, its sends and a phrase to hear it by.",
+   "params": {
+    "c": "(map) What differs from the plain one. It has `name`, `role`, `about`, `sound`, `inserts`, `width`, `sends`, `fx`, `bpm`, `len` and `notes`."
+   },
+   "returns": "a map",
+   "example": "use \"presets\"\nsay chain({name: \"WIDE KEYS\", role: \"KEYS\", width: 140, sends: [0, 20, 30]})",
+   "see": [
+    "insert",
+    "fx",
+    "patch"
+   ]
+  },
+  "mangles": {
+   "about": "Returns the preset of a mangle chain, with each mangle on.",
+   "params": {
+    "m": "(map) `name`, `tracks` as `\"MONO\"`, `\"POLY\"`, `\"DRUMS\"` or `\"ALL\"`, and `mangles`, a list of maps with `type` and the settings `p`."
+   },
+   "returns": "a map",
+   "example": "use \"presets\"\nsay mangles({name: \"CLIMB\", tracks: \"POLY\", mangles: [{type: \"ARP\", p: {oct: 2}}]})",
+   "see": [
+    "mangle.add",
+    "chain"
+   ]
+  },
+  "groove": {
+   "about": "Returns a groove preset: a bar of drums and a bar of bass, with a tempo and a swing.",
+   "params": {
+    "g": "(map) `name`, `feel`, `bpm`, `swing`, and `drums` and `bass`, each with its `notes`."
+   },
+   "returns": "a map. A plain one has 120 BPM and a swing of 50, which is straight",
+   "example": "use \"presets\"\nlet g = groove({name: \"HALF\", bpm: 84, drums: {notes: lanes({K: \"x.........x.....\", S: \"........X.......\"})}})\nsay g.bpm\nsay len(g.drums.notes)",
+   "see": [
+    "lanes",
+    "bass_line"
+   ]
+  },
+  "lanes": {
+   "about": "Returns a bar of drums from lines of text.",
+   "params": {
+    "m": "(map) A line for each pad by its letter: K kick, S snare, C clap, H hat, O open hat, T tom, R rim, B bell. `X` is an accent, a dot a rest, and any other character a hit. Steps after the sixteenth are left out."
+   },
+   "returns": "a list of notes at the velocity 100, 80 for the closed hat and 120 for an accent",
+   "example": "use \"presets\"\ntrack.select t=0\nnote.add notes=lanes({K: \"x...x...x...x...\", H: \"..x...x...x...X.\"})",
+   "see": [
+    "groove",
+    "notes:drum_grid"
+   ]
+  },
+  "bass_line": {
+   "about": "Returns a bar of bass from short lists.",
+   "params": {
+    "spec": "(list) The notes, each `[step, semitones above C2, length, slide, accent]`. The last three can be left out, and the length is then 1. A step above 15 is left out."
+   },
+   "returns": "a list of notes",
+   "example": "use \"presets\"\ntrack.select t=1\nnote.add notes=bass_line([[0, 0], [4, 12, 2, 1, 1], [8, 7, 4]])",
+   "see": [
+    "groove",
+    "songs:bassline"
+   ]
+  },
+  "macro": {
+   "about": "Returns a table for a chip sound, a row of values that plays step by step.",
+   "params": {
+    "v": "(list) The values.",
+    "loop": "(number) The place to go back to, counted from 0, or -1 for no loop.",
+    "rel": "(number) The place to go to when the note ends, or -1 for none."
+   },
+   "returns": "a map",
+   "example": "use \"presets\"\nsay macro([15, 12, 8, 4, 0], -1, -1)",
+   "see": [
+    "chip_of",
+    "chips"
+   ]
+  },
+  "chip_of": {
+   "about": "Returns the chip settings of a sound.",
+   "params": {
+    "c": "(map) What differs from the plain one. The five tables are `arp`, `pitch`, `vol`, `duty` and `noise`, each from `macro`."
+   },
+   "returns": "a map",
+   "example": "use \"presets\"\nlet c = chip_of({vol: macro([15, 10, 5, 0], -1, -1)})\nsay c.vol.v\nsay c.arp.v",
+   "see": [
+    "macro",
+    "chips"
+   ]
+  }
+ }
+}

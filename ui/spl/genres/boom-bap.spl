@@ -1,32 +1,41 @@
-# BOOM BAP, HIP-HOP · 92 BPM, swung 50, 4/4, in D DOR.
-# Run from an empty machine: node tools/genres.js boom-bap
-use "genres"
-use "grooves"
-
-genre("BOOM BAP", "")
-tradition("HIP-HOP")
-tempo(92, 50)
-meter("4/4")
-motion_insert(3, "TAPE", 8, 22)
-key("D", "DOR", "DOR")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse(cycle("BOOM"))
-chorus(cycle("BOOM"))
-bridge(cycle("FIFTIES"))
-
-drums(drums_boom_bap())
-themes(themes_boom_bap())
-
-drummer("DRUM:DEEP KIT", "80", 2, 0)
-bass("ANALOG:SUB BASS", "BASS", 0, -9, 0)
-chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -2, 0)
-lead("FM6:FLUTE", "FLUTE", "HORN", "VARY", "NONE", -27, 0)
-colour(0, "CRUSH", 70, 55, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 50, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 50, 80, 0, 0, 25, "TREM", 40, "4", -8)
-colour(3, "OFF", 0, 0, 0, 25, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 5, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1994, "New York", "stellate")
-placed(0.6181, 0.3948, "map", ["CRUNK", "INSTR HIP", "STHN HIP-HOP", "G-FUNK", "ALT HIP-HOP", "CONSCIOUS"])
+# BOOM BAP: a still backbeat with the movement in the kick, over a short loop of old jazz and soul.
+let genre = {
+  name: "BOOM BAP", from: "BLOCKPARTY", year: 1994, place: "New York", tempo: [86, 96],
+  feel: {swing: 60},
+  key: "D", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    voicing: "sevenths", follow: "degree", verse: [[1, 1, 1, 1], [1, 1, 4, 4], [1, 6, 4, 5]],
+    chorus: [[1, 1, 4, 4], [1, 1, 1, 1]], bridge: [1, 6, 4, 5],
+  },
+  form: {plan: "rap"},
+  dials: {
+    answers: none, dropouts: 25, ghosts: 20, claps: none, cross: none, chops: 25, lilt: 10,
+    pocket: 62, wear: 35,
+  },
+  drums: {
+    kick: [0, {at: 2, chance: 20}, {at: 3, chance: 25}, {at: 6, chance: 45}, {at: 7, chance: 35}, 10, {at: 11, chance: 25}, {at: 15, chance: 15}],
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [{at: 6, chance: 20}, {at: 14, chance: 30}],
+    then: [{kick: [0, 2, 7, 10, 13], snare: [{at: 4, hard: true}, {at: 12, hard: true}, 15]}],
+    kit: "Boom kit", level: 2, reverb: 10, effect: {type: "crush", amount: 70, mix: 55},
+  },
+  bass: {
+    sound: {"Sub bass": 3, "Upright bass, sampled": 3}, player: "BASS",
+    line: [[[0, 1, 6], [6, 1, 4], [10, 1, 2], [14, 5, 1], [16, 1, 6], [22, 1, 4], [26, 7, 2], [30, 5, 1]], [[0, 1, 2], [3, 5, 1], [7, 7, 1], [10, 8, 3]]],
+    level: -9, reverb: 0, effect: {type: "warm", amount: 50, mix: 90},
+  },
+  chords: {
+    sound: {"Tine piano, FM": 4, "Upright piano, sampled": 4, "Vibraphone, FM": 2, "Jazz guitar, sampled": 2}, player: "TINES",
+    line: [[[0, 3, 10], [10, 5, 6]], [[0, 3, 3], [3, 5, 3], [10, 4, 4]], [[0, 5, 2], [6, 3, 2], [8, 4, 4]]],
+    level: -2, dark: 0, pan: -8, reverb: 25, effect: {type: "chorus", amount: 50, mix: 80},
+    moves: {shape: "tremolo", depth: 40, every: "1/4"}, grows: none,
+  },
+  lead: {
+    sound: {"Flute, sampled": 3, "Muted trumpet, sampled": 3, "Alto sax, sampled": 2}, player: "FLUTE",
+    line: [[2, 1, 2], [5, 3, 3], [10, 2, 2], [12, 1, 4]],
+    phrases: "vary", level: -27, pan: 10, reverb: 40, effect: none,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 8, high: 22},
+  },
+  style: {glue: 5},
+}

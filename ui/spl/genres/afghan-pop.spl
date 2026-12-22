@@ -1,32 +1,34 @@
-# AFGHAN POP · 96 BPM, straight, 4/4, in G HAR.
-# Run from an empty machine: node tools/genres.js afghan-pop
-use "genres"
-use "grooves"
-
-genre("AFGHAN POP", "COUNTRY")
-tradition("AFGHAN POP")
-tempo(96, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("G", "HAR", "AEO")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("UP45"))
-
-drums(drums_filmi())
-themes(["54.646464.5..454", "......5...1...4.", "....2-3332..12.."])
-
-drummer("DRUM:DRUM KIT", "STD", -3, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 15, 0)
-chair3("ANALOG:ACCORDION", "HARMONIUM", "KEYS", "STAB", -7, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -18, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1972, "Kabul", "stellate")
-placed(0.4308, 0.5321, "near COUNTRY", ["COUNTRY", "ALT COUNTRY", "MENTO", "CUBAN RUMBA", "THUMRI", "VARNAM"])
+# AFGHAN POP
+let genre = {
+  name: "AFGHAN POP", group: "AFGHAN POP", year: 1972, place: "Kabul", tempo: 96,
+  feel: {swing: 52, loose: true},
+  key: "G", scale: "harmonic minor", tune_scale: "minor",
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 4, 5, 1]], chorus: [[1, 6, 4, 5], [4, 1, 6, 5]],
+    bridge: [4, 4, 5, 5], held: true, lean: true,
+  },
+  dials: {trills: 20, slides: 15, answers: 15, unison: 25, claps: 10, lilt: 10},
+  drums: {
+    kick: [0, 6, 8, 14],
+    hat: [2, 5, 6, 10, 13, 14],
+    rim: [0, 2, 4, 7, 8, 10, 12, 15],
+    kit: "Hand drum kit, sampled", level: -3, dark: 1, reverb: 16,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 4, 1], [28, 3, 1], [30, 2, 1]],
+    level: 15,
+  },
+  chords: {
+    sound: "Harmonium, sampled", player: "HARMONIUM",
+    line: [[6, 5, 1], [10, 1, 1], [14, 4, 1]],
+    level: -7, dark: 1, reverb: 10,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[4, 2, 2], [6, 3, 1], [7, 3, 1], [8, 3, 1], [9, 2, 1], [12, 1, 1], [13, 2, 1]],
+    in_thirds: true, sings: "MAQAM", level: -18, dark: 1, pan: 13, echo: 15, reverb: 30,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "world", mix: "PERSIAN"},
+}

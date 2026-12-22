@@ -1,32 +1,31 @@
-# NURSERY, FOLK · 92 BPM, straight, 4/4, in D# ION.
-# Run from an empty machine: node tools/genres.js nursery
-use "genres"
-use "grooves"
-
-genre("NURSERY", "BALLAD")
-tradition("FOLK")
-tempo(92, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("D#", "ION", "PMAJ")
-harmony("SEVENS", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ANTHEM"))
-bridge(named("BRIDGE", "VI IV I V"))
-
-drums({})
-themes(["11.1.4---6.....5", "..4...5.......4.", "3..2..121.51.525"])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PHYS:PLUCK", "BASS", 0, 18, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "LINE", -11, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -18, 1)
-colour(0, "OFF", 0, 0, 0, 0, 18, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 10, 26, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 20, 20, 32, "VIB", 1, "FREE", 6)
-rules(1, 0, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1744, "London", "stellate")
-placed(0.4459, 0.6011, "parents", ["BALLAD", "NORDIC FOLK", "APPALACHIAN", "SEA SHANTY", "BULGARIAN"])
+# NURSERY
+let genre = {
+  name: "NURSERY", from: "BALLAD", group: "FOLK", year: 1744, tempo: 92,
+  tune_scale: "penta major",
+  harmony: {
+    follow: "stay", verse: [[1, 4, 1, 5], [1, 1, 5, 1]], chorus: [[4, 1, 5, 1], [1, 5, 1, 1]],
+    bridge: [6, 4, 1, 5],
+  },
+  dials: {
+    trills: 0, graces: none, melisma: none, leaps: 0, varies: none, thirds: 10, drone: none,
+    broken: 25, rubato: none, pauses: none, touch: 45,
+  },
+  drums: {
+    kick: [],
+    rim: [],
+    reverb: 14,
+  },
+  bass: {
+    sound: "Finger bass, sampled",
+    line: [[0, 1, 1], [1, 1, 1], [3, 1, 1], [5, 4, 4], [9, 6, 1], [15, 5, 1]],
+  },
+  chords: {
+    sound: "Grand piano, sampled",
+    line: [[2, 4, 1], [6, 5, 1], [14, 4, 1]],
+    level: -11, pan: -11, reverb: 27,
+  },
+  lead: {
+    line: [[0, 3, 1], [3, 2, 1], [6, 1, 1], [7, 2, 1], [8, 1, 1], [10, 5, 1], [11, 1, 1], [13, 5, 1], [14, 2, 1], [15, 5, 1]],
+    sings: "CHILD", level: -18, pan: -3, reverb: 33, grows: {type: "TAPE", low: 4, high: 12},
+  },
+}

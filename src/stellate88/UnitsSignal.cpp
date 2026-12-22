@@ -1,5 +1,5 @@
-// The units that only carry signal: an oscillator, noise, an envelope, an LFO, a filter, a drive, a gain, a delay, and a
-// crowd (Unit.h). None but the crowd has a port; everything they do is in end().
+// The units that only carry signal: an oscillator, noise, an envelope, an LFO, a filter, a drive, a gain and a
+// delay (Unit.h). None has a port; everything they do is in end().
 #include "Unit.h"
 #include "Maths.h"
 #include <algorithm>
@@ -161,68 +161,6 @@ struct Delay : Unit {
     bool done() const override { return peak < 1e-4f; }
 };
 
-// ---------------------------------------------------------------- a crowd: a stand-in until the shouts are fitted
-// Many throats at once, each a pulse with its own pitch, start and roughness, through one moving mouth. Its port is the
-// air in front of it: a pressure behind the air's own resistance, so what is joined to it can push back.
-struct Crowd : Unit {
-    enum { Shout, People, Spread, Vowel, Rough, Swell };
-    static constexpr int most = 24;
-    struct Throat { double ph = 0, inc = 0; float g = 0, at = 0, drift = 0; };
-    Throat t[most]; Dice d; int n = 12; double age = 0, src = 0, es = 0; float env = 0, to = 0, k = 0, fall = 0; double hz = 200;
-    double x1[3] = {}, x2[3] = {}, cg[3] = {}, ck[3] = {}, ca[3] = {};
-    static constexpr double Y0 = 1e-3; // m^3/s/Pa: the air over about half a square metre of mouths
-    bool prepare(const Json&, std::string*) { return true; }
-    double nominalY(int) const override { return Y0; }
-    void reset() override { age = src = es = 0; env = to = 0; effort[0] = 0; for (int i = 0; i < 3; ++i) x1[i] = x2[i] = 0; line[0] = { 0, Y0 }; }
-    void start(const NoteOn& s) override {
-        to = s.vel; if (s.slur) return;
-        d.s = s.seed * 2654435761u | 1u; age = 0;
-        for (auto& v : t) { v.ph = .5 + .5 * d.bi(); v.g = .6f + .4f * d.bi(); v.at = .04f * (1 + d.bi()); v.drift = d.bi(); }
-    }
-    void control(const Block& c) override {
-        if (!c.held) to = 0;
-        n = std::min(most, std::max(1, int(c.in[People] + .5f))); hz = c.hz;
-        k = float(1 - s88m::exp(-double(c.n) / ((to > 0 ? c.in[Swell] : .15) * sr)));
-        env += (to - env) * k; fall = c.in[Rough];
-        for (auto& v : t) {
-            v.drift += (d.bi() - v.drift) * .02f; // (each voice wanders)
-            const double scoop = -4 * s88m::exp(-age / sr / .09);
-            v.inc = std::min(.4, hz * s88m::exp2((v.drift * 2 * c.in[Spread] + (v.g - .6) * 6 * c.in[Spread] + scoop) / 12) / sr);
-        }
-        age += c.n;
-        const double w = std::min(.999, std::max(0.0, double(c.in[Vowel]))) * 2; const int i = int(w); const double f = w - i;
-        static const double F[3][3] = { { 760, 1250, 2700 }, { 480, 1850, 2650 }, { 380, 820, 2500 } }; // ah, eh, oo
-        static const double Q[3] = { 7, 9, 10 }, A[3] = { 1, .6, .35 };
-        for (int b = 0; b < 3; ++b) { cg[b] = tanPi(std::min(.45, (F[i][b] + (F[std::min(2, i + 1)][b] - F[i][b]) * f) / sr)); ck[b] = 1 / Q[b]; ca[b] = A[b]; }
-    }
-    void begin(const float* in) override {
-        float s = 0;
-        const float a = float(age / sr);
-        for (int i = 0; i < n; ++i) {
-            Throat& v = t[i];
-            v.ph += v.inc; if (v.ph >= 1) v.ph -= 1;
-            if (a > v.at) s += v.g * (float(2 * v.ph - 1) - blep(v.ph, v.inc));
-        }
-        s = s / std::sqrt(float(n)) + d.bi() * fall * .8f;
-        const double x = s * env * in[Shout]; double y = 0;
-        for (int b = 0; b < 3; ++b) {
-            const double g = cg[b], hp = (x - (ck[b] + g) * x1[b] - x2[b]) / (1 + g * (g + ck[b])), bp = x1[b] + g * hp, lp = x2[b] + g * bp;
-            x1[b] = bp + g * hp; x2[b] = lp + g * bp; y += ca[b] * bp;
-        }
-        if (!(std::fabs(y) < 1e4)) { y = 0; for (int b = 0; b < 3; ++b) x1[b] = x2[b] = 0; }
-        es = y; line[0].f0 = es * Y0; // (the air it pushes out with nothing in its way: a pressure, 1 Pa for 1 of sound)
-    }
-    void end(const float*, float* out) override {
-        const double f = line[0].f0 + Y0 * effort[0];
-        src += es * f / sr; heat += f * f / Y0 / sr;
-        out[0] = float(es);
-    }
-    double heat = 0;
-    double work() const override { return src; }
-    double lost() const override { return heat; }
-    bool done() const override { return env < 1e-4f; }
-};
-
 const In audioIn(const char* n, float lo, float hi, float d, const char* tip) { return { n, "", lo, hi, d, Rate::Audio, Curve::Lin, tip }; }
 const In tuneIn() { return { "tune", "semitones", -48, 48, 0, Rate::Control, Curve::Lin, "From the note" }; }
 
@@ -252,15 +190,14 @@ S88_SIGNAL(delay, Delay, 1, "A delay. config: most, the seconds it can hold", L(
 #undef S88_SIGNAL
 #undef S88_HEARD
 #undef L
-const Decl& crowd() {
-    static const Decl d { "crowd", "A stand-in for the shouts: many throats through one mouth, not fitted to a recording",
-        { { "shout", "", 0, 2, 1, Rate::Audio, Curve::Lin, "How loud" }, { "people", "", 1, 24, 12, Rate::Control, Curve::Log, "How many throats" },
-          { "spread", "", 0, 1, .4f, Rate::Control, Curve::Lin, "How far apart they pitch it" }, { "vowel", "", 0, 1, .1f, Rate::Control, Curve::Lin, "Ah, eh, oo" },
-          { "rough", "", 0, 1, .3f, Rate::Control, Curve::Lin, "The breath in it" }, { "swell", "s", .005f, 2, .05f, Rate::Control, Curve::Log, "How long it takes to rise" } },
-        { { "sound", "The crowd in the air" } }, { { "air", Domain::Acoustic, Role::Line, "The air in front of it" } },
-        { 4, 1, false }, Life::Note, makeOf<Crowd> };
-    return d;
-}
+S88_UNIT(osc)
+S88_UNIT(noise)
+S88_UNIT(envelope)
+S88_UNIT(lfo)
+S88_UNIT(filter)
+S88_UNIT(drive)
+S88_UNIT(gain)
+S88_UNIT(delay)
 
 } // namespace unit
 } // namespace s88

@@ -18,7 +18,7 @@ describe('Layer 3: Surface Contracts & Multi-Viewport Sweep', () => {
     await closeBrowser();
   });
 
-  it('renders real interactive UI (no HTML dumps, no raw JSON) across SYS → MODULES', async () => {
+  it('renders real interactive UI (no HTML dumps, no raw JSON) in the Library', async () => {
     const { page } = daw;
     await page.locator('header.raw-top button[title*="Unified SPL IDE"]').click();
     await page.waitForSelector('#sys-modules-stage', { timeout: 8000 });
@@ -29,7 +29,7 @@ describe('Layer 3: Surface Contracts & Multi-Viewport Sweep', () => {
     expect(txt.length).toBeGreaterThan(20);
     expect(txt).not.toMatch(/<!DOCTYPE|<html/i);
 
-    const tabs = ['STUDIOS', 'LEARN', 'MANUAL', 'GENRES'];
+    const tabs = ['Studios', 'Learn', 'Icons', 'Genres'];
     for (const name of tabs) {
       const btn = stage.locator(`button:has-text("${name}")`).first();
       if ((await btn.count()) === 0) continue;
@@ -48,26 +48,22 @@ describe('Layer 3: Surface Contracts & Multi-Viewport Sweep', () => {
     assertCleanErrors(daw, 'SYS MODULES');
   });
 
-  it('embeds the live Component Library inside SYS → COMPONENTS and launches from SYS → MODULES', async () => {
+  it('embeds the live Component Library and opens it from the Library', async () => {
     const { page } = daw;
     await page.locator('header.raw-top button[title*="Unified SPL IDE"]').click();
     await page.waitForSelector('.sys-drawer-bar', { timeout: 8000 });
     await waitFrames(page, 4);
 
-    // 1. All 3 SYS tabs exist
+    // 1. The Library is two pages: the things, and their source
     const barTxt = await page.locator('.sys-drawer-bar').innerText();
-    expect(barTxt).toContain('MODULES');
-    expect(barTxt).toContain('SYSTEM');
-    expect(barTxt).toContain('COMPONENTS');
+    expect(barTxt).toContain('LIBRARY');
+    expect(barTxt).toContain('SOURCE');
 
-    // 2. COMPONENT LIBRARY appears in SYS → MODULES (STUDIOS & LABS) and double-clicking launches SYS → COMPONENTS
-    const studiosBtn = page.locator('#sys-modules-stage button:has-text("STUDIOS")').first();
-    if ((await studiosBtn.count()) > 0) {
-      await studiosBtn.click();
-      await waitFrames(page, 3);
-    }
-    const compItem = page.locator('#sys-modules-stage :text("COMPONENT LIBRARY")').first();
-    expect(await compItem.count(), 'COMPONENT LIBRARY should be listed in SYS → MODULES').toBeGreaterThanOrEqual(1);
+    // 2. The components are in the list, and a double click opens them
+    await page.locator('#sys-modules-stage [data-sys-cat="studios"]').click();
+    await waitFrames(page, 3);
+    const compItem = page.locator('#sys-modules-stage [data-sys-uid="sys:components"]');
+    expect(await compItem.count()).toBe(1);
     await compItem.dblclick();
     await page.waitForSelector('#sys-components-frame', { timeout: 8000 });
     await waitFrames(page, 4);
@@ -302,7 +298,7 @@ describe('Layer 3: Surface Contracts & Multi-Viewport Sweep', () => {
       const segBorderRight = segBtn ? getComputedStyle(segBtn).borderRightColor : '';
       const segLum = lum(parseRgb(segBorderRight));
 
-      const modalIcons = document.querySelectorAll('.raw-style-modal .p-ico').length;
+      const modalIcons = document.querySelectorAll('.raw-style-modal :is(.p-ico, .dg-pic)').length;
       const strokeEl = document.querySelector('.p-btn:not(.active) .p-ico [stroke="#111111"]');
       const iconStroke = strokeEl ? getComputedStyle(strokeEl).stroke : '';
 
@@ -424,7 +420,7 @@ describe('Layer 3: Surface Contracts & Multi-Viewport Sweep', () => {
     }
   });
 
-  it('opens the Eurorack builder from SYS → MODULES, with a patch in its case', async () => {
+  it('opens the Eurorack builder from the Library, with a patch in its case', async () => {
     const { page } = daw;
     await page.locator('header.raw-top button[title*="Unified SPL IDE"]').click();
     await page.waitForSelector('.sys-drawer-bar', { timeout: 8000 });
@@ -439,71 +435,19 @@ describe('Layer 3: Surface Contracts & Multi-Viewport Sweep', () => {
     assertCleanErrors(daw, 'the Eurorack builder');
   });
 
-  it('renders rich inline visual previews across SYS → MODULES categories', async () => {
+  it('draws a picture of the thing in hand for every kind in the Library', async () => {
     const { page } = daw;
     await page.locator('header.raw-top button[title*="Unified SPL IDE"]').click();
-    await page.waitForSelector('.sys-drawer-bar', { timeout: 8000 });
-    const modTab = page.locator('.sys-drawer-bar button:has-text("MODULES")').first();
-    if ((await modTab.count()) > 0) await modTab.click();
     await page.waitForSelector('#sys-modules-stage', { timeout: 8000 });
-    await waitFrames(page, 4);
-
     const stage = page.locator('#sys-modules-stage');
-
-    // 1. STUDIOS & LABS preview (defaults to COMPONENT LIBRARY -> SVG lab preview)
-    expect(await stage.locator('.sys-prev-box').count()).toBe(1);
-    expect(await stage.locator('.sys-prev-box svg').count()).toBeGreaterThanOrEqual(1);
-
-    // 2. Click a real SPL studio (East Coast) and verify knobs/patch/lesson outline load
-    const eastBtn = stage.locator('.sys-mod-row:has-text("EAST COAST")').first();
-    if ((await eastBtn.count()) > 0) {
-      await eastBtn.click();
-      await waitFrames(page, 6);
-      await page.waitForSelector('.sys-prev-box[data-prev-kind="studio"] .sys-prev-olist', { timeout: 6000 });
+    for (const kind of ['songs', 'studios', 'racks', 'effects', 'pictures', 'learn', 'genres']) {
+      await stage.locator(`[data-sys-cat="${kind}"]`).click();
+      await page.waitForSelector('.shelf-pic[data-drawn="1"]', { timeout: 20000 });
+      expect(await stage.locator('.shelf-pic :is(svg, canvas, img)').count(), kind).toBeGreaterThanOrEqual(1);
     }
-
-    // 3. GENRES lazy-loads 516 genres + drum matrix + contour + audition + kin chips
-    await stage.locator('[data-sys-cat="genres"]').click();
-    await waitFrames(page, 8);
-    await page.waitForSelector('.sys-prev-box[data-prev-kind="genre"] .sys-prev-dgrid', { timeout: 6000 });
-    const genreCnt = await stage.locator('[data-sys-cat="genres"] .wb-row-cnt').innerText();
-    expect(Number(genreCnt)).toBeGreaterThanOrEqual(500);
-    expect(await stage.locator('[data-sys-prev-audio="genre"]').count()).toBe(1);
-
-    // 4. LEARN & TUTS (Fux staff SVG + tutorial walkthrough steps)
-    await stage.locator('[data-sys-cat="learn"]').click();
-    await waitFrames(page, 5);
-    expect(await stage.locator('.sys-prev-box svg').count()).toBeGreaterThanOrEqual(1);
-    const tutRow = stage.locator('.sys-mod-row:has-text("TUTORIAL")').first();
-    if ((await tutRow.count()) > 0) {
-      await tutRow.click();
-      await page.waitForSelector('.sys-prev-box[data-prev-kind="tutorial"] .sys-prev-step-pill', { timeout: 6000 });
-      const pill2 = stage.locator('.sys-prev-step-pill').nth(1);
-      if ((await pill2.count()) > 0) {
-        await pill2.click();
-        await waitFrames(page, 2);
-        expect(await pill2.getAttribute('class')).toContain('active');
-      }
-    }
-
-    // 5. SONGS & PIECES (arrangement SVG + audition button)
-    await stage.locator('[data-sys-cat="songs"]').click();
-    await waitFrames(page, 6);
-    expect(await stage.locator('.sys-prev-box').count()).toBe(1);
-
-    // 6. RACKS & FX (Eurorack / Micro-FX preview)
-    await stage.locator('[data-sys-cat="racks"]').click();
-    await waitFrames(page, 5);
-    expect(await stage.locator('.sys-prev-box').count()).toBe(1);
-
-    // 7. VIDEO SCENES (16:9 palette SVG + swatch strip)
-    await stage.locator('[data-sys-cat="pictures"]').click();
-    await waitFrames(page, 6);
-    await page.waitForSelector('.sys-prev-box[data-prev-kind="picture"] .sys-prev-swatches', { timeout: 6000 });
-    expect(await stage.locator('.sys-prev-pic').count()).toBe(1);
-
+    expect(Number(await stage.locator('[data-sys-cat="genres"] .wb-row-cnt').innerText())).toBeGreaterThanOrEqual(500);
     await page.keyboard.press('Escape');
     await waitFrames(page, 2);
-    assertCleanErrors(daw, 'SYS MODULES PREVIEWS');
+    assertCleanErrors(daw, 'LIBRARY PICTURES');
   });
 });

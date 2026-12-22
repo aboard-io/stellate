@@ -17,7 +17,7 @@ THREAD_FLAGS=""
 if [ -n "$PTHREADS" ]; then
   THREAD_FLAGS="-pthread -sUSE_PTHREADS=1 -sPTHREAD_POOL_SIZE=4"
 fi
-CFLAGS="-std=c++17 -O3 -msimd128 -fno-exceptions -DNDEBUG -ffp-contract=off $THREAD_FLAGS" # (off, as CMakeLists.txt: nothing fuses, here or in the plugin; ENGINE-REVIEW change 10)
+CFLAGS="-I$OBJ -std=c++17 -O3 -msimd128 -fno-exceptions -DNDEBUG -ffp-contract=off $THREAD_FLAGS" # (off, as CMakeLists.txt: nothing fuses, here or in the plugin; ENGINE-REVIEW change 10)
 # the engine's maths (src/stellate88/Maths.h): musl's, renamed s88m_*, built as CMakeLists.txt builds s88_musl_math
 MUSL=third_party/musl-math
 MFLAGS="-std=gnu99 -O2 -ffp-contract=off -fno-builtin -U__FP_FAST_FMA -U__FP_FAST_FMAF -I$MUSL -include $MUSL/s88m_prefix.h -w"
@@ -28,6 +28,10 @@ STAMP="$CFLAGS $($EMCC --version | head -1)"
 if [ -n "$CLEAN" ] || [ "$(cat $OBJ/flags 2>/dev/null)" != "$STAMP" ]; then rm -f $OBJ/*.o $OBJ/*.d; echo "$STAMP" > $OBJ/flags; fi
 
 # what is out of date: no object, or the source or a header it includes newer than it
+# the units' list, from the S88_UNIT lines of their own files (tools/units.cmake does the same for the native build)
+{ echo "// written by wasm/build.sh from the S88_UNIT lines of the units' files"; printf '#define S88_UNITS(X)'; sed -n 's/^S88_UNIT(\([a-z0-9_]*\)).*/ X(\1)/p' $SRC/Unit*.cpp | tr -d '\n'; echo; } > $OBJ/UnitList.h.new
+if cmp -s $OBJ/UnitList.h.new $OBJ/UnitList.h; then rm $OBJ/UnitList.h.new; else mv $OBJ/UnitList.h.new $OBJ/UnitList.h; fi
+
 STALE=""
 for n in $SRCS; do
   o=$OBJ/$n.o; d=$OBJ/$n.d
@@ -75,6 +79,6 @@ $EMCC $CFLAGS -fexceptions -fwasm-exceptions $OBJS \
   -sMODULARIZE=1 -sEXPORT_NAME=S88Engine -sENVIRONMENT=web,worker,node $THREAD_FLAGS \
   -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sMAXIMUM_MEMORY=2GB -sSTACK_SIZE=1MB \
   -sFILESYSTEM=0 -sINCOMING_MODULE_JS_API=wasmBinary,locateFile,print,printErr \
-  -sEXPORTED_FUNCTIONS=_s88_init,_s88_load_library,_s88_load_tables,_s88_load_card,_s88_call,_s88_midi,_s88_process,_s88_out_left,_s88_out_right,_s88_in_left,_s88_in_right,_s88_input,_s88_status,_s88_midi_out,_s88_midi_out_data,_s88_host_clock,_malloc,_free \
+  -sEXPORTED_FUNCTIONS=_s88_init,_s88_load_library,_s88_load_tables,_s88_load_card,_s88_call,_s88_midi,_s88_process,_s88_out_left,_s88_out_right,_s88_in_left,_s88_in_right,_s88_input,_s88_status,_s88_midi_out,_s88_midi_out_data,_s88_host_clock,_s88_stems,_s88_stem_layout,_s88_take_put,_s88_take_part,_s88_take_part_frames,_malloc,_free \
   -sEXPORTED_RUNTIME_METHODS=UTF8ToString,stringToUTF8,lengthBytesUTF8,HEAPU8,HEAP32,HEAPF32
 ls -l ui/s88engine.js ui/s88engine.wasm

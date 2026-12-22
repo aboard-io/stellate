@@ -1,31 +1,28 @@
-# BLUES ROCK, HARD-ROCK · 105 BPM, straight, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js blues-rock
-use "genres"
-use "grooves"
-
-genre("BLUES ROCK", "BLUES")
-tradition("HARD-ROCK")
-tempo(105, 0)
-meter("4/4")
-key("G", "MIX", "BLUES")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("IV I V IV I VII I IV")
-chorus("IV I V IV I VII I IV")
-bridge(cycle("TWELVE"))
-
-drums({K: "x.....x.x.......", S: "....x.......x...", H: "xxx.x.x.x.x.x.x."})
-themes(["1.11--4.6..111.8", "..1...1...5...1.", "55.4--..54--4323"])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 13, 0)
-chair3("WHEEL:ROCK DRIVE", "ORGAN", "KEYS", "STAB", -10, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -8, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1966, "West Hampstead", "stellate")
-placed(0.4089, 0.3522, "parents", ["BLUES", "PSYCH ROCK", "HAMBONE", "BOOGIE ROCK", "PROG FOLK", "ACID ROCK"])
+# BLUES ROCK
+let genre = {
+  name: "BLUES ROCK", from: "BLUES", group: "HARD-ROCK", year: 1966, place: "West Hampstead",
+  tempo: 105,
+  feel: {swing: 64},
+  key: "G",
+  harmony: {verse: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5]},
+  dials: {
+    trills: 5, slides: none, bends: 35, answers: 15, stops: 20, walking: none, fills: 25,
+    lilt: none, pocket: none, dirt: 25,
+  },
+  drums: {
+    hat: [0, 1, 2, 4, 6, 8, 10, 12, 14],
+    kit: "Power kit, sampled", level: 2, reverb: 16,
+  },
+  bass: {sound: "Picked bass, sampled", player: "BASS", level: 13},
+  chords: {
+    sound: "Rock organ, sampled", player: "ORGAN",
+    line: [[2, 1, 1], [6, 1, 1], [10, 5, 1], [14, 1, 1]],
+    amp: none, level: -10, pan: -22, reverb: 26, grows: none,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 5, 1], [1, 5, 1], [3, 4, 3], [8, 5, 1], [9, 4, 3], [12, 4, 1], [13, 3, 1], [14, 2, 1], [15, 3, 1]],
+    level: -8, pan: 21, reverb: 34,
+  },
+  style: {sound: "hard-rock", mix: "ROCK"},
+}

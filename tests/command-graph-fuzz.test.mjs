@@ -137,9 +137,13 @@ const startMs = Date.now();
 // 1. Fuzz EVERY REPL command in CMD_SPECS (valid & edge-case inputs) across 3 seeds (~750 steps)
 const REPL_SAMPLES = {
   '=': () => pick(['= c4 e g c5', '= c4~ d4 e4 | f4 g4 a4 b4', '= [c4 e4 g4] [f4 a4 c5]', '= ~', '= invalid???'], curRng),
+  'clips': () => pick(['clips', 'clips list', 'clips open 1', 'clips open 99'], curRng),
+  'clip': () => pick(['clip 1 gain -3', 'clip 1 semi 5', 'clip 2 rev', 'clip 1 mode tones', 'clip 1 loops 2', 'clip 1 tempo find', 'clip 9 delete', 'clip'], curRng),
+  'export': () => pick(['export midi', 'export stop', 'export bogus'], curRng),
   'write': () => pick(['write c4 d e g', 'write a3 c4 e4 g4', 'write '], curRng),
   'append': () => pick(['append c5 b4 a4 g4', 'append e4 g4'], curRng),
   'show': () => 'show',
+  'genre': () => pick(['genre house', 'genre tempo [120, 126]', 'genre hear', 'genre bogus'], curRng),
   'rows': () => 'rows',
   'style': () => pick(['style notes', 'style intervals', 'style tracker', 'style bogustype'], curRng),
   'hear': () => 'hear',
@@ -210,6 +214,8 @@ const REPL_SAMPLES = {
   'for': () => 'for n in [60, 64, 67] say n end',
   'def': () => 'def f(a) return a + 1 end',
   'say': () => 'say 1 + 2',
+  'track.clip': () => pick(['track.clip what="1 semi -5"', 'track.clip what="bogus" t=99'], curRng),
+  'song.export': () => pick(['song.export what="midi"', 'song.export what="bogus"'], curRng),
   'song.bpm': () => 'song.bpm value=124',
   'song.key': () => 'song.key value="D"',
   'song.scale': () => 'song.scale value="DORIAN"',

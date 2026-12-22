@@ -9,14 +9,14 @@ song.key value=9
 song.scale value="MINOR"
 mix.gain value=2.71
 sequence(0, [["I", "MIN"], ["VI", "MAJ"], ["III", "MAJ"], ["VII", "MAJ"]])
-preset.load for="fx" slot=2 name="BIG HALL"
-preset.load for="fx" slot=0 name="PING-PONG 1/8"
-preset.load for="fx" slot=1 name="ENSEMBLE"
+preset.load for="fx" slot=2 name="Big hall"
+preset.load for="fx" slot=0 name="Eighth ping-pong"
+preset.load for="fx" slot=1 name="Ensemble chorus"
 tracks(6)
 
 # ---- the drums: the CLUB kit
 setup(0, 2, "DRUMS", 72.3, [0, 0, 10])
-preset.load for="kit" name="CLUB" t=0
+preset.load for="kit" name="Club kit" t=0
 beat("FLOOR", {K: "x...x...x...x...", C: "....x.......x...", O: "..x...x...x...x.", H: "xxxxxxxxxxxxxxxx"}, 104, 76, 120, 0)
 pattern.new
 beat("INTRO", {K: "x...x...x...x...", H: "..x...x...x...x."}, 104, 76, 120, 0)
@@ -25,7 +25,7 @@ beat("ROLL", {K: "x...x...x...x...", S: "x.x.x.x.xxxxXXXX"}, 104, 76, 120, 0)
 
 # ---- the bass on the offbeats, its sub under 70 Hz left to the kick, 3 dB down
 setup(1, 1, "BASS", 100, [0, 0, 0])
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 track.eq t=1 band="low" value=51.2
 track.eq t=1 band="lowF" value=49.8
 pattern.name value="OFFBEAT"
@@ -40,8 +40,8 @@ note.add notes=bass
 
 # ---- the pad, a chord a bar, gated
 setup(2, 0, "GATE PAD", 28.2, [30, 20, 35])
-preset.load for="patch" name="SUPERSAW" t=2
-preset.load for="insert" name="GATE CLASSIC" t=2
+preset.load for="patch" name="Supersaw" t=2
+preset.load for="insert" name="Trance gate" t=2
 pattern.name value="CHORDS"
 pattern.len value=64
 let pad = []
@@ -54,7 +54,7 @@ note.add notes=pad
 
 # ---- the lead's theme
 setup(3, 1, "LEAD", 51.7, [40, 0, 35])
-preset.load for="patch" name="SAW LEAD" t=3
+preset.load for="patch" name="Saw lead" t=3
 pattern.name value="THEME"
 pattern.len value=64
 let theme = []
@@ -65,14 +65,14 @@ note.add notes=theme
 
 # ---- the riser: one note, four bars
 setup(4, 0, "RISER", 34.1, [20, 0, 40])
-preset.load for="patch" name="RISER" t=4
+preset.load for="patch" name="Riser" t=4
 pattern.name value="RISE"
 pattern.len value=64
 note.add notes=[{s: 0, n: 57, l: 64, v: 90}]
 
 # ---- the choir: ooh, ah, a note a bar
 setup(5, 0, "CHOIR", 100, [20, 20, 60])
-preset.load for="patch" name="SPREAD CHOIR" t=5
+preset.load for="patch" name="Wide choir, sung" t=5
 pattern.name value="AAH"
 pattern.len value=64
 note.add notes=[{s: 0, n: 81, l: 15, v: 80}, {s: 16, n: 84, l: 15, v: 80}, {s: 32, n: 76, l: 15, v: 80}, {s: 48, n: 81, l: 15, v: 80}]

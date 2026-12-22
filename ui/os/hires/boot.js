@@ -34,24 +34,17 @@ BS.mode = () => {
 };
 BS.setMode = (/** @type {BootMode} */ m) => { const st = store(); try { if (st) st.setItem('s88.boot', m); } catch (e) { /* private mode */ } };
 
-// The small print under the logotype (HI-RES): the maker's line, then a notice that changes with the day. Stellate
-// Computer Music's own words, 1988 to 1991 (the story: the head of docs/STELLATE88.md). Not the start-up log's: the
-// one line on this screen that is not a part that loaded.
-BS.MAKER = '(C) 1988 STELLATE COMPUTER MUSIC LTD.';
+// The small print under the logotype (HI-RES): one thing to try, another each day.
 BS.NOTICES = [
-  'PATENTS PENDING IN FOUR COUNTRIES.',
-  'THE MOST ADVANCED MUSIC COMPUTER YOU WILL NEVER SEE IN A SHOP.',
-  'VSE-88 VIDEO CARD SOLD SEPARATELY. KARAOKE IS THE FUTURE.',
-  'REGISTER YOUR STELLATE 88 TO RECEIVE THE NEWSLETTER (QUARTERLY, WHILE IT LASTS).',
-  'DEALER ENQUIRIES WELCOME. VERY WELCOME.',
-  'NOT A TOY. NOT A HOME COMPUTER. A COMPUTER MUSIC SYSTEM.',
-  'NOW SHOWING ON LOCAL CABLE, BETWEEN THE WEATHER AND THE SCHOOL CLOSINGS.',
-  'DO NOT OPERATE NEAR A MONO CABLE FEED.',
+  'PRESS SPACE TO PLAY.',
+  'EVERY PAGE HAS AN ADDRESS: COPY IT TO COME BACK TO IT.',
+  'UNDO GOES ALL THE WAY BACK.',
+  'EVERY EFFECT CAN BE WRITTEN IN SPL, AND READ.',
 ];
-BS.smallPrint = (d = new Date()) => BS.MAKER + '  ' + BS.NOTICES[Math.floor(d.getTime() / 86400000) % BS.NOTICES.length];
+BS.smallPrint = (d = new Date()) => BS.NOTICES[Math.floor(d.getTime() / 86400000) % BS.NOTICES.length];
 
 // ======================================================================= the state
-// The Studio Hub opens immediately without a splash wall; the 1988 hardware splash screen
+// The Studio Hub opens immediately without a splash wall; the splash screen
 // now lives inside the STELLATE 88 DAW studio (BS.launchDawSplash) unless ?boot=full|short is passed.
 const explicitBoot = typeof location !== 'undefined' && /[?&]boot=(full|short|1)(&|$)/.test(location.search || '');
 const S = BS.state = /** @type {BootScreenState} */ ({ open: explicitBoot, s0: null, mode: BS.mode(), skip: false, ready: false, readyAt: 0, crash: null, choice: null, asked: false, last: 0 });
@@ -132,7 +125,7 @@ const GLYPHS = {
   8: ['.####.', '##..##', '##..##', '.####.', '##..##', '##..##', '##..##', '.####.'],
 };
 const CHROME = ['white', 'white', 'g13', 'g12', 'g11', 'g10', 'g9', 'g8'];
-// the colour cycle, as a 1988 title screen: the 88's rows and the badge's bars run through the eight track colours
+// the colour cycle, as an old title screen: the 88's rows and the badge's bars run through the eight track colours
 // (a step every CYCLE_MS), and a glint runs along STELLATE's chrome now and then; still under reduced motion
 const CYCLE_MS = 110, GLINT_MS = 2600;
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;

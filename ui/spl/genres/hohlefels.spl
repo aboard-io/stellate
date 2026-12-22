@@ -1,31 +1,23 @@
-# HOHLEFELS, ANCIENT · 72 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js hohlefels
-use "genres"
-use "grooves"
-
-genre("HOHLEFELS", "RAGTIME")
-tradition("ANCIENT")
-tempo(72, 0)
-meter("4/4")
-key("C", "ION", "PMAJ")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_ragtime())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, -13, 0)
-chair3("FM6:FLUTE", "SHAKU", "HORN", "LINE", -35, 0)
-lead("FM6:FLUTE", "SHAKU", "HORN", "AABB", "NONE", -27, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(-33000, "Hohle Fels", "stellate")
-placed(0.2615, 0.6768, "near RAGTIME", ["RAGTIME", "TERRITORY", "COLOGNE", "PIPA", "JIAHU", "DELPHIC"])
+# HOHLEFELS: one breathy flute, a few uneven notes and a great deal of silence. Nobody knows what was played;
+# everything here but the flute is a guess.
+let genre = {
+  name: "HOHLEFELS", group: "ANCIENT", year: -33000, place: "Hohle Fels", tempo: [48, 62],
+  scale: "minor", tune_scale: "penta minor",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], lean: true,
+  },
+  form: {plan: "arc", even: true},
+  practice: "flexible",
+  dials: {trills: 15, bends: 25, room: 20, rubato: 40, pauses: 35, echo: 15},
+  drums: {plays: false, kit: "World kit, sampled", reverb: 22},
+  bass: {sound: "Swelling string drone", player: "DRONE STRING", level: -13, reverb: 26},
+  chords: {
+    sound: "Shakuhachi, sampled", player: "SHAKU", plays: "line", level: -35, reverb: 37,
+  },
+  lead: {
+    sound: "Breath and sine", player: "SHAKU",
+    line: [[[0, 1, 5], [5, 3, 1], [6, 2, 4]], [[3, 5, 6], [9, 4, 1], [10, 3, 4]], [[0, 3, 3], [8, 1, 6]]],
+    sings: "ANCIENT", level: -27, pan: 7, reverb: 37,
+  },
+  style: {sound: "early", mix: "ANCIENT", glue: 2},
+}

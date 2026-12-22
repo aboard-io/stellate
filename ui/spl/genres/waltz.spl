@@ -1,48 +1,41 @@
 # WALTZ: three in a bar at 150, twelve steps not sixteen. Oom on one from the kick and the bass, pah pah on two and
-# three from the rim and the piano; a violin sings a falling line over plain chords in D. A family of its own.
-# Run from an empty machine: node tools/genres.js waltz
-use "genres"
-use "grooves"
-
-genre("WALTZ", "")
-tradition("SOCIAL DANCE")
-dice_score("waltz-1793")
-tags(["DICE GAME", "MOZART", "WÜRFELSPIEL", "WURFELSPIEL"])
-tempo(150, 0)
-meter("3/4")                            # say it before the drums and the themes: their bars are 12 steps
-motion_insert(3, "TANK", 6, 16)
-key("D", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-
-# the changes
-verse(cycle("FIFTIES"))                 # I VI IV V
-chorus(cycle("FOUR"))                   # I V VI IV
-bridge(cycle("UP45"))                   # IV IV V V
-
-# the drummer's bar: oom pah pah
-#          1   2   3
-lane("K", "x...........")
-lane("R", "....x...x...")
-
-# the themes
-#         1   2   3
-bassline("..5-.4...3..")
-comp(    "..4.......4.")
-tune(    "53.3.3-.434.")
-
-# the band
-drummer("DRUM:DRUM KIT", "STD", -4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", -18, 0)
-lead("ANALOG:VIOLIN", "STRINGS", "HORN", "VARY", "NONE", -13, 0)
-
-# each one's colour: insert, amount, mix; chorus, delay, reverb; LFO, depth, division; pan
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -10)
-colour(3, "CHOR", 40, 60, 30, 0, 50, "VIB", 1, "FREE", 10)      # the violin doubled, in a hall
-rules(1, 0, 3, ["HUMAN", "LEAN"])
-
-began(1867, "Vienna", "stellate")
-placed(0.1788, 0.9562, "parents", ["BAL-MUSETTE", "MINUET", "POLKA", "CONCERT", "SYMPHONY", "CLASSICAL"])
+# three from the rim and the piano; a violin sings a falling line over plain chords in D.
+let genre = {
+  name: "WALTZ", group: "SOCIAL DANCE",
+  tags: ["DICE GAME", "MOZART", "WÜRFELSPIEL", "WURFELSPIEL"], year: 1867, place: "Vienna",
+  tempo: 150, meter: "3/4",
+  feel: {loose: true},
+  key: "D",
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 1, 5, 5], [1, 2, 5, 1]],
+    chorus: [[1, 5, 6, 4], [{chord: 6, as: "7"}, 2, 5, 1]], bridge: [4, 4, 5, 5], held: true,
+    lean: true,
+  },
+  dials: {
+    trills: 15, slides: 10, lilt: 45, rubato: 25, pauses: 10, slows: 25, swells: 35,
+  },
+  drums: {
+    kick: [0],
+    rim: [4, 8],
+    level: -4, reverb: 25,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[2, 5, 2], [5, 4, 1], [9, 3, 1]],
+    level: 17,
+  },
+  chords: {
+    sound: "Layered grand, sampled", player: "CONCERT GRAND",
+    line: [[2, 4, 1], [10, 4, 1]],
+    level: -18, pan: -10, reverb: 30,
+  },
+  lead: {
+    sound: "String section, sampled", player: "STRINGS",
+    line: [[0, 5, 1], [1, 3, 1], [3, 3, 1], [5, 3, 2], [8, 4, 1], [9, 3, 1], [10, 4, 1]],
+    sings: "CROONER", level: -13, pan: 10, chorus: 30, reverb: 50,
+    effect: {type: "chorus", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "TANK", low: 6, high: 16},
+  },
+  style: {sound: "classical", mix: "WALTZ", glue: 3},
+  score: "waltz-1793",
+}

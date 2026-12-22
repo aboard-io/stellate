@@ -1,32 +1,42 @@
-# SYNTH SOUL, R&B · 126 BPM, straight, 4/4, in D AEO.
-# Run from an empty machine: node tools/genres.js synth-soul
-use "genres"
-use "grooves"
-
-genre("SYNTH SOUL", "SYNTHPOP")
-tradition("R&B")
-tempo(126, 0)
-meter("4/4")
-motion_insert(2, "BBD", 8, 24)
-key("D", "AEO", "AEO")
-harmony("NINE", "DEG")
-form("DANCE", 8)
-verse("I I VI VI")
-chorus("I I VI VI")
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", S: "....x.......x...", H: "..x..xx..xx...x.", O: "..............x."})
-themes(["1..5.65.5-543...", "........3.......", "4..34..3.......2"])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 9, 0)
-bass("ANALOG:ACID", "ACID", 0, 5, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -16, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -14, 0)
-colour(0, "SOFT", 40, 80, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 100, 30, 30, 40, "NONE", 0, "FREE", -14)
-colour(3, "SOFT", 40, 70, 0, 40, 40, "VIB", 1, "FREE", 12)
-rules(1, 0, 5, ["ACID"])
-
-began(1983, "London", "stellate")
-placed(0.4917, 0.5897, "parents", ["SYNTHPOP", "CCM", "GOSPEL POP", "FM POP", "INDUS DANCE", "ELECTRO-INDU"])
+# SYNTH SOUL
+let genre = {
+  name: "SYNTH SOUL", from: "QUIET STORM", year: 1983, place: "London", tempo: 126,
+  feel: {swing: 50, loose: false},
+  key: "D", scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "ninths", verse: [[1, 1, 6, 6], [1, 1, 4, 4]],
+    chorus: [[1, 1, 6, 6], [4, 3, 7, 5]], lean: false, split: false,
+  },
+  form: {plan: "dance"},
+  dials: {
+    melisma: 15, octaves: 15, broken: 15, rich: 35, claps: 25, pocket: 56, slows: none,
+    swells: none, touch: none,
+  },
+  drums: {
+    kick: [0, 8],
+    hat: [2, 5, 6, 9, 10, 14],
+    open_hat: [14],
+    then: [{snare: [4, 12, 15]}],
+    with_bass: false, kit: "Boom kit, sampled", level: 9, reverb: 18,
+    effect: {type: "warm", amount: 40, mix: 80},
+  },
+  bass: {
+    player: "ACID",
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [11, 7, 1], [13, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 3, 1], [27, 4, 1], [29, 5, 1]],
+    slides: true, level: 5, effect: {type: "warm", amount: 40, mix: 90},
+  },
+  chords: {
+    sound: "Chorus pad", player: "PAD",
+    line: [[8, 3, 1]],
+    level: -16, pan: -12, chorus: 30, echo: 23, reverb: 37,
+    effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
+    grows: {type: "BBD", low: 8, high: 24},
+  },
+  lead: {
+    line: [[0, 4, 1], [3, 3, 1], [4, 4, 1], [7, 3, 1], [15, 2, 1]],
+    phrases: "vary", in_thirds: false, level: -14, dark: 0, pan: 0, chorus: 8, echo: 33,
+    reverb: 35, effect: {type: "warm", amount: 40, mix: 70},
+    moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "synthpop", glue: 5},
+}

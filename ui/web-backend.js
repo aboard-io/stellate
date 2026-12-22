@@ -75,11 +75,11 @@ async function boot() {
   B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
   const studio=!!(document.body?.dataset?.studio || document.body?.dataset?.script); // (a phone studio, or the page that runs song scripts)
   const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
-  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=55', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
-    ctx.audioWorklet.addModule('s88engine.js?v=55')]);
+  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=56', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
+    ctx.audioWorklet.addModule('s88engine.js?v=56')]);
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
   await ctx.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
-  await ctx.audioWorklet.addModule('worklet.js?9'); // (a changed file needs a new tag: tools/cache_tags.mjs. ?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
+  await ctx.audioWorklet.addModule('worklet.js?10'); // (a changed file needs a new tag: tools/cache_tags.mjs. ?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
   wasmBytes = wasm;
   const ready = plug();
   const IO = /** @type {any} */ (window).S88MidiIO, ac0 = ctx;
@@ -168,7 +168,7 @@ function plug() {
       const d = e.data;
       if (d.type === 'status') { for (const fn of listeners.s88status) fn(d.json); return; }
       if (d.type === 'midiout' || d.type === 'clockin') { if (midiIO) midiIO.fromWorklet(d); return; }
-      if (d.type === 'result') { const done = pending.get(d.id); if (done) { pending.delete(d.id); done(JSON.parse(d.json)); } return; }
+      if (d.type === 'result') { const done = pending.get(d.id); if (done) { pending.delete(d.id); done(d.data || JSON.parse(d.json)); } return; }
       if (d.type === 'ready') resolve();
       if (d.type === 'error') reject(new Error(d.message));
     };
@@ -302,7 +302,7 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
       try {
         const [json, bytes] = await Promise.all([fetch(file + '.json').then(r => { if (!r.ok) throw new Error(file + '.json: ' + r.status); return r.text(); }),
           fetch(file + '.bin').then(r => { if (!r.ok) throw new Error(file + '.bin: ' + r.status); return r.arrayBuffer(); })]);
-        M.cardBytes[nm] = { bytes: new Uint8Array(bytes), samples: (JSON.parse(json).samples || []).filter((/** @type {{ len: number }} */ z) => z.len > 0) };
+        M.cardBytes[nm] = { json, bytes: new Uint8Array(bytes), samples: (JSON.parse(json).samples || []).filter((/** @type {{ len: number }} */ z) => z.len > 0) };
         return post({ type: 'card', name: nm, json, bytes: bytes.slice(0) });
       } catch (e) { return { error: String(e && /** @type {any} */ (e).message || e) }; }
     },
@@ -414,12 +414,19 @@ async function call(cmd, ...args) {
 //                            good until the next call), status() -> the status, free()}>
 /** @type {Promise<[ArrayBuffer,string,ArrayBuffer,string,ArrayBuffer]> | null} */
 let offRoms = null;
+/** what an export's own engine needs (ui/export-worker.js): the program, the ROMs, the cards in use; the bytes are shared, not copied */
+async function exportRoms() {
+  if (banked) await banked.catch(() => {});
+  const need = async (/** @type {string} */ f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
+  return { wasm: wasmBytes || await need('s88engine.wasm?v=56'), lib: roms.lib, tables: roms.tables,
+    cards: [...(roms.pnet || []), ...Object.entries(M.cardBytes || {}).filter(([, c]) => c && c.json).map(([name, c]) => ({ name, json: c.json, buf: c.bytes.slice().buffer }))] };
+}
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
-  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=55'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
+  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=56'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   const get = (/** @type {string} */ f) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); });
   const roms = await (offRoms || (offRoms = Promise.all([
-    wasmBytes || get('s88engine.wasm?v=55'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
+    wasmBytes || get('s88engine.wasm?v=56'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
     M.bankIndex('tables.json'), M.tableBytes()
   ]))).catch(e => { offRoms = null; throw e; });
   const m = await G.S88Engine({ wasmBinary: roms[0].slice(0), print() {}, printErr() {} });
@@ -478,6 +485,9 @@ function initScopeTap() {
   return scope;
 }
 window.S88Web = {
+  // a take by its frames (section 44.12): part k of it (65536 frames at most, interleaved) or null; a piece put in
+  takePart: async (/** @type {number} */ take, /** @type {number} */ k) => { await (booted || (booted = boot())); return post({ type: 'takePart', take, k }); },
+  takePut: async (/** @type {number} */ take, /** @type {any} */ meta, /** @type {Float32Array} */ x) => { await (booted || (booted = boot())); const data = x.slice(); return post({ type: 'takePut', take, meta, data }, [data.buffer]); },
   // Keep preview transport, patch state and automation out of the project.
   /** @param {string} json @param {(steps:number)=>void} position @param {()=>void} ended */
   previewSong(json,position,ended){
@@ -571,7 +581,7 @@ window.S88Web = {
       sampleRate: ctx.sampleRate || 48000,
     };
   },
-  offline,
+  offline, exportRoms,
   budgetRaw: null, // (the memory budget as the screen last read it: os/hires/budget.js puts it in; the engine calls up to no screen)
   call,
   addEventListener: (name, fn) => { (listeners[name] || (listeners[name] = new Set())).add(fn); },

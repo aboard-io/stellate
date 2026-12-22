@@ -46,11 +46,11 @@ bool NetInsert::process(const InsertSlot& s, const float* L, const float* R, flo
     k.held = c.note < 0 || c.held; k.vel = c.note < 0 ? 1.f : std::min(1.f, std::max(0.f, c.velocity));
     for (int i = 0; i < 3; ++i) k.knob[i] = std::min(1.f, std::max(0.f, s.p[i] / 100));
     for (int i = 0; i < 12; ++i) k.knob[3 + i] = std::min(1.f, std::max(0.f, s.p[4 + i] / 100));
-    k.clock.bpm = clk.bpm; k.clock.inc16 = clk.inc16; k.clock.running = clk.running;
+    k.song.bpm = clk.bpm; k.song.step = clk.inc16 / 4; k.song.running = clk.running;
     const float up = float(1 / (.01 * rate));
     for (int i = 0; i < n; i += 16) {
         const int m = std::min(16, n - i);
-        k.n = m; k.now = h.now; k.clock.pos16 = clk.pos16 + clk.inc16 * i; k.track = c.side ? c.side + i : nullptr;
+        k.n = m; k.now = h.now; k.song.beat = (clk.pos16 + clk.inc16 * i) / 4; k.track = c.side ? c.side + i : nullptr;
         if (!h.begun || note != h.note || (k.held && !h.held)) { // (a new note: what is a player's goes on)
             unit::NoteOn on; on.hz = k.hz; on.key = note; on.vel = k.vel; on.seed = c.seed; on.slur = h.begun;
             h.run.start(on, k); h.begun = true; h.note = note;

@@ -1,32 +1,42 @@
-# NEW ORLEANS, PIANO BLUES · 96 BPM, swung 50, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js new-orleans
-use "genres"
-use "grooves"
-
-genre("NEW ORLEANS", "FUNK")
-tradition("PIANO BLUES")
-tempo(96, 50)
-meter("4/4")
-motion_insert(3, "HALL 16", 5, 14)
-key("E", "AEO", "BLUES")
-harmony("NINE", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("CLIMB"))
-bridge(cycle("DARK"))
-
-drums({K: "x..x..x...x...x.", S: "..x.x.....x.x..x", H: "xx.xxx.xxx.xxx.x", R: "x..x..x........."})
-themes(["3.5..3.5.353.1.8", "..1...7.......5.", "1.353145.......4"])
-
-drummer("DRUM:DRUM KIT", "STD", 0, 0)
-bass("TRIO:FAT BASS", "BASS", 0, -1, 0)
-chair3("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "STAB", 31, 1)
-lead("PHYS:PLUCK", "LEAD GTR", "GUITAR", "HOLD", "NONE", 27, 2)
-colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 45, 90, 0, 0, 20, "TREM", 35, "8", -12)
-colour(3, "SOFT", 60, 90, 0, 25, 25, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE", "LEADGTR"])
-
-began(1969, "New Orleans", "stellate")
-placed(0.2953, 0.6649, "parents", ["FUNK", "SONGWRITER", "EURODISCO", "BLUE-EYED", "PSYCH SOUL 2", "RETROFUNKPOP"])
+# NEW ORLEANS
+let genre = {
+  name: "NEW ORLEANS", from: "BOOGIEWOOGIE", year: 1969, place: "New Orleans", tempo: 96,
+  feel: {swing: 63, on: 16, loose: true},
+  key: "E", scale: "minor",
+  harmony: {
+    voicing: "ninths", follow: "stay", verse: [[1, 1, 4, 1], [1, 1, 5, 1]],
+    chorus: [[4, 4, 1, 1], [4, 1, 5, 1]], bridge: [6, 4, 3, 7], lean: false, blues: false,
+  },
+  form: {plan: "song", bars: 8},
+  dials: {
+    trills: 10, graces: none, hands: none, stops: 15, walking: 0, broken: 20, ghosts: 30,
+    lilt: 25, hurries: none, accents: none,
+  },
+  drums: {
+    kick: [0, 3, 6, 10, 14],
+    snare: [2, 4, 10, 12, 15],
+    hat: [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15],
+    rim: [0, 3, 6],
+    then: [{kick: [0, 3, 7, 10, 13], snare: [2, 4, 8, 10, 12, 15]}],
+    plays: true, with_bass: true, kit: "Jazz kit, sampled", reverb: 8,
+    effect: {type: "warm", amount: 50, mix: 90},
+  },
+  bass: {
+    sound: "Finger bass, sampled", player: "BASS",
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 6, 1], [11, 5, 1], [14, 3, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 8, 1], [27, 6, 1], [29, 5, 1]],
+    walks: false, level: -1, reverb: 0, effect: {type: "warm", amount: 65, mix: 100},
+  },
+  chords: {
+    line: [[2, 1, 1], [6, 7, 1], [14, 5, 1]],
+    level: 31, dark: 1, pan: -10, reverb: 12, effect: {type: "phaser", amount: 45, mix: 90},
+    moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: none,
+  },
+  lead: {
+    sound: "Gliding lead guitar", player: "LEAD GTR",
+    line: [[0, 1, 1], [2, 3, 1], [3, 5, 1], [4, 3, 1], [5, 1, 1], [6, 4, 1], [7, 5, 1], [15, 4, 1]],
+    phrases: "hold", sings: "JAZZ", level: 27, dark: 2, pan: 14, echo: 25,
+    effect: {type: "warm", amount: 60, mix: 90}, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  style: {sound: "funk", mix: "JAZZ", glue: 4},
+}

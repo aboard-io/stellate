@@ -1,10 +1,12 @@
-# KITS: INIT (1), each written as what differs from kit()'s default
-# (ui/spl/libraries/presets.spl). Made into ui/presets/kits.json by node tools/presets.js
+# KITS: INIT, the empty kit
+# Each is written as what differs from kit()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/kits.json by node tools/presets.js
 use "presets"
 let presets = []
 
 push(presets, kit({
-  name: "INIT KIT", cat: "INIT",
+  name: "Init kit", cat: "Init", group: "Init",
+  about: "Eight plain synthesised pads: the place to start a kit from.",
   kit: [
     {ops: [{type: "DRUM", fixed: 1, keytrack: 0}]},
     {ops: [{type: "DRUM", wave: 2, fixed: 1, keytrack: 0}]},

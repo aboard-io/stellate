@@ -1,0 +1,54 @@
+{
+ "about": "The `effects` library turns the knobs of the effects that you write in SPL. An `effect` block brings its other function along, which puts the effect in the song.",
+ "guide": [
+  "effects",
+  "effects-rack",
+  "filters"
+ ],
+ "functions": {
+  "effect_build": {
+   "about": "Puts a program in the designs of the song and opens it. An `effect` block calls this at its end, so a script has no need to.",
+   "params": {
+    "p": "(map) The program as the block compiles it."
+   },
+   "returns": "`none`",
+   "example": "use \"effects\"\ntrack.select t=2\neffect HALVES\n  knob LEVEL = 50\n  left = left * LEVEL\n  right = right * LEVEL\nend\ndesign.use\nsay song.micro[0].name",
+   "see": [
+    "turn",
+    "design.program",
+    "effects"
+   ]
+  },
+  "turn_on": {
+   "about": "Turns a knob of an effect on any track.",
+   "params": {
+    "t": "(number) The track, counted from 0.",
+    "slot": "(number) The place of the effect among the inserts of the track, counted from 0.",
+    "name": "(string) The name of the knob. Capitals do not matter.",
+    "amount": "(number) A whole number from 0 to 100."
+   },
+   "returns": "`none`",
+   "errors": "Choose an insert on this track. Choose a programmable effect. Use a whole number from 0 to 100. HALVES has no control called GAIN",
+   "example": "use \"effects\"\ntrack.select t=2\neffect HALVES\n  knob LEVEL = 50\n  left = left * LEVEL\n  right = right * LEVEL\nend\ndesign.use\nturn_on(2, 0, \"level\", 80)\nsay song.tracks[2].inserts[0].p",
+   "see": [
+    "turn",
+    "insert.param"
+   ]
+  },
+  "turn": {
+   "about": "Turns a knob of an effect on the selected track. It finds the effect by the name of the knob.",
+   "params": {
+    "name": "(string) The name of the knob. Capitals do not matter.",
+    "amount": "(number) A whole number from 0 to 100."
+   },
+   "returns": "`none`",
+   "errors": "More than one effect has LEVEL. Use turn_on(track, slot, name, amount). No effect on this track has a control called GAIN",
+   "example": "use \"effects\"\ntrack.select t=2\neffect HALVES\n  knob LEVEL = 50\n  left = left * LEVEL\n  right = right * LEVEL\nend\ndesign.use\nturn(\"level\", 80)\nsay song.tracks[2].inserts[0].p",
+   "see": [
+    "turn_on",
+    "insert.param",
+    "effects"
+   ]
+  }
+ }
+}

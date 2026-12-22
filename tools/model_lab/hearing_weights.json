@@ -1,0 +1,5 @@
+{
+  "from": "guessed; no one has listened yet",
+  "answers": 0,
+  "weights": { "tone": 1, "attack_time": 0.7, "attack_shape": 0.7, "course": 1, "noise": 0.7, "unsteady": 0.5, "release": 0.5, "level": 0.3, "pitch": 0.5, "joins": 1, "modulation": 1 }
+}

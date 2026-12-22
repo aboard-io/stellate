@@ -1,32 +1,26 @@
-# SACRED HARP, SACRED VOCAL · 96 BPM, straight, 4/4, in A# AEO.
-# Run from an empty machine: node tools/genres.js sacred-harp
-use "genres"
-use "grooves"
-
-genre("SACRED HARP", "BARBERSHOP")
-tradition("SACRED VOCAL")
-tempo(96, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 5, 14)
-key("A#", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I V I IV I V I")
-chorus("I I V I IV I V I")
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["15...1.1-52.4.54", "1..1.....3..1...", "5.55655.5....55."])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:BASS SINGERS", "BASS SINGERS", 0, -13, 0)
-chair3("VOICE:CHOIR AAH", "CHOIR", "SINGER", "STAB", -30, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "HOLD", "NONE", -22, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 0, 35, "VIB", 1, "FREE", 10)
-rules(0, 1, 3, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1844, "Philadelphia", "stellate")
-placed(0.4459, 0.6011, "parents", ["BARBERSHOP", "HYMN", "MBUBE", "SPIRITUALS", "POLYCHORAL", "JUBILEE QT"])
+# SACRED HARP
+let genre = {
+  name: "SACRED HARP", from: "HYMN", year: 1844, place: "Philadelphia", tempo: 96,
+  scale: "minor", tune_scale: "minor",
+  harmony: {
+    verse: [[1, 1, 5, 1, 4, 1, 5, 1], [1, 1, 5, 4, 3, 1, 5, 1]],
+    chorus: [[1, 1, 5, 1, 4, 1, 5, 1], [1, 3, 1, 5, 1, 4, 5, 1]],
+  },
+  form: {plan: "song"},
+  dials: {
+    slides: 15, thirds: none, imitation: 20, unison: 15, broken: none, stomp: 0, pauses: none,
+    hurries: 5, slows: none, swells: none, accents: 40, touch: 48,
+  },
+  bass: {
+    line: [[0, 1, 1], [1, 5, 1], [5, 1, 1], [7, 1, 2], [9, 5, 1], [10, 2, 1], [12, 4, 1], [14, 5, 1], [15, 4, 1]],
+    level: -13, reverb: 32,
+  },
+  chords: {
+    line: [[0, 1, 1], [3, 1, 1], [9, 3, 1], [12, 1, 1]],
+    level: -30, pan: 0, reverb: 40, grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  lead: {
+    line: [[0, 5, 1], [2, 5, 1], [3, 5, 1], [4, 6, 1], [5, 5, 1], [6, 5, 1], [8, 5, 1], [13, 5, 1], [14, 5, 1]],
+    sings: "SACRED HARP", pan: -1, reverb: 37, grows: none,
+  },
+}

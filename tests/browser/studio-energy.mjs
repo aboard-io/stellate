@@ -11,8 +11,9 @@ try {
   await page.waitForFunction(()=>window.S88SplHome?.ui.ready,null,{timeout:60000});
   const velocities=()=>page.evaluate(()=>JSON.stringify(S88.song.tracks.map(t=>t.patterns.map(p=>p.notes.map(n=>n.v)))));
   const before=await velocities();
-  await page.locator('button[title^="Cycle curve arc preset"]').click();
-  await page.locator('button[title^="Transform song by all 6"]').click();
+  await page.locator('button[title^="The curves\' shape"]').click();
+  await page.getByText('Another shape',{exact:true}).click();
+  await page.locator('button[title^="Apply: change the song to follow the curves"]').click();
   for (let i=0;i<40&&await velocities()===before;i++) await page.waitForTimeout(100);
   assert.notEqual(await velocities(),before,'the curves changed how hard the notes are played');
   await page.locator('button[title^="Undo ("]').first().click();

@@ -1,0 +1,136 @@
+{
+ "about": "The broadcast library builds television titles on a motion scene: lettering, ribbons and slanted bands. Its moves are timed for a scene of four bars.",
+ "intro": "Run `motion.new bars=4` before the first shape. A position is the centre of a shape on a stage of 320 by 200 pixels, and a colour is an entry of the palette, from 0 to 255. Time is counted in sixteenths of a bar, so the scene ends at 64.",
+ "guide": [
+  "video",
+  "pictures"
+ ],
+ "functions": {
+  "lettering": {
+   "about": "Adds a line of text in a chosen typeface.",
+   "errors": "`motion.add REFUSED` when the typeface has another name, or when there is no scene. Run `motion.new` first",
+   "example": "use \"broadcast\"\nmotion.new bars=4\nlettering(\"LIVE\", \"NEWS\", 160, 100, 24, 8)\nsay song.video.motion[0].shapes[0].text",
+   "see": [
+    "broadcast:headline",
+    "broadcast:fittedline",
+    "neon:caption"
+   ],
+   "params": {
+    "words": "(string) The text, up to 24 letters",
+    "face": "(string) The typeface, by its name, such as \"NEWS\", \"TECHNO\", \"ROUND\" or \"SPORT\"",
+    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "size": "(whole number) The height of the letters in pixels, 1 to 400",
+    "ink": "(whole number) The colour, an entry of the palette from 0 to 255"
+   }
+  },
+  "headline": {
+   "about": "Adds a line of text in the slanted drawn typeface, ITALIC.",
+   "example": "use \"broadcast\"\nmotion.new bars=4\nheadline(\"CITY REPORT\", 160, 100, 28, 8)\nlet shape = song.video.motion[0].shapes[0]\nsay shape.text + \", face \" + shape.face",
+   "see": [
+    "broadcast:lettering",
+    "broadcast:fittedheadline"
+   ],
+   "params": {
+    "words": "(string) The text, up to 24 letters",
+    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "size": "(whole number) The height of the letters in pixels, 1 to 400",
+    "ink": "(whole number) The colour, an entry of the palette from 0 to 255"
+   }
+  },
+  "settle": {
+   "about": "Slides the selected shape in from one side, holds it at its place, and slides it out the same way at the end. It arrives with an ease out and leaves with an ease in. The timing is for a scene of four bars.",
+   "params": {
+    "x": "(whole number) The horizontal position where the shape comes to rest, in pixels",
+    "y": "(whole number) The vertical position, which stays the same, in pixels",
+    "travel": "(whole number) How far from its place the shape starts, in pixels. A negative number starts it on the left",
+    "delay": "(number) How long the shape waits before it moves, in sixteenths of a bar. It also leaves that much earlier",
+    "length": "(number) How long each slide lasts, in sixteenths of a bar"
+   },
+   "example": "use \"broadcast\"\nmotion.new bars=4\nheadline(\"NEWS 8\", 160, 100, 30, 8)\nsettle(160, 100, -300, 2, 5)\nfor k in song.video.motion[0].shapes[0].keys\n  say \"\" + k.t + \": \" + k.x\nend",
+   "see": [
+    "neon:glide",
+    "motion.ease"
+   ]
+  },
+  "bands": {
+   "about": "Adds three slanted strokes side by side that slide in from the left and slide out again at the end of four bars. Each stroke moves one sixteenth after the one before it.",
+   "params": {
+    "size": "(number) The size in percent. 100 makes strokes 64 pixels high",
+    "first": "(whole number) The colour of the first stroke. The next two take the two palette entries after it",
+    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "speed": "(number) How long the bands take to slide in and out, in sixteenths of a bar"
+   },
+   "example": "use \"broadcast\"\nmotion.new bars=4\nbands(160, 100, 80, 5, 5)\nfor shape in song.video.motion[0].shapes\n  say shape.kind + \" colour \" + shape.col + \", \" + len(shape.keys) + \" keys\"\nend",
+   "see": [
+    "broadcast:ribbons",
+    "broadcast:strap"
+   ]
+  },
+  "ribbons": {
+   "about": "Adds the three strokes of `bands` in palette entries 5, 6 and 7.",
+   "params": {
+    "size": "(number) The size in percent. 100 makes strokes 64 pixels high",
+    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "speed": "(number) How long the bands take to slide in and out, in sixteenths of a bar"
+   },
+   "example": "use \"broadcast\"\nmotion.new bars=4\nribbons(60, 109, 53, 5)\nsay len(song.video.motion[0].shapes)",
+   "see": [
+    "broadcast:bands",
+    "broadcast:strap"
+   ]
+  },
+  "strap": {
+   "about": "Adds a band with slanted ends, to stand behind a line of text. Each end leans to the right by half the height of the band.",
+   "params": {
+    "width": "(whole number) The width in pixels",
+    "height": "(whole number) The height in pixels",
+    "colour": "(whole number) The colour, an entry of the palette from 0 to 255",
+    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the centre, in pixels from the top edge"
+   },
+   "example": "use \"broadcast\"\nmotion.new bars=4\nstrap(160, 150, 240, 32, 3)\nsay song.video.motion[0].shapes[0].pts",
+   "see": [
+    "broadcast:settle",
+    "neon:paper"
+   ]
+  },
+  "fittedline": {
+   "about": "Adds a line of text in a chosen typeface that stays inside a width. Text that is too wide is drawn smaller.",
+   "params": {
+    "width": "(whole number) The width to stay inside, 1 to 320 pixels",
+    "words": "(string) The text, up to 24 letters",
+    "face": "(string) The typeface, by its name, such as \"NEWS\", \"TECHNO\", \"ROUND\" or \"SPORT\"",
+    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "size": "(whole number) The height of the letters in pixels, 1 to 400",
+    "ink": "(whole number) The colour, an entry of the palette from 0 to 255"
+   },
+   "errors": "`motion.add REFUSED` when the width is outside 1 to 320 or the typeface has another name",
+   "example": "use \"broadcast\"\nmotion.new bars=4\nfittedline(\"EVENING REPORT\", \"NEWS\", 160, 150, 15, 180, 8)\nlet shape = song.video.motion[0].shapes[0]\nsay shape.text + \" in \" + shape.fit + \" pixels\"",
+   "see": [
+    "broadcast:lettering",
+    "broadcast:fittedheadline"
+   ]
+  },
+  "fittedheadline": {
+   "about": "Adds a line of text in the slanted drawn typeface, ITALIC, that stays inside a width. Text that is too wide is drawn smaller.",
+   "params": {
+    "width": "(whole number) The width to stay inside, 1 to 320 pixels",
+    "words": "(string) The text, up to 24 letters",
+    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "size": "(whole number) The height of the letters in pixels, 1 to 400",
+    "ink": "(whole number) The colour, an entry of the palette from 0 to 255"
+   },
+   "example": "use \"broadcast\"\nmotion.new bars=4\nfittedheadline(\"NEWS AT TEN\", 184, 110, 30, 188, 8)\nlet shape = song.video.motion[0].shapes[0]\nsay shape.text + \" in \" + shape.fit + \" pixels\"",
+   "see": [
+    "broadcast:headline",
+    "broadcast:fittedline"
+   ]
+  }
+ }
+}

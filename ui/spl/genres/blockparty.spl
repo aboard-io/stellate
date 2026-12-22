@@ -1,32 +1,39 @@
-# BLOCKPARTY, HIP-HOP · 112 BPM, swung 25, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js blockparty
-use "genres"
-use "grooves"
-
-genre("BLOCKPARTY", "FUNK")
-tradition("HIP-HOP")
-tempo(112, 25)
-meter("4/4")
-motion_insert(2, "VINYL", 10, 26)
-key("E", "AEO", "BLUES")
-harmony("NINE", "NONE")
-form("DANCE", 8)
-verse(cycle("ONE"))
-chorus(cycle("CLIMB"))
-bridge(cycle("BRIDGE"))
-
-drums({K: "x.x...x...x..x..", S: "....x..x.x..x..x", H: "x.x.x.x.x.x.xxx."})
-themes(["5.1.54..1.....4.", "..3...........5.", "1...3......1...."])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 14, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", 10, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -7, 0)
-colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 45, 90, 0, 0, 20, "TREM", 35, "8", -12)
-colour(3, "SOFT", 60, 90, 0, 25, 25, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1973, "Bronx", "stellate")
-placed(0.614, 0.6062, "parents", ["FUNK", "AMENBREAK", "RETROFUNKPOP", "FUNK ROCK", "DEEP FUNK", "EURODISCO"])
+# BLOCKPARTY
+let genre = {
+  name: "BLOCKPARTY", from: "FUNK", group: "HIP-HOP", year: 1973, place: "Bronx", tempo: 112,
+  feel: {swing: 56},
+  key: "E", scale: "minor", tune_scale: "blues",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 1]], chorus: [[1, 6, 3, 7], [1, 4, 7, 5]],
+    bridge: [4, 6, 7, 1],
+  },
+  form: {plan: "dance"},
+  dials: {
+    bends: none, answers: 25, locked: none, dropouts: 15, stops: none, pushes: none, busy: none,
+    ghosts: 15, claps: 25, cross: 15, chops: 20, accents: none,
+  },
+  drums: {
+    kick: [0, 2, 6, 10, 13],
+    snare: [4, 7, 9, 12, 15],
+    hat: [0, 2, 4, 6, 8, 10, 12, 13, 14],
+    open_hat: [],
+    then: [{kick: [0, 2, 7, 10, 11], snare: [4, 9, 12, 14]}],
+    kit: "Boom kit, sampled", level: 1, reverb: 6,
+  },
+  bass: {
+    sound: "Slap bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 1], [2, 1, 1], [6, 8, 1], [8, 7, 1], [12, 5, 1], [16, 1, 1], [18, 1, 1], [22, 8, 1], [24, 5, 1], [28, 3, 1], [30, 4, 1]],
+    level: 14, reverb: 1,
+  },
+  chords: {
+    sound: "Clav, sampled", player: "PAD",
+    line: [[2, 3, 1], [14, 5, 1]],
+    amp: none, level: 10, pan: -11, reverb: 18, grows: {type: "VINYL", low: 10, high: 26},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 1, 1], [4, 3, 1], [11, 1, 1]],
+    sings: "RAP", level: -7, pan: 3, reverb: 23, grows: none,
+  },
+  style: {sound: "hip-hop", mix: "HIP HOP"},
+}

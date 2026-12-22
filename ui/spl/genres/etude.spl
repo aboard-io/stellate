@@ -1,32 +1,26 @@
-# ETUDE, PIANO MUSIC · 105 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js etude
-use "genres"
-use "grooves"
-
-genre("ETUDE", "FADO")
-tradition("PIANO MUSIC")
-tempo(105, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 4, 12)
-key("E", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I I VI VI IV IV V V")
-chorus("I I VI VI IV IV V V")
-bridge(cycle("TANGO"))
-
-drums({})
-themes(["154-..........66", "..3...1.......3.", "55.4..32......21"])
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PATCH:CONCERT GRAND", "CONCERT GRAND", 0, 13, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LINE", -10, 0)
-lead("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LONG", "NONE", -7, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1833, "Paris", "stellate")
-placed(0.2232, 0.867, "parents", ["FADO", "PHOTOPLAY", "CHARACTER", "LIED", "PIANO SONATA", "ROMANTIC"])
+# ETUDE
+let genre = {
+  name: "ETUDE", from: "PIANO SONATA", year: 1833, place: "Paris", tempo: 105, scale: "major",
+  tune_scale: "major",
+  harmony: {
+    verse: [[1, 1, 6, 6, 4, 4, 5, 5], [1, {chord: 1, as: "7"}, 4, 4, 2, {chord: 5, as: "7"}, 1, 5]],
+    chorus: [[1, 1, 6, 6, 4, 4, 5, 5], [6, 6, 3, 3, 2, 2, 5, 5]],
+  },
+  dials: {
+    trills: none, turns: none, runs: 40, hands: 20, broken: none, rubato: 20, hurries: 10,
+    swells: 30, contrast: 25,
+  },
+  drums: {reverb: 11},
+  bass: {
+    line: [[0, 1, 1], [1, 5, 1], [2, 4, 2], [14, 6, 1], [15, 6, 1]],
+    reverb: 20,
+  },
+  chords: {
+    line: [[2, 3, 1], [6, 1, 1], [14, 3, 1]],
+    pan: -2, reverb: 29, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  lead: {
+    line: [[0, 5, 1], [1, 5, 1], [3, 4, 1], [6, 3, 1], [7, 2, 1], [14, 2, 1], [15, 1, 1]],
+    level: -7, pan: 17, reverb: 38,
+  },
+}

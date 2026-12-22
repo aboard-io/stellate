@@ -4,7 +4,7 @@ let study = {
   name: "MUSETTE", family: "BAROQUE DANCE", title: "Musette in D", author: "Anonymous · BWV Anh. 126",
   edition: "Waldersee, Bach-Gesellschaft 43.2, Leipzig 1894, p. 35, XXII",
   url: "https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=30",
-  year: 1894, place: "Leipzig", key: 2, mode: "ION", meter: "24", bpm: 102, instrument: "DOUBLE HARPSI",
+  year: 1894, place: "Leipzig", key: 2, mode: "ION", meter: "24", bpm: 102, instrument: "Double harpsichord",
   accents: [7, 1],
   listen: "The left hand jumps between two Ds an octave apart. Listen for the switch to A in the middle.",
   cue: 29, returnCue: "The opening comes back after the long middle section. Hear the high A over the low D again.",

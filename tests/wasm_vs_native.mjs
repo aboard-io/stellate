@@ -34,7 +34,7 @@ const songs = readdirSync(join(root, 'ui', 'songs')).filter(f => f.endsWith('.js
 // the modelled strings in their wood, and units joined two-way (NET, the eight and the cello): no demo song plays them
 {
   const s = JSON.parse(readFileSync(ui('songs/acid-jam.json'), 'utf8')), presets = JSON.parse(readFileSync(ui('presets/patches.json'), 'utf8'));
-  const bowed = ['MODEL CELLO', 'MODEL STRING QUARTET', 'MODEL VIOLIN', 'MODEL DOUBLE BASS'].map(n => presets.find(p => p.name === n).patch);
+  const bowed = ['Cello, model', 'String quartet, model', 'Violin, model', 'Double bass, model'].map(n => presets.find(p => p.name === n).patch);
   const net = [0, 1, 2, 3, 4, 5, 6, 8].map(w => ({ name: 'NET', algo: 11, level: 60, ops: [{ type: 'NET', wave: w, level: 100 }] }));
   [bowed, net.slice(0, 4), net.slice(4)].forEach((set, n) => {
     const q = structuredClone(s); let i = 0;

@@ -1,0 +1,224 @@
+{
+ "about": "Automation changes a setting as the music plays. A lane in a pattern holds a value for each step, and a song lane holds a curve over the bars of the song.",
+ "intro": "There are two kinds of lane.\n\nA **pattern lane** belongs to one pattern of one track and repeats with it. The `lane` commands act on the pattern of the selected track, so use `track.select` first. The argument `j` is the lane, counted from 0. The value -1 is the velocity lane and -2 is the release velocity lane, which every pattern has. A pattern holds up to 32 lanes. Lane values are from 0 to 127, and a step with the value -1 has nothing in it.\n\nA **song lane** runs from the first bar to the last. The `auto` commands act on song lanes. Each one has an id, such as `\"a1\"`, and holds points with a bar and a value from 0 to 1. A song holds up to 64 of them.\n\nA pattern lane can move most settings of a track: `\"CUTOFF\"`, `\"RESONANCE\"`, `\"DRIVE\"`, `\"LEVEL\"`, `\"PAN\"`, `\"SEND A\"`, `\"PITCH\"`, `\"VOWEL\"`, `\"INSERT 1 MIX\"` and many more. [The list of destinations](ref-destinations.md) has them all.",
+ "guide": ["automation", "modulation", "notes"],
+ "args": {
+  "j": "The lane, counted from 0. The value -1 is velocity and -2 is release velocity.",
+  "dst": "The setting that the lane moves, such as `\"CUTOFF\"` or `\"SEND A\"`.",
+  "id": "The song lane, such as `\"a1\"`.",
+  "index": "The point in the lane, counted from 0 in the order of the bars."
+ },
+ "commands": {
+  "lane.automate": {
+   "about": "Opens the NOTES page at a lane for a setting of a track. If the pattern has no such lane, the command adds one.",
+   "args": {"t": "The track, counted from 0."},
+   "example": "lane.automate t=2 dst=\"CUTOFF\"",
+   "see": ["lane.add", "auto.add", "automation"]
+  },
+  "lane.add": {
+   "about": "Adds a lane to the pattern of the selected track. It is empty until you draw in it.",
+   "errors": "The pattern has 32 lanes, which is the most it holds.",
+   "example": "track.select t=2\nlane.add dst=\"CUTOFF\"\nlane.line j=0 s0=0 s1=15 v0=20 v1=110",
+   "see": ["lane.set", "lane.line", "lane.dst", "lane.remove"]
+  },
+  "lane.remove": {
+   "about": "Deletes a lane and the values in it.",
+   "args": {"j": "The lane, counted from 0."},
+   "example": "track.select t=2\nlane.add dst=\"PAN\"\nlane.remove j=0",
+   "see": ["lane.clear", "lane.on"]
+  },
+  "lane.dst": {
+   "about": "Changes the setting that a lane moves. The values stay.",
+   "args": {"j": "The lane, counted from 0."},
+   "example": "track.select t=2\nlane.add dst=\"CUTOFF\"\nlane.dst j=0 dst=\"SEND A\"",
+   "see": ["lane.add", "lane.intensity"]
+  },
+  "lane.tab": {
+   "about": "Chooses the lane that the NOTES page shows under the notes.",
+   "changes": "the screen, not the song",
+   "example": "track.select t=2\ngo.notes\nlane.add dst=\"CUTOFF\"\nlane.tab j=-1",
+   "see": ["lane.zoom", "lane.tool"]
+  },
+  "lane.length": {
+   "about": "Sets how many steps a lane has before it repeats. A lane with a different length from the pattern falls on different notes each time.",
+   "args": {
+    "j": "The lane, counted from 0.",
+    "value": "The length in steps, up to 256. The value 0 makes the lane as long as the pattern."
+   },
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.length j=0 value=12",
+   "see": ["lane.play", "lane.shape", "pattern.len"]
+  },
+  "lane.play": {
+   "about": "Chooses how a lane repeats.",
+   "args": {
+    "j": "The lane, counted from 0.",
+    "v": "The way: 0 is LOOP, 1 is ONCE and 2 is PING-PONG, which plays forwards and then backwards."
+   },
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.play j=0 v=2",
+   "see": ["lane.length", "lane.shape"]
+  },
+  "lane.shape": {
+   "about": "Chooses how a lane moves from one step to the next.",
+   "args": {
+    "j": "The lane, counted from 0.",
+    "value": "The shape. STEP holds each value, GLIDE moves in a straight line, and CURVE moves smoothly. RISE climbs to the value in each step, and FALL drops away from it."
+   },
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.shape j=0 value=\"GLIDE\"",
+   "see": ["lane.smooth", "lane.line"]
+  },
+  "lane.intensity": {
+   "about": "Sets how strong the shape of a lane is.",
+   "args": {"j": "The lane, counted from 0.", "value": "The amount in percent. For GLIDE, it is the part of each step that the slide takes. For CURVE, it goes from straight lines to round ones. For RISE and FALL, it is the depth of each ramp. STEP does not use it."},
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.shape j=0 value=\"GLIDE\"\nlane.intensity j=0 value=80",
+   "see": ["lane.on", "lane.dst"]
+  },
+  "lane.on": {
+   "about": "Turns a lane off, or on again. A lane that is off keeps its values.",
+   "args": {"j": "The lane, counted from 0."},
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.on j=0",
+   "see": ["lane.remove", "lane.intensity"]
+  },
+  "lane.tool": {
+   "about": "Chooses how a drag draws in a lane: freely, or in a straight line.",
+   "args": {"v": "The tool: 0 draws freely and 1 draws a line."},
+   "changes": "the screen, not the song",
+   "example": "go.notes\nlane.tool v=1",
+   "see": ["lane.line", "lane.zoom"]
+  },
+  "lane.zoom": {
+   "about": "Makes the lane on the NOTES page taller or shorter. It has 3 heights.",
+   "args": {"d": "The direction: 1 is taller and -1 is shorter."},
+   "changes": "the screen, not the song",
+   "example": "go.notes\nlane.zoom d=1",
+   "see": ["lane.tab"]
+  },
+  "lane.set": {
+   "about": "Sets the value of one step in a lane.",
+   "args": {"s": "The step, counted from 0.", "v": "The value, from 0 to 127. The value -1 empties the step."},
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.set j=0 s=0 v=100\nlane.set j=0 s=8 v=40",
+   "see": ["lane.line", "lane.clear"]
+  },
+  "lane.line": {
+   "about": "Draws a straight line between two steps in a lane.",
+   "args": {
+    "s0": "The first step, counted from 0.",
+    "s1": "The last step, counted from 0.",
+    "v0": "The value at the first step, from 0 to 127.",
+    "v1": "The value at the last step, from 0 to 127."
+   },
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.line j=0 s0=0 s1=15 v0=20 v1=120\nsay song.tracks[1].patterns[0].lanes[0].vals",
+   "see": ["lane.set", "lane.ramp", "lane.tool"]
+  },
+  "lane.ramp": {
+   "about": "Makes the whole lane an even rise, from its lowest value to its highest.",
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.randomize j=0 seed=3\nlane.ramp j=0",
+   "see": ["lane.line", "lane.invert"]
+  },
+  "lane.smooth": {
+   "about": "Makes the differences between steps next to each other smaller.",
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.randomize j=0 seed=3\nlane.smooth j=0",
+   "see": ["lane.shape", "lane.humanize"]
+  },
+  "lane.invert": {
+   "about": "Turns a lane upside down: each value becomes 127 minus itself.",
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.line j=0 s0=0 s1=15 v0=20 v1=120\nlane.invert j=0",
+   "see": ["lane.ramp"]
+  },
+  "lane.clear": {
+   "about": "Empties every step of a lane. The lane stays.",
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.line j=0 s0=0 s1=15 v0=20 v1=120\nlane.clear j=0",
+   "see": ["lane.remove", "lane.set"]
+  },
+  "lane.randomize": {
+   "about": "Fills a lane with random values, between the lowest and the highest that it has.",
+   "args": {"seed": "A number that chooses the values. The same seed gives the same lane."},
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.randomize j=0 seed=11",
+   "see": ["lane.humanize", "lane.smooth"]
+  },
+  "lane.humanize": {
+   "about": "Moves each value of a lane a small random amount up or down.",
+   "args": {
+    "amount": "The most that a value can move. Without it, the most is 8.",
+    "seed": "A number that chooses the changes. The same seed gives the same lane."
+   },
+   "example": "track.select t=1\nlane.add dst=\"CUTOFF\"\nlane.line j=0 s0=0 s1=15 v0=60 v1=60\nlane.humanize j=0 seed=2 amount=12",
+   "see": ["lane.randomize", "lane.smooth", "track.human"]
+  },
+  "auto.show": {
+   "about": "Shows the song lanes under the sections on the ARRANGE page, or hides them.",
+   "args": {"on": "The value 1 shows them and 0 hides them. Without it, the command changes from one to the other."},
+   "changes": "the screen, not the song",
+   "example": "go.arrange\nauto.show on=1",
+   "see": ["auto.add", "automation"]
+  },
+  "auto.add": {
+   "about": "Adds a song lane for a setting. It starts with a rise over the whole song. If the song has a lane for the same setting, no second one is added.",
+   "args": {
+    "track": "The track, counted from 0. Without it, the lane is for the selected track. The settings of the whole song do not use it.",
+    "param": "The setting. For a track: `\"cutoff\"`, `\"res\"`, `\"drive\"`, `\"fenv\"`, `\"glide\"`, `\"width\"`, `\"level\"`, `\"pan\"` or `\"send\"`. For the song: `\"bpm\"`, `\"swing\"`, `\"master\"`, `\"vid.hue\"` or `\"vid.bright\"`. Without it, the setting is `\"cutoff\"`.",
+    "label": "A name for the lane, up to 24 characters. Without it, the name is the track and the setting."
+   },
+   "notes": "The command does not check the name of the setting. A lane with a wrong name does nothing.",
+   "example": "auto.add track=2 param=\"cutoff\"\nsay song.automation[0].id",
+   "see": ["auto.preset", "auto.point", "auto.rec", "lane.automate"]
+  },
+  "auto.remove": {
+   "about": "Deletes a song lane.",
+   "example": "auto.add track=2 param=\"cutoff\"\nauto.remove id=\"a1\"",
+   "see": ["auto.clear", "auto.toggle"]
+  },
+  "auto.toggle": {
+   "about": "Turns a song lane off, or on again. A lane that is off keeps its points.",
+   "example": "auto.add track=2 param=\"cutoff\"\nauto.toggle id=\"a1\"",
+   "see": ["auto.mode", "auto.remove"]
+  },
+  "auto.mode": {
+   "about": "Chooses whether a song lane replaces a setting or adds to it.",
+   "args": {"mode": "The way. `\"override\"` sets the setting to the value of the curve. `\"offset\"` adds the curve to the setting, where 0.5 adds nothing. Without it, the command changes from one to the other."},
+   "example": "auto.add track=2 param=\"cutoff\"\nauto.mode id=\"a1\" mode=\"offset\"",
+   "see": ["auto.toggle", "auto.clear"]
+  },
+  "auto.rec": {
+   "about": "Turns the recording of movements on or off. While it is on and the song plays, moving a control writes points in its song lane.",
+   "args": {"on": "The value 1 is on and 0 is off. Without it, the command changes from one to the other."},
+   "changes": "the recorder, not the song",
+   "example": "auto.rec on=1",
+   "see": ["auto.add", "perform.record", "live"]
+  },
+  "auto.point": {
+   "about": "Adds a point to a song lane, or moves one.",
+   "args": {
+    "bar": "The place of the point, in bars from the start of the song. It can have a fraction, so 2.5 is half way through the third bar.",
+    "val": "The value, from 0 to 1.",
+    "curve": "The shape of the line to the next point: `\"linear\"`, `\"exp\"`, `\"log\"`, `\"smooth\"` or `\"step\"`.",
+    "index": "The point to move, counted from 0. Without it, the command adds a point."
+   },
+   "notes": "Two points closer than 0.06 bars become one.",
+   "example": "auto.add track=2 param=\"cutoff\"\nauto.point id=\"a1\" bar=4 val=0.9 curve=\"smooth\"\nsay song.automation[0].points",
+   "see": ["auto.pointDel", "auto.curve", "auto.preset"]
+  },
+  "auto.pointDel": {
+   "about": "Deletes a point from a song lane.",
+   "needs": "a lane with at least 2 points. The last one cannot be deleted",
+   "example": "auto.add track=2 param=\"cutoff\"\nauto.point id=\"a1\" bar=4 val=0.9\nauto.pointDel id=\"a1\" index=1",
+   "see": ["auto.point", "auto.clear"]
+  },
+  "auto.curve": {
+   "about": "Sets the shape of the line from one point to the next.",
+   "args": {"curve": "The shape: `\"linear\"`, `\"exp\"`, `\"log\"`, `\"smooth\"` or `\"step\"`. Without it, the point gets the next shape in this list."},
+   "example": "auto.add track=2 param=\"cutoff\"\nauto.curve id=\"a1\" index=0 curve=\"log\"",
+   "see": ["auto.point", "auto.preset"]
+  },
+  "auto.preset": {
+   "about": "Replaces the points of a song lane with a common shape over the whole song.",
+   "args": {"kind": "The shape: `\"RISE\"`, `\"FALL\"`, `\"SWELL\"`, `\"DROP\"` or `\"WAVE\"`. Any other word gives RISE."},
+   "example": "auto.add track=2 param=\"send\"\nauto.preset id=\"a1\" kind=\"SWELL\"",
+   "see": ["auto.point", "auto.clear"]
+  },
+  "auto.clear": {
+   "about": "Makes a song lane flat, with the value 0.5 all the way through.",
+   "example": "auto.add track=2 param=\"pan\"\nauto.clear id=\"a1\"",
+   "see": ["auto.preset", "auto.remove"]
+  }
+ }
+}

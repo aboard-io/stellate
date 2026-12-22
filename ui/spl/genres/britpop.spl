@@ -1,32 +1,37 @@
-# BRITPOP, INDIE ROCK · 92 BPM, straight, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js britpop
-use "genres"
-use "grooves"
-
-genre("BRITPOP", "BLUES")
-tradition("INDIE ROCK")
-tempo(92, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "MIX", "MIX")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("VII IV I IV")
-chorus("VII IV I IV")
-bridge(cycle("TWELVE"))
-
-drums({K: "x.....x.x.x.....", S: backbeat(), H: eighths()})
-themes(["1...11.8.86-8...", "..5...1...1-..4.", "..1....2.455..4."])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 29, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -11, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -8, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1994, "Manchester", "stellate")
-placed(0.5134, 0.5378, "parents", ["BLUES", "COUNTRY ROCK", "HEAVY PROG", "LEEDS GOTH", "COLLEGE ROCK", "FOLK ROCK"])
+# BRITPOP
+let genre = {
+  name: "BRITPOP", from: "JANGLE POP", year: 1994, tempo: 92, key: "G", scale: "mixolydian",
+  tune_scale: "mixolydian",
+  harmony: {
+    follow: "semitone", verse: [[7, 4, 1, 4], [1, 7, 4, 1]],
+    chorus: [[7, 4, 1, 4], [1, 5, 7, 4]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  dials: {
+    broken: none, pushes: none, fills: 25, slows: 10, swells: 15, contrast: 20, space: none,
+    bright: none,
+  },
+  drums: {
+    kick: [0, 6, 8, 10],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [],
+    then: [{kick: [0, 6, 8, 10, 14]}],
+    with_bass: false, level: 2, reverb: 17, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 7, 1], [26, 7, 1], [28, 5, 1], [30, 5, 1]],
+    walks: false, level: 29, reverb: 0, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "Jazz organ, synth", player: "PAD",
+    line: [[2, 5, 1], [6, 1, 1], [10, 1, 2], [14, 4, 1]],
+    plays: "chords", amp: none, level: -11, dark: 0, pan: -4, chorus: 15, reverb: 31,
+    effect: none, moves: none, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    line: [[2, 1, 1], [7, 2, 1], [9, 4, 1], [10, 5, 1], [11, 5, 1], [14, 4, 1]],
+    sings: "ROCK", level: -8, pan: 13, echo: 15, reverb: 32,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+    grows: none,
+  },
+  style: {mix: "ROCK", glue: 4},
+}

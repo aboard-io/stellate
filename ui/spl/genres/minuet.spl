@@ -1,32 +1,35 @@
-# MINUET, SOCIAL DANCE · 120 BPM, straight, 3/4, in G ION.
-# Run from an empty machine: node tools/genres.js minuet
-use "genres"
-use "grooves"
-
-genre("MINUET", "")
-tradition("SOCIAL DANCE")
-tempo(120, 0)
-meter("3/4")
-motion_insert(3, "TANK", 6, 16)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("CLASSIC"))
-chorus(cycle("CLASSIC"))
-bridge(cycle("FOUR"))
-
-drums({R: "x..........."})
-themes(["1---5---3---", "....3-..5-..", "5-12345-1-1-"])
-
-drummer("DRUM:PERC KIT", "PERC", 5, 0)
-bass("PHYS:PLUCK", "CELLO", 0, 11, 0)
-chair3("PHYS:HARP", "HARPSICH", "KEYS", "STAB", 16, 0)
-lead("FM6:FLUTE", "FLUTE", "HORN", "AABB", "NONE", -26, 0)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", -10)
-colour(3, "OFF", 0, 0, 0, 0, 45, "VIB", 1, "FREE", 10)
-rules(0, 1, 2, ["LEAN", "SQUARE"])
-
-began(1650, "Paris", "common")
-placed(0.4154, 0.6553, "near MINUET", ["WALTZ", "BAL-MUSETTE", "POLKA", "CLASSICAL", "MARCH", "STRING QT"])
+# MINUET
+let genre = {
+  name: "MINUET", group: "SOCIAL DANCE", year: 1650, place: "Paris", dated: "common",
+  meter: "3/4", key: "G",
+  harmony: {
+    verse: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 5, 1, 4, 1, 2, 5, 1]],
+    chorus: [[1, 4, 5, 1, 1, 2, 5, 1], [5, 5, 1, 1, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}, 1]],
+    bridge: [1, 5, 6, 4], settle: true, lean: true,
+  },
+  form: {even: true},
+  dials: {
+    trills: 25, turns: 15, hands: 25, lilt: 10, rubato: 15, echoes: 25, touch: 42,
+  },
+  drums: {
+    rim: [0],
+    kit: "Hand drum kit, sampled", level: 5, reverb: 30,
+  },
+  bass: {
+    sound: "Cello, sampled", player: "CELLO",
+    line: [[0, 1, 4], [4, 5, 4], [8, 3, 4]],
+    level: 11,
+  },
+  chords: {
+    sound: "Harpsichord, sampled", player: "HARPSICH",
+    line: [[4, 3, 2], [8, 5, 2]],
+    level: 16, pan: -10, reverb: 40,
+  },
+  lead: {
+    sound: "Flute, sampled", player: "FLUTE",
+    line: [[0, 5, 2], [2, 1, 1], [3, 2, 1], [4, 3, 1], [5, 4, 1], [6, 5, 2], [8, 1, 2], [10, 1, 2]],
+    phrases: "pairs", sings: "OPERA TENOR", level: -26, pan: 10, reverb: 45,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
+  },
+  style: {sound: "classical", mix: "BAROQUE", glue: 2},
+}

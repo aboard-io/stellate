@@ -11,7 +11,7 @@ song.bpm value=66
 song.key value=2
 song.scale value="MINOR"
 track.select t=2
-preset.load for="patch" name="HARPSICHORD" t=2
+preset.load for="patch" name="Harpsichord, sampled" t=2
 track.rename t=2 value="GROUND"
 note.add notes=pulse(pitches(50, [0, -2, -4, -5]), 0, 4, 4, 84)
 say "Sing D, C, B flat, A. Listen for the jump back to D."
@@ -19,7 +19,7 @@ say "A repeating bass like this is called a ground. Keep singing it as the next 
 
 step("Hold still")
 track.select t=3
-preset.load for="patch" name="PERC ORGAN" t=3
+preset.load for="patch" name="Jazz organ, synth" t=3
 track.rename t=3 value="MELODY"
 note.add notes=[{s: 0, n: 65, l: 16, v: 80}]
 say "In Purcell's Dido's Lament the bass falls by half steps. Hear wider gaps here."

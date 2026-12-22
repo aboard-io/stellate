@@ -1,32 +1,36 @@
-# INDIE FOLK, FOLK ROCK · 110 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js indie-folk
-use "genres"
-use "grooves"
-
-genre("INDIE FOLK", "COUNTRY")
-tradition("FOLK ROCK")
-tempo(110, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I IV I IV I IV I V")
-chorus("I IV I IV I IV I V")
-bridge(cycle("UP45"))
-
-drums({K: four(), S: backbeat(), C: backbeat()})
-themes(["....11..1.1.1511", "..1.......1...5.", "2....2..3.3....."])
-
-drummer("DRUM:DRUM KIT", "STD", -5, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 11, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -5, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -10, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(2009, "London", "stellate")
-placed(0.4911, 0.5357, "parents", ["COUNTRY", "MENTO", "VARNAM", "THUMRI", "SKIFFLE", "ALT COUNTRY"])
+# INDIE FOLK
+let genre = {
+  name: "INDIE FOLK", from: "FOLK ROCK", year: 2009, place: "London", tempo: 110,
+  scale: "major", tune_scale: "major",
+  harmony: {
+    follow: "degree", verse: [[1, 4, 1, 4, 1, 4, 1, 5], [1, 1, 6, 6, 4, 4, 1, 1]],
+    chorus: [[1, 4, 1, 4, 1, 4, 1, 5], [4, 1, 6, 5, 4, 1, 5, 5]], bridge: [4, 4, 5, 5],
+    held: true, lean: true,
+  },
+  dials: {
+    thirds: 15, layers: 30, strum: none, pushes: none, fills: none, claps: 15, stomp: 20,
+    swells: 25,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    clap: [4, 12],
+    hat: [],
+    rim: [],
+    level: -5, dark: 1, reverb: 21, effect: none,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 8], [8, 5, 8], [16, 1, 8], [24, 3, 4], [28, 5, 4]],
+    level: 11, reverb: 0, effect: none,
+  },
+  chords: {
+    player: "PAD",
+    line: [[2, 1, 1], [10, 1, 1], [14, 5, 1]],
+    level: -5, dark: 1, chorus: 0, reverb: 14,
+  },
+  lead: {
+    line: [[0, 2, 1], [5, 2, 1], [8, 3, 1], [10, 3, 1]],
+    in_thirds: true, level: -10, dark: 1, reverb: 31, effect: none,
+    moves: {shape: "vibrato", depth: 1},
+  },
+}

@@ -105,6 +105,8 @@ def p_icon(name, sz)
     ch = [_p_fc("M14.5 2L3.5 13.5H11L9 22L20.5 10H13Z", "#FFB800", sf)]
   elif name == "zoom_in"
     ch = [_p_rc(5.5, 5.5, 13, 13, "#DDF4FC", sf), _p_sc("M2.5 9V2.5H9M21.5 9V2.5H15M2.5 15V21.5H9M21.5 15V21.5H15", "#1D5BFF", ss)]
+  elif name == "overview"
+    ch = [_p_rc(2.5, 3, 19, 18, "#FFFFFF", sf), _p_sc("M5 7.5H11M13 7.5H17", "#E52521", ss), _p_sc("M8 12H19", "#1D5BFF", ss), _p_sc("M5 16.5H9M12 16.5H19", "#00A859", ss)]
   elif name == "zoom_out"
     ch = [_p_sc("M9 2.5V9H2.5M15 2.5V9H21.5M9 21.5V15H2.5M15 21.5V15H21.5", "#E52521", ss), _p_rc(9.5, 9.5, 5, 5, "#FFB800", sf)]
   elif name == "ruler"

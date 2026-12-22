@@ -1,32 +1,30 @@
-# SKATE PUNK, HARDCORE PUNK · 170 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js skate-punk
-use "genres"
-use "grooves"
-
-genre("SKATE PUNK", "PUNK")
-tradition("HARDCORE PUNK")
-tempo(170, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 8, 22)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(named("VERSE", "I V VI IV"))
-chorus(named("ANTHEM", "I VI IV V"))
-bridge(cycle("TURN"))
-
-drums(drums_speed_metal())
-themes(["1648.411111.188.", "..7...7...1...7.", "33.311-1.1.2.33."])
-
-drummer("DRUM:DEEP KIT", "DEEP", 0, 1)
-bass("TRIO:FAT BASS", "BASS", 0, 10, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 13, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "DRIVE", -12, 1)
-colour(0, "HARD", 55, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 60, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "HARD", 75, 100, 0, 0, 15, "NONE", 0, "FREE", -15)
-colour(3, "SOFT", 50, 60, 0, 15, 20, "WOB", 15, "1", 12)
-rules(0, 0, 6, ["HUMAN"])
-
-began(1988, "Los Angeles", "stellate")
-placed(0.5312, 0.6941, "parents", ["PUNK", "SCREAMO", "METALCORE", "PROG METAL", "BLACK METAL", "INDUS METAL"])
+# SKATE PUNK
+let genre = {
+  name: "SKATE PUNK", from: "HARDCORE", year: 1988, place: "Los Angeles", tempo: 170,
+  feel: {on: 8},
+  scale: "major", tune_scale: "major",
+  harmony: {
+    follow: "degree", verse: [[1, 5, 6, 4], [1, 4, 6, 5]], chorus: [[1, 6, 4, 5], [1, 5, 4, 6]],
+    bridge: [2, 5, 1, 6],
+  },
+  dials: {
+    runs: 15, thirds: 20, chugs: none, fills: 25, half_time: none, double_time: 30,
+    hurries: none, dirt: 20,
+  },
+  drums: {level: 0, reverb: 2},
+  bass: {
+    player: "BASS",
+    line: [[0, 1, 1], [2, 1, 1], [4, 3, 1], [6, 3, 1], [8, 5, 1], [10, 5, 1], [12, 8, 1], [14, 8, 1], [16, 6, 1], [18, 6, 1], [20, 5, 1], [22, 5, 1], [24, 3, 1], [26, 3, 1], [28, 2, 1], [30, 2, 1]],
+    level: 10, effect: {type: "fuzz", amount: 60, mix: 70},
+  },
+  chords: {
+    sound: "Driven guitar, sampled",
+    line: [[2, 7, 1], [6, 7, 1], [10, 1, 1], [14, 7, 1]],
+    amp: "drive", level: 13, pan: -20, reverb: 13,
+  },
+  lead: {
+    line: [[0, 3, 1], [1, 3, 1], [3, 3, 1], [4, 1, 1], [5, 1, 2], [7, 1, 1], [9, 1, 1], [11, 2, 1], [13, 3, 1], [14, 3, 1]],
+    sings: "PUNK", level: -12, pan: 17, reverb: 21,
+  },
+  style: {sound: "punk"},
+}

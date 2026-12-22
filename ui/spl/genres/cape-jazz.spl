@@ -1,32 +1,36 @@
-# CAPE JAZZ, SOUTH AFRICAN · 100 BPM, straight, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js cape-jazz
-use "genres"
-use "grooves"
-
-genre("CAPE JAZZ", "JAZZ")
-tradition("SOUTH AFRICAN")
-tempo(100, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 4, 12)
-key("F", "ION", "ION")
-harmony("JAZZ", "DEG")
-form("HEAD", 8)
-verse("I IV V IV")
-chorus("I IV V IV")
-bridge(cycle("TWOFIVE"))
-
-drums({K: "x.....x.x.......", S: "....x.......x...", H: "x.x.x.x.x.x.x.x.", R: ".............x.."})
-themes(["131.772...5...35", "3..7-.7-..2.2...", "54...32.5.4....."])
-
-drummer("DRUM:DRUM KIT", "STD", -4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", -15, 0)
-lead("PATCH:ALTO SAX PLAYED", "ALTO SAX", "HORN", "VARY", "NONE", 6, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "VIB", 2, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1974, "Cape Town", "stellate")
-placed(0.3806, 0.4353, "parents", ["JAZZ", "BALKAN BRASS", "LATIN JAZZ", "ETHIO-JAZZ", "MODAL JAZZ", "INDO JAZZ"])
+# CAPE JAZZ
+let genre = {
+  name: "CAPE JAZZ", from: "MODAL JAZZ", group: "SOUTH AFRICAN", year: 1974, place: "Cape Town",
+  tempo: 100,
+  feel: {swing: 64},
+  scale: "major", tune_scale: "major",
+  harmony: {
+    follow: "degree", verse: [[1, 4, 5, 4], [1, 4, 1, 5]], chorus: [[1, 4, 5, 4], [1, 4, 5, 5]],
+    bridge: [2, 5, 1, 1],
+  },
+  dials: {
+    bends: 15, varies: none, room: none, thirds: 20, answers: 15, drone: none, fours: none,
+    walking: none, comping: 52, rich: 25, lilt: 20,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [13],
+    then: [{snare: [4, 12, 15]}],
+    kit: "Standard kit, sampled", level: -4, dark: 0, reverb: 16,
+  },
+  bass: {
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [11, 5, 1], [14, 3, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 6, 1], [27, 5, 1], [30, 3, 1]],
+    walks: false, level: 17,
+  },
+  chords: {
+    line: [[0, 3, 1], [3, 7, 2], [6, 7, 2], [10, 2, 1], [12, 2, 1]],
+    level: -15, pan: -16, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  lead: {
+    sound: "Scooped alto, sampled", player: "ALTO SAX",
+    line: [[0, 5, 1], [1, 4, 1], [5, 3, 1], [6, 2, 1], [8, 5, 1], [10, 4, 1]],
+    phrases: "vary", pan: 24,
+  },
+}

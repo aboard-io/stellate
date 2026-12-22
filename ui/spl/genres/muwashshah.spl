@@ -1,31 +1,32 @@
-# MUWASHSHAH, ARAB MAQAM · 88 BPM, straight, 4/4, in C PHR.
-# Run from an empty machine: node tools/genres.js muwashshah
-use "genres"
-use "grooves"
-
-genre("MUWASHSHAH", "GAMELAN")
-tradition("ARAB MAQAM")
-tempo(88, 0)
-meter("4/4")
-key("C", "PHR", "PHR")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({H: spread(6, 16, 0)})
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", 14, 1)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, 22, 0)
-chair3("PHYS:PLUCK", "OUD", "GUITAR", "LINE", 29, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -9, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1200, "Cairo", "stellate")
-placed(0.4252, 0.5396, "parents", ["GAMELAN", "BEIRUT TARAB", "LAUTARI", "SHAABI", "TARAB", "NUBA"])
+# MUWASHSHAH: a chorus and a soloist in a limping cycle of ten, struck low on 1, 6 and 7 and light on 4 and 8.
+let genre = {
+  name: "MUWASHSHAH", from: "ANDALUSI", group: "ARAB MAQAM", year: 1200, place: "Cairo",
+  tempo: [92, 112], meter: "5/4",
+  feel: {loose: false},
+  key: "C",
+  harmony: {held: true, settle: false},
+  form: {plan: "aaba"},
+  dials: {
+    trills: 15, graces: 15, melisma: 20, answers: none, unison: 40, drone: none, rubato: none,
+    hurries: 5, swells: 15,
+  },
+  drums: {
+    kick: [{at: 0, hard: true}, 10, 12],
+    hat: [{at: 4, chance: 30}, {at: 18, chance: 40}],
+    rim: [6, 14],
+    plays: true, level: 14, dark: 1, reverb: 23,
+  },
+  bass: {line: [[0, 1, 10], [10, 5, 10]], level: 22, reverb: 20},
+  chords: {
+    sound: "Oud, sampled",
+    line: [[0, 1, 2], [2, 2, 2], [4, 3, 2], [6, 5, 4], [10, 4, 2], [12, 3, 2], [14, 2, 2], [16, 1, 4]],
+    level: 29, pan: -23, chorus: 20, echo: 10, reverb: 34,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: {"Soprano quartet, sung": 3, "Lead singer, sung": 3},
+    line: [[[0, 5, 6], [6, 4, 4], [10, 5, 2], [12, 6, 2], [14, 5, 6]], [[2, 1, 2], [4, 3, 2], [6, 4, 4], [10, 3, 2], [12, 2, 2], [14, 1, 6]]],
+    level: -9, dark: 2, pan: -2, echo: 15, reverb: 34, moves: none,
+  },
+  style: {glue: 2},
+}

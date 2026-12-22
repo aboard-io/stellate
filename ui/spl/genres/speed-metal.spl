@@ -1,32 +1,29 @@
-# SPEED METAL, EXTREME-METAL · 208 BPM, straight, 4/4, in G PHR.
-# Run from an empty machine: node tools/genres.js speed-metal
-use "genres"
-use "grooves"
-
-genre("SPEED METAL", "PUNK")
-tradition("EXTREME-METAL")
-tempo(208, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "PHR", "PHR")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("TENSION"))
-bridge(named("BRIDGE", "II VII I II"))
-
-drums({K: "x...x...x...x...", S: "..x...x...x...x.", H: "x.xxx.x.xxx.x.x.", R: "...x............"})
-themes(["1.1.5.1...1..54.", "1.1...5...1.1.5.", "3....3..2......."])
-
-drummer("DRUM:DEEP KIT", "DEEP", -1, 1)
-bass("TRIO:FAT BASS", "BASS", 0, 13, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 16, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "FUZZ", -16, 1)
-colour(0, "HARD", 55, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 60, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "HARD", 75, 100, 0, 0, 15, "NONE", 0, "FREE", -15)
-colour(3, "SOFT", 50, 60, 0, 15, 20, "WOB", 15, "1", 12)
-rules(0, 0, 6, ["HUMAN"])
-
-began(1986, "Huntington Park", "stellate")
-placed(0.5847, 0.7436, "parents", ["PUNK", "HARDCORE", "INDUS METAL", "POWER METAL", "PROG METAL", "THRASH METAL"])
+# SPEED METAL
+let genre = {
+  name: "SPEED METAL", from: "THRASH METAL", year: 1986, place: "Huntington Park",
+  tempo: [196, 224],
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 3, 2]], chorus: [1, 2, 1, 7], bridge: [2, 7, 1, 2],
+  },
+  dials: {
+    runs: 20, thirds: 15, stops: none, chugs: none, gallop: 45, half_time: none,
+    double_time: 25, hurries: 5, dirt: 20,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    hat: [0, 2, 3, 4, 6, 8, 9, 10, 12, 14],
+    rim: [3],
+    level: -1, reverb: 1,
+  },
+  bass: {
+    player: "BASS",
+    line: [[0, 1, 1], [2, 1, 1], [4, 5, 1], [6, 1, 1], [10, 1, 1], [13, 5, 1], [14, 4, 1]],
+    level: 13,
+  },
+  chords: {
+    sound: "Fuzz guitar, sampled", player: "GUITAR",
+    line: [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 1, 1], [4, 1, 1], [5, 1, 1], [6, 5, 1], [7, 4, 1], [8, 1, 1], [9, 1, 1], [10, 1, 1], [11, 1, 1], [12, 1, 1], [13, 1, 1], [14, 5, 1], [15, 4, 1]],
+    amp: "fuzz", level: 16, pan: -8, reverb: 18,
+  },
+  lead: {line: [[0, 3, 1], [5, 3, 1], [8, 2, 1]], level: -16, pan: 4},
+}

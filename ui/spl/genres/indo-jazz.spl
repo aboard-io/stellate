@@ -1,31 +1,27 @@
-# INDO JAZZ, JAZZ FUSION · 116 BPM, straight, 4/4, in F DOR.
-# Run from an empty machine: node tools/genres.js indo-jazz
-use "genres"
-use "grooves"
-
-genre("INDO JAZZ", "JAZZ")
-tradition("JAZZ FUSION")
-tempo(116, 0)
-meter("4/4")
-key("F", "DOR", "DOR")
-harmony("JAZZ", "NONE")
-form("HEAD", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.........x.....", H: eighths(), R: "..x..x....x..x.."})
-themes(themes_jazz())
-
-drummer("DRUM:DRUM KIT", "STD", -1, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("PATCH:TINE EP", "TINE EP", "KEYS", "STAB", 1, 0)
-lead("PATCH:SITAR", "SITAR", "GUITAR", "VARY", "NONE", 6, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "VIB", 2, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1966, "London", "stellate")
-placed(0.4555, 0.0156, "parents", ["JAZZ", "MODAL JAZZ", "J JAZZ", "ETHIO-JAZZ", "LATIN JAZZ", "CAPE JAZZ"])
+# INDO JAZZ
+let genre = {
+  name: "INDO JAZZ", from: "MODAL JAZZ", group: "JAZZ FUSION", year: 1966, place: "London",
+  tempo: 116,
+  feel: {swing: 64},
+  dials: {
+    trills: 15, slides: 35, varies: none, room: none, answers: 25, drone: 20, fours: 10,
+    walking: none, comping: none, rich: 30,
+  },
+  drums: {
+    kick: [0, 10],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [2, 5, 10, 13],
+    kit: "Standard kit, sampled", level: -1, reverb: 21,
+  },
+  bass: {walks: false, level: 19, reverb: 0},
+  chords: {
+    sound: "Tine piano, FM", player: "TINE EP",
+    line: [[0, 3, 6], [6, 5, 2]],
+    pan: -26, reverb: 29,
+  },
+  lead: {
+    sound: "Sitar, sampled", player: "SITAR",
+    line: [[2, 5, 1], [5, 4, 1], [6, 3, 4], [10, 4, 1], [13, 3, 1], [14, 2, 2]],
+    phrases: "vary", pan: 19,
+  },
+}

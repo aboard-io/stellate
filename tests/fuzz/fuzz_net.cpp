@@ -38,10 +38,10 @@ std::string patch(Bytes& b, int depth = 0) {
         s += "}}";
     }
     s += "],\"cables\":["; bool first = true;
-    static const char* const src[] = { "note.vel", "note.key", "note.slide", "note.press", "note.bend", "knob.x", "knob.y" };
+    static const char* const src[] = { "note.vel", "note.key", "note.slide", "note.press", "note.bend", "knob.x", "knob.y", "song.beat", "song.bar", "song.tempo" };
     for (int k = b.upTo(7); k > 0; --k) {
         const int to = b.upTo(n), from = b.upTo(n + 2); const auto* t = d[size_t(to)]; if (t->in.empty()) continue;
-        std::string f; if (from >= n) f = src[b.upTo(7)]; else { const auto* q = d[size_t(from)]; if (q->out.empty()) continue; f = "s" + std::to_string(from) + "." + q->out[size_t(b.upTo(int(q->out.size())))].name; }
+        std::string f; if (from >= n) f = src[b.upTo(10)]; else { const auto* q = d[size_t(from)]; if (q->out.empty()) continue; f = "s" + std::to_string(from) + "." + q->out[size_t(b.upTo(int(q->out.size())))].name; }
         s += std::string(first ? "" : ",") + "[\"" + f + "\",\"s" + std::to_string(to) + "." + t->in[size_t(b.upTo(int(t->in.size())))].name + "\"," + num(2 * b.unit() - 1) + "]"; first = false;
     }
     s += "],\"joints\":["; first = true;
@@ -89,7 +89,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
             float L[CTL] = {}, R[CTL] = {};
             for (int i = 0; i < V; ++i) {
                 if (!on[i]) continue;
-                r.c[i].now = now; r.c[i].n = CTL; r.v[i]->control(r.c[i]);
+                r.c[i].now = now; r.c[i].n = CTL; r.c[i].song.beat = double(now) / 24000; r.v[i]->control(r.c[i]);
                 for (int s = 0; s < CTL; ++s) { float l, h; r.v[i]->tick(0, l, h); L[s] += l; R[s] += h; }
                 if (r.v[i]->done()) on[i] = false;
             }

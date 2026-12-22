@@ -1,32 +1,29 @@
-# CORRIDOS, MEXICAN · 90 BPM, straight, 4/4, in A# ION.
-# Run from an empty machine: node tools/genres.js corridos
-use "genres"
-use "grooves"
-
-genre("CORRIDOS", "POLKA")
-tradition("MEXICAN")
-tempo(90, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 5, 14)
-key("A#", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I IV V I")
-chorus("I IV V I")
-bridge(cycle("UP45"))
-
-drums({})
-themes(["....542644....42", "..1...3...5...6.", ".1...1...8......"])
-
-drummer("DRUM:DRUM KIT", "STD", -5, 0)
-bass("FM6:BRASS", "TUBA", 0, 2, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 27, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NYLON", -22, 2)
-colour(0, "OFF", 0, 0, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 40, 60, 0, 0, 20, "TREM", 16, "8", -10)
-colour(3, "OFF", 0, 0, 0, 10, 30, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "HARM", "SQUARE", "NOKIT"])
-
-began(2023, "Guadalajara", "stellate")
-placed(0.2753, 0.7198, "near POLKA", ["POLKA", "BANDA", "PIZZICA", "NORTENO", "SCHLAGER"])
+# CORRIDOS
+let genre = {
+  name: "CORRIDOS", from: "NORTENO", year: 2023, place: "Guadalajara", tempo: 90,
+  harmony: {
+    verse: [[1, 4, 5, 1], [1, 5, 5, 1]], chorus: [[1, 4, 5, 1], [4, 1, 5, 1]],
+  },
+  dials: {
+    trills: none, runs: 10, bends: 15, thirds: 15, answers: 15, stops: none, broken: 20,
+    strum: 30, accents: 15,
+  },
+  drums: {
+    kick: [],
+    snare: [],
+    hat: [],
+    rim: [],
+    plays: false, level: -5, reverb: 11,
+  },
+  bass: {
+    sound: "Tuba, sampled", player: "TUBA",
+    line: [[4, 5, 1], [5, 4, 1], [6, 2, 1], [7, 6, 1], [8, 4, 1], [9, 4, 1], [14, 4, 1], [15, 2, 1]],
+    level: 2, reverb: 0,
+  },
+  chords: {
+    sound: "Nylon guitar, sampled", player: "GUITAR",
+    line: [[2, 1, 1], [6, 3, 1], [10, 5, 1], [14, 6, 1]],
+    amp: "nylon", level: 27, pan: 1, reverb: 19,
+  },
+  lead: {line: [[1, 1, 1], [5, 1, 1], [9, 8, 1]], level: -22, pan: 6, reverb: 28},
+}

@@ -1,32 +1,35 @@
-# POWER POP, ROCK · 130 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js power-pop
-use "genres"
-use "grooves"
-
-genre("POWER POP", "ROCK")
-tradition("ROCK")
-tempo(130, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("E", "ION", "ION")
-harmony("PLAIN", "SEMI")
-form("SONG", 8)
-verse("I II IV I")
-chorus("I II IV I")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.......", S: "....x.......x...", H: "x.x.x.xxx.x.xxx.", O: "..x............."})
-themes(["115..11111111116", "1...4.5.4...3...", "122..4..44.3--.."])
-
-drummer("DRUM:DRUM KIT", "STD", -1, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 6, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 13, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "CRUNCH", -7, 0)
-colour(0, "HARD", 45, 60, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 55, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 75, 100, 40, 0, 25, "TREM", 30, "8", -12)
-colour(3, "FUZZ", 80, 100, 0, 35, 30, "VIB", 1, "FREE", 12)
-rules(0, 0, 6, ["HUMAN", "LOCK"])
-
-began(1972, "Memphis", "stellate")
-placed(0.4255, 0.4649, "parents", ["ROCK", "KHMERROCK", "ANADOLUROCK", "COASTROCK", "WORLDBEAT", "JANGLE POP"])
+# POWER POP
+let genre = {
+  name: "POWER POP", from: "BEAT GROUP", group: "ROCK", year: 1972, place: "Memphis",
+  tempo: 130, scale: "major", tune_scale: "major",
+  harmony: {
+    follow: "semitone", verse: [[1, 2, 4, 1], [1, 4, 6, 5]],
+    chorus: [[1, 2, 4, 1], [4, {chord: 4, as: "minor"}, 1, 1]], lean: false, split: false,
+  },
+  dials: {
+    thirds: 20, stops: 15, walking: none, fills: 25, claps: 15, contrast: 25,
+  },
+  drums: {
+    hat: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14],
+    open_hat: [2],
+    with_bass: true, kit: "Power kit, sampled", reverb: 18, effect: {type: "hard", amount: 45, mix: 60},
+  },
+  bass: {
+    sound: "Picked bass, sampled", player: "BASS",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 6, 1], [30, 7, 1]],
+    level: 6, reverb: 1, effect: {type: "fuzz", amount: 55, mix: 60},
+  },
+  chords: {
+    sound: "Crunch guitar, sampled",
+    line: [[0, 1, 1], [4, 4, 1], [6, 5, 1], [8, 4, 1], [12, 3, 1]],
+    amp: "crunch", level: 13, dark: 0, pan: -9, chorus: 40, echo: 0, reverb: 27,
+    effect: {type: "warm", amount: 75, mix: 100},
+    moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: none,
+  },
+  lead: {
+    line: [[0, 1, 1], [1, 2, 1], [2, 2, 1], [5, 4, 1], [8, 4, 1], [9, 4, 1], [11, 3, 3]],
+    level: -7, dark: 0, pan: 0, chorus: 0, echo: 35, reverb: 27,
+    effect: {type: "fuzz", amount: 80, mix: 100}, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  style: {glue: 6},
+}

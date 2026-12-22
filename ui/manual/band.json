@@ -1,98 +1,157 @@
 {
   "key": "band",
   "title": "COMPOSE",
-  "lead": "COMPOSE has the band write you a new song in a genre, or mixes a genre into the song you have.",
+  "lead": "COMPOSE writes a new song in a genre, or moves the song you have toward one. The page has a list of 523 genres on the left. On the right is the genre you choose, with the settings of the song.",
   "about": [
-    "On the left is a list of genres, each with its year, its place, its family, its tempo and its mode. On the right is the genre you picked and what you can do with it.",
-    "NEW SONG has the band write a whole song in the genre: its tracks, sounds, parts and mix. It takes the place of the song you have, so save yours first if you want to keep it. The SEED is the number the song is made from: the same genre and the same seed make the same song again, and ANOTHER tries the next seed.",
-    "MIX IN keeps your song and pushes it toward the genre by 25, 50, 75 or 100 percent. While the machine plays you hear the change from the next bar; stopped, it starts playing. MIX INs stack, one on another.",
-    "UNDO, right on the page, takes back the last NEW SONG or MIX IN. A line at the bottom says in words what changed."
+    "NEW SONG writes a complete song: the tracks, the sounds, the parts, the arrangement and the mix. It replaces the song you have, so save that one first. MIX IN keeps your song and changes it by a part of the way.",
+    "The program makes the song from the genre and a number, the SEED. The same genre, seed, players, length and words always give the same song. ANOTHER takes the next seed.",
+    "A new song starts to play at once. MIX IN is heard from the next bar, and starts playback when the song is stopped. You can mix in several genres, one after the other. The box at the bottom right says what changed.",
+    "A few genres are studies of printed scores. Their panel has other controls, because the notes of the score do not change."
   ],
   "areas": [
     {
       "name": "SEARCH AND ANY",
-      "where": "the top bar, at the right",
-      "text": "Type part of a genre's name, a place, a family or a mode, and the list shows only those that match; the first match is picked. ANY picks a genre at random. Beside the page's name, a count of the genres and families shown.",
-      "cmds": ["band.search", "band.any"]
+      "where": "The top of the page",
+      "text": "The field finds a genre by a part of its name, or by place, family, metre, scale, instrument or score. The count beside it shows how many genres match. ANY chooses a genre at random. ARRANGE opens that page to show the song.",
+      "cmds": [
+        "band.search",
+        "band.any"
+      ]
     },
     {
       "name": "THE LIST",
-      "where": "the left of the page",
-      "text": "The genres, a row each: NAME, YEAR, PLACE, FAMILY, BPM and MODE. Click a heading to sort by it, again to sort the other way. By FAMILY, each genre sits under its family, followed by those that came from it; by YEAR, they fall into decades. Click a genre to pick it. Double-click one to make its song and hear it on ARRANGE.",
-      "cmds": ["band.sort", "band.pick", "band.play"]
+      "where": "The left of the page",
+      "text": "One row for each genre, with its NAME, YEAR, PLACE, FAMILY, BPM and MODE. Click a heading to sort by it, and again to reverse the order. FAMILY groups the genres by family, and YEAR by decade. Click a row to choose the genre. Double-click it to write a song and open ARRANGE.",
+      "cmds": [
+        "band.sort",
+        "band.pick",
+        "band.play"
+      ]
     },
     {
       "name": "THE GENRE",
-      "where": "the top of the panel on the right",
-      "text": "Pick a genre to see its tempo, key and players. Match the colour beside a guest to the role that brings them in. In River Form, KEYS brings in the choir and LEAD brings in the bells. Switch a role off to hear who leaves space for the others.",
+      "where": "The top of the panel on the right",
+      "text": "The panel has the name of the genre, its family, year and place, and its tempo and key. PLAYERS lists the instruments. The colour of each shows its role: DRUMS, BASS, KEYS or LEAD. A role can have more than one player, up to eight in all.",
       "cmds": []
     },
     {
       "name": "A NEW SONG IN THIS GENRE",
-      "where": "the panel on the right, under the genre",
-      "text": "Choose a SEED to repeat a piece or ANOTHER to try the next one. DRUMS, BASS, KEYS and LEAD switch whole roles. A genre can have several players per role, up to eight tracks in all. LOOP plays the peak, SHORT gives you up to 32 bars and FULL plays the whole form. Type lyrics or let the style choose. Save your work before starting a new song.",
-      "cmds": ["band.seed", "band.another", "band.member", "band.length", "band.lyric", "band.newSong"]
+      "where": "The panel on the right, under the players",
+      "text": "SEED is 1 to 9999, 1 by default. ANOTHER writes the song of the next seed at once. DRUMS, BASS, KEYS and LEAD leave a role in or out, with one at least. LOOP writes only the peak, SHORT at most 32 bars, and FULL, the default, the whole form. The field takes words for the singer. The large button writes the song.",
+      "cmds": [
+        "band.seed",
+        "band.another",
+        "band.member",
+        "band.length",
+        "band.lyric",
+        "band.newSong"
+      ]
     },
     {
       "name": "SCORES",
-      "where": "the panel on the right, for a study or a score game",
-      "text": "A study plays a printed score, so ANOTHER TAKE changes only the touch, tempo and room. A score for two hands has LEFT ALONE and RIGHT ALONE: hear each hand by itself. A genre with a historical dice game has 1793 DICE GAME. Turn it on, ROLL THE DICE, then KEEP A or KEEP B to hold one half while the dice choose the other. Turn it off to hear the band again.",
-      "cmds": ["band.hand", "band.dice", "band.hold"]
+      "where": "The panel on the right, for a study such as MAZURKA",
+      "text": "PLAY plays the printed score. ANOTHER TAKE changes the touch, the tempo and the room, and not the notes. LEFT ALONE and RIGHT ALONE open one hand as a song to edit. A genre related to a study has a button with its name.",
+      "cmds": [
+        "band.hand"
+      ]
+    },
+    {
+      "name": "1793 DICE GAME",
+      "where": "The panel on the right, for WALTZ",
+      "text": "Replaces the band with a keyboard waltz put together by dice, from an edition of 1793. ROLL THE DICE plays the waltz of the SEED, and ANOTHER that of the next one. KEEP A and KEEP B hold that half for the next roll. Click 1793 DICE GAME again to return to the band.",
+      "cmds": [
+        "band.dice",
+        "band.hold"
+      ]
     },
     {
       "name": "MIX IT INTO THIS SONG",
-      "where": "the panel on the right, the middle",
-      "text": "25%, 50%, 75% and 100% set how far MIX IN pushes your song toward the genre; at 100% the genre plays it. The big button below does it.",
-      "cmds": ["band.mixAmount", "band.mixIn"]
+      "where": "The bottom of the panel on the right",
+      "text": "25%, 50%, the default, 75% and 100% set how far the song moves toward the genre. The large button does it. The box under it says what changed: the tempo, the key, the tracks, the sounds and the parts.",
+      "cmds": [
+        "band.mixAmount",
+        "band.mixIn"
+      ]
     },
     {
       "name": "UNDO AND ARRANGE",
-      "where": "the bottom of the panel on the right",
-      "text": "UNDO takes back the last NEW SONG or MIX IN, and names it on the button. OPEN IN ARRANGE shows the song on ARRANGE. Under them, a line or three says what the last step did: the tempo, the key, the tracks, the sounds and parts it changed.",
-      "cmds": ["band.undo", "band.toArrange"]
+      "where": "The top bar, and the top of the page",
+      "text": "The Undo button of the top bar brings back the song as it was before NEW SONG or MIX IN. On the small screen COMPOSE has an UNDO button of its own. ARRANGE shows the sections of the song.",
+      "cmds": [
+        "band.undo",
+        "band.toArrange"
+      ]
     }
   ],
   "howto": [
     {
-      "title": "Get a new song to start from",
+      "title": "Writing a song in a genre",
+      "to": "To start from a complete song:",
       "steps": [
-        "Save the song you have, if you want to keep it: NEW SONG replaces it.",
-        "Find a genre in the list, or type part of its name in the search box.",
-        "Click the genre to pick it, then press the big NEW SONG button.",
-        "Not quite right? Press ANOTHER to hear the next seed's song."
+        "Save the song you have.",
+        "Type a genre in the search field, such as FADO. The list shows the genres that match.",
+        "Click the genre. Its tempo, key and players show on the right.",
+        "Click NEW SONG. The song replaces yours and plays from the start.",
+        "Click ANOTHER for a different song in the same genre.",
+        "Click ARRANGE to see its sections."
       ]
     },
     {
-      "title": "Make a song without a singer, or shorter",
+      "title": "Leaving out a player",
+      "to": "To write a song without a singer, or without drums:",
       "steps": [
-        "Pick a genre.",
-        "Turn off LEAD (or any member you do not want) above the lyric box.",
-        "Choose LOOP for the peak alone, or SHORT for 32 bars at most.",
-        "Press NEW SONG."
+        "Choose a genre.",
+        "Click LEAD or DRUMS above the field for the words. The button goes grey.",
+        "Click LOOP or SHORT for a shorter song.",
+        "Click NEW SONG. The song has no track for that role."
       ]
     },
     {
-      "title": "Give the singer your own words",
+      "title": "Giving the singer your words",
+      "to": "To set a text in a genre:",
       "steps": [
-        "Pick a genre and type your words in the lyric box, a syllable a note.",
-        "Press NEW SONG. The singer sings your words in place of the style's."
+        "Choose a genre with a voice among its players.",
+        "Type the words in the field over NEW SONG.",
+        "Click NEW SONG. The voice sings one syllable to a note."
       ]
     },
     {
-      "title": "Push your song toward a genre",
+      "title": "Moving your song toward a genre",
+      "to": "To give a song some of the character of a genre:",
       "steps": [
-        "Start your song playing.",
-        "Pick a genre, then choose 25%, 50%, 75% or 100%.",
-        "Press MIX IN. The change comes in at the next bar.",
-        "Do not like it? Press UNDO: from the next bar it is as it was."
+        "Start playback.",
+        "Choose the genre in the list.",
+        "Click 25%.",
+        "Click MIX IN. The change comes at the next bar, and the box says what is different.",
+        "Click MIX IN again to go further.",
+        "Click Undo in the top bar to go back one step."
       ]
     },
     {
-      "title": "Find a song you heard before",
+      "title": "Getting the same song again",
+      "to": "To repeat a song from its number:",
       "steps": [
-        "Pick the same genre, members, length and lyric, and type the same number in SEED.",
-        "Press NEW SONG: the same genre and seed make the same song."
+        "Choose the same genre.",
+        "Set the same players, length and words.",
+        "Type the number in SEED.",
+        "Click NEW SONG. The song is the same as before."
+      ]
+    },
+    {
+      "title": "Rolling a waltz with dice",
+      "to": "To make a waltz by the rules of the dice game:",
+      "steps": [
+        "Choose WALTZ in the list.",
+        "Click 1793 DICE GAME. The controls of the band give way to those of the game.",
+        "Click ROLL THE DICE. A waltz plays.",
+        "Click KEEP A to hold the first half.",
+        "Click ANOTHER. Only the second half changes."
       ]
     }
+  ],
+  "guide": [
+    "genres",
+    "scores",
+    "files"
   ]
 }

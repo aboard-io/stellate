@@ -1,31 +1,32 @@
-# HARDINGFELE, FIDDLE MUSIC · 128 BPM, straight, 4/4, in E MIX.
-# Run from an empty machine: node tools/genres.js hardingfele
-use "genres"
-use "grooves"
-
-genre("HARDINGFELE", "FADO")
-tradition("FIDDLE MUSIC")
-tempo(128, 0)
-meter("4/4")
-key("E", "MIX", "MIX")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_fado())
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, 14, 0)
-chair3("ANALOG:VIOLIN", "FIDDLE", "HORN", "LINE", -3, 0)
-lead("ANALOG:VIOLIN", "FIDDLE", "HORN", "LONG", "NONE", -14, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "NOKIT"])
-
-began(1849, "Oslo", "stellate")
-placed(0.1581, 0.9754, "near FADO", ["FADO", "CONCERT", "SCOTSFIDDLE", "CLASSICAL", "BARCAROLLE", "BEL CANTO"])
+# HARDINGFELE: a fiddle alone, its under-strings ringing, in a three whose beats are not equal, stamped by the
+# player's feet.
+let genre = {
+  name: "HARDINGFELE", from: "SCOTSFIDDLE", year: 1849, place: "Oslo", tempo: [112, 136],
+  meter: "3/4",
+  feel: {swing: 52},
+  scale: "lydian", tune_scale: "lydian",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
+    lean: false,
+  },
+  dials: {
+    trills: 40, graces: 25, rolls: none, slides: none, varies: 20, drone: 50, stomp: 0,
+    lilt: 55, hurries: none, accents: none,
+  },
+  drums: {kit: "Hand drum kit, sampled", reverb: 4},
+  bass: {
+    sound: "Swelling string drone", player: "DRONE STRING",
+    line: [[0, 1, 12]],
+    level: 14, reverb: 9,
+  },
+  chords: {
+    sound: "Fiddle, sampled", player: "FIDDLE",
+    line: [[0, 1, 12]],
+    plays: "line", pan: -20, reverb: 22,
+  },
+  lead: {
+    line: [[[0, 1, 2], [2, 3, 1], [3, 2, 1], [4, 5, 2], [6, 4, 1], [7, 3, 1], [8, 2, 4]], [[0, 5, 1], [1, 4, 1], [2, 5, 2], [4, 8, 4], [8, 7, 2], [10, 5, 2]]],
+    phrases: "long", sings: "THROAT", pan: 7, reverb: 35, grows: none,
+  },
+  style: {mix: "NORDIC"},
+}

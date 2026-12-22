@@ -1,31 +1,24 @@
-# SKOLION, ANCIENT · 96 BPM, swung 50, 4/4, in A# DOR.
-# Run from an empty machine: node tools/genres.js skolion
-use "genres"
-use "grooves"
-
-genre("SKOLION", "BARBERSHOP")
-tradition("ANCIENT")
-tempo(96, 50)
-meter("4/4")
-key("A#", "DOR", "DOR")
-harmony("SEVENS", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_barbershop())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, -14, 0)
-chair3("PATCH:LUTE", "LUTE", "GUITAR", "LINE", -30, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -15, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 0, 35, "VIB", 1, "FREE", 10)
-rules(0, 1, 3, ["LEAN", "SQUARE", "NOKIT"])
-
-began(100, "Tralles", "stellate")
-placed(0.4003, 0.7002, "near BARBERSHOP", ["BARBERSHOP", "FRANCO-FLEMI", "PYGMY", "JUBILEE QT", "ARS NOVA", "POLYCHORAL"])
+# SKOLION
+let genre = {
+  name: "SKOLION", from: "DELPHIC", year: 100, place: "Tralles", tempo: 96, meter: "4/4",
+  key: "A#",
+  harmony: {voicing: "sevenths", settle: true},
+  form: {plan: "song"},
+  dials: {
+    trills: 5, melisma: none, unison: 25, drone: none, broken: 20, rubato: 20, pauses: none,
+    slows: 25, accents: none,
+  },
+  drums: {reverb: 17},
+  bass: {line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]], reverb: 28},
+  chords: {
+    sound: "Lute, synth", player: "LUTE",
+    line: [[0, 3, 8], [8, 3, 8]],
+    level: -30, pan: -12, reverb: 37,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 4], [12, 1, 4]],
+    phrases: "hold", level: -15, pan: -3, reverb: 35, moves: {shape: "vibrato", depth: 1},
+  },
+  style: {glue: 3},
+}

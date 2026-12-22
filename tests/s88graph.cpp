@@ -153,6 +153,54 @@ void books() {
     }
 }
 
+// the bowed string loses what it loses and never gives it back: held, bent, bowed, let go, with a body, a tube or a spring
+// at its bridge, or a reed on it, each joint's settings thrown about
+void passive() {
+    std::printf("-- a bowed string makes no energy\n");
+    struct Case { const char* what; const char* json; };
+    const Case cases[] = {
+        { "the cello alone", R"({"slots":[{"unit":"cello"}]})" },
+        { "the cello's bridge on a body", R"({"slots":[{"unit":"cello"},{"unit":"body"}],"joints":[["cello.bridge","body.mount"]]})" },
+        { "by a spring", R"({"slots":[{"unit":"cello"},{"unit":"body"}],"joints":[["cello.bridge","body.mount","spring",{"stiff":0.6,"loss":0.1}]]})" },
+        { "turned onto a tube", R"({"slots":[{"unit":"cello"},{"unit":"tube"}],"joints":[["cello.bridge","tube.mouth","turn"]]})" },
+        { "a reed on the string", R"({"slots":[{"unit":"cello"},{"unit":"reed"}],"joints":[["reed.mouth","cello.contact","turn"]]})" },
+    };
+    for (const Case& k : cases) for (int moving = 0; moving < 2; ++moving) {
+        Player p(std::string(k.json)); if (!p.ok) { check(false, std::string(k.what) + ": " + p.why); continue; }
+        p.v[0]->keepBooks(true); p.note(0, 98, .8f); p.v[0]->keepBooks(true);
+        Random r; double top = 0, fell = 0, put = 0, stored = 0; const Numbers base = p.N;
+        auto a = p.run(3, [&](double t) {
+            if (t > 2 && p.c[0].held) p.off(0);
+            const double lost = p.v[0]->lost(); top = std::max(top, lost); fell = std::max(fell, top - lost);
+            put = std::max(put, p.v[0]->work()); stored = std::max(stored, p.v[0]->energy());
+            if (moving) { for (const auto& j : p.P.joints) if (r.u() < .02) p.N.row[0][size_t(j.num) + size_t(r.u() * 4)] = float(r.u()); p.c[0].hz = 98 * std::exp2(.5 / 12 * std::sin(t * 30)); }
+        });
+        // (a little seems to come and go: the string's last sample is counted at one end or the other)
+        check(finite(a) && put > 0 && top > 0 && fell < .05 * stored, std::string(k.what) + (moving ? ", everything moving" : "") + ": put in " + num(put) + " J, lost " + num(top) + ", never fell by more than " + num(fell) + " (" + num(stored) + " on it at most)");
+    }
+}
+// a player that belongs to the instrument: one hammer or bow for every note's string, joined and let go with the notes
+void sharedPlayer() {
+    std::printf("-- one player for all the notes\n");
+    for (const char* u : { "bow", "reed" }) {
+        const bool bow = std::string(u) == "bow";
+        Player p(std::string(R"({"slots":[{"unit":")") + u + R"(","life":"instrument"},{"unit":"string"}],"joints":[[")" + u + (bow ? ".hair" : ".mouth") + R"(","string.contact")" + (bow ? "" : R"(,"turn")") + "]]}", 3);
+        if (!p.ok) { check(false, std::string(u) + ": " + p.why); continue; }
+        p.note(0, 196, .8f); auto one = p.run(1, [](double) {});
+        p.note(1, 294, .8f); p.note(2, 440, .8f); auto three = p.run(1, [](double) {});
+        for (int i = 0; i < 3; ++i) p.off(i);
+        auto end = p.run(3, [](double) {});
+        check(finite(one) && finite(three) && finite(end) && rms(one, .5, 1) > 1e-4 && rms(three, .5, 1) > 1e-4 && peakOf(three) < 32, std::string(u) + " plays one string at " + num(rms(one, .5, 1)) + " and three at " + num(rms(three, .5, 1)));
+    }
+}
+// the song's own time, as a cable and in a slot
+void songTime() {
+    std::printf("-- the song's time\n");
+    Player p(R"({"slots":[{"unit":"osc","level":0}],"cables":[["song.beat","osc.level",1]]})"); if (!p.ok) { check(false, p.why); return; }
+    p.c[0].song = { 0, 1 / SR, 60, true }; p.note(0, 440, 1);
+    auto a = p.run(2, [&](double t) { p.c[0].song.beat = t; });
+    check(rms(a, .1, .2) < .4 * rms(a, .8, .9) && rms(a, 1.1, 1.2) < .4 * rms(a, 1.8, 1.9), "a beat a second swells twice in two");
+}
 void reedOnCello() {
     std::printf("-- cello\n");
     Player p(R"({"slots":[{"unit":"reed","set":{"noise":0}},{"unit":"cello"}],"joints":[["reed.mouth","cello.contact","turn"]]})");
@@ -322,7 +370,7 @@ void times() {
 
 int main(int argc, char** argv) {
     const std::string only = argc > 1 ? argv[1] : "";
-    const struct { const char* name; void (*fn)(); } list[] = { { "units", units }, { "books", books }, { "cello", reedOnCello }, { "bridge", bridges }, { "strings", openStrings }, { "drum", growingDrum }, { "slur", slurs }, { "change", changing }, { "cube", cube }, { "nest", nested } };
+    const struct { const char* name; void (*fn)(); } list[] = { { "units", units }, { "books", books }, { "passive", passive }, { "shared", sharedPlayer }, { "song", songTime }, { "cello", reedOnCello }, { "bridge", bridges }, { "strings", openStrings }, { "drum", growingDrum }, { "slur", slurs }, { "change", changing }, { "cube", cube }, { "nest", nested } };
     if (only == "--play" && argc > 2) { // a patch's level and pitch at a few keys, tenth by tenth: a bench for making one
         for (double hz : { 110.0, 220.0, 440.0 }) { Player p(argv[2]); if (!p.ok) { std::printf("%s\n", p.why.c_str()); return 1; } p.note(0, hz, .8f); auto a = p.run(1); std::printf("%g Hz:", hz); for (int i = 0; i < 10; ++i) std::printf(" %.3g", rms(a, i * .1, i * .1 + .1)); std::printf("  pitch %.1f\n", pitch(a, .5, 1, hz)); }
         return 0;

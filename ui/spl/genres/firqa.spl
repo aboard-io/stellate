@@ -1,31 +1,34 @@
-# FIRQA, ARAB MAQAM · 92 BPM, straight, 4/4, in C HIJAZ.
-# Run from an empty machine: node tools/genres.js firqa
-use "genres"
-use "grooves"
-
-genre("FIRQA", "GAMELAN")
-tradition("ARAB MAQAM")
-tempo(92, 0)
-meter("4/4")
-key("C", "HIJAZ", "HIJAZ")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums(drums_firqa())
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", -3, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("PATCH:OUD", "OUD", "GUITAR", "LINE", 28, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -8, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1964, "Cairo", "stellate")
-placed(0.3692, 0.6315, "parents", ["GAMELAN", "IRISH TRAD", "SHAABI", "NUBA", "BEIRUT TARAB", "TARAB"])
+# FIRQA: a concert orchestra. The strings play the tune in one mass, small solos fill the gaps, and the whole
+# moves through long sections.
+let genre = {
+  name: "FIRQA", from: "TARAB", year: 1964, tempo: [92, 110], scale: "hijaz",
+  tune_scale: "hijaz",
+  form: {plan: "arc"},
+  practice: none,
+  dials: {
+    trills: 20, melisma: none, slides: 20, tremolo: 10, varies: none, answers: 35, unison: 50,
+    rubato: none, pauses: none, swells: 25,
+  },
+  drums: {
+    kick: [{at: 0, hard: true}, 8],
+    hat: [{at: 4, chance: 50}, {at: 12, chance: 50}],
+    rim: [2, {at: 3, chance: 30}, 6, {at: 10, chance: 30}, 12, {at: 14, chance: 40}],
+    then: [{kick: [{at: 0, hard: true}, 6, 8], rim: [2, 3, 5, 10, 11, 12, 14]}],
+    level: -3, reverb: 22,
+  },
+  bass: {line: [[0, 1, 4], [8, 1, 4], [12, 5, 4]], level: 19, reverb: 23},
+  chords: {
+    sound: "String section, sampled",
+    line: [[0, 5, 2], [2, 6, 1], [3, 5, 1], [4, 4, 2], [6, 3, 2], [8, 4, 4], [12, 5, 4]],
+    level: -8, pan: -22, reverb: 33,
+  },
+  lead: {
+    line: [[0, 8, 2], [2, 6, 2], [4, 5, 2], [6, 4, 2], [8, 5, 2], [10, 6, 2], [12, 8, 2], [14, 9, 2]],
+    phrases: "long", pan: 13, reverb: 38,
+  },
+  voice: {
+    sound: "Accordion, sampled",
+    line: [[13, 5, 1], [14, 4, 1], [15, 3, 1]],
+    level: -10,
+  },
+}

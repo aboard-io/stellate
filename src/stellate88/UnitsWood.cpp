@@ -80,7 +80,7 @@ std::unique_ptr<Unit> make(const Decl& d, const Json& c, double sr, std::string*
 
 const Decl& wood() {
     static const Decl d { "wood", "A wooden body with a mode every few tens of hertz, and the open strings on its bridge. config: body (violin, viola, cello, bass), or modes [[hz, Q, height, side], ...]",
-        { { "push", "", -20, 20, 0, Rate::Audio, Curve::Lin, "What plays into it" },
+        { { "push", "", -1, 1, 0, Rate::Audio, Curve::Lin, "What plays into it. A cable of 1 is as it comes" },
           { "amount", "", 0, 2, 1, Rate::Control, Curve::Lin, "The bare bridge, the instrument, then more than it has" },
           { "strings", "", 0, 1, 0, Rate::Control, Curve::Lin, "The open strings ringing with it" },
           { "size", "times", .25f, 4, 1, Rate::Control, Curve::Log, "Bigger is lower, and heavier at the bridge" },
@@ -90,5 +90,7 @@ const Decl& wood() {
         { 12, 1, false }, Life::Instrument, make };
     return d;
 }
+S88_UNIT(wood)
+
 } // namespace unit
 } // namespace s88

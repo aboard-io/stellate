@@ -1,32 +1,39 @@
-# FLAMENCO, IBERIAN · 150 BPM, straight, 3/4, in E PHR.
-# Run from an empty machine: node tools/genres.js flamenco
-use "genres"
-use "grooves"
-
-genre("FLAMENCO", "")
-tradition("IBERIAN")
-tempo(150, 0)
-meter("3/4")
-motion_insert(3, "DIODE CLIP", 6, 18)
-key("E", "PHR", "PHR")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("DESC"))
-chorus(named("PHRYG", "I II VII I"))
-bridge(named("BRIDGE", "II VII I II"))
-
-drums({C: "x..x..x.x.x.", R: "x.....x....."})
-themes(["1-----5-----", "1.1.1.1.1.1.", "5-4-3-2-1---"])
-
-drummer("DRUM:PERC KIT", "PERC", -9, 0)
-bass("PATCH:UPRIGHT BASS", "UPRIGHT BASS", 0, 7, 0)
-chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 18, 0)
-lead("VOICE:VOX LEAD", "CANTE", "SINGER", "VARY", "NYLON", -26, 0)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 35, "VIB", 2, "FREE", 10)
-rules(0, 1, 4, ["HUMAN", "SQUARE"])
-
-began(1922, "Granada", "stellate")
-placed(0.3661, 0.5971, "map", ["FADO", "BOLERO", "TANGO", "ANADOLUROCK", "CATALAN", "GRIME"])
+# FLAMENCO: twelve beats with the accents on 3, 6, 8, 10 and 12, a fall of four chords to a major one, and hands
+# for drums.
+let genre = {
+  name: "FLAMENCO", group: "IBERIAN", year: 1922, place: "Granada", tempo: [108, 176],
+  meter: "3/4",
+  feel: {loose: true},
+  key: "E", scale: "phrygian", tune_scale: "phrygian",
+  harmony: {
+    verse: [[4, 3, 2, 1], [1, 2, 2, 1]], chorus: [[4, 3, 2, 1], [3, 6, 2, 1]],
+    bridge: [4, 3, 2, 1], settle: true, major_home: true,
+  },
+  form: {even: true},
+  practice: "flexible",
+  dials: {
+    trills: 15, melisma: 35, runs: 20, stops: 25, strum: 50, claps: 40, rubato: 15, accents: 30,
+  },
+  drums: {
+    clap: [0, 3, 6, 8, 10],
+    rim: [0, 6],
+    kit: "Hand drum kit, sampled", level: -9, reverb: 20,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT BASS",
+    line: [[0, 1, 6], [6, 5, 6]],
+    level: -30,
+  },
+  chords: {
+    sound: "Ringing nylon guitar", player: "NYLON GUITAR",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1]],
+    amp: "nylon", level: 18, pan: -12, reverb: 25,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "CANTE",
+    line: [[[0, 5, 2], [2, 4, 2], [4, 3, 2], [6, 2, 2], [8, 1, 4]], [[0, 1, 1], [1, 2, 1], [2, 3, 3], [6, 2, 2], [8, 1, 4]]],
+    sings: "CANTE", level: -26, pan: 10, echo: 10, reverb: 35,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "DIODE CLIP", low: 6, high: 18},
+  },
+  style: {sound: "world", mix: "FLAMENCO"},
+}

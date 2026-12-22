@@ -6,7 +6,7 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import { chromium, studio, root } from './site.mjs';
 const arg = (name, or) => { const i = process.argv.indexOf('--' + name); return i < 0 ? or : Number(process.argv[i + 1]); };
 const STEPS = arg('steps', 3000), SEED = arg('seed', 1), PAGES = arg('pages', 4);
-const START = ['', '#/modules/songs', '#/modules/racks', '#/modules/genres', '#/modules/learn', '#/modules/studios', '#/source/songs/river', '#/modules/pictures', '#/?section=5&over=notes/5/0/1', '#/?section=5&over=notes/5/1/1'];
+const START = ['', '#/library/songs', '#/library/racks', '#/library/genres', '#/library/learn', '#/library/studios', '#/source/songs/river', '#/library/pictures', '#/?section=5&over=notes/5/0/1', '#/?section=5&over=notes/5/1/1'];
 
 const inPage = () => { // before the page's own scripts
   const heard = new WeakMap(), add = EventTarget.prototype.addEventListener;

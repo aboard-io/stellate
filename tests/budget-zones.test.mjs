@@ -11,8 +11,8 @@ const plain = M.dspLoad({ tracks }), grouped = M.dspLoad({ tracks, groups: [{ in
 assert.equal(plain.cap, M.DSP_CAPACITY); assert.equal(grouped.cap, 2 * M.DSP_CAPACITY);
 assert(plain.bypassed > 0 && grouped.bypassed < plain.bypassed, 'a group brings room');
 assert.equal(M.dspLoad({ tracks: [], groups: [{ inserts: [ins(dear)] }] }).load, M.INS_COST[dear], 'and its inserts are paid for');
-const zone = text('ui/spl-ui.js').match(/case 'perf_zone_add'[^]*?z\.push\(\{ (\w+):/)[1], view = text('ui/spl/libraries/ui-modals-hub.spl');
-assert.equal(zone, 't'); assert(!/field: "track"/.test(view), 'the zone card writes t');
+const zone = text('ui/spl-ui.js').match(/case 'perf_zone_add'[^]*?z\.push\(\{ (\w+):/)[1], view = text('ui/kit/dialogs.js');
+assert.equal(zone, 't'); assert(/zone_track:.*field: 't'/.test(view), 'the zone card writes t');
 const held = Number(text('ui/os/doc/schema.js').match(/S\.pattern = .*?mangles: arr\(S\.mangle, 0, (\d+)\)/)[1]), played = Number(text('src/stellate88/Model.h').match(/maxMangles = (\d+)/)[1]);
 assert.equal(held, played);
 console.log('budget, zones and mangles: ok');

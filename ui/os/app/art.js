@@ -54,7 +54,7 @@ ART.iconClip = (q, k) => {
   for (let y = 0; y < b.h; ++y) px.set(b.px.subarray(y * b.w, (y + 1) * b.w), (y0 + y) * PT.W + x0);
   const at = ART.icons().indexOf(q);
   return { name: q.name.slice(0, 24), n: 1, pal: PT.defPal(), data: '', fd: [vid.frameTo(px)], note: 'An icon from ' + (art ? art.disk : 'CLIP ART DISK 1') + ', ' + q.cat.toLowerCase() + ', ' + b.w + ' x ' + b.h,
-    title: art ? art.disk : 'CLIP ART DISK 1', year: '1988', cat: catNo('ART', at < 0 ? 0 : at), licence: 'Ours' };
+    title: art ? art.disk : 'CLIP ART DISK 1', year: '', cat: catNo('ART', at < 0 ? 0 : at), licence: 'Ours' };
 };
 // an icon as PAINT's brush: held by its middle, the key left out, its colours the picture's nearest when the picture
 // PAINT shows has a palette of its own

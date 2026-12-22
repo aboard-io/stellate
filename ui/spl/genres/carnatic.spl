@@ -1,32 +1,23 @@
-# CARNATIC · 96 BPM, straight, 4/4, in G LYD.
-# Run from an empty machine: node tools/genres.js carnatic
-use "genres"
-use "grooves"
-
-genre("CARNATIC", "COUNTRY")
-tradition("CARNATIC")
-tempo(96, 0)
-meter("4/4")
-practice("DRONE")
-key("G", "LYD", "LYD")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.......x...x...", H: "........x...x...", R: "x.xxx.x.x.xxx.x."})
-themes(themes_country())
-
-drummer("DRUM:DRUM KIT", "STD", -3, 1)
-bass("PATCH:TANPURA", "TANPURA", 0, 12, 0)
-chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "LINE", 28, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -15, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN"])
-
-began(1935, "Chennai", "stellate")
-placed(0.2124, 0.8887, "parents", ["COUNTRY", "FILMI", "QAWWALI", "KRITI", "CHORO", "NUEVACANCION"])
+# CARNATIC: a concert piece after the song itself: one line of words varied over and over, then runs of note
+# names traded with the violin and the drum.
+let genre = {
+  name: "CARNATIC", from: "KRITI", year: 1935, place: "Chennai", tempo: [92, 116],
+  scale: "lydian", tune_scale: "lydian",
+  form: {plan: "arc", even: false},
+  practice: "response",
+  dials: {
+    varies: none, answers: 0, unison: none, fours: 10, cross: 25, hurries: 10,
+  },
+  drums: {
+    hat: [8, 12],
+    reverb: 18,
+  },
+  chords: {
+    line: [[8, 5, 1], [9, 6, 1], [10, 7, 1], [11, 8, 1], [12, 7, 1], [13, 6, 1], [14, 5, 2]],
+    pan: -13, reverb: 17,
+  },
+  lead: {
+    line: [[[0, 5, 1], [1, 6, 1], [2, 5, 1], [3, 4, 1], [4, 5, 1], [5, 6, 1], [6, 7, 1], [7, 8, 1]], [[0, 3, 3], [3, 4, 1], [4, 5, 2], [6, 3, 2], [8, 2, 1], [9, 3, 1], [10, 4, 2], [12, 1, 4]], [[0, 8, 1], [1, 7, 1], [2, 5, 1], [3, 7, 1], [4, 5, 1], [5, 4, 1], [6, 5, 1], [7, 4, 1], [8, 2, 1], [9, 1, 3]]],
+    phrases: "vary", level: -15, pan: 5, reverb: 33,
+  },
+}

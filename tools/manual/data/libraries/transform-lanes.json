@@ -1,0 +1,153 @@
+{
+ "about": "The `transform-lanes` library changes a pattern bar by bar with lanes of values, and leaves the original notes alone. The transform lanes of the Studio run on it.",
+ "intro": "A lane is a list of values for one change, such as `trans: [0, 0, 2, -1]`. One value stands for one bar, unless a grid divides the bar further. A value that is equal to the rest value of the lane changes nothing.\n\nThe changes are those of the library `motif-ops`, by the same short names.",
+ "guide": [
+  "notes",
+  "automation",
+  "generative"
+ ],
+ "functions": {
+  "lane_defs": {
+   "about": "Returns the 19 lanes there are, each with its name, its range and its rest value.",
+   "params": {},
+   "returns": "a list of maps. `op` is the short name of the change, `name` the name on the screen, `lo` and `hi` the range, and `ident` the rest value",
+   "example": "use \"transform-lanes\"\nfor d in slice(lane_defs(), 0, 5)\n  say d.name + \" (\" + d.op + \"): \" + d.lo + \" to \" + d.hi + \", rest \" + d.ident\nend\nsay len(lane_defs())",
+   "see": [
+    "lane_render_view",
+    "apply_lanes_pattern"
+   ]
+  },
+  "deck_defs": {
+   "about": "Returns the changes that the Studio offers as buttons, in four groups.",
+   "params": {},
+   "returns": "a map with the lists `time`, `pitch`, `order` and `shape`. Each item has a `title`, an `op` and its values in `args`",
+   "example": "use \"transform-lanes\"\nlet deck = deck_defs()\nsay keys(deck)\nsay deck.order[0]\nsay len(deck.pitch)",
+   "see": [
+    "motif-ops:motif_apply_op",
+    "lane_defs"
+   ]
+  },
+  "lane_v2f": {
+   "about": "Returns the height at which a lane draws a value.",
+   "params": {
+    "ax": "(map) A lane, one of the maps from `lane_defs`.",
+    "v": "(number) The value. It is held to the range of the lane."
+   },
+   "returns": "a number from 0 at the bottom to 1 at the top",
+   "example": "use \"transform-lanes\"\nlet step = lane_defs()[0]\nsay lane_v2f(step, 0)\nsay lane_v2f(step, 7)\nsay lane_v2f(step, 99)",
+   "see": [
+    "lane_f2v",
+    "lane_render_view"
+   ]
+  },
+  "lane_f2v": {
+   "about": "Returns the value that a height in a lane stands for. It goes to the nearest value that the lane can hold.",
+   "params": {
+    "ax": "(map) A lane, one of the maps from `lane_defs`.",
+    "f": "(number) The height, from 0 at the bottom to 1 at the top."
+   },
+   "returns": "a number. It is whole, one of the fixed values of the lane, or a multiple of 0.05",
+   "example": "use \"transform-lanes\"\nlet step = lane_defs()[0]\nsay lane_f2v(step, 0.6)\nsay lane_f2v(step, 1)\nsay lane_f2v(lane_defs()[2], 0.5)",
+   "see": [
+    "lane_v2f"
+   ]
+  },
+  "lane_fmt_val": {
+   "about": "Returns a value of a lane as the text that the lane shows.",
+   "params": {
+    "ax": "(map) A lane, one of the maps from `lane_defs`.",
+    "v": "(number) The value."
+   },
+   "returns": "a string",
+   "example": "use \"transform-lanes\"\nlet lanes = lane_defs()\nsay lane_fmt_val(lanes[0], 2)\nsay lane_fmt_val(lanes[5], 1.5)\nsay lane_fmt_val(lanes[4], 0)",
+   "see": [
+    "lane_render_view"
+   ]
+  },
+  "lane_repeat_cycle": {
+   "about": "Returns a lane in which the first values repeat to the end.",
+   "params": {
+    "arr": "(list) The values.",
+    "cycle_len": "(number) How many values to repeat. It is held between 1 and the length of the list.",
+    "num_cells": "(number) How many values the result has."
+   },
+   "returns": "a list of `num_cells` values. From an empty list every value is `none`",
+   "example": "use \"transform-lanes\"\nsay lane_repeat_cycle([0, 2, 4, 5], 2, 6)\nsay lane_repeat_cycle([0, 2], 9, 5)",
+   "see": [
+    "apply_lanes_pattern",
+    "range"
+   ]
+  },
+  "_apply_subbar_lane": {
+   "row": true,
+   "about": "Runs one lane on a bar that is divided into more than one cell"
+  },
+  "_apply_one_lane": {
+   "row": true,
+   "about": "Runs one lane on one bar, for all the notes or for one pad"
+  },
+  "apply_lanes_pattern": {
+   "about": "Returns the notes of a pattern after its lanes and its changes, over a number of bars.",
+   "params": {
+    "base_notes": "(list) Notes of the song, each with `s`, `n`, `l` and `v`. They are not changed.",
+    "base_len": "(number) The length of the pattern in steps. It repeats until the bars are full.",
+    "num_bars": "(number) How many bars to return.",
+    "bar_steps": "(number) The length of a bar in steps, 16 for 4/4.",
+    "key_pc": "(number) The key as a pitch class, from 0 for C to 11 for B.",
+    "scale_name": "(string) A scale, such as `\"MINOR\"`. A name that is not known counts as MAJOR.",
+    "bar_chords": "(list) A chord for each bar, `{root: 5, tones: [0, 4, 7]}`. The root is a pitch class, and the tones are semitones above it. With `none`, or for a bar without one, the chord is the triad on the key.",
+    "is_drums": "(true or false) True for a drum track. Changes of pitch are then skipped.",
+    "state": "(map) What to do. `lanes` holds a list of values for each lane by its short name. `grids` holds how many values a bar has, by the same name, 1 when it is left out. `ops` is a list of changes for every bar. `locked` is a list of bars, counted from 0, that skip the lanes. `fit_on: false` stops the move to notes of the chord after a change of pitch. `layers` gives the order of the lanes, and can hold a lane for one pad."
+   },
+   "returns": "a list of notes, with `s` counted from the start of the first bar",
+   "notes": [
+    "After the lane `trans` or `widen` changes a bar, the notes on its beats go to the nearest note of the chord. Set `fit_on: false` to keep the plain steps.",
+    "A locked bar still gets the changes in `ops`."
+   ],
+   "example": "use \"transform-lanes\"\nlet bar = [{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 100}]\nlet state = {lanes: {trans: [0, 2]}, fit_on: false}\nlet part = apply_lanes_pattern(bar, 16, 2, 16, 0, \"MAJOR\", none, false, state)\nfor note in part\n  say note\nend",
+   "see": [
+    "transform_pattern_notes",
+    "lane_defs",
+    "motif-ops:motif_run_ops"
+   ]
+  },
+  "transform_pattern_notes": {
+   "about": "Returns the notes of a pattern after a list of changes, which runs on each of its bars.",
+   "params": {
+    "pat_notes": "(list) Notes of the song, each with `s`, `n`, `l` and `v`. They are not changed.",
+    "pat_len": "(number) The length of the pattern in steps. A part of a bar counts as a whole one.",
+    "bar_steps": "(number) The length of a bar in steps, 16 for 4/4.",
+    "key_pc": "(number) The key as a pitch class, from 0 for C to 11 for B.",
+    "scale_name": "(string) A scale, such as `\"MINOR\"`. A name that is not known counts as MAJOR.",
+    "ch_root": "(number) The root of the chord as a pitch class, or `none` for the key.",
+    "ch_tones": "(list) The notes of the chord in semitones above its root, or `none` for the triad on the key.",
+    "is_drums": "(true or false) True for a drum track. Changes of pitch are then skipped.",
+    "ops": "(list) The changes, each a map with `op`, as in the library `motif-ops`.",
+    "fit_strong": "(true or false) With true the notes on the beats then go to the nearest note of the chord."
+   },
+   "returns": "a list of notes. With no notes it is empty",
+   "example": "use \"transform-lanes\"\nlet bar = [{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 100}]\ntrack.select t=2\nnote.add notes=transform_pattern_notes(bar, 16, 16, 0, \"MAJOR\", none, none, false, [{op: \"rev\"}, {op: \"harm\", v: 3}], false)",
+   "see": [
+    "apply_lanes_pattern",
+    "motif-ops:motif_run_ops"
+   ]
+  },
+  "lane_render_view": {
+   "about": "Returns what a screen needs to draw a lane.",
+   "params": {
+    "ax": "(map) A lane, one of the maps from `lane_defs`.",
+    "vals": "(list) The values of the lane. A value that is not there counts as the rest value.",
+    "num_cells": "(number) How many values to draw."
+   },
+   "returns": "a map: `ident_f` is the height of the rest value, and `points` is a list. For each value it holds `v`, its height `f`, its text `label`, and `active`, which is true when it changes something",
+   "example": "use \"transform-lanes\"\nfor p in lane_render_view(lane_defs()[0], [0, 2], 3).points\n  say p.label + \" \" + p.active\nend",
+   "see": [
+    "lane_v2f",
+    "lane_fmt_val"
+   ]
+  }
+ },
+ "tableTitle": "Inside the library",
+ "tableIntro": "These functions serve the others. A script has no need to call them.",
+ "tableExample": "use \"transform-lanes\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay _apply_one_lane([{t: 0, d: 4, st: 28}], lane_defs()[8], [0, 1], 1, 1, 16, false, -1, c)"
+}

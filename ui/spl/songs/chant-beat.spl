@@ -49,7 +49,7 @@ data.sections = [
 # ---- 1 SCHOLA
 let schola = {
   name: "SCHOLA", mode: "MONO", color: "YELLOW", level: 63.9, pan: -35, sends: [0, 20, 100], role: "PAD",
-  sound: "SCHOLA", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 70.3, highF: 90},
+  sound: "Schola, sung", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 70.3, highF: 90},
   lang: "LA",
 }
 schola.patterns = [
@@ -94,7 +94,7 @@ schola.patterns = [
 let cantor = {
   name: "CANTOR", mode: "MONO", color: "GREEN", level: 100, sends: [0, 20, 100],
   inserts: [{type: "COMPRESSOR", p: [58, 30, 40, 50], steps: 65535, mix: 100, on: 1}], role: "VOICE",
-  sound: "CANTOR", eq: {on: 1, low: 64, lowF: 64, mid: 68.2, midF: 93, midQ: 51, high: 76.6, highF: 101.9},
+  sound: "Cantor, sung", eq: {on: 1, low: 64, lowF: 64, mid: 68.2, midF: 93, midQ: 51, high: 76.6, highF: 101.9},
   lang: "LA",
 }
 cantor.patterns = [
@@ -183,7 +183,7 @@ let bass = {
     {type: "DRIVE", p: [27, 55, 40, 70], steps: 65535, mix: 90, on: 1},
     {type: "COMPRESSOR", p: [55, 46, 45, 45], steps: 65535, mix: 100, on: 1},
   ],
-  follow: "OFF", role: "BASS", sound: "SUB BASS",
+  follow: "OFF", role: "BASS", sound: "Sub bass",
   eq: {on: 1, low: 76.6, lowF: 55.1, mid: 64, midF: 55, midQ: 51, high: 55.5, highF: 90},
 }
 bass.patterns = [
@@ -201,7 +201,7 @@ bass.patterns = [
 # ---- the sounds
 # SCHOLA
 schola.patch = {
-  name: "SCHOLA", cut: 92, width: 80, gain: -9.09, speech: {rate: 85, size: 105, vib: 0, glide: 50},
+  name: "Schola, sung", cut: 92, width: 80, gain: -9.09, speech: {rate: 85, size: 105, vib: 0, glide: 50},
   ops: [
     {
       type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 300, d: 1000, s: 90, r: 1500}, table: "",
@@ -218,7 +218,7 @@ schola.patch = {
 
 # CANTOR
 cantor.patch = {
-  name: "CANTOR", cut: 88, width: 70, gain: -5.75, speech: {rate: 85, vib: 0, glide: 50},
+  name: "Cantor, sung", cut: 88, width: 70, gain: -5.75, speech: {rate: 85, vib: 0, glide: 50},
   ops: [
     {
       type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 50, d: 1000, s: 90, r: 600}, table: "",
@@ -327,7 +327,7 @@ drums.kit = [
 
 # BASS
 bass.patch = {
-  name: "SUB BASS", cut: 46, keytrack: 20, fenv: 14, menv: {a: 0, d: 250, r: 150}, accent: 60, gain: -6.67,
+  name: "Sub bass", cut: 46, keytrack: 20, fenv: 14, menv: {a: 0, d: 250, r: 150}, accent: 60, gain: -6.67,
   ops: [
     {
       type: "TABLE", vel: 40, env: {d: 300, s: 90, r: 120}, table: "BASICS", posY: 64,

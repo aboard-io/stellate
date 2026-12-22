@@ -1,0 +1,18 @@
+{
+ "about": "The palettes library holds the eight colour palettes of the video chip. A picture generator chooses one by its name.",
+ "intro": "The program reads this library itself before it compiles its first picture. A script can use it to name a palette or to copy its colours.",
+ "guide": [
+  "pictures",
+  "video"
+ ],
+ "functions": {
+  "palettes": {
+   "about": "Returns the eight palettes in order. Each is a list of a name and four colours, and a palette fills 256 entries by moving through the four colours and back again.",
+   "returns": "a list of eight lists. Each colour is three hexadecimal digits: red, green and blue, from 0 to F",
+   "example": "use \"palettes\"\nfor palette in palettes()\n  say palette[0] + \": \" + join(slice(palette, 1), \" \")\nend",
+   "see": [
+    "design.pixel"
+   ]
+  }
+ }
+}

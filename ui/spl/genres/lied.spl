@@ -1,32 +1,32 @@
-# LIED, ART SONG · 80 BPM, straight, 4/4, in E DOR.
-# Run from an empty machine: node tools/genres.js lied
-use "genres"
-use "grooves"
-
-genre("LIED", "FADO")
-tradition("ART SONG")
-tempo(80, 0)
-meter("4/4")
-motion_insert(3, "BBD", 8, 24)
-key("E", "DOR", "DOR")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I I VI IV I II V I")
-chorus("I I VI IV I II V I")
-bridge(cycle("TANGO"))
-
-drums({})
-themes(["115.31.6..4...4.", "......6.......5.", "5.3-44..5..4...3"])
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PATCH:CONCERT GRAND", "CONCERT GRAND", 0, 16, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LINE", -9, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -19, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1814, "Vienna", "stellate")
-placed(0.2456, 0.8674, "parents", ["FADO", "CHARACTER", "ETUDE", "PHOTOPLAY", "PIANO SONATA", "ROMANTIC"])
+# LIED: a poem, and a piano that paints it with one figure from beginning to end.
+let genre = {
+  name: "LIED", group: "ART SONG", year: 1814, place: "Vienna", tempo: [84, 112],
+  feel: {loose: true},
+  key: "E", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    verse: [[1, 1, 5, 5, 1, 4, 5, 1], [1, 6, 4, 5, 1, 4, 5, 1]],
+    chorus: [1, 1, 6, 4, 1, 2, 5, 1], bridge: [1, 5, 5, 1], settle: true, lean: true,
+  },
+  form: {plan: "strophic"},
+  dials: {
+    turns: 10, broken: 45, rubato: 35, pauses: 10, slows: 25, swells: 35, contrast: 20,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 17},
+  bass: {
+    sound: "Layered grand, sampled", player: "CONCERT GRAND",
+    line: [[0, 1, 4], [8, 5, 4]],
+    level: 16, reverb: 23,
+  },
+  chords: {
+    sound: "Layered grand, sampled", player: "CONCERT GRAND",
+    line: [[[0, 1, 1], [1, 3, 1], [2, 5, 1], [3, 8, 1], [4, 1, 1], [5, 3, 1], [6, 5, 1], [7, 8, 1], [8, 1, 1], [9, 3, 1], [10, 5, 1], [11, 8, 1], [12, 1, 1], [13, 3, 1], [14, 5, 1], [15, 8, 1]], [[0, 8, 1], [2, 5, 1], [3, 3, 1], [4, 8, 1], [6, 5, 1], [7, 3, 1], [8, 8, 1], [10, 5, 1], [11, 3, 1], [12, 8, 1], [14, 5, 1], [15, 3, 1]]],
+    plays: "line", level: -9, pan: -16, reverb: 36,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[[0, 5, 2], [2, 3, 2], [4, 4, 3], [7, 5, 1], [8, 5, 2], [10, 4, 1], [11, 3, 1], [12, 2, 4]], [[2, 1, 2], [4, 3, 2], [6, 5, 2], [8, 8, 4], [12, 7, 2], [14, 5, 2]]],
+    phrases: "long", sings: "ART SONG", level: -19, pan: 15, echo: 10, reverb: 42,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "BBD", low: 8, high: 24},
+  },
+  style: {sound: "opera", mix: "CLASSICAL", glue: 3},
+}

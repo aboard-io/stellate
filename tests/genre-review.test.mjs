@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const B = require('../ui/stellate.js');
+const B = require('../ui/stellate.js'), Dials = require('../ui/genre-dials.js'), { named } = require('../ui/library.js');
 const { genres } = require('../ui/genres.json');
 B.setGenres(genres);
 B.usePresets({ patches: require('../ui/presets/patches.json'), kits: require('../ui/presets/kits.json') });
@@ -15,25 +15,26 @@ assert.equal(B.genre('BOOGIEWOOGIE').scale, 'BLUES');
 assert.equal(B.genre('CARNATIC').tradition, 'CARNATIC');
 assert.equal(B.genre('VARNAM').tradition, 'CARNATIC');
 assert.equal(B.genre('KHYAL').tradition, 'HINDUSTANI');
-assert.equal(B.soundFor(B.genre('CARNATIC'), 2), 'SOLO VIOLIN');
+assert.equal(B.soundFor(B.genre('CARNATIC'), 2), 'Violin, sampled');
 assert.equal(B.castAmp(B.genre('BOSSA')), 'NYLON');
 assert.deepEqual(B.castRange(B.genre('JAZZ'), 3), [44, 75]);
 for (const name of ['PIANO SONATA', 'NOCTURNE', 'ETUDE'])
-  assert(B.castOf(name).sounds.slice(1).every(s => s === 'CONCERT GRAND'));
+  assert(B.castOf(name).sounds.slice(1).every(s => s === 'Layered grand, sampled'));
 const expected = { GAMELAN: 'PELOG', VARNAM: 'PENTA MAJOR', GUQIN: 'PENTA MAJOR',
   TAQSIM: 'HIJAZ', KHYAL: 'LYDIAN', DASTGAH: 'SHUR', TASNIF: 'HOMAYUN', KRITI: 'MAJOR' };
 let checked = 0;
 for (const { name } of genres) {
-  const g = B.genre(name), pitches = B.MODES[g.subj];
+  const g = B.genre(name), pitches = B.MODES[g.style === 'chant' ? g.mode : g.subj];   // (a chant walks its whole mode)
   if (!expected[name] && !(g.follow === 'NONE' && g.keys === 'LINE' && g.cycles.flat().every(x => x === 0))) continue;
   checked++;
   for (const seed of [1, 7, 88]) {
-    const song = B.build(null, { genre: name, seed });
+    const song = B.build(null, { genre: name, seed, dials: { bends: 0 } });   // (a bend starts between the notes of the scale)
     assert.equal(song.scale, expected[name] || B.SCALE_NAME[g.mode]);
     assert.equal(song.band.lift, null, name);
     for (const m of [1, 2, 3]) {
       const track = song.tracks[song.band.members[m]];
-      assert.equal(track.patch.name, B.soundFor(g, m), name);
+      if (!track) { assert(!/[1-9a-i]/.test(g.themes[m - 1]), name + ' part ' + m + ' is missing'); continue; }   // (a player with no line is silent)
+      const some = B.genre(name).choose?.sounds?.[m]; assert(some ? some.some(([n]) => n === track.patch.name) : track.patch.name === B.soundFor(g, m), name + ' ' + track.patch.name);
       const notes = track.patterns.flatMap(p => p.notes);
       assert(notes.length && notes.every(x => pitches.includes((x.n - song.key + 120) % 12)), name + ' part ' + m + ' seed ' + seed);
     }
@@ -75,23 +76,24 @@ for (const { id, steps } of B.meters) {
   }
 }
 B.setOwnGenres([]);
-for (const { name, practice, tuning } of genres.filter(g => g.practice || g.tuning)) {
+for (const { name, practice, tuning, themes, dials = {}, style } of genres.filter(g => g.practice || g.tuning)) {
   for (const seed of [7, 88]) {
-    const song = B.build(null, { genre: name, seed });
+    const song = B.build(null, { genre: name, seed, dials: Object.fromEntries(Object.keys(dials).map(k => [k, Dials.DIALS[k].rest])) });   // (as written: a dial may play across the practice)
     if (tuning) {
       assert.deepEqual(song.tuning, tuning);
       assert.notEqual(song.tuning.scale, tuning.scale);
     }
     for (const m of [1, 2, 3]) {
-      const t = song.band.members[m], bars = B.flatten(song, t);
+      const t = song.band.members[m]; if (t < 0) { assert(!/[1-9a-i]/.test(themes[m - 1]), name + ' part ' + m + ' is missing'); continue; }
+      const bars = B.flatten(song, t);
       assert(bars.flat().length, name + ' silent part ' + m);
-      if (m === 1 && practice === 'DRONE')
+      if (m === 1 && practice === 'DRONE' && style !== 'chant')
         assert(bars.flat().every(x => (x.n - song.key) % 12 === 0), name);
-      if (m >= 2 && practice === 'RESPONSE')
+      if (m >= 2 && practice === 'RESPONSE' && style !== 'chant')   // (a chant's voices answer by sections)
         assert(bars.every((b, i) => !b.length || (i + m) % 2 === 1), name);
       if (m >= 2 && practice === 'INTERLOCK')
-        assert(bars.flat().every(x => Math.floor(x.s / 2) % 2 === m - 2), name);
-      if (practice === 'FLEXIBLE')
+        assert(bars.flat().every(x => Math.floor(x.s / (song.band.meter === '128' ? 1 : 2)) % 2 === m - 2), name);
+      if (m === 3 && practice === 'FLEXIBLE' && style !== 'chant')
         assert(song.tracks[t].patterns.some(p => p.notes.some(x => x.o)), name);
     }
   }

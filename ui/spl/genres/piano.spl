@@ -1,32 +1,40 @@
-# PIANO, SINGER-SONGWRITER · 82 BPM, straight, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js piano
-use "genres"
-use "grooves"
-
-genre("PIANO", "GOSPEL")
-tradition("SINGER-SONGWRITER")
-tempo(82, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 26)
-key("F", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I VI IV V I VI IV V")
-chorus("I VI IV V I VI IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", S: backbeat(), H: "x.....x.x.....x."})
-themes(["1.13......1-....", "......3...3.....", "1.....1..2.3.1.2"])
-
-drummer("DRUM:DRUM KIT", "STD", 7, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 20, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", -5, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -21, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 45, 60, 40, 0, 35, "TREM", 22, "8", -10)
-colour(3, "OFF", 0, 0, 20, 0, 70, "WOB", 12, "1", 8)
-rules(1, 0, 4, ["HUMAN", "LOCK", "LEAN", "HARM", "SPLIT"])
-
-began(1971, "New York", "stellate")
-placed(0.4807, 0.6057, "near GOSPEL", ["GOSPEL", "R&B 2", "NEW JACK 2", "BOY BAND", "R&B", "ALT R&B"])
+# PIANO
+let genre = {
+  name: "PIANO", from: "SONGWRITER", group: "SINGER-SONGWRITER", year: 1971, tempo: 82,
+  feel: {swing: 54, on: 16},
+  key: "F",
+  harmony: {
+    verse: [[1, 6, 4, 5, 1, 6, 4, 5], [1, 4, 3, 6, 1, 4, 2, 5]],
+    chorus: [[1, 6, 4, 5, 1, 6, 4, 5], [1, {chord: 3, as: "7"}, 6, {chord: 1, as: "7"}, 4, {chord: 4, as: "minor"}, 1, 5]],
+    held: true, lean: true, split: true,
+  },
+  form: {plan: "song", even: false},
+  dials: {
+    varies: none, room: none, walking: 0, broken: 35, strum: none, rich: 20, rubato: 25,
+    slows: 25, swells: 25, contrast: 25,
+  },
+  drums: {
+    kick: [0, 8],
+    hat: [0, 6, 8, 14],
+    kit: "Room kit, sampled", level: 7, reverb: 24, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    sound: "Finger bass, sampled",
+    line: [[0, 1, 1], [2, 1, 1], [3, 3, 1], [10, 1, 2]],
+    walks: true, level: 20, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  chords: {
+    sound: "Layered grand, sampled", player: "CONCERT GRAND",
+    line: [[6, 3, 1], [10, 3, 1]],
+    level: -5, dark: 0, pan: -6, chorus: 40, reverb: 26,
+    effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "tremolo", depth: 22, every: "1/8"},
+    grows: {type: "FIR ECHO", low: 8, high: 26},
+  },
+  lead: {
+    line: [[0, 1, 1], [6, 1, 1], [9, 2, 1], [11, 3, 1], [13, 1, 1], [15, 2, 1]],
+    in_thirds: true, sings: "SOUL", level: -21, dark: 1, chorus: 20, echo: 0, reverb: 46,
+    effect: none, moves: {shape: "wobble", depth: 12, every: "1 bar"}, grows: none,
+  },
+  style: {sound: "soul", mix: "SOUL"},
+}

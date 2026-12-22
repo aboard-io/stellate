@@ -289,5 +289,10 @@ const Decl& open_strings() {
     return d;
 }
 
+S88_UNIT(string)
+S88_UNIT(body)
+S88_UNIT(tube)
+S88_UNIT(open_strings)
+
 } // namespace unit
 } // namespace s88

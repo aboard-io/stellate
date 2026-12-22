@@ -8,7 +8,7 @@ song.init
 song.name value="SPACE"
 song.bpm value=104
 track.select t=0
-preset.load for="kit" name="BOOM" t=0
+preset.load for="kit" name="Boom kit" t=0
 beat("PULSE", {K: "x...x...x...x..."}, 98, 66, 115, 1)
 say "Tap with the kick. Count one, two, three, four."
 

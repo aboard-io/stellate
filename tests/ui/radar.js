@@ -21,7 +21,7 @@ module.exports = (H, assert) => {
         const spokes = V.kindSpokes(op, 0);
         assert.deepStrictEqual(spokes.map(s => s.args.key), nums.map(q => q[0]), where + ': a spoke a number field, in the table\'s order');
         const big = !!H.hit('op0.radar.bg'); // (the card's room decides: a shape, or its smallest step, bars)
-        if (['PIANO', 'WIND', 'BRASS', 'BUILT', 'GUITAR', 'STRUCK'].includes(ty) && nums.length >= 3) assert(big, where + ': the modelled instruments are shapes on the card');
+        if (['PIANO', 'WIND', 'BRASS', 'BUILT', 'GUITAR', 'STRUCK', 'WILD'].includes(ty) && nums.length >= 3) assert(big, where + ': the modelled instruments are shapes on the card');
         if (nums.length < 3) assert(!big, where + ': fewer than three numbers are bars');
         for (const [key, label] of nums) {
           const h = corner(key);
@@ -106,8 +106,8 @@ module.exports = (H, assert) => {
     // the kind's own sounds: one loaded is the outline
     kindOn('PIANO');
     assert.strictEqual(A.opRef(0).name, '', 'another kind: its defaults are the outline');
-    C.exec('preset.load', { for: 'op', name: 'SOFT PEDAL', op: 0 }); H.page('sound');
-    assert.strictEqual(A.opRef(0).name, 'SOFT PEDAL');
+    C.exec('preset.load', { for: 'op', name: 'Soft-pedal grand', op: 0 }); H.page('sound');
+    assert.strictEqual(A.opRef(0).name, 'Soft-pedal grand');
     assert(V.kindSpokes(V.patch().ops[0], 0).every(s => s.ghost === s.get()), 'loaded: the outline is the sound');
   };
 

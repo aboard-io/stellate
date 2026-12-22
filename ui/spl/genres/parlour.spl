@@ -1,32 +1,31 @@
-# PARLOUR, POPULAR SONG · 96 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js parlour
-use "genres"
-use "grooves"
-
-genre("PARLOUR", "RAGTIME")
-tradition("POPULAR SONG")
-tempo(96, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 14)
-key("C", "ION", "ION")
-harmony("JAZZ", "DEG")
-form("SONG", 8)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("UP45"))
-
-drums({})
-themes([".......3.1...1..", "..3...7...2.....", "1.3....3...6.15."])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", 0, -15, 0)
-chair3("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "STAB", -4, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -19, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1892, "New York", "stellate")
-placed(0.2081, 0.6698, "near RAGTIME", ["RAGTIME", "TIN PAN", "CHRISTMAS", "CARMEN", "JIAHU", "BOOGIEWOOGIE"])
+# PARLOUR
+let genre = {
+  name: "PARLOUR", group: "POPULAR SONG", year: 1892, place: "New York", tempo: 96,
+  feel: {swing: 62, on: 8},
+  harmony: {
+    voicing: "jazz", verse: [[1, 6, 4, 5], [1, 1, 4, 4, 1, 1, 5, 5]],
+    chorus: [[1, 6, 4, 5], [4, 1, {chord: 2, as: "7"}, 5]], bridge: [4, 4, 5, 5], lean: true,
+  },
+  form: {even: true},
+  dials: {
+    trills: 10, turns: 15, thirds: 15, broken: 35, rubato: 30, slows: 25, swells: 20,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 8},
+  bass: {
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
+    line: [[7, 3, 1], [9, 1, 1], [13, 1, 1]],
+    level: -15, reverb: 11,
+  },
+  chords: {
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
+    line: [[2, 3, 1], [6, 7, 1], [10, 2, 1]],
+    level: -4, pan: -12, reverb: 28,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 1, 1], [2, 3, 1], [7, 3, 1], [11, 6, 1], [13, 1, 1], [14, 5, 1]],
+    phrases: "pairs", sings: "ART SONG", level: -19, pan: 9, reverb: 28,
+    grows: {type: "HALL 16", low: 4, high: 14},
+  },
+  style: {sound: "vintage", mix: "CLASSICAL", glue: 2},
+}

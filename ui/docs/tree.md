@@ -1,12 +1,21 @@
 # A tree in four seasons
 
-<!-- Pieces 3 -->
+<!-- tutorial -->
 
-One rule grows a tree, and the tree is the score: every branch is a note, and the higher it is the higher the note. The piece goes through a year in sixteen bars, and you decide how the tree is made.
+A tree in four seasons is a piece in which one rule makes both the music and the picture. The rule grows a tree, and every branch is also a note: the higher its tip, the higher the note. The piece has sixteen bars, four for each season.
 
-## The rule
+## What you make
 
-A branch grows, then splits in two. Each half is a little shorter and leans a little away. Then each of those does the same. Four numbers and a chance are enough.
+You make a song with a part for each season and a picture of a tree that grows, gets leaves and loses them. By the end you can write a function that calls itself, and use the same data for notes and for shapes.
+
+## Before you start
+
+- Run the cells in order.
+- Read [Functions](spl-functions.md) for `def`, and [Pictures](pictures.md) for scenes and paths.
+
+## Set the tree
+
+This cell makes five controls. The one named "Which tree" is the seed of the chance numbers. The same number grows the same tree.
 
 ```spl
 use "songs"
@@ -19,6 +28,12 @@ let uneven = slider("uneven", "Uneven", 0, 100, 45)
 let which = slider("which", "Which tree", 1, 40, 11)
 let wind = slider("wind", "Wind", 0, 12, 4)
 ```
+
+Leave the controls as they are for the first time through.
+
+## Grow the tree
+
+A branch has two smaller branches at its tip. Each is shorter than the first and leans to one side. `grow` makes a branch. Then it calls itself for the two that follow, until there are five levels. `branches` puts the whole tree in one list, level by level.
 
 ```spl
 # a branch from X, Y at angle A (0 is up), length L, with the two that grow from it
@@ -52,9 +67,11 @@ let all_ = branches(tree)
 say str(len(all_)) + " branches"
 ```
 
-## A branch as a note
+The cell prints the number of branches: 31, which is 1 + 2 + 4 + 8 + 16.
 
-The height of a branch's tip chooses the note, from a scale of five tones. There is nothing in that scale that clashes, so any tree will sound well. A long branch gives a long note.
+## Turn a branch into a note
+
+`tone` takes the height of the tip of a branch and chooses a note from five octaves of a major pentatonic scale.
 
 ```spl
 def tone(b)
@@ -68,9 +85,11 @@ end
 heights
 ```
 
-## Spring
+The plot shows the notes of all branches. They rise with each level. Change how far the branches lean, and watch the plot.
 
-The tree grows. The trunk sounds first, then each level faster than the one before, because there are twice as many.
+## Write spring
+
+In spring the tree grows, one level after another. The trunk has the longest note, and the first four levels each play faster than the one before.
 
 ```spl
 let starts = [0, 16, 32, 40, 48]
@@ -88,9 +107,11 @@ end
 growing(all_, starts)
 ```
 
-## Summer
+Listen for the five levels, from one slow note to a run of sixteenth notes.
 
-Now every way from the trunk to a tip is a run of five notes. Play them one after another and the accent moves round the bar, because five does not go into four.
+## Write summer
+
+`ways` returns every path from the trunk to a tip. Each path has five branches, so it is a run of five notes. The first note of each run is louder.
 
 ```spl
 def ways(b)
@@ -125,9 +146,11 @@ end
 climbing(tree, 0)
 ```
 
-## Autumn
+Listen for the accent. It moves against the beat, because a run has five steps and a beat has four.
 
-A leaf leaves the tip of a branch and comes down through the scale. A leaf from higher up falls for longer, so the falls overlap.
+## Write autumn
+
+A leaf leaves the tip of a branch and falls through the scale to the ground. A leaf from a higher branch falls for longer, so several fall at the same time.
 
 ```spl
 def falling(all_, at)
@@ -156,9 +179,11 @@ let leaves = falling(all_, 0)
 fall_notes(leaves)
 ```
 
-## The drawing
+Listen for the falling lines and for the places where they overlap.
 
-The same branches, drawn. The trunk, its two limbs and the four boughs above them are seven shapes, so that each can grow on its own note. Everything above a bough is one outline: up one side of each branch and down the other.
+## Draw the tree
+
+A scene holds at most 16 shapes, and the tree has 31 branches. So the trunk, its two limbs and the four boughs above them are seven shapes. Everything above a bough is part of the outline of that bough. These functions make the outlines and the leaves, and say when each shape grows and how the wind moves it.
 
 ```spl
 def side_(b, d)
@@ -221,6 +246,8 @@ def stand_(b, t, wind, last)
   end
 end
 ```
+
+These functions make the three scenes: the sky with the ground, the tree, and the leaves.
 
 ```spl
 def sky(inks)
@@ -307,9 +334,11 @@ def foliage(tree, leaves, wind, inks)
 end
 ```
 
-## A year
+The two cells make functions. The next one uses them.
 
-In winter only the trunk and its limbs are left to sound, a long way apart. The snow comes in with the fourth season.
+## Put the year together
+
+This cell writes the song and the picture. In winter, a bell plays the trunk and its limbs only. A cello and a pad hold long notes under all four seasons.
 
 ```spl
 song.init
@@ -317,8 +346,8 @@ song.name value="A TREE IN FOUR SEASONS"
 song.bpm value=104
 song.key value=2
 song.scale value="MAJOR"
-preset.load for="fx" slot=0 name="PING-PONG 1/8"
-preset.load for="fx" slot=2 name="LONG HALL"
+preset.load for="fx" slot=0 name="Eighth ping-pong"
+preset.load for="fx" slot=2 name="Long hall"
 section.bars k=0 bars=16
 let fell = falling(all_, 130)
 def give(t, name, sound, level, sends, notes)
@@ -328,27 +357,27 @@ def give(t, name, sound, level, sends, notes)
   pattern.len value=256
   note.add notes=notes
 end
-give(2, "SPRING", "KALIMBA", 80, [18, 0, 30], growing(all_, starts))
+give(2, "SPRING", "Kalimba, sampled", 80, [18, 0, 30], growing(all_, starts))
 give(4, "SUMMER", "SYNTH PLUCK", 62, [14, 0, 22], climbing(tree, 64))
-give(5, "AUTUMN", "MUSIC BOX", 70, [22, 0, 34], fall_notes(fell))
+give(5, "AUTUMN", "Music box, sampled", 70, [22, 0, 34], fall_notes(fell))
 let bare = []
 for b in [tree, tree.kids[0], tree.kids[1], tree, tree.kids[1]] as i
   push(bare, {s: 196 + i * 10, n: tone(b) + 12, l: 10, v: 88 - i * 8})
 end
-give(6, "WINTER", "TUBULAR BELLS", 58, [0, 0, 60], bare)
+give(6, "WINTER", "Tubular bells, sampled", 58, [0, 0, 60], bare)
 let floor_ = []
 for r in [[0, 38, 32], [32, 43, 32], [64, 43, 32], [96, 45, 32], [128, 47, 32], [160, 43, 32], [192, 40, 32], [224, 38, 32]]
   push(floor_, {s: r[0], n: r[1], l: r[2], v: 78})
 end
-give(1, "ROOTS", "CELLO", 58, [0, 0, 26], floor_)
+give(1, "ROOTS", "Cello, sampled", 58, [0, 0, 26], floor_)
 let air = []
 for r in [[0, [57, 62, 66]], [32, [59, 62, 66]], [64, [59, 62, 66, 69]], [96, [57, 61, 64, 69]], [128, [57, 62, 66]], [160, [59, 62, 66]], [192, [55, 59, 66]], [224, [57, 62, 64]]]
   for n in r[1]
     push(air, {s: r[0], n: n, l: 32, v: 70})
   end
 end
-give(3, "AIR", "WARM PAD", 48, [0, 24, 44], air)
-drums(0, "RAIN AND FEET", "BRUSH", 50, [0, 0, 20])
+give(3, "AIR", "Warm pad, sampled", 48, [0, 24, 44], air)
+drums(0, "RAIN AND FEET", "Brush kit, sampled", 50, [0, 0, 20])
 let feet = []
 for s in range(64, 176)
   if s % 16 == 0 or s % 16 == 10
@@ -373,12 +402,13 @@ vid.blend ch=0 value=2
 cue(12, 0, 2, 0, 8)
 ```
 
-Try a lean of 45 and a length of 60 for a small round tree, or a lean of 12 and a length of 80 for a poplar. The poplar's notes go higher, because it does.
+Listen for spring from bar 1, summer from bar 5, autumn from bar 9 and winter from bar 13. In the picture the sky changes at the same bars, and the snow begins with the winter.
 
-## Try this
+Try a lean of 45 and a length of 60. The tree is small and round, and its notes stay low. With a lean of 12 and a length of 80 the tree is tall, and its notes go higher.
 
-Make the rule split in three. In [The rule](#the-rule) change `[-1, 1]` to `[-1, 0, 1]` and `level < 5` to `level < 4`. The limbs and boughs are then more than the picture has shapes for, so listen to it first in the boxes for spring and summer.
+## Where to go next
 
-- [SPL, a tour](spl.md#a-function-that-calls-itself) for functions that call themselves.
-- [Music that writes itself](generative.md) for other rules that make notes.
-- [The clock shop](clocks.md) and [Night train](night-train.md) are the other two pieces.
+- [Functions](spl-functions.md): functions that call themselves.
+- [Generative music](generative.md): more rules that make notes.
+- [Picture programs](spl-pictures.md): the commands for shapes and paths.
+- [The clock shop](clocks.md) and [Night train](night-train.md): two more pieces with pictures.

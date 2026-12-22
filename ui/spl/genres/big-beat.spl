@@ -1,32 +1,36 @@
-# BIG BEAT, BREAKS · 128 BPM, straight, 4/4, in E DOR.
-# Run from an empty machine: node tools/genres.js big-beat
-use "genres"
-use "grooves"
-
-genre("BIG BEAT", "")
-tradition("BREAKS")
-tempo(128, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 22)
-key("E", "DOR", "DOR")
-harmony("PLAIN", "SEMI")
-form("DANCE", 16)
-verse(cycle("ONE"))
-chorus(cycle("MINVAMP"))
-bridge(cycle("ONE"))
-
-drums(drums_breakbeat())
-themes(themes_big_beat())
-
-drummer("DRUM:DRUM KIT", "STD", 3, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 8, 0)
-chair3("WHEEL:ROCK DRIVE", "ORGAN", "KEYS", "STAB", -6, 0)
-lead("ANALOG:RAVE", "SYNTH", "SYNTH", "VARY", "NONE", -3, 0)
-colour(0, "HARD", 50, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 50, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 50, 80, 0, 0, 20, "NONE", 0, "FREE", -12)
-colour(3, "FLANG", 40, 70, 0, 30, 30, "NONE", 0, "FREE", 12)
-rules(1, 0, 6, ["LOCK"])
-
-began(1997, "Essex", "stellate")
-placed(0.9063, 0.7356, "map", ["ELECTRO", "FUNK CARIOCA", "MIAMI BASS", "BREAKBEAT", "AMENBREAK", "DRUM+BASS"])
+# BIG BEAT
+let genre = {
+  name: "BIG BEAT", from: "BREAKBEAT", year: 1997, place: "Essex", dated: "stellate",
+  tempo: 128, key: "E",
+  harmony: {
+    voicing: "triads", follow: "semitone", verse: [[1, 1, 1, 1], [1, 1, 7, 4]],
+    chorus: [[1, 1, 6, 5], [1, 7, 1, 1]],
+  },
+  dials: {
+    layers: 20, stops: 20, ghosts: none, fills: 35, kicks: none, chops: 30, dirt: 35,
+  },
+  drums: {
+    kick: [0, 8, 9],
+    snare: [4, 12, 15],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    then: [{kick: [0, 2, 8, 9, 11], snare: [4, 12]}],
+    level: 3, effect: {type: "hard", amount: 50, mix: 70},
+  },
+  bass: {
+    sound: "Fat saw bass",
+    line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 1, 1], [11, 1, 1], [14, 4, 1], [16, 1, 1], [19, 1, 1], [22, 1, 1], [24, 1, 1], [27, 5, 1], [30, 7, 1]],
+    level: 8, effect: {type: "fuzz", amount: 50, mix: 60}, moves: none,
+  },
+  chords: {
+    sound: "Rock organ, sampled", player: "ORGAN",
+    line: [[0, 1, 3], [4, 1, 3], [8, 1, 2], [11, 1, 2]],
+    level: -6, pan: -12, chorus: 0, echo: 0, reverb: 20,
+    effect: {type: "warm", amount: 50, mix: 80}, grows: {type: "FIR ECHO", low: 8, high: 22},
+  },
+  lead: {
+    sound: "Rave chord stab",
+    line: [[0, 5, 10], [10, 3, 6]],
+    phrases: "vary", level: -3, echo: 30, reverb: 30,
+    effect: {type: "flanger", amount: 40, mix: 70}, moves: none, grows: none,
+  },
+}

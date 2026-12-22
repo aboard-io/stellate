@@ -1,31 +1,19 @@
-# WINCHESTER, MEDIEVAL · 72 BPM, straight, 4/4, in G DOR.
-# Run from an empty machine: node tools/genres.js winchester
-use "genres"
-use "grooves"
-
-genre("WINCHESTER", "CHORALE")
-tradition("MEDIEVAL")
-tempo(72, 0)
-meter("4/4")
-key("G", "DOR", "DOR")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse(cycle("CLASSIC"))
-chorus(cycle("CLASSIC"))
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1....1.....1...5", "3...5...........", "..43-4.5...4...5"])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", -10, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "AABB", "NONE", -21, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1000, "Winchester", "stellate")
-placed(0.4682, 0.5937, "near CHORALE", ["CHORALE", "STICHERON", "FIELD HOLLER", "ANTIPHON", "ORGANUM", "SEANNOS"])
+# WINCHESTER: the chant above, a second voice a fourth below that stops on one note while the chant moves, and
+# both meet at the close.
+let genre = {
+  name: "WINCHESTER", from: "GREGORIAN", group: "MEDIEVAL", year: 1000, place: "Winchester",
+  tempo: [64, 80],
+  dials: {
+    graces: 10, melisma: none, rubato: 20, pauses: 25, slows: 15, swells: 10, echoes: none,
+    space: none,
+  },
+  bass: {
+    sound: "Organum pair, sung",
+    line: [[0, 1, 2], [2, 2, 2], [4, 3, 2], [6, 2, 6], [12, 1, 4]],
+  },
+  chords: {line: [], pan: -20},
+  lead: {
+    line: [[[0, 4, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 4, 2], [10, 3, 1], [11, 2, 1], [12, 1, 4]], [[0, 4, 2], [2, 5, 2], [4, 6, 2], [6, 4, 2], [8, 3, 2], [10, 2, 2], [12, 1, 4]]],
+    phrases: "pairs", pan: 6,
+  },
+}

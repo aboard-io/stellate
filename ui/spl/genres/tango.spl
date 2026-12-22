@@ -1,32 +1,42 @@
-# TANGO, RIO DE LA PLATA · 116 BPM, straight, 4/4, in D HAR.
-# Run from an empty machine: node tools/genres.js tango
-use "genres"
-use "grooves"
-
-genre("TANGO", "")
-tradition("RIO DE LA PLATA")
-tempo(116, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 14)
-key("D", "HAR", "HAR")
-harmony("NINE", "DEG")
-form("SONG", 8)
-verse(cycle("TANGO"))
-chorus(cycle("MINVAMP"))
-bridge(cycle("TANGO"))
-
-drums(drums_tango())
-themes(["11111311.242.246", "3..5............", "5..5.66......44."])
-
-drummer("DRUM:PERC KIT", "PERC", -2, 0)
-bass("PATCH:UPRIGHT BASS", "UPRIGHT BASS", 0, 16, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", -18, 0)
-lead("ANALOG:WIND", "BANDO", "KEYS", "AABB", "NONE", -13, 0)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 30, 50, 20, 0, 35, "TREM", 14, "8", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN"])
-
-began(1935, "Buenos Aires", "stellate")
-placed(0.2377, 0.5831, "map", ["PAVANE", "GRAND OPERA", "CONTRADANZA", "ISKELMA"])
+# TANGO: no drums. Piano and bass march in four or break into three, three and two; the tune snaps, then sings.
+# Two chords end it.
+let genre = {
+  name: "TANGO", from: "HABANERA", group: "RIO DE LA PLATA", year: 1935, place: "Buenos Aires",
+  tempo: [108, 128],
+  feel: {swing: 50},
+  key: "D", scale: "harmonic minor", tune_scale: "harmonic minor",
+  harmony: {
+    voicing: "sevenths", verse: [[1, 1, 5, 5], [1, 4, 5, 1]],
+    chorus: [[4, 1, 5, 1], [6, 4, 5, 1]], bridge: [1, 5, 5, 1], held: false, settle: true,
+  },
+  practice: "flexible",
+  dials: {
+    trills: none, slides: 20, thirds: none, broken: none, lilt: none, rubato: 35, pauses: 15,
+    accents: 40, contrast: 35, touch: 38,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    hat: [],
+    rim: [0, 8, 14],
+    plays: false, level: -2, dark: 0, reverb: 20,
+  },
+  bass: {
+    player: "UPRIGHT BASS",
+    line: [[[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2]], [[0, 1, 5], [6, 5, 5], [12, 1, 3]]],
+    level: 16, reverb: 0,
+  },
+  chords: {
+    sound: "Layered grand, sampled", player: "CONCERT GRAND",
+    line: [[[0, 3, 1], [4, 3, 1], [8, 3, 1], [12, 3, 1]], [[0, 3, 2], [6, 3, 2], [12, 3, 2]], [[0, 3, 1], [2, 3, 3], [6, 3, 1], [8, 3, 2]]],
+    amp: none, level: -18, dark: 0, pan: -10, reverb: 30,
+  },
+  lead: {
+    sound: {"Bandoneon, model": 5, "Violin, sampled": 3}, player: "BANDO",
+    line: [[[0, 5, 1], [2, 4, 1], [4, 3, 1], [6, 2, 1], [8, 1, 6]], [[0, 8, 6], [6, 7, 2], [8, 6, 4], [12, 5, 4]], [[0, 5, 1], [3, 5, 1], [5, 6, 1], [6, 6, 1], [13, 4, 1], [14, 4, 1]]],
+    phrases: "pairs", in_thirds: false, sings: "FADO", level: -13, dark: 0, pan: 10, chorus: 20,
+    echo: 0, reverb: 35, effect: {type: "warm", amount: 30, mix: 50},
+    moves: {shape: "tremolo", depth: 14, every: "1/8"},
+    grows: {type: "HALL 16", low: 4, high: 14},
+  },
+  style: {mix: "TANGO", glue: 3},
+}

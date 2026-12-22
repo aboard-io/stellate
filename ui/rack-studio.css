@@ -1,35 +1,25 @@
 /* STELLATE 88: the cabinets of SYS > RACK (ui/rack-studio.js). Flat, as the Studio is: no radius on a panel, no shadow,
  * no gradient. A panel's colours come from the look its rack wears (--plate, --ink, --head, --out). */
-.rk-page { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; background: #24262b; color: #f4f1ea; font: 700 11px/1.3 var(--mono); }
-.rk-page button, .rk-page select { font: inherit; }
+.rk-page { container: rack / inline-size; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; background: #24262b; color: #f4f1ea; font: 700 11px/1.3 var(--mono); }
+.rk-keys > button, .rk-mod button { font: inherit; }
+.rk-keys > button { min-width: 30px; min-height: 28px; padding: 3px 8px; border: 1px solid #4a4f5b; background: #1b1d22; color: #f4f1ea; cursor: pointer; }
+.rk-keys > button[aria-pressed="true"] { background: #f4f1ea; color: #111111; }
 .rk-euro { flex: 1 1 auto; min-height: 0; display: flex; }
-.rk-tabs, .rk-bar, .rk-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px 10px; background: #0f1114; flex: 0 0 auto; }
-.rk-tabs { gap: 2px; padding-bottom: 0; }
-.rk-tab { min-height: 30px; padding: 4px 12px; border: 0; background: #24262b; color: #d5d7dd; cursor: pointer; }
-.rk-tab[aria-pressed="true"] { background: #f4f1ea; color: #111111; }
-.rk-bar { gap: 6px 10px; border-bottom: 1px solid #343842; }
-.rk-bar label { display: inline-flex; align-items: center; gap: 5px; color: #b4b8c2; }
-.rk-bar select, .rk-bar button, .rk-keys > button { min-height: 28px; padding: 3px 8px; border: 1px solid #4a4f5b; border-radius: 0; background: #1b1d22; color: #f4f1ea; cursor: pointer; }
-.rk-bar select { max-width: 210px; }
-.rk-bar button[aria-pressed="true"], .rk-keys > button[aria-pressed="true"] { background: #f4f1ea; color: #111111; }
-.rk-move { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; margin-right: auto; }
-.rk-move b { margin-right: 4px; }
-.rk-note { justify-content: space-between; min-height: 26px; padding: 4px 10px; background: #1b1d22; color: #c7cad2; font-weight: 500; }
-.rk-note .is-bad { color: #ff9d8a; }
+.rk-note .is-bad { color: var(--red-text, #B01512); font-weight: 700; }
 .rk-empty { padding: 30px 14px; }
 .rk-view { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .rk-size { margin: 0 auto; overflow: hidden; }
 .rk-case { position: relative; display: inline-block; transform-origin: 0 0; padding: 10px 14px; background: #4b3425; }
-.rk-rail { display: flex; min-height: 368px; margin-bottom: 8px; border-top: 7px solid #a6a9af; border-bottom: 7px solid #a6a9af; background: #101114; }
+.rk-rail { display: flex; min-height: 372px; margin-bottom: 8px; border-top: 7px solid #a6a9af; border-bottom: 7px solid #a6a9af; background: #101114; }
 .rk-rail:last-of-type { margin-bottom: 0; }
 .rk-rail.is-into { outline: 3px solid #ffb800; outline-offset: -3px; }
 
-.rk-mod { position: relative; box-sizing: border-box; flex: 0 0 auto; height: 368px; border-right: 1px solid #000000; border-left: 1px solid rgba(255, 255, 255, 0.16); background: var(--plate); color: var(--ink); user-select: none; -webkit-user-select: none; }
+.rk-mod { position: relative; box-sizing: border-box; flex: 0 0 auto; height: 372px; border-right: 1px solid #000000; border-left: 1px solid rgba(255, 255, 255, 0.16); background: var(--plate); color: var(--ink); user-select: none; -webkit-user-select: none; }
 .rk-mod.is-sel { outline: 2px solid #ffb800; outline-offset: -2px; z-index: 1; }
 .rk-mod.is-lifted { opacity: 0.45; }
 .rk-mod.is-before { border-left: 4px solid #ffb800; }
-.rk-title { display: block; width: 100%; height: 26px; padding: 0 3px; border: 0; background: var(--head); color: var(--ink); font-size: 9.5px !important; line-height: 11px; text-align: center; cursor: grab; touch-action: none; }
-.rk-body { position: absolute; inset: 33px 0 7px; }
+.rk-title { display: block; width: 100%; height: 30px; padding: 0 3px; border: 0; border-bottom: 1px solid var(--line); background: var(--head); color: var(--ink); font-size: 9.5px !important; line-height: 11px; text-align: center; cursor: grab; touch-action: none; }
+.rk-body { position: absolute; inset: 37px 0 7px; }
 .rk-cell, .rk-table { position: absolute; display: flex; justify-content: center; }
 .rk-table { display: block; height: 100%; }
 .rk-cols { display: flex; height: 13px; }
@@ -42,19 +32,21 @@
 .rk-mod .hw-ctl { --k-cap: var(--rk-cap); --k-ptr: var(--rk-ptr); --k-rim: #000000; --k-acc: var(--rk-acc); --k-trk: var(--rk-trk); --k-tick: var(--rk-trk); --k-ink: var(--ink); --k-lbl: var(--ink); }
 .rk-table .hw-ctl > .hw-lbl { display: none; }
 .rk-table.is-many .hw-val { display: none; }
+.rk-table .hw-ctl { min-width: 30px; min-height: 30px; }
 .rk-table .hw-knob { padding: 0; grid-template-rows: 0 auto 12px; row-gap: 0; }
 
-.rk-sw { display: grid; justify-items: center; gap: 3px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.rk-sw { display: grid; justify-items: center; align-content: center; min-width: 30px; min-height: 30px; gap: 3px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
 .rk-sw span { font-size: 9px; line-height: 12px; white-space: nowrap; }
 .rk-sw i { position: relative; width: 14px; height: 22px; border: 1px solid #000000; background: var(--rk-trk); }
 .rk-sw i::after { content: ''; position: absolute; left: 1px; right: 1px; bottom: 1px; height: 9px; background: var(--rk-cap); }
 .rk-sw.is-on i { background: var(--rk-acc); }
 .rk-sw.is-on i::after { bottom: auto; top: 1px; }
 
-.rk-jack { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 2px 0 0; border: 0; background: none; color: var(--ink); cursor: crosshair; touch-action: none; }
+.rk-jack { display: grid; justify-items: center; align-content: start; min-width: 30px; min-height: 30px; gap: 2px; padding: 2px 0 0; border: 0; background: none; color: var(--ink); cursor: crosshair; touch-action: none; }
 .rk-jack i { box-sizing: border-box; width: 17px; height: 17px; border: 4px solid var(--ring); border-radius: 50%; background: #000000; outline: 1px solid #000000; }
 .rk-jack span { font-size: 9px; font-weight: 600; line-height: 11px; white-space: nowrap; padding: 0 2px; }
 .rk-jack.is-out span { background: var(--ink); color: var(--plate); }
+.rk-row .rk-jack { align-content: center; padding: 0; }
 .rk-row .rk-jack.is-out i { outline: 3px solid var(--ink); }
 .rk-jack.is-joint i { border-radius: 3px; border-color: #b07a45; }
 .rk-jack:hover i, .rk-jack.is-held i { border-color: #ffb800; }
@@ -79,7 +71,8 @@
 .rk-kbd { position: relative; display: flex; flex: 1 1 auto; max-width: 760px; height: 54px; touch-action: none; }
 .rk-kbd button { padding: 0; border: 1px solid #111111; border-radius: 0; cursor: pointer; }
 .rk-w { flex: 1 1 0; background: #f4f1ea; }
-.rk-b { position: absolute; top: 0; height: 60%; width: calc(62% / var(--n)); left: calc((var(--x) - 0.31) * 100% / var(--n)); background: #111111; }
+.rk-b { position: absolute; top: 0; height: 60%; width: max(24px, calc(62% / var(--n))); transform: translateX(-50%); left: calc(var(--x) * 100% / var(--n)); background: #111111; }
 .rk-kbd .is-down { background: #ffb800; }
 .rk-page :focus-visible { outline: 2px solid #6ea8ff; outline-offset: 1px; }
-@media (max-width: 720px) { .rk-bar select { max-width: 150px; } .rk-bar { gap: 5px; } }
+/* a narrow place, a phone or a window over the song: one octave of keys a finger can play */
+@container rack (max-width: 600px) { .rk-kbd { --n: 8 !important; } .rk-kbd button:nth-child(n+14) { display: none; } }

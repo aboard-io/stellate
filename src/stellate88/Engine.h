@@ -94,7 +94,7 @@ struct Command {
         Remix,        // (TRANSITION) a: mode, b: length, c: quant (END: to the scene's end), x: mix 0..1, d: target + 1 | hold << 8 | slice << 12 | curve << 16 | amount << 20 | edit << 27, u: seed
         RemixStop,    // a: 1 now, 0 at the next grid point (a held remix)
         SetMonitor,   // a: bit 0 MONO (section 35: the master folded to mono where it leaves, for listening; not the song's)
-        AudioRec,     // section 44: a: the AUDIO track, b: punch in (bar), c: punch out (bar; -1 until stopped), d: count-in bars; pcm, cap (frames, stereo 16-bit)
+        AudioRec,     // section 44: a: the AUDIO track, b: punch in (bar), c: punch out (bar; -1 until stopped), d: count-in bars; sink, cap (frames)
         AudioRecStop, // the recording ends here (the transport plays on)
         KeyIn,        // a key of the screen's keyboard (section 59): b the key, c its velocity (0: up), d the release velocity; a the track it plays without a zone
         Loop,         // THE LOOPER (section 60): a the loop, b a LoopAct, or LOOP_* below: c, x its value; pcm, cap its buffers
@@ -105,7 +105,8 @@ struct Command {
     float x = 0;
     float* buf = nullptr;
     size_t cap = 0;
-    int16_t* pcm = nullptr; // (AudioRec: its buffer, cap frames of stereo 16-bit)
+    int16_t* pcm = nullptr; // (Loop: its buffers)
+    class TakeSink* sink = nullptr; // (AudioRec: or where a take in floating point goes, Take.h)
     int8_t pats[numTracks] = {};
     const LossRecall* recall = nullptr; // LOOP_LOAD, owned until loopLoads advances
     TxProgram preview; // Locate only, consumed on arrival at the bar
@@ -291,6 +292,7 @@ public:
     // and punch-in bar, for the message thread (the buffer is the one it gave)
     void setInput(const float* L, const float* R) { inL = L; inR = R; }
     bool audioRecDone(size_t& frames, int& track, int& inBar);
+    std::vector<uint32_t> audioRecPasses() const { return { ar.pass.begin(), ar.pass.begin() + ar.passes }; } // (once it is done)
     bool audioRecBent() const { return arBent.load(std::memory_order_acquire); } // (it was played to a tempo curve)
     // ---- THE LOOPER (section 60): a free loop's tempo, once (the message thread writes it into the song); loop k's
     // frames as it plays now (stereo floats at the engine's rate) and its length in sixteenths, for KEEP
@@ -327,6 +329,11 @@ public:
     // perform ramps and the stutter report the values they set: the message thread takes them for the song and the host
     bool takeParam(int i, float& v);
     void setHostClock(bool playing, double bpm, double pos16); // call before process() each block
+    // ---- STEMS (docs/machine/export.md): while buf is set, each block of up to `stride` frames also leaves, as pairs of
+    // planar channels: every track after its fader, every GROUP after its own, each send's return, and last the mix before
+    // the master's fader and section. nullptr: none (as always while playing live)
+    static constexpr int stemCount = numTracks + numGroups + numFx + 1;
+    void setStems(float* buf, int stride) { stemBuf = stride > 0 ? buf : nullptr; stemStride = stride; }
     void clearHostClock() { host.valid = false; }
     // ---- MIDI out (section 60, MidiOut.cpp): what the tracks play, as they play it (after the mangles, the chords and
     // the follow: track.midiPort, midiOutCh, midiLocal), and the clock. The block process() last made, its offsets in
@@ -470,6 +477,11 @@ private:
     // Process.cpp
     void mix(float* mainL, float* mainR, float* const* trackOuts, int n);
     double clock16() const { return playing ? pos16 : free16; }
+    // the song in quarter notes at a sample of the block being made (free running while it is stopped)
+    double beatAt(uint64_t sample) const {
+        const double k = double(int64_t(sample - sampleClock));
+        return (!playing ? free16 + k / s16() : warpOn ? warp.pos(warpX + k) : spanP0 + k / s16()) / 4;
+    }
     void swapIn();
     bool adopt(Snapshot* p, bool rebase); // the snapshot in (false: no room to retire the old; try again next block)
     void rebaseAt(double edge, long bar); // the arrangement from `bar` (of the song now in) at the transport's `edge`
@@ -509,6 +521,7 @@ private:
     // the selected track; the screen's: track fallback); its key up goes where its key down went, whatever changed since
     struct KeyRoute { uint8_t n = 0; int8_t t[maxZones + numTracks]; uint8_t note[maxZones + numTracks]; };
     KeyRoute keyRoutes[17][128];
+    float chSlide[17] = {}; // controller 74 as each channel last sent it (MPE sends it before the key)
     int channelTracks(int ch, int* out) const;      // the tracks a channel's messages reach without zones
     void zoneRoute(int src, int key, int vel, KeyRoute& r) const;
     void plainRoute(int src, int key, int fallback, KeyRoute& r) const;
@@ -553,8 +566,7 @@ private:
     void renderClips(int t, int i0, int i1);
     double songSteps(int t, double p16, double& wrap) const;
     const float* inL = nullptr; const float* inR = nullptr;
-    StretchRt stretch[numTracks]; // (each AUDIO track's stretched clip's grains, Audio.h)
-    struct AudioRecSt { int state = 0, track = -1, inBar = 0, outBar = -1; int16_t* buf = nullptr; size_t cap = 0, len = 0; double countLeft = 0, countPos = 0; bool bent = false; } ar;
+    struct AudioRecSt { int state = 0, track = -1, inBar = 0, outBar = -1; class TakeSink* sink = nullptr; size_t cap = 0, len = 0; double countLeft = 0, countPos = 0; bool bent = false; double was = -1; int passes = 0; std::array<uint32_t, 256> pass {}; } ar; // (pass: the frame at which each time round a loop began, after the first)
     std::atomic<bool> arDone { false };
     std::atomic<size_t> arLen { 0 };
     std::atomic<int> arTrack { -1 }, arIn { 0 };
@@ -704,6 +716,9 @@ private:
     int padSplit[numTracks] = {}, padKeyMask[numTracks] = {}, trackKeyMask = 0;
     float* voiceOut = nullptr;                 // where a voice plays (nullptr: its track)
     bool monitorMono = false;
+    float* stemBuf = nullptr; // (STEMS: the caller's)
+    int stemStride = 0;
+    float* stem(int k, int ch, int n) { return stemBuf != nullptr && n <= stemStride ? stemBuf + size_t(k * 2 + ch) * size_t(stemStride) : nullptr; }
     // ---- PDC (section 69): the delays that line the paths up, made off the audio thread when a song first has an
     // insert with latency (setSnapshot), then kept. Before each track's strip; before each GROUP's strip; a GROUP's
     // tracks' sends (they leave before the GROUP's own latency); each keyed slot's KEY (track t: [t], GROUP g:

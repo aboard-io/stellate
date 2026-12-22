@@ -1,32 +1,28 @@
-# POST-ROCK · 72 BPM, straight, 4/4, in D AEO.
-# Run from an empty machine: node tools/genres.js post_rock
-use "genres"
-use "grooves"
-
-genre("POST-ROCK", "AMBIENT")
-tradition("POST-ROCK")
-tempo(72, 0)
-meter("4/4")
-key("D", "AEO", "AEO")
-harmony("SEVENS", "DEG")
-form("ARC", 8)
-verse("I I VI VI IV IV V V")
-chorus("I I VI VI IV IV V V")
-bridge(cycle("FOUR"))
-
-drums(drums_sludge_metal())
-themes(["1--6-6-......4-.", "1...............", "...3---22......."])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 32, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -21, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -21, 2)
-colour(0, "OFF", 0, 0, 0, 60, 90, "NONE", 0, "FREE", 0)
-colour(1, "CHOR", 60, 100, 0, 0, 60, "NONE", 0, "FREE", 0)
-colour(2, "FLANG", 30, 80, 40, 30, 90, "WOB", 25, "4BAR", -15)
-colour(3, "OFF", 0, 0, 0, 75, 100, "VIB", 1, "FREE", 15)
-motion_insert(2, "CLOUD", 6, 22)
-rules(1, 0, 2, [])
-
-began(2003, "Austin", "stellate")
-placed(0.3266, 0.7189, "map", ["AMBIENT", "DUNGEONSYNTH", "ART ROCK", "DRAMASCORE", "VAPORWAVE", "NORDIC SCORE"])
+# POST-ROCK
+let genre = {
+  name: "POST-ROCK", from: "SPACE ROCK", year: 2003, place: "Austin", tempo: 72,
+  harmony: {
+    verse: [[1, 1, 6, 6, 4, 4, 5, 5], [1, 1, 3, 3, 6, 6, 4, 4]],
+    chorus: [[1, 1, 6, 6, 4, 4, 5, 5], [1, 6, 3, 7, 4, 4, 5, 5]],
+  },
+  dials: {
+    bends: none, tremolo: 30, drone: none, layers: 50, swells: 40, contrast: 55, space: 65,
+    echo: 30, dirt: none,
+  },
+  drums: {
+    hat: [0, 4, 8, 12],
+    dark: 1,
+  },
+  bass: {
+    line: [[0, 1, 3], [3, 6, 2], [5, 6, 2], [13, 4, 2]],
+    level: 32, reverb: 33,
+  },
+  chords: {
+    player: "STRINGS", level: -21, pan: -20, grows: {type: "CLOUD", low: 6, high: 22},
+  },
+  lead: {
+    sound: "Glass pad", player: "SINGER",
+    line: [[3, 3, 4], [7, 2, 1], [8, 2, 1]],
+    level: -21, pan: 23,
+  },
+}

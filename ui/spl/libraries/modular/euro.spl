@@ -39,10 +39,18 @@ def dialed(id, param, start, unit, low, high)
   design.dial id=id name=param unit=unit low=low high=high
 end
 
+# how a knob looks: SIZE "sm", "md" or "lg"; CAP "skirt", "bar", "dial", "mini", "black", "pale", or a colour, "red", "orange",
+# "yellow", "green", "navy", "violet". The case's own way: resonance red, drive orange, a decay green, how far a cord moves
+# something yellow, a level black, a number of steps a bar. A knob that does not say has its drawer's cap
+def capped(id, param, size, cap)
+  design.dial id=id name=param size=size cap=cap
+end
+
 # an input with a knob that turns it up, off, or upside down
 def att(m, part, input, label, start)
   let id = node(m, part, "GAIN", {in: input}, {}, {amt: label})
   dialed(id, "amt", start, "%", -100, 100)
+  capped(id, "amt", "sm", "yellow")
   return id
 end
 
@@ -51,6 +59,7 @@ def octin(m, part, input, label, start)
   let c = node(m, part, "CONTROL", {in: input}, {}, {})
   let a = node(m, part + "a", "Cx", {}, {}, {b: label})
   dialed(a, "b", start, "oct", -8, 8)
+  capped(a, "b", "sm", "yellow")
   wire(c, a, 0)
   return {id: c, amt: a}
 end
@@ -65,6 +74,7 @@ end
 # a filter's CUTOFF, times the key, with two inputs of octaves
 def cutoff(m, start)
   let f = pot(m, "cut", "CUTOFF", start, "x", 0.1, 60)
+  capped(f, "v", "lg", "navy")
   let c1 = octin(m, "c1", "CV 1", "CV 1 AMT", 3)
   let c2 = octin(m, "c2", "CV 2", "CV 2 AMT", 1)
   let up = octaves(m, "up", two(m, "cs", "C+", c1.amt, c2.amt))
@@ -75,6 +85,7 @@ end
 def pitched(m, tune, rate)
   let hz = tuned(m, "", "", tune, rate)
   design.dial id=(m.p + ".tune") name="v" unit="x" low=0.0625 high=16
+  capped(m.p + ".tune", "v", "lg", "skirt")
   design.dial id=(m.p + ".rate") name="hz" unit="Hz" low=0.02 high=5000
   design.dial id=(m.p + ".keys") name="v" unit="switch"
   return hz
@@ -84,6 +95,7 @@ end
 def pace(m, label, start, low, high)
   let hz = node(m, "hz", "HERTZ", {}, {}, {hz: label})
   dialed(hz, "hz", start, "Hz", low, high)
+  capped(hz, "hz", "md", "pale")
   let c = node(m, "rc", "CONTROL", {in: "RATE CV"}, {}, {})
   return {id: two(m, "pace", "Cx", hz, octaves(m, "up", c)), cv: jack(c, 0)}
 end
@@ -113,6 +125,7 @@ end
 def fallen(m, p, gate, label, ms)
   let d = pot(m, p + "ms", label, ms, "ms", 5, 5000)
   design.dial id=d name="v" unit="ms" low=5 high=5000 kind="knob"
+  capped(d, "v", "sm", "green")
   let s = node(m, p + "s", "Cx", {}, {}, {})
   let f = node(m, p, "FUNC", {}, {}, {})
   set(s, "b", 0.001)
@@ -136,6 +149,7 @@ end
 def level(m, part, from, label, start)
   let g = node(m, part, "GAIN", {}, {out: label}, {amt: "LEVEL"})
   dialed(g, "amt", start, "%", 0, 100)
+  capped(g, "amt", "sm", "black")
   wire(from, g, 0)
   return g
 end

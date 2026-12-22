@@ -25,6 +25,8 @@ import zlib from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary;
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIST = path.join(ROOT, 'tools/repertoire.json'), OUT = path.join(ROOT, 'ui/spl/scores'), SRC = path.join(ROOT, 'build/repertoire-src/files');
@@ -262,9 +264,9 @@ function cuts(bars, pad, total, jumps) {
 const COLOR = ['ORANGE', 'SKY', 'YELLOW', 'GREEN', 'PINK', 'TEAL', 'PURPLE', 'RED'];
 // level: where a track sits by default; send: into the hall
 const SOUNDS = {
-  'CONCERT GRAND': { level: 74, send: 26 }, 'UPRIGHT PIANO': { level: 74, send: 14 }, 'GRAND PIANO': { level: 74, send: 24 }, HARPSICHORD: { level: 70, send: 24 }, 'DOUBLE HARPSI': { level: 72, send: 24 },
-  'CHURCH ORGAN': { level: 66, send: 45 }, LUTE: { level: 74, send: 26 }, 'NYLON GUITAR': { level: 76, send: 24 }, 'SOLO VIOLIN': { level: 70, send: 34 }, CELLO: { level: 72, send: 34 }, 'STRING SECTION': { level: 66, send: 36 },
-  'FOF SOPRANO': { level: 70, send: 38 }, FLUTE: { level: 70, send: 32 }, RECORDER: { level: 68, send: 30 }, FIDDLE: { level: 72, send: 22 },
+  'Layered grand, sampled': { level: 74, send: 26 }, 'Upright piano, sampled': { level: 74, send: 14 }, 'Grand piano, sampled': { level: 74, send: 24 }, 'Harpsichord, sampled': { level: 70, send: 24 }, 'Double harpsichord': { level: 72, send: 24 },
+  'Church organ, sampled': { level: 66, send: 45 }, 'Lute, synth': { level: 74, send: 26 }, 'Nylon guitar, sampled': { level: 76, send: 24 }, 'Violin, sampled': { level: 70, send: 34 }, 'Cello, sampled': { level: 72, send: 34 }, 'String section, sampled': { level: 66, send: 36 },
+  'Aah soprano, synth': { level: 70, send: 38 }, 'Flute, sampled': { level: 70, send: 32 }, 'Recorder, sampled': { level: 68, send: 30 }, 'Fiddle, sampled': { level: 72, send: 22 },
 };
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const keyOf = s => { const m = /^([A-G])( flat| sharp)? (major|minor|dorian|phrygian|lydian|mixolydian|aeolian)$/i.exec(s || ''); if (!m) throw new Error('key: ' + s);
@@ -330,7 +332,7 @@ export function toSong(e, source, patches) {
   const label = (a, b) => { const inside = sc.bars.filter(q => pad + (q.t + q.len) * STEP > a + 0.01 && pad + q.t * STEP < b - 0.01); const x = inside[0], y = inside[inside.length - 1]; return x ? (x === y ? x.label : x.label + '-' + y.label) : 'END'; };
   const src = list.map(notes => notes.map(x => ({ at: x.t * STEP + pad, n: x.n, l: x.d * STEP })));
   const tracks = e.parts.map((p, i) => {
-    const rec = patches.find(q => q.name === p.sound); if (!rec) throw new Error(e.id + ': no sound ' + p.sound);
+    const rec = named(patches, p.sound); if (!rec) throw new Error(e.id + ': no sound ' + p.sound);
     const d = SOUNDS[p.sound] || { level: 70, send: 28 };
     return { name: p.name.slice(0, 24), mode: 'POLY', color: COLOR[i % 8], level: p.level ?? d.level, pan: p.pan ?? 0, sends: [0, 0, p.send ?? d.send], follow: 'OFF', patch: JSON.parse(JSON.stringify(rec.patch)), patterns: [] };
   });

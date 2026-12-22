@@ -1,32 +1,44 @@
-# DRUM+BASS, BREAKS · 172 BPM, straight, 4/4, in F AEO.
-# Run from an empty machine: node tools/genres.js drum_bass
-use "genres"
-use "grooves"
-
-genre("DRUM+BASS", "")
-tradition("BREAKS")
-tempo(172, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 22)
-key("F", "AEO", "AEO")
-harmony("SEVENS", "DEG")
-form("DANCE", 16)
-verse(cycle("ONE"))
-chorus(cycle("MINVAMP"))
-bridge(cycle("MINVAMP"))
-
-drums({K: "x.........xx....", S: "....x..x....x.x.", H: eighths()})
-themes(["1---------1-----", "1---------------", "5-------3---2---"])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 9, 1)
-bass("PATCH:REESE BASS", "REESE BASS", 0, -11, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "KEYS", "STAB", -20, 0)
-lead("FM6:BELL", "BELLS", "KEYS", "LONG", "NONE", 4, 2)
-colour(0, "SOFT", 50, 90, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "WOB", 25, "4", 0)
-colour(2, "FLANG", 30, 80, 30, 30, 80, "WOB", 20, "4BAR", -12)
-colour(3, "OFF", 0, 0, 0, 60, 80, "NONE", 0, "FREE", 14)
-rules(1, 0, 6, ["LOCK"])
-
-began(1994, "London", "stellate")
-placed(0.9845, 0.6469, "near DRUM+BASS", ["BREAKBEAT", "AMENBREAK", "BIG BEAT", "UK GARAGE", "GRIME", "FOOTWORK"])
+# DRUM+BASS: a break at twice the speed of its bass. The kick answers the snare on the and of three, and the low
+# end moves in halves.
+let genre = {
+  name: "DRUM+BASS", from: "BREAKBEAT", year: 1994, dated: "stellate", tempo: [168, 176],
+  key: "F", scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "ninths", verse: [[1, 1, 1, 1], [1, 1, 6, 6]], chorus: [1, 1, 6, 5],
+    bridge: [1, 1, 6, 5],
+  },
+  form: {plan: "edm"},
+  dials: {
+    ghosts: 35, fills: none, kicks: none, half_time: 10, chops: 25, space: 60, echo: 20,
+    dirt: none,
+  },
+  drums: {
+    kick: [0, {at: 2, chance: 20}, 10, {at: 11, chance: 30}],
+    snare: [{at: 4, hard: true}, {at: 7, chance: 45}, {at: 9, chance: 35}, {at: 12, hard: true}, {at: 15, chance: 35}],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14, {at: 15, chance: 30}],
+    grooves: [{chance: 30, kick: [0, 2, 10, 11], snare: [4, 7, 9, 12, 15]}],
+    then: [{kick: [0, 2, 10], snare: [{at: 4, hard: true}, 7, 9, {at: 14, hard: true}]}, {}, {kick: [2, 3, 10], snare: [1, {at: 4, hard: true}, 7, 9, 14]}],
+    level: 9, dark: 1, effect: {type: "warm", amount: 50, mix: 90},
+  },
+  bass: {
+    sound: {"Reese bass": 5, "Sub bass": 4}, player: "REESE BASS",
+    line: [[[0, 1, 10], [10, 1, 6], [16, 1, 6], [24, 5, 4], [28, 4, 4]], [[0, 1, 3], [3, 1, 3], [6, 7, 6], [14, 5, 2]], [[0, 1, 16]]],
+    level: -11, effect: {type: "warm", amount: 30, mix: 60},
+    moves: {shape: "wobble", depth: 25, every: "1/4"},
+  },
+  chords: {
+    sound: {"Soft saw pad": 4, "Tine piano, FM": 2, "String machine": 2}, player: "PAD",
+    line: [[0, 1, 16]],
+    level: -20, pan: -12, chorus: 30, echo: 30, reverb: 80,
+    effect: {type: "flanger", amount: 30, mix: 80},
+    moves: {shape: "wobble", depth: 20, every: "4 bars"},
+    grows: {type: "FIR ECHO", low: 8, high: 22},
+  },
+  lead: {
+    sound: {"Tubular bells, sampled": 3, "Lead singer, sung": 3, "Synth pluck": 2}, player: "BELLS",
+    line: [[0, 5, 8], [8, 3, 4], [12, 2, 4]],
+    sings: "DIVA", level: 4, dark: 2, pan: 14, echo: 60, reverb: 80, effect: none, moves: none,
+    grows: none,
+  },
+  style: {mix: "DRUM+BASS"},
+}

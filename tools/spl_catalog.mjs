@@ -191,10 +191,10 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
   if (files[kind].includes(name) || (kind === 'libraries' && hostLibraries.includes(name))) fail('Another '+kind+' script is called '+name+'. Names are unique across subfolders.');
   if (!/^[a-z0-9][a-z0-9-]*\.spl$/.test(file)) fail('Use lowercase letters, digits and hyphens');
   // The host's own libraries: the Studio's screens (ui-NAME) and the instrument banks. Scripts may use them, but they are
-  // not offered in the editor (it holds 20000 characters), so they may be longer than it.
+  // not offered in the editor (it holds 30000 characters), so they may be longer than it.
   const hosted = kind === 'libraries' && (name.startsWith('ui-') || name.startsWith('gm-bank') || name === 'universal-gm');
   // (a song is as long as its music: it is edited in the Studio's SYS, which holds any length)
-  if (!hosted && kind !== 'songs' && source.length > 20000) fail('Script exceeds the editor limit of 20000 characters');
+  if (!hosted && kind !== 'songs' && source.length > 30000) fail('Script exceeds the editor limit of 30000 characters');
   if (kind === 'libraries' && (name.length > 32 || parsed.prog.length)) fail('A library needs a name of at most 32 characters and only functions and imports');
   // A library's modules for a rack's ADD MODULE menu: "# @module TITLE NUMBERS" over the def that makes one, its
   // comment the module's description (libraries/modular/east.spl)
@@ -417,7 +417,7 @@ for (const file of readdirSync(wipesDir).filter(f => /\.json$/i.test(f)).sort())
     for (const [offset,src] of variants.entries()) {
       const id=first+offset;
       if (!Number.isInteger(id) || id>=372 || wipeCode[id]) throw Error('Invalid or duplicate wipe slot '+id);
-      if (src.length > 20000) throw Error('Script exceeds the editor limit of 20000 characters');
+      if (src.length > 30000) throw Error('Script exceeds the editor limit of 30000 characters');
       const parsed=ctx.window.S88Spl.parse(src);
       if (!parsed.ok) throw Error('line '+parsed.line+' — '+parsed.error);
       const design=X.literalArgs(parsed.prog[1].args);
