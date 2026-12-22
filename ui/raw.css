@@ -204,8 +204,6 @@ body.is-lfo-dragging {
 .n9-lfo-cube-cvs,
 .n9-mseg-svg,
 .n9-flt-svg,
-.st-ffb-col,
-.st-param-bar,
 .st-vis-cvs,
 .st-paint-cvs,
 .st-pocket-cvs,
@@ -2294,16 +2292,18 @@ body.is-sec-resizing {
   min-width: 0;
 }
 
+.raw-flt-knobs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-items: center;
+  align-content: space-evenly;
+  flex: 1 1 auto;
+}
+
 .raw-inline-sliders.drum-6 {
   grid-template-columns: repeat(3, minmax(94px, 1fr));
   flex: 0 0 306px;
   min-width: 306px;
-}
-
-.raw-inline-sliders.eq {
-  grid-template-columns: repeat(2, minmax(98px, 1fr));
-  flex: 0 0 216px;
-  min-width: 216px;
 }
 
 .raw-pair {
@@ -5179,79 +5179,6 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
   align-items: start;
 }
 
-.st-param-row {
-  display: grid;
-  grid-template-columns: 78px minmax(0, 1fr) 52px;
-  gap: 8px;
-  align-items: center;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 900;
-}
-
-.st-param-bar {
-  position: relative;
-  height: 18px;
-  border: var(--b2);
-  background: #1B2228;
-  cursor: ew-resize;
-  touch-action: none;
-}
-
-.st-param-fill {
-  height: 100%;
-  background: #FFB800;
-  pointer-events: none;
-}
-
-.st-param-val {
-  text-align: right;
-  font-family: var(--mono);
-  font-size: 11px;
-}
-
-.st-ffbank {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 6px;
-  padding: 10px 8px;
-  border: var(--b3);
-  background: #14191D;
-}
-
-.st-ffb-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  cursor: ns-resize;
-  touch-action: none;
-}
-
-.st-ffb-track {
-  position: relative;
-  width: 100%;
-  height: 112px;
-  border: 1.5px solid #3A4652;
-  background: #1E252C;
-  display: flex;
-  align-items: flex-end;
-}
-
-.st-ffb-fill {
-  width: 100%;
-  background: #FFB800;
-  border-top: 2px solid #FFF;
-  pointer-events: none;
-}
-
-.st-ffb-lbl {
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 900;
-  color: #F4F1EA;
-}
-
 /* the Drone Lab (ui/drone-lab.js) */
 .dl-top { align-items: center; }
 .dl-say { font-family: var(--mono); font-size: 11px; font-weight: 800; }
@@ -5283,7 +5210,11 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
 .dl-sub { margin-top: 2px; font-family: var(--mono); font-size: 10px; font-weight: 900; }
 .dl-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
 .dl-two .dl-wide { grid-column: 1 / -1; }
-.dl-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.dl-knobs { display: flex; justify-content: space-around; align-items: flex-end; padding: 4px 0; }
+.dl-bank { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; padding: 4px 0; }
+.dl-bank > .dl-bands { flex: 1 1 340px; min-width: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); justify-items: center; }
+.dl-bank > .dl-knobs { flex: 0 0 210px; }
+@media (max-width: 640px) { .dl-bank > .dl-bands { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 8px; } }
 .dl-cube { display: flex; height: 132px; border: var(--b2); background: #FFF; }
 .dl-cube-3d { flex: 1 1 58%; min-width: 0; width: 58%; height: 100%; cursor: crosshair; touch-action: none; }
 .dl-cube-3d:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
@@ -9371,16 +9302,6 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
   padding: 6px;
   border: var(--b2);
   background: var(--bg);
-}
-
-.sys-prev-knob-fb {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-width: 44px;
-  font-family: var(--mono);
-  font-size: 8px;
 }
 
 .sys-prev-olist {

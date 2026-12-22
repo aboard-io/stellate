@@ -580,6 +580,11 @@ function makeParamRow(label, norm, valText, attr) {
     </div>`;
 }
 
+// a room's settings as panel knobs (ui/hw-controls.js), each 0 to 1: [key, label, value now]
+function knobBank(attr, list) {
+  return `<div class="hw-bank">${list.map(([k, label, v, def]) => root.S88HwControls.renderKnobHtml({ skin: 'studio', label, min: 0, max: 100, value: Math.round(v * 100), def: Math.round((def ?? v) * 100), unit: '%', attrs: { [attr]: k } })).join('')}</div>`;
+}
+
 function renderChrome(spec, bodyHtml) {
   return `
     <div class="sr-wrap">
@@ -1154,14 +1159,9 @@ function renderSdkStudio(container, spec, host, roomPath) {
     }
     if (k === 'mixer') {
       const trs = Array.isArray(node.tracks) ? node.tracks : [0, 1, 2, 3];
-      return `<div class="sr-mini-mixer">${trs.map(ti => {
-        const tr = (songNow && songNow.tracks && songNow.tracks[ti]) || { name: 'TRK ' + (ti + 1), level: 80 };
-        const lv = (tr.level != null ? tr.level : 80) / 100;
-        return `<div class="sr-mix-col">
-          <span class="sr-mix-lbl">${esc(tr.name || ('T' + (ti + 1)))}</span>
-          <div class="sr-mix-track" data-sdk-mix="${ti}"><div class="sr-mix-fill" style="height:${Math.round(lv * 100)}%"></div></div>
-          <span class="sr-mix-val">${Math.round(lv * 100)}</span>
-        </div>`;
+      return `<div class="hw-bank">${trs.map(ti => {
+        const tr = (songNow && songNow.tracks && songNow.tracks[ti]) || { level: 80 };
+        return root.S88HwControls.renderSliderHtml({ skin: 'studio', label: String(tr.name || 'T' + (ti + 1)).slice(0, 8), name: (tr.name || 'Track ' + (ti + 1)) + ' level', value: tr.level ?? 80, def: 80, attrs: { 'data-sdk-mix': ti } });
       }).join('')}</div>`;
     }
     if (k === 'keyboard') {
@@ -1174,10 +1174,7 @@ function renderSdkStudio(container, spec, host, roomPath) {
       }).join('')}</div>`;
     }
     if (k === 'chip_macros' || k === 'knobs') {
-      return `${makeParamRow('CUTOFF', st.params.cutoff, Math.round(st.params.cutoff * 100) + '%', 'data-sdk-param="cutoff"')}
-        ${makeParamRow('RESONANCE', st.params.res, Math.round(st.params.res * 100) + '%', 'data-sdk-param="res"')}
-        ${makeParamRow('SPACE', st.params.send, Math.round(st.params.send * 100) + '%', 'data-sdk-param="send"')}
-        ${makeParamRow('DRIVE', st.params.drive, Math.round(st.params.drive * 100) + '%', 'data-sdk-param="drive"')}`;
+      return knobBank('data-sdk-param', [['cutoff', 'CUTOFF', st.params.cutoff], ['res', 'RESONANCE', st.params.res], ['send', 'SPACE', st.params.send], ['drive', 'DRIVE', st.params.drive]]);
     }
     if (k === 'note_editor') {
       return `<div class="sr-mono">TRACK ${Number(node.track) + 1} · Tap keys or use XY pad to audition notes.</div>`;
@@ -1242,14 +1239,13 @@ function renderSdkStudio(container, spec, host, roomPath) {
       else playSynthTone(m, { dur: 0.28, cutoff: 300 + st.params.cutoff * 3600 });
       paint();
     }));
-    container.querySelectorAll('[data-sdk-param]').forEach(bar => {
-      const pk = bar.getAttribute('data-sdk-param');
-      bindParamBar(bar, norm => {
-        st.params[pk] = norm;
-        bar.querySelector('.sr-param-fill').style.width = Math.round(norm * 100) + '%';
-        bar.parentElement.querySelector('.sr-param-val').textContent = Math.round(norm * 100) + '%';
-        if (host && host.setTrackParam) host.setTrackParam(Number(room.track) || 0, pk, norm);
-      });
+    root.S88HwControls.bindControls(container, (el, v) => {
+      if (el.dataset.sdkMix != null) {
+        if (host && host.setTrackParam) host.setTrackParam(Number(el.dataset.sdkMix), 'level', v / 100);
+        return;
+      }
+      st.params[el.dataset.sdkParam] = v / 100;
+      if (host && host.setTrackParam) host.setTrackParam(Number(room.track) || 0, el.dataset.sdkParam, v / 100);
     });
     container.querySelectorAll('[data-sdk-xy-x]').forEach(pad => {
       const px = pad.getAttribute('data-sdk-xy-x');
@@ -1293,16 +1289,6 @@ function renderSdkStudio(container, spec, host, roomPath) {
           dragIdx = st.autoPts.findIndex(p => p.x === x && p.y === y);
         }
       }, () => { st.autoPts.sort((a, b) => a.x - b.x); dragIdx = -1; paint(); });
-    });
-    container.querySelectorAll('[data-sdk-mix]').forEach(trEl => {
-      const ti = Number(trEl.getAttribute('data-sdk-mix'));
-      bindDrag(trEl, ev => {
-        const r = trEl.getBoundingClientRect();
-        const ny = clamp(1 - (ev.clientY - r.top) / Math.max(1, r.height), 0, 1);
-        trEl.querySelector('.sr-mix-fill').style.height = Math.round(ny * 100) + '%';
-        trEl.parentElement.querySelector('.sr-mix-val').textContent = Math.round(ny * 100);
-        if (host && host.setTrackParam) host.setTrackParam(ti, 'level', ny);
-      });
     });
     container.querySelectorAll('[data-sdk-coach]').forEach(b => b.addEventListener('click', () => {
       st.coachIdx = clamp(st.coachIdx + Number(b.getAttribute('data-sdk-coach')), 0, Math.max(0, lesson.length - 1));
@@ -1583,7 +1569,7 @@ function renderRackStudio(container, spec, host, roomPath) {
 function renderDspToolStudio(container, spec, host, roomPath) {
   const d = spec.data || {};
   const knobs = Array.isArray(d.knobs) && d.knobs.length ? d.knobs : ['P1', 'P2', 'P3', 'P4'];
-  const vals = knobs.map((_, i) => clamp((Number((d.defaults || [])[i]) || 50) / 100, 0, 1));
+  const vals = knobs.map((_, i) => clamp(Number((d.defaults || [])[i] ?? 50) / 100, 0, 1)), first = vals.slice();
   const nodes = Array.isArray(d.nodes) ? d.nodes : [];
   const wires = Array.isArray(d.wires) ? d.wires : [];
 
@@ -1648,7 +1634,6 @@ function renderDspToolStudio(container, spec, host, roomPath) {
   }
 
   function paint() {
-    const knobBars = knobs.map((k, i) => makeParamRow(k, vals[i], Math.round(vals[i] * 100) + '%', `data-dsp-k="${i}"`)).join('');
     const body = `
       <div class="sr-toolbar">
         <button type="button" class="p-btn ${st.playing ? 'active t-red' : 't-green'}" data-dsp-act="play">${st.playing ? 'STOP AUDITION' : 'AUDITION LIVE'}</button>
@@ -1661,7 +1646,7 @@ function renderDspToolStudio(container, spec, host, roomPath) {
       </div>
       <div class="raw-card">
         <div class="raw-card-title">TOOL CONTROLS</div>
-        <div class="sr-two-col">${knobBars}</div>
+        ${knobBank('data-dsp-k', knobs.map((k, i) => [i, k, vals[i], first[i]]))}
       </div>`;
     container.innerHTML = renderChrome(spec, body);
     wireChrome(container, spec, host, roomPath);
@@ -1673,14 +1658,7 @@ function renderDspToolStudio(container, spec, host, roomPath) {
         if (host && host.installDspTool) host.installDspTool(spec.id, spec.id + '.spl', d.name || spec.title);
       }
     }));
-    container.querySelectorAll('[data-dsp-k]').forEach(bar => {
-      const i = Number(bar.getAttribute('data-dsp-k'));
-      bindParamBar(bar, norm => {
-        vals[i] = norm;
-        bar.querySelector('.sr-param-fill').style.width = Math.round(norm * 100) + '%';
-        bar.parentElement.querySelector('.sr-param-val').textContent = Math.round(norm * 100) + '%';
-      });
-    });
+    root.S88HwControls.bindControls(container, (el, v) => { vals[Number(el.dataset.dspK)] = v / 100; });
   }
 
   paint();

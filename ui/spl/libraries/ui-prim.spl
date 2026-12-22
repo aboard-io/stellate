@@ -470,7 +470,8 @@ end
 # 8. KNOB AND SLIDER (drawn and handled by ui/hw-controls.js)
 # opts, all optional: skin ("studio" for the page's colours, or a panel's), size "sm" "md" "lg", col, def (what a
 # double-click goes back to), unit ("Hz", "ms", "%", "dB"), fmt, curve "log" or "lin", stepped, disabled, name (its
-# spoken name), and for a slider vertical (false: across) and length in pixels.
+# spoken name), route {track, pad, dst} (an LFO can be dropped on it), and for a slider vertical (false: across) and
+# length in pixels.
 # act runs with the new value, quiet while the control moves and once, not quiet, when it is let go.
 def p_panel_control(kind, lbl, lo, hi, step_sz, val, fmt_txt, act, opts)
   let o = opts != none ? opts : {}
@@ -483,9 +484,14 @@ def p_panel_control(kind, lbl, lo, hi, step_sz, val, fmt_txt, act, opts)
       shape[key] = o[key]
     end
   end
+  let attrs = {}
+  if o.route != none
+    attrs = {"data-mod-drop": str(o.route.dst), "data-mod-track": str(o.route.track ?? 0), "data-mod-pad": str(o.route.pad ?? 0)}
+  end
   return {
     t: "div",
     c: "hw-spl",
+    a: attrs,
     drag: {
       kind: "hwcontrol", control: kind, lbl: lbl, lo: lo, hi: hi, step: step_sz, val: val,
       def: o.def != none ? o.def : val, txt: fmt_txt != none ? str(fmt_txt) : none,

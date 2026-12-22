@@ -227,13 +227,13 @@ def render_raw_perform(song_d, st, ctx)
         ]),
         p_el("div", "raw-pair", [
           p_slider("LEVEL", 0, 100, 1, d_lvl, str(d_lvl) + "%", {do: "perf_dj_param", deck: d_id, field: "level", quiet: true}, {col: d_col, def: 85}),
-          p_slider("PITCH", -8, 8, 0.2, d_pitch, (d_pitch > 0 ? ("+" + str(d_pitch)) : str(d_pitch)) + "%", {do: "perf_dj_param", deck: d_id, field: "pitch", quiet: true}, {col: "#FFB800", def: 0})
+          p_fader("PITCH", -8, 8, 0.2, d_pitch, (d_pitch > 0 ? ("+" + str(d_pitch)) : str(d_pitch)) + "%", {do: "perf_dj_param", deck: d_id, field: "pitch", quiet: true}, {def: 0, unit: "%", vertical: false})
         ])
       ]))
     end
     body = [
       p_grid("cpu-grid", deck_cards, none),
-      p_slider("CROSSFADER (A <-> B)", 0, 100, 1, xf, str(xf) + "%", {do: "perf_dj_param", deck: "xf", field: "xf", quiet: true}, {col: "#1D5BFF", def: 50})
+      p_el("div", "raw-card", [p_fader("A TO B", 0, 100, 1, xf, str(xf) + "%", {do: "perf_dj_param", deck: "xf", field: "xf", quiet: true}, {name: "CROSSFADER", def: 50, unit: "%", vertical: false})])
     ]
   else
     let zones = type(song_d.zones) == "list" ? song_d.zones : []
