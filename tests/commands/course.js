@@ -1,7 +1,7 @@
 // COURSES (docs/STELLATE88.md 54.2): a course run from its commands alone, a phase at a time, each one undo step; its
 // examples holding their own checks; a wrong line marked and NEXT held back, a right one passing; SKIP, BACK, STOP;
-// the console's word; the card and its strip on both screens, and LO-RES's COURSES card by touch. What is done kept
-// between visits and RESUME; NEW CANTUS; the nearest mend and TRY THE MEND; HEAR on the transport; LO-RES SHOW fitted.
+// the console's word. What is done kept
+// between visits and RESUME; NEW CANTUS; the nearest mend and TRY THE MEND; HEAR on the transport.
 'use strict';
 module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, K = window.S88K, A = window.S88App, C = window.S88C, Doc = window.S88Doc, U = window.S88State.U, P = window.S88Spl;

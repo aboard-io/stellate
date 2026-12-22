@@ -1,6 +1,6 @@
 // MOTION and SOLID, the picture programs that move (docs/ROADMAP.md 2): their types, loose where the cores are plain
 // data and arithmetic. The cores: ui/os/app/motion-core.js, solid-core.js; the scenes in the song, the commands and
-// the source: ui/os/app/motion.js; the views: ui/os/hires/pages/v-motion.js, ui/os/lores/lo-motion.js.
+// the source: ui/os/app/motion.js.
 
 /** a key: the whole pose at a time in sixteenths */
 interface MotionKey { t: number; x: number; y: number; z: number; s: number; r: number; rx: number; ry: number; p: number; ease: string; wait: number; [k: string]: any }
@@ -40,27 +40,6 @@ interface MotionApp {
 interface S88SolidLibApi { [k: string]: any }
 interface Window { S88Motion: S88MotionApi; S88Solid: S88SolidApi; S88SolidLib: S88SolidLibApi }
 interface S88AppApi { motion: MotionApp }
-interface S88ScreenApi {
-  openPictureScript(name:string,ch?:number,clip?:{ch:number;bar:number}):void;
-  wipeChoice(k:number|null,id:number):{cmd:string,args:CommandArgs,tip:string,click:()=>void};
-  wipeScriptButton(id:number,ch:number):ButtonOpts|null;
-  chipPictures():(ReturnType<S88ScreenApi["newTitle"]> & {hint:string;tip?:string})[];
-  newTitle():{label:string;icon:string;cmd:string;args:CommandArgs;act:()=>void};
-  backdropButton(generator:number,clip?:{ch:number;bar:number}):ButtonOpts|null;
-  editorPreview(kind:string,touch?:boolean):ButtonOpts;
-  layerDefaults(paint:boolean):{label:string;cmd:string;args:{ch:number}}[];
-  layerEye(s:Song,ch:number):ButtonOpts;
-  sequenceScene(ch:number,k:number|null):{label:string;icon:string;edit:ButtonOpts|null}|null;
-  pixelScriptButton(ch:number,key:string):ButtonOpts|null;
-  pictureAction(current:boolean): ButtonOpts;
-  pictureControls(d:PictureDraft,x:number,y:number,w:number,scene?:boolean):number;
-  pictureFrame(draft:PictureDraft,x:number,y:number,w:number,h:number): MotionFrame;
-  sceneStrip(x:number,y:number,w:number,h:number):void;
-  sceneItems<T extends {args?:CommandArgs}>(items:T[]): (T & {thumbnail?:()=>RgbaCanvas|null})[];
-  sceneStill(s: Song, k: number, at: number): RgbaCanvas | null;
-  /** the views of VID a program brings: its canvas and its panel, by the view's name */
-  vidViews: Record<string, { canvas(x: number, y: number, w: number, h: number): void; panel(x: number, y: number, w: number, h: number): void }>;
-}
 interface UiState { motion?: { scene: number; sel: number; at: number; tool: string; tab: string } }
 interface VidVideo { motion?: (MotionScene | null)[] }
 interface VidApi {

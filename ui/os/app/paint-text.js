@@ -1,6 +1,6 @@
 // STELLATE 88 core: PAINT's TEXT (docs/STELLATE88.md 43.18): words set in the type ROM's faces and TYPE CARTRIDGE 1's
 // (43.10, 43.13), coloured, outlined and shadowed, then pixels like the rest. The letters are the chip's: the core asks
-// for them through a hook (PT.typeset, filled by the screen from the VSE-88's own type, os/hires/vid.js), so a word set
+// for them through a hook (PT.typeset, filled by the screen from the VSE-88's own type), so a word set
 // here is the same letters WORDS draws. The words become a brush (PT.text.brush): the face in the colour, OUTLINE and
 // SHADOW in the background colour, its key a colour it does not use. The TEXT tool puts it down at a press, in its
 // own colours; AS A BRUSH picks it up, so it can be drawn with, turned, or flown in with MOVE. The settings are the

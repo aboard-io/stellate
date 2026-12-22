@@ -1,5 +1,5 @@
 // STELLATE 88 core: PAINT's brush you pick up, the colour picker and MAGNIFY (docs/STELLATE88.md 43.18), the model, the
-// tools and the commands (os/hires/pages/v-paint-brush.js draws the BRUSH panel and the brush under the pointer).
+// tools and the commands.
 // BRUSH: a box dragged over the picture is picked up as the brush (raster.js R.grab, its key the background colour, its
 // handle in the middle), then drawn with as any brush is: in MATTE its own colours, in COLOUR its shape in the colour.
 // CUT OUT leaves the box filled with the background colour (one undo step); without it nothing in the song changes.
@@ -107,7 +107,7 @@ PT.tool({ key: 'BRUSH', name: 'BRUSH', icon: 'pickup', order: 80, kind: 'shape',
     { key: 'cut', label: 'CUT OUT', tip: 'The box you pick up is left filled with the background colour', def: 0, max: 1, list: ['OFF', 'ON'] }] });
 PT.tool({ key: 'PICK', name: 'PICK', icon: 'dropper', order: 82, kind: 'click', cmd: 'paint.pick', cursor: 'cross', tip: 'Press on the picture to draw in the colour there' });
 PT.tool({ key: 'MAGNIFY', name: 'MAGNIFY', icon: 'magnifier', order: 84, kind: 'click', cmd: 'paint.magnify', cursor: 'cross', tip: 'Press to magnify twice as much about that point, and at 4X to see it all' });
-// ======================================================================= the panel (its drawing: V.paintPanels.BRUSH)
+// ======================================================================= the panel
 PT.panel({ key: 'BRUSH', name: 'BRUSH', tip: 'Your brush, its changes, and how much the picture is magnified', order: 10 });
 // ======================================================================= the commands
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);

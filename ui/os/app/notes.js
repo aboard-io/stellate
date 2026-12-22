@@ -1,4 +1,4 @@
-// STELLATE 88 core: NOTES, the pattern in front: notes, lanes, subs, mangles (docs/STELLATE88.md 4, 16, 32) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-notes.js, which draws them.
+// STELLATE 88 core: NOTES, the pattern in front: notes, lanes, subs, mangles (docs/STELLATE88.md 4, 16, 32) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -97,7 +97,7 @@ const rhythmWrite = (c, a, at) => { const row = rhythmRow(c, a), q = rhythmCube(
   const old = c.pat.notes.map((x, i) => x.n === row && x.s < n ? i : -1).filter(i => i >= 0), d0 = O.applyAll(c.s, E.removeNotes(c.s, c.t, c.p, old));
   U.roll.sel = []; Host.say('DENSITY ' + hits.length + ' OF ' + n + ' · SYNC ' + Math.round(at[1]) + ' · TURN ' + RH.turnOf(at[2], n));
   return E.removeNotes(c.s, c.t, c.p, old).concat(E.addNotes(d0, c.t, c.p, hits.map(st => newNote(st, row, { v: 100 })))); };
-// the rhythm cube's choices, for a menu (HI-RES NOTES) or a sheet (LO-RES PATTERN): the row's nearest place, the
+// the rhythm cube's choices, for a menu: the row's nearest place, the
 // density swept, a few places (Euclid's, the beat, the 3-3-2), the feels, the clock at a section
 A.rhythmItems = c => { const row = rhythmRow(c, {}), pl = A.rhythmPlace(c, {}), n = pl.n, d = RH.density(pl.at[0], n), pad = c.drum ? { pad: row } : { n: row };
   const name = c.drum ? A.padName(c.tr, row) : M.noteName(row), at = (/** @type {number} */ k) => Math.round(k * 127 / n);
@@ -216,7 +216,6 @@ const dstLabel = (/** @type {CommandCtx} */ c, /** @type {string | null | undefi
 const laneName = (/** @type {CommandCtx} */ c, /** @type {number} */ j) => c.pat.lanes[j] ? dstLabel(c, c.pat.lanes[j].dst) : '';
 A.laneDsts = c => laneDsts(c || C.ctx());
 A.laneDstLabel = (dst, c) => dstLabel(c || C.ctx(), dst);
- // (LO-RES lists them too)
 const laneArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => c.pat.lanes.length ? { j: rnd(r, c.pat.lanes.length) } : null;
 // a mangle chain: the pattern's (NOTES), or an operator's (SOUND's MANGLE tab; a.op the operator, docs/STELLATE88.md 30).
 // The same commands and the same strip edit both; an operator's chain holds at most M.MAX_OP_MANGLES and has no lanes

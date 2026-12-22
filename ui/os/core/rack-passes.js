@@ -73,7 +73,7 @@ const moves = (/** @type {any} */ g) => {
 const matrix = (/** @type {any} */ g) => {
   if (!g.matrix || !g.matrix.set) return;
   /** @type {Map<string, { port: number, n: any, from: { id: string, port: number, ctl: () => { id: string, port: number }, sound: boolean }[] }>} */ const taken = new Map();
-  let k = 0; const make = (/** @type {string} */ type, /** @type {any} */ p) => { const id = '_l' + k++; g.nodes.push({ id, type, x: 0, y: 0, p: p || {} }); return id; };
+  let k = 0; const make = (/** @type {string} */ type, p = /** @type {any} */ ({})) => { const id = '_l' + k++; g.nodes.push({ id, type, x: 0, y: 0, p }); return id; };
   const join = (/** @type {any} */ a, /** @type {string} */ to, /** @type {number} */ i) => g.wires.push({ from: a.id, out: a.port, to, in: i });
   for (const l of root.S88RackMatrix.lines(g)) {
     if (!l.outs.length || !l.ins.length) continue;

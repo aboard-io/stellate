@@ -1,5 +1,5 @@
-// STELLATE 88 core: HELP, the machine's manual (roadmap 11): the logic and commands, no drawing
-// (os/hires/pages/v-help.js draws it). The manual is data: ui/manual/<chapter>.json, one a page of the machine and
+// STELLATE 88 core: HELP, the machine's manual (roadmap 11): the logic and commands, no drawing.
+// The manual is data: ui/manual/<chapter>.json, one a page of the machine and
 // THE MACHINE for what is everywhere (each its lead, its paragraphs, its areas with the commands that live there, its
 // how-tos), ui/manual/icons.json (every icon, what it is a picture of: tools/make_icons.mjs writes it).
 // Every command a person can run is in one chapter's area, so the manual cannot fall behind the machine. F1 (or ?) over

@@ -9,7 +9,7 @@
 // starts on the song's first beat), so the screen draws the beats and the training reads how close two decks are.
 // A deck goes round (its song loops), so a record never runs out while you practise.
 // Without an engine off line (a test, a port without one) a deck loads silent and keeps time all the same.
-// No drawing here: HI-RES draws the page (os/hires/pages/v-dj.js) and the training (v-room-surfaces.js).
+// No drawing here.
 const A = window.S88App, C = window.S88C, U = window.S88State.U, M = window.S88, Host = window.S88Host;
 const E = window.S88Edits;
 const RATE = 48000, MAX_BARS = 64, PEAKS = 600, FINE = 32; // (FINE peaks a beat: the close view)
@@ -237,7 +237,7 @@ const go = Host.go;
 Host.go = (/** @type {string} */ k, /** @type {any[]} */ ...rest) => { const r = /** @type {any} */ (A.room && A.room()); if (k !== 'dj' && !(k === 'studios' && r && r.surface === 'dj')) { stop(0); stop(1); } return /** @type {any} */ (go)(k, ...rest); };
 
 // ======================================================================= DJ TRAINING: the room surface "dj"
-// A lesson on the same decks, one control at a time (the words: ui/spl/libraries/room.spl; drawn by v-dj.js). A step
+// A lesson on the same decks, one control at a time (the words: ui/spl/libraries/room.spl). A step
 // names the controls it shows (`controls`: "play0", "play1", "nudge1", "pitch1", "low0", "low1", "xf"), how the decks
 // stand when it starts (`set`: acts), and what done is (`check: {dj: [...]}`):
 //   ["playing", k]      deck k is playing            ["one", tol]     B's bar within TOL beats of A's (dropped on the one)

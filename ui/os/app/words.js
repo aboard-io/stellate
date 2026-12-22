@@ -1,4 +1,4 @@
-// STELLATE 88 core: WORDS, the lyrics over the notes (docs/STELLATE88.md 21 and 40) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/words.js, which draws them.
+// STELLATE 88 core: WORDS, the lyrics over the notes (docs/STELLATE88.md 21 and 40) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -156,7 +156,7 @@ C.defs('notes', [
       choices: c => ['ITS OWN'].concat(M.song.tracks.map((x, k) => k === (c || C.ctx()).t ? '(' + x.name + ')' : x.name)) },
     gen: (c, r) => ({ value: rnd(r, M.song.tracks.length + 1) }) },
 ]);
-// ======================================================================= the words above the notes (NOTES's roll, LO-RES's)
+// ======================================================================= the words above the notes (NOTES's roll)
 // Each onset's word sits on its top note's top edge (a chord shares it); a note with a word of its own shows it above
 // itself, moved along when another word is in the way. A melisma is a line from the syllable before to the note's end,
 // as in sheet music. Words come from the notes (or, singing another track's words, from what the engine says).
@@ -181,25 +181,10 @@ W.labels = c => {
   return out;
 };
 W.shows = tr => !!tr && tr.mode !== 3 && (W.sings(tr) || tr.patterns.some(q => q.notes.some(n => n.w || n.ph)));
-const LH = 11;
 // ======================================================================= typing the words in place (spec 21.x)
-// A click on a word (or a double click on its note) puts a field there, as in notation software. Space keeps it and
-// goes to the next note; a hyphen keeps it as going on ("hal-") and goes on; Tab and shift-Tab go to the next or the
-// one before with no change; Enter or Escape finishes; the arrows at the field's ends go along. In a chord the next
-// note is the one in the same place (a line of its own), else the top. A typing session is one undo step; words live
-// on the notes, so LYRIC shows the same text at once and a part singing these words follows.
-W.EDIT = 'wd.edit';
-const allChosen = (/** @type {KitEdit} */ ed) => !!ed.value && Math.min(ed.anchor, ed.caret) === 0 && Math.max(ed.anchor, ed.caret) === ed.value.length;
-// what is typed, onto the note (one undo step for the session)
-W.put = (i, v) => { const e = U.words.edit, c = C.ctx(); if (!c.pat.notes[i]) return; const t = String(v).trim(); if (t === own(c, i)) return; C.exec('note.word', { i, value: t }, { merge: e ? 'words:' + e.s : null }); };
 // a typing session is one undo step: the store's seal (at each key's release) waits until it ends
 { const seal0 = Doc.seal; Doc.seal = () => { if (W.editing()) return; seal0(); }; }
-// ======================================================================= the word picked: a strip in NOTES's tool row
-// WORDS (a menu: LYRIC, SAY IT, the language, the words of another track); with a word picked: the word (a click types
-// it), its sounds, where they came from, how early its consonants come, SAY IT AS (the song's own way, the dictionary's
-// others, back to the dictionary's), and x to put it away. Returns the width it took.
-/** @type {Record<string, string>} */
-const SRC_SHORT = { D: 'DICTIONARY', R: 'LETTERS', L: 'LATIN', J: 'KANA', S: 'THIS SONG', N: 'ITS OWN', '-': 'CARRIED ON', _: 'A BREATH' };
+// ======================================================================= the menus: WORDS (LYRIC, SAY IT, the language, the words of another track) and SAY IT AS
 W.menuItems = c => {
   const lang = W.lang(c.tr), from = c.tr.wordsFrom;
   return /** @type {MenuItem[]} */ ([{ cmd: 'words.open', label: 'LYRIC…' }, { cmd: 'voice.say', label: 'SAY IT' }, { sep: true, label: 'LANGUAGE' }])
@@ -212,10 +197,8 @@ W.pronItems = (c, word, x) => {
   return /** @type {MenuItem[]} */ ([{ cmd: 'words.pron', args: { word }, label: 'SAY IT AS…' }, { cmd: 'words.unpron', args: { word }, label: 'AS THE DICTIONARY HAS IT' }])
     .concat((pr.alts || []).filter(a => a !== x.wph).map(a => ({ cmd: 'words.pron', args: { word, value: a }, label: a })));
 };
-// ======================================================================= the syllable a note shows (LO-RES's roll)
+// ======================================================================= the syllable a note shows
 W.label = (c, i) => { const L = W.labels(c).find(x => x.i === i || (!x.top && x.e === i)); return L ? L.txt : ''; };
 // the words a track sings, for a line of text (SOUND's button): its pattern's syllables joined
 W.summary = tr => { const q = tr.patterns[tr.cur || 0] || tr.patterns[0]; if (!q || !q.notes.length) return ''; return W.lineText(q, W.onsets(q)); };
-// what the page's drawing reads
-A.wordsParts = { W, clamp, localNote, own, sharedOf, LH, allChosen, SRC_SHORT };
 })();

@@ -1,4 +1,4 @@
-// STELLATE 88 core: PERFORM, the moves and the TRANSITION (REMIX in the code; docs/STELLATE88.md 15 and 26) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-perform.js, which draws them.
+// STELLATE 88 core: PERFORM, the moves and the TRANSITION (REMIX in the code; docs/STELLATE88.md 15 and 26) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -54,7 +54,7 @@ const SLICES = ['SHRINK', '1/4', '1/8', '1/16', '1/32'];
 const LENS = ['1/4', '1/2', '1', '2', '4', '8'], LEN_BARS = M.REMIX_BARS;
 const RX = () => U.perform.remix;
 function remixStop() { const x = RX(); x.mode = null; L.api('remixStop'); L.api('stutter', false, 2, x.mix); }
-const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()); // (the toolkit's K.now)
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 // the engine's word on the TRANSITION (M.status.remix): running, or handing back
 const rxRunning = () => { const r = M.status && M.status.remix; return !!r && (r.state === 'RUNNING' || r.state === 'ENDING'); };
 // sixteenths as the panel says them: bars, else beats

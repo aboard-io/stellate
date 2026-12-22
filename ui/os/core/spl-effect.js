@@ -2537,7 +2537,7 @@ end`);
   //             the period read is the last whole one, after the effect has started to sound
   //   field     a centred noise in (every frequency, so no one delay's comb leans it): the left and right levels, the
   //             pan (-1 left to 1 right) and the width (0 the sides alike, 0.5 unrelated, 1 opposite)
-  // o.peek: the picture kept for these knobs, or null, never measured (a page measures at most once a frame: K.picture.measure)
+  // o.peek: the picture kept for these knobs, or null, never measured (a page measures at most once a frame)
   // o.draft: a quarter of the work (taps at 8 kHz), for a page that measures again while a handle is dragged, so a
   // frame never waits on the whole measure; the whole one taken when the drag lets go (a first probe takes up to about
   // 100 ms, a draft about a quarter of that)

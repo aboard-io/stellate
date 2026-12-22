@@ -1,5 +1,5 @@
 // STELLATE 88 core: the song (spec 48). Its own values (tempo, swing, key, scale, name) and its history (undo and
-// redo), as commands: no drawing. Every surface shows the same; HI-RES has them up top, LO-RES in its frame.
+// redo), as commands: no drawing. Every surface shows the same.
 (function () {
 'use strict';
 const Host = window.S88Host;

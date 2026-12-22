@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 // STELLATE 88: THE DRUM AND BASS ROOM (the room surface "dnb"; its lesson ui/spl/studios/drum-and-bass.spl, its
-// instruments ui/spl/racks/dnb-rig.spl; drawn by os/hires/pages/v-dnb.js and, for a finger, os/lores/lo-dnb.js).
+// instruments ui/spl/racks/dnb-rig.spl).
 // A BREAK, cut into its hits: each SLICE is one moment of the break (a kick and the hat over it, a ghost snare...), made
 // a pad of the drum track (its sounds layered on the pad, the pads one choke group, so a slice cuts the one before as
 // a sampler's slices do). No recorded break ships with the machine, so the break is the drum machine's own: the slices

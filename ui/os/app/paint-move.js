@@ -6,7 +6,7 @@
 // the brush comes from far away and lands at HERE. The settings are the screen's (U.paint.opt.MOVE). DRAW THE MOVE draws
 // it into the slot's frames from the one shown on, adding the frames it needs (copies of the picture's last), as one
 // command and one undo step. The MOVE tool puts HERE with a press; the view draws every step's outline over the canvas
-// while the panel is open, and PLAY flips through the frames (os/hires/pages/v-paint-move.js). No drawing here.
+// while the panel is open, and PLAY flips through the frames. No drawing here.
 (function () {
 'use strict';
 const Host = window.S88Host;

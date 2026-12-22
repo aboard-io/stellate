@@ -2,7 +2,7 @@
 // Registers A.roomKinds.sdk (surface: "sdk") so SPL studio scripts and LLMs can compose
 // real musical UI components (note_editor, fifths, chord_editor, chord_lane, chord_voices,
 // rack, knobs, mixer, keyboard, xy_pad, video, actions, text) inside declarative layouts
-// (split_h, split_v, panel, tabs) across desktop PIXEL/MODERN and mobile LO-RES.
+// (split_h, split_v, panel, tabs) on a desktop or a phone.
 (function () {
 'use strict';
 const A = window.S88App, C = window.S88C, M = window.S88, U = window.S88State.U, L = window.S88L, Host = window.S88Host;

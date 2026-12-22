@@ -1,4 +1,4 @@
-// app-a's members of the app (S88App) and the screen (S88V), for TypeScript's checker. Not loaded by the page.
+// app-a's members of the app (S88App), for TypeScript's checker. Not loaded by the page.
 // The members its files define: app/notes.js, app/video.js, app/mix.js, app/table.js, app/desk.js, app/blocks.js, app/chords.js, app/common.js, app/arrange.js, app/song.js.
 
 // ======================================================================= common.js: what every page shares
@@ -6,8 +6,8 @@
 /** a command known to run (C.get of one that has a run) */
 type RunnableCommand = CommandSpec & { run(ctx: CommandCtx, args: CommandArgs): CommandResult };
 
-/** a page of the screen (A.add): its key, its tab's name, icon and tip, the page whose tab it sits under, its drawing */
-interface ScreenPage { key: string; name: string; icon: string; tip: string; parent?: string; draw(r: Rect): void }
+/** a place a script can name (A.add): its key, name, icon and tip */
+interface ScreenPage { key: string; name: string; icon: string; tip: string }
 /** where a preset goes (A.presetPicker, A.presetOps) */
 type PresetFor = 'kit' | 'pad' | 'patch' | 'insert' | 'fx' | 'mangles' | 'grooves' | 'library' | 'voice' | 'op';
 /** where you are, for the presets: what for (omitted: the track's sound), the track, a slot, a pad, an operator's MANGLE
@@ -126,7 +126,7 @@ interface LibClip {
 }
 /** VID's state (U.vid): the channel whose card shows, the view, WIPES' family, page and cue, FULL, BLOCKS' box, the clip slot,
  *  the library's film and its FRAMES */
-type VidUi = NonNullable<UiState['vid']> & { libN?: number; boxPg?: number; tryW?: number; wipePer?:number; showMusic?: boolean; scrub?: number; scrubStopping?: boolean; scoreBars?: number; timeBars?: number; timelineStart?: number };
+type VidUi = NonNullable<UiState['vid']> & { libN?: number; boxPg?: number; wipePer?:number; showMusic?: boolean; scrub?: number; scrubStopping?: boolean; scoreBars?: number; timeBars?: number; timelineStart?: number };
 /** a word sung: its text and its syllables' notes, where each sits in it */
 interface VidWord { text: string; parts: { n: Note; from: number; len: number }[] }
 /** a karaoke line: its text and its syllables (step, length, where in the text) */
@@ -144,14 +144,14 @@ interface VidPreviewScene { backdrop?:string; slot?:number; generator?:number; t
 interface VidTrial { page:number; args:CommandArgs; k:number; value:number; next:VidCue; before:boolean }
 interface VidLoopPreview { mix?:{ch:number;bar:number}; trial?:VidTrial; scene?:VidPreviewScene; sampling?:boolean; at:number; count:number; total:number; fps:number; start:number; step:number; peak:number; layers:number[] }
 interface VidMeter { cost:number; layers?:number[]; fps: number; rate: number; next: number; budget: number; [k: string]: unknown }
-/** the VSE-88 (A.vid): the song's video and the chip's driver (os/app/video.js; the chip's part os/hires/vid.js) */
+/** the VSE-88 (A.vid): the song's video and the chip's driver (os/app/video.js; the chip's part os/video/driver.js) */
 interface PixelFrame { readonly position:number; testCard?:boolean; compare?(bypass:boolean):PixelFrame; advance(now:number):Uint8Array|null; w:number; h:number; rgba:Uint8Array; cost:number; budget:number }
 type PixelPlan = {title?:string;ch:number;knobs:Record<number,number>} & (
   {backdrop?:undefined;seed?:never;program:MicroProg} |
   {backdrop:string;seed:number;program:{kind:'BACKDROP';name:string;graph?:never;knobs?:never;about?:never}}
 );
 interface EffectDraft {
-  design?:MicroProg; controlLine?:number; wave?:Float32Array[];
+  design?:MicroProg; wave?:Float32Array[];
   bandMeter?:[number[],number[]]; bandPreview?:BandPreview; heardBand?:number;
   spectrum?:{hz:number; binHz:number; limit:number; levels:Float32Array};
   bpm:number; samplesPerBeat:number; scopeSamples:number; scopeMs?:number;
@@ -207,7 +207,7 @@ interface VidApi {
   cueDelOps(s: Song, k: number): Op[];
   cueSetOps(s: Song, k: number, key: string, value: unknown): Op[];
   cueNow(s: Song, pos: number): number[];
-  singing(): boolean; sing(on: boolean): Promise<boolean>; singBars: { start: number; len: number; note: number }[]; singTake(bars: { start: number; len: number; note: number }[], ms: number): void; singLine(ms: number, bpm: number): { x: number; y: number; hit: boolean; gap: boolean }[]; drawSing(x: number, y: number, w: number, h: number): void;
+  singing(): boolean; sing(on: boolean): Promise<boolean>; singBars: { start: number; len: number; note: number }[]; singTake(bars: { start: number; len: number; note: number }[], ms: number): void; singLine(ms: number, bpm: number): { x: number; y: number; hit: boolean; gap: boolean }[];
   cueWordsNow(s: Song, pos: number): number[]; cueText(s: Song, ch: number, pos: number): string; cueWordsOps(s: Song, bar: number, ch: number, text: string): Op[];
   exportStep?: number;
   pictureName(s: Song, source?: string, limit?: number, suffix?:string): string;
@@ -311,7 +311,7 @@ interface VidApi {
   WIPE_COUNT: number; ICON_W: number; ICON_H: number;
   familyOf(f: number): number[];
   iconRGBA(i: number, pos: number, e?: VidEdge | null): Uint8Array | null;
-  // the chip's part (os/hires/vid.js)
+  // the chip's part (os/video/driver.js)
   cartIn(): boolean;
   setCart(on: boolean): void;
   cartMissing(s: Song): string[];
@@ -340,7 +340,6 @@ interface VidApi {
   startPreview(scene?:VidPreviewScene,trial?:VidTrial,mix?:boolean):void;
   previewScenes(s:Song,limit?:number):{cmd:string;args:CommandArgs;label:string;hint?:string;icon:string}[];
   stopPreview():void;
-  syncPreview():void;
   layerBlock(s:Song,i:number):{label:string;short:string;cmd:string;action:string;tip:string}|null;
   opacity(i: number): number;
   note(i: number): number;
@@ -348,15 +347,14 @@ interface VidApi {
   checksum(): number;
   /** the song's degrees as the chip's 1024ths of a turn (43.19) */
   turn(d: number | undefined): number;
-  canvas(): HTMLCanvasElement | null;
+  /** the picture now, as bytes; fresh: a new one was drawn since it was last asked */
   rgba(): Uint8Array | null;
+  fresh(): boolean;
   wipeName(i: number): string;
   wipeFamilies(): number;
   wipeFamily(i: number): number;
   familyName(f: number): string;
   ramp(i: number): Uint8Array | null;
-  icon(i: number): HTMLCanvasElement | null;
-  iconRunning(i: number, now: number, e?: VidEdge | null): HTMLCanvasElement | null;
 }
 /** a track sent to a channel, as the chip follows it: the pattern's key, the channel, where it is, its loop, the notes on */
 interface VidFollow { key: string; ch: number; pos: number; cyc: number; on: { n: number; end: number }[] }
@@ -396,19 +394,12 @@ interface BlocksAd { name: string; bpm: number; bars: number; lines: string[]; m
 /** a box's fields that are words, and that are numbers */
 type BoxTextKey = 'bg' | 'kind' | 'font' | 'look' | 'text' | 'crawl' | 'music' | 'len';
 type BoxNumKey = 'seed' | 'speed' | 'secs' | 'bars' | 'wipe' | 'every' | 'skip';
-/** BLOCKS on the air (U.channel): the box on and the one before, its start and end, the loop, the log, the song kept */
-interface ChannelState {
-  previousMs?:number; on: number; at: number; prev: number; t0: number; until: number; loop: number; log: string[]; kept: string | null;
-  keptSong?: Song | null; making: number; fails: number; playing: string; pending?: Promise<unknown>;
-}
-/** the chip's crawl */
-interface ChannelCrawl { text: string; speed: number; bg: number; fg: number }
-/** BLOCKS (A.channel): the boxes and the night on the air (os/app/blocks.js; the chip's part os/hires/channel.js) */
+/** BLOCKS (A.channel): the boxes and their videos (os/app/blocks.js) */
 interface BlocksChannel {
   PER: number; pages(): number; page(): number;
   MAX: number; KINDS: string[]; BACKS: string[]; SECS: [number, number]; LENS: string[];
   msOf(b: ChannelBox, song: Song | null | undefined): number;
-  WIPE_MS: number; LOG: number; STATION: string;
+  WIPE_MS: number; STATION: string;
   first(): ChannelBox[];
   boxes(): ChannelBox[];
   persisted:boolean;
@@ -423,40 +414,12 @@ interface BlocksChannel {
   presetsOf(b: ChannelBox): VidPreset[];
   videoOf(b: ChannelBox, prev?: ChannelBox | null, p?: number, ms?: number, previousMs?:number): VidVideo;
   ADS: BlocksAd[]; adNames(): string[]; adOf(b: Partial<ChannelBox>): BlocksAd; adMs(ad: BlocksAd): number; adPos(ad: BlocksAd, ms: number): number; adVideo(ad: BlocksAd, ms: number): VidVideo;
-  thumb(n: number): HTMLCanvasElement | null;
-  st(): ChannelState;
-  on(): boolean;
-  kept(): Song | null;
-  crawl: ChannelCrawl | null;
-  stop(): void;
   /** the number fields' ranges, for C.bind */
   RANGES: Record<string, NonNullable<CommandSpec['range']>>;
   musics(): string[];
-  // the chip's part (os/hires/channel.js)
-  preview(n: number): VidVideo | null;
-  grab(): void;
-  bandFor(b: { music: string }, n: number, loop: number): Promise<SongData>;
-  step(now: number): boolean;
-  start(now: number): Promise<unknown> | undefined;
 }
-/** BLOCKS' parts the chip's part reads (A.blocksParts) */
-interface BlocksParts {
-  B: BlocksChannel;
-  box(o?: Partial<ChannelBox> | null): ChannelBox;
-  save(): void;
-  edit(n: number, f: (b: ChannelBox, l: ChannelBox[]) => void): void;
-  hash(a: number, b: number): number;
-  thumbs: (HTMLCanvasElement | null)[];
-  log(line: string): void;
-  nextOf(n: number, loop: number): { i: number; loop: number } | null;
-  ahead: Map<string, Promise<SongData>>;
-  music(b: ChannelBox, n: number, loop: number): Promise<void>;
-  rnd(r: () => number, n: number): number;
-  boxGen(f?: ((c: CommandCtx, r: () => number) => CommandArgs) | undefined): (c: CommandCtx, r: () => number) => CommandArgs | null;
-  pick(id: string, key: BoxTextKey, label: string, list: () => string[], tip: string): CommandSpec;
-  num(id: string, key: BoxNumKey, label: string, min: number, max: number, tip: string): CommandSpec;
-  text(id: string, key: BoxTextKey, label: string, max: number, tip: string): CommandSpec;
-}
+/** what the tests read of BLOCKS (A.blocksParts): the box to play after box n, and in which loop */
+interface BlocksParts { nextOf(n: number, loop: number): { i: number; loop: number } | null }
 
 // ======================================================================= desk.js: the MXA-88 desk
 /** what an insert command addresses: a track's slots ({t, slot}), a GROUP's ({g, slot}) or a pad's one ({t, pad, slot 0}) */
@@ -666,7 +629,7 @@ interface S88AppApi {
   cellLoops(s:Song,k:number,t:number):Pick<MenuItem,'cmd'|'args'|'icon'|'label'|'hint'|'tip'>[];
   loopSpan(section:Section,div:number|undefined,length:number,play?:string):{len:number;steps:number;tail:number;summary:string};
   sectionCycle(s:Song,k:number,tracks?:number[]):{period:number;bars:number;aligned:boolean;label:string;tip:string}|null;
-  sceneGuide(s:Song,k:number):{line:string,compact?:string,tip:string,action:ButtonOpts|null}|null;
+  sceneGuide(s:Song,k:number):{line:string,compact?:string,tip:string,action:MenuItem|null}|null;
   cellScope(s:Song,k:number,t:number,alone:boolean):{pattern:number,notes:number[],choices:number[],hint:string};
   /** THE FORM (arrange.js): each scene a place (DENSITY, ENERGY, BRIGHTNESS, 0..127), the sections a path through them */
   formOf(s:Song):{at:number[][];places:{x:number;y:number;z:number;time:number}[];barMs:number;fmt:((v:number)=>string)[];parts:number};
@@ -801,15 +764,9 @@ interface S88AppApi {
   // (common.js)
   /** the pages' old names (and hash routes) */
   ALIAS: Record<string, string>;
-  /** one gap between any two bars stacked in a column */
-  BAR_GAP: number;
-  /** the content area, logical pixels */
-  CR: Rect;
   /** why a page is closed ('' open), by key */
   PAGE_NEEDS: Record<string, () => string>;
   U: UiState;
-  /** the pages with no track list beside them */
-  WIDE: Record<string, number>;
   add(p: ScreenPage): ScreenPage;
   addTrack(o?: NonNullable<Init>): void;
   canRedo(): boolean;
@@ -818,7 +775,6 @@ interface S88AppApi {
   chordNotes(sym: string): number[];
   chords(): ChordBar[];
   commit(): void;
-  commonLo: { U: UiState };
   dispatch(ops: Op[], label?: string): boolean;
   drum(): boolean;
   dupTrack(i: number): void;
@@ -831,7 +787,6 @@ interface S88AppApi {
   noteName(n: number): string;
   page(key: string): ScreenPage | undefined;
   pageCmds(): void;
-  pageRect(): Rect;
   pageWhy(key: string): string;
   pages: ScreenPage[];
   patternIndex(t:number): number;
@@ -879,8 +834,6 @@ interface S88AppApi {
   insertOps(t: number, fn: (list: Insert[]) => Insert[]): Op[];
   redo(): string | null;
   undo(): string | null;
-}
-interface S88ScreenApi {
 }
 
 interface S88AppApi {

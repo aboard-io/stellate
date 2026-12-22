@@ -1,4 +1,4 @@
-// STELLATE 88 core: SAMPLE, the sampler (docs/STELLATE88.md 18) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-sample.js, which draws them.
+// STELLATE 88 core: SAMPLE, the sampler (docs/STELLATE88.md 18) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;

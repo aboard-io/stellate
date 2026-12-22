@@ -1,5 +1,5 @@
-// STELLATE 88 core: PAINT, the VSE-88's paint program (docs/STELLATE88.md 43.18): its model and commands, no drawing
-// (os/hires/pages/v-paint.js draws it, a view of VID). A picture is a slot of the clip memory: a clip's frames are its
+// STELLATE 88 core: PAINT, the VSE-88's paint program (docs/STELLATE88.md 43.18): its model and commands, no drawing.
+// A picture is a slot of the clip memory: a clip's frames are its
 // pages (an animation, a flipbook), its palette is the picture's 256 of 4,096, and index 0 is the key a KEY channel
 // lets the picture under show through. So a picture is played by a channel's CLIP source as any clip is, layered,
 // blended and wiped in the channel mixer, and counted against the clip memory.
@@ -191,7 +191,7 @@ PT.tool({ key: 'FILL', name: 'FILL', icon: 'fill', order: 90, kind: 'click', tip
   apply: (bm, pts, o) => { const p = pts[pts.length - 1]; if (p) R.flood(bm, p[0], p[1], o.fg); } });
 // ======================================================================= the panels
 // the right side's panels below the colours, each another file's (the palette's editor, MOVE, the TV's): its key, its
-// name and tip here, its drawing the screen's (V.paintPanels[key])
+// name and tip here, its drawing the screen's
 /** @type {PaintPanelSpec[]} */
 PT.panels = [];
 PT.panel = p => { const at = PT.panels.findIndex(q => q.key === p.key); if (at >= 0) PT.panels[at] = p; else PT.panels.push(p); PT.panels.sort((a, b) => (a.order || 0) - (b.order || 0)); return p; };

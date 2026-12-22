@@ -1,7 +1,6 @@
 // STELLATE 88 system software: the host (docs/STELLATE88.md 48). window.S88Host: what the machine's core (the song's
 // kernel, the commands, the screen's state: everything that is not drawing) asks of whatever shows it. The core never
-// calls a toolkit: it calls this, and each surface puts in its own. HI-RES and LO-RES (os/toolkit/kit.js) say a thing in the
-// toast and ask in a dialog drawn on the canvas; the accessible surface says it in a live region and asks with real
+// calls a surface: it calls this, and each surface puts in its own. A page says a thing in a live region and asks with real
 // buttons; a phone's native app with an alert and its own widgets. Until one is put in, the host does what a test or a
 // headless run wants: it keeps what was said, answers every question no, and its clock is the system's.
 //
@@ -56,6 +55,6 @@ Host.use = (/** @type {any} */ o) => { const was = /** @type {Record<string, any
 Host.headless = () => { impl = Object.assign({}, headless); };
 Host.nextFrame = () => { frameNo++; }; // (a headless run's frame: what was kept for one is asked again)
 for (const k of Object.keys(headless)) Host[k] = (/** @type {any[]} */ ...a) => impl[k](...a);
-// the core's small arithmetic, here so no core file needs the toolkit for it
+// the core's small arithmetic, here for every core file
 Host.clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => v < a ? a : v > b ? b : v;
 })();

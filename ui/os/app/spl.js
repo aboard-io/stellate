@@ -1,6 +1,6 @@
 // STELLATE 88 core: SPL's commands (docs/STELLATE88.md 53, roadmap 5): the script being written (U.spl.src), RUN (one
 // undo step, whatever it ran), the output and the line that failed, and a command inserted by its id. The language
-// is ui/os/core/spl.js (S88Spl); its editor is DESIGN's SCRIPT tool (os/hires/pages/v-design.js).
+// is ui/os/core/spl.js (S88Spl); its editor is DESIGN's SCRIPT tool.
 (function () {
 'use strict';
 const Host = window.S88Host;

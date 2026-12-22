@@ -1,5 +1,5 @@
 // PAINT's TEXT: words in the type ROM's faces, outlined and shadowed (docs/STELLATE88.md 43.18): its types, beside
-// ui/types/paint.d.ts. The model and commands: ui/os/app/paint-text.js; the panel: ui/os/hires/pages/v-paint-text.js.
+// ui/types/paint.d.ts. The model and commands: ui/os/app/paint-text.js.
 
 /** TEXT's settings: the words, the face (its place in vid.FONTS), the cap height, the outline's width and the shadow's
  * reach, in pixels */

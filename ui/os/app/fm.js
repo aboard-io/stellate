@@ -1,7 +1,6 @@
 // STELLATE 88 core: FM6 and FM4 (docs/STELLATE88.md 70), the voice an operator of either kind carries: its numbers edited
 // one at a time (fm.value), its banks read and written (S88Fm, os/core/fm.js) through a file, a drop or MIDI; the bank
-// page's bank of 32 (U.fmBank: listed, reordered, renamed, heard, sent to a track, saved). No drawing: HI-RES's editor
-// is V.fmPanel (v-fm.js) and its BANK view V.fmBankPanel, LO-RES's its FM and BANK views (lo-sound.js).
+// page's bank of 32 (U.fmBank: listed, reordered, renamed, heard, sent to a track, saved). No drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -99,8 +98,7 @@ A.fmAt = (/** @type {string} */ kind, /** @type {number} */ op, /** @type {strin
 };
 A.fmG = (/** @type {string} */ kind, /** @type {string} */ key) => F.AT[kind][key];
 
-// ======================================================================= the wide editor (HI-RES) and the operator shown
-// (SOUND draws an FM operator's card the width of all four while it is open: V.fmWideOp)
+// ======================================================================= the wide editor and the operator shown
 A.fmWideOp = () => { const k = U.fmWide, pt = A.patch(); return k != null && k >= 0 && U.fmWideT === U.track && pt && pt.ops[k] && isFm(pt.ops[k]) ? k : -1; };
 
 // ======================================================================= a voice as a sound, and in

@@ -208,9 +208,6 @@ module.exports = (H, assert) => {
     assert.match((await read(['{name:"AIR",role:"KEYS",sound:"BAD PATCH"}'])).error, /BAD PATCH/);
   };
 
-  // LO-RES's GENRES card (a card of MORE): find and open a genre, a new seed heard; its SKETCH by touch (the form a row of
-  // blocks, a section given a new progression and a new theme from its lists, a chord, the grids), RULES and ABOUT
-
   // a genre is a program (spec 54, step 6): ui/spl/genres/NAME.spl in the words of ui/spl/libraries/genres.spl, over the typed commands
 
   T['design: Ensemble opens the current DSP revision and preserves earlier copies'] = async () => {

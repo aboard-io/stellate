@@ -1,12 +1,8 @@
-// app-b's members of the app (S88App) and the screen (S88V), for TypeScript's checker. Not loaded by the page.
+// app-b's members of the app (S88App), for TypeScript's checker. Not loaded by the page.
 // The members its files define: app/words.js, app/mod.js, app/driver.js, app/sound.js, app/vid.js, app/perform.js, app/shell.js, app/voice.js, app/files.js, app/band.js, app/audio.js, app/sample.js, app/genres.js, app/cube.js, app/budget.js, app/gm.js.
 interface EffectTarget {where: InsWhere & {slot:number}; item: Insert; label:string}
 interface S88AppApi {
   W: WordsApi; // (words.js)
-  wordsParts: {
-    W: WordsApi; clamp(v: number, a: number, b: number): number; localNote(n: Note): WordInfo; own(c: CommandCtx, i: number): string;
-    sharedOf(c: CommandCtx, g: number[]): number; LH: number; allChosen(ed: KitEdit): boolean; SRC_SHORT: Record<string, string>;
-  }; // (words.js)
   /** the destination a control bound to this command moves, or null */
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
   /** a destination as a person reads it */
@@ -119,16 +115,12 @@ interface S88AppApi {
   /** a pad silent now (muted, or another soloed) */
   padMix(tr: Track, k: number): {mute:boolean,solo:boolean,off:boolean,status:string,icon:string|null};
   padOff(tr: Track | undefined, k: number): boolean; // (shell.js)
-  perf: ScreenPerf; // (shell.js)
   shellParts: {
     ROW1: number; ROW2: number; chart(): TransportState; sceneName(i: number): string; QW: string;
-    Z: ZoomState; zTwo(): { mx: number; my: number; d: number }; zBusy(e: PointerEvent): boolean; second(e: PointerEvent): boolean;
     Bt: BootLog; GUARD_MS: number;
   }; // (shell.js)
-  songMenu(): MenuItem[]; // (shell.js)
   /** the pitched tracks that do not follow the chords */
   unfollowing(s: Song): number[]; // (shell.js)
-  zoom: ZoomState; // (shell.js)
   /** the neutral tract's areas, glottis to lips (44 points, cm2) */
   TRACT_REST: number[]; // (voice.js)
   /** the vowels' places in the square, 0..127 a side */
@@ -152,7 +144,7 @@ interface S88AppApi {
   }; // (voice.js)
   /** the operator shown the width of all four in SOUND, -1 none */
   voiceWideOp(pt: Patch): number; // (voice.js)
-  /** a path's edits for K.cube (path.js) */
+  /** a path's edits, for a cube (path.js) */
   cubePathEdit(n: number): CubePathEdit;
   /** the song's PATHS library (os/app/path.js), the path chosen in it (-1 none), and a path's maths */
   pathLib(): LibPath[];
@@ -218,8 +210,6 @@ interface S88AppApi {
   patchCost(p: Partial<Patch> | null | undefined): number; // (budget.js)
   stealFlash(t: number): boolean; // (budget.js)
 }
-interface S88ScreenApi {
-}
 
 /** what the table pickers read of a song with cubes (cube.js: D.tableSets) */
 interface CubeSong { tables?: { name: string; frames: string[] }[]; cubes?: { name: string; media: number }[] }
@@ -232,7 +222,7 @@ type BandOrStub = Partial<BandApi> & Pick<BandApi, 'genres' | 'genre' | 'build' 
 interface GenreRow {
   study?: boolean; hands?: boolean; related?: string; references?: string[]; title?: string; author?: string; instrument?: string; listen?: string; returnCue?: string;
   score?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning;
-  tradition?: string; subj?: string; scale?: string; melody?: string;
+  tradition?: string; subj?: string; scale?: string; /** in the list, the name of the scale its melodies use; in a genre read whole, its tunes' parameters */ melody?: string | BandGenre['melody'];
   code?: string;
   name: string; family: string; place?: string; year?: number | number[]; bpm?: number; mode?: string; swing?: number; key?: number;
   parent?: unknown; plan?: string; tag?: string; sounds?: string[]; band?: Record<string, unknown>;
@@ -324,19 +314,6 @@ interface AdoptedSong {
   tracks?: ({ follow?: string; patterns?: { notes?: (Note | number[] | null)[] }[] } | null)[];
   progs?: ({ home?: Chord | null } | null)[];
 }
-/** the screen's drawing, timed (A.perf, shell/main.js): this second's frames and ms, and the last second's */
-interface ScreenPerf {
-  t0: number; frames: number; draw: number; vid: number; peak: number;
-  last: { fps: number; draw: number; vid: number; peak: number; busy: number } | null;
-}
-/** two fingers zooming the screen (A.zoom, shell/main.js): the scale and offset, the fingers down, the gesture */
-interface ZoomState {
-  s: number; x: number; y: number; t: Map<number, { x: number; y: number }>;
-  g: { s0: number; d0: number; L0: number; T0: number; w: number; h: number; ux: number; uy: number } | null;
-  lock: boolean;
-  /** (set by shell/main.js) back to fitting the window; the song's history before the first finger */
-  reset?: () => void; h0?: number;
-}
 /** a PERFORM control (A.PERF): k its perform id (M.paramIndex's key), the lane it writes (M.LANES' id), a short name;
  *  mid: zero (or flat) in the middle; eq: track.eq's field (its range and default set from EQ_DEF) */
 interface PerfDef {
@@ -376,9 +353,9 @@ interface WordInfo {
 interface WordSyl { w: string; ph?: string; word?: string }
 /** a word's sounds (W.pron): as sung here, where from, the dictionary's others, its rules */
 interface WordPron { word: string; ph: string; src: string; alts: string[]; rules: string }
-/** WORDS, the lyrics over the notes (A.W: os/app/words.js; the drawing's part os/hires/words.js) */
+/** WORDS, the lyrics over the notes (A.W: os/app/words.js) */
 interface WordsApi {
-  LANGS: string[]; LANG_NAMES: string[]; SRC: Record<string, string>; EDIT: string;
+  LANGS: string[]; LANG_NAMES: string[]; SRC: Record<string, string>;
   ver(): number; lang(tr: Track | null | undefined): string; sings(tr: Track | null | undefined): boolean;
   text(n: Partial<Note> | null | undefined): string; kindOf(n: Partial<Note>): number;
   notes(t: number, p: number): WordInfo[];
@@ -387,11 +364,10 @@ interface WordsApi {
   onsets(pat: Pattern, only?: number[] | null): number[][]; lineText(pat: Pattern, groups: number[][]): string;
   write(c: CommandCtx, idxs: number[], syl: (Partial<WordSyl> | null | undefined)[]): Op[]; retype(c: CommandCtx, i: number, value: unknown): Op[];
   target(c: CommandCtx, i: number): number; labels(c: CommandCtx): WordLabel[]; shows(tr: Track | null | undefined): boolean;
-  put(i: number, v: unknown): void; menuItems(c: CommandCtx): MenuItem[]; pronItems(c: CommandCtx, word: string, x: Partial<WordInfo>): MenuItem[];
+  menuItems(c: CommandCtx): MenuItem[]; pronItems(c: CommandCtx, word: string, x: Partial<WordInfo>): MenuItem[];
   label(c: CommandCtx, i: number): string; summary(tr: Track): string;
-  // (os/hires/words.js)
-  openLyric(c0?: CommandCtx | null): void; rollWords(c: CommandCtx, g: WordsRollGrid): void; editing(): boolean;
-  startEdit(i: number, sess?: number): boolean; bar(x: number, y: number, w: number): number;
+  // (stubs, until a page that shows the words fills them in)
+  openLyric(c0?: CommandCtx | null): void; editing(): boolean; startEdit(i: number, sess?: number): boolean;
 }
 interface S88AppApi {
   // (design.js: DESIGN, section 49)
@@ -420,11 +396,9 @@ interface S88AppApi {
   panelButtons:Record<string,string>;
   checkControls(widgets:ScriptWidget[],picture:boolean,origins?:WeakMap<object,number>):number;
   refreshPicture(draft:PictureDraft):Promise<void>;
-  showTouchPanel():void;
-  panelScope(view:ScriptPanel):ButtonOpts[];
+  panelScope(view:ScriptPanel):MenuItem[];
   panelPlaces():PatternPlaceItem[];
   panelTarget(view:ScriptPanel):number;
-  panelAction(view:ScriptPanel,i:number):ButtonOpts;
   panelRoll(view:ScriptPanel):ReturnType<S88AppApi['consolePreview']>;
   scriptPanel(): ScriptPanel | null;
   closePanel(): void;
@@ -487,7 +461,6 @@ interface S88AppApi {
   loopStill(name:string,libraries:Map<string,string>):Promise<null|((at:number)=>{px:Uint8Array;pal:number[]})>;
   panelTools: {name: string; label: string; tip: string; pitched: boolean}[];
   SPL_SHIPPED: { kind: string, name: string, about: string, files: string[] }[];
-  tutorials: HelpTutorial[];
   studies: [string, string, string][];
   scriptAddress():string;
   openScriptAddress(path:string,wanted:()=>boolean):Promise<void>;
@@ -757,14 +730,6 @@ interface S88AppApi {
   /** the bank page's bank for the FM operator in front */
   fmBankNow(c: CommandCtx): FmBank;
 }
-interface S88ScreenApi {
-  /** HI-RES's FM editor, the card's width (v-sound.js) */
-  fmPanel(op: Operator, k: number, x: number, y: number, w: number, h: number): void;
-  /** an algorithm's diagram in a box (v-sound.js) */
-  fmDiagram(kind: string, alg: number, x: number, y: number, w: number, h: number, sel?: number): void;
-  /** the bank page in the FM editor's operators' place (v-fm.js) */
-  fmBankPanel(x: number, y: number, w: number, h: number): void;
-}
 
 interface ScriptTopic { label:string; icon:string; count:number; sections:Map<string,string[]> }
 interface ScriptWidget {
@@ -793,7 +758,7 @@ interface RoomScore { have: number; need: number; word: string; text: string; at
 interface RoomKnob { name: string; node: string; param: string; value: number; min: number; max: number; def: number }
 interface S88AppApi {
   splRooms: string[]; splPaths: Record<string, string>;
-  splModules: { lib: string; fn: string; title: string; args: number[]; about: string }[];
+  splModules: { lib: string; fn: string; title: string; group?: string; args: number[]; about: string }[];
   /** faces (os/app/faces.js): what a panel shows, declared in SPL */
   splFaces: string[]; face(id: string): any; faceScript(src: string): boolean; readFace(src: string): Promise<any>; faceRun(src: string): Promise<string>; faceReset(id: string): Promise<void>; faceSource(id: string): Promise<string>; facesReady: Promise<void>;
   readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[]): Promise<any>; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomForm(): { name: string, lead: boolean, k: number, pats: number[] }[]; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void, begin?: () => void, close?: () => void, score?: (c: any) => RoomScore | null | undefined, loop?: () => void, playing?: () => boolean }>;
@@ -829,10 +794,12 @@ interface S88AppApi {
   roomBlocks(): { blocks: string[], order: string[], at: number, missing: string }; roomEar(): { right: number, wrong: number, c: number, picked: number, was: number, ok: boolean, busy: boolean, mine: boolean, need: number, choices: { label: string, alts?: number[][], together?: boolean, pad?: number }[] } | null; roomTiles(): RoomTile[]; room(): any; roomStep(): any;
   roomRack(): MicroGraph | null; roomKnob(module: string, knob: string): RoomKnob | null; roomPattern(): Pattern | null;
   pathLegMs(q: PathPlace): number;
+  /** the first section where the four main parts all play, round and round */
+  roomFull(): void;
   roomMet(): boolean; roomScore(): RoomScore | null; roomMeter(text: string, at: number, lo: number, hi: number, ok: boolean): RoomScore; roomCount(have: number, need: number, word: string): RoomScore; roomTravel(b: { module: string, knob: string, lo?: number, hi?: number }, k: RoomKnob): { lo: number, hi: number, at: (v: number) => number, to: (t: number) => number }; roomTick(): void; roomProgress(id: string): number; roomTakes(id: string): number; roomDropTakes(id: string): void; designHeard(): { peak: number, length: number, prog: string } | null; roomRun(src: string): Promise<string>; roomDropMine(id: string): void; splEdit(src: string, name: string): void; openEditorStudio(id: string): void;
   modularRacks(): { id: string; title: string; icon: string; about: string }[];
   modularBuild(src: string): { src: string; hold: number } | null;
-  modularModules(): { lib: string; fn: string; title: string; args: number[]; about: string }[];
+  modularModules(): S88AppApi['splModules'];
   builtGmFamilies(): { name: string; programs: number[] }[];
   builtGmLabel(p: number): string;
   builtHybrids(): { id: string; label: string }[];
@@ -850,13 +817,4 @@ interface S88AppApi {
   shapeItems(k: number, op: Operator): MenuItem[];
   cubeScripts(): any[];
   cubeGallery(): any[];
-}
-interface S88ScreenApi {
-  /** the rack view (os/hires/pages/v-design.js): big for a studio, its demonstration's jacks and knobs lit */
-  rackView(g: MicroGraph, x: number, y: number, w: number, h: number, o?: { big?: boolean; tool?: string; focus?: string[]; key?: string }): void;
-  /** a rack view's place and zoom, by its key ("design:" and the design's number, or the room's own) */
-  rackPlace(key: string): { x: number; y: number; z: number; sel: string; found: string; at: number; vx: number; vy: number; vw: number; vh: number } | null;
-  kindSpokes(op: any, o?: any): any;
-  chordMap: ((x: any, y?: any, w?: any, h?: any, o?: any) => any) & { last?: any };
-  perfMap(x: number, y: number, w: number, h: number): void;
 }

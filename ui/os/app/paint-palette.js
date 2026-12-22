@@ -5,7 +5,7 @@
 // clip's palette (the same rule, so the canvas's preview and the song's video agree) and the rows that twitter on an
 // interlaced set. Then the panels PALETTE, CYCLE and TV and their commands: each change to the picture's palette or
 // its cycles is one undo step, and an empty slot is made a picture first (one frame in the key colour). The drawing,
-// and the clock the preview turns by, are the screen's (os/hires/pages/v-paint-palette.js). Defines S88App.paint's
+// and the clock the preview turns by, are the screen's. Defines S88App.paint's
 // palette members (and module.exports in node: the maths).
 (function (root) {
 'use strict';

@@ -2,7 +2,7 @@
 // drawing. A design is a patch of nodes (S88Micro.NODES) compiled to a program in the DSP-88's microcode (S88Micro);
 // the song keeps both in song.micro (the program as the engine reads it, its graph, its price, what is wrong). MUSIC
 // EFFECT DESIGN's programs play on a track as a USER insert. GENRE DESIGN, which makes no microcode, is design-genre.js.
-// HI-RES draws it in hires/pages/v-design.js; any other surface works the same commands by name.
+// Any surface works the same commands by name.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -988,7 +988,7 @@ C.defs('global', [
     tip: (c, a) => ['Board', 'Rack', 'As SPL'][a.value | 0] || 'Board',
     gen: (c, r) => ({ value: rnd(r, 3) }), run: (c, a) => { U.design.view = a.value | 0; U.design.wire = null; A.designBuffer(A.designProg(c.s)); } },
   // the rack's view (a view: nothing in the song changes), for a big cabinet: zoomed, fitted whole, or scrolled to a
-  // module found by name. The rack drawn next makes the move (hires/pages/v-design.js, the rack)
+  // module found by name. The rack drawn next makes the move
   { id: 'design.rackZoom', args: { value: 'int' }, label: 'ZOOM', noIcon: 'a number', tip: 'Make the rack bigger or smaller, in per cent', range: { min: 25, max: 200 },
     when: () => rackShown(), whyNot: () => 'No rack shown', gen: (c, r) => ({ value: 25 + rnd(r, 176) }),
     run: (c, a) => { U.design.rackDo = { z: clamp(a.value | 0, 25, 200) / 100 }; } },
@@ -1010,7 +1010,7 @@ C.defs('global', [
   { id: 'design.rackFind', args: { name: 'str' }, label: 'FIND', icon: 'magnifier', tip: (c, a) => a.name ? 'Go to ' + String(a.name).toUpperCase() : 'Go to a module by its name',
     when: (c, a) => !!rackModule(String(a.name || '')), whyNot: c => rackShown() ? 'No module by that name' : 'No rack shown',
     gen: (c, r) => { const R = A.rackOf(rackGraph(), 'VOICE'); return R.modules.length ? { name: R.modules[rnd(r, R.modules.length)].name } : null; },
-    // (and on LO-RES's list of modules, opened to its knobs and jacks, or closed again)
+    // (and in a list of modules, opened to its knobs and jacks, or closed again)
     run: (c, a) => { const m = /** @type {RackModule} */ (rackModule(String(a.name))); U.design.rackDo = { find: m.name }; U.design.rackOpen = U.design.rackOpen === m.name ? '' : m.name;
       if (!U.room.id || U.page !== 'studios') U.design.sel = m.nodes[0]; } },
   // the text edited (SPL view): kept as typed until APPLY makes the design from it

@@ -1,7 +1,6 @@
 // STELLATE 88 core: CHORDS (spec 48). The song's chord sequences and tunings, and every command that edits them, with
-// the logic under them: no drawing. HI-RES draws them in views/v-chords.js (and the lane on ARRANGE), LO-RES in
-// lores/lo-chords.js; any other surface runs the same commands by name (C.describe, C.act). What the pages share is on
-// window.S88App (A): the screen's V reads through to it.
+// the logic under them: no drawing. Any surface runs the same commands by name (C.describe, C.act). What the pages share
+// is on window.S88App (A).
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -270,7 +269,7 @@ A.chordLoop = {
 A.progScenes = (s, p) => { const id = PS(s)[p] && PS(s)[p].id; return s.scenes.filter(sc => (sc.prog || PS(s)[0].id) === id).map(sc => String(sc.name || '')); };
 // where ADD TO ARRANGEMENT can give it: each scene (by name, the sections that place it, whether it plays p now)
 A.progTargets = (s, p) => s.scenes.map((sc, k) => ({ k, name: String(sc.name || ''), sections: s.sections.filter(x => x.scene === sc.id).length, on: progIdx(s, sc.prog) === p }));
-// a scene's chords by name (ARRANGE's chord lane and section menus, LO-RES's SECTION): each sequence, the one it plays
+// a scene's chords by name (ARRANGE's chord lane and section menus): each sequence, the one it plays
 // lit, then a new one copied from it
 /** @param {Song} s @param {number} k a scene's index @returns {MenuItem[]} */
 A.sceneProgItems = (s, k) => { const sc = s.scenes[k]; if (!sc) return []; const now = progIdx(s, sc.prog);
@@ -489,7 +488,7 @@ C.defs('global', [
   { id: 'menu.sceneProg', args: { open: 'fn?' }, label: 'CHORDS FOR THIS SCENE', icon: 'chord', tip: 'Choose the chord sequence this scene plays', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'chords.pick', args: { value: 'int' }, label: 'A SEQUENCE', noIcon: 'a choice', tip: 'The sequence to edit', get: () => U.chords.p, gen: (c, r) => ({ value: rnd(r, PS(c.s).length) }), run: (c, a) => { U.chords.p = clamp(a.value | 0, 0, PS(M.song).length - 1); U.chords.sel = -1; } },
 ]);
-// ---- the composer's tools (the CHORDS page's circle, table and VOICES; LO-RES's list): the loop, a chord voiced and
+// ---- the composer's tools (the CHORDS page's circle, table and VOICES): the loop, a chord voiced and
 // moved, the sequence turned and moved, who follows, the song's scale, the arrangement and the sets
 /** @param {(c: CommandCtx, r: () => number) => CommandArgs | null} f @param {(r: () => number) => CommandArgs} more */
 const withArgs = (f, more) => (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const x = f(c, r); return x ? Object.assign(x, more(r)) : null; };

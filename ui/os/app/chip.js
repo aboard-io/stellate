@@ -1,7 +1,7 @@
 // STELLATE 88 core: CHIP (docs/STELLATE88.md 63): the old sound chips' ways on a sound (patch.chip): five tracker macros
 // a tick at a time (ARP, PITCH, VOL, DUTY, NOISE, each with a loop point and a release point), each operator played as a
 // chip voice (PULSE at four duties, a 4-bit TRI, WAVE RAM, NOISE long or short, the BUZZER), the period register's clock,
-// the console's mixer. The page's logic and commands, no drawing (os/hires/pages/v-chip.js and os/lores/lo-chip.js draw).
+// the console's mixer. Its logic and commands, no drawing.
 // The engine's arithmetic, for the pictures: M.chip (ui/model.js).
 (function () {
 'use strict';
@@ -166,7 +166,7 @@ C.defs('chip', [
     gen: (c, r) => cubeLen(c) > 1 ? { i: rnd(r, cubeLen(c)) } : null,
     run: (c, a) => { const n = cubeLen(c), i = a.i | 0, fix = (/** @type {number} */ p) => p < 0 || p === i ? -1 : p > i ? p - 1 : p;
       return CUBE.map(q => { const m = macOf(c, q), v = held(m.v, n); v.splice(i, 1); return O.set(CP(c, MACS[q]), mac(v, fix(m.loop), fix(m.rel), 0)); }); } },
-  // the cube registers as a path made by hand (docs/HIG.md 13), on the cube's strip in HI-RES and LO-RES: REC, a gesture of
+  // the cube registers as a path made by hand (docs/HIG.md 13), on the cube's strip: REC, a gesture of
   // the point played back at the chip's tick (each tick where the hand was then), up to 64 ticks; WANDER, sixteen ticks
   // walked from the newest, round and back to where they began. Each the three registers at once, looping, one undo step
   { id: 'chip.record', args: { places: 'list' }, label: 'THE CUBE\'S PATH FROM A GESTURE', short: 'REC', icon: 'rec', when: (c, a) => hasChip(c) && Array.isArray(a.places) && a.places.length >= 2, needs,

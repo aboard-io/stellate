@@ -261,7 +261,7 @@ module.exports = (H, assert) => {
   };
   // ------------------------------------------------------------------ VOICE: the choir tuned, the characters (roadmap 14.2, 14.3)
   // THE THROAT (14.4): the tract as the engine says it sings (speechNow.area), drawn on the VOICE panel's third panel
-  // (THROAT turns it from the vowel square) and on LO-RES's THROAT view; the tongue drawn where the area says
+  // (THROAT turns it from the vowel square); the tongue drawn where the area says
   // ------------------------------------------------------------------ NOTES: SUBs (section 19)
   // (the walk: a LOOP-length CCM song from COMPOSE, its drums one SUB over every step and pad; with the SUB tool its move
   // grip was the drum grid's own rect, two controls on one spot)
@@ -524,8 +524,8 @@ module.exports = (H, assert) => {
     assert.strictEqual(JSON.stringify(P()), before, 'undone (' + undos + ' steps), the sound is as it was');
   };
   // (for a demo: the page reads at a glance while it sings)
-  // SMART MIX's EQ and inserts (17.3): their ops in the same one step, each change in the report with its reason (a
-  // tooltip on HI-RES, a line on LO-RES's MASTER), one UNDO takes back the levels, the EQ and the inserts together
+  // SMART MIX's EQ and inserts (17.3): their ops in the same one step, each change in the report with its reason,
+  // one UNDO takes back the levels, the EQ and the inserts together
   T['inserts: a copy or move never addresses a slot past the third (stale references beyond it go, not to INSERT 4)'] = async () => {
     const I = t => V.inserts(M.song.tracks[t]), a = 1, b = 2; V.selectTrack(a); H.page('mix');
     while (I(a).length) C.exec('insert.remove', { t: a, slot: 0 }); while (I(b).length) C.exec('insert.remove', { t: b, slot: 0 });

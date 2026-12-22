@@ -1,6 +1,6 @@
 // THE LOOPER on the screen (docs/STELLATE88.md 60; ui/os/app/looper.js): LOOPER by the keyboard opens the page; the
 // footswitch, with a fake microphone into the real engine (H.engAudio), records a free loop that sets the tempo, closes
-// it, overdubs it; UNDO and REDO the layer; HALF, DOUBLE, LEVEL; the card on LO-RES. What the engine does with the
+// it, overdubs it; UNDO and REDO the layer; HALF, DOUBLE, LEVEL. What the engine does with the
 // loops, sample by sample, is tests/s88looper.cpp.
 'use strict';
 module.exports = (H, assert) => {

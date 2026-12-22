@@ -1,6 +1,5 @@
 // PAINT's MOVE: the brush flown and turned in X, Y and Z over the frames, with trails (docs/STELLATE88.md 43.18): its
-// types, beside ui/types/paint.d.ts. The model and commands: ui/os/app/paint-move.js; the panel and the preview:
-// ui/os/hires/pages/v-paint-move.js.
+// types, beside ui/types/paint.d.ts. The model and commands: ui/os/app/paint-move.js.
 
 /** a setting of MOVE's (U.paint.opt.MOVE[key], its command paint.move.<id>): a number from min to max, or a choice by its
  * place in list; when it applies (else whyNot) */

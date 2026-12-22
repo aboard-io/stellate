@@ -1,4 +1,4 @@
-// STELLATE 88 core: VID, the VSE-88's page: channels, master, cues, clips, wipes (docs/STELLATE88.md 43) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-vid.js, which draws them.
+// STELLATE 88 core: VID, the VSE-88's page: channels, master, cues, clips, wipes (docs/STELLATE88.md 43) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -10,7 +10,6 @@ const vid = A.vid;
 /** the VID channel shown (what MODULATE from a VID control routes to) */
 A.vidSel = () => vid.ui().sel | 0;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n), CH = [0, 1, 2, 3], NV = vid.VIEWS.length;
-A.WIDE.vid = 1;
 // ======================================================================= the commands
 const chGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ ch: rnd(r, 4) });
 const nth = (/** @type {CommandArgs} */ a) => ' (layer ' + ((a.ch | 0) + 1) + ')';

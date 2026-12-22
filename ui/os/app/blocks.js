@@ -1,4 +1,4 @@
-// STELLATE 88 core: BLOCKS, the VSE-88's channel of boxes (docs/STELLATE88.md 43.15) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/channel.js, which draws them.
+// STELLATE 88 core: BLOCKS, the VSE-88's channel of boxes (docs/STELLATE88.md 43.15) (spec 48): the boxes, their videos and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -7,7 +7,7 @@ const U = window.S88State.U;
 const vid = window.S88App.vid;
 const C = window.S88C;
 const A = window.S88App;
-const B = A.channel = /** @type {BlocksChannel} */ ({}); // (filled in below, and by os/hires/channel.js)
+const B = A.channel = /** @type {BlocksChannel} */ ({}); // (filled in below)
 // ======================================================================= the boxes
 B.MAX = 24;
 // the tiles a page (three a row, two rows); the tile that adds a box is one more, so 6, 12 and 18 boxes leave it a page
@@ -28,7 +28,6 @@ B.msOf = (b, song) => {
   return secs;
 };
 B.WIPE_MS = 1000;
-B.LOG = 40;
 B.STATION = 'STELLATE 88';
 const KEY = 's88.vse.blocks';
 /** @type {(o?: Partial<ChannelBox> | null) => ChannelBox} */
@@ -54,8 +53,8 @@ const save = () => {
   }
 };
 B.boxes = () => list || (list = load());
-B.set = l => { list = l.slice(0, B.MAX).map(box); save(); thumbs.length = 0; };
-const edit = (/** @type {number} */ n, /** @type {(b: ChannelBox, l: ChannelBox[]) => void} */ f) => { const l = B.boxes(); if (!l[n]) return; f(l[n], l); save(); thumbs[n] = null; };
+B.set = l => { list = l.slice(0, B.MAX).map(box); save(); };
+const edit = (/** @type {number} */ n, /** @type {(b: ChannelBox, l: ChannelBox[]) => void} */ f) => { const l = B.boxes(); if (!l[n]) return; f(l[n], l); save(); };
 // what a box's words say now: its text, the clock, the temperature (a slow made-up curve over the day)
 B.wall = () => Date.now();
 const hash = (/** @type {number} */ a, /** @type {number} */ b) => { let h = (a * 2654435761 + b * 40503) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return h >>> 0; };
@@ -139,7 +138,7 @@ B.adVideo = (ad, ms) => {
 // Broadcast survives a change of song. Store the actual display list, palette,
 // sprites and pixel instructions, never a slot address in the current song.
 function choices() {
-  const s=B.kept() || M.song, ma=A.motion;
+  const s=M.song, ma=A.motion;
   const pictures=ma.pictureSlots(s).map((/** @type {number} */ slot)=>{
     const index=ma.slotScene(s,slot);
     return {slot,index,name:index<0?vid.clips(s)[slot]?.name || 'PAINT '+(slot+1):ma.sceneTitle(ma.scene(s,index))};
@@ -153,7 +152,7 @@ B.backgrounds=n=>{
 };
 /** @param {number} index @returns {BroadcastScene|undefined} */
 function snapshot(index) {
-  const s=B.kept() || M.song, item=choices()[index];
+  const s=M.song, item=choices()[index];
   if (!item) return;
   const bpm=s.bpm || 120, name=item.name;
   if ('source' in item) {
@@ -225,16 +224,6 @@ B.videoOf = (b, prev, p, ms=0, previousMs=0) => {
   v.master = Object.assign(vid.master(M.song), { pulse: 0 });
   return v;
 };
-// the tiles' pictures: grabbed from the chip a few frames after a box comes on the picture
-/** @type {(HTMLCanvasElement | null)[]} */
-const thumbs = [];
-B.thumb = n => thumbs[n] || null;
-// ======================================================================= on the air
-B.st = () => /** @type {ChannelState} */ (U.channel || (U.channel = { on: 0, at: -1, prev: -1, t0: 0, until: 0, loop: 0, log: [], kept: null, making: 0, fails: 0, playing: '' }));
-B.on = () => !!B.st().on;
-B.kept = () => { const st = B.st(); return st.kept ? (st.keptSong || (st.keptSong = JSON.parse(st.kept))) : null; };
-B.crawl = null;
-const log = (/** @type {string} */ line) => { const st = B.st(); st.log.push(line); if (st.log.length > B.LOG) st.log.splice(0, st.log.length - B.LOG); };
 // the next box to play after box n: in order, round again (a loop more), passing over the skipped and those not due
 const nextOf = (/** @type {number} */ n, /** @type {number} */ loop) => {
   const l = B.boxes();
@@ -243,35 +232,6 @@ const nextOf = (/** @type {number} */ n, /** @type {number} */ loop) => {
     if (!l[i].skip && lp % Math.max(1, l[i].every | 0) === 0) return { i, loop: lp };
   }
   return null;
-};
-// the music: kept going when the next box wants the same (your song plays on through boxes); a song the band makes is
-// made while the box before plays (made ahead), so it starts on time
-const playSong = (/** @type {SongData} */ song) => {
-  if (A.playing && A.playing() && M.stop) M.stop();
-  window.S88Doc.load(song); // (not undoable, and the history cleared: a night's songs are not undo steps)
-  U.arrange.at = 0;
-  if (M.flush) M.flush(); if (M.locate) M.locate({ bar: 0 });
-  A.transport('PLAY');
-};
-const ahead = new Map();
-const music = async (/** @type {ChannelBox} */ b, /** @type {number} */ n, /** @type {number} */ loop) => {
-  const st = B.st(), m = b.music || 'YOUR SONG', kept = B.kept();
-  if (m === 'SILENCE') { if (A.playing && A.playing()) A.transport('STOP'); st.playing = m; return; }
-  if (/^BAND: /.test(m)) { const song = await B.bandFor(b, n, loop); if (!st.on) return; playSong(song); st.playing = m + ':' + n + ':' + loop; return; }
-  // your song, or a scene of it: the song you had (loaded again only if a band song took its place)
-  const mine = st.playing === '' || /^(YOUR SONG|SCENE)/.test(st.playing);
-  if (!mine && kept) { window.S88Doc.load(JSON.parse(/** @type {string} */ (st.kept))); U.arrange.at = 0; if (M.flush) M.flush(); }
-  const sc = /^SCENE (\d+)/.exec(m);
-  if (sc) { const i = Host.clamp(+sc[1] - 1, 0, M.song.scenes.length - 1); A.transport({ type: 'LAUNCH_SCENE', i }); if (!(A.playing && A.playing())) A.transport('PLAY'); }
-  else if (!(A.playing && A.playing()) || !mine) { U.arrange.at = 0; if (M.locate) M.locate({ bar: 0 }); A.transport('PLAY'); } // (from its start: PLAY goes from the chosen section)
-  st.playing = m;
-};
-B.stop = () => {
-  const st = B.st(); if (!st.on) return;
-  st.on = 0; st.at = -1; B.crawl = null; vid.override = null; ahead.clear();
-  if (A.playing && A.playing()) A.transport('STOP');
-  if (st.kept && !/^(YOUR SONG|SCENE)/.test(st.playing || 'YOUR SONG')) window.S88Doc.load(JSON.parse(st.kept));
-  st.kept = null; st.keptSong = null; st.playing = '';
 };
 // ======================================================================= the commands (on VID's BLOCKS)
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n), boxGen = (/** @type {((c: CommandCtx, r: () => number) => CommandArgs) | undefined} */ f = undefined) => (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const n = B.boxes().length; return n ? Object.assign({ n: rnd(r, n) }, f ? f(c, r) : {}) : null; };
@@ -286,9 +246,9 @@ const text = (id, key, label, max, tip) => ({ id, args: { n: 'int', value: 'str'
   gen: boxGen((c, r) => ({ value: ['', 'HELLO/WORLD', 'MORE AFTER THIS', 'SNOW DAY'][rnd(r, 4)] })), run: (c, a) => { edit(a.n | 0, b => { b[key] = String(a.value || '').slice(0, max); }); } });
 // (the number fields' ranges, for C.bind)
 B.RANGES = {};
-// what the page's drawing reads
-B.musics = () => ['YOUR SONG'].concat((B.kept() || M.song).scenes.map((sc, i) => 'SCENE ' + (i + 1) + (sc.name ? ' ' + sc.name : '')), (A.genreParts ? A.genreParts.genres() : []).map(g => 'BAND: ' + g.name), ['SILENCE']);
-// the boxes' commands (ON THE AIR, which drives the chip, is the screen's: os/hires/channel.js)
+// what a box can play
+B.musics = () => ['YOUR SONG'].concat(M.song.scenes.map((sc, i) => 'SCENE ' + (i + 1) + (sc.name ? ' ' + sc.name : '')), (A.genreParts ? A.genreParts.genres() : []).map(g => 'BAND: ' + g.name), ['SILENCE']);
+// the boxes' commands
 /** @type {CommandSpec[]} */
 const BOX_DEFS = [
   { id: 'vid.boxPick', args: { n: 'int' }, label: 'AN ITEM', noIcon: 'its tile', tip: (c, a) => 'Open item ' + ((a.n | 0) + 1), on: (c, a) => (vid.ui().box | 0) === (a.n | 0), gen: boxGen(), run: (c, a) => { vid.ui().box = Host.clamp(a.n | 0, 0, B.boxes().length - 1); vid.ui().boxPg = -1; } },
@@ -297,12 +257,12 @@ const BOX_DEFS = [
   { id: 'vid.boxAdd', args: {}, label: 'ADD AN ITEM', icon: 'plus', tip: 'A new item at the end: a picture, words and music', when: () => B.boxes().length < B.MAX, gen: () => ({}),
     run: () => { const l = B.boxes(), last = l[l.length - 1], n = l.length; l.push(box({ bg: B.BACKS[n % B.BACKS.length], seed: 1 + n * 7, text: '', music: last ? last.music : 'YOUR SONG' })); save(); vid.ui().box = n; vid.ui().boxPg = -1; } },
   { id: 'vid.boxDup', args: { n: 'int' }, label: 'DUPLICATE', icon: 'dup', tip: 'A copy of the item, after it', when: () => B.boxes().length < B.MAX, gen: boxGen(),
-    run: (c, a) => { const l = B.boxes(), n = a.n | 0; if (!l[n]) return; l.splice(n + 1, 0, box(JSON.parse(JSON.stringify(l[n])))); save(); thumbs.splice(n + 1, 0, thumbs[n] || null); vid.ui().box = n + 1; vid.ui().boxPg = -1; } },
+    run: (c, a) => { const l = B.boxes(), n = a.n | 0; if (!l[n]) return; l.splice(n + 1, 0, box(JSON.parse(JSON.stringify(l[n])))); save(); vid.ui().box = n + 1; vid.ui().boxPg = -1; } },
   { id: 'vid.boxDel', args: { n: 'int' }, label: 'DELETE ITEM', icon: 'del', tip: 'Delete the item', when: () => B.boxes().length > 1, gen: boxGen(),
-    run: (c, a) => { const l = B.boxes(), n = a.n | 0; if (!l[n] || l.length < 2) return; l.splice(n, 1); thumbs.splice(n, 1); save(); vid.ui().box = Math.min(n, l.length - 1); vid.ui().boxPg = -1; } },
+    run: (c, a) => { const l = B.boxes(), n = a.n | 0; if (!l[n] || l.length < 2) return; l.splice(n, 1); save(); vid.ui().box = Math.min(n, l.length - 1); vid.ui().boxPg = -1; } },
   { id: 'vid.boxMove', args: { n: 'int', d: 'int' }, label: 'MOVE ITEM', noIcon: 'an arrow', tip: (c, a) => (a.d | 0) < 0 ? 'Move the item earlier' : 'Move the item later', gen: boxGen((c, r) => ({ d: r() < 0.5 ? -1 : 1 })),
     when: (c, a) => { const to = (a.n | 0) + ((a.d | 0) < 0 ? -1 : 1); return to >= 0 && to < B.boxes().length; },
-    run: (c, a) => { const l = B.boxes(), n = a.n | 0, to = n + ((a.d | 0) < 0 ? -1 : 1); if (!l[n] || to < 0 || to >= l.length) return; [l[n], l[to]] = [l[to], l[n]]; [thumbs[n], thumbs[to]] = [thumbs[to], thumbs[n]]; save(); vid.ui().box = to; vid.ui().boxPg = -1; } },
+    run: (c, a) => { const l = B.boxes(), n = a.n | 0, to = n + ((a.d | 0) < 0 ? -1 : 1); if (!l[n] || to < 0 || to >= l.length) return; [l[n], l[to]] = [l[to], l[n]]; save(); vid.ui().box = to; vid.ui().boxPg = -1; } },
   { id: 'vid.boxSkip', args: { n: 'int' }, label: 'SKIP', icon: 'vidSkip', tip: (c,a) => B.boxes()[a.n|0]?.skip ? 'Include this item in the loop again' : 'Skip this item without deleting it', on: (c, a) => !!(B.boxes()[a.n | 0] || {}).skip, gen: boxGen(),
     run: (c, a) => { edit(a.n | 0, b => { b.skip = b.skip ? 0 : 1; }); } },
   { id:'vid.boxBg',args:{n:'int',value:'int'},label:'SCENE',noIcon:'a choice',
@@ -338,5 +298,5 @@ const BOX_DEFS = [
 C.defs('vid', BOX_DEFS.map(d => { const o = Object.assign({}, d); delete o.range; return o; }));
 for (const d of BOX_DEFS) if (d.range) B.RANGES[d.id] = d.range;
 
-A.blocksParts = { B, box, save, edit, hash, thumbs, log, nextOf, ahead, music, rnd, boxGen, pick, num, text };
+A.blocksParts = { nextOf };
 })();

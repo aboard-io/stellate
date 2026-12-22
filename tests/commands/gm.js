@@ -1,7 +1,7 @@
 // THE GM CARD on the screen (docs/STELLATE88.md 58; ui/os/app/gm.js): the song asks for it and the screen puts it in
 // (the engine's answers to card and cards stand in here: what the engine does with the pack is tests/s88gm.cpp and
-// tests/gm_card.test.mjs); its slot on MEMORY on both screens; a program put on a track from SOUND's PRESET menu, from
-// LO-RES's PRESETS sheet and by number; a DRUMS track refused; the card out, and sound.gm with it.
+// tests/gm_card.test.mjs); a program put on a track from SOUND's PRESET menu
+// and by number; a DRUMS track refused; the card out, and sound.gm with it.
 'use strict';
 module.exports = (H, assert) => {
   const { M, K, V, U } = H, C = window.S88C, A = window.S88App, S = window.S88Schema, Doc = window.S88Doc, LO = V.lo;
@@ -37,7 +37,7 @@ module.exports = (H, assert) => {
     assert(names.join() === 'YOUR SONGS,DEMOS,EXTRAS', 'the shelves: yours, the demos, the extras: ' + names.join());
     const demos = sh.slice(at('DEMOS'), at('EXTRAS')).flatMap(r => r.items);
     assert(!demos.some(d => d.file === 'general-midi.json') && sh.slice(at('EXTRAS')).flatMap(r => r.items).some(d => d.file === 'general-midi.json'), 'not among the demos: an extra');
-    assert(F.songsListed().map(t => t.file).pop() === 'general-midi.json', 'listed last (LO-RES\'s OPEN A SONG too)');
+    assert(F.songsListed().map(t => t.file).pop() === 'general-midi.json', 'listed last');
     const was = M.cardIn && M.cardIn('GM');
     const text = (C.get('disk.open').confirm.text)({ s: M.song }, { kind: 'demo', name: 'GENERAL MIDI', file: 'general-midi.json' });
     if (!was) assert(/needs THE GM CARD.*9 MB/.test(text), 'opening it asks first, saying what it fetches: ' + text);

@@ -181,7 +181,7 @@ C.defs('design', [
         if (src == null) { Host.say('That script is not on the card here'); return null; }
         U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; U.spl.name = 'studios/' + p.file; U.design.tool = SCRIPT; Host.say(p.name + ': RUN builds it on an empty song'); return null; }); } },
 ]);
-// a tool straight onto the track (LO-RES's STUDIOS card; a script's `tool`): opened as a design of the song's, as
+// a tool straight onto the track (a script's `tool`): opened as a design of the song's, as
 // design.studio does, and played on the track as a USER insert, design.use's way: one undo step
 const tToolOn = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const t = a.t != null ? a.t | 0 : U.track; return c.s.tracks[t] || null; };
 /** the insert slot on the track playing this tool (a design of its name, or its name and a number), or -1 */

@@ -142,7 +142,7 @@ type LfoShape = Partial<Lfo> & { shape: number; rate: number };
 /** an LFO's running state, as lfoValue keeps it per voice */
 interface LfoState { lfoPh: number[]; lfoHold: number[]; lfoT: number }
 
-/** a line of the start-up log (ui/os/hires/boot.js shows them) */
+/** a line of the start-up log */
 interface BootLine {
   id: string; t: number; label?: string; state?: 'busy' | 'ok' | 'fail'; ms?: number | null; need: number; detail?: string;
   why?: string; fix?: string; icon?: string; group?: string; [k: string]: any;

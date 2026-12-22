@@ -584,7 +584,7 @@ window.S88Web = {
     };
   },
   offline, exportRoms,
-  budgetRaw: null, // (the memory budget as the screen last read it: os/hires/budget.js puts it in; the engine calls up to no screen)
+  budgetRaw: null, // (the memory budget as the screen last read it: os/app/budget.js puts it in; the engine calls up to no screen)
   call,
   addEventListener: (name, fn) => { (listeners[name] || (listeners[name] = new Set())).add(fn); },
   removeEventListener: (name, fn) => { listeners[name] && listeners[name].delete(fn); },

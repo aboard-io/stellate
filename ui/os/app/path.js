@@ -74,7 +74,7 @@ C.defs('path', [
       const pt = (/** @type {any} */ x) => Number.isInteger(x) && x >= 0 && x < pl.length ? x : -1;
       const all = pathsOf(c).slice(); all[a.n] = { places: pl, loop: pt(a.loop), rel: pt(a.rel) }; return [O.set(PPATH(c), all)]; } },
 ]);
-// ======================================================================= what every cube gets (K.cube, docs/HIG.md 1)
+// ======================================================================= what every cube gets (docs/HIG.md 1)
 // WANDER: a slow smooth walk of the operator's point of its own (a looping path of eight places round where it stands,
 // eased legs; again, another walk on the same path). A NEW PATH: one place where the point stands, to click more onto.
 // RETRACE and a played gesture are paths.record. Each a path of the library (song.paths) laid on the operator, one
@@ -148,7 +148,7 @@ A.cubeGallery = () => {
     { head: 'THE HARMONY CUBE', items: [{ name: 'HARMONY', cmd: 'cube.try', args: { name: 'HARMONY' } }] }];
 };
 const OPN = (/** @type {unknown} */ k) => 'ABCD'[(+(k || 0)) & 3];
-// a path edited by K.cube: each change its command, a drag's many one undo step (the merge K.cube gives)
+// a path edited on a cube: each change its command, a drag's many one undo step (the merge the cube gives)
 /** @param {number} n @returns {CubePathEdit} */
 A.cubePathEdit = n => {
   const xyz = /** @type {('x' | 'y' | 'z')[]} */ (['x', 'y', 'z']), mo = (/** @type {string | undefined} */ m) => m ? { merge: m } : {};
@@ -297,7 +297,7 @@ const libMs = (lp, bpm) => PM.length(lp.places, lp.loop, bpm) * scaleOf(lp, bpm)
 const toolLib = (c, i, how) => { const lp = /** @type {LibPath} */ (libAt(c.s, i)), bpm = bpmOf(c.s), tempo = how === 'slower' || how === 'faster';
   const np = tempo && lp.bars > 0 ? Object.assign({}, lp, { bars: clamp(lp.bars * (how === 'slower' ? 2 : 0.5), 0.125, 64) }) : Object.assign({}, lp, tooled(lp, how, bpm));
   Host.say(lp.name + ': ' + (how === 'simpler' ? np.places.length + ' places' : how === 'smooth' ? (PM.eased(np.places) ? 'every leg eased' : 'every leg straight') : PM.said(libMs(np, bpm), bpm) + ' round')); return libPut(c.s, i, np); };
-/** what a path's tools are (a library path by its place i, a sound's own by its slot n) and what it says of itself: K.cubeBar, K.paths, LO-RES */
+/** what a path's tools are (a library path by its place i, a sound's own by its slot n) and what it says of itself */
 A.pathTools = (/** @type {{ i?: number, n?: number }} */ at) => { const c = C.ctx(), bpm = bpmOf(c.s), sp = at.n != null ? pathAt(c, at.n) : null, li = at.i != null ? at.i : sp ? libIdx(c.s, sp.lib) : -1, lp = li >= 0 ? libAt(c.s, li) : null;
   if (!lp && !sp) return null; const cmd = lp ? 'paths.tool' : 'path.tool', args = lp ? { i: li } : { n: /** @type {number} */ (at.n) };
   return { cmd, args, hows: Object.keys(TOOLS), said: PM.said(lp ? libMs(lp, bpm) : PM.length(/** @type {SoundPath} */ (sp).places || [], /** @type {SoundPath} */ (sp).loop, bpm), bpm), places: (lp || /** @type {SoundPath} */ (sp)).places.length,
@@ -349,7 +349,7 @@ C.defs('paths', [
     tip: (c, a) => toolTip(String(a.how), okLib(c, a) && PM.eased(/** @type {LibPath} */ (libAt(c.s, a.i)).places)),
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length), how: Object.keys(TOOLS)[rnd(r, 5)] } : null,
     run: (c, a) => toolLib(c, a.i | 0, String(a.how)) },
-  // a library path's places by hand (K.paths' graph: time across, where it is up): moved, added, taken off, and where it
+  // a library path's places by hand (a graph: time across, where it is up): moved, added, taken off, and where it
   // loops and waits. Every sound it is laid on follows (libPut)
   { id: 'paths.place', args: { i: 'int', k: 'int', x: 'num?', y: 'num?', z: 'num?', time: 'num?', smooth: 'int?' }, label: 'MOVE A PLACE', short: 'PLACE', noIcon: 'a handle',
     when: (c, a) => okLib(c, a) && a.k >= 0 && a.k < /** @type {LibPath} */ (libAt(c.s, a.i)).places.length, needs: needLib, whyNot: () => 'The path has no such place',

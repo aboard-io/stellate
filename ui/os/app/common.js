@@ -1,4 +1,4 @@
-// STELLATE 88 core: what every page shares (the song in front, the selection, the transport's chart, perform's ramps) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/screen.js, which draws them.
+// STELLATE 88 core: what every page shares (the song in front, the selection, the transport's chart, perform's ramps) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -39,24 +39,15 @@ A.durationWords=new Map([
   ['insert.duration',{...A.tapeTimes,'free ms':0}]
 ]);
 A.pages = [];
- // {key, name, icon, tip, draw(r)}
+ // {key, name, icon, tip}
 A.add = p => { A.pages.push(p); return p; };
 A.ALIAS = { song: 'arrange', pattern: 'notes', perform: 'arrange' };
- // the pages' old names (and hash routes); PERFORM is ARRANGE's other view
+ // the pages' old names (and hash routes)
 A.page = key => A.pages.find(p => p.key === (A.ALIAS[key] || key));
-// the content area, logical pixels
-A.CR = { x: 174, y: 62, w: 844, h: 512 };
-// the page's rect: a page with no track list beside it takes that width too. ARRANGE (both views) and MIX: their rows
-// and strips are the tracks (14.3); CHORDS and COMPOSE are the song's, not a track's
-A.WIDE = { arrange: 1, mix: 1, chords: 1, band: 1, studios: 1 };
-const CR_WIDE = { x: 6, y: A.CR.y, w: A.CR.x + A.CR.w - 6, h: A.CR.h };
-A.pageRect = () => A.WIDE[U.page] ? CR_WIDE : A.CR;
-// bars stacked in a column (MIX's strips, a PERFORM row opened): one gap between any two, whatever group they are in
-A.BAR_GAP = 2;
 // ======================================================================= what is selected (the store)
 const U = A.U = window.S88State.U;
 A.song = () => M.song;
-// (V.tr, V.patch, V.selectTrack, V.inserts, V.padName: the core's, os/core/commands.js, read through)
+// (A.tr, A.patch, A.selectTrack, A.inserts, A.padName: the core's, os/core/commands.js, read through)
 // a page that needs something of the selected sound: TABLE needs a wavetable operator. why(key): the reason it is
 // closed, or '' when it is open
 A.PAGE_NEEDS = { table: () => ((A.patch() || {}).ops || []).some(o => o && o.type === 'TABLE') ? '' : 'Set an operator to TABLE on SOUND to open TABLE' };
@@ -81,7 +72,7 @@ A.trackListen = (s,tr) => {
 };
 A.drum = () => A.tr().mode === 3;
 A.mono = () => { const m = A.tr().mode; return m === 1 || m === 2; };
- // (the core opens a page through the host: HI-RES's tabs, LO-RES's go with them)
+ // (the core opens a page through the host)
 A.playing = () => !!(M.transport && M.transport.playing);
 A.playStep = t => {
   if (U.roll.editCell?.t === t && (M.status?.cur?.[t] ?? M.song.tracks[t]?.cur) !== U.roll.editCell.p) return null;
@@ -313,6 +304,4 @@ A.presetPicker = (cx = {}) => {
   const all = list.map(p => ({ name: p.name, cat: (want === 'kit' || want === 'mangles' || want === 'grooves' || want === 'op') && p.group ? String(p.group) : p.cat || (p.mode != null ? D.MODE_NAME(p.mode) : 'OTHER'), src: p.src, rec: p, fits: p.fits !== false, kind: p.kind }));
   return { kind, for: want, title: TITLE[want] || '', t, items: all, named: (/** @type {string | undefined} */ n) => window.S88Library.named(all, n) };
 };
-// what the page's drawing reads
-A.commonLo = { U };
 })();

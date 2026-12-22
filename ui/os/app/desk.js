@@ -1,4 +1,4 @@
-// STELLATE 88 core: the MXA-88 desk (docs/STELLATE88.md 35) (spec 48). The desk's model and commands: KEYs, sends before the fader, the polarity, the GROUP buses, a DRUMS track's pad strips, the master EQ, MONO, the A/B. HI-RES draws them (os/hires/pages/v-desk.js, v-mix.js), LO-RES too (os/lores/lo-mix.js).
+// STELLATE 88 core: the MXA-88 desk (docs/STELLATE88.md 35) (spec 48). The desk's model and commands: KEYs, sends before the fader, the polarity, the GROUP buses, a DRUMS track's pad strips, the master EQ, MONO, the A/B.
 (function () {
 'use strict';
 const Host = window.S88Host;

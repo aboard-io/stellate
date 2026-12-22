@@ -190,7 +190,7 @@ module.exports = (H, assert) => {
   // the DSP-88's chain (docs/STELLATE88.md 3.1): A B C, the reverb in C; the order only by hand; the feeds, the revision, WIDTH
 
   // the music driver (spec 24): the tracker table editor, edited by clicks and drags, every edit one undo step; the row
-  // playing lit from the engine's status; LO-RES one table at a time
+  // playing lit from the engine's status
   // ------------------------------------------------------------------ section 31
   // (the walk: nine ARP rows made the picture's stretches too short for their numbers, "00" past its stretch)
   // the effects pack (spec 37): the new inserts and sends listed, the VOCODER's KEY, a list setting picked, a send's program
@@ -199,9 +199,9 @@ module.exports = (H, assert) => {
   // where they cannot drive one, ALL); each is drawn as what it does, with the row playing and the tick on both; STARTS
   // sets the tables on the operators they can drive; AUDITION holds a note; SOUND marks the operators DRIVEN
   // the cube made legible (spec 38): the axes named by what grows along them (by hand, or from the spectra), GRID: the
-  // frames flat, a click puts the operator there, aiming adds a point at the layer's Z; the layer; LO-RES's GRID by touch
+  // frames flat, a click puts the operator there, aiming adds a point at the layer's Z; the layer
   // speed (Paul: "more and more things slow down playback"): the engine reads a whole song on the audio thread, so a
-  // song playing must never be sent again for nothing. Every page, HI-RES, while the song plays on through its
+  // song playing must never be sent again for nothing. Every page, while the song plays on through its
   // patterns (the engine's own cur, copied into the screen's song): nothing goes but what the page asks to see.
   T['playing, every page shown: the song is never sent again, and no values, while nothing was edited'] = async () => {
     closeAll(); H.page('arrange'); if (!V.playing()) { M.play(); await H.tick(2); }

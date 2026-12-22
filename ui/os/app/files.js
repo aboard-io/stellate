@@ -1,4 +1,4 @@
-// STELLATE 88 core: FILES, the songs, the disk and the presets (docs/STELLATE88.md 12 and 23) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-files.js, which draws them.
+// STELLATE 88 core: FILES, the songs, the disk and the presets (docs/STELLATE88.md 12 and 23) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;

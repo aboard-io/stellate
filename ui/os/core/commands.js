@@ -1,6 +1,6 @@
 // STELLATE 88 system software: the command registry. Every action a person can take is a command:
 //   { id, label, short?, icon (or noIcon: the reason), tip (text, or fn(ctx, args)), scope ('global' or a page key, or
-//     'ui' for the toolkit's own gestures), keys?: ['space', 'cmd+z' ...], when?(ctx, args) -> bool, on?(ctx, args),
+//     'ui' for a surface's own gestures), keys?: ['space', 'cmd+z' ...], when?(ctx, args) -> bool, on?(ctx, args),
 //     run(ctx, args) -> Op[] (the kernel applies them, one undo step) or a Promise or nothing (an effect),
 //     value?: { path(ctx, args), min, max, def, step, fmt, opts } (a control bound to a place in the song: its range
 //     and default from the schema there), confirm?: {title, text, ok}, prompt?: {title, text, value(ctx), max},
@@ -11,7 +11,7 @@
 //     args: { name: type } (what it may be given: 'int', 'num', 'bool', 'str', 'fn', 'obj', 'list', 'null' or 'any', several
 //     joined by '|', '?' at the end when it may be left out; a value command's value, and a prompt's answer, are
 //     declared by the value and the prompt, never here). C.exec checks what it is given against it }
-// Widgets name a command (K.button(id, ..., {cmd, args}) or C.bind(cmd, args) for a value); their label, icon and
+// Widgets name a command (a button by {cmd, args}, C.bind(cmd, args) for a value); their label, icon and
 // tooltip come from here. A key goes to the command of the page first, then the everywhere ones. Commands are pages'
 // too: each page's file registers its own with C.defs. Defines window.S88C.
 (function () {
@@ -115,7 +115,7 @@ A.drumFace=(tr,k)=>{
 A.padShort = (/** @type {any} */ tr, /** @type {number} */ k) => A.padName(tr, k).replace(/^(\d{3}|PAD) (?=\S)/, '') || A.padName(tr, k);
 /** @type {Map<string, CommandSpec>} */
 const reg = new Map();
-// ---- how a value reads, the same on every surface (the toolkit's K.pct, K.ms ... are these)
+// ---- how a value reads, the same on every surface
 C.fmt = {
   pct: (/** @type {number} */ v) => v + '%',
   ms: (/** @type {number} */ v) => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 's' : Math.round(v) + 'ms',
@@ -319,7 +319,7 @@ C.bind = (id, args = {}, extra = /** @type {any} */ ({})) => { // (no extra: not
   const get = cv ? () => { const v = C.getValue(id, args); return cv.show ? cv.show(v) : v; } : cget ? (valued ? () => C.describe(id, args).value : () => cget(C.ctx(), args)) : () => 0;
   const A = window.S88App, dest = A && A.destFor ? A.destFor(id, args) : null; // (what a route or a lane can move: right-click it)
   // (a value control: can it run with the value it has now; one that takes a number from a list and has no get of its
-  // own: the control asks, with the number it shows, K.pick)
+  // own: the control asks, with the number it shows)
   /** @type {boolean | undefined} */
   let disabled; if (c.when && (cv || cget)) { let cur; try { cur = cv ? C.getValue(id, args) : cget ? cget(C.ctx(), args) : undefined; } catch (e) { cur = undefined; } disabled = !C.can(id, cur === undefined ? args : Object.assign({}, args, { value: cur })); }
   return Object.assign({ cmd: id, args, dest, disabled, tip: C.tipOf(id, args), label: c.short != null ? call(c.short, C.ctx(), args, undefined) : undefined, get,
@@ -330,8 +330,8 @@ C.bind = (id, args = {}, extra = /** @type {any} */ ({})) => { // (no extra: not
     fmt: cv && (cv.fmtOf ? cv.fmtOf(C.ctx(), args) : cv.fmt), opts: cv && cv.choices ? cv.choices(C.ctx(), args) : copts || undefined }, extra);
 };
 // ======================================================================= a control, for any surface (spec 48)
-// Everything a surface needs to show one command with its arguments, as data: no toolkit, no drawing. HI-RES and
-// LO-RES draw it on the canvas; the accessible surface makes a button, a slider or a list of it; a phone's native app
+// Everything a surface needs to show one command with its arguments, as data: no drawing. The
+// page makes a button, a slider or a list of it; a phone's native app
 // a UIButton, a UISlider or a picker. kind: 'action' (run it), 'toggle' (on: lit or not), 'number' (min..max by step),
 // 'choice' (opts, by index), 'text' (a line typed), 'ask' (it asks for its answer: a prompt). value is the value now and
 // shown the way it reads; enabled, and why not in words when not; needs, what it needs, in words.
@@ -391,8 +391,7 @@ const keyOf = e => {
   return (e.metaKey || e.ctrlKey ? 'cmd+' : '') + (e.altKey ? 'alt+' : '') + (e.shiftKey && k.length > 1 && k !== 'space' ? 'shift+' : e.shiftKey && (e.metaKey || e.ctrlKey) ? 'shift+' : '') + k;
 };
 C.keyOf = keyOf;
-// the command a key runs here: the page's first, then the everywhere ones (in LO-RES: LO-RES's, then the everywhere
-// ones; a HI-RES page's keys wait for its page)
+// the command a key runs here: the page's first, then the everywhere ones
 C.forKey = (key, page = U.page) => {
   const ctx = C.ctx();
   for (const scope of [page, 'global']) for (const c of reg.values()) if (c.scope === scope && c.keys && c.keys.includes(key) && (!c.when || C.when(c.id, c.keyArgs ? c.keyArgs(ctx, key) : {}, ctx))) return c;
@@ -440,8 +439,8 @@ C.lint = () => {
   return out;
 };
 
-// ======================================================================= the toolkit's own gestures (scope 'ui')
-// Regions that only scroll, type into a field, or choose in an open menu: the command is the toolkit's.
+// ======================================================================= a surface's own gestures (scope 'ui')
+// Regions that only scroll, type into a field, or choose in an open menu: the command only names it.
 C.defs('ui', [
   { id: 'view.scroll', args: {}, label: 'SCROLL', noIcon: 'a gesture', tip: 'Scroll', gen: () => ({}), run: () => null },
   { id: 'text.type', args: {}, label: 'TYPE', noIcon: 'a gesture', tip: 'Type. Enter keeps it, Escape cancels', gen: () => ({}), run: () => null },

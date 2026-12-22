@@ -1,8 +1,7 @@
 // STELLATE 88 core: what the old instruments did (docs/STELLATE88.md 64, 65, 67, 68): an envelope's MSEG (its points,
 // curves, sustain, loop, invert), a POLY track made PARAPHONIC (one filter and amp for every key; DIVIDE, an organ's top
 // octave divided down), a track's PLACE around the listener (PHONES or SPEAKERS; azimuth, elevation, distance, DOPPLER,
-// AIR), and the master's LED low-pass. The commands, no drawing: HI-RES draws them on SOUND's envelopes and VOICE and
-// on PLACE (hires/pages/v-place.js), LO-RES on its OPERATOR and VOICE views and its PLACE card (lo-place.js).
+// AIR), and the master's LED low-pass. The commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;

@@ -1,4 +1,4 @@
-// STELLATE 88 core: MIX (docs/STELLATE88.md 3 and 35) (spec 48). The mixer's commands: the inserts, the sends, the levels, the effects and their chain, the master, SMART MIX. HI-RES draws them (os/hires/pages/v-mix.js), LO-RES too (os/lores/lo-mix.js).
+// STELLATE 88 core: MIX (docs/STELLATE88.md 3 and 35) (spec 48). The mixer's commands: the inserts, the sends, the levels, the effects and their chain, the master, SMART MIX.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -29,7 +29,7 @@ function fxRoute(s,k) {
 }
 const reverbOrder=(/** @type {Song} */ s)=>M.fxReverbLast(FX(s),M.fxOrderOf(s));
 const T = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => c.s.tracks[a.t];
-// (section 35: an insert of a track {t, slot}, a GROUP {g, slot} or a pad's strip {t, pad, slot 0}: v-desk.js)
+// (section 35: an insert of a track {t, slot}, a GROUP {g, slot} or a pad's strip {t, pad, slot 0}: desk.js)
 const ins = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => A.insOwner(c, a) ? A.insList(c.s, a)[a.slot] : undefined;
 const trackOnly = (/** @type {InsWhere} */ a) => a.g == null && a.pad == null && a.loss == null;
 const tg = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => rnd(r, c.s.tracks.length);

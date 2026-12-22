@@ -1,7 +1,7 @@
 // STELLATE 88: faces (docs/HIG.md 12). A face is what a panel shows, declared in SPL (ui/spl/faces, use "faces"): a
 // title, rows of commands, the rows folded under MORE, and the shapes (a cube: three settings; a point: two). A face's
 // radar (a face written before) is still read: its settings are drawn as bars, rows of four over the rows. A page asks for its face (A.face) and hands the
-// rows to the toolkit (K.form), which draws each command as the control it is. So what a panel shows, and what it
+// rows to the surface, which draws each command as the control it is. So what a panel shows, and what it
 // folds away, is a script in the library: a person opens it, moves a line, and RUN keeps their own (A.faceRun).
 (function () {
 'use strict';

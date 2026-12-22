@@ -20,8 +20,6 @@ type BandRole = 'INTRO' | 'VERSE' | 'CHORUS' | 'BRIDGE' | 'BUILD' | 'DROP' | 'BR
 /** a chant's sections (chantCompose) */
 type BandChantRole = 'INTONATION' | 'ANTIPHON' | 'PSALM' | 'DOXOLOGY' | 'AMEN';
 type BandSectionRole = BandRole | BandChantRole;
-/** a form (B.FORMS): Stellate's six and the arranger's */
-type BandPlan = 'SONG' | 'DANCE' | 'HEAD' | 'BLUES' | 'DUB' | 'ARC' | 'AABA' | 'STROPHIC' | 'RAP' | 'PUNK' | 'RONDO' | 'EDM';
 /** a section's stop on its last bar */
 type BandStop = 'DROP' | 'HUSH' | 'CUT' | 'BREAK' | 'TAIL';
 /** a section's clock broken: longer, shorter, a turnaround */
@@ -29,8 +27,6 @@ type BandBend = 'LONG' | 'SHORT' | 'TURN';
 type BandChantKind = 'organum' | 'ison' | 'plain';
 /** the drum lanes (B.LANES): kick, snare, clap, hat, open hat, tom, rim, bell */
 type BandLane = 'K' | 'S' | 'C' | 'H' | 'O' | 'T' | 'R' | 'B';
-/** how a member's notes follow the chords */
-type BandFollow = 'DEGREE' | 'SEMITONE' | 'OFF';
 /** DEVELOP's devices (develop) */
 type BandDevice = 'SAME' | 'SHORTER' | 'LATER' | 'LONGER' | 'DOUBLED' | 'PICKUP' | 'NOPICK';
 /** a seeded stream in [0, 1) */
@@ -213,6 +209,8 @@ interface BandGx {
   VT?: { w: number; th: any }[][]; vary?: number; secs?: BandGenreSection[] | null;
   /** steps a bar; a theme's text parsed; variations each N bars; the rules a seed's code chose; a form of its own */
   N?: number; line?: (t: string) => { n: BandLineNote[]; bars: BandLineNote[][] }; each?: number; rules?: BandRules | null; own?: boolean;
+  /** the generators' parameters, where the genre has them and nobody typed the line: the tune, the bass line, the chords, the drummer */
+  tune?: BandGenre['melody'] | null; bassline?: BandGenre['bassline'] | null; comping?: BandGenre['comping'] | null; beat?: BandGenre['beat'] | null;
 }
 /** the song being written: a bar of BN steps, BT a beat, E8 an eighth; its key */
 interface BandSongCtx { meter: BandMeter; BN: number; BT: number; E8: number; key: number }
@@ -391,12 +389,15 @@ interface BandSequence { name: string; text: string; chords: BandSeqChord[]; bar
 interface BandSubOf { sub: BandSub & { sel: number }; bar: BandNote[] }
 /** COMPOSE's members: four entries (a track, 'new' or true to play; -1, false or null to leave out), or roles */
 type BandMembersWanted = (number | string | boolean | null)[] | null | undefined;
+interface BandTakes { melody?: number; bassline?: number; comping?: number; beat?: number; flow?: number }
 /** build's choices */
 interface BandBuildOpts {
   curve?: string | number[];
   /** the genre's own settings, over the genre: what the Studio's composers let you change */
   palette?: string; key?: number; mode?: BandModeName; chord?: BandGenre['chord']; plan?: BandGenre['plan']; swing?: number; cycleRot?: number; bpm?: number;
   genre?: string; themes?: (string | null | undefined)[] | null; members?: BandMembersWanted; seed?: number;
+  /** another tune, bass line, comping, beat or flow under the same song: the seed of each (B.rollGenre) */
+  takes?: BandTakes;
   /** dials turned for this song, over the genre's */
   dials?: Record<string, number>;
   bars?: number; whole?: boolean; lyric?: string; name?: string; literal?: boolean; rules?: BandRules | null;
@@ -568,7 +569,7 @@ interface BandApi {
   FILLS: Record<string, BandFill>;
   DRUMMERS: Record<string, BandDrummer>;
   drummerOf(g: BandGenreRef | string): BandDrummer;
-  rollGenre(g: BandGenre, seed: number, takes?: { melody?: number; bassline?: number; comping?: number; beat?: number; flow?: number }): BandGenre;
+  rollGenre(g: BandGenre, seed: number, takes?: BandTakes): BandGenre;
   PLAN_WORDS: Record<string, string[]>;
   LANE_WORDS: Record<string, string>;
   subOf(chunk: BandNote[][], BN: number, drum: boolean, whole?: boolean): BandSubOf | null;

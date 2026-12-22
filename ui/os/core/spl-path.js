@@ -1,7 +1,7 @@
 // An effect's signal path, read from its script (docs/STELLATE88.md 74.3): S88Path.graph(read) turns what S88Effect.read
 // made of an effect into boxes and wires, and S88Path.layout(graph, w) places them in a column W wide. A box is a line
 // the sound goes through. A line that only works out a setting has no box: its knobs are marked on the boxes it reaches.
-// The DESIGN page draws it (ui/os/hires/pages/v-design.js).
+// The DESIGN page draws it.
 'use strict';
 (function () {
   // What a call says on its box when it is the line's work, the first of these found; the rest is arithmetic.

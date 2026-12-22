@@ -11,8 +11,7 @@
 // pair of tracks, the rest resting), looped once through and stopped, so the cursor runs and the mix applies. What is
 // done of each course (passed, skipped), the cantus chosen and where the learner left off are kept between visits, as
 // the machine keeps its other settings (s88.courses); RESUME goes back there. Run whole (tools/spl.js), the script
-// makes the finished examples and the model answers. No drawing here:
-// the card is drawn over any page by os/hires/course-card.js (both screens), the marks on the notes by the same file.
+// makes the finished examples and the model answers. No drawing here.
 (function () {
 'use strict';
 const Host = window.S88Host, C = window.S88C, Doc = window.S88Doc, M = window.S88, A = window.S88App, U = window.S88State.U, P = window.S88Spl;
@@ -282,7 +281,7 @@ M.onStatus = st => { if (prevStatus) prevStatus(st); if (!hearing.which) return;
   if (hearing.which==='example' && U.course.shown==='example' && ph()?.cues.length)
     U.course.demoAt=Host.now()-Math.floor((T.posSteps-hearing.p0)/(ph()?.unit || 8))*cueTime;
   if (T.posSteps - hearing.p0 >= hearing.len) { C.exec('transport.stop', {}); hearing = { which: '', p0: -1, len: 0, began: false }; U.course.hearing = ''; } };
-/** the page the notes are on, the line's track in front, the roll at its notes (on LO-RES, zoomed so the whole cantus fits) @param {string} which */
+/** the page the notes are on, the line's track in front, the roll at its notes @param {string} which */
 const show = which => {
   const [ct, lt] = pair(which); C.exec('track.select', { t: lt });
   if (U.console.open) C.exec('console.open',{});

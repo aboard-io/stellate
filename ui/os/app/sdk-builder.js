@@ -1,6 +1,6 @@
 // STELLATE 88 Studio Builder core (ui/os/app/sdk-builder.js): pure logic, typed schemas,
 // undoable layout tree operations, and clean SPL code generation (use "sdk", surface: "sdk").
-// Zero drawing: HI-RES renders in os/hires/pages/v-sdk-builder.js, LO-RES in os/lores/lo-studios.js.
+// Zero drawing.
 (function () {
 'use strict';
 const A = window.S88App, C = window.S88C, M = window.S88, U = window.S88State.U, Host = window.S88Host;
@@ -337,12 +337,6 @@ const state = {
   redoStack: [],
   /** @type {{ type: 'palette' | 'move', kind?: string, srcPath?: string, label: string, x: number, y: number } | null} */
   drag: null,
-  /** @type {{ path: string, side: 'left' | 'right' | 'top' | 'bottom' | 'tab' | 'replace', rect: Rect } | null} */
-  hoverDrop: null,
-  /** @type {{ path: string, node: SdkNode, rect: Rect }[]} */
-  boxes: [],
-  /** @type {{ splitPath: string, axis: 'h' | 'v', index: number, rect: Rect, parentRect: Rect }[]} */
-  gutters: [],
   fromRoomId: '',
   /** @type {any[]} */
   automation: [],
@@ -624,7 +618,7 @@ function unwrapPanel(path) {
   state.tree = normalizeTree(setNode(state.tree, path, clone(node.body)));
 }
 
-/** Flatten all leaf widgets for Mobile LO-RES stack editing
+/** Flatten all leaf widgets for stack editing on a phone
  * @param {SdkNode} [root] @returns {{ path: string, panelPath: string, node: SdkNode, panel: SdkNode | null, label: string }[]} */
 function flattenLeaves(root = state.tree) {
   /** @type {{ path: string, panelPath: string, node: SdkNode, panel: SdkNode | null, label: string }[]} */
@@ -647,7 +641,7 @@ function flattenLeaves(root = state.tree) {
   return out;
 }
 
-/** Reorder leaf i up/down on Mobile LO-RES by swapping widget nodes
+/** Reorder leaf i up/down on a phone by swapping widget nodes
  * @param {number} idx @param {number} dir */
 function swapLeaf(idx, dir) {
   const list = flattenLeaves();
@@ -1534,7 +1528,6 @@ function openBuilder(opts) {
   state.undoStack.length = 0;
   state.redoStack.length = 0;
   state.drag = null;
-  state.hoverDrop = null;
   state.mode = opts && (opts.mode === 'code' || opts.mode === 'live') ? opts.mode : 'design';
   state.slot = 0;
   state.slots = [null, null, null];
@@ -1547,7 +1540,6 @@ function openBuilder(opts) {
 function closeBuilder() {
   state.active = false;
   state.drag = null;
-  state.hoverDrop = null;
 }
 
 AA.sdkBuilder = {
@@ -1581,7 +1573,7 @@ C.defs('studios', [
         : (state.mode === 'design' ? 'code' : state.mode === 'code' ? 'live' : 'design');
       if (next === 'code' && state.mode !== 'code') syncCodeFromTree();
       state.mode = next;
-      state.drag = null; state.hoverDrop = null;
+      state.drag = null;
       Host.say(next === 'live' ? 'LIVE TEST MODE: PLAY AND TWEAK WIDGETS DIRECTLY' : next === 'code' ? 'CODE + LIVE PLAYGROUND: DESCRIBE OR EDIT SPL LEFT, PLAY LIVE RIGHT' : 'DESIGN MODE: DRAG WIDGETS TO DOCK, SPLIT, OR TAB');
     } },
   { id: 'sdk.builder.generate', args: { idea: 'str?' }, label: 'GENERATE', icon: 'star', tip: 'Generate a live custom SPL studio cartridge from a natural-language description',

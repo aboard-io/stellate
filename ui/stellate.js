@@ -1344,7 +1344,7 @@ function composer(K, form, H, seed) {
   function grooved(gx, t, s, inn) {
     const key = 'beat/' + gx.name + '/' + kindOf(s) + '/' + t.hit.join(), rows = once(key, () => {
       const bars = (t.bars || [t]).map(b => Object.fromEntries(LANES.split('').map((ln, k) => [ln, b.hit.flatMap((x, i) => i < BN && x & (1 << k) ? [i] : [])]).filter(x => x[1].length)));
-      return generators().beat.compose(gx.beat, { seed: gx.beat.seed ?? seed, kind: kindOf(s), N: BN, BT, bars }).map((/** @type {any} */ b) => { const hit = Array(BN).fill(0); for (const ln in b) if (ln !== 'soft') for (const i of b[ln]) hit[i] |= 1 << LANES.indexOf(ln); return { hit, soft: b.soft }; }); });
+      return generators().beat.compose(gx.beat, { seed: gx.beat?.seed ?? seed, kind: kindOf(s), N: BN, BT, bars }).map((/** @type {any} */ b) => { const hit = Array(BN).fill(0); for (const ln in b) if (ln !== 'soft') for (const i of b[ln]) hit[i] |= 1 << LANES.indexOf(ln); return { hit, soft: b.soft }; }); });
     return rows[inn % 4];
   }
   /** a degree over a chord's root, as a note: the chord's own third, fifth and seventh where it has them @param {BandGx} gx @param {BandPitched} m @param {number} deg @param {number} r @param {number[] | null} pp */
@@ -1359,7 +1359,7 @@ function composer(K, form, H, seed) {
   /** @param {1 | 2} m @param {number} bar @param {BandSection} s @returns {BandPart} */
   function laid(m, bar, s) {
     const gx = s.gx, hm = H[bar], inn = bar - s.start, G = m === 1 ? generators().bassline : generators().comping, how = m === 1 ? gx.bassline : gx.comping, still = gx.follow === 'NONE', driven = m === 2 && DRIVEN(gx.amp);
-    const row = once(m + '/' + gx.name + '/' + kindOf(s), () => G.compose(how, { seed: how.seed ?? seed, kind: kindOf(s), N: BN, BT, starts: accents, kick: gx.TH[0].hit.flatMap((/** @type {number} */ x, /** @type {number} */ i) => x & LK && i < BN ? [i] : []) }))[inn % 4];
+    const row = once(m + '/' + gx.name + '/' + kindOf(s), () => G.compose(how, { seed: how?.seed ?? seed, kind: kindOf(s), N: BN, BT, starts: accents, kick: gx.TH[0].hit.flatMap((/** @type {number} */ x, /** @type {number} */ i) => x & LK && i < BN ? [i] : []) }))[inn % 4];
     const vel = 58 + idiv(s.level * 2, 5), notes = /** @type {BandNote[]} */ ([]), riffs = driven && G.params(how, BN).top?.root >= 4;
     row.forEach((/** @type {any} */ e, /** @type {number} */ i) => {
       const next = e.next && !still, two = hm.split && e.at >= BN / 2, r = still ? 0 : next ? hm.rn : two ? hm.r2 : hm.r, pp = next ? hm.pcn : two ? hm.pc2 : hm.pc, v = clamp(vel + stress(e.at) - (e.single ? 4 : 0), 1, 126);
@@ -1386,8 +1386,8 @@ function composer(K, form, H, seed) {
       const M = melody88(), scale = subjOf(gx, m), L = scale.length, T = M.params(gx.tune, BN), [lo, top] = B.castRange(gx.g, m), hi = m === 3 && !B.HIGH.has(B.soundFor(gx.g, 3)) ? Math.min(top, 84) : top;
       let a = -21, z = 21; while (a < 21 && degNote(gx, m, a) < Math.max(lo, RANGE[m][0])) ++a; while (z > a && degNote(gx, m, z) > Math.min(hi, RANGE[m][1])) --z;
       const [r0, r1] = T.range.map((/** @type {number} */ d) => M.inScale(d, scale)), fit = (/** @type {number} */ o) => Math.min(r1 + o * L, z) - Math.max(r0 + o * L, a) - Math.abs(o) * 0.1, oct = [0, 1, -1, 2, -2].reduce((x, y) => fit(y) > fit(x) ? y : x, 0);
-      const kind = c => c === 'CHORUS' || c === 'DROP' ? 'chorus' : c === 'BRIDGE' ? 'bridge' : c === 'SOLO' ? 'solo' : 'verse';
-      t = { oct, bars: M.compose(gx.tune, { seed: gx.tune.seed ?? seed, kind: kind(s.role), nth: s.role === 'SOLO' ? m + '.' + (s.solo || 0) : s.nth || 0, bars: s.bars, N: BN, BT, starts: accents, scale, lim: [a - oct * L, z - oct * L], free: !!gx.blue || stationary(gx),
+      const kind = (/** @type {string} */ c) => c === 'CHORUS' || c === 'DROP' ? 'chorus' : c === 'BRIDGE' ? 'bridge' : c === 'SOLO' ? 'solo' : 'verse';
+      t = { oct, bars: M.compose(gx.tune, { seed: gx.tune?.seed ?? seed, kind: kind(s.role), nth: s.role === 'SOLO' ? m + '.' + (s.solo || 0) : s.nth || 0, bars: s.bars, N: BN, BT, starts: accents, scale, lim: [a - oct * L, z - oct * L], free: !!gx.blue || stationary(gx),
         chord: (/** @type {number} */ b, /** @type {number} */ at) => { const h = H[s.start + b]; return h.split && at >= BN / 2 ? h.pc2 : h.pc; } }) };
       tunesMade.set(key, t);
     }

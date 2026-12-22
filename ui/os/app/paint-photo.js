@@ -6,7 +6,7 @@
 // so node's tests load this file alone). Then the PHOTO panel's state and its commands: the photo held is the
 // session's (as the brush picked up is), the settings the screen's, and what is shown is made again from the photo at
 // each change until KEEP stores it as the frame: one undo step. Colour 0 is the key, so a photo never uses it.
-// The drawing, and the file's decoding, are the screen's (os/hires/pages/v-paint-photo.js). Defines S88App.paint.photo
+// The drawing, and the file's decoding, are the screen's. Defines S88App.paint.photo
 // (and module.exports in node: the maths).
 (function (root) {
 'use strict';

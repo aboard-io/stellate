@@ -1,4 +1,4 @@
-// STELLATE 88 core: AUDIO, the takes (docs/STELLATE88.md 41) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-audio.js, which draws them.
+// STELLATE 88 core: AUDIO, the takes (docs/STELLATE88.md 41) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;

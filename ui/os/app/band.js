@@ -1,4 +1,4 @@
-// STELLATE 88 core: COMPOSE, the Stellate band (docs/STELLATE88.md 8) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-band.js, which draws them.
+// STELLATE 88 core: COMPOSE, the Stellate band (docs/STELLATE88.md 8) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -158,7 +158,7 @@ C.defs('band', [
     tip: (c, a) => 'How far MIX IN pushes this song toward the genre: ' + a.value + '%' + (a.value === 100 ? ', the genre playing it' : ''), gen: (c, r) => ({ value: AMOUNTS[rnd(r, AMOUNTS.length)] }), run: (c, a) => { U.band.amount = a.value; } },
 ]);
 // what the page's drawing reads
-// a song made: COMPOSE steps aside for ARRANGE (the screen may add more: LO-RES's tab)
+// a song made: COMPOSE steps aside for ARRANGE
 A.toArrange = () => Host.go('arrange');
 A.bandParts = { bandApi, rnd, clamp, ROLES, FAM_COL, AMOUNTS, recCache, bandOf, aboutOf, select, amount, LENGTHS, bandMembers, bandLength, buildOpts, lastStep, COLS, yearOf, yearText, era, shownOf, names, line, tell, smartMixBuilt, serial, mixIn, undo, pickArgs };
 })();

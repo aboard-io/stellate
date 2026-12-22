@@ -139,7 +139,6 @@ declare var S88Host: S88HostApi;
 declare var S88Hosts: any;
 declare var S88RackMatrix: any;
 declare var S88RackCase: any;
-// the screen's modules not yet typed
 
 /** a command bound for a control (C.bind): what a widget needs to show it, read it and set it */
 interface CommandBinding {
@@ -158,8 +157,16 @@ interface CommandBinding {
 }
 
 /** the app (window.S88App): the core's shared logic, built up by ui/os/app/*.js and the pages (each group's members in
- *  ui/types/app-*.d.ts and hires-*.d.ts, merged here) */
+ *  ui/types/app-*.d.ts, merged here) */
 interface S88AppApi {
+  /** (ready.js) the model, an empty song, the presets, the song list and the genres are in */
+  ready(): Promise<boolean>;
+  /** (ready.js) once a frame, whoever shows it: automation, the panels' reactions, a room's lesson, the song's video */
+  beat(now: number): void;
+  /** automation (os/app/automation.js), where it is loaded */
+  auto?: { tick(): void; [more: string]: any };
+  /** the panels a script builds (os/app/sdk.js), where they are loaded */
+  sdk?: { tickReactions(): void; [more: string]: any };
   /** a deep copy, by JSON */
   clone<T>(o: T): T;
   /** the track in front */
@@ -177,10 +184,4 @@ interface S88AppApi {
   // (ui/os/app/memory.js, typed with it)
   MEM_KINDS: any; memCpu: any; memStoreOf: any; memoryParts: any; memPoll: () => void; memSystem: (R: Partial<EngineBudget>, sc: any) => { lines: string[][], verdict: string[][] };
 }
-/** the screen (window.S88V): HI-RES, made from the app (Object.create(S88App)), so every app member is one of its own */
-interface S88ScreenApi extends S88AppApi {
-  // (ui/os/hires/budget.js, ui/os/hires/pages/v-memory.js, typed with them)
-  budgetGauge: any; memSlot: any;
-}
 declare var S88App: S88AppApi;
-declare var S88V: S88ScreenApi;

@@ -1,7 +1,6 @@
 (() => {
 'use strict';
-// The room surfaces, each a lesson that shows one thing at a time (rooms.js runs the lesson; the drawing is
-// os/hires/pages/v-room-surfaces.js; the words are ui/spl/libraries/room.spl). Each keeps its music going (the band's
+// The room surfaces, each a lesson that shows one thing at a time (rooms.js runs the lesson; the words are ui/spl/libraries/room.spl). Each keeps its music going (the band's
 // song, the chords round, your form) and says how far a step has got (score):
 //   mix     a band's song playing, one fader (or pan, or reverb send) at a time: drums first, the bass under them,
 //           the lead on top, the keys behind and to one side, space on the lead
@@ -210,7 +209,7 @@ const cubeTrack = () => { const k = cubeOf(step()), t = k === 'rhythm' ? DRUMS :
 A.roomCubeId = () => ({ wave: 'op0.cube', lfo: 'rm.lfo', harmony: 'rm.harm', rhythm: 'pat.rc', chip: 'rm.chip' })[cubeOf(step())] || 'op0.cube';
 const cubeView = () => { const st = step(); if (st && st.view) U.cubeView[A.roomCubeId()] = Object.assign({}, U.cubeView[A.roomCubeId()], { v: String(st.view) }); };
 const cubeBegin = () => { cubeTrack(); cb.base = ptOf(); cb.lo = cb.hi = rowNow(); cb.lfo = lfoAt(); };
-/** what the cube step is about, for the drawing and LO-RES */
+/** what the cube step is about, for the drawing */
 A.roomCube = () => {
   const st = step(); if (!st || st.cube == null) return null;
   const op = keysOp(), c = chipTicks();

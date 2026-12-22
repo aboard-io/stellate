@@ -3,8 +3,7 @@
 // palette, key 0 round them) and stock photos (tools/make_photos.mjs: ui/photos/*.png, each a PAINT picture already,
 // 320 x 200 in a palette of its own, made by PAINT's photo maths). Either goes into a clip slot as a picture (one undo
 // step; a SPRITE on MOTION takes a slot's picture, a CLIP source plays it); an icon is also PAINT's brush to stamp with
-// and a photo PAINT's photo to retouch. The page's logic and commands, no drawing (os/hires/pages/v-art.js draws
-// them). Defines S88App.art.
+// and a photo PAINT's photo to retouch. Its logic and commands, no drawing. Defines S88App.art.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -138,7 +137,7 @@ ART.putPhoto = async (slot, p) => {
 };
 // ======================================================================= the commands
 const NO_ROOM = 'The clip memory is full. Empty a slot first';
-// a view of VID shown, on both screens (HI-RES's right-hand panel; LO-RES's view of VID, its key the view's name)
+// a view of VID shown
 const go = (/** @type {string} */ name) => { vid.ui().view = vid.VIEWS.indexOf(name); };
 const toPaint = () => go('PAINT');
 C.defs('vid', [

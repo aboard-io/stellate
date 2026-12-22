@@ -1,7 +1,7 @@
 // STELLATE 88 core: THE GM CARD (docs/STELLATE88.md 58): a 1991 card of samples, the 128 General MIDI programs and
 // the GM drum kit (a free General MIDI set: ui/CREDITS.txt), put in and taken out as the song asks (song.machine.gm: the
 // engine package's syncCards fetches it, ui/bridge.js), and a track's sound made one of its programs by number and
-// name. No drawing: HI-RES draws the slot on MEMORY and the menu on SOUND; LO-RES its rows on MEMORY and SOUND.
+// name. No drawing.
 (function () {
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, O = window.S88Ops, Host = window.S88Host;

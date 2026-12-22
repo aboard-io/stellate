@@ -59,7 +59,7 @@ const FONT = { // 5 x 7, rows as 5-bit numbers
 const LOWER = { a: [0, 0, 14, 1, 15, 17, 15], e: [0, 0, 14, 17, 31, 16, 14], h: [16, 16, 22, 25, 17, 17, 17], l: [12, 4, 4, 4, 4, 4, 14],
   p: [0, 0, 30, 17, 30, 16, 16], s: [0, 0, 15, 16, 14, 1, 30], t: [8, 8, 28, 8, 8, 9, 6] };
 P.URL = 'https://stellate.app';
-// the disk's look, from facts about the song (the disk box draws the same, ui/os/hires/pages/v-files.js): the plastic by the
+// the disk's look, from facts about the song (the disk box draws the same): the plastic by the
 // genre's family, a few kinds of music each a colour of their own (a song with no genre, black); the label's band by the
 // tempo (under 90 BPM blue, under 120 green, under 140 amber, faster red). shell: the body and its lit edge, 12-bit;
 // band: the palette index (8..15, the track colours). The disk box's named colours are these (gfx.js dk*)

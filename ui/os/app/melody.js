@@ -5,7 +5,7 @@
 // Each step asks one thing of the tune and is checked from the notes as you write them: a motif, a chord tone on the
 // strong beat, the motif again, a variation, an answer that comes home, steps and a leap, one peak, a breath before
 // each phrase, eight bars with two endings, another bed under it, the parallel minor. What a step looks at is drawn
-// over the grid (os/hires/pages/v-melody.js, os/lores/lo-melody.js): the chord tones of each bar, the motif's outline
+// over the grid: the chord tones of each bar, the motif's outline
 // where it comes back, the contour and its peak, the range.
 // The song: a band's sounds (BOOM BAP: tines, a flute, a sub bass) with one scene, the bass and keys a 4-bar pattern
 // (the bed), the lead a 4-bar or 8-bar pattern (the tune). The bed and its mode are read from the keys pattern's name,

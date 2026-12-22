@@ -6,7 +6,7 @@
 // (src/stellate88/Looper.cpp); M.looper is its status. UNDO is a stack of up to 8 layers. MONITOR: the input heard
 // through the selected loop's route. TRIM: the interface's round trip moved by hand (the loops record earlier by what
 // the browser or the machine reports, plus it). A loop that settled is a take of its own, and song.loops says so: saved
-// with the song (61.5). No drawing: HI-RES draws the page (hires/pages/v-looper.js), LO-RES its card (lo-looper.js).
+// with the song (61.5). No drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;

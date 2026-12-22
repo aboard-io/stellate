@@ -1,6 +1,5 @@
 // STELLATE 88 core: MOTION and SOLID, the VSE-88's animation programs (roadmap 2.2, 2.3; docs/STELLATE88.md 43.33,
-// 43.34): their model and commands, no drawing (os/hires/pages/v-motion.js draws them, two views of VID; LO-RES:
-// os/lores/lo-motion.js). A scene (song.video.motion, four at most) is shapes on a stage, each with keys on a
+// 43.34): their model and commands, no drawing. A scene (song.video.motion, four at most) is shapes on a stage, each with keys on a
 // timeline in bars and beats; MOTION's shapes are flat (lines, boxes, ovals, polygons, text, a PAINT picture as a
 // sprite), SOLID's are low-poly solids on the same stage and timeline, with the scene's camera and lights (keyed too,
 // if asked). The pure part is motion-core.js and solid-core.js (S88Motion, S88Solid). A scene is on the air through a
@@ -642,7 +641,7 @@ C.defs('vid', [
     tip: (c, a) => a.key === 'SHAPE' ? 'The picked shape\'s settings, and its pose at the cursor' : a.key === 'CHANNEL' ? 'Move, resize or turn the entire layer' : 'The scene: its length, where it plays, camera, lights, cost',
     on: (c, a) => MA.tabNow((c || C.ctx()).s) === a.key, when: (c, a) => a.key === 'SCENE' || a.key === 'CHANNEL' || (a.key === 'SHAPE' && picked(c)), whyNot: NO_SHAPE, gen: (c, r) => ({ key: picked(c) && r() < 0.3 ? 'SHAPE' : r() < 0.5 ? 'CHANNEL' : 'SCENE' }),
     run: (c, a) => { MA.ui().tab = a.key === 'SHAPE' ? 'SHAPE' : a.key === 'CHANNEL' ? 'CHANNEL' : 'SCENE'; } },
-  // a channel moved whole (CHANNEL): from its card, its page or LO-RES's channel, MOVE opens MOTION on it
+  // a channel moved whole (CHANNEL): from its card or its page, MOVE opens MOTION on it
   { id: 'motion.layer', args: { ch: 'int' }, label: 'MOVE', icon: 'right', tip: (c, a) => 'Move layer ' + ((a.ch | 0) + 1) + ': its place, size and turn, on MOTION', gen: (c, r) => ({ ch: rnd(r, 4) }),
     run: (c, a) => { const u = vid.ui(); u.sel = clamp(a.ch | 0, 0, 3); u.view = vid.VIEWS.indexOf('MOTION'); MA.ui().tab = 'CHANNEL'; } },
   { id: 'motion.home', args: { ch: 'int' }, label: 'RESET', icon: 'undo', tip: (c, a) => 'Channel ' + ((a.ch | 0) + 1) + ' back in the middle, its own size, facing you',

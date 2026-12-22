@@ -1,6 +1,8 @@
 // Types several files of the command layer share: a menu's item, a cube on the path, the video chip and its module.
 // Not loaded by the page.
-/** a canvas to put RGBA bytes into (G.rgbaCanvas) */
+/** a colour: a palette name ('ink', 'select', 't3') or '#rrggbb' */
+type Colour = string;
+/** a canvas to put RGBA bytes into */
 interface RgbaCanvas { canvas: HTMLCanvasElement; put(bytes: ArrayLike<number>): void }
 /** a choice in a menu (a string is its label) */
 interface MenuItem {
@@ -19,28 +21,13 @@ interface MenuItem {
   act?: () => void;
   leads?: string[] | null;
   short?: string;
-  /** a pop-up's option: the heading it is listed under (K.groupRows) */
+  /** the heading it is listed under */
   group?: string; firstGroup?: boolean;
-}
-/** the field being typed in (K.edit): the editor, its field's id, and the pointer's selection */
-interface KitEdit extends TextEd {
-  o: Bound<TextOpts, 'get' | 'set'>;
-  id: string;
-  /** the value it opened with */
-  orig: string;
-  /** the last key or press (the caret blinks from it) */
-  t: number;
-  opened?: number;
-  clicks?: { n: number; t: number; x: number; y: number };
-  /** what a drag selects by: 1 characters, 2 words, 3 lines */
-  gran?: number;
-  /** where the drag's selection began */
-  from?: [number, number];
-  /** the layout's width, advances and the lines that show */
-  layW?: number; cw?: CharWidth; vis?: number;
 }
 /** a place of a path, 0..127 on each axis; time in ms to reach it from the one before (or sync, a note length) */
 interface CubePlace { x: number; y: number; z: number; time?: number; sync?: number; smooth?: number }
+/** a path as a cube shows it: its places, its loop and release points, where the engine has it */
+interface CubePath { places: CubePlace[]; loop?: number; rel?: number; col?: Colour; live?: number[] | null; song?: boolean; axis?: 'x' | 'y' | 'z'; name?: string }
 /** how a path is changed: each through its command (the region names it), a drag's many one undo step (merge) */
 interface CubePathEdit {
   cmds: string[];
@@ -66,8 +53,7 @@ interface CubePathEdit {
   /** places fixed (lattice 'marks'): place i moved to be place to (RIBBON, dragged along), one undo step */
   order?(i: number, to: number, merge?: string): void;
 }
-/** a song as the schema keeps it: its key, scale and scene */
-type HiSong = Song & { key: number; scale: string; curScene: number };
+type VseStats = { layers?: number[]; cost: number; next: number; budget: number; drawn: number; frame: number; vram: number };
 /** the chip's calls (a backend's: the WebAssembly module's, or a port's) */
 interface VseChip {
   /** the chip anew at 30 or 25 frames a second, WIDE or not: the picture's size */
@@ -139,7 +125,7 @@ interface S88VseApi extends VseChip {
   sceneTime(slot: number, t: number): void;
   sceneDraw(slot: number, t: number): { px: Uint8Array; cost: number; pixels: number; tris: number } | null;
 }
-/** the module's colour cycling (43.18), beside its calls in ui/types/shell.d.ts (a module built before has none) */
+/** the module's colour cycling (43.18; a module built before has none) */
 interface VseModule {
   _vse_clip_cycle_clear?: (slot: number) => void; _vse_clip_cycle_add(slot: number, lo: number, hi: number, rate: number, beat: number, rev: number, on: number): void;
   _vse_clip_cycles(slot: number): number;
@@ -147,7 +133,6 @@ interface VseModule {
   _vse_scene_buf?: (n: number) => number; _vse_scene?: (slot: number, n: number) => number; _vse_scene_time?: (slot: number, t: number) => void;
   _vse_scene_draw?: (slot: number, t: number) => number; _vse_scene_stat(k: number): number; _vse_scene_px(slot: number): number;
 }
-// are in ui/types/hires-b.d.ts, as vid.js drives them; here the module behind them
 /** emscripten's module for the chip (src/vse88/VseApi.cpp's exports) */
 interface VseModule {
   HEAPU8: Uint8Array; HEAPU16: Uint16Array;
@@ -168,10 +153,8 @@ interface VseModule {
   _vse_wipe_family_name(f: number): number; _vse_wipe_icon(i: number, w: number, h: number): number;
   _vse_type?(font: number, size: number, n: number): number; _vse_type_w(): number;
 }
-/** a word drawn on the roll (W.labels): i the note it sits on, e the note it edits, its text, the top of its onset */
+/** a word over the notes (W.labels): i the note it sits on, e the note it edits, its text, the top of its onset */
 interface WordLabel { i: number; e: number; txt: string; top: boolean; g: number[] }
-/** VID's FULL SCREEN, drawn instead of the screen while it is on (ui/os/hires/pages/v-vid.js; main.js asks first) */
-interface VidApi { drawFull(): boolean }
 interface S88WebApi {
   /** a take's part k (65536 frames at most, stereo) or null; a piece of one put in: its id (44.12) */
   takePart?(take: number, k: number): Promise<Float32Array | null>; takePut?(take: number, meta: object, x: Float32Array): Promise<number>;
@@ -189,6 +172,8 @@ interface S88WebApi {
   start(): boolean;
   /** the engine's node made again, the ROMs and the song put back (after a failure; web-backend.js) */
   revive?(): Promise<void>;
+  /** what plays the song: the engine's node, to look at */
+  output?(): AudioWorkletNode | null;
   /** the audio context, null before it is made (the native machine's is a stand-in: only its state and its rate) */
   context(): AudioContext | null;
   ready(): Promise<void>;
@@ -207,8 +192,17 @@ interface S88WebApi {
   clipboard?: { write(s: string): Promise<unknown> | void; read(): Promise<unknown> };
   keyFocus?: (on: boolean) => unknown;
   /** the native machine's start-up log, and its version (a count of changes) */
-  machineLog?: (() => BootLine[]) & { version?: () => number };
 }
+/** the plugin's web view (JUCE): its backend, the native function's events */
+interface JuceBackend {
+  addEventListener(name: string, fn: (e: any) => void): void; // (each event its own payload)
+  emitEvent(name: string, payload: unknown): void;
+}
+interface JuceGlobal { backend: JuceBackend }
+/** the native machine's own calls: the clock the start-up log reads */
+interface S88Natives { clock?: () => number }
+/** claude.ai's page API, where the page runs inside an artifact */
+interface ClaudeHost { use?(name: 'downloads'): DownloadsCap | Promise<DownloadsCap> }
 declare function importScripts(...urls: string[]): void;
 /** emscripten's module for the engine (as ui/types/worklet.d.ts has it): the calls compute.js makes */
 interface S88EngineModule {
@@ -221,3 +215,4 @@ interface S88EngineModule {
   _s88_load_card(name: number, json: number, p: number, n: number): number;
   _s88_load_tables(json: number, p: number, n: number): number | boolean;
 }
+declare var S88Engine: (o: { wasmBinary: ArrayBuffer; print(): void; printErr(): void }) => Promise<S88EngineModule>;

@@ -1,4 +1,4 @@
-// STELLATE 88 core: SOUND, the sound in front (docs/STELLATE88.md 2 and 14) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-sound.js, which draws them.
+// STELLATE 88 core: SOUND, the sound in front (docs/STELLATE88.md 2 and 14) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -43,7 +43,7 @@ A.opRef = k => {
   /** @type {Record<string, unknown>} */ const def = {}; for (const key of Object.keys(OPF)) def[key] = f(OPF, key)[3];
   return { name: '', op: /** @type {Partial<Operator>} */ (Object.assign(def, D.opDefaults, M.opTypeDefaults ? M.opTypeDefaults(ty) : {})) };
 };
- // (an operator's MANGLE chain: the mangle commands, v-notes.js)
+// (an operator's MANGLE chain: the mangle commands, notes.js)
 // an operator's MANGLE tab (docs/STELLATE88.md 30): any operator that sounds, on a pitched track (a pad is one note already)
 const chainOk = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => !c.drum && !!opOf(c, k) && (opOf(c, k).type || 'OFF') !== 'OFF';
 A.opChainOk = chainOk;

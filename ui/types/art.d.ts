@@ -1,5 +1,5 @@
-// CLIP ART DISK 1 and PHOTO DISK 1 (docs/STELLATE88.md 43.37): ui/os/app/art.js (the disks, their commands) and
-// ui/os/hires/pages/v-art.js (LIBRARY's CLIP ART and PHOTOS), beside ui/types/app-a.d.ts's VidApi.
+// CLIP ART DISK 1 and PHOTO DISK 1 (docs/STELLATE88.md 43.37): ui/os/app/art.js (the disks, their commands),
+// beside ui/types/app-a.d.ts's VidApi.
 
 /** an icon of the clip art disk: w x h indexes of PAINT's palette, 0 the key */
 interface ArtIcon { id: string; name: string; cat: string; w: number; h: number; px: Uint8Array }
@@ -37,11 +37,6 @@ interface ArtApi {
   photoClip(p: ArtPhoto, d: ArtPicture): VidClip;
   room(s: Song, slot: number): boolean;
   putPhoto(slot: number, p: ArtPhoto): Promise<VidClip | null>;
-  /** the screen's: a photo's thumbnail as an image (v-art.js) */
+  /** the screen's: a photo's thumbnail as an image */
   thumb?: (p: ArtPhoto) => HTMLImageElement | null;
-}
-/** the screen's part (v-art.js) */
-interface S88ScreenApi {
-  /** LIBRARY's CLIP ART or PHOTOS, drawn in the view's box */
-  artLibrary?(x: number, y: number, w: number, h: number, s: Song): void;
 }

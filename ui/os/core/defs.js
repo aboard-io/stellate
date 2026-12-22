@@ -169,7 +169,7 @@ D.eqArt = e => {
     const d = lo * shelf(-Math.log2(f / 100)) + hi * shelf(Math.log2(f / 8000)) + mid * Math.exp(-Math.pow(Math.log2(f / mf) / 1.1, 2)) + (cut && f < cut ? -12 * Math.log2(cut / f) : 0);
     return Math.max(-1, Math.min(1, d / 18)); };
 };
-// the same, as a wave picture's function (-1..1 over 0..1): for a thumbnail (G.waveArt, a menu row's art)
+// the same, as a wave picture's function (-1..1 over 0..1): for a thumbnail (a menu row's art)
 D.filterArt = (type, cut = 72, res = 50, shape = 64) => { const c = D.filterCurve(type, cut, res, shape); return (/** @type {number} */ p) => c(p) * 2 - 1; };
 // an envelope's level over a note (0..1 across: attack, decay, a held stretch, release). e: { a, d, s, r }, times in ms, s 0..100
 D.envFn = e => {

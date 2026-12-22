@@ -1,4 +1,4 @@
-// STELLATE 88 core: the shell's commands: file, view, transport, keys (docs/STELLATE88.md 12) (spec 48): the page's logic and commands, no drawing. Moved from os/shell/main.js, which draws them.
+// STELLATE 88 core: the shell's commands: file, view, transport, keys (docs/STELLATE88.md 12) (spec 48): the page's logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -67,10 +67,10 @@ A.unfollowing = (/** @type {Song} */ s) => s.tracks.map((t, i) => t.mode !== 3 &
 const keyDown = (t, n, vel) => { if (M.keyIn) M.keyIn(t, n, vel); else M.liveNoteOn(t, n, vel); };
 /** @param {number} t @param {number} n */
 const keyUp = (t, n) => { if (M.keyIn) M.keyIn(t, n, 0); else M.liveNoteOff(t, n); };
-// a fold opened or shut (K.more, docs/HIG.md 6): what a panel keeps out of the way, remembered on this machine
+// a fold opened or shut (docs/HIG.md 6): what a panel keeps out of the way, remembered on this machine
 const MORE_KEY = 's88.more';
 try { Object.assign(U.more, JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(MORE_KEY)) || '{}') || {}); } catch (e) { /* private mode */ }
-// a cube's view and its turn (K.cube), remembered on this machine, by the cube's id
+// a cube's view and its turn, remembered on this machine, by the cube's id
 const CUBE_KEY = 's88.cubes';
 /** @type {Record<string, string>} */
 const CUBE_VIEWS = { wire: 'a wire cube you turn by dragging', slices: 'three flat faces, a point to drag in each', frames: 'what each corner holds, laid flat', ribbon: 'what the path reads, in time', torus: 'a wrapped plane tiled, its edges joined' };
@@ -87,7 +87,7 @@ C.defs('global', [
       try { localStorage.setItem(CUBE_KEY, JSON.stringify(U.cubeView)); } catch (e) { /* private mode */ } } },
   { id: 'cube.focus', args: { id: 'str' }, label: (c, a) => U.cubeFocus === a.id ? 'BACK' : 'EXPAND', short: (c, a) => U.cubeFocus === a.id ? 'BACK' : 'EXPAND', icon: 'cube16', on: (c, a) => U.cubeFocus === a.id,
     tip: (c, a) => U.cubeFocus === a.id ? 'Back to the page as it was' : 'Lay the cube large over the page to turn it and place or type the point',
-    when: (c, a) => typeof a.id === 'string' && !!a.id, whyNot: () => 'Name the cube', gen: () => ({ id: 'test' }), run: (c, a) => { U.cubeFocus = U.cubeFocus === String(a.id) ? null : String(a.id); } }, // (the kit draws it: K.cube.overlay)
+    when: (c, a) => typeof a.id === 'string' && !!a.id, whyNot: () => 'Name the cube', gen: () => ({ id: 'test' }), run: (c, a) => { U.cubeFocus = U.cubeFocus === String(a.id) ? null : String(a.id); } },
   { id: 'transport.toggle', args: {}, label: 'PLAY OR STOP', noIcon: 'the space bar', keys: ['space'], tip: 'Play or stop', gen: () => ({}), run: () => { if (own()) return ownPlay(); A.transport('TOGGLE'); } },
   { id: 'transport.play', args: {}, label: 'PLAY', icon: 'play', on: () => chart().state === 'PLAYING', gen: () => ({}),
     tip: () => chart().state === 'PLAYING' ? 'Stop the song' : X.looping(chart()) ? 'Back to the song at the next bar, from this scene' : 'Play the song from here',
@@ -247,7 +247,7 @@ const audPass = (/** @type {number} */ gen) => {
   }
   AUD.timers.push(setTimeout(() => audPass(gen), ph.len * step));
 };
-/** where the screen is: a page (HI-RES), a tab and its card (LO-RES) */
+/** where the screen is: its page */
 const whereNow = () => U.page;
 A.auditionLoop = (/** @type {boolean} */ on) => {
   AUD.timers.forEach(clearTimeout); AUD.timers = []; audOff(); AUD.gen++;
@@ -266,13 +266,13 @@ A.auditionStop = (hush = true) => {
 };
 /** anything auditioning now */
 A.auditioning = () => !!A.testSound?.loop || !!A.chordLoop?.on() || AUD.on || hearing.length > 0 || !!(U.drv && U.drv.held);
-// leaving the page stops it; leaving THE STUDIOS (DESIGN, LO-RES's STUDIOS card) with the transport stopped quiets the
+// leaving the page stops it; leaving THE STUDIOS (DESIGN) with the transport stopped quiets the
 // tools left playing there. Called each frame by the screen
 let lastWhere = '';
 A.auditionWatch = () => {
   const w = whereNow(); if (w === lastWhere) return; const was = lastWhere; lastWhere = w;
   if (!was) return;
-  const studio = was === 'design' || /^lo:[^:]*:studios$/.test(was);
+  const studio = was === 'design';
   if (AUD.on || studio) A.auditionStop(studio);
   else A.chordLoop?.stop(); // (CHORDS' LOOP ends on another page)
 };
@@ -292,8 +292,6 @@ C.defs('global', [
   { id: 'aud.stop', args: {}, label: 'STOP LISTENING', icon: 'stop', keys: ['esc'], when: () => A.auditioning(), whyNot: 'Nothing is auditioning',
     tip: 'Stop the loop and every note heard', gen: () => ({}), run: () => { A.auditionStop(); } },
 ]);
-/** @returns {MenuItem[]} */
-A.songMenu = () => [{ cmd: 'file.new' }, { cmd: 'file.open' }, { cmd: 'file.save' }, { cmd: 'file.saveAs' }, { cmd: 'file.rename' }, { sep: true }, { cmd: 'file.export' }, { cmd: 'file.import' }, { sep: true }, { cmd: 'view.lores', args: { on: 1 } }, { cmd: 'setup.boot' }, { cmd: 'setup.look' }, { cmd: 'setup.workspace' }];
 A.addTrackItems = () => {
   const items = /** @type {MenuItem[]} */ ([{ cmd: 'track.add', args: { mode: 0 } }, { cmd: 'track.add', args: { mode: 1 } }, { cmd: 'track.add', args: { mode: 3 } }]);
   const kits = (L.presets.kits || []).filter(k => k.kit && !k.retired), pats = (L.presets.patches || []).filter(p => p.patch && !p.retired);
@@ -320,22 +318,6 @@ A.exportSong = () => {
   })();
 };
 A.errors = [];
-// MEMORY's CPU, the screen's side (the page's main thread): its frames, how long each took to draw (the VSE-88's part
-// apart), summed and published once a second as V.perf.last
-/** @type {ScreenPerf} */
-A.perf = { t0: 0, frames: 0, draw: 0, vid: 0, peak: 0, last: null };
-// ======================================================================= pinching
-// The browser's own zoom is off: iOS ignores user-scalable=no, and once it had zoomed in the screen took every touch,
-// so nothing could zoom back out. Two fingers on the screen zoom it here instead: from fitting the window (never
-// smaller) to four times, about the fingers, and move it; brought back near fitting it snaps to fit. HI-RES only
-// (LO-RES fills the phone). While two fingers are down, and until both are up, the fingers press nothing.
-/** @type {ZoomState} */
-const Z = { s: 1, x: 0, y: 0, t: new Map(), g: null, lock: false };
-A.zoom = Z;
-const zTwo = () => { const [a, b] = [...Z.t.values()]; return { mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }; };
-const zBusy = (/** @type {PointerEvent} */ e) => Z.lock && e.pointerType === 'touch';
-// one finger at a time: a second one on the glass (a thumb resting, a two-finger touch) is not a second pointer here
-const second = (/** @type {PointerEvent} */ e) => e.isPrimary === false && e.pointerType !== 'mouse';
 // the engine's edits come in as ops: host automation, the pattern playing, recorded notes, slices to a kit
 /** @param {EngineOp[]} ops @param {string} [label] */
 M.onEngineOps = (ops, label) => {
@@ -355,5 +337,5 @@ const Bt = window.S88Boot;
 // The web engine downloads both sound libraries before it can answer.
 const GUARD_MS = window.S88Web && !window.S88Web.native ? 60000 : 20000;
 // what the page's drawing reads
-A.shellParts = { ROW1, ROW2, chart, sceneName, QW, Z, zTwo, zBusy, second, Bt, GUARD_MS };
+A.shellParts = { ROW1, ROW2, chart, sceneName, QW, Bt, GUARD_MS };
 })();

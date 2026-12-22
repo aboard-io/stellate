@@ -1,7 +1,7 @@
 // STELLATE 88 core: KEY ZONES (docs/STELLATE88.md 59): the keys of MIDI in and of the screen's keyboard sent to tracks
 // by range, channel and velocity, so one keyboard plays several sounds: a split, a layer. song.zones, as the engine
 // routes it (src/stellate88/Live.cpp); each track's MIDI channel; LEARN, a zone's end set by pressing the key; Web MIDI
-// switched on in a browser. No drawing: HI-RES draws the page (hires/pages/v-zones.js), LO-RES its card (lo-zones.js).
+// switched on in a browser. No drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;

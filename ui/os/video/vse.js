@@ -1,6 +1,6 @@
 // STELLATE 88: the VSE-88's interface (docs/STELLATE88.md 43.17). window.S88Vse: every call the screen makes to the
 // video chip, by name, in plain values (numbers, strings, byte arrays), never the chip's memory. As ui/bridge.js is for
-// the sound engine: the screen (os/hires/vid.js, the chip's driver) is written against this and never sees what is behind it.
+// the sound engine: the chip's driver (os/video/driver.js) is written against this and never sees what is behind it.
 //
 // Behind it, a BACKEND: an object with the calls below. Here, the chip as its own WebAssembly module (ui/vse88.js,
 // src/vse88/VseApi.cpp; the only code on the screen's side that knows the module's functions and its heap). A port

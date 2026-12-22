@@ -1,5 +1,5 @@
 // PAINT, the VSE-88's paint program (docs/STELLATE88.md 43.18): the raster (ui/os/app/raster.js), the DVE's maths
-// (ui/os/app/dve.js), the program's model and commands (ui/os/app/paint.js) and its view (ui/os/hires/pages/v-paint.js).
+// (ui/os/app/dve.js) and the program's model and commands (ui/os/app/paint.js).
 
 /** a bitmap of palette indexes, a row after another */
 interface RasterBitmap { w: number; h: number; px: Uint8Array }
@@ -70,12 +70,8 @@ interface PaintTool {
 }
 /** a tool's setting */
 interface PaintOpt { key: string; label: string; tip: string; def: number; max: number; min?: number; list?: string[] }
-/** a panel of the right side (its drawing: V.paintPanels[key]) */
+/** a panel of the right side (its drawing is the screen's) */
 interface PaintPanelSpec { key: string; name: string; tip: string; order?: number }
-/** the canvas on the screen */
-interface PaintView { x: number; y: number; w: number; h: number; scale: number; zx: number; zy: number; zoom: number; vw: number; vh: number }
-/** a drawing over the canvas (the safe areas, a grid): shown while on() */
-interface PaintOverlay { key: string; on(): boolean; draw(v: PaintView): void }
 /** window.S88App.paint */
 interface PaintApi {
   W: number; H: number; FRAME_BYTES: number;
@@ -108,28 +104,4 @@ interface PaintApi {
   panels: PaintPanelSpec[];
   panel(p: PaintPanelSpec): PaintPanelSpec;
   [k: string]: any;
-}
-/** the screen's part of PAINT (v-paint.js) */
-interface S88ScreenApi {
-  paintCanvas?(x: number, y: number, w: number, h: number): void;
-  paintPanel?(x: number, y: number, w: number, h: number): void;
-  paintPanels: Record<string, (x: number, y: number, w: number, h: number) => void>;
-  paintOverlays: PaintOverlay[];
-  hex12(c: number): Colour;
-  paintAt(v: PaintView, p: number[]): number[];
-  /** the canvas's colours as last made, RGBA (the tests': what a stroke under way shows) */
-  paintShown?(): Uint8ClampedArray;
-}
-/** the screen's pieces LO-RES's PAINT rows draw too (v-paint-*.js) */
-interface S88ScreenApi {
-  /** MOVE's PLAY: the frame shown turned on by the clock while it plays */
-  paintThumb(surface:RgbaCanvas,px:Uint8Array,pal:number[]):void;
-  paintFilmstrip?(x: number, y: number, w: number, h: number): void;
-  paintFrames?(x: number, y: number, w: number, h: number): void;
-  /** a run of the palette, entries lo to hi, as a strip of its colours */
-  paintStrip?(pal: number[], lo: number, hi: number, x: number, y: number, w: number, h: number): void;
-  /** the brush's pixels as a picture in the picture's colours */
-  paintBrushPic?(br: RasterBrush): RgbaCanvas | null;
-  /** the words as TEXT will set them, shrunk to fit the box */
-  paintTextPreview?(x: number, y: number, w: number, h: number): void;
 }

@@ -3,7 +3,6 @@
 // its tempo, mode, form and sounds, hear it in place of the song (which comes back after), make it a new song, start
 // one from the open song, and save it beside the factory's: yours are kept as presets
 // ('genres') and the band (ui/stellate.js, setOwnGenres) composes from them as from any other, on COMPOSE too.
-// HI-RES draws it in hires/pages/v-design-genre.js.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -816,7 +815,6 @@ C.defs('design', [
         if (current === draft() && current?.code === before) edit(g => { g.code = src; });
       });
     } },
-  // (LO-RES's grid shows seven degrees at a time and HOLD: which seven)
   { id: 'design.genre.rows', args: { by: 'int' }, label: (c, a) => (a.by | 0) < 0 ? 'HIGHER' : 'LOWER', icon: (c, a) => (a.by | 0) < 0 ? 'up' : 'down', when: (c, a) => has() && (a.by === -1 ? D().grow > 0 : a.by === 1 && D().grow < ROWS.length - 7),
     tip: (c, a) => (a.by | 0) < 0 ? 'Higher degrees' : 'Lower degrees', gen: (c, r) => has() ? { by: rnd(r, 2) ? 1 : -1 } : null, run: (c, a) => { D().grow = clamp((D().grow | 0) + (a.by | 0), 0, ROWS.length - 7); } },
   // ---- one sequence heard on its own, once, on its member's track (the song's, else the selected one)

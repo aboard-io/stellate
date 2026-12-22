@@ -1,6 +1,6 @@
 // STELLATE 88 core: MOD (docs/STELLATE88.md sections 15 and 31; spec 48). The LFOs, the mod envelope and the routes of
-// the sound in front, and MODULATE and AUTOMATE from any control, as commands: no drawing. HI-RES draws them
-// (os/hires/pages/v-mod.js), LO-RES too (os/lores/lo-mod.js); what both read of the routes is A.modLo.
+// the sound in front, and MODULATE and AUTOMATE from any control, as commands: no drawing.
+// What a surface reads of the routes is A.modLo.
 (function () {
 'use strict';
 const Host = window.S88Host;

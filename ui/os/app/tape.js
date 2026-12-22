@@ -1,7 +1,7 @@
 (() => {
 'use strict';
-// STELLATE 88: THE TAPE STUDIO, a lesson room (ui/spl/studios/tape.spl, the room surface "tape"; drawn by
-// os/hires/pages/v-tape.js and os/lores/lo-tape.js). A short phrase, made from the sample library (a kick, a snare, a
+// STELLATE 88: THE TAPE STUDIO, a lesson room (ui/spl/studios/tape.spl, the room surface "tape").
+// A short phrase, made from the sample library (a kick, a snare, a
 // hat and a kalimba, one bar at 120), lies on a strip of tape that goes round from the first second. What the tape
 // studios of the 1950s did to a recording is done to it by hand, and heard at once: SPEED (varispeed: half is an
 // octave down and twice as long), REVERSE, a cut and the middle taken out, a piece spliced in another place, a loop

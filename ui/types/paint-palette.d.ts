@@ -1,6 +1,5 @@
 // PAINT's palette, colour cycling and the TV's graphics (docs/STELLATE88.md 43.18): ui/os/app/paint-palette.js (the
-// maths, the panels' state and the commands) and ui/os/hires/pages/v-paint-palette.js (the panels' drawing, the guides
-// over the canvas, the preview's clock), beside ui/types/paint.d.ts.
+// maths, the panels' state and the commands), beside ui/types/paint.d.ts.
 
 /** the pure maths (os/app/paint-palette.js; module.exports in node): colours are 12-bit, 0xRGB */
 interface PaintPalMaths {
@@ -60,8 +59,4 @@ interface PaintApi {
   palOps(s: Song, pal: number[], slot?: number): Op[];
   cycleOps(s: Song, list: Partial<VidCycle>[]): Op[];
   swapOps(s: Song, a: number, b: number): Op[];
-}
-interface S88ScreenApi {
-  /** the rows that twitter in the frame shown (the TWITTER guide's, kept while the frame and the palette are) */
-  paintTwitter?(): number[][];
 }

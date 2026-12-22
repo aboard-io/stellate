@@ -2,7 +2,7 @@
 // holds that operator's own chain, edited with the strip NOTES edits a pattern's chain with (the same mangle commands,
 // with { op: k }), every edit one undo step. With a chain the operator plays its mangled notes as a layer, lifted out of
 // the algorithm (drawn so, its card says A LAYER). A has one too; not on a drum track, nor on an OFF operator. A version 3
-// song's MANGLE operator loads as its chain on the operator to its left. LO-RES's OPERATOR view has the tabs too.
+// song's MANGLE operator loads as its chain on the operator to its left.
 'use strict';
 module.exports = (H, assert) => {
   const { M, K, V, U } = H, C = window.S88C, D = window.S88D, LO = V.lo, S = window.S88Schema;

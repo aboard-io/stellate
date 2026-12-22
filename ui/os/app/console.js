@@ -3,7 +3,7 @@
 // its names and functions from line to line (S88Spl.session). Each line is one undo step named by the line; what it
 // said, what the commands said (Host.say) and why one was refused go to the log. For a person who cannot see the
 // screen, for one who would rather type, and for a program driving the machine (tools/spl.js --repl). No drawing here:
-// the surfaces (HI-RES's strip, LO-RES's card, the accessible surface's input and live region) show U.console.
+// a surface shows U.console.
 (function () {
 'use strict';
 const Host = window.S88Host;

@@ -1,4 +1,4 @@
-// STELLATE 88 core: VOICE, the singing and speaking voice (docs/STELLATE88.md 21) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-voice.js, which draws them.
+// STELLATE 88 core: VOICE, the singing and speaking voice (docs/STELLATE88.md 21) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -14,7 +14,7 @@ const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.flo
 const PP = (/** @type {CommandCtx} */ c) => c.drum ? ['tracks', c.t, 'kit', Math.min(U.pad, (c.tr.kit || []).length - 1)] : ['tracks', c.t, 'patch'];
 const pt = (/** @type {CommandCtx} */ c) => /** @type {Patch | undefined} */ (O.get(c.s, PP(c)));
 // the VOICE operator the page edits (each VOICE operator is a section of its own, spec 21): the one a command names (K),
-// else the one expanded on SOUND, else the operator chosen (LO-RES's OPERATOR view) if it is a VOICE, else the first
+// else the one expanded on SOUND, else the operator chosen if it is a VOICE, else the first
 const vop = (/** @type {CommandCtx} */ c, a = /** @type {CommandArgs | undefined} */ (undefined)) => { const p = pt(c); if (!p) return -1; const isV = (/** @type {any} */ k) => k != null && k >= 0 && p.ops[k | 0] && p.ops[k | 0].type === 'VOICE';
   if (a && isV(a.k)) return a.k | 0; if (!c.drum) { const w = A.voiceWideOp ? A.voiceWideOp(p) : -1; if (w >= 0) return w; if (isV(U.op)) return U.op | 0; } return p.ops.findIndex(o => o.type === 'VOICE'); };
 A.voiceOpK = (/** @type {CommandCtx} */ c) => vop(c);
@@ -310,7 +310,7 @@ A.cubeNow = () => {
   return { x: CUBE_AT.x, y: A.cubeVowel(...A.tractQ(A.tractNow())), z: CUBE_AT.z, note: n ? n.n + (op.singCoarse || 0) : null, live: (+sn.voice || 0) > 0.05 && A.playing() };
 };
 // ======================================================================= the VOICE operator, expanded in SOUND
-// (SOUND draws a VOICE operator's card the width of all four while it is expanded: V.voiceWideOp; the card's head is
+// (SOUND draws a VOICE operator's card the width of all four while it is expanded; the card's head is
 // SOUND's, its body this: the words it sings, the choir, the singer, the vowel square)
 A.voiceWideOp = (/** @type {Patch} */ pt) => { const k = U.voiceWide; return k != null && k >= 0 && U.voiceWideT === U.track && pt === A.patch() && pt.ops[k] && pt.ops[k].type === 'VOICE' ? k : -1; };
 // what the page's drawing reads

@@ -1,6 +1,6 @@
 // STELLATE 88: Play Studios (SOLAR SYSTEM, THE BANDSTAND, SOUND GARDEN, STORYBOARD, POCKET INSTRUMENT).
 // Logic, live state, real-song sync, and S88C commands for five non-DAW playable composing studios.
-// No drawing here: HI-RES draws them in hires/pages/v-play-studios.js, LO-RES in lores/lo-studios.js.
+// No drawing here.
 (function () {
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, Doc = window.S88Doc;

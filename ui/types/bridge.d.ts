@@ -111,7 +111,6 @@ interface S88Model {
   onTakes?: () => void;
   onEngineOps?: (ops: EngineOp[]) => void;
   applyOp?: (op: EngineOp) => void;
-  band?: any;
 
   // live state, from the status
   meters: Float32Array; masterMeter: number; masterLR: number[]; mts: string;

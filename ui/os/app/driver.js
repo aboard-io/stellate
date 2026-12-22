@@ -1,4 +1,4 @@
-// STELLATE 88 core: DRIVER, the sound driver's table (docs/STELLATE88.md 39) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-driver.js, which draws them.
+// STELLATE 88 core: DRIVER, the sound driver's table (docs/STELLATE88.md 39) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;

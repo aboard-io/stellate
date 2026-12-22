@@ -1,4 +1,4 @@
-// STELLATE 88 core: the memory budget (docs/STELLATE88.md 22.10) (spec 48): the page's logic, no drawing. Moved from os/hires/budget.js, which draws them.
+// STELLATE 88 core: the memory budget (docs/STELLATE88.md 22.10) (spec 48): the logic, no drawing.
 (function () {
 'use strict';
 const M = window.S88;
@@ -21,7 +21,7 @@ A.budget = () => {
   return { slots: (st.slots || 0) | 0, pool: (lim && lim.operators) || B.pool,
     rom: r.rom || B.rom, romUsed: r.romUsed || 0, ram: r.ram || B.ram, ramUsed: r.ramUsed || 0 };
 };
-// the tally as the engine last gave it, whole (the MEMORY page: items, cards); V.budgetAsk: ask now
+// the tally as the engine last gave it, whole (the MEMORY page: items, cards); A.budgetAsk: ask now
 /** @returns {Partial<EngineBudget>} */
 A.budgetRaw = () => { A.budget(); return mem.r || {}; };
 if (window.S88Web) window.S88Web.budgetRaw = A.budgetRaw;

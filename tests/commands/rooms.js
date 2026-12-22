@@ -1,4 +1,4 @@
-// STUDIOS as rooms (os/app/rooms.js, os/hires/pages/v-studios.js) and MODULAR (os/app/modular.js): the tiles, a room's
+// STUDIOS as rooms (os/app/rooms.js) and MODULAR (os/app/modular.js): the tiles, a room's
 // lesson loop (goal, show and put back, do with every touch counted, recap), leaving puts the song back; a rack chosen
 // as an operator plays LIVE, and a module from the libraries' ADD MODULE menu joins the rack.
 'use strict';

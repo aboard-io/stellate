@@ -6,7 +6,7 @@
 // play("song"): the song from its start; play("once"): the pattern once) and offers the way on as numbered links: NEXT,
 // AGAIN, BACK (the step undone), SHOW (the notes in the line to edit), LEAVE. A step is one undo step. Between steps the
 // machine is the learner's: what they change stays, and the next step builds on what is there. No drawing here: the
-// links are the console's (HI-RES's strip types their number, LO-RES's card makes each a button).
+// links are the console's.
 // Here too the words that choose a sound by ear: `sound` (what the track could play: the presets by kind) and `osc`
 // (what its operator could be: its kind, its wave), each a list of numbered links; one chosen is put on and heard at
 // once (the selection, or a note), another number tries another, undo steps back. How a sound is chosen unseen.

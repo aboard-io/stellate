@@ -2,7 +2,7 @@
 // one-shots cut from free recordings on archive.org (ui/CREDITS.txt), put in and taken out as the song asks
 // (song.machine.archive: the engine package's syncCards fetches it, ui/bridge.js). Its samples are instruments like the
 // ROM's, under its own categories, SPOKEN and DANCE: a SAMPLE operator, a pad, SAMPLE's CHOP and AUDIO take them as they
-// take any. No drawing: HI-RES draws its slot on MEMORY and its line in the sample menus; LO-RES its rows.
+// take any. No drawing.
 (function () {
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, O = window.S88Ops, Host = window.S88Host;

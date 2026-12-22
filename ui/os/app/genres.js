@@ -1,4 +1,4 @@
-// STELLATE 88 core: COMPOSE's genre list and its commands (docs/STELLATE88.md 34) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-band.js, which draws them.
+// STELLATE 88 core: COMPOSE's genre list and its commands (docs/STELLATE88.md 34) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;

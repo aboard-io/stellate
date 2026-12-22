@@ -76,7 +76,6 @@ module.exports = (H, assert) => {
   };
   // (Paul: "tons of call stacks messed up when I move sliders on the 3d tool": every bar of both views, both tabs, dragged
   // end to end and back; then every other VID view's, and PAINT's under each of its panels)
-  // (LO-RES: the two views as rows, with a scene of every kind of shape, scrolled through at every size)
   T['motion: cartridge text follows keys, palette and cartridge changes without consuming a sprite slot'] = async () => {
     vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
     await vid.load();

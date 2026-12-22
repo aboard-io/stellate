@@ -1,4 +1,4 @@
-// STELLATE 88 core: MEMORY, the ROM and the RAM (docs/STELLATE88.md 22 and 45) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-memory.js, which draws them.
+// STELLATE 88 core: MEMORY, the ROM and the RAM (docs/STELLATE88.md 22 and 45) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -23,7 +23,7 @@ const B = (/** @type {number | undefined} */ n) => M.bytesText(n || 0);
 const itemLine = (/** @type {EngineBudget['items'][number]} */ it) => [it.name || '?', KNAME[it.kind] || it.kind, B(it.bytes), (it.store || '').toUpperCase()];
 // ======================================================================= CPU and SYSTEM (section 22.10)
 // the engine's report once a second while a view shows it (a cheap call: a copy of sums the audio thread kept), and the
-// last minute of them for the graph; the screen's own from V.perf (main.js)
+// last minute of them for the graph
 /** @type {{ at: number, last: EngineCpu | null, hist: { load: number, peak: number }[], lateAll: number, lateAt: number, waiting: boolean }} */
 const CPU = { at: 0, last: null, hist: [], lateAll: 0, lateAt: 0, waiting: false };
 A.memCpu = CPU;
@@ -62,7 +62,7 @@ A.memPoll = () => {
   }, () => { CPU.waiting = false; });
 };
 // SYSTEM: the machine as it runs, a line each, then what it comes to (the headroom, and where the time goes)
-/** @param {Partial<EngineBudget>} R @param {any} sc the screen's own (V.perf.last) @returns {{ lines: string[][], verdict: string[][] }} */
+/** @param {Partial<EngineBudget>} R @param {any} sc the screen's own: { fps, draw, vid, busy } over the last second @returns {{ lines: string[][], verdict: string[][] }} */
 A.memSystem = (R, sc) => {
   const r = CPU.last, web = M.backend === 'web';
   const nav = /** @type {any} */ (typeof navigator !== 'undefined' ? navigator : {}), ctx = web && window.S88Web && window.S88Web.context ? window.S88Web.context() : null;

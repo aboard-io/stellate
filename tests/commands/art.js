@@ -1,8 +1,8 @@
 // CLIP ART DISK 1 and PHOTO DISK 1 (docs/STELLATE88.md 43.37): the disks load (every icon 16 x 16 in PAINT's palette,
 // every photo a 320 x 200 picture with its source, author and a public-domain or CC0 licence, in ui/CREDITS.txt too);
 // an icon goes into a clip slot as a picture (one undo step) and a SPRITE on MOTION draws it; STAMP IN PAINT makes it
-// the brush and a press stamps it; a photo goes into a slot with its card, and to PAINT's PHOTO panel; LIBRARY draws
-// both disks on HI-RES and LO-RES with the lints holding; every command in HELP and with a way in on LO-RES.
+// the brush and a press stamps it; a photo goes into a slot with its card, and to PAINT's PHOTO panel; every
+// command in HELP.
 'use strict';
 module.exports = (H, assert) => {
   const { M, K, V } = H, C = window.S88C, A = window.S88App, ART = A.art, PT = A.paint, vid = A.vid, MA = A.motion, Doc = window.S88Doc;

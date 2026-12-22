@@ -1,4 +1,4 @@
-// STELLATE 88 core: the song's video for the VSE-88: channels, the master, cues, clips, the library (docs/STELLATE88.md 43) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/vid.js, which draws them.
+// STELLATE 88 core: the song's video for the VSE-88: channels, the master, cues, clips, the library (docs/STELLATE88.md 43) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
 const Host = window.S88Host;

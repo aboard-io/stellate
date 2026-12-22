@@ -1,6 +1,5 @@
 // PAINT's photos (docs/STELLATE88.md 43.18): ui/os/app/paint-photo.js (the maths, the PHOTO panel's state and its
-// commands) and ui/os/hires/pages/v-paint-photo.js (the panel's drawing, the photo over the canvas, the file decoded),
-// beside ui/types/paint.d.ts.
+// commands), beside ui/types/paint.d.ts.
 
 /** a photo as it came: w x h, RGBA */
 interface PhotoImage { w: number; h: number; data: ArrayLike<number> & { subarray(a: number, b: number): ArrayLike<number> } }
@@ -74,12 +73,3 @@ interface PaintPhotoApi {
   importFile(): Promise<PhotoImage | null>;
 }
 interface PaintApi { photo: PaintPhotoApi }
-/** the screen's part (v-paint-photo.js) */
-interface S88ScreenApi {
-  /** asked by the canvas before it draws the frame: true when the photo is shown in its place (the canvas is then its own) */
-  paintCover?(v: PaintView): boolean;
-  /** what is held, in a line */
-  paintPhotoStatus?(): string;
-  /** how a setting's number reads (by its key) */
-  paintPhotoFmt?: Record<string, (v: number) => string>;
-}

@@ -393,11 +393,6 @@ A.panelScope=view=>{
       tip:canCopy(view)?'Make a copy for section '+number+' when you keep the edit':C.whyNot('cell.copyNotes',{k:view.section,t:view.t})}
   ];
 };
-A.panelAction = (view,i) => {
-  const { pat, preview, edits } = view, o = view.widgets[i], label = o.label;
-  return { cmd: 'spl.action', args: { action: o.kind, row: i }, label, tip: label,
-      primary: o.kind === 'apply' || o.kind === 'loop', icon: o.kind === 'loop' ? 'sub' : o.kind === 'apply' ? 'check' : o.kind === 'stop' ? 'stop' : o.kind === 'preset' ? null : 'speaker', disabled: view.only && ['apply','loop'].includes(o.kind) && !canCopy(view) ? true : ['loop','sequence'].includes(o.kind) ? !view.cycle && !view.review : o.kind === 'apply' ? !edits.length : o.kind === 'before' ? !pat.notes.length : o.kind === 'after' && !preview.length };
-};
 const tools = A.panelTools;
 let toolRequest=0;
 A.panelItems = () => {
