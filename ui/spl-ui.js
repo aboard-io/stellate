@@ -5891,6 +5891,8 @@ function patchNode(domEl, oldV, newV, parentSvg = false) {
   if (hasOldCh || hasNewCh) {
     const oldCh = flattenVNodes(oldV.ch);
     const newCh = flattenVNodes(newV.ch);
+    if (!hasNewCh && newV.txt != null) { domEl.textContent = String(newV.txt); return domEl; } // (its children gave way to text)
+    if (!hasOldCh && oldV.txt != null) domEl.textContent = ''; // (its text goes before its first children come: they are matched by place)
     const common = Math.min(oldCh.length, newCh.length);
     for (let i = 0; i < common; i++) {
       const childDom = domEl.childNodes[i];

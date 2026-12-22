@@ -163,10 +163,10 @@ solid.light n=0 key="az" value=-35
 solid.light n=0 key="el" value=50
 solid.light n=0 key="level" value=75
 solid.amb value=30
-solid.add kind="CHART" chart="PIE" data="SALES 42, RENT 18, ADS 12, TAX 9" x=96 y=112 w=150 col=40
+solid.add kind="CHART" chart="PIE" data={SALES: 42, RENT: 18, ADS: 12, TAX: 9} x=96 y=112 w=150 col=40
 solid.spin turns=1 tip=0
 solid.grow beats=8
-solid.add kind="CHART" chart="BARS" data="Q1 5, Q2 7, Q3 6, Q4 9" x=234 y=150 w=150 col=160
+solid.add kind="CHART" chart="BARS" data={Q1: 5, Q2: 7, Q3: 6, Q4: 9} x=234 y=150 w=150 col=160
 solid.grow beats=8
 motion.at value=0
 motion.air ch=1

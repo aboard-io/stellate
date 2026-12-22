@@ -49,19 +49,19 @@ end
 # coloured by the knob's job: PITCH and frequency, TIMBRE and modulation depth, TIME, LEVEL). JACK ring (a
 # quarter-inch jack, its RING silver) or banana (CV, PULSE coloured; AUDIO a small black jack).
 def colourways(name)
-  let silver = "knob=silver,skirt=#050505,cap=#c9ccd2,pointer=#ffffff,jack=ring"
-  let caps = "knob=caps,skirt=#151515,cap=#f4f2ea,pointer=#111111,jack=banana,ring=#d8d2c0,pitch=#2c5ad0,timbre=#cf3326,time=#eea21b,level=#f4f2ea,cv=#2c5ad0,pulse=#d42a20,audio=#141414"
+  let silver = {knob: "silver", skirt: "#050505", cap: "#c9ccd2", pointer: "#ffffff", jack: "ring"}
+  let caps = {knob: "caps", skirt: "#151515", cap: "#f4f2ea", pointer: "#111111", jack: "banana", ring: "#d8d2c0", pitch: "#2c5ad0", timbre: "#cf3326", time: "#eea21b", level: "#f4f2ea", cv: "#2c5ad0", pulse: "#d42a20", audio: "#141414"}
   if name == "east"
-    return [["BLACK", "plate=#141518,ink=#f2f1ea,head=#1d1f23,rail=#8d9096,ring=#b9bcc2,out=#2b2d32,outInk=#f2f1ea," + silver],
-            ["WALNUT", "plate=#5a3620,ink=#f1e2bd,head=#472915,rail=#b89a62,ring=#cdbf95,out=#3a2213,outInk=#f1e2bd," + silver],
-            ["SILVER", "plate=#b9bcc1,ink=#101114,head=#a7aab0,rail=#5e6167,ring=#55585e,out=#2b2d32,outInk=#f2f1ea," + silver],
-            ["YELLOW", "plate=#f1c232,ink=#141414,head=#dfab17,rail=#5e6167,ring=#3a3c40,out=#141414,outInk=#f1c232," + silver]]
+    return [["BLACK", fill({plate: "#141518", ink: "#f2f1ea", head: "#1d1f23", rail: "#8d9096", ring: "#b9bcc2", out: "#2b2d32", outInk: "#f2f1ea"}, silver)],
+            ["WALNUT", fill({plate: "#5a3620", ink: "#f1e2bd", head: "#472915", rail: "#b89a62", ring: "#cdbf95", out: "#3a2213", outInk: "#f1e2bd"}, silver)],
+            ["SILVER", fill({plate: "#b9bcc1", ink: "#101114", head: "#a7aab0", rail: "#5e6167", ring: "#55585e", out: "#2b2d32", outInk: "#f2f1ea"}, silver)],
+            ["YELLOW", fill({plate: "#f1c232", ink: "#141414", head: "#dfab17", rail: "#5e6167", ring: "#3a3c40", out: "#141414", outInk: "#f1c232"}, silver)]]
   end
   if name == "west"
-    return [["CREAM", "plate=#ece3c9,ink=#1c2d6b,head=#e1d5b3,rail=#8d9096,out=#d9ccaa,outInk=#1c2d6b," + caps],
-            ["GREY", "plate=#c7c9c6,ink=#1c2d6b,head=#b9bbb8,rail=#6c6f75,out=#aeb0ad,outInk=#1c2d6b," + caps],
-            ["RED", "plate=#a8261f,ink=#f6ead2,head=#8f1e18,rail=#8d9096,out=#771811,outInk=#f6ead2," + caps],
-            ["DARK", "plate=#202328,ink=#e9dfc3,head=#16181c,rail=#6c6f75,out=#33373d,outInk=#e9dfc3," + caps]]
+    return [["CREAM", fill({plate: "#ece3c9", ink: "#1c2d6b", head: "#e1d5b3", rail: "#8d9096", out: "#d9ccaa", outInk: "#1c2d6b"}, caps)],
+            ["GREY", fill({plate: "#c7c9c6", ink: "#1c2d6b", head: "#b9bbb8", rail: "#6c6f75", out: "#aeb0ad", outInk: "#1c2d6b"}, caps)],
+            ["RED", fill({plate: "#a8261f", ink: "#f6ead2", head: "#8f1e18", rail: "#8d9096", out: "#771811", outInk: "#f6ead2"}, caps)],
+            ["DARK", fill({plate: "#202328", ink: "#e9dfc3", head: "#16181c", rail: "#6c6f75", out: "#33373d", outInk: "#e9dfc3"}, caps)]]
   end
   return []
 end
@@ -106,7 +106,7 @@ def role(r, name)
 end
 
 # a node of module M: PART its name inside (the node is "vco1.saw"), TYPE its kind; INS and OUTS its sockets that are
-# jacks, KNOBS its settings that are knobs ("hz=FM,depth=LEVEL": socket=name on the faceplate)
+# jacks, KNOBS its settings that are knobs ({hz: "FM", depth: "LEVEL"}: a socket and its name on the faceplate)
 def node(m, part, kind, ins, outs, knobs)
   let id = m.p + "." + part
   if m.face == ""
@@ -120,7 +120,7 @@ end
 
 # a formula node (EXPR): F over A and B
 def formula(m, part, f, outs)
-  let id = node(m, part, "EXPR", "", outs, "")
+  let id = node(m, part, "EXPR", {}, outs, {})
   design.formula id=id value=f
   return id
 end
@@ -144,7 +144,7 @@ def panel(r, names, start)
   let m = module(r, "PANEL")
   let j = {}
   for nm in names as k
-    let id = node(m, "k" + str(k + 1), "KNOB", "", "v=" + nm, "")
+    let id = node(m, "k" + str(k + 1), "KNOB", {}, {v: nm}, {})
     set(id, "knob", k)
     design.knob k=k value=nm
     if k > 0
@@ -163,11 +163,11 @@ end
 # Knobs: WIDTH
 def vco(r, name)
   let m = module(r, name)
-  let key = node(m, "key", "GAIN", "in=KEY", "", "")
-  let sine = node(m, "sine", "SINE", "", "out=SINE", "")
-  let w = node(m, "w", "NUMBER", "", "", "v=WIDTH")
-  let pw = node(m, "pw", "ADD", "b=PWM", "", "")
-  let osc = node(m, "osc", "VCO", "", "saw=SAW,pulse=PULSE,tri=TRI", "")
+  let key = node(m, "key", "GAIN", {in: "KEY"}, {}, {})
+  let sine = node(m, "sine", "SINE", {}, {out: "SINE"}, {})
+  let w = node(m, "w", "NUMBER", {}, {}, {v: "WIDTH"})
+  let pw = node(m, "pw", "ADD", {b: "PWM"}, {}, {})
+  let osc = node(m, "osc", "VCO", {}, {saw: "SAW", pulse: "PULSE", tri: "TRI"}, {})
   set(w, "v", 0.5)
   set(osc, "hz", 1)
   wire(key, sine, 0)
@@ -182,11 +182,11 @@ end
 # triangle driven square, EDGE how hard. Jacks: saw, pulse, sine. Knobs: TUNE, EDGE
 def vco_free(r, name, tune)
   let m = module(r, name)
-  let t = node(m, "tune", "NUMBER", "", "", "v=TUNE")
-  let dr = node(m, "drift", "DRIFT", "", "", "")
-  let osc = node(m, "osc", "VCO", "", "saw=SAW", "")
-  let pulse = node(m, "pulse", "DRIVE", "", "out=PULSE", "drive=EDGE")
-  let sine = node(m, "sine", "LFO", "", "out=SINE", "")
+  let t = node(m, "tune", "NUMBER", {}, {}, {v: "TUNE"})
+  let dr = node(m, "drift", "DRIFT", {}, {}, {})
+  let osc = node(m, "osc", "VCO", {}, {saw: "SAW"}, {})
+  let pulse = node(m, "pulse", "DRIVE", {}, {out: "PULSE"}, {drive: "EDGE"})
+  let sine = node(m, "sine", "LFO", {}, {out: "SINE"}, {})
   set(t, "v", tune)
   set(dr, "rate", 0.4)
   set(dr, "depth", 0.003)
@@ -202,14 +202,14 @@ end
 # control); out. Knobs: CUTOFF, ENV (harmonics a unit of cv), MOD, RES (1 it sings)
 def vcf(r, name)
   let m = module(r, name)
-  let cv = node(m, "cv", "CONTROL", "in=CV", "", "")
-  let amt = node(m, "amt", "Cx", "", "", "b=ENV")
-  let cut = node(m, "cut", "C+", "", "", "b=CUTOFF")
-  let cv2 = node(m, "cv2", "CONTROL", "in=MOD", "", "")
-  let amt2 = node(m, "amt2", "Cx", "", "", "b=MOD")
-  let tot = node(m, "sum", "C+", "", "", "")
-  let bright = node(m, "bright", "C+", "b=BRIGHT", "", "")
-  let f = node(m, "ladder", "LADDER", "in=IN", "out=OUT", "res=RES")
+  let cv = node(m, "cv", "CONTROL", {in: "CV"}, {}, {})
+  let amt = node(m, "amt", "Cx", {}, {}, {b: "ENV"})
+  let cut = node(m, "cut", "C+", {}, {}, {b: "CUTOFF"})
+  let cv2 = node(m, "cv2", "CONTROL", {in: "MOD"}, {}, {})
+  let amt2 = node(m, "amt2", "Cx", {}, {}, {b: "MOD"})
+  let tot = node(m, "sum", "C+", {}, {}, {})
+  let bright = node(m, "bright", "C+", {b: "BRIGHT"}, {}, {})
+  let f = node(m, "ladder", "LADDER", {in: "IN"}, {out: "OUT"}, {res: "RES"})
   set(f, "res", 0.4)
   set(amt, "b", 30)
   set(cut, "b", 10)
@@ -231,18 +231,18 @@ end
 # Knobs: ATTACK, DECAY, SUSTAIN, RELEASE
 def env(r, name, attack, decay, sustain)
   let m = module(r, name)
-  let gate = node(m, "gate", "GATE", "", "", "")
-  let a = node(m, "a", "NUMBER", "", "", "v=ATTACK")
-  let d = node(m, "d", "NUMBER", "", "", "v=DECAY")
-  let s = node(m, "s", "NUMBER", "", "", "v=SUSTAIN")
-  let rel = node(m, "r", "NUMBER", "", "", "v=RELEASE")
-  let ats = node(m, "as", "Cx", "", "", "")
-  let ds = node(m, "ds", "Cx", "", "", "")
-  let rs = node(m, "rs", "Cx", "", "", "")
-  let hold = node(m, "hold", "FUNC", "", "", "")
-  let fall = node(m, "fall", "FUNC", "", "", "")
-  let lvl = formula(m, "lvl", "A * (1 - B) + B", "")
-  let out = node(m, "out", "MULT", "", "out=OUT", "")
+  let gate = node(m, "gate", "GATE", {}, {}, {})
+  let a = node(m, "a", "NUMBER", {}, {}, {v: "ATTACK"})
+  let d = node(m, "d", "NUMBER", {}, {}, {v: "DECAY"})
+  let s = node(m, "s", "NUMBER", {}, {}, {v: "SUSTAIN"})
+  let rel = node(m, "r", "NUMBER", {}, {}, {v: "RELEASE"})
+  let ats = node(m, "as", "Cx", {}, {}, {})
+  let ds = node(m, "ds", "Cx", {}, {}, {})
+  let rs = node(m, "rs", "Cx", {}, {}, {})
+  let hold = node(m, "hold", "FUNC", {}, {}, {})
+  let fall = node(m, "fall", "FUNC", {}, {}, {})
+  let lvl = formula(m, "lvl", "A * (1 - B) + B", {})
+  let out = node(m, "out", "MULT", {}, {out: "OUT"}, {})
   set(a, "v", attack)
   set(d, "v", decay)
   set(s, "v", sustain)
@@ -271,8 +271,8 @@ end
 # VCA: the signal times its cv. Jacks: input, cv; out. Knobs: LEVEL
 def vca(r, name)
   let m = module(r, name)
-  let g = node(m, "g", "MULT", "a=IN,b=CV", "", "")
-  let lvl = node(m, "lvl", "GAIN", "", "out=OUT", "amt=LEVEL")
+  let g = node(m, "g", "MULT", {a: "IN", b: "CV"}, {}, {})
+  let lvl = node(m, "lvl", "GAIN", {}, {out: "OUT"}, {amt: "LEVEL"})
   wire(g, lvl, 0)
   return {input: jack(g, 0), cv: jack(g, 1), out: jack(lvl, 0)}
 end
@@ -280,11 +280,11 @@ end
 # MIXER: three signals, a level each. Jacks: in1, in2, in3; out. Knobs: LEVEL 1, LEVEL 2, LEVEL 3
 def mixer(r, name)
   let m = module(r, name)
-  let g1 = node(m, "g1", "GAIN", "in=IN 1", "", "amt=LEVEL 1")
-  let g2 = node(m, "g2", "GAIN", "in=IN 2", "", "amt=LEVEL 2")
-  let g3 = node(m, "g3", "GAIN", "in=IN 3", "", "amt=LEVEL 3")
-  let s1 = node(m, "s1", "ADD", "", "", "")
-  let s2 = node(m, "s2", "ADD", "", "out=OUT", "")
+  let g1 = node(m, "g1", "GAIN", {in: "IN 1"}, {}, {amt: "LEVEL 1"})
+  let g2 = node(m, "g2", "GAIN", {in: "IN 2"}, {}, {amt: "LEVEL 2"})
+  let g3 = node(m, "g3", "GAIN", {in: "IN 3"}, {}, {amt: "LEVEL 3"})
+  let s1 = node(m, "s1", "ADD", {}, {}, {})
+  let s2 = node(m, "s2", "ADD", {}, {out: "OUT"}, {})
   for g in [g1, g2, g3]
     set(g, "amt", 0.5)
   end
@@ -298,8 +298,8 @@ end
 # NOISE: white noise. Jacks: out. Knobs: LEVEL
 def noise(r, name)
   let m = module(r, name)
-  let n = node(m, "n", "NOISE", "", "", "")
-  let lvl = node(m, "lvl", "GAIN", "", "out=OUT", "amt=LEVEL")
+  let n = node(m, "n", "NOISE", {}, {}, {})
+  let lvl = node(m, "lvl", "GAIN", {}, {out: "OUT"}, {amt: "LEVEL"})
   set(lvl, "amt", 0.5)
   wire(n, lvl, 0)
   return {out: jack(lvl, 0)}
@@ -309,7 +309,7 @@ end
 # Jacks: out. Knobs: RATE, DEPTH
 def lfo(r, name, rate, depth)
   let m = module(r, name)
-  let o = node(m, "osc", "LFO", "", "out=OUT", "hz=RATE,depth=DEPTH")
+  let o = node(m, "osc", "LFO", {}, {out: "OUT"}, {hz: "RATE", depth: "DEPTH"})
   set(o, "hz", rate)
   set(o, "depth", depth)
   return {out: jack(o, 0)}
@@ -319,11 +319,11 @@ end
 # smoothed over SLEW ms. Jacks: out. Knobs: SLEW, DEPTH
 def random(r, name, slew, depth)
   let m = module(r, name)
-  let n = node(m, "n", "NOISE", "", "", "")
-  let clk = node(m, "clock", "FUNC", "", "", "")
-  let h = node(m, "h", "SH", "", "", "")
-  let s = node(m, "s", "SMOOTH", "", "", "ms=SLEW")
-  let g = node(m, "g", "GAIN", "", "out=OUT", "amt=DEPTH")
+  let n = node(m, "n", "NOISE", {}, {}, {})
+  let clk = node(m, "clock", "FUNC", {}, {}, {})
+  let h = node(m, "h", "SH", {}, {}, {})
+  let s = node(m, "s", "SMOOTH", {}, {}, {ms: "SLEW"})
+  let g = node(m, "g", "GAIN", {}, {out: "OUT"}, {amt: "DEPTH"})
   set(clk, "mode", 1)
   set(clk, "rise", 0.0625)
   set(clk, "fall", 0.0625)
@@ -343,13 +343,13 @@ end
 # Knobs: RATIO, INDEX
 def complex(r, name)
   let m = module(r, name)
-  let key = node(m, "key", "GAIN", "in=KEY", "", "")
-  let mod = node(m, "mod", "VCO", "", "tri=MOD", "hz=RATIO")
-  let cv = node(m, "cv", "CONTROL", "in=FM", "", "")
-  let idx = node(m, "idx", "C+", "", "", "b=INDEX")
-  let dev = node(m, "dev", "GAIN", "", "", "")
-  let ph = node(m, "ph", "ADD", "", "", "")
-  let car = node(m, "car", "SINE", "", "out=OUT", "")
+  let key = node(m, "key", "GAIN", {in: "KEY"}, {}, {})
+  let mod = node(m, "mod", "VCO", {}, {tri: "MOD"}, {hz: "RATIO"})
+  let cv = node(m, "cv", "CONTROL", {in: "FM"}, {}, {})
+  let idx = node(m, "idx", "C+", {}, {}, {b: "INDEX"})
+  let dev = node(m, "dev", "GAIN", {}, {}, {})
+  let ph = node(m, "ph", "ADD", {}, {}, {})
+  let car = node(m, "car", "SINE", {}, {out: "OUT"}, {})
   set(mod, "hz", 2)
   set(idx, "b", 0.25)
   wire(cv, idx, 0)
@@ -366,11 +366,11 @@ end
 # of cv)
 def folder(r, name)
   let m = module(r, name)
-  let cv = node(m, "cv", "CONTROL", "in=CV", "", "")
-  let dep = node(m, "dep", "Cx", "", "", "b=DEPTH")
-  let amt = node(m, "amt", "C+", "", "", "b=FOLD")
-  let x4 = node(m, "x4", "Cx", "", "", "")
-  let f = node(m, "f", "FOLD", "in=IN", "out=OUT", "")
+  let cv = node(m, "cv", "CONTROL", {in: "CV"}, {}, {})
+  let dep = node(m, "dep", "Cx", {}, {}, {b: "DEPTH"})
+  let amt = node(m, "amt", "C+", {}, {}, {b: "FOLD"})
+  let x4 = node(m, "x4", "Cx", {}, {}, {})
+  let f = node(m, "f", "FOLD", {in: "IN"}, {out: "OUT"}, {})
   set(dep, "b", 1)
   set(amt, "b", 0.25)
   set(x4, "b", 4)
@@ -386,13 +386,13 @@ end
 # Knobs: LAG (ms), RANGE (harmonics a unit of level), OFFSET, RES
 def lpg(r, name)
   let m = module(r, name)
-  let one = node(m, "one", "NUMBER", "", "", "")
-  let vac = node(m, "vac", "LPG", "ctl=CV", "", "attack=LAG")
-  let c = node(m, "c", "CONTROL", "", "", "")
-  let open = node(m, "open", "Cx", "", "", "b=RANGE")
-  let cut = node(m, "cut", "C+", "", "", "b=OFFSET")
-  let lp = node(m, "lp", "LADDER", "in=IN", "", "res=RES")
-  let gate = node(m, "gate", "MULT", "", "out=OUT", "")
+  let one = node(m, "one", "NUMBER", {}, {}, {})
+  let vac = node(m, "vac", "LPG", {ctl: "CV"}, {}, {attack: "LAG"})
+  let c = node(m, "c", "CONTROL", {}, {}, {})
+  let open = node(m, "open", "Cx", {}, {}, {b: "RANGE"})
+  let cut = node(m, "cut", "C+", {}, {}, {b: "OFFSET"})
+  let lp = node(m, "lp", "LADDER", {in: "IN"}, {}, {res: "RES"})
+  let gate = node(m, "gate", "MULT", {}, {out: "OUT"}, {})
   set(vac, "mode", 1)
   set(vac, "attack", 4)
   set(vac, "fall", 80)
@@ -413,14 +413,14 @@ end
 # key was struck (VELOCITY). Jacks: out. Knobs: RISE, FALL
 def func(r, name, rise, fall)
   let m = module(r, name)
-  let gate = node(m, "gate", "GATE", "", "", "")
-  let up = node(m, "up", "NUMBER", "", "", "v=RISE")
-  let down = node(m, "down", "NUMBER", "", "", "v=FALL")
-  let us = node(m, "us", "Cx", "", "", "")
-  let ds = node(m, "ds", "Cx", "", "", "")
-  let f = node(m, "f", "FUNC", "", "", "")
-  let vel = node(m, "vel", "VELOCITY", "", "", "")
-  let out = node(m, "out", "GAIN", "", "out=OUT", "")
+  let gate = node(m, "gate", "GATE", {}, {}, {})
+  let up = node(m, "up", "NUMBER", {}, {}, {v: "RISE"})
+  let down = node(m, "down", "NUMBER", {}, {}, {v: "FALL"})
+  let us = node(m, "us", "Cx", {}, {}, {})
+  let ds = node(m, "ds", "Cx", {}, {}, {})
+  let f = node(m, "f", "FUNC", {}, {}, {})
+  let vel = node(m, "vel", "VELOCITY", {}, {}, {})
+  let out = node(m, "out", "GAIN", {}, {out: "OUT"}, {})
   set(up, "v", rise)
   set(down, "v", fall)
   set(us, "b", 0.001)

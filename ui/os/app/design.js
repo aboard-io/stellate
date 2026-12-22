@@ -143,9 +143,12 @@ const reprint = (/** @type {Song} */ s, /** @type {number} */ i, /** @type {Micr
 };
 const nodeOf = (/** @type {MicroGraph | null} */ g, /** @type {string} */ id) => g ? g.nodes.find(n => n.id === id) || null : null;
 const NODE_ID = /^[A-Za-z0-9_.]{1,24}$/;
-// "hz=FM,depth=LEVEL": a node's sockets or settings named on its module's faceplate (those the node has; a name 10 long)
+// {hz: "FM", depth: "LEVEL"}: names by what they name (scripts from before maps wrote "hz=FM,depth=LEVEL")
+const namedPairs = (/** @type {unknown} */ spec) => /** @type {[string, string][]} */ (spec && typeof spec === 'object' ? Object.entries(spec).map(([k, v]) => [k, String(v ?? '').trim()])
+  : String(spec || '').split(',').map(p => { const [k, v] = p.split('='); return [k.trim(), (v || '').trim()]; }));
+// a node's sockets or settings named on its module's faceplate (those the node has; a name 10 long)
 const faceNames = (/** @type {unknown} */ spec, /** @type {string[]} */ have) => { /** @type {Record<string, string>} */ const o = {};
-  for (const part of String(spec || '').split(',')) { const [k, v] = part.split('=').map(x => x.trim()); if (k && have.includes(k)) o[k] = String(v || k).toUpperCase().slice(0, 10); }
+  for (const [k, v] of namedPairs(spec)) { if (k && have.includes(k)) o[k] = String(v || k).toUpperCase().slice(0, 10); }
   return Object.keys(o).length ? o : null; };
 const newId = (/** @type {MicroGraph} */ g, /** @type {string} */ type) => { const base = type.toLowerCase().replace(/[^a-z]/g, '') || 'n'; let k = 1; while (g.nodes.some(n => n.id === base + k)) ++k; return base + k; };
 
@@ -558,8 +561,8 @@ C.defs('design', [
     } },
   // (THE RACKS, roadmap 6: a module's node, added by its SPL function, says so. id: the node's own name, where the script
   // wants to cable it without reading the song; mod: the module it belongs to; ins, outs: its sockets that are jacks on
-  // the faceplate, "hz=FM,depth=LEVEL" (socket=name); knobs: its settings that are knobs there, the same way)
-  { id: 'design.add', args: { type: 'str', x: 'int?', y: 'int?', id: 'str?', mod: 'str?', ins: 'str?', outs: 'str?', knobs: 'str?', face: 'str?', row: 'int?' }, label: 'ADD NODE', icon: 'plus',
+  // the faceplate, {hz: "FM", depth: "LEVEL"} (a socket and its name); knobs: its settings that are knobs there, the same way)
+  { id: 'design.add', args: { type: 'str', x: 'int?', y: 'int?', id: 'str?', mod: 'str?', ins: 'obj|str?', outs: 'obj|str?', knobs: 'obj|str?', face: 'str?', row: 'int?' }, label: 'ADD NODE', icon: 'plus',
     when: (c, a) => okPatch(c) && Object.hasOwn(NT(c),a.type) && a.type !== 'IN' && a.type !== 'OUT' && a.type !== 'MAKE' && (a.id == null || (NODE_ID.test(String(a.id)) && !nodeOf(patchOf(c), String(a.id)))),
     whyNot: (c, a) => !okProg(c) ? 'No design' : !okPatch(c) ? NO_PATCH : a.id != null && !NODE_ID.test(String(a.id)) ? 'Letters, digits, a dot' : a.id != null && NT(c)[a.type] ? a.id + ' exists' : 'No such node', tip: (c, a) => NT(c)[a.type] ? 'Add ' + a.type : 'Add node',
     gen: (c, r) => ({ type: nodeTypesOf()[rnd(r, nodeTypesOf().length)], x: 20 + rnd(r, 500), y: 20 + rnd(r, 300) }),
@@ -572,12 +575,12 @@ C.defs('design', [
       if (ji) n.jin = ji; if (jo) n.jout = jo; if (kn) n.knobs = kn;
       g.nodes.push(n); c.U.design.sel = id; }) },
   // (THE RACKS' colourways, 49.12) a look the rack may wear, declared by its SPL (racks.spl's style): NAME, the STYLE
-  // it belongs to (east, west) and VALUE "plate=#111,ink=#fff,knob=silver,...": its colours and its knob and jack kinds.
+  // it belongs to (east, west) and VALUE {plate: "#111", ink: "#fff", knob: "silver"}: its colours and its knob and jack kinds.
   // Kept with the rack (g.looks); the first is worn until design.rackLook picks another
-  { id: 'design.look', args: { name: 'str', style: 'str', value: 'str', wear: 'bool?' }, label: 'COLOURWAY', noIcon: 'script declaration', tip: 'Declare a colourway the rack can wear',
+  { id: 'design.look', args: { name: 'str', style: 'str', value: 'obj|str', wear: 'bool?' }, label: 'COLOURWAY', noIcon: 'script declaration', tip: 'Declare a colourway the rack can wear',
     when: (c, a) => okPatch(c) && /^[A-Z0-9 ]{1,12}$/.test(String(a.name || '').toUpperCase()) && /^[a-z]{1,8}$/.test(String(a.style || '')), whyNot: c => okPatch(c) ? 'A name of 12 letters and a style' : NO_PATCH,
-    gen: () => ({ name: 'GREY', style: 'east', value: 'plate=#333,ink=#fff' }),
-    run: (c, a) => editGraph(c, g => { const look = A.rackLookParse(String(a.value || '')), name = String(a.name).toUpperCase();
+    gen: () => ({ name: 'GREY', style: 'east', value: { plate: '#333', ink: '#fff' } }),
+    run: (c, a) => editGraph(c, g => { const look = A.rackLookParse(a.value), name = String(a.name).toUpperCase();
       g.looks = (g.looks || []).filter(l => l.name !== name).concat([Object.assign(look, { name, style: String(a.style) })]).slice(-8); if (a.wear) g.look = name; }) },
   { id: 'design.addMenu', args: { open: 'fn?' }, label: 'ADD NODE', icon: 'plus', when: okPatch, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Add node', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'design.select', args: { id: 'str' }, label: 'NODE', icon: 'hand', when: (c, a) => !a.id || okNode(c, a), tip: 'Select node', gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id } : null; },
@@ -748,13 +751,13 @@ A.rackOf = (g, tool = toolNow()) => {
   return { modules, cables };
 };
 // THE RACKS' colourways (49.12): a look a rack wears, as its SPL declared it (racks.spl's style: design.look), each
-// "key=value" of LOOK_KEYS; a colour as #rgb or #rrggbb, KNOB silver (a silver cap on a black skirt, a chicken-head
+// one of LOOK_KEYS; a colour as #rgb or #rrggbb, KNOB silver (a silver cap on a black skirt, a chicken-head
 // pointer for a switch), caps (a coloured cap by the knob's job) or plain, JACK ring (quarter-inch, silver) or banana
 // (coloured by the signal: CV, PULSE, small black AUDIO)
 const LOOK_KEYS = ['plate', 'ink', 'head', 'rail', 'knob', 'skirt', 'cap', 'pointer', 'jack', 'ring', 'out', 'outInk', 'pitch', 'timbre', 'time', 'level', 'cv', 'pulse', 'audio'];
-/** @type {(spec: string) => Record<string, string>} */
+/** @type {(spec: unknown) => Record<string, string>} */
 A.rackLookParse = spec => { /** @type {Record<string, string>} */ const o = {};
-  for (const part of String(spec).split(',')) { const [k, v] = part.split('=').map(x => (x || '').trim()); if (!LOOK_KEYS.includes(k) || !v) continue;
+  for (const [k, v] of namedPairs(spec)) { if (!LOOK_KEYS.includes(k) || !v) continue;
     if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v) || /^[a-z]{1,8}$/.test(v)) o[k] = v.toLowerCase(); }
   return o; };
 // (a rack that declares none: its style's first look, as racks.spl declares it)
@@ -812,7 +815,7 @@ function dspText(g,p) {
 A.rackScript = p => {
   const g = p && p.graph; if (!p || !g) return '';
   const tool = toolOfProg(p), NTs = kitOf(tool).NODES, q = (/** @type {unknown} */ x) => JSON.stringify(String(x)), num = (/** @type {number} */ v) => String(+v);
-  const face = (/** @type {Record<string, string> | undefined} */ m) => m ? q(Object.keys(m).map(k => k + '=' + m[k]).join(',')) : '';
+  const face = (/** @type {Record<string, string> | undefined} */ m) => m ? '{' + Object.keys(m).map(k => k + ': ' + q(m[k])).join(', ') + '}' : '';
   const rem = (/** @type {string} */ t) => ['#', t].join(' '); // (an SPL comment: the script's, not the screen's copy)
   const pixel=tool==='VIDEO EFFECT' || tool==='WIPE' ? pixelText(g,p.name,tool==='WIPE') : '';
   const dsp=tool==='MUSIC EFFECT' ? dspText(g,p) : '';
@@ -830,7 +833,7 @@ A.rackScript = p => {
   }
   if (pixel || dsp) return out.join('\n')+'\n';
   if (tool === 'VOICE') (g.defaults || []).forEach((v, i) => { if (v !== (i ? 50 : 0)) out.push('design.setting k=' + i + ' value=' + v); });
-  for (const l of g.looks || []) out.push('design.look name=' + q(l.name) + ' style=' + q(l.style) + ' value=' + q(Object.keys(l).filter(k => k !== 'name' && k !== 'style').map(k => k + '=' + l[k]).join(',')) + (g.look === l.name ? ' wear=true' : ''));
+  for (const l of g.looks || []) out.push('design.look name=' + q(l.name) + ' style=' + q(l.style) + ' value=' + face(Object.fromEntries(Object.entries(l).filter(([k]) => k !== 'name' && k !== 'style'))) + (g.look === l.name ? ' wear=true' : ''));
   let mod = '';
   for (const n of g.nodes) {
     const T = NTs[n.type]; if (!T) continue;

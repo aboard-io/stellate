@@ -11,19 +11,19 @@ use "east"
 def seq960(r, name, rate)
   role(r, "mod")
   let m = module(r, name)
-  let hz = node(m, "rate", "HERTZ", "", "", "hz=RATE")
-  let rcv = node(m, "ratecv", "ADD", "b=RATE CV", "", "")
-  let rst = node(m, "reset", "GAIN", "in=RESET", "", "")
+  let hz = node(m, "rate", "HERTZ", {}, {}, {hz: "RATE"})
+  let rcv = node(m, "ratecv", "ADD", {b: "RATE CV"}, {}, {})
+  let rst = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
   # the switches, and where each stage starts in the row (the stages before it that play)
   let at = []
   let n = ""
   for k in [1, 2, 3, 4, 5, 6, 7, 8]
-    let sw = node(m, "play" + str(k), "NUMBER", "", "", "v=PLAY " + str(k))
+    let sw = node(m, "play" + str(k), "NUMBER", {}, {}, {v: "PLAY " + str(k)})
     set(sw, "v", 1)
     if k == 1
       n = sw
     else
-      let c = node(m, "at" + str(k), "C+", "", "", "")
+      let c = node(m, "at" + str(k), "C+", {}, {}, {})
       wire(n, c, 0)
       wire(sw, c, 1)
       at = at + [n]
@@ -31,10 +31,10 @@ def seq960(r, name, rate)
     end
   end
   # the row's ramp: once round the stages that play, RATE over their number times a second
-  let cyc = node(m, "cycle", "C/", "", "", "")
-  let ramp = node(m, "ramp", "VCO", "", "", "")
-  let half = node(m, "half", "Cx", "", "", "")
-  let steps = formula(m, "steps", "(A + 1) * B", "")
+  let cyc = node(m, "cycle", "C/", {}, {}, {})
+  let ramp = node(m, "ramp", "VCO", {}, {}, {})
+  let half = node(m, "half", "Cx", {}, {}, {})
+  let steps = formula(m, "steps", "(A + 1) * B", {})
   set(half, "b", 0.5)
   wire(hz, cyc, 0)
   wire(n, cyc, 1)
@@ -54,7 +54,7 @@ def seq960(r, name, rate)
   for k in [1, 2, 3, 4, 5, 6, 7, 8]
     let next = ""
     if k < 8
-      next = node(m, "past" + str(k + 1), "GREATER", "", "", "")
+      next = node(m, "past" + str(k + 1), "GREATER", {}, {}, {})
       wire(steps, next, 0)
       wire(at[k - 1], next, 1)
     end
@@ -65,7 +65,7 @@ def seq960(r, name, rate)
     if k == 8
       f = "A"
     end
-    let gate = formula(m, "stage" + str(k), f, "out=STAGE " + str(k))
+    let gate = formula(m, "stage" + str(k), f, {out: "STAGE " + str(k)})
     if k > 1
       wire(prev, gate, 0)
     end
@@ -73,20 +73,20 @@ def seq960(r, name, rate)
       wire(next, gate, 1)
     end
     j.stages = j.stages + [jack(gate, 0)]
-    let on = node(m, "on" + str(k), "CONTROL", "", "", "")
+    let on = node(m, "on" + str(k), "CONTROL", {}, {}, {})
     wire(gate, on, 0)
     for row in rows as q
-      let g = node(m, lower(row) + str(k), "Cx", "", "", "b=" + row + str(k))
+      let g = node(m, lower(row) + str(k), "Cx", {}, {}, {b: row + str(k)})
       set(g, "b", 0)
       wire(on, g, 0)
       if k == 1
         accs[q] = g
       else
-        let outs = ""
+        let outs = {}
         if k == 8
-          outs = "v=ROW " + row
+          outs = {v: "ROW " + row}
         end
-        let s = node(m, lower(row) + "s" + str(k), "C+", "", outs, "")
+        let s = node(m, lower(row) + "s" + str(k), "C+", {}, outs, {})
         wire(accs[q], s, 0)
         wire(g, s, 1)
         accs[q] = s
@@ -98,8 +98,8 @@ def seq960(r, name, rate)
     j["row" + lower(row)] = jack(accs[q], 0)
   end
   # the clock: a gate each stage, RATE times a second, started again by RESET
-  let clk = node(m, "clk", "VCO", "", "", "")
-  let c = node(m, "clock", "GREATER", "", "out=CLOCK", "")
+  let clk = node(m, "clk", "VCO", {}, {}, {})
+  let c = node(m, "clock", "GREATER", {}, {out: "CLOCK"}, {})
   wire(hz, clk, 0)
   wire(rcv, clk, 1)
   wire(rst, clk, 3)
@@ -117,24 +117,24 @@ def switch962(r, name, seq)
   role(r, "mod")
   let m = module(r, name)
   # (the inputs first: what they read is worked out before the switch's own signals are held)
-  let i1 = node(m, "in1", "GAIN", "in=IN 1", "", "")
-  let i2 = node(m, "in2", "GAIN", "in=IN 2", "", "")
-  let i3 = node(m, "in3", "GAIN", "in=IN 3", "", "")
-  let d1 = formula(m, "d1", "B - A", "")
-  let d2 = formula(m, "d2", "B - A", "")
-  let third = node(m, "third", "Cx", "", "", "")
-  let osc = node(m, "osc", "VCO", "", "", "")
-  let t1 = node(m, "t1", "NUMBER", "", "", "")
-  let t2 = node(m, "t2", "NUMBER", "", "", "")
-  let g1 = node(m, "g1", "GREATER", "", "", "")
-  let g2 = node(m, "g2", "GREATER", "", "", "")
-  let m1 = node(m, "m1", "MULT", "", "", "")
-  let m2 = node(m, "m2", "MULT", "", "", "")
-  let s1 = node(m, "s1", "ADD", "", "", "")
-  let s2 = node(m, "s2", "ADD", "", "out=OUT", "")
-  let st1 = formula(m, "stage1", "1 - A", "out=STAGE 1")
-  let st2 = formula(m, "stage2", "A - B", "out=STAGE 2")
-  let st3 = formula(m, "stage3", "A", "out=STAGE 3")
+  let i1 = node(m, "in1", "GAIN", {in: "IN 1"}, {}, {})
+  let i2 = node(m, "in2", "GAIN", {in: "IN 2"}, {}, {})
+  let i3 = node(m, "in3", "GAIN", {in: "IN 3"}, {}, {})
+  let d1 = formula(m, "d1", "B - A", {})
+  let d2 = formula(m, "d2", "B - A", {})
+  let third = node(m, "third", "Cx", {}, {}, {})
+  let osc = node(m, "osc", "VCO", {}, {}, {})
+  let t1 = node(m, "t1", "NUMBER", {}, {}, {})
+  let t2 = node(m, "t2", "NUMBER", {}, {}, {})
+  let g1 = node(m, "g1", "GREATER", {}, {}, {})
+  let g2 = node(m, "g2", "GREATER", {}, {}, {})
+  let m1 = node(m, "m1", "MULT", {}, {}, {})
+  let m2 = node(m, "m2", "MULT", {}, {}, {})
+  let s1 = node(m, "s1", "ADD", {}, {}, {})
+  let s2 = node(m, "s2", "ADD", {}, {out: "OUT"}, {})
+  let st1 = formula(m, "stage1", "1 - A", {out: "STAGE 1"})
+  let st2 = formula(m, "stage2", "A - B", {out: "STAGE 2"})
+  let st3 = formula(m, "stage3", "A", {out: "STAGE 3"})
   set(third, "b", 1 / 3)
   set(t1, "v", -1 / 3)
   set(t2, "v", 1 / 3)
@@ -172,12 +172,12 @@ end
 def interface961(r, name, threshold, length)
   role(r, "util")
   let m = module(r, name)
-  let i = node(m, "in", "GAIN", "in=IN", "", "")
-  let t = node(m, "t", "NUMBER", "", "", "v=THRESHOLD")
-  let g = node(m, "gate", "GREATER", "", "out=GATE", "")
-  let f = node(m, "f", "FUNC", "", "", "fall=LENGTH")
-  let lo = node(m, "lo", "NUMBER", "", "", "")
-  let p = node(m, "trig", "GREATER", "", "out=TRIGGER", "")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let t = node(m, "t", "NUMBER", {}, {}, {v: "THRESHOLD"})
+  let g = node(m, "gate", "GREATER", {}, {out: "GATE"}, {})
+  let f = node(m, "f", "FUNC", {}, {}, {fall: "LENGTH"})
+  let lo = node(m, "lo", "NUMBER", {}, {}, {})
+  let p = node(m, "trig", "GREATER", {}, {out: "TRIGGER"}, {})
   set(t, "v", threshold)
   set(f, "rise", 0.0002)
   set(f, "fall", length)
@@ -198,15 +198,15 @@ def mixercp3(r, name)
   let m = module(r, name)
   let gs = []
   for k in [1, 2, 3, 4]
-    let g = node(m, "g" + str(k), "GAIN", "in=IN " + str(k), "", "amt=LEVEL " + str(k))
+    let g = node(m, "g" + str(k), "GAIN", {in: "IN " + str(k)}, {}, {amt: "LEVEL " + str(k)})
     set(g, "amt", 0.5)
     gs = gs + [g]
   end
-  let s1 = node(m, "s1", "ADD", "", "", "")
-  let s2 = node(m, "s2", "ADD", "", "", "")
-  let s3 = node(m, "s3", "ADD", "", "", "")
-  let o = node(m, "out", "GAIN", "", "out=OUT", "amt=OUTPUT")
-  let inv = node(m, "inv", "GAIN", "", "out=INVERTED", "")
+  let s1 = node(m, "s1", "ADD", {}, {}, {})
+  let s2 = node(m, "s2", "ADD", {}, {}, {})
+  let s3 = node(m, "s3", "ADD", {}, {}, {})
+  let o = node(m, "out", "GAIN", {}, {out: "OUT"}, {amt: "OUTPUT"})
+  let inv = node(m, "inv", "GAIN", {}, {out: "INVERTED"}, {})
   set(o, "amt", 1)
   set(inv, "amt", -1)
   wire(gs[0], s1, 0)
@@ -229,7 +229,7 @@ def attenuators995(r, name)
   let j = {}
   for k in [1, 2, 3]
     let n = str(k)
-    let g = node(m, "g" + n, "GAIN", "in=IN " + n, "out=OUT " + n, "amt=LEVEL " + n)
+    let g = node(m, "g" + n, "GAIN", {in: "IN " + n}, {out: "OUT " + n}, {amt: "LEVEL " + n})
     set(g, "amt", 0.5)
     j["in" + n] = jack(g, 0)
     j["out" + n] = jack(g, 0)
@@ -242,10 +242,10 @@ end
 def multiple(r, name)
   role(r, "util")
   let m = module(r, name)
-  let first = node(m, "o1", "GAIN", "in=IN", "out=OUT 1", "")
+  let first = node(m, "o1", "GAIN", {in: "IN"}, {out: "OUT 1"}, {})
   let j = {input: jack(first, 0), out1: jack(first, 0)}
   for k in [2, 3, 4]
-    let g = node(m, "o" + str(k), "GAIN", "", "out=OUT " + str(k), "")
+    let g = node(m, "o" + str(k), "GAIN", {}, {out: "OUT " + str(k)}, {})
     wire(first, g, 0)
     j["out" + str(k)] = jack(g, 0)
   end
@@ -261,14 +261,14 @@ def matrix984(r, name)
   let ins = []
   let j = {}
   for a in ["A", "B", "C", "D"]
-    let i = node(m, "in" + lower(a), "GAIN", "in=IN " + a, "", "")
+    let i = node(m, "in" + lower(a), "GAIN", {in: "IN " + a}, {}, {})
     ins = ins + [i]
     j["in" + lower(a)] = jack(i, 0)
   end
   for o in [1, 2, 3, 4]
     let acc = ""
     for a in ["A", "B", "C", "D"] as k
-      let g = node(m, lower(a) + str(o), "GAIN", "", "", "amt=" + a + str(o))
+      let g = node(m, lower(a) + str(o), "GAIN", {}, {}, {amt: a + str(o)})
       set(g, "amt", 0)
       if k + 1 == o
         set(g, "amt", 1)
@@ -277,11 +277,11 @@ def matrix984(r, name)
       if k == 0
         acc = g
       else
-        let outs = ""
+        let outs = {}
         if k == 3
-          outs = "out=OUT " + str(o)
+          outs = {out: "OUT " + str(o)}
         end
-        let s = node(m, "s" + str(o) + lower(a), "ADD", "", outs, "")
+        let s = node(m, "s" + str(o) + lower(a), "ADD", {}, outs, {})
         wire(acc, s, 0)
         wire(g, s, 1)
         acc = s

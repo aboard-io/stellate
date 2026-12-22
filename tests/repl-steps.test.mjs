@@ -1,4 +1,4 @@
-// The quick command line's slide, accent, cutoff and sub, on the real document (schema, edits, store).
+// The quick command line's slide, accent, cutoff, sub, drums, mangle, tracks and sections, on the real document (schema, edits, store).
 // Run: node tests/repl-steps.test.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -89,4 +89,40 @@ await test('undo takes back one line; drums take subs and accents, not slides', 
   await ok('= [c-1*4, ~ d-1 ~ d-1]'); await ok('len 16'); await ok('accent 0 8'); await no('slide 0', /do not slide/);
   await ok('sub 12-15 = d-1*4'); assert.deepEqual([pat().subs[0].lo, pat().subs[0].hi], [0, 7]);
   assert.deepEqual(E.variantNotes(pat(), 0, 1).map(x => [x.s, x.n]), [[12, 2], [13, 2], [14, 2], [15, 2]]);
+});
+await test('drums: rows by name fill the pattern, and the pads not named stay', async () => {
+  start(3);
+  await ok('del'); await ok('len 16'); await ok('drums kick x... snare ....X...|....X... h x.x.');
+  const at = n => pat().notes.filter(x => x.n === n).map(x => x.s);
+  assert.deepEqual([at(0), at(1), at(3)], [[0, 4, 8, 12], [4, 12], [0, 2, 4, 6, 8, 10, 12, 14]]);
+  assert.ok(pat().notes.filter(x => x.n === 1).every(x => x.v === 120));
+  await ok('drums clap ............x...'); assert.deepEqual([at(2), at(0).length], [[12], 4]);
+  assert.match(await ok('drums'), /kick {2}x\.\.\.x\.\.\.x\.\.\.x\.\.\./);
+  await no('drums cowbell x...', /The pads/); await no('drums kick', /needs a row/); await no('drums kick x... k x.', /twice/);
+  start(); await no('drums kick x...', /not a drum track/);
+});
+await test('mangle: added with settings by name, changed, bypassed, removed', async () => {
+  await ok('= c2*4'); await ok('mangle acid seed 7 density 80 lock on'); await ok('mangle echo time 1/8 dot repeats=3');
+  assert.deepEqual(pat().mangles.map(m => m.type), ['ACID', 'ECHO']);
+  assert.deepEqual([pat().mangles[0].p.seed, pat().mangles[0].p.density, pat().mangles[0].p.lock, pat().mangles[1].p.time, pat().mangles[1].p.repeats], [7, 80, 1, 3, 3]);
+  await ok('mangle 1 density 40'); assert.deepEqual([pat().mangles[0].p.density, pat().mangles[0].p.seed], [40, 7]);
+  await ok('mangle 1 off'); assert.equal(pat().mangles[0].on, 0);
+  await ok('mangle 1 del'); assert.deepEqual(pat().mangles.map(m => m.type), ['ECHO']);
+  await no('mangle acid tempo 3', /Its settings/); await no('mangle acid density 400', /0 to 100/); await no('mangle strum', /kind of track/); await no('mangle 4 off', /No mangle 4/);
+});
+await test('tracks and sections: added, renamed, moved and removed', async () => {
+  const n = M.song.tracks.length; await ok('track remove'); assert.equal(M.song.tracks.length, n - 1);
+  await ok('track add mono acid'); assert.equal(track, n - 1); assert.deepEqual([M.song.tracks[track].name, M.song.tracks[track].mode], ['ACID', 1]);
+  await ok('track rename squelch'); assert.equal(M.song.tracks[track].name, 'SQUELCH');
+  await ok('poly'); assert.equal(M.song.tracks[track].mode, 0); await ok('mono');
+  await no('section remove', /at least one section/);
+  await ok('section add 8'); assert.deepEqual(M.song.sections.map(x => x.bars), [4, 8]); assert.equal(sec, 1);
+  await ok('section copy'); await ok('section repeat'); assert.equal(M.song.sections.length, 4); assert.equal(M.song.sections[2].scene, M.song.sections[3].scene);
+  await ok('section move 1'); assert.equal(sec, 0); await ok('section remove'); assert.equal(M.song.sections.length, 3);
+  await no('section move 9', /1\.\.3/);
+});
+await test('a chord on a mono track says that one note is heard', async () => {
+  assert.match(await ok('= [c4,eb4,g4]'), /MONO/); assert.equal(pat().notes.length, 3);
+  assert.doesNotMatch(await ok('= c4 e g'), /MONO/);
+  await ok('poly'); assert.doesNotMatch(await ok('= [c4,eb4,g4]'), /MONO/);
 });

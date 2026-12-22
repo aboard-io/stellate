@@ -96,7 +96,7 @@ await expect('drum_grid({K: "x.X.", H: "x|x"}, {X: {v: 120, a: 1}, x: 100, hat: 
   [{ s: 16, n: 0, l: 1, v: 100 }, { s: 18, n: 0, l: 1, v: 120, a: 1 }, { s: 16, n: 3, l: 1, v: 70 }, { s: 17, n: 3, l: 1, v: 70 }], 'a drum grid: pads by letter, a feel, a hat level, | for the eye');
 await expect('drum_grid({S: "r.l"}, {r: {v: 80, r: 3}, l: {v: 64, o: 30}, steps: 6}, 0)',
   [{ s: 0, n: 1, l: 1, v: 80, r: 3 }, { s: 2, n: 1, l: 1, v: 64, o: 30 }, { s: 3, n: 1, l: 1, v: 80, r: 3 }, { s: 5, n: 1, l: 1, v: 64, o: 30 }], 'a drum grid played again to fill its steps, with rolls and late hits');
-await expect('parse_line(" c4  e4/2! g4*2^ c3,e4 ~/2 ", 4)', [
+for (const w of ['g4@2^', 'g4*2^']) await expect('parse_line(" c4  e4/2! ' + w + ' c3,e4 ~/2 ", 4)', [
   { s: 0, l: 4, names: ['c4'], rest: false, accent: false, slide: false }, { s: 4, l: 2, names: ['e4'], rest: false, accent: true, slide: false },
   { s: 6, l: 8, names: ['g4'], rest: false, accent: false, slide: true }, { s: 14, l: 4, names: ['c3', 'e4'], rest: false, accent: false, slide: false },
   { s: 18, l: 2, names: ['~'], rest: true, accent: false, slide: false }]);

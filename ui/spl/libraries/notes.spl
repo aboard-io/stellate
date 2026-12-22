@@ -3,7 +3,7 @@
 #   use "notes"
 #   note.add notes=note_rows([[0, 60, 4], [4, 64, 4], [8, 67, 8]], 96)
 #   note.add notes=drum_grid({K: "x...x...", H: "..x...x."}, {X: 120, x: 100, hat: 70}, 0)
-#   for w in parse_line("c4 e4/2 g4*2 ~", 4)   # each word's step, length and names
+#   for w in parse_line("c4 e4/2 g4@2 ~", 4)   # each word's step, length and names
 #     say w.s + " " + w.l + " " + join(w.names, ",")
 #   end
 
@@ -97,8 +97,8 @@ def drum_grid(lines, feel, start)
   return out
 end
 
-# a line of words read for its notes, a word a note or a chord, a unit long (UNIT steps): c4/2 half a unit, c4*3
-# three units, c3,e4,g4 a chord (lowest first), ~ a rest, ! after a note an accent, ^ a slide into it. Each word as
+# a line of words read for its notes, a word a note or a chord, a unit long (UNIT steps): c4/2 half a unit, c4@3
+# three units (as in a phrase; c4*3 is read the same here), c3,e4,g4 a chord (lowest first), ~ a rest, ! after a note an accent, ^ a slide into it. Each word as
 # {s: its step, l: its length, names: its notes' names, rest, accent, slide}
 def parse_line(text, unit)
   let out = []
@@ -113,7 +113,7 @@ def parse_line(text, unit)
     if len(parts) > 1
       l = unit / num(parts[1])
     end
-    let times = split(parts[0], "*")
+    let times = split(join(split(parts[0], "@"), "*"), "*")
     if len(times) > 1
       l = unit * num(times[1])
     end

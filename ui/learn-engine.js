@@ -199,7 +199,7 @@ function parseLine(text, unit) {
       const d = Number(parts[1]);
       if (d > 0) l = u / d;
     }
-    const times = parts[0].split('*');
+    const times = parts[0].split(/[@*]/); // (c4@3 three units long, as in a phrase; c4*3 is read the same here)
     if (times.length > 1) {
       const mult = Number(times[1]);
       if (mult > 0) l = u * mult;

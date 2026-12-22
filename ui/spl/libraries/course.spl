@@ -71,7 +71,7 @@ def check(species)
 end
 
 # track T's shown pattern made 4 bars and written as a line, a word a note: c5 a unit long (UNIT steps), c5/2 half a
-# unit, c5/4 a quarter, c5*2 two units, ~ a rest (~/2 half a unit), as notes' parse_line reads them. Its notes
+# unit, c5/4 a quarter, c5@2 two units, ~ a rest (~/2 half a unit), as notes' parse_line reads them. Its notes
 # before are taken away
 def voice(t, text, unit)
   track.select t=t

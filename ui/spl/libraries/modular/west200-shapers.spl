@@ -14,9 +14,9 @@ def gatesbody(m, n)
   let j = {}
   for k in range(n)
     let c = str(k + 1)
-    let off = node(m, "off" + c, "NUMBER", "", "", "v=OFFSET " + c)
-    let cv = node(m, "cv" + c, "ADD", "a=CV " + c, "", "")
-    let g = node(m, "lpg" + c, "LPG", "in=IN " + c, "out=OUT " + c, "mode=MODE " + c + ",fall=FALL " + c)
+    let off = node(m, "off" + c, "NUMBER", {}, {}, {v: "OFFSET " + c})
+    let cv = node(m, "cv" + c, "ADD", {a: "CV " + c}, {}, {})
+    let g = node(m, "lpg" + c, "LPG", {in: "IN " + c}, {out: "OUT " + c}, {mode: "MODE " + c, fall: "FALL " + c})
     set(off, "v", 0)
     set(g, "mode", 0)
     set(g, "attack", 3)
@@ -59,13 +59,13 @@ end
 def filter291(r, name)
   role(r, "filter")
   let m = module(r, name)
-  let i = node(m, "in", "GAIN", "in=IN", "", "")
-  let fcv = node(m, "fcv", "CONTROL", "in=FREQ CV", "", "")
-  let ex = node(m, "expo", "KNOB", "", "", "")
-  let hz = node(m, "hz", "HERTZ", "", "", "hz=FREQUENCY")
-  let f = node(m, "f", "Cx", "", "", "")
-  let qcv = node(m, "qcv", "CONTROL", "in=Q CV", "", "")
-  let q = node(m, "q", "C+", "", "", "b=Q")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
+  let fcv = node(m, "fcv", "CONTROL", {in: "FREQ CV"}, {}, {})
+  let ex = node(m, "expo", "KNOB", {}, {}, {})
+  let hz = node(m, "hz", "HERTZ", {}, {}, {hz: "FREQUENCY"})
+  let f = node(m, "f", "Cx", {}, {}, {})
+  let qcv = node(m, "qcv", "CONTROL", {in: "Q CV"}, {}, {})
+  let q = node(m, "q", "C+", {}, {}, {b: "Q"})
   set(ex, "lo", 1)
   set(ex, "hi", 2)
   set(ex, "curve", 1)
@@ -77,7 +77,7 @@ def filter291(r, name)
   wire(qcv, q, 0)
   let j = {input: jack(i, 0), freq: jack(fcv, 0), q: jack(qcv, 0)}
   for o in [["band", 1, "BAND"], ["low", 0, "LOW"], ["high", 2, "HIGH"]]
-    let s = node(m, o[0], "SVF", "", "out=" + o[2], "")
+    let s = node(m, o[0], "SVF", {}, {out: o[2]}, {})
     set(s, "mode", o[1])
     wire(i, s, 0)
     wire(f, s, 1)
@@ -98,11 +98,11 @@ end
 def shifter285(r, name)
   role(r, "mod")
   let m = module(r, name)
-  let i = node(m, "in", "GAIN", "in=IN", "", "")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
   # the shift: SHIFT Hz, and 500 Hz a unit at SHIFT CV
-  let scv = node(m, "scv", "CONTROL", "in=SHIFT CV", "", "")
-  let sx = node(m, "sx", "Cx", "", "", "")
-  let sh = node(m, "shift", "C+", "", "", "b=SHIFT")
+  let scv = node(m, "scv", "CONTROL", {in: "SHIFT CV"}, {}, {})
+  let sx = node(m, "sx", "Cx", {}, {}, {})
+  let sh = node(m, "shift", "C+", {}, {}, {b: "SHIFT"})
   set(sx, "b", 500)
   set(sh, "b", 100)
   wire(scv, sx, 0)
@@ -110,8 +110,8 @@ def shifter285(r, name)
   # the single sideband core (sideband.spl): the all-passes, the carrier, UP and DOWN
   let c = sideband(m, i, sh, "UP", "DOWN")
   # the balanced modulator
-  let car = node(m, "carrier", "GAIN", "in=CARRIER", "", "")
-  let x = node(m, "x", "MULT", "", "out=PRODUCT", "")
+  let car = node(m, "carrier", "GAIN", {in: "CARRIER"}, {}, {})
+  let x = node(m, "x", "MULT", {}, {out: "PRODUCT"}, {})
   wire(c.sin, car, 0)
   wire(i, x, 0)
   wire(car, x, 1)
@@ -129,7 +129,7 @@ end
 def spectral296(r, name)
   role(r, "filter")
   let m = module(r, name)
-  let i = node(m, "in", "GAIN", "in=IN", "", "")
+  let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
   let j = {input: jack(i, 0), cv: [], env: []}
   let hzs = [100, 150, 250, 350, 500, 630, 800, 1000, 1300, 1600, 2000, 2600, 3500, 5000, 8000, 10000]
   let sums = ["", ""]
@@ -142,10 +142,10 @@ def spectral296(r, name)
     if k == 15
       kind = "HIGHPASS"
     end
-    let h = node(m, "hz" + c, "HERTZ", "", "", "")
-    let b = node(m, "band" + c, kind, "", "", "")
-    let g = node(m, "lvl" + c, "GAIN", "amt=CV " + c, "", "amt=LEVEL " + c)
-    let e = node(m, "fol" + c, "FOLLOW", "", "", "")
+    let h = node(m, "hz" + c, "HERTZ", {}, {}, {})
+    let b = node(m, "band" + c, kind, {}, {}, {})
+    let g = node(m, "lvl" + c, "GAIN", {amt: "CV " + c}, {}, {amt: "LEVEL " + c})
+    let e = node(m, "fol" + c, "FOLLOW", {}, {}, {})
     set(h, "hz", f)
     if kind == "BANDPASS"
       set(b, "q", 8)
@@ -162,15 +162,15 @@ def spectral296(r, name)
     if sums[side] == ""
       sums[side] = g
     else
-      let s = node(m, "sum" + c, "ADD", "", "", "")
+      let s = node(m, "sum" + c, "ADD", {}, {}, {})
       wire(sums[side], s, 0)
       wire(g, s, 1)
       sums[side] = s
     end
   end
-  let odd = node(m, "odd", "GAIN", "", "out=ODD", "")
-  let even = node(m, "even", "GAIN", "", "out=EVEN", "")
-  let all = node(m, "all", "ADD", "", "out=OUT", "")
+  let odd = node(m, "odd", "GAIN", {}, {out: "ODD"}, {})
+  let even = node(m, "even", "GAIN", {}, {out: "EVEN"}, {})
+  let all = node(m, "all", "ADD", {}, {out: "OUT"}, {})
   wire(sums[0], odd, 0)
   wire(sums[1], even, 0)
   wire(odd, all, 0)
@@ -189,7 +189,7 @@ end
 def delay277(r, name)
   role(r, "filter")
   let m = module(r, name)
-  let g = node(m, "g", "GAIN", "in=IN", "out=OUT", "amt=LEVEL")
+  let g = node(m, "g", "GAIN", {in: "IN"}, {out: "OUT"}, {amt: "LEVEL"})
   insert.add t=here.track type="BBD"
   return {input: jack(g, 0), out: jack(g, 0)}
 end
@@ -204,17 +204,17 @@ def mixer207(r, name)
   let sum = ""
   for k in range(4)
     let c = str(k + 1)
-    let g = node(m, "g" + c, "GAIN", "in=IN " + c, "", "amt=LEVEL " + c)
+    let g = node(m, "g" + c, "GAIN", {in: "IN " + c}, {}, {amt: "LEVEL " + c})
     set(g, "amt", 0.5)
     j["in" + c] = jack(g, 0)
     if sum == ""
       sum = g
     else
-      let outs = ""
+      let outs = {}
       if k == 3
-        outs = "out=OUT"
+        outs = {out: "OUT"}
       end
-      let s = node(m, "s" + c, "ADD", "", outs, "")
+      let s = node(m, "s" + c, "ADD", {}, outs, {})
       wire(sum, s, 0)
       wire(g, s, 1)
       sum = s

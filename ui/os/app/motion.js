@@ -405,7 +405,8 @@ const made = (kind, a) => {
   }
   return sh;
 };
-const chartText = (/** @type {unknown} */ v) => String(v == null ? '' : v).toUpperCase().slice(0, 64);
+// a chart's numbers as the song keeps them, SALES 12, RENT 7: from that text (as typed in its field) or a script's {SALES: 12, RENT: 7}
+const chartText = (/** @type {unknown} */ v) => (v && typeof v === 'object' ? Object.entries(v).map(([k, n]) => k + ' ' + n).join(', ') : String(v == null ? '' : v)).toUpperCase().slice(0, 64);
 // ======================================================================= the camera keyed (43.34)
 // a camera key's numbers and their ranges: the camera (CAM), the room, the two lights (LIGHT)
 /** @returns {Record<string, number[]>} */
@@ -455,7 +456,7 @@ const isChart = (/** @type {CommandCtx} */ c) => { const sh = MA.shape(c.s); ret
 const needChart = c => !has(c) ? ['motion.new', {}] : isChart(c) ? null : ['solid.add', { kind: 'CHART' }];
 const NO_ROOM = 'A scene holds ' + MO.MAX_SHAPES + ' solids at most. A chart takes one a slice';
 const addArgs = { kind: 'str', text: 'str?', x: 'int?', y: 'int?', w: 'int?', h: 'int?', col: 'int?', n: 'int?' };
-const solidArgs = Object.assign({}, addArgs, { kind: 'str?', item: 'str?', mesh: 'str?', data: 'str?', chart: 'str?' });
+const solidArgs = Object.assign({}, addArgs, { kind: 'str?', item: 'str?', mesh: 'str?', data: 'obj|str?', chart: 'str?' });
 // the pieces a chart would be: its numbers changed to these
 const piecesOf = (/** @type {MotionShape} */ sh, /** @type {unknown} */ data) => SO.chart(data === undefined ? sh : Object.assign({}, sh, { data: chartText(data) })).pieces.length;
 // GROW: keys over the first beats (a bar, unless told), the chart's pieces sized up one after another, each popping in
@@ -676,7 +677,7 @@ C.defs('vid', [
     run: (c, a) => editShape(c.s, (sh, sc) => { const k0 = sh.keys[0], tip = a.tip == null ? (k0.rx || 20) : clamp(a.tip | 0, -360, 360), n = clamp(a.turns == null ? 1 : a.turns | 0, -4, 4) || 1;
       sh.keys = [Object.assign({}, k0, { t: 0, rx: tip, ry: 0, ease: 'LINEAR', wait: 0 }), Object.assign({}, k0, { t: MO.len(sc), rx: tip, ry: 360 * n, ease: 'LINEAR', wait: 0 })]; }) },
   // ---- CHART: business graphics in 3D (solid-core.js): its numbers typed, built up piece by piece
-  { id: 'solid.data', needs: needChart, args: { value: 'str' }, label: 'THE NUMBERS', noIcon: 'text', tip: 'The chart\'s numbers, each with a name if you like: SALES 12, RENT 7',
+  { id: 'solid.data', needs: needChart, args: { value: 'obj|str' }, label: 'THE NUMBERS', noIcon: 'text', tip: 'The chart\'s numbers, each with a name if you like: SALES 12, RENT 7',
     when: (c, a) => { const sh = MA.shape(c.s); return !!sh && sh.kind === 'CHART' && (a.value == null || room(c, piecesOf(sh, a.value) - piecesOf(sh, undefined))); },
     whyNot: c => isChart(c) ? NO_ROOM : 'Pick a chart first', get: c => { const sh = MA.shape(c.s); return sh ? String(sh.data == null ? SO.CHART_DATA : sh.data) : ''; },
     gen: (c, r) => isChart(c) ? { value: ['SALES 12, RENT 7, ADS 4', '12 7 4 9', 'JAN 3 FEB 5 MAR 8 APR 6', '5 3'][rnd(r, 4)] } : null,

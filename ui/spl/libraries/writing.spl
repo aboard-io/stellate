@@ -12,7 +12,7 @@ def fresh(t)
   pattern.len value=64
 end
 
-# a word's length in steps: c4 a unit (UNIT steps), c4/2 half a unit, c4*3 three units (notes' parse_line)
+# a word's length in steps: c4 a unit (UNIT steps), c4/2 half a unit, c4@3 three units (notes' parse_line)
 def wordlen(w, unit)
   return parse_line(w, unit)[0].l
 end

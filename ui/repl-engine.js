@@ -62,6 +62,11 @@ const CMD_SPECS = [
   { cmd: 'accent', cat: 'COMPOSE', syntax: 'accent [steps] | accent off [steps]', desc: 'Accent the notes on these steps (numbered from 0, as rows shows them)', example: 'accent 0 6 12', takesArgs: true },
   { cmd: 'cutoff', cat: 'SOUND', syntax: 'cutoff [0..127 ...] | cutoff off', desc: 'Hold the filter cutoff, or sweep it through several values, over the pattern or measures', example: 'cutoff 20 110', takesArgs: true },
   { cmd: 'sub', cat: 'COMPOSE', syntax: 'sub <from-to> [low-high] = <phrase> / <phrase> | sub <n> <a..p|add|dup|rep|del|keep>', desc: 'Make some steps change as the pattern loops: what is there now is A, each phrase a variant after it', example: 'sub 12-15 = c5 g4 / ~', takesArgs: true },
+  { cmd: 'drums', cat: 'COMPOSE', syntax: 'drums [kick x... snare ....x... hat x.x.]', desc: 'Write drum rows by name (x a hit, X a hard one, . a rest); the pads not named stay. Alone: show the rows', example: 'drums kick x... snare ....x... hat x.x.', takesArgs: true },
+  { cmd: 'mangle', cat: 'COMPOSE', syntax: 'mangle [name] [setting value ...] | mangle <n> <setting value ...|on|off|del>', desc: 'Add or change what plays on top of the pattern: ACID, ARP, ROLL, ECHO, HUMANIZE ...', example: 'mangle acid seed 7 density 80', takesArgs: true },
+  { cmd: 'mono', cat: 'SOUND', syntax: 'mono', desc: 'One note at a time on this track, so slides glide', example: 'mono', takesArgs: false },
+  { cmd: 'poly', cat: 'SOUND', syntax: 'poly', desc: 'Chords on this track', example: 'poly', takesArgs: false },
+  { cmd: 'section', cat: 'SESSION', syntax: 'section [add [bars]|copy|repeat|remove|move <n>]', desc: 'List the sections, or change the one you are in', example: 'section copy', takesArgs: true },
   { cmd: 'key', cat: 'SESSION', syntax: 'key <C..B> [scale]', desc: 'Set song root key and optional scale', example: 'key A MINOR', takesArgs: true },
   { cmd: 'scale', cat: 'SESSION', syntax: 'scale <SCALE>', desc: 'Set song scale for composition & transforms', example: 'scale DORIAN', takesArgs: true },
   { cmd: 'tuning', cat: 'SESSION', syntax: 'tuning <name|equal|list>', desc: 'Set song alternate tuning or temperament (just, pythagorean, meantone, 19 equal, rast, pelog, slendro)', example: 'tuning just', takesArgs: true },
@@ -73,7 +78,7 @@ const CMD_SPECS = [
   { cmd: 'out', cat: 'SESSION', syntax: 'out [all]', desc: 'Pop back up one context level (or all to song root)', example: 'out', takesArgs: false },
   { cmd: 'where', cat: 'SESSION', syntax: 'where', desc: 'Show active song, track, pattern, BPM & key', example: 'where', takesArgs: false },
   { cmd: 'ls', cat: 'SESSION', syntax: 'ls [tracks|scenes|presets]', desc: 'List tracks, scenes, or available presets', example: 'ls tracks', takesArgs: true },
-  { cmd: 'track', cat: 'MIX', syntax: 'track <n|name>', desc: 'Select active track by number or name', example: 'track bass', takesArgs: true },
+  { cmd: 'track', cat: 'MIX', syntax: 'track <n|name> | track add <poly|mono|drums> [name] | track rename <name> | track remove', desc: 'Select a track by number or name; add, rename or remove one', example: 'track bass', takesArgs: true },
   { cmd: 'mute', cat: 'MIX', syntax: 'mute [track]', desc: 'Toggle mute on active or specified track', example: 'mute 1', takesArgs: true },
   { cmd: 'solo', cat: 'MIX', syntax: 'solo [track]', desc: 'Toggle solo on active or specified track', example: 'solo lead', takesArgs: true },
   { cmd: 'vol', cat: 'MIX', syntax: 'vol [track] <0..100>', desc: 'Set track mixer level (0..100)', example: 'vol 80', takesArgs: true },
@@ -894,6 +899,7 @@ function create(host) {
     if (!res.ok) { push('err', res.error); return; }
     if (host.hearNotes) host.hearNotes(w.ti, r.notes);
     push('out', (append ? 'Appended ' : 'Wrote ') + r.notes.length + ' notes to ' + formatScope(w) + (res.forked ? ' (isolated)' : '') + (r.notes[0] && r.warn ? ' (' + r.warn + ')' : ''));
+    if ((w.tr.mode === 1 || w.tr.mode === 2) && r.notes.some((x, i) => r.notes.some((y, j) => j > i && y.s === x.s))) push('out', 'This track is MONO: of notes struck together, one is heard. To hear the chord: poly');
     setLinks([['HEAR', 'hear'], ['SHOW', 'show'], ['UP 2', 'up 2'], ['UNDO', 'undo']], push);
   }
 
@@ -981,7 +987,7 @@ function create(host) {
     if (!res.ok) { push('err', res.error); return; }
     const missed = steps ? [...steps].filter(x => !hit.has(x)) : [];
     push(hit.size ? 'out' : 'err', formatScope(w) + (res.forked ? ' (isolated)' : '') + ': ' + list(after) + '.' + (missed.length ? ' No note on ' + missed.join(' ') + '.' : ''));
-    if (cmd === 'slide' && !off && hit.size && w.tr.mode !== 1) push('out', 'This track is POLY: slides are meant for a MONO track and may not be heard.');
+    if (cmd === 'slide' && !off && hit.size && w.tr.mode !== 1) push('out', 'This track is POLY: slides are meant for a MONO track and may not be heard. To change it: mono');
     setLinks([['ROWS', 'rows'], ['UNDO', 'undo']], push);
   }
 
@@ -1190,6 +1196,204 @@ function create(host) {
     setLinks([['PLAY', 'play'], ['SUBS', 'sub'], ['UNDO', 'undo']], push);
   }
 
+  // ---- drum rows: kick x...x... snare ....x... (a row shorter than the pattern plays again until it fills it)
+  const PADS = ['kick', 'snare', 'clap', 'hat', 'open', 'tom', 'rim', 'bell'];
+  const padOf = t => { const q = String(t).toLowerCase(); return PADS.findIndex(x => x === q || x[0] === q); };
+  function showDrums(w, push) {
+    const sc = readScopedNotes(w);
+    if (sc.error) { push('err', sc.error); return; }
+    const used = [...new Set(sc.notes.map(x => ((x.n % 8) + 8) % 8))].sort((a, b) => a - b);
+    if (!used.length) { push('out', formatScope(w) + ': no hits. Try: drums kick x... snare ....x... hat x.x.'); return; }
+    const steps = w.measures ? sc.steps : (w.pat ? w.pat.len : sc.steps);
+    for (const pad of used) {
+      const row = Array(steps).fill('.');
+      sc.notes.forEach(x => { if (((x.n % 8) + 8) % 8 === pad && x.s < steps) row[x.s] = (x.v || 100) > 110 ? 'X' : 'x'; });
+      push('out', PADS[pad].padEnd(6) + row.join('').replace(/(.{16})(?=.)/g, '$1|'));
+    }
+  }
+  function drumsCmd(args, push) {
+    const w = where();
+    if (!w) { push('err', 'No active track.'); return; }
+    if (!w.drum) { push('err', 'This is not a drum track. Go to one first: in drums, or make one: track add drums'); return; }
+    if (!args.length) { showDrums(w, push); return; }
+    const rows = new Map();
+    let pad = -1;
+    for (const t of args) {
+      if (/^[xX.|-]+$/.test(t) && pad >= 0) { rows.set(pad, (rows.get(pad) || '') + t.replace(/\|/g, '')); continue; }
+      pad = padOf(t);
+      if (pad < 0 || rows.has(pad)) { push('err', pad < 0 ? 'No pad "' + t + '". The pads: ' + PADS.join(' ') : PADS[pad] + ' is written twice.'); return; }
+      rows.set(pad, '');
+    }
+    const empty = [...rows].find(([, r]) => !r);
+    if (empty) { push('err', PADS[empty[0]] + ' needs a row after it, e.g. ' + PADS[empty[0]] + ' x...x...'); return; }
+    const longest = Math.max(...[...rows.values()].map(r => r.length));
+    if (longest > 256) { push('err', 'A row holds 256 steps at most.'); return; }
+    const res = editScopedPatterns(w, (d, pi, lo, hi) => {
+      const at = ['tracks', w.ti, 'patterns', pi], pat = d.tracks[w.ti].patterns[pi];
+      const end = w.measures ? hi : Math.max(hi, longest);
+      const kept = pat.notes.filter(x => x.s < lo || x.s >= end || !rows.has(((x.n % 8) + 8) % 8)), made = [];
+      for (const [k, r] of rows) for (let i = lo; i < end; i++) { const c = r[(i - lo) % r.length]; if (c === 'x' || c === 'X') made.push({ s: i, n: k, l: 1, v: c === 'X' ? 120 : 100 }); }
+      const ops = end > pat.len ? ED().setPatternLength(d, w.ti, pi, end) : [];
+      return ops.concat([O().set(at.concat('notes'), cleanNotes(kept.concat(made)))]);
+    }, 'REPL DRUMS');
+    if (!res.ok) { push('err', res.error); return; }
+    if (res.forked) push('out', formatScope(where()) + ' (isolated)');
+    showDrums(where(), push);
+    setLinks([['HEAR', 'hear'], ['PLAY', 'play'], ['UNDO', 'undo']], push);
+  }
+
+  // ---- mangles: a pattern's generators and rewriters, their settings by name
+  const mangleDef = type => (M().MANGLES || []).find(m => m.name === type);
+  const manglesHere = w => (M().MANGLES || []).filter(m => m.name !== 'USER' && m.modes.includes(w.tr.mode === 2 ? 1 : w.tr.mode));
+  function mangleText(m, i) {
+    const d = mangleDef(m.type);
+    const ps = d ? d.params.map(q => { const v = (m.p || {})[q.id] ?? q.def; return q.id + ' ' + (q.list ? String(q.list[v] ?? v) : v); }) : [];
+    if (d && d.text) ps.push('text ' + (m.p || {}).text);
+    return (i + 1) + ': ' + m.type + (m.on === 0 ? ' (off)' : '') + ' · ' + ps.join(', ');
+  }
+  // settings as typed: seed 7 density 80 (or seed=7); a choice by its name, which may be two words (1/8 dot)
+  function readSettings(d, toks) {
+    const p = {}, words = toks.join(' ').replace(/\s*=\s*/g, ' ').split(/\s+/).filter(Boolean);
+    const known = t => d.params.find(q => q.id.toLowerCase() === t.toLowerCase());
+    for (let i = 0; i < words.length;) {
+      const word = words[i++];
+      if (d.text && word.toLowerCase() === 'text') { p.text = words.slice(i).join(' '); if (!p.text) return { error: 'text needs something after it.' }; break; }
+      const q = known(word);
+      if (!q) return { error: d.name + ' has no "' + word + '". Its settings: ' + d.params.map(x => x.id).concat(d.text ? ['text'] : []).join(' ') };
+      const val = [];
+      while (i < words.length && !(val.length && (known(words[i]) || (d.text && words[i].toLowerCase() === 'text')))) val.push(words[i++]);
+      const v = val.join(' ');
+      const n = q.list ? q.list.findIndex(x => String(x).toUpperCase() === v.toUpperCase()) : Number(v);
+      if (q.list ? n < 0 : (!v || !Number.isInteger(n) || n < q.min || n > q.max)) return { error: q.id + ' is ' + (q.list ? 'one of ' + q.list.join(', ') : 'a whole number, ' + q.min + ' to ' + q.max) + '.' };
+      p[q.id] = n;
+    }
+    return { p };
+  }
+  function mangleCmd(args, push) {
+    const w = where();
+    if (!w || !w.pat) { push('err', 'No active pattern.'); return; }
+    const list = pat => {
+      const ms = (pat && pat.mangles) || [];
+      ms.forEach((m, i) => push('out', mangleText(m, i)));
+      if (!ms.length) push('out', formatScope(w) + ': no mangles.');
+    };
+    if (!args.length) { list(w.pat); push('out', 'To add: ' + manglesHere(w).map(m => m.name.toLowerCase()).join(' ')); return; }
+    if (w.measures) { push('err', 'A mangle works on a whole pattern. Leave the measures first: out'); return; }
+    const k = /^\d+$/.test(args[0]) ? Number(args[0]) - 1 : -1;
+    let edit;
+    if (k >= 0) {
+      const rest = args.slice(1), verb = rest.length === 1 ? rest[0].toLowerCase() : '';
+      if (!rest.length) { const m = (w.pat.mangles || [])[k]; push(m ? 'out' : 'err', m ? mangleText(m, k) : 'No mangle ' + (k + 1) + ' here.'); return; }
+      edit = (d, pi) => {
+        const at = ['tracks', w.ti, 'patterns', pi, 'mangles'], m = (d.tracks[w.ti].patterns[pi].mangles || [])[k];
+        if (!m) return { error: 'No mangle ' + (k + 1) + ' here. Type mangle to see them.' };
+        if (verb === 'del') return ED().removeMangle(d, w.ti, pi, k);
+        if (verb === 'on' || verb === 'off') return [O().set(at.concat(k, 'on'), verb === 'on' ? 1 : 0)];
+        const def = mangleDef(m.type), r = def ? readSettings(def, rest) : { error: 'Unknown mangle.' };
+        return r.error ? r : [O().set(at.concat(k, 'p'), Object.assign({}, m.p, r.p))];
+      };
+    } else {
+      const def = mangleDef(args[0].toUpperCase());
+      if (!def || !manglesHere(w).includes(def)) { push('err', (def ? def.name + ' does not work on this kind of track' : 'No mangle "' + args[0] + '"') + '. Here: ' + manglesHere(w).map(m => m.name.toLowerCase()).join(' ')); return; }
+      const r = readSettings(def, args.slice(1));
+      if (r.error) { push('err', r.error); return; }
+      edit = (d, pi) => {
+        const at = ['tracks', w.ti, 'patterns', pi, 'mangles'], ms = d.tracks[w.ti].patterns[pi].mangles;
+        if (ms && ms.length >= 16) return { error: 'A pattern holds 16 mangles at most.' };
+        const m = M().mangle(def.name, { p: r.p }, w.drum);
+        return [ms ? O().insert(at, ms.length, m) : O().set(at, [m])];
+      };
+    }
+    const res = editScopedPatterns(w, edit, 'REPL MANGLE');
+    if (!res.ok) { push('err', res.error); return; }
+    if (res.forked) push('out', formatScope(where()) + ' (isolated)');
+    list(song().tracks[w.ti].patterns[res.plan[0].pi]);
+    setLinks([['PLAY', 'play'], ['UNDO', 'undo']], push);
+  }
+
+  // ---- the song's tracks and sections
+  function put(ops, label, push, refusal) {
+    if (!ops.length) { push('err', refusal); return false; }
+    if (host.dispatch(ops, label) !== false) return true;
+    const err = host.lastDocError ? host.lastDocError() : '';
+    push('err', 'Edit refused' + (err ? ': ' + err : '.'));
+    return false;
+  }
+  const trackLabel = i => (i + 1) + ' (' + (song().tracks[i].name || 'Track') + ')';
+  function editTrack(verb, args, push) {
+    const s = song(), ti = trackIdx(), E = ED();
+    if (verb === 'add') {
+      const kind = (args[0] || '').toLowerCase(), mode = { poly: 0, mono: 1, drums: 3, drum: 3 }[kind];
+      if (mode == null) { push('err', 'Usage: track add <poly|mono|drums> [name]'); return; }
+      const name = (args.slice(1).join(' ') || kind + ' ' + (s.tracks.length + 1)).toUpperCase().slice(0, 10), D = root.S88D;
+      const o = { name, mode };
+      if (mode !== 3 && D && D.initPatch) o.patch = D.initPatch();
+      if (!put(E.addTrack(s, o), 'REPL ADD TRACK', push, 'The song has all its tracks. Remove one first.')) return;
+      selectTrack(song().tracks.length - 1);
+      push('out', 'Added track ' + trackLabel(trackIdx()) + '. Next: preset <name>');
+    } else if (verb === 'rename') {
+      const name = args.join(' ').toUpperCase().slice(0, 10);
+      if (!name) { push('err', 'Usage: track rename <name> (10 letters at most)'); return; }
+      if (put([O().set(['tracks', ti, 'name'], name)], 'REPL RENAME TRACK', push, '')) push('out', 'Track ' + trackLabel(ti) + '.');
+    } else {
+      if (args.length) { push('err', 'track remove takes the track you are in. Go to it first: in ' + args.join(' ')); return; }
+      const was = trackLabel(ti);
+      if (!put(E.removeTrack(s, ti), 'REPL REMOVE TRACK', push, 'A song keeps at least one track.')) return;
+      selectTrack(Math.min(ti, song().tracks.length - 1));
+      push('out', 'Removed track ' + was + '. Now in ' + trackLabel(trackIdx()) + '.');
+      setLinks([['UNDO', 'undo']], push);
+    }
+  }
+  function selectTrack(ti) {
+    ctxPath = ctxPath.filter(x => x.kind !== 'track' && x.kind !== 'pattern');
+    ctxPath.unshift({ kind: 'track', i: ti });
+    host.setActiveTrack(ti);
+  }
+  function setMode(cmd, push) {
+    const w = where();
+    if (!w) { push('err', 'No active track.'); return; }
+    if (w.tr.mode === 3 || w.tr.mode === 4) { push('err', 'This is ' + (w.tr.mode === 3 ? 'a drum' : 'an audio') + ' track. Add another: track add ' + cmd); return; }
+    if (put([O().set(['tracks', w.ti, 'mode'], cmd === 'mono' ? 1 : 0)], 'REPL ' + cmd.toUpperCase(), push, '')) push('out', 'Track ' + trackLabel(w.ti) + ' is ' + cmd.toUpperCase() + '.');
+  }
+  function sectionCmd(args, push) {
+    const E = ED(), s = song(), k = secIdx(), verb = (args[0] || '').toLowerCase();
+    const list = () => {
+      const d = song(), now = secIdx();
+      d.sections.forEach((x, i) => { const sc = E.sceneOf(d, i); push('out', (i === now ? '▸ ' : '  ') + (i + 1) + ': ' + ((sc && sc.name) || x.scene) + '  ' + x.bars + ' bars' + (x.repeat > 1 ? ' ×' + x.repeat : '')); });
+    };
+    if (!verb) { list(); return; }
+    const goTo = i => {
+      const e = entryOf('section');
+      if (e) e.i = i;
+      ctxPath = ctxPath.filter(x => x.kind !== 'measures' && x.kind !== 'pattern');
+      host.setSelectedSec(i);
+      const sc = E.sceneOf(song(), i), p = sc && sc.pats ? sc.pats[trackIdx()] : -1;
+      if (p >= 0 && host.setActivePat) host.setActivePat(p);
+    };
+    const full = E.sceneRoom(s) ? 'The song holds 512 sections at most.' : 'The song has all its scenes.', room = s.sections.length < 512;
+    let ops, to = k;
+    if (verb === 'add') {
+      const bars = args[1] == null ? 4 : Number(args[1]);
+      if (!Number.isInteger(bars) || bars < 1 || bars > 32) { push('err', 'Usage: section add [bars 1..32]'); return; }
+      const cap = room ? E.captureScene(s, { at: k + 1, bars }) : [];
+      ops = cap.length ? cap.concat(E.addSection(s, k + 1, cap[0].items[0].id, bars)) : []; to = k + 1;
+    } else if (verb === 'copy') { ops = E.copySection(s, k); to = k + 1; }
+    else if (verb === 'repeat') { ops = room ? E.ghostSection(s, k) : []; to = k + 1; }
+    else if (verb === 'remove') {
+      if (s.sections.length < 2) { push('err', 'A song keeps at least one section.'); return; }
+      ops = E.removeSection(s, k); to = Math.min(k, s.sections.length - 2);
+    } else if (verb === 'move') {
+      const n = Number(args[1]);
+      if (!Number.isInteger(n) || n < 1 || n > s.sections.length) { push('err', 'Usage: section move <1..' + s.sections.length + '>'); return; }
+      if (n - 1 === k) { list(); return; }
+      ops = E.moveSection(s, k, n - 1); to = n - 1;
+    } else { push('err', 'Usage: section · section add [bars] · section copy · section repeat · section remove · section move <n>. To go to one: in s ' + (/^\d+$/.test(verb) ? verb : '2')); return; }
+    if (!put(ops, 'REPL SECTION ' + verb.toUpperCase(), push, full)) return;
+    goTo(to);
+    list();
+    setLinks([['UNDO', 'undo']], push);
+  }
+
   function help(topic, push) {
     if (topic === 'compose') {
       push('out', 'COMPOSE: = c4 e g b | a g f e · = [c4,e,g] ~ [d,f,a]@2 · = 0 2 4 7 · = c4*4 e(3,8)');
@@ -1198,11 +1402,15 @@ function create(host) {
       push('out', 'SCOPE: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out  (edits only modify that section/measures)');
       push('out', 'STEPS: slide 3 7 10-11 · accent 0 6 12 · slide off · cutoff 20 110 · cutoff off  (steps from 0, as rows shows them)');
       push('out', 'SUBS: sub 12-15 = c5 g4 / ~  (those steps play as they are, then each phrase in turn) · sub 1 add e5 d5 · sub 1 b · sub 1 rep b 3 · sub 1 keep');
+      push('out', 'DRUMS: drums kick x... snare ....x... hat x.x.  (X hits harder; the pads: kick snare clap hat open tom rim bell)');
+      push('out', 'MANGLES: mangle · mangle acid seed 7 density 80 · mangle 1 density 40 · mangle 1 off · mangle 1 del');
       push('out', 'CHORDS: chord C Am F G  (sets active scene progression)');
       return;
     }
     if (topic === 'mix') {
       push('out', 'MIX: ls [tracks|scenes|presets] · in <track> [s <n>] [m <a-b>] · mute [t] · solo [t] · vol [t] <0..100> · pan [t] <-50..50>');
+      push('out', 'TRACKS: track add mono bass · track rename acid · track remove · mono · poly');
+      push('out', 'SECTIONS: section · section add 8 · section copy · section repeat · section move 3 · section remove');
       push('out', 'SOUND: preset <query> (fuzzy-loads Neural9 / model preset)');
       return;
     }
@@ -1213,7 +1421,7 @@ function create(host) {
     }
     push('out', 'STELLATE 88 CONSOLE · ' + prompt());
     push('out', 'Scope: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out [all] · where · ls · undo · redo');
-    push('out', 'Compose: = c4 e g c5 | b4 g f d · append · show · rows · hear · abc · up/down/oct/inv/rev/harm · slide · accent · cutoff · sub · chord C Am F G');
+    push('out', 'Compose: = c4 e g c5 | b4 g f d · append · show · rows · hear · abc · up/down/oct/inv/rev/harm · slide · accent · cutoff · sub · drums · mangle · chord C Am F G');
     push('out', 'Session: play · stop · bpm <n> · key <C..B> [scale] · mute/solo/vol/pan · preset <q> · view <room> · help compose|mix|spl');
   }
 
@@ -1650,6 +1858,9 @@ function create(host) {
         push('out', 'Tuning set to ' + hit.name + (tObj ? ' (' + tObj.scale.length + ' steps)' : ' (12-TET)') + '.');
         return { prefill: null, adjust: { kind: 'harmony' } };
       }
+      if (cmd === 'track' && /^(?:add|rename|remove)$/i.test(args[0] || '')) { editTrack(args[0].toLowerCase(), args.slice(1), push); return { prefill: null, adjust: { kind: 'track', track: trackIdx() } }; }
+      if (cmd === 'mono' || cmd === 'poly') { setMode(cmd, push); return { prefill: null, adjust: { kind: 'track', track: trackIdx() } }; }
+      if (cmd === 'section') { sectionCmd(args, push); return { prefill: null, adjust: { kind: 'tempo' } }; }
       if (cmd === 'track') {
         const ti = findTrack(restStr);
         if (ti < 0) { push('err', 'No track matching: ' + restStr); return { prefill: null, adjust: null }; }
@@ -1751,6 +1962,8 @@ function create(host) {
       }
       if (cmd === 'slide' || cmd === 'accent') { markNotes(cmd, args, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
       if (cmd === 'cutoff') { cutoffCmd(args, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
+      if (cmd === 'drums') { drumsCmd(args, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
+      if (cmd === 'mangle') { mangleCmd(args, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
       if (cmd === 'sub') { subCmd(restStr, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
       if (cmd === 'copy') {
         const w = where();
@@ -2243,6 +2456,21 @@ function create(host) {
       baseHelp.live = !pat ? 'No pattern' : rawCmd === 'sub' ? ((pat.subs || []).map(subText).join(' | ') || 'No SUBs yet · ' + pat.len + ' steps')
         : rawCmd === 'cutoff' ? ((pat.lanes || []).some(l => l.dst === 'CUTOFF') ? 'Has a cutoff lane' : 'No cutoff lane yet') + ' · ' + pat.len + ' steps'
           : 'On now: ' + ([...new Set(pat.notes.filter(x => x[flag]).map(x => x.s))].join(' ') || 'none') + ' · notes on ' + [...new Set(pat.notes.map(x => x.s))].slice(0, 24).join(' ');
+      return { help: baseHelp, items: rankItems(forms.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: d, match: v })), argRest, 8) };
+    }
+    if (rawCmd === 'mangle' && w && w.tr) {
+      const def = mangleDef((tokens[1] || '').toUpperCase());
+      if (def && argParts.length > 1) {
+        baseHelp.live = def.params.map(q => q.id + ' ' + (q.list ? q.list.slice(0, 4).join('/') + (q.list.length > 4 ? '/…' : '') : q.min + '..' + q.max)).join(' · ');
+        return { help: baseHelp, items: [] };
+      }
+      baseHelp.live = ((w.pat && w.pat.mangles) || []).map((m, i) => (i + 1) + ' ' + m.type).join(' · ') || 'None on this pattern yet';
+      return { help: baseHelp, items: rankItems(manglesHere(w).map(m => ({ label: m.name.toLowerCase(), insert: 'mangle ' + m.name.toLowerCase(), cat: 'MANGLE', desc: String(m.help || '').toLowerCase(), match: m.name })), curArg, 14) };
+    }
+    if (rawCmd === 'section' || rawCmd === 'drums') {
+      const forms = rawCmd === 'section' ? [['add 8', 'A new section after this one'], ['copy', 'A copy to change'], ['repeat', 'The same scene again'], ['remove', 'Take this one out'], ['move 1', 'Move this one']]
+        : [['kick x... snare ....x... hat x.x.', 'House'], ['kick x......x..x..... snare ....x.......x...', 'Broken'], ['clap ....x...', 'One pad; the others stay']];
+      baseHelp.live = rawCmd === 'section' ? ((s && s.sections) || []).length + ' sections · in section ' + (secIdx() + 1) : 'Pads: ' + PADS.join(' ');
       return { help: baseHelp, items: rankItems(forms.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: d, match: v })), argRest, 8) };
     }
     if (rawCmd === 'abc') {

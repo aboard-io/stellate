@@ -25,7 +25,7 @@ track.mode v=1
 preset.load for="patch" name="FINGER BASS" t=5
 track.rename t=5 value="EX BASS"
 # a bass to play against: the same bar four times, C minor
-let vamp = "c2*3 c2*3 ~*2 eb2*2 ~*2 g1*2 bb1*2 "
+let vamp = "c2@3 c2@3 ~@2 eb2@2 ~@2 g1@2 bb1@2 "
 bassline(1, vamp + vamp + vamp + vamp, 1)
 bassline(5, vamp + vamp + vamp + vamp, 1)
 

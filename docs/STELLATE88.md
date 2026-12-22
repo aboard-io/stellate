@@ -8224,7 +8224,7 @@ WEST 200, and some tidying.
 
 *Colourways, as data.* A rack's `style(r, "east" | "west")` (racks.spl) now also declares the colourways it may wear,
 each a line `design.look name= style= value=` (new command; up to 8 a rack, a name of capitals up to 12, a style of
-up to 8 small letters). The value is a list of `key=colour` pairs: plate, ink, head, rail, knob, skirt, cap, pointer,
+up to 8 small letters). The value is a map, `{plate: "#111", ink: "#fff"}` (the older text `"plate=#111,ink=#fff"` is still read): plate, ink, head, rail, knob, skirt, cap, pointer,
 jack, ring, out, outInk, plus the knob jobs pitch, timbre, time and level, and the jack signals cv, pulse and audio.
 A colour is a palette name or `#rrggbb`. The graph keeps them as `looks` and the worn one's name as `look`; both are
 written back by TO SCRIPT. `A.rackLook(g, style)` gives the worn look of that style, else the style's first, else a
