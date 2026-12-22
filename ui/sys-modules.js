@@ -267,19 +267,6 @@ function buildCatalog(sources) {
   }
 
   // 4. Learn & Tutorials
-  byCat.learn.push({
-    uid: 'learn:fux',
-    cat: 'learn',
-    kind: 'fux',
-    id: 'fux',
-    title: 'FUX COUNTERPOINT STUDIO',
-    badge: 'FUX',
-    sub: 'Interactive two-voice counterpoint workbench',
-    about: 'Write 1st–4th species counterpoint over a cantus firmus with live voice-leading checks.',
-    path: 'spl/courses/counterpoint.spl',
-    splCat: 'courses',
-    tone: 'amber',
-  });
   for (const c of courses) {
     byCat.learn.push({
       uid: 'course:' + c.id,
@@ -502,7 +489,6 @@ function classifyAction(item) {
   if (!item) return 'none';
   if (item.kind === 'lab') return 'workspace_lab';
   if (item.kind === 'studio' || item.kind === 'rack') return 'workspace_room';
-  if (item.kind === 'fux') return 'workspace_fux';
   if (item.kind === 'course') return 'workspace_course';
   if (item.kind === 'tutorial') return 'workspace_tutorial';
   if (item.kind === 'learn_studio') return 'workspace_learn_studio';
@@ -563,7 +549,7 @@ function ensureGenresLoaded(container, host) {
 function launchItem(item, host, container) {
   if (!item) return;
   const act = classifyAction(item);
-  if (act === 'workspace_lab' || act === 'workspace_room' || act === 'workspace_fux' ||
+  if (act === 'workspace_lab' || act === 'workspace_room' ||
       act === 'workspace_course' || act === 'workspace_tutorial' || act === 'workspace_picture' || act === 'workspace_learn_studio' ||
       act === 'workspace_ear' || act === 'workspace_manual' || act === 'workspace_doc') {
     if (act === 'workspace_doc') runtime.docAt = '';
@@ -614,7 +600,7 @@ function renderWorkspace(container, host) {
       <span class="sr-kind-badge">${esc(ws.badge || 'APP')}</span>
       <span class="sys-ws-title">${esc(ws.title)}</span>
       <span class="raw-spacer"></span>
-      ${hasSpl ? `<button type="button" class="p-btn t-amber" data-sys-ws="spl">EDIT SPL IN SYSTEM</button>` : ''}
+      ${hasSpl ? `<button type="button" class="p-btn t-amber" data-sys-ws="spl">EDIT SPL</button>` : ''}
     </div>`;
   container.innerHTML = `<div class="sys-ws-wrap">${hdr}<div id="sys-modules-app-host" class="sys-ws-host"></div></div>`;
 
@@ -658,16 +644,6 @@ function renderWorkspace(container, host) {
       }
     };
     root.S88StudioRunner.mountRoom(stage, { id: ws.id, path: ws.path, title: ws.title, source: ws.source || '' }, sHost);
-  } else if (ws.type === 'workspace_fux' && root.S88Learn) {
-    const lHost = host && host.makeLearnHost ? host.makeLearnHost() : {};
-    const hasCourse = !!(root.S88Learn.state && root.S88Learn.state.courses && root.S88Learn.state.courses.counterpoint && root.S88Learn.state.courses.counterpoint.phases && root.S88Learn.state.courses.counterpoint.phases.length);
-    if (hasCourse) root.S88Learn.mountFuxStage(stage, lHost);
-    else {
-      stage.innerHTML = '<div class="raw-note-txt">Loading Fux Counterpoint Studio…</div>';
-      if (host && host.ensureCourse) host.ensureCourse('counterpoint', () => {
-        if (runtime.workspace && runtime.workspace.type === 'workspace_fux') root.S88Learn.mountFuxStage(stage, lHost);
-      });
-    }
   } else if (ws.type === 'workspace_course' && root.S88Learn) {
     const lHost = host && host.makeLearnHost ? host.makeLearnHost() : {};
     const cid = ws.id;

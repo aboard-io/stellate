@@ -9535,7 +9535,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'step_row_zoom': {
       const nTr = (s.tracks && Array.isArray(s.tracks)) ? s.tracks.length : 0;
-      const order = ['repl', 'genre', 'video'];
+      const order = ['repl', 'genre'];
       for (let i = 0; i < nTr; i++) order.push('track:' + i);
       order.push('buses', 'fx', 'final');
       const curIdx = order.indexOf(String(ui.zoom_row || ''));
@@ -20335,7 +20335,7 @@ function makeStudioHost() {
       ui.raw_drawer = 'browser';
       ui.wb_tab = 'modules';
       if (window.S88SysModules) {
-        window.S88SysModules.openWorkspace({ type: 'workspace_fux', id: 'fux', title: 'FUX COUNTERPOINT', badge: 'FUX', path: 'spl/courses/counterpoint.spl', splCat: 'courses' });
+        window.S88SysModules.openWorkspace({ type: 'workspace_course', id: 'counterpoint', title: 'COUNTERPOINT', badge: 'COURSE', path: 'spl/courses/counterpoint.spl', splCat: 'courses' });
       }
       saveUiStateSync();
       scheduleRender();

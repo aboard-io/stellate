@@ -66,7 +66,7 @@ function place(it) {
     case 'micro': { const n = 'effects.' + (it.folder || (it.id === 'vinyl' ? 'drive' : '')); return at(NODES.has(n) ? n : 'more'); }
     case 'aging': case 'sample_cd': return at('effects.aging', it.kind === 'aging' ? 'Make it old' : 'Sample discs');
     case 'picture': return at(GALLERY[it.gallery] || PICTURE.get(it.id) || 'more');
-    case 'fux': case 'course': case 'learn_studio': case 'ear': case 'cof': return at('learn.lessons');
+    case 'course': case 'learn_studio': case 'ear': case 'cof': return at('learn.lessons');
     case 'tutorial': return at('learn.follow');
     case 'doc': return at('learn.docs', it.group || '');
     case 'manual': return at('learn.icons');
@@ -81,7 +81,7 @@ const ICON = { 'song:acid-jam': 'studioAcid', 'song:acid-line': 'studioAcid', 's
   'learn:chords': 'chord', 'learn:form': 'pSong', 'course:harmony': 'mg:HARMONY', 'course:bass': 'mMONO', 'course:drums': 'mDRUMS', 'course:counterpoint': 'studioFux', 'tut:acid': 'studioAcid', 'tut:rock': 'mDRUMS', 'tut:minuet': 'piano', 'tut:mirror': 'flip', 'tut:return': 'loop',
   'aging:tape': 'studioTape', 'aging:film': 'filmFront', 'aging:disc': 'fx:VINYL', 'aging:digital': 'fx:CRUSHER', 'aging:machines': 'studioLoss', 'aging:motion': 'fx:AUTOPAN', 'aging:room': 'fx:ROOM' };
 const DOC_ICON = { 'Start here': 'play', Pieces: 'pSong', Writing: 'pencil', Sounds: 'pSound', 'Arranging and mixing': 'pMix', Pictures: 'pVid', Scripting: 'studyCode', 'The Studio': 'gear', 'Follow along': 'hand' };
-const KIND_ICON = { song: 'pSong', repertoire: 'studyNotes', custom_genre: 'pencil', genre: 'pBand', eurorack: 'T_OSC', rack: 'T_OSC', micro: 'fx:USER', aging: 'fx:TAPE', sample_cd: 'pSample', picture: 'pVid', fux: 'studioFux', course: 'mCOURSE',
+const KIND_ICON = { song: 'pSong', repertoire: 'studyNotes', custom_genre: 'pencil', genre: 'pBand', eurorack: 'T_OSC', rack: 'T_OSC', micro: 'fx:USER', aging: 'fx:TAPE', sample_cd: 'pSample', picture: 'pVid', course: 'mCOURSE',
   learn_studio: 'mCOURSE', ear: 'speaker', cof: 'pTable', tutorial: 'hand', doc: 'studyCode', manual: 'vidFlower', components: 'shBox', lab: 'studioOsc', studio: 'studioOsc' };
 /** the drawn icon of a thing: its own, its group's, or its kind's */
 function icon(it) {
@@ -96,13 +96,13 @@ function icon(it) {
 
 /** what its picture is drawn from (ui/kit/shelf-pictures.js has one of each) */
 const PREVIEW = { song: 'song', repertoire: 'song', genre: 'genre', custom_genre: 'genre', micro: 'effect', aging: 'chain', rack: 'patch', picture: 'scene', doc: 'doc', manual: 'icons', sample_cd: 'files',
-  components: 'room', eurorack: 'room', lab: 'room', studio: 'room', learn_studio: 'room', ear: 'room', cof: 'room', fux: 'room', course: 'room', tutorial: 'made' };
+  components: 'room', eurorack: 'room', lab: 'room', studio: 'room', learn_studio: 'room', ear: 'room', cof: 'room', course: 'room', tutorial: 'made' };
 const preview = it => PREVIEW[it.kind] || '';
 /** the file of a room's small picture: ui/kit/shelf/NAME.webp (tools/shelf_thumbs.mjs makes them) */
 const thumb = it => it.kind + '-' + it.id;
 
 // names come in capitals; they read better without
-const NAMED = { 'micro:ensemble-c': 'Ensemble C', 'sys:components': 'Components', 'sys:eurorack': 'Stellate Rack', 'learn:fux': 'Counterpoint workbench', 'learn:chords': 'Chords', 'learn:form': 'Song form', 'learn:ear': 'Ear training', 'learn:cof': 'Circle of fifths',
+const NAMED = { 'micro:ensemble-c': 'Ensemble C', 'sys:components': 'Components', 'sys:eurorack': 'Stellate Rack', 'learn:chords': 'Chords', 'learn:form': 'Song form', 'learn:ear': 'Ear training', 'learn:cof': 'Circle of fifths',
   'course:counterpoint': 'Counterpoint', 'song:init': 'Empty song', 'lab:racks': 'Make it old', 'rack:dnb-rig': 'DnB rig' };
 const KEEP = new Set('DJ TV UK SA US NY LA FM VHS OTA WDF ZDF MIDI R&B EDM IDM EBM II III IV SPL MC 2X MPB NYC CCM AOR HI-NRG'.split(' ')), SMALL = new Set('a an and at by de del di do du en for in la le of on or the to y e'.split(' '));
 function nice(s) {

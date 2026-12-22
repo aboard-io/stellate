@@ -73,7 +73,6 @@ test('classifyAction maps every item kind to its real double-click action', () =
   assert.equal(M.classifyAction(cat.byCat.songs.find(x => x.kind === 'song')), 'load_song');
   assert.equal(M.classifyAction(cat.byCat.songs.find(x => x.kind === 'repertoire')), 'run_spl_music');
   assert.equal(M.classifyAction(cat.byCat.genres.find(x => x.kind === 'custom_genre')), 'use_genre');
-  assert.equal(M.classifyAction(cat.byCat.learn.find(x => x.kind === 'fux')), 'workspace_fux');
   assert.equal(M.classifyAction(cat.byCat.learn.find(x => x.kind === 'course')), 'workspace_course');
   assert.equal(M.classifyAction(cat.byCat.learn.find(x => x.kind === 'tutorial')), 'workspace_tutorial');
   assert.equal(M.classifyAction(cat.byCat.learn.find(x => x.kind === 'ear')), 'workspace_ear');

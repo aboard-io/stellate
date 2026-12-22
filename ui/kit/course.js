@@ -316,7 +316,7 @@ function mount(el, id, host, from) {
 }
 /** the lesson a course's address names, as the address's last part; with TO, that lesson is the one to open next */
 function lesson(ws, to) {
-  const id = ws.type === 'workspace_fux' ? 'counterpoint' : /^workspace_(course|learn_studio)$/.test(ws.type) ? ws.id : ''; if (!COURSES[id]) return [];
+  const id = /^workspace_(course|learn_studio)$/.test(ws.type) ? ws.id : ''; if (!COURSES[id]) return [];
   if (to > 0) { S().at[id] = Math.floor(to) - 1; keep(); }
   return S().at[id] > 0 ? [S().at[id] + 1] : [];
 }
