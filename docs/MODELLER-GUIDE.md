@@ -45,7 +45,9 @@ What a note gives, as the start of a cable:
 | `song.beat`, `song.bar`, `song.tempo` | A ramp from 0 to 1 over each beat and each four beats, and the tempo, 1 for 240. The first two run on when the song is stopped |
 | `in.audio` | The operators that modulate this one |
 
-The players (`bow`, `reed`, `lips`, `fold`, `jet`) and the hammer follow the key's velocity without a cable. `touch` on a player says how much, 0 for not at all. The bow also listens: it leans in when the string slips twice a cycle, or only slides, and eases off when the string is held fast.
+The players (`bow`, `reed`, `lips`, `fold`, `jet`) and the hammer follow the key's velocity without a cable. `touch` on a player says how much, 0 for not at all. The bow also listens: it leans in when the string slips twice a cycle, or only slides, and eases off when the string is held fast. It leans up to sixteen times its own weight, so it can bow a bell or a plate as well as a string; the heavier the thing, the longer it takes to speak.
+
+A tube has two ends to play. Reeds, lips and folds shut the end they blow: join them to `tube.mouth`. A jet blows across an open one: join it to `tube.edge`, and the tube is then open at both ends, as a flute is, and in tune. Use one or the other. A body held hard against either end can load the tube so much that nothing speaks; join it with a `spring`.
 
 ## 2. Putting it in a song
 

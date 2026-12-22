@@ -118,7 +118,7 @@ struct Bow : Playing {
         if (in_[Grain] > 0) { rng = rng * 1664525u + 1013904223u; lp += ((double(rng >> 8) / 8388608.0 - 1) - lp) * .4; N *= std::max(0.0, 1 + 2 * in_[Grain] * lp); }
         const double mus = .3 + .7 * in_[Rosin], mud = .18 + .17 * in_[Rosin], v0 = .1, D = vb - d.f0;
         const bool slid = sliding; sliding = N > 0 && d.Y > 0 && std::fabs(D) > d.Y * N * mus;
-        if (gate.to > 0 && in_[Force] > 0) ear.hear(sliding && !slid, sliding, period, true);
+        if (gate.to > 0 && in_[Force] > 0) ear.hear(sliding && !slid, sliding, period, true, 16, 1.35f); // (a body is heavier to move than a string)
         if (N <= 0 || d.Y <= 0) F = 0;
         else if (std::fabs(D) <= d.Y * N * mus) F = D / d.Y;
         else {

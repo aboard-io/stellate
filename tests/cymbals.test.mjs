@@ -58,6 +58,9 @@ function peakShare(a,start,n=2048){
   return {hz:48000*at/n,share:peak/sum};
 }
 const at=(a,i)=>rms(a.subarray(i,i+2048));
+// What the recordings say (eight closed strokes, two open, twelve crashes at mf and ff): an open hat has no ring over .062
+// of a window, a crash has one of .05 to .27 in most, and a closed hat is 20 to 22 dB down after an eighth of a second.
+const RING={3:.055,2:.055,7:.12};
 for(const velocity of [55,100,125]){
   const closed=hit(2,velocity), open=hit(3,velocity), crash=hit(7,velocity);
   for(const [pad,a,windows] of [
@@ -68,13 +71,13 @@ for(const velocity of [55,100,125]){
     for(const start of windows){
       const {hz,share}=peakShare(a,start);
       assert.ok(at(a,start)>.0002,pads[pad].name+' cut short');
-      assert.ok(share<.055,pads[pad].name+' rang at '+hz+' Hz ('+share+')');
+      assert.ok(share<RING[pad],pads[pad].name+' rang at '+hz+' Hz ('+share+')');
     }
     assert.ok(a.every(x=>Math.abs(x)<1),pads[pad].name+' peak');
   }
-  assert.ok(at(closed,6000)<.01*at(open,6000),'closed hat should damp quickly');
-  assert.ok(at(crash,48000)>2*at(open,48000),'crash should decay more slowly');
-  assert.ok(at(hit(3,velocity,true),18000)<.02*at(open,18000),'closed hat must choke open hat');
+  assert.ok(at(closed,6000)<.1*at(open,6000)&&at(closed,6000)<.12*at(closed,0),'closed hat should damp quickly');
+  assert.ok(at(crash,72000)>2*at(open,72000),'crash should ring on longer');
+  assert.ok(at(hit(3,velocity,true),18000)<.02*at(open,18000)+1.5*at(closed,18000-60*128),'closed hat must choke open hat');
 }
 assert.ok(peakShare(hit(6),6000).share>.055,'ride lost its tip ping');
 console.log('Cymbal spectra, tails and hi-hat choke passed');

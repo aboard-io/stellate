@@ -12,14 +12,14 @@ kit Electronic kit, sampled	402f191cefdd5e73
 kit Hand drum kit, model	523965fe2af3a967
 kit Hand drum kit, sampled	b5072e148b9cdb87
 kit Init kit	8e15a98bf03aa003
-kit Jazz kit, model	c6abc3464f10c57f
+kit Jazz kit, model	a53c871779cd0753
 kit Jazz kit, sampled	1e7d9d5a3521f8ef
 kit Lo-fi kit, sampled	aeb889c8bd021ce3
 kit Loud room kit, sampled	fd302b4273209feb
 kit Orchestral kit, sampled	40813703242dada7
 kit Power kit, sampled	2dc207036f24c42f
 kit Rhythm box kit	6102a796926a2a87
-kit Room kit, model	acd6ccf727b5b3f7
+kit Room kit, model	d974f0faa5655fc3
 kit Room kit, sampled	f27784e8b97730f3
 kit Standard kit, sampled	6d55eb85c1f4420b
 kit Twelve-bit kit, sampled	4078004720f6d6af
