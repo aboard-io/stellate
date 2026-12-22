@@ -1906,7 +1906,6 @@
         "_raw_drum_name",
         "_raw_eq_db",
         "_raw_find_lane_def",
-        "_raw_fx_lbl",
         "_raw_is_vox_track",
         "_raw_lane_col",
         "_raw_lbl_overlay",
@@ -1940,7 +1939,6 @@
         "_raw_lfo_is_cube",
         "_raw_lfo_mod_cnt",
         "_raw_mod_has",
-        "_raw_mode_short",
         "_raw_mseg_svg",
         "_raw_row_lfos",
         "_raw_send_lbl",
@@ -1987,9 +1985,6 @@
         "_p_icon_svg_el",
         "_p_rc",
         "_p_sc",
-        "_p_sf",
-        "_p_sp",
-        "_p_sr",
         "_p_sw",
         "p_icon"
       ]
@@ -2012,17 +2007,14 @@
       ],
       "exports": [
         "render_raw_cof",
-        "render_raw_score",
-        "render_raw_studio"
+        "render_raw_score"
       ]
     },
     "ui-modals-c": {
       "uses": [
         "ui-prim"
       ],
-      "exports": [
-        "render_raw_learn"
-      ]
+      "exports": []
     },
     "ui-modals-d": {
       "uses": [

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4090,
+ "count": 4056,
  "strings": [
   {
    "id": "001698d357",
@@ -121,13 +121,6 @@
    "text": "A call",
    "at": [
     "lessons/bell:42 step(title)"
-   ]
-  },
-  {
-   "id": "016b59fc6f",
-   "text": "Play each choice with its name",
-   "at": [
-    "libraries/ui-modals-c:140 p_btn(tip)"
    ]
   },
   {
@@ -1184,13 +1177,6 @@
    ]
   },
   {
-   "id": "0b2d3fdae6",
-   "text": "Open tutorial ",
-   "at": [
-    "libraries/ui-modals-c:66 p_btn(tip)"
-   ]
-  },
-  {
    "id": "0b322d6773",
    "text": "The bass under them",
    "at": [
@@ -1477,7 +1463,7 @@
    "id": "0d4a36aec8",
    "text": "Drag HPF, LOW, MID, or HIGH handles · Drop L1–L3 onto LOW/MID/HIGH · Shift+drag MID or wheel for Q · Dbl-click handle to reset",
    "at": [
-    "libraries/ui-helpers-b:251 map:title"
+    "libraries/ui-helpers-b:237 map:title"
    ]
   },
   {
@@ -1867,7 +1853,7 @@
    "id": "0fde81b350",
    "text": "Draw it earlier, behind the others",
    "at": [
-    "libraries/ui-tl-video:92 p_btn(tip)"
+    "libraries/ui-tl-video:95 p_btn(tip)"
    ]
   },
   {
@@ -2521,13 +2507,6 @@
    ]
   },
   {
-   "id": "153dd67e32",
-   "text": "Next chapter",
-   "at": [
-    "libraries/ui-modals-c:223 p_btn(tip)"
-   ]
-  },
-  {
    "id": "155b041ffc",
    "text": "A faster chorus with a shimmer on top",
    "at": [
@@ -2606,13 +2585,6 @@
    "text": "Write two against one",
    "at": [
     "studios/fux:28 map:goal"
-   ]
-  },
-  {
-   "id": "163f33ee5a",
-   "text": "Interactive two-voice counterpoint studio",
-   "at": [
-    "libraries/ui-modals-c:7 p_btn(tip)"
    ]
   },
   {
@@ -3155,7 +3127,7 @@
    "id": "1a4cf6fa39",
    "text": "Show or hide it",
    "at": [
-    "libraries/ui-tl-video:90 p_btn(tip)"
+    "libraries/ui-tl-video:93 p_btn(tip)"
    ]
   },
   {
@@ -3419,13 +3391,6 @@
    "max": 40
   },
   {
-   "id": "1cf28a242a",
-   "text": "Play mystery sound",
-   "at": [
-    "libraries/ui-modals-c:138 p_btn(tip)"
-   ]
-  },
-  {
    "id": "1cf70f0b9b",
    "text": "On Bass, hold each root for a bar under Am, F, C and G. Start low, between A1 and C2.",
    "at": [
@@ -3589,13 +3554,6 @@
     "wipes/08-iris-out:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "1e2550246c",
-   "text": "Reference manual",
-   "at": [
-    "libraries/ui-modals-c:12 p_btn(tip)"
-   ]
   },
   {
    "id": "1e5b3fc474",
@@ -3923,13 +3881,6 @@
    "text": "Give it a different sound from the first: open its CUTOFF past three quarters.",
    "at": [
     "studios/acid-line:87 step(ask)"
-   ]
-  },
-  {
-   "id": "20bf6cbf52",
-   "text": "2D Acoustic Stage pan/depth mixer",
-   "at": [
-    "libraries/ui-modals-b:258 p_btn(tip)"
    ]
   },
   {
@@ -4263,13 +4214,6 @@
     "pictures/brickwork:71 design.control label="
    ],
    "max": 16
-  },
-  {
-   "id": "23978bb240",
-   "text": "Interactive Song Form room",
-   "at": [
-    "libraries/ui-modals-c:48 p_btn(tip)"
-   ]
   },
   {
    "id": "23a3297a36",
@@ -6265,7 +6209,7 @@
    "id": "3293603060",
    "text": "Sync video playhead with song",
    "at": [
-    "libraries/ui-tl-video:73 p_btn(tip)"
+    "libraries/ui-tl-video:76 p_btn(tip)"
    ]
   },
   {
@@ -6351,7 +6295,7 @@
    "id": "33330a6639",
    "text": "Live HD Video Stage",
    "at": [
-    "libraries/ui-tl-video:112 map:title"
+    "libraries/ui-tl-video:115 map:title"
    ]
   },
   {
@@ -7150,7 +7094,7 @@
    "id": "3916be41cf",
    "text": "dB · M ",
    "at": [
-    "libraries/ui-helpers-b:233 let summary"
+    "libraries/ui-helpers-b:219 let summary"
    ]
   },
   {
@@ -8375,13 +8319,6 @@
    ]
   },
   {
-   "id": "443df4ce41",
-   "text": "Open course ",
-   "at": [
-    "libraries/ui-modals-c:27 p_btn(tip)"
-   ]
-  },
-  {
    "id": "443fb8579e",
    "text": "Listen to two consecutive notes. A slide glides between their pitches. This bass plays one note at a time.",
    "at": [
@@ -8583,13 +8520,6 @@
    "text": ": a list of parts holds parts, like string({}) or room({}), not ",
    "at": [
     "libraries/parts:255 fail"
-   ]
-  },
-  {
-   "id": "460bc295d0",
-   "text": "Active SPL studio",
-   "at": [
-    "libraries/ui-modals-b:249 p_btn(tip)"
    ]
   },
   {
@@ -8813,13 +8743,6 @@
    "text": "The top row shows pitch. The switches below decide when a note sounds and how it starts.",
    "at": [
     "tutorials/acid:91 map:done"
-   ]
-  },
-  {
-   "id": "484b60d720",
-   "text": "Orbital Euclidean rhythm composer",
-   "at": [
-    "libraries/ui-modals-b:253 p_btn(tip)"
    ]
   },
   {
@@ -9378,7 +9301,7 @@
    "id": "4cd1d0b413",
    "text": "Drag A, D, S, R handles to shape · Drop L1–L3 onto any handle to modulate",
    "at": [
-    "libraries/ui-helpers-b:145 map:title"
+    "libraries/ui-helpers-b:131 map:title"
    ]
   },
   {
@@ -9716,13 +9639,6 @@
     "transitions/shuffle:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "501d0e92e6",
-   "text": "Stage ",
-   "at": [
-    "libraries/ui-modals-c:119 p_btn(tip)"
-   ]
   },
   {
    "id": "50246993de",
@@ -10263,7 +10179,6 @@
    "id": "5500eef9fd",
    "text": "Next step",
    "at": [
-    "libraries/ui-modals-c:95 p_btn(tip)",
     "libraries/ui-modals-d:145 p_btn(tip)",
     "libraries/ui-modals-e:173 p_btn(tip)"
    ]
@@ -10842,13 +10757,6 @@
    ]
   },
   {
-   "id": "5a6a0f83ff",
-   "text": "All Studios & Labs",
-   "at": [
-    "libraries/ui-modals-b:246 p_btn(tip)"
-   ]
-  },
-  {
    "id": "5a7ee0268e",
    "text": "Repeat the first bar of a longer scene.",
    "at": [
@@ -11383,13 +11291,6 @@
    "text": "Jacks: IN, CV; OUT. Knobs: LEVEL.",
    "at": [
     "libraries/east:168 @module about"
-   ]
-  },
-  {
-   "id": "5ece25cedb",
-   "text": "Generation-loss lab & modular racks",
-   "at": [
-    "libraries/ui-modals-b:259 p_btn(tip)"
    ]
   },
   {
@@ -11932,13 +11833,6 @@
    ]
   },
   {
-   "id": "63a649449e",
-   "text": "10 generative shaders, Pixel Paint & SPL pictures",
-   "at": [
-    "libraries/ui-modals-b:252 p_btn(tip)"
-   ]
-  },
-  {
    "id": "63b91ca46b",
    "text": "Normal speed",
    "at": [
@@ -12247,13 +12141,6 @@
    "text": ": its time is a number of ms from the start",
    "at": [
     "libraries/cube-paths:442 fail"
-   ]
-  },
-  {
-   "id": "65c293e01d",
-   "text": "Guess ",
-   "at": [
-    "libraries/ui-modals-c:113 p_btn(tip)"
    ]
   },
   {
@@ -12642,13 +12529,6 @@
    "text": "SDK WIDGETS",
    "at": [
     "studios/harmony-lab:31 action_btn(label)"
-   ]
-  },
-  {
-   "id": "68f579fd63",
-   "text": "Open lesson ",
-   "at": [
-    "libraries/ui-modals-c:31 p_btn(tip)"
    ]
   },
   {
@@ -14252,13 +14132,6 @@
    ]
   },
   {
-   "id": "765959a394",
-   "text": "Harmonic Subway chord map",
-   "at": [
-    "libraries/ui-modals-b:257 p_btn(tip)"
-   ]
-  },
-  {
    "id": "765d3fecab",
    "text": "Nasal bore formant",
    "at": [
@@ -14349,7 +14222,7 @@
    "id": "76fd72aaea",
    "text": "dB · H ",
    "at": [
-    "libraries/ui-helpers-b:233 let summary"
+    "libraries/ui-helpers-b:219 let summary"
    ]
   },
   {
@@ -14523,7 +14396,7 @@
    "id": "78b3b9ba9f",
    "text": "Delete video scene",
    "at": [
-    "libraries/ui-tl-video:74 p_btn(tip)"
+    "libraries/ui-tl-video:77 p_btn(tip)"
    ]
   },
   {
@@ -14890,7 +14763,7 @@
    "id": "7c1a10e18a",
    "text": "HPF ",
    "at": [
-    "libraries/ui-helpers-b:233 let summary"
+    "libraries/ui-helpers-b:219 let summary"
    ]
   },
   {
@@ -14925,8 +14798,6 @@
    "id": "7c64b6a616",
    "text": "Open Circle of Fifths & Tonnetz",
    "at": [
-    "libraries/ui-modals-c:51 p_btn(tip)",
-    "libraries/ui-modals-c:128 p_btn(tip)",
     "libraries/ui-modals-d:130 p_btn(tip)",
     "libraries/ui-tl-top:133 map:title"
    ]
@@ -15645,7 +15516,7 @@
    "id": "83e155e54d",
    "text": "Another like it",
    "at": [
-    "libraries/ui-tl-video:94 p_btn(tip)"
+    "libraries/ui-tl-video:97 p_btn(tip)"
    ]
   },
   {
@@ -16054,13 +15925,6 @@
    "text": "CALL AND RESPONSE: SOME BARS AS WRITTEN, THEN AS MANY THINNED, SOFTER AND LIFTED, TURN AND TURN ABOUT",
    "at": [
     "mangles/call:5 about"
-   ]
-  },
-  {
-   "id": "878f952115",
-   "text": "Previous chapter",
-   "at": [
-    "libraries/ui-modals-c:217 p_btn(tip)"
    ]
   },
   {
@@ -17339,13 +17203,6 @@
    "max": 14
   },
   {
-   "id": "9213c56f12",
-   "text": "Generate new question",
-   "at": [
-    "libraries/ui-modals-c:142 p_btn(tip)"
-   ]
-  },
-  {
    "id": "9230de27d4",
    "text": "Tap along with the lead. Press ANOTHER for a new song from the same rules, and tap again.",
    "at": [
@@ -18083,13 +17940,6 @@
    ]
   },
   {
-   "id": "977d16ae3b",
-   "text": "Conway Game of Life sequencer",
-   "at": [
-    "libraries/ui-modals-b:254 p_btn(tip)"
-   ]
-  },
-  {
    "id": "978d81592b",
    "text": "Low and dark, the reese sits under the break instead of fighting it.",
    "at": [
@@ -18168,13 +18018,6 @@
    ]
   },
   {
-   "id": "980815241c",
-   "text": "Sound Garden & Pocket Harp",
-   "at": [
-    "libraries/ui-modals-b:256 p_btn(tip)"
-   ]
-  },
-  {
    "id": "980cfdf4f2",
    "text": "Hear a corner",
    "at": [
@@ -18245,13 +18088,6 @@
     "wipes/136-clover:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "98da7718f6",
-   "text": "Structured 6-stage ear curriculum",
-   "at": [
-    "libraries/ui-modals-c:124 p_btn(tip)"
-   ]
   },
   {
    "id": "98eaae57f8",
@@ -18443,13 +18279,6 @@
    "text": "F turns the G chord into G7. Follow that F down to E at the start of the next bar.",
    "at": [
     "lessons/home:23 say"
-   ]
-  },
-  {
-   "id": "9a4ac65b09",
-   "text": "Guided SPL music courses",
-   "at": [
-    "libraries/ui-modals-c:8 p_btn(tip)"
    ]
   },
   {
@@ -18924,13 +18753,6 @@
    "text": "Patch 904C COUPLER UPPER to 904A LOW PASS CV 3, then LOWER to 904B HIGH PASS CV 2.",
    "at": [
     "studios/cabinet:72 step(ask)"
-   ]
-  },
-  {
-   "id": "9eef0858fa",
-   "text": "Return to timeline",
-   "at": [
-    "libraries/ui-modals-c:96 p_btn(tip)"
    ]
   },
   {
@@ -19691,13 +19513,6 @@
    "max": 180
   },
   {
-   "id": "a4c99d60c0",
-   "text": "Interactive Chords & Form rooms",
-   "at": [
-    "libraries/ui-modals-c:9 p_btn(tip)"
-   ]
-  },
-  {
    "id": "a4f30fe213",
    "text": "Tremolo speed",
    "at": [
@@ -20292,13 +20107,6 @@
    ]
   },
   {
-   "id": "aa57a1b7b8",
-   "text": "Open guided ear training",
-   "at": [
-    "libraries/ui-modals-c:50 p_btn(tip)"
-   ]
-  },
-  {
    "id": "aa5af805a4",
    "text": "A. KEYS and PAD answer.",
    "at": [
@@ -20429,13 +20237,6 @@
    ],
    "vars": [
     "copy"
-   ]
-  },
-  {
-   "id": "abb3fc85f9",
-   "text": "Step-by-step song tutorials",
-   "at": [
-    "libraries/ui-modals-c:10 p_btn(tip)"
    ]
   },
   {
@@ -20656,13 +20457,6 @@
    ]
   },
   {
-   "id": "ada3eb1cb1",
-   "text": "Free interval trainer",
-   "at": [
-    "libraries/ui-modals-c:125 p_btn(tip)"
-   ]
-  },
-  {
    "id": "ada5269757",
    "text": "Stop loop",
    "at": [
@@ -20798,7 +20592,7 @@
    "id": "aea9f60f2b",
    "text": "Choose wipe / fade / iris transition",
    "at": [
-    "libraries/ui-tl-video:77 p_menu(tip)"
+    "libraries/ui-tl-video:80 p_menu(tip)"
    ]
   },
   {
@@ -22292,17 +22086,10 @@
    "max": 40
   },
   {
-   "id": "baed5d7d40",
-   "text": "4-voice spectral drone + 12-band Fixed Filter Bank",
-   "at": [
-    "libraries/ui-modals-b:251 p_btn(tip)"
-   ]
-  },
-  {
    "id": "baee6fcf50",
    "text": "Drag breakpoints · Drop L1–L3 onto any handle to modulate · Dbl-click to add point",
    "at": [
-    "libraries/ui-helpers-b:221 map:title"
+    "libraries/ui-helpers-b:207 map:title"
    ]
   },
   {
@@ -23346,7 +23133,7 @@
    "id": "c41888422b",
    "text": "Draw it later, over the others",
    "at": [
-    "libraries/ui-tl-video:93 p_btn(tip)"
+    "libraries/ui-tl-video:96 p_btn(tip)"
    ]
   },
   {
@@ -23936,13 +23723,6 @@
    "text": "Hear KEYS go and return.",
    "at": [
     "tutorials/return:85 map:touch"
-   ]
-  },
-  {
-   "id": "c9de96ab7d",
-   "text": "Open Fux studio",
-   "at": [
-    "libraries/ui-modals-c:49 p_btn(tip)"
    ]
   },
   {
@@ -25969,7 +25749,6 @@
    "id": "da57050ad0",
    "text": "Previous step",
    "at": [
-    "libraries/ui-modals-c:94 p_btn(tip)",
     "libraries/ui-modals-d:144 p_btn(tip)",
     "libraries/ui-modals-e:171 p_btn(tip)"
    ]
@@ -26128,7 +25907,7 @@
    "id": "db765c9dfc",
    "text": "Take it out of the scene",
    "at": [
-    "libraries/ui-tl-video:95 p_btn(tip)"
+    "libraries/ui-tl-video:98 p_btn(tip)"
    ]
   },
   {
@@ -26387,6 +26166,13 @@
    "text": "MSEG breakpoint envelope",
    "at": [
     "libraries/ui-track-sound:12 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "dd1cd45b65",
+   "text": "A bar shorter",
+   "at": [
+    "libraries/ui-tl-video:73 p_btn(tip)"
    ]
   },
   {
@@ -26842,13 +26628,6 @@
    ]
   },
   {
-   "id": "e0e89cb0b3",
-   "text": "Guided ear training & interval trainer",
-   "at": [
-    "libraries/ui-modals-c:11 p_btn(tip)"
-   ]
-  },
-  {
    "id": "e0f0caf6ec",
    "text": "The mixer adds what comes in into one signal. The 904A is the ladder, the low pass the cabinet is known for.",
    "at": [
@@ -27194,7 +26973,7 @@
    "id": "e44622ef8a",
    "text": "dB",
    "at": [
-    "libraries/ui-helpers-b:233 let summary"
+    "libraries/ui-helpers-b:219 let summary"
    ]
   },
   {
@@ -27707,13 +27486,6 @@
    "text": "HOME AND AWAY",
    "at": [
     "lessons/home:5 lesson(title)"
-   ]
-  },
-  {
-   "id": "e9b4db59a7",
-   "text": "Gravity Arp & Pendulum Clock",
-   "at": [
-    "libraries/ui-modals-b:255 p_btn(tip)"
    ]
   },
   {
@@ -28350,13 +28122,6 @@
    ]
   },
   {
-   "id": "eec9255b59",
-   "text": "Interactive Chords progression room",
-   "at": [
-    "libraries/ui-modals-c:47 p_btn(tip)"
-   ]
-  },
-  {
    "id": "eed1033000",
    "text": "Choose G.",
    "at": [
@@ -28655,6 +28420,13 @@
    "text": "The 904A: the four-pole transistor ladder, 24 dB an octave (the LADDER FILTER of \"east\"). CUTOFF is a harmonic of",
    "at": [
     "libraries/cabinet-filters:8 @module about"
+   ]
+  },
+  {
+   "id": "f24208b19d",
+   "text": "A bar longer",
+   "at": [
+    "libraries/ui-tl-video:75 p_btn(tip)"
    ]
   },
   {
@@ -29203,13 +28975,6 @@
    ]
   },
   {
-   "id": "f67092bd72",
-   "text": "Apply this tutorial step to the live song",
-   "at": [
-    "libraries/ui-modals-c:92 p_btn(tip)"
-   ]
-  },
-  {
    "id": "f6921d85a9",
    "text": "WEST: ",
    "at": [
@@ -29289,13 +29054,6 @@
     "effects/eight-strings:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "f75b883a17",
-   "text": "Free triad trainer",
-   "at": [
-    "libraries/ui-modals-c:126 p_btn(tip)"
-   ]
   },
   {
    "id": "f765df2f7b",
@@ -30278,7 +30036,7 @@
    "id": "ff39dda0d2",
    "text": "Its colour",
    "at": [
-    "libraries/ui-tl-video:91 p_menu(tip)"
+    "libraries/ui-tl-video:94 p_menu(tip)"
    ]
   },
   {

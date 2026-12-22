@@ -187,7 +187,7 @@ def _render_tl_top_rows(song_d, st, ctx, bar_w, display_bars, gbanks, zr)
   end
   push(rows, p_el("div", "lane-row row-trans", [
     _raw_head_wrap("raw-row-head", [
-      p_el("div", "raw-sys-head-top", [p_el("span", "raw-sys-title-wrap", [p_icon("trans", 14), p_txt("span", "raw-sys-title", "TRANS")])]),
+      p_el("div", "raw-sys-head-top", [p_el("span", "raw-sys-title-wrap", [p_icon("trans", 14), p_txt("span", "raw-sys-title", "TRANSITIONS")])]),
       _raw_row_lfos(-5, gbanks, true)
     ]),
     p_el("div", "lane-body", trans_secs)
@@ -208,7 +208,7 @@ def _render_tl_top_rows(song_d, st, ctx, bar_w, display_bars, gbanks, zr)
       s: c_style,
       a: {type: "button", title: str(q.name) + ": " + str(q.desc), "aria-pressed": is_act ? "true" : "false"},
       on: {click: {do: "gq_select", id: q.id, stop: true}},
-      ch: [p_txt("span", "", str(q.short))]
+      ch: [p_txt("span", "", upper(str(q.name)))]
     })
   end
   let gq_row = p_el("div", zr == "genre" ? "lane-row row-genre-qual is-zoomed" : "lane-row row-genre-qual", [

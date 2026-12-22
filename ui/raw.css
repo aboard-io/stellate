@@ -3181,7 +3181,7 @@ body.is-sec-resizing {
 
 .raw-gq-chips {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2px;
   width: 100%;
 }
@@ -6099,7 +6099,7 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
 .wb-st-pane {
   display: flex;
   flex-direction: column;
-  height: 156px;
+  height: clamp(156px, 27vh, 320px);
   background: var(--surf);
   border: var(--b2);
   overflow: hidden;

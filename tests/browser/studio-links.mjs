@@ -6,7 +6,7 @@ const home=studio('index.html');
 const browser=await chromium.launch();
 try {
   const p=await browser.newPage({viewport:{width:1280,height:900}}), errors=[];
-  p.on('pageerror',e=>errors.push(e.message));
+  p.on('pageerror',e=>errors.push(e.message)); p.on('console',m=>{ if(m.type()==='error'&&/render/i.test(m.text())) errors.push(m.text().split('\n')[0]); });
   p.setDefaultTimeout(20000);
   const hash=()=>p.evaluate(()=>location.hash), settle=()=>p.waitForTimeout(500);
   const open=async h=>{ await p.goto('about:blank'); await p.goto(home+h); await p.waitForSelector('.raw-topbar, header'); await p.waitForFunction(()=>window.S88Routes&&location.hash.startsWith('#/')||location.hash===''); await settle(); };

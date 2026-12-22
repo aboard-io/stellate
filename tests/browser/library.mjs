@@ -19,6 +19,10 @@ try {
     return out;
   });
   assert.deepEqual(bad, []);
+  // every script on disk is in the browser's own lists
+  const short = await p.evaluate(async () => { const S = await (await fetch('spl/scripts.json')).json(), rows = [...document.querySelectorAll('.wb-st-row')]; return { n: S.instruments.length, rows: rows.length }; });
+  assert(short.n >= 29);
+  await p.goto(studio('#/source/instruments')); await p.reload(); await p.waitForFunction(n => document.querySelectorAll('.wb-st-pane[data-pane="1"] .wb-st-row').length === n, short.n, { timeout: 20000 });
   // from the list to the timeline: a score opened by hand
   await p.goto(studio('#/source/repertoire/satie-gymnopedie-1')); await p.reload(); await p.waitForFunction(() => /Satie/.test(document.querySelector('#wb-code-area')?.value || ''), null, { timeout: 20000 });
   await p.locator('.p-btn', { hasText: 'RUN / OPEN' }).first().click(); await p.waitForFunction(() => /GYMNOP/i.test(window.S88.song.name), null, { timeout: 40000 });
