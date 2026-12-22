@@ -1,118 +1,319 @@
-/* ============================================================
- * STELLATE 88 — Adaptive Hardware Controls (Knobs, Toggles, Jacks)
- * Strict minimal-design invariants:
- *   zero border-radius · zero box-shadow · zero gradients · zero ellipsis
- * ============================================================ */
-
-.hw-knob {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 2px;
-  padding: 4px 3px;
-  cursor: ns-resize;
-  user-select: none;
-  touch-action: none;
+/* STELLATE 88: the panel controls (ui/hw-controls.js): knob, slider, toggle, spinner, jack.
+ * Flat: no radius, shadow or gradient. A skin (.hw-skin-*, written from SKINS) sets the colours:
+ *   --k-cap --k-ptr --k-rim   the cap, the line on it, the line round it
+ *   --k-acc --k-trk --k-tick  the value, its travel, the scale
+ *   --k-ink --k-lbl           the words */
+.hw-ctl,
+.hw-toggle {
+  position: relative;
+  box-sizing: border-box;
   font-family: var(--mono);
-  min-width: 0;
+  color: var(--k-ink, var(--ink));
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.hw-knob:focus-visible {
-  outline: 2px solid #1D5BFF;
-  outline-offset: -2px;
+.hw-ctl {
+  display: inline-grid;
+  justify-items: center;
+  align-items: center;
+  touch-action: none;
+  cursor: ns-resize;
 }
 
-.hw-knob.is-dragging .hw-knob-svg {
-  outline: 2px solid #FFB800;
+.hw-lbl,
+.hw-val {
+  font-size: 10px;
+  line-height: 12px;
+  height: 12px;
+  white-space: nowrap;
+}
+
+.hw-lbl {
+  color: var(--k-lbl, var(--ink));
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* the readout takes no width of its own, so a changing number moves nothing */
+.hw-val {
+  display: flex;
+  justify-content: center;
+  width: 0;
+  overflow: visible;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hw-sz-sm > .hw-lbl,
+.hw-sz-sm > .hw-val {
+  font-size: 9px;
+}
+
+.hw-sz-lg > .hw-lbl,
+.hw-sz-lg > .hw-val {
+  font-size: 11px;
+}
+
+.hw-ctl:focus-visible,
+.hw-toggle:focus-visible,
+.hw-spinner:focus-visible {
+  outline: 2px solid var(--blue, #1D5BFF);
   outline-offset: 1px;
 }
+
+.hw-ctl[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* a finger covers the readout under a control: while it drags, the readout stands where the label was */
+@media (pointer: coarse) {
+  .hw-knob.is-dragging > .hw-lbl,
+  .hw-sl-v.is-dragging > .hw-lbl {
+    visibility: hidden;
+  }
+
+  .hw-ctl.hw-knob.is-dragging > .hw-val,
+  .hw-ctl.hw-sl-v.is-dragging > .hw-val {
+    grid-row: 1;
+  }
+}
+
+.hw-entry {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: 60px;
+  height: 18px;
+  padding: 0 2px;
+  border: 1px solid #111111;
+  background: #FFFFFF;
+  color: #111111;
+  font: 600 11px/16px var(--mono);
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.hw-sl-h > .hw-entry {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* ---- Knob ---- */
+.hw-knob {
+  grid-template-rows: 12px auto 12px;
+  row-gap: 1px;
+  padding: 3px 2px;
+}
+
+.hw-knob > * { grid-column: 1; }
+.hw-knob > .hw-lbl { grid-row: 1; }
+.hw-knob > .hw-knob-svg { grid-row: 2; }
+.hw-knob > .hw-val { grid-row: 3; }
 
 .hw-knob-svg {
   display: block;
   overflow: visible;
 }
 
-.hw-knob-lbl {
-  font-size: 8.5px;
-  font-weight: 900;
-  letter-spacing: 0.05em;
-  line-height: 1.05;
-  text-transform: uppercase;
-  white-space: nowrap;
+.hw-knob-svg path {
+  fill: none;
+  stroke-linecap: butt;
 }
 
-.hw-knob-val {
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1.05;
-  white-space: nowrap;
-  opacity: 0.92;
+.hw-knob-track { stroke: var(--k-trk, var(--line)); }
+.hw-knob-arc { stroke: var(--k-acc, var(--amber)); }
+.hw-knob-zero { stroke: var(--k-lbl, var(--ink)); stroke-width: 2; }
+.hw-knob-mod { stroke: var(--k-mod, #00B4D8); stroke-width: 2; }
+.hw-knob-now { fill: var(--k-mod, #00B4D8); stroke: var(--k-rim, var(--ink)); stroke-width: 1; }
+.hw-knob-cap { fill: var(--k-cap, var(--ink)); stroke: var(--k-rim, var(--ink)); stroke-width: 1; }
+.hw-knob-ptr { stroke: var(--k-ptr, var(--surf)); }
+
+.hw-ctl:hover:not([aria-disabled="true"]) .hw-knob-cap,
+.hw-ctl.is-dragging .hw-knob-cap {
+  stroke: var(--k-acc, var(--amber));
+  stroke-width: 2;
 }
 
-.hw-sz-sm .hw-knob-lbl {
-  font-size: 7.5px;
+/* ---- Slider ---- */
+.hw-slider {
+  --cap-l: 10px;
+  --cap-w: 22px;
+  --slot: 4px;
 }
 
-.hw-sz-sm .hw-knob-val {
-  font-size: 8px;
+.hw-slider.hw-sz-sm { --cap-l: 8px; --cap-w: 18px; }
+.hw-slider.hw-sz-lg { --cap-l: 14px; --cap-w: 30px; --slot: 6px; }
+
+.hw-sl-v {
+  grid-template-rows: 12px var(--sl-len, 84px) 12px;
+  row-gap: 3px;
+  padding: 3px 2px;
 }
 
-.hw-sz-lg .hw-knob-lbl {
-  font-size: 9.5px;
+.hw-sl-v.hw-sz-sm { grid-template-rows: 12px var(--sl-len, 56px) 12px; }
+.hw-sl-v.hw-sz-lg { grid-template-rows: 12px var(--sl-len, 136px) 12px; }
+.hw-sl-v > * { grid-column: 1; }
+.hw-sl-v > .hw-lbl { grid-row: 1; }
+.hw-sl-v > .hw-sl-body { grid-row: 2; }
+.hw-sl-v > .hw-val { grid-row: 3; }
+
+.hw-sl-h {
+  display: grid;
+  grid-template-columns: var(--sl-name, 80px) minmax(60px, 1fr) var(--sl-read, 56px);
+  column-gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  cursor: ew-resize;
 }
 
-.hw-sz-lg .hw-knob-val {
-  font-size: 10px;
-}
+.hw-sl-h > .hw-lbl { justify-self: start; }
+.hw-sl-h > .hw-val { justify-self: end; justify-content: flex-end; }
 
-/* ---- Mechanical Toggles (bat / slide / rocker) ---- */
-.hw-toggle {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 3px;
-  padding: 4px 6px;
-  background: transparent;
-  border: 1px solid transparent;
-  cursor: pointer;
-  font-family: var(--mono);
-  min-width: 52px;
-}
-
-.hw-toggle:hover {
-  border-color: currentColor;
-}
-
-.hw-toggle:focus-visible {
-  outline: 2px solid #1D5BFF;
-  outline-offset: -2px;
-}
-
-.hw-tog-body {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.hw-tog-svg {
+.hw-sl-body {
+  position: relative;
   display: block;
 }
 
-.hw-tog-lbl {
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
+.hw-sl-v > .hw-sl-body { width: calc(var(--cap-w) + 6px); height: 100%; }
+.hw-sl-h > .hw-sl-body { width: 100%; height: calc(var(--cap-w) + 2px); }
+
+/* the cap's middle runs the rail end to end */
+.hw-sl-rail {
+  position: absolute;
+  inset: calc(var(--cap-l) / 2) 0;
 }
 
-.hw-tog-val {
-  font-size: 8.5px;
-  font-weight: 900;
-  white-space: nowrap;
+.hw-sl-h .hw-sl-rail { inset: 0 calc(var(--cap-l) / 2); }
+
+.hw-sl-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
+
+.hw-sl-marks path {
+  fill: none;
+  stroke: var(--k-tick, var(--mut));
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.hw-sl-slot,
+.hw-sl-fill,
+.hw-sl-mod,
+.hw-sl-cap {
+  position: absolute;
+}
+
+.hw-sl-slot { background: var(--k-trk, var(--line)); }
+.hw-sl-fill { background: var(--k-acc, var(--amber)); }
+.hw-sl-mod { background: var(--k-mod, #00B4D8); }
+
+.hw-sl-v .hw-sl-slot { left: calc(50% - var(--slot) / 2); width: var(--slot); top: 0; bottom: 0; }
+.hw-sl-v .hw-sl-fill { left: calc(50% - var(--slot) / 2); width: var(--slot); bottom: calc(var(--a) * 100%); height: calc(var(--n) * 100%); }
+.hw-sl-v .hw-sl-mod { left: calc(50% + var(--slot) / 2 + 1px); width: 2px; bottom: calc(var(--a) * 100%); height: calc(var(--n) * 100%); }
+.hw-sl-h .hw-sl-slot { top: calc(50% - var(--slot) / 2); height: var(--slot); left: 0; right: 0; }
+.hw-sl-h .hw-sl-fill { top: calc(50% - var(--slot) / 2); height: var(--slot); left: calc(var(--a) * 100%); width: calc(var(--n) * 100%); }
+.hw-sl-h .hw-sl-mod { top: calc(50% + var(--slot) / 2 + 1px); height: 2px; left: calc(var(--a) * 100%); width: calc(var(--n) * 100%); }
+
+.hw-sl-cap {
+  box-sizing: border-box;
+  background: var(--k-cap, var(--ink));
+  border: 1px solid var(--k-rim, var(--ink));
+}
+
+.hw-sl-cap::after {
+  content: "";
+  position: absolute;
+  background: var(--k-ptr, var(--surf));
+}
+
+.hw-sl-v .hw-sl-cap {
+  left: calc(50% - var(--cap-w) / 2);
+  width: var(--cap-w);
+  height: var(--cap-l);
+  bottom: calc(var(--p) * 100% - var(--cap-l) / 2);
+}
+
+.hw-sl-v .hw-sl-cap::after { left: 0; right: 0; top: calc(50% - 1px); height: 2px; }
+
+.hw-sl-h .hw-sl-cap {
+  top: calc(50% - var(--cap-w) / 2);
+  height: var(--cap-w);
+  width: var(--cap-l);
+  left: calc(var(--p) * 100% - var(--cap-l) / 2);
+}
+
+.hw-sl-h .hw-sl-cap::after { top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; }
+
+.hw-ctl:hover:not([aria-disabled="true"]) .hw-sl-cap,
+.hw-ctl.is-dragging .hw-sl-cap {
+  outline: 1px solid var(--k-acc, var(--amber));
+}
+
+/* sliders that are read together: an envelope, a row of steps, a filter's bands */
+.hw-bank {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+/* ---- Toggle ---- */
+.hw-toggle {
+  display: inline-grid;
+  justify-items: center;
+  grid-template-rows: 12px auto 12px;
+  row-gap: 1px;
+  min-width: 48px;
+  padding: 3px 2px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hw-tog-body {
+  position: relative;
+  box-sizing: border-box;
+  width: 18px;
+  height: 32px;
+  margin: 8px 0;
+  background: var(--k-trk, var(--line));
+  border: 1px solid var(--k-rim, var(--ink));
+}
+
+.hw-toggle.is-on .hw-tog-body { background: var(--k-acc, var(--amber)); }
+
+.hw-tog-cap {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: 1px;
+  height: 14px;
+  background: var(--k-cap, var(--ink));
+}
+
+.hw-toggle.is-on .hw-tog-cap { bottom: 15px; }
+
+.hw-tog-cap::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: var(--k-ptr, var(--surf));
+}
+
+.hw-toggle:hover .hw-tog-body { outline: 1px solid var(--k-acc, var(--amber)); }
 
 .hw-led {
   width: 6px;
@@ -144,11 +345,6 @@
 
 .hw-spinner:hover {
   border-color: currentColor;
-}
-
-.hw-spinner:focus-visible {
-  outline: 2px solid #1D5BFF;
-  outline-offset: -2px;
 }
 
 .hw-spin-lbl {
@@ -198,8 +394,10 @@
   min-width: 86px;
   padding: 4px 6px;
   border: 1px solid currentColor;
-  font-size: 9px;
-  font-weight: 900;
+  background: #111215;
+  color: #F4F1EA;
+  font-size: 10px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -300,13 +498,30 @@
   gap: 4px;
 }
 
-.cl-hw-spl-row {
-  margin-top: 10px;
+.cl-hw-family {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.cl-hw-kinds {
   display: flex;
-  align-items: center;
-  gap: 12px;
   flex-wrap: wrap;
-  padding: 10px;
-  background: var(--rec);
-  border: var(--b2);
+  gap: 14px 32px;
+}
+
+.cl-hw-kind-lbl {
+  display: block;
+  margin-bottom: 8px;
+  font: 600 10px/12px var(--mono);
+  color: var(--mut);
+}
+
+.cl-hw-kind > .hw-bank {
+  align-items: flex-end;
+}
+
+.cl-hw-across {
+  width: 320px;
+  max-width: 100%;
 }

@@ -5842,7 +5842,7 @@ function canPatchNode(oldV, newV) {
     if (ov !== nv) return false;
   }
   if (oldV.drag) {
-    if (oldV.drag.kind === 'infoslider' && newV.drag.kind === 'infoslider') return true;
+    if (oldV.drag.kind === newV.drag.kind && (newV.drag.kind === 'infoslider' || newV.drag.kind === 'hwcontrol')) return true;
     try {
       if (JSON.stringify(oldV.drag) !== JSON.stringify(newV.drag)) return false;
     } catch (_) {
@@ -5938,7 +5938,7 @@ function patchNode(domEl, oldV, newV, parentSvg = false) {
   }
   syncNodeEvents(domEl, newV.on);
   if (newV.picker) domEl._s88PickerSpec = newV.picker;
-  if (newV.drag && newV.drag.kind === 'infoslider' && typeof domEl.updateInfoSpec === 'function') {
+  if (newV.drag && typeof domEl.updateInfoSpec === 'function') { // (a slider, a knob)
     domEl.updateInfoSpec(newV.drag);
   }
 
@@ -6491,6 +6491,12 @@ function attachDrag(el, spec) {
   if (el && el.setAttribute) el.setAttribute('data-drag-lock', '1');
   if (spec.kind === 'infoslider') {
     return window.S88Studio.attachInfoSlider(el,spec,{formatInfoSliderVal,dispatchAction,scheduleRender,preview:previewRow});
+  }
+  if (spec.kind === 'hwcontrol') { // (p_knob, p_fader)
+    return window.S88HwControls.attachControl(el, spec, { format: formatInfoSliderVal, update: (v, quiet) => {
+      if (spec.act) dispatchAction({ ...spec.act, quiet }, null, { value: String(v), nextElementSibling: null, closest: sel => el.closest(sel) });
+      if (!quiet) scheduleRender();
+    } });
   }
   const bindPointerDrag = (downEv, onMove, onUp) => {
     const pid = downEv.pointerId;

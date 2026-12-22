@@ -104,9 +104,11 @@ function renderParamControl(mod, def) {
     </button>`;
   }
   if (hw) {
-    return hw.renderKnobHtml({
+    // levels side by side are sliders, single settings knobs
+    const draw = mod.type === 'master' && /^ch\d$/.test(def.id) ? hw.renderSliderHtml : hw.renderKnobHtml;
+    return draw({
       skin: mod.type,
-      size: def.id === 'masterVol' ? 'lg' : 'md',
+      size: 'md',
       label: def.label,
       min: def.min,
       max: def.max,
@@ -114,6 +116,7 @@ function renderParamControl(mod, def) {
       value: val,
       def: def.def,
       valueText: DSP().formatParam(def, val),
+      unit: def.unit,
       stepped: /^r[1-4]$/.test(def.id) || /^sub/.test(def.id),
       attrs: { 'data-er-mod': mod.id, 'data-er-param': def.id },
     });
@@ -124,7 +127,7 @@ function renderParamControl(mod, def) {
 function renderSeqSlider(modId, kind, idx, label, min, max, val, defVal, skinId) {
   const hw = HW();
   if (hw) {
-    return hw.renderKnobHtml({
+    return hw.renderSliderHtml({
       skin: skinId || 'dfam',
       size: 'sm',
       label,

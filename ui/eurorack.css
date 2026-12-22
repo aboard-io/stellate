@@ -274,8 +274,8 @@
 
 .er-param-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  gap: 4px 2px;
   align-items: end;
   justify-items: center;
   padding: 5px 4px;
