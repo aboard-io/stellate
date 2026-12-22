@@ -1245,8 +1245,9 @@ stillness).
   halves the time the low notes take to speak (tuba E1: 375 to 240 ms).
 - **Brass slurs landed between notes.** 14 to 87 of 300 slurs a horn settled on a chord of two slots. Three causes: the fitted
   constants were read at the first note's key, the lips' flick past the new slot was too large, and the old note's ring
-  stayed in the bore. Constants follow the key; the flick is halved; 90 per cent of the bore's ring is lost as the valves move
-  (15 ms; the slide 30). Trumpet and horn: at most one wrong in 300 and none.
+  stayed in the bore. Constants follow the key; the flick is halved; the bore loses two thirds of its ring as the valves
+  move, over 2.4 round trips (a tuba's takes 80 ms, a trumpet's 20); and the mouth leans at the new note's pitch as at a
+  note's start, which halves the hole between the notes (the median from 9 dB to 4). No slur of 1,600 lands wrong now.
 - **Brass sang on after the note's end**, a third of a second within 9 dB: the stopped lips closed a bore with no loss. A
   released horn now loses an e-fold each 60 ms.
 - **Saxophones over their range** speak at every velocity to 40 semitones over the lowest note: up there the reed speaks only
