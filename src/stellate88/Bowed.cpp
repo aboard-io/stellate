@@ -122,6 +122,7 @@ struct String {
     bool own;                         // the force is the player's own, not a drawn lane's
     float gain, nut, pole, lp, bridgeLoad, dcX, dcY, out;
     float shine, knee, low;           // how much of the top a touch of this weight brings, from where
+    strings::Contact touch;           // a hammer or a finger's pluck, where a lane asks for one
     radiation::RadiatorOf<radiation::BANDS> body;
 };
 static_assert(sizeof(String) <= size_t(stateBytes));
@@ -188,7 +189,8 @@ void set(Mem m, const Ctl& c) {
     const float hands = .25f + 1.3f * c.handling;
     s.rough = s.grit * hands;
     s.soft = s.hiss * hands;
-    s.nut = 1 - .06f * c.damping;
+    s.touch.prepare(c, .5f, c.posY);
+    s.nut = (1 - .06f * c.damping) * (1 - .3f * s.touch.mute); // (a finger resting on the string, where a lane lays one)
     // The loop's length: a period, less the filter's delay at the note and the sample between writing and reading.
     const double hz = std::max(1., c.hz) * s88m::exp2(-s.cents / 1200), a = 6.283185307179586 * hz / c.sr;
     double base = c.sr / hz - s88m::atan2(s.pole * s88m::sin(a), 1 - s.pole * s88m::cos(a)) / a - 2;
@@ -292,7 +294,8 @@ float tick(Mem m, float pm) {
     const float work = clip(4 * std::abs((want - pull) * pull), 0, 1);
     s.heat += (work - s.heat) * s.smoothing * (work > s.heat ? 1.6f : .19f);
     // Part of the pull twists the string, and is lost in it.
-    const float v = pm * .05f + s.twist * pull;
+    float v = pm * .05f + s.twist * pull;
+    v += s.touch.impact(bridgeRefl + nutRefl, s.touch.dt);
     neck[s.w & (HALF - 1)] = snap0(bridgeRefl + v);
     bridge[s.w & (HALF - 1)] = snap0(nutRefl + v);
     s.w = (s.w + 1) & (HALF - 1);
