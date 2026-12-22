@@ -1240,6 +1240,7 @@ Patch patchFromJson(const Json& j) {
                 if (src < 0 || src >= (external ? numTracks : numOps) || dst < 0 || dst >= numOps) continue;
                 const int mode = std::clamp(int(entry[2].integer(0)), 0, N9P_COUNT - 1);
                 const float amt = clampf(float(entry[3].num(0)), -100.f, 100.f);
+                if (external) p.n9Input[size_t(dst)].track = src; // (a rack hears it with no route: Synth.cpp, TRACK IN)
                 if ((!external && src == dst) || mode <= 0 || std::fabs(amt) <= 0.5f) continue;
                 const N9Patch route { uint8_t(mode), amt };
                 if (external) p.n9Input[size_t(dst)] = {src, route};

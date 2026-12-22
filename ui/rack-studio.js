@@ -7,7 +7,7 @@
 (function (root) {
 'use strict';
 
-const HW = () => root.S88HwControls, CP = () => root.S88CasePage, MX = () => root.S88MatrixPage, R = () => root.S88Racks, Doc = () => root.S88Doc, O = () => root.S88Ops, M = () => root.S88;
+const HW = () => root.S88HwControls, CP = () => root.S88CasePage, CU = () => root.S88RackCubePage, MX = () => root.S88MatrixPage, R = () => root.S88Racks, Doc = () => root.S88Doc, O = () => root.S88Ops, M = () => root.S88;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -24,6 +24,7 @@ const state = {
   rack: '',        // the rack file shown ('' the one the track has)
   track: -1,
   scale: 1, fit: true, cables: true,
+  side: '',        // the drawer open: 'cube' or 'slots' (a case's own are ui/rack-case.js's)
   sel: '',         // the module picked: moved and removed by the bar
   pick: null,      // a cable in hand: { jack, module, lifted }
   key: 0, oct: 3,  // the note held (0 none); the keyboard's octave
@@ -101,7 +102,7 @@ function barHtml(rack) {
     ${state.only ? '' : `<label>Patch <select data-rk-sel="patch">${cab ? cab.patches.map(p => opt(p.id, p.title, p.id === state.rack)).join('') : ''}</select></label>`}
     <button type="button" data-rk-act="again" title="Put this patch back as it ships">Start again</button>
     ${state.only ? '' : `<label>Track <select data-rk-sel="track">${tracks}</select></label>`}
-    ${cased ? CP().buttons() : `<label>Module <select data-rk-sel="add"><option value="">Add</option>${add}</select></label>`}
+    ${CU().buttons()}${cased ? CP().buttons() : `<label>Module <select data-rk-sel="add"><option value="">Add</option>${add}</select></label>`}
     <span class="rk-move">${state.sel ? `<b>${esc(state.sel)}</b><button type="button" data-rk-act="left" title="Move it left">◀</button><button type="button" data-rk-act="right" title="Move it right">▶</button><button type="button" data-rk-act="up" title="Move it up a row">▲</button><button type="button" data-rk-act="down" title="Move it down a row">▼</button><button type="button" data-rk-act="remove">Remove</button>` : ''}</span>
     <button type="button" data-rk-act="cables" aria-pressed="${state.cables}">Cables</button>
     <button type="button" data-rk-act="fit" aria-pressed="${state.fit}">Fit</button>
@@ -117,10 +118,10 @@ function keysHtml() {
 
 function rackNow() {
   const s = song(), at = R() && s ? R().rackAt(s, state.track) : null, e = at ? s.micro[at.design] : null;
-  return e ? { at, entry: e, graph: e.graph } : null;
+  return e ? { at, entry: e, whole: e.graph, graph: CU().seen(e.graph) } : null; // (graph: a cube's corner; whole: all of it)
 }
 /** what tells a control of the page from the others, so that it keeps the keyboard when the page is drawn again */
-const HOLDS = ['data-rc-act', 'data-rc-group', 'data-rc-case', 'data-rc-size', 'data-rc-q', 'data-rk-title', 'data-rk-act', 'data-rk-tab', 'data-rk-sel', 'data-rk-jack', 'data-rk-key', 'data-mx', 'data-mx-link', 'data-mx-num'];
+const HOLDS = ['data-cu-side', 'data-cu-act', 'data-cu-corner', 'data-cu-axis', 'data-cu-level', 'data-cu-into', 'data-cu-amt', 'data-cu-mode', 'data-cu-kind', 'data-cu-track', 'data-cu-path', 'data-cu-step', 'data-rc-act', 'data-rc-group', 'data-rc-case', 'data-rc-size', 'data-rc-q', 'data-rk-title', 'data-rk-act', 'data-rk-tab', 'data-rk-sel', 'data-rk-jack', 'data-rk-key', 'data-mx', 'data-mx-link', 'data-mx-num'];
 function draw() {
   const at = document.activeElement, el = state.el; if (!el || !el.isConnected) return;
   let keep = ''; if (at && el.contains(at)) { const a = HOLDS.find(x => at.hasAttribute(x)); keep = a ? `[${a}="${CSS.escape(at.getAttribute(a))}"]` : at.dataset.rkNode ? `[data-rk-node="${CSS.escape(at.dataset.rkNode)}"][data-rk-param="${CSS.escape(at.dataset.rkParam)}"]` : ''; }
@@ -128,7 +129,7 @@ function draw() {
   const next = keep && el.querySelector(keep); if (next && document.activeElement !== next) next.focus({ preventScroll: true });
 }
 function redraw(el) {
-  const scroll = el.querySelector('.rk-view'), sx = scroll ? scroll.scrollLeft : 0, sy = scroll ? scroll.scrollTop : 0, list = el.querySelector('.rc-list'), ly = list ? list.scrollTop : 0;
+  const scroll = el.querySelector('.rk-view'), sx = scroll ? scroll.scrollLeft : 0, sy = scroll ? scroll.scrollTop : 0, list = el.querySelector('.rc-list'), ly = list ? list.scrollTop : 0, side = el.querySelector('.cu-drawer'), dy = side ? side.scrollTop : 0;
   const now = rackNow();
   if (state.data && state.tab === 'eurorack' && !state.only && !(now && now.graph.case)) { state.seen = now && now.entry; const c = cabinetsOf().find(x => x.id === 'eurorack'); el.innerHTML = `<div class="rk-page">${tabsHtml()}${state.status ? `<div class="rk-note" role="status"><span class="${state.bad ? 'is-bad' : ''}">${esc(state.status)}</span></div>` : ''}${CP().start(c ? c.patches : [])}</div>`; bindPage(el); tall(); return; } // (nothing is put in the song until one is chosen)
   if (!now || !state.data) { el.innerHTML = `<div class="rk-page">${tabsHtml()}<div class="rk-empty">${esc(state.status || 'Loading')}</div></div>`; bindPage(el); tall(); return; }
@@ -140,15 +141,15 @@ function redraw(el) {
   for (const m of g.case ? [] : rack.modules) { if (!m.jacks.length && !m.knobs.length || now.graph.matrix && !m.face && (m.name === 'OUT' || m.name === 'KEYS')) continue; const r = m.name === 'OUT' && !m.face ? rows.length - 1 : m.row || 0; (rows[r] = rows[r] || []).push(m); }
   state.rack3 = rack;
   el.innerHTML = `<div class="rk-page">${tabsHtml()}${barHtml(rack)}<div class="rk-mid"><div class="rk-view"><div class="rk-size"><div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}">${
-    g.case ? CP().rails(g, rack) : rows.map((list, r) => `<div class="rk-rail${now.graph.matrix ? ' has-matrix' : ''}" data-rk-row="${r}">${now.graph.matrix ? MX().ends(now.graph, r, r < rows.length - 1) + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' : ''}${(list || []).map(m => panelHtml(m, R().lookOf(now.graph, m.face ? style(m) : style(first || {})), now.graph)).join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${g.case ? CP().drawer(g) : ''}</div>${keysHtml()}</div>`;
+    g.case ? CP().rails(g, rack) : rows.map((list, r) => `<div class="rk-rail${now.graph.matrix ? ' has-matrix' : ''}" data-rk-row="${r}">${now.graph.matrix ? MX().ends(now.graph, r, r < rows.length - 1) + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' : ''}${(list || []).map(m => panelHtml(m, R().lookOf(now.graph, m.face ? style(m) : style(first || {})), now.graph)).join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${state.side ? CU().drawer(now) : g.case ? CP().drawer(g) : ''}</div>${keysHtml()}</div>`;
   if (now.graph.matrix) MX().bind(el, { g: () => (rackNow() || {}).graph, rack: () => state.rack3, el: () => state.el, edit, say });
   bindPage(el); place(); if (now.graph.matrix) MX().lines();
-  const view = el.querySelector('.rk-view'); view.scrollLeft = sx; view.scrollTop = sy; if (g.case) { const l = el.querySelector('.rc-list'); if (l) l.scrollTop = ly; CP().drawn(); }
+  const view = el.querySelector('.rk-view'); view.scrollLeft = sx; view.scrollTop = sy; if (g.case) { const l = el.querySelector('.rc-list'); if (l) l.scrollTop = ly; CP().drawn(); } if (state.side) { const d = el.querySelector('.cu-drawer'); d.scrollTop = dy; CU().drawn(); }
 }
 /** a module's stage and the builder's have no height of their own: what is left of the window */
 function tall() {
   const el = state.el;
-  if (el && el.querySelector('.rk-page') && (state.room || !state.only && el.querySelector('.has-case, .rc-start, .rk-empty'))) el.querySelector('.rk-page').style.height = Math.max(root.innerWidth < 720 ? 860 : 420, root.innerHeight - el.getBoundingClientRect().top - 10) + 'px';
+  if (el && el.querySelector('.rk-page') && (state.room || !state.only && el.querySelector('.has-case, .rc-start, .rk-empty, .rc-drawer'))) el.querySelector('.rk-page').style.height = Math.max(root.innerWidth < 720 ? 860 : 420, root.innerHeight - el.getBoundingClientRect().top - 10) + 'px';
 }
 /** the cabinet at its scale, and its cables hung from jack to jack */
 function place() {
@@ -183,11 +184,11 @@ function hang() {
 // ======================================================================= edits, each one undo step
 const say = (text, bad = false) => { state.status = text; state.bad = bad; const n = state.el && state.el.querySelector('.rk-note span'); if (n) { n.textContent = text; n.className = bad ? 'is-bad' : ''; } };
 /** the patch changed by CHANGE and written back; what will not compile is refused, and says why */
-function edit(label, change, done = '') {
+function edit(label, change, done = '', all = false) {
   const now = rackNow(); if (!now) return false;
   finishTurn();
-  const g = clone(now.graph); if (change(g) === false) return false;
-  const r = R().editOps(song(), now.at, g);
+  const g = clone(all ? now.whole : now.graph); if (change(g) === false) return false; // (ALL: the cube itself, not the corner shown)
+  const r = R().editOps(song(), now.at, all ? g : CU().fold(now.whole, g));
   if (r.error) { say(sentence(r.error, now.graph.matrix ? 'line' : 'cable'), true); return false; }
   Doc().dispatch(r.ops, { label }); strike(); say(done); draw(); return true;
 }
@@ -203,15 +204,15 @@ function turn(el, value, done) {
   if (root.S88Hosts && moved(el, value)) return;
   const node = el.dataset.rkNode, name = el.dataset.rkParam, num = value / (Number(el.dataset.rkScale) || 1);
   if (state.turn && (state.turn.node !== node || state.turn.name !== name)) finishTurn();
-  if (!state.turn) { const now = rackNow(); if (!now) return; state.turn = { node, name, at: now.at, was: now.entry, graph: clone(now.graph), next: 0, end: 0, label: el.getAttribute('aria-label') || 'Knob' }; }
+  if (!state.turn) { const now = rackNow(); if (!now) return; state.turn = { node, name, at: now.at, was: now.entry, whole: now.whole, graph: clone(now.graph), next: 0, end: 0, label: el.getAttribute('aria-label') || 'Knob' }; }
   const t = state.turn; R().param(t.graph, root.S88Micro.NODES, { id: node, name, value: num });
-  if (!t.next) t.next = setTimeout(() => { t.next = 0; if (state.turn !== t) return; const r = R().editOps(song(), t.at, t.graph, { gain: true, quick: true }); if (!r.error) Doc().dispatch(r.ops, { label: t.label, history: false }); }, 50);
+  if (!t.next) t.next = setTimeout(() => { t.next = 0; if (state.turn !== t) return; const r = R().editOps(song(), t.at, CU().fold(t.whole, t.graph), { gain: true, quick: true }); if (!r.error) Doc().dispatch(r.ops, { label: t.label, history: false }); }, 50);
   clearTimeout(t.end); if (done) finishTurn(); else t.end = setTimeout(finishTurn, 500);
 }
 function finishTurn() {
   const t = state.turn; if (!t) return; state.turn = null; clearTimeout(t.next); clearTimeout(t.end);
   Doc().dispatch([O().set(['micro', t.at.design], t.was)], { label: t.label, history: false });
-  const r = R().editOps(song(), t.at, t.graph); if (r.error) { say(sentence(r.error), true); draw(); return; }
+  const r = R().editOps(song(), t.at, CU().fold(t.whole, t.graph)); if (r.error) { say(sentence(r.error), true); draw(); return; }
   Doc().dispatch(r.ops, { label: t.label });
   const code = e => e.wave.code.map(c => c.slice(0, 4).join()).join(';');
   if (state.key && code(r.entry) !== code(t.was)) strike(); // (another program, not the same with a new number: the held key starts it)
@@ -356,7 +357,7 @@ async function addModule(def, spot = null) {
     if (!r.ok) { say(sentence(r.error), true); return; }
     if (now.graph.case) { if (!CP().settle(r.graph, r.name, spot)) { say('No room for ' + r.name + ' there. Take a module out, or choose a larger case.', true); return; } }
     else if (state.sel) { const rows = neighbours(state.sel); R().moveModule(r.graph, r.name, row, rows.rows[row][rows.i + 1]); }
-    const e = R().editOps(song(), now.at, r.graph); if (e.error) { say(sentence(e.error), true); return; }
+    const e = R().editOps(song(), now.at, CU().fold(now.whole, r.graph)); if (e.error) { say(sentence(e.error), true); return; }
     // (springs or repeats the module brings: the machine's insert on the track, when it has none)
     const tr = song().tracks[state.track], list = (tr.inserts || []).filter(q => q && q.type !== 'OFF'), more = r.inserts.filter(t => !list.some(q => q.type === t)).map(type => M().insert({ type }));
     if (more.length && list.length + more.length <= 3) e.ops.push(O().set(['tracks', state.track, 'inserts'], more.concat(list)));
@@ -374,7 +375,7 @@ const ACTS = {
 function bindPage(el) {
   if (HW() && HW().bindKnobs) HW().bindKnobs(el.querySelector('.rk-case') || el, (k, v, info) => { turn(k, v, !!(info && info.done)); const names = k.getAttribute('aria-label') || '', m = state.rack3.modules.find(x => names.startsWith(x.name + ' ') && x.knobs.some(q => q.node === k.dataset.rkNode && q.param === k.dataset.rkParam)), q = m && m.knobs.find(x => x.node === k.dataset.rkNode && x.param === k.dataset.rkParam), d = q && R().dial(q, state.types.get(q.node) || '', m.name);
     const text = d ? reading(v, d) : null; if (text) say(names + ': ' + text); return text; });
-  if (CP()) CP().bind(el, PAGE); if (el._rkBound) return; el._rkBound = true;
+  if (CP()) CP().bind(el, PAGE); CU().bind(el, PAGE); if (el._rkBound) return; el._rkBound = true;
   el.addEventListener('pointerdown', ev => {
     if (ev.button > 0 || !ev.target.closest) return;
     const j = ev.target.closest('[data-rk-jack]'), t = ev.target.closest('[data-rk-title]'), k = ev.target.closest('[data-rk-key]');

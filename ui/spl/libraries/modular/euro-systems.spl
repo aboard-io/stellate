@@ -5,6 +5,7 @@ use "euro-control"
 use "euro-sequence"
 use "euro-models"
 use "euro-voices"
+use "euro-cube"
 
 # cords, each [from, to]
 def cords(pairs)

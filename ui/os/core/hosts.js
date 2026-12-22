@@ -62,7 +62,7 @@ const assignOps = (song, t, key, slot) => {
   const a = at(song, t); if (!a || a.kind !== 'rack') return { error: 'This instrument\'s twelve are its own', ops: [] };
   const p = params(song, t).find(x => x.key === key); if (!p) return { error: 'No knob ' + key, ops: [] }; if (p.why) return { error: p.name + ' cannot be automated. ' + p.why, ops: [] };
   if (p.slot >= 0) return { ops: [], slot: p.slot };
-  const g = clone(song.micro[a.design].graph), used = new Set((g.moves || []).map((/** @type {any} */ m) => m.slot)); let k = slot == null ? -1 : slot;
+  const g = clone(song.micro[a.design].graph), used = new Set((g.moves || []).map((/** @type {any} */ m) => m.slot).concat(P().wants(g).routes.map((/** @type {any} */ r) => r.slot))); let k = slot == null ? -1 : slot;
   if (k < 0) for (k = 0; k < SLOTS && used.has(k);) ++k; if (k >= SLOTS) return { error: 'All twelve are used. Take one off first', ops: [] };
   let lo = p.min / p.scale, hi = p.max / p.scale; const curve = p.curve === 'log' && lo > 0 ? 1 : 0, n = g.nodes.find((/** @type {any} */ q) => q.id === p.node), T = root.S88Micro.NODES[n.type].params.find((/** @type {any} */ q) => q[0] === p.param);
   if (T) { lo = clamp(lo, T[2], T[3]); hi = clamp(hi, T[2], T[3]); }
@@ -86,7 +86,7 @@ const setOps = (song, t, key, value) => {
   const p = params(song, t).find(x => x.key === key); if (!p) return { ops: [], error: 'No knob ' + key };
   const v = clamp(value, p.min, p.max) / p.scale, g = song.micro[a.design].graph, m = (g.moves || []).find((/** @type {any} */ q) => q.node === p.node && q.param === p.param);
   if (m) { const list = rackList(song.tracks[t]); list[m.slot] = Math.round(P().norm(m, v) * 1000) / 1000; return { ops: [O().set(['tracks', t, 'patch', 'rack'], list)], error: '' }; }
-  const next = clone(g); R().param(next, root.S88Micro.NODES, { id: p.node, name: p.param, value: v }); return R().editOps(song, a, next, { gain: true });
+  const next = clone(g); R().param(next, root.S88Micro.NODES, { id: p.node, name: p.param, value: v }); if (next.cube) for (const c of next.cube.corners) delete c[p.node + '.' + p.param]; /* (the same at every corner) */ return R().editOps(song, a, next, { gain: true });
 };
 /** the twelve, by name: ['CUTOFF', '', ...] (what a lane or an LFO sent to RACK n moves) @param {any} song @param {number} t */
 const slotNames = (song, t) => {

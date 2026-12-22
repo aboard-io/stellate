@@ -1,0 +1,39 @@
+# EIGHT CORNERS: one case as eight patches, a path from corner to corner, two beats to each.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-corners.spl
+# @icon T_OSC
+# @title Eight corners
+# @about Two oscillators, a folder and a ladder, set eight ways; the point goes round them, two beats to each.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("EIGHT CORNERS", 1, 104)
+let k = keyed(r, "KEYS")
+let o = complexosc(r, "COMPLEX", 1)
+let s = swarm(r, "SWARM")
+let w = wavefolder(r, "FOLDER")
+let f = ladder(r, "LADDER")
+let e = envelope(r, "ENVELOPE")
+let x = mixer4(r, "MIXER")
+let a = amplifiers(r, "VCA")
+let y = output2(r, "OUTPUT")
+cords([[k.gate, e.gate], [o.out, x.in1], [s.out, x.in2], [x.out, w.input], [w.out, f.input], [e.out, f.cv1], [f.out, a.in1], [e.out, a.cv1], [a.out1, y.in1]])
+shape_env("ENVELOPE", 12, 700, 0.6, 400)
+turn("LADDER", "c1a", "b", 1.5)
+
+# (X: the oscillators' own colour; Y: how far the ladder is open; Z: how hard it is folded)
+let corners = []
+for c in range(8)
+  let q = {}
+  q["complex.index.v"] = [0.05, 0.6][c % 2]
+  q["swarm.spread.v"] = [0.05, 0.4][c % 2]
+  q["ladder.cut.v"] = [1.5, 9][floor(c / 2) % 2]
+  q["ladder.f.res"] = [0.55, 0.1][floor(c / 2) % 2]
+  q["folder.fold.v"] = [1, 3.2][floor(c / 4)]
+  push(corners, q)
+end
+design.cube value={corners: corners, path: {corners: [0, 1, 3, 2, 6, 7, 5, 4], beats: 2}}
+
+play(r, 600)
+pattern.len value=32
+note.add notes=[{s: 0, n: 45, l: 15, v: 96}, {s: 0, n: 57, l: 15, v: 90}, {s: 0, n: 64, l: 15, v: 86}, {s: 16, n: 41, l: 15, v: 96}, {s: 16, n: 57, l: 15, v: 90}, {s: 16, n: 65, l: 15, v: 86}]
+say "EIGHT CORNERS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

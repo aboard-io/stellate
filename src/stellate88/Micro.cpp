@@ -1796,7 +1796,7 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
         for (int i = 0; i < n; ++i) run(inL + i, inR + i, outL + i, outR + i, 1, p, bpm, pos16 + inc16 * i, inc16);
         return;
     }
-    if (lvOn) { bpm = lvBpm; pos16 = lvPos; inc16 = lvInc; if (running) lvPos += lvInc * n; }
+    if (lvOn) { bpm = lvBpm; pos16 = lvPos; inc16 = lvInc; if (running) lvPos += lvInc * n; side = lvSide; if (lvSide) lvSide += n; }
     renderLength = n;
     const int chunk = std::min(CHUNK >> upShift, pr.automation > 0 ? pr.automation : CHUNK); // (BUP: x2, x4, x8 the chunk fits a block register)
     for (int i0 = 0; i0 < n; i0 += chunk) {

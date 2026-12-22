@@ -6,7 +6,7 @@
 // Studio's rack page (ui/rack-studio.js) both use it, so the two never read a rack two ways.
 (function () {
 'use strict';
-const MC = () => window.S88Micro, D = () => window.S88D, M = () => window.S88, X = () => window.S88RackMatrix, K = () => window.S88RackCase;
+const MC = () => window.S88Micro, D = () => window.S88D, M = () => window.S88, X = () => window.S88RackMatrix, K = () => window.S88RackCase, P = () => window.S88RackPasses, C8 = () => window.S88RackCube;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 /** @typedef {Record<string, MicroNodeType>} Types */
@@ -154,7 +154,7 @@ const wire = (g, NTs, a) => { const t = /** @type {MicroNode} */ (nodeOf(g, a.to
 /** @param {MicroGraph} g @param {Types} NTs @param {any} a */
 const unwire = (g, NTs, a) => { const t = nodeOf(g, a.to), nm = t ? (NTs[t.type].ins[a.in] || [])[0] : ''; g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === nm))); };
 /** a module and every cable of it out of the rack @param {MicroGraph} g @param {string} name */
-const removeModule = (g, name) => { const ids = new Set(g.nodes.filter(n => n.mod === name).map(n => n.id)); g.nodes = g.nodes.filter(n => !ids.has(n.id)); g.wires = g.wires.filter(w => !ids.has(w.from) && !ids.has(w.to)); X().prune(g); K().prune(g); return ids.size > 0; };
+const removeModule = (g, name) => { const ids = new Set(g.nodes.filter(n => n.mod === name).map(n => n.id)); g.nodes = g.nodes.filter(n => !ids.has(n.id)); g.wires = g.wires.filter(w => !ids.has(w.from) && !ids.has(w.to)); X().prune(g); K().prune(g); if (g.cube) C8().read(g, { corners: g.cube.corners, ...(g.cube.cords ? { cords: g.cube.cords.map((/** @type {any[]} */ l) => l.filter(w => !ids.has(w.from) && !ids.has(w.to))) } : {}) }); return ids.size > 0; };
 /** a module set down on ROW (0 the top) before the module BEFORE, or at the row's end @param {MicroGraph} g @param {string} name @param {number} row @param {string} [before] */
 const moveModule = (g, name, row, before) => {
   const mine = g.nodes.filter(n => n.mod === name); if (!mine.length || before === name) return false;
@@ -236,6 +236,7 @@ const run = async (src, o) => {
     'design.matrix': () => { if (!b) return false; X().start(b.graph); },
     'design.side': a => !!b && X().side(b.graph, a), 'design.slider': a => { reason = 'No such slider'; return !!b && X().slider(b.graph, a); }, 'design.link': a => !!b && X().link(b.graph, a),
     'design.case': a => { if (!b) return false; K().start(b.graph, a); }, 'design.place': a => !!b && K().place(b.graph, a), 'design.own': a => { if (!b) return false; reason = K().keep(b.graph, String(a.value)); return !reason; },
+    'design.cube': a => { if (!b) return false; reason = 'A cube has eight corners, of nodes that are here'; return C8().read(b.graph, a.value); },
     'design.dial': a => { if (!b) return false; const q = K().setDial(b.graph, a); if (q !== true) reason = String(q); return q === true; },
     'design.unwire': a => { if (!b || !nodeOf(b.graph, a.to)) return false; unwire(b.graph, MC().NODES, a); },
     'design.knob': a => { if (!b) return false; const k = (b.graph.knobs || KNOBS).slice(0, 4); k[clamp(a.k | 0, 0, 3)] = String(a.value).toUpperCase().slice(0, 10); b.graph.knobs = k; },
@@ -280,7 +281,7 @@ const mountOps = (song, t, x, o = {}) => {
   Object.assign(op, { type: 'TABLE', table: name, live: x.op && x.op.live ? 1 : 0, morph: D().newMorph() });
   if (MC().readsShape(e.graph)) op.pos = Math.round((e.defaults[0] || 0) * 127 / 100);
   op.env = Object.assign({}, op.env, x.op ? { a: x.op.a, d: x.op.d, s: x.op.s, r: x.op.r } : {});
-  Object.assign(patch, { name }, x.patch);
+  Object.assign(patch, { name }, x.patch); follow(patch, op, null, x.graph);
   ops.push(O.set(['tracks', t, 'patch'], patch));
   if (tr.host) ops.push(O.set(['tracks', t, 'host'], null)); // (a studio that was its instrument: os/core/hosts.js)
   if (tr.mode !== 0 && tr.mode !== 1 && tr.mode !== 2) ops.push(O.set(['tracks', t, 'mode'], 0));
@@ -289,6 +290,17 @@ const mountOps = (song, t, x, o = {}) => {
   if (JSON.stringify(list) !== JSON.stringify(tr.inserts || [])) ops.push(O.set(['tracks', t, 'inserts'], list));
   if (o.notes && tr.patterns && tr.patterns[0]) ops.push(O.set(['tracks', t, 'patterns', 0, 'len'], x.len), O.set(['tracks', t, 'patterns', 0, 'notes'], clone(x.notes)));
   return ops;
+};
+/** the patch made to follow what graph G asks of it (S88RackPasses.wants), and no longer what WAS did: its operator's point
+ * as KNOBs 1 to 3, and how the key is played on the twelve @param {any} patch @param {any} op @param {any} was @param {any} g */
+const follow = (patch, op, was, g) => {
+  const a = P().wants(was), b = P().wants(g), dst = (/** @type {any} */ r) => 'RACK ' + (r.slot + 1), src = (/** @type {any} */ r) => M().MOD_SRCS.indexOf(r.src); if (JSON.stringify(a) === JSON.stringify(b)) return false;
+  if (b.cube) { patch.rackCube = 1; if (!a.cube) for (const [i, k] of ['pos', 'posY', 'posZ'].entries()) if (g.cube) op[k] = (g.cube.at || [0, 0, 0])[i];
+    if (!a.cube && g.cube && g.cube.path) { patch.paths = [C8().path(g.cube.path.corners, M()._internal.SYNC_BEATS.indexOf(g.cube.path.beats))].concat(patch.paths || []).slice(0, 4); op.drive = 1; } } else if (a.cube) patch.rackCube = 0;
+  const mod = (patch.mod || []).filter((/** @type {any} */ r) => r && r.amt && !a.routes.some((/** @type {any} */ q) => r.src === src(q) && r.dst === dst(q)));
+  patch.mod = mod.concat(b.routes.map((/** @type {any} */ r) => M().route({ src: src(r), dst: dst(r), amt: 100 }))).slice(0, 32);
+  if (b.routes.length) { const rack = Array.from({ length: 12 }, (_, i) => (patch.rack || [])[i] ?? 50); for (const r of b.routes) rack[r.slot] = 0; patch.rack = rack; }
+  return true;
 };
 /** the rack track T plays: { design, table, op }, or null @param {Song} song @param {number} t */
 const rackAt = (song, t) => {
@@ -305,6 +317,7 @@ const editOps = (song, at, g, o = {}) => {
   if (e.error || !e.wave) return { error: e.error || 'It does not compile', ops };
   if (e.wave.code.length > MC().MAXLIVE) return { error: 'Longer than a voice runs: ' + e.wave.code.length + ' of ' + MC().MAXLIVE + ' instructions', ops };
   ops.push(O.set(['micro', at.design], e));
+  if (JSON.stringify(P().wants(p.graph)) !== JSON.stringify(P().wants(g))) S.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => { const x = rackAt(song, t); if (!x || x.design !== at.design) return; const patch = clone(tr.patch); if (follow(patch, patch.ops[x.op], p.graph, g)) ops.push(O.set(['tracks', t, 'patch'], patch)); });
   if (!o.quick) { const f = print(e); if (f) ops.push(O.set(['tables', at.table, 'frames'], f)); }
   return { error: '', ops, entry: e };
 };

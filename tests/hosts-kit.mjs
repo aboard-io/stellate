@@ -20,7 +20,7 @@ export const engine = async song => {
     for (let b = 0; b < n; ++b) { m._s88_process(128); const p = m._s88_out_left() >> 2, q = m._s88_out_right() >> 2; l.set(m.HEAPF32.subarray(p, p + 128), b * 128); r.set(m.HEAPF32.subarray(q, q + 128), b * 128); } return { l, r }; };
   const play = secs => stereo(secs).l, status = () => JSON.parse(m.UTF8ToString(m._s88_status(0)));
   if (call('setSong', JSON.stringify(song)) !== true) throw new Error('the engine refused the song'); play(0.02);
-  return { call, play, stereo, status };
+  return { call, play, stereo, status, midi: (a, b, c) => m._s88_midi(0, a, b, c) };
 };
 export const rms = x => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length), peak = x => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
 /** an empty song of N tracks */

@@ -26,12 +26,15 @@ one undo step.
 | Cabinet 55 | 40, in four rows: two banks of oscillators, two 960s and a 962, two filter banks, the 904 trio | 55, Bass, Bell, Burble, Drone, Duet, Sequence, Sync |
 | Cabinet 35 | 26, in three rows | 35, Brass, Choir |
 | Cabinet 15 | 14, in two rows | 15, Bass, Wind |
-| [Eurorack](EURORACK.md) | what you put in it, fifty to choose from: a case, a drawer of modules, cords | Eurorack, Acid case, Buttons, Empty case, Mouths, Pipes and skins, Swarm, Temple, Two semis, Undertones, Wood and water |
+| [Eurorack](EURORACK.md) | what you put in it, fifty-five to choose from: a case, a drawer of modules, cords | Eurorack, Acid case, Buttons, Eight corners, Empty case, Mouths, Pipes and skins, Shadow, Swarm, Temple, Two semis, Undertones, Wood and water |
 | [Matrix Cabinet](MATRIX-CABINET.md) | 20, in three rows: sliding switches in place of cords | Matrix Cabinet, Bass, Bell, Brass, Duet, Ping, Random, Sequence, Siren, Stepper, Strings, Wind |
 | West Cabinet | 27, in four rows: the whole 200 system | West Cabinet, Arcs, Bell, Bongos, Drift, Vocoder |
 | West Suitcase | 9, in two rows: the 208's panel in parts, with touch keys | West Suitcase, Bongos, Tides |
 
 The other racks (acid boxes, the small east and west systems, the drum and bass pair) are under **Small racks**.
+
+Every rack's page has two more drawers. Cube makes eight patches of the rack and a point between them; Slots brings in other
+tracks and other racks. [A rack as a cube](RACK-CUBE.md) has both.
 
 ## A rack in SPL
 

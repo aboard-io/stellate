@@ -20,23 +20,25 @@ panel from its declaration, so no width is typed by hand. Depth and current are 
 
 ## The modules
 
-Fifty, all engine parts. Search looks through names and descriptions. Drag one into a row, or click it to put it in the first
+Fifty-five, all engine parts. Search looks through names and descriptions. Drag one into a row, or click it to put it in the first
 room there is. The cabinets', the matrix's and the west modules stand in the same case.
 
 | Group | Modules |
 |---|---|
-| Control | ENVELOPE, SLOPES, LFO, FOLLOWER, KEYS |
+| Control | ENVELOPE, SLOPES, LFO, FOLLOWER, KEYS, CUBE, TOUCH |
 | Random | RANDOM, SAMPLE HOLD |
 | Sequence | QUANTISER, CLOCK, SEQUENCER, TRIGGERS, BIG TRIGGERS, SPREAD BEATS, SWITCH |
-| Utility | OFFSETS, GLIDE, LOGIC, MIXER, SCOPE, OUTPUT |
+| Utility | OFFSETS, GLIDE, LOGIC, MIXER, SCOPE, OUTPUT, TRACK IN, SLOTS |
 | Model | BAR, SKIN, BELL, THROAT, PIPE |
 | Filter | LADDER, STATE FILTER, DIODE FILTER, LOW PASS GATE |
-| Shape | VCA, FOLDER, RING, DRIVE, CRUSHER, PHASER, THREE BANDS, ECHO, SPRINGS |
+| Shape | VCA, FOLDER, RING, DRIVE, CRUSHER, PHASER, THREE BANDS, ECHO, SPRINGS, CUBE MIX |
 | Source | OSCILLATOR, COMPLEX OSC, HARMONICS, SWARM, NOISE |
 | Voice | MONO32, ACID BOX, POLY SUB, DRUM88, KICK, SNARE, HATS |
 
 BAR, SKIN, BELL, THROAT and PIPE are small models made here from resonators. Their inputs use the names the modeller's design
 gives them: pitch, force, pressure, place, tension, size, damping. [The fitted models](MODELLER.md) are not modules yet.
+
+CUBE, CUBE MIX, TOUCH, TRACK IN and SLOTS are in [A rack as a cube](RACK-CUBE.md), with the page's Cube and Slots drawers.
 
 SCOPE draws what goes into it. The drawing is worked out by the page from the patch, on the key held or on A, not taken from
 the sound playing.
@@ -75,7 +77,8 @@ outputs and knobs on the panel. `dialed` gives a knob its start, unit and reach:
 ## CPU
 
 A voice, on the computer it was made on, by `eurorack` 1.1 % of a core, `empty` 0.3 %, `acid` 0.7 %, `undertones` 0.7 %,
-`swarm` 0.9 %, `plucks` 0.9 %, `semis` 1.0 %, `pipes` 1.0 %, `bells` 1.0 %, `drums` 1.4 %, `choir` 2.1 %.
+`swarm` 0.9 %, `plucks` 0.9 %, `semis` 1.0 %, `pipes` 1.0 %, `bells` 1.0 %, `drums` 1.4 %, `choir` 2.1 %,
+`corners` 0.5 %, `shadow` 0.7 %.
 
 ## Where it is
 

@@ -635,6 +635,9 @@ C.defs('design', [
   { id: 'design.own', args: { value: 'str' }, label: 'OWN MODULE', noIcon: 'script declaration', tip: 'Keep the script of a module of your own with the rack', when: c => okPatch(c) && !!patchOf(c)?.case, whyNot: 'This rack has no case', gen: () => null, run: (c, a) => editGraph(c, g => { K88().keep(g, a.value); }) },
   { id: 'design.dial', args: { id: 'str', name: 'str', unit: 'str?', low: 'num?', high: 'num?', kind: 'str?', whole: 'bool?' }, label: 'DIAL', noIcon: 'script declaration', tip: 'The unit and reach a knob of a module shows', when: okNode,
     gen: () => null, run: (c, a) => editGraph(c, g => { K88().setDial(g, a); }) },
+  // (A RACK AS A CUBE, os/core/rack-cube.js) the knobs and cords of each of its eight corners
+  { id: 'design.cube', args: { value: 'obj|str' }, label: 'CORNERS', noIcon: 'script declaration', tip: 'Eight patches of this rack, one a corner of a cube', when: okPatch, whyNot: NO_PATCH, gen: () => null,
+    run: (c, a) => editGraph(c, g => { window.S88RackCube.read(g, a.value); }) },
   // Display metadata lives beside the graph. Changing it never recompiles the signal or prints a table.
   { id: 'design.control', args: { k: 'int', start: 'int?', label: 'str', group: 'str?', scale: 'str?', low: 'num?', high: 'num?', unit: 'str?', tip: 'str?' },
     label: 'PANEL CONTROL', noIcon: 'script declaration', tip: 'Describe a knob on the playing surface',
@@ -802,7 +805,7 @@ A.rackScript = p => {
     lines.push([!!s, 'design.wire from=' + q(a.id) + ' out=' + oi + ' to=' + q(b.id) + ' in=' + ii + (s ? '   ' + rem(s) : '')]);
   }
   // (behind the faceplates first, then the cables you see, then the matrix)
-  return out.concat(lines.filter(l => !l[0]).map(l => l[1]), lines.filter(l => l[0]).map(l => l[1]), X88().script(g), K88().script(g)).join('\n') + '\n';
+  return out.concat(lines.filter(l => !l[0]).map(l => l[1]), lines.filter(l => l[0]).map(l => l[1]), X88().script(g), K88().script(g), g.cube ? ['let corners = ' + window.S88SongSpl.value(g.cube, 14), 'design.cube value=corners'] : []).join('\n') + '\n';
 };
 /** a design as the SPL that makes it: one made by a block (a `mangle`, an `effect`) as that block was written, its
  * comments too (p.spl, kept until the design is edited); else a mangle as its block of formulas (spec 55), any other as its commands */

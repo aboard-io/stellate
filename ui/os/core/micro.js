@@ -417,7 +417,7 @@
   const NODES = /** @type {Record<string, MicroNodeType>} */ (/** @type {any} */ ({
     IN: { group: 'IO', ins: [], outs: [['L', 'a'], ['R', 'a']], params: [], about: 'THE TRACK, LEFT AND RIGHT' },
     OUT: { group: 'IO', ins: [['L', 'a'], ['R', 'a']], outs: [], params: [], about: 'WHAT COMES OUT, LEFT AND RIGHT' },
-    KNOB: { group: 'CONTROL', ins: [['x', 'c']], outs: [['v', 'c']], params: [['knob', 0, 0, 15], ['lo', 0, -100000, 100000], ['hi', 1, -100000, 100000], ['curve', 0, 0, 1]], about: 'AN INSERT KNOB (1 TO 16: KNOB 0 TO 15), FROM LO TO HI (CURVE 1 IS EXPONENTIAL); X CABLED, X (0 TO 1) TURNS IT INSTEAD' },
+    KNOB: { group: 'CONTROL', ins: [['x', 'c']], outs: [['v', 'c']], params: [['knob', 0, 0, 21], ['lo', 0, -100000, 100000], ['hi', 1, -100000, 100000], ['curve', 0, 0, 1]], about: 'AN INSERT KNOB (1 TO 16: KNOB 0 TO 15), FROM LO TO HI (CURVE 1 IS EXPONENTIAL); X CABLED, X (0 TO 1) TURNS IT INSTEAD. IN A RACK 16 TO 18 ARE THE CUBE\'S X, Y AND Z, 19 PRESSURE, 20 THE MOD WHEEL, 21 HOW FAST THE KEY WAS LET GO' },
     NUMBER: { group: 'CONTROL', ins: [], outs: [['v', 'c']], params: [['v', 1, -100000, 100000]], about: 'A NUMBER' },
     BEATS: { group: 'CONTROL', ins: [], outs: [['secs', 'c']], params: [['beats', 1, 0.0625, 16]], about: 'A LENGTH IN BEATS, IN SECONDS AT THE SONG\'S TEMPO' },
     'C+': { group: 'CONTROL', ins: [['a', 'c'], ['b', 'c']], outs: [['v', 'c']], params: [['a', 0, -100000, 100000], ['b', 0, -100000, 100000]], about: 'A + B' },
@@ -2209,7 +2209,7 @@
   // set scaled so its loudest point is full. The engine plays the set; the program is kept to print it again.
   const VOICE_PTS = 256, VOICE_FRAMES = 16;
   /** does a graph read KNOB 1 (SHAPE)? */
-  const readsShape = g => !!(g && (g.cube || (g.nodes || []).some(n => n.type === 'KNOB' && Math.round(+((n.p || {}).knob || 0)) === 0)));
+  const readsShape = g => !!(g && (g.cube || (g.nodes || []).some(n => n.type === 'KNOB' && [0, 16].includes(Math.round(+((n.p || {}).knob || 0))))));
   /** a voice design's frames: an array of Float32Array(256), each -1..1 */
   function voiceFrames(prog, shape, knobs, raw) {
     const nf = shape ? VOICE_FRAMES : 1, N = VOICE_PTS, ph = new Float32Array(2 * N), out = [];

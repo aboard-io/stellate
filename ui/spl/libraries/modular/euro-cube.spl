@@ -1,0 +1,125 @@
+# EURORACK modules: the cube, the key as it is played, and what comes in from outside. docs/RACK-CUBE.md. A library (use
+# "euro-systems" brings them all).
+use "euro"
+
+# @module EURO CUBE
+# Where the rack stands in its cube, as three voltages, 0 to 1. The point is moved on the Cube page, by a path, a lane or an
+# LFO. ORBIT carries it round in a circle every BEATS as well, with Z at half the pace.
+def cubed(r, name)
+  let m = unit(r, name, "CONTROL", 25, 40, 20, "#22252c")
+  let c = node(m, "clock", "CLOCK", {}, {}, {beats: "BEATS"})
+  dialed(c, "beats", 4, "beat", 0.25, 32)
+  let o = pot(m, "orbit", "ORBIT", 0, "%", 0, 100)
+  let j = {}
+  let turns = ["sine(A) * B", "sine(A + 0.25) * B", "sine(A * 0.5) * B"]
+  for a in ["X", "Y", "Z"] as k
+    let kn = node(m, lower(a), "KNOB", {}, {}, {})
+    set(kn, "knob", 16 + k)
+    let f = formula(m, "o" + lower(a), turns[k], {})
+    wire(c, f, 0)
+    wire(o, f, 1)
+    let u = formula(m, "u" + lower(a), "clip(A + B * 0.5 - 0.5, 0.5) + 0.5", {out: a})
+    wire(kn, u, 0)
+    wire(f, u, 1)
+    j[lower(a)] = jack(u, 0)
+  end
+  return j
+end
+
+# @module EURO CUBE MIX
+# Eight inputs at the corners of a cube, and what is heard at the point between them. X, Y and Z are knobs, each with an
+# input of its own. IN 1 is at 0 0 0, IN 2 across from it, IN 3 above, IN 5 behind.
+def cubemix(r, name)
+  let m = unit(r, name, "SHAPE", 30, 80, 80, "#22252c")
+  let j = {}
+  let last = []
+  for k in range(8)
+    let g = node(m, "i" + str(k + 1), "GAIN", {in: "IN " + str(k + 1)}, {}, {})
+    push(last, g)
+    j["in" + str(k + 1)] = jack(g, 0)
+  end
+  for a in ["X", "Y", "Z"]
+    let p = pot(m, lower(a), a, 0, "%", 0, 100)
+    let c = node(m, "c" + lower(a), "CONTROL", {in: a + " CV"}, {}, {})
+    let at = two(m, "s" + lower(a), "C+", p, c)
+    let next = []
+    for k in range(len(last) / 2)
+      let names = {}
+      if len(last) == 2
+        names = {out: "OUT"}
+      end
+      let x = node(m, "m" + lower(a) + str(k + 1), "MIX", {}, names, {})
+      wire(last[k * 2], x, 0)
+      wire(last[k * 2 + 1], x, 1)
+      wire(at, x, 2)
+      push(next, x)
+    end
+    last = next
+    j[lower(a)] = jack(c, 0)
+  end
+  j.out = jack(last[0], 0)
+  return j
+end
+
+# @module EURO TOUCH
+# How the key is played, each voice its own, 0 to 1: PRESSURE as it is leant on, WHEEL the mod wheel, LIFT how fast it was let
+# go. SMOOTH takes the steps out.
+def touch(r, name)
+  let m = unit(r, name, "CONTROL", 25, 30, 10, "#1d2126")
+  let j = {}
+  for q in [["PRESSURE", 19], ["WHEEL", 20], ["LIFT", 21]]
+    let kn = node(m, lower(q[0]) + "k", "KNOB", {}, {}, {})
+    set(kn, "knob", q[1])
+    let s = node(m, lower(q[0]), "SMOOTH", {}, {out: q[0]}, {})
+    set(s, "ms", 12)
+    wire(kn, s, 0)
+    j[lower(q[0])] = jack(s, 0)
+  end
+  return j
+end
+
+# @module EURO TRACK IN
+# Another track's sound, chosen under Slots, taken before its fader and its mute. ENV is how loud it is, GATE 1 while it is over
+# SENS. It is heard while a key is held here.
+def trackin(r, name)
+  let m = unit(r, name, "UTILITY", 25, 40, 40, "#c9cdd2")
+  let k = node(m, "key", "KEY", {}, {}, {})
+  let g = node(m, "level", "GAIN", {}, {out: "OUT"}, {amt: "LEVEL"})
+  dialed(g, "amt", 1, "x", 0, 8)
+  let e = node(m, "env", "FOLLOW", {}, {out: "ENV"}, {ms: "FOLLOW"})
+  dialed(e, "ms", 15, "ms", 1, 500)
+  design.dial id=e name="ms" unit="ms" low=1 high=500 kind="knob"
+  let s = pot(m, "sens", "SENS", 0.08, "%", 0, 100)
+  let t = node(m, "gate", "GREATER", {}, {out: "GATE"}, {})
+  wire(k, g, 0)
+  wire(g, e, 0)
+  wire(e, t, 0)
+  wire(s, t, 1)
+  return {out: jack(g, 0), env: jack(e, 0), gate: jack(t, 0)}
+end
+
+# @module EURO SLOTS
+# The other three slots of this track's Neural 9, as one signal. Slots says what they are and how much of each comes in.
+def slotsin(r, name)
+  let m = unit(r, name, "UTILITY", 25, 30, 30, "#c9cdd2")
+  # (they come on the voice's phase: what is there past an even ramp is theirs)
+  let ramp = node(m, "ramp", "RAMP", {}, {}, {})
+  set(ramp, "hz", 1)
+  let off = formula(m, "off", "A - B", {})
+  wire("in", off, 0)
+  wire(ramp, off, 1)
+  let one = node(m, "one", "NUMBER", {}, {}, {})
+  set(one, "v", 1)
+  let first = node(m, "first", "SH", {}, {}, {})
+  wire(off, first, 0)
+  wire(one, first, 1)
+  let turn = formula(m, "turn", "A - B + 0.5", {})
+  wire(off, turn, 0)
+  wire(first, turn, 1)
+  let back = formula(m, "back", "(A - floor(A) - 0.5) * 2.2", {})
+  wire(turn, back, 0)
+  let g = node(m, "level", "GAIN", {}, {out: "OUT"}, {amt: "LEVEL"})
+  dialed(g, "amt", 1, "x", 0, 8)
+  wire(back, g, 0)
+  return {out: jack(g, 0)}
+end

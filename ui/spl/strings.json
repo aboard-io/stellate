@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4468,
+ "count": 4490,
  "strings": [
   {
    "id": "001698d357",
@@ -5755,6 +5755,13 @@
    ]
   },
   {
+   "id": "2bdb9edf9c",
+   "text": "The other three slots of this track's Neural 9, as one signal. Slots says what they are and how much of each comes in.",
+   "at": [
+    "libraries/euro-cube:102 @module about"
+   ]
+  },
+  {
    "id": "2bde101117",
    "text": "Spread",
    "at": [
@@ -6028,6 +6035,13 @@
    "text": "Duplicate section",
    "at": [
     "libraries/ui-tl-top:78 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "2de379b98e",
+   "text": "Where the rack stands in its cube, as three voltages, 0 to 1. The point is moved on the Cube page, by a path, a lane or an",
+   "at": [
+    "libraries/euro-cube:6 @module about"
    ]
   },
   {
@@ -10056,6 +10070,13 @@
    ]
   },
   {
+   "id": "4bb5b0388a",
+   "text": "LFO. ORBIT carries it round in a circle every BEATS as well, with Z at half the pace.",
+   "at": [
+    "libraries/euro-cube:7 @module about"
+   ]
+  },
+  {
    "id": "4bbdfe7226",
    "text": "Fork unique progression copy for this scene",
    "at": [
@@ -11642,6 +11663,14 @@
    ]
   },
   {
+   "id": "58211eb5f4",
+   "text": "A chord opened by another track's loudness, with that track heard through it. Choose the track under Slots.",
+   "at": [
+    "racks/eurorack-shadow:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5836b271ac",
    "text": "Flip",
    "at": [
@@ -12019,6 +12048,14 @@
    "at": [
     "studios/gravity-arp:61 sdk_step(hint)"
    ]
+  },
+  {
+   "id": "5b8c432dc0",
+   "text": "Two oscillators, a folder and a ladder, set eight ways; the point goes round them, two beats to each.",
+   "at": [
+    "racks/eurorack-corners:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5b8fa6c634",
@@ -13353,6 +13390,13 @@
    ]
   },
   {
+   "id": "65253f2101",
+   "text": "Eight inputs at the corners of a cube, and what is heard at the point between them. X, Y and Z are knobs, each with an",
+   "at": [
+    "libraries/euro-cube:30 @module about"
+   ]
+  },
+  {
    "id": "6537bdebae",
    "text": "P PAR",
    "at": [
@@ -14351,6 +14395,13 @@
    ]
   },
   {
+   "id": "6c6d548917",
+   "text": "ORBIT",
+   "at": [
+    "libraries/euro-cube:12 pot(label)"
+   ]
+  },
+  {
    "id": "6c8d7ffdd3",
    "text": "WEST CABINET: ",
    "at": [
@@ -14820,6 +14871,13 @@
    "text": "+ STAMP CHORD",
    "at": [
     "studios/chord-compass:57 action_btn_args(label)"
+   ]
+  },
+  {
+   "id": "7000661c5b",
+   "text": "input of its own. IN 1 is at 0 0 0, IN 2 across from it, IN 3 above, IN 5 behind.",
+   "at": [
+    "libraries/euro-cube:31 @module about"
    ]
   },
   {
@@ -16126,11 +16184,13 @@
     "racks/eurorack-acid:26 say",
     "racks/eurorack-bells:32 say",
     "racks/eurorack-choir:41 say",
+    "racks/eurorack-corners:39 say",
     "racks/eurorack-drums:38 say",
     "racks/eurorack-empty:19 say",
     "racks/eurorack-pipes:37 say",
     "racks/eurorack-plucks:36 say",
     "racks/eurorack-semis:29 say",
+    "racks/eurorack-shadow:30 say",
     "racks/eurorack-swarm:30 say",
     "racks/eurorack-undertones:20 say",
     "racks/eurorack:33 say",
@@ -16565,6 +16625,13 @@
    "text": "Bridge brightness",
    "at": [
     "libraries/gm-bank:412 control(tip)"
+   ]
+  },
+  {
+   "id": "7e2d6c2729",
+   "text": "How the key is played, each voice its own, 0 to 1: PRESSURE as it is leant on, WHEEL the mod wheel, LIFT how fast it was let",
+   "at": [
+    "libraries/euro-cube:65 @module about"
    ]
   },
   {
@@ -19079,6 +19146,13 @@
    ]
   },
   {
+   "id": "929b20abf1",
+   "text": "SENS",
+   "at": [
+    "libraries/euro-cube:92 pot(label)"
+   ]
+  },
+  {
    "id": "92a4a9fb90",
    "text": "The middle is crowded. Drag the KEYS pan to one side.",
    "at": [
@@ -19525,6 +19599,13 @@
    "text": "Larger touch-friendly controls",
    "at": [
     "libraries/ui-modals-a:152 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "94c32bbf78",
+   "text": "EURO TOUCH",
+   "at": [
+    "libraries/euro-cube:64 @module"
    ]
   },
   {
@@ -22190,6 +22271,14 @@
    ]
   },
   {
+   "id": "aa0e7e86b7",
+   "text": "Shadow",
+   "at": [
+    "racks/eurorack-shadow:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "aa31f83f9b",
    "text": "Pick Drum Kit",
    "at": [
@@ -22944,6 +23033,13 @@
    "text": "strike",
    "at": [
     "libraries/parts:406 fail"
+   ]
+  },
+  {
+   "id": "aff8b1311b",
+   "text": "Another track's sound, chosen under Slots, taken before its fader and its mute. ENV is how loud it is, GATE 1 while it is over",
+   "at": [
+    "libraries/euro-cube:82 @module about"
    ]
   },
   {
@@ -24024,6 +24120,13 @@
     "loss/machines:2 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "b7fe1a0210",
+   "text": "SENS. It is heard while a key is held here.",
+   "at": [
+    "libraries/euro-cube:83 @module about"
+   ]
   },
   {
    "id": "b80919db15",
@@ -26048,6 +26151,13 @@
    ]
   },
   {
+   "id": "c91d8dfd13",
+   "text": "EURO SLOTS",
+   "at": [
+    "libraries/euro-cube:101 @module"
+   ]
+  },
+  {
    "id": "c92ac88729",
    "text": "PROGRESSION & VOICES",
    "at": [
@@ -26835,6 +26945,13 @@
    ]
   },
   {
+   "id": "cecf168d19",
+   "text": "EIGHT CORNERS: ",
+   "at": [
+    "racks/eurorack-corners:39 say"
+   ]
+  },
+  {
    "id": "cedde7fc53",
    "text": "West Cabinet Bell",
    "at": [
@@ -27614,6 +27731,13 @@
     "clip-mangles/15-reset:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d457dcf806",
+   "text": "SHADOW: ",
+   "at": [
+    "racks/eurorack-shadow:30 say"
+   ]
   },
   {
    "id": "d468dc88e6",
@@ -29277,6 +29401,13 @@
    "max": 180
   },
   {
+   "id": "e0744572ee",
+   "text": "EURO TRACK IN",
+   "at": [
+    "libraries/euro-cube:81 @module"
+   ]
+  },
+  {
    "id": "e082f46167",
    "text": "CABINET 912 FOLLOWER",
    "at": [
@@ -29669,6 +29800,13 @@
    "text": "This beat fraction exceeds the exact integer range.",
    "at": [
     "libraries/rhythm:53 fail"
+   ]
+  },
+  {
+   "id": "e404828782",
+   "text": "EURO CUBE MIX",
+   "at": [
+    "libraries/euro-cube:29 @module"
    ]
   },
   {
@@ -32078,6 +32216,14 @@
    ]
   },
   {
+   "id": "f7a8e1b63b",
+   "text": "Eight corners",
+   "at": [
+    "racks/eurorack-corners:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "f7bac783cf",
    "text": "A drum's skin. The blow stretches it, so it starts sharp and falls; TENSION tunes it.",
    "at": [
@@ -32410,6 +32556,13 @@
    "text": "Toggle automation lane",
    "at": [
     "libraries/ui-desk-final:33 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "fa7ef54915",
+   "text": "go. SMOOTH takes the steps out.",
+   "at": [
+    "libraries/euro-cube:66 @module about"
    ]
   },
   {
@@ -33063,6 +33216,13 @@
    "text": "Kick, snare, kick, snare, with the second kick pushed late. Now the ghosts between.",
    "at": [
     "studios/drum-and-bass:137 step(recap)"
+   ]
+  },
+  {
+   "id": "ff419af63d",
+   "text": "EURO CUBE",
+   "at": [
+    "libraries/euro-cube:5 @module"
    ]
   },
   {

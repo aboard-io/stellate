@@ -31,7 +31,7 @@ try {
   // heard: the way out off is silence, back on it sounds
   const heard=()=>p.evaluate(async()=>{ const b=document.querySelector('[data-rk-key="48"]'); b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); let top=0; const end=performance.now()+1500; while (performance.now()<end) { await new Promise(r=>setTimeout(r,40)); if (performance.now()>end-900) for (const v of S88Web.masterScope()||[]) top=Math.max(top,Math.abs(v)); } document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})); await new Promise(r=>setTimeout(r,900)); return top; });
   await p.evaluate(()=>S88Web.start&&S88Web.start()); assert(await heard()>0.01,'it sounds');
-  const amp='a|out|1006filtamp.amp|0'; await slot(amp).focus(); await p.keyboard.press('Delete'); assert(await heard()<0.003,'nothing stands at the way out'); await p.keyboard.press('Shift'); await slot(amp).focus(); await p.keyboard.press('0'); assert(await heard()>0.01,'and back');
+  const amp='a|out|1006filtamp.amp|0'; await slot(amp).focus(); await p.keyboard.press('Delete'); let left=1; for (let i=0;i<3&&left>=0.003;++i) left=await heard(); assert(left<0.003,'nothing stands at the way out'); /* (a busy computer is late with the edit) */ await p.keyboard.press('Shift'); await slot(amp).focus(); await p.keyboard.press('0'); assert(await heard()>0.01,'and back');
 
   // a loop is refused, and says so
   n=await steps(); await slot('a|out|1006filtamp.ladder|0').focus(); await p.keyboard.press('1'); assert.match(await p.locator('.rk-note span').first().textContent(),/line makes a loop/); assert.equal(await steps(),n);

@@ -95,12 +95,13 @@ public:
     // (THE RACKS) the voice's key, for KNOTE: its gate (1 held, 0 let go) and velocity (0..1); 1 and 1 until told
     void setNote(double g, double v) { gate = g; vel = v; }
     // (docs/STUDIO-INSTRUMENTS.md) a rack's own inputs for the next samples, in place of what run is given: KNOBs 5 to 16
-    // (0..100), KNOBs 2 and 3 when YZ is given (0..1), and the song's clock, stepped a sample a call
-    void setLive(const float* k12, const float* yz, double tempo, double pos, double inc, bool run) {
+    // (0..100), KNOBs 2 and 3 when YZ is given (0..1), the song's clock, and another track's sound as its KEY (SD, one for
+    // each sample until the next call; nullptr: none), both stepped a sample a call
+    void setLive(const float* k12, const float* yz, double tempo, double pos, double inc, bool run, const float* sd = nullptr) {
         for (int i = 0; i < 12; ++i) lvK[i] = k12[i];
         lvYZ = yz != nullptr;
         if (yz) { lvK[12] = yz[0] * 100; lvK[13] = yz[1] * 100; }
-        lvBpm = tempo; lvPos = pos; lvInc = inc; running = run; lvOn = true;
+        lvBpm = tempo; lvPos = pos; lvInc = inc; running = run; lvSide = sd; lvOn = true;
     }
     // (49.4, the USER insert) its KEY's signal for this block (mono, nullptr: none), read by BSIDE; the track's newest note
     // (KNOTE 2, -1 none) and whether the song plays (BCLOCK)
@@ -187,6 +188,7 @@ private:
     const double zero = 0;
     float lvK[14] = {};            // (setLive)
     double lvBpm = 120, lvPos = 0, lvInc = 0;
+    const float* lvSide = nullptr;
     bool lvOn = false, lvYZ = false;
     const float* side = nullptr;
     int trackNote = -1;

@@ -13,8 +13,8 @@ def keyed(r, name)
   let j = {gate: jack(g, 0), velocity: jack(v, 0), pitch: jack(p, 0)}
   for k in range(3)
     let n = str(k + 1)
-    let kn = node(m, "k" + n, "KNOB", {}, {v: "MACRO " + n}, {})
-    set(kn, "knob", k + 1)
+    let kn = node(m, "k" + n, "NUMBER", {}, {v: "MACRO " + n}, {v: "MACRO " + n})
+    dialed(kn, "v", 0.5, "%", 0, 100)
     j["macro" + n] = jack(kn, 0)
   end
   return j

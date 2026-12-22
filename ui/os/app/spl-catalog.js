@@ -537,11 +537,13 @@ window.S88App.splFiles = {
     "eurorack-acid",
     "eurorack-bells",
     "eurorack-choir",
+    "eurorack-corners",
     "eurorack-drums",
     "eurorack-empty",
     "eurorack-pipes",
     "eurorack-plucks",
     "eurorack-semis",
+    "eurorack-shadow",
     "eurorack-swarm",
     "eurorack-undertones",
     "matrix-cabinet",
@@ -810,6 +812,7 @@ window.S88App.splFiles = {
     "euclid",
     "euro",
     "euro-control",
+    "euro-cube",
     "euro-models",
     "euro-sequence",
     "euro-shapers",
@@ -1379,6 +1382,46 @@ window.S88App.splModules = [
     "args": [],
     "about": "A sound's loudness as a voltage, and a gate while it is over LEVEL.",
     "group": "CONTROL"
+  },
+  {
+    "lib": "euro-cube",
+    "fn": "cubed",
+    "title": "EURO CUBE",
+    "args": [],
+    "about": "Where the rack stands in its cube, as three voltages, 0 to 1. The point is moved on the Cube page, by a path, a lane or an LFO. ORBIT carries it round in a circle every BEATS as well, with Z at half the pace.",
+    "group": "CONTROL"
+  },
+  {
+    "lib": "euro-cube",
+    "fn": "cubemix",
+    "title": "EURO CUBE MIX",
+    "args": [],
+    "about": "Eight inputs at the corners of a cube, and what is heard at the point between them. X, Y and Z are knobs, each with an input of its own. IN 1 is at 0 0 0, IN 2 across from it, IN 3 above, IN 5 behind.",
+    "group": "SHAPE"
+  },
+  {
+    "lib": "euro-cube",
+    "fn": "touch",
+    "title": "EURO TOUCH",
+    "args": [],
+    "about": "How the key is played, each voice its own, 0 to 1: PRESSURE as it is leant on, WHEEL the mod wheel, LIFT how fast it was let go. SMOOTH takes the steps out.",
+    "group": "CONTROL"
+  },
+  {
+    "lib": "euro-cube",
+    "fn": "trackin",
+    "title": "EURO TRACK IN",
+    "args": [],
+    "about": "Another track's sound, chosen under Slots, taken before its fader and its mute. ENV is how loud it is, GATE 1 while it is over SENS. It is heard while a key is held here.",
+    "group": "UTILITY"
+  },
+  {
+    "lib": "euro-cube",
+    "fn": "slotsin",
+    "title": "EURO SLOTS",
+    "args": [],
+    "about": "The other three slots of this track's Neural 9, as one signal. Slots says what they are and how much of each comes in.",
+    "group": "UTILITY"
   },
   {
     "lib": "euro-models",
@@ -2180,6 +2223,7 @@ window.S88App.splPaths = {
   "libraries/cabinet": "libraries/modular/cabinet",
   "libraries/east": "libraries/modular/east",
   "libraries/euro-control": "libraries/modular/euro-control",
+  "libraries/euro-cube": "libraries/modular/euro-cube",
   "libraries/euro-models": "libraries/modular/euro-models",
   "libraries/euro-sequence": "libraries/modular/euro-sequence",
   "libraries/euro-shapers": "libraries/modular/euro-shapers",
@@ -2232,11 +2276,12 @@ window.S88App.splLibraries = {
   "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "euro-control": {"funcs":{"envelope":["r","name"],"shape_env":["name","a","d","s","r"],"slopes":["r","name"],"lfo4":["r","name"],"randoms":["r","name"],"samplehold":["r","name"],"quantiser":["r","name"],"offsets":["r","name"],"glide":["r","name"],"logic":["r","name"],"follower":["r","name"]},"fields":{},"uses":["euro"]},
+  "euro-cube": {"funcs":{"cubed":["r","name"],"cubemix":["r","name"],"touch":["r","name"],"trackin":["r","name"],"slotsin":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-models": {"funcs":{"struck":["m","ratios","loud","dull","damp","bend"],"bar":["r","name"],"skin":["r","name"],"bell":["r","name"],"throat":["r","name"],"pipe":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-sequence": {"funcs":{"clocks":["r","name"],"sequencer8":["r","name"],"notes":["name","values"],"buttons":["m","rows","steps"],"triggers8":["r","name"],"triggers16":["r","name"],"beats":["name","l","text"],"spreadbeats":["r","name"],"switch4":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-shapers": {"funcs":{"ladder":["r","name"],"statefilter":["r","name"],"diodefilter":["r","name"],"lowpassgate":["r","name"],"amplifiers":["r","name"],"wavefolder":["r","name"],"ring":["r","name"],"mixer4":["r","name"],"driver":["r","name"],"crusher":["r","name"],"phaser":["r","name"],"threebands":["r","name"],"echo":["r","name"],"springs":["r","name"],"scope":["r","name"],"output2":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-sources": {"funcs":{"keyed":["r","name"],"oscillator":["r","name","tune"],"complexosc":["r","name","ratio"],"harmonics":["r","name"],"swarm":["r","name"],"noises":["r","name"]},"fields":{},"uses":["euro"]},
-  "euro-systems": {"funcs":{"cords":["pairs"]},"fields":{},"uses":["euro-sources","euro-shapers","euro-control","euro-sequence","euro-models","euro-voices"]},
+  "euro-systems": {"funcs":{"cords":["pairs"]},"fields":{},"uses":["euro-sources","euro-shapers","euro-control","euro-sequence","euro-models","euro-voices","euro-cube"]},
   "euro-voices": {"funcs":{"filtered":["m","src","env","start","amt","kind","res","drive"],"mono32":["r","name"],"acidbox":["r","name"],"polysub":["r","name"],"drum88":["r","name"],"kick":["r","name"],"snare":["r","name"],"hats":["r","name"]},"fields":{},"uses":["euro"]},
   "euro": {"funcs":{"eurorack":["name","rows","hp"],"unit":["r","name","group","depth","plus","minus","plate"],"pot":["m","part","label","start","unit","low","high"],"dialed":["id","param","start","unit","low","high"],"att":["m","part","input","label","start"],"octin":["m","part","input","label","start"],"two":["m","part","kind","a","b"],"cutoff":["m","start"],"pitched":["m","tune","rate"],"pace":["m","label","start","low","high"],"clockin":["m","beats"],"shaped":["m","p","gate","names","at","label"],"fallen":["m","p","gate","label","ms"],"drifting":["m"],"level":["m","part","from","label","start"],"turn":["name","part","param","value"]},"fields":{"cutoff":["hz","cv1","cv2"]},"uses":["matrix"]},
   "matrix-control": {"funcs":{"envelopes1003":["r","name"],"envelopes1033":["r","name"],"envelopes1046":["r","name"],"envelopes":["r","name","many","late"],"shape":["name","n","a","d","s","r"],"hold1036":["r","name"],"sequencer1027":["r","name","rate"],"steps":["name","l","values"],"mixsequencer1050":["r","name","rate"],"voice1045":["r","name"],"keyboard":["r","name"],"output":["r","name"]},"fields":{},"uses":["matrix"]},
@@ -3398,6 +3443,11 @@ window.S88App.splMetadata = {
     "title": "Mouths",
     "about": "Two throats on the key, their vowels moved by slow slopes."
   },
+  "racks/eurorack-corners": {
+    "icon": "T_OSC",
+    "title": "Eight corners",
+    "about": "Two oscillators, a folder and a ladder, set eight ways; the point goes round them, two beats to each."
+  },
   "racks/eurorack-drums": {
     "icon": "T_OSC",
     "title": "Buttons",
@@ -3422,6 +3472,11 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Two semis",
     "about": "A bass and a drum, two whole voices on one clock, the drum bending the bass."
+  },
+  "racks/eurorack-shadow": {
+    "icon": "T_OSC",
+    "title": "Shadow",
+    "about": "A chord opened by another track's loudness, with that track heard through it. Choose the track under Slots."
   },
   "racks/eurorack-swarm": {
     "icon": "T_OSC",

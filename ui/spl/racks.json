@@ -162,6 +162,13 @@
    "cabinet": "eurorack"
   },
   {
+   "id": "eurorack-corners",
+   "title": "Eight corners",
+   "design": "EIGHT CORNERS",
+   "about": "Two oscillators, a folder and a ladder, set eight ways; the point goes round them, two beats to each.",
+   "cabinet": "eurorack"
+  },
+  {
    "id": "eurorack-drums",
    "title": "Buttons",
    "design": "BUTTONS",
@@ -194,6 +201,13 @@
    "title": "Two semis",
    "design": "TWO SEMIS",
    "about": "A bass and a drum, two whole voices on one clock, the drum bending the bass.",
+   "cabinet": "eurorack"
+  },
+  {
+   "id": "eurorack-shadow",
+   "title": "Shadow",
+   "design": "SHADOW",
+   "about": "A chord opened by another track's loudness, with that track heard through it. Choose the track under Slots.",
    "cabinet": "eurorack"
   },
   {
@@ -789,6 +803,46 @@
    "args": [],
    "about": "A sound's loudness as a voltage, and a gate while it is over LEVEL.",
    "group": "CONTROL"
+  },
+  {
+   "lib": "euro-cube",
+   "fn": "cubed",
+   "title": "EURO CUBE",
+   "args": [],
+   "about": "Where the rack stands in its cube, as three voltages, 0 to 1. The point is moved on the Cube page, by a path, a lane or an LFO. ORBIT carries it round in a circle every BEATS as well, with Z at half the pace.",
+   "group": "CONTROL"
+  },
+  {
+   "lib": "euro-cube",
+   "fn": "cubemix",
+   "title": "EURO CUBE MIX",
+   "args": [],
+   "about": "Eight inputs at the corners of a cube, and what is heard at the point between them. X, Y and Z are knobs, each with an input of its own. IN 1 is at 0 0 0, IN 2 across from it, IN 3 above, IN 5 behind.",
+   "group": "SHAPE"
+  },
+  {
+   "lib": "euro-cube",
+   "fn": "touch",
+   "title": "EURO TOUCH",
+   "args": [],
+   "about": "How the key is played, each voice its own, 0 to 1: PRESSURE as it is leant on, WHEEL the mod wheel, LIFT how fast it was let go. SMOOTH takes the steps out.",
+   "group": "CONTROL"
+  },
+  {
+   "lib": "euro-cube",
+   "fn": "trackin",
+   "title": "EURO TRACK IN",
+   "args": [],
+   "about": "Another track's sound, chosen under Slots, taken before its fader and its mute. ENV is how loud it is, GATE 1 while it is over SENS. It is heard while a key is held here.",
+   "group": "UTILITY"
+  },
+  {
+   "lib": "euro-cube",
+   "fn": "slotsin",
+   "title": "EURO SLOTS",
+   "args": [],
+   "about": "The other three slots of this track's Neural 9, as one signal. Slots says what they are and how much of each comes in.",
+   "group": "UTILITY"
   },
   {
    "lib": "euro-models",
@@ -1533,6 +1587,7 @@
   "cabinet": "modular/cabinet.spl",
   "east": "modular/east.spl",
   "euro-control": "modular/euro-control.spl",
+  "euro-cube": "modular/euro-cube.spl",
   "euro-models": "modular/euro-models.spl",
   "euro-sequence": "modular/euro-sequence.spl",
   "euro-shapers": "modular/euro-shapers.spl",

@@ -138,6 +138,7 @@
     "S88Fm",
     "S88RackMatrix",
     "S88RackCase",
+    "S88RackCube",
     "S88RackPasses",
     "S88Hosts"
    ],
@@ -167,6 +168,7 @@
     "spl-path.js",
     "rack-matrix.js",
     "rack-case.js",
+    "rack-cube.js",
     "rack-passes.js",
     "racks.js",
     "hosts.js",

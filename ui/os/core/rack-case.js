@@ -118,7 +118,7 @@ const place = (g, a) => {
 
 /** the rack as its case shows it: the key's phase and the design's own way out are behind the panels @param {any} g */
 const faces = g => {
-  const ends = new Set(g.nodes.filter((/** @type {any} */ n) => !n.mod).map((/** @type {any} */ n) => n.id)), r = R().rackOf(g), modules = r.modules.map((/** @type {any} */ m) => ({ ...m, jacks: m.jacks.filter((/** @type {any} */ j) => !ends.has(j.node)) })).filter((/** @type {any} */ m) => m.nodes.some((/** @type {string} */ id) => !ends.has(id)));
+  const ends = new Set(g.nodes.filter((/** @type {any} */ n) => !n.mod).map((/** @type {any} */ n) => n.id)), r = R().rackOf(g), fromEnds = new Set(r.cables.filter((/** @type {any} */ c) => ends.has(c.from.node)).map((/** @type {any} */ c) => c.to.node + '|' + c.to.port)), modules = r.modules.map((/** @type {any} */ m) => ({ ...m, jacks: m.jacks.filter((/** @type {any} */ j) => !ends.has(j.node) && !(j.dir === 'in' && j.wired && fromEnds.has(j.node + '|' + j.port))) })).filter((/** @type {any} */ m) => m.nodes.some((/** @type {string} */ id) => !ends.has(id)));
   return { modules, cables: r.cables.filter((/** @type {any} */ c) => !ends.has(c.from.node) && !ends.has(c.to.node)) };
 };
 /** every module that has a panel, with its HP and what it takes (one that does not say: guessed from its parts) @param {any} g */

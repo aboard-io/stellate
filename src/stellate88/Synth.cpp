@@ -1292,7 +1292,10 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             cornersOf(*ws, pt, tc[k], o.wrap);
             if (s.live) { // (docs/STUDIO-INSTRUMENTS.md: the rack's parameters, its cube's point and the song's clock)
                 const float yz[2] = { clampf(axis[1] / 127, 0, 1), clampf(axis[2] / 127, 0, 1) };
-                s.live->setLive(P.rack, P.rackCube ? yz : nullptr, bpm, playing ? spanP0 + i / spanSps : 0, 1 / s16(), playing);
+                // (TRACK IN: the track named in Neural 9's inputs, as it was mixed a block ago, before its fader and its mute)
+                const int from = P.n9Input[size_t(k)].track;
+                const float* sd = from >= 0 && i + n <= tapFrames ? &subTapBuf[size_t((numGroups + from) * maxBlock + i)] : nullptr;
+                s.live->setLive(P.rack, P.rackCube ? yz : nullptr, bpm, playing ? spanP0 + i / spanSps : 0, 1 / s16(), playing, sd);
             }
             s.liveShape = clampf(axis[0] / 127, 0, 1); // (52, LIVE: SHAPE, KNOB 1, from the table's X as the print's frames run)
             mip[k] = ws->levelFor(maxInc);

@@ -1112,6 +1112,18 @@
         "slopes"
       ]
     },
+    "modular/euro-cube": {
+      "uses": [
+        "euro"
+      ],
+      "exports": [
+        "cubed",
+        "cubemix",
+        "slotsin",
+        "touch",
+        "trackin"
+      ]
+    },
     "modular/euro-models": {
       "uses": [
         "euro"
@@ -1184,7 +1196,8 @@
         "euro-control",
         "euro-sequence",
         "euro-models",
-        "euro-voices"
+        "euro-voices",
+        "euro-cube"
       ],
       "exports": [
         "cords"
@@ -3151,6 +3164,9 @@
       "high",
       "unit",
       "tip",
+      "value"
+    ],
+    "design.cube": [
       "value"
     ],
     "design.dial": [

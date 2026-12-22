@@ -1527,6 +1527,12 @@
    "about": "Two throats on the key, their vowels moved by slow slopes."
   },
   {
+   "id": "eurorack-corners",
+   "name": "EIGHT CORNERS",
+   "path": "spl/racks/eurorack-corners.spl",
+   "about": "Two oscillators, a folder and a ladder, set eight ways; the point goes round them, two beats to each."
+  },
+  {
    "id": "eurorack-drums",
    "name": "BUTTONS",
    "path": "spl/racks/eurorack-drums.spl",
@@ -1555,6 +1561,12 @@
    "name": "TWO SEMIS",
    "path": "spl/racks/eurorack-semis.spl",
    "about": "A bass and a drum, two whole voices on one clock, the drum bending the bass."
+  },
+  {
+   "id": "eurorack-shadow",
+   "name": "SHADOW",
+   "path": "spl/racks/eurorack-shadow.spl",
+   "about": "A chord opened by another track's loudness, with that track heard through it. Choose the track under Slots."
   },
   {
    "id": "eurorack-swarm",
