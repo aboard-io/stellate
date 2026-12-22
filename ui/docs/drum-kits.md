@@ -24,7 +24,7 @@ Draw a bar for the first five and choose a kit.
 ```spl
 use "songs"
 use "widgets"
-let kit_ = choice("kit_", "Kit", ["BOOM", "CLUB", "RHYTHM BOX", "ELECTRO", "12-BIT", "PERC", "LO-FI", "ACOUSTIC", "BIG ROOM KIT", "WORLD PERC", "S84 DRUMS", "CHIP VOICE KIT", "STANDARD", "ROOM", "POWER", "ELECTRONIC", "JAZZ", "BRUSH", "ORCHESTRA", "MODELED JAZZ", "MODELED ACOUSTIC"], 0)
+let kit_ = choice("kit_", "Kit", ["BOOM", "CLUB", "RHYTHM BOX", "ELECTRO", "12-BIT", "PERC", "LO-FI", "ACOUSTIC", "BIG ROOM KIT", "WORLD PERC", "S84 DRUMS", "CHIP VOICE KIT", "STANDARD", "ROOM", "POWER", "ELECTRONIC", "JAZZ", "BRUSH", "ORCHESTRA", "MODELED JAZZ", "MODELED ACOUSTIC", "MODELED HANDS", "MODELED WORLD"], 0)
 let grid = stepgrid("grid", "A bar", ["KICK", "SNARE", "CLAP", "HAT", "OPEN HAT"], ["x.....x...x.....", "....x.......x..x", "............x...", "x.x.x.x.x.x.x.x.", "......x.......x."])
 ```
 
@@ -32,7 +32,7 @@ let grid = stepgrid("grid", "A bar", ["KICK", "SNARE", "CLAP", "HAT", "OPEN HAT"
 song.init
 song.name value="PADS"
 song.bpm value=98
-drums(0, "DRUMS", ["BOOM", "CLUB", "RHYTHM BOX", "ELECTRO", "12-BIT", "PERC", "LO-FI", "ACOUSTIC", "BIG ROOM KIT", "WORLD PERC", "S84 DRUMS", "CHIP VOICE KIT", "STANDARD", "ROOM", "POWER", "ELECTRONIC", "JAZZ", "BRUSH", "ORCHESTRA", "MODELED JAZZ", "MODELED ACOUSTIC"][kit_.value], 80, [0, 0, 12])
+drums(0, "DRUMS", ["BOOM", "CLUB", "RHYTHM BOX", "ELECTRO", "12-BIT", "PERC", "LO-FI", "ACOUSTIC", "BIG ROOM KIT", "WORLD PERC", "S84 DRUMS", "CHIP VOICE KIT", "STANDARD", "ROOM", "POWER", "ELECTRONIC", "JAZZ", "BRUSH", "ORCHESTRA", "MODELED JAZZ", "MODELED ACOUSTIC", "MODELED HANDS", "MODELED WORLD"][kit_.value], 80, [0, 0, 12])
 beat("BAR", {K: grid.value[0], S: grid.value[1], C: grid.value[2], H: grid.value[3], O: grid.value[4]}, 106, 74, 118, 0)
 for p in song.tracks[0].kit as i
   say str(i + 1) + ". " + p.name

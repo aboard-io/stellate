@@ -671,7 +671,7 @@
   "about": "A sampled piano is a set of recordings. A modelled one is a hammer, a string and a board, worked out as you play. You can change the hammer. You can also build something nobody has made.",
   "group": "Sounds",
   "order": 4,
-  "cells": 7,
+  "cells": 11,
   "heads": [
    {
     "id": "a-pick-a-string-and-a-body",
@@ -684,6 +684,14 @@
    {
     "id": "a-felt-mallet-and-a-kettle-of-air",
     "text": "A felt mallet and a kettle of air"
+   },
+   {
+    "id": "a-room-of-things-that-ring",
+    "text": "A room of things that ring"
+   },
+   {
+    "id": "strings-from-other-places",
+    "text": "Strings from other places"
    },
    {
     "id": "the-ones-already-built",

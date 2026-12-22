@@ -94,6 +94,54 @@ track.send t=1 k=2 value=30
 phrase.put t=1 bar=1 bars=2 text="d2@4 ~@2 d2@1 d2@1 a1@4 a1@2 a1@2 | d2@2 d2@2 a1@2 a1@2 d2@8"
 ```
 
+## A room of things that ring
+
+These are hammers on metal and wood, with no recordings in them. A tine piano barks when you hit it hard, because the tine swings past the edge of its pickup. A vibraphone's fans open and shut the tubes under its bars. Pick one, set how hard it is played, and turn the hammer.
+
+```spl
+let ringing = ["MODEL TINE PIANO", "MODEL REED PIANO", "MODEL PIANET", "MODEL CLAVINET", "MODEL HARPSICHORD", "MODEL CELESTA", "MODEL MARIMBA", "MODEL VIBRAPHONE", "MODEL VIBES MOTOR", "MODEL XYLOPHONE", "MODEL GLOCKENSPIEL", "MODEL KALIMBA", "MODEL MUSIC BOX", "MODEL STEEL PAN", "MODEL CHIMES", "STRUCK GRAND"]
+let which = choice("which", "Instrument", ringing, 0)
+let hammer = knob("hammer", "How hard the hammer is", 0, 127, 64)
+let blow = knob("blow", "How hard you play", 10, 127, 90)
+```
+
+```spl
+song.init
+song.name value=ringing[which.value]
+song.bpm value=84
+preset.load for="fx" slot=2 name="SMALL HALL"
+track.select t=2
+preset.load for="patch" name=ringing[which.value] t=2
+op.value k=0 key="pos" value=hammer.value
+track.send t=2 k=2 value=25
+let tune = []
+for n in [60, 64, 67, 71, 74, 71, 67, 64] as i
+  push(tune, {s: i * 2, n: n, l: 2, v: blow.value})
+end
+pattern.clear
+note.add notes=tune
+```
+
+## Strings from other places
+
+Each of these has its own way of holding a string. A harp has one for every key and no frets, so its neighbours answer. A sitar's flat bridge hands the low part of the sound up to the high part, which is the buzz. The mandolin, koto and dulcimer were matched to a handful of short recordings and the oud to none, so trust those least.
+
+```spl
+let plucked = ["MODEL HARP", "MODEL UKULELE", "MODEL BANJO", "MODEL SITAR", "MODEL MANDOLIN", "MODEL OUD", "MODEL KOTO", "MODEL DULCIMER"]
+let string_ = choice("string_", "String", plucked, 0)
+```
+
+```spl
+song.init
+song.name value=plucked[string_.value]
+song.bpm value=96
+preset.load for="fx" slot=2 name="SMALL HALL"
+track.select t=2
+preset.load for="patch" name=plucked[string_.value] t=2
+track.send t=2 k=2 value=22
+phrase.put t=2 bar=1 bars=2 text="d3@2 a3@2 d4@2 e4@2 f4@2 e4@2 d4@2 a3@2 | c4@2 a3@2 g3@2 a3@2 d4@8"
+```
+
 ## The ones already built
 
 Fifteen of these ship with the machine, and the harder ones are families of their own: pianos, guitars, winds and brass. The names that begin MODEL are played by those models.
