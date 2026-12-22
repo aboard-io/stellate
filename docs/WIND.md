@@ -1151,7 +1151,7 @@ only, 36 notes): 11.5 to 12.4 dB rms, centroid within 1 to 14 % (1005 to 1183 Hz
 dynamic 31 to 49 c (the library's notes' own tuning is not known). Both are the shipped values: the saxophones' fit was
 rejected, so nothing was carried.
 
-### 10.3 The clarinet: not built
+### 10.3 The clarinet: not built then (section 12)
 
 The WIND kind's register machine is the octave's throughout (`Reed.cpp`): the register hole at the middle of the
 cone, the ear listening for a crack to the octave, the breaks and their hysteresis by octave, the tract's help in the
@@ -1170,6 +1170,116 @@ recordings are ready (`flutes-reeds/clarinet-bb-iowa/dynamics`), and the fitter 
   54 to 60, saxophones 72 to 82 (the ear and the leak are most of it, and only when a fit ships them nonzero: the
   shipped horn). The wasm at 48 kHz, ten seconds of one voice, the engine included: 0.21 s (saxophones), 0.22 s (brass).
   One run each on a loaded machine: not a median.
+
+## 11. Built: the flutes (`src/stellate88/Flue.cpp`, `AirJet.h`)
+
+WIND's models 11 to 16: FLUTE, PICCOLO, RECORDER, PAN PIPES, SHAKUHACHI, OCARINA. They replace the kit's `jet.flute` graphs
+for the flute and the piccolo; a song that has the old graph in it keeps it (a graph travels in the song).
+
+- **The jet** (`wind::AirJet`, shared with the pipe organ). The air moving in the mouth pushes the jet as it leaves; the push
+  arrives at the edge a share of the period later (TJ), through two poles (FJ: a fast swing dies on the way), and saturates
+  as tanh; its rise drives the air column (Verge 1995). A loss as the square of the mouth's air (KV) is the eddies'.
+- **The pipe**: a delay there and back with the tone holes' cutoff at the end; open, stopped (pan pipes: the odd
+  harmonics), or a cavity with one resonance (ocarina).
+- **The player**: BREATH, LIP (the jet's aim off the edge: the even harmonics), JET (its travel), PULSE (vibrato of the
+  breath), FLUTTER, TONGUE (with a chip of air), NOISE. A soft note is let in over .1 s, one from mf up over .05 s.
+
+A sax's lattice of controls and envelope are kept, so tonguing, slurs and lanes work as on the reeds.
+
+## 12. The clarinets, the double reeds and the free reeds
+
+- **CLARINET, BASS CLARINET** (WIND 9 and 10, `Reed.cpp`): the sax's reed on a cylinder. No apex; the period is two trips
+  there and back; the register key opens a sixth of the way up and the twelfth speaks; over that the altissimo.
+- **Over the range**: a conical horn asked for a note over its second register with THROAT at rest used to be silent. It
+  now goes on up the second register, as a shorter horn would. THROAT at 60 and over is the altissimo as before.
+- **At a note's start** the lip opens as the breath builds: .1 s at pp, .02 s at ff (the recorded notes').
+- **FREE REEDS** (`FreeReed.cpp`, PHYS ACCORDION, HARMONICA, REED ORGAN and MELODICA): a tongue that swings at its own pitch
+  (a van der Pol limit), the slit it opens and shuts, Bernoulli's flow through it held back by the air's mass and cut off
+  sooner than it rises, radiated as its rise in time. Run at twice the rate. BANK brings in a second tongue, tuned apart.
+
+## 13. The organs (`Organ.cpp`, `Tonewheel.cpp`)
+
+- **PIPE ORGAN** (PHYS model 34): six ranks of air jets on pipes (stopped 16', principal 8', stopped flute 8', octave 4', fifteenth
+  2', a mixture that breaks back), each speaking in its own number of cycles, each a hair out of tune (TEMPER), on one wind
+  that sags as pipes fill and is shaken by TREMULANT. STOPS draws them from one flute to the full organ; a rank not drawn
+  costs nothing.
+- **TONEWHEEL** (PHYS model 33): ninety-one wheels geared as the real ones (a hair off equal temperament), folded back where they
+  run out, their phases read from the song's clock, so two notes that share a wheel share its phase; nine contacts closing
+  over 4.5 ms (CLICK); percussion on the second or third harmonic; a scanner's vibrato and chorus; a valve (DRIVE); then the
+  rotary speaker: a horn over 800 Hz and a drum under it, each with its own Doppler, level and brightness as it turns, the
+  horn's echo off the cabinet, .8 to 6.7 turns a second, off the same clock, so a chord is one speaker's. DRIVE works on
+  each note alone, not on the chord: two notes do not distort each other.
+
+## 14. The fit through the whole engine (`tools/model_lab/tonefit.py`)
+
+    python3 tools/model_lab/tonefit.py oboe --apply
+
+`tools/fit/play.cpp` (`s88playfit`) plays patches through the engine with any fitted constant set for the job. For each
+candidate the fitter renders every third key and the ends of the range at pp, mf and ff; solves the radiation (a smooth curve
+over frequency, the same for every note) straight from the recordings; and scores what is left: each harmonic's error, the
+breath's level, the range from pp to ff, evenness along the keys, tuning between dynamics, notes that do not speak, late or
+wobbling ones. CMA-ES moves only the nonlinear constants. The radiation is stored as at most six filter bands an instrument
+(`tools/fit/radiation.json`, `Radiation.h`), never as a note's partials. The other two thirds of the keys decide: a fit
+that does not beat the shipped model there, or that loses a note there, is dropped. `tune()` then measures every key of the
+built engine and takes its cents off.
+
+How near is near: two neighbouring keys of one recorded instrument differ by 5 to 6.6 dB harmonic by harmonic (flute 5.0, alto
+5.0, oboe 5.7, bassoon 6.0, clarinet 6.6; the trumpet only 2.0), so a model at that figure is as near a key as the key next to it.
+
+**A held note is never still** (`tools/model_lab/unsteady.py`, 700 recorded notes): its level drifts .2 to .4 dB under 3 Hz and
+trembles .1 dB over it, its pitch 1 to 1.8 cents and .5. The models held theirs to .01 dB and .04 cents. `KindVoice.cpp`
+now moves the breath and the pitch of every wind and brass by that much, scaled by the patch's PLAYER (0 leaves the old
+stillness).
+
+## 15. The faults the ear would find first (measured, and mended)
+
+- **Brass were rough at every note.** Between the harmonics lay a hiss 27 dB under the note (the recordings': about 45). Not
+  the air: with no noise drawn at all it stayed. The lips' extra damping came on whole at the first sample they met, so each
+  cycle's closing was thrown about by up to a sample, and the bore's slow modes rang on it. The damping now grows as the
+  lips press together, whole at four times the rest opening: 45 to 55 dB under the note on all five horns. The fits before
+  this had been trading the spectrum against that noise.
+- **Reeds began their low notes twice.** The alto's lowest four keys, and the bassoon's from D2 to B flat 2, spoke an octave
+  high, were heard to crack, were let go and began again: a hole of 10 to 30 dB from 80 to 160 ms. The mouth now leans on the
+  reed a little at the note's own pitch as it starts (a quarter of the reed's closing pressure, an e-fold each 90 ms), and
+  the register meant takes at once. No key of any reed falls back more than 5 dB now. The brass start the same way, which
+  halves the time the low notes take to speak (tuba E1: 375 to 240 ms).
+- **Brass slurs landed between notes.** 14 to 87 of 300 slurs a horn settled on a chord of two slots. Three causes: the fitted
+  constants were read at the first note's key, the lips' flick past the new slot was too large, and the old note's ring
+  stayed in the bore. Constants follow the key; the flick is halved; the bore loses two thirds of its ring as the valves
+  move, over 2.4 round trips (a tuba's takes 80 ms, a trumpet's 20); and the mouth leans at the new note's pitch as at a
+  note's start, which halves the hole between the notes (the median from 9 dB to 4). No slur of 1,600 lands wrong now.
+- **Brass sang on after the note's end**, a third of a second within 9 dB: the stopped lips closed a bore with no loss. A
+  released horn now loses an e-fold each 60 ms.
+- **Reeds fell silent in slurs down over the break**, 20 to 39 dB for a tenth of a second at the worst (the alto's G4 down a
+  fifth, softly). The breath is eased for 18 ms, not 30, and the mouth leans at the new pitch: 10 dB at the worst on any reed.
+- **The flutes and the double reeds were held dead straight** (under a cent of movement). A flutist's vibrato, measured on
+  recordings at three dynamics: 5 a second, 25 cents from top to bottom, 4 dB, in step. PULSE gives that now at its old
+  setting; the oboe, cor anglais and bassoon have a smaller one, from the player, once a note is a third of a second old.
+- **Hiss.** The eddies of the flutes' jet and the air past the brass player's lips were white far above where the recordings'
+  end: +10 to +23 dB over 8 kHz. Each now falls off above its own size (6 kHz; 3.2 kHz).
+- **Saxophones over their range** speak at every velocity to 40 semitones over the lowest note: up there the reed speaks only
+  near one breath, so the player keeps to it and the loudness follows by the gain.
+- **Blown past fortissimo, brass went a semitone sharp and rough** (BREATH 127, velocity 100: every key of the trumpet, 17 of
+  18 of the trombone's). The lips' breath now levels off there; what is over it is heard as edge (the steepening) and
+  loudness. Every key tested holds within 26 cents, but for the horn's lowest three (76 to 88 at the very hardest).
+- **The softest touches were silent** on brass, clarinets, low saxophones and free reeds. The player's breath has a floor a
+  little over what the note needs to speak, and the loudness goes on falling under it by the gain.
+- **The trumpet's mutes were hardly quieter than its bell** once the horn was brighter: they are 5 to 9 dB down now.
+- **A harder touch could be quieter.** A reed has two ways of moving, one that never shuts and one that beats, and the
+  tenor changed from one to the other between velocity 66 and 76: 5 to 7 dB down and 10 to 18 cents flat on 21 of its 33
+  keys, 2 to 3 dB on 12 of the soprano's. The recordings hold two or three dynamics, so no fit had seen it. The fitter
+  (tools/model_lab/tonefit.py) now also plays each candidate up nine velocities on six keys, and it costs a setting to be
+  quieter, or to jump in pitch, for a harder touch. The tenor refitted so: none of its 33 keys; the soprano: 3, the topmost.
+- **BREATH drawn down did the same**, on 27 of the tenor's keys. On a saxophone the lip now closes with it and the pressure
+  falls less, so the reed goes on beating: 6 keys are left, 2 dB each.
+- **A slurred note could stay in the other way of moving** (a tenor's: 83 of 636 settled 3 dB or more, or 6 cents, from the
+  same note tongued). A slur has a push of breath now, a note heard to crack is leant on at its own pitch, and the fitter
+  plays each reed 14 slurs. 63 are left on the tenor: this is mended in part only.
+- **The contrabassoon sounded the octave** at the top of its range: at key 49 its odd partials were 21 dB under its even
+  ones, where eight recorded notes have them within 2 dB. tests/articulation.test.mjs caught it (the wave matched at half
+  its period by .98). The new model matches there by .06, and passes on all 35 keys at three velocities. (The check is
+  only good at the keys it names: a recorded key 48 has its odd partials 16 dB down, and would nearly fail it.)
+- **TONGUE under 50** (no preset is there) starts a brass note on the breath, over a tenth of a second.
 
 ## Sources
 

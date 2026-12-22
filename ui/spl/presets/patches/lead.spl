@@ -663,7 +663,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL SOPRANO", cat: "LEAD",
   patch: {
-    filter: 0, slop: 5,
+    filter: 0, slop: 5, player: 50,
     ops: [{type: "WIND", wave: 0, pos: 100, posY: 40, posZ: 45, damp: 45, breath: 6, snap: 0, cons: 55, env: {a: 30, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
@@ -675,7 +675,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL ALTO", cat: "LEAD",
   patch: {
-    filter: 0, slop: 5,
+    filter: 0, slop: 5, player: 50,
     ops: [{type: "WIND", wave: 1, pos: 102, posY: 40, posZ: 40, damp: 50, breath: 8, snap: 0, cons: 60, env: {a: 30, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
@@ -687,7 +687,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL TENOR", cat: "LEAD",
   patch: {
-    filter: 0, slop: 5,
+    filter: 0, slop: 5, player: 50,
     ops: [{type: "WIND", wave: 2, pos: 104, posY: 40, posZ: 40, damp: 50, breath: 8, snap: 0, cons: 60, env: {a: 30, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
@@ -699,7 +699,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL BARI", cat: "LEAD",
   patch: {
-    filter: 0, slop: 5,
+    filter: 0, slop: 5, player: 50,
     ops: [{type: "WIND", wave: 3, pos: 106, posY: 38, posZ: 40, damp: 55, breath: 8, snap: 0, cons: 65, env: {a: 30, d: 400, s: 100, r: 140}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
@@ -711,7 +711,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL TENOR SUBTONE", cat: "LEAD",
   patch: {
-    filter: 0, slop: 5,
+    filter: 0, slop: 5, player: 50,
     ops: [{type: "WIND", wave: 2, pos: 64, posY: 30, posZ: 35, damp: 35, breath: 60, snap: 0, cons: 10, env: {a: 70, d: 600, s: 100, r: 320}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 84, delay: 600, depth: 45}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
@@ -723,7 +723,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL TENOR GROWL", cat: "LEAD",
   patch: {
-    filter: 0, slop: 5,
+    filter: 0, slop: 5, player: 50,
     ops: [{type: "WIND", wave: 2, pos: 100, posY: 60, posZ: 40, damp: 65, breath: 25, snap: 70, cons: 80, env: {a: 15, d: 400, s: 100, r: 90}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 25}, {src: 15, dst: "TABLE Z", amt: 30}],
@@ -735,7 +735,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL ALTO FUNK", cat: "LEAD",
   patch: {
-    filter: 0, slop: 5,
+    filter: 0, slop: 5, player: 50,
     ops: [{type: "WIND", wave: 1, pos: 92, posY: 68, posZ: 40, damp: 72, breath: 12, snap: 0, cons: 95, env: {a: 8, d: 400, s: 100, r: 50}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 84, delay: 600, depth: 20}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],

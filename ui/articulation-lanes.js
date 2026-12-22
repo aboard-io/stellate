@@ -20,6 +20,7 @@ function matches(a,o) {
     if(o.wave<=15)return a.family==='free'||a.id==='WIND BREATH';
     return a.family==='hand'||(o.wave<=21?['skin','contact'].includes(a.family):a.family==='loose');
   }
+  if(o.type==='PHYS'&&o.wave>=32)return o.wave===32&&(a.family==='free'||a.id==='WIND BREATH');
   if (a.family==='both') return ['WIND','BRASS'].includes(o.type);
   if (a.family==='trombone') return o.type==='BRASS' && o.wave===2;
   return a.family===o.type;

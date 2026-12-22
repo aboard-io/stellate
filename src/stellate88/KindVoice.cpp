@@ -61,6 +61,18 @@ static void qualities(kind::Ctl& c,const Op& o,const material::Settings& p) {
 }
 // A voice owns the onset. Only shared reservoirs read current track state.
 // Apply before articulate() so a drawn lane always owns its physical dimension.
+// A held breath is never still. tools/model_lab/unsteady.py on 400 recorded notes: the level drifts .2 to .4 dB under 3 Hz
+// and trembles .1 dB over it, the pitch 1 to 1.8 cents and .5. Two slow noises off the note's seed and the clock.
+static float restless(uint32_t seed,double at) {
+    const uint64_t n=uint64_t(at);
+    const auto dice=[seed](uint64_t i){
+        uint32_t x=seed^uint32_t(i)*0x9E3779B9u;
+        x^=x>>16; x*=0x7FEB352Du; x^=x>>15; x*=0x846CA68Bu; x^=x>>16;
+        return float(x>>8)*(2.f/16777216.f)-1;
+    };
+    const float f=float(at-double(n)),a=dice(n);
+    return a+(dice(n+1)-a)*f*f*(3-2*f);
+}
 static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g,
                     const Patch& patch,const float* lanes) {
     if (o.type==OP_BUILT) c.lanes=lanes;
@@ -107,7 +119,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
         const float air=p.air(dt);
         // Paired reeds are especially sensitive to the pressure ramp at
         // register breaks. Let the fitted attack establish the bore first.
-        const bool paired=o.type==OP_WIND && o.wave>=4;
+        const bool paired=o.type==OP_WIND && o.wave>=4 && o.wave<8;
         const float fatigue=std::max(0.f,air-.12f);
         const float low=kind::clip((air-.78f)/.22f,0,1);
         c.air=1-amount*kind::clip(.14f*fatigue*fatigue+.90f*low*low
@@ -121,6 +133,20 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
             const float depth=paired?.035f*kind::clip((time-.12f)*8,0,1):.042f;
             c.air*=1+depth*fittedOnset(o.type==OP_BRASS?6:paired?5:4);
         }
+        if(o.type==OP_WIND || o.type==OP_BRASS){
+            const double t=double(c.now)/c.sr;
+            const float hold=amount*kind::clip((time-.05f)*5,0,1);
+            const float reach=o.type==OP_BRASS ? .034f : .060f;
+            c.air*=1+hold*reach*(restless(c.seed,1.7*t)+.8f*restless(c.seed^0x5bd1u,9*t));
+            c.hz*=s88m::exp2(hold*.0030f*(restless(c.seed^0x77u,1.6*t)+.8f*restless(c.seed^0xa11u,8*t)));
+            // An orchestral double reed is not held straight: a slow pulse of the breath, once the note is settled.
+            if(paired && o.wave<7){
+                const float swell=amount*kind::clip((time-.35f)*2.2f,0,1);
+                const float pulse=s88m::sin(6.2831853f*(5.2f*time+.35f*restless(c.seed^0x3c1u,.9*t)));
+                c.air*=1+.060f*swell*pulse;
+                c.hz*=s88m::exp2(.0125f*swell*pulse);
+            }
+        }
         if(o.type==OP_PHYS && o.wave==material::ModelIndex){
             c.air*=1+.08f*fittedOnset(7);
             if(lanes[LD_BOW_SPEED]<0)c.bowMotion*=1+.18f*fittedOnset(2);
@@ -131,7 +157,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
             if (!paired) c.posY=kind::clip(c.posY+touch*.009f-c.shift*onset*.024f,0,1);
             if (!paired || g.connection>0)
                 c.tongue=kind::clip(o.cons*.01f*(1-(paired?.18f:.58f)*c.connection)+(paired?0.f:.04f*touch),0,1);
-        } else if (o.type==OP_PHYS && o.wave>=13 && o.wave<=15) c.pos*=o.wave==14?c.air:c.supply;
+        } else if (o.type==OP_PHYS && ((o.wave>=13 && o.wave<=15) || o.wave==kind::PHYS_MELODICA)) c.pos*=o.wave==14||o.wave==kind::PHYS_MELODICA?c.air:c.supply;
     }
 }
 static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
@@ -144,7 +170,7 @@ static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
             c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*double(c.now)/c.sr));
     }
     if (o.type == OP_PIANO) c.soft = std::max(c.soft, lanes[LD_SOFT]/127.f);
-    if (o.type == OP_PHYS && o.wave >= 9 && o.wave != material::ModelIndex) {
+    if (o.type == OP_PHYS && o.wave >= 9 && o.wave <= kind::PHYS_MELODICA && o.wave != material::ModelIndex) {
         const auto read = [&](int dst, float fallback) {
             return lanes[dst] >= 0 ? lanes[dst]/127.f : fallback;
         };
@@ -155,7 +181,7 @@ static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
             c.posZ = read(LD_BOW_SPEED,c.posZ);
             if (lanes[LD_VIBRATO]>0)
                 c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*double(c.now)/c.sr));
-        } else if (o.wave <= 15) {
+        } else if (o.wave <= 15 || o.wave == kind::PHYS_MELODICA) {
             c.pos = read(LD_BREATH,c.pos);
             c.posY = read(LD_GAP,c.posY);
             c.posZ = read(LD_BANK,c.posZ);

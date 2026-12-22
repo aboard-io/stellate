@@ -147,10 +147,11 @@ const check = (what, ok, detail) => { results.push([what, detail]); assert(ok, `
   check('a bitten reed chokes', rmsDb(s, 0.5, 1.4) < -60, rmsDb(s, 0.5, 1.4).toFixed(1) + ' dBFS');
 }
 
-// 10. VOCAL TRACT: the throat tuned near the note lets an altissimo note speak that the open throat cannot
+// 10. VOCAL TRACT: an altissimo note speaks with the throat tuned to it, and since the player keeps to the one breath
+// that sounds it (docs/WIND.md 15) with the throat open as well
 {
   const open = sustain(await note(78, { op: { posZ: 40, pos: 100 } }), 78), tuned = sustain(await note(78, { op: { posZ: 110, pos: 100 } }), 78);
-  check('the tract brings out the altissimo', Math.abs(cents(tuned.f0, 78)) < 50 && Math.abs(cents(open.f0, 78)) > 300, `open ${Math.round(cents(open.f0, 78))} c, tuned ${Math.round(cents(tuned.f0, 78))} c`);
+  check('the altissimo speaks, the throat open or tuned', Math.abs(cents(tuned.f0, 78)) < 50 && Math.abs(cents(open.f0, 78)) < 50, `open ${Math.round(cents(open.f0, 78))} c, tuned ${Math.round(cents(tuned.f0, 78))} c`);
 }
 
 // 10b. The altissimo over several notes, each with the throat tuned to it (THROAT 115)
@@ -170,8 +171,15 @@ const check = (what, ok, detail) => { results.push([what, detail]); assert(ok, `
 {
   const notes = [{ t: 0, key: 64, vel: 100, off: 0.65 }, { t: 0.6, key: 54, vel: 100, off: 1.5 }];
   const x = await play({ notes, secs: 1.7, mono: true });
-  const s = analyse(x.subarray(Math.round(1.0 * sr), Math.round(1.45 * sr)), sr, { f0: hz(54) }).summary;
-  check('a slur down over the break lands on the note', Math.abs(cents(s.f0, 54)) < 30, `64 to 54: ${Math.round(cents(s.f0, 54))} c`);
+  // (by its partials, not by a pitch tracker: a recorded tenor's second partial is 16 dB over its first on this very note,
+  // and a tracker calls that the octave. Up in the octave the first and the third partial are not there at all: 40 dB down)
+  const part = f => { let re = 0, im = 0; const a = Math.round(1.0 * sr), n = Math.round(0.45 * sr);
+    for (let k = 0; k < n; ++k) { const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * k / n), v = w * x[a + k]; re += v * Math.cos(2 * Math.PI * f * k / sr); im += v * Math.sin(2 * Math.PI * f * k / sr); }
+    return Math.hypot(re, im); };
+  const near = h => { let best = [0, 0]; for (let c = -40; c <= 40; c += 2) { const m = part(hz(54) * h * 2 ** (c / 1200)); if (m > best[0]) best = [m, c]; } return best; };
+  const [p1, p2, p3] = [near(1), near(2), near(3)], under = q => 20 * Math.log10(q[0] / p2[0]);
+  check('a slur down over the break lands on the note', under(p1) > -24 && under(p3) > -30 && [p1, p2, p3].every(q => Math.abs(q[1]) < 30 && Math.abs(q[1] - p1[1]) <= 8),
+    `64 to 54: partials 1 and 3 ${under(p1).toFixed(0)} and ${under(p3).toFixed(0)} dB on the second, at ${p1[1]}, ${p2[1]}, ${p3[1]} c`);
 }
 
 // 10e. The same horn at 44.1 and 96 kHz: in tune, finite, under full scale, with the controls at their ends

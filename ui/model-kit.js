@@ -23,18 +23,6 @@ function flue(name,radius,cutoff,pressure,tilt,rollOff=1){
     control('Damping','Pipe wall loss',move('pipe','loss',.999,.94))
   ],1,.6,.7);
 }
-function reed(name,radius,cutoff,resonance){
-  return instrument(name,[
-    part('reed','reed',{resonance},['opening','closing pressure','resonance']),
-    {...part('mouth','duct',{radius:.012,length:.17}),tune:0},
-    part('bore','bore',{radius}),part('bell','bell',{cutoff},['cutoff'])
-  ],[{excite:'reed',between:['mouth','bore']}],[
-    control('Bite','Lip pressure on the reed',move('reed','opening',.0006,.0002)),
-    control('Reed','Pressure that closes the reed',move('reed','closing pressure',2500,8000,'exp')),
-    control('Mouth','Vocal tract length',move('mouth','length',.1,.2)),
-    control('Bore','Bore radius',move('bore','radius',radius*.72,radius*1.28))
-  ],150,.5,.9,[{from:'bore',to:'bell'}]);
-}
 function membrane(name,pitched){
   const result=instrument(name,[
     part('mallet','mallet',{},['mass','K']),
@@ -49,10 +37,6 @@ function membrane(name,pitched){
   return result;
 }
 const graphs={
-  clarinet:reed('Clarinet',.0075,860,2200),
-  bassClarinet:reed('Bass clarinet',.0075,580,1850),
-  flute:flue('Transverse flute',.0095,5200,460,.15),
-  piccolo:flue('Piccolo',.0065,6800,500,.12),
   timpani:membrane('Timpani',true),
   bassDrum:membrane('Concert bass drum',false),
   bourdon:flue("Subbass 16′",.01,2800,400,.15,1.3),
@@ -99,7 +83,7 @@ function related(family,models){
   return rows;
 }
 const fittedFamily=p=>p<=166?'head':p<=170?'plate':p<=173?'electric':p<=176?'organ':p<=179?'bowed':p===180?'flue':'bar';
-const assemblies={clarinet:'WIND',bassClarinet:'WIND',flute:'flue',piccolo:'flue',timpani:'head',bassDrum:'head'};
+const assemblies={timpani:'head',bassDrum:'head'};
 const ranks=['bourdon','principal','octave','mixture'];
 for(const id of ranks) graphs[id].play.soft=graphs[id].play.loud=.65;
 const hand=['conga','bongo','dayan','bayan','djembe','frame','shaker','tambourine'];
@@ -122,7 +106,7 @@ function role(op){
     return driver==='reed'?'WIND':null;
   }
   const family=describe(op);
-  return ['PIANO','GUITAR','bowed','freeReed','doubleReed','WIND','BRASS'].includes(family)?family:null;
+  return ['PIANO','GUITAR','bowed','freeReed','doubleReed','WIND','BRASS','flue'].includes(family)?family:null;
 }
 function build(meta,makeGraph){
   const models=[];
@@ -149,9 +133,22 @@ function build(meta,makeGraph){
         const [pressure,stiffness,tract]=reeds[i];
         return {...physical(4+i,pressure,43,tract,stiffness,98,sustained),type:'WIND',cons:55,breath:6};
       }));
-  ['Accordion','Harmonica','Reed organ'].forEach((name,i)=>
-    register(['accordion','harmonica','reedOrgan'][i],name,'freeReed',
-      ()=>physical(13+i,110,64,[86,122,114][i],20,84,sustained)));
+  const wind=(wave,o)=>({...physical(wave,o.pos,o.posY??50,o.posZ??0,o.damp??50,o.level??90,o.env??sustained),type:'WIND',cons:o.cons??55,breath:o.breath??8});
+  [['clarinet','Clarinet',8],['bassClarinet','Bass clarinet',9]].forEach(([id,name,wave])=>
+    register(id,name,'WIND',()=>wind(wave,{pos:104,posZ:36})));
+  // One air jet (AirJet.h) across six kinds of pipe.
+  [['flute','Flute',28],['piccolo','Piccolo',20],['recorder','Recorder',0],['panpipes','Pan pipes',0],['shakuhachi','Shakuhachi',30],['ocarina','Ocarina',10]].forEach(([id,name,pulse],i)=>
+    register(id,name,'flue',()=>wind(10+i,{pos:102,posY:64,posZ:pulse,cons:50,breath:30,env:{a:55,d:300,s:100,r:120}})));
+  // BANK all the way up is the first bank of tongues alone; the second beats against it (an accordion's tremolo), and on a harmonica is the drawn note.
+  [['accordion','Accordion',13,64],['harmonica','Harmonica',14,124],['reedOrgan','Reed organ',15,100],['melodica','Melodica',32,127]].forEach(([id,name,wave,bank])=>
+    register(id,name,'freeReed',()=>physical(wave,110,64,bank,0,84,sustained)));
+  // Registrations of one organ: STOPS on the pipes, DRAWBARS and ROTARY on the wheels.
+  const pipes=(pos,posZ=0)=>({...physical(34,pos,64,posZ,50,90,{a:0,d:100,s:100,r:110}),snap:50,cons:50,breath:30});
+  const wheels=(pos,posY,posZ,snap,breath)=>({...physical(33,pos,posY,posZ,50,90,{a:0,d:100,s:100,r:25}),snap,cons:0,breath});
+  [['pipeFlute','Pipe organ · Flute',0,30],['pipeOrgan','Pipe organ · Principals',72,0],['pipeFull','Pipe organ · Full',127,0]].forEach(([id,name,pos,shake])=>
+    register(id,name,'organ',()=>pipes(pos,shake)));
+  [['wheelsBallad','Tonewheel organ · Ballad',0,0,44,20,100],['wheelsJazz','Tonewheel organ · Jazz',32,90,44,25,100],['wheelsShout','Tonewheel organ · Shout',110,0,127,62,60]].forEach(([id,name,...set])=>
+    register(id,name,'organ',()=>wheels(...set)));
   ['Conga','Bongo','Tabla · Dayan','Tabla · Bayan','Djembe','Frame drum','Shaker','Tambourine'].forEach((name,i)=>
     register(hand[i],name,i<6?'head':'loose',
       ()=>physical(16+i,92,82,0,8,86,{a:0,d:1200,s:100,r:450})));
@@ -230,7 +227,8 @@ function build(meta,makeGraph){
 const material=[50,50,30, 55,68,35,50, 22,50,34,8, 50,50,50,65, 32,25,52,54, 0,0,0];
 function describe(o){
   if(o.type==='TABLE'&&o.table==='BASICS')return 'classic';
-  if(o.type==='WIND'&&o.wave>=4)return 'doubleReed';
+  if(o.type==='WIND'&&o.wave>=4&&o.wave!==8&&o.wave!==9)return o.wave<8?'doubleReed':'flue';
+  if(o.type==='PHYS'&&o.wave>=32)return o.wave===32?'freeReed':'organ';
   if(o.type==='PHYS'&&o.wave>=9&&o.wave<=23)
     return o.wave<=12?'bowed':o.wave<=15?'freeReed':o.wave<=21?'head':'loose';
   if(o.type==='PHYS'&&o.wave===3)return 'bell';

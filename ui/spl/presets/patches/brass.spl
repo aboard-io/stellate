@@ -314,7 +314,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL TRUMPET", cat: "BRASS",
   patch: {
-    filter: 0, slop: 4,
+    filter: 0, slop: 4, player: 50,
     ops: [{type: "BRASS", wave: 0, pos: 90, posY: 64, posZ: 0, damp: 50, breath: 0, snap: 0, cons: 70, env: {a: 30, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 84, delay: 500, depth: 25}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
@@ -326,7 +326,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL FLUGEL", cat: "BRASS",
   patch: {
-    filter: 0, slop: 4,
+    filter: 0, slop: 4, player: 50,
     ops: [{type: "BRASS", wave: 1, pos: 82, posY: 64, posZ: 0, damp: 39, breath: 0, snap: 0, cons: 50, env: {a: 40, d: 400, s: 100, r: 150}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 86, delay: 550, depth: 25}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
@@ -338,7 +338,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL TROMBONE", cat: "BRASS",
   patch: {
-    filter: 0, slop: 4,
+    filter: 0, slop: 4, player: 50,
     ops: [{type: "BRASS", wave: 2, pos: 90, posY: 64, posZ: 20, damp: 50, breath: 0, snap: 0, cons: 60, env: {a: 35, d: 400, s: 100, r: 150}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 84, delay: 600, depth: 20}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
@@ -350,7 +350,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL HORN", cat: "BRASS",
   patch: {
-    filter: 0, slop: 4,
+    filter: 0, slop: 4, player: 50,
     ops: [{type: "BRASS", wave: 3, pos: 86, posY: 64, posZ: 0, damp: 47, breath: 0, snap: 30, cons: 55, env: {a: 45, d: 400, s: 100, r: 200}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 84, delay: 700, depth: 15}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
@@ -362,7 +362,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL TUBA", cat: "BRASS",
   patch: {
-    filter: 0, slop: 4,
+    filter: 0, slop: 4, player: 50,
     ops: [{type: "BRASS", wave: 4, pos: 90, posY: 64, posZ: 0, damp: 50, breath: 0, snap: 0, cons: 65, env: {a: 40, d: 400, s: 100, r: 150}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 84, delay: 700, depth: 15}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
@@ -374,7 +374,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL HARMON TRUMPET", cat: "BRASS",
   patch: {
-    filter: 0, slop: 4,
+    filter: 0, slop: 4, player: 50,
     ops: [{type: "BRASS", wave: 0, pos: 80, posY: 64, posZ: 0, damp: 44, breath: 0, snap: 90, cons: 55, env: {a: 35, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 82, delay: 600, depth: 15}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
@@ -387,7 +387,7 @@ push(presets, patch({
 push(presets, patch({
   name: "MODEL BRASS SECTION", cat: "BRASS",
   patch: {
-    filter: 0, slop: 6, width: 70,
+    filter: 0, slop: 6, player: 50, width: 70,
     ops: [
       {type: "BRASS", wave: 0, level: 70, fine: -4, pan: -30, pos: 92, posY: 64, posZ: 0, damp: 52, breath: 0, snap: 0, cons: 72, env: {a: 28, d: 400, s: 100, r: 130}},
       {type: "BRASS", wave: 0, level: 66, fine: 5, pan: 30, pos: 86, posY: 60, posZ: 0, damp: 47, breath: 0, snap: 0, cons: 64, env: {a: 36, d: 400, s: 100, r: 140}},

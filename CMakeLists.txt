@@ -27,7 +27,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp src/stellate88/Bbd.cpp src/stellate88/Spatial.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
   src/stellate88/Prof.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Reverb.cpp src/stellate88/Remix.cpp src/stellate88/Eq.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartEq.cpp src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp
   src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/FmVoice.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
-  src/stellate88/Reed.cpp # (WIND: docs/WIND.md)
+  src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Tonewheel.cpp src/stellate88/Organ.cpp # (WIND: docs/WIND.md)
   src/stellate88/Brass.cpp # (BRASS: docs/WIND.md 9)
   src/stellate88/BuiltKind.cpp # (BUILT: docs/INSTRUMENT.md 11)
   src/stellate88/Vintage.cpp src/stellate88/FirEcho.cpp)
@@ -807,12 +807,22 @@ target_compile_options(s88portrender PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O
 target_link_libraries(s88portrender PRIVATE s88_musl_math)
 # THE FIT (docs/FIT.md): the modelled winds rendered and scored against recordings, their fitted constants searched
 # (node tools/fit/fit.mjs drives it). The BRASS and WIND models compiled again with S88_FIT, so FITP reads the job's values
-add_executable(s88fit tools/fit/fit.cpp src/stellate88/Brass.cpp src/stellate88/Reed.cpp)
+add_executable(s88fit tools/fit/fit.cpp src/stellate88/Brass.cpp src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/FreeReed.cpp src/stellate88/Organ.cpp)
 target_include_directories(s88fit PRIVATE src/stellate88)
 target_compile_definitions(s88fit PRIVATE S88_FIT)
 target_compile_options(s88fit PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
 find_package(Threads)
 target_link_libraries(s88fit PRIVATE s88_engine Threads::Threads)
+# notes through the whole engine to WAVs (tools/fit/play.cpp): what a preset sounds like
+add_executable(s88play tools/fit/play.cpp)
+target_include_directories(s88play PRIVATE src/stellate88)
+target_link_libraries(s88play PRIVATE s88_engine Threads::Threads)
+# the same with the fitted constants open to the job (tools/model_lab/tonefit.py searches with it)
+add_executable(s88playfit EXCLUDE_FROM_ALL tools/fit/play.cpp src/stellate88/Brass.cpp src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/FreeReed.cpp src/stellate88/Organ.cpp)
+target_include_directories(s88playfit PRIVATE src/stellate88)
+target_compile_definitions(s88playfit PRIVATE S88_FIT)
+target_compile_options(s88playfit PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
+target_link_libraries(s88playfit PRIVATE s88_engine Threads::Threads)
 
 # =============================================================================
 # Open-Source Quality Suites (Surge XT / Shortcircuit XT / Airwindows patterns)
