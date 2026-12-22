@@ -1259,6 +1259,13 @@ stillness).
   end: +10 to +23 dB over 8 kHz. Each now falls off above its own size (6 kHz; 3.2 kHz).
 - **Saxophones over their range** speak at every velocity to 40 semitones over the lowest note: up there the reed speaks only
   near one breath, so the player keeps to it and the loudness follows by the gain.
+- **Blown past fortissimo, brass went a semitone sharp and rough** (BREATH 127, velocity 100: every key of the trumpet, 17 of
+  18 of the trombone's). The lips' breath now levels off there; what is over it is heard as edge (the steepening) and
+  loudness. Every key tested holds within 40 cents, all but the horn's within 26.
+- **The softest touches were silent** on brass, clarinets, low saxophones and free reeds. The player's breath has a floor a
+  little over what the note needs to speak, and the loudness goes on falling under it by the gain.
+- **The trumpet's mutes were hardly quieter than its bell** once the horn was brighter: they are 5 to 9 dB down now.
+- **TONGUE under 50** (no preset is there) starts a brass note on the breath, over a tenth of a second.
 
 ## Sources
 
