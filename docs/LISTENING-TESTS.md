@@ -6,6 +6,7 @@ good as the listening behind it, and **so far nobody has listened**. Until someo
 ## Listen
 
     node tools/listen.mjs --session first     # the first session, already prepared
+    node tools/listen.mjs --session new-recordings  # the oud, koto and others heard against the library below
     node tools/listen.mjs                     # later: go on with the newest unfinished session
     node tools/listen.mjs flute nylon         # a session of these instruments, with this tree's engine
     node tools/listen.mjs report              # what the answers say
@@ -104,11 +105,11 @@ Each change shows where it should. The old distance for held notes hardly sees a
 places: a general dulling of the highs moves the total by only 0.3, less than the floor, where the old distance sees it plainly; and added noise shows in
 tone as much as in noise. Keep the old distance beside the new one.
 
-Two takes of one note stand about 1.0 apart by the total (0.2 to 1.9 over the 36 instruments that have them).
-By the old distance 31 of 80 models already stood nearer to their recordings than two real sounds do to each other, which is why it could
+Two takes of one note stand about 1.0 apart by the total (0.2 to 2.6 over the 39 sets of recordings that have them).
+By the old distance 39 of 92 rows below already stood nearer to their recordings than two real sounds do to each other, which is why it could
 no longer say what to fix; by the new one, two do.
 
-The orders differ. Over all instruments the two agree only loosely (rank correlation 0.5, and 0.1 to 0.4 within the held and the
+The orders differ. Over all instruments the two agree only loosely (rank correlation 0.6, and 0.3 to 0.4 within the held and the
 struck once the floor is taken off). The new score thinks worse of the piccolo, tuba, trombone and horn (attacks and joins), and of the kicks
 (two real strokes are very alike, so little is forgiven); it thinks better of the accordion, clarinet, cello and English horn, whose partials are
 far off in dB but less so weighed by loudness and against how much two takes differ.
@@ -120,11 +121,27 @@ worse, by 0.4 to 0.6: the first thing to ask a listener about.
 
 The models move too little. On nine of eighteen instruments looked at more closely, up to six notes each, the picture ripples 3 to 19 dB less than the recording's
 at 4 to 8 Hz: violin, viola, bowed bass, celesta, crotales, steel pan, sitar, nylon guitar and plucked bass. For the struck and
-plucked that is beating between near partials; for the bowed, vibrato and the bow's own unevenness. Some of a recording's
+plucked that is beating between near partials. For the violin it is mostly vibrato, which its preset does not play: against one fiddle, modulation is 6.6
+steps when the player uses vibrato and 1.9 when not. So judge a bowed or blown model's tone against plain notes, and vibrato apart. Some of a recording's
 ripple is its room, so this wants an ear before it is acted on. Second is tone, on the timpani (a hard stroke does not bring up
 its upper partials), mandolin and steel pan. Third is the attack of the brass, double reeds and bass clarinet.
 
+### Which recordings
+
+`tools/model_lab/heard.py` lists each instrument's. Most are dry, open recordings in `~/dev/stellate-ref`. Seven instruments with no other (oud, koto,
+hammered dulcimer, shakuhachi, pan pipes, music box, melodica) use the sampler library that comes with GarageBand and Logic, where it is installed;
+four more have it as a second set, shown as its own row. It is read where it lies, for study, and must never be copied into the repository or
+published. A prepared session holds clips of it, so sessions stay on this Mac. Trust it less:
+
+- Its notes are cut close at the start, and looped or faded at the end, so attacks are a little hard and releases are not scored.
+- All but the koto, dulcimer, shakuhachi and pan pipes are brought to one peak a note, so their level is not scored and no softening line is made of them.
+- Stereo is wide on some (one channel is used), with some room. The melodica is a toy one. The music box and melodica are compressed files.
+- What "p" and "f" mean in the oud's and sitar's names is a guess: soft and loud.
+- The dulcimer's names are two octaves low and the tenor's one, which is put right; notes whose pitch does not match are left out.
+
 ### Every instrument, worst first
+
+A second set is another player and instrument, not another take, so a gap between an instrument's two rows is as much the recordings' as the model's.
 
 Engine of 22 December 2026 (engine file `aa33ca19717d`), up to ten notes an instrument. Ordered by *over*, the score less the floor. "Hurts most" gives the
 two terms with the most weighed distance over their floors, in steps, with the floor in brackets. *Old* is the fitters' own distance in dB:
@@ -133,85 +150,97 @@ harmonics for held notes, bands over time for the rest, so the two kinds don't c
 | | Score | Floor | Over | Old | Hurts most |
 |---|---|---|---|---|---|
 | Steel pan | 2.6 | 0.7 | 2.0 | 9.6 | modulation 3.9 (0.4), tone 5.1 (1.5) |
-| Mandolin | 2.9 | 1.1* | 1.7 | 9.9 | tone 6.3 (1.8), course 5.3 (2.3) |
-| Crotales | 2.8 | 1.2* | 1.6 | 10.1 | modulation 5.9 (1.5), tone 6.0 (1.7) |
+| Hammered dulcimer | 2.8 | 1.0 | 1.8 | 10.8 | tone 7.0 (1.5), course 4.1 (1.6) |
+| Mandolin | 2.9 | 1.1* | 1.8 | 9.9 | tone 6.3 (1.8), course 5.3 (2.2) |
+| Crotales | 2.8 | 1.2* | 1.6 | 10.1 | modulation 5.9 (1.4), tone 6.0 (1.7) |
+| Melodica (against a toy one) | 2.0 | 0.4 | 1.6 | 8.7 | tone 5.0 (0.4), attack time 6.0 (0.3) |
 | Timpani | 2.5 | 0.9 | 1.6 | 9.2 | tone 6.5 (1.0), noise 2.1 (0.4) |
 | Double bass, plucked | 2.1 | 0.6 | 1.5 | 5.6 | tone 3.5 (0.9), modulation 2.4 (0.3) |
 | Violin | 2.9 | 1.4 | 1.5 | 8.2 | modulation 8.0 (1.5), tone 6.3 (1.6) |
 | Sitar | 2.4 | 1.0* | 1.4 | 5.7 | modulation 4.3 (0.7), tone 4.0 (1.6) |
 | Celesta | 2.1 | 0.7 | 1.4 | 6.8 | modulation 5.2 (0.9), tone 2.6 (1.2) |
-| Nylon guitar | 2.4 | 1.2* | 1.3 | 7.8 | tone 4.9 (2.2), noise 4.2 (1.0) |
+| Violin, against a fiddle | 2.7 | 1.4* | 1.4 | 7.6 | modulation 6.6 (1.1), tone 5.1 (2.1) |
+| Oud | 2.5 | 1.2* | 1.3 | 7.6 | tone 5.5 (1.7), noise 2.9 (0.7) |
+| Nylon guitar | 2.4 | 1.1* | 1.3 | 7.8 | tone 4.9 (2.2), noise 4.2 (1.0) |
 | Piccolo | 2.2 | 0.9* | 1.3 | 1.8 | modulation 3.7 (0.8), attack time 4.5 (1.0) |
 | Double bass, bowed | 2.7 | 1.4 | 1.3 | 12.7 | modulation 3.2 (0.9), tone 4.4 (1.8) |
+| Tenor saxophone, second set | 1.9 | 0.7* | 1.2 | 11.6 | tone 5.8 (1.9), attack time 4.0 (0.3) |
 | Room kick | 1.7 | 0.4 | 1.2 | 4.4 | modulation 2.4 (0.3), tone 2.5 (0.7) |
 | Glockenspiel | 2.1 | 0.9* | 1.2 | 7.0 | tone 3.7 (1.4), modulation 3.2 (1.0) |
-| Jazz snare | 1.6 | 0.4* | 1.2 | 4.5 | tone 2.5 (0.8), course 2.1 (0.5) |
 | Bassoon | 2.0 | 0.8 | 1.2 | 7.2 | tone 4.0 (1.4), attack time 3.4 (0.4) |
+| Jazz snare | 1.6 | 0.4* | 1.2 | 4.5 | tone 2.5 (0.8), course 2.1 (0.6) |
+| Koto | 2.2 | 1.0* | 1.2 | 8.9 | tone 5.4 (1.9), course 3.6 (1.5) |
+| Sitar, second set | 2.6 | 1.4* | 1.2 | 7.3 | modulation 4.9 (0.9), tone 4.3 (2.7) |
+| Shakuhachi | 2.1 | 0.9* | 1.2 | 11.9 | tone 5.6 (1.7), noise 2.7 (0.5) |
+| Pan pipes | 2.2 | 1.0* | 1.2 | 6.8 | modulation 3.8 (1.1), tone 3.5 (1.5) |
 | Bass clarinet | 2.0 | 0.9 | 1.1 | 7.3 | tone 3.7 (1.1), attack time 3.7 (0.6) |
-| Ride cymbal | 2.2 | 1.0* | 1.1 | 5.2 | noise 5.8 (2.0), attack time 2.2 (0.2) |
-| Pipe organ, principals | 2.2 | 1.1* | 1.1 | 6.5 | tone 4.8 (1.7), attack time 3.0 (0.6) |
+| Pipe organ, principals | 2.2 | 1.1* | 1.1 | 6.5 | tone 4.8 (1.7), modulation 2.6 (1.0) |
+| Ride cymbal | 2.2 | 1.1* | 1.1 | 5.2 | noise 5.8 (2.0), attack time 2.2 (0.2) |
 | Grand piano (MODEL GRAND) | 2.0 | 0.9* | 1.1 | 8.7 | tone 3.7 (1.4), noise 2.4 (0.3) |
-| Harmonium | 1.8 | 0.8* | 1.1 | 7.5 | modulation 4.1 (1.1), tone 3.1 (0.9) |
+| Harmonium | 1.8 | 0.7* | 1.1 | 7.5 | modulation 4.1 (1.1), tone 3.1 (0.9) |
 | Jazz kick | 1.3 | 0.2 | 1.1 | 2.9 | tone 2.2 (0.3), noise 1.7 (0.2) |
+| Violin, against a fiddle without vibrato | 2.1 | 1.0* | 1.1 | 9.2 | tone 5.9 (2.1), modulation 1.9 (0.5) |
 | Upright piano | 2.0 | 0.9* | 1.0 | 6.7 | modulation 3.0 (0.7), tone 3.0 (1.7) |
 | Electric grand | 1.9 | 0.9* | 1.0 | 5.3 | modulation 4.3 (0.8), tone 2.6 (1.1) |
+| English horn, second set | 2.0 | 1.0* | 1.0 | 7.6 | attack time 4.5 (1.1), modulation 3.1 (1.0) |
+| Electric bass, pick | 1.6 | 0.6* | 1.0 | 4.0 | tone 3.1 (0.9), course 1.8 (0.7) |
 | Recorder | 2.4 | 1.4* | 1.0 | 10.9 | modulation 5.0 (1.1), tone 6.0 (2.8) |
-| Electric bass, pick | 1.6 | 0.6* | 1.0 | 4.0 | tone 3.1 (0.9), noise 1.8 (0.4) |
 | Tuba | 2.0 | 1.0 | 1.0 | 4.7 | attack time 5.1 (1.5), tone 4.2 (1.8) |
-| Floor tom | 1.5 | 0.6* | 1.0 | 5.0 | course 2.8 (0.8), tone 2.3 (0.9) |
+| Floor tom | 1.5 | 0.6* | 0.9 | 5.0 | course 2.8 (0.8), tone 2.3 (1.0) |
 | Electric bass, fingers | 1.3 | 0.4 | 0.9 | 4.1 | tone 2.4 (0.7), modulation 1.3 (0.2) |
 | Kalimba | 1.9 | 1.0 | 0.9 | 7.9 | tone 4.6 (2.7), course 2.3 (0.8) |
-| Triangle | 2.4 | 1.5* | 0.9 | 5.2 | noise 7.7 (0.8), course 2.5 (1.2) |
 | Cajon | 1.6 | 0.7 | 0.9 | 3.9 | tone 2.6 (1.1), course 2.1 (0.9) |
 | Viola | 2.8 | 1.9 | 0.9 | 6.2 | modulation 6.3 (1.3), joins 3.5 (0.9) |
-| Rack tom | 1.7 | 0.8* | 0.9 | 4.6 | course 2.0 (0.7), tone 2.2 (1.0) |
 | Contrabassoon | 1.9 | 1.0 | 0.9 | 6.9 | tone 4.2 (0.8), attack time 3.2 (1.0) |
+| Rack tom | 1.7 | 0.8* | 0.9 | 4.6 | course 2.0 (0.7), tone 2.2 (1.1) |
+| Triangle | 2.4 | 1.5* | 0.9 | 5.2 | noise 7.7 (0.9), course 2.5 (1.2) |
+| Soprano saxophone | 1.7 | 0.8* | 0.9 | 7.5 | tone 3.2 (1.1), modulation 2.2 (0.5) |
 | Oboe | 1.8 | 1.0 | 0.9 | 7.0 | attack time 5.2 (1.1), tone 3.1 (1.0) |
 | Room snare | 1.3 | 0.4 | 0.9 | 4.3 | attack time 1.8 (0.0), course 1.5 (0.4) |
-| Soprano saxophone | 1.7 | 0.8* | 0.9 | 7.5 | tone 3.2 (1.1), modulation 2.2 (0.5) |
-| Xylophone | 1.4 | 0.6* | 0.8 | 5.9 | noise 3.7 (0.4), tone 3.3 (1.3) |
+| Xylophone | 1.4 | 0.6* | 0.9 | 5.9 | noise 3.7 (0.4), tone 3.3 (1.3) |
 | Trombone | 1.7 | 0.8 | 0.8 | 4.1 | joins 2.9 (0.4), tone 2.3 (1.1) |
-| Side stick | 1.5 | 0.7* | 0.8 | 3.8 | course 2.1 (0.8), tone 2.4 (1.4) |
 | Grand piano (STRUCK GRAND) | 1.7 | 0.9* | 0.8 | 6.4 | tone 3.2 (1.4), modulation 2.3 (0.7) |
+| Side stick | 1.5 | 0.7* | 0.8 | 3.8 | course 2.1 (0.8), level 3.6 (0.4) |
 | Tabla, right hand | 1.8 | 1.0 | 0.8 | 7.0 | tone 4.2 (2.0), course 2.6 (0.8) |
-| Baritone saxophone | 1.7 | 0.9* | 0.8 | 5.5 | attack time 4.8 (1.2), tone 2.7 (1.6) |
+| Baritone saxophone | 1.7 | 0.9* | 0.8 | 5.5 | attack time 4.8 (1.3), tone 2.7 (1.6) |
 | Ukulele | 1.9 | 1.2* | 0.8 | 4.9 | modulation 2.7 (1.0), noise 2.7 (0.7) |
 | French horn | 1.8 | 1.0 | 0.8 | 3.5 | tone 2.9 (0.6), noise 1.5 (0.3) |
-| Vibraphone | 1.3 | 0.6* | 0.7 | 4.8 | tone 2.6 (1.0), noise 2.1 (0.5) |
+| Vibraphone | 1.3 | 0.6* | 0.7 | 4.8 | tone 2.6 (0.9), noise 2.1 (0.5) |
+| Harp | 1.9 | 1.1* | 0.7 | 5.6 | modulation 3.3 (0.9), tone 3.1 (1.7) |
+| Pianet | 1.3 | 0.6* | 0.7 | 5.6 | tone 2.6 (1.0), level 2.6 (0.4) |
 | English horn | 1.6 | 0.9 | 0.7 | 9.6 | tone 4.2 (2.1), joins 1.8 (0.6) |
-| Pianet | 1.3 | 0.6* | 0.7 | 5.6 | tone 2.6 (1.0), level 2.6 (0.3) |
-| Harp | 1.9 | 1.2* | 0.7 | 5.6 | modulation 3.3 (0.9), tone 3.1 (1.7) |
 | Tenor saxophone | 1.8 | 1.1* | 0.7 | 7.8 | tone 4.2 (2.0), modulation 2.0 (0.8) |
 | Darbuka | 1.4 | 0.8 | 0.7 | 5.4 | tone 2.8 (1.8), course 1.7 (0.8) |
 | Marimba | 1.4 | 0.7* | 0.7 | 5.4 | tone 2.6 (1.2), noise 1.7 (0.7) |
 | Tine electric piano | 1.2 | 0.6* | 0.6 | 5.5 | tone 2.5 (1.1), noise 1.3 (0.4) |
 | Harpsichord | 1.5 | 0.9* | 0.6 | 6.3 | tone 3.3 (1.8), modulation 1.6 (0.4) |
-| Frame drum | 1.5 | 0.9 | 0.6 | 4.8 | noise 1.6 (0.3), modulation 1.3 (0.5) |
 | Reed electric piano | 1.4 | 0.9* | 0.6 | 6.5 | tone 2.5 (0.9), level 2.5 (0.1) |
+| Frame drum | 1.5 | 0.9 | 0.6 | 4.8 | noise 1.6 (0.3), modulation 1.3 (0.5) |
 | Ocarina | 1.3 | 0.8* | 0.6 | 5.3 | modulation 2.1 (1.1), tone 1.9 (1.0) |
-| Tubular bells | 1.4 | 0.9* | 0.5 | 5.0 | modulation 1.5 (0.5), noise 1.7 (0.5) |
-| Tabla, left hand | 1.3 | 0.8* | 0.5 | 4.9 | course 1.9 (0.7), tone 2.6 (1.8) |
+| Tubular bells | 1.4 | 0.8* | 0.5 | 5.0 | modulation 1.5 (0.5), noise 1.7 (0.5) |
 | Cello | 2.1 | 1.6 | 0.5 | 9.5 | modulation 4.2 (1.5), tone 3.6 (1.8) |
 | Flute | 1.8 | 1.3 | 0.5 | 4.8 | modulation 2.7 (1.3), attack time 3.1 (1.2) |
 | Bongo | 1.5 | 1.0 | 0.5 | 4.9 | modulation 1.6 (0.4), course 1.7 (0.8) |
-| Pipe organ, flute stop | 1.4 | 0.9* | 0.5 | 5.2 | tone 2.8 (1.7), level 2.4 (0.7) |
-| Shaker | 1.5 | 1.0* | 0.5 | 5.4 | tone 2.8 (1.7), course 2.1 (1.2) |
+| Tabla, left hand | 1.3 | 0.8* | 0.5 | 4.9 | course 1.9 (0.7), tone 2.6 (1.9) |
+| Pipe organ, flute stop | 1.4 | 0.9* | 0.5 | 5.2 | tone 2.8 (1.7), level 2.4 (0.8) |
 | Electric guitar, clean | 1.2 | 0.7 | 0.5 | 4.4 | tone 3.1 (1.9), level 2.5 (0.3) |
 | Trumpet | 1.6 | 1.1 | 0.5 | 3.3 | attack time 4.5 (1.0), joins 2.6 (1.7) |
 | Clarinet | 1.6 | 1.1 | 0.5 | 8.3 | tone 4.0 (2.2), attack shape 3.6 (1.7) |
-| Wood block | 1.6 | 1.2* | 0.4 | 6.0 | noise 2.1 (0.7), modulation 1.3 (0.5) |
+| Shaker | 1.5 | 1.1* | 0.5 | 5.4 | tone 2.8 (1.8), course 2.1 (1.2) |
 | Conga | 1.4 | 1.0 | 0.4 | 4.0 | modulation 1.9 (0.7), course 1.9 (0.9) |
+| Wood block | 1.6 | 1.2* | 0.4 | 6.0 | noise 2.1 (0.7), modulation 1.3 (0.5) |
 | Closed hat | 1.1 | 0.8 | 0.4 | 4.6 | tone 2.4 (1.3), modulation 0.9 (0.5) |
 | Banjo | 2.0 | 1.7 | 0.4 | 5.3 | modulation 3.1 (1.7), noise 2.8 (1.7) |
-| Crash cymbal | 2.0 | 1.7* | 0.3 | 4.7 | course 2.1 (1.5), level 5.0 (2.7) |
+| Crash cymbal | 2.0 | 1.8* | 0.3 | 4.7 | course 2.1 (1.5), level 5.0 (2.6) |
 | Alto saxophone | 1.7 | 1.5 | 0.3 | 6.5 | joins 2.5 (1.0), release 4.0 (2.1) |
-| Tambourine | 1.7 | 1.5* | 0.2 | 4.6 | tone 2.5 (1.6), noise 1.7 (0.7) |
-| Steel guitar | 1.5 | 1.3* | 0.2 | 3.9 | attack time 0.9 (0.3), noise 1.5 (1.0) |
+| Steel guitar | 1.5 | 1.2* | 0.2 | 3.9 | attack time 0.9 (0.4), noise 1.5 (1.0) |
+| Tambourine | 1.7 | 1.5* | 0.2 | 4.6 | tone 2.5 (1.7), noise 1.7 (0.7) |
 | Accordion | 1.4 | 1.2 | 0.2 | 8.9 | tone 5.0 (3.9), noise 0.9 (0.4) |
-| Open hat | 1.4 | 1.2* | 0.1 | 4.2 | noise 1.5 (0.7), tone 2.5 (2.0) |
-| Claves | 1.6 | 1.4* | 0.1 | 6.2 | attack shape 1.3 (0.7), tone 3.5 (3.1) |
+| Music box | 2.8 | 2.6 | 0.1 | 10.3 | course 5.1 (1.7), modulation 2.0 (0.8) |
+| Open hat | 1.4 | 1.3* | 0.1 | 4.2 | noise 1.5 (0.7), course 2.1 (1.6) |
+| Claves | 1.6 | 1.5* | 0.1 | 6.2 | attack shape 1.3 (0.7), modulation 1.7 (1.5) |
 | Harmonica | 1.6 | 1.8 | -0.1 | 6.8 | unsteady 0.9 (0.4), attack shape 3.1 (2.7) |
-| Cowbell | 1.6 | 2.2* | -0.5 | 5.1 | modulation 1.7 (0.8), course 2.0 (1.6) |
+| Cowbell | 1.6 | 2.2* | -0.6 | 5.1 | modulation 1.7 (0.8), course 2.0 (1.6) |
 
 \* No second take of a note: from neighbouring keys or strengths, eased, or (piccolo) its family's.
 
@@ -219,7 +248,7 @@ Differences of a few tenths in *over* mean nothing. Three warnings. The accordio
 of reeds, as recorded. Drums are held to the drum that was recorded, which may be tuned otherwise. And a recording's room counts as part
 of it wherever it is louder than the hiss.
 
-Not in the table, having no recording of their own: Djembe (its fit borrowed a small darbuka), Flugelhorn, Pan pipes, Shakuhachi, Melodica, Tonewheel organ, Clavinet, Music box, Oud, Koto, Dulcimer, Brush snare, Church bell, Singing voices.
+Not in the table, having no recording of their own: Djembe (its fit borrowed a small darbuka), Flugelhorn, Tonewheel organ, Clavinet, Brush snare, Church bell, Singing voices.
 
 ### Sources
 
