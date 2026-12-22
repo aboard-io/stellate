@@ -25,6 +25,10 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
   - `keyRemap`: a hook the desk's logic fills, for a key's remap when tracks move.
 - **`S88Names`**: names the machine gives: scenes (`sceneNames`), copies (`copyName`), `nameFor`.
 - **`S88Fold`**: a pattern folded to the notes it plays (`notes`, `len`).
+- **`S88SongSpl`**: a song as an SPL script.
+  - `write(song, {about})`: the script that makes it, a line a bar.
+  - `build(value)`: the song from what a script gives `song.put`, or an error in plain words.
+  - `alone(src)`: true for a script that only puts a song. `plain(song)`: a song to compare.
 
 ## Files
 

@@ -1,0 +1,181 @@
+# GENERAL MIDI: 100 BPM, C MAJOR, 5 tracks, 24 bars
+# THE GM CARD: its drum kit, a fingered bass, a grand piano, strings and a flute, five of its 128 programs. An
+# extra: opening it puts the card in, 9 MB fetched then.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "GENERAL MIDI", bpm: 100, scale: "MAJOR", machine: {gm: 1}, prog: {text: "I vi IV V", bars: 1},
+  id: "demo-general-midi",
+  fx: [
+    {type: "ECHO", p: [50, 45, 55, 10], ret: 70, sync: 1, div: 3},
+    {type: "ENSEMBLE", p: [30, 50, 80, 60], ret: 60, sync: 0},
+    {type: "HALL", p: [50, 15, 50, 70], ret: 75, sync: 0},
+  ],
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "CHORDS",
+    chords: [
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "vi", q: "MIN", inv: 0, beats: 4},
+      {deg: "IV", q: "MAJ", inv: 0, beats: 4}, {deg: "V", q: "MAJ", inv: 0, beats: 4},
+    ],
+    home: {deg: "I", q: "MAJ", inv: 0, beats: 4},
+  },
+  {
+    id: "p2", name: "CHORDS @2",
+    chords: [
+      {deg: "vi", q: "MIN", inv: 0, beats: 4}, {deg: "IV", q: "MAJ", inv: 0, beats: 4},
+      {deg: "V", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+    ],
+    home: {deg: "vi", q: "MIN", inv: 0, beats: 4},
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "KEYS", color: "YELLOW", pats: [-1, -1, 0, 0, -1], prog: "p1"},
+  {id: "s2", name: "BAND", color: "GREEN", pats: [0, 0, 0, 0, 0], prog: "p1"},
+  {id: "s3", name: "FILL", color: "t2", pats: [1, 0, 0, 0, -1], prog: "p1"},
+  {id: "s4", name: "BUILD", color: "t3", pats: [0, 0, 0, 0, -1], prog: "p2"},
+  {id: "s5", name: "FILL 2", color: "t4", pats: [1, 0, 0, 0, 0], prog: "p1"},
+  {id: "s6", name: "CHORUS", color: "t5", pats: [0, 0, 0, 0, 0], prog: "p2"},
+  {id: "s7", name: "FILL 3", color: "t6", pats: [1, -1, 0, 0, -1], prog: "p1"},
+  {id: "s8", name: "OUTRO", color: "t7", pats: [-1, -1, 0, 0, -1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 4}, # KEYS
+  {scene: "s3", bars: 1}, # FILL
+  {scene: "s4", bars: 3}, # BUILD
+  {scene: "s2", bars: 4}, # BAND
+  {scene: "s5", bars: 1}, # FILL 2
+  {scene: "s6", bars: 7}, # CHORUS
+  {scene: "s7", bars: 1}, # FILL 3
+  {scene: "s8", bars: 3}, # OUTRO
+]
+
+# ---- 1 GM DRUMS
+let gm_drums = {name: "GM DRUMS", mode: "POLY", level: 90, sends: [0, 0, 12], follow: "OFF"}
+gm_drums.patterns = [
+  {name: "GROOVE", len: 16, notes: [
+    [0, "C2", 1, 112], [0, "F#2", 1, 76], [2, "F#2", 1, 76], [4, "D2", 1, 104], [4, "F#2", 1, 76],
+    [6, "C2", 1, 112], [6, "F#2", 1, 76], [8, "F#2", 1, 76], [10, "C2", 1, 112], [10, "F#2", 1, 76],
+    [12, "D2", 1, 104], [12, "F#2", 1, 76], [14, "A#2", 1, 84],
+  ]},
+  {name: "CRASH", len: 16, notes: [
+    [0, "C2", 1, 112], [0, "C#3", 1, 110], [2, "F#2", 1, 76], [4, "D2", 1, 104], [4, "F#2", 1, 76],
+    [6, "C2", 1, 112], [6, "F#2", 1, 76], [8, "F#2", 1, 76], [10, "C2", 1, 112], [10, "F#2", 1, 76],
+    [12, "D2", 1, 104], [12, "F#2", 1, 76], [14, "A#2", 1, 84],
+  ]},
+]
+
+# ---- 2 BASS
+let bass = {name: "BASS", mode: "MONO", level: 86, follow: "OFF"}
+bass.patterns = [
+  {name: "LINE", len: 64, notes: [
+    [0, "C2", 3, 110], [6, "C2", 2, 96], [10, "G2", 2], [14, "C3", 2, 92],
+    [16, "A1", 3, 110], [22, "A1", 2, 96], [26, "E2", 2], [30, "A2", 2, 92],
+    [32, "F2", 3, 110], [38, "F2", 2, 96], [42, "C3", 2], [46, "F3", 2, 92],
+    [48, "G2", 3, 110], [54, "G2", 2, 96], [58, "D3", 2], [62, "G3", 2, 92],
+  ]},
+]
+
+# ---- 3 PIANO
+let piano = {name: "PIANO", mode: "POLY", level: 78, sends: [0, 0, 25], follow: "OFF"}
+piano.patterns = [
+  {name: "COMP", len: 64, notes: [
+    [0, "C4", 5, 96], [0, "E4", 5, 96], [0, "G4", 5, 96], [6, "C4", 3, 82], [6, "E4", 3, 82], [6, "G4", 3, 82],
+    [10, "C4", 3, 82], [10, "E4", 3, 82], [10, "G4", 3, 82],
+    [16, "A3", 5, 96], [16, "C4", 5, 96], [16, "E4", 5, 96], [22, "A3", 3, 82], [22, "C4", 3, 82],
+    [22, "E4", 3, 82], [26, "A3", 3, 82], [26, "C4", 3, 82], [26, "E4", 3, 82],
+    [32, "A3", 5, 96], [32, "C4", 5, 96], [32, "F4", 5, 96], [38, "A3", 3, 82], [38, "C4", 3, 82],
+    [38, "F4", 3, 82], [42, "A3", 3, 82], [42, "C4", 3, 82], [42, "F4", 3, 82],
+    [48, "G3", 5, 96], [48, "B3", 5, 96], [48, "D4", 5, 96], [54, "G3", 3, 82], [54, "B3", 3, 82],
+    [54, "D4", 3, 82], [58, "G3", 3, 82], [58, "B3", 3, 82], [58, "D4", 3, 82],
+  ]},
+]
+
+# ---- 4 STRINGS
+let strings = {name: "STRINGS", mode: "POLY", color: "TEAL", level: 66, sends: [0, 10, 40], follow: "OFF"}
+strings.patterns = [
+  {name: "PAD", len: 64, notes: [
+    [0, "C3", 16, 84], [0, "E3", 16, 84], [0, "G3", 16, 84],
+    [16, "A2", 16, 84], [16, "C3", 16, 84], [16, "E3", 16, 84],
+    [32, "A2", 16, 84], [32, "C3", 16, 84], [32, "F3", 16, 84],
+    [48, "G2", 16, 84], [48, "B2", 16, 84], [48, "D3", 16, 84],
+  ]},
+]
+
+# ---- 5 FLUTE
+let flute = {name: "FLUTE", mode: "MONO", color: "GREEN", level: 74, sends: [20, 0, 35], follow: "OFF"}
+flute.patterns = [
+  {name: "TUNE", len: 64, notes: [
+    [0, "G5", 6], [6, "E5", 2], [8, "F5", 2], [10, "G5", 6],
+    [16, "A5", 6], [22, "G5", 2], [24, "E5", 8],
+    [32, "F5", 4], [36, "E5", 2], [38, "D5", 2], [40, "C5", 8],
+    [48, "D5", 6], [54, "E5", 2], [56, "D5", 8],
+  ]},
+]
+
+# ---- the sounds
+# GM DRUMS
+gm_drums.patch = {
+  name: "GM DRUMS", filter: 0,
+  ops: [
+    {
+      type: "SAMPLE", wave: 2, sample: "GM DRUMS", rrMode: 0, vel: 70, env: {a: 0, d: 8000, s: 100, r: 3000},
+      table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+  ],
+}
+
+# BASS
+bass.patch = {
+  name: "GM ELECTRIC BASS (FINGER", filter: 0,
+  ops: [
+    {
+      type: "SAMPLE", wave: 2, sample: "GM 034 ELECTRIC BASS (FINGER)", rrMode: 0, vel: 70,
+      env: {a: 0, d: 5000, s: 0, r: 350}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+  ],
+}
+
+# PIANO
+piano.patch = {
+  name: "GM ACOUSTIC GRAND PIANO", filter: 0,
+  ops: [
+    {
+      type: "SAMPLE", wave: 2, sample: "GM 001 ACOUSTIC GRAND PIANO", rrMode: 0, vel: 70,
+      env: {a: 0, d: 5000, s: 0, r: 350}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+  ],
+}
+
+# STRINGS
+strings.patch = {
+  name: "GM STRING ENSEMBLE 1", filter: 0,
+  ops: [
+    {
+      type: "SAMPLE", wave: 2, sample: "GM 049 STRING ENSEMBLE 1", rrMode: 0, vel: 70, env: {s: 100, r: 600},
+      table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+  ],
+}
+
+# FLUTE
+flute.patch = {
+  name: "GM FLUTE", filter: 0,
+  ops: [
+    {
+      type: "SAMPLE", wave: 2, sample: "GM 074 FLUTE", rrMode: 0, vel: 70, env: {s: 100, r: 250}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+  ],
+}
+
+data.tracks = [gm_drums, bass, piano, strings, flute]
+song.put value=data

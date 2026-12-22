@@ -74,7 +74,8 @@
     "S88Fold",
     "S88Schema",
     "S88Edits",
-    "S88Doc"
+    "S88Doc",
+    "S88SongSpl"
    ],
    "uses": [
     "engine",
@@ -86,7 +87,8 @@
     "fold.js",
     "schema.js",
     "edits.js",
-    "store.js"
+    "store.js",
+    "song-spl.js"
    ]
   },
   {

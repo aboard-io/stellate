@@ -1,0 +1,267 @@
+# CHOIR: 72 BPM, F MAJOR, 5 tracks, 24 bars
+# A hymn for four singers: soprano, alto, tenor and bass.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "CHOIR", bpm: 72, key: 5, scale: "MAJOR", prog: {text: "I V I I IV I V I vi V I V7 I IV I I", bars: 1},
+  id: "demo-choir", mix: {gain: 1.71},
+  fx: [
+    {type: "ECHO", p: [50, 35, 50, 5], ret: 70, sync: 1, div: 5},
+    {type: "ENSEMBLE", p: [30, 50, 80, 60], ret: 60, sync: 0},
+    {type: "HALL", p: [85, 30, 45, 90], ret: 80, sync: 0},
+  ],
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "CHORDS",
+    chords: [
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "V", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+      {deg: "IV", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+      {deg: "V", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+      {deg: "vi", q: "MIN", inv: 0, beats: 4}, {deg: "V", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "V", q: "7", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "IV", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+    ],
+    home: {deg: "I", q: "MAJ", inv: 0, beats: 4},
+  },
+  {
+    id: "p2", name: "CHORDS @5",
+    chords: [
+      {deg: "IV", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+      {deg: "V", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+      {deg: "vi", q: "MIN", inv: 0, beats: 4}, {deg: "V", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "V", q: "7", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "IV", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "V", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+    ],
+    home: {deg: "IV", q: "MAJ", inv: 0, beats: 4},
+  },
+  {
+    id: "p3", name: "CHORDS @9",
+    chords: [
+      {deg: "vi", q: "MIN", inv: 0, beats: 4}, {deg: "V", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "V", q: "7", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "IV", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "V", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+      {deg: "IV", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+      {deg: "V", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+    ],
+    home: {deg: "vi", q: "MIN", inv: 0, beats: 4},
+  },
+  {
+    id: "p4", name: "CHORDS @13",
+    chords: [
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "IV", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "V", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+      {deg: "IV", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+      {deg: "V", q: "MAJ", inv: 0, beats: 4}, {deg: "I", q: "MAJ", inv: 0, beats: 4},
+      {deg: "vi", q: "MIN", inv: 0, beats: 4}, {deg: "V", q: "MAJ", inv: 0, beats: 4},
+      {deg: "I", q: "MAJ", inv: 0, beats: 4}, {deg: "V", q: "7", inv: 0, beats: 4},
+    ],
+    home: {deg: "I", q: "MAJ", inv: 0, beats: 4},
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "VOICES", color: "PINK", pats: [0, 0, 0, 0, -1], prog: "p1"},
+  {id: "s2", name: "WITH ORGAN", color: "GREEN", pats: [0, 0, 0, 0, 0], prog: "p1"},
+  {id: "s3", name: "VERSE", color: "t2", pats: [1, 1, 1, 1, -1], prog: "p2"},
+  {id: "s4", name: "VERSE 2", color: "t3", pats: [0, 0, 0, 0, 0], prog: "p3"},
+  {id: "s5", name: "VERSE 3", color: "t4", pats: [1, 1, 1, 1, 1], prog: "p4"},
+  {id: "s6", name: "VERSE 4", color: "t5", pats: [1, 1, 1, 1, 1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 4}, # VOICES
+  {scene: "s3", bars: 4}, # VERSE
+  {scene: "s4", bars: 4}, # VERSE 2
+  {scene: "s5", bars: 4}, # VERSE 3
+  {scene: "s2", bars: 4}, # WITH ORGAN
+  {scene: "s6", bars: 4}, # VERSE 4
+]
+
+# ---- 1 SOPRANO
+let soprano = {
+  name: "SOPRANO", mode: "MONO", color: "PINK", level: 71.1, pan: -30, sends: [0, 15, 55], follow: "OFF",
+}
+soprano.patterns = [
+  {name: "VERSE 1", len: 64, notes: [
+    [0, "A4", 7, 88, {w: "glory"}], [8, "A#4", 3, 88, {w: "be"}], [12, "C5", 3, 88, {w: "to"}],
+    [16, "C5", 7, 88, {w: "the"}], [24, "A#4", 7, 88, {w: "light"}],
+    [32, "A4", 7, 88, {w: "and"}], [40, "G4", 3, 88, {w: "the"}], [44, "F4", 3, 88, {w: "river"}],
+    [48, "G4", 15, 88, {w: "of"}],
+  ]},
+  {name: "VERSE 2", len: 64, notes: [
+    [0, "C5", 7, 92, {w: "night"}], [8, "D5", 3, 92, {w: "we"}], [12, "C5", 3, 92, {w: "sing"}],
+    [16, "A#4", 7, 92, {w: "and"}], [24, "A4", 7, 92, {w: "the"}],
+    [32, "G4", 7, 92, {w: "morning"}], [40, "A4", 3, 92, {w: "comes"}], [44, "G4", 3, 92, {w: "home"}],
+    [48, "F4", 15, 92, {w: "glory"}],
+  ]},
+]
+
+# ---- 2 ALTO
+let alto = {
+  name: "ALTO", mode: "MONO", color: "PURPLE", level: 58.2, pan: -10, sends: [0, 15, 55], follow: "OFF",
+}
+alto.patterns = [
+  {name: "VERSE 1", len: 64, notes: [
+    [0, "F4", 7, 88, {w: "glory"}], [8, "F4", 3, 88, {w: "be"}], [12, "F4", 3, 88, {w: "to"}],
+    [16, "G4", 7, 88, {w: "the"}], [24, "G4", 7, 88, {w: "light"}],
+    [32, "F4", 7, 88, {w: "and"}], [40, "E4", 3, 88, {w: "the"}], [44, "D4", 3, 88, {w: "river"}],
+    [48, "E4", 15, 88, {w: "of"}],
+  ]},
+  {name: "VERSE 2", len: 64, notes: [
+    [0, "A4", 7, 92, {w: "night"}], [8, "A#4", 3, 92, {w: "we"}], [12, "A4", 3, 92, {w: "sing"}],
+    [16, "G4", 7, 92, {w: "and"}], [24, "F4", 7, 92, {w: "the"}],
+    [32, "D4", 7, 92, {w: "morning"}], [40, "F4", 3, 92, {w: "comes"}], [44, "E4", 3, 92, {w: "home"}],
+    [48, "C4", 15, 92, {w: "glory"}],
+  ]},
+]
+
+# ---- 3 TENOR
+let tenor = {
+  name: "TENOR", mode: "MONO", color: "SKY", level: 60.1, pan: 10, sends: [0, 15, 55], follow: "OFF",
+}
+tenor.patterns = [
+  {name: "VERSE 1", len: 64, notes: [
+    [0, "C4", 7, 88, {w: "glory"}], [8, "D4", 3, 88, {w: "be"}], [12, "A3", 3, 88, {w: "to"}],
+    [16, "C4", 7, 88, {w: "the"}], [24, "E4", 7, 88, {w: "light"}],
+    [32, "C4", 7, 88, {w: "and"}], [40, "C4", 3, 88, {w: "the"}], [44, "A3", 3, 88, {w: "river"}],
+    [48, "C4", 15, 88, {w: "of"}],
+  ]},
+  {name: "VERSE 2", len: 64, notes: [
+    [0, "F4", 7, 92, {w: "night"}], [8, "F4", 3, 92, {w: "we"}], [12, "E4", 3, 92, {w: "sing"}],
+    [16, "D4", 7, 92, {w: "and"}], [24, "C4", 7, 92, {w: "the"}],
+    [32, "A#3", 7, 92, {w: "morning"}], [40, "C4", 3, 92, {w: "comes"}], [44, "A#3", 3, 92, {w: "home"}],
+    [48, "A3", 15, 92, {w: "glory"}],
+  ]},
+]
+
+# ---- 4 BASS
+let bass = {name: "BASS", mode: "MONO", color: "TEAL", level: 87.5, pan: 30, sends: [0, 15, 55], follow: "OFF"}
+bass.patterns = [
+  {name: "VERSE 1", len: 64, notes: [
+    [0, "F3", 7, 88, {w: "glory"}], [8, "D3", 3, 88, {w: "be"}], [12, "F3", 3, 88, {w: "to"}],
+    [16, "C3", 7, 88, {w: "the"}], [24, "C3", 7, 88, {w: "light"}],
+    [32, "F3", 7, 88, {w: "and"}], [40, "E3", 3, 88, {w: "the"}], [44, "D3", 3, 88, {w: "river"}],
+    [48, "C3", 15, 88, {w: "of"}],
+  ]},
+  {name: "VERSE 2", len: 64, notes: [
+    [0, "F3", 7, 92, {w: "night"}], [8, "A#2", 3, 92, {w: "we"}], [12, "C3", 3, 92, {w: "sing"}],
+    [16, "G2", 7, 92, {w: "and"}], [24, "A2", 7, 92, {w: "the"}],
+    [32, "A#2", 7, 92, {w: "morning"}], [40, "C3", 3, 92, {w: "comes"}], [44, "C3", 3, 92, {w: "home"}],
+    [48, "F2", 15, 92, {w: "glory"}],
+  ]},
+]
+
+# ---- 5 ORGAN
+let organ = {name: "ORGAN", mode: "POLY", color: "GREEN", level: 28.2, sends: [0, 0, 60], follow: "OFF"}
+organ.patterns = [
+  {name: "BED", len: 64, notes: [
+    [0, "C4", 7, 70], [0, "F4", 7, 70], [8, "D4", 3, 70], [8, "D4", 3, 70], [12, "A3", 3, 70],
+    [12, "F4", 3, 70],
+    [16, "C4", 7, 70], [16, "C4", 7, 70], [24, "C4", 7, 70], [24, "E4", 7, 70],
+    [32, "C4", 7, 70], [32, "F4", 7, 70], [40, "C4", 3, 70], [40, "E4", 3, 70], [44, "A3", 3, 70],
+    [44, "D4", 3, 70],
+    [48, "C4", 15, 70], [48, "C4", 15, 70],
+  ]},
+  {name: "BED 2", len: 64, notes: [
+    [0, "F4", 7, 70], [0, "F4", 7, 70], [8, "A#3", 3, 70], [8, "F4", 3, 70], [12, "C4", 3, 70],
+    [12, "E4", 3, 70],
+    [16, "G3", 7, 70], [16, "D4", 7, 70], [24, "A3", 7, 70], [24, "C4", 7, 70],
+    [32, "A#3", 7, 70], [32, "A#3", 7, 70], [40, "C4", 3, 70], [40, "C4", 3, 70], [44, "A#3", 3, 70],
+    [44, "C4", 3, 70],
+    [48, "F3", 15, 70], [48, "A3", 15, 70],
+  ]},
+]
+
+# ---- the sounds
+# SOPRANO
+soprano.patch = {
+  name: "SOPRANO", cut: 84, width: 70, gain: -4.01, speech: {vib: 85},
+  ops: [
+    {
+      type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, voiceType: 3, vibDelay: 100,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "SPEECH VIB", amt: 50}],
+}
+
+# ALTO
+alto.patch = {
+  name: "CHOIR 1", cut: 86, width: 70, gain: -3.81,
+  ops: [
+    {
+      type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, voiceType: 2,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
+}
+
+# TENOR
+tenor.patch = {
+  name: "CANTOR", cut: 88, width: 70, gain: -5.75, speech: {rate: 85, vib: 20, glide: 50},
+  ops: [
+    {
+      type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 26}, {src: 7, dst: "SPEECH VIB", amt: 40}],
+}
+
+# BASS
+bass.patch = {
+  name: "BASS SINGERS", cut: 90, width: 70, gain: -4.75,
+  ops: [
+    {
+      type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, voiceType: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 24}, {src: 7, dst: "SPEECH VIB", amt: 40}],
+}
+
+# ORGAN
+organ.patch = {
+  name: "CHURCH ORGAN", filter: 0, width: 70, gain: -0.84,
+  ops: [
+    {
+      type: "SAMPLE", sample: "CHURCH ORGAN", vel: 0, env: {a: 40, d: 500, s: 100, r: 600}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  lfo: [{rate: 87, depth: 0}],
+  mod: [
+    {src: 2, dst: "PITCH", amt: 0.25}, {src: 2, dst: "VOICE VOLUME", amt: 14},
+    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
+  ],
+}
+
+data.tracks = [soprano, alto, tenor, bass, organ]
+song.put value=data

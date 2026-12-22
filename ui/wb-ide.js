@@ -129,7 +129,6 @@ function escHtml(s) {
 function detectLang(cat, meta, text) {
   if (cat === 'commands') return 'cmd';
   if (cat === 'manual') return 'doc';
-  if (cat === 'wipes') return 'json';
   const s = String(text || '');
   if (cat === 'micro' || /^\s*effect\s+[A-Za-z0-9_-]+/m.test(s)) return 'dsp';
   if (/^\s*[\[{]/.test(s) && cat !== 'spllib' && cat !== 'ui' && cat !== 'music') {

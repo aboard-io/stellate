@@ -32,24 +32,24 @@ def render_raw_topbar(song_d, st, ctx)
     ])
   ])
 
-  let mob_more = p_menu("", "MORE", "mobile_more", {}, cur_drawer != "" or st.cpu_open == true, "cyan", "Staff, Score, SYS IDE, Keys & CPU")
+  let mob_more = p_menu("", "MORE", "mobile_more", {}, cur_drawer != "" or st.cpu_open == true, "cyan", "Staff, score, library, keyboard, look and processor load")
   mob_more.c = mob_more.c + " mob-only"
 
   let tun_lbl = (song_d.tuning != none and song_d.tuning.name != none and upper(str(song_d.tuning.name)) != "EQUAL") ? (" · " + upper(str(song_d.tuning.name))) : ""
   let menus = p_el("div", "raw-cluster", [
-    p_menu("", key_nm + " " + scale_nm + tun_lbl, "key_scale", {}, false, "", "Key, scale, modulation & tuning / Scala"),
-    p_menu("compose", "SONG", "song_menu", {}, false, "amber", "Compose, Scenes & Optical Floppy"),
+    p_menu("", key_nm + " " + scale_nm + tun_lbl, "key_scale", {}, false, "", "Key, scale and tuning"),
+    p_menu("compose", "SONG", "song_menu", {}, false, "amber", "Open, save, compose and perform"),
     p_menu("plus", "TRACK", "add_track", {}, false, "", "Add track"),
     mob_more
   ])
 
   let right = p_el("div", "raw-cluster desk-only", [
-    p_btn("score", "STAFF", st.arr_notation == true, "cyan", "Toggle engraved notation on ARR tracks", {do: "toggle_arr_notation"}),
-    p_btn("score", "SCORE", cur_drawer == "score", "blue", "Full Score & ABC editor", {do: "raw_open_drawer", drawer: cur_drawer == "score" ? "" : "score"}),
-    p_btn("browser", "SYS", cur_drawer == "browser", "amber", "Unified SPL IDE: Modules (Studios, Songs, Genres, Learn, Racks, Samples, Manual) & System Browser", {do: "raw_open_drawer", drawer: cur_drawer == "browser" ? "" : "browser"}),
-    p_btn("keys", "", st.raw_kbd_open == true, "", "Toggle playable keyboard", {do: "raw_toggle_kbd"}),
-    p_btn("style", "", st.style_open == true, "", "Adjust core component styles & theme", {do: "toggle_style_pop"}),
-    p_btn("cpu", "", st.cpu_open == true, "", "CPU & Silicon monitor", {do: "toggle_cpu"})
+    p_btn("score", "STAFF", st.arr_notation == true, "cyan", "Show the tracks as staff notation", {do: "toggle_arr_notation"}),
+    p_btn("score", "SCORE", cur_drawer == "score", "blue", "Full score", {do: "raw_open_drawer", drawer: cur_drawer == "score" ? "" : "score"}),
+    p_btn("browser", "LIBRARY", cur_drawer == "browser", "amber", "Songs, sounds, rooms, lessons, and the scripts behind them", {do: "raw_open_drawer", drawer: cur_drawer == "browser" ? "" : "browser"}),
+    p_btn("keys", "", st.raw_kbd_open == true, "", "Show the keyboard", {do: "raw_toggle_kbd"}),
+    p_btn("style", "", st.style_open == true, "", "Change the look", {do: "toggle_style_pop"}),
+    p_btn("cpu", "", st.cpu_open == true, "", "Processor load", {do: "toggle_cpu"})
   ])
 
   return p_el("header", "raw-top", [

@@ -153,16 +153,17 @@ function buildCatalog(sources) {
   // 2. Songs & Repertoire
   for (const sg of (idx.songs || [])) {
     byCat.songs.push({
-      uid: 'song:' + sg.file,
+      uid: 'song:' + String(sg.file).replace(/\.json$/, ''),
       cat: 'songs',
       kind: 'song',
-      id: sg.file,
+      id: String(sg.file).replace(/\.json$/, ''),
       file: sg.file,
       title: String(sg.name || sg.file).toUpperCase(),
       badge: (sg.bpm || 120) + ' BPM',
-      sub: (sg.bars || 0) + ' bars · Song JSON',
+      sub: (sg.bars || 0) + ' bars · SPL song',
       about: String(sg.about || 'Double-click to load song into the Timeline.'),
-      path: 'songs/' + sg.file,
+      path: 'spl/songs/' + String(sg.file).replace(/\.json$/, '.spl'),
+      made: 'songs/' + sg.file, // (what the script makes, ready made: the picture of it)
       splCat: 'songs',
       tone: 'green',
       raw: sg,
@@ -220,7 +221,8 @@ function buildCatalog(sources) {
         about: Array.isArray(rawG.who) && rawG.who.length
           ? ('Ensemble: ' + rawG.who.join(', ') + (rawG.tradition && rawG.tradition !== fam ? ' · Tradition: ' + rawG.tradition : ''))
           : (rawG.about || (fam + ' genre profile.')),
-        path: '',
+        path: 'spl/genres/' + String(rawG.name).trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_').replace(/ /g, '-') + '.spl', // (tools/genres.js names them)
+        splCat: 'genres',
         tone: 'amber',
         raw: rawG,
       });
@@ -645,7 +647,7 @@ function renderWorkspace(container, host) {
     const lHost = host && host.makeLearnHost ? host.makeLearnHost() : {};
     root.S88Learn.mountStudiosStage(stage, ws.id, lHost);
   } else if (ws.type === 'workspace_tutorial') {
-    mountTutorialReader(stage, ws.id, host);
+    mountTutorial(stage, ws, host);
   } else if (ws.type === 'workspace_ear') {
     mountEarTrainer(stage, host);
   } else if (ws.type === 'workspace_manual') {
@@ -653,55 +655,17 @@ function renderWorkspace(container, host) {
   }
 }
 
-function mountTutorialReader(stage, tutId, host) {
-  let stepIdx = 0;
-  let steps = [];
-  let meta = { title: tutId.toUpperCase(), about: '' };
-  const paint = () => {
-    const cur = steps[stepIdx];
-    const nav = steps.map((s, i) => `<button type="button" class="p-btn ${i === stepIdx ? 'active t-amber' : ''}" data-tut-i="${i}">${i + 1}. ${esc(s.title || ('Step ' + (i + 1)))}</button>`).join('');
-    stage.innerHTML = `
-      <div class="raw-card sys-tut-wrap">
-        <div class="raw-card-title">${esc(meta.title || tutId.toUpperCase())}</div>
-        ${meta.about ? `<div class="raw-learn-prose">${esc(meta.about)}</div>` : ''}
-        <div class="raw-cluster">${nav || '<span class="sr-mono">Loading tutorial steps...</span>'}</div>
-        ${cur ? `
-          <div class="raw-card">
-            <div class="raw-card-title">STEP ${stepIdx + 1}/${steps.length} · ${esc(cur.title || '')}</div>
-            <div class="raw-learn-prose">${esc(cur.say || cur.text || cur.body || '')}</div>
-            ${cur.code ? `<pre class="raw-doc-pre">${esc(cur.code)}</pre>` : ''}
-            <div class="raw-cluster">
-              ${cur.code ? `<button type="button" class="p-btn t-green" data-tut-run="1">▶ RUN STEP</button>` : ''}
-              <button type="button" class="p-btn" data-tut-mv="-1">PREV</button>
-              <button type="button" class="p-btn t-amber" data-tut-mv="1">NEXT →</button>
-            </div>
-          </div>` : ''}
-      </div>`;
-    stage.querySelectorAll('[data-tut-i]').forEach(b => b.addEventListener('click', () => { stepIdx = Number(b.getAttribute('data-tut-i')); paint(); }));
-    stage.querySelectorAll('[data-tut-mv]').forEach(b => b.addEventListener('click', () => {
-      stepIdx = Math.max(0, Math.min(Math.max(0, steps.length - 1), stepIdx + Number(b.getAttribute('data-tut-mv'))));
-      paint();
-    }));
-    const runB = stage.querySelector('[data-tut-run]');
-    if (runB && cur && cur.code && host && host.runSplCode) {
-      runB.addEventListener('click', () => host.runSplCode(cur.code));
-    }
-  };
-  paint();
-  if (host && host.loadTutorialData) {
-    host.loadTutorialData(tutId).then(res => {
-      if (res) {
-        steps = Array.isArray(res.steps) ? res.steps : [];
-        if (res.meta) meta = res.meta;
-      }
-      paint();
-    });
-  }
+/** a tutorial, on the machine it teaches: it watches each step being done */
+function mountTutorial(stage, ws, host) {
+  if (!root.S88MachineFrame) return;
+  const sHost = host && host.makeStudioHost ? host.makeStudioHost() : {};
+  root.S88MachineFrame.mount(stage, { kind: 'tutorial', id: ws.id, title: ws.title, about: 'Follow the steps on the screen. It watches what you do.' },
+    { keep: sHost.keepSong, source: () => host.openInSystem('tutorials/' + ws.id + '.json', ws.title, 'tutorials', ws.id) });
 }
 
 function mountEarTrainer(stage, host) {
   const paint = () => {
-    const st = (host && host.getEarState) ? host.getEarState() : { prompt: 'Listen & identify the interval', opts: ['m2', 'M2', 'm3', 'M3', 'P4', 'P5', 'P8'], score: 0, streak: 0, feedback: '' };
+    const st = (host && host.getEarState) ? host.getEarState() : { prompt: '', opts: [], score: 0, streak: 0, feedback: '' };
     const btns = (st.opts || []).map(lbl => `<button type="button" class="p-btn t-cyan" data-ear-ans="${esc(lbl)}">${esc(lbl)}</button>`).join('');
     stage.innerHTML = `
       <div class="raw-card sys-ear-wrap">
@@ -791,7 +755,7 @@ function renderInspectorHtml(item, host) {
     const a = classifyAction(item);
     if (a === 'load_song') return '▶ LOAD SONG';
     if (a === 'run_spl_music') return '▶ RUN AS MUSIC';
-    if (a === 'use_genre') return '▶ USE GENRE';
+    if (a === 'use_genre') return '▶ MAKE A SONG';
     if (a === 'install_micro') return '▶ INSTALL ON TRACK';
     if (a === 'apply_aging') return '▶ APPLY AGING';
     if (a === 'add_picture') return '▶ ADD TO VIDEO';
@@ -843,7 +807,8 @@ function renderInspectorHtml(item, host) {
       ${item.path ? `<div class="sys-insp-path">${esc(item.path)}</div>` : ''}
       <div class="raw-cluster">
         <button type="button" class="p-btn t-green" data-sys-act="run">${primaryLbl}</button>
-        ${canOpenSpl ? `<button type="button" class="p-btn t-amber" data-sys-act="spl">OPEN IN SYSTEM (SPL)</button>` : ''}
+        ${canOpenSpl ? `<button type="button" class="p-btn t-amber" data-sys-act="spl">EDIT SPL</button>` : ''}
+        ${item.kind === 'genre' || item.kind === 'custom_genre' ? `<button type="button" class="p-btn" data-sys-act="genre">${item.kind === 'genre' ? 'START MY OWN FROM IT' : 'EDIT GENRE'}</button>` : ''}
       </div>
       <div id="sys-prev-slot" class="sys-prev-slot" data-prev-uid="${esc(item.uid)}"></div>
       ${extraHtml}
@@ -966,6 +931,8 @@ function mountView(container, host, opts) {
   const runBtn = container.querySelector('[data-sys-act="run"]');
   if (runBtn && selItem) runBtn.addEventListener('click', () => launchItem(selItem, host, container));
 
+  const genreBtn = container.querySelector('[data-sys-act="genre"]');
+  if (genreBtn) genreBtn.addEventListener('click', () => { if (host && host.editGenre) host.editGenre(selItem); });
   const splBtn = container.querySelector('[data-sys-act="spl"]');
   if (splBtn && selItem && host && host.openInSystem) {
     splBtn.addEventListener('click', () => host.openInSystem(selItem.path, selItem.title, selItem.splCat || 'studios', selItem.id));

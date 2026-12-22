@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4074,
+ "count": 4086,
  "strings": [
   {
    "id": "001698d357",
@@ -527,6 +527,13 @@
     "libraries/studios:162 map:labels"
    ],
    "max": 14
+  },
+  {
+   "id": "04f63580c5",
+   "text": "O clemens o pia o dulcis Virgo Maria",
+   "at": [
+    "songs/chant-beat:408 map:text"
+   ]
   },
   {
    "id": "04f6b3ea18",
@@ -1303,6 +1310,13 @@
    "text": " and hum the lowest note of each chord.",
    "at": [
     "libraries/genre-ears:76 let ask"
+   ]
+  },
+  {
+   "id": "0c2c668ec1",
+   "text": "TRIP HOP",
+   "at": [
+    "songs/chant-beat:423 map:added"
    ]
   },
   {
@@ -5797,6 +5811,109 @@
    "id": "300a061f8c",
    "text": "LOOP",
    "at": [
+    "songs/band-acid-house:186 map:play",
+    "songs/band-acid-house:213 map:play",
+    "songs/band-acid-house:342 map:play",
+    "songs/band-acid-house:370 map:play",
+    "songs/band-acid-house:746 map:play",
+    "songs/band-acid-house:755 map:play",
+    "songs/band-acid-house:757 map:play",
+    "songs/band-acid-house:765 map:play",
+    "songs/band-acid-house:786 map:play",
+    "songs/band-acid-house:795 map:play",
+    "songs/band-acid-house:797 map:play",
+    "songs/band-acid-house:805 map:play",
+    "songs/band-acid-house:1098 map:play",
+    "songs/band-acid-house:1107 map:play",
+    "songs/band-acid-house:1109 map:play",
+    "songs/band-acid-house:1117 map:play",
+    "songs/band-acid-house:1136 map:play",
+    "songs/band-acid-house:1145 map:play",
+    "songs/band-acid-house:1147 map:play",
+    "songs/band-acid-house:1155 map:play",
+    "songs/band-acid-house:1490 map:play",
+    "songs/band-acid-house:1499 map:play",
+    "songs/band-acid-house:1501 map:play",
+    "songs/band-acid-house:1509 map:play",
+    "songs/band-acid-house:1533 map:play",
+    "songs/band-acid-house:1542 map:play",
+    "songs/band-acid-house:1544 map:play",
+    "songs/band-acid-house:1552 map:play",
+    "songs/band-acid-house:1587 map:play",
+    "songs/band-acid-house:1596 map:play",
+    "songs/band-acid-house:1598 map:play",
+    "songs/band-acid-house:1606 map:play",
+    "songs/band-acid-house:1628 map:play",
+    "songs/band-acid-house:1637 map:play",
+    "songs/band-acid-house:1639 map:play",
+    "songs/band-acid-house:1647 map:play",
+    "songs/band-acid-house:1714 map:play",
+    "songs/band-acid-house:1723 map:play",
+    "songs/band-acid-house:1837 map:play",
+    "songs/band-acid-house:1846 map:play",
+    "songs/band-acid-house:1855 map:play",
+    "songs/band-afrobeat:122 map:play",
+    "songs/band-afrobeat:151 map:play",
+    "songs/band-afrobeat:288 map:play",
+    "songs/band-afrobeat:315 map:play",
+    "songs/band-afrobeat:513 map:play",
+    "songs/band-afrobeat:549 map:play",
+    "songs/band-afrobeat:584 map:play",
+    "songs/band-afrobeat:593 map:play",
+    "songs/band-afrobeat:595 map:play",
+    "songs/band-afrobeat:615 map:play",
+    "songs/band-afrobeat:624 map:play",
+    "songs/band-afrobeat:626 map:play",
+    "songs/band-afrobeat:677 map:play",
+    "songs/band-afrobeat:686 map:play",
+    "songs/band-afrobeat:688 map:play",
+    "songs/band-afrobeat:708 map:play",
+    "songs/band-afrobeat:717 map:play",
+    "songs/band-afrobeat:719 map:play",
+    "songs/band-afrobeat:868 map:play",
+    "songs/band-afrobeat:889 map:play",
+    "songs/band-afrobeat:924 map:play",
+    "songs/band-afrobeat:933 map:play",
+    "songs/band-afrobeat:935 map:play",
+    "songs/band-afrobeat:956 map:play",
+    "songs/band-afrobeat:965 map:play",
+    "songs/band-afrobeat:967 map:play",
+    "songs/band-afrobeat:1024 map:play",
+    "songs/band-afrobeat:1033 map:play",
+    "songs/band-afrobeat:1035 map:play",
+    "songs/band-afrobeat:1056 map:play",
+    "songs/band-afrobeat:1065 map:play",
+    "songs/band-afrobeat:1067 map:play",
+    "songs/band-afrobeat:1120 map:play",
+    "songs/band-afrobeat:1176 map:play",
+    "songs/band-afrobeat:1198 map:play",
+    "songs/band-afrobeat:1324 map:play",
+    "songs/band-afrobeat:1333 map:play",
+    "songs/band-afrobeat:1398 map:play",
+    "songs/band-afrobeat:1407 map:play",
+    "songs/band-afrobeat:1428 map:play",
+    "songs/band-afrobeat:1437 map:play",
+    "songs/band-bossa:860 map:play",
+    "songs/band-bossa:869 map:play",
+    "songs/band-bossa:1129 map:play",
+    "songs/band-jazz:1187 map:play",
+    "songs/band-jazz:1391 map:play",
+    "songs/band-jazz:1400 map:play",
+    "songs/river:97 map:play",
+    "songs/river:161 map:play",
+    "songs/river:170 map:play",
+    "songs/river:285 map:play",
+    "songs/river:306 map:play",
+    "songs/river:368 map:play",
+    "songs/river:391 map:play",
+    "songs/river:416 map:play",
+    "songs/river:428 map:play",
+    "songs/river:438 map:play",
+    "songs/river:445 map:play",
+    "songs/river:478 map:play",
+    "songs/river:479 map:play",
+    "songs/river:480 map:play",
+    "songs/river:515 map:play",
     "studios/chord-compass:58 action_btn(label)"
    ]
   },
@@ -6534,6 +6651,13 @@
    ]
   },
   {
+   "id": "3571c16c08",
+   "text": "Ad te clamamus exsules filii Hevae | ad te suspiramus gementes et flentes",
+   "at": [
+    "songs/chant-beat:411 map:text"
+   ]
+  },
+  {
    "id": "3574cc3691",
    "text": "The 984 matrix mixer: four inputs (A to D) into four outputs, a level at each crossing (B3: input B into output 3).",
    "at": [
@@ -7080,6 +7204,13 @@
    "text": "Clap on two and four. Can you keep that pulse while you follow the bass?",
    "at": [
     "lessons/acid:85 say"
+   ]
+  },
+  {
+   "id": "39997a6af4",
+   "text": "vita dulcedo et spes nostra salve",
+   "at": [
+    "songs/chant-beat:407 map:text"
    ]
   },
   {
@@ -11322,6 +11453,13 @@
    "max": 180
   },
   {
+   "id": "6052f29cfd",
+   "text": "Gloria Patri et Filio | et Spiritui Sancto",
+   "at": [
+    "songs/chant-beat:413 map:text"
+   ]
+  },
+  {
    "id": "605d87f33e",
    "text": "Surreal electro-acoustic hybrid: 7-voice detuned supersaw physically exciting a resonant spruce soundboard.",
    "at": [
@@ -11615,6 +11753,13 @@
    "text": "Build a 4-chord progression",
    "at": [
     "studios/pocket-canvas:64 sdk_step(goal)"
+   ]
+  },
+  {
+   "id": "62abc4b478",
+   "text": "bass",
+   "at": [
+    "songs/chant-beat:423 map:added"
    ]
   },
   {
@@ -12450,6 +12595,13 @@
    "text": "Open lesson ",
    "at": [
     "libraries/ui-modals-c:31 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "69000342ac",
+   "text": "Eia ergo advocata nostra | illos tuos misericordes oculos ad nos converte",
+   "at": [
+    "songs/chant-beat:412 map:text"
    ]
   },
   {
@@ -15916,6 +16068,14 @@
    ]
   },
   {
+   "id": "8862ec70df",
+   "text": "I V I I IV I V I vi V I V7 I IV I I",
+   "at": [
+    "songs/choir:7 map:text",
+    "songs/hymn:8 map:text"
+   ]
+  },
+  {
    "id": "88648b65e6",
    "text": "GHOST NOTES",
    "at": [
@@ -16186,6 +16346,13 @@
    "text": "The kick is low and round, the snare a crack in the middle, the hat a tick up high. A beat is these three taking turns.",
    "at": [
     "studios/ear:20 earstep(recap)"
+   ]
+  },
+  {
+   "id": "8aaee0548e",
+   "text": "drums",
+   "at": [
+    "songs/chant-beat:423 map:added"
    ]
   },
   {
@@ -16674,6 +16841,13 @@
    "text": "The vactrol gate: a CV opens a filter and the level together and lets go slowly. A short pulse into CV and the",
    "at": [
     "libraries/west:47 @module about"
+   ]
+  },
+  {
+   "id": "8e49c79b04",
+   "text": "I vi IV V",
+   "at": [
+    "songs/general-midi:8 map:text"
    ]
   },
   {
@@ -17442,7 +17616,12 @@
    "id": "947304e0ca",
    "text": "i VI III VII",
    "at": [
-    "presets/mangles:50 map:text"
+    "presets/mangles:50 map:text",
+    "songs/band-acid-house:14 map:text",
+    "songs/band-afrobeat:14 map:text",
+    "songs/band-bossa:14 map:text",
+    "songs/band-jazz:14 map:text",
+    "songs/chant-beat:14 map:text"
    ]
   },
   {
@@ -18356,6 +18535,13 @@
    "text": "A tape loop is a few inches joined end to end. Anything said over and over turns into music.",
    "at": [
     "studios/tape:46 tapestep(recap)"
+   ]
+  },
+  {
+   "id": "9d12a7fd83",
+   "text": "i7 VI7 VII7 v7",
+   "at": [
+    "songs/river:7 map:text"
    ]
   },
   {
@@ -27465,6 +27651,7 @@
    "id": "ea4a371e85",
    "text": "DUB",
    "at": [
+    "songs/chant-beat:423 map:added",
     "studios/perform-desk:25 pad_rect(label)"
    ]
   },
@@ -27713,6 +27900,13 @@
    "at": [
     "libraries/parts:95 fail",
     "libraries/parts:463 fail"
+   ]
+  },
+  {
+   "id": "ec78a59b92",
+   "text": "Salve Regina mater misericordiae",
+   "at": [
+    "songs/chant-beat:407 map:text"
    ]
   },
   {

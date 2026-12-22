@@ -1280,8 +1280,8 @@ function hydrateInspectorPreview(slotEl, item, host, onJumpKin) {
   if (item.kind === 'song') {
     const isPlaying = _aud.uid === uid && !!_aud.timer;
     paint(renderSongPreviewHtml(item, item.raw, isPlaying), { songJson: item.raw });
-    if (item.path) {
-      fetchJsonOnce(item.path).then(json => {
+    if (item.made) {
+      fetchJsonOnce(item.made).then(json => {
         if (json) paint(renderSongPreviewHtml(item, json, _aud.uid === uid && !!_aud.timer), { songJson: json });
       });
     }

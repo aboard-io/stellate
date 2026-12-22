@@ -58,7 +58,7 @@ test('buildCatalog populates all 8 MODULES categories with real items', () => {
 test('filterItems matches title, badge, and about case-insensitively', () => {
   const { M } = loadSysModules();
   const cat = M.buildCatalog(SAMPLE_SOURCES);
-  assert.equal(M.filterItems(cat.all, '303').length, 4); // Eurorack (studios+racks) + Acid studio + Acid House genre
+  assert.equal(M.filterItems(cat.all, '303').length, 2); // the Acid studio and the Acid House genre
   assert.equal(M.filterItems(cat.all, 'MY DUB').length, 1);
   assert.equal(M.filterItems(cat.byCat.studios, 'DSP').length, 1);
   assert.equal(M.filterItems(cat.all, '').length, cat.all.length);

@@ -362,13 +362,21 @@ const unifiedLibRuntime = {
 };
 
 /** @returns {Promise<void>} once the index is in, or could not be read */
+/** the genres' scripts (ui/spl/genres) @type {string[]} */
+let genreScripts = [];
 function ensureUnifiedLibIndex() {
   if (unifiedLibRuntime.index) return Promise.resolve();
   if (unifiedLibRuntime.loading) return unifiedLibRuntime.wait;
   unifiedLibRuntime.loading = true;
-  return unifiedLibRuntime.wait = fetch('library-index.json')
-    .then(r => (r.ok ? r.json() : null))
-    .then(data => {
+  const json = file => fetch(file).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  return unifiedLibRuntime.wait = Promise.all([json('library-index.json'), json('spl/scores/index.json'), json('spl/genres/index.json')])
+    .then(([data, scores, genres]) => {
+      genreScripts = (genres && genres.genres) || [];
+      if (data && window.S88Songs) { // (scripts that make a song are opened as songs, wherever they are filed)
+        const P = window.S88Songs.places;
+        if (Array.isArray(scores) && scores.length) data.repertoire = scores.map(x => Object.assign({ name: x.title, path: 'spl/scores/' + x.id + '.spl' }, x));
+        for (const x of data.repertoire || []) P[x.id] = x.path;
+      }
       unifiedLibRuntime.loading = false;
       if (data) {
         unifiedLibRuntime.index = data;
@@ -589,6 +597,7 @@ function getWbPackages() {
     { id: 'racks', label: 'Racks', count: idx?.racks?.length || 0 },
     { id: 'songs', label: 'Songs', count: idx?.songs?.length || 0 },
     { id: 'repertoire', label: 'Repertoire', count: idx?.repertoire?.length || 0 },
+    { id: 'genres', label: 'Genres', count: genreScripts.length },
     { id: 'tutorials', label: 'Tutorials', count: (idx?.tutorials?.length || LEARN_TUTORIALS.length) },
     { id: 'courses', label: 'Courses', count: LEARN_COURSES.length },
     { id: 'micro', label: 'Custom FX', count: idx?.micro?.length || 0 },
@@ -627,8 +636,13 @@ function getWbItems(cat) {
   if (cat === 'micro') return (idx.micro || []).map(x => ({ id: x.id, name: x.name, file: x.file, sub: x.cost + ' cyc · DSP-88 FX', path: 'micro/' + x.file, kind: 'micro', modified: mod(x.id) }));
   if (cat === 'studios') return (idx.studios || []).map(x => ({ id: x.id, name: x.name, sub: 'Interactive Studio (dbl-click to run)', path: x.path, kind: 'studios', modified: mod(x.id) }));
   if (cat === 'racks') return (idx.racks || []).map(x => ({ id: x.id, name: x.name, sub: 'Modular Rack (dbl-click to open)', path: x.path, kind: 'racks', modified: mod(x.id) }));
-  if (cat === 'songs') return (idx.songs || []).map(x => ({ id: x.file, name: x.name || x.file, file: x.file, sub: (x.bpm || 120) + ' BPM · Song JSON', path: 'songs/' + x.file, kind: 'songs', modified: false }));
-  if (cat === 'repertoire') return (idx.repertoire || []).map(x => ({ id: x.id || x.name, name: x.name || x.id, sub: 'SPL Piece (dbl-click to play)', path: x.path, kind: 'repertoire', modified: false }));
+  if (cat === 'songs') {
+    const SR = window.S88Songs;
+    return [{ id: SR.HERE, name: 'THIS SONG', sub: 'The song that is open, as SPL', path: '', kind: 'songs', modified: false }]
+      .concat((idx.songs || []).map(x => ({ id: SR.idOf(x.file), name: x.name || x.file, sub: (x.bpm || 120) + ' BPM · ' + (SR.edited(x.file) ? 'Edited here' : 'SPL song'), path: SR.pathOf(x.file), kind: 'songs', modified: SR.edited(x.file) })));
+  }
+  if (cat === 'repertoire') return (idx.repertoire || []).map(x => ({ id: x.id || x.name, name: x.name || x.id, sub: [x.composer, x.year].filter(Boolean).join(', ') || 'Score', path: x.path, kind: 'repertoire', modified: false }));
+  if (cat === 'genres') return genreScripts.map(id => ({ id, name: id.replace(/-/g, ' ').replace(/_/g, '-').toUpperCase(), sub: 'Genre', path: 'spl/genres/' + id + '.spl', kind: 'genres', modified: false }));
   if (cat === 'tutorials') {
     const list = (idx.tutorials && idx.tutorials.length) ? idx.tutorials : LEARN_TUTORIALS;
     return list.map(x => ({ id: x.id, name: x.title || x.id, sub: 'Interactive Tutorial', path: x.path || ('tutorials/' + x.id + '.json'), kind: 'tutorials', modified: false }));
@@ -1213,6 +1227,85 @@ function wbAcceptCompletion(ta, idx) {
   wbSyncDirtyBadge();
   wbSyncIdeDom({ skipParse: true });
   wbScheduleIdeParse();
+}
+
+/** the whole script in the editor, with what is typed in it */
+function wbWholeSource() {
+  const m = wbGetActiveMethod();
+  return ui.wb_view_mode === 'method' && m && m.kind !== 'cmd' ? wbSpliceMethod(wbRuntime.code, m, wbRuntime.editBuf) : wbRuntime.editBuf;
+}
+
+/** Run a song's script and open the song it makes (one undo step). The script is the editor's when it is the one shown
+ * there, and an edited one is kept. leave: stop, and go to the song; else it changes under the editor, playing on. */
+/** put an effect program in a track's insert (its first free one) */
+function installProgram(prog, track, at) {
+  const cur = song(), ti = clamp(track != null ? Number(track) : (ui.active_track || 0), 0, Math.max(0, (cur.tracks || []).length - 1)), tr = cur.tracks[ti];
+  if (!tr) return;
+  const slot = at != null ? Number(at) : Math.min(M.MAX_INSERTS - 1, firstEmptyInsert(tr.inserts));
+  const list = insertsWith(tr.inserts, slot, 'OFF') || clone(tr.inserts || []);
+  while (list.length <= slot) list.push(M.insert({ type: 'OFF' }));
+  const micro = Array.isArray(cur.micro) ? cur.micro.slice() : [];
+  let n = micro.findIndex(m => m && m.name === prog.name && m.spl === prog.spl); // (one edited since is another program)
+  if (n < 0 && micro.length >= 64) { showS88Toast('This song has 64 effects of its own already'); return; }
+  if (n < 0) n = micro.push(prog) - 1;
+  list[slot] = M.insert({ type: 'USER', prog: n, p: (prog.defaults || [50, 50, 50, 50]).slice(0, 16) });
+  Doc.dispatch([O.set(['micro'], micro), O.set(['tracks', ti, 'inserts'], list)], { label: 'INSERT ' + String(prog.name || '') });
+  ui.row_views[String(ti)] = 'sound';
+  ui.hub_open = false;
+  flushDraftSync();
+  scheduleRender();
+}
+
+/** the picture chip's scripts, fetched when a wipe is first read */
+let pixWait = null;
+const loadPix = () => pixWait || (pixWait = new Promise((ok, no) => {
+  if (window.S88Pix) return ok(window.S88Pix);
+  const s = document.createElement('script');
+  s.src = 'os/core/micro-pix.js';
+  s.onload = () => ok(window.S88Pix);
+  s.onerror = () => { pixWait = null; no(new Error('The picture scripts did not load')); };
+  document.head.append(s);
+}));
+
+const isSongCat = cat => cat === 'songs' || cat === 'repertoire';
+async function openSongSpl(file, name, leave) {
+  const SR = window.S88Songs, id = SR.idOf(file);
+  const shown = isSongCat(ui.wb_cat) && ui.wb_sel_id === id && !!wbRuntime.code;
+  const typed = shown && wbRuntime.dirty;
+  const fail = (why, line) => {
+    const said = (line ? 'Line ' + line + ': ' : '') + why;
+    if (isSongCat(ui.wb_cat) && ui.wb_sel_id === id) { wbRuntime.msg = ''; wbRuntime.err = said; if (line) { ui.wb_view_mode = 'full'; wbScrollEditorToLine(line); } }
+    showS88Toast(String(name).toUpperCase() + ': ' + said);
+    scheduleRender();
+  };
+  if (leave && id === SR.HERE && !typed) { ui.raw_drawer = ''; saveUiStateSync(); scheduleRender(); return; } // (it is open)
+  let src = '';
+  try { src = shown ? wbWholeSource() : await SR.source(id); } catch (e) { fail(String(e.message || e), 0); return; }
+  const was = wbRuntime.code;
+  if (typed) { // (the editor holds the whole text from here: what is typed while it runs shows as unsaved)
+    const m = ui.wb_view_mode === 'method' ? wbGetActiveMethod() : null;
+    wbRuntime.code = src; wbRuntime.parsed = wbParseModule(src, ui.wb_cat, id); wbRuntime.symbols = wbExtractSymbols(src);
+    const now = m && wbRuntime.parsed.methods.find(x => x.name === m.name);
+    if (now) ui.wb_method = now.id; else ui.wb_view_mode = 'full';
+    wbRuntime.editBuf = wbComputeEditBuf(); wbRuntime.dirty = false;
+  }
+  if (shown) { wbRuntime.err = ''; wbRuntime.msg = 'Running…'; scheduleRender(); }
+  const r = await SR.run(src), still = isSongCat(ui.wb_cat) && ui.wb_sel_id === id;
+  if (!r.ok) {
+    if (typed && still) { if (!wbRuntime.dirty) wbRuntime.editBuf = src; ui.wb_view_mode = 'full'; wbRuntime.code = was; wbRuntime.dirty = true; } // (REVERT goes back to the last that ran)
+    fail(r.error, r.line); return;
+  }
+  if (leave) stopPlayback();
+  for (const k of Object.keys(voxLyricDrafts)) delete voxLyricDrafts[k];
+  Doc.load(r.song, { undoable: true, label: 'LOAD ' + String(name).toUpperCase() });
+  const kept = !typed || id === SR.HERE || SR.keep(id, src);
+  if (shown && still) {
+    wbRuntime.err = '';
+    wbRuntime.msg = kept ? 'The song is what is written here' + (r.out.length ? '. ' + r.out.join(' · ') : '') : 'The song is loaded, but this browser has no room to keep your script. COPY it';
+  }
+  if (leave) { ui.hub_open = false; ui.raw_drawer = ''; saveUiStateSync(); }
+  flushDraftSync();
+  scheduleRender();
 }
 
 async function wbRunDoIt() {
@@ -7960,22 +8053,17 @@ async function dispatchAction(act, ev, el) {
         scheduleRender();
         return;
       }
-      if (cat === 'songs') {
-        dispatchAction({ do: 'hub_load_song', file: it.file || id, name }, null, null);
-        ui.raw_drawer = '';
-        saveUiStateSync();
-        scheduleRender();
+      if (isSongCat(cat)) {
+        openSongSpl(id, name, true);
         return;
       }
-      if (cat === 'repertoire' && it.path) {
-        fetch(it.path).then(r => r.text()).then(async code => {
-          if (typeof SPL !== 'undefined' && SPL.runScript) {
-            await SPL.runScript(code, { track: ui.active_track || 0, page: 'home' });
-            ui.raw_drawer = '';
-            flushDraftSync();
-            scheduleRender();
-          }
-        });
+      if (cat === 'genres') {
+        ui.raw_drawer = '';
+        saveUiStateSync();
+        await ensureBandReady();
+        const flat = x => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '');
+        const g = M.band && M.band.genres().find(x => flat(x.name) === flat(id));
+        openGuide(g ? g.name : name);
         return;
       }
       if (cat === 'micro') {
@@ -11534,9 +11622,23 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'open_genre_editor': { // (base: a style to start one of your own from)
+      await ensureBandReady();
+      const base = act.base && M.band ? M.band.genre(act.base) : null;
+      if (base) {
+        editingGenreId = null;
+        Object.assign(ui, { hub_genre_name: 'MY ' + base.name, hub_genre_base: base.name, hub_genre_bpm: clamp(base.bpm || 124, 55, 200), hub_genre_cast: 'genre' });
+      }
+      ui.hub_open = true;
+      ui.hub_tab = 'genres';
+      ui.perf_open = false;
+      scheduleRender();
+      return;
+    }
     case 'open_hub': {
       const tab = String(act.tab || 'songs');
       const map = { songs: 'songs', samples: 'samples', micro: 'racks', studios: 'studios', genres: 'genres', aging: 'samples', guide: 'manual' };
+      if (tab === 'genres') return dispatchAction({ do: 'open_genre_editor' }, null, null);
       ui.hub_open = false;
       ui.perf_open = false;
       ui.raw_drawer = 'browser';
@@ -11582,17 +11684,7 @@ async function dispatchAction(act, ev, el) {
     case 'hub_load_song': {
       const fname = String(act.file || '');
       if (!fname) return;
-      fetch('songs/' + fname)
-        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(data => {
-          stopPlayback();
-          for (const k of Object.keys(voxLyricDrafts)) delete voxLyricDrafts[k];
-          Doc.load(data, { undoable: true, label: 'LOAD ' + String(act.name || fname).toUpperCase() });
-          ui.hub_open = false;
-          flushDraftSync();
-          scheduleRender();
-        })
-        .catch(err => console.warn('Could not load song:', fname, err));
+      openSongSpl(fname, String(act.name || fname), true);
       return;
     }
     case 'hub_install_micro': {
@@ -11601,24 +11693,8 @@ async function dispatchAction(act, ev, el) {
       if (!fname || !s.tracks[ti]) return;
       fetch('micro/' + fname)
         .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(prog => {
-          const cur = song(), tr = cur.tracks[ti];
-          if (!tr) return;
-          const slot = act.slot != null ? Number(act.slot) : Math.min(M.MAX_INSERTS - 1, firstEmptyInsert(tr.inserts));
-          const list = insertsWith(tr.inserts, slot, 'OFF') || clone(tr.inserts || []);
-          while (list.length <= slot) list.push(M.insert({ type: 'OFF' }));
-          const micro = Array.isArray(cur.micro) ? cur.micro.slice() : [];
-          let at = micro.findIndex(m => m && m.name === prog.name && m.spl === prog.spl); // (one edited since is another program)
-          if (at < 0 && micro.length >= 64) { showS88Toast('This song has 64 effects of its own already'); return; }
-          if (at < 0) at = micro.push(prog) - 1;
-          list[slot] = M.insert({ type: 'USER', prog: at, p: (prog.defaults || [50, 50, 50, 50]).slice(0, 16) });
-          Doc.dispatch([O.set(['micro'], micro), O.set(['tracks', ti, 'inserts'], list)], { label: 'INSERT ' + String(prog.name || act.id) });
-          ui.row_views[String(ti)] = 'sound';
-          ui.hub_open = false;
-          flushDraftSync();
-          scheduleRender();
-        })
-        .catch(err => console.warn('Could not load custom FX:', fname, err));
+        .then(prog => installProgram(prog, ti, act.slot))
+        .catch(err => { showS88Toast(String(act.name || fname) + ' did not load'); console.warn('Could not load custom FX:', fname, err); });
       return;
     }
     case 'hub_toggle_archive': {
@@ -11854,7 +11930,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'hub_use_custom_genre': {
       const list = loadCustomGenres();
-      const cg = list[act.idx];
+      const cg = act.name != null ? list.find(g => g.name === act.name) : list[act.idx];
       if (!cg) return;
       Doc.dispatch([
         O.set(['bpm'], cg.bpm || 124),
@@ -12238,7 +12314,7 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'score_set_clef': {
-      ui.score_clef = String(el ? el.value : act.clef || 'auto');
+      ui.score_clef = String(act.clef || (el && el.value) || 'auto');
       scheduleRender();
       return;
     }
@@ -12525,6 +12601,21 @@ async function dispatchAction(act, ev, el) {
           return;
         }
       }
+      if (isSongCat(kind)) { // (a song's script: the open song written now, one edited here, or as it came)
+        const SR = window.S88Songs;
+        wbRuntime.editBuf = '# Loading ' + ui.wb_sel_name + '...';
+        wbRuntime.parsed = { protocols: [], methods: [] };
+        scheduleRender();
+        return SR.source(id).then(txt => {
+          if (ui.wb_sel_id !== id) return;
+          wbApplyLoadedSource(txt, kind, id, Object.assign({}, opts, { whole: !opts.part }));
+          if (SR.edited(id)) { wbRuntime.msg = 'Your edited version. REVERT puts back the original'; scheduleRender(); }
+        }).catch(e => {
+          if (ui.wb_sel_id !== id) return;
+          wbRuntime.code = ''; wbRuntime.editBuf = ''; wbRuntime.err = String(e.message || e);
+          scheduleRender();
+        });
+      }
       if (!/\.(spl|json)$/.test(path)) { // (nothing else is SPL: a program's own JavaScript would only read as mistakes)
         wbRuntime.code = '';
         wbRuntime.editBuf = '';
@@ -12564,12 +12655,14 @@ async function dispatchAction(act, ev, el) {
               wbApplyLoadedSource(wbBuildManualDoc(obj), 'manual', id, opts);
               return;
             }
-          } else if (kind === 'wipes') {
+          } else if (kind === 'wipes' || kind === 'tutorials') { // (data, shown as the script that makes it)
             let obj = null;
             try { obj = JSON.parse(txt); } catch (e) {}
             if (obj && typeof obj === 'object') {
-              wbRuntime.meta = Object.assign({ type: 'wipes', id }, obj);
-              wbApplyLoadedSource(JSON.stringify(obj, null, 2), 'wipes', id, Object.assign({}, opts, { viewMode: 'full' }));
+              wbRuntime.meta = Object.assign({ type: kind, id }, obj);
+              const show = src => { if (ui.wb_sel_id === id) wbApplyLoadedSource(src, kind, id, Object.assign({}, opts, { whole: true })); };
+              if (kind === 'tutorials') show('# @title ' + obj.title + '\n' + window.S88Spl.tutorialScript(obj));
+              else loadPix().then(P => show(P.wipeScripts(obj)[0]));
               return;
             }
           }
@@ -12661,7 +12754,8 @@ async function dispatchAction(act, ev, el) {
       if (wbRuntime.ac.open && el) {
         wbUpdateAcFromCaret(el);
       }
-      wbSyncIdeDom({ skipParse: true });
+      // (once a frame: a long script is coloured whole, and one paste can arrive as an input for every line)
+      if (!wbRuntime.syncFrame) wbRuntime.syncFrame = requestAnimationFrame(() => { wbRuntime.syncFrame = 0; wbSyncIdeDom({ skipParse: true }); });
       wbScheduleIdeParse();
       return;
     }
@@ -12826,6 +12920,7 @@ async function dispatchAction(act, ev, el) {
         scheduleRender();
         return;
       }
+      if (isSongCat(cat)) { openSongSpl(libName, ui.wb_sel_name || libName, false); return; }
       let nextFull = wbRuntime.code;
       const activeM = wbGetActiveMethod();
       if (ui.wb_view_mode === 'method' && activeM && activeM.kind !== 'cmd') {
@@ -12894,6 +12989,13 @@ async function dispatchAction(act, ev, el) {
         wbRuntime.err = '';
         wbRuntime.msg = 'Reverted unsaved edits';
         scheduleRender();
+        return;
+      }
+      if (isSongCat(cat) && window.S88Songs.edited(libName)) {
+        window.S88Songs.original(libName).then(txt => {
+          window.S88Songs.keep(libName, null);
+          if (ui.wb_sel_id === libName) wbApplyLoadedSource(txt, cat, libName, { whole: true, msg: 'The original is back. RUN / OPEN loads it' });
+        }).catch(e => { wbRuntime.err = String(e.message || e); scheduleRender(); });
         return;
       }
       if (wbRuntime.modifiedLibs.has(libName) && (cat === 'ui' || cat === 'music') && window.S88SplBridge && window.S88SplBridge.restoreLibrary) {
@@ -22047,7 +22149,7 @@ async function applyView(v) {
     await ensureUnifiedLibIndex();
     if (page === 'modules' && S) {
       S.setCategory(S.CATEGORIES.some(k => k.id === a) ? a : 'studios');
-      if (b) S.runtime.selUid = b;
+      if (b) S.runtime.selUid = a === 'songs' ? b.replace(/\.json$/, '') : b;
     } else if (page === 'open' && S) {
       const ws = S.findWorkspace(moduleSources(), a, b);
       if (ws) { if (a === 'manual') S.runtime.manualChapter = ws.id; S.openWorkspace(ws); }
@@ -22105,6 +22207,7 @@ async function openSource(cat, id, part) {
   }
   ui.wb_cat = known ? cat : 'studios';
   ui.wb_sel_id = '';
+  if (ui.wb_cat === 'songs' && id) id = window.S88Songs.idOf(id); // (an address from when the songs were JSON files)
   const items = getWbItems(ui.wb_cat), it = items.find(i => i.id === id) || (id ? null : items[0]);
   if (!it) { if (id) showS88Toast('There is no source called ' + id); return; }
   await dispatchAction({ do: 'wb_select_item', id: it.id, path: it.path, name: it.name, kind: it.kind, skipDbl: true, part: part || '', whole: !part && !!id }, null, null);
@@ -22428,12 +22531,12 @@ function buildRawMenuTree(act) {
   if (menu === 'mobile_more') {
     const curD = ui.raw_drawer || '';
     return [
-      { label: 'Arrange Staff Notation', radio: true, active: !!ui.arr_notation, onSelect: () => dispatchAction({ do: 'toggle_arr_notation' }) },
-      { label: 'Full Score & ABC', radio: true, active: curD === 'score', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: curD === 'score' ? '' : 'score' }) },
-      { label: 'SYS (Modules & SPL IDE)', radio: true, active: curD === 'browser', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: curD === 'browser' ? '' : 'browser' }) },
-      { label: 'Playable Keyboard', radio: true, active: !!ui.raw_kbd_open, onSelect: () => dispatchAction({ do: 'raw_toggle_kbd' }) },
-      { label: 'Core Component Styles', radio: true, active: !!ui.style_open, onSelect: () => dispatchAction({ do: 'toggle_style_pop' }) },
-      { label: 'CPU & Silicon Monitor', radio: true, active: !!ui.cpu_open, onSelect: () => dispatchAction({ do: 'toggle_cpu' }) },
+      { label: 'Staff in the tracks', radio: true, active: !!ui.arr_notation, onSelect: () => dispatchAction({ do: 'toggle_arr_notation' }) },
+      { label: 'Score', radio: true, active: curD === 'score', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: curD === 'score' ? '' : 'score' }) },
+      { label: 'Library', radio: true, active: curD === 'browser', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: curD === 'browser' ? '' : 'browser' }) },
+      { label: 'Keyboard', radio: true, active: !!ui.raw_kbd_open, onSelect: () => dispatchAction({ do: 'raw_toggle_kbd' }) },
+      { label: 'Look', radio: true, active: !!ui.style_open, onSelect: () => dispatchAction({ do: 'toggle_style_pop' }) },
+      { label: 'Processor load', radio: true, active: !!ui.cpu_open, onSelect: () => dispatchAction({ do: 'toggle_cpu' }) },
     ];
   }
 
@@ -22494,41 +22597,37 @@ function buildRawMenuTree(act) {
       { label: 'Scale (' + (s.scale || 'MAJOR') + ')', children: sNames.map(sn => ({ label: sn, active: (s.scale || 'MAJOR') === sn, onSelect: () => modulateSong(s.key || 0, sn) })) },
       { label: 'Tuning (' + curTun + ')', children: tunItems },
       { label: 'Import Scala (.scl / .kbm)...', onSelect: () => dispatchAction({ do: 'tuning_import_file', target: 'song' }) },
-      { label: 'Tuning & Scala Lab...', onSelect: () => dispatchAction({ do: 'open_tuning_lab', target: 'song' }) },
+      { label: 'Tuning', onSelect: () => dispatchAction({ do: 'open_tuning_lab', target: 'song' }) },
       { label: 'Modulate -5th', onSelect: () => dispatchAction({ do: 'frame_move', dir: 'DOWN' }) },
       { label: 'Modulate +5th', onSelect: () => dispatchAction({ do: 'frame_move', dir: 'UP' }) },
       { label: 'Circle of Fifths', onSelect: () => dispatchAction({ do: 'open_cof', sec: selSec, chord: -1 }) },
     ];
   }
 
-  if (menu === 'song_menu') {
-    const qg = (SPL.meta && SPL.meta.quickGenres) || [];
-    const composeChildren = [
-      { label: 'Step-by-Step (516 Genres)', onSelect: () => openGuide() },
-      { label: 'Pro Motif Composer', onSelect: () => openPro() },
-      { label: 'Energy Curve', onSelect: () => dispatchAction({ do: 'energy_open' }) },
-    ];
-    if (qg.length) {
-      composeChildren.push({ label: 'Quick Genre', children: qg.slice(0, 24).map(g => ({ label: typeof g === 'string' ? g : (g.label || g.name || g.id), onSelect: () => openGuide(typeof g === 'string' ? g : (g.id || g.name)) })) });
-    }
+  if (menu === 'song_menu') { // files first, then ways to write, then what it is made of
+    const go = (label, action) => ({ label, onSelect: () => dispatchAction(action) });
     return [
-      { label: 'Compose', children: composeChildren },
-      { label: 'Add Track', children: buildRawMenuTree({ menu: 'add_track' }) },
-      { label: 'Sections', children: [
-        { label: '+ Insert 4-Bar Scene', onSelect: () => insertSceneAt(s.sections.length ? selSec + 1 : 0) },
-        { label: 'Duplicate Selected Scene', onSelect: () => duplicateScene(selSec) },
-        { label: 'Erase Selected Scene', onSelect: () => removeScene(selSec) },
+      { label: 'Open', children: [
+        go('A song or score from the library', { do: 'open_hub', tab: 'songs' }),
+        go('A file (.json)', { do: 'import_song_json' }),
+        go('A saved picture', { do: 'open_floppy' }),
+        go('The demo song', { do: 'reset_demo_song' }),
       ] },
-      { label: 'Transform Lanes', onSelect: () => openTransforms(selSec, ti) },
-      { label: 'Tuning & Scala Lab (.scl / .kbm)', onSelect: () => dispatchAction({ do: 'open_tuning_lab', target: 'song' }) },
-      { label: 'Library, Samples & Studios (Hub)', onSelect: () => dispatchAction({ do: 'open_hub', tab: 'songs' }) },
-      { label: '90s Sample CDs & Archive.org', onSelect: () => dispatchAction({ do: 'open_hub', tab: 'samples' }) },
-      { label: 'Perform (Looper / DJ / MIDI Zones)', onSelect: () => dispatchAction({ do: 'open_perform', tab: 'looper' }) },
-      { label: 'Voice Check (Yes / No)', onSelect: () => dispatchAction({ do: 'open_vcheck' }) },
-      { label: 'Add Submix Bus', onSelect: () => dispatchAction({ do: 'sub_add' }) },
-      { label: 'Silicon Patchbay', onSelect: () => dispatchAction({ do: 'open_patchbay' }) },
-      { label: 'Optical Floppy (Save / Load PNG)', onSelect: () => dispatchAction({ do: 'open_floppy' }) },
-      { label: 'Home SPL Source', onSelect: () => dispatchAction({ do: 'open_home_spl' }) },
+      { label: 'Save', children: [
+        go('As a file (.json)', { do: 'export_song_json' }),
+        go('As a picture', { do: 'open_floppy' }),
+        go('As a link (copied)', { do: 'share_song_url' }),
+      ] },
+      { label: 'Compose', children: [
+        { label: 'Step by step, from a genre', onSelect: () => openGuide() },
+        { label: 'From a motif', onSelect: () => openPro() },
+        go('From an energy curve', { do: 'energy_open' }),
+        go('Genre editor', { do: 'open_genre_editor' }),
+      ] },
+      go('Perform: looper, decks and zones', { do: 'open_perform', tab: 'looper' }),
+      go('Samples', { do: 'open_hub', tab: 'samples' }),
+      go('Voice test', { do: 'open_vcheck' }),
+      go('Routing', { do: 'open_patchbay' }),
     ];
   }
 
@@ -22568,7 +22667,7 @@ function buildRawMenuTree(act) {
         active: curMode === val,
         onSelect: () => {
           dispatchAction({ do: 'vid_scene_select', scene: si });
-          dispatchAction({ do: 'vid_trans_mode' }, null, { value: val });
+          dispatchAction({ do: 'vid_trans_mode', mode: val, scene: si });
         },
       };
     });
@@ -22961,30 +23060,11 @@ function buildRawMenuTree(act) {
   }
 
   if (menu === 'master_menu') {
-    const fxTypes = M.FX_TYPES || ['OFF', 'HALL', 'PLATE', 'ROOM', 'ECHO', 'PING-PONG', 'ENSEMBLE'];
-    const makeSendMenu = idx => ({
-      label: 'FX ' + (idx + 1) + ' (' + ((s.fx && s.fx[idx] && s.fx[idx].type) || 'OFF') + ')',
-      children: fxTypes.map(ft => ({
-        label: ft,
-        active: s.fx && s.fx[idx] && s.fx[idx].type === ft,
-        onSelect: () => {
-          Doc.dispatch([O.set(['fx', idx, 'type'], ft)], { label: 'FX ' + (idx + 1) + ' ' + ft });
-          scheduleRender();
-        },
-      })),
-    });
     return [
-      makeSendMenu(0),
-      makeSendMenu(1),
-      makeSendMenu(2),
-      { label: 'Auto EQ All Tracks', onSelect: () => dispatchAction({ do: 'mix_smart_eq' }) },
-      { label: 'Auto Mix (-14 LUFS)', onSelect: () => dispatchAction({ do: 'mix_smart_mix' }) },
-      { label: 'Toggle Mono Bass', onSelect: () => dispatchAction({ do: 'mix_toggle_bus', field: 'monoBass' }) },
-      { label: 'Toggle Dither', onSelect: () => dispatchAction({ do: 'mix_toggle_bus', field: 'dither' }) },
-      { label: 'Add Submix Bus', onSelect: () => dispatchAction({ do: 'sub_add' }) },
-      { label: 'Silicon Patchbay', onSelect: () => dispatchAction({ do: 'open_patchbay' }) },
-      { label: 'Optical Floppy Export', onSelect: () => dispatchAction({ do: 'open_floppy' }) },
-      { label: 'Songs & Samples Hub', onSelect: () => dispatchAction({ do: 'open_hub', tab: 'songs' }) },
+      { label: 'Balance the mix (-14 LUFS)', onSelect: () => dispatchAction({ do: 'mix_smart_mix' }) },
+      { label: 'EQ every track', onSelect: () => dispatchAction({ do: 'mix_smart_eq' }) },
+      { label: 'Add a submix bus', onSelect: () => dispatchAction({ do: 'sub_add' }) },
+      { label: 'Routing', onSelect: () => dispatchAction({ do: 'open_patchbay' }) },
     ];
   }
 
@@ -22992,8 +23072,8 @@ function buildRawMenuTree(act) {
 
   if (menu === 'track_more') {
     const items = [
-      { label: 'Audition Note', onSelect: () => previewNote(ti, tr.mode === 3 ? 0 : 60, 420) },
-      { label: 'Open Sound / Voice / Cube', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: 'sound', track: ti }) },
+      { label: 'Play a note', onSelect: () => previewNote(ti, tr.mode === 3 ? 0 : 60, 420) },
+      { label: 'Open the sound', onSelect: () => dispatchAction({ do: 'set_row_view', view: 'sound', track: ti }) },
       { label: tr.mode === 3 ? 'Open Drum Editor' : 'Open Note Editor', onSelect: () => openCellEditor(selSec, ti, false, null) },
     ];
     if (tr.mode !== 3) {
@@ -23060,30 +23140,6 @@ function buildRawMenuTree(act) {
         ),
       })),
     })).filter(g => g.children.length > 0);
-  }
-
-  if (menu === 'track_ops') {
-    const deck = (SPL.meta && SPL.meta.deck) || {};
-    const follows = ['DEGREE', 'CHORD', 'ROOT', 'SCALE', 'OFF'];
-    const items = [
-      { label: 'Open Transform Lanes', onSelect: () => openTransforms(selSec, ti) },
-      { label: tr.mode === 3 ? 'Open Drum Editor' : 'Open Note Editor', onSelect: () => openCellEditor(selSec, ti, false, null) },
-      { label: 'Chord Follow (' + (tr.follow || 'DEGREE') + ')', children: follows.map(fl => ({
-        label: fl,
-        active: (tr.follow || 'DEGREE') === fl,
-        onSelect: () => { Doc.dispatch([O.set(['tracks', ti, 'follow'], fl)], { label: 'FOLLOW ' + fl }); scheduleRender(); },
-      })) },
-    ];
-    for (const grp of ['time', 'pitch', 'order', 'shape']) {
-      const list = Array.isArray(deck[grp]) ? deck[grp] : [];
-      if (list.length) {
-        items.push({ label: 'Transform: ' + grp.toUpperCase(), children: list.map(op => ({
-          label: typeof op === 'string' ? op : (op.label || op.name || op.id),
-          onSelect: () => dispatchAction({ do: 'tf_apply_op', sec: selSec, track: ti, op: typeof op === 'string' ? op : (op.id || op.name) }),
-        })) });
-      }
-    }
-    return items;
   }
 
   if (menu === 'track_out_pick') {
@@ -23167,7 +23223,7 @@ function buildRawMenuTree(act) {
       for (const a of acoustic) {
         addDrum('Acoustic & Studio', {
           label: a.name || a.label || String(a),
-          onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: 'sound', track: ti }),
+          onSelect: () => dispatchAction({ do: 'set_row_view', view: 'sound', track: ti }),
         });
       }
       const items = [];
@@ -23178,7 +23234,7 @@ function buildRawMenuTree(act) {
         items.push({ label: fam + ' (' + list.length + ')', children: list });
       }
       if (!kits.length) items.push({ label: 'Loading drum kits…', onSelect: () => {} });
-      items.push({ label: 'Open Drum / Sound Editor', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: 'sound', track: ti }) });
+      items.push({ label: 'Open the sound', onSelect: () => dispatchAction({ do: 'set_row_view', view: 'sound', track: ti }) });
       return items;
     }
 
@@ -23935,19 +23991,28 @@ function makeStudioHost() {
         Doc.dispatch([O.set(['tracks', idx, 'sends'], sends)], { label: 'STUDIO SPACE' });
       }
     },
-    runStudioScript: async src => {
-      if (typeof SPL === 'undefined' || !SPL.runScript) return { ok: false, error: 'SPL runtime unavailable' };
-      try {
-        const res = await SPL.runScript(String(src || ''), { track: ui.active_track || 0, page: 'studio' });
-        flushDraftSync();
-        scheduleRender();
-        return res;
-      } catch (e) {
-        return { ok: false, error: String(e && e.message ? e.message : e) };
-      }
+    keepSong: (next, name) => {
+      stopPlayback();
+      Doc.load(next, { undoable: true, label: 'OPEN ' + String(name).toUpperCase() });
+      if (window.S88SysModules && window.S88SysModules.stopAll) window.S88SysModules.stopAll();
+      ui.raw_drawer = '';
+      flushDraftSync();
+      saveUiStateSync();
+      scheduleRender();
+      showS88Toast(String(name).toUpperCase() + ' is your song now. Undo brings the last one back');
     },
-    installDspTool: (id, file, name) => {
-      dispatchAction({ do: 'hub_install_micro', id, file, name }, null, null);
+    // an effect's script, built by the machine and put on the track
+    installScript: async (src, name, play) => {
+      const r = await window.S88Songs.run(src);
+      const prog = r.ok && (r.song.micro || []).filter(Boolean).pop();
+      if (!prog) return { ok: false, error: r.ok ? 'This script makes no effect' : (r.line ? 'Line ' + r.line + ': ' : '') + r.error };
+      installProgram(prog, null, null);
+      if (window.S88SysModules && window.S88SysModules.stopAll) window.S88SysModules.stopAll();
+      ui.raw_drawer = '';
+      saveUiStateSync();
+      scheduleRender();
+      if (play && !isPlaying()) togglePlay();
+      return { ok: true };
     },
   };
 }
@@ -24062,31 +24127,14 @@ function hydrateSysModules() {
         })
         .catch(() => { if (cb) cb(); });
     },
-    loadTutorialData: async id => {
-      await loadLearnTutorial(id);
-      return { steps: learnRuntime.tutSteps || [], meta: learnRuntime.tutMeta || { title: id.toUpperCase() } };
-    },
-    runSplCode: async code => {
-      if (typeof SPL !== 'undefined' && SPL.runScript) {
-        await SPL.runScript(String(code || ''), { track: ui.active_track || 0, page: 'home' });
-        flushDraftSync();
-        scheduleRender();
-      }
-    },
     getEarState: () => {
-      const ctx = getLearnEarCtx();
-      return {
-        prompt: ctx.prompt || 'Listen & pick the matching interval or triad.',
-        opts: (ctx.opts || []).map(o => o.label || String(o)),
-        score: ctx.score || 0,
-        streak: ctx.streak || 0,
-        feedback: ctx.feedback || '',
-      };
+      const c = getLearnEarCtx();
+      return { prompt: c.stageAsk || 'Listen, then say what you hear.', opts: c.options, score: c.score + ' of ' + c.total, streak: c.streak + ' of ' + c.need, feedback: c.status || '', answered: c.answered };
     },
     earAction: (kind, val) => {
       if (kind === 'play') playEarQuestion();
       else if (kind === 'new') newEarQuestion(true);
-      else if (kind === 'answer') dispatchAction({ do: 'learn_ear_answer', label: val }, null, null);
+      else if (kind === 'answer') dispatchAction({ do: 'learn_ear_guess', value: val }, null, null);
     },
     openInSystem: (path, name, cat, id) => {
       ui.raw_drawer = 'browser';
@@ -24100,37 +24148,20 @@ function hydrateSysModules() {
     openCof: () => dispatchAction({ do: 'open_cof', sec: 0, chord: -1 }, null, null),
     loadSong: (file, name) => {
       dispatchAction({ do: 'hub_load_song', file, name }, null, null);
+    },
+    runSplAsMusic: (path, name) => openSongSpl(path, name, true),
+    useGenre: item => {
       ui.raw_drawer = '';
       saveUiStateSync();
-      scheduleRender();
+      if (item.kind === 'custom_genre') dispatchAction({ do: 'energy_open', profile: item.raw && item.raw.id }, null, null);
+      else openGuide(String((item.raw && item.raw.name) || item.title));
     },
-    runSplAsMusic: async (path, name) => {
-      const txt = await fetch(path).then(r => r.text()).catch(() => '');
-      if (txt && typeof SPL !== 'undefined' && SPL.runScript) {
-        await SPL.runScript(txt, { track: ui.active_track || 0, page: 'home' });
-        ui.raw_drawer = '';
-        flushDraftSync();
-        saveUiStateSync();
-        scheduleRender();
-      }
-    },
-    useGenre: item => {
-      if (item.kind === 'custom_genre') {
-        dispatchAction({ do: 'hub_use_custom_genre', name: item.id }, null, null);
-      } else {
-        const g = item.raw || {};
-        const ops = [O.set(['bpm'], g.bpm || 120)];
-        if (g.key != null && Number.isFinite(Number(g.key))) ops.push(O.set(['key'], ((Math.round(Number(g.key)) % 12) + 12) % 12));
-        const mode = String(g.mode || g.scale || '').toUpperCase();
-        if (mode) {
-          const scaleVal = /MIN|AEO|DOR|PHR/.test(mode) ? 'MINOR' : (/LYD/.test(mode) ? 'LYDIAN' : (/MIX/.test(mode) ? 'MIXOLYDIAN' : 'MAJOR'));
-          ops.push(O.set(['scale'], scaleVal));
-        }
-        Doc.dispatch(ops, { label: 'GENRE ' + (g.name || item.title) });
-        ui.raw_drawer = '';
-        saveUiStateSync();
-        scheduleRender();
-      }
+    editGenre: item => {
+      if (item && item.kind === 'custom_genre') {
+        const at = loadCustomGenres().findIndex(g => g.name === item.raw.name);
+        dispatchAction({ do: 'hub_edit_genre', idx: at }, null, null);
+        dispatchAction({ do: 'open_genre_editor' }, null, null);
+      } else dispatchAction({ do: 'open_genre_editor', base: item && ((item.raw && item.raw.name) || item.title) }, null, null);
     },
     installMicro: (id, file, name) => {
       dispatchAction({ do: 'hub_install_micro', id, file: file || (id + '.json'), name }, null, null);

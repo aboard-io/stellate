@@ -1,0 +1,746 @@
+# RIVER: 104 BPM, D DORIAN, 8 tracks, 96 bars
+# The demo on eight tracks. D dorian: intro, two verses, a choir chorus, a gated breakdown, a peak and an outro.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "RIVER", bpm: 104, swing: 56, key: 2, scale: "DORIAN", prog: {text: "i7 VI7 VII7 v7", bars: 1},
+  id: "demo-river", mix: {gain: 9.1}, machine: {expanded: 1},
+  fx: [
+    {type: "PING-PONG", p: [45, 45, 50, 70], ret: 70, sync: 1, div: 3},
+    {type: "ENSEMBLE", p: [30, 50, 80, 60], ret: 60, sync: 0},
+    {type: "HALL", p: [70, 25, 50, 80], ret: 80, sync: 0},
+  ],
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "CHORDS",
+    chords: [
+      {deg: "i", q: "M7", inv: 0, beats: 4}, {deg: "VI", q: "7", inv: 0, beats: 4},
+      {deg: "VII", q: "7", inv: 0, beats: 4}, {deg: "v", q: "M7", inv: 0, beats: 4},
+    ],
+    home: {deg: "i", q: "M7", inv: 0, beats: 4},
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "INTRO B", color: "SKY", pats: [0, -1, -1, 0, 0, -1, -1, 2], prog: "p1"},
+  {id: "s3", name: "BUILD", color: "YELLOW", pats: [2, 1, 0, 0, 1, -1, -1, -1], prog: "p1"},
+  {id: "s4", name: "CHORUS C", color: "ORANGE", pats: [3, 0, 0, 0, -1, 0, -1, 0], prog: "p1"},
+  {id: "s5", name: "VERSE 2 B", color: "GREEN", pats: [4, 0, 0, 0, 0, 1, 0, -1], prog: "p1"},
+  {id: "s6", name: "BREAKDOWN", color: "TEAL", pats: [-1, -1, -1, -1, 0, -1, 2, 2], prog: "p1"},
+  {id: "s7", name: "PEAK", color: "RED", pats: [6, 0, 1, 0, 0, 2, 2, 0], prog: "p1"},
+  {id: "s9", name: "INTRO", color: "t0", pats: [-1, -1, -1, 0, 0, -1, -1, -1], prog: "p1"},
+  {id: "s10", name: "VERSE", color: "t1", pats: [1, 0, -1, 0, 0, -1, -1, -1], prog: "p1"},
+  {id: "s11", name: "VERSE B", color: "t2", pats: [1, 0, 0, 0, -1, -1, 0, -1], prog: "p1"},
+  {id: "s12", name: "CHORUS", color: "t3", pats: [3, 0, 0, 0, -1, -1, -1, 0], prog: "p1"},
+  {id: "s13", name: "CHORUS B", color: "t4", pats: [3, 0, 0, 0, -1, -1, -1, 1], prog: "p1"},
+  {id: "s14", name: "CHORUS D", color: "t5", pats: [3, 0, 0, 0, -1, 0, -1, 1], prog: "p1"},
+  {id: "s15", name: "VERSE 2", color: "t6", pats: [4, 0, 0, 0, 0, -1, 0, -1], prog: "p1"},
+  {id: "s16", name: "BREAKDOWN B", color: "t7", pats: [5, 2, -1, -1, 0, -1, 2, 2], prog: "p1"},
+  {id: "s17", name: "BUILD 2", color: "t0", pats: [2, 1, 0, -1, 1, -1, 2, -1], prog: "p1"},
+  {id: "s18", name: "PEAK B", color: "t1", pats: [6, 0, 1, 0, 0, 2, 2, 1], prog: "p1"},
+  {id: "s19", name: "OUTRO", color: "t2", pats: [0, 2, -1, 0, 0, -1, 1, -1], prog: "p1"},
+  {id: "s20", name: "OUTRO B", color: "t3", pats: [7, -1, -1, 0, 0, -1, -1, 2], prog: "p1"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s9", bars: 4}, # INTRO
+  {scene: "s1", bars: 4}, # INTRO B
+  {scene: "s10", bars: 8}, # VERSE
+  {scene: "s11", bars: 8}, # VERSE B
+  {scene: "s3", bars: 4, pc: [-1, -1, -1, -1, 1]}, # BUILD
+  {scene: "s12", bars: 4}, # CHORUS
+  {scene: "s13", bars: 4}, # CHORUS B
+  {scene: "s4", bars: 4}, # CHORUS C
+  {scene: "s14", bars: 4}, # CHORUS D
+  {scene: "s15", bars: 8, pc: [-1, -1, -1, -1, 0]}, # VERSE 2
+  {scene: "s5", bars: 8}, # VERSE 2 B
+  {scene: "s6", bars: 4, pc: [-1, -1, -1, -1, -1, -1, 1]}, # BREAKDOWN
+  {scene: "s16", bars: 4}, # BREAKDOWN B
+  {scene: "s17", bars: 4, pc: [-1, -1, -1, -1, 1]}, # BUILD 2
+  {scene: "s7", bars: 4, pc: [-1, -1, -1, -1, 0]}, # PEAK
+  {scene: "s18", bars: 4}, # PEAK B
+  {scene: "s7", bars: 4}, # PEAK
+  {scene: "s18", bars: 4}, # PEAK B
+  {scene: "s19", bars: 4, pc: [-1, -1, -1, -1, -1, -1, 0]}, # OUTRO
+  {scene: "s20", bars: 4}, # OUTRO B
+]
+
+# ---- 1 DRUMS
+let drums = {
+  name: "DRUMS", mode: "DRUMS", level: 23.2, sends: [0, 0, 12],
+  inserts: [
+    {on: 1, type: "COMPRESSOR", p: [70, 23, 67, 74], steps: 65535, mix: 100},
+    {on: 1, type: "TRANSIENT", p: [80, 50, 50, 50], steps: 65535, mix: 100},
+  ],
+}
+drums.patterns = [
+  {name: "INTRO", len: 32, notes: [
+    [0, "KICK"], [0, "OPEN HAT"], [0, "RIM", 1, 85, {p: 90}], [0, "BELL", 1, 80], [2, "CLAP", 1, 60],
+    [2, "RIM", 1, 55, {p: 90}], [3, "OPEN HAT", 1, 70], [4, "TOM"], [4, "RIM", 1, 85, {p: 90}],
+    [6, "CLAP", 1, 60], [6, "TOM"], [6, "RIM", 1, 55, {p: 90}], [8, "SNARE", 1, 70], [8, "OPEN HAT"],
+    [8, "RIM", 1, 85, {p: 90}], [10, "KICK", 1, 80], [10, "CLAP", 1, 60], [10, "OPEN HAT"],
+    [10, "RIM", 1, 55, {p: 90}], [12, "TOM", 1, 80], [12, "TOM", 1, 90, {p: 70}], [12, "RIM", 1, 85, {p: 90}],
+    [14, "CLAP", 1, 60], [14, "TOM", 1, 70], [14, "RIM", 1, 55, {p: 90}],
+    [16, "KICK"], [16, "OPEN HAT"], [16, "RIM", 1, 85, {p: 90}], [18, "CLAP", 1, 60],
+    [18, "RIM", 1, 55, {p: 90}], [19, "TOM"], [20, "TOM"], [20, "RIM", 1, 85, {p: 90}], [22, "CLAP", 1, 60],
+    [22, "OPEN HAT", 1, 70], [22, "RIM", 1, 55, {p: 90}], [24, "SNARE", 1, 70], [24, "OPEN HAT", 1, 80],
+    [24, "RIM", 1, 85, {p: 90}], [26, "KICK", 1, 80], [26, "CLAP", 1, 60], [26, "TOM"],
+    [26, "RIM", 1, 55, {p: 90}], [28, "OPEN HAT"], [28, "RIM", 1, 85, {p: 90}], [28, "RIM", 2, 70, {p: 50}],
+    [30, "CLAP", 1, 60], [30, "TOM", 1, 60], [30, "RIM", 1, 55, {p: 90}],
+  ],
+   lanes: [{dst: "SEND C", vals: list(4, 90) + list(28, 15), play: "LOOP", on: 1}],
+   subs: [{s: 0, len: 1, lo: 7, hi: 7, sel: 0, vars: [{rep: 1, notes: []}, {rep: 1, notes: []}]}]},
+  {name: "VERSE", len: 32, notes: [
+    [0, "KICK"], [0, "CLAP"], [0, "OPEN HAT"], [0, "RIM", 1, 85, {p: 90}], [2, "CLAP", 1, 70],
+    [2, "RIM", 1, 55, {p: 90}], [3, "OPEN HAT", 1, 70], [4, "SNARE"], [4, "CLAP"], [4, "TOM"],
+    [4, "RIM", 1, 85, {p: 90}], [6, "KICK", 1, 80, {p: 70}], [6, "CLAP", 1, 70], [6, "TOM"],
+    [6, "RIM", 1, 55, {p: 90}], [8, "KICK"], [8, "CLAP"], [8, "OPEN HAT"], [8, "RIM", 1, 85, {p: 90}],
+    [10, "CLAP", 1, 70], [10, "OPEN HAT"], [10, "RIM", 1, 55, {p: 90}], [11, "OPEN HAT", 1, 70, {p: 50}],
+    [12, "SNARE"], [12, "CLAP"], [12, "TOM", 1, 80], [12, "TOM", 1, 90, {p: 70}], [12, "RIM", 1, 85, {p: 90}],
+    [14, "HAT", 2, 85], [14, "TOM", 1, 70], [14, "RIM", 1, 55, {p: 90}], [15, "CLAP", 1, 60, {r: 2}],
+    [16, "KICK"], [16, "CLAP"], [16, "OPEN HAT"], [16, "RIM", 1, 85, {p: 90}], [18, "CLAP", 1, 70],
+    [18, "RIM", 1, 55, {p: 90}], [19, "TOM"], [20, "SNARE"], [20, "CLAP"], [20, "TOM"],
+    [20, "RIM", 1, 85, {p: 90}], [22, "KICK", 1, 80, {p: 70}], [22, "CLAP", 1, 70], [22, "OPEN HAT", 1, 70],
+    [22, "RIM", 1, 55, {p: 90}], [24, "KICK"], [24, "CLAP"], [24, "OPEN HAT", 1, 80],
+    [24, "RIM", 1, 85, {p: 90}], [26, "CLAP", 1, 70], [26, "TOM"], [26, "RIM", 1, 55, {p: 90}],
+    [27, "OPEN HAT", 1, 70, {p: 50}], [28, "SNARE"], [28, "CLAP"], [28, "OPEN HAT"],
+    [28, "RIM", 1, 85, {p: 90}], [28, "RIM", 2, 70, {p: 50}], [30, "HAT", 2, 85], [30, "TOM", 1, 60],
+    [30, "RIM", 1, 55, {p: 90}], [31, "CLAP", 1, 60, {r: 2}],
+  ],
+   subs: [
+     {
+       s: 16, len: 16, lo: 0, hi: 3, sel: 0,
+       vars: [
+         {rep: 7, notes: []},
+         {
+           rep: 1,
+           notes: [
+             [0, 0], [4, 1], [8, 0], [12, 1, 1, 90, {r: 3}], [13, 1, 1, 70], [14, 1, 1, 85, {r: 2}], [15, 1],
+           ],
+         },
+       ],
+     },
+     {s: 16, len: 1, lo: 7, hi: 7, sel: 0, vars: [{rep: 7, notes: []}, {rep: 1, notes: [[0, 0, 1, 80]]}]},
+   ]},
+  {name: "BUILD", len: 64, notes: [
+    [0, "KICK"], [0, "SNARE", 1, 60], [2, "SNARE", 1, 64], [4, "KICK"], [4, "SNARE", 1, 68],
+    [6, "SNARE", 1, 72], [8, "KICK"], [8, "SNARE", 1, 76], [8, "SNARE", 1, 96], [9, "SNARE", 1, 98],
+    [10, "SNARE", 1, 80], [10, "SNARE"], [11, "SNARE", 1, 102], [12, "KICK"], [12, "SNARE", 1, 84],
+    [12, "SNARE", 1, 104], [13, "SNARE", 1, 106], [14, "SNARE", 1, 88], [14, "SNARE", 1, 108],
+    [15, "SNARE", 1, 110],
+    [16, "KICK"], [16, "SNARE", 1, 60], [18, "SNARE", 1, 64], [20, "KICK"], [20, "SNARE", 1, 68],
+    [22, "SNARE", 1, 72], [24, "KICK"], [24, "SNARE", 1, 76], [24, "SNARE", 1, 96], [25, "SNARE", 1, 98],
+    [26, "SNARE", 1, 80], [26, "SNARE"], [27, "SNARE", 1, 102], [28, "KICK"], [28, "SNARE", 1, 84],
+    [28, "SNARE", 1, 104], [29, "SNARE", 1, 106], [30, "SNARE", 1, 88], [30, "SNARE", 1, 108],
+    [31, "SNARE", 1, 110],
+    [32, "KICK"], [32, "SNARE", 1, 60], [34, "SNARE", 1, 64], [36, "KICK"], [36, "SNARE", 1, 68],
+    [38, "SNARE", 1, 72], [40, "KICK"], [40, "SNARE", 1, 76], [40, "SNARE", 1, 96], [41, "SNARE", 1, 98],
+    [42, "SNARE", 1, 80], [42, "SNARE"], [43, "SNARE", 1, 102], [44, "KICK"], [44, "SNARE", 1, 84],
+    [44, "SNARE", 1, 104], [45, "SNARE", 1, 106], [46, "SNARE", 1, 88], [46, "SNARE", 1, 108],
+    [47, "SNARE", 1, 110],
+    [48, "KICK"], [48, "SNARE", 1, 60], [50, "SNARE", 1, 64], [52, "KICK"], [52, "SNARE", 1, 68],
+    [54, "SNARE", 1, 72], [56, "KICK"], [56, "SNARE", 1, 76], [56, "SNARE", 1, 96], [57, "SNARE", 1, 98],
+    [58, "SNARE", 1, 80], [58, "SNARE"], [59, "SNARE", 1, 102], [60, "KICK"], [60, "SNARE", 1, 84],
+    [60, "SNARE", 1, 104], [61, "SNARE", 1, 106], [62, "SNARE", 1, 88], [62, "SNARE", 1, 108],
+    [63, "SNARE", 1, 110], [63, "BELL", 1, 70],
+  ],
+   lanes: [
+     {
+       dst: "EQ LOW",
+       vals: [
+         22, 23, 23, 24, 25, 25, 26, 27, 27, 28, 29, 29, 30, 31, 31, 32, 33, 33, 34, 35, 35, 36, 37, 37, 38, 39,
+         39, 40, 41, 41, 42, 43, 43, 44, 45, 45, 46, 47, 47, 48, 49, 49, 50, 51, 51, 52, 53, 53, 54, 55, 55, 56,
+         57, 57, 58, 59, 59, 60, 61, 61, 62, 63, 63, 64,
+       ],
+       play: "LOOP", on: 1,
+     },
+     {
+       dst: "EQ HIGH",
+       vals: [
+         56, 56, 57, 57, 58, 58, 59, 59, 60, 60, 60, 61, 61, 62, 62, 63, 63, 64, 64, 64, 65, 65, 66, 66, 67, 67,
+         68, 68, 68, 69, 69, 70, 70, 71, 71, 72, 72, 72, 73, 73, 74, 74, 75, 75, 76, 76, 76, 77, 77, 78, 78, 79,
+         79, 80, 80, 80, 81, 81, 82, 82, 83, 83, 84, 84,
+       ],
+       play: "LOOP", on: 1,
+     },
+   ]},
+  {name: "CHORUS", len: 32, notes: [
+    [0, "KICK"], [0, "CLAP", 1, 90], [0, "OPEN HAT"], [0, "RIM", 1, 85, {p: 90}], [2, "HAT", 2, 80],
+    [2, "RIM", 1, 55, {p: 90}], [3, "OPEN HAT", 1, 70], [4, "SNARE"], [4, "CLAP", 1, 90], [4, "TOM"],
+    [4, "RIM", 1, 85, {p: 90}], [6, "HAT", 2, 80], [6, "TOM"], [6, "RIM", 1, 55, {p: 90}], [8, "KICK"],
+    [8, "CLAP", 1, 90], [8, "OPEN HAT"], [8, "RIM", 1, 85, {p: 90}], [10, "KICK", 1, 80], [10, "HAT", 2, 80],
+    [10, "OPEN HAT"], [10, "RIM", 1, 55, {p: 90}], [12, "SNARE"], [12, "CLAP", 1, 90], [12, "TOM", 1, 80],
+    [12, "TOM", 1, 90, {p: 70}], [12, "RIM", 1, 85, {p: 90}], [14, "HAT", 2, 80], [14, "TOM", 1, 70],
+    [14, "RIM", 1, 55, {p: 90}], [15, "CLAP", 1, 60, {r: 2}],
+    [16, "KICK"], [16, "CLAP", 1, 90], [16, "OPEN HAT"], [16, "RIM", 1, 85, {p: 90}], [18, "HAT", 2, 80],
+    [18, "RIM", 1, 55, {p: 90}], [19, "TOM"], [20, "SNARE"], [20, "CLAP", 1, 90], [20, "TOM"],
+    [20, "RIM", 1, 85, {p: 90}], [22, "HAT", 2, 80], [22, "OPEN HAT", 1, 70], [22, "RIM", 1, 55, {p: 90}],
+    [24, "KICK"], [24, "CLAP", 1, 90], [24, "OPEN HAT", 1, 80], [24, "RIM", 1, 85, {p: 90}],
+    [26, "KICK", 1, 80], [26, "HAT", 2, 80], [26, "TOM"], [26, "RIM", 1, 55, {p: 90}], [28, "SNARE"],
+    [28, "CLAP", 1, 90], [28, "OPEN HAT"], [28, "RIM", 1, 85, {p: 90}], [28, "RIM", 2, 70, {p: 50}],
+    [30, "HAT", 2, 80], [30, "TOM", 1, 60], [30, "RIM", 1, 55, {p: 90}], [31, "CLAP", 1, 60, {r: 2}],
+  ],
+   subs: [
+     {
+       s: 16, len: 16, lo: 0, hi: 3, sel: 0,
+       vars: [
+         {rep: 7, notes: []},
+         {
+           rep: 1,
+           notes: [
+             [0, 0], [4, 1], [8, 0], [12, 1, 1, 90, {r: 3}], [13, 1, 1, 70], [14, 1, 1, 85, {r: 2}], [15, 1],
+           ],
+         },
+       ],
+     },
+     {s: 16, len: 1, lo: 7, hi: 7, sel: 0, vars: [{rep: 7, notes: []}, {rep: 1, notes: [[0, 0, 1, 80]]}]},
+   ]},
+  {name: "VERSE 2", len: 32, notes: [
+    [0, "KICK"], [0, "CLAP"], [2, "CLAP", 1, 70], [4, "SNARE"], [4, "CLAP"], [6, "KICK", 1, 80, {p: 70}],
+    [6, "CLAP", 1, 70], [8, "KICK"], [8, "CLAP"], [10, "CLAP", 1, 70], [11, "OPEN HAT", 1, 70, {p: 50}],
+    [12, "SNARE"], [12, "CLAP"], [14, "HAT", 2, 85], [15, "CLAP", 1, 60, {r: 2}],
+    [16, "KICK"], [16, "CLAP"], [18, "CLAP", 1, 70], [20, "SNARE"], [20, "CLAP"], [22, "KICK", 1, 80, {p: 70}],
+    [22, "CLAP", 1, 70], [24, "KICK"], [24, "CLAP"], [26, "CLAP", 1, 70], [27, "OPEN HAT", 1, 70, {p: 50}],
+    [28, "SNARE"], [28, "CLAP"], [30, "HAT", 2, 85], [31, "CLAP", 1, 60, {r: 2}],
+  ],
+   mangles: [
+     {type: "EUCLID", on: 1, p: {steps: 7, hits: 2, rot: 0, note: 4, vel: 100, accent: 0, len: 1}},
+     {type: "EUCLID", on: 1, p: {steps: 7, hits: 2, rot: 5, note: 5, vel: 90, accent: 0, len: 1}},
+     {type: "EUCLID", on: 1, p: {steps: 7, hits: 1, rot: 1, note: 6, vel: 70, accent: 0, len: 1}},
+   ],
+   subs: [
+     {
+       s: 16, len: 16, lo: 0, hi: 3, sel: 0,
+       vars: [
+         {rep: 7, notes: []},
+         {
+           rep: 1,
+           notes: [
+             [0, 0], [4, 1], [8, 0], [12, 1, 1, 90, {r: 3}], [13, 1, 1, 70], [14, 1, 1, 85, {r: 2}], [15, 1],
+           ],
+         },
+       ],
+     },
+     {s: 16, len: 1, lo: 7, hi: 7, sel: 0, vars: [{rep: 7, notes: []}, {rep: 1, notes: [[0, 0, 1, 80]]}]},
+   ]},
+  {name: "SEVENS", len: 16,
+   mangles: [
+     {type: "EUCLID", on: 1, p: {steps: 7, hits: 2, rot: 0, note: 4, vel: 100, accent: 0, len: 1}},
+     {type: "EUCLID", on: 1, p: {steps: 7, hits: 2, rot: 5, note: 5, vel: 90, accent: 0, len: 1}},
+     {type: "EUCLID", on: 1, p: {steps: 7, hits: 1, rot: 1, note: 6, vel: 70, accent: 0, len: 1}},
+   ]},
+  {name: "PEAK", len: 32, notes: [
+    [0, "KICK"], [0, "CLAP", 1, 90], [2, "HAT", 2, 80], [4, "SNARE"], [4, "CLAP", 1, 90], [6, "HAT", 2, 80],
+    [8, "KICK"], [8, "CLAP", 1, 90], [10, "KICK", 1, 80], [10, "HAT", 2, 80], [12, "SNARE"],
+    [12, "CLAP", 1, 90], [14, "HAT", 2, 80], [15, "CLAP", 1, 60, {r: 2}],
+    [16, "KICK"], [16, "CLAP", 1, 90], [18, "HAT", 2, 80], [20, "SNARE"], [20, "CLAP", 1, 90],
+    [22, "HAT", 2, 80], [24, "KICK"], [24, "CLAP", 1, 90], [26, "KICK", 1, 80], [26, "HAT", 2, 80],
+    [28, "SNARE"], [28, "CLAP", 1, 90], [30, "HAT", 2, 80], [31, "CLAP", 1, 60, {r: 2}],
+  ],
+   mangles: [
+     {type: "EUCLID", on: 1, p: {steps: 7, hits: 2, rot: 0, note: 4, vel: 100, accent: 0, len: 1}},
+     {type: "EUCLID", on: 1, p: {steps: 7, hits: 2, rot: 5, note: 5, vel: 90, accent: 0, len: 1}},
+     {type: "EUCLID", on: 1, p: {steps: 7, hits: 1, rot: 1, note: 6, vel: 70, accent: 0, len: 1}},
+   ],
+   subs: [
+     {
+       s: 16, len: 16, lo: 0, hi: 3, sel: 0,
+       vars: [
+         {rep: 7, notes: []},
+         {
+           rep: 1,
+           notes: [
+             [0, 0], [4, 1], [8, 0], [12, 1, 1, 90, {r: 3}], [13, 1, 1, 70], [14, 1, 1, 85, {r: 2}], [15, 1],
+           ],
+         },
+       ],
+     },
+     {s: 16, len: 1, lo: 7, hi: 7, sel: 0, vars: [{rep: 7, notes: []}, {rep: 1, notes: [[0, 0, 1, 80]]}]},
+   ]},
+  {name: "TAIL", len: 64, notes: [
+    [0, "OPEN HAT"], [0, "RIM", 1, 85, {p: 90}], [2, "RIM", 1, 55, {p: 90}], [3, "OPEN HAT", 1, 70], [4, "TOM"],
+    [4, "RIM", 1, 85, {p: 90}], [6, "TOM"], [6, "RIM", 1, 55, {p: 90}], [8, "OPEN HAT"],
+    [8, "RIM", 1, 85, {p: 90}], [10, "OPEN HAT"], [10, "RIM", 1, 55, {p: 90}], [12, "TOM", 1, 80],
+    [12, "TOM", 1, 90, {p: 70}], [12, "RIM", 1, 85, {p: 90}], [14, "TOM", 1, 70], [14, "RIM", 1, 55, {p: 90}],
+    [16, "OPEN HAT"], [16, "RIM", 1, 85, {p: 90}], [18, "RIM", 1, 55, {p: 90}], [19, "TOM"], [20, "TOM"],
+    [20, "RIM", 1, 85, {p: 90}], [22, "OPEN HAT", 1, 70], [22, "RIM", 1, 55, {p: 90}], [24, "OPEN HAT", 1, 80],
+    [24, "RIM", 1, 85, {p: 90}], [26, "TOM"], [26, "RIM", 1, 55, {p: 90}], [28, "OPEN HAT"],
+    [28, "RIM", 1, 85, {p: 90}], [28, "RIM", 2, 70, {p: 50}], [30, "TOM", 1, 60], [30, "RIM", 1, 55, {p: 90}],
+    [32, "OPEN HAT"], [32, "RIM", 1, 85, {p: 90}], [34, "RIM", 1, 55, {p: 90}], [35, "OPEN HAT", 1, 70],
+    [36, "TOM"], [36, "RIM", 1, 85, {p: 90}], [38, "TOM"], [38, "RIM", 1, 55, {p: 90}], [40, "OPEN HAT"],
+    [40, "RIM", 1, 85, {p: 90}], [42, "OPEN HAT"], [42, "RIM", 1, 55, {p: 90}], [44, "TOM", 1, 80],
+    [44, "TOM", 1, 90, {p: 70}], [44, "RIM", 1, 85, {p: 90}], [46, "TOM", 1, 70], [46, "RIM", 1, 55, {p: 90}],
+    [48, "KICK", 1, 110, {a: 1}], [48, "HAT"], [48, "OPEN HAT"], [48, "RIM", 1, 85, {p: 90}],
+    [48, "BELL", 1, 90], [50, "RIM", 1, 55, {p: 90}], [51, "TOM"], [52, "TOM"], [52, "RIM", 1, 85, {p: 90}],
+    [54, "OPEN HAT", 1, 70], [54, "RIM", 1, 55, {p: 90}], [56, "OPEN HAT", 1, 80], [56, "RIM", 1, 85, {p: 90}],
+    [58, "TOM"], [58, "RIM", 1, 55, {p: 90}], [60, "OPEN HAT"], [60, "RIM", 1, 85, {p: 90}],
+    [60, "RIM", 2, 70, {p: 50}], [62, "TOM", 1, 60], [62, "RIM", 1, 55, {p: 90}],
+  ],
+   lanes: [{dst: "SEND C", vals: list(48, 15) + list(4, 90) + list(12, 15), play: "LOOP", on: 1}]},
+]
+
+# ---- 2 BASS
+let bass = {
+  name: "BASS", mode: "MONO", level: 13.3,
+  inserts: [{on: 1, type: "COMPRESSOR", p: [67, 60, 77, 65], steps: 65535, mix: 100}], follow: "OFF",
+  eq: {on: 1, low: 72, lowF: 64, mid: 58, midF: 40, midQ: 51, high: 64, highF: 90},
+}
+bass.patterns = [
+  {name: "RIFF", len: 32, notes: [
+    [0, "D2", 3], [3, "D2", 1, 80], [4, "D3", 2], [7, "C3"], [8, "D2", 4], [12, "A2", 2], [14, "C3", 2],
+    [16, "D2", 3], [19, "D2", 1, 70], [20, "F3", 2], [22, "D3", 2], [24, "G2", 4], [28, "F2", 2], [30, "G2", 2],
+  ],
+   lanes: [
+     {
+       dst: "CUTOFF",
+       vals: [
+         40, 44, 48, 52, 55, 59, 62, 65, 68, 71, 73, 75, 77, 78, 79, 80, 80, 80, 79, 78, 77, 75, 73, 71, 68, 65,
+         62, 59, 55, 52, 48, 44,
+       ],
+       play: "LOOP", on: 1,
+     },
+   ],
+   subs: [
+     {
+       s: 24, len: 8, lo: 36, hi: 55, sel: 0,
+       vars: [
+         {rep: 3, notes: []},
+         {rep: 1, notes: [[0, 7], [2, 9, 1, 90], [3, 11, 1, 90], [4, 12, 2, 105], [6, 14, 2, 110, {a: 1}]]},
+       ],
+     },
+   ]},
+  {name: "PULSE", len: 64, notes: [
+    [0, "D2", 1, 84], [2, "D2", 1, 88], [4, "D2", 1, 92], [6, "D2", 1, 96], [8, "D2"], [10, "D2", 1, 104],
+    [12, "D2", 1, 108], [14, "D3", 1, 112],
+    [16, "A#1", 1, 84], [18, "A#1", 1, 88], [20, "A#1", 1, 92], [22, "A#1", 1, 96], [24, "A#1"],
+    [26, "A#1", 1, 104], [28, "A#1", 1, 108], [30, "A#2", 1, 112],
+    [32, "C2", 1, 84], [34, "C2", 1, 88], [36, "C2", 1, 92], [38, "C2", 1, 96], [40, "C2"], [42, "C2", 1, 104],
+    [44, "C2", 1, 108], [46, "C3", 1, 112],
+    [48, "A1", 1, 84], [50, "A1", 1, 88], [52, "A1", 1, 92], [54, "A1", 1, 96], [56, "A1"], [58, "A1", 1, 104],
+    [60, "A1", 1, 108], [62, "A2", 1, 112],
+  ]},
+  {name: "HOLD", len: 16, notes: [
+    [0, "D2", 16, 85],
+  ]},
+]
+
+# ---- 3 KEYS
+let keys_track = {
+  name: "KEYS", mode: "POLY", level: 5, pan: -10, sends: [0, 20, 35],
+  eq: {on: 1, low: 50, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
+}
+keys_track.patterns = [
+  {name: "CHORDS", len: 64, notes: [
+    [0, "D4", 14, 85], [0, "F4", 14, 85], [0, "A4", 14, 85], [0, "C5", 14, 85],
+    [16, "C#4", 14, 85], [16, "F4", 14, 85], [16, "A4", 14, 85], [16, "C5", 14, 85],
+    [32, "D4", 14, 85], [32, "F4", 14, 85], [32, "A4", 14, 85], [32, "C5", 14, 85],
+    [48, "D4", 12, 85], [48, "F4", 12, 85], [48, "A4", 12, 85], [48, "C5", 12, 85], [60, "D4", 4, 70],
+    [60, "F#4", 4, 70], [60, "A4", 4, 70], [60, "C5", 4, 70],
+  ]},
+  {name: "PUSH", len: 64, notes: [
+    [0, "D4", 3, 95], [0, "F4", 3, 95], [0, "A4", 3, 95], [0, "C5", 3, 95], [6, "D4", 2, 75], [6, "F4", 2, 75],
+    [6, "A4", 2, 75], [6, "C5", 2, 75], [10, "D4", 4, 85], [10, "F4", 4, 85], [10, "A4", 4, 85],
+    [10, "C5", 4, 85],
+    [16, "C#4", 3, 95], [16, "F4", 3, 95], [16, "A4", 3, 95], [16, "C5", 3, 95], [22, "C#4", 2, 75],
+    [22, "F4", 2, 75], [22, "A4", 2, 75], [22, "C5", 2, 75], [26, "C#4", 4, 85], [26, "F4", 4, 85],
+    [26, "A4", 4, 85], [26, "C5", 4, 85],
+    [32, "D4", 3, 95], [32, "F4", 3, 95], [32, "A4", 3, 95], [32, "C5", 3, 95], [38, "D4", 2, 75],
+    [38, "F4", 2, 75], [38, "A4", 2, 75], [38, "C5", 2, 75], [42, "D4", 4, 85], [42, "F4", 4, 85],
+    [42, "A4", 4, 85], [42, "C5", 4, 85],
+    [48, "D4", 3, 95], [48, "F4", 3, 95], [48, "A4", 3, 95], [48, "C5", 3, 95], [54, "D4", 2, 75],
+    [54, "F4", 2, 75], [54, "A4", 2, 75], [54, "C5", 2, 75], [58, "D4", 4, 85], [58, "F4", 4, 85],
+    [58, "A4", 4, 85], [58, "C5", 4, 85],
+  ],
+   lanes: [
+     {
+       dst: "CUTOFF",
+       vals: [
+         78, 79, 79, 80, 80, 81, 81, 82, 82, 83, 83, 84, 84, 85, 86, 86, 87, 87, 88, 88, 89, 89, 90, 90, 91, 91,
+         92, 93, 93, 94, 94, 95, 95, 96, 96, 97, 97, 98, 99, 99, 100, 100, 101, 101, 102, 102, 103, 103, 104,
+         104, 105, 106, 106, 107, 107, 108, 108, 109, 109, 110, 110, 111, 111, 112,
+       ],
+       play: "LOOP", on: 1,
+     },
+   ]},
+]
+
+# ---- 4 PAD
+let pad = {
+  name: "PAD", mode: "POLY", level: 7.1, sends: [0, 30, 55],
+  eq: {on: 1, low: 44, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 70, highF: 90},
+}
+pad.patterns = [
+  {name: "SWELL", len: 64, notes: [
+    [0, "D3", 32, 80], [0, "A3", 32, 70], [0, "D4", 32, 70],
+    [32, "D3", 32, 80], [32, "A3", 32, 70], [32, "F4", 32, 70],
+  ],
+   lanes: [
+     {
+       dst: "TABLE Y",
+       vals: [
+         52, 52, 53, 53, 54, 54, 55, 55, 56, 56, 57, 57, 58, 58, 59, 59, 60, 60, 61, 61, 62, 62, 62, 63, 63, 64,
+         64, 65, 65, 66, 66, 67, 67, 68, 68, 69, 69, 70, 70, 71, 71, 72, 72, 72, 73, 73, 74, 74, 75, 75, 76, 76,
+         77, 77, 78, 78, 79, 79, 80, 80, 81, 81, 82, 82,
+       ],
+       play: "LOOP", on: 1,
+     },
+   ]},
+]
+
+# ---- 5 TEXTURE
+let texture = {name: "TEXTURE", mode: "POLY", color: "PINK", level: 23.1, sends: [50, 0, 20], follow: "OFF"}
+texture.patterns = [
+  {name: "DRIP", len: 32, notes: [
+    [0, "D5", 2, 80], [3, "A5", 2, 60, {p: 70}], [6, "F5", 2, 70], [11, "C5", 2, 60, {p: 60}],
+    [16, "A4", 2, 80], [21, "E5", 2, 60], [26, "D5", 4, 70, {p: 80}],
+  ],
+   mangles: [{type: "ECHO", on: 1, p: {time: 3, repeats: 3, decay: 55, pitch: 0}}]},
+  {name: "RISE", len: 64, notes: [
+    [0, "D4", 64, 90],
+  ],
+   mangles: [{type: "ECHO", on: 1, p: {time: 3, repeats: 3, decay: 55, pitch: 0}}],
+   lanes: [
+     {
+       dst: "CUTOFF",
+       vals: [
+         40, 41, 43, 44, 45, 47, 48, 49, 51, 52, 53, 55, 56, 57, 59, 60, 61, 63, 64, 65, 67, 68, 69, 71, 72, 73,
+         75, 76, 77, 79, 80, 81, 83, 84, 85, 87, 88, 89, 91, 92, 93, 95, 96, 97, 99, 100, 101, 103, 104, 105,
+         107, 108, 109, 111, 112, 113, 115, 116, 117, 119, 120, 121, 123, 124,
+       ],
+       play: "LOOP", on: 1,
+     },
+   ]},
+]
+
+# ---- 6 LEAD
+let lead = {name: "LEAD", mode: "MONO", level: 16.1, pan: 15, sends: [35, 18, 30], follow: "OFF"}
+lead.patterns = [
+  {name: "HOOK", len: 32, notes: [
+    [0, "D5", 3], [3, "C5"], [4, "A4", 4], [10, "G4", 2], [12, "A4", 4],
+    [16, "D5", 2], [18, "E5", 2], [20, "F5", 6], [28, "E5", 2], [30, "D5", 2],
+  ],
+   lanes: [{dst: "SEND A", vals: list(14, 44) + list(2, 96) + list(12, 44) + list(4, 96), play: "LOOP", on: 1}]},
+  {name: "ANSWER", len: 32, notes: [
+    [4, "A4", 2], [6, "C5", 2], [8, "D5", 6],
+    [16, "C5", 2], [18, "A4", 2], [20, "G4", 4], [26, "F4", 2], [28, "D4", 4],
+  ]},
+  {name: "HOOK HIGH", len: 32, notes: [
+    [0, "D6", 3], [3, "C6"], [4, "A5", 4], [10, "G5", 2], [12, "A5", 4],
+    [16, "D6", 2], [18, "E6", 2], [20, "F6", 6], [28, "E6", 2], [30, "D6", 2],
+  ],
+   lanes: [
+     {dst: "SEND A", vals: list(14, 44) + list(2, 96) + list(12, 44) + list(4, 96), play: "LOOP", on: 1},
+     {
+       dst: "CUTOFF",
+       vals: [
+         96, 97, 97, 98, 98, 99, 99, 100, 100, 101, 101, 102, 102, 103, 103, 104, 104, 105, 105, 106, 106, 107,
+         107, 108, 108, 109, 109, 110, 110, 111, 111, 112,
+       ],
+       play: "LOOP", on: 1,
+     },
+   ]},
+]
+
+# ---- 7 SINGER
+let singer = {
+  name: "SINGER", mode: "POLY", level: 24.5, sends: [0, 25, 45],
+  inserts: [
+    {on: 1, type: "TRANCE GATE", p: [0, 100, 10, 0], steps: 28013, mix: 0},
+    {on: 1, type: "COMPRESSOR", p: [60, 46, 57, 59], steps: 65535, mix: 100},
+  ],
+}
+singer.patterns = [
+  {name: "SING", len: 64, notes: [
+    [0, "D4", 3, 100, {w: "listen"}], [4, "D4", 2, 100, {w: "to"}], [6, "F4", 2, 100, {w: "the"}],
+    [8, "A4", 6, 100, {w: "rhythm"}],
+    [16, "B4", 3, 100, {w: "of"}], [20, "A4", 3, 100, {w: "the"}], [24, "G4", 6, 100, {w: "river"}],
+    [32, "E4", 3, 100, {w: "in"}], [36, "D4", 2, 100, {w: "the"}], [38, "E4", 6, 100, {w: "night"}],
+    [48, "D4", 3, 100, {w: "listen"}], [52, "F4", 8, 100, {w: "to"}],
+  ]},
+  {name: "LAST LINE", len: 64, notes: [
+    [0, "D4", 3, 100, {w: "river"}], [4, "D4", 2, 100, {w: "in"}], [6, "F4", 2, 100, {w: "the"}],
+    [8, "A4", 10, 100, {w: "night"}],
+    [32, "A4", 3, 100, {w: "listen"}], [36, "G4", 3, 100, {w: "to"}], [40, "E4", 20, 100, {w: "the"}],
+  ]},
+  {name: "GATED", len: 64, notes: [
+    [0, "D4", 16, 80], [0, "F4", 16, 80], [0, "A4", 16, 80], [0, "C5", 16, 80, {w: "the"}],
+    [16, "C#4", 16, 80], [16, "F4", 16, 80], [16, "A4", 16, 80], [16, "C5", 16, 80, {w: "rhythm"}],
+    [32, "D4", 16, 80], [32, "F4", 16, 80], [32, "A4", 16, 80], [32, "C5", 16, 80, {w: "of"}],
+    [48, "D4", 16, 80], [48, "F4", 16, 80], [48, "A4", 16, 80], [48, "C5", 16, 80, {w: "the"}],
+  ],
+   lanes: [
+     {dst: "INSERT 1 MIX", vals: list(64, 127), play: "LOOP", on: 1},
+     {dst: "SEND C", vals: list(64, 38), play: "LOOP", on: 1},
+     {dst: "SEND A", vals: list(64, 32), play: "LOOP", on: 1},
+   ]},
+]
+
+# ---- 8 CHOIR
+let choir = {
+  name: "CHOIR", mode: "POLY", level: 35.9, sends: [10, 25, 50],
+  inserts: [{on: 1, type: "COMPRESSOR", p: [60, 46, 57, 59], steps: 65535, mix: 100}],
+  eq: {on: 1, low: 52, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 72, highF: 90},
+}
+choir.patterns = [
+  {name: "CHORUS A", len: 64, notes: [
+    [0, "A4", 12, 90, {w: "me"}],
+    [16, "C#5", 6, 85, {w: "home"}], [24, "F5", 6, 92, {w: "oh"}],
+    [32, "D5", 14, 95, {w: "river"}],
+    [48, "D5", 12, 80, {w: "carry"}],
+  ]},
+  {name: "CHORUS B", len: 64, notes: [
+    [0, "F4", 12, 90, {w: "me"}],
+    [16, "F5", 6, 88, {w: "home"}], [24, "C#5", 6, 85, {w: "oh"}],
+    [32, "F5", 14, 98, {w: "river"}],
+    [48, "F5", 14, 85, {w: "carry"}],
+  ]},
+  {name: "OOH", len: 64, notes: [
+    [0, "D4", 30, 70, {w: "river"}],
+    [32, "F4", 30, 70, {w: "carry"}],
+  ],
+   lanes: [
+     {
+       dst: "LEVEL",
+       vals: [
+         25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 39, 40, 41, 41, 42, 43, 43, 44, 44, 45, 45,
+         45, 45, 46, 46, 46, 46, 46, 46, 46, 46, 45, 45, 45, 45, 44, 44, 43, 43, 42, 41, 41, 40, 39, 39, 38, 37,
+         36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25,
+       ],
+       play: "LOOP", on: 1,
+     },
+   ]},
+]
+
+# ---- the sounds
+# DRUMS
+drums.kit = [
+  {
+    name: "KICK", filter: 0, menv: {a: 0, d: 50, r: 50}, note: 36,
+    ops: [
+      {type: "SAMPLE", sample: "KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}},
+      {
+        type: "TABLE", fixed: 1, hz: 48, level: 75, keytrack: 0, env: {a: 0, d: 220, s: 0, r: 90},
+        table: "BASICS", posY: 64, morph: {axis: "X"}, live: 0,
+      },
+    ],
+    mod: [{src: 1, dst: "PITCH", amt: 35}],
+  },
+  {
+    name: "SNARE", filter: 0, note: 38,
+    ops: [
+      {type: "SAMPLE", sample: "SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}},
+      {type: "OSC", wave: 6, fixed: 1, hz: 3000, level: 30, keytrack: 0, env: {a: 0, d: 160, s: 0, r: 120}},
+    ],
+  },
+  {
+    name: "HAT", filter: 0, note: 42, choke: 1,
+    ops: [{type: "SAMPLE", level: 85, sample: "HAT CLOSED", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+  },
+  {
+    name: "OPEN HAT", filter: 0, note: 46, choke: 1,
+    ops: [{type: "SAMPLE", level: 75, sample: "HAT OPEN", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+  },
+  {
+    name: "CONGA", filter: 0, level: 85, gain: -1.9,
+    ops: [{type: "SAMPLE", pan: -40, sample: "CONGA", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+  },
+  {
+    name: "BONGO", filter: 0, level: 85, gain: -1.9,
+    ops: [
+      {type: "SAMPLE", pan: 30, sample: "BONGO", rrMode: 3, keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}},
+    ],
+  },
+  {
+    name: "SHAKER", filter: 0, level: 85, gain: -1.9,
+    ops: [
+      {type: "SAMPLE", pan: 50, sample: "SHAKER", rrMode: 3, keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}},
+    ],
+  },
+  {
+    name: "GONG", filter: 4, cut: 34, res: 0, keytrack: 0, note: 43,
+    ops: [
+      {
+        type: "SAMPLE", fine: 57, level: 50, sample: "GONG", rrMode: 3, keytrack: 0,
+        env: {a: 0, d: 1500, s: 0, r: 750},
+      },
+    ],
+  },
+]
+
+# BASS
+bass.patch = {
+  name: "FM BASS", algo: 2, filter: 2, cut: 64, res: 30, drive: 40, fenv: 30, menv: {a: 0, d: 220, r: 150},
+  glide: 40, glideMode: 1,
+  ops: [
+    {
+      type: "TABLE", level: 62, env: {a: 0, d: 260, s: 20, r: 120}, table: "BASICS", posY: 64,
+      morph: {axis: "X"}, live: 0,
+    },
+    {
+      type: "TABLE", level: 95, env: {a: 1, d: 600, s: 70, r: 90}, table: "BASICS", posY: 64,
+      morph: {axis: "X"}, live: 0,
+    },
+    {
+      type: "TABLE", pos: 85, ratio: 1, level: 40, unison: 2, detune: 10, env: {a: 1, d: 500, s: 60, r: 90},
+      table: "BASICS", posY: 64, morph: {axis: "X"}, live: 0,
+    },
+  ],
+}
+
+# KEYS
+keys_track.patch = {
+  name: "EP 86", algo: 2, cut: 92, res: 8, width: 50,
+  ops: [
+    {
+      type: "TABLE", ratio: 13, level: 18, env: {a: 0, d: 500, s: 0}, table: "BASICS", posY: 64,
+      morph: {axis: "X"}, live: 0,
+    },
+    {
+      type: "TABLE", level: 90, pan: -25, env: {a: 9, d: 1800, s: 30, r: 500}, table: "BASICS", posY: 64,
+      morph: {axis: "X"}, live: 0,
+    },
+    {
+      type: "TABLE", level: 27, vel: 44, env: {a: 0, d: 900, s: 0, r: 400}, table: "BASICS", posY: 64,
+      morph: {axis: "X"}, live: 0,
+    },
+    {
+      type: "TABLE", fine: 6, level: 85, pan: 25, env: {a: 9, d: 1800, s: 30, r: 500}, table: "BASICS",
+      posY: 64, morph: {axis: "X"}, live: 0,
+    },
+  ],
+  lfo: [{rate: 55}, {rate: 20}], mod: [{src: 2, dst: "VOICE PAN", amt: 25}],
+}
+
+# PAD
+pad.patch = {
+  name: "GLASS PAD", cut: 88, res: 20, menv: {a: 1500, d: 4000, s: 30, r: 2000}, width: 90,
+  ops: [
+    {
+      type: "TABLE", level: 80, detune: 18, env: {a: 900, d: 2000, s: 85, r: 1800}, table: "ANALOG CUBE",
+      morph: {
+        on: 1, from: {x: 0, y: 18, z: 64},
+        stages: [{x: 58, y: 40, z: 22, time: 0, sync: 4}, {x: 112, y: 70, z: 96, time: 0, sync: 4}], loop: 2,
+      },
+    },
+    {type: "SAMPLE", level: 45, sample: "WINE GLASS", rrMode: 0, env: {a: 1200, d: 2000, s: 90, r: 2000}},
+    {type: "OSC", wave: 2, ratio: 1, level: 22, unison: 3, detune: 25, env: {a: 1500, d: 2000, r: 2000}},
+  ],
+  lfo: [{shape: 1, rate: 22, pos: 15.875}, {rate: 15}],
+  mod: [{}, {src: 2, dst: "TABLE X", amt: 10}, {src: 3, dst: "CUTOFF", amt: 15}],
+}
+
+# TEXTURE
+texture.patch = {
+  name: "KALIMBA ECHO", filter: 0, panMode: 1, width: 60,
+  ops: [
+    {type: "SAMPLE", sample: "KALIMBA", rrMode: 0, env: {a: 0, d: 3000, s: 100, r: 600}},
+    {type: "TABLE", pos: 10, level: 30, env: {a: 0, d: 800, s: 0, r: 400}},
+  ],
+}
+texture.sounds = [
+  {
+    name: "RISER",
+    patch: {
+      name: "RISER", filter: 4, cut: 10, res: 40, menv: {a: 4000, d: 100, s: 100, r: 500}, gain: 3.1,
+      ops: [
+        {
+          type: "OSC", wave: 6, pos: 10, vel: 40, env: {a: 4000, d: 100, s: 100, r: 500}, table: "",
+          morph: {stages: []}, damp: 50, snap: 0,
+        },
+        {
+          type: "OSC", wave: 2, level: 40, unison: 3, detune: 30, vel: 40,
+          env: {a: 4000, d: 100, s: 100, r: 500}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+        },
+        {table: "", morph: {stages: []}, damp: 50, snap: 0},
+        {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      ],
+      lfo: [{sync: 0}, {sync: 0}],
+      mod: [
+        {src: 1, dst: "CUTOFF", amt: 90}, {src: 1, dst: "PITCH", amt: 24}, {src: 5, dst: "CUTOFF", amt: 10},
+        {src: 7, dst: "RESONANCE", amt: 30},
+      ],
+    },
+  },
+]
+
+# LEAD
+lead.patch = {
+  name: "RIVER LEAD", algo: 5, filter: 2, cut: 86, drive: 6, keytrack: 45, menv: {a: 15, d: 600, s: 25, r: 400},
+  glide: 35, glideMode: 1, width: 55,
+  ops: [
+    {
+      type: "TABLE", level: 16, vel: 30, env: {a: 10, d: 700, s: 30, r: 350}, table: "BASICS", posY: 64,
+      morph: {stages: [], axis: "X"}, damp: 50, snap: 0, live: 0,
+    },
+    {
+      type: "TABLE", pos: 85, level: 78, unison: 2, detune: 7, vel: 40, env: {a: 22, d: 1200, r: 380},
+      table: "BASICS", posY: 64, morph: {stages: [], axis: "X"}, damp: 50, snap: 0, live: 0,
+    },
+    {
+      type: "TABLE", pos: 42, ratio: 1, level: 34, vel: 40, env: {a: 22, d: 1200, s: 85, r: 380},
+      table: "BASICS", posY: 64, morph: {stages: [], axis: "X"}, damp: 50, snap: 0, live: 0,
+    },
+    {vel: 40, table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  lfo: [{rate: 85, delay: 500}, {shape: 0, rate: 50}],
+  mod: [{src: 2, dst: "PITCH", amt: 0.5}, {src: 1, dst: "CUTOFF", amt: 12}],
+}
+
+# SINGER
+singer.patch = {
+  name: "CHOIR BOT", filter: 0, width: 70,
+  ops: [{type: "VOICE", detune: 14, env: {a: 20, d: 500, s: 90, r: 250}, choir: 3}],
+}
+singer.sounds = [
+  {
+    name: "GATE PAD",
+    patch: {
+      name: "GATE SAW", filter: 2, cut: 88, res: 15, keytrack: 35, width: 100, gain: -3.2,
+      ops: [
+        {
+          type: "OSC", wave: 2, unison: 3, detune: 35, vel: 30, env: {a: 10, d: 2000, s: 90, r: 250}, table: "",
+          morph: {stages: []}, damp: 50, snap: 0,
+        },
+        {
+          type: "OSC", wave: 2, ratio: 5, level: 45, unison: 3, detune: 30, vel: 30,
+          env: {a: 10, d: 2000, s: 90, r: 250}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+        },
+        {
+          type: "OSC", wave: 2, ratio: 1, level: 40, vel: 30, env: {a: 10, d: 2000, s: 90, r: 250}, table: "",
+          morph: {stages: []}, damp: 50, snap: 0,
+        },
+        {env: {r: 250}, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      ],
+      lfo: [{shape: 1, rate: 0, sync: 1}, {sync: 0}],
+      mod: [
+        {src: 2, dst: "CUTOFF", amt: 15}, {src: 5, dst: "CUTOFF", amt: 8}, {src: 7, dst: "DETUNE", amt: 30},
+      ],
+    },
+  },
+]
+
+# CHOIR
+choir.patch = {
+  name: "CHOIR 3", cut: 86, width: 70, gain: -4.44,
+  ops: [
+    {
+      type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 120, d: 1000, s: 90, r: 900}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, choir: 3, harmony: 3, voiceType: 3,
+    },
+    {
+      type: "SAMPLE", level: 35, sample: "CHOIR AAH", vel: 40, env: {a: 300, d: 2000, s: 85, r: 900}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
+}
+
+data.tracks = [drums, bass, keys_track, pad, texture, lead, singer, choir]
+song.put value=data

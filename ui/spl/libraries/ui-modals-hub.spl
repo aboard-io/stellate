@@ -1,173 +1,91 @@
 # Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
 use "ui-prim"
 
-def render_raw_hub(song_d, st, ctx)
+# THE GENRE EDITOR: a genre of your own, from a base style. Its form reads top to bottom: what it is, how it is played,
+# when the parts come in. Your genres are listed under it.
+def genre_families()
+  return [["ELECTRONIC", "Electronic"], ["DANCE", "Dance"], ["ROCK", "Rock"], ["JAZZ", "Jazz and soul"], ["AMBIENT", "Ambient and film"], ["WORLD", "Folk and global"]]
+end
+
+def genre_pick(title, options, chosen, field)
+  let opts = []
+  for o in options
+    push(opts, {t: "option", a: {value: o[0], selected: o[0] == chosen ? "selected" : none}, txt: str(o[1])})
+  end
+  return p_el("label", "raw-field-row", [
+    p_txt("span", "raw-grp-lbl", title),
+    {t: "select", c: "p-field", a: {"aria-label": title}, on: {change: {do: "hub_genre_input", field: field}}, ch: opts}
+  ])
+end
+
+def genre_amount(title, field, value, lo, hi, unit, start, color, tip)
+  return p_slider(title, lo, hi, 1, value, str(value) + unit, {do: "hub_genre_control", field: field, quiet: false}, {col: color, def: start, tip: tip})
+end
+
+def genre_row(genre, i)
+  return p_el("div", "raw-cluster genre-row", [
+    p_txt("span", "raw-grp-lbl", str(genre.name)),
+    p_txt("span", "raw-note-txt", str(genre.bpm) + " BPM, " + lower(str(genre.scale)) + (str(genre.base ?? "") == "" ? "" : ", from " + str(genre.base))),
+    p_btn("", "EDIT", false, "", "Change this genre", {do: "hub_edit_genre", idx: i}),
+    p_btn("", "MAKE A SONG", false, "green", "Draw its energy and build a song", {do: "hub_energy_genre", idx: i}),
+    p_btn("", "TEMPO AND SCALE ONLY", false, "", "Give the open song this genre's tempo and scale", {do: "hub_use_custom_genre", idx: i}),
+    p_btn("trash", "", false, "red", "Delete this genre", {do: "hub_del_custom_genre", idx: i})
+  ])
+end
+
+def render_raw_genre(song_d, st, ctx)
   if st.hub_open != true
     return none
   end
-  let tab = st.hub_tab ?? "songs"
-  let idx = ctx.lib_index ?? {}
-  let tab_btns = []
-  for tb in [["SONGS", "songs"], ["SAMPLES", "samples"], ["MICRO FX", "micro"], ["STUDIOS", "studios"], ["GENRES", "genres"], ["AGING", "aging"], ["DOCS", "guide"]]
-    push(tab_btns, p_btn("", tb[0], tab == tb[1], "amber", tb[0], {do: "hub_set_tab", tab: tb[1]}))
+  let bases = [["", "The family's own style"]]
+  for g in ctx.genre_options ?? []
+    push(bases, [g.name, g.label])
   end
-  let body = []
-  if tab == "songs"
-    let songs = type(idx.songs) == "list" ? idx.songs : []
-    for sg in songs
-      let lbl = str(sg.name ?? "Song") + " · " + str(sg.bpm ?? 120) + " BPM · " + str(sg.bars ?? 0) + "b"
-      push(body, p_btn("", lbl, false, "", str(sg.about ?? "Load song"), {do: "hub_load_song", file: sg.file, name: sg.name}))
-    end
-    if len(body) == 0
-      push(body, p_txt("div", "raw-grp-lbl", "Loading songs library..."))
-    end
-  elif tab == "samples"
-    let cds = type(ctx.local_sample_cds) == "list" ? ctx.local_sample_cds : []
-    let files = type(ctx.local_sample_files) == "list" ? ctx.local_sample_files : []
-    let arch_on = (song_d.machine != none and song_d.machine.archive == true)
-    push(body, p_el("div", "raw-cluster", [
-      p_txt("span", "raw-badge", ctx.local_samples_enabled == true ? ("90S CDS: " + str(len(cds))) : "90S SAMPLES: OFF"),
-      p_btn("", arch_on ? "ARCHIVE.ORG ON" : "ENABLE ARCHIVE.ORG", arch_on, "blue", "Toggle Archive.org samples", {do: "hub_toggle_archive"}),
-      p_btn("", "OPEN SAMPLER", false, "violet", "Enable Archive.org & switch active track to SND", {do: "hub_enable_archive_and_sound"})
-    ]))
-    let arch_cats = type(idx.archive_cats) == "list" ? idx.archive_cats : []
-    if len(arch_cats) > 0
-      let ac_btns = []
-      for ac in arch_cats
-        push(ac_btns, p_txt("span", "raw-badge", str(ac.cat ?? "CAT") + ": " + str(ac.sub ?? "")))
-      end
-      push(body, p_el("div", "raw-cluster", ac_btns))
-    end
-    let cd_btns = [p_btn("", "ALL CDS", (st.local_sample_cd ?? "") == "", "amber", "Show all CDs", {do: "local_sample_cd", cd: ""})]
-    for cd in cds
-      let cn = (type(cd) == "map") ? str(cd.name ?? cd.id ?? cd.dir ?? "CD") : str(cd)
-      push(cd_btns, p_btn("", cn, (st.local_sample_cd ?? "") == cn, "amber", "Browse CD " + cn, {do: "local_sample_cd", cd: cn}))
-    end
-    push(body, p_el("div", "raw-cluster", cd_btns))
-    push(body, p_el("div", "raw-cluster", [
-      p_field("local-sample-q", st.local_sample_q ?? "", "Search 90s sample files...", {do: "local_sample_q_input"}, {do: "local_sample_q_key"}, false, "raw-search-inp"),
-      p_btn("", "SEARCH", true, "blue", "Search samples", {do: "local_sample_search"})
-    ]))
-    let f_rows = []
-    let f_i = 0
-    for f in files
-      if f_i < 60
-        let fn = (type(f) == "map") ? str(f.name ?? f.path ?? "wav") : str(f)
-        let fp = (type(f) == "map") ? str(f.path ?? fn) : str(f)
-        push(f_rows, p_el("div", "raw-sample-row", [
-          p_btn("play", "", false, "green", "Audition " + fn, {do: "local_sample_audition", path: fp}),
-          p_btn("", "LOAD", false, "blue", "Load into active track sampler", {do: "local_sample_load", path: fp, name: fn}),
-          p_txt("span", "raw-note-txt", fn)
-        ]))
-      end
-      f_i = f_i + 1
-    end
-    if len(f_rows) > 0
-      push(body, p_el("div", "raw-col", f_rows))
-    else
-      push(body, p_txt("div", "raw-grp-lbl", ctx.local_samples_enabled == true ? "No matching samples." : "Start serve_ui.py with --samples-dir to browse local 90s Sample CDs."))
-    end
-  elif tab == "micro"
-    let mfx = type(idx.micro) == "list" ? idx.micro : []
-    for fx in mfx
-      push(body, p_btn("fx", str(fx.name ?? fx.id), false, "cyan", str(fx.about ?? "Install Micro-FX"), {do: "hub_install_micro", file: fx.file, id: fx.id}))
-    end
-    if len(body) == 0
-      push(body, p_txt("div", "raw-grp-lbl", "Loading Custom Micro-FX..."))
-    end
-  elif tab == "studios"
-    let studs = type(idx.studios) == "list" ? idx.studios : []
-    let racks = type(idx.racks) == "list" ? idx.racks : []
-    let rep = type(idx.repertoire) == "list" ? idx.repertoire : []
-    let pics = type(idx.pictures) == "list" ? idx.pictures : []
-    let s_btns = []
-    for sd in studs
-      push(s_btns, p_btn("", str(sd.name ?? sd.id), false, "blue", str(sd.about ?? "Open studio"), {do: "hub_open_studio", id: sd.id, path: sd.path, title: sd.name}))
-    end
-    let r_btns = []
-    for rk in racks
-      push(r_btns, p_btn("", str(rk.name ?? rk.id), false, "amber", str(rk.about ?? "Inspect rack"), {do: "hub_inspect_file", path: rk.path, title: rk.name}))
-    end
-    let rp_btns = []
-    for rp in rep
-      push(rp_btns, p_btn("", str(rp.name ?? rp.id), false, "green", str(rp.about ?? "Inspect piece"), {do: "hub_inspect_file", path: rp.path, title: rp.name}))
-    end
-    let p_btns = []
-    for pc in pics
-      push(p_btns, p_btn("plus", str(pc.name ?? pc.id), false, "violet", "Add picture scene to Video track", {do: "hub_add_picture_scene", id: pc.id, name: pc.name}))
-    end
-    push(body, p_el("div", "raw-col", [
-      p_txt("div", "raw-card-title", "STUDIOS (" + str(len(s_btns)) + ")"),
-      p_el("div", "raw-cluster", s_btns),
-      p_txt("div", "raw-card-title", "RACKS (" + str(len(r_btns)) + ")"),
-      p_el("div", "raw-cluster", r_btns),
-      p_txt("div", "raw-card-title", "REPERTOIRE (" + str(len(rp_btns)) + ")"),
-      p_el("div", "raw-cluster", rp_btns),
-      p_txt("div", "raw-card-title", "VIDEO PICTURES (" + str(len(p_btns)) + ")"),
-      p_el("div", "raw-cluster", p_btns)
-    ]))
-  elif tab == "genres"
-    let cgs = type(ctx.custom_genres) == "list" ? ctx.custom_genres : []
-    push(body, p_el("div", "raw-cluster", [
-      p_field("hub-genre-name", st.hub_genre_name ?? "", "Custom genre name...", {do: "hub_genre_input", field: "name"}, none, false, "raw-search-inp"),
-      p_btn("plus", "SAVE GENRE", true, "blue", "Save custom genre", {do: "hub_save_custom_genre"})
-    ]))
-    let g_btns = []
-    for cg in cgs
-      push(g_btns, p_btn("", str(cg.name) + " · " + str(cg.bpm ?? 120), false, "amber", "Use custom genre", {do: "hub_use_custom_genre", name: cg.name}))
-    end
-    push(body, p_el("div", "raw-cluster", g_btns))
-  elif tab == "aging"
-    let losses = type(idx.loss) == "list" ? idx.loss : []
-    let l_btns = []
-    for ls in losses
-      push(l_btns, p_btn("", str(ls.title ?? ls.id), false, "red", str(ls.about ?? "Apply aging chain"), {do: "hub_apply_loss", id: ls.id}))
-    end
-    if len(l_btns) == 0
-      for pair in [["TAPE", "tape"], ["FILM", "film"], ["DISC", "disc"], ["DIGITAL", "digital"], ["MACHINES", "machines"], ["MOTION", "motion"], ["ROOM", "room"]]
-        push(l_btns, p_btn("", pair[0], false, "red", "Apply " + pair[0] + " aging", {do: "hub_apply_loss", id: pair[1]}))
-      end
-    end
-    push(body, p_el("div", "raw-cluster", l_btns))
-  else
-    let man = type(idx.manual) == "list" ? idx.manual : []
-    let tut = type(idx.tutorials) == "list" ? idx.tutorials : []
-    let d_btns = []
-    for dc in man
-      push(d_btns, p_btn("", str(dc.title ?? dc.id), false, "", "Read " + str(dc.title ?? dc.id) + " in the Manual", {do: "hub_open_manual", id: dc.id}))
-    end
-    let t_btns = []
-    for tc in tut
-      push(t_btns, p_btn("", str(tc.title ?? tc.id), false, "cyan", str(tc.about ?? "Open interactive tutorial"), {do: "hub_open_tutorial", id: tc.id}))
-    end
-    push(body, p_el("div", "raw-col", [
-      p_txt("div", "raw-card-title", "MANUAL (" + str(len(d_btns)) + ")"),
-      p_el("div", "raw-cluster", d_btns),
-      p_txt("div", "raw-card-title", "TUTORIALS (" + str(len(t_btns)) + ")"),
-      p_el("div", "raw-cluster", t_btns)
-    ]))
+  let scales = []
+  for s in ctx.scale_names ?? []
+    push(scales, [s, s])
   end
-  let doc_panel = []
-  if (st.hub_doc_title ?? "") != ""
-    push(doc_panel, p_el("div", "raw-card raw-hub-doc", [
-      p_el("div", "ne-head", [
-        p_txt("span", "raw-card-title", str(st.hub_doc_title)),
-        p_btn("close", "CLOSE DOC", false, "", "Close preview", {do: "hub_close_doc"})
-      ]),
-      p_txt("pre", "raw-doc-pre", str(st.hub_doc_text ?? ""))
-    ]))
+  let casts = [["genre", "The style's instruments"], ["current", "The open song's instruments"]]
+  if st.hub_genre_cast == "saved"
+    push(casts, ["saved", "The instruments saved with it"])
   end
-  let hub_inner = [p_el("div", "raw-cluster", body)]
-  for dp in doc_panel
-    push(hub_inner, dp)
+  let mine = []
+  for g in ctx.custom_genres ?? [] as i
+    push(mine, genre_row(g, i))
   end
-  return p_modal("hub-modal", "Studio Hub", {do: "close_hub"}, [
+  if len(mine) == 0
+    push(mine, p_txt("div", "raw-note-txt", "None yet. Name one above and save it."))
+  end
+  return p_modal("hub-modal genre-modal", "Genre editor", {do: "close_hub"}, [
     p_el("div", "ne-head", [
-      p_txt("span", "ne-title", "STUDIO HUB · " + upper(tab)),
-      p_btn("close", "CLOSE", true, "blue", "Close Hub", {do: "close_hub"})
+      p_txt("span", "ne-title", "GENRE EDITOR"),
+      p_btn("close", "CLOSE", true, "blue", "Close the genre editor", {do: "close_hub"})
     ]),
-    p_el("div", "ne-toolbar", tab_btns),
-    p_el("div", "raw-drawer-body", hub_inner)
+    p_el("div", "raw-drawer-body", [
+      p_el("div", "raw-card", [
+        p_el("div", "genre-form", [
+          p_el("label", "raw-field-row", [
+            p_txt("span", "raw-grp-lbl", "NAME"),
+            p_field("hub-genre-name", st.hub_genre_name ?? "", "Midnight Acid Dub", {do: "hub_genre_input", field: "name"}, none, false, "raw-search-inp")
+          ]),
+          genre_pick("FAMILY", genre_families(), st.hub_genre_fam ?? "ELECTRONIC", "fam"),
+          genre_pick("BASE STYLE", bases, st.hub_genre_base ?? "", "base"),
+          genre_pick("SCALE", scales, st.hub_genre_scale ?? "MINOR", "scale"),
+          genre_pick("INSTRUMENTS", casts, st.hub_genre_cast ?? "genre", "cast")
+        ]),
+        p_el("div", "raw-knob-grid", [
+          genre_amount("TEMPO", "bpm", st.hub_genre_bpm ?? 124, 55, 200, " BPM", 124, "#1D5BFF", "Beats a minute"),
+          genre_amount("KEYS COME IN AT", "keys", st.hub_genre_keys ?? 45, 0, 100, "%", 45, "#FFB800", "The energy at which the keys join. Lower is sooner"),
+          genre_amount("DRUMS COME IN AT", "drums", st.hub_genre_drums ?? 65, 0, 100, "%", 65, "#E52521", "The energy at which the drums join. Lower is sooner"),
+          genre_amount("TRANSITIONS", "transitions", st.hub_genre_transitions ?? 50, 0, 100, "%", 50, "#7B2CBF", "How strong the builds and echoes are. 0 leaves them out")
+        ]),
+        p_el("div", "raw-cluster", [
+          p_btn("floppy", "SAVE", false, "blue", "Keep this genre", {do: "hub_save_custom_genre"}),
+          p_btn("play", "SAVE AND MAKE A SONG", false, "green", "Keep it, then draw its energy", {do: "hub_save_custom_genre", energy: true})
+        ])
+      ]),
+      p_el("div", "raw-card", [p_txt("div", "raw-card-title", "YOUR GENRES"), p_el("div", "raw-col", mine)])
+    ])
   ])
 end
 
