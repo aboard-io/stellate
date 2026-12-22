@@ -1068,7 +1068,7 @@
    "fn": "echo",
    "title": "EURO ECHO",
    "args": [],
-   "about": "An echo. A voice keeps no tape, so the repeats are the machine's BBD insert, put on the rack's track after OUTPUT when this is added (its time and feedback are on that insert). Here is what goes to it: TONE darkens, SEND turns it up.",
+   "about": "An echo. The repeats are the Studio's BBD insert, which goes on the rack's track after OUTPUT when this is added. Set the time and the feedback on that insert. TONE darkens what goes to it, and SEND turns it up.",
    "group": "SHAPE"
   },
   {
@@ -1292,7 +1292,7 @@
    "fn": "mono32",
    "title": "EURO MONO32",
    "args": [],
-   "about": "A voice complete: saw or pulse mixed with noise or a cord, the ladder, an envelope for the filter and the level, and a slow wave to MOD the pitch. In: V/OCT, GATE, CUTOFF, EXT. Out: VCO, VCF, ENV, LFO, OUT.",
+   "about": "A whole voice. It has a saw or pulse mixed with noise or a cord, a ladder filter, and one envelope for the filter and the level. A slow wave goes to MOD and moves the pitch. In: V/OCT, GATE, CUTOFF, EXT. Out: VCO, VCF, ENV, LFO, OUT.",
    "group": "VOICE"
   },
   {
@@ -1308,7 +1308,7 @@
    "fn": "polysub",
    "title": "EURO POLY SUB",
    "args": [],
-   "about": "Two oscillators, each with two more a whole number of times slower under it, so every chord is a set of undertones; and two rows of four steps, moved on by four counters that divide one clock by different numbers. SUB: the divisor, 1 to 16. EVERY 1 and EVERY 2 move the first row, 3 and 4 the second.",
+   "about": "Two oscillators, each with two more under it that run a whole number of times slower. Every chord is a set of undertones. Two rows of four steps are moved on by four counters, which divide one clock by different numbers. SUB is the divisor, 1 to 16. EVERY 1 and EVERY 2 move the first row, 3 and 4 the second.",
    "group": "VOICE"
   },
   {
@@ -1369,7 +1369,7 @@
    "fn": "hold1036",
    "title": "MATRIX 1036 SAMPLE HOLD",
    "args": [],
-   "about": "The 1036: two sample and holds, each with a noise to catch and a clock to catch it by, until something stands at its SIGNAL or TRIG. RATE is catches a second, moved by RATE CV in octaves; LAG slides from one to the next. Out: HOLD 1, HOLD 2, CLOCK 1, CLOCK 2."
+   "about": "The 1036: two sample and holds. Each has its own noise to catch and its own clock, until a cord goes to its SIGNAL or TRIG. RATE is catches a second, and RATE CV moves it in octaves. LAG slides from one to the next. Out: HOLD 1, HOLD 2, CLOCK 1, CLOCK 2."
   },
   {
    "lib": "matrix-control",
@@ -1378,7 +1378,7 @@
    "args": [
     4
    ],
-   "about": "The 1027: ten steps, three rows of a knob each (octaves into a pitch, so 0.25 is three semitones), RATE steps a second, 20 to 400 a minute as the first ones ran and well past it. STEP moves it on from another clock when RUN is off; RESET goes back to step 1; STEPS is how many it plays. Out: ROW A, ROW B, ROW C, CLOCK (a gate a step), and a gate while each step plays."
+   "about": "The 1027: ten steps, with three rows of a knob each. A row sent to a pitch counts in octaves, so 0.25 is three semitones. RATE is steps a second. STEP moves it on from another clock when RUN is off. RESET goes back to step 1, and STEPS is how many it plays. Out: ROW A, ROW B, ROW C, CLOCK (a gate a step), and a gate while each step plays."
   },
   {
    "lib": "matrix-control",
@@ -1394,7 +1394,7 @@
    "fn": "voice1045",
    "title": "MATRIX 1045 VOICE",
    "args": [],
-   "about": "The 1045: a voice complete behind one panel: an oscillator with its saw and pulse mixed, the ladder, an amplifier and two envelopes, the first for the amplifier, the second for the cutoff. The key plays it until something stands at GATE; PITCH moves it in octaves, and F CV the cutoff. Out: VOICE, ENV 1, ENV 2."
+   "about": "The 1045: a whole voice behind one panel. It has an oscillator with its saw and pulse mixed, a ladder filter, an amplifier and two envelopes. The first envelope is for the amplifier and the second for the cutoff. The key plays it until a cord goes to GATE. PITCH moves it in octaves, and F CV moves the cutoff. Out: VOICE, ENV 1, ENV 2."
   },
   {
    "lib": "matrix-control",
@@ -1448,7 +1448,7 @@
    "fn": "filter1047",
    "title": "MATRIX 1047 FILTER",
    "args": [],
-   "about": "The 1047: one resonant filter with its low, band, high and notch out at once, and a resonance that goes on until it rings like a struck bar. FREQ is a harmonic of the note; F CV 1 and 2 move it by octaves, RES CV its ring. PING knocks it, a gate into the bar itself. In: IN 1, IN 2."
+   "about": "The 1047: one resonant filter with its low, band, high and notch out at once. Its resonance goes on until it rings like a struck bar. FREQ is a harmonic of the note. F CV 1 and 2 move it by octaves, and RES CV moves its ring. PING knocks it with a gate. In: IN 1, IN 2."
   },
   {
    "lib": "matrix-sound",

@@ -119,7 +119,7 @@ To open the Rack:
 3. Double-click a rack, for example **Cabinet 55**.
    The rack opens with its modules and its cables, and the song has a new track that plays it.
 
-It gives the others a sound, on a track that the Studio mixes. The Eurorack, which opens as **Stellate Rack**, plays apart from the song. Its button **PUT IN SONG** writes what it plays into the tracks. In a script, [`op.modular`](ref/cmd-op.md#op-modular) puts a rack on a track, and the [`racks`](ref/lib-racks.md) library builds a new one.
+It gives the others a sound, on a track that the Studio mixes. The [Eurorack](#/rack) is a case that you fill yourself, and it plays from a track too. In a script, [`op.modular`](ref/cmd-op.md#op-modular) puts a rack on a track, and the [`racks`](ref/lib-racks.md) library builds a new one.
 
 Read next: [Modular racks](racks.md).
 

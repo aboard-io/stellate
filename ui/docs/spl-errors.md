@@ -1234,353 +1234,128 @@ Line 1: track.rename ASKS FOR A VALUE: GIVE IT VALUE=
 
 ## Errors of a tutorial file
 
-A tutorial is a file of [`tutorial` and `watch`](spl-blocks.md#tutorials) calls. It is read in another way than a script, and has messages of its own.
+A tutorial is a file with [a map called `tutorial`](spl-blocks.md#tutorials). Its card shows these messages when the file is opened.
 
-### `Add a watch step`
+### `Write let tutorial = {title, about, finish, steps}`
 
-The file has a `tutorial` line and nothing after it.
+The name `tutorial` holds something that is not a map.
 
 ```text wrong
-tutorial("FIRST NOTES")
+let tutorial = 1
 ```
 
 ```result
-Line 1: Add a watch step.
+Write let tutorial = {title, about, finish, steps}.
 ```
 
-### `Expected watch here`
+### `Give the tutorial its X`
 
-Another statement stands after the `tutorial` line. A tutorial has no logic.
+The map has no `title`, `about` or `finish`, or one of them is empty.
 
 ```text wrong
-tutorial("FIRST NOTES")
-say "hello"
+let tutorial = {title: "One", finish: "Done.", steps: [
+  {goal: "Tempo", ask: "Set BPM to 96.", at: "#/", check: {bpm: 96}, recap: "Slower."}
+]}
 ```
 
 ```result
-Line 2: Expected watch here.
+Give the tutorial its about.
 ```
 
-### `Give tutorial a name and an options map`
+### `Give the tutorial its steps`
 
-The first value is not a string, or the second is not a map.
+There is no list of steps, or it is empty.
 
 ```text wrong
-tutorial(1)
+let tutorial = {title: "One", about: "One step.", finish: "Done.", steps: []}
 ```
 
 ```result
-Line 1: Give tutorial a name and an options map.
+Give the tutorial its steps.
 ```
 
-### `Unknown tutorial option X`
+### `X has no field called Y`
 
-The map has a name that `tutorial` or `watch` does not know.
+The tutorial, a step or a check has a name that is not one of its fields.
 
 ```text wrong
-tutorial("FIRST NOTES", {color: "red"})
-watch("song.bpm", "Set the tempo")
+let tutorial = {title: "One", about: "One step.", finish: "Done.", steps: [
+  {goal: "Tempo", ask: "Set BPM to 96.", at: "#/", check: {bpm: 96}, recap: "Slower.", speed: 2}
+]}
 ```
 
 ```result
-Line 1: Unknown tutorial option color
+Step 1 has no field called speed.
 ```
 
-### `Did you mean X?`
+### `Step N needs its X`
 
-The first value of a `watch` is not a command.
+A step has no `goal`, `ask` or `recap`.
 
 ```text wrong
-tutorial("FIRST NOTES")
-watch("song.bpn", "Set the tempo")
+let tutorial = {title: "One", about: "One step.", finish: "Done.", steps: [
+  {goal: "Tempo", ask: "Set BPM to 96.", at: "#/", check: {bpm: 96}}
+]}
 ```
 
 ```result
-Line 2: Did you mean song.bpm?
+Step 1 needs its recap.
 ```
 
-### `Duplicate tutorial field X`
+### `Step N needs the address it happens at`
 
-A name occurs twice in a map of options.
+The `at` of a step is missing, or does not start with `#/`.
 
 ```text wrong
-tutorial("PULSE", {about: "a", about: "b"})
-watch("song.bpm", "Set the tempo")
+let tutorial = {title: "One", about: "One step.", finish: "Done.", steps: [
+  {goal: "Tempo", ask: "Set BPM to 96.", at: "track 2", check: {bpm: 96}, recap: "Slower."}
+]}
 ```
 
 ```result
-Line 1: Duplicate tutorial field about
+Step 1 needs the address it happens at, like "#/track/2".
 ```
 
-### `Use a literal value in a tutorial`
+### `Step N needs a check`
 
-A value is worked out or read from a name. Write it out.
+A step has nothing that says when it is done.
 
 ```text wrong
-tutorial("PULSE")
-watch("song.bpm", "Set " + "the tempo")
+let tutorial = {title: "One", about: "One step.", finish: "Done.", steps: [
+  {goal: "Tempo", ask: "Set BPM to 96.", at: "#/", recap: "Slower."}
+]}
 ```
 
 ```result
-Line 2: Use a literal value in a tutorial.
+Step 1 needs a check.
 ```
 
-### `Keep only tutorial and watch calls in this file`
+### `Step N checks nothing`
 
-The file has a `use` or a `def`.
+The check says where to look, such as `track`, and not what for.
 
 ```text wrong
-use "pitch"
-tutorial("PULSE")
-watch("song.bpm", "Set the tempo")
+let tutorial = {title: "One", about: "One step.", finish: "Done.", steps: [
+  {goal: "Tempo", ask: "Set BPM to 96.", at: "#/", check: {track: 1}, recap: "Slower."}
+]}
 ```
 
 ```result
-Line 2: Keep only tutorial and watch calls in this file.
+Step 1 checks nothing.
 ```
 
-### `Give watch a name and an options map`
+### `song is "yours"`
 
-The third value of `watch` is not a map.
+The `song` of a tutorial has another value.
 
 ```text wrong
-tutorial("PULSE")
-watch("song.bpm", "Set the tempo", 3)
+let tutorial = {title: "One", song: "mine", about: "One step.", finish: "Done.", steps: [
+  {goal: "Tempo", ask: "Set BPM to 96.", at: "#/", check: {bpm: 96}, recap: "Slower."}
+]}
 ```
 
 ```result
-Line 2: Give watch a name and an options map.
-```
-
-### `Check the value of X`
-
-An option has a value of the wrong type or out of its range.
-
-```text wrong
-tutorial("PULSE")
-watch("song.bpm", "Set the tempo", {page: 3})
-```
-
-```result
-Line 2: Check the value of page
-```
-
-### `Write an instruction for X`
-
-The second value of `watch` is empty.
-
-```text wrong
-tutorial("PULSE")
-watch("song.bpm", "")
-```
-
-```result
-Line 2: Write an instruction for song.bpm
-```
-
-### `In args use X: instead of Y: for Z`
-
-The command has no argument of this name, and one that is near.
-
-```text wrong
-tutorial("PULSE")
-watch("song.bpm", "Set the tempo", {args: {valu: 96}})
-```
-
-```result
-Line 2: In args use value: instead of valu: for song.bpm
-```
-
-### `X takes no Y`
-
-The command has no argument of this name.
-
-```text wrong
-tutorial("PULSE")
-watch("song.init", "Start again", {args: {speed: 96}})
-```
-
-```result
-Line 2: song.init takes no speed
-```
-
-### `No command X in a tutorial`
-
-No command has this name or a similar one. The message is `No command X`.
-
-```text wrong
-tutorial("PULSE")
-watch("song.zzzzqq", "Set the tempo")
-```
-
-```result
-Line 2: No command song.zzzzqq
-```
-
-### Options that belong to one command
-
-Some options of `watch` are for certain commands only. The message says which command and which values the option needs.
-
-```text wrong
-tutorial("PULSE")
-watch("song.bpm", "Paint", {mark: {side: "left", span: 9}})
-```
-
-```result
-Line 2: Use mark with paint.stroke, side "left" or "right" and span from 1 to 160 pixels.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("song.bpm", "Turn it", {sweep: {track: 1}})
-```
-
-```result
-Line 2: Use sweep with patch.value, args.key, a track from 0 to 7 and short left and right listening hints.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("song.bpm", "Listen", {listen: ["One", "Two"]})
-```
-
-```result
-Line 2: Use listen with section.launch and a starting section k in args.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("song.bpm", "Loop it", {loopTrack: 1})
-```
-
-```result
-Line 2: Use loopTrack with section.bars and a track index from 0 to 7.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("section.bars", "Make it longer", {loopTrack: 1})
-```
-
-```result
-Line 2: Give section.bars a section k from 0 to 511 and bars from 1 to 256 in args.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("section.unlink", "Unlink it")
-```
-
-```result
-Line 2: Give section.unlink a section index from 0 to 511 in args.k.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("pattern.len", "Make it longer", {part: {k: 0, t: 1}})
-```
-
-```result
-Line 2: Give pattern.len a value from 1 to 256 steps in args.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("song.bpm", "Set the steps", {steps: {track: 1}})
-```
-
-```result
-Line 2: Use steps with a track index and step.gate, step.pitch, step.slide or step.accent.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("step.accent", "Set the accents", {steps: {track: 1, section: 2, compare: 2}})
-```
-
-```result
-Line 2: For step.accent choose two different sections from 0 to 511 in section and compare.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("step.pitch", "Set the pitch", {steps: {track: 1, count: 2}})
-```
-
-```result
-Line 2: Use count with step.gate and choose 1 to 16 notes.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("song.bpm", "Play it", {hits: [1, 5]})
-```
-
-```result
-Line 2: Use hits with drum.hit and args containing only a pad from 0 to 7.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("track.select", "Choose a track", {args: {t: -1}})
-```
-
-```result
-Line 2: Choose a track index starting at 0.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("note.add", "Write a note", {part: {k: -1, t: 1}})
-```
-
-```result
-Line 2: Give part a section k and a track t.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("note.add", "Write a note", {part: {k: 0, t: 1, bar: 2}})
-```
-
-```result
-Line 2: Use k, t, separate, check and range in part. Set separate to true or false.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("note.add", "Write a note", {part: {k: 0, t: 1, check: "tune"}})
-```
-
-```result
-Line 2: Use part.check "beats" or "notes" with note.add, without range or args.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("note.add", "Write a note", {part: {k: 0, t: 1, check: "notes"}, try: {notes: []}})
-```
-
-```result
-Line 2: Give try.notes up to 32 distinct notes with step s, pitch n and length l.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("note.add", "Write a note", {part: {k: 0, t: 1, check: "beats"}, try: {notes: [{s: 4, n: 60, l: 1}]}})
-```
-
-```result
-Line 2: For beats, put one example at step zero in try.notes.
-```
-
-```text wrong
-tutorial("PULSE")
-watch("note.add", "Write a note", {part: {k: 0, t: 1, range: [8, 4]}})
-```
-
-```result
-Line 2: For note.add, give range a first and last step from 1 to 256.
+song is "yours", or left out for a new song.
 ```
 
 ## Messages without an example
@@ -1596,7 +1371,6 @@ Table: Other messages
 | `128 LIBRARIES AT MOST` | Too many libraries, counting those that others load. |
 | `MESSAGE (IN F, LINE N)` | The function `f` of a library stopped at its line N. The message in front is that of the function. |
 | `CALLS TOO DEEP` | An expression has too many brackets or calls inside one another for the browser. Divide it into several statements. |
-| `Open the tutorial in Stellate.` | A tutorial was run by a tool that has no screen. |
 | Any other text | A `fail` in the script or in a library, or a [block](spl-blocks.md) with a reader of its own. |
 
 Libraries write their messages in ordinary sentences, such as `Start with A to G, as in C4. Check H2`. The page of each function lists them.

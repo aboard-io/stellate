@@ -15,9 +15,9 @@ Table: Functions of euro-voices
 | Function | What it does |
 | --- | --- |
 | [`filtered`](#filtered) | A cutoff with an envelope and an input inside it: CUTOFF times the key, ENV AMT and CV octaves. |
-| [`mono32`](#mono32) | @module EURO MONO32 A voice complete: saw or pulse mixed with noise or a cord, the ladder, an envelope for the filter and the level, and a slow wave to MOD the pitch. |
+| [`mono32`](#mono32) | @module EURO MONO32 A whole voice. |
 | [`acidbox`](#acidbox) | @module EURO ACID BOX One oscillator, the diode filter, a short envelope. |
-| [`polysub`](#polysub) | @module EURO POLY SUB Two oscillators, each with two more a whole number of times slower under it, so every chord is a set of undertones; and two rows of four steps, moved on by four counters that divide one clock by different numbers. |
+| [`polysub`](#polysub) | @module EURO POLY SUB Two oscillators, each with two more under it that run a whole number of times slower. |
 | [`drum88`](#drum88) | @module EURO DRUM88 Two oscillators whose pitch falls with the blow, one bending the other, noise, the ladder, and eight steps of pitch and strength on the song's beat. |
 | [`kick`](#kick) | @module EURO KICK A sine that falls to TUNE as fast as BEND lets it, with a click. |
 | [`snare`](#snare) | @module EURO SNARE Two tones for the drum and a burst of noise for the wires; SNAP is how much of the second. |
@@ -50,7 +50,7 @@ Table: Parameters of filtered
 mono32(r, name)
 ```
 
-@module EURO MONO32 A voice complete: saw or pulse mixed with noise or a cord, the ladder, an envelope for the filter and the level, and a slow wave to MOD the pitch. In: V/OCT, GATE, CUTOFF, EXT. Out: VCO, VCF, ENV, LFO, OUT.
+@module EURO MONO32 A whole voice. It has a saw or pulse mixed with noise or a cord, a ladder filter, and one envelope for the filter and the level. A slow wave goes to MOD and moves the pitch. In: V/OCT, GATE, CUTOFF, EXT. Out: VCO, VCF, ENV, LFO, OUT.
 
 Table: Parameters of mono32
 
@@ -80,7 +80,7 @@ Table: Parameters of acidbox
 polysub(r, name)
 ```
 
-@module EURO POLY SUB Two oscillators, each with two more a whole number of times slower under it, so every chord is a set of undertones; and two rows of four steps, moved on by four counters that divide one clock by different numbers. SUB: the divisor, 1 to 16. EVERY 1 and EVERY 2 move the first row, 3 and 4 the second.
+@module EURO POLY SUB Two oscillators, each with two more under it that run a whole number of times slower. Every chord is a set of undertones. Two rows of four steps are moved on by four counters, which divide one clock by different numbers. SUB is the divisor, 1 to 16. EVERY 1 and EVERY 2 move the first row, 3 and 4 the second.
 
 Table: Parameters of polysub
 

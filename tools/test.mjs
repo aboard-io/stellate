@@ -34,7 +34,7 @@ const uiSays = out => out.split('\n').filter(l => /^FAIL|^HARNESS|^     |passed$
 const { map, files, home } = await import('./products.mjs');
 if (map.products[arg] || arg === 'together') { // one product's tests, or the products with each other
   const mine = files().filter(f => arg === 'together' ? f.startsWith('tests/together/') : f.startsWith('tests/') && !f.startsWith('tests/together/') && home(f) === arg);
-  const unit = mine.filter(f => /^tests\/(together\/)?[^/]+\.test\.mjs$/.test(f)), browser = mine.filter(f => /^tests\/browser\/[^/]+\.mjs$/.test(f) && !/\/(run|site|pwa-[^/]*)\.mjs$/.test(f));
+  const unit = mine.filter(f => /^tests\/(together\/)?[^/]+\.test\.mjs$/.test(f)), browser = mine.filter(f => /^tests\/browser\/[^/]+\.mjs$/.test(f) && !/\/(run|site|loop-page|pwa-[^/]*)\.mjs$/.test(f));
   const ui = mine.filter(f => /^tests\/commands\/[^/]+\.js$/.test(f) && !/\/run\.js$/.test(f)).map(f => f.replace(/.*\/|\.js$/g, ''));
   const engine = mine.filter(f => /^tests\/s88[^/]*\.cpp$/.test(f)).map(f => f.replace(/.*\/|\.cpp$/g, '')).filter(n => !new RegExp(TIMED).test(n));
   const build = ['build/engine', 'build'].find(d => existsSync(join(ROOT, d, 'CTestTestfile.cmake'))), jobs = [];

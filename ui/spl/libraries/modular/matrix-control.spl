@@ -64,8 +64,8 @@ end
 # ---- random and the sequencers
 
 # @module MATRIX 1036 SAMPLE HOLD
-# The 1036: two sample and holds, each with a noise to catch and a clock to catch it by, until something stands at its
-# SIGNAL or TRIG. RATE is catches a second, moved by RATE CV in octaves; LAG slides from one to the next. Out: HOLD 1,
+# The 1036: two sample and holds. Each has its own noise to catch and its own clock, until a cord goes to its SIGNAL
+# or TRIG. RATE is catches a second, and RATE CV moves it in octaves. LAG slides from one to the next. Out: HOLD 1,
 # HOLD 2, CLOCK 1, CLOCK 2.
 def hold1036(r, name)
   role(r, "mod")
@@ -109,10 +109,9 @@ def hold1036(r, name)
 end
 
 # @module MATRIX 1027 SEQUENCER 4
-# The 1027: ten steps, three rows of a knob each (octaves into a pitch, so 0.25 is three semitones), RATE steps a second,
-# 20 to 400 a minute as the first ones ran and well past it. STEP moves it on from another clock when RUN is off; RESET
-# goes back to step 1; STEPS is how many it plays. Out: ROW A, ROW B, ROW C, CLOCK (a gate a step), and a gate while
-# each step plays.
+# The 1027: ten steps, with three rows of a knob each. A row sent to a pitch counts in octaves, so 0.25 is three
+# semitones. RATE is steps a second. STEP moves it on from another clock when RUN is off. RESET goes back to step 1,
+# and STEPS is how many it plays. Out: ROW A, ROW B, ROW C, CLOCK (a gate a step), and a gate while each step plays.
 def sequencer1027(r, name, rate)
   role(r, "mod")
   let m = module(r, name)
@@ -254,9 +253,9 @@ end
 # ---- a whole voice on a panel, the key and the way out
 
 # @module MATRIX 1045 VOICE
-# The 1045: a voice complete behind one panel: an oscillator with its saw and pulse mixed, the ladder, an amplifier and
-# two envelopes, the first for the amplifier, the second for the cutoff. The key plays it until something stands at
-# GATE; PITCH moves it in octaves, and F CV the cutoff. Out: VOICE, ENV 1, ENV 2.
+# The 1045: a whole voice behind one panel. It has an oscillator with its saw and pulse mixed, a ladder filter, an
+# amplifier and two envelopes. The first envelope is for the amplifier and the second for the cutoff. The key plays it
+# until a cord goes to GATE. PITCH moves it in octaves, and F CV moves the cutoff. Out: VOICE, ENV 1, ENV 2.
 def voice1045(r, name)
   role(r, "osc")
   let m = module(r, name)

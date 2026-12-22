@@ -147,7 +147,7 @@ test('KEEP: four tracks and a bus in one edit, which undoes; a full song is left
   const next = O.applyAll(song, k.ops); assert.equal(JSON.stringify(song), before); assert.deepEqual([...S.validate(next)], []);
   assert.equal(next.tracks.length, 7); assert.equal(next.groups.length, 1); assert.deepEqual([...next.tracks.slice(3).map(t => t.patch.n9Input[0][0])], [6, 3, 4, 5]); assert.equal(next.tracks[3].inserts[0].prog, 0);
   assert.equal(JSON.stringify(O.applyAll(next, O.invertAll(song, k.ops))), before);
-  assert.ok(D.keep(s, M.initSong(8), O, E).full);
+  assert.ok(D.keep(s, M.initSong(M.MAX_TRACKS), O, E).full);
   for (const g of [next, D.newSong(s, E)]) { const e = await engine(); assert.deepEqual([...S.validate(g)], []); assert.equal(e.call('setSong', JSON.stringify(g)), true); e.call('transport', { mode: 'PATTERN' }); e.call('play'); e.render(2); const a = look(e.render(3)); assert.ok(a.rms > 0.02, 'the kept drone plays'); e.call('stop'); e.render(6); assert.ok(look(e.render(1)).peak < 1e-3, 'and stops'); }
 });
 

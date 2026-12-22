@@ -12,11 +12,10 @@ const root = fileURLToPath(new URL('../..', import.meta.url)), require = createR
 let set = null;
 const ready = () => set || (set = (async () => {
   const { w, quiet, H } = await machine();
-  // (the runner looks for the machine in a hidden page of its own: here it is this one)
-  const doc = globalThis.document, make = doc.createElement, own = doc.body.appendChild; w.S88V = w.S88V || { ready: Promise.resolve() };
+  // (the runner opens the commands in a hidden page of its own: here they are this one)
+  w.S88V = w.S88V || { ready: Promise.resolve() }; w.S88Kernel = { open: () => ({ ready: Promise.resolve(w) }) };
   for (const f of ['doc-cells.js', 'repl-engine.js', 'song-runner.js', 'doc-run.js']) if (!(f === 'doc-cells.js' && w.S88DocCells)) require(join(root, 'ui', f));
-  doc.createElement = t => (t === 'iframe' ? { style: {}, setAttribute() {}, remove() {}, contentWindow: w } : make.call(doc, t)); doc.body.appendChild = x => (x && x.contentWindow === w ? x : own.call(doc.body, x));
-  await w.S88Songs.machine(); doc.createElement = make; doc.body.appendChild = own;
+  await w.S88Songs.machine();
   const json = f => JSON.parse(readFileSync(join(root, 'ui', f), 'utf8')), list = (d, k) => (Array.isArray(d) ? d : d[k] || []);
   const libs = Object.fromEntries(Object.entries(json('docs/libraries.json')).map(([n, m]) => [n, new Map(Object.entries(m))]));
   return { w, quiet, H, libs, shelf: { patches: list(json('presets/patches.json'), 'patches'), kits: list(json('presets/kits.json'), 'kits') } };
@@ -31,9 +30,10 @@ export async function runChapter(name, text = readFileSync(pathOf(name), 'utf8')
   return out;
 }
 /** the scripts that are wrong on purpose: a "text wrong" fence, and the message in the result fence under it: [{ line, src, want, got }] */
+async function tutorial(src) { globalThis.S88Tutorial || require(join(root, 'ui/tutorial.js')); try { await globalThis.S88Tutorial.read(src); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; } }
 export async function runWrong(text) {
   const { run } = await machine(), out = [];
-  for (const m of text.matchAll(/^```text wrong\n([\s\S]*?)\n```\s*\n+```result\n([\s\S]*?)\n```/gm)) { const r = await run(m[1]); out.push({ line: text.slice(0, m.index).split('\n').length, src: m[1], want: m[2].trim(), got: r.ok ? 'it runs' : 'Line ' + r.line + ': ' + r.error }); }
+  for (const m of text.matchAll(/^```text wrong\n([\s\S]*?)\n```\s*\n+```result\n([\s\S]*?)\n```/gm)) { const r = /^let tutorial\b/m.test(m[1]) ? await tutorial(m[1]) : await run(m[1]); out.push({ line: text.slice(0, m.index).split('\n').length, src: m[1], want: m[2].trim(), got: r.ok ? 'it runs' : (r.line ? 'Line ' + r.line + ': ' : '') + r.error }); }
   return out;
 }
 if (process.argv[1] && process.argv[1].endsWith('cells.mjs')) {

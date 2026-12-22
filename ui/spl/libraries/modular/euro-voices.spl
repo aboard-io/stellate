@@ -24,8 +24,9 @@ def filtered(m, src, env, start, amt, kind, res, drive)
 end
 
 # @module EURO MONO32
-# A voice complete: saw or pulse mixed with noise or a cord, the ladder, an envelope for the filter and the level, and a
-# slow wave to MOD the pitch. In: V/OCT, GATE, CUTOFF, EXT. Out: VCO, VCF, ENV, LFO, OUT.
+# A whole voice. It has a saw or pulse mixed with noise or a cord, a ladder filter, and one envelope for the filter
+# and the level. A slow wave goes to MOD and moves the pitch. In: V/OCT, GATE, CUTOFF, EXT. Out: VCO, VCF, ENV, LFO,
+# OUT.
 def mono32(r, name)
   let m = unit(r, name, "VOICE", 35, 230, 180, "#25211d")
   let hz = pitched(m, 1, 5)
@@ -100,9 +101,9 @@ def acidbox(r, name)
 end
 
 # @module EURO POLY SUB
-# Two oscillators, each with two more a whole number of times slower under it, so every chord is a set of undertones;
-# and two rows of four steps, moved on by four counters that divide one clock by different numbers. SUB: the divisor,
-# 1 to 16. EVERY 1 and EVERY 2 move the first row, 3 and 4 the second.
+# Two oscillators, each with two more under it that run a whole number of times slower. Every chord is a set of
+# undertones. Two rows of four steps are moved on by four counters, which divide one clock by different numbers. SUB
+# is the divisor, 1 to 16. EVERY 1 and EVERY 2 move the first row, 3 and 4 the second.
 def polysub(r, name)
   let m = unit(r, name, "VOICE", 35, 260, 200, "#22304a")
   let hz = pitched(m, 1, 5)

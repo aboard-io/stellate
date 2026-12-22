@@ -196,9 +196,9 @@ def filtamp1006(r, name)
 end
 
 # @module MATRIX 1047 FILTER
-# The 1047: one resonant filter with its low, band, high and notch out at once, and a resonance that goes on until it
-# rings like a struck bar. FREQ is a harmonic of the note; F CV 1 and 2 move it by octaves, RES CV its ring. PING knocks
-# it, a gate into the bar itself. In: IN 1, IN 2.
+# The 1047: one resonant filter with its low, band, high and notch out at once. Its resonance goes on until it rings
+# like a struck bar. FREQ is a harmonic of the note. F CV 1 and 2 move it by octaves, and RES CV moves its ring. PING
+# knocks it with a gate. In: IN 1, IN 2.
 def filter1047(r, name)
   role(r, "filter")
   let m = module(r, name)

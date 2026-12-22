@@ -83,7 +83,7 @@ function problems(t) {
   const bad = [], text = v => typeof v === 'string' && !!v.trim(), odd = (o, ok, where) => { for (const k of Object.keys(o)) if (!ok.includes(k)) bad.push(where + ' has no field called ' + k); };
   if (!t || typeof t !== 'object' || Array.isArray(t)) return ['Write let tutorial = {title, about, finish, steps}'];
   odd(t, FIELDS, 'A tutorial');
-  for (const k of ['title', 'about', 'finish']) if (!text(t[k])) bad.push('Give the tutorial a ' + k);
+  for (const k of ['title', 'about', 'finish']) if (!text(t[k])) bad.push('Give the tutorial its ' + k);
   if (t.song != null && t.song !== 'yours') bad.push('song is "yours", or left out for a new song');
   if (!Array.isArray(t.steps) || !t.steps.length) return [...bad, 'Give the tutorial its steps'];
   t.steps.forEach((s, i) => {

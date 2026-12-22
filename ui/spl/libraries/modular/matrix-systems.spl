@@ -50,8 +50,8 @@ def voicewing(r, c)
   c.filt2 = filtamp1006(r, "1006 FILTAMP 2")
 end
 
-# The plain voice most patches start from: line 1 the sources into the 1006, line 10 out; below, line 1 the first envelope
-# to the amplifier and line 2 the second to the cutoff
+# The plain voice most patches start from. On the upper matrix, line 1 takes the sources into the 1006 and line 10
+# goes out. On the lower matrix, line 1 takes the first envelope to the amplifier and line 2 the second to the cutoff.
 def plainvoice(c, sources)
   sound(1, sources + [c.filt.in1])
   sound(10, [c.filt.amp])

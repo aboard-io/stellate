@@ -650,7 +650,7 @@
    "id": "043d3d16f0",
    "text": "VCO DECAY",
    "at": [
-    "libraries/euro-voices:212 fallen(label)"
+    "libraries/euro-voices:213 fallen(label)"
    ]
   },
   {
@@ -1174,7 +1174,7 @@
    "id": "086bfb42cb",
    "text": "ENV",
    "at": [
-    "libraries/euro-voices:56 shaped(label)"
+    "libraries/euro-voices:57 shaped(label)"
    ]
   },
   {
@@ -2609,7 +2609,7 @@
    "id": "11be90fea8",
    "text": "MATRIX KEYBOARD",
    "at": [
-    "libraries/matrix-control:312 @module"
+    "libraries/matrix-control:311 @module"
    ]
   },
   {
@@ -2666,7 +2666,7 @@
    "id": "12213215f4",
    "text": "octaves. GATE is held while the key is; VELOCITY how hard it was struck.",
    "at": [
-    "libraries/matrix-control:314 @module about"
+    "libraries/matrix-control:313 @module about"
    ]
   },
   {
@@ -4084,13 +4084,6 @@
    ]
   },
   {
-   "id": "1c6d5cd7ad",
-   "text": "each step plays.",
-   "at": [
-    "libraries/matrix-control:115 @module about"
-   ]
-  },
-  {
    "id": "1c8c389f47",
    "text": "A very short folded wave through the gate.",
    "at": [
@@ -4521,7 +4514,7 @@
    "id": "1f8aec437c",
    "text": "EURO KICK",
    "at": [
-    "libraries/euro-voices:258 @module"
+    "libraries/euro-voices:259 @module"
    ]
   },
   {
@@ -4702,13 +4695,6 @@
    "text": "Add two quiet snare hits per bar between the loud backbeats.",
    "at": [
     "courses/drums:90 guide(prompt)"
-   ]
-  },
-  {
-   "id": "20a1056663",
-   "text": "The 1045: a voice complete behind one panel: an oscillator with its saw and pulse mixed, the ladder, an amplifier and",
-   "at": [
-    "libraries/matrix-control:257 @module about"
    ]
   },
   {
@@ -5190,7 +5176,7 @@
    "id": "23a8220073",
    "text": "Two tones for the drum and a burst of noise for the wires; SNAP is how much of the second.",
    "at": [
-    "libraries/euro-voices:289 @module about"
+    "libraries/euro-voices:290 @module about"
    ]
   },
   {
@@ -5363,7 +5349,7 @@
    "id": "2489fbc8a9",
    "text": "whatever the sequencer does; ONE ROW runs the eight as one row instead of two of four side by side. RATE steps a",
    "at": [
-    "libraries/matrix-control:171 @module about"
+    "libraries/matrix-control:170 @module about"
    ]
   },
   {
@@ -6672,7 +6658,7 @@
    "id": "2ce0a4687a",
    "text": "KNOB 1 to KNOB 3 are the instrument's own knobs as controls.",
    "at": [
-    "libraries/matrix-control:315 @module about"
+    "libraries/matrix-control:314 @module about"
    ]
   },
   {
@@ -6737,7 +6723,7 @@
    "id": "2d2c9cc13d",
    "text": "Four square waves out of tune with each other and noise, above TONE. SHUT is short, OPEN long; a shut hat cuts an",
    "at": [
-    "libraries/euro-voices:323 @module about"
+    "libraries/euro-voices:324 @module about"
    ]
   },
   {
@@ -7015,13 +7001,6 @@
     "instruments/bowed-fm-bell:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "2ee43a1b7f",
-   "text": "and two rows of four steps, moved on by four counters that divide one clock by different numbers. SUB: the divisor,",
-   "at": [
-    "libraries/euro-voices:104 @module about"
-   ]
   },
   {
    "id": "2ee9ed7b5d",
@@ -7459,6 +7438,13 @@
    ]
   },
   {
+   "id": "3140d3aa73",
+   "text": "The 1045: a whole voice behind one panel. It has an oscillator with its saw and pulse mixed, a ladder filter, an",
+   "at": [
+    "libraries/matrix-control:256 @module about"
+   ]
+  },
+  {
    "id": "314f91bc0a",
    "text": "Regeneration feeds the filter back into itself, so it rings at its cutoff. Near the top it sings on its own.",
    "at": [
@@ -7795,7 +7781,7 @@
    "id": "335d844e28",
    "text": "The 1050: eight inputs in two mixers of four, and a sequencer that opens one input at a time. ON holds an input open",
    "at": [
-    "libraries/matrix-control:170 @module about"
+    "libraries/matrix-control:169 @module about"
    ]
   },
   {
@@ -7831,7 +7817,7 @@
    "text": "OPEN",
    "at": [
     "libraries/euro-shapers:69 att(label)",
-    "libraries/euro-voices:330 fallen(label)",
+    "libraries/euro-voices:331 fallen(label)",
     "studios/perform-desk:20 pad_rect(label)"
    ]
   },
@@ -8040,7 +8026,7 @@
    "id": "34ca2fbbca",
    "text": "EURO HATS",
    "at": [
-    "libraries/euro-voices:322 @module"
+    "libraries/euro-voices:323 @module"
    ]
   },
   {
@@ -8322,7 +8308,7 @@
    "id": "3678d98fd6",
    "text": "EURO SNARE",
    "at": [
-    "libraries/euro-voices:288 @module"
+    "libraries/euro-voices:289 @module"
    ]
   },
   {
@@ -8616,13 +8602,6 @@
    "text": "How stiff the string is: its partials pulled sharp",
    "at": [
     "instruments/pickup-string:13 control(tip)"
-   ]
-  },
-  {
-   "id": "386ed834ac",
-   "text": "The 1027: ten steps, three rows of a knob each (octaves into a pitch, so 0.25 is three semitones), RATE steps a second,",
-   "at": [
-    "libraries/matrix-control:112 @module about"
    ]
   },
   {
@@ -9069,7 +9048,7 @@
    "id": "3adabc139c",
    "text": "One oscillator, the diode filter, a short envelope. A hard key is an accent: it opens the filter and is louder.",
    "at": [
-    "libraries/euro-voices:64 @module about"
+    "libraries/euro-voices:65 @module about"
    ]
   },
   {
@@ -9134,13 +9113,6 @@
    "text": "16-bit Dither",
    "at": [
     "libraries/ui-desk-final:148 p_btn(tip)"
-   ]
-  },
-  {
-   "id": "3b3d40d808",
-   "text": "The 1047: one resonant filter with its low, band, high and notch out at once, and a resonance that goes on until it",
-   "at": [
-    "libraries/matrix-sound:199 @module about"
    ]
   },
   {
@@ -9692,6 +9664,13 @@
    ]
   },
   {
+   "id": "3f7c631d51",
+   "text": "is the divisor, 1 to 16. EVERY 1 and EVERY 2 move the first row, 3 and 4 the second.",
+   "at": [
+    "libraries/euro-voices:106 @module about"
+   ]
+  },
+  {
    "id": "3f9f4210b1",
    "text": "Banks of steel tongues.",
    "at": [
@@ -9994,13 +9973,6 @@
     "studios/horns:14 knobrange(label)"
    ],
    "max": 16
-  },
-  {
-   "id": "41eb26c90c",
-   "text": "GATE; PITCH moves it in octaves, and F CV the cutoff. Out: VOICE, ENV 1, ENV 2.",
-   "at": [
-    "libraries/matrix-control:259 @module about"
-   ]
   },
   {
    "id": "41f3402847",
@@ -10362,7 +10334,7 @@
    "id": "440285c1c2",
    "text": "ENV 2",
    "at": [
-    "libraries/matrix-control:270 adsr(label)"
+    "libraries/matrix-control:269 adsr(label)"
    ]
   },
   {
@@ -10637,7 +10609,7 @@
    "id": "45f9dd27ce",
    "text": "MATRIX 1045 VOICE",
    "at": [
-    "libraries/matrix-control:256 @module"
+    "libraries/matrix-control:255 @module"
    ]
   },
   {
@@ -10852,10 +10824,10 @@
    "max": 180
   },
   {
-   "id": "4743d84070",
-   "text": "SIGNAL or TRIG. RATE is catches a second, moved by RATE CV in octaves; LAG slides from one to the next. Out: HOLD 1,",
+   "id": "4742efb907",
+   "text": "and STEPS is how many it plays. Out: ROW A, ROW B, ROW C, CLOCK (a gate a step), and a gate while each step plays.",
    "at": [
-    "libraries/matrix-control:68 @module about"
+    "libraries/matrix-control:114 @module about"
    ]
   },
   {
@@ -13536,8 +13508,8 @@
    "id": "591a417e80",
    "text": "VCF DECAY",
    "at": [
-    "libraries/euro-voices:173 fallen(label)",
-    "libraries/euro-voices:214 fallen(label)"
+    "libraries/euro-voices:174 fallen(label)",
+    "libraries/euro-voices:215 fallen(label)"
    ]
   },
   {
@@ -13755,6 +13727,13 @@
     "effects/chaos-vocoder:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5b03f1caf2",
+   "text": "semitones. RATE is steps a second. STEP moves it on from another clock when RUN is off. RESET goes back to step 1,",
+   "at": [
+    "libraries/matrix-control:113 @module about"
+   ]
   },
   {
    "id": "5b0e6e61fc",
@@ -14256,13 +14235,13 @@
     "libraries/euro-models:210 level(label)",
     "libraries/euro-sources:129 level(label)",
     "libraries/euro-sources:161 level(label)",
-    "libraries/euro-voices:59 level(label)",
-    "libraries/euro-voices:98 level(label)",
-    "libraries/euro-voices:176 level(label)",
-    "libraries/euro-voices:254 level(label)",
-    "libraries/euro-voices:284 level(label)",
-    "libraries/euro-voices:318 level(label)",
-    "libraries/euro-voices:355 level(label)"
+    "libraries/euro-voices:60 level(label)",
+    "libraries/euro-voices:99 level(label)",
+    "libraries/euro-voices:177 level(label)",
+    "libraries/euro-voices:255 level(label)",
+    "libraries/euro-voices:285 level(label)",
+    "libraries/euro-voices:319 level(label)",
+    "libraries/euro-voices:356 level(label)"
    ]
   },
   {
@@ -14576,13 +14555,6 @@
    ]
   },
   {
-   "id": "5fb7505fc8",
-   "text": "slow wave to MOD the pitch. In: V/OCT, GATE, CUTOFF, EXT. Out: VCO, VCF, ENV, LFO, OUT.",
-   "at": [
-    "libraries/euro-voices:28 @module about"
-   ]
-  },
-  {
    "id": "5fd5d7bd9b",
    "text": "West Cabinet Arcs",
    "at": [
@@ -14841,7 +14813,7 @@
    "id": "6194cb96ed",
    "text": "second, or a gate at STEP with RUN off. In: CH 1 to CH 8, STEP, RESET. Out: MIX 1, MIX 2, BOTH, CLOCK.",
    "at": [
-    "libraries/matrix-control:172 @module about"
+    "libraries/matrix-control:171 @module about"
    ]
   },
   {
@@ -16421,7 +16393,7 @@
    "id": "6aa70a13a8",
    "text": "WIRES",
    "at": [
-    "libraries/euro-voices:294 fallen(label)"
+    "libraries/euro-voices:295 fallen(label)"
    ]
   },
   {
@@ -16564,6 +16536,13 @@
     "racks/west:8 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6b69e20dda",
+   "text": "The 1047: one resonant filter with its low, band, high and notch out at once. Its resonance goes on until it rings",
+   "at": [
+    "libraries/matrix-sound:199 @module about"
+   ]
   },
   {
    "id": "6b6c74c680",
@@ -17848,13 +17827,6 @@
    ]
   },
   {
-   "id": "7383d29b51",
-   "text": "1 to 16. EVERY 1 and EVERY 2 move the first row, 3 and 4 the second.",
-   "at": [
-    "libraries/euro-voices:105 @module about"
-   ]
-  },
-  {
    "id": "738d631f44",
    "text": "A recorded koto with a long release.",
    "at": [
@@ -18952,7 +18924,7 @@
    "id": "7ba252d27f",
    "text": "EURO DRUM88",
    "at": [
-    "libraries/euro-voices:183 @module"
+    "libraries/euro-voices:184 @module"
    ]
   },
   {
@@ -19180,6 +19152,13 @@
    ]
   },
   {
+   "id": "7d82af0710",
+   "text": "Two oscillators, each with two more under it that run a whole number of times slower. Every chord is a set of",
+   "at": [
+    "libraries/euro-voices:104 @module about"
+   ]
+  },
+  {
    "id": "7d8b10fc86",
    "text": "Open the wooden vactrol body",
    "at": [
@@ -19305,7 +19284,7 @@
    "id": "7e6f9cc095",
    "text": "The keyboard's own jacks. The oscillators play the key already, so PITCH is TRANSPOSE alone, in",
    "at": [
-    "libraries/matrix-control:313 @module about"
+    "libraries/matrix-control:312 @module about"
    ]
   },
   {
@@ -19532,13 +19511,6 @@
     "effects/trance-gate:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "803ae7bbbf",
-   "text": "20 to 400 a minute as the first ones ran and well past it. STEP moves it on from another clock when RUN is off; RESET",
-   "at": [
-    "libraries/matrix-control:113 @module about"
-   ]
   },
   {
    "id": "80446347ed",
@@ -20296,6 +20268,13 @@
    ]
   },
   {
+   "id": "85c871c410",
+   "text": "amplifier and two envelopes. The first envelope is for the amplifier and the second for the cutoff. The key plays it",
+   "at": [
+    "libraries/matrix-control:257 @module about"
+   ]
+  },
+  {
    "id": "85ce6bf788",
    "text": "middle part",
    "at": [
@@ -20393,7 +20372,7 @@
    "id": "8647fa3232",
    "text": "open one.",
    "at": [
-    "libraries/euro-voices:324 @module about"
+    "libraries/euro-voices:325 @module about"
    ]
   },
   {
@@ -22066,7 +22045,7 @@
    "id": "9157abc9e9",
    "text": "SHUT",
    "at": [
-    "libraries/euro-voices:329 fallen(label)"
+    "libraries/euro-voices:330 fallen(label)"
    ]
   },
   {
@@ -22422,6 +22401,13 @@
    "text": "Leave the last pictures behind, fading",
    "at": [
     "libraries/ui-dialogs:185 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "9393c6ec98",
+   "text": "The 1027: ten steps, with three rows of a knob each. A row sent to a pitch counts in octaves, so 0.25 is three",
+   "at": [
+    "libraries/matrix-control:112 @module about"
    ]
   },
   {
@@ -23041,6 +23027,13 @@
    ]
   },
   {
+   "id": "969ee75c5e",
+   "text": "An echo. The repeats are the Studio's BBD insert, which goes on the rack's track after OUTPUT when this is added.",
+   "at": [
+    "libraries/euro-shapers:274 @module about"
+   ]
+  },
+  {
    "id": "96b08ee77e",
    "text": "LAG",
    "at": [
@@ -23309,13 +23302,6 @@
    "at": [
     "libraries/ui-compose:74 p_btn(tip)",
     "libraries/ui-compose:138 p_btn(tip)"
-   ]
-  },
-  {
-   "id": "987751f164",
-   "text": "Two oscillators, each with two more a whole number of times slower under it, so every chord is a set of undertones;",
-   "at": [
-    "libraries/euro-voices:103 @module about"
    ]
   },
   {
@@ -23909,7 +23895,7 @@
    "id": "9c6a69e55d",
    "text": "ENV 1",
    "at": [
-    "libraries/matrix-control:269 adsr(label)"
+    "libraries/matrix-control:268 adsr(label)"
    ]
   },
   {
@@ -24360,6 +24346,13 @@
    ]
   },
   {
+   "id": "9f8159997b",
+   "text": "A whole voice. It has a saw or pulse mixed with noise or a cord, a ladder filter, and one envelope for the filter",
+   "at": [
+    "libraries/euro-voices:27 @module about"
+   ]
+  },
+  {
    "id": "9f849228b8",
    "text": "Toggle Poly / Mono",
    "at": [
@@ -24452,6 +24445,13 @@
     "studios/acid:24 takebar(label)"
    ],
    "max": 40
+  },
+  {
+   "id": "a042506248",
+   "text": "like a struck bar. FREQ is a harmonic of the note. F CV 1 and 2 move it by octaves, and RES CV moves its ring. PING",
+   "at": [
+    "libraries/matrix-sound:200 @module about"
+   ]
   },
   {
    "id": "a04f9b4f02",
@@ -24580,7 +24580,7 @@
    "id": "a12e363015",
    "text": "EURO ACID BOX",
    "at": [
-    "libraries/euro-voices:63 @module"
+    "libraries/euro-voices:64 @module"
    ]
   },
   {
@@ -25761,6 +25761,13 @@
    ]
   },
   {
+   "id": "a8d4ab9d50",
+   "text": "The 1036: two sample and holds. Each has its own noise to catch and its own clock, until a cord goes to its SIGNAL",
+   "at": [
+    "libraries/matrix-control:67 @module about"
+   ]
+  },
+  {
    "id": "a8e016f891",
    "text": "A second string is tuned to A. Which pluck makes it ring more?",
    "at": [
@@ -26416,7 +26423,7 @@
    "id": "ae01b2cbb9",
    "text": "The way out: two inputs, a level each, and a soft ceiling. What stands at IN 1 or IN 2 is what is heard. A rack has one.",
    "at": [
-    "libraries/matrix-control:334 @module about"
+    "libraries/matrix-control:333 @module about"
    ]
   },
   {
@@ -26526,7 +26533,7 @@
    "id": "aed2df3ebb",
    "text": "MATRIX 1050 MIXSEQ",
    "at": [
-    "libraries/matrix-control:169 @module"
+    "libraries/matrix-control:168 @module"
    ]
   },
   {
@@ -26976,13 +26983,6 @@
    "text": "An octave-climbing hall on this track alone.",
    "at": [
     "presets/inserts:92 map:about"
-   ]
-  },
-  {
-   "id": "b20d709579",
-   "text": "The 1036: two sample and holds, each with a noise to catch and a clock to catch it by, until something stands at its",
-   "at": [
-    "libraries/matrix-control:67 @module about"
    ]
   },
   {
@@ -29402,13 +29402,6 @@
    ]
   },
   {
-   "id": "c1af7e37cc",
-   "text": "rings like a struck bar. FREQ is a harmonic of the note; F CV 1 and 2 move it by octaves, RES CV its ring. PING knocks",
-   "at": [
-    "libraries/matrix-sound:200 @module about"
-   ]
-  },
-  {
    "id": "c1c1e2669a",
    "text": "Warm flared horn recording, analog weight.",
    "at": [
@@ -29563,6 +29556,13 @@
    "text": "A colour for each stage",
    "at": [
     "studios/west-200:63 step(goal)"
+   ]
+  },
+  {
+   "id": "c2e88d6221",
+   "text": "OUT.",
+   "at": [
+    "libraries/euro-voices:29 @module about"
    ]
   },
   {
@@ -29834,7 +29834,7 @@
    "id": "c4c51eeb13",
    "text": "BODY",
    "at": [
-    "libraries/euro-voices:293 fallen(label)"
+    "libraries/euro-voices:294 fallen(label)"
    ]
   },
   {
@@ -30553,6 +30553,13 @@
    ]
   },
   {
+   "id": "c9f6b295c0",
+   "text": "until a cord goes to GATE. PITCH moves it in octaves, and F CV moves the cutoff. Out: VOICE, ENV 1, ENV 2.",
+   "at": [
+    "libraries/matrix-control:258 @module about"
+   ]
+  },
+  {
    "id": "ca1c94bfd0",
    "text": "How hard the lips close: smooth to brassy",
    "at": [
@@ -30642,7 +30649,7 @@
    "id": "ca9babf400",
    "text": "strength on the song's beat. TRIG plays it by hand in place of the steps.",
    "at": [
-    "libraries/euro-voices:185 @module about"
+    "libraries/euro-voices:186 @module about"
    ]
   },
   {
@@ -31097,7 +31104,7 @@
    "id": "cda82c6954",
    "text": "SUB ",
    "at": [
-    "libraries/euro-voices:154 pot(label)"
+    "libraries/euro-voices:155 pot(label)"
    ]
   },
   {
@@ -31203,6 +31210,13 @@
    ]
   },
   {
+   "id": "ce19ddff95",
+   "text": "or TRIG. RATE is catches a second, and RATE CV moves it in octaves. LAG slides from one to the next. Out: HOLD 1,",
+   "at": [
+    "libraries/matrix-control:68 @module about"
+   ]
+  },
+  {
    "id": "ce24daed4f",
    "text": "The program feeds each vibration back through a short delay. The time around the loop sets the pitch.",
    "at": [
@@ -31244,6 +31258,13 @@
    "text": "Offset",
    "at": [
     "pictures/80-levels:8 slider(label)"
+   ]
+  },
+  {
+   "id": "ce6bb56d93",
+   "text": "undertones. Two rows of four steps are moved on by four counters, which divide one clock by different numbers. SUB",
+   "at": [
+    "libraries/euro-voices:105 @module about"
    ]
   },
   {
@@ -31433,7 +31454,7 @@
    "id": "cfb20dc62c",
    "text": "Two oscillators whose pitch falls with the blow, one bending the other, noise, the ladder, and eight steps of pitch and",
    "at": [
-    "libraries/euro-voices:184 @module about"
+    "libraries/euro-voices:185 @module about"
    ]
   },
   {
@@ -32817,7 +32838,7 @@
    "id": "d8043971ca",
    "text": "BEND",
    "at": [
-    "libraries/euro-voices:266 fallen(label)"
+    "libraries/euro-voices:267 fallen(label)"
    ]
   },
   {
@@ -33034,13 +33055,6 @@
    "text": "A PULSE INSIDE A NOTE",
    "at": [
     "lessons/tremolo:5 lesson(title)"
-   ]
-  },
-  {
-   "id": "d9614e6243",
-   "text": "this is added (its time and feedback are on that insert). Here is what goes to it: TONE darkens, SEND turns it up.",
-   "at": [
-    "libraries/euro-shapers:275 @module about"
    ]
   },
   {
@@ -33520,13 +33534,6 @@
    ]
   },
   {
-   "id": "dc57b2eccc",
-   "text": "it, a gate into the bar itself. In: IN 1, IN 2.",
-   "at": [
-    "libraries/matrix-sound:201 @module about"
-   ]
-  },
-  {
    "id": "dc62551d1b",
    "text": "Imitate a second take with a short delay and a gently wandering tape speed.",
    "at": [
@@ -33984,13 +33991,6 @@
    "max": 40
   },
   {
-   "id": "df42ef8d82",
-   "text": "two envelopes, the first for the amplifier, the second for the cutoff. The key plays it until something stands at",
-   "at": [
-    "libraries/matrix-control:258 @module about"
-   ]
-  },
-  {
    "id": "df45c74527",
    "text": "Thirds, sixths and octaves are at rest. Seconds, fourths and sevenths pull.",
    "at": [
@@ -34301,13 +34301,6 @@
    "text": "Alternate C and G, then A and E. The second note of each pair is a fifth above the root. Listen for the bounce.",
    "at": [
     "courses/bass:64 card(text)"
-   ]
-  },
-  {
-   "id": "e16bbb2f8c",
-   "text": "goes back to step 1; STEPS is how many it plays. Out: ROW A, ROW B, ROW C, CLOCK (a gate a step), and a gate while",
-   "at": [
-    "libraries/matrix-control:114 @module about"
    ]
   },
   {
@@ -35038,6 +35031,13 @@
    ]
   },
   {
+   "id": "e6a3379add",
+   "text": "Set the time and the feedback on that insert. TONE darkens what goes to it, and SEND turns it up.",
+   "at": [
+    "libraries/euro-shapers:275 @module about"
+   ]
+  },
+  {
    "id": "e6a4974d15",
    "text": "A sine through a curve that brightens as it is played louder.",
    "at": [
@@ -35345,6 +35345,13 @@
    ]
   },
   {
+   "id": "e8c3f366d5",
+   "text": "knocks it with a gate. In: IN 1, IN 2.",
+   "at": [
+    "libraries/matrix-sound:201 @module about"
+   ]
+  },
+  {
    "id": "e8f8d9c489",
    "text": "Processor load",
    "at": [
@@ -35466,6 +35473,13 @@
    ]
   },
   {
+   "id": "e99f86fd0c",
+   "text": "and the level. A slow wave goes to MOD and moves the pitch. In: V/OCT, GATE, CUTOFF, EXT. Out: VCO, VCF, ENV, LFO,",
+   "at": [
+    "libraries/euro-voices:28 @module about"
+   ]
+  },
+  {
    "id": "e9a01d1fce",
    "text": "Busier",
    "at": [
@@ -35497,7 +35511,7 @@
    "id": "ea01b4edcd",
    "text": "MATRIX OUTPUT",
    "at": [
-    "libraries/matrix-control:333 @module"
+    "libraries/matrix-control:332 @module"
    ]
   },
   {
@@ -35733,7 +35747,7 @@
    "id": "eb3957b9a3",
    "text": "EURO POLY SUB",
    "at": [
-    "libraries/euro-voices:102 @module"
+    "libraries/euro-voices:103 @module"
    ]
   },
   {
@@ -35804,8 +35818,8 @@
    "id": "eb866db585",
    "text": "DECAY",
    "at": [
-    "libraries/euro-voices:81 fallen(label)",
-    "libraries/euro-voices:267 fallen(label)"
+    "libraries/euro-voices:82 fallen(label)",
+    "libraries/euro-voices:268 fallen(label)"
    ]
   },
   {
@@ -36536,13 +36550,6 @@
    ]
   },
   {
-   "id": "f0c5b1d077",
-   "text": "An echo. A voice keeps no tape, so the repeats are the machine's BBD insert, put on the rack's track after OUTPUT when",
-   "at": [
-    "libraries/euro-shapers:274 @module about"
-   ]
-  },
-  {
    "id": "f0c8dd204f",
    "text": "Songs, sounds, rooms, lessons, and the scripts behind them",
    "at": [
@@ -36878,7 +36885,7 @@
    "id": "f30a3d73fc",
    "text": "A sine that falls to TUNE as fast as BEND lets it, with a click. TUNE is in Hz, whatever the key.",
    "at": [
-    "libraries/euro-voices:259 @module about"
+    "libraries/euro-voices:260 @module about"
    ]
   },
   {
@@ -37142,7 +37149,7 @@
    "id": "f4d2c290f6",
    "text": "OSC ",
    "at": [
-    "libraries/euro-voices:145 pot(label)"
+    "libraries/euro-voices:146 pot(label)"
    ]
   },
   {
@@ -37812,8 +37819,8 @@
    "id": "f939d4ef42",
    "text": "VCA DECAY",
    "at": [
-    "libraries/euro-voices:174 fallen(label)",
-    "libraries/euro-voices:213 fallen(label)"
+    "libraries/euro-voices:175 fallen(label)",
+    "libraries/euro-voices:214 fallen(label)"
    ]
   },
   {
@@ -38148,13 +38155,6 @@
    "text": "Open the sound of the second track. While the song plays, turn the CUT knob a long way down and back up.",
    "at": [
     "tutorials/acid:81 map:ask"
-   ]
-  },
-  {
-   "id": "fb3f41018a",
-   "text": "A voice complete: saw or pulse mixed with noise or a cord, the ladder, an envelope for the filter and the level, and a",
-   "at": [
-    "libraries/euro-voices:27 @module about"
    ]
   },
   {

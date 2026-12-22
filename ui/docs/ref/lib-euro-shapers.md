@@ -217,7 +217,7 @@ Table: Parameters of threebands
 echo(r, name)
 ```
 
-@module EURO ECHO An echo. A voice keeps no tape, so the repeats are the machine's BBD insert, put on the rack's track after OUTPUT when this is added (its time and feedback are on that insert). Here is what goes to it: TONE darkens, SEND turns it up.
+@module EURO ECHO An echo. The repeats are the Studio's BBD insert, which goes on the rack's track after OUTPUT when this is added. Set the time and the feedback on that insert. TONE darkens what goes to it, and SEND turns it up.
 
 Table: Parameters of echo
 

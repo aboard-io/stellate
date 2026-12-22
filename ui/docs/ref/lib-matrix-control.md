@@ -19,11 +19,11 @@ Table: Functions of matrix-control
 | [`envelopes1046`](#envelopes1046) | @module MATRIX 1046 FOUR ENVS The 1046: four envelopes on one panel, the last two with a wait before they start. |
 | [`envelopes`](#envelopes) | HOW MANY envelopes on a panel, the last LATE of them delayed. |
 | [`shape`](#shape) | The knobs of envelope N of the module NAME set at once, in milliseconds and 0 to 1. |
-| [`hold1036`](#hold1036) | @module MATRIX 1036 SAMPLE HOLD The 1036: two sample and holds, each with a noise to catch and a clock to catch it by, until something stands at its SIGNAL or TRIG. |
-| [`sequencer1027`](#sequencer1027) | @module MATRIX 1027 SEQUENCER 4 The 1027: ten steps, three rows of a knob each (octaves into a pitch, so 0.25 is three semitones), RATE steps a second, 20 to 400 a minute as the first ones ran and well past it. |
+| [`hold1036`](#hold1036) | @module MATRIX 1036 SAMPLE HOLD The 1036: two sample and holds. |
+| [`sequencer1027`](#sequencer1027) | @module MATRIX 1027 SEQUENCER 4 The 1027: ten steps, with three rows of a knob each. |
 | [`steps`](#steps) | Row L ("a", "b" or "c") of the 1027 NAME set to VALUES, in octaves, and it plays as many steps as there are. |
 | [`mixsequencer1050`](#mixsequencer1050) | @module MATRIX 1050 MIXSEQ 4 The 1050: eight inputs in two mixers of four, and a sequencer that opens one input at a time. |
-| [`voice1045`](#voice1045) | @module MATRIX 1045 VOICE The 1045: a voice complete behind one panel: an oscillator with its saw and pulse mixed, the ladder, an amplifier and two envelopes, the first for the amplifier, the second for the cutoff. |
+| [`voice1045`](#voice1045) | @module MATRIX 1045 VOICE The 1045: a whole voice behind one panel. |
 | [`keyboard`](#keyboard) | @module MATRIX KEYBOARD The keyboard's own jacks. |
 | [`output`](#output) | @module MATRIX OUTPUT The way out: two inputs, a level each, and a soft ceiling. |
 
@@ -114,7 +114,7 @@ Table: Parameters of shape
 hold1036(r, name)
 ```
 
-@module MATRIX 1036 SAMPLE HOLD The 1036: two sample and holds, each with a noise to catch and a clock to catch it by, until something stands at its SIGNAL or TRIG. RATE is catches a second, moved by RATE CV in octaves; LAG slides from one to the next. Out: HOLD 1, HOLD 2, CLOCK 1, CLOCK 2.
+@module MATRIX 1036 SAMPLE HOLD The 1036: two sample and holds. Each has its own noise to catch and its own clock, until a cord goes to its SIGNAL or TRIG. RATE is catches a second, and RATE CV moves it in octaves. LAG slides from one to the next. Out: HOLD 1, HOLD 2, CLOCK 1, CLOCK 2.
 
 Table: Parameters of hold1036
 
@@ -129,7 +129,7 @@ Table: Parameters of hold1036
 sequencer1027(r, name, rate)
 ```
 
-@module MATRIX 1027 SEQUENCER 4 The 1027: ten steps, three rows of a knob each (octaves into a pitch, so 0.25 is three semitones), RATE steps a second, 20 to 400 a minute as the first ones ran and well past it. STEP moves it on from another clock when RUN is off; RESET goes back to step 1; STEPS is how many it plays. Out: ROW A, ROW B, ROW C, CLOCK (a gate a step), and a gate while each step plays.
+@module MATRIX 1027 SEQUENCER 4 The 1027: ten steps, with three rows of a knob each. A row sent to a pitch counts in octaves, so 0.25 is three semitones. RATE is steps a second. STEP moves it on from another clock when RUN is off. RESET goes back to step 1, and STEPS is how many it plays. Out: ROW A, ROW B, ROW C, CLOCK (a gate a step), and a gate while each step plays.
 
 Table: Parameters of sequencer1027
 
@@ -177,7 +177,7 @@ Table: Parameters of mixsequencer1050
 voice1045(r, name)
 ```
 
-@module MATRIX 1045 VOICE The 1045: a voice complete behind one panel: an oscillator with its saw and pulse mixed, the ladder, an amplifier and two envelopes, the first for the amplifier, the second for the cutoff. The key plays it until something stands at GATE; PITCH moves it in octaves, and F CV the cutoff. Out: VOICE, ENV 1, ENV 2.
+@module MATRIX 1045 VOICE The 1045: a whole voice behind one panel. It has an oscillator with its saw and pulse mixed, a ladder filter, an amplifier and two envelopes. The first envelope is for the amplifier and the second for the cutoff. The key plays it until a cord goes to GATE. PITCH moves it in octaves, and F CV moves the cutoff. Out: VOICE, ENV 1, ENV 2.
 
 Table: Parameters of voice1045
 

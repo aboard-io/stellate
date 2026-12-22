@@ -4873,78 +4873,48 @@
     "text": "Errors of a tutorial file"
    },
    {
-    "id": "add-a-watch-step",
-    "text": "Add a watch step",
+    "id": "write-let-tutorial-title-about-finish-steps",
+    "text": "Write let tutorial = {title, about, finish, steps}",
     "sub": 1
    },
    {
-    "id": "expected-watch-here",
-    "text": "Expected watch here",
+    "id": "give-the-tutorial-its-x",
+    "text": "Give the tutorial its X",
     "sub": 1
    },
    {
-    "id": "give-tutorial-a-name-and-an-options-map",
-    "text": "Give tutorial a name and an options map",
+    "id": "give-the-tutorial-its-steps",
+    "text": "Give the tutorial its steps",
     "sub": 1
    },
    {
-    "id": "unknown-tutorial-option-x",
-    "text": "Unknown tutorial option X",
+    "id": "x-has-no-field-called-y",
+    "text": "X has no field called Y",
     "sub": 1
    },
    {
-    "id": "did-you-mean-x",
-    "text": "Did you mean X?",
+    "id": "step-n-needs-its-x",
+    "text": "Step N needs its X",
     "sub": 1
    },
    {
-    "id": "duplicate-tutorial-field-x",
-    "text": "Duplicate tutorial field X",
+    "id": "step-n-needs-the-address-it-happens-at",
+    "text": "Step N needs the address it happens at",
     "sub": 1
    },
    {
-    "id": "use-a-literal-value-in-a-tutorial",
-    "text": "Use a literal value in a tutorial",
+    "id": "step-n-needs-a-check",
+    "text": "Step N needs a check",
     "sub": 1
    },
    {
-    "id": "keep-only-tutorial-and-watch-calls-in-this-file",
-    "text": "Keep only tutorial and watch calls in this file",
+    "id": "step-n-checks-nothing",
+    "text": "Step N checks nothing",
     "sub": 1
    },
    {
-    "id": "give-watch-a-name-and-an-options-map",
-    "text": "Give watch a name and an options map",
-    "sub": 1
-   },
-   {
-    "id": "check-the-value-of-x",
-    "text": "Check the value of X",
-    "sub": 1
-   },
-   {
-    "id": "write-an-instruction-for-x",
-    "text": "Write an instruction for X",
-    "sub": 1
-   },
-   {
-    "id": "in-args-use-x-instead-of-y-for-z",
-    "text": "In args use X: instead of Y: for Z",
-    "sub": 1
-   },
-   {
-    "id": "x-takes-no-y-2",
-    "text": "X takes no Y",
-    "sub": 1
-   },
-   {
-    "id": "no-command-x-in-a-tutorial",
-    "text": "No command X in a tutorial",
-    "sub": 1
-   },
-   {
-    "id": "options-that-belong-to-one-command",
-    "text": "Options that belong to one command",
+    "id": "song-is-yours",
+    "text": "song is \"yours\"",
     "sub": 1
    },
    {

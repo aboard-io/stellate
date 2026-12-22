@@ -19,7 +19,7 @@ Table: Functions of matrix-systems
 | [`maincabinet`](#maincabinet) | THE MAIN CABINET: the keyboard, two 1004s, the 1016, the 1005, the 1047, the 1006, the 1003, the 1036 and the way out. |
 | [`sequencewing`](#sequencewing) | THE FIRST WING, added to C on the next row: the 1027, the 1050 and the 1033. |
 | [`voicewing`](#voicewing) | THE SECOND WING: the 1023, two 1045 voices, a second 1005 and 1006. |
-| [`plainvoice`](#plainvoice) | The plain voice most patches start from: line 1 the sources into the 1006, line 10 out; below, line 1 the first envelope to the amplifier and line 2 the second to the cutoff. |
+| [`plainvoice`](#plainvoice) | The plain voice most patches start from. |
 
 ## at
 
@@ -103,7 +103,7 @@ Table: Parameters of voicewing
 plainvoice(c, sources)
 ```
 
-The plain voice most patches start from: line 1 the sources into the 1006, line 10 out; below, line 1 the first envelope to the amplifier and line 2 the second to the cutoff.
+The plain voice most patches start from. On the upper matrix, line 1 takes the sources into the 1006 and line 10 goes out. On the lower matrix, line 1 takes the first envelope to the amplifier and line 2 the second to the cutoff.
 
 Table: Parameters of plainvoice
 

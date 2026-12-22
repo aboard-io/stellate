@@ -82,12 +82,12 @@ for (const file of ['band-bossa.json', 'trance-gate.json', 'river.json']) {
   assert.ok(one.length === 1 && M.song.sections.length > 1, 'one section, played again and again: ' + one.length + ' / ' + M.song.sections.length);
   C.exec('transport.stop'); await settle();
   assert.deepEqual(clone(M.song), before, 'STOP: the song back');
-  // HEAR, then an edit of what plays, then leaving the page: the song back, the edit gone with the sketch
+  // HEAR, then an edit of what plays, then STOP: the song back, the edit gone with the sketch
   H.page('design'); C.exec('design.tool', { value: 0 }); H.frames(1);
   await x('design.genre.hear', {}); await settle();
   await x('song.bpm', { value: 99 });
-  H.page('arrange'); await settle();
-  assert.deepEqual(clone(M.song), before, 'another page: the song back');
+  C.exec('transport.stop'); await settle();
+  assert.deepEqual(clone(M.song), before, 'an edit, then STOP: the song back');
   assert.equal(Doc.history.length, hist, 'and nothing of the sketch in its history');
   // MAKE THE SONG keeps it, one undo step
   await x('design.genre.make', {}); await settle();

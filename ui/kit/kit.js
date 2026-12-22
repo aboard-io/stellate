@@ -156,5 +156,5 @@ function drawEffect(el, s) {
   draw(); root.S88Icons.ready().then(draw);
 }
 
-root.S88Kit = { define, mount, update, h, rove, announce, reduced, host: fn => { run = fn; }, act: a => run(a, null, null), kinds: () => [...kinds.keys()] };
+root.S88Kit = { define, mount, update, h, rove, announce, reduced, arrows: onArrows, host: fn => { run = fn; }, act: a => run(a, null, null), kinds: () => [...kinds.keys()] };
 })(typeof window !== 'undefined' ? window : globalThis);

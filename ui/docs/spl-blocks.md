@@ -18,7 +18,7 @@ Table: Programs written in SPL
 | Rack | A script with a library such as [`east`](ref/lib-east.md) | Once, to build the instrument | [Racks](racks.md) |
 | Voice | A script with [`design` commands](ref/cmd-design.md) | Once, to build the program | [Models of instruments](models.md) |
 | Studio | A script that makes a `room` | When the studio opens | [The `room` library](ref/lib-room.md) |
-| Tutorial | A list of `tutorial` and `watch` calls | As the person works | [Tutorials](#tutorials) |
+| Tutorial | A map called `tutorial` | As the person works | [Tutorials](#tutorials) |
 
 Only the first two are blocks of the language. Each of them is a small program that goes into the song and keeps working after the script has ended. The others are ordinary scripts of a given shape.
 
@@ -162,37 +162,40 @@ A detail that is repeated is reported as `Duplicate @title`, and one of the wron
 
 ## Tutorials
 
-A tutorial is a file that names a list of actions for a person to do. The program shows each instruction and waits for the action.
+A tutorial is a card along the bottom of the Studio. It asks for one thing at a time, and the person does it with the real controls. The card reads the song to see whether the step is done, so any way of doing it counts.
+
+The file is a script that gives a map to the name `tutorial`. It runs no commands.
 
 ```text
-tutorial("TITLE" [ , OPTIONS ])
-watch("COMMAND", "INSTRUCTION" [ , OPTIONS ])
-...
+let tutorial = {
+  title: "Three notes",
+  about: "Write a short tune and hear it go round.",
+  finish: "That is a loop. Change one note and play it again.",
+  steps: [
+    {goal: "Hear it", ask: "Press PLAY.", at: "#/", focus: ["play"],
+     check: {listen: 2}, recap: "The pattern goes round once in every bar."},
+  ],
+}
 ```
 
-The first line is `tutorial`, and every other line is `watch`. No other statement may stand in the file, and every value is written out: there are no names and no arithmetic. The options are a map.
+Table: The fields of a tutorial
 
-Table: The parts of a tutorial that all have
+| Field | Meaning |
+| --- | --- |
+| `title`, `about`, `finish` | Its name, what it is for, and its last words |
+| `order` | Its place in the list, a number |
+| `song` | `"yours"` to work in the open song. Without it the tutorial starts a new one |
+| `steps` | The steps, in order |
 
-| Line | Values | Meaning |
-| --- | --- | --- |
-| `tutorial` | Title | The name of the tutorial |
-| | `about`, `page`, `finish`, `order`, `chapters` | Its description, first page, last words, place in the list and chapter names |
-| `watch` | Command | The action that completes the step |
-| | Instruction | The words shown |
-| | `args` | The step is complete only when the command has these arguments |
-| | `miss`, `done` | Words shown for another choice, and at the end of the step |
+Table: The fields of a step
 
-The other options of `watch` say which part of the screen is marked and how the step is judged. A name that is not one of them gives the error `Unknown watch option`.
-
-```text wrong
-tutorial("FIRST NOTES")
-watch("song.bpn", "Set the tempo to 96", {args: {value: 96}})
-```
-
-```result
-Line 2: Did you mean song.bpm?
-```
+| Field | Meaning |
+| --- | --- |
+| `goal`, `ask` | A short heading, and the words that say what to do |
+| `at` | The address that **Show me where** goes to |
+| `focus` | The places on the screen to mark |
+| `check` | What has to be true of the song, such as `{bpm: 124}` or `{track: 3, notes: 3}` |
+| `recap` | What doing the step showed |
 
 The file is checked like a script, and [its errors](spl-errors.md#errors-of-a-tutorial-file) name the line.
 

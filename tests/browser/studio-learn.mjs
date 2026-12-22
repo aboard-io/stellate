@@ -16,6 +16,7 @@ try {
   assert(lessons.length>=10,'the lessons are listed');
   for (const uid of lessons) {
     if (uid==='learn:cof') continue; // (it opens the chord editor, tests/daw)
+    if (uid.startsWith('tut:')) continue; // (a card under the timeline: tests/browser/tutorials.mjs)
     await page.locator('[data-sys-uid="'+uid+'"]').click();
     await page.locator('[data-sys-act="run"]').click();
     const host=page.locator('#sys-modules-app-host,.sys-tut-wrap,.sys-ear-wrap').first();

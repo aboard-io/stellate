@@ -18,7 +18,7 @@ Table: Functions of matrix-sound
 | [`osc1023`](#osc1023) | @module MATRIX 1023 TWO OSC 1 1.005 The 1023: two oscillators on one panel, plain ones, with no pulse to move. |
 | [`noise1016`](#noise1016) | @module MATRIX 1016 NOISE The 1016: two noises that share nothing, white and pink from each, and two slow random controls that wander (SPEED how fast). |
 | [`filtamp1006`](#filtamp1006) | @module MATRIX 1006 FILTAMP The 1006: a mixer of two, the four-pole ladder and an amplifier, a voice's end on one panel. |
-| [`filter1047`](#filter1047) | @module MATRIX 1047 FILTER The 1047: one resonant filter with its low, band, high and notch out at once, and a resonance that goes on until it rings like a struck bar. |
+| [`filter1047`](#filter1047) | @module MATRIX 1047 FILTER The 1047: one resonant filter with its low, band, high and notch out at once. |
 | [`modamp1005`](#modamp1005) | @module MATRIX 1005 MODAMP The 1005: a balanced modulator and an amplifier. |
 
 ## osc1004
@@ -90,7 +90,7 @@ Table: Parameters of filtamp1006
 filter1047(r, name)
 ```
 
-@module MATRIX 1047 FILTER The 1047: one resonant filter with its low, band, high and notch out at once, and a resonance that goes on until it rings like a struck bar. FREQ is a harmonic of the note; F CV 1 and 2 move it by octaves, RES CV its ring. PING knocks it, a gate into the bar itself. In: IN 1, IN 2.
+@module MATRIX 1047 FILTER The 1047: one resonant filter with its low, band, high and notch out at once. Its resonance goes on until it rings like a struck bar. FREQ is a harmonic of the note. F CV 1 and 2 move it by octaves, and RES CV moves its ring. PING knocks it with a gate. In: IN 1, IN 2.
 
 Table: Parameters of filter1047
 

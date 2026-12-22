@@ -43,8 +43,8 @@ try {
   await open('learn_studio/form/5'); assert.equal(await p.locator('.crs-part').count(),7); await p.click('.crs button:has-text("+ OUTRO")'); assert(await p.locator('.crs-say.is-ok').count());
 
   // ---- a document: a cell's views are one Tab stop, and so is a grid of steps
-  await p.goto('about:blank'); await p.goto(studio('index.html')+'#/docs/first-song'); const tab=p.locator('.doc-tabs').first(); await tab.waitFor(); assert.equal(await tab.locator('[tabindex="0"]').count(),1);
-  await tab.locator('[tabindex="0"]').focus(); await p.keyboard.press('ArrowRight'); assert.equal(await p.evaluate(()=>document.activeElement.textContent),'STAFF'); assert.equal(await tab.locator('[aria-selected="true"]').textContent(),'STAFF');
+  await p.goto('about:blank'); await p.goto(studio('index.html')+'#/docs/first-song'); const tab=p.locator('.doc-tabs').first(); await p.locator('.doc-cell').first().getByRole('button',{name:'RUN'}).click(); await tab.waitFor(); assert.equal(await tab.locator('[tabindex="0"]').count(),1);
+  const views=await tab.locator('button').allTextContents(), next=views[(views.indexOf(await tab.locator('[aria-selected="true"]').textContent())+1)%views.length]; await tab.locator('[tabindex="0"]').focus(); await p.keyboard.press('ArrowRight'); assert.equal(await p.evaluate(()=>document.activeElement.textContent),next,'the arrow goes to the next view'); assert.equal(await tab.locator('[aria-selected="true"]').textContent(),next);
   assert.deepEqual(await p.evaluate(()=>{ let got=null; const g=S88DocViews.control({kind:'grid',label:'Beat',key:'b',rows:['Kick','Snare'],value:['x...','..x.']},{},v=>{ got=v; }); g.id='try'; document.body.append(g); const at=()=>document.activeElement.getAttribute('aria-label'), key=k=>document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));
     const n=g.querySelectorAll('[tabindex="0"]').length; g.querySelector('[tabindex="0"]').focus(); key('ArrowDown'); key('ArrowRight'); const name=at(); document.activeElement.click(); g.remove(); return [n,name,got]; }),[1,'Snare, step 2',['x...','.xx.']]);
 

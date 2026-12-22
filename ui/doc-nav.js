@@ -76,7 +76,7 @@ nav.frame = function ({ name = '', query = '', heads = [] } = {}) {
   const h2 = heads.filter(h => h.level === 2 || (h.level === 3 && heads.length < 40));
   if (h2.length > 1) { const toc = el('nav', 'doc-toc'); toc.setAttribute('aria-label', 'On this page'); toc.append(el('div', 'doc-toc-title', 'On this page'), list('', h2.map(h => a(to(name, h.id), h.text.replace(/[`*]/g, ''), h.level === 3 ? 'sub' : '')))); wrap.append(toc); wrap.classList.add('has-toc'); }
   side.addEventListener('scroll', () => { seen.top = side.scrollTop; });
-  wrap.addEventListener('keydown', e => { const t = /** @type {HTMLElement} */ (e.target); if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return; if (e.key === '/' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); wrap.querySelector('.doc-search-field').focus(); } if (!e.metaKey && !e.ctrlKey && !e.altKey) e.stopPropagation(); }); // (the Studio's own keys, Space for play, are not for a page being read)
+  wrap.addEventListener('keydown', e => { const t = /** @type {HTMLElement} */ (e.target); if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return; if (e.key === '/' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); wrap.querySelector('.doc-search-field').focus(); } if (!e.metaKey && !e.ctrlKey && !e.altKey) { const kit = /** @type {any} */ (window).S88Kit; if (kit) kit.arrows(e); e.stopPropagation(); } }); // the arrows in a row of tabs are: (the Studio's own keys, Space for play, are not for a page being read)
   return { wrap, art };
 };
 /** after the frame is on the page: the tree where it was left, and the section being read shown in the contents of the page */

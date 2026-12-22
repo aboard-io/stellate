@@ -271,8 +271,8 @@ def threebands(r, name)
 end
 
 # @module EURO ECHO
-# An echo. A voice keeps no tape, so the repeats are the machine's BBD insert, put on the rack's track after OUTPUT when
-# this is added (its time and feedback are on that insert). Here is what goes to it: TONE darkens, SEND turns it up.
+# An echo. The repeats are the Studio's BBD insert, which goes on the rack's track after OUTPUT when this is added.
+# Set the time and the feedback on that insert. TONE darkens what goes to it, and SEND turns it up.
 def echo(r, name)
   let m = unit(r, name, "SHAPE", 30, 60, 30, "#2f7f79")
   let f = node(m, "f", "SMOOTH", {in: "IN"}, {}, {ms: "TONE"})
