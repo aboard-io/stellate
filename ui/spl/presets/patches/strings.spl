@@ -1,4 +1,4 @@
-# PATCHES: STRINGS (13), each written as what differs from patch()'s default
+# PATCHES: STRINGS (18), each written as what differs from patch()'s default
 # (ui/spl/libraries/presets.spl). Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
 let presets = []
@@ -216,4 +216,59 @@ push(presets, patch({
     mod: [{src: 2, dst: "PITCH", amt: 0.42}, {src: 5, dst: "TABLE X", amt: 25}, {src: 7, dst: "TABLE Y", amt: 30}],
   },
   note: "a bow sticking and slipping on a string",
+}))
+
+# A violin simulated: a bow that sticks and slips on four strings, and a body in front of them. Play a line and it slurs.
+push(presets, patch({
+  name: "MODEL VIOLIN", cat: "STRINGS",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 9, vel: 85, pos: 48, posY: 54, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
+}))
+
+# A viola simulated: a fifth below the violin, darker.
+push(presets, patch({
+  name: "MODEL VIOLA", cat: "STRINGS",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 10, vel: 85, pos: 98, posY: 54, posZ: 105, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
+}))
+
+# A cello simulated.
+push(presets, patch({
+  name: "MODEL CELLO", cat: "STRINGS",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 11, vel: 85, pos: 114, posY: 18, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
+}))
+
+# A double bass simulated, bowed. It speaks more slowly at the bottom.
+push(presets, patch({
+  name: "MODEL DOUBLE BASS", cat: "STRINGS",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 12, vel: 85, pos: 48, posY: 72, posZ: 118, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
+}))
+
+# Four players on one line: two violins, a viola and a cello, each a little apart in tuning, bow and place.
+push(presets, patch({
+  name: "MODEL STRING QUARTET", cat: "STRINGS",
+  patch: {
+    filter: 0, slop: 5, player: 58, width: 70,
+    ops: [
+      {type: "PHYS", wave: 9, level: 60, fine: -4, pan: -34, vel: 85, pos: 48, posY: 54, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}},
+      {type: "PHYS", wave: 9, level: 56, fine: 5, pan: -12, vel: 85, pos: 44, posY: 60, posZ: 88, damp: 18, snap: 0, env: {a: 34, d: 300, s: 100, r: 180}},
+      {type: "PHYS", wave: 10, level: 58, fine: -2, pan: 14, vel: 85, pos: 98, posY: 56, posZ: 105, damp: 18, snap: 0, env: {a: 30, d: 300, s: 100, r: 180}},
+      {type: "PHYS", wave: 11, level: 60, fine: 3, pan: 34, vel: 85, pos: 114, posY: 18, posZ: 88, damp: 18, snap: 0, env: {a: 28, d: 300, s: 100, r: 180}},
+    ],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
