@@ -1049,7 +1049,7 @@
    "id": "09fc061ce6",
    "text": "Choose the track output",
    "at": [
-    "libraries/ui-track-mix:99 p_menu(tip)"
+    "libraries/ui-track-mix:109 p_menu(tip)"
    ]
   },
   {
@@ -1158,7 +1158,7 @@
    "id": "0b16bac746",
    "text": "Change insert FX type",
    "at": [
-    "libraries/ui-track-mix:67 p_menu(tip)"
+    "libraries/ui-track-mix:69 p_menu(tip)"
    ]
   },
   {
@@ -1659,7 +1659,7 @@
    "id": "0eb64ba3b8",
    "text": "Pad filter ADSR",
    "at": [
-    "libraries/ui-track-mix:153 p_btn(tip)"
+    "libraries/ui-track-mix:163 p_btn(tip)"
    ]
   },
   {
@@ -1673,7 +1673,7 @@
    "id": "0ec732faa8",
    "text": "Change pad insert FX",
    "at": [
-    "libraries/ui-track-mix:205 p_menu(tip)"
+    "libraries/ui-track-mix:215 p_menu(tip)"
    ]
   },
   {
@@ -2461,7 +2461,7 @@
    "text": "Toggle Stereo / Mono",
    "at": [
     "libraries/ui-desk-strips:34 p_btn(tip)",
-    "libraries/ui-track-mix:94 p_btn(tip)"
+    "libraries/ui-track-mix:104 p_btn(tip)"
    ]
   },
   {
@@ -3148,7 +3148,7 @@
    "text": "FLT ENV AMT",
    "at": [
     "libraries/ui-sound-drums:40 map:label",
-    "libraries/ui-track-mix:158 map:label",
+    "libraries/ui-track-mix:168 map:label",
     "libraries/ui-track-sound:34 map:label"
    ]
   },
@@ -3287,7 +3287,7 @@
    "id": "1c13172a62",
    "text": "Pad filter MSEG",
    "at": [
-    "libraries/ui-track-mix:154 p_btn(tip)"
+    "libraries/ui-track-mix:164 p_btn(tip)"
    ]
   },
   {
@@ -4860,7 +4860,7 @@
    "id": "28f707b94b",
    "text": "Bypass insert FX",
    "at": [
-    "libraries/ui-track-mix:56 map:title"
+    "libraries/ui-track-mix:58 map:title"
    ]
   },
   {
@@ -5230,7 +5230,7 @@
    "id": "2bb967fb01",
    "text": "Track meter",
    "at": [
-    "libraries/ui-track-mix:90 map:title"
+    "libraries/ui-track-mix:100 map:title"
    ]
   },
   {
@@ -6075,7 +6075,7 @@
    "id": "32c47a04cd",
    "text": " EQ",
    "at": [
-    "libraries/ui-track-mix:268 p_btn(tip)"
+    "libraries/ui-track-mix:278 p_btn(tip)"
    ]
   },
   {
@@ -6453,7 +6453,7 @@
    "id": "355f5409da",
    "text": "Enable pad insert FX",
    "at": [
-    "libraries/ui-track-mix:194 map:title"
+    "libraries/ui-track-mix:204 map:title"
    ]
   },
   {
@@ -7372,7 +7372,7 @@
    "id": "3c4d717526",
    "text": "PAD GAIN",
    "at": [
-    "libraries/ui-track-mix:256 map:label"
+    "libraries/ui-track-mix:266 map:label"
    ]
   },
   {
@@ -7423,7 +7423,7 @@
    "id": "3cba0a9009",
    "text": "Reset EQ flat",
    "at": [
-    "libraries/ui-track-mix:85 p_btn(tip)"
+    "libraries/ui-track-mix:95 p_btn(tip)"
    ]
   },
   {
@@ -8748,7 +8748,7 @@
    "text": "CUTOFF",
    "at": [
     "libraries/ui-sound-drums:53 map:label",
-    "libraries/ui-track-mix:253 map:label",
+    "libraries/ui-track-mix:263 map:label",
     "libraries/ui-track-sound:145 map:label"
    ]
   },
@@ -8786,7 +8786,7 @@
    "id": "4a47bbcafe",
    "text": "Remove pad insert FX",
    "at": [
-    "libraries/ui-track-mix:204 p_btn(tip)"
+    "libraries/ui-track-mix:214 p_btn(tip)"
    ]
   },
   {
@@ -8871,7 +8871,7 @@
     "libraries/ui-desk-strips:55 map:title",
     "libraries/ui-desk-strips:98 map:title",
     "libraries/ui-prim:288 map:title",
-    "libraries/ui-track-mix:262 map:title"
+    "libraries/ui-track-mix:272 map:title"
    ]
   },
   {
@@ -8901,7 +8901,7 @@
    "text": "KEYTRACK",
    "at": [
     "libraries/ui-sound-drums:41 map:label",
-    "libraries/ui-track-mix:159 map:label",
+    "libraries/ui-track-mix:169 map:label",
     "libraries/ui-track-sound:35 map:label"
    ]
   },
@@ -10756,7 +10756,7 @@
    "id": "5c61308e3b",
    "text": "Bypass pad insert FX",
    "at": [
-    "libraries/ui-track-mix:194 map:title"
+    "libraries/ui-track-mix:204 map:title"
    ]
   },
   {
@@ -10807,7 +10807,7 @@
    "id": "5cbb04b396",
    "text": "Reset ",
    "at": [
-    "libraries/ui-track-mix:269 p_btn(tip)"
+    "libraries/ui-track-mix:279 p_btn(tip)"
    ]
   },
   {
@@ -11413,7 +11413,7 @@
    "text": "Phase invert",
    "at": [
     "libraries/ui-desk-strips:35 p_btn(tip)",
-    "libraries/ui-track-mix:95 p_btn(tip)"
+    "libraries/ui-track-mix:105 p_btn(tip)"
    ]
   },
   {
@@ -11531,7 +11531,7 @@
    "id": "63373397eb",
    "text": "Eight strings tuned a few cents apart, spread from left to right, into a clean overdrive. Any sound sets them ringing.",
    "at": [
-    "effects/eight-strings:5 about"
+    "effects/eight-strings:6 about"
    ]
   },
   {
@@ -11700,7 +11700,7 @@
    "id": "648bdc8e6c",
    "text": "Remove insert FX",
    "at": [
-    "libraries/ui-track-mix:66 p_btn(tip)"
+    "libraries/ui-track-mix:68 p_btn(tip)"
    ]
   },
   {
@@ -12707,7 +12707,7 @@
    "id": "6c997245f4",
    "text": "Mute pad ",
    "at": [
-    "libraries/ui-track-mix:234 p_btn(tip)"
+    "libraries/ui-track-mix:244 p_btn(tip)"
    ]
   },
   {
@@ -13923,14 +13923,14 @@
    "id": "76765967d3",
    "text": "Toggle ",
    "at": [
-    "libraries/ui-track-mix:268 p_btn(tip)"
+    "libraries/ui-track-mix:278 p_btn(tip)"
    ]
   },
   {
    "id": "7685db662c",
    "text": "Choose an insert effect for ",
    "at": [
-    "libraries/ui-track-mix:215 p_menu(tip)"
+    "libraries/ui-track-mix:225 p_menu(tip)"
    ]
   },
   {
@@ -15967,7 +15967,7 @@
    "text": "Toggle Track EQ",
    "at": [
     "libraries/ui-desk-strips:36 p_btn(tip)",
-    "libraries/ui-track-mix:84 p_btn(tip)"
+    "libraries/ui-track-mix:94 p_btn(tip)"
    ]
   },
   {
@@ -17392,7 +17392,7 @@
    "at": [
     "libraries/ui-sound-drums:55 map:label",
     "libraries/ui-sound-src:44 map:label",
-    "libraries/ui-track-mix:255 map:label",
+    "libraries/ui-track-mix:265 map:label",
     "libraries/ui-track-sound:147 map:label",
     "studios/perform-desk:33 track_knob(label)"
    ]
@@ -19499,7 +19499,7 @@
    "id": "a7f7f33044",
    "text": " EQ flat",
    "at": [
-    "libraries/ui-track-mix:269 p_btn(tip)"
+    "libraries/ui-track-mix:279 p_btn(tip)"
    ]
   },
   {
@@ -20417,7 +20417,7 @@
    "id": "b02a36bf69",
    "text": "Solo pad ",
    "at": [
-    "libraries/ui-track-mix:235 p_btn(tip)"
+    "libraries/ui-track-mix:245 p_btn(tip)"
    ]
   },
   {
@@ -20875,7 +20875,7 @@
    "at": [
     "libraries/ui-sound-drums:51 map:label",
     "libraries/ui-sound-src:49 map:label",
-    "libraries/ui-track-mix:251 map:label"
+    "libraries/ui-track-mix:261 map:label"
    ]
   },
   {
@@ -26140,7 +26140,7 @@
    "id": "e11f0e3528",
    "text": "Choose pad filter model",
    "at": [
-    "libraries/ui-track-mix:152 p_menu(tip)"
+    "libraries/ui-track-mix:162 p_menu(tip)"
    ]
   },
   {
@@ -26217,8 +26217,8 @@
    "id": "e19494006c",
    "text": "Cycle mode",
    "at": [
-    "libraries/ui-track-mix:64 p_btn(tip)",
-    "libraries/ui-track-mix:202 p_btn(tip)"
+    "libraries/ui-track-mix:66 p_btn(tip)",
+    "libraries/ui-track-mix:212 p_btn(tip)"
    ]
   },
   {
@@ -27207,7 +27207,7 @@
    "text": "Audition ",
    "at": [
     "libraries/ui-modals-hub:58 p_btn(tip)",
-    "libraries/ui-track-mix:233 p_btn(tip)"
+    "libraries/ui-track-mix:243 p_btn(tip)"
    ]
   },
   {
@@ -27215,7 +27215,7 @@
    "text": "DECAY",
    "at": [
     "libraries/ui-sound-drums:52 map:label",
-    "libraries/ui-track-mix:252 map:label"
+    "libraries/ui-track-mix:262 map:label"
    ]
   },
   {
@@ -27526,7 +27526,7 @@
    "id": "edfa7b9c79",
    "text": "Enable insert FX",
    "at": [
-    "libraries/ui-track-mix:56 map:title"
+    "libraries/ui-track-mix:58 map:title"
    ]
   },
   {
@@ -28196,7 +28196,7 @@
    "text": "RESONANCE",
    "at": [
     "libraries/ui-sound-drums:54 map:label",
-    "libraries/ui-track-mix:254 map:label",
+    "libraries/ui-track-mix:264 map:label",
     "libraries/ui-track-sound:146 map:label"
    ]
   },
@@ -28538,7 +28538,7 @@
    "id": "f7574af6ba",
    "text": "Play a drum or a short chord through it. Turn Detune up until the eight strings shimmer, then add Drive.",
    "at": [
-    "effects/eight-strings:3 @about"
+    "effects/eight-strings:4 @about"
    ],
    "max": 180
   },

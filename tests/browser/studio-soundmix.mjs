@@ -117,6 +117,31 @@ try {
     for (let k=0;k<4;k++) await undo();
     assert.deepEqual(await inserts(),[]);
 
+    // ---- an SPL effect: its program into the song, its own name and every one of its settings on the card
+    before = await steps();
+    const spl = async (slot,name) => {
+      await slots.nth(slot).locator('xpath=descendant-or-self::button[@data-raw-menu]').click();
+      const group = p.locator('#raw-deep-menu').getByText(/^SPL Effects/i).first();
+      await group.waitFor(); await group.click();
+      await p.locator('#raw-deep-menu').getByText(name,{exact:true}).first().click();
+      await p.waitForFunction(([t,k,n])=>{const x=S88.song.tracks[t].inserts[k];return x&&x.type==='USER'&&S88.song.micro[x.prog]?.name===n;},[T,slot,name]);
+      await p.waitForTimeout(200);
+    };
+    await spl(0,'THREE COMBS');
+    assert.equal(await steps(),before+1);
+    assert.deepEqual(await p.evaluate(t=>S88.song.tracks[t].inserts[0].p,T),[45,65,75,75,65,0,60,50]);
+    assert.match(await slots.nth(0).innerText(),/THREE COMBS[\s\S]*CENTRE[\s\S]*FEEDBACK[\s\S]*SPREAD/);
+    await spl(1,'THREE COMBS');
+    assert.equal(await p.evaluate(()=>S88.song.micro.filter(m=>m.name==='THREE COMBS').length),1,'twice in a song, one program');
+    await spl(1,'ONE CELL');
+    assert.equal(await slots.nth(1).locator('.raw-fx-params .p-slider').count(),11);
+    assert.equal(await slots.nth(1).getByText('MIX',{exact:true}).count(),1);
+    await shot('spl');
+    await spl(2,'MAGNETIC TAPE');
+    assert.match(await slots.nth(2).innerText(),/DSP FULL/,'one past the budget says so');
+    for (let k=0;k<4;k++) await undo();
+    assert.deepEqual([await inserts(),await steps()],[[],before]);
+
     // ---- nothing over its neighbour, with the places empty and with all three filled
     for (const fill of [[],['COMPRESSOR','DRIVE','FILTER']]) {
       await p.evaluate(([t,fill])=>S88Doc.dispatch([{op:'set',path:['tracks',t,'inserts'],value:fill.map(type=>S88.insert({type}))}],{label:'TEST'}),[T,fill]);

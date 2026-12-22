@@ -2194,6 +2194,7 @@ window.S88App.splMetadata = {
   },
   "effects/eight-strings": {
     "title": "Eight Strings",
+    "factory": "23",
     "icon": "fx:RESONATOR",
     "about": "Play a drum or a short chord through it. Turn Detune up until the eight strings shimmer, then add Drive."
   },

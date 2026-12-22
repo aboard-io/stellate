@@ -3495,6 +3495,36 @@ function dispatchQuiet(ops, opts) {
 }
 
 const isEmptyInsert = x => !x || !x.type || x.type === 'OFF';
+// what an insert is and its settings: a built-in's by its type, a USER insert's its program's (song.micro[prog])
+function insertSpec(s, ins) {
+  const type = String((ins && ins.type) || 'OFF').toUpperCase(), m = type === 'USER' ? (s.micro || [])[ins.prog == null ? -1 : ins.prog] : null;
+  if (m) return { name: String(m.name || 'USER'), params: (m.knobs || []).slice(0, 16).map((label, i) => ({ id: 'p' + (i + 1), label, min: 0, max: 100, def: m.defaults && m.defaults[i] != null ? m.defaults[i] : 50 })) };
+  return (M.INSERT_TYPES || []).find(it => it.name === type) || null;
+}
+// the factory's SPL effects and the song's own, as menu entries (the engine's inserts of the same names are in the menu already)
+function splInsertItems(s, ti, slot, cur) {
+  const named = new Set((M.INSERT_TYPES || []).map(x => x.name)), idx = unifiedLibRuntime.index;
+  if (!idx) ensureUnifiedLibIndex().then(() => {
+    if (!unifiedLibRuntime.index || !rawDeepMenuEl || !rawDeepMenuAct || !['ins_slot_pick', 'track_fx'].includes(rawDeepMenuAct.menu) || !rawDeepMenuAnchor) return;
+    renderRawDeepMenuCols(buildRawMenuTree(rawDeepMenuAct), rawDeepMenuAnchor.getBoundingClientRect(), rawDeepMenuAnchor);
+  });
+  const shipped = ((idx && idx.micro) || []).filter(x => !named.has(x.name)), curName = cur && cur.type === 'USER' ? (insertSpec(s, cur) || {}).name : null;
+  const full = () => { if (slot != null) return false; const tr = song().tracks[ti]; if (firstEmptyInsert(tr && tr.inserts) < M.MAX_INSERTS) return false; showS88Toast('Max ' + M.MAX_INSERTS + ' insert FX per track'); return true; };
+  const items = shipped.map(x => ({ label: x.name, radio: slot != null, active: curName === x.name,
+    onSelect: () => { if (!full()) dispatchAction({ do: 'hub_install_micro', track: ti, slot, id: x.id, file: x.file, name: x.name }, null, null); } }));
+  (s.micro || []).forEach((m, prog) => {
+    if (!m || m.error || !(m.code && m.code.length) || (m.tool && m.tool !== 'MUSIC EFFECT') || shipped.some(x => x.name === m.name)) return;
+    items.push({ label: m.name, radio: slot != null, active: !!cur && cur.type === 'USER' && cur.prog === prog, onSelect: () => {
+      if (full()) return;
+      const tr = song().tracks[ti], at = slot != null ? slot : firstEmptyInsert(tr.inserts), list = insertsWith(tr.inserts, at, 'OFF') || clone(tr.inserts || []);
+      while (list.length <= at) list.push(M.insert({ type: 'OFF' }));
+      list[at] = M.insert({ type: 'USER', prog, p: (m.defaults || [50, 50, 50, 50]).slice(0, 16) });
+      Doc.dispatch([O.set(['tracks', ti, 'inserts'], list)], { label: 'INSERT ' + m.name });
+      scheduleRender();
+    } });
+  });
+  return items.length ? [{ label: 'SPL Effects (' + items.length + ')', children: items.sort((a, b) => a.label.localeCompare(b.label)) }] : [];
+}
 function firstEmptyInsert(inserts) {
   const list = Array.isArray(inserts) ? inserts : [], i = list.findIndex(isEmptyInsert);
   return i < 0 ? list.length : i;
@@ -4521,6 +4551,7 @@ function buildSongSnapshot(s) {
   const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
   const rawMix = Object.assign({}, defMix, s.mix || {});
   const masterEq = Object.assign({}, defEq, (s.mix && s.mix.eq) || {});
+  const dspFits = M.dspLoad(s).fits; // (an insert past the DSP's budget passes the sound dry)
   return {
     key: s.key || 0,
     scale: s.scale || 'MAJOR',
@@ -4622,7 +4653,7 @@ function buildSongSnapshot(s) {
         letters: chordLetters(ch, s),
       })),
     })),
-    tracks: (s.tracks || []).map(tr => {
+    tracks: (s.tracks || []).map((tr, ti) => {
       const teq = Object.assign({}, defEq, tr.eq || {});
       const insList = Array.isArray(tr.inserts)
         ? tr.inserts
@@ -4654,12 +4685,14 @@ function buildSongSnapshot(s) {
           highF: teq.highF != null ? teq.highF : 90,
           cut: teq.cut != null ? teq.cut : 0,
         },
-        inserts: insList.slice(0, 3).map(ins => ({
+        inserts: insList.slice(0, 3).map((ins, si) => ({
+          spec: ins && ins.type === 'USER' ? insertSpec(s, ins) : null,
+          fits: !dspFits[ti] || dspFits[ti][si] !== false,
           type: (ins && ins.type) || 'OFF',
           on: ins ? (ins.on !== 0 && ins.on !== false) : true,
           mix: ins && ins.mix != null ? ins.mix : 100,
           mode: ins && ins.mode != null ? ins.mode : 0,
-          p: ins && Array.isArray(ins.p) ? ins.p.slice(0, 8) : [50, 50, 50, 50],
+          p: ins && Array.isArray(ins.p) ? ins.p.slice(0, 16) : [50, 50, 50, 50],
         })),
         follow: tr.follow || 'DEGREE',
         lyric: tr.lyric || '',
@@ -11569,21 +11602,17 @@ async function dispatchAction(act, ev, el) {
       fetch('micro/' + fname)
         .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(prog => {
-          const curMicro = Array.isArray(s.micro) ? s.micro.slice() : [];
-          let progIdx = curMicro.findIndex(m => m && m.name === prog.name);
-          if (progIdx < 0) {
-            progIdx = curMicro.length;
-            curMicro.push(prog);
-          }
-          const curIns = Array.isArray(s.tracks[ti].inserts) ? s.tracks[ti].inserts.slice() : [];
-          let slot = curIns.findIndex(x => !x || x.type === 'OFF');
-          if (slot < 0) slot = Math.min(2, curIns.length);
-          const defs = Array.isArray(prog.defaults) ? prog.defaults : [50, 50, 50, 50];
-          curIns[slot] = { type: 'USER', on: true, mix: 100, prog: progIdx, p: defs.slice(0, 4) };
-          Doc.dispatch([
-            O.set(['micro'], curMicro),
-            O.set(['tracks', ti, 'inserts'], curIns),
-          ], { label: 'ADD FX ' + String(prog.name || act.id) });
+          const cur = song(), tr = cur.tracks[ti];
+          if (!tr) return;
+          const slot = act.slot != null ? Number(act.slot) : Math.min(M.MAX_INSERTS - 1, firstEmptyInsert(tr.inserts));
+          const list = insertsWith(tr.inserts, slot, 'OFF') || clone(tr.inserts || []);
+          while (list.length <= slot) list.push(M.insert({ type: 'OFF' }));
+          const micro = Array.isArray(cur.micro) ? cur.micro.slice() : [];
+          let at = micro.findIndex(m => m && m.name === prog.name && m.spl === prog.spl); // (one edited since is another program)
+          if (at < 0 && micro.length >= 64) { showS88Toast('This song has 64 effects of its own already'); return; }
+          if (at < 0) at = micro.push(prog) - 1;
+          list[slot] = M.insert({ type: 'USER', prog: at, p: (prog.defaults || [50, 50, 50, 50]).slice(0, 16) });
+          Doc.dispatch([O.set(['micro'], micro), O.set(['tracks', ti, 'inserts'], list)], { label: 'INSERT ' + String(prog.name || act.id) });
           ui.row_views[String(ti)] = 'sound';
           ui.hub_open = false;
           flushDraftSync();
@@ -19038,7 +19067,7 @@ function readFxVisTarget(visId) {
     obj = tr && Array.isArray(tr.inserts) ? tr.inserts[si] : null;
     if (!obj) return null;
     type = String(obj.type || 'OFF').toUpperCase();
-    const spec = (M.INSERT_TYPES || []).find(it => it.name === type);
+    const spec = insertSpec(s, obj);
     pdefs = spec && Array.isArray(spec.params) ? spec.params : [];
     modes = spec && Array.isArray(spec.modes) ? spec.modes : null;
     labels = pdefs.map(d => d.label || d.id || 'P');
@@ -19058,7 +19087,7 @@ function readFxVisTarget(visId) {
     obj = kp && kp.strip ? kp.strip.insert : null;
     if (!obj) return null;
     type = String(obj.type || 'OFF').toUpperCase();
-    const spec = (M.INSERT_TYPES || []).find(it => it.name === type);
+    const spec = insertSpec(s, obj);
     pdefs = spec && Array.isArray(spec.params) ? spec.params : [];
     modes = spec && Array.isArray(spec.modes) ? spec.modes : null;
     labels = pdefs.map(d => d.label || d.id || 'P');
@@ -19069,7 +19098,7 @@ function readFxVisTarget(visId) {
     obj = gp && Array.isArray(gp.inserts) ? gp.inserts[si] : null;
     if (!obj) return null;
     type = String(obj.type || 'OFF').toUpperCase();
-    const spec = (M.INSERT_TYPES || []).find(it => it.name === type);
+    const spec = insertSpec(s, obj);
     pdefs = spec && Array.isArray(spec.params) ? spec.params : [];
     modes = spec && Array.isArray(spec.modes) ? spec.modes : null;
     labels = pdefs.map(d => d.label || d.id || 'P');
@@ -22756,8 +22785,8 @@ function buildRawMenuTree(act) {
   if (menu === 'ins_slot_pick') {
     const slot = Math.max(0, Number(act.slot) || 0);
     const curType = (tr && Array.isArray(tr.inserts) && tr.inserts[slot] && tr.inserts[slot].type) || 'OFF';
-    const names = (M.INSERT_TYPES || []).map(x => x.name).filter(x => x && (x !== 'OFF' || curType !== 'OFF'));
-    return names.map(ft => ({
+    const names = (M.INSERT_TYPES || []).map(x => x.name).filter(x => x && x !== 'USER' && (x !== 'OFF' || curType !== 'OFF'));
+    return splInsertItems(s, ti, slot, tr && Array.isArray(tr.inserts) ? tr.inserts[slot] : null).concat(names.map(ft => ({
       label: ft,
       radio: true,
       active: curType === ft,
@@ -22765,7 +22794,7 @@ function buildRawMenuTree(act) {
         dispatchAction({ do: 'mix_ins_type', track: ti, slot }, null, { value: ft });
         scheduleRender();
       },
-    }));
+    })));
   }
 
   if (menu === 'cof_prog_pick') {
@@ -23068,7 +23097,7 @@ function buildRawMenuTree(act) {
   }
 
   if (menu === 'track_fx') {
-    const insNames = (M.INSERT_TYPES || []).map(x => x && x.name).filter(x => x && x !== 'OFF');
+    const insNames = (M.INSERT_TYPES || []).map(x => x && x.name).filter(x => x && x !== 'OFF' && x !== 'USER');
     const fxTypes = insNames.length ? insNames : ['COMPRESSOR', 'DRIVE', 'FILTER', 'CHORUS', 'BBD', 'PHASER', 'BITCRUSH', 'TREMOLO'];
     const curIns = Array.isArray(tr.inserts) ? tr.inserts : [];
     const groups = Array.isArray(s.groups) ? s.groups : [];
@@ -23078,7 +23107,7 @@ function buildRawMenuTree(act) {
       return (g && g.name) ? String(g.name) : ('SUB ' + oi);
     });
     const items = [
-      { label: 'Add Insert FX', children: fxTypes.map(ft => ({
+      { label: 'Add Insert FX', children: splInsertItems(s, ti, null, null).concat(fxTypes.map(ft => ({
         label: ft,
         onSelect: () => {
           const liveTr = song().tracks && song().tracks[ti];
@@ -23091,7 +23120,7 @@ function buildRawMenuTree(act) {
           showS88Toast('Added ' + ft);
           scheduleRender();
         },
-      })) },
+      }))) },
       { label: 'Route Output (' + (outOpts[tr.out || 0] || 'MASTER') + ')', children: outOpts.map((nm, oi) => ({
         label: nm,
         radio: true,

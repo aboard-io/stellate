@@ -35,12 +35,14 @@ def _render_row_mix(song_d, tr, ti, col, ctx)
       let ion = ins.on != 0 and ins.on != false
       let imix = round(ins.mix ?? 100)
       let ip = type(ins.p) == "list" ? ins.p : [50, 50, 50, 50]
-      let spec = has(ins_specs, itype) ? ins_specs[itype] : none
+      # an SPL effect's name and settings are its program's
+      let spec = ins.spec != none ? ins.spec : (has(ins_specs, itype) ? ins_specs[itype] : none)
+      let iname = ins.spec != none ? str(ins.spec.name) : itype
       let pdefs = (spec != none and type(spec.params) == "list") ? spec.params : []
       let fmeta = p_fx_meta(itype)
       let p_sliders = []
       for pd in pdefs as pi
-        if pi < 8
+        if pi < 16
           let pv = round((pi < len(ip) ? ip[pi] : pd.def) ?? 50)
           let pmin = pd.min ?? 0
           let pmax = pd.max ?? 100
@@ -64,15 +66,23 @@ def _render_row_mix(song_d, tr, ti, col, ctx)
         push(hdr_r, p_btn("", str(spec.modes[mi]), false, "amber", "Cycle mode", {do: "mix_ins_mode", track: ti, slot: si, value: nm}))
       end
       push(hdr_r, p_btn("close", "", false, "red", "Remove insert FX", {do: "mix_ins_remove", track: ti, slot: si}))
-      let pick_node = p_menu("fx", itype, "ins_slot_pick", {track: ti, slot: si}, false, "", "Change insert FX type")
-      let vis_node = p_fx_vis("ins:" + str(ti) + ":" + str(si), itype, fmeta.fam, fmeta.kind, itype)
-      let deck_nodes = [
-        p_slider("MIX", 0, 100, 1, imix, str(imix) + "%", {do: "mix_ins_mix", track: ti, slot: si, quiet: true}, {col: fmeta.col, def: 100, mod: {track: ti, pad: 0, dst: "INSERT " + str(si + 1) + " MIX"}})
-      ]
+      let pick_node = p_menu("fx", iname, "ins_slot_pick", {track: ti, slot: si}, false, "", "Change insert FX type")
+      let vis_node = p_fx_vis("ins:" + str(ti) + ":" + str(si), itype, fmeta.fam, fmeta.kind, iname)
+      # (an SPL effect with a MIX of its own needs no second one, unless this one was moved)
+      let own_mix = false
+      if ins.spec != none
+        for pd in pdefs
+          own_mix = own_mix or str(pd.label) == "MIX"
+        end
+      end
+      let deck_nodes = []
+      if not own_mix or imix < 100
+        push(deck_nodes, p_slider("MIX", 0, 100, 1, imix, str(imix) + "%", {do: "mix_ins_mix", track: ti, slot: si, quiet: true}, {col: fmeta.col, def: 100, mod: {track: ti, pad: 0, dst: "INSERT " + str(si + 1) + " MIX"}}))
+      end
       if len(p_sliders) > 0
         push(deck_nodes, p_grid("raw-fx-params", p_sliders, none))
       end
-      push(ins_cards, p_fx_unit("insert", itype, "INS " + str(si + 1), ion, [led_btn], hdr_r, pick_node, vis_node, deck_nodes, ion ? "" : "BYPASSED"))
+      push(ins_cards, p_fx_unit("insert", itype, "INS " + str(si + 1), ion, [led_btn], hdr_r, pick_node, vis_node, deck_nodes, ion ? (ins.fits == false ? "DSP FULL: NOT HEARD" : "") : "BYPASSED"))
     end
   end
 

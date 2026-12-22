@@ -89,4 +89,9 @@ ${own.map(p => '    ' + JSON.stringify(p.name) + ': ' + JSON.stringify(p) + ',')
 })();
 `;
 output(join(UI, 'os', 'core', 'micro-ported.js'), js);
+// the Studio's library lists every one of them (ui/library-index.json, micro)
+const libFile=join(UI,'library-index.json'), lib=JSON.parse(readFileSync(libFile,'utf8'));
+lib.micro=[...all.map(p=>[fileOf(p.name),p]),...revC.map(p=>[fileOf(p.name)+'-c',p]),...own.map(p=>[fileOf(p.name),p])]
+  .map(([id,p])=>({id,file:id+'.json',name:p.name,knobs:p.knobs,defaults:p.defaults,about:p.about,cost:p.cost,tool:p.tool})).sort((a,b)=>a.id<b.id?-1:1);
+output(libFile,JSON.stringify(lib));
 console.log(all.concat(revC,own).map(p => p.name + ' ' + p.code.length).join(', '));

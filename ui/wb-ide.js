@@ -15,6 +15,7 @@ const KW_DOCS = {
   in:       { sig: 'for x in seq', desc: 'Membership / iteration keyword used with for.', ex: 'for k in keys(m)' },
   while:    { sig: 'while cond ... end', desc: 'Loop while condition stays true (bounded by step limit).', ex: 'while i < len(xs)\n  i = i + 1\nend' },
   repeat:   { sig: 'repeat n ... end', desc: 'Repeat a block n times.', ex: 'repeat 4\n  push(bar, 1)\nend' },
+  oversample: { sig: 'oversample 2 ... end', desc: 'In an effect: run these lines 2, 4 or 8 times as fast, so a curve does not fold back.', ex: 'oversample 4\n  left = saturate(left * drive)\nend' },
   as:       { sig: 'repeat n as i', desc: 'Bind the 0-based loop counter in repeat.', ex: 'repeat 8 as i' },
   break:    { sig: 'break', desc: 'Exit the innermost loop immediately.', ex: 'if x == 0\n  break\nend' },
   continue: { sig: 'continue', desc: 'Skip to the next iteration of the innermost loop.', ex: 'if x < 0\n  continue\nend' },
@@ -251,7 +252,7 @@ function validateDsp(src) {
       if (!/^effect\s+([A-Za-z0-9_-]+|"[^"]+")/.test(raw.trim())) return { ok: false, line: i + 1, error: 'Expected effect NAME' };
       sawEffect = true;
       stack.push({ w: 'effect', line: i + 1 });
-    } else if (w === 'if' || w === 'for' || w === 'while' || w === 'repeat' || w === 'def') {
+    } else if (w === 'if' || w === 'for' || w === 'while' || w === 'repeat' || w === 'def' || (w === 'oversample' && sawEffect)) {
       stack.push({ w, line: i + 1 });
     } else if (w === 'end') {
       if (!stack.length) return { ok: false, line: i + 1, error: 'Unexpected "end" without opening block' };

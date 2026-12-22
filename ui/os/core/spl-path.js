@@ -185,7 +185,12 @@
     const xAt = (/** @type {number} */ r, /** @type {number} */ b) => items[r].find(q => q.box === b)?.x ?? right / 2;
     items.forEach((row, r) => {
       const real = row.filter(q => !q.trunk).length, trunks = row.length - real;
-      const w = Math.max(24, Math.min(most, 2 * Math.floor((right - trunks * 4 - (row.length - 1) * GAP) / Math.max(1, real) / 2)));
+      // (closer where many wires pass; wires may touch each other, never a box)
+      const even = Math.min(GAP, (right - real * 24 - trunks * 4) / Math.max(1, row.length - 1)), gap = Math.max(1, even);
+      const tight = even >= 1 ? gap : Math.max(0, (right - real * 26) / row.length);
+      if (even < 1) for (const q of row) if (q.trunk) q.w = 0;
+      const apart = (/** @type {number} */ i) => (row[i]?.trunk && row[i + 1]?.trunk ? tight : gap); // (from the i-th to the next)
+      const w = Math.max(24, Math.min(most, 2 * Math.floor((right - trunks * 4 - (row.length - 1) * gap) / Math.max(1, real) / 2)));
       for (const q of row) {
         if (!q.trunk) q.w = g.boxes[q.box].kind === 'end' ? Math.min(44, w) : w;
         const from = r ? (q.trunk ? [q.box] : g.wires.filter(k => k.to === q.box && !k.back).map(k => k.from)) : [];
@@ -193,8 +198,8 @@
       }
       row.sort((a, b) => a.want - b.want || a.box - b.box);
       // side by side near where each wants to be, inside the column
-      let edge = 0; for (const q of row) { q.x = Math.max(q.want, edge + q.w / 2); edge = q.x + q.w / 2 + GAP; }
-      edge = right; for (let i = row.length - 1; i >= 0; --i) { const q = row[i]; q.x = Math.min(q.x, edge - q.w / 2); edge = q.x - q.w / 2 - GAP; }
+      let edge = 0; row.forEach((q, i) => { q.x = Math.max(q.want, edge + q.w / 2); edge = q.x + q.w / 2 + apart(i); });
+      edge = right; for (let i = row.length - 1; i >= 0; --i) { const q = row[i]; q.x = Math.min(q.x, edge - q.w / 2); edge = q.x - q.w / 2 - apart(i - 1); }
       for (const q of row) q.x = Math.round(q.x);
     });
     // each gap's tracks: a source's own height in it
