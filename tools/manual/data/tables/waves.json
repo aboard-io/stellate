@@ -1,0 +1,122 @@
+{
+ "items": {
+  "SINE": {
+   "about": "Plays a pure tone with no harmonics."
+  },
+  "TRIANGLE": {
+   "about": "Plays a soft, hollow tone with weak odd harmonics."
+  },
+  "SAW": {
+   "about": "Plays a bright tone with every harmonic."
+  },
+  "PULSE": {
+   "about": "Plays a hollow tone. PW sets the width of the pulse, and a narrow pulse is thin and nasal."
+  },
+  "TRI&SAW": {
+   "about": "Joins a triangle and a saw bit by bit, for a thin, buzzing tone."
+  },
+  "PULSE&SAW": {
+   "about": "Joins a pulse and a saw bit by bit, for a thin, bright tone."
+  },
+  "WHITE NOISE": {
+   "about": "Plays noise with the same strength at every frequency. TONE darkens it."
+  },
+  "METAL": {
+   "about": "Repeats a short piece of noise, for a metallic tone."
+  },
+  "PULSE&TRI": {
+   "about": "Joins a pulse and a triangle bit by bit."
+  },
+  "PULSE&TRI&SAW": {
+   "about": "Joins a pulse, a triangle and a saw bit by bit."
+  },
+  "HALF SINE": {
+   "about": "Plays a sine with its lower half cut off, which adds even harmonics."
+  },
+  "ABS SINE": {
+   "about": "Plays a sine with its lower half turned up, for a buzzing tone."
+  },
+  "TRI TO SAW": {
+   "about": "Plays a triangle that leans toward a saw. SHAPE sets how far it leans, and the tone gets brighter."
+  },
+  "PARABOLIC": {
+   "about": "Plays a rounded wave a little brighter than a sine."
+  },
+  "EXPO": {
+   "about": "Plays a ramp that starts slowly and ends steeply. SHAPE bends it more."
+  },
+  "LOG": {
+   "about": "Plays a ramp that starts steeply and levels off. SHAPE bends it more."
+  },
+  "STEPS 4": {
+   "about": "Plays a sine drawn in 4 levels, for a harsh digital tone."
+  },
+  "STEPS 8": {
+   "about": "Plays a sine drawn in 8 levels, softer than STEPS 4."
+  },
+  "STEPS 16": {
+   "about": "Plays a sine drawn in 16 levels, with a faint digital edge."
+  },
+  "ORGAN": {
+   "about": "Plays a drawbar organ. SHAPE moves through five settings, from the 8' bar alone to every bar out."
+  },
+  "FORMANT": {
+   "about": "Plays a tone with the resonances of a vowel. SHAPE moves through \"A E I O U\"."
+  },
+  "BITWISE": {
+   "about": "Combines a ramp with a triangle or a sine by 8-bit logic, for a rough digital tone. SHAPE picks one of six ways."
+  },
+  "ALU": {
+   "about": "Adds 8-bit waves and lets the sum wrap round at the top, for a torn digital tone. SHAPE picks one of six sums."
+  },
+  "FOLDED SINE": {
+   "about": "Plays a sine that folds back at its peaks. SHAPE folds it more, which adds harmonics."
+  },
+  "SUPERSAW": {
+   "about": "Plays seven saws a little out of tune with each other. SHAPE spreads their pitches."
+  },
+  "ADDITIVE": {
+   "about": "Plays sixteen partials at the levels you draw."
+  },
+  "PINK NOISE": {
+   "about": "Plays noise with weaker highs than white noise."
+  },
+  "BROWN NOISE": {
+   "about": "Plays a deep, rumbling noise with few highs."
+  },
+  "BLUE NOISE": {
+   "about": "Plays a thin noise that is stronger toward the highs."
+  },
+  "VIOLET NOISE": {
+   "about": "Plays the brightest of the noises, with almost no bass."
+  },
+  "GREY NOISE": {
+   "about": "Plays noise shaped so that low and high parts seem equally loud."
+  },
+  "VELVET NOISE": {
+   "about": "Plays separate clicks at random times. DENSITY adds clicks until they blur into noise."
+  },
+  "CRACKLE": {
+   "about": "Plays random pops like those of a worn record. DENSITY sets how many."
+  },
+  "DIGITAL NOISE": {
+   "about": "Plays the long random sequence of a sound chip. The note sets its speed, so high notes hiss and low notes rumble."
+  },
+  "LOOP NOISE": {
+   "about": "Repeats a short random sequence of a sound chip, for a metallic tone at the pitch of the note."
+  },
+  "S&H NOISE": {
+   "about": "Jumps to a random level at the pitch of the note, so the noise follows the keys."
+  },
+  "": {
+   "about": "Marks a number that no wave uses."
+  }
+ },
+ "about": "Lists the waves that an oscillator plays and how each one sounds.",
+ "intro": "The wave is the starting tone of an oscillator, before the filter. Bright waves have many harmonics and give a filter something to remove. Several waves have a **SHAPE** control that moves between versions of the wave.",
+ "guide": [
+  "sound",
+  "filters",
+  "cubes"
+ ]
+}

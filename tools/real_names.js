@@ -33,7 +33,7 @@ const RE = word(NAMES, 'i'), RE_CASED = word(CASED, '');
 // own credits and source paths (ui/CREDITS.txt, ui/samples.json, the library tools), the film clips' sources
 // (tools/clips.json, ui/clips/index.json: their titles), the pronouncing dictionary, the old songs kept as fixtures,
 // the roadmap and its history, the C64 plugin the repository began as (src/*.cpp at the top), and this file.
-const SCOPE = ['ui', 'src/stellate88', 'src/vse88', 'src/machine', 'docs/STELLATE88.md', 'docs/machine', 'docs/datasheet.html', 'tools', 'tests', 'wasm', 'CMakeLists.txt'];
+const SCOPE = ['ui', 'src/stellate88', 'src/vse88', 'src/machine', 'docs/STELLATE88.md', 'docs/machine', 'tools', 'tests', 'wasm', 'CMakeLists.txt'];
 const SKIP = /^(ui\/cards\/[^/]*\.bin$|tools\/cmudict\/|tests\/fixtures\/|ui\/CREDITS\.txt$|tools\/\w*_library\.py$|tools\/make_cube\.py$|tools\/clips\.json$|ui\/clips\/index\.json$|tools\/real_names\.js$|tests\/renamed\.test\.mjs$)/;
 
 function scan() {

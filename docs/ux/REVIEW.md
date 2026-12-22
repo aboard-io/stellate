@@ -212,10 +212,10 @@ Home: LIBRARY.
 | list-genres | `#/library/genres` | Genres. | 22 → 0 | 22 → 0 | 12 → 0 | 12 → 0 | nothing |
 | list-icons | `#/library/learn.icons` | What each icon means. | — → 0 | — → 0 | — → 0 | — → 0 | nothing |
 | list-learn | `#/library/learn` | Courses, lessons and documents. | 12 → 0 | 12 → 0 | 12 → 0 | 12 → 0 | nothing |
-| list-manual | `#/modules/manual` | (merged into Learn) | 10 → — | 10 → — | 10 → — | 10 → — | gone |
+| list-manual | `#/docs` | (merged into Learn) | 10 → — | 10 → — | 10 → — | 10 → — | gone |
 | list-pictures | `#/library/pictures` | Pictures for the video. | 10 → 0 | 10 → 0 | 10 → 0 | 10 → 0 | nothing |
 | list-racks | `#/library/racks` | Racks and their patches. | 16 → 0 | 16 → 0 | 16 → 0 | 16 → 0 | nothing |
-| list-samples | `#/modules/samples` | (merged into Effects) | 10 → — | 10 → — | 10 → — | 10 → — | gone |
+| list-samples | `#/library/effects.aging` | (merged into Effects) | 10 → — | 10 → — | 10 → — | 10 → — | gone |
 | list-songs | `#/library/songs` | Songs. | 27 → 0 | 14 → 0 | 32 → 0 | 32 → 0 | nothing |
 | list-studios | `#/library/studios` | Studios and labs. | 14 → 0 | 14 → 0 | 14 → 0 | 14 → 0 | nothing |
 | source | `#/source/effects/fuzz-2x` | Read and change the source of anything. | 106 → 0 | 106 → 0 | 101 → 0 | 101 → 0 | nothing |
@@ -310,7 +310,7 @@ Home: LIBRARY, Learn.
 | learn-cof | `#/library/learn/learn:cof` | Open the full Circle of Fifths, Tonnetz lattice, and voice-leading editor. | 10 → 0 | 10 → 0 | 10 → 0 | 10 → 0 | nothing |
 | learn-ear | `#/library/learn/learn:ear` | Train intervals, triads, and chord progressions by ear. | 10 → 0 | 10 → 0 | 10 → 0 | 10 → 0 | nothing |
 | learn-form | `#/library/learn/learn:form` | Arrange verses, choruses, bridges, and energy arcs. | 10 → 0 | 10 → 0 | 10 → 0 | 10 → 0 | nothing |
-| learn-fux | `#/modules/learn/learn:fux` | Write 1st–4th species counterpoint over a cantus firmus with live voice-leading checks. | 12 → — | 12 → — | 12 → — | 12 → — | gone |
+| learn-fux | `#/library/learn/learn:fux` | Write 1st–4th species counterpoint over a cantus firmus with live voice-leading checks. | 12 → — | 12 → — | 12 → — | 12 → — | gone |
 | tutorial-acid | `#/open/tutorial/acid` | Build a beat and choose where the bass slips between notes. Then play the filter like an instrument. | 1 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | nothing |
 
 ### Racks

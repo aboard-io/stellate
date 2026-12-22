@@ -1,14 +1,34 @@
-# Write a library
+# Writing a library
 
-<!-- Scripting 2 -->
+<!-- language -->
 
-A library is a file of functions that other scripts can use. This page writes one for the patterns that bell-ringers use, tries it, and says how to give it to everybody.
+A library is a file of functions that other scripts can use. A script gets the functions with one line, such as `use "euclid"`. This chapter gives the rules for a library, builds one, and says how a script is added to STELLATE.
 
-## An idea worth a library
+## The rules of a library
 
-English church bells are rung in changes. Each round, every bell sounds once. From one round to the next, a bell may only change places with its neighbour, because a heavy bell cannot be hurried by more than that. The simplest pattern is the plain hunt.
+- A library holds `def` blocks, comments and `use` lines, and nothing else. Any other statement at the top level gives an error, because it would run for every script that uses the library.
+- A function can return a fixed table, which takes the place of a `let` at the top level.
+- A name that starts with `_` is private. The scripts that use the library cannot see it.
+- A library can use other libraries. Their functions then work in the script as well.
+- The name of a library is the name of its file without `.spl`. It has lowercase letters, digits and hyphens, and at most 32 characters.
+- `use` stands at the top level of a script. A library that does not exist stops the script.
 
-Write the smallest useful function first: swap neighbours, starting from the first or the second.
+[Modules](spl-modules.md) covers `use` itself: the order in which libraries are read, and what happens when two have the same name.
+
+```spl alone
+use "euclid"
+say picture(16, 5, 0)
+```
+
+[Functions of the libraries](ref/index-spl.md) lists the libraries that STELLATE has.
+
+## Building a library
+
+The library in this chapter makes the patterns of English bell ringing. Each round sounds every bell once. From one round to the next, a bell can change places only with the bell beside it.
+
+### Start with the smallest function
+
+`swap` takes one round and changes neighbours over, in pairs, from the first or the second place. It returns a new list and leaves the old one as it was.
 
 ```spl
 # one round with neighbours swapped in pairs, from place FROM (0 or 1)
@@ -24,9 +44,9 @@ say swap([1, 2, 3, 4, 5, 6], 0)
 say swap([1, 2, 3, 4, 5, 6], 1)
 ```
 
-## Build on it
+### Build on it
 
-Swap from the first place, then from the second, and so on. The bells come home after twice as many rounds as there are bells.
+The plain hunt changes over from the first place, then from the second, and so on. The bells are in order again after twice as many changes as there are bells.
 
 ```spl
 # the plain hunt on N bells: a list of rounds, from 1 2 3 .. back to it
@@ -44,11 +64,11 @@ for row in hunt(6)
 end
 ```
 
-Follow the 1 with your eye. It goes to the back, waits one round and comes home, and so does every other bell.
+Follow the 1 down the lines. It moves to the end, stays for one round, and comes back.
 
-## From an idea to notes
+### Return data and not music
 
-A library should give lists of notes and not write in the song by itself. Then the person who uses it can still move the notes, double them or turn them round.
+A function that returns a list of notes is more useful than one that writes in the song. The script that uses it can still move the notes, filter them or play them backwards. A note is a map with the step `s`, the pitch `n`, the length `l` and the velocity `v`.
 
 ```spl
 # rounds as notes. TONES the pitch of each bell, EACH a bell's steps, GAP the steps left between two pairs of rounds
@@ -66,7 +86,9 @@ def ring(rounds, tones, each, gap)
 end
 ```
 
-## Try it with controls
+### Use the functions
+
+These cells use the three functions. The first makes controls and the second writes the notes.
 
 ```spl
 use "songs"
@@ -95,9 +117,11 @@ note.add notes=peal
 section.bars k=0 bars=ceil(steps_ / 16)
 ```
 
-## Check it
+Listen for the first bell of each round, which is louder. The highest bell, which is number 1, moves one place later in each round.
 
-A library is used by people who did not write it, so say what must be true and test that. For the plain hunt: every round has every bell once, no bell moves more than one place, and no round comes twice until the end.
+## Testing a library
+
+A test calls a function and compares the result with what must be true. Here, every round must have every bell once. No bell may move more than one place. `fault` returns an empty string for a correct list, or says what is wrong.
 
 ```spl
 # "" when ROUNDS can be rung, or what is wrong
@@ -123,11 +147,23 @@ end
 say fault([[1, 2, 3, 4], [4, 1, 2, 3]])
 ```
 
-The last line gives it a round that cannot be rung. A test that has never failed has not been tested itself.
+The last line gives `fault` a round that cannot be rung. A test needs an example that fails, to show that it can find a mistake.
 
-## A harder pattern
+A library can also stop the script with [`fail`](spl-statements.md#fail) when it gets a wrong value:
 
-With the small functions in place, a bigger one is short. In Plain Bob the hunt goes as before, but each time the first bell comes home, the first two stay where they are and the others swap. The peal goes on until everything is back in order.
+```spl alone
+def bells(n)
+  if n < 3 or n > 12
+    fail("bells: 3 to 12, not " + str(n))
+  end
+  return range(1, n + 1)
+end
+say bells(5)
+```
+
+### A larger function
+
+Plain Bob is a longer pattern made from `swap`. It rings the plain hunt. Each time the first bell comes back, the first two bells stay and the others change over.
 
 ```spl
 def bob(n)
@@ -178,22 +214,169 @@ preset.load for="patch" name="WARM PAD" t=3
 phrase.put t=3 bar=1 bars=4 text="[d3,a3,f#4]@16 | [b2,f#3,d4]@16 | [g2,d3,b3]@16 | [a2,e3,c#4]@16"
 ```
 
-## Make it a file
+## Comments that people read
 
-1. Put the functions, and nothing else, in `ui/spl/libraries/bells.spl`. A library only says what its functions are. Any line that does something would run for everybody who uses it.
-2. Begin with a comment that says what it is for and shows a use of it. Put a comment over each `def`. The Studio shows that comment when somebody types the name.
-3. A name that starts with `_` is for the library itself.
-4. If it needs another library, write `use` at the top.
-5. Run `npm run spl:index` to list it and `npm run spl:check` to read it for mistakes.
+A comment directly above a `def` is the help of that function. The Studio shows it when a person types the name of the function, and the reference pages take their text from it. Write what the function returns, the unit of each argument, and one example.
 
-Then `use "bells"` works in every script and on every page. [The songs library](#/source/spllib/songs) and [euclid](#/source/spllib/euclid) are good ones to read first.
+```spl alone
+# the pitch N semitones above middle C: up(7) is 67
+def up(n)
+  return 60 + n
+end
+say up(7)
+```
 
-To try a change to one of the music libraries without a file, open it in [the System](#/source/music/theory), change it and press APPLY LIVE. It lasts until you load the page again.
+The first lines of a library say what the whole library is for, and show one use of it.
 
-## Try this
+## Trying a change to a library
 
-Write `backwards(rounds)`, which rings a peal from its end. Give the result to `fault`. Can every peal be rung backwards?
+To change a music library until the page is loaded again:
 
-- [SPL, a tour](spl.md) for the language.
-- [Mangles](mangles.md) are functions of another kind: they run while the pattern plays.
-- [Rhythm from numbers](rhythm.md) for more patterns with a rule.
+1. Open [the theory library](#/source/music/theory) in **LIBRARY**, **SYSTEM**.
+2. Change a function in the editor.
+3. Click **APPLY LIVE**.
+   The line above the editor says `Accepted & live-reloaded`. Scripts now use the changed function.
+4. Reload the page to go back to the original.
+
+**APPLY LIVE** does this for the libraries in the list **Music & Theory**. A library in the list **SPL Core Libs** needs a change to its file.
+
+To use functions of your own without a file, put them in a cell of a document. Every later cell of the document can use them.
+
+## Adding a file to STELLATE
+
+The scripts of STELLATE are files in the folder `ui/spl` of its source code. The commands in this section need Node.js and a copy of the source code. Run `npm ci` once before the first check.
+
+To add a library:
+
+1. Save the functions as `ui/spl/libraries/bells.spl`.
+2. Run `npm run spl:index`.
+   The command writes the lists that STELLATE reads. The new files belong to the change.
+3. Run `npm run spl:check`.
+   The command reads every script, compiles what can be compiled, and names each file and line with a mistake. It also fails when a list is out of date.
+4. Run `python3 -m http.server 8088 --bind 127.0.0.1 --directory ui`.
+   The Studio is at `http://127.0.0.1:8088/`.
+5. Write `use "bells"` in a cell of a document, and call one of the functions.
+
+Two commands work on one file. `node tools/spl.js FILE.spl` runs it. `node tools/spl_verify.mjs FILE.spl` says what it makes and whether there is a mistake.
+
+### Where files go
+
+Table: Folders of ui/spl
+
+| Folder | Files |
+| --- | --- |
+| `libraries` | Functions that other scripts use. |
+| `songs`, `scores`, `repertoire` | Songs, pieces in the public domain, and pieces worked out by SPL. |
+| `examples` | Short scripts. |
+| `effects` | [Effects](effects.md), in folders by family. |
+| `mangles` | [Mangles](spl-mangles.md). |
+| `voices`, `instruments`, `racks` | Waves, instruments made of parts, and modular synths. |
+| `presets` | Sounds, kits, effect settings and grooves. |
+| `genres` | What the composer knows of each genre. |
+| `pictures`, `clip-mangles` | [Scenes and changes to a clip](spl-pictures.md). |
+| `studios` | Studios and rooms. |
+| `panels` | [Note tools](panels.md#a-note-tool). |
+| `lessons`, `courses` | Lessons and courses. |
+| `faces` | Which controls a panel shows. |
+
+A folder can hold folders, one deep. A script is known by its kind and its name: `effects/filter/wah.spl` is `effects/wah`. Two files of one kind cannot have the same name. `node tools/import_midi.mjs` writes the folder `scores`, so do not edit its files.
+
+### Tags
+
+A tag is a comment line at the top of a file that starts with `@`. Tags come first, one to a line, and `use` follows them.
+
+```text
+# @title Paper iris
+# @icon rx:VAPOUR
+# @about Turn the square frames together, then spread their turns apart.
+use "controls"
+```
+
+Table: Tags at the top of a file
+
+| Tag | Value |
+| --- | --- |
+| `@title` | The name that people see. |
+| `@about` | One or two sentences: what to do and what to listen for. |
+| `@icon` | The name of a drawing. |
+| `@author` | Your name. |
+| `@factory 15` | The place in the list of effects. The file needs `@title`, `@icon` and `@about`. |
+| `@insert NAME` | The effect with that name, written in SPL. It keeps the same controls in the same order. |
+| `@voice 15` | The place in the list of waves. The file has one voice. |
+| `@pixel 12` | The place in the list of pixel pictures and wipes. The file starts with `design.tool` and has plain values. |
+| `@patch 18` | The place in the list of effect patches. The file uses `design.dsp`. |
+| `@gallery NAME` | A collection of pictures. |
+| `@section NAME` | A group of clip changes. The file ends with one `vid.mangle`. |
+| `@pitched` | A note tool that does not work on drums. |
+
+Songs remember the numbers of `@factory`, `@voice`, `@pixel` and `@patch`. Take the next free number, and do not change a number that is in use. A file without a number is still in the Library.
+
+### Lessons
+
+A lesson is a script in steps. A person goes through the steps one at a time, and `say` prints what they read.
+
+```text
+# @study 15 Hear a melody against a held note.
+use "lesson"
+lesson("HELD NOTE")
+
+step("The low one")
+song.init
+preset.load for="patch" name="FM EP" t=2
+track.select t=2
+note.add notes=[{s: 0, n: 48, l: 16, v: 90}]
+say "One note, four beats long."
+
+step("A tune over it")
+# @explore pitch last 2
+note.add notes=[{s: 0, n: 64, l: 4, v: 90}, {s: 4, n: 67, l: 4, v: 90}]
+say "Move the last two notes."
+```
+
+The number after `@study` is the place among the lessons.
+
+Table: Tags inside a step
+
+| Tag | What it does |
+| --- | --- |
+| `@explore pitch last 2` | Waits until the person changes the pitch of the last two notes. Other forms are `time last 1` and `move pad 0`. |
+| `@try step.slide s=2` | Offers a command, which runs when the person presses it. |
+| `@view picture` | Shows the picture, the `steps` or the `chords` during the step. Above the first step, it holds for all steps. |
+| `@beats 8` | The length of the listening. It is 4 without the tag. |
+| `@course counterpoint FUX` | A button to a course, at the end. |
+| `@listen` | A paragraph about a piece to listen to. |
+
+### Words for people
+
+The words that a script shows are kept in one file, `ui/spl/strings.json`, so that they can be translated. `npm run spl:index` collects them from these places:
+
+- what `say` and `fail` print
+- the tags `@title`, `@about` and `@study`
+- the values of a map under the names `title`, `about`, `tip`, `label` and `text`
+
+Names of commands, presets, songs and knobs are not translated. Use [`format`](ref/functions.md#format) to put a value in a sentence, so that the sentence stays in one piece:
+
+```spl alone
+let knob_name = "Cutoff"
+say format("Turn {knob} up", {knob: knob_name})
+```
+
+## Errors
+
+```text wrong
+use "nothere"
+```
+
+```result
+Line 1: NO LIBRARY NOTHERE
+```
+
+`npm run spl:check` gives its errors with the name of the file and the line.
+
+## Related topics
+
+- [Modules](spl-modules.md): how `use` works.
+- [Functions](spl-functions.md): `def`, arguments and `return`.
+- [Style](spl-style.md): how the scripts of STELLATE are written.
+- [Tools for SPL](spl-tools.md): the commands that run and check a script.
+- [Documents](documents.md): writing a page with cells.

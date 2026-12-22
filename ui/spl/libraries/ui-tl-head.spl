@@ -50,7 +50,8 @@ def render_raw_topbar(song_d, st, ctx)
     p_btn("browser", "LIBRARY", cur_drawer == "browser", "amber", "Songs, sounds, rooms, lessons, and the scripts behind them", {do: "raw_open_drawer", drawer: cur_drawer == "browser" ? "" : "browser"}),
     p_btn("keys", "", st.raw_kbd_open == true, "", "Show the keyboard", {do: "raw_toggle_kbd"}),
     p_btn("style", "", st.style_open == true, "", "Change the look", {do: "toggle_style_pop"}),
-    p_btn("cpu", "", st.cpu_open == true, "", "Processor load", {do: "toggle_cpu"})
+    p_btn("cpu", "", st.cpu_open == true, "", "Processor load", {do: "toggle_cpu"}),
+    p_btn("", "?", false, "", "Help: press this, then a control, to read about it (F1)", {do: "doc_ask"})
   ])
 
   return p_el("header", "raw-top", [

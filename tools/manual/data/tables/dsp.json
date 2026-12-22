@@ -1,0 +1,919 @@
+{
+ "items": {
+  "IN": {
+   "about": "Gives the sound of the track, left and right.",
+   "see": [
+    "dsp:OUT",
+    "dsp:KEY"
+   ]
+  },
+  "OUT": {
+   "about": "Ends the design. What is wired here goes on to the mixer.",
+   "see": [
+    "dsp:IN",
+    "dsp:MIX"
+   ]
+  },
+  "KNOB": {
+   "about": "Gives the value of one of the knobs, spread over a range.",
+   "params": {
+    "knob": "Sets which knob it reads, counted from 0.",
+    "lo": "Sets the value with the knob at its lowest.",
+    "hi": "Sets the value with the knob at its highest.",
+    "curve": "Sets the spacing. At 0 it is even, and at 1 it is exponential, which suits frequencies."
+   },
+   "see": [
+    "dsp:NUMBER",
+    "dsp:Cx"
+   ]
+  },
+  "NUMBER": {
+   "about": "Gives a number that does not change.",
+   "params": {
+    "v": "Sets the number."
+   },
+   "see": [
+    "dsp:KNOB",
+    "dsp:C+"
+   ]
+  },
+  "BEATS": {
+   "about": "Gives the length of a number of beats in seconds at the tempo of the song. Wire it to a delay to keep the echoes in time.",
+   "params": {
+    "beats": "Sets the number of beats. A quarter note is 1."
+   },
+   "see": [
+    "dsp:DELAY",
+    "dsp:CLOCK"
+   ]
+  },
+  "C+": {
+   "about": "Adds two controls.",
+   "params": {
+    "a": "Sets the first number when nothing is wired to it.",
+    "b": "Sets the second number when nothing is wired to it."
+   },
+   "see": [
+    "dsp:Cx",
+    "dsp:C/"
+   ]
+  },
+  "Cx": {
+   "about": "Multiplies two controls.",
+   "params": {
+    "a": "Sets the first number when nothing is wired to it.",
+    "b": "Sets the second number when nothing is wired to it."
+   },
+   "see": [
+    "dsp:C+",
+    "dsp:C/"
+   ]
+  },
+  "C/": {
+   "about": "Divides the first control by the second. A division by 0 gives 0.",
+   "params": {
+    "a": "Sets the number that is divided.",
+    "b": "Sets the number it is divided by."
+   },
+   "see": [
+    "dsp:C+",
+    "dsp:Cx"
+   ]
+  },
+  "GAIN": {
+   "about": "Multiplies a sound by a number, which changes its level.",
+   "params": {
+    "amt": "Sets the number. At 1 the level stays, and below 0 the wave is turned over."
+   },
+   "see": [
+    "dsp:MIX",
+    "dsp:VELOCITY"
+   ]
+  },
+  "ADD": {
+   "about": "Adds two sounds.",
+   "see": [
+    "dsp:MIX",
+    "dsp:MULT"
+   ]
+  },
+  "MULT": {
+   "about": "Multiplies two sounds. Two tones give ring modulation, and an envelope gives a change of level.",
+   "see": [
+    "dsp:GAIN",
+    "dsp:FUNC",
+    "dsp:SINE"
+   ]
+  },
+  "MIX": {
+   "about": "Fades from one sound to another.",
+   "params": {
+    "x": "Sets the balance, from only **a** at 0 to only **b** at 1."
+   },
+   "see": [
+    "dsp:ADD",
+    "dsp:GAIN"
+   ]
+  },
+  "LOWPASS": {
+   "about": "Removes the sound above a frequency.",
+   "see": [
+    "dsp:HIGHPASS",
+    "dsp:LADDER",
+    "dsp:SVF"
+   ]
+  },
+  "HIGHPASS": {
+   "about": "Removes the sound below a frequency.",
+   "see": [
+    "dsp:LOWPASS",
+    "dsp:BANDPASS"
+   ]
+  },
+  "ALLPASS": {
+   "about": "Turns the phase around a frequency and keeps the level. Mixed with the original it cuts a notch, as a phaser does.",
+   "see": [
+    "dsp:MIX",
+    "dsp:LFO"
+   ]
+  },
+  "BANDPASS": {
+   "about": "Keeps the band around a frequency.",
+   "see": [
+    "dsp:BANK",
+    "dsp:SVF"
+   ]
+  },
+  "BUTTER": {
+   "about": "Removes the sound past a frequency, with a flat response before it. The sound is 3 dB down at the frequency.",
+   "params": {
+    "order": "Sets the steepness. Each one adds 6 dB an octave.",
+    "high": "Turns it into a high-pass filter at 1."
+   },
+   "see": [
+    "dsp:ELLIPTIC",
+    "dsp:XOVER"
+   ]
+  },
+  "ELLIPTIC": {
+   "about": "Removes the sound past a frequency with a sharper corner than **BUTTER** at the same order.",
+   "params": {
+    "order": "Sets the steepness, from 2 to 8.",
+    "ripple": "Sets the ripple in the part that passes, in dB.",
+    "stop": "Sets how far down the rest goes, in dB.",
+    "high": "Turns it into a high-pass filter at 1."
+   },
+   "see": [
+    "dsp:BUTTER",
+    "dsp:XOVER"
+   ]
+  },
+  "XOVER": {
+   "about": "Splits the sound at a frequency into a low part and a high part that add up to a flat response.",
+   "params": {
+    "slope": "Sets the steepness: 0 is 12 dB an octave, 1 is 24 and 2 is 48."
+   },
+   "see": [
+    "dsp:BANK",
+    "dsp:BUTTER"
+   ]
+  },
+  "DELAY": {
+   "about": "Plays the sound again a time later. A loop of wires must pass through one, or through **Z1**, **TAPE** or **FEEDBACK**.",
+   "params": {
+    "secs": "Sets the delay, in seconds."
+   },
+   "see": [
+    "dsp:BEATS",
+    "dsp:FEEDBACK",
+    "dsp:TAPE"
+   ]
+  },
+  "LFO": {
+   "about": "Gives a slow sine that goes both ways from 0.",
+   "params": {
+    "hz": "Sets how many times a second it goes round.",
+    "depth": "Sets how far it goes each way."
+   },
+   "see": [
+    "dsp:FUNC",
+    "dsp:DRIFT",
+    "dsp:RAMP"
+   ]
+  },
+  "NOISE": {
+   "about": "Gives white noise.",
+   "see": [
+    "dsp:SH",
+    "dsp:BANDPASS"
+   ]
+  },
+  "KEY": {
+   "about": "Gives the sound of the key track of the insert as one channel. Its second output is 1 while there is a key track and 0 without one.",
+   "see": [
+    "dsp:FOLLOW",
+    "dsp:VOCODE"
+   ]
+  },
+  "DRIVE": {
+   "about": "Pushes the sound into a smooth curve that rounds its peaks and adds harmonics.",
+   "see": [
+    "dsp:SATURATE",
+    "dsp:CLIP",
+    "dsp:UP"
+   ]
+  },
+  "SATURATE": {
+   "about": "Rounds the peaks with a gentle curve, the one the echo effect uses in its loop.",
+   "see": [
+    "dsp:DRIVE",
+    "dsp:DELAY"
+   ]
+  },
+  "CLIP": {
+   "about": "Cuts the peaks off flat at a level, for a hard distortion.",
+   "params": {
+    "level": "Sets the level."
+   },
+   "see": [
+    "dsp:DRIVE",
+    "dsp:UP"
+   ]
+  },
+  "SINE": {
+   "about": "Turns a signal into a sine, one full wave for each rise of 1. With **RAMP** in front it is an oscillator.",
+   "see": [
+    "dsp:RAMP",
+    "dsp:TABLE",
+    "dsp:FOLD"
+   ]
+  },
+  "RECTIFY": {
+   "about": "Turns the lower half of the wave up, which gives the size of the signal.",
+   "see": [
+    "dsp:FOLLOW",
+    "dsp:SMOOTH"
+   ]
+  },
+  "FOLLOW": {
+   "about": "Gives the loudness of the sound as a smooth curve.",
+   "params": {
+    "ms": "Sets how slowly it follows, in milliseconds."
+   },
+   "see": [
+    "dsp:CONTROL",
+    "dsp:RECTIFY",
+    "dsp:KEY"
+   ]
+  },
+  "CONTROL": {
+   "about": "Turns a sound into a control, read once in every 64 samples. An envelope can then move an input that takes controls.",
+   "see": [
+    "dsp:FOLLOW",
+    "dsp:LFO"
+   ]
+  },
+  "SMOOTH": {
+   "about": "Slows the changes of a signal.",
+   "params": {
+    "ms": "Sets how slowly it moves, in milliseconds."
+   },
+   "see": [
+    "dsp:SLEW",
+    "dsp:FOLLOW"
+   ]
+  },
+  "ENCODE": {
+   "about": "Places a sound in a sound field of four channels, which can be turned and then heard in stereo.",
+   "params": {
+    "az": "Sets the direction in degrees. 90 is left, -90 is right and 180 is behind.",
+    "el": "Sets the height in degrees, with 90 for straight up."
+   },
+   "see": [
+    "dsp:ROTATE",
+    "dsp:DECODE"
+   ]
+  },
+  "ROTATE": {
+   "about": "Turns the whole sound field.",
+   "params": {
+    "yaw": "Sets the turn to the left, in degrees.",
+    "tilt": "Sets how far the front goes up, in degrees."
+   },
+   "see": [
+    "dsp:ENCODE",
+    "dsp:DECODE"
+   ]
+  },
+  "DECODE": {
+   "about": "Plays the sound field in stereo, as two microphones in it would hear it.",
+   "params": {
+    "width": "Sets how far each microphone points to its side, in degrees.",
+    "shape": "Sets what the microphones hear: all round at 0, the front at 0.5 and front and back at 1."
+   },
+   "see": [
+    "dsp:ENCODE",
+    "dsp:ROTATE"
+   ]
+  },
+  "VCO": {
+   "about": "Plays a saw, a pulse and a triangle at one pitch, each at its own output, without the false tones of a digital wave.",
+   "params": {
+    "width": "Sets the width of the pulse.",
+    "fmamt": "Sets how strongly the **fm** input bends the frequency."
+   },
+   "notes": "The **sync** input starts the wave again each time its signal rises through 0",
+   "see": [
+    "dsp:LADDER",
+    "dsp:HERTZ",
+    "dsp:DRIFT",
+    "dsp:SINE"
+   ]
+  },
+  "LADDER": {
+   "about": "Removes the sound above a frequency at 24 dB an octave, with a resonance that is softly clipped.",
+   "params": {
+    "res": "Sets the resonance. From 1 the filter plays a tone of its own."
+   },
+   "see": [
+    "dsp:DIODE",
+    "dsp:SVF",
+    "dsp:FUNC"
+   ]
+  },
+  "SVF": {
+   "about": "Filters at 12 dB an octave as a low-pass, a band-pass, a high-pass or a notch.",
+   "params": {
+    "mode": "Sets the type: 0 low-pass, 1 band-pass, 2 high-pass, 3 notch, and 4 a move from low to high.",
+    "morph": "Sets the place between low-pass and high-pass in mode 4."
+   },
+   "see": [
+    "dsp:LADDER",
+    "dsp:LOWPASS"
+   ]
+  },
+  "DIODE": {
+   "about": "Removes the sound above a frequency with four stages that load each other, for a squelching resonance.",
+   "params": {
+    "thin": "Sets how much bass is taken out of the resonance."
+   },
+   "see": [
+    "dsp:LADDER",
+    "dsp:SVF"
+   ]
+  },
+  "COMB": {
+   "about": "Adds the sound to itself one cycle later, so it rings at a pitch.",
+   "params": {
+    "res": "Sets how long it rings.",
+    "mode": "Sets the type: 0 rings on all harmonics, 1 on the odd ones, and 2 is a flanger.",
+    "damp": "Darkens the ring. In mode 2 it sets the mix."
+   },
+   "see": [
+    "dsp:FEEDBACK",
+    "dsp:DELAY"
+   ]
+  },
+  "FOLD": {
+   "about": "Turns the wave back each time it passes 1 or -1, which adds harmonics.",
+   "params": {
+    "fold": "Sets how far the wave is pushed, and so how many folds it has.",
+    "bias": "Moves the wave off center, which adds even harmonics."
+   },
+   "see": [
+    "dsp:DRIVE",
+    "dsp:SINE",
+    "dsp:UP"
+   ]
+  },
+  "LPG": {
+   "about": "Opens a filter and the level together when **ctl** rises and closes them slowly after it. A short pulse gives a pluck.",
+   "params": {
+    "mode": "Sets what it moves: 0 both, 1 the level alone, 2 the filter alone.",
+    "attack": "Sets the time to open, in milliseconds.",
+    "fall": "Sets the time to close, in milliseconds.",
+    "hz": "Sets the frequency of the filter when it is open.",
+    "range": "Sets how many octaves the filter closes."
+   },
+   "see": [
+    "dsp:FUNC",
+    "dsp:GATE",
+    "dsp:STAGE"
+   ]
+  },
+  "FUNC": {
+   "about": "Gives a curve that rises and falls between 0 and 1, as an envelope or as a repeating wave.",
+   "params": {
+    "mode": "Sets how it starts: 0 once for each trigger, 1 over and over, 2 as an envelope that holds while the trigger is high.",
+    "rise": "Sets the time to rise, in seconds.",
+    "fall": "Sets the time to fall, in seconds.",
+    "shape": "Bends the curve, from slow at first at -1 to quick at first at 1."
+   },
+   "see": [
+    "dsp:GATE",
+    "dsp:LFO",
+    "dsp:LPG"
+   ]
+  },
+  "SH": {
+   "about": "Holds the signal as it was when the trigger last rose. With noise in, each trigger gives a new random value.",
+   "see": [
+    "dsp:NOISE",
+    "dsp:STEPS",
+    "dsp:QUANT"
+   ]
+  },
+  "SLEW": {
+   "about": "Follows a signal no faster than a set speed, for a glide between notes.",
+   "params": {
+    "up": "Sets the seconds it takes to rise by 1.",
+    "down": "Sets the seconds it takes to fall by 1."
+   },
+   "see": [
+    "dsp:SMOOTH",
+    "dsp:STEPS"
+   ]
+  },
+  "STEPS": {
+   "about": "Runs through up to sixteen stages, each with a value of its own, as a sequencer does.",
+   "params": {
+    "hz": "Sets the speed in stages. In a voice it counts stages for each cycle of the note, unless **HERTZ** is wired in.",
+    "once": "Stops at the last stage at 1, and repeats at 0.",
+    "timing": "Sets how much the value of a stage changes its speed, in octaves.",
+    "play1": "Plays stage 1 at 1 and skips it at 0.",
+    "play2": "Plays stage 2 at 1 and skips it at 0.",
+    "play3": "Plays stage 3 at 1 and skips it at 0.",
+    "play4": "Plays stage 4 at 1 and skips it at 0.",
+    "play5": "Plays stage 5 at 1 and skips it at 0.",
+    "play6": "Plays stage 6 at 1 and skips it at 0.",
+    "play7": "Plays stage 7 at 1 and skips it at 0.",
+    "play8": "Plays stage 8 at 1 and skips it at 0.",
+    "play9": "Plays stage 9 at 1 and skips it at 0.",
+    "play10": "Plays stage 10 at 1 and skips it at 0.",
+    "play11": "Plays stage 11 at 1 and skips it at 0.",
+    "play12": "Plays stage 12 at 1 and skips it at 0.",
+    "play13": "Plays stage 13 at 1 and skips it at 0.",
+    "play14": "Plays stage 14 at 1 and skips it at 0.",
+    "play15": "Plays stage 15 at 1 and skips it at 0.",
+    "play16": "Plays stage 16 at 1 and skips it at 0.",
+    "v1": "Sets the value of stage 1.",
+    "v2": "Sets the value of stage 2.",
+    "v3": "Sets the value of stage 3.",
+    "v4": "Sets the value of stage 4.",
+    "v5": "Sets the value of stage 5.",
+    "v6": "Sets the value of stage 6.",
+    "v7": "Sets the value of stage 7.",
+    "v8": "Sets the value of stage 8.",
+    "v9": "Sets the value of stage 9.",
+    "v10": "Sets the value of stage 10.",
+    "v11": "Sets the value of stage 11.",
+    "v12": "Sets the value of stage 12.",
+    "v13": "Sets the value of stage 13.",
+    "v14": "Sets the value of stage 14.",
+    "v15": "Sets the value of stage 15.",
+    "v16": "Sets the value of stage 16."
+   },
+   "notes": "A signal at **pulse** moves to the next stage each time it rises, and one at **reset** goes back to the first",
+   "see": [
+    "dsp:ROW",
+    "dsp:STAGE",
+    "dsp:QUANT",
+    "dsp:HERTZ"
+   ]
+  },
+  "ROW": {
+   "about": "Adds another row of values to a sequencer. Wire **at** from **STEPS** to it.",
+   "params": {
+    "v1": "Sets the value of stage 1.",
+    "v2": "Sets the value of stage 2.",
+    "v3": "Sets the value of stage 3.",
+    "v4": "Sets the value of stage 4.",
+    "v5": "Sets the value of stage 5.",
+    "v6": "Sets the value of stage 6.",
+    "v7": "Sets the value of stage 7.",
+    "v8": "Sets the value of stage 8.",
+    "v9": "Sets the value of stage 9.",
+    "v10": "Sets the value of stage 10.",
+    "v11": "Sets the value of stage 11.",
+    "v12": "Sets the value of stage 12.",
+    "v13": "Sets the value of stage 13.",
+    "v14": "Sets the value of stage 14.",
+    "v15": "Sets the value of stage 15.",
+    "v16": "Sets the value of stage 16."
+   },
+   "notes": "The **glide** output slopes from each value to the next",
+   "see": [
+    "dsp:STEPS",
+    "dsp:STAGE"
+   ]
+  },
+  "STAGE": {
+   "about": "Gives 1 while one stage of a sequencer plays and 0 for the rest.",
+   "params": {
+    "stage": "Sets the stage. At 0 it gives a clock that is 1 for the first half of every stage."
+   },
+   "see": [
+    "dsp:STEPS",
+    "dsp:FUNC",
+    "dsp:LPG"
+   ]
+  },
+  "QUANT": {
+   "about": "Moves a pitch to the nearest note of a scale. The pitch is counted in octaves.",
+   "params": {
+    "scale": "Sets the scale. At 0 it is the scale of the song. Any other number adds 1, 2, 4 and so on for each semitone it holds, so major is 2741.",
+    "key": "Sets the root of a scale of your own, from 0 for C to 11 for B."
+   },
+   "see": [
+    "dsp:STEPS",
+    "dsp:SH",
+    "dsp:VCO"
+   ]
+  },
+  "AND": {
+   "about": "Gives 1 while both signals are over a half, and 0 if not.",
+   "see": [
+    "dsp:OR",
+    "dsp:GREATER"
+   ]
+  },
+  "OR": {
+   "about": "Gives 1 while either signal is over a half, and 0 if not.",
+   "see": [
+    "dsp:AND",
+    "dsp:GREATER"
+   ]
+  },
+  "GREATER": {
+   "about": "Gives 1 while the first signal is above the second, and 0 if not. A wave against a level gives a pulse.",
+   "see": [
+    "dsp:AND",
+    "dsp:FOLLOW"
+   ]
+  },
+  "DRIFT": {
+   "about": "Gives a slow random movement that differs in every note. On the pitch of an oscillator it puts each note a little out of tune.",
+   "params": {
+    "rate": "Sets how often it picks a new aim, in times a second.",
+    "depth": "Sets how far it goes each way.",
+    "mode": "Sets the kind. At 1 it also starts out of tune and moves more slowly."
+   },
+   "see": [
+    "dsp:VCO",
+    "dsp:LFO"
+   ]
+  },
+  "GATE": {
+   "about": "Gives 1 while the key is held and 0 after it. It starts and ends an envelope.",
+   "see": [
+    "dsp:FUNC",
+    "dsp:VELOCITY"
+   ]
+  },
+  "VELOCITY": {
+   "about": "Gives how hard the key was struck, from 0 to 1.",
+   "see": [
+    "dsp:GATE",
+    "dsp:GAIN"
+   ]
+  },
+  "HERTZ": {
+   "about": "Gives a frequency in real hertz. In a voice it keeps an LFO at one speed for every note.",
+   "see": [
+    "dsp:LFO",
+    "dsp:VCO",
+    "dsp:STEPS"
+   ]
+  },
+  "NATIVE": {
+   "about": "Runs one of the built-in inserts inside the design.",
+   "params": {
+    "fx": "Sets which insert it is, by number.",
+    "mode": "Sets its mode, by number.",
+    "p1": "Sets the first control of the insert.",
+    "p2": "Sets the second control of the insert.",
+    "p3": "Sets the third control of the insert.",
+    "p4": "Sets the fourth control of the insert."
+   },
+   "see": [
+    "ref-inserts",
+    "dsp:BLOCK"
+   ]
+  },
+  "BLOCK": {
+   "about": "Runs another design of yours as one node.",
+   "params": {
+    "K1": "Sets the first knob of that design.",
+    "K2": "Sets the second knob of that design.",
+    "K3": "Sets the third knob of that design.",
+    "K4": "Sets the fourth knob of that design."
+   },
+   "see": [
+    "dsp:NATIVE",
+    "dsp:EXPR"
+   ]
+  },
+  "EXPR": {
+   "about": "Calculates a formula of its two inputs and the first four knobs, such as `a * (1 + lfo(5) * k1)`.",
+   "see": [
+    "words-effect",
+    "dsp:BLOCK"
+   ]
+  },
+  "RAMP": {
+   "about": "Gives a line that rises from 0 to 1 and starts again. It drives a **SINE**, a **TABLE** or the head of a **TAPE**.",
+   "params": {
+    "hz": "Sets how many times a second it rises.",
+    "phase": "Sets the place where it starts."
+   },
+   "see": [
+    "dsp:SINE",
+    "dsp:TABLE",
+    "dsp:CLOCK"
+   ]
+  },
+  "Z1": {
+   "about": "Plays the sound one sample later, so that a loop of wires can be as short as one sample.",
+   "see": [
+    "dsp:FEEDBACK",
+    "dsp:DELAY"
+   ]
+  },
+  "TAPE": {
+   "about": "Records the sound and plays it back at four places at once. The places can move, which bends the pitch.",
+   "params": {
+    "t1": "Sets how far back the first head reads, in seconds.",
+    "t2": "Sets how far back the second head reads, in seconds.",
+    "t3": "Sets how far back the third head reads, in seconds.",
+    "t4": "Sets how far back the fourth head reads, in seconds."
+   },
+   "see": [
+    "dsp:DELAY",
+    "dsp:RAMP"
+   ]
+  },
+  "FFT": {
+   "about": "Splits the sound into a spectrum, the level and the phase of many narrow bands called bins. The spectral nodes work on it.",
+   "params": {
+    "size": "Sets the number of points: 256, 512, 1024 or 2048. More points tell pitches apart better and blur time."
+   },
+   "see": [
+    "dsp:IFFT",
+    "dsp:FREEZE",
+    "dsp:BLUR"
+   ]
+  },
+  "IFFT": {
+   "about": "Turns a spectrum back into sound.",
+   "see": [
+    "dsp:FFT"
+   ]
+  },
+  "FREEZE": {
+   "about": "Holds the spectrum, so the sound of a moment goes on.",
+   "params": {
+    "hold": "Holds it when over a half."
+   },
+   "see": [
+    "dsp:BLUR",
+    "dsp:FFT"
+   ]
+  },
+  "BLUR": {
+   "about": "Slows the change of level in every bin, which smears the sound in time.",
+   "params": {
+    "amt": "Sets how much of the last level stays each time.",
+    "ms": "Sets the time of the smear, in milliseconds. The longer of the two controls counts."
+   },
+   "see": [
+    "dsp:FREEZE",
+    "dsp:FFT"
+   ]
+  },
+  "SHIFT": {
+   "about": "Moves the whole spectrum up or down by the same number of hertz, so harmonics no longer line up.",
+   "params": {
+    "bins": "Sets the move in bins.",
+    "hz": "Sets a further move in hertz."
+   },
+   "see": [
+    "dsp:BINS",
+    "dsp:FFT"
+   ]
+  },
+  "MORPH": {
+   "about": "Mixes two spectra. With nothing at **b** it takes the key track.",
+   "params": {
+    "mag": "Sets how far the levels go from **a** to **b**.",
+    "phase": "Sets how far the phases go from **a** to **b**."
+   },
+   "see": [
+    "dsp:VOCODE",
+    "dsp:KEY"
+   ]
+  },
+  "KEEP": {
+   "about": "Keeps the loudest bins and silences the rest, which leaves a few pure tones.",
+   "params": {
+    "n": "Sets how many bins stay."
+   },
+   "see": [
+    "dsp:BINS",
+    "dsp:FFT"
+   ]
+  },
+  "ROBOT": {
+   "about": "Sets every phase to 0, which gives a voice one flat, buzzing pitch.",
+   "params": {
+    "whisper": "Gives every bin a random phase at 1, which turns a voice into a whisper."
+   },
+   "see": [
+    "dsp:VOCODE",
+    "dsp:FFT"
+   ]
+  },
+  "VOCODE": {
+   "about": "Puts the shape of one spectrum on another, so a voice can speak through a synthesizer. With nothing at **mod** it takes the key track.",
+   "params": {
+    "width": "Sets over how many bins the shape is smoothed. A small number is clearer."
+   },
+   "see": [
+    "dsp:MORPH",
+    "dsp:TIMES",
+    "dsp:KEY"
+   ]
+  },
+  "BINS": {
+   "about": "Changes the level of the part of the spectrum between two frequencies.",
+   "params": {
+    "lo": "Sets the lower frequency, in hertz.",
+    "hi": "Sets the upper frequency, in hertz.",
+    "pass": "Sets the level between them.",
+    "stop": "Sets the level outside them."
+   },
+   "see": [
+    "dsp:KEEP",
+    "dsp:CURVE"
+   ]
+  },
+  "CURVE": {
+   "about": "Multiplies the spectrum by a curve, spread from the lowest bin to the highest.",
+   "see": [
+    "dsp:BINS",
+    "dsp:FFT"
+   ]
+  },
+  "CONV": {
+   "about": "Plays the sound through the recorded response of a space or a speaker, with no delay.",
+   "params": {
+    "ir": "Sets the response: 0 room, 1 sheet, 2 coil, 3 small box, 4 large box.",
+    "ms": "Sets how much of the start of it is used, in milliseconds."
+   },
+   "see": [
+    "inserts:CONVOLVER",
+    "dsp:DELAY"
+   ]
+  },
+  "CLOCK": {
+   "about": "Gives a line that rises from 0 to 1 over a number of beats, in time with the bar.",
+   "params": {
+    "beats": "Sets the length in beats.",
+    "hold": "Stops the line when the song stops at 1."
+   },
+   "see": [
+    "dsp:RAMP",
+    "dsp:BEATS"
+   ]
+  },
+  "FEEDBACK": {
+   "about": "Adds the sound to its own output from a short time ago, one sample at a time, as a comb or a flanger does.",
+   "params": {
+    "secs": "Sets the time, in seconds.",
+    "fb": "Sets how much comes back. A number below 0 comes back turned over.",
+    "damp": "Darkens what comes back.",
+    "tap": "Gives the echo alone at 1."
+   },
+   "see": [
+    "dsp:COMB",
+    "dsp:DELAY",
+    "dsp:Z1"
+   ]
+  },
+  "UP": {
+   "about": "Starts a part of the design that runs at another speed. A distortion inside it makes fewer false tones at a higher speed.",
+   "params": {
+    "rate": "Sets the speed: 0 twice, 1 four times, 2 eight times, 3 half, 4 a quarter. Twice the speed costs twice as much."
+   },
+   "see": [
+    "dsp:DOWN",
+    "dsp:CLIP",
+    "dsp:FOLD"
+   ]
+  },
+  "DOWN": {
+   "about": "Ends the part of the design that **UP** started.",
+   "see": [
+    "dsp:UP"
+   ]
+  },
+  "TABLE": {
+   "about": "Reads a stored curve, as a wave played by a phase or as a shape the sound goes through.",
+   "params": {
+    "wave": "Sets which curve it is.",
+    "mode": "Sets the use. At 0 a phase plays a wave, and at 1 the sound goes through a curve."
+   },
+   "notes": "The waves of mode 0 are sine, triangle, saw, square, half sine and pulse. The curves of mode 1 are sine, rounded, fold, cube, steps and third harmonic",
+   "see": [
+    "dsp:RAMP",
+    "dsp:SINE",
+    "dsp:DRIVE"
+   ]
+  },
+  "BANK": {
+   "about": "Splits the sound into bands of equal width in octaves.",
+   "params": {
+    "lo": "Sets the frequency of the lowest band, in hertz.",
+    "hi": "Sets the frequency of the highest band, in hertz.",
+    "steep": "Filters each band twice at 1."
+   },
+   "see": [
+    "dsp:SUM",
+    "dsp:ENVS",
+    "dsp:XOVER"
+   ]
+  },
+  "ENVS": {
+   "about": "Gives the loudness of each band.",
+   "params": {
+    "rise": "Sets how slowly it rises, in milliseconds.",
+    "fall": "Sets how slowly it falls, in milliseconds."
+   },
+   "see": [
+    "dsp:BANK",
+    "dsp:TIMES"
+   ]
+  },
+  "TIMES": {
+   "about": "Multiplies two sets of bands one by one. The loudness of one on the sound of the other makes a vocoder.",
+   "see": [
+    "dsp:ENVS",
+    "dsp:SUM",
+    "dsp:VOCODE"
+   ]
+  },
+  "TURN": {
+   "about": "Moves the bands round, so each one plays at the place of another.",
+   "params": {
+    "by": "Sets how many places they move."
+   },
+   "see": [
+    "dsp:BANK",
+    "dsp:SUM"
+   ]
+  },
+  "SUM": {
+   "about": "Adds the bands back into one sound.",
+   "see": [
+    "dsp:BANK",
+    "dsp:SPREAD"
+   ]
+  },
+  "SPREAD": {
+   "about": "Adds the bands back into a stereo sound, with every other band to the left or the right.",
+   "params": {
+    "width": "Sets how far apart they are."
+   },
+   "see": [
+    "dsp:SUM",
+    "dsp:BANK"
+   ]
+  },
+  "BAND": {
+   "about": "Gives one band alone.",
+   "params": {
+    "band": "Sets which band it is, with 0 for the lowest."
+   },
+   "see": [
+    "dsp:BANK",
+    "dsp:SUM"
+   ]
+  }
+ },
+ "about": "Lists the nodes of a sound design, the boxes you wire together to make an effect or a voice.",
+ "intro": "Sound runs through some wires and control numbers through others. Controls change once in every 64 samples, and sounds change on every sample. A signal is loud at 1 and -1. In a voice, a frequency is a multiple of the note, so 1 is its pitch.\n\nAn input with a control of the same name takes the wire when there is one, and the control when there is none.",
+ "params": {
+  "hz": "Sets the frequency, in hertz.",
+  "q": "Sets how narrow or how sharp the filter is.",
+  "res": "Sets the resonance.",
+  "drive": "Sets how hard the sound is driven in.",
+  "stages": "Sets how many stages there are, from 1 to 16.",
+  "bands": "Sets the number of bands.",
+  "max": "Sets the longest time the line can hold, in seconds."
+ },
+ "guide": [
+  "effects-rack",
+  "effects",
+  "sound",
+  "filters"
+ ]
+}

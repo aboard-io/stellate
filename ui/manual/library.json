@@ -2,96 +2,142 @@
   "key": "library",
   "title": "THE LIBRARY EFFECTS",
   "parts": "EIGHT INSERTS, FOUR FILTERS",
-  "lead": "Eight inserts and four filter types built from methods the journals published: a sixteen-line hall, a plate tank, a diffusing echo, a three-band compressor, a look-ahead limiter, a frequency shifter, a diode clipper and a cloud of grains. The inserts are at the end of an insert's TYPE on MIX; the filters are in SOUND's filter picker and in MULTIMODE.",
+  "lead": "Nine inserts and four filters that need more processing than the others. The inserts are two reverbs, an echo, two processors of level, a frequency shifter, two kinds of distortion and a player of grains. The filters are steep or resonant.",
   "about": [
-    "Each insert is an insert like any other: four settings (GRANULAR has seven, AMP six) and a MIX, presets, bypass, moved and copied as the MIX chapter says. Each is made the first time a song asks for it, so for a moment after you pick one the slot passes the sound dry.",
-    "Each is a NATIVE block too, on DESIGN, at the same price. Their prices are on the DSP-88's budget: HALL 16 and GRANULAR 280 cycles, DIODE CLIP 220, AMP 260, MULTIBAND 152, TANK 140, CLOUD 120, FREQ SHIFT 80, LIMITER 44."
+    "The inserts are on MIX, in the list of types of a slot. The filters are in the FILTER list of SOUND, and in the insert MULTIMODE. The same effects are blocks of a script on DESIGN.",
+    "Each insert has four settings and a MIX, except AMP, which has six, and GRANULAR, which has seven. A setting without a unit runs from 0 to 100. The first three are also the axes of the small graphs at the left of the panel.",
+    "STELLATE loads the code of an effect the first time a song uses it. The slot passes the sound unchanged for that moment.",
+    "These effects cost more of the processing budget than most. The DSP figure at the top right of MIX shows the total for the song. HALL 16 and GRANULAR cost the most, and LIMITER the least."
   ],
   "areas": [
     {
       "name": "HALL 16",
-      "where": "MIX, an insert's TYPE",
-      "text": "A big, smooth hall: sixteen lines feeding each other through a mixing matrix, every one slowly wandering so the tail never rings. TIME is how long the mids take to die (0.3 to 30 s). LOW makes the lows die slower or faster (a quarter to four times), HIGH makes the highs die sooner. SIZE spaces the lines out.",
+      "where": "MIX, the list of types of an insert",
+      "text": "A large and dense hall. SIZE, 70 by default, is the size of the hall. TIME, 50, is the length of the tail, 0.3 to 30 seconds. LOW, 45, is the length of the lows against the rest, a quarter to 4 times, equal at 50. HIGH, 55, is the length of the highs, which are equal to the rest at 100. MIX is 30% by default.",
       "cmds": []
     },
     {
       "name": "TANK",
-      "where": "MIX, an insert's TYPE",
-      "text": "A plate: four diffusers smear the sound, then two halves of a tank feed each other in a figure eight, each half dulled and wandering a little. DECAY is how long it rings, DAMPING how fast the highs go, SIZE how big the plate is, PRE-DELAY a gap of up to 150 ms before it starts.",
+      "where": "MIX, the list of types of an insert",
+      "text": "The reverb of a metal plate. DECAY, 55 by default, is the length of the tail, very long at 100. DAMPING, 40, makes the highs end sooner. SIZE, 50, is the size of the plate, 0.6 to 1.4 times. PRE-DELAY, 10, is the time before the reverb starts, 0 to 150 ms.",
       "cmds": []
     },
     {
       "name": "CLOUD",
-      "where": "MIX, an insert's TYPE",
-      "text": "An echo in time whose repeats blur. TIME is the gap, 1/16 to a bar. FEEDBACK is how many repeats. DIFFUSE runs each repeat through four allpasses a side, so it smears into a wash: at 0 a plain echo, at 100 a cloud. MOD makes the smear wander. The repeats cross sides and grow darker.",
+      "where": "MIX, the list of types of an insert",
+      "text": "An echo in time with the song whose repeats blur into a reverb. TIME is the gap, 1/16 to 1 BAR, 1/4 by default, and at most 2 seconds. FEEDBACK, 50, is how much of each repeat comes back. DIFFUSE, 60, is the blur, and at 0 the echo is clear. MOD, 30, adds a slow chorus.",
       "cmds": []
     },
     {
       "name": "MULTIBAND",
-      "where": "MIX, an insert's TYPE",
-      "text": "Three compressors, one for the lows, one for the mids, one for the highs, split by crossovers that add back flat. A loud kick squeezes only the lows. THRESHOLD and RATIO as on the COMPRESSOR, SPEED how fast all three move, SPLIT where the bands part (the low split 60 to 480 Hz, the high one 14 times higher).",
+      "where": "MIX, the list of types of an insert",
+      "text": "Three compressors, for the lows, the middle and the highs, so that a loud bass does not turn down the rest. THRESHOLD, 60 by default, is -50 to 0 dB. RATIO, 40, is 1:1 to 20:1. SPEED, 50, is slow at 0 and fast at 100. SPLIT, 50, is where the bands divide: the low point is 60 to 480 Hz, and the high point is 14 times as high.",
       "cmds": []
     },
     {
       "name": "LIMITER",
-      "where": "MIX, an insert's TYPE",
-      "text": "A brick wall: it looks ahead and turns down in time, so no peak gets past the CEILING (-24 to 0 dB). INPUT pushes the track into it, up to +24 dB. RELEASE is how fast it lets go. LOOK is how far ahead it looks, 0.5 to 5 ms: the track comes out that much late.",
+      "where": "MIX, the list of types of an insert",
+      "text": "Keeps every peak under a ceiling. INPUT, 25 by default, raises the track by 0 to 24 dB. CEILING, 96, is the highest level, -24 to 0 dB. RELEASE, 40, is the time the level takes to return, 10 to 1000 ms. LOOK, 50, is how far ahead it looks, 0.5 to 5 ms. The track is late by the same time.",
       "cmds": []
     },
     {
       "name": "FREQ SHIFT",
-      "where": "MIX, an insert's TYPE",
-      "text": "Moves every partial up or down by the same number of hertz, so a chord turns to bells. SHIFT at 50 is none; either way it goes to about 2000 Hz. FEEDBACK sends it round again, a barberpole. SPREAD shifts the right side the other way. CARRIER NOTE makes SHIFT a note's frequency instead.",
+      "where": "MIX, the list of types of an insert",
+      "text": "Moves every partial of the sound by the same number of hertz, so that notes turn into bells. SHIFT, 60 by default, is about 2 kHz down at 0, none at 50 and 2 kHz up at 100. FEEDBACK, 0, shifts the result again. SPREAD, 0, shifts the right side the other way. CARRIER is HZ, or NOTE, which follows the note played.",
       "cmds": []
     },
     {
       "name": "DIODE CLIP",
-      "where": "MIX, an insert's TYPE",
-      "text": "A pair of diodes and a capacitor, solved as the circuit is, at twice the rate: soft, warm clipping that darkens as it drives. DRIVE pushes it up to +36 dB. TONE is the circuit's corner, dull to bright. ASYM unbalances the diodes, adding even harmonics. LEVEL sets what comes out.",
+      "where": "MIX, the list of types of an insert",
+      "text": "A soft and warm distortion, modelled on a circuit with two diodes. DRIVE, 50 by default, is 0 to 36 dB. TONE, 60, is how bright it is, 800 Hz to 12 kHz. ASYM, 0, clips the two halves of the wave unequally, which adds even harmonics. LEVEL, 67, is the output, -12 to 6 dB.",
       "cmds": []
     },
     {
       "name": "GRANULAR",
-      "where": "MIX, an insert's TYPE",
-      "text": "Keeps the last seconds of the track and plays grains of it, scattered. POSITION is how far back they come from, up to 3 seconds. SIZE is how long each is, DENSITY how many a second. PITCH at 50 is as played, and goes two octaves either way. SPREAD puts them left to right. FEEDBACK sends the grains round again. FREEZE ON stops the recording: the grains go on over what was kept.",
+      "where": "MIX, the list of types of an insert",
+      "text": "Plays the last seconds of the track again as short grains. POSITION, 30 by default, is how far back, 0 to 3 seconds. SIZE, 55, is 10 to 600 ms. DENSITY, 65, is 1 to 200 grains a second. PITCH, 50, is two octaves down to two up. SPREAD, 30, scatters them. FEEDBACK, 0, records them again. FREEZE keeps the recording as it is.",
       "cmds": []
     },
     {
       "name": "AMP",
-      "where": "MIX, an insert's TYPE",
-      "text": "A guitar amplifier and its speaker, worked out from the circuit. GAIN goes from clean, through a growl on the loud notes, to a wall. BASS, MIDDLE and TREBLE each pull on the others; MIDDLE down scoops the sound. MASTER drives the output pair until its supply sags. CABINET is the speaker: 1X12, 4X12, a 1X15 for a bass, or OFF. What goes in is made mono; the level stays about where it was.",
+      "where": "MIX, the list of types of an insert",
+      "text": "A guitar amplifier and its speaker. It makes the track mono. GAIN, 40 by default, is the distortion of the first valves. BASS, MIDDLE and TREBLE, 50, affect each other as in the circuit. MASTER, 50, drives the output stage. CABINET is the speaker: 1X12, the default, 4X12, 1X15 for a bass, or OFF.",
       "cmds": []
     },
     {
       "name": "THE STEEP FILTERS",
-      "where": "SOUND, the filter picker: STEEP",
-      "text": "BUTTER: a clean low-pass, flat to the cutoff; SHAPE sets 2 to 8 poles. RIPPLE: six poles, steeper, with a small ripple in the pass band; SHAPE sets how much. ELLIPTIC: six poles and three notches past the cutoff, the steepest edge; SHAPE sets how deep the stop. RESONANCE peaks each at the cutoff.",
+      "where": "SOUND, the FILTER list, under STEEP",
+      "text": "Three low-pass filters with a sharp edge. BUTTER is flat up to the cutoff, and SHAPE sets 2 to 8 poles. RIPPLE has six poles and a steeper edge, with a ripple below the cutoff that SHAPE sets. ELLIPTIC has the steepest edge, with three notches above the cutoff, and SHAPE sets how much it removes there.",
       "cmds": []
     },
     {
       "name": "SCREAM 12",
-      "where": "SOUND, the filter picker: CHARACTER",
-      "text": "A two-pole low-pass with a high-pass and a pair of diodes in its feedback: pushed, it screams and then sings on its own. RESONANCE is how much feedback, SHAPE how hard the diodes are driven.",
+      "where": "SOUND, the FILTER list, under CHARACTER",
+      "text": "A low-pass filter of two poles with diodes in its feedback. RESONANCE raises the feedback until the filter distorts, and then sounds a note of its own. SHAPE sets how hard the diodes are driven.",
       "cmds": []
     }
   ],
   "howto": [
     {
-      "title": "Put a limiter on a track",
+      "title": "Limiting the level of a track",
+      "to": "To make a track louder without peaks:",
       "steps": [
         "Open MIX.",
-        "Click the empty + slot under INSERTS on the track's strip.",
-        "Open TYPE and pick LIMITER, near the end of the list.",
-        "Turn INPUT up until the track is as loud as you want; set CEILING a little under 0 dB."
+        "Click the + under INSERTS on the strip of the track.",
+        "Click the name TRANCE GATE at the bottom left. The list of types opens.",
+        "Choose LIMITER, under DYNAMICS.",
+        "Raise INPUT until the track is loud enough.",
+        "Set CEILING to the highest level you allow. No peak goes over it."
       ]
     },
     {
-      "title": "Turn a chord to bells",
+      "title": "Compressing a drum track in three bands",
+      "to": "To even out a kit without losing the cymbals:",
       "steps": [
-        "Put FREQ SHIFT on a track that plays chords.",
-        "Turn SHIFT a little above 50, then further: the partials stop being harmonic.",
-        "Turn up FEEDBACK for a sound that keeps climbing."
+        "Add MULTIBAND to the track of the drums.",
+        "Lower THRESHOLD until the level falls on the loud hits.",
+        "Raise RATIO for a stronger effect.",
+        "Set SPLIT so that the kick is in the low band. The cymbals keep their level when the kick plays.",
+        "Raise SPEED for a faster return."
+      ]
+    },
+    {
+      "title": "Turning a chord into bells",
+      "to": "To make the partials of a sound inharmonic:",
+      "steps": [
+        "Add FREQ SHIFT to a track that plays chords.",
+        "Set SHIFT a little above 50. The chord starts to drift.",
+        "Raise SHIFT further. The notes turn into bells.",
+        "Set CARRIER to NOTE to keep the same sound on every key."
+      ]
+    },
+    {
+      "title": "Holding a moment of a track",
+      "to": "To make a drone from what a track played:",
+      "steps": [
+        "Add GRANULAR to the track.",
+        "Start playback.",
+        "Set FREEZE to ON after the part you want. The grains go on from the recording.",
+        "Drag POSITION to move through it.",
+        "Set FREEZE to OFF. The recording starts again."
+      ]
+    },
+    {
+      "title": "Choosing a steep filter for a voice",
+      "to": "To give a sound one of these filters:",
+      "steps": [
+        "Select the track.",
+        "Open SOUND.",
+        "Open the FILTER list in the VOICE panel.",
+        "Choose BUTTER, RIPPLE or ELLIPTIC under STEEP. The next note uses it.",
+        "Drag SHAPE to set the poles, the ripple or the depth."
       ]
     }
+  ],
+  "guide": [
+    "mixing",
+    "effects-rack",
+    "effects",
+    "filters"
   ]
 }

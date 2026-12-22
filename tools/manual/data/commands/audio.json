@@ -1,0 +1,405 @@
+{
+ "about": "An AUDIO track plays recordings in place of notes. Each recording is a take, and a clip plays a take, or a part of it, at a place in the song. These commands record, place, cut and edit them.",
+ "intro": "The commands that start with `audio` act on the selected track, which has to be in AUDIO: `track.mode v=3` makes it one. They act on the chosen clip. `audio.clip` chooses one, and a new clip is chosen at once.\n\nClips are counted from 0. A place in the song is in steps of a sixteenth note, counted from 0, so 16 is the second bar in 4/4. A place inside a take is in frames, and there are 44100 frames in a second. Bars of the recorder are counted from 1.\n\nAn edit never changes a take. It makes a new one and gives it to the clip, so undo brings the old one back. The commands that start with `aud` play the selected track over and over while you work on its sound.",
+ "guide": [
+  "samples",
+  "play-aubade"
+ ],
+ "args": {
+  "k": "The clip, counted from 0. Without it, the chosen clip."
+ },
+ "commands": {
+  "audio.import": {
+   "about": "Opens the computer's file window to choose a WAV, AIFF or FLAC file, and puts it on the next free bar as a clip.",
+   "needs": "an AUDIO track, and a person to choose the file. A script cannot name it",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.import",
+   "why": "It opens the computer's file window, and a script cannot choose the file.",
+   "see": [
+    "audio.sample",
+    "audio.record",
+    "files"
+   ]
+  },
+  "audio.sample": {
+   "about": "Puts a recording from the library on the track as a take, with a clip on the next free bar.",
+   "args": {
+    "group": "The name of the instrument, such as `\"GRAND PIANO\"`. Without it, the one chosen on the SAMPLE page."
+   },
+   "needs": "an AUDIO track with fewer than 256 clips",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nsay len(song.tracks[7].clips)",
+   "see": [
+    "audio.import",
+    "audio.place",
+    "sample.audition"
+   ]
+  },
+  "audio.place": {
+   "about": "Puts a take that the song has already on the track again, as a new clip.",
+   "args": {
+    "id": "The number of the take, which a clip has as `media`.",
+    "at": "The step where the clip starts, counted from 0. Without it, the next free bar."
+   },
+   "needs": "an AUDIO track with fewer than 256 clips",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nlet take = song.tracks[7].clips[0].media\naudio.place id=take at=32\nsay song.tracks[7].clips[1].at",
+   "see": [
+    "audio.sample",
+    "audio.move"
+   ]
+  },
+  "audio.clip": {
+   "about": "Chooses a clip. The other commands act on it.",
+   "args": {
+    "k": "The clip, counted from 0."
+   },
+   "needs": "an AUDIO track with a clip",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.sample group=\"FLUTE\"\naudio.clip k=0\naudio.value key=\"gain\" value=-6\nsay song.tracks[7].clips[0].gain",
+   "see": [
+    "audio.value",
+    "audio.select"
+   ]
+  },
+  "audio.move": {
+   "about": "Moves a clip to another place in the song.",
+   "args": {
+    "k": "The clip, counted from 0.",
+    "at": "The step where the clip starts, counted from 0."
+   },
+   "needs": "an AUDIO track with a clip",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.move k=0 at=16\nsay song.tracks[7].clips[0].at",
+   "see": [
+    "audio.value",
+    "audio.place"
+   ]
+  },
+  "audio.remove": {
+   "about": "Removes the chosen clip from the track. The take stays in the song for undo.",
+   "needs": "an AUDIO track with a clip",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.remove\nsay len(song.tracks[7].clips)",
+   "see": [
+    "audio.clip",
+    "audio.place"
+   ]
+  },
+  "audio.value": {
+   "about": "Sets one value of the chosen clip.",
+   "args": {
+    "key": "`\"at\"` for the place, `\"loops\"` for how many times it plays, `\"gain\"` for the level, `\"fadeIn\"` or `\"fadeOut\"` for a fade, or `\"lock\"`.",
+    "value": "The new value: steps for `\"at\"`, dB for `\"gain\"`, and frames for a fade."
+   },
+   "ranges": {
+    "value": "1 to 64 for `\"loops\"`, -60 to 24 for `\"gain\"`, 0 to 1323000 for a fade, 0 or 1 for `\"lock\"`"
+   },
+   "notes": "With `\"lock\"` at 1, the clip keeps its length in bars at every tempo. At 0 it plays at its own speed.",
+   "needs": "an AUDIO track with a clip",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.value key=\"loops\" value=4\nsay song.tracks[7].clips[0].loops",
+   "see": [
+    "audio.move",
+    "audio.edit",
+    "audio.clip"
+   ]
+  },
+  "audio.select": {
+   "about": "Selects a part of the take that the chosen clip plays. `audio.edit` then works on that part only.",
+   "args": {
+    "from": "The first frame of the part.",
+    "to": "The frame after its end."
+   },
+   "units": {
+    "from": "frames",
+    "to": "frames"
+   },
+   "needs": "an AUDIO track with a clip",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=0 to=22050\naudio.trim\nsay song.tracks[7].clips[0].len",
+   "see": [
+    "audio.selectAll",
+    "audio.selectNone",
+    "audio.edit",
+    "audio.trim"
+   ]
+  },
+  "audio.selectAll": {
+   "about": "Selects the whole take of the chosen clip.",
+   "needs": "an AUDIO track with a clip",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.selectAll\naudio.edit op=\"REVERSE\"",
+   "see": [
+    "audio.select",
+    "audio.selectNone"
+   ]
+  },
+  "audio.selectNone": {
+   "about": "Clears the selection. An edit then works on the whole take.",
+   "needs": "a selection",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.selectAll\naudio.selectNone\naudio.edit op=\"REVERSE\"",
+   "see": [
+    "audio.select",
+    "audio.selectAll"
+   ]
+  },
+  "audio.edit": {
+   "about": "Edits the selected part of the take, or the whole take when nothing is selected.",
+   "args": {
+    "op": "`\"CUT\"`, `\"COPY\"`, `\"PASTE\"`, `\"SILENCE\"`, `\"REVERSE\"`, `\"NORMALISE\"`, `\"FADE IN\"`, `\"FADE OUT\"`, `\"GAIN\"`, `\"CROP\"` or `\"STRETCH\"`."
+   },
+   "notes": [
+    "`\"NORMALISE\"` makes the loudest moment as loud as it can be. `\"CROP\"` keeps only the selection.",
+    "`\"GAIN\"` uses the value of `audio.gain`. `\"STRETCH\"` uses `audio.stretchBy` and `audio.window`."
+   ],
+   "needs": "an AUDIO track with a clip. `\"CUT\"` and `\"CROP\"` need a selection",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=0 to=22050\naudio.edit op=\"REVERSE\"",
+   "see": [
+    "audio.select",
+    "audio.gain",
+    "audio.stretchBy",
+    "audio.effect"
+   ]
+  },
+  "audio.gain": {
+   "about": "Sets how much the edit GAIN changes the level. It changes no sound by itself.",
+   "args": {
+    "value": "The change. It starts at -6."
+   },
+   "ranges": {
+    "value": "-48 to 24"
+   },
+   "units": {
+    "value": "dB"
+   },
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.gain value=-3\naudio.edit op=\"GAIN\"",
+   "see": [
+    "audio.edit",
+    "audio.value"
+   ]
+  },
+  "audio.stretchBy": {
+   "about": "Sets how many times longer the edit STRETCH makes a sound. The pitch stays the same.",
+   "args": {
+    "value": "The factor. It starts at 8, and the result can last 5 minutes at most."
+   },
+   "ranges": {
+    "value": "1.5 to 1000"
+   },
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.stretchBy value=4\naudio.edit op=\"STRETCH\"",
+   "see": [
+    "audio.window",
+    "audio.edit"
+   ]
+  },
+  "audio.window": {
+   "about": "Sets how smooth the edit STRETCH is.",
+   "args": {
+    "value": "0 SHORT keeps some of the movement. 1 MEDIUM. 2 LONG blurs the sound into one held cloud."
+   },
+   "ranges": {
+    "value": "0 to 2"
+   },
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.window value=2\naudio.edit op=\"STRETCH\"",
+   "see": [
+    "audio.stretchBy",
+    "audio.edit"
+   ]
+  },
+  "audio.fx": {
+   "about": "Chooses the effect that `audio.effect` writes into a take.",
+   "args": {
+    "value": "0, 1 or 2 for INSERT 1, 2 or 3 of the track, as it is set, or 3 for the EQ of the track."
+   },
+   "ranges": {
+    "value": "0 to 3"
+   },
+   "example": "track.select t=7\ntrack.mode v=3\naudio.fx value=3",
+   "see": [
+    "audio.effect",
+    "effects"
+   ]
+  },
+  "audio.effect": {
+   "about": "Writes the chosen effect into the selected part of the take, or into the whole take.",
+   "needs": "an AUDIO track with a clip. For an insert, the insert has to hold an effect",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.fx value=3\naudio.effect",
+   "see": [
+    "audio.fx",
+    "audio.edit"
+   ]
+  },
+  "audio.trim": {
+   "about": "Makes the clip play only the selected part. The take stays whole.",
+   "needs": "a selection",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=0 to=22050\naudio.trim\nsay song.tracks[7].clips[0].len",
+   "see": [
+    "audio.untrim",
+    "audio.select",
+    "audio.split"
+   ]
+  },
+  "audio.untrim": {
+   "about": "Makes the clip play its whole take again.",
+   "needs": "a clip that plays a part of its take",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.select from=0 to=22050\naudio.trim\naudio.untrim\nsay song.tracks[7].clips[0].len",
+   "see": [
+    "audio.trim"
+   ]
+  },
+  "audio.recIn": {
+   "about": "Sets the bar where a recording starts.",
+   "args": {
+    "value": "The bar, counted from 1. It starts at 2."
+   },
+   "ranges": {
+    "value": "1 to 999"
+   },
+   "example": "track.select t=7\ntrack.mode v=3\naudio.recIn value=5",
+   "see": [
+    "audio.recOut",
+    "audio.recCount",
+    "audio.record"
+   ]
+  },
+  "audio.recOut": {
+   "about": "Sets the bar where a recording stops.",
+   "args": {
+    "value": "The bar, counted from 1. 0 records until `audio.recStop`."
+   },
+   "ranges": {
+    "value": "0, or up to 999"
+   },
+   "notes": "A bar that is not after the start becomes the bar after it.",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.recIn value=5\naudio.recOut value=9",
+   "see": [
+    "audio.recIn",
+    "audio.record"
+   ]
+  },
+  "audio.recCount": {
+   "about": "Sets how many bars of clicks play before a recording starts.",
+   "args": {
+    "value": "The number of bars. It starts at 1, and 0 is no count."
+   },
+   "ranges": {
+    "value": "0 to 4"
+   },
+   "units": {
+    "value": "bars"
+   },
+   "example": "track.select t=7\ntrack.mode v=3\naudio.recCount value=2",
+   "see": [
+    "audio.recIn",
+    "audio.record"
+   ]
+  },
+  "audio.record": {
+   "about": "Records the audio input onto the track, from the bar of `audio.recIn` to the bar of `audio.recOut`. The song plays while it records.",
+   "needs": "an AUDIO track, an audio input, and the browser's permission to use it",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.recIn value=1\naudio.recOut value=5\naudio.record",
+   "see": [
+    "audio.recStop",
+    "audio.recCount",
+    "audio.import"
+   ]
+  },
+  "audio.recStop": {
+   "about": "Stops the recording and the song, and puts the take on the track.",
+   "needs": "a recording that runs",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.record\naudio.recStop",
+   "why": "It needs a recording that runs, and the machine that makes this page has no audio input.",
+   "see": [
+    "audio.record",
+    "audio.recOut"
+   ]
+  },
+  "audio.cube": {
+   "about": "Makes a cube from the selection, or from the clip, for a TABLE operator to play. The cube goes from the start of the sound to its end, and from loud to soft.",
+   "changes": "the song's list `cubes`",
+   "needs": "an AUDIO track with a clip, and fewer than 16 recorded cubes in the song. The sound needs a pitch",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.cube\nsay song.cubes[0].dims",
+   "see": [
+    "table.cube",
+    "cubes",
+    "cube.try"
+   ]
+  },
+  "audio.split": {
+   "about": "Cuts a clip in two. Nothing moves, so it sounds the same until you change one of the parts.",
+   "args": {
+    "at": "The frame of the take where the cut goes. Without it, the start of the selection."
+   },
+   "units": {
+    "at": "frames"
+   },
+   "needs": "an AUDIO track with a clip that plays once",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.split k=0 at=22050\nsay len(song.tracks[7].clips)",
+   "see": [
+    "audio.join",
+    "audio.trim"
+   ]
+  },
+  "audio.join": {
+   "about": "Moves the next clip against the chosen one, with a short crossfade between them.",
+   "args": {
+    "k": "The earlier clip, counted from 0. Without it, the chosen one.",
+    "j": "The later clip, counted from 0. Without it, the next one in the song.",
+    "back": "1 moves the earlier clip toward the later one. Without it, the later clip moves."
+   },
+   "needs": "two clips on the track",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.sample group=\"FLUTE\"\naudio.join k=0 j=1\nsay song.tracks[7].clips[1].fadeIn",
+   "see": [
+    "audio.angle",
+    "audio.split"
+   ]
+  },
+  "audio.angle": {
+   "about": "Sets how long the crossfade of `audio.join` is.",
+   "args": {
+    "value": "The length. It starts at 20, and 0 is a hard cut."
+   },
+   "ranges": {
+    "value": "0 to 500"
+   },
+   "units": {
+    "value": "ms"
+   },
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\naudio.sample group=\"FLUTE\"\naudio.angle value=50\naudio.join k=0 j=1\nsay song.tracks[7].clips[1].fadeIn",
+   "see": [
+    "audio.join"
+   ]
+  },
+  "aud.loop": {
+   "about": "Plays the selected track over and over while you work on its sound, or stops that.",
+   "args": {
+    "on": "`true` starts and `false` stops. Without it, the command switches between the two.",
+    "kind": "What plays: 0 a held note, 1 an arpeggio, 2 the pattern. Without it, the last choice."
+   },
+   "ranges": {
+    "kind": "0 to 2"
+   },
+   "example": "track.select t=2\naud.loop on=true kind=1",
+   "see": [
+    "aud.kind",
+    "aud.stop",
+    "sound.audition"
+   ]
+  },
+  "aud.kind": {
+   "about": "Chooses what `aud.loop` plays.",
+   "args": {
+    "value": "0 a held note, 1 an arpeggio, 2 the pattern. Without it, the next one of the three."
+   },
+   "ranges": {
+    "value": "0 to 2"
+   },
+   "example": "track.select t=2\naud.kind value=2",
+   "see": [
+    "aud.loop",
+    "aud.stop"
+   ]
+  },
+  "aud.stop": {
+   "about": "Stops the loop of `aud.loop` and every note that you are listening to, as the Escape key does.",
+   "needs": "a loop or a note that sounds",
+   "example": "track.select t=2\naud.loop on=true\naud.stop",
+   "see": [
+    "aud.loop",
+    "transport.stop"
+   ]
+  }
+ }
+}

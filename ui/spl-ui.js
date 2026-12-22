@@ -13132,6 +13132,7 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'doc_ask': if (window.S88DocHelp) window.S88DocHelp.pick(true); return; // (doc-help.js)
     case 'toggle_cpu': {
       ui.cpu_open = !ui.cpu_open;
       if (ui.cpu_open) {
@@ -18561,15 +18562,15 @@ async function applyView(v) {
   if (page === 'docs' && window.S88DocPage) { // (a part of the document that is open: there, and the music goes on)
     const D = window.S88DocPage, S = window.S88SysModules, w = S.runtime.workspace;
     S.runtime.docAt = b || '';
-    if (ui.raw_drawer === 'browser' && ui.wb_tab === 'modules' && w && w.type === 'workspace_doc' && w.id === a && D.now) { D.go(b); return; }
+    if (ui.raw_drawer === 'browser' && ui.wb_tab === 'modules' && w && w.type === 'workspace_doc' && w.id === (a || '') && D.now) { D.go(b); return; }
     await D.ready;
     S.stopAll();
     ui.raw_drawer = 'browser';
     ui.wb_tab = 'modules';
     await ensureUnifiedLibIndex();
-    const ws = a && S.findWorkspace(moduleSources(), 'doc', a);
+    const ws = S.findWorkspace(moduleSources(), 'doc', a || '');
     if (ws) S.openWorkspace(ws);
-    else { S.setCategory('learn.docs'); if (a) showS88Toast('There is no document called ' + a); }
+    else { S.openWorkspace(S.findWorkspace(moduleSources(), 'doc', '')); if (a) showS88Toast('There is no document called ' + a); }
   } else if (page === 'library' || page === 'open' || page === 'source' || page === 'rack' || page === 'components') {
     const S = window.S88SysModules;
     if (S) S.stopAll();
@@ -18979,6 +18980,8 @@ function buildRawMenuTree(act) {
       { label: 'Keyboard', radio: true, active: !!ui.raw_kbd_open, onSelect: () => dispatchAction({ do: 'raw_toggle_kbd' }) },
       { label: 'Look', radio: true, active: !!ui.style_open, onSelect: () => dispatchAction({ do: 'toggle_style_pop' }) },
       { label: 'Processor load', radio: true, active: !!ui.cpu_open, onSelect: () => dispatchAction({ do: 'toggle_cpu' }) },
+      { label: 'Manual', onSelect: () => { location.hash = '#/docs'; } },
+      { label: 'Help with a control', onSelect: () => dispatchAction({ do: 'doc_ask' }) },
     ];
   }
 

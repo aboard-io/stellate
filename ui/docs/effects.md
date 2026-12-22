@@ -1,95 +1,443 @@
-# Write an effect and hear it
+# The effect block
 
-<!-- Sounds 7 -->
+<!-- language -->
 
-An effect is a small program the engine runs for every sample, 48,000 times a second or so. You can write one in SPL and hear it a moment later. This page writes three.
+An effect block is a program that changes the sound of a track. The engine runs it once for each sample of the sound, on the left and the right side. The block is compiled when the script runs, and the song keeps the result as a design.
 
-## Something to put it on
+## The form of an effect
+
+```text
+effect NAME
+  about "TEXT"
+  knob NAME = START
+  control KNOB "LABEL" SCALE LOW HIGH "UNIT" "TIP"
+  line NAME = SECONDS
+  state NAME = START
+  STATEMENTS
+end
+```
+
+- The first line has the word `effect` and a name. Put quotation marks around a name with spaces. A name has at most 24 characters.
+- The declarations come next: `about`, the knobs, the delay lines, the states and the lines that describe [the front of the effect](#the-front-of-the-effect).
+- The statements follow them. They run from top to bottom for every sample.
+- `left` and `right` hold the sound that comes in. The values that they hold at the end go out.
+- Functions made with `def` can stand after the statements.
+
+An effect works with numbers only. These parts of SPL work inside it:
+
+- `let`, and setting a name again
+- `if` with `elif` and `else`
+- `repeat` with a fixed number of turns
+- `def` with `return`
+- the operators `+ - * / %`, the comparisons, `and`, `or` and `not`
+
+Strings, maps, `while`, commands, `use` and the form `a ? b : c` do not work inside it. A list works only as [a table of fixed numbers](#controls-and-scales).
+
+A sample is a number from about −1 to 1. Silence is 0. The engine runs 44,100 or 48,000 samples a second, and `sr` holds the number.
+
+### A song to listen with
+
+The cells of this chapter put each effect on a short part. This cell makes a function that writes the part. `bench("KEYS")` writes chords, `bench("DRUMS")` a beat and `bench("BASS")` a bass line.
 
 ```spl
 use "songs"
-song.init
-song.name value="EFFECTS BENCH"
-song.bpm value=104
-song.key value=2
-song.scale value="MINOR"
-setup(2, 0, "KEYS", 66, [0, 0, 12])
-preset.load for="patch" name="FM EP" t=2
-preset.load for="fx" slot=2 name="SMALL HALL"
-phrase.put t=2 bar=1 bars=2 text="[d3,f3,a3]@3 ~@3 [d3,f3,a3]@2 ~@4 c4@2 a3@2 | [bb2,d3,f3]@3 ~@3 [bb2,d3,f3]@2 ~@4 [c3,e3,g3]@4"
+def bench(kind)
+  song.name value="EFFECT BENCH"
+  song.bpm value=104
+  song.key value=2
+  song.scale value="MINOR"
+  if kind == "DRUMS"
+    drums(0, "DRUMS", "CLUB", 72, [0, 0, 0])
+    beat("BEAT", {K: "x.....x...x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 104, 70, 118, 0)
+  elif kind == "BASS"
+    setup(1, 1, "BASS", 66, [0, 0, 0])
+    preset.load for="patch" name="SUB BASS" t=1
+    phrase.put t=1 bar=1 bars=1 text="d2@3 d2@1 ~@2 d2@2 f2@2 ~@2 c2@2 d2@2"
+  else
+    setup(2, 0, "KEYS", 66, [0, 0, 0])
+    preset.load for="patch" name="FM EP" t=2
+    phrase.put t=2 bar=1 bars=2 text="[d3,f3,a3]@3 ~@3 [d3,f3,a3]@2 ~@4 c4@2 a3@2 | [bb2,d3,f3]@3 ~@3 [bb2,d3,f3]@2 ~@4 [c3,e3,g3]@4"
+  end
+end
 ```
 
-## An echo
-
-The block starts `effect` and ends `end`. `left` and `right` are the sound: what they hold at the start came in, and what they hold at the end goes out. A knob reads from 0 to 1.
-
-`line` is a length of tape, here one second of it. `tap` reads some way back along it and `write` puts a sample on. Writing back some of what you read is what makes an echo repeat.
+This effect makes the peaks of the sound round. The block makes the design, and [`design.use`](ref/cmd-design.md#design-use) puts it on the selected track as an insert.
 
 ```spl
+song.init
+bench("BASS")
+effect "WARM"
+  about "Round off the peaks."
+  knob DRIVE = 40
+  knob MIX = 100
+  control DRIVE "Drive" linear 1 8 "x" "How hard the sound is pushed."
+  control MIX "Mix" linear 0 100 "%" "How much of the pushed sound you hear."
+
+  let gain = scaled(DRIVE)
+  let wetL = softLimit(left * gain) / sqrt(gain)
+  let wetR = softLimit(right * gain) / sqrt(gain)
+  left = left + MIX * (wetL - left)
+  right = right + MIX * (wetR - right)
+end
+design.use
+```
+
+Listen for the extra overtones in the bass. The drawing under the cell shows what feeds what.
+
+## Knobs
+
+`knob NAME = START` makes a control. START is a whole number from 0 to 100, and 50 when it is left out. In the statements the name of the knob reads from 0 to 1.
+
+- An effect has at most 16 knobs.
+- A song remembers the value of a knob by its place in the list. When songs use an effect, add a new knob after the others and keep the order.
+- A knob is read-only inside the effect.
+- The engine reads the knobs every 64 samples. The declaration `automation 16` or `automation 32` makes it read them more often. The declaration `automation step` makes the value change at each block of 64 samples without a ramp.
+
+### Turning a knob from a script
+
+`turn`, from [the `effects` library](ref/lib-effects.md#turn), sets a knob of an effect on the selected track. It takes the name in the `knob` line and a whole number from 0 to 100. [`turn_on`](ref/lib-effects.md#turn-on) also takes the track and the insert slot, both counted from 0. Use it when two effects on the track have a knob of the same name.
+
+```spl
+use "widgets"
+let push_ = slider("push_", "Drive", 0, 100, 60)
+let blend = slider("blend", "Mix", 0, 100, 100)
+```
+
+```spl
+use "effects"
+song.init
+bench("BASS")
+effect "WARM TWO"
+  knob DRIVE = 40
+  knob MIX = 100
+  let gain = 1 + 7 * DRIVE
+  for x in stereo
+    let wet = softLimit(x * gain) / sqrt(gain)
+    x = x + MIX * (wet - x)
+  end
+end
+design.use
+turn("DRIVE", push_.value)
+turn("MIX", blend.value)
+```
+
+### Controls and scales
+
+A `control` line gives a knob a label, a range, a unit and a tip. The unit and the tip can be left out. `scaled(KNOB)` returns the value of the knob in that range.
+
+Table: The scales of a control
+
+| Scale | Range | Value of `scaled` |
+| --- | --- | --- |
+| `linear` | LOW below HIGH | Moves evenly from LOW to HIGH. |
+| `exp` | LOW above 0 | Moves by equal ratios. Use it for a frequency or a time. |
+| `steps` | Whole numbers | A whole number. Each number takes an equal part of the travel. |
+| `choice` | Whole numbers | The nearest whole number. The first and last take half as much travel. |
+| `powers` | HIGH is LOW doubled a whole number of times | Moves by doubling: 1, 2, 4, 8. |
+
+A `switch` line is a control with two values. `scaled` returns 1 when the knob is at 50 or above, and 0 below.
+
+A list of 1 to 32 fixed numbers can stand before `[scaled(KNOB)]`. The control must be a `choice`, `steps` or `switch` that starts at 0, and the list needs one number for each place.
+
+```spl
+song.init
+bench("KEYS")
+effect "THREE LEVELS"
+  knob LEVEL = 50
+  control LEVEL "Level" choice 0 2 "" "Loud, half or quiet."
+  let gain = [1, 0.5, 0.2][scaled(LEVEL)]
+  left = left * gain
+  right = right * gain
+end
+design.use
+```
+
+## Both sides at once
+
+`for x in stereo` runs its statements for the left side and then for the right. The name after `for` stands for the sample of that side. A `state` or a `line` declared at the start of the loop is separate for each side.
+
+This is a low-pass filter made from its sums. `prewarp(hz)` returns the coefficient that such a filter needs for a cutoff.
+
+```spl
+song.init
+bench("KEYS")
+effect SMOOTH
+  knob CUTOFF = 50
+  control CUTOFF "Cutoff" exp 20 20000 "Hz"
+  let g = prewarp(scaled(CUTOFF))
+  let amount = g / (1 + g)
+  for x in stereo
+    state memory = 0
+    let change = (x - memory) * amount
+    x = memory + change
+    memory = x + change
+  end
+end
+design.use
+```
+
+The loop stands at the top level of the effect. `mono()`, on a line of its own before everything else, replaces both sides by their average.
+
+## States and delay lines
+
+`state NAME = START` keeps one number from each sample to the next. `line NAME = SECONDS` keeps a length of sound. An effect has at most 8 lines, with 25.6 seconds in all.
+
+- `write(line, signal)` puts a sample on the line. It stands on a line of its own.
+- `tap(line, seconds)` returns the sample that was written that long ago.
+- Write each line once for each sample, and not inside an `if`. To write silence, write 0.
+- Read a line as often as you like.
+
+This echo has a state that makes each repeat duller than the one before.
+
+```spl
+song.init
+bench("KEYS")
+effect "TWO REPEATS"
+  knob TIME = 40
+  knob AGAIN = 45
+  control TIME "Time" linear 60 900 "ms"
+  line tape = 1
+  state dull = 0
+  let back = tap(tape, scaled(TIME) / 1000)
+  dull = dull + 0.3 * (back - dull)
+  write(tape, (left + right) / 2 + dull * AGAIN)
+  left = left + back * 0.6
+  right = right + back * 0.6
+end
+design.use
+```
+
+Listen for the high frequencies, which fade first.
+
+Table: Ways to read a line
+
+| Function | Use |
+| --- | --- |
+| `tap(line, seconds)` | A delay given in seconds. |
+| `tapSamples(line, samples)` | A delay given in samples. A fraction reads on a straight line between two samples. |
+| `cubicTap(line, samples)` | The same on a curve. Use it for a line that moves or rings, such as a string. |
+| `blockTap(line, samples)` | A long delay at a lower cost. It reads the line as it was before this block of 64 samples. |
+| `delaySamples(line, signal, samples)` | Writes and reads a line that nothing else uses. |
+| `feedbackDelay(line, signal, samples, feedback, damping)` | A short delay that feeds itself. Feedback is −1 to 1 and damping is 0 to 1. It returns the delayed sound alone. |
+
+`delaySamples` and `feedbackDelay` need one of the first four lines. If an effect uses `blockTap`, it uses `blockTap` for every read, and each read comes before the `write`.
+
+### Moving a delay without a click
+
+`glide(target, amount)` returns a value that goes part of the way to its target at each sample. The amount is a fixed number above 0 and at most 1. Put it around a delay that a knob sets. The pitch then bends while the knob moves.
+
+```spl
+let distance_ = slider("distance_", "Time", 0, 100, 45)
+let again_ = slider("again_", "Repeats", 0, 100, 55)
+```
+
+```spl
+song.init
+bench("KEYS")
 effect "PORCH ECHO"
   about "Two heads on one tape, the right a little later than the left."
   knob TIME = 45
   knob REPEATS = 55
-  knob ECHO = 60
-  control TIME "Time" linear 60 600 "ms" "How long until the first repeat."
+  control TIME "Time" linear 60 600 "ms" "The time until the first repeat."
   control REPEATS "Repeats" linear 0 90 "%" "How much of each repeat goes round again."
-  control ECHO "Echo" linear 0 100 "%" "How loud the repeats are."
   line tape = 1.0
-
-  let distance = glide((0.06 + TIME * 0.54) * sr, 0.0005)
-  let near = tap(tape, distance)
-  let far = tap(tape, distance * 1.5)
+  let distance = glide(scaled(TIME) * sr / 1000, 0.0005)
+  let near = tapSamples(tape, distance)
+  let far = tapSamples(tape, distance * 1.5)
   write(tape, (left + right) * 0.5 + near * REPEATS * 0.9)
-
-  left = left + near * ECHO
-  right = right + far * ECHO
+  left = left + near * 0.6
+  right = right + far * 0.6
 end
+design.use
+turn("TIME", distance_.value)
+turn("REPEATS", again_.value)
 ```
 
-The picture shows what feeds what. The dashed line is the one that goes backwards: that is the repeat.
+`lag(signal, amount)` does the same for a signal that changes at every sample. It starts from 0. `slideKnob(KNOB)` moves a knob evenly across each block, for use with `automation step`.
 
-The script made the program. This box puts it on the track.
+Read [Echo](#/source/effects/echo), [Tape](#/source/effects/tape), [Flanger](#/source/effects/flanger) and [Plucked string](#/source/effects/plucked-string) for larger effects made of lines.
+
+## Filters
+
+`lowpass`, `highpass`, `bandpass` and `allpass` take a frequency in Hz and a Q from 0.1 to 128. They have two forms.
+
+- With two arguments, on a line of its own, the filter works on both sides. These lines come before the first `let`.
+- With the signal as a first argument, in a `let`, the filter works on that signal and returns the result.
 
 ```spl
-track.select t=2
+song.init
+bench("DRUMS")
+effect "RADIO"
+  knob NARROW = 60
+  highpass(200 + 600 * NARROW, 0.7)
+  lowpass(6000 - 3500 * NARROW, 0.7)
+end
 design.use
 ```
 
-## Hands on it
-
-`turn` moves an effect's control by its name, from 0 to 100.
+This effect adds a bright copy of the high frequencies and leaves the rest alone.
 
 ```spl
-use "widgets"
-use "effects"
-let time = knob("time", "Time", 0, 100, 45)
-let again = knob("again", "Repeats", 0, 100, 55)
-let loud = knob("loud", "Echo", 0, 100, 60)
+song.init
+bench("DRUMS")
+effect "SPARKLE"
+  knob AMOUNT = 30
+  let highL = highpass(left, 4000, 0.7)
+  let highR = highpass(right, 4000, 0.7)
+  left = left + saturate(highL * 3) * AMOUNT
+  right = right + saturate(highR * 3) * AMOUNT
+end
+design.use
 ```
 
+The frequency and Q of these filters can come from numbers and knobs, but not from the sound or from a value that moves at every sample. For a cutoff that moves at every sample, use `svfLow`, `svfBand`, `svfHigh` or `svfNotch`. They take a signal, a cutoff in Hz and a resonance from 0 to 1.
+
 ```spl
-track.select t=2
-turn("TIME", time.value)
-turn("REPEATS", again.value)
-turn("ECHO", loud.value)
+song.init
+bench("KEYS")
+effect "SLOW SWEEP"
+  knob WIDTH = 60
+  let hz = 700 * exp2(2 * WIDTH * sinTurns(beatPhase(8)))
+  let l = svfLow(left, hz, 0.5)
+  let r = svfLow(right, hz, 0.5)
+  left = l
+  right = r
+end
+design.use
 ```
 
-Drag TIME while it plays. The pitch bends, as it does when you lean on a real tape, because `glide` moves the head instead of jumping it.
+The forms with `When`, such as `lowpassWhen(gate, signal, hz, q)`, hold the filter still while the gate is 0. Read [Wah](#/source/effects/wah), [Formant](#/source/effects/formant) and [ZDF ladder](#/source/effects/zdf-ladder).
 
-## A wavefolder
+## Phases and the beat
 
-A distortion that turns back on itself. When the wave reaches the limit it reverses, so louder means more corners and more overtones.
+A phase is a number that rises from 0 to 1 and starts again. `sinTurns(phase)` turns it into a sine wave from −1 to 1.
+
+`beatPhase(beats)` goes round once in that many beats, in time with the song. It goes on when the song stops. `songPhase(beats)` is the same while the song plays, and −1 when it does not. The shortest time is 1/16 of a beat. `phaseHz(hz)` runs at its own rate.
 
 ```spl
+song.init
+bench("KEYS")
+effect "ROCKING"
+  knob DEPTH = 70
+  let phase = beatPhase(2)
+  let side = sinTurns(phase) * DEPTH
+  left = left * (1 - max(0, side))
+  right = right * (1 + min(0, side))
+end
+design.use
+```
+
+Listen for the sound moving from one side to the other once every two beats.
+
+`stepMask("x..x", step)` returns 1 when the step has an `x` and 0 when it has a full stop. The text has 1 to 32 marks, and the step goes round at its end. `lag` takes the click off each edge of this gate.
+
+```spl
+song.init
+bench("KEYS")
+effect "GATE THREES"
+  knob DEPTH = 90
+  let step = floor(beatPhase(4) * 16)
+  let open = lag(stepMask("x..x..x...x..x..", step), 0.01)
+  let gain = 1 - DEPTH * (1 - open)
+  left = left * gain
+  right = right * gain
+end
+design.use
+```
+
+Read [Tremolo](#/source/effects/tremolo), [Trance gate](#/source/effects/trance-gate) and [Autopan](#/source/effects/autopan).
+
+## Levels
+
+These four functions measure a level and act on it:
+
+- `toDb(x)` returns the level of a sample in decibels.
+- `fromDb(db)` returns the number to multiply by.
+- `follow(signal, attackMs, releaseMs)` returns a level that rises and falls at the speeds you give.
+- `peakHold(signal, releaseMs)` returns the last peak, which falls away.
+
+Together they make a compressor.
+
+```spl
+song.init
+bench("DRUMS")
+effect "SQUEEZE"
+  knob THRESH = 50
+  knob RATIO = 40
+  control THRESH "Threshold" linear -48 0 "dB"
+  control RATIO "Ratio" exp 1 20 ":1"
+  let level = follow(max(abs(left), abs(right)), 5, 120)
+  let over = max(0, toDb(level) - scaled(THRESH))
+  let gain = fromDb(over * (1 / scaled(RATIO) - 1))
+  left = left * gain
+  right = right * gain
+end
+design.use
+```
+
+### Looking ahead
+
+`lookahead KNOB`, among the declarations, delays the sound by the value of a knob. The gain can then fall before a peak arrives. The knob needs a `linear` control in `"ms"` within 1 to 50. Measure `left` and `right`, and send out `delayedLeft` and `delayedRight`. The mixer delays the other tracks by the same time. A lookahead uses two of the eight delay lines.
+
+```spl
+song.init
+bench("DRUMS")
+effect "CEILING"
+  knob LOOK = 40
+  control LOOK "Look ahead" linear 1 10 "ms"
+  lookahead LOOK
+  let peak = peakHold(max(abs(left), abs(right)), 80)
+  let gain = follow(min(1, 0.25 / max(peak, 0.0001)), 1, 1)
+  left = delayedLeft * gain
+  right = delayedRight * gain
+end
+design.use
+```
+
+Read [Compressor](#/source/effects/compressor), [Noise gate](#/source/effects/noise-gate), [De-esser](#/source/effects/de-esser) and [Look comp](#/source/effects/look-comp).
+
+## Functions and copies
+
+A `def` takes numbers or lines, and ends with a `return` and a value. A `def` and a `repeat` can declare states and lines on their first lines. Each call and each turn then has its own copies. `repeat` takes a fixed number from 0 to 64, and `as` names the count, which starts at 0.
+
+```spl
+song.init
+bench("DRUMS")
+effect "THREE STRINGS"
+  knob RING = 70
+  let hit = (left + right) / 2
+  let total = 0
+  repeat 3 as i
+    total = total + string(hit, 110 * pow(2, i * 7 / 12), 0.9 + 0.095 * RING)
+  end
+  left = left * 0.5 + total * 0.4
+  right = right * 0.5 + total * 0.4
+
+  def string(x, hz, ring)
+    line loop = 0.03
+    state dark = 0
+    let y = cubicTap(loop, sr / hz)
+    dark = dark + (y - dark) * 0.5
+    write(loop, softLimit(x + dark * ring))
+    return y
+  end
+end
+design.use
+```
+
+Listen for the three pitches that ring after each drum. A copy counts towards the limits: three calls of a function with one line use three lines. A function that calls others goes at most 8 deep. Read [Eight strings](#/source/effects/eight-strings).
+
+This one is a wavefolder. When the wave passes the limit, it turns back.
+
+```spl
+song.init
+bench("BASS")
 effect "PAPER FOLD"
   about "Fold the wave back each time it meets the edge."
   knob DRIVE = 35
-  knob MIX = 80
-  control DRIVE "Drive" linear 1 10 "x" "Push the wave past its limits."
-  control MIX "Mix" linear 0 100 "%" "Blend the folded wave with the original."
   let gain = 1 + 9 * DRIVE
-  left = left + MIX * (fold(left * gain) - left)
-  right = right + MIX * (fold(right * gain) - right)
+  left = fold(left * gain) * 0.6
+  right = fold(right * gain) * 0.6
   def fold(x)
     let t = (x + 1) % 4
     if t > 2
@@ -98,35 +446,376 @@ effect "PAPER FOLD"
     return t - 1
   end
 end
+design.use
 ```
 
-Give it a bass line to chew. An effect and the song that uses it can sit in one box, so this is a whole piece you could send to somebody.
+## Oversampling
+
+Distortion makes overtones above the highest frequency that the sample rate can hold. They fold back as other pitches, which is called aliasing. The block `oversample 4` runs its statements four times for each sample. It has a filter on the way in and on the way out. The rate is 2, 4 or 8.
 
 ```spl
 song.init
-song.name value="FOLDED BASS"
-song.bpm value=118
-effect "PAPER FOLD"
-  knob DRIVE = 35
-  let gain = 1 + 9 * DRIVE
-  left = fold(left * gain)
-  right = fold(right * gain)
-  def fold(x)
-    let t = (x + 1) % 4
-    if t > 2
-      t = 4 - t
-    end
-    return (t - 1) * 0.6
+bench("BASS")
+effect "CLEAN DIRT"
+  knob DRIVE = 60
+  let gain = 1 + 30 * DRIVE * DRIVE
+  oversample 4
+    left = saturate(left * gain)
+    right = saturate(right * gain)
   end
+  left = left * 0.6
+  right = right * 0.6
 end
-setup(1, 1, "BASS", 60, [0, 0, 6])
-preset.load for="patch" name="SUB BASS" t=1
 design.use
-phrase.put t=1 bar=1 bars=1 text="d2@3 d2@1 ~@2 d2@2 f2@2 ~@2 c2@2 d2@2"
-drums(0, "KIT", "ELECTRO", 70, [0, 0, 8])
-beat("BROKEN", {K: "x.....x...x.....", S: "....x.......x..x", H: "x.x.x.xxx.x.x.x."}, 100, 64, 118, 0)
 ```
 
-## The ones that ship
+- Inside the block, `sr` is the higher rate.
+- Keep delay lines, `write`, `glide` and the clocks of the song outside the block.
+- The filters delay the sound by 3 samples at 2, by 5 at 4 and by 6 at 8. The mixer delays the other tracks to match.
+- To mix in the dry sound, do it before the `end` of the block. The dry sound then has the same delay.
+- A block sets `left`, `right` or a name made before it. An oversample block cannot stand inside another one.
 
-Every effect in the machine's list is a script like these. Read [the tape](#/source/effects/tape), [the ring modulator](#/source/effects/ring-mod) or [three combs](#/source/effects/three-combs) in the Library, and change them.
+`softClip(gain, bias, rate)` and `waveFold(gain, bias, rate)` have their own oversampling. Each stands on a line of its own before the first `let`, works on both sides, and takes a rate of 1, 2, 4 or 8. Read [Fuzz 2X](#/source/effects/fuzz-2x) and [Folder 2X](#/source/effects/folder-2x).
+
+## Bands
+
+`bands(count, lowHz, highHz, q, stages)` divides the sound, with both sides added, into 1 to 32 bands. One or two stages set how narrow a band is. `mixBands(bands, mix, gain)` puts the bands back. It is needed once.
+
+A loop `for i in NAME` runs once for each band, from 0 at the lowest. It sets `pan`, from −1 on the left to 1 on the right. `let x = bandState(0)` in the loop keeps a number for each band. The loop runs once in each block of 64 samples.
+
+```spl
+song.init
+bench("KEYS")
+effect "BAND PAIRS"
+  knob WIDTH = 70
+  signal buzz
+  scope bands
+  let sound = bands(8, 120, 7200, 2.6, 1)
+  for i in sound
+    pan = (2 * (i % 2) - 1) * WIDTH
+  end
+  mixBands(sound, 1, 1)
+end
+design.use
+```
+
+Listen for the odd bands on one side and the even bands on the other.
+
+Each function returns a new set of bands. A vocoder uses `keyBands` to divide Input B, `bandLevels` to measure the bands of the track, and `multiplyBands` to put one on the other. Four sets can be in use at once. Read `left` and `right` in other statements only after `mixBands`. Read [Chaos vocoder](#/source/effects/chaos-vocoder) and [Band shuffle](#/source/effects/band-shuffle).
+
+## Notes and a second input
+
+Table: What an effect can read
+
+| Name | Value |
+| --- | --- |
+| `left`, `right` | The sample that came in. |
+| `sr` | The samples in a second. |
+| `bpm` | The tempo of the song. |
+| `pos` | The place in the song, in steps. |
+| `trackNote` | The key of the newest note on the track. 60 is middle C. −1 before the first note. |
+| `trackGate` | 1 while a key is held, and 0 when none is. |
+| `trackVelocity` | The velocity of the newest note, 0 to 1. |
+| `inputB` | The sound of the track that is chosen as the second input. |
+| `hasInputB` | Whether a second input is chosen. |
+| `delayedLeft`, `delayedRight` | The sound after `lookahead`. |
+
+[`insert.key`](ref/cmd-insert.md#insert-key) chooses the track of the second input.
+
+This effect multiplies the sound by a sine wave that follows the notes of the track.
+
+```spl
+song.init
+bench("BASS")
+effect "TUNED RING"
+  knob MIX = 50
+  let hz = 220
+  if trackNote >= 0
+    hz = 440 * pow(2, (trackNote - 69) / 12)
+  end
+  let turn = phaseHz(hz * 1.5)
+  let wave = sinTurns(turn)
+  left = left + MIX * (left * wave - left)
+  right = right + MIX * (right * wave - right)
+end
+design.use
+```
+
+Read [Second string](#/source/effects/string), [Key swell](#/source/effects/key-swell) and [Duck](#/source/effects/duck).
+
+## The front of the effect
+
+These lines say how the effect looks and how it is tried out. They take no time in the engine. They come before the statements, and a line that names a knob comes after that `knob` line. The effect editor and the mixer of the full machine show all of them. The track view of the Studio shows the knobs by their names, from 0 to 100.
+
+Table: The lines that describe the front
+
+| Line | What it sets |
+| --- | --- |
+| `about "TEXT"` | What the effect does, in at most 160 characters. |
+| `faceplate "TEXT"` | The name on the panel, in at most 24 characters. |
+| `control KNOB "LABEL" SCALE LOW HIGH "UNIT" "TIP"` | A label of 1 to 16 characters, a scale, a unit of at most 5 characters and a tip of at most 140. |
+| `switch KNOB "LABEL" "TIP"` | The knob as a switch, which is on from 50. |
+| `mark KNOB 50 "TEXT"` | A word of at most 8 characters, shown when the knob is at that place. |
+| `group "TEXT"` | A heading over the controls that follow it. |
+| `meter level` | A level meter beside the power button. |
+| `picture KIND` | A drawing of what the effect does: `taps`, `response`, `transfer`, `cycle` or `field`. |
+| `handle KNOB ROLE` | A knob that you drag in the picture. The role is `across`, `up`, `shade` or `width`. |
+| `cube KNOB RULE KNOB RULE KNOB RULE` | Three knobs as a cube. The rule says how each is spaced: `step`, `oct`, `db`, `time`, `decay`, `slope` or `lin`. |
+| `signal hit 8 beats from beat 1` | The test sound: `hit` for a burst or `buzz` for a steady tone. The beats, 1 to 16, and the first beat can be left out. |
+| `scope 160 ms` | What the trace shows. The other forms are `scope wave 16 ms`, `scope stereo`, `scope bands`, `scope spectrum 5000 Hz` and `scope partials KNOB`. |
+
+An effect with a `picture` line needs one to three `handle` lines, each with its own role and its own knob. [The picture on an effect](pictures.md#the-picture-on-an-effect) says how to choose one.
+
+```spl
+song.init
+bench("DRUMS")
+effect "SLAP"
+  about "One echo and its repeats."
+  knob TIME = 25
+  knob FEEDBACK = 40
+  faceplate "Slap"
+  meter level
+  signal hit 4 beats
+  scope 500 ms
+  group "Echo"
+  control TIME "Delay" linear 20 500 "ms" "The time until the repeat."
+  control FEEDBACK "Repeats" linear 0 90 "%" "How much of each echo goes back."
+  mark FEEDBACK 0 "Once"
+  picture taps
+  handle TIME across
+  handle FEEDBACK up
+  line echo = 1
+  let back = tap(echo, scaled(TIME) / 1000)
+  write(echo, (left + right) * 0.5 + back * FEEDBACK * 0.9)
+  left = left + back * 0.6
+  right = right + back * 0.6
+end
+design.use
+```
+
+## A patch instead of a program
+
+[`design.dsp`](ref/cmd-design.md#design-dsp) makes an effect from nodes and wires. `design.tool value=2` chooses the effect tool first. A node is a list of its name, its kind, its place on the board and its settings. A wire is a list of a node, its output, another node and its input. [Sound program nodes](ref/words-dsp.md) lists every kind of node.
+
+This patch changes the left and the right side over.
+
+```spl
+song.init
+bench("KEYS")
+design.tool value=2
+design.dsp name="SWAP" knobs=["P1", "P2", "P3", "P4"] nodes=[
+  ["input", "IN", 30, 100],
+  ["output", "OUT", 240, 100]
+] wires=[
+  ["input", "L", "output", "R"],
+  ["input", "R", "output", "L"]
+]
+track.select t=2
+design.use
+```
+
+Read [the tremolo patch](#/source/effects/patch-tremolo).
+
+## Functions of an effect
+
+A function that keeps a memory needs a `let` of its own, outside any `if`: write `let turn = phaseHz(5)` and then `sinTurns(turn)`. The table marks these functions with "Yes". [Words in an effect block](ref/words-effect.md) lists every word with its arguments.
+
+Table: Controls
+
+| Function | Own `let` | Returns |
+| --- | --- | --- |
+| `scaled(KNOB)` | No | The value of the knob in the range of its `control` line. |
+| `slideKnob(KNOB)` | Yes | The knob, moved evenly across each block. |
+| `glide(target, amount)` | Yes | A value that moves towards its target. It is never below 0. |
+| `lag(signal, amount)` | Yes | A signal that moves towards its input, from 0. The amount is a fixed number from 0 to 1. |
+
+Table: Filters
+
+| Function | Own `let` | Returns |
+| --- | --- | --- |
+| `lowpass(signal, hz, q)`, `highpass`, `bandpass`, `allpass` | Yes | The filtered signal. Without the signal, filters both sides and returns nothing. |
+| `lowpassWhen(gate, signal, hz, q)`, `highpassWhen`, `bandpassWhen`, `allpassWhen` | Yes | The filtered signal, with the filter held still while the gate is 0. |
+| `svfLow(signal, hz, resonance)`, `svfBand`, `svfHigh`, `svfNotch` | Yes | The filtered signal. The cutoff can move at every sample. |
+| `prewarp(hz)` | No | The coefficient of a filter that you write yourself. |
+
+Table: Shaping
+
+| Function | Own `let` | Returns |
+| --- | --- | --- |
+| `saturate(x)` | No | The value with rounded peaks, within −1 to 1. |
+| `softLimit(x)` | No | The value with rounded peaks, which reach 1 at an input of 3. |
+| `cubicSat(x)` | No | The value rounded by a cubic curve, within −1 to 1. |
+| `softClip(gain, bias, rate)`, `waveFold(gain, bias, rate)` | A line of its own | Nothing. Clips or folds both sides. |
+| `roundAway(x)` | No | The nearest whole number. A half goes away from 0. |
+| `mono()` | A line of its own | Nothing. Makes both sides their average. |
+
+Table: Clocks and waves
+
+| Function | Own `let` | Returns |
+| --- | --- | --- |
+| `beatPhase(beats)` | No | A phase in time with the song, which goes on when the song stops. |
+| `songPhase(beats)` | No | The same while the song plays, and −1 when it does not. |
+| `beatCycle(beats)` | No | How many turns have gone by, as a whole number. |
+| `blockPhase(beats)` | No | The phase at the end of each block of 64 samples. Use it with bands. |
+| `syncPhase(beats, hz)` | Yes | A phase that follows the song, or runs at `hz` when `beats` is 0. |
+| `phaseHz(hz)` | Yes | A phase at its own rate. |
+| `phaseFrom(hz, start)` | Yes | The same, from a starting place. |
+| `phaseStep(turns)` | Yes | A phase that moves by so many turns for each sample. |
+| `blockPhaseHz(hz)` | Yes | A slow phase, moved once in each block. |
+| `tickHz(hz)` | No | 1 in each block in which a tick falls, and 0 in the others. |
+| `sinTurns(phase)`, `cosTurns(phase)` | No | A sine or a cosine wave from a phase. |
+| `fastSinTurns(phase)` | No | A sine wave that is less exact and costs less. |
+| `stepMask("x..x", step)` | No | 1 on the marked steps. |
+
+Table: Levels
+
+| Function | Own `let` | Returns |
+| --- | --- | --- |
+| `toDb(x)` | No | The level in decibels. Silence is about −600. |
+| `fromDb(db)` | No | The number to multiply by. |
+| `exp2(octaves)` | No | 2 to that power, the ratio of so many octaves. |
+| `follow(signal, attackMs, releaseMs)` | Yes | The level of the signal, smoothed. |
+| `peakHold(signal, releaseMs)` | Yes | The last peak, falling away. |
+| `sampleHold(signal, trigger)` | Yes | The signal as it was when the trigger last rose. |
+
+Table: Noise
+
+| Function | Own `let` | Returns |
+| --- | --- | --- |
+| `noise(seed)` | Yes | A new number from −1 to 1 at each sample. |
+| `noiseHz(seed, hz)` | Yes | A new number that many times a second. |
+| `noiseBlock(seed)` | Yes | Noise from a stream that every call with the same seed shares. |
+| `nextSeed(bits)` | No | The seed after this one. |
+| `seedNoise(bits)` | No | The number that a seed gives. |
+
+A seed is a whole number from 0 to 4294967295. The same seed gives the same noise.
+
+Table: Bands
+
+| Function | Own `let` | Returns |
+| --- | --- | --- |
+| `bands(count, lowHz, highHz, q, stages)` | Yes | The sound, divided. |
+| `keyBands(bands, fallback)` | Yes | Input B, divided the same way. Without an input, the fallback: `levelled` or `sawPair`. |
+| `levelled(ms, floor, gain)` | In `keyBands` | The track itself, with its level made even. |
+| `sawPair(note, detune, noise, gain)` | In `keyBands` | Two saw waves at the note of the track, with noise. |
+| `bandLevels(bands, attackMs, releaseMs)` | Yes | How loud each band is. |
+| `multiplyBands(a, b)` | Yes | One set multiplied by another of the same count. |
+| `rotateBands(bands, shift)` | Yes | The bands moved round, with the highest going to the lowest. |
+| `bandState(start)` | Yes, in the loop | A number kept for each band. |
+| `mixBands(bands, mix, gain)` | A line of its own | Nothing. Puts the bands back. Two more numbers, a frequency and a level, add the high frequencies of the original. |
+
+These functions of SPL also work:
+
+- [`min`](ref/functions.md#min) and [`max`](ref/functions.md#max), with 2 to 8 values
+- `floor`, `round`, `ceil`, `abs`, `sign`, `sqrt` and `clamp`
+- `sin`, `cos`, `tan`, `exp`, `log`, `log2` and `pow`
+- `float32`
+
+`float32` rounds a number to 32 bits.
+
+## Values at the edges
+
+- A number divided by a fixed 0 is an error. A number divided by a value that becomes 0 gives 0.
+- `pow` of a negative number gives 0.
+- Both sides of an `if` are worked out, and the condition chooses. An `if` does not save time.
+- A name made inside an `if`, a `repeat` or a `def` does not exist outside it.
+- An empty effect lets the sound through.
+- A delay longer than its line is held to the length of the line.
+
+## Limits
+
+Table: The limits of an effect
+
+| Part | Most |
+| --- | --- |
+| Knobs | 16 |
+| Delay lines | 8, with 25.6 seconds in all |
+| Filters | 16, each for both sides |
+| Turns of a `repeat` | 64 |
+| Sets of bands in use at once | 4, each of up to 32 bands |
+| Clocks | 8, or 6 with `lookahead` |
+| Instructions after compiling | 1024 |
+| Cost | 1536 cycles |
+
+The effect editor of the full machine shows the cost in cycles. An effect that does not fit is refused when the script runs, and the message says what ran out. The effects of a song share the processor with the voices: see [Memory and the budget](memory.md).
+
+## Errors
+
+An error names the line inside the block. These are common ones.
+
+A string has no meaning in an effect.
+
+```text wrong
+effect A
+  let word = "loud"
+end
+```
+
+```result
+Line 2: AN EFFECT IS NUMBERS ONLY
+```
+
+A line can be written once for each sample.
+
+```text wrong
+effect A
+  line tape = 1
+  write(tape, left)
+  write(tape, right)
+end
+```
+
+```result
+Line 4: tape is already written on line 3. Write each line ONCE A SAMPLE.
+```
+
+A function that keeps a memory cannot stand inside a branch.
+
+```text wrong
+effect A
+  if left > 0
+    let soft = lag(left, 0.1)
+    left = soft
+  end
+end
+```
+
+```result
+Line 3: Use let value = lag(...) on a line of its own, outside a branch.
+```
+
+The declarations come before the statements.
+
+```text wrong
+effect A
+  left = left * 0.5
+  knob LEVEL = 50
+end
+```
+
+```result
+Line 3: THE KNOBS, LINES AND STATES COME FIRST
+```
+
+`repeat` needs a fixed number, because the compiler writes the turns out.
+
+```text wrong
+effect A
+  knob MANY = 50
+  repeat MANY * 8
+    left = left * 0.9
+  end
+end
+```
+
+```result
+Line 3: REPEAT IN AN EFFECT: A NUMBER, 0 TO 64 (IT IS WRITTEN OUT)
+```
+
+## Related topics
+
+- [Insert effects](ref/ref-inserts.md): the effects that STELLATE has, with their controls.
+- [Mixing](mixing.md): inserts, sends and the order of the signal.
+- [Words in an effect block](ref/words-effect.md): every word and its arguments.
+- [Panels and controls](panels.md): the other places where a script makes controls.
+- [Writing a library](libraries.md): how to share an effect.

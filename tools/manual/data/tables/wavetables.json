@@ -1,0 +1,159 @@
+{
+ "items": {
+  "Basic": {
+   "about": "Holds plain waves that go from few harmonics to many, for a sweep that opens as a filter does.",
+   "see": [
+    "op.table",
+    "wavetables:PWM",
+    "wavetables:Additive"
+   ]
+  },
+  "PWM": {
+   "about": "Holds pulses that go from wide to narrow, for the moving, hollow tone of pulse width.",
+   "see": [
+    "op.table",
+    "wavetables:Basic",
+    "wavetables:Sync"
+   ]
+  },
+  "Sync": {
+   "about": "Holds a wave restarted by another one, with the ratio between them rising along the row. A sweep gives the tearing lead tone of oscillator sync.",
+   "see": [
+    "op.table",
+    "wavetables:PWM",
+    "wavetables:Cube"
+   ]
+  },
+  "Additive": {
+   "about": "Holds sums of sines: odd, even and full series, bell partials and organ drawbars.",
+   "see": [
+    "op.table",
+    "ref-waves",
+    "wavetables:Basic"
+   ]
+  },
+  "Vocal": {
+   "about": "Holds tones with the resonances of vowels, for sounds that seem to speak.",
+   "see": [
+    "op.table",
+    "wavetables:Voices",
+    "filters"
+   ]
+  },
+  "FM": {
+   "about": "Holds pairs of sines that modulate each other. A move along the row makes the modulation stronger.",
+   "see": [
+    "op.table",
+    "wavetables:Digital",
+    "wavetables:Cube"
+   ]
+  },
+  "Digital": {
+   "about": "Holds rough waves of low resolution that differ from frame to frame, so a sweep steps through changes of tone. The two RESO sets sweep a resonance.",
+   "see": [
+    "op.table",
+    "wavetables:FM",
+    "wavetables:Noise"
+   ]
+  },
+  "Noise": {
+   "about": "Holds short loops of noise in different bands, which have a pitch and a rough edge.",
+   "see": [
+    "op.table",
+    "ref-waves",
+    "wavetables:Digital"
+   ]
+  },
+  "Cube": {
+   "about": "Holds cubes made by formula, with a different change on each axis. In VOWEL CUBE, X is the vowel, Y is darker and Z is higher in the head.",
+   "notes": [
+    "The axes of the others: ANALOG CUBE has shape, darker, width. DIGITAL CUBE has harmonics, grit, spread. FM CUBE has ratio, brighter, grit",
+    "ORGAN CUBE has low, middle and high drawbars. FORMANT CUBE has the three resonances of the mouth. SYNC CUBE has ratio, shape, softness. SAMPLED CUBE has instrument, sustain, register"
+   ],
+   "see": [
+    "op.table",
+    "cube.make",
+    "wavetables:Voices",
+    "cubes"
+   ]
+  },
+  "Sampled": {
+   "about": "Holds single waves taken from recordings of instruments, in order from the attack into the held note.",
+   "see": [
+    "op.table",
+    "wavetables:Piano",
+    "wavetables:Strings"
+   ]
+  },
+  "Piano": {
+   "about": "Holds cubes measured from pianos, electric pianos, harpsichord and clavinet. X is the register, Y is how hard the key is struck, and Z is time from the strike to the decay.",
+   "see": [
+    "op.table",
+    "wavetables:Guitars",
+    "models"
+   ]
+  },
+  "Guitars": {
+   "about": "Holds cubes measured from guitars and basses. X is the register, Y is how hard the string is played, and Z is time from the pluck to the decay.",
+   "see": [
+    "op.table",
+    "wavetables:Piano",
+    "models"
+   ]
+  },
+  "Winds": {
+   "about": "Holds cubes measured from saxophones and woodwinds. X is the register, Y is how hard the note is played, and Z is breath, from soft and dark to pushed.",
+   "see": [
+    "op.table",
+    "wavetables:Brass",
+    "models"
+   ]
+  },
+  "Brass": {
+   "about": "Holds cubes measured from brass instruments. X is the register, Y is how hard the note is played, and Z is breath, from soft and dark to pushed.",
+   "see": [
+    "op.table",
+    "wavetables:Winds",
+    "models"
+   ]
+  },
+  "Strings": {
+   "about": "Holds cubes measured from bowed strings. X is the register, Y is how hard the note is played, and Z is the push of the bow. In PIZZ CUBE, Z is time from the pluck.",
+   "see": [
+    "op.table",
+    "wavetables:Voices",
+    "models"
+   ]
+  },
+  "Voices": {
+   "about": "Holds cubes measured from singers. In SUNG VOWEL CUBE, X is the register, Y goes through the vowels and Z is the effort, from breathy to belted.",
+   "see": [
+    "op.table",
+    "wavetables:Vocal",
+    "voices"
+   ]
+  },
+  "OSC": {
+   "about": "Holds the plain waves of the oscillator as sets, so that an operator can move between them. In NOISE, X goes from noise to a wave, Y is the color of the noise and Z picks the wave.",
+   "see": [
+    "op.table",
+    "ref-waves",
+    "wavetables:Basic"
+   ]
+  },
+  "LFO": {
+   "about": "Holds the nine regular shapes of an LFO as frames, so that an LFO can move from one shape to another.",
+   "see": [
+    "lfo.table",
+    "ref-lfo",
+    "modulation"
+   ]
+  }
+ },
+ "about": "Lists the wave sets that a table operator reads, by family, with the number of frames in each.",
+ "intro": "A wave set is a series of short waves, called frames. The operator reads the set at a place, and moving the place changes the tone as the note sounds. A set with one number is a row and moves along **TABLE X**. A set with two or three numbers is a cube and moves along X, Y and Z.",
+ "guide": [
+  "cubes",
+  "sound"
+ ]
+}

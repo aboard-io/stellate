@@ -1,0 +1,866 @@
+# Selection commands
+
+<!-- reference -->
+
+These commands choose notes in the pattern shown now and change the chosen notes together. The commands that start with `sub` divide part of a pattern into versions that take turns.
+
+The commands act on the current pattern of the selected track. Choose notes with `sel.set` or `sel.all`, and then change them. The selection is part of the editor and not of the song, and choosing another pattern leaves it behind. Notes are counted from 0, in the order of the pattern's list.
+
+A command that needs a selection answers `SELECT SOME NOTES FIRST` when there is none.
+
+A SUB is a box in a pattern, some steps wide and some rows high. It has versions of the notes inside it, A, B, C and so on, and each time the pattern plays, the next version sounds. Version A is the notes that were there. The version that is shown is the one you edit. Boxes and versions are counted from 0. A pattern holds up to 8 boxes, and a box up to 16 versions.
+
+Table: Commands on this page
+
+| Command | What it does |
+| --- | --- |
+| [`sel.all`](#sel-all) | Selects every note of the pattern. |
+| [`sel.copy`](#sel-copy) | Copies the selected notes, so that `sel.paste` can add them in another place. |
+| [`sel.cut`](#sel-cut) | Copies the selected notes and removes them from the pattern. |
+| [`sel.delete`](#sel-delete) | Removes the selected notes. |
+| [`sel.dup`](#sel-dup) | Repeats the selected notes after themselves and selects the copies. |
+| [`sel.field`](#sel-field) | Sets one field of each selected note to the same value. |
+| [`sel.flip`](#sel-flip) | Turns the selected notes upside down: the highest becomes the lowest and the lowest the highest. |
+| [`sel.join`](#sel-join) | Joins selected notes on the same key that touch or overlap into one long note, and clears the selection. |
+| [`sel.length`](#sel-length) | Makes the selected notes longer or shorter, and leaves their starts where they are. |
+| [`sel.move`](#sel-move) | Moves the selected notes in time, in pitch, or both. |
+| [`sel.none`](#sel-none) | Clears the selection. |
+| [`sel.nudge`](#sel-nudge) | Moves the selected notes as the arrow keys do. |
+| [`sel.paste`](#sel-paste) | Adds the copied notes after the selected ones, or at the playhead while the song plays, and selects them. |
+| [`sel.quantize`](#sel-quantize) | Puts each selected note exactly on its step, and makes its length a whole number of steps. |
+| [`sel.reverse`](#sel-reverse) | Reverses the order of the selected notes in time. |
+| [`sel.set`](#sel-set) | Selects notes by their place in the pattern's list, in place of the notes that were selected. |
+| [`sel.split`](#sel-split) | Divides each selected note into two notes of half the length, and clears the selection. |
+| [`sel.toggle`](#sel-toggle) | Adds one note to the selection, or takes it out if it was selected. |
+| [`sel.velocity`](#sel-velocity) | Sets the velocity of the selected notes: how hard they are played. |
+| [`sub.add`](#sub-add) | Makes a SUB from a box of steps and rows. |
+| [`sub.addVar`](#sub-addvar) | Adds an empty version after the one that is shown, and shows it. |
+| [`sub.delVar`](#sub-delvar) | Deletes a version of a SUB. |
+| [`sub.dissolve`](#sub-dissolve) | Removes a SUB and keeps the version that is shown as ordinary notes. |
+| [`sub.dupVar`](#sub-dupvar) | Copies the version that is shown, puts the copy after it and shows the copy. |
+| [`sub.move`](#sub-move) | Moves the box of a SUB. |
+| [`sub.moveVar`](#sub-movevar) | Moves a version to another place in the order in which the versions play. |
+| [`sub.pick`](#sub-pick) | Chooses the SUB whose versions the note editor shows. |
+| [`sub.rep`](#sub-rep) | Sets how many times a version plays before the next one takes its turn. |
+| [`sub.resize`](#sub-resize) | Changes the steps and rows that a SUB covers. |
+| [`sub.show`](#sub-show) | Shows a version of a SUB in the pattern, so that you can hear and edit it. |
+
+## sel.all
+
+```text
+sel.all
+```
+
+Selects every note of the pattern.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sel.all
+sel.velocity v=70
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].v: was 100, now 70
+song.tracks[2].patterns[0].notes[1].v: was 100, now 70
+song.tracks[2].patterns[0].notes[2].v: was 100, now 70
+song.tracks[2].patterns[0].notes[3].v: was 100, now 70
+```
+
+See also: [`sel.none`](cmd-select.md#sel-none), [`sel.set`](cmd-select.md#sel-set), [`sel.toggle`](cmd-select.md#sel-toggle).
+
+## sel.copy
+
+```text
+sel.copy
+```
+
+Copies the selected notes, so that `sel.paste` can add them in another place. The pattern does not change.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sel.set idxs=[0, 1]
+sel.copy
+```
+
+The song does not change.
+
+See also: [`sel.paste`](cmd-select.md#sel-paste), [`sel.cut`](cmd-select.md#sel-cut), [`sel.dup`](cmd-select.md#sel-dup).
+
+## sel.cut
+
+```text
+sel.cut
+```
+
+Copies the selected notes and removes them from the pattern.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sel.set idxs=[2, 3]
+sel.cut
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 4, now 2
+```
+
+See also: [`sel.copy`](cmd-select.md#sel-copy), [`sel.paste`](cmd-select.md#sel-paste), [`sel.delete`](cmd-select.md#sel-delete).
+
+## sel.delete
+
+```text
+sel.delete
+```
+
+Removes the selected notes.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sel.set idxs=[3]
+sel.delete
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 4, now 3
+```
+
+See also: [`sel.cut`](cmd-select.md#sel-cut), [`note.remove`](cmd-pattern.md#note-remove), [`pattern.clear`](cmd-pattern.md#pattern-clear).
+
+## sel.dup
+
+```text
+sel.dup
+```
+
+Repeats the selected notes after themselves and selects the copies. Copies that start past the end of the pattern are left out.
+
+```spl alone
+track.select t=1
+note.add notes=[{s: 0, n: 36, l: 2}, {s: 2, n: 48, l: 2}]
+sel.all
+sel.dup
+```
+
+```result
+song.tracks[1].patterns[0].notes length: was 2, now 4
+```
+
+See also: [`sel.copy`](cmd-select.md#sel-copy), [`sel.paste`](cmd-select.md#sel-paste), [`pattern.len`](cmd-pattern.md#pattern-len).
+
+## sel.field
+
+```text
+sel.field k=TEXT value=WHOLE
+```
+
+Sets one field of each selected note to the same value.
+
+Table: Arguments of sel.field
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | string | Yes | v, p, c, r, g, a, rv |  | The field: `"v"` velocity, `"p"` chance, `"c"` condition, `"r"` number of strikes, `"g"` slide, `"a"` accent, or `"rv"` release velocity. |
+| `value` | whole number | Yes |  |  | The value: `v` 1 to 127, `p` 0 to 100, `r` 1 to 8, `g` and `a` 0 or 1, `rv` 0 to 127. For `c`, 0 always plays, 1 to 3 play one time in 2, 3 or 4, 4 plays in a fill and 5 outside a fill. |
+
+> **Note:** A value out of range changes nothing, except for `rv`, which stops at the end of its range.
+
+```spl alone
+track.select t=1
+phrase.put text="c2 eb g c3"
+sel.set idxs=[1, 3]
+sel.field k="p" value=50
+```
+
+```result
+song.tracks[1].patterns[0].notes[1].p: was 100, now 50
+song.tracks[1].patterns[0].notes[3].p: was 100, now 50
+```
+
+See also: [`sel.velocity`](cmd-select.md#sel-velocity), [`note.add`](cmd-pattern.md#note-add), [Notes and the note editor](../notes.md#setting-how-a-note-is-played).
+
+## sel.flip
+
+```text
+sel.flip
+```
+
+Turns the selected notes upside down: the highest becomes the lowest and the lowest the highest. With `track.snap` on, the notes stay in the scale.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g c5"
+sel.all
+sel.flip
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].n: was 60, now 72
+song.tracks[2].patterns[0].notes[1].n: was 63, now 68
+song.tracks[2].patterns[0].notes[2].n: was 67, now 65
+song.tracks[2].patterns[0].notes[3].n: was 72, now 60
+```
+
+See also: [`sel.reverse`](cmd-select.md#sel-reverse), [`phrase.move`](cmd-pattern.md#phrase-move).
+
+## sel.join
+
+```text
+sel.join
+```
+
+Joins selected notes on the same key that touch or overlap into one long note, and clears the selection.
+
+Needs: two or more selected notes on a melodic track.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 c4 g bb"
+sel.all
+sel.join
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 4, now 3
+```
+
+See also: [`sel.split`](cmd-select.md#sel-split), [`sel.length`](cmd-select.md#sel-length).
+
+## sel.length
+
+```text
+sel.length dl=WHOLE
+```
+
+Makes the selected notes longer or shorter, and leaves their starts where they are.
+
+Table: Arguments of sel.length
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `dl` | whole number | Yes |  |  | The number of steps to add. A negative number makes the notes shorter, down to 1 step. |
+
+Errors: `DRUM HITS HAVE NO LENGTH` on a drum track.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sel.all
+sel.length dl=-2
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].l: was 4, now 2
+song.tracks[2].patterns[0].notes[1].l: was 4, now 2
+song.tracks[2].patterns[0].notes[2].l: was 4, now 2
+song.tracks[2].patterns[0].notes[3].l: was 4, now 2
+```
+
+See also: [`sel.join`](cmd-select.md#sel-join), [`sel.split`](cmd-select.md#sel-split), [`note.edit`](cmd-pattern.md#note-edit).
+
+## sel.move
+
+```text
+sel.move dn=WHOLE ds=WHOLE
+```
+
+Moves the selected notes in time, in pitch, or both. They keep their distances from each other in time.
+
+Table: Arguments of sel.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `dn` | whole number | Yes |  |  | The number of semitones, or of pads on a drum track. A negative number moves the notes down. With `track.snap` on, a note goes on to the next note of the scale. |
+| `ds` | whole number | Yes |  |  | The number of steps. A negative number moves the notes earlier. The notes stop at the ends of the pattern. |
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 63, l: 2}]
+sel.all
+sel.move ds=2 dn=12
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].s: was 0, now 2
+song.tracks[2].patterns[0].notes[0].n: was 60, now 72
+song.tracks[2].patterns[0].notes[1].s: was 4, now 6
+song.tracks[2].patterns[0].notes[1].n: was 63, now 75
+```
+
+See also: [`sel.nudge`](cmd-select.md#sel-nudge), [`note.edit`](cmd-pattern.md#note-edit), [`notes.transpose`](cmd-pattern.md#notes-transpose).
+
+## sel.none
+
+```text
+sel.none
+```
+
+Clears the selection. The notes stay in the pattern.
+
+Errors: `NO NOTES ARE SELECTED` when there is no selection.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sel.all
+sel.none
+```
+
+The song does not change.
+
+See also: [`sel.all`](cmd-select.md#sel-all), [`sel.set`](cmd-select.md#sel-set).
+
+## sel.nudge
+
+```text
+sel.nudge [dn=WHOLE] [ds=WHOLE]
+```
+
+Moves the selected notes as the arrow keys do. It does the work of `sel.move`, and either distance can be left out.
+
+Table: Arguments of sel.nudge
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `dn` | whole number | No |  |  | The number of semitones, or of pads on a drum track. A negative number moves the notes down. With `track.snap` on, a note goes on to the next note of the scale. |
+| `ds` | whole number | No |  |  | The number of steps. A negative number moves the notes earlier. The notes stop at the ends of the pattern. |
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sel.set idxs=[0]
+sel.nudge ds=1
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].s: was 0, now 1
+```
+
+See also: [`sel.move`](cmd-select.md#sel-move), [`track.snap`](cmd-track.md#track-snap).
+
+## sel.paste
+
+```text
+sel.paste
+```
+
+Adds the copied notes after the selected ones, or at the playhead while the song plays, and selects them. With no selection and the song stopped, they start at step 0.
+
+Errors: `COPY SOME NOTES FIRST` when nothing was copied. `NO ROOM AFTER THE SELECTION` when they do not fit: clear the selection with `sel.none`. Drum hits paste only into a drum track, and notes only into a melodic one.
+
+```spl alone
+track.select t=2
+phrase.put text="[c4 eb g c5]"
+sel.all
+sel.copy
+pattern.new
+sel.paste
+```
+
+```result
+song.tracks[2].patterns[1].notes length: was 0, now 4
+```
+
+See also: [`sel.copy`](cmd-select.md#sel-copy), [`sel.cut`](cmd-select.md#sel-cut), [`sel.dup`](cmd-select.md#sel-dup).
+
+## sel.quantize
+
+```text
+sel.quantize
+```
+
+Puts each selected note exactly on its step, and makes its length a whole number of steps.
+
+Changes: the fields `o` and `l` of the notes.
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, l: 3.6, o: 20}, {s: 8, n: 63, l: 4.2, o: -12}]
+sel.all
+sel.quantize
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].l: was 3.6, now 4
+song.tracks[2].patterns[0].notes[0].o: was 20, now 0
+song.tracks[2].patterns[0].notes[1].l: was 4.2, now 4
+song.tracks[2].patterns[0].notes[1].o: was -12, now 0
+```
+
+See also: [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [`track.human`](cmd-track.md#track-human).
+
+## sel.reverse
+
+```text
+sel.reverse
+```
+
+Reverses the order of the selected notes in time. Each one keeps its key and its length.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sel.all
+sel.reverse
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].s: was 0, now 12
+song.tracks[2].patterns[0].notes[1].s: was 4, now 8
+song.tracks[2].patterns[0].notes[2].s: was 8, now 4
+song.tracks[2].patterns[0].notes[3].s: was 12, now 0
+```
+
+See also: [`sel.flip`](cmd-select.md#sel-flip), [`phrase.move`](cmd-pattern.md#phrase-move).
+
+## sel.set
+
+```text
+sel.set [add=TRUE] idxs=LIST
+```
+
+Selects notes by their place in the pattern's list, in place of the notes that were selected.
+
+Table: Arguments of sel.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `add` | true or false | No |  |  | `true` keeps the notes that were selected and adds these. Without it, only these are selected. |
+| `idxs` | list | Yes |  |  | The notes: a list of numbers, counted from 0. An empty list clears the selection, and a number with no note is left out. |
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sel.set idxs=[0, 2]
+sel.velocity v=120
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].v: was 100, now 120
+song.tracks[2].patterns[0].notes[2].v: was 100, now 120
+```
+
+See also: [`sel.all`](cmd-select.md#sel-all), [`sel.toggle`](cmd-select.md#sel-toggle), [`sel.none`](cmd-select.md#sel-none).
+
+## sel.split
+
+```text
+sel.split
+```
+
+Divides each selected note into two notes of half the length, and clears the selection. A note shorter than 2 steps stays as it is.
+
+Needs: a melodic track.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sel.set idxs=[3]
+sel.split
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 4, now 5
+```
+
+See also: [`sel.join`](cmd-select.md#sel-join), [`sel.length`](cmd-select.md#sel-length).
+
+## sel.toggle
+
+```text
+sel.toggle i=WHOLE
+```
+
+Adds one note to the selection, or takes it out if it was selected.
+
+Table: Arguments of sel.toggle
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sel.all
+sel.toggle i=0
+sel.delete
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 4, now 1
+```
+
+See also: [`sel.set`](cmd-select.md#sel-set), [`sel.all`](cmd-select.md#sel-all).
+
+## sel.velocity
+
+```text
+sel.velocity v=WHOLE
+```
+
+Sets the velocity of the selected notes: how hard they are played.
+
+Table: Arguments of sel.velocity
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `v` | whole number | Yes | 1 to 127 |  | The velocity. A number out of range becomes the nearest end of the range. |
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sel.set idxs=[1, 3]
+sel.velocity v=60
+```
+
+```result
+song.tracks[2].patterns[0].notes[1].v: was 100, now 60
+song.tracks[2].patterns[0].notes[3].v: was 100, now 60
+```
+
+See also: [`sel.field`](cmd-select.md#sel-field), [`step.velocity`](cmd-pattern.md#step-velocity).
+
+## sub.add
+
+```text
+sub.add hi=WHOLE len=WHOLE lo=WHOLE s=WHOLE
+```
+
+Makes a SUB from a box of steps and rows. The notes inside the box become version A.
+
+Table: Arguments of sub.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `hi` | whole number | Yes |  |  | The highest row of the box, which is inside it. Use 0 and 127 for every row. |
+| `len` | whole number | Yes |  |  | The width of the box in steps, 1 or more. It ends inside the pattern. |
+| `lo` | whole number | Yes |  |  | The lowest row of the box: a key, or a pad on a drum track. |
+| `s` | whole number | Yes |  |  | The first step of the box, counted from 0. |
+
+Errors: `sub.add REFUSED` when the box goes past the pattern, covers part of another SUB, or the pattern has 8 of them.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sub.add s=12 len=4 lo=0 hi=127
+```
+
+```result
+song.tracks[2].patterns[0].subs: added a list of 1
+```
+
+See also: [`sub.addVar`](cmd-select.md#sub-addvar), [`sub.dupVar`](cmd-select.md#sub-dupvar), [`sub.dissolve`](cmd-select.md#sub-dissolve), [`roll.sub`](cmd-pattern.md#roll-sub).
+
+## sub.addVar
+
+```text
+sub.addVar k=WHOLE
+```
+
+Adds an empty version after the one that is shown, and shows it. The notes that you add inside the box then belong to it.
+
+Table: Arguments of sub.addVar
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+
+Needs: fewer than 16 versions in the SUB.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sub.add s=12 len=4 lo=0 hi=127
+sub.addVar k=0
+note.add notes=[{s: 12, n: 72, l: 2}, {s: 14, n: 74, l: 2}]
+say song.tracks[2].patterns[0].notes[4].n
+```
+
+```result
+74
+```
+
+See also: [`sub.dupVar`](cmd-select.md#sub-dupvar), [`sub.show`](cmd-select.md#sub-show), [`sub.rep`](cmd-select.md#sub-rep), [`sub.delVar`](cmd-select.md#sub-delvar).
+
+## sub.delVar
+
+```text
+sub.delVar k=WHOLE v=WHOLE
+```
+
+Deletes a version of a SUB. If it is the one that is shown, the version before it shows.
+
+Table: Arguments of sub.delVar
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+| `v` | whole number | Yes |  |  | The version, counted from 0: 0 is A and 1 is B. |
+
+Needs: two or more versions, because a SUB keeps at least one.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sub.add s=12 len=4 lo=0 hi=127
+sub.addVar k=0
+sub.delVar k=0 v=1
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 3, now 4
+song.tracks[2].patterns[0].subs[0].sel: was 1, now 0
+song.tracks[2].patterns[0].subs[0].vars length: was 2, now 1
+```
+
+See also: [`sub.addVar`](cmd-select.md#sub-addvar), [`sub.dissolve`](cmd-select.md#sub-dissolve).
+
+## sub.dissolve
+
+```text
+sub.dissolve k=WHOLE
+```
+
+Removes a SUB and keeps the version that is shown as ordinary notes. The other versions are lost.
+
+Table: Arguments of sub.dissolve
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sub.add s=12 len=4 lo=0 hi=127
+sub.dissolve k=0
+```
+
+```result
+song.tracks[2].patterns[0].subs: removed
+```
+
+See also: [`sub.add`](cmd-select.md#sub-add), [`sub.show`](cmd-select.md#sub-show).
+
+## sub.dupVar
+
+```text
+sub.dupVar k=WHOLE
+```
+
+Copies the version that is shown, puts the copy after it and shows the copy. Change the copy to make a small variation.
+
+Table: Arguments of sub.dupVar
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+
+Needs: fewer than 16 versions in the SUB.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sub.add s=12 len=4 lo=0 hi=127
+sub.dupVar k=0
+```
+
+```result
+song.tracks[2].patterns[0].subs[0].sel: was 0, now 1
+song.tracks[2].patterns[0].subs[0].vars length: was 1, now 2
+```
+
+See also: [`sub.addVar`](cmd-select.md#sub-addvar), [`sub.show`](cmd-select.md#sub-show).
+
+## sub.move
+
+```text
+sub.move k=WHOLE lo=WHOLE s=WHOLE
+```
+
+Moves the box of a SUB. The notes in the pattern stay where they are: the version that is shown becomes the notes in the new place, and the other versions move with the box.
+
+Table: Arguments of sub.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+| `lo` | whole number | Yes |  |  | The new lowest row. The box keeps its height. |
+| `s` | whole number | Yes |  |  | The new first step, counted from 0. |
+
+Errors: `sub.move REFUSED` when the box goes past the pattern or covers part of another SUB.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sub.add s=8 len=4 lo=48 hi=84
+sub.move k=0 s=12 lo=48
+```
+
+```result
+song.tracks[2].patterns[0].subs[0].s: was 8, now 12
+```
+
+See also: [`sub.resize`](cmd-select.md#sub-resize), [`sub.add`](cmd-select.md#sub-add).
+
+## sub.moveVar
+
+```text
+sub.moveVar k=WHOLE to=WHOLE v=WHOLE
+```
+
+Moves a version to another place in the order in which the versions play.
+
+Table: Arguments of sub.moveVar
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+| `to` | whole number | Yes |  |  | Its new place, counted from 0. |
+| `v` | whole number | Yes |  |  | The version to move, counted from 0. |
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sub.add s=12 len=4 lo=0 hi=127
+sub.addVar k=0
+sub.moveVar k=0 v=1 to=0
+```
+
+```result
+song.tracks[2].patterns[0].subs[0].sel: was 1, now 0
+song.tracks[2].patterns[0].subs[0].vars[0].notes length: was 1, now 0
+song.tracks[2].patterns[0].subs[0].vars[1].notes length: was 0, now 1
+```
+
+See also: [`sub.rep`](cmd-select.md#sub-rep), [`sub.show`](cmd-select.md#sub-show).
+
+## sub.pick
+
+```text
+sub.pick k=WHOLE
+```
+
+Chooses the SUB whose versions the note editor shows.
+
+Table: Arguments of sub.pick
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sub.add s=12 len=4 lo=0 hi=127
+sub.pick k=0
+```
+
+The song does not change.
+
+See also: [`sub.show`](cmd-select.md#sub-show), [`sub.add`](cmd-select.md#sub-add).
+
+## sub.rep
+
+```text
+sub.rep k=WHOLE v=WHOLE value=NUMBER
+```
+
+Sets how many times a version plays before the next one takes its turn.
+
+Table: Arguments of sub.rep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+| `v` | whole number | Yes |  |  | The version, counted from 0: 0 is A and 1 is B. |
+| `value` | number | Yes | 1 to 16 |  | The number of times. With 3 on version A and 1 on B, B plays every fourth time. |
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sub.add s=12 len=4 lo=0 hi=127
+sub.addVar k=0
+sub.rep k=0 v=0 value=3
+```
+
+```result
+song.tracks[2].patterns[0].subs[0].vars[0].rep: was 1, now 3
+```
+
+See also: [`sub.addVar`](cmd-select.md#sub-addvar), [`sub.moveVar`](cmd-select.md#sub-movevar).
+
+## sub.resize
+
+```text
+sub.resize hi=WHOLE k=WHOLE len=WHOLE lo=WHOLE s=WHOLE
+```
+
+Changes the steps and rows that a SUB covers. A note of a hidden version that falls outside the new box is removed.
+
+Table: Arguments of sub.resize
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `hi` | whole number | Yes |  |  | The highest row of the box, which is inside it. Use 0 and 127 for every row. |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+| `len` | whole number | Yes |  |  | The width of the box in steps, 1 or more. It ends inside the pattern. |
+| `lo` | whole number | Yes |  |  | The lowest row of the box: a key, or a pad on a drum track. |
+| `s` | whole number | Yes |  |  | The first step of the box, counted from 0. |
+
+Errors: `sub.resize REFUSED` when the box goes past the pattern or covers part of another SUB.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sub.add s=12 len=4 lo=0 hi=127
+sub.resize k=0 s=8 len=8 lo=0 hi=127
+```
+
+```result
+song.tracks[2].patterns[0].subs[0].s: was 12, now 8
+song.tracks[2].patterns[0].subs[0].len: was 4, now 8
+```
+
+See also: [`sub.move`](cmd-select.md#sub-move), [`sub.add`](cmd-select.md#sub-add).
+
+## sub.show
+
+```text
+sub.show k=WHOLE v=WHOLE
+```
+
+Shows a version of a SUB in the pattern, so that you can hear and edit it. The notes of the version that was shown are kept in the SUB.
+
+Table: Arguments of sub.show
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+| `v` | whole number | Yes |  |  | The version, counted from 0: 0 is A and 1 is B. |
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+sub.add s=12 len=4 lo=0 hi=127
+sub.addVar k=0
+sub.show k=0 v=0
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 3, now 4
+song.tracks[2].patterns[0].subs[0].sel: was 1, now 0
+song.tracks[2].patterns[0].subs[0].vars[0].notes length: was 1, now 0
+```
+
+See also: [`sub.pick`](cmd-select.md#sub-pick), [`sub.addVar`](cmd-select.md#sub-addvar), [`sub.dissolve`](cmd-select.md#sub-dissolve).
+
+## Related topics
+
+- [Notes and the note editor](../notes.md#changing-several-notes-at-once)
+- [Notes and the note editor](../notes.md#giving-part-of-a-pattern-several-versions)
+- [Generative music](../generative.md)

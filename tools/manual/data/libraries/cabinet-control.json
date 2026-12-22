@@ -1,0 +1,107 @@
+{
+ "about": "The cabinet-control library holds the mixers, attenuators and trigger tools of the cabinet modules, with an earlier sequencer and its switch.",
+ "intro": "`use \"cabinet\"` brings this library with the others, and the examples here do that. For a sequencer in a new rack, take `sequencer960` and `shift962` from [cabinet-sequence](lib-cabinet-sequence.md). They cost much less of the voice than the two on this page.",
+ "guide": [
+  "racks"
+ ],
+ "functions": {
+  "seq960": {
+   "about": "Adds the earlier sequencer of eight steps and three rows. It stays for scripts that set its nodes by name.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "rate": "(number) Steps in a second"
+   },
+   "returns": "(map) A map of jacks: inputs `ratecv` in octaves and `reset`, and outputs `rowa`, `rowb`, `rowc`, `clock` and the list `stages`, one gate for each step. The other entries are the ids that `switch962` uses",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"EIGHT STEPS\")\nlet osc = vco921(r, \"VCO\", 1)\nlet seq = seq960(r, \"SEQ\", 6)\nset(\"seq.a3\", \"b\", 0.583)\nset(\"seq.a6\", \"b\", 1)\npatch(seq.rowa, osc.freq1)\npatch(osc.saw, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-sequence:sequencer960",
+    "cabinet-control:switch962"
+   ],
+   "notes": "The knobs A1 to C8 are in octaves. PLAY 1 to PLAY 8 at 0 skip a step."
+  },
+  "switch962": {
+   "about": "Adds the switch for `seq960`. It passes one input at a time and moves on each time the row starts over, so three rows play as one of 24 steps.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "seq": "(map) The sequencer that `seq960` returned"
+   },
+   "returns": "(map) A map of jacks: inputs `in1`, `in2` and `in3`, the output `out`, and the list `stages`, one gate for each input",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"24 STEPS\")\nlet osc = vco921(r, \"VCO\", 1)\nlet seq = seq960(r, \"SEQ\", 8)\nlet sw = switch962(r, \"SWITCH\", seq)\nset(\"seq.b1\", \"b\", 1)\npatch(seq.rowa, sw.in1)\npatch(seq.rowb, sw.in2)\npatch(sw.out, osc.freq1)\npatch(osc.saw, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-control:seq960",
+    "cabinet-sequence:shift962"
+   ]
+  },
+  "interface961": {
+   "about": "Turns any signal into a trigger, each time it rises past a level.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "threshold": "(number) The level, 0 to 1",
+    "length": "(number) How long the trigger lasts, in seconds"
+   },
+   "returns": "(map) A map of jacks: the input `input`, and outputs `gate`, on while the signal is above the level, and `trigger`, a short pulse",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"REPEATER\")\nlet osc = vco921(r, \"VCO\", 1)\nlet slow = lfo901(r, \"LFO\", 4)\nlet trig = interface961(r, \"TRIGGER\", 0.5, 0.05)\nlet env1 = envelope911(r, \"ENV\", 2, 120, 0, 60)\nlet amp1 = vca902(r, \"VCA\")\npatch(slow.saw, trig.input)\npatch(trig.trigger, env1.trigger)\npatch(osc.saw, amp1.in1)\npatch(env1.out, amp1.cv1)\npatch(amp1.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet:follower912",
+    "cabinet:envelope911"
+   ]
+  },
+  "mixercp3": {
+   "about": "Adds a mixer of four signals with a master level, and a second output upside down.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `in1` to `in4`, and outputs `out` and `inverted`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"STACK\")\nlet a = vco921(r, \"VCO 1\", 1)\nlet b = vco921(r, \"VCO 2\", 1.005)\nlet mix = mixercp3(r, \"MIX\")\npatch(a.saw, mix.in1)\npatch(b.saw, mix.in2)\npatch(mix.out, r.out)\nplay(r, 300)",
+   "see": [
+    "east:mixer4",
+    "cabinet-control:matrix984"
+   ]
+  },
+  "attenuators995": {
+   "about": "Adds three levels, each for one cable. Use one to turn a large control into a small one.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `in1` to `in3`, and outputs `out1` to `out3`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"GENTLE VIBRATO\")\nlet osc = vco921(r, \"VCO\", 1)\nlet slow = lfo901(r, \"LFO\", 5)\nlet less = attenuators995(r, \"LEVELS\")\npatch(slow.sine, less.in1)\npatch(less.out1, osc.freq1)\npatch(osc.tri, r.out)\nplay(r, 300)",
+   "see": [
+    "east:attenuator",
+    "cabinet-control:multiple"
+   ]
+  },
+  "multiple": {
+   "about": "Adds a panel that sends one signal to four jacks.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: the input `input`, and outputs `out1` to `out4`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"ONE ENVELOPE\")\nlet osc = vco921(r, \"VCO\", 1)\nlet env1 = envelope911(r, \"ENV\", 5, 300, 0.4, 200)\nlet many = multiple(r, \"MULTIPLE\")\nlet lp = lowpass904a(r, \"LOW PASS\")\nlet amp1 = vca902(r, \"VCA\")\npatch(env1.out, many.input)\npatch(many.out1, lp.cv1)\npatch(many.out2, amp1.cv1)\npatch(osc.saw, lp.input)\npatch(lp.out, amp1.in1)\npatch(amp1.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-sequence:multiples994",
+    "racks:patch"
+   ],
+   "notes": "An output can feed several inputs without it. The panel keeps a crowded rack tidy."
+  },
+  "matrix984": {
+   "about": "Adds a mixer of four inputs into four outputs, with a level at each crossing.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `ina` to `ind`, and outputs `out1` to `out4`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"MATRIX\")\nlet a = vco921(r, \"VCO 1\", 1)\nlet b = vco921(r, \"VCO 2\", 2)\nlet mx = matrix984(r, \"MATRIX\")\npatch(a.saw, mx.ina)\npatch(b.tri, mx.inb)\npatch(mx.out1, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-control:mixercp3",
+    "west200-control:cvmixer256"
+   ],
+   "notes": "Each input goes to its own output at first: A to 1, B to 2, C to 3 and D to 4. The knob B1 adds input B to output 1."
+  }
+ }
+}

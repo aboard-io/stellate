@@ -1,8 +1,8 @@
 # Programs: microcode, effects and mangles you write
 
-The DSP-88, the machine's effects processor, runs programs a song carries. This page covers the program format, its instructions and limits, the DESIGN page that draws programs, the racks, and the SPL blocks that write programs as text.
+The effects processor, the machine's effects processor, runs programs a song carries. This page covers the program format, its instructions and limits, the DESIGN page that draws programs, the racks, and the SPL blocks that write programs as text.
 
-## 49. The DSP-88's microcode
+## 49. The effects processor's microcode
 
 A program is a straight line of instructions with no jumps. It reads the sound in, works on it a chunk at a time and leaves the sound out. The price in cycles is known before it runs, so a program that costs too much is refused and never overruns. Nothing is allocated while one plays.
 
@@ -92,7 +92,7 @@ All of a song's sends and inserts share the engine's DSP capacity: 1536 cycles, 
 | an insert | type `USER`, with `prog` the design's place in `song.micro`. A track, a group, a drum pad and a loop of the Loss Studio can each hold one |
 | a voice | a TABLE operator plays the design's print, or the design itself LIVE ([section 52](#52-live-a-voice-design-run-as-the-note-sounds)) |
 | a mangle | type `USER` in a pattern's or an operator's chain. It is a program of its own kind, for notes |
-| a picture | the video designs have their own instructions and are told in [section 43](video.md#43-the-vse-88-the-video-chip) |
+| a picture | the video designs have their own instructions and are told in [section 43](video.md#43-the-video-chip) |
 
 The three sends do not take a program. Put one on a group, or on a track of its own.
 
@@ -485,7 +485,7 @@ A TABLE operator plays the wave a design was printed to. With LIVE on, it runs t
 - **The knobs.** Knob 1 is the operator's table position, with its routes and lanes. Knobs 2 to 4 are the design's settings.
 - **What it may hold.** At most 512 instructions, and no delay lines, native blocks, banks, spectra, SAMPLE regions or rates other than x2. A design with any of these plays its print.
 - **One a voice.** The first LIVE operator of a sound gets the voice's program. The others play their prints.
-- **The price** is processor time, not DSP-88 cycles. The LIVE button on SOUND shows it.
+- **The price** is processor time, not effects processor cycles. The LIVE button on SOUND shows it.
 
 LIVE is `op.live` in `ui/os/app/sound.js`, and `live` on the operator in the song. The engine's side is in `src/stellate88/Synth.cpp` (`Op::liveProg`, `Machine::bindLive`), with `mc::liveOk` to say which programs qualify. Tested by `tests/voice.test.mjs` and `tests/ui/design.js`.
 
@@ -568,7 +568,7 @@ For each sample, the region takes in the blocks it only reads, runs its instruct
 
 On DESIGN, the node Z1 is one sample late. A loop of cables through a Z1 compiles to a region holding the nodes of the loop, and the rest runs in chunks before and after it.
 
-Version 4 also gives the larger limits in [section 49](#49-the-dsp-88s-microcode): 16 knobs, 256 numbers, 8 lines, 25.6 seconds of delay and 1024 instructions. Knobs 5 to 16 start at 50 in a song that does not set them.
+Version 4 also gives the larger limits in [section 49](#49-the-effects-processors-microcode): 16 knobs, 256 numbers, 8 lines, 25.6 seconds of delay and 1024 instructions. Knobs 5 to 16 start at 50 in a song that does not set them.
 
 [ZDF Filter](../../ui/spl/effects/filter/zdf-filter.spl) and [Plucked String](../../ui/spl/effects/string/plucked-string.spl) are regions written in SPL. Tested by `tests/s88micro.cpp` and `tests/microops.test.mjs`.
 

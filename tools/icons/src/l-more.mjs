@@ -1,5 +1,5 @@
 import { addTouchSizes } from "../effects24.mjs";
-// Icons for the things that came after the set: the STELLATE 84 music driver (a tracker's table on a screen, its playing row
+// Icons for the things that came after the set, for the chip music driver (a tracker's table on a screen, its playing row
 // lit), a pad muted (a pad struck through), LOW CUT (the high-pass curve on a screen), the chip budget (a strip of
 // slots, most of them taken), and four effects coming with the effects chain: FUZZ (a round fuzz pedal), DOUBLER (a
 // wave and its copy a little behind), REVERSE (a hit's envelope backwards: a swell cut off) and WIDTH (the sound
@@ -18,7 +18,7 @@ const GLYPH = { C: ['###', '#..', '#..', '#..', '###'], D: ['##.', '#.#', '#.#',
   '4': ['#.#', '#.#', '###', '..#', '..#'], '7': ['###', '..#', '.#.', '.#.', '.#.'], F: ['###', '#..', '##.', '#..', '#..'], A: ['###', '#.#', '###', '#.#', '#.#'] };
 const type = (P, x, y, text, ch) => { [...text].forEach((c, i) => { const g = GLYPH[c]; if (g) g.forEach((r, j) => [...r].forEach((b, k) => { if (b === '#') P.px(x + i * 4 + k, y + j, ch); })); }); return P; };
 export const icons = {
-  driver: { lint: { weight: 'a screen fills its box, like the other screens' }, is: 'a tracker\'s table on a screen, rows of numbers, the row playing lit: the STELLATE 84 music driver',
+  driver: { lint: { weight: 'a screen fills its box, like the other screens' }, is: 'a tracker\'s table on a screen, rows of numbers, the row playing lit, for the chip music driver',
     12: P => { P.rect(1, 1, 10, 10, 'K').outline(); for (const y of [2, 4, 9]) P.rect(2, y, 2, 1, 'T').rect(5, y, 4, 1, 'T'); return P.rect(1, 6, 10, 2, 'O').rect(2, 6, 2, 1, 'K').rect(5, 6, 4, 1, 'K'); },
     16: P => { P.rect(2, 2, 12, 12, 'K').outline(); for (const y of [4, 6, 11, 13]) P.rect(4, y, 2, 1, 'T').rect(7, y, 5, 1, 'T'); return P.rect(2, 8, 12, 2, 'O').rect(4, 8, 2, 1, 'K').rect(7, 8, 5, 1, 'K'); },
     24: P => { P.rect(2, 2, 20, 20, 'K').outline(); for (const y of [4, 7, 10, 17, 20]) P.rect(4, y, 3, 1, 'T').rect(9, y, 4, 1, 'T').rect(15, y, 5, 1, 'T');

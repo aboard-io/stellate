@@ -1,12 +1,53 @@
-# Pictures that hear the music
+# Pictures
 
-<!-- Pictures 1 -->
+<!-- guide -->
 
-The machine has a video chip. It draws 320 by 200 pixels in 256 colours, thirty times a second, and it runs from the same clock as the sound. A box that makes a picture shows it here. If the song has notes too, RUN plays both.
+A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the pictures on effects.
 
-## A thing that moves on the beat
+## Purpose
 
-`motion.new` makes a scene a number of bars long, with its own colours. Then you add shapes and say where they are at which sixteenth. Everything between is worked out.
+Use shapes to show an event at an exact step: a lamp for each beat, or a dot for each note. Use a formula for a pattern that fills the screen. The picture on an effect has another use: it shows what the effect does, and you turn its knobs by dragging in it.
+
+All sizes are in pixels. The screen is 320 across and 200 down.
+
+## The pictures in the Library
+
+[VIDEO SCENES](#/library/pictures) lists the pictures that STELLATE has. Each is a script.
+
+Table: Controls for a picture in the Library
+
+| Control | Function |
+| --- | --- |
+| The name | Shows a preview, the colours and the settings of the picture. |
+| **WATCH** | Opens the picture on the VID page of the full machine and plays it. |
+| **EDIT SPL** | Opens the script in **SYSTEM**. |
+
+To watch a picture and read its script:
+
+1. Click **LIBRARY** in the top bar.
+2. Click **MODULES**.
+3. Click **VIDEO SCENES** in the list of categories.
+4. Click **MUNCHING SQUARES** in the list of scenes.
+   The preview appears at the right.
+5. Click **WATCH**.
+   The picture opens on layer 1 of the VID page and moves with the song.
+6. Click **EDIT SPL**.
+   The script appears in the editor.
+
+## Drawing shapes that move
+
+A scene has a length in bars. A shape in the scene has keys, and each key says where the shape is at one step. STELLATE works out the places between two keys.
+
+To draw a scene:
+
+1. Make the scene with `motion.new`, its length and its colours.
+2. Add a shape with a function of [the neon library](ref/lib-neon.md), such as `disc`.
+3. Write a `pose` for each step at which the shape changes.
+4. Show the scene on a layer with `motion.air`.
+5. Run the cell.
+   The picture appears under the cell, and the song plays with it.
+
+This cell draws four lamps, and each beat makes one of them larger. Colours are numbers for red, green and blue from 0 to 15.
 
 ```spl
 use "songs"
@@ -39,11 +80,11 @@ motion.at value=0
 motion.air ch=0
 ```
 
-Each number in a colour is red, green or blue from 0 to 15.
+Compare the lamps with the four kicks.
 
-## The notes themselves
+### Drawing the notes of a song
 
-A script knows its own notes, so the picture can be made of them. Here a tune is written once, played, and drawn as a comet that is where the note is.
+A script that writes notes can also draw them. This cell holds a melody. Each item is a step, a pitch and a length.
 
 ```spl
 let tune = [
@@ -53,6 +94,8 @@ let tune = [
   [48, 65, 3], [52, 64, 3], [56, 62, 8]
 ]
 ```
+
+The next cell plays the melody and draws it. A row of discs goes to the place of each note when the note starts: to the right for time, and up for pitch.
 
 ```spl
 song.init
@@ -92,9 +135,21 @@ motion.at value=0
 motion.air ch=0
 ```
 
-## A picture from arithmetic
+Watch the first disc and listen for the pitch. The other discs follow it one step later each.
 
-A pixel program is run for every pixel of every frame. X is where the pixel is across and Y is where it is down. XOR those two numbers together, add the time, and look what falls out.
+## Drawing with a formula
+
+A pixel program runs for every pixel of every frame. It starts from the place of the pixel, calculates a number, and uses the number as a colour.
+
+To make a pixel picture:
+
+1. Write the nodes of the program in `design.pixel`.
+2. Select a layer with `vid.sel ch=0`.
+3. Write `design.use` to put the picture on the layer.
+4. Run the cell.
+   The picture appears under the cell.
+
+This picture combines the bits of the two places with `XOR` and adds the time. The first cell makes two controls.
 
 ```spl
 use "widgets"
@@ -126,9 +181,9 @@ vid.sel ch=0
 design.use
 ```
 
-People found this one on a machine with a round screen in the early 1960s. It is still the best picture you can get from one line of arithmetic.
+Move "Zoom" to make the squares smaller or larger. Then change `"XOR"` to `"OR"` or `"AND"` in the script and run the cell again.
 
-## Rings, wherever the finger is
+This picture draws rings around a point. `DIST` returns the distance to the point, and `SIN` turns the distance into waves.
 
 ```spl
 let centre = xypad("centre", "Across", "Up", 50, 50)
@@ -154,4 +209,101 @@ vid.sel ch=0
 design.use
 ```
 
-More of these are in the Library under VIDEO SCENES, every one a script: [the pendulum](#/source/pictures/pendulum), [plasma](#/source/pictures/plasma), [a tunnel](#/source/pictures/80-tunnel).
+Drag the point in the pad. The rings follow it. [Picture programs](spl-pictures.md) explains every node.
+
+## The picture on an effect
+
+An effect can show a picture of what it does. STELLATE makes it by running the effect on a test sound, so it is correct for an effect that you wrote. The picture has a handle for some of the knobs. The MIX page and the DESIGN page of the full machine show these pictures.
+
+![The compressor on the MIX page: (1) the insert on the track, (2) the picture, (3) the handle, (4) the values](img/pictures-effect.png)
+
+Table: Kinds of picture
+
+| Kind | What it shows | Effects |
+| --- | --- | --- |
+| `taps` | Each repeat as a line on the beats. A darker line is a duller repeat. | Echoes |
+| `response` | How much of each frequency gets through. | Filters, wahs, strings |
+| `transfer` | The level that goes out for each level that comes in. | Drives, compressors |
+| `cycle` | One turn of a change that repeats. | Tremolo, chorus, flanger |
+| `field` | The place between the speakers, and the width. | Doublers, wideners |
+
+To turn the knobs of an effect in its picture:
+
+1. Open the full machine and click **MIX**.
+2. Click an insert on a track.
+   Its settings appear at the bottom of the page, with the picture at the left.
+3. Drag the handle in the picture.
+   Two knobs change, and the picture is drawn again. The values stand under it.
+4. Click the undo arrow in the top bar.
+   One click takes back the whole drag.
+
+A drag across the whole picture is the whole range of a knob. With Shift, the handle moves a tenth as fast. A double-click puts the knobs back to where they start.
+
+### Giving an effect a picture
+
+An effect written in SPL needs a `picture` line and one to three `handle` lines. The knob of a handle needs a `control` line and cannot be a switch. Each handle has a role of its own.
+
+Table: Roles of a handle
+
+| Role | What it moves |
+| --- | --- |
+| `across` | Left and right. Use it for a time, a frequency or a drive. |
+| `up` | Up and down. Use it for a depth, a feedback or a resonance. |
+| `width` | The length of a turn in `cycle`, or how wide the sound is in `field`. |
+| `shade` | A bar at the side, for brightness. |
+
+```spl
+use "songs"
+song.init
+song.name value="SLAP"
+song.bpm value=104
+drums(0, "DRUMS", "CLUB", 72, [0, 0, 0])
+beat("BEAT", {K: "x.....x...x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 104, 70, 118, 0)
+effect "SLAP"
+  about "One echo and its repeats."
+  knob TIME = 25
+  knob FEEDBACK = 40
+  control TIME "Delay" linear 20 500 "ms" "The time until the repeat."
+  control FEEDBACK "Repeats" linear 0 90 "%" "How much of each echo goes back."
+  picture taps
+  handle TIME across
+  handle FEEDBACK up
+  line echo = 1
+  let back = tap(echo, scaled(TIME) / 1000)
+  write(echo, (left + right) * 0.5 + back * FEEDBACK * 0.9)
+  left = left + back * 0.6
+  right = right + back * 0.6
+end
+design.use
+```
+
+Listen for the echo behind the snare. The lines `picture` and `handle` do not change the sound, and they add nothing to the cost of the effect.
+
+Leave the picture out when no still drawing can show what the effect does. Examples are a gate that opens by chance, noise, and an effect that listens to another track.
+
+### How a picture is measured
+
+Table: The test sound of each kind
+
+| Kind | Test sound | What is measured |
+| --- | --- | --- |
+| `taps` | One click, over four beats and a quarter | The time, the level and the brightness of each peak. |
+| `response` | One click | The gain at 64 frequencies, evenly spaced to the ear. |
+| `transfer` | A slow rise from −1 to 1 | The output for each input. An effect that remembers the level is tested with steady tones, 2 dB apart from −60 dB. |
+| `cycle` | A steady tone | The level through one turn. |
+| `field` | Noise in the middle | Left, right, the place and the width. |
+
+The picture depends on the program, the knobs and the tempo. During a drag the measurement is shorter, and the exact picture appears when you let go.
+
+## Notes
+
+- The Studio shows the knobs of an effect and not its picture.
+- **RUN / OPEN** in **SYSTEM** opens a picture as it is in the Library. To change a picture, copy the script into a cell of a document.
+- A picture made by a cell is part of the song. The [video row](video.md) of the timeline is separate.
+
+## Related topics
+
+- [Picture programs](spl-pictures.md): the rules, the nodes and the limits.
+- [Video](video.md): layers, cues, wipes and the video row.
+- [The effect block](effects.md): the program behind the picture on an effect.
+- [Follow along: One picture](play-mirror.md): a mark and its reflection, step by step.

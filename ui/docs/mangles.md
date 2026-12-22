@@ -1,12 +1,139 @@
-# Mangles
+# Mangles and transform lanes
 
-<!-- Writing 6 -->
+<!-- guide -->
 
-A mangle changes a pattern's notes as they play, and leaves what you wrote alone. This page plays every kind there is, and then writes a new one.
+A mangle changes the notes of a pattern while it plays. The pattern itself stays as you wrote it. A transform lane makes a similar change bar by bar, but it writes the result into a new pattern.
 
-## Something to change
+## Purpose
 
-The tune and the chords here are plain on purpose. `put` lays them out again and adds one mangle, with the settings you give it.
+Use a mangle for changes that you may want to remove or adjust later: an arpeggio, an echo, a second voice, or random variation. Use the transform lanes to draw a development over the bars of a section, such as a rise by an octave or a loss of density.
+
+To change notes by hand, use [the note editor](notes.md). To change the sound and not the notes, use [effects](effects-rack.md).
+
+Table: Mangles and transform lanes compared
+
+| | Mangle | Transform lane |
+| --- | --- | --- |
+| Changes the pattern | No | Yes, in a copy for this section |
+| Works on | Every pass of the pattern | Each bar of the section |
+| Where you set it | [The command line](repl.md) and SPL | The timeline and the transform window |
+
+## How mangles work
+
+A pattern can hold a list of mangles. They work in order, and each one receives the notes that the one before it made. The first receives the notes of the pattern.
+
+The program works out one bar at a time. A mangle that uses chance draws the same numbers for the same song, track, bar and note. The result is random in character, and it is the same each time you play that bar.
+
+[The list of mangles](ref/ref-mangles.md) has every mangle, with all of its settings and their ranges. They fall into three groups:
+
+- Makers ignore the notes and write their own, such as EUCLID, ACID and PROGRESSION.
+- Shapers of pitch add or move notes, such as ARP, CHORD, HARMONY and OCTAVE.
+- Shapers of time and force change when and how hard notes play, such as ECHO, ROLL, THIN and VELOCITY.
+
+## Adding a mangle on the command line
+
+To add a mangle to a pattern:
+
+1. Click the line beside **RUN** in the REPL row of the timeline.
+2. Type `in b s 3` for the bass track in section 3.
+3. Press Return.
+4. Type `mangle acid seed 7 density 80`.
+5. Press Return.
+   The log shows the number of the mangle and all of its settings.
+
+Table: The commands for mangles
+
+| Command | Function |
+| --- | --- |
+| `mangle` | Lists the mangles of the pattern, and the names of those you can add. |
+| `mangle NAME SETTING VALUE` | Adds a mangle. You can give several settings. |
+| `mangle 1 density 40` | Changes a setting of the first mangle. |
+| `mangle 1 off` | Turns the first mangle off and keeps its settings. |
+| `mangle 1 del` | Removes the first mangle. |
+
+## The transform window
+
+![The transform window: 1 the commands for the whole track, 2 the tracks, 3 the buttons that add a lane, 4 the locks, 5 a lane, 6 the chain and its tiles](img/mangles-transforms.png)
+
+A lane has one bar for each bar of the section. A bar in the middle position changes nothing. The first change writes a new pattern for this section, so the other sections keep the original.
+
+Table: The controls of the transform window
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **CHORD SNAP** | ON, OFF | ON | Keeps the notes on strong beats in the chord. |
+| **SURPRISE** | Button | none | Replaces the chain with a set of transforms chosen by chance. |
+| **BAKE** | Button | none | Keeps the result as the new starting point, and clears the lanes. |
+| **RESET** | Button | none | Goes back to the notes before the transforms. |
+| **NOTES** | Button | none | Opens the note editor. |
+| **LANE** | Menu | none | Adds a lane from the full list. |
+| **BAR LOCKS** | ON, OFF for each bar | OFF | Keeps a bar as it was before the transforms. |
+| The repeat button of a lane | **ALL**, or 2, 4 or 8 bars | **ALL** | Repeats the first bars of the lane through the section. |
+| **TIME**, **PITCH**, **ORDER**, **SHAPE** | Button | none | Shows a group of tiles. A tile adds a transform of the whole section to the chain. |
+
+Table: The transform lanes
+
+| Lane | Range | Neutral | Function |
+| --- | --- | --- | --- |
+| Step | −7 to +7 scale steps | 0 | Moves the notes along the scale. |
+| Octave | −2 to +2 | 0 | Moves the notes by octaves. |
+| Semitone | −12 to +12 | 0 | Moves the notes by semitones. |
+| Width | −2 to 3 | 1 | Makes the leaps wider or narrower, or turns them over. |
+| Harmonize | a third below to a seventh chord | off | Adds notes above or below. |
+| Shift | −8 to +8 steps | 0 | Moves the notes in time. |
+| Swing | 0 to 75% | 0% | Delays every second step. |
+| Humanize | 0 to 100% | 0% | Moves notes a little in time and force. |
+| Time Speed | ¼ to 4 | 1 | Plays the bar slower or faster. |
+| Note Stretch | 0 to 100% | 50% | Makes the notes shorter or longer. |
+| Slice / Chop | 1 to 8 | 1 | Cuts each note into equal parts. |
+| Density | −2 to +2 | 0 | Removes or adds notes. |
+| Gate / Mute | on, off | on | Silences the bar. |
+| Ratchet | 1 to 8 | 1 | Strikes each note several times. |
+| Velocity | 0 to 200% | 100% | Changes how hard the notes are. |
+| Chance | 0 to 100% | 100% | Sets how many notes play. |
+| MIDI Echo | 0 to 4 | 0 | Repeats each note later and softer. |
+| Accent, Glide | on, off | off | Accents the notes, or slides between them. |
+
+The lanes for pitch do not appear on a drum track.
+
+## Drawing a change over the bars
+
+The timeline can show the lanes under a track. Four small buttons under the volume of each track choose what the row shows. The second one, with two arrows, shows the transform lanes.
+
+To raise one bar by an octave:
+
+1. Click the button with two arrows on the track.
+   A row of buttons appears under the track.
+2. Click **OCTAVE**.
+   A lane appears, with a bar for each bar of every section that has a pattern.
+3. Drag the bar up in the lane.
+   The notes of that bar move up, and the section now has a pattern of its own.
+4. Double-click the bar to put it back to 0.
+
+Table: The controls of the lanes on the timeline
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **LANE** | Menu | none | Adds a lane from the full list. |
+| **FIT** | ON, OFF | ON | Keeps the notes on strong beats in the chord. |
+| **RND** | Button | none | Applies a set of transforms chosen by chance. |
+| **1B** | **1B**, **½B**, **¼B** | **1B** | Sets how much time one bar of the lane covers. |
+| **ALL** | **ALL**, **1B**, **2B**, **4B** | **ALL** | Repeats the start of the lane through the section. |
+| **DEGREE**, **OFF** | Button | **DEGREE**, or **OFF** on drums | Sets whether the track [follows the chords](chords.md#how-a-track-follows-the-chords). |
+
+The bin button removes the lanes and returns to the notes from before.
+
+To keep a result in the transform window:
+
+1. Open the transform window with [this address](#/?over=transforms/3/2), which means section 3 and track 2.
+   The last step of the motif composer opens the same window with **TWEAK IN TRANSFORM LANES**.
+2. Click **PLAY** and listen to the section.
+3. Click **BAKE**.
+   The lanes disappear, and the notes stay.
+
+## In SPL
+
+[`mangle.add`](ref/cmd-mangle.md#mangle-add) adds a mangle to the pattern of the selected track, and [`mangle.param`](ref/cmd-mangle.md#mangle-param) sets one value. This cell writes a plain line, some chords and a beat. It also defines `put`, which lays them out again with one mangle.
 
 ```spl
 use "songs"
@@ -18,10 +145,8 @@ def plain()
   song.scale value="MINOR"
   sequence(0, [["i", "MIN"], ["VI", "MAJ"], ["III", "MAJ"], ["VII", "MAJ"]])
   setup(1, 1, "LINE", 72, [20, 0, 12])
-  preset.load for="patch" name="SYNTH PLUCK" t=1
   phrase.put t=1 bar=1 bars=1 text="a2@4 e3@2 a2@2 c3@4 b2@4"
   setup(2, 0, "CHORDS", 66, [15, 0, 25])
-  preset.load for="patch" name="TINE EP" t=2
   phrase.put t=2 bar=1 bars=1 text="[a3,c4,e4]@8 [g3,b3,d4]@8"
   drums(0, "DRUMS", "CLUB", 66, [0, 0, 8])
   beat("BEAT", {K: "x...x...x...x...", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 100, 72, 116, 0)
@@ -45,38 +170,9 @@ song.init
 plain()
 ```
 
-## All of them
+### Mangles for chords
 
-Some make notes of their own and use yours only for their pitch, or not at all. The others change what they are given. On the timeline and in the note editor they are listed under the same names.
-
-| Mangle | What it does |
-| --- | --- |
-| EUCLID | Spreads so many hits evenly over so many steps. |
-| GROOVE | A genre's drums. |
-| ARP | Plays a held chord one note at a time. |
-| PROGRESSION | Plays the chord row, or chords you type. |
-| ACID | A bass line from a number. |
-| THEME | A tune written in scale degrees. |
-| FOLLOW | Moves the notes to the chord of the moment. |
-| SCALE | Keeps the notes in the key. |
-| CHORD | Builds a chord on each note. |
-| HARMONY | Adds a second voice. |
-| STRUM | Spreads a chord like a hand over strings. |
-| OCTAVE | Moves some notes by octaves. |
-| SLIDE | Adds slides and accents. |
-| VELOCITY | Changes how hard notes are played. |
-| HUMANIZE | A little early, a little late. |
-| THIN | Drops some. |
-| ROLL | Repeats some fast. |
-| ECHO | Repeats notes later, and softer. |
-| DEVELOP | Varies the pattern as it comes round. |
-| JOIN | Joins notes that nearly touch. |
-| SPLIT | Cuts notes in pieces. |
-| USER | One written in SPL, or in the Studio's designer. |
-
-## Ones that take a chord
-
-ARP, STRUM, CHORD and HARMONY work on the chords.
+Choose a mangle and move its first two settings. Listen to the chords, which are the only part at full level.
 
 ```spl
 let what = choice("what", "Mangle", ["ARP", "STRUM", "CHORD", "HARMONY", "OCTAVE", "ECHO"], 0)
@@ -100,7 +196,9 @@ song.init
 put(2, kind_, table_[kind_])
 ```
 
-## Ones that take a line
+### Mangles for a line
+
+These work on the single notes of the bass line.
 
 ```spl
 let what2 = choice("what2", "Mangle", ["SLIDE", "ROLL", "THIN", "VELOCITY", "HUMANIZE", "SPLIT", "JOIN", "ECHO"], 1)
@@ -126,9 +224,9 @@ song.init
 put(1, kind2, table2[kind2])
 ```
 
-## Ones that write their own
+### Mangles that write notes
 
-These need no notes. Each number is a different line, and the same number is always the same one.
+ACID needs no notes. Each number gives another line, and the same number always gives the same one.
 
 ```spl
 let seed_ = slider("seed_", "The number", 1, 999, 88)
@@ -138,10 +236,9 @@ let full = slider("full", "How full", 0, 100, 65)
 ```spl
 song.init
 put(1, "ACID", {seed: seed_.value, density: full.value, slide: 40})
-preset.load for="patch" name="ACID SQUELCH" t=1
 ```
 
-EUCLID on a drum pad gives a rhythm that need not fit the bar. Here three pads each have their own. One plays over 16 steps, one over 12 and one over 10.
+EUCLID spreads hits evenly over a number of steps. This cell puts three of them on one drum track, over 16, 12 and 10 steps. Listen for the rim and the bell as they move against the kick.
 
 ```spl
 let e1 = slider("e1", "Kick hits in 16", 0, 16, 5)
@@ -167,9 +264,9 @@ for w in wheels as i
 end
 ```
 
-## One after another
+### Changing the order
 
-Mangles run in a list from the top. Each gets what the one before it made. ARP then ECHO is not ECHO then ARP.
+Each mangle works on the result of the one before it. An arpeggio with echoes is not an echo with arpeggios. Turn the switch on to exchange them.
 
 ```spl
 let order = toggle("order", "Echo first", false)
@@ -197,9 +294,9 @@ for m in song.tracks[2].patterns[0].mangles as i
 end
 ```
 
-## They follow the chords
+### Following the chords
 
-FOLLOW moves a line to whatever chord the song is on. The line is one bar long and written over the first chord. The chord row does the rest.
+FOLLOW moves a line to the chord that plays. This line lasts one bar and was written over the first chord. PROGRESSION plays the chords of the song on the other track.
 
 ```spl
 song.init
@@ -212,11 +309,11 @@ mangle.add type="PROGRESSION"
 mangle.param i=0 k="style" value=2
 ```
 
-## Write one
+### Writing a mangle
 
-A mangle written in SPL looks at one note at a time. `note`, `vel`, `len` and `shift` are the note it is given; what you leave in them at the end is what plays. `shift` moves a note later, 12 to a step. `degrees` moves it by steps of the scale, and `dice` is a number from 0 to 100 that comes out the same each time the bar is played.
+A mangle in SPL looks at one note at a time. It can read and change `note`, `vel`, `len` and `shift`, and what it leaves in them plays. There are 12 units of `shift` in a step. `dice` gives a number from 0 to 100 that is the same each time the bar plays.
 
-This one sends some notes up and later, and lets the rest through.
+This one sends some notes up the scale and later.
 
 ```spl
 let how_often = slider("how_often", "How often", 0, 100, 50)
@@ -244,14 +341,19 @@ song.put value=s
 say "The song carries " + len(song.micro) + " program, " + song.micro[0].name + "."
 ```
 
-The song keeps the program, so it goes wherever the song goes.
+The song carries the program with it. [Mangles in SPL](spl-mangles.md) describes the language in full.
 
-The Studio's own are in [the scripting files](#/source/spllib/mangles). A file with a `mangle` block at its top level appears in the list with the others.
+## Notes
 
-## Try this
+- A mangle that does not fit the kind of track does nothing. An arpeggio on a drum track is an example.
+- A bar on one track can have at most 384 notes after the mangles.
+- The staff and the note editor show the pattern, not the result of its mangles.
+- Undo gives back the notes from before a transform, but an open transform window can still show the old lane. Close the window and open it again.
 
-Put four mangles on the chords in [One after another](#one-after-another): add HUMANIZE at the end. Then add ROLL to the drums with `track.select t=0`.
+## Related topics
 
-- [Rhythm from numbers](rhythm.md) has more to do with EUCLID.
-- [Music that writes itself](generative.md) lets rules write the whole piece.
-- [Notes and the note editor](notes.md) changes the notes for good.
+- [The list of mangles](ref/ref-mangles.md): every mangle and every setting.
+- [Mangle commands](ref/cmd-mangle.md): the commands with their arguments.
+- [Mangles in SPL](spl-mangles.md): how to write your own.
+- [Rhythm from numbers](rhythm.md): more about Euclidean rhythms.
+- [Generative music](generative.md): pieces made from rules and chance.

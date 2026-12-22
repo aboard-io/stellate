@@ -33,7 +33,7 @@ export const icons = {
       .bits(9, 8, [' vv ', 'vvvv', 'vvvv', ' vv ']).bits(2, 10, [' vv ', 'vvvv', 'vvvv', ' vv ']).outline(),
     24: P => P.rect(7, 3, 14, 3, 'v').rect(7, 6, 2, 11, 'v').rect(19, 6, 2, 8, 'v')
       .bits(14, 13, [' vvvvv ', 'vvvvvvv', 'vvvvvvv', 'vvvvvvv', ' vvvvv ']).bits(2, 16, [' vvvvv ', 'vvvvvvv', 'vvvvvvv', 'vvvvvvv', ' vvvvv ']).outline() },
-  pSound: { is: 'the ISD-88 sound chip on its legs, its label striped in the eight track colours',
+  pSound: { is: 'a sound chip on its legs, its label striped in the eight track colours',
     12: P => { P.rect(1, 3, 10, 6, 'd').outline(); for (const x of [2, 4, 7, 9]) P.rect(x, 0, 1, 2, '#').rect(x, 10, 1, 2, '#');
       for (let i = 0; i < 6; ++i) P.rect(3 + i, 5, 1, 2, TRACKS[i]); return P.px(2, 4, 'W'); },
     16: P => { P.rect(2, 4, 12, 8, 'd').outline(); for (const x of [3, 6, 9, 12]) P.rect(x, 1, 1, 2, '#').rect(x, 13, 1, 2, '#');

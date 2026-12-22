@@ -1,0 +1,49 @@
+{
+ "items": {
+  "EQUAL": {
+   "about": "Divides the octave into twelve equal steps of 100 cents, as a piano does. Every key sounds the same."
+  },
+  "JUST": {
+   "about": "Tunes the notes in simple ratios from the key, so the main chords do not beat. Chords far from the key sound rough."
+  },
+  "PYTHAGOREAN": {
+   "about": "Tunes the notes by pure fifths from the key. Fifths are still, and thirds are wide and bright."
+  },
+  "MEANTONE": {
+   "about": "Tunes the fifths a little narrow to give pure thirds. Chords near the key sound calm, and far ones sound sour."
+  },
+  "19 EQUAL": {
+   "about": "Divides the octave into 19 equal steps, one step a key from middle C. An octave then takes 19 keys."
+  },
+  "24 EQUAL": {
+   "about": "Divides the octave into 24 quarter tones, one step a key. An octave then takes 24 keys."
+  },
+  "RAST": {
+   "about": "Tunes the third and the seventh a quarter tone low, as in the Arabic maqam Rast."
+  },
+  "BAYATI": {
+   "about": "Puts the second three quarters of a tone above the key, as in the Arabic maqam Bayati."
+  },
+  "SHUR": {
+   "about": "Puts the second three quarters of a tone above the key, as in the Persian dastgah Shur."
+  },
+  "HOMAYUN": {
+   "about": "Tunes the second as in the Persian dastgah Homayun, to use with a major third above it."
+  },
+  "CHAHARGAH": {
+   "about": "Raises both the low second and the low sixth by a quarter tone, as in the Persian dastgah Chahargah."
+  },
+  "SLENDRO": {
+   "about": "Divides the octave into five equal steps of 240 cents, near those of a Javanese gamelan. Each key plays the nearest one."
+  },
+  "PELOG": {
+   "about": "Puts the seven uneven steps of a Javanese gamelan on the white keys."
+  }
+ },
+ "about": "Lists the tunings a song or a track can use: how high each key sounds.",
+ "intro": "A tuning is measured from the key of the song in cents, with 100 cents to a semitone of a piano. Tunings with twelve notes keep the layout of the keyboard. The others say how they place their notes on the keys.",
+ "example": "song.tuning value=1\nsay song.tuning.name",
+ "guide": [
+  "tunings"
+ ]
+}

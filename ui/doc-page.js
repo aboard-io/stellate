@@ -4,37 +4,17 @@
 // text and the controls as you left them are kept in this browser. Defines S88DocPage.
 (function (root) {
 'use strict';
-const C = root.S88DocCells, V = root.S88DocViews, el = V.el, KEEP = 'stellate88.docs.';
+const C = root.S88DocCells, R = root.S88DocRun, V = root.S88DocViews, el = V.el, KEEP = 'stellate88.docs.';
 const btn = (text, cls, f, tip) => { const b = el('button', 'p-btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; if (tip) b.title = tip; b.onclick = f; return b; };
 const clone = v => JSON.parse(JSON.stringify(v));
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
-// ---------------------------------------------------------------- the shelf: ui/docs/index.json (tools/docs_index.mjs)
-const page = { index: [], now: null };
-const ready = fetch('docs/index.json').then(r => r.json()).then(d => { page.index = d; }).catch(() => {});
+// ---------------------------------------------------------------- the shelf: ui/docs/index.json, and all that is round a chapter (doc-nav.js)
+const N = root.S88DocNav, page = { index: N.index, now: null }, ready = N.ready;
 
 // ---------------------------------------------------------------- the REPL's lines, on a song of the document's own
 let shelf = null;
 const presets = async () => shelf || (shelf = await Promise.all(['patches', 'kits'].map(k => fetch('presets/' + k + '.json').then(r => r.json()).then(d => (Array.isArray(d) ? d : d[k] || [])))));
-async function repl(src, song, at) {
-  const O = root.S88Ops, E = root.S88Edits, S = root.S88Schema, [patches, kits] = await presets(), out = [], past = []; let s = clone(song), track = at.track, sec = at.section, own = null, why = '', bad = '';
-  const put = ops => { const next = O.applyAll(s, clone(ops)), errs = S && S.validate ? S.validate(next) : []; if (errs.length) { why = errs[0]; return false; } past.push(s); s = next; return true; };
-  const eng = root.S88Repl.create({
-    song: () => s, activeTrack: () => track, setActiveTrack: t => { track = Math.max(0, Math.min(s.tracks.length - 1, t)); own = null; }, selectedSec: () => sec, setSelectedSec: k => { sec = k; own = null; },
-    activePat: ti => { if (own != null) return own; const t = s.tracks[ti == null ? track : ti], p = (E.sceneOf(s, sec) || { pats: [] }).pats[ti == null ? track : ti]; return p === -1 ? -1 : t && t.patterns[p] ? p : 0; }, setActivePat: p => { own = p; },
-    isPlaying: () => false, togglePlay() {}, setTab() {}, clearLog() {}, previewNote() {}, hearNotes() {}, dispatch: ops => put(ops), lastDocError: () => why,
-    undo: () => (past.length ? (s = past.pop(), 'last edit') : null), redo: () => null, historyLen: () => past.length, collapseHistory: from => { past.length = Math.min(past.length, from + 1); },
-    tunings: () => (root.S88D && root.S88D.TUNINGS) || [], presets: () => (s.tracks[track].mode === 3 ? kits : patches),
-    applyPreset: (t, p) => { put(s.tracks[t].mode === 3 ? [O.set(['tracks', t, 'kit'], clone(p.kit || p.pads))] : [O.set(['tracks', t, 'patch'], { ...clone(p.patch || p), name: p.name })]); },
-  });
-  const lines = src.split('\n');
-  for (let i = 0; i < lines.length; ++i) {
-    const l = lines[i].trim(); if (!l || l[0] === '#') continue;
-    await eng.run(l, (kind, text) => { if (kind === 'err') bad = bad || String(text); else out.push([kind === 'in' ? 'in' : 'out', String(text)]); });
-    if (bad) return { ok: false, error: bad, line: i + 1, log: out };
-  }
-  return { ok: true, song: s, at: { track, section: sec }, vars: new Map(), defs: {}, out: [], log: out, cmds: ['repl'] };
-}
 
 // ---------------------------------------------------------------- the sound: one engine for the page, made at the first RUN
 const sampled = song => song.tracks.some(t => (t.patterns || []).some(p => p.notes.length) && JSON.stringify([t.patch, t.kit]).match(/"type":"(SAMPLE|VOICE|WIND|BRASS|SPLICE)"|"(sample|smp)":"[^"]|ddsp|neural/)) || (song.tracks || []).some(t => (t.clips || []).length);
@@ -67,44 +47,25 @@ function player() {
 // ---------------------------------------------------------------- a document on the page
 async function mount(stage, name, host = {}) {
   stop(); const me = page.now = { name, cells: [], player: player(), stage, gone: false }, live = () => page.now === me && !me.gone;
-  stage.replaceChildren(el('p', 'doc-wait', 'Opening the document…')); await ready; if (!live()) return;
-  let text; try { const r = await fetch('docs/' + encodeURIComponent(name) + '.md', { cache: 'no-cache' }); if (!r.ok) throw 0; text = await r.text(); } catch (e) { stage.replaceChildren(el('p', 'doc-wait', 'There is no document called ' + name + '.')); return; }
+  stage.replaceChildren(el('p', 'doc-wait', 'Opening the manual…')); await ready; if (!live()) return;
+  if (!name || name === 'search' || name === 'contents') { const wrap = name === 'search' ? await N.results(host.at || '') : N.contents(name ? host.at : ''); if (!live()) return; stage.replaceChildren(wrap); N.toTop(stage); N.settle(wrap); if (name === 'contents') go(host.at); take(wrap.querySelector('.doc-page')); me.again = at => mount(stage, name, { ...host, at }); return; }
+  const d0 = N.find(name); let text; try { const r = await fetch('docs/' + (d0 && d0.path || encodeURIComponent(name)) + '.md', { cache: 'no-cache' }); if (!r.ok) throw 0; text = await r.text(); } catch (e) { if (!live()) return; const { wrap, art } = N.frame({ name }); art.append(el('h1', '', 'No such chapter'), el('p', '', 'The manual has no chapter called ' + name + '. Search for it above, or choose one from the contents.')); stage.replaceChildren(wrap); return; }
   const libs = await library(); if (!live()) return;
   const doc = C.read(text, name), P = me.player, scope = root.S88Scope.make(1024);
   let kept = {}; try { kept = JSON.parse(localStorage.getItem(KEEP + name) || '{}'); } catch (e) { /* nothing kept */ }
   const save = () => { const out = {}; for (const c of me.cells) { const k = {}; if (c.src !== c.cell.src) k.src = c.src; if (Object.keys(c.values).length) k.values = c.values; if (Object.keys(k).length) out[c.cell.key] = k; } try { if (Object.keys(out).length) localStorage.setItem(KEEP + name, JSON.stringify(out)); else localStorage.removeItem(KEEP + name); } catch (e) { /* no room: this visit only */ } };
 
-  const wrap = el('div', 'doc-layout'), side = el('nav', 'doc-side'), art = el('article', 'doc-page'); side.setAttribute('aria-label', 'Documents');
-  const shelfBox = el('details'), sum = el('summary', '', 'DOCUMENTS'); shelfBox.open = stage.clientWidth > 760; shelfBox.append(sum); let group = '';
-  for (const d of page.index) { if (d.group !== group) { group = d.group; shelfBox.append(el('div', 'doc-side-group', group.toUpperCase())); } const a = el('a', d.name === name ? 'active' : '', d.title); a.href = '#/docs/' + d.name; shelfBox.append(a);
-    if (d.name === name) for (const h of doc.heads.filter(x => x.level === 2)) { const b = el('a', 'doc-side-head', h.text); b.href = '#/docs/' + name + '/' + h.id; shelfBox.append(b); } }
-  side.append(shelfBox); art.append(el('h1', '', doc.title)); wrap.append(side, art);
+  const { wrap, art } = N.frame({ name, heads: doc.heads }); art.append(el('h1', '', doc.title));
   for (const b of doc.blocks) {
     if (b.kind === 'html') art.insertAdjacentHTML('beforeend', b.html);
     else if (b.kind === 'head') { const h = el('h' + b.level); h.id = 'doc-' + b.id; const a = el('a', 'doc-anchor'); a.href = '#/docs/' + name + '/' + b.id; a.title = 'The address of this part'; a.innerHTML = b.html; h.append(a); art.append(h); }
     else art.append(cellBox(b.cell).box);
   }
-  const at = page.index.findIndex(d => d.name === name), foot = el('div', 'doc-pager');
-  for (const [d, t] of [[page.index[at - 1], '← '], [page.index[at + 1], '']]) { if (!d || at < 0) { foot.append(el('span')); continue; } const a = el('a', 'p-btn', t ? t + d.title : d.title + ' →'); a.href = '#/docs/' + d.name; foot.append(a); }
-  art.append(foot); stage.replaceChildren(wrap);
+  art.append(N.pager(name)); stage.replaceChildren(wrap); N.toTop(stage); me.toc = N.settle(wrap); take(art);
 
   // ---- running
-  let plan = []; const replan = () => { plan = C.plan(me.cells.map(c => ({ ...c.cell, src: c.src })), root.S88Spl.parse, n => libs[n] || new Map()); for (const c of me.cells) c.linkUp(); };
-  const keyOf = i => { const c = me.cells[i]; return C.hash(c.src + '\u0000' + JSON.stringify(c.values) + '\u0000' + plan[i].libs.join() + '\u0000' + plan[i].needs.map(keyOf).join()); };
-  /** the cell's result: what is kept if nothing it hangs on has changed, else made again (what it needs first) */
-  async function made(i) {
-    const c = me.cells[i], key = keyOf(i); if (c.key === key) return c.result; if (c.busy && c.busy.key === key) return c.busy.job;
-    const job = (async () => {
-      const p = plan[i], vars = new Map(), defs = {}; let bad = null;
-      for (const n of p.needs) { const r = await made(n); if (!r.ok) { bad = { ok: false, line: 0, error: 'Cell ' + (n + 1) + ' has to run first, and it has a mistake: ' + r.error, out: [] }; break; } if (Object.values(p.names).includes(n) || p.needs.some(m => Object.values(plan[m].names).includes(n))) { for (const [k, v] of r.vars) if (plan[n].facts.makes.has(k)) vars.set(k, v); Object.assign(defs, r.own); } }
-      const from = p.from >= 0 && !bad ? await made(p.from) : null; let r = bad;
-      if (!r && c.cell.lang === 'repl') { const base = from || await empty(); r = await repl(c.src, base.song, base.at); r.own = {}; }
-      if (!r) { const f = p.facts; r = await root.S88Songs.cell(f.run, { song: from && from.song, at: from && from.at, vars, defs, uses: p.libs.filter(l => !f.libs.includes(l)), values: c.values }); if (r.ok) { r.own = {}; for (const n of f.makes) if (r.defs[n]) r.own[n] = r.defs[n]; } }
-      r.from = from; r.key = key; if (keyOf(i) === key) { c.key = key; c.result = r; if (live()) c.show(r); } return r;
-    })();
-    c.busy = { key, job }; try { return await job; } finally { if (c.busy && c.busy.job === job) c.busy = null; }
-  }
-  const empty = async () => me.blank || (me.blank = await root.S88Songs.cell('song.init'));
+  const bk = R.book({ cells: () => me.cells, libs, run: root.S88Songs.cell, live, show: (i, r) => { const c = me.cells[i]; c.key = r.key; c.result = r; c.show(r); }, shelf: async () => { const [patches, kits] = await presets(); return { patches, kits }; } });
+  let plan = []; const made = bk.made, keyOf = bk.keyOf, replan = () => { bk.replan(); plan = bk.plan(); for (const c of me.cells) c.linkUp(); };
   async function run(i) { // RUN: the cell, and its sound
     const c = me.cells[i]; if (host.stopPlayback) host.stopPlayback(); c.box.classList.add('busy'); const r = await made(i); c.box.classList.remove('busy'); if (!live()) return r;
     if (r.ok && plan[i].changes && V.hasNotes(r.song)) { const ok = await P.play(i, r.song); if (!ok && P.on === null) c.fail('The engine would not take this song', 0); } else if (P.on === i) await P.stop();
@@ -127,7 +88,7 @@ async function mount(stage, name, host = {}) {
 
   // ---- a cell
   function cellBox(cell) {
-    const k = kept[cell.key] || {}, c = { cell, src: typeof k.src === 'string' ? k.src : cell.src, values: k.values || {}, key: '', result: null, busy: null, tab: cell.view, controls: '', first: {}, head: null, scope: null, picture: null }; me.cells[cell.i] = c;
+    const k = kept[cell.key] || {}, c = { cell, src: typeof k.src === 'string' ? k.src : cell.src, values: k.values || {}, key: '', result: null, tab: cell.view, controls: '', first: {}, head: null, scope: null, picture: null }; me.cells[cell.i] = c;
     const box = c.box = el('section', 'doc-cell'), bar = el('div', 'doc-bar'), num = el('a', 'doc-num', String(cell.i + 1)), needs = el('span', 'doc-needs'), code = el('div', 'doc-code'), hl = el('pre', 'wb-code-hl'), ta = el('textarea', 'wb-code-area'), err = el('div', 'doc-error'), out = el('div', 'doc-out'), knobs = el('div', 'doc-controls');
     box.id = 'doc-' + cell.id; num.href = '#/docs/' + name + '/' + cell.id; num.title = 'The address of cell ' + (cell.i + 1); ta.spellcheck = false; ta.setAttribute('autocapitalize', 'off'); ta.setAttribute('autocomplete', 'off'); ta.setAttribute('aria-description', 'Escape, then Tab, leaves the text.'); ta.setAttribute('aria-label', 'Cell ' + (cell.i + 1) + ', ' + (cell.lang === 'repl' ? 'typed at the REPL' : 'SPL')); err.setAttribute('role', 'alert'); err.hidden = true; hl.setAttribute('aria-hidden', 'true');
     c.runB = btn('▶ RUN', 't-green', () => (P.on === cell.i ? P.stop().then(mark) : run(cell.i)), 'Run this cell and what it needs (Command or Control and Return)');
@@ -162,7 +123,8 @@ async function mount(stage, name, host = {}) {
 
   // ---- cells near the screen are worked out, quietly, so that what they make is there to see
   const near = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { near.unobserve(e.target); const c = me.cells.find(x => x.box === e.target); if (c && !c.result) made(c.cell.i).catch(() => {}); } }, { rootMargin: '500px 0px' });
-  me.near = near; for (const c of me.cells) near.observe(c.box); if (host.at) go(host.at);
+  me.near = near; for (const c of me.cells) if (!c.cell.alone) near.observe(c.box); // (a reference's examples wait for RUN)
+  if (host.at) { go(host.at); const pics = [...art.querySelectorAll('.doc-figure img')].filter(p => !p.complete); if (pics.length) Promise.race([Promise.allSettled(pics.map(p => p.decode())), pause(1500)]).then(() => { if (live()) go(host.at); }); } // (a figure above it has made the page longer)
 }
 const print = v => (typeof v === 'string' ? v : Array.isArray(v) && v.length && v.every(x => typeof x === 'object') ? v.map(x => JSON.stringify(x)).join('\n') : JSON.stringify(v, null, Array.isArray(v) ? 0 : 1)).replace(/,(?=\S)/g, ', ').slice(0, 4000);
 
@@ -170,10 +132,12 @@ const print = v => (typeof v === 'string' ? v : Array.isArray(v) && v.length && 
 let books = null;
 const library = () => books || (books = fetch('docs/libraries.json').then(r => r.json()).then(d => Object.fromEntries(Object.entries(d).map(([n, m]) => [n, new Map(Object.entries(m))]))));
 
+/** the keyboard to the page that has just opened, unless it is in use elsewhere: Space and the arrows scroll it, and a screen reader starts there */
+const take = art => { const f = document.activeElement; if (!f || f === document.body || !f.isConnected) art.focus({ preventScroll: true }); };
 /** bring a part of the open document into view: a heading's or a cell's name */
-function go(id) { const x = id && document.getElementById('doc-' + id); if (x) x.scrollIntoView({ block: 'start' }); else if (!id && page.now) page.now.stage.scrollIntoView({ block: 'start' }); }
+function go(id) { if (page.now && page.now.again) { page.now.again(id); return; } const x = id && document.getElementById('doc-' + id); if (x) { x.scrollIntoView({ block: 'start' }); x.classList.remove('doc-here'); void x.offsetWidth; x.classList.add('doc-here'); } else if (!id && page.now) page.now.stage.scrollIntoView({ block: 'start' }); }
 /** leaving: the sound stops, its engine goes */
-function stop() { const m = page.now; page.now = null; if (!m) return; m.gone = true; m.player.end(); if (m.near) m.near.disconnect(); }
+function stop() { const m = page.now; page.now = null; if (!m) return; m.gone = true; m.player.end(); if (m.near) m.near.disconnect(); if (m.toc) m.toc.disconnect(); }
 
 root.S88DocPage = Object.assign(page, { ready, mount, go, stop, player });
 })(window);

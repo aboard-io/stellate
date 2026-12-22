@@ -1,10 +1,10 @@
-# Video: the VSE-88
+# Video: the video chip
 
 The machine's video chip, the song's video, and the programs that make pictures for it: Paint, Motion, 3D, the wipes, the library and the film renderer. The song format for all of it is in 43.5.
 
-## 43. The VSE-88: the video chip
+## 43. The video chip
 
-The VSE-88 is the machine's second chip. It is a four-channel video mixer that is played by the song's notes. It has its own clock, its own memory and its own cycle budget, and the sound engine does not link it, so sound never waits for a picture.
+The video chip is the machine's second chip. It is a four-channel video mixer that is played by the song's notes. It has its own clock, its own memory and its own cycle budget, and the sound engine does not link it, so sound never waits for a picture.
 
 Each channel has a source, a place and size, an opacity with an envelope, an effect, a wipe and a blend. The four are mixed with channel 1 on top. Then the master adds trails, a held frame, antialiasing, titles, a crawl, scanlines and a pulse.
 
@@ -13,7 +13,7 @@ Each channel has a source, a place and size, an opacity with an envelope, an eff
 | the chip, in integer C++ | `src/vse88/` |
 | its C API | `src/vse88/VseApi.cpp` |
 | its browser build | `wasm/build_vse88.sh` makes `ui/vse88.js` and `ui/vse88.wasm` |
-| the interface the screens use | `ui/os/video/vse.js` ([43.17](#4317-the-vse-88s-interface)) |
+| the interface the screens use | `ui/os/video/vse.js` ([43.17](#4317-the-video-chips-interface)) |
 | the song's video, commands, Paint, Motion and 3D, with no drawing | `ui/os/app/` |
 | the driver that plays the song into the chip | `ui/os/hires/vid.js` ([43.7](#437-the-chip-in-the-browser-the-driver-and-vid)) |
 | the pages | `ui/os/hires/pages/v-vid.js`, `v-paint*.js`, `v-motion.js`, `v-art.js`, and `ui/os/lores/lo-vid.js`, `lo-paint.js`, `lo-motion.js` |
@@ -329,7 +329,7 @@ An ENTRANCE lasts 10 frames. SCRATCH rocks the film for 16 frames on each note. 
 
 **WIDE** (`vid.wide`) is 384 x 216. The chip starts again at that size. Clips stay 320 x 200 and are scaled to fill. Karaoke, pitch bars and the crawl sit at the foot. STUTTER is off ([43.1](#431-the-chip)).
 
-### 43.17 The VSE-88's interface
+### 43.17 The video chip's interface
 
 `ui/os/video/vse.js` (`window.S88Vse`) is the only file on the machine's screens that knows the chip's module. Its protocol is written at its head. It takes plain values: numbers, strings and byte arrays.
 

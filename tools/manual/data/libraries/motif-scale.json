@@ -1,0 +1,280 @@
+{
+ "about": "The `motif-scale` library turns the notes of a pattern into scale steps and back. The libraries `motif-time`, `motif-pitch`, `motif-ops` and `transform-lanes` are built on it.",
+ "intro": "A note in motif form is a map. Its start is `t`, in steps from the start of the bar, and its length is `d`, in steps. Its place in the scale is `st`. This counts scale steps from the lowest octave, so in C major `C4` is 28, `D4` is 29 and `C5` is 35.\n\nA note can also have `acc`, the semitones above or below its scale step, and `vel`, the velocity from 0 to 1. Without `vel` it counts as 0.8. The parts `p`, `r`, `o`, `a`, `g` and `rv` are those of a note of the song: chance, ratchet, offset, accent, glide and release velocity.\n\nThe usual way through is `motif_ctx`, then `motif_from_stellate`, then the changes, then `motif_to_stellate`. For a whole bar and a list of changes, `motif_run_ops` of the library `motif-ops` does all of it.",
+ "guide": [
+  "notes",
+  "counterpoint",
+  "generative"
+ ],
+ "functions": {
+  "motif_ctx": {
+   "about": "Returns the scale and the chord of a bar in the form that the other functions need.",
+   "params": {
+    "key_pc": "(number) The key as a pitch class, from 0 for C to 11 for B.",
+    "scale_name": "(string) A scale, such as `\"MINOR\"`. A name that is not known, or a scale of fewer than five notes, counts as MAJOR.",
+    "chord_root": "(number) The root of the chord as a pitch class. With `none` the chord is the triad on the key.",
+    "chord_tones": "(list) The notes of the chord in semitones above its root, such as `[0, 4, 7]`. With `none` the chord is the triad on the key.",
+    "is_drums": "(true or false) True for a drum track. The notes are then pads and have no scale.",
+    "bar_steps": "(number) The length of the bar in steps, 16 for 4/4."
+   },
+   "returns": "a map. In it, `L` is the length of the bar, `N` the number of notes in the scale, and `steps` the scale in semitones. The root of the chord is `root`, its pitch classes are in `pcs`, and `drums` is true for a drum track",
+   "example": "use \"motif-scale\"\nlet c = motif_ctx(9, \"MINOR\", 5, [0, 4, 7], false, 16)\nsay c.steps\nsay c.pcs\nsay c.N",
+   "see": [
+    "motif_from_stellate",
+    "motif-ops:motif_run_ops"
+   ]
+  },
+  "motif_from_stellate": {
+   "about": "Returns the notes of one bar in motif form.",
+   "params": {
+    "bar_notes": "(list) Notes of the song, each with `s`, `n`, `l` and `v`. The first step of the bar is 0.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a list of notes in motif form, with every part filled in",
+   "example": "use \"motif-scale\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nfor x in motif_from_stellate([{s: 0, n: 60, l: 4, v: 127}, {s: 4, n: 61, l: 4, v: 127}], c)\n  say {t: x.t, d: x.d, st: x.st, acc: x.acc, vel: x.vel}\nend",
+   "see": [
+    "motif_to_stellate",
+    "motif_ctx"
+   ]
+  },
+  "motif_to_stellate": {
+   "about": "Returns the notes of the song from notes in motif form. It rounds each start to a step and each length to a quarter of a step.",
+   "params": {
+    "cur": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a list of notes with `s`, `n`, `l` and `v`, in order of time and then of pitch. Two notes on the same step and key become one, the first in the list",
+   "notes": [
+    "Keys are held to the range from 24 to 108, and pads from 0 to 7.",
+    "A start outside the bar goes to its first or its last step."
+   ],
+   "example": "use \"motif-pitch\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\ntrack.select t=2\nnote.add notes=motif_to_stellate(op_trans([{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}], 1), c)",
+   "see": [
+    "motif_from_stellate",
+    "note.add"
+   ]
+  },
+  "motif_nn": {
+   "about": "Returns a copy of a note with some of its parts changed.",
+   "params": {
+    "nt": "(map) The note. It is not changed.",
+    "patch": "(map) The parts to change or to add."
+   },
+   "returns": "a new map",
+   "example": "use \"motif-scale\"\nlet note = {t: 0, d: 4, st: 28}\nsay motif_nn(note, {d: 1, acc: 1})\nsay note",
+   "see": [
+    "fill",
+    "copy"
+   ]
+  },
+  "motif_sort_t": {
+   "about": "Returns the notes in order of time. Notes that start together come from low to high.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed."
+   },
+   "returns": "a new list",
+   "example": "use \"motif-scale\"\nsay motif_sort_t([{t: 4, d: 1, st: 28}, {t: 0, d: 1, st: 32}, {t: 0, d: 1, st: 30}])",
+   "see": [
+    "sort",
+    "motif_fit"
+   ]
+  },
+  "motif_fit": {
+   "about": "Returns the notes that start inside a span, each cut to end with it. The others are left out.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "span": "(number) The length to fit in, in steps."
+   },
+   "returns": "a new list in order of time. No note is shorter than a quarter of a step",
+   "example": "use \"motif-scale\"\nsay motif_fit([{t: 14, d: 4, st: 28}, {t: 16, d: 1, st: 30}], 16)",
+   "see": [
+    "motif_sort_t"
+   ]
+  },
+  "motif_keep_rhythm": {
+   "about": "Returns the notes with new pitches and the same rhythm.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed.",
+    "ps": "(list) A map with `st` and `acc` for each note, in the same order. It needs as many items as there are notes: a note without one gets `none` for its pitch."
+   },
+   "returns": "a new list",
+   "example": "use \"motif-scale\"\nlet bar = [{t: 0, d: 3, st: 28}, {t: 3, d: 1, st: 30}]\nsay motif_keep_rhythm(bar, [{st: 32, acc: 0}, {st: 31, acc: 0}])",
+   "see": [
+    "motif_nn",
+    "motif-time:op_revp"
+   ]
+  },
+  "motif_frac": {
+   "about": "Returns a factor as short text, with a sign such as `½` where there is one.",
+   "params": {
+    "v": "(number) The factor."
+   },
+   "returns": "a string. A factor without a sign is written with at most two decimal places",
+   "example": "use \"motif-scale\"\nsay motif_frac(0.5)\nsay motif_frac(1.5)\nsay motif_frac(1.25)",
+   "see": [
+    "motif_fmt_v",
+    "motif-ops:motif_op_label"
+   ]
+  },
+  "motif_fmt_v": {
+   "about": "Returns a number as text with at most two decimal places.",
+   "params": {
+    "v": "(number) The number."
+   },
+   "returns": "a string",
+   "example": "use \"motif-scale\"\nsay motif_fmt_v(2)\nsay motif_fmt_v(1 / 3)",
+   "see": [
+    "motif_frac",
+    "str"
+   ]
+  },
+  "motif_iv_name": {
+   "about": "Returns the name of a distance in scale steps.",
+   "params": {
+    "n": "(number) The distance in scale steps. Below 0 it goes down."
+   },
+   "returns": "a string, such as `\"3rd up\"`. A distance above 7 is given in steps",
+   "example": "use \"motif-scale\"\nsay motif_iv_name(2)\nsay motif_iv_name(-4)\nsay motif_iv_name(9)\nsay motif_iv_name(0)",
+   "see": [
+    "pitch:interval"
+   ]
+  },
+  "motif_to_midi": {
+   "about": "Returns the key number of a scale step.",
+   "params": {
+    "st": "(number) The scale step, a whole number.",
+    "acc": "(number) Semitones to add. `none` counts as 0.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a key number, held to the range from 0 to 127",
+   "example": "use \"motif-scale\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay motif_to_midi(28, 0, c)\nsay motif_to_midi(30, -1, c)\nsay motif_to_midi(200, 0, c)",
+   "see": [
+    "motif_from_midi",
+    "motif_note_midi"
+   ]
+  },
+  "motif_from_midi": {
+   "about": "Returns the scale step that is nearest to a key, and how far the key is from it.",
+   "params": {
+    "midi": "(number) A key number, from 0 to 127.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a map: `st` is the scale step and `acc` the semitones that are left over",
+   "example": "use \"motif-scale\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay motif_from_midi(64, c)\nsay motif_from_midi(61, c)",
+   "see": [
+    "motif_to_midi",
+    "motif_from_stellate"
+   ]
+  },
+  "motif_note_midi": {
+   "about": "Returns the key number of a note in motif form, or its pad on a drum track.",
+   "params": {
+    "nt": "(map) The note.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a number",
+   "example": "use \"motif-scale\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay motif_note_midi({t: 0, d: 4, st: 32}, c)",
+   "see": [
+    "motif_to_midi",
+    "motif_at_midi"
+   ]
+  },
+  "motif_at_midi": {
+   "about": "Returns a copy of a note, moved to a key.",
+   "params": {
+    "nt": "(map) The note. It is not changed.",
+    "q": "(number) A key number, from 0 to 127.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new note with `st` and `acc` set",
+   "example": "use \"motif-scale\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay motif_at_midi({t: 0, d: 4, st: 28}, 67, c)",
+   "see": [
+    "motif_note_midi",
+    "motif_near_ct"
+   ]
+  },
+  "motif_is_ct": {
+   "about": "Tells whether a key belongs to the chord of the bar, in any octave.",
+   "params": {
+    "p": "(number) A key number, from 0 to 127.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "`true` or `false`",
+   "example": "use \"motif-scale\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay motif_is_ct(64, c)\nsay motif_is_ct(65, c)",
+   "see": [
+    "motif_near_ct",
+    "theory:in_scale"
+   ]
+  },
+  "motif_ct_below": {
+   "about": "Returns the nearest key of the chord that is not above a key.",
+   "params": {
+    "p": "(number) A key number, from 0 to 127.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`.",
+    "strict": "(true or false) With true it looks below the key only. With false the key itself counts too."
+   },
+   "returns": "a key number",
+   "example": "use \"motif-scale\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay motif_ct_below(64, c, false)\nsay motif_ct_below(64, c, true)",
+   "see": [
+    "motif_ct_above",
+    "motif_near_ct"
+   ]
+  },
+  "motif_ct_above": {
+   "about": "Returns the nearest key of the chord that is not below a key.",
+   "params": {
+    "p": "(number) A key number, from 0 to 127.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`.",
+    "strict": "(true or false) With true it looks above the key only. With false the key itself counts too."
+   },
+   "returns": "a key number",
+   "example": "use \"motif-scale\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay motif_ct_above(64, c, false)\nsay motif_ct_above(64, c, true)",
+   "see": [
+    "motif_ct_below",
+    "motif_near_ct"
+   ]
+  },
+  "motif_near_ct": {
+   "about": "Returns the key of the chord that is nearest to a key. When two are equally near, it is the lower one.",
+   "params": {
+    "p": "(number) A key number, from 0 to 127.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a key number",
+   "example": "use \"motif-scale\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay motif_near_ct(62, c)\nsay motif_near_ct(66, c)",
+   "see": [
+    "motif_ct_below",
+    "motif_ct_above",
+    "motif-pitch:op_snap"
+   ]
+  },
+  "motif_root_below": {
+   "about": "Returns the root of the chord at a key or below it, less than an octave away.",
+   "params": {
+    "p": "(number) A key number, from 0 to 127.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a key number",
+   "example": "use \"motif-scale\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nsay motif_root_below(67, c)\nsay motif_root_below(60, c)",
+   "see": [
+    "motif_ct_below",
+    "motif-pitch:op_pedal"
+   ]
+  },
+  "motif_expand_bars": {
+   "about": "Returns the notes of a pattern divided into bars. A pattern that is shorter than the bars asked for is repeated.",
+   "params": {
+    "notes": "(list) Notes of the song, each with `s`, `n`, `l` and `v`.",
+    "pat_len": "(number) The length of the pattern in steps.",
+    "num_bars": "(number) How many bars to return.",
+    "bar_steps": "(number) The length of a bar in steps."
+   },
+   "returns": "a list of bars, each a list of notes with `s` counted from the start of the bar. A length is cut to two bars at most",
+   "example": "use \"motif-scale\"\nlet bars = motif_expand_bars([{s: 0, n: 60, l: 4, v: 96}, {s: 20, n: 64, l: 4, v: 96}], 32, 3, 16)\nfor b in bars\n  say b\nend",
+   "see": [
+    "motif_from_stellate",
+    "transform-lanes:apply_lanes_pattern"
+   ]
+  }
+ }
+}

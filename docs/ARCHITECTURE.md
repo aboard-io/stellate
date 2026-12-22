@@ -9,7 +9,7 @@ One engine and one song sit under two screens.
 | | The Studio | The full machine |
 | --- | --- | --- |
 | Page | `ui/index.html` | `ui/machine.html` |
-| What it is | The front door: a song on one page, and the Library | The drawn 1988 workstation, its phone screens, and the phone studios (`?studio=acid`) |
+| What it is | The front door: a song on one page, and the Library | The older screen, drawn on a canvas, its phone screens, and the phone studios (`?studio=acid`) |
 | Drawn by | SPL, `ui/spl/libraries/ui-*.spl`. It returns a tree and `ui/spl-ui.js` makes HTML of it | `ui/os/toolkit` on a canvas, for `ui/os/hires` and `ui/os/lores` |
 | Code | `ui/spl-ui.js` and the scripts `ui/index.html` lists | `ui/os/`, by package ([guide](../ui/os/README.md)) |
 | Runs in | The browser | The browser, the native app, the plugin and the UI tests |
@@ -116,7 +116,7 @@ ctest --test-dir build/engine -R '^s88micro$' --output-on-failure
 
 ## From source to the DSP
 
-[DSP patches](../ui/spl/EFFECTS.md) use `design.dsp` in the [factory](../ui/spl/effects/modulation/patch-tremolo.spl) and [studios](../ui/spl/studios/tool-tape-loop.spl). The catalog generator validates their nodes and wires with `S88Micro.patch` and compiles them before publishing the definitions. The board, Script and studio cards use the same graph builder. Graphs with formulas, nested blocks or rack metadata retain their individual editing commands.
+[DSP patches](../ui/docs/effects.md) use `design.dsp` in the [factory](../ui/spl/effects/modulation/patch-tremolo.spl) and [studios](../ui/spl/studios/tool-tape-loop.spl). The catalog generator validates their nodes and wires with `S88Micro.patch` and compiles them before publishing the definitions. The board, Script and studio cards use the same graph builder. Graphs with formulas, nested blocks or rack metadata retain their individual editing commands.
 
 Follow [Tremolo](../ui/spl/effects/modulation/tremolo.spl) from the editor to an insert.
 
@@ -133,7 +133,7 @@ Edit instruction metadata in the native initializer, in opcode order. Run `node 
 
 ## Comparing picture programs
 
-[Lava](../ui/spl/pictures/lava.spl) implements the two-wave Plasma setting in [Lava Lamp](../ui/backdrops/06-lava-lamp.json). The VSE-88 schedules the phase offsets and both bends by row and column. Only the final phase sums, sines and palette mapping need both coordinates. The patch uses all 64 instructions. It costs four cycles per pixel before blending. Native Plasma costs three and also supports other wave counts and a wider range of scales. Keep the native source for the existing presets and for tight layer budgets.
+[Lava](../ui/spl/pictures/lava.spl) implements the two-wave Plasma setting in [Lava Lamp](../ui/backdrops/06-lava-lamp.json). The video chip schedules the phase offsets and both bends by row and column. Only the final phase sums, sines and palette mapping need both coordinates. The patch uses all 64 instructions. It costs four cycles per pixel before blending. Native Plasma costs three and also supports other wave counts and a wider range of scales. Keep the native source for the existing presets and for tight layer budgets.
 
 Run `node tests/vse88.test.mjs` to compare the two implementations in WebAssembly. The test checks all RGBA bytes of 96 frames across two sizes, including idle and pitched input. It times ticks separately from readback and checks the virtual chip charge independently. One run on Node 24, on a Mac, before December 2026, gave these median times in milliseconds. These are host observations, not a promise about playback on other devices.
 
@@ -179,7 +179,7 @@ Every instrument, layer and drum pad turns its four slots into a [Neural9 progra
 
 The sounds in the Voice factory come from [ui/spl/voices](../ui/spl/voices). `npm run spl:index` compiles them. A song keeps its own copy, so changing the factory does not change old songs.
 
-[Panels](SPL-PANELS.md) run in [spl-panel.js](../ui/os/app/spl-panel.js). A panel that repeats stores its script in the song, but opening or playing a song never runs it. The notes it made are ordinary ones.
+[Panels](../ui/docs/panels.md) run in [spl-panel.js](../ui/os/app/spl-panel.js). A panel that repeats stores its script in the song, but opening or playing a song never runs it. The notes it made are ordinary ones.
 
 ## Movie export
 

@@ -1,0 +1,27 @@
+{
+ "about": "The `sideband` library holds one function, the inside of a frequency shifter for a module of your own. A frequency shifter moves every part of a sound by the same number of Hz.",
+ "intro": "A harmonic sound turns into a bell or a clang, since its parts are no longer multiples of one pitch. From 60 Hz to 10 kHz the unwanted copy is about 30 dB below the wanted one. The library brings `racks` with it.",
+ "guide": [
+  "racks",
+  "filters"
+ ],
+ "functions": {
+  "sideband": {
+   "about": "Adds the nodes of a frequency shifter to a module and joins them.",
+   "params": {
+    "m": "(map) The module, from `module` of the library `racks`.",
+    "i": "(string) The node with the sound that goes in.",
+    "hz": "(string) The node whose output is the shift in Hz.",
+    "upname": "(string) The name of the jack for the sound moved up.",
+    "downname": "(string) The name of the jack for the sound moved down."
+   },
+   "returns": "a map of nodes: `up`, `down`, and the carrier as `sin` and `cos`. Use `jack` to patch them",
+   "example": "use \"sideband\"\ntrack.select t=2\nlet r = rack(\"SHIFTED SAW\")\nlet osc = vco(r, \"VCO\")\nlet m = module(r, \"SHIFTER\")\nlet i = node(m, \"in\", \"GAIN\", {in: \"IN\"}, {}, {})\nlet hz = node(m, \"shift\", \"C+\", {}, {}, {b: \"SHIFT\"})\nset(hz, \"b\", 100)\nlet c = sideband(m, i, hz, \"UP\", \"DOWN\")\npatch(osc.saw, jack(i, 0))\npatch(jack(c.up, 0), r.out)\nplay(r, 300)",
+   "see": [
+    "racks:node",
+    "racks:jack",
+    "west200-shapers:shifter285"
+   ]
+  }
+ }
+}

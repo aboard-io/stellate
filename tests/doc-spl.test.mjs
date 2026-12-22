@@ -9,9 +9,9 @@ import {fileURLToPath} from 'node:url';
 import {isAbsolute, join} from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const FILES = ['README.md', 'docs/LISTENING.md', 'docs/COUNTERPOINT.md', 'docs/RIVER.md', 'docs/GENRES.md', 'docs/PICTURES.md',
-  'docs/SCENES-AND-LOSS.md', 'docs/SPL-PANELS.md', 'docs/IPHONE.md', 'docs/DEMO.md', 'ui/spl/README.md', 'ui/spl/REFERENCE.md', 'ui/spl/EFFECTS.md',
-  'ui/spl/PICTURES.md', 'ui/spl/CONTRIBUTING.md', 'ui/spl/studios/README.md', 'ui/spl/faces/README.md', 'ui/tutorials/README.md'];
+const FILES = ['README.md', 'docs/GENRES.md', 'docs/PICTURES.md',
+  'docs/SCENES-AND-LOSS.md', 'docs/IPHONE.md', 'docs/DEMO.md', 'ui/spl/README.md',
+  'ui/spl/CONTRIBUTING.md', 'ui/spl/studios/README.md', 'ui/spl/faces/README.md', 'ui/tutorials/README.md'];
 const given = process.argv.slice(2), names = given.length ? given : FILES;
 
 const {boot} = createRequire(import.meta.url)('./ui/harness.js');

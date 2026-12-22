@@ -1,14 +1,102 @@
-# Two tunes at once
+# Counterpoint
 
-<!-- Writing 5 -->
+<!-- guide -->
 
-Counterpoint is writing a second tune that goes with the first and is still a tune by itself. It has rules, and rules can be checked by a machine.
+Counterpoint is the writing of two or more tunes that sound together. Each line is a tune by itself, and each pair of notes makes an interval that fits. It has rules, and a program can check them.
 
-## A tune to answer
+## Purpose
 
-A cantus firmus is a plain tune in long notes. This one is in D dorian: only white keys, starting and ending on D.
+Use counterpoint when a second part must have a life of its own, and not only support the first. The program helps in three ways. A course teaches the rules and checks your notes. A script can check or write a line. The command [`phrase.fugue`](ref/cmd-pattern.md#phrase-fugue) writes a whole fugue from a short tune.
 
-```spl
+To write blocks of notes that support a tune, use [chords](chords.md). To study canons in well-known music, use [Taking scores apart](scores.md).
+
+## The rules
+
+The given tune is the cantus firmus, or cantus for short. The new line is the counterpoint. Intervals are counted by letter names with both ends included, so C to E is a third.
+
+Table: The intervals above the cantus
+
+| Interval | Kind | Use |
+| --- | --- | --- |
+| Unison, fifth, octave | Perfect consonance | Starts and ends the piece. Two of the same kind in a row are not allowed. |
+| Third, sixth | Imperfect consonance | Goes anywhere, and several in a row are allowed. |
+| Second, fourth, seventh | Dissonance | Needs a place between two consonances, or a note held over from the bar before. |
+
+Two fifths or two octaves in a row are forbidden because the two voices then sound like one. Voices that move in opposite directions are easier to hear apart than voices that move together.
+
+The exercises go from strict to free. Johann Joseph Fux arranged them in this way in *Gradus ad Parnassum* in 1725.
+
+Table: The five species
+
+| Species | Rhythm | What it adds |
+| --- | --- | --- |
+| First | One note for each note of the cantus | Consonance on every note |
+| Second | Two notes for one | Dissonance that passes by step between the beats |
+| Third | Four notes for one | Longer runs by step |
+| Fourth | Notes held across the change of the cantus | Suspension: a held note becomes a dissonance, then falls a step |
+| Fifth | A mixture | All of these |
+
+## The counterpoint course
+
+![The course: 1 the nine exercises, 2 the task, 3 the count of good bars, 4 the commands, 5 the grid, 6 what the check says](img/counterpoint-course.png)
+
+The course has nine exercises in C major, and each one offers four cantus melodies. The cantus has white outlines, and your line is amber. Green boxes mark the notes that the rules allow next, and red marks a broken rule.
+
+Table: The commands of the course
+
+| Control | Function |
+| --- | --- |
+| **HEAR MINE** | Plays the cantus with your line. |
+| **SHOW ME** | Shows and plays an example. Your line stays as it was. |
+| **COACH** | Changes how much help the grid gives. |
+| **HEAR FIX** | Plays a correction of the first mistake. |
+| **NEW CANTUS** | Goes to the next of the four melodies. |
+| **MODEL** | Writes the example as your line. |
+| **CLEAR** | Removes your line. |
+| **LOAD IN TIMELINE** | Puts both lines into the song, as the patterns CANTUS and LINE. |
+| **NEXT EXERCISE** | Goes on, when every bar is good. |
+
+The check looks at five things:
+
+- whether each interval is a consonance or a dissonance
+- fifths and octaves in a row, or reached by both voices moving the same way
+- how the line comes to a dissonance and leaves it
+- whether the line stays above the cantus, within an octave and a fifth
+- whether both voices arrive at the end by step, from opposite sides
+
+## Doing an exercise
+
+To open the course:
+
+1. Click **LIBRARY** in the top bar.
+2. Click **LEARN & TUTS** in the list of categories.
+3. Double-click **COUNTERPOINT (FUX)**.
+   The first exercise opens.
+
+To write a line:
+
+1. Click **FIRST SPECIES**.
+2. Click the grid above the first cantus note, on the row of the pitch that you want.
+   A note appears, and the interval stands below it.
+3. Click a note to remove it.
+4. Add a note for each bar.
+   The box below the grid names the first broken rule.
+5. Click **HEAR MINE**.
+   The oboe plays your line, and the cello plays the cantus.
+
+> **Note:** In a window wider than about 950 points, a click near the edge of the grid can put the note in another bar. Make the window narrower if that happens.
+
+To use the result in a song:
+
+1. Click **LOAD IN TIMELINE**.
+   The timeline opens, with the cantus on one track and your line on another.
+2. Click the undo button if the patterns that it replaced must come back.
+
+## In SPL
+
+This cantus is in D dorian, and it starts and ends on D. The cell shows it on a staff.
+
+```spl staff
 use "songs"
 use "theory"
 let cantus = [62, 65, 64, 62, 67, 65, 69, 67, 65, 64, 62]
@@ -22,18 +110,18 @@ end
 held(cantus, 0, 90)
 ```
 
-## Rules as a function
+### Checking the rules
 
-The intervals that count as sweet are the unison, thirds, fifth, sixths and octave. Two fifths or two octaves in a row are forbidden, because the voices melt into one. This function reads two lines and says what it objects to.
+This function reads two lines and reports the intervals and the fifths and octaves that break the rules. It does not know about dissonance that passes by step, so it fits first species only.
 
 ```spl
 def judge(low, high)
   let wrong = []
-  let sweet = [0, 3, 4, 7, 8, 9]
+  let consonant = [0, 3, 4, 7, 8, 9]
   for n in low as i
     let gap = (high[i] - n) % 12
-    if index(sweet, gap) < 0
-      push(wrong, "note " + (i + 1) + ": " + gap + " semitones is not sweet")
+    if index(consonant, gap) < 0
+      push(wrong, "note " + (i + 1) + ": " + gap + " semitones is a dissonance")
     end
     if i > 0
       let was = (high[i - 1] - low[i - 1]) % 12
@@ -46,7 +134,7 @@ def judge(low, high)
 end
 ```
 
-A first try, moving in step with the tune the whole way:
+The first test moves a fifth above the cantus all the way. The function objects to nearly every note.
 
 ```spl
 let lazy = []
@@ -56,11 +144,9 @@ end
 judge(cantus, lazy)
 ```
 
-It objects to nearly every note.
+### Searching for a line
 
-## Let it search
-
-Now try every scale note a third to a tenth above, note by note. Keep the ones that pass, and prefer small steps and voices that move in opposite directions. The search is greedy: it never goes back.
+The next function tries the notes of the scale from a third to a tenth above the cantus. It gives each one a cost. Small steps and opposite motion cost little, and broken rules cost much. The function takes the cheapest note and never goes back, so its answer is not always the best one.
 
 ```spl
 def answer(low)
@@ -98,37 +184,40 @@ def answer(low)
 end
 let over = answer(cantus)
 say over
-say len(judge(cantus, over)) == 0 ? "Nothing to object to." : judge(cantus, over)
+say len(judge(cantus, over)) == 0 ? "No rule is broken." : judge(cantus, over)
 ```
 
-```spl
+This cell plays the result. Listen to each voice by itself, and then to both.
+
+```spl staff
 song.init
 song.name value="FIRST SPECIES"
 song.bpm value=112
 song.key value=2
 song.scale value="DORIAN"
-preset.load for="fx" slot=2 name="SMALL HALL"
 setup(2, 0, "ANSWER", 74, [0, 0, 30])
-preset.load for="patch" name="JET FLUTE" t=2
+track.pan t=2 value=30
 pattern.len value=96
 note.add notes=held(over, 0, 88)
 setup(3, 0, "CANTUS", 74, [0, 0, 30])
-preset.load for="patch" name="REED PIPE" t=3
+track.pan t=3 value=-30
 pattern.len value=96
 note.add notes=held(cantus, 0, 88)
 section.bars k=0 bars=6
 ```
 
-Change a note of the cantus in box 1 and run this one. The answer is worked out again.
+Change a note of the cantus in the first cell of this section, and the search gives another line.
 
-## A round
+### A round
 
-A round is one tune that fits itself. Each voice waits, then starts the same thing. The wait is the whole trick, so it has a control.
+A round is one tune that fits with itself. Each voice waits, and then plays the same notes. The first cell sets how long it waits.
 
 ```spl
 use "widgets"
 let wait = slider("wait", "Steps to wait", 4, 32, 16)
 ```
+
+The tune is written for a wait of 16 steps, which is one bar. Listen to the clashes at 6 or 10 steps.
 
 ```spl
 song.init
@@ -136,12 +225,10 @@ song.name value="ROUND"
 song.bpm value=96
 song.key value=7
 let tune_ = [[0, 67, 4], [4, 69, 2], [6, 71, 2], [8, 74, 8], [16, 71, 4], [20, 72, 2], [22, 74, 2], [24, 79, 8], [32, 74, 4], [36, 76, 4], [40, 74, 2], [42, 71, 2], [44, 67, 4], [48, 74, 6], [54, 72, 2], [56, 71, 4], [60, 67, 4]]
-let parts = [[2, "KS PLUCK", -40], [3, "FM PLUCK", 0], [7, "KALIMBA", 40]]
-preset.load for="fx" slot=2 name="BRIGHT PLATE"
+let parts = [[2, -40], [3, 0], [7, 40]]
 for p in parts as v
   setup(p[0], 0, "VOICE " + (v + 1), 66, [0, 0, 25])
-  preset.load for="patch" name=p[1] t=p[0]
-  track.pan t=p[0] value=p[2]
+  track.pan t=p[0] value=p[1]
   pattern.len value=64
   let mine = []
   for x in tune_
@@ -151,25 +238,21 @@ for p in parts as v
 end
 ```
 
-At 16 steps it was written to work. At 8 it nearly does. At 6 it is a crowd.
+### A fugue from two bars
 
-## A fugue from a subject
+[`phrase.fugue`](ref/cmd-pattern.md#phrase-fugue) takes a subject of one or more bars and writes the rest. It writes the answer a fifth higher, a countersubject, an episode, a stretto in which the voices enter early, and a close. Only the first two bars here are given.
 
-`phrase.fugue` takes one bar or two of tune and writes the rest: the answer a fifth up, a countersubject, an episode, voices that crowd in on each other, and an ending.
-
-```spl
+```spl staff
 song.init
 song.name value="FUGUE"
 song.bpm value=80
 song.key value=9
 song.scale value="MINOR"
-preset.load for="fx" slot=2 name="SMALL HALL"
 let order = []
-for v in [[2, "HARPSICHORD"], [5, "HARPSICHORD"], [1, "HARPSICHORD"], [3, "HARPSICHORD"]] as i
-  preset.load for="patch" name=v[1] t=v[0]
-  track.rename t=v[0] value="VOICE " + (i + 1)
-  track.send t=v[0] k=2 value=20
-  push(order, v[0])
+for v in [2, 5, 1, 3] as i
+  track.rename t=v value="VOICE " + (i + 1)
+  track.send t=v k=2 value=20
+  push(order, v)
 end
 phrase.put t=2 bar=1 bars=2 text="a4@2 b4@2 c5@2 a4@2 e5@4 d5@2 c5@2 | b4@2 e4@2 g#4@2 b4@2 a4@8"
 phrase.fugue tracks=order bar=1 bars=2 develop=true
@@ -177,4 +260,16 @@ section.select k=0
 say len(song.sections) + " sections from two bars"
 ```
 
-Only the first two bars were given. Rewrite them and you have another fugue. The course in the Library, [Counterpoint](#/open/course/counterpoint), teaches the same rules by ear.
+## Notes
+
+- The rules describe a style of the sixteenth century. A song can break them on purpose, and parallel fifths are common in rock and in dance music.
+- The course keeps a draft of your line for each cantus in this browser.
+- The check finds broken rules. It does not say whether a line is worth hearing twice.
+
+## Related topics
+
+- [Taking scores apart](scores.md): canon and inversion with a subject by Bach.
+- [Chords and voices](chords.md): how to lead the voices of a row of chords.
+- [The theory library](ref/lib-theory.md): the functions for scales and intervals.
+- [The counterpoint course](#/open/course/counterpoint): the nine exercises.
+- [Fux](#/open/fux/fux): the same steps in a room with a coach.

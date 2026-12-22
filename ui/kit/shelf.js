@@ -25,7 +25,7 @@ const TREE = [
     ['effects.drive', 'Distortion', 'fx:DRIVE'], ['effects.dynamics', 'Dynamics', 'fx:COMPRESSOR'], ['effects.spectral', 'Vocoder', 'fx:VOCODER'], ['effects.string', 'Strings', 'oPLUCK'], ['effects.aging', 'Aging', 'fx:TAPE']] },
   { id: 'pictures', name: 'Pictures', icon: 'pVid', kids: [['pictures.loops', 'Loops', 'loop'], ['pictures.toys', 'Optical toys', 'vidSpiral'], ['pictures.patterns', 'Patterns', 'vidWaves'], ['pictures.titles', 'Titles and television', 'shText'],
     ['pictures.wipes', 'Wipes and mirrors', 'flip']] },
-  { id: 'learn', name: 'Learn', icon: 'mCOURSE', kids: [['learn.lessons', 'Lessons', 'mCOURSE'], ['learn.follow', 'Follow along', 'hand'], ['learn.docs', 'Documents', 'studyCode'], ['learn.icons', 'Icons', 'vidFlower']] },
+  { id: 'learn', name: 'Learn', icon: 'mCOURSE', kids: [['learn.lessons', 'Lessons', 'mCOURSE'], ['learn.follow', 'Follow along', 'hand'], ['learn.docs', 'The manual', 'studyCode'], ['learn.icons', 'Icons', 'vidFlower']] },
   { id: 'genres', name: 'Genres', icon: 'pBand', kids: [['genres.yours', 'Yours', 'pencil'], ...SHELVES.map(([n]) => ['genres.' + slug(n), n, GENRE_ICON[n] || 'pBand'])] },
 ].map(t => ({ ...t, kids: t.kids.map(([id, name, icon]) => ({ id, name, icon })) }));
 const NODES = new Map(TREE.flatMap(t => [[t.id, { ...t, top: t.id }], ...t.kids.map(k => /** @type {[string, any]} */ ([k.id, { ...k, top: t.id, kids: [] }]))]));
@@ -33,7 +33,7 @@ const MORE = { id: 'more', name: 'More', icon: 'folder' };
 
 const lists = o => new Map(Object.entries(o).flatMap(([node, ids]) => ids.split(' ').map(id => /** @type {[string, string]} */ ([id, node]))));
 const STUDIO = lists({
-  'studios.play': 'lab:solar lab:life lab:gravity lab:garden lab:subway lab:bandstand lab:drone lab:visuals studio:life-sequencer studio:gravity-arp studio:pendulum-clock studio:pocket-canvas studio:bandstand-live',
+  'studios.play': 'lab:solar lab:life lab:gravity lab:garden lab:subway lab:bandstand lab:stellate-85 lab:drone lab:visuals studio:life-sequencer studio:gravity-arp studio:pendulum-clock studio:pocket-canvas studio:bandstand-live',
   'studios.beats': 'studio:acid studio:acid-line studio:pulse studio:drum-and-bass studio:breaks-resample studio:dj studio:perform-desk studio:dub-cartridge studio:synth-drop-lab',
   'studios.tunes': 'studio:melody studio:harmony-lab studio:chord-compass studio:tonnetz-lattice studio:genres studio:genre-ears studio:sing-a-line studio:piano-pedals studio:horns',
   'studios.sound': 'studio:build-instrument studio:cabinet studio:east-coast studio:west-200 studio:west-coast studio:cubes studio:tool-oscillator-bank studio:tool-ring-modulator studio:tool-wobbulator studio:tool-octave-filters studio:oscillator-study',
@@ -178,7 +178,7 @@ function build(el, o) {
   const wrap = h('div.sys-mod-wrap.shelf', { 'data-step': (v && v.step) || 'list' }, railEl, h('div.sys-mod-pane.shelf-mid', null, h('div.shelf-top', null, back('KINDS', 'kinds'), search), list), hand);
   el.replaceChildren(wrap);
   v = { el, wrap, rail: railEl, list, hand: hand.querySelector('.shelf-hand-body'), search, o, node: null, q: null, uid: null, shown: [], step: wrap.dataset.step };
-  railEl.addEventListener('click', ev => { const b = ev.target.closest('[data-sys-cat]'); if (!b) return; v.o.runtime.cat = b.dataset.sysCat; if (b.dataset.sysCat === 'effects.aging' && v.o.host.probeSamples) v.o.host.probeSamples(); go('list'); again(true); list.scrollTop = 0; });
+  railEl.addEventListener('click', ev => { const b = ev.target.closest('[data-sys-cat]'); if (!b) return; if (b.dataset.sysCat === 'learn.docs') { v.o.open({ kind: 'doc', id: '', title: 'MANUAL', badge: 'MANUAL' }); return; } v.o.runtime.cat = b.dataset.sysCat; if (b.dataset.sysCat === 'effects.aging' && v.o.host.probeSamples) v.o.host.probeSamples(); go('list'); again(true); list.scrollTop = 0; });
   list.addEventListener('click', ev => { const r = ev.target.closest('[data-sys-uid]'); if (r) { v.o.runtime.selUid = r.dataset.sysUid; again(); go('item'); } });
   list.addEventListener('dblclick', ev => { const r = ev.target.closest('[data-sys-uid]'); if (r) v.o.open(byUid.get(r.dataset.sysUid)); });
   list.addEventListener('keydown', keys); search.addEventListener('keydown', keys);

@@ -1,0 +1,53 @@
+{
+ "about": "The `euclid` library spreads a number of hits as evenly as possible over a number of steps. Such patterns are called Euclidean rhythms.",
+ "intro": "Three hits in 8 steps make the tresillo, and five in 8 make the cinquillo. The mangle `EUCLID` makes the same rhythms while the song plays.",
+ "guide": [
+  "rhythm",
+  "mangles",
+  "generative"
+ ],
+ "functions": {
+  "euclid": {
+   "about": "Returns a rhythm as true for each hit and false for each rest.",
+   "params": {
+    "steps": "(number) How many steps the rhythm has.",
+    "n": "(number) How many of them are hits. With 0 there are none, and with `steps` or more every step is a hit.",
+    "rot": "(number) How many steps to turn the rhythm to the left. With 0 it starts on a hit."
+   },
+   "returns": "a list of `true` and `false`, one for each step. With 0 steps it is empty",
+   "example": "use \"euclid\"\nsay euclid(8, 3, 0)\nsay euclid(4, 0, 0)",
+   "see": [
+    "onsets",
+    "picture"
+   ]
+  },
+  "onsets": {
+   "about": "Returns the steps on which a rhythm has a hit.",
+   "params": {
+    "steps": "(number) How many steps the rhythm has.",
+    "n": "(number) How many of them are hits. With 0 there are none, and with `steps` or more every step is a hit.",
+    "rot": "(number) How many steps to turn the rhythm to the left. With 0 it starts on a hit."
+   },
+   "returns": "a list of steps, counted from 0, in rising order",
+   "example": "use \"euclid\"\nlet notes = []\nfor s in onsets(16, 5, 0)\n  push(notes, {s: s, n: 0, l: 1, v: 110})\nend\ntrack.select t=0\nnote.add notes=notes",
+   "see": [
+    "euclid",
+    "rhythm:grid_hits"
+   ]
+  },
+  "picture": {
+   "about": "Returns a rhythm as text, with `X` for a hit and `.` for a rest.",
+   "params": {
+    "steps": "(number) How many steps the rhythm has.",
+    "n": "(number) How many of them are hits. With 0 there are none, and with `steps` or more every step is a hit.",
+    "rot": "(number) How many steps to turn the rhythm to the left. With 0 it starts on a hit."
+   },
+   "returns": "a string with one character for each step",
+   "example": "use \"euclid\"\nsay picture(8, 3, 0)\nsay picture(8, 3, 1)\nsay picture(12, 7, 0)\nsay picture(8, 0, 0)",
+   "see": [
+    "euclid",
+    "rhythm:grid_hits"
+   ]
+  }
+ }
+}

@@ -1,0 +1,625 @@
+# Modulation destinations
+
+<!-- reference -->
+
+Lists every control that a route or a lane can move, by group.
+
+A destination is the control at the far end of a route. The source adds to its setting, and the amount sets how far. The range in the table is the range of the control, and the result stays inside it. A control with a word under **Needs** does something only when the sound has that part.
+
+```spl alone
+mod.wire src="LFO 1" dst="CUTOFF" amt=40
+mod.wire src="VELOCITY" dst="OP A LEVEL" amt=60
+```
+
+```result
+song.tracks[0].kit[0].mod[1].src: was 0, now 5
+song.tracks[0].kit[0].mod[1].dst: was "OFF", now "OP A LEVEL"
+song.tracks[0].kit[0].mod[1].amt: was 0, now 60
+```
+
+## OFF
+
+Moves nothing. A route set to OFF stays in its slot and does no work.
+
+Table: Controls of OFF
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **OFF** | 0 to 127 | Moves **OFF**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`mod.remove`](cmd-modulation.md#mod-remove), [Modulation sources](ref-sources.md).
+
+## OP A
+
+Moves the controls of operator A alone.
+
+Table: Controls of OP A
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **OP A PITCH** | -24 to 24 |  | Moves **OP A PITCH**. |
+| **OP A FINE** | -100 to 100 |  | Moves **OP A FINE**. |
+| **OP A RATIO** | 0 to 9 |  | Moves **OP A RATIO** in whole steps. |
+| **OP A HZ** | 1 to 20000 | **FIXED** operator | Moves **OP A HZ**. |
+| **OP A LEVEL** | 0 to 127 |  | Moves **OP A LEVEL**. |
+| **OP A FB** | 0 to 127 | **FM** operator | Moves **OP A FB**. |
+| **OP A DETUNE** | 0 to 100 | **UNISON** operator | Moves **OP A DETUNE**. |
+| **OP A PAN** | -100 to 100 | **UNISON** operator | Moves **OP A PAN**. |
+| **OP A PW** | 0 to 100 | **PULSE** operator | Moves **OP A PW**. |
+| **OP A BEND** | 0 to 127 |  | Moves **OP A BEND**. |
+| **OP A TABLE X** | 0 to 127 | **TABLE** operator | Moves **OP A TABLE X**. |
+| **OP A TABLE Y** | 0 to 127 | **CUBE** operator | Moves **OP A TABLE Y**. |
+| **OP A TABLE Z** | 0 to 127 | **CUBE** operator | Moves **OP A TABLE Z**. |
+| **OP A SAMPLE START** | 0 to 100 | **SAMPLE** operator | Moves **OP A SAMPLE START**. |
+| **OP A VELOCITY** | 0 to 100 |  | Moves **OP A VELOCITY**. |
+| **OP A VOWEL** | -100 to 100 | **VOICE** operator | Moves **OP A VOWEL**. |
+| **OP A CONSONANTS** | 0 to 100 | **VOICE** operator | Moves **OP A CONSONANTS**. |
+| **OP A BREATH** | 0 to 100 | **VOICE** operator | Moves **OP A BREATH**. |
+| **OP A DAMP** | 0 to 100 | **PLUCK** operator | Moves **OP A DAMP**. |
+| **OP A SNAP** | 0 to 100 | **DRUM** operator | Moves **OP A SNAP**. |
+| **OP A ENV A** | 0 to 60000 |  | Moves **OP A ENV A**. |
+| **OP A ENV D** | 0 to 60000 |  | Moves **OP A ENV D**. |
+| **OP A ENV S** | 0 to 100 |  | Moves **OP A ENV S**. |
+| **OP A ENV R** | 0 to 60000 |  | Moves **OP A ENV R**. |
+| **OP A SUB** | 0 to 100 | **OSC** operator | Moves **OP A SUB**. |
+| **OP A DENSITY** | 0 to 100 | **NOISE** operator | Moves **OP A DENSITY**. |
+| **OP A PITCH MOD** | 0 to 200 | **PMOD** operator | Moves **OP A PITCH MOD**. |
+| **OP A COARSE** | -48 to 48 | **SAMPLE** operator | Moves **OP A COARSE** in whole steps. |
+| **OP A ORIGIN X** | -127 to 127 | **TABLE** operator | Moves **OP A ORIGIN X**. |
+| **OP A ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP A ORIGIN Y**. |
+| **OP A ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP A ORIGIN Z**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
+
+## OP B
+
+Moves the controls of operator B alone.
+
+Table: Controls of OP B
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **OP B PITCH** | -24 to 24 |  | Moves **OP B PITCH**. |
+| **OP B FINE** | -100 to 100 |  | Moves **OP B FINE**. |
+| **OP B RATIO** | 0 to 9 |  | Moves **OP B RATIO** in whole steps. |
+| **OP B HZ** | 1 to 20000 | **FIXED** operator | Moves **OP B HZ**. |
+| **OP B LEVEL** | 0 to 127 |  | Moves **OP B LEVEL**. |
+| **OP B FB** | 0 to 127 | **FM** operator | Moves **OP B FB**. |
+| **OP B DETUNE** | 0 to 100 | **UNISON** operator | Moves **OP B DETUNE**. |
+| **OP B PAN** | -100 to 100 | **UNISON** operator | Moves **OP B PAN**. |
+| **OP B PW** | 0 to 100 | **PULSE** operator | Moves **OP B PW**. |
+| **OP B BEND** | 0 to 127 |  | Moves **OP B BEND**. |
+| **OP B TABLE X** | 0 to 127 | **TABLE** operator | Moves **OP B TABLE X**. |
+| **OP B TABLE Y** | 0 to 127 | **CUBE** operator | Moves **OP B TABLE Y**. |
+| **OP B TABLE Z** | 0 to 127 | **CUBE** operator | Moves **OP B TABLE Z**. |
+| **OP B SAMPLE START** | 0 to 100 | **SAMPLE** operator | Moves **OP B SAMPLE START**. |
+| **OP B VELOCITY** | 0 to 100 |  | Moves **OP B VELOCITY**. |
+| **OP B VOWEL** | -100 to 100 | **VOICE** operator | Moves **OP B VOWEL**. |
+| **OP B CONSONANTS** | 0 to 100 | **VOICE** operator | Moves **OP B CONSONANTS**. |
+| **OP B BREATH** | 0 to 100 | **VOICE** operator | Moves **OP B BREATH**. |
+| **OP B DAMP** | 0 to 100 | **PLUCK** operator | Moves **OP B DAMP**. |
+| **OP B SNAP** | 0 to 100 | **DRUM** operator | Moves **OP B SNAP**. |
+| **OP B ENV A** | 0 to 60000 |  | Moves **OP B ENV A**. |
+| **OP B ENV D** | 0 to 60000 |  | Moves **OP B ENV D**. |
+| **OP B ENV S** | 0 to 100 |  | Moves **OP B ENV S**. |
+| **OP B ENV R** | 0 to 60000 |  | Moves **OP B ENV R**. |
+| **OP B SUB** | 0 to 100 | **OSC** operator | Moves **OP B SUB**. |
+| **OP B DENSITY** | 0 to 100 | **NOISE** operator | Moves **OP B DENSITY**. |
+| **OP B PITCH MOD** | 0 to 200 | **PMOD** operator | Moves **OP B PITCH MOD**. |
+| **OP B COARSE** | -48 to 48 | **SAMPLE** operator | Moves **OP B COARSE** in whole steps. |
+| **OP B ORIGIN X** | -127 to 127 | **TABLE** operator | Moves **OP B ORIGIN X**. |
+| **OP B ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP B ORIGIN Y**. |
+| **OP B ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP B ORIGIN Z**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
+
+## OP C
+
+Moves the controls of operator C alone.
+
+Table: Controls of OP C
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **OP C PITCH** | -24 to 24 |  | Moves **OP C PITCH**. |
+| **OP C FINE** | -100 to 100 |  | Moves **OP C FINE**. |
+| **OP C RATIO** | 0 to 9 |  | Moves **OP C RATIO** in whole steps. |
+| **OP C HZ** | 1 to 20000 | **FIXED** operator | Moves **OP C HZ**. |
+| **OP C LEVEL** | 0 to 127 |  | Moves **OP C LEVEL**. |
+| **OP C FB** | 0 to 127 | **FM** operator | Moves **OP C FB**. |
+| **OP C DETUNE** | 0 to 100 | **UNISON** operator | Moves **OP C DETUNE**. |
+| **OP C PAN** | -100 to 100 | **UNISON** operator | Moves **OP C PAN**. |
+| **OP C PW** | 0 to 100 | **PULSE** operator | Moves **OP C PW**. |
+| **OP C BEND** | 0 to 127 |  | Moves **OP C BEND**. |
+| **OP C TABLE X** | 0 to 127 | **TABLE** operator | Moves **OP C TABLE X**. |
+| **OP C TABLE Y** | 0 to 127 | **CUBE** operator | Moves **OP C TABLE Y**. |
+| **OP C TABLE Z** | 0 to 127 | **CUBE** operator | Moves **OP C TABLE Z**. |
+| **OP C SAMPLE START** | 0 to 100 | **SAMPLE** operator | Moves **OP C SAMPLE START**. |
+| **OP C VELOCITY** | 0 to 100 |  | Moves **OP C VELOCITY**. |
+| **OP C VOWEL** | -100 to 100 | **VOICE** operator | Moves **OP C VOWEL**. |
+| **OP C CONSONANTS** | 0 to 100 | **VOICE** operator | Moves **OP C CONSONANTS**. |
+| **OP C BREATH** | 0 to 100 | **VOICE** operator | Moves **OP C BREATH**. |
+| **OP C DAMP** | 0 to 100 | **PLUCK** operator | Moves **OP C DAMP**. |
+| **OP C SNAP** | 0 to 100 | **DRUM** operator | Moves **OP C SNAP**. |
+| **OP C ENV A** | 0 to 60000 |  | Moves **OP C ENV A**. |
+| **OP C ENV D** | 0 to 60000 |  | Moves **OP C ENV D**. |
+| **OP C ENV S** | 0 to 100 |  | Moves **OP C ENV S**. |
+| **OP C ENV R** | 0 to 60000 |  | Moves **OP C ENV R**. |
+| **OP C SUB** | 0 to 100 | **OSC** operator | Moves **OP C SUB**. |
+| **OP C DENSITY** | 0 to 100 | **NOISE** operator | Moves **OP C DENSITY**. |
+| **OP C PITCH MOD** | 0 to 200 | **PMOD** operator | Moves **OP C PITCH MOD**. |
+| **OP C COARSE** | -48 to 48 | **SAMPLE** operator | Moves **OP C COARSE** in whole steps. |
+| **OP C ORIGIN X** | -127 to 127 | **TABLE** operator | Moves **OP C ORIGIN X**. |
+| **OP C ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP C ORIGIN Y**. |
+| **OP C ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP C ORIGIN Z**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
+
+## OP D
+
+Moves the controls of operator D alone.
+
+Table: Controls of OP D
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **OP D PITCH** | -24 to 24 |  | Moves **OP D PITCH**. |
+| **OP D FINE** | -100 to 100 |  | Moves **OP D FINE**. |
+| **OP D RATIO** | 0 to 9 |  | Moves **OP D RATIO** in whole steps. |
+| **OP D HZ** | 1 to 20000 | **FIXED** operator | Moves **OP D HZ**. |
+| **OP D LEVEL** | 0 to 127 |  | Moves **OP D LEVEL**. |
+| **OP D FB** | 0 to 127 | **FM** operator | Moves **OP D FB**. |
+| **OP D DETUNE** | 0 to 100 | **UNISON** operator | Moves **OP D DETUNE**. |
+| **OP D PAN** | -100 to 100 | **UNISON** operator | Moves **OP D PAN**. |
+| **OP D PW** | 0 to 100 | **PULSE** operator | Moves **OP D PW**. |
+| **OP D BEND** | 0 to 127 |  | Moves **OP D BEND**. |
+| **OP D TABLE X** | 0 to 127 | **TABLE** operator | Moves **OP D TABLE X**. |
+| **OP D TABLE Y** | 0 to 127 | **CUBE** operator | Moves **OP D TABLE Y**. |
+| **OP D TABLE Z** | 0 to 127 | **CUBE** operator | Moves **OP D TABLE Z**. |
+| **OP D SAMPLE START** | 0 to 100 | **SAMPLE** operator | Moves **OP D SAMPLE START**. |
+| **OP D VELOCITY** | 0 to 100 |  | Moves **OP D VELOCITY**. |
+| **OP D VOWEL** | -100 to 100 | **VOICE** operator | Moves **OP D VOWEL**. |
+| **OP D CONSONANTS** | 0 to 100 | **VOICE** operator | Moves **OP D CONSONANTS**. |
+| **OP D BREATH** | 0 to 100 | **VOICE** operator | Moves **OP D BREATH**. |
+| **OP D DAMP** | 0 to 100 | **PLUCK** operator | Moves **OP D DAMP**. |
+| **OP D SNAP** | 0 to 100 | **DRUM** operator | Moves **OP D SNAP**. |
+| **OP D ENV A** | 0 to 60000 |  | Moves **OP D ENV A**. |
+| **OP D ENV D** | 0 to 60000 |  | Moves **OP D ENV D**. |
+| **OP D ENV S** | 0 to 100 |  | Moves **OP D ENV S**. |
+| **OP D ENV R** | 0 to 60000 |  | Moves **OP D ENV R**. |
+| **OP D SUB** | 0 to 100 | **OSC** operator | Moves **OP D SUB**. |
+| **OP D DENSITY** | 0 to 100 | **NOISE** operator | Moves **OP D DENSITY**. |
+| **OP D PITCH MOD** | 0 to 200 | **PMOD** operator | Moves **OP D PITCH MOD**. |
+| **OP D COARSE** | -48 to 48 | **SAMPLE** operator | Moves **OP D COARSE** in whole steps. |
+| **OP D ORIGIN X** | -127 to 127 | **TABLE** operator | Moves **OP D ORIGIN X**. |
+| **OP D ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP D ORIGIN Y**. |
+| **OP D ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP D ORIGIN Z**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
+
+## VOICE
+
+Moves the whole note, every operator at once.
+
+Table: Controls of VOICE
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **PITCH** | -24 to 24 |  | Moves **PITCH**. |
+| **BEND** | 0 to 127 |  | Moves **BEND**. |
+| **DETUNE** | 0 to 50 | **UNISON** operator | Moves **DETUNE**. |
+| **FM AMOUNT** | 0 to 2 | **FM** operator | Moves **FM AMOUNT**. |
+| **TABLE X** | 0 to 127 | **TABLE** operator | Moves **TABLE X**. |
+| **TABLE Y** | 0 to 127 | **CUBE** operator | Moves **TABLE Y**. |
+| **TABLE Z** | 0 to 127 | **CUBE** operator | Moves **TABLE Z**. |
+| **PULSE WIDTH** | -50 to 50 | **PULSE** operator | Moves **PULSE WIDTH**. |
+| **SAMPLE START** | 0 to 1 | **SAMPLE** operator | Moves **SAMPLE START**. |
+| **VOWEL** | -1 to 1 | **VOICE** operator | Moves **VOWEL**. |
+| **VOICE PAN** | -1 to 1 |  | Moves **VOICE PAN**. |
+| **VOICE VOLUME** | 0 to 2 |  | Moves **VOICE VOLUME**. |
+| **VEC X** | -100 to 100 |  | Moves **VEC X**. |
+| **VEC Y** | -100 to 100 |  | Moves **VEC Y**. |
+| **GLIDE** | 0 to 5000 | **GLIDE** operator | Moves **GLIDE**. |
+| **WIDTH** | 0 to 100 | **UNISON** operator | Moves **WIDTH**. |
+| **ACCENT** | 0 to 100 | **ACCENT** operator | Moves **ACCENT**. |
+| **SLOP** | 0 to 100 |  | Moves **SLOP**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Modulation](../modulation.md).
+
+## FILTER
+
+Moves the controls of the filter of each note.
+
+Table: Controls of FILTER
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **CUTOFF** | 0 to 127 |  | Moves **CUTOFF**. |
+| **RESONANCE** | 0 to 127 |  | Moves **RESONANCE**. |
+| **DRIVE** | 0 to 127 |  | Moves **DRIVE**. |
+| **ENV** | -127 to 127 |  | Moves **ENV**. |
+| **KEYTRACK** | 0 to 100 |  | Moves **KEYTRACK**. |
+| **GRIT** | 0 to 127 |  | Moves **GRIT** in whole steps. |
+| **FILTER SHAPE** | 0 to 127 | **SHAPE** operator | Moves **FILTER SHAPE**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Filters](ref-filters.md), [Filters](../filters.md).
+
+## AMP
+
+Moves the level of the whole sound.
+
+Table: Controls of AMP
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **PATCH LEVEL** | 0 to 127 | Moves **PATCH LEVEL**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [The sound of a track](../sound.md).
+
+## ENVELOPES
+
+Moves the times and the levels of the two envelopes. A route from VELOCITY or KEY sets them for each note.
+
+Table: Controls of ENVELOPES
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **AMP ENV A** | 0 to 60000 |  | Moves **AMP ENV A**. |
+| **AMP ENV D** | 0 to 60000 |  | Moves **AMP ENV D**. |
+| **AMP ENV S** | 0 to 100 |  | Moves **AMP ENV S**. |
+| **AMP ENV R** | 0 to 60000 |  | Moves **AMP ENV R**. |
+| **MOD ENV A** | 0 to 60000 | **MENV** operator | Moves **MOD ENV A**. |
+| **MOD ENV D** | 0 to 60000 | **MENV** operator | Moves **MOD ENV D**. |
+| **MOD ENV S** | 0 to 100 | **MENV** operator | Moves **MOD ENV S**. |
+| **MOD ENV R** | 0 to 60000 | **MENV** operator | Moves **MOD ENV R**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`env.value`](cmd-modulation.md#env-value), [Modulation](../modulation.md).
+
+## LFOS
+
+Moves the LFOs themselves. LFO 1 on the rate of LFO 2 speeds it up and slows it down.
+
+Table: Controls of LFOS
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **LFO 1 RATE** | -64 to 64 | **LFO1** operator | Moves **LFO 1 RATE**. |
+| **LFO 2 RATE** | -64 to 64 | **LFO2** operator | Moves **LFO 2 RATE**. |
+| **LFO 3 RATE** | -64 to 64 | **LFO3** operator | Moves **LFO 3 RATE**. |
+| **LFO 4 RATE** | -64 to 64 | **LFO4** operator | Moves **LFO 4 RATE**. |
+| **LFO 1 SHAPE** | -127 to 127 | **LFO1** operator | Moves **LFO 1 SHAPE**. |
+| **LFO 2 SHAPE** | -127 to 127 | **LFO2** operator | Moves **LFO 2 SHAPE**. |
+| **LFO 3 SHAPE** | -127 to 127 | **LFO3** operator | Moves **LFO 3 SHAPE**. |
+| **LFO 4 SHAPE** | -127 to 127 | **LFO4** operator | Moves **LFO 4 SHAPE**. |
+| **LFO 1 AMOUNT** | 0 to 100 | **LFO1** operator | Moves **LFO 1 AMOUNT**. |
+| **LFO 2 AMOUNT** | 0 to 100 | **LFO2** operator | Moves **LFO 2 AMOUNT**. |
+| **LFO 3 AMOUNT** | 0 to 100 | **LFO3** operator | Moves **LFO 3 AMOUNT**. |
+| **LFO 4 AMOUNT** | 0 to 100 | **LFO4** operator | Moves **LFO 4 AMOUNT**. |
+| **LFO 1 DELAY** | 0 to 5000 | **LFO1** operator | Moves **LFO 1 DELAY**. |
+| **LFO 2 DELAY** | 0 to 5000 | **LFO2** operator | Moves **LFO 2 DELAY**. |
+| **LFO 3 DELAY** | 0 to 5000 | **LFO3** operator | Moves **LFO 3 DELAY**. |
+| **LFO 4 DELAY** | 0 to 5000 | **LFO4** operator | Moves **LFO 4 DELAY**. |
+| **LFO 1 GLIDE** | 0 to 100 | **LFO1G** operator | Moves **LFO 1 GLIDE**. |
+| **LFO 2 GLIDE** | 0 to 100 | **LFO2G** operator | Moves **LFO 2 GLIDE**. |
+| **LFO 3 GLIDE** | 0 to 100 | **LFO3G** operator | Moves **LFO 3 GLIDE**. |
+| **LFO 4 GLIDE** | 0 to 100 | **LFO4G** operator | Moves **LFO 4 GLIDE**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [LFO shapes and rates](ref-lfo.md), [Modulation](../modulation.md).
+
+## DAC
+
+Moves the converters of the track, which make it sound older.
+
+Table: Controls of DAC
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **AGE** | 0 to 127 | Moves **AGE**. |
+| **BITS** | 8 to 16 | Moves **BITS** in whole steps. |
+| **RATE** | 0 to 3 | Moves **RATE** in whole steps. |
+| **CRUSH** | 0 to 100 | Moves **CRUSH**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [Ageing and loss](../aging.md).
+
+## SPEECH
+
+Moves the speech of a voice operator: its speed, its size, its vibrato and its glide.
+
+Table: Controls of SPEECH
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **SPEECH RATE** | 10 to 400 | **SING** operator | Moves **SPEECH RATE**. |
+| **SPEECH SIZE** | 10 to 400 | **SING** operator | Moves **SPEECH SIZE**. |
+| **SPEECH VIB** | 0 to 100 | **SING** operator | Moves **SPEECH VIB**. |
+| **SPEECH GLIDE** | 0 to 100 | **SING** operator | Moves **SPEECH GLIDE**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Singing voices](ref-voices.md), [`voices`](lib-course.md#voices).
+
+## SINGER
+
+Moves the throat and the manner of a singing voice.
+
+Table: Controls of SINGER
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **TRACT LENGTH** | 13 to 19 | **SING** operator | Moves **TRACT LENGTH**. |
+| **RD** | 0.3 to 2.7 | **SING** operator | Moves **RD**. |
+| **EFFORT** | 0 to 100 | **SING** operator | Moves **EFFORT**. |
+| **RING** | 0 to 100 | **SING** operator | Moves **RING**. |
+| **OPEN** | -100 to 100 | **SING** operator | Moves **OPEN**. |
+| **TONGUE** | -100 to 100 | **SING** operator | Moves **TONGUE**. |
+| **NASAL** | 0 to 100 | **SING** operator | Moves **NASAL**. |
+| **GROWL** | 0 to 100 | **SING** operator | Moves **GROWL**. |
+| **FRY** | 0 to 100 | **SING** operator | Moves **FRY**. |
+| **VIB RATE** | 3 to 9 | **SING** operator | Moves **VIB RATE**. |
+| **VIB ONSET** | 0 to 2000 | **SING** operator | Moves **VIB ONSET**. |
+| **VIB REGULARITY** | 0 to 100 | **SING** operator | Moves **VIB REGULARITY**. |
+| **SCOOP** | 0 to 100 | **SING** operator | Moves **SCOOP**. |
+| **OVERSHOOT** | 0 to 100 | **SING** operator | Moves **OVERSHOOT**. |
+| **DICTION** | 0 to 100 | **SING** operator | Moves **DICTION**. |
+| **LEGATO** | 0 to 100 | **SING** operator | Moves **LEGATO**. |
+| **SHAPE** | 0 to 100 | **SING** operator | Moves **SHAPE**. |
+| **ENGINE** | 0 to 2 | **SING** operator | Moves **ENGINE** in whole steps. |
+| **VOWEL PULL** | 0 to 100 | **SING** operator | Moves **VOWEL PULL**. |
+| **BREATH SYNC** | 0 to 100 | **SING** operator | Moves **BREATH SYNC**. |
+| **WHISTLE** | 0 to 100 | **SING** operator | Moves **WHISTLE**. |
+| **WHISTLE N** | 2 to 16 | **WHISTLE** operator | Moves **WHISTLE N**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Singing voices](ref-voices.md), [`voices`](lib-course.md#voices).
+
+## CHOIR
+
+Moves how the singers of a choir differ from each other and where they stand.
+
+Table: Controls of CHOIR
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **PURE** | 0 to 100 | **CHOIR** operator | Moves **PURE**. |
+| **SCATTER** | 0 to 100 | **CHOIR** operator | Moves **SCATTER**. |
+| **SPREAD** | 0 to 100 | **CHOIR** operator | Moves **SPREAD**. |
+| **BLEND** | 0 to 100 | **CHOIR** operator | Moves **BLEND**. |
+| **STAGE** | 0 to 100 | **CHOIR** operator | Moves **STAGE**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`voice.singers`](cmd-voice.md#voice-singers), [`voices`](lib-course.md#voices).
+
+## TRACK/MIX
+
+Moves the mixer channel of the track.
+
+Table: Controls of TRACK/MIX
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **LEVEL** | 0 to 100 | Moves **LEVEL**. |
+| **PAN** | -100 to 100 | Moves **PAN**. |
+| **SEND A** | 0 to 100 | Moves **SEND A**. |
+| **SEND B** | 0 to 100 | Moves **SEND B**. |
+| **SEND C** | 0 to 100 | Moves **SEND C**. |
+| **EQ LOW** | 0 to 127 | Moves **EQ LOW**. |
+| **EQ MID** | 0 to 127 | Moves **EQ MID**. |
+| **EQ MID FREQ** | 0 to 127 | Moves **EQ MID FREQ**. |
+| **EQ HIGH** | 0 to 127 | Moves **EQ HIGH**. |
+| **FEED A** | 0 to 100 | Moves **FEED A**. |
+| **FEED B** | 0 to 100 | Moves **FEED B**. |
+| **FEED C** | 0 to 100 | Moves **FEED C**. |
+| **TRACK WIDTH** | 0 to 200 | Moves **TRACK WIDTH**. |
+| **TRACK AZIMUTH** | -180 to 180 | Moves **TRACK AZIMUTH**. |
+| **TRACK ELEVATION** | -90 to 90 | Moves **TRACK ELEVATION**. |
+| **TRACK DISTANCE** | 0.5 to 50 | Moves **TRACK DISTANCE**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`lane.add`](cmd-automation.md#lane-add), [Mixing](../mixing.md).
+
+## INSERTS
+
+Moves the controls of the three inserts by number. What P1 does depends on the insert, and the pages of the inserts list them in this order.
+
+Table: Controls of INSERTS
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **INSERT 1 P1** | 0 to 100 | **INSERT** operator | Moves **INSERT 1 P1**. |
+| **INSERT 1 P2** | 0 to 100 | **INSERT** operator | Moves **INSERT 1 P2**. |
+| **INSERT 1 P3** | 0 to 100 | **INSERT** operator | Moves **INSERT 1 P3**. |
+| **INSERT 1 P4** | 0 to 100 | **INSERT** operator | Moves **INSERT 1 P4**. |
+| **INSERT 1 MIX** | 0 to 100 | **INSERT** operator | Moves **INSERT 1 MIX**. |
+| **INSERT 2 P1** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P1**. |
+| **INSERT 2 P2** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P2**. |
+| **INSERT 2 P3** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P3**. |
+| **INSERT 2 P4** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 P4**. |
+| **INSERT 2 MIX** | 0 to 100 | **INSERT** operator | Moves **INSERT 2 MIX**. |
+| **INSERT 3 P1** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P1**. |
+| **INSERT 3 P2** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P2**. |
+| **INSERT 3 P3** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P3**. |
+| **INSERT 3 P4** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 P4**. |
+| **INSERT 3 MIX** | 0 to 100 | **INSERT** operator | Moves **INSERT 3 MIX**. |
+| **INSERT 1 KEY HP** | 0 to 127 | **KEY** operator | Moves **INSERT 1 KEY HP**. |
+| **INSERT 2 KEY HP** | 0 to 127 | **KEY** operator | Moves **INSERT 2 KEY HP**. |
+| **INSERT 3 KEY HP** | 0 to 127 | **KEY** operator | Moves **INSERT 3 KEY HP**. |
+| **INSERT 1 P5** | 0 to 100 | **USER** operator | Moves **INSERT 1 P5**. |
+| **INSERT 1 P6** | 0 to 100 | **USER** operator | Moves **INSERT 1 P6**. |
+| **INSERT 1 P7** | 0 to 100 | **USER** operator | Moves **INSERT 1 P7**. |
+| **INSERT 1 P8** | 0 to 100 | **USER** operator | Moves **INSERT 1 P8**. |
+| **INSERT 1 P9** | 0 to 100 | **USER** operator | Moves **INSERT 1 P9**. |
+| **INSERT 1 P10** | 0 to 100 | **USER** operator | Moves **INSERT 1 P10**. |
+| **INSERT 1 P11** | 0 to 100 | **USER** operator | Moves **INSERT 1 P11**. |
+| **INSERT 1 P12** | 0 to 100 | **USER** operator | Moves **INSERT 1 P12**. |
+| **INSERT 1 P13** | 0 to 100 | **USER** operator | Moves **INSERT 1 P13**. |
+| **INSERT 1 P14** | 0 to 100 | **USER** operator | Moves **INSERT 1 P14**. |
+| **INSERT 1 P15** | 0 to 100 | **USER** operator | Moves **INSERT 1 P15**. |
+| **INSERT 1 P16** | 0 to 100 | **USER** operator | Moves **INSERT 1 P16**. |
+| **INSERT 2 P5** | 0 to 100 | **USER** operator | Moves **INSERT 2 P5**. |
+| **INSERT 2 P6** | 0 to 100 | **USER** operator | Moves **INSERT 2 P6**. |
+| **INSERT 2 P7** | 0 to 100 | **USER** operator | Moves **INSERT 2 P7**. |
+| **INSERT 2 P8** | 0 to 100 | **USER** operator | Moves **INSERT 2 P8**. |
+| **INSERT 2 P9** | 0 to 100 | **USER** operator | Moves **INSERT 2 P9**. |
+| **INSERT 2 P10** | 0 to 100 | **USER** operator | Moves **INSERT 2 P10**. |
+| **INSERT 2 P11** | 0 to 100 | **USER** operator | Moves **INSERT 2 P11**. |
+| **INSERT 2 P12** | 0 to 100 | **USER** operator | Moves **INSERT 2 P12**. |
+| **INSERT 2 P13** | 0 to 100 | **USER** operator | Moves **INSERT 2 P13**. |
+| **INSERT 2 P14** | 0 to 100 | **USER** operator | Moves **INSERT 2 P14**. |
+| **INSERT 2 P15** | 0 to 100 | **USER** operator | Moves **INSERT 2 P15**. |
+| **INSERT 2 P16** | 0 to 100 | **USER** operator | Moves **INSERT 2 P16**. |
+| **INSERT 3 P5** | 0 to 100 | **USER** operator | Moves **INSERT 3 P5**. |
+| **INSERT 3 P6** | 0 to 100 | **USER** operator | Moves **INSERT 3 P6**. |
+| **INSERT 3 P7** | 0 to 100 | **USER** operator | Moves **INSERT 3 P7**. |
+| **INSERT 3 P8** | 0 to 100 | **USER** operator | Moves **INSERT 3 P8**. |
+| **INSERT 3 P9** | 0 to 100 | **USER** operator | Moves **INSERT 3 P9**. |
+| **INSERT 3 P10** | 0 to 100 | **USER** operator | Moves **INSERT 3 P10**. |
+| **INSERT 3 P11** | 0 to 100 | **USER** operator | Moves **INSERT 3 P11**. |
+| **INSERT 3 P12** | 0 to 100 | **USER** operator | Moves **INSERT 3 P12**. |
+| **INSERT 3 P13** | 0 to 100 | **USER** operator | Moves **INSERT 3 P13**. |
+| **INSERT 3 P14** | 0 to 100 | **USER** operator | Moves **INSERT 3 P14**. |
+| **INSERT 3 P15** | 0 to 100 | **USER** operator | Moves **INSERT 3 P15**. |
+| **INSERT 3 P16** | 0 to 100 | **USER** operator | Moves **INSERT 3 P16**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [The effects rack](../effects-rack.md).
+
+## PADS
+
+Moves the level, the place and the sends of each drum pad, or mutes it. A lane can mute a pad, and a route cannot.
+
+Table: Controls of PADS
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **PAD 1 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 1 MUTE** in whole steps. |
+| **PAD 2 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 2 MUTE** in whole steps. |
+| **PAD 3 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 3 MUTE** in whole steps. |
+| **PAD 4 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 4 MUTE** in whole steps. |
+| **PAD 5 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 5 MUTE** in whole steps. |
+| **PAD 6 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 6 MUTE** in whole steps. |
+| **PAD 7 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 7 MUTE** in whole steps. |
+| **PAD 8 MUTE** | 0 to 1 | **DRUMS** operator | Moves **PAD 8 MUTE** in whole steps. |
+| **PAD 1 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 1 LEVEL**. |
+| **PAD 1 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 1 PAN**. |
+| **PAD 1 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 1 SEND A**. |
+| **PAD 1 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 1 SEND B**. |
+| **PAD 1 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 1 SEND C**. |
+| **PAD 2 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 2 LEVEL**. |
+| **PAD 2 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 2 PAN**. |
+| **PAD 2 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 2 SEND A**. |
+| **PAD 2 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 2 SEND B**. |
+| **PAD 2 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 2 SEND C**. |
+| **PAD 3 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 3 LEVEL**. |
+| **PAD 3 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 3 PAN**. |
+| **PAD 3 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 3 SEND A**. |
+| **PAD 3 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 3 SEND B**. |
+| **PAD 3 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 3 SEND C**. |
+| **PAD 4 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 4 LEVEL**. |
+| **PAD 4 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 4 PAN**. |
+| **PAD 4 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 4 SEND A**. |
+| **PAD 4 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 4 SEND B**. |
+| **PAD 4 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 4 SEND C**. |
+| **PAD 5 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 5 LEVEL**. |
+| **PAD 5 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 5 PAN**. |
+| **PAD 5 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 5 SEND A**. |
+| **PAD 5 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 5 SEND B**. |
+| **PAD 5 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 5 SEND C**. |
+| **PAD 6 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 6 LEVEL**. |
+| **PAD 6 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 6 PAN**. |
+| **PAD 6 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 6 SEND A**. |
+| **PAD 6 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 6 SEND B**. |
+| **PAD 6 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 6 SEND C**. |
+| **PAD 7 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 7 LEVEL**. |
+| **PAD 7 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 7 PAN**. |
+| **PAD 7 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 7 SEND A**. |
+| **PAD 7 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 7 SEND B**. |
+| **PAD 7 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 7 SEND C**. |
+| **PAD 8 LEVEL** | 0 to 127 | **DRUMS** operator | Moves **PAD 8 LEVEL**. |
+| **PAD 8 PAN** | -100 to 100 | **DRUMS** operator | Moves **PAD 8 PAN**. |
+| **PAD 8 SEND A** | 0 to 100 | **DRUMS** operator | Moves **PAD 8 SEND A**. |
+| **PAD 8 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 8 SEND B**. |
+| **PAD 8 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 8 SEND C**. |
+
+See also: [`lane.add`](cmd-automation.md#lane-add), [`mod.wire`](cmd-modulation.md#mod-wire), [Drum kits](../drum-kits.md).
+
+## DRIVER
+
+Moves the player of a chip track: its speed, its vibrato and its slides between notes.
+
+Table: Controls of DRIVER
+
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **DRIVER SPEED** | 10 to 1000 | **DRIVER** operator | Moves **DRIVER SPEED**. |
+| **VIB DEPTH** | 0 to 1200 | **DRIVER** operator | Moves **VIB DEPTH**. |
+| **VIB SPEED** | 1 to 64 | **DRIVER** operator | Moves **VIB SPEED**. |
+| **VIB DELAY** | 0 to 255 | **DRIVER** operator | Moves **VIB DELAY**. |
+| **PORTAMENTO** | 0 to 400 | **DRIVER** operator | Moves **PORTAMENTO**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Chip sounds and the music driver](../chips.md).
+
+## EFFECTS
+
+Moves the controls of the three effect slots that all tracks share. P1 to P4 are the controls in the order the effect shows them.
+
+Table: Controls of EFFECTS
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **FX A P1** | 0 to 100 | Moves **FX A P1**. |
+| **FX A P2** | 0 to 100 | Moves **FX A P2**. |
+| **FX A P3** | 0 to 100 | Moves **FX A P3**. |
+| **FX A P4** | 0 to 100 | Moves **FX A P4**. |
+| **FX B P1** | 0 to 100 | Moves **FX B P1**. |
+| **FX B P2** | 0 to 100 | Moves **FX B P2**. |
+| **FX B P3** | 0 to 100 | Moves **FX B P3**. |
+| **FX B P4** | 0 to 100 | Moves **FX B P4**. |
+| **FX C P1** | 0 to 100 | Moves **FX C P1**. |
+| **FX C P2** | 0 to 100 | Moves **FX C P2**. |
+| **FX C P3** | 0 to 100 | Moves **FX C P3**. |
+| **FX C P4** | 0 to 100 | Moves **FX C P4**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Send effects](ref-effects.md), [Mixing](../mixing.md).
+
+## VIDEO
+
+Moves the four pictures of the video, so that a track can move an image. The range is how far the control moves from its own setting.
+
+Table: Controls of VIDEO
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **VID 1 FADER** | -255 to 255 | Moves **VID 1 FADER**. |
+| **VID 1 ZOOM** | -512 to 512 | Moves **VID 1 ZOOM**. |
+| **VID 1 X** | -320 to 320 | Moves **VID 1 X**. |
+| **VID 1 Y** | -200 to 200 | Moves **VID 1 Y**. |
+| **VID 1 ROT X** | -360 to 360 | Moves **VID 1 ROT X**. |
+| **VID 1 ROT Y** | -360 to 360 | Moves **VID 1 ROT Y**. |
+| **VID 1 ROT Z** | -360 to 360 | Moves **VID 1 ROT Z**. |
+| **VID 1 SPEED** | -128 to 128 | Moves **VID 1 SPEED**. |
+| **VID 2 FADER** | -255 to 255 | Moves **VID 2 FADER**. |
+| **VID 2 ZOOM** | -512 to 512 | Moves **VID 2 ZOOM**. |
+| **VID 2 X** | -320 to 320 | Moves **VID 2 X**. |
+| **VID 2 Y** | -200 to 200 | Moves **VID 2 Y**. |
+| **VID 2 ROT X** | -360 to 360 | Moves **VID 2 ROT X**. |
+| **VID 2 ROT Y** | -360 to 360 | Moves **VID 2 ROT Y**. |
+| **VID 2 ROT Z** | -360 to 360 | Moves **VID 2 ROT Z**. |
+| **VID 2 SPEED** | -128 to 128 | Moves **VID 2 SPEED**. |
+| **VID 3 FADER** | -255 to 255 | Moves **VID 3 FADER**. |
+| **VID 3 ZOOM** | -512 to 512 | Moves **VID 3 ZOOM**. |
+| **VID 3 X** | -320 to 320 | Moves **VID 3 X**. |
+| **VID 3 Y** | -200 to 200 | Moves **VID 3 Y**. |
+| **VID 3 ROT X** | -360 to 360 | Moves **VID 3 ROT X**. |
+| **VID 3 ROT Y** | -360 to 360 | Moves **VID 3 ROT Y**. |
+| **VID 3 ROT Z** | -360 to 360 | Moves **VID 3 ROT Z**. |
+| **VID 3 SPEED** | -128 to 128 | Moves **VID 3 SPEED**. |
+| **VID 4 FADER** | -255 to 255 | Moves **VID 4 FADER**. |
+| **VID 4 ZOOM** | -512 to 512 | Moves **VID 4 ZOOM**. |
+| **VID 4 X** | -320 to 320 | Moves **VID 4 X**. |
+| **VID 4 Y** | -200 to 200 | Moves **VID 4 Y**. |
+| **VID 4 ROT X** | -360 to 360 | Moves **VID 4 ROT X**. |
+| **VID 4 ROT Y** | -360 to 360 | Moves **VID 4 ROT Y**. |
+| **VID 4 ROT Z** | -360 to 360 | Moves **VID 4 ROT Z**. |
+| **VID 4 SPEED** | -128 to 128 | Moves **VID 4 SPEED**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Video](../video.md), [Modulation](../modulation.md).
+
+## Related topics
+
+- [Modulation](../modulation.md)
+- [Automation](../automation.md)
+- [The sound of a track](../sound.md)

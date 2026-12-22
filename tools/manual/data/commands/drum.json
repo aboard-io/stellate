@@ -1,0 +1,298 @@
+{
+ "about": "A drum track plays a kit of eight pads. These commands write the hits of its pattern, step by step, and mix each pad on a strip of its own.",
+ "intro": "The commands that start with `drum` act on the selected track, which has to be in DRUMS, and on its current pattern. Steps are counted from 0, and a step is a sixteenth note while the track's division is 1/16. The commands that start with `pad` take a track and a pad, and they work in every section.\n\nPads are counted from 0: 0 is PAD 1. A new pad strip changes nothing. It has a level of 100, the center of the stereo field, no sends and an EQ that is off.\n\nThe commands that start with `dnb` belong to the DRUM AND BASS lesson. They need its room, which `room.open` opens.",
+ "guide": [
+  "drum-kits",
+  "rhythm",
+  "play-night-bus",
+  "mixing"
+ ],
+ "args": {
+  "t": "The drum track, counted from 0.",
+  "pad": "The pad, 0 to 7.",
+  "s": "The step, counted from 0."
+ },
+ "commands": {
+  "drum.hit": {
+   "about": "Adds a hit on a step of the pattern, or removes the hit that is there. A new hit has a velocity of 100.",
+   "needs": "a selected track in DRUMS, and a step inside the pad's length",
+   "example": "track.select t=0\nfor s in [0, 4, 8, 12]\n  drum.hit pad=0 s=s\nend",
+   "see": [
+    "drum.accent",
+    "drum.velocity",
+    "drum.length",
+    "note.add"
+   ]
+  },
+  "drum.accent": {
+   "about": "Accents a hit, or removes its accent.",
+   "needs": "a hit of the pad on that step",
+   "example": "track.select t=0\ndrum.hit pad=0 s=0\ndrum.accent pad=0 s=0",
+   "see": [
+    "drum.accentStep",
+    "drum.velocity"
+   ]
+  },
+  "drum.accentStep": {
+   "about": "Accents every hit on a step. When all of them have an accent already, it removes the accents.",
+   "needs": "a hit on that step",
+   "example": "track.select t=0\ndrum.hit pad=0 s=0\ndrum.hit pad=3 s=0\ndrum.accentStep s=0",
+   "see": [
+    "drum.accent",
+    "drum.velocity"
+   ]
+  },
+  "drum.velocity": {
+   "about": "Sets how hard a hit is played.",
+   "args": {
+    "i": "The hit, counted from 0 in the pattern's list of notes.",
+    "v": "The velocity. A new hit has 100."
+   },
+   "ranges": {
+    "v": "1 to 127"
+   },
+   "needs": "a selected track in DRUMS, with a hit in the pattern",
+   "example": "track.select t=0\ndrum.hit pad=0 s=0\ndrum.velocity i=0 v=70",
+   "see": [
+    "drum.accent",
+    "drum.hit",
+    "note.edit"
+   ]
+  },
+  "drum.length": {
+   "about": "Gives one pad a loop of its own length inside the pattern, so that it moves against the other pads.",
+   "args": {
+    "value": "The number of steps. 0 follows the length of the pattern again."
+   },
+   "ranges": {
+    "value": "0 to 256"
+   },
+   "needs": "a selected track in DRUMS",
+   "example": "track.select t=0\ndrum.length pad=3 value=12",
+   "see": [
+    "drum.hit",
+    "pattern.len",
+    "drum-kits#wheels-of-different-sizes"
+   ]
+  },
+  "drum.pad": {
+   "about": "Selects a pad and plays it.",
+   "args": {
+    "tap": "`true` lets the pad go at once. `false` leaves it held, as a finger on the pad does."
+   },
+   "needs": "a selected track in DRUMS",
+   "example": "track.select t=0\ndrum.pad pad=0 tap=true",
+   "see": [
+    "sound.pad",
+    "drum.sound"
+   ]
+  },
+  "drum.sound": {
+   "about": "Selects a pad and opens its sound on the SOUND page.",
+   "needs": "a selected track in DRUMS",
+   "example": "track.select t=0\ndrum.sound pad=1",
+   "see": [
+    "sound.pad",
+    "drum.pad",
+    "drum-kits#one-pads-sound"
+   ]
+  },
+  "pad.level": {
+   "about": "Sets the level of a pad on its strip.",
+   "args": {
+    "value": "The level. 100 plays the pad as it is."
+   },
+   "ranges": {
+    "value": "0 to 127"
+   },
+   "needs": "a track in DRUMS",
+   "example": "pad.level t=0 pad=1 value=80",
+   "see": [
+    "pad.pan",
+    "pad.mute",
+    "drum-kits#a-strip-for-each-pad"
+   ]
+  },
+  "pad.pan": {
+   "about": "Moves a pad to the left or the right.",
+   "args": {
+    "value": "-100 is left, 0 is the center and 100 is right."
+   },
+   "ranges": {
+    "value": "-100 to 100"
+   },
+   "needs": "a track in DRUMS",
+   "example": "pad.pan t=0 pad=3 value=-30",
+   "see": [
+    "pad.level"
+   ]
+  },
+  "pad.send": {
+   "about": "Sets how much of a pad goes to one of the three effects.",
+   "args": {
+    "k": "The effect: 0 for A, 1 for B, 2 for C.",
+    "value": "The amount."
+   },
+   "ranges": {
+    "k": "0 to 2",
+    "value": "0 to 100"
+   },
+   "units": {
+    "value": "%"
+   },
+   "needs": "a track in DRUMS",
+   "example": "pad.send t=0 pad=1 k=0 value=40",
+   "see": [
+    "pad.sendPre",
+    "effects",
+    "track.send"
+   ]
+  },
+  "pad.sendPre": {
+   "about": "Switches a send of a pad between before the level and after it. Before the level, the effect stays as loud when you turn the pad down.",
+   "args": {
+    "k": "The effect: 0 for A, 1 for B, 2 for C."
+   },
+   "ranges": {
+    "k": "0 to 2"
+   },
+   "needs": "a track in DRUMS",
+   "example": "pad.sendPre t=0 pad=1 k=0",
+   "see": [
+    "pad.send",
+    "pad.level"
+   ]
+  },
+  "pad.eqOn": {
+   "about": "Turns the EQ of a pad on or off.",
+   "needs": "a track in DRUMS",
+   "example": "pad.eq t=0 pad=1 band=\"low\" value=40\npad.eqOn t=0 pad=1",
+   "see": [
+    "pad.eq"
+   ]
+  },
+  "pad.eq": {
+   "about": "Sets one value of the EQ of a pad.",
+   "args": {
+    "band": "`\"low\"`, `\"mid\"` or `\"high\"` for the gain of a band, `\"midF\"` for the frequency of the middle one, or `\"cut\"` for the low cut.",
+    "value": "The new value. For a gain, 64 changes nothing, 0 is -15 dB and 127 is 15 dB. A `\"cut\"` of 0 is off."
+   },
+   "ranges": {
+    "value": "0 to 127"
+   },
+   "needs": "a track in DRUMS",
+   "example": "pad.eq t=0 pad=1 band=\"low\" value=40",
+   "see": [
+    "pad.eqOn",
+    "pad.reset"
+   ]
+  },
+  "pad.reset": {
+   "about": "Resets the strip of a pad: its level, pan, sends and EQ.",
+   "needs": "a pad whose strip has a change",
+   "example": "pad.level t=0 pad=1 value=80\npad.reset t=0 pad=1",
+   "see": [
+    "pad.level",
+    "pad.eq"
+   ]
+  },
+  "pad.select": {
+   "about": "Selects a track and one of its pads, for the pages and for the commands that act on the selected pad.",
+   "needs": "a track in DRUMS",
+   "example": "pad.select t=0 pad=1",
+   "see": [
+    "drum.pad",
+    "sound.pad",
+    "track.select"
+   ]
+  },
+  "pad.mute": {
+   "about": "Mutes a pad in every section, or lets it play again.",
+   "needs": "a track in DRUMS",
+   "example": "pad.mute t=0 pad=3",
+   "see": [
+    "pad.solo",
+    "cell.pad",
+    "track.mute"
+   ]
+  },
+  "pad.solo": {
+   "about": "Plays only this pad of the kit, in every section, or ends that. More than one pad can be solo.",
+   "needs": "a track in DRUMS",
+   "example": "pad.solo t=0 pad=0",
+   "see": [
+    "pad.mute",
+    "track.solo"
+   ]
+  },
+  "dnb.slice": {
+   "about": "Plays a slice of the lesson's break and chooses it for the grid.",
+   "args": {
+    "k": "The slice, counted from 0."
+   },
+   "needs": "the DRUM AND BASS room",
+   "example": "room.open name=\"drum-and-bass\"\ndnb.slice k=2",
+   "see": [
+    "dnb.put",
+    "room.open",
+    "sample.chop"
+   ]
+  },
+  "dnb.put": {
+   "about": "Puts the chosen slice on a step of the lesson's grid, or takes it off.",
+   "needs": "the DRUM AND BASS room",
+   "example": "room.open name=\"drum-and-bass\"\ndnb.slice k=0\ndnb.put s=0",
+   "see": [
+    "dnb.slice",
+    "drum.hit"
+   ]
+  },
+  "dnb.pitch": {
+   "about": "Moves every slice of the lesson's break up or down.",
+   "args": {
+    "value": "The distance from the pitch of the recording."
+   },
+   "ranges": {
+    "value": "-12 to 12"
+   },
+   "units": {
+    "value": "semitones"
+   },
+   "needs": "the DRUM AND BASS room",
+   "example": "room.open name=\"drum-and-bass\"\ndnb.pitch value=2",
+   "see": [
+    "dnb.slice",
+    "op.value"
+   ]
+  },
+  "dnb.note": {
+   "about": "Adds a note to the bass part that the lesson shows, or removes the note that is there.",
+   "args": {
+    "s": "The step, 0 to 31.",
+    "n": "The key, where 60 is middle C.",
+    "l": "The length in steps. Without it, 2."
+   },
+   "needs": "the DRUM AND BASS room, on a step of the lesson that shows a bass or a stab",
+   "example": "room.open name=\"drum-and-bass\"\nroom.step k=9\ndnb.note s=0 n=41 l=4",
+   "see": [
+    "dnb.block",
+    "note.add"
+   ]
+  },
+  "dnb.block": {
+   "about": "Changes one block of the lesson's arrangement from two bars that roll to two bars in half-time, or back.",
+   "args": {
+    "i": "The block, counted from 0. There are eight."
+   },
+   "ranges": {
+    "i": "0 to 7"
+   },
+   "needs": "the DRUM AND BASS room, on a step of the lesson that shows the switch",
+   "example": "room.open name=\"drum-and-bass\"\nroom.step k=15\ndnb.block i=0",
+   "see": [
+    "dnb.note",
+    "dnb.pitch"
+   ]
+  }
+ }
+}

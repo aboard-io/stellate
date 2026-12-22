@@ -1,0 +1,180 @@
+{
+ "about": "The program teaches with tutorials and courses. A tutorial is a short set of steps that ends with a finished piece. A course teaches a subject in phases, each with an example, a task and a check.",
+ "intro": "The tutorials are `\"return\"`, `\"mirror\"`, `\"acid\"`, `\"rock\"` and `\"minuet\"`. The courses are `\"counterpoint\"`, `\"harmony\"`, `\"bass\"` and `\"drums\"`.\n\nA course starts a new song for its examples and tasks. The counterpoint course has 9 phases. Most of its phases have several **cantus** melodies: a cantus is a fixed tune on the cello, and you write a second line for the oboe against it. The course remembers your place, and `course.resume` goes back there.",
+ "guide": ["counterpoint", "play-acid", "play-minuet", "first-song"],
+ "args": {
+  "name": "The course: `\"counterpoint\"`, `\"harmony\"`, `\"bass\"` or `\"drums\"`.",
+  "which": "What to use: `\"example\"` is the example of the course and `\"task\"` is your own line. Without it, the command uses your line in a phase with a task, and the example in the others."
+ },
+ "commands": {
+  "tutorial.start": {
+   "about": "Starts a tutorial. The steps show on the screen, and each one waits until you do it.",
+   "args": {"key": "The tutorial: `\"return\"`, `\"mirror\"`, `\"acid\"`, `\"rock\"` or `\"minuet\"`."},
+   "example": "tutorial.start key=\"minuet\"",
+   "see": ["tutorial.skip", "tutorial.stop", "play-minuet"]
+  },
+  "tutorial.skip": {
+   "about": "Goes to the next step of the tutorial, whether or not the step is done.",
+   "needs": "a tutorial that is open",
+   "changes": "the tutorial, not the song",
+   "example": "tutorial.start key=\"acid\"\ntutorial.skip",
+   "see": ["tutorial.start", "tutorial.stop"]
+  },
+  "tutorial.stop": {
+   "about": "Closes the tutorial. The song stays as it is.",
+   "needs": "a tutorial that is open",
+   "changes": "the screen, not the song",
+   "example": "tutorial.start key=\"acid\"\ntutorial.stop",
+   "see": ["tutorial.start"]
+  },
+  "course.open": {
+   "about": "Starts a course from its first phase, in a new song.",
+   "changes": "the whole song. The old one comes back with undo",
+   "example": "course.open name=\"counterpoint\"\nsay song.tracks[1].name",
+   "see": ["course.resume", "course.skip", "course.stop", "counterpoint"]
+  },
+  "course.resume": {
+   "about": "Goes back to the place where you left a course.",
+   "needs": "a course that you left part of the way through",
+   "example": "course.open name=\"counterpoint\"\ncourse.skip\ncourse.stop\ncourse.resume name=\"counterpoint\"",
+   "see": ["course.stop", "course.forget", "course.open"]
+  },
+  "course.forget": {
+   "about": "Forgets your progress and your lines in a course, so that it starts from the beginning. The song stays.",
+   "needs": "a course that you have started",
+   "changes": "the course, not the song",
+   "example": "course.open name=\"counterpoint\"\ncourse.forget name=\"counterpoint\"",
+   "see": ["course.resume", "course.open"]
+  },
+  "course.stop": {
+   "about": "Leaves the course. Your notes stay in the song, and the course remembers your place.",
+   "needs": "a course that is open",
+   "example": "course.open name=\"counterpoint\"\ncourse.stop",
+   "see": ["course.resume", "course.forget"]
+  },
+  "course.map": {
+   "about": "Shows a map of the phases and the cantus melodies, with a mark on each one you have passed. The second call hides it.",
+   "needs": "the counterpoint course, open",
+   "changes": "the screen, not the song",
+   "example": "course.open name=\"counterpoint\"\ncourse.map",
+   "see": ["course.visit", "course.cantus"]
+  },
+  "course.visit": {
+   "about": "Goes to a phase and a cantus of the counterpoint course. Your line for the cantus comes back if you started one.",
+   "args": {
+    "phase": "The phase, counted from 1.",
+    "cantus": "The cantus in the phase, counted from 1."
+   },
+   "needs": "the counterpoint course, open",
+   "example": "course.open name=\"counterpoint\"\ncourse.visit phase=2 cantus=1",
+   "see": ["course.map", "course.skip"]
+  },
+  "course.next": {
+   "about": "Goes to the next phase after your line passes the check. After the last phase, the course ends.",
+   "needs": "a line that passes `course.check`. To go on without it, use `course.skip`",
+   "why": "The example needs a finished line that passes the check, and that takes a whole exercise to write.",
+   "example": "course.next",
+   "see": ["course.check", "course.skip", "course.back"]
+  },
+  "course.skip": {
+   "about": "Goes to the next phase without the check. After the last phase, the course ends.",
+   "needs": "a course that is open",
+   "example": "course.open name=\"counterpoint\"\ncourse.skip",
+   "see": ["course.next", "course.back"]
+  },
+  "course.back": {
+   "about": "Goes back to the phase before. Your lines stay as you left them.",
+   "needs": "a course that is past its first phase",
+   "example": "course.open name=\"counterpoint\"\ncourse.skip\ncourse.back",
+   "see": ["course.skip", "course.visit"]
+  },
+  "course.cantus": {
+   "about": "Changes to the next cantus of the phase, so that you can write a line against another tune.",
+   "needs": "a phase with a task and more than one cantus",
+   "example": "course.open name=\"counterpoint\"\ncourse.skip\ncourse.cantus",
+   "see": ["course.visit", "course.map"]
+  },
+  "course.hear": {
+   "about": "Plays the example of the phase, or your own line with the cantus, once through.",
+   "needs": "a phase that has an example, or a task for `which=\"task\"`",
+   "changes": "what you hear, not the song",
+   "example": "course.open name=\"counterpoint\"\ncourse.hear which=\"example\"",
+   "see": ["course.show", "course.check"]
+  },
+  "course.show": {
+   "about": "Opens the NOTES page at the example, or at the place where you write your line.",
+   "needs": "a phase that has an example, or a task for `which=\"task\"`",
+   "changes": "the screen, and the pattern that the tracks show",
+   "example": "course.open name=\"counterpoint\"\ncourse.skip\ncourse.show which=\"task\"",
+   "see": ["course.hear", "course.staff", "course.place"]
+  },
+  "course.staff": {
+   "about": "Changes between the staff, where you read both voices, and the grid, where you edit the notes.",
+   "needs": "a course that shows a score. `course.show` opens it",
+   "changes": "the screen, not the song",
+   "example": "course.open name=\"counterpoint\"\ncourse.skip\ncourse.show which=\"task\"\ncourse.staff",
+   "see": ["course.read", "course.show", "scores"]
+  },
+  "course.read": {
+   "about": "Shows one step of the score on the grid and on the keys, and selects the note there.",
+   "args": {"step": "The step in the pattern, counted from 0 to 63."},
+   "needs": "a course that shows a score. `course.show` opens it",
+   "changes": "the screen, not the song",
+   "example": "course.open name=\"counterpoint\"\ncourse.skip\ncourse.show which=\"task\"\ncourse.read step=16",
+   "see": ["course.staff", "course.mark"]
+  },
+  "course.check": {
+   "about": "Checks your line against the rules of the phase. It puts numbered marks where the line breaks a rule, and explains the first one.",
+   "needs": "a phase that has a check",
+   "changes": "the course, not the song",
+   "example": "course.open name=\"counterpoint\"\ncourse.skip\ncourse.skip\ncourse.check",
+   "see": ["course.mark", "course.find", "course.mend", "course.next"]
+  },
+  "course.mark": {
+   "about": "Shows the explanation of one mark from the check.",
+   "args": {"number": "The number of the mark, counted from 1."},
+   "needs": "a mark from `course.check`",
+   "changes": "the screen, not the song",
+   "example": "course.open name=\"counterpoint\"\ncourse.skip\ncourse.skip\ncourse.check\ncourse.mark number=1",
+   "see": ["course.check", "course.find", "course.mend"]
+  },
+  "course.find": {
+   "about": "Shows the note of a mark on the grid and selects it, so that you can move it.",
+   "needs": "a mark from `course.check`",
+   "changes": "the screen, not the song",
+   "example": "course.open name=\"counterpoint\"\ncourse.skip\ncourse.skip\ncourse.check\ncourse.find",
+   "see": ["course.mark", "course.mend"]
+  },
+  "course.mend": {
+   "about": "Moves one note of your line to a pitch that clears a mark. Undo takes the change back.",
+   "args": {"k": "The suggestion to use, counted from 0. Without it, the command uses the one that the card shows."},
+   "needs": "a check that found a note it knows how to move",
+   "example": "course.open name=\"counterpoint\"\ncourse.forget name=\"counterpoint\"\ncourse.open name=\"counterpoint\"\ncourse.visit phase=3 cantus=1\ncourse.check\ncourse.mend",
+   "see": ["course.check", "course.mark", "course.find"]
+  },
+  "course.restore": {
+   "about": "Puts the fixed melody of the cello back as it was. Your own line stays.",
+   "needs": "a cello part that was changed",
+   "example": "course.open name=\"counterpoint\"\ncourse.skip\ntrack.select t=1\nnote.remove i=0\ncourse.restore",
+   "see": ["course.check", "course.cantus"]
+  },
+  "course.card": {
+   "about": "Opens the card with the words of the phase, or folds it into a strip.",
+   "args": {"open": "Whether the card is open. Without it, the command changes from one to the other."},
+   "needs": "a course that is open",
+   "changes": "the screen, not the song",
+   "example": "course.open name=\"counterpoint\"\ncourse.card open=false",
+   "see": ["course.map", "course.show"]
+  },
+  "course.place": {
+   "about": "Puts a note of your line on the grid of the counterpoint studio. The same note a second time takes it out.",
+   "args": {
+    "s": "The step, counted from 0. It must be one that the exercise uses, such as the start of a bar.",
+    "n": "The key number, from 0 to 127, where 60 is middle C."
+   },
+   "needs": "the counterpoint studio, from `room.open name=\"fux\"`",
+   "example": "room.open name=\"fux\"\ncourse.place s=0 n=69",
+   "see": ["room.open", "course.check", "counterpoint"]
+  }
+ }
+}

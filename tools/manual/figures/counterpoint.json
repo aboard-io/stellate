@@ -1,0 +1,9 @@
+{
+ "counterpoint-course": {
+  "address": "#/open/course/counterpoint",
+  "do": ["wait:1200", "click:css=.raw-fux-steps button:nth-child(2)", "wait:400"],
+  "part": [0, 86, 1280, 690],
+  "pad": 0,
+  "marks": [[1156, 166], [620, 230], [1072, 208], [730, 269], [1130, 500], [620, 751]]
+ }
+}

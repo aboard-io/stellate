@@ -1,0 +1,59 @@
+{
+ "items": {
+  "MAJOR": {
+   "about": "Gives the bright scale of most pop and folk songs."
+  },
+  "MINOR": {
+   "about": "Gives the natural minor scale, darker than major, with low third, sixth and seventh."
+  },
+  "DORIAN": {
+   "about": "Gives a minor scale with a raised sixth, common in funk and jazz."
+  },
+  "PHRYGIAN": {
+   "about": "Gives a minor scale with a second one semitone above the root, for a tense, dark sound."
+  },
+  "LYDIAN": {
+   "about": "Gives a major scale with a raised fourth, which sounds open and floating."
+  },
+  "MIXOLYDIAN": {
+   "about": "Gives a major scale with a lowered seventh, common in rock and blues."
+  },
+  "HARMONIC MIN": {
+   "about": "Gives a minor scale with a raised seventh that pulls up to the root."
+  },
+  "PENTA MAJOR": {
+   "about": "Gives five notes of the major scale with no semitones between them."
+  },
+  "PENTA MINOR": {
+   "about": "Gives five notes of the minor scale with no semitones between them. Many rock and blues lines use it."
+  },
+  "BLUES": {
+   "about": "Gives the minor pentatonic with one more note between the fourth and the fifth."
+  },
+  "HIJAZ": {
+   "about": "Gives a scale with a wide step of three semitones between its second and third notes. It is known from Arabic and Turkish music."
+  },
+  "SHUR": {
+   "about": "Gives the Persian scale of Shur in equal semitones. The tuning SHUR adds its quarter tones."
+  },
+  "HOMAYUN": {
+   "about": "Gives the Persian scale of Homayun in equal semitones, with the same steps as HIJAZ. The tuning HOMAYUN adds its quarter tones."
+  },
+  "CHAHARGAH": {
+   "about": "Gives the Persian scale of Chahargah in equal semitones, with two wide steps. The tuning CHAHARGAH adds its quarter tones."
+  },
+  "PELOG": {
+   "about": "Gives five notes near those of a Javanese gamelan. The tuning PELOG comes closer."
+  },
+  "CHROMATIC": {
+   "about": "Gives all twelve notes, so nothing is outside the scale."
+  }
+ },
+ "about": "Lists the scales a song can use, with the steps of each one.",
+ "intro": "A scale is the set of notes that belong to the key. It guides the note editor, the chord tools and the commands that write parts. The steps count semitones up from the root.",
+ "example": "song.key value=2\nsong.scale value=\"DORIAN\"\nsay song.scale",
+ "guide": [
+  "tunings",
+  "chords"
+ ]
+}

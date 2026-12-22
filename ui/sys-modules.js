@@ -7,7 +7,6 @@
 // (the kinds as buildCatalog files them. How they stand on the page, and the groups in each, is ui/kit/shelf.js's TREE)
 const CATEGORIES = [
   { id: 'all', label: 'ALL', badge: 'ALL' },
-  { id: 'docs', label: 'DOCS TO PLAY', badge: 'DOC' },
   { id: 'studios', label: 'STUDIOS & LABS', badge: 'APP' },
   { id: 'songs', label: 'SONGS & PIECES', badge: 'MUS' },
   { id: 'genres', label: 'GENRES', badge: 'GNR' },
@@ -15,7 +14,6 @@ const CATEGORIES = [
   { id: 'racks', label: 'RACKS & FX', badge: 'DSP' },
   { id: 'samples', label: 'SAMPLES & AGING', badge: 'SMP' },
   { id: 'pictures', label: 'VIDEO SCENES', badge: 'VID' },
-  { id: 'manual', label: 'MANUAL', badge: 'DOC' },
 ];
 
 // the old manual's chapters (ui/manual) and the document that has taken each one's place: its address leads there
@@ -24,6 +22,7 @@ const MANUAL_DOCS = {
   driver: 'chips', files: 'files', genre: 'genres', library: 'effects-rack', machine: 'first-song', memory: 'memory', mix: 'mixing', mod: 'modulation',
   notes: 'notes', paint: 'pictures', sample: 'samples', sound: 'sound', studios: 'live', table: 'cubes', vid: 'video',
 };
+const CONTENTS = { kind: 'doc', id: '', title: 'MANUAL', badge: 'MANUAL' };
 /** the document in place of a chapter ('manual:mix', 'mix', 'mix.json'), or '' */
 const manualDoc = id => MANUAL_DOCS[String(id || '').replace(/^manual:|\.json$/g, '')] || '';
 
@@ -435,7 +434,7 @@ function buildCatalog(sources) {
       gallery: pc.gallery,
       id: pc.id,
       name: String(pc.name || pc.id), title: String(pc.name || pc.id).toUpperCase(),
-      badge: 'VSE-88',
+      badge: 'PICTURE',
       sub: 'Procedural SPL video scene',
       about: String(pc.about || ''),
       path: pc.path || '',
@@ -462,8 +461,8 @@ function buildCatalog(sources) {
   }
 
   // 9. Documents with cells that run (ui/docs, doc-page.js)
-  byCat.docs = (sources.docs || (root.S88DocPage && root.S88DocPage.index) || []).map(d => ({ uid: 'doc:' + d.name, cat: 'docs', kind: 'doc', id: d.name, name: String(d.title), title: String(d.title).toUpperCase(), badge: String(d.group || 'DOC').toUpperCase(), group: d.group, cells: d.cells,
-    sub: d.cells + ' cells to run and change', about: d.about, path: 'docs/' + d.name + '.md', splCat: 'docs', tone: 'blue' }));
+  byCat.docs = (sources.docs || (root.S88DocPage && root.S88DocPage.index) || []).map(d => ({ uid: 'doc:' + d.name, cat: 'docs', kind: 'doc', id: d.name, name: String(d.title), group: d.group, cells: d.cells, title: String(d.title).toUpperCase(), badge: String(d.group || 'DOC').toUpperCase(),
+    sub: (d.number ? 'Chapter ' + d.number : 'Chapter') + (d.cells ? ', ' + d.cells + (d.cells === 1 ? ' example' : ' examples') + ' to run' : ''), about: d.about, path: 'docs/' + (d.path || d.name) + '.md', splCat: 'docs', tone: 'blue' }));
 
   const all = [
     ...byCat.docs,
@@ -801,6 +800,7 @@ function mountView(container, host, opts) {
 
 // the module an address names (#/open/room/acid-line): what kind of workspace it opens, and its id
 function findWorkspace(sources, type, id) {
+  if (type === 'doc' && (!id || id === 'search' || id === 'contents')) return { type: 'workspace_doc', id: id || '', title: 'MANUAL', badge: 'MANUAL', path: '', splCat: 'docs' };
   const want = String(id).toLowerCase();
   const it = buildCatalog(sources).all.find(x => classifyAction(x) === 'workspace_' + type && String(x.id).toLowerCase() === want);
   return it ? { type: 'workspace_' + type, id: it.id, title: it.title, badge: it.badge || 'APP', path: it.path || '', splCat: it.splCat || 'studios' } : null;

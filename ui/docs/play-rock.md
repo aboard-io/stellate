@@ -1,12 +1,21 @@
 # Follow along: Rock
 
-<!-- Follow along 5 -->
+<!-- tutorial -->
 
-The companion to the [ROCK tutorial](#/open/tutorial/rock). A backbeat, a power chord, and a guitar that waits its turn.
+This page makes the song of the [ROCK tutorial](#/open/tutorial/rock) with scripts. The song has a drum beat, a bass and a guitar that enters after eight bars.
 
-## The backbeat
+## What you make
 
-The snare is on two and four. The last two kicks come closer together and push into the next bar.
+You make a song of 16 bars with drums, bass and power chords. By the end you can write a backbeat, build a power chord from one note, and hold a part back until a later section.
+
+## Before you start
+
+- Run the cells in order.
+- Know that a bar has 16 steps, and that a beat is four of them.
+
+## Make the backbeat
+
+A backbeat is a snare on beats two and four. The kick falls on beats one and three and once more, half a beat after three.
 
 ```spl
 use "songs"
@@ -18,16 +27,18 @@ preset.load for="kit" name="POWER" t=0
 note.add notes=kit(0, {K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."})
 ```
 
-Count one, TWO, three, FOUR with the snare.
+Count one, TWO, three, FOUR. The snare falls on TWO and FOUR.
 
-## A power chord
+## Add a power chord
 
-Two notes a perfect fifth apart, which is seven semitones. It is neither major nor minor, so it survives distortion.
+A power chord has two notes a perfect fifth apart, which is seven semitones. It has no third, so it is neither major nor minor. This cell makes a slider for the distance.
 
 ```spl
 use "widgets"
 let gap = slider("gap", "Semitones apart", 3, 12, 7)
 ```
+
+This cell writes the guitar: a riff of four low notes, and a second note above each.
 
 ```spl
 track.select t=2
@@ -40,9 +51,11 @@ for x in riff
 end
 ```
 
-Move the slider off 7 and listen to the mud.
+Listen to the chord at 7. Move the slider to 6 or 8 and listen again. With distortion, those distances sound rougher than the fifth.
 
-## Eighths underneath
+## Add the bass
+
+The bass plays two notes for each beat and follows the riff.
 
 ```spl
 track.select t=1
@@ -54,9 +67,11 @@ end
 note.add notes=pulse_
 ```
 
-## Make it wait
+Listen for the even pulse under the longer notes of the guitar.
 
-Drums and bass alone for eight bars, then the guitar. The lift comes from having done without it.
+## Hold the guitar back
+
+This cell writes two sections of eight bars. The guitar rests in the first.
 
 ```spl
 part(0, "WITHOUT", 8, [0, 0, -1, -1, -1, -1, -1, -1])
@@ -64,4 +79,11 @@ part(1, "WITH", 8, [0, 0, 0, -1, -1, -1, -1, -1])
 section.select k=0
 ```
 
-Try resting the drums instead of the guitar. Which entrance makes the bigger change?
+Listen for the guitar at bar 9. To compare, rest the drums instead: change the first number of the first list to `-1` and the third to `0`.
+
+## Where to go next
+
+- [ROCK](#/open/tutorial/rock): the tutorial, by hand.
+- [Follow along: The return](play-return.md): another song that uses a rest.
+- [Chords](chords.md): how chords are built.
+- [Timeline](timeline.md): sections in the Studio.
