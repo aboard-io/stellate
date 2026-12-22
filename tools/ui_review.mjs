@@ -12,7 +12,7 @@ mkdirSync(out, {recursive: true});
 
 function look() { // in the page (what is open over it alone, when something is)
   const top = [...document.querySelectorAll('.raw-modal')].pop(), all = s => [...(top || document).querySelectorAll(s)];
-  const vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && +s.opacity > .05 && s.display !== 'none' && !e.closest('[aria-hidden=true]'); };
+  const vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && +s.opacity > .05 && s.display !== 'none' && e.checkVisibility() && !e.closest('[aria-hidden=true]'); }; // (checkVisibility: what is in a closed fold is not there)
   const say = e => ((e.id ? '#' + e.id : '') + '.' + String(e.className?.baseVal ?? e.className ?? '').split(' ').filter(Boolean).slice(0, 2).join('.') + ' ' + (e.innerText || e.getAttribute('aria-label') || e.title || '').trim().replace(/\s+/g, ' ').slice(0, 24)).trim();
   const ctl = [...all('button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=slider],[role=radio],[role=tab],[role=option]')].filter(vis);
   const name = e => (e.getAttribute('aria-label') || (e.getAttribute('aria-labelledby') && 'x') || e.innerText || e.title || e.getAttribute('placeholder') || (e.labels && e.labels[0] && e.labels[0].innerText) || (e.querySelector('[aria-label],title') && 'x') || '').trim();

@@ -71,3 +71,6 @@
 /* words on the bright fills: ink, where white fails 4.5:1 (green, amber, orange, cyan) */
 .p-btn.active.t-green, .p-btn.t-green.playing, .p-btn.primary.t-green, .wb-parse-pill.status { color: #111; }
 .p-btn.active.t-red { background: #C71C18; color: #fff; }
+
+/* what a studio is for: two lines on a phone, where one would be cut */
+@media (max-width: 700px) { .mf-about { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; } }
