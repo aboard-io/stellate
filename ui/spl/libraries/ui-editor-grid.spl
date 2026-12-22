@@ -66,8 +66,8 @@ def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, be
         key_ch = [
           {t: "button", c: "ne-drum-pad-btn", a: {type: "button"}, on: {click: {do: "preview_note", track: ti, pitch: pitch, ms: 240}}, ch: [p_txt("span", "", _raw_drum_name(pitch))]},
           p_el("div", "ne-drum-pad-ctrl", [
-            p_btn("", "M", false, "red", "Mute pad", {do: "ne_drum_mute", pad: pitch}),
-            p_btn("", "S", false, "amber", "Solo pad", {do: "ne_drum_solo", pad: pitch}),
+            p_btn("", "M", _raw_list_has(ctx.drum_pad_mutes ?? [], 1) and pitch < len(ctx.drum_pad_mutes) and ctx.drum_pad_mutes[pitch] == 1, "red", "Mute pad", {do: "ne_drum_mute", pad: pitch}),
+            p_btn("", "S", _raw_list_has(ctx.drum_pad_solos ?? [], 1) and pitch < len(ctx.drum_pad_solos) and ctx.drum_pad_solos[pitch] == 1, "amber", "Solo pad", {do: "ne_drum_solo", pad: pitch}),
             p_btn("", str(p_len), p_len != plen, "blue", "Cycle polymetric length", {do: "ne_drum_pad_len", pad: pitch, delta: 4}),
             p_btn("", "E", false, "", "Euclidean fill", {do: "ne_drum_pad_euclid", pad: pitch}),
             p_btn("", "F", false, "", "Fill pad", {do: "ne_drum_pad_fill", pad: pitch}),

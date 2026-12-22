@@ -10055,8 +10055,13 @@ html[data-theme="obsidian"] .raw-final-row .lane-head-card { background: #17352A
 }
 
 .lane-row.is-zoomed.raw-vid-stage-row .raw-vid-stage-cvs {
-  width: min(820px, 64vw);
+  width: min(820px, 56vw);
   height: auto;
+}
+
+@media (min-width: 900px) {
+  .lane-row.is-zoomed.raw-vid-stage-row .raw-vid-stage-body { flex-wrap: nowrap; }
+  .lane-row.is-zoomed.raw-vid-stage-row .raw-vid-tools { flex: 1 1 220px; }
 }
 
 /* ==== EXPANDED 8-PAD DRUM SOUND+MIX ROWS ==== */

@@ -68,7 +68,7 @@ def _render_tl_video_rows(st, ctx, bar_w, gbanks, zr)
     end
     let v_tools = [
       p_el("div", "raw-cluster", [
-        p_btn("plus", "OBJ", false, "violet", "Add visual object to scene", {do: "vid_obj_add"}),
+        p_menu("plus", "OBJECT", "vid_add", {}, false, "violet", "Add something to this scene"),
         p_btn("", "DUP", false, "", "Duplicate video scene", {do: "vid_scene_dup", scene: v_sel}),
         p_btn("", sync_on ? "SYNC ON" : "SYNC OFF", sync_on, "green", "Sync video playhead with song", {do: "vid_toggle_sync"}),
         p_btn("trash", "", false, "red", "Delete video scene", {do: "vid_scene_del", scene: v_sel})
@@ -81,6 +81,24 @@ def _render_tl_video_rows(st, ctx, bar_w, gbanks, zr)
     end
     if len(v_obj_chips) > 0
       push(v_tools, p_el("div", "raw-cluster raw-vid-obj-row", v_obj_chips))
+    end
+    # the object chosen: where it stands (its first pose), its colour, its order, and copies of it
+    for vo in (cur_vsc != none and type(cur_vsc.objects) == "list") ? cur_vsc.objects : []
+      if str(vo.id ?? "") == cur_vobj and cur_vobj != ""
+        let at = type(vo.start) == "map" ? vo.start : {}
+        push(v_tools, p_el("div", "raw-cluster raw-vid-obj-row", [
+          p_btn("", vo.visible == false ? "HIDDEN" : "SHOWN", vo.visible != false, "green", "Show or hide it", {do: "vid_obj_toggle_vis", obj: cur_vobj}),
+          p_menu("", "COLOUR", "vid_color", {obj: cur_vobj}, false, "", "Its colour"),
+          p_btn("", "BACK", false, "", "Draw it earlier, behind the others", {do: "vid_obj_move_z", obj: cur_vobj, dir: -1}),
+          p_btn("", "FRONT", false, "", "Draw it later, over the others", {do: "vid_obj_move_z", obj: cur_vobj, dir: 1}),
+          p_btn("", "COPY", false, "", "Another like it", {do: "vid_obj_dup", obj: cur_vobj}),
+          p_btn("trash", "", false, "red", "Take it out of the scene", {do: "vid_obj_del", obj: cur_vobj})
+        ]))
+        for q in [["X", "x", 0, 100, 50], ["Y", "y", 0, 100, 50], ["SIZE", "scale", 0, 300, 100], ["OPACITY", "opacity", 0, 100, 100]]
+          let v = round(at[q[1]] ?? q[4])
+          push(v_tools, p_slider(q[0], q[2], q[3], 1, v, str(v), {do: "vid_obj_pose_field", obj: cur_vobj, pose: "start", field: q[1], quiet: true}, {col: "#7B2CBF", def: q[4]}))
+        end
+      end
     end
     let vid_stage_row = p_el("div", zr == "video" ? "lane-row raw-vid-stage-row is-zoomed" : "lane-row raw-vid-stage-row", [
       _raw_head_wrap("raw-sys-head", [

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4085,
+ "count": 4090,
  "strings": [
   {
    "id": "001698d357",
@@ -1864,6 +1864,13 @@
    ]
   },
   {
+   "id": "0fde81b350",
+   "text": "Draw it earlier, behind the others",
+   "at": [
+    "libraries/ui-tl-video:92 p_btn(tip)"
+   ]
+  },
+  {
    "id": "0fe7d82f25",
    "text": "Short",
    "at": [
@@ -3143,6 +3150,13 @@
     "effects/machine-echo:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "1a4cf6fa39",
+   "text": "Show or hide it",
+   "at": [
+    "libraries/ui-tl-video:90 p_btn(tip)"
+   ]
   },
   {
    "id": "1a544e6521",
@@ -4508,6 +4522,13 @@
    "text": "Filter envelope punch",
    "at": [
     "libraries/gm-bank:773 control(tip)"
+   ]
+  },
+  {
+   "id": "2531001441",
+   "text": "Make the selected pad's sound another way",
+   "at": [
+    "libraries/ui-sound-drums:48 p_menu(tip)"
    ]
   },
   {
@@ -6330,7 +6351,7 @@
    "id": "33330a6639",
    "text": "Live HD Video Stage",
    "at": [
-    "libraries/ui-tl-video:94 map:title"
+    "libraries/ui-tl-video:112 map:title"
    ]
   },
   {
@@ -8984,7 +9005,7 @@
    "id": "49f37bf2cf",
    "text": "CUTOFF",
    "at": [
-    "libraries/ui-sound-drums:53 map:label",
+    "libraries/ui-sound-drums:54 map:label",
     "libraries/ui-track-mix:263 map:label",
     "libraries/ui-track-sound:145 map:label"
    ]
@@ -10491,6 +10512,13 @@
     "wipes/19-split-in:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5704e53def",
+   "text": "Play the sample backwards",
+   "at": [
+    "libraries/ui-track-sound:160 p_btn(tip)"
+   ]
   },
   {
    "id": "5728512e25",
@@ -13656,7 +13684,7 @@
    "id": "7196e7c29d",
    "text": "START",
    "at": [
-    "libraries/ui-track-sound:164 map:label"
+    "libraries/ui-track-sound:163 map:label"
    ]
   },
   {
@@ -15610,6 +15638,13 @@
     "studios/acid:18 manglebutton(label)",
     "studios/acid:19 manglebutton(label)",
     "studios/pulse:17 manglebutton(label)"
+   ]
+  },
+  {
+   "id": "83e155e54d",
+   "text": "Another like it",
+   "at": [
+    "libraries/ui-tl-video:94 p_btn(tip)"
    ]
   },
   {
@@ -17900,7 +17935,7 @@
    "id": "9601986603",
    "text": "DRIVE",
    "at": [
-    "libraries/ui-sound-drums:55 map:label",
+    "libraries/ui-sound-drums:56 map:label",
     "libraries/ui-sound-src:44 map:label",
     "libraries/ui-track-mix:265 map:label",
     "libraries/ui-track-sound:147 map:label",
@@ -18346,7 +18381,7 @@
    "id": "99b08c82cf",
    "text": "Open Samples Hub",
    "at": [
-    "libraries/ui-track-sound:167 p_btn(tip)"
+    "libraries/ui-track-sound:165 p_btn(tip)"
    ]
   },
   {
@@ -20417,13 +20452,6 @@
    ]
   },
   {
-   "id": "abd1e06da3",
-   "text": "Add visual object to scene",
-   "at": [
-    "libraries/ui-tl-video:71 p_btn(tip)"
-   ]
-  },
-  {
    "id": "abd4959232",
    "text": "An anticipation arrives early and holds across the bar line.",
    "at": [
@@ -21427,9 +21455,7 @@
    "id": "b410931075",
    "text": "TUNE",
    "at": [
-    "libraries/ui-sound-drums:51 map:label",
-    "libraries/ui-sound-src:49 map:label",
-    "libraries/ui-track-mix:261 map:label"
+    "libraries/ui-sound-src:49 map:label"
    ]
   },
   {
@@ -21831,6 +21857,13 @@
    "text": "Slice ×8 (Roll)",
    "at": [
     "libraries/transform-lanes:36 map:title"
+   ]
+  },
+  {
+   "id": "b6b9fd78c9",
+   "text": "Add something to this scene",
+   "at": [
+    "libraries/ui-tl-video:71 p_menu(tip)"
    ]
   },
   {
@@ -23309,6 +23342,13 @@
    ]
   },
   {
+   "id": "c41888422b",
+   "text": "Draw it later, over the others",
+   "at": [
+    "libraries/ui-tl-video:93 p_btn(tip)"
+   ]
+  },
+  {
    "id": "c41d9de4b8",
    "text": "Undo the close-up. Keep the timing, mirror and colour changes.",
    "at": [
@@ -23944,7 +23984,7 @@
    "id": "ca59b702d1",
    "text": "PAD LEVEL",
    "at": [
-    "libraries/ui-sound-drums:56 map:label"
+    "libraries/ui-sound-drums:57 map:label"
    ]
   },
   {
@@ -24855,13 +24895,6 @@
    ]
   },
   {
-   "id": "d1c558b930",
-   "text": "Toggle sample loop",
-   "at": [
-    "libraries/ui-track-sound:161 p_btn(tip)"
-   ]
-  },
-  {
    "id": "d1c57a76ec",
    "text": "cube: 4 frames a side at most (a row may have 64)",
    "at": [
@@ -24912,13 +24945,6 @@
     "loss/tape:27 map:tip"
    ],
    "max": 80
-  },
-  {
-   "id": "d205abee3d",
-   "text": "END",
-   "at": [
-    "libraries/ui-track-sound:165 map:label"
-   ]
   },
   {
    "id": "d21ace1e53",
@@ -26095,6 +26121,13 @@
    "text": "Play from your QWERTY keyboard or click any glowing particle / Euclidean polygon.",
    "at": [
     "studios/gravity-arp:60 sdk_step(hint)"
+   ]
+  },
+  {
+   "id": "db765c9dfc",
+   "text": "Take it out of the scene",
+   "at": [
+    "libraries/ui-tl-video:95 p_btn(tip)"
    ]
   },
   {
@@ -27897,14 +27930,6 @@
    ]
   },
   {
-   "id": "eb866db585",
-   "text": "DECAY",
-   "at": [
-    "libraries/ui-sound-drums:52 map:label",
-    "libraries/ui-track-mix:262 map:label"
-   ]
-  },
-  {
    "id": "eb96075402",
    "text": "Fold the negative half upward. Compare the pitch with Half Sine.",
    "at": [
@@ -28903,7 +28928,7 @@
    "id": "f453c2f4a4",
    "text": "RESONANCE",
    "at": [
-    "libraries/ui-sound-drums:54 map:label",
+    "libraries/ui-sound-drums:55 map:label",
     "libraries/ui-track-mix:264 map:label",
     "libraries/ui-track-sound:146 map:label"
    ]
@@ -30246,6 +30271,13 @@
    "text": "Count across the join.",
    "at": [
     "tutorials/minuet:133 map:touch"
+   ]
+  },
+  {
+   "id": "ff39dda0d2",
+   "text": "Its colour",
+   "at": [
+    "libraries/ui-tl-video:91 p_menu(tip)"
    ]
   },
   {

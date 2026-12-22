@@ -22,7 +22,7 @@ try {
     await page.waitForFunction(tab=>S88.song.tracks.every((t,i)=>(S88SplHome.ui.row_views[i]||'arrange')===tab),tab);
   }
   // the panels, each closed by Escape
-  for (const [title,panel] of [['Full score','.raw-drawer'],['Songs, sounds, rooms','.sys-drawer-bar'],['CPU & Silicon','.cpu-modal'],['Key, scale','.raw-deep-menu']]) {
+  for (const [title,panel] of [['Full score','.raw-drawer'],['Songs, sounds, rooms','.sys-drawer-bar'],['Processor load','.cpu-modal'],['Key, scale','.raw-deep-menu']]) {
     await press(title);
     await page.locator(panel).first().waitFor();
     await page.keyboard.press('Escape');

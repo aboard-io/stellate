@@ -152,17 +152,15 @@ def _render_row_sound(tr, ti, col, ctx)
     fenv_block
   ]
   if op0.type == "SAMPLE"
-    let s_st = round(op0.sampleStart ?? 0)
-    let s_en = round(op0.sampleEnd ?? 100)
-    let s_lp = (op0.sampleLoop == true or op0.sampleLoop == 1)
+    let s_st = round(op0.start ?? 0)
+    let s_rev = op0.rev == true
     push(kids, p_el("div", "raw-sampler-bay", [
       p_el("div", "raw-bus-top", [
         p_txt("span", "raw-grp-lbl", "SAMPLE: " + str(op0.sample ?? "WAV")),
-        p_btn("", s_lp ? "LOOP ON" : "1-SHOT", s_lp, "cyan", "Toggle sample loop", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "sampleLoop"], value: s_lp ? 0 : 1, num: true})
+        p_btn("", "REVERSE", s_rev, "cyan", "Play the sample backwards", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "rev"], value: s_rev ? 0 : 1, num: true})
       ]),
       p_el("div", "raw-pair", [
-        p_slider("START", 0, 99, 1, s_st, str(s_st) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "sampleStart"], label: "START", num: true, quiet: true}, {col: "#0099CC", def: 0}),
-        p_slider("END", 1, 100, 1, s_en, str(s_en) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "sampleEnd"], label: "END", num: true, quiet: true}, {col: "#0099CC", def: 100})
+        p_slider("START", 0, 99, 1, s_st, str(s_st) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "start"], label: "START", num: true, quiet: true}, {col: "#0099CC", def: 0})
       ]),
       p_btn("fx", "BROWSE 90S / ARCHIVE", false, "amber", "Open Samples Hub", {do: "open_hub", tab: "samples"})
     ]))

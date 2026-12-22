@@ -363,7 +363,9 @@ function analyze(fullCode, editBuf, viewMode, method, cat, meta) {
   const outgoingCalls = (lang === 'spl' || lang === 'dsp') ? extractCallsFromText(buf, selfName) : [];
 
   let ok = true, error = '', fullLine = 0, editorLine = 0;
-  if (lang === 'spl' && root.S88Spl && typeof root.S88Spl.parse === 'function') {
+  // (an effect or a mangle is read by its chip's own compiler, which the browser fetches when one is opened)
+  const unread = lang === 'spl' && !root.S88Mangle && /^\s*mangle\s+\S/m.test(candidate);
+  if (!unread && (lang === 'spl' || (lang === 'dsp' && cat !== 'micro' && root.S88Effect)) && root.S88Spl && typeof root.S88Spl.parse === 'function') {
     const pr = root.S88Spl.parse(candidate);
     if (pr && !pr.ok) {
       ok = false;

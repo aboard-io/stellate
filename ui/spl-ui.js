@@ -1269,6 +1269,16 @@ function installProgram(prog, track, at, settings) {
   scheduleRender();
 }
 
+/** the compilers of effects and mangles, fetched when one is first read, for the editor's check */
+let chipWait = null;
+const loadChips = () => chipWait || (chipWait = ['micro', 'micro-note', 'spl-bands', 'spl-effect', 'spl-mangle'].reduce((wait, f) => wait.then(() => new Promise((ok, no) => {
+  const s = document.createElement('script');
+  s.src = 'os/core/' + f + '.js';
+  s.onload = ok;
+  s.onerror = () => { chipWait = null; no(new Error('The effect compiler did not load')); };
+  document.head.append(s);
+})), Promise.resolve()));
+
 /** the picture chip's scripts, fetched when a wipe is first read */
 let pixWait = null;
 const loadPix = () => pixWait || (pixWait = new Promise((ok, no) => {
@@ -4838,9 +4848,8 @@ function buildSongSnapshot(s) {
               voiceType: o && o.voiceType != null ? o.voiceType : 1,
               coarse: o && o.coarse != null ? o.coarse : 0,
               sample: (o && o.sample) || '',
-              sampleStart: o && o.sampleStart != null ? o.sampleStart : 0,
-              sampleEnd: o && o.sampleEnd != null ? o.sampleEnd : 100,
-              sampleLoop: !!(o && o.sampleLoop),
+              start: o && o.start != null ? o.start : 0,
+              rev: !!(o && o.rev),
               env: snapEnv(o && o.env),
             })) : [],
             mod: Array.isArray(p.mod)
@@ -4863,7 +4872,7 @@ function buildSongSnapshot(s) {
           fenv: kp.fenv != null ? kp.fenv : 0,
           keytrack: kp.keytrack != null ? kp.keytrack : 30,
           level: kp.level != null ? kp.level : 100,
-          env: (kp.env && typeof kp.env === 'object') ? { a: kp.env.a ?? 2, d: kp.env.d ?? 220, s: kp.env.s ?? 0, r: kp.env.r ?? 120 } : { a: 2, d: 220, s: 0, r: 120 },
+          env: (kp.ops && kp.ops[0] && kp.ops[0].env) ? { a: kp.ops[0].env.a ?? 2, d: kp.ops[0].env.d ?? 220, s: kp.ops[0].env.s ?? 0, r: kp.ops[0].env.r ?? 120 } : { a: 2, d: 220, s: 0, r: 120 },
           menv: (kp.menv && typeof kp.menv === 'object') ? {
             a: kp.menv.a ?? 5, d: kp.menv.d ?? 300, s: kp.menv.s ?? 0, r: kp.menv.r ?? 300,
             ...(Array.isArray(kp.menv.pts) && kp.menv.pts.length >= 2 ? { pts: kp.menv.pts.slice(0, 16).map(pt => Array.isArray(pt) ? [Number(pt[0]) || 0, Number(pt[1]) || 0, Number(pt[2]) || 0] : [0, 0, 0]) } : {}),
@@ -5344,8 +5353,8 @@ function buildHostContext(s) {
     ctx.next_pat_name = E.nextPatternName(tr);
     if (tr.mode === 3 && Array.isArray(tr.kit)) {
       ctx.drum_pad_names = tr.kit.slice(0, 8).map((k, i) => (k && k.name) || ('PAD ' + (i + 1)));
-      ctx.drum_pad_mutes = tr.kit.slice(0, 8).map(k => (k && k.mute ? 1 : 0));
-      ctx.drum_pad_solos = tr.kit.slice(0, 8).map(k => (k && k.solo ? 1 : 0));
+      ctx.drum_pad_mutes = tr.kit.slice(0, 8).map((_, i) => ((tr.padMute | 0) >> i) & 1);
+      ctx.drum_pad_solos = tr.kit.slice(0, 8).map((_, i) => ((tr.padSolo | 0) >> i) & 1);
     }
   }
 
@@ -9778,7 +9787,7 @@ async function dispatchAction(act, ev, el) {
       if (!tr || tr.mode !== 3 || !tr.kit) return;
       const pad = clamp(Number(act.pad || 0), 0, 7);
       if (!tr.kit[pad]) return;
-      Doc.dispatch([O.set(['tracks', ui.editor.track, 'kit', pad, 'mute'], tr.kit[pad].mute ? 0 : 1)], { label: 'PAD MUTE' });
+      Doc.dispatch([O.set(['tracks', ui.editor.track, 'padMute'], (tr.padMute | 0) ^ (1 << pad))], { label: 'PAD MUTE' });
       scheduleRender();
       return;
     }
@@ -9787,7 +9796,7 @@ async function dispatchAction(act, ev, el) {
       if (!tr || tr.mode !== 3 || !tr.kit) return;
       const pad = clamp(Number(act.pad || 0), 0, 7);
       if (!tr.kit[pad]) return;
-      Doc.dispatch([O.set(['tracks', ui.editor.track, 'kit', pad, 'solo'], tr.kit[pad].solo ? 0 : 1)], { label: 'PAD SOLO' });
+      Doc.dispatch([O.set(['tracks', ui.editor.track, 'padSolo'], (tr.padSolo | 0) ^ (1 << pad))], { label: 'PAD SOLO' });
       scheduleRender();
       return;
     }
@@ -10258,6 +10267,20 @@ async function dispatchAction(act, ev, el) {
       }
       setPatchField(act.track, act.pad, act.path, val, act.label, act.merge || null, !!act.quiet);
       if (!act.quiet) scheduleRender();
+      return;
+    }
+    case 'se_pad_whole': { // (a pad's tuning and decay are each operator's own: moved together, as far apart as they were)
+      const ops = s.tracks[act.track]?.kit?.[act.pad]?.ops, first = ops && ops[0];
+      if (!first) return;
+      const v = Number(el.value), at = k => ['tracks', act.track, 'kit', act.pad, 'ops', k], out = [];
+      const by = act.what === 'tune' ? v - (first.coarse || 0) : v / Math.max(1, (first.env && first.env.d) || 400);
+      ops.forEach((o, k) => {
+        if (!o || !o.type || o.type === 'OFF') return;
+        if (act.what === 'decay') { if (o.env) out.push(O.set(at(k).concat('env', 'd'), k ? clamp(Math.round(o.env.d * by * 10) / 10, 1, 60000) : v)); return; }
+        out.push(O.set(at(k).concat('coarse'), clamp((o.coarse || 0) + by, -48, 48)));
+        if (o.fixed) out.push(O.set(at(k).concat('hz'), clamp((o.hz || 440) * Math.pow(2, by / 12), 1, 20000)));
+      });
+      if (out.length) dispatchQuiet(out, { label: 'PAD ' + String(act.what).toUpperCase(), merge: 'pw:' + act.track + ':' + act.pad + ':' + act.what });
       return;
     }
     case 'se_set_follow': Doc.dispatch([O.set(['tracks', act.track, 'follow'], el.value)], { label: 'FOLLOW CHORDS' }); return;
@@ -12679,6 +12702,7 @@ async function dispatchAction(act, ev, el) {
             }
           }
           wbApplyLoadedSource(txt, kind, id, opts);
+          if (!chipWait && /^\s*(effect|mangle)\s+\S/m.test(txt)) loadChips().then(() => { if (ui.wb_sel_id === id) { wbRuntime.analysis = null; scheduleRender(); } }, () => {});
         })
         .catch(e => {
           if (ui.wb_sel_id !== id) return;
@@ -13207,20 +13231,6 @@ async function dispatchAction(act, ev, el) {
       const ti = clamp(ui.active_track || 0, 0, Math.max(0, (s.tracks || []).length - 1));
       const ms = Math.max(20, Math.round(1000 / (wbRuntime.driver.speed || 50)) * 4);
       wbRuntime.driver.arp.forEach((st, i) => setTimeout(() => previewNote(ti, 60 + st, ms), i * ms));
-      return;
-    }
-    case 'wb_load_rack': {
-      const ti = clamp(ui.active_track || 0, 0, Math.max(0, (s.tracks || []).length - 1));
-      if (!s.tracks[ti]) return;
-      const cutMap = { east: 62, west: 78, acid: 42, dnb: 55 };
-      const resMap = { east: 28, west: 40, acid: 76, dnb: 48 };
-      Doc.dispatch([
-        O.set(['tracks', ti, 'patch', 'cutoff'], cutMap[act.id] || 60),
-        O.set(['tracks', ti, 'patch', 'res'], resMap[act.id] || 30),
-      ], { label: 'LOAD RACK ' + String(act.id || '').toUpperCase() });
-      ui.row_views[String(ti)] = 'sound';
-      ui.wb_open = false;
-      scheduleRender();
       return;
     }
     case 'wb_band_chord': {
@@ -22695,6 +22705,23 @@ function buildRawMenuTree(act) {
     });
   }
 
+  if (menu === 'vid_add') {
+    const VE = window.S88VideoEngine;
+    return ((VE && VE.OBJ_KINDS) || []).map(k => ({ label: k.label, onSelect: () => dispatchAction({ do: 'vid_obj_add', kind: k.id }) }));
+  }
+
+  if (menu === 'vid_color') {
+    const VE = window.S88VideoEngine;
+    return ((VE && VE.SWATCH_COLORS) || []).map((c, i) => ({ label: ['White', 'Pale blue', 'Amber', 'Pink', 'Lime', 'Violet', 'Orange', 'Sky blue', 'Red', 'Night'][i] || c, onSelect: () => dispatchAction({ do: 'vid_obj_color', obj: act.obj, color: c }) }));
+  }
+
+  if (menu === 'pad_source') {
+    return [
+      { label: 'A recorded drum', onSelect: () => dispatchAction({ do: 'snd_drum_pad_to_sample', track: ti, pad: act.pad }) },
+      { label: 'A Neural 9 model', onSelect: () => dispatchAction({ do: 'snd_drum_pad_to_n9', track: ti, pad: act.pad }) },
+    ];
+  }
+
   if (menu === 'vox_singer_pick') {
     const opIdx = clamp(Number(act.op) || 0, 0, 3);
     const op0 = (tr && tr.patch && Array.isArray(tr.patch.ops) && tr.patch.ops[opIdx]) || {};
@@ -23986,8 +24013,8 @@ function makeStudioHost() {
       const ti = clamp(ui.active_track || 0, 0, Math.max(0, (song()?.tracks?.length || 1) - 1));
       if (!song()?.tracks?.[ti]) return;
       Doc.dispatch([
-        O.set(['tracks', ti, 'patch', 'filter', 'cutoff'], cut),
-        O.set(['tracks', ti, 'patch', 'filter', 'res'], res),
+        O.set(['tracks', ti, 'patch', 'cut'], cut),
+        O.set(['tracks', ti, 'patch', 'res'], res),
       ], { label: 'RACK ' + label });
       if (window.S88SysModules && window.S88SysModules.stopAll) window.S88SysModules.stopAll();
       ui.row_views[String(ti)] = 'sound';
@@ -24005,8 +24032,8 @@ function makeStudioHost() {
       const idx = clamp(Number(ti) || 0, 0, Math.max(0, (sNow && sNow.tracks ? sNow.tracks.length : 1) - 1));
       if (!sNow || !sNow.tracks || !sNow.tracks[idx]) return;
       const v = clamp(Number(normVal) || 0, 0, 1);
-      if (param === 'cutoff') Doc.dispatch([O.set(['tracks', idx, 'patch', 'filter', 'cutoff'], Math.round(v * 127))], { label: 'STUDIO CUTOFF' });
-      else if (param === 'res') Doc.dispatch([O.set(['tracks', idx, 'patch', 'filter', 'res'], Math.round(v * 127))], { label: 'STUDIO RES' });
+      if (param === 'cutoff') Doc.dispatch([O.set(['tracks', idx, 'patch', 'cut'], Math.round(v * 127))], { label: 'STUDIO CUTOFF' });
+      else if (param === 'res') Doc.dispatch([O.set(['tracks', idx, 'patch', 'res'], Math.round(v * 127))], { label: 'STUDIO RES' });
       else if (param === 'drive') Doc.dispatch([O.set(['tracks', idx, 'patch', 'drive'], Math.round(v * 100))], { label: 'STUDIO DRIVE' });
       else if (param === 'level') Doc.dispatch([O.set(['tracks', idx, 'level'], Math.round(v * 100))], { label: 'STUDIO LEVEL' });
       else if (param === 'pan') Doc.dispatch([O.set(['tracks', idx, 'pan'], Math.round(v * 200 - 100))], { label: 'STUDIO PAN' });

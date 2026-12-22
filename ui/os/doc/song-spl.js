@@ -137,7 +137,7 @@ const text = (/** @type {any} */ v, /** @type {string} */ pad = '', /** @type {n
   const one = flat(v); if (typeof v !== 'object' || v === null || pad.length + used + one.length <= WIDE) return one;
   const list = Array.isArray(v), inner = pad + '  ', lines = [''];
   for (const k of list ? v.keys() : Object.keys(v).filter(q => v[q] !== undefined)) {
-    const head = list ? '' : word(k) + ': ', item = head + text(v[k], inner, head.length + 1), at = lines.length - 1;
+    const head = list ? '' : word(String(k)) + ': ', item = head + text(v[k], inner, head.length + 1), at = lines.length - 1;
     if (!item.includes('\n') && lines[at] && !lines[at].includes('\n') && inner.length + lines[at].length + item.length + 3 <= WIDE) lines[at] += ', ' + item;
     else if (!lines[at]) lines[at] = item; else lines.push(item);
   }
