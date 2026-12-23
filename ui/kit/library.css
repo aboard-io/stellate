@@ -22,3 +22,4 @@ html, body { height: 100%; margin: 0; } body.lib-page { overflow: hidden; backgr
 .lib-patch { height: 470px; } .lib-stage.is-live .lib-pins, body > .lib-pins { z-index: 7900; }
 /* the panel parts at twice their size on a panel, as at 200% */
 .lib-panel { zoom: 2; } .lib-panel .lib-row { padding: 7px 8px 9px; border-bottom: 0.5px solid rgba(20, 23, 27, 0.3); } .lib-panel .lib-row h3 { margin: 0 0 7px; font-size: 6.5px; color: #14171b; } .lib-panel .lib-bank { gap: 6px; }
+.lib-jack { position: relative; display: block; width: 60px; height: 60px; } .lib-jack > i { position: absolute; left: 30px; top: 22px; } .lib-jack .pt-lamp { margin: -5px; } /* (a part is drawn about its own middle) */
