@@ -122,6 +122,7 @@ browser, not in the sound). Its file's head says what each part stands for. What
 
 - It holds no sound of its own: everything is read from the state (`shown`, which is on its way during a move) and from what the engine reports, and written to the state.
 - No greys, gradients or colour: shade is ruled lines that swell and thin (`S88Engrave` in `ui/drone-tubes.js`). The light is fixed. A wheel turns under its shading.
+- The seismograph stands where the panel has a voice's cube: the same `cube`, `x`, `y`, `z`. The hand pulls the line and `nearest` finds the place in the set whose wave comes closest to it, so the line goes near the hand, not always to it. A wave of one's own cannot be drawn: the engine plays only what is in the sets.
 - The sound runs through one line of tube. Each effect is a length of it with a drawing of its own, in `FX` in `ui/drone-tubes.js`. A new kind of effect needs one; without it a plain tube is drawn. Wires that leave the line are thin tubes behind it.
 - A solid part is where the sound is, a dashed one where it is headed (`ghost`). The dashed one follows the hand at once, however heavy the weight.
 - `D.through` puts a new effect in the way of the sound and `D.without` takes it out and joins the ends.

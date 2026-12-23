@@ -173,7 +173,7 @@ Table: The controls of Drone Lab
 | **SPACE** | 0 to 100% | The program | Adds reverberation. |
 | **LEVEL** | 0 to 100% | The program | Sets the level of the drone. |
 
-**PANEL** and **MACHINE** show the same sound in two ways. On the machine a wheel is a voice: pull its rim for the pitch, and tap a hole to set a peg. The voice sounds as each peg passes. Pull the pendulum down for a slower pulse. Each effect is a length of tube: pull an end for more of it, or lift it out to remove it. Drag a voice in the round room to place it, and let go while it moves to send it round. A dashed outline shows where a slow change is headed.
+**PANEL** and **MACHINE** show the same sound in two ways. On the machine a wheel is a voice: pull its rim for the pitch, and tap a hole to set a peg. The voice sounds as each peg passes. The seismograph above the wheels holds the wave of the wheel its rod stands on: pull its line, or its three weights, to change the wave, and slide the rod to choose another wheel. Pull the pendulum down for a slower pulse. Each effect is a length of tube: pull an end for more of it, or lift it out to remove it. Drag a voice in the round room to place it, and let go while it moves to send it round. A dashed outline shows where a slow change is headed.
 
 Table: The controls of TRAVEL, which moves slowly from one sound to another
 

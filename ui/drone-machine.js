@@ -2,6 +2,8 @@
 // by hand. Black on white, no greys: shade is ruled lines (S88Engrave, ui/drone-tubes.js).
 //   A wheel is a voice. Its size is the ratio (larger is lower), its rim is the wave it sounds, one tooth a cycle, and wheels in
 //   mesh turn with one rim speed. Pressed into its neighbour, that voice feeds it (a line of the feedback circle).
+//   The seismograph cuts the wheel its rod stands on: pull the line on its paper, or the three weights that bend it (the voice's
+//   place in its set of waves), or put another paper on.
 //   The disc inside a wheel is its rhythm: it moves on by one hole at each tick, and a peg lifts the felt damper as it passes.
 //   The pendulum is the clock: longer is slower. The hanging weight is how long any change takes, the spiral is the note.
 //   The sound runs through one line of glass tube: the first tray's effects, the thirteen throttles of the filter bank, the second
@@ -25,8 +27,8 @@ function slow(id, to, dt, secs) {
 let clock = 0, heavy = 0; const slowly = (id, to) => slow(id, to, clock, Math.max(0.2, heavy)), quick = (id, to) => slow(id, to, clock, 0.2);
 
 // ---------------------------------------------------------------- where things stand
-const WIDE = { W: 1320, H: 810, note: [116, 124, 84], pend: [116, 268, 60, 420], train: [240, 44, 600, 362], head: 440, row1: 512, lane: [250, 862], bank: [592, 692], row2: 760, hang: [922, 14, 330], room: [1122, 330, 178] };
-const TALL = { W: 560, H: 1384, note: [112, 116, 80], pend: [312, 34, 46, 176], train: [24, 236, 512, 320], head: 590, row1: 662, lane: [36, 524], bank: [742, 836], row2: 906, hang: [500, 8, 180], room: [280, 1194, 164] };
+const WIDE = { W: 1320, H: 986, note: [116, 124, 84], pend: [116, 268, 60, 420], seis: [250, 10, 612, 1], train: [240, 224, 600, 350], head: 614, row1: 686, lane: [250, 862], bank: [766, 866], row2: 936, hang: [922, 14, 400], room: [1122, 430, 178] };
+const TALL = { W: 560, H: 1592, note: [112, 116, 80], pend: [312, 34, 46, 176], seis: [22, 234, 516, 2], train: [24, 468, 512, 300], head: 800, row1: 870, lane: [36, 524], bank: [950, 1044], row2: 1114, hang: [500, 8, 180], room: [280, 1402, 164] };
 const OCT = r => Math.log2(r), SIZE = oct => 100 * Math.pow(2, -0.35 * oct), OCT_OF = r => -Math.log2(r / 100) / 0.35;
 const tieOf = (s, k) => s.ties.reduce((a, t) => (t.from === 'v' + k && t.to === 'v' + (k + 1) || t.to === 'v' + k && t.from === 'v' + (k + 1) ? Math.max(a, t.amt) : a), 0);
 /** the four in mesh, each at its angle from the one before; one that would lie on an earlier one comes round until it clears */
@@ -153,6 +155,40 @@ function room(g, L, s, live) {
     const out = Math.hypot(goal[0] - p[0], goal[1] - p[1]); if (out > 9 && (st.voices[k].still || !v.orbit)) ghost(() => dashed(g, () => { g.moveTo(goal[0] + r, goal[1]); g.arc(goal[0], goal[1], r, 0, TAU); g.moveTo(p[0] + (goal[0] - p[0]) * r / out, p[1] + (goal[1] - p[1]) * r / out); g.lineTo(goal[0] - (goal[0] - p[0]) * r / out, goal[1] - (goal[1] - p[1]) * r / out); })); });
 }
 
+// ---------------------------------------------------------------- the seismograph
+/** one cycle of a set's wave at a place in it, about its middle and as high as it goes */
+function shape(set_, at) { const raw = Float32Array.from({ length: N }, (_, j) => root.S88.cubeAt(set_, at[0], at[1], j / N, at[2])); let mean = 0, top = 0.05; for (const q of raw) mean += q / N; for (const q of raw) top = Math.max(top, Math.abs(q - mean)); return raw.map(q => (q - mean) / top); }
+const laid = new Map(), lattice = set_ => { const key = set_ + root.S88.TABLE_ROM.length; let q = laid.get(key); if (!q) { q = []; for (let x = 0; x < 8; ++x) for (let y = 0; y < 8; ++y) for (let z = 0; z < 5; ++z) { const at = [x * 127 / 7, y * 127 / 7, z * 127 / 4]; q.push([at, shape(set_, at)]); } laid.set(key, q); } return q; };
+/** where in its set the wave is that comes nearest to a line pulled to `high` at `i`; nearer places first */
+function nearest(set_, was, from, i, high) {
+  const pull = Float32Array.from({ length: N }, (_, j) => { const d = Math.min(Math.abs(j - i), N - Math.abs(j - i)) / 8; return Math.exp(-d * d); }), want = was.map((v, j) => clamp(v + (high - was[i]) * pull[j], -1.15, 1.15));
+  const far = (w, at) => { let e = 0; for (let j = 0; j < N; ++j) { const d = w[j] - want[j]; e += d * d * (1 + 60 * pull[j]); } return e / N + 0.05 * at.reduce((a, q, k) => a + (q - from[k]) ** 2, 0) / 16129; };
+  let at = from, best = far(shape(set_, from), from); for (const [p, w] of lattice(set_)) { const e = far(w, p); if (e < best) { best = e; at = p; } }
+  for (let step = 9; step > 1; step *= 0.55) for (let k = 0; k < 3; ++k) for (const q of [-step, step]) { const p = at.slice(); p[k] = clamp(p[k] + q, 0, 127); const e = far(shape(set_, p), p); if (e < best) { best = e; at = p; } }
+  return [at, want];
+}
+const SETS = () => D.CUBES.filter(n => root.S88.TABLE_ROM.some(t => t.name === n)), AXES = ['x', 'y', 'z'];
+/** the drum's paper has one turn of the wave the wheel under its rod is cut to; three weights bend it, and its line can be pulled */
+function seismograph(g, L, s, live) {
+  const [x, y, w, rows] = L.seis, k = m.sel, W = m.wheels[k], v = s.voices[k], x0 = x + 116, x1 = x + w - 14, top = y + 26, high = 112, mid = top + high / 2, amp = 40, X = i => x0 + 12 + (x1 - x0 - 24) * i / N, Y = q => mid - q * amp; m.seis = { x0: X(0), x1: X(N), mid, amp, top, high };
+  const line = f => { for (let i = 0; i <= N; ++i) g[i ? 'lineTo' : 'moveTo'](X(i), Y(f[i % N])); };
+  // the drum: its paper bare where the light is, ruled closer as it turns away
+  E.box(g, x0 + 5, top + 7, x1 - x0, high, INK, 0); E.box(g, x0, top, x1 - x0, high, WHITE, 1.7); g.beginPath(); for (let i = 1; i < 9; ++i) { const q = 1 - Math.cos(i * 0.155); g.moveTo(x0, top + high - q * high * 0.36); g.lineTo(x1, top + high - q * high * 0.36); } g.strokeStyle = INK; g.lineWidth = 1.25; g.stroke(); g.beginPath(); for (const q of [2, 4.6, 8.4]) { g.moveTo(x0, top + q); g.lineTo(x1, top + q); } g.lineWidth = 0.7; g.stroke();
+  g.save(); g.setLineDash([1, 5]); g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + 8, mid); g.lineTo(x1 - 8, mid); for (let i = 0; i <= 4; ++i) { g.moveTo(X(i * N / 4), mid - 44); g.lineTo(X(i * N / 4), mid + 44); } g.stroke(); g.restore();
+  for (const q of [x0, x1]) { E.box(g, q - 5, top - 5, 10, high + 10); g.beginPath(); for (let i = 0; i < 12; ++i) { const u = i / 11; g.moveTo(q - 5, top + high + 5 - u * u * high * 0.8); g.lineTo(q + 5, top + high + 5 - u * u * high * 0.8); } g.lineWidth = 1.1; g.stroke(); }
+  g.save(); g.lineJoin = 'round'; g.beginPath(); line(W.wave); g.strokeStyle = WHITE; g.lineWidth = 6; g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.3; g.stroke(); g.restore();
+  const st = m.api.st().voices[k], goal = AXES.map(q => st[q]), key = st.cube + goal.map(q => q.toFixed(1)) + root.S88.TABLE_ROM.length; if (m.goalKey !== key) { m.goalKey = key; m.goalWave = shape(st.cube, goal); } if (m.goalWave.some((q, i) => Math.abs(q - W.wave[i]) > 0.14)) ghost(() => dashed(g, () => line(m.goalWave)));
+  if (m.drag && m.drag.want) { const f = m.drag.want; g.save(); g.setLineDash([2, 3]); g.beginPath(); line(f); g.strokeStyle = INK; g.lineWidth = 1; g.stroke(); g.restore(); } // (what the hand asks for, whether or not there is such a wave)
+  // the pen, on its rail, going over the line as it sounds
+  const u = calm ? 0.25 : ((m.time * m.run * 0.16) % 1 + 1) % 1, at = u * N, i = at | 0, px = X(at), py = Y(mix(W.wave[i % N], W.wave[(i + 1) % N], at - i)); E.line(g, [[x0 - 5, y + 9], [x1 + 5, y + 9]], 3.4); E.line(g, [[px + 7, y + 9], [px + 7, py - 15]], 1.8); E.path(g, `M${px} ${py}L${px + 3} ${py - 15}H${px + 11}Z`, INK, 1); E.box(g, px - 3, y + 2, 20, 14); E.rule((g.save(), g.beginPath(), g.rect(px + 7, y + 2, 10, 14), g.clip(), g), px - 3, y + 2, 20, 14, 2.4, 1.1, 0); g.restore();
+  // three weights on springs, one for each way the wave bends
+  const live_ = live && live.cube && live.cube[k]; m.bend = AXES.map((a, j) => { const bx = x + 14 + j * 31, now = live_ ? live_[j] : quick('bend' + j, v[a] / 127), wy = q => y + 40 + q * 74, by = wy(now), P = []; for (let q = 0; q <= 60; ++q) P.push([bx + 5.5 * Math.sin(q / 60 * TAU * 8), y + 12 + (by - y - 20) * q / 60]); E.line(g, P, 1.4); E.shade(g, bx, by, 11, 4); E.ball(g, bx, by, 11); E.disc(g, bx, by, 6.6, WHITE, 0.9); words(g, a, bx, by - 0.5, 12.5); const to = wy(st[a] / 127); if (Math.abs(to - by) > 1.5) ghost(() => dashed(g, () => g.arc(bx, to, 11, 0, TAU))); return [bx, by, to]; }); E.line(g, [[x, y + 9], [x + 92, y + 9]], 3.4);
+  // the papers there are, and the one on the drum
+  const list = SETS(), each = Math.ceil(list.length / rows), d = (x1 - x0 + (rows > 1 ? 112 : 10)) / each, sx = rows > 1 ? x : x0 - 5; m.papers = list.map((n, i) => { const cx = sx + d * (i % each + 0.5), cy = top + high + 24 + Math.floor(i / each) * 26, on = n === st.cube; words(g, n.replace(' CUBE', '').toLowerCase(), cx, cy, rows > 1 ? 18 : 15, 'center', on ? '' : 'italic '); if (on) E.line(g, [[cx - 24, cy + 10], [cx + 24, cy + 10]], 2.4); return [cx, cy, d / 2, n]; });
+  // and the rod that cuts its wheel: it stands on the teeth, and slides along the rail to another
+  const ry = top + high + 24 + rows * 26 - (rows > 1 ? 0 : 8), off = -W.r * 0.5, rx = W.x + off, foot = W.y - Math.sqrt(Math.max(0, (W.r + W.high) ** 2 - off * off)); E.line(g, [[x, ry], [x + w, ry]], 4.6); E.line(g, [[x + 1, ry - 0.6], [x + w - 1, ry - 0.6]], 1.6, WHITE); const hold = m.drag && m.drag.rod != null ? m.drag.rod : rx; m.rod = [rx, ry]; E.line(g, [[hold, ry], [rx, foot - 9]], 4.4); E.line(g, [[hold - 0.6, ry], [rx - 0.6, foot - 9]], 1.8, WHITE); E.path(g, `M${rx - 5} ${foot - 11}H${rx + 5}L${rx} ${foot + 1}Z`, INK, 1); E.disc(g, hold, ry, 10.5, WHITE, 1.6); E.rings(g, hold, ry, 7.4, 10.5, 1.5, 0.05, 0.8); words(g, String(k + 1), hold, ry + 0.8, 12, 'center', '');
+}
+
 // ---------------------------------------------------------------- the clock and the weight
 function pendulum(g, L, s) {
   const [x, y, lo, hi] = L.pend, c = s.pulse, per = m.rate, len = m.len = mix(hi, lo, quick('len', c.div ? D.rateFor(clamp(per, 5, 300)) : c.rate) / 100), swing = quick('swing', c.swing), a = m.run * 0.2 * Math.min(1, 0.45 + len / hi) * Math.cos(Math.PI * m.beat), p = m.bob = [x + len * Math.sin(a), y + len * Math.cos(a)], nx = Math.cos(a), ny = -Math.sin(a);
@@ -177,7 +213,7 @@ function draw(t) {
   const late = c.swing / 200, whole = Math.floor(m.beat), when = i => i + (i % 2 ? late : 0), i0 = m.beat < when(whole) ? whole - 1 : whole, step = i0 + ease(clamp(1 - (when(i0 + 1) - m.beat) / 0.42, 0, 1));
   // the wheels: how large, where, and how far round
   const R = [], turn = [], bite = []; s.voices.forEach((v, i) => { const w = m.wheels[i]; R.push(SIZE(slowly('oct' + i, OCT(D.ratio(s, v)[1]) + v.fine / 1200))); turn.push(slow('turn' + i, s.arrange[i], dt, 0.4)); bite.push(i ? slowly('bite' + i, tieOf(s, i) / 100) : 0); w.on = slow('on' + i, D.heard(s, v) ? 1 : 0, dt, Math.max(0.5, heavy)); w.shut = quick('shut' + i, v.shut / 100); w.goal = SIZE(OCT(D.ratio(st, st.voices[i])[1]) + st.voices[i].fine / 1200);
-    const at = (live && live.cube && live.cube[i]) || [v.x / 127, v.y / 127, v.z / 127], key = v.cube + at.map(q => q.toFixed(3)) + M.TABLE_ROM.length; if (w.key !== key) { w.key = key; const raw = Float32Array.from({ length: N }, (_, j) => M.cubeAt(v.cube, at[0] * 127, at[1] * 127, j / N, at[2] * 127)); let mean = 0, top = 0.05; for (const q of raw) mean += q / N; for (const q of raw) top = Math.max(top, Math.abs(q - mean)); w.want = raw.map(q => (q - mean) / top); w.move = true; }
+    const at = (live && live.cube && live.cube[i]) || [v.x / 127, v.y / 127, v.z / 127], key = v.cube + at.map(q => q.toFixed(3)) + M.TABLE_ROM.length; if (w.key !== key) { w.key = key; w.want = shape(v.cube, at.map(q => q * 127)); w.move = true; }
     if (w.move) { let far = 0; const q = w.ver ? 1 - Math.exp(-dt / 0.16) : 1; for (let j = 0; j < N; ++j) { const x = w.want[j] - w.wave[j]; w.wave[j] += x * q; far = Math.max(far, Math.abs(x)); } w.ver++; w.move = far > 0.01; } });
   const P = train(R, turn, bite), [bx, by, bw, bh] = L.train, lo = [0, 1].map(q => Math.min(...P.map((p, i) => p[q] - R[i] - 9))), hi = [0, 1].map(q => Math.max(...P.map((p, i) => p[q] + R[i] + 9))), z = slow('fit', Math.min(1.25, bw / (hi[0] - lo[0]), bh / (hi[1] - lo[1] + 16)), dt, 0.5), ox = bx + bw / 2 - (lo[0] + hi[0]) / 2 * z, oy = by + bh / 2 - (lo[1] + hi[1]) / 2 * z; m.z = z;
   const speed = calm ? 0 : 13 * m.run * dt; let before = null; m.wheels.forEach((w, i) => { w.x = ox + P[i][0] * z; w.y = oy + P[i][1] * z; w.R = R[i]; w.r = R[i] * z; w.high = 5.6 * z; w.teeth = Math.max(7, Math.round(TAU * R[i] / 17));
@@ -185,7 +221,7 @@ function draw(t) {
     const thin = clamp(w.r * 0.1, 6, 11); w.inner = w.r - w.high - thin; w.hole = clamp(w.r * 0.052, 3, 6.5); w.ring = w.inner - w.hole - 6; w.band = w.ring - w.hole - 4; w.hub = clamp(w.r * 0.17, 10, 18); const v = s.voices[i], n = v.holes, d = -(v.shut > 0.5 || w.shut > 0.02 ? step : 0) / n * TAU; w.disc = d; });
   const size = v => 104 + v * (L.room[2] - 104) / 100; m.R = size(slowly('space', s.space)); m.wall = size(st.space);
   const g = cvs.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(sheet(L, k), 0, 0, W, H); g.setTransform(k, 0, 0, k, 0, 0);
-  tubes(g, L, s, live); m.wheels.forEach((_, i) => wheel(g, i, s)); m.wheels.forEach((_, i) => damper(g, i, s, live)); room(g, L, s, live); pendulum(g, L, s); weight(g, L, st);
+  tubes(g, L, s, live); m.wheels.forEach((_, i) => wheel(g, i, s)); m.wheels.forEach((_, i) => damper(g, i, s, live)); seismograph(g, L, s, live); room(g, L, s, live); pendulum(g, L, s); weight(g, L, st);
   const want = (st.oct - 1) * 12 + st.root, n = slow('note', want, dt, live ? st.glide : 0), p = spiral(L, clamp(n, 0, 47)); E.ball(g, p[0], p[1], 7); if (Math.abs(want - n) > 0.3) { const q = spiral(L, clamp(want, 0, 47)); ghost(() => dashed(g, () => g.arc(q[0], q[1], 7.5, 0, TAU))); } words(g, D.NOTES[st.root] + st.oct, L.note[0], L.note[1] + 1, 18, 'center', '');
   for (const f of m.ghosts) f();
   if (t - (m.told || 0) > 200) { m.told = t; for (const q of m.keys) q.lay(); }
@@ -204,6 +240,11 @@ function through(s, x) { const me = 'i' + x.id, to = D.onward(me), old = D.wires
 function press(k, amt) { const s = m.api.st(), a = 'v' + k, b = 'v' + (k + 1); if (amt < 1) { D.untie(s, a, b); D.untie(s, b, a); } else D.tie(s, a, b, Math.round(amt)); }
 const NOTE = () => { const s = m.api.st(); return { get: () => (s.oct - 1) * 12 + s.root, set: v => { v = clamp(Math.round(v), 0, 47); s.oct = 1 + Math.floor(v / 12); s.root = v % 12; m.api.push(); }, text: () => D.NOTES[s.root] + s.oct }; };
 function grasp(x, y, fat = 0) {
+  { const q = m.seis, v = m.api.st().voices[m.sel], id = 'v' + (m.sel + 1), s = m.api.st();
+    if (m.rod && near(x, y, m.rod, 13 + fat)) return { cur: 'ew-resize', say: () => 'This rod cuts wheel ' + (m.sel + 1) + '. Slide it to another wheel', move: px => { m.drag.rod = px; const k = m.wheels.reduce((a, w, i) => (Math.abs(w.x - px) < Math.abs(m.wheels[a].x - px) ? i : a), 0); if (k !== m.sel) { m.sel = k; m.pick = true; } } };
+    for (let j = 0; m.bend && j < 3; ++j) if (near(x, y, m.bend[j], 14 + fat) || near(x, y, [m.bend[j][0], m.bend[j][2]], 14 + fat)) { const c = v[AXES[j]]; return { cur: 'ns-resize', say: () => 'Weight ' + AXES[j] + ', ' + read(id + '.' + AXES[j]) + '. It bends the wave' + wait(), move: (px, py) => set(id + '.' + AXES[j], c + (py - y) / 74 * 127) }; }
+    for (const [cx, cy, w, n] of m.papers || []) if (Math.abs(x - cx) < w && Math.abs(y - cy) < 13) return { cur: 'pointer', say: () => (n === v.cube ? 'On the drum: ' : 'Put on the paper of ') + n.replace(' CUBE', '').toLowerCase() + ' waves', tap: () => { v.cube = n; m.api.push(); } };
+    if (q && x > q.x0 - 10 && x < q.x1 + 10 && y > q.top && y < q.top + q.high) { const i = clamp(Math.round((x - q.x0) / (q.x1 - q.x0) * N), 0, N) % N, was = shape(v.cube, AXES.map(a => v[a])), from = AXES.map(a => v[a]), c = was[i]; return { cur: 'ns-resize', say: () => 'The wave of voice ' + (m.sel + 1) + '. Pull its line: it goes to the nearest wave on this paper' + wait(), move: (px, py) => { const [to, want] = nearest(v.cube, was, from, i, clamp(c - (py - y) / q.amp, -1.1, 1.1)); m.drag.want = want; to.forEach((p, j) => { v[AXES[j]] = Math.round(p * 10) / 10; }); m.api.push(); } }; } }
   const L = m.L, s = m.api.st(), W = m.wheels; if (!L) return null;
   const [nx, ny, nr] = L.note, [rx, ry] = L.room, dr = Math.hypot(x - rx, y - ry);
   if (Math.hypot(x - nx, y - ny) < nr + 16) { const go = (px, py) => { let best = 0, d = 1e9; for (let i = 0; i < 48; ++i) { const p = spiral(L, i), q = Math.hypot(px - p[0], py - p[1]); if (q < d) { d = q; best = i; } } NOTE().set(best); }; return { cur: 'pointer', say: () => 'The note, ' + NOTE().text() + '. Round the spiral, an octave a turn', move: go, tap: go, abs: true }; }
@@ -258,6 +299,9 @@ function keys(over) {
   for (let k = 0; k < 4; ++k) { const w = m.wheels[k], id = 'v' + (k + 1), n = NAME(k); let hole = 0; ctl(id + '.ratio', n + ', wheel', () => [w.x + w.r, w.y]); ctl(id + '.holes', n + ', holes', () => [w.x, w.y]);
     add(n + ', pegs', () => [w.x - w.ring, w.y], () => { const v = m.api.st().voices[k]; hole = Math.min(hole, v.holes - 1); return { lo: 0, hi: v.holes - 1, get: () => hole, set: q => { hole = q; }, press: () => peg(k, hole), text: () => 'hole ' + (hole + 1) + (v.shut > 0 && v.pegs[hole] > 0 ? ', a peg' : ', empty') + '. Arrows choose, Enter puts a peg in or takes it out' }; }, true);
     ctl(id + '.shut', n + ', damper', () => w.felt); ctl(id + '.fall', n + ', how it falls', () => w.felt); ctl(id + '.level', n + ', level', () => w.at); ctl(id + '.pan', n + ', left to right', () => w.at); }
+  for (let j = 0; j < 3; ++j) add('Wave, weight ' + AXES[j], () => m.bend && m.bend[j], () => { const id = 'v' + (m.sel + 1) + '.' + AXES[j], c = D.control(m.api.st(), id); return { lo: c.lo, hi: c.hi, step: c.step, get: c.get, set: v => set(id, v), text: () => 'voice ' + (m.sel + 1) + ', ' + c.show(c.get()) }; });
+  add('Paper of waves', () => m.papers && m.papers[0], () => { const v = m.api.st().voices[m.sel], l = SETS(); return { lo: 0, hi: l.length - 1, get: () => Math.max(0, l.indexOf(v.cube)), set: q => { v.cube = l[Math.round(q)]; m.api.push(); }, text: () => v.cube.replace(' CUBE', '').toLowerCase() }; });
+  add('Rod to a wheel', () => m.rod, () => ({ lo: 0, hi: 3, get: () => m.sel, set: q => { m.sel = Math.round(q); m.api.voice(m.sel); }, text: () => 'wheel ' + (m.sel + 1) }));
   ctl('space', 'The room', () => m.L && [m.L.room[0] + m.R, m.L.room[1]]); ctl('delay.time', 'The echo, how late', () => m.L && [m.L.room[0], m.L.room[1] + m.far]); ctl('delay.mix', 'The echo, how much', () => m.L && [m.L.room[0] + m.half, m.L.room[1] + m.far]);
 }
 /** api: { st(), shown() (on its way, during a move), now() (what the engine says), push(), bpm(), voice(k) (its card), add(tray, x, y) } */

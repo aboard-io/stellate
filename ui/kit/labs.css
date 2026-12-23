@@ -238,7 +238,7 @@
 /* the Drone Lab as a machine (ui/drone-machine.js), and the pulse on its panel */
 .dl-plate { position: relative; }
 .dm { display: flex; flex-direction: column; gap: 6px; }
-.dm-frame { position: relative; border: var(--b2); max-width: min(1500px, max(960px, calc((100vh - 150px) * 1.65))); width: 100%; margin: 0 auto; box-sizing: border-box; }
+.dm-frame { position: relative; border: var(--b2); max-width: min(1500px, max(960px, calc((100vh - 150px) * 1.34))); width: 100%; margin: 0 auto; box-sizing: border-box; }
 .dm-plate { display: block; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .dm-keys { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .dm-key { position: absolute; width: 34px; height: 34px; margin: -17px; border-radius: 50%; outline: none; }
