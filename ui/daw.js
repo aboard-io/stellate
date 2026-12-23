@@ -183,10 +183,10 @@ function remix() {
 
 // ======================================================================= the drawer
 const TABS = [['sound', 'Sound'], ['notes', 'Notes'], ['effects', 'Effects']], WHOLE = [['chords', 'Chords'], ['mix', 'Mix'], ['moves', 'Perform'], ['tape', 'Tape'], ['video', 'Video']];
-/** the Tape Table (ui/tape-table.js), over the page until it is closed */
+/** the Tape Warren (ui/tape-warren.js), over the page until it is closed */
 function tape() {
-  const T = window.S88TapeTable, was = document.activeElement && document.activeElement.dataset.k, shut = () => { T.stop(); e.remove(); U.tape = false; paint(); requestAnimationFrame(() => requestAnimationFrame(() => { const b = [...document.querySelectorAll('[data-k]')].find(q => q.dataset.k === was); if (b) b.focus(); })); };
-  const e = h('div', { class: 'tt-over', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tape Table', onkeydown: q => { if (q.key === 'Escape' && !q.defaultPrevented) { q.stopPropagation(); shut(); } } }); U.tape = true; document.body.append(e); T.mount(e, { close: shut }); const c = e.querySelector('.tt-room'); if (c) c.focus();
+  const T = window.S88TapeWarren, was = document.activeElement && document.activeElement.dataset.k, shut = () => { T.stop(); e.remove(); U.tape = false; paint(); requestAnimationFrame(() => requestAnimationFrame(() => { const b = [...document.querySelectorAll('[data-k]')].find(q => q.dataset.k === was); if (b) b.focus(); })); };
+  const e = h('div', { class: 'tt-over', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tape Warren', onkeydown: q => { if (q.key === 'Escape' && !q.defaultPrevented) { q.stopPropagation(); shut(); } } }); U.tape = true; document.body.append(e); T.mount(e, { close: shut }); const c = e.querySelector('.tt-room'); if (c) c.focus();
 }
 function drawer() {
   const tr = cur(), go = v => { if (v === 'tape') return tape(); U.shut = v === U.tab && !U.shut ? U.shut : false; U.tab = v; U.sel = []; paint(); }, own = TABS.some(x => x[0] === U.tab);
@@ -372,7 +372,7 @@ async function openPage() {
   Z = window.S88DawParts({ U, nice, color, tint, edit, act, set, say, paint, K, panText, playing, hearSoon });
   N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, sized, addHere });
   X = window.S88DawRows({ U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, K });
-  document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded) => { if (why === 'engine' && !(recorded && recorded.length)) return; save(); if (!P.dragging) paint(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
+  document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded) => { if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeWarren')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
   U.t = Math.min(4, S().tracks.length - 1); paint(); frame(); window.S88Daw.ready = true;
 }
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
