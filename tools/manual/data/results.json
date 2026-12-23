@@ -1191,6 +1191,7 @@
 "818a2c3e8ae2":"song.tracks[0].kit[0].ops[0].type: was \"TABLE\", now \"BUILT\"\nsong.tracks[0].kit[0].ops[0].pos: was 85, now 64\nsong.tracks[0].kit[0].ops[0].cons: was 100, now 50\nsong.tracks[0].kit[0].ops[0].breath: was 0, now 50\nand 3 more changes",
 "8194086405dc":"25\n[\"MAJOR\", \"MINOR\", \"DORIAN\", \"PHRYGIAN\", \"LYDIAN\", \"MIXOLYDIAN\"]",
 "81994bacd326":"",
+"81ea2c16454f":"PAD plays into KEYS",
 "822f46123974":"{label: \"MAJOR\", alts: [[0, 4, 7]], together: true}\n{label: \"MINOR\", alts: [[0, 3, 7]], together: true}\n{heard: 4}",
 "825b6473ab4a":"{min: 5}",
 "82645d626752":"song.tracks[2].patterns[0].subs[0].sel: was 0, now 1\nsong.tracks[2].patterns[0].subs[0].vars length: was 1, now 2",

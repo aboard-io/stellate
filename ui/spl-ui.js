@@ -5223,6 +5223,10 @@ function buildHostContext(s) {
     cube_names: (M.TABLE_ROM || []).map(t => (t && t.name) ? String(t.name) : 'CUBE'),
     voice_names: (M.VOICES || []).map(v => (v && v.name) ? String(v.name) : 'TENOR'),
     track_sound_pads: (s.tracks || []).map((_, ti) => clamp((getTrackSoundState(ti).pad) || 0, 0, 7)),
+    // PLAYS INTO: the track each plays into (-1 its own), the ones it could, and the ones that play into it
+    into: (s.tracks || []).map((_, ti) => ({ to: E.playsInto(s, ti), open: ui.into_pick === ti,
+      can: s.tracks.map((x, k) => ({ t: k, name: x.name || 'T' + (k + 1) })).filter(x => !E.whyNotInto(s, ti, x.t)),
+      hands: E.handsOf(s, ti).map(k => s.tracks[k].name || 'T' + (k + 1)) })),
     fx_lfo_bank: globalLfoBanks['-1'],
     mix_lfo_bank: globalLfoBanks['-2'],
     global_lfo_banks: globalLfoBanks,
@@ -11814,6 +11818,19 @@ async function dispatchAction(act, ev, el) {
       } else {
         fallbackCopy();
       }
+      return;
+    }
+    case 'into_pick': {
+      ui.into_pick = ui.into_pick === act.track ? null : act.track;
+      scheduleRender();
+      return;
+    }
+    case 'track_into': {
+      const to = Number(act.to), ops = E.playInto(s, act.track, to);
+      ui.into_pick = null;
+      if (ops.length) Doc.dispatch(ops, { label: to < 0 ? 'PLAYS ITS OWN SOUND' : 'PLAYS INTO ' + s.tracks[to].name });
+      if (M.flush) M.flush();
+      scheduleRender();
       return;
     }
     case 'mix_track_out': {
@@ -19363,24 +19380,15 @@ function buildRawMenuTree(act) {
         setTimeout(() => { const f = document.getElementById('track-rename'); if (f) { f.focus(); f.select(); } }, 60);
       } },
       { label: 'Duplicate', onSelect: () => {
-        const copy = JSON.parse(JSON.stringify(tr));
-        copy.name = (tr.name || 'TRACK') + ' 2';
-        const nextTracks = s.tracks.slice();
-        nextTracks.splice(ti + 1, 0, copy);
-        const nextScenes = (s.scenes || []).map(sc => {
-          const pats = (sc.pats || []).slice();
-          pats.splice(ti + 1, 0, pats[ti] != null ? pats[ti] : -1);
-          return Object.assign({}, sc, { pats });
-        });
-        Doc.dispatch([O.set(['tracks'], nextTracks), O.set(['scenes'], nextScenes)], { label: 'DUP TRACK' });
+        const ops = E.duplicateTrack(s, ti);
+        if (ops.length) Doc.dispatch(ops, { label: 'DUP TRACK' });
         scheduleRender();
       } },
       { label: 'Remove', onSelect: () => {
         if (s.tracks.length <= 1) return;
-        const nextTracks = s.tracks.filter((_, idx) => idx !== ti);
-        const nextScenes = (s.scenes || []).map(sc => Object.assign({}, sc, { pats: (sc.pats || []).filter((_, idx) => idx !== ti) }));
-        Doc.dispatch([O.set(['tracks'], nextTracks), O.set(['scenes'], nextScenes)], { label: 'REMOVE TRACK' });
-        ui.active_track = clamp(ui.active_track, 0, nextTracks.length - 1);
+        Doc.dispatch(E.removeTrack(s, ti), { label: 'REMOVE TRACK' });
+        ui.into_pick = null;
+        ui.active_track = clamp(ui.active_track, 0, M.song.tracks.length - 1);
         scheduleRender();
       } },
     );

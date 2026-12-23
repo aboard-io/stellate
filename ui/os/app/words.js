@@ -156,6 +156,15 @@ C.defs('notes', [
       choices: c => ['ITS OWN'].concat(M.song.tracks.map((x, k) => k === (c || C.ctx()).t ? '(' + x.name + ')' : x.name)) },
     gen: (c, r) => ({ value: rnd(r, M.song.tracks.length + 1) }) },
 ]);
+C.defs('track', [
+  { id: 'track.playsInto', args: { t: 'int?' }, label: 'PLAYS INTO', short: 'INTO', noIcon: 'a choice', tip: "Play another track's instrument: a piano's two hands on one piano",
+    // (its value counts as track.wordsFrom's: 0 its own, then track + 1)
+    when: (c, a) => { const t = a.t ?? c.t, to = (a.value | 0) - 1; return !!c.s.tracks[t] && (a.value == null || to < 0 || !E.whyNotInto(c.s, t, to)); },
+    whyNot: (c, a) => E.whyNotInto(c.s, a.t ?? c.t, (a.value | 0) - 1),
+    value: { path: (c, a) => ['tracks', a?.t ?? c.t, 'playsInto'], show: v => v == null || v < 0 ? 0 : v + 1, map: v => v > 0 ? (v | 0) - 1 : undefined,
+      choices: () => ['ITS OWN'].concat(M.song.tracks.map(x => x.name)) },
+    gen: (c, r) => ({ value: rnd(r, M.song.tracks.length + 1) }) },
+]);
 // ======================================================================= the words above the notes (NOTES's roll)
 // Each onset's word sits on its top note's top edge (a chord shares it); a note with a word of its own shows it above
 // itself, moved along when another word is in the way. A melisma is a line from the syllable before to the note's end,

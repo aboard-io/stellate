@@ -2,6 +2,7 @@
 // sound exactly as one track with all their notes; a note from one rings the other's open strings; a key both hold comes
 // up with the last of them; the other track has no voices; the pedal, MUTE and SOLO; a keyboard's pedal; what cannot be a
 // link is none, and the song plays as it did without it; a link taken away while it plays leaves nothing hanging.
+#include "../src/stellate88/SmartMix.h"
 #include "../src/stellate88/Studio.h"
 #include <cmath>
 #include <cstdio>
@@ -166,6 +167,11 @@ int main() {
         r.run(1, { midi(0x81, 48, 64), midi(0x80, 60, 64) });
         r.run(1);
         check(r.held(0) == 0 && r.held(1) == 0, "the link taken away under held keys: nothing hangs");
+    }
+    { // SMART MIX reckons the instrument by all its hands, and has nothing to place on a track that plays into it
+        auto parts = [&](const std::string& s) { return smart::analyze(songFromJson(Json::parse(s))); };
+        const auto linked = parts(song(track("R", TONE, rh) + "," + track("L", TONE, lh, INTO))), one = parts(song(track("R", TONE, lh + "," + rh)));
+        check(!linked.tracks[1].sounds && linked.tracks[0].lo == 41 && std::fabs(linked.tracks[0].ruleDb - one.tracks[0].ruleDb) < 1e-9, "SMART MIX: one instrument, both hands");
     }
     { // what is no link
         auto two = [&](const std::string& a, const std::string& b) { Rig r(song(track("R", piano(60), rh, a) + "," + track("L", TONE, lh, b))); r.play(16); return r.mix; };

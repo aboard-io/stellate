@@ -67,6 +67,38 @@ def _render_sound_env_bays(ti, col, pch, n9_op, op_env, is_mseg, atk_v, dec_v, s
   return [env_block, fenv_block]
 end
 
+# PLAYS INTO: whose instrument the track's notes play. Tap it for the tracks, tap one to choose it
+def _raw_into(ctx, ti)
+  return (type(ctx.into) == "list" and ti < len(ctx.into)) ? ctx.into[ti] : {to: -1, open: false, can: [], hands: []}
+end
+
+def _raw_into_btn(song_d, ti, to)
+  return p_btn("send", str(song_d.tracks[to].name), true, "cyan", "Plays into " + str(song_d.tracks[to].name) + ". Open its sound", {do: "set_row_view", track: to, view: "sound", stop: true})
+end
+
+def _render_into_bay(song_d, ti, ctx)
+  let w = _raw_into(ctx, ti)
+  let linked = w.to >= 0
+  if len(w.hands) > 0
+    return p_el("div", "raw-into-bay", [p_txt("span", "raw-grp-lbl", "PLAYED BY"), p_txt("span", "raw-into-note", str(song_d.tracks[ti].name) + " + " + join(w.hands, " + "))])
+  end
+  if len(w.can) == 0
+    return none
+  end
+  if not linked and not w.open
+    return p_el("div", "raw-into-bay", [p_btn("send", "PLAYS INTO", false, "", "Play another track's instrument: a piano's two hands on one piano", {do: "into_pick", track: ti, stop: true})])
+  end
+  let kids = [
+    p_txt("span", "raw-grp-lbl", "PLAYS INTO"),
+    p_btn("", "ITS OWN", not linked, "cyan", "Play its own sound", {do: "track_into", track: ti, to: -1, stop: true})
+  ]
+  for x in w.can
+    push(kids, p_btn("", str(x.t + 1) + " " + str(x.name), x.t == w.to, "cyan", "Play the instrument on " + str(x.name), {do: "track_into", track: ti, to: x.t, stop: true}))
+  end
+  return p_el("div", "raw-into-bay", kids)
+end
+
+
 def _render_row_sound(tr, ti, col, ctx)
   if tr.mode == 3
     return _render_drum_sound_bay(tr, ti, col, ctx)

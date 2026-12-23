@@ -229,7 +229,11 @@ Parts analyze(const Song& s, double maxSecs) {
         pt.role = inferRole(tr);
         pt.drums = tr.mode == MODE_DRUMS;
         pt.beats.assign(nb, 0);
-        if (tr.mute) continue;
+        // PLAYS INTO: an instrument's part is all its hands' notes; a track that plays into it has no sound to place
+        if (tr.into >= 0) continue;
+        std::vector<int> hands;
+        for (int h = 0; h < s.nTracks; ++h) if ((h == t || s.tracks[size_t(h)].into == t) && !s.tracks[size_t(h)].mute) hands.push_back(h);
+        if (hands.empty()) continue;
         auto mark = [&](double a0, double a1) {
             if (a0 >= at) return;
             const size_t b0 = size_t(std::max(0.0, a0 / B)), b1 = std::min(nb, size_t(std::max(0.0, std::min(a1, at) / B)) + 1);
@@ -243,33 +247,35 @@ Parts analyze(const Song& s, double maxSecs) {
             for (const Clip& c : tr.clips) { if (c.frames() <= 0) continue; mark(c.at * sps, (c.at + clipSteps(c, sps)) * sps); g += c.gain; ++n; }
             if (n > 0) gainDb += g / n;
         }
-        const double stepSec = DIV_STEPS[std::clamp(tr.div, 0, 4)] * B / 4;
         std::vector<double> pitches, vels, onsets;
         double noteSecs = 0, hits = 0, laneSum = 0, laneN = 0;
         std::vector<std::pair<double, double>> spans; // (pitched: each note's start and end, for what sounds at once)
-        std::map<std::tuple<int, int, int, int>, std::pair<Json, int>> rendered;
+        std::map<std::tuple<int, int, int, int, int>, std::pair<Json, int>> rendered;
         const int nsrc = pt.drums || tr.mode == MODE_AUDIO ? 0 : int(tr.layers.size());
         for (int src = tr.mode == MODE_AUDIO ? 0 : -1; src < nsrc; ++src) { // the track's notes, then each layer's (a MANGLE's own sound)
             const Patch& SP = src < 0 ? tr.patch : tr.layers[size_t(src)].patch;
             const int shift = pt.drums ? 0 : patchShift(SP);
-            for (const Sec& x : secs) {
+            for (int h : hands) for (const Sec& x : secs) {
+                if (h != t && src >= 0) continue; // (the layers are the instrument's track's)
+                const Track& ht = s.tracks[size_t(h)];
+                const double stepSec = DIV_STEPS[std::clamp(ht.div, 0, 4)] * B / 4;
                 if (x.at >= at || x.scene < 0 || x.scene >= int(s.scenes.size())) continue;
-                const int p = s.scenes[size_t(x.scene)].pats[t];
-                if (p < 0 || p >= int(tr.patterns.size())) continue;
-                const int bars = std::min(x.bars, tr.patterns[size_t(p)].subs.empty() ? 32 : 128);
-                auto key = std::make_tuple(x.scene, p, bars, src);
+                const int p = s.scenes[size_t(x.scene)].pats[h];
+                if (p < 0 || p >= int(ht.patterns.size())) continue;
+                const int bars = std::min(x.bars, ht.patterns[size_t(p)].subs.empty() ? 32 : 128);
+                auto key = std::make_tuple(h, x.scene, p, bars, src);
                 auto it = rendered.find(key);
-                if (it == rendered.end()) { int len = 16; Json notes = renderPattern(s, t, p, bars, x.scene, len, src); it = rendered.emplace(key, std::make_pair(std::move(notes), len)).first; }
+                if (it == rendered.end()) { int len = 16; Json notes = renderPattern(s, h, p, bars, x.scene, len, src); it = rendered.emplace(key, std::make_pair(std::move(notes), len)).first; }
                 const Json& notes = it->second.first;
-                const Pattern& pat = tr.patterns[size_t(p)];
+                const Pattern& pat = ht.patterns[size_t(p)];
                 const LaneDef* lvlL = nullptr;
-                for (const LaneDef& l : pat.lanes) if (l.on && l.dst == LD_LEVEL) lvlL = &l;
+                if (h == t) for (const LaneDef& l : pat.lanes) if (l.on && l.dst == LD_LEVEL) lvlL = &l;
                 const double span = double(bars) * 4 * B, secEnd = std::min(at, x.at + double(x.bars) * 4 * B);
                 // the pads that do not play here (Sequencer.cpp): muted live, dropped by the scene, or by a PAD n MUTE lane
-                const int padOff = pt.drums ? livePadMask(tr) | s.scenes[size_t(x.scene)].padMute[t] : 0;
+                const int padOff = pt.drums ? livePadMask(ht) | s.scenes[size_t(x.scene)].padMute[h] : 0;
                 const LaneDef* padL[8] = {};
                 if (pt.drums) for (const LaneDef& l : pat.lanes) if (l.on && l.dst == LD_DEST && l.dest >= padMuteDest(0) && l.dest <= padMuteDest(7)) padL[l.dest - padMuteDest(0)] = &l;
-                const int plen = std::max(1, pat.len), barK = std::max(1, int(std::lround(16 / DIV_STEPS[std::clamp(tr.div, 0, 4)])));
+                const int plen = std::max(1, pat.len), barK = std::max(1, int(std::lround(16 / DIV_STEPS[std::clamp(ht.div, 0, 4)])));
                 auto padLaneMuted = [&](int pad, long k) {
                     if (!padL[pad]) return false;
                     for (long j = k; j >= 0 && j > k - 2L * plen - 1; --j) { const int v = laneValue(*padL[pad], int(j % plen), int(j / plen), plen); if (v >= 0) return v >= 64; }

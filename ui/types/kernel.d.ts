@@ -72,6 +72,8 @@ interface Track {
   level?: number; pan?: number; width?: number; sends?: number[]; mute?: number; solo?: number; padMute?: number; padSolo?: number;
   patterns: Pattern[]; cur?: number; div?: number; groove?: number; human?: number; snap?: number; midiCh?: number; midiPort?: number; midiOutCh?: number; midiLocal?: number; console?: number; follow?: string;
   insert?: any; inserts?: any[]; decay?: number; dac?: string; tuning?: any; para?: string; paraTrig?: string; place?: Partial<PlaceSettings>; role?: string; sounds?: Sound[];
+  /** the track whose instrument its notes play (-1 or none: its own) */
+  playsInto?: number;
   lang?: string; wordsFrom?: number; eq?: any; out?: number; sendPre?: number[]; phase?: number; vid?: number; clips?: any[]; clock?: any;
 }
 interface Scene { id: string; name?: string; pats: number[]; padMute?: number[]; color?: string; lanes?: Lane[]; prog?: string }
@@ -203,6 +205,8 @@ interface S88EditsApi {
   addTrack(s: Song, o?: Record<string, any>): Op[];
   removeTrack(s: Song, i: number): Op[];
   duplicateTrack(s: Song, i: number): Op[];
+  /** PLAYS INTO: the track whose instrument t plays (-1 its own), the tracks that play into t, why t cannot play into to, and the change */
+  playsInto(s: Song, t: number): number; handsOf(s: Song, t: number): number[]; whyNotInto(s: Song, t: number, to: number, set?: boolean): string; playInto(s: Song, t: number, to: number): Op[];
   moveTrack(s: Song, from: number, to: number): Op[];
   // track sounds
   setPc(s: Song, k: number, t: number, v: number): Op[];

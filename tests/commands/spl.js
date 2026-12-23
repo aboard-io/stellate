@@ -41,6 +41,26 @@ module.exports = (H, assert) => {
         const d = apart(a, b); assert(!d, 'they part at ' + d);
       } finally { A.setSong(start); H.frames(1); }
     };
+  T['spl: PLAYS INTO: a track by name or number, no loops; the link follows its track and goes with it; a script says it by name'] = async () => {
+    const start = V.clone(M.song), E = window.S88Edits, X = window.S88SongSpl, into = t => M.song.tracks[t].playsInto ?? -1;
+    try {
+      A.setSong(X.build({ name: 'HANDS', bpm: 90, tracks: [{ name: 'BASS' }, { name: 'RIGHT', patch: { name: 'PIANO' } }, { name: 'LEFT', playsInto: 'RIGHT' }, { name: 'KIT', mode: 'DRUMS' }, { name: 'OTHER' }],
+        scenes: [{ id: 's1', name: 'A', pats: [0, 0, 0, 0, 0] }], sections: [{ scene: 's1', bars: 1 }] })); H.frames(1);
+      assert(into(2) === 1 && M.song.tracks[2].patch.name === 'PIANO', 'named in the script; its own sound a copy, kept for when it is unlinked');
+      const text = X.write(M.song); assert(/playsInto: "RIGHT"/.test(text) && !/^left\.patch/m.test(text), 'and written so, the piano once');
+      assert.throws(() => X.build({ tracks: [{ name: 'A', playsInto: 'NOBODY' }] }), /no track has that name/);
+      assert.throws(() => X.build({ tracks: [{ name: 'A', playsInto: 1 }, { name: 'B', playsInto: 0 }] }), /plays into another track/);
+      assert(!C.can('track.playsInto', { t: 1, value: 1 }) && /LEFT plays into RIGHT/.test(C.whyNot('track.playsInto', { t: 1, value: 1 })), 'what others play into cannot play into another');
+      assert(!C.can('track.playsInto', { t: 0, value: 3 }) && !C.can('track.playsInto', { t: 0, value: 1 }) && !C.can('track.playsInto', { t: 0, value: 4 }), 'nor into one that does, itself, or a kit');
+      const r = await window.S88Spl.run('track.select t=4\ntrack.playsInto value="RIGHT"', A.splHost); assert(r.ok && into(4) === 1, 'the command, by name: ' + r.error);
+      assert.deepStrictEqual(E.handsOf(M.song, 1), [2, 4]);
+      Doc.dispatch(E.moveTrack(M.song, 1, 3)); assert(M.song.tracks[3].name === 'RIGHT' && into(1) === 3 && into(4) === 3, 'moved: they follow');
+      Doc.dispatch(E.duplicateTrack(M.song, 1)); assert(M.song.tracks[4].name === 'RIGHT' && into(1) === 4 && into(2) === 4 && into(5) === 4, 'a source copied: both play into it');
+      Doc.dispatch(E.removeTrack(M.song, 0)); assert(into(0) === 3 && into(1) === 3 && into(4) === 3, 'one before it removed');
+      Doc.dispatch(E.removeTrack(M.song, 3)); assert(M.song.tracks.every(t => (t.playsInto ?? -1) < 0), 'it is removed: they play their own');
+      assert.deepStrictEqual(window.S88Schema.validate(M.song), []);
+    } finally { A.setSong(start); H.frames(1); }
+  };
   // what the demo songs' scripts lean on: a sung line in one note.add, SAME WORDS AS counted as vid.from counts, and
   // FOLLOW on a drum track (OFF from the start, OFF taken, the rest refused)
   T['spl: note.add writes the words, track.wordsFrom counts tracks from 1, a drum track follows nothing'] = async () => {

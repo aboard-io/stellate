@@ -2604,6 +2604,9 @@
         "ui-prim"
       ],
       "exports": [
+        "_raw_into",
+        "_raw_into_btn",
+        "_render_into_bay",
         "_render_row_sound",
         "_render_sound_env_bays"
       ]
@@ -7710,6 +7713,10 @@
       "value"
     ],
     "track.phase": [
+      "t",
+      "value"
+    ],
+    "track.playsInto": [
       "t",
       "value"
     ],

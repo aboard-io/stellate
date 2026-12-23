@@ -60,6 +60,7 @@ Table: Commands on this page
 | [`track.para`](#track-para) | Makes the selected track paraphonic: all its notes share one filter and one amplifier. |
 | [`track.paraTrig`](#track-paratrig) | Chooses which notes start the envelopes of a paraphonic track again. |
 | [`track.phase`](#track-phase) | Inverts the polarity of a track, or puts it back. |
+| [`track.playsInto`](#track-playsinto) | Makes the notes of a track play another track's instrument, as the two hands of a pianist play one piano. |
 | [`track.remove`](#track-remove) | Removes the selected track with its patterns and sound. |
 | [`track.rename`](#track-rename) | Renames a track. |
 | [`track.role`](#track-role) | Tells the automatic mixer what part a track plays. |
@@ -1258,6 +1259,34 @@ song.tracks[1].phase: added 1
 ```
 
 See also: [`track.width`](cmd-track.md#track-width), [`track.eq`](cmd-track.md#track-eq).
+
+## track.playsInto
+
+```text
+track.playsInto [t=WHOLE] value=NUMBER
+```
+
+Makes the notes of a track play another track's instrument, as the two hands of a pianist play one piano. The track has no sound of its own then: it uses the sound, the level and the effects of the other track.
+
+Table: Arguments of track.playsInto
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track. The selected one when it is left out. |
+| `value` | number | Yes | 0 to 8 |  | 0 gives the track its own instrument again. 1 is the first track, 2 the second, and so on: one more than the number in `t`. The name of a track works too. |
+
+Needs: two melodic tracks or two drum tracks, and a track that plays its own instrument to play into.
+
+```spl alone
+track.playsInto t=3 value=3
+say song.tracks[3].name + " plays into " + song.tracks[2].name
+```
+
+```result
+PAD plays into KEYS
+```
+
+See also: [`track.mute`](cmd-track.md#track-mute), [`track.out`](cmd-track.md#track-out), [`track.wordsFrom`](cmd-track.md#track-wordsfrom).
 
 ## track.remove
 

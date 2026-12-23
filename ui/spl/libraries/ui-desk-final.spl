@@ -81,7 +81,7 @@ def render_raw_final_mix_row(song_d, st, ctx)
   end
   let display_bars = max(total_bars, 8)
 
-  let strips = _render_final_desk_strips(song_d, st, tracks_l, groups, fx_list, desk_full)
+  let strips = _render_final_desk_strips(song_d, st, tracks_l, groups, fx_list, desk_full, ctx)
   let auto_deck = _render_final_auto_deck(song_d, display_bars)
   let f_cls = (st.zoom_row == "final") ? "lane-row raw-sys-row raw-final-row is-zoomed" : "lane-row raw-sys-row raw-final-row"
   return p_el("div", f_cls, [

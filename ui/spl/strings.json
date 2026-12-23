@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5443,
+ "count": 5449,
  "strings": [
   {
    "id": "001698d357",
@@ -49,7 +49,7 @@
    "id": "006a4f018e",
    "text": "Click to open Note/Drum Editor",
    "at": [
-    "libraries/ui-timeline:108 map:title"
+    "libraries/ui-timeline:109 map:title"
    ]
   },
   {
@@ -658,7 +658,7 @@
    "id": "0436632856",
    "text": "GRIT",
    "at": [
-    "libraries/ui-track-sound:167 map:label"
+    "libraries/ui-track-sound:199 map:label"
    ]
   },
   {
@@ -2271,7 +2271,7 @@
     "libraries/ui-library:17 p_btn(tip)",
     "libraries/ui-library:28 p_btn(tip)",
     "libraries/ui-modals-b:233 p_btn(tip)",
-    "libraries/ui-timeline:43 p_btn(tip)",
+    "libraries/ui-timeline:44 p_btn(tip)",
     "studios/acid:17 stepbutton(label)",
     "studios/pulse:16 stepbutton(label)"
    ]
@@ -2472,6 +2472,13 @@
     "racks/west-cabinet-vocoder:10 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "102cca946e",
+   "text": "Play another track's instrument: a piano's two hands on one piano",
+   "at": [
+    "libraries/ui-track-sound:89 p_btn(tip)"
+   ]
   },
   {
    "id": "10369f7d09",
@@ -2825,7 +2832,7 @@
    "id": "1260de4c43",
    "text": "Toggle bus level automation",
    "at": [
-    "libraries/ui-desk-strips:88 p_btn(tip)"
+    "libraries/ui-desk-strips:98 p_btn(tip)"
    ]
   },
   {
@@ -2975,7 +2982,7 @@
    "id": "137730f229",
    "text": "Solo bus",
    "at": [
-    "libraries/ui-desk-strips:101 p_btn(tip)",
+    "libraries/ui-desk-strips:111 p_btn(tip)",
     "libraries/ui-desk:108 p_btn(tip)"
    ]
   },
@@ -6131,7 +6138,7 @@
    "id": "2819475b0e",
    "text": "Pick a ",
    "at": [
-    "libraries/ui-track-sound:140 p_menu(tip)"
+    "libraries/ui-track-sound:172 p_menu(tip)"
    ]
   },
   {
@@ -7176,7 +7183,7 @@
    "id": "2e297360e8",
    "text": "Sing track lyric phrase",
    "at": [
-    "libraries/ui-track-sound:146 p_btn(tip)"
+    "libraries/ui-track-sound:178 p_btn(tip)"
    ]
   },
   {
@@ -8274,7 +8281,7 @@
    "id": "344c776cd7",
    "text": "Toggle bus pan automation",
    "at": [
-    "libraries/ui-desk-strips:91 p_btn(tip)"
+    "libraries/ui-desk-strips:101 p_btn(tip)"
    ]
   },
   {
@@ -8616,6 +8623,13 @@
    "text": "Step +1",
    "at": [
     "libraries/transform-lanes:57 map:title"
+   ]
+  },
+  {
+   "id": "36511bbef2",
+   "text": "Play the instrument on ",
+   "at": [
+    "libraries/ui-track-sound:96 p_btn(tip)"
    ]
   },
   {
@@ -11293,7 +11307,14 @@
    "id": "47b4d01b25",
    "text": " sound",
    "at": [
-    "libraries/ui-track-sound:140 p_menu(tip)"
+    "libraries/ui-track-sound:172 p_menu(tip)"
+   ]
+  },
+  {
+   "id": "47e364e8a7",
+   "text": "Its sound, level and effects",
+   "at": [
+    "libraries/ui-track-mix:303 p_btn(tip)"
    ]
   },
   {
@@ -11618,7 +11639,7 @@
     "libraries/euro:76 pot(label)",
     "libraries/ui-sound-drums:55 map:label",
     "libraries/ui-track-mix:265 map:label",
-    "libraries/ui-track-sound:164 map:label"
+    "libraries/ui-track-sound:196 map:label"
    ]
   },
   {
@@ -11801,8 +11822,8 @@
    "id": "4b213fcb1a",
    "text": " meter",
    "at": [
-    "libraries/ui-desk-strips:55 map:title",
-    "libraries/ui-desk-strips:98 map:title",
+    "libraries/ui-desk-strips:65 map:title",
+    "libraries/ui-desk-strips:108 map:title",
     "libraries/ui-prim:297 map:title",
     "libraries/ui-track-mix:274 map:title"
    ]
@@ -12024,7 +12045,7 @@
    "id": "4c5fd24811",
    "text": "Choose send effect ",
    "at": [
-    "libraries/ui-desk-strips:128 p_menu(tip)"
+    "libraries/ui-desk-strips:138 p_menu(tip)"
    ]
   },
   {
@@ -12804,6 +12825,13 @@
    "text": "Tap a note, then a key under the steps. Use three pitches or more. The amber keys are the root and its octave.",
    "at": [
     "studios/acid-line:47 step(ask)"
+   ]
+  },
+  {
+   "id": "516f6509a6",
+   "text": ". Open its sound",
+   "at": [
+    "libraries/ui-track-sound:76 p_btn(tip)"
    ]
   },
   {
@@ -14884,7 +14912,7 @@
    "id": "5e62df333b",
    "text": "Open the instrument's own page over the song",
    "at": [
-    "libraries/ui-track-sound:151 p_btn(tip)"
+    "libraries/ui-track-sound:183 p_btn(tip)"
    ]
   },
   {
@@ -16675,6 +16703,13 @@
    "max": 40
   },
   {
+   "id": "68bb8333ae",
+   "text": "Play its own sound",
+   "at": [
+    "libraries/ui-track-sound:93 p_btn(tip)"
+   ]
+  },
+  {
    "id": "68bdde1228",
    "text": "Listen to all of it",
    "at": [
@@ -17615,7 +17650,7 @@
    "id": "6e4dae6f30",
    "text": "Toggle width automation lane",
    "at": [
-    "libraries/ui-desk-strips:44 p_btn(tip)"
+    "libraries/ui-desk-strips:54 p_btn(tip)"
    ]
   },
   {
@@ -17666,7 +17701,7 @@
    "id": "6eaa6d6e18",
    "text": "Toggle Send 1 automation lane",
    "at": [
-    "libraries/ui-desk-strips:45 p_btn(tip)"
+    "libraries/ui-desk-strips:55 p_btn(tip)"
    ]
   },
   {
@@ -20646,7 +20681,7 @@
    "id": "836663c38d",
    "text": "Toggle pan automation lane",
    "at": [
-    "libraries/ui-desk-strips:43 p_btn(tip)"
+    "libraries/ui-desk-strips:53 p_btn(tip)"
    ]
   },
   {
@@ -20812,7 +20847,7 @@
    "id": "84a2cdf7fa",
    "text": "Track actions",
    "at": [
-    "libraries/ui-timeline:46 p_menu(tip)"
+    "libraries/ui-timeline:47 p_menu(tip)"
    ]
   },
   {
@@ -23739,7 +23774,7 @@
     "libraries/ui-sound-drums:57 map:label",
     "libraries/ui-sound-src:91 map:label",
     "libraries/ui-track-mix:267 map:label",
-    "libraries/ui-track-sound:166 map:label",
+    "libraries/ui-track-sound:198 map:label",
     "studios/perform-desk:33 track_knob(label)"
    ]
   },
@@ -24465,7 +24500,7 @@
    "id": "9aa3f8fcfd",
    "text": "Mute bus",
    "at": [
-    "libraries/ui-desk-strips:100 p_btn(tip)",
+    "libraries/ui-desk-strips:110 p_btn(tip)",
     "libraries/ui-desk:107 p_btn(tip)"
    ]
   },
@@ -25188,7 +25223,7 @@
    "id": "9f849228b8",
    "text": "Toggle Poly / Mono",
    "at": [
-    "libraries/ui-track-sound:147 p_btn(tip)"
+    "libraries/ui-track-sound:179 p_btn(tip)"
    ]
   },
   {
@@ -25229,7 +25264,7 @@
     "libraries/ui-library:17 p_btn(tip)",
     "libraries/ui-library:28 p_btn(tip)",
     "libraries/ui-modals-b:234 p_btn(tip)",
-    "libraries/ui-timeline:44 p_btn(tip)",
+    "libraries/ui-timeline:45 p_btn(tip)",
     "studios/acid:17 stepbutton(label)",
     "studios/pulse:16 stepbutton(label)"
    ]
@@ -27742,7 +27777,7 @@
    "id": "b0c4a7c47d",
    "text": "Record, add a sound file, and edit the clips",
    "at": [
-    "libraries/ui-track-sound:143 p_btn(tip)"
+    "libraries/ui-track-sound:175 p_btn(tip)"
    ]
   },
   {
@@ -30241,7 +30276,7 @@
    "id": "c10b2a8a22",
    "text": "Choose filter model",
    "at": [
-    "libraries/ui-track-sound:162 p_menu(tip)"
+    "libraries/ui-track-sound:194 p_menu(tip)"
    ]
   },
   {
@@ -32858,7 +32893,7 @@
    "id": "d22fca164e",
    "text": "Toggle return automation",
    "at": [
-    "libraries/ui-desk-strips:131 p_btn(tip)"
+    "libraries/ui-desk-strips:141 p_btn(tip)"
    ]
   },
   {
@@ -37367,6 +37402,13 @@
    ]
   },
   {
+   "id": "ee49a883af",
+   "text": "Plays into ",
+   "at": [
+    "libraries/ui-track-sound:76 p_btn(tip)"
+   ]
+  },
+  {
    "id": "ee5a4bec39",
    "text": "EURO LATE LFO",
    "at": [
@@ -37661,7 +37703,7 @@
    "id": "f052e8dc01",
    "text": "Output routing & insert FX",
    "at": [
-    "libraries/ui-desk-strips:53 p_menu(tip)"
+    "libraries/ui-desk-strips:63 p_menu(tip)"
    ]
   },
   {
@@ -38239,7 +38281,7 @@
    "at": [
     "libraries/ui-sound-drums:56 map:label",
     "libraries/ui-track-mix:266 map:label",
-    "libraries/ui-track-sound:165 map:label"
+    "libraries/ui-track-sound:197 map:label"
    ]
   },
   {
@@ -38726,7 +38768,7 @@
    "id": "f76aadb3af",
    "text": "Audition",
    "at": [
-    "libraries/ui-track-sound:146 p_btn(tip)"
+    "libraries/ui-track-sound:178 p_btn(tip)"
    ]
   },
   {
@@ -38929,7 +38971,7 @@
    "id": "f89fee020d",
    "text": "Toggle feedback automation",
    "at": [
-    "libraries/ui-desk-strips:134 p_btn(tip)"
+    "libraries/ui-desk-strips:144 p_btn(tip)"
    ]
   },
   {
@@ -39154,7 +39196,7 @@
    "id": "fa2dc94101",
    "text": "Toggle volume automation lane",
    "at": [
-    "libraries/ui-desk-strips:40 p_btn(tip)"
+    "libraries/ui-desk-strips:50 p_btn(tip)"
    ]
   },
   {

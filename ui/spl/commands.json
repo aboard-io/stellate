@@ -1185,6 +1185,7 @@
 "track.para":["value"],
 "track.paraTrig":["value"],
 "track.phase":["t"],
+"track.playsInto":["t","value"],
 "track.remove":[],
 "track.rename":["t","value"],
 "track.role":["t","value"],

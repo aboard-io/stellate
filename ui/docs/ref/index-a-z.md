@@ -872,6 +872,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Playing four chords](../chords.md#playing-four-chords), Chords and voices
 - [Playing four operators as layers](../sound.md#playing-four-operators-as-layers), The sound of a track
 - [Playing live](../live.md)
+- [Playing one instrument from several tracks](../mixing.md#playing-one-instrument-from-several-tracks), Mixing
 - [PLUCK](ref-operators.md#pluck), Operators
 - [POP WANTS A LIST](../spl-errors.md#pop-wants-a-list), Error messages
 - [Precedence](../spl-expressions.md#precedence), Expressions

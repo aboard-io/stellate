@@ -158,6 +158,29 @@ Table: Controls of a bus
 
 > **Warning:** Raise **FB** slowly. A high value keeps the sound of the bus going round and distorts it. A limiter inside the loop holds the level.
 
+## Playing one instrument from several tracks
+
+A piano has one set of strings, one soundboard and one pedal, whichever hand plays. To write the hands on separate tracks and keep one piano, let one track play into the other.
+
+1. On the track of the left hand, click **Sound & Mix**.
+2. Click **PLAYS INTO**.
+3. Click the track with the piano.
+   The head of the left hand's track shows the name of that track in place of its volume.
+
+To give the track its own sound again, click **ITS OWN**.
+
+What each track keeps, and what they share:
+
+- Each track keeps its own notes, swing, velocities, mangles, **M** and **S**.
+- The sound, volume, pan, equaliser, effects and output are those of the instrument's track. An automation lane that changes them works on that track only.
+- The voices are those of the instrument. The other track uses none.
+- When two hands hold one key, it stays down until both let go.
+- The sustain, sostenuto and soft pedals are shared. A pedal lane on either track holds the notes of both.
+- **M** on the instrument's track silences its own notes only. The other hand plays on.
+- An exported stem of the instrument has all the hands in it.
+
+Only a track that plays its own instrument can be played into, so tracks cannot form a chain or a loop. Notes play into notes, and drums into drums. An audio track has no instrument to share. If the instrument's track is removed, the others play their own sounds.
+
 ## The routing window
 
 The routing window shows where every sound goes. Choose **SONG > Routing**, or **MIX > Routing** in the final mix.
