@@ -890,7 +890,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [RANGE WANTS NUMBERS](../spl-errors.md#range-wants-numbers), Error messages
 - [Reading a cube another way](../cubes.md#reading-a-cube-another-way), Cubes
 - [Reading a part](../spl-expressions.md#reading-a-part), Expressions
-- [Reading a section on staves](../score.md#reading-a-section-on-staves), The score
+- [Reading a song on staves](../score.md#reading-a-song-on-staves), The score
 - [Reading an entry](../commands.md#reading-an-entry), Commands and the console
 - [Reading and changing a script](../library.md#reading-and-changing-a-script), The Library
 - [Reading the manual by keyboard](../access.md#reading-the-manual-by-keyboard), Using STELLATE by keyboard

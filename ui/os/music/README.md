@@ -96,6 +96,8 @@ Bidirectional ABC 2.2 music notation engine and SMuFL-proportioned vector engrav
 - `patternToAbc(pat, opts)` and `abcToPattern(abc, opts)`: convert Stellate patterns (including chords, ties, key signatures, accidentals, clefs, and lyrics `w:`) to and from standard ABC 2.2 text.
 - `engrave(input, opts)`: produces standalone SVG, structured canvas draw ops, clickable note hit-boxes, and `stepToX(step)` playhead coordinates.
 - `renderAbc2Svg(abc, opts)`: pluggable adapter delegating to `window.abc2svg` when loaded, falling back to `engrave()`.
+- `engraveLine(parts, opts)`: staves in one line of music, as wide as it needs (or on a grid of equal bars, `barWidth`), with the clefs and the key as a drawing of their own; every note says when it sounds (`data-s0`, `data-s1`, in steps of the song), and `marks` says where each step is. `lineStep(parts, opts)`: the least width of a step on such a grid.
+- `svgFile(abc, opts)`: a score on lines of a page's width, as one SVG file with its font.
 
 ## Files
 

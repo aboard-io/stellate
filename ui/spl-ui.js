@@ -16,7 +16,7 @@ const SPL = window.S88SplBridge;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const BAR_W = 112;
 const BAR_W_STAFF = 240;
-function activeBarW() { return ui.arr_notation ? BAR_W_STAFF : BAR_W; }
+function activeBarW() { return ui.arr_notation ? ui.staff_bar_w || BAR_W_STAFF : BAR_W; }
 const STEP_W = 34;
 const mod = (a, n) => ((a % n) + n) % n;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -156,6 +156,7 @@ const ui = {
   studio_room_title: '',
   raw_sound_mode: 'n9',
   arr_notation: false,
+  staff_bar_w: 0, // (a bar of the staves on the timeline: what the fullest bar needs)
   tempo_row: null, // (the TEMPO row: null, there when the song has a curve)
   raw_kbd_open: false,
   meter_open: false,
@@ -2069,6 +2070,7 @@ function hydrateNoteEditorStaff() {
     barSteps: m.barSteps,
   });
   if (abcEl) abcEl.textContent = abc;
+  wbRuntime.fileAbc = () => abc;
   let svg = '';
   try {
     if (window.abc2svg && window.S88Abc.renderAbc2Svg) {
@@ -2082,7 +2084,6 @@ function hydrateNoteEditorStaff() {
   } catch (e) {
     svg = '<div class="wb-staff-empty">Engrave error: ' + String(e) + '</div>';
   }
-  wbRuntime.lastSvg = svg;
   paper.innerHTML = svg || '<div class="wb-staff-empty">No renderable notation.</div>';
 }
 
@@ -2100,114 +2101,177 @@ function getScoreActivePat(s, ti) {
   return { idx: pidx, pat: tr.patterns[pidx] };
 }
 
-function buildFullScoreAbc(s) {
-  const KEY_MAJ = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
-  const KEY_MIN = ['Cm', 'C#m', 'Dm', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'Bbm', 'Bm'];
-  const minor = /MIN/i.test(String(s.scale || ''));
-  const kName = (minor ? KEY_MIN : KEY_MAJ)[((s.key || 0) % 12 + 12) % 12];
-  const m = getSongMeter(s);
-  const lines = [
-    'X:1',
-    'T:' + String(s.name || 'Stellate 88 Score'),
-    'M:' + m.label,
-    'L:1/16',
-    'Q:1/4=' + Math.round(s.bpm || 120),
-    'K:' + kName,
-  ];
-  let vn = 0;
-  for (let ti = 0; ti < (s.tracks || []).length; ti++) {
-    const tr = s.tracks[ti];
-    if (!tr) continue;
-    const isDrums = tr.mode === 3;
-    const { pat } = getScoreActivePat(s, ti);
-    if (!pat) continue;
-    vn++;
-    const raw = window.S88Abc.patternToAbc(pat, {
-      key: s.key || 0,
-      minor,
-      bpm: s.bpm || 120,
-      meter: m.label,
-      barSteps: m.barSteps,
-      isDrums,
-      dynamics: true,
-      clef: isDrums ? 'perc' : (ui.score_clef && ui.score_clef !== 'auto' ? ui.score_clef : undefined),
-    });
-    const rawLines = raw.split('\n');
-    const kLine = rawLines.find(l => l.startsWith('K:')) || ('K:' + kName);
-    const clefMatch = kLine.match(/clef=\w+/);
-    const mapLines = rawLines.filter(l => l.startsWith('%%map ') || l.startsWith('%%voicemap '));
-    const body = rawLines.filter(l => !/^[XTMQLK]:/.test(l) && !l.startsWith('%%') && l.trim()).join('\n') || 'z16|';
-    lines.push('V:' + vn + ' name="' + String(tr.name || ('Part ' + vn)).replace(/"/g, '') + '"' + (clefMatch ? ' ' + clefMatch[0] : ''));
-    for (const ml of mapLines) lines.push(ml);
-    lines.push(body);
+const isMinorSong = s => /MIN/i.test(String(s.scale || ''));
+
+/** the sections of the song as the timeline plays them: where each starts and its length, in steps, and its patterns */
+function scoreSections(s) {
+  let at = 0;
+  return (s.sections || []).map(sec => {
+    const sc = (s.scenes || []).find(x => x.id === sec.scene), one = { at, steps: (sec.bars || 4) * (sec.repeat || 1) * 16, pats: (sc && sc.pats) || [] };
+    at += one.steps;
+    return one;
+  });
+}
+/** a track's notes in one section, its pattern played round, with their steps in the song */
+function sectionNotes(tr, sec, ti) {
+  const pat = (tr.patterns || [])[sec.pats[ti]], out = [];
+  if (!pat || !Array.isArray(pat.notes)) return out;
+  for (let off = 0, len = Math.max(1, pat.len || 16); off < sec.steps; off += len) {
+    for (const nt of pat.notes) {
+      const at = (nt.s | 0) + off;
+      if (at < sec.steps) out.push({ s: sec.at + at, n: nt.n | 0, l: Math.max(1, Math.min(nt.l | 0 || 1, sec.steps - at)), v: nt.v ?? 100, w: nt.w || '' });
+    }
   }
-  return vn ? lines.join('\n') : '';
+  return out;
+}
+/** the parts the score window shows, each through the whole song: { parts, steps } */
+function scoreParts(s, only) {
+  const secs = scoreSections(s), parts = [];
+  s.tracks.forEach((tr, ti) => {
+    if (!tr || (only != null && ti !== only)) return;
+    const isDrums = tr.mode === 3, notes = secs.flatMap(sec => sectionNotes(tr, sec, ti));
+    if (only == null && !notes.length) return;
+    parts.push({ ti, name: String(tr.name || 'Part ' + (ti + 1)), notes, isDrums, clef: isDrums ? 'perc' : ui.score_clef && ui.score_clef !== 'auto' ? ui.score_clef : trackPreferredClef(tr) });
+  });
+  return { parts, steps: secs.reduce((n, x) => n + x.steps, 0) };
+}
+/** those parts as ABC text, on pages: for a file */
+function scoreAbc(s, { parts, steps }) {
+  if (!parts.length || !steps) return '';
+  const m = getSongMeter(s), key = window.S88Abc.keyNameOf(s.key || 0, isMinorSong(s)), lines = ['X:1', 'T:' + String(s.name || 'Stellate 88 Score'), 'M:' + m.label, 'L:1/16', 'Q:1/4=' + Math.round(s.bpm || 120), 'K:' + (parts.some(p => p.isDrums) ? 'C' : key)]; // (each staff says its own: drums have none)
+  parts.forEach((p, i) => lines.push('V:' + (i + 1) + ' name="' + p.name.replace(/"/g, '') + '" clef=' + p.clef));
+  parts.forEach((p, i) => {
+    const raw = window.S88Abc.patternToAbc({ len: steps, notes: p.notes }, { key: s.key || 0, minor: isMinorSong(s), meter: m.label, barSteps: m.barSteps, isDrums: p.isDrums, clef: p.clef }).split('\n');
+    lines.push('V:' + (i + 1), ...(p.isDrums ? [] : ['K:' + key]), ...raw.filter(l => l.startsWith('%%') || (l.trim() && !/^[XTMQLK]:/.test(l))));
+  });
+  return lines.join('\n');
 }
 
-let arrNoteEls = [];
-let arrLitNotes = new Set();
+// ---- the notes that sound, in another colour: every engraved note says from which step of the song to which it lasts
+const noteLights = { timeline: { all: [], on: new Set() }, score: { all: [], on: new Set() } };
+function findNotes(which, root) {
+  const L = noteLights[which];
+  L.on = new Set();
+  L.all = root ? Array.from(root.querySelectorAll('.score-note'), el => { el.classList.remove('is-playing'); return { el, s0: Number(el.dataset.s0), s1: Number(el.dataset.s1) }; }) : [];
+}
+function lightNotes(which, step) {
+  const L = noteLights[which], on = new Set();
+  if (step >= 0) for (const x of L.all) if (step >= x.s0 && step < x.s1) on.add(x.el);
+  for (const el of L.on) if (!on.has(el)) el.classList.remove('is-playing');
+  for (const el of on) if (!L.on.has(el)) el.classList.add('is-playing');
+  L.on = on;
+}
 let arrLocatedStep = null;
 
 function trackPreferredClef(tr) {
   if (!tr || tr.mode === 3) return 'perc';
-  const pitches = [];
+  // the staff that the notes leave least: treble is E4 to F5, bass G2 to A3
+  let treble = 0, bass = 0;
   for (const p of (tr.patterns || [])) {
     for (const nt of (p && p.notes) || []) {
-      if (nt && Number.isFinite(Number(nt.n))) pitches.push(Number(nt.n));
+      const n = Number(nt && nt.n);
+      if (!Number.isFinite(n)) continue;
+      treble += Math.max(0, 64 - n, n - 77);
+      bass += Math.max(0, 43 - n, n - 57);
     }
   }
-  if (!pitches.length) return 'treble';
-  pitches.sort((a, b) => a - b);
-  return pitches[Math.floor(pitches.length / 2)] < 57 ? 'bass' : 'treble';
+  return bass < treble ? 'bass' : 'treble';
+}
+
+/** the staves of the timeline: one for each section that has a pattern on the track */
+function timelineStaff(s, ti, sec) {
+  const tr = s.tracks[ti], isDrums = tr.mode === 3;
+  return [[{ notes: sectionNotes(tr, sec, ti), isDrums, clef: isDrums ? 'perc' : trackPreferredClef(tr) }],
+    { start: sec.at, steps: sec.steps, barSteps: getSongMeter(s).barSteps, key: s.key || 0, minor: isMinorSong(s) }];
+}
+/** the width of a bar on those staves: 240, or what the fullest bar needs */
+function staffBarWidth(s) {
+  const A = window.S88Abc, secs = scoreSections(s);
+  let need = 0;
+  if (A && A.lineStep) s.tracks.forEach((tr, ti) => { for (const sec of secs) if (tr && (tr.patterns || [])[sec.pats[ti]]) need = Math.max(need, A.lineStep(...timelineStaff(s, ti, sec))); });
+  return clamp(Math.ceil((need + 20 / getSongMeter(s).barSteps) * 16), BAR_W_STAFF, 720);
 }
 
 function hydrateArrangeNotation() {
-  arrNoteEls = [];
-  arrLitNotes = new Set();
-  const wrap = appEl.querySelector('.arrange-wrap');
-  if (!wrap || ui.arr_notation === false || !window.S88Abc || !window.S88Abc.engraveTimelineStrip) return;
-  const s = song();
-  if (!s || !Array.isArray(s.tracks)) return;
-  const minor = /MIN/i.test(String(s.scale || ''));
-  const clefs = s.tracks.map(trackPreferredClef);
-  wrap.querySelectorAll('.arr-clef-gutter[data-arr-clef-track]').forEach(el => {
-    const ti = Number(el.getAttribute('data-arr-clef-track'));
-    const tr = s.tracks[ti];
-    if (!tr || !window.S88Abc.engraveTimelineGutter) return;
-    const g = window.S88Abc.engraveTimelineGutter({
-      width: 52, height: 78, space: 7.5,
-      clef: clefs[ti], isDrums: tr.mode === 3,
-      key: s.key || 0, minor,
-    });
-    if (g && g.svg) el.innerHTML = g.svg;
-  });
+  const wrap = appEl.querySelector('.arrange-wrap'), A = window.S88Abc, s = song();
+  if (!wrap) return findNotes('timeline', null);
+  wrap.classList.toggle('is-staff', !!ui.arr_notation);
+  wrap.querySelector('.timeline')?.style.setProperty('--bar-w', activeBarW() + 'px');
+  if (!ui.arr_notation || !A || !A.engraveLine || !s || !Array.isArray(s.tracks)) {
+    wrap.style.removeProperty('--sig-w');
+    return findNotes('timeline', null);
+  }
+  const secs = scoreSections(s), gutters = new Map(), rows = new Map();
   wrap.querySelectorAll('.arr-staff-mount[data-arr-staff]').forEach(el => {
-    const parts = (el.getAttribute('data-arr-staff') || '').split(':').map(Number);
-    const [ti, , startBar, bars, patIdx] = parts;
-    const tr = s.tracks[ti];
-    const pat = tr && tr.patterns && tr.patterns[patIdx];
-    if (!tr || !pat) return;
-    const mArr = getSongMeter(s);
-    const r = window.S88Abc.engraveTimelineStrip(pat, {
-      bars: Math.max(1, bars || 4),
-      barWidth: activeBarW(),
-      height: 78,
-      space: 7.5,
-      startBar: Math.max(0, startBar || 0),
-      key: s.key || 0,
-      minor,
-      meter: mArr.label,
-      barSteps: mArr.barSteps,
-      clef: clefs[ti],
-      isDrums: tr.mode === 3,
-    });
-    if (r && r.svg) el.innerHTML = r.svg;
+    const [ti, k] = el.dataset.arrStaff.split(':').map(Number);
+    if (!s.tracks[ti] || !secs[k]) return;
+    const [parts, opts] = timelineStaff(s, ti, secs[k]), r = A.engraveLine(parts, Object.assign(opts, { barWidth: activeBarW() }));
+    if (!rows.has(ti)) rows.set(ti, []);
+    if (r) rows.get(ti).push({ el, r });
   });
-  wrap.querySelectorAll('.arr-note-g[data-abs-s0]').forEach(el => {
-    const s0 = Number(el.getAttribute('data-abs-s0'));
-    const s1 = Number(el.getAttribute('data-abs-s1'));
-    if (Number.isFinite(s0) && Number.isFinite(s1)) arrNoteEls.push({ el, s0, s1 });
+  let sigW = 0;
+  wrap.querySelectorAll('.arr-clef-gutter[data-arr-clef-track]').forEach(el => {
+    const ti = Number(el.dataset.arrClefTrack), tr = s.tracks[ti], r = tr && A.engraveLine([{ notes: [], isDrums: tr.mode === 3, clef: trackPreferredClef(tr) }], { key: s.key || 0, minor: isMinorSong(s) });
+    if (r) { gutters.set(ti, { el, r }); sigW = Math.max(sigW, Math.ceil(r.sigWidth)); }
   });
+  const put = (el, svg) => { if (el._svg !== svg || !el.firstElementChild) { el._svg = svg; el.innerHTML = svg; } };
+  for (const [ti, g] of gutters) {
+    // a row is as tall as its highest and its lowest notes, under the pattern's name, and its staff is at one height all along
+    const all = [g, ...(rows.get(ti) || [])], above = Math.max(36, ...all.map(x => x.r.staves[0] + 12)), below = Math.max(18, ...all.map(x => x.r.height - x.r.staves[0]));
+    for (const x of all) { const c = x.r.cut(x.r.staves[0] - above, above + below, sigW); put(x.el, x === g ? c.sig : c.svg); x.el.style.height = x === g ? '' : above + below + 'px'; }
+  }
+  wrap.style.setProperty('--sig-w', sigW + 'px');
+  const ph = document.getElementById('playhead');
+  if (ph) ph._headW = 0;
+  findNotes('timeline', wrap);
+}
+
+const SCORE_SCALE = 1.25;
+let scoreView = null; // the line on show: its paper, drawing, names, marks (step, place), the steps of a bar, the section, the pane's width
+
+/** the music in one line, as long as it is, under the names, the clefs and the key, which stay where they are */
+function hydrateScorePaper(paper, s, ti) {
+  const A = window.S88Abc, m = getSongMeter(s), all = scoreParts(s, ui.score_full ? null : ti), secs = scoreSections(s);
+  let r = null;
+  if (all.parts.length && all.steps && all.parts.some(p => p.notes.length)) {
+    r = A.engraveLine(all.parts, { steps: all.steps, barSteps: m.barSteps, meter: m.label, key: s.key || 0, minor: isMinorSong(s), scale: SCORE_SCALE, finish: true });
+  }
+  wbRuntime.fileAbc = () => scoreAbc(s, all);
+  if (!r) { scoreView = null; paper.innerHTML = '<div class="wb-staff-empty">No notes yet</div>'; return findNotes('score', null); }
+  const names = all.parts.map(p => p.name), was = scoreView, same = was && was.paper === paper && was.r === r && was.names === names.join('\n') && paper.firstElementChild;
+  if (!same) {
+    const at = was && was.paper === paper ? paper.scrollLeft : 0, long = clamp(Math.max(...names.flatMap(n => n.split(/\s+/)).map(w => w.length)), 1, 12);
+    paper.innerHTML = '<div class="score-sig"><div class="score-names" style="width:' + (long + 2) + 'ch"></div>' + r.sig + '</div>' + r.svg;
+    names.forEach((n, i) => { const el = document.createElement('span'); el.textContent = n; el.style.top = r.staves[i] - 12 * SCORE_SCALE + 'px'; paper.querySelector('.score-names').appendChild(el); });
+    paper.scrollLeft = at;
+    findNotes('score', paper);
+  }
+  scoreView = { paper, r, names: names.join('\n'), marks: r.marks, barSteps: m.barSteps, sec: ui.selected_sec, pane: paper.querySelector('.score-sig').offsetWidth };
+  if (!was || was.paper !== paper || was.sec !== ui.selected_sec) { // (opened, or another section chosen: from its first bar)
+    const from = secs[ui.selected_sec || 0];
+    paper.scrollLeft = from && from.at ? Math.max(0, scoreX(from.at) - 32) : 0;
+  }
+  paper.onclick = ev => {
+    const x = ev.clientX - paper.getBoundingClientRect().left - scoreView.pane + paper.scrollLeft, part = all.parts.find(p => p.ti === ti) || all.parts[0];
+    let from = 0;
+    for (const [step, at] of r.marks) if (at <= x + 8) from = step;
+    const notes = part.notes.filter(nt => nt.s >= from).slice(0, 12), stepMs = 15000 / (s.bpm || 120);
+    for (const nt of notes) setTimeout(() => previewNote(part.ti, nt.n, Math.max(100, nt.l * stepMs * 0.85)), (nt.s - notes[0].s) * stepMs);
+  };
+}
+/** how far along the line a step of the song is */
+function scoreX(step) {
+  const M = scoreView.marks;
+  let i = 0, j = M.length - 1;
+  while (i < j) { const mid = (i + j + 1) >> 1; if (M[mid][0] <= step) i = mid; else j = mid - 1; }
+  const a = M[i], b = M[i + 1];
+  return !a ? 0 : b && step > a[0] ? a[1] + (step - a[0]) / (b[0] - a[0]) * (b[1] - a[1]) : a[1];
+}
+function followScore(step) {
+  const { paper, pane, barSteps } = scoreView, x = scoreX(step), wide = paper.clientWidth - pane, end = wide - Math.min(72, wide / 4);
+  if (x >= paper.scrollLeft && x <= paper.scrollLeft + end) return;
+  const bar = scoreX(Math.floor(step / barSteps) * barSteps); // (from the start of its bar, when that leaves the note in view)
+  paper.scrollLeft = Math.max(0, (x - bar < end / 2 ? bar : x) - 32);
 }
 
 function hydrateScoreRoom() {
@@ -2218,56 +2282,21 @@ function hydrateScoreRoom() {
   const tr = s.tracks[ti];
   const { idx: pidx, pat } = getScoreActivePat(s, ti);
 
-  // 1. Engrave crisp ABC 2.2 vector sheet music
+  // 1. The music, and the text of the part (one part's text is its pattern's: it can be written back)
   const paper = document.getElementById('score-staff-paper');
   if (paper && window.S88Abc) {
-    let abc = '';
-    if (ui.score_full) {
-      abc = buildFullScoreAbc(s);
-    } else if (pat) {
-      const isDrums = tr.mode === 3;
-      const mSc = getSongMeter(s);
-      abc = window.S88Abc.patternToAbc(pat, {
-        title: (tr.name || 'Part') + ' · ' + (pat.name || 'A'),
-        key: s.key || 0,
-        minor: /MIN/i.test(String(s.scale || '')),
-        bpm: s.bpm || 120,
-        meter: mSc.label,
-        barSteps: mSc.barSteps,
-        isDrums,
-        dynamics: true,
-        clef: isDrums ? 'perc' : (ui.score_clef && ui.score_clef !== 'auto' ? ui.score_clef : undefined),
-      });
-    }
-    wbRuntime.lastAbc = abc;
-    if (ui.score_abc_open && !ui.score_abc_draft) ui.score_abc_draft = abc;
-    let svg = '';
-    const targetW = Math.max(540, (paper.clientWidth || 900) - 28);
-    if (abc) {
-      try {
-        if (window.abc2svg && window.S88Abc.renderAbc2Svg) {
-          const r = window.S88Abc.renderAbc2Svg(abc, { width: targetW });
-          if (r && r.svg) svg = r.svg;
-        }
-        if (!svg && !ui.score_full && pat && window.S88Abc.engrave) {
-          const eng = window.S88Abc.engrave(pat, { width: targetW, key: s.key || 0, bpm: s.bpm || 120, isDrums: tr.mode === 3, clef: tr.mode === 3 ? 'perc' : undefined, dynamics: true });
-          if (eng && eng.svg) svg = eng.svg;
-        }
-      } catch (e) {
-        svg = '<div class="wb-staff-empty">Notation error: ' + String(e && e.message || e) + '</div>';
+    {
+      let abc = '';
+      if (ui.score_full) abc = scoreAbc(s, scoreParts(s, null));
+      else if (pat) {
+        const isDrums = tr.mode === 3, mSc = getSongMeter(s);
+        abc = window.S88Abc.patternToAbc(pat, { title: (tr.name || 'Part') + ' · ' + (pat.name || 'A'), key: s.key || 0, minor: isMinorSong(s), bpm: s.bpm || 120, meter: mSc.label, barSteps: mSc.barSteps, isDrums, dynamics: true,
+          clef: isDrums ? 'perc' : (ui.score_clef && ui.score_clef !== 'auto' ? ui.score_clef : undefined) });
       }
+      wbRuntime.lastAbc = abc;
+      if (ui.score_abc_open && !ui.score_abc_draft) ui.score_abc_draft = abc;
     }
-    wbRuntime.lastSvg = svg;
-    paper.innerHTML = svg || '<div class="wb-staff-empty">No notes yet — click cells in the roll below or type <code>= c4 e g c5</code> in › CMD.</div>';
-    paper.onclick = () => {
-      if (pat && pat.notes && pat.notes.length) {
-        const bpm = s.bpm || 120;
-        const stepMs = (60000 / bpm) / 4;
-        pat.notes.slice(0, 12).forEach(nt => {
-          setTimeout(() => previewNote(ti, nt.n, Math.max(100, (nt.l || 2) * stepMs * 0.85)), Math.max(0, (nt.s || 0) * stepMs));
-        });
-      }
-    };
+    hydrateScorePaper(paper, s, ti);
   }
 
   // 2. Render synced interactive Piano Roll / Drum Grid
@@ -11039,8 +11068,9 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'ne_export_svg': {
-      if (!wbRuntime.lastSvg) return;
-      const blob = new Blob([wbRuntime.lastSvg], { type: 'image/svg+xml' });
+      const text = wbRuntime.fileAbc && wbRuntime.fileAbc(), svg = text && window.S88Abc.svgFile(text, { width: 1000 });
+      if (!svg) return;
+      const blob = new Blob([svg], { type: 'image/svg+xml' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'stellate-score.svg';
@@ -13441,6 +13471,7 @@ async function renderNow() {
       if (!Number.isInteger(zti) || zti < 0 || zti >= (s.tracks ? s.tracks.length : 0) || !Number.isInteger(zpi) || zpi < 0 || zpi > 7) ui.zoom_row = null;
     }
 
+    if (ui.arr_notation) ui.staff_bar_w = staffBarWidth(s);
     const songSnap = buildSongSnapshot(s);
     const hostCtx = buildHostContext(s);
     hostCtx.phone=phoneWidth.matches && ui.look!=='pixel';
@@ -13615,7 +13646,7 @@ async function renderNow() {
     stampClipartIcons();
     if (ui.raw_drawer === 'score' || appEl.querySelector('.score-room')) hydrateScoreRoom();
     if (ui.editor) hydrateNoteEditorStaff();
-    if (ui.arr_notation) hydrateArrangeNotation();
+    hydrateArrangeNotation();
     if (window.S88ClipPage && appEl.querySelector('.arrange-wrap')) window.S88ClipPage.timeline(appEl.querySelector('.arrange-wrap'), activeBarW());
     if (ui.cof || ui.chord_pop || appEl.querySelector('.cof-modal')) hydrateHarmonyLab();
     if (ui.raw_drawer === 'sys' || ui.learn_open || appEl.querySelector('.sys-drawer, .wb-shell')) {
@@ -18102,7 +18133,8 @@ function tick(nowMs) {
   const s = song();
   const ph = document.getElementById('playhead');
   const location=document.querySelector('.ds-location');
-  if ((ph||location||ui.zoom_row==='overview') && s && M.transport) {
+  if (scoreView && !scoreView.paper.isConnected) { scoreView = null; findNotes('score', null); }
+  if ((ph||location||scoreView||ui.zoom_row==='overview') && s && M.transport) {
     const playing = isPlaying();
     const totalBars = (s.sections || []).reduce((a, sec) => a + (sec.bars || 4) * (sec.repeat || 1), 0);
     if (totalBars > 0) {
@@ -18159,21 +18191,10 @@ function tick(nowMs) {
           }
         }
       }
-      if (arrNoteEls.length) {
-        const curStep = bar * 16;
-        const nextLit = new Set();
-        for (let i = 0; i < arrNoteEls.length; i++) {
-          const item = arrNoteEls[i];
-          if (curStep >= item.s0 && curStep < item.s1) {
-            nextLit.add(item.el);
-            if (!arrLitNotes.has(item.el)) item.el.classList.add('is-playing');
-          }
-        }
-        arrLitNotes.forEach(node => {
-          if (!nextLit.has(node)) node.classList.remove('is-playing');
-        });
-        arrLitNotes = nextLit;
-      }
+      const sounding = playing ? bar * 16 : -1;
+      lightNotes('timeline', sounding);
+      lightNotes('score', sounding);
+      if (playing && scoreView) followScore(sounding);
     } else {
       ph?.classList.remove('on', 'located');
     }
@@ -20525,7 +20546,7 @@ function bindTimelineScrollShrink() {
     }
     const sl = wrap.scrollLeft || 0;
     const t = Math.min(1, Math.max(0, sl / 112));
-    const visW = Math.round(168 - (168 - 56) * t);
+    const visW = Math.round(168 - (168 - 56) * t) + (parseFloat(wrap.style.getPropertyValue('--sig-w')) || 0);
     if (visW === lastVisW) return;
     lastVisW = visW;
     wrap.style.setProperty('--head-vis-w', visW + 'px');

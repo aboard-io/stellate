@@ -6,7 +6,7 @@ The score is the music written on staves, with a staff for each track. The progr
 
 ## Purpose
 
-Use the score to read a part, to compare the parts of a section, to print music for a player, or to exchange music as text. It shows one section at a time.
+Use the score to read a part, to compare the parts of a song, to print music for a player, or to exchange music as text. It shows the whole song in one line of music, as wide as the notes need.
 
 To move single notes with the mouse, use [the note editor](notes.md). To work on well-known scores with scripts, use [Taking scores apart](scores.md).
 
@@ -20,7 +20,7 @@ Table: The controls of the score window
 | --- | --- | --- | --- |
 | **PARTS** | Button | the selected track | Selects the part to show. |
 | **M**, **S** | ON, OFF | OFF | Mutes the part, or plays it alone. |
-| **SINGLE PART** | **SINGLE PART**, **FULL SCORE** | **SINGLE PART** | Changes between one part and all the parts of the section. |
+| **SINGLE PART** | **SINGLE PART**, **FULL SCORE** | **SINGLE PART** | Changes between one part and all the parts of the song. |
 | **AUTO** | Button | ON | Chooses the clef from the pitches of the part. |
 | **TREBLE**, **BASS** | Button | OFF | Sets the clef of a single part. |
 | **ABC** | ON, OFF | OFF | Shows the part as text below the staff. |
@@ -28,27 +28,28 @@ Table: The controls of the score window
 | **APPLY ABC** | Button | none | Replaces the notes of the part with the text. |
 | **COPY ABC** | Button | none | Copies the text to the clipboard. |
 
-The staff shows the tempo, the meter and a key signature. Louder and softer notes have dynamic marks from *pp* to *ff*, and accented notes have a sign. Sung words stand under their notes. A drum track has a staff of its own: crosses for cymbals and hats, and round heads for the drums.
+The names, the clefs, the key signature and the meter stay at the left while the music scrolls under them. During playback the music follows the song, and the notes that sound have another color. Louder and softer notes have dynamic marks from *pp* to *ff*, and accented notes have a sign. Sung words stand under their notes. A drum track has a staff of its own: crosses for cymbals and hats, and round heads for the drums.
 
-## Reading a section on staves
+## Reading a song on staves
 
 To open the score:
 
 1. Click the section on the timeline.
 2. Click **SCORE** in the top bar.
-   The score window opens with the selected track on a staff.
+   The score window opens at the section, with the selected track on a staff.
 3. Click **SINGLE PART**.
-   All the parts of the section appear, and the button becomes **FULL SCORE**.
-4. Click **TIMELINE** to go back.
+   All the parts of the song appear, and the button becomes **FULL SCORE**.
+4. Scroll sideways to read on.
+5. Click **TIMELINE** to go back.
 
-Click the staff to hear the first twelve notes.
+Click the staff to hear twelve notes from that place.
 
 ## Showing staves on the timeline
 
 To see the patterns of the timeline as music:
 
 1. Click **STAFF** in the top bar.
-   Each pattern becomes a staff, and the bars become wider.
+   Each pattern becomes a staff, and the bars become as wide as the fullest bar needs. The clef and the key signature stay beside the track.
 2. Click **STAFF** again to return to blocks.
 
 The note editor has a **STAFF** button too. It shows the one pattern that is open.
@@ -94,7 +95,7 @@ To save a score as a drawing:
 
 1. Click **SINGLE PART** if the drawing must hold every part.
 2. Click **SVG**.
-   The browser downloads the file.
+   The browser downloads the file. It holds the whole song on lines of the width of a page, with the title and the tempo.
 
 An SVG file keeps its sharp lines at any size. Open it in a browser to print it.
 
@@ -124,8 +125,9 @@ abc
 ## Notes
 
 - A key signature here is major or minor. A song in DORIAN on D is written with the two sharps of D major, and the notes that differ have naturals.
-- A part with no pattern in the section shows its first pattern instead.
-- The text in the ABC field belongs to one part. Click **ABC** off and on again after you change between one part and all parts.
+- A part has rests in a section where it has no pattern. **FULL SCORE** leaves out a part with no notes.
+- A song has one key signature. After [`song.modulate`](ref/cmd-song.md#song-modulate) the whole score has the new one.
+- The text in the ABC field belongs to one pattern of one part: the pattern of the selected section. With **FULL SCORE** it is the whole song. Click **ABC** off and on again after you change between one part and all parts.
 - The staff writes the notes of the pattern. It does not show what [mangles](mangles.md) make of them.
 
 ## Related topics
