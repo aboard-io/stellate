@@ -384,3 +384,21 @@ def output2(r, name)
   wire(right, "out", 1)
   return {in1: jack(w.id, 0), in2: jack(w.id, 1), left: jack(left, 0), right: jack(right, 0)}
 end
+
+# @module EURO AUX OUT
+# Four more ways out of the case, 1 to 4, each in stereo with a LEVEL. The bar above the rack sends each to a mixer group of its
+# own; until then it is heard with OUTPUT. With a cord in L or R only, it is heard in the middle.
+def auxout(r, name)
+  let m = unit(r, name, "UTILITY", 25, 30, 30, "#1d2126")
+  let j = {}
+  for k in range(4)
+    let n = str(k + 1)
+    let g = node(m, "o" + n, "AUX OUT", {L: n + " L", R: n + " R"}, {}, {amt: "LEVEL " + n})
+    set(g, "n", k + 1)
+    dialed(g, "amt", 0.7, "%", 0, 100)
+    capped(g, "amt", "md", "black")
+    j["l" + n] = jack(g, 0)
+    j["r" + n] = jack(g, 1)
+  end
+  return j
+end

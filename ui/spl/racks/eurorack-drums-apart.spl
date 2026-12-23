@@ -1,0 +1,44 @@
+# BUTTONS APART: a kick, a snare and hats, each out of the case by an output of its own.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-drums-apart.spl
+# @icon T_OSC
+# @title Buttons apart
+# @about Kick, snare and hats on outputs 1, 2 and 3, to send each to a mixer group. OUTPUT has all three, driven.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("BUTTONS APART", 2, 84)
+let t = triggers16(r, "BIG TRIGGERS")
+let k = kick(r, "KICK")
+let s = snare(r, "SNARE")
+let h = hats(r, "HATS")
+let b = spreadbeats(r, "SPREAD BEATS")
+row(r)
+let x = mixer4(r, "MIXER")
+let d = driver(r, "DRIVE")
+let a = auxout(r, "AUX OUT")
+let y = output2(r, "OUTPUT")
+beats("BIG TRIGGERS", "a", "x..x..x...x.....")
+beats("BIG TRIGGERS", "b", "....x.......x..x")
+beats("BIG TRIGGERS", "c", "x.xxx.x.x.xxx.x.")
+turn("SPREAD BEATS", "hits", "v", 3)
+turn("SPREAD BEATS", "of", "v", 16)
+turn("SPREAD BEATS", "seq", "stages", 16)
+turn("SPREAD BEATS", "turn", "v", 6)
+cords([[t.a, k.trig], [t.b, s.trig], [t.c, h.shut], [b.hits, h.open]])
+cords([[k.out, a.l1], [s.out, a.l2], [h.out, a.l3]])
+cords([[k.out, x.in1], [s.out, x.in2], [h.out, x.in3], [x.out, d.input], [d.out, y.in1]])
+turn("AUX OUT", "o1", "amt", 0.8)
+turn("AUX OUT", "o2", "amt", 0.6)
+turn("AUX OUT", "o3", "amt", 0.3)
+turn("MIXER", "g1", "amt", 0.9)
+turn("MIXER", "g2", "amt", 0.7)
+turn("MIXER", "g3", "amt", 0.35)
+turn("DRIVE", "d", "drive", 3)
+turn("DRIVE", "hz", "hz", 6000)
+turn("OUTPUT", "i", "amt1", 0.2)
+
+play(r, 150)
+patch.value key="gain" value=0.40
+pattern.len value=16
+note.add notes=[{s: 0, n: 48, l: 16, v: 110}]
+say "BUTTONS APART: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

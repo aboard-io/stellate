@@ -95,6 +95,12 @@ function tabsHtml() {
   if (state.only) return '';
   return `<nav class="rkb rk-tabs" aria-label="Racks"><div class="k-seg k-rove" role="toolbar" aria-label="Racks">${cabinetsOf().map(c => `<button type="button" class="k-seg-btn rk-tab${state.tab === c.id ? ' active' : ''}" data-rk-tab="${c.id}" aria-pressed="${state.tab === c.id}">${esc(c.title)}</button>`).join('')}</div></nav>`;
 }
+/** where the rack's AUX OUTs go: one to choose for each that has a cord in it (docs/RACKS.md, Other outputs) */
+function outsHtml(s) {
+  const outs = root.S88Micro.auxPairs(rackNow().whole); if (!outs.length) return '';
+  const to = s.tracks[state.track].auxOut || [], places = ['Main'].concat((s.groups || []).map(g => g.name), (s.groups || []).length < M().MAX_GROUPS ? ['New group'] : []);
+  return `<div class="rkb-outs" role="group" aria-label="Aux outputs" title="Where each AUX OUT goes: into the rack's main output, or to a mixer group of its own">${outs.map(o => `<label class="rkb-lbl">Out ${o.n} <select class="p-field" data-rk-sel="aux${o.n}" aria-label="Aux output ${o.n}">${places.map((n, i) => opt(i, n, i === (to[o.n - 1] || 0))).join('')}</select></label>`).join('')}</div>`;
+}
 function barHtml(rack) {
   const s = song(), cab = cabinetsOf().find(c => c.id === state.tab), about = (state.data.racks.find(r => r.id === state.rack) || {}).about || '';
   const tracks = s.tracks.map((t, i) => (t.mode === 3 || t.mode === 4 ? '' : opt(i, (i + 1) + ' ' + t.name, i === state.track))).join('') + (s.tracks.length < (window.S88.MAX_TRACKS || 8) ? opt(NEW_TRACK, 'New track', false) : '');
@@ -104,6 +110,7 @@ function barHtml(rack) {
   return `<div class="rkb">
     ${state.only ? '' : `<button type="button" class="p-btn rkb-patch" data-rk-sel="patch" value="${esc(state.rack)}" aria-haspopup="dialog" aria-label="Patch: ${esc(now ? now.title : '')}. Change it"><span class="rkb-pic" aria-hidden="true">${patchPic()}</span><span>${esc(now ? now.title : 'PATCH')}</span><i aria-hidden="true">▾</i></button>
     <label class="rkb-lbl">Track <select class="p-field" data-rk-sel="track">${tracks}</select></label>`}
+    ${outsHtml(s)}
     ${CU().buttons()}${cased ? CP().buttons() : '<button type="button" class="p-btn" data-rk-sel="add" aria-haspopup="dialog">+ MODULE</button>'}
     ${rackNow().whole.nodes.some(n => n.mod) ? `<label class="rkb-lbl rkb-juice" title="What a real rack does to a sound: drive, fuller bass, an open top, oscillators that drift. 0 is none.">JUICE <input type="range" min="0" max="100" step="1" value="${e && e.juice || 0}" data-rk-juice aria-label="Juice"><output>${e && e.juice || 0}</output></label>` : ''}
     ${looks.length > 1 ? `<label class="rkb-lbl"><span class="rkb-word">Colour</span> <select class="p-field" data-rk-sel="colour" aria-label="Colour">${looks.map(l => opt(l.name, l.name.toLowerCase(), l.name === worn)).join('')}</select></label>` : ''}
@@ -479,6 +486,7 @@ function bindPage(el) {
   el.addEventListener('input', juice(false)); el.addEventListener('change', juice(true));
   el.addEventListener('change', ev => {
     const q = ev.target.closest('[data-rk-sel]'); if (!q) return;
+    if (/^aux\d$/.test(q.dataset.rkSel)) { const k = q.dataset.rkSel.slice(3) - 1; Doc().dispatch(R().auxOps(song(), state.track, k, Number(q.value)), { label: 'AUX OUTPUT ' + (k + 1) }); draw(); return; }
     if (q.dataset.rkSel === 'colour') { const name = q.value; edit('COLOUR ' + name, g => { g.look = name; return true; }, name.toLowerCase()); return; }
     if (q.dataset.rkSel === 'track') {
       const s = song(), t = q.value === NEW_TRACK ? s.tracks.length : Number(q.value), at = R().rackAt(s, t); letGo(); finishTurn();

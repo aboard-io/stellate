@@ -211,6 +211,7 @@ function build(M) {
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, n GROUP n), the sends taken before the fader,
     // the polarity inverted
     lossSends: arr(num(0, 100, 0), 4, 4),
+    auxOut: arr(int(0, M.MAX_GROUPS || 4, 0), 4, 4), // a rack's AUX OUTs: the GROUP each goes to, 0 its main output (docs/RACKS.md)
     out: int(0, M.MAX_GROUPS || 4, 0), sendPre: arr(bit(0), 3, 3), phase: bit(0),
     vecOn: bit(0), vecX: num(0, 100, 50), vecY: num(0, 100, 50), vecOrbit: int(0, 3, 0),
     // a studio as this track's instrument (docs/STUDIO-INSTRUMENTS.md): which, its version, its name, what plays it, all it is

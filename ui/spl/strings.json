@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5552,
+ "count": 5558,
  "strings": [
   {
    "id": "001698d357",
@@ -447,6 +447,13 @@
    ]
   },
   {
+   "id": "030d591539",
+   "text": "own; until then it is heard with OUTPUT. With a cord in L or R only, it is heard in the middle.",
+   "at": [
+    "libraries/euro-shapers:390 @module about"
+   ]
+  },
+  {
    "id": "0311941e6b",
    "text": "Tap a SNARE slice, then cells 5 and 13. The snare lands on two and four.",
    "at": [
@@ -833,7 +840,7 @@
    "id": "0590166b2a",
    "text": "MOUTHS: ",
    "at": [
-    "racks/eurorack-choir:41 say"
+    "racks/eurorack-choir:42 say"
    ]
   },
   {
@@ -906,7 +913,7 @@
    "id": "061c9e3ffc",
    "text": "CABINET 35: ",
    "at": [
-    "racks/cabinet-35:42 say"
+    "racks/cabinet-35:43 say"
    ]
   },
   {
@@ -1062,7 +1069,7 @@
    "id": "075c83c679",
    "text": "TWO SEMIS: ",
    "at": [
-    "racks/eurorack-semis:29 say"
+    "racks/eurorack-semis:30 say"
    ]
   },
   {
@@ -1441,7 +1448,7 @@
    "id": "09c03a01d7",
    "text": "WEST SUITCASE BONGOS: ",
    "at": [
-    "racks/west-suitcase-bongos:39 say"
+    "racks/west-suitcase-bongos:40 say"
    ]
   },
   {
@@ -1511,7 +1518,7 @@
    "id": "0a839532a4",
    "text": "WEST CABINET VOCODER: ",
    "at": [
-    "racks/west-cabinet-vocoder:46 say"
+    "racks/west-cabinet-vocoder:47 say"
    ]
   },
   {
@@ -2361,7 +2368,7 @@
    "id": "0f46c6398b",
    "text": "CANON: ",
    "at": [
-    "racks/eurorack-canon:41 say"
+    "racks/eurorack-canon:42 say"
    ]
   },
   {
@@ -4564,7 +4571,7 @@
    "id": "1dd5cb502e",
    "text": "WIDE: ",
    "at": [
-    "racks/eurorack-wide:34 say"
+    "racks/eurorack-wide:35 say"
    ]
   },
   {
@@ -4600,7 +4607,7 @@
    "id": "1df78c7237",
    "text": "EAST: ",
    "at": [
-    "racks/east:47 say"
+    "racks/east:48 say"
    ]
   },
   {
@@ -5110,7 +5117,7 @@
    "id": "21327757be",
    "text": "NINE IN A CASE: ",
    "at": [
-    "racks/eurorack-nine-in-a-case:26 say"
+    "racks/eurorack-nine-in-a-case:27 say"
    ]
   },
   {
@@ -5570,7 +5577,7 @@
    "id": "241eff5715",
    "text": "WEST 200: ",
    "at": [
-    "racks/west-200:85 say"
+    "racks/west-200:86 say"
    ]
   },
   {
@@ -6125,7 +6132,7 @@
    "id": "270e04692d",
    "text": "MATRIX STRINGS: ",
    "at": [
-    "racks/matrix-cabinet-strings:32 say"
+    "racks/matrix-cabinet-strings:33 say"
    ]
   },
   {
@@ -6434,7 +6441,7 @@
    "id": "291a64ba12",
    "text": "WEST SUITCASE: ",
    "at": [
-    "racks/west-suitcase:56 say"
+    "racks/west-suitcase:57 say"
    ]
   },
   {
@@ -6761,7 +6768,7 @@
    "id": "2adb6d3190",
    "text": "MATRIX SIREN: ",
    "at": [
-    "racks/matrix-cabinet-siren:44 say"
+    "racks/matrix-cabinet-siren:45 say"
    ]
   },
   {
@@ -7061,7 +7068,7 @@
    "id": "2cd4ce222a",
    "text": "WEST CABINET DRIFT: ",
    "at": [
-    "racks/west-cabinet-drift:50 say"
+    "racks/west-cabinet-drift:51 say"
    ]
   },
   {
@@ -7191,7 +7198,7 @@
    "id": "2d8c50a9e2",
    "text": "WEST 208: ",
    "at": [
-    "racks/west-208:54 say"
+    "racks/west-208:55 say"
    ]
   },
   {
@@ -7423,14 +7430,14 @@
    "id": "2ec7f5c89f",
    "text": "MATRIX RANDOM: ",
    "at": [
-    "racks/matrix-cabinet-random:31 say"
+    "racks/matrix-cabinet-random:32 say"
    ]
   },
   {
    "id": "2ed3cf344d",
    "text": "CABINET 35 CHOIR: ",
    "at": [
-    "racks/cabinet-35-choir:39 say"
+    "racks/cabinet-35-choir:40 say"
    ]
   },
   {
@@ -10046,7 +10053,7 @@
    "id": "3dd6b10cd6",
    "text": "CABINET 55 SYNC: ",
    "at": [
-    "racks/cabinet-55-sync:44 say"
+    "racks/cabinet-55-sync:45 say"
    ]
   },
   {
@@ -10109,7 +10116,7 @@
    "id": "3e76d5b5fd",
    "text": "CABINET 15: ",
    "at": [
-    "racks/cabinet-15:33 say"
+    "racks/cabinet-15:34 say"
    ]
   },
   {
@@ -10152,7 +10159,7 @@
    "id": "3edfb98f70",
    "text": "TWO THROATS: ",
    "at": [
-    "racks/eurorack-two-throats:31 say"
+    "racks/eurorack-two-throats:32 say"
    ]
   },
   {
@@ -10825,7 +10832,7 @@
    "id": "43784f7ae8",
    "text": "DNB RIG: ",
    "at": [
-    "racks/dnb-rig:54 say"
+    "racks/dnb-rig:55 say"
    ]
   },
   {
@@ -12610,8 +12617,8 @@
     "libraries/parts:295 fail",
     "libraries/parts:307 fail",
     "libraries/widgets:21 map:label",
-    "racks/acid-pair:35 say",
-    "racks/dnb-rig:54 say"
+    "racks/acid-pair:36 say",
+    "racks/dnb-rig:55 say"
    ]
   },
   {
@@ -13348,7 +13355,7 @@
    "id": "5355810194",
    "text": "CABINET 15 WIND: ",
    "at": [
-    "racks/cabinet-15-wind:36 say"
+    "racks/cabinet-15-wind:37 say"
    ]
   },
   {
@@ -13481,7 +13488,7 @@
    "id": "5415de3c19",
    "text": "WEST CABINET BELL: ",
    "at": [
-    "racks/west-cabinet-bell:41 say"
+    "racks/west-cabinet-bell:42 say"
    ]
   },
   {
@@ -13999,7 +14006,7 @@
    "id": "579a9b58de",
    "text": "TEMPLE: ",
    "at": [
-    "racks/eurorack-bells:32 say"
+    "racks/eurorack-bells:33 say"
    ]
   },
   {
@@ -14192,7 +14199,7 @@
    "id": "58a7da578f",
    "text": "MATRIX WIND: ",
    "at": [
-    "racks/matrix-cabinet-wind:29 say"
+    "racks/matrix-cabinet-wind:30 say"
    ]
   },
   {
@@ -14280,6 +14287,13 @@
    "at": [
     "libraries/euro-voices:174 fallen(label)",
     "libraries/euro-voices:215 fallen(label)"
+   ]
+  },
+  {
+   "id": "59256b730f",
+   "text": "Four more ways out of the case, 1 to 4, each in stereo with a LEVEL. The bar above the rack sends each to a mixer group of its",
+   "at": [
+    "libraries/euro-shapers:389 @module about"
    ]
   },
   {
@@ -14702,7 +14716,7 @@
    "id": "5c09b62512",
    "text": "CABINET 55 BASS: ",
    "at": [
-    "racks/cabinet-55-bass:34 say"
+    "racks/cabinet-55-bass:35 say"
    ]
   },
   {
@@ -15140,7 +15154,7 @@
    "id": "5e3d84bb32",
    "text": "WEST SUITCASE TIDES: ",
    "at": [
-    "racks/west-suitcase-tides:36 say"
+    "racks/west-suitcase-tides:37 say"
    ]
   },
   {
@@ -15583,7 +15597,7 @@
    "id": "6105a00e4e",
    "text": "CABINET 35 BRASS: ",
    "at": [
-    "racks/cabinet-35-brass:37 say"
+    "racks/cabinet-35-brass:38 say"
    ]
   },
   {
@@ -15640,7 +15654,7 @@
    "id": "616595fd13",
    "text": "WEST COAST: ",
    "at": [
-    "racks/west-coast:33 say"
+    "racks/west-coast:34 say"
    ]
   },
   {
@@ -16520,7 +16534,7 @@
    "id": "664bcd20cd",
    "text": "MATRIX WIDE: ",
    "at": [
-    "racks/matrix-cabinet-wide:40 say"
+    "racks/matrix-cabinet-wide:41 say"
    ]
   },
   {
@@ -16635,7 +16649,7 @@
    "id": "66e9c6e951",
    "text": "WOOD AND WATER: ",
    "at": [
-    "racks/eurorack-plucks:36 say"
+    "racks/eurorack-plucks:37 say"
    ]
   },
   {
@@ -17366,7 +17380,7 @@
    "id": "6ae25d0076",
    "text": "MATRIX DUET: ",
    "at": [
-    "racks/matrix-cabinet-duet:36 say"
+    "racks/matrix-cabinet-duet:37 say"
    ]
   },
   {
@@ -17682,7 +17696,7 @@
    "id": "6c8d7ffdd3",
    "text": "WEST CABINET: ",
    "at": [
-    "racks/west-cabinet:68 say"
+    "racks/west-cabinet:69 say"
    ]
   },
   {
@@ -18465,7 +18479,7 @@
    "id": "71918e2e11",
    "text": "SWARM CASE: ",
    "at": [
-    "racks/eurorack-swarm:30 say"
+    "racks/eurorack-swarm:31 say"
    ]
   },
   {
@@ -18704,7 +18718,7 @@
    "id": "72ad25aac3",
    "text": "WEST CABINET BONGOS: ",
    "at": [
-    "racks/west-cabinet-bongos:49 say"
+    "racks/west-cabinet-bongos:50 say"
    ]
   },
   {
@@ -19766,58 +19780,59 @@
    "id": "7a1e02b157",
    "text": " cycles",
    "at": [
-    "racks/cabinet-15-bass:31 say",
-    "racks/cabinet-15-wind:36 say",
-    "racks/cabinet-35-brass:37 say",
-    "racks/cabinet-35-choir:39 say",
-    "racks/cabinet-55-bass:34 say",
-    "racks/cabinet-55-bell:37 say",
-    "racks/cabinet-55-burble:36 say",
-    "racks/cabinet-55-drone:42 say",
-    "racks/cabinet-55-duet:47 say",
-    "racks/cabinet-55-sequence:48 say",
-    "racks/cabinet-55-sync:44 say",
-    "racks/eurorack-acid:26 say",
-    "racks/eurorack-bells:32 say",
-    "racks/eurorack-bowed-wood:34 say",
-    "racks/eurorack-canon:41 say",
-    "racks/eurorack-choir:41 say",
-    "racks/eurorack-corners:39 say",
-    "racks/eurorack-drums:38 say",
-    "racks/eurorack-empty:19 say",
-    "racks/eurorack-endless:25 say",
-    "racks/eurorack-nine-in-a-case:26 say",
-    "racks/eurorack-pipes:37 say",
-    "racks/eurorack-plucks:36 say",
-    "racks/eurorack-scrapyard:32 say",
-    "racks/eurorack-semis:29 say",
-    "racks/eurorack-shadow:30 say",
-    "racks/eurorack-swarm:30 say",
+    "racks/cabinet-15-bass:32 say",
+    "racks/cabinet-15-wind:37 say",
+    "racks/cabinet-35-brass:38 say",
+    "racks/cabinet-35-choir:40 say",
+    "racks/cabinet-55-bass:35 say",
+    "racks/cabinet-55-bell:38 say",
+    "racks/cabinet-55-burble:37 say",
+    "racks/cabinet-55-drone:43 say",
+    "racks/cabinet-55-duet:48 say",
+    "racks/cabinet-55-sequence:49 say",
+    "racks/cabinet-55-sync:45 say",
+    "racks/eurorack-acid:27 say",
+    "racks/eurorack-bells:33 say",
+    "racks/eurorack-bowed-wood:35 say",
+    "racks/eurorack-canon:42 say",
+    "racks/eurorack-choir:42 say",
+    "racks/eurorack-corners:40 say",
+    "racks/eurorack-drums-apart:44 say",
+    "racks/eurorack-drums:39 say",
+    "racks/eurorack-empty:20 say",
+    "racks/eurorack-endless:26 say",
+    "racks/eurorack-nine-in-a-case:27 say",
+    "racks/eurorack-pipes:38 say",
+    "racks/eurorack-plucks:37 say",
+    "racks/eurorack-scrapyard:33 say",
+    "racks/eurorack-semis:30 say",
+    "racks/eurorack-shadow:31 say",
+    "racks/eurorack-swarm:31 say",
     "racks/eurorack-sympathy:24 say",
-    "racks/eurorack-two-throats:31 say",
-    "racks/eurorack-undertones:20 say",
-    "racks/eurorack-wide:34 say",
-    "racks/eurorack:33 say",
-    "racks/matrix-cabinet-bass:24 say",
-    "racks/matrix-cabinet-bell:29 say",
-    "racks/matrix-cabinet-brass:41 say",
-    "racks/matrix-cabinet-duet:36 say",
-    "racks/matrix-cabinet-ping:35 say",
-    "racks/matrix-cabinet-random:31 say",
-    "racks/matrix-cabinet-sequence:35 say",
-    "racks/matrix-cabinet-siren:44 say",
-    "racks/matrix-cabinet-stepper:39 say",
-    "racks/matrix-cabinet-strings:32 say",
-    "racks/matrix-cabinet-wide:40 say",
-    "racks/matrix-cabinet-wind:29 say",
-    "racks/matrix-cabinet:28 say",
-    "racks/west-cabinet-arcs:49 say",
-    "racks/west-cabinet-bell:41 say",
-    "racks/west-cabinet-bongos:49 say",
-    "racks/west-cabinet-drift:50 say",
-    "racks/west-cabinet-vocoder:46 say",
-    "racks/west-suitcase-bongos:39 say",
-    "racks/west-suitcase-tides:36 say"
+    "racks/eurorack-two-throats:32 say",
+    "racks/eurorack-undertones:21 say",
+    "racks/eurorack-wide:35 say",
+    "racks/eurorack:34 say",
+    "racks/matrix-cabinet-bass:25 say",
+    "racks/matrix-cabinet-bell:30 say",
+    "racks/matrix-cabinet-brass:42 say",
+    "racks/matrix-cabinet-duet:37 say",
+    "racks/matrix-cabinet-ping:36 say",
+    "racks/matrix-cabinet-random:32 say",
+    "racks/matrix-cabinet-sequence:36 say",
+    "racks/matrix-cabinet-siren:45 say",
+    "racks/matrix-cabinet-stepper:40 say",
+    "racks/matrix-cabinet-strings:33 say",
+    "racks/matrix-cabinet-wide:41 say",
+    "racks/matrix-cabinet-wind:30 say",
+    "racks/matrix-cabinet:29 say",
+    "racks/west-cabinet-arcs:50 say",
+    "racks/west-cabinet-bell:42 say",
+    "racks/west-cabinet-bongos:50 say",
+    "racks/west-cabinet-drift:51 say",
+    "racks/west-cabinet-vocoder:47 say",
+    "racks/west-suitcase-bongos:40 say",
+    "racks/west-suitcase-tides:37 say"
    ]
   },
   {
@@ -20427,7 +20442,7 @@
    "id": "7f342961ac",
    "text": "BOWED WOOD: ",
    "at": [
-    "racks/eurorack-bowed-wood:34 say"
+    "racks/eurorack-bowed-wood:35 say"
    ]
   },
   {
@@ -20557,7 +20572,7 @@
    "id": "7ff3fe0244",
    "text": "MATRIX SEQUENCE: ",
    "at": [
-    "racks/matrix-cabinet-sequence:35 say"
+    "racks/matrix-cabinet-sequence:36 say"
    ]
   },
   {
@@ -20638,7 +20653,7 @@
    "id": "8081f8ad40",
    "text": "ACID PAIR: ",
    "at": [
-    "racks/acid-pair:35 say"
+    "racks/acid-pair:36 say"
    ]
   },
   {
@@ -22237,12 +22252,12 @@
    "id": "8b22345452",
    "text": " instructions, ",
    "at": [
-    "racks/west-cabinet-bell:41 say",
-    "racks/west-cabinet-bongos:49 say",
-    "racks/west-cabinet-drift:50 say",
-    "racks/west-cabinet-vocoder:46 say",
-    "racks/west-cabinet:68 say",
-    "racks/west-suitcase:56 say"
+    "racks/west-cabinet-bell:42 say",
+    "racks/west-cabinet-bongos:50 say",
+    "racks/west-cabinet-drift:51 say",
+    "racks/west-cabinet-vocoder:47 say",
+    "racks/west-cabinet:69 say",
+    "racks/west-suitcase:57 say"
    ]
   },
   {
@@ -23195,7 +23210,7 @@
    "id": "90a8d1ddad",
    "text": "CABINET 15 BASS: ",
    "at": [
-    "racks/cabinet-15-bass:31 say"
+    "racks/cabinet-15-bass:32 say"
    ]
   },
   {
@@ -23762,7 +23777,7 @@
    "id": "940f611e1a",
    "text": "MATRIX STEPPER: ",
    "at": [
-    "racks/matrix-cabinet-stepper:39 say"
+    "racks/matrix-cabinet-stepper:40 say"
    ]
   },
   {
@@ -23828,7 +23843,7 @@
    "id": "94560b0b47",
    "text": "MATRIX PING: ",
    "at": [
-    "racks/matrix-cabinet-ping:35 say"
+    "racks/matrix-cabinet-ping:36 say"
    ]
   },
   {
@@ -24122,7 +24137,7 @@
    "id": "958ad8ca5f",
    "text": "STAIRCASE: ",
    "at": [
-    "racks/eurorack-endless:25 say"
+    "racks/eurorack-endless:26 say"
    ]
   },
   {
@@ -24430,7 +24445,7 @@
    "id": "978e432163",
    "text": "CABINET 55: ",
    "at": [
-    "racks/cabinet-55:47 say"
+    "racks/cabinet-55:48 say"
    ]
   },
   {
@@ -24746,7 +24761,7 @@
    "id": "999100792d",
    "text": "MATRIX BRASS: ",
    "at": [
-    "racks/matrix-cabinet-brass:41 say"
+    "racks/matrix-cabinet-brass:42 say"
    ]
   },
   {
@@ -25176,6 +25191,14 @@
    ]
   },
   {
+   "id": "9c30b669a5",
+   "text": "Kick, snare and hats on outputs 1, 2 and 3, to send each to a mixer group. OUTPUT has all three, driven.",
+   "at": [
+    "racks/eurorack-drums-apart:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "9c322876e2",
    "text": "Write your own line in any rhythm. Come home by step to the octave.",
    "at": [
@@ -25413,6 +25436,7 @@
    "id": "9dbc5f940f",
    "text": "x.xxx.x.x.xxx.x.",
    "at": [
+    "racks/eurorack-drums-apart:22 beats(text)",
     "racks/eurorack-drums:22 beats(text)"
    ]
   },
@@ -25487,7 +25511,7 @@
    "id": "9e41d67ba5",
    "text": "EAST COAST: ",
    "at": [
-    "racks/east-coast:46 say"
+    "racks/east-coast:47 say"
    ]
   },
   {
@@ -25581,7 +25605,7 @@
    "id": "9efb958092",
    "text": " racks on ",
    "at": [
-    "racks/acid-pair:35 say"
+    "racks/acid-pair:36 say"
    ]
   },
   {
@@ -25882,7 +25906,7 @@
    "id": "a0ee1bdcc3",
    "text": "CABINET 55 BELL: ",
    "at": [
-    "racks/cabinet-55-bell:37 say"
+    "racks/cabinet-55-bell:38 say"
    ]
   },
   {
@@ -26697,16 +26721,16 @@
    "id": "a5b90409d6",
    "text": " cycles on ",
    "at": [
-    "racks/acid-box:32 say",
-    "racks/cabinet-15:33 say",
-    "racks/cabinet-35:42 say",
-    "racks/cabinet-55:47 say",
-    "racks/east-coast:46 say",
-    "racks/west-200:85 say",
-    "racks/west-208:54 say",
-    "racks/west-cabinet:68 say",
-    "racks/west-coast:33 say",
-    "racks/west-suitcase:56 say"
+    "racks/acid-box:33 say",
+    "racks/cabinet-15:34 say",
+    "racks/cabinet-35:43 say",
+    "racks/cabinet-55:48 say",
+    "racks/east-coast:47 say",
+    "racks/west-200:86 say",
+    "racks/west-208:55 say",
+    "racks/west-cabinet:69 say",
+    "racks/west-coast:34 say",
+    "racks/west-suitcase:57 say"
    ]
   },
   {
@@ -26813,7 +26837,7 @@
    "id": "a62f0b30c4",
    "text": "CABINET 55 DRONE: ",
    "at": [
-    "racks/cabinet-55-drone:42 say"
+    "racks/cabinet-55-drone:43 say"
    ]
   },
   {
@@ -26871,7 +26895,7 @@
    "id": "a6e7263ab6",
    "text": "ACID CASE: ",
    "at": [
-    "racks/eurorack-acid:26 say"
+    "racks/eurorack-acid:27 say"
    ]
   },
   {
@@ -27162,7 +27186,7 @@
    "id": "a8f6782e3f",
    "text": "SCRAPYARD: ",
    "at": [
-    "racks/eurorack-scrapyard:32 say"
+    "racks/eurorack-scrapyard:33 say"
    ]
   },
   {
@@ -27354,6 +27378,13 @@
    "text": "Sung vowel cube engine (SE_CUBE)",
    "at": [
     "libraries/ui-sound-src:204 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "aa8143c3a1",
+   "text": "BUTTONS APART: ",
+   "at": [
+    "racks/eurorack-drums-apart:44 say"
    ]
   },
   {
@@ -28505,6 +28536,13 @@
    "text": "A room cut off short after each hit.",
    "at": [
     "presets/inserts:78 map:about"
+   ]
+  },
+  {
+   "id": "b27ec2b9ec",
+   "text": "EURO AUX OUT",
+   "at": [
+    "libraries/euro-shapers:388 @module"
    ]
   },
   {
@@ -29744,7 +29782,7 @@
    "id": "b97f0397d3",
    "text": "EURORACK: ",
    "at": [
-    "racks/eurorack:33 say"
+    "racks/eurorack:34 say"
    ]
   },
   {
@@ -30608,16 +30646,16 @@
    "id": "bf63fa923b",
    "text": " nodes, ",
    "at": [
-    "racks/acid-box:32 say",
-    "racks/cabinet-15:33 say",
-    "racks/cabinet-35:42 say",
-    "racks/cabinet-55:47 say",
-    "racks/east-coast:46 say",
-    "racks/west-200:85 say",
-    "racks/west-208:54 say",
-    "racks/west-cabinet:68 say",
-    "racks/west-coast:33 say",
-    "racks/west-suitcase:56 say"
+    "racks/acid-box:33 say",
+    "racks/cabinet-15:34 say",
+    "racks/cabinet-35:43 say",
+    "racks/cabinet-55:48 say",
+    "racks/east-coast:47 say",
+    "racks/west-200:86 say",
+    "racks/west-208:55 say",
+    "racks/west-cabinet:69 say",
+    "racks/west-coast:34 say",
+    "racks/west-suitcase:57 say"
    ]
   },
   {
@@ -30721,7 +30759,7 @@
    "id": "c082725c72",
    "text": "WEST CABINET ARCS: ",
    "at": [
-    "racks/west-cabinet-arcs:49 say"
+    "racks/west-cabinet-arcs:50 say"
    ]
   },
   {
@@ -31259,7 +31297,7 @@
    "id": "c40afcd18d",
    "text": "CABINET 55 SEQUENCE: ",
    "at": [
-    "racks/cabinet-55-sequence:48 say"
+    "racks/cabinet-55-sequence:49 say"
    ]
   },
   {
@@ -31452,10 +31490,18 @@
    "max": 12
   },
   {
+   "id": "c51d2c8e21",
+   "text": "Buttons apart",
+   "at": [
+    "racks/eurorack-drums-apart:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c5259efdb1",
    "text": "MATRIX BELL: ",
    "at": [
-    "racks/matrix-cabinet-bell:29 say"
+    "racks/matrix-cabinet-bell:30 say"
    ]
   },
   {
@@ -31642,7 +31688,7 @@
    "id": "c6f573e38c",
    "text": "ACID BOX: ",
    "at": [
-    "racks/acid-box:32 say"
+    "racks/acid-box:33 say"
    ]
   },
   {
@@ -31873,7 +31919,7 @@
    "id": "c87722e8c8",
    "text": "CABINET 55 BURBLE: ",
    "at": [
-    "racks/cabinet-55-burble:36 say"
+    "racks/cabinet-55-burble:37 say"
    ]
   },
   {
@@ -32724,7 +32770,7 @@
    "id": "cdba85b7d9",
    "text": "UNDERTONES: ",
    "at": [
-    "racks/eurorack-undertones:20 say"
+    "racks/eurorack-undertones:21 say"
    ]
   },
   {
@@ -32948,7 +32994,7 @@
    "id": "cecf168d19",
    "text": "EIGHT CORNERS: ",
    "at": [
-    "racks/eurorack-corners:39 say"
+    "racks/eurorack-corners:40 say"
    ]
   },
   {
@@ -33932,7 +33978,7 @@
    "id": "d457dcf806",
    "text": "SHADOW: ",
    "at": [
-    "racks/eurorack-shadow:30 say"
+    "racks/eurorack-shadow:31 say"
    ]
   },
   {
@@ -34120,7 +34166,7 @@
    "id": "d56fd0605b",
    "text": "BUTTONS: ",
    "at": [
-    "racks/eurorack-drums:38 say"
+    "racks/eurorack-drums:39 say"
    ]
   },
   {
@@ -34594,8 +34640,8 @@
    "id": "d85e0324e5",
    "text": " nodes on ",
    "at": [
-    "racks/east:47 say",
-    "racks/west:40 say"
+    "racks/east:48 say",
+    "racks/west:41 say"
    ]
   },
   {
@@ -37714,7 +37760,7 @@
    "id": "eb82c2a977",
    "text": "MATRIX BASS: ",
    "at": [
-    "racks/matrix-cabinet-bass:24 say"
+    "racks/matrix-cabinet-bass:25 say"
    ]
   },
   {
@@ -37815,7 +37861,7 @@
    "id": "ec36a803c9",
    "text": "CABINET 55 DUET: ",
    "at": [
-    "racks/cabinet-55-duet:47 say"
+    "racks/cabinet-55-duet:48 say"
    ]
   },
   {
@@ -38534,7 +38580,7 @@
    "id": "f0f35ec492",
    "text": "EMPTY CASE: ",
    "at": [
-    "racks/eurorack-empty:19 say"
+    "racks/eurorack-empty:20 say"
    ]
   },
   {
@@ -39156,7 +39202,7 @@
    "id": "f4d304d230",
    "text": "MATRIX CABINET: ",
    "at": [
-    "racks/matrix-cabinet:28 say"
+    "racks/matrix-cabinet:29 say"
    ]
   },
   {
@@ -39420,7 +39466,7 @@
    "id": "f6921d85a9",
    "text": "WEST: ",
    "at": [
-    "racks/west:40 say"
+    "racks/west:41 say"
    ]
   },
   {
@@ -39919,7 +39965,7 @@
    "id": "f9eacbe50a",
    "text": "PIPES AND SKINS: ",
    "at": [
-    "racks/eurorack-pipes:37 say"
+    "racks/eurorack-pipes:38 say"
    ]
   },
   {

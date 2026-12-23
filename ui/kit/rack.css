@@ -4,6 +4,8 @@
 .rkb .p-btn, .rkb .k-seg-btn { min-height: 30px; }
 .rkb.rk-tabs { border-bottom: 0; padding-bottom: 0; }
 .rkb-lbl { display: inline-flex; align-items: center; gap: 5px; font: 600 12px var(--sans); }
+.rkb-outs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; white-space: nowrap; }
+.rkb-outs .p-field { width: 112px; }
 .rkb-lbl .p-field { min-height: 30px; max-width: 170px; }
 .rkb-gap { flex: 1 1 0; }
 .rkb-patch { gap: 8px; padding: 2px 8px 2px 2px; }

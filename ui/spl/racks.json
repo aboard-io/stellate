@@ -190,6 +190,13 @@
    "cabinet": "eurorack"
   },
   {
+   "id": "eurorack-drums-apart",
+   "title": "Buttons apart",
+   "design": "BUTTONS APART",
+   "about": "Kick, snare and hats on outputs 1, 2 and 3, to send each to a mixer group. OUTPUT has all three, driven.",
+   "cabinet": "eurorack"
+  },
+  {
    "id": "eurorack-empty",
    "title": "Empty case",
    "design": "EMPTY CASE",
@@ -1430,6 +1437,14 @@
    "title": "EURO OUTPUT",
    "args": [],
    "about": "The way out of the case, to the track, in stereo: IN 1 on the left and IN 2 on the right, a LEVEL and a PAN each. With a cord in one of them only, it is heard in the middle. DRIVE rounds the top off. LEFT and RIGHT are what goes to the track. One case has one.",
+   "group": "UTILITY"
+  },
+  {
+   "lib": "euro-shapers",
+   "fn": "auxout",
+   "title": "EURO AUX OUT",
+   "args": [],
+   "about": "Four more ways out of the case, 1 to 4, each in stereo with a LEVEL. The bar above the rack sends each to a mixer group of its own; until then it is heard with OUTPUT. With a cord in L or R only, it is heard in the middle.",
    "group": "UTILITY"
   },
   {

@@ -7,6 +7,7 @@
 //   - with no GROUP (none chosen, or one the song has not) it is the main output's, and nothing is lost;
 //   - mute and solo, of the track and of the GROUP; the track's fader leaves it alone;
 //   - a number that is not one stays out of the GROUP, and the next note plays; nothing is allocated while it plays;
+//   - a KEY taken from the track hears its outputs too;
 //   - an output leaves with no click as a note is cut short.
 #include "../src/stellate88/Studio.h"
 #include <algorithm>
@@ -146,6 +147,12 @@ int main() {
         quiet(diffDb(ab, sum), "two notes are the sum of each", -40); // (the master's own curve)
         const auto x = render(song(rack(0.5, 0.5, 0.5, 60), { track(CHORD, BOTH) }, { group(), group() }), { { 0, 0, N } }, { 64 }), y = render(song(rack(0.5, 0.5, 0.5, 60), { track(CHORD, BOTH) }, { group(), group() }), { { 0, 0, N } }, { 256 });
         check(rms(x) > 0.001 && rms(y) > 0.001 && std::fabs(db(rms(x)) - db(rms(y))) < 0.05, "with JUICE, in blocks of 64 and of 256");
+    }
+    { // ---- a KEY is the whole track: a gate on another opens by an output that has gone to a (muted) GROUP
+        auto gated = [&](double a) { return db(tone(render(song(rack(0, a, 0.000001), { track(ONE, BOTH), track(ONE, ",\"inserts\":[{\"type\":\"NOISE GATE\",\"p\":[40,100,0,0],\"key\":0}],\"auxOut\":[0,0,0,0]") }, { group(OFF), group(OFF) })), A2)); };
+        check(gated(1) > -40, "an output in a GROUP is in the track's KEY (" + num(gated(1)) + " dB)");
+        const auto shut = render(song(rack(0, 1), { track(ONE, BOTH), track(ONE, ",\"inserts\":[{\"type\":\"NOISE GATE\",\"p\":[40,100,0,0],\"key\":2}]"), track("") }, { group(OFF), group(OFF) }));
+        check(db(tone(shut, A2)) < -80, "and a silent track's KEY keeps the gate shut (" + num(db(tone(shut, A2))) + " dB)");
     }
     // ---- a bad number
     {
