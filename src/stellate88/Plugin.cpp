@@ -292,6 +292,7 @@ public:
     // ------------------------------------------------------------------ state
     void getStateInformation(juce::MemoryBlock& dest) override {
         const std::lock_guard<std::mutex> lock(studioLock);
+        studio.syncTable(true);
         studio.syncLoops(true); // (61.5: the loops as takes, saved with the song's)
         juce::ValueTree state("stellate88");
         state.setProperty("song", juce::String(studio.songJson(true)), nullptr);
@@ -335,6 +336,7 @@ public:
         // ---- the takes and cubes the song plays (section 44), with their ids
         juce::ValueTree media("media");
         std::set<int> used = s88::mediaOfSong(studio.song());
+        for (int id : studio.tableTakes()) used.insert(id);
         for (int id : studio.loopTakes()) used.insert(id);
         for (const auto& kv : studio.media().items) {
             const s88::Media& m = kv.second;

@@ -368,6 +368,21 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "audioRecord") return recordAudio(I(0, -1), I(1, 0), a[2].isNumber() ? I(2, -1) : -1, I(3, 1));
     if (cmd == "audioRecStop") { command({ C::AudioRecStop }); return true; }
     // ---- THE LOOPER (section 60)
+    // ---- THE TAPE TABLE (StudioTape.cpp)
+    if (cmd == "tableAct") return tableAct(a[0].str(""));
+    if (cmd == "tablePut") return tablePut(I(0, -1), long(D(1, 0)), D(2, 0));
+    if (cmd == "tableSnapshot") { if (!syncTable(true)) return "FULL"; return tableTape(); } // (to save it: song.tapeTable.tape, the worn tape written)
+    if (cmd == "tableMap") { // (bins) -> the whole tape, 5 bytes a part, base64: oxide left and right, roughness, dirt, level
+        std::vector<uint8_t> b(size_t(std::clamp(I(0, 512), 16, 4096)) * 5);
+        eng->tapeTable().map(int(b.size() / 5), b.data());
+        return base64Encode(b.data(), b.size());
+    }
+    if (cmd == "tableBark") { // (kind, points) -> the height of a bark round its log, 0..1, each side
+        const int n = std::clamp(I(1, 256), 8, 1024), kind = tapeThingKind(a[0].str("PINE"));
+        Json out = Json::array();
+        for (int side = 0; side < 2; ++side) for (int i = 0; i < n; ++i) out.push(std::round(TapeTable::bark(kind, double(i) / n, side) * 1000) / 1000);
+        return out;
+    }
     if (cmd == "loopSnapshot") {
         syncLoops(true);
         for (const auto& p : passes) if (p.full) return "FULL";
@@ -409,6 +424,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "audioGc") { // (ids): the takes the screen's history still points at; the rest (and none the song plays) go
         std::set<int> keep = mediaOfSong(doc);
+        for (int id : tableTakes()) keep.insert(id);
         for (int id : loopTakes()) keep.insert(id); // (61.5: the loops' takes)
         for (const auto& v : a[0].items()) if (v.isNumber()) keep.insert(int(v.integer(-1)));
         const size_t n0 = media().items.size();

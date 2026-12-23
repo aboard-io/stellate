@@ -297,6 +297,7 @@ void Engine::runCommand(const Command& c) {
     case Command::SetMix:
         if (cur != nullptr) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x);
         break;
+    case Command::Table: table.act(c.a, c.reel); if (c.u) tableSeen.store(c.u, std::memory_order_release); break;
     case Command::Loop: // ---- THE LOOPER (section 60)
         switch (c.b) {
         case LOOP_CAPTURE: {
@@ -377,6 +378,27 @@ void Engine::runLooper(int n, double p0, double sps) {
     loopMix = true;
     const double t = looper.takeTempo(); // (a free loop that filled its buffer)
     if (t > 0) { bpmHold = t; bpm = bpmGoal = t; bpmRate = 0; loopTempoOut.store(t); loopWantPlay = true; } // (the transport starts with the next block)
+}
+
+// THE TAPE TABLE: its heads into the sends and (after them) the mix; then what this block sounded like, onto the tape. The
+// tape runs with what is heard now, which the song's clock is ahead of by the mix's own delay
+static TapeTable::Ctx tapeCtx(bool playing, double p0, double sps, int n, double sr, int late) { return { playing, p0 - late / std::max(1e-9, sps), sps, n, sr }; }
+void Engine::playTable(int n, float* const* sl, float* const* sr2) {
+    const TapeRoute& r = cur->song.table;
+    float* l = tableOut.data();
+    float* rr = l + maxBlock;
+    std::fill_n(l, n, 0.f); std::fill_n(rr, n, 0.f);
+    if (!table.active()) return;
+    table.play(tapeCtx(playing, lossStart, lossSps, n, sr, pdcTotal.load(std::memory_order_relaxed)), r.set, l, rr);
+    for (int k = 0; k < numFx; ++k) if (r.sends[k] > 0) for (int i = 0; i < n; ++i) { sl[k][i] += l[i] * r.sends[k]; sr2[k][i] += rr[i] * r.sends[k]; }
+}
+void Engine::recordTable(int n, const float* mainL, const float* mainR) {
+    if (!table.active()) return;
+    const TapeRoute& r = cur->song.table;
+    float* l = tableIn.data();
+    float* rr = l + maxBlock;
+    if (r.from == -1) for (int i = 0; i < n; ++i) { l[i] = mainL[i] - tableOut[size_t(i)]; rr[i] = mainR[i] - tableOut[size_t(maxBlock + i)]; } // (the mix, less the table: FEED is how it hears itself)
+    table.record(tapeCtx(playing, lossStart, lossSps, n, sr, pdcTotal.load(std::memory_order_relaxed)), r.set, l, rr);
 }
 
 bool Engine::lossCopy(int k, unsigned revision, bool first, std::vector<float>& out) const {
@@ -1037,6 +1059,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     // Tap the same post-fader stereo pair as track export, before groups and returns.
     if (S.lossActive) std::fill(lossBuf.begin(), lossBuf.begin() + 2 * numLoops * maxBlock, 0.f);
     float* tap = lossBuf.data() + 2 * numLoops * maxBlock;
+    std::fill(tableIn.begin(), tableIn.end(), 0.f);
     for (int t = 0; t < numTracks; ++t) {
         float* oL = trackOuts != nullptr ? trackOuts[t * 2] : nullptr;
         float* oR = trackOuts != nullptr ? trackOuts[t * 2 + 1] : nullptr;
@@ -1074,11 +1097,13 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         float* gsr[numFx];
         const bool viaGroup = pdc.on && og > 0; // (PDC: a GROUP's tracks' sends wait for the GROUP's own latency)
         if (viaGroup) for (int k = 0; k < numFx; ++k) { gsl[k] = &pdcSendBuf[size_t(((og - 1) * numFx + k) * 2 * maxBlock)]; gsr[k] = gsl[k] + maxBlock; }
-        if (S.lossActive) {
+        const bool taped = S.table.set.on && S.table.from == t;
+        if (S.lossActive || taped) {
             if (!oL) oL = tap;
             if (!oR) oR = tap + maxBlock;
         }
         strips[t].process(L, R, level, pan, muted, sends, toL, og > 0 ? toL + maxBlock : mainR, viaGroup ? gsl : sl, viaGroup ? gsr : sr2, oL, oR, n, sr, tr.sendPre, color);
+        if (taped) { std::copy_n(oL, n, tableIn.data()); std::copy_n(oR, n, tableIn.data() + maxBlock); }
         if (S.lossActive) for (int k = 0; k < numLoops; ++k) {
             const float gain = tr.lossSends[k];
             if (!S.loss[k].on || !(gain > 0)) continue;
@@ -1162,6 +1187,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 std::fill_n(bl, n, 0.f); std::fill_n(br, n, 0.f);
             }
     { const double t1 = profNowMs(); prof.acc.groups += t1 - tp; tp = t1; }
+    playTable(n, sl, sr2);
     // ---- the DSP-88's chain (section 3.1): the slots in the song's order, each slot's output into the next slot that is
     // on by its FEED (moved by any track's routes and lanes on FEED A..C: their moves add), then every slot's RETURN
     // into the mix in slot order (A, B, C, as ever: with no feed, any order is the same sum, bit for bit)
@@ -1241,6 +1267,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         else ++q;
     }
     { const double t1 = profNowMs(); prof.acc.sends += t1 - tp; tp = t1; }
+    for (int i = 0; i < n; ++i) { mainL[i] += tableOut[size_t(i)]; mainR[i] += tableOut[size_t(maxBlock + i)]; }
     if (loopMix && pdc.on) if (PdcLine* l = pdcLoop.get()) l->run(loopBuf.data(), loopBuf.data() + maxBlock, n, pdc.total); // (PDC: the loops in time with the tracks)
     if (loopMix) { const float* lL = loopBuf.data(); const float* lR = lL + maxBlock; for (int i = 0; i < n; ++i) { mainL[i] += lL[i]; mainR[i] += lR[i]; } } // (the loops through no track)
     if (S.lossActive) {
@@ -1277,6 +1304,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 lossChain[k].run(looper.memory(k), looper.loop(k), S.loss[k].inserts.data(), std::min(maxInserts, S.loss[k].nInserts), lossIns[k], S, songCtx, sr, hash32(S.seed, uint32_t(200 + k), 0x1A5u));
         lossReturn.mix(tap, tap + maxBlock, mainL, mainR, n, sr);
     } else lossReturn.reset();
+    recordTable(n, mainL, mainR);
     if (float* o = stem(stemCount - 1, 0, n)) { std::copy_n(mainL, n, o); std::copy_n(mainR, n, stem(stemCount - 1, 1, n)); } // (STEMS: the mix, before the master)
     if (caught(mainL, mainR, n)) { healAll(); ++st.healed; } // (nothing above caught it: every line that keeps a past)
     const float mg = S.master / 100 * float(MASTER_GAIN), mg0 = masterPrev < 0 ? mg : masterPrev, dm = (mg - mg0) / float(n); // (a ramp glides across the block)
@@ -1723,6 +1751,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     st.audioRec = ar.state; st.audioRecTrack = ar.state ? ar.track : -1; st.audioRecIn = ar.inBar; st.audioRecFrames = long(ar.len);
     st.inPeak = inPk;
     looper.status(st.loops);
+    table.status(st.table);
     st.loopMonitor = looper.monitoring();
     st.clockIn = clkInWas;
     st.clockInLock = clkInWas && clkIn.locked(double(clkInFrames) / std::max(1.0, sr));

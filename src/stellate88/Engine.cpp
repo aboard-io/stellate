@@ -116,6 +116,9 @@ void Engine::prepare(double rate, int block) {
     lossBuf.assign(size_t(2 * (numLoops + 1) * maxBlock), 0.f);
     loopBuf.assign(size_t(2 * maxBlock), 0.f); // ---- THE LOOPER (section 60): its loops' buffers are the studio's
     looper.reset();
+    table.prepare(sr, maxBlock);
+    tableIn.assign(size_t(2 * maxBlock), 0.f);
+    tableOut.assign(size_t(2 * maxBlock), 0.f);
     lossReturn.reset();
     for (auto& g : groupIns) for (auto& f : g) f.prepare(sr, true, true, true);
     for (auto& g : lossIns) for (auto& f : g) f.prepare(sr, true, true, true);
