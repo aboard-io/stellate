@@ -27,11 +27,12 @@ struct Clock;
 class InsertProc;
 
 namespace drone {
-constexpr int VOICES = 4, MODULES = 8, NODES = VOICES + MODULES, LFOS = 12, INSERTS = 16, BANDS = 12, KNOBS = 7;
+constexpr int VOICES = 4, MODULES = 8, NODES = VOICES + MODULES, LFOS = 12, INSERTS = 16, BANDS = 13, FILTERS = 18, KNOBS = 7;
 // the inserts' lines. PARTS: the inserts, then the bank. From the voices, the feedback's own output and the parts, into the parts and OUT
 constexpr int TRAY = 8, PARTS = INSERTS + 1, BANK = INSERTS, OUT = PARTS, SOURCES = VOICES + 1 + PARTS, SINKS = PARTS + 1;
 constexpr int BLOCK = 64, LAG = 64, MOST_RATIOS = 256;
-extern const float BAND_HZ[BANDS];
+extern const float FILTER_HZ[FILTERS]; // (half an octave apart. The first six are one band, LOW, under 125 Hz: so a flat bank is flat to 15 Hz, and no offset passes)
+inline int bandOf(int filter) { return filter < 6 ? 0 : filter - 5; }
 enum Kind { STRING, HOWL, ECHO, FOLD, SHIFT, RING, BREATH, KINDS };
 extern const char* const KIND_NAMES[KINDS];
 

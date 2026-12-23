@@ -96,6 +96,13 @@ void lines() {
         Rig q(state(d0 + "70}", sine)); q.key(true); q.run(5); q.set(state(d0 + "30}", sine)); q.run(3); q.set(state(d0 + "90}", sine)); q.run(3);
         check(corner(q.l, 5, 11) < 2.5 * corner(q.l, 3, 5) + 0.002, "its time moves without a click: " + n2(corner(q.l, 5, 11)) + " beside " + n2(corner(q.l, 3, 5)));
     }
+    { // the bank, flat, against no bank: the same from 16 Hz up, and OUT takes nothing off the lowest
+        const std::string sine = "{\"ratio\":4,\"level\":60,\"cube\":\"BASICS\",\"x\":0,\"y\":0,\"z\":0}", past = "\"wires\":[{\"from\":\"v1\",\"to\":\"out\",\"amt\":100}]";
+        const auto at = [&](const std::string& more, int key) { Rig g(state("\"level\":50" + more, sine)); g.key(true, key); g.run(5); return 20 * std::log10(rms(g.l, 3, 5)); };
+        double lo = 99, hi = -99, out = 0; for (int key : { 12, 19, 24, 28, 31, 36, 43, 48, 60, 72, 84 }) { const double d = at("", key) - at("," + past, key); lo = std::min(lo, d); hi = std::max(hi, d); }
+        out = at("," + past, 12) - at("," + past, 60); check(hi - lo < 3, "the bank is flat from 16 Hz: within " + n2(hi - lo) + " dB"); check(std::fabs(out) < 0.4, "16 Hz leaves OUT as 260 Hz does: " + n2(out) + " dB");
+        Rig g(state("\"ties\":[{\"from\":\"v1\",\"to\":\"v1\",\"amt\":90},{\"from\":\"v1\",\"to\":\"v2\",\"amt\":90}],\"level\":90," + past)); g.key(true); g.run(8); double sum = 0; for (size_t i = 3 * 48000; i < g.l.size(); ++i) sum += g.l[i]; check(std::fabs(sum / double(g.l.size() - 3 * 48000)) < 0.001, "and no offset does");
+    }
     differs("a voice past the bank", "\"wires\":[{\"from\":\"v1\",\"to\":\"out\",\"amt\":100}]");
     differs("the bank through the second tray, and back into the first", "\"inserts\":[{\"id\":1,\"type\":\"DRIVE\",\"p\":[90,60,50,60]},{\"id\":9,\"type\":\"CRUSHER\",\"p\":[70,60,50,50]}],\"wires\":[{\"from\":\"bank\",\"to\":\"i9\",\"amt\":100},{\"from\":\"i9\",\"to\":\"i1\",\"amt\":100},{\"from\":\"i9\",\"to\":\"out\",\"amt\":80}]");
     differs("a voice through an insert", two + "{\"from\":\"v1\",\"to\":\"i1\",\"amt\":100}]");
@@ -133,7 +140,7 @@ std::string wildState() {
     auto list = [&](const char* name, int n, auto f) { o += std::string(",\"") + name + "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; o += f(i); } o += ']'; };
     const auto node = [&] { const int k = below(12); return k < 4 ? "v" + std::to_string(k + 1) : "f" + std::to_string(k - 3); };
     const auto src = [&] { const int k = below(12); return k < 4 ? "v" + std::to_string(k + 1) : k == 4 ? std::string("fb") : k == 5 ? std::string("bank") : "i" + std::to_string(1 + below(12)); };
-    list("bank", 12, [&](int) { return num(0, 100); });
+    list("bank", 13, [&](int) { return num(0, 100); });
     list("voices", 4, [&](int) { return "{\"ratio\":" + num(0, 25) + ",\"fine\":" + num(-50, 50) + ",\"level\":" + num(0, 100) + ",\"pan\":" + num(-100, 100) + ",\"noise\":" + num(0, 100) + ",\"color\":" + num(0, 4) + ",\"x\":" + num(0, 127) + ",\"y\":" + num(0, 127) + ",\"z\":" + num(0, 127) + ",\"orbit\":" + std::to_string(below(2)) + ",\"back\":" + std::to_string(below(2)) + ",\"size\":" + num(0, 100) + ",\"stretch\":" + num(0, 95) + ",\"turn\":" + num(0, 360) + ",\"tilt\":" + num(-90, 90) + ",\"period\":" + num(0, 100) + ",\"start\":" + num(0, 360) + ",\"mute\":" + std::to_string(below(6) == 0) + ",\"cube\":\"" + SETS[below(6)] + "\"}"; });
     list("modules", 8, [&](int) { return std::string("{\"kind\":\"") + drone::KIND_NAMES[below(drone::KINDS)] + "\",\"tune\":" + num(-36, 36) + ",\"tone\":" + num(0, 100) + ",\"level\":" + num(0, 100) + "}"; });
     list("lfos", 12, [&](int) { return "{\"shape\":" + std::to_string(below(14)) + ",\"rate\":" + num(-48, 127) + ",\"div\":" + std::to_string(below(3) ? 0 : below(21)) + ",\"depth\":" + num(0, 100) + ",\"phase\":" + num(0, 360) + ",\"table\":\"DRAWN\",\"x\":" + num(0, 127) + "}"; });

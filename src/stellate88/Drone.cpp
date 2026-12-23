@@ -12,7 +12,7 @@
 
 namespace s88 {
 namespace drone {
-const float BAND_HZ[BANDS] = { 125, 175, 250, 350, 500, 700, 1000, 1400, 2000, 2800, 4000, 5600 };
+const float FILTER_HZ[FILTERS] = { 15.6f, 22, 31.2f, 44, 62.5f, 88, 125, 175, 250, 350, 500, 700, 1000, 1400, 2000, 2800, 4000, 5600 };
 const char* const KIND_NAMES[KINDS] = { "STRING", "HOWL", "ECHO", "FOLD", "SHIFT", "RING", "BREATH" };
 
 namespace {
@@ -201,8 +201,8 @@ struct Unit::State {
     InsertSlot slot[INSERTS], hallSlot;
     float live[INSERTS] = {};  // 0..1: in the design now, glided, so one taken away fades
     float buf[SOURCES][2][BLOCK] = {}, hist[PARTS][2][2 * LAG] = {}, sum[2][BLOCK] = {}, mix[2][BLOCK] = {};
-    struct Band { float a1 = 0, a2 = 0, a3 = 0, k = 1, ic[2][2] = {}; } band[BANDS];
-    float env0 = 0, env1 = 0;
+    struct Band { float a1 = 0, a2 = 0, a3 = 0, k = 1, ic[2][2] = {}; } band[FILTERS];
+    float env0 = 0, env1 = 0, still[2][2] = {}; // (still: the offset on its way out, let go under 2 Hz; again after the limit, which makes one of a lopsided wave)
     // the delay: a line a side, each side's feedback into the other. Its time slides, at no more than 3/4 of a second a second,
     // so what is in it bends in pitch and never jumps. In the loop: under 1 in gain, and bent under full scale
     struct Echo { std::vector<float> line[2]; int w = 0; double len = 0, len1 = 0, speed = 0; float back = 0, back1 = 0, lpK = 1, lpK1 = 1, lp[2] = {}, dc[2] = {}; } echo;
@@ -214,7 +214,7 @@ struct Unit::State {
         for (auto& l : echo.line) l.assign(size_t(sr * ECHO_MOST) + 8, 0.f);
         for (auto& m : mod) m.line.assign(size_t(sr * 1.6) + 8, 0.f);
         for (int k = 0; k < VOICES; ++k) voice[k].rs = hash32(0xD20Eu, uint32_t(k)) | 1u;
-        for (int k = 0; k < BANDS; ++k) { const double g = s88m::tan(TAU / 2 * std::min(double(BAND_HZ[k]) / sr, 0.45)), q = 0.3125; band[k].k = float(q); band[k].a1 = float(1 / (1 + g * (g + q))); band[k].a2 = float(g * band[k].a1); band[k].a3 = float(g * band[k].a2); }
+        for (int k = 0; k < FILTERS; ++k) { const double g = s88m::tan(TAU / 2 * std::min(double(FILTER_HZ[k]) / sr, 0.45)), q = 0.3125; band[k].k = float(q); band[k].a1 = float(1 / (1 + g * (g + q))); band[k].a2 = float(g * band[k].a1); band[k].a3 = float(g * band[k].a2); }
         hallSlot.type = INS_HALL; hallSlot.p[0] = 85; hallSlot.p[1] = 20; hallSlot.p[2] = 45; hallSlot.p[3] = 90;
         auto* h = new InsertProc(); h->prepare(sr, true, true, true); h->provision(INS_HALL); hall.store(h, std::memory_order_release);
     }
@@ -222,7 +222,7 @@ struct Unit::State {
         for (auto& m : mod) { std::fill(m.line.begin(), m.line.end(), 0.f); m.dc = m.lp = m.env = m.ic1 = m.ic2 = m.apLag = 0; m.gain = 1; std::memset(m.ap, 0, sizeof m.ap); }
         for (auto& l : echo.line) std::fill(l.begin(), l.end(), 0.f);
         for (auto& o : orbit) o.ear.reset();
-        echo.lp[0] = echo.lp[1] = echo.dc[0] = echo.dc[1] = 0;
+        echo.lp[0] = echo.lp[1] = echo.dc[0] = echo.dc[1] = 0; std::memset(still, 0, sizeof still);
         std::memset(out, 0, sizeof out); std::memset(hist, 0, sizeof hist);
         for (auto& v : voice) v.pm = v.brown = v.p0 = v.p1 = v.p2 = v.lastP = v.lastW = 0;
         for (auto& b : band) std::memset(b.ic, 0, sizeof b.ic);
@@ -565,8 +565,8 @@ struct Unit::State {
             for (int j = 0; j < n; ++j) {
                 const float u = float(at0 + j + 1) * (1.f / BLOCK), d = w[O_DRIVE] + (v[O_DRIVE] - w[O_DRIVE]) * u, g = 1 + 14 * d * d, x = clampf(sum[ch][j], -8, 8);
                 const float y = x + (bend(x * g) * (back0 + (back1 - back0) * u) - x) * std::min(1.f, d * 2.5f);
-                float z = 0;
-                for (int b = 0; b < BANDS; ++b) { Band& B = band[b]; float* ic = B.ic[ch]; const float v3 = y - ic[1], v1 = B.a1 * ic[0] + B.a2 * v3, v2 = ic[1] + B.a2 * ic[0] + B.a3 * v3; ic[0] = 2 * v1 - ic[0]; ic[1] = 2 * v2 - ic[1]; z += v1 * B.k * loud(w[b] + (v[b] - w[b]) * u); }
+                float z = 0, open[BANDS]; for (int b = 0; b < BANDS; ++b) open[b] = loud(w[b] + (v[b] - w[b]) * u);
+                for (int b = 0; b < FILTERS; ++b) { Band& B = band[b]; float* ic = B.ic[ch]; const float v3 = y - ic[1], v1 = B.a1 * ic[0] + B.a2 * v3, v2 = ic[1] + B.a2 * ic[0] + B.a3 * v3; ic[0] = 2 * v1 - ic[0]; ic[1] = 2 * v2 - ic[1]; z += v1 * B.k * open[bandOf(b)]; }
                 sum[ch][j] = z;
             }
         }
@@ -577,10 +577,10 @@ struct Unit::State {
         delay(n, at0);
         hallSlot.mix = v[O_SPACE] * 60;
         if (InsertProc* h = hall.load(std::memory_order_acquire)) h->process(hallSlot, mix[0], mix[1], n, clk, 0xD0Eu, &c);
-        float pk = 0;
+        float pk = 0; const float slow = float(1 - s88m::exp(-TAU * 2 / sr));
         for (int j = 0; j < n; ++j) {
             const float u = float(at0 + j + 1) * (1.f / BLOCK), g = loud(w[O_LEVEL] + (v[O_LEVEL] - w[O_LEVEL]) * u) * 1.1f;
-            for (int ch = 0; ch < 2; ++ch) { float x = mix[ch][j] * g; const float a = std::fabs(x); if (a > 0.6f) x = std::copysign(0.6f + 0.35f * bend((a - 0.6f) / 0.35f), x); mix[ch][j] = x; pk = std::max(pk, std::fabs(x)); }
+            for (int ch = 0; ch < 2; ++ch) { float* dc = still[ch]; dc[0] += (mix[ch][j] - dc[0]) * slow; float x = (mix[ch][j] - dc[0]) * g; const float a = std::fabs(x); if (a > 0.6f) x = std::copysign(0.6f + 0.35f * bend((a - 0.6f) / 0.35f), x); dc[1] += (x - dc[1]) * slow; x -= dc[1]; mix[ch][j] = x; pk = std::max(pk, std::fabs(x)); }
         }
         if (!std::isfinite(pk) || !std::isfinite(mix[0][n - 1] + mix[1][n - 1])) { empty(); return; }
         for (int j = 0; j < n; ++j) { L[j] += mix[0][j]; R[j] += mix[1][j]; }

@@ -13,7 +13,9 @@ const M = () => root.S88;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), clone = x => JSON.parse(JSON.stringify(x));
 const D = { VOICES: 4, MODULES: 8, LFOS: 12, INSERTS: 16, TRAY: 8 };
 
-D.BANDS = [125, 175, 250, 350, 500, 700, 1000, 1400, 2000, 2800, 4000, 5600];
+// the filter bank: LOW, everything under them, and twelve bands half an octave apart
+D.BANDS = [88, 125, 175, 250, 350, 500, 700, 1000, 1400, 2000, 2800, 4000, 5600];
+D.bandName = (b, unit) => (!b ? 'LOW' : D.BANDS[b] < 1000 ? D.BANDS[b] + (unit ? ' Hz' : '') : D.BANDS[b] / 1000 + (unit ? ' kHz' : 'k'));
 D.NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 // the cubes that need no instrument card (docs/CUBE.md)
 D.CUBES = ['VOWEL CUBE', 'ANALOG CUBE', 'DIGITAL CUBE', 'FM CUBE', 'ORGAN CUBE', 'FORMANT CUBE', 'SYNC CUBE', 'SAMPLED CUBE'];
@@ -97,7 +99,7 @@ D.control = (s, id) => {
   const m = /^([a-z]+)(\d*)\.(\w+)$/.exec(id); if (!m) return null; const n = +m[2] - 1, key = m[3];
   if (m[1] === 'delay') return !m[2] && DELAY[key] ? make(s.delay, key, id, 'DELAY', DELAY[key]) : null;
   if (m[1] === 'orbit') return !m[2] && ORBITS[key] ? make(s.orbit, key, id, 'ORBIT', ORBITS[key]) : null;
-  if (m[1] === 'bank') { const b = +key - 1; return b >= 0 && b < 12 ? make(s.bank, b, id, '', [D.BANDS[b] < 1000 ? D.BANDS[b] + ' Hz' : D.BANDS[b] / 1000 + ' kHz', 0, 100, 1, pct, 50]) : null; }
+  if (m[1] === 'bank') { const b = +key - 1; return b >= 0 && b < D.BANDS.length ? make(s.bank, b, id, '', [D.bandName(b, 1), 0, 100, 1, pct, 50]) : null; }
   if (m[1] === 'v' && s.voices[n] && VOICE[key]) { const d = VOICE[key].slice(), v = s.voices[n]; if (key === 'ratio') { const p = D.tuning(s).pitches; d[2] = p.length - 1; d[4] = i => p[clamp(Math.round(i), 0, p.length - 1)][0]; d[5] = D.tuning(s).home; d[6] = pitched(p); } return make(v, key, id, 'VOICE ' + (n + 1), d); }
   if (m[1] === 'f' && s.modules[n] && MODULE[key]) return make(s.modules[n], key, id, 'FEEDBACK ' + (n + 1), MODULE[key]);
   if (m[1] === 'lfo' && s.lfos[n] && LFO[key]) return make(s.lfos[n], key, id, 'LFO ' + (n + 1), LFO[key]);
@@ -140,7 +142,7 @@ D.state = o => {
   const s = { preset: o.preset || '', root: 2, oct: 2, tuning: 'just', glide: 30, drive: 0, space: 50, level: 80, feed: 80, spread: 0, delay: D.delay(o.delay), orbit: D.orbits(o.orbit) };
   for (const k of ['root', 'oct', 'glide', 'drive', 'space', 'level', 'feed', 'spread']) if (Number.isFinite(o[k])) s[k] = o[k];
   s.root = clamp(Math.round(s.root), 0, 11); s.oct = clamp(Math.round(s.oct), 0, 5); s.tuning = T.get(o.tuning).id;
-  s.bank = Array.from({ length: 12 }, (_, i) => clamp((o.bank || [])[i] ?? 50, 0, 100));
+  s.bank = Array.from(D.BANDS, (_, i) => clamp((o.bank || [])[i] ?? 50, 0, 100));
   s.voices = [0, 1, 2, 3].map(i => D.voice((o.voices || [])[i], i)); s.modules = Array.from({ length: 8 }, (_, i) => D.module((o.modules || [])[i], i));
   s.lfos = Array.from({ length: 12 }, (_, i) => D.lfo(Object.assign({ shape: START[i][0], rate: D.rateOf(START[i][1]) }, (o.lfos || [])[i])));
   s.inserts = []; for (const x of o.inserts || []) if (x.id >= 1 && x.id <= 16 && !s.inserts.some(q => q.id === x.id) && M().INSERT_TYPES.some(t => t.name === x.type && t.name !== 'OFF')) s.inserts.push(D.insert(x.type, x.id, x));

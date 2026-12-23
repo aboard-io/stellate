@@ -16,7 +16,7 @@ instrument like any other (`S88Hosts.saveState`), so a track can have it too; it
 
 ## The state
 
-    { preset, root, oct, tuning, glide, drive, space, level, feed, spread, bank: [12],
+    { preset, root, oct, tuning, glide, drive, space, level, feed, spread, bank: [13],
       delay:   { time, div, feedback, tone, mix },
       orbit:   { for, speed, doppler },                    for: PHONES or SPEAKERS
       voices:  [{ cube, x, y, z, ratio, fine, level, pan, noise, color, mute, solo,
@@ -48,6 +48,11 @@ much of it is heard, as the source `fb`. FEEDBACK scales every line; 80 is as dr
 
 Sound that is not wired goes onward: voices, feedback and tray one into the filter bank, the bank and tray two to OUT. A wire from a
 source replaces that, even at 0. A line that closes a loop is a delay of 64 samples, bent the same way, so a loop is bounded.
+
+The bank is LOW and twelve bands from 125 Hz to 5.6 kHz, half an octave apart, each a band-pass of Q 3.2, added up. LOW is six more of
+the same (15.6 to 88 Hz) under one fader, not a low-pass: a low-pass beside these bands is half a turn out of step with them where they meet, and leaves a hole of
+10 dB there. So a flat bank is flat within about a decibel from 16 Hz to 5 kHz, and it falls above: -3 dB at 8 kHz, -10 at 12. DRIVE is before
+it, so the lowest notes are driven too. OUT lets go of any offset, before its limit and after, under 2 Hz: 16 Hz loses 0.1 dB.
 
 ## Orbits
 

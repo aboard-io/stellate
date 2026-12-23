@@ -221,6 +221,6 @@
 @media (max-width: 900px) { .dl .dl-fb { grid-template-columns: minmax(0, 1fr); } .dl-ring { max-width: 540px; } .dl-lfo-row { grid-template-columns: 150px minmax(0, 1fr); } .dl-goes { grid-column: 1 / -1; } .dl-pics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .dl-voices, .dl-lfo-row { grid-template-columns: minmax(0, 1fr); } .dl-pics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dl-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); flex-basis: 100%; } .dl-rack h3 { display: none; } .dl-lfo { height: 40px; } .dl-lfo-face { flex-basis: 50%; }
-  .dl-prog, .dl-set > .k-group:has(.lab-piano) { flex: 1 1 100%; } .dl-set .lab-piano { width: 100%; } .dl-ins { width: 100%; } .dl-mods { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dl-shelf .dl-goes-t { flex-basis: 100%; } .dl-bands { justify-content: flex-start; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dl-prog, .dl-set > .k-group:has(.lab-piano) { flex: 1 1 100%; } .dl-set .lab-piano { width: 100%; } .dl-ins { width: 100%; } .dl-mods { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dl-shelf .dl-goes-t { flex-basis: 100%; } .dl-bands { justify-content: flex-start; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 }
 @media (pointer: coarse) { .dl-amt { min-height: 28px; } .dl-lfo { height: 44px; } .dl-out { min-height: 40px; } .dl-lfo .dl-jack { flex-basis: 28px; } }

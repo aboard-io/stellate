@@ -54,7 +54,7 @@
   {"name": "TONE", "range": "0 to 100 %", "about": "Sets how bright a feedback module is.", "tip": "TONE."},
   {"name": "+ INSERT", "about": "Puts an effect in the tray."},
   {"name": "OUT", "about": "Takes the sound of an insert in hand: drop it on another insert to join them."},
-  {"name": "FILTER BANK", "range": "0 to 100 %", "about": "Sets the level of one of 12 bands, from 125 Hz to 5.6 kHz."},
+  {"name": "FILTER BANK", "range": "0 to 100 %", "about": "Sets the level of LOW, all that is under 125 Hz, or of one of 12 bands from 125 Hz to 5.6 kHz."},
   {"name": "FINAL MIX", "range": "0 to 100 %", "about": "Sets how much of each part goes straight out."}
  ]
 }

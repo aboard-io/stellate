@@ -86,7 +86,7 @@ test('an LFO on anything, a line, an insert, a colour of noise: each is heard', 
 test('patches thrown together at random: finite and under the limiter', async () => {
   let seed = 7; const r = () => (seed = (seed * 48271) % 2147483647) / 2147483647, pick = a => a[Math.floor(r() * a.length)], h = () => r() * 100;
   for (let n = 0; n < 12; ++n) {
-    const s = D.state({ tuning: pick(T.LIST).id, drive: h(), space: h(), level: 100, feed: 100, delay: { time: h(), div: Math.floor(r() * 16), feedback: 100, tone: h(), mix: h() }, spread: h(), bank: Array.from({ length: 12 }, h) }); for (let k = 0; k < 8; ++k) D.addInsert(s, pick(D.EFFECTS()), 1 + (k & 1));
+    const s = D.state({ tuning: pick(T.LIST).id, drive: h(), space: h(), level: 100, feed: 100, delay: { time: h(), div: Math.floor(r() * 16), feedback: 100, tone: h(), mix: h() }, spread: h(), bank: Array.from({ length: 13 }, h) }); for (let k = 0; k < 8; ++k) D.addInsert(s, pick(D.EFFECTS()), 1 + (k & 1));
     s.voices.forEach(v => Object.assign(v, { ratio: Math.floor(r() * D.tuning(s).pitches.length), cube: pick(D.CUBES), x: h(), y: h(), z: h(), noise: h(), color: r() * 4, level: 100 })); s.modules.forEach(m => Object.assign(m, { kind: pick(D.MODULE_KINDS)[0], tune: r() * 72 - 36, tone: h(), level: h() }));
     for (let k = 0; k < 24; ++k) D.tie(s, pick(D.NODES), pick(D.NODES), h()); for (let k = 0; k < 20; ++k) D.wire(s, pick(D.sources(s)), pick(['bank', 'out', ...s.inserts.map(x => 'i' + x.id)]), h());
     const ids = H.get('drone').params(s).map(p => p.key); for (let k = 0; k < 40; ++k) D.connect(s, 1 + Math.floor(r() * 12), pick(ids), r() * 200 - 100); s.lfos.forEach(l => { l.shape = pick([0, 3, 4, 6, 7, 9, 13]); l.rate = r() * 175 - 48; });
