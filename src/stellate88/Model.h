@@ -943,6 +943,7 @@ struct Song {
     std::vector<NoteProg> notes; // the same designs' note programs (49, MANGLER DESIGN): its USER mangles' (song.micro[i].nm), index for index
     std::vector<mc::Prog> waves; // and their voice programs (52, LIVE: song.micro[i].wave; not ok where a design has none), index for index
     std::vector<std::array<float, 3>> waveSet; // and a voice design's three settings (defaults[1..3], 0..100): KNOBs 2 to 4
+    std::vector<float> waveJuice; // (Juice.h) how far from perfect a rack is, 0..1
     std::vector<float> waveGain; // and the gain its print was scaled by (its loudest point full): LIVE played as loud
     double bpm = 120;
     double swing = 50;

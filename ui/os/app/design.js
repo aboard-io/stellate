@@ -595,6 +595,8 @@ C.defs('design', [
     when: (c, a) => okPatch(c) && /^[A-Z0-9 ]{1,12}$/.test(String(a.name || '').toUpperCase()) && /^[a-z]{1,8}$/.test(String(a.style || '')), whyNot: c => okPatch(c) ? 'A name of 12 letters and a style' : NO_PATCH,
     gen: () => ({ name: 'GREY', style: 'east', value: { plate: '#333', ink: '#fff' } }),
     run: (c, a) => editGraph(c, g => R88.addLook(g, a)) },
+  // how much of a real rack's parts is in the sound (src/stellate88/Juice.h): 0 none .. 100
+  { id: 'design.juice', args: { amount: 'num' }, label: 'JUICE', noIcon: 'script declaration', tip: 'Set how much the rack drives, drifts and gives', when: okPatch, whyNot: NO_PATCH, gen: (c, r) => ({ amount: rnd(r, 101) }), run: (c, a) => editGraph(c, (/** @type {any} */ g) => { g.juice = Math.max(0, Math.min(100, Number(a.amount) || 0)); }) },
   { id: 'design.addMenu', args: { open: 'fn?' }, label: 'ADD NODE', icon: 'plus', when: okPatch, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Add node', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'design.select', args: { id: 'str' }, label: 'NODE', icon: 'hand', when: (c, a) => !a.id || okNode(c, a), tip: 'Select node', gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id } : null; },
     run: (c, a) => { U.design.sel = String(a.id || ''); } },
@@ -806,6 +808,7 @@ A.rackScript = p => {
   if (pixel || dsp) return out.join('\n')+'\n';
   if (tool === 'VOICE') (g.defaults || []).forEach((v, i) => { if (v !== (i ? 50 : 0)) out.push('design.setting k=' + i + ' value=' + v); });
   for (const l of g.looks || []) out.push('design.look name=' + q(l.name) + ' style=' + q(l.style) + ' value=' + face(Object.fromEntries(Object.entries(l).filter(([k]) => k !== 'name' && k !== 'style'))) + (g.look === l.name ? ' wear=true' : ''));
+  const juice = /** @type {any} */ (g).juice; if (juice != null) out.push('design.juice amount=' + num(juice));
   let mod = '';
   for (const n of g.nodes) {
     const T = NTs[n.type]; if (!T) continue;

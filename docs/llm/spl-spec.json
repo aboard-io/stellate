@@ -3782,6 +3782,10 @@
       "k",
       "value"
     ],
+    "design.juice": [
+      "amount",
+      "value"
+    ],
     "design.knob": [
       "k",
       "start",

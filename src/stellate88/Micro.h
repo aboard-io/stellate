@@ -92,6 +92,8 @@ public:
     // (THE RACKS) which voice this machine is (DRIFT wanders differently in each), and the song's scale for QUANT (a
     // bit a pitch class from the key; the key 0..11)
     void setVoice(uint32_t v) { salt = v; }
+    // (Juice.h) how far from perfect a rack's oscillators and ladders are, 0 (none, to the bit) .. 1; HZ the engine's rate
+    void setJuice(double j, double hz) { juice = j; hertz = hz; }
     void setScale(int mask, int key) { scaleMask = (mask & 0xFFF) ? (mask & 0xFFF) : 0xFFF; scaleKey = ((key % 12) + 12) % 12; }
     // (THE RACKS) the voice's key, for KNOTE: its gate (1 held, 0 let go) and velocity (0..1); 1 and 1 until told
     void setNote(double g, double v) { gate = g; vel = v; }
@@ -178,9 +180,14 @@ private:
     double seen[KIN + 3 + NKNOB - 4] = {}; // the inputs when the hoisted last ran (and the gate, the velocity, the track's note, P5..P16)
     bool fresh = true;             // (all of them to run)
     // (retune) what is on its way: an instruction's number (AT its place) or a scalar register (AT -1 less it)
-    static constexpr int GLIDE_EVERY = 32, GLIDE_STEPS = 75; // (50 ms at 48 kHz)
+    double juice = 0, hertz = 48000;
+    struct Osc { double off = 0, y = 0, aim = 0, pace = 1; uint32_t s = 0; int left = 0, turn = 0; bool met = false; };
+    double wander(Osc& o, int which, double hz, double pit, double& ph);
+    static constexpr int NOSC = 24; // (the oscillators of a program that run free; one past them is perfect)
+    Osc osc[NOSC];
+    static constexpr int GLIDE_EVERY = 32, GLIDE_STEPS = 75, GLIDES = 96; // (50 ms at 48 kHz; more moved at once than GLIDES go at once)
     struct Glide { int at = 0; double from = 0, to = 0; bool now = false; };
-    Glide gl[MAXLIVE + NK], old[MAXLIVE + NK];
+    Glide gl[GLIDES], old[GLIDES];
     int glides = 0, gone = 0, wait = 0;
     void glideStep();
     void glideEnd();

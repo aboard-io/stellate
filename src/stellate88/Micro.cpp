@@ -449,6 +449,7 @@ void Machine::prepare(double rate) {
 
 void Machine::reset() {
     glideEnd();
+    for (Osc& o : osc) o.met = false;
     std::memset(B, 0, sizeof B);
     std::memset(S, 0, sizeof S);
     std::memcpy(K, pr.init, sizeof K);
@@ -512,11 +513,13 @@ bool Machine::retune(const Prog& p) {
         const double from = pr.code[i].imm, to = p.code[i].imm;
         if (from == to) continue;
         if (OPS[p.code[i].op].immMax > 0 || p.code[i].op == KNOTE) { pr.code[i].imm = to; again = true; continue; }
+        if (n >= GLIDES) { pr.code[i].imm = to; again = true; continue; }
         gl[n++] = { int(i), from, to, whole(from) && whole(to) };
     }
     for (int r = 0; r < NK; ++r) {
         if (pr.init[r] == p.init[r]) continue;
         pr.init[r] = p.init[r];
+        if (n >= GLIDES) { if (!isInput(r) && r >= KIN) K[r] = p.init[r]; continue; }
         if (!isInput(r) && r >= KIN) gl[n++] = { -1 - r, K[r], p.init[r], jump[r] || (whole(K[r]) && whole(p.init[r])) };
     }
     // (a register still on its way from the last turn, whose knob rests now: on to where it was going)
@@ -531,6 +534,23 @@ bool Machine::retune(const Prog& p) {
     glides = n; gone = 0; wait = 0;
     glideStep();
     return true;
+}
+
+// (JUICE) an oscillator that is heard runs free: from wherever it was when the key went down, a few cents its own way and
+// wandering a few more. One slower than can be heard keeps time. HZ its pitch at PIT 0; what its pace is times
+double Machine::wander(Osc& o, int which, double hz, double pit, double& ph) {
+    const auto next = [&] { o.s = o.s * 1664525u + 1013904223u; return double(o.s >> 8) / double(1 << 23) - 1; };
+    if (o.met && --o.left > 0) return o.pace;
+    const bool heard = std::fabs(hz * pow2(pit)) > 25;
+    if (!o.met) {
+        o.met = true; o.s = ((salt + 1) * 2654435761u) ^ ((uint32_t(which) + 1) * 2246822519u); next();
+        o.off = next(); o.y = next(); o.aim = next(); o.turn = 0;
+        const double at = 0.5 + 0.5 * next(); if (heard && at < 1) ph = at;
+    }
+    if (--o.turn <= 0) { o.aim = next(); o.turn = int(0.5 * hertz / 64); }
+    o.y += (o.aim - o.y) * (2.5 * 64 / hertz);
+    o.left = 64; // (samples)
+    return o.pace = heard ? 1 + juice * (0.0045 * o.off + 0.0030 * o.y) : 1; // (eight cents and five, at the most)
 }
 
 // the next step of what is on its way, every GLIDE_EVERY samples
@@ -716,7 +736,7 @@ void Machine::decode() {
         case DCUBIC: case DTAP: x.p = &L[in.b]; break;
         case DWRITE: x.p = &L[in.d]; break;
         case NATIVE: x.p = N[int(in.imm)].get(); x.x[0] = R[in.a + 1]; x.x[1] = R[in.d + 1]; x.k = &K[in.b]; break;
-        case BVCO: x.x[0] = R[(q >> 4) & 15]; x.x[1] = R[(q >> 8) & 15]; x.x[2] = R[(q >> 12) & 15]; break;
+        case BVCO: for (const Ins* p = pr.code.data(); p < &in; ++p) x.n += p->op == BVCO && x.n < 255; x.x[0] = R[(q >> 4) & 15]; x.x[1] = R[(q >> 8) & 15]; x.x[2] = R[(q >> 12) & 15]; break;
         case BSTEP: case BLADDER: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15]; break;
         case BFOLD: case BSH: case BLPG: x.x[0] = R[q & 15]; break;
         case DLOOP: case BCOMB: x.p = &L[q & 3]; x.x[0] = R[(q >> 4) & 15]; break;
@@ -1159,7 +1179,8 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             const double* pw = xi.x[2];
             double* k = &K[in.b];
             double ph = k[0], z = k[1], sp = k[2];
-            const double base = k[3] / sr, amt = k[4];
+            double base = k[3] / sr; const double amt = k[4];
+            if (juice > 0 && live && xi.n < NOSC) base *= wander(osc[xi.n], xi.n, base * hertz, a[0], ph);
             for (int i = 0; i < m; ++i) {
                 const double pit = a[i], s = sy[i];
                 if (!(pit == xi.c[0])) { xi.c[0] = pit; xi.c[1] = pow2(pit); } // (2^pitch: kept while the pitch holds)
@@ -1216,7 +1237,8 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             const double* rs = xi.x[1];
             double* k = &K[in.b];
             double s1 = k[0], s2 = k[1], s3 = k[2], s4 = k[3], y = k[4];
-            const double drive = k[5], w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr; // (4.8 Hz at 48 kHz; a voice's rate is a cycle, its Hz a harmonic)
+            const double hard = live ? 1 + 0.5 * juice : 1, soft = live && juice > 0 ? 1 / (1 + 0.46 * juice) : 1; // (JUICE: driven harder, and as loud)
+            const double drive = k[5] * hard, w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr; // (4.8 Hz at 48 kHz; a voice's rate is a cycle, its Hz a harmonic)
             double* c = xi.c; // (its cutoff, resonance and rate when last worked out, and G and kf: kept from call to call)
             double G = c[3], kf = c[4];
             for (int i = 0; i < m; ++i) {
@@ -1244,7 +1266,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
                     v = (y3 - s4) * G;
                     y = v + s4; s4 = y + v;
                 }
-                d[i] = y;
+                d[i] = y * soft;
             }
             if (std::fabs(s1) < 1e-30) s1 = 0; // (silence in: its memory to nothing, not down among the denormals)
             if (std::fabs(s2) < 1e-30) s2 = 0;

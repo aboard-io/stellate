@@ -1650,6 +1650,7 @@ void readDesign(Song& s, size_t i, const Json& m) {
     s.micro[i] = mc::fromJson(m); s.notes[i] = noteProgFromJson(m);
     s.waves[i] = m["wave"].isObject() ? mc::fromJson(m["wave"]) : mc::Prog();
     for (size_t k = 0; k < 3; ++k) s.waveSet[i][k] = float(m["defaults"][k + 1].num(50));
+    s.waveJuice[i] = std::clamp(float(m["juice"].num(0)), 0.f, 100.f) / 100;
     s.waveGain[i] = std::clamp(float(m["gain"].num(1)), 0.f, 1e4f);
 }
 bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, const std::vector<int>& sets) {
@@ -1706,7 +1707,7 @@ Song songFromJson(const Json& j0) {
     if (!current) migrated = foldTracks(migrateSong(j0));
     const Json& j = current ? j0 : migrated;
     s.name = j["name"].str("SONG");
-    if (j["micro"].isArray()) for (const Json& m : j["micro"].items()) { if (s.micro.size() < 256) { s.micro.emplace_back(); s.notes.emplace_back(); s.waves.emplace_back(); s.waveSet.emplace_back(); s.waveGain.emplace_back(); readDesign(s, s.micro.size() - 1, m); } }
+    if (j["micro"].isArray()) for (const Json& m : j["micro"].items()) { if (s.micro.size() < 256) { s.micro.emplace_back(); s.notes.emplace_back(); s.waves.emplace_back(); s.waveSet.emplace_back(); s.waveGain.emplace_back(); s.waveJuice.emplace_back(); readDesign(s, s.micro.size() - 1, m); } }
     s.bpm = std::clamp(j["bpm"].num(120), 20.0, 300.0);
     s.swing = std::clamp(j["swing"].num(50), 0.0, 100.0);
     s.swingDiv = j["swingDiv"].integer(16) == 8 ? 8 : 16;

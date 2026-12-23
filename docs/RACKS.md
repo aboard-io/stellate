@@ -26,6 +26,21 @@ one undo step.
   the sound glides there over 50 ms (`Machine::retune`). Switches and counts change at once. A rack keeps its loudness while a
   knob turns, so a level knob is heard as one.
 
+## Juice
+
+**JUICE** in the bar is what real parts do to a sound, 0 to 100, 50 as a rack ships. In SPL it is `design.juice amount=50`.
+It is saved with the rack. 0 is the rack without it, to the bit.
+
+- Every oscillator that is heard runs free: it starts anywhere in its cycle, a few cents its own way, and wanders. One
+  slower than 25 Hz keeps time, so clocks and sequences do.
+- The ladder filters are driven harder.
+- Each voice then goes through a transformer, a supply that gives a little, a stage that rounds more on one side, and an
+  exciter that makes the top a dark patch has not got (`src/stellate88/Juice.h`). The clean sound runs beside the driven one.
+- It is matched to the loudness of the rack without it. Measured over 20 racks at 50: 0.7 dB louder in the middle, from
+  -0.5 to 2; about 6 dB more from 4 to 8 kHz. It costs a voice up to 0.6% more of a core.
+
+A rack with no springs or repeats of its own is put in the song with a little of the first send (14), which the mixer shows.
+
 ## The cabinets
 
 | Cabinet | Modules | Patches |

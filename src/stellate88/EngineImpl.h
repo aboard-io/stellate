@@ -1,6 +1,7 @@
 // The engine's runtime state, shared by Engine.cpp (the sequencer, MIDI, the mix) and Synth.cpp (the
 // voices). Internal: nothing outside the engine includes this.
 #pragma once
+#include "Juice.h"
 #include "Antialias.h"
 #include "Capture.h"
 #include "StringBody.h"
@@ -90,6 +91,7 @@ struct OpState {
     mc::Machine* live = nullptr; // (52, LIVE) this voice's machine running the operator's design, or none (the print)
     float liveShape = 0;         //   SHAPE (KNOB 1): the table's X, 0..1, this block
     float liveG = -1;            //   how loud it is, on its way to its design's (-1: there at once)
+    Juice juice;                 //   what a rack's hardware does to it
     float liveX = 0, liveY = 0;  //   the high-pass that lets its average go
     float tpos[3] = {};
     // TABLE, moving: the operator's own point (its X Y Z and a lane) glided over ~15 ms (two lags) (a slider or a lane steps; the

@@ -4,23 +4,25 @@
 // it is patched to outside itself, a string's bow or a reed's breath, goes by its eight SENDs and comes back by its eight
 // RECVs (Micro: BSEND, BRECV), which are cables like any other.
 //
-// config: { prog: the program, gain, set: [KNOB 2, 3, 4], cube: 1 when they are its point, scale: its pitches a bit each, key }
+// config: { prog: the program, gain, juice, set: [KNOB 2, 3, 4], cube: 1 when they are its point, scale: its pitches a bit each, key }
 // A knob turned is the same program with other numbers in it: the slot is the same slot (Decl::shape), and each voice takes
 // them as it plays (Machine::retune).
 #include "Unit.h"
 #include "Maths.h"
 #include "Micro.h"
+#include "Juice.h"
 #include <cmath>
 
 namespace s88 {
 namespace unit {
 namespace {
 
-struct Config { mc::Prog prog; float gain = 1, set[3] = { 50, 50, 50 }; bool cube = false; int scale = 0xFFF, key = 0; };
+struct Config { mc::Prog prog; float gain = 1, juice = 0, set[3] = { 50, 50, 50 }; bool cube = false; int scale = 0xFFF, key = 0; };
 std::shared_ptr<const Config> readConfig(const Json& j) {
     auto c = std::make_shared<Config>();
     c->prog = mc::fromJson(j["prog"]);
     const double g = j["gain"].num(1); c->gain = std::isfinite(g) ? float(std::min(1000.0, std::max(0.0, g))) : 1.f;
+    c->juice = std::min(100.f, std::max(0.f, float(j["juice"].num(0)))) / 100;
     for (size_t i = 0; i < 3; ++i) c->set[i] = float(j["set"][i].num(50));
     c->cube = j["cube"].integer(0) != 0;
     c->scale = j["scale"].integer(0xFFF); c->key = j["key"].integer(0);
@@ -29,7 +31,7 @@ std::shared_ptr<const Config> readConfig(const Json& j) {
 
 struct Rack : Unit {
     enum { InA, Key, Tune, X, Y, Z_, K1, A1 = K1 + 12, inputs = A1 + 8 };
-    mc::Machine m; std::shared_ptr<const Config> made;
+    mc::Machine m; Juice juice; std::shared_ptr<const Config> made;
     NoteOn on; bool pending = false, bound = false;
     double ph = 0, inc = 0; float gain = 1, loud = -1, shape = 0, set[3] = {}, x[2] = {}, y[2] = {}; int quiet = 0;
     void reset() override { pending = false; bound = false; ph = 0; quiet = 0; x[0] = x[1] = y[0] = y[1] = 0; }
@@ -37,8 +39,8 @@ struct Rack : Unit {
     void control(const Block& b) override {
         const Config& c = b.data ? *static_cast<const Config*>(b.data) : *made;
         const bool fresh = !bound || (pending && !on.slur);
-        if (fresh) { loud = -1; bound = m.bindLive(c.prog); m.setVoice(on.seed); ph = 0; } else if (b.data) m.retune(c.prog);
-        pending = false;
+        if (fresh) { loud = -1; bound = m.bindLive(c.prog); m.setVoice(on.seed); ph = 0; juice.reset(); } else if (b.data) m.retune(c.prog);
+        pending = false; juice.set(c.juice, float(sr)); m.setJuice(juice.amount(), sr);
         gain = c.gain; shape = b.in[X] * 100;
         for (int i = 0; i < 3; ++i) set[i] = c.set[i];
         m.setScale(c.scale, c.key);
@@ -59,7 +61,7 @@ struct Rack : Unit {
         m.run(&w, &w, o, o + 1, 1, p, 120, 0, 0);
         // as loud as its print, its average let go (a 5 Hz high-pass), as a rack is played by an operator
         loud = loud < 0 ? gain : loud + (gain - loud) * .0008f;
-        const float a = std::isfinite(o[0]) ? std::min(4.f, std::max(-4.f, o[0] * loud)) : 0.f;
+        const float a = juice.tick(std::isfinite(o[0]) ? std::min(4.f, std::max(-4.f, o[0] * loud)) : 0.f);
         const float h = a - x[0] + y[0] * float(1 - 2 * 3.14159265 * 5 / sr);
         x[0] = a; y[0] = std::fabs(h) < 1e-20f ? 0.f : h;
         out[0] = out[1] = y[0];

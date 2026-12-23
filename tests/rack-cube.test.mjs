@@ -8,7 +8,7 @@ const C8 = window.S88RackCube;
 const HEAD = 'use "euro-systems"\nlet r = eurorack("T", 2, 104)\nlet k = keyed(r, "KEYS")\nlet v = amplifiers(r, "VCA")\nlet y = output2(r, "OUTPUT")\ncords([[k.gate, v.cv1], [v.out1, y.in1]])\n', TAIL = '\nplay(r, 200)\n';
 const make = async src => { const b = await R.run(HEAD + src + TAIL, { lib }); assert(b.ok, b.line + ': ' + b.error); assert(!b.built[0].entry.error, b.built[0].entry.error); return b.built[0]; };
 const mount = async x => { await init(3); assert(Doc.dispatch(R.mountOps(M.song, 1, x), { label: 'RACK' }) !== false); };
-const heard = async (song, secs = 1, key = 57, before) => { const e = await engine(song); if (before) before(e); e.call('noteOn', 1, key, 110); return e.play(secs); };
+const heard = async (song, secs = 1, key = 57, before) => { const s = clone(song); for (const m of s.micro || []) m.juice = 0; for (const t of s.tracks) t.sends = [0, 0, 0]; const e = await engine(s); if (before) before(e); e.call('noteOn', 1, key, 110); return e.play(secs); };
 /** the level of each of the first ten harmonics of HZ in X (an oscillator starts at a phase of its own in each program) */
 const levels = (x, hz) => Array.from({ length: 10 }, (_, i) => { const w = 2 * Math.PI * hz * (i + 1) / SR; let c = 0, s = 0; for (let j = 0; j < x.length; ++j) { const h = 0.5 - 0.5 * Math.cos(2 * Math.PI * j / x.length); c += h * x[j] * Math.cos(w * j); s += h * x[j] * Math.sin(w * j); } return Math.hypot(c, s) / x.length * 4; });
 const alike = (a, b, hz) => { const p = levels(a.subarray(4800), hz), q = levels(b.subarray(4800), hz), top = Math.max(...q); return Math.max(...p.map((v, i) => Math.abs(v - q[i]))) / top; };
@@ -62,7 +62,7 @@ test('how the key is played is a voltage, a voice at a time, on slots nothing el
   edit(g => { R.removeModule(g, 'TOUCH'); return g; }); assert.equal(M.song.tracks[1].patch.mod.filter(q => q.amt).length, 0, 'its routes go with it'); Doc.undo(); assert.equal(M.song.tracks[1].patch.mod.filter(q => q.amt).length, 3);
 });
 test('a key leant on moves its own voice, by MIDI poly pressure', async () => {
-  await mount(await make('let o = oscillator(r, "OSCILLATOR", 1)\nlet t = touch(r, "TOUCH")\ncords([[o.sine, v.in1], [t.pressure, o.voct]])')); const s = clone(M.song), ch = s.tracks[1].midiCh; s.tracks[1].mode = 0; const e = await engine(s);
+  await mount(await make('let o = oscillator(r, "OSCILLATOR", 1)\nlet t = touch(r, "TOUCH")\ncords([[o.sine, v.in1], [t.pressure, o.voct]])')); const s = clone(M.song), ch = s.tracks[1].midiCh; s.tracks[1].mode = 0; s.tracks[1].sends = [0, 0, 0]; for (const m of s.micro) m.juice = 0; const e = await engine(s);
   e.midi(0x90 | ch - 1, 57, 110); e.midi(0x90 | ch - 1, 64, 110); const lvl = (x, hz) => levels(x, hz)[0], low = e.play(0.6).subarray(9600); assert(lvl(low, 220) > 0.01 && lvl(low, 329.63) > 0.01 && lvl(low, 440) < 0.003);
   e.midi(0xA0 | ch - 1, 57, 127); e.play(0.3); const y = e.play(0.5); assert(lvl(y, 440) > 0.01, 'an octave up'); assert(lvl(y, 329.63) > 0.01, 'and the other where it was'); assert(lvl(y, 220) < 0.003);
 });

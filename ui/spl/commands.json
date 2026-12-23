@@ -262,6 +262,7 @@
 "design.hear":["note"],
 "design.hearOn":[],
 "design.instrument":["inst","k"],
+"design.juice":["amount"],
 "design.knob":["k","start","value"],
 "design.link":["row","side","line","on"],
 "design.listen":[],
