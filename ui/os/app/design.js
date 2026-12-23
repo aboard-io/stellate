@@ -710,7 +710,7 @@ C.defs('design', [
         const frames=voiceFrames(p);
         if (!frames) return [];
         Host.say(p.name+' on '+c.tr.name+', operator '+'ABCD'[U.op]);
-        return printVoice(c,p,i,frames);
+        return printVoice(c,p,i,frames).concat(window.S88Racks ? window.S88Racks.useOps(c.s,c.t,U.op,i) : []);
       }
       if (toolOfProg(p) === 'MANGLER') { // at the end of the pattern's chain, its settings where the design starts them
         const d = p.defaults || [64, 64, 64, 64], m = { type: 'USER', on: 1, prog: i, p: { k1: d[0], k2: d[1], k3: d[2], k4: d[3] } };

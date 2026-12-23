@@ -62,7 +62,7 @@ voice oversamples only the part that needs it.
 2. A MONO track may keep its voice from note to note, so what is charged stays charged. Its priority may be LAST, LOW or HIGH,
    and it may trigger once or each time.
 3. A POLY track may be limited to a number of voices, taken in turn.
-4. A unit may have 64 inputs.
+4. A unit may have 128 inputs and 32 outputs, and is told which have a cord in them.
 5. A kit may have up to 16 pads. A kit of 8 is as it was.
 6. Shared circuits in one new file, `Analog.h`: oscillators with sync and moving width without aliasing, the ladder with a pair
    saturating in each stage, both filters of the five-voice, the diode ladder with its coupling, charging envelopes, bridged-T resonators.
@@ -203,7 +203,9 @@ when shown, and fall back to flat drawing. The parts shared with the modular rac
 1. The engine's five changes, and `Analog.h`.
 2. SILVERFISH: sound, measures, presets, patterns, panel.
 3. BOOM MACHINE, WALNUT, CLUB MACHINE, QUINTET, FIELD CASE, each whole before the next, each its own commit.
-4. A short song with all six.
+4. A short song with all six: SIX IN A ROOM (`ui/spl/songs/six-in-a-room.spl`), two minutes in A minor.
+
+All four are done.
 
 ## Limits known from the start
 

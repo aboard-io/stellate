@@ -321,6 +321,14 @@ const follow = (patch, op, was, g) => {
   if (b.routes.length) { const rack = Array.from({ length: 12 }, (_, i) => (patch.rack || [])[i] ?? 50); for (const r of b.routes) rack[r.slot] = 0; patch.rack = rack; }
   return true;
 };
+/** what sets track T to a design a script puts on operator K: the twelve and the point where its graph has them, as mountOps does; nothing
+ * when it plays that design already @param {Song} song @param {number} t @param {number} k @param {number} prog */
+const useOps = (song, t, k, prog) => {
+  const O = window.S88Ops, S = /** @type {any} */ (song), g = S.micro[prog] && S.micro[prog].graph, at = rackAt(song, t); if (!g || (at && at.design === prog)) return [];
+  const was = S.tracks[t].patch, patch = clone(was), op = patch.ops[k]; follow(patch, op, null, g);
+  return [...['rack', 'rackCube', 'mod', 'paths'].map(f => [patch, was, f, ['tracks', t, 'patch', f]]), ...['pos', 'posY', 'posZ', 'drive'].map(f => [op, was.ops[k], f, ['tracks', t, 'patch', 'ops', k, f]])]
+    .filter(([a, b, f]) => a[f] !== undefined && JSON.stringify(a[f]) !== JSON.stringify(b[f])).map(([a, , f, path]) => O.set(/** @type {any} */ (path), a[f]));
+};
 /** the rack track T plays: { design, table, op }, or null @param {Song} song @param {number} t */
 const rackAt = (song, t) => {
   const S = /** @type {any} */ (song), tr = S && S.tracks && S.tracks[t]; if (!tr || !tr.patch) return null;
@@ -341,5 +349,5 @@ const editOps = (song, at, g, o = {}) => {
   return { error: '', ops, entry: e };
 };
 
-window.S88Racks = { JUICE, juiceOf, rackOf, dial, lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param, wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule, mountOps, rackAt, editOps };
+window.S88Racks = { JUICE, juiceOf, rackOf, dial, lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param, wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule, mountOps, useOps, rackAt, editOps };
 })();

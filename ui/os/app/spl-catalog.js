@@ -401,6 +401,7 @@ window.S88App.splFiles = {
     "night-shift",
     "quarterly-results",
     "river",
+    "six-in-a-room",
     "trance-gate",
     "turnstile"
   ],

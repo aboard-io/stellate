@@ -30,3 +30,6 @@ test('a track of its own SHUFFLE and a note with a flam, as they are played', as
   near(gap(await play([{ s: 0 }, { s: 1 }], 0)), 125, 'straight'); near(gap(await play([{ s: 0 }, { s: 1 }], 100)), 187.5, 'all of it: 62.5 ms late'); near(gap(await play([{ s: 0 }, { s: 2 }], 100)), 250, 'an even step stays');
   near(gap(await play([{ s: 0, f: 24 }], 0)), 24, 'a flam'); near(gap(await play([{ s: 0, f: 24 }], 0, 80)), 24, 'the same at another tempo');
 });
+test('a script\'s rack on its own track stands where the script set it', () => { // (its twelve knobs were left at the middle)
+  const s = JSON.parse(readFileSync(new URL('../ui/songs/six-in-a-room.json', import.meta.url), 'utf8')), rack = name => s.tracks.find(t => t.name === name).patch.rack;
+  assert.deepEqual(rack('SILVERFISH').slice(1, 5), [86, 50, 27.443, 80]); assert.equal(rack('WALNUT')[1], 0); assert.equal(s.tracks.filter(t => t.patch.rack).length, 5); });
