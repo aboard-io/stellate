@@ -1130,7 +1130,7 @@ Table: Controls: drone lab
 | --- | --- | --- |
 | **PLAY DRONE** | Button | Starts the drone. While it plays the button says "STOP DRONE". |
 | **KEEP IN SONG** | Button | Adds the drone to the open song as a track. |
-| **Program** | Button | Opens the 34 ready drones, each with a picture of its sound. |
+| **Program** | Button | Opens the 39 ready drones, each with a picture of its sound. |
 | **Note** | C to B | Sets the note that all the voices are tuned from. |
 | **Octave** | 1 to 4 | Sets the octave of the note. |
 | **GLIDE** | 0 to 4 minutes | Sets how long the drone takes to reach a new note. |
@@ -1160,6 +1160,18 @@ Table: Controls: drone lab
 | **PAN** | L100 to R100 | Places the voice from left to right. |
 | **NOISE** | 0 to 100 % | Adds noise to the voice. |
 | **NOISE COLOUR** | brown to violet | Sets how dark or bright the noise is. |
+| **IN ORBIT** | Button | Sends the voice round your head. While it is off the button says "STILL". |
+| **ALL IN ORBIT** | Button | Sends all four voices round your head, or stops them. |
+| **Direction of an orbit** | Button | Sets which way round your head the voice goes. |
+| **Orbits from above** | Button | Shows your head and the ellipse of each voice. Drag a voice along its ellipse, or drag a square to change the shape. |
+| **ONE TURN** | 0.5 s to 5 minutes | Sets how long the voice takes to go round. |
+| **SIZE** | 0.5 to 6 m | Sets how large the ellipse is. |
+| **STRETCH** | 0 to 95 % | Sets how long and narrow the ellipse is. |
+| **FAR END** | 0 to 360 degrees | Sets where the far end of the ellipse is: 0 is in front of you, 90 is to the right. |
+| **TILT** | -90 to 90 degrees | Leans the ellipse, so that the voice goes above and below you. |
+| **HEADPHONES, SPEAKERS** | Button | Sets what you listen to the orbits with. |
+| **SPEED** | x0.06 to x16 | Sets the speed of all the orbits together. |
+| **DOPPLER** | 0 to 300 % | Sets how much the pitch bends as a voice comes near and goes away. |
 | **Circle of feedback** | Button | Joins the voices and the modules. Drag from one to another, or click one and then the other. |
 | **FEEDBACK** | 0 to 100 % | Turns all the lines of the circle up or down together. |
 | **TUNE** | -36 to 36 semitones | Sets the pitch of a feedback module. |

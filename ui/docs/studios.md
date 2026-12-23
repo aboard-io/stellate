@@ -125,6 +125,14 @@ An LFO is a slow wave that moves a control. Any LFO can move any number of contr
 
 To choose the shape of an LFO, hold it. A cube of waves opens. Drag in the cube to choose a wave.
 
+### Orbits
+
+A voice can go round your head. Click its number under **ORBITS**, or **ALL IN ORBIT**. The picture shows you from above, with your nose at the top. Each voice follows its own ellipse, fast when it is near you and slow when it is far. The part of the ellipse that is below your ears has a dashed line.
+
+Drag the number of a voice to move it along its ellipse. Drag the square at the far end to change the size and the direction. Drag the other square to make the ellipse rounder or narrower. The arrow keys do the same. An LFO can move all the controls.
+
+Use headphones. For speakers, click **SPEAKERS**. The program **PLANETS** is a good start.
+
 ### Feedback
 
 The four voices and eight modules stand in a circle. A line takes the sound of one into another. Drag from one to another, or click one and then the other. Click the same one two times to feed it into itself.
@@ -147,7 +155,7 @@ Table: The controls of Drone Lab
 | --- | --- | --- | --- |
 | **PLAY DRONE**, **STOP DRONE** | Button | Stopped | Starts and stops the drone. |
 | **KEEP IN SONG** | Button | None | Adds the drone to the open song as a track. |
-| Program | 34 programs | **CABINET 55** | Sets all the controls at once. |
+| Program | 39 programs | **CABINET 55** | Sets all the controls at once. |
 | Note | 12 keys | D | Sets the note that all the voices are tuned from. |
 | Octave | 1 to 4 | 2 | Sets the octave of that note. |
 | **GLIDE** | 0 to 4 minutes | 30 s | Sets how long the drone takes to reach a new note. |
@@ -183,6 +191,21 @@ Table: The controls of one voice
 | **PAN** | L100 to R100 | The program | Places the voice from left to right. |
 | **NOISE** | 0 to 100% | The program | Adds noise to the voice. |
 | **NOISE COLOUR** | Brown to violet | Pink | Sets how dark or bright the noise is. |
+
+Table: The controls of the orbits
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **IN ORBIT**, **STILL** | Two states | The program | Sends the voice round your head, or leaves it where **PAN** puts it. |
+| **↻**, **↺** | Two directions | The program | Sets which way round the voice goes. |
+| **ONE TURN** | 0.5 s to 5 minutes | The program | Sets how long the voice takes to go round. |
+| **SIZE** | 0.5 to 6 m | The program | Sets how large the ellipse is. |
+| **STRETCH** | 0 to 95% | The program | Sets how long and narrow the ellipse is. At 0% it is a circle. |
+| **FAR END** | 0 to 360° | The program | Sets where the far end is. 0° is in front of you and 90° is to the right. |
+| **TILT** | −90 to 90° | The program | Leans the ellipse, so that the voice goes above and below you. |
+| **HEADPHONES**, **SPEAKERS** | Two choices | **HEADPHONES** | Sets what you listen with. |
+| **SPEED** | ×0.06 to ×16 | ×1 | Sets the speed of all the orbits together. |
+| **DOPPLER** | 0 to 300% | 100% | Sets how much the pitch rises as a voice comes near and falls as it goes. |
 
 Table: The feedback modules
 

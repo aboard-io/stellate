@@ -182,6 +182,10 @@
 
 /* the feedback */
 .dl .dl-fb { display: grid; grid-template-columns: minmax(300px, 540px) minmax(0, 1fr); gap: 8px 20px; } .dl-fb .dl-sec-h { grid-column: 1 / -1; }
+.dl-sky { align-self: start; } .dl-orb .dl-ring-f { flex-wrap: wrap; } .dl-orbs { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 8px; } .dl-orb-t { display: flex; margin: 0 -4px 5px; border-bottom: var(--b1); } .dl-orb-t .dl-mod-k { flex: 1; width: auto; margin: 0; border: 0; } .dl-orb-t .p-btn { border: 0; border-left: 1px solid var(--line); font-size: 16px; }
+.dl-me path { fill: #FFF; stroke: #111; stroke-width: 1.5; } .dl-me circle, .dl-me-b { fill: #FFF; stroke: #111; stroke-width: 1.5; } .dl-way-up { fill: none; stroke-width: 2; } .dl-way-up.low { opacity: 0.4; stroke-dasharray: 3 3; } .dl-orb-none { font: 400 13px var(--sans); text-anchor: middle; fill: #55524a; }
+.dl-grip { cursor: grab; touch-action: none; outline: none; } .dl-grip text { user-select: none; pointer-events: none; } .dl-grip .dl-tie-hit { fill: transparent; stroke: none; } .dl-grip rect { stroke-width: 2.5; } .dl-grip:focus-visible rect, .dl-grip:focus-visible circle:not(.dl-tie-hit) { stroke: #111; stroke-width: 4; }
+.dl-behind { display: flex; flex-direction: column; width: 180px; border: var(--b1); background: var(--surf); font: 700 10px var(--mono); } .dl-behind svg { display: block; } .dl-behind span { padding: 2px 5px; border-top: 1px solid var(--line); } .dl-ctl.idle { opacity: 0.4; }
 .dl-ring { min-width: 0; } .dl-fb-r { display: flex; flex-direction: column; gap: 14px; min-width: 0; } .dl-ring svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
 .dl-ring-o { fill: none; stroke: #D4D1C7; stroke-width: 1; stroke-dasharray: 2 5; }
 .dl-tie path { fill: none; } .dl-tie .dl-tie-hit { stroke: transparent; fill: none; stroke-width: 18; cursor: ns-resize; pointer-events: stroke; touch-action: none; } .dl-tie circle.dl-tie-hit { fill: transparent; pointer-events: all; }

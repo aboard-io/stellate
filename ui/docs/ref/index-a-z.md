@@ -810,6 +810,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Operators](../spl-mangles.md#operators), The mangle block
 - [Operators](ref-operators.md)
 - [Operators and signs](../spl-lexical.md#operators-and-signs), Lexical structure
+- [Orbits](../studios.md#orbits), Studios and rooms
 - [Order in practice](../effects-rack.md#order-in-practice), The effects rack
 - [Order of evaluation](../spl-evaluation.md#order-of-evaluation), How a script runs
 - [Ordering the effects](../effects-rack.md#ordering-the-effects), The effects rack

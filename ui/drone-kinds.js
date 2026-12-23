@@ -11,9 +11,11 @@ const K = [];
 const flat = (n, v = 60) => Array(n).fill(v), EVEN = flat(12);
 // [seconds or a division of the bar, feedback, tone, mix]
 const DIVS = { '1/8 DOT': 7 }, delay = d => d && { ...(DIVS[d[0]] ? { div: DIVS[d[0]] } : { time: Math.round(1000 * Math.log(d[0] / 0.02) / Math.log(300)) / 10 }), feedback: d[1], tone: d[2], mix: d[3] };
+// a way round the head: nearest and farthest in metres, seconds a turn (below 0, the other way), where the far end lies, tilt, start
+const orb = (near, far, secs, turn = 0, tilt = 0, start = 0) => ({ orbit: 1, size: Math.round(1000 * Math.log((near + far) / 2 / 0.5) / Math.log(12)) / 10, stretch: Math.round(100 * (far - near) / (far + near)), turn, tilt, start, period: Math.round(1000 * Math.log(Math.abs(secs) / 0.5) / Math.log(600)) / 10, back: secs < 0 ? 1 : 0 });
 function kind(id, name, about, o) {
   const tn = T.get(o.tuning), lines = (text, sep) => (text || []).map(q => { const [ends, amt] = q.split(' '), at = ends.indexOf(sep); return [ends.slice(0, at), ends.slice(at + 1), +amt]; });
-  const s = { preset: id, root: o.root, oct: o.oct, tuning: tn.id, glide: o.glide ?? 30, drive: o.drive || 0, space: o.space || 0, level: o.level ?? 60, feed: o.feed ?? 80, spread: o.spread || 0, bank: o.bank || EVEN, lfos: [], modules: [], delay: delay(o.delay),
+  const s = { preset: id, root: o.root, oct: o.oct, tuning: tn.id, glide: o.glide ?? 30, drive: o.drive || 0, space: o.space || 0, level: o.level ?? 60, feed: o.feed ?? 80, spread: o.spread || 0, bank: o.bank || EVEN, lfos: [], modules: [], delay: delay(o.delay), orbit: o.orbit,
     voices: o.voices.map(([r, level, cube, x, y, z, more]) => Object.assign({ ratio: T.nearest(tn, r), level, cube: cube + ' CUBE', x, y, z }, more)),
     inserts: (o.inserts || []).map(([at, type, p, mix]) => Object.assign({ id: at, type }, p && { p }, mix != null && { mix })),
     ties: lines(o.ties, '>').map(([from, to, amt]) => ({ from, to, amt })), wires: lines(o.wires, '>').map(([from, to, amt]) => ({ from, to, amt })), routes: lines(o.routes, '>').map(([l, to, amt]) => ({ lfo: +l, to, amt })) };
@@ -148,7 +150,24 @@ kind('dust', 'COLOURED DUST', 'The noise is the instrument: it goes from brown t
   voices: [[1, 30, 'ORGAN', 0, 0, 0, { noise: 80, color: 2, pan: -60 }], [1.5, 30, 'ORGAN', 0, 0, 0, { noise: 80, color: 2, pan: 60 }], [0.5, 40, 'ORGAN', 0, 0, 0, { noise: 50, color: 0 }], [2, 24, 'ORGAN', 0, 0, 0, { noise: 60, color: 3 }]],
   modules: [[1, 'STRING', 0, 90, 50], [2, 'HOWL', 19, 80, 40]], ties: ['v1>f1 30', 'v2>f1 30', 'f1>f1 86', 'v4>f2 40', 'f2>f2 70'], lfos: [[SINE, 34], [SINE, 21, { phase: 90 }], [TRI, 55]], routes: ['1>v1.color 100', '2>v2.color 100', '3>v4.color 50', '3>f2.tune 20', '1>bank.12 40', '2>bank.3 40'] });
 
-for (const k of K) k.state.level = ({ tanpura: 46, harmonium: 62, pipes: 39, hurdy: 47, strings: 76, bowed: 79, choir: 62, monks: 58, throat: 70, lung: 86, didj: 44, glass: 37, bowls: 55, bronze: 55, wires: 70, tines: 63, cab55: 78, unison: 67, hum: 34, amp: 50, radio: 67, west: 49, surf: 64, wind: 78, tin: 57, cicadas: 41, ice: 79, engine: 43, motorik: 44, rise: 96, noinput: 60, tape: 48, sines: 60, sub: 44, wander: 79, dust: 73 })[k.id] ?? k.state.level;
+// ================================================================ round your head
+kind('planets', 'PLANETS', 'Four of them, near ones quick and far ones slow, and you are the sun.', { group: 'IN ORBIT', root: 2, oct: 2, tuning: 'just', space: 30, bank: [50, 60, 70, 75, 80, 80, 75, 70, 65, 60, 50, 40],
+  voices: [[2, 50, 'FORMANT', 40, 60, 40, orb(0.6, 1, 7, 40, 10)], [1.5, 62, 'ANALOG', 40, 50, 20, orb(1, 1.9, 17, 160, -14, 90)], [1, 78, 'SYNC', 30, 50, 30, orb(1.8, 3.2, 38, 250, 20, 200)], [0.5, 92, 'ANALOG', 20, 30, 10, orb(3, 5.4, 83, 320, 6, 300)]],
+  lfos: [[SMOOTH, 23], [SINE, 31]], routes: ['1>v1.x 25', '2>v3.x 25', '1>v2.z 30'] });
+kind('comet', 'COMET', 'Three hold still in the dark. The fourth comes in, whips round your ears, and is gone.', { group: 'IN ORBIT', root: 9, oct: 1, tuning: 'harmonic', space: 56, orbit: { doppler: 180 }, bank: [80, 80, 70, 60, 60, 70, 80, 85, 85, 80, 70, 55],
+  voices: [[4, 90, 'DIGITAL', 60, 50, 60, { noise: 34, color: 3, ...orb(0.25, 8.5, 26, 20, 24, 120) }], [1, 60, 'ORGAN', 30, 20, 10, { pan: -40 }], [1.5, 44, 'ORGAN', 40, 30, 20, { pan: 40, fine: 4 }], [2, 34, 'FORMANT', 20, 40, 30]],
+  lfos: [[SMOOTH, 40], [TRI, 57]], routes: ['1>v2.x 30', '2>v4.x 40'] });
+kind('hornets', 'HORNETS', 'Four of them, cross, at arm\'s length.', { group: 'IN ORBIT', root: 4, oct: 3, tuning: 'et24', space: 14, orbit: { doppler: 160 }, bank: [10, 20, 40, 60, 75, 85, 90, 90, 85, 80, 65, 45],
+  voices: [[1, 60, 'SYNC', 60, 60, 20, orb(0.3, 1.5, 2.3, 60, 30)], [1.03, 58, 'SYNC', 70, 40, 30, orb(0.4, 2.4, -3.1, 170, -25, 90)], [0.97, 58, 'SYNC', 50, 70, 10, orb(0.35, 1.9, 1.7, 280, 50, 180)], [1.06, 50, 'ANALOG', 80, 60, 40, orb(0.5, 3, -4.3, 330, -40, 270)]],
+  lfos: [[SMOOTH, 1.3], [SMOOTH, 1.9], [SMOOTH, 0.8], [SMOOTH, 13]], routes: ['1>v1.fine 40', '2>v2.fine 50', '3>v3.fine 40', '1>v1.turn 20', '2>v4.size 30', '4>orbit.speed 12'] });
+kind('carousel', 'CAROUSEL', 'A chord on a turntable, with you at the middle of it.', { group: 'IN ORBIT', root: 5, oct: 2, tuning: 'ptolemy', space: 38, bank: [45, 60, 70, 80, 85, 80, 75, 70, 60, 50, 40, 25],
+  voices: [[1, 72, 'ORGAN', 60, 50, 40, orb(1.6, 1.6, 21, 0, 0, 0)], [1.25, 58, 'ORGAN', 60, 50, 40, orb(1.6, 1.6, 21, 0, 0, 90)], [1.5, 62, 'ORGAN', 60, 50, 40, orb(1.6, 1.6, 21, 0, 0, 180)], [2, 48, 'ORGAN', 60, 50, 40, orb(1.6, 1.6, 21, 0, 0, 270)]],
+  lfos: [[SINE, 0.16], [SMOOTH, 19], [SINE, 60]], routes: ['1>v1.level 8', '1>v3.level 8', '2>v2.x 30', '3>orbit.speed 9'] });
+kind('moths', 'MOTHS', 'Soft noise circling a light you cannot see, each on a path that itself turns.', { group: 'IN ORBIT', root: 0, oct: 3, tuning: 'slendro', space: 48, bank: [15, 25, 40, 55, 65, 70, 75, 75, 75, 70, 60, 50],
+  voices: [[1, 50, 'FORMANT', 20, 60, 20, { noise: 55, color: 1, ...orb(0.4, 2.2, 5.3, 0, 35) }], [1.5, 46, 'FORMANT', 40, 60, 40, { noise: 60, color: 2, ...orb(0.4, 2.8, -7.1, 90, -30, 90) }], [2, 40, 'FORMANT', 60, 40, 30, { noise: 50, color: 3, ...orb(0.3, 1.8, 4.1, 180, 60, 180) }], [0.5, 60, 'ORGAN', 20, 20, 10, { pan: 0 }]],
+  lfos: [[UP, 47], [DOWN, 61], [UP, 37], [SMOOTH, 6]], routes: ['1>v1.turn 50', '2>v2.turn 50', '3>v3.turn 50', '4>v1.level 30', '4>v2.level -30'] });
+
+for (const k of K) k.state.level = ({ tanpura: 46, harmonium: 62, pipes: 39, hurdy: 47, strings: 76, bowed: 79, choir: 62, monks: 58, throat: 70, lung: 86, didj: 44, glass: 37, bowls: 55, bronze: 55, wires: 70, tines: 63, cab55: 78, unison: 67, hum: 34, amp: 50, radio: 67, west: 49, surf: 64, wind: 78, tin: 57, cicadas: 41, ice: 79, engine: 43, motorik: 44, rise: 96, noinput: 60, tape: 48, sines: 60, sub: 44, wander: 79, dust: 73, planets: 47, comet: 54, hornets: 33, carousel: 45, moths: 64 })[k.id] ?? k.state.level;
 if (typeof module !== 'undefined' && module.exports) module.exports = K;
 root.S88DroneKinds = K;
 })(typeof window !== 'undefined' ? window : globalThis);

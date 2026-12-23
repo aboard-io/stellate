@@ -31,15 +31,16 @@ struct Spatial {
 
     void prepare(double sr);
     void reset();
+    // (bend: how much of the true Doppler shift, 1 as it is; dist * bend at most 50)
     // in place: L and R summed, then placed, by render (PLACE_PHONES or PLACE_SPEAKERS), at az, el, dist
-    void process(int render, float az, float el, float dist, bool doppler, bool air, float* L, float* R, int n);
+    void process(int render, float az, float el, float dist, bool doppler, bool air, float* L, float* R, int n, float bend = 1);
     bool fresh = true;
 
 private:
     struct One { float b0 = 1, b1 = 0, a1 = 0, x1 = 0, y1 = 0; float run(float x) { const float y = b0 * x + b1 * x1 - a1 * y1; x1 = x; y1 = y; return y; } };
     struct Bq { float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0; float run(float x) { const float y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b2 * x - a2 * y; return y; } };
     struct Target { float dL = 0, dR = 0, gL = 1, gR = 1, cross = 0, crossD = 0, notchDepth = 0, back = 0; One shL, shR; float air = 1, notchW = 0; };
-    void targets(int render, float az, float el, float dist, bool doppler, bool air, Target& t) const;
+    void targets(int render, float az, float el, float dist, bool doppler, bool air, float bend, Target& t) const;
     double sr = 48000;
     std::vector<float> line; // the source, for the ears' and the distance's delays
     int w = 0;

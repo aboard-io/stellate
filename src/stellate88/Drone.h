@@ -7,6 +7,9 @@
 //
 // Every control has a place in one list (0..count): its value 0..1, glided, plus what the LFOs sent there add.
 //
+// A voice may go round the listener's head: an ellipse with the head at one focus, swept as Kepler has it (fast when near, slow
+// when far), heard through PLACE's head or speakers (Spatial.h). What it sends to the feedback circle is as it was before that.
+//
 // Why it cannot run away: a feedback line is heard a sample later, what reaches a module is bent under full scale
 // (x / sqrt(1 + x^2)) and every module gives back no more than it is given; a line that closes a loop of inserts is a delay of
 // LAG samples and is bent the same way. The output is limited, and a number that is not one empties the whole instrument.
@@ -33,10 +36,10 @@ enum Kind { STRING, HOWL, ECHO, FOLD, SHIFT, RING, BREATH, KINDS };
 extern const char* const KIND_NAMES[KINDS];
 
 // the controls' places
-enum { V_RATIO, V_FINE, V_LEVEL, V_PAN, V_NOISE, V_COLOR, V_X, V_Y, V_Z, V_COUNT };
+enum { V_RATIO, V_FINE, V_LEVEL, V_PAN, V_NOISE, V_COLOR, V_X, V_Y, V_Z, V_SIZE, V_STRETCH, V_TURN, V_TILT, V_PERIOD, V_START, V_COUNT }; // (from SIZE on: its orbit)
 enum { F_TUNE, F_TONE, F_LEVEL, F_COUNT };
 enum { L_RATE, L_DEPTH, L_PHASE, L_X, L_Y, L_Z, L_COUNT };
-enum { O_DRIVE = BANDS, O_SPACE, O_LEVEL, O_FEED, O_TIME, O_BACK, O_TONE, O_ECHO, O_COUNT }; // (the last four: the delay's time, feedback, tone and mix)
+enum { O_DRIVE = BANDS, O_SPACE, O_LEVEL, O_FEED, O_TIME, O_BACK, O_TONE, O_ECHO, O_SPEED, O_DOPPLER, O_COUNT }; // (from O_TIME: the delay's time, feedback, tone and mix; then the orbits')
 constexpr int I_COUNT = KNOBS + 1; // (its knobs, then its mix)
 constexpr int AT_V = 0, AT_F = AT_V + VOICES * V_COUNT, AT_L = AT_F + MODULES * F_COUNT, AT_O = AT_L + LFOS * L_COUNT, AT_I = AT_O + O_COUNT,
               AT_TIE = AT_I + INSERTS * I_COUNT, AT_WIRE = AT_TIE + NODES * NODES, COUNT = AT_WIRE + SOURCES * SINKS;
@@ -51,6 +54,8 @@ struct Lfo { int shape = 0, div = 0; std::string table; const WaveSet* set = nul
 struct Insert { int type = 0, mode = 0; bool on = true, used = false; };
 struct Spec {
     std::array<float, COUNT> value {};      // each control, 0..1
+    std::array<bool, VOICES> orbit {}, back {}; // each voice: in orbit, not panned; the other way round
+    int render = 1;                         // the orbits: PLACE_PHONES or PLACE_SPEAKERS
     int echoDiv = 0;                        // the delay's time in the song's: 0 free
     std::array<bool, VOICES> heard {};
     std::array<std::string, VOICES> cube;
@@ -71,7 +76,7 @@ std::shared_ptr<const Spec> resolve(const Spec& s, const TableRom* rom);
 // what the page draws: each LFO's place in its cycle and its value for the four voices; the cubes; the levels
 struct Report {
     bool on = false;
-    float lfo[LFOS][1 + VOICES] = {}, cube[VOICES][3] = {}, hz[VOICES] = {}, node[NODES] = {}, insert[INSERTS] = {}, out = 0;
+    float lfo[LFOS][1 + VOICES] = {}, cube[VOICES][3] = {}, hz[VOICES] = {}, node[NODES] = {}, place[VOICES][3] = {}, insert[INSERTS] = {}, out = 0;
 };
 
 class Unit {
