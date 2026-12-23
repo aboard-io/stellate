@@ -40,4 +40,5 @@ let genre = {
   comping: {style: "techno stab"},
   melody: {style: "machine pattern"},
   style: {sound: "techno", mix: "TECHNO"},
+  console: "Small desk",
 }

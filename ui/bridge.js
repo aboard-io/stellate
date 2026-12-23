@@ -297,7 +297,7 @@ function lanesOf(name) {
 }
 /** @type {(k: string, v: any) => any} */
 const withGrooves = (k, v) => {
-  if (k === 'kindWas') return undefined; // (a track's other kinds: the screen's alone)
+  if (k === 'kindWas' || k === 'mixWas') return undefined; // (a track's other kinds, and the mix before its console: the screen's alone)
   if (v && v.type === 'GROOVE' && v.p && typeof v.p === 'object' && !Array.isArray(v)) { const name = v.p.genre || v.p.text, lanes = lanesOf(name); if (lanes) return Object.assign({}, v, { p: Object.assign({}, v.p, { lanes, lanesOf: name }) }); }
   return v;
 };
@@ -315,7 +315,7 @@ let sent = null;
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
 const MIX_GRP_SCALAR = new Set(['level', 'pan', 'fbLoop', 'mute', 'solo']);
 const MIX_TOP_SCALAR = new Set(['master', 'bpm', 'swing']);
-const MIX_BUS_SCALAR = new Set(['consoleDrive', 'consoleOn', 'gain', 'monoBass', 'monoHz', 'comp', 'glue', 'tape', 'limiter', 'ceiling', 'bits', 'dither']);
+const MIX_BUS_SCALAR = new Set(['consoleDrive', 'consoleOn', 'gain', 'monoBass', 'monoHz', 'width', 'comp', 'glue', 'tape', 'limiter', 'ceiling', 'bits', 'dither']);
 const isMixPath = (/** @type {(string | number)[]} */ path) => {
   const n = path.length;
   if (n === 1) return MIX_TOP_SCALAR.has(String(path[0]));

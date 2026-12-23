@@ -4447,6 +4447,10 @@
       "seed",
       "value"
     ],
+    "fx.boost": [
+      "k",
+      "value"
+    ],
     "fx.div": [
       "k",
       "value"
@@ -5364,6 +5368,15 @@
       "value"
     ],
     "mix.abForget": [
+      "value"
+    ],
+    "mix.console": [
+      "value"
+    ],
+    "mix.consoleAmount": [
+      "value"
+    ],
+    "mix.consoleOff": [
       "value"
     ],
     "mix.eq": [
@@ -7659,6 +7672,9 @@
       "value"
     ],
     "track.dup": [
+      "value"
+    ],
+    "track.dynamics": [
       "value"
     ],
     "track.eq": [

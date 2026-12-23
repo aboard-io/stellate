@@ -872,7 +872,7 @@ M.REMIX_EDITS = ['RANDOM', 'SWAP 2+4', 'KICK PUSH', 'LAST BEAT', 'HALF REVERSE',
 M.REMIX_DEFAULTS = () => ({ mode: 'STUTTER', length: '1 BAR', quant: 'END', mix: 100, target: -1, seed: 1, slice: 'SHRINK', curve: 'EXP' });
 // MXA-88, the track trim and the master section (src/stellate88/Mix.h, Master.h): song.mix, all on at gentle settings
 M.ROLES = ['AUTO', 'DRUMS', 'BASS', 'LEAD', 'VOICE', 'PAD', 'KEYS', 'OTHER']; // track.role (AUTO: from the mode, name and notes)
-M.MIX_DEFAULTS = () => ({ consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 });
+M.MIX_DEFAULTS = () => ({ consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, width: 100, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 });
 // Host parameters (what the host automates), by index: a block for each track, all alike (its strip and
 // sound, then its EQ), then the song's; after them the perform-only targets (each slot's MUTE). key: where it lives in the song (track / patch / sends / song / perform).
 M.TRACK_PARAMS = [

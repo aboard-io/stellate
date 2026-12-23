@@ -31,4 +31,5 @@ let genre = {
   melody: {style: "city lights", held: 70, rests: 32, leaps: 26, repeats: 28},
   percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -10},
   voice: {sound: "Tenor duet, sung", plays: "thirds", level: 3},
+  console: "Dry layers",
 }

@@ -343,13 +343,14 @@ The groups and tracks meet the returns in the master, which runs in this order:
 | GAIN trim | `gain` | -24 to +24 dB | 0 |
 | the master EQ | `eq` | as 14.1 | flat |
 | mono bass, below a corner | `monoBass`, `monoHz` | on or off, 40 to 300 Hz | on, 120 Hz |
+| width | `width` | 0 (one channel) to 200 % | 100 |
 | glue, a three-band compressor | `glue` | 0 to 100, 4 dB at most | 0 |
 | the limiter | `limiter`, `ceiling` | on or off, -12 to 0 dBTP | on, -1 |
 | tape saturation | `tape` | 0 to 100 | 0 |
 | the output word | `bits`, `dither` | 4 to 16 bits, on or off | 16, on |
 | the LED filter ([section 68](#68-chip-12-led-12-and-the-led-filter)) | `song.machine.led` | on or off | off |
 
-Fields without a prefix are in `song.mix`. The glue's bands split at 200 Hz and 2.5 kHz. The limiter catches peaks between samples: it looks 1 ms ahead and releases over 100 ms. The meters show momentary, short-term and integrated loudness, true peak, the limiter's reduction and the correlation between left and right.
+Fields without a prefix are in `song.mix`. A send effect's `boost` (0 to 24 dB) adds to its return, for a room louder than the part in it. A [console](../CONSOLES.md) sets all of this for a kind of record. The glue's bands split at 200 Hz and 2.5 kHz. The limiter catches peaks between samples: it looks 1 ms ahead and releases over 100 ms. The meters show momentary, short-term and integrated loudness, true peak, the limiter's reduction and the correlation between left and right.
 
 If a block ever holds a value that is not a number, the engine silences that block, clears the state behind it and carries on.
 

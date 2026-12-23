@@ -1564,7 +1564,7 @@ double fxReturnPower(const Song& s, const float* sends, bool onlyReverbs) {
         if (s.fx[size_t(k)].type == FX_OFF) continue;
         double r = 0;
         for (int j = 0; j < numFx; ++j)
-            if (reach[k][j] > 0 && (!onlyReverbs || isReverbFx(s.fx[size_t(j)].type))) r += reach[k][j] * s88m::pow(s.fx[size_t(j)].ret / 100 * 1.4, 2);
+            if (reach[k][j] > 0 && (!onlyReverbs || isReverbFx(s.fx[size_t(j)].type))) r += reach[k][j] * s88m::pow(s.fx[size_t(j)].ret / 100 * 1.4 * s88m::pow(10.0, double(s.fx[size_t(j)].boost) / 20), 2);
         fx += s88m::pow(sends[k] / 100, 2) * r;
     }
     return fx;
@@ -1816,6 +1816,7 @@ Song songFromJson(const Json& j0) {
         tr.groove = num(tj, "groove", 0);
         tr.human = num(tj, "human", 0);
         tr.shuffle = std::clamp(num(tj, "shuffle", 0), 0.f, 100.f);
+        tr.dynamics = std::clamp(num(tj, "dynamics", 100), 0.f, 200.f);
         tr.freeClock = tj["clock"].str("RESET") == "FREE";
         tr.midiCh = t < s.nTracks ? std::clamp(inum(tj, "midiCh", t + 1), 0, 16) : 0; // an empty slot claims no channel
         tr.midiPort = std::clamp(inum(tj, "midiPort", 0), 0, 4);
@@ -1890,6 +1891,7 @@ Song songFromJson(const Json& j0) {
         fx.sync = inum(f, "sync", delay ? 1 : 0);
         fx.div = inum(f, "div", delay ? 2 : 4);
         fx.div = std::clamp(fx.div, 0, delay ? numEchoSync - 1 : numRateSync - 1);
+        fx.boost = clampf(num(f, "boost", 0), 0, 24);
         fx.feed = clampf(num(f, "feed", 0), 0, 100); // (an older song: none, so it sounds as it did)
     }
     { // the chain (section 3.1): the slots' order, a permutation (anything else: A B C)
@@ -2139,6 +2141,7 @@ Song songFromJson(const Json& j0) {
         m.gain = clampf(num(mx, "gain", m.gain), -24, 24);
         m.monoBass = inum(mx, "monoBass", m.monoBass) ? 1 : 0;
         m.monoHz = clampf(num(mx, "monoHz", m.monoHz), 40, 300);
+        m.width = clampf(num(mx, "width", m.width), 0, 200);
         m.comp = inum(mx, "comp", m.comp) ? 1 : 0;
         m.glue = clampf(num(mx, "glue", m.glue), 0, 100);
         m.consoleDrive = clampf(num(mx, "consoleDrive", 0), 0, 100);

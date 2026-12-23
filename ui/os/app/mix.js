@@ -85,6 +85,7 @@ const MIXV = [
   ['tape', 'TAPE', 'TAPE', 'Tape saturation on the master', C.fmt.pct],
   ['gain', 'MIX GAIN', 'GAIN', 'Gain into the master, in dB', dbf],
   ['monoHz', 'MONO BELOW', 'HZ', 'Below this the bass is mono', v => Math.round(v) + ' Hz'],
+  ['width', 'MIX WIDTH', 'WIDTH', 'How wide the whole mix is: 0 is mono, 100 as it came', C.fmt.pct],
   ['ceiling', 'CEILING', 'CEIL', 'Limiter ceiling, dB true peak', v => dbf(v)],
   ['bits', 'OUTPUT BITS', 'BITS', 'Output bit depth', v => String(v)],
 ];
@@ -333,6 +334,7 @@ C.defs('mix', [
   { id: 'menu.fxPreset', args: { k: 'int?', open: 'fn?' }, label: 'EFFECT PRESETS', icon: 'star', tip: (c, a) => 'Load an effect preset into slot ' + 'ABC'[a.k || 0], gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'fx.init', args: { k: 'int' }, label: 'INIT THE EFFECT', icon: 'init', tip: 'Turn this effect off', gen: (c, r) => ({ k: rnd(r, 3) }), run: (c, a) => A.fxSlotOps(c.s, a.k, A.INIT.fx()) },
   { id: 'fx.ret', args: { k: 'int' }, label: 'EFFECT RETURN', short: 'TO MIX', noIcon: 'a slider', tip: 'How much of this effect reaches the mix. FEED still works at zero.', value: { path: (c, a) => ['fx', a.k, 'ret'] }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 101) }) },
+  { id: 'fx.boost', args: { k: 'int' }, label: 'RETURN BOOST', short: 'BOOST', noIcon: 'a slider', tip: 'More of this effect than its return gives, up to 24 dB: for a room louder than the part in it', value: { path: (c, a) => ['fx', a.k, 'boost'], fmt: v => Math.round(v * 10) / 10 + ' dB', def: 0, max: 24 }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 25) }) },
   { id: 'fx.sync', args: { k: 'int' }, whyNot: 'This effect has no time to lock to the tempo', label: 'SYNC', short: 'SYNC', icon: 'metro', on: (c, a) => !!(FX(c.s)[a.k] || {}).sync, when: (c, a) => !!D.FX_SYNC[(FX(c.s)[a.k] || {}).type], tip: 'Lock the time to the tempo', gen: (c, r) => ({ k: rnd(r, 3) }),
     run: (c, a) => { const fx = FX(c.s)[a.k], ops = [O.set(['fx', a.k, 'sync'], fx.sync ? 0 : 1)]; if (fx.div == null) ops.push(O.set(['fx', a.k, 'div'], 5)); return ops; } },
   { id: 'fx.div', args: { k: 'int' }, label: 'SYNCED TIME', noIcon: 'a choice', tip: 'Synced time', when: (c, a) => !!(FX(c.s)[a.k] || {}).sync, value: { path: (c, a) => ['fx', a.k, 'div'], choices: (c, a) => syncList(c, a).slice(), max: (c, a) => syncList(c, a).length - 1 }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 8) }) },

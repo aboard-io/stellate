@@ -2556,7 +2556,7 @@ function create(host) {
           example: 'say 1 + 2',
           live: scaleLive,
         },
-        items: hits,
+        items: hits.length ? hits : nextInSpl(raw),
       };
     }
 
@@ -2829,7 +2829,12 @@ function create(host) {
       };
     }
 
-    return { help: baseHelp, items: [] };
+    return { help: baseHelp, items: spec && spec.cat !== 'SPL' ? [] : nextInSpl(raw) };
+  }
+  // a line of SPL: what tends to come next in the SPL here (ui/spl-next.js), a name, a number or a text
+  function nextInSpl(raw) {
+    const N = root.S88SplNext; if (!N) return [];
+    return N.next(hist.slice(-40).filter(l => !CMD_SPECS.some(c => c.cat !== 'SPL' && c.cmd === l.trim().split(/\s+/)[0])).concat(raw).join('\n'), { most: 24 }).filter(x => /^[\w"]/.test(x.word)).slice(0, 8).map(x => ({ label: x.word, insert: raw.slice(0, raw.length - x.typed.length) + x.word, cat: 'NEXT', desc: Math.max(1, Math.round(x.sure * 100)) + '% of the time here', match: x.word }));
   }
 
   return {

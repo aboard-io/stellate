@@ -32,6 +32,10 @@ try {
   // everything opens, and nothing goes past the page's edge
   for (const id of ['Whole song:chords', 'Whole song:mix', 'Whole song:moves', 'This sound:effects', 'This sound:sound', 'How much to show:1', 'How much to show:2']) { await k(id).click(); await settle(); assert.equal(await ev(() => document.documentElement.scrollWidth), 1440, id); }
   await same('looking changes nothing');
+  // a console: chosen, turned, read, taken off, and one step each
+  await k('Whole song:mix').click(); await settle(); await k('desk').click(); await p.getByRole('menuitemradio', { name: /Dry layers/ }).click(); await p.waitForFunction(() => window.S88.song.console && !document.querySelector('.say')?.textContent.includes('Mixing'), null, { timeout: 30000 }); await settle();
+  assert.equal(await ev(() => window.S88.song.console.name), 'Dry layers'); await k('deskWhy').click(); await settle(); assert((await p.locator('[data-card="console-why"]').innerText()).length > 200); await k('deskWhy').click(); await settle();
+  await k('desk').click(); await p.getByRole('menuitemradio', { name: 'No console' }).click(); await p.waitForFunction(() => !window.S88.song.console); await settle(); await undo(); assert.equal(await ev(() => window.S88.song.console.name), 'Dry layers'); await undo(); await same('a console is one step');
   // a remix, recorded: it is the arrangement, and undo brings the old one back
   await k('View:remix').click(); await settle(); await p.locator('.rec').click(); await p.waitForFunction(() => window.S88App.playing()); await k('sc3').click(); await p.waitForFunction(() => window.S88Daw.ui.rec && window.S88Daw.ui.rec.bars.length > 3, null, { timeout: 30000 });
   const mv = await k('mv0').boundingBox(); await p.mouse.move(mv.x + 30, mv.y + 30); await p.mouse.down(); await p.waitForTimeout(500); await p.mouse.up();

@@ -49,6 +49,9 @@ These are not part of the manual. They say how the program is built, and why.
 | [Cubes](CUBE.md) | Sounds with three directions |
 | [The cabinets](RACKS.md) | The big modular systems, and every panel in them |
 | [Listening tests](LISTENING-TESTS.md) | Compare models with recordings by ear, and the score that goes with it |
+| [What else can be a model](MODEL-EVERYTHING.md) | Consoles, players, rooms, genres and SPL as models: what each needs and how it would be judged |
+| [Consoles](CONSOLES.md) | Mixing a song the way a kind of record is mixed |
+| [What comes next in SPL](SPL-NEXT.md) | The suggestions learnt from the SPL here |
 | [The modelling plan](MODELING-PLAN.md) | What comes next for the modelled instruments, and the research behind it |
 | [Study sources](STUDY-SOURCES.md) | Recordings worth measuring, with their licences weighed |
 | [The modeller, rebuilt](MODELLER.md) | One interface for every model, joints in NEURON, and state that lasts past a note |

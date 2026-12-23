@@ -488,6 +488,14 @@ interface S88AppApi {
   splOpenItems(browse: (kind?: string) => void, kind?: string): MenuItem[];
   splHost: SplHost;
   consoleLine(text: string): Promise<{ ok: boolean, error?: string }>;
+  // CONSOLES (ui/os/app/consoles.js, docs/CONSOLES.md)
+  consoles(): any[];
+  consoleNamed(name: string): any;
+  consoleNow(s?: any): any;
+  consoleAt(amount: number): Op[];
+  consoleReady(): Promise<void>;
+  consoleSays(): any;
+  throughConsole(song: any, name: string, amount?: number): Promise<any>;
   consoleNames(): { words: string[], aliases: Record<string, string>, commands: string[], names: string[], funcs: string[] };
   consolePrompt(): string;
   consoleSig(id: string): string;

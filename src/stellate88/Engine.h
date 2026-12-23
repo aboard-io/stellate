@@ -159,6 +159,7 @@ enum MixField : int {
     MIX_CEILING,
     MIX_BITS,
     MIX_DITHER,
+    MIX_WIDTH,
 };
 
 void applyMixField(Song& S, int field, int b, int c, int d, float x);

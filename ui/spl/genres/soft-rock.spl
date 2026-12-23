@@ -36,4 +36,5 @@ let genre = {
   counter: {sound: "String section, sampled", plays: "held", level: -2},
   voice: {sound: "Alto trio, sung", plays: "thirds", level: -1},
   style: {mix: "SOFT ROCK", glue: 4},
+  console: "Dry layers",
 }

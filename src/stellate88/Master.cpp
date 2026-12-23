@@ -127,6 +127,19 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
                 R[i] = m2 - s2;
             }
     }
+    // ---------------------------------------------------------------- the mix's width: the side turned down (0: mono) or up,
+    // the middle as it is. At 100 nothing is touched
+    {
+        const float target = clampf(m.width, 0, 200) / 100, step = float(1 / (0.05 * sr));
+        if (widthNow < 0) widthNow = target;
+        if (widthNow != 1 || target != 1)
+            for (int i = 0; i < n; ++i) {
+                widthNow += clampf(target - widthNow, -step, step);
+                const float mid = (L[i] + R[i]) * 0.5f, side = (L[i] - R[i]) * 0.5f * widthNow;
+                L[i] = mid + side;
+                R[i] = mid - side;
+            }
+    }
     // ---------------------------------------------------------------- glue
     const float glue = clampf(m.glue, 0, 100) / 100;
     if (glue > 0) {
