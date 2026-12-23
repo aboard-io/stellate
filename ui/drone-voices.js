@@ -30,7 +30,17 @@ D.lfoSecs = (l, bpm = 120) => l.div ? M()._internal.LFO_DIV_BEATS[l.div] * 60 / 
 D.lfoTime = (l, bpm) => { if (l.div) return M().LFO_DIVS[l.div]; const t = D.lfoSecs(l, bpm); return t >= 90 ? (t / 60).toFixed(1) + ' min' : t >= 10 ? Math.round(t) + ' s' : t > 1 ? t.toFixed(1) + ' s' : (1 / t).toFixed(1 / t < 10 ? 1 : 0) + ' Hz'; };
 const START = [[0, 30], [1, 45], [7, 20], [0, 60], [7, 8], [0, 4], [1, 12], [6, 3], [9, 24], [2, 16], [0, 0.2], [7, 2]];
 D.lfo = o => Object.assign({ shape: 0, rate: 20, div: 0, depth: 100, phase: 0, table: 'ANALOG CUBE', x: 0, y: 0, z: 0 }, o);
-D.voice = o => Object.assign({ mute: 0, solo: 0, ratio: 4, fine: 0, level: 80, pan: 0, noise: 0, color: 1, cube: 'ANALOG CUBE', x: 40, y: 40, z: 20 }, o);
+// a voice's way round your head, when `orbit` is on (its pan is not heard then): an ellipse with the head at a focus. size 0..100
+// (its long half, 0.5 to 6 m), stretch 0..95 (its eccentricity), turn (where its far end lies, 0 ahead, 90 to the right), tilt,
+// period 0..100 (a turn in half a second to five minutes), start (degrees from the near end), back (the other way round)
+const ORBIT = [[42, 45, 25, 58, 150, 0], [55, 60, 130, 66, 60, 1], [30, 30, 220, 74, 250, 0], [66, 70, 310, 52, 200, 1]].map(([size, stretch, turn, period, start, back]) => ({ orbit: 0, size, stretch, turn, tilt: 0, period, start, back }));
+D.metres = v => 0.5 * Math.pow(12, v / 100); D.sizeOf = m => clamp(100 * Math.log(m / 0.5) / Math.log(12), 0, 100);
+D.turnSecs = v => 0.5 * Math.pow(600, v / 100); D.periodOf = secs => clamp(100 * Math.log(secs / 0.5) / Math.log(600), 0, 100);
+D.sweep = (m, e) => { m = (m - Math.floor(m + 0.5)) * 2 * Math.PI; let E = e > 0.8 ? (m < 0 ? -Math.PI : Math.PI) : m; for (let i = 0; i < 7; ++i) E -= (E - e * Math.sin(E) - m) / (1 - e * Math.cos(E)); return E; };
+/** where a voice is, in metres [right, ahead, up], at E round its ellipse (0 the near end) */
+D.orbitAt = (v, E) => { const a = D.metres(v.size), e = v.stretch / 100, t = v.turn * Math.PI / 180, i = v.tilt * Math.PI / 180, p = a * (e - Math.cos(E)), q = a * Math.sqrt(1 - e * e) * Math.sin(E), f = q * Math.cos(i); return [p * Math.sin(t) - f * Math.cos(t), p * Math.cos(t) + f * Math.sin(t), q * Math.sin(i)]; };
+D.orbits = o => { const d = { for: o && o.for === 'SPEAKERS' ? 'SPEAKERS' : 'PHONES', speed: 50, doppler: 100 }; if (o && Number.isFinite(o.speed)) d.speed = clamp(o.speed, 0, 100); if (o && Number.isFinite(o.doppler)) d.doppler = clamp(o.doppler, 0, 300); return d; };
+D.voice = (o, i = 0) => Object.assign({}, ORBIT[i], { mute: 0, solo: 0, ratio: 4, fine: 0, level: 80, pan: 0, noise: 0, color: 1, cube: 'ANALOG CUBE', x: 40, y: 40, z: 20 }, o);
 D.module = (o, i = 0) => Object.assign({ kind: D.MODULE_KINDS[i % 7][0], tune: 0, tone: 60, level: 50 }, o);
 D.insert = (type, id, o) => { const t = M().INSERT_TYPES.find(x => x.name === type) || M().INSERT_TYPES[0]; return Object.assign({ id, type, mode: 0, on: 1, mix: t.mix ?? 100, p: t.params.map(q => q.def) }, clone(o || {})); };
 D.EFFECTS = () => M().INSERT_TYPES.map(t => t.name).filter(n => !['OFF', 'USER', 'VOCODER', 'NOISE GATE', 'COMPRESSOR', 'DE-ESSER', 'TRANSIENT', 'LAUGH TRACK', 'SPONSOR DUCK', 'AUTO-TALENT'].includes(n));
@@ -49,7 +59,10 @@ D.heard = (s, v) => (s.voices.some(x => x.solo) ? !!v.solo : !v.mute);
 // ---------------------------------------------------------------- the controls an LFO can move, by id
 const pct = v => Math.round(v) + '%', st = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v)) + 'st';
 const VOICE = { ratio: ['RATIO', 0, null, 1], fine: ['FINE', -50, 50, 0.5, v => (v > 0 ? '+' : '') + v + 'ct', 0], level: ['LEVEL', 0, 100, 1, pct, 80], pan: ['PAN', -100, 100, 1, v => (v ? (v < 0 ? 'L' : 'R') + Math.abs(v) : 'C'), 0], noise: ['NOISE', 0, 100, 1, pct, 0],
-  color: ['COLOUR', 0, 4, 0.05, v => D.COLORS[Math.round(v)], 1], x: ['CUBE X', 0, 127, 1, v => pct(v / 1.27), 40], y: ['CUBE Y', 0, 127, 1, v => pct(v / 1.27), 40], z: ['CUBE Z', 0, 127, 1, v => pct(v / 1.27), 20] };
+  color: ['COLOUR', 0, 4, 0.05, v => D.COLORS[Math.round(v)], 1], x: ['CUBE X', 0, 127, 1, v => pct(v / 1.27), 40], y: ['CUBE Y', 0, 127, 1, v => pct(v / 1.27), 40], z: ['CUBE Z', 0, 127, 1, v => pct(v / 1.27), 20],
+  size: ['ORBIT SIZE', 0, 100, 1, v => D.metres(v).toFixed(1) + ' m', 42], stretch: ['ORBIT STRETCH', 0, 95, 1, pct, 45], turn: ['ORBIT FAR END', 0, 360, 5, v => Math.round(v) + '°', 0], tilt: ['ORBIT TILT', -90, 90, 5, v => Math.round(v) + '°', 0],
+  period: ['ORBIT TIME', 0, 100, 1, v => { const t = D.turnSecs(v); return t < 10 ? t.toFixed(1) + ' s' : t < 100 ? Math.round(t) + ' s' : (t / 60).toFixed(1) + ' min'; }, 58], start: ['ORBIT START', 0, 360, 5, v => Math.round(v) + '°', 0] };
+const ORBITS = { speed: ['SPEED', 0, 100, 1, v => { const x = Math.pow(2, (v - 50) / 12.5); return '×' + (x < 1 ? x.toFixed(2) : x.toFixed(1)); }, 50], doppler: ['DOPPLER', 0, 300, 5, pct, 100] };
 const MODULE = { tune: ['TUNE', -36, 36, 1, st, 0], tone: ['TONE', 0, 100, 1, pct, 60], level: ['LEVEL', 0, 100, 1, pct, 50] };
 const LFO = { rate: ['RATE', D.SLOWEST, D.FASTEST, 1, v => D.lfoTime({ rate: v }), 20], depth: ['DEPTH', 0, 100, 1, pct, 100], phase: ['PHASE', 0, 360, 5, v => Math.round(v) + '°', 0], x: ['CUBE X', 0, 127, 1, v => pct(v / 1.27), 0], y: ['CUBE Y', 0, 127, 1, v => pct(v / 1.27), 0], z: ['CUBE Z', 0, 127, 1, v => pct(v / 1.27), 0] };
 const ALL = { drive: ['DRIVE', 0, 100, 1, pct, 0], space: ['SPACE', 0, 100, 1, pct, 50], level: ['LEVEL', 0, 100, 1, pct, 80], feed: ['FEEDBACK', 0, 100, 1, pct, 80] };
@@ -65,6 +78,7 @@ D.control = (s, id) => {
   if (line) { const x = (line[2] === '>' ? lineOf : wireOf)(s, line[1], line[3]); return x ? make(x, 'amt', id, '', [D.label(line[1]) + ' TO ' + D.label(line[3]), 0, 100, 1, pct, 60]) : null; }
   const m = /^([a-z]+)(\d*)\.(\w+)$/.exec(id); if (!m) return null; const n = +m[2] - 1, key = m[3];
   if (m[1] === 'delay') return !m[2] && DELAY[key] ? make(s.delay, key, id, 'DELAY', DELAY[key]) : null;
+  if (m[1] === 'orbit') return !m[2] && ORBITS[key] ? make(s.orbit, key, id, 'ORBIT', ORBITS[key]) : null;
   if (m[1] === 'bank') { const b = +key - 1; return b >= 0 && b < 12 ? make(s.bank, b, id, '', [D.BANDS[b] < 1000 ? D.BANDS[b] + ' Hz' : D.BANDS[b] / 1000 + ' kHz', 0, 100, 1, pct, 50]) : null; }
   if (m[1] === 'v' && s.voices[n] && VOICE[key]) { const d = VOICE[key].slice(), v = s.voices[n]; if (key === 'ratio') { const p = D.tuning(s).pitches; d[2] = p.length - 1; d[4] = i => p[clamp(Math.round(i), 0, p.length - 1)][0]; d[5] = D.tuning(s).home; } return make(v, key, id, 'VOICE ' + (n + 1), d); }
   if (m[1] === 'f' && s.modules[n] && MODULE[key]) return make(s.modules[n], key, id, 'FEEDBACK ' + (n + 1), MODULE[key]);
@@ -105,11 +119,11 @@ D.removeInsert = (s, id) => { const me = 'i' + id; less(s, 'inserts', x => x.id 
 // ---------------------------------------------------------------- the state, whole and in range, from any part of one
 D.state = o => {
   o = o || {};
-  const s = { preset: o.preset || '', root: 2, oct: 2, tuning: 'just', glide: 30, drive: 0, space: 50, level: 80, feed: 80, spread: 0, delay: D.delay(o.delay) };
+  const s = { preset: o.preset || '', root: 2, oct: 2, tuning: 'just', glide: 30, drive: 0, space: 50, level: 80, feed: 80, spread: 0, delay: D.delay(o.delay), orbit: D.orbits(o.orbit) };
   for (const k of ['root', 'oct', 'glide', 'drive', 'space', 'level', 'feed', 'spread']) if (Number.isFinite(o[k])) s[k] = o[k];
   s.root = clamp(Math.round(s.root), 0, 11); s.oct = clamp(Math.round(s.oct), 0, 5); s.tuning = T.get(o.tuning).id;
   s.bank = Array.from({ length: 12 }, (_, i) => clamp((o.bank || [])[i] ?? 50, 0, 100));
-  s.voices = [0, 1, 2, 3].map(i => D.voice((o.voices || [])[i])); s.modules = Array.from({ length: 8 }, (_, i) => D.module((o.modules || [])[i], i));
+  s.voices = [0, 1, 2, 3].map(i => D.voice((o.voices || [])[i], i)); s.modules = Array.from({ length: 8 }, (_, i) => D.module((o.modules || [])[i], i));
   s.lfos = Array.from({ length: 12 }, (_, i) => D.lfo(Object.assign({ shape: START[i][0], rate: D.rateOf(START[i][1]) }, (o.lfos || [])[i])));
   s.inserts = []; for (const x of o.inserts || []) if (x.id >= 1 && x.id <= 16 && !s.inserts.some(q => q.id === x.id) && M().INSERT_TYPES.some(t => t.name === x.type && t.name !== 'OFF')) s.inserts.push(D.insert(x.type, x.id, x));
   s.ties = []; s.wires = []; s.routes = [];
@@ -160,7 +174,7 @@ D.track = (s, i = 0) => {
   tr.level = 80; tr.pan = 0; tr.sends = [0, 0, 0]; return tr;
 };
 /** the song the lab's own engine plays */
-D.song = s => { const m = M(), g = m.initSong(1); return Object.assign(g, { name: 'DRONE', id: 'drone-lab', scale: 'CHROMATIC', fx: g.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 })), tracks: [D.track(s)], mix: Object.assign(m.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, monoBass: 1, limiter: 1, ceiling: -3 }) }); };
+D.song = s => { const m = M(), g = m.initSong(1); return Object.assign(g, { name: 'DRONE', id: 'drone-lab', scale: 'CHROMATIC', fx: g.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 })), tracks: [D.track(s)], mix: Object.assign(m.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, monoBass: 0, limiter: 1, ceiling: -3 }) }); };
 /** a new state for a song that is playing, as the engine's setValues takes it */
 D.told = (s, track = 0) => [[['tracks', track, 'inserts', 0, 'drone'], D.spec(s)]];
 /** a track of the song with the lab as its instrument, holding the note for `bars` */

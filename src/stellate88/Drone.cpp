@@ -5,6 +5,7 @@
 #include "Mangles.h"
 #include "Model.h"
 #include "Maths.h"
+#include "Spatial.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -16,13 +17,14 @@ const char* const KIND_NAMES[KINDS] = { "STRING", "HOWL", "ECHO", "FOLD", "SHIFT
 
 namespace {
 constexpr double TAU = 6.283185307179586;
-const char* const V_NAMES[V_COUNT] = { "ratio", "fine", "level", "pan", "noise", "color", "x", "y", "z" };
+const char* const V_NAMES[V_COUNT] = { "ratio", "fine", "level", "pan", "noise", "color", "x", "y", "z", "size", "stretch", "turn", "tilt", "period", "start" };
 const char* const F_NAMES[F_COUNT] = { "tune", "tone", "level" };
 const char* const L_NAMES[L_COUNT] = { "rate", "depth", "phase", "x", "y", "z" };
 const char* const O_NAMES[4] = { "drive", "space", "level", "feed" };
+const char* const G_NAMES[2] = { "speed", "doppler" };
 const char* const D_NAMES[4] = { "time", "feedback", "tone", "mix" };
 constexpr double ECHO_MOST = 6; // seconds
-constexpr float V_LO[V_COUNT] = { 0, -50, 0, -100, 0, 0, 0, 0, 0 }, V_HI[V_COUNT] = { 1, 50, 100, 100, 100, 4, 127, 127, 127 };
+constexpr float V_LO[V_COUNT] = { 0, -50, 0, -100, 0, 0, 0, 0, 0, 0, 0, 0, -90, 0, 0 }, V_HI[V_COUNT] = { 1, 50, 100, 100, 100, 4, 127, 127, 127, 100, 95, 360, 90, 100, 360 };
 constexpr double JUST[26] = { 1. / 4, 1. / 2, 3. / 4, 7. / 8, 1, 16. / 15, 9. / 8, 6. / 5, 5. / 4, 4. / 3, 45. / 32, 3. / 2, 8. / 5, 5. / 3, 7. / 4, 15. / 8, 2, 9. / 4, 5. / 2, 3, 7. / 2, 4, 5, 6, 7, 8 }; // (with no tuning given)
 constexpr float F_LO[F_COUNT] = { -36, 0, 0 }, F_HI[F_COUNT] = { 36, 100, 100 };
 constexpr float L_LO[L_COUNT] = { -48, 0, 0, 0, 0, 0 }, L_HI[L_COUNT] = { 127, 100, 360, 127, 127, 127 };
@@ -44,7 +46,7 @@ int sinkOf(const std::string& s) { if (s == "out") return OUT; if (s == "bank") 
 } // namespace
 
 void range(int at, float& lo, float& hi) {
-    lo = 0; hi = 100;
+    lo = 0; hi = at == AT_O + O_DOPPLER ? 300.f : 100.f;
     if (at < AT_F) { lo = V_LO[at % V_COUNT]; hi = V_HI[at % V_COUNT]; }
     else if (at < AT_L) { lo = F_LO[(at - AT_F) % F_COUNT]; hi = F_HI[(at - AT_F) % F_COUNT]; }
     else if (at < AT_O) { lo = L_LO[(at - AT_L) % L_COUNT]; hi = L_HI[(at - AT_L) % L_COUNT]; }
@@ -59,6 +61,7 @@ int place(const std::string& s) {
     if (p == std::string::npos) { const int k = which(s, O_NAMES, 4); return k < 0 ? -1 : AT_O + O_DRIVE + k; }
     const std::string a = s.substr(0, p), b = s.substr(p + 1);
     if (a == "delay") { const int k = which(b, D_NAMES, 4); return k < 0 ? -1 : AT_O + O_TIME + k; }
+    if (a == "orbit") { const int k = which(b, G_NAMES, 2); return k < 0 ? -1 : AT_O + O_SPEED + k; }
     if (a == "bank") { const int k = numberIn(b, 0, BANDS); return k < 0 ? -1 : AT_O + k; }
     if (a.compare(0, 3, "lfo") == 0) { const int i = numberIn(a, 3, LFOS), k = which(b, L_NAMES, L_COUNT); return i < 0 || k < 0 ? -1 : AT_L + i * L_COUNT + k; }
     if (a.empty()) return -1;
@@ -80,12 +83,13 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     for (const Json& x : j["ratios"].items()) { const double r = x.num(0); if (r > 1. / 64 && r < 64 && s.tuning.size() < size_t(MOST_RATIOS)) s.tuning.push_back(s88m::log2(r)); }
     if (s.tuning.size() < 2) { s.tuning.clear(); for (double r : JUST) s.tuning.push_back(s88m::log2(r)); }
     std::sort(s.tuning.begin(), s.tuning.end());
-    static const float V_DEF[V_COUNT] = { 0, 0, 0, 0, 0, 1, 40, 40, 20 };
+    static const float V_DEF[V_COUNT] = { 0, 0, 0, 0, 0, 1, 40, 40, 20, 50, 40, 0, 0, 60, 0 };
     for (int k = 0; k < VOICES; ++k) {
         const Json& v = j["voices"][size_t(k)];
         for (int q = 0; q < V_COUNT; ++q) put(AT_V + k * V_COUNT + q, v[V_NAMES[q]], V_DEF[q]);
         s.value[size_t(AT_V + k * V_COUNT + V_RATIO)] = unit01(float(v["ratio"].num(4)) / float(s.tuning.size() - 1));
         s.heard[size_t(k)] = v.isObject() && (solo ? v["solo"].num(0) != 0 : v["mute"].num(0) == 0);
+        s.orbit[size_t(k)] = v["orbit"].num(0) != 0; s.back[size_t(k)] = v["back"].num(0) != 0;
         s.cube[size_t(k)] = v["cube"].str("ANALOG CUBE");
     }
     static const float F_DEF[F_COUNT] = { 0, 60, 0 };
@@ -106,6 +110,8 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     for (int k = 0; k < 4; ++k) put(AT_O + O_DRIVE + k, j[O_NAMES[k]], O_DEF[k]);
     static const float D_DEF[4] = { 62, 45, 55, 0 };
     for (int k = 0; k < 4; ++k) put(AT_O + O_TIME + k, j["delay"][D_NAMES[k]], D_DEF[k]);
+    put(AT_O + O_SPEED, j["orbit"]["speed"], 50); put(AT_O + O_DOPPLER, j["orbit"]["doppler"], 100);
+    s.render = j["orbit"]["for"].str("PHONES") == "SPEAKERS" ? PLACE_SPEAKERS : PLACE_PHONES;
     s.echoDiv = std::clamp(j["delay"]["div"].integer(0), 0, numLfoDivs - 1);
     s.glide = clampf(float(j["glide"].num(20)), 0, 600);
     s.spread = clampf(float(j["spread"].num(0)), 0, 360) / 360;
@@ -184,6 +190,9 @@ struct Unit::State {
         float g = 0, ic1 = 0, ic2 = 0;
         float ap[2][4][4] = {}, apLag = 0; // (the shifter's two rows of all-passes)
     } mod[MODULES];
+    // a voice's way round the head. at, at1: where it is as this control block begins and ends, in metres (right, ahead, up)
+    struct Orbit { double turns = 0; float wait = 0, near[2] = { 1, 1 }, size = 0, e = 0, ux = 0, uy = 1, tilt = 0, far = 0, wet = 0, wet1 = 0; float at[3] = {}, at1[3] = {}; bool on = false; int render = PLACE_PHONES; Spatial ear; } orbit[VOICES];
+    float bendNow = 1;
     float out[NODES] = {};
     float gain[NODES] = {}, gain1[NODES] = {}, panL[NODES] = {}, panR[NODES] = {}, panL1[NODES] = {}, panR1[NODES] = {}, noise[VOICES] = {}, noise1[VOICES] = {}, tint[VOICES][5] = {}; // (how much of each colour)
     struct Tie { int from, to; float a, b; }; Tie tie[NODES * NODES]; int ties = 0;
@@ -201,6 +210,7 @@ struct Unit::State {
     ~State() { for (auto& p : ins) delete p.exchange(nullptr); delete hall.exchange(nullptr); }
     void prepare(double rate) {
         sr = rate;
+        for (auto& o : orbit) o.ear.prepare(sr);
         for (auto& l : echo.line) l.assign(size_t(sr * ECHO_MOST) + 8, 0.f);
         for (auto& m : mod) m.line.assign(size_t(sr * 1.6) + 8, 0.f);
         for (int k = 0; k < VOICES; ++k) voice[k].rs = hash32(0xD20Eu, uint32_t(k)) | 1u;
@@ -211,6 +221,7 @@ struct Unit::State {
     void empty() { // everything it was sounding, let go
         for (auto& m : mod) { std::fill(m.line.begin(), m.line.end(), 0.f); m.dc = m.lp = m.env = m.ic1 = m.ic2 = m.apLag = 0; m.gain = 1; std::memset(m.ap, 0, sizeof m.ap); }
         for (auto& l : echo.line) std::fill(l.begin(), l.end(), 0.f);
+        for (auto& o : orbit) o.ear.reset();
         echo.lp[0] = echo.lp[1] = echo.dc[0] = echo.dc[1] = 0;
         std::memset(out, 0, sizeof out); std::memset(hist, 0, sizeof hist);
         for (auto& v : voice) v.pm = v.brown = v.p0 = v.p1 = v.p2 = v.lastP = v.lastW = 0;
@@ -268,6 +279,7 @@ struct Unit::State {
         const float turnBy[8] = { (host[0] - 50) / 100, (host[1] - 50) / 100, (host[2] - 50) / 100, (host[3] - 50) / 100, (host[4] - 50) / 100, (host[5] - 50) / 100, (host[6] - 50) / 100, (host[7] - 50) / 100 };
         for (int k = 0; k < VOICES; ++k) { for (int a = 0; a < 3; ++a) val[size_t(AT_V + k * V_COUNT + V_X + a)] += turnBy[a]; val[size_t(AT_V + k * V_COUNT + V_FINE)] += turnBy[7]; }
         val[size_t(AT_O + O_FEED)] += turnBy[3]; val[size_t(AT_O + O_DRIVE)] += turnBy[4]; val[size_t(AT_O + O_SPACE)] += turnBy[5]; val[size_t(AT_O + O_LEVEL)] += turnBy[6];
+        for (int k = 0; k < VOICES; ++k) for (int q : { V_TURN, V_START }) { float& x = val[size_t(AT_V + k * V_COUNT + q)]; if (x < 0 || x > 1) x -= std::floor(x); } // (round and round)
         for (float& x : val) x = unit01(x);
         if (!begun) was = val;
 
@@ -290,10 +302,56 @@ struct Unit::State {
             const size_t i = size_t(tieAt(a, b)); const float x = was[i] * feedWas, y = val[i] * feed;
             if (x > 1e-5f || y > 1e-5f) tie[ties++] = { a, b, x * 1.1f, y * 1.1f };
         }
+        for (int k = 0; k < VOICES; ++k) orbitControl(s, k, dt);
         echoControl(s, clk);
         feedWas = feed; begun = true;
     }
     float feedWas = 0;
+
+    // where a voice is after `m` of a turn on an ellipse with the head at a focus: Kepler's equation, m = E - e sin E
+    static double sweep(double m, double e) { m -= std::floor(m + 0.5); m *= TAU; double E = e > 0.8 ? (m < 0 ? -TAU / 2 : TAU / 2) : m; for (int i = 0; i < 7; ++i) E -= (E - e * s88m::sin(E) - m) / (1 - e * s88m::cos(E)); return E; }
+    void orbitControl(const Spec& s, int k, float dt) {
+        Orbit& o = orbit[k]; const float* p = &val[size_t(AT_V + k * V_COUNT)]; const float* g = &val[size_t(AT_O)];
+        const double secs = 0.5 * s88m::pow(600.0, double(p[V_PERIOD])), fast = s88m::pow(2.0, (double(g[O_SPEED]) - 0.5) * 8);
+        o.turns += double(dt) / secs * fast * (s.back[size_t(k)] ? -1 : 1); o.turns -= std::floor(o.turns);
+        // on or off, and headphones or speakers: faded, never cut
+        o.wet = o.wet1; const bool in = s.orbit[size_t(k)];
+        if (o.wet1 <= 0) { o.render = s.render; if (!in) o.on = false; }
+        if (in && !o.on) { o.on = true; o.ear.reset(); o.wait = 0; }
+        o.wait += dt; const bool want = in && o.render == s.render && (!begun || o.wait > 0.01f + 12.f / 343 * bendNow); // (its sound has come as far as the ears)
+        o.wet1 = begun ? std::clamp(o.wet1 + (want ? 0.04f : -0.04f), 0.f, 1.f) : want ? 1.f : 0.f; if (!begun) o.wet = o.wet1;
+        // its shape, a third of a second behind the hand
+        const float ease = begun && o.on ? 1 - s88m::exp(-dt / 0.3f) : 1, bearing = p[V_TURN] * float(TAU);
+        o.size += (0.5f * s88m::pow(12.f, p[V_SIZE]) - o.size) * ease; o.e += (p[V_STRETCH] * 0.95f - o.e) * ease; o.tilt += ((p[V_TILT] - 0.5f) * float(TAU / 2) - o.tilt) * ease;
+        o.ux += (s88m::sin(bearing) - o.ux) * ease; o.uy += (s88m::cos(bearing) - o.uy) * ease;
+        const float n = std::sqrt(o.ux * o.ux + o.uy * o.uy), ux = n > 1e-4f ? o.ux / n : 0, uy = n > 1e-4f ? o.uy / n : 1; // (the way to its far end)
+        const double E = sweep(o.turns + double(p[V_START]), o.e);
+        const float ahead = o.size * (o.e - float(s88m::cos(E))), side = o.size * std::sqrt(1 - o.e * o.e) * float(s88m::sin(E)), flat = side * s88m::cos(o.tilt);
+        const float now3[3] = { ahead * ux - flat * uy, ahead * uy + flat * ux, side * s88m::sin(o.tilt) };
+        for (int a = 0; a < 3; ++a) { o.at[a] = begun && o.on && o.wait > 1.5f * dt ? o.at1[a] : now3[a]; o.at1[a] = now3[a]; }
+        if (k == 0) bendNow = g[O_DOPPLER] * 3;
+    }
+    // voices 0..3 from where they are, over the pan they would have had. from: the first of the n in this control block
+    void orbits(int at0, int n) {
+        for (int k = 0; k < VOICES; ++k) {
+            Orbit& o = orbit[k]; if (!o.on) continue;
+            for (int i = 0; i < n;) {
+                const int at = at0 + i, m = std::min(16 - (at & 15), n - i); const float u = float(at + m) * (1.f / BLOCK); float q[3], L[16], R[16];
+                for (int a = 0; a < 3; ++a) q[a] = o.at[a] + (o.at1[a] - o.at[a]) * u;
+                const float flat = std::sqrt(q[0] * q[0] + q[1] * q[1]), want = std::clamp(std::sqrt(flat * flat + q[2] * q[2]), 0.2f, 12.f), step = float(120 * m / sr); // (never nearer than the head, and never faster than sound)
+                o.far = o.ear.fresh ? want : o.far + std::clamp(want - o.far, -step, step);
+                for (int j = 0; j < m; ++j) L[j] = R[j] = alone[k][i + j];
+                o.ear.process(o.render, s88m::atan2(q[0], q[1]) * float(360 / TAU), s88m::atan2(q[2], flat) * float(360 / TAU), o.far, true, true, L, R, m, bendNow);
+                // close by, the nearer ear hears it louder at every pitch, the lowest too: each ear at its own distance
+                float side[2] = { 1, 1 }; if (o.render == PLACE_PHONES) for (int e = 0; e < 2; ++e) { const float x = q[0] + (e ? -1.f : 1.f) * float(Spatial::HEAD); side[e] = want / std::max(0.08f, std::sqrt(x * x + q[1] * q[1] + q[2] * q[2])); side[e] = std::min(side[e], 2.f); }
+                for (int j = 0; j < m; ++j) { const float f = float(j + 1) / float(m); L[j] *= o.near[0] + (side[0] - o.near[0]) * f; R[j] *= o.near[1] + (side[1] - o.near[1]) * f; }
+                o.near[0] = side[0]; o.near[1] = side[1];
+                for (int j = 0; j < m; ++j) { const float w = o.wet + (o.wet1 - o.wet) * float(at + j + 1) * (1.f / BLOCK); buf[k][0][i + j] += (L[j] * 0.8f - buf[k][0][i + j]) * w; buf[k][1][i + j] += (R[j] * 0.8f - buf[k][1][i + j]) * w; }
+                i += m;
+            }
+        }
+    }
+    float vol[VOICES] = {}, vol1[VOICES] = {}, alone[VOICES][BLOCK] = {}; // (each voice at its level, in the middle)
 
     void echoControl(const Spec& s, const Clock& clk) {
         Echo& e = echo; const float* v = &val[size_t(AT_O)];
@@ -346,9 +404,9 @@ struct Unit::State {
         const WaveSet& w = *v.set;
         float in = 0; for (int a = 0; a < NODES; ++a) in += val[size_t(tieAt(a, k))]; // (what the feedback adds to its brightness, off its table's top)
         const int lev = w.levelFor(inc * double(1 + 2.5f * std::min(1.f, in * feed)));
-        float now[3], old[3];
-        for (int a = 0; a < 3; ++a) { const float m = float(std::max(1, w.dims[a]) - 1); now[a] = p[V_X + a] * m; old[a] = q[V_X + a] * m; }
-        Corners A, B; cornersOf(w, old, A); cornersOf(w, now, B);
+        float here[3], old[3];
+        for (int a = 0; a < 3; ++a) { const float m = float(std::max(1, w.dims[a]) - 1); here[a] = p[V_X + a] * m; old[a] = q[V_X + a] * m; }
+        Corners A, B; cornersOf(w, old, A); cornersOf(w, here, B);
         const int levA = std::clamp(v.lev, 0, w.nlev - 1);
         auto tap = [&](int frame, int lv, float a, float b) {
             for (int i = 0; i < v.taps; ++i) if (v.tap[i].frame == frame && v.tap[i].lev == lv) { v.tap[i].a += a; v.tap[i].b += b; return; }
@@ -360,7 +418,7 @@ struct Unit::State {
         const float on = heardNow[k]; heardNow[k] += ((s.heard[size_t(k)] ? 1.f : 0.f) - on) * (1 - s88m::exp(-dt / 0.02f)); if (heardNow[k] < 1e-5f) heardNow[k] = 0;
         gain[k] = gain1[k]; gain1[k] = heardNow[k];
         const float lv = loud(p[V_LEVEL]), pan = p[V_PAN] * float(TAU / 4);
-        panL[k] = panL1[k]; panR[k] = panR1[k]; panL1[k] = lv * s88m::cos(pan); panR1[k] = lv * s88m::sin(pan);
+        panL[k] = panL1[k]; panR[k] = panR1[k]; panL1[k] = lv * s88m::cos(pan); panR1[k] = lv * s88m::sin(pan); vol[k] = vol1[k]; vol1[k] = lv;
         noise[k] = noise1[k]; noise1[k] = p[V_NOISE] * p[V_NOISE] * 1.2f;
         { static const float EVEN[5] = { 0.22f / 0.0443f, 0.22f / 1.693f, 0.22f / 0.577f, 0.22f / 1.026f, 0.22f / 0.816f }; const float c = p[V_COLOR] * 4; const int i = std::min(3, int(c)); const float f = c - float(i); // (as loud as one another; between two, as much power)
           for (float& x : tint[k]) x = 0; tint[k][i] = std::sqrt(1 - f) * EVEN[i] * 2; tint[k][i + 1] = std::sqrt(f) * EVEN[i + 1] * 2; }
@@ -451,6 +509,7 @@ struct Unit::State {
                 }
                 y = y * amp1 * (gain[k] + (gain1[k] - gain[k]) * u);
                 out[k] = y; peak[k] = std::max(peak[k], std::fabs(y));
+                alone[k][j] = y * (vol[k] + (vol1[k] - vol[k]) * u);
                 buf[k][0][j] = y * (panL[k] + (panL1[k] - panL[k]) * u); buf[k][1][j] = y * (panR[k] + (panR1[k] - panR[k]) * u);
             }
             for (int k = 0; k < MODULES; ++k) {
@@ -460,6 +519,7 @@ struct Unit::State {
             }
             buf[VOICES][0][j] = fl * hold; buf[VOICES][1][j] = fr * hold;
         }
+        orbits(at0, n);
         parts(s, n, at0, clk, c);
         output(s, L, R, n, at0, clk, c);
         for (int k = 0; k < NODES; ++k) peakNode[k] = std::max(peakNode[k] * 0.97f, peak[k]);
@@ -560,7 +620,7 @@ void Unit::process(const Spec& s, const float* knobs, float* L, float* R, int n,
 void Unit::report(Report& r) const {
     const State* t = state.load(std::memory_order_acquire); r.on = t != nullptr && !t->asleep; if (!r.on) return;
     for (int k = 0; k < LFOS; ++k) { const double at = t->turn[size_t(k)] + double(t->val[size_t(AT_L + k * L_COUNT + L_PHASE)]); r.lfo[k][0] = float(at - std::floor(at)); for (int q = 0; q < VOICES; ++q) r.lfo[k][1 + q] = t->lfoOut[k][q]; }
-    for (int k = 0; k < VOICES; ++k) { for (int a = 0; a < 3; ++a) r.cube[k][a] = t->val[size_t(AT_V + k * V_COUNT + V_X + a)]; r.hz[k] = float(t->voice[k].inc1 * t->sr); }
+    for (int k = 0; k < VOICES; ++k) { for (int a = 0; a < 3; ++a) r.place[k][a] = t->orbit[k].at1[a], r.cube[k][a] = t->val[size_t(AT_V + k * V_COUNT + V_X + a)]; r.hz[k] = float(t->voice[k].inc1 * t->sr); }
     for (int k = 0; k < NODES; ++k) r.node[k] = t->peakNode[k];
     for (int k = 0; k < INSERTS; ++k) r.insert[k] = t->peakIns[k];
     r.out = t->peakOut;

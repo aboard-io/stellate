@@ -1577,6 +1577,7 @@ std::string Studio::statusJson(bool withTape) const {
         auto list = [&](const float* x, int n) { o += '['; for (int i = 0; i < n; ++i) { if (i) o += ','; num(x[i]); } o += ']'; };
         o += "{\"lfo\":["; for (int k = 0; k < drone::LFOS; ++k) { if (k) o += ','; list(d.lfo[k], 1 + drone::VOICES); }
         o += "],\"cube\":["; for (int k = 0; k < drone::VOICES; ++k) { if (k) o += ','; list(d.cube[k], 3); }
+        o += "],\"place\":["; for (int k = 0; k < drone::VOICES; ++k) { if (k) o += ','; list(d.place[k], 3); }
         o += "],\"hz\":"; list(d.hz, drone::VOICES); o += ",\"node\":"; list(d.node, drone::NODES); o += ",\"insert\":"; list(d.insert, drone::INSERTS); o += ",\"out\":"; num(d.out); o += '}';
     }
     o += "],\"filtPos\":[";

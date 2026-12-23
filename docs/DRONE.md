@@ -14,7 +14,9 @@ after it. A value moved on the page is `setValues` on that text: the engine read
 
     { preset, root, oct, tuning, glide, drive, space, level, feed, spread, bank: [12],
       delay:   { time, div, feedback, tone, mix },
-      voices:  [{ cube, x, y, z, ratio, fine, level, pan, noise, color, mute, solo }] x 4,
+      orbit:   { for, speed, doppler },                    for: PHONES or SPEAKERS
+      voices:  [{ cube, x, y, z, ratio, fine, level, pan, noise, color, mute, solo,
+                  orbit, size, stretch, turn, tilt, period, start, back }] x 4,
       lfos:    [{ shape, rate, div, depth, phase, table, x, y, z }] x 12,
       modules: [{ kind, tune, tone, level }] x 8,
       inserts: [{ id, type, on, p }],                      ids 1 to 8 are tray one, 9 to 16 tray two
@@ -42,6 +44,19 @@ much of it is heard, as the source `fb`. FEEDBACK scales every line; 80 is as dr
 Sound that is not wired goes onward: voices, feedback and tray one into the filter bank, the bank and tray two to OUT. A wire from a
 source replaces that, even at 0. A line that closes a loop is a delay of 64 samples, bent the same way, so a loop is bounded.
 
+## Orbits
+
+With `orbit` on, a voice goes round the listener's head and its pan is not used. Its way is an ellipse with the head at one focus:
+`size` is the long half (0.5 to 6 m), `stretch` the eccentricity (0 to 0.95), `turn` where the far end lies (0 ahead, 90 to the right),
+`tilt` how far the plane leans, `period` the time of one turn (0.5 s to 5 minutes), `back` the other way round. It moves as Kepler has
+it, fast when near and slow when far. `orbit.speed` scales all four, 50 as they are, a doubling each 12.5.
+
+The place goes through PLACE's head (`Spatial.h`): the delay and shadow between the ears, dull behind, quieter with distance. For
+headphones, each ear also has its own distance, so a voice that comes close is louder in that ear at every pitch. `orbit.doppler` is
+how much of the true Doppler shift is heard, up to three times. It is never nearer than 0.2 m. Going in or out of orbit, or from
+headphones to speakers, is a fade. The feedback circle hears the voice as it was before all this. The page's
+own song has no mono bass (`mix.monoBass` 0): that stage turns left and right over near its corner.
+
 ## The delay
 
 On everything that leaves, before the hall. A line a side, up to 6 s, each side's feedback into the other. `time` is 0 to 100 for
@@ -52,7 +67,7 @@ steps, which is why it is not one of them.
 
 ## Checks
 
-- `tests/s88drone.cpp`: pitch, glides, lines, colours of noise, trays, and random patches that must stay finite and bounded. `s88drone
+- `tests/s88drone.cpp`: pitch, glides, lines, orbits, colours of noise, trays, and random patches that must stay finite and bounded. `s88drone
   wild 60` runs only those; build it with the address and undefined-behaviour checks when the instrument changes.
 - `tests/drone-lab.test.mjs`: every kind between -23 and -17.5 LUFS and under the limiter; the tunings' examples; every connection heard.
 - `tests/browser/labs.mjs`: the page, by drag, tap and keyboard.

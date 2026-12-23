@@ -34,7 +34,7 @@ void check(bool ok, const std::string& w) { std::printf("%s %s\n", ok ? "ok  " :
 std::string n2(double v) { char b[32]; std::snprintf(b, sizeof b, "%.5g", v); return b; }
 std::string quoted(const std::string& s) { std::string o = "\""; for (char c : s) { if (c == '"' || c == '\\') o += '\\'; o += c; } return o + '"'; }
 std::string song(const std::string& drone) {
-    return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"CHROMATIC\",\"master\":100,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"T\",\"mode\":1,\"level\":80,\"pan\":0,\"sends\":[0,0,0],\"follow\":\"OFF\",\"inserts\":[{\"type\":\"USER\",\"p\":[50,50,50,50,50,50,50,50],\"mix\":100,\"on\":1,\"drone\":" + quoted(drone) +
+    return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"CHROMATIC\",\"master\":100,\"machine\":{\"dac\":\"CLEAN\"},\"mix\":{\"monoBass\":0},\"tracks\":[{\"name\":\"T\",\"mode\":1,\"level\":80,\"pan\":0,\"sends\":[0,0,0],\"follow\":\"OFF\",\"inserts\":[{\"type\":\"USER\",\"p\":[50,50,50,50,50,50,50,50],\"mix\":100,\"on\":1,\"drone\":" + quoted(drone) +
            "}],\"patch\":{\"name\":\"P\",\"level\":0,\"filter\":{\"type\":\"OFF\"},\"ops\":[{\"type\":\"OSC\",\"level\":0,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":1400}},{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mod\":[]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":1}],\"fx\":[{\"type\":\"OFF\",\"ret\":0},{\"type\":\"OFF\",\"ret\":0},{\"type\":\"OFF\",\"ret\":0}]}";
 }
 struct Rig {
@@ -104,27 +104,47 @@ void lines() {
     const auto loop = play(state(mods + "," + two + "{\"from\":\"v1\",\"to\":\"i1\",\"amt\":100},{\"from\":\"i1\",\"to\":\"i2\",\"amt\":100},{\"from\":\"i2\",\"to\":\"i1\",\"amt\":100},{\"from\":\"i2\",\"to\":\"bank\",\"amt\":100}]"), 4);
     check(peak(loop) < 1 && rms(loop, 3, 4) > 0.002, "a loop of inserts, at full: peak " + n2(peak(loop)));
 }
+void orbits() {
+    const auto one = [](const std::string& o, const std::string& more = "") { return state(more, "{\"ratio\":4,\"level\":70,\"cube\":\"SAW\",\"orbit\":1" + o + "}"); };
+    // a circle of 2 m, a turn in 0.5 * 600^0.217 = 2 s, from the far end ahead: right of you, then left
+    const std::string round = ",\"size\":55.8,\"stretch\":0,\"period\":21.7,\"start\":180";
+    Rig g(one(round)); g.key(true, 81); g.run(3); double right = 0, left = 0; size_t at = 0; double far = 0, near = 99;
+    for (int k = 0; k < 40; ++k) { at = g.l.size(); g.run(0.05); const Status s = g.st.engine().status(); const float* p = s.drone[0].place[0]; const double t = double(at) / SR, d = std::sqrt(double(p[0]) * p[0] + double(p[1]) * p[1] + double(p[2]) * p[2]); far = std::max(far, d); near = std::min(near, d);
+        const double db = 20 * std::log10((rms(g.r, t, t + 0.05) + 1e-9) / (rms(g.l, t, t + 0.05) + 1e-9)); if (p[0] > 1.7) right = std::max(right, db); if (p[0] < -1.7) left = std::min(left, db); }
+    check(right > 2 && left < -2, "round the head: " + n2(right) + " dB louder in the right ear on the right, " + n2(-left) + " in the left on the left"); check(std::fabs(far - 2) < 0.05 && std::fabs(near - 2) < 0.05, "a circle of 2 m: " + n2(near) + " to " + n2(far));
+    // an ellipse: 2 m * (1 +- 0.8), and by Kepler's law it spends far more of its turn beyond 2 m than inside it
+    Rig e(one(",\"size\":55.8,\"stretch\":80,\"period\":21.7,\"tilt\":40,\"turn\":70")); e.key(true); e.run(3); int beyond = 0; far = 0; near = 99; double high = 0;
+    for (int k = 0; k < 400; ++k) { e.run(0.005); const Status s = e.st.engine().status(); const float* p = s.drone[0].place[0]; const double d = std::sqrt(double(p[0]) * p[0] + double(p[1]) * p[1] + double(p[2]) * p[2]); far = std::max(far, d); near = std::min(near, d); beyond += d > 2; high = std::max(high, double(p[2])); }
+    check(std::fabs(far - 3.6) < 0.03 && std::fabs(near - 0.4) < 0.03, "an ellipse, the head at its focus: " + n2(near) + " to " + n2(far)); check(beyond > 280 && beyond < 310, "slow when far: " + n2(beyond / 4.0) + "% of its turn beyond the middle"); check(high > 0.5, "tilted, it passes overhead: " + n2(high) + " m");
+    const auto pan = play(state("", "{\"ratio\":4,\"level\":70,\"cube\":\"SAW\"}")), a = play(one(round), 1.5, 128), b = play(one(round), 1.5, 100), sp = play(one(round, "\"orbit\":{\"for\":\"SPEAKERS\"}")), dry = play(one(round + ",\"size\":90", "\"orbit\":{\"doppler\":0}")), wet = play(one(round + ",\"size\":90", "\"orbit\":{\"doppler\":300}"));
+    check(apart(pan, a, 0.5) > 0.01 && apart(a, sp, 0.5) > 0.01 && apart(dry, wet, 0.5) > 0.01, "heard: in orbit, over speakers, with the Doppler shift"); check(apart(a, b, 0.2) < 0.02 * rms(a, 0.2, 1.5), "the same whatever the block: " + n2(apart(a, b, 0.2) / rms(a, 0.2, 1.5)));
+    const auto corner = [](const std::vector<float>& x, double f, double t) { double m = 0; for (size_t i = size_t(f * SR) + 3; i < size_t(t * SR) && i < x.size(); ++i) m = std::max(m, std::fabs(double(x[i]) - 3 * double(x[i - 1]) + 3 * double(x[i - 2]) - double(x[i - 3]))); return m; };
+    const std::string sine = "{\"ratio\":4,\"level\":70,\"cube\":\"BASICS\",\"x\":0,\"y\":0,\"z\":0,\"orbit\":";
+    Rig q(state("", sine + "0}")); q.key(true); q.run(3); q.set(state("", sine + "1,\"size\":80,\"stretch\":70,\"period\":20}")); q.run(2); q.set(state("", sine + "1,\"size\":10,\"turn\":200,\"stretch\":0,\"start\":90}")); q.run(1); q.set(state("\"orbit\":{\"for\":\"SPEAKERS\"}", sine + "1,\"size\":10}")); q.run(1); q.set(state("", sine + "0}")); q.run(1);
+    check(corner(q.l, 3, 8) < 0.004 && corner(q.r, 3, 8) < 0.004, "on, moved, over speakers, off: no click, " + n2(std::max(corner(q.l, 3, 8), corner(q.r, 3, 8))));
+}
 uint32_t rs = 1; uint32_t rnd() { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 int below(int n) { return int(rnd() % uint32_t(n)); }
 std::string wildState() {
     auto num = [&](int lo, int hi) { const int k = below(4); return std::to_string(k == 0 ? lo : k == 1 ? hi : lo + below(hi - lo + 1)); };
     static const char* const SETS[] = { "SAW", "SQUARE", "DRAWN", "BASICS", "NOISE", "NOT THERE" };
     static const char* const INS[] = { "FILTER", "DRIVE", "CRUSHER", "FUZZ", "COMPRESSOR", "HARMONIZER", "RESONATOR", "HALL", "SHIMMER", "ECHO", "TAPE ECHO", "PHASER", "RING MOD", "MULTIMODE", "GRANULAR", "FREQ SHIFT", "LIMITER", "CHOPPER", "VHS", "CONVOLVER" };
-    std::string o = "{\"drive\":" + num(0, 100) + ",\"space\":" + num(0, 100) + ",\"level\":" + num(0, 100) + ",\"feed\":" + num(0, 100) + ",\"delay\":{\"time\":" + num(0, 100) + ",\"div\":" + std::to_string(below(2) ? 0 : below(21)) + ",\"feedback\":" + num(0, 100) + ",\"tone\":" + num(0, 100) + ",\"mix\":" + num(0, 100) + "},\"spread\":" + num(0, 360);
+    std::string o = "{\"drive\":" + num(0, 100) + ",\"space\":" + num(0, 100) + ",\"level\":" + num(0, 100) + ",\"feed\":" + num(0, 100) + ",\"delay\":{\"time\":" + num(0, 100) + ",\"div\":" + std::to_string(below(2) ? 0 : below(21)) + ",\"feedback\":" + num(0, 100) + ",\"tone\":" + num(0, 100) + ",\"mix\":" + num(0, 100) + "},\"orbit\":{\"for\":\"" + (below(2) ? "PHONES" : "SPEAKERS") + "\",\"speed\":" + num(0, 100) + ",\"doppler\":" + num(0, 300) + "},\"spread\":" + num(0, 360);
     auto list = [&](const char* name, int n, auto f) { o += std::string(",\"") + name + "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; o += f(i); } o += ']'; };
     const auto node = [&] { const int k = below(12); return k < 4 ? "v" + std::to_string(k + 1) : "f" + std::to_string(k - 3); };
     const auto src = [&] { const int k = below(12); return k < 4 ? "v" + std::to_string(k + 1) : k == 4 ? std::string("fb") : k == 5 ? std::string("bank") : "i" + std::to_string(1 + below(12)); };
     list("bank", 12, [&](int) { return num(0, 100); });
-    list("voices", 4, [&](int) { return "{\"ratio\":" + num(0, 25) + ",\"fine\":" + num(-50, 50) + ",\"level\":" + num(0, 100) + ",\"pan\":" + num(-100, 100) + ",\"noise\":" + num(0, 100) + ",\"color\":" + num(0, 4) + ",\"x\":" + num(0, 127) + ",\"y\":" + num(0, 127) + ",\"z\":" + num(0, 127) + ",\"mute\":" + std::to_string(below(6) == 0) + ",\"cube\":\"" + SETS[below(6)] + "\"}"; });
+    list("voices", 4, [&](int) { return "{\"ratio\":" + num(0, 25) + ",\"fine\":" + num(-50, 50) + ",\"level\":" + num(0, 100) + ",\"pan\":" + num(-100, 100) + ",\"noise\":" + num(0, 100) + ",\"color\":" + num(0, 4) + ",\"x\":" + num(0, 127) + ",\"y\":" + num(0, 127) + ",\"z\":" + num(0, 127) + ",\"orbit\":" + std::to_string(below(2)) + ",\"back\":" + std::to_string(below(2)) + ",\"size\":" + num(0, 100) + ",\"stretch\":" + num(0, 95) + ",\"turn\":" + num(0, 360) + ",\"tilt\":" + num(-90, 90) + ",\"period\":" + num(0, 100) + ",\"start\":" + num(0, 360) + ",\"mute\":" + std::to_string(below(6) == 0) + ",\"cube\":\"" + SETS[below(6)] + "\"}"; });
     list("modules", 8, [&](int) { return std::string("{\"kind\":\"") + drone::KIND_NAMES[below(drone::KINDS)] + "\",\"tune\":" + num(-36, 36) + ",\"tone\":" + num(0, 100) + ",\"level\":" + num(0, 100) + "}"; });
     list("lfos", 12, [&](int) { return "{\"shape\":" + std::to_string(below(14)) + ",\"rate\":" + num(-48, 127) + ",\"div\":" + std::to_string(below(3) ? 0 : below(21)) + ",\"depth\":" + num(0, 100) + ",\"phase\":" + num(0, 360) + ",\"table\":\"DRAWN\",\"x\":" + num(0, 127) + "}"; });
     list("ties", below(60), [&](int) { return "{\"from\":\"" + node() + "\",\"to\":\"" + node() + "\",\"amt\":" + num(0, 100) + "}"; });
     list("inserts", below(12), [&](int i) { return "{\"id\":" + std::to_string(i + 1) + ",\"type\":\"" + INS[below(20)] + "\",\"mode\":" + std::to_string(below(4)) + ",\"on\":" + std::to_string(below(5) > 0) + ",\"mix\":" + num(0, 100) + ",\"p\":[" + num(0, 100) + "," + num(0, 100) + "," + num(0, 100) + "," + num(0, 100) + "," + num(0, 100) + "]}"; });
     list("wires", below(30), [&](int) { return "{\"from\":\"" + src() + "\",\"to\":\"" + (below(4) ? "i" + std::to_string(1 + below(12)) : std::string(below(2) ? "bank" : "out")) + "\",\"amt\":" + num(0, 100) + "}"; });
-    list("routes", below(40), [&](int) { static const char* const V[] = { ".ratio", ".fine", ".level", ".x", ".pan" }; const int k = below(7); return "{\"lfo\":" + std::to_string(1 + below(12)) + ",\"to\":\"" + (k == 0 ? "v" + std::to_string(1 + below(4)) + V[below(5)] : k == 1 ? "f" + std::to_string(1 + below(8)) + ".tune" : k == 2 ? "lfo" + std::to_string(1 + below(12)) + ".rate" : k == 3 ? node() + ">" + node() : k == 4 ? src() + ":i" + std::to_string(1 + below(8)) : k == 5 ? std::string("delay.time") : std::string("feed")) + "\",\"amt\":" + num(-100, 100) + "}"; });
+    list("routes", below(40), [&](int) { static const char* const V[] = { ".ratio", ".fine", ".level", ".x", ".pan", ".size", ".stretch", ".turn", ".tilt", ".period" }; const int k = below(7); return "{\"lfo\":" + std::to_string(1 + below(12)) + ",\"to\":\"" + (k == 0 ? "v" + std::to_string(1 + below(4)) + V[below(10)] : k == 1 ? "f" + std::to_string(1 + below(8)) + ".tune" : k == 2 ? "lfo" + std::to_string(1 + below(12)) + ".rate" : k == 3 ? node() + ">" + node() : k == 4 ? src() + ":i" + std::to_string(1 + below(8)) : k == 5 ? std::string("delay.time") : std::string("feed")) + "\",\"amt\":" + num(-100, 100) + "}"; });
     return o + "}";
 }
 void wild(int seeds) {
+    scaleSteps("MAJOR"); // (a list the engine makes once, the first time it is asked)
     double most = 0; int bad = 0; long allocated = 0;
     for (int s = 1; s <= seeds; ++s) {
         rs = uint32_t(s) * 2654435761u | 1u; Rig g(wildState()); g.key(true, 24 + below(60));
@@ -145,6 +165,7 @@ int main(int argc, char** argv) {
     if (w.empty() || w == "sound") sound();
     if (w.empty() || w == "sound") glides();
     if (w.empty() || w == "lines") lines();
+    if (w.empty() || w == "orbits") orbits();
     if (w.empty() || w == "wild") wild(argc > 2 ? std::atoi(argv[2]) : 40);
     std::printf("%d failures\n", failures); return failures != 0;
 }
