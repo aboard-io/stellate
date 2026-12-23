@@ -186,7 +186,6 @@ function cablePath(a, b) {
   return { d: `M${a.x.toFixed(1)},${a.y.toFixed(1)}C${c1.x.toFixed(1)},${c1.y.toFixed(1)} ${c2.x.toFixed(1)},${c2.y.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`, arrow: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${turn.toFixed(0)})` };
 }
 /** a cable's colour, by what it carries (the same are in rack-studio.css) */
-const CORDS = { audio: '#d8382c', cv: '#eeae22', pulse: '#3b82f0', joint: '#b07a45' };
 function hang() {
   const el = state.el, box = el && el.querySelector('.rk-case'), svg = el && el.querySelector('.rk-cables'); if (!svg || !state.rack3) return;
   svg.setAttribute('width', box.offsetWidth); svg.setAttribute('height', box.offsetHeight);
@@ -195,7 +194,7 @@ function hang() {
     if (held && c.to.node === held.to && c.to.port === held.in) return '';
     const a = jackEl('out', c.from.node, c.from.port), b = jackEl('in', c.to.node, c.to.port); if (!a || !b) return '';
     const p = middle(a, box), q = middle(b, box), path = cablePath(p, q);
-    const kind = carries(c); cords.push([a, CORDS[kind]], [b, CORDS[kind]]); const at = (v, cls) => `<circle class="${cls}" cx="${v.x.toFixed(1)}" cy="${v.y.toFixed(1)}" r="2.7"/>`;
+    const kind = carries(c); cords.push([a, D().CORDS[kind]], [b, D().CORDS[kind]]); const at = (v, cls) => `<circle class="${cls}" cx="${v.x.toFixed(1)}" cy="${v.y.toFixed(1)}" r="2.7"/>`;
     return `<g class="rk-cable is-${kind}${state.sel && c.a !== state.sel && c.b !== state.sel ? ' is-far' : ''}" data-i="${i}"><path class="rk-fall" d="${path.d}"/><path class="rk-shade" d="${path.d}"/><path class="rk-wire" d="${path.d}"/><path class="rk-shine" d="${path.d}"/>${at(p, 'rk-plug')}${at(q, 'rk-end')}<path class="rk-arrow" d="M5,0L-4,4.4V-4.4Z" transform="${path.arrow}"/></g>`;
   }).join('') + '<path class="rk-loose" d=""/>'; D().plugs(box, cords);
 }
@@ -546,7 +545,8 @@ const panels = graph => {
   const rack = R().rackOf(graph), types = new Map(graph.nodes.map(n => [n.id, n.type])), first = rack.modules.find(m => m.face) || {}, rows = [];
   for (const m of rack.modules) { if (!m.face) m.like = first.face || ''; if (!m.jacks.length && !m.knobs.length) continue; const r = m.name === 'OUT' && !m.face ? Math.max(0, rows.length - 1) : m.row || 0; (rows[r] = rows[r] || []).push(m); }
   const lamps = LP().list(rack.modules.filter(m => m.jacks.length), graph);
-  return { rack, types, lamps, html: lend({ graph, types, rack3: rack, lamps }, () => railsHtml([...rows], m => R().lookOf(graph, F().styleOf(m)))) };
+  const box = D().box(familyOf(rack), R().lookOf(graph, F().styleOf(first)), rack.modules.some(m => /^208 /.test(m.name)));
+  return { rack, types, lamps, box, html: lend({ graph, types, rack3: rack, lamps }, () => railsHtml([...rows], m => R().lookOf(graph, F().styleOf(m)))) };
 };
 /** RACK's cables hung in EL's .rk-case, which is drawn at SCALE; PICK, the one in hand */
 const hangIn = (el, rack, scale, pick) => lend({ el, rack3: rack, scale, pick: pick || null }, hang);
