@@ -1,6 +1,6 @@
 # The Drone Lab
 
-Four voices that sound without end, twelve LFOs, a circle of feedback, and two trays of inserts with a filter bank between them.
+Four voices that sound without end, twelve LFOs, a circle of feedback, and two trays of inserts: a voice's own, before it is put in the room, and everybody's, after.
 The page is `ui/drone-lab.js` (`#/open/lab/drone`), its settings `ui/drone-voices.js`, the kinds `ui/drone-kinds.js`, the tunings
 `ui/drone-tunings.js`, its styles in `ui/kit/labs.css`, the instrument `src/stellate88/Drone.cpp`.
 
@@ -23,10 +23,10 @@ instrument like any other (`S88Hosts.saveState`), so a track can have it too; it
                   orbit, size, stretch, turn, tilt, period, start, back }] x 4,
       lfos:    [{ shape, rate, div, depth, phase, table, x, y, z }] x 12,
       modules: [{ kind, tune, tone, level }] x 8,
-      inserts: [{ id, type, on, p }],                      ids 1 to 8 are tray one, 9 to 16 tray two
+      inserts: [{ id, type, on, p }],                      ids 1 to 8 a voice's own (gear: 1 to 4), 9 to 16 everybody's
       routes:  [{ lfo, to, amt }],                         an LFO on a control
       ties:    [{ from, to, amt }],                        a line in the feedback circle: v1..v4, f1..f8
-      wires:   [{ from, to, amt }],                        sound: v1..v4, fb, i1..i16, bank, into i.., bank, out
+      wires:   [{ from, to, amt }],                        sound: v1..v4, fb, i1..i16, p1..p4, bank, into i.., p.., bank, out
       weight, secs, stops: { A..D: a state },              how it changes (below); stops are the page's, the engine never sees them
       travel:  { to, secs, n, at, hold, from: a state } }  the move it is on, or null
 
@@ -48,13 +48,17 @@ much of it is heard, as the source `fb`. FEEDBACK scales every line; 80 is as dr
 
 ## Inserts
 
-Sound that is not wired goes onward: voices, feedback and tray one into the filter bank, the bank and tray two to OUT. A wire from a
-source replaces that, even at 0. A line that closes a loop is a delay of 64 samples, bent the same way, so a loop is bounded.
+The order: a voice, its own inserts, its place (`p1`..`p4`: its level, and its pan or its orbit), the filter bank, the shared
+inserts, the delay, the hall, DRIVE, LEVEL, the limit. A voice is placed after its own effects because an effect over sounds that
+already have a place smears what tells the ears where they are; and its level comes after them, so LEVEL does not change how hard they
+are driven. Sound that is not wired goes onward: a voice and its inserts to its place, the places and the feedback into the bank, the
+bank and the shared inserts to OUT. `D.joins` says which wires can be: from before the room to after it only through a place. A voice's
+own inserts can run into another's; the shared ones can run back into one another, which is a loop with a short delay.
 
 The bank is LOW and twelve bands from 125 Hz to 5.6 kHz, half an octave apart, each a band-pass of Q 3.2, added up. LOW is six more of
 the same (15.6 to 88 Hz) under one fader, not a low-pass: a low-pass beside these bands is half a turn out of step with them where they meet, and leaves a hole of
-10 dB there. So a flat bank is flat within about a decibel from 16 Hz to 5 kHz, and it falls above: -3 dB at 8 kHz, -10 at 12. DRIVE is before
-it, so the lowest notes are driven too. OUT lets go of any offset, before its limit and after, under 2 Hz: 16 Hz loses 0.1 dB.
+10 dB there. So a flat bank is flat within about a decibel from 16 Hz to 5 kHz, and it falls above: -3 dB at 8 kHz, -10 at 12. DRIVE is last, after the
+delay and the hall and before LEVEL and the limit, so it holds the whole mix together. OUT lets go of any offset, before its limit and after, under 2 Hz: 16 Hz loses 0.1 dB.
 
 ## Orbits
 
@@ -125,7 +129,7 @@ browser, not in the sound). Its file's head says what each part stands for. What
 - The seismograph stands where the panel has a voice's cube: the same `cube`, `x`, `y`, `z`. The hand pulls the line and `nearest` finds the place in the set whose wave comes closest to it, so the line goes near the hand, not always to it. A wave of one's own cannot be drawn: the engine plays only what is in the sets.
 - The sound runs through one line of tube. Each effect is a length of it with a drawing of its own, in `FX` in `ui/drone-tubes.js`. A new kind of effect needs one; without it a plain tube is drawn. Wires that leave the line are thin tubes behind it.
 - A solid part is where the sound is, a dashed one where it is headed (`ghost`). The dashed one follows the hand at once, however heavy the weight.
-- `D.through` puts a new effect in the way of the sound and `D.without` takes it out and joins the ends.
+- `D.through` puts a new effect in the way of the sound, `D.without` takes it out and joins the ends, and `D.carry` moves one, with its settings and what moves them, between a voice's own (`D.branch`) and the shared.
 - A voice put down in the room is `orbit: 1, still: 1`. Let go while moving, it is no longer still.
 - Everything the hand can take is in `grasp`, with the words that describe it. A part has a slider for the keyboard in `keys`.
 - Wheels in mesh share a rim speed. The disc inside is the rhythm and turns on its own.

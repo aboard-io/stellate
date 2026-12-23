@@ -1,8 +1,8 @@
 // The Drone Lab's sound, as data. One state, which the engine's drone unit plays whole (src/stellate88/Drone.h, docs/DRONE.md):
 //   voices   four, each a wave cube at a pitch of the tuning, with noise of a colour
 //   modules  eight for the feedback; ties, the lines of the circle, run between any two of the twelve
-//   inserts  up to sixteen, eight a tray. Voices and feedback go to the first tray, through the filter bank, to the second, OUT
-//            (wires say otherwise, a line at a time; what has no line of its own goes on to the bank, or to OUT)
+//   inserts  up to sixteen, eight of them the voices' own (gear: whose), eight for all. A voice, its own inserts, its place in the
+//            room, the filter bank, the shared inserts, OUT (wires say otherwise, a line at a time: D.onward, D.joins)
 //   lfos     twelve, and routes from them to any control
 // The lab plays it on an engine of its own (ui/drone-lab.js); KEEP makes it a track's instrument (os/core/host-studios.js).
 // Defines window.S88DroneVoices.
@@ -52,7 +52,7 @@ D.voice = (o, i = 0) => { const v = voice(o, i); v.pegs = PEGS(v.pegs); v.holes 
 D.peg = (v, i, high) => { if (v.shut < 1) { v.pegs = v.pegs.map(() => 0); v.shut = 100; } v.pegs[i] = high == null ? (v.pegs[i] > 0 ? 0 : 100) : clamp(Math.round(high), 0, 100); if (!v.pegs.slice(0, v.holes).some(q => q > 0)) v.shut = 0; };
 const voice = (o, i = 0) => Object.assign({}, ORBIT[i], { still: 0, shut: 0, fall: 45, holes: 8, pegs: null, mute: 0, solo: 0, ratio: 4, fine: 0, level: 80, pan: 0, noise: 0, color: 1, cube: 'ANALOG CUBE', x: 40, y: 40, z: 20 }, o);
 D.module = (o, i = 0) => Object.assign({ kind: D.MODULE_KINDS[i % 7][0], tune: 0, tone: 60, level: 50 }, o);
-D.insert = (type, id, o) => { const t = M().INSERT_TYPES.find(x => x.name === type) || M().INSERT_TYPES[0]; return Object.assign({ id, type, mode: 0, on: 1, mix: t.mix ?? 100, p: t.params.map(q => q.def) }, clone(o || {})); };
+D.insert = (type, id, o) => { const t = M().INSERT_TYPES.find(x => x.name === type) || M().INSERT_TYPES[0]; return Object.assign({ id, type, gear: 1, mode: 0, on: 1, mix: t.mix ?? 100, p: t.params.map(q => q.def) }, clone(o || {})); };
 D.EFFECTS = () => M().INSERT_TYPES.map(t => t.name).filter(n => !['OFF', 'USER', 'VOCODER', 'NOISE GATE', 'COMPRESSOR', 'DE-ESSER', 'TRANSIENT', 'LAUGH TRACK', 'SPONSOR DUCK', 'AUTO-TALENT'].includes(n));
 
 // ---------------------------------------------------------------- the tuning
@@ -100,7 +100,7 @@ const DELAY = { time: ['TIME', 0, 100, 0.5, v => D.delayTime(v), 62, measured(TI
 const make = (o, key, id, who, [name, lo, hi, step, show, def, read, fine]) => ({ id, name: (who ? who + ' ' : '') + name, label: name, lo, hi, step, show: show || String, def, read: read || plain(), fine: fine || 0, get: () => o[key], set: v => { o[key] = clamp(v, lo, hi); } });
 const lineOf = (s, a, b) => (s.ties || []).find(x => x.from === a && x.to === b), wireOf = (s, a, b) => (s.wires || []).find(x => x.from === a && x.to === b);
 D.span = t => (t < 0.05 ? 'AT ONCE' : t < 10 ? +t.toFixed(1) + ' s' : t < 90 ? Math.round(t) + ' s' : t < 5400 ? (t / 60).toFixed(1) + ' min' : (t / 3600).toFixed(1) + ' h');
-D.label = id => { const m = /^([vfi])(\d+)$/.exec(id); return m ? ({ v: 'VOICE ', f: 'FEEDBACK ', i: 'INSERT ' })[m[1]] + m[2] : ({ fb: 'FEEDBACK', bank: 'FILTER BANK', out: 'OUT' })[id] || id; };
+D.label = id => { const m = /^([vfip])(\d+)$/.exec(id); return m ? ({ v: 'VOICE ', f: 'FEEDBACK ', i: 'INSERT ', p: 'PLACE ' })[m[1]] + m[2] : ({ fb: 'FEEDBACK', bank: 'FILTER BANK', out: 'OUT' })[id] || id; };
 /** a control: { id, name, lo, hi, step, fine (its step under Shift, 0 for none), def, show(v), read(text, shown), get(), set(v) }, or null. LFO control ids: v1.x, f3.tune, lfo2.rate, bank.4,
  * i5.p2, i5.mix, drive, v1>f3 (a feedback line's amount), v1:i2 (an insert line's) */
 D.control = (s, id) => {
@@ -137,22 +137,32 @@ D.unroute = (s, lfo, to) => less(s, 'routes', r => r.lfo !== lfo || r.to !== to)
 D.NODES = ['v1', 'v2', 'v3', 'v4', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8'];
 D.tie = (s, from, to, amt) => { if (!D.NODES.includes(from) || !D.NODES.includes(to)) return null; const x = upsert(s.ties, q => q.from === from && q.to === to, () => ({ from, to, amt: 50 })); if (amt != null) x.amt = clamp(amt, 0, 100); return x; };
 D.untie = (s, from, to) => { less(s, 'ties', x => x.from !== from || x.to !== to); less(s, 'routes', r => r.to !== from + '>' + to); };
-const part = (s, id) => id === 'bank' || s.inserts.some(x => 'i' + x.id === id);
-D.sources = s => ['v1', 'v2', 'v3', 'v4', 'fb', ...s.inserts.map(x => 'i' + x.id), 'bank'];
-D.tray = id => (id > D.TRAY ? 2 : 1);
-/** where a source goes when no line of its own says: the voices, the feedback and the first tray to the bank; the rest OUT */
-D.onward = id => (id === 'bank' || (/^i/.test(id) && D.tray(+id.slice(1)) === 2) ? 'out' : 'bank');
-D.wire = (s, from, to, amt) => { if (from === to && from === 'bank' || !D.sources(s).includes(from) || !(to === 'out' || part(s, to))) return null; const x = upsert(s.wires, q => q.from === from && q.to === to, () => ({ from, to, amt: 100 })); if (amt != null) x.amt = clamp(amt, 0, 100); return x; };
+const part = (s, id) => id === 'bank' || D.PLACES.includes(id) || s.inserts.some(x => 'i' + x.id === id);
+D.sources = s => ['v1', 'v2', 'v3', 'v4', 'fb', ...s.inserts.map(x => 'i' + x.id), ...D.PLACES, 'bank'];
+D.tray = id => (id > D.TRAY ? 2 : 1); D.PLACES = ['p1', 'p2', 'p3', 'p4'];
+/** where a source goes when no line of its own says: a voice and its own inserts to its place, the places and the feedback to the bank; the rest OUT */
+D.onward = (s, id) => (id[0] === 'v' ? 'p' + id[1] : id[0] === 'i' ? (D.tray(+id.slice(1)) === 2 ? 'out' : 'p' + (s.inserts.find(x => 'i' + x.id === id) || { gear: 1 }).gear) : id === 'bank' ? 'out' : 'bank');
+/** before the room: a voice and its own inserts. After it: all that is shared. A line goes on from one to the other only through a place */
+const before = id => id[0] === 'v' || (id[0] === 'i' && D.tray(+id.slice(1)) === 1);
+D.joins = (from, to) => from !== to && (before(from) ? before(to) || to[0] === 'p' : !before(to) && to[0] !== 'p');
+D.wire = (s, from, to, amt) => { if (!D.joins(from, to) || !D.sources(s).includes(from) || !(to === 'out' || part(s, to))) return null; const x = upsert(s.wires, q => q.from === from && q.to === to, () => ({ from, to, amt: 100 })); if (amt != null) x.amt = clamp(amt, 0, 100); return x; };
 /** a source's amount straight to OUT, the lines it had left as they are */
-D.mix = (s, from, amt) => { if (!s.wires.some(w => w.from === from) && D.onward(from) !== 'out') D.wire(s, from, D.onward(from), 100); return D.wire(s, from, 'out', amt); };
+D.mix = (s, from, amt) => { if (!s.wires.some(w => w.from === from) && D.onward(s, from) !== 'out') D.wire(s, from, D.onward(s, from), 100); return D.wire(s, from, 'out', amt); };
 D.unwire = (s, from, to) => { less(s, 'wires', x => x.from !== from || x.to !== to); less(s, 'routes', r => r.to !== from + ':' + to); };
 /** every line as it is heard: the drawn ones, and those nobody drew ({ own: true }) */
-D.wires = s => s.wires.concat(D.sources(s).filter(a => !s.wires.some(w => w.from === a)).map(from => ({ from, to: D.onward(from), amt: 100, own: true })));
+D.wires = s => s.wires.concat(D.sources(s).filter(a => !s.wires.some(w => w.from === a)).map(from => ({ from, to: D.onward(s, from), amt: 100, own: true })));
 /** an effect into a tray, 1 or 2: null when the tray is full */
 D.addInsert = (s, type, tray = 1, o) => { let id = tray === 2 ? D.TRAY + 1 : 1; const end = id + D.TRAY; while (id < end && s.inserts.some(x => x.id === id)) ++id; if (id >= end) return null; const x = D.insert(type, id, o); s.inserts.push(x); s.inserts.sort((a, b) => a.id - b.id); return x; };
-/** an effect put in the way of what went straight past its tray: nothing is added that is not heard */
-D.through = (s, x) => { const me = 'i' + x.id, to = D.onward(me), first = D.tray(x.id) === 1, old = D.wires(s).filter(w => w.to === to && w.from !== me && (first || w.from === 'bank' || D.tray(+w.from.slice(1)) === 2 && w.from[0] === 'i')).map(w => [w.from, w.amt]); for (const [from, amt] of old) { D.unwire(s, from, to); D.wire(s, from, me, amt); } if (old.length) D.wire(s, me, to, 100); };
+/** a voice's own inserts, as its sound comes to them; then any of its that nothing feeds */
+D.branch = (s, k) => { const mine = s.inserts.filter(x => D.tray(x.id) === 1 && x.gear === k + 1), wires = D.wires(s), out = []; let at = 'v' + (k + 1); for (;;) { const n = mine.find(x => !out.includes(x) && wires.some(w => w.from === at && w.to === 'i' + x.id)); if (!n) break; out.push(n); at = 'i' + n.id; } return { on: out, off: mine.filter(x => !out.includes(x)), end: at }; };
+/** an effect put at the end of voice k's own (0..3), before its place */
+D.fit = (s, x, k) => { x.gear = k + 1; const me = 'i' + x.id, { end } = D.branch(s, k); if (end === me) return; const old = D.wires(s).filter(w => w.from === end && w.to !== me).map(w => [w.to, w.amt]); for (const [to, amt] of old) { D.unwire(s, end, to); D.wire(s, me, to, amt); } D.wire(s, end, me, 100); };
+/** an effect put in the way of the sound: a voice's own at the end of its tube, one of the second tray after the others there */
+D.through = (s, x) => { if (D.tray(x.id) === 1) { D.fit(s, x, x.gear - 1); return; } const me = 'i' + x.id, to = 'out', old = D.wires(s).filter(w => w.to === to && w.from !== me && (w.from === 'bank' || w.from[0] === 'i')).map(w => [w.from, w.amt]); for (const [from, amt] of old) { D.unwire(s, from, to); D.wire(s, from, me, amt); } if (old.length) D.wire(s, me, to, 100); };
 /** and taken out again: what came to it goes on to where it went */
+/** taken from where it is to a voice's own (k 0..3), or to the shared ones (k null), with its settings and what moves them. False: that tray is full */
+D.carry = (s, id, k) => { const x = s.inserts.find(q => q.id === id), tray = k == null ? 2 : 1; if (!x || (D.tray(id) !== tray && s.inserts.filter(q => D.tray(q.id) === tray).length >= D.TRAY)) return false;
+  const moves = s.routes.filter(r => r.to.startsWith('i' + id + '.')).map(r => ({ ...r })), { id: _, type, ...rest } = clone(x); D.without(s, id); const y = D.addInsert(s, type, tray, { ...rest, gear: (k || 0) + 1 }); for (const r of moves) D.connect(s, r.lfo, 'i' + y.id + r.to.slice(r.to.indexOf('.')), r.amt); D.through(s, y); return y; };
 D.without = (s, id) => { const me = 'i' + id, all = D.wires(s), into = all.filter(w => w.to === me && w.from !== me), out = all.filter(w => w.from === me && w.to !== me); D.removeInsert(s, id); for (const a of into) for (const b of out) D.wire(s, a.from, b.to, Math.round(a.amt * b.amt / 100)); };
 D.removeInsert = (s, id) => { const me = 'i' + id; less(s, 'inserts', x => x.id !== id); less(s, 'wires', w => w.from !== me && w.to !== me); less(s, 'routes', r => !r.to.startsWith(me + '.') && !new RegExp('(^|:)' + me + '(:|$)').test(r.to)); };
 

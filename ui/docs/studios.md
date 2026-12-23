@@ -143,7 +143,7 @@ A line into a voice bends the wave of the voice. A line into a module sends the 
 
 ### Inserts
 
-The voices go through tray 1, the filter bank and tray 2, and then to the final mix. **+ INSERT** puts an effect in a tray. The same effect can be there more than once.
+Each voice goes through its own effects first, and is then put in its place: its level, and its pan or its orbit. After that come the filter bank, the effects for all, the delay, SPACE, DRIVE and LEVEL. **+ INSERT** puts in an effect. The same effect can be there more than once.
 
 Drag from a voice, or from **OUT** of an insert, to another insert to draw a line. A dashed line is where the sound goes when you draw nothing. The final mix has a fader for everything that can go straight out.
 

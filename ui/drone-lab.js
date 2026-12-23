@@ -1,7 +1,7 @@
 // THE DRONE LAB: one drone, held on an engine of its own (S88Web.engine), so the project plays on and keeps its tracks; or a
 // track's instrument, on the song's. The sound is ui/drone-voices.js; this is its page, top to bottom: the program and the note,
-// the pictures, DRIVE SPACE LEVEL, the LFOS, the VOICES and their tuning, the FEEDBACK circle, and the two trays of INSERTS with
-// the filter bank between them.
+// the pictures, DRIVE SPACE LEVEL, the LFOS, the VOICES and their tuning, the FEEDBACK circle, and the INSERTS: each voice's own, the
+// filter bank, and those for all.
 // Everything is joined the same way (carry): an LFO, a voice, a module, an insert is dragged onto what it goes to, or its jack
 // is tapped and then the place; Enter does what a tap does, Escape lets go. What is joined shows its amount where it arrives:
 // drag that up or down, tap it to see it large or take it away (amount).
@@ -122,12 +122,12 @@ function fit(cvs) {
 const el = (parent, tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; if (parent) parent.append(x); return x; };
 const btn = (parent, cls, text, name, act) => { const b = el(parent, 'button', cls, text); b.type = 'button'; if (name) b.setAttribute('aria-label', name); if (act) b.onclick = act; return b; };
 const svg = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; };
-const colorOf = id => (/^v\d$/.test(id) ? COLORS[+id[1] - 1] : id === 'fb' || id[0] === 'f' ? '#C25E00' : '#111');
+const colorOf = id => (/^[vp]\d$/.test(id) ? COLORS[+id[1] - 1] : id === 'fb' || id[0] === 'f' ? '#C25E00' : '#111');
 const nameOf = id => { const m = /^([fi])(\d+)$/.exec(id); if (!m) return D.label(id); if (m[1] === 'f') return st().modules[m[2] - 1].kind + ' ' + m[2]; const type = (st().inserts.find(q => q.id === +m[2]) || {}).type, same = st().inserts.filter(q => q.type === type); return type + (same.length > 1 ? ' ' + (same.findIndex(q => q.id === +m[2]) + 1) : ''); };
 // what is in the hand: { kind: 'lfo' | 'tie' | 'wire', id }. Where each can go: a control, a node of the circle, a way in
 const WHERE = { lfo: '[data-ctl]', tie: '[data-node]', wire: '[data-in]' };
 const goal = x => x.dataset.ctl || x.dataset.node || x.dataset.in;
-const takes = (what, x) => { const to = goal(x); return what.kind === 'lfo' ? !to.startsWith('lfo' + what.id + '.') : what.kind === 'tie' || (what.id !== to && !(what.id === 'bank' && to === 'bank')); };
+const takes = (what, x) => { const to = goal(x); return what.kind === 'lfo' ? !to.startsWith('lfo' + what.id + '.') : what.kind === 'tie' || D.joins(what.id, to); };
 const nameHand = w => (w.kind === 'lfo' ? 'LFO ' + w.id : nameOf(w.id));
 function hold(what) { // picked up, or (null) put down
   lab.held = what; const box = lab.box; if (!box) return; box.querySelectorAll('.dl-can, .dl-over, .dl-from').forEach(x => x.classList.remove('dl-can', 'dl-over', 'dl-from')); box.classList.toggle('dl-holding', !!what);
@@ -436,10 +436,10 @@ function feedback(parent) {
 
 // ============================================================================ the inserts: a tray, the bank, a tray, OUT
 /** a thing's amount straight to OUT. What it did before goes on */
-const toOut = from => { const s = st(), w = () => s.wires.find(x => x.from === from && x.to === 'out'); return { name: nameOf(from) + ' TO OUT', label: '', lo: 0, hi: 100, step: 1, def: 100, show: pct, get: () => (w() ? w().amt : s.wires.some(x => x.from === from) || D.onward(from) !== 'out' ? 0 : 100), set: v => { D.mix(s, from, v); } }; };
+const toOut = from => { const s = st(), w = () => s.wires.find(x => x.from === from && x.to === 'out'); return { name: nameOf(from) + ' TO OUT', label: '', lo: 0, hi: 100, step: 1, def: 100, show: pct, get: () => (w() ? w().amt : s.wires.some(x => x.from === from) || D.onward(s, from) !== 'out' ? 0 : 100), set: v => { D.mix(s, from, v); } }; };
 function ways(card, id) { // the lines that arrive here, each with its amount
   const s = st(), top = el(card, 'div', 'dl-ways'), list = D.wires(s).filter(w => w.to === id);
-  for (const w of list) { const c = el(top, 'span', 'dl-way'); if (!w.own) c.dataset.ctl = w.from + ':' + w.to; c.dataset.from = w.from; amount(c, { name: nameOf(w.from) + ' to ' + nameOf(id), short: /^v/.test(w.from) ? w.from[1] : w.from === 'fb' ? 'FB' : nameOf(w.from), color: colorOf(w.from), lo: 0, hi: 100, own: w.own, get: () => w.amt, set: v => { w.amt = v; if (w.own) D.wire(s, w.from, w.to, v); }, away: () => { if (w.own) D.wire(s, w.from, w.to, 0); else D.unwire(s, w.from, w.to); } });
+  for (const w of list) { const c = el(top, 'span', 'dl-way'); if (!w.own) c.dataset.ctl = w.from + ':' + w.to; c.dataset.from = w.from; amount(c, { name: nameOf(w.from) + ' to ' + nameOf(id), short: /^[vp]/.test(w.from) ? w.from[1] : w.from === 'fb' ? 'FB' : nameOf(w.from), color: colorOf(w.from), lo: 0, hi: 100, own: w.own, get: () => w.amt, set: v => { w.amt = v; if (w.own) D.wire(s, w.from, w.to, v); }, away: () => { if (w.own) D.wire(s, w.from, w.to, 0); else D.unwire(s, w.from, w.to); } });
     for (const r of D.routes(s, w.from + ':' + w.to)) routeChip(c, r, nameOf(w.from) + ' to ' + nameOf(id)); }
   if (!list.length) el(top, 'span', 'dl-goes-t', 'nothing comes in');
 }
@@ -451,19 +451,20 @@ function insertCard(tray, x) {
   if (Array.isArray(t.modes)) { const m = btn(card, 'p-btn dl-open', t.modes[x.mode] + ' ▾', x.type + ' kind: ' + t.modes[x.mode], () => pop(m, x.type + ' kind', 'dl-pop-kind', (p, close) => t.modes.forEach((n, k) => { const b = btn(p, 'dl-kind' + (k === x.mode ? ' on' : ''), null, n, () => { x.mode = k; push(); close(); draw(); }); b.setAttribute('aria-pressed', k === x.mode); el(b, 'b', '', n); }))); m.dataset.key = 'mode ' + id; }
   const ks = el(card, 'div', 'dl-ks'); t.params.forEach((_, k) => knob(ks, id + '.p' + (k + 1))); knob(ks, id + '.mix'); jack(card, id, 'OUT');
 }
-function palette(anchor, tray) { // the effects, a shelf a family, each with its picture
-  pop(anchor, 'Add to tray ' + tray, 'dl-pop-fx', (p, close) => { const F = root.S88Icons.FAMILIES, all = D.EFFECTS(), done = new Set(); for (const f of [...Object.keys(F), '']) { const list = all.filter(n => (f ? root.S88Icons.effect(n).family === f : !done.has(n))); if (!list.length) continue; const row = el(p, 'div', 'dl-shelf'); el(row, 'span', 'dl-goes-t', f ? F[f].word : 'More');
-    for (const n of list) { done.add(n); const e = root.S88Icons.effect(n), b = btn(row, 'dl-fx', null, n, () => { const x = D.addInsert(st(), n, tray); close(); if (!x) { tell('The tray holds eight.'); return; } D.through(st(), x); push(); draw(); }); b.style.setProperty('--u', e.colour || '#111'); root.S88Icons.draw(el(b, 'span', 'dl-ico'), e.icon, 16); el(b, 'span', '', n); } } });
+function palette(anchor, tray, k = 0) { // the effects, a shelf a family, each with its picture
+  pop(anchor, tray === 1 ? 'An effect for voice ' + (k + 1) : 'An effect for all', 'dl-pop-fx', (p, close) => { const F = root.S88Icons.FAMILIES, all = D.EFFECTS(), done = new Set(); for (const f of [...Object.keys(F), '']) { const list = all.filter(n => (f ? root.S88Icons.effect(n).family === f : !done.has(n))); if (!list.length) continue; const row = el(p, 'div', 'dl-shelf'); el(row, 'span', 'dl-goes-t', f ? F[f].word : 'More');
+    for (const n of list) { done.add(n); const e = root.S88Icons.effect(n), b = btn(row, 'dl-fx', null, n, () => { const x = D.addInsert(st(), n, tray, { gear: k + 1 }); close(); if (!x) { tell('There is room for eight.'); return; } D.through(st(), x); push(); draw(); }); b.style.setProperty('--u', e.colour || '#111'); root.S88Icons.draw(el(b, 'span', 'dl-ico'), e.icon, 16); el(b, 'span', '', n); } } });
 }
 function trays(parent) {
   const s = st(), sec = section(parent, 'INSERTS', 'dl-flow'), under = svg('svg', { class: 'dl-cables', 'aria-hidden': 'true' }, sec);
-  const src = el(sec, 'div', 'dl-src'); for (const id of ['v1', 'v2', 'v3', 'v4', 'fb']) jack(src, id, id === 'fb' ? 'FEEDBACK' : 'VOICE ' + id[1]);
-  const tray = n => { const box = el(sec, 'div', 'dl-tray'), top = el(box, 'div', 'dl-row'), list = s.inserts.filter(x => D.tray(x.id) === n); el(top, 'span', 'dl-tray-n', 'TRAY ' + n); const add = btn(top, 'p-btn', '+ INSERT', 'Add an insert to tray ' + n, () => palette(add, n)); add.dataset.key = 'add' + n; add.disabled = list.length >= D.TRAY; add.setAttribute('aria-haspopup', 'dialog'); const cards = el(box, 'div', 'dl-cards'); list.forEach(x => insertCard(cards, x)); };
-  tray(1);
+  const adds = (top, n, k) => { const add = btn(top, 'p-btn', '+ INSERT', n === 1 ? 'Add an insert to voice ' + (k + 1) : 'Add an insert for all', () => palette(add, n, k)); add.dataset.key = n === 1 ? 'add v' + (k + 1) : 'add'; add.disabled = s.inserts.filter(x => D.tray(x.id) === n).length >= D.TRAY; add.setAttribute('aria-haspopup', 'dialog'); };
+  // each voice with its own, then the place it is put in; then all that is shared
+  for (let k = 0; k < 4; ++k) { const box = el(sec, 'div', 'dl-tray'), top = el(box, 'div', 'dl-row'), b = D.branch(s, k), p = 'p' + (k + 1); jack(top, 'v' + (k + 1), 'VOICE ' + (k + 1)); adds(top, 1, k); const cards = el(box, 'div', 'dl-cards'); [...b.on, ...b.off].forEach(x => insertCard(cards, x)); const place = el(cards, 'div', 'dl-ins'); place.dataset.in = p; place.style.setProperty('--u', COLORS[k]); ways(place, p); el(place, 'b', 'dl-ins-n', 'PLACE ' + (k + 1)); el(place, 'span', 'dl-goes-t', s.voices[k].orbit ? 'In orbit' : 'Panned'); jack(place, p, 'OUT'); }
+  jack(el(sec, 'div', 'dl-src'), 'fb', 'FEEDBACK');
   const bank = el(sec, 'div', 'dl-bank'); bank.dataset.in = 'bank'; ways(bank, 'bank'); el(bank, 'b', 'dl-ins-n', 'FILTER BANK'); const bands = el(bank, 'div', 'dl-bands'); D.BANDS.forEach((_, i) => knob(bands, 'bank.' + (i + 1), { slider: true, length: 84, label: D.bandName(i) })); jack(bank, 'bank', 'OUT');
-  tray(2);
+  { const box = el(sec, 'div', 'dl-tray'), top = el(box, 'div', 'dl-row'); el(top, 'span', 'dl-tray-n', 'FOR ALL'); adds(top, 2); const cards = el(box, 'div', 'dl-cards'); s.inserts.filter(x => D.tray(x.id) === 2).forEach(x => insertCard(cards, x)); }
   const mix = el(sec, 'div', 'dl-mix'); mix.dataset.in = 'out'; el(mix, 'b', 'dl-ins-n', 'FINAL MIX'); const faders = el(mix, 'div', 'dl-faders');
-  for (const id of D.sources(s)) { const c = toOut(id), k = knob(faders, id + ':out', { control: c, slider: true, length: 84, color: colorOf(id), label: /^v/.test(id) ? 'VOICE ' + id[1] : nameOf(id), done: () => { lab.lay = true; } }); k.dataset.from = id; if (!c.get()) k.classList.add('zero'); }
+  for (const id of D.sources(s).filter(q => D.joins(q, 'out'))) { const c = toOut(id), k = knob(faders, id + ':out', { control: c, slider: true, length: 84, color: colorOf(id), label: nameOf(id), done: () => { lab.lay = true; } }); k.dataset.from = id; if (!c.get()) k.classList.add('zero'); }
   lab.cables = { sec, under, key: '' };
 }
 // the lines, behind the cards: from each OUT to the chip where it arrives

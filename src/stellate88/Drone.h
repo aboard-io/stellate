@@ -1,6 +1,6 @@
 // THE DRONE LAB'S INSTRUMENT (docs/DRONE.md; its page is ui/drone-lab.js, its settings ui/drone-voices.js): four voices, each a
 // wave cube; twelve LFOs that move any control; a circle of eight feedback modules with lines between them and the voices; two
-// trays of eight inserts with a bank of bands between them, and lines from the voices, the feedback, the bank and the inserts to
+// trays of eight inserts, a voice's own and everybody's, with a bank of bands between them, and lines from the voices, the feedback, the bank and the inserts to
 // one another and to OUT; a delay, a hall and a level.
 // It lives in an insert, as a rack does (NetInsert.h): the track's newest note is its root and its gate. The slot's `drone` is
 // the page's own state, as text. Read once off the audio thread (Spec), its wave sets found by resolveTables.
@@ -9,6 +9,8 @@
 //
 // A voice may go round the listener's head: an ellipse with the head at one focus, swept as Kepler has it (fast when near, slow
 // when far), heard through PLACE's head or speakers (Spatial.h). What it sends to the feedback circle is as it was before that.
+// It is put in its place after its own inserts and before all that is shared: a drive or a phaser over sounds that already have a
+// place would smear what tells the ears where they are.
 //
 // Its pulse is a clock's: a tick moves four wheels on by a tooth each, of 1 to 16. A peg at that tooth opens its voice, which falls shut
 // again. It is heard by the feedback circle too, so what rings there is struck by it.
@@ -35,8 +37,10 @@ class InsertProc;
 
 namespace drone {
 constexpr int VOICES = 4, MODULES = 8, NODES = VOICES + MODULES, LFOS = 12, INSERTS = 16, BANDS = 13, FILTERS = 18, KNOBS = 7;
-// the inserts' lines. PARTS: the inserts, then the bank. From the voices, the feedback's own output and the parts, into the parts and OUT
-constexpr int TRAY = 8, PARTS = INSERTS + 1, BANK = INSERTS, OUT = PARTS, SOURCES = VOICES + 1 + PARTS, SINKS = PARTS + 1;
+// the inserts' lines. PARTS: the inserts, the bank, and the four places (where each voice's sound is put in the room). From the
+// voices, the feedback's own output and the parts, into the parts and OUT. In order: a voice, its own inserts (the first tray),
+// its place, the bank, the second tray, the delay, the hall, the drive, OUT
+constexpr int TRAY = 8, BANK = INSERTS, PLACE = BANK + 1, PARTS = PLACE + VOICES, OUT = PARTS, SOURCES = VOICES + 1 + PARTS, SINKS = PARTS + 1;
 constexpr int HOLES = 16;
 constexpr int BLOCK = 64, LAG = 64, MOST_RATIOS = 256;
 extern const float FILTER_HZ[FILTERS]; // (half an octave apart. The first six are one band, LOW, under 125 Hz: so a flat bank is flat to 15 Hz, and no offset passes)
@@ -60,7 +64,7 @@ int place(const std::string& name);
 
 struct Route { int lfo = 0, to = 0; float amt = 0; };
 struct Lfo { int shape = 0, div = 0; std::string table; const WaveSet* set = nullptr; };
-struct Insert { int type = 0, mode = 0; bool on = true, used = false; int steps = 0; }; // (steps: a bit for each knob that is a list)
+struct Insert { int type = 0, mode = 0; bool on = true, used = false; int steps = 0, gear = 0; }; // (steps: a bit for each knob that is a list; gear: in the first tray, the voice it belongs to, whose place it goes on to)
 struct Spec {
     std::array<float, COUNT> value {};      // each control, 0..1
     std::array<bool, VOICES> orbit {}, back {}, still {}; // each voice: in orbit, not panned; the other way round; held where it is on its way

@@ -236,7 +236,6 @@ const pegsOf = k => { const o = m.api.st().voices[k]; return o.shut < 1 ? 'sound
 /** all of what one thing sends down goes to another */
 function fall(s, from, to) { for (const w of s.wires.filter(q => q.from === from && q.to !== 'fb')) D.unwire(s, from, w.to); D.wire(s, from, to, 100); m.api.push(); }
 const wait = () => { const w = m.api.st().weight; return w >= 1 && m.api.now() ? '. The sound takes ' + D.span(w).toLowerCase() + ' to follow' : ''; };
-function through(s, x) { const me = 'i' + x.id, to = D.onward(me), old = D.wires(s).filter(w => w.to === to && w.from !== me && w.from !== 'fb' && (D.tray(x.id) === 2 || w.from !== 'bank')).map(w => [w.from, w.amt]); for (const [from, amt] of old) { D.unwire(s, from, to); D.wire(s, from, me, amt); } if (old.length) D.wire(s, me, to, 100); }
 function press(k, amt) { const s = m.api.st(), a = 'v' + k, b = 'v' + (k + 1); if (amt < 1) { D.untie(s, a, b); D.untie(s, b, a); } else D.tie(s, a, b, Math.round(amt)); }
 const NOTE = () => { const s = m.api.st(); return { get: () => (s.oct - 1) * 12 + s.root, set: v => { v = clamp(Math.round(v), 0, 47); s.oct = 1 + Math.floor(v / 12); s.root = v % 12; m.api.push(); }, text: () => D.NOTES[s.root] + s.oct }; };
 function grasp(x, y, fat = 0) {

@@ -66,18 +66,19 @@ test('the tunings: rising, the root in each, and every example on a pitch of its
   const s = D.preset('cab55'), was = s.voices.map(v => D.ratio(s, v)[1]); D.retune(s, 'partch'); s.voices.forEach((v, k) => assert.ok(Math.abs(Math.log2(D.ratio(s, v)[1] / was[k])) < 0.03)); D.example(s, 0); assert.deepEqual([...s.voices.map(v => D.ratio(s, v)[0])], ['1', '5/4', '7/4', '11/8']);
 });
 
-test('an effect goes in the way of the sound, and comes out without a break', () => {
-  const s = plain(), flow = () => D.wires(s).map(w => w.from + ':' + w.to).sort().join(' '), was = flow(); const a = D.addInsert(s, 'PHASER', 1); D.through(s, a); const b = D.addInsert(s, 'TAPE', 1); D.through(s, b); const c = D.addInsert(s, 'HALL', 2); D.through(s, c);
-  for (const x of ['v1:i1', 'i1:i2', 'i2:bank', 'bank:i9', 'i9:out']) assert.ok(flow().includes(x), x + ' in ' + flow()); assert.ok(!flow().includes('v1:bank') && !flow().includes('bank:out'));
-  D.without(s, 1); assert.ok(flow().includes('v1:i2')); D.without(s, 2); D.without(s, 9); assert.equal(flow(), was);
+test('an effect goes in the way of the sound, and comes out without a break: a voice\'s own before its place, the shared after', () => {
+  const s = plain(), flow = () => D.wires(s).map(w => w.from + ':' + w.to).sort().join(' '), was = flow(), has = (...l) => l.forEach(x => assert.ok(flow().split(' ').includes(x), x + ' in ' + flow())); has('v1:p1', 'p1:bank', 'fb:bank', 'bank:out');
+  const a = D.addInsert(s, 'PHASER', 1, { gear: 1 }); D.through(s, a); const b = D.addInsert(s, 'TAPE', 1, { gear: 1 }); D.through(s, b); const c = D.addInsert(s, 'HALL', 2); D.through(s, c); has('v1:i1', 'i1:i2', 'i2:p1', 'v2:p2', 'p1:bank', 'bank:i9', 'i9:out'); assert.ok(!flow().includes('v1:p1')); assert.deepEqual([...D.branch(s, 0).on.map(x => x.type)], ['PHASER', 'TAPE']);
+  D.connect(s, 2, 'i1.p1', 40); a.mix = 33; const m = D.carry(s, 1, 2); has('v1:i2', 'i2:p1', 'v3:i' + m.id, 'i' + m.id + ':p3'); assert.equal(m.mix, 33); assert.equal(D.route(s, 2, 'i' + m.id + '.p1').amt, 40); const all = D.carry(s, m.id, null); assert.equal(all.id, 10); has('v3:p3', 'i9:i10', 'i10:out'); assert.equal(D.route(s, 2, 'i10.p1').amt, 40);
+  for (const id of [2, 9, 10]) D.without(s, id); assert.equal(flow(), was);
 });
 
 test('what can be joined, and what cannot', () => {
   const s = plain(); assert.ok(D.connect(s, 3, 'v1.ratio')); assert.equal(D.connect(s, 3, 'v1.ratio').amt, 30); assert.equal(s.routes.length, 1); assert.equal(D.connect(s, 3, 'lfo3.rate'), null); assert.ok(D.connect(s, 3, 'lfo4.rate')); assert.equal(D.connect(s, 3, 'i1.p1'), null);
   const a = D.addInsert(s, 'PHASER', 1), b = D.addInsert(s, 'PHASER', 1), c = D.addInsert(s, 'HALL', 2); assert.deepEqual([a.id, b.id, c.id], [1, 2, 9]);
-  const flow = () => D.wires(s).map(w => w.from + ':' + w.to).sort().join(' '); assert.equal(flow(), 'bank:out fb:bank i1:bank i2:bank i9:out v1:bank v2:bank v3:bank v4:bank');
-  D.wire(s, 'v1', 'i1'); D.wire(s, 'i1', 'i2'); D.wire(s, 'i2', 'i1', 40); D.wire(s, 'bank', 'i9'); D.connect(s, 1, 'i1.p1'); D.connect(s, 1, 'v1:i1'); assert.equal(D.wire(s, 'v1', 'i7'), null); assert.equal(D.wire(s, 'bank', 'bank'), null);
-  D.mix(s, 'v2', 50); assert.ok(flow().includes('v2:bank v2:out'), 'to OUT as well: ' + flow());
+  const flow = () => D.wires(s).map(w => w.from + ':' + w.to).sort().join(' '); assert.equal(flow(), 'bank:out fb:bank i1:p1 i2:p1 i9:out p1:bank p2:bank p3:bank p4:bank v1:p1 v2:p2 v3:p3 v4:p4');
+  D.wire(s, 'v1', 'i1'); D.wire(s, 'i1', 'i2'); D.wire(s, 'i2', 'i1', 40); D.wire(s, 'bank', 'i9'); D.connect(s, 1, 'i1.p1'); D.connect(s, 1, 'v1:i1'); for (const [x, y] of [['v1', 'i7'], ['bank', 'bank'], ['v1', 'bank'], ['v1', 'out'], ['i1', 'i9'], ['i9', 'i1'], ['p1', 'i1'], ['fb', 'p1']]) assert.equal(D.wire(s, x, y), null, x + ' to ' + y);
+  D.mix(s, 'p2', 50); assert.ok(flow().includes('p2:bank p2:out'), 'to OUT as well: ' + flow());
   D.removeInsert(s, 1); assert.ok(!JSON.stringify([s.wires, s.routes]).includes('i1')); for (let k = 0; k < 7; ++k) D.addInsert(s, 'DRIVE', 1); assert.equal(D.addInsert(s, 'DRIVE', 1), null);
   D.tie(s, 'v1', 'f1'); D.connect(s, 2, 'v1>f1'); D.untie(s, 'v1', 'f1'); assert.ok(!s.ties.length && !s.routes.some(r => r.to.includes('>')));
 });
@@ -85,16 +86,16 @@ test('what can be joined, and what cannot', () => {
 test('an LFO on anything, a line, an insert, a colour of noise: each is heard', async () => {
   const play = async s => (await (async () => { const e = await start(s); e.render(1); return e.render(1.5); })()), apart = (a, b) => { let d = 0, n = 0; a.L.forEach((x, i) => { d += (x - b.L[i]) ** 2; n += b.L[i] ** 2; }); return d / n; };
   const base = () => { const s = plain({ space: 40, delay: { time: 40, feedback: 50, mix: 40 }, voices: [{ level: 70, noise: 40, orbit: 1, period: 25, size: 30, tilt: 30 }, { level: 40, ratio: 11 }, { level: 0 }, { level: 0 }], lfos: [{ rate: 60 }, { rate: 70 }], ties: [{ from: 'v1', to: 'f1', amt: 50 }] }); D.addInsert(s, 'PHASER', 1); D.wire(s, 'v1', 'i1', 80); D.connect(s, 2, 'v2.x', 40); return s; }, still = await play(base());
-  for (const id of ['v1.ratio', 'v1.fine', 'v1.level', 'v2.pan', 'v1.size', 'v1.stretch', 'v1.turn', 'v1.tilt', 'v1.period', 'v1.start', 'orbit.speed', 'orbit.doppler', 'v1.noise', 'v1.color', 'v1.x', 'v1.y', 'v1.z', 'f1.tune', 'f1.tone', 'f1.level', 'lfo2.rate', 'lfo2.depth', 'bank.5', 'drive', 'space', 'level', 'delay.time', 'delay.feedback', 'delay.tone', 'delay.mix', 'feed', 'i1.p1', 'i1.mix', 'v1>f1', 'v1:i1', 'i1:bank']) { const s = base(); assert.ok(D.connect(s, 1, id, -80), id); assert.ok(apart(await play(s), still) > 1e-5, id + ' does nothing'); }
+  for (const id of ['v1.ratio', 'v1.fine', 'v1.level', 'v2.pan', 'v1.size', 'v1.stretch', 'v1.turn', 'v1.tilt', 'v1.period', 'v1.start', 'orbit.speed', 'orbit.doppler', 'v1.noise', 'v1.color', 'v1.x', 'v1.y', 'v1.z', 'f1.tune', 'f1.tone', 'f1.level', 'lfo2.rate', 'lfo2.depth', 'bank.5', 'drive', 'space', 'level', 'delay.time', 'delay.feedback', 'delay.tone', 'delay.mix', 'feed', 'i1.p1', 'i1.mix', 'v1>f1', 'v1:i1', 'i1:p1', 'p2:bank']) { const s = base(); assert.ok(D.connect(s, 1, id, -80), id); assert.ok(apart(await play(s), still) > 1e-5, id + ' does nothing'); }
   for (const change of [s => { s.delay.div = 4; }, s => { s.voices[0].orbit = 0; }, s => { s.voices[0].back = 1; }, s => { s.orbit.for = 'SPEAKERS'; }, s => D.tie(s, 'v1', 'v2', 60), s => D.wire(s, 'v2', 'i1'), s => { s.voices[0].color = 4; }, s => { D.addInsert(s, 'CRUSHER', 2); D.wire(s, 'bank', 'i9'); }, s => { s.modules[0].kind = 'FOLD'; }]) { const s = base(); change(s); assert.ok(apart(await play(s), still) > 1e-3, String(change)); }
 });
 
 test('patches thrown together at random: finite and under the limiter', async () => {
   let seed = 7; const r = () => (seed = (seed * 48271) % 2147483647) / 2147483647, pick = a => a[Math.floor(r() * a.length)], h = () => r() * 100;
   for (let n = 0; n < 12; ++n) {
-    const s = D.state({ tuning: pick(T.LIST).id, drive: h(), space: h(), level: 100, feed: 100, delay: { time: h(), div: Math.floor(r() * 16), feedback: 100, tone: h(), mix: h() }, spread: h(), bank: Array.from({ length: 13 }, h) }); for (let k = 0; k < 8; ++k) D.addInsert(s, pick(D.EFFECTS()), 1 + (k & 1));
+    const s = D.state({ tuning: pick(T.LIST).id, drive: h(), space: h(), level: 100, feed: 100, delay: { time: h(), div: Math.floor(r() * 16), feedback: 100, tone: h(), mix: h() }, spread: h(), bank: Array.from({ length: 13 }, h) }); for (let k = 0; k < 8; ++k) D.addInsert(s, pick(D.EFFECTS()), 1 + (k & 1), { gear: 1 + (k >> 1) });
     s.voices.forEach(v => Object.assign(v, { ratio: Math.floor(r() * D.tuning(s).pitches.length), cube: pick(D.CUBES), x: h(), y: h(), z: h(), noise: h(), color: r() * 4, level: 100 })); s.modules.forEach(m => Object.assign(m, { kind: pick(D.MODULE_KINDS)[0], tune: r() * 72 - 36, tone: h(), level: h() }));
-    for (let k = 0; k < 24; ++k) D.tie(s, pick(D.NODES), pick(D.NODES), h()); for (let k = 0; k < 20; ++k) D.wire(s, pick(D.sources(s)), pick(['bank', 'out', ...s.inserts.map(x => 'i' + x.id)]), h());
+    for (let k = 0; k < 24; ++k) D.tie(s, pick(D.NODES), pick(D.NODES), h()); for (let k = 0; k < 20; ++k) D.wire(s, pick(D.sources(s)), pick(['bank', 'out', ...D.PLACES, ...s.inserts.map(x => 'i' + x.id)]), h());
     const ids = H.get('drone').params(s).map(p => p.key); for (let k = 0; k < 40; ++k) D.connect(s, 1 + Math.floor(r() * 12), pick(ids), r() * 200 - 100); s.lfos.forEach(l => { l.shape = pick([0, 3, 4, 6, 7, 9, 13]); l.rate = r() * 175 - 48; });
     const e = await start(s), a = look(e.render(4)); assert.equal(a.bad, 0, 'case ' + n); assert.ok(a.peak <= 0.75, 'case ' + n + ' ' + a.peak);
   }

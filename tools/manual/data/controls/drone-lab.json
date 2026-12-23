@@ -1,6 +1,6 @@
 {
  "title": "Drone Lab",
- "about": "Drone Lab is an instrument that sounds without end: four voices, twelve LFOs, a circle of feedback and two trays of effects.",
+ "about": "Drone Lab is an instrument that sounds without end: four voices, twelve LFOs, a circle of feedback, effects for each voice, and effects for all.",
  "address": "#/open/lab/drone",
  "controls": [
   {"name": "PLAY DRONE", "about": "Starts the drone. While it plays the button says \"STOP DRONE\"."},
@@ -66,7 +66,7 @@
   {"name": "FEEDBACK", "range": "0 to 100 %", "about": "Turns all the lines of the circle up or down together."},
   {"name": "TUNE", "range": "-36 to 36 semitones", "about": "Sets the pitch of a feedback module.", "tip": "TUNE."},
   {"name": "TONE", "range": "0 to 100 %", "about": "Sets how bright a feedback module is.", "tip": "TONE."},
-  {"name": "+ INSERT", "about": "Puts an effect in the tray."},
+  {"name": "+ INSERT", "about": "Puts in an effect: one voice's own, before it is placed, or one for all, after the filter bank."},
   {"name": "OUT", "about": "Takes the sound of an insert in hand: drop it on another insert to join them."},
   {"name": "FILTER BANK", "range": "0 to 100 %", "about": "Sets the level of LOW, all that is under 125 Hz, or of one of 12 bands from 125 Hz to 5.6 kHz."},
   {"name": "FINAL MIX", "range": "0 to 100 %", "about": "Sets how much of each part goes straight out."}

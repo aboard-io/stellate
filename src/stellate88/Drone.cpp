@@ -43,11 +43,11 @@ int numberIn(const std::string& s, size_t from, int most) {
     return v >= 1 && v <= most ? v - 1 : -1;
 }
 int nodeOf(const std::string& s) { if (s.empty()) return -1; const int i = numberIn(s, 1, s[0] == 'v' ? VOICES : MODULES); return i < 0 ? -1 : s[0] == 'v' ? i : s[0] == 'f' ? VOICES + i : -1; }
-int sourceOf(const std::string& s) { if (s == "fb") return VOICES; if (s == "bank") return VOICES + 1 + BANK; if (s.empty()) return -1; const int i = numberIn(s, 1, s[0] == 'v' ? VOICES : INSERTS); return i < 0 ? -1 : s[0] == 'v' ? i : s[0] == 'i' ? VOICES + 1 + i : -1; }
+int sourceOf(const std::string& s) { if (s == "fb") return VOICES; if (s == "bank") return VOICES + 1 + BANK; if (s.empty()) return -1; if (s[0] == 'p') { const int q = numberIn(s, 1, VOICES); return q < 0 ? -1 : VOICES + 1 + PLACE + q; } const int i = numberIn(s, 1, s[0] == 'v' ? VOICES : INSERTS); return i < 0 ? -1 : s[0] == 'v' ? i : s[0] == 'i' ? VOICES + 1 + i : -1; }
 std::atomic<uint32_t> serials { 0 };
 inline float quieter(float x) { return x > 0 ? s88m::pow(x, 2.f / 3) : 0.f; } // (loud, undone)
 inline double eased(double x) { return x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); }
-int sinkOf(const std::string& s) { if (s == "out") return OUT; if (s == "bank") return BANK; return !s.empty() && s[0] == 'i' ? numberIn(s, 1, INSERTS) : -1; }
+int sinkOf(const std::string& s) { if (s == "out") return OUT; if (s == "bank") return BANK; if (!s.empty() && s[0] == 'p') { const int q = numberIn(s, 1, VOICES); return q < 0 ? -1 : PLACE + q; } return !s.empty() && s[0] == 'i' ? numberIn(s, 1, INSERTS) : -1; }
 } // namespace
 
 void range(int at, float& lo, float& hi) {
@@ -130,12 +130,12 @@ std::shared_ptr<Spec> readOne(const Json& given) {
         Insert& in = s.insert[size_t(id)];
         in.type = insertTypeIndex(x["type"].str("OFF"));
         if (in.type == INS_USER || in.type == INS_VOCODER || in.type >= INS_COUNT || in.type < 0) in.type = INS_OFF;
-        in.mode = std::clamp(x["mode"].integer(0), 0, insertModes(in.type)); in.on = x["on"].num(1) != 0; in.used = in.type != INS_OFF; in.steps = x["steps"].integer(0);
+        in.mode = std::clamp(x["mode"].integer(0), 0, insertModes(in.type)); in.on = x["on"].num(1) != 0; in.used = in.type != INS_OFF; in.steps = x["steps"].integer(0); in.gear = std::clamp(x["gear"].integer(1), 1, VOICES) - 1;
         for (int q = 0; q < KNOBS; ++q) put(AT_I + id * I_COUNT + q, x["p"][size_t(q)], insertUnset(in.type, q));
         put(AT_I + id * I_COUNT + KNOBS, x["mix"], 100);
     }
     for (const Json& x : j["ties"].items()) { const int at = place(x["from"].str("") + ">" + x["to"].str("")); if (at >= 0) put(at, x["amt"], 0); }
-    // the inserts' lines. What has none goes on: the voices, the feedback and the first tray to the bank, the rest to OUT
+    // the inserts' lines. What has none goes on: a voice and its inserts to its place, the places and the feedback to the bank, the rest to OUT
     std::array<bool, SOURCES> sent {};
     std::array<std::vector<int>, PARTS> into;
     const auto there = [&](int part) { return part >= BANK || s.insert[size_t(part)].used; }; // (what feeds each insert)
@@ -146,7 +146,7 @@ std::shared_ptr<Spec> readOne(const Json& given) {
         put(at, x["amt"], 100); sent[size_t(from)] = true;
         if (from > VOICES && to < PARTS) into[size_t(to)].push_back(from - VOICES - 1);
     }
-    for (int k = 0; k < SOURCES; ++k) { const int part = k - VOICES - 1; if (sent[size_t(k)] || (part >= 0 && !there(part))) continue; const int to = part < TRAY ? BANK : OUT; s.value[size_t(wireAt(k, to))] = 1; if (part >= 0 && to < PARTS) into[size_t(to)].push_back(part); }
+    for (int k = 0; k < SOURCES; ++k) { const int part = k - VOICES - 1; if (sent[size_t(k)] || (part >= 0 && !there(part))) continue; const int to = k < VOICES ? PLACE + k : part < 0 || part >= PLACE ? BANK : part < TRAY ? PLACE + s.insert[size_t(part)].gear : OUT; s.value[size_t(wireAt(k, to))] = 1; if (part >= 0 && to < PARTS) into[size_t(to)].push_back(part); }
     { // each insert after those that feed it; a line back into one already placed is the loop's delay
         std::array<int, PARTS> seen {}; int n = 0;
         struct Visit { const std::array<std::vector<int>, PARTS>& into; std::array<int, PARTS>& seen; Spec& s; int& n;
@@ -366,27 +366,29 @@ struct Side {
         for (int a = 0; a < 3; ++a) { o.at[a] = begun && o.on && o.wait > 1.5f * dt ? o.at1[a] : now3[a]; o.at1[a] = now3[a]; }
         if (k == 0) bendNow = g[O_DOPPLER] * 3;
     }
-    // voices 0..3 from where they are, over the pan they would have had. from: the first of the n in this control block
-    void orbits(int at0, int n) {
-        for (int k = 0; k < VOICES; ++k) {
-            Orbit& o = orbit[k]; if (!o.on) continue;
+    // a voice, as its own inserts left it (in sum), put where it is: its level and pan, or its way round the head
+    void place(int k, int at0, int n) {
+        {
+            float alone[BLOCK];
+            for (int j = 0; j < n; ++j) { const float u = float(at0 + j + 1) * (1.f / BLOCK); alone[j] = 0.5f * (sum[0][j] + sum[1][j]) * (vol[k] + (vol1[k] - vol[k]) * u); sum[0][j] *= panL[k] + (panL1[k] - panL[k]) * u; sum[1][j] *= panR[k] + (panR1[k] - panR[k]) * u; }
+            Orbit& o = orbit[k]; if (!o.on) return;
             for (int i = 0; i < n;) {
                 const int at = at0 + i, m = std::min(16 - (at & 15), n - i); const float u = float(at + m) * (1.f / BLOCK); float q[3], L[16], R[16];
                 for (int a = 0; a < 3; ++a) q[a] = o.at[a] + (o.at1[a] - o.at[a]) * u;
                 const float flat = std::sqrt(q[0] * q[0] + q[1] * q[1]), want = std::clamp(std::sqrt(flat * flat + q[2] * q[2]), 0.2f, 12.f), step = float(120 * m / sr); // (never nearer than the head, and never faster than sound)
                 o.far = o.ear.fresh ? want : o.far + std::clamp(want - o.far, -step, step);
-                for (int j = 0; j < m; ++j) L[j] = R[j] = alone[k][i + j];
+                for (int j = 0; j < m; ++j) L[j] = R[j] = alone[i + j];
                 o.ear.process(o.render, s88m::atan2(q[0], q[1]) * float(360 / TAU), s88m::atan2(q[2], flat) * float(360 / TAU), o.far, true, true, L, R, m, bendNow);
                 // close by, the nearer ear hears it louder at every pitch, the lowest too: each ear at its own distance
                 float side[2] = { 1, 1 }; if (o.render == PLACE_PHONES) for (int e = 0; e < 2; ++e) { const float x = q[0] + (e ? -1.f : 1.f) * float(Spatial::HEAD); side[e] = want / std::max(0.08f, std::sqrt(x * x + q[1] * q[1] + q[2] * q[2])); side[e] = std::min(side[e], 2.f); }
                 for (int j = 0; j < m; ++j) { const float f = float(j + 1) / float(m); L[j] *= o.near[0] + (side[0] - o.near[0]) * f; R[j] *= o.near[1] + (side[1] - o.near[1]) * f; }
                 o.near[0] = side[0]; o.near[1] = side[1];
-                for (int j = 0; j < m; ++j) { const float w = o.wet + (o.wet1 - o.wet) * float(at + j + 1) * (1.f / BLOCK); buf[k][0][i + j] += (L[j] * 0.8f - buf[k][0][i + j]) * w; buf[k][1][i + j] += (R[j] * 0.8f - buf[k][1][i + j]) * w; }
+                for (int j = 0; j < m; ++j) { const float w = o.wet + (o.wet1 - o.wet) * float(at + j + 1) * (1.f / BLOCK); sum[0][i + j] += (L[j] * 0.8f - sum[0][i + j]) * w; sum[1][i + j] += (R[j] * 0.8f - sum[1][i + j]) * w; }
                 i += m;
             }
         }
     }
-    float vol[VOICES] = {}, vol1[VOICES] = {}, alone[VOICES][BLOCK] = {}; // (each voice at its level, in the middle)
+    float vol[VOICES] = {}, vol1[VOICES] = {}; // (each voice's level)
 
     void voiceControl(const Form& s, int k, double root, float dt, float feed) {
         Voice& v = voice[k]; const float* p = &val[size_t(AT_V + k * V_COUNT)]; const float* q = &was[size_t(AT_V + k * V_COUNT)];
@@ -514,8 +516,7 @@ struct Side {
                 }
                 y = y * amp1 * (gain[k] + (gain1[k] - gain[k]) * u);
                 out[k] = y; peak[k] = std::max(peak[k], std::fabs(y));
-                alone[k][j] = y * (vol[k] + (vol1[k] - vol[k]) * u);
-                buf[k][0][j] = y * (panL[k] + (panL1[k] - panL[k]) * u); buf[k][1][j] = y * (panR[k] + (panR1[k] - panR[k]) * u);
+                buf[k][0][j] = buf[k][1][j] = y; // (as it comes: it has its level and its place after its own inserts)
             }
             for (int k = 0; k < MODULES; ++k) {
                 const int m = VOICES + k; const float y = moduleTick(mod[k], in[m] * hold, u) * (gain[m] + (gain1[m] - gain[m]) * u);
@@ -524,7 +525,6 @@ struct Side {
             }
             buf[VOICES][0][j] = fl * hold; buf[VOICES][1][j] = fr * hold;
         }
-        orbits(at0, n);
         parts(s, n, at0, clk, c);
         gather(s, OUT, n, at0); for (int ch = 0; ch < 2; ++ch) for (int j = 0; j < n; ++j) mix[ch][j] = clampf(sum[ch][j], -8, 8);
         if (!std::isfinite(mix[0][n - 1] + mix[1][n - 1])) { empty(); std::memset(mix, 0, sizeof mix); }
@@ -548,6 +548,7 @@ struct Side {
         for (int o = 0; o < PARTS; ++o) {
             const int k = s.order[size_t(o)], src = VOICES + 1 + k;
             if (k == BANK) { gather(s, k, n, at0); bands(n, at0); for (int ch = 0; ch < 2; ++ch) for (int j = 0; j < n; ++j) if (!std::isfinite(sum[ch][j])) { for (auto& b : band) std::memset(b.ic, 0, sizeof b.ic); std::memset(sum, 0, sizeof sum); } keep(k, n, 1); continue; }
+            if (k >= PLACE) { gather(s, k, n, at0); place(k - PLACE, at0, n); keep(k, n, 1); continue; }
             const Insert& in = s.insert[size_t(k)]; InsertProc* fx = ins[k].load(std::memory_order_acquire);
             if (in.used) { slot[k].type = in.type; slot[k].mode = in.mode; slot[k].on = in.on; }
             live[k] = in.used ? 1.f : std::max(0.f, live[k] - float(n) / float(0.2 * sr));
@@ -566,11 +567,9 @@ struct Side {
     }
     void bands(int n, int at0) {
         const float* v = &val[size_t(AT_O)]; const float* w = &was[size_t(AT_O)];
-        const auto back = [](float d) { return 1.6f * s88m::pow(1 + 14 * d * d, -0.4f); }; const float back0 = back(w[O_DRIVE]), back1 = back(v[O_DRIVE]); // (the drive's own loudness, given back)
-        for (int ch = 0; ch < 2; ++ch) { // the drive, and the bands
+        for (int ch = 0; ch < 2; ++ch) {
             for (int j = 0; j < n; ++j) {
-                const float u = float(at0 + j + 1) * (1.f / BLOCK), d = w[O_DRIVE] + (v[O_DRIVE] - w[O_DRIVE]) * u, g = 1 + 14 * d * d, x = clampf(sum[ch][j], -8, 8);
-                const float y = x + (bend(x * g) * (back0 + (back1 - back0) * u) - x) * std::min(1.f, d * 2.5f);
+                const float u = float(at0 + j + 1) * (1.f / BLOCK), y = clampf(sum[ch][j], -8, 8);
                 float z = 0, open[BANDS]; for (int b = 0; b < BANDS; ++b) open[b] = loud(w[b] + (v[b] - w[b]) * u);
                 for (int b = 0; b < FILTERS; ++b) { Band& B = band[b]; float* ic = B.ic[ch]; const float v3 = y - ic[1], v1 = B.a1 * ic[0] + B.a2 * v3, v2 = ic[1] + B.a2 * ic[0] + B.a3 * v3; ic[0] = 2 * v1 - ic[0]; ic[1] = 2 * v2 - ic[1]; z += v1 * B.k * open[bandOf(b)]; }
                 sum[ch][j] = z;
@@ -812,6 +811,8 @@ struct Unit::State {
         delay(n, at0);
         hallSlot.mix = v[O_SPACE] * 60;
         if (InsertProc* h = hall.load(std::memory_order_acquire)) h->process(hallSlot, mix[0], mix[1], n, clk, 0xD0Eu, &c);
+        const auto back = [](float d) { return 1.6f * s88m::pow(1 + 14 * d * d, -0.4f); }; const float back0 = back(w[O_DRIVE]), back1 = back(v[O_DRIVE]); // (the drive's own loudness, given back)
+        if (v[O_DRIVE] > 0 || w[O_DRIVE] > 0) for (int j = 0; j < n; ++j) { const float u = float(at0 + j + 1) * (1.f / BLOCK), d = w[O_DRIVE] + (v[O_DRIVE] - w[O_DRIVE]) * u, g = 1 + 14 * d * d; for (int ch = 0; ch < 2; ++ch) { const float x = mix[ch][j]; mix[ch][j] = x + (bend(x * g) * (back0 + (back1 - back0) * u) - x) * std::min(1.f, d * 2.5f); } }
         float pk = 0; const float slow = float(1 - s88m::exp(-TAU * 2 / sr));
         for (int j = 0; j < n; ++j) {
             const float u = float(at0 + j + 1) * (1.f / BLOCK), g = loud(w[O_LEVEL] + (v[O_LEVEL] - w[O_LEVEL]) * u) * 1.1f;

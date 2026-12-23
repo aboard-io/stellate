@@ -1120,7 +1120,7 @@ Table: Controls: the keyboard
 
 ## Drone Lab
 
-Drone Lab is an instrument that sounds without end: four voices, twelve LFOs, a circle of feedback and two trays of effects.
+Drone Lab is an instrument that sounds without end: four voices, twelve LFOs, a circle of feedback, effects for each voice, and effects for all.
 
 Open it at [`#/open/lab/drone`](#/open/lab/drone).
 
@@ -1191,7 +1191,7 @@ Table: Controls: drone lab
 | **FEEDBACK** | 0 to 100 % | Turns all the lines of the circle up or down together. |
 | **TUNE** | -36 to 36 semitones | Sets the pitch of a feedback module. |
 | **TONE** | 0 to 100 % | Sets how bright a feedback module is. |
-| **+ INSERT** | Button | Puts an effect in the tray. |
+| **+ INSERT** | Button | Puts in an effect: one voice's own, before it is placed, or one for all, after the filter bank. |
 | **OUT** | Button | Takes the sound of an insert in hand: drop it on another insert to join them. |
 | **FILTER BANK** | 0 to 100 % | Sets the level of LOW, all that is under 125 Hz, or of one of 12 bands from 125 Hz to 5.6 kHz. |
 | **FINAL MIX** | 0 to 100 % | Sets how much of each part goes straight out. |
