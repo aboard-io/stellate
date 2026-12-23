@@ -1,0 +1,108 @@
+# The classics
+
+[Stellate](README.md) · [the cabinets](RACKS.md) · [studios as instruments](STUDIO-INSTRUMENTS.md) · [the modeller](MODELLER-GUIDE.md)
+
+Six whole instruments, each after a machine everyone knows. This page is the survey and the plan, and then the record of what
+was built, measured and left out.
+
+| Ours (working name) | Studied from | What it is here | State |
+| --- | --- | --- | --- |
+| SILVERFISH | Roland TB-303 | a unit in a rack, on a MONO track | planned, first |
+| BOOM MACHINE | Roland TR-808 | a DRUMS kit of 16 pads, each its circuit | planned |
+| WALNUT | Moog Minimoog Model D | a unit in a rack, on a MONO track | planned |
+| CLUB MACHINE | Roland TR-909 | a DRUMS kit, each pad its circuit | planned |
+| QUINTET | Sequential Prophet-5 | a unit in a rack, five voices | planned |
+| FIELD CASE | ARP 2600 | a rack of modules with cords | planned, last |
+
+The makers' names are in this document only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
+operator already uses for its two families.
+
+## What was there
+
+| Bit | State on 23 December 2026 |
+| --- | --- |
+| Ladder | `BLADDER`, `BPOLES`, `LADDER 24`, `ACID 24`. In tune and stable. The rack's saturates at its input only, and runs twice a sample with no filter against aliasing |
+| Diode ladder | `BDIODE`, `DIODE 24`. The coupled ladder with one high-pass in its loop. No coupling round it, no input or output high-pass, no resonance that changes with the accent |
+| Prophet's filters | `OTA 24` is near one of them. The other, and the difference between them, is missing |
+| Oscillators | `BVCO` has a saw, pulse and triangle with sync. No shapes of a real one: the bent triangle, the drooping square, the triangle and saw mixed |
+| `acid-box.spl`, `acid-pair.spl`, EURO ACID BOX | A saw, a filter, two envelopes. Accent is velocity, so there is no build-up, and no shortened decay. Glide is the track's |
+| Accent and slide | The song's notes have both, as marks. The engine's own synth counts accents in a row. A rack or a unit is told neither |
+| Drums | `Drums.cpp`: 12 models, sines with drawn envelopes. No resonator that is rung, no toms or claves of the smaller machine, no ride or crash, one kick each |
+| Kits | 8 pads, in the engine and the interface. The smaller drum machine needs 16, the larger 11 |
+| Monophony | The last key wins. No lowest-key priority, no single triggering by choice. A new note takes a new voice, so a filter, a capacitor or an oscillator's place is forgotten at each |
+| Polyphony | 32 voices a track, and no way to ask for five |
+| Voice differences | `VoiceCard.h` has them for the engine's synth. A unit is told a seed that changes with each note, not which voice it is |
+| Units | 28 inputs at most. The two keyboards need more than 40 |
+| Semi-modular | The rack's jacks replace a wire when a cord goes in. Nothing puts the wire back when it comes out, and nothing on the panel says what was there |
+| Loops | Refused in a rack. The Model D's output into its own input is one |
+| Panels | One layout for every rack: modules side by side. None drawn as a whole instrument |
+| JUICE | Works on a rack's voice. Our filters and mixers now do their own share, so it starts at 0 in these |
+
+## Three questions
+
+**Does a five-voice synth with modulation at audio rate fit a rack's limit?** Not well as SPL. A voice may have 512
+instructions, the heaviest patch now takes 294, and its machine runs a sample at a time when it stands beside a model. The whole
+synth would fit, but not at the two or four times oversampling its cross modulation and sync need. As a native unit each
+voice oversamples only the part that needs it.
+
+**Rack, studio or unit?** Each where it is strongest:
+
+- **SILVERFISH, WALNUT and QUINTET are units** (`Unit.h`), each a module in a rack. The sound is C++, where a filter with a loop inside
+  a sample belongs. As a module it has a jack for each of its inputs, so it takes cords and stands in a Eurorack case beside
+  anything else. As a rack it already saves, undoes, exports, and has twelve knobs for lanes, controllers and LFOs.
+- **The drum machines are kits.** Their patterns are then the song's own drum patterns with the song's own editor, and each voice
+  has the mixer's strip that a pad has now: level, pan, sends, EQ, an insert. That is the individual output. No second sequencer.
+- **FIELD CASE is SPL**, modules and cords, since its point is that you patch it.
+
+**What does the engine need?**
+
+1. `NoteOn` says whether the note is accented, whether it slides, and which of the track's voices plays it.
+2. A MONO track may keep its voice from note to note, so what is charged stays charged. Its priority may be LAST, LOW or HIGH,
+   and it may trigger once or each time.
+3. A POLY track may be limited to a number of voices, taken in turn.
+4. A unit may have 64 inputs.
+5. A kit may have up to 16 pads. A kit of 8 is as it was.
+6. Shared circuits in one new file, `Analog.h`: oscillators with sync and moving width without aliasing, the ladder with a pair
+   saturating in each stage, both filters of the five-voice, the diode ladder with its coupling, charging envelopes, bridged-T resonators.
+
+## Each machine
+
+**SILVERFISH.** One oscillator, saw or square, the square bent from the saw and its width moving with the pitch. The diode ladder
+with its high-passes. The accent's capacitor kept between notes, so accents in a row climb. Accent shortens the decay. The
+slide is a charge toward the new pitch, with the gate held. On its panel, two ways to write one ordinary pattern: the step lane
+with pitch, accent and slide shown together, and the old way, pitches first and time after, where the two can get out of step.
+
+**BOOM MACHINE.** Resonators that are rung by a trigger, not sines: kick, toms, congas, rim, claves, the snare's two. Six squares for the
+hats, cymbal and cowbell, free running and shared. Accent is the height of the trigger, so it changes the tone as well as the level.
+Sixteen pads.
+
+**WALNUT.** Three oscillators that drift, the third a modulator when asked. The mixer drives the ladder. The output fed back to
+the external input, inside the unit, where a loop can be. Contours that share the decay switch. Lowest key, single trigger.
+
+**CLUB MACHINE.** Kick, snare, toms, clap and rim as circuits. Hats, crash and ride made from metal of our own, since no recording goes in
+the repository: they will be of the kind, not a copy. Flam is the song's own ratchet or two notes, shuffle the song's groove.
+
+**QUINTET.** Five voices, each always itself. The filter's envelope and oscillator B to pitch A, width A and the filter, at audio
+rate. Sync, unison, both filters on a switch, programs on buttons.
+
+**FIELD CASE.** Three oscillators, filter, two envelopes, ring, sample and hold, noise, lag, voltage processors, follower, switch,
+reverb. Its own wiring is drawn on the panel. A plug breaks it, and taking the plug out mends it.
+
+## Panels
+
+One new file draws a whole instrument from a layout: `ui/kit/classic-panel.js`. It uses the rendered parts and their hands, keys and
+names (`ui/kit/parts.js`, `ui/hw-controls.js`). The parts only these need are rendered by `tools/blender/classics.py`. They load
+when shown, and fall back to flat drawing. The parts shared with the modular racks stay with the work on those.
+
+## Order
+
+1. The engine's five changes, and `Analog.h`.
+2. SILVERFISH: sound, measures, presets, patterns, panel.
+3. BOOM MACHINE, WALNUT, CLUB MACHINE, QUINTET, FIELD CASE, each whole before the next, each its own commit.
+4. A short song with all six.
+
+## Limits known from the start
+
+- Twelve of a rack's knobs can be automated at once, here as in every rack.
+- `EURO ACID BOX`, `EURO DRUM88` and `MONO32` stay as modules. The acid racks move to SILVERFISH.
+- Nobody here can listen. What is measured is set beside published figures, with their source. What has none is said to have none.

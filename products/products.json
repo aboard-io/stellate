@@ -21,7 +21,7 @@
    "name": "Rack",
    "does": "Patch cables: the 2500, the System 55, the Buchla, and a Eurorack of your own",
    "uses": ["song", "engine", "presets", "design", "spl", "commands"],
-   "files": ["ui/lesson-views-rack.js", "ui/kit/rack*", "ui/rack*", "ui/spl/racks/**", "docs/RACK*", "tests/*rack*", "tests/moog*", "tests/buchla*", "tests/browser/rack*", "tests/commands/racks.js", "ui/os/core/hosts.js", "docs/EURORACK.md", "docs/MATRIX*", "docs/pictures/*rack*", "tests/browser/eurorack*", "tests/browser/matrix*", "tests/hosts*", "tests/matrix-cabinet*", "tests/euro*", "tests/juice*"]
+   "files": ["ui/lesson-views-rack.js", "ui/kit/rack*", "ui/rack*", "ui/spl/racks/**", "docs/RACK*", "tests/*rack*", "tests/moog*", "tests/buchla*", "tests/browser/rack*", "tests/commands/racks.js", "ui/os/core/hosts.js", "docs/EURORACK.md", "docs/CLASSICS.md", "ui/kit/classic*", "ui/kit/classics/**", "tools/blender/classics.py", "tests/classics*", "tests/browser/classics*", "docs/MATRIX*", "docs/pictures/*rack*", "tests/browser/eurorack*", "tests/browser/matrix*", "tests/hosts*", "tests/matrix-cabinet*", "tests/euro*", "tests/juice*"]
   },
   "modeler": {
    "kind": "product",
