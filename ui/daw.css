@@ -1,0 +1,114 @@
+/* The DAW page (ui/daw.js). Three levels, told apart by height: the bar and the song lie on the ground, the drawer stands in
+   front with the one thing being worked on, and a menu is over both. The controls are kit/plain.css. */
+html, body { height: 100%; margin: 0; overflow: hidden }
+body.pl { background: var(--pl-ground) }
+#daw { height: 100%; display: flex; flex-direction: column }
+.loading { margin: auto; font-size: 17px; color: var(--pl-soft) }
+.bar { flex: none; height: 64px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 0 20px }
+.bar > div { display: flex; align-items: center; gap: 10px; min-width: 0 }
+.bar > div:last-child { justify-content: flex-end }
+.pl .song { font-size: 19px; font-weight: 700; padding: 0 10px; min-height: 40px; border-radius: 10px; display: flex; align-items: center; gap: 7px; min-width: 0 }
+.song span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pl .song:hover { background: rgba(28,30,33,.08) }
+.pl .play { width: 56px; min-height: 42px } .pl .play[aria-pressed=true] { color: var(--pl-hot) }
+.lcd { display: flex; align-items: stretch; height: 44px; background: var(--pl-dark); color: #fff; border-radius: 11px; box-shadow: 0 2px 5px rgba(0,0,0,.5) inset, 0 1px 0 #fff; font-variant-numeric: tabular-nums; overflow: hidden }
+.lcd > * { display: flex; align-items: center; padding: 0 14px !important; font-size: 14px; font-weight: 500 }
+.lcd .pos { font-size: 19px; font-weight: 600; min-width: 74px }
+.pl .lcd button { color: #e3e6e6 } .pl .lcd button:hover { background: #3a3f45; color: #fff }
+.pl .lcd :focus-visible { outline-color: #fff; outline-offset: -4px }
+
+.work { flex: 1 1 0; min-height: 0; padding: 0 20px 16px; display: flex; flex-direction: column }
+.surface { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; background: #eceeee; border-radius: 14px; box-shadow: var(--pl-lift) }
+.arr { position: relative; display: grid; grid-template-columns: 216px 1fr; min-width: min-content }
+.arr .left { position: sticky; left: 0; z-index: 4; display: flex; flex-direction: column; background: #eceeee; padding: 0 8px; border-radius: 14px 0 0 14px }
+.arr .rowtop { height: 38px; display: flex; align-items: center; position: sticky; top: 0; z-index: 5; background: #eceeee; border-radius: 14px 0 0 0 }
+.arr .rowend { height: 48px; display: flex; align-items: center }
+.lane { position: relative }
+.ruler { position: sticky; top: 0; z-index: 3; height: 38px; background: #eceeee; border-radius: 0 14px 0 0 }
+.pl .sec { position: absolute; top: 6px; height: 26px; padding: 0 6px; border-radius: 7px; background: #fbfbfa; box-shadow: 0 1px 2px rgba(24,30,34,.2); font-size: 13px; font-weight: 600; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+
+.pl .sec.again { background: #f3f5f5; box-shadow: 0 1px 1px rgba(24,30,34,.12) }
+.pl .sec.run { overflow: visible; z-index: 1 }
+.pl .sec:hover { background: #fff } .pl .sec[aria-pressed=true] { background: var(--pl-ink); color: #fff }
+.pl .addsec { position: absolute; top: 4px; min-height: 30px; min-width: 34px; padding: 0 8px !important }
+.head { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 3px 9px; height: calc(var(--rh) - 6px); margin: 3px 0; padding: 0 8px 0 7px; border-radius: 10px; background: var(--pl-face); box-shadow: 0 1px 3px rgba(24,30,34,.18); position: relative; cursor: pointer }
+.head.on { background: var(--tint) }
+.head .tile { grid-row: 1 / 3; width: 34px; height: 34px; border-radius: 9px; background: var(--c); color: #fff; display: grid; place-items: center }
+.pl .head .name { font-weight: 600; font-size: 15px; text-align: left; padding: 0; align-self: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+.pl .head .m { align-self: end; width: 24px; height: 22px; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--pl-soft) }
+.pl .head .m:hover { background: rgba(28,30,33,.1) }
+.pl .head .m[aria-pressed=true] { background: var(--pl-hot); color: #fff } .pl .head .s[aria-pressed=true] { background: #ffd23f; color: #1c1e21 }
+.head .btns { display: flex; gap: 1px; align-self: end } .head .s { display: none } .head.on .s, .head:hover .s, .head .s[aria-pressed=true] { display: block }
+.head .pl-sl { grid-column: 2 / 4; align-self: start; height: 20px } .head .pl-sl i { top: 8px } .head .pl-sl u { top: 3px; width: 14px; height: 14px; margin-left: -7px }
+.head.off .tile { filter: grayscale(1); opacity: .55 } .head.off .name { color: #777c81 }
+.track { position: relative; height: var(--rh) }
+.track canvas { position: absolute; left: 0; top: 0; pointer-events: none }
+.pl .cell { position: absolute; top: 3px; bottom: 3px; border-radius: 8px; color: transparent }
+.pl .cell.empty:hover, .pl .cell.empty:focus-visible { background: rgba(28,30,33,.09); color: var(--pl-ink); font-size: 20px }
+.pl .cell.full:hover { box-shadow: 0 0 0 2px rgba(28,30,33,.45) inset }
+.pl .cell[aria-pressed=true] { box-shadow: 0 0 0 2.5px var(--pl-ink) inset, 0 0 0 4px rgba(255,255,255,.75) inset }
+.head2 { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--pl-hot); z-index: 3; pointer-events: none; will-change: transform; left: 0 }
+.head2::before { content: ""; position: absolute; left: -5px; top: 0; border: 6px solid transparent; border-top: 9px solid var(--pl-hot); border-bottom: 0 }
+
+.grid { display: grid; gap: 7px; min-width: min-content; padding: 12px; width: max-content; min-width: 100% }
+.grid .stick { position: sticky; left: 12px; z-index: 2; background: #eceeee; box-shadow: -6px 0 0 6px #eceeee, 0 0 0 6px #eceeee }
+.pl .part { height: var(--ch); border-radius: 10px; background: linear-gradient(#fff, #eceeee); box-shadow: var(--pl-lift); font-weight: 600; font-size: 14px; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pl .part.on { background: var(--pl-ink); color: #fff } .pl .part.next, .pl .clip.next { animation: wait .5s infinite alternate }
+.pl .clip { height: var(--ch); border-radius: 10px; background: var(--c); opacity: .5; position: relative; overflow: hidden; padding: 0 }
+.pl .clip canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.pl .clip:hover { opacity: .78 } .pl .clip.on { opacity: 1; box-shadow: 0 0 0 2.5px var(--pl-ink), 0 0 0 5px #fff } .pl .clip.off { background: #dadddd; opacity: 1 }
+.grid .head { margin: 0; height: var(--ch); box-shadow: 0 1px 3px rgba(24,30,34,.18); grid-template-columns: 30px 1fr auto } .grid .head .tile { width: 30px; height: 30px; grid-row: 1 } .grid .head .name, .grid .head .btns { align-self: center }
+@keyframes wait { to { filter: brightness(1.35); opacity: .75 } }
+.recbar { display: flex; align-items: center; gap: 12px; padding: 0 2px 12px; flex-wrap: wrap; color: var(--pl-soft) }
+.pl .rec[aria-pressed=true] { background: var(--pl-hot); color: #fff }
+.dot { width: 11px; height: 11px; border-radius: 50%; background: var(--pl-hot) } .rec[aria-pressed=true] .dot { background: #fff }
+
+.draw { flex: none; height: 348px; background: #f6f7f7; border-radius: 18px 18px 0 0; box-shadow: 0 -5px 22px rgba(24,30,34,.19), 0 1px 0 #fff inset; display: flex; flex-direction: column; z-index: 6 }
+.draw.low { height: 296px } .draw.shut { height: 58px }
+.dtop { flex: none; display: flex; align-items: center; gap: 12px; padding: 11px 20px 9px; min-height: 58px }
+.dtop h2 { margin: 0; font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px }
+.dtop .sp { flex: 1 }
+.body { flex: 1 1 0; min-height: 0; overflow: auto; padding: 4px 20px 18px; display: flex; gap: 14px }
+.card { flex: none; background: #fff; border-radius: 13px; box-shadow: 0 1px 2px rgba(24,30,34,.14), 0 3px 10px rgba(24,30,34,.08); padding: 11px 13px 12px; display: flex; flex-direction: column; min-width: 0 }
+.card h3 { margin: 0 0 9px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px }
+.card h3 .pl-b { min-height: 28px; min-width: 28px; padding: 0 6px !important }
+.kn { display: flex; flex-wrap: wrap; gap: 8px 4px; align-content: center; flex: 1; justify-content: center }
+.well { background: var(--tint); border-radius: 10px; box-shadow: var(--pl-sunk) }
+.pl .sound { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 1px; width: 300px; flex: none; border-radius: 14px; background: var(--c); color: #fff; padding: 16px 18px; text-align: left; box-shadow: 0 3px 12px rgba(24,30,34,.24), 0 1px 0 rgba(255,255,255,.4) inset; position: relative; overflow: hidden }
+.sound canvas { position: absolute; left: 0; top: 0; width: 100%; height: 62%; opacity: .95 }
+.sound strong { font-size: 21px; line-height: 1.2; font-weight: 700; position: relative } .sound small { font-size: 14px; position: relative; display: flex; gap: 5px; align-items: center }
+.pads { display: grid; grid-template-columns: repeat(4, 104px); grid-auto-rows: 1fr; gap: 8px; flex: none }
+.pl .padb { border-radius: 11px; min-height: 52px; font-weight: 600; background: linear-gradient(#fff, #e9ecec); box-shadow: var(--pl-lift); padding: 4px 6px; overflow: hidden; text-overflow: ellipsis }
+.pl .padb:active { transform: translateY(1px); box-shadow: var(--pl-sunk) } .pl .padb[aria-pressed=true] { background: var(--c); color: #fff }
+.roll { flex: 1; min-width: 0; overflow: auto; border-radius: 12px; background: #fff; box-shadow: var(--pl-sunk), 0 0 0 1px var(--pl-line); position: relative; overscroll-behavior: contain }
+.roll canvas { display: block; touch-action: none }
+.side { width: 222px; flex: none; display: flex; flex-direction: column; gap: 9px; overflow: auto; padding: 1px 2px }
+.side label { display: block; font-size: 13px; font-weight: 600 } .side p { margin: 0; color: var(--pl-soft); font-size: 13px }
+.chord { width: 124px; align-items: stretch; text-align: center; padding: 10px }
+.pl .chord > button { flex: 1; border-radius: 10px; font-size: 24px; font-weight: 700; min-height: 78px } .pl .chord > button:hover { background: #eef0f0 }
+.chord .row { display: flex; align-items: center; justify-content: space-between; color: var(--pl-soft); font-size: 13px }
+.chord svg.k { width: 100%; height: 38px; margin: 4px 0 6px }
+.strip { width: 92px; padding: 10px 6px 9px; align-items: center; cursor: default } .strip .fd { flex: 1; min-height: 0; display: flex; margin: 4px 0 }
+.pl .strip .nm { font-weight: 600; font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 24px; padding: 0 4px }
+.strip.on { background: var(--tint) }
+.moves { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)); gap: 10px; flex: 1; grid-auto-rows: 1fr }
+.pl .move { border-radius: 13px; font-size: 16px; font-weight: 600; background: linear-gradient(#fff, #e6e9e9); box-shadow: var(--pl-lift); touch-action: none; user-select: none; -webkit-user-select: none; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center }
+.move small { font-weight: 500; font-size: 13px; color: var(--pl-soft) } .pl .move.on { background: var(--pl-hot); color: #fff; box-shadow: var(--pl-sunk) } .move.on small { color: #fff }
+.none { margin: auto; text-align: center; color: var(--pl-soft); font-size: 15px; max-width: 420px } .none .pl-b { margin-top: 12px; color: var(--pl-ink) }
+
+.browse { position: fixed; z-index: 40; left: 0; top: 0; bottom: 0; width: min(560px, 100vw); background: #f6f7f7; box-shadow: 10px 0 44px rgba(24,30,34,.3); display: grid; grid-template: auto 1fr / 168px 1fr; gap: 0 }
+.browse header { grid-column: 1 / 3; display: flex; gap: 10px; align-items: center; padding: 14px 16px } .browse header h2 { margin: 0; font-size: 19px; white-space: nowrap }
+.browse nav, .browse ul { overflow: auto; margin: 0; padding: 4px 8px 20px; list-style: none }
+.pl .browse nav button, .pl .browse li button { display: flex; width: 100%; text-align: left; justify-content: space-between; align-items: center; gap: 8px; min-height: 38px; padding: 4px 11px; border-radius: 9px; font-weight: 600 }
+.pl .browse button:not(.pl-b):hover { background: #e6e9e9 } .pl .browse nav button[aria-pressed=true], .pl .browse li button[aria-pressed=true] { background: var(--pl-ink); color: #fff }
+.browse li small { display: block; font-weight: 500; font-size: 13px; color: var(--pl-soft) } .browse [aria-pressed=true] small { color: #d5d9d9 } .browse nav small { color: inherit; opacity: .75 }
+.say { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--pl-ink); color: #fff; padding: 10px 18px; border-radius: 12px; font-weight: 600; box-shadow: 0 8px 28px rgba(0,0,0,.35); max-width: 90vw }
+
+@media (max-width: 820px) {
+  .bar { height: auto; grid-template-columns: 1fr auto; padding: 8px 10px; gap: 8px } .bar > div:nth-child(2) { grid-row: 2; grid-column: 1 / 3; justify-content: center } .lcd > * { padding: 0 10px !important }
+  .pl .play { min-height: 44px } .work { padding: 0 8px 10px } .arr { grid-template-columns: 124px 1fr } .head { grid-template-columns: 26px 1fr auto; gap: 2px 6px; padding: 0 5px } .head .tile { width: 26px; height: 26px } .pl .head .name { font-size: 13px }
+  .pl .head .s { display: none } .grid .head { grid-template-columns: 26px 1fr }  .grid .head .btns { display: none }
+  .draw, .draw.low { height: 392px } .dtop { flex-wrap: wrap; padding: 9px 10px; gap: 8px } .dtop h2, .dtop .sp { display: none } .draw.shut { height: 62px; overflow: hidden } .pl .pl-seg button { padding: 0 8px } .dtop > button { display: none }
+  .body { padding: 4px 10px 14px } .body.stack, .low .body { flex-direction: column } .pl .sound { width: 100%; min-height: 92px } .sound canvas { height: 50% } .side { width: 100%; flex-direction: row; flex-wrap: wrap; overflow: visible } .roll { min-height: 230px } .pads { grid-template-columns: repeat(4, 1fr) }
+  .moves { grid-template-columns: repeat(3, 1fr); flex: none } .move small, .recbar .take:not(.live) { display: none } .grid .head { gap: 2px 8px } .browse { grid-template-columns: 124px 1fr } .hide-s { display: none !important }
+}

@@ -1,0 +1,38 @@
+# The DAW page
+
+`ui/daw.html` is the song on one page, for a composer and a remixer. It has the Studio's engine, songs, sounds and
+commands, and none of its screens. The Studio (`ui/index.html`) still has everything; this page has what most songs need.
+
+## What is where
+
+There are three levels, told apart by height.
+
+1. **The bar** has the song's name (new, a style, rename, open), Arrange or Remix, play, tempo, key, undo and export.
+2. **The song** is the only large thing on the page.
+   - **Arrange** has the sounds down the side and the song's parts across. Press a region for its notes, a gap to add
+     something, and a part's name twice for its length, a repeat, a copy to vary, or its chords.
+   - **Remix** has the same parts as buttons. Press a part, or one sound from another part, and it starts on the next bar.
+     Record a remix keeps what you played as the arrangement. One undo brings the old one back.
+3. **The drawer** has the one thing being worked on. On the left are the chosen sound's: Sound, Notes, Effects. On the right
+   are the whole song's: Chords, Mix, Moves.
+
+## How it opens up
+
+- **Simple** is five knobs: level, bright, length, echo, hall. **More** adds the shape, filter and colour. **All** adds each
+  layer and the movement. Each adds to the one before, so nothing changes place.
+- Settings of a note show when a note is chosen. An effect with many settings shows five, then the rest.
+- Notes and chords that play in several places say so, with a button that makes this one different.
+
+## For whoever changes it
+
+- `ui/daw.js` draws the page from the song after each edit. Every edit is ops through `S88Doc`, so it can be undone. A drag
+  gives all its edits one merge id, which makes it one step.
+- What is launched in Remix goes straight to the engine. It is not an edit and makes no step of undo.
+- The controls are `ui/kit/plain.js` and `ui/kit/plain.css`, in the design system. They know nothing about the song.
+- The song is kept in this browser under its own key, apart from the Studio's.
+- The test is `node tests/browser/run.mjs daw`.
+
+## Not here yet
+
+Recording audio, automation, the video, the racks and the script editor are only in the Studio. A row of recordings can be
+heard, levelled and mixed here, and not edited.

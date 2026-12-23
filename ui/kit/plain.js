@@ -1,0 +1,116 @@
+// THE PLAIN CONTROLS: a knob, a fader, a slider, a choice of a few, a menu and an icon, for the DAW page (ui/daw.js). Each
+// makes one element and calls back; none knows about the song. A value's callback is (value, dragId): the same dragId for
+// one whole gesture, so the page can make it one step of undo. Defines window.S88Plain. Its look is plain.css.
+(function (root) {
+'use strict';
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+let drags = 0;
+
+/** an element: h('button', {class, onclick, ...}, children) */
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'style' && typeof v === 'object') for (const [p, q] of Object.entries(v)) e.style.setProperty(p, q);
+    else if (k === 'html') e.innerHTML = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(3)) if (c != null && c !== false) e.append(c);
+  return e;
+}
+
+const ICONS = {
+  back: 'M6 5v14M19 5l-9 7 9 7z', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2', redo: 'M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2',
+  down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', plus: 'M12 5v14M5 12h14', loop: 'M4 12a6 6 0 0 1 6-6h9M16 3l3 3-3 3M20 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3',
+  close: 'M6 6l12 12M18 6L6 18', more: 'M5 12h.01M12 12h.01M19 12h.01', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
+  drum: 'M3 9c0-2.500 4-4 9-4s9 1.500 9 4-4 4-9 4-9-1.500-9-4zM3 9v7c0 2.500 4 4 9 4s9-1.500 9-4V9', bass: 'M2 16C6-2 9 2 12 12s6 14 10-4', pad: 'M2 8c5-5 8 5 20-1M2 13c5-5 8 5 20-1M2 18c5-5 8 5 20-1',
+  voice: 'M12 3a3.500 3.500 0 0 0-3.500 3.500v5a3.500 3.500 0 0 0 7 0v-5A3.500 3.500 0 0 0 12 3zM5 11a7 7 0 0 0 14 0M12 18v3', lead: 'M2 18V6h7v12h7V6h6v12', keys: 'M3 5h18v14H3zM9 19v-7M15 19v-7', audio: 'M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4',
+};
+const icon = (name, size = 18, w = 2.2) => h('span', { 'aria-hidden': 'true', html: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name === 'more' ? 4 : w}" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[name] || ICONS.keys}"></path></svg>` });
+
+/** what the arrows, Home, End and a double click do, for anything with a value */
+function valued(e, o, show) {
+  const lo = o.min ?? 0, hi = o.max ?? 100, step = o.step || (hi - lo > 20 ? 1 : (hi - lo) / 100), snap = v => clamp(Math.round(v / step) * step, lo, hi);
+  let v = clamp(o.value ?? lo, lo, hi);
+  const text = () => o.format ? o.format(v) : String(Math.round(v));
+  const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); show((v - lo) / (hi - lo || 1), text(), live); };
+  const put = (n, id, live) => { n = snap(n); if (n !== v) { v = n; paint(live); o.set(v, id); } };
+  e.setAttribute('role', 'slider'); e.setAttribute('aria-label', o.label); e.setAttribute('aria-valuemin', lo); e.setAttribute('aria-valuemax', hi);
+  e.tabIndex = o.disabled ? -1 : 0; if (o.disabled) e.setAttribute('aria-disabled', 'true'); if (o.id) e.dataset.k = o.id;
+  e.addEventListener('keydown', ev => {
+    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key], big = Math.max(step, (hi - lo) / 100);
+    if (d && !o.disabled) { ev.preventDefault(); ev.stopPropagation(); put(v + d * big, 'key:' + o.id); }
+    else if (ev.key === 'Home' || ev.key === 'End') { ev.preventDefault(); put(ev.key === 'Home' ? lo : hi, 'key:' + o.id); }
+  });
+  if (o.def != null) e.addEventListener('dblclick', () => { put(o.def, 'def' + (++drags)); o.done && o.done(); });
+  /** a drag: at(event, start) gives the value for where the pointer is */
+  e.addEventListener('pointerdown', ev => {
+    if (o.disabled || ev.button) return;
+    ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); e.setPointerCapture(ev.pointerId);
+    const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }; root.S88Plain.dragging = true; paint(true);
+    if (o.jump) put(o.at(ev, from, lo, hi), id, true);
+    const move = q => put(o.at(q, from, lo, hi), id, true);
+    const up = () => { e.removeEventListener('pointermove', move); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up); root.S88Plain.dragging = false; paint(false); o.done && o.done(); };
+    e.addEventListener('pointermove', move); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
+  });
+  paint(false);
+  return e;
+}
+
+/** a knob. {id, label, value, min, max, def, format, color, mid (drawn from the middle), size: 'big'|'small', set(v, dragId), done()} */
+function knob(o) {
+  const px = o.size === 'big' ? 84 : o.size === 'small' ? 40 : 56, R = 42, a0 = Math.PI * 0.75, pt = (f, r) => { const a = a0 + f * Math.PI * 1.5; return (50 + Math.cos(a) * r).toFixed(2) + ' ' + (50 + Math.sin(a) * r).toFixed(2); };
+  const arc = (a, b) => `M${pt(a, R)}A${R} ${R} 0 ${(b - a) > 2 / 3 ? 1 : 0} 1 ${pt(b, R)}`;
+  const face = h('span', { html: `<svg width="${px}" height="${px}" viewBox="0 0 100 100"><path d="${arc(0, 1)}" fill="none" stroke="#c9cece" stroke-width="7" stroke-linecap="round"></path><path class="v" fill="none" stroke="${o.color || '#555a60'}" stroke-width="7" stroke-linecap="round"></path><circle cx="50" cy="55" r="31" fill="rgba(24,30,34,.16)"></circle><circle cx="50" cy="50" r="31" fill="url(#pl-cap)"></circle><circle cx="50" cy="50" r="25" fill="url(#pl-dish)"></circle><path class="p" stroke="#1c1e21" stroke-width="5.500" stroke-linecap="round"></path></svg>` });
+  const name = h('b', null, o.label), e = h('div', { class: 'pl-knob ' + (o.size || ''), title: o.about });
+  e.append(face, name);
+  const val = face.querySelector('.v'), ptr = face.querySelector('.p');
+  o = Object.assign({}, o, { at: (ev, from, lo, hi) => from.v + (from.y - ev.clientY + (ev.clientX - from.x) * 0.5) / (ev.shiftKey ? 900 : 180) * (hi - lo) });
+  return valued(e, o, (f, text, live) => { const m = o.mid ? 0.5 : 0; val.setAttribute('d', arc(Math.min(m, f), Math.max(m, f) + 0.001)); ptr.setAttribute('d', `M${pt(f, 12)}L${pt(f, 23)}`); name.textContent = live ? text : o.label; });
+}
+
+/** a slider lying down. {id, label, value, min, max, color, set, done} */
+function slider(o) {
+  const e = h('div', { class: 'pl-sl', title: o.about }, h('i'), h('u')); if (o.color) e.style.setProperty('--c', o.color);
+  o = Object.assign({ jump: false }, o, { at: (ev, from, lo, hi) => from.v + (ev.clientX - from.x) / Math.max(40, e.clientWidth - 16) * (hi - lo) });
+  return valued(e, o, f => { e.style.setProperty('--n', f.toFixed(4)); e.style.setProperty('--v', (f * 100).toFixed(1) + '%'); });
+}
+
+/** a fader standing up, with a meter in its slot (set --m, 0 to 1). {id, label, value, min, max, color, set, done} */
+function fader(o) {
+  const e = h('div', { class: 'pl-fd' }, h('i', null, h('em')), h('u')); e.style.setProperty('--c', o.color || '#555a60');
+  o = Object.assign({}, o, { at: (ev, from, lo, hi) => from.v + (from.y - ev.clientY) / Math.max(40, e.clientHeight - 20) * (hi - lo) });
+  return valued(e, o, f => e.style.setProperty('--n', f.toFixed(4)));
+}
+
+/** one of a few, side by side. items: [[value, words]] */
+const choice = (label, items, now, pick) => h('div', { class: 'pl-seg', role: 'group', 'aria-label': label }, items.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === now), 'data-k': label + ':' + v, onclick: () => pick(v) }, t)));
+
+let shut = null;
+const closeMenu = () => { if (shut) shut(); };
+/** a menu under an element. items: {label, note, go, on, bad} | {head} | '-' | an element */
+function menu(at, items, o = {}) {
+  closeMenu();
+  const box = h('div', { class: 'pl-pop', role: 'menu', 'aria-label': o.label || 'Menu' }, items.filter(Boolean).map(i => i === '-' ? h('hr') : i instanceof Node ? i : i.head ? h('h4', null, i.head)
+    : h('button', { type: 'button', role: i.on == null ? 'menuitem' : 'menuitemradio', 'aria-checked': i.on == null ? null : String(!!i.on), class: i.bad ? 'bad' : '', disabled: i.off, onclick: () => { closeMenu(); i.go(); } }, h('span', null, i.label), i.note != null && h('small', null, i.note))));
+  (document.querySelector('.pl') || document.body).append(box);
+  const r = at.getBoundingClientRect(), b = box.getBoundingClientRect();
+  box.style.left = clamp(r.left, 8, innerWidth - b.width - 8) + 'px';
+  box.style.top = (r.bottom + b.height + 8 < innerHeight || r.top < b.height ? clamp(r.bottom + 5, 8, Math.max(8, innerHeight - b.height - 8)) : r.top - b.height - 5) + 'px';
+  const away = ev => { if (!box.contains(ev.target)) closeMenu(); };
+  const key = ev => {
+    if (ev.key === 'Escape') { ev.stopPropagation(); closeMenu(); at.focus && at.focus(); return; }
+    const all = [...box.querySelectorAll('button')], d = { ArrowDown: 1, ArrowUp: -1 }[ev.key];
+    if (d) { ev.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); }
+  };
+  setTimeout(() => document.addEventListener('pointerdown', away, true)); box.addEventListener('keydown', key);
+  shut = () => { shut = null; document.removeEventListener('pointerdown', away, true); box.remove(); };
+  const first = box.querySelector('input, [aria-checked=true], button'); if (first) first.focus({ preventScroll: false });
+  return box;
+}
+/** the gradients every knob uses, once a page */
+const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
+
+root.S88Plain = { h, icon, knob, slider, fader, choice, menu, closeMenu, defs, dragging: false };
+})(window);

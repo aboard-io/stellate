@@ -1,0 +1,50 @@
+/* The plain controls (ui/kit/plain.js): the knob, fader, slider, choice, menu and sheet of the DAW page. Light, rounded and
+   a little raised: what can be moved stands up, what holds it is sunk in. */
+.pl, .pl * { box-sizing: border-box }
+.pl {
+  --pl-ground: #dcdfdf; --pl-well: #cbcfcf; --pl-face: #fbfbfa; --pl-up: #ffffff; --pl-ink: #1c1e21; --pl-soft: #555a60;
+  --pl-line: #d9dcdc; --pl-hot: #d2330f; --pl-dark: #24272b; --pl-r: 10px;
+  --pl-lift: 0 1px 0 #fff inset, 0 1px 2px rgba(24,30,34,.18), 0 3px 9px rgba(24,30,34,.13);
+  --pl-sunk: 0 1px 3px rgba(24,30,34,.24) inset;
+  font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; color: var(--pl-ink);
+}
+.pl button, .pl input, .pl select { font: inherit; color: inherit }
+.pl button { cursor: pointer; border: 0; margin: 0; background: none }
+.pl :focus { outline: none }
+.pl :focus-visible { outline: 3px solid var(--pl-ink); outline-offset: 2px }
+.pl svg { display: block }
+.pl-b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; min-width: 36px; padding: 0 13px !important; border-radius: var(--pl-r); white-space: nowrap; font-weight: 600 !important }
+.pl .pl-b { background: linear-gradient(#fff, #eceeee); box-shadow: var(--pl-lift) }
+.pl .pl-b:hover { background: #fff }
+.pl .pl-b:active, .pl .pl-b[aria-pressed=true] { box-shadow: var(--pl-sunk); background: #e4e7e7 }
+.pl .pl-b:disabled { opacity: .4; cursor: default; box-shadow: none }
+.pl .pl-q { background: none; box-shadow: none }
+.pl .pl-q:hover { background: rgba(28,30,33,.08) }
+.pl .pl-q[aria-pressed=true] { background: var(--pl-ink); color: #fff; box-shadow: none }
+.pl-seg { display: inline-flex; background: var(--pl-well); border-radius: 12px; padding: 3px; box-shadow: var(--pl-sunk) }
+.pl .pl-seg button { min-height: 34px; padding: 0 15px; border-radius: 9px; font-weight: 600; white-space: nowrap }
+.pl .pl-seg button[aria-pressed=true] { background: linear-gradient(#fff, #f1f3f3); box-shadow: var(--pl-lift) }
+.pl-knob { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 84px; touch-action: none; cursor: ns-resize; user-select: none; -webkit-user-select: none; border-radius: 12px }
+.pl-knob b { font-weight: 600; font-size: 13px; text-align: center; line-height: 1.2; font-variant-numeric: tabular-nums; min-height: 16px }
+.pl-knob.big { width: 116px } .pl-knob.big b { font-size: 16px; min-height: 20px }
+.pl-knob.small { width: 64px } .pl-knob.small b { font-size: 12px }
+.pl-knob[aria-disabled=true] { opacity: .4 }
+.pl-sl { position: relative; height: 24px; touch-action: none; cursor: pointer; border-radius: 12px }
+.pl-sl i { position: absolute; left: 0; right: 0; top: 10px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--c, #555a60) var(--v), #c3c8c8 var(--v)) }
+.pl-sl u { position: absolute; top: 4px; left: calc(8px + (100% - 16px) * var(--n)); width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: linear-gradient(#fff, #e2e5e5); box-shadow: 0 1px 4px rgba(24,30,34,.45) }
+.pl-fd { position: relative; width: 44px; height: 100%; min-height: 96px; touch-action: none; cursor: ns-resize; border-radius: 8px }
+.pl-fd i { position: absolute; left: 19px; width: 6px; top: 0; bottom: 0; border-radius: 3px; background: #ced3d3; box-shadow: var(--pl-sunk); overflow: hidden }
+.pl-fd i em { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: var(--c); transform: scaleY(var(--m, 0)); transform-origin: bottom }
+.pl-fd u { position: absolute; left: 5px; right: 5px; height: 20px; bottom: calc((100% - 20px) * var(--n)); border-radius: 5px; background: linear-gradient(var(--c), var(--c)) center/70% 3px no-repeat, linear-gradient(#fff, #d5d9d9); box-shadow: 0 3px 7px rgba(24,30,34,.4) }
+.pl-pop { position: fixed; z-index: 50; background: #fff; border-radius: 14px; padding: 6px; box-shadow: 0 16px 50px rgba(24,30,34,.34); min-width: 190px; max-width: min(420px, 94vw); max-height: 70vh; overflow: auto }
+.pl-pop hr { border: 0; border-top: 1px solid var(--pl-line); margin: 5px 8px }
+.pl-pop h4 { margin: 8px 11px 3px; font-size: 13px; font-weight: 600; color: var(--pl-soft) }
+.pl .pl-pop > button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 22px; text-align: left; min-height: 36px; padding: 5px 11px; border-radius: 9px }
+.pl .pl-pop > button:hover, .pl .pl-pop > button:focus-visible { background: #eceeee; outline: none }
+.pl .pl-pop > button small { color: var(--pl-soft); font-size: 13px }
+.pl .pl-pop > button[aria-checked=true] { font-weight: 700 }
+.pl .pl-pop > button.bad { color: #b3260a }
+.pl-in { height: 38px; border: 0; border-radius: var(--pl-r); background: #eceeee; padding: 0 12px; box-shadow: var(--pl-sunk); width: 100% }
+.pl-pick { appearance: none; -webkit-appearance: none; height: 34px; border: 0; border-radius: 9px; padding: 0 28px 0 11px; font-weight: 600 !important; box-shadow: var(--pl-lift); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%231c1e21' stroke-width='2'/%3E%3C/svg%3E") right 10px center/12px no-repeat, linear-gradient(#fff, #eceeee) }
+@media (pointer: coarse) { .pl-b, .pl .pl-seg button, .pl .pl-pop > button { min-height: 44px } }
+@media (prefers-reduced-motion: reduce) { .pl * { transition: none !important; animation: none !important } }
