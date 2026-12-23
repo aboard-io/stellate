@@ -27,9 +27,9 @@ const TABLES = [
     heads: [{ kind: 'PLAY', at: 0.05, level: 22, pan: 0 }, { kind: 'LOSS', at: 0.5, level: 100, pan: 0 }, { kind: 'OFF', at: 0.7, level: 60, pan: 0 }, { kind: 'OFF', at: 0.9, level: 60, pan: 0 }],
     things: [post(-34, -17), { kind: 'BIRCH', x: 0, y: -11, side: 1, press: 55, rough: 70, spin: 2.2 }, post(34, -17), post(30, 18), post(-30, 18)] },
   { id: 'AGAIN', name: 'Never the same', about: 'What two heads hear is recorded again, past two logs. The loop thickens and wears.',
-    set: { bars: 3, cut: 1, sends: [30, 0, 0], hiss: 15, feed: 24, keep: 88 },
+    set: { bars: 3, cut: 1, sends: [30, 0, 0], hiss: 15, feed: 37, keep: 88 },
     heads: [{ kind: 'PLAY', at: 0.05, level: 60, pan: -30 }, { kind: 'PLAY', at: 0.29, level: 50, pan: 60 }, { kind: 'RECORD', at: 0.93, level: 70, pan: 0 }, { kind: 'OFF', at: 0.6, level: 60, pan: 0 }],
-    things: [post(-38, -10), { kind: 'OAK', x: -4, y: -13, side: -1, press: 35, rough: 45, spin: -0.7 }, post(34, -18), post(38, 12), { kind: 'PINE', x: 6, y: 14, side: -1, press: 40, rough: 55, spin: 1.7 }, post(-32, 19)] },
+    things: [post(-38, -10), { kind: 'OAK', x: -4, y: -13, side: -1, press: 16, rough: 45, spin: -0.7 }, post(34, -18), post(38, 12), { kind: 'PINE', x: 6, y: 14, side: -1, press: 18, rough: 55, spin: 1.7 }, post(-32, 19)] },
 ];
 
 const table = (/** @type {any} */ s) => s && s.tapeTable;

@@ -191,7 +191,7 @@ function make(canvas) {
     });
   };
   const camera = () => {
-    const asp = S.w / S.h, tall = asp < 0.95, yaw = S.yaw + (tall ? Math.PI / 2 : 0), fov = tall ? 0.62 : 0.5, target = [0, 3, tall ? 0 : 1.5], dir = [Math.sin(yaw) * Math.cos(S.pitch), Math.sin(S.pitch), Math.cos(yaw) * Math.cos(S.pitch)], pr = persp(fov, asp, 10, 700);
+    const asp = S.w / S.h, tall = asp < 0.95, yaw = S.yaw + (tall ? Math.PI / 2 : 0), fov = tall ? 0.62 : 0.5, target = [0, 3, tall ? 0 : 1.5], pitch = Math.min(1.5, S.pitch + (tall ? 0.3 : 0)), dir = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)], pr = persp(fov, asp, 10, 700);
     const make = d => { const e = dir.map((v, i) => target[i] + v * d); return [mul(pr, lookAt(e, target, [0, 1, 0])), e]; }; let lo = 40, hi = 420;
     const corners = []; for (const x of [-47, 47]) for (const z of [-27, 27]) for (const y of [0, 11]) corners.push([x, y, z]);
     for (let i = 0; i < 16; ++i) { const d = (lo + hi) / 2, [m] = make(d); let ok = true; for (const c of corners) { const q = project(m, c); if (q[2] < 0 || Math.abs(q[0]) > 0.98 || Math.abs(q[1]) > 0.95) { ok = false; break; } } if (ok) hi = d; else lo = d; }
