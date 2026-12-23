@@ -68,6 +68,7 @@ interface Track {
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
   lossSends?: number[];
+  auxOut?: number[];
   name: string; color?: string; mode: number; patch?: any; kit?: any[] | null; lyric?: string; word?: number;
   level?: number; pan?: number; width?: number; sends?: number[]; mute?: number; solo?: number; padMute?: number; padSolo?: number;
   patterns: Pattern[]; cur?: number; div?: number; groove?: number; human?: number; shuffle?: number; snap?: number; midiCh?: number; midiPort?: number; midiOutCh?: number; midiLocal?: number; console?: number; follow?: string;

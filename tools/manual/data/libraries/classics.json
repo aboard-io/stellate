@@ -1,0 +1,134 @@
+{
+ "about": "The classics library holds four whole instruments, each a single module in a rack: a silver bass machine, two keyboards and a semi-modular synthesizer. It also has two short ways to write their notes.",
+ "intro": "Each function makes the module and puts the rack on the selected track. It also sets how the keys play: one voice or five, which key wins, and what is kept from one note to the next. The first knobs of each are the ones that lanes, LFOs and MIDI knobs move, as **RACK 1** and on.",
+ "guide": [
+  "racks",
+  "sound",
+  "modulation"
+ ],
+ "functions": {
+  "classic": {
+   "about": "Makes one of the instruments alone in a rack. The four functions here with its name are made with it.",
+   "params": {
+    "kind": "(string) The model: \"silverfish\", \"walnut\", \"quintet\" or \"fieldcase\"",
+    "title": "(string) The name on the faceplate",
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`",
+    "rides": "(list of strings) Up to 12 settings that lanes, LFOs and MIDI knobs can move, in order",
+    "hold": "(number) How long the voice runs on after the key lifts, in milliseconds"
+   },
+   "example": "use \"classics\"\ntrack.select t=2\nlet c = classic(rack(\"PLAIN\"), \"silverfish\", \"SILVERFISH\", {cutoff: 700}, [\"cutoff\"], 1500)\nsay c.m.name",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "design.model",
+    "design.ride",
+    "classics:silverfish"
+   ],
+   "notes": "It does not join the output of \"fieldcase\", which `fieldcase` does"
+  },
+  "keys_play": {
+   "about": "Sets how the keys of the selected track play.",
+   "params": {
+    "values": "(map) The settings: `glide`, `glideMode`, `keep`, `priority`, `again` and `voices`. [The song format](../song-format.md#patch) says what each does"
+   },
+   "example": "use \"classics\"\ntrack.select t=2\nkeys_play({keep: 1, priority: 1, glide: 80})",
+   "see": [
+    "patch.value",
+    "track.mode"
+   ]
+  },
+  "silverfish": {
+   "about": "Makes SILVERFISH, a bass machine of one oscillator and one filter. It plays one note at a time and slides only into the notes that are marked so.",
+   "params": {
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
+   },
+   "example": "use \"classics\"\ntrack.select t=2\nsilverfish(rack(\"BASS\"), {cutoff: 520, resonance: 0.78})\nnote.add notes=acid(36, \"0 0/ 12! . 3 - 0 10!\")",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:acid",
+    "classics:walnut"
+   ],
+   "panel": {
+    "call": "silverfish(r, {})",
+    "name": "SILVERFISH"
+   }
+  },
+  "walnut": {
+   "about": "Makes WALNUT, a synthesizer of three oscillators for one note at a time. The lowest key wins, and the envelopes start again only when every key has been let go.",
+   "params": {
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
+   },
+   "example": "use \"classics\"\ntrack.select t=2\nwalnut(rack(\"LEAD\"), {cutoff: 900, emphasis: 0.4})\nnote.add notes=acid(48, \"0 . 7 . 3 - 12 .\")",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:quintet",
+    "patch.value"
+   ],
+   "panel": {
+    "call": "walnut(r, {})",
+    "name": "WALNUT"
+   },
+   "notes": "It has a GLIDE knob of its own, so the glide of the track is set to 0"
+  },
+  "quintet": {
+   "about": "Makes QUINTET, a synthesizer of five voices. The voices are taken in turn, and each goes on from where it was.",
+   "params": {
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is. With `unison` in the map, all five voices play one key"
+   },
+   "example": "use \"classics\"\ntrack.select t=2\nquintet(rack(\"BRASS\"), {attack: 0.05})\nnote.add notes=chords(48, [[0, 6, [0, 7, 12, 16]], [8, 6, [-3, 4, 9, 12]]])",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:chords",
+    "classics:walnut"
+   ],
+   "panel": {
+    "call": "quintet(r, {})",
+    "name": "QUINTET"
+   }
+  },
+  "fieldcase": {
+   "about": "Makes FIELD CASE, a synthesizer in two cases that is wired as it stands and can be wired again with cords.",
+   "params": {
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is",
+    "cords": "(list) The cords, each a list of an output and a jack, such as `[\"held\", \"fm3_noise\"]`. An empty list leaves it as it is wired"
+   },
+   "example": "use \"classics\"\ntrack.select t=2\nfieldcase(rack(\"CASE\"), {}, [[\"held\", \"fm3_noise\"]])\nnote.add notes=acid(36, \"0 - - . 7 - - .\")",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:walnut",
+    "racks:patch"
+   ],
+   "panel": {
+    "call": "fieldcase(r, {}, [])",
+    "name": "FIELD CASE"
+   },
+   "notes": "A cord takes the place of what the jack had behind it"
+  },
+  "chords": {
+   "about": "Writes chords in a short form.",
+   "params": {
+    "root": "(whole number) The key that 0 stands for",
+    "rows": "(list) The chords, each a list of its step, its length in steps, and a list of semitones over the root"
+   },
+   "example": "use \"classics\"\nsay chords(48, [[0, 4, [0, 7, 12]]])",
+   "returns": "(list of maps) The notes, for `note.add`",
+   "see": [
+    "note.add",
+    "classics:acid"
+   ]
+  },
+  "acid": {
+   "about": "Writes a line of notes from a string, one word for each step.",
+   "params": {
+    "root": "(whole number) The key that 0 stands for",
+    "text": "(string) The steps, with a space between them. A number is a note in semitones over the root, `.` is a rest and `-` holds the last note. `!` after a number accents it, and `/` slides into it"
+   },
+   "example": "use \"classics\"\nsay acid(36, \"0 0/ 12! . 3 -\")",
+   "returns": "(list of maps) The notes, for `note.add`",
+   "see": [
+    "classics:silverfish",
+    "note.add"
+   ],
+   "notes": "A plain note lasts 58% of its step. A note that is slid from lasts until the next one"
+  }
+ }
+}

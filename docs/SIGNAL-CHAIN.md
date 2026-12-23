@@ -7,7 +7,7 @@ do next. The numbers are from 23 December 2026, on a Mac, native build. Run it a
     build/s88chain --only pdc                                      # one part
     node tools/chain-mutants.mjs                                   # breaks the engine 15 ways: is each one caught?
     node tools/rack-audit.mjs                                      # the modular racks, through the browser engine, 2 min
-    build/s88smartaudit ui/songs/*.json                            # SMART MIX's rule against the meter, 2 min
+    build/s88smartlab --secs 400 ui/songs/*.json                   # SMART MIX, by ear and by the notes, 10 min
 
 A check marked ERR must pass, or the run fails. A check marked COLOUR is a stage meant to be heard; it prints, and does
 not fail the run.
@@ -18,8 +18,8 @@ not fail the run.
 track and the master is at -152 dB, under the floor of 24 bits. Nothing audible is to be gained there. It was not so
 before this work: a group inside a group was out of time, one bad number could silence the sound until a reload, the
 limiter let peaks past, the EQ was wrong in the top octave, the drives made false tones, and 23 of the 109 modular racks
-were clipped before they reached the mixer. The stages meant to colour the sound are good, not best: see the plan. How
-loud SMART MIX sets each part is the weakest link left.
+were clipped before they reached the mixer. The stages meant to colour the sound are good, not best: see the plan.
+SMART MIX was the weakest link; it listens now, and 95 parts in 100 land within 0.6 LU ([SMART-MIX.md](SMART-MIX.md)).
 
 **How do we know?** The checks compare the real engine with arithmetic, not with a document. Fifteen faults put in on
 purpose are all caught. The first run of that caught ten: the audit itself had holes, now closed.
@@ -43,7 +43,7 @@ Costs are for a stereo sample, native; a sample at 48 kHz lasts 20,833 ns. Wasm 
 | 8 | Sidechain tap, trim, REMIX, PLACE, WIDTH | device | 0 | small | no | glide | small |
 | 9 | Track strip: fader, pan, sends, mute | device | 0 | 1 number a gain | no | a line a block, then 4 ms | small |
 | 10 | Groups, one may feed another | as a track | lined up | as a track | as a track | as a track | as a track |
-| 11 | Sends 1 to 3, with FEED, and returns | device; DRIVE 4x | not lined up | long delay lines | DRIVE, TAPE ECHO | glide | HALL 78 ns, ROOM 106, SHIMMER 145 |
+| 11 | Sends 1 to 3, with FEED, and returns | device; DRIVE 4x | DRIVE 0.6 samples, the rest none | long delay lines | DRIVE, TAPE ECHO | glide | HALL 78 ns, ROOM 106, SHIMMER 145 |
 | 12 | Console, loops, loss | device | 0 | small | by choice (0: none) | - | small |
 | 13 | Master: EQ, mono bass, glue | device | 0 | filters | no | glide | small |
 | 14 | Master limiter | judged at 8x | 1 ms + 15 | 1 ms of sound | only over the ceiling | - | 95 ns, loud white noise |
@@ -87,7 +87,7 @@ A standard or a paper gives some of these limits. The rest are ours, chosen to s
 | 3 | False tones: EXCITER | -20 dB | -61 | 1.9 to 11 us |
 | | DRIVE insert | -22 | -98 | 1.6 to 9.7 |
 | | FUZZ (at 44.1 kHz) | -29 (-10) | -69 (-65) | 5.6 to 21 |
-| | DRIVE send | -36 | -105 | not timed alone |
+| | DRIVE send | -36 | -70 (-61 at 44.1 kHz) | not timed alone |
 | | MULTIMODE with drive | -44 | -109 | 1.2 to 12 |
 | | AMP | -45 | -67 | 21 to 29 |
 | | DIODE CLIP | -54 | -79 | 20 to 33 |
@@ -113,8 +113,8 @@ no cord zips. 1 on a cord is about 5 V.
 | MATRIX OUTPUT's ceiling | -40 dB of harmonics at half level, -28 at full: a colour, a note at a time |
 | Offsets | let through on the cords, as they must be; taken out at 5 Hz as the voice leaves. What is left: -70 dB at most |
 | Bass width | bass sides reach +1 dB of the middle at the widest (FIELD CASE BELLS); the master's mono bass folds them |
-| False tones at 1.3 kHz and 4 kHz | saw -42, -39; synced -41, -39; swept by a sine as fast -42, -35; folded -41, -33; DRIVE -59, -24; CLIP -42, -28; a saw into a ladder driven 4x -25, -21 |
-| A loop | what comes back is one sample old. A mixer fed back is right within 0.02 dB of that. A loop that sings is flat: 15 cents at 110 Hz, 55 at 440, 195 at 1.8 kHz |
+| False tones at 1.3 kHz and 4 kHz | saw -59, -56; square -59, -64; triangle -87, -84; synced at 1.6, saw -58, -53, square -61, -59; swept by a sine as fast -52, -38; FOLD -56, -47; DRIVE -77, -61; CLIP -72, -61; the OUTPUT's ceiling -94, -71; a ladder driven 4x: a sine -86, -61, a saw -42, -36 |
+| A loop | what comes back is one sample old. A mixer fed back is right within 0.02 dB of that. A loop that sings is flat: with a DRIVE in it (0.6 of a sample more) 23 cents at 110 Hz, 86 at 440, 299 at 1.8 kHz |
 | Turned up too far | held at 4: it roars and stays finite |
 | TRACK IN from another track | one block late (128 samples, 2.7 ms), before that track's fader and mute |
 | A rack as a track's effect | 0 samples late, level within 0.02 dB |
@@ -124,12 +124,42 @@ sample. Solving would tune it right but costs 2 to 4 times the voice by our esti
 voice twice as fast halves the error for twice the cost. One sample is enough for feedback in a mixer, the usual use, and a
 filter's own resonance is tuned inside the filter. So: one sample, and the docs say how flat.
 
+**Hard curves.** DRIVE, SATURATE, CLIP and FOLD run four times a sample, averaged over each step, and come back 0.6 of a
+sample late (`Near` in `Shaper.h`). At 4 kHz they were -24, -70, -28 and -33 dB. The level of a low note is as it was, to 0.001 dB.
+Inside an UP the plain curves run. LADDER and POLES, which run twice a sample, now draw the half sample, average their bend
+and filter what comes out: 0.55 of a sample late, in tune as before. A cord mixed with its own driven copy is out by that
+0.6 of a sample: 3 dB down at 20 kHz, 0.2 at 5.
+
+**An oscillator's corners.** They were rounded over two samples (polyBLEP); now over four, by a curve fitted for it (`Corner`
+in `Shaper.h`), and 0.2 of a sample later: 1.2 in all. False tones, under 16 kHz, before and after:
+
+| | 110 Hz | 440 | 1319 | 2217 | 3951 | 7040 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Saw | -53, -69 | -47, -62 | -42, -59 | -40, -57 | -39, -56 | -33, -53 |
+| Square | -55, -70 | -48, -63 | -43, -59 | -40, -57 | -39, -64 | -33, -54 |
+| Saw at 1.6, synced | -51, -67 | -45, -61 | -41, -58 | -38, -57 | -39, -53 | -28, -49 |
+| Square at 1.6, synced | -51, -67 | -46, -62 | -42, -61 | -42, -57 | -20, -59 | -16, -49 |
+| Saw, its pitch moved an octave each way by a sine as fast | -53, -69 | -47, -62 | -43, -54 | -40, -48 | -38, -41 | |
+| Saw through a ladder driven 4x | -60, -63 | -48, -51 | -38, -42 | -35, -39 | -32, -36 | -28, -28 |
+
+The tone is the same: harmonics within 0.1 dB to 16 kHz and 0.45 at 20. Tuning and offset are exact as before. A step goes 4% past its
+end, so a saw's peak is up to 0.7 dB higher, its loudness not. An oscillator bending its own pitch plays 0.2 to 7 cents nearer
+its pitch. It costs 12 ns a sample at a kilohertz, from 11. Two things are as weak as they were, or nearly: a slave synced to a square
+(-34, -29), whose edge does not say well where it crossed nought, and a sweep past nought at 4 kHz (-19).
+
+**What holds the driven ladder.** Itself, not the saw: a perfect saw gives -44 and -37 through it. It draws its half samples from five
+samples and none to come, which fails over 12 kHz, where a saw still has harmonics and a sine has none. Waiting 0.8 of a sample
+more there would give -51 and -44 (tried in the script's copy of the machine, not built).
+
 **A stage for the whole chord.** Each key held is a whole rack, so its mixer and its ceiling act on one note, never on the
 chord. That is right for a modular, which has one voice. For a stage that should squash the chord, hang a second rack on the
 track as an effect, or use the track's inserts, a group or the glue. No new part is needed.
 
-**Out of a rack, and back.** A rack is stereo. A third output to another track, or a DAW send back into a rack, is not there.
-TRACK IN is the one way back, and its block of delay is not made up for: listening to a track is fine, mixing its sound with
+**Out of a rack, and back.** A rack has its stereo output and four more, AUX OUT, each to a mixer group
+([RACKS.md](RACKS.md#other-outputs)). The rack's sound sent out twice, once each way and once upside down, cancels at the master
+to -216 dB: with a late insert on the track, on the group, on both or on another track, for a chord and in any block size. With
+the delay compensation off it does not cancel. An output nobody has sent anywhere is in the main one, equal to -120 dB. One that
+overflows stays out of its group. A DAW send back into a rack is not there. TRACK IN is the one way back, and its block of delay is not made up for: listening to a track is fine, mixing its sound with
 the original combs. A rack as an effect has neither problem, so use that.
 
 **In a song.** SMART MIX takes a sound to be at -20 LUFS. The racks now are, held 2 seconds; one that swells for longer goes
@@ -159,7 +189,7 @@ Not measured: slow drift over minutes, a rack whose sound is a model against the
 
 | What | Measured | Limit | |
 | --- | --- | --- | --- |
-| A rack's DRIVE, CLIP, FOLD and driven ladder at 4 kHz, false tones | -24, -28, -33, -21 dB | -45 | see Modular |
+| A rack's saw through a ladder driven 4x, at 1.3 and 4 kHz, false tones | -42, -36 dB | -45 | the ladder's own: see Modular |
 | EXCITER, TAPE insert at 44.1 kHz | -58.6, -59.8 | -60 | leave |
 | Master limiter, 50 Hz pushed 6 dB over | -38.6 dB of harmonics | -40 | a slower release in the bass; listen first |
 | HALL, time until its echoes are dense | 185 ms | 150 | listen first: a slow start may be its charm |
@@ -167,15 +197,11 @@ Not measured: slow drift over minutes, a rack whose sound is a model against the
 
 ## Known limits
 
-- **Sends are not lined up.** The DRIVE send comes back about 4 samples late, so mixed with its own dry sound it dips
-  near 6 kHz. As an insert DRIVE is in time.
+- **A DRIVE send is 0.6 of a sample late.** Mixed with its own dry sound it is 1 dB down at 10 kHz and 2.5 at 15. It was 4
+  samples late, and made a 24 dB hole at 6 kHz; the shorter curve costs 35 dB of cleanness nobody can hear (-70 dB).
 - **A lane or fader moves once a block.** Between blocks it glides, so there is no zip (-120 dB), but a fast move in blocks
   of 128 is not the same as in 32 (-34 dB). Live and export both use 128, so they agree.
-- **DSP prices are out of date.** DRIVE, FUZZ, EXCITER, MULTIMODE, AMP and DIODE CLIP now cost more than the pool charges. Raising the prices
-  would drop inserts from songs, so that is left as a choice.
-- **SMART MIX works from notes and never listens.** Over 152 parts of the demo songs, half land within 1.6 LU of where its
-  rule has them and nine in ten within 5.5; the worst is 12.8 off. Drums and basses come out 1 to 2 LU quieter than it
-  believes, percussion and some modular basses up to 11. This is the biggest error left in a finished mix.
+- **SMART MIX ends loud, bass-heavy genres up to 2 LU quiet**, at the limiter. BUILD still mixes by the notes, for speed.
 
 ## Not measured
 
@@ -185,15 +211,10 @@ the engine's. The wasm build (these are native numbers).
 
 ## Next, in order
 
-1. **SMART MIX, a measured correction.** Play each part alone once, quietly in the background, meter it, and use that in
-   place of the rule's guess. Up to 11 LU is there to win; everything else on this list is smaller.
-2. **Clean curves inside a rack.** DRIVE, CLIP and SATURATE averaged over their step, as FOLD is: about 12 dB cleaner by
-   the DRIVE's measure, one instruction each, no delay. The ladder needs its loop run faster, so listen first.
-3. **More than two outputs from a rack**: SEND to another track or a bus, lined up as a group is.
-4. **Line up the sends**, so a DRIVE send can sit under its dry sound.
-5. **Measure the list above**, stolen voices and mono fold-down first.
-6. **The Studio's drawn EQ curve** (`ui/spl-ui.js`) is a sketch, not the filter's response. Draw the real one.
-7. **Set the DSP prices again**, with the songs checked.
+1. **SMART MIX, by listeners.** It does what it means to; whether its places are the right ones needs ears.
+2. **A cleaner driven ladder inside a rack.** The saw into it is clean now (-56 dB at 4 kHz). The half samples the ladder draws are
+   not: 0.8 of a sample more of waiting gives 8 dB, and needs a decision on loops that hold a ladder.
+3. **Measure the list above**, stolen voices and mono fold-down first.
 
 ## Only listening settles
 

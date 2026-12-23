@@ -21,7 +21,7 @@ operator already uses for its two families.
 
 | Bit | State on 23 December 2026 |
 | --- | --- |
-| Ladder | `BLADDER`, `BPOLES`, `LADDER 24`, `ACID 24`. In tune and stable. The rack's saturates at its input only, and runs twice a sample with no filter against aliasing |
+| Ladder | `BLADDER`, `BPOLES`, `LADDER 24`, `ACID 24`. In tune and stable. The rack's saturates at its input only. It runs twice a sample, its curve averaged and its output filtered against aliasing |
 | Diode ladder | `BDIODE`, `DIODE 24`. The coupled ladder with one high-pass in its loop. No coupling round it, no input or output high-pass, no resonance that changes with the accent |
 | Prophet's filters | `OTA 24` is near one of them. The other, and the difference between them, is missing |
 | Oscillators | `BVCO` has a saw, pulse and triangle with sync. No shapes of a real one: the bent triangle, the drooping square, the triangle and saw mixed |

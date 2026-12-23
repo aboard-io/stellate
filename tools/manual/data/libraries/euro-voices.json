@@ -1,0 +1,28 @@
+{
+ "about": "The euro-voices library holds whole voices and drums behind one panel. Each is wired inside, and a cord can still go in.",
+ "intro": "`use \"euro-systems\"` brings this library with the others, and the examples here do that.",
+ "guide": [
+  "racks",
+  "drum-kits"
+ ],
+ "functions": {
+  "filtered": {
+   "about": "Adds a filter to a module, with its CUTOFF, an envelope that moves it and an input that does the same.",
+   "params": {
+    "src": "(string) The id of the node that goes through the filter",
+    "env": "(string) The id of the node that gives the envelope",
+    "start": "(number) Where CUTOFF stands at first, times the key",
+    "amt": "(number) How far the envelope moves it at first, in octaves",
+    "kind": "(string) The kind of filter node, such as \"LADDER\" or \"DIODE\"",
+    "res": "(number) Where RES stands at first, 0 to 1.1",
+    "drive": "(number) How hard the sound is driven in"
+   },
+   "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet hz = pitched(m, 1, 5)\nlet o = node(m, \"osc\", \"VCO\", {}, {}, {})\nwire(hz, o, 0)\nlet g = gatein(m, \"gate\", \"GATE\")\nlet e = fallen(m, \"e\", g, \"DECAY\", 300)\nlet f = filtered(m, o, e, 2, 3, \"LADDER\", 0.4, 1.4)\nsay keys(f)",
+   "returns": "(map) `out`, the node of the filter, and `cv`, the jack that moves the cutoff",
+   "see": [
+    "euro:cutoff",
+    "euro-shapers:ladder"
+   ]
+  }
+ }
+}

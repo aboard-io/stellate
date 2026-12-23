@@ -58,11 +58,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "DARK SAW"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`ladder`](lib-east.md#ladder), [`highpass904b`](lib-cabinet-filters.md#highpass904b), [`coupler904c`](lib-cabinet-filters.md#coupler904c).
@@ -99,11 +99,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "THIN PULSE"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`highpass`](lib-east.md#highpass), [`lowpass904a`](lib-cabinet-filters.md#lowpass904a), [`coupler904c`](lib-cabinet-filters.md#coupler904c).
@@ -144,11 +144,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BAND"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`lowpass904a`](lib-cabinet-filters.md#lowpass904a), [`highpass904b`](lib-cabinet-filters.md#highpass904b), [`ladderalone`](lib-cabinet-systems.md#ladderalone).
@@ -183,11 +183,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "AH"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`filterbank914`](lib-cabinet-filters.md#filterbank914), [`fixedfilter907`](lib-cabinet-filters.md#fixedfilter907).
@@ -223,11 +223,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BODY"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`fixedfilter907`](lib-cabinet-filters.md#fixedfilter907), [`filterbank`](lib-east.md#filterbank).
@@ -261,11 +261,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SMALL BODY"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`filterbank914`](lib-cabinet-filters.md#filterbank914), [`fixedbank`](lib-cabinet-filters.md#fixedbank).
@@ -301,11 +301,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CLANG"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`shifter285`](lib-west200-shapers.md#shifter285), [`ringmod`](lib-east.md#ringmod).
@@ -343,11 +343,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "OPEN AND SHUT"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`amp`](lib-east.md#amp), [`envelope911`](lib-cabinet.md#envelope911).
@@ -383,11 +383,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SPRINGS"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`mixer207`](lib-west200-shapers.md#mixer207), [`insert.add`](cmd-insert.md#insert-add).

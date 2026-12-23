@@ -75,7 +75,7 @@ enum Op : uint8_t {
     // THE RACKS' blocks (roadmap 6): each a loop over the chunk's samples inside one instruction, its memory and its
     // settings a run of scalar registers from K b (OpInfo::span of them), its other inputs block registers named in
     // imm, a hex digit each. All in doubles with + - x / alone, so the core computes them to the bit.
-    BVCO,    // a band-limited oscillator (PolyBLEP, PolyBLAMP): hard sync, through-zero FM
+    BVCO,    // a band-limited oscillator (its steps rounded over four samples: Corner): hard sync, through-zero FM
     BLADDER, // the ladder filter: four one-poles, tanh in the feedback, run twice a sample
     BFOLD,   // the wavefolder: the FOLD wave's triangle fold, averaged over each sample's travel
     BLPG,    // the low-pass gate: a fast rise and a slow, level-dependent fall on a filter and a VCA together
@@ -149,11 +149,12 @@ enum Op : uint8_t {
     // (a rack in a slot of Neural 9: UnitRack.cpp) what comes in from the patch round it, and what goes out to it. A program
     // run any other way reads silence, and sends to nobody
     BRECV,      // d = the rack's input imm, 0..7
-    BSEND,      // a to the rack's output imm, 0..7
+    BSEND,      // a to the rack's output imm, 0..7; its AUX OUTs, 8..15
     BPOLES,     // the ladder with its stages mixed: sixteen filters, MORPH between two (POLES, below)
     BPHASER,    // all-pass stages in a row, fed back a sample late
     BRING,      // a short line of the machine's own, fed back: a flanger, a chorus, a plucked string, in a voice too
     BCHASE,     // an oscillator that chases the pitch of what goes in: a phase-locked loop
+    BCLEAN,     // a rack's DRIVE, SATURATE, CLIP and FOLD: the curve run four times a sample, averaged, back down
     OP_COUNT
 };
 
@@ -163,6 +164,7 @@ enum Op : uint8_t {
 struct OpInfo { const char* name; Kind d, a, b; int cost; bool scalar; bool imm; int span = 0; int immMax = 0; int since = 1; };
 const OpInfo& info(int op);
 int opIndex(const std::string& name); // -1 if none
+constexpr int NCLEAN = 48; // (BCLEAN; BLADDER and BPOLES; BVCO) a program's hard curves, its ladders, its oscillators: each has a memory of its own in the machine
 constexpr int RING = 4096, NRING = 2; // (BRING) a machine's own line, in samples: one has all of it, two half each
 
 // (BPOLES) what goes into the ladder and its four stages, how much of each: with L one stage, a high-pass is 1 - L, so
@@ -187,6 +189,7 @@ struct Prog {
     static constexpr int STEP = -1; // Take the new knob values immediately at the host block boundary.
     int automation = 0; // USER knob interval in samples. Zero keeps end-of-chunk interpolation.
     std::string name;
+    unsigned aux = 0;  // (a voice) the AUX OUTs it writes: a bit each of BSEND's ports 8 to 15 (verify; RackOuts.h)
     bool wide = false; // (a voice: B1 is its right side, wired on purpose; else B0 is both)
     std::vector<Ins> code;
     std::vector<double> lines; // each line's length in seconds

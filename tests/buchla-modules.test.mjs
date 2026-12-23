@@ -32,13 +32,13 @@ const build = async (body, hold = 600) => {
   assert(M.song.tracks[1].patch.ops[0].live === 1, 'operator A plays it LIVE');
   return { d, g: d.graph, song: H.clone(M.song), say: A.rackSay(d.graph, 'VOICE'), mods: A.rackOf(d.graph, 'VOICE').modules };
 };
-// the engine holding NOTE on track 1 for SECS (let go at OFF seconds), the left channel
-const hear = async (song, { note = 45, secs = 1, off = -1 } = {}) => {
+// the engine holding NOTE on track 1 for SECS (let go at OFF seconds), the left channel; FILED leaves the song as it is
+const hear = async (song, { note = 45, secs = 1, off = -1, filed = false } = {}) => {
   const m = await S88Engine({ wasmBinary: wasm, print() {}, printErr() {} });
   m._s88_init(SR, 128);
   const str = x => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.stringToUTF8(x, q, n); return q; };
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
-  call('setSong', JSON.stringify(song));
+  call('setSong', JSON.stringify(song, (k, v) => (!filed && (k === 'juice' || k === 'monoBass') ? 0 : v))); // (the modules by themselves: no JUICE, and no MONO BASS, whose crossover at 120 Hz turns the partials about each other and makes a saw at 110 cross zero twice; tests/juice.test.mjs has the rest)
   for (let b = 0; b < 8; ++b) m._s88_process(128);
   call('noteOn', 1, note, 100);
   const blocks = Math.round(secs * SR / 128), offAt = off < 0 ? -1 : Math.round(off * SR / 128), out = new Float32Array(blocks * 128);
@@ -297,7 +297,7 @@ for (const [file, title, least, beat] of [['west-200', 'WEST 200', 16, 0.2], ['w
   ok(window.S88Schema.validate(M.song).length === 0, title + ': the song valid');
   // (heard on its own track: the song's track 2 moved to 1, where hear plays)
   const song = H.clone(M.song); song.tracks[1] = song.tracks[2];
-  const x = await hear(song, { secs: 2.2 });
+  const x = await hear(song, { secs: 2.2, filed: true });
   // struck on each beat: the loudness, 10 ms at a time, less its slow swell (the 310 ms round it), most like itself one, two and three beats later
   const raw = []; for (let s = 0.05; s + 0.01 <= 2.2; s += 0.01) raw.push(rms(x, s, s + 0.01));
   const env = raw.map((v, i) => { const near = raw.slice(Math.max(0, i - 15), i + 16); return v - near.reduce((a, b) => a + b, 0) / near.length; });

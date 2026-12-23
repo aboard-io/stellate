@@ -538,6 +538,7 @@ window.S88App.splFiles = {
     "eurorack-choir",
     "eurorack-corners",
     "eurorack-drums",
+    "eurorack-drums-apart",
     "eurorack-empty",
     "eurorack-endless",
     "eurorack-nine-in-a-case",
@@ -1701,6 +1702,14 @@ window.S88App.splModules = [
     "group": "UTILITY"
   },
   {
+    "lib": "euro-shapers",
+    "fn": "auxout",
+    "title": "EURO AUX OUT",
+    "args": [],
+    "about": "Four more ways out of the case, 1 to 4, each in stereo with a LEVEL. The bar above the rack sends each to a mixer group of its own; until then it is heard with OUTPUT. With a cord in L or R only, it is heard in the middle.",
+    "group": "UTILITY"
+  },
+  {
     "lib": "euro-sound",
     "fn": "endless",
     "title": "EURO ENDLESS",
@@ -2676,7 +2685,7 @@ window.S88App.splLibraries = {
   "euro-cube": {"funcs":{"cubed":["r","name"],"cubemix":["r","name"],"touch":["r","name"],"trackin":["r","name"],"slotsin":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-models": {"funcs":{"struck":["m","ratios","loud","dull","damp","bend"],"bar":["r","name"],"skin":["r","name"],"bell":["r","name"],"throat":["r","name"],"pipe":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-sequence": {"funcs":{"clocks":["r","name"],"sequencer8":["r","name"],"notes":["name","values"],"buttons":["m","rows","steps"],"triggers8":["r","name"],"triggers16":["r","name"],"beats":["name","l","text"],"spreadbeats":["r","name"],"switch4":["r","name"]},"fields":{},"uses":["euro"]},
-  "euro-shapers": {"funcs":{"ladder":["r","name"],"statefilter":["r","name"],"diodefilter":["r","name"],"lowpassgate":["r","name"],"amplifiers":["r","name"],"wavefolder":["r","name"],"ring":["r","name"],"mixer4":["r","name"],"stereomixer":["r","name"],"driver":["r","name"],"crusher":["r","name"],"phaser":["r","name"],"threebands":["r","name"],"echo":["r","name"],"springs":["r","name"],"scope":["r","name"],"output2":["r","name"]},"fields":{},"uses":["euro"]},
+  "euro-shapers": {"funcs":{"ladder":["r","name"],"statefilter":["r","name"],"diodefilter":["r","name"],"lowpassgate":["r","name"],"amplifiers":["r","name"],"wavefolder":["r","name"],"ring":["r","name"],"mixer4":["r","name"],"stereomixer":["r","name"],"driver":["r","name"],"crusher":["r","name"],"phaser":["r","name"],"threebands":["r","name"],"echo":["r","name"],"springs":["r","name"],"scope":["r","name"],"output2":["r","name"],"auxout":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-sound": {"funcs":{"endless":["r","name"],"mixture":["r","name"],"suboctaves":["r","name"],"chaser":["r","name"],"digitalnoise":["r","name"],"polemixer":["r","name"],"threepeaks":["r","name"],"buckets":["r","name"],"fourfades":["r","name"],"wavecloud":["r","name"],"topbottom":["r","name"]},"fields":{},"uses":["euro-tools"]},
   "euro-sources": {"funcs":{"keyed":["r","name"],"oscillator":["r","name","tune"],"complexosc":["r","name","ratio"],"harmonics":["r","name"],"swarm":["r","name"],"noises":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-systems": {"funcs":{"cords":["pairs"]},"fields":{},"uses":["euro-sources","euro-shapers","euro-control","euro-sequence","euro-models","euro-voices","euro-cube","euro-units","euro-tools","euro-sound"]},
@@ -3857,6 +3866,11 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Eight corners",
     "about": "Two oscillators, a folder and a ladder, set eight ways; the point goes round them, two beats to each."
+  },
+  "racks/eurorack-drums-apart": {
+    "icon": "T_OSC",
+    "title": "Buttons apart",
+    "about": "Kick, snare and hats on outputs 1, 2 and 3, to send each to a mixer group. OUTPUT has all three, driven."
   },
   "racks/eurorack-drums": {
     "icon": "T_OSC",

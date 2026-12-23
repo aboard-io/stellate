@@ -1,0 +1,86 @@
+{
+ "about": "The matrix-control library holds the modules of the matrix cabinet that move the others, and its keyboard, its mixer and its way out.",
+ "intro": "`use \"matrix-systems\"` brings this library with the others, and the examples here do that.",
+ "guide": [
+  "racks",
+  "modulation"
+ ],
+ "functions": {
+  "envelopes1003": {
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet e = envelopes1003(r, \"ENVELOPES\")\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.amp, way.in1])\ncontrol(1, [e.env1, f.acv1])\ncontrol(2, [e.env2, f.fcv1])\nplay(r, 300)"
+  },
+  "envelopes1033": {
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet e = envelopes1033(r, \"DELAYED\")\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.filter, way.in1])\ncontrol(1, [e.env1, f.fcv1])\nset(\"delayed.w1\", \"up\", 0.3)\nplay(r, 300)"
+  },
+  "envelopes1046": {
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet e = envelopes1046(r, \"FOUR ENVS\")\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.amp, way.in1])\ncontrol(1, [e.env1, f.acv1])\ncontrol(2, [e.env3, f.fcv1])\nplay(r, 300)"
+  },
+  "envelopes": {
+   "about": "Makes a module with as many envelopes as you ask for. `envelopes1003`, `envelopes1033` and `envelopes1046` are made with it.",
+   "params": {
+    "many": "(whole number) How many envelopes, 1 to 4",
+    "late": "(whole number) How many of them, counted from the last, wait before they start"
+   },
+   "example": "use \"matrix-systems\"\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet e = envelopes(r, \"THREE\", 3, 1)\nsay keys(e)",
+   "returns": "(map) The jacks `gate1`, `env1` and so on",
+   "see": [
+    "matrix-control:envelopes1046",
+    "matrix-control:shape"
+   ]
+  },
+  "shape": {
+   "about": "Sets the four stages of one envelope at once.",
+   "params": {
+    "name": "(string) The name on the faceplate of the module",
+    "n": "(whole number) Which envelope of the module, counted from 1",
+    "a": "(number) The attack, in milliseconds",
+    "d": "(number) The decay, in milliseconds",
+    "s": "(number) The sustain level, 0 to 1",
+    "r": "(number) The release, in milliseconds"
+   },
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet e = envelopes1003(r, \"ENVELOPES\")\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.amp, way.in1])\ncontrol(1, [e.env1, f.acv1])\nshape(\"ENVELOPES\", 1, 2, 160, 0, 100)\nplay(r, 300)",
+   "see": [
+    "matrix-control:envelopes1003"
+   ]
+  },
+  "hold1036": {
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet h = hold1036(r, \"HOLD\")\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.filter, way.in1])\ncontrol(1, [h.hold1, f.fcv1])\nplay(r, 300)"
+  },
+  "sequencer1027": {
+   "params": {
+    "rate": "(number) Where RATE stands at first, in steps for each second"
+   },
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet s = sequencer1027(r, \"SEQ\", 6)\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.filter, way.in1])\nsteps(\"SEQ\", \"a\", [0, 0.25, 0.5, 1])\ncontrol(1, [s.rowa, osc.fm2])\nplay(r, 300)"
+  },
+  "steps": {
+   "about": "Sets one row of a `sequencer1027` from a list, and plays as many steps as the list has.",
+   "params": {
+    "name": "(string) The name on the faceplate of the sequencer",
+    "l": "(string) The row: \"a\", \"b\" or \"c\"",
+    "values": "(list of numbers) Up to 10 values. On a pitch they are octaves"
+   },
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet s = sequencer1027(r, \"SEQ\", 8)\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.filter, way.in1])\nsteps(\"SEQ\", \"b\", [0, 1, 2, 1])\ncontrol(1, [s.rowb, f.fcv1])\nplay(r, 300)",
+   "see": [
+    "matrix-control:sequencer1027"
+   ]
+  },
+  "mixsequencer1050": {
+   "params": {
+    "rate": "(number) Where RATE stands at first, in steps for each second"
+   },
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet x = mixsequencer1050(r, \"MIXSEQ\", 6)\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, x.ch1])\nsound(2, [osc.tri, x.ch3])\nsound(3, [x.mix1, way.in1])\nplay(r, 300)"
+  },
+  "voice1045": {
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet one = voice1045(r, \"VOICE\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [one.voice, way.in1])\nplay(r, 300)"
+  },
+  "keyboard": {
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet k = keyboard(r, \"KEYBOARD\")\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.filter, way.in1])\ncontrol(1, [k.velocity, f.fcv1])\nplay(r, 300)"
+  },
+  "stereomix": {
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet osc2 = osc1004(r, \"OSC 2\", 1.5)\nlet x = stereomix(r, \"MIX\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, x.in1])\nsound(2, [osc2.saw, x.in2])\nsound(3, [x.left, way.in1])\nsound(4, [x.right, way.in2])\nset(\"mix.p1\", \"pan\", -0.7)\nset(\"mix.p2\", \"pan\", 0.7)\nplay(r, 300)"
+  },
+  "output": {
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, way.in1])\nplay(r, 300)"
+  }
+ }
+}

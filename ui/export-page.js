@@ -84,6 +84,21 @@ function plan(source, o, tools = root.S88Automation) {
     mix: !!opts.mix, stems: !!opts.stems, midi: opts.midi || '', meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: opts.midi === 'written' ? grown(song) : null, auto: hosted.auto.concat(automation(song, r.from, r.to, tools)).sort((a, b) => a[0] - b[0]) };
 }
 
+/** SMART MIX with ears: the song played through an engine of its own, off the page, and what to change
+ * @param {any} opts SMART MIX's (its genre's profile, its target) @returns {Promise<any>} { ops, report } */
+async function listen(opts = {}) {
+  const job = { song: JSON.parse(M.songForEngine ? M.songForEngine(M.song) : JSON.stringify(M.song)), opts };
+  await carry(job);
+  const roms = await root.S88Web.exportRoms(), w = new Worker('export-worker.js');
+  try {
+    return await new Promise((ok, no) => {
+      w.onmessage = e => { if (e.data.done) ok(e.data.done); else no(new Error(e.data.error)); };
+      w.onerror = e => no(new Error(e.message || 'the listening stopped'));
+      w.postMessage({ roms, smart: job });
+    });
+  } finally { w.terminate(); }
+}
+
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
 /** the takes the song plays and the samples of its own, from the engine and the page */
 async function carry(job) {
@@ -220,5 +235,5 @@ function open() {
   if (root.S88SplHome) root.S88SplHome.render();
 }
 
-root.S88ExportPage = { open, close, isOpen, plan, automation, run, stop, says, command, USAGE };
+root.S88ExportPage = { listen, open, close, isOpen, plan, automation, run, stop, says, command, USAGE };
 })(window);

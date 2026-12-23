@@ -1719,6 +1719,13 @@
    "icon": "T_OSC"
   },
   {
+   "id": "eurorack-drums-apart",
+   "name": "BUTTONS APART",
+   "path": "spl/racks/eurorack-drums-apart.spl",
+   "about": "Kick, snare and hats on outputs 1, 2 and 3, to send each to a mixer group. OUTPUT has all three, driven.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "eurorack-drums",
    "name": "BUTTONS",
    "path": "spl/racks/eurorack-drums.spl",

@@ -75,7 +75,7 @@ const thru = () => G({ i: ['IN'], o: ['OUT'] }, [['i', 'L', 'o', 'L'], ['i', 'R'
     check(Math.max(el, er) < -80, 'the CONVOLVER\'s partitions, stereo, 0.3 s: the direct form at once (' + el.toFixed(0) + ', ' + er.toFixed(0) + ' dB)');
   }
   check(MC.nativeCost('CONVOLVER:1') === 612 && MC.nativeCost('CONVOLVER:3') === 172 && MC.nativeCost('CONVOLVER:5') < 0, 'CONVOLVER as a native block: priced by its impulse');
-check(MC.nativeCost('FIR ECHO:5') === 48 && MC.nativeCost('FIR ECHO:6') < 0 && MC.nativeCost('BBD:4') === 48 && MC.nativeCost('BBD:5') < 0 && MC.nativeCost('MULTIMODE') < 0, 'FIR ECHO and BBD as native blocks, by mode; MULTIMODE none');
+check(MC.nativeCost('FIR ECHO:5') === 76 && MC.nativeCost('FIR ECHO:6') < 0 && MC.nativeCost('BBD:4') === 88 && MC.nativeCost('BBD:5') < 0 && MC.nativeCost('MULTIMODE') < 0, 'FIR ECHO and BBD as native blocks, by mode; MULTIMODE none');
 }
 
 // ---- refused, and why

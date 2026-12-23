@@ -511,6 +511,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             OpState& s = v.ops[i];
             const Op& o = P.ops[size_t(i)];
             s.live = nullptr;
+            if (RackOuts::Voice* a = auxVoice(v)) a->on = false; // (its AUX OUTs: from rest)
             if (!taken && o.liveProg >= 0 && size_t(o.liveProg) < cur->song.waves.size() && vix < liveM.size() && liveM[vix]->bindLive(cur->song.waves[size_t(o.liveProg)])) {
                 s.live = liveM[vix].get();
                 // (DRIFT: each note its own wander, from the voice and the track's stream as it stands, read and not

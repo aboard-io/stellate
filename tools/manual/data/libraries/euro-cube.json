@@ -1,0 +1,21 @@
+{
+ "about": "The euro-cube library holds the modules that bring something in from outside the case. That is the cube, how the key is played, another track, or another slot of a NEURON.",
+ "intro": "`use \"euro-systems\"` brings this library with the others, and the examples here do that. On the page of a rack, **Cube** moves the point and **Slots** chooses the track and the slots.",
+ "guide": [
+  "racks",
+  "cubes"
+ ],
+ "functions": {
+  "cubemix": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet x = cubemix(r, \"CUBE MIX\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, x.in1], [osc.pulse, x.in2], [osc.tri, x.in3], [osc.sine, x.in5], [x.out, way.in1]])\nplay(r, 300)"
+  },
+  "trackin": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet t = trackin(r, \"TRACK IN\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet v = amplifiers(r, \"VCA\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, v.in1], [t.env, v.cv1], [v.out1, way.in1]])\nplay(r, 300)",
+   "notes": "It is silent until a track is chosen under **Slots**"
+  },
+  "slotsin": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet s = slotsin(r, \"SLOTS\")\nlet f = ladder(r, \"LADDER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[s.out, f.input], [f.out, way.in1]])\nplay(r, 300)",
+   "notes": "It is silent until **Slots** sends another slot into the rack"
+  }
+ }
+}

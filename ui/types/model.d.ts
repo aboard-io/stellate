@@ -287,9 +287,10 @@ interface S88Model {
   // the host's parameters
   TRACK_PARAMS: StripParam[]; PARAMS: HostParam[];
   EQ_DEFAULTS(): Required<Omit<EqSettings, 'cut' | 'mid2' | 'mid2F' | 'mid2Q' | 'top'>>; EQ_MORE(): Record<string, number>;
-  eqTopHz(v: number): number; eqGainAt(eq: any, hz: number): number; shapeStart(mode: number): number | null;
+  eqTopHz(v: number): number; shapeStart(mode: number): number | null;
   EQ_PARAMS: { id: string; name: string; key: string; def: number }[];
   eqDb(v: number): number; eqCutHz(v: number): number; eqLowHz(v: number): number; eqMidHz(v: number): number; eqQ(v: number): number; eqHighHz(v: number): number;
+  eqCurve(eq: Record<string, any> | null | undefined, sr?: number): (hz: number) => number; eqPoints(eq: Record<string, any> | null | undefined, sr?: number): number[][];
   GROUP_PARAMS: StripParam[]; NUM_PARAMS: number;
   paramIndex(a: string | number | null | undefined, key?: string): number;
   paramGet(song: any, i: number): any;

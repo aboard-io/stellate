@@ -98,11 +98,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "921"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`driver921a`](lib-cabinet.md#driver921a), [`oscillator`](lib-east.md#oscillator).
@@ -142,11 +142,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BANK OF TWO"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`bank921b`](lib-cabinet.md#bank921b), [`osc921b`](lib-cabinet.md#osc921b).
@@ -184,11 +184,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BY HAND"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`bank921b`](lib-cabinet.md#bank921b), [`driver921a`](lib-cabinet.md#driver921a).
@@ -227,11 +227,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "THREE OCTAVES"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`driver921a`](lib-cabinet.md#driver921a), [`osc921b`](lib-cabinet.md#osc921b).
@@ -268,11 +268,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SLOW FILTER"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`lfo2`](lib-east.md#lfo2), [`attenuators995`](lib-cabinet-control.md#attenuators995).
@@ -308,11 +308,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SURF"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`noisesource`](lib-east.md#noisesource), [`filterbank914`](lib-cabinet-filters.md#filterbank914).
@@ -350,11 +350,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "HELD"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`ribbon956`](lib-cabinet.md#ribbon956), [`envelope911`](lib-cabinet.md#envelope911).
@@ -391,11 +391,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "SIREN"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`keyboard951`](lib-cabinet.md#keyboard951), [`panel`](lib-racks.md#panel).
@@ -437,11 +437,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BRASS 2"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`adsr`](lib-east.md#adsr), [`trigdelay911a`](lib-cabinet.md#trigdelay911a), [`vca902`](lib-cabinet-filters.md#vca902).
@@ -483,11 +483,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "LATE FIFTH"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`envelope911`](lib-cabinet.md#envelope911), [`triggers993`](lib-cabinet-sequence.md#triggers993).
@@ -528,11 +528,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "AUTO WAH"
-song.tracks[2].patch.ops[0].live: was 0, now 1
-and 2 more changes
+and 3 more changes
 ```
 
 See also: [`interface961`](lib-cabinet-control.md#interface961), [`detector208`](lib-west200-generators.md#detector208).

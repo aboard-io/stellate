@@ -1,0 +1,80 @@
+{
+ "about": "The matrix-systems library builds whole matrix cabinets: a main cabinet and two wings. It brings all the modules with it.",
+ "intro": "A cabinet starts with every slider off but the one to the way out. Each cabinet is a row of the rack with lines of its own, and `linked` joins a line to the cabinet under it.",
+ "guide": [
+  "racks"
+ ],
+ "functions": {
+  "at": {
+   "about": "Gives the id of a node from the name of its module and its part.",
+   "params": {
+    "name": "(string) The name on the faceplate",
+    "p": "(string) The name of the node inside the module"
+   },
+   "example": "use \"matrix-systems\"\nsay at(\"1004 OSC 1\", \"tune\")",
+   "returns": "(string) The id of the node",
+   "see": [
+    "matrix-systems:turn",
+    "racks:set"
+   ]
+  },
+  "turn": {
+   "about": "Turns a knob of a module that is in the rack already.",
+   "params": {
+    "name": "(string) The name on the faceplate",
+    "p": "(string) The name of the node inside the module",
+    "value": "(number) The value, in the numbers of the module"
+   },
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"MAIN\")\nlet c = maincabinet(r)\nplainvoice(c, [c.osc1.saw])\nturn(\"1006 FILTAMP\", \"cut\", \"v\", 3)\nplay(r, 300)",
+   "see": [
+    "matrix-systems:at",
+    "racks:set"
+   ]
+  },
+  "maincabinet": {
+   "about": "Builds the main cabinet in a rack: a keyboard, two oscillators, noise, a modulator, two filters, envelopes, sample and hold, a mixer and the way out.",
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"MAIN\")\nlet c = maincabinet(r)\nplainvoice(c, [c.osc1.saw, c.osc2.square])\nplay(r, 300)",
+   "returns": "(map) The modules by short names: `keys`, `osc1`, `osc2`, `noise`, `ring`, `multi`, `filt`, `env`, `hold`, `mix` and `out`",
+   "see": [
+    "matrix-systems:plainvoice",
+    "matrix-systems:sequencewing"
+   ],
+   "notes": "Line 10 above the modules goes to the way out from the start"
+  },
+  "sequencewing": {
+   "about": "Adds a second cabinet under the first, with a sequencer, a mixer that is a sequencer too, and two delayed envelopes.",
+   "params": {
+    "c": "(map) The cabinet that `maincabinet` returned. It gains `seq`, `mixseq` and `late`"
+   },
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"MAIN\")\nlet c = maincabinet(r)\nsequencewing(r, c)\nplainvoice(c, [c.osc1.saw])\nlinked(0, \"below\", 3)\ncontrol(3, [c.seq.rowa, c.osc1.fm2])\nsteps(\"1027 SEQUENCER\", \"a\", [0, 0.25, 0.5, 1])\nplay(r, 300)",
+   "see": [
+    "matrix-systems:voicewing",
+    "matrix:linked"
+   ]
+  },
+  "voicewing": {
+   "about": "Adds a cabinet with a pair of oscillators, two whole voices, a second modulator and a second filter.",
+   "params": {
+    "c": "(map) The cabinet that `maincabinet` returned. It gains `pair`, `voice1`, `voice2`, `ring2` and `filt2`"
+   },
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"MAIN\")\nlet c = maincabinet(r)\nvoicewing(r, c)\nsound(10, [c.voice1.voice])\nlinked(0, \"above\", 10)\nplay(r, 300)",
+   "see": [
+    "matrix-systems:sequencewing",
+    "matrix:linked"
+   ]
+  },
+  "plainvoice": {
+   "about": "Patches the plain voice that most sounds start from: the oscillators through the ladder filter and its amplifier, with an envelope on each.",
+   "params": {
+    "c": "(map) The cabinet that `maincabinet` returned",
+    "sources": "(list) The outputs of the oscillators to use"
+   },
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"MAIN\")\nlet c = maincabinet(r)\nplainvoice(c, [c.osc1.saw, c.osc2.pulse])\nplay(r, 300)",
+   "see": [
+    "matrix-systems:maincabinet",
+    "matrix:sound"
+   ],
+   "notes": "It uses lines 1 and 10 above the modules, and lines 1 and 2 below"
+  }
+ }
+}

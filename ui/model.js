@@ -542,15 +542,15 @@ M.fxReverbLast = (fx, order = [0, 1, 2]) => order.filter(k => !M.isReverbFx(fx[k
 // the slot a slot feeds (the next on in the chain), or -1
 M.fxNext = (song, k) => { const o = M.fxOrderOf(song), i = o.indexOf(k); for (let j = i + 1; j < 3; ++j) { const f = (song.fx || [])[o[j]]; if (f && f.type && f.type !== 'OFF') return o[j]; } return -1; };
 // What an effect costs (22.8): cycles a sample, as the engine prices them (Model.cpp FX_COST, INS_COST)
-M.FX_COST = { OFF: 0, HALL: 196, PLATE: 196, ROOM: 248, GATED: 208, ECHO: 56, 'PING-PONG': 68, ENSEMBLE: 192, FLANGER: 36, PHASER: 164, CRUSHER: 20, DRIVE: 24, 'TAPE ECHO': 128, SHIMMER: 348, REVERSE: 312,
-  SPRING: 200, HARMONIZER: 100, ROTARY: 100, SPACE: 40, RESONATOR: 100 };
-M.INS_COST = { OFF: 0, 'TRANCE GATE': 20, CHOPPER: 40, FILTER: 24, DRIVE: 24, CRUSHER: 32, AUTOPAN: 40, COMPRESSOR: 44, TRANSIENT: 40, FUZZ: 104, DOUBLER: 72, 'NOISE GATE': 32,
-  HARMONIZER: 100, VOCODER: 300, SPRING: 200, ROTARY: 100, WAH: 40, TREMOLO: 40, EXCITER: 40, FORMANT: 60, 'DE-ESSER': 40, 'RING MOD': 40, SPACE: 40, TAPE: 60, RESONATOR: 100, 'LO-FI': 60, VINYL: 60 };
+M.FX_COST = { OFF: 0, HALL: 196, PLATE: 196, ROOM: 248, GATED: 208, ECHO: 92, 'PING-PONG': 120, ENSEMBLE: 192, FLANGER: 76, PHASER: 164, CRUSHER: 88, DRIVE: 208, 'TAPE ECHO': 128, SHIMMER: 348, REVERSE: 312,
+  SPRING: 416, HARMONIZER: 100, ROTARY: 236, SPACE: 56, RESONATOR: 100 };
+M.INS_COST = { OFF: 0, 'TRANCE GATE': 20, CHOPPER: 56, FILTER: 24, DRIVE: 244, CRUSHER: 84, AUTOPAN: 72, COMPRESSOR: 68, TRANSIENT: 104, FUZZ: 368, DOUBLER: 100, 'NOISE GATE': 44,
+  HARMONIZER: 100, VOCODER: 300, SPRING: 416, ROTARY: 236, WAH: 64, TREMOLO: 184, EXCITER: 252, FORMANT: 60, 'DE-ESSER': 52, 'RING MOD': 96, SPACE: 56, TAPE: 156, RESONATOR: 100, 'LO-FI': 60, VINYL: 188 };
 // (a send's program as an insert costs what the send does)
 M.SEND_INSERTS = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'ECHO', 'PING-PONG', 'TAPE ECHO', 'ENSEMBLE', 'FLANGER', 'PHASER'];
 for (const t of M.SEND_INSERTS) M.INS_COST[t] = M.FX_COST[t];
-Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 80, WIDER: 32, 'SPONSOR DUCK': 12, 'LAUGH TRACK': 160, VHS: 60, 'AUTO-TALENT': 100, SHOEBOX: 204 });
-Object.assign(M.INS_COST, { 'HALL 16': 280, TANK: 140, CLOUD: 120, MULTIBAND: 152, LIMITER: 44, 'FREQ SHIFT': 80, 'DIODE CLIP': 220, GRANULAR: 280, AMP: 260 }); // (section 71)
+Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 136, WIDER: 32, 'SPONSOR DUCK': 32, 'LAUGH TRACK': 160, VHS: 132, 'AUTO-TALENT': 100, SHOEBOX: 280 });
+Object.assign(M.INS_COST, { 'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236, 'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568 }); // (section 71)
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
 M.INS_COST.CONVOLVER = 172; // (49.6: an impulse of 21 ms or less; longer, more: M.convolverCost)
@@ -566,7 +566,7 @@ M.dspText = d => d.cap >= M.BUDGET.effects ? d.load + ' CYC' : Math.round(d.load
 M.convolverSecs = x => { const m = (x && x.mode) | 0; if (m < M.CONV_SAMPLE) return M.CONV_SECS[m] || 0;
   const S = (M.samples || []).find((/** @type {any} */ q) => q && (q.user ? q.name : (q.group || q.name)) === x.ir); return S && S.rate ? Math.min(8, (S.len != null ? S.len : (S.data || []).length) / S.rate) : 0; };
 // an insert's price: INS_COST, or a USER insert's program's (0 for none, or one the engine would refuse: Model.cpp insertCost)
-M.insertCost = (song, x) => { if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
+M.insertCost = (song, x) => { if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((/** @type {any} */ (x).p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
 // {load, bypassed, fits: [track][slot]}: the sends first, then each insert in track order while it fits (the engine's dspLoad)
 M.dspLoad = song => {
   let load = 0, bypassed = 0;
@@ -691,12 +691,12 @@ M.FIR_MODES = ['CLEAR', 'DARK', 'WARM', 'THIN', 'HOLLOW', 'OWN'];
 M.firTaps = x => { const m = Math.max(0, Math.min(5, ((x && x.mode) || 0) | 0)); return m < 5 ? M.FIR_PRESETS[m].slice() : Array.from({ length: 8 }, (_, k) => { const f = (x && x.fir) || []; return f[k] != null ? f[k] : k ? 0 : 127; }); };
 M.INSERT_TYPES.push({ name: 'FIR ECHO', modes: M.FIR_MODES, mix: 100, help: 'A CONSOLE CHIP\'S ECHO: EIGHT TAPS OF FILTER IN ITS FEEDBACK', params: [
   q_('delay', 'DELAY', 5, { list: Array.from({ length: 15 }, (_, k) => (k + 1) * 16 + ' MS') }), q_('feedback', 'FEEDBACK', 50), q_('level', 'LEVEL', 60), q_('invert', 'INVERT', 0, { list: ['OFF', 'RIGHT'] })] });
-M.INS_COST['FIR ECHO'] = 48;
+M.INS_COST['FIR ECHO'] = 76;
 // BBD (section 66): a bucket-brigade line: its stages and clock set the delay and the band, its compander breathes
 M.INSERT_TYPES.push({ name: 'BBD', modes: ['CHORUS I', 'CHORUS II', 'I+II', 'ECHO', 'FLANGE'], mix: 50, help: 'A BUCKET-BRIGADE CHIP: DARK, NOISY, ALIVE', params: [
   { id: 'time', label: 'TIME', min: 0, max: 100, def: 50 }, { id: 'depth', label: 'DEPTH', min: 0, max: 100, def: 50 },
   { id: 'rate', label: 'RATE', min: 0, max: 100, def: 50 }, { id: 'regen', label: 'REGEN', min: 0, max: 100, def: 30 }] });
-M.INS_COST.BBD = 60;
+M.INS_COST.BBD = 88;
 // the library inserts (section 71, src/stellate88/FxLib.cpp): rebuilt from published methods
 {
   const DIVS = ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'];
@@ -917,15 +917,66 @@ const eqLog = (v, lo, mid, hi, d) => v <= d ? lo * Math.pow(mid / lo, v / d) : m
 M.eqCutHz = v => v > 0 ? eqLog(v, 20, 100, 500, 64) : 0; // LOW CUT: 0 off, else the LOW shelf's scale (src/stellate88/Eq.h)
 M.eqLowHz = v => eqLog(v, 20, 100, 500, 64); M.eqMidHz = v => eqLog(v, 200, 1000, 8000, 55); M.eqQ = v => eqLog(v, 0.3, 1, 6, 51); M.eqHighHz = v => eqLog(v, 1500, 8000, 16000, 90);
 M.eqTopHz = (/** @type {number} */ v) => v > 0 ? 20000 * 0.1 ** (v / 127) : 0; // HIGH CUT: 0 off
-/** an EQ's gain at a frequency, in dB: the analogue curves the engine's filters are matched to (src/stellate88/Eq.cpp) */
-M.eqGainAt = (/** @type {any} */ eq, /** @type {number} */ f) => {
-  const e = Object.assign(M.EQ_DEFAULTS(), M.EQ_MORE(), eq), R = Math.SQRT2; if (eq && eq.on === 0) return 0; let p = 1;
-  const mag = (/** @type {number[]} */ b, /** @type {number[]} */ a, /** @type {number} */ w) => ((b[0] - b[2] * w * w) ** 2 + (b[1] * w) ** 2) / ((a[0] - a[2] * w * w) ** 2 + (a[1] * w) ** 2);
-  const amp = (/** @type {number} */ v) => 10 ** (M.eqDb(v) / 40), l = amp(e.low), t = amp(e.high);
-  p *= mag([l * l, l * Math.sqrt(l) * R, l], [1, Math.sqrt(l) * R, l], f / M.eqLowHz(e.lowF));
-  for (const [g, hz, focus] of [[e.mid, e.midF, e.midQ], [e.mid2, e.mid2F, e.mid2Q]]) { const m = amp(g), q = M.eqQ(focus); p *= mag([1, m / q, 1], [1, 1 / (m * q), 1], f / M.eqMidHz(hz)); }
-  p *= mag([t, t * Math.sqrt(t) * R, t * t], [t, Math.sqrt(t) * R, 1], f / M.eqHighHz(e.highF));
-  if (e.cut > 0) p *= mag([0, 0, 1], [1, R, 1], f / M.eqLowHz(e.cut)); if (e.top > 0) p *= mag([1, 0, 0], [1, R, 1], f / M.eqTopHz(e.top)); return 10 * Math.log10(Math.max(p, 1e-9));
+// the strip EQ's bands as the engine designs them (src/stellate88/Eq.cpp, line for line: change one and change the other;
+// tests/eq-curve.test.mjs holds this to what the engine does): g and k, and the mix m0 (input), m1 (band), m2 (low)
+/** @typedef {{ g: number, k: number, m0: number, m1: number, m2: number }} EqBand */
+/** @type {(b0: number, b1: number, b2: number, a1: number, a2: number) => EqBand} */
+const eqFromZ = (b0, b1, b2, a1, a2) => {
+  const dc = 1 + a1 + a2, ny = 1 - a1 + a2, gg = dc / ny, gk = 2 * (1 - a2) / ny, g = Math.sqrt(gg), k = gk / g, m0 = (b0 - b1 + b2) / ny;
+  return { g, k, m0, m1: (b0 - b2) * (1 + gk + gg) / (2 * g) - m0 * k, m2: (b0 + b1 + b2) / dc - m0 };
+};
+/** @type {(hz: number, q: number, db: number, sr: number) => EqBand} */
+const eqBell = (hz, q, db, sr) => { // matched to the analogue bell; a cut is its boost upside down
+  const fc = Math.min(hz, sr * 0.45), G = Math.pow(10, Math.abs(db) / 20), w0 = 2 * Math.PI * fc / sr, z = 1 / (2 * Math.sqrt(G) * q);
+  const e = Math.exp(-z * w0), r = Math.sqrt(Math.abs(z * z - 1)) * w0, a1 = -2 * e * (z <= 1 ? Math.cos(r) : Math.cosh(r)), a2 = e * e;
+  const p1 = Math.sin(w0 / 2) ** 2, p0 = 1 - p1, p2 = 4 * p0 * p1, x = sr / 2 / fc, u = (1 - x * x) ** 2, top = (u + x * x * G / (q * q)) / (u + x * x / (G * q * q));
+  const A0 = (1 + a1 + a2) ** 2, A1 = (1 - a1 + a2) ** 2, B1 = A1 * top, B2 = ((A0 * p0 + A1 * p1 - 4 * a2 * p2) * G * G - A0 * p0 - B1 * p1) / p2;
+  const W = 0.5 * (Math.sqrt(A0) + Math.sqrt(B1)), b0 = 0.5 * (W + Math.sqrt(Math.max(0, W * W + B2))), b1 = 0.5 * (Math.sqrt(A0) - Math.sqrt(B1)), b2 = -B2 / (4 * b0);
+  return db < 0 ? eqFromZ(1 / b0, a1 / b0, a2 / b0, b1 / b0, b2 / b0) : eqFromZ(b0, b1, b2, a1, a2);
+};
+/** @type {(hz: number, db: number, sr: number) => EqBand} */
+const eqHighShelf = (hz, db, sr) => { // matched to the analogue shelf
+  const fc = Math.min(hz, sr * 0.45) / (sr / 2), g = Math.pow(10, db / 20), f4 = fc ** 4, h = (/** @type {number} */ x) => (f4 + x ** 4 * g) / (f4 + x ** 4 / g);
+  const ny = h(1), f1 = fc / Math.sqrt(0.160 + 1.543 * fc * fc), f2 = fc / Math.sqrt(0.947 + 3.806 * fc * fc), p1 = Math.sin(Math.PI / 2 * f1) ** 2, p2 = Math.sin(Math.PI / 2 * f2) ** 2;
+  const h1 = h(f1), h2 = h(f2), d1 = (h1 - 1) * (1 - p1), c11 = -p1 * d1, c12 = p1 * p1 * (ny - h1), d2 = (h2 - 1) * (1 - p2), c21 = -p2 * d2, c22 = p2 * p2 * (ny - h2);
+  const al = (c22 * d1 - c12 * d2) / (c11 * c22 - c12 * c21), A1 = (d1 - c11 * al) / c12, B1 = ny * A1, A2 = 0.25 * (al - A1), B2 = 0.25 * (al - B1);
+  const v = 0.5 * (1 + Math.sqrt(A1)), w = 0.5 * (1 + Math.sqrt(B1)), a0 = 0.5 * (v + Math.sqrt(v * v + A2)), b0 = 0.5 * (w + Math.sqrt(w * w + B2));
+  return eqFromZ(b0 / a0, (1 - w) / a0, -0.25 * B2 / (b0 * a0), (1 - v) / a0, -0.25 * A2 / (a0 * a0));
+};
+// What an EQ does to the sound at a rate: a function from Hz to dB, the engine's own response. Every drawing of an EQ (a
+// track's, a pad's, a group's, the master's) is this one. Off or flat: 0 dB, as the engine passes it
+M.eqCurve = (eq, sr = 48000) => {
+  /** @type {Record<string, any>} */ const e = eq || {};
+  const v = (/** @type {string} */ k, /** @type {number} */ d) => { const n = e[k] == null ? d : +e[k]; return n === n ? clamp(n, 0, 127) : d; };
+  const R2 = Math.SQRT2, low = M.eqDb(v('low', 64)), mid = M.eqDb(v('mid', 64)), high = M.eqDb(v('high', 64)), cut = M.eqCutHz(v('cut', 0)), mid2 = M.eqDb(v('mid2', 64)), hiCut = M.eqTopHz(v('top', 0));
+  /** @type {EqBand[]} */ const bands = [];
+  if (e.on == null || +e.on) { // in the engine's order: LOW CUT, LOW, MID, MID 2, HIGH, HIGH CUT (a band this near 0 dB does nothing to draw)
+    const tan = (/** @type {number} */ hz) => Math.tan(Math.PI * Math.min(hz, sr * 0.49) / sr);
+    if (cut > 0) bands.push({ g: tan(cut), k: R2, m0: 1, m1: -R2, m2: -1 });
+    if (low) { const A = Math.pow(10, low / 40); bands.push({ g: tan(M.eqLowHz(v('lowF', 64))) / Math.sqrt(A), k: R2, m0: 1, m1: R2 * (A - 1), m2: A * A - 1 }); }
+    if (Math.abs(mid) > 0.01) bands.push(eqBell(M.eqMidHz(v('midF', 55)), M.eqQ(v('midQ', 51)), mid, sr));
+    if (Math.abs(mid2) > 0.01) bands.push(eqBell(M.eqMidHz(v('mid2F', 93)), M.eqQ(v('mid2Q', 51)), mid2, sr));
+    if (Math.abs(high) > 0.01) bands.push(eqHighShelf(M.eqHighHz(v('highF', 90)), high, sr));
+    if (hiCut > 0) bands.push({ g: tan(hiCut), k: R2, m0: 0, m1: 0, m2: 1 });
+  }
+  return hz => {
+    const t = Math.tan(Math.PI * Math.min(Math.max(hz, 0.01), sr * 0.4999) / sr); let p = 1;
+    for (const b of bands) { const s = t / b.g, dr = 1 - s * s, di = b.k * s, nr = b.m0 * dr + b.m2, ni = b.m0 * di + b.m1 * s; p *= (nr * nr + ni * ni) / (dr * dr + di * di); }
+    return 10 * Math.log10(Math.max(p, 1e-30));
+  };
+};
+// the same as points to join with lines, [x, dB], x 0..1 being 20 Hz to 20 kHz: the bell's own centre is one, and where the
+// curve bends there are more, so that a narrow bell is drawn to its full height
+M.eqPoints = (eq, sr = 48000) => {
+  const f = M.eqCurve(eq, sr), at = (/** @type {number} */ x) => [x, f(20 * Math.pow(1000, x))], c = [eq && eq.midF != null ? eq.midF : 55, eq && eq.mid2F != null ? eq.mid2F : 93].map(m => Math.log10(M.eqMidHz(m) / 20) / 3);
+  const xs = Array.from({ length: 49 }, (_, i) => i / 48).concat(c).sort((a, b) => a - b), out = [at(0)];
+  /** @type {(b: number[], deep: number) => void} */ // (tried at two places: at one alone, a line through an S of a curve can seem right)
+  const to = (b, deep) => {
+    const a = out[out.length - 1], m = deep && [0.36, 0.7].map(t => at(a[0] + (b[0] - a[0]) * t)).find((p, i) => Math.abs(p[1] - a[1] - (b[1] - a[1]) * (i ? 0.7 : 0.36)) > 0.03);
+    if (m) { to(m, deep - 1); to(b, deep - 1); } else out.push(b);
+  };
+  for (const x of xs) if (x > out[out.length - 1][0]) to(at(x), 6);
+  return out;
 };
 // (section 35) each GROUP's LEVEL, PAN, SEND A..C, then the master EQ's LOW, MID, MID FREQ, HIGH
 M.GROUP_PARAMS = [{ id: 'level', name: 'LEVEL', min: 0, max: 100, def: 80, at: ['level'] }, { id: 'pan', name: 'PAN', min: -100, max: 100, def: 0, at: ['pan'] },

@@ -57,6 +57,10 @@ A page is done when the last line says 0 missing, 0 not there, 0 broken, 0 again
 
 - A parameter starts with its type in round brackets.
 - `row` puts a function in one table at the end in place of an entry of its own. Use it for a family that is all alike.
+- A module that ADD MODULE offers has a line `# @module TITLE` over its `def`. The comment above that line is its sentence, so correct it there.
+  Its jacks and its knobs are read from one that is made (`tools/manual/modules.mjs`), and it gets an example. An `about`, an `example` or the
+  `params` in the file here come before those. `"panel": {"call": "walnut(r, {})", "name": "WALNUT"}` gives the two tables to another function.
+- `args.json` has the parameters that the modular libraries share, such as `()r` and `()name`. The file of a library says only the others.
 - `functions.json` is the same for the functions every script has, with `"params"` in order.
 
 ## Tables: `tables/NAME.json`, the page `ref-NAME` or `words-NAME`

@@ -1,0 +1,35 @@
+{
+ "about": "The matrix-sound library holds the modules of the matrix cabinet that make a sound and shape it: two oscillators, noise, two filters and a modulator.",
+ "intro": "`use \"matrix-systems\"` brings this library with the others, and the examples here do that.",
+ "guide": [
+  "racks",
+  "filters"
+ ],
+ "functions": {
+  "osc1004": {
+   "params": {
+    "tune": "(number) Where TUNE stands at first, times the key"
+   },
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.pulse, way.in1])\nplay(r, 300)"
+  },
+  "osc1023": {
+   "params": {
+    "tune1": "(number) Where TUNE 1 stands at first, times the key",
+    "tune2": "(number) Where TUNE 2 stands at first, times the key"
+   },
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet pair = osc1023(r, \"PAIR\", 1, 1.005)\nlet way = output(r, \"OUTPUT\")\nsound(1, [pair.mix, way.in1])\nplay(r, 300)"
+  },
+  "noise1016": {
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet n = noise1016(r, \"NOISE\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [n.pink1, way.in1])\nplay(r, 300)"
+  },
+  "filtamp1006": {
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet f = filtamp1006(r, \"FILTAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.filter, way.in1])\nplay(r, 300)"
+  },
+  "filter1047": {
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet f = filter1047(r, \"FILTER\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.saw, f.in1])\nsound(2, [f.band, way.in1])\nplay(r, 300)"
+  },
+  "modamp1005": {
+   "example": "use \"matrix-systems\"\ntrack.select t=2\nlet r = rack(\"CABINET\")\nmatrixrack(r)\nlet osc = osc1004(r, \"OSC\", 1)\nlet osc2 = osc1004(r, \"OSC 2\", 1.4)\nlet x = modamp1005(r, \"MODAMP\")\nlet way = output(r, \"OUTPUT\")\nsound(1, [osc.sine, x.a])\nsound(2, [osc2.sine, x.b])\nsound(3, [x.ring, way.in1])\nplay(r, 300)"
+  }
+ }
+}

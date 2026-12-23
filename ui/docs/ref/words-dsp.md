@@ -43,7 +43,7 @@ See also: [`NUMBER`](words-dsp.md#number), [`Cx`](words-dsp.md#cx).
 
 ## SEND
 
-Out to the patch this rack is a slot of, by one of eight.
+Sends a sound out of a rack to the NEURON sound that the rack is a slot of.
 
 Inputs: `in`.
 
@@ -51,11 +51,13 @@ Table: Parameters of SEND
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `port` | 0 to 7 | 0 |  |
+| `port` | 0 to 7 | 0 | Picks which of the eight ways out it uses, counted from 0. |
+
+See also: [`RECEIVE`](words-dsp.md#receive), [Modular racks](../racks.md).
 
 ## RECEIVE
 
-What the patch round this rack sends it, by one of eight.
+Brings a sound into a rack from the NEURON sound that the rack is a slot of.
 
 Outputs: `out`.
 
@@ -63,21 +65,40 @@ Table: Parameters of RECEIVE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `port` | 0 to 7 | 0 |  |
+| `port` | 0 to 7 | 0 | Picks which of the eight ways in it uses, counted from 0. |
+
+See also: [`SEND`](words-dsp.md#send), [`slotsin`](lib-euro-cube.md#slotsin).
+
+## AUX OUT
+
+Gives a rack another stereo output, one of four. Each goes to a group that the track chooses, or with the main output of the rack.
+
+Inputs: `L`, `R`.
+
+Table: Parameters of AUX OUT
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `n` | 1 to 4 | 1 | Picks which of the four outputs it is. Two nodes with one number are added. |
+| `amt` | 0 to 16 | 1 | Multiplies the sound. |
+
+See also: [`track.auxOut`](cmd-track.md#track-auxout), [Modular racks](../racks.md).
 
 ## MODEL
 
-A model of the engine, beside the rack's own program.
+Stands for a model of the engine in a rack, such as a bow or a string. The model runs beside the program of the rack.
 
 Table: Parameters of MODEL
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `patch` | 0 to 63 | 0 |  |
+| `patch` | 0 to 63 | 0 | Picks the NEURON sound when the model is a whole one, counted from 0. |
+
+See also: [`design.model`](cmd-design.md#design-model), [`MODEL IN`](words-dsp.md#model-in), [`MODEL OUT`](words-dsp.md#model-out).
 
 ## MODEL IN
 
-One of a model's inputs: its knob, and how far a cord moves it.
+Carries a knob and a cable into one input of a model.
 
 Inputs: `in`.
 
@@ -85,18 +106,22 @@ Table: Parameters of MODEL IN
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `v` | -1000000000000 to 1000000000000 | 0 |  |
-| `amt` | -16 to 16 | 1 |  |
+| `v` | -1000000000000 to 1000000000000 | 0 | Sets the value of the input, in its own unit. |
+| `amt` | -16 to 16 | 1 | Sets how far a cable moves the input. |
+
+See also: [`MODEL`](words-dsp.md#model), [`MODEL OUT`](words-dsp.md#model-out).
 
 ## MODEL OUT
 
-One of a model's outputs.
+Gives one output of a model to the rest of the rack.
 
 Outputs: `out`.
 
+See also: [`MODEL`](words-dsp.md#model), [`MODEL IN`](words-dsp.md#model-in).
+
 ## JOINT IN
 
-Where a model is joined: each end feels the other.
+Joins a model to another, so that each feels the other, as a string feels a bow. It takes a cable from a **JOINT OUT**.
 
 Inputs: `joint`.
 
@@ -104,17 +129,21 @@ Table: Parameters of JOINT IN
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `kind` | 0 to 3 | 0 |  |
-| `amount` | 0 to 1 | 1 |  |
-| `ratio` | 0.01 to 100 | 1 |  |
-| `stiff` | 0 to 1 | 0.5 |  |
-| `loss` | 0 to 1 | 0.1 |  |
+| `kind` | 0 to 3 | 0 | Sets the type of joint: 0 lets the two ends decide, 1 holds them together, 2 is a spring, and 3 turns movement into force. |
+| `amount` | 0 to 1 | 1 | Sets how firmly the two are joined, from apart at 0 to rigid at 1. |
+| `ratio` | 0.01 to 100 | 1 | Gives more force for less movement, as a lever does. It matches a light part to a heavy one. |
+| `stiff` | 0 to 1 | 0.5 | Sets how stiff the spring is. |
+| `loss` | 0 to 1 | 0.1 | Sets how much energy the spring loses. |
+
+See also: [`JOINT OUT`](words-dsp.md#joint-out), [`MODEL`](words-dsp.md#model), [Models of instruments](../models.md).
 
 ## JOINT OUT
 
-What a model is joined to another by.
+Offers the place where a model can be joined to another. A cable from it goes to a **JOINT IN**.
 
 Outputs: `joint`.
+
+See also: [`JOINT IN`](words-dsp.md#joint-in), [`MODEL`](words-dsp.md#model).
 
 ## NUMBER
 
@@ -221,7 +250,7 @@ See also: [`GAIN`](words-dsp.md#gain), [`FUNC`](words-dsp.md#func), [`SINE`](wor
 
 ## PAIR
 
-Two signals, a level each. with a cable in one only, that one comes out of both, at its own level.
+Sets the levels of two sounds. With a cable in one input alone, that sound comes out of both outputs.
 
 Inputs: `in1`, `in2`, `amt1`, `amt2`. Outputs: `1`, `2`.
 
@@ -229,12 +258,14 @@ Table: Parameters of PAIR
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `amt1` | -16 to 16 | 0.6 |  |
-| `amt2` | -16 to 16 | 0.6 |  |
+| `amt1` | -16 to 16 | 0.6 | Sets the level of the first sound. |
+| `amt2` | -16 to 16 | 0.6 | Sets the level of the second sound. |
+
+See also: [`GAIN`](words-dsp.md#gain), [`PAN`](words-dsp.md#pan).
 
 ## PAN
 
-Placed between left (-1) and right (1), as loud all the way. cv adds to pan.
+Places a sound between left and right, equally loud all the way.
 
 Inputs: `in`, `pan`, `cv`. Outputs: `L`, `R`.
 
@@ -242,7 +273,9 @@ Table: Parameters of PAN
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `pan` | -1 to 1 | 0 |  |
+| `pan` | -1 to 1 | 0 | Sets the place, from -1 at the left to 1 at the right. A signal at **cv** adds to it. |
+
+See also: [`PAIR`](words-dsp.md#pair), [`GAIN`](words-dsp.md#gain).
 
 ## MIX
 
@@ -499,9 +532,11 @@ See also: [`FOLLOW`](words-dsp.md#follow), [`SMOOTH`](words-dsp.md#smooth).
 
 ## FLOOR
 
-The whole number at or below the signal: steps from a slope.
+Rounds a signal down to a whole number, which makes steps from a slope.
 
 Inputs: `in`. Outputs: `out`.
+
+See also: [`QUANT`](words-dsp.md#quant), [`STEPS`](words-dsp.md#steps).
 
 ## FOLLOW
 
@@ -702,11 +737,11 @@ Table: Parameters of RING
 | `fb` | -1.1 to 1.1 | 0 | Sets how much goes round again. Below 0 it goes round upside down. |
 | `tone` | 200 to 20000 | 8000 | Sets how bright each repeat is, in hertz. |
 | `tap1` | -1 to 1 | 0 | Sets the level of the first of six places along the line. |
-| `tap2` | -1 to 1 | 0 |  |
-| `tap3` | -1 to 1 | 0 |  |
-| `tap4` | -1 to 1 | 0 |  |
-| `tap5` | -1 to 1 | 0 |  |
-| `tap6` | -1 to 1 | 0 |  |
+| `tap2` | -1 to 1 | 0 | Sets the level of the second place along the line. |
+| `tap3` | -1 to 1 | 0 | Sets the level of the third place along the line. |
+| `tap4` | -1 to 1 | 0 | Sets the level of the fourth place along the line. |
+| `tap5` | -1 to 1 | 0 | Sets the level of the fifth place along the line. |
+| `tap6` | -1 to 1 | 0 | Sets the level of the sixth place along the line. |
 
 See also: [`COMB`](words-dsp.md#comb), [`DELAY`](words-dsp.md#delay).
 
@@ -904,7 +939,7 @@ See also: [`STEPS`](words-dsp.md#steps), [`STAGE`](words-dsp.md#stage).
 
 ## GATES
 
-A row of switches, one a stage of the sequencer cabled to at: 1 while a stage that is on plays.
+Gives a gate from a row of sixteen switches: 1 while a stage that is on plays. Wire **at** from **STEPS** to it.
 
 Inputs: `at`. Outputs: `out`.
 
@@ -912,22 +947,24 @@ Table: Parameters of GATES
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `v1` | 0 to 1 | 0 |  |
-| `v2` | 0 to 1 | 0 |  |
-| `v3` | 0 to 1 | 0 |  |
-| `v4` | 0 to 1 | 0 |  |
-| `v5` | 0 to 1 | 0 |  |
-| `v6` | 0 to 1 | 0 |  |
-| `v7` | 0 to 1 | 0 |  |
-| `v8` | 0 to 1 | 0 |  |
-| `v9` | 0 to 1 | 0 |  |
-| `v10` | 0 to 1 | 0 |  |
-| `v11` | 0 to 1 | 0 |  |
-| `v12` | 0 to 1 | 0 |  |
-| `v13` | 0 to 1 | 0 |  |
-| `v14` | 0 to 1 | 0 |  |
-| `v15` | 0 to 1 | 0 |  |
-| `v16` | 0 to 1 | 0 |  |
+| `v1` | 0 to 1 | 0 | Switches stage 1 on at 1. |
+| `v2` | 0 to 1 | 0 | Switches stage 2 on at 1. |
+| `v3` | 0 to 1 | 0 | Switches stage 3 on at 1. |
+| `v4` | 0 to 1 | 0 | Switches stage 4 on at 1. |
+| `v5` | 0 to 1 | 0 | Switches stage 5 on at 1. |
+| `v6` | 0 to 1 | 0 | Switches stage 6 on at 1. |
+| `v7` | 0 to 1 | 0 | Switches stage 7 on at 1. |
+| `v8` | 0 to 1 | 0 | Switches stage 8 on at 1. |
+| `v9` | 0 to 1 | 0 | Switches stage 9 on at 1. |
+| `v10` | 0 to 1 | 0 | Switches stage 10 on at 1. |
+| `v11` | 0 to 1 | 0 | Switches stage 11 on at 1. |
+| `v12` | 0 to 1 | 0 | Switches stage 12 on at 1. |
+| `v13` | 0 to 1 | 0 | Switches stage 13 on at 1. |
+| `v14` | 0 to 1 | 0 | Switches stage 14 on at 1. |
+| `v15` | 0 to 1 | 0 | Switches stage 15 on at 1. |
+| `v16` | 0 to 1 | 0 | Switches stage 16 on at 1. |
+
+See also: [`STEPS`](words-dsp.md#steps), [`ROW`](words-dsp.md#row).
 
 ## STAGE
 

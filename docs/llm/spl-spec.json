@@ -1190,6 +1190,7 @@
       ],
       "exports": [
         "amplifiers",
+        "auxout",
         "crusher",
         "diodefilter",
         "driver",
@@ -7736,6 +7737,11 @@
     "track.addPreset": [
       "kind",
       "name",
+      "value"
+    ],
+    "track.auxOut": [
+      "k",
+      "t",
       "value"
     ],
     "track.clock": [

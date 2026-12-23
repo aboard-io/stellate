@@ -501,6 +501,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Genres and the composer](../genres.md)
 - [Give the tutorial its steps](../spl-errors.md#give-the-tutorial-its-steps), Error messages
 - [Give the tutorial its X](../spl-errors.md#give-the-tutorial-its-x), Error messages
+- [Giving a part of a rack its own bus](../mixing.md#giving-a-part-of-a-rack-its-own-bus), Mixing
 - [Giving an effect a picture](../pictures.md#giving-an-effect-a-picture), Pictures
 - [Giving part of a pattern several variants](../notes.md#giving-part-of-a-pattern-several-variants), Notes and the note editor
 - [Giving the parts to other instruments](../scores.md#giving-the-parts-to-other-instruments), Taking scores apart
@@ -987,6 +988,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Send effect](../song-format.md#send-effect), The song format
 - [Send effects](ref-effects.md)
 - [Sending a song as a link](../files.md#sending-a-song-as-a-link), Songs and files
+- [Sending parts of a rack to the mixer](../racks.md#sending-parts-of-a-rack-to-the-mixer), Modular racks
 - [Sending someone to a page](../about-manual.md#sending-someone-to-a-page), About this manual
 - [Sending tracks through a group](../tracks.md#sending-tracks-through-a-group), Tracks
 - [Session](ref-repl.md#session), REPL commands

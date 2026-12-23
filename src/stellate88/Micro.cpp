@@ -217,7 +217,7 @@ bool verify(Prog& p, int capacity) {
             return fail("A LATENCY OF 0 TO 50 MS ON A KNOB");
         if (L.samples < 0 || L.samples > LATE_SAMPLES) return fail("A LATENCY OF 0 TO 256 SAMPLES"); // (74.1)
     }
-    int block = 0, scalar = 0, rings = 0;
+    int block = 0, scalar = 0, rings = 0, curves = 0, ladders = 0, vcos = 0;
     int rate = -1; // (between BUP and BDOWN: its rate, each block instruction priced by it; -1 outside)
     int region = -1, nreg = 0; // (version 4: the SAMPLE region it is in, -1 none; how many so far)
     int lineAt[NLINE]; // (each line: -2 not used yet, -1 used outside a region, else the region using it)
@@ -291,6 +291,9 @@ bool verify(Prog& p, int capacity) {
         if (in.op == BSVF && ((iq >> 8) & 7) > 4) return fail(at + "A CONSTANT OUT OF RANGE");
         if (in.op == BCHASE && (iq >> 4) > 2) return fail(at + "A CONSTANT OUT OF RANGE");
         if (in.op == BRING && ++rings > NRING) return fail(at + "TWO SHORT LINES AT MOST");
+        if (in.op == BCLEAN && ++curves > NCLEAN) return fail(at + std::to_string(NCLEAN) + " HARD CURVES AT MOST");
+        if ((in.op == BLADDER || in.op == BPOLES) && ++ladders > NCLEAN) return fail(at + std::to_string(NCLEAN) + " LADDERS AT MOST");
+        if (in.op == BVCO && ++vcos > NCLEAN) return fail(at + std::to_string(NCLEAN) + " OSCILLATORS AT MOST");
         if (in.op == TREAD && ((iq & 3) >= int(p.tables.size()) || (iq >> 4) > 2)) return fail(at + ((iq >> 4) > 2 ? "A CONSTANT OUT OF RANGE" : "A TABLE IT DID NOT ASK FOR"));
         if (in.op == BUP) {
             // (74.1: UPs side by side at one rate, a signal each; the instructions they are for come after the last)
@@ -345,6 +348,8 @@ bool verify(Prog& p, int capacity) {
     h = frameHash(p, h);
     if (p.late.k >= 0 || p.late.lo > 0) { h = fnv(h, &p.late.k, sizeof p.late.k); h = fnv(h, &p.late.lo, sizeof p.late.lo); h = fnv(h, &p.late.hi, sizeof p.late.hi); } // (none: the hash as before)
     if (p.late.samples > 0) h = fnv(h, &p.late.samples, sizeof p.late.samples);
+    p.aux = 0;
+    for (const Ins& in : p.code) if (in.op == BSEND && in.imm >= 8) p.aux |= 1u << (int(in.imm) - 8);
     p.hash = h;
     p.latency = frameLatency(p);
     p.error.clear();
@@ -448,6 +453,7 @@ void Machine::prepare(double rate) {
         rmem.assign(w, 0.0);
     }
     { bool any = false; for (const Ins& in : pr.code) any = any || in.op == BRING; ring.assign(any ? size_t(RING) : 0, 0.f); }
+    { size_t n = 0, l = 0, v = 0; for (const Ins& in : pr.code) { n += in.op == BCLEAN; l += in.op == BLADDER || in.op == BPOLES; v += in.op == BVCO; } clean.assign(n, Near()); ends.assign(l, Twice()); edges.assign(v, Corner()); }
     fm = makeFrames(pr, srate); // (49.6) its spectra and convolutions
     decode(); // (the native blocks remade, the vectors' memory: their places)
     reset();
@@ -458,11 +464,15 @@ void Machine::reset() {
     for (Osc& o : osc) o.met = false;
     std::memset(B, 0, sizeof B);
     std::memset(S, 0, sizeof S);
+    std::fill(auxOut + 8, auxOut + 16, 0.f);
     std::memcpy(K, pr.init, sizeof K);
     for (auto& q : Q) { q = Biquad(); }
     for (auto& l : L) { std::fill(l.buf.begin(), l.buf.end(), 0.f); l.w = 0; }
     if (nring > 0) std::fill(ring.begin(), ring.end(), 0.f);
     for (uint32_t& w : ringAt) w = 0;
+    for (Near& c : clean) c.reset();
+    for (Twice& e : ends) e.reset();
+    for (Corner& e : edges) e = Corner();
     for (auto& x : N) if (x) x->reset();
     std::fill(vst.begin(), vst.end(), 0.0);
     std::fill(V.begin(), V.end(), 0.0);
@@ -748,11 +758,13 @@ void Machine::decode() {
         case DCUBIC: case DTAP: x.p = &L[in.b]; break;
         case DWRITE: x.p = &L[in.d]; break;
         case NATIVE: x.p = N[int(in.imm)].get(); x.x[0] = R[in.a + 1]; x.x[1] = R[in.d + 1]; x.k = &K[in.b]; break;
-        case BVCO: for (const Ins* p = pr.code.data(); p < &in; ++p) x.n += p->op == BVCO && x.n < 255; x.x[0] = R[(q >> 4) & 15]; x.x[1] = R[(q >> 8) & 15]; x.x[2] = R[(q >> 12) & 15]; break;
-        case BSTEP: case BLADDER: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15]; break;
+        case BVCO: for (const Ins* p = pr.code.data(); p < &in; ++p) x.n += p->op == BVCO; x.p = &edges[x.n]; x.x[0] = R[(q >> 4) & 15]; x.x[1] = R[(q >> 8) & 15]; x.x[2] = R[(q >> 12) & 15]; break;
+        case BCLEAN: for (const Ins* p = pr.code.data(); p < &in; ++p) x.n += p->op == BCLEAN; x.p = &clean[x.n]; break;
+        case BSTEP: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15]; break;
         case BFOLD: case BSH: case BLPG: x.x[0] = R[q & 15]; break;
         case DLOOP: case BCOMB: x.p = &L[q & 3]; x.x[0] = R[(q >> 4) & 15]; break;
         case BPOLES: x.x[2] = R[(q >> 8) & 15]; [[fallthrough]];
+        case BLADDER: for (const Ins* p = pr.code.data(); p < &in; ++p) x.n += p->op == BLADDER || p->op == BPOLES; x.p = &ends[x.n]; [[fallthrough]];
         case BPHASER: case BRING: case BSVF: case BDIODE: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15];
             if (in.op == BRING) for (const Ins* p = pr.code.data(); p < &in; ++p) x.n += p->op == BRING;
             break;
@@ -1193,6 +1205,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             const double* sy = xi.x[1];
             const double* pw = xi.x[2];
             double* k = &K[in.b];
+            Corner& late = *static_cast<Corner*>(xi.p);
             double ph = k[0], z = k[1], sp = k[2];
             double base = k[3] / sr; const double amt = k[4];
             if (juice > 0 && live && xi.n < NOSC) base *= wander(osc[xi.n], xi.n, base * hertz, a[0], ph);
@@ -1203,45 +1216,48 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
                 if (!(inc <= 0.5)) inc = 0.5;
                 if (inc < -0.5) inc = -0.5;
                 w = !(w >= 0.02) ? 0.02 : w > 0.98 ? 0.98 : w;
-                double cp = 0, cc = 0, p1 = ph + inc; // (what the last sample and this one take for an edge between them)
-                // a step of h, a corner of dl, t of a sample ago
-                auto step = [&](double h, double t) { const double u = 1 - t; cp += h * (t * t * 0.5); cc -= h * (u * u * 0.5); };
-                auto ramp = [&](double dl, double t) { const double u = 1 - t; cp += dl * (t * t * t / 6); cc += dl * (u * u * u / 6); };
-                auto naive = [&](double p) { return wave == 1 ? (p < w ? 1.0 : -1.0) : wave == 2 ? (p < 0.5 ? 4 * p - 1 : 3 - 4 * p) : 2 * p - 1; };
+                simd::d4 add {}; // (what the steps since the last sample put on it, and on the three to come)
+                const auto step = [&](double h, double t) { add += h * Corner::step(t); }; // a step of h, a corner of dl, t of a sample ago
+                const auto ramp = [&](double dl, double t) { add += dl * Corner::bend(t); };
+                const auto naive = [&](double p) { return wave == 1 ? (p < w ? 1.0 : -1.0) : wave == 2 ? (p < 0.5 ? 4 * p - 1 : 3 - 4 * p) : 2 * p - 1; };
+                // the phase from P on by BY, over the edges in its way, AFTER of a sample before now
+                const auto walk = [&](double p, double by, double after) {
+                    double p1 = p + by;
+                    if (inc > 0) {
+                        if (wave == 1 && p < w && p1 >= w) step(-2, after + (p1 - w) / inc);
+                        if (wave == 2 && p < 0.5 && p1 >= 0.5) ramp(-8 * inc, after + (p1 - 0.5) / inc);
+                        if (p1 >= 1) {
+                            p1 -= 1;
+                            const double t = after + p1 / inc;
+                            if (wave == 1) { step(2, t); if (p1 >= w) step(-2, after + (p1 - w) / inc); }
+                            else if (wave == 2) ramp(8 * inc, t);
+                            else step(-2, t);
+                        }
+                    } else if (inc < 0) {
+                        if (wave == 1 && p >= w && p1 < w) step(2, after + (p1 - w) / inc);
+                        if (wave == 2 && p >= 0.5 && p1 < 0.5) ramp(8 * inc, after + (p1 - 0.5) / inc);
+                        if (p1 < 0) {
+                            p1 += 1;
+                            const double t = after + (p1 - 1) / inc;
+                            if (wave == 1) { step(-2, t); if (p1 < w) step(2, after + (p1 - w) / inc); }
+                            else if (wave == 2) ramp(-8 * inc, t);
+                            else step(2, t);
+                        }
+                    }
+                    return p1;
+                };
                 if (s > 0 && !(sp > 0)) { // hard sync: the phase starts over where the input crossed zero
-                    const double al = s / (s - sp);
-                    double px = ph + inc * (1 - al);
-                    if (px >= 1) px -= 1;
-                    if (px < 0) px += 1;
+                    const double al = s / (s - sp), px = walk(ph, inc * (1 - al), al);
                     const double v0 = naive(px), v1 = wave == 1 ? (inc >= 0 ? 1.0 : -1.0) : wave == 2 ? -1.0 : (inc >= 0 ? -1.0 : 1.0);
                     step(v1 - v0, al);
                     if (wave == 2) ramp((inc >= 0 ? 4 * inc : -4 * inc) - (px < 0.5 ? 4 * inc : -4 * inc), al);
-                    p1 = inc * al;
-                    if (p1 < 0) p1 += 1;
-                } else if (inc > 0) {
-                    if (wave == 1 && ph < w && p1 >= w) step(-2, (p1 - w) / inc);
-                    if (wave == 2 && ph < 0.5 && p1 >= 0.5) ramp(-8 * inc, (p1 - 0.5) / inc);
-                    if (p1 >= 1) {
-                        p1 -= 1;
-                        const double t = p1 / inc;
-                        if (wave == 1) { step(2, t); if (p1 >= w) step(-2, (p1 - w) / inc); }
-                        else if (wave == 2) ramp(8 * inc, t);
-                        else step(-2, t);
-                    }
-                } else if (inc < 0) {
-                    if (wave == 1 && ph >= w && p1 < w) step(2, (p1 - w) / inc);
-                    if (wave == 2 && ph >= 0.5 && p1 < 0.5) ramp(8 * inc, (p1 - 0.5) / inc);
-                    if (p1 < 0) {
-                        p1 += 1;
-                        const double t = (p1 - 1) / inc;
-                        if (wave == 1) { step(-2, t); if (p1 < w) step(2, (p1 - w) / inc); }
-                        else if (wave == 2) ramp(-8 * inc, t);
-                        else step(2, t);
-                    }
-                }
-                sp = s; ph = p1;
-                d[i] = z + cp;
-                z = naive(p1) + cc;
+                    ph = walk(inc < 0 ? 1 : 0, inc * al, 0);
+                } else ph = walk(ph, inc, 0);
+                sp = s;
+                d[i] = z + add[0];
+                // (the slope a little behind, as the steps are)
+                z = naive(ph) - Corner::LAG * (wave == 1 ? 0.0 : wave == 2 ? (ph < 0.5 ? 4 * inc : -4 * inc) : 2 * inc) + late.a + add[1];
+                late.a = late.b + add[2]; late.b = add[3];
             }
             if (!(ph >= 0 && ph <= 1)) ph = 0;
             k[0] = ph; k[1] = z; k[2] = sp;
@@ -1251,6 +1267,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             const double* hz = xi.x[0];
             const double* rs = xi.x[1];
             double* k = &K[in.b];
+            Twice& ends = *static_cast<Twice*>(xi.p);
             double s1 = k[0], s2 = k[1], s3 = k[2], s4 = k[3], y = k[4];
             const double hard = live ? 1 + 0.5 * juice : 1, soft = live && juice > 0 ? 1 / (1 + 0.46 * juice) : 1; // (JUICE: driven harder, and as loud)
             const double drive = k[5] * hard, w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr; // (4.8 Hz at 48 kHz; a voice's rate is a cycle, its Hz a harmonic)
@@ -1262,16 +1279,18 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
                     c[0] = f; c[1] = r; c[2] = sr;
                     f = !(f >= low) ? low : f > top ? top : f;
                     r = !(r >= 0) ? 0 : r > 1.2 ? 1.2 : r;
-                    // (the feedback is a sample late: the cutoff and the resonance moved to where it then rings in tune)
-                    const double x = f * w, t = tanP(x * 0.5), rho = (1 - t) / (1 + t), r2 = 1 + rho * rho;
+                    // (the feedback is a step late: the cutoff and the resonance moved to where it then rings in tune)
+                    const double x = f * w, x2 = x * x, t = tanP(x * (0.5 + 0.4 * x2)), rho = (1 - t) / (1 + t), r2 = 1 + rho * rho;
                     double xc = x / rho;
                     if (xc > 1.2) xc = 1.2;
                     const double g = tanP(xc);
-                    G = c[3] = g / (1 + g); kf = c[4] = 1.15 * r * r2 * r2;
+                    G = c[3] = g / (1 + g); kf = c[4] = 1.15 * r * r2 * r2 / (1 + x2 * (0.48 - 0.81 * x2));
                 }
-                const double u = a[i] * drive;
+                double u[2], z[2];
+                ends.in(a[i] * drive, u);
                 for (int o = 0; o < 2; ++o) {
-                    const double x0 = tanhD(u - kf * y);
+                    const double x0 = ends.bend(u[o] - kf * (y + 0.5 * (y - ends.before)));
+                    ends.before = y;
                     double v = (x0 - s1) * G;
                     const double y1 = v + s1; s1 = y1 + v;
                     v = (y1 - s2) * G;
@@ -1279,9 +1298,9 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
                     v = (y2 - s3) * G;
                     const double y3 = v + s3; s3 = y3 + v;
                     v = (y3 - s4) * G;
-                    y = v + s4; s4 = y + v;
+                    z[o] = y = v + s4; s4 = y + v;
                 }
-                d[i] = y * soft;
+                d[i] = ends.out(z[0], z[1]) * soft;
             }
             if (std::fabs(s1) < 1e-30) s1 = 0; // (silence in: its memory to nothing, not down among the denormals)
             if (std::fabs(s2) < 1e-30) s2 = 0;
@@ -1296,6 +1315,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             const int q = int(im);
             const double *A = POLES[(q >> 12) & 7], *Z = POLES[8 + ((q >> 15) & 7)];
             double* k = &K[in.b];
+            Twice& ends = *static_cast<Twice*>(xi.p);
             double s1 = k[0], s2 = k[1], s3 = k[2], s4 = k[3], y = k[4];
             const double hard = live ? 1 + 0.5 * juice : 1, soft = live && juice > 0 ? 1 / (1 + 0.46 * juice) : 1;
             const double drive = k[5] * hard, w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr;
@@ -1307,28 +1327,30 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
                     c[0] = f; c[1] = r; c[2] = sr;
                     f = !(f >= low) ? low : f > top ? top : f;
                     r = !(r >= 0) ? 0 : r > 1.2 ? 1.2 : r;
-                    const double x = f * w, t = tanP(x * 0.5), rho = (1 - t) / (1 + t), r2 = 1 + rho * rho;
+                    const double x = f * w, x2 = x * x, t = tanP(x * (0.5 + 0.4 * x2)), rho = (1 - t) / (1 + t), r2 = 1 + rho * rho;
                     double xc = x / rho;
                     if (xc > 1.2) xc = 1.2;
                     const double g = tanP(xc);
-                    G = c[3] = g / (1 + g); kf = c[4] = 1.15 * r * r2 * r2;
+                    G = c[3] = g / (1 + g); kf = c[4] = 1.15 * r * r2 * r2 / (1 + x2 * (0.48 - 0.81 * x2));
                 }
                 t2 = !(t2 >= 0) ? 0 : t2 > 1 ? 1 : t2;
-                const double u = a[i] * drive;
-                double x0 = 0, y1 = 0, y2 = 0, y3 = 0;
+                const double e0 = A[0] + (Z[0] - A[0]) * t2, e1 = A[1] + (Z[1] - A[1]) * t2, e2 = A[2] + (Z[2] - A[2]) * t2, e3 = A[3] + (Z[3] - A[3]) * t2, e4 = A[4] + (Z[4] - A[4]) * t2;
+                double u[2], z[2];
+                ends.in(a[i] * drive, u);
                 for (int o = 0; o < 2; ++o) {
-                    x0 = tanhD(u - kf * y);
+                    const double x0 = ends.bend(u[o] - kf * (y + 0.5 * (y - ends.before)));
+                    ends.before = y;
                     double v = (x0 - s1) * G;
-                    y1 = v + s1; s1 = y1 + v;
+                    const double y1 = v + s1; s1 = y1 + v;
                     v = (y1 - s2) * G;
-                    y2 = v + s2; s2 = y2 + v;
+                    const double y2 = v + s2; s2 = y2 + v;
                     v = (y2 - s3) * G;
-                    y3 = v + s3; s3 = y3 + v;
+                    const double y3 = v + s3; s3 = y3 + v;
                     v = (y3 - s4) * G;
                     y = v + s4; s4 = y + v;
+                    z[o] = e0 * x0 + e1 * y1 + e2 * y2 + e3 * y3 + e4 * y;
                 }
-                const double e0 = A[0] + (Z[0] - A[0]) * t2, e1 = A[1] + (Z[1] - A[1]) * t2, e2 = A[2] + (Z[2] - A[2]) * t2, e3 = A[3] + (Z[3] - A[3]) * t2, e4 = A[4] + (Z[4] - A[4]) * t2;
-                d[i] = (e0 * x0 + e1 * y1 + e2 * y2 + e3 * y3 + e4 * y) * soft;
+                d[i] = ends.out(z[0], z[1]) * soft;
             }
             if (std::fabs(s1) < 1e-30) s1 = 0;
             if (std::fabs(s2) < 1e-30) s2 = 0;
@@ -1452,6 +1474,16 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
                 x0 = x1;
             }
             k[0] = x0;
+            break;
+        }
+        case BCLEAN: {
+            Near& c = *static_cast<Near*>(xi.p);
+            switch (int(im)) {
+            case 0: { const curve::Bend f; for (int i = 0; i < m; ++i) d[i] = c.run(f, a[i]); break; }
+            case 1: { const curve::Cubic f; for (int i = 0; i < m; ++i) d[i] = c.run(f, a[i]); break; }
+            case 2: { const curve::Flat f { std::fabs(kb) }; for (int i = 0; i < m; ++i) d[i] = c.run(f, a[i]); break; }
+            default: { const curve::Fold f; for (int i = 0; i < m; ++i) d[i] = c.run(f, a[i]); break; }
+            }
             break;
         }
         case BLPG: {

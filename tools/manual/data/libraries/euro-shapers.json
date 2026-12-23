@@ -1,0 +1,38 @@
+{
+ "about": "The euro-shapers library holds what a sound in a case goes through: filters, amplifiers, mixers, distortion, modulation, and the way out.",
+ "intro": "`use \"euro-systems\"` brings this library with the others, and the examples here do that.",
+ "guide": [
+  "racks",
+  "filters"
+ ],
+ "functions": {
+  "lowpassgate": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet c = clocks(r, \"CLOCK\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet g = lowpassgate(r, \"GATE\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, g.in1], [c.clock, g.cv1], [g.out1, way.in1]])\nplay(r, 300)"
+  },
+  "amplifiers": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet k = keyed(r, \"KEYS\")\nlet e = envelope(r, \"ENV\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet v = amplifiers(r, \"VCA\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, v.in1], [e.out, v.cv1], [v.out1, way.in1]])\nplay(r, 300)"
+  },
+  "ring": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet osc2 = oscillator(r, \"OSC 2\", 1.4)\nlet x = ring(r, \"RING\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.sine, x.a], [osc2.sine, x.b], [x.out, way.in1]])\nplay(r, 300)"
+  },
+  "mixer4": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet low = oscillator(r, \"LOW OSC\", 0.5)\nlet x = mixer4(r, \"MIXER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, x.in1], [low.pulse, x.in2], [x.out, way.in1]])\nplay(r, 300)"
+  },
+  "stereomixer": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet high = oscillator(r, \"HIGH OSC\", 1.5)\nlet x = stereomixer(r, \"MIXER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, x.in1], [high.saw, x.in2], [x.left, way.in1], [x.right, way.in2]])\nturn(\"MIXER\", \"p1\", \"pan\", -0.7)\nturn(\"MIXER\", \"p2\", \"pan\", 0.7)\nplay(r, 300)"
+  },
+  "scope": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet s = scope(r, \"SCOPE\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.tri, s.input], [s.thru, way.in1]])\nplay(r, 300)"
+  },
+  "output2": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet way = output2(r, \"OUTPUT\")\npatch(osc.saw, way.in1)\nturn(\"OUTPUT\", \"drive\", \"v\", 3)\nplay(r, 300)"
+  },
+  "auxout": {
+   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet k = keyed(r, \"KEYS\")\nlet d = kick(r, \"KICK\")\nlet h = hats(r, \"HATS\")\nlet out = auxout(r, \"AUX OUT\")\npatch(k.gate, d.trig)\npatch(k.gate, h.shut)\npatch(d.out, out.l1)\npatch(h.out, out.l2)\nplay(r, 300)\ngroup.add\ntrack.auxOut t=2 k=1 value=1",
+   "see": [
+    "track.auxOut",
+    "racks"
+   ]
+  }
+ }
+}

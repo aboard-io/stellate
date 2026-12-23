@@ -124,11 +124,13 @@ if (wants('alias')) {
   const V = (o, more = [], w = []) => [[['v', 'VCO', { hz: 1 }], ...more], [...w, ...BOTH(o)]];
   const cases = [
     ['saw', V('v'), -45], ['ladder', [[['v', 'VCO', { hz: 1 }], ['l', 'LADDER', { hz: 12, res: 0.6, drive: 4 }]], [['v', 0, 'l', 0], ...BOTH('l')]], -45],
+    ['ladder.sine', [[...TONE, ['l', 'LADDER', { hz: 12000, res: 0.6, drive: 4 }]], [...KEY, ['ph', 0, 'l', 0], ...BOTH('l')]], -45],
     ['drive', [[...TONE, ['d', 'DRIVE', { drive: 6 }]], [...KEY, ['ph', 0, 'd', 0], ...BOTH('d')]], -45], ['output', [[...TONE, ['d', 'SATURATE']], [...KEY, ['ph', 0, 'd', 0], ...BOTH('d')]], -45],
     ['clip', [[...TONE, ['g', 'GAIN', { amt: 4 }], ['d', 'CLIP', { level: 1 }]], [...KEY, ['ph', 0, 'g', 0], ['g', 0, 'd', 0], ...BOTH('d')]], -45], ['fold', [[...TONE, ['d', 'FOLD', { fold: 4 }]], [...KEY, ['ph', 0, 'd', 0], ...BOTH('d')]], -45],
-    ['sync', [[['v', 'VCO', { hz: 1 }], ['w', 'VCO', { hz: 1.6 }]], [['v', 0, 'w', 'sync'], ...BOTH('w')]], -45], ['fm', [[...TONE, ['w', 'VCO', { hz: 1, depth: 2 }]], [...KEY, ['ph', 0, 'w', 'fm'], ...BOTH('w')]], -45],
+    ['pulse', [[['v', 'VCO', { hz: 1 }]], [['v', 'pulse', 'out', 'L'], ['v', 'pulse', 'out', 'R']]], -45], ['tri', [[['v', 'VCO', { hz: 1 }]], [['v', 'tri', 'out', 'L'], ['v', 'tri', 'out', 'R']]], -45],
+    ['sync', [[['v', 'VCO', { hz: 1 }], ['w', 'VCO', { hz: 1.6 }]], [['v', 0, 'w', 'sync'], ...BOTH('w')]], -45], ['sync.pulse', [[['v', 'VCO', { hz: 1 }], ['w', 'VCO', { hz: 1.6 }]], [['v', 0, 'w', 'sync'], ['w', 'pulse', 'out', 'L'], ['w', 'pulse', 'out', 'R']]], -45], ['fm', [[...TONE, ['w', 'VCO', { hz: 1, depth: 2 }]], [...KEY, ['ph', 0, 'w', 'fm'], ...BOTH('w')]], -45],
   ];
-  for (const [name, [n, w], lim] of cases) for (const note of [88, 107]) { const y = (await hear(rack(n, w), { note })).L; atMost('alias.rack.' + name + '.' + note, strange(y, hz(note)), lim, 'dB', { saw: 'a saw', ladder: 'a saw through a ladder driven 4x', drive: 'a sine into DRIVE at 6', output: "a sine of 1 into the OUTPUT's ceiling", clip: 'a sine clipped hard, 4 times over', fold: 'a sine folded 4 times', sync: 'a saw at 1.6 synced to another', fm: 'a saw, its pitch moved by a sine as fast' }[name] + ' at ' + hz(note).toFixed(0) + ' Hz: what is on none of its harmonics', true); }
+  for (const [name, [n, w], lim] of cases) for (const note of [88, 107]) { const y = (await hear(rack(n, w), { note })).L; atMost('alias.rack.' + name + '.' + note, strange(y, hz(note)), lim, 'dB', { saw: 'a saw', pulse: 'a square', tri: 'a triangle', 'sync.pulse': 'a square at 1.6 synced to a saw', ladder: 'a saw through a ladder driven 4x', 'ladder.sine': 'a sine through a ladder driven 4x', drive: 'a sine into DRIVE at 6', output: "a sine of 1 into the OUTPUT's ceiling", clip: 'a sine clipped hard, 4 times over', fold: 'a sine folded 4 times', sync: 'a saw at 1.6 synced to another', fm: 'a saw, its pitch moved by a sine as fast' }[name] + ' at ' + hz(note).toFixed(0) + ' Hz: what is on none of its harmonics', true); }
 }
 
 // ================================================================ 4. a cable that makes a loop

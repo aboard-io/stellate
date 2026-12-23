@@ -2,7 +2,7 @@
 
 <!-- reference -->
 
-THE MATRIX SYSTEMS: a main cabinet and two wings, each built by one word and left with every slider off but the way out.
+The matrix-systems library builds whole matrix cabinets: a main cabinet and two wings. It brings all the modules with it.
 
 ```text
 use "matrix-systems"
@@ -10,16 +10,18 @@ use "matrix-systems"
 
 It brings in [`matrix-sound`](lib-matrix-sound.md), [`matrix-control`](lib-matrix-control.md), and their functions work too.
 
+A cabinet starts with every slider off but the one to the way out. Each cabinet is a row of the rack with lines of its own, and `linked` joins a line to the cabinet under it.
+
 Table: Functions of matrix-systems
 
 | Function | What it does |
 | --- | --- |
-| [`at`](#at) | A module's node by its name and its part: at("1004 OSC 1", "tune"). |
-| [`turn`](#turn) | A setting of a module by its name: turn("1006 FILTAMP", "cut", "v", 3). |
-| [`maincabinet`](#maincabinet) | THE MAIN CABINET: the keyboard, two 1004s, the 1016, the 1005, the 1047, the 1006, the 1003, the 1036, the stereo mixer and the way out. |
-| [`sequencewing`](#sequencewing) | THE FIRST WING, added to C on the next row: the 1027, the 1050 and the 1033. |
-| [`voicewing`](#voicewing) | THE SECOND WING: the 1023, two 1045 voices, a second 1005 and 1006. |
-| [`plainvoice`](#plainvoice) | The plain voice most patches start from. |
+| [`at`](#at) | Gives the id of a node from the name of its module and its part. |
+| [`turn`](#turn) | Turns a knob of a module that is in the rack already. |
+| [`maincabinet`](#maincabinet) | Builds the main cabinet in a rack: a keyboard, two oscillators, noise, a modulator, two filters, envelopes, sample and hold, a mixer and the way out. |
+| [`sequencewing`](#sequencewing) | Adds a second cabinet under the first, with a sequencer, a mixer that is a sequencer too, and two delayed envelopes. |
+| [`voicewing`](#voicewing) | Adds a cabinet with a pair of oscillators, two whole voices, a second modulator and a second filter. |
+| [`plainvoice`](#plainvoice) | Patches the plain voice that most sounds start from: the oscillators through the ladder filter and its amplifier, with an envelope on each. |
 
 ## at
 
@@ -27,14 +29,27 @@ Table: Functions of matrix-systems
 at(name, p)
 ```
 
-A module's node by its name and its part: at("1004 OSC 1", "tune").
+Gives the id of a node from the name of its module and its part.
 
 Table: Parameters of at
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `name` |  |  |
-| `p` |  |  |
+| `name` | string | The name on the faceplate. |
+| `p` | string | The name of the node inside the module. |
+
+Returns: (string) The id of the node.
+
+```spl alone
+use "matrix-systems"
+say at("1004 OSC 1", "tune")
+```
+
+```result
+1004osc1.tune
+```
+
+See also: [`turn`](lib-matrix-systems.md#turn), [`set`](lib-racks.md#set).
 
 ## turn
 
@@ -42,16 +57,36 @@ Table: Parameters of at
 turn(name, p, param, value)
 ```
 
-A setting of a module by its name: turn("1006 FILTAMP", "cut", "v", 3).
+Turns a knob of a module that is in the rack already.
 
 Table: Parameters of turn
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `name` |  |  |
-| `p` |  |  |
-| `param` |  |  |
-| `value` |  |  |
+| `name` | string | The name on the faceplate. |
+| `p` | string | The name of the node inside the module. |
+| `param` | string | The setting of the node, such as "v", "amt" or "hz". |
+| `value` | number | The value, in the numbers of the module. |
+
+```spl alone
+use "matrix-systems"
+track.select t=2
+let r = rack("MAIN")
+let c = maincabinet(r)
+plainvoice(c, [c.osc1.saw])
+turn("1006 FILTAMP", "cut", "v", 3)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+and 4 more changes
+```
+
+See also: [`at`](lib-matrix-systems.md#at), [`set`](lib-racks.md#set).
 
 ## maincabinet
 
@@ -59,13 +94,36 @@ Table: Parameters of turn
 maincabinet(r)
 ```
 
-THE MAIN CABINET: the keyboard, two 1004s, the 1016, the 1005, the 1047, the 1006, the 1003, the 1036, the stereo mixer and the way out.
+Builds the main cabinet in a rack: a keyboard, two oscillators, noise, a modulator, two filters, envelopes, sample and hold, a mixer and the way out.
 
 Table: Parameters of maincabinet
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+
+Returns: (map) The modules by short names: `keys`, `osc1`, `osc2`, `noise`, `ring`, `multi`, `filt`, `env`, `hold`, `mix` and `out`.
+
+> **Note:** Line 10 above the modules goes to the way out from the start.
+
+```spl alone
+use "matrix-systems"
+track.select t=2
+let r = rack("MAIN")
+let c = maincabinet(r)
+plainvoice(c, [c.osc1.saw, c.osc2.square])
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+and 4 more changes
+```
+
+See also: [`plainvoice`](lib-matrix-systems.md#plainvoice), [`sequencewing`](lib-matrix-systems.md#sequencewing).
 
 ## sequencewing
 
@@ -73,14 +131,37 @@ Table: Parameters of maincabinet
 sequencewing(r, c)
 ```
 
-THE FIRST WING, added to C on the next row: the 1027, the 1050 and the 1033.
+Adds a second cabinet under the first, with a sequencer, a mixer that is a sequencer too, and two delayed envelopes.
 
 Table: Parameters of sequencewing
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `c` |  |  |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `c` | map | The cabinet that `maincabinet` returned. It gains `seq`, `mixseq` and `late`. |
+
+```spl alone
+use "matrix-systems"
+track.select t=2
+let r = rack("MAIN")
+let c = maincabinet(r)
+sequencewing(r, c)
+plainvoice(c, [c.osc1.saw])
+linked(0, "below", 3)
+control(3, [c.seq.rowa, c.osc1.fm2])
+steps("1027 SEQUENCER", "a", [0, 0.25, 0.5, 1])
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+and 4 more changes
+```
+
+See also: [`voicewing`](lib-matrix-systems.md#voicewing), [`linked`](lib-matrix.md#linked).
 
 ## voicewing
 
@@ -88,14 +169,35 @@ Table: Parameters of sequencewing
 voicewing(r, c)
 ```
 
-THE SECOND WING: the 1023, two 1045 voices, a second 1005 and 1006.
+Adds a cabinet with a pair of oscillators, two whole voices, a second modulator and a second filter.
 
 Table: Parameters of voicewing
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `c` |  |  |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `c` | map | The cabinet that `maincabinet` returned. It gains `pair`, `voice1`, `voice2`, `ring2` and `filt2`. |
+
+```spl alone
+use "matrix-systems"
+track.select t=2
+let r = rack("MAIN")
+let c = maincabinet(r)
+voicewing(r, c)
+sound(10, [c.voice1.voice])
+linked(0, "above", 10)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+and 4 more changes
+```
+
+See also: [`sequencewing`](lib-matrix-systems.md#sequencewing), [`linked`](lib-matrix.md#linked).
 
 ## plainvoice
 
@@ -103,11 +205,36 @@ Table: Parameters of voicewing
 plainvoice(c, sources)
 ```
 
-The plain voice most patches start from. On the upper matrix, line 1 takes the sources into the 1006 and line 10 goes out. On the lower matrix, line 1 takes the first envelope to the amplifier and line 2 the second to the cutoff.
+Patches the plain voice that most sounds start from: the oscillators through the ladder filter and its amplifier, with an envelope on each.
 
 Table: Parameters of plainvoice
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `c` |  |  |
-| `sources` |  |  |
+| `c` | map | The cabinet that `maincabinet` returned. |
+| `sources` | list | The outputs of the oscillators to use. |
+
+> **Note:** It uses lines 1 and 10 above the modules, and lines 1 and 2 below.
+
+```spl alone
+use "matrix-systems"
+track.select t=2
+let r = rack("MAIN")
+let c = maincabinet(r)
+plainvoice(c, [c.osc1.saw, c.osc2.pulse])
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+and 4 more changes
+```
+
+See also: [`maincabinet`](lib-matrix-systems.md#maincabinet), [`sound`](lib-matrix.md#sound).
+
+## Related topics
+
+- [Modular racks](../racks.md)

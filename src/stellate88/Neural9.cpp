@@ -70,9 +70,16 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
         if ((P.micPair || mic.ready) && Capture::supports(type))
             mic.prepare(P,type,P.ops[k].wave,v.note,float(engine.sr));
     }
+    // (RackOuts.h) the AUX OUTs of the rack this voice plays that go to a GROUP: a bit each, and the voice's part of their buses
+    const int auxGo = engine.voiceOut == nullptr && v.pad < 0 ? engine.auxRoute[v.t] : 0;
+    RackOuts::Voice* av = auxGo ? engine.auxVoice(v) : nullptr;
+    RackOuts* auxBus = av ? engine.rackOuts[v.t].get() : nullptr;
+    if (av && av->on) for (int k = 0; k < 4; ++k) if (blk.program[k] == K::LiveTable) for (Juice& q : av->juice) q.set(engine.cur->song.waveJuice[size_t(P.ops[size_t(k)].liveProg)], float(engine.sr));
     for (int j = 0; j < n; ++j) {
         s88SetBlockSampleIdx(i + j);
         float L = 0, R = 0;
+        int auxed = 0;          // (this sample: the outputs with something of their own)
+        float ax[2 * auxOuts];
         float curRaw[4] = {}, contact[4] = {};
         for (int k = 0; k < 4; ++k) {
             const Op& o = P.ops[size_t(k)];
@@ -192,8 +199,30 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 s.live->setRate(inc > 1e-9 ? 1 / inc : 1e9);
                 float l = 0, r = 0;
                 s.live->run(&x, &x, &l, &r, 1, kn, 120, 0, 0);
+                if (const unsigned has = s.live->prog().aux) {
+                    const float* q = s.live->auxOut + 8;
+                    for (int p = 0; p < auxOuts; ++p) {
+                        if (!(has & RackOuts::pair(p))) continue;
+                        if (av && ((auxGo >> p) & 1) && A.out[k] && !ring) { ax[2 * p] = q[2 * p]; ax[2 * p + 1] = q[2 * p + 1]; auxed |= 1 << p; }
+                        else { if (std::isfinite(q[2 * p])) l += q[2 * p]; if (std::isfinite(q[2 * p + 1])) r += q[2 * p + 1]; } // (no GROUP: into the main output)
+                    }
+                }
                 const float loud = engine.cur->song.waveGain[size_t(o.liveProg)];
                 s.liveG = s.liveG < 0 ? loud : s.liveG + (loud - s.liveG) * 0.0008f; // (a rack made as loud as it was: no step)
+                if (auxed) { // (as the main output below, each with a hardware and a high-pass of its own)
+                    if (!av->on) av->reset(s.juice);
+                    const bool two = engine.cur->song.waves[size_t(o.liveProg)].wide;
+                    const float down = float(1 - 2 * PI * 5 / engine.sr);
+                    for (int c = 0; c < 2 * auxOuts; ++c) {
+                        if (!((auxed >> (c >> 1)) & 1)) continue;
+                        if (!two && (c & 1)) { av->juice[c] = av->juice[c - 1]; av->x[c] = av->x[c - 1]; av->y[c] = av->y[c - 1]; }
+                        else {
+                            const float w = av->juice[c].tick(std::isfinite(ax[c]) ? clampf(ax[c] * s.liveG, -4, 4) : 0.f), h = w - av->x[c] + av->y[c] * down;
+                            av->x[c] = w; av->y[c] = std::fabs(h) < 1e-20f ? 0.f : h;
+                        }
+                        ax[c] = av->y[c] * opLv[k] * ((c & 1) ? 1 + opPan[k] : 1 - opPan[k]);
+                    }
+                }
                 const bool parting = !s.liveWide && r != l && engine.cur->song.waves[size_t(o.liveProg)].wide;
                 if (parting) { s.liveWide = true; s.juiceR = s.juice; s.liveXR = s.liveX; s.liveYR = s.liveY; } // (the same as the left until the first sample that differs)
                 const float y = s.juice.tick(std::isfinite(l) ? clampf(l * s.liveG, -4, 4) : 0.f);
@@ -316,10 +345,10 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                     engine.woodBuf[size_t((v.t * numOps + k) * engine.maxBlock + i + j)] += .5f * (ol + or_) * vlev * .3f * (v.fadeStep > 0 ? v.fade : 1.f);
                     ol = or_ = 0;
                 }
-                // Per-Instance Split Routing: route individual INST 1–4 directly to a dedicated Submix DSP-88 card!
-                if (o.out > 0 && o.out <= engine.cur->song.nGroups && engine.voiceOut == nullptr && !engine.groupBuf.empty()) {
+                // an operator that goes to a GROUP by itself (Engine::mixOps)
+                if (o.out > 0 && o.out <= engine.cur->song.nGroups && engine.voiceOut == nullptr && ((engine.opRoute[v.t] >> (o.out - 1)) & 1)) {
                     const float sg = vlev * 0.3f * (v.fadeStep > 0 ? v.fade : 1.f);
-                    float* gL = &engine.groupBuf[size_t((o.out - 1) * 2 * engine.maxBlock)];
+                    float* gL = engine.opSide(v.t, o.out - 1);
                     const int gix = i + j;
                     gL[gix] += ol * sg;
                     gL[gix + engine.maxBlock] += or_ * sg;
@@ -408,6 +437,12 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
         if (std::fabs(R) < 1e-20f) R = 0;
         outL[ix] += L;
         outR[ix] += R;
+        if (auxed) {
+            for (int c = 0; c < 2 * auxOuts; ++c) av->last[c] = 0;
+            for (int p = 0; p < auxOuts; ++p) if ((auxed >> p) & 1)
+                for (int c = 0; c < 2; ++c) { const float q = ax[2 * p + c] * gain; av->last[2 * p + c] = q; auxBus->side(p, c, engine.maxBlock)[ix] += q; }
+            av->last[2 * auxOuts] = L; av->last[2 * auxOuts + 1] = R;
+        }
         const float a = std::fabs(L) + std::fabs(R);
         if (a > peak) peak = a;
     }

@@ -184,11 +184,15 @@ class Writer {
   }
 }
 
+/** a song's takes and its own samples, put in an engine @param {any} eng @param {{media?:any[], samples?:any[]}} job */
+function carryIn(eng, job) {
+  for (const { id, pcm, ...meta } of job.media || []) for (let k = 0, l = Array.isArray(pcm) ? pcm : [pcm]; k < l.length; ++k) if (eng.call('audioPut', id, { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < l.length ? { open: 1 } : {}) }, l[k]) !== id) throw new Error('could not load the take ' + (meta.name || id));
+  for (const s of job.samples || []) { const i = eng.call('importPcm', s.pcm, s.rate, s.name); if (i >= 0 && s.zone) eng.call('sampleZone', i, s.zone); }
+}
 /** the song ready in an engine: its takes and its own samples in it, a second of silence run (an engine new to a song
  * glides to its tempo) @param {any} eng @param {ExportJob} job */
 function load(eng, job) {
-  for (const { id, pcm, ...meta } of job.media || []) for (let k = 0, l = Array.isArray(pcm) ? pcm : [pcm]; k < l.length; ++k) if (eng.call('audioPut', id, { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < l.length ? { open: 1 } : {}) }, l[k]) !== id) throw new Error('could not load the take ' + (meta.name || id));
-  for (const s of job.samples || []) { const i = eng.call('importPcm', s.pcm, s.rate, s.name); if (i >= 0 && s.zone) eng.call('sampleZone', i, s.zone); }
+  carryIn(eng, job);
   const song = JSON.parse(JSON.stringify(job.song));
   if (job.midi === 'played') (song.tracks || []).forEach((/** @type {any} */ t, /** @type {number} */ k) => { if (t.mode !== 4) { t.midiPort = 1 + (k >> 4); t.midiOutCh = 1 + k % 16; } });
   if (eng.call('setSong', JSON.stringify(song)) !== true) throw new Error('the engine would not take the song');
@@ -312,5 +316,5 @@ function packed(r, job) {
   return { name: one ? names[0] : r.name + '.zip', blob, files: names, seconds: r.seconds, took: r.took, peak: f ? f.peak : 0, over: f ? f.over : 0 };
 }
 
-root.S88Export = { packed, FORMATS, BLOCK, PPQ, safe, wavHeader, encoder, crc32, zip, midiFile, midiFromSong, midiFromEvents, conductor, stepAt, openEngine, load, render, folder };
+root.S88Export = { carryIn, packed, FORMATS, BLOCK, PPQ, safe, wavHeader, encoder, crc32, zip, midiFile, midiFromSong, midiFromEvents, conductor, stepAt, openEngine, load, render, folder };
 })(typeof globalThis !== 'undefined' ? globalThis : /** @type {any} */ (self));

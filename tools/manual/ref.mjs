@@ -12,6 +12,7 @@ import { COMMAND_PAGES, facts, root } from './facts.mjs';
 import { diff, machine } from './machine.mjs';
 import { index as bookIndex } from '../docs_index.mjs';
 import { controls } from './controls.mjs';
+import * as modules from './modules.mjs';
 
 const DATA = join(root, 'tools/manual/data'), OUT = join(root, 'ui/docs/ref');
 const read = (f, or = {}) => (existsSync(join(DATA, f)) ? JSON.parse(readFileSync(join(DATA, f), 'utf8')) : or);
@@ -102,10 +103,14 @@ export async function pages() {
     page('functions', 'Built-in functions', need('page', 'functions', W.about, ''), body.concat(relatedPages(W, chapters))); }
   /** a function's entry: a built-in one's or a library's */
   async function entry(f, w, d, kind, id, lib) {
+    // a module that ADD MODULE offers says what it does over its def; its jacks and knobs are read from one that is made
+    const M = d && !w.about && d.module, name = M && modules.nameOf(M.title), shape = M ? await modules.made(lib, modules.callOf(f, M.args, name), name) : w.panel ? await modules.made(lib, w.panel.call, w.panel.name) : null;
+    if (M) w = { ...w, about: 'Adds the module ' + name + '. ' + d.comment, returns: w.returns || (shape.jacks.length ? 'a map of its jacks' : ''), example: w.example || modules.example(lib, f, M.args, name, M.group, shape) };
     const ps = d ? d.params : Object.keys(w.params || {}), body = ['## ' + f, '', '```text', w.syntax || f + '(' + ps.join(', ') + ')', '```', '', need(kind, id, w.about, d && d.comment), ''];
     if (d) over('parameter of ' + id, w.params, new Set(ps));
-    if (ps.length) body.push(...rows('Parameters of ' + f, ['Parameter', 'Type', 'Description'], ps.map(p => { const x = (w.params || {})[p] || (words.args['()' + p] || ''), m = /^\(([^)]*)\)\s*(.*)$/.exec(x); return ['`' + p + '`', m ? m[1] : '', need('parameter', id + ' ' + p, m ? m[2] : x, '')]; })));
+    if (ps.length) body.push(...rows('Parameters of ' + f, ['Parameter', 'Type', 'Description'], ps.map(p => { const x = (w.params || {})[p] || (d && F.libraries[lib].modular && words.args['()' + p] || ''), m = /^\(([^)]*)\)\s*(.*)$/.exec(x); return ['`' + p + '`', m ? m[1] : '', need('parameter', id + ' ' + p, m ? m[2] : x, '')]; })));
     if (w.returns) body.push('Returns: ' + stop(w.returns), ''); else if (kind === 'function') miss.push(['returns', id, now]);
+    if (shape) for (const t of modules.tables(f, shape)) body.push(...rows(...t));
     if (w.errors) body.push('Errors: ' + stop(w.errors), '');
     for (const n of w.notes ? [].concat(w.notes) : []) body.push('> **Note:** ' + stop(n), '');
     if (w.why) body.push('This function has no example here. ' + stop(w.why), ''); else body.push(...await example(w.example, (lib ? lib + ' ' : '') + f)); body.push(...related(w.see || [], id)); return body;

@@ -375,7 +375,7 @@ song.name: was "UNTITLED", now "HOUSE 88"
 song.bpm: was 120, now 125
 song.swing: was 50, now 55
 song.key: was 0, now 9
-and 28 more changes
+and 29 more changes
 ```
 
 See also: [`band.another`](cmd-band.md#band-another), [`band.newSong`](cmd-band.md#band-newsong), [Generative music](../generative.md).
@@ -400,7 +400,7 @@ song.name: was "HOUSE 88", now "UNTITLED"
 song.bpm: was 125, now 120
 song.swing: was 55, now 50
 song.key: was 9, now 0
-and 28 more changes
+and 29 more changes
 ```
 
 See also: [`band.newSong`](cmd-band.md#band-newsong), [`band.mixIn`](cmd-band.md#band-mixin).

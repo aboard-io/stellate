@@ -119,7 +119,7 @@ machine.dac value="8-BIT"
 ```
 
 ```result
-song.machine.dac: added "8-BIT"
+song.machine: added {"dac":"8-BIT"}
 ```
 
 See also: [`track.dac`](cmd-track.md#track-dac), [`machine.led`](cmd-view.md#machine-led), [Ageing and loss](../aging.md).

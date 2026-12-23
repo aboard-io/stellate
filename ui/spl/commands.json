@@ -1197,6 +1197,7 @@
 "text.type":[],
 "track.add":["mode"],
 "track.addPreset":["kind","name"],
+"track.auxOut":["k","t","value"],
 "track.clock":["value"],
 "track.dac":["value"],
 "track.div":["value"],

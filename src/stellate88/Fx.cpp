@@ -49,7 +49,7 @@ FxSlotProc::~FxSlotProc() = default;
 
 void FxSlotProc::prepare(double rate) {
     sr = rate;
-    bend.prepare(sr);
+    for (Near& b : bend) b.reset();
     // the reverbs and echoes (Reverb.cpp)
     if (!verb) verb = std::make_unique<Reverb>();
     if (!echo) echo = std::make_unique<Echo>();
@@ -83,7 +83,7 @@ void FxSlotProc::reset() {
     for (auto& d : dl) d.clear();
     for (auto& d : ens) d.clear();
     tone.reset();
-    bend.reset();
+    for (Near& b : bend) b.reset();
     lp2.reset();
     for (auto& b : aps) b.reset();
     phFb[0] = phFb[1] = 0;
@@ -283,9 +283,7 @@ void FxSlotProc::run(const float* inL, const float* inR, float* outL, float* out
             if (--holdN <= 0) {
                 holdN = every;
                 if (!crusher) { // (the crusher's folding is its sound; the drive's is not)
-                    float dry[2];
-                    bend.run(curve::Tanh(), io, io, drive, 0, hold, dry);
-                    hold[0] *= bite; hold[1] *= bite;
+                    for (int c = 0; c < 2; ++c) hold[c] = float(bend[c].run(curve::Bend(), double(io[c]) * drive)) * bite;
                 } else
                 for (int c = 0; c < 2; ++c) {
                     float x = fastTanh(clampf(io[c], -1, 1) * drive) * bite;
@@ -296,7 +294,6 @@ void FxSlotProc::run(const float* inL, const float* inR, float* outL, float* out
             outL[i] = tone.run(hold[0], 0) * gain;
             outR[i] = tone.run(hold[1], 1) * gain;
         }
-        if (!crusher) bend.flush();
         return;
     }
     default:

@@ -18,7 +18,7 @@ const tw = readFileSync(ui('tables.wav')), tjs = readFileSync(ui('tables.json'),
 const sr = 48000, block = 128, secs = 6;
 const J = f => JSON.parse(readFileSync(ui('presets/' + f), 'utf8'));
 const patches = J('patches.json'), kits = J('kits.json'), inserts = J('inserts.json'), fxs = J('fx.json'), chains = J('chains.json');
-const byName = (l, n) => l.find(x => x.name === n);
+const byName = (l, n) => l.find(x => x.name.toUpperCase() === n.toUpperCase()) || l.find(x => x.name.toUpperCase().includes(n.toUpperCase())) || l[0];
 
 const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
 const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };

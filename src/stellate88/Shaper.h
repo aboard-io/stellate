@@ -10,6 +10,9 @@
 //            straight down again is an allpass, so a dry signal taken through beside the wet one is in phase with it at
 //            every frequency, and MIX does not comb
 //   Shaper   two channels through one curve, with their dry
+//   Near     one channel a sample a call, for a rack's voice, where a cable may come round again and a dry cord run beside:
+//            the same two ideas, 0.6 of a sample late in place of 3.75
+//   Corner   an oscillator's steps and corners, which have the same trouble and need no higher rate
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -87,7 +90,132 @@ struct Excite {
     inline simd::d4 F(simd::d4 x) const { return odd * Soft::F(x); }
     inline simd::d4 plus(simd::d4 x) const { return even * (x * x / (1 + x * x)); }
 };
+// ---- a rack's four (Near): the drive's tanh as Tanh has it, F summed by pairs (it is waited on: a sum in a row is slow)
+struct Bend {
+    template <class T> static inline T sum(T t) { // Tanh's polynomial
+        const T u = t * t, v = u * u, w = v * v;
+        return (((12.348298075653 + -50.344641951610 * t) + (307.84724422706 + -1810.1201256653 * t) * u) + ((8771.7698284571 + -32653.079473057 * t) + (90769.805824312 + -186151.92800126 * t) * u) * v)
+             + (((278852.33424334 + -300342.66024310 * t) + (226009.04067697 + -112639.44181083 * t) * u) + (33378.248367465 + -4449.5432293733 * t) * v) * w;
+    }
+    static inline simd::d4 f(simd::d4 x) { return Tanh::f(x); }
+    static inline simd::d4 F(simd::d4 x) {
+        const simd::d4 a = simd::abs(x), m = simd::sel(a < 4.97, a, all(4.97)), t = m * m * (1 / (4.97 * 4.97));
+        return t * sum(t) + (a - m);
+    }
+    static inline double f(double x) { x = x < 4.97 ? x : 4.97; x = x > -4.97 ? x : -4.97; const double u = x * x; return x * (135135 + u * (17325 + u * (378 + u))) / (135135 + u * (62370 + u * (3150 + u * 28))); }
+    static inline double F(double x) { const double a = std::fabs(x), m = a < 4.97 ? a : 4.97, t = m * m * (1 / (4.97 * 4.97)); return t * sum(t) + (a - m); }
+};
+// x - 4/27 x^3, held from 1.5 on
+struct Cubic {
+    static inline simd::d4 f(simd::d4 x) { x = hold(x, 1.5); return x * (1 - x * x * (4.0 / 27)); }
+    static inline simd::d4 F(simd::d4 x) { const simd::d4 a = simd::abs(x), m = simd::sel(a < 1.5, a, all(1.5)), u = m * m; return u * (0.5 - u * (1.0 / 27)) + (a - m); }
+};
+// cut flat at TOP
+struct Flat {
+    double top = 1;
+    inline simd::d4 f(simd::d4 x) const { return hold(x, top); }
+    inline simd::d4 F(simd::d4 x) const { const simd::d4 a = simd::abs(x), m = simd::sel(a < top, a, all(top)); return m * m * 0.5 + top * (a - m); }
+};
+// turned back at 1 and -1, for as long as it takes
+struct Fold {
+    static inline simd::d4 place(simd::d4 x) { const simd::d4 t = (x + 1) * 0.25; return t - simd::floor(t); }
+    static inline simd::d4 f(simd::d4 x) { const simd::d4 t = place(x); return simd::sel(t < 0.5, 4 * t - 1, 3 - 4 * t); }
+    static inline simd::d4 F(simd::d4 x) { const simd::d4 t = place(x); return simd::sel(t < 0.5, 4 * (2 * t * t - t), 4 * (3 * t - 2 * t * t - 1)); }
+};
 } // namespace curve
+
+// One channel through a curve, a sample a call. The three points between the last sample and this one are drawn from five
+// samples (none to come, so nothing is waited for); the curve's mean over each quarter step, as Shaper's; and back down by 16
+// weights. Both sets are least squares fits that trade what no ear is owed (over 20 kHz) for a short wait: 0.6 of a sample
+// in all, level within 0.05 dB to 5 kHz and 0.5 dB to 20 at 48 kHz. (The curve averaged a sample at a time is
+// half a sample late, and 12 dB cleaner than nothing; this is 25 to 40.) A signal that stands still comes out as the curve
+// has it, exactly: a control may go through. No memory longer than nine samples, so a bad number is gone by then
+struct Near {
+    void reset() { met = false; }
+    template <class C> double run(const C& c, double x) {
+        x = std::fabs(x) < 1e6 ? std::fabs(x) < 1e-30 ? 0 : x : x > 0 ? 1e6 : x < 0 ? -1e6 : 0; // (a NaN: 0)
+        if (!met) { met = true; still = STILL; x1 = x; }
+        if (x == x1) { if (still >= STILL) return c.f(curve::all(x))[0]; ++still; }
+        else {
+            if (still >= STILL) { x2 = x3 = x4 = px = x1; v0 = v1 = v2 = c.f(curve::all(x1)); } // (it moves again)
+            still = 0;
+        }
+        const simd::d4 q = U0 * x + U1 * x1 + U2 * x2 + U3 * x3 + U4 * x4, y { px, q[0], q[1], q[2] }, step = q - y;
+        const simd::d4 Q = c.F(q), P { c.F(curve::all(px))[0], Q[0], Q[1], Q[2] };
+        const auto near = simd::abs(step) < 1e-4; // (the mean is the middle's: no digits lost)
+        const simd::d4 mean = simd::any(near) ? simd::sel(near, c.f(0.5 * (q + y)), (Q - P) / simd::sel(near, curve::all(1), step)) : (Q - P) / step;
+        const simd::d4 s = mean * D0 + v0 * D1 + v1 * D2 + v2 * D3;
+        x4 = x3; x3 = x2; x2 = x1; x1 = x; px = q[3];
+        v2 = v1; v1 = v0; v0 = mean;
+        return (s[0] + s[1]) + (s[2] + s[3]);
+    }
+
+private:
+    static constexpr int STILL = 9;
+    static constexpr simd::d4 U0 { 0.138584296421, 0.357788163488, 0.650686558334, 1 }, U1 { 1.03012301118, 0.868561009913, 0.514724041378, 0 }, U2 { -0.243062081465, -0.334152540833, -0.24835587391, 0 },
+        U3 { 0.099393617527, 0.145533644475, 0.112985870373, 0 }, U4 { -0.025038843663, -0.037730277043, -0.030040596175, 0 };
+    static constexpr simd::d4 D0 { 0.300719906793, 0.250299905989, 0.180533229258, 0.10441639245 }, D1 { -0.107033897765, 0.004014289386, 0.113857034228, 0.202501611897 },
+        D2 { 0.06708629208, 0.000966991006, -0.048631164873, -0.068876015018 }, D3 { -0.037072301433, -0.00527456394, 0.016991244569, 0.025501045373 };
+    simd::d4 v0 = {}, v1 = {}, v2 = {};
+    double x1 = 0, x2 = 0, x3 = 0, x4 = 0, px = 0;
+    int still = 0;
+    bool met = false;
+};
+
+// The two ends of a filter that runs itself twice a sample and bends its own feedback (a rack's ladders): what goes in at the
+// half sample drawn from five samples, the bend averaged over its step, and what comes out brought down by 8 weights, 0.55
+// of a sample late. The mean is half a step late, so the filter hands it its feedback half a step ahead (y + (y - before) / 2)
+// and stays in tune
+struct Twice {
+    void reset() { *this = Twice(); }
+    void in(double x, double* u) {
+        x = std::fabs(x) < 1e6 ? x : x > 0 ? 1e6 : x < 0 ? -1e6 : 0; // (a NaN: 0)
+        if (!met) { met = true; x1 = x2 = x3 = x4 = x; }
+        u[0] = 0.397165754457 * x + 0.798232423318 * x1 - 0.296162058516 * x2 + 0.148871621033 * x3 - 0.048107740292 * x4;
+        u[1] = x;
+        x4 = x3; x3 = x2; x2 = x1; x1 = x;
+    }
+    double bend(double x) {
+        if (!(std::fabs(x) < 1e9)) x = 0;
+        const double Q = curve::Bend::F(x), step = x - px, y = std::fabs(step) < 1e-4 ? curve::Bend::f(0.5 * (x + px)) : (Q - P) / step;
+        px = x; P = Q;
+        return y;
+    }
+    double out(double y0, double y1) {
+        const double s0 = y1 * 0.28752295568 + c * -0.165496630212, s1 = y0 * 0.589875755634 + d * 0.073769283899, s2 = a * 0.341149914435 + e * 0.06329879291, s3 = b * -0.14309291487 + f * -0.047027157476;
+        e = c; f = d; c = a; d = b; a = y1; b = y0;
+        return (s0 + s1) + (s2 + s3);
+    }
+    double before = 0; // (the filter's: its output a step ago)
+
+private:
+    double x1 = 0, x2 = 0, x3 = 0, x4 = 0, px = 0, P = 0, a = 0, b = 0, c = 0, d = 0, e = 0, f = 0;
+    bool met = false;
+};
+
+// A step or a corner in a wave that is drawn a sample at a time (a rack's oscillator), rounded over four samples: what to
+// add to the wave, a sample late, in the sample after the step and the three that follow. The step is the integral of a
+// bump made of four quartics, a least squares fit. Under 20 kHz the bump's level is that of the triangle, two samples wide,
+// that rounds a corner in a polyBLEP (within 0.08 dB to 16 kHz, 0.4 at 20), so a wave has the tone it had with that;
+// round the rate and its multiples, whence a harmonic folds down, it is 15 to 20 dB lower. Its middle is LAG
+// past one sample, where a fit of four samples is at its best (at one sample exactly it is 7 dB worse, and 0.3 later no better),
+// so what stands still between the steps is moved back by LAG too. It goes 4% past a step's end and comes back
+struct Corner {
+    static constexpr double LAG = 0.2;
+    double a = 0, b = 0; // (what is still to be added two samples on, and three)
+    // a step of 1, T of a sample ago; a corner, its slope up by 1
+    static inline simd::d4 step(double t) { return ((((S5 * t + S4) * t + S3) * t + S2) * t + S1) * t + S0; }
+    static inline simd::d4 bend(double t) { return (((((R6 * t + R5) * t + R4) * t + R3) * t + R2) * t + R1) * t + R0; }
+
+private:
+    static constexpr simd::d4 S0 { 0, -0.677996805368, -0.00925622949, -0.012524851183 }, S1 { 0, 0.753116453728, 0.277280384965, -0.038384367847 },
+        S2 { 0.283197500671, 0.075448949518, -0.394074270898, 0.066399259112 }, S3 { -0.181896768659, 0.211636747536, -0.100248703034, 0.013171424522 },
+        S4 { 0.371100554739, -0.595663664116, 0.295639938288, -0.009378899078 }, S5 { -0.150398092119, 0.224202089211, -0.081865971013, -0.019282565526 };
+    static constexpr simd::d4 R0 { 0, 0.298078736987, -0.007066722748, 0.011380633342 }, R1 { 0, -0.677996805368, -0.00925622949, -0.012524851183 },
+        R2 { 0, 0.376558226864, 0.138640192482, -0.019192183924 }, R3 { 0.09439916689, 0.025149649839, -0.131358090299, 0.022133086371 },
+        R4 { -0.045474192165, 0.052909186884, -0.025062175759, 0.003292856131 }, R5 { 0.074220110948, -0.119132732823, 0.059127987658, -0.001875779816 },
+        R6 { -0.025066348686, 0.037367014869, -0.013644328502, -0.003213760921 };
+};
 
 class Shaper {
 public:

@@ -929,7 +929,12 @@
    "params": {
     "fb": "Sets how much goes round again. Below 0 it goes round upside down.",
     "tone": "Sets how bright each repeat is, in hertz.",
-    "tap1": "Sets the level of the first of six places along the line."
+    "tap1": "Sets the level of the first of six places along the line.",
+    "tap2": "Sets the level of the second place along the line.",
+    "tap3": "Sets the level of the third place along the line.",
+    "tap4": "Sets the level of the fourth place along the line.",
+    "tap5": "Sets the level of the fifth place along the line.",
+    "tap6": "Sets the level of the sixth place along the line."
    },
    "see": [
     "dsp:COMB",
@@ -975,6 +980,141 @@
    "see": [
     "dsp:GREATER",
     "dsp:MIX"
+   ]
+  },
+  "SEND": {
+   "about": "Sends a sound out of a rack to the NEURON sound that the rack is a slot of.",
+   "params": {
+    "port": "Picks which of the eight ways out it uses, counted from 0."
+   },
+   "see": [
+    "dsp:RECEIVE",
+    "racks"
+   ]
+  },
+  "RECEIVE": {
+   "about": "Brings a sound into a rack from the NEURON sound that the rack is a slot of.",
+   "params": {
+    "port": "Picks which of the eight ways in it uses, counted from 0."
+   },
+   "see": [
+    "dsp:SEND",
+    "euro-cube:slotsin"
+   ]
+  },
+  "AUX OUT": {
+   "about": "Gives a rack another stereo output, one of four. Each goes to a group that the track chooses, or with the main output of the rack.",
+   "params": {
+    "n": "Picks which of the four outputs it is. Two nodes with one number are added.",
+    "amt": "Multiplies the sound."
+   },
+   "see": [
+    "track.auxOut",
+    "racks"
+   ]
+  },
+  "MODEL": {
+   "about": "Stands for a model of the engine in a rack, such as a bow or a string. The model runs beside the program of the rack.",
+   "params": {
+    "patch": "Picks the NEURON sound when the model is a whole one, counted from 0."
+   },
+   "see": [
+    "design.model",
+    "dsp:MODEL IN",
+    "dsp:MODEL OUT"
+   ]
+  },
+  "MODEL IN": {
+   "about": "Carries a knob and a cable into one input of a model.",
+   "params": {
+    "v": "Sets the value of the input, in its own unit.",
+    "amt": "Sets how far a cable moves the input."
+   },
+   "see": [
+    "dsp:MODEL",
+    "dsp:MODEL OUT"
+   ]
+  },
+  "MODEL OUT": {
+   "about": "Gives one output of a model to the rest of the rack.",
+   "see": [
+    "dsp:MODEL",
+    "dsp:MODEL IN"
+   ]
+  },
+  "JOINT IN": {
+   "about": "Joins a model to another, so that each feels the other, as a string feels a bow. It takes a cable from a **JOINT OUT**.",
+   "params": {
+    "kind": "Sets the type of joint: 0 lets the two ends decide, 1 holds them together, 2 is a spring, and 3 turns movement into force.",
+    "amount": "Sets how firmly the two are joined, from apart at 0 to rigid at 1.",
+    "ratio": "Gives more force for less movement, as a lever does. It matches a light part to a heavy one.",
+    "stiff": "Sets how stiff the spring is.",
+    "loss": "Sets how much energy the spring loses."
+   },
+   "see": [
+    "dsp:JOINT OUT",
+    "dsp:MODEL",
+    "models"
+   ]
+  },
+  "JOINT OUT": {
+   "about": "Offers the place where a model can be joined to another. A cable from it goes to a **JOINT IN**.",
+   "see": [
+    "dsp:JOINT IN",
+    "dsp:MODEL"
+   ]
+  },
+  "PAIR": {
+   "about": "Sets the levels of two sounds. With a cable in one input alone, that sound comes out of both outputs.",
+   "params": {
+    "amt1": "Sets the level of the first sound.",
+    "amt2": "Sets the level of the second sound."
+   },
+   "see": [
+    "dsp:GAIN",
+    "dsp:PAN"
+   ]
+  },
+  "PAN": {
+   "about": "Places a sound between left and right, equally loud all the way.",
+   "params": {
+    "pan": "Sets the place, from -1 at the left to 1 at the right. A signal at **cv** adds to it."
+   },
+   "see": [
+    "dsp:PAIR",
+    "dsp:GAIN"
+   ]
+  },
+  "FLOOR": {
+   "about": "Rounds a signal down to a whole number, which makes steps from a slope.",
+   "see": [
+    "dsp:QUANT",
+    "dsp:STEPS"
+   ]
+  },
+  "GATES": {
+   "about": "Gives a gate from a row of sixteen switches: 1 while a stage that is on plays. Wire **at** from **STEPS** to it.",
+   "params": {
+    "v1": "Switches stage 1 on at 1.",
+    "v2": "Switches stage 2 on at 1.",
+    "v3": "Switches stage 3 on at 1.",
+    "v4": "Switches stage 4 on at 1.",
+    "v5": "Switches stage 5 on at 1.",
+    "v6": "Switches stage 6 on at 1.",
+    "v7": "Switches stage 7 on at 1.",
+    "v8": "Switches stage 8 on at 1.",
+    "v9": "Switches stage 9 on at 1.",
+    "v10": "Switches stage 10 on at 1.",
+    "v11": "Switches stage 11 on at 1.",
+    "v12": "Switches stage 12 on at 1.",
+    "v13": "Switches stage 13 on at 1.",
+    "v14": "Switches stage 14 on at 1.",
+    "v15": "Switches stage 15 on at 1.",
+    "v16": "Switches stage 16 on at 1."
+   },
+   "see": [
+    "dsp:STEPS",
+    "dsp:ROW"
    ]
   }
  },
