@@ -2,20 +2,19 @@
 // which are sliders, the lamps and their colours, the colour of a jack by what it carries, the sections and the small signs
 // printed on the metal. Read from photographs (docs/ux/clusters/rack-faces-sources.txt); nothing here changes a sound.
 // ui/rack-studio.js draws with it, ui/kit/rack.js draws its pictures with it, ui/kit/rack-lamps.js lights the lamps.
+// Which rendered part each cap is, family by family, is ui/kit/rack-dress.js's.
 //
 //   F.of(module)            the module's face (below), its style's own for a module with none
-//   F.worn(graph, look)     true: the song wears a look somebody set, and its colours win; sizes, marks and lamps stay
 //   F.dial(module, knob, d) the control's dial with the sort of control the real panel has
-//   F.size / F.dress        a knob's size; its drawing with the cap, the scale and the numerals
+//   F.size                  a knob's size
 //   F.job / F.hue          the colour of what a brushed panel does; of a control's rendered cap, by what it moves
-//   F.jack / F.sign         a jack's colour; the sign beside it
+//   F.jack / F.signOf       a jack's colour; the sign beside it, as a path 14 by 9
 //   F.lamps(module)         [{of, at: {node, port}, set, col, kind, stage}]: at, the output it follows; set, a switch's state
 //
 // A face: { cap, caps: [[names, cap]], big: names, sort: [[names, 'knob' | 'slider']], cols: [[[title, names, what is printed
 // under it]]], lamps: [[jacks, colour, kind]], jacks: [[names, colour]], tips: [[names, colour]], signs: [[names, sign]] }
 (function (root) {
 'use strict';
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const C = { blue: '#1f62c4', red: '#d8332a', orange: '#ee6a1f', yellow: '#e3b21c', green: '#1f8a5c', white: '#f1f1ee', black: '#17181b', silver: '#d3d6da', violet: '#8f78d8', sky: '#3f97dc', nickel: '#b9bcc2', grey: '#8b9098' };
 const LAMP = { red: '#ff3b30', amber: '#ffb21a', white: '#fff3c4', yellow: '#ffe14a' };
 // a cap: body, its rim, the top over it (its radius a part of the body's), the pointer; shape 'bar' a selector's
@@ -36,8 +35,7 @@ const CAPS = {
 // a Eurorack module's knobs say their own size and cap (design.dial size, cap: docs/EURORACK.md); one that does not wears
 // the cap of the drawer's group it is in
 const GROUP = { VOICE: 'skirt', SOURCE: 'skirt', FILTER: 'navy', SHAPE: 'pale', CONTROL: 'green', SEQUENCE: 'orange', RANDOM: 'violet', MODEL: 'red', UTILITY: 'black', YOURS: 'yellow' };
-const PLATES = { east: { plate: '#0f1012', ink: '#f4f3ee', head: '#0f1012', line: '#f4f3ee', slot: '#4a4d55', cap: '#f1f1ee', acc: '#ffb800', out: '#f4f3ee', outInk: '#0f1012', ring: C.nickel },
-  west: { plate: '#dcdee1', ink: '#17489c', head: '#dcdee1', line: '#2f6fc0', slot: '#101114', cap: C.blue, acc: '#e0572a', out: '#17489c', outInk: '#ffffff', ring: C.nickel } };
+for (const k of Object.keys(CAPS)) CAPS[k].key = k;
 
 const FREQ = /^FREQUENCY$|^SHIFT$/, ALL = /./;
 const osc = [[/SAW/, 'saw'], [/SINE/, 'sine'], [/^(PULSE|SQUARE|MOD SQR)$/, 'square'], [/TRI/, 'tri']];
@@ -98,18 +96,14 @@ const job = m => (JOBS.find(x => x[0].test(names(m))) || [0, '#30343b'])[1];
 const HUES = /** @type {[RegExp, string][]} */ ([[/^FINE|^LEVEL|^GAIN/, 'white'], [/^(TUNE|RATE|FREQ|CUTOFF|TRANSPOSE)/, 'blue'], [/^WIDTH|^PAN|^SAW PULSE/, 'yellow'], [/^PWM|^RES|^DRIVE/, 'orange'], [/^FM|AMT|^MODULATE/, 'violet'],
   [/^SINE|^LAG|^SPEED|^RELEASE/, 'sky'], [/^TRI|^SUSTAIN/, 'green'], [/^SQUARE|^IN \d/, 'silver'], [/^SAW|^ATTACK/, 'red'], [/^PULSE|^DECAY/, 'yellow'], [/^A\d/, 'red'], [/^B\d/, 'yellow'], [/^[CD]\d/, 'sky']]);
 const hue = (m, name) => { const x = HUES.find(q => q[0].test(name)); return x ? C[x[1]] : job(m); };
-const EMPTY = {}, base = { east: { cap: 'skirt' }, west: { cap: 'dial' } };
+const EMPTY = {}, base = { cabinet: { cap: 'skirt' }, east: { cap: 'skirt' }, west: { cap: 'dial' } };
 const names = m => (typeof m === 'string' ? m : (m && m.name) || '');
-const styleOf = m => (/^west/.test((m && (m.face || m.like)) || '') ? 'west' : 'east');
+const styleOf = m => ((/^(west|cabinet)/.exec((m && (m.face || m.like)) || '') || ['east'])[0]);
 const of = m => { const f = FACES.find(x => x[0].test(names(m))); return f ? f[1] : EMPTY; };
 const pick = (list, name) => { const x = list && list.find(q => q[0].test(name)); return x ? x[1] : null; };
 const euro = m => !!m && m.euro != null, said = (m, name) => ((m.knobs || []).find(k => k.name === name) || {}).dial || {};
 const capOf = (m, name) => { if (euro(m)) return CAPS[said(m, name).cap || GROUP[m.euro] || (m.face ? base[styleOf(m)].cap : 'skirt')]; const f = of(m); return CAPS[pick(f.caps, name) || f.cap || base[styleOf(m)].cap]; };
 const tint = (m, name) => { if (euro(m)) { const c = capOf(m, name); return c === CAPS.skirt || c === CAPS.black || c === CAPS.bar ? '#26282d' : c.shape || c === CAPS.dial ? c.body : c.top || c.body; } const f = of(m); return pick(f.tips, name) || f.tint || (styleOf(m) === 'west' ? C.blue : C.white); };
-
-/** the looks a rack ships with stand for the metal itself; one picked by name, or made by hand, is somebody's own */
-const worn = (g, look) => !!(g && g.look) || !!(look && look.name && !/^(BLACK|CREAM)$/.test(look.name));
-const plate = (m, look, own) => { const st = styleOf(m), p = PLATES[st]; if (own && look.metal) return { plate: look.plate, ink: look.ink, head: look.head, line: look.rail, slot: '#30343a', cap: job(m), acc: job(m), out: look.out, outInk: look.outInk, ring: look.ring, metal: true }; return !own ? p : { plate: look.plate, ink: look.ink, head: look.head, line: look.ink, slot: st === 'west' || look.style === 'west' ? '#8f8a7c' : '#5b5f68', cap: st === 'west' ? look.skirt : look.cap, acc: st === 'west' || look.style === 'west' ? '#cf3326' : '#ffb800', out: look.ink, outInk: look.plate, ring: look.ring }; };
 
 function dial(m, k, d) {
   if (euro(m) || d.kind !== 'knob' && d.kind !== 'slider') return d;
@@ -135,33 +129,13 @@ const SIGNS = {
   noise: 'M1,5L2,2L3.5,8L5,1L6.5,6L8,2L9.5,8L11,3L13,6', hump: 'M1,8C2,1 3,1 4,1H10C11,1 12,1 13,8', comb: 'M1,8H13M2,8V6M4.5,8V3M7,8V1M9.5,8V3M12,8V6', wander: 'M1,6C3,2 4,2 6,5S9,9 13,2',
   low: 'M1,2H7C10,2 10,8 13,8', high: 'M1,8C4,8 4,2 7,2H13', band: 'M1,8C5,8 4,1 7,1S9,8 13,8',
 };
-const draw = s => `<svg class="rkf-sign" viewBox="0 0 14 9" width="14" height="9" aria-hidden="true"><path d="${SIGNS[s]}"/></svg>`;
-const sign = (m, name) => { const s = pick(of(m).signs, name); return s ? draw(s) : ''; };
+const signOf = (m, name) => SIGNS[pick(of(m).signs, name)] || '';
 
 /** a scale's number, short enough to print: .001, .5, 440, 2k */
 function short(v, unit) {
   if (unit === 'ms') return short(v / 1000, '');
   const a = Math.abs(v); if (a >= 1000) return Number((v / 1000).toFixed(a >= 10000 ? 0 : 1)) + 'k';
   const s = String(Number(v.toFixed(a >= 10 ? 0 : a >= 1 ? 1 : a >= 0.1 ? 2 : 3))); return s.replace(/^(-?)0\./, '$1.');
-}
-const G = { sm: { c: 17, ring: 13.5, cap: 10 }, md: { c: 24, ring: 20, cap: 15.5 }, lg: { c: 34, ring: 29, cap: 23 } };
-const pt = (c, r, deg) => { const a = (deg - 90) * Math.PI / 180; return [c + r * Math.cos(a), c + r * Math.sin(a)]; };
-const f1 = v => v.toFixed(1);
-/** HTML, a knob of ui/hw-controls.js, with the cap of the real thing, its scale and (unless BARE) its numerals */
-function dress(html, m, name, d, sz, bare, own) {
-  const cap = own ? Object.assign({}, CAPS.skirt, { body: 'var(--rk-skirt)', rim: '#000000', top: 'var(--rk-cap)', ptr: 'var(--rk-ptr)' }) : capOf(m, name), g = G[sz], n = d.names ? 3 : sz === 'lg' ? 13 : 11, at = root.S88HwControls.valueAt;
-  let marks = '', nums = '';
-  for (let i = 0; i < n; i++) { const a = -135 + 270 * i / (n - 1), long = i % (sz === 'lg' ? 2 : 5) === 0, p = pt(g.c, g.ring - 1, a), q = pt(g.c, g.ring + (long ? 3 : 1), a); marks += 'M' + f1(p[0]) + ',' + f1(p[1]) + 'L' + f1(q[0]) + ',' + f1(q[1]); }
-  const word = (u, r) => { const a = -135 + 270 * u, p = pt(g.c, r, a), t = short(at(u, d.min, d.max, d.curve), d.unit); nums += `<text x="${f1(p[0])}" y="${f1(p[1] + 3)}" text-anchor="${Math.abs(u - 0.5) < 0.05 ? 'middle' : u < 0.5 ? 'end' : 'start'}">${esc(t)}</text>`; };
-  if (sz === 'lg') for (let i = 0; i <= 6; i++) word(i / 6, g.ring + 6); else if (!bare && sz === 'sm' && !euro(m)) { // (a case's knobs stand too close for them: the reading is under each)
-    word(0, g.ring + 4); word(1, g.ring + 4); }
-  const top = cap.top ? `<circle class="rkf-top" cx="${g.c}" cy="${g.c}" r="${f1(g.cap * cap.r)}" style="fill:${cap.top}"/>` : '', R = g.cap;
-  const line = cap.shape === 'bar' ? `<path class="rkf-bar" d="M${f1(g.c - R * 0.34)},${f1(g.c + R * 0.9)}L${f1(g.c - R * 0.2)},${f1(g.c - R)}H${f1(g.c + R * 0.2)}L${f1(g.c + R * 0.34)},${f1(g.c + R * 0.9)}Z"/><path class="hw-knob-ptr" d="M${g.c},${f1(g.c - R * 0.4)}V${f1(g.c - R)}" stroke-width="2"/>`
-    : `<path class="hw-knob-ptr" d="M${g.c},${f1(cap.whole ? g.c + R * 0.75 : cap.over ? g.c : g.c - R * 0.5)}V${f1(g.c - R + 0.5)}" stroke-width="${sz === 'lg' ? 3 : 2}"/>`;
-  html = html.replace(/<path class="hw-knob-track"[^>]*\/>/, `<path class="rkf-marks" d="${marks}"/>`)
-    .replace(/(<g class="hw-knob-rotor"[^>]*>)<path class="hw-knob-ptr"[^>]*\/><\/g>/, (_, open) => (cap.over ? top + open + line + '</g>' : open + line + '</g>' + top) + nums);
-  const css = `--k-cap:${cap.body};--k-rim:${cap.rim};--k-ptr:${cap.ptr};--rkf-edge:${cap.edge || 1}px;`;
-  return html.replace(/<div class="hw-ctl ([^"]*)"((?:[^>]*?) style="|)/, (_, cls, more) => `<div class="hw-ctl rkf-knob ${cls}"` + (more ? more + css : ` style="${css}"`));
 }
 
 // ======================================================================= the lamps
@@ -180,5 +154,5 @@ function lamps(m) {
   }
   return out;
 }
-root.S88RackFaces = { job, hue, of, worn, plate, dial, size, tint, capOf, jack, carries, sign, draw, short, dress, lamps, styleOf, COLOURS: C };
+root.S88RackFaces = { job, hue, of, dial, size, tint, capOf, jack, carries, signOf, SIGNS, short, lamps, styleOf, COLOURS: C };
 })(typeof window !== 'undefined' ? window : globalThis);

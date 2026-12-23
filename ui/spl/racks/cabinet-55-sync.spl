@@ -9,7 +9,7 @@ use "cabinet-systems"
 
 track.select t=1
 let r = rack("CABINET 55 SYNC")
-style(r, "east")
+style(r, "cabinet")
 let c = cabinet55(r, 6)
 
 # the 921 synced to OSC 1, which is not heard; its pitch an octave and more up, and swept by envelope 3

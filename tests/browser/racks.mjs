@@ -50,7 +50,7 @@ try {
     await p.locator(ends[1]).click(); await p.locator('.rk-note').click(); assert.equal(await wires(),n,id+' unplugged');
     await undo(); assert.equal(await wires(),n+1);
     // a knob: turned by hand, written once
-    const knob=p.locator('.rk-cell .hw-knob').nth(1), before=await entry(), depth=await p.evaluate(()=>S88Doc.history.length);
+    const knob=p.locator('.rk-cell .pt-knob .pt-hit').nth(1), before=await entry(), depth=await p.evaluate(()=>S88Doc.history.length);
     await knob.scrollIntoViewIfNeeded(); const at=await knob.boundingBox(); await p.mouse.move(at.x+at.width/2,at.y+at.height/2); await p.mouse.down(); await p.mouse.move(at.x+at.width/2,at.y-20,{steps:6}); await p.mouse.move(at.x+at.width/2,at.y+at.height+30,{steps:8}); await p.mouse.up();
     await p.waitForTimeout(800); const turned=await entry(); assert.notEqual(turned,before,id+' a knob'); assert.equal(await p.evaluate(()=>S88Doc.history.length),depth+1,id+' one step for the whole turn');
     await undo(); assert.equal(await entry(),before,id+' the knob undone'); assert.equal(await p.locator('[data-rk-module]').count()>4,true);

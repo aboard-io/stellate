@@ -54,10 +54,11 @@ const rackOf = (g, NTs = MC().NODES, voice = true) => {
   return { modules, cables };
 };
 // THE RACKS' colourways (49.12): a look a rack wears, as its SPL declared it (racks.spl's style: design.look), each
-// one of LOOK_KEYS (METAL brushed: a panel that shines); a colour as #rgb or #rrggbb, KNOB silver (a silver cap on a black skirt, a chicken-head
+// one of LOOK_KEYS (METAL what a panel is made of: brushed, satin or wrinkle; CASE the colour of the case it stands in; PAINT own: each module has
+// its own plate); a colour as #rgb or #rrggbb, KNOB silver (a silver cap on a black skirt, a chicken-head
 // pointer for a switch), caps (a coloured cap by the knob's job) or plain, JACK ring (quarter-inch, silver) or banana
 // (coloured by the signal: CV, PULSE, small black AUDIO)
-const LOOK_KEYS = ['metal', 'plate', 'ink', 'head', 'rail', 'knob', 'skirt', 'cap', 'pointer', 'jack', 'ring', 'out', 'outInk', 'pitch', 'timbre', 'time', 'level', 'cv', 'pulse', 'audio'];
+const LOOK_KEYS = ['metal', 'case', 'paint', 'plate', 'ink', 'head', 'rail', 'knob', 'skirt', 'cap', 'pointer', 'jack', 'ring', 'out', 'outInk', 'pitch', 'timbre', 'time', 'level', 'cv', 'pulse', 'audio'];
 /** @type {(spec: unknown) => Record<string, string>} */
 const lookParse = spec => { /** @type {Record<string, string>} */ const o = {};
   for (const [k, v] of namedPairs(spec)) { if (!LOOK_KEYS.includes(k) || !v) continue;
@@ -65,8 +66,9 @@ const lookParse = spec => { /** @type {Record<string, string>} */ const o = {};
   return o; };
 // (a rack that declares none: its style's first look, as racks.spl declares it)
 const LOOK_BASE = /** @type {Record<string, Record<string, string>>} */ ({
-  east: { name: 'BLACK', style: 'east', plate: '#141518', ink: '#f2f1ea', head: '#1d1f23', rail: '#8d9096', knob: 'silver', skirt: '#050505', cap: '#c9ccd2', pointer: '#ffffff', jack: 'ring', ring: '#b9bcc2', out: '#2b2d32', outInk: '#f2f1ea' },
-  west: { name: 'CREAM', style: 'west', plate: '#ece3c9', ink: '#1c2d6b', head: '#e1d5b3', rail: '#8d9096', knob: 'caps', skirt: '#1a1a1a', cap: '#f4f2ea', pointer: '#111111', jack: 'banana', ring: '#d8d2c0', out: '#d9ccaa', outInk: '#1c2d6b', pitch: '#2c5ad0', timbre: '#cf3326', time: '#eea21b', level: '#f4f2ea', cv: '#2c5ad0', pulse: '#d42a20', audio: '#141414' },
+  cabinet: { name: 'BLACK', style: 'cabinet', metal: 'satin', plate: '#17181b', ink: '#f1f1ea', rail: '#0c0c0d', case: '#5e3b24', skirt: '#17181b', cap: '#f1f1ee' },
+  east: { name: 'BLACK', style: 'east', metal: 'wrinkle', plate: '#24272b', ink: '#f0e8d2', rail: '#0c0c0d', case: '#2a2c31', skirt: '#17181b', cap: '#e8dcc0' },
+  west: { name: 'ALUMINIUM', style: 'west', metal: 'brushed', plate: '#dcdee1', ink: '#17489c', rail: '#0c0c0d', case: '#9a673c', skirt: '#17181b', cap: '#f1f1ee' },
 });
 /** the look a rack wears for a module's STYLE: the one picked (g.look) if it is of that style, else the style's first
  * @type {(g: MicroGraph | null | undefined, style?: string) => Record<string, string>} */
@@ -266,7 +268,7 @@ const run = async (src, o) => {
 const addModule = async (g, def, row, lib) => {
   const have = new Set(g.nodes.map(n => n.mod)), base = def.title.replace(/^(CABINET|MATRIX|EURO|WEST(?= \d{3} ))\s+/, '').slice(0, 16); let name = base;
   for (let k = 2; have.has(name); ++k) name = base.slice(0, 16 - String(k).length - 1) + ' ' + k;
-  const g2 = clone(g), style = /^west/.test(def.lib) ? 'west' : 'east', want = '[' + (def.args || []).join(', ') + ']';
+  const g2 = clone(g), style = (/^(west|cabinet)/.exec(def.lib) || ['east'])[0], want = '[' + (def.args || []).join(', ') + ']';
   const r = await run('use ' + JSON.stringify(def.lib) + '\nlet r = {name: "", x: 200, row: ' + (row | 0) + ', style: ' + JSON.stringify(style) + ', role: "", keys: "in", out: "out"}\nlet a = ' + want + '\n' +
     def.fn + '(r, ' + JSON.stringify(name) + (def.args || []).map((/** @type {any} */ _, /** @type {number} */ i) => ', a[' + i + ']').join('') + ')\n', { lib: (/** @type {string} */ q) => (def.src && q === def.lib ? def.src : lib(q)), graph: g2 });
   if (r.ok && def.src && g2.case) K().keep(r.built[0].graph, def.src);

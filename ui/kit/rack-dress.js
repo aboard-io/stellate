@@ -1,0 +1,123 @@
+// THE RACKS' PANELS IN RENDERED PARTS (docs/RACKS.md, docs/HIG.md 16): each family of racks as an instrument of its own, of
+// one kit (ui/kit/parts.js) and one lettering (ui/kit/lettering.js). Where a part goes is ui/os/core/rack-case.js's layout();
+// what a module's caps, sections, signs and lamps are is ui/kit/rack-faces.js's; the colours are the look the rack wears. Here:
+// which parts a family is built of, and the drawing. (The Matrix Cabinet, packed by its own rule, is ui/kit/rack-panel.js.)
+//
+//   D.kin(module)            'cabinet', 'west', 'east' or 'euro': the family a module is of
+//   D.html(m, L, o)          its panel: L its layout; o {look, at (its place, for the brushing and the screws), sel, stripe,
+//                            reading(value, dial), jack(j): a jack's button, lamps(name): the lamps by a part's name}
+//   D.jackIn(m, j)           what a jack's button holds: the jack itself, of its family's kind, in the colour of what it carries
+//   D.plugs(host, cables)    a plug in every jack a cable ends at: [[button, colour]]
+//   D.box(look)              the case the panels stand in: {cls, style}
+(function (root) {
+'use strict';
+const PT = () => root.S88Parts, F = () => root.S88RackFaces, HW = () => root.S88HwControls, T = () => root.S88Type;
+const f = v => String(Math.round(v * 100) / 100), esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const BLACK = '#17181b', NICKEL = '#b9bcc2', BODY = 37, NAME = 5.2, TINY = 4.1, HEAD = 30;
+
+// ======================================================================= the families
+// A cap of rack-faces is another knob in another family. [model, colour]; no colour: the cap's own
+const KNOBS = {
+  cabinet: { all: ['tall', 'skirt'], bar: ['selector', BLACK] },
+  east: { all: ['lobes', 'cap'], bar: ['selector', BLACK] },
+  west: { all: ['dial', ''], mini: ['ring', '#1f62c4'], black: ['dial', BLACK], bar: ['selector', BLACK], red: ['knurl', ''], pale: ['knurl', ''], navy: ['knurl', ''], skirt: ['tall', BLACK] },
+  euro: { all: ['knurl', ''], skirt: ['tall', BLACK], dial: ['dial', ''], mini: ['ring', '#1f62c4'], black: ['lobes', BLACK], pale: ['ribs', ''], bar: ['selector', BLACK] },
+};
+const KIN = {
+  cabinet: { jack: 'quarter', sw: '', line: '' }, east: { jack: 'quarter', sw: '', line: '' },
+  west: { jack: 'banana', sw: 'bat', line: '' }, euro: { jack: 'small', sw: 'bat', line: '' },
+};
+const kin = m => (m.euro != null ? 'euro' : F().styleOf(m)), CASES = { cabinet: 'wood', west: 'wood', east: 'cloth', euro: 'wood' };
+const dark = c => PT().light(c) < 0.2;
+/** a knob's model and its colour */
+function knobOf(m, name, look) {
+  const k = KNOBS[kin(m)], cap = F().capOf(m, name), [model, colour] = k[cap.key] || k.all;
+  return [model, colour === 'skirt' || colour === 'cap' ? look[colour] || BLACK : colour || (cap.top && cap.top !== F().COLOURS.silver ? cap.top : cap.body)];
+}
+/** the colour of a slider's cap, or a switch's */
+const capOf = (m, name, look) => { const own = kin(m), c = own === 'east' ? look.cap : F().tint(m, name), night = dark(look.plate); return own !== 'cabinet' ? c : night && c === F().COLOURS.black ? '#8f949b' : !night && c === F().COLOURS.white ? BLACK : c; };
+
+// ======================================================================= the lettering
+const SETS = [[NAME, 0.26, 1], [NAME, 0.18, 0.94], [4.9, 0.14, 0.86], [4.6, 0.12, 0.78], [4.2, 0.1, 0.7]];
+const wide = (t, [size, track, w]) => T().draw(t, { size, track, wide: w }).w, fit = (t, w, sets = SETS) => sets.find(s => wide(t, s) <= w) || sets[sets.length - 1];
+/** a word printed at X, Y, no wider than W */
+const word = (t, x, y, w, o = {}) => { const [size, track, wd] = fit(t, w, o.sets); return PT().print(t, { x, y, size, track, wide: wd, anchor: o.anchor || 'middle', turn: o.turn }); };
+/** a name in one line or, where that is larger, two: [[line, y], ...] and how it is set */
+function lines(name, w, high, sizes) {
+  const cuts = [[name]], s = name.split(' '); for (let i = 1; i < s.length; ++i) cuts.push([s.slice(0, i).join(' '), s.slice(i).join(' ')]);
+  let best = null; for (const c of cuts) for (const set of sizes) { if (c.length * set[0] * 1.45 - set[0] * 0.45 > high || c.some(t => wide(t, set) > w)) continue; if (!best || set[0] > best.set[0] * (c.length > best.list.length ? 1.12 : 1)) best = { list: c, set }; break; }
+  return best || { list: [name], set: [Math.max(3, sizes[sizes.length - 1][0] * w / wide(name, sizes[sizes.length - 1])), 0.1, 0.8] };
+}
+const TITLE = [[7, 0.32, 1], [6.4, 0.26, 1], [5.8, 0.2, 1], [5.2, 0.16, 0.95], [4.8, 0.12, 0.88]], FAR = [15, 13.5, 12, 11, 10, 9, 8, 7, 6].map(s => [s, 0.16, 0.92]);
+const titled = (name, w, mid, high, sizes, cls = '') => { const q = lines(name, w, high, sizes), [size, track, wd] = q.set, step = size * 1.45; return q.list.map((t, i) => `<path${cls} data-t="${esc(t)}" d="${PT().say(t, { x: w / 2 + 3, y: mid + size / 2 + (i - (q.list.length - 1) / 2) * step, size, track, wide: wd, anchor: 'middle' })}"/>`).join(''); };
+
+// ======================================================================= the controls
+/** a control in its room, W by H; BARE in a table, where its row and column name it */
+function control(m, p, w, h, o, bare) {
+  const k = p.knob, d = p.dial, look = o.look, name = m.name + ' ' + k.name, own = kin(m), attrs = { 'data-rk-node': k.node, 'data-rk-param': k.param, 'data-rk-scale': d.scale }, set = fit(p.name, w - 2);
+  if (d.kind === 'switch') { const on = k.value >= 0.5, r = 17; return HW().renderToggleHtml({ part: true, model: KIN[own].sw, on, bare, label: p.name, name, tip: name + ': ' + (on ? 'on' : 'off'), cap: capOf(m, k.name, look), w, h, k: bare ? Math.min(1, h / 32) : 1, cls: 'rk-sw', set, attrs, ...(!bare && h > 50 ? { y: PT().middle(r, h), low: PT().under(r, h) } : {}) }); }
+  const v = k.value * d.scale, q = { part: true, size: p.size || 'sm', label: bare ? '' : p.name, name, min: d.min, max: d.max, step: d.step, value: v, def: v, unit: d.unit, curve: d.curve, stepped: !!d.names, valueText: o.reading(v, d), attrs, w, h, set, bare, line: look.line || (dark(look.plate) ? '#ffb800' : '') };
+  if (d.kind === 'slider') return HW().renderSliderHtml({ ...q, cap: capOf(m, k.name, look) });
+  if (d.kind === 'choice') return HW().renderKnobHtml({ ...q, model: 'selector', cap: BLACK, now: !bare || h > 46, r: Math.min(13, (w - 13) / 2, (h - (bare ? 13 : 33)) / 2) });
+  const big = p.size === 'lg', r = bare ? Math.min(15, (w - 13) / 2, (h - 13) / 2) : big ? 29 : p.size === 'md' ? Math.min(22, (w - 12) / 2) : Math.min(18, (w - 16) / 2), [model, cap] = knobOf(m, k.name, look);
+  const at = u => F().short(HW().valueAt(u, d.min, d.max, d.curve), d.unit), ends = [[0, at(0)], [1, at(1)]], nums = d.names || bare ? null : big ? [0, 1, 2, 3, 4, 5, 6].map(i => [i / 6, at(i / 6)]) : own !== 'euro' && r < 20 && ends.every(e => e[1].length < 4) ? ends : null;
+  return HW().renderKnobHtml({ ...q, model, cap, r, nums });
+}
+function jackIn(m, j) {
+  const own = KIN[kin(m)], what = F().carries(m, j), colour = F().jack(m, j), plain = colour === F().COLOURS.nickel, kind = j.kind === 'j' ? 'joint' : own.jack === 'banana' && plain ? 'small' : own.jack, x = PT().jack(kind, colour);
+  return `<i class="${x.cls} is-${what}"${x.style ? ` style="${x.style}"` : ''}></i>`;
+}
+function plugs(host, list) {
+  for (const i of host.querySelectorAll('.pt-jack.has-plug')) PT().plug(i, '');
+  for (const [b, colour] of list) { const i = b.querySelector('.pt-jack'); if (i) PT().plug(i, i.classList.contains('is-banana') ? 'stack' : 'round', colour); }
+}
+
+// ======================================================================= a panel
+function html(m, L, o) {
+  const own = kin(m), look = o.look, W = L.w, H = L.h, at = o.at || 0, face = F(), ink = [], fine = [], back = [], out = [], px = f;
+  const line = (x0, y0, x1, y1) => fine.push(`M${f(x0)},${f(y0)}L${f(x1)},${f(y1)}`), ring = (x, y, r, c) => back.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${r}" style="stroke:${c}"/>`);
+  /** what is printed round a jack: its name, an output's on a patch of ink, and in a case a ring in the colour of what it carries */
+  const jackInk = (j, x, y, w, name) => {
+    const c = face.jack(m, j); if (own === 'euro' && c !== face.COLOURS.nickel && j.kind !== 'j') ring(x, y, 8.8, c);
+    if (name == null) { if (j.dir === 'out') ring(x, y, own === 'euro' ? 10.4 : 11.2, 'var(--ink)'); return; }
+    const set = fit(name, w - 5), len = wide(name, set), p = word(name, x, y + 18.6, w - 5); if (j.dir === 'in') { ink.push(p); return; }
+    back.push(`<rect x="${f(x - len / 2 - 2.6)}" y="${f(y + 11.2)}" width="${f(len + 5.2)}" height="9.4"/>`); out.push(p);
+  };
+  // ---- the tables
+  const tables = L.tables.map(t => {
+    const x0 = t.x + t.gutter; let s = `<div class="rk-table" style="left:${px(t.x)}px;width:${px(t.w)}px"><div class="rk-cols">`;
+    t.cols.forEach((c, i) => { const x = x0 + t.cw * (i + 0.5); ink.push(word(String(c), x, BODY + 6.6, t.cw, { sets: [[5, 0.2, 1]] })); s += `<b class="rkf-col" style="left:${px(t.gutter + t.cw * i)}px;width:${t.cw}px"><u>${esc(c)}</u>${t.staged ? o.lamps('STAGE ' + c) : ''}</b>`; });
+    s += '</div>';
+    for (const r of t.rows) {
+      const y = BODY + r.y, d = r.kind === 'slider' && r.cells.find(Boolean).dial;
+      if (t.gutter) { ink.push(word(r.label, t.x + 1, y + r.h / 2 + 2.6, t.gutter - 3, { anchor: 'start' })); if (d && t.gutter > 11) for (const [v, dy] of [[d.max, 10], [d.min, r.h - 5.6]]) ink.push(PT().print(face.short(v, d.unit), { x: x0 - 1, y: y + dy, size: TINY, track: 0.12, anchor: 'end' })); }
+      s += `<div class="rk-row is-${r.kind}" style="top:${px(r.y)}px;height:${px(r.h)}px">${r.cells.map((p, i) => { if (!p) return ''; if (p.jack) jackInk(p.jack, x0 + t.cw * (i + 0.5), y + r.h / 2, t.cw); return `<span style="left:${px(t.gutter + t.cw * i)}px;width:${t.cw}px">${p.jack ? o.jack(p.jack, '') : control(m, p, t.cw, r.h, o, true)}${t.staged && r.label === 'STAGE' ? '' : o.lamps(p.name)}</span>`; }).join('')}</div>`;
+    }
+    return s + '</div>';
+  }).join('');
+  // ---- the rest
+  const cells = L.cells.map(c => {
+    const p = c.part, x = c.x + c.w / 2, y = BODY + c.y; if (p.jack) { jackInk(p.jack, x, y + 10.5, c.w, p.name); const s = face.signOf(m, p.name); if (s) ink.push(`<path d="${s}" transform="translate(${f(x + 11.5)} ${f(y + 6)}) scale(0.86)"/>`); }
+    else if (c.kind === 'slider' && !p.dial.names && own !== 'euro') for (const [v, dy] of [[p.dial.max, 8.5], [p.dial.min, c.h - 14]]) ink.push(PT().print(face.short(v, p.dial.unit), { x: x + 10.6, y: y + dy, size: TINY, track: 0.12 }));
+    return `<div class="rk-cell is-${c.kind}${p.size && p.size !== 'sm' ? ' is-' + p.size : ''}" style="left:${px(c.x)}px;top:${px(c.y)}px;width:${c.w}px;height:${c.h}px">${p.jack ? o.jack(p.jack, p.name) : control(m, p, c.w, c.h - (c.kind === 'slider' ? 2 : 0), o)}${o.lamps(p.name)}</div>`;
+  }).join('');
+  // ---- the sections: a word with a line either side of it, or a line
+  for (const k of L.marks) {
+    const y = BODY + k.y; if (!k.title) { line(k.x, y, k.x + k.w, y); continue; }
+    const set = [4.9, 0.3, 1], room = k.w - (k.sign ? 18 : 0), s = wide(k.title, set) <= room ? set : fit(k.title, room), w = wide(k.title, s), x = k.x + k.w / 2 - (k.sign ? 8 : 0), end = x + w / 2 + (k.sign ? 19 : 0);
+    ink.push(PT().print(k.title, { x, y: y + 7.6, size: s[0], track: s[1], wide: s[2], anchor: 'middle' })); if (k.sign) ink.push(`<path d="${face.SIGNS[k.sign]}" transform="translate(${f(x + w / 2 + 4)} ${f(y + 1.4)}) scale(0.86)"/>`);
+    if (x - w / 2 - 4 - k.x > 4) line(k.x + 1, y + 5.2, x - w / 2 - 4, y + 5.2); if (k.x + k.w - end - 4 > 4) line(end + 4, y + 5.2, k.x + k.w - 1, y + 5.2);
+  }
+  for (const x of L.posts) line(x, HEAD + 5, x, H - 8);
+  // ---- its name, small and, from far off, as large as its room
+  if (m.name) { ink.push(titled(m.name, W - 6, 18.6, 19, TITLE, ' class="rkp-name"'), titled(m.name, W - 6, 16.4, 28, FAR, ' class="rkp-far"')); if (!o.stripe) line(5, HEAD, W - 5, HEAD); }
+  const y1 = H - (own === 'euro' ? 5 : 6), screws = (W < 40 ? [[W / 2, 6], [W / 2, y1]] : [[7.5, 6], [W - 7.5, 6], [7.5, y1], [W - 7.5, y1]]).map(([x, y], i) => PT().screw(x, y, at * 3 + i * 5, 0.72)).join('');
+  const finish = look.metal || 'satin';
+  return `<section class="rk-mod is-${own} ${PT().metal(finish)}${dark(look.plate) ? ' is-dark' : ''}${o.sel ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" style="width:${W}px;${PT().plate(look.plate, at, finish)}--ink:${look.ink};--paper:${look.plate};${o.stripe ? `--stripe:${o.stripe};` : ''}">${o.stripe ? '<b class="rkp-stripe"></b>' : ''}${screws}`
+    + `<svg class="pt-ink rkp-ink" aria-hidden="true"><g class="rkp-back">${back.join('')}</g>${ink.join('')}<path class="rkp-fine" d="${fine.join('')}"/><g class="rkp-out">${out.join('')}</g></svg>`
+    + `<button type="button" class="rk-title" data-rk-title="${esc(m.name)}" title="${esc(m.name)}. Click to pick it; drag it to another place.">${esc(m.name)}</button><div class="rk-body">${tables}${cells}</div></section>`;
+}
+/** the case: wood, or cloth, in the look's own colour */
+function box(own, look, soft) { const of = soft ? 'cloth' : CASES[own]; PT().metal(of); return { cls: `is-cased is-${of}`, style: `--case:${look.case || '#5a3822'};` }; }
+root.S88RackDress = { kin, html, jackIn, plugs, box, dark, knobOf, capOf };
+})(typeof window !== 'undefined' ? window : globalThis);

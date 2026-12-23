@@ -1,5 +1,5 @@
-/* STELLATE 88: the cabinets of SYS > RACK (ui/rack-studio.js). Flat, as the Studio is: no radius on a panel, no shadow,
- * no gradient. A panel's colours come from the look its rack wears (--plate, --ink, --head, --out). */
+/* STELLATE 88: the cabinets of SYS > RACK (ui/rack-studio.js). The page is flat, as the Studio is; the panels are of rendered
+ * parts (ui/kit/rack-dress.js, ui/kit/parts.css), in the colours of the look the rack wears. */
 .rk-page { container: rack / inline-size; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; background: #24262b; color: #f4f1ea; font: 700 11px/1.3 var(--mono); }
 .rk-keys > button, .rk-mod button { font: inherit; }
 .rk-keys > button { min-width: 30px; min-height: 28px; padding: 3px 8px; border: 1px solid #4a4f5b; background: #1b1d22; color: #f4f1ea; cursor: pointer; }
@@ -13,62 +13,63 @@
 .rkb-zoom { min-width: 52px; text-align: center; }
 .rk-size { margin: 0 auto; overflow: hidden; }
 .rk-case { position: relative; display: inline-block; transform-origin: 0 0; padding: 10px 14px; background: #4b3425; }
-.rk-rail { display: flex; min-height: 372px; margin-bottom: 8px; border-top: 7px solid #a6a9af; border-bottom: 7px solid #a6a9af; background: #101114; }
+/* a case of wood or cloth: a frame the panels are let into, its end boards standing upright */
+.rk-case.is-cased { padding: 24px 28px; background: var(--case) var(--pt-wood, none) 0 0 / 512px 128px; background-blend-mode: hard-light; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55), inset 0 2px 1px rgba(255, 255, 255, 0.24), inset 0 -3px 3px rgba(0, 0, 0, 0.45); }
+.rk-case.is-cased.is-cloth { background-image: var(--pt-cloth, none); background-size: 128px 128px; }
+.is-cased.is-wood::before, .is-cased.is-wood::after { content: ''; position: absolute; top: 0; bottom: 0; width: 22px; background: var(--case) var(--pt-wood-up, none) 0 0 / 128px 512px; background-blend-mode: hard-light; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 2px 2px 1px rgba(255, 255, 255, 0.2), inset -2px -2px 2px rgba(0, 0, 0, 0.35); }
+.is-cased.is-wood::before { left: 0; }
+.is-cased.is-wood::after { right: 0; background-position: 64px 200px; }
+.rk-rail { position: relative; display: flex; min-height: 372px; margin-bottom: 18px; border-top: 5px solid #0c0c0d; border-bottom: 5px solid #0c0c0d; background: #0c0c0d; }
+.is-cased > .rk-rail { box-shadow: 0 0 0 2px #0c0c0d, 0 0 0 3px rgba(0, 0, 0, 0.35), 0 3px 0 3px rgba(255, 255, 255, 0.13); }
+/* (the lip of the case throws its shade on the panels) */
+.is-cased > .rk-rail::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, 0.42), transparent 9px), linear-gradient(90deg, rgba(0, 0, 0, 0.36), transparent 8px); }
 .rk-rail:last-of-type { margin-bottom: 0; }
 .rk-rail.is-into { outline: 3px solid #ffb800; outline-offset: -3px; }
 
-.rk-mod { position: relative; box-sizing: border-box; flex: 0 0 auto; height: 372px; border-right: 1px solid #000000; border-left: 1px solid rgba(255, 255, 255, 0.16); background: var(--plate); color: var(--ink); user-select: none; -webkit-user-select: none; }
+.rk-mod { position: relative; box-sizing: border-box; flex: 0 0 auto; height: 372px; color: var(--ink); --pt-ink: color-mix(in srgb, var(--ink) 92%, transparent); user-select: none; -webkit-user-select: none; }
+.rk-blank { flex: 1 1 0; min-width: 0; height: 372px; }
+.rk-rail > .rk-blank { box-shadow: inset 1px 0 rgba(0, 0, 0, 0.6), inset 2px 0 rgba(255, 255, 255, 0.16); }
+/* a panel's own edges: lit above and to the left, dark where the next begins */
+.rk-mod::before { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0.8px 0.8px rgba(255, 255, 255, 0.7), inset -1px -1px rgba(0, 0, 0, 0.5); }
+.rk-mod.is-dark::before { box-shadow: inset 0.8px 0.8px rgba(255, 255, 255, 0.2), inset -1px -1px rgba(0, 0, 0, 0.75); }
 .rk-mod.is-sel { outline: 2px solid #ffb800; outline-offset: -2px; z-index: 1; }
 .rk-mod.is-lifted { opacity: 0.45; }
-.rk-mod.is-before { border-left: 4px solid #ffb800; }
-.rk-title { display: block; width: 100%; height: 30px; padding: 0 3px; border: 0; border-bottom: 1px solid var(--line); background: var(--head); color: var(--ink); font-size: 9.5px !important; line-height: 11px; text-align: center; cursor: grab; touch-action: none; }
+.rk-mod.is-before::before { box-shadow: inset 4px 0 #ffb800; z-index: 1; }
+/* (its words are the ink's; these are what a screen reader and a test read) */
+.rk-title, .rk-jack span, .rkf-col u { color: transparent; font-size: 9px; }
+.rk-title { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 30px; padding: 0; border: 0; background: none; overflow: hidden; cursor: grab; touch-action: none; }
+.rk-title:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .rk-body { position: absolute; inset: 37px 0 7px; }
-.rk-cell, .rk-table { position: absolute; display: flex; justify-content: center; }
-.rk-table { display: block; height: 100%; }
-.rk-cols { display: flex; height: 13px; }
-.rk-cols b { text-align: center; font-size: 9px; font-weight: 600; line-height: 12px; }
-.rk-row { position: absolute; left: 0; display: flex; align-items: center; }
-.rk-row em { flex: 0 0 auto; font-size: 9px; font-style: normal; font-weight: 700; white-space: nowrap; }
-.rk-row > span { flex: 0 0 auto; display: flex; justify-content: center; align-items: center; }
+.rk-cell, .rk-table { position: absolute; }
+.rk-cell .rk-jack { position: absolute; inset: 0; }
+.rk-table { top: 0; height: 100%; }
+.rk-row { position: absolute; left: 0; width: 100%; }
+.rk-row > span { position: absolute; top: 0; height: 100%; }
 
-/* the controls (ui/hw-controls.js) in a table: its row and column name them; five columns or more, the reading is above */
-.rk-mod .hw-ctl { --k-cap: var(--rk-cap); --k-ptr: var(--rk-ptr); --k-rim: #000000; --k-acc: var(--rk-acc); --k-trk: var(--rk-trk); --k-tick: var(--rk-trk); --k-ink: var(--ink); --k-lbl: var(--ink); }
-.rk-table .hw-ctl > .hw-lbl { display: none; }
-.rk-table.is-many .hw-val { display: none; }
-.rk-table .hw-ctl { min-width: 30px; min-height: 30px; }
-.rk-table .hw-knob { padding: 0; grid-template-rows: 0 auto 12px; row-gap: 0; }
-
-.rk-sw { display: grid; justify-items: center; align-content: center; min-width: 30px; min-height: 30px; gap: 3px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
-.rk-sw span { font-size: 9px; line-height: 12px; white-space: nowrap; }
-.rk-sw i { position: relative; width: 14px; height: 22px; border: 1px solid #000000; background: var(--rk-trk); }
-.rk-sw i::after { content: ''; position: absolute; left: 1px; right: 1px; bottom: 1px; height: 9px; background: var(--rk-cap); }
-.rk-sw.is-on i { background: var(--rk-acc); }
-.rk-sw.is-on i::after { bottom: auto; top: 1px; }
-
-.rk-jack { display: grid; justify-items: center; align-content: start; min-width: 30px; min-height: 30px; gap: 2px; padding: 2px 0 0; border: 0; background: none; color: var(--ink); cursor: crosshair; touch-action: none; }
-.rk-jack i { box-sizing: border-box; width: 17px; height: 17px; border: 4px solid var(--ring); border-radius: 50%; background: #000000; outline: 1px solid #000000; }
-.rk-jack span { font-size: 9px; font-weight: 600; line-height: 11px; white-space: nowrap; padding: 0 2px; }
-.rk-jack.is-out span { background: var(--ink); color: var(--plate); }
-.rk-row .rk-jack { align-content: center; padding: 0; }
-.rk-row .rk-jack.is-out i { outline: 3px solid var(--ink); }
-.rk-jack.is-joint i { border-radius: 3px; border-color: #b07a45; }
-.rk-jack:hover i, .rk-jack.is-held i { border-color: #ffb800; }
+.rk-jack { display: block; min-width: 30px; min-height: 26px; padding: 0; border: 0; background: none; color: var(--ink); cursor: crosshair; touch-action: none; }
+.rk-jack i { position: absolute; left: calc(50% - 8.5px); top: 2px; width: 17px; height: 17px; border-radius: 50%; }
+.rk-row .rk-jack { position: absolute; inset: 0; }
+.rk-row .rk-jack i { top: calc(50% - 8.5px); }
+.rk-jack span { position: absolute; left: 0; right: 0; top: 20px; height: 12px; line-height: 12px; overflow: hidden; white-space: nowrap; }
+.rk-jack:hover i, .rk-jack.is-held i { box-shadow: 0 0 0 2.5px #ffb800; }
 
 .rk-cables { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 2; }
 .no-cables .rk-cables { display: none; }
-.rk-cable { --c: #e8483a; opacity: 0.88; }
-.rk-cable.is-cv { --c: #f0b429; }
-.rk-cable.is-pulse { --c: #3f8cff; }
+/* a cord: its shade on the panels, a dark edge, its colour, and the light along it */
+.rk-cable { --c: #d8382c; }
+.rk-cable.is-cv { --c: #eeae22; }
+.rk-cable.is-pulse { --c: #3b82f0; }
 .rk-cable.is-joint { --c: #b07a45; }
-.rk-cable.is-joint .rk-wire { stroke-width: 5; }
-.rk-cable.is-far { opacity: 0.18; }
+.rk-cable.is-far { opacity: 0.16; }
 .rk-cable path, .rk-loose { fill: none; stroke-linecap: round; }
-.rk-shade { stroke: #000000; stroke-width: 5; }
-.rk-wire { stroke: var(--c); stroke-width: 3; }
-.rk-cable .rk-arrow { fill: var(--c); stroke: #000000; stroke-width: 1; }
-.rk-plug { fill: var(--c); stroke: #000000; stroke-width: 1; }
-.rk-end { fill: #000000; stroke: var(--c); stroke-width: 3; }
-.rk-loose { stroke: #ffffff; stroke-width: 3; }
+.rk-fall { stroke: rgba(0, 0, 0, 0.26); stroke-width: 5; transform: translate(3px, 6px); }
+.rk-shade { stroke: color-mix(in srgb, var(--c) 45%, #000000); stroke-width: 4.6; }
+.rk-wire { stroke: var(--c); stroke-width: 3.2; }
+.rk-shine { stroke: rgba(255, 255, 255, 0.45); stroke-width: 0.8; transform: translate(-0.5px, -0.8px); }
+.rk-cable .rk-arrow { fill: var(--c); stroke: color-mix(in srgb, var(--c) 30%, #000000); stroke-width: 1; }
+.rk-plug, .rk-end { fill: color-mix(in srgb, var(--c) 60%, #000000); }
+.rk-loose { stroke: #ffffff; stroke-width: 3.4; }
+.is-small .rk-fall, .is-small .rk-shine { display: none; }
 
 .rk-keys { display: flex; gap: 6px; align-items: stretch; flex: 0 0 auto; padding: 8px 10px; background: #0f1114; }
 .rk-kbd { position: relative; display: flex; flex: 1 1 auto; max-width: 760px; height: 54px; touch-action: none; }

@@ -8887,7 +8887,7 @@
    "id": "38062e44f5",
    "text": "CV 2 AMT",
    "at": [
-    "libraries/euro:79 octin(label)"
+    "libraries/euro:81 octin(label)"
    ]
   },
   {
@@ -11615,7 +11615,7 @@
    "text": "CUTOFF",
    "at": [
     "libraries/euro-voices:7 pot(label)",
-    "libraries/euro:76 pot(label)",
+    "libraries/euro:78 pot(label)",
     "libraries/ui-sound-drums:55 map:label",
     "libraries/ui-track-mix:265 map:label",
     "libraries/ui-track-sound:164 map:label"
@@ -20540,7 +20540,7 @@
    "id": "829a3925de",
    "text": "CV 1 AMT",
    "at": [
-    "libraries/euro:78 octin(label)"
+    "libraries/euro:80 octin(label)"
    ]
   },
   {

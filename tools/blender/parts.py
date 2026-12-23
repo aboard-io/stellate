@@ -1,8 +1,9 @@
-"""The Matrix Cabinet's parts, modelled and rendered by script: a knob, a slider's cap, a matrix switch's cap, a slide
-switch, slots, a screw and the brushed plate. Nothing is downloaded: every shape and texture is made here.
+"""The racks' parts, modelled and rendered by script: knobs, a slider's cap, a matrix switch's cap, switches, slots, jacks and
+plugs, lamps, a screw, and what panels and cases are made of. Nothing is downloaded: every shape and texture is made here.
 
   /Applications/Blender.app/Contents/MacOS/Blender --background --python tools/blender/parts.py -- OUT [part ...]
-  parts: knob slider switch slots screw plate field    (none: all of them)
+  parts: knob slider switch slots screw plate field (the Matrix Cabinet's), tall selector dial ring knurl ribs lobes (the
+  other racks' knobs), jacks plugs bat lamp tiles rail    (none: all of them)
 
 One unit is one CSS pixel of the rack at 100%. The camera is straight above, orthographic; +y is up the screen. All the
 light is far away and the same for every part (an environment made below, and a sun), so a part looks the same wherever it
@@ -184,14 +185,14 @@ def add(s, name, bm, mat, at=(0, 0, 0), smooth=True):
     return o
 
 
-def lathe(profile, seg=96, wave=None):
+def lathe(profile, seg=96, wave=None, lid=True):
     """PROFILE [(r, z, wave share)] turned about z. WAVE(angle) is taken from the radius, by the point's share."""
     bm = bmesh.new(); rings = []
     for r, z, k in profile:
         rings.append([bm.verts.new((((q := r - (k * wave(a) if wave else 0)) * math.cos(a)), q * math.sin(a), z)) for a in (2 * math.pi * i / seg for i in range(seg))])
     for a, b in zip(rings, rings[1:]):
         for i in range(seg): bm.faces.new((a[i], a[(i + 1) % seg], b[(i + 1) % seg], b[i]))
-    bm.faces.new(rings[-1])
+    if lid: bm.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
@@ -442,7 +443,229 @@ def make_field():
     write_png(OUT + '/field.png', np.clip(a / a.max(), 0, 1)[..., None] ** 0.4)      # (gentler than the lamps: the letters lie on it)
 
 
-ALL = dict(knob=make_knob, slider=make_slider, switch=make_switch, slots=make_slots, screw=make_screw, plate=make_plate, field=make_field)
+# ------------------------------------------------------------------ the other racks' knobs
+# Each is a circle of 10 units, as the first is, so one shade does for all. What can be dyed is rendered in black and in white
+# (two rows); the metal in it is the same in both. A knob whose ribs repeat every PERIOD degrees has FRAMES pictures across one
+# period and is turned by the rest in the browser, never more than a few degrees: the light does not seem to move.
+# ui/kit/parts.js has the same table (MODELS).
+MODELS = dict(tall=(3, 30), selector=(27, 270), dial=(1, 0), ring=(1, 0), knurl=(1, 9), ribs=(2, 20), lobes=(4, 45))
+
+
+def flutes(n, depth, power=1.3):
+    return lambda a: depth * (0.5 - 0.5 * math.cos(n * (a - math.pi / 2))) ** power
+
+
+def tall(s, dye):
+    """A black skirt dished up into a tall fluted grip, a wide spun inlay: the cabinets' knob."""
+    pts = bend([(10, 0.5, 0, 0), (10, 1.5, 0, 0.4), (9.4, 2.1, 0, 0.5), (7.9, 2.9, 0, 1.0), (7.35, 4.4, 0.7, 0.8), (6.95, 11.2, 1, 0), (6.8, 12.2, 1, 0.6), (6.3, 12.6, 0.2, 0.3), (5.75, 12.6, 0, 0.12), (5.65, 12.0, 0, 0)])
+    return [add(s, 'body', lathe(pts, 288, flutes(12, 0.85, 1.0)), dye),
+            add(s, 'inlay', lathe(bend([(5.62, 11.9, 0, 0), (5.62, 12.45, 0, 0.1), (5.2, 12.8, 0, 0.3), (3.5, 12.74, 0, 0), (3.4, 12.62, 0, 0), (3.2, 12.62, 0, 0), (3.1, 12.74, 0, 0), (2.9, 12.74, 0, 0), (0.4, 12.72, 0, 0), (0.05, 12.72, 0, 0)]), 192), spun())]
+
+
+def selector(s, dye):
+    """A pointer on a round foot, for a control with a few places."""
+    ink = material('ink', (0.82, 0.82, 0.80), 0.5)
+    foot = add(s, 'foot', lathe(bend([(8.7, 0.4, 0, 0), (8.7, 1.5, 0, 0.4), (7.9, 2.3, 0, 0.5), (0.05, 2.5, 0, 0)]), 192), dye)
+
+    def at(k, z):      # the outline of the pointer, K smaller, at height Z
+        half = [(0.95, 10.4), (1.5, 9.6), (2.9, 3.5), (3.75, -1.0), (3.9, -4.2), (3.1, -6.6), (1.5, -7.7)]
+        return [(x - k * 0.9 * (1 if x > 0.9 else 0.6), y - k * (1 if y > 0 else -1), z) for x, y in half]
+    bm = bmesh.new(); rings = []
+    for k, z in [(0, 1.5), (0, 8.6), (0.12, 9.2), (0.45, 9.7), (0.9, 9.9)]:
+        r = at(k, z); rings.append([bm.verts.new(p) for p in r + [(-x, y, z) for x, y, z in reversed(r)]])
+    for a, b in zip(rings, rings[1:]):
+        for i in range(len(a)): bm.faces.new((a[i], a[(i + 1) % len(a)], b[(i + 1) % len(a)], b[i]))
+    bm.faces.new(rings[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    body = add(s, 'pointer', bm, dye); md = body.modifiers.new('round', 'BEVEL'); md.width = 0.35; md.segments = 3; md.limit_method = 'ANGLE'
+    line = add(s, 'line', loft([(0.95, 9.4, 0.3, 9.8), (0.95, 9.4, 0.3, 9.96)]), ink, (0, 4.5, 0))
+    return [foot, body, line]
+
+
+def dial(s, dye):
+    """A smooth, glossy skirt and grip with a spun inlay: nothing on it shows that it turns but its line."""
+    pts = bend([(10, 0.5, 0, 0), (10, 1.6, 0, 0.4), (9.2, 2.3, 0, 0.7), (7.3, 3.6, 0, 1.6), (6.6, 6.0, 0, 1.2), (6.35, 10.4, 0, 0), (6.2, 11.2, 0, 0.5), (5.6, 11.5, 0, 0.3), (5.1, 11.5, 0, 0.12), (5.0, 10.9, 0, 0)])
+    return [add(s, 'body', lathe(pts, 192), dye), add(s, 'inlay', lathe(bend([(4.98, 10.8, 0, 0), (4.98, 11.35, 0, 0.1), (4.5, 11.75, 0, 0.35), (0.05, 11.6, 0, 0)]), 192), spun())]
+
+
+def ring(s, dye):
+    """A plain turned metal knob in a coloured collar."""
+    m = material('turned', (0.88, 0.89, 0.90), 0.34, 1.0, 0.8, 'spun')
+    return [add(s, 'collar', lathe(bend([(10, 0.4, 0, 0), (10, 2.4, 0, 0.6), (9.2, 3.1, 0, 0.5), (7.6, 3.1, 0, 0)]), 192), dye),
+            add(s, 'body', lathe(bend([(7.9, 1.0, 0, 0), (7.9, 9.6, 0, 0), (7.75, 10.6, 0, 0.5), (7.0, 11.1, 0, 0.5), (6.2, 11.0, 0, 0.4), (0.05, 10.8, 0, 0)]), 192), m)]
+
+
+def knurl(s, dye):
+    """A fine-toothed black body with a coloured cap: soft plastic."""
+    black = material('soft', (0.018, 0.018, 0.02), 0.5)
+    return [add(s, 'body', lathe(bend([(10, 0.5, 0, 0), (10, 1.4, 0.1, 0.3), (9.7, 2.0, 1, 0.3), (9.25, 9.4, 1, 0), (9.0, 10.5, 1, 0.7), (8.1, 11.0, 0, 0.4), (7.2, 11.0, 0, 0)]), 720, flutes(40, 0.42, 1.0)), black),
+            add(s, 'cap', lathe(bend([(7.55, 10.6, 0, 0), (7.55, 11.3, 0, 0.25), (6.8, 11.75, 0, 0.5), (3, 11.95, 0, 0), (0.05, 12.0, 0, 0)]), 192), dye)]
+
+
+def ribs(s, dye):
+    """A small one, all of one colour, ribbed up its side."""
+    return [add(s, 'body', lathe(bend([(9.6, 0.5, 0, 0), (9.6, 1.6, 0, 0.4), (9.2, 2.2, 1, 0.3), (8.3, 11.6, 1, 0), (8.0, 12.8, 0.8, 0.7), (7.1, 13.3, 0, 0.5), (5.9, 13.2, 0, 0.5), (5.0, 12.8, 0, 0.6), (0.05, 12.7, 0, 0)]), 360, flutes(18, 0.62, 1.6)), dye)]
+
+
+def lobes(s, dye):
+    """Eight deep scallops over a thin skirt."""
+    return [add(s, 'body', lathe(bend([(10, 0.5, 0, 0), (10, 1.5, 0, 0.4), (9.5, 2.0, 0, 0.4), (8.5, 2.5, 0.2, 0.5), (8.1, 3.4, 1, 0.5), (7.65, 10.2, 1, 0), (7.35, 11.4, 1, 0.8), (6.4, 11.9, 0.5, 0.6), (4.6, 11.8, 0, 0.6), (3.9, 11.55, 0, 0.4), (0.05, 11.5, 0, 0)]), 384, flutes(8, 1.35, 2.4)), dye)]
+
+
+def make_model(name):
+    n, period = MODELS[name]; s = clear(); t = KNOB['body']; camera(s, t, t, FINE); m, colour = tinted('dye', 0.32, 0.2)
+    objs = globals()[name](s, m); rows = []
+    for v in (0.012, 1.0):
+        colour(v); row = []
+        for i in range(n):
+            turn = (-135 + (i + 0.5) * period / n) if period == 270 else i * period / n
+            for o in objs: o.rotation_euler[2] = -math.radians(turn)
+            if name == 'selector': objs[2].location = (4.5 * math.sin(math.radians(turn)), 4.5 * math.cos(math.radians(turn)), 0)
+            row.append(plain(shoot(s, f'{name}-{i}')))
+        rows.append(np.concatenate(row, 1))
+    if name == 'selector': rows = rows[:1]      # (always black)
+    write_png(OUT + f'/knob-{name}.png', np.concatenate(rows, 0))
+
+
+# ------------------------------------------------------------------ jacks, and what is plugged into them
+def hexagon(r, z0, z1, hole):
+    """A nut: six sides, and a round hole for its bushing."""
+    n = 96
+    def ring_(q, z):
+        out = []
+        for i in range(n):
+            a = 2 * math.pi * i / n; k = q * math.cos(math.pi / 6) / math.cos((a + 0.14) % (math.pi / 3) - math.pi / 6); out.append((k * math.cos(a), k * math.sin(a), z))
+        return out
+    bm = bmesh.new(); rows = [[bm.verts.new(p) for p in c] for c in (ring_(r, z0), ring_(r, z1 - 0.35), ring_(r - 0.4, z1), [(hole * math.cos(2 * math.pi * i / n), hole * math.sin(2 * math.pi * i / n), z1) for i in range(n)])]
+    for a, b in zip(rows, rows[1:]):
+        for i in range(n): bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    return bm
+
+
+def nickel(rough=0.24):
+    return material('nickel', (0.74, 0.74, 0.735), rough, 1.0)
+
+
+def tube(s, r, hole, top, mat, thread=False, deep=5):
+    """A bushing with its hole, dark inside."""
+    side = [(r, 0.4, 0, 0)] + ([(r - (0.22 if i % 2 else 0), 0.9 + 0.32 * i, 0, 0) for i in range(int((top - 1.2) / 0.32))] if thread else []) + [(r, top - 0.45, 0, 0.1), (r - 0.4, top, 0, 0.15), (hole + 0.45, top, 0, 0.15), (hole, top - 0.5, 0, 0.1), (hole, top - 2.2, 0, 0)]
+    a = add(s, 'tube', lathe(bend(side), 160, lid=False), mat)
+    return [a, add(s, 'hole', lathe([(hole + 0.05, top - 1.2, 0), (hole + 0.05, -deep, 0)], 96), material('dark', (0.012, 0.012, 0.014), 0.7, spec=0.25))]
+
+
+def solid(s, name, objs, plate, tile, dye=None):
+    """One part with its shade: as it is, or in black and in white beside each other."""
+    shade = shade_of(s, plate, objs, name)
+    out = []
+    for v in ((0.0, 1.0) if dye else (0,)):
+        if dye: dye(v)
+        out.append(over(shoot(s, f'{name}-{v}'), shade))
+    write_png(OUT + f'/{name}.png', np.concatenate(out, 1))
+
+
+def make_jacks():
+    # a quarter inch: a washer, a hexagonal nut, a threaded bushing and the glint of its spring
+    s = clear(); camera(s, 32, 32, 12); p = plate_under(s, 300, [(0, 0, 9, 9, 4.49)]); n = nickel()
+    o = [add(s, 'washer', lathe(bend([(9.2, 0, 0, 0), (9.2, 0.5, 0, 0.2), (8.6, 0.6, 0, 0.1), (5, 0.6, 0, 0)]), 160, lid=False), n), add(s, 'nut', hexagon(8.4, 0.6, 2.4, 5.2), n, smooth=False)] + tube(s, 5.5, 3.5, 3.9, nickel(0.2), True)
+    o.append(add(s, 'spring', loft([(1.5, 2.6, 0.5, -3.2), (1.3, 2.4, 0.4, -2.9)]), material('brass', (0.85, 0.62, 0.28), 0.3, 1.0), (1.9, 0.9, 0)))
+    solid(s, 'jack-quarter', o, p, 32)
+    # a small one: a round nut, toothed
+    s = clear(); camera(s, 24, 24, 12); p = plate_under(s, 300, [(0, 0, 6, 6, 2.99)])
+    o = [add(s, 'nut', lathe(bend([(6.9, 0, 0, 0), (6.9, 0.5, 1, 0.1), (6.9, 1.7, 1, 0), (6.5, 2.2, 0.6, 0.3), (4, 2.2, 0, 0)]), 432, flutes(36, 0.4, 1.0), lid=False), nickel(0.26))] + tube(s, 4.2, 2.55, 2.9, nickel(0.2), False)
+    solid(s, 'jack-small', o, p, 24)
+    # a banana's: a coloured collar round a plain metal sleeve
+    s = clear(); camera(s, 28, 28, 12); p = plate_under(s, 300, [(0, 0, 6, 6, 2.99)]); m, c = tinted('collar', 0.3, 0.3)
+    o = [add(s, 'collar', lathe(bend([(8.4, 0, 0, 0), (8.4, 1.9, 0, 0.7), (7.4, 3.3, 0, 0.9), (4.6, 3.5, 0, 0.4), (4.2, 3.0, 0, 0)]), 192, lid=False), m)] + tube(s, 4.3, 2.35, 3.5, nickel(0.2))
+    solid(s, 'jack-banana', o, p, 28, c)
+    # a joint's: a square brass block
+    s = clear(); camera(s, 28, 28, 12); p = plate_under(s, 300, [(0, 0, 6, 6, 2.99)]); b = material('bronze', (0.72, 0.43, 0.20), 0.32, 1.0)
+    o = [add(s, 'block', loft([(15.5, 15.5, 2.0, 0), (15.5, 15.5, 2.0, 2.2), (14.7, 14.7, 1.7, 2.9), (13.6, 13.6, 1.4, 3.0)], False), b), add(s, 'top', sheet(13.7, 13.7, [(0, 0, 8.4, 8.4, 4.19)]), b, (0, 0, 3.0), smooth=False)] + tube(s, 4.4, 2.6, 4.0, nickel(0.2))
+    solid(s, 'jack-joint', o, p, 28)
+
+
+def make_plugs():
+    """Plugs seen from above, their cords coming out of the middle: dyed the cord's colour."""
+    s = clear(); camera(s, 32, 32, 12); p = plate_under(s, 300); m, c = tinted('barrel', 0.42, 0.1)
+    o = [add(s, 'barrel', lathe(bend([(6.8, 1.5, 0, 0), (6.8, 7.0, 0.6, 0.5), (6.2, 8.0, 0.4, 0.6), (4.7, 8.5, 0, 0.6), (3.7, 9.7, 0, 0.6), (3.0, 10.4, 0, 0.4), (0.05, 10.4, 0, 0)]), 288, flutes(24, 0.5, 1.0)), m)]
+    solid(s, 'plug-round', o, p, 32, c)
+    s = clear(); camera(s, 32, 32, 12); p = plate_under(s, 300); m, c = tinted('barrel', 0.36, 0.2)
+    o = [add(s, 'barrel', lathe(bend([(6.9, 1.8, 0, 0), (6.9, 6.8, 0, 0.8), (6.0, 8.2, 0, 0.8), (3.1, 8.5, 0, 0.3), (2.9, 7.5, 0, 0)]), 192, lid=False), m)] + tube(s, 3.0, 2.1, 8.4, nickel(0.2), deep=-2)
+    solid(s, 'plug-stack', o, p, 32, c)
+
+
+# ------------------------------------------------------------------ bat switches and lamps
+def make_bat():
+    """A lever thrown down, half way and up, its sleeve dyed: three pictures, in black and in white under each other."""
+    rows = []; s = clear(); camera(s, 20, 34, 12); p = plate_under(s, 300, [(0, 0, 6, 6, 2.99)]); m, c = tinted('sleeve', 0.3, 0.25)
+    base = [add(s, 'nut', hexagon(6.6, 0, 1.7, 4.2), nickel(), smooth=False)] + tube(s, 4.5, 3.0, 3.2, nickel(0.2), True)
+    lever = lathe(bend([(1.35, 0, 0, 0), (1.35, 6, 0, 0), (2.15, 8, 0, 1.0), (2.6, 17, 0, 1.4), (1.4, 18.6, 0, 0.8), (0.05, 18.9, 0, 0)]), 96)
+    o = add(s, 'lever', lever, m, (0, 0, 0.5)); every = base + [o]; shades = []
+    for t in (31, 0, -31):
+        o.rotation_euler = (math.radians(t), 0, 0); shades.append(shade_of(s, p, every, f'bat{t}'))
+    for v in (0.012, 1.0):
+        c(v); row = []
+        for t, sh in zip((31, 0, -31), shades): o.rotation_euler = (math.radians(t), 0, 0); row.append(over(shoot(s, f'bat-{v}-{t}'), sh))
+        rows.append(np.concatenate(row, 1))
+    write_png(OUT + '/bat.png', np.concatenate(rows, 0))
+
+
+def make_lamp():
+    s = clear(); camera(s, 18, 18, 12); p = plate_under(s, 300); m, c = tinted('glass', 0.08, 0.6)
+    o = [add(s, 'bezel', lathe(bend([(5.6, 0, 0, 0), (5.6, 0.9, 0, 0.4), (4.9, 1.4, 0, 0.3), (4.2, 1.2, 0, 0)]), 160), nickel(0.2)),
+         add(s, 'dome', lathe([(4.3 * math.cos(a), 1.0 + 3.0 * math.sin(a), 0) for a in (math.radians(9 * i) for i in range(10))] + [(0.04, 4.0, 0)], 128), m)]
+    solid(s, 'lamp', o, p, 18, c)
+
+
+# ------------------------------------------------------------------ what a panel and a case are made of
+# Tiles about middle grey: laid over any colour with hard-light they give it their relief and leave its hue alone.
+def noise(w, h, lx, ly, power=2.0):
+    fx, fy = np.fft.fftfreq(w) * w, np.fft.fftfreq(h) * h
+    g = np.fft.ifft2(np.fft.fft2(rng.normal(size=(h, w))) * np.exp(-(np.abs(fx) / lx) ** power)[None, :] * np.exp(-(np.abs(fy) / ly) ** power)[:, None]).real
+    return g / g.std()
+
+
+def tile(name, height, size, px, depth, rough, contrast, colour=None, coat=0.0):
+    """A height map HEIGHT over SIZE units, lit; COLOUR a map of its own lightness (wood)."""
+    s = clear(); camera(s, *size, px); h, w = height.shape
+    im = bpy.data.images.new(name, w, h, float_buffer=True); im.colorspace_settings.name = 'Non-Color'
+    v = height.astype(np.float32); im.pixels.foreach_set(np.stack([v, v, v, np.ones_like(v)], -1).ravel()); im.pack()
+    m = material(name, (0.4, 0.4, 0.4), rough, coat=coat, bump=(im, size, depth))
+    if colour is not None:
+        nt = m.node_tree; ci = bpy.data.images.new(name + 'c', w, h, float_buffer=True); ci.colorspace_settings.name = 'Non-Color'; v = colour.astype(np.float32)
+        ci.pixels.foreach_set(np.stack([v, v, v, np.ones_like(v)], -1).ravel()); ci.pack()
+        tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = ci; tx.extension = 'REPEAT'; tx.interpolation = 'Cubic'
+        nt.links.new([n for n in nt.nodes if n.type == 'MAPPING'][0].outputs[0], tx.inputs[0]); nt.links.new(tx.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color'])
+    add(s, 'sheet', sheet(3000, 3000), m, smooth=False); a = tone(shoot(s, name, False, 384)[..., :3].mean(-1)); print(name, a.mean(), a.std())
+    write_png(OUT + f'/{name}.png', np.clip(0.5 + (a - a.mean()) / a.std() * contrast, 0, 1)[..., None])
+
+
+def make_tiles():
+    global rng; rng = np.random.default_rng(88)
+    # fine blasted and anodised metal; paint that wrinkled as it dried; grained cloth; wood along x
+    tile('satin', noise(512, 512, 210, 210) * 0.2 + 0.5, (128, 128), 4, 0.07, 0.42, 0.015)
+    n = noise(512, 512, 17, 17); m = noise(512, 512, 11, 11); tile('wrinkle', np.exp(-(n / 0.42) ** 2) + 0.6 * np.exp(-(m / 0.35) ** 2), (128, 128), 4, 0.75, 0.34, 0.075)
+    y, x = np.mgrid[0:512, 0:512] / 512; pts = rng.random((950, 2)); best = np.full((512, 512), 9.0); second = best.copy()
+    for a, b in pts:
+        d = np.hypot(np.minimum(np.abs(x - a), 1 - np.abs(x - a)), np.minimum(np.abs(y - b), 1 - np.abs(y - b)) * 1.35)
+        second = np.where(d < best, best, np.minimum(second, d)); best = np.minimum(best, d)
+    tile('cloth', np.clip((second - best) * 45, 0, 1) ** 0.5, (128, 128), 4, 0.9, 0.42, 0.10)
+    w, h = 1024, 256; wave = noise(w, h, 1.6, 5) * 0.03 + noise(w, h, 4, 12) * 0.004; yy = np.mgrid[0:h, 0:w][0] / h
+    rings_ = np.sin(2 * np.pi * (yy * 13 + wave * 14 + 0.7 * np.sin(2 * np.pi * yy))); streak = noise(w, h, 5, 120); pore = np.clip(noise(w, h, 14, 128) - 1.7, 0, 1)
+    tile('wood', 0.5 - pore * 0.5 + rings_ * 0.03, (512, 128), 2.5, 0.35, 0.36, 0.04, np.clip(0.30 + 0.022 * rings_ + 0.016 * streak - 0.12 * pore + 0.02 * noise(w, h, 2, 3), 0.04, 0.9), 0.25)
+
+
+def make_rail():
+    """The slotted rail a small module is screwed to: five of its pitches, 14.55 units each."""
+    s = clear(); u = 14.55; camera(s, u * 5, 10, 12); m = material('rail', (0.62, 0.63, 0.64), 0.34, 0.9, 0.5, 'x'); dark = material('dark', (0.02, 0.02, 0.022), 0.7)
+    add(s, 'bar', sheet(u * 9, 10, [(u * (i - 4), 0, 5.4, 5.4, 2.69) for i in range(9)]), m, smooth=False); add(s, 'under', sheet(u * 9, 10), dark, (0, 0, -3), smooth=False)
+    for i in range(9):
+        for o in tube(s, 2.6, 1.7, 0.1, nickel(0.3)): o.location = (u * (i - 4), 0, -1.2)
+    for y, z in ((4.3, 0.9), (-4.3, 0.9)): add(s, 'lip', loft([(u * 9, 1.4, 0.1, 0), (u * 9, 1.4, 0.1, z), (u * 9 - 0.3, 1.0, 0.1, z + 0.3)]), m, (0, y, 0), smooth=False)
+    a = shoot(s, 'rail'); write_png(OUT + '/rail.png', plain(a)[..., :3])
+
+
+ALL = dict(knob=make_knob, slider=make_slider, switch=make_switch, slots=make_slots, screw=make_screw, plate=make_plate, field=make_field,
+           jacks=make_jacks, plugs=make_plugs, bat=make_bat, lamp=make_lamp, tiles=make_tiles, rail=make_rail)
+for k in MODELS: ALL[k] = lambda k=k: make_model(k)
 for k in WANT or ALL:
     t = time.time(); ALL[k](); TIMES['= ' + k] = round(time.time() - t, 2)
     old = {}
