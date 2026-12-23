@@ -91,12 +91,12 @@ int main() {
             { "marble", thing(TT_MARBLE, 0, 0.5f, 30, 30, 70, 33) }, { "cam", thing(TT_CAM, 0.12, 0.5f) }, { "hammer", thing(TT_HAMMER, 0.12, 0.5f) },
             { "arm", thing(TT_ARM, 0.12, 0.5f) }, { "roller", thing(TT_ROLLER, 0.12, 0.5f) }, { "pinch", thing(TT_PINCH, 0.12, 0.4f) }, { "honey", thing(TT_HONEY, 0.12, 0.5f) }, { "stone", thing(TT_STONE, 0.12, 0.5f) } };
         for (auto& e : kinds) {
-            Rig g; g.s.heads[0].at = 0.2; g.s.floor.dish = 0.25f; square(g.s, n, { e.t }); g.s.things[4].rough = 0;
+            Rig g; g.s.heads[0].at = 0.2; g.s.floor.dish = 0.25f; square(g.s, n, { e.t }); g.s.things[4].rough = e.t.kind == TT_STONE ? 0.7f : 0;
             g.t.act(TA_LOAD, tone(g, n, 600)); g.playing = false; g.s.bars = false;
             const clock_t c0 = clock(); g.run(n); const double cpu = double(clock() - c0) / CLOCKS_PER_SEC / 16;
             const auto v = speeds(g.L, 96000, n, 600); double lo = 9, hi = 0, mean = 0; for (double x : v) { lo = std::min(lo, x); hi = std::max(hi, x); mean += x; } mean /= double(v.size());
             std::printf("       %-7s speed %.2f to %.2f, mean %.4f; corner %.4f; peak %.2f; %.2f%% of a core\n", e.name, lo, hi, mean, g.corner(96000, n), g.peak(96000, n), cpu * 100);
-            check(hi - lo > 0.02 || e.t.kind == TT_STONE, "it moves the tape");
+            check(hi - lo > 0.02, "it moves the tape");
             check(hi < 2.8 && g.corner(96000, n) < 0.07 && std::fabs(mean - 1) < 0.03, "within bounds, with no click, and it is as far on as the motor in the end");
             float end[2]; for (int k = 0; k < 2; ++k) { Rig q; q.block = k ? 517 : 128; q.s = g.s; q.t.act(TA_LOAD, tone(q, n, 600)); q.playing = false; q.run(8 * 48000); const auto& w = q.t.current()->motion; end[k] = w.of[4].x + w.of[4].y + w.of[4].d + w.of[4].a + w.of[4].phase; }
             check(end[0] == end[1], "the same each time, in blocks of any size");
@@ -115,6 +115,13 @@ int main() {
         { // in time with the song, lap after lap
             Rig g; g.s.heads[0].at = 0.3; const long m = 4 * 96000; square(g.s, m, { thing(TT_PINCH, 0.2, 0.6f), thing(TT_ROLLER, 0.7, 0.8f) }); g.t.act(TA_LOAD, tone(g, m, 600, 64)); g.run(20 * m);
             TapeStatus st; g.t.status(st); const double off = st.pos * double(m) - std::fmod(g.at * g.sps, double(m)); std::printf("       after 20 laps by the bar: %.2f samples from the song\n", off); check(std::fabs(off) < 2 || std::fabs(std::fabs(off) - double(m)) < 2, "it keeps to the song");
+        }
+        for (const int kind : { TT_GLASS, TT_TIN, TT_POST }) { // what is heard of them on a blank tape: a squeal by fits, a hum
+            Rig g; g.s.bars = false; g.s.hiss = 0; g.s.heads[0].at = 0.3; const long m = 16 * 48000; TapeThing w = thing(kind, 0.12, 0.75f); w.rough = 0.7f; square(g.s, m, { w });
+            TapeReel* r = g.reel(m, 0); r->fresh(); r->full = true; g.t.act(TA_LOAD, r); g.playing = false; g.run(m); double most = 0; int loud = 0; const int part = 2400;
+            for (long i = 48000; i + part <= m; i += part) { double e = 0; for (int j = 0; j < part; ++j) e += double(g.L[size_t(i + j)]) * g.L[size_t(i + j)]; e = std::sqrt(e / part); most = std::max(most, e); loud += e > 0.003; }
+            const double share = double(loud) * part / double(m - 48000); std::printf("       %-2d on blank tape: at most %.1f dB, heard %.0f%% of the time\n", kind, db(most + 1e-9), share * 100);
+            check(kind == TT_POST ? most < 1e-6 : kind == TT_GLASS ? most > 0.01 && share > 0.15 && share < 0.85 : most > 0.003, kind == TT_POST ? "a post is silent" : kind == TT_GLASS ? "glass squeals, and stops, and squeals" : "tin hums");
         }
         for (const int kind : { TT_PINE, TT_BIRCH, TT_OAK, TT_SAND, TT_STONE, TT_GLASS, TT_FELT, TT_IRON, TT_TIN, TT_ICE, TT_HONEY }) { // what each does in eight laps
             Rig g; g.s.bars = false; g.s.heads[0].at = 0.3; const long m = 4 * 48000; TapeThing w = thing(kind, 0.12, 0.6f); w.rough = 0.6f; w.spin = 1.5f; square(g.s, m, { w }); TapeReel* r = g.reel(m, 0); for (long i = 0; i < m; ++i) { float a, b; chord(i, a, b); const float hi = float(0.1 * std::sin(TAU * 5000 * double(i) / SR)); r->at(r->take, i)[0] = r->at(r->take, i)[1] = int16_t((a * 0.6f + hi) * 32767); } r->fresh(); r->full = true;

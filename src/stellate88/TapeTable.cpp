@@ -574,7 +574,7 @@ void TapeTable::motion(const Ctx& c, const TableSettings& s, double dt, double c
     if (glassy >= 0) {
         const TapeThing& g = s.things[glassy];
         const float fit = roundNoise(T.seed + 71, lap / 23, 61) + 0.5f * roundNoise(T.seed + 72, lap / 7, 53);
-        whineTo[0] = s.hold ? 0 : g.press * clamp01(fit * 2.2f - 0.15f);
+        whineTo[0] = s.hold ? 0 : g.press * clamp01(fit * 2.6f - 0.35f);
         whineHz = float(1150 * std::sqrt(std::max(0.05, cm) / 19.05)) * (1 + 0.22f * fit);
     } else whineTo[0] = 0;
     whineTo[1] = tinny >= 0 && !s.hold ? s.things[tinny].press : 0;
@@ -816,8 +816,8 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
             if (T.full && !capturing) {
                 const float *v = q.sh, x = part;
                 on = v[1] + 0.5f * x * (v[2] - v[0] + x * (2 * v[0] - 5 * v[1] + 4 * v[2] - v[3] + x * (3 * (v[1] - v[2]) + v[3] - v[0])));
-                if (whine[0] > 1e-4f && glassy >= 0) { near1 = whine[0] * std::max(0.f, 1 - float(std::fabs(nearer(s.things[glassy].at - q.at, 1))) * s.path.length / 150); on += near1 * 0.7f * std::sin(PI2 * whineAt); }
-                if (whine[1] > 1e-4f && tinny >= 0) { near2 = whine[1] * std::max(0.f, 1 - float(std::fabs(nearer(s.things[tinny].at - q.at, 1))) * s.path.length / 150); on += near2 * 2.2f * std::sin(PI2 * T.travel / (WAVE * sr / T.speed)); }
+                if (whine[0] > 1e-4f && glassy >= 0) { near1 = whine[0] * std::max(0.3f, 1 - float(std::fabs(nearer(s.things[glassy].at - q.at, 1))) * s.path.length / 150); on += near1 * 2.4f * std::sin(PI2 * whineAt); }
+                if (whine[1] > 1e-4f && tinny >= 0) { near2 = whine[1] * std::max(0.3f, 1 - float(std::fabs(nearer(s.things[tinny].at - q.at, 1))) * s.path.length / 150); on += near2 * 2.2f * std::sin(PI2 * T.travel / (WAVE * sr / T.speed)); }
             }
             const double u = wrapped(T.pos - q.at * n + on, n);
             stood[h][size_t(i)] = u;
@@ -856,8 +856,8 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
                 } else { q.lp[0] = l; q.lp[1] = rr; }
                 const float blow = m.thump + m.tick;
                 float air = blow;
-                if (near1 > 0) air += near1 * 0.02f * (std::sin(PI2 * whineAt) + 0.35f * std::sin(2 * PI2 * whineAt));
-                if (near2 > 0) { const double w = PI2 * T.travel / (WAVE * sr / T.speed); air += near2 * 0.012f * float(std::sin(w) + 0.7 * std::sin(2 * w) + 0.4 * std::sin(3 * w)); }
+                if (near1 > 0) air += near1 * 0.26f * (std::sin(PI2 * whineAt) + 0.35f * std::sin(2 * PI2 * whineAt));
+                if (near2 > 0) { const double w = PI2 * T.travel / (WAVE * sr / T.speed); air += near2 * 0.036f * float(std::sin(w) + 0.7 * std::sin(2 * w) + 0.4 * std::sin(3 * w)); }
                 l += air; rr += air;
             }
             q.moves += ((q.fade > 0 ? 1.f : go) - q.moves) * lp5;

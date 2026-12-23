@@ -65,8 +65,8 @@ Loss after eight laps under the same press, measured in `tests/s88tape.cpp`, low
 | --- | --- | --- |
 | PINE, BIRCH, OAK | -1.6 / -6.2, -0.2 / -2.3, -1.0 / -5.9 | Broad plates; smooth with sharp lines; close ridges |
 | SANDPAPER | -2.0 / -13.6 | An even, fast loss, the top first |
-| STONE | 0 / -0.2 | Out of round: a slow wobble in pitch, almost no wear |
-| GLASS | 0 / 0 | Sticks and slips: a squeal near 1150 Hz, by fits |
+| STONE | 0 / -0.2 | Not quite round, and dragged round by the tape: a slow wobble in pitch, almost no wear |
+| GLASS | 0 / 0 | Sticks and slips: a squeal near 1150 Hz, by fits, louder near it |
 | FELT | -0.1 / -4.4 | Drags, damps what moves the tape, and leaves fluff on it |
 | IRON | -1.7 / -9.6 | Scrapes, and prints a little noise that stays at its place on the tape |
 | TIN | -0.3 / -5.3 | Presses a ripple every 0.3 cm: a hum whose pitch follows the tape's speed |
@@ -85,7 +85,7 @@ its creases are in the tape and click each lap. HAMMER and PINCH go in time with
 - **The loop closes**: each mover shifts the tape near itself, up to 150 cm away, by an amount that is drawn back to nothing. The motor
   holds the tape's mean place. What is held back lies slack before that place and runs through after it, so by BARS the tape is never
   early or late for good: after 20 laps it is on the song to the sample.
-- **The speed is bounded**, measured between 0.20 and 2.65 times its own, and never jumps. Each head hears the pitch and the timing where it stands.
+- **The speed is bounded**, and never jumps: a head reads at 0.015 to about 2.65 times the tape's own speed. A sticky roller or a pinch letting go can throw the tape back for a moment. Each head hears the pitch and the timing where it stands.
   Slack tape lifts off a head a little and loses its top. A LOSS head hears nothing of any of it.
 - **Hold** puts all of it to rest.
 - A knock still ringing when the song is saved is not kept, so the first second after opening can differ by that much.

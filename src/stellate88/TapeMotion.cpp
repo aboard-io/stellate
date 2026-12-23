@@ -228,8 +228,10 @@ void TapeMotion::step(const Step& s, const TapeThing* t, const TapePath& p, cons
         };
         switch (g.kind) {
         case TT_STONE: { // no stone is round: it takes up tape and gives it back as it turns
-            const double a = TAU * g.turn + TAU * (q.phase = float(q.phase + (s.rests ? 0 : g.spin / 60 * s.dt)));
-            want = s.rests ? 0.f : 1.9f * g.rough * float(std::sin(a) + 0.35 * std::sin(2 * a + 1)); break; }
+            // (the tape drags it round, slipping, so it wobbles with no motor on it)
+            q.phase = float(q.phase + (s.rests ? 0 : (g.spin / 60 + 0.3 * cm / (TAU * std::max(1.f, g.r))) * s.dt)); q.phase -= std::floor(q.phase);
+            const double a = TAU * (g.turn + q.phase);
+            want = s.rests ? 0.f : 0.8f * g.rough * float(std::sin(a) + 0.35 * std::sin(2 * a + 1)); break; }
         case TT_CAM: { // a round wheel with a lump on it: up quickly, and down slowly
             if (!s.rests) q.phase += std::fabs(g.spin) / 60 * dt;
             if (q.phase >= 1) { q.phase -= 1; q.count += 1; hit = std::max(hit, 0.25f + 0.75f * g.press); }
