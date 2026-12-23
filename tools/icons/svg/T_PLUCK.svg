@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_PLUCK</title>
-  <path d="M5 17c-1.5-2-1.5-5 1-7l7-5.5c2-1.5 5-.5 6 1.5s.5 5-1.5 6.5L11 18c-2 1.5-4.5 1-6-1Z" style="fill:var(--accent,#fb2)"/>
-  <circle cx="11.5" cy="12" r="2.2" style="fill:var(--shade,#642)"/>
-  <line x1="7" y1="16" x2="18.5" y2="6.5" stroke-width="1.25" style="stroke:var(--hi,#ffc)"/>
-  <path d="M8.5 17.5Q13 11 19.5 8" stroke-width="1.25" style="stroke:var(--c2,#fff)"/>
+  <path d="M3 12L8.500 5.500 21 12 8.500 18.500z" stroke="none" style="fill:var(--accent,#7fa8ff)"/>
+  <path d="M3 12L8.500 5.500 21 12" stroke-width="1"/>
+  <path d="M1.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0zM19.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0zM7 5.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z" fill="currentColor" stroke="none"/>
 </svg>

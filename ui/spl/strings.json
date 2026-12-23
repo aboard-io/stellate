@@ -221,8 +221,8 @@
    "id": "01c8c0791f",
    "text": "Start again with a sound of four mixed voices",
    "at": [
-    "libraries/ui-sound-src:28 p_btn(tip)",
-    "libraries/ui-sound-src:227 p_btn(tip)"
+    "libraries/ui-sound-src:29 p_btn(tip)",
+    "libraries/ui-sound-src:228 p_btn(tip)"
    ]
   },
   {
@@ -464,7 +464,7 @@
    "id": "0327987a86",
    "text": "Toggle L3 → Z",
    "at": [
-    "libraries/ui-sound-src:108 p_btn(tip)"
+    "libraries/ui-sound-src:109 p_btn(tip)"
    ]
   },
   {
@@ -1041,7 +1041,7 @@
    "id": "071c9f376d",
    "text": "FOF formant grain synthesis (SE_FOF)",
    "at": [
-    "libraries/ui-sound-src:203 p_btn(tip)"
+    "libraries/ui-sound-src:204 p_btn(tip)"
    ]
   },
   {
@@ -2878,7 +2878,7 @@
    "id": "1260c23482",
    "text": "Put two microphones on it",
    "at": [
-    "libraries/ui-sound-src:225 p_btn(tip)"
+    "libraries/ui-sound-src:226 p_btn(tip)"
    ]
   },
   {
@@ -4307,7 +4307,7 @@
    "id": "1bfab6ade9",
    "text": "Cycle Vector XY Orbit",
    "at": [
-    "libraries/ui-sound-src:171 p_btn(tip)"
+    "libraries/ui-sound-src:172 p_btn(tip)"
    ]
   },
   {
@@ -5584,7 +5584,7 @@
    "id": "2420954e7f",
    "text": "Clear cross-mod matrix",
    "at": [
-    "libraries/ui-sound-src:185 p_btn(tip)"
+    "libraries/ui-sound-src:186 p_btn(tip)"
    ]
   },
   {
@@ -5742,7 +5742,7 @@
    "id": "24c7495688",
    "text": "Klatt formant & choir engine (SE_KLATT)",
    "at": [
-    "libraries/ui-sound-src:201 p_btn(tip)"
+    "libraries/ui-sound-src:202 p_btn(tip)"
    ]
   },
   {
@@ -5807,7 +5807,7 @@
    "id": "251ad66732",
    "text": "Enable NEURON voice ",
    "at": [
-    "libraries/ui-sound-src:65 p_btn(tip)"
+    "libraries/ui-sound-src:66 p_btn(tip)"
    ]
   },
   {
@@ -7342,7 +7342,7 @@
    "id": "2e71a77a3d",
    "text": "Drag in the cube to blend, and past its edge for Z · Drag or scroll the shapes to scan them · Dbl-click: center",
    "at": [
-    "libraries/ui-sound-src:248 p_cube(tip)"
+    "libraries/ui-sound-src:249 p_cube(tip)"
    ]
   },
   {
@@ -8086,7 +8086,7 @@
    "id": "328dc4b218",
    "text": "Toggle L1 → Wavecube X LFO",
    "at": [
-    "libraries/ui-sound-src:243 p_btn(tip)"
+    "libraries/ui-sound-src:244 p_btn(tip)"
    ]
   },
   {
@@ -8380,7 +8380,7 @@
    "id": "340304913a",
    "text": "Click to cycle LFO → Vector Y · Or drop any LFO here",
    "at": [
-    "libraries/ui-sound-src:163 map:title"
+    "libraries/ui-sound-src:164 map:title"
    ]
   },
   {
@@ -9959,7 +9959,7 @@
    "id": "3d32f5abae",
    "text": "Take the microphones away",
    "at": [
-    "libraries/ui-sound-src:225 p_btn(tip)"
+    "libraries/ui-sound-src:226 p_btn(tip)"
    ]
   },
   {
@@ -10883,7 +10883,7 @@
    "id": "43aab89d2e",
    "text": "Toggle L2 → Wavecube Y LFO",
    "at": [
-    "libraries/ui-sound-src:244 p_btn(tip)"
+    "libraries/ui-sound-src:245 p_btn(tip)"
    ]
   },
   {
@@ -11347,7 +11347,7 @@
    "id": "468bde9f5b",
    "text": "UNI",
    "at": [
-    "libraries/ui-sound-src:92 map:label"
+    "libraries/ui-sound-src:93 map:label"
    ]
   },
   {
@@ -13310,7 +13310,7 @@
    "id": "52e1a9bf51",
    "text": "Sync lyrics across track notes",
    "at": [
-    "libraries/ui-sound-src:211 p_btn(tip)"
+    "libraries/ui-sound-src:212 p_btn(tip)"
    ]
   },
   {
@@ -13639,7 +13639,7 @@
    "id": "554c8ccfe8",
    "text": "Pick NEURON Morph Core B",
    "at": [
-    "libraries/ui-sound-src:75 p_menu(tip)"
+    "libraries/ui-sound-src:76 p_menu(tip)"
    ]
   },
   {
@@ -13818,7 +13818,7 @@
    "id": "56b47dd81e",
    "text": "Open VOX-ML v4 Voice Lab",
    "at": [
-    "libraries/ui-sound-src:212 p_btn(tip)"
+    "libraries/ui-sound-src:213 p_btn(tip)"
    ]
   },
   {
@@ -13915,7 +13915,7 @@
    "id": "5704e53def",
    "text": "Play the sample backwards",
    "at": [
-    "libraries/ui-sound-src:42 p_btn(tip)"
+    "libraries/ui-sound-src:43 p_btn(tip)"
    ]
   },
   {
@@ -15189,7 +15189,7 @@
    "id": "5e770d5edd",
    "text": "Toggle L1 → X",
    "at": [
-    "libraries/ui-sound-src:106 p_btn(tip)"
+    "libraries/ui-sound-src:107 p_btn(tip)"
    ]
   },
   {
@@ -15204,7 +15204,7 @@
    "id": "5e8abbee67",
    "text": "Toggle Vector XY 4-voice morph",
    "at": [
-    "libraries/ui-sound-src:170 p_btn(tip)"
+    "libraries/ui-sound-src:171 p_btn(tip)"
    ]
   },
   {
@@ -15701,7 +15701,7 @@
    "id": "61b79e9299",
    "text": "Toggle L3 → Wavecube Z LFO",
    "at": [
-    "libraries/ui-sound-src:245 p_btn(tip)"
+    "libraries/ui-sound-src:246 p_btn(tip)"
    ]
   },
   {
@@ -16877,7 +16877,7 @@
    "id": "684415a6f1",
    "text": "The instrument large, with its settings",
    "at": [
-    "libraries/ui-sound-src:226 p_btn(tip)"
+    "libraries/ui-sound-src:227 p_btn(tip)"
    ]
   },
   {
@@ -17214,7 +17214,7 @@
    "id": "6a395052c9",
    "text": "SPACE",
    "at": [
-    "libraries/ui-sound-src:95 map:label",
+    "libraries/ui-sound-src:96 map:label",
     "studios/bandstand-live:23 track_knob(label)",
     "studios/bandstand-live:24 track_knob(label)",
     "studios/bandstand-live:29 track_knob(label)",
@@ -17879,7 +17879,7 @@
    "id": "6df9f1ea29",
    "text": "Turn off voice ",
    "at": [
-    "libraries/ui-sound-src:72 p_btn(tip)"
+    "libraries/ui-sound-src:73 p_btn(tip)"
    ]
   },
   {
@@ -18472,7 +18472,7 @@
    "id": "7196e7c29d",
    "text": "START",
    "at": [
-    "libraries/ui-sound-src:45 map:label"
+    "libraries/ui-sound-src:46 map:label"
    ]
   },
   {
@@ -19668,7 +19668,7 @@
    "id": "79a688af96",
    "text": "Choose Wavecube ROM table",
    "at": [
-    "libraries/ui-sound-src:242 p_menu(tip)"
+    "libraries/ui-sound-src:243 p_menu(tip)"
    ]
   },
   {
@@ -20203,7 +20203,7 @@
    "id": "7d74f1b2e5",
    "text": "Click to cycle LFO → Vector X · Or drop any LFO here",
    "at": [
-    "libraries/ui-sound-src:156 map:title"
+    "libraries/ui-sound-src:157 map:title"
    ]
   },
   {
@@ -22290,7 +22290,7 @@
    "id": "8b51a992b0",
    "text": "Pick NEURON Core A",
    "at": [
-    "libraries/ui-sound-src:74 p_menu(tip)"
+    "libraries/ui-sound-src:75 p_menu(tip)"
    ]
   },
   {
@@ -22536,7 +22536,7 @@
    "id": "8cac891f10",
    "text": "Edit NEURON voice ",
    "at": [
-    "libraries/ui-sound-src:65 p_btn(tip)"
+    "libraries/ui-sound-src:66 p_btn(tip)"
    ]
   },
   {
@@ -22828,7 +22828,7 @@
    "id": "8e59e76bbc",
    "text": "STRIKE",
    "at": [
-    "libraries/ui-sound-src:93 map:label"
+    "libraries/ui-sound-src:94 map:label"
    ]
   },
   {
@@ -23336,7 +23336,7 @@
    "id": "91c28b8020",
    "text": "Drag in the cube to blend, and past its edge for Z · Drag or scroll the shapes to scan them",
    "at": [
-    "libraries/ui-sound-src:112 p_cube(tip)"
+    "libraries/ui-sound-src:113 p_cube(tip)"
    ]
   },
   {
@@ -23640,7 +23640,7 @@
    "id": "93886420f1",
    "text": "Pick NEURON model / voice",
    "at": [
-    "libraries/ui-sound-src:76 p_menu(tip)"
+    "libraries/ui-sound-src:77 p_menu(tip)"
    ]
   },
   {
@@ -24217,7 +24217,7 @@
    "at": [
     "libraries/euro-shapers:375 pot(label)",
     "libraries/ui-sound-drums:57 map:label",
-    "libraries/ui-sound-src:91 map:label",
+    "libraries/ui-sound-src:92 map:label",
     "libraries/ui-track-mix:267 map:label",
     "libraries/ui-track-sound:198 map:label",
     "studios/perform-desk:33 track_knob(label)"
@@ -24799,7 +24799,7 @@
    "id": "99b08c82cf",
    "text": "Open Samples Hub",
    "at": [
-    "libraries/ui-sound-src:47 p_btn(tip)"
+    "libraries/ui-sound-src:48 p_btn(tip)"
    ]
   },
   {
@@ -25129,7 +25129,7 @@
    "id": "9bd4fbb3f2",
    "text": "BRIGHT",
    "at": [
-    "libraries/ui-sound-src:94 map:label"
+    "libraries/ui-sound-src:95 map:label"
    ]
   },
   {
@@ -26044,7 +26044,7 @@
    "id": "a206224330",
    "text": "MATTER",
    "at": [
-    "libraries/ui-sound-src:90 map:label"
+    "libraries/ui-sound-src:91 map:label"
    ]
   },
   {
@@ -26216,7 +26216,7 @@
    "id": "a2d70cff49",
    "text": "Random 3D Wavecube",
    "at": [
-    "libraries/ui-sound-src:110 p_btn(tip)"
+    "libraries/ui-sound-src:111 p_btn(tip)"
    ]
   },
   {
@@ -27353,7 +27353,7 @@
    "id": "aa6b59b699",
    "text": "Sung vowel cube engine (SE_CUBE)",
    "at": [
-    "libraries/ui-sound-src:204 p_btn(tip)"
+    "libraries/ui-sound-src:205 p_btn(tip)"
    ]
   },
   {
@@ -27551,7 +27551,7 @@
    "text": "MORPH",
    "at": [
     "libraries/euro-sound:240 pot(label)",
-    "libraries/ui-sound-src:89 map:label"
+    "libraries/ui-sound-src:90 map:label"
    ]
   },
   {
@@ -28817,7 +28817,7 @@
    "at": [
     "libraries/euro-sound:169 pot(label)",
     "libraries/euro-sound:317 pot(label)",
-    "libraries/ui-sound-src:96 map:label"
+    "libraries/ui-sound-src:97 map:label"
    ]
   },
   {
@@ -29047,7 +29047,7 @@
    "id": "b4fb6a6833",
    "text": "Articulatory vocal tract tube (SE_TUBE)",
    "at": [
-    "libraries/ui-sound-src:202 p_btn(tip)"
+    "libraries/ui-sound-src:203 p_btn(tip)"
    ]
   },
   {
@@ -29960,7 +29960,7 @@
    "id": "baf651cf79",
    "text": "Toggle 3D Wavecube sweep",
    "at": [
-    "libraries/ui-sound-src:109 p_btn(tip)"
+    "libraries/ui-sound-src:110 p_btn(tip)"
    ]
   },
   {
@@ -30903,7 +30903,7 @@
    "id": "c15c68ee69",
    "text": " (Click to patch)",
    "at": [
-    "libraries/ui-sound-src:136 map:title"
+    "libraries/ui-sound-src:137 map:title"
    ]
   },
   {
@@ -31838,7 +31838,7 @@
    "id": "c824233da1",
    "text": "Cycle choir voices (1–4 singers)",
    "at": [
-    "libraries/ui-sound-src:208 p_btn(tip)"
+    "libraries/ui-sound-src:209 p_btn(tip)"
    ]
   },
   {
@@ -33337,7 +33337,7 @@
    "id": "d109f4356e",
    "text": "Toggle L2 → Y",
    "at": [
-    "libraries/ui-sound-src:107 p_btn(tip)"
+    "libraries/ui-sound-src:108 p_btn(tip)"
    ]
   },
   {
@@ -33946,7 +33946,7 @@
    "id": "d47acda24f",
    "text": "Pick singer voice character",
    "at": [
-    "libraries/ui-sound-src:207 p_menu(tip)"
+    "libraries/ui-sound-src:208 p_menu(tip)"
    ]
   },
   {
@@ -34765,7 +34765,7 @@
    "id": "d975c95cce",
    "text": "Drag puck to morph voices A / B / C / D · Drop LFO here to modulate X/Y",
    "at": [
-    "libraries/ui-sound-src:173 map:title"
+    "libraries/ui-sound-src:174 map:title"
    ]
   },
   {
@@ -35173,7 +35173,7 @@
    "id": "dc098dc1f8",
    "text": "Audition vocal lyric phrase",
    "at": [
-    "libraries/ui-sound-src:210 p_btn(tip)"
+    "libraries/ui-sound-src:211 p_btn(tip)"
    ]
   },
   {
@@ -37771,7 +37771,7 @@
    "id": "ebd1f628d7",
    "text": "Measured lyric singing engine (SE_SUNG)",
    "at": [
-    "libraries/ui-sound-src:200 p_btn(tip)"
+    "libraries/ui-sound-src:201 p_btn(tip)"
    ]
   },
   {
@@ -37858,7 +37858,7 @@
    "id": "ec880efb64",
    "text": "Toggle Spoken Speech vs Sung style",
    "at": [
-    "libraries/ui-sound-src:209 p_btn(tip)"
+    "libraries/ui-sound-src:210 p_btn(tip)"
    ]
   },
   {
@@ -38115,7 +38115,7 @@
    "id": "ee2390d2f8",
    "text": "Toggle 3D Wavecube LFO orbit (L1→X, L2→Y, L3→Z)",
    "at": [
-    "libraries/ui-sound-src:246 p_btn(tip)"
+    "libraries/ui-sound-src:247 p_btn(tip)"
    ]
   },
   {
@@ -39248,7 +39248,7 @@
    "id": "f55a9145e1",
    "text": "Neural voice engine (SE_VOX_ML)",
    "at": [
-    "libraries/ui-sound-src:199 p_btn(tip)"
+    "libraries/ui-sound-src:200 p_btn(tip)"
    ]
   },
   {

@@ -9,12 +9,12 @@
 (function (root) {
 'use strict';
 const KINDS = [
-  { id: 'NEURON', tip: 'Models, FM, grains, and four voices mixed', first: 'programs:tine-piano-neural', drums: 'kits:boom-kit' },
-  { id: 'CUBE', tip: 'Waves, and cubes of waves to move through', first: 'waves:analog-cube' },
-  { id: 'SAMPLE', tip: 'Recordings played by the notes', first: 'patches:grand-piano-sampled', drums: 'kits:standard-kit-sampled' },
-  { id: 'AUDIO', tip: 'Recordings and sound files on the timeline. The notes stay, and wait', first: 'recordings:seashore', drums: 'recordings:seashore' },
-  { id: 'STUDIO', tip: 'Racks and studios, each with a page of its own', first: 'racks:cabinet-15' },
-  { id: 'VOICE', tip: 'Singers and speakers, for the words of the track', first: 'voices:vox-ml-tenor' },
+  { id: 'NEURON', icon: 'T_PHYS', tip: 'Models, FM, grains, and four voices mixed', first: 'programs:tine-piano-neural', drums: 'kits:boom-kit' },
+  { id: 'CUBE', icon: 'T_TABLE', tip: 'Waves, and cubes of waves to move through', first: 'waves:analog-cube' },
+  { id: 'SAMPLE', icon: 'T_SAMPLE', tip: 'Recordings played by the notes', first: 'patches:grand-piano-sampled', drums: 'kits:standard-kit-sampled' },
+  { id: 'AUDIO', icon: 'T_AUDIO', tip: 'Recordings and sound files on the timeline. The notes stay, and wait', first: 'recordings:seashore', drums: 'recordings:seashore' },
+  { id: 'STUDIO', icon: 'T_RACK', tip: 'Racks and studios, each with a page of its own', first: 'racks:cabinet-15' },
+  { id: 'VOICE', icon: 'T_VOICE', tip: 'Singers and speakers, for the words of the track', first: 'voices:vox-ml-tenor' },
 ];
 const IDS = KINDS.map(k => k.id), get = id => KINDS.find(k => k.id === id) || null;
 

@@ -7,6 +7,7 @@ def _sound_kind_btns(tr, ti)
   for k in (tr.kinds ?? [])
     let b = p_btn("", k.id, k.id == tr.kind, "blue", k.id + ": " + k.tip, {do: "sound_kind", track: ti, kind: k.id})
     b.a["data-sound-kind"] = k.id
+    b.ch = [{t: "span", c: "k-ico", kit: {name: "icon", icon: k.icon, size: 20}}, p_txt("span", "p-lbl", k.id)]
     if not k.on
       b.a.disabled = "true"
     end

@@ -1,9 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_SAMPLE</title>
-  <rect x="2.5" y="5" width="19" height="14" rx="2" style="fill:var(--shade,#445)"/>
-  <rect x="4.5" y="7" width="15" height="6" rx="1" stroke="none" style="fill:var(--hi,#eed)"/>
-  <rect x="4.5" y="7" width="15" height="2.2" stroke="none" style="fill:var(--accent,#3cb)"/>
-  <circle cx="8.5" cy="11.2" r="1.8" stroke-width="1.25" style="fill:var(--c2,#012)"/>
-  <circle cx="15.5" cy="11.2" r="1.8" stroke-width="1.25" style="fill:var(--c2,#012)"/>
-  <polygon points="7,19 8.5,15.5 15.5,15.5 17,19" stroke-width="1.25" style="fill:var(--c3,#889)"/>
+  <path d="M4.5 5h15a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-15a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z" stroke="none" style="fill:var(--accent,#5cc4d6)"/>
+  <path d="M4.5 5h15a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-15a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM6 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM14 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM7 19l1.200-3h7.600l1.200 3" stroke-width="1"/>
 </svg>

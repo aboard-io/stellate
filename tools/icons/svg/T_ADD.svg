@@ -1,9 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_ADD</title>
-  <rect x="2.5" y="4" width="19" height="16" rx="2" style="fill:var(--shade,#023)"/>
-  <rect x="5" y="8" width="2.2" height="10" stroke="none" style="fill:var(--accent,#7cf)"/>
-  <rect x="8.5" y="10.5" width="2.2" height="7.5" stroke="none" style="fill:var(--c2,#5af)"/>
-  <rect x="12" y="12.5" width="2.2" height="5.5" stroke="none" style="fill:var(--hi,#fb3)"/>
-  <rect x="15.5" y="14.5" width="2.2" height="3.5" stroke="none" style="fill:var(--c3,#9d4)"/>
-  <rect x="2.5" y="4" width="19" height="16" rx="2"/>
+  <path d="M2.500 21.500h19" stroke-width="2.5" style="stroke:var(--accent,#ff8f66)"/>
+  <path d="M2.500 21.500h19" stroke-width="1"/>
+  <path d="M4.1 2.9399999999999977h0.4a0.8 0.8 0 0 1 0.8 0.8v15a0.8 0.8 0 0 1 -0.8 0.8h-0.4a0.8 0.8 0 0 1 -0.8 -0.8v-15a0.8 0.8 0 0 1 0.8 -0.8zM7.9 11.219999999999999h0.4a0.8 0.8 0 0 1 0.8 0.8v6.7a0.8 0.8 0 0 1 -0.8 0.8h-0.4a0.8 0.8 0 0 1 -0.8 -0.8v-6.7a0.8 0.8 0 0 1 0.8 -0.8zM11.7 13.98h0.4a0.8 0.8 0 0 1 0.8 0.8v3.9a0.8 0.8 0 0 1 -0.8 0.8h-0.4a0.8 0.8 0 0 1 -0.8 -0.8v-3.9a0.8 0.8 0 0 1 0.8 -0.8zM15.5 15.36h0.4a0.8 0.8 0 0 1 0.8 0.8v2.5a0.8 0.8 0 0 1 -0.8 0.8h-0.4a0.8 0.8 0 0 1 -0.8 -0.8v-2.5a0.8 0.8 0 0 1 0.8 -0.8zM19.3 16.188h0.4a0.8 0.8 0 0 1 0.8 0.8v1.7a0.8 0.8 0 0 1 -0.8 0.8h-0.4a0.8 0.8 0 0 1 -0.8 -0.8v-1.7a0.8 0.8 0 0 1 0.8 -0.8z" fill="currentColor" stroke="none"/>
 </svg>

@@ -1,11 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_FM6</title>
-  <rect x="2.5" y="3.5" width="19" height="17" rx="2" style="fill:var(--shade,#234)"/>
-  <rect x="5" y="6" width="4" height="4" rx="0.5" stroke-width="1.25" style="fill:var(--c2,#5af)"/>
-  <rect x="10" y="6" width="4" height="4" rx="0.5" stroke-width="1.25" style="fill:var(--c2,#5af)"/>
-  <rect x="15" y="6" width="4" height="4" rx="0.5" stroke-width="1.25" style="fill:var(--c2,#5af)"/>
-  <rect x="5" y="13.5" width="4" height="4" rx="0.5" stroke-width="1.25" style="fill:var(--accent,#fb3)"/>
-  <rect x="10" y="13.5" width="4" height="4" rx="0.5" stroke-width="1.25" style="fill:var(--accent,#fb3)"/>
-  <rect x="15" y="13.5" width="4" height="4" rx="0.5" stroke-width="1.25" style="fill:var(--hi,#9ef)"/>
-  <path d="M7 10v3.5M12 10v3.5M17 10v3.5" stroke-width="1.25" style="stroke:var(--hi,#fff)"/>
+  <path d="M4.800 7.500v9M12 7.500v9M19.200 7.500v9M2.8 5.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM10 5.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM17.2 5.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z" stroke-width="2.5" style="stroke:var(--accent,#ffb84d)"/>
+  <path d="M4.800 7.500v9M12 7.500v9M19.200 7.500v9M2.8 5.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM10 5.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM17.2 5.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z" stroke-width="1"/>
+  <path d="M2.7 18.5a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0zM9.9 18.5a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0zM17.1 18.5a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0z" fill="currentColor" stroke="none"/>
 </svg>

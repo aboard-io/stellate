@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_SHAPER</title>
-  <rect x="2.5" y="4" width="19" height="16" rx="2" style="fill:var(--shade,#323)"/>
-  <path d="M5 17C8 17 8.5 7 12 12s4-5 7-5" stroke-width="2" style="stroke:var(--accent,#d7c)"/>
-  <circle cx="12" cy="12" r="2" style="fill:var(--hi,#fb3)"/>
-  <rect x="2.5" y="4" width="19" height="16" rx="2"/>
+  <path d="M3 11.600h18v.8H3zM11.600 3h.8v18h-.8z" stroke="none" style="fill:var(--accent,#b79cff)"/>
+  <path d="M3 20.5L3.5 20.5L4 20.5L4.5 20.5L5 20.4L5.5 20.4L6 20.3L6.5 20.3L7 20.2L7.5 20L8 19.8L8.5 19.5L9 19L9.5 18.4L10 17.5L10.5 16.5L11 15.1L11.5 13.6L12 12L12.5 10.4L13 8.9L13.5 7.5L14 6.5L14.5 5.6L15 5L15.5 4.5L16 4.2L16.5 4L17 3.8L17.5 3.7L18 3.7L18.5 3.6L19 3.6L19.5 3.5L20 3.5L20.5 3.5L21 3.5" stroke-width="1"/>
 </svg>

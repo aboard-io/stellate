@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>T_AUDIO</title>
+  <path d="M3 10.500v3M6.600 7v10M10.200 9.500v5M13.800 3.500v17M17.400 7.500v9M21 10.500v3" stroke-width="2.5" style="stroke:var(--accent,#7fa8ff)"/>
+  <path d="M3 10.500v3M6.600 7v10M10.200 9.500v5M13.800 3.500v17M17.400 7.500v9M21 10.500v3" stroke-width="1"/>
+</svg>

@@ -1,10 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_DRUM</title>
-  <line x1="4" y1="3.5" x2="10.5" y2="9.5" stroke-width="1.5" style="stroke:var(--c2,#db7)"/>
-  <line x1="20" y1="3.5" x2="13.5" y2="9.5" stroke-width="1.5" style="stroke:var(--c2,#db7)"/>
-  <path d="M4 11v6.5c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5V11Z" style="fill:var(--accent,#e44)"/>
-  <ellipse cx="12" cy="11" rx="8" ry="3" style="fill:var(--hi,#eed)"/>
-  <line x1="8" y1="14" x2="8" y2="19.5" stroke-width="1.25" style="stroke:var(--c3,#ccc)"/>
-  <line x1="12" y1="14.5" x2="12" y2="20.5" stroke-width="1.25" style="stroke:var(--c3,#ccc)"/>
-  <line x1="16" y1="14" x2="16" y2="19.5" stroke-width="1.25" style="stroke:var(--c3,#ccc)"/>
+  <path d="M3 9.500c0-2.100 4-3.700 9-3.700s9 1.600 9 3.700-4 3.700-9 3.700-9-1.600-9-3.700z" stroke="none" style="fill:var(--accent,#ff8a84)"/>
+  <path d="M3 9.500v7c0 2.200 4 3.800 9 3.800s9-1.600 9-3.800v-7M3 9.500c0-2.100 4-3.700 9-3.700s9 1.600 9 3.700-4 3.700-9 3.700-9-1.600-9-3.700z" stroke-width="1"/>
 </svg>

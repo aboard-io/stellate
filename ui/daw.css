@@ -75,6 +75,7 @@ body.pl { background: var(--pl-ground) }
 .kn { display: flex; flex-wrap: wrap; gap: 8px 4px; align-content: center; flex: 1; justify-content: center }
 .well { background: var(--tint); border-radius: 10px; box-shadow: var(--pl-sunk) }
 .pl .sound { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 1px; width: 300px; flex: none; border-radius: 14px; background: var(--c); color: #fff; padding: 16px 18px; text-align: left; box-shadow: 0 3px 12px rgba(24,30,34,.24), 0 1px 0 rgba(255,255,255,.4) inset; position: relative; overflow: hidden }
+.sound .kind { position: absolute; left: 14px; top: 12px; display: flex; gap: 7px; align-items: center; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--c) 82%, #000); border-radius: 9px; padding: 3px 10px 3px 6px; z-index: 1 } .sound .kind span, .withic span, .browse li button > span:first-child { display: grid } .withic { display: flex; gap: 7px; align-items: center }
 .sound canvas { position: absolute; left: 0; top: 0; width: 100%; height: 62%; opacity: .95 }
 .sound strong { font-size: 21px; line-height: 1.2; font-weight: 700; position: relative } .sound small { font-size: 14px; position: relative; display: flex; gap: 5px; align-items: center }
 .pads { display: grid; grid-template-columns: repeat(4, 104px); grid-auto-rows: 1fr; gap: 8px; flex: none }
@@ -100,6 +101,7 @@ body.pl { background: var(--pl-ground) }
 .browse header { grid-column: 1 / 3; display: flex; gap: 10px; align-items: center; padding: 14px 16px } .browse header h2 { margin: 0; font-size: 19px; white-space: nowrap }
 .browse nav, .browse ul { overflow: auto; margin: 0; padding: 4px 8px 20px; list-style: none }
 .pl .browse nav button, .pl .browse li button { display: flex; width: 100%; text-align: left; justify-content: space-between; align-items: center; gap: 8px; min-height: 38px; padding: 4px 11px; border-radius: 9px; font-weight: 600 }
+.pl .browse li button { justify-content: flex-start; gap: 11px }
 .pl .browse button:not(.pl-b):hover { background: #e6e9e9 } .pl .browse nav button[aria-pressed=true], .pl .browse li button[aria-pressed=true] { background: var(--pl-ink); color: #fff }
 .browse li small { display: block; font-weight: 500; font-size: 13px; color: var(--pl-soft) } .browse [aria-pressed=true] small { color: #d5d9d9 } .browse nav small { color: inherit; opacity: .75 }
 .say { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; background: var(--pl-ink); color: #fff; padding: 10px 18px; border-radius: 12px; font-weight: 600; box-shadow: 0 8px 28px rgba(0,0,0,.35); max-width: 90vw }

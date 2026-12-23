@@ -46,6 +46,8 @@ The lines play in Arrange and in export. Remix leaves them out, because a part t
   gives all its edits one merge id, which makes it one step.
 - What is launched in Remix goes straight to the engine. It is not an edit and makes no step of undo.
 - The controls are `ui/kit/plain.js` and `ui/kit/plain.css`, in the design system. They know nothing about the song.
+- `ui/kit/synth-icons.js` has an icon for each kind of synth, and one for each family of physical model. The Studio's are made
+  from it: `node tools/icons/synths.mjs && node tools/make_icon_svgs.mjs`.
 - `ui/daw-rows.js` has the rows. A row is `{id, h, head, row}`. `ui/song-automation.js` reads a lane, for this page, the Studio
   and export. A lane moves the engine's setting as it plays, with no step of undo, and stopping puts back what was set by hand.
 - The video's files load when its row or tab is first opened. Its scenes and actions are the Studio's (`ui/kit/video.js`).

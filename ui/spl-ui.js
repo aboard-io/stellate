@@ -4858,7 +4858,7 @@ function buildSongSnapshot(s) {
         lyric: tr.lyric || '',
         patch_name: SK.nameOf(s, ti),
         kind: SK.kindOf(s, ti),
-        kinds: SK.KINDS.map(k => ({ id: k.id, tip: SK.can(tr, k.id) ? k.tip : k.id + ' has no drum kits', on: SK.can(tr, k.id) })),
+        kinds: SK.KINDS.map(k => ({ id: k.id, icon: k.icon, tip: SK.can(tr, k.id) ? k.tip : k.id + ' has no drum kits', on: SK.can(tr, k.id) })),
         hosted: !!(tr.host && tr.host.state),
         source: soundSource(tr),
         instrument: (window.S88HostWindow && window.S88HostWindow.nameOn(ti)) || '',

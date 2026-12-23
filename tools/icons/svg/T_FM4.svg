@@ -1,9 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_FM4</title>
-  <rect x="2.5" y="3.5" width="19" height="17" rx="2" style="fill:var(--shade,#232)"/>
-  <rect x="5.5" y="6" width="5" height="4.5" rx="0.75" stroke-width="1.25" style="fill:var(--c2,#9d4)"/>
-  <rect x="13.5" y="6" width="5" height="4.5" rx="0.75" stroke-width="1.25" style="fill:var(--c2,#9d4)"/>
-  <rect x="5.5" y="13.5" width="5" height="4.5" rx="0.75" stroke-width="1.25" style="fill:var(--accent,#fb3)"/>
-  <rect x="13.5" y="13.5" width="5" height="4.5" rx="0.75" stroke-width="1.25" style="fill:var(--accent,#fb3)"/>
-  <path d="M8 10.5v3M16 10.5v3" stroke-width="1.25" style="stroke:var(--hi,#ffc)"/>
+  <path d="M6.500 8.300v7.400M17.500 8.300v7.400M8.800 6h6.400M4.2 6a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0zM15.2 6a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0z" stroke-width="2.5" style="stroke:var(--accent,#ff8f66)"/>
+  <path d="M6.500 8.300v7.400M17.500 8.300v7.400M8.800 6h6.400M4.2 6a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0zM15.2 6a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0z" stroke-width="1"/>
+  <path d="M4.1 18a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0zM15.1 18a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0z" fill="currentColor" stroke="none"/>
 </svg>

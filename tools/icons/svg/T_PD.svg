@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_PD</title>
-  <rect x="2.5" y="4" width="19" height="16" rx="2.5" style="fill:var(--shade,#324)"/>
-  <path d="M5 12L8.5 6.5L12 12L15.5 17.5L19 12" stroke-width="2" style="stroke:var(--accent,#c6e)"/>
-  <circle cx="8.5" cy="6.5" r="1.5" stroke="none" style="fill:var(--hi,#fbf)"/>
-  <circle cx="15.5" cy="17.5" r="1.5" stroke="none" style="fill:var(--hi,#fbf)"/>
+  <path d="M2.5 12L3 8.4L3.6 5.8L4.1 5L4.6 6.3L5.1 9.2L5.7 12.2L6.2 12.9L6.7 13.6L7.3 14.3L7.8 15L8.3 15.6L8.8 16.2L9.4 16.8L9.9 17.3L10.4 17.7L10.9 18.1L11.5 18.4L12 18.7L12.5 18.9L13.1 19L13.6 19L14.1 19L14.6 18.8L15.2 18.6L15.7 18.4L16.2 18L16.8 17.6L17.3 17.2L17.8 16.7L18.3 16.1L18.9 15.5L19.4 14.8L19.9 14.1L20.4 13.4L21 12.7L21.5 12V12H2.500z" stroke="none" style="fill:var(--accent,#5cc4d6)"/>
+  <path d="M2.5 12L3 8.4L3.6 5.8L4.1 5L4.6 6.3L5.1 9.2L5.7 12.2L6.2 12.9L6.7 13.6L7.3 14.3L7.8 15L8.3 15.6L8.8 16.2L9.4 16.8L9.9 17.3L10.4 17.7L10.9 18.1L11.5 18.4L12 18.7L12.5 18.9L13.1 19L13.6 19L14.1 19L14.6 18.8L15.2 18.6L15.7 18.4L16.2 18L16.8 17.6L17.3 17.2L17.8 16.7L18.3 16.1L18.9 15.5L19.4 14.8L19.9 14.1L20.4 13.4L21 12.7L21.5 12" stroke-width="1"/>
 </svg>

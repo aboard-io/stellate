@@ -1,8 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>T_SPLICE</title>
-  <rect x="2.5" y="5" width="9.5" height="14" rx="1.5" style="fill:var(--accent,#eb6)"/>
-  <rect x="12" y="5" width="9.5" height="14" rx="1.5" style="fill:var(--c2,#5af)"/>
-  <path d="M4.5 12l2-4 2 8 2-4" stroke-width="1.5" style="stroke:var(--shade,#111)"/>
-  <path d="M13.5 12c1.5-3 3 3 5.5 0" stroke-width="1.5" style="stroke:var(--hi,#fff)"/>
-  <line x1="12" y1="3" x2="12" y2="21" stroke-width="2"/>
+  <path d="M2.500 16V8h4.300v8H11M12 3v2.500M12 8v2.500M12 13.500V16M12 18.500V21M13 12L13.4 10.6L13.8 9.4L14.3 8.4L14.7 7.7L15.1 7.5L15.6 7.7L16 8.4L16.4 9.4L16.8 10.6L17.3 12L17.7 13.4L18.1 14.6L18.5 15.6L18.9 16.3L19.4 16.5L19.8 16.3L20.2 15.6L20.6 14.6L21.1 13.4L21.5 12" stroke-width="2.5" style="stroke:var(--accent,#7fa8ff)"/>
+  <path d="M2.500 16V8h4.300v8H11M12 3v2.500M12 8v2.500M12 13.500V16M12 18.500V21M13 12L13.4 10.6L13.8 9.4L14.3 8.4L14.7 7.7L15.1 7.5L15.6 7.7L16 8.4L16.4 9.4L16.8 10.6L17.3 12L17.7 13.4L18.1 14.6L18.5 15.6L18.9 16.3L19.4 16.5L19.8 16.3L20.2 15.6L20.6 14.6L21.1 13.4L21.5 12" stroke-width="1"/>
 </svg>

@@ -309,40 +309,44 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | `oMANGLE` | a laundry mangle: the notes fed through its rollers come out changed (small) |
 | `T_MANGLE` | a laundry mangle: the notes fed through its rollers come out changed |
 | `oOSC` | a scope showing a sine: the oscillator (small) |
-| `T_OSC` | a scope showing a sine: the oscillator |
+| `T_OSC` | one turn of a sine: the oscillator |
 | `oPD` | a scope with its sine bent: phase distortion (small) |
-| `T_PD` | a scope with its sine bent: phase distortion |
+| `T_PD` | a sine that rises fast and falls slowly: phase distortion |
 | `oTABLE` | a stack of screens, each with its wave, front to back: the wavetable (small) |
-| `T_TABLE` | a stack of screens, each with its wave, front to back: the wavetable |
+| `T_TABLE` | a cube: waves laid out in three directions |
 | `oFM` | a transistor radio: FM, one wave bending another (small) |
-| `T_FM` | a transistor radio: FM, one wave bending another |
+| `T_FM` | a wave whose turns bunch and spread: one wave bending another |
 | `oPLUCK` | an acoustic guitar: a plucked string (small) |
-| `T_PLUCK` | an acoustic guitar: a plucked string |
+| `T_PLUCK` | a string pulled to a point between its two ends, and let go |
 | `oSAMPLE` | a cassette: a recording (small) |
 | `T_SAMPLE` | a cassette: a recording |
 | `oVOICE` | a singer in profile, hair swept back, mouth open on a note (small) |
-| `T_VOICE` | a singer in profile, hair swept back, mouth open on a note |
+| `T_VOICE` | a microphone: a singer or a speaker |
 | `oDRUM` | a snare drum and its sticks (small) |
-| `T_DRUM` | a snare drum and its sticks |
+| `T_DRUM` | a drum |
 | `oOFF` | an empty socket: nothing plugged in (small) |
 | `T_OFF` | an empty socket: nothing plugged in |
-| `T_PHYS` | a row of organ pipes on their wind chest: a body blown, bowed or struck |
-| `T_ADD` | the drawbars of an organ, pulled out: partials added up |
-| `T_SPECTRA` | a prism parting a beam into its colours: a sound held as its spectrum |
-| `T_VECTOR` | a joystick: four sources mixed by where it leans |
-| `T_SPLICE` | a scope whose wave starts ragged and settles into a sine: a sampled attack on a synthesised sustain |
-| `T_SHAPER` | a scope showing an S-shaped transfer curve: a sine bent through it |
-| `T_FORMANT` | a pair of open lips: formants, the mouth shaping a vowel |
-| `T_CHAOS` | a double pendulum: two arms that never swing the same way twice |
-| `T_FM6` | three stacks of two boxes: six operators, each modulating the one under it |
-| `T_FM4` | two stacks of two boxes: four operators, each modulating the one under it |
-| `T_PIANO` | a felt hammer rising to the strings: a grand piano, modelled |
+| `T_PHYS` | a tuning fork, sounding: a body blown, bowed or struck |
+| `T_ADD` | partials, each lower than the last: additive |
+| `T_SPECTRA` | two slices of a spectrum, one behind the other |
+| `T_VECTOR` | a dot in a diamond: four sources mixed by where it stands |
+| `T_SPLICE` | a square cut to a sine: a sampled attack on a synthesised sustain |
+| `T_SHAPER` | the curve a wave is bent through |
+| `T_FORMANT` | three peaks: the resonances of a vowel |
+| `T_CHAOS` | Lorenz's butterfly: a path that never repeats |
+| `T_FM6` | three rings over three discs: six operators, the rings bending what the discs play |
+| `T_FM4` | two rings over two discs: four operators, the rings bending what the discs play |
+| `T_PIANO` | three white keys and two black: a grand piano, modelled |
 | `T_WIND` | a saxophone: a reed on a cone, blown |
 | `T_BRASS` | a trumpet: a mouthpiece, three valves, a bell |
-| `T_BUILT` | a hammer on a string on a body: an instrument put together from parts |
+| `T_BUILT` | something that strikes, joined to a body that rings: an instrument put together from parts |
 | `T_GUITAR` | a guitar standing up: strings plucked over a body, modelled |
-| `T_STRUCK` | four tuned bars and a mallet: a struck keyboard, a bar or a bell, modelled |
+| `T_STRUCK` | tuned bars and a mallet: a struck keyboard, a bar or a bell, modelled |
 | `T_WILD` | a loudhailer: people, birds, machines and strange bodies |
+| `T_AUDIO` | a waveform: recordings on the timeline |
+| `T_STUDIO` | three faders: a studio played as an instrument |
+| `T_RACK` | modules in a rack, and one cable |
+| `T_NET` | parts joined every way: anything playing anything |
 
 ## Wavetable tools
 
