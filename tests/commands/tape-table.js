@@ -49,5 +49,11 @@ module.exports = (H, assert) => {
     await run('tapeTable.use', { value: 'BARK' }); const a = JSON.parse(JSON.stringify(M.song)); await run('tapeTable.headAt', { k: 1, value: 0.31 }); await run('tapeTable.move', { k: 3, x: 5, y: 12 });
     const edits = M.editsBetween(a, M.song); assert(edits && edits.length < 12, 'values: ' + (edits && edits.length)); assert(edits.every(e => e[0][0] === 'tapeTable'));
   };
+  T['tape table: the SPL example takes its chord down at the first bar, and the tape goes on when the chord has stopped'] = async () => {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '../../ui/spl/examples/tape-table.spl'), 'utf8'), r = await window.S88Spl.run(src, A.splHost); assert(r.ok, r.line + ': ' + r.error);
+    const s = M.song; assert.strictEqual(s.sections.length, 2); assert.strictEqual(s.tapeTable.arm, 0); assert.deepStrictEqual(window.S88Schema.validate(s), []);
+    await H.tick(4); assert.strictEqual(s.tracks[3].patterns[s.scenes[0].pats[3]].notes.length, 5); assert(s.sections.map(x => s.scenes.find(q => q.id === x.scene)).slice(1).every(c => !(s.tracks[3].patterns[c.pats[3]]?.notes || []).length), 'then nothing');
+    await H.ready; H.eng('stop'); H.engAudio(0.1, 0); H.eng('transport', [{ mode: 'SONG', rec: false, metro: false }]); H.eng('locate', [0]); H.eng('play'); H.engAudio(17, 0); assert.strictEqual(now().state, 'PLAY'); H.engAudio(12, 0); assert(now().laps > 0.6, 'round: ' + now().laps); assert(now().heads[0] > 0.005, 'heard: ' + now().heads); H.eng('stop');
+  };
   return T;
 };

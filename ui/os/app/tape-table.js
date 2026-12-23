@@ -35,11 +35,18 @@ const TABLES = [
 const table = (/** @type {any} */ s) => s && s.tapeTable;
 /** a table's things with the tape pulled round them, and off the ones it does not touch */
 const settle = (/** @type {any[]} */ things) => Path.settle(things);
+/** what a table sends to a hall goes to the song's own, whichever of the three effects that is @param {number[]} sends */
+const toHall = sends => {
+  const fx = M.song?.fx || [], hall = fx.findIndex((/** @type {any} */ f) => /HALL|PLATE|ROOM|SHIMMER|SPRING|SPACE|REVERB/.test(f?.type || '')), out = [0, 0, 0];
+  out[hall < 0 ? 0 : hall] = hall < 0 ? Math.round(sends[0] / 2) : sends[0]; return out;
+};
 /** @param {any} t one of TABLES @param {any} [was] the table there is: its tape and what it records stay */
 const build = (t, was) => {
+  // (some 16 seconds of tape or more, whatever the tempo: the bars are for a slow song, and doubled for a faster one)
+  const slow = Math.pow(2, clamp(Math.round(Math.log2((M.song?.bpm || 60) / 60)), 0, 3));
   // (they are listed in the order the tape visits them: their places are found from that)
   const things = settle(settle(t.things.map((/** @type {any} */ x, /** @type {number} */ i) => ({ press: 50, rough: 50, turn: 0, spin: 0, ...x, at: x.at != null ? x.at : i / t.things.length }))));
-  return { on: 1, run: 1, always: 1, hold: 0, lock: 'BARS', bars: 4, secs: 16, speed: 19.05, cut: 0.03, level: 85, keep: 100, feed: 0, hiss: 20, from: -1, arm: -1, seed: 88, ...t.set,
+  return { on: 1, run: 1, always: 1, hold: 0, lock: 'BARS', bars: 4, secs: 16, speed: 19.05, cut: 0.03, level: 85, keep: 100, feed: 0, hiss: 20, from: -1, arm: -1, seed: 88, ...t.set, bars: (t.set.bars || 4) * slow, sends: toHall(t.set.sends || [0, 0, 0]),
     ...(was ? { from: was.from, arm: was.arm, ...(was.tape ? { tape: was.tape, lock: was.lock, bars: was.bars, secs: was.secs, speed: was.speed } : {}) } : {}), name: t.id, heads: clone(t.heads), things };
 };
 A.tapeTables = TABLES; A.tapeBuild = build;
