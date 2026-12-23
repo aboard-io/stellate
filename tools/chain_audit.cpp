@@ -678,10 +678,14 @@ void healing() {
         s.fx = "[{\"type\":\"HALL\",\"ret\":60},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]";
         const size_t n = 48000;
         const double good = rms(s.run(n).L, 36000, n);
-        s.before = [](Engine& e, Studio&, int b) { if (b == 40) e.testPoison(0); };
-        const Sig o = s.run(n);
-        const double bad = rms(o.L, 36000, n);
-        atMost(std::string("heal.") + c.name, std::isfinite(bad) ? std::fabs(dB(bad) - dB(good)) : 300, 0.5, "dB", "a NaN in a track half a second before: the level now against what it should be");
+        double worst = 0;
+        for (bool late : { false, true }) { // from its voices, and from its inserts
+            s.before = [&](Engine& e, Studio&, int b) { if (b == 40) e.testPoison(0, late); };
+            const Sig o = s.run(n);
+            const double bad = rms(o.L, 36000, n);
+            worst = std::max(worst, std::isfinite(bad) ? std::fabs(dB(bad) - dB(good)) : 300);
+        }
+        atMost(std::string("heal.") + c.name, worst, 0.5, "dB", "a NaN in a track half a second before: the level now against what it should be");
     }
 }
 

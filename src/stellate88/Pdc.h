@@ -44,6 +44,7 @@ public:
     // in place, held at d exactly (no crossfade: a delay that is the sound, INS_TEST_DELAY)
     void hold(float* L, float* R, int n, int d) { cur = nxt = std::clamp(d, 0, PDC_CAP - 1); fade = 0; run(L, R, n, cur); }
     int delay() const { return fade > 0 ? nxt : cur; }
+    void wipe() { for (auto& b : buf) std::fill(b.begin(), b.end(), 0.f); } // (its delay kept)
     void reset() { for (auto& b : buf) std::fill(b.begin(), b.end(), 0.f); w = 0; cur = 0; nxt = 0; fade = 0; }
 
 private:

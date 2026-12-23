@@ -701,8 +701,48 @@ void Engine::consoleBus(int i0, int i1) {
     }
 }
 
+// A NaN or an infinity stays in every filter and delay line it reaches, and the host plays it as silence: the sound gone
+// until a reload (Paul, 2026-12-12: "the audio cuts out and I have to reload"). So it is caught where it is made: after a
+// track's voices, after its inserts and EQ, after a GROUP's, after each send's program, and in the mix before the master.
+// What made it is cleared and that block of it is silent; everything else plays on. Counted in the status (healed)
+namespace {
+inline bool bad(const float* x, int n) { // (x * 0 is 0, or NaN: four sums side by side)
+    float a[4] = {};
+    int i = 0;
+    for (; i + 4 <= n; i += 4) for (int q = 0; q < 4; ++q) a[q] += x[i + q] * 0.f;
+    for (; i < n; ++i) a[0] += x[i] * 0.f;
+    return !((a[0] + a[1]) + (a[2] + a[3]) == 0.f);
+}
+inline bool caught(float* L, float* R, int n) {
+    if (!bad(L, n) && !bad(R, n)) return false;
+    std::fill_n(L, n, 0.f); std::fill_n(R, n, 0.f);
+    return true;
+}
+} // namespace
+
+void Engine::healVoices(int t) { // the track's voices and what follows them, stopped and clean
+    TrackRt& rt = trk[size_t(t)];
+    for (auto* pool : { &voices, &ghosts }) for (auto& v : *pool) if (v.t == t) v.on = false;
+    rt.board.silence();
+    rt.piano.reset();
+    rt.stringBody = {};
+    rt.performer = {};
+    rt.dcX[0] = rt.dcX[1] = rt.dcY[0] = rt.dcY[1] = 0;
+    convs[t].reset();
+    for (int p = 0; p < padsMade(t); ++p) { padIn(t, p).reset(); padEq(t, p).reset(); padStrip(t, p).reset(); }
+    ++st.healed;
+}
+
 void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const Song& S = cur->song;
+    for (int t = 0; t < S.nTracks; ++t) {
+        float* bL = &trackBuf[size_t(t * 2 * maxBlock)];
+        if (poison == t) { bL[0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
+        bool hit = caught(bL, bL + maxBlock, n);
+        for (int p = 0; padSplit[t] >> p; ++p)
+            if ((padSplit[t] >> p) & 1) hit = caught(padOut(t, p), padOut(t, p) + maxBlock, n) || hit;
+        if (hit) healVoices(t);
+    }
     Clock clk;
     clk.inc16 = 1 / s16();
     clk.pos16 = clock16() - n * clk.inc16; // the clock has moved on to the block's end
@@ -841,7 +881,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 padPeaks[t][p] = std::max(padPeaks[t][p], padStrip(t, p).peak);
             }
         }
-        if (poison == t) { aL[t][0] = aR[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
@@ -912,6 +951,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             st.eqOn[t] = !e.flat();
             st.eqNow[t][0] = e.low; st.eqNow[t][1] = e.mid; st.eqNow[t][2] = e.midF; st.eqNow[t][3] = e.high;
         }
+        if (poison == -2 - t) { aL[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
+        if (caught(aL[t], aR[t], n)) { for (auto& f : inserts[t]) f.reset(); eqs[t].reset(); ++st.healed; }
         if (pdc.on) if (PdcLine* l = pdcTrack[t].get()) l->run(aL[t], aR[t], n, pdc.trackComp[t]); // (PDC: in time with the others)
         // Shared Track-Bus Stereo Chorus (BFX mode): runs ONCE per track instead of 32x per voice!
         if (!busChBuf.empty()) {
@@ -1064,6 +1105,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             }
         st.mix.groupGr[g] = gr;
         groupEqs[g].process(G.eq, gL, gR, n);
+        if (caught(gL, gR, n)) { for (auto& f : groupIns[g]) f.reset(); groupEqs[g].reset(); ++st.healed; }
         // Tap post-EQ / pre-mute mono audio for Neural9 BUS IN coupling on next block (1-block latency, zero deadlock!)
         // When fbLoop > 0, apply 1-pole DC blocker + soft tanh limiter for bounded cybernetic feedback loops!
         if (!subTapBuf.empty()) {
@@ -1140,6 +1182,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         float* fl = &fxOut[size_t(k * 2 * maxBlock)];
         float* fr = fl + maxBlock;
         fx[k].process(sl[k], sr2[k], fl, fr, n);
+        if (caught(fl, fr, n)) { fx[k].reset(); ++st.healed; }
         ran[k] = true;
         int next = -1; // the next slot of the chain that is on
         for (int j = i + 1; j < numFx && next < 0; ++j) { const int q = std::clamp(S.fxOrder[j], 0, numFx - 1); if (S.fx[size_t(q)].type != FX_OFF && !ran[q]) next = q; }
@@ -1224,6 +1267,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         lossReturn.mix(tap, tap + maxBlock, mainL, mainR, n, sr);
     } else lossReturn.reset();
     if (float* o = stem(stemCount - 1, 0, n)) { std::copy_n(mainL, n, o); std::copy_n(mainR, n, stem(stemCount - 1, 1, n)); } // (STEMS: the mix, before the master)
+    if (caught(mainL, mainR, n)) { healAll(); ++st.healed; } // (nothing above caught it: every line that keeps a past)
     const float mg = S.master / 100 * float(MASTER_GAIN), mg0 = masterPrev < 0 ? mg : masterPrev, dm = (mg - mg0) / float(n); // (a ramp glides across the block)
     masterPrev = mg;
     for (int i = 0; i < n; ++i) { const float g = mg0 + dm * float(i + 1); mainL[i] *= g; mainR[i] *= g; }
@@ -1278,22 +1322,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
     }
     master.process(mainL, mainR, n, S.mix, playing, st.mix); // ---- MXA-88 hook: the master section (Master.cpp)
-    // a NaN or an infinity in the mix (an effect's feedback fed one, a setting changed mid-block) would stay in every
-    // feedback line after it and the host plays NaN as silence: the sound gone until a reload (Paul, 2026-12-12: "the
-    // audio cuts out and I have to reload"). Caught here, the block is zeroed and every line that keeps a past is
-    // cleared, so it costs one block, not the session; counted in the status (healed)
-    {
-        bool bad = false;
-        for (int i = 0; i < n && !bad; ++i) bad = !std::isfinite(mainL[i]) || !std::isfinite(mainR[i]);
-        if (bad) {
-            std::fill(mainL, mainL + n, 0.f);
-            std::fill(mainR, mainR + n, 0.f);
-            for (auto& f : fx) f.reset();
-            hushInserts();
-            master.reset();
-            ++st.healed;
-        }
-    }
+    if (caught(mainL, mainR, n)) { master.reset(); ++st.healed; } // (the master's own)
     if (S.machine.led) led.process(mainL, mainR, n); // (section 68: the LED low-pass)
     if (S.limits.rate > 0 || S.limits.bits > 0) outLimit.process(mainL, mainR, n, S.limits.rate, S.limits.bits, S.mix.dither != 0, S.machine.dac == DAC_CLEAN);
     if (monitorMono) for (int i = 0; i < n; ++i) { const float m = (mainL[i] + mainR[i]) * 0.5f; mainL[i] = mainR[i] = m; } // (section 35: MONO, a listen)
