@@ -47,6 +47,7 @@ const ui = {
   score_pat: null,
   score_dur: 4,
   score_abc_open: false,
+  score_from: null, // a repertoire piece's original: { url, site }
   score_abc_draft: '',
   learn_kind: '',
   learn_id: '',
@@ -2226,11 +2227,21 @@ function hydrateArrangeNotation() {
   findNotes('timeline', wrap);
 }
 
+/** a link to the score a repertoire piece was made from, in the score's row of buttons @param {any} s the song */
+function findOriginal(s) {
+  const id = /^score-(.+)/.exec((s && s.id) || ''), idx = unifiedLibRuntime.index;
+  if (id && !idx) { ensureUnifiedLibIndex(); return; } // (its arrival draws the page again)
+  const e = id && idx && (idx.repertoire || []).find(x => x.id === id[1]), url = e && /^https:/.test(e.source || '') ? e.source : '';
+  if (((ui.score_from && ui.score_from.url) || '') === url) return;
+  ui.score_from = url ? { url, site: new URL(url).hostname.replace(/^www\./, '') } : null; scheduleRender();
+}
+
 const SCORE_SCALE = 1.25;
 let scoreView = null; // the line on show: its paper, drawing, names, marks (step, place), the steps of a bar, the section, the pane's width
 
 /** the music in one line, as long as it is, under the names, the clefs and the key, which stay where they are */
 function hydrateScorePaper(paper, s, ti) {
+  findOriginal(s);
   const A = window.S88Abc, m = getSongMeter(s), all = scoreParts(s, ui.score_full ? null : ti), secs = scoreSections(s);
   let r = null;
   if (all.parts.length && all.steps && all.parts.some(p => p.notes.length)) {

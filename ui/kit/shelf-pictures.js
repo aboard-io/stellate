@@ -66,7 +66,7 @@ const table = rows => h('dl.shelf-table', null, ...rows.filter(r => r && r[1]).m
 const DRAW = {
   async song({ it, facts, put }) {
     const s = await songOf(it), u = root.S88DocViews.unroll(s), r = it.raw || {}, secs = u.steps * 15 / (s.bpm || 120);
-    put(songSvg(s)); facts(table([['Tempo', Math.round(s.bpm) + ' BPM'], ['Length', Math.floor(secs / 60) + ':' + String(Math.round(secs % 60)).padStart(2, '0')], ['Key', r.key || ''], ['Tracks', u.tracks.map(t => nice(t.name)).join(', ')], ['Source', r.licence || '']]));
+    put(songSvg(s)); facts(table([['Tempo', Math.round(s.bpm) + ' BPM'], ['Length', Math.floor(secs / 60) + ':' + String(Math.round(secs % 60)).padStart(2, '0')], ['Key', r.key || ''], ['Tracks', u.tracks.map(t => nice(t.name)).join(', ')], ['Composer', r.composer ? r.composer + (r.year ? ', ' + r.year : '') : ''], ['Original', /^https:/.test(r.source || '') ? h('a', { href: r.source, target: '_blank', rel: 'noopener' }, new URL(r.source).hostname.replace(/^www\./, '')) : ''], ['Licence', r.licence || '']]));
     return s;
   },
   async genre({ it, facts, put, jump }) {

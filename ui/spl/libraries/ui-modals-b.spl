@@ -243,7 +243,8 @@ def render_raw_score(song_d, st, ctx)
       p_btn("", "TREBLE", cur_clef == "treble", "cyan", "Treble clef", {do: "score_set_clef", clef: "treble"}),
       p_btn("", "BASS", cur_clef == "bass", "cyan", "Bass clef", {do: "score_set_clef", clef: "bass"}),
       p_btn("repl", "ABC", abc_open, "amber", "Toggle ABC 2.2 editor", {do: "score_toggle_abc"}),
-      p_btn("export", "SVG", false, "green", "Export SVG", {do: "ne_export_svg"})
+      p_btn("export", "SVG", false, "green", "Export SVG", {do: "ne_export_svg"}),
+      st.score_from != none ? {t: "a", c: "p-btn", a: {href: st.score_from.url, target: "_blank", rel: "noopener", title: "The score this was made from, at " + st.score_from.site}, ch: [p_txt("span", "p-lbl", "ORIGINAL")]} : none
     ]),
     p_el_a("div", "raw-score-paper", {id: "score-staff-paper"}, [])
   ]

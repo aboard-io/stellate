@@ -70,7 +70,7 @@
    "name": "Presets and sounds",
    "does": "One library of sounds, kits, songs and scores, by name",
    "uses": ["spl"],
-   "files": ["ui/presets/**", "ui/spl/**", "ui/songs/**", "ui/cards/**", "ui/samples*", "ui/tables*", "docs/PRESET*", "tools/preset*", "tools/level*", "tools/make_songs.js", "tools/*song*", "tests/preset*", "tests/scores*", "tests/repertoire*", "tests/library*", "ui/CREDITS.txt", "ui/scores/**", "tools/*library*", "tools/check_content.js", "tools/import_midi.mjs", "tools/repertoire.json", "tools/repertoire-editions.json", "tools/make_gm_card.py", "tools/make_archive_card.py", "tools/make_tables.py", "tools/sf2.py", "tools/gm_audit.mjs", "tools/trim_presets.js", "tools/test_morelike.js", "tools/real_names.js", "tests/gm_card*", "tests/patch-fields*", "tests/insert-levels*"]
+   "files": ["ui/presets/**", "ui/spl/**", "ui/songs/**", "ui/cards/**", "ui/samples*", "ui/tables*", "docs/PRESET*", "tools/preset*", "tools/level*", "tools/make_songs.js", "tools/*song*", "tests/preset*", "tests/scores*", "tests/repertoire*", "tests/library*", "ui/CREDITS.txt", "ui/scores/**", "tools/*library*", "tools/check_content.js", "tools/import_midi.mjs", "tools/repertoire.json", "tools/repertoire-editions.json", "tools/repertoire-dynamics.json", "tools/lily_dynamics.mjs", "tools/make_gm_card.py", "tools/make_archive_card.py", "tools/make_tables.py", "tools/sf2.py", "tools/gm_audit.mjs", "tools/trim_presets.js", "tools/test_morelike.js", "tools/real_names.js", "tests/gm_card*", "tests/patch-fields*", "tests/insert-levels*"]
   },
   "song": {
    "kind": "shared",

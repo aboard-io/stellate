@@ -4,6 +4,8 @@
 //   node tools/import_midi.mjs --fetch [ID ...]    fetch the sources that build/repertoire-src/files does not have yet
 //   node tools/import_midi.mjs [ID ...]            import them all, or these, each checked by a round trip
 //   node tools/import_midi.mjs --sounds [ID ...]   give the scripts the sounds and levels in the list, from what is written; needs no source
+//   node tools/import_midi.mjs --marks DIR     read the loudness marks of the LilyPond sources in DIR (ID.ly, or a folder ID) into tools/repertoire-dynamics.json
+//   node tools/import_midi.mjs --dynamics [ID ...]  play those marks in the scripts: only how hard each note is struck changes
 //   node tools/import_midi.mjs --inspect FILE      what a source file holds: parts, notes, meters, tempos, repeats
 // An entry's own choices, all optional but `parts` and `bpm`:
 //   parts     [{name, from, sound, level, pan, role}]: `from` lists the source's parts ("0", "1" ... in a MIDI file;
@@ -102,6 +104,37 @@ export function readXml(text) {
 const kid = (x, tag) => x && x.kids.find(k => k.tag === tag), kids = (x, tag) => x ? x.kids.filter(k => k.tag === tag) : [];
 const words = (x, tag) => { const k = kid(x, tag); return k ? k.text.trim() : ''; };
 const LOUD = { pppp: 28, ppp: 34, pp: 42, p: 54, mp: 66, mf: 78, f: 92, ff: 104, fff: 114, ffff: 120, fp: 60, sf: 98, sfz: 98 };
+
+// How loud a printed mark is, for the files that leave them out: read from the engraving (tools/lily_dynamics.mjs), in the source's own time
+const MARKED = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/repertoire-dynamics.json'), 'utf8')).pieces;
+const said = id => MARKED[id].marks.length ? '# Dynamics: as printed in the score.' : '# The edition prints no dynamics: the phrasing here is ours.';
+const STRESS = { sf: 16, sfz: 16, fz: 16, rf: 12, rfz: 12, sff: 22, '^': 9 }, DROPS = { fp: ['f', 'p'], sfp: ['f', 'p'], sp: ['mf', 'p'], spp: ['mf', 'pp'] };
+/** a level source with its marks played: each note as loud as the last mark, on its way through a hairpin, or stressed */
+export function played(sc, marks) {
+  const parts = sc.parts.map(p => {
+    const mine = marks.filter(m => !m[2] || m[2].split(',').includes(p.id)), levels = [], pins = [], hits = new Map(); let open = null;
+    const shut = (t, to) => { if (open) { pins.push({ ...open, to: t, aim: to }); open = null; } };
+    for (const [t, x] of mine) {
+      if (x === '!') shut(t); else if (x[0] === '<' || x[0] === '>') { shut(t); open = { t, up: x[0] === '<', slow: x[1] === '~' }; }
+      else if (STRESS[x]) hits.set(t, Math.max(hits.get(t) || 0, STRESS[x]));
+      else if (DROPS[x]) { shut(t); const [a, b] = DROPS[x]; levels.push({ t, v: LOUD[b] }); hits.set(t, LOUD[a] - LOUD[b]); }
+      else { const v = LOUD[x] || (x[0] === 'p' ? 26 : 120); shut(t, v); levels.push({ t, v }); }
+    }
+    if (open) shut(open.t + 8);
+    // the level at a time: a hairpin starts from where the music is. With no mark at its end, the music goes back over two bars or so
+    const steps = [...levels.map(l => ({ ...l })), ...pins].sort((a, b) => a.t - b.t || (a.to ? 1 : -1)), line = []; let now = (levels[0] && levels[0].t < 16 ? levels[0].v : 70);
+    line.push([-1e9, now]); let base = now, last = null;
+    for (const s of steps) if (s.to === undefined) { if (last && s.t > last.t + 8) line.push([last.t + 8, last.base]); last = null; now = base = s.v; line.push([s.t - 1e-3, now, true]); } else {
+      const long = s.slow && s.aim === undefined ? Math.min(s.to, s.t + 32) : s.to, next = s.aim ?? (levels.find(l => l.t >= s.to - 1e-3 && l.t <= s.to + 1.01) || {}).v, aim = next !== undefined && (next > now) === s.up ? next : Math.max(34, Math.min(112, now + (s.up ? 16 : -16)));
+      if (last && s.t > last.t + 0.3) { const k = Math.min(1, (s.t - last.t) / 8); now = last.v + (last.base - last.v) * k; if (k === 1) line.push([last.t + 8, last.base]); }
+      const got = next === undefined ? Math.max(34, Math.min(112, Math.max(base - 22, Math.min(base + 22, now + (s.up ? 16 : -16))))) : aim, to = Math.max(s.t + 1e-3, long - 1e-3);
+      line.push([s.t, now]); line.push([to, got]); now = got; last = next === undefined ? { t: to, v: got, base } : null; }
+    if (last) line.push([last.t + 8, last.base]);
+    const at = t => { let i = 0; while (i + 1 < line.length && line[i + 1][0] <= t + 1e-6) ++i; const a = line[i], b = line[i + 1]; return !b || b[2] || b[1] === a[1] || a[0] < -1e8 ? a[1] : a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); };
+    return { ...p, notes: p.notes.map(x => { let hit = 0; for (const [t, v] of hits) if (Math.abs(t - x.t) < 0.04) hit = Math.max(hit, v); return { ...x, v: Math.max(20, Math.min(124, Math.round(at(x.t) + hit))) }; }) };
+  });
+  return { ...sc, parts, expressive: true, marked: true };
+}
 
 /** the order the measures are played in: repeats, endings, da capo, dal segno, fine and coda */
 export function playOrder(marks) {
@@ -303,11 +336,13 @@ function trackNotes(sc, e) {
 function shape(list, sc, e) {
   const all = new Set(list.flat().map(x => x.v)), flat = !sc.expressive && all.size < 5;
   const barAt = t => { let a = 0, b = sc.bars.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (sc.bars[m].t <= t + 1e-3) a = m; else b = m - 1; } return sc.bars[a]; };
+  // (nothing printed: each four bars rise a little and fall, and so does each sixteen)
+  const arch = t => { const k = sc.bars.indexOf(barAt(t)) + (t - barAt(t).t) / (barAt(t).len || 1), hill = n => Math.sin(Math.PI * (k % n) / n); return hill(4) * 7 + hill(16) * 6 - 6; };
   return list.map((notes, i) => {
     const mean = notes.reduce((a, x) => a + x.n, 0) / (notes.length || 1), low = (e.parts[i].role || '') === 'under' ? -9 : 0;
     return notes.map(x => {
       const b = barAt(x.t), at = x.t - b.t + (b.full && b.len < b.full && b === sc.bars[0] ? b.full - b.len : 0), beat = Math.abs(at) < 0.01 ? 6 : Math.abs(at - Math.round(at)) < 0.01 ? 1 : -3;
-      const v = flat ? 80 + low + beat + Math.max(-7, Math.min(7, (x.n - mean) * 0.45)) : x.v + low / 2 + (sc.expressive ? beat / 2 : 0);
+      const v = flat ? 80 + low + beat + Math.max(-7, Math.min(7, (x.n - mean) * 0.45)) + (sc.bars.length > 7 ? arch(x.t) : 0) : x.v + low / 2 + (sc.expressive ? beat / 2 : 0) + (sc.marked ? Math.max(-4, Math.min(4, (x.n - mean) * 0.3)) + arch(x.t) / 2 : 0);
       return Math.max(1, Math.min(127, Math.round(v)));
     });
   });
@@ -326,7 +361,7 @@ export function secondsOf(M, song) { const map = M.tempoMap(song), steps = song.
 
 /** an entry and its score as the data song.put takes, with what the round trip compares */
 export function toSong(e, source, patches) {
-  const sc = layOut(source, e), { list, doubled } = trackNotes(sc, e), vel = shape(list, sc, e), first = sc.bars[0];
+  const marks = (MARKED[e.id] || {}).marks, sc = layOut(marks && marks.length ? played(source, marks) : source, e), { list, doubled } = trackNotes(sc, e), vel = shape(list, sc, e), first = sc.bars[0];
   if (sc.bars.length > 1 && first.full && first.len > first.full + 1e-6) throw new Error(e.id + ': the first bar is too long');
   const up = sc.bars.length > 1 && first.full ? first.full - first.len : 0, factor = e.steady || !sc.tempos.length ? 0 : e.bpm / sc.tempos[0].bpm;
   // an upbeat starts part way into a bar, so the bar lines fall where the machine's do; a long wait for it is left out
@@ -380,7 +415,17 @@ async function main() {
       fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); console.log('fetched', e.id); await new Promise(d => setTimeout(d, 1000)); }
     return;
   }
-  if (argv.some(a => a.startsWith('--') && a !== '--sounds')) { console.log('see the head of this file'); process.exit(2); }
+  if (argv.some(a => a.startsWith('--') && !['--sounds', '--marks', '--dynamics'].includes(a))) { console.log('see the head of this file'); process.exit(2); }
+  if (argv.includes('--marks')) {
+    const { align, whole } = await import('./lily_dynamics.mjs'), dir = ids[0], out = {}; if (!dir) throw new Error('--marks wants the folder of .ly files');
+    for (const e of all) {
+      const one = path.join(dir, e.id + '.ly'), box = path.join(dir, e.id), files = fs.existsSync(one) ? [one] : fs.existsSync(box) ? fs.readdirSync(box, { recursive: true }).map(String).filter(f => /ly[a-z]?$/.test(f)).map(f => path.join(box, f)).filter(f => fs.statSync(f).isFile()) : []; if (!files.length) continue;
+      const read = n => { const f = files.find(x => path.basename(x) === n); return f ? fs.readFileSync(f, 'utf8') : null; }, { fit, marks } = align(files.filter(f => f.endsWith('.ly')).map(f => whole(fs.readFileSync(f, 'utf8'), read)), readScore(path.join(SRC, e.id + extOf(e)), e), e);
+      out[e.id] = { fit: Math.round(fit * 1000) / 1000, marks: marks || [] }; console.log(e.id.padEnd(30), fit.toFixed(3), marks ? marks.length + ' marks' : 'does not agree');
+    }
+    const was = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/repertoire-dynamics.json'), 'utf8')); Object.assign(was.pieces, out);
+    fs.writeFileSync(path.join(ROOT, 'tools/repertoire-dynamics.json'), '{\n "about": ' + JSON.stringify(was.about) + ',\n "pieces": {\n' + Object.entries(was.pieces).map(([k, v]) => '  ' + JSON.stringify(k) + ': ' + JSON.stringify(v)).join(',\n') + '\n }\n}\n'); return;
+  }
   const H = createRequire(import.meta.url)('../tests/headless.js').boot(); await H.ready;
   const { S88SongSpl: Spl, S88: M } = globalThis.window, patches = JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/presets/patches.json'), 'utf8')); let bad = 0;
   if (argv.includes('--sounds')) { // the notes stay as they are written: each part gets its sound and level from the list
@@ -394,17 +439,31 @@ async function main() {
     }
     process.exit(bad ? 1 : 0);
   }
+  if (argv.includes('--dynamics')) { // the notes and the sounds stay: each is struck as the score says
+    const { S88App: A, S88C: C, S88Spl: Run, S88Doc: Doc } = globalThis.window;
+    for (const e of todo) { if (!MARKED[e.id]) continue; const f = path.join(OUT, e.id + '.spl'), was = fs.readFileSync(f, 'utf8'), at = was.search(/^# .*: \d[\d.]* BPM, /m);
+      await C.exec('song.init', {}, { confirmed: true }); H.frames(1); Doc.begin(); let r; try { r = await Run.run(was, A.splHost); } finally { Doc.end(); }
+      if (!r.ok || at < 0) { ++bad; console.log('FAIL', e.id, r.error); continue; }
+      const song = JSON.parse(JSON.stringify(M.song)), notes = hashOf(heard(song)), made = Spl.build(toSong(e, readScore(path.join(SRC, e.id + extOf(e)), e), patches).data);
+      song.sections = made.sections; song.scenes = made.scenes; song.tracks.forEach((t, i) => { t.patterns = made.tracks[i].patterns; });
+      if (hashOf(heard(song)) !== notes) { ++bad; console.log('FAIL', e.id, 'the notes changed'); continue; }
+      const v = made.tracks.flatMap(t => t.patterns.flatMap(p => p.notes.map(x => x.v))).sort((a, b) => a - b);
+      const head = was.slice(0, at).split('\n').filter(l => !/^# (Dynamics|The edition prints)/.test(l)); head.splice(head.lastIndexOf('#'), 0, said(e.id));
+      fs.writeFileSync(f, head.join('\n') + Spl.write(song, { about: e.about })); console.log(e.id.padEnd(30), 'velocities', v[0] + '-' + v[v.length - 1], 'middle', v[v.length >> 1]); }
+    process.exit(bad ? 1 : 0);
+  }
   for (const e of todo) try {
-    const made = toSong(e, readScore(path.join(SRC, e.id + extOf(e)), e), patches), song = Spl.build(made.data), got = heard(song);
+    const source = readScore(path.join(SRC, e.id + extOf(e)), e), made = toSong(e, source, patches), song = Spl.build(made.data), got = heard(song);
     made.events.forEach((want, i) => { if (want.length !== got[i].length) throw new Error(got[i].length + ' notes for ' + want.length);
       want.forEach((x, k) => { const y = got[i][k]; if (x[0] !== y[0] || x[1] !== y[1] || Math.abs(x[2] - y[2]) > 1) throw new Error('track ' + i + ', note ' + k + ': ' + y + ' for ' + x); }); });
+    if (!MARKED[e.id] && !source.expressive && new Set(source.parts.flatMap(p => p.notes.map(x => x.v))).size < 5) throw new Error('its source has no loudness: read the marks from the printed score with --marks first');
     const secs = secondsOf(M, song), about = e.about;
-    const head = ['# ' + e.title, '# ' + e.composer + ' (' + e.dates + '), ' + e.year, '# Score: ' + e.source, '# Licence: ' + e.licence + '. Encoded by ' + e.encoder + '.', ...(e.note ? ['# ' + e.note] : []), '#'];
+    const head = ['# ' + e.title, '# ' + e.composer + ' (' + e.dates + '), ' + e.year, '# Score: ' + e.source, '# Licence: ' + e.licence + '. Encoded by ' + e.encoder + '.', ...(e.note ? ['# ' + e.note] : []), ...(MARKED[e.id] ? [said(e.id)] : []), '#'];
     const text = head.join('\n') + '\n' + Spl.write(song, { about }); fs.writeFileSync(path.join(OUT, e.id + '.spl'), text);
     e.events = { notes: made.events.reduce((a, t) => a + t.length, 0), doubled: made.doubled, bars: made.bars, steps: song.sections.reduce((a, s) => a + s.bars, 0) * 16, seconds: Math.round(secs * 10) / 10, onsets: hashOf(made.events) };
     console.log(e.id.padEnd(30), String(e.events.notes).padStart(5), 'notes', String(made.bars).padStart(4), 'bars', String(song.sections.length).padStart(3), 'sections', String(song.scenes.length).padStart(3), 'scenes', clock(secs), Math.round(text.length / 1024) + ' KB', made.doubled ? made.doubled + ' doubled' : '');
   } catch (x) { ++bad; console.log('FAIL', e.id, x.message); }
-  fs.writeFileSync(LIST, '[\n' + all.map(e => JSON.stringify(e, null, 1).replace(/\n\s*/g, ' ').replace(/^\{ /, '{').replace(/ \}$/, '}')).map(s => '  ' + s).join(',\n') + '\n]\n');
+  fs.writeFileSync(LIST, '[\n' + all.map(e => JSON.stringify(e)).map(s => '  ' + s).join(',\n') + '\n]\n');
   // (transcribed by hand from a printed edition, not imported: they keep their places at the end)
   const kept = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')).filter(e => e.edition);
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify([...all.filter(e => e.events).map(e => ({ id: e.id, title: e.title, composer: e.composer, year: e.year, family: e.family, key: e.key, meter: e.meter, bpm: e.bpm, bars: e.events.bars, tracks: e.parts.length, length: clock(e.events.seconds), about: e.about, licence: e.licence, source: e.source })), ...kept], null, 1) + '\n');
