@@ -164,7 +164,7 @@ enum Op : uint8_t {
 struct OpInfo { const char* name; Kind d, a, b; int cost; bool scalar; bool imm; int span = 0; int immMax = 0; int since = 1; };
 const OpInfo& info(int op);
 int opIndex(const std::string& name); // -1 if none
-constexpr int NCLEAN = 48; // (BCLEAN) a program's hard curves: each has a memory of its own in the machine
+constexpr int NCLEAN = 48; // (BCLEAN; BLADDER and BPOLES) a program's hard curves, and its ladders: each has a memory of its own in the machine
 constexpr int RING = 4096, NRING = 2; // (BRING) a machine's own line, in samples: one has all of it, two half each
 
 // (BPOLES) what goes into the ladder and its four stages, how much of each: with L one stage, a high-pass is 1 - L, so

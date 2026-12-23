@@ -71,7 +71,7 @@ public:
     void setRate(double rate) { srate = rate; }
     // (52, LIVE) a voice's machine: made once with its code's room (reserveLive, off the audio thread), then bound to a
     // program at each note on the audio thread with nothing allocated (bindLive: a liveOk program, else refused)
-    void reserveLive() { ring.assign(size_t(RING), 0.f); clean.assign(size_t(NCLEAN), Near()); pr.code.reserve(MAXLIVE); pr.tables.reserve(NTAB); dec.reserve(MAXLIVE); }
+    void reserveLive() { ring.assign(size_t(RING), 0.f); clean.assign(size_t(NCLEAN), Near()); ends.assign(size_t(NCLEAN), Twice()); pr.code.reserve(MAXLIVE); pr.tables.reserve(NTAB); dec.reserve(MAXLIVE); }
     bool bindLive(const Prog& p) {
         if (!liveOk(p) || p.code.size() > pr.code.capacity()) { pr.ok = false; dec.clear(); return false; }
         if (pr.ok && live && pr.hash == p.hash && pr.code.size() == p.code.size()) { reset(); return true; } // (the same program again: decoded already)
@@ -177,6 +177,7 @@ private:
     std::vector<float> ring;       // (BRING) the short line, nring of them in it, each at its own place
     int nring = 0;
     std::vector<Near> clean;       // (BCLEAN) each one's memory
+    std::vector<Twice> ends;       // (BLADDER, BPOLES) each one's: its input and output at twice the rate
     uint32_t ringAt[NRING] = {};
     uint8_t kw[NK] = {};           // the scalar registers it writes (kept finite), nkw of them
     int nkw = 0;

@@ -19,8 +19,8 @@ general-midi.json	54248a19dadd1f46
 hymn.json	c324f93ae2135f10
 init.json	25b412286cb3b383
 karaoke-mall.json	049fd897b3a5c721
-matrix-motor.json	b948499ff77f6b02
-matrix-room.json	b78a94c6096463b9
+matrix-motor.json	3b5d03f0d512860b
+matrix-room.json	881f6a94975e627a
 necklaces.json	2c253d2f95e61708
 new-river.json	8172d51067452b58
 night-shift.json	c222dd210b7f43b8

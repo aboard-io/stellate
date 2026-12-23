@@ -101,6 +101,7 @@ struct Bend {
         const simd::d4 a = simd::abs(x), m = simd::sel(a < 4.97, a, all(4.97)), t = m * m * (1 / (4.97 * 4.97));
         return t * sum(t) + (a - m);
     }
+    static inline double f(double x) { x = x < 4.97 ? x : 4.97; x = x > -4.97 ? x : -4.97; const double u = x * x; return x * (135135 + u * (17325 + u * (378 + u))) / (135135 + u * (62370 + u * (3150 + u * 28))); }
     static inline double F(double x) { const double a = std::fabs(x), m = a < 4.97 ? a : 4.97, t = m * m * (1 / (4.97 * 4.97)); return t * sum(t) + (a - m); }
 };
 // x - 4/27 x^3, held from 1.5 on
@@ -157,6 +158,37 @@ private:
     simd::d4 v0 = {}, v1 = {}, v2 = {};
     double x1 = 0, x2 = 0, x3 = 0, x4 = 0, px = 0;
     int still = 0;
+    bool met = false;
+};
+
+// The two ends of a filter that runs itself twice a sample and bends its own feedback (a rack's ladders): what goes in at the
+// half sample drawn from five samples, the bend averaged over its step, and what comes out brought down by 8 weights, 0.55
+// of a sample late. The mean is half a step late, so the filter hands it its feedback half a step ahead (y + (y - before) / 2)
+// and stays in tune
+struct Twice {
+    void reset() { *this = Twice(); }
+    void in(double x, double* u) {
+        x = std::fabs(x) < 1e6 ? x : x > 0 ? 1e6 : x < 0 ? -1e6 : 0; // (a NaN: 0)
+        if (!met) { met = true; x1 = x2 = x3 = x4 = x; }
+        u[0] = 0.397165754457 * x + 0.798232423318 * x1 - 0.296162058516 * x2 + 0.148871621033 * x3 - 0.048107740292 * x4;
+        u[1] = x;
+        x4 = x3; x3 = x2; x2 = x1; x1 = x;
+    }
+    double bend(double x) {
+        if (!(std::fabs(x) < 1e9)) x = 0;
+        const double Q = curve::Bend::F(x), step = x - px, y = std::fabs(step) < 1e-4 ? curve::Bend::f(0.5 * (x + px)) : (Q - P) / step;
+        px = x; P = Q;
+        return y;
+    }
+    double out(double y0, double y1) {
+        const double s0 = y1 * 0.28752295568 + c * -0.165496630212, s1 = y0 * 0.589875755634 + d * 0.073769283899, s2 = a * 0.341149914435 + e * 0.06329879291, s3 = b * -0.14309291487 + f * -0.047027157476;
+        e = c; f = d; c = a; d = b; a = y1; b = y0;
+        return (s0 + s1) + (s2 + s3);
+    }
+    double before = 0; // (the filter's: its output a step ago)
+
+private:
+    double x1 = 0, x2 = 0, x3 = 0, x4 = 0, px = 0, P = 0, a = 0, b = 0, c = 0, d = 0, e = 0, f = 0;
     bool met = false;
 };
 

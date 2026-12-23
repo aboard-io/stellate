@@ -280,7 +280,7 @@
       if (L.samples < 0) return fail('A LATENCY OF 0 TO ' + LATE_SAMPLES + ' SAMPLES'); } // (74.1)
     /** @type {[string, number, number, number, number, number][]} */
     const named = code.map(c => [OPS[typeof c[0] === 'string' ? IDX[c[0]] : c[0]] ? OPS[typeof c[0] === 'string' ? IDX[c[0]] : c[0]][0] : '', c[1] || 0, c[2] || 0, c[3] || 0, c[4] == null ? 0 : c[4], c[5] ? 1 : 0]);
-    let block = 0, rings = 0, curves = 0, scalar = 0, rate = -1; // (rate: between BUP and BDOWN its rate, each block instruction priced by it; -1 outside)
+    let block = 0, rings = 0, curves = 0, ladders = 0, scalar = 0, rate = -1; // (rate: between BUP and BDOWN its rate, each block instruction priced by it; -1 outside)
     let region = -1, nreg = 0; const lineAt = new Array(NLINE).fill(-2); // (version 4: the SAMPLE region it is in; each line's: -2 unused, -1 outside, else its region)
     const nk = nkOf(v); // (version 1: K0..K63)
     for (let i = 0; i < code.length; ++i) {
@@ -335,6 +335,7 @@
       if (nm === 'BCHASE' && (iq >> 4) > 2) return fail(at + 'A CONSTANT OUT OF RANGE');
       if (nm === 'BRING' && ++rings > NRING) return fail(at + 'TWO SHORT LINES AT MOST');
       if (nm === 'BCLEAN' && ++curves > NCLEAN) return fail(at + NCLEAN + ' HARD CURVES AT MOST');
+      if ((nm === 'BLADDER' || nm === 'BPOLES') && ++ladders > NCLEAN) return fail(at + NCLEAN + ' LADDERS AT MOST');
       if (nm === 'TREAD' && ((iq & 3) >= tables.length || (iq >> 4) > 2)) return fail(at + ((iq >> 4) > 2 ? 'A CONSTANT OUT OF RANGE' : 'A TABLE IT DID NOT ASK FOR'));
       if (nm === 'BUP') {
         // (74.1: UPs side by side at one rate, a signal each; the instructions they are for come after the last)
@@ -1581,6 +1582,27 @@
       return (s[0] + s[1]) + (s[2] + s[3]);
     };
   };
+  // (BLADDER, BPOLES) the two ends of a filter run twice a sample, and its bend: the engine's (Shaper.h, Twice)
+  const twice = () => {
+    let x1 = 0, x2 = 0, x3 = 0, x4 = 0, px = 0, P = 0, a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, met = false; const { f: bend } = CURVES[0];
+    return { before: 0, u: [0, 0],
+      in(/** @type {number} */ x) {
+        x = Math.abs(x) < 1e6 ? x : x > 0 ? 1e6 : x < 0 ? -1e6 : 0;
+        if (!met) { met = true; x1 = x2 = x3 = x4 = x; }
+        this.u[0] = 0.397165754457 * x + 0.798232423318 * x1 - 0.296162058516 * x2 + 0.148871621033 * x3 - 0.048107740292 * x4;
+        this.u[1] = x; x4 = x3; x3 = x2; x2 = x1; x1 = x;
+      },
+      bend(/** @type {number} */ x) {
+        if (!(Math.abs(x) < 1e9)) x = 0;
+        const Q = bendF(x), step = x - px, y = Math.abs(step) < 1e-4 ? bend(0.5 * (x + px), 0) : (Q - P) / step;
+        px = x; P = Q; return y;
+      },
+      out(/** @type {number} */ y0, /** @type {number} */ y1) {
+        const s0 = y1 * 0.28752295568 + c * -0.165496630212, s1 = y0 * 0.589875755634 + d * 0.073769283899, s2 = a * 0.341149914435 + e * 0.06329879291, s3 = b * -0.14309291487 + f * -0.047027157476;
+        e = c; f = d; c = a; d = b; a = y1; b = y0;
+        return (s0 + s1) + (s2 + s3);
+      } };
+  };
   const RPI = 3.141592653589793;
   // the second batch's maths, as the engine's
   const csatD = x => { x = x > 1.5 ? 1.5 : x < -1.5 ? -1.5 : x; return x * (1 - x * x * (4.0 / 27)); };
@@ -1673,6 +1695,7 @@
     const ringN = code.map((c, i) => (OPS[c[0]][0] === 'BRING' ? code.slice(0, i).filter(q => OPS[q[0]][0] === 'BRING').length : 0)), nring = code.filter(c => OPS[c[0]][0] === 'BRING').length;
     const ring = nring ? new Float32Array(RING) : null, ringAt = [0, 0]; // (BRING)
     const clean = code.map(c => (OPS[c[0]][0] === 'BCLEAN' ? near() : null));
+    const ends = code.map(c => (OPS[c[0]][0] === 'BLADDER' || OPS[c[0]][0] === 'BPOLES' ? twice() : null));
     let tick = 0, mlo = 0, inReg = false; // (the samples run since the start, mod 8; this chunk's at a rate down; in a region)
     let since = 0;
     (prog.init || []).forEach((v, i) => { if (i < NK) K[i] = +v || 0; });
@@ -1830,6 +1853,7 @@
             break;
           }
           case 'BPOLES': {
+            const en = ends[ci]; if (!en) break;
             const q = im | 0, hz = B[q & 15], rs = B[(q >> 4) & 15], mo = B[(q >> 8) & 15], A = POLES[(q >> 12) & 7], Z = POLES[8 + ((q >> 15) & 7)];
             let s1 = K[bi], s2 = K[bi + 1], s3 = K[bi + 2], s4 = K[bi + 3], y = K[bi + 4];
             const drive = K[bi + 5], w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr;
@@ -1840,28 +1864,28 @@
                 cc[0] = f; cc[1] = r; cc[2] = sr;
                 f = !(f >= low) ? low : f > top ? top : f;
                 r = !(r >= 0) ? 0 : r > 1.2 ? 1.2 : r;
-                const x = f * w, t = tanP(x * 0.5), rho = (1 - t) / (1 + t), r2 = 1 + rho * rho;
+                const x = f * w, x2 = x * x, t = tanP(x * (0.5 + 0.4 * x2)), rho = (1 - t) / (1 + t), r2 = 1 + rho * rho;
                 let xc = x / rho;
                 if (xc > 1.2) xc = 1.2;
                 const g = tanP(xc);
-                G = cc[3] = g / (1 + g); kf = cc[4] = 1.15 * r * r2 * r2;
+                G = cc[3] = g / (1 + g); kf = cc[4] = 1.15 * r * r2 * r2 / (1 + x2 * (0.48 - 0.81 * x2));
               }
               t2 = !(t2 >= 0) ? 0 : t2 > 1 ? 1 : t2;
-              const u = a[i] * drive;
-              let x0 = 0, y1 = 0, y2 = 0, y3 = 0;
+              en.in(a[i] * drive); let z0 = 0, z1 = 0;
+              const e0 = A[0] + (Z[0] - A[0]) * t2, e1 = A[1] + (Z[1] - A[1]) * t2, e2 = A[2] + (Z[2] - A[2]) * t2, e3 = A[3] + (Z[3] - A[3]) * t2, e4 = A[4] + (Z[4] - A[4]) * t2;
               for (let o2 = 0; o2 < 2; ++o2) {
-                x0 = tanhD(u - kf * y);
+                const x0 = en.bend(en.u[o2] - kf * (y + 0.5 * (y - en.before))); en.before = y;
                 let v = (x0 - s1) * G;
-                y1 = v + s1; s1 = y1 + v;
+                const y1 = v + s1; s1 = y1 + v;
                 v = (y1 - s2) * G;
-                y2 = v + s2; s2 = y2 + v;
+                const y2 = v + s2; s2 = y2 + v;
                 v = (y2 - s3) * G;
-                y3 = v + s3; s3 = y3 + v;
+                const y3 = v + s3; s3 = y3 + v;
                 v = (y3 - s4) * G;
                 y = v + s4; s4 = y + v;
+                const z = e0 * x0 + e1 * y1 + e2 * y2 + e3 * y3 + e4 * y; if (o2) z1 = z; else z0 = z;
               }
-              const e0 = A[0] + (Z[0] - A[0]) * t2, e1 = A[1] + (Z[1] - A[1]) * t2, e2 = A[2] + (Z[2] - A[2]) * t2, e3 = A[3] + (Z[3] - A[3]) * t2, e4 = A[4] + (Z[4] - A[4]) * t2;
-              d[i] = e0 * x0 + e1 * y1 + e2 * y2 + e3 * y3 + e4 * y;
+              d[i] = en.out(z0, z1);
             }
             K[bi] = Math.abs(s1) < 1e-30 ? 0 : s1; K[bi + 1] = Math.abs(s2) < 1e-30 ? 0 : s2; K[bi + 2] = Math.abs(s3) < 1e-30 ? 0 : s3; K[bi + 3] = Math.abs(s4) < 1e-30 ? 0 : s4; K[bi + 4] = Math.abs(y) < 1e-30 ? 0 : y;
             break;
@@ -1925,6 +1949,7 @@
             break;
           }
           case 'BLADDER': {
+            const en = ends[ci]; if (!en) break;
             const q = im | 0, hz = B[q & 15], rs = B[(q >> 4) & 15];
             let s1 = K[bi], s2 = K[bi + 1], s3 = K[bi + 2], s4 = K[bi + 3], y = K[bi + 4];
             const drive = K[bi + 5], w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr;
@@ -1935,15 +1960,15 @@
                 cc[0] = f; cc[1] = r; cc[2] = sr;
                 f = !(f >= low) ? low : f > top ? top : f;
                 r = !(r >= 0) ? 0 : r > 1.2 ? 1.2 : r;
-                const x = f * w, t = tanP(x * 0.5), rho = (1 - t) / (1 + t), r2 = 1 + rho * rho;
+                const x = f * w, x2 = x * x, t = tanP(x * (0.5 + 0.4 * x2)), rho = (1 - t) / (1 + t), r2 = 1 + rho * rho;
                 let xc = x / rho;
                 if (xc > 1.2) xc = 1.2;
                 const g = tanP(xc);
-                G = cc[3] = g / (1 + g); kf = cc[4] = 1.15 * r * r2 * r2;
+                G = cc[3] = g / (1 + g); kf = cc[4] = 1.15 * r * r2 * r2 / (1 + x2 * (0.48 - 0.81 * x2));
               }
-              const u = a[i] * drive;
+              en.in(a[i] * drive); let z0 = 0, z1 = 0;
               for (let o2 = 0; o2 < 2; ++o2) {
-                const x0 = tanhD(u - kf * y);
+                const x0 = en.bend(en.u[o2] - kf * (y + 0.5 * (y - en.before))); en.before = y;
                 let v = (x0 - s1) * G;
                 const y1 = v + s1; s1 = y1 + v;
                 v = (y1 - s2) * G;
@@ -1951,9 +1976,9 @@
                 v = (y2 - s3) * G;
                 const y3 = v + s3; s3 = y3 + v;
                 v = (y3 - s4) * G;
-                y = v + s4; s4 = y + v;
+                y = v + s4; s4 = y + v; if (o2) z1 = y; else z0 = y;
               }
-              d[i] = y;
+              d[i] = en.out(z0, z1);
             }
             if (Math.abs(s1) < 1e-30) s1 = 0;
             if (Math.abs(s2) < 1e-30) s2 = 0;
