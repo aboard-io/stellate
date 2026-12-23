@@ -489,13 +489,17 @@ void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
         if (og > 0) pdc.groupIn[og - 1] = std::max(pdc.groupIn[og - 1], pdc.trackLat[t]);
         else total = std::max(total, pdc.trackLat[t]);
     }
+    // a GROUP that plays into a later one is late into it, as a track is: in the GROUPs' order each one's input is done
+    // before its own latency is reckoned
+    auto into = [&](int g) { const int o = S.groups[size_t(g)].out; return o > g + 1 && o <= S.nGroups ? o - 1 : -1; };
     for (int g = 0; g < S.nGroups; ++g) {
         const GroupBus& G = S.groups[size_t(g)];
         int L = pdc.groupIn[g];
         for (int k = 0; k < G.nInserts; ++k)
             if (G.inserts[size_t(k)].on && !(groupHush && G.inserts[size_t(k)].type == INS_USER)) L += insertLatency(G.inserts[size_t(k)], S, sr);
         pdc.groupLat[g] = L;
-        total = std::max(total, L);
+        if (const int o = into(g); o >= 0) pdc.groupIn[o] = std::max(pdc.groupIn[o], L);
+        else total = std::max(total, L);
     }
     total = std::min(total, PDC_CAP - 1);
     for (int t = 0; t < S.nTracks; ++t) { st.pdcTrack[t] = pdc.trackLat[t]; }
@@ -507,7 +511,11 @@ void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
         const int og = S.outOf(S.tracks[size_t(t)]);
         pdc.trackComp[t] = (og > 0 ? pdc.groupIn[og - 1] : total) - pdc.trackLat[t];
     }
-    for (int g = 0; g < S.nGroups; ++g) { pdc.groupComp[g] = total - pdc.groupLat[g]; pdc.groupSend[g] = total - pdc.groupIn[g]; }
+    for (int g = 0; g < S.nGroups; ++g) {
+        const int o = into(g);
+        pdc.groupComp[g] = std::max(0, (o >= 0 ? pdc.groupIn[o] : total) - pdc.groupLat[g]);
+        pdc.groupSend[g] = std::max(0, total - pdc.groupIn[g]);
+    }
     st.pdcTotal = total;
     pdcTotal.store(total, std::memory_order_relaxed);
 }
@@ -1082,9 +1090,14 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         for (int k = 0; k < numFx; ++k) gs[k] = clampf(G.sends[k], 0, 100) / 100;
         // Acyclic Submix-to-Submix cascade: if G.out points to a higher submix chip, sum into it before MASTER
         const bool cascade = G.out > g + 1 && G.out <= S.nGroups;
+        // (PDC: it is in time with that GROUP's input, not yet with the mix: its sends wait with that GROUP's tracks')
+        float* gsl[numFx];
+        float* gsr[numFx];
+        const bool waits = pdc.on && cascade;
+        if (waits) for (int k = 0; k < numFx; ++k) { gsl[k] = &pdcSendBuf[size_t(((G.out - 1) * numFx + k) * 2 * maxBlock)]; gsr[k] = gsl[k] + maxBlock; }
         float* destL = cascade ? &groupBuf[size_t((G.out - 1) * 2 * maxBlock)] : mainL;
         float* destR = cascade ? (destL + maxBlock) : mainR;
-        groupStrips[g].process(gL, gR, G.level, G.pan, G.mute != 0, gs, destL, destR, sl, sr2, stem(numTracks + g, 0, n), stem(numTracks + g, 1, n), n, sr, G.sendPre, color, false);
+        groupStrips[g].process(gL, gR, G.level, G.pan, G.mute != 0, gs, destL, destR, waits ? gsl : sl, waits ? gsr : sr2, stem(numTracks + g, 0, n), stem(numTracks + g, 1, n), n, sr, G.sendPre, color, false);
         groupPeaks[g] = std::max(groupPeaks[g], groupStrips[g].peak);
     }
     if (pdc.on) // (PDC: a GROUP's tracks' sends, as late as the GROUP's strip, into the sends)

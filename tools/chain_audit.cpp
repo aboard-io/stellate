@@ -325,6 +325,8 @@ void timing() {
         { "pdc.cascade.top", "a late insert in the group another plays into", ",\"out\":1", flip, GC, { { -2, { 0, 700 } } }, false },
         { "pdc.cascade.both", "late in both groups", ",\"out\":1", flip, GC, { { -1, { 0, 300 } }, { -2, { 0, 700 } } }, false },
         { "pdc.cascade.side", "two groups, one late, one into the other", ",\"out\":1", flip + ",\"out\":2", GC, { { -1, { 0, 700 } } }, false },
+        { "pdc.cascade.send", "the send of a group that plays into a late one, against a straight track's", ",\"out\":1", flip + ",\"sends\":[50,0,0],\"sendPre\":[1,0,0]",
+          "[{\"name\":\"G\",\"level\":100,\"pan\":0,\"out\":2,\"sends\":[50,0,0],\"sendPre\":[1,0,0]},{\"name\":\"H\",\"level\":100,\"pan\":0}]", { { -2, { 0, 700 } } }, true },
         { "pdc.send", "a late insert, heard through a send", ",\"sends\":[50,0,0],\"sendPre\":[1,0,0]", flip + ",\"sends\":[50,0,0],\"sendPre\":[1,0,0]", "[]", { { 0, { 0, 700 } } }, true },
         { "pdc.send.group", "a grouped track's send against a straight track's", ",\"out\":1,\"sends\":[50,0,0],\"sendPre\":[1,0,0]", flip + ",\"sends\":[50,0,0],\"sendPre\":[1,0,0]", G1, { { -1, { 0, 700 } } }, true },
     };
