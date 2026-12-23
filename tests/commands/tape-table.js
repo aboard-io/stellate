@@ -1,0 +1,78 @@
+// THE TAPE TABLE's commands (docs/TAPE-TABLE.md; ui/os/app/tape-table.js) into the real engine: a starting page, a loop
+// recorded, worn, held and started again, what stands on the table moved, the tape saved with the song. What the engine does
+// with the tape, sample by sample, is tests/s88tape.cpp; the path alone is here too.
+'use strict';
+module.exports = (H, assert) => {
+  const { M } = H, C = window.S88C, A = window.S88App, P = window.S88TapePath, T = {};
+  const run = async (id, args) => { const r = await C.exec(id, args || {}); await H.tick(3); H.frames(2); await H.tick(2); return r; };
+  const t = () => M.song.tapeTable, now = () => M.tapeTable;
+  T['tape table: every starting table is a song the schema knows, its tape pulled round what stands there'] = async () => {
+    for (const x of A.tapeTables) {
+      await run('tapeTable.use', { value: x.id }); assert.deepStrictEqual(window.S88Schema.validate(M.song), [], x.id);
+      const p = P.solve(t().things), secs = A.tapeSecs(); assert(Math.abs(p.length - t().cm) < 0.01); assert(Math.abs(p.length / t().speed - secs) < 0.02 * secs, x.id + ': the path is as long as its tape: ' + p.length / t().speed + ' s of ' + secs);
+      t().things.forEach((o, k) => { if (P.wraps(o)) { assert(Math.abs(o.at - p.at[k]) < 1e-6, x.id + ' ' + k); const q = P.point(p, o.at); assert(Math.abs(Math.hypot(q.x - o.x, q.y - o.y) - P.radius(o)) < 1e-3); } });
+      for (const o of t().things) if (['PINE', 'BIRCH', 'OAK'].includes(o.kind)) assert(o.at > 0, x.id);
+      let q = P.point(p, 0); for (let i = 1; i <= 2000; ++i) { const r = P.point(p, i / 2000); assert(Math.hypot(r.x - q.x, r.y - q.y) < p.length / 2000 * 1.02, 'the tape is one closed line'); q = r; }
+    }
+    H.undo(); assert.strictEqual(t().name, 'MINUTE'); await run('tapeTable.remove'); assert(!t()); H.undo(); assert(t());
+  };
+  T['tape table: what stands by a post stays by it when things move, and nothing is lost of the path'] = async () => {
+    await run('tapeTable.use', { value: 'BARK' }); const pine = t().things.findIndex(x => x.kind === 'PINE'), was = t().things[pine];
+    const spot = k => { const q = P.point(P.solve(t().things), t().heads[k].at); return [q.x, q.y]; }, near = (a, b, d = 0.5) => assert(Math.hypot(a[0] - b[0], a[1] - b[1]) < d, a + ' / ' + b); let a1 = spot(1);
+    await run('tapeTable.move', { k: pine, x: was.x, y: was.y + 20 }); assert.strictEqual(t().things[pine].side, 1, 'pushed through the tape, it holds it out'); near(spot(0), spot(0)); H.undo(); assert.deepStrictEqual(t().things[pine], was);
+    await run('tapeTable.move', { k: 4, x: -900, y: 40 }); near(spot(1), a1, 3); assert(t().cm > 1700, 'a post far off is a long loop: ' + t().cm); H.undo();
+    await run('tapeTable.add', { kind: 'BIRCH', x: 0, y: -60 }); assert.strictEqual(t().things.length, 6); await run('tapeTable.add', { kind: 'MAGNET', at: 0.5 }); assert.strictEqual(t().things[6].kind, 'MAGNET'); assert.strictEqual(C.exec('tapeTable.press', { k: 6, value: 10 }), false);
+    while (t().things.filter(P.wraps).length > 2) await run('tapeTable.take', { k: t().things.findIndex(P.wraps) }); assert(!C.can('tapeTable.take', { k: t().things.findIndex(P.wraps) }));
+  };
+  T['tape table: the path is the length of the loop, by the bar or free, up to an hour of tape'] = async () => {
+    M.song.bpm = 60; await run('tapeTable.use', { value: 'BARK' }); assert.strictEqual(t().bars, 4); assert(Math.abs(t().cm - 16 * 19.05) < 0.1);
+    await run('tapeTable.bars', { value: 8 }); assert.strictEqual(t().bars, 8); assert(Math.abs(t().cm - 32 * 19.05) < 0.1); assert(Math.abs(P.solve(t().things).length - t().cm) < 0.01);
+    await run('tapeTable.speed', { value: 9.53 }); assert.strictEqual(t().bars, 8, 'by the bar, a slower tape is a shorter one'); assert(Math.abs(t().cm - 32 * 9.53) < 0.1);
+    await run('tapeTable.lock', { value: 'FREE' }); assert(Math.abs(A.tapeSecs() - 32) < 0.1); await run('tapeTable.speed', { value: 19.05 }); assert(Math.abs(A.tapeSecs() - 16) < 0.1, 'free, the same tape goes round sooner');
+    await run('tapeTable.more', { value: 340 }); assert(Math.abs(t().cm - 34305) < 5, 'more tape: ' + t().cm); assert(A.tapeSecs() > 1790); const n = t().things.length; H.undo(); assert(t().things.length < n && t().cm < 400, 'one step'); await run('tapeTable.more', { value: 340 });
+    const k = t().things.length - 1; await run('tapeTable.move', { k, x: 39000, y: 39000 }); assert(A.tapeSecs() <= 3600.01 && A.tapeSecs() > 3590, 'as far as the tape goes: ' + A.tapeSecs()); await run('tapeTable.more', { value: 100 }); assert(A.tapeSecs() <= 3600.01); assert.deepStrictEqual(window.S88Schema.validate(M.song), []);
+    await run('tapeTable.secs', { value: 60 }); assert(Math.abs(A.tapeSecs() - 60) < 0.05 || t().cm / 19.05 > 60);
+  };
+  T['tape table: a loop is recorded, goes round, wears, holds and starts again'] = async () => {
+    await H.ready; H.eng('stop'); await run('tapeTable.use', { value: 'BARK' }); await run('tapeTable.lock', { value: 'FREE' }); await run('tapeTable.secs', { value: 4 }); const lap = A.tapeSecs();
+    assert.strictEqual(C.exec('tapeTable.dub'), false); await run('tapeTable.press', { k: 3, value: 100 }); await run('tapeTable.rough', { k: 3, value: 100 });
+    H.engAudio(0.05, 0); await run('tapeTable.record'); H.engAudio(lap + 0.2, 0); assert.strictEqual(now().state, 'PLAY'); assert.strictEqual(now().frames, Math.round(lap * 48000));
+    H.engAudio(4 * lap, 0); await H.tick(4); assert(now().laps > 3.9 && now().laps < 5.3, 'laps ' + now().laps); assert(now().left < 0.97, 'worn: ' + now().left);
+    assert(t().tape && t().tape.media > 0, 'the take is in the song'); assert(window.S88L.mediaOf(M.song).includes(t().tape.media));
+    await run('tapeTable.hold'); H.engAudio(0.1, 0); const left = now().left; H.engAudio(2, 0); assert.strictEqual(now().left, left, 'held');
+    await run('tapeTable.again'); H.engAudio(0.1, 0); assert(now().left > 0.99, 'unworn: ' + now().left);
+    await run('tapeTable.run', { value: 0 }); H.engAudio(2, 0); const pos = now().pos; H.engAudio(1, 0); assert(Math.abs(now().pos - pos) < 1e-3, 'stopped');
+    await run('tapeTable.clear'); H.engAudio(0.2, 0); assert.strictEqual(now().state, 'EMPTY'); assert(!t().tape);
+  };
+  T['tape table: the worn tape is saved with the song and comes back as worn'] = async () => {
+    await H.ready; H.eng('stop'); await run('tapeTable.use', { value: 'BARK' }); await run('tapeTable.lock', { value: 'FREE' }); await run('tapeTable.secs', { value: 4 }); const lap = A.tapeSecs(); await run('tapeTable.press', { k: 3, value: 100 });
+    H.engAudio(0.05, 0); await run('tapeTable.record'); H.engAudio(lap * 6, 0); await H.tick(4); await run('tapeTable.hold', { value: 1 }); H.engAudio(0.1, 0); const left = now().left; assert(left < 0.97);
+    const { song, media } = await window.S88L.songWithMedia(JSON.stringify(M.song)); assert(song.tapeTable.tape.worn > 0 && media.length === 2, JSON.stringify(song.tapeTable.tape)); assert(Math.abs(song.tapeTable.tape.laps - now().laps) < 0.2);
+    const before = H.eng('tableMap', [64]); await run('tapeTable.clear'); H.engAudio(0.2, 0);
+    window.S88Doc.load(song); await H.tick(3); H.engAudio(0.3, 0); assert.strictEqual(now().state, 'PLAY'); assert(Math.abs(now().left - left) < 1e-3, now().left + ' / ' + left); assert.strictEqual(H.eng('tableMap', [64]), before, 'every place as it was');
+  };
+  T['tape table: a song whose tape comes back from storage after it is strung up when the tape arrives'] = async () => {
+    await H.ready; H.eng('stop'); await run('tapeTable.use', { value: 'BARK' }); const n = 48000, x = new Float32Array(n * 2).map((_, i) => 0.3 * Math.sin((i >> 1) * 0.05)), id = 777001, pcm = Buffer.from(x.buffer).toString('base64');
+    window.S88Doc.dispatch([{ op: 'set', path: ['tapeTable', 'tape'], value: { media: id, steps: 16, speed: 19.05, seed: 88 } }]); await H.tick(3); H.engAudio(0.2, 0); assert.strictEqual(now().state, 'EMPTY');
+    assert.strictEqual(H.eng('audioPut', [id, { name: 'TAPE', rate: 48000 }, pcm]), id); H.engAudio(0.3, 0); assert.strictEqual(now().state, 'PLAY');
+  };
+  T['tape table: a recorded loop made longer has blank tape, made shorter its end waits, and laps run on wear it'] = async () => {
+    await H.ready; H.eng('stop'); await run('tapeTable.use', { value: 'BARK' }); await run('tapeTable.lock', { value: 'FREE' }); await run('tapeTable.secs', { value: 14 }); await run('tapeTable.press', { k: 3, value: 100 }); const lap = A.tapeSecs(), settle = async () => { for (let i = 0; i < 12; ++i) { H.engAudio(0.1, 0); now(); await H.tick(1); } };
+    H.engAudio(0.05, 0); await run('tapeTable.record'); H.engAudio(lap + 1, 0); await H.tick(4); const n = now().frames, media = t().tape.media, cm = t().cm; assert.strictEqual(now().whole, n);
+    await run('tapeTable.move', { k: 0, x: -400, y: -100 }); await settle(); assert(Math.abs(now().frames - A.tapeSecs() * 48000) < 200 && now().frames > n * 2, 'longer: ' + now().frames); assert.strictEqual(now().whole, n); assert.strictEqual(t().tape.media, media, 'and still its recording');
+    const { song } = await window.S88L.songWithMedia(JSON.stringify(M.song)); const long = now().frames; await run('tapeTable.clear'); H.engAudio(0.2, 0); window.S88Doc.load(song); await H.tick(3); await settle(); assert.strictEqual(now().frames, long, 'saved so'); assert.strictEqual(now().whole, n);
+    await run('tapeTable.secs', { value: 10 }); await settle(); assert(now().frames < n); await run('tapeTable.secs', { value: cm / 19.05 }); await settle(); assert.strictEqual(now().frames, n, 'and back');
+    const left = now().left, laps = now().laps; await run('tapeTable.later', { value: 5 }); H.engAudio(2, 0); assert(now().laps > laps + 5 && now().laps < laps + 6, 'five laps in a moment: ' + (now().laps - laps)); assert(now().left < left - 0.02, 'worn by them'); assert.strictEqual(now().later, 0);
+  };
+  T['tape table: its settings go to the engine as values, not as a whole song'] = async () => {
+    await run('tapeTable.use', { value: 'BARK' }); const a = JSON.parse(JSON.stringify(M.song)); await run('tapeTable.headAt', { k: 1, value: 0.31 }); await run('tapeTable.move', { k: 3, x: 5, y: 12 });
+    const edits = M.editsBetween(a, M.song); assert(edits && edits.length < 24, 'values: ' + (edits && edits.length)); assert(edits.every(e => e[0][0] === 'tapeTable'));
+  };
+  T['tape table: the SPL example takes its chord down at the first bar, and the tape goes on when the chord has stopped'] = async () => {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '../../ui/spl/examples/tape-table.spl'), 'utf8'), r = await window.S88Spl.run(src, A.splHost); assert(r.ok, r.line + ': ' + r.error);
+    const s = M.song; assert.strictEqual(s.sections.length, 2); assert.strictEqual(s.tapeTable.arm, 0); assert.deepStrictEqual(window.S88Schema.validate(s), []);
+    await H.tick(4); assert.strictEqual(s.tracks[3].patterns[s.scenes[0].pats[3]].notes.length, 5); assert(s.sections.map(x => s.scenes.find(q => q.id === x.scene)).slice(1).every(c => !(s.tracks[3].patterns[c.pats[3]]?.notes || []).length), 'then nothing');
+    await H.ready; H.eng('stop'); H.engAudio(0.1, 0); H.eng('transport', [{ mode: 'SONG', rec: false, metro: false }]); H.eng('locate', [0]); H.eng('play'); H.engAudio(17, 0); assert.strictEqual(now().state, 'PLAY'); H.engAudio(12, 0); assert(now().laps > 0.6, 'round: ' + now().laps); assert(now().heads[0] > 0.005, 'heard: ' + now().heads); H.eng('stop');
+  };
+  return T;
+};

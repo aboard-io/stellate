@@ -155,11 +155,11 @@ interface S88Model {
   loopKeep(k: number, t: number, bar: number): Promise<any>;
   loopIo(o: { io?: number, trim?: number, monitor?: number }): Promise<any>;
   onLoops: (() => void) | null;
-  /** THE TAPE WARREN as the engine's status says it, and the commands' ear on it */
-  tapeWarren: any;
-  onTapeWarren: (() => void) | null;
+  /** THE TAPE TABLE as the engine's status says it, and the commands' ear on it */
+  tapeTable: any;
+  onTapeTable: (() => void) | null;
   /** the worn tape kept as a take, and told to a copy of the song about to be saved */
-  warrenSnapshot(song: any): Promise<void>;
+  tableSnapshot(song: any): Promise<void>;
   cubeJob: CubeJob;
   audioCube(t: number, name?: string): Promise<number>;
   audioCubeCancel(): Promise<any>;

@@ -1139,9 +1139,9 @@
    "about": "A FUGUE FROM A SUBJECT: what phrase.fugue writes, given only a tune. FUGUE FOR THREE (ui/spl/songs/fugue.spl) writes"
   },
   {
-   "id": "tape-warren",
-   "name": "TAPE WARREN",
-   "path": "spl/examples/tape-warren.spl",
+   "id": "tape-table",
+   "name": "TAPE TABLE",
+   "path": "spl/examples/tape-table.spl",
    "about": "One chord, played once. The tape takes it down and goes round over the bark, a little more worn each lap."
   }
  ],

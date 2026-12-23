@@ -7726,72 +7726,72 @@
     "tape.wear": [
       "value"
     ],
-    "tapeWarren.add": [
+    "tapeTable.add": [
       "kind",
       "x",
       "y",
       "at",
       "value"
     ],
-    "tapeWarren.again": [
+    "tapeTable.again": [
       "value"
     ],
-    "tapeWarren.arm": [
+    "tapeTable.arm": [
       "value"
     ],
-    "tapeWarren.chord": [
+    "tapeTable.chord": [
       "value"
     ],
-    "tapeWarren.clear": [
+    "tapeTable.clear": [
       "value"
     ],
-    "tapeWarren.drone": [
+    "tapeTable.drone": [
       "value"
     ],
-    "tapeWarren.dub": [
+    "tapeTable.dub": [
       "value"
     ],
-    "tapeWarren.erase": [
+    "tapeTable.erase": [
       "value"
     ],
-    "tapeWarren.from": [
+    "tapeTable.from": [
       "value"
     ],
-    "tapeWarren.headKind": [
+    "tapeTable.headKind": [
       "k",
       "value"
     ],
-    "tapeWarren.lock": [
+    "tapeTable.lock": [
       "value"
     ],
-    "tapeWarren.move": [
+    "tapeTable.move": [
       "k",
       "x",
       "y",
       "value"
     ],
-    "tapeWarren.record": [
+    "tapeTable.record": [
       "value"
     ],
-    "tapeWarren.remove": [
+    "tapeTable.remove": [
       "value"
     ],
-    "tapeWarren.send": [
+    "tapeTable.send": [
       "slot",
       "value"
     ],
-    "tapeWarren.size": [
+    "tapeTable.size": [
       "k",
       "value"
     ],
-    "tapeWarren.take": [
+    "tapeTable.take": [
       "k",
       "value"
     ],
-    "tapeWarren.use": [
+    "tapeTable.use": [
       "value"
     ],
-    "tapeWarren.wood": [
+    "tapeTable.wood": [
       "k",
       "value"
     ],

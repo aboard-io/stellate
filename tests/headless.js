@@ -87,7 +87,7 @@ function boot(opts = {}) {
       case 'grabTape': return -1;
       case 'scala': return engCall(cmd,args);
       case 'words': case 'lyricSplit': case 'pron': return engWords(cmd, args);
-      default: if (/^audio|^budget$|^loop|^warren/.test(cmd)) return engWords(cmd, args); return true; // (the AUDIO track's takes: the engine's own store, section 44; THE LOOPER's loops, 60)
+      default: if (/^audio|^budget$|^loop|^table/.test(cmd)) return engWords(cmd, args); return true; // (the AUDIO track's takes: the engine's own store, section 44; THE LOOPER's loops, 60)
     }
   };
   const T = { playing: false };
@@ -131,7 +131,7 @@ function boot(opts = {}) {
       }
     }
     const st = JSON.parse(m.UTF8ToString(m._s88_status(0)));
-    H.statusPatch = Object.assign(H.statusPatch || {}, { looper: st.looper, tapeWarren: st.tapeWarren, audioRec: Object.assign({}, st.audioRec, { media: H.M.audioRec.media }) });
+    H.statusPatch = Object.assign(H.statusPatch || {}, { looper: st.looper, tapeTable: st.tapeTable, audioRec: Object.assign({}, st.audioRec, { media: H.M.audioRec.media }) });
     H.frames(1); // (the screen reads it)
     return st;
   };
