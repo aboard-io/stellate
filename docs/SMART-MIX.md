@@ -70,20 +70,22 @@ has a hearing model the mixer never sees: how much of each part comes through th
     build/s88smartmix                                                           # 40 s, one song, in ctest
     node tests/browser/run.mjs studio-balance                                   # 25 s, the button
 
-The limits were written down before the ear was built. 43 songs of 43 genres, 191 parts:
+The limits were written down before the ear was built. Two sets of songs, one a genre: 43 (191 parts), seen while it was
+built, and 40 (181 parts) with another seed and, but for four, other genres, run once, after the code was finished:
 
-| measured on the finished song | limit | by ear | by the notes |
-|---|---|---|---|
-| how far a part lands from its place, 95 in 100 | 1 LU | 0.60 | 5.90 |
-| the same, the middle part | | 0.08 | 1.29 |
-| the worst part | | 1.50 | 10.26 |
-| faders thrown at random first: how far the balance ends from where it did, 95 in 100 | 0.5 LU | 0.02 | 2.04 |
-| run a second time: how far it moves, 95 in 100 | 0.5 LU | 0.10 | 0.00 |
-| the whole mix from its target, 95 in 100 | 1 LU, for 90 in 100 | 0.90 | 3.71 |
-| parts lost under the others | no more than by the notes | 11 | 14 |
+| measured on the finished song | limit | by ear, 43 | by ear, the fresh 40 | by the notes, the fresh 40 |
+|---|---|---|---|---|
+| how far a part lands from its place, 95 in 100 | 1 LU | 0.60 | 0.57 | 6.23 |
+| the same, the middle part | | 0.08 | 0.09 | 1.46 |
+| the worst part | | 1.50 | 3.10 | 11.37 |
+| faders thrown at random first: how far the balance ends from where it did, 95 in 100 | 0.5 LU | 0.02 | 0.07 | 2.14 |
+| run a second time: how far it moves, 95 in 100 | 0.5 LU | 0.10 | 0.10 | 0.00 |
+| the whole mix from its target, 95 in 100 | 1 LU, for 90 in 100 | 0.90 | 0.87 | 3.34 |
+| parts lost under the others | no more than by the notes | 11 (notes 14, as made 13) | 18 | 18 (as made 15) |
 
-The last line is the weak one: 11 parts of 191 are still lost, most of them pads and guitars. Two parts with one sound in one
-register cover each other at any fader setting; that is for the arrangement, or the EQ.
+The last line is the weak one. The levels are right and as many parts are covered as before, most of them pads and guitars. Two
+parts with one sound in one register cover each other at any fader setting; that is for the arrangement, or the EQ, which
+still works from the notes.
 
 ## What it does not know
 
