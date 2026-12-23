@@ -1,0 +1,12 @@
+# ORRERY ECLIPSE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-eclipse.spl
+# @icon T_OSC
+# @title Orrery Eclipse
+# @about The light goes out of each chord and comes slowly back.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY ECLIPSE"), {pulse2: 1, saw2: 0, width2: 0.3, fine2: 0.06, cutoff: 2600, chip: 2, resonance: 0.42, follow: 0.4, env_cut: -0.42, touch_cut: 0, drive: 1.3, spread: 0.5, wide: 0.6, env1_delay: 0.1, env1_attack: 0.75, env1_decay: 1.7, env1_sustain: 0.05, env1_release: 1, env2_delay: 0, env2_attack: 0.06, env2_decay: 2, env2_sustain: 0.85, env2_release: 1.1, lfo1_rate: 3.2, lfo1_start: 1, lfo1_depth: 0, lfo2_rate: 0.23, lfo2_wave: 5, lfo2_start: 1}, [["voice", "env1_time", 0.16], ["env1", "width2", 0.8], ["env1", "lfo1_depth", 0.7], ["lfo1", "cutoff", 0.1], ["env1", "lfo1_rate", 0.25], ["env1", "pan", 0.5], ["dice", "pan", 0.3], ["lfo2", "freq2", 0.06], ["velocity", "env1_depth", -0.25], ["wheel", "env1_time", 0.25]])
+patch.value key="gain" value=-6.71
+pattern.len value=32
+note.add notes=chords(31, [[0, 15.5, [0, 22, 27, 31, 38]], [16, 15.5, [8, 24, 27, 31, 34]]])

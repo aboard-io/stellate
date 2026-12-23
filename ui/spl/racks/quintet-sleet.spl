@@ -1,0 +1,12 @@
+# QUINTET SLEET
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-sleet.spl
+# @icon T_OSC
+# @title Quintet Sleet
+# @about Small hard drops, each with a ring of its own.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET SLEET"), {saw_a: 0, pulse_a: 1, freq_a: 43, mix_a: 0.24, width_a: 0.5, saw_b: 0, tri_b: 1, pulse_b: 0, freq_b: 36, mix_b: 1, fine: 0.02, poly_b: 0.45, poly_freq_a: 1, poly_filter: 1, chip: 3, cutoff: 2400, resonance: 0.7, env_amount: 0.1, attack: 0.001, decay: 0.7, sustain: 0, let_go: 0.8, loud_attack: 0.001, loud_decay: 1.8, loud_sustain: 0, loud_let_go: 1.8, spread: 0.3, wide: 1})
+patch.value key="gain" value=1.59
+pattern.len value=32
+note.add notes=chords(60, [[0, 2, [3]], [2, 2, [10]], [4, 2, [14]], [7, 2, [7]], [10, 2, [17]], [12, 2, [10]], [15, 1, [19]], [16, 2, [0]], [18, 2, [7]], [20, 2, [14]], [23, 2, [3]], [26, 2, [15]], [28, 2, [10]], [31, 1, [12]]])

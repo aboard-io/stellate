@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {chromium, studio} from './site.mjs';
 
 const pics=process.env.PICTURES, only=process.env.ONLY, browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
-const LINES=['silverfish','walnut','quintet','field-case'].filter(x=>!only||x===only), DRUMS=[['boom','Boom machine kit'],['club','Club machine kit']].filter(x=>!only||x[0]===only);
+const LINES=['silverfish','walnut','quintet','field-case','orrery'].filter(x=>!only||x===only), DRUMS=[['boom','Boom machine kit'],['club','Club machine kit']].filter(x=>!only||x[0]===only);
 try {
   const p=await browser.newPage({viewport:{width:1400,height:1000}}), errors=[], got=[]; p.on('pageerror',e=>errors.push(e.message)); p.on('request',r=>{ if (/parts\/cl-/.test(r.url())) got.push(r.url()); }); p.setDefaultTimeout(20000);
   const shot=async n=>{ if (pics) await p.screenshot({path:join(pics,n+'.png')}); }, ready=()=>p.waitForFunction(()=>window.S88SplHome&&S88SplHome.ui.ready&&S88Web.masterScope);
@@ -38,6 +38,16 @@ try {
       }
     }
     if (await p.locator('.cl-big').count()) { const b=p.locator('.cl-big').first(), on=await b.getAttribute('aria-pressed'), d=await depth(); await b.click(); await p.waitForTimeout(150); assert.notEqual(await b.getAttribute('aria-pressed'),on,id+' a lever thrown'); assert.equal(await depth(),d+1); await undo(); await p.waitForTimeout(150); assert.equal(await b.getAttribute('aria-pressed'),on); }
+    if (id==='orrery') { // a mover in the hand, a bead pulled: a route made, one step back; the list; a filter shape and a chip; the glass goes round
+      const v=k=>p.evaluate(k=>{ const q=S88Hosts.params(S88.song,0).find(x=>x.key.includes('.i_'+k+'.')); return Math.round(1e4*q.value/q.scale)/1e4; },k), routes=async()=>{ const out=[]; for (let i=1; i<=20; ++i) { const f=await v(`m${i}_from`); if (f) out.push([f,await v(`m${i}_to`),Math.round(100*await v(`m${i}_amount`))].join()); } return out; };
+      const r0=await routes(), d=await depth(), bead=p.locator('[data-or-bead="12"]'); await p.click('[data-or-mover="10"]'); assert.equal(await p.locator('[data-cl-leaf="lfo5"]:not([hidden])').count(),4,id+' its settings'); assert.equal(await p.locator('[data-cl-leaf]:not([hidden])').count(),4);
+      const b=await bead.boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down(); await p.mouse.move(b.x+b.width/2,b.y-24,{steps:6}); await p.mouse.up(); await p.waitForTimeout(100);
+      const r1=await routes(), made=r1.find(x=>x.startsWith('10,12,')); assert.equal(r1.length,r0.length+1,id+' a route made'); assert(+made.split(',')[2]>20,made); assert.equal(await depth(),d+1,id+' one step back'); await shot(id+'-route');
+      await bead.focus(); await p.keyboard.press('ArrowUp'); assert.equal(+(await routes()).find(x=>x.startsWith('10,12,')).split(',')[2],+made.split(',')[2]+1,id+' by key'); await undo(); await undo(); await p.waitForTimeout(150); assert.deepEqual(await routes(),r0,id+' undone'); assert.equal(await bead.getAttribute('aria-valuenow'),'0',id+' and the bead is back');
+      const i=r0.length+1; await p.selectOption(`[data-or-set="m${i}_from"]`,'3'); await p.selectOption(`[data-or-set="m${i}_to"]`,'14'); assert.equal((await routes()).at(-1),'3,14,30',id+' from the list'); await p.click(`[data-or-route="${i}"] .or-off`); assert.deepEqual(await routes(),r0,id+' and off');
+      await p.click('[data-or-shape][data-to="7"]'); assert.equal(await v('shape'),7); assert.equal(await p.locator('.or-shape.is-in').getAttribute('data-to'),'7'); await p.click('.cl-chip[data-to="2"]'); assert.equal(await v('chip'),2); await undo(); await undo(); await p.waitForTimeout(150); assert.equal(await p.locator('.cl-chip.is-in').getAttribute('data-to'),String(await v('chip')));
+      const spot=()=>p.locator('[data-or="planets"] g').first().getAttribute('transform'); await p.click('[data-or-mover="6"]'); const q=()=>p.locator('[data-or="planets"] [data-i="6"]').getAttribute('transform'), a0=await q(); await p.waitForTimeout(400); assert.notEqual(await q(),a0,id+' its planet goes round'); void spot;
+    }
     if (await p.locator('.cl-board').count()) { // the peg board: a peg put in, pulled down to hold, dragged to another key, taken out; its accent and slide; the arrows; by key
       const h=await p.locator('[data-cl-holes]').boundingBox(), low=+await p.locator('.cl-foot').first().getAttribute('data-rk-key'), xy=(n,r)=>[h.x+(n-low+0.5)*h.width/49,h.y+(r+0.5)*h.height/16], drag=async(a,b)=>{ await p.mouse.move(...xy(...a)); await p.mouse.down(); if (b) await p.mouse.move(...xy(...b),{steps:9}); await p.mouse.up(); await p.waitForTimeout(80); }, at=async i=>(await line()).split(' ')[i];
       await p.click('[data-cl-do="clear"]'); assert.equal(await line(),Array(16).fill('.').join(' ')); const d=await depth();

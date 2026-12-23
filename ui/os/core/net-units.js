@@ -177,7 +177,7 @@ const IN = [
   ["width2","",0,1,0.5,0,0,"How long the pulse is up"],
   ["vol2","",0,1,0.8,0,0,""],
   ["noise","",0,1,0,0,0,""],
-  ["sync","",0,1,0,0,0,"Oscillator 1 starts again each time 2 does"],
+  ["sync_1","",0,1,0,0,0,"Oscillator 1 starts again each time 2 does"],
   ["fm","",0,1,0,0,0,"Oscillator 2, as it runs, moves the first or the filter"],
   ["fm_to","",0,1,0,0,0,"Off: oscillator 1. On: the filter"],
   ["cutoff","Hz",16,24000,1200,0,1,""],

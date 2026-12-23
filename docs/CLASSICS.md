@@ -2,7 +2,8 @@
 
 [Stellate](README.md) · [the cabinets](RACKS.md) · [studios as instruments](STUDIO-INSTRUMENTS.md) · [the modeller](MODELLER-GUIDE.md)
 
-Six whole instruments, each after a machine everyone knows. This page is the survey and the plan, and then the record of what
+Seven whole instruments, each after a machine everyone knows. The sounds are studied from the machines. The faces of WALNUT, QUINTET
+and ORRERY are their own. This page is the survey and the plan, and then the record of what
 was built, measured and left out.
 
 | Ours (working name) | Studied from | What it is here | State |
@@ -13,6 +14,7 @@ was built, measured and left out.
 | CLUB MACHINE | Roland TR-909 | a DRUMS kit of 11 pads, each its circuit | built |
 | QUINTET | Sequential Prophet-5 | a unit in a rack, five voices | built |
 | FIELD CASE | ARP 2600 | a unit in a rack, on a MONO track, with cords | built |
+| ORRERY | Oberheim Matrix-12 | a unit in a rack, twelve voices | built |
 
 The makers' names are in this document only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
 operator already uses for its two families.
@@ -62,10 +64,31 @@ voice oversamples only the part that needs it.
 2. A MONO track may keep its voice from note to note, so what is charged stays charged. Its priority may be LAST, LOW or HIGH,
    and it may trigger once or each time.
 3. A POLY track may be limited to a number of voices, taken in turn.
-4. A unit may have 128 inputs and 32 outputs, and is told which have a cord in them.
+4. A unit may have 192 inputs and 32 outputs, and is told which have a cord in them.
 5. A kit may have up to 16 pads. A kit of 8 is as it was.
 6. Shared circuits in one new file, `Analog.h`: oscillators with sync and moving width without aliasing, the ladder with a pair
    saturating in each stage, both filters of the five-voice, the diode ladder with its coupling, charging envelopes, bridged-T resonators.
+
+## One filter chip
+
+`Analog.h` has one four-stage filter, `FilterChip`, that can be any of the old ones. A `Chip` says how much is across a stage before
+it bends, how far to one side, how far a stage's output can go, how the way back bends, and how much of the bottom is kept as the
+resonance rises. Three are set: clean (CEM3320), round (SSM2040, whose stages stop at one volt, on one side first) and ORRERY's own
+(CEM3372, which keeps all of its bottom). Mixing its stages gives fifteen shapes. `StateFilter` is the two-pole filter of the
+Oberheim SEM: low through notch to high, and band. QUINTET has the clean, the round and both of the two-pole's. ORRERY has all of them.
+
+| Measured (`tests/classics.cpp`, `chips`) | Here | Published |
+| --- | --- | --- |
+| Fifteen shapes against their equations, the worst | within 0.0004 | |
+| Loop gain that makes it sing, four stages; three | 4.0; 7.9 | 4; 8 |
+| Own chip, bottom lost at a loop gain of 3.8 | 0.01 dB | none |
+| At half its full level, clean: second and third harmonic | -74, -83 dB | mostly second |
+| Two poles, Q at 0, 1/4, 1/2, 3/4 and 9/10 of the knob | .33, .57, .91, 1.7, 3.75 | the same, worked out from its parts |
+| Two poles, its sharpest peak when played loud | 26 dB lower | its diodes damp it; no figure |
+| Two poles, at its sharpest | does not sing | does not |
+
+How softly the round chip's stages stop, how lopsided the clean one's are, and the sharpest Q of the two poles have no published
+measure. Those were chosen.
 
 ## Each machine
 
@@ -111,7 +134,13 @@ TUNE on every voice, and DECAY and SNAPPY where the old panel has none, are ours
 
 **WALNUT.** Three oscillators that drift, the third a modulator when asked. The mixer drives the ladder. The output fed back to
 the external input, inside the unit, where a loop can be. Contours that share the decay switch. Lowest key, single trigger.
-The panel has its two wheels and its keys. The pitch wheel goes back to the middle when it is let go, and is no step of undo.
+The pitch wheel goes back to the middle when it is let go, and is no step of undo.
+
+The panel is ivory in a walnut case. Each thing that sounds has a strip, with its level and a big lever in it. The filter is one
+great knob, the contours are faders, and what the wheel moves stands by the wheel. The keys and the steps are one thing, the peg
+board (`ui/kit/classic-pegs.js`): every key is the foot of a long bar, and every bar has a hole for each of sixteen steps. Press a
+hole for a peg, pull it down to hold it, drag it across to another key, press it to take it out. An accent is a taller peg and a
+slide is a cord between two. It is the track's own pattern. Forty programs, in five banks.
 
 | Measured (`tests/classics.cpp`) | Here | Published |
 | --- | --- | --- |
@@ -146,26 +175,29 @@ No figure was found for the toms' pitches in Hz (only how far apart they are), t
 the hats and cymbals. Those were chosen. The hats and cymbals are the voices least like the old machine, which played recordings.
 
 **QUINTET.** Five voices, each always itself. The filter's envelope and oscillator B to pitch A, width A and the filter, at audio
-rate. Sync, unison, both filters on a switch, programs on buttons.
+rate. Sync, unison, and a choice of four filters. The five voices have places of their own in stereo.
+
+The panel is bottle-green enamel with ivory buttons that light. The four filters are four chips on show, each with a switch,
+and the one that is heard glows. SHAPE goes from low through notch to high on the third. Five jewels are lit by the keys held, taken in turn.
 
 A POLY track with `voices: 5` takes its voices in turn, and voice 3 is always the same voice 3. UNISON puts all five on the lowest
-key and makes the track MONO. The five share one LFO by reading the engine's own clock (`SongClock::time`). Sixteen
-programs, two banks of eight, are the same patches as the Patch list's.
+key and makes the track MONO. The five share one LFO by reading the engine's own clock (`SongClock::time`). Forty
+programs, five banks of eight, are the same patches as the Patch list's.
 
 | Measured (`tests/classics.cpp`) | Here | Published |
 | --- | --- | --- |
 | Filter against four equal poles; loop gain that makes it sing | the same; 4.0 | 24 dB an octave; 4 |
 | Bottom lost at the edge of singing, the filter alone | 13.8 dB | 14 |
 | RESONANCE where each voice sings, the voices at their most unlike | all by 9.2, within 1.4 marks | 7 to 9.5, within 1.5: the service limits |
-| CUTOFF at 440 Hz and singing, later and older filter | 441; 438 Hz | |
-| Two octaves of keys move the filter | 2.02; 2.07 octaves | 2 |
+| CUTOFF at 440 Hz and singing, clean and round | 441; 440 Hz | |
+| Two octaves of keys move the filter | 2.02; 2.00 octaves | 2 |
 | Attack, halfway through | .65 of the peak | .67: it aims at 1.3 times the peak |
 | Aliasing, a saw at 2489 Hz; a synced saw at 880 Hz | -69; -68 dB | |
 | CPU, five voices held, in the browser's engine | 10 to 12% of a core | |
 
 No figure was found for how far POLY-MOD reaches (chosen: five octaves of envelope, three either way of oscillator B), how far the
 filter's envelope opens it (ten), how long GLIDE takes, or how far apart the voices were left. SPREAD turns the last, and sits at a
-few cents. The older filter bends sooner and keeps more of the bottom; by how much was chosen.
+few cents.
 
 **FIELD CASE.** Three oscillators, filter, two envelopes, ring, sample and hold, noise, lag, voltage processors, follower, switch,
 reverb. Its own wiring is drawn on the panel. A plug breaks it, and taking the plug out mends it.
@@ -192,6 +224,29 @@ springs fall to a tenth in 0.6 s, and the sliders are white for sound, blue for 
 filter's own wiring only the moving part of a wave goes in, so that a key does not thump. The multiple is left out, as an output
 takes any number of cords. The loudspeakers are only drawn.
 
+**ORRERY.** Twelve voices, two oscillators each, nineteen shapes of filter on three chips. Five envelopes with a delay before them,
+five LFOs, four ramps, three tracks that bend one thing into another, a lag, vibrato, and what the hand does, any of them moving
+any of 38 things, twenty at a time. An envelope's length and an LFO's speed are among the things that can be moved. STACK puts up
+to six circuits on a key.
+
+The glass in the middle shows it: the movers that are at work go round as fast as they really do, with a thread to each thing they
+move. It runs the same movers from the same numbers, for the key struck last. Press a mover's stone and it is in the hand: its
+settings are shown, and the bead beside each knob is how far it moves that knob. The list has every route, the ones without a bead too.
+In a script: `orrery(rack("X"), {cutoff: 400}, [["lfo1", "width1", 0.5]])`. Forty-eight programs, in six banks.
+
+| Measured (`tests/classics.cpp`) | Here | Published |
+| --- | --- | --- |
+| CUTOFF at 440 Hz and singing | 441 Hz | |
+| In tune | within 1.1 cents | |
+| Attack of 1 s; release of 1 s, .95 s after it | 0.91 s; -32 dB | |
+| Deep FM, an octave apart: what is off its harmonics | under -80 dB | |
+| Aliasing, a saw at 2489 Hz | -81 dB | |
+| CPU, twelve voices, in the browser's engine | 30% of a core | |
+
+No figure was found for the old machine's cutoff in Hz, its lag and decay times, or how far a full route moves anything but pitch.
+Those were chosen. Its movers were set a hundred times a second; here it is every 16 samples. FM may run an oscillator backwards, which
+the old one's could not, so that a deep bell stays in tune.
+
 ## Panels
 
 One new file draws a whole instrument from a layout: `ui/kit/classic-panel.js`. It uses the rendered parts and their hands, keys and
@@ -203,9 +258,11 @@ when shown, and fall back to flat drawing. The parts shared with the modular rac
 1. The engine's five changes, and `Analog.h`.
 2. SILVERFISH: sound, measures, presets, patterns, panel.
 3. BOOM MACHINE, WALNUT, CLUB MACHINE, QUINTET, FIELD CASE, each whole before the next, each its own commit.
-4. A short song with all six: SIX IN A ROOM (`ui/spl/songs/six-in-a-room.spl`), two minutes in A minor.
+4. A short song with the first six: SIX IN A ROOM (`ui/spl/songs/six-in-a-room.spl`), two minutes in A minor.
 
-All four are done.
+5. The second round: the chip, WALNUT's and QUINTET's own faces, their programs, and ORRERY.
+
+All five are done.
 
 ## Limits known from the start
 

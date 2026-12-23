@@ -1,0 +1,12 @@
+# ORRERY GRANITE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-granite.spl
+# @icon T_OSC
+# @title Orrery Granite
+# @about Four rough circuits on a key, ground together.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY GRANITE"), {stack: 4, detune: 0.22, freq2: 12, fine2: 0.04, pulse2: 1, vol2: 0.7, cutoff: 560, shape: 1, chip: 2, resonance: 0.4, follow: 0.4, env_cut: 0.3, touch: 0.5, drive: 2.6, spread: 0.4, wide: 0.5, fm: 0.06, env1_delay: 0, env1_attack: 0.002, env1_decay: 0.22, env1_sustain: 0.2, env1_release: 0.1, env2_delay: 0, env2_attack: 0.001, env2_decay: 0.5, env2_sustain: 0.8, env2_release: 0.08, env3_delay: 0, env3_attack: 0.001, env3_decay: 0.06, env3_sustain: 0, env3_release: 0.05, lfo1_rate: 0.4, ramp1: 0.8}, [["env3", "fm", 0.3], ["env3", "pitch", 0.16], ["velocity", "cutoff", 0.2], ["velocity", "fm", 0.06], ["ramp1", "detune", 0.1], ["lfo1", "cutoff", 0.12], ["lfo1", "width2", 0.4], ["velocity", "drive", 0.5], ["wheel", "fm", 0.35]])
+patch.value key="gain" value=-2.50
+pattern.len value=16
+note.add notes=[{s: 0, n: 28, l: 1.6, v: 122}, {s: 2, n: 40, l: 0.6, v: 84}, {s: 3, n: 28, l: 0.6, v: 76}, {s: 4, n: 28, l: 0.6, v: 96}, {s: 6, n: 31, l: 1.6, v: 118}, {s: 8, n: 28, l: 0.6, v: 90}, {s: 9, n: 40, l: 0.6, v: 80}, {s: 10, n: 38, l: 1.6, v: 116}, {s: 12, n: 35, l: 0.6, v: 88}, {s: 13, n: 33, l: 0.6, v: 96}, {s: 14, n: 31, l: 1.6, v: 118}]

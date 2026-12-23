@@ -1,0 +1,12 @@
+# QUINTET WIRE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-wire.spl
+# @icon T_OSC
+# @title Quintet Wire
+# @about Struck wires with the pickup close by.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET WIRE"), {saw_a: 0, pulse_a: 1, freq_a: 24, mix_a: 0.9, width_a: 0.14, saw_b: 0, tri_b: 0, pulse_b: 1, freq_b: 24, mix_b: 0.6, fine: 0.03, width_b: 0.86, chip: 3, cutoff: 700, resonance: 0.55, env_amount: 0.22, attack: 0.001, decay: 0.35, sustain: 0.1, let_go: 0.06, loud_attack: 0.001, loud_decay: 0.9, loud_sustain: 0.1, loud_let_go: 0.03, spread: 0.2, wide: 0.3, follow: 1})
+patch.value key="gain" value=-0.27
+pattern.len value=32
+note.add notes=chords(48, [[0, 1.6, [-8, 4]], [2, 0.6, [7]], [3, 0.6, [9]], [5, 0.6, [4, 10]], [6, 1.4, [4, 11]], [8, 0.6, [-8]], [10, 0.6, [14]], [11, 1.2, [11, 16]], [13, 0.6, [9]], [14, 1.6, [7]], [16, 1.6, [-3, 9]], [18, 0.6, [12]], [19, 0.6, [14]], [21, 0.6, [9, 15]], [22, 1.4, [9, 16]], [24, 0.6, [-1]], [26, 0.6, [18]], [27, 1.4, [9, 15]], [29, 0.6, [6]], [30, 1.6, [-1, 3]]])

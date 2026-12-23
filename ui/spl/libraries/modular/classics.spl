@@ -107,7 +107,7 @@ def orrery(r, at, routes)
       end
     end
     if a < 1 or b < 1 or i > 20
-      error("ORRERY has no route from " + q[0] + " to " + q[1])
+      fail("ORRERY has no route from " + q[0] + " to " + q[1])
     end
     at["m" + i + "_from"] = a
     at["m" + i + "_to"] = b

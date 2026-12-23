@@ -1,0 +1,12 @@
+# ORRERY CARILLON
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-carillon.spl
+# @icon T_OSC
+# @title Orrery Carillon
+# @about Tower bells, each one hung a little differently.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY CARILLON"), {saw1: 0, saw2: 0, tri1: 1, fm_to: 1, tri2: 1, freq2: 41, fine2: 0.4, vol1: 0.9, vol2: 0.16, fm: 0.3, cutoff: 330, shape: 2, resonance: 0.1, follow: 1, env_cut: 0, touch: 0.6, spread: 0.2, wide: 0.8, env2_delay: 0, env2_attack: 0.001, env2_decay: 3.4, env2_sustain: 0, env2_release: 2.6, env3_delay: 0, env3_attack: 0.001, env3_decay: 2.6, env3_sustain: 0, env3_release: 2, env3_depth: 0.4, lfo1_rate: 1.7, lfo1_start: 1, lfo2_rate: 0.31, lfo2_wave: 5, lfo2_start: 1, track1_from: 20, track1_1: -0.6, track1_2: -0.3, track1_3: 0, track1_4: 0.3, track1_5: 0.5}, [["env3", "fm", 0.5], ["env3", "vol2", 0.12], ["env3", "cutoff", 0.08], ["velocity", "env3_depth", 0.5], ["dice", "freq2", 0.13], ["track1", "env2_time", 0.6], ["track1", "env3_time", 0.6], ["lfo1", "loudness", 0.16], ["voice", "lfo1_rate", 0.25], ["lfo2", "pan", 0.5], ["key", "fm", -0.1], ["wheel", "fm", 0.3]])
+patch.value key="gain" value=-2.57
+pattern.len value=32
+note.add notes=[{s: 0, n: 50, l: 8, v: 104}, {s: 0, n: 74, l: 8, v: 112}, {s: 4, n: 69, l: 6, v: 90}, {s: 6, n: 71, l: 6, v: 84}, {s: 8, n: 78, l: 8, v: 110}, {s: 12, n: 76, l: 6, v: 92}, {s: 16, n: 55, l: 8, v: 100}, {s: 16, n: 71, l: 8, v: 104}, {s: 20, n: 74, l: 6, v: 88}, {s: 22, n: 76, l: 6, v: 84}, {s: 24, n: 57, l: 8, v: 96}, {s: 24, n: 73, l: 8, v: 108}, {s: 28, n: 69, l: 4, v: 86}]

@@ -1,0 +1,12 @@
+# QUINTET CHIME
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-chime.spl
+# @icon T_OSC
+# @title Quintet Chime
+# @about Hung tubes, struck and left to ring.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET CHIME"), {saw_a: 0, pulse_a: 1, freq_a: 30, mix_a: 0.42, width_a: 0.5, saw_b: 0, tri_b: 1, pulse_b: 0, freq_b: 24, mix_b: 1, fine: 0.02, poly_b: 0.42, poly_freq_a: 1, chip: 0, cutoff: 900, resonance: 0.1, env_amount: 0.35, attack: 0.001, decay: 2.4, sustain: 0.1, let_go: 2.5, loud_attack: 0.001, loud_decay: 3.6, loud_sustain: 0, loud_let_go: 3.2, spread: 0.25, wide: 0.8})
+patch.value key="gain" value=-3.83
+pattern.len value=32
+note.add notes=chords(60, [[0, 8, [7, 14]], [6, 8, [18]], [10, 8, [16]], [16, 8, [4, 11]], [22, 6, [19]], [26, 6, [14]]])

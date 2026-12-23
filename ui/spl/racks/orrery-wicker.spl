@@ -1,0 +1,12 @@
+# ORRERY WICKER
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-wicker.spl
+# @icon T_OSC
+# @title Orrery Wicker
+# @about A plucked keyboard, dry and nasal, that opens the harder it has lately been played.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY WICKER"), {saw1: 0, saw2: 0, pulse1: 1, width1: 0.18, pulse2: 1, width2: 0.35, fine2: 0.02, freq2: 36, vol2: 0.3, cutoff: 175, shape: 18, resonance: 0.75, follow: 0.4, env_cut: 0.16, touch: 0.7, spread: 0.3, wide: 0.3, drive: 1.5, env1_delay: 0, env1_attack: 0.002, env1_decay: 0.18, env1_sustain: 0.1, env1_release: 0.06, env2_delay: 0, env2_attack: 0.001, env2_decay: 0.9, env2_sustain: 0.1, env2_release: 0.05, env3_delay: 0, env3_attack: 0.001, env3_decay: 0.04, env3_sustain: 0, env3_release: 0.03, lfo1_rate: 0.5, lag_from: 21, lag_time: 0.5}, [["lag", "cutoff", 0.24], ["velocity", "cutoff", 0.14], ["env1", "width1", 0.3], ["env3", "noise", 0.5], ["env3", "pitch", 0.06], ["lfo1", "width2", 0.35], ["lfo1", "cutoff", 0.1], ["key", "env2_time", 0.4], ["dice", "cutoff", 0.04], ["wheel", "resonance", 0.14]])
+patch.value key="gain" value=-3.71
+pattern.len value=16
+note.add notes=[{s: 0, n: 40, l: 0.9, v: 118}, {s: 0, n: 52, l: 0.9, v: 118}, {s: 2, n: 55, l: 0.5, v: 88}, {s: 2, n: 62, l: 0.5, v: 88}, {s: 3, n: 52, l: 0.5, v: 60}, {s: 4, n: 57, l: 0.9, v: 116}, {s: 4, n: 64, l: 0.9, v: 116}, {s: 6, n: 50, l: 0.5, v: 70}, {s: 7, n: 52, l: 0.9, v: 104}, {s: 9, n: 55, l: 0.5, v: 80}, {s: 9, n: 62, l: 0.5, v: 80}, {s: 10, n: 58, l: 0.9, v: 120}, {s: 10, n: 64, l: 0.9, v: 120}, {s: 11, n: 57, l: 0.5, v: 72}, {s: 12, n: 43, l: 0.9, v: 112}, {s: 12, n: 55, l: 0.9, v: 112}, {s: 14, n: 50, l: 0.5, v: 86}, {s: 14, n: 59, l: 0.5, v: 86}, {s: 15, n: 52, l: 0.6, v: 96}]

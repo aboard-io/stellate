@@ -1,0 +1,12 @@
+# ORRERY SILK
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-silk.spl
+# @icon T_OSC
+# @title Orrery Silk
+# @about A full warm ensemble with its own slow sheen.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY SILK"), {freq2: 36, fine2: 0.06, vol2: 0.5, pulse1: 1, width1: 0.3, cutoff: 3000, shape: 13, resonance: 0.3, follow: 0.3, env_cut: 0.1, spread: 0.6, wide: 1, env1_delay: 0, env1_attack: 0.3, env1_decay: 2, env1_sustain: 0.6, env1_release: 1, env2_delay: 0, env2_attack: 0.24, env2_decay: 2, env2_sustain: 0.9, env2_release: 0.95, lfo1_rate: 0.71, lfo1_start: 1, lfo2_rate: 6.4, lfo2_start: 1, lfo3_rate: 0.29, ramp1: 1.2}, [["lfo1", "width1", 0.45], ["lfo1", "freq1", 0.055], ["lfo2", "freq1", 0.035], ["lfo2", "freq2", -0.035], ["voice", "lfo1_rate", 0.14], ["lfo3", "cutoff", 0.3], ["dice", "cutoff", 0.07], ["dice", "env2_time", 0.12], ["ramp1", "loudness", 0.25], ["velocity", "cutoff", 0.12], ["wheel", "lfo2_depth", 1]])
+patch.value key="gain" value=-9.82
+pattern.len value=32
+note.add notes=[{s: 0, n: 51, l: 7.8, v: 94}, {s: 0, n: 55, l: 7.8, v: 94}, {s: 0, n: 58, l: 7.8, v: 94}, {s: 0, n: 65, l: 7.8, v: 94}, {s: 0, n: 74, l: 7.8, v: 94}, {s: 8, n: 48, l: 7.8, v: 92}, {s: 8, n: 55, l: 7.8, v: 92}, {s: 8, n: 58, l: 7.8, v: 92}, {s: 8, n: 63, l: 7.8, v: 92}, {s: 8, n: 74, l: 7.8, v: 92}, {s: 16, n: 44, l: 7.8, v: 96}, {s: 16, n: 55, l: 7.8, v: 96}, {s: 16, n: 60, l: 7.8, v: 96}, {s: 16, n: 63, l: 7.8, v: 96}, {s: 16, n: 70, l: 7.8, v: 96}, {s: 24, n: 46, l: 3.8, v: 92}, {s: 24, n: 56, l: 3.8, v: 92}, {s: 24, n: 60, l: 3.8, v: 92}, {s: 24, n: 63, l: 3.8, v: 92}, {s: 24, n: 67, l: 3.8, v: 92}, {s: 28, n: 46, l: 3.8, v: 88}, {s: 28, n: 56, l: 3.8, v: 88}, {s: 28, n: 58, l: 3.8, v: 88}, {s: 28, n: 62, l: 3.8, v: 88}, {s: 28, n: 65, l: 3.8, v: 88}]

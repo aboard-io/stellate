@@ -1,0 +1,12 @@
+# ORRERY MANTRA
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-mantra.spl
+# @icon T_OSC
+# @title Orrery Mantra
+# @about One long low note, and a whistle of overtones moving over it.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY MANTRA"), {pulse1: 1, width1: 0.12, tri2: 1, saw2: 0, freq2: 24, vol1: 0.7, vol2: 0, cutoff: 2093, shape: 15, resonance: 0.94, follow: 1, env_cut: 0, touch_cut: 0, spread: 0, wide: 0.4, drive: 1.6, env2_delay: 0, env2_attack: 0.15, env2_decay: 2, env2_sustain: 0.95, env2_release: 0.6, env3_delay: 0, env3_attack: 0.8, env3_decay: 2, env3_sustain: 1, env3_release: 0.6, lfo1_rate: 0.5, lfo1_start: 1, lfo2_rate: 0.27, lfo2_wave: 5, lfo2_start: 1, lfo3_rate: 5, lfo3_start: 1, track1_from: 6, track1_1: -0.519, track1_2: 0, track1_3: 0.212, track1_4: 0.402, track1_5: 0.731, ramp1: 1.5}, [["track1", "cutoff", 0.1], ["voice", "lfo1_rate", 0.12], ["lfo2", "lfo1_rate", 0.16], ["env3", "resonance", 0.04], ["lfo3", "loudness", 0.15], ["lfo2", "width1", 0.15], ["ramp1", "vib", 0.08], ["lfo1", "pan", 0.5], ["wheel", "lfo1_rate", 0.3]])
+patch.value key="gain" value=-10.67
+pattern.len value=32
+note.add notes=[{s: 0, n: 36, l: 31, v: 108}, {s: 0, n: 43, l: 31, v: 90}, {s: 0, n: 48, l: 15, v: 84}, {s: 16, n: 46, l: 15, v: 84}]

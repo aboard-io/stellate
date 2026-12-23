@@ -36,6 +36,8 @@ struct Vco { // saw, pulse and triangle at once, their corners rounded together,
         }
     }
     double run(double step, double d, bool sync, double syncAt) {
+        // (driven below nothing it runs backwards, which is its mirror image running forwards)
+        if (step < 0) { auto mirror = [&] { ph = 1 - ph; high = !high; saw = -saw; pulse = -pulse; }; mirror(); const double y = run(-step, 1 - d, sync, syncAt); mirror(); return y; }
         step = std::clamp(step, 1e-9, .45); wrapped = false; at = 0;
         if (sync) {
             go(step * (1 - syncAt), syncAt, step, d); r.c.jump(syncAt, -2 * ph * saw);
@@ -175,7 +177,7 @@ struct Orrery : Unit {
             Circuit& q = c[i]; const double ia = q.incA.go(), ib = q.incB.go(), wa = q.wa.go(), wb = q.wb.go(), la = q.lvA.go(), lb = q.lvB.go(), ns = q.noise.go(), fm = q.fm.go(), g0 = q.oct.go(), k = q.k.go(), dr = q.drive.go(), gn = q.gain.go(), pl = q.left.go(), pr = q.right.go(), white = q.draw(); double y[2];
             for (int h = 0; h < 2; ++h) {
                 const double b = q.b.run(ib, wb, false, 0); double step = ia, g = g0;
-                if (fmOn) { if (fmFilter) g = std::min(3., g0 * s88m::exp2(4 * fm * q.b.plain)); else step = ia * std::max(0., 1 + 6 * fm * q.b.plain); }
+                if (fmOn) { if (fmFilter) g = std::min(3., g0 * s88m::exp2(4 * fm * q.b.plain)); else step = ia * (1 + 6 * fm * q.b.plain); }
                 const double a = q.a.run(step, wa, sync && q.b.wrapped, q.b.at), x = dr * (la * a + lb * b + ns * white * .8) + 1e-5 * white;
                 if (kind) { q.two.run(1.2 * x, g, k); y[h] = shape == 18 ? 1.3 * q.two.band : q.two.at(.5 * (shape - 15)); }
                 else y[h] = q.chip.run(x, g, k, ch, mix);
@@ -196,7 +198,7 @@ std::vector<In> inputs() {
     add("tune", "semitones", -2, 2, 0, Curve::Lin, "The whole machine"); add("bend", "semitones", -7, 7, 0, Curve::Lin, "The pitch wheel"); add("wheel", "", 0, 1, 0, Curve::Lin, "The other wheel: it moves what a route takes it to"); add("glide", "", 0, 1, 0, Curve::Lin, "Each voice from its last note to its next");
     add("spread", "", 0, 1, .3f, Curve::Lin, "How unlike each other the voices are"); add("wide", "", 0, 1, .5f, Curve::Lin, "How far apart the voices stand"); add("volume", "", 0, 1, .7f); add("stack", "", 1, STACK, 1, Curve::Lin, "How many circuits a key sounds"); add("detune", "", 0, 1, .4f, Curve::Lin, "How far apart a stack is tuned: half a semitone either way at the top");
     for (int i = 1; i <= 2; ++i) { const std::string k = std::to_string(i); add("freq" + k, "semitones", 0, 60, 24, Curve::Lin, "Semitones up from its lowest; 24 is the key's own pitch"); add("fine" + k, "semitones", -1, 1, i == 1 ? 0 : .06f); add("tri" + k, "", 0, 1, 0); add("saw" + k, "", 0, 1, 1); add("pulse" + k, "", 0, 1, 0); add("width" + k, "", 0, 1, .5f, Curve::Lin, "How long the pulse is up"); add("vol" + k, "", 0, 1, .8f); }
-    add("noise", "", 0, 1, 0); add("sync", "", 0, 1, 0, Curve::Lin, "Oscillator 1 starts again each time 2 does"); add("fm", "", 0, 1, 0, Curve::Lin, "Oscillator 2, as it runs, moves the first or the filter"); add("fm_to", "", 0, 1, 0, Curve::Lin, "Off: oscillator 1. On: the filter");
+    add("noise", "", 0, 1, 0); add("sync_1", "", 0, 1, 0, Curve::Lin, "Oscillator 1 starts again each time 2 does"); add("fm", "", 0, 1, 0, Curve::Lin, "Oscillator 2, as it runs, moves the first or the filter"); add("fm_to", "", 0, 1, 0, Curve::Lin, "Off: oscillator 1. On: the filter");
     add("cutoff", "Hz", 16, 24000, 1200, Curve::Log); add("resonance", "", 0, 1, .1f, Curve::Lin, "The four-pole shapes sing from about eight marks"); add("shape", "", 0, SHAPES - 1, 0, Curve::Lin, "Low 24, 18, 12, 6; high 18, 12, 6; band 12, 6; notch; phase; high 12, high 18, notch and phase, each through a low 6; then the two-pole filter's low, notch, high and band");
     add("chip", "", 0, 2, 0, Curve::Lin, "Which chip the four-pole shapes are made from: its own, a cleaner one, a rounder one"); add("follow", "", 0, 2, .5f, Curve::Lin, "The filter follows the keys: 1 is all the way"); add("env_cut", "", -1, 1, .3f, Curve::Lin, "How far envelope 1 opens the filter: ten octaves at the top"); add("drive", "", 0, 4, 1, Curve::Lin, "How hard the filter is driven");
     add("touch", "", 0, 1, .4f, Curve::Lin, "How much a harder touch is louder"); add("touch_cut", "", 0, 1, .3f, Curve::Lin, "How much a harder touch opens the filter further");

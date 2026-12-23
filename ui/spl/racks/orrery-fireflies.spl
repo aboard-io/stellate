@@ -1,0 +1,12 @@
+# ORRERY FIREFLIES
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-fireflies.spl
+# @icon T_OSC
+# @title Orrery Fireflies
+# @about Small lights that come and go over a dark field.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY FIREFLIES"), {saw1: 0, saw2: 0, tri1: 1, freq1: 36, pulse2: 1, width2: 0.5, freq2: 48, vol1: 0.8, vol2: 0.2, cutoff: 2600, shape: 17, resonance: 0.4, follow: 0.5, env_cut: 0, touch: 0.3, spread: 0.4, wide: 1, env2_delay: 0.05, env2_attack: 0.16, env2_decay: 0.5, env2_sustain: 0, env2_release: 0.6, env2_loop: 1, env3_delay: 0, env3_attack: 0.02, env3_decay: 0.1, env3_sustain: 0, env3_release: 0.1, env3_loop: 1, lfo1_rate: 9, lfo1_start: 1, lfo2_rate: 0.8, lfo2_wave: 5, lfo2_start: 1}, [["voice", "env2_time", 0.16], ["dice", "env2_time", 0.1], ["env2", "lfo1_rate", 0.12], ["lfo1", "loudness", 0.5], ["env2", "vib", 0.12], ["env2", "cutoff", -0.2], ["lfo2", "pan", 1], ["lfo2", "env2_time", 0.1], ["env3", "vol2", 0.2], ["wheel", "env2_time", 0.25]])
+patch.value key="gain" value=-1.03
+pattern.len value=64
+note.add notes=[{s: 0, n: 58, l: 30, v: 92}, {s: 0, n: 65, l: 30, v: 92}, {s: 0, n: 68, l: 30, v: 92}, {s: 0, n: 72, l: 30, v: 92}, {s: 0, n: 75, l: 30, v: 92}, {s: 32, n: 54, l: 30, v: 92}, {s: 32, n: 61, l: 30, v: 92}, {s: 32, n: 65, l: 30, v: 92}, {s: 32, n: 70, l: 30, v: 92}, {s: 32, n: 72, l: 30, v: 92}]

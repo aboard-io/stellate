@@ -577,22 +577,93 @@ window.S88App.splFiles = {
     "matrix-cabinet-wide",
     "matrix-cabinet-wind",
     "orrery",
+    "orrery-abacus",
+    "orrery-antler",
+    "orrery-anvil",
+    "orrery-aurora",
+    "orrery-beacon",
+    "orrery-bronze",
+    "orrery-carillon",
+    "orrery-cathedral",
+    "orrery-chapel",
+    "orrery-chorister",
+    "orrery-clockwork",
+    "orrery-comet",
+    "orrery-copper",
+    "orrery-driftwood",
+    "orrery-eclipse",
+    "orrery-fireflies",
+    "orrery-glacier",
+    "orrery-gossamer",
+    "orrery-granite",
+    "orrery-herald",
+    "orrery-icicle",
+    "orrery-kestrel",
+    "orrery-lantern",
+    "orrery-locket",
+    "orrery-mantra",
+    "orrery-marsh",
+    "orrery-monsoon",
+    "orrery-nebula",
+    "orrery-oracle",
+    "orrery-parlor",
+    "orrery-pebble",
+    "orrery-perihelion",
+    "orrery-porcelain",
+    "orrery-quicksilver",
+    "orrery-raindrop",
+    "orrery-rosin",
+    "orrery-silk",
+    "orrery-solstice",
+    "orrery-spindle",
+    "orrery-temple",
+    "orrery-thunderhead",
+    "orrery-tides",
+    "orrery-tundra",
+    "orrery-undertow",
+    "orrery-vespers",
+    "orrery-wicker",
+    "orrery-zephyr",
     "quintet",
+    "quintet-bellows",
+    "quintet-cellar",
+    "quintet-chime",
     "quintet-clang",
+    "quintet-dawn",
     "quintet-drawbar",
+    "quintet-dusk",
+    "quintet-eddy",
+    "quintet-ember",
+    "quintet-fanfare",
+    "quintet-felt",
     "quintet-fifths",
+    "quintet-flare",
     "quintet-flutes",
+    "quintet-frost",
+    "quintet-galleon",
     "quintet-glass",
+    "quintet-growl",
     "quintet-haze",
+    "quintet-knell",
     "quintet-knock",
+    "quintet-meteor",
+    "quintet-morse",
+    "quintet-nave",
     "quintet-octaves",
     "quintet-pack",
+    "quintet-parade",
     "quintet-quill",
+    "quintet-ribbon",
+    "quintet-shiver",
+    "quintet-sinew",
+    "quintet-sleet",
     "quintet-strings",
+    "quintet-swarm",
     "quintet-tear",
     "quintet-tines",
     "quintet-vowel",
     "quintet-weather",
+    "quintet-wire",
     "silverfish",
     "silverfish-climb",
     "silverfish-deep",
@@ -4091,45 +4162,365 @@ window.S88App.splMetadata = {
     "title": "Matrix Cabinet",
     "about": "The main cabinet and both wings: two oscillators, the ladder, and a slow random hand on its cutoff."
   },
+  "racks/orrery-abacus": {
+    "icon": "T_OSC",
+    "title": "Orrery Abacus",
+    "about": "Beads sliding on wires: a new place at each count, never the same sum twice."
+  },
+  "racks/orrery-antler": {
+    "icon": "T_OSC",
+    "title": "Orrery Antler",
+    "about": "Soft horns across a valley, breath first and vibrato last."
+  },
+  "racks/orrery-anvil": {
+    "icon": "T_OSC",
+    "title": "Orrery Anvil",
+    "about": "Hot metal: the filter itself is struck, and rings."
+  },
+  "racks/orrery-aurora": {
+    "icon": "T_OSC",
+    "title": "Orrery Aurora",
+    "about": "Curtains of light, each key swaying across the sky in its own time."
+  },
+  "racks/orrery-beacon": {
+    "icon": "T_OSC",
+    "title": "Orrery Beacon",
+    "about": "Signals between distant towers, each LFO setting the speed of the next."
+  },
+  "racks/orrery-bronze": {
+    "icon": "T_OSC",
+    "title": "Orrery Bronze",
+    "about": "A great slow brass wall, spreading wider as it swells."
+  },
+  "racks/orrery-carillon": {
+    "icon": "T_OSC",
+    "title": "Orrery Carillon",
+    "about": "Tower bells, each one hung a little differently."
+  },
+  "racks/orrery-cathedral": {
+    "icon": "T_OSC",
+    "title": "Orrery Cathedral",
+    "about": "Stone and coloured glass: a fifth hangs far above every key."
+  },
+  "racks/orrery-chapel": {
+    "icon": "T_OSC",
+    "title": "Orrery Chapel",
+    "about": "A little organ whose horn spins up while a chord is held."
+  },
+  "racks/orrery-chorister": {
+    "icon": "T_OSC",
+    "title": "Orrery Chorister",
+    "about": "High clear voices, opening from oo to ah."
+  },
+  "racks/orrery-clockwork": {
+    "icon": "T_OSC",
+    "title": "Orrery Clockwork",
+    "about": "Hold a chord and it runs by itself: three wheels turning at three speeds."
+  },
+  "racks/orrery-comet": {
+    "icon": "T_OSC",
+    "title": "Orrery Comet",
+    "about": "A bright head and a long tail, gliding between notes."
+  },
+  "racks/orrery-copper": {
+    "icon": "T_OSC",
+    "title": "Orrery Copper",
+    "about": "Tight stabs with a spit of air; soft ones stay closed."
+  },
+  "racks/orrery-driftwood": {
+    "icon": "T_OSC",
+    "title": "Orrery Driftwood",
+    "about": "Worn and salt-stained, every voice wandering a little off true."
+  },
+  "racks/orrery-eclipse": {
+    "icon": "T_OSC",
+    "title": "Orrery Eclipse",
+    "about": "The light goes out of each chord and comes slowly back."
+  },
+  "racks/orrery-fireflies": {
+    "icon": "T_OSC",
+    "title": "Orrery Fireflies",
+    "about": "Small lights that come and go over a dark field."
+  },
+  "racks/orrery-glacier": {
+    "icon": "T_OSC",
+    "title": "Orrery Glacier",
+    "about": "Cold and slow, with a dark crack travelling through it."
+  },
+  "racks/orrery-gossamer": {
+    "icon": "T_OSC",
+    "title": "Orrery Gossamer",
+    "about": "Thin high strings, light enough to see through."
+  },
+  "racks/orrery-granite": {
+    "icon": "T_OSC",
+    "title": "Orrery Granite",
+    "about": "Four rough circuits on a key, ground together."
+  },
+  "racks/orrery-herald": {
+    "icon": "T_OSC",
+    "title": "Orrery Herald",
+    "about": "Bright brass that scoops up to its note; the wheel makes it growl."
+  },
+  "racks/orrery-icicle": {
+    "icon": "T_OSC",
+    "title": "Orrery Icicle",
+    "about": "Struck ice, high and thin, that keeps ringing with small echoes."
+  },
+  "racks/orrery-kestrel": {
+    "icon": "T_OSC",
+    "title": "Orrery Kestrel",
+    "about": "A hard cry that hangs, then stoops; hit it harder and it tears."
+  },
+  "racks/orrery-lantern": {
+    "icon": "T_OSC",
+    "title": "Orrery Lantern",
+    "about": "A warm low glow, flickering a little when the draught finds it."
+  },
+  "racks/orrery-locket": {
+    "icon": "T_OSC",
+    "title": "Orrery Locket",
+    "about": "A tiny comb of steel teeth, its spring not quite even."
+  },
+  "racks/orrery-mantra": {
+    "icon": "T_OSC",
+    "title": "Orrery Mantra",
+    "about": "One long low note, and a whistle of overtones moving over it."
+  },
+  "racks/orrery-marsh": {
+    "icon": "T_OSC",
+    "title": "Orrery Marsh",
+    "about": "Wind finding its note in the reeds, one stem after another."
+  },
+  "racks/orrery-monsoon": {
+    "icon": "T_OSC",
+    "title": "Orrery Monsoon",
+    "about": "Rain on a tin roof, coming on faster the longer a chord is held."
+  },
+  "racks/orrery-nebula": {
+    "icon": "T_OSC",
+    "title": "Orrery Nebula",
+    "about": "A cloud of saws with colours turning slowly inside it."
+  },
+  "racks/orrery-oracle": {
+    "icon": "T_OSC",
+    "title": "Orrery Oracle",
+    "about": "It is saying something, a new vowel at every breath, and the words are nearly clear."
+  },
+  "racks/orrery-parlor": {
+    "icon": "T_OSC",
+    "title": "Orrery Parlor",
+    "about": "An electric piano by lamplight: play harder for the bark. The wheel speeds the tremolo."
+  },
+  "racks/orrery-pebble": {
+    "icon": "T_OSC",
+    "title": "Orrery Pebble",
+    "about": "Wooden bars and round stones; a harder knock is brighter and shorter."
+  },
+  "racks/orrery-perihelion": {
+    "icon": "T_OSC",
+    "title": "Orrery Perihelion",
+    "about": "Harmonics lean in toward the sun and swing away again."
+  },
+  "racks/orrery-porcelain": {
+    "icon": "T_OSC",
+    "title": "Orrery Porcelain",
+    "about": "A small soft piano, each string tuned by hand."
+  },
+  "racks/orrery-quicksilver": {
+    "icon": "T_OSC",
+    "title": "Orrery Quicksilver",
+    "about": "Short bows skipping; lean on a key and it sings longer."
+  },
+  "racks/orrery-raindrop": {
+    "icon": "T_OSC",
+    "title": "Orrery Raindrop",
+    "about": "Each held key drips at its own pace, one leaf and then another."
+  },
+  "racks/orrery-rosin": {
+    "icon": "T_OSC",
+    "title": "Orrery Rosin",
+    "about": "A small section, bows biting harder the harder you play, vibrato coming late."
+  },
+  "racks/orrery-silk": {
+    "icon": "T_OSC",
+    "title": "Orrery Silk",
+    "about": "A full warm ensemble with its own slow sheen."
+  },
+  "racks/orrery-solstice": {
+    "icon": "T_OSC",
+    "title": "Orrery Solstice",
+    "about": "The longest day: every chord opens from dusk to full light."
+  },
+  "racks/orrery-spindle": {
+    "icon": "T_OSC",
+    "title": "Orrery Spindle",
+    "about": "Every note throws a second one an octave up, winding faster as the thread thins."
+  },
+  "racks/orrery-temple": {
+    "icon": "T_OSC",
+    "title": "Orrery Temple",
+    "about": "A gong that blooms after it is struck, beating slowly with its twin."
+  },
+  "racks/orrery-thunderhead": {
+    "icon": "T_OSC",
+    "title": "Orrery Thunderhead",
+    "about": "Weather coming over the hill: hold low keys and wait."
+  },
+  "racks/orrery-tides": {
+    "icon": "T_OSC",
+    "title": "Orrery Tides",
+    "about": "Swell after swell comes in under the chord, and no two keys break together."
+  },
+  "racks/orrery-tundra": {
+    "icon": "T_OSC",
+    "title": "Orrery Tundra",
+    "about": "Low strings, bows trembling as the wind gets up."
+  },
+  "racks/orrery-undertow": {
+    "icon": "T_OSC",
+    "title": "Orrery Undertow",
+    "about": "A round bass whose wobble quickens while you hold it."
+  },
+  "racks/orrery-vespers": {
+    "icon": "T_OSC",
+    "title": "Orrery Vespers",
+    "about": "Low voices in a dark room, humming more than singing."
+  },
+  "racks/orrery-wicker": {
+    "icon": "T_OSC",
+    "title": "Orrery Wicker",
+    "about": "A plucked keyboard, dry and nasal, that opens the harder it has lately been played."
+  },
+  "racks/orrery-zephyr": {
+    "icon": "T_OSC",
+    "title": "Orrery Zephyr",
+    "about": "A wooden flute, more air than note at first, then more note than air."
+  },
   "racks/orrery": {
     "icon": "T_OSC",
     "title": "Orrery",
     "about": "Twelve voices, each drifting round its own slow orbit."
   },
+  "racks/quintet-bellows": {
+    "icon": "T_OSC",
+    "title": "Quintet Bellows",
+    "about": "Two reeds not quite together, over a drone."
+  },
+  "racks/quintet-cellar": {
+    "icon": "T_OSC",
+    "title": "Quintet Cellar",
+    "about": "Mostly the note itself, deep, with a soft thumb at the front."
+  },
+  "racks/quintet-chime": {
+    "icon": "T_OSC",
+    "title": "Quintet Chime",
+    "about": "Hung tubes, struck and left to ring."
+  },
   "racks/quintet-clang": {
     "icon": "T_OSC",
     "title": "Quintet Clang",
-    "about": "Bells: A bent by B a sixth away, at the speed B sounds."
+    "about": "Bells: A bent by B a tritone below, at the speed B sounds."
+  },
+  "racks/quintet-dawn": {
+    "icon": "T_OSC",
+    "title": "Quintet Dawn",
+    "about": "A band of light that climbs through each chord."
   },
   "racks/quintet-drawbar": {
     "icon": "T_OSC",
     "title": "Quintet Drawbar",
     "about": "A percussive organ: a square a twelfth up over a triangle."
   },
+  "racks/quintet-dusk": {
+    "icon": "T_OSC",
+    "title": "Quintet Dusk",
+    "about": "Dark and hollow, with a breath of air on top."
+  },
+  "racks/quintet-eddy": {
+    "icon": "T_OSC",
+    "title": "Quintet Eddy",
+    "about": "A notch goes slowly up and down through ten sawtooths."
+  },
+  "racks/quintet-ember": {
+    "icon": "T_OSC",
+    "title": "Quintet Ember",
+    "about": "A low warm pad, glowing through the first machine's filter."
+  },
+  "racks/quintet-fanfare": {
+    "icon": "T_OSC",
+    "title": "Quintet Fanfare",
+    "about": "Wide open horns through two poles, all edge and air."
+  },
+  "racks/quintet-felt": {
+    "icon": "T_OSC",
+    "title": "Quintet Felt",
+    "about": "A soft electric piano for late at night."
+  },
   "racks/quintet-fifths": {
     "icon": "T_OSC",
     "title": "Quintet Fifths",
     "about": "Brass again with B a fifth above, so that two keys are four."
+  },
+  "racks/quintet-flare": {
+    "icon": "T_OSC",
+    "title": "Quintet Flare",
+    "about": "Five synced voices on one key, burning up as they fall."
   },
   "racks/quintet-flutes": {
     "icon": "T_OSC",
     "title": "Quintet Flutes",
     "about": "A breathy pipe, its filter shaken by a slow oscillator B."
   },
+  "racks/quintet-frost": {
+    "icon": "T_OSC",
+    "title": "Quintet Frost",
+    "about": "Only the top of the chord is left, thin and cold."
+  },
+  "racks/quintet-galleon": {
+    "icon": "T_OSC",
+    "title": "Quintet Galleon",
+    "about": "Low horns that take their time to open."
+  },
   "racks/quintet-glass": {
     "icon": "T_OSC",
     "title": "Quintet Glass",
     "about": "No oscillator heard: the filter sings, and B rings it."
+  },
+  "racks/quintet-growl": {
+    "icon": "T_OSC",
+    "title": "Quintet Growl",
+    "about": "A bass that talks back, its filter shaken by its own oscillator."
   },
   "racks/quintet-haze": {
     "icon": "T_OSC",
     "title": "Quintet Haze",
     "about": "A slow pad through the older filter, no two voices quite in tune."
   },
+  "racks/quintet-knell": {
+    "icon": "T_OSC",
+    "title": "Quintet Knell",
+    "about": "A great low gong, its overtones going out one by one."
+  },
   "racks/quintet-knock": {
     "icon": "T_OSC",
     "title": "Quintet Knock",
     "about": "A short round bass from the older filter, driven."
+  },
+  "racks/quintet-meteor": {
+    "icon": "T_OSC",
+    "title": "Quintet Meteor",
+    "about": "Stabs whose upper half drops away like a stone."
+  },
+  "racks/quintet-morse": {
+    "icon": "T_OSC",
+    "title": "Quintet Morse",
+    "about": "Held chords, sent out in dots."
+  },
+  "racks/quintet-nave": {
+    "icon": "T_OSC",
+    "title": "Quintet Nave",
+    "about": "Pipes in a stone room, with a little breath in them."
   },
   "racks/quintet-octaves": {
     "icon": "T_OSC",
@@ -4141,15 +4532,45 @@ window.S88App.splMetadata = {
     "title": "Quintet Pack",
     "about": "All five voices on one key, gliding, with the filter near singing."
   },
+  "racks/quintet-parade": {
+    "icon": "T_OSC",
+    "title": "Quintet Parade",
+    "about": "A bright section with a catch at the front of each note."
+  },
   "racks/quintet-quill": {
     "icon": "T_OSC",
     "title": "Quintet Quill",
     "about": "A thin pulse and a wide one, plucked: a harpsichord of two stops."
   },
+  "racks/quintet-ribbon": {
+    "icon": "T_OSC",
+    "title": "Quintet Ribbon",
+    "about": "A smooth solo voice that slides from note to note."
+  },
+  "racks/quintet-shiver": {
+    "icon": "T_OSC",
+    "title": "Quintet Shiver",
+    "about": "High strings, trembling at the point of the bow."
+  },
+  "racks/quintet-sinew": {
+    "icon": "T_OSC",
+    "title": "Quintet Sinew",
+    "about": "Three bowed lines, each leaning on the next."
+  },
+  "racks/quintet-sleet": {
+    "icon": "T_OSC",
+    "title": "Quintet Sleet",
+    "about": "Small hard drops, each with a ring of its own."
+  },
   "racks/quintet-strings": {
     "icon": "T_OSC",
     "title": "Quintet Strings",
     "about": "Two pulses whose widths drift, high and slow: a string section."
+  },
+  "racks/quintet-swarm": {
+    "icon": "T_OSC",
+    "title": "Quintet Swarm",
+    "about": "Ten sawtooths on one key, spread right across the room."
   },
   "racks/quintet-tear": {
     "icon": "T_OSC",
@@ -4170,6 +4591,11 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Quintet Weather",
     "about": "Noise and a slow wind, the filter following no key."
+  },
+  "racks/quintet-wire": {
+    "icon": "T_OSC",
+    "title": "Quintet Wire",
+    "about": "Struck wires with the pickup close by."
   },
   "racks/quintet": {
     "icon": "T_OSC",

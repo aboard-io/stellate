@@ -1,0 +1,12 @@
+# QUINTET SHIVER
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-shiver.spl
+# @icon T_OSC
+# @title Quintet Shiver
+# @about High strings, trembling at the point of the bow.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET SHIVER"), {saw_a: 1, pulse_a: 0, freq_a: 24, mix_a: 0.7, saw_b: 1, tri_b: 0, pulse_b: 0, freq_b: 24, mix_b: 0.7, fine: 0.14, noise: 0.08, chip: 2, cutoff: 1500, resonance: 0.2, env_amount: 0.1, shape: 0.3, attack: 0.4, decay: 1, sustain: 0.8, let_go: 0.6, loud_attack: 0.22, loud_decay: 0.6, loud_sustain: 1, loud_let_go: 0.7, wheel: 0.6, lfo: 7, wheel_freq_a: 0, wheel_freq_b: 0, wheel_width_a: 0, wheel_width_b: 0, wheel_filter: 1, spread: 0.9, wide: 1})
+patch.value key="gain" value=-7.62
+pattern.len value=32
+note.add notes=chords(60, [[0, 8, [9, 16, 21, 24]], [8, 8, [7, 16, 19, 24]], [16, 8, [5, 12, 21, 24]], [24, 8, [4, 11, 20, 23]]])

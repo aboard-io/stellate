@@ -463,6 +463,335 @@
    "cabinet": "orrery"
   },
   {
+   "id": "orrery-abacus",
+   "title": "Orrery Abacus",
+   "design": "ORRERY ABACUS",
+   "about": "Beads sliding on wires: a new place at each count, never the same sum twice.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-antler",
+   "title": "Orrery Antler",
+   "design": "ORRERY ANTLER",
+   "about": "Soft horns across a valley, breath first and vibrato last.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-anvil",
+   "title": "Orrery Anvil",
+   "design": "ORRERY ANVIL",
+   "about": "Hot metal: the filter itself is struck, and rings.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-aurora",
+   "title": "Orrery Aurora",
+   "design": "ORRERY AURORA",
+   "about": "Curtains of light, each key swaying across the sky in its own time.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-beacon",
+   "title": "Orrery Beacon",
+   "design": "ORRERY BEACON",
+   "about": "Signals between distant towers, each LFO setting the speed of the next.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-bronze",
+   "title": "Orrery Bronze",
+   "design": "ORRERY BRONZE",
+   "about": "A great slow brass wall, spreading wider as it swells.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-carillon",
+   "title": "Orrery Carillon",
+   "design": "ORRERY CARILLON",
+   "about": "Tower bells, each one hung a little differently.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-cathedral",
+   "title": "Orrery Cathedral",
+   "design": "ORRERY CATHEDRAL",
+   "about": "Stone and coloured glass: a fifth hangs far above every key.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-chapel",
+   "title": "Orrery Chapel",
+   "design": "ORRERY CHAPEL",
+   "about": "A little organ whose horn spins up while a chord is held.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-chorister",
+   "title": "Orrery Chorister",
+   "design": "ORRERY CHORISTER",
+   "about": "High clear voices, opening from oo to ah.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-clockwork",
+   "title": "Orrery Clockwork",
+   "design": "ORRERY CLOCKWORK",
+   "about": "Hold a chord and it runs by itself: three wheels turning at three speeds.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-comet",
+   "title": "Orrery Comet",
+   "design": "ORRERY COMET",
+   "about": "A bright head and a long tail, gliding between notes.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-copper",
+   "title": "Orrery Copper",
+   "design": "ORRERY COPPER",
+   "about": "Tight stabs with a spit of air; soft ones stay closed.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-driftwood",
+   "title": "Orrery Driftwood",
+   "design": "ORRERY DRIFTWOOD",
+   "about": "Worn and salt-stained, every voice wandering a little off true.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-eclipse",
+   "title": "Orrery Eclipse",
+   "design": "ORRERY ECLIPSE",
+   "about": "The light goes out of each chord and comes slowly back.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-fireflies",
+   "title": "Orrery Fireflies",
+   "design": "ORRERY FIREFLIES",
+   "about": "Small lights that come and go over a dark field.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-glacier",
+   "title": "Orrery Glacier",
+   "design": "ORRERY GLACIER",
+   "about": "Cold and slow, with a dark crack travelling through it.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-gossamer",
+   "title": "Orrery Gossamer",
+   "design": "ORRERY GOSSAMER",
+   "about": "Thin high strings, light enough to see through.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-granite",
+   "title": "Orrery Granite",
+   "design": "ORRERY GRANITE",
+   "about": "Four rough circuits on a key, ground together.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-herald",
+   "title": "Orrery Herald",
+   "design": "ORRERY HERALD",
+   "about": "Bright brass that scoops up to its note; the wheel makes it growl.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-icicle",
+   "title": "Orrery Icicle",
+   "design": "ORRERY ICICLE",
+   "about": "Struck ice, high and thin, that keeps ringing with small echoes.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-kestrel",
+   "title": "Orrery Kestrel",
+   "design": "ORRERY KESTREL",
+   "about": "A hard cry that hangs, then stoops; hit it harder and it tears.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-lantern",
+   "title": "Orrery Lantern",
+   "design": "ORRERY LANTERN",
+   "about": "A warm low glow, flickering a little when the draught finds it.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-locket",
+   "title": "Orrery Locket",
+   "design": "ORRERY LOCKET",
+   "about": "A tiny comb of steel teeth, its spring not quite even.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-mantra",
+   "title": "Orrery Mantra",
+   "design": "ORRERY MANTRA",
+   "about": "One long low note, and a whistle of overtones moving over it.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-marsh",
+   "title": "Orrery Marsh",
+   "design": "ORRERY MARSH",
+   "about": "Wind finding its note in the reeds, one stem after another.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-monsoon",
+   "title": "Orrery Monsoon",
+   "design": "ORRERY MONSOON",
+   "about": "Rain on a tin roof, coming on faster the longer a chord is held.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-nebula",
+   "title": "Orrery Nebula",
+   "design": "ORRERY NEBULA",
+   "about": "A cloud of saws with colours turning slowly inside it.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-oracle",
+   "title": "Orrery Oracle",
+   "design": "ORRERY ORACLE",
+   "about": "It is saying something, a new vowel at every breath, and the words are nearly clear.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-parlor",
+   "title": "Orrery Parlor",
+   "design": "ORRERY PARLOR",
+   "about": "An electric piano by lamplight: play harder for the bark. The wheel speeds the tremolo.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-pebble",
+   "title": "Orrery Pebble",
+   "design": "ORRERY PEBBLE",
+   "about": "Wooden bars and round stones; a harder knock is brighter and shorter.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-perihelion",
+   "title": "Orrery Perihelion",
+   "design": "ORRERY PERIHELION",
+   "about": "Harmonics lean in toward the sun and swing away again.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-porcelain",
+   "title": "Orrery Porcelain",
+   "design": "ORRERY PORCELAIN",
+   "about": "A small soft piano, each string tuned by hand.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-quicksilver",
+   "title": "Orrery Quicksilver",
+   "design": "ORRERY QUICKSILVER",
+   "about": "Short bows skipping; lean on a key and it sings longer.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-raindrop",
+   "title": "Orrery Raindrop",
+   "design": "ORRERY RAINDROP",
+   "about": "Each held key drips at its own pace, one leaf and then another.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-rosin",
+   "title": "Orrery Rosin",
+   "design": "ORRERY ROSIN",
+   "about": "A small section, bows biting harder the harder you play, vibrato coming late.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-silk",
+   "title": "Orrery Silk",
+   "design": "ORRERY SILK",
+   "about": "A full warm ensemble with its own slow sheen.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-solstice",
+   "title": "Orrery Solstice",
+   "design": "ORRERY SOLSTICE",
+   "about": "The longest day: every chord opens from dusk to full light.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-spindle",
+   "title": "Orrery Spindle",
+   "design": "ORRERY SPINDLE",
+   "about": "Every note throws a second one an octave up, winding faster as the thread thins.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-temple",
+   "title": "Orrery Temple",
+   "design": "ORRERY TEMPLE",
+   "about": "A gong that blooms after it is struck, beating slowly with its twin.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-thunderhead",
+   "title": "Orrery Thunderhead",
+   "design": "ORRERY THUNDERHEAD",
+   "about": "Weather coming over the hill: hold low keys and wait.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-tides",
+   "title": "Orrery Tides",
+   "design": "ORRERY TIDES",
+   "about": "Swell after swell comes in under the chord, and no two keys break together.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-tundra",
+   "title": "Orrery Tundra",
+   "design": "ORRERY TUNDRA",
+   "about": "Low strings, bows trembling as the wind gets up.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-undertow",
+   "title": "Orrery Undertow",
+   "design": "ORRERY UNDERTOW",
+   "about": "A round bass whose wobble quickens while you hold it.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-vespers",
+   "title": "Orrery Vespers",
+   "design": "ORRERY VESPERS",
+   "about": "Low voices in a dark room, humming more than singing.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-wicker",
+   "title": "Orrery Wicker",
+   "design": "ORRERY WICKER",
+   "about": "A plucked keyboard, dry and nasal, that opens the harder it has lately been played.",
+   "cabinet": "orrery"
+  },
+  {
+   "id": "orrery-zephyr",
+   "title": "Orrery Zephyr",
+   "design": "ORRERY ZEPHYR",
+   "about": "A wooden flute, more air than note at first, then more note than air.",
+   "cabinet": "orrery"
+  },
+  {
    "id": "quintet",
    "title": "Quintet",
    "design": "QUINTET",
@@ -470,10 +799,38 @@
    "cabinet": "quintet"
   },
   {
+   "id": "quintet-bellows",
+   "title": "Quintet Bellows",
+   "design": "QUINTET BELLOWS",
+   "about": "Two reeds not quite together, over a drone.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-cellar",
+   "title": "Quintet Cellar",
+   "design": "QUINTET CELLAR",
+   "about": "Mostly the note itself, deep, with a soft thumb at the front.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-chime",
+   "title": "Quintet Chime",
+   "design": "QUINTET CHIME",
+   "about": "Hung tubes, struck and left to ring.",
+   "cabinet": "quintet"
+  },
+  {
    "id": "quintet-clang",
    "title": "Quintet Clang",
    "design": "QUINTET CLANG",
-   "about": "Bells: A bent by B a sixth away, at the speed B sounds.",
+   "about": "Bells: A bent by B a tritone below, at the speed B sounds.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-dawn",
+   "title": "Quintet Dawn",
+   "design": "QUINTET DAWN",
+   "about": "A band of light that climbs through each chord.",
    "cabinet": "quintet"
   },
   {
@@ -484,10 +841,52 @@
    "cabinet": "quintet"
   },
   {
+   "id": "quintet-dusk",
+   "title": "Quintet Dusk",
+   "design": "QUINTET DUSK",
+   "about": "Dark and hollow, with a breath of air on top.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-eddy",
+   "title": "Quintet Eddy",
+   "design": "QUINTET EDDY",
+   "about": "A notch goes slowly up and down through ten sawtooths.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-ember",
+   "title": "Quintet Ember",
+   "design": "QUINTET EMBER",
+   "about": "A low warm pad, glowing through the first machine's filter.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-fanfare",
+   "title": "Quintet Fanfare",
+   "design": "QUINTET FANFARE",
+   "about": "Wide open horns through two poles, all edge and air.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-felt",
+   "title": "Quintet Felt",
+   "design": "QUINTET FELT",
+   "about": "A soft electric piano for late at night.",
+   "cabinet": "quintet"
+  },
+  {
    "id": "quintet-fifths",
    "title": "Quintet Fifths",
    "design": "QUINTET FIFTHS",
    "about": "Brass again with B a fifth above, so that two keys are four.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-flare",
+   "title": "Quintet Flare",
+   "design": "QUINTET FLARE",
+   "about": "Five synced voices on one key, burning up as they fall.",
    "cabinet": "quintet"
   },
   {
@@ -498,10 +897,31 @@
    "cabinet": "quintet"
   },
   {
+   "id": "quintet-frost",
+   "title": "Quintet Frost",
+   "design": "QUINTET FROST",
+   "about": "Only the top of the chord is left, thin and cold.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-galleon",
+   "title": "Quintet Galleon",
+   "design": "QUINTET GALLEON",
+   "about": "Low horns that take their time to open.",
+   "cabinet": "quintet"
+  },
+  {
    "id": "quintet-glass",
    "title": "Quintet Glass",
    "design": "QUINTET GLASS",
    "about": "No oscillator heard: the filter sings, and B rings it.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-growl",
+   "title": "Quintet Growl",
+   "design": "QUINTET GROWL",
+   "about": "A bass that talks back, its filter shaken by its own oscillator.",
    "cabinet": "quintet"
   },
   {
@@ -512,10 +932,38 @@
    "cabinet": "quintet"
   },
   {
+   "id": "quintet-knell",
+   "title": "Quintet Knell",
+   "design": "QUINTET KNELL",
+   "about": "A great low gong, its overtones going out one by one.",
+   "cabinet": "quintet"
+  },
+  {
    "id": "quintet-knock",
    "title": "Quintet Knock",
    "design": "QUINTET KNOCK",
    "about": "A short round bass from the older filter, driven.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-meteor",
+   "title": "Quintet Meteor",
+   "design": "QUINTET METEOR",
+   "about": "Stabs whose upper half drops away like a stone.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-morse",
+   "title": "Quintet Morse",
+   "design": "QUINTET MORSE",
+   "about": "Held chords, sent out in dots.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-nave",
+   "title": "Quintet Nave",
+   "design": "QUINTET NAVE",
+   "about": "Pipes in a stone room, with a little breath in them.",
    "cabinet": "quintet"
   },
   {
@@ -533,6 +981,13 @@
    "cabinet": "quintet"
   },
   {
+   "id": "quintet-parade",
+   "title": "Quintet Parade",
+   "design": "QUINTET PARADE",
+   "about": "A bright section with a catch at the front of each note.",
+   "cabinet": "quintet"
+  },
+  {
    "id": "quintet-quill",
    "title": "Quintet Quill",
    "design": "QUINTET QUILL",
@@ -540,10 +995,45 @@
    "cabinet": "quintet"
   },
   {
+   "id": "quintet-ribbon",
+   "title": "Quintet Ribbon",
+   "design": "QUINTET RIBBON",
+   "about": "A smooth solo voice that slides from note to note.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-shiver",
+   "title": "Quintet Shiver",
+   "design": "QUINTET SHIVER",
+   "about": "High strings, trembling at the point of the bow.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-sinew",
+   "title": "Quintet Sinew",
+   "design": "QUINTET SINEW",
+   "about": "Three bowed lines, each leaning on the next.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-sleet",
+   "title": "Quintet Sleet",
+   "design": "QUINTET SLEET",
+   "about": "Small hard drops, each with a ring of its own.",
+   "cabinet": "quintet"
+  },
+  {
    "id": "quintet-strings",
    "title": "Quintet Strings",
    "design": "QUINTET STRINGS",
    "about": "Two pulses whose widths drift, high and slow: a string section.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-swarm",
+   "title": "Quintet Swarm",
+   "design": "QUINTET SWARM",
+   "about": "Ten sawtooths on one key, spread right across the room.",
    "cabinet": "quintet"
   },
   {
@@ -572,6 +1062,13 @@
    "title": "Quintet Weather",
    "design": "QUINTET WEATHER",
    "about": "Noise and a slow wind, the filter following no key.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-wire",
+   "title": "Quintet Wire",
+   "design": "QUINTET WIRE",
+   "about": "Struck wires with the pickup close by.",
    "cabinet": "quintet"
   },
   {

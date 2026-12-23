@@ -1,0 +1,12 @@
+# QUINTET CELLAR
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-cellar.spl
+# @icon T_OSC
+# @title Quintet Cellar
+# @about Mostly the note itself, deep, with a soft thumb at the front.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET CELLAR"), {saw_a: 1, pulse_a: 0, freq_a: 24, mix_a: 0.4, saw_b: 0, tri_b: 1, pulse_b: 0, freq_b: 12, mix_b: 1, fine: 0.02, chip: 0, cutoff: 190, resonance: 0.05, env_amount: 0.26, attack: 0.001, decay: 0.25, sustain: 0.1, let_go: 0.15, loud_attack: 0.002, loud_decay: 1.6, loud_sustain: 0.5, loud_let_go: 0.12, follow: 1, spread: 0.1, wide: 0})
+patch.value key="gain" value=4.37
+pattern.len value=32
+note.add notes=chords(48, [[0, 3, [-7]], [6, 2, [-7]], [8, 4, [0]], [14, 2, [-4]], [16, 3, [-2]], [22, 2, [-2]], [24, 3, [-9]], [28, 2, [-5]], [30, 2, [0]]])

@@ -1,0 +1,12 @@
+# ORRERY COMET
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-comet.spl
+# @icon T_OSC
+# @title Orrery Comet
+# @about A bright head and a long tail, gliding between notes.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY COMET"), {stack: 3, detune: 0.24, pulse2: 1, saw2: 0, width2: 0.3, freq2: 24, fine2: 0.06, cutoff: 900, shape: 0, chip: 1, resonance: 0.34, follow: 0.5, env_cut: 0.26, drive: 1.6, spread: 0.3, wide: 0.6, glide: 0.32, vib_rate: 5.8, env1_delay: 0, env1_attack: 0.02, env1_decay: 1.1, env1_sustain: 0.4, env1_release: 0.8, env2_delay: 0, env2_attack: 0.01, env2_decay: 1, env2_sustain: 0.85, env2_release: 0.7, env3_delay: 0, env3_attack: 0.001, env3_decay: 0.12, env3_sustain: 0, env3_release: 0.1, lfo1_rate: 0.7, lfo1_start: 1, lfo2_rate: 12, lfo2_wave: 5, lfo2_start: 1, lfo2_depth: 0, ramp1: 0.9, track1_from: 12, track1_1: 0, track1_2: 0, track1_3: 0, track1_4: 0.1, track1_5: 1}, [["track1", "vib", 0.24], ["ramp1", "detune", 0.14], ["lfo1", "width2", 0.55], ["velocity", "cutoff", 0.14], ["env3", "fm", 0.3], ["velocity", "glide", -0.15], ["track1", "cutoff", 0.08], ["wheel", "lfo2_depth", 0.7], ["lfo2", "cutoff", 0.16], ["lfo2", "pan", 0.5]])
+patch.value key="gain" value=-6.62
+pattern.len value=32
+note.add notes=[{s: 0, n: 71, l: 5.8, v: 112}, {s: 6, n: 69, l: 1.8, v: 84}, {s: 8, n: 66, l: 3.8, v: 96}, {s: 12, n: 74, l: 3.8, v: 108}, {s: 16, n: 73, l: 9.8, v: 118}, {s: 26, n: 69, l: 1.8, v: 84}, {s: 28, n: 64, l: 3.8, v: 96}]

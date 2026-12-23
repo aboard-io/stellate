@@ -1,0 +1,12 @@
+# ORRERY AURORA
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-aurora.spl
+# @icon T_OSC
+# @title Orrery Aurora
+# @about Curtains of light, each key swaying across the sky in its own time.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY AURORA"), {freq2: 36, fine2: 0.05, vol2: 0.6, cutoff: 950, shape: 18, resonance: 0.62, follow: 0.5, env_cut: 0.12, spread: 0.6, wide: 0.4, env1_delay: 0, env1_attack: 0.9, env1_decay: 2, env1_sustain: 0.6, env1_release: 2, env2_delay: 0, env2_attack: 0.5, env2_decay: 2, env2_sustain: 0.9, env2_release: 1.8, env3_delay: 0, env3_attack: 1.2, env3_decay: 2, env3_sustain: 1, env3_release: 2, lfo1_rate: 0.5, lfo1_wave: 5, lfo1_start: 1, lfo2_rate: 0.7, lfo2_start: 1, lfo3_rate: 0.3, lfo4_rate: 0.4, lfo4_wave: 5, lfo4_start: 1}, [["lfo1", "cutoff", 0.24], ["lfo4", "pan", 0.8], ["lfo2", "freq2", 0.045], ["lfo3", "lfo1_rate", 0.3], ["lfo4", "lfo1_rate", 0.2], ["env3", "resonance", 0.2], ["dice", "cutoff", 0.09], ["voice", "lfo2_rate", 0.2], ["lfo1", "vol2", 0.35], ["wheel", "resonance", 0.15]])
+patch.value key="gain" value=-10.51
+pattern.len value=64
+note.add notes=[{s: 0, n: 52, l: 31, v: 90}, {s: 0, n: 59, l: 31, v: 90}, {s: 0, n: 66, l: 31, v: 90}, {s: 0, n: 68, l: 31, v: 90}, {s: 0, n: 75, l: 31, v: 90}, {s: 32, n: 49, l: 15, v: 90}, {s: 32, n: 59, l: 15, v: 90}, {s: 32, n: 64, l: 15, v: 90}, {s: 32, n: 68, l: 15, v: 90}, {s: 32, n: 75, l: 15, v: 90}, {s: 48, n: 45, l: 15, v: 90}, {s: 48, n: 59, l: 15, v: 90}, {s: 48, n: 64, l: 15, v: 90}, {s: 48, n: 68, l: 15, v: 90}, {s: 48, n: 73, l: 15, v: 90}]

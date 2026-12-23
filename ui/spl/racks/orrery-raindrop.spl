@@ -1,0 +1,12 @@
+# ORRERY RAINDROP
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-raindrop.spl
+# @icon T_OSC
+# @title Orrery Raindrop
+# @about Each held key drips at its own pace, one leaf and then another.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY RAINDROP"), {saw1: 0, saw2: 0, tri1: 1, tri2: 1, freq2: 36, vol1: 0.8, vol2: 0.15, cutoff: 1400, shape: 2, resonance: 0.3, follow: 0.6, env_cut: 0, touch: 0.4, spread: 0.3, wide: 1, env2_delay: 0, env2_attack: 0.001, env2_decay: 0.42, env2_sustain: 0, env2_release: 0.5, env2_loop: 1, env3_delay: 0, env3_attack: 0.001, env3_decay: 0.035, env3_sustain: 0, env3_release: 0.05, env4_delay: 0, env4_attack: 0.001, env4_decay: 0.1, env4_sustain: 0, env4_release: 0.1, env4_loop: 1, lfo1_rate: 2.7, lfo1_wave: 4, lfo1_start: 1, lfo2_rate: 0.5, lfo2_wave: 5, lfo2_start: 1}, [["voice", "env2_time", 0.17], ["dice", "env2_time", 0.12], ["voice", "env4_time", 0.08], ["env2", "cutoff", 0.16], ["env2", "pitch", 0.06], ["env4", "fm", 0.3], ["lfo1", "vol2", 0.3], ["lfo1", "cutoff", 0.12], ["lfo2", "pan", 0.5], ["lfo2", "env2_time", 0.08], ["wheel", "env2_time", 0.3]])
+patch.value key="gain" value=0.33
+pattern.len value=64
+note.add notes=[{s: 0, n: 53, l: 30, v: 92}, {s: 0, n: 60, l: 30, v: 92}, {s: 0, n: 67, l: 30, v: 92}, {s: 0, n: 69, l: 30, v: 92}, {s: 0, n: 76, l: 30, v: 92}, {s: 32, n: 50, l: 30, v: 92}, {s: 32, n: 57, l: 30, v: 92}, {s: 32, n: 65, l: 30, v: 92}, {s: 32, n: 72, l: 30, v: 92}, {s: 32, n: 76, l: 30, v: 92}]

@@ -1,0 +1,12 @@
+# ORRERY GOSSAMER
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-gossamer.spl
+# @icon T_OSC
+# @title Orrery Gossamer
+# @about Thin high strings, light enough to see through.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY GOSSAMER"), {saw1: 0, saw2: 0, pulse1: 1, width1: 0.5, pulse2: 1, width2: 0.5, fine2: 0.05, cutoff: 700, shape: 6, resonance: 0.1, follow: 0.8, env_cut: 0, spread: 0.5, wide: 0.9, env2_delay: 0, env2_attack: 0.28, env2_decay: 1.5, env2_sustain: 0.85, env2_release: 0.8, lfo1_rate: 0.63, lfo1_start: 1, lfo2_rate: 0.87, lfo2_start: 1, lfo3_rate: 6.1, ramp1: 1.4}, [["lfo1", "width1", 0.66], ["lfo2", "width2", 0.66], ["lfo1", "freq1", 0.05], ["lfo2", "freq2", -0.05], ["lfo3", "freq1", 0.03], ["lfo3", "freq2", -0.03], ["voice", "lfo1_rate", 0.08], ["dice", "pan", 0.3], ["lfo2", "pan", 0.3], ["lfo1", "cutoff", 0.16], ["ramp1", "vib", 0.12], ["velocity", "env2_time", 0.3], ["wheel", "cutoff", -0.12]])
+patch.value key="gain" value=-10.25
+pattern.len value=32
+note.add notes=[{s: 0, n: 57, l: 7.7, v: 80}, {s: 0, n: 64, l: 7.7, v: 80}, {s: 0, n: 72, l: 7.7, v: 84}, {s: 0, n: 79, l: 7.7, v: 100}, {s: 8, n: 55, l: 7.7, v: 80}, {s: 8, n: 62, l: 7.7, v: 80}, {s: 8, n: 71, l: 7.7, v: 84}, {s: 8, n: 78, l: 7.7, v: 96}, {s: 16, n: 53, l: 7.7, v: 80}, {s: 16, n: 60, l: 7.7, v: 80}, {s: 16, n: 69, l: 7.7, v: 84}, {s: 16, n: 76, l: 7.7, v: 100}, {s: 24, n: 52, l: 4, v: 80}, {s: 24, n: 59, l: 4, v: 80}, {s: 24, n: 67, l: 4, v: 84}, {s: 24, n: 74, l: 4, v: 96}, {s: 28, n: 52, l: 3.8, v: 80}, {s: 28, n: 59, l: 3.8, v: 80}, {s: 28, n: 68, l: 3.8, v: 88}, {s: 28, n: 76, l: 3.8, v: 104}]

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5550,
+ "count": 5760,
  "strings": [
   {
    "id": "001698d357",
@@ -301,6 +301,14 @@
    "at": [
     "libraries/west200-control:120 @module about"
    ]
+  },
+  {
+   "id": "02234e9deb",
+   "text": "A bass that talks back, its filter shaken by its own oscillator.",
+   "at": [
+    "racks/quintet-growl:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "022a1d8cfd",
@@ -980,6 +988,14 @@
    ]
   },
   {
+   "id": "06a4cb4798",
+   "text": "Orrery Silk",
+   "at": [
+    "racks/orrery-silk:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "06adf81bc4",
    "text": "A recorded wine glass, rubbed, over bell partials.",
    "at": [
@@ -1045,6 +1061,22 @@
    ]
   },
   {
+   "id": "072b5dc705",
+   "text": "Orrery Locket",
+   "at": [
+    "racks/orrery-locket:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "072edee6b5",
+   "text": "Four rough circuits on a key, ground together.",
+   "at": [
+    "racks/orrery-granite:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "074cc90a93",
    "text": ". Listen for a note that the melody returns to.",
    "at": [
@@ -1088,12 +1120,28 @@
    ]
   },
   {
+   "id": "077bf74376",
+   "text": "Orrery Icicle",
+   "at": [
+    "racks/orrery-icicle:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "078b52edf9",
    "text": "The middle cabinet: three oscillators, coupled filters, the fixed filter, a ribbon.",
    "at": [
     "racks/cabinet-35:8 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "078bef69db",
+   "text": "Orrery Beacon",
+   "at": [
+    "racks/orrery-beacon:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "07a65dd648",
@@ -1366,6 +1414,14 @@
    "at": [
     "songs/band-jazz:2122 map:added"
    ]
+  },
+  {
+   "id": "0987582d65",
+   "text": "Walnut Celeste",
+   "at": [
+    "racks/walnut-celeste:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "09882b51c3",
@@ -2251,6 +2307,14 @@
    ]
   },
   {
+   "id": "0ed95ba045",
+   "text": "Quintet Swarm",
+   "at": [
+    "racks/quintet-swarm:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0edc348fcb",
    "text": "Below decks, a long way from land.",
    "at": [
@@ -2334,6 +2398,14 @@
    "at": [
     "courses/bass:111 guide(prompt)"
    ]
+  },
+  {
+   "id": "0f2df8dbac",
+   "text": "Rain on a tin roof, coming on faster the longer a chord is held.",
+   "at": [
+    "racks/orrery-monsoon:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0f335249a7",
@@ -2526,6 +2598,14 @@
    ]
   },
   {
+   "id": "103baed44a",
+   "text": "Walnut Reed",
+   "at": [
+    "racks/walnut-reed:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "10428f1b98",
    "text": "A voltage passed along a line. At each CLOCK, OUT 1 takes what is at IN, OUT 2 what OUT 1 had, and so on to OUT 4. One",
    "at": [
@@ -2602,6 +2682,14 @@
    "at": [
     "instruments/kettle:13 control(tip)"
    ]
+  },
+  {
+   "id": "10f1ce8951",
+   "text": "A lead in parallel fifths.",
+   "at": [
+    "racks/walnut-banner:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "10f2764f37",
@@ -2920,6 +3008,14 @@
    "max": 40
   },
   {
+   "id": "12aea293cd",
+   "text": "A thin, nasal lead that cuts through.",
+   "at": [
+    "racks/walnut-needle:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "12c3615aa1",
    "text": "A broken beat with a late snare at 130.",
    "at": [
@@ -3024,6 +3120,14 @@
    "at": [
     "courses/harmony:88 task(text)"
    ]
+  },
+  {
+   "id": "1365e6472f",
+   "text": "Orrery Tundra",
+   "at": [
+    "racks/orrery-tundra:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1369c00909",
@@ -3475,6 +3579,14 @@
    ]
   },
   {
+   "id": "167bff0365",
+   "text": "A low growl: the filter shaken fast, with feedback.",
+   "at": [
+    "racks/walnut-bear:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1680e3e257",
    "text": "Remove ",
    "at": [
@@ -3524,6 +3636,14 @@
     "loss/film:44 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "16dd81e7e6",
+   "text": "Struck wires with the pickup close by.",
+   "at": [
+    "racks/quintet-wire:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "16e018ece5",
@@ -3644,6 +3764,14 @@
    "at": [
     "lessons/fugue:46 say"
    ]
+  },
+  {
+   "id": "17a9373c57",
+   "text": "Quintet Ember",
+   "at": [
+    "racks/quintet-ember:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "17b3c50e69",
@@ -4070,6 +4198,14 @@
    ]
   },
   {
+   "id": "1a1e82cd39",
+   "text": "Quintet Growl",
+   "at": [
+    "racks/quintet-growl:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1a20d4887a",
    "text": "Look Comp",
    "at": [
@@ -4216,6 +4352,14 @@
    ]
   },
   {
+   "id": "1b4321c290",
+   "text": "Held chords, sent out in dots.",
+   "at": [
+    "racks/quintet-morse:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1b48dd000a",
    "text": "This track plays one note at a time (MONO), which is what lets one note slide into the next.",
    "at": [
@@ -4324,6 +4468,14 @@
    ]
   },
   {
+   "id": "1c2c0c8f9c",
+   "text": "Walnut Barrel",
+   "at": [
+    "racks/walnut-barrel:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1c378928d1",
    "text": "A splice joins any piece to any other. Musique concrete was built like this, a blade and sticky tape at a time.",
    "at": [
@@ -4339,6 +4491,14 @@
    "vars": [
     "track"
    ]
+  },
+  {
+   "id": "1c877b7bb2",
+   "text": "A band of light that climbs through each chord.",
+   "at": [
+    "racks/quintet-dawn:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1c8c389f47",
@@ -4495,6 +4655,14 @@
    ]
   },
   {
+   "id": "1d699ceb1d",
+   "text": "Ten sawtooths on one key, spread right across the room.",
+   "at": [
+    "racks/quintet-swarm:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1d88403f0f",
    "text": "A long narrow bore, the hand in the bell.",
    "at": [
@@ -4534,6 +4702,14 @@
    "text": "Learn I, IV, V and vi, the four chords of pop, then write your own",
    "at": [
     "studios/chords:3 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "1db868202c",
+   "text": "A bright section with a catch at the front of each note.",
+   "at": [
+    "racks/quintet-parade:5 @about"
    ],
    "max": 180
   },
@@ -4579,6 +4755,14 @@
    "at": [
     "studios/west-200:19 knobrange(label)"
    ]
+  },
+  {
+   "id": "1de719a130",
+   "text": "Quintet Nave",
+   "at": [
+    "racks/quintet-nave:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1deda9b265",
@@ -4641,6 +4825,14 @@
    "max": 40
   },
   {
+   "id": "1e349a6f36",
+   "text": "Quintet Morse",
+   "at": [
+    "racks/quintet-morse:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1e4735419a",
    "text": "EURO COMPLEX OSC",
    "at": [
@@ -4660,6 +4852,14 @@
    "at": [
     "libraries/west200-control:54 @module about"
    ]
+  },
+  {
+   "id": "1e929a62f1",
+   "text": "A little organ whose horn spins up while a chord is held.",
+   "at": [
+    "racks/orrery-chapel:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1e970f28de",
@@ -5396,6 +5596,14 @@
    "max": 40
   },
   {
+   "id": "2321888ceb",
+   "text": "Walnut Clarinet",
+   "at": [
+    "racks/walnut-clarinet:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "233064dd90",
    "text": "Accent",
    "at": [
@@ -5477,6 +5685,22 @@
     "pictures/brickwork:71 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "2394f408fc",
+   "text": "Orrery Mantra",
+   "at": [
+    "racks/orrery-mantra:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "239c11cb66",
+   "text": "A pinched double reed with a fixed throat.",
+   "at": [
+    "racks/walnut-reed:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "23a3297a36",
@@ -5984,6 +6208,14 @@
    ]
   },
   {
+   "id": "263c875d64",
+   "text": "A rubber bass that bounces and slides.",
+   "at": [
+    "racks/walnut-elastic:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "2655a24c96",
    "text": "Which track",
    "at": [
@@ -6135,6 +6367,14 @@
    ]
   },
   {
+   "id": "27240d8488",
+   "text": "A bright string pluck with a long tail.",
+   "at": [
+    "racks/walnut-harp:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "272fea5f6e",
    "text": "Turn Drift down, switch to squares and cut the colours into broad bands",
    "at": [
@@ -6247,6 +6487,14 @@
    "at": [
     "libraries/ui-browser:122 p_btn(tip)"
    ]
+  },
+  {
+   "id": "280e5394cb",
+   "text": "Walnut Piston",
+   "at": [
+    "racks/walnut-piston:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2817a3e886",
@@ -6517,6 +6765,14 @@
    ]
   },
   {
+   "id": "29ccd6f5d0",
+   "text": "A round, quiet bass with no edge on it.",
+   "at": [
+    "racks/walnut-barrel:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "29d41904c4",
    "text": "Playback bends pitch live, even on Freeze. For other targets, choose Recopy in Machine.",
    "at": [
@@ -6530,6 +6786,22 @@
    "at": [
     "panels/orbit:28 caption(label)"
    ]
+  },
+  {
+   "id": "29e47e591a",
+   "text": "A whistled lead with a little steam in it.",
+   "at": [
+    "racks/walnut-kettle:6 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "29e868606c",
+   "text": "Quintet Eddy",
+   "at": [
+    "racks/quintet-eddy:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "29e9a56620",
@@ -6631,6 +6903,14 @@
    "at": [
     "studios/west-200:57 step(recap)"
    ]
+  },
+  {
+   "id": "2a5ad7df4e",
+   "text": "A dry sequenced bass, the same length every time.",
+   "at": [
+    "racks/walnut-piston:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2a627c5ba8",
@@ -7238,6 +7518,14 @@
    ]
   },
   {
+   "id": "2dc624975d",
+   "text": "Orrery",
+   "at": [
+    "racks/orrery:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2dc7e40019",
    "text": "Duplicate section",
    "at": [
@@ -7351,6 +7639,14 @@
    "at": [
     "studios/melody:25 tunestep(ask)"
    ]
+  },
+  {
+   "id": "2e828fb4ea",
+   "text": "Orrery Kestrel",
+   "at": [
+    "racks/orrery-kestrel:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2e84437bbc",
@@ -7557,6 +7853,14 @@
    "text": "One gong on tape, cut in four, put in another order and spliced.",
    "at": [
     "studios/splice-study:6 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "2f7da7db52",
+   "text": "Swell after swell comes in under the chord, and no two keys break together.",
+   "at": [
+    "racks/orrery-tides:5 @about"
    ],
    "max": 180
   },
@@ -7899,6 +8203,14 @@
    ]
   },
   {
+   "id": "314871692d",
+   "text": "A ticking machine: the filter thrown open and shut.",
+   "at": [
+    "racks/walnut-clockwork:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "314f91bc0a",
    "text": "Regeneration feeds the filter back into itself, so it rings at its cutoff. Near the top it sings on its own.",
    "at": [
@@ -7920,11 +8232,27 @@
    ]
   },
   {
+   "id": "316844b7e4",
+   "text": "Walnut Siren",
+   "at": [
+    "racks/walnut-siren:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "316cad875d",
    "text": "Add track",
    "at": [
     "libraries/ui-tl-head:42 p_menu(tip)"
    ]
+  },
+  {
+   "id": "3176c09668",
+   "text": "Pipes in a stone room, with a little breath in them.",
+   "at": [
+    "racks/quintet-nave:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "317b4415b1",
@@ -8534,6 +8862,14 @@
    ]
   },
   {
+   "id": "34e5f80846",
+   "text": "Every note throws a second one an octave up, winding faster as the thread thins.",
+   "at": [
+    "racks/orrery-spindle:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "34ec58a8e1",
    "text": "Chords",
    "at": [
@@ -8916,6 +9252,14 @@
     "racks/eurorack-scrapyard:6 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "3708143d15",
+   "text": "Walnut Kettle",
+   "at": [
+    "racks/walnut-kettle:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3725681287",
@@ -9314,6 +9658,14 @@
    ]
   },
   {
+   "id": "395fa2fb36",
+   "text": "Curtains of light, each key swaying across the sky in its own time.",
+   "at": [
+    "racks/orrery-aurora:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "3961dd2ad3",
    "text": "Two semis",
    "at": [
@@ -9393,6 +9745,14 @@
    ]
   },
   {
+   "id": "39cf2f8944",
+   "text": "Orrery Porcelain",
+   "at": [
+    "racks/orrery-porcelain:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "39d094e125",
    "text": "Hear the dip as B hits. Raise Release.",
    "at": [
@@ -9422,6 +9782,14 @@
    "at": [
     "libraries/ui-library:15 p_btn(tip)"
    ]
+  },
+  {
+   "id": "3a02edd980",
+   "text": "The longest day: every chord opens from dusk to full light.",
+   "at": [
+    "racks/orrery-solstice:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3a083c2eb9",
@@ -9506,6 +9874,7 @@
    "id": "3a59c4ee70",
    "text": " to ",
    "at": [
+    "libraries/classics:110 fail",
     "libraries/parts:473 fail",
     "libraries/ui-dialogs-b:26 map:title"
    ]
@@ -9751,11 +10120,27 @@
    ]
   },
   {
+   "id": "3bce02259b",
+   "text": "Orrery Wicker",
+   "at": [
+    "racks/orrery-wicker:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3bd87be382",
    "text": "Two operators in simple ratios, clear and long.",
    "at": [
     "presets/mallets:263 map:about"
    ]
+  },
+  {
+   "id": "3bdbf4fd65",
+   "text": "Walnut Snare",
+   "at": [
+    "racks/walnut-snare:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3be931e0d7",
@@ -9770,6 +10155,14 @@
    "at": [
     "courses/drums:166 card(text)"
    ]
+  },
+  {
+   "id": "3bf5940b2c",
+   "text": "One low triangle, for under everything else.",
+   "at": [
+    "racks/walnut-cellar:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3c14fe38c9",
@@ -9955,6 +10348,14 @@
    ]
   },
   {
+   "id": "3d49d61ce5",
+   "text": "A steady sequence that opens and closes slowly.",
+   "at": [
+    "racks/walnut-loom:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "3d59a1aa13",
    "text": "Put the kick on one and three, the snare on two and four, and the hats on every eighth note.",
    "at": [
@@ -10011,6 +10412,14 @@
    "at": [
     "libraries/ui-editor-docks:169 map:title"
    ]
+  },
+  {
+   "id": "3dbcdbcab4",
+   "text": "A short, pointed funk bass with room between the notes.",
+   "at": [
+    "racks/walnut-elbow:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3dcf0c0368",
@@ -10369,6 +10778,14 @@
    ]
   },
   {
+   "id": "407c07fc4d",
+   "text": "Bells: A bent by B a tritone below, at the speed B sounds.",
+   "at": [
+    "racks/quintet-clang:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "407e72adcb",
    "text": "EURO BIG TRIGGERS",
    "at": [
@@ -10389,6 +10806,14 @@
    "at": [
     "voices/sine:1 header"
    ]
+  },
+  {
+   "id": "40ac550cfc",
+   "text": "A hollow, woody wind from a single square.",
+   "at": [
+    "racks/walnut-clarinet:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "40b470435c",
@@ -10433,12 +10858,28 @@
    ]
   },
   {
+   "id": "40dffa3ef8",
+   "text": "Walnut Horn",
+   "at": [
+    "racks/walnut-horn:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "40e09d2424",
    "text": "path: the ",
    "at": [
     "libraries/cube-paths:378 fail",
     "libraries/cube-paths:384 fail"
    ]
+  },
+  {
+   "id": "411d44e4a5",
+   "text": "Five synced voices on one key, burning up as they fall.",
+   "at": [
+    "racks/quintet-flare:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "411f7d2a15",
@@ -10541,6 +10982,14 @@
     "loss/machines:25 map:title"
    ],
    "max": 16
+  },
+  {
+   "id": "41be24c311",
+   "text": "Weather coming over the hill: hold low keys and wait.",
+   "at": [
+    "racks/orrery-thunderhead:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "41d0246daa",
@@ -10956,6 +11405,14 @@
    "at": [
     "studios/melody:19 tunestep(ask)"
    ]
+  },
+  {
+   "id": "442e1a9e30",
+   "text": "A tiny comb of steel teeth, its spring not quite even.",
+   "at": [
+    "racks/orrery-locket:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "443937237b",
@@ -11468,6 +11925,14 @@
    ]
   },
   {
+   "id": "4798e63b13",
+   "text": "A kick drum from the filter alone.",
+   "at": [
+    "racks/walnut-stomp:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "47992261ed",
    "text": "Detuned reed chorus",
    "at": [
@@ -11509,6 +11974,14 @@
    "at": [
     "libraries/ui-track-sound:173 p_menu(tip)"
    ]
+  },
+  {
+   "id": "47ca5f7175",
+   "text": "Orrery Parlor",
+   "at": [
+    "racks/orrery-parlor:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "47e364e8a7",
@@ -11733,6 +12206,14 @@
    "max": 180
   },
   {
+   "id": "492d1a5297",
+   "text": "The light goes out of each chord and comes slowly back.",
+   "at": [
+    "racks/orrery-eclipse:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "49302c4d35",
    "text": "Tap Original, then Copy. Listen for {drum} on step {step}. Wait for Played each time.",
    "at": [
@@ -11793,6 +12274,14 @@
    "at": [
     "libraries/ui-desk:154 p_btn(tip)"
    ]
+  },
+  {
+   "id": "49a221583e",
+   "text": "A thick bass that takes its time.",
+   "at": [
+    "racks/walnut-molasses:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "49a3b1312a",
@@ -12183,6 +12672,14 @@
    ]
   },
   {
+   "id": "4c1625ca5a",
+   "text": "Quintet Felt",
+   "at": [
+    "racks/quintet-felt:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4c25f25211",
    "text": "Back to the code",
    "at": [
@@ -12262,6 +12759,14 @@
    ]
   },
   {
+   "id": "4c7432806a",
+   "text": "Orrery Lantern",
+   "at": [
+    "racks/orrery-lantern:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4c8036f1b6",
    "text": "Knobs: MOD RATIO, INDEX, TIMBRE, SYMMETRY.",
    "at": [
@@ -12339,6 +12844,14 @@
    "at": [
     "tutorials/acid:31 map:goal"
    ]
+  },
+  {
+   "id": "4cf3298c45",
+   "text": "High clear voices, opening from oo to ah.",
+   "at": [
+    "racks/orrery-chorister:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4d08ec5874",
@@ -12484,6 +12997,14 @@
    ]
   },
   {
+   "id": "4e7b7f57e0",
+   "text": "Quintet Meteor",
+   "at": [
+    "racks/quintet-meteor:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4e7eb07dff",
    "text": "The curves",
    "at": [
@@ -12511,6 +13032,14 @@
    "at": [
     "presets/mangles:135 map:about"
    ]
+  },
+  {
+   "id": "4e907494fe",
+   "text": "A bright head and a long tail, gliding between notes.",
+   "at": [
+    "racks/orrery-comet:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4e9f7d3589",
@@ -12569,6 +13098,14 @@
    "at": [
     "libraries/euro-models:91 @module about"
    ]
+  },
+  {
+   "id": "4f1d32ff14",
+   "text": "Low strings, bows trembling as the wind gets up.",
+   "at": [
+    "racks/orrery-tundra:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4f27deabce",
@@ -12924,6 +13461,14 @@
    ]
   },
   {
+   "id": "50d5d0ac2d",
+   "text": "Walnut Bugle",
+   "at": [
+    "racks/walnut-bugle:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "50d6f3b54a",
    "text": "Hear the intervals",
    "at": [
@@ -13105,6 +13650,14 @@
    ]
   },
   {
+   "id": "51d9e413ab",
+   "text": "Dark and hollow, with a breath of air on top.",
+   "at": [
+    "racks/quintet-dusk:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "51eb45a76d",
    "text": "MINOR",
    "at": [
@@ -13269,6 +13822,14 @@
    ]
   },
   {
+   "id": "52d63b04ac",
+   "text": "A small soft piano, each string tuned by hand.",
+   "at": [
+    "racks/orrery-porcelain:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "52d7f8d473",
    "text": "DRIVEN INTO A SMALL CLOSED BOX",
    "at": [
@@ -13296,6 +13857,14 @@
    "at": [
     "libraries/ui-sound-src:212 p_btn(tip)"
    ]
+  },
+  {
+   "id": "52e8075e0b",
+   "text": "Stone and coloured glass: a fifth hangs far above every key.",
+   "at": [
+    "racks/orrery-cathedral:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "52f88678df",
@@ -13375,6 +13944,14 @@
    ]
   },
   {
+   "id": "537cc2b5e5",
+   "text": "Quintet Frost",
+   "at": [
+    "racks/quintet-frost:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "537e761c4d",
    "text": "Organic iris",
    "at": [
@@ -13395,6 +13972,22 @@
    "at": [
     "libraries/studio:58 map:title"
    ]
+  },
+  {
+   "id": "53aa8a2507",
+   "text": "A dark, distant horn call.",
+   "at": [
+    "racks/walnut-horn:6 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "53b5882287",
+   "text": "Orrery Bronze",
+   "at": [
+    "racks/orrery-bronze:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "53ccf79786",
@@ -13439,6 +14032,14 @@
    "at": [
     "studios/tonnetz-lattice:22 pad_tri(label)"
    ]
+  },
+  {
+   "id": "53fb4434d3",
+   "text": "Walnut Upright",
+   "at": [
+    "racks/walnut-upright:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "53ff95f73d",
@@ -13556,11 +14157,27 @@
    ]
   },
   {
+   "id": "54f0a6f939",
+   "text": "Orrery Quicksilver",
+   "at": [
+    "racks/orrery-quicksilver:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "54f740c983",
    "text": "Opens on the three hits of a tresillo.",
    "at": [
     "presets/inserts:697 map:about"
    ]
+  },
+  {
+   "id": "551518f701",
+   "text": "Three bowed lines, each leaning on the next.",
+   "at": [
+    "racks/quintet-sinew:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "551566a0c3",
@@ -13689,6 +14306,14 @@
    "at": [
     "studios/acid-line:7 map:title"
    ]
+  },
+  {
+   "id": "55d21f2ba6",
+   "text": "Walnut Banner",
+   "at": [
+    "racks/walnut-banner:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "55de62fd4e",
@@ -14092,6 +14717,14 @@
    ]
   },
   {
+   "id": "584c6beb35",
+   "text": "Wide open horns through two poles, all edge and air.",
+   "at": [
+    "racks/quintet-fanfare:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "585155aa1b",
    "text": "Field Case Steps",
    "at": [
@@ -14317,6 +14950,14 @@
    ]
   },
   {
+   "id": "599db690b0",
+   "text": "Orrery Gossamer",
+   "at": [
+    "racks/orrery-gossamer:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "59a74a9412",
    "text": "An organ answers a bar later. Follow the tune up a fifth.",
    "at": [
@@ -14401,6 +15042,14 @@
    "at": [
     "presets/kinds:304 map:about"
    ]
+  },
+  {
+   "id": "5a6ab43fdc",
+   "text": "Low voices in a dark room, humming more than singing.",
+   "at": [
+    "racks/orrery-vespers:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5a7ee0268e",
@@ -14702,6 +15351,14 @@
    "at": [
     "studios/west-200:20 sliderrange(label)"
    ]
+  },
+  {
+   "id": "5c2b3410cb",
+   "text": "Small round plucks, high and separate.",
+   "at": [
+    "racks/walnut-drizzle:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5c317767a4",
@@ -15069,6 +15726,14 @@
    "at": [
     "effects/patch-spectral-morph:7 design.dsp about="
    ]
+  },
+  {
+   "id": "5dde8a86c9",
+   "text": "Worn and salt-stained, every voice wandering a little off true.",
+   "at": [
+    "racks/orrery-driftwood:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5de671d341",
@@ -16158,6 +16823,14 @@
    ]
   },
   {
+   "id": "649116807e",
+   "text": "Walnut Chime",
+   "at": [
+    "racks/walnut-chime:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "64960dcbac",
    "text": "More attack, less tail.",
    "at": [
@@ -16170,6 +16843,14 @@
    "at": [
     "effects/zdf-ladder:6 about"
    ]
+  },
+  {
+   "id": "64b08547f8",
+   "text": "Quintet Wire",
+   "at": [
+    "racks/quintet-wire:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "64b693279b",
@@ -16213,6 +16894,14 @@
    "at": [
     "libraries/west200:159 @module about"
    ]
+  },
+  {
+   "id": "64eb7c25d3",
+   "text": "A full warm ensemble with its own slow sheen.",
+   "at": [
+    "racks/orrery-silk:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "64ebbf5515",
@@ -16851,6 +17540,22 @@
    ]
   },
   {
+   "id": "681cab248b",
+   "text": "Cold and slow, with a dark crack travelling through it.",
+   "at": [
+    "racks/orrery-glacier:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "683100dc53",
+   "text": "Small lights that come and go over a dark field.",
+   "at": [
+    "racks/orrery-fireflies:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "683329f00e",
    "text": "Each repeat is crisper than the one before.",
    "at": [
@@ -16870,6 +17575,14 @@
    "at": [
     "tutorials/acid:42 map:recap"
    ]
+  },
+  {
+   "id": "684ff50ada",
+   "text": "Orrery Raindrop",
+   "at": [
+    "racks/orrery-raindrop:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "685be6c1f8",
@@ -17340,6 +18053,14 @@
    "max": 80
   },
   {
+   "id": "6ad80f0daf",
+   "text": "Tower bells, each one hung a little differently.",
+   "at": [
+    "racks/orrery-carillon:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6adb302c44",
    "text": "Steps and a leap",
    "at": [
@@ -17584,6 +18305,14 @@
    ]
   },
   {
+   "id": "6c2e01f4ca",
+   "text": "A gliding lead with a steady vibrato.",
+   "at": [
+    "racks/walnut-comet:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6c2f655099",
    "text": "bus A to bus B, a MASTER over both. A rack is one voice and leaves by one jack, so MIX is the two buses together.",
    "at": [
@@ -17773,6 +18502,13 @@
    "max": 180
   },
   {
+   "id": "6d50f30f8e",
+   "text": "ORRERY",
+   "at": [
+    "libraries/classics:117 classic(title)"
+   ]
+  },
+  {
    "id": "6d5488a73f",
    "text": "Repeat one bar",
    "at": [
@@ -17820,6 +18556,14 @@
    "text": "Choose how many colours to move through each beat. Keep index zero for keying.",
    "at": [
     "clip-mangles/13-cycle:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "6d865f84f5",
+   "text": "Hold a chord and it runs by itself: three wheels turning at three speeds.",
+   "at": [
+    "racks/orrery-clockwork:5 @about"
    ],
    "max": 180
   },
@@ -18013,6 +18757,14 @@
    "max": 180
   },
   {
+   "id": "6ec9c490d3",
+   "text": "Twelve voices, each drifting round its own slow orbit.",
+   "at": [
+    "racks/orrery:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6ec9eb6630",
    "text": "The same chorus on its deepest button.",
    "at": [
@@ -18053,6 +18805,14 @@
    "at": [
     "studios/chords:15 chordstep(goal)"
    ]
+  },
+  {
+   "id": "6f34d83ef2",
+   "text": "Quintet Flare",
+   "at": [
+    "racks/quintet-flare:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6f54977938",
@@ -18367,6 +19127,14 @@
    ]
   },
   {
+   "id": "712a87ec83",
+   "text": "Orrery Chorister",
+   "at": [
+    "racks/orrery-chorister:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "712c9683cd",
    "text": "A trumpet's attack, then a held wave.",
    "at": [
@@ -18486,6 +19254,14 @@
    "at": [
     "libraries/ui-tl-head:144 p_btn(tip)"
    ]
+  },
+  {
+   "id": "71c05e7c86",
+   "text": "A gong that blooms after it is struck, beating slowly with its twin.",
+   "at": [
+    "racks/orrery-temple:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "71c0a7b9ec",
@@ -18760,6 +19536,14 @@
    "at": [
     "libraries/west:106 @module about"
    ]
+  },
+  {
+   "id": "733d7f7171",
+   "text": "An electric piano by lamplight: play harder for the bark. The wheel speeds the tremolo.",
+   "at": [
+    "racks/orrery-parlor:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "737f29e4fc",
@@ -19095,6 +19879,14 @@
    ]
   },
   {
+   "id": "75ae3b7e77",
+   "text": "Walnut Molasses",
+   "at": [
+    "racks/walnut-molasses:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "75b04b88d4",
    "text": "Rings",
    "at": [
@@ -19273,6 +20065,14 @@
    ]
   },
   {
+   "id": "76cfef7c79",
+   "text": "Quintet Knell",
+   "at": [
+    "racks/quintet-knell:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "76d9fc368b",
    "text": "passes A or the ring, as MODULATE stands from 0 to 100, opened by GAIN and CV 1 times CV 2 (2 full until used).",
    "at": [
@@ -19320,6 +20120,14 @@
    "at": [
     "libraries/ui-tl-top:19 p_btn(tip)"
    ]
+  },
+  {
+   "id": "778046e445",
+   "text": "A low warm pad, glowing through the first machine's filter.",
+   "at": [
+    "racks/quintet-ember:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "778a0e0775",
@@ -19471,6 +20279,14 @@
     "studios/pocket-canvas:1 @title",
     "studios/pocket-canvas:7 map:title",
     "studios/pocket-canvas:15 canvas_view(title)"
+   ],
+   "max": 40
+  },
+  {
+   "id": "786d2321c5",
+   "text": "Quintet Galleon",
+   "at": [
+    "racks/quintet-galleon:4 @title"
    ],
    "max": 40
   },
@@ -19661,6 +20477,14 @@
    "at": [
     "presets/wild:173 sound(about)"
    ]
+  },
+  {
+   "id": "79c5fc9c8c",
+   "text": "A bass in octaves, one foot low and one foot high.",
+   "at": [
+    "racks/walnut-stairs:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "79cfbfb842",
@@ -19872,19 +20696,19 @@
    "max": 180
   },
   {
-   "id": "7aa010092c",
-   "text": "Bells: A bent by B a sixth away, at the speed B sounds.",
-   "at": [
-    "racks/quintet-clang:5 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "7ab32da0c4",
    "text": "EVEN bands 2, 4, 6 ...; OUT them all. Jacks in: IN, CV 1 to CV 16. Out: OUT, ODD, EVEN, ENV 1 to ENV 16.",
    "at": [
     "libraries/west200-shapers:127 @module about"
    ]
+  },
+  {
+   "id": "7abf570bb9",
+   "text": "Quintet Fanfare",
+   "at": [
+    "racks/quintet-fanfare:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "7acdeefa89",
@@ -19929,6 +20753,14 @@
    "at": [
     "libraries/ui-dialogs:195 p_btn(tip)"
    ]
+  },
+  {
+   "id": "7b7512cb48",
+   "text": "Walnut Flute",
+   "at": [
+    "racks/walnut-flute:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "7b9ca83a1a",
@@ -20104,6 +20936,14 @@
    ]
   },
   {
+   "id": "7cdb7eb75f",
+   "text": "Walnut Cellar",
+   "at": [
+    "racks/walnut-cellar:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7cf58423a0",
    "text": "A recorded brass section over a brass wave.",
    "at": [
@@ -20139,6 +20979,14 @@
    "at": [
     "studios/acid:21 stepbutton(label)"
    ]
+  },
+  {
+   "id": "7d0ec4f36a",
+   "text": "Walnut Bear",
+   "at": [
+    "racks/walnut-bear:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "7d2babd959",
@@ -20478,6 +21326,14 @@
    "at": [
     "libraries/ui-modals-b:133 p_btn(tip)"
    ]
+  },
+  {
+   "id": "7fbba03362",
+   "text": "Walnut Candle",
+   "at": [
+    "racks/walnut-candle:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "7fc26d5cba",
@@ -20883,6 +21739,14 @@
    ]
   },
   {
+   "id": "8279a0895b",
+   "text": "Orrery Glacier",
+   "at": [
+    "racks/orrery-glacier:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "82810cb971",
    "text": "Square",
    "at": [
@@ -20954,6 +21818,14 @@
    "at": [
     "libraries/cabinet-sequence:49 @module about"
    ]
+  },
+  {
+   "id": "8336676773",
+   "text": "Orrery Chapel",
+   "at": [
+    "racks/orrery-chapel:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "833da18887",
@@ -21281,6 +22153,14 @@
    "max": 12
   },
   {
+   "id": "852f8ecd4f",
+   "text": "Quintet Dawn",
+   "at": [
+    "racks/quintet-dawn:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8532de08f8",
    "text": "Sine wave",
    "at": [
@@ -21301,6 +22181,14 @@
    "at": [
     "lessons/cube:6 lesson(title)"
    ]
+  },
+  {
+   "id": "855742fc45",
+   "text": "A noise snare with a short tuned body.",
+   "at": [
+    "racks/walnut-snare:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "855d2581c6",
@@ -21338,6 +22226,14 @@
    "at": [
     "presets/electronic:123 map:about"
    ]
+  },
+  {
+   "id": "85a05e5e78",
+   "text": "Only the top of the chord is left, thin and cold.",
+   "at": [
+    "racks/quintet-frost:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "85a7de6e27",
@@ -21603,6 +22499,14 @@
    "at": [
     "mangles/call:5 about"
    ]
+  },
+  {
+   "id": "877eda7ffb",
+   "text": "Orrery Granite",
+   "at": [
+    "racks/orrery-granite:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "87926e2c6e",
@@ -22093,6 +22997,14 @@
    ]
   },
   {
+   "id": "8aad0cece8",
+   "text": "Thin high strings, light enough to see through.",
+   "at": [
+    "racks/orrery-gossamer:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8aaee0548e",
    "text": "drums",
    "at": [
@@ -22218,6 +23130,14 @@
    ]
   },
   {
+   "id": "8b1d92e796",
+   "text": "Quintet Ribbon",
+   "at": [
+    "racks/quintet-ribbon:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8b22345452",
    "text": " instructions, ",
    "at": [
@@ -22245,6 +23165,22 @@
     "instruments/glass-choir-pluck:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8b36e198b7",
+   "text": "Orrery Aurora",
+   "at": [
+    "racks/orrery-aurora:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "8b451961b0",
+   "text": "Orrery Monsoon",
+   "at": [
+    "racks/orrery-monsoon:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "8b47d9b622",
@@ -22313,6 +23249,14 @@
    "at": [
     "libraries/euro-sources:59 att(label)"
    ]
+  },
+  {
+   "id": "8bb3d5c82b",
+   "text": "A hard cry that hangs, then stoops; hit it harder and it tears.",
+   "at": [
+    "racks/orrery-kestrel:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8bbafafd7c",
@@ -22480,6 +23424,14 @@
    ]
   },
   {
+   "id": "8c8bf57a0e",
+   "text": "A cloud of saws with colours turning slowly inside it.",
+   "at": [
+    "racks/orrery-nebula:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8c91e46a62",
    "text": "The keys behind",
    "at": [
@@ -22625,6 +23577,14 @@
    "at": [
     "presets/tree:14 map:about"
    ]
+  },
+  {
+   "id": "8d46c8e21f",
+   "text": "Bright brass that scoops up to its note; the wheel makes it growl.",
+   "at": [
+    "racks/orrery-herald:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8d5714fc59",
@@ -22844,6 +23804,14 @@
    ]
   },
   {
+   "id": "8eaa6053f3",
+   "text": "Walnut Comet",
+   "at": [
+    "racks/walnut-comet:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8ec4f34c5a",
    "text": "Two notes each time. Tap OCTAVE, FIFTH or THIRD.",
    "at": [
@@ -22920,6 +23888,14 @@
    "at": [
     "libraries/step-compose:469 map:label"
    ]
+  },
+  {
+   "id": "8f177715af",
+   "text": "Quintet Bellows",
+   "at": [
+    "racks/quintet-bellows:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "8f24fe2240",
@@ -23221,6 +24197,14 @@
     "racks/west-208:9 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "90e78b4874",
+   "text": "Quintet Sleet",
+   "at": [
+    "racks/quintet-sleet:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9100cf1ab6",
@@ -23526,6 +24510,14 @@
    ]
   },
   {
+   "id": "931d7e968c",
+   "text": "A round bass whose wobble quickens while you hold it.",
+   "at": [
+    "racks/orrery-undertow:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "931de93ba4",
    "text": "Listen to the beat",
    "at": [
@@ -23741,6 +24733,14 @@
     "effects/patch-fdn-4:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "9408b53510",
+   "text": "Short bows skipping; lean on a key and it sings longer.",
+   "at": [
+    "racks/orrery-quicksilver:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "940f611e1a",
@@ -24023,6 +25023,14 @@
    ]
   },
   {
+   "id": "94deab011f",
+   "text": "Mostly the note itself, deep, with a soft thumb at the front.",
+   "at": [
+    "racks/quintet-cellar:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "94f654e1d1",
    "text": "Surreal hybrid: through-zero FM metallic carrier coupled with a struck modal bar and wavefolder shimmer.",
    "at": [
@@ -24080,6 +25088,22 @@
    "at": [
     "studios/sing-a-line:22 step(goal)"
    ]
+  },
+  {
+   "id": "9558519a0f",
+   "text": "Orrery Herald",
+   "at": [
+    "racks/orrery-herald:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "9568f1e5c5",
+   "text": "Three saws wide open and loud.",
+   "at": [
+    "racks/walnut-blaze:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "956c78d257",
@@ -24395,6 +25419,14 @@
    ]
   },
   {
+   "id": "978a186a22",
+   "text": "Orrery Vespers",
+   "at": [
+    "racks/orrery-vespers:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "978b38a09a",
    "text": "Undertones",
    "at": [
@@ -24579,6 +25611,14 @@
    ]
   },
   {
+   "id": "985ebc37b6",
+   "text": "Orrery Cathedral",
+   "at": [
+    "racks/orrery-cathedral:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "98781c8506",
    "text": "Brings up what follows each hit.",
    "at": [
@@ -24620,6 +25660,14 @@
     "wipes/136-clover:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "98e96c1070",
+   "text": "Signals between distant towers, each LFO setting the speed of the next.",
+   "at": [
+    "racks/orrery-beacon:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "98eaae57f8",
@@ -25109,6 +26157,14 @@
    ]
   },
   {
+   "id": "9bb1ff5960",
+   "text": "Orrery Thunderhead",
+   "at": [
+    "racks/orrery-thunderhead:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9bb7d16bdf",
    "text": "How loud this loop is",
    "at": [
@@ -25135,6 +26191,14 @@
    "at": [
     "tutorials/rock:70 map:recap"
    ]
+  },
+  {
+   "id": "9bf58089da",
+   "text": "Hung tubes, struck and left to ring.",
+   "at": [
+    "racks/quintet-chime:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "9bfd50f76f",
@@ -25932,6 +26996,14 @@
    ]
   },
   {
+   "id": "a137c65a8c",
+   "text": "A smooth solo voice that slides from note to note.",
+   "at": [
+    "racks/quintet-ribbon:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a1526bf01d",
    "text": "A snare drum in a room.",
    "at": [
@@ -26272,6 +27344,14 @@
    "at": [
     "pictures/solid:6 slider(label)"
    ]
+  },
+  {
+   "id": "a38c4b638d",
+   "text": "Orrery Undertow",
+   "at": [
+    "racks/orrery-undertow:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "a3916b10f8",
@@ -26763,6 +27843,14 @@
    ]
   },
   {
+   "id": "a5f4b942c3",
+   "text": "Orrery Solstice",
+   "at": [
+    "racks/orrery-solstice:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a5f70ced6d",
    "text": "Both notes are called C. The higher C is an octave above the lower C.",
    "at": [
@@ -27171,6 +28259,14 @@
    ]
   },
   {
+   "id": "a9445fdb8b",
+   "text": "Quintet Chime",
+   "at": [
+    "racks/quintet-chime:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a94a668217",
    "text": "Count one, TWO, three, FOUR. The snare on two and four is the backbeat.",
    "at": [
@@ -27220,6 +28316,14 @@
    "at": [
     "libraries/cabinet-sequence:80 @module about"
    ]
+  },
+  {
+   "id": "a9bdc3c9ef",
+   "text": "Struck metal, from a filter bent by an oscillator.",
+   "at": [
+    "racks/walnut-chime:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a9d32466ee",
@@ -27314,6 +28418,14 @@
    "at": [
     "presets/chains:57 map:about"
    ]
+  },
+  {
+   "id": "aa41249c5c",
+   "text": "Wooden bars and round stones; a harder knock is brighter and shorter.",
+   "at": [
+    "racks/orrery-pebble:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "aa43550622",
@@ -27467,6 +28579,14 @@
    "at": [
     "courses/harmony:111 card(text)"
    ]
+  },
+  {
+   "id": "ab78234bd5",
+   "text": "Walnut Zap",
+   "at": [
+    "racks/walnut-zap:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "ab7b8ea47e",
@@ -27694,6 +28814,14 @@
    ]
   },
   {
+   "id": "acba6671c4",
+   "text": "Beads sliding on wires: a new place at each count, never the same sum twice.",
+   "at": [
+    "racks/orrery-abacus:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "acbe04c208",
    "text": "Repeats that blur into a cloud.",
    "at": [
@@ -27728,6 +28856,22 @@
    "at": [
     "libraries/gm-bank-ext:107 control(tip)"
    ]
+  },
+  {
+   "id": "acfe3d9fec",
+   "text": "Walnut Furnace",
+   "at": [
+    "racks/walnut-furnace:5 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "ad190af55d",
+   "text": "A torn drone that breathes.",
+   "at": [
+    "racks/walnut-furnace:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ad1f03f173",
@@ -27859,6 +29003,14 @@
    ]
   },
   {
+   "id": "ae00281dc4",
+   "text": "Orrery Marsh",
+   "at": [
+    "racks/orrery-marsh:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ae0b411a7f",
    "text": "Shape a sound with the resonances of a singing voice. Move sweeps across the vowels once a bar.",
    "at": [
@@ -27917,6 +29069,14 @@
    ]
   },
   {
+   "id": "ae7a05f96e",
+   "text": "Quintet Sinew",
+   "at": [
+    "racks/quintet-sinew:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ae7ab60ee2",
    "text": "Set Cutoff near 400 Hz. Raise Resonance until the buzz whistles, then turn up Bass to bring back the bottom.",
    "at": [
@@ -27967,6 +29127,14 @@
    "at": [
     "libraries/matrix-control:168 @module"
    ]
+  },
+  {
+   "id": "aee856ddfb",
+   "text": "Orrery Copper",
+   "at": [
+    "racks/orrery-copper:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "aeef5f15ec",
@@ -28021,6 +29189,14 @@
    "at": [
     "lessons/fugue:1 @study"
    ]
+  },
+  {
+   "id": "af3408d26e",
+   "text": "A great low gong, its overtones going out one by one.",
+   "at": [
+    "racks/quintet-knell:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "af3bdf259c",
@@ -29063,6 +30239,14 @@
    ]
   },
   {
+   "id": "b50c232f7d",
+   "text": "A great slow brass wall, spreading wider as it swells.",
+   "at": [
+    "racks/orrery-bronze:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b51e6c6e5a",
    "text": "A frequency shift fed back on itself, rising for ever.",
    "at": [
@@ -29189,6 +30373,14 @@
    "text": "The sampler plays the keys: a new note at each tick of the clock, slewed, the inverter closing the filter as it rises.",
    "at": [
     "racks/field-case-steps:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "b5deb7380d",
+   "text": "A warm low glow, flickering a little when the draught finds it.",
+   "at": [
+    "racks/orrery-lantern:5 @about"
    ],
    "max": 180
   },
@@ -29507,6 +30699,14 @@
    ]
   },
   {
+   "id": "b7ec510dfd",
+   "text": "Tight stabs with a spit of air; soft ones stay closed.",
+   "at": [
+    "racks/orrery-copper:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b7f0928bce",
    "text": "Loss Studio",
    "at": [
@@ -29745,6 +30945,14 @@
    ]
   },
   {
+   "id": "b986d70e91",
+   "text": "Walnut Stomp",
+   "at": [
+    "racks/walnut-stomp:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b9a3fb9ac6",
    "text": "Lava",
    "at": [
@@ -29904,6 +31112,14 @@
    ]
   },
   {
+   "id": "ba7775f498",
+   "text": "Walnut Pinball",
+   "at": [
+    "racks/walnut-pinball:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ba77f49785",
    "text": "A bowed viola: a fifth below the violin, and darker.",
    "at": [
@@ -30028,6 +31244,14 @@
    "at": [
     "libraries/gm-bank:879 control(tip)"
    ]
+  },
+  {
+   "id": "bb651ded27",
+   "text": "Springy notes that leap about.",
+   "at": [
+    "racks/walnut-pinball:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "bb75e972d8",
@@ -30220,6 +31444,14 @@
    ]
   },
   {
+   "id": "bc6e0c31c3",
+   "text": "Small hard drops, each with a ring of its own.",
+   "at": [
+    "racks/quintet-sleet:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bc86081064",
    "text": "WEST 218 KEYS",
    "at": [
@@ -30341,6 +31573,14 @@
    "at": [
     "libraries/matrix-control:111 @module"
    ]
+  },
+  {
+   "id": "bd54f1a354",
+   "text": "A small section, bows biting harder the harder you play, vibrato coming late.",
+   "at": [
+    "racks/orrery-rosin:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "bd5f297a7c",
@@ -30522,6 +31762,14 @@
    ]
   },
   {
+   "id": "bf1ed8ee26",
+   "text": "A plucked wooden bass that dies away by itself.",
+   "at": [
+    "racks/walnut-upright:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bf297c0da8",
    "text": "Add a bus: tracks that go through one fader and one set of effects",
    "at": [
@@ -30616,6 +31864,14 @@
    "at": [
     "libraries/cabinet:99 @module about"
    ]
+  },
+  {
+   "id": "bf85f8ae29",
+   "text": "Orrery Abacus",
+   "at": [
+    "racks/orrery-abacus:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "bf93e5ce8b",
@@ -30940,6 +32196,14 @@
    ]
   },
   {
+   "id": "c1fe9405a6",
+   "text": "Walnut Loom",
+   "at": [
+    "racks/walnut-loom:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c2012a6c07",
    "text": "A recorded classical guitar.",
    "at": [
@@ -31002,6 +32266,14 @@
    "at": [
     "libraries/euro-tools:552 pot(label)"
    ]
+  },
+  {
+   "id": "c27d5cb55a",
+   "text": "Orrery Spindle",
+   "at": [
+    "racks/orrery-spindle:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c27e031b21",
@@ -31161,6 +32433,14 @@
    ]
   },
   {
+   "id": "c389ce0a11",
+   "text": "Orrery Comet",
+   "at": [
+    "racks/orrery-comet:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c3a8abb5bf",
    "text": "Strings pinned to an anvil under pickups.",
    "at": [
@@ -31216,6 +32496,14 @@
    "at": [
     "tutorials/rock:98 map:recap"
    ]
+  },
+  {
+   "id": "c3de645433",
+   "text": "Walnut Drizzle",
+   "at": [
+    "racks/walnut-drizzle:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c3e67df7d1",
@@ -31296,6 +32584,14 @@
    "at": [
     "presets/inserts:144 map:about"
    ]
+  },
+  {
+   "id": "c446fe0851",
+   "text": "Quintet Dusk",
+   "at": [
+    "racks/quintet-dusk:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c4633c0967",
@@ -31540,6 +32836,14 @@
    ]
   },
   {
+   "id": "c63f3b0b22",
+   "text": "Wind finding its note in the reeds, one stem after another.",
+   "at": [
+    "racks/orrery-marsh:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c646699001",
    "text": "Listen to the plain hum. Every other corner is a step away from it.",
    "at": [
@@ -31600,6 +32904,14 @@
    ]
   },
   {
+   "id": "c69a3ec068",
+   "text": "A falling electric zap.",
+   "at": [
+    "racks/walnut-zap:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c6a0e3329a",
    "text": "The amplifier at full gain, for long notes.",
    "at": [
@@ -31648,6 +32960,14 @@
    "at": [
     "libraries/ui-modals-b:132 p_menu(tip)"
    ]
+  },
+  {
+   "id": "c70f674520",
+   "text": "Orrery Zephyr",
+   "at": [
+    "racks/orrery-zephyr:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c712353fc6",
@@ -31853,6 +33173,14 @@
    ]
   },
   {
+   "id": "c86c96a297",
+   "text": "Each held key drips at its own pace, one leaf and then another.",
+   "at": [
+    "racks/orrery-raindrop:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c86ea3a9f0",
    "text": "MIDI Echo (1/8)",
    "at": [
@@ -31996,6 +33324,14 @@
    ]
   },
   {
+   "id": "c92337fd36",
+   "text": "High strings, trembling at the point of the bow.",
+   "at": [
+    "racks/quintet-shiver:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c929a7d496",
    "text": "A recorded thumb piano.",
    "at": [
@@ -32116,6 +33452,14 @@
    "at": [
     "lessons/bell:22 say"
    ]
+  },
+  {
+   "id": "c9f66be09e",
+   "text": "Walnut Blaze",
+   "at": [
+    "racks/walnut-blaze:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c9f6b295c0",
@@ -32835,6 +34179,14 @@
    "max": 104
   },
   {
+   "id": "ce36853c1b",
+   "text": "Walnut Harp",
+   "at": [
+    "racks/walnut-harp:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ce380d9f34",
    "text": "Use the sixteenth grid under Am, F, C and G. Include offbeat notes and anticipate at least one chord change.",
    "at": [
@@ -33222,6 +34574,14 @@
    "max": 180
   },
   {
+   "id": "d07e6a443a",
+   "text": "Orrery Temple",
+   "at": [
+    "racks/orrery-temple:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d081a0a17e",
    "text": "Tap halfway through each bar. The note holds over the bar line.",
    "at": [
@@ -33477,6 +34837,14 @@
    "max": 80
   },
   {
+   "id": "d204eb158f",
+   "text": "Orrery Oracle",
+   "at": [
+    "racks/orrery-oracle:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d21ace1e53",
    "text": "WEST 245 SEQ",
    "at": [
@@ -33525,6 +34893,14 @@
    "at": [
     "studios/chord-compass:48 pad_rect(label)"
    ]
+  },
+  {
+   "id": "d23d206616",
+   "text": "Orrery Pebble",
+   "at": [
+    "racks/orrery-pebble:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d24727f24c",
@@ -33676,6 +35052,13 @@
     "effects/fuzz-2x:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "d304781914",
+   "text": "ORRERY has no route from ",
+   "at": [
+    "libraries/classics:110 fail"
+   ]
   },
   {
    "id": "d3087573bc",
@@ -33924,6 +35307,14 @@
    "at": [
     "libraries/parts:84 fail"
    ]
+  },
+  {
+   "id": "d4789e104a",
+   "text": "One long low note, and a whistle of overtones moving over it.",
+   "at": [
+    "racks/orrery-mantra:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d47acda24f",
@@ -34275,6 +35666,14 @@
    ]
   },
   {
+   "id": "d6ac4f4a7f",
+   "text": "Orrery Nebula",
+   "at": [
+    "racks/orrery-nebula:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d6ae0a1924",
    "text": "Select & audition ",
    "at": [
@@ -34566,6 +35965,14 @@
    ]
   },
   {
+   "id": "d847a76765",
+   "text": "A soft electric piano for late at night.",
+   "at": [
+    "racks/quintet-felt:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d84ee27f8e",
    "text": "Hear the tape speed up, jump to double time and end in an echo.",
    "at": [
@@ -34657,6 +36064,14 @@
    ]
   },
   {
+   "id": "d8aedbb5ae",
+   "text": "Hot metal: the filter itself is struck, and rings.",
+   "at": [
+    "racks/orrery-anvil:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d8b29df8da",
    "text": "Short gaps",
    "at": [
@@ -34698,6 +36113,14 @@
    "at": [
     "presets/four-op:15 map:about"
    ]
+  },
+  {
+   "id": "d8ea2e49fe",
+   "text": "Walnut Elbow",
+   "at": [
+    "racks/walnut-elbow:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d8f0bacbf9",
@@ -34758,6 +36181,14 @@
     "studios/acid:36 map:hints",
     "studios/pulse:26 map:hints"
    ]
+  },
+  {
+   "id": "d99da7c8dd",
+   "text": "A wooden flute, more air than note at first, then more note than air.",
+   "at": [
+    "racks/orrery-zephyr:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "d9c0798ab0",
@@ -35307,6 +36738,14 @@
    ]
   },
   {
+   "id": "dc9e4ba168",
+   "text": "Soft horns across a valley, breath first and vibrato last.",
+   "at": [
+    "racks/orrery-antler:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "dc9ef59ca7",
    "text": "Matrix Stepper",
    "at": [
@@ -35342,6 +36781,14 @@
    "at": [
     "libraries/parts:267 fail"
    ]
+  },
+  {
+   "id": "dcea9a482f",
+   "text": "Two reeds not quite together, over a drone.",
+   "at": [
+    "racks/quintet-bellows:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "dcfd6987e4",
@@ -35544,6 +36991,22 @@
    "at": [
     "libraries/ui-dialogs:168 dg_modal(title)"
    ]
+  },
+  {
+   "id": "de70a9c901",
+   "text": "A siren, rising and falling every two seconds.",
+   "at": [
+    "racks/walnut-siren:6 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "de8088eb77",
+   "text": "Harmonics lean in toward the sun and swing away again.",
+   "at": [
+    "racks/orrery-perihelion:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "de816824c8",
@@ -36388,6 +37851,14 @@
    ]
   },
   {
+   "id": "e3e9db1230",
+   "text": "Walnut Clockwork",
+   "at": [
+    "racks/walnut-clockwork:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e3eb624d55",
    "text": "This beat fraction exceeds the exact integer range.",
    "at": [
@@ -36430,6 +37901,22 @@
    ]
   },
   {
+   "id": "e43b0c929e",
+   "text": "A plucked keyboard, dry and nasal, that opens the harder it has lately been played.",
+   "at": [
+    "racks/orrery-wicker:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "e43ffdca76",
+   "text": "A breathy flute with a slow vibrato.",
+   "at": [
+    "racks/walnut-flute:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e44263fac3",
    "text": "EURO TRUMPET",
    "at": [
@@ -36450,6 +37937,14 @@
    "at": [
     "libraries/ui-helpers-b:219 let summary"
    ]
+  },
+  {
+   "id": "e451523785",
+   "text": "A small keyboard of pure tones, struck and left.",
+   "at": [
+    "racks/walnut-celeste:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e4565f650e",
@@ -36518,6 +38013,14 @@
    "at": [
     "libraries/euro-tools:175 @module about"
    ]
+  },
+  {
+   "id": "e4c875c146",
+   "text": "Orrery Perihelion",
+   "at": [
+    "racks/orrery-perihelion:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e4d8746097",
@@ -36590,6 +38093,14 @@
    "at": [
     "libraries/gm-bank:712 control(tip)"
    ]
+  },
+  {
+   "id": "e54495adaf",
+   "text": "It is saying something, a new vowel at every breath, and the words are nearly clear.",
+   "at": [
+    "racks/orrery-oracle:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e545419b11",
@@ -36695,6 +38206,14 @@
    "text": "Evening news",
    "at": [
     "pictures/tv-news:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "e5de3232da",
+   "text": "Orrery Tides",
+   "at": [
+    "racks/orrery-tides:4 @title"
    ],
    "max": 40
   },
@@ -37085,6 +38604,14 @@
    ]
   },
   {
+   "id": "e7de67c4d1",
+   "text": "Orrery Driftwood",
+   "at": [
+    "racks/orrery-driftwood:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e7df8b5b86",
    "text": "A small, bright pipe organ.",
    "at": [
@@ -37120,7 +38647,7 @@
    "id": "e7fbc1d2db",
    "text": "FIELD CASE",
    "at": [
-    "libraries/classics:65 classic(title)"
+    "libraries/classics:67 classic(title)"
    ]
   },
   {
@@ -37323,6 +38850,14 @@
    ]
   },
   {
+   "id": "e979041ef7",
+   "text": "Orrery Carillon",
+   "at": [
+    "racks/orrery-carillon:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e98c71b038",
    "text": "Drop it on the one",
    "at": [
@@ -37363,6 +38898,14 @@
    "at": [
     "presets/inserts:836 map:about"
    ]
+  },
+  {
+   "id": "e9dfc844e4",
+   "text": "Quintet Parade",
+   "at": [
+    "racks/quintet-parade:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e9f0da40e3",
@@ -37751,6 +39294,14 @@
    ]
   },
   {
+   "id": "ebcc5d5946",
+   "text": "Stabs whose upper half drops away like a stone.",
+   "at": [
+    "racks/quintet-meteor:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ebd1f628d7",
    "text": "Measured lyric singing engine (SE_SUNG)",
    "at": [
@@ -37793,6 +39344,14 @@
    "at": [
     "libraries/genre-room:449 step(recap)"
    ]
+  },
+  {
+   "id": "ec30ecc266",
+   "text": "Orrery Eclipse",
+   "at": [
+    "racks/orrery-eclipse:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "ec36a803c9",
@@ -38173,6 +39732,14 @@
    ]
   },
   {
+   "id": "ee750a2cdb",
+   "text": "Orrery Fireflies",
+   "at": [
+    "racks/orrery-fireflies:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ee7754a528",
    "text": "EURO ANVIL",
    "at": [
@@ -38295,6 +39862,14 @@
    ]
   },
   {
+   "id": "ef3493e0b8",
+   "text": "Orrery Antler",
+   "at": [
+    "racks/orrery-antler:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ef4cc3b14b",
    "text": "Sing F down to E, then B up to C. Those two half steps resolve the tension. You can omit D for space.",
    "at": [
@@ -38380,6 +39955,14 @@
    ]
   },
   {
+   "id": "efe83de00a",
+   "text": "Quintet Shiver",
+   "at": [
+    "racks/quintet-shiver:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "eff9b63400",
    "text": "The 292 quad low pass gate: four lamps and their cells. A pulse into CV and the sound is struck, as a mallet",
    "at": [
@@ -38443,6 +40026,22 @@
    ]
   },
   {
+   "id": "f05abe401c",
+   "text": "Struck ice, high and thin, that keeps ringing with small echoes.",
+   "at": [
+    "racks/orrery-icicle:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "f06cab907c",
+   "text": "A notch goes slowly up and down through ten sawtooths.",
+   "at": [
+    "racks/quintet-eddy:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f0732c5de1",
    "text": "A light loss of bits, as in an early sampler.",
    "at": [
@@ -38455,6 +40054,14 @@
    "at": [
     "tutorials/rock:7 map:finish"
    ]
+  },
+  {
+   "id": "f089203a3f",
+   "text": "Orrery Anvil",
+   "at": [
+    "racks/orrery-anvil:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f08bcf27a0",
@@ -38607,6 +40214,14 @@
    ]
   },
   {
+   "id": "f1a658a2b6",
+   "text": "A brassy lead that speaks just after the key.",
+   "at": [
+    "racks/walnut-bugle:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f1abec413b",
    "text": "Auto EQ all tracks",
    "at": [
@@ -38628,6 +40243,14 @@
     "pictures/marquee:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f1c8a32af8",
+   "text": "Orrery Clockwork",
+   "at": [
+    "racks/orrery-clockwork:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f1cb5e7370",
@@ -39012,6 +40635,14 @@
    "at": [
     "presets/chains:85 map:about"
    ]
+  },
+  {
+   "id": "f40bf8d1de",
+   "text": "Walnut Elastic",
+   "at": [
+    "racks/walnut-elastic:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f40fec1d44",
@@ -39697,6 +41328,14 @@
    ]
   },
   {
+   "id": "f861536fe0",
+   "text": "A soft triangle lead, close to a hum.",
+   "at": [
+    "racks/walnut-candle:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f87418a9b7",
    "text": "A second section",
    "at": [
@@ -39781,6 +41420,14 @@
     "pictures/surf:52 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "f9175cbe23",
+   "text": "Low horns that take their time to open.",
+   "at": [
+    "racks/quintet-galleon:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f91b3f50bd",
@@ -40161,10 +41808,26 @@
    ]
   },
   {
+   "id": "fb49827a93",
+   "text": "Orrery Rosin",
+   "at": [
+    "racks/orrery-rosin:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "fb4c3a6db6",
    "text": "Quintet Drawbar",
    "at": [
     "racks/quintet-drawbar:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "fb6916ec64",
+   "text": "Walnut Stairs",
+   "at": [
+    "racks/walnut-stairs:4 @title"
    ],
    "max": 40
   },
@@ -40354,6 +42017,14 @@
    "at": [
     "presets/models:166 map:about"
    ]
+  },
+  {
+   "id": "fca6aa1f26",
+   "text": "Quintet Cellar",
+   "at": [
+    "racks/quintet-cellar:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "fcb0ad0d15",
@@ -40849,6 +42520,14 @@
    "at": [
     "courses/harmony:49 phase(title)"
    ]
+  },
+  {
+   "id": "ffb4e552e5",
+   "text": "Walnut Needle",
+   "at": [
+    "racks/walnut-needle:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "ffc0ca1eda",

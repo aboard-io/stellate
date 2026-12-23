@@ -1,0 +1,12 @@
+# QUINTET PARADE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-parade.spl
+# @icon T_OSC
+# @title Quintet Parade
+# @about A bright section with a catch at the front of each note.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET PARADE"), {saw_a: 1, pulse_a: 0, freq_a: 24, mix_a: 1, saw_b: 1, tri_b: 0, pulse_b: 0, freq_b: 24, mix_b: 0.8, fine: 0.07, chip: 1, cutoff: 430, resonance: 0.05, env_amount: 0.36, attack: 0.04, decay: 0.75, sustain: 0.14, let_go: 0.25, loud_attack: 0.008, loud_decay: 0.3, loud_sustain: 0.85, loud_let_go: 0.3, poly_env: 0.014, poly_freq_a: 1, spread: 0.4, wide: 0.5})
+patch.value key="gain" value=-9.73
+pattern.len value=32
+note.add notes=chords(48, [[0, 3, [-2, 10, 14, 17]], [4, 2, [-2, 10, 14, 17]], [6, 7, [3, 10, 15, 19]], [14, 2, [5, 9, 15, 21]], [16, 6, [7, 10, 14, 22]], [23, 1, [7, 10, 14, 22]], [24, 7, [3, 12, 19, 22]]])

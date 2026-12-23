@@ -1,0 +1,12 @@
+# QUINTET METEOR
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-meteor.spl
+# @icon T_OSC
+# @title Quintet Meteor
+# @about Stabs whose upper half drops away like a stone.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET METEOR"), {saw_a: 1, pulse_a: 1, freq_a: 24, mix_a: 0.9, width_a: 0.3, sync_a: 1, saw_b: 1, tri_b: 0, pulse_b: 1, freq_b: 24, mix_b: 0.4, fine: 0.06, width_b: 0.3, noise: 0.1, poly_env: 0.8, poly_freq_a: 1, chip: 3, cutoff: 600, resonance: 0.6, env_amount: 0.36, attack: 0.001, decay: 0.7, sustain: 0, let_go: 0.8, loud_attack: 0.001, loud_decay: 1.4, loud_sustain: 0, loud_let_go: 0.9, spread: 0.5, wide: 1})
+patch.value key="gain" value=-7.25
+pattern.len value=32
+note.add notes=chords(48, [[0, 2, [0, 7, 10, 15]], [3, 1, [0, 7, 10, 15]], [6, 5, [0, 7, 12, 17]], [14, 1, [-2, 5, 10, 14]], [16, 2, [-4, 7, 12, 15]], [19, 1, [-4, 7, 12, 15]], [22, 5, [-2, 5, 12, 14]], [30, 1, [-1, 5, 8, 14]]])

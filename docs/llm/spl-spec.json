@@ -1074,6 +1074,9 @@
         "classic",
         "fieldcase",
         "keys_play",
+        "orrery",
+        "orrery_moved",
+        "orrery_movers",
         "quintet",
         "silverfish",
         "walnut"

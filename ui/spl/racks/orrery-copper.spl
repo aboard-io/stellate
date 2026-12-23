@@ -1,0 +1,12 @@
+# ORRERY COPPER
+# Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-copper.spl
+# @icon T_OSC
+# @title Orrery Copper
+# @about Tight stabs with a spit of air; soft ones stay closed.
+use "classics"
+
+track.select t=1
+orrery(rack("ORRERY COPPER"), {pulse1: 1, width1: 0.35, fine2: 0.08, cutoff: 480, shape: 15, resonance: 0.58, follow: 0.4, env_cut: 0.36, touch: 0.7, touch_cut: 0.9, drive: 1.8, spread: 0.4, wide: 0.7, env1_delay: 0, env1_attack: 0.008, env1_decay: 0.3, env1_sustain: 0.12, env1_release: 0.1, env2_delay: 0, env2_attack: 0.004, env2_decay: 0.5, env2_sustain: 0.45, env2_release: 0.09, env3_delay: 0, env3_attack: 0.002, env3_decay: 0.07, env3_sustain: 0, env3_release: 0.05, lfo1_rate: 6, lfo1_start: 1, ramp1: 0.5}, [["env3", "pitch", 0.13], ["env3", "noise", 0.45], ["velocity", "env1_time", -0.12], ["velocity", "cutoff", 0.12], ["dice", "freq2", 0.06], ["voice", "pan", 0.3], ["env1", "width1", 0.5], ["ramp1", "vib", 0.14], ["lfo1", "width1", 0.15], ["wheel", "resonance", 0.3]])
+patch.value key="gain" value=-10.75
+pattern.len value=16
+note.add notes=[{s: 0, n: 55, l: 1.4, v: 124}, {s: 0, n: 58, l: 1.4, v: 124}, {s: 0, n: 62, l: 1.4, v: 124}, {s: 0, n: 65, l: 1.4, v: 124}, {s: 3, n: 55, l: 0.7, v: 78}, {s: 3, n: 58, l: 0.7, v: 78}, {s: 3, n: 62, l: 0.7, v: 78}, {s: 3, n: 65, l: 0.7, v: 78}, {s: 6, n: 57, l: 1.2, v: 112}, {s: 6, n: 60, l: 1.2, v: 112}, {s: 6, n: 64, l: 1.2, v: 112}, {s: 6, n: 67, l: 1.2, v: 112}, {s: 8, n: 57, l: 0.6, v: 70}, {s: 8, n: 60, l: 0.6, v: 70}, {s: 8, n: 64, l: 0.6, v: 70}, {s: 8, n: 67, l: 0.6, v: 70}, {s: 10, n: 58, l: 2.4, v: 124}, {s: 10, n: 62, l: 2.4, v: 124}, {s: 10, n: 65, l: 2.4, v: 124}, {s: 10, n: 69, l: 2.4, v: 124}, {s: 13, n: 57, l: 0.6, v: 76}, {s: 13, n: 60, l: 0.6, v: 76}, {s: 13, n: 64, l: 0.6, v: 76}, {s: 13, n: 67, l: 0.6, v: 76}, {s: 14, n: 55, l: 1.4, v: 96}, {s: 14, n: 58, l: 1.4, v: 96}, {s: 14, n: 62, l: 1.4, v: 96}, {s: 14, n: 65, l: 1.4, v: 96}]

@@ -1,6 +1,6 @@
 """The six classics' own parts, on the bench of parts.py (its light, camera and materials): what is pressed.
 
-  zsh tools/blender/classics.sh OUT [part ...]      parts: pad tile button key sharp rocker wheel bar paddle press peg dome   (none: all of them)
+  zsh tools/blender/classics.sh OUT [part ...]      parts: pad tile button key sharp rocker wheel bar chip paddle press peg dome   (none: all of them)
 
 Each is one picture of two rows, dyed black above and white, and of two columns (the wheel: nine), as it stands and as it is pressed, so the
 page can make it any colour (ui/kit/parts.js, dye). Its shade on the panel is in it. Sizes are the panel's units.
@@ -137,6 +137,20 @@ def make_bar():
     states('bar', 20, 84, b, [tip(0), tip(3.4, -3)], None, (0.34, 0.3), 8)
 
 
+def make_chip():
+    """A chip of sixteen legs, 50 by 20, in its socket."""
+    def b(s, m):
+        bm = loft([(50, 19, 0.5, 2.4), (50.6, 20, 0.6, 4.2), (50, 19, 0.6, 6.6)]); o = [add(s, 'body', bm, m)]
+        dent = add(s, 'dent', lathe(bend([(2.6, 6.3, 0, 0), (2.6, 6.7, 0, 0.1), (2.0, 6.72, 0, 0), (0.05, 6.62, 0, 0)]), 48), material('dent', (0.02, 0.02, 0.02), 0.6), (-22.5, 0, 0)); o.append(dent)
+        for i in range(8):
+            for side in (-1, 1): o.append(add(s, 'leg', loft([(2.0, 1.2, 0.2, -5), (2.0, 1.2, 0.2, 2.6), (3.0, 2.6, 0.3, 3.4), (3.0, 2.6, 0.3, 4.3)]), nickel(0.22), (-21 + 6 * i, side * 11.2, 0)))
+        base = [add(s, 'socket', loft([(56, 28, 1.6, 0), (56, 28, 1.6, 1.9), (55.2, 27.2, 1.4, 2.4)]), material('socket', (0.028, 0.03, 0.034), 0.5))]
+        for i in range(8):
+            for side in (-1, 1): base.append(add(s, 'hole', loft([(2.8, 2.2, 0.5, 2.36), (2.8, 2.2, 0.5, 2.46)]), material('brass', (0.55, 0.40, 0.16), 0.35, 1.0), (-21 + 6 * i, side * 11.2, 0)))
+        return o, base
+    states('chip', 76, 50, b, [lambda objs: None], None, (0.42, 0.12))
+
+
 def make_paddle():
     """A big lever, 18 wide and 30 long, thrown down and up out of a nickel plate. It leans over its own shadow."""
     def b(s, m):
@@ -178,5 +192,5 @@ def make_dome():
     states('dome', 32, 32, b, [sink(0), sink(-4.6)], (0, 0, 17.6, 17.6, 8.79), (0.12, 0.6))
 
 
-CL = dict(pad=make_pad, tile=make_tile, button=make_button, key=make_key, sharp=make_sharp, rocker=make_rocker, wheel=make_wheel, bar=make_bar, paddle=make_paddle, press=make_press, peg=make_peg, dome=make_dome)
+CL = dict(pad=make_pad, tile=make_tile, button=make_button, key=make_key, sharp=make_sharp, rocker=make_rocker, wheel=make_wheel, bar=make_bar, chip=make_chip, paddle=make_paddle, press=make_press, peg=make_peg, dome=make_dome)
 for k in WANT or CL: CL[k]()
