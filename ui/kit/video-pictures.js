@@ -56,7 +56,7 @@ const WHAT = { VSE: 'Fills the picture and moves by itself.', CLIP: 'A short fil
   WAVE: 'Draws the sound as it plays.', BARSEQ: 'Low notes at the left, high at the right.' };
 
 // ---- the changes between scenes
-const CHANGES = { CUT: ['Cut', 'At once'], CROSSFADE: ['Crossfade', 'Fades'], 'DIP BLACK': ['Through black', 'Fades'], 'DIP WHITE': ['Through white', 'Fades'], 'WIPE L': ['Wipe left', 'Wipes'], 'WIPE R': ['Wipe right', 'Wipes'], 'WIPE U': ['Wipe up', 'Wipes'],
+const CHANGES = { 'ROW TEAR':['Row tear','Glitch'], 'BLOCK HOLD':['Block hold','Glitch'], 'SIGNAL SMEAR':['Signal smear','Glitch'], CUT: ['Cut', 'At once'], CROSSFADE: ['Crossfade', 'Fades'], 'DIP BLACK': ['Through black', 'Fades'], 'DIP WHITE': ['Through white', 'Fades'], 'WIPE L': ['Wipe left', 'Wipes'], 'WIPE R': ['Wipe right', 'Wipes'], 'WIPE U': ['Wipe up', 'Wipes'],
   'WIPE D': ['Wipe down', 'Wipes'], 'WIPE DIAG': ['Wipe on a slant', 'Wipes'], 'BARN DOOR': ['Barn doors', 'Wipes'], 'IRIS IN': ['Iris opens', 'Shapes'], 'IRIS OUT': ['Iris closes', 'Shapes'], DIAMOND: ['Diamond', 'Shapes'], CLOCK: ['Clock hand', 'Shapes'], STAR: ['Star', 'Shapes'],
   SPIRAL: ['Spiral', 'Shapes'], 'BLINDS H': ['Blinds across', 'Patterns'], 'BLINDS V': ['Blinds down', 'Patterns'], CHECKER: ['Checkers', 'Patterns'], 'SLIDE L': ['Slide', 'Movement'], ZOOM: ['Zoom', 'Movement'] };
 const changeName = mode => (CHANGES[mode] || [cap(mode)])[0];

@@ -103,7 +103,7 @@ std::shared_ptr<const Take> takeAt(const std::shared_ptr<const Take>& t, int rat
     std::vector<float> tab(size_t(PH + 1) * size_t(W));
     for (int ph = 0; ph <= PH; ++ph)
         for (int k = 0; k < W; ++k) { const double d = double(k - half + 1) - double(ph) / PH; tab[size_t(ph) * size_t(W) + size_t(k)] = float(cut * sinc(cut * d) * blackman(std::clamp(d / (half + 1), -1.0, 1.0))); }
-    TakeWriter w(rate);
+    TakeWriter w(rate, !t->packed.empty());
     const Take& in = *t;
     const bool ok = fill(w, std::max(1L, long(std::lround(double(in.n) / step))), [&](long i, float& l, float& r) {
         const double p = double(i) * step;

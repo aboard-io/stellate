@@ -74,7 +74,25 @@ E.addTrack = (s, o = {}) => {
 /** @type {null | ((s: Song, map: (t: number) => number) => Op[])} */
 E.keyRemap = null; // (the kernel calls up to no page: a page puts its logic in here)
 /** @param {Song} s @param {(t: number) => number} map @returns {Op[]} */
-const remapKeys = (s, map) => E.keyRemap ? E.keyRemap(s, map) : [];
+const remapKeys = (s, map) => {
+  const ops = E.keyRemap ? E.keyRemap(s, map) : [];
+  // Picture cords follow the track, including through a move or duplication.
+  /** @param {any} shot @param {(string|number)[]} path */
+  const route = (shot, path) => {
+    if (!Array.isArray(shot?.objects)) return;
+    shot.objects.forEach((/** @type {any} */ o, /** @type {number} */ i) => {
+      if (!Array.isArray(o.patch) || !o.patch.some((/** @type {any} */ r) => map(r.track) !== r.track)) return;
+      const next = o.patch.flatMap((/** @type {any} */ r) => map(r.track) < 0 ? [] : [{ ...r, track: map(r.track) }]);
+      ops.push(O.set([...path, 'objects', i, 'patch'], next));
+    });
+  };
+  const song = /** @type {any} */ (s);
+  if (song.film?.linked) {
+    s.scenes.forEach((sc,i) => route(song.scenes[i].picture, ['scenes',i,'picture']));
+    s.sections.forEach((sec,i) => route(song.sections[i].picture, ['sections',i,'picture']));
+  } else if (Array.isArray(song.film?.scenes)) song.film.scenes.forEach((/** @type {any} */ sc, /** @type {number} */ i) => route(sc, ['film','scenes',i]));
+  return ops;
+};
 // ======================================================================= PLAYS INTO: several tracks on one track's instrument
 // (src/stellate88/Hands.cpp says what is shared.) One step only: the track named plays its own instrument, so there
 // are no loops and no chains; notes go to notes and drums to drums.

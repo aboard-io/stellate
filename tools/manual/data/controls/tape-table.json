@@ -1,0 +1,32 @@
+{
+ "title": "Tape Table",
+ "about": "The Tape Table is a loop of tape that runs over bark and past a magnet. Each rabbit on the page is one part of the machine.",
+ "address": "#/open/lab/tape-table",
+ "controls": [
+  {"name": "Page", "about": "Opens the four starting pages. The button shows the name of the page. The tape stays."},
+  {"name": "Record", "about": "Records a new loop from the next bar, or at once when the song is stopped."},
+  {"name": "Sounds", "about": "Records a chord in the key of the song, or a drone from the Drone Lab."},
+  {"name": "Turning", "about": "Stops the tape and starts it again."},
+  {"name": "Overdub", "about": "Records on top of the loop until you press it again."},
+  {"name": "Hold", "about": "Plays the loop and wears nothing. The rabbits have a rest."},
+  {"name": "Start again", "about": "Puts back the recording as it was before it wore."},
+  {"name": "Add", "about": "Puts a post, a log or a magnet on the page."},
+  {"name": "Records", "about": "Chooses what the tape records: the song, a track or nothing."},
+  {"name": "Bars", "range": "1 to 32 bars", "about": "Sets the length of the next loop."},
+  {"name": "Splice", "range": "5 ms to 2 s", "about": "Sets how long the ends of the loop fade into each other."},
+  {"name": "Level", "range": "0 to 100 %", "about": "Sets how loud the tape or the head is."},
+  {"name": "Hiss", "range": "0 to 100 %", "about": "Sets the noise of the tape."},
+  {"name": "Speed", "range": "4.75 to 38.1", "about": "Sets the speed of the tape in centimetres a second."},
+  {"name": "Head", "about": "Sets what the head does: Off, Play, Record, Erase or Loss."},
+  {"name": "Place", "range": "0 to 100 %", "about": "Moves the head or the magnet along the tape."},
+  {"name": "Pan", "range": "left to right", "about": "Sets where the head is heard."},
+  {"name": "Press", "range": "0 to 100 %", "about": "Sets how hard the log leans on the tape."},
+  {"name": "Rough", "range": "0 to 100 %", "about": "Sets how sharp the bark is."},
+  {"name": "Turning speed", "range": "-10 to 10 turns a minute", "about": "Sets how fast the log turns. The knob says Turning."},
+  {"name": "Face", "range": "0 to 360 degrees", "about": "Turns the log by hand."},
+  {"name": "Strength", "range": "0 to 100 %", "about": "Sets how strong the magnet is."},
+  {"name": "Height", "range": "0.5 to 8 cm", "about": "Sets how far over the tape the magnet hangs."},
+  {"name": "Swing time", "range": "0.5 to 30 s", "about": "Sets how long one swing takes."},
+  {"name": "Swing", "range": "0 to 8 cm", "about": "Sets how far the magnet swings to each side."}
+ ]
+}

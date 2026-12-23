@@ -132,11 +132,16 @@ S88_API int s88_take_put(int id, const char* meta, const float* x, int frames) {
 }
 S88_API const float* s88_take_part(int id, int k) {
     const s88::Media* m = studio ? studio->media().find(id) : nullptr;
-    return m && m->take && k >= 0 && size_t(k) < m->take->parts.size() ? m->take->parts[size_t(k)].get() : nullptr;
+    if (!m || !m->take || k < 0 || size_t(k) >= m->take->count()) return nullptr;
+    if (m->take->packed.empty()) return m->take->parts[size_t(k)].get();
+    static std::vector<float> out(size_t(s88::Take::partFrames) * 2);
+    const int16_t* p = m->take->packed[size_t(k)].get();
+    for (size_t i = 0; i < out.size(); ++i) out[i] = p ? float(p[i]) * (1.f / 32768) : 0.f;
+    return out.data();
 }
 S88_API int s88_take_part_frames(int id, int k) { // (the last part is as long as what is in it)
     const s88::Media* m = studio ? studio->media().find(id) : nullptr;
-    return m && m->take && k >= 0 && size_t(k) < m->take->parts.size() ? int(std::min(s88::Take::partFrames, m->take->n - long(k) * s88::Take::partFrames)) : 0;
+    return m && m->take && k >= 0 && size_t(k) < m->take->count() ? int(std::min(s88::Take::partFrames, m->take->n - long(k) * s88::Take::partFrames)) : 0;
 }
 // The input for the next block (the browser's microphone, section 44): the worklet writes n frames here and says on
 S88_API float* s88_in_left() { return inL.data(); }

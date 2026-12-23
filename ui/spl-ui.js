@@ -3837,7 +3837,7 @@ function resizeScene(secIdx, newBars, dragId) {
   const ok = Doc.dispatch(ops, { label: 'SCENE LENGTH', merge: dragId ? 'resize:' + dragId : undefined });
   if (ok) {
     const vp = videoRuntime && videoRuntime.proj;
-    if (vp && Array.isArray(vp.scenes) && vp.scenes[secIdx] && (vp.scenes[secIdx].bars || 4) === oldBars) {
+    if (vp && !s.film && Array.isArray(vp.scenes) && vp.scenes[secIdx] && (vp.scenes[secIdx].bars || 4) === oldBars) {
       vp.scenes[secIdx].bars = bars;
       saveVideoProject();
     }
@@ -13768,6 +13768,11 @@ function composeAndSetVideo(s, genreName, seed) {
   const VE = window.S88VideoEngine;
   if (!VE || typeof VE.composeVideoForSong !== 'function') return null;
   const proj = VE.composeVideoForSong(s, genreName || (s && s.genre) || '', seed != null ? seed : (++videoRuntime.composeSeed));
+  if (s === song() && s.sections.length) {
+    window.S88Video.replace('COMPOSE VIDEO', proj);
+    if (!s.film?.linked) window.S88Video.act({ do: 'video_link' });
+    return proj;
+  }
   videoRuntime.proj = proj;
   ui.vid_sel_scene = 0;
   ui.vid_sel_obj = (proj.scenes[0] && proj.scenes[0].objects && proj.scenes[0].objects[0]) ? proj.scenes[0].objects[0].id : '';
@@ -13780,6 +13785,7 @@ function composeAndSetVideo(s, genreName, seed) {
 function restoreVideoProject() {
   const VE = window.S88VideoEngine;
   if (!VE) return;
+  if (song()?.film) { videoRuntime.proj = VE.filmProject(song()); return; }
   try {
     const raw = localStorage.getItem(LS_VIDEO_KEY);
     if (raw) {
@@ -13862,6 +13868,7 @@ function renderVideoFrameNow(nowMs, samples, bins) {
     previewTrans: videoRuntime.previewTrans,
     lyrics: lyricsState,
     audio: {
+      cv: window.S88NewSchool.clock(song(), effBar),
       level: clamp(Number(M.masterMeter || 0), 0, 1),
       scope: samples || null,
       bins: bins || null,

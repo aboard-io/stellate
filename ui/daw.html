@@ -6,7 +6,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stellate</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="kit/plain.css"><link rel="stylesheet" href="kit/model-pictures.css"><link rel="stylesheet" href="daw.css">
+<link rel="stylesheet" href="kit/plain.css"><link rel="stylesheet" href="kit/model-pictures.css"><link rel="stylesheet" href="daw.css"><link rel="stylesheet" href="tape-table.css">
 </head>
 <body class="pl">
 <div id="daw"><p class="loading" role="status">Loading the instruments…</p></div>
@@ -15,7 +15,7 @@
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
   await Promise.all(['model.js', 'midi-io.js', 'web-backend.js', 'bridge.js'].map(load));
   const man = await (await fetch('os/packages.json')).json();
-  await Promise.all(man.packages.filter(p => !p.bootstrap).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f)).concat('sound-kinds.js', 'kit/plain.js', 'kit/cube.js', 'kit/controls.js', 'kit/synth-icons.js', 'export-core.js', 'song-automation.js', 'export-page.js', 'genre-qualities.js', 'daw-moves.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'daw-rows.js', 'daw-grid.js', 'daw-settings.js', 'daw-parts.js', 'daw-notes.js', 'daw.js').map(load));
+  await Promise.all(man.packages.filter(p => !p.bootstrap).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f)).concat('sound-kinds.js', 'kit/plain.js', 'kit/cube.js', 'kit/controls.js', 'kit/synth-icons.js', 'export-core.js', 'song-automation.js', 'export-page.js', 'genre-qualities.js', 'daw-moves.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'daw-rows.js', 'daw-grid.js', 'daw-settings.js', 'daw-parts.js', 'daw-notes.js', 'takes.js', 'new-school.js', 'video-engine.js', 'videotape.js', 'tape-room.js', 'tape-table.js', 'daw.js').map(load));
   await window.S88App.ready();
   await window.S88Daw.open();
 })().catch(e => { console.error(e); document.querySelector('.loading').textContent = 'The page did not load: ' + (e && e.message || e); });

@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { chromium, studio } from './site.mjs';
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(studio('#/video/1'));
+  await page.waitForSelector('.vd-scene');
+  const state = () => page.evaluate(() => {
+    const s = window.S88.song, p = window.S88Video.project();
+    return { linked: !!s.film?.linked, count: s.sections.length, scenes: p.scenes.map(x => [x.name, x.bars, x.bg, x.objects[0]?.patch]), errors: window.S88Doc.errors };
+  });
+  await page.getByText('Follow music scenes', { exact:true }).click();
+  const a = await state();
+  assert.equal(a.linked, true, JSON.stringify(a.errors));
+  assert.equal(a.scenes.length, a.count);
+  await page.getByText('Repeat section', { exact:true }).click();
+  const edit = (op, opts = {}) => page.evaluate(([op, opts]) => window.S88Video.act({ do: 'video_' + op, ...opts }), [op, opts]);
+  await edit('scene_set', { field: 'bg', value: '#fe1234' });
+  let b = await state();
+  assert.equal(b.count, a.count + 1);
+  assert.equal(b.scenes[0][2], '#fe1234');
+  await edit('private');
+  await edit('scene_set', { field: 'bg', value: '#ffffff' });
+  await edit('scene_bars', { bars: 7 });
+  b = await state();
+  assert.equal(b.scenes[1][1], 7);
+  assert.equal(b.scenes[1][2], '#ffffff');
+  assert.equal(b.scenes[0][2], '#fe1234');
+  await page.locator('.vd-open').first().click();
+  await page.getByText('+ Patch', { exact:true }).click();
+  await page.locator('.ns-row select').last().selectOption('SCAN');
+  await page.getByRole('button',{name:'Pitch output'}).click();
+  await page.getByRole('button',{name:'Turn input'}).click();
+  await page.locator('.ns-row').nth(1).waitFor();
+  const track = await page.evaluate(() => {
+    const {S88Doc:D,S88Edits:E,S88:M} = window;
+    const routes = () => window.S88Video.project().scenes[1].objects.find(x=>x.patch?.length)?.patch;
+    const initial = routes()[1];
+    D.dispatch(E.moveTrack(M.song,0,1), {label:'MOVE'});
+    const moved = routes()[1].track;
+    D.undo();
+    return [initial.signal,initial.port,moved,routes()[1].track];
+  });
+  assert.deepEqual(track,['PITCH','TURN',1,0]);
+  const saved = await page.evaluate(() => JSON.stringify(window.S88.song));
+  assert.ok(saved.includes('"port":"SCAN"'));
+  await page.evaluate(data => window.S88Doc.load(JSON.parse(data)), saved);
+  assert.deepEqual((await state()).scenes, (await page.evaluate(() => window.S88VideoEngine.filmProject(window.S88.song).scenes.map(x => [x.name,x.bars,x.bg,x.objects[0]?.patch]))));
+  const beforeReload = await state();
+  await page.waitForFunction(()=>localStorage.getItem('s88.home.song.v1')?.includes('"port":"SCAN"'));
+  await page.reload();
+  await page.waitForSelector('.vd-scene');
+  assert.deepEqual((await state()).scenes, beforeReload.scenes);
+  assert.deepEqual((await state()).errors, []);
+  assert.deepEqual(errors, []);
+  console.log('Music scenes, private pictures and New School patch recall OK');
+} finally { await browser.close(); }

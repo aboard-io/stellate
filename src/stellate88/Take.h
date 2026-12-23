@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <memory>
 #include <vector>
@@ -15,15 +17,34 @@ struct Take {
     static constexpr long partFrames = 1L << partBits;
     using Part = std::shared_ptr<float>; // (interleaved: 2 * partFrames, silent; null: no memory for it. calloc, as the browser's build has no exceptions)
     static Part part() { float* p = static_cast<float*>(std::calloc(size_t(partFrames) * 2, sizeof(float))); return p ? Part(p, std::free) : Part(); }
+    using Part16 = std::shared_ptr<int16_t>; // (a long loop of tape is kept in 16 bits, as it is on the tape: TapeTable.h shares these parts)
+    static Part16 part16() { int16_t* p = static_cast<int16_t*>(std::calloc(size_t(partFrames) * 2, sizeof(int16_t))); return p ? Part16(p, std::free) : Part16(); }
+    static int16_t to16(float v) { return int16_t(std::lround(std::clamp(v * 32768.f, -32767.f, 32767.f))); }
     int rate = 48000;
     long n = 0;
     std::vector<std::shared_ptr<const float>> parts;
-    float at(long f, int ch) const { return f < 0 || f >= n ? 0.f : parts[size_t(f >> partBits)].get()[size_t((f & (partFrames - 1)) * 2 + ch)]; }
-    long bytes() const { return n * 8; }
+    std::vector<std::shared_ptr<const int16_t>> packed; // (in place of parts; null: a silent one)
+    size_t count() const { return packed.empty() ? parts.size() : packed.size(); }
+    float at(long f, int ch) const {
+        if (f < 0 || f >= n) return 0.f;
+        const size_t k = size_t(f >> partBits), i = size_t((f & (partFrames - 1)) * 2 + ch);
+        if (packed.empty()) return parts[k].get()[i];
+        const int16_t* p = packed[k].get();
+        return p ? float(p[i]) * (1.f / 32768) : 0.f;
+    }
+    long bytes() const { return n * (packed.empty() ? 8 : 4); }
     // frames [f, f + most) as far as they lie together; how many (0: past an end)
     long run(long f, long most, const float*& p) const {
         if (f < 0 || f >= n || most < 1) return 0;
         const long at = f & (partFrames - 1);
+        if (!packed.empty()) { // (a little at a time, good until the next call on this thread)
+            constexpr long some = 1024;
+            static thread_local float buf[some * 2];
+            const long m = std::min({ most, some, partFrames - at, n - f });
+            for (long i = 0; i < m; ++i) { buf[2 * i] = this->at(f + i, 0); buf[2 * i + 1] = this->at(f + i, 1); }
+            p = buf;
+            return m;
+        }
         p = parts[size_t(f >> partBits)].get() + at * 2;
         return std::min({ most, partFrames - at, n - f });
     }
@@ -40,10 +61,16 @@ struct Take {
 // a take from interleaved stereo frames, given in as many pieces as they come
 class TakeWriter {
 public:
-    explicit TakeWriter(int rate) : t(std::make_shared<Take>()) { t->rate = rate; }
+    explicit TakeWriter(int rate, bool pack = false) : t(std::make_shared<Take>()), small(pack) { t->rate = rate; } // pack: in 16 bits
     bool add(const float* x, long frames) { // false: no more memory
         while (frames > 0) {
             const long at = t->n & (Take::partFrames - 1), m = std::min(frames, Take::partFrames - at);
+            if (small) {
+                if (at == 0) { open16 = Take::part16(); if (!open16) return false; t->packed.push_back(open16); }
+                for (long i = 0; i < m * 2; ++i) open16.get()[size_t(at * 2 + i)] = x[i] == x[i] ? Take::to16(x[i]) : int16_t(0);
+                t->n += m; x += m * 2; frames -= m;
+                continue;
+            }
             if (at == 0) { open = Take::part(); if (!open) return false; t->parts.push_back(open); }
             for (long i = 0; i < m * 2; ++i) open.get()[size_t(at * 2 + i)] = x[i] == x[i] && x[i] < 1e6f && x[i] > -1e6f ? x[i] : 0.f; // (no NaN, no infinity)
             t->n += m; x += m * 2; frames -= m;
@@ -58,10 +85,13 @@ public:
     }
     long frames() const { return t->n; }
     int rate() const { return t->rate; }
-    std::shared_ptr<const Take> done() { open.reset(); if (t->n < 1) return nullptr; t->trim(); return std::move(t); } // (null: nothing in it)
+    int frameBytes() const { return small ? 4 : 8; }
+    std::shared_ptr<const Take> done() { open.reset(); open16.reset(); if (t->n < 1) return nullptr; t->trim(); return std::move(t); } // (null: nothing in it)
 private:
     std::shared_ptr<Take> t;
     Take::Part open;
+    Take::Part16 open16;
+    bool small = false;
 };
 
 // Where the recorder writes: parts made ahead by the message thread (supply), filled by the audio thread (put). put says

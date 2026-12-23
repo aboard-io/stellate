@@ -1103,6 +1103,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [TAPE](ref-inserts.md#tape), Insert effects
 - [TAPE ECHO](ref-effects.md#tape-echo), Send effects
 - [TAPE ECHO](ref-inserts.md#tape-echo), Insert effects
+- [Tape Table](../studios.md#tape-table), Studios and rooms
+- [Tape Table](ref-controls.md#tape-table), Controls of the Studio
 - [Tempo and seconds](../spl-time.md#tempo-and-seconds), Time in a script
 - [Tempo point](../song-format.md#tempo-point), The song format
 - [Testing a library](../libraries.md#testing-a-library), Writing a library

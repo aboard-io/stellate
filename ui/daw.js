@@ -182,9 +182,14 @@ function remix() {
 }
 
 // ======================================================================= the drawer
-const TABS = [['sound', 'Sound'], ['notes', 'Notes'], ['effects', 'Effects']], WHOLE = [['chords', 'Chords'], ['mix', 'Mix'], ['moves', 'Perform'], ['video', 'Video']];
+const TABS = [['sound', 'Sound'], ['notes', 'Notes'], ['effects', 'Effects']], WHOLE = [['chords', 'Chords'], ['mix', 'Mix'], ['moves', 'Perform'], ['tape', 'Tape'], ['video', 'Video']];
+/** the Tape Table (ui/tape-table.js), over the page until it is closed */
+function tape() {
+  const T = window.S88TapeTable, was = document.activeElement && document.activeElement.dataset.k, shut = () => { T.stop(); e.remove(); U.tape = false; paint(); requestAnimationFrame(() => requestAnimationFrame(() => { const b = [...document.querySelectorAll('[data-k]')].find(q => q.dataset.k === was); if (b) b.focus(); })); };
+  const e = h('div', { class: 'tt-over', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tape Table', onkeydown: q => { if (q.key === 'Escape' && !q.defaultPrevented) { q.stopPropagation(); shut(); } } }); U.tape = true; document.body.append(e); T.mount(e, { close: shut }); const c = e.querySelector('.tt-room'); if (c) c.focus();
+}
 function drawer() {
-  const tr = cur(), go = v => { U.shut = v === U.tab && !U.shut ? U.shut : false; U.tab = v; U.sel = []; paint(); }, own = TABS.some(x => x[0] === U.tab);
+  const tr = cur(), go = v => { if (v === 'tape') return tape(); U.shut = v === U.tab && !U.shut ? U.shut : false; U.tab = v; U.sel = []; paint(); }, own = TABS.some(x => x[0] === U.tab);
   const body = h('div', { class: 'body' + (U.tab === 'notes' ? ' stack' : ''), 'data-scroll': U.tab, style: { '--c': color(U.t), '--tint': tint(color(U.t)) } });
   const e = h('section', { class: 'draw' + (U.shut ? ' shut' : ''), 'aria-label': 'Editor' }, h('div', { class: 'dtop' },
     h('h2', { style: { color: `color-mix(in srgb, ${color(U.t)} 78%, #000)` } }, nice(tr.name)), choice('This sound', TABS, own ? U.tab : '', go), h('button', { type: 'button', class: 'pl-b pl-q hide-s', 'aria-label': 'Menu for ' + nice(tr.name), onclick: e => trackMenu(e.currentTarget, U.t) }, icon('more')), h('span', { class: 'sp' }),
@@ -356,7 +361,7 @@ function frame() {
     if (U.rec) { const n = Math.floor(b); if (U.rec.from == null) U.rec.from = n; while (U.rec.bars.length <= n - U.rec.from) U.rec.bars.push(soundsNow()); U.rec.bars[n - U.rec.from] = soundsNow(); const e = $('.take'); if (e) e.textContent = 'Recording, ' + U.rec.bars.length + (U.rec.bars.length > 1 ? ' bars' : ' bar'); } }
 }
 let saveTimer = 0; const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(X.plain())); } catch (e) { /* (a full disk: the song is still open) */ } }, 600); };
-const keys = e => { if (e.target.closest('input, select, textarea') || e.defaultPrevented) return; if (!U.host && N.keys(e)) return e.preventDefault(); const cmd = e.metaKey || e.ctrlKey; if (e.key === ' ' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); } else if (cmd && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) Doc.redo(); else Doc.undo(); } };
+const keys = e => { if (e.target.closest('input, select, textarea') || e.defaultPrevented) return; if (!U.host && !U.tape && N.keys(e)) return e.preventDefault(); const cmd = e.metaKey || e.ctrlKey; if (e.key === ' ' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); } else if (cmd && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) Doc.redo(); else Doc.undo(); } };
 
 async function openPage() {
   await Promise.all([Lib.ready(), L.presetsReady && (typeof L.presetsReady === 'function' ? L.presetsReady() : L.presetsReady)].filter(Boolean)); L.loadPresets('patches'); L.loadPresets('kits');
@@ -367,7 +372,7 @@ async function openPage() {
   Z = window.S88DawParts({ U, nice, color, tint, edit, act, set, say, paint, K, panText, playing, hearSoon });
   N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, sized, addHere });
   X = window.S88DawRows({ U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, K });
-  document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded) => { if (why === 'engine' && !(recorded && recorded.length)) return; save(); if (!P.dragging) paint(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
+  document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded) => { if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
   U.t = Math.min(4, S().tracks.length - 1); paint(); frame(); window.S88Daw.ready = true;
 }
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */

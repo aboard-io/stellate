@@ -19,7 +19,7 @@ Table: The kinds of studio
 | Desk | Panels, pads and pictures that play your open song. | Dub Cartridge |
 | Loop studio | A drum kit and up to two bass lines, sized for a phone. | Acid, Pulse |
 | Study | A script that makes a small piece with tape and grains. | Tape Study |
-| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Stellate 85](#stellate-85) |
+| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Tape Table](#tape-table), [Stellate 85](#stellate-85) |
 
 The rooms use the surface that suits their subject.
 
@@ -238,6 +238,36 @@ Table: The feedback modules
 | **SHIFT** | Moves every partial by the same number of hertz. |
 | **RING** | Multiplies the sound by a tone. |
 | **BREATH** | Lets the sound swell and fall. |
+
+## Tape Table
+
+The Tape Table is a loop of tape that runs over bark and past a magnet, and wears a little every lap. The page is a picture book. The brown ribbon is the tape, the yellow line on it is the sound, and each rabbit is one part of the machine.
+
+To make a first loop:
+
+1. Choose **LIBRARY**, then **LABS**, then **TAPE TABLE**.
+2. Choose a page, such as **Bark**.
+3. Choose **Record a chord**.
+
+The tape starts by itself. Where the brown is thin, the tape has lost its high notes. Where it is clear, the sound has gone.
+
+Table: The rabbits
+
+| Sign | What the rabbit does |
+| --- | --- |
+| **PLAY** | Listens to the tape. Its ears go up with the level. |
+| **RECORD** | Writes sound on the tape. |
+| **ERASE** | Wipes the tape as it passes. |
+| **LOSS** | Catches only what the tape has lost since the last **PLAY**. |
+| **PINE**, **BIRCH**, **OAK** | Turns a log. Its bark takes the brown off the tape. |
+| **MAGNET** | Swings a magnet that makes the sound fainter. |
+| **SPLICE** | Mends the place where the two ends of the loop meet. |
+
+Press a rabbit to see its settings under the page. Drag it to move it along the tape. Drag a log or a post to change where the tape goes.
+
+Choose **Hold** to keep the tape as it is now, and **Start again** to put back the recording unworn.
+
+The tower counts the laps. The tape is saved with your song, as worn as it is when you save.
 
 ## Stellate 85
 

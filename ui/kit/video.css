@@ -90,3 +90,29 @@
   .vd-change { height: 44px; margin-top: 16px; } .vd-bar .p-btn, .vd-head .p-btn { min-height: 44px; } .vr-change::before { inset: -12px -6px; } .vr-grip { width: 14px; }
   .vd .p-slider { min-height: 40px; }
 }
+
+/* New School patch bay */
+.ns { background:#202329; color:#f9eace; padding:10px; border-radius:6px; min-width:0; }
+.ns-title { display:flex; align-items:center; justify-content:space-between; font:700 12px var(--mono); letter-spacing:1.4px; }
+.ns button { color:#ffca75; background:#333840; border:1px solid #756650; border-radius:4px; min-height:30px; padding:3px 9px; cursor:pointer; }
+.ns-row { display:grid; grid-template-columns:1fr 1fr 32px; align-items:end; gap:7px; border-top:1px solid #50535a; margin-top:8px; padding-top:8px; }
+.ns-row .vd-lbl { color:#e7dabe; }
+.ns-row label:first-child { grid-column:1/-1; }
+.ns-row label:nth-child(2) { grid-column:1; }
+.ns-row label:nth-child(4) { grid-column:1/3; }
+.ns-row input { width:100%; accent-color:#ffb553; }
+.ns-row select { font-size:12px; }
+.ns-rack { display:grid; grid-template-columns: minmax(0,1fr) 26% minmax(0,1fr); align-items:start; margin-top:6px; }
+.ns-rack canvas { width:100%; height:180px; pointer-events:none; }
+.ns-bank { display:grid; grid-auto-rows:30px; }
+.ns-bank button { display:flex; align-items:center; justify-content:flex-end; gap:6px; padding:0; border:0; color:#e6e3da; background:none; font:600 11px var(--mono); }
+.ns-bank:last-child button { flex-direction:row-reverse; }
+.ns-bank button::after { content:''; width:9px; height:9px; background:#101315; border:3px solid #a7a7a0; border-radius:50%; box-shadow:0 1px 3px #000; }
+.ns-bank button:hover::after, .ns-bank button[aria-pressed=true]::after { border-color:#ffbc52; }
+.ns-rack.plugging .ns-bank:last-child button::after { border-color:#72e7d1; }
+.ns small { color:#cecabd; }
+@media (pointer: coarse), (max-width:640px) {
+  .ns button { min-height:44px; }
+  .ns-bank { grid-auto-rows:44px; }
+  .ns-rack canvas { height:264px; }
+}

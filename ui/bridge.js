@@ -303,7 +303,19 @@ const withGrooves = (k, v) => {
 };
 // the song as the engine reads it (version 3)
 // (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
-const playedSong = (/** @type {any} */ s) => { const H = /** @type {any} */ (M).hosts; return H ? H.expand(s) : s; };
+const playedSong = (/** @type {any} */ s) => {
+  const H = /** @type {any} */ (M).hosts;
+  // A video edit (especially a 64-frame print) should never reload the audio engine.
+  if (s?.film) {
+    const { film, ...music } = s;
+    if (film.linked) {
+      music.scenes = s.scenes.map((/** @type {any} */ {picture, ...sc}) => sc);
+      music.sections = s.sections.map((/** @type {any} */ {picture, entrance, ...sec}) => sec);
+    }
+    return H ? H.expand(music) : music;
+  }
+  return H ? H.expand(s) : s;
+};
 M.songForEngine = (source=M.song) => JSON.stringify(playedSong(source), withGrooves);
 // what the engine has: the song as last sent (a copy), so an edit to patches alone goes as setValues, its changed values
 // ([path, value] pairs: a slider on SOUND, TABLE or MOD), not the whole song: the browser's engine reads a song in its
@@ -318,6 +330,7 @@ const MIX_TOP_SCALAR = new Set(['master', 'bpm', 'swing']);
 const MIX_BUS_SCALAR = new Set(['consoleDrive', 'consoleOn', 'gain', 'monoBass', 'monoHz', 'width', 'comp', 'glue', 'tape', 'limiter', 'ceiling', 'bits', 'dither', 'bus', 'busThr', 'busRatio', 'busAtk', 'busRel', 'busMake', 'busMix', 'busHp']);
 const isMixPath = (/** @type {(string | number)[]} */ path) => {
   const n = path.length;
+  if (path[0] === 'tapeTable') return path[1] !== 'tape'; // (a head slid, a log leaned in)
   if (n === 1) return MIX_TOP_SCALAR.has(String(path[0]));
   if (n === 2 && path[0] === 'mix') return MIX_BUS_SCALAR.has(String(path[1]));
   if (n === 3 && path[0] === 'mix' && path[1] === 'eq') return true;
@@ -430,7 +443,17 @@ M.songJSON = () => JSON.stringify(M.song);
 async function fetchSong(why) {
   const json = await call('getSong');
   if (!json || json === 'null') return; // (it has none yet)
-  if (M.onEngineSong && M.song) { const got = typeof json === 'string' ? JSON.parse(json) : json, H = /** @type {any} */ (M).hosts; M.onEngineSong(H ? H.strip(got, M.song) : got, why); return; }
+  if (M.onEngineSong && M.song) { const got = typeof json === 'string' ? JSON.parse(json) : json, H = /** @type {any} */ (M).hosts; const next = H ? H.strip(got, M.song) : got;
+    const current = /** @type {any} */ (M.song);
+    if (current.film) {
+      next.film = current.film;
+      for (const key of ['scenes','sections']) (next[key] || []).forEach((/** @type {any} */ x, /** @type {number} */ i) => {
+        const prior = current[key][i];
+        if (!prior || (key === 'scenes' ? x.id !== prior.id : x.scene !== prior.scene)) return;
+        for (const field of ['picture','entrance']) if (prior[field] !== undefined) x[field] = prior[field];
+      });
+    }
+    M.onEngineSong(next, why); return; }
   loadSong(json);
   M.onSongChanged && M.onSongChanged(M.song);
 }
@@ -573,6 +596,7 @@ function onStatus(raw) {
     // A queued status from the previous song must never erase incoming takes.
     if (M.onLoops && !commitTimer && sentRevision === receivedRevision) M.onLoops();
   }
+  if (st.tapeTable) { M.tapeTable = st.tapeTable; M.tapeTable.when = performance.now(); if (M.onTapeTable && !commitTimer && sentRevision === receivedRevision) M.onTapeTable(); }
   if (st.audioRec) { Object.assign(M.audioRec, st.audioRec); if (st.audioRec.media !== mediaVersion) { mediaVersion = st.audioRec.media; refreshTakes(); } }
   if (samplesVersion >= 0 && st.samplesVersion !== samplesVersion) refreshSamples();
   syncCards();
@@ -608,6 +632,18 @@ M.audioGc = ids => call('audioGc', ids || []);
 /** @returns {LoopState} */
 const emptyLoop = () => ({ state: 'EMPTY', pend: null, frames: 0, steps: 0, pos: 0, level: 100, fade: 100, peak: 0, track: -1, rev: false, undo: false, redo: false, ready: false });
 M.looper = { sel: 0, cc: 80, learn: false, loops: [emptyLoop(), emptyLoop(), emptyLoop(), emptyLoop()], monitor: false, io: 0, trim: 0, late: 0 };
+// THE TAPE TABLE (docs/TAPE-TABLE.md): M.tapeTable as the status says it ({state EMPTY ARMED REC PLAY, dub, laps, speed, pos,
+// done, left, later, whole, dry, heads, turns, swings, taking, tape}); M.onTapeTable: the commands', each status. M.tableSnapshot():
+// the tape as worn as it is, kept as a take, to be saved with the song (its song.tapeTable.tape)
+M.tapeTable = { state: 'EMPTY', dub: false, frames: 0, steps: 0, laps: 0, speed: 0, pos: 0, done: 0, input: 0, peak: 0, left: 1, later: 0, whole: 0, dry: false, heads: [0, 0, 0, 0], turns: [], swings: [], taking: [], when: 0 };
+M.onTapeTable = null;
+M.tableSnapshot = async song => {
+  if (!song || !song.tapeTable) return;
+  M.flush();
+  let tape; do tape = await call('tableSnapshot', 1); while (tape === 'MORE'); // (a little at a time, so the music goes on)
+  if (tape === 'FULL') { const e = new Error('Free audio memory to save the tape.'); e.name = 'LoopStorageError'; throw e; }
+  if (tape && tape.media > 0) { song.tapeTable = Object.assign({}, song.tapeTable, { tape }); await refreshTakes(); }
+};
 M.loopSnapshot = async () => {
   M.flush();
   const loops = await call('loopSnapshot');
@@ -653,8 +689,8 @@ M.audioOut = async ids => {
   for (const id of ids) {
     const t = M.takes.find(x => x.id === id); if (!t) continue;
     if (t.kind === 'CUBE') { const pcm = await call('audioPcm', id); if (pcm) out.push({ id, kind: t.kind, name: t.name, pcm, pts: t.pts, dims: t.dims }); continue; }
-    const pcm = []; for (let f = 0; f < t.frames; f += 65536) pcm.push(await call('audioPcm', id, f, Math.min(t.frames, f + 65536)));
-    out.push({ id, kind: t.kind, name: t.name, bpm: t.bpm || 0, rate: t.rate, pcm });
+    const pcm = []; for (let f = 0; f < t.frames; f += 65536) pcm.push(await call('audioPcm', id, f, Math.min(t.frames, f + 65536), t.pack ? 16 : 32));
+    out.push({ id, kind: t.kind, name: t.name, bpm: t.bpm || 0, rate: t.rate, ...(t.pack ? { pack: 1, bits: 16 } : {}), pcm });
   }
   return out;
 };

@@ -87,7 +87,9 @@ function plan(source, o, tools = root.S88Automation) {
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
 /** the takes the song plays and the samples of its own, from the engine and the page */
 async function carry(job) {
-  const ids = new Set();
+  if (M.tableSnapshot) await M.tableSnapshot(job.song); // (the Tape Table's tape as worn as it is now)
+  const ids = new Set(), tape = job.song.tapeTable && job.song.tapeTable.tape;
+  if (tape) for (const id of [tape.media, tape.worn]) if (id > 0) ids.add(id);
   for (const t of job.song.tracks) if (t.mode === 4) for (const c of t.clips || []) if (c.media > 0) ids.add(c.media);
   for (const x of job.song.cubes || []) if (x && x.media > 0) ids.add(x.media);
   for (const x of job.song.loops || []) if (x) for (const id of [x.media, x.firstMedia, x.latestMedia]) if (id > 0) ids.add(id);

@@ -6,9 +6,50 @@ Video is the picture that goes with a song. The Studio has a video of scenes, wh
 
 ## Purpose
 
-Use the scenes to make a film that follows the bars: words, shapes, solids, photographs, clips and moving patterns. Use a script when the picture must come from the notes, or when it must be part of the song.
+The video row edits scenes of words, shapes, solids, photographs, clips and moving patterns. Edits travel with your song. Scripted VSE-88 pictures still use their own layers, cues and film export.
 
-The two are separate. The scenes are kept in this browser and are the same for every song. The picture that a script makes is kept in the song, and appears under the cell that made it.
+## Follow music scenes
+
+Open a video scene and select **Follow music scenes**. This fits the pictures to the song in order. The first appearance of a musical scene supplies its picture. Extra sections cycle through the available pictures. Undo restores the free strip.
+
+While linked, changing the name, length, order or number of sections changes the music too. **Repeat section** reuses the musical scene and its picture. **This time only** lets you change one occurrence's picture. **Use shared picture** goes back to the common version. The incoming transition always belongs to that occurrence.
+
+## New School
+
+Choose **+ New School** in a scene for a ring patched to the first track and the beat. Or choose an existing object. In its New School panel, select an output on the left and then an input on the right. Choose the track under the cable. The depth slider reverses direction left of center. The × button unplugs a cable.
+
+Try Decay into Scan height on a moving pattern. Each drum hit bends the scan lines, then they settle. Patch Pitch into Frame on a built-in clip to play its frames with notes. Gate hides a picture between notes at full depth. Up to six cables can control one picture. Each track reads its written pattern, taking the latest sounding note and the strongest velocity on ties. The beat sine runs independently of notes.
+
+## Film and Glitch
+
+In [Film Lab](#/open/lab/film), set Strip A to 16 frames and Strip B to 15. Scratch a line on A. Advance one frame and punch a hole on B. Run the projector and watch the two marks drift apart. Try **Difference** on two copies of the same scene and slip one by a frame to see the motion between them.
+
+In [Glitch Lab](#/open/lab/glitch), choose consecutive scenes as A and B. Set **Wipe A into B**, choose Row Tear, Block Hold or Signal Smear and press **Set incoming wipe**. The wipe belongs to B. For a damaged loop of a single scene, choose **Damage A** and use **Keep clip**.
+
+In either lab, **Keep clip** prints 64 frames into the chosen scene. The projector speed controls the preview. Playback fits the print to the scene. **Reopen print** restores the settings and marks using the current source scenes by position. Changing those scenes can change a new print. The original frames stay intact.
+
+For a retro solid, choose **Hidden** for a wire drawing with the back edges covered, **Poster** for four shades or **Chrome** for bands of reflected light.
+
+## Play a picture from a score
+
+Open [Graphical Sound](#/open/lab/graphical) and press **Rhythmicon**. Listen to the eight parts, then draw or erase a few notes. Press **Keep discs in video** and then **Keep notes**. The two-bar disc loop goes into video scene one. New School patches the melodic track to Glow. The notes go into the first music scene on that track. The harmonic preview uses exact ratios and the song rounds pitches to semitones.
+
+[Chord Harp](#/open/lab/chord-harp) records sweeps on a grid. [Buchla 100](#/open/lab/buchla-100) lets you patch three rows of voltages into the oscillators and envelope. **Save patch** stores the panel in the song. **Keep notes** uses the song instrument. To keep the sound of the panel, use **Print WAV**.
+
+[Radiophonic Workshop](#/open/lab/radiophonic) opens with a three-deck cue. Try reversing the metal strike and moving the noise pulses earlier. Each deck can take the first 30 seconds of a local recording. Print a WAV before leaving the lab to keep your mix.
+
+## Print a scored loop
+
+1. Open [Buchla 100](#/open/lab/buchla-100). Under **Study patch**, choose Switchyard · Points or Lunar Relay · Uplink. Listen with **Start clock**. Set any gate step to zero to make a rest.
+2. Choose **Keep loop**. The last decay wraps around so each copy lands on the beat. Choose another patch and keep a second loop.
+3. **Open Workshop** and choose those takes under Deck 1 source and Deck 2 source. Try four copies at normal speed against two at half speed. **Play mix**, name the mix and choose **Keep mix**.
+4. Open **Film Lab** or **Glitch Lab** and choose your mix under **Soundtrack**. The 64 frames now follow the sound. **Print movie** downloads one pass with audio in browsers with WebCodecs. **Print PNG sheet** saves a lossless grid of all 64 frames. **Keep clip** adds just the picture to the song.
+
+Kept audio lives in this tab until reload. The shelf holds four minutes and drops the oldest takes first. Print WAV to keep sound on disk. Save a patch before switching presets to keep your changes in the song.
+
+## Videotape Lab
+
+Open [Videotape Lab](#/open/lab/videotape). Choose Pendulum and record a chord. Choose a video scene and two heads. Drag a head on the table to move its picture in time, then mix A and B. **Keep clip** adds a 64-frame print of one lap to the source scene. It follows the same sharing rules as other picture edits. Use **This time only** before entering the lab for a private version.
 
 ## The video row
 
@@ -370,7 +411,7 @@ Watch the changes at bars 2, 5 and 8.
 
 ## Notes
 
-- The scenes are not saved in a song file. Clearing the data of the browser for this page deletes them.
+- Earlier browser-only projects can be saved into a song by editing the video or linking it to the music.
 - Composing a song from a genre or a motif makes scenes for that song, in place of the ones that are there.
 - The undo arrow in the top bar takes back each change to a scene.
 - The words of the song appear at the bottom of the picture when the song has words.
