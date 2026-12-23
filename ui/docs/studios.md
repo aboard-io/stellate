@@ -173,7 +173,7 @@ Table: The controls of Drone Lab
 | **SPACE** | 0 to 100% | The program | Adds reverberation. |
 | **LEVEL** | 0 to 100% | The program | Sets the level of the drone. |
 
-**PANEL** and **MACHINE** show the same sound in two ways. On the machine a wheel is a voice: pull its rim for the pitch, and tap a hole to set a peg. The voice sounds as each peg passes. The seismograph above the wheels holds the wave of the wheel its rod stands on. Pull its line, or its three weights, to change the wave. Slide the rod to choose another wheel. Pull the pendulum down for a slower pulse. Each wheel has a tube of its own that runs into the room, and one tube comes out with all four voices in it. Tap a **+** to fit an effect: one on a wheel's tube changes that voice only. Pull an end of an effect for more of it, carry it to another tube, or lift it out to remove it. Drag a voice in the round room to place it, and let go while it moves to send it round. The switches turn a voice on or play it alone, the lever puts it left or right, and the milled wheel tunes it by a few cents. The hopper lets grit into its sound: pull up for more noise, across for a higher one. The notebook keeps four sounds: tap an empty page to keep the sound, tap a kept one to go there. The hourglass is how long that takes, and the pencil draws over a page. A dashed outline shows where a slow change is headed.
+**PANEL** and **MACHINE** show the same sound in two ways. On the machine a wheel is a voice: pull its rim for the pitch, and tap a hole to set a peg. The voice sounds as each peg passes. The seismograph above the wheels holds the wave of the wheel its rod stands on: pull its line, or its three weights, to change the wave, and slide the rod to choose another wheel. Pull the pendulum down for a slower pulse. Each wheel has a tube of its own that runs into the room, and one tube comes out with all four voices in it. Tap a **+** to fit an effect: one on a wheel's tube changes that voice only. Pull an end of an effect for more of it, carry it to another tube, or lift it out to remove it. Drag a voice in the round room to place it, and let go while it moves to send it round. The switches turn a voice on or play it alone, the lever puts it left or right, and the milled wheel tunes it by a few cents. The hopper lets grit into its sound: pull up for more noise, across for a higher one. The notebook keeps four sounds: tap an empty page to keep the sound, tap a kept one to go there. The hourglass is how long that takes, and the pencil draws over a page. A dashed outline shows where a slow change is headed.
 
 Table: The controls of TRAVEL, which moves slowly from one sound to another
 
@@ -241,51 +241,33 @@ Table: The feedback modules
 
 ## Tape Table
 
-The Tape Table is a loop of tape in a dark room. It runs over bark, stone and rust, is knocked by marbles, and wears a little every lap. The glowing line on the tape is the sound.
+The Tape Table is a loop of tape that runs over bark and past a magnet, and wears a little every lap. The page is a picture book. The brown ribbon is the tape, the yellow line on it is the sound, and each rabbit is one part of the machine.
 
 To make a first loop:
 
 1. Choose **LIBRARY**, then **LABS**, then **TAPE TABLE**.
-2. Choose a table, such as **Bark**.
+2. Choose a page, such as **Bark**.
 3. Choose **Record a chord**.
 
 The tape starts by itself. Where the brown is thin, the tape has lost its high notes. Where it is clear, the sound has gone.
 
-Table: What stands on the table
+Table: The rabbits
 
-| Part | What it does |
+| Sign | What the rabbit does |
 | --- | --- |
-| **Play** head | Hears the tape where it stands. |
-| **Record** head | Writes sound on the tape. |
-| **Erase** head | Wipes the tape as it passes. |
-| **Loss** head | Plays only what the tape has lost since the last **Play** head. |
-| **Pine**, **Birch**, **Oak** | A log that turns. Its bark takes the brown off the tape. |
-| **Sandpaper**, **Rusty iron**, **Corrugated tin** | Wear it too: evenly, with a little noise, or with a hum. |
-| **River stone**, **Glass**, **Felt** | Hardly wear it: a slow wobble, a squeal, or softer highs. |
-| **Ice**, **Honey** | Ice melts and wets the tape. Honey holds it, then lets go. |
-| **Magnet** | Swings over the tape and makes the sound fainter. |
-| **Marble** | Rolls about, pushes the tape and jogs it. |
-| **Lumpy wheel**, **Sprung arm**, **Sticky roller** | Pull the tape and let it go. |
-| **Hammer**, **Pinch** | Strike it or crumple it, in time with the song if you like. |
-| **Post** | Holds the tape out. |
+| **PLAY** | Listens to the tape. Its ears go up with the level. |
+| **RECORD** | Writes sound on the tape. |
+| **ERASE** | Wipes the tape as it passes. |
+| **LOSS** | Catches only what the tape has lost since the last **PLAY**. |
+| **PINE**, **BIRCH**, **OAK** | Turns a log. Its bark takes the brown off the tape. |
+| **MAGNET** | Swings a magnet that makes the sound fainter. |
+| **SPLICE** | Mends the place where the two ends of the loop meet. |
 
-Drag a head along the tape. Drag a log or a post anywhere. Press one to see its settings under the picture.
+Press a rabbit to see its settings under the page. Drag it to move it along the tape. Drag a log or a post to change where the tape goes.
 
-### Marbles
+Choose **Hold** to keep the tape as it is now, and **Start again** to put back the recording unworn.
 
-Choose **Add**, then **Marble**. Drag it to put it down, or let go on the move to roll it. **Tilt**, **Rocks** and **Dish** keep it going. Your throws are kept with the song, so it rolls the same way each time. **Two marbles** starts you off with a pair.
-
-### Long loops
-
-The path is the length of the loop. When you pull a post out, the loop gets longer, and the picture says how many metres and minutes it is. A loop can be an hour long. **A minute apart** and **Half an hour** start you off with long ones, and **More tape** adds up to 340 metres at a time.
-
-If there is a recording on the tape, it stays. A longer loop has blank tape after it. A shorter loop leaves the end of it hanging, and has it back when you make the loop longer.
-
-Use the wheel or two fingers to zoom, and drag the floor to move. The button with four corners shows the whole loop.
-
-Choose **Run on** to hear a later lap without the wait. The tape wears as it would have.
-
-Choose **Hold** to keep the tape as it is now, and **Start again** to put back the recording unworn. The tape is saved with your song, as worn as it is when you save.
+The tower counts the laps. The tape is saved with your song, as worn as it is when you save.
 
 ## Stellate 85
 

@@ -1010,7 +1010,7 @@ void TapeTable::status(TapeStatus& o) const {
     o.flicked = m.flicked; o.floor = m.time;
 }
 
-void TapeTable::map(int bins, uint8_t* out, double from, double to) const {
+void TapeTable::map(int bins, uint8_t* out, double from, double to, bool video) const {
     std::memset(out, 0, size_t(bins) * 5);
     if (!reel || state == TS_EMPTY) return;
     const TapeReel& T = *reel;
@@ -1018,19 +1018,21 @@ void TapeTable::map(int bins, uint8_t* out, double from, double to) const {
     for (int b = 0; b < bins; ++b) {
         const double at = from + (to - from) * b / bins, end = from + (to - from) * (b + 1) / bins;
         const long f0 = long(at * n), f1 = std::max(f0 + 1, long(end * n)), c0 = f0 / tapeCell, c1 = std::max(c0, (f1 - 1) / tapeCell), hop = std::max(1L, (c1 - c0) / 24);
-        float ox[2] = {}, ro = 0, di = 0, m = 0;
+        float ox[2] = {}, ro = 0, di = 0, m = 0, signal = 0;
         int k = 0;
         for (long i = c0; i <= c1; i += hop, ++k) {
             const int c = int(((i % T.cells) + T.cells) % T.cells);
             const TapeCell q = T.cellNow(c);
             ox[0] += q.ox[0]; ox[1] += q.ox[1];
             ro += (q.rough[0] + q.rough[1]) / 2 + 28.f * float(std::max(q.crease, q.ripple)) / 65535; di += q.dirt;
+            // A silent recording can carry a full picture. Measure remaining magnetism independently of audio peaks.
+            if (video) { if (q.from != TF_BLANK) signal += (q.pull[0] + q.pull[1]) * .5f; continue; }
             const long a = long(c) * tapeCell;
             if (const int16_t* p = T.sound(q, a)) for (int j = 0; j < tapeCell; j += 13) m = std::max(m, std::fabs(float(p[2 * j])) * (1.f / 32767) * q.ox[0] * q.pull[0]);
         }
         const auto byte = [](float v) { return uint8_t(std::lround(clamp01(v) * 255)); };
         uint8_t* o = out + b * 5;
-        o[0] = byte(ox[0] / k); o[1] = byte(ox[1] / k); o[2] = byte(ro / k / 28); o[3] = byte(di / k); o[4] = byte(m);
+        o[0] = byte(ox[0] / k); o[1] = byte(ox[1] / k); o[2] = byte(ro / k / 28); o[3] = byte(di / k); o[4] = byte(video ? signal / k : m);
     }
 }
 

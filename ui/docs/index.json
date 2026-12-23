@@ -1305,11 +1305,6 @@
     "text": "Grouping tracks on a bus"
    },
    {
-    "id": "giving-a-part-of-a-rack-its-own-bus",
-    "text": "Giving a part of a rack its own bus",
-    "sub": 1
-   },
-   {
     "id": "playing-one-instrument-from-several-tracks",
     "text": "Playing one instrument from several tracks"
    },
@@ -2240,7 +2235,7 @@
   "part": "rack",
   "group": "Rack",
   "number": "4.1",
-  "cells": 2,
+  "cells": 1,
   "heads": [
    {
     "id": "purpose",
@@ -2249,10 +2244,6 @@
    {
     "id": "opening-the-racks",
     "text": "Opening the racks"
-   },
-   {
-    "id": "sending-parts-of-a-rack-to-the-mixer",
-    "text": "Sending parts of a rack to the mixer"
    },
    {
     "id": "in-spl",
@@ -5744,12 +5735,12 @@
  {
   "name": "lib-classics",
   "title": "The classics library",
-  "about": "The classics library holds four whole instruments, each a single module in a rack: a silver bass machine, two keyboards and a semi-modular synthesizer. It also has two short ways to write their notes.",
+  "about": "THE CLASSICS: six whole instruments, each one module (docs/CLASSICS.md). A library: functions only (use \"classics\").",
   "part": "library",
   "group": "Libraries",
   "number": "7.9",
   "path": "ref/lib-classics",
-  "cells": 8,
+  "cells": 0,
   "heads": [
    {
     "id": "classic",
@@ -5782,10 +5773,6 @@
    {
     "id": "acid",
     "text": "acid"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
@@ -6392,12 +6379,12 @@
  {
   "name": "lib-euro",
   "title": "The euro library",
-  "about": "The euro library holds what a Eurorack module is made with: a case, a panel, and the knobs and inputs that modules share. The modules themselves are in the libraries that use it.",
+  "about": "EURORACK (docs/EURORACK.md): what a module for a case is made with. A case is rows of HP with a depth and a supply; a.",
   "part": "library",
   "group": "Libraries",
   "number": "7.20",
   "path": "ref/lib-euro",
-  "cells": 17,
+  "cells": 0,
   "heads": [
    {
     "id": "eurorack",
@@ -6466,22 +6453,18 @@
    {
     "id": "turn",
     "text": "turn"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-euro-control",
   "title": "The euro-control library",
-  "about": "The euro-control library holds the modules that move the others: envelopes, slow waves, random voltages, a quantiser and gates.",
+  "about": "EURORACK modules: what moves the others. A library (use \"euro-systems\" brings them all).",
   "part": "library",
   "group": "Libraries",
   "number": "7.21",
   "path": "ref/lib-euro-control",
-  "cells": 11,
+  "cells": 0,
   "heads": [
    {
     "id": "envelope",
@@ -6526,22 +6509,18 @@
    {
     "id": "follower",
     "text": "follower"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-euro-cube",
   "title": "The euro-cube library",
-  "about": "The euro-cube library holds the modules that bring something in from outside the case. That is the cube, how the key is played, another track, or another slot of a NEURON.",
+  "about": "EURORACK modules: the cube, the key as it is played, and what comes in from outside. docs/RACK-CUBE.md. A library (use.",
   "part": "library",
   "group": "Libraries",
   "number": "7.22",
   "path": "ref/lib-euro-cube",
-  "cells": 5,
+  "cells": 0,
   "heads": [
    {
     "id": "cubed",
@@ -6562,22 +6541,18 @@
    {
     "id": "slotsin",
     "text": "slotsin"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-euro-models",
   "title": "The euro-models library",
-  "about": "The euro-models library holds bodies that are struck and blown, and a throat, each made of a few resonances. Fitted models of real instruments are operators, and Operators lists them.",
+  "about": "EURORACK modules: things that are struck, blown and sung, as a few resonances each. A library (use \"euro-systems\".",
   "part": "library",
   "group": "Libraries",
   "number": "7.23",
   "path": "ref/lib-euro-models",
-  "cells": 6,
+  "cells": 0,
   "heads": [
    {
     "id": "struck",
@@ -6602,22 +6577,18 @@
    {
     "id": "pipe",
     "text": "pipe"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-euro-sequence",
   "title": "The euro-sequence library",
-  "about": "The euro-sequence library holds clocks and sequencers. A clock is a gate, and every CLOCK input runs on the beat of the song until a cord takes its place.",
+  "about": "EURORACK modules: clocks and sequencers. A library (use \"euro-systems\" brings them all). A clock here is a gate; every.",
   "part": "library",
   "group": "Libraries",
   "number": "7.24",
   "path": "ref/lib-euro-sequence",
-  "cells": 9,
+  "cells": 0,
   "heads": [
    {
     "id": "clocks",
@@ -6654,22 +6625,18 @@
    {
     "id": "switch4",
     "text": "switch4"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-euro-shapers",
   "title": "The euro-shapers library",
-  "about": "The euro-shapers library holds what a sound in a case goes through: filters, amplifiers, mixers, distortion, modulation, and the way out.",
+  "about": "EURORACK modules: the filters and what else a sound goes through. A library (use \"euro-systems\" brings them all).",
   "part": "library",
   "group": "Libraries",
   "number": "7.25",
   "path": "ref/lib-euro-shapers",
-  "cells": 18,
+  "cells": 0,
   "heads": [
    {
     "id": "ladder",
@@ -6738,26 +6705,18 @@
    {
     "id": "output2",
     "text": "output2"
-   },
-   {
-    "id": "auxout",
-    "text": "auxout"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-euro-sound",
   "title": "The euro-sound library",
-  "about": "The euro-sound library holds more sources, filters and shapers for a case: tones that climb without end, chords of undertones, a morphing filter and a short delay to play.",
+  "about": "EURORACK modules: more sources, filters and shapers. A library (use \"euro-systems\" brings them all).",
   "part": "library",
   "group": "Libraries",
   "number": "7.26",
   "path": "ref/lib-euro-sound",
-  "cells": 11,
+  "cells": 0,
   "heads": [
    {
     "id": "endless",
@@ -6802,22 +6761,18 @@
    {
     "id": "topbottom",
     "text": "topbottom"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-euro-sources",
   "title": "The euro-sources library",
-  "about": "The euro-sources library holds where a sound in a case begins: the key, the oscillators and the noise.",
+  "about": "EURORACK modules: the sources. A library (use \"euro-systems\" brings them all).",
   "part": "library",
   "group": "Libraries",
   "number": "7.27",
   "path": "ref/lib-euro-sources",
-  "cells": 6,
+  "cells": 0,
   "heads": [
    {
     "id": "keyed",
@@ -6842,42 +6797,34 @@
    {
     "id": "noises",
     "text": "noises"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-euro-systems",
   "title": "The euro-systems library",
-  "about": "The euro-systems library brings every Eurorack module at once, and adds a short way to plug in many cords.",
+  "about": "EURORACK, whole: every module, for a rack's script. A library (use \"euro-systems\").",
   "part": "library",
   "group": "Libraries",
   "number": "7.28",
   "path": "ref/lib-euro-systems",
-  "cells": 1,
+  "cells": 0,
   "heads": [
    {
     "id": "cords",
     "text": "cords"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-euro-tools",
   "title": "The euro-tools library",
-  "about": "The euro-tools library holds the modules that choose, count and compare: switches, dividers, gates, and slow waves in step.",
+  "about": "EURORACK modules: switches, clocks and voltages. A library (use \"euro-systems\" brings them all).",
   "part": "library",
   "group": "Libraries",
   "number": "7.29",
   "path": "ref/lib-euro-tools",
-  "cells": 20,
+  "cells": 0,
   "heads": [
    {
     "id": "ctl",
@@ -6958,22 +6905,18 @@
    {
     "id": "latelfo",
     "text": "latelfo"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-euro-units",
   "title": "The euro-units library",
-  "about": "The euro-units library holds the models of the engine as modules: a bow, a string, a reed, a wooden body, whole instruments, and a whole NEURON sound.",
+  "about": "EURORACK modules that are the engine's models: a bow, a string, a reed, a wooden body, and a whole NEURON patch as one.",
   "part": "library",
   "group": "Libraries",
   "number": "7.30",
   "path": "ref/lib-euro-units",
-  "cells": 22,
+  "cells": 0,
   "heads": [
    {
     "id": "model",
@@ -7062,22 +7005,18 @@
    {
     "id": "neural9",
     "text": "neural9"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-euro-voices",
   "title": "The euro-voices library",
-  "about": "The euro-voices library holds whole voices and drums behind one panel. Each is wired inside, and a cord can still go in.",
+  "about": "EURORACK modules: whole voices behind one panel, patched inside and open to a cord. A library (use \"euro-systems\" brings them.",
   "part": "library",
   "group": "Libraries",
   "number": "7.31",
   "path": "ref/lib-euro-voices",
-  "cells": 8,
+  "cells": 0,
   "heads": [
    {
     "id": "filtered",
@@ -7110,10 +7049,6 @@
    {
     "id": "hats",
     "text": "hats"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
@@ -7908,12 +7843,12 @@
  {
   "name": "lib-matrix",
   "title": "The matrix library",
-  "about": "The matrix library makes a rack that has no cords. Ten lines run above the modules and ten below, and every jack has a slider that stands at a line or is off.",
+  "about": "THE MATRIX CABINET modules: the big matrix-switch modular of 1970, a module a function, numbered as its panels were.",
   "part": "library",
   "group": "Libraries",
   "number": "7.44",
   "path": "ref/lib-matrix",
-  "cells": 15,
+  "cells": 0,
   "heads": [
    {
     "id": "matrixrack",
@@ -7974,22 +7909,18 @@
    {
     "id": "twoways",
     "text": "twoways"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-matrix-control",
   "title": "The matrix-control library",
-  "about": "The matrix-control library holds the modules of the matrix cabinet that move the others, and its keyboard, its mixer and its way out.",
+  "about": "THE MATRIX CABINET modules, the ones that move the others: the 1003, 1033 and 1046 envelopes, the 1036 sample and hold,.",
   "part": "library",
   "group": "Libraries",
   "number": "7.45",
   "path": "ref/lib-matrix-control",
-  "cells": 13,
+  "cells": 0,
   "heads": [
    {
     "id": "envelopes1003",
@@ -8042,22 +7973,18 @@
    {
     "id": "output",
     "text": "output"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-matrix-sound",
   "title": "The matrix-sound library",
-  "about": "The matrix-sound library holds the modules of the matrix cabinet that make a sound and shape it: two oscillators, noise, two filters and a modulator.",
+  "about": "THE MATRIX CABINET modules, the ones that sound: the 1004 and 1023 oscillators, the 1016 noise, the 1006 and 1047 filters.",
   "part": "library",
   "group": "Libraries",
   "number": "7.46",
   "path": "ref/lib-matrix-sound",
-  "cells": 6,
+  "cells": 0,
   "heads": [
    {
     "id": "osc1004",
@@ -8082,22 +8009,18 @@
    {
     "id": "modamp1005",
     "text": "modamp1005"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
  {
   "name": "lib-matrix-systems",
   "title": "The matrix-systems library",
-  "about": "The matrix-systems library builds whole matrix cabinets: a main cabinet and two wings. It brings all the modules with it.",
+  "about": "THE MATRIX SYSTEMS: a main cabinet and two wings, each built by one word and left with every slider off but the way out.",
   "part": "library",
   "group": "Libraries",
   "number": "7.47",
   "path": "ref/lib-matrix-systems",
-  "cells": 6,
+  "cells": 0,
   "heads": [
    {
     "id": "at",
@@ -8122,10 +8045,6 @@
    {
     "id": "plainvoice",
     "text": "plainvoice"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
@@ -12061,7 +11980,7 @@
   "group": "Commands",
   "number": "7.90",
   "path": "ref/cmd-design",
-  "cells": 50,
+  "cells": 39,
   "heads": [
    {
     "id": "design-add",
@@ -12920,7 +12839,7 @@
  {
   "name": "cmd-lesson",
   "title": "Lesson commands",
-  "about": "The program teaches with courses. A course teaches a subject in phases, each with an example, a task and a check.",
+  "about": "The program teaches with tutorials and courses. A tutorial is a short set of steps that ends with a finished piece. A course teaches a subject in phases, each with an example, a task and a check.",
   "part": "library",
   "group": "Commands",
   "number": "7.94",
@@ -13021,7 +12940,7 @@
   "group": "Commands",
   "number": "7.95",
   "path": "ref/cmd-loop",
-  "cells": 89,
+  "cells": 82,
   "heads": [
    {
     "id": "dj-blendgo",
@@ -13304,10 +13223,6 @@
     "text": "tapeTable.cut"
    },
    {
-    "id": "tapetable-dish",
-    "text": "tapeTable.dish"
-   },
-   {
     "id": "tapetable-dist",
     "text": "tapeTable.dist"
    },
@@ -13324,16 +13239,8 @@
     "text": "tapeTable.erase"
    },
    {
-    "id": "tapetable-every",
-    "text": "tapeTable.every"
-   },
-   {
     "id": "tapetable-feed",
     "text": "tapeTable.feed"
-   },
-   {
-    "id": "tapetable-flick",
-    "text": "tapeTable.flick"
    },
    {
     "id": "tapetable-from",
@@ -13368,14 +13275,6 @@
     "text": "tapeTable.keep"
    },
    {
-    "id": "tapetable-later",
-    "text": "tapeTable.later"
-   },
-   {
-    "id": "tapetable-lean",
-    "text": "tapeTable.lean"
-   },
-   {
     "id": "tapetable-level",
     "text": "tapeTable.level"
    },
@@ -13384,12 +13283,8 @@
     "text": "tapeTable.lock"
    },
    {
-    "id": "tapetable-material",
-    "text": "tapeTable.material"
-   },
-   {
-    "id": "tapetable-more",
-    "text": "tapeTable.more"
+    "id": "tapetable-magnetat",
+    "text": "tapeTable.magnetAt"
    },
    {
     "id": "tapetable-move",
@@ -13404,10 +13299,6 @@
     "text": "tapeTable.period"
    },
    {
-    "id": "tapetable-place",
-    "text": "tapeTable.place"
-   },
-   {
     "id": "tapetable-press",
     "text": "tapeTable.press"
    },
@@ -13418,10 +13309,6 @@
    {
     "id": "tapetable-remove",
     "text": "tapeTable.remove"
-   },
-   {
-    "id": "tapetable-rock",
-    "text": "tapeTable.rock"
    },
    {
     "id": "tapetable-rough",
@@ -13468,16 +13355,16 @@
     "text": "tapeTable.take"
    },
    {
-    "id": "tapetable-tilt",
-    "text": "tapeTable.tilt"
-   },
-   {
     "id": "tapetable-turn",
     "text": "tapeTable.turn"
    },
    {
     "id": "tapetable-use",
     "text": "tapeTable.use"
+   },
+   {
+    "id": "tapetable-wood",
+    "text": "tapeTable.wood"
    },
    {
     "id": "related-topics",
@@ -15773,7 +15660,7 @@
   "group": "Commands",
   "number": "7.110",
   "path": "ref/cmd-track",
-  "cells": 73,
+  "cells": 72,
   "heads": [
    {
     "id": "group-add",
@@ -15862,10 +15749,6 @@
    {
     "id": "track-addpreset",
     "text": "track.addPreset"
-   },
-   {
-    "id": "track-auxout",
-    "text": "track.auxOut"
    },
    {
     "id": "track-clock",
@@ -17388,10 +17271,6 @@
     "text": "RECEIVE"
    },
    {
-    "id": "aux-out",
-    "text": "AUX OUT"
-   },
-   {
     "id": "model",
     "text": "MODEL"
    },
@@ -18234,16 +18113,6 @@
    {
     "id": "tape-table",
     "text": "Tape Table"
-   },
-   {
-    "id": "marbles",
-    "text": "Marbles",
-    "sub": 1
-   },
-   {
-    "id": "long-loops",
-    "text": "Long loops",
-    "sub": 1
    },
    {
     "id": "stellate-85",

@@ -1,0 +1,33 @@
+# Two exposures. The high part returns a little later each time.
+use "songs"
+song.name value="AFTERIMAGE"
+song.bpm value=80
+tracks(2)
+preset.load for="fx" slot=2 name="Small hall"
+setup(0, 0, "EMULSION", 40, [0, 0, 30])
+preset.load for="patch" name="Chorus pad" t=0
+track.follow t=0 value=0
+pattern("AMBER", 64, comp([[50,57,64],[53,60,64],[48,55,62],[46,53,60]], [[0,16,78]], 0))
+setup(1, 0, "DUST", 43, [0, 0, 48])
+preset.load for="patch" name="FM bell" t=1
+track.follow t=1 value=0
+pattern("SLIP", 64, line([[0,76,4],[6,81,3],[11,72,5],[17,76,4],[23,81,3],[28,72,5],[34,74,4],[40,79,3],[45,72,5],[51,77,5],[58,74,6]], 85))
+part(0,"NEGATIVE",4,[0,-1])
+part(1,"PRINT",4,[0,0])
+again(2,0,4)
+vid.gen ch=3 value=1
+vid.fader ch=3 value=115
+vid.from ch=3 value=1
+vid.gen ch=2 value=4
+vid.from ch=2 value=2
+vid.blend ch=2 value=0
+vid.fader ch=2 value=190
+vid.fader ch=1 value=0
+vid.fader ch=0 value=0
+vid.trails value=32
+cue(0,3,0,0,1)
+cue(0,2,1,0,1)
+cue(4,2,2,8,4)
+cue(8,2,3,9,4)
+cue(11,3,3,16,4)
+section.select k=0

@@ -124,8 +124,6 @@ This index lists every function, library function, command and block word of SPL
 - [auto.rec](cmd-automation.md#auto-rec), Automation commands
 - [auto.remove](cmd-automation.md#auto-remove), Automation commands
 - [auto.toggle](cmd-automation.md#auto-toggle), Automation commands
-- [AUX OUT](words-dsp.md#aux-out), Sound program nodes
-- [auxout](lib-euro-shapers.md#auxout), The euro-shapers library
 - [AVG](words-pixel.md#avg), Picture program nodes
 - [axis](lib-cube.md#axis), The cube library
 - [axis_wrapped](lib-room.md#axis-wrapped), The room library
@@ -2348,14 +2346,11 @@ This index lists every function, library function, command and block word of SPL
 - [tapeTable.chord](cmd-loop.md#tapetable-chord), Looper, tape and deck commands
 - [tapeTable.clear](cmd-loop.md#tapetable-clear), Looper, tape and deck commands
 - [tapeTable.cut](cmd-loop.md#tapetable-cut), Looper, tape and deck commands
-- [tapeTable.dish](cmd-loop.md#tapetable-dish), Looper, tape and deck commands
 - [tapeTable.dist](cmd-loop.md#tapetable-dist), Looper, tape and deck commands
 - [tapeTable.drone](cmd-loop.md#tapetable-drone), Looper, tape and deck commands
 - [tapeTable.dub](cmd-loop.md#tapetable-dub), Looper, tape and deck commands
 - [tapeTable.erase](cmd-loop.md#tapetable-erase), Looper, tape and deck commands
-- [tapeTable.every](cmd-loop.md#tapetable-every), Looper, tape and deck commands
 - [tapeTable.feed](cmd-loop.md#tapetable-feed), Looper, tape and deck commands
-- [tapeTable.flick](cmd-loop.md#tapetable-flick), Looper, tape and deck commands
 - [tapeTable.from](cmd-loop.md#tapetable-from), Looper, tape and deck commands
 - [tapeTable.headAt](cmd-loop.md#tapetable-headat), Looper, tape and deck commands
 - [tapeTable.headKind](cmd-loop.md#tapetable-headkind), Looper, tape and deck commands
@@ -2364,20 +2359,15 @@ This index lists every function, library function, command and block word of SPL
 - [tapeTable.hiss](cmd-loop.md#tapetable-hiss), Looper, tape and deck commands
 - [tapeTable.hold](cmd-loop.md#tapetable-hold), Looper, tape and deck commands
 - [tapeTable.keep](cmd-loop.md#tapetable-keep), Looper, tape and deck commands
-- [tapeTable.later](cmd-loop.md#tapetable-later), Looper, tape and deck commands
-- [tapeTable.lean](cmd-loop.md#tapetable-lean), Looper, tape and deck commands
 - [tapeTable.level](cmd-loop.md#tapetable-level), Looper, tape and deck commands
 - [tapeTable.lock](cmd-loop.md#tapetable-lock), Looper, tape and deck commands
-- [tapeTable.material](cmd-loop.md#tapetable-material), Looper, tape and deck commands
-- [tapeTable.more](cmd-loop.md#tapetable-more), Looper, tape and deck commands
+- [tapeTable.magnetAt](cmd-loop.md#tapetable-magnetat), Looper, tape and deck commands
 - [tapeTable.move](cmd-loop.md#tapetable-move), Looper, tape and deck commands
 - [tapeTable.on](cmd-loop.md#tapetable-on), Looper, tape and deck commands
 - [tapeTable.period](cmd-loop.md#tapetable-period), Looper, tape and deck commands
-- [tapeTable.place](cmd-loop.md#tapetable-place), Looper, tape and deck commands
 - [tapeTable.press](cmd-loop.md#tapetable-press), Looper, tape and deck commands
 - [tapeTable.record](cmd-loop.md#tapetable-record), Looper, tape and deck commands
 - [tapeTable.remove](cmd-loop.md#tapetable-remove), Looper, tape and deck commands
-- [tapeTable.rock](cmd-loop.md#tapetable-rock), Looper, tape and deck commands
 - [tapeTable.rough](cmd-loop.md#tapetable-rough), Looper, tape and deck commands
 - [tapeTable.run](cmd-loop.md#tapetable-run), Looper, tape and deck commands
 - [tapeTable.secs](cmd-loop.md#tapetable-secs), Looper, tape and deck commands
@@ -2389,9 +2379,9 @@ This index lists every function, library function, command and block word of SPL
 - [tapeTable.strength](cmd-loop.md#tapetable-strength), Looper, tape and deck commands
 - [tapeTable.swing](cmd-loop.md#tapetable-swing), Looper, tape and deck commands
 - [tapeTable.take](cmd-loop.md#tapetable-take), Looper, tape and deck commands
-- [tapeTable.tilt](cmd-loop.md#tapetable-tilt), Looper, tape and deck commands
 - [tapeTable.turn](cmd-loop.md#tapetable-turn), Looper, tape and deck commands
 - [tapeTable.use](cmd-loop.md#tapetable-use), Looper, tape and deck commands
+- [tapeTable.wood](cmd-loop.md#tapetable-wood), Looper, tape and deck commands
 - [task](lib-course.md#task), The course library
 - [temperament](lib-genres.md#temperament), The genres library
 - [tempo](lib-genres.md#tempo), The genres library
@@ -2424,7 +2414,6 @@ This index lists every function, library function, command and block word of SPL
 - [track_knob](lib-sdk.md#track-knob), The sdk library
 - [track.add](cmd-track.md#track-add), Track, group and zone commands
 - [track.addPreset](cmd-track.md#track-addpreset), Track, group and zone commands
-- [track.auxOut](cmd-track.md#track-auxout), Track, group and zone commands
 - [track.clock](cmd-track.md#track-clock), Track, group and zone commands
 - [track.dac](cmd-track.md#track-dac), Track, group and zone commands
 - [track.div](cmd-track.md#track-div), Track, group and zone commands

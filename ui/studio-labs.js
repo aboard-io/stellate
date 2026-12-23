@@ -11,6 +11,13 @@ const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 const APPS = [
   { id: 'gallery', title: 'ALL STUDIOS', cat: 'INDEX', col: 'amber', about: 'Every lab, play studio and rack.' },
   { id: 'drone', title: 'DRONE LAB', cat: 'LABS', col: 'amber', about: 'Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.' },
+  { id: 'film', title: 'FILM LAB', cat: 'LABS', col: 'amber', about: 'Scratch two strips of film, slip their registration and make a contact print.' },
+  { id: 'glitch', title: 'GLITCH LAB', cat: 'LABS', col: 'violet', about: 'Tear rows, freeze blocks and smear a picture into the next scene.' },
+  { id: 'buchla-100', title: 'BUCHLA 100', cat: 'PLAY', col: 'blue', about: 'Play twelve touch plates or patch a sequencer into a pair of oscillators.' },
+  { id: 'radiophonic', title: 'RADIOPHONIC WORKSHOP', cat: 'LABS', col: 'red', about: 'Cut and splice sounds on three variable-speed decks. Mix a cue.' },
+  { id: 'chord-harp', title: 'CHORD HARP', cat: 'PLAY', col: 'amber', about: 'Hold a chord and sweep across the strings to record a pattern.' },
+  { id: 'graphical', title: 'GRAPHICAL SOUND', cat: 'PLAY', col: 'violet', about: 'Draw a score, play a bank of partials and set discs turning in different rhythms.' },
+  { id: 'videotape', title: 'VIDEOTAPE LAB', cat: 'LABS', col: 'violet', about: 'Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.' },
   { id: 'tape-table', title: 'TAPE TABLE', cat: 'LABS', col: 'red', about: 'A loop of tape strung over bark, past a magnet and four heads. It wears a little every lap.' },
   { id: 'tape-mountain', title: 'TAPE MOUNTAIN', cat: 'LABS', col: 'green', about: 'Rabbits carry a loop of tape over a mountain. Loudspeakers play it to microphones, and near enough it howls.' },
   { id: 'stellate-85', title: 'STELLATE 85', cat: '8-BIT', col: 'violet', about: 'An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.' },
@@ -222,6 +229,7 @@ function clearRafAndTimers() {
 }
 
 function stopAll() {
+  root.S88Workshop.stop();
   clearRafAndTimers();
   if (root.S88DroneLab) root.S88DroneLab.stop();
   if (root.S88TapeTable) root.S88TapeTable.stop();
@@ -252,8 +260,8 @@ function categorizeSplStudio(sd) {
 
 function mountGallery(container, host) {
   const groups = [
-    { label: 'LABS', ids: ['drone', 'tape-table', 'tape-mountain', 'stellate-85', 'synthbook', 'west-distributor', 'model-d', 'visuals'] },
-    { label: 'PLAY STUDIOS', ids: ['solar', 'life', 'gravity', 'garden', 'subway', 'bandstand'] },
+    { label: 'LABS', ids: ['drone', 'tape-table', 'videotape', 'film', 'glitch', 'radiophonic', 'tape-mountain', 'stellate-85', 'synthbook', 'west-distributor', 'model-d', 'visuals'] },
+    { label: 'PLAY STUDIOS', ids: ['buchla-100', 'chord-harp', 'graphical', 'solar', 'life', 'gravity', 'garden', 'subway', 'bandstand'] },
     { label: 'TAPE AND RACKS', ids: ['racks'] },
   ];
   const sections = groups.map(grp => {
@@ -857,6 +865,7 @@ function mountStudioStage(container, appId, host) {
   if (!container) return;
   const id = appId || 'gallery';
   if (runtime.activeApp !== id) {
+    root.S88Workshop.stop();
     clearRafAndTimers();
     if (id !== 'drone' && root.S88DroneLab) root.S88DroneLab.stop();
     if (id !== 'tape-table' && root.S88TapeTable) root.S88TapeTable.stop();
@@ -871,11 +880,12 @@ function mountStudioStage(container, appId, host) {
     clearRafAndTimers();
   }
   runtime.activeApp = id;
+  if (root.S88Workshop.mount(id, container, host)) return;
   if (id === 'room' && root.S88StudioRunner && root.S88StudioRunner.mountRoom) {
     root.S88StudioRunner.mountRoom(container, (host && host.getActiveRoom) ? host.getActiveRoom() : {}, host);
   }
   else if (id === 'drone') root.S88DroneLab.mount(container, host); // (ui/drone-lab.js)
-  else if (id === 'tape-table') root.S88TapeTable.mount(container, Object.assign({}, host, { file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
+  else if (id === 'tape-table' || id === 'videotape') root.S88TapeTable.mount(container, Object.assign({}, host, { video: id === 'videotape', file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
   else if (id === 'tape-mountain') root.S88TapeMountain.mount(container, Object.assign({}, host, { file: song => root.S88Takes.file(song) })); // (ui/tape-mountain.js)
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'west-distributor') root.S88WestDistributor.mount(container, host); // (ui/west-distributor.js)

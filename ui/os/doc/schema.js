@@ -246,14 +246,14 @@ function build(M) {
     voicing: arr(int(-48, 48, 0), 0, 8), addBass: bit(0), pedal: nul(obj({ note: str(3, 'C'), span: int(1, 512, 1) }, { req: ['note', 'span'] })) }, { req: ['q', 'beats'] });
   // home: the chord its scenes' patterns are written against (kept when the chords are edited; none: the first chord)
   S.prog = obj({ id: str(16, 'p1'), name: str(24, 'CHORDS'), chords: arr(S.chord, 0, 512), home: nul(S.chord) }, { req: ['id', 'chords'] });
-  S.scene = obj({ id: str(16, 's1'), name: str(16, 'SCENE'), pats: arr(int(-1, 63, 0), 0, 16), padMute: arr(int(0, 0xFFFF, 0), 0, 16), color: str(12, ''), lanes: arr(S.lane, 0, 32), prog: str(16, '') }, { req: ['id', 'pats'] });
+  S.scene = obj({ picture: nul(any(null)), id: str(16, 's1'), name: str(16, 'SCENE'), pats: arr(int(-1, 63, 0), 0, 16), padMute: arr(int(0, 0xFFFF, 0), 0, 16), color: str(12, ''), lanes: arr(S.lane, 0, 32), prog: str(16, '') }, { req: ['id', 'pats'] });
   // pc: a sound change per track at the section's start (-1 none; 0 the track's own sound; k its sound k)
   // a section's TRANSITION (the transition track): the DSP-88 TRANSITION run over its last bars into the next
   S.transition = obj({ beat:int(0,65535,0), beats:int(1,65536,4), mode: oneOf(M.REMIX_MODES.concat('SPL'), 'STUTTER'),
     title: str(15, 'SPL'), source: str(20000, ''), steps: arr(obj({ op: oneOf(M.TX_OPS, 'DRY'), parts: int(1, 16, 1) }, { req: ['op','parts'] }), 1, 16),
     length: oneOf(M.REMIX_LENGTHS || ['1 BAR'], '1 BAR'), mix: num(0, 100, 100), seed: int(0, 0xFFFFFF, 1),
     slice: oneOf(M.REMIX_SLICES || ['SHRINK'], 'SHRINK'), edit: oneOf(M.REMIX_EDITS || ['RANDOM'], 'RANDOM'), amount: num(0, 100, 50) }, { req: ['mode'] });
-  S.section = obj({ scene: str(16, 's1'), bars: int(1, 256, 4), repeat: int(1, 64, 1), pc: arr(int(-1, 15, -1), 0, M.MAX_TRACKS || 8), transition: nul(S.transition) }, { req: ['scene', 'bars'] });
+  S.section = obj({ picture: nul(any(null)), entrance: nul(any(null)), scene: str(16, 's1'), bars: int(1, 256, 4), repeat: int(1, 64, 1), pc: arr(int(-1, 15, -1), 0, M.MAX_TRACKS || 8), transition: nul(S.transition) }, { req: ['scene', 'bars'] });
   const fx = obj({ type: oneOf(M.FX_TYPES, 'OFF'), p: arr(num(0, 100, 50), 4, 4), ret: num(0, 100, 70), sync: bit(0), div: int(0, 12, 0), feed: num(0, 100, 0), boost: num(0, 24, 0) }); // feed: into the next slot of the chain (3.1). boost: dB more on the return
   const table = obj({ name: str(24, 'USER 1'), frames: arr(str(400, ''), 1, 64), dims: arr(int(1, 4, 1), 3, 3),
     design: int(-1, 63, -1) }); // (section 49, VOICE DESIGN: the voice design it was printed from, song.micro's; -1 none, drawn)
@@ -348,7 +348,7 @@ function build(M) {
     mix: obj({ consoleDrive: num(0, 100, 0), consoleOn: bit(1), gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), width: num(0, 200, 100), comp: bit(1), bus: bit(0), busThr: num(-40, 0, -12), busRatio: num(1.5, 10, 4), busAtk: num(0.1, 30, 10), busRel: num(0, 1200, 0), busMake: num(0, 15, 0), busMix: num(0, 100, 100), busHp: num(0, 300, 60), glue: num(0, 100, 0),
       tape: num(0, 100, 0), limiter: bit(1), ceiling: num(-12, 0, -1), bits: int(4, 16, 16), dither: bit(1),
       eq: eqS }), // (section 35: the master EQ; missing: flat)
-    video: nul(S.video), // the VSE-88 (section 43)
+    series100: nul(any(null)), film: nul(any(null)), video: nul(S.video), // the VSE-88 (section 43)
     // KEY ZONES (section 59): the keys of MIDI in and the screen's keyboard sent to tracks: t the track, lo..hi the keys,
     // ch the MIDI channel (0 any), tr semitones (a DRUMS track: its LOW key is pad 1), vlo..vhi the velocities it takes,
     // pedal the sustain pedal reaches it, thru the port (1..4, 0 OFF) its keys go out on as played (section 60.5).

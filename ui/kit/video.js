@@ -18,29 +18,87 @@ const scene = () => scenes()[sel()];
 const thing = id => scene().objects.find(o => o.id === (id || H.ui.vid_sel_obj));
 const barsOf = sc => Math.max(1, sc.bars || 4);
 
-// ---- one step of undo. The video lives beside the song, so a step of the song's history that changes nothing in it
-// carries the video as it was and as it became.
-/** @type {WeakMap<object, { before: string, after: string }>} */ const steps = new WeakMap();
-let carry = null, held = null;
-function commit(label, before) {
-  const after = JSON.stringify(H.project()); held = null;
-  if (after === before) return;
-  carry = { before, after };
-  H.Doc.dispatch([H.O.set(['name'], H.song().name)], { label });
-  carry = null; H.save(); changed();
-}
+// Standalone films keep a free strip. Linked films use the ordinary music
+// edits, including the distinction between repeating and copying a section.
+const linked = () => !!H.song()?.film?.linked && !!H.song().sections.length;
+let held = null, previous = null;
 function changed() { rev++; H.render(); H.paint(); setTimeout(() => P.refresh(), 0); }
-/** change the project: fn(project), then a step called label */
+function write(label, ops, at) {
+  if (!ops.length) return;
+  if (!H.song().film) previous = held || JSON.stringify(H.project());
+  if (at != null) { H.ui.vid_sel_scene = at; H.ui.vid_sel_obj = ''; H.ui.vid_part = ''; }
+  H.Doc.dispatch(ops, { label });
+  H.project(); H.save(); changed();
+}
+function link(p) {
+  const s = H.song(), seen = new Set(), ops = [H.O.set(['film'], { linked: true, master: copy(p.master) })];
+  s.sections.forEach((sec, i) => {
+    const k = s.scenes.findIndex(x => x.id === sec.scene), shot = p.scenes[i % p.scenes.length];
+    if (k < 0) return;
+    if (!seen.has(k)) ops.push(H.O.set(['scenes', k, 'picture'], copy(shot)));
+    seen.add(k);
+    ops.push(H.O.set(['sections', i, 'entrance'], copy(shot.trans)));
+    if (sec.picture) ops.push(H.O.set(['sections', i, 'picture'], null));
+  });
+  write('FOLLOW MUSIC SCENES', ops, 0);
+}
+function commit(label, before) {
+  const p = H.project();
+  held = null;
+  if (JSON.stringify(p) === before) return;
+  if (!linked()) {
+    if (!H.song().film) H.runtime.proj = JSON.parse(before);
+    write(label, [H.O.set(['film'], copy(p))]);
+    return;
+  }
+  const old = JSON.parse(before), s = H.song(), ops = [];
+  p.scenes.forEach((shot, i) => {
+    const sec = s.sections[i], k = s.scenes.findIndex(x => x.id === sec.scene);
+    if (JSON.stringify(shot) === JSON.stringify(old.scenes[i])) return;
+    const { trans, ...body } = shot, { trans: was, ...prior } = old.scenes[i];
+    if (JSON.stringify(trans) !== JSON.stringify(was)) ops.push(H.O.set(['sections', i, 'entrance'], copy(trans)));
+    if (JSON.stringify(body) !== JSON.stringify(prior)) ops.push(H.O.set(sec.picture ? ['sections', i, 'picture'] : ['scenes', k, 'picture'], copy(body)));
+  });
+  write(label, ops);
+}
 function edit(label, fn) { const before = held || JSON.stringify(H.project()); fn(H.project()); commit(label, before); }
-/** a slider under the hand: the picture follows, the step is made when it is let go (edit) */
 function nudge(fn) { held = held || JSON.stringify(H.project()); fn(H.project()); H.paint(); }
-function onDoc(why, ops, recorded) {
-  if (carry && recorded.length) { steps.set(recorded[0], carry); return; }
-  if (why !== 'undo' && why !== 'redo') return;
-  const mine = (recorded.length ? recorded : ops).map(o => steps.get(o)).filter(Boolean); if (!mine.length) return;
-  H.runtime.proj = VE().normalizeProject(JSON.parse(why === 'undo' ? mine[0].before : mine[mine.length - 1].after));
-  H.ui.vid_sel_scene = sel(); if (!thing()) H.ui.vid_sel_obj = '';
-  H.save(); changed();
+function onDoc(why, ops) {
+  if (why === 'engine' || (ops.length && ops.every(o => o.path?.length && !['film', 'scenes', 'sections'].includes(o.path[0])))) return;
+  const s = H.song();
+  if (!s) return;
+  if (why === 'load' || ops.some(o => !o.path?.length)) {
+    held = previous = null;
+    H.runtime.proj = VE().filmProject(s) || VE().createDefaultProject();
+    H.ui.vid_sel_scene = 0; H.ui.vid_sel_obj = ''; rev++;
+    return;
+  }
+  if (s.film) H.runtime.proj = VE().filmProject(s);
+  else if (why === 'undo' && previous) H.runtime.proj = VE().normalizeProject(JSON.parse(previous));
+  else return;
+  if (why === 'undo' || why === 'redo') {
+    held = null; H.ui.vid_sel_scene = sel(); if (!thing()) H.ui.vid_sel_obj = '';
+    H.save(); changed();
+  }
+}
+function arrange(action, a = {}) {
+  const E = root.S88Edits, s = H.song(), i = a.scene ?? sel(), sec = s.sections[i];
+  if (!sec) return;
+  const k = s.scenes.findIndex(x => x.id === sec.scene);
+  switch (action) {
+    case 'repeat': if (s.sections.length < 512) write('REPEAT SECTION', E.ghostSection(s, i), i + 1); break;
+    case 'copy': write('COPY SECTION', E.copySection(s, i), i + 1); break;
+    case 'add': {
+      const ops = E.copySection(s, i);
+      if (ops.length) write('ADD SECTION', [...ops, H.O.set(['scenes', s.scenes.length, 'picture'], VE().makeScene(i + 1)), H.O.set(['sections', i + 1, 'picture'], null)], i + 1);
+      break;
+    }
+    case 'remove': if (s.sections.length > 1) write('REMOVE SECTION', E.removeSection(s, i), Math.min(i, s.sections.length - 2)); break;
+    case 'move': write('MOVE SECTION', E.moveSection(s, i, i + a.dir), i + a.dir); break;
+    case 'bars': write('SECTION LENGTH', E.sectionBars(s, i, clamp(Math.round(a.bars != null ? a.bars / (sec.repeat || 1) : sec.bars + a.delta), 1, 256))); break;
+    case 'name': write('NAME SCENE', [H.O.set(['scenes', k, 'name'], a.value.slice(0, 16))]); break;
+    case 'private': write('PICTURE FOR THIS SECTION', [H.O.set(['sections', i, 'picture'], sec.picture ? null : copy(scene()))]); break;
+  }
 }
 
 // ---- what is chosen
@@ -64,14 +122,25 @@ function order(sc, id, dir) {
 }
 
 const DO = {
+  video_school() {
+    edit('NEW SCHOOL', () => {
+      const o = VE().makeObject('TORUS3D', 0, { name:'New School', color:'#ffd16b', react:'OFF', style:'NEON',
+        patch:[{track:0, signal:'FALL', port:'SCALE', amount:55}, {track:0, signal:'LFO', port:'TURN', amount:25}] });
+      scene().objects.push(o); H.ui.vid_sel_obj = o.id; H.ui.vid_part = '';
+    });
+    show();
+  },
+  video_link() { if (H.song().sections.length) link(H.project()); },
+  video_repeat() { if (linked()) arrange('repeat'); },
+  video_private() { if (linked()) arrange('private'); },
   video_open(a) { H.ui.zoom_row = 'video'; H.ui.raw_drawer = ''; H.load(); pick(a.scene ?? sel(), '', a.part); },
   video_pick(a) { pick(a.scene, a.id, a.part); },
-  video_scene_add() { edit('ADD SCENE', p => { const at = p.scenes.length ? sel() + 1 : 0, sc = VE().makeScene(p.scenes.length); p.scenes.splice(at, 0, sc); H.ui.vid_sel_scene = at; H.ui.vid_sel_obj = ''; H.ui.vid_part = ''; }); K.announce('Scene added'); },
-  video_scene_copy(a) { edit('COPY SCENE', p => { const i = a.scene ?? sel(), c = VE().cloneScene(p.scenes[i]); p.scenes.splice(i + 1, 0, c); H.ui.vid_sel_scene = i + 1; H.ui.vid_sel_obj = ''; }); },
-  video_scene_remove(a) { if (scenes().length < 2) return; edit('REMOVE SCENE', p => { p.scenes.splice(a.scene ?? sel(), 1); H.ui.vid_sel_scene = sel(); H.ui.vid_sel_obj = ''; H.ui.vid_part = ''; }); K.announce('Scene removed'); },
-  video_scene_bars(a) { edit('SCENE LENGTH', p => { const sc = p.scenes[a.scene ?? sel()]; sc.bars = clamp(a.bars != null ? a.bars : barsOf(sc) + a.delta, 1, 32); }); },
-  video_scene_move(a) { const i = a.scene ?? sel(), to = i + a.dir; if (!scenes()[to]) return; edit('MOVE SCENE', p => { const [sc] = p.scenes.splice(i, 1); p.scenes.splice(to, 0, sc); H.ui.vid_sel_scene = to; }); },
-  video_scene_set(a) { edit(a.label || 'SCENE', p => { p.scenes[a.scene ?? sel()][a.field] = a.value; }); },
+  video_scene_add() { if (linked()) return arrange('add'); edit('ADD SCENE', p => { const at = p.scenes.length ? sel() + 1 : 0, sc = VE().makeScene(p.scenes.length); p.scenes.splice(at, 0, sc); H.ui.vid_sel_scene = at; H.ui.vid_sel_obj = ''; H.ui.vid_part = ''; }); K.announce('Scene added'); },
+  video_scene_copy(a) { if (linked()) return arrange('copy', a); edit('COPY SCENE', p => { const i = a.scene ?? sel(), c = VE().cloneScene(p.scenes[i]); p.scenes.splice(i + 1, 0, c); H.ui.vid_sel_scene = i + 1; H.ui.vid_sel_obj = ''; }); },
+  video_scene_remove(a) { if (linked()) return arrange('remove', a); if (scenes().length < 2) return; edit('REMOVE SCENE', p => { p.scenes.splice(a.scene ?? sel(), 1); H.ui.vid_sel_scene = sel(); H.ui.vid_sel_obj = ''; H.ui.vid_part = ''; }); K.announce('Scene removed'); },
+  video_scene_bars(a) { if (linked()) return arrange('bars', a); edit('SCENE LENGTH', p => { const sc = p.scenes[a.scene ?? sel()]; sc.bars = clamp(a.bars != null ? a.bars : barsOf(sc) + a.delta, 1, 32); }); },
+  video_scene_move(a) { if (linked()) return arrange('move', a); const i = a.scene ?? sel(), to = i + a.dir; if (!scenes()[to]) return; edit('MOVE SCENE', p => { const [sc] = p.scenes.splice(i, 1); p.scenes.splice(to, 0, sc); H.ui.vid_sel_scene = to; }); },
+  video_scene_set(a) { if (linked() && a.field === 'name') return arrange('name', a); edit(a.label || 'SCENE', p => { p.scenes[a.scene ?? sel()][a.field] = a.value; }); },
   video_layer(a) { edit('LAYER', () => { const l = scene().layers[a.layer]; l.mute = !l.mute; }); },
   video_add(a) { // (from the picker)
     H.load(); let name = '';
@@ -82,7 +151,7 @@ const DO = {
     const o = thing(); if (!o) return DO.video_dialog({});
     edit('CHANGE THING', () => { const n = P.make(a.id), fills = k => k === 'VSE' || k === 'CLIP' || k === 'PHOTO', same = n.kind === o.kind || fills(n.kind) === fills(o.kind);
       const keep = same ? { start: o.start, end: o.end, layer: o.layer, blend: o.blend } : { layer: o.layer };
-      Object.assign(n, keep, { id: o.id, visible: o.visible, color: o.color, react: o.react, fadeIn: o.fadeIn, fadeOut: o.fadeOut, wipeIn: o.wipeIn, ease: o.ease });
+      Object.assign(n, keep, { id: o.id, visible: o.visible, color: o.color, patch: o.patch || [], react: o.react, fadeIn: o.fadeIn, fadeOut: o.fadeOut, wipeIn: o.wipeIn, ease: o.ease });
       if (n.kind === o.kind) Object.assign(n, { speed: o.speed, spin: o.spin, style: o.style, text: o.text, font: o.font, clipLook: o.clipLook, clipFps: o.clipFps });
       scene().objects.splice(scene().objects.indexOf(o), 1, n); });
     DO.video_dialog({}); focusSoon('swap');
@@ -213,6 +282,49 @@ function thingKeys(ev, o) {
 }
 
 const pose = () => (H.ui.vid_pose_mode === 'end' ? 'end' : 'start');
+function modular(o) {
+  const N = root.S88NewSchool, routes = Array.isArray(o.patch) ? o.patch : [], tracks = H.song().tracks;
+  const names = Object.fromEntries(tracks.map((t, i) => [String(i), (i + 1) + ' · ' + t.name]));
+  const save = list => act({ do: 'video_thing_set', id: o.id, field: 'patch', value: list, label: 'NEW SCHOOL' });
+  // Cable positions use the same fixed spacing as the two socket banks.
+  const outputs = Object.keys(N.signals), inputs = Object.keys(N.ports).filter(x => x !== 'RATE' || o.kind === 'CLIP');
+  const rack = h('div.ns-rack'), cords = h('canvas', { width: 240, height: 360, 'aria-hidden': 'true' });
+  const ctx = cords.getContext('2d'), colors = ['#ffbc52','#72e7d1','#ff7877','#b49aff','#aade71','#79b9ff'];
+  routes.forEach((r, i) => {
+    const y = outputs.indexOf(r.signal) * 60 + 30, z = inputs.indexOf(r.port) * 60 + 30;
+    if (y < 0 || z < 0) return;
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.bezierCurveTo(50,y + 50 + i * 5,190,z + 50 + i * 5,240,z);
+    ctx.lineWidth = 10; ctx.strokeStyle = '#111b'; ctx.stroke();
+    ctx.lineWidth = 6; ctx.strokeStyle = colors[i]; ctx.stroke();
+  });
+  let source = '';
+  const bank = (items, left) => h('div.ns-bank', null, ...items.map(key => {
+    const label = (left ? N.signals : N.ports)[key];
+    const jack = h('button', { type:'button', 'aria-label': label + (left ? ' output' : ' input'), disabled: routes.length >= 6,
+      onclick: () => {
+        if (left) {
+          source = key;
+          for (const b of jack.parentNode.children) b.setAttribute('aria-pressed', String(b === jack));
+          rack.classList.add('plugging');
+        } else if (source) save([...routes, { track:routes.at(-1)?.track || 0, signal:source, port:key, amount:key === 'GATE' ? 100 : 65 }]);
+        else K.announce('Choose an output on the left first');
+      } }, label);
+    return jack;
+  }));
+  rack.append(bank(outputs,true),cords,bank(inputs,false));
+  const rows = routes.map((r, i) => {
+    const set = (key, num = false) => val => save(routes.map((a, j) => i === j ? { ...a, [key]: num ? Number(val) : val } : a));
+    const jack = (name, map, value, update) => choose(name + ' ' + (i + 1), Object.keys(map), String(value), update, map);
+    return h('div.ns-row', { style: { borderLeft: '3px solid ' + colors[i], paddingLeft: '6px' } },
+      jack('Track', names, r.track, set('track', true)), jack('Output', N.signals, r.signal, set('signal')),
+      jack('Input', Object.fromEntries(inputs.map(k => [k, N.ports[k]])), r.port, set('port')),
+      h('label.vd-pick', null, h('span.vd-lbl', null, 'Depth'), h('input', { type: 'range', min: -100, max: 100, value: r.amount, onchange: e => set('amount', true)(e.target.value) })),
+      h('button', { title: 'Unplug', 'aria-label': 'Unplug ' + (i + 1), onclick: () => save(routes.filter((_, j) => j !== i)) }, '×'));
+  });
+  return h('section.ns', { 'aria-label': 'New School' },
+    h('div.ns-title', null, 'NEW SCHOOL', h('button', { disabled: routes.length >= 6, onclick: () => save([...routes, { track: 0, signal: 'FALL', port: routes.length ? 'SCAN' : 'SCALE', amount: 65 }]) }, '+ Patch')),
+    rack, h('small', null, 'Choose an output, then an input.'), ...rows);
+}
 function settings() {
   if (H.ui.vid_part === 'change' && sel() > 0) return changeSettings();
   const o = thing(); if (!o) return sceneSettings();
@@ -222,12 +334,12 @@ function settings() {
   for (const [name, f, lo, hi, def] of [['ACROSS', 'x', 0, 100, 50], ['DOWN', 'y', 0, 100, 50], ['SIZE', 'scale', 10, 300, 100], ['TURN', 'rot', -180, 180, 0], ['STRENGTH', 'opacity', 0, 100, 100]]) slide(place, name, at[f], lo, hi, def, n => { thing()[pose()][f] = n; });
   if (k === 'VSE') slide(tune, 'SPEED', o.speed, 0, 255, 64, n => { thing().speed = n; });
   if (k === 'SOLID3D') slide(tune, 'SPIN', o.spin, -240, 240, 45, n => { thing().spin = n; });
-  if (k === 'CLIP' && !o.clipBeat) slide(tune, 'SPEED', o.clipFps, 2, 30, 12, n => { thing().clipFps = n; }, 'SPEED', v => v + ' a second');
+  if (k === 'CLIP' && !o.clipBeat && !o.tapePrint) slide(tune, 'SPEED', o.clipFps, 2, 30, 12, n => { thing().clipFps = n; }, 'SPEED', v => v + ' a second');
   slide(tune, 'FADE IN', o.fadeIn, 0, 16, 0, n => { thing().fadeIn = n; }, 'FADE IN', v => v + ' beats');
   slide(tune, 'FADE OUT', o.fadeOut, 0, 16, 0, n => { thing().fadeOut = n; }, 'FADE OUT', v => v + ' beats');
   const E = VE(), solid = /3D$/.test(k) || ['BOX', 'CIRCLE', 'STAR', 'POLY'].includes(k);
   more.append(tune, h('div.vd-picks', null,
-    solid ? choose('Drawn', E.STYLE_MODES, o.style, set('style', 'DRAWN'), { FILL: 'Filled', WIRE: 'Wire', NEON: 'Neon', OUTLINE: 'Outline' }) : null,
+    solid ? choose('Drawn', /3D$/.test(k) ? E.STYLE_MODES : E.STYLE_MODES.slice(0,4), o.style, set('style', 'DRAWN'), { FILL: 'Filled', WIRE: 'X-ray wire', NEON: 'Neon', OUTLINE: 'Outline', HIDDEN:'Hidden lines', POSTER:'Four tones', CHROME:'Chrome bands' }) : null,
     choose('With the sound', E.REACT_MODES, o.react, set('react', 'WITH THE SOUND'), { OFF: 'Nothing', SCALE: 'Grows', GLOW: 'Glows', SPIN: 'Turns', OPAC: 'Brightens' }),
     choose('Over what is behind', E.BLEND_MODES, o.blend, set('blend', 'BLEND'), { NORMAL: 'Covers it', ADD: 'Adds light', SCREEN: 'Adds light softly', MULTIPLY: 'Darkens', DIFFERENCE: 'Turns it over' }),
     choose('Comes in', E.WIPE_IN_MODES, o.wipeIn, set('wipeIn', 'COMES IN'), { NONE: 'At once', LEFT: 'From the left', RIGHT: 'From the right', UP: 'From below', DOWN: 'From above', IRIS: 'As an iris', BLINDS: 'As blinds' }),
@@ -235,6 +347,8 @@ function settings() {
   return [
     h('div.vd-head', null, h('h2', null, o.name), h('div.vd-tools.k-rove', { role: 'toolbar', 'aria-label': 'This thing' }, sq('up', 'Forward, over the others', { do: 'video_thing_order', dir: 1 }), sq('down', 'Back, behind the others', { do: 'video_thing_order', dir: -1 }), sq('dup', 'Another like it', { do: 'video_thing_copy' }), sq('trash', 'Take it out', { do: 'video_thing_remove' }))),
     h('button.vd-swap', { 'data-key': 'swap', 'aria-haspopup': 'dialog', onclick: () => DO.video_dialog({ open: 'swap' }) }, P.img({ k: 'thing', i: sel(), id: o.id }), h('span', null, h('small', null, ico(P.iconOf(o), 18), P.kindOf(o)), 'CHANGE')),
+    modular(o),
+    h('a.p-btn', { href: '#/open/lab/videotape' }, 'Open Videotape Lab'),
     k === 'TEXT' || k === 'LYRICS' ? h('div.vd-picks', null, words(k === 'TEXT' ? 'Words' : 'If nothing is sung', o.text, set('text', 'WORDS'), v => { thing().text = v; }), choose('Face', E.FONT_MODES, o.font, set('font', 'FACE')), choose('Look', E.LOOK_MODES, o.look, set('look', 'LOOK'), P.LOOKS), k === 'LYRICS' ? choose('Set as', E.LYRIC_STYLES, o.lyricStyle, set('lyricStyle', 'LYRICS')) : null) : null,
     k === 'CLIP' ? h('div.vd-picks', null, choose('Look', E.CLIP_LOOKS, o.clipLook, set('clipLook', 'LOOK'), { RAW: 'As filmed', TINT: 'Tinted', VHS: 'Tape', KALEID: 'Kaleidoscope', DUOTONE: 'Two colours' }), choose('Plays', ['fwd', 'rev', 'ping'], o.clipPing ? 'ping' : o.clipRev ? 'rev' : 'fwd', v => edit('PLAYS', () => { const t = thing(); t.clipPing = v === 'ping'; t.clipRev = v === 'rev'; }), { fwd: 'Forward', rev: 'Backward', ping: 'There and back' })) : null,
     fills && k !== 'VSE' ? null : swatches('Colour', E.SWATCH_COLORS, o.color, set('color', 'COLOUR')),
@@ -259,8 +373,13 @@ function sceneSettings() {
   const sc = scene(), i = sel(), n = scenes().length;
   return [
     h('div.vd-head', null, h('h2', null, 'Scene ' + (i + 1)), h('div.vd-tools.k-rove', { role: 'toolbar', 'aria-label': 'This scene' }, sq('left', 'Earlier', { do: 'video_scene_move', dir: -1 }, { disabled: i === 0 }), sq('right', 'Later', { do: 'video_scene_move', dir: 1 }, { disabled: i === n - 1 }), sq('dup', 'Another like it', { do: 'video_scene_copy' }), sq('trash', 'Take it out', { do: 'video_scene_remove' }, { disabled: n < 2 }))),
+    linked() ? group('Linked to music · edits affect both', h('button.p-btn', { onclick: DO.video_repeat }, 'Repeat section'), h('button.p-btn', { onclick: DO.video_private }, H.song().sections[i].picture ? 'Use shared picture' : 'This time only')) :
+      h('button.p-btn', { disabled: !H.song().sections.length, onclick: DO.video_link, title: 'Fit pictures to the music. Repeated scenes share the first picture.' }, 'Follow music scenes'),
+    h('button.p-btn', { onclick: DO.video_school, title:'Add a patched 3D ring to this scene' }, '+ New School'),
+    h('a.p-btn', { href: '#/open/lab/videotape' }, 'Videotape Lab'),
+    h('div.vd-picks', null, h('a.p-btn', { href:'#/open/lab/film' }, 'Film Lab'), h('a.p-btn', { href:'#/open/lab/glitch' }, 'Glitch Lab')),
     words('Name', sc.name, v => act({ do: 'video_scene_set', field: 'name', value: v.trim().slice(0, 28) || 'Scene ' + (i + 1), label: 'SCENE NAME' })),
-    group('Length', h('div.vd-step', null, h('button', { 'data-key': 'less', 'aria-label': 'A bar shorter', disabled: barsOf(sc) < 2, onclick: () => act({ do: 'video_scene_bars', delta: -1 }) }, '−'), h('output', { 'aria-live': 'polite' }, lengthOf(sc)), h('button', { 'data-key': 'longer', 'aria-label': 'A bar longer', disabled: barsOf(sc) > 31, onclick: () => act({ do: 'video_scene_bars', delta: 1 }) }, '+'))),
+    group('Length', h('div.vd-step', null, h('button', { 'data-key': 'less', 'aria-label': 'A bar shorter', disabled: barsOf(sc) < 2, onclick: () => act({ do: 'video_scene_bars', delta: -1 }) }, '−'), h('output', { 'aria-live': 'polite' }, lengthOf(sc)), h('button', { 'data-key': 'longer', 'aria-label': 'A bar longer', disabled: linked() ? H.song().sections[i].bars >= 256 : barsOf(sc) > 31, onclick: () => act({ do: 'video_scene_bars', delta: 1 }) }, '+'))),
     swatches('Background', VE().BG_COLORS, sc.bg, v => act({ do: 'video_scene_set', field: 'bg', value: v, label: 'BACKGROUND' })),
   ];
 }
@@ -290,7 +409,7 @@ function drawDesk(el) {
   const part = (name, node, sig, make) => { sig = JSON.stringify(sig); if (st.sig[name] === sig) return; st.sig[name] = sig; const top = node.scrollTop, left = node.scrollLeft; node.replaceChildren(...make().filter(Boolean)); node.scrollTop = top; node.scrollLeft = left; };
   part('strip', st.strip, [sel(), ui.vid_part, scenes().map(s => [s.id, s.name, s.bars, s.trans.mode])], strip);
   part('list', st.list, [sel(), ui.vid_sel_obj, ui.vid_part, sc.layers.map(l => l.mute), sc.objects.map(o => [o.id, o.name, o.layer, o.visible, P.idOf(o)])], list);
-  part('set', st.set, [sel(), scenes().length, ui.vid_sel_obj, ui.vid_part, pose(), thing() || [sc.name, sc.bars, sc.bg], ui.vid_part && sc.trans], settings);
+  part('set', st.set, [sel(), linked(), !!H.song().sections[sel()]?.picture, H.song().tracks.map(t => t.name), scenes().length, ui.vid_sel_obj, ui.vid_part, pose(), thing() || [sc.name, sc.bars, sc.bg], ui.vid_part && sc.trans], settings);
   const on = ui.vid_sync_playhead !== false; st.follow.setAttribute('aria-pressed', on ? 'true' : 'false'); st.follow.className = 'p-btn t-green' + (on ? ' active' : '');
   if (st.place && st.place.setInfoValue && !st.place.classList.contains('dragging')) st.place.setInfoValue(Math.round((ui.vid_scrub || 0) * 100));
   P.refresh(el); refocus(el, was);
@@ -395,9 +514,17 @@ function lyrics(s, barFloat) {
 root.S88Video = {
   lyrics,
   /** another video in this one's place, as one step of undo */
-  replace(label, next) { H.ui.vid_sel_scene = 0; H.ui.vid_sel_obj = ''; edit(label, p => { for (const k of Object.keys(p)) delete p[k]; Object.assign(p, copy(next)); }); },
-  host(o) { H = o; P.host({ scenes, playing: () => H.playing(), at: sel }); H.Doc.listeners.push(onDoc); },
-  act, addPhoto, onFrame, order, play,
+  replace(label, next) { if (linked()) return link(next); H.ui.vid_sel_scene = 0; H.ui.vid_sel_obj = ''; edit(label, p => { for (const k of Object.keys(p)) delete p[k]; Object.assign(p, copy(next)); }); },
+  host(o) { H = o; if (H.song()?.film) H.runtime.proj = VE().filmProject(H.song()); P.host({ scenes, playing: () => H.playing(), at: sel }); H.Doc.listeners.push(onDoc); },
+  wipe(i, mode, beats, amount = 1) {
+    if (i < 1 || !scenes()[i]) return;
+    edit('GLITCH WIPE', p => Object.assign(p.scenes[i].trans, { mode, beats, amount, rev:false }));
+  },
+  keepClip(i, clip) {
+    H.ui.vid_sel_scene = i;
+    edit('KEEP VIDEO CLIP', () => { scene().objects.push(clip); H.ui.vid_sel_obj = clip.id; });
+  },
+  project: () => H.project(), act, addPhoto, onFrame, order, play,
   /** what the SPL screens are told: rev changes with anything that is drawn from it */
   context() { const p = H.project(); if (p !== last) { last = p; rev++; setTimeout(() => P.refresh(), 0); } return { rev, scenes: p.scenes.map(s => ({ name: s.name, bars: barsOf(s) })), thing: thing() ? P.idOf(thing()) : '', mode: scenes().length ? scene().trans.mode : 'CUT' }; },
   /** the address of what is on the page, and back */

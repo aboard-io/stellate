@@ -13,6 +13,7 @@ It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole
 | The commands, the starting tables, the chords and drones to put on it | `ui/os/app/tape-table.js` |
 | Where the tape goes, and more of it (`stretch`, `zigzag`) | `ui/os/core/tape-path.js` |
 | The room, and the view of it | `ui/tape-room.js` |
+| The videotape beside it | `ui/videotape.js` |
 | The hand, and the settings under the picture | `ui/tape-table.js`, `ui/tape-table.css` |
 | A script | `ui/spl/examples/tape-table.spl` |
 | Tests | `tests/s88tape.cpp`, `tests/commands/tape-table.js`, `tests/browser/tape-table.mjs` |
@@ -118,6 +119,14 @@ finer, for the stretch in view), the logs' `turns`, the magnets' `swings`, the l
 
 With the keyboard, `,` and `.` go from one thing to the next, the arrows move it, `[` and `]` turn a log, and Delete takes a
 thing away. With less movement asked for, the view jumps in place of gliding and there is no dust.
+
+## Videotape Lab
+
+Open `#/open/lab/videotape` or press **Videotape** on the table. Choose a starting table, then record a chord or the song. Pick a source scene. Each monitor reads the source at the reel position minus its selected head position, wrapping at one lap. A and B are video taps at those positions regardless of the head's audio mode.
+
+The optional fourth argument to `tableMap` requests magnetic strength in place of audio peak. Both formats return five bytes per bin. Oxide, roughness and dirt occupy the first four bytes. The picture uses the map to vary brightness, displace scan lines and draw dropouts. Hold stops further damage. Start again restores the clean recording.
+
+**Keep clip** samples one lap of the mix at 64 points with the current wear map, head positions and mix setting. It places an 8 by 8 JPEG frame sheet in a CLIP object on the source scene. It plays over that scene's duration. This is a picture print. The audio still comes from the song. A later print is a separate object.
 
 ## In the song
 

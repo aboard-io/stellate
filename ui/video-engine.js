@@ -18,7 +18,7 @@ const VSE_GENS = [
 ];
 
 const BLEND_MODES = ['NORMAL', 'ADD', 'SCREEN', 'MULTIPLY', 'DIFFERENCE'];
-const STYLE_MODES = ['FILL', 'OUTLINE', 'NEON', 'WIRE'];
+const STYLE_MODES = ['FILL', 'OUTLINE', 'NEON', 'WIRE', 'HIDDEN', 'POSTER', 'CHROME'];
 const REACT_MODES = ['OFF', 'SCALE', 'GLOW', 'SPIN', 'OPAC'];
 const EASE_MODES = ['LINEAR', 'EASE IN', 'EASE OUT', 'SMOOTH', 'BOUNCE', 'STEP'];
 const WIPE_IN_MODES = ['NONE', 'LEFT', 'RIGHT', 'UP', 'DOWN', 'IRIS', 'BLINDS'];
@@ -60,6 +60,7 @@ const BUILTIN_CLIPS = [
   { id: 'f-countdown', name: 'COUNTDOWN', file: 'f-countdown.png', fps: 12 },
 ];
 
+const faults = ['ROW TEAR','BLOCK HOLD','SIGNAL SMEAR'];
 const TRANS_MODES = [
   { id: 'CUT', label: 'CUT', icon: '┃', cat: 'Cut' },
   { id: 'CROSSFADE', label: 'CROSSFADE', icon: '◐', cat: 'Fade' },
@@ -82,6 +83,7 @@ const TRANS_MODES = [
   { id: 'SPIRAL', label: 'SPIRAL', icon: '◌', cat: 'Shape' },
   { id: 'SLIDE L', label: 'SLIDE L', icon: '⇇', cat: 'Motion' },
   { id: 'ZOOM', label: 'ZOOM', icon: '⊕', cat: 'Motion' },
+  ...faults.map(id => ({id,label:id,icon:'▨',cat:'Glitch'})),
 ];
 
 const TRANS_BY_ID = Object.create(null);
@@ -418,6 +420,7 @@ function normalizeProject(raw) {
         bcol: (typeof t.bcol === 'string' && t.bcol) || '#55ddff',
         angle: clamp(Number(t.angle != null ? t.angle : 35), 0, 360),
         rev: !!t.rev,
+        amount: clamp(Number(t.amount ?? 1), 0, 1),
       },
       layers,
       objects,
@@ -435,6 +438,8 @@ function normalizeObject(o) {
   res.kind = kind;
   res.layer = clamp(Math.round(o && o.layer != null ? o.layer : def.layer), 0, 3);
   res.visible = !o || o.visible !== false;
+  if (res.patch) res.patch = Array.isArray(res.patch) ? res.patch.filter(r => r && Number.isInteger(r.track) && Number.isFinite(r.amount)).slice(0,6) : [];
+  if (res.tapePrint && (typeof res.tapePrint !== 'string' || !res.tapePrint.startsWith('data:image/jpeg;base64,'))) delete res.tapePrint;
   res.blend = BLEND_MODES.includes(res.blend) ? res.blend : 'NORMAL';
   res.style = STYLE_MODES.includes(res.style) ? res.style : 'FILL';
   res.react = REACT_MODES.includes(res.react) ? res.react : 'OFF';
@@ -478,6 +483,25 @@ function cloneScene(sc) {
   return c;
 }
 
+// The editable view is disposable. Linked pictures belong to musical scenes,
+// overrides and transitions to their occurrences, and timing to the arrangement.
+function filmProject(song) {
+  const film = song && song.film;
+  if (!film) return null;
+  if (!film.linked) return normalizeProject(JSON.parse(JSON.stringify(film)));
+  if (!song.sections.length) return null;
+  const scenes = song.sections.map((sec, i) => {
+    const sc = song.scenes.find(x => x.id === sec.scene);
+    const picture = sec.picture || sc?.picture || makeScene(i);
+    return { ...picture, name: sc?.name || picture.name, trans: sec.entrance || picture.trans };
+  });
+  const p = normalizeProject(JSON.parse(JSON.stringify({ master: film.master, scenes })));
+  p.scenes.forEach((sc, i) => {
+    const sec = song.sections[i];
+    sc.bars = sec.bars * (sec.repeat || 1);
+  });
+  return p;
+}
 function syncScenesToSong(proj, song) {
   if (!proj || !song || !Array.isArray(song.sections) || !song.sections.length) return proj;
   const secList = song.sections;
@@ -542,7 +566,7 @@ function ensureBuffers() {
 function arrived() { if (typeof CustomEvent === 'function') root.dispatchEvent(new CustomEvent('video-picture')); }
 function getPhoto(src) {
   if (!src) return null;
-  const key = src.startsWith('data:') ? src.slice(0, 80) + ':' + src.length : src;
+  const key = src;
   if (rt.photoCache.has(key)) return rt.photoCache.get(key);
   if (typeof Image === 'undefined') return null;
   const img = new Image();
@@ -946,6 +970,62 @@ function tryDrawVseChip(g, gen, speed, audio, nowMs, color) {
   drawVseProcedural(g, gen, rt.timeSec, audio, color);
 }
 
+// Pixel-centred triangle coverage with reciprocal depth. The line pass
+// consults the same depth buffer, including the far side of a hollow solid.
+let retro;
+function rasterSolid(g, mesh, proj, style, rgb, fov, size) {
+  if (!retro) {
+    const c = ensureCanvas(W,H), ctx = c.getContext('2d');
+    retro = {c,ctx,z:new Float32Array(W*H),image:ctx.createImageData(W,H)};
+  }
+  const {c,ctx,z,image} = retro, pixels = image.data;
+  pixels.fill(0); z.fill(0);
+  const near = .4, line = style === 'HIDDEN', centre = g.getTransform();
+  const project = v => [centre.e + v[3]*size*fov/(fov+v[5]), centre.f + v[4]*size*fov/(fov+v[5]), 1/(fov+v[5])];
+  const paint = (i,k) => {
+    for (let j=0;j<3;j++) pixels[4*i+j] = rgb[j]*Math.min(k,1)+Math.max(0,k-1)*250;
+    pixels[4*i+3]=255;
+  };
+  for (const face of mesh.faces) {
+    const poly=[];
+    for (let i=0;i<face.length;i++) {
+      const a=proj[face[i]], b=proj[face[(i+1)%face.length]];
+      if (a[5]+fov>=near) poly.push(project(a));
+      if ((a[5]+fov>=near)!==(b[5]+fov>=near)) {
+        const t=(near-fov-a[5])/(b[5]-a[5]);
+        poly.push(project(a.map((x,j)=>lerp(x,b[j],t))));
+      }
+    }
+    for (let j=2;j<poly.length;j++) {
+      const [x,y,d]=poly[0], [u,v,e]=poly[j-1], [r,s,f]=poly[j];
+      const det=(u-x)*(s-y)-(v-y)*(r-x); if(Math.abs(det)<1e-6) continue;
+      const l=Math.max(0,Math.floor(Math.min(x,u,r))), h=Math.min(W-1,Math.ceil(Math.max(x,u,r)));
+      const slope=((e-d)*(r-x)-(f-d)*(u-x))/det*size;
+      const shade=clamp(.5+slope,0,1);
+      const tone=style==='CHROME' ? .23+1.5*Math.pow(Math.cos(5.6*shade+.5),8) : [.19,.42,.73,1.12][Math.round(shade*3)];
+      for(let py=Math.max(0,Math.floor(Math.min(y,v,s)));py<=Math.min(H-1,Math.ceil(Math.max(y,v,s)));py++) {
+        for(let px=l;px<=h;px++) {
+          const a=((px+.5-x)*(s-y)-(py+.5-y)*(r-x))/det;
+          const b=((py+.5-y)*(u-x)-(px+.5-x)*(v-y))/det;
+          if(a<0||b<0||a+b>1) continue;
+          const i=py*W+px, depth=d+a*(e-d)+b*(f-d);
+          if(depth<=z[i]) continue;
+          z[i]=depth; paint(i,line ? .075 : tone);
+        }
+      }
+    }
+  }
+  if (line) for(const [a,b] of mesh.edges) {
+    if(proj[a][5]+fov<near||proj[b][5]+fov<near) continue;
+    const [x,y,d]=project(proj[a]),[u,v,e]=project(proj[b]);
+    const n=Math.ceil(Math.max(Math.abs(x-u),Math.abs(y-v)))||1;
+    for(let j=0;j<=n;j++) {
+      const px=Math.floor(lerp(x,u,j/n)),py=Math.floor(lerp(y,v,j/n)),i=py*W+px;
+      if(px>=0&&py>=0&&px<W&&py<H&&lerp(d,e,j/n)+.003>=z[i]) paint(i,1);
+    }
+  }
+  ctx.putImageData(image,0,0); g.save(); g.resetTransform(); g.drawImage(c,0,0); g.restore();
+}
 function draw3DMesh(g, obj, p, glow, timeSec) {
   const mesh = getMesh(obj.kind, obj);
   const spinDeg = obj.kind === 'SOLID3D' ? ((obj.spin != null ? Number(obj.spin) : 45) * (timeSec || 0)) : 0;
@@ -963,10 +1043,11 @@ function draw3DMesh(g, obj, p, glow, timeSec) {
     const y2 = vy * cx - z1 * sx, z2 = vy * sx + z1 * cx;
     const x3 = x1 * cz - y2 * sz, y3 = x1 * sz + y2 * cz;
     const k = fov / Math.max(0.8, fov + z2);
-    return [x3 * size * k, y3 * size * k, z2, x3, y2, z2];
+    return [x3 * size * k, y3 * size * k, z2, x3, y3, z2];
   });
 
   const [cr, cg, cb] = hexToRgb(obj.color);
+  if (['HIDDEN','POSTER','CHROME'].includes(obj.style)) return rasterSolid(g,mesh,proj,obj.style,[cr,cg,cb],fov,size);
   if (obj.style === 'WIRE' || obj.style === 'OUTLINE' || obj.style === 'NEON') {
     g.strokeStyle = obj.color || '#55ddff';
     g.lineWidth = obj.style === 'NEON' ? 1.8 : 1.05;
@@ -1041,12 +1122,12 @@ function drawClipObject(g, obj, p, audio, nowMs) {
       if (vid.paused) try { vid.play().catch(() => {}); } catch (_) {}
     }
   } else {
-    const img = getClipImage(obj.clip || 'cat.png');
+    const img = obj.tapePrint ? getPhoto(obj.tapePrint) : getClipImage(obj.clip || 'cat.png');
     if (img && img.complete && img.naturalWidth > 0) {
       const fps = clamp(Number(obj.clipFps != null ? obj.clipFps : 12), 2, 30);
       const bpm = (audio && audio.bpm) || 120;
       const effFps = obj.clipBeat ? clamp((bpm / 60) * 4, 2, 30) : fps;
-      let rawIdx = Math.floor(((nowMs || 0) * 0.001) * effFps);
+      let rawIdx = p.frame ?? Math.floor(((nowMs || 0) * 0.001) * effFps);
       let frameIdx;
       if (obj.clipPing) {
         const cyc = rawIdx % 126;
@@ -1517,7 +1598,18 @@ function renderSceneTo(g, sc, localFrac, audio, nowMs, lyricsState, showAutoLyri
     for (const o of objs) {
       if (o.kind === 'LYRICS') hasLyricsObj = true;
       const p = evalObject(o, sc, localFrac, audio);
-      drawObject(g, o, p, audio, nowMs, lyricsState);
+      if (o.tapePrint) {
+        const phase = o.loopBars > 0 ? (localFrac * sc.bars / o.loopBars) % 1 : localFrac;
+        p.frame = Math.min(63, Math.floor(phase * 64));
+      }
+      root.S88NewSchool?.patch(p, o.patch, audio.cv);
+      if (p.opacity <= .005) continue;
+      const draw = ctx => drawObject(ctx, o, p, audio, nowMs, lyricsState);
+      g.save();
+      if (p.light) g.filter = 'brightness(' + Math.max(0, 1 + p.light) + ') drop-shadow(0 0 5px ' + o.color + ')';
+      if (p.scan != null) root.S88NewSchool.raster(g, draw, p, o.color);
+      else draw(g);
+      g.restore();
     }
     g.restore();
   }
@@ -1527,6 +1619,32 @@ function renderSceneTo(g, sc, localFrac, audio, nowMs, lyricsState, showAutoLyri
   g.restore();
 }
 
+// Time-addressed faults. Each block has a fixed switching point. The
+// transient distortion peaks halfway through a wipe and vanishes at both ends.
+function fault(g, a, b, mode, t, amount = 1, phase = t) {
+  if (t <= 0 || t >= 1) { g.drawImage(t <= 0 ? a : b,0,0); return; }
+  const block = mode === 'BLOCK HOLD', smear = mode === 'SIGNAL SMEAR';
+  const h = block ? 18 : smear ? 3 : 6, w = block ? 24 : W;
+  const hash = n => { const f = Math.sin(n * 33.37 + 17) * 4381; return f - Math.floor(f); };
+  const power = 4 * t * (1-t) * amount;
+  for (let y=0; y<H; y+=h) for (let x=0; x<W; x+=w) {
+    const k = y * W + x, when = hash(k) * .55 + .45 * (block ? x/W : y/H);
+    const src = when <= t ? b : a;
+    const d = Math.round(power * (hash(k + Math.floor(phase * 12)) - .5) * (block ? 48 : 128));
+    if (smear) {
+      const n = Math.round(power * (30 + 120 * hash(k))), start = Math.min(W-n-1, Math.floor(hash(k+5)*(W-n)));
+      g.drawImage(src,0,y,W,h,0,y,W,h);
+      if (n) g.drawImage(src,start,y,1,h,start,y,n,h);
+    } else if (block) {
+      const dx = Math.max(0, Math.min(W-w,x+d));
+      g.drawImage(src,dx,y,w,h,x,y,w,h);
+    } else {
+      const dx = (d+W)%W;
+      g.drawImage(src,dx,y,W-dx,h,0,y,W-dx,h);
+      if (dx) g.drawImage(src,0,y,dx,h,W-dx,y,dx,h);
+    }
+  }
+}
 function compositeTransition(outCtx, cvsA, cvsB, trans, progress) {
   const t = clamp(progress, 0, 1);
   const mode = (trans && trans.mode) || 'CROSSFADE';
@@ -1538,7 +1656,8 @@ function compositeTransition(outCtx, cvsA, cvsB, trans, progress) {
   outCtx.globalCompositeOperation = 'source-over';
   outCtx.globalAlpha = 1;
 
-  if (mode === 'CUT') {
+  if (faults.includes(mode)) fault(outCtx,fromCvs,toCvs,mode,eff,trans.amount ?? 1);
+  else if (mode === 'CUT') {
     outCtx.drawImage(t < 0.5 ? cvsA : cvsB, 0, 0);
   } else if (mode === 'CROSSFADE') {
     outCtx.drawImage(cvsA, 0, 0);
@@ -1722,8 +1841,10 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
   const GPU = root.S88VideoGPU;
   let gpuRes = null;
   if (GPU && GPU.composeFrame) {
-    gpuRes = GPU.composeFrame(rt.bufA, state.inTrans ? rt.bufB : null, {
-      inTrans: state.inTrans,
+    const pre = state.inTrans && faults.includes(state.trans.mode);
+    if (pre) compositeTransition(rt.ctxM, rt.bufA, rt.bufB, state.trans, state.transProg);
+    gpuRes = GPU.composeFrame(pre ? rt.bufM : rt.bufA, state.inTrans && !pre ? rt.bufB : null, {
+      inTrans: state.inTrans && !pre,
       trans: state.trans,
       progress: state.transProg || 0,
       master,
@@ -1813,7 +1934,7 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
 function sceneReady(sc) {
   let ok = true;
   for (const o of (sc.objects || [])) {
-    const img = o.kind === 'PHOTO' ? getPhoto(o.photo) : o.kind === 'CLIP' && !o.clipUrl ? getClipImage(o.clip || 'cat.png') : null;
+    const img = o.kind === 'PHOTO' ? getPhoto(o.photo) : o.kind === 'CLIP' && !o.clipUrl ? (o.tapePrint ? getPhoto(o.tapePrint) : getClipImage(o.clip || 'cat.png')) : null;
     if (img && !img.complete) ok = false;
     if (o.kind === 'VSE') {
       const GPU = root.S88VideoGPU, X = root.S88Vse;
@@ -1823,7 +1944,7 @@ function sceneReady(sc) {
   return ok;
 }
 /** draw a scene as it is at `frac` of its length, its clock at `sec`. false: a picture it needs has not come yet */
-function still(canvas, sc, frac, sec) {
+function still(canvas, sc, frac, sec, cv) {
   if (!sceneReady(sc)) return false;
   ensureBuffers();
   const was = rt.timeSec, tick = rt.vseLastTick;
@@ -1831,7 +1952,7 @@ function still(canvas, sc, frac, sec) {
   try {
     const g = canvas.getContext('2d');
     if ((sc.objects || []).some(o => o.kind === 'VSE')) { rt.vseLastTick = -1e9; rt.vseLastGen = ''; }
-    renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: null, bpm: 120 }, sec * 1000, null, false);
+    renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: null, bpm: 120, cv }, sec * 1000, null, false);
   } finally { rt.timeSec = was; rt.vseLastTick = tick; rt.vseLastGen = ''; }
   return true;
 }
@@ -2039,7 +2160,7 @@ root.S88VideoEngine = {
   CLIP_LOOKS,
   LYRIC_STYLES,
   BUILTIN_CLIPS,
-  TRANS_MODES,
+  TRANS_MODES, faults, fault,
   OBJ_KINDS,
   SWATCH_COLORS,
   BG_COLORS,
@@ -2052,7 +2173,7 @@ root.S88VideoEngine = {
   composeVideoForSong,
   normalizeProject,
   normalizeObject,
-  syncScenesToSong,
+  filmProject, syncScenesToSong,
   totalBars,
   evalObject,
   resolveAtBar,

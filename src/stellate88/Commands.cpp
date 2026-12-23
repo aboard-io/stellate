@@ -382,9 +382,9 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         if (wornFull()) return "FULL";
         return tableTape();
     } // (to save it: song.tapeTable.tape, the worn tape written)
-    if (cmd == "tableMap") { // (bins, from, to) -> the tape from one place to another (0..1: all of it), 5 bytes a part, base64: oxide left and right, roughness, dirt, level
+    if (cmd == "tableMap") { // (bins, from, to, video) -> the tape from one place to another (0..1: all of it), 5 bytes a part, base64: oxide left and right, roughness, dirt, level (remaining magnetism for video)
         std::vector<uint8_t> b(size_t(std::clamp(I(0, 512), 16, 4096)) * 5);
-        eng->tapeTable().map(int(b.size() / 5), b.data(), std::clamp(D(1, 0), -1., 2.), std::clamp(D(2, 1), -1., 2.));
+        eng->tapeTable().map(int(b.size() / 5), b.data(), std::clamp(D(1, 0), -1., 2.), std::clamp(D(2, 1), -1., 2.), I(3, 0) != 0);
         return base64Encode(b.data(), b.size());
     }
     if (cmd == "tableBark") { // (kind, points) -> the height of a bark round its log, 0..1, each side

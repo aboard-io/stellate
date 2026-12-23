@@ -163,7 +163,7 @@ public:
     std::atomic<TapeReel*> holds { nullptr }, waits { nullptr }; // (what the audio thread still has)
     bool active() const { return reel != nullptr || next != nullptr || air.busy(); }
     // the tape in `bins` parts of 5 bytes: oxide left and right, roughness, dirt, level (0..255)
-    void map(int bins, uint8_t* out, double from = 0, double to = 1) const; // (of the reel from one place to another, 0..1)
+    void map(int bins, uint8_t* out, double from = 0, double to = 1, bool video = false) const; // (of the reel from one place to another, 0..1)
     // the height of a bark round its log, 0..1, `side` 0 or 1
     static float bark(int kind, double turn, int side);
     static double lossFrames(double microns, double speed, double sr) { return microns * 1e-4 / speed * sr; } // a gap, in frames of tape
