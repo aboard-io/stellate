@@ -192,8 +192,7 @@ the engine's. The wasm build (these are native numbers).
 3. **More than two outputs from a rack**: SEND to another track or a bus, lined up as a group is.
 4. **Line up the sends**, so a DRIVE send can sit under its dry sound.
 5. **Measure the list above**, stolen voices and mono fold-down first.
-6. **The Studio's drawn EQ curve** (`ui/spl-ui.js`) is a sketch, not the filter's response. Draw the real one.
-7. **Set the DSP prices again**, with the songs checked.
+6. **Set the DSP prices again**, with the songs checked.
 
 ## Only listening settles
 

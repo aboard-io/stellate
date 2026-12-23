@@ -715,6 +715,11 @@ target_compile_definitions(s88mixmeasure PRIVATE S88_MIX_STATUS)
 add_executable(s88chain tools/chain_audit.cpp)
 target_link_libraries(s88chain PRIVATE s88_engine)
 
+# The strip EQ's response, measured, for the test of the curve the Studio draws (tests/eq-curve.test.mjs):
+# build/s88eqpoints > tests/fixtures/eq-response.json
+add_executable(s88eqpoints tools/eq_points.cpp src/stellate88/Eq.cpp)
+target_link_libraries(s88eqpoints PRIVATE s88_musl_math)
+
 # The ISD-88's converter, measured (spec section 20): the ladder's THD, the clock's aliasing, the filter, determinism
 add_executable(s88dac tests/s88dac.cpp)
 target_link_libraries(s88dac PRIVATE s88_engine)

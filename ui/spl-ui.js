@@ -15792,38 +15792,12 @@ function fmtEqDb(db) {
   return (r > 0 ? '+' : '') + (Math.abs(r) < 0.05 ? '0' : r.toFixed(Math.abs(r) % 1 === 0 ? 0 : 1)) + 'dB';
 }
 
-function eqResponseDb(eq, hz) {
-  let db = 0;
-  const cutV = Number(eq.cut) || 0;
-  if (cutV > 0) {
-    const fc = M.eqCutHz ? M.eqCutHz(cutV) : 80;
-    if (fc > 0) {
-      const r = fc / Math.max(1, hz);
-      const r4 = r * r * r * r;
-      db -= 10 * Math.log10(1 + r4);
-    }
-  }
-  const dbLow = M.eqDb ? M.eqDb(eq.low != null ? eq.low : 64) : 0;
-  const fLow = M.eqLowHz ? M.eqLowHz(eq.lowF != null ? eq.lowF : 64) : 100;
-  if (Math.abs(dbLow) > 0.05) {
-    const w = 1 / (1 + Math.pow(hz / Math.max(1, fLow), 2));
-    db += dbLow * w;
-  }
-  const dbMid = M.eqDb ? M.eqDb(eq.mid != null ? eq.mid : 64) : 0;
-  const fMid = M.eqMidHz ? M.eqMidHz(eq.midF != null ? eq.midF : 55) : 1000;
-  const qMid = Math.max(0.25, M.eqQ ? M.eqQ(eq.midQ != null ? eq.midQ : 51) : 1);
-  if (Math.abs(dbMid) > 0.05) {
-    const ld = Math.log2(Math.max(1, hz) / Math.max(1, fMid));
-    const bell = Math.exp(-ld * ld * Math.pow(qMid * 1.45, 2));
-    db += dbMid * bell;
-  }
-  const dbHigh = M.eqDb ? M.eqDb(eq.high != null ? eq.high : 64) : 0;
-  const fHigh = M.eqHighHz ? M.eqHighHz(eq.highF != null ? eq.highF : 90) : 8000;
-  if (Math.abs(dbHigh) > 0.05) {
-    const w = 1 / (1 + Math.pow(Math.max(1, fHigh) / Math.max(1, hz), 2));
-    db += dbHigh * w;
-  }
-  return clamp(db, -22, 16);
+const eqRate = () => (M.sampleRate ? M.sampleRate() : 48000);
+
+// the response as the engine has it (M.eqPoints, at the engine's rate), as a line across the picture. An EQ switched off is
+// drawn as it would be on, and dimmed
+function eqLinePath(eq, w, h) {
+  return 'M ' + M.eqPoints(Object.assign({}, eq, { on: 1 }), eqRate()).map(([u, db]) => (8 + u * (w - 16)).toFixed(2) + ',' + eqDbToY(db, h).toFixed(2)).join(' L ');
 }
 
 function readEqForTarget(targetId) {
@@ -15882,7 +15856,7 @@ function writeEqForTarget(targetId, nextEq, quiet, label) {
 function drawEqSvg(svg, eqObj, activeBand) {
   if (!svg) return;
   const eq = Object.assign({}, EQ_DEF_OBJ(), eqObj || {});
-  const eqSig = `${eq.on !== 0 && eq.on !== false ? 1 : 0}|${eq.cut ?? 0}|${eq.low ?? 64}|${eq.lowF ?? 64}|${eq.mid ?? 64}|${eq.midF ?? 55}|${eq.midQ ?? 51}|${eq.high ?? 64}|${eq.highF ?? 90}|${activeBand ?? ''}`;
+  const eqSig = `${eq.on !== 0 && eq.on !== false ? 1 : 0}|${eq.cut ?? 0}|${eq.low ?? 64}|${eq.lowF ?? 64}|${eq.mid ?? 64}|${eq.midF ?? 55}|${eq.midQ ?? 51}|${eq.high ?? 64}|${eq.highF ?? 90}|${eqRate()}|${activeBand ?? ''}`;
   if (svg.dataset.eqSig === eqSig) return;
   svg.dataset.eqSig = eqSig;
   const vb = (svg.getAttribute('viewBox') || '0 0 224 76').trim().split(/\s+/).map(Number);
@@ -15892,17 +15866,7 @@ function drawEqSvg(svg, eqObj, activeBand) {
   const isOn = eq.on !== 0 && eq.on !== false;
   svg.classList.toggle('bypass', !isOn);
 
-  const n = 64;
-  const pts = [];
-  for (let i = 0; i <= n; i++) {
-    const u = i / n;
-    const hz = 20 * Math.pow(1000, u);
-    const db = eqResponseDb(eq, hz);
-    const x = 8 + u * (w - 16);
-    const y = eqDbToY(db, h);
-    pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-  }
-  const lineD = 'M ' + pts.join(' L ');
+  const lineD = eqLinePath(eq, w, h);
   const fillD = `${lineD} L ${(w - 8).toFixed(1)},${yMid.toFixed(1)} L 8,${yMid.toFixed(1)} Z`;
   const ln = svg.querySelector('.raw-eq-line');
   const fl = svg.querySelector('.raw-eq-fill');
@@ -17897,16 +17861,6 @@ function drawAllModulatedInfosliders(nowMs) {
     const vb = (svg.getAttribute('viewBox') || '0 0 224 76').trim().split(/\s+/).map(Number);
     const w = vb[2] || 224;
     const h = vb[3] || 76;
-    const nPts = 64;
-    const pts = [];
-    for (let i = 0; i <= nPts; i++) {
-      const u = i / nPts;
-      const hz = 20 * Math.pow(1000, u);
-      const db = eqResponseDb(modEq, hz);
-      const x = 8 + u * (w - 16);
-      const y = eqDbToY(db, h);
-      pts.push(x.toFixed(1) + ',' + y.toFixed(1));
-    }
     const ns = 'http://www.w3.org/2000/svg';
     if (!modLine) {
       modLine = document.createElementNS(ns, 'path');
@@ -17918,7 +17872,7 @@ function drawAllModulatedInfosliders(nowMs) {
       if (baseLn && baseLn.nextSibling) svg.insertBefore(modLine, baseLn.nextSibling);
       else svg.appendChild(modLine);
     }
-    modLine.setAttribute('d', 'M ' + pts.join(' L '));
+    modLine.setAttribute('d', eqLinePath(modEq, w, h));
     modLine.setAttribute('stroke', LFO_COLORS[primaryLfo] || '#1D5BFF');
     modLine.setAttribute('opacity', '0.92');
     ['low', 'mid', 'high'].forEach(band => {

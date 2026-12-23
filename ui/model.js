@@ -904,6 +904,65 @@ M.eqDb = v => v >= 64 ? (v - 64) / 63 * 15 : (v - 64) / 64 * 15;
 const eqLog = (v, lo, mid, hi, d) => v <= d ? lo * Math.pow(mid / lo, v / d) : mid * Math.pow(hi / mid, (v - d) / (127 - d));
 M.eqCutHz = v => v > 0 ? eqLog(v, 20, 100, 500, 64) : 0; // LOW CUT: 0 off, else the LOW shelf's scale (src/stellate88/Eq.h)
 M.eqLowHz = v => eqLog(v, 20, 100, 500, 64); M.eqMidHz = v => eqLog(v, 200, 1000, 8000, 55); M.eqQ = v => eqLog(v, 0.3, 1, 6, 51); M.eqHighHz = v => eqLog(v, 1500, 8000, 16000, 90);
+// the strip EQ's bands as the engine designs them (src/stellate88/Eq.cpp, line for line: change one and change the other;
+// tests/eq-curve.test.mjs holds this to what the engine does): g and k, and the mix m0 (input), m1 (band), m2 (low)
+/** @typedef {{ g: number, k: number, m0: number, m1: number, m2: number }} EqBand */
+/** @type {(b0: number, b1: number, b2: number, a1: number, a2: number) => EqBand} */
+const eqFromZ = (b0, b1, b2, a1, a2) => {
+  const dc = 1 + a1 + a2, ny = 1 - a1 + a2, gg = dc / ny, gk = 2 * (1 - a2) / ny, g = Math.sqrt(gg), k = gk / g, m0 = (b0 - b1 + b2) / ny;
+  return { g, k, m0, m1: (b0 - b2) * (1 + gk + gg) / (2 * g) - m0 * k, m2: (b0 + b1 + b2) / dc - m0 };
+};
+/** @type {(hz: number, q: number, db: number, sr: number) => EqBand} */
+const eqBell = (hz, q, db, sr) => { // matched to the analogue bell; a cut is its boost upside down
+  const fc = Math.min(hz, sr * 0.45), G = Math.pow(10, Math.abs(db) / 20), w0 = 2 * Math.PI * fc / sr, z = 1 / (2 * Math.sqrt(G) * q);
+  const e = Math.exp(-z * w0), r = Math.sqrt(Math.abs(z * z - 1)) * w0, a1 = -2 * e * (z <= 1 ? Math.cos(r) : Math.cosh(r)), a2 = e * e;
+  const p1 = Math.sin(w0 / 2) ** 2, p0 = 1 - p1, p2 = 4 * p0 * p1, x = sr / 2 / fc, u = (1 - x * x) ** 2, top = (u + x * x * G / (q * q)) / (u + x * x / (G * q * q));
+  const A0 = (1 + a1 + a2) ** 2, A1 = (1 - a1 + a2) ** 2, B1 = A1 * top, B2 = ((A0 * p0 + A1 * p1 - 4 * a2 * p2) * G * G - A0 * p0 - B1 * p1) / p2;
+  const W = 0.5 * (Math.sqrt(A0) + Math.sqrt(B1)), b0 = 0.5 * (W + Math.sqrt(Math.max(0, W * W + B2))), b1 = 0.5 * (Math.sqrt(A0) - Math.sqrt(B1)), b2 = -B2 / (4 * b0);
+  return db < 0 ? eqFromZ(1 / b0, a1 / b0, a2 / b0, b1 / b0, b2 / b0) : eqFromZ(b0, b1, b2, a1, a2);
+};
+/** @type {(hz: number, db: number, sr: number) => EqBand} */
+const eqHighShelf = (hz, db, sr) => { // matched to the analogue shelf
+  const fc = Math.min(hz, sr * 0.45) / (sr / 2), g = Math.pow(10, db / 20), f4 = fc ** 4, h = (/** @type {number} */ x) => (f4 + x ** 4 * g) / (f4 + x ** 4 / g);
+  const ny = h(1), f1 = fc / Math.sqrt(0.160 + 1.543 * fc * fc), f2 = fc / Math.sqrt(0.947 + 3.806 * fc * fc), p1 = Math.sin(Math.PI / 2 * f1) ** 2, p2 = Math.sin(Math.PI / 2 * f2) ** 2;
+  const h1 = h(f1), h2 = h(f2), d1 = (h1 - 1) * (1 - p1), c11 = -p1 * d1, c12 = p1 * p1 * (ny - h1), d2 = (h2 - 1) * (1 - p2), c21 = -p2 * d2, c22 = p2 * p2 * (ny - h2);
+  const al = (c22 * d1 - c12 * d2) / (c11 * c22 - c12 * c21), A1 = (d1 - c11 * al) / c12, B1 = ny * A1, A2 = 0.25 * (al - A1), B2 = 0.25 * (al - B1);
+  const v = 0.5 * (1 + Math.sqrt(A1)), w = 0.5 * (1 + Math.sqrt(B1)), a0 = 0.5 * (v + Math.sqrt(v * v + A2)), b0 = 0.5 * (w + Math.sqrt(w * w + B2));
+  return eqFromZ(b0 / a0, (1 - w) / a0, -0.25 * B2 / (b0 * a0), (1 - v) / a0, -0.25 * A2 / (a0 * a0));
+};
+// What an EQ does to the sound at a rate: a function from Hz to dB, the engine's own response. Every drawing of an EQ (a
+// track's, a pad's, a group's, the master's) is this one. Off or flat: 0 dB, as the engine passes it
+M.eqCurve = (eq, sr = 48000) => {
+  /** @type {Record<string, any>} */ const e = eq || {};
+  const v = (/** @type {string} */ k, /** @type {number} */ d) => { const n = e[k] == null ? d : +e[k]; return n === n ? clamp(n, 0, 127) : d; };
+  const R2 = Math.SQRT2, low = M.eqDb(v('low', 64)), mid = M.eqDb(v('mid', 64)), high = M.eqDb(v('high', 64)), cut = M.eqCutHz(v('cut', 0));
+  /** @type {EqBand[]} */ const bands = [];
+  if (e.on == null || +e.on) { // in the engine's order: LOW CUT, LOW, MID, HIGH (a band this near 0 dB does nothing to draw)
+    const tan = (/** @type {number} */ hz) => Math.tan(Math.PI * Math.min(hz, sr * 0.49) / sr);
+    if (cut > 0) bands.push({ g: tan(cut), k: R2, m0: 1, m1: -R2, m2: -1 });
+    if (low) { const A = Math.pow(10, low / 40); bands.push({ g: tan(M.eqLowHz(v('lowF', 64))) / Math.sqrt(A), k: R2, m0: 1, m1: R2 * (A - 1), m2: A * A - 1 }); }
+    if (Math.abs(mid) > 0.01) bands.push(eqBell(M.eqMidHz(v('midF', 55)), M.eqQ(v('midQ', 51)), mid, sr));
+    if (Math.abs(high) > 0.01) bands.push(eqHighShelf(M.eqHighHz(v('highF', 90)), high, sr));
+  }
+  return hz => {
+    const t = Math.tan(Math.PI * Math.min(Math.max(hz, 0.01), sr * 0.4999) / sr); let p = 1;
+    for (const b of bands) { const s = t / b.g, dr = 1 - s * s, di = b.k * s, nr = b.m0 * dr + b.m2, ni = b.m0 * di + b.m1 * s; p *= (nr * nr + ni * ni) / (dr * dr + di * di); }
+    return 10 * Math.log10(Math.max(p, 1e-30));
+  };
+};
+// the same as points to join with lines, [x, dB], x 0..1 being 20 Hz to 20 kHz: the bell's own centre is one, and where the
+// curve bends there are more, so that a narrow bell is drawn to its full height
+M.eqPoints = (eq, sr = 48000) => {
+  const f = M.eqCurve(eq, sr), at = (/** @type {number} */ x) => [x, f(20 * Math.pow(1000, x))], c = Math.log10(M.eqMidHz(eq && eq.midF != null ? eq.midF : 55) / 20) / 3;
+  const xs = Array.from({ length: 49 }, (_, i) => i / 48).concat(c).sort((a, b) => a - b), out = [at(0)];
+  /** @type {(b: number[], deep: number) => void} */ // (tried at two places: at one alone, a line through an S of a curve can seem right)
+  const to = (b, deep) => {
+    const a = out[out.length - 1], m = deep && [0.36, 0.7].map(t => at(a[0] + (b[0] - a[0]) * t)).find((p, i) => Math.abs(p[1] - a[1] - (b[1] - a[1]) * (i ? 0.7 : 0.36)) > 0.03);
+    if (m) { to(m, deep - 1); to(b, deep - 1); } else out.push(b);
+  };
+  for (const x of xs) if (x > out[out.length - 1][0]) to(at(x), 6);
+  return out;
+};
 // (section 35) each GROUP's LEVEL, PAN, SEND A..C, then the master EQ's LOW, MID, MID FREQ, HIGH
 M.GROUP_PARAMS = [{ id: 'level', name: 'LEVEL', min: 0, max: 100, def: 80, at: ['level'] }, { id: 'pan', name: 'PAN', min: -100, max: 100, def: 0, at: ['pan'] },
   { id: 'sendA', name: 'SEND A', min: 0, max: 100, def: 0, at: ['sends', 0] }, { id: 'sendB', name: 'SEND B', min: 0, max: 100, def: 0, at: ['sends', 1] }, { id: 'sendC', name: 'SEND C', min: 0, max: 100, def: 0, at: ['sends', 2] }];
