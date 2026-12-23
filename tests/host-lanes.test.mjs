@@ -25,8 +25,8 @@ test('the Drone Lab: VOICE 1 LEVEL drawn from full to nothing is in the file, al
   assert.ok(job.auto.length > 240 && JSON.stringify(job.auto).length < 120 * job.auto.length + 12000, 'each step is only what changed: ' + job.auto.length);
   // live: the same song, told as the page tells it, 20 times a second
   let now = Hosts.automation(s, 0, 1, tools.eval).song, sent = clone(Hosts.expand(now)), live = []; const e = await engine(JSON.parse(M.songForEngine(now))); e.call('transport', { mode: 'SONG' }); e.call('play');
-  for (let k = 0; k < 160; ++k) { const p = Hosts.params(now, 0).find(q => q.key === 'v1.level'); now = O.applyAll(now, Hosts.setOps(now, 0, 'v1.level', Hosts.fromNorm(p, 1 - k / 160)).ops); const edits = M.editsBetween(sent, Hosts.expand(now)); assert.ok(edits && edits.every(q => q[0][4] === 'drone'), 'its state alone, not the song'); if (edits.length) assert.equal(e.call('setValues', edits), true); sent = clone(Hosts.expand(now)); live.push(...e.play(0.05)); }
-  for (const at of [1, 3, 5, 7]) { const d = db(rms(live, at - 0.2, at + 0.2) / rms(x, at - 0.2, at + 0.2)); console.log('# live against the file at ' + at + ' s: ' + d.toFixed(2) + ' dB'); assert.ok(Math.abs(d) < 1, 'live at ' + at + ' ' + d); }
+  for (let k = 0; k < 158; ++k) { const p = Hosts.params(now, 0).find(q => q.key === 'v1.level'); now = O.applyAll(now, Hosts.setOps(now, 0, 'v1.level', Hosts.fromNorm(p, Math.max(0, 1 - live.length / 384000))).ops); const edits = M.editsBetween(sent, Hosts.expand(now)); assert.ok(edits && edits.every(q => q[0][4] === 'drone'), 'its state alone, not the song'); if (edits.length) assert.equal(e.call('setValues', edits), true); sent = clone(Hosts.expand(now)); live.push(...e.play(0.05)); }
+  for (const at of [1, 3, 5, 7]) { const d = db(rms(live, at - 0.2, at + 0.2) / rms(x, at - 0.2, at + 0.2)); console.log('# live against the file at ' + at + ' s: ' + d.toFixed(2) + ' dB'); assert.ok(Math.abs(d) < 0.5, 'live at ' + at + ' ' + d); }
 });
 
 test('a slow lane is smooth: 0.05 % of the knob\'s reach at a time, not 0.4', async () => {
