@@ -119,7 +119,8 @@
     ["BPOLES","B","B","W",104,0,1,6,262143,4],
     ["BPHASER","B","B","W",60,0,1,14,1023,4],
     ["BRING","B","B","W",40,0,1,12,255,4],
-    ["BCHASE","B","B","W",24,0,1,9,63,4]
+    ["BCHASE","B","B","W",24,0,1,9,63,4],
+    ["BCLEAN","B","B","K",24,0,1,0,3,4]
   ]/*END*/;
   // the native blocks a program may call (NATIVE): the machine's own inserts, each at its price, in the engine's order
   // (USER and MULTIMODE left out; Model.cpp INSERT_NAMES and INS_COST, held to them by tests/s88micro.cpp). A name may end in ":m", the slot's mode.
@@ -151,7 +152,7 @@
   const NVEC = 4, NLANE = 32; // (49.4) the vector registers V0..V3, each up to 32 lanes
   // (version 4, spec 72: SAMPLE ... END; sixteen knobs, P5..P16 in K128..K139; 256 registers, 8 lines, 1024 instructions)
   const VERSION = 4, CHUNK = 64, NBUF = 16, NK = 256, NK1 = 64, NK3 = 128, KIN = 8, KP5 = 128, NKNOB = 16, NBQ = 16, NLINE = 8, RING = 4096, NRING = 2, NLINE3 = 4, LINE_SECS = 25.6, LINE_FREE = 6.4, LINE_STEP = 0.4;
-  const MAXCODE = 1024, MAXCODE3 = 256, MAXLIVE = 512, REGION_STEP = 2, SCALAR_PER_CYCLE = 8, CAPACITY = 1536;
+  const NCLEAN = 48, MAXCODE = 1024, MAXCODE3 = 256, MAXLIVE = 512, REGION_STEP = 2, SCALAR_PER_CYCLE = 8, CAPACITY = 1536;
   const IDX = Object.fromEntries(OPS.map((o, i) => [o[0], i]));
   // KEY can be unwired, and a spectrum block can read B implicitly.
   // Both the signal and the presence flag count as reads.
@@ -279,7 +280,7 @@
       if (L.samples < 0) return fail('A LATENCY OF 0 TO ' + LATE_SAMPLES + ' SAMPLES'); } // (74.1)
     /** @type {[string, number, number, number, number, number][]} */
     const named = code.map(c => [OPS[typeof c[0] === 'string' ? IDX[c[0]] : c[0]] ? OPS[typeof c[0] === 'string' ? IDX[c[0]] : c[0]][0] : '', c[1] || 0, c[2] || 0, c[3] || 0, c[4] == null ? 0 : c[4], c[5] ? 1 : 0]);
-    let block = 0, rings = 0, scalar = 0, rate = -1; // (rate: between BUP and BDOWN its rate, each block instruction priced by it; -1 outside)
+    let block = 0, rings = 0, curves = 0, scalar = 0, rate = -1; // (rate: between BUP and BDOWN its rate, each block instruction priced by it; -1 outside)
     let region = -1, nreg = 0; const lineAt = new Array(NLINE).fill(-2); // (version 4: the SAMPLE region it is in; each line's: -2 unused, -1 outside, else its region)
     const nk = nkOf(v); // (version 1: K0..K63)
     for (let i = 0; i < code.length; ++i) {
@@ -333,6 +334,7 @@
       if (nm === 'BSVF' && ((iq >> 8) & 7) > 4) return fail(at + 'A CONSTANT OUT OF RANGE');
       if (nm === 'BCHASE' && (iq >> 4) > 2) return fail(at + 'A CONSTANT OUT OF RANGE');
       if (nm === 'BRING' && ++rings > NRING) return fail(at + 'TWO SHORT LINES AT MOST');
+      if (nm === 'BCLEAN' && ++curves > NCLEAN) return fail(at + NCLEAN + ' HARD CURVES AT MOST');
       if (nm === 'TREAD' && ((iq & 3) >= tables.length || (iq >> 4) > 2)) return fail(at + ((iq >> 4) > 2 ? 'A CONSTANT OUT OF RANGE' : 'A TABLE IT DID NOT ASK FOR'));
       if (nm === 'BUP') {
         // (74.1: UPs side by side at one rate, a signal each; the instructions they are for come after the last)
@@ -1043,6 +1045,11 @@
       const qi = nextQ >> 1, ch = nextQ & 1; nextQ++;
       emit(kind, qi, hk, 0, Math.min(40, Math.max(0.1, q))); emit('BQ', d, a, qi, ch);
     };
+    // a hard curve: BCLEAN, free of false tones by itself; inside an UP, which is there for that, the plain one
+    const hard = (/** @type {number} */ d, /** @type {number} */ a, /** @type {number} */ kind, level = 0) => {
+      if (inUp && kind < 3) emit(['BTANH', 'BSAT', 'BCLIP'][kind], d, a, 0, kind === 2 ? level : 0);
+      else emit('BCLEAN', d, a, kind === 2 ? kNew(level) : 0, kind);
+    };
     const rateMul = () => !inUp ? 1 : upRate <= 2 ? 1 << (upRate + 1) : 1 / (1 << (upRate - 2)); // (inside an UP: its rate's)
     try {
       const val = new Map(); // "id:out" -> { a: B register } or { c: K register }
@@ -1396,7 +1403,7 @@
           }
           if (src !== b) emit('BMOV', b, src);
           if (d.gain !== 1) emit('BMULI', b, b, 0, d.gain);
-        } else if (T === 'DRIVE') { const g = input(n, 1, 'c'); emit('BMULK', b, x.a, g.c); emit('BTANH', b, b); }
+        } else if (T === 'DRIVE') { const g = input(n, 1, 'c'); emit('BMULK', b, x.a, g.c); hard(b, b, 0); }
         else if (T === 'LADDER') { const hz = input(n, 1, 'a'), rs = input(n, 2, 'a'); more.push(hz, rs); emit('BLADDER', b, x.a, kRun([0, 0, 0, 0, 0, P(n, 'drive')]), hz.a + 16 * rs.a); }
         else if (T === 'POLES') { const hz = input(n, 1, 'a'), rs = input(n, 2, 'a'), mo = input(n, 3, 'a'); more.push(hz, rs, mo); emit('BPOLES', b, x.a, kRun([0, 0, 0, 0, 0, P(n, 'drive')]), hz.a + 16 * rs.a + 256 * mo.a + 4096 * Math.round(P(n, 'one')) + 32768 * Math.round(P(n, 'two'))); }
         else if (T === 'PHASER') { const hz = input(n, 1, 'a'), fb = input(n, 2, 'a'); more.push(hz, fb); emit('BPHASER', b, x.a, kRun([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, Math.pow(2, P(n, 'spread'))]), hz.a + 16 * fb.a + 256 * Math.round(P(n, 'stages'))); }
@@ -1423,7 +1430,7 @@
           const hz = input(n, 1, 'a'); more.push(hz);
           emit('BCOMB', b, x.a, kRun([0, P(n, 'res'), P(n, 'damp')]), line + 16 * hz.a + 256 * Math.round(P(n, 'mode')));
         }
-        else if (T === 'FOLD') { const g = input(n, 1, 'a'); more.push(g); emit('BFOLD', b, x.a, kRun([0, P(n, 'bias')]), g.a); }
+        else if (T === 'FOLD') { const g = input(n, 1, 'a'); more.push(g); if (inUp) emit('BFOLD', b, x.a, kRun([0, P(n, 'bias')]), g.a); else { emit('BMUL', b, x.a, g.a); if (P(n, 'bias')) emit('BADDK', b, b, kNew(P(n, 'bias'))); hard(b, b, 3); } }
         else if (T === 'FEEDBACK') { // (spec 73: DLOOP; its time a signal, in samples)
           const line = lines.length;
           if (line >= NLINE) throw new Error('EIGHT DELAYS AT MOST');
@@ -1462,8 +1469,8 @@
         }
         else if (T === 'QUANT') emit('BQUANT', b, x.a, 0, (GRIDS[Math.round(P(n, 'grid'))] || Math.round(P(n, 'scale'))) + 4096 * Math.round(P(n, 'key')));
         else if (T === 'AND' || T === 'OR' || T === 'GREATER') { const y = input(n, 1, 'a'); more.push(y); emit(T === 'AND' ? 'BAND' : T === 'OR' ? 'BOR' : 'BGT', b, x.a, y.a); }
-        else if (T === 'SATURATE') emit('BSAT', b, x.a);
-        else if (T === 'CLIP') emit('BCLIP', b, x.a, 0, P(n, 'level'));
+        else if (T === 'SATURATE') hard(b, x.a, 1);
+        else if (T === 'CLIP') hard(b, x.a, 2, P(n, 'level'));
         else if (T === 'RECTIFY') emit('BABS', b, x.a);
         else if (T === 'FLOOR') emit('BFLOOR', b, x.a);
         else if (T === 'SINE') emit('BSIN', b, x.a);
@@ -1539,6 +1546,41 @@
   };
   const foldTri = x => { let t = (x + 1) / 4; t -= Math.floor(t); return t < 0.5 ? 4 * t - 1 : 3 - 4 * t; };
   const foldInt = x => { let t = (x + 1) / 4; t -= Math.floor(t); return t < 0.5 ? 4 * (2 * t * t - t) : 4 * (3 * t - 2 * t * t - 1); };
+  // (BCLEAN) a hard curve without false tones: the engine's (Shaper.h, Near and its four curves), a lane at a time in its order
+  const bendF = x => {
+    const a = Math.abs(x), m = a < 4.97 ? a : 4.97, t = m * m * (1 / (4.97 * 4.97)), u = t * t, v = u * u, w = v * v;
+    return t * ((((12.348298075653 + -50.344641951610 * t) + (307.84724422706 + -1810.1201256653 * t) * u) + ((8771.7698284571 + -32653.079473057 * t) + (90769.805824312 + -186151.92800126 * t) * u) * v)
+      + (((278852.33424334 + -300342.66024310 * t) + (226009.04067697 + -112639.44181083 * t) * u) + (33378.248367465 + -4449.5432293733 * t) * v) * w) + (a - m);
+  };
+  const hold = (x, top) => { x = x < top ? x : top; return x > -top ? x : -top; };
+  const place = x => { const t = (x + 1) * 0.25; return t - Math.floor(t); };
+  /** @type {{ f: (x: number, top: number) => number, F: (x: number, top: number) => number }[]} */
+  const CURVES = [
+    { f: x => { x = hold(x, 4.97); const u = x * x; return x * (135135 + u * (17325 + u * (378 + u))) / (135135 + u * (62370 + u * (3150 + u * 28))); }, F: bendF },
+    { f: x => { x = hold(x, 1.5); return x * (1 - x * x * (4.0 / 27)); }, F: x => { const a = Math.abs(x), m = a < 1.5 ? a : 1.5, u = m * m; return u * (0.5 - u * (1.0 / 27)) + (a - m); } },
+    { f: hold, F: (x, top) => { const a = Math.abs(x), m = a < top ? a : top; return m * m * 0.5 + top * (a - m); } },
+    { f: x => { const t = place(x); return t < 0.5 ? 4 * t - 1 : 3 - 4 * t; }, F: x => { const t = place(x); return t < 0.5 ? 4 * (2 * t * t - t) : 4 * (3 * t - 2 * t * t - 1); } }];
+  const NEAR_U = [[0.138584296421, 1.03012301118, -0.243062081465, 0.099393617527, -0.025038843663], [0.357788163488, 0.868561009913, -0.334152540833, 0.145533644475, -0.037730277043], [0.650686558334, 0.514724041378, -0.24835587391, 0.112985870373, -0.030040596175], [1, 0, 0, 0, 0]];
+  const NEAR_D = [[0.300719906793, 0.250299905989, 0.180533229258, 0.10441639245], [-0.107033897765, 0.004014289386, 0.113857034228, 0.202501611897], [0.06708629208, 0.000966991006, -0.048631164873, -0.068876015018], [-0.037072301433, -0.00527456394, 0.016991244569, 0.025501045373]];
+  const near = () => { // (its x's, the last point worked out, the last three samples' quarters, how long it has stood still)
+    const x = new Float64Array(5), v = [0, 1, 2].map(() => new Float64Array(4)), s = [0, 0, 0, 0]; let px = 0, still = 0, met = false;
+    return (/** @type {number} */ kind, /** @type {number} */ z, /** @type {number} */ top) => {
+      const { f, F } = CURVES[kind];
+      z = Math.abs(z) < 1e6 ? (Math.abs(z) < 1e-30 ? 0 : z) : z > 0 ? 1e6 : z < 0 ? -1e6 : 0;
+      if (!met) { met = true; still = 9; x[1] = z; }
+      if (z === x[1]) { if (still >= 9) return f(z, top); ++still; }
+      else { if (still >= 9) { x[2] = x[3] = x[4] = px = x[1]; const y = f(px, top); for (const q of v) q.fill(y); } still = 0; }
+      x[0] = z; let p = px, P = F(p, top); const last = v[2];
+      for (let l = 0; l < 4; ++l) {
+        const U = NEAR_U[l], q = U[0] * z + U[1] * x[1] + U[2] * x[2] + U[3] * x[3] + U[4] * x[4], Q = F(q, top), h = q - p;
+        const y = Math.abs(h) < 1e-4 ? f(0.5 * (q + p), top) : (Q - P) / h;
+        s[l] = y * NEAR_D[0][l] + v[0][l] * NEAR_D[1][l] + v[1][l] * NEAR_D[2][l] + last[l] * NEAR_D[3][l];
+        last[l] = y; p = q; P = Q;
+      }
+      px = p; x[4] = x[3]; x[3] = x[2]; x[2] = x[1]; x[1] = z; v.unshift(v.pop());
+      return (s[0] + s[1]) + (s[2] + s[3]);
+    };
+  };
   const RPI = 3.141592653589793;
   // the second batch's maths, as the engine's
   const csatD = x => { x = x > 1.5 ? 1.5 : x < -1.5 ? -1.5 : x; return x * (1 - x * x * (4.0 / 27)); };
@@ -1630,6 +1672,7 @@
     const rmem = code.map(c => (OPS[c[0]][0] === 'BUP' || OPS[c[0]][0] === 'BDOWN') && c[4] > 0 ? new Float64Array(RMEM) : null); // (spec 74: the rates' half-bands)
     const ringN = code.map((c, i) => (OPS[c[0]][0] === 'BRING' ? code.slice(0, i).filter(q => OPS[q[0]][0] === 'BRING').length : 0)), nring = code.filter(c => OPS[c[0]][0] === 'BRING').length;
     const ring = nring ? new Float32Array(RING) : null, ringAt = [0, 0]; // (BRING)
+    const clean = code.map(c => (OPS[c[0]][0] === 'BCLEAN' ? near() : null));
     let tick = 0, mlo = 0, inReg = false; // (the samples run since the start, mod 8; this chunk's at a rate down; in a region)
     let since = 0;
     (prog.init || []).forEach((v, i) => { if (i < NK) K[i] = +v || 0; });
@@ -1931,6 +1974,7 @@
             K[bi] = x0;
             break;
           }
+          case 'BCLEAN': { const run = clean[ci], top = Math.abs(kb); if (run) for (let i = 0; i < m; ++i) d[i] = run(im, a[i], top); break; }
           case 'BLPG': {
             const q = im | 0, mode = (q >> 4) & 3, c = B[q & 15];
             let v = K[bi], s1 = K[bi + 1], s2 = K[bi + 2];

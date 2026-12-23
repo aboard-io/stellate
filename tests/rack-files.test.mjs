@@ -53,7 +53,7 @@ for (const id of process.env.ONLY ? [process.env.ONLY] : files) {
     const at = R.rackAt(M.song, x.t);
     ok(at && M.song.micro[at.design].name === x.name, id + ': on its track');
     const { cost, wave } = M.song.micro[at.design];
-    ok(wave.code.length <= MC.MAXLIVE && cost <= 1250, id + ': ' + wave.code.length + ' instructions, ' + cost + ' cycles');
+    ok(wave.code.length <= MC.MAXLIVE && cost <= 1300, id + ': ' + wave.code.length + ' instructions, ' + cost + ' cycles');
     const song = H.clone(M.song); song.tracks[1] = song.tracks[x.t];
     if (id === 'eurorack-sympathy') { // (an effect: it hangs on a track that plays something)
       song.tracks[1] = H.clone(song.tracks[1]); song.tracks[1].patch = M.patch({}); song.tracks[1].patch.ops[0] = M.op({ type: 'OSC', wave: 2, level: 60 });

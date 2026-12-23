@@ -10,6 +10,8 @@
 //            straight down again is an allpass, so a dry signal taken through beside the wet one is in phase with it at
 //            every frequency, and MIX does not comb
 //   Shaper   two channels through one curve, with their dry
+//   Near     one channel a sample a call, for a rack's voice, where a cable may come round again and a dry cord run beside:
+//            the same two ideas, 0.6 of a sample late in place of 3.75
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -87,7 +89,76 @@ struct Excite {
     inline simd::d4 F(simd::d4 x) const { return odd * Soft::F(x); }
     inline simd::d4 plus(simd::d4 x) const { return even * (x * x / (1 + x * x)); }
 };
+// ---- a rack's four (Near): the drive's tanh as Tanh has it, F summed by pairs (it is waited on: a sum in a row is slow)
+struct Bend {
+    template <class T> static inline T sum(T t) { // Tanh's polynomial
+        const T u = t * t, v = u * u, w = v * v;
+        return (((12.348298075653 + -50.344641951610 * t) + (307.84724422706 + -1810.1201256653 * t) * u) + ((8771.7698284571 + -32653.079473057 * t) + (90769.805824312 + -186151.92800126 * t) * u) * v)
+             + (((278852.33424334 + -300342.66024310 * t) + (226009.04067697 + -112639.44181083 * t) * u) + (33378.248367465 + -4449.5432293733 * t) * v) * w;
+    }
+    static inline simd::d4 f(simd::d4 x) { return Tanh::f(x); }
+    static inline simd::d4 F(simd::d4 x) {
+        const simd::d4 a = simd::abs(x), m = simd::sel(a < 4.97, a, all(4.97)), t = m * m * (1 / (4.97 * 4.97));
+        return t * sum(t) + (a - m);
+    }
+    static inline double F(double x) { const double a = std::fabs(x), m = a < 4.97 ? a : 4.97, t = m * m * (1 / (4.97 * 4.97)); return t * sum(t) + (a - m); }
+};
+// x - 4/27 x^3, held from 1.5 on
+struct Cubic {
+    static inline simd::d4 f(simd::d4 x) { x = hold(x, 1.5); return x * (1 - x * x * (4.0 / 27)); }
+    static inline simd::d4 F(simd::d4 x) { const simd::d4 a = simd::abs(x), m = simd::sel(a < 1.5, a, all(1.5)), u = m * m; return u * (0.5 - u * (1.0 / 27)) + (a - m); }
+};
+// cut flat at TOP
+struct Flat {
+    double top = 1;
+    inline simd::d4 f(simd::d4 x) const { return hold(x, top); }
+    inline simd::d4 F(simd::d4 x) const { const simd::d4 a = simd::abs(x), m = simd::sel(a < top, a, all(top)); return m * m * 0.5 + top * (a - m); }
+};
+// turned back at 1 and -1, for as long as it takes
+struct Fold {
+    static inline simd::d4 place(simd::d4 x) { const simd::d4 t = (x + 1) * 0.25; return t - simd::floor(t); }
+    static inline simd::d4 f(simd::d4 x) { const simd::d4 t = place(x); return simd::sel(t < 0.5, 4 * t - 1, 3 - 4 * t); }
+    static inline simd::d4 F(simd::d4 x) { const simd::d4 t = place(x); return simd::sel(t < 0.5, 4 * (2 * t * t - t), 4 * (3 * t - 2 * t * t - 1)); }
+};
 } // namespace curve
+
+// One channel through a curve, a sample a call. The three points between the last sample and this one are drawn from five
+// samples (none to come, so nothing is waited for); the curve's mean over each quarter step, as Shaper's; and back down by 16
+// weights. Both sets are least squares fits that trade what no ear is owed (over 20 kHz) for a short wait: 0.6 of a sample
+// in all, level within 0.05 dB to 5 kHz and 0.5 dB to 20 at 48 kHz. (The curve averaged a sample at a time is
+// half a sample late, and 12 dB cleaner than nothing; this is 25 to 40.) A signal that stands still comes out as the curve
+// has it, exactly: a control may go through. No memory longer than nine samples, so a bad number is gone by then
+struct Near {
+    void reset() { met = false; }
+    template <class C> double run(const C& c, double x) {
+        x = std::fabs(x) < 1e6 ? std::fabs(x) < 1e-30 ? 0 : x : x > 0 ? 1e6 : x < 0 ? -1e6 : 0; // (a NaN: 0)
+        if (!met) { met = true; still = STILL; x1 = x; }
+        if (x == x1) { if (still >= STILL) return c.f(curve::all(x))[0]; ++still; }
+        else {
+            if (still >= STILL) { x2 = x3 = x4 = px = x1; v0 = v1 = v2 = c.f(curve::all(x1)); } // (it moves again)
+            still = 0;
+        }
+        const simd::d4 q = U0 * x + U1 * x1 + U2 * x2 + U3 * x3 + U4 * x4, y { px, q[0], q[1], q[2] }, step = q - y;
+        const simd::d4 Q = c.F(q), P { c.F(curve::all(px))[0], Q[0], Q[1], Q[2] };
+        const auto near = simd::abs(step) < 1e-4; // (the mean is the middle's: no digits lost)
+        const simd::d4 mean = simd::any(near) ? simd::sel(near, c.f(0.5 * (q + y)), (Q - P) / simd::sel(near, curve::all(1), step)) : (Q - P) / step;
+        const simd::d4 s = mean * D0 + v0 * D1 + v1 * D2 + v2 * D3;
+        x4 = x3; x3 = x2; x2 = x1; x1 = x; px = q[3];
+        v2 = v1; v1 = v0; v0 = mean;
+        return (s[0] + s[1]) + (s[2] + s[3]);
+    }
+
+private:
+    static constexpr int STILL = 9;
+    static constexpr simd::d4 U0 { 0.138584296421, 0.357788163488, 0.650686558334, 1 }, U1 { 1.03012301118, 0.868561009913, 0.514724041378, 0 }, U2 { -0.243062081465, -0.334152540833, -0.24835587391, 0 },
+        U3 { 0.099393617527, 0.145533644475, 0.112985870373, 0 }, U4 { -0.025038843663, -0.037730277043, -0.030040596175, 0 };
+    static constexpr simd::d4 D0 { 0.300719906793, 0.250299905989, 0.180533229258, 0.10441639245 }, D1 { -0.107033897765, 0.004014289386, 0.113857034228, 0.202501611897 },
+        D2 { 0.06708629208, 0.000966991006, -0.048631164873, -0.068876015018 }, D3 { -0.037072301433, -0.00527456394, 0.016991244569, 0.025501045373 };
+    simd::d4 v0 = {}, v1 = {}, v2 = {};
+    double x1 = 0, x2 = 0, x3 = 0, x4 = 0, px = 0;
+    int still = 0;
+    bool met = false;
+};
 
 class Shaper {
 public:

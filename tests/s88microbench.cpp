@@ -103,7 +103,8 @@ int main(int argc, char** argv) {
     {
         struct T { const char* name; int imm; int lines; bool tab; };
         const T ts[] = { { "BTANH", 0, 0, false }, { "BSIN", 0, 0, false }, { "BLAG", 0, 0, false }, { "BQ", 0, 0, false }, { "DTAP", 0, 1, false },
-                         { "BVCO", 0x2240, 0, false }, { "BLADDER", 0x54, 0, false }, { "BLPG", 4, 0, false }, { "BFOLD", 4, 0, false },
+                         { "BVCO", 0x2240, 0, false }, { "BLADDER", 0x54, 0, false }, { "BPOLES", 0x654, 0, false }, { "BLPG", 4, 0, false }, { "BFOLD", 4, 0, false },
+                         { "BCLEAN", 0, 0, false }, { "BCLEAN", 1, 0, false }, { "BCLEAN", 2, 0, false }, { "BCLEAN", 3, 0, false },
                          { "DLOOP", 0x40, 1, false }, { "BCOMB", 0x40, 1, false }, { "BSVF", 0x54, 0, false }, { "BDIODE", 0x54, 0, false },
                          { "BUP", 0, 0, false }, { "TREAD", 0, 0, true } };
         auto opOf = [](const char* n) { for (int o = 0; o < mc::OP_COUNT; ++o) if (std::string(mc::info(o).name) == n) return o; return -1; };

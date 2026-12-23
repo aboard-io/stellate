@@ -112,6 +112,21 @@ const db = x => 20 * Math.log10(x + 1e-12);
     'UP and DOWN: the fold at 15 kHz ' + a1.toFixed(0) + ' dB plain, ' + a2.toFixed(0) + ' oversampled; up and down flat (1 kHz ' + g.toFixed(3) + ' dB, 18 kHz ' + g2.toFixed(2) + '); the engine the same');
 }
 {
+  // BCLEAN: a hard curve with no false tones, its loudness and its wait known, what stands still untouched
+  const n = 9600, K = 12, clean = k => P([['BMULI', 2, 0, 0, [3, 1.5, 2, 4][k]], ['BCLEAN', 0, 2, K, k]], { [K]: 0.7 });
+  const said = [], hard = [];
+  for (let k = 0; k < 4; ++k) {
+    const low = sine(150, n, 0.8), c = both(clean(k), low); hard.push(c.same);
+    const off = db(level(c.y, 150, 3200) / level(both(P(k === 3 ? [['BMULI', 2, 0, 0, 4], ['BK', 3, 13], ['BFOLD', 0, 2, 14, 3]] : [['BMULI', 2, 0, 0, [3, 1.5, 2][k]], [['BTANH', 'BSAT', 'BCLIP'][k], 0, 2, 0, k === 2 ? 0.7 : 0]], { 13: 1, 14: 0, 15: 0 }), low).y, 150, 3200));
+    // 5 kHz: the 7th harmonic (35 kHz) folds to 13 kHz
+    const hi = both(clean(k), sine(5000, n, 0.8)); hard.push(hi.same, Math.abs(off) < 0.05, db(level(hi.y, 13000, 4800) / level(hi.y, 5000, 4800)) < -40);
+    said.push(off.toFixed(3) + ' dB, ' + db(level(hi.y, 13000, 4800) / level(hi.y, 5000, 4800)).toFixed(0));
+    const still = both(clean(k), new Float32Array(100).fill(0.25)); hard.push(still.same && still.y.every(v => v === still.y[0])); // (from the first sample)
+    const bad = new Float32Array(200).fill(0.1); bad[50] = NaN; bad[51] = Infinity; const b = both(clean(k), bad); hard.push(b.y.slice(75).every(v => Number.isFinite(v) && Math.abs(v - b.y[10]) < 1e-6));
+  }
+  check(hard.every(Boolean), 'BCLEAN: tanh, cubic, clip and fold (level at 150 Hz against the plain curve, the 7th harmonic of 5 kHz folded): ' + said.join('; ') + '; steady in, steady out; a NaN gone in 24 samples; the engine the same' + (hard.every(Boolean) ? '' : ' ' + JSON.stringify(hard)));
+}
+{
   // TREAD: a table of a sine cycle played by a phase is a sine; two frames morph; a sample once and looped
   const N = 64, cyc = Array.from({ length: N }, (_, i) => Math.sin(2 * Math.PI * i / N)), sq = Array.from({ length: N }, (_, i) => i < N / 2 ? 1 : -1);
   const tabs = [{ frames: 2, data: cyc.concat(sq) }, [0, 1, 2, 3, 4, 5, 6, 7]];
@@ -128,11 +143,11 @@ const db = x => 20 * Math.log10(x + 1e-12);
 // ---------------------------------------------------------------- random programs: the core and the engine, to the bit
 {
   let seed = 4242; const rnd = k => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % k; };
-  const NEW = ['DLOOP', 'BCOMB', 'BSVF', 'BDIODE', 'TREAD'], feed = ['BNOISE', 'BPHASE', 'BMULI', 'BADD', 'BMUL', 'BSIN', 'BK', 'BTANH', 'KMULI', 'KADD', 'BLADDER', 'BVCO', 'BQ', 'QLP'];
+  const NEW = ['DLOOP', 'BCOMB', 'BSVF', 'BDIODE', 'TREAD', 'BCLEAN', 'BPOLES'], feed = ['BNOISE', 'BPHASE', 'BMULI', 'BADD', 'BMUL', 'BSIN', 'BK', 'BTANH', 'KMULI', 'KADD', 'BLADDER', 'BVCO', 'BQ', 'QLP'];
   const same = (x, y) => (!Number.isFinite(x) && y == null) || x === Math.fround(y);
   // two instructions keeping their memory in the same constants: a voice's decoded copy and the core then part by a few
   // units in the last place, a sample at a time (a block at a time they agree). No compiled graph does this, so not compared
-  const KEEPS = { BUP: 12, BDOWN: 13, BSVF: 4, BDIODE: 6, BLADDER: 6, BVCO: 8, BQ: 8, QLP: 8, BNOISE: 2, BPHASE: 2 };
+  const KEEPS = { BUP: 12, BDOWN: 13, BSVF: 4, BDIODE: 6, BLADDER: 6, BPOLES: 6, BVCO: 8, BQ: 8, QLP: 8, BNOISE: 2, BPHASE: 2 };
   const shared = p => { const used = []; for (const c of p.code) { const nm = MC.OPS[c[0]][0], w = KEEPS[nm]; if (!w) continue; const at = nm === 'BNOISE' || nm === 'BPHASE' ? c[2] : c[3]; if (used.some(([a, z]) => at < z && a < at + w)) return true; used.push([at, at + w]); } return false; };
   let exact = 0, live = 0, bad = '';
   for (let t = 0; t < 300 && !bad; ++t) {

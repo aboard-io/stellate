@@ -217,7 +217,7 @@ bool verify(Prog& p, int capacity) {
             return fail("A LATENCY OF 0 TO 50 MS ON A KNOB");
         if (L.samples < 0 || L.samples > LATE_SAMPLES) return fail("A LATENCY OF 0 TO 256 SAMPLES"); // (74.1)
     }
-    int block = 0, scalar = 0, rings = 0;
+    int block = 0, scalar = 0, rings = 0, curves = 0;
     int rate = -1; // (between BUP and BDOWN: its rate, each block instruction priced by it; -1 outside)
     int region = -1, nreg = 0; // (version 4: the SAMPLE region it is in, -1 none; how many so far)
     int lineAt[NLINE]; // (each line: -2 not used yet, -1 used outside a region, else the region using it)
@@ -291,6 +291,7 @@ bool verify(Prog& p, int capacity) {
         if (in.op == BSVF && ((iq >> 8) & 7) > 4) return fail(at + "A CONSTANT OUT OF RANGE");
         if (in.op == BCHASE && (iq >> 4) > 2) return fail(at + "A CONSTANT OUT OF RANGE");
         if (in.op == BRING && ++rings > NRING) return fail(at + "TWO SHORT LINES AT MOST");
+        if (in.op == BCLEAN && ++curves > NCLEAN) return fail(at + std::to_string(NCLEAN) + " HARD CURVES AT MOST");
         if (in.op == TREAD && ((iq & 3) >= int(p.tables.size()) || (iq >> 4) > 2)) return fail(at + ((iq >> 4) > 2 ? "A CONSTANT OUT OF RANGE" : "A TABLE IT DID NOT ASK FOR"));
         if (in.op == BUP) {
             // (74.1: UPs side by side at one rate, a signal each; the instructions they are for come after the last)
@@ -448,6 +449,7 @@ void Machine::prepare(double rate) {
         rmem.assign(w, 0.0);
     }
     { bool any = false; for (const Ins& in : pr.code) any = any || in.op == BRING; ring.assign(any ? size_t(RING) : 0, 0.f); }
+    { size_t n = 0; for (const Ins& in : pr.code) n += in.op == BCLEAN; clean.assign(n, Near()); }
     fm = makeFrames(pr, srate); // (49.6) its spectra and convolutions
     decode(); // (the native blocks remade, the vectors' memory: their places)
     reset();
@@ -463,6 +465,7 @@ void Machine::reset() {
     for (auto& l : L) { std::fill(l.buf.begin(), l.buf.end(), 0.f); l.w = 0; }
     if (nring > 0) std::fill(ring.begin(), ring.end(), 0.f);
     for (uint32_t& w : ringAt) w = 0;
+    for (Near& c : clean) c.reset();
     for (auto& x : N) if (x) x->reset();
     std::fill(vst.begin(), vst.end(), 0.0);
     std::fill(V.begin(), V.end(), 0.0);
@@ -749,6 +752,7 @@ void Machine::decode() {
         case DWRITE: x.p = &L[in.d]; break;
         case NATIVE: x.p = N[int(in.imm)].get(); x.x[0] = R[in.a + 1]; x.x[1] = R[in.d + 1]; x.k = &K[in.b]; break;
         case BVCO: for (const Ins* p = pr.code.data(); p < &in; ++p) x.n += p->op == BVCO && x.n < 255; x.x[0] = R[(q >> 4) & 15]; x.x[1] = R[(q >> 8) & 15]; x.x[2] = R[(q >> 12) & 15]; break;
+        case BCLEAN: for (const Ins* p = pr.code.data(); p < &in; ++p) x.n += p->op == BCLEAN; x.p = &clean[x.n]; break;
         case BSTEP: case BLADDER: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15]; break;
         case BFOLD: case BSH: case BLPG: x.x[0] = R[q & 15]; break;
         case DLOOP: case BCOMB: x.p = &L[q & 3]; x.x[0] = R[(q >> 4) & 15]; break;
@@ -1452,6 +1456,16 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
                 x0 = x1;
             }
             k[0] = x0;
+            break;
+        }
+        case BCLEAN: {
+            Near& c = *static_cast<Near*>(xi.p);
+            switch (int(im)) {
+            case 0: { const curve::Bend f; for (int i = 0; i < m; ++i) d[i] = c.run(f, a[i]); break; }
+            case 1: { const curve::Cubic f; for (int i = 0; i < m; ++i) d[i] = c.run(f, a[i]); break; }
+            case 2: { const curve::Flat f { std::fabs(kb) }; for (int i = 0; i < m; ++i) d[i] = c.run(f, a[i]); break; }
+            default: { const curve::Fold f; for (int i = 0; i < m; ++i) d[i] = c.run(f, a[i]); break; }
+            }
             break;
         }
         case BLPG: {

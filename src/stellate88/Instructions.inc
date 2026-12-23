@@ -118,3 +118,4 @@
     { "BPHASER", K_B, K_B, K_KW, 60, false, true, 14, 1023, 4 },  // d = a through 4, 6, 8 or 12 all-pass stages, fed back; K b.. their twelve states, the last sample out, the second half's Hz times; imm: Hz + 16 feedback (blocks) + 256 (0..3)
     { "BRING", K_B, K_B, K_KW, 40, false, true, 12, 255, 4 },     // d = a, 1 / Hz ago, from a short line of the machine's own; K b.. loop low-pass, high-pass (2), the taps' sum, a spare, tone, six taps; imm: Hz + 16 feedback (blocks)
     { "BCHASE", K_B, K_B, K_KW, 24, false, true, 9, 63, 4 },      // d = a saw that chases a's pitch; K b.. place, error, detector, a's side, its own side, its square, lag, octaves, times; imm: Hz (block) + 16 detector (0..2)
+    { "BCLEAN", K_B, K_B, K_K, 24, false, true, 0, 3, 4 },        // d = a through a hard curve, no false tones (Shaper.h's Near, 0.6 of a sample late); imm: 0 tanh, 1 BSAT's cubic, 2 cut flat at K b, 3 folded

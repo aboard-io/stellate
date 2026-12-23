@@ -33,7 +33,7 @@ turn("DRIVE", "d", "drive", 1.8)
 turn("DRIVE", "hz", "hz", 12000)
 
 play(r, 150)
-patch.value key="gain" value=0.40
+patch.value key="gain" value=-0.10
 pattern.len value=16
 note.add notes=[{s: 0, n: 48, l: 16, v: 110}]
 say "BUTTONS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
