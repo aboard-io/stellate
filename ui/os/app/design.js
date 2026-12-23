@@ -635,11 +635,11 @@ C.defs('design', [
     get: (c, a) => { const n = nodeOf(patchOf(c), a.id), q = n && NT(c)[n.type].params.find(x => x[0] === a.name); return n && n.p && n.p[a.name] != null ? n.p[a.name] : q ? q[1] : 0; },
     gen: (c, r) => { const n = someNode(c, r, m => NT(c)[m.type].params.length > 0); if (!n) return null; const qs = NT(c)[n.type].params, q = qs[rnd(r, qs.length)]; return { id: n.id, name: q[0], value: q[2] + r() * (q[3] - q[2]) }; },
     run: (c, a) => editGraph(c, g => R88.param(g, NT(c), a)) },
-  { id: 'design.wire', args: { from: 'str', out: 'int', to: 'str', in: 'int' }, label: 'CABLE', icon: 'link', tip: 'Plug cable',
-    when: (c, a) => { const g = patchOf(c), f = nodeOf(g, a.from), t = nodeOf(g, a.to); return !!f && !!t && a.from !== a.to && a.out >= 0 && a.out < NT(c)[f.type].outs.length && a.in >= 0 && a.in < NT(c)[t.type].ins.length; },
+  { id: 'design.wire', args: { from: 'str', out: 'int', to: 'str', in: 'int', add: 'int?', cord: 'int?' }, label: 'CABLE', icon: 'link', tip: 'Plug cable. add=1 leaves what is in the input there, and the two are added. cord=1 is a cable from a module to itself',
+    when: (c, a) => { const g = patchOf(c), f = nodeOf(g, a.from), t = nodeOf(g, a.to); return !!f && !!t && (a.from !== a.to || !!a.cord) && a.out >= 0 && a.out < NT(c)[f.type].outs.length && a.in >= 0 && a.in < NT(c)[t.type].ins.length; },
     gen: (c, r) => { const f = someNode(c, r, n => NT(c)[n.type].outs.length > 0), t = someNode(c, r, n => NT(c)[n.type].ins.length > 0); return f && t && f !== t ? { from: f.id, out: rnd(r, NT(c)[f.type].outs.length), to: t.id, in: rnd(r, NT(c)[t.type].ins.length) } : null; },
     run: (c, a) => editGraph(c, g => { R88.wire(g, NT(c), a); c.U.design.wire = null; }) },
-  { id: 'design.unwire', args: { to: 'str', in: 'int' }, label: 'UNPLUG', icon: 'del', when: (c, a) => { const g = patchOf(c), t = nodeOf(g, a.to); return !!t && !!g && g.wires.some(w => w.to === a.to && (w.in === a.in || w.in === (NT(c)[t.type].ins[a.in] || [])[0])); },
+  { id: 'design.unwire', args: { to: 'str', in: 'int', from: 'str?', out: 'int?' }, label: 'UNPLUG', icon: 'del', when: (c, a) => { const g = patchOf(c), t = nodeOf(g, a.to); return !!t && !!g && g.wires.some(w => w.to === a.to && (w.in === a.in || w.in === (NT(c)[t.type].ins[a.in] || [])[0])); },
     tip: 'Unplug', gen: (c, r) => { const g = patchOf(c); if (!g || !g.wires.length) return null; const w = g.wires[rnd(r, g.wires.length)], t = nodeOf(g, w.to); return t ? { to: w.to, in: typeof w.in === 'number' ? w.in : NT(c)[t.type].ins.findIndex(q => q[0] === w.in) } : null; },
     run: (c, a) => editGraph(c, g => R88.unwire(g, NT(c), a)) },
   // (THE RACKS' matrix switches, os/core/rack-matrix.js) sliders that join a module's jacks to lines, in place of cords
@@ -823,16 +823,17 @@ A.rackScript = p => {
     for (const d of T.params || []) if (n.p && n.p[d[0]] != null) out.push('design.param id=' + q(n.id) + ' name=' + q(d[0]) + ' value=' + num(n.p[d[0]]));
   }
   out.push('', rem('---- the cables'));
-  const R = A.rackOf(g, tool), said = new Map(R.cables.map(c => [c.to.node + ':' + c.to.port, c.a + ' ' + c.from.name + ' INTO ' + c.b + ' ' + c.to.name]));
-  const by = new Map(g.nodes.map(n => [n.id, n])), lines = /** @type {[boolean, string][]} */ ([]);
+  const R = A.rackOf(g, tool), said = new Map(R.cables.map(c => [c.from.node + ':' + c.from.port + ':' + c.to.node + ':' + c.to.port, c.a + ' ' + c.from.name + ' INTO ' + c.b + ' ' + c.to.name]));
+  const by = new Map(g.nodes.map(n => [n.id, n])), lines = /** @type {[boolean, string, string][]} */ ([]);
   for (const w of g.wires) {
     const a = by.get(w.from), b = by.get(w.to); if (!a || !b || !NTs[a.type] || !NTs[b.type] || a.type === 'BLOCK' || b.type === 'BLOCK') continue;
     const oi = typeof w.out === 'number' ? w.out : NTs[a.type].outs.findIndex(x => x[0] === w.out), ii = typeof w.in === 'number' ? w.in : NTs[b.type].ins.findIndex(x => x[0] === w.in);
     if (oi < 0 || ii < 0) continue;
-    const s = said.get(b.id + ':' + ii);
-    lines.push([!!s, 'design.wire from=' + q(a.id) + ' out=' + oi + ' to=' + q(b.id) + ' in=' + ii + (s ? '   ' + rem(s) : '')]);
+    const s = said.get(a.id + ':' + oi + ':' + b.id + ':' + ii);
+    lines.push([!!s, 'design.wire from=' + q(a.id) + ' out=' + oi + ' to=' + q(b.id) + ' in=' + ii + (/** @type {any} */ (w).cord ? ' cord=1' : '') + (s ? '   ' + rem(s) : ''), b.type === 'JOINT IN' ? '' : b.id + ':' + ii]);
   }
-  // (behind the faceplates first, then the cables you see, then the matrix)
+  // (behind the faceplates first, then the cables you see, then the matrix. A second cable into one input says that it adds)
+  lines.sort((x, y) => +x[0] - +y[0]); const fed = new Set(); for (const l of lines) { if (l[2] && fed.has(l[2])) l[1] = l[1].replace(/ in=\d+/, x => x + ' add=1'); fed.add(l[2]); }
   return out.concat(lines.filter(l => !l[0]).map(l => l[1]), lines.filter(l => l[0]).map(l => l[1]), X88().script(g), K88().script(g), g.cube ? ['let corners = ' + window.S88SongSpl.value(g.cube, 14), 'design.cube value=corners'] : []).join('\n') + '\n';
 };
 /** a design as the SPL that makes it: one made by a block (a `mangle`, an `effect`) as that block was written, its

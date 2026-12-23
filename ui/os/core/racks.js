@@ -33,7 +33,7 @@ const rackOf = (g, NTs = MC().NODES, voice = true) => {
   for (const n of g.nodes) {
     const T = NTs[n.type]; if (!T) continue;
     const m = modOf(n), own = !n.mod; m.nodes.push(n.id); if (n.face && !m.face) m.face = n.face; if (n.row && m.row == null) m.row = n.row;
-    T.ins.forEach((q, i) => { const as = n.jin && n.jin[String(q[0])]; if (as || (own && !(voice && n.type === 'OUT' && i > 0))) jack(n, 'in', i, as || ''); });
+    T.ins.forEach((q, i) => { const as = n.jin && n.jin[String(q[0])]; if (as || own) jack(n, 'in', i, as || ''); });
     T.outs.forEach((q, i) => { const as = n.jout && n.jout[String(q[0])]; if (as || (own && !(voice && n.type === 'IN' && i > 0))) jack(n, 'out', i, as || ''); });
     for (const q of T.params || []) { const as = n.knobs && n.knobs[String(q[0])]; if (as || (own && n.type !== 'IN' && n.type !== 'OUT'))
       m.knobs.push({ name: as || up(q[0]), node: n.id, param: String(q[0]), value: n.p && n.p[q[0]] != null ? +n.p[q[0]] : +q[1], min: +q[2], max: +q[3], def: +q[1], ...(n.dial && n.dial[String(q[0])] ? { dial: n.dial[String(q[0])] } : {}) }); }
@@ -43,7 +43,7 @@ const rackOf = (g, NTs = MC().NODES, voice = true) => {
     const oi = typeof w.out === 'number' ? w.out : NTs[a.type].outs.findIndex(q => q[0] === w.out), ii = typeof w.in === 'number' ? w.in : NTs[b.type].ins.findIndex(q => q[0] === w.in);
     if (oi < 0 || ii < 0) continue;
     const ma = /** @type {RackModule} */ (at.get(a.id)), mb = /** @type {RackModule} */ (at.get(b.id));
-    if (ma === mb && !(a.type === 'MODEL OUT' && b.type === 'MODEL IN')) { const j = mb.jacks.find(x => x.node === b.id && x.dir === 'in' && x.port === ii); if (j) j.wired = true; continue; } // (a cable inside the module: behind the faceplate; one from a model to itself is a cord on it)
+    if (ma === mb && !(/** @type {any} */ (w).cord) && !(a.type === 'MODEL OUT' && b.type === 'MODEL IN')) { const j = mb.jacks.find(x => x.node === b.id && x.dir === 'in' && x.port === ii); if (j) j.wired = true; continue; } // (a cable inside the module: behind the faceplate; one from a model to itself is a cord on it, and so is one a hand put there)
     // (between two modules' nodes neither of whose faceplates names that socket: behind the panels, as the 962 reads its
     // 960 or a 921B its driver's DRIFT, so not a jack and not a cable)
     if (a.mod && b.mod && !(a.jout && a.jout[String(NTs[a.type].outs[oi][0])]) && !(b.jin && b.jin[String(NTs[b.type].ins[ii][0])])) continue;
@@ -152,11 +152,11 @@ const remove = (g, id) => { g.nodes = g.nodes.filter(n => n.id !== id); g.wires 
 /** @param {MicroGraph} g @param {Types} NTs @param {any} a */
 const param = (g, NTs, a) => { const n = nodeOf(g, a.id), q = n && NTs[n.type].params.find(x => x[0] === a.name); if (!n || !q) return;
   n.p = { ...n.p, [a.name]: n.slider ? clamp(Math.round(a.value), n.slider[1], n.slider[2]) : clamp(+a.value, q[2], q[3]) }; };
-/** a cable into a socket, in place of the one that was there (a joint takes several) @param {MicroGraph} g @param {Types} NTs @param {any} a */
+/** a cable into a socket, in place of what was there; with ADD, beside it, and the two are added (micro.js, summed). A joint takes several @param {MicroGraph} g @param {Types} NTs @param {any} a */
 const wire = (g, NTs, a) => { const t = /** @type {MicroNode} */ (nodeOf(g, a.to)), inName = NTs[t.type].ins[a.in][0], f = /** @type {MicroNode} */ (nodeOf(g, a.from)), outName = NTs[f.type].outs[a.out][0];
-  g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === inName) && (t.type !== 'JOINT IN' || w.from === a.from))); g.wires.push({ from: a.from, out: outName, to: a.to, in: inName }); };
+  g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === inName) && (a.add ? w.from === a.from && (w.out === a.out || w.out === outName) : t.type !== 'JOINT IN' || w.from === a.from))); g.wires.push(/** @type {any} */ ({ from: a.from, out: outName, to: a.to, in: inName, ...(a.cord ? { cord: 1 } : {}) })); };
 /** @param {MicroGraph} g @param {Types} NTs @param {any} a */
-const unwire = (g, NTs, a) => { const t = nodeOf(g, a.to), nm = t ? (NTs[t.type].ins[a.in] || [])[0] : ''; g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === nm) && (a.from == null || w.from === a.from))); };
+const unwire = (g, NTs, a) => { const t = nodeOf(g, a.to), nm = t ? (NTs[t.type].ins[a.in] || [])[0] : ''; g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === nm) && (a.from == null || w.from === a.from) && (a.out == null || w.out === a.out || w.out === ((NTs[(nodeOf(g, w.from) || { type: '' }).type] || { outs: [] }).outs[a.out] || [])[0]))); };
 /** a module and every cable of it out of the rack @param {MicroGraph} g @param {string} name */
 const removeModule = (g, name) => { const ids = new Set(g.nodes.filter(n => n.mod === name).map(n => n.id)); g.nodes = g.nodes.filter(n => !ids.has(n.id)); g.wires = g.wires.filter(w => !ids.has(w.from) && !ids.has(w.to)); X().prune(g); K().prune(g); if (g.cube) C8().read(g, { corners: g.cube.corners, ...(g.cube.cords ? { cords: g.cube.cords.map((/** @type {any[]} */ l) => l.filter(w => !ids.has(w.from) && !ids.has(w.to))) } : {}) }); return ids.size > 0; };
 /** a module set down on ROW (0 the top) before the module BEFORE, or at the row's end @param {MicroGraph} g @param {string} name @param {number} row @param {string} [before] */
@@ -176,7 +176,7 @@ const blank = () => /** @type {MicroGraph} */ ({ knobs: KNOBS.slice(), defaults:
 /** how far from perfect a rack's parts are (src/stellate88/Juice.h): as it is set, or as one ships @param {any} g */
 const ROOM = 14, JUICE = 50, juiceOf = g => (g.juice == null ? JUICE : Math.max(0, Math.min(100, Number(g.juice) || 0)));
 /** has a voice a right side: something of its own in OUT's R @param {any} g */
-const wideOf = g => { const out = g.nodes.find((/** @type {any} */ n) => n.type === 'OUT'), w = out && g.wires.find((/** @type {any} */ x) => x.to === out.id && (x.in === 'R' || x.in === 1)), a = w && g.nodes.find((/** @type {any} */ n) => n.id === w.from); return !!a && a.type !== 'IN'; };
+const wideOf = g => { const out = g.nodes.find((/** @type {any} */ n) => n.type === 'OUT'), w = out && g.wires.find((/** @type {any} */ x) => x.to === out.id && (x.in === 'R' || x.in === 1)), a = w && g.nodes.find((/** @type {any} */ n) => n.id === w.from); return !!a && a.type !== 'IN' && g.wires.some((/** @type {any} */ x) => x.to === out.id && (x.in === 'L' || x.in === 0)); }; // (R alone is one signal, played on both sides)
 /** a voice (section 49, VOICE DESIGN) as the song keeps it: its patch, and its DSP-88 program as `wave`, to print or to play
  * LIVE; no insert's program (code empty: an insert pointed at it plays dry). GAIN: how loud to play it LIVE, when it is
  * known already (a knob turned under a held note must not make the machine turn everything else down)
@@ -245,7 +245,7 @@ const run = async (src, o) => {
     'design.formula': a => { const n = b && nodeOf(b.graph, a.id); if (!n || n.type !== 'EXPR') return false; const bad = MC().formula(String(a.value)).error; if (bad) { reason = bad; return false; } /** @type {any} */ (n).f = String(a.value).trim().slice(0, 200); },
     'design.param': a => { const n = b && nodeOf(b.graph, a.id); if (!b || !n || !MC().NODES[n.type].params.some((/** @type {any} */ q) => q[0] === a.name)) { reason = n ? n.type + ' has no ' + a.name : 'No node ' + a.id; return false; } param(b.graph, MC().NODES, a); },
     'design.wire': a => { const NTs = MC().NODES, f = b && nodeOf(b.graph, a.from), to = b && nodeOf(b.graph, a.to);
-      if (!b || !f || !to || f === to || !NTs[f.type].outs[a.out] || !NTs[to.type].ins[a.in]) { reason = 'No such jack'; return false; } wire(b.graph, NTs, a); },
+      if (!b || !f || !to || f === to && !a.cord || !NTs[f.type].outs[a.out] || !NTs[to.type].ins[a.in]) { reason = 'No such jack'; return false; } wire(b.graph, NTs, a); },
     'design.juice': a => { if (!b) return false; /** @type {any} */ (b.graph).juice = juiceOf({ juice: a.amount }); },
     'design.matrix': () => { if (!b) return false; X().start(b.graph); },
     'design.side': a => !!b && X().side(b.graph, a), 'design.slider': a => { reason = 'No such slider'; return !!b && X().slider(b.graph, a); }, 'design.link': a => !!b && X().link(b.graph, a),

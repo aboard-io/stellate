@@ -766,12 +766,36 @@
   };
   const BLOCK_DEPTH = 4;
   /**
+   * A rack's graph with one cable at most into each input: where several are plugged into one, a chain of adders in their place
+   * (C+ for controls, ADD for signals), as an adapter on that jack would add them. A signal plugged into a control goes through a CONTROL, so any output goes into any input. OUT with only its right side plugged
+   * plays that on both sides, as it does with only its left. Any other graph comes back as it is.
+   * @param {MicroGraph} graph @returns {MicroGraph}
+   */
+  function summed(graph) {
+    if (!graph || !Array.isArray(graph.nodes) || !graph.nodes.some(n => n && n.mod)) return graph;
+    const by = new Map(graph.nodes.filter(Boolean).map(n => [n.id, n])), into = /** @type {Map<string, MicroWire[]>} */ (new Map()), rest = /** @type {MicroWire[]} */ ([]);
+    const at = (/** @type {MicroWire} */ w) => { const T = NODES[(by.get(w.to) || { type: '' }).type]; return T ? typeof w.in === 'number' ? w.in : T.ins.findIndex((/** @type {any} */ q) => q[0] === w.in) : -1; };
+    for (const w of graph.wires || []) { const i = at(w), t = by.get(w.to), kind = i >= 0 && t && NODES[t.type].ins[i] && NODES[t.type].ins[i][1]; if (kind !== 'a' && kind !== 'c') { rest.push(w); continue; } const k = w.to + ':' + i; into.set(k, (into.get(k) || []).concat(w)); }
+    const out = graph.nodes.find(n => n && n.type === 'OUT'), lone = out && into.has(out.id + ':1') && !into.has(out.id + ':0');
+    const raw = (/** @type {MicroWire} */ w) => { const a = by.get(w.from), T = a && NODES[a.type]; return !!T && ((typeof w.out === 'number' ? T.outs[w.out] : T.outs.find((/** @type {any} */ q) => q[0] === w.out)) || [])[1] === 'a'; }, steers = (/** @type {MicroWire} */ w) => NODES[(by.get(w.to) || { type: '' }).type].ins[at(w)][1] === 'c';
+    if (!lone && ![...into.values()].some(l => l.length > 1 || steers(l[0]) && raw(l[0]))) return graph;
+    /** @type {MicroNode[]} */ const more = [], wires = rest.slice();
+    for (const [k, l] of into) {
+      const t = /** @type {MicroNode} */ (by.get(l[0].to)), i = at(l[0]), type = NODES[t.type].ins[i][1] === 'c' ? 'C+' : 'ADD', to = lone && t === out ? 0 : i; if (type === 'C+') l.forEach((w, n) => { if (!raw(w)) return; const id = k + '~' + n; more.push(/** @type {any} */ ({ id, type: 'CONTROL', x: 0, y: 0, p: {} })); wires.push({ from: w.from, out: w.out, to: id, in: 0 }); l[n] = /** @type {any} */ ({ ...w, from: id, out: 0 }); });
+      let last = l[0];
+      l.slice(1).forEach((w, n) => { const id = k + '+' + n; more.push(/** @type {any} */ ({ id, type, x: 0, y: 0, p: {} })); wires.push({ from: last.from, out: last.out, to: id, in: 0 }, { from: w.from, out: w.out, to: id, in: 1 }); last = /** @type {any} */ ({ from: id, out: 0 }); });
+      wires.push({ from: last.from, out: last.out, to: t.id, in: to });
+    }
+    return Object.assign({}, graph, { nodes: graph.nodes.concat(more), wires });
+  }
+  /**
    * A graph with its blocks opened (BLOCK nodes replaced by the nodes inside them, ids 'block/inner', its IN's cables
    * from what feeds the block, its OUT's to what the block feeds, each KNOB inside turned by what feeds K1..K4, or by the
    * block's setting); blocks within blocks too, BLOCK_DEPTH deep. A graph without blocks comes back as it is.
    * @param {MicroGraph} graph @returns {MicroGraph | string} the graph, or what is wrong
    */
   function flatten(graph, depth = 0) {
+    if (!depth) graph = summed(graph);
     if (graph && Array.isArray(graph.nodes)) { const g = openFormulas(graph); if (typeof g === 'string') return g; graph = g; }
     if (!graph || !Array.isArray(graph.nodes) || !graph.nodes.some(n => n && n.type === 'BLOCK')) return graph;
     if (depth >= BLOCK_DEPTH) return 'BLOCKS ' + BLOCK_DEPTH + ' DEEP AT MOST';

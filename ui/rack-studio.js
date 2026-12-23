@@ -53,7 +53,7 @@ function carries(c) {
 /** what a jack is called aloud: its module and name, which way it goes, and what is in it */
 function jackSay(m, j) {
   const ends = (state.rack3 ? state.rack3.cables : []).filter(c => (j.dir === 'out' ? c.from : c.to).node === j.node && (j.dir === 'out' ? c.from : c.to).port === j.port).map(c => (j.dir === 'out' ? c.b + ' ' + c.to.name : c.a + ' ' + c.from.name));
-  return m.name + ' ' + j.name + ', ' + (j.dir === 'out' ? 'output' : 'input') + ', ' + (ends.length ? (j.dir === 'out' ? 'to ' : 'from ') + ends.join(' and ') : 'free');
+  return m.name + ' ' + j.name + ', ' + (j.dir === 'out' ? 'output' : 'input') + ', ' + (ends.length ? (j.dir === 'out' ? 'to ' : 'from ') + ends.join(' and ') : m.name === 'OUT' && j.dir === 'in' && m.jacks.some(q => q !== j && q.wired) ? 'plays what the other side plays' : 'free');
 }
 const jackHtml = (m, j, label) => {
   const held = state.pick, on = held && held.module === m.name && held.jack.node === j.node && held.jack.port === j.port && held.jack.dir === j.dir;
@@ -62,7 +62,7 @@ const jackHtml = (m, j, label) => {
 /** a control's reading, V in the units shown */
 const reading = (v, d) => {
   if (d.names) return d.names[clamp(Math.round(v), 0, d.names.length - 1)];
-  const a = Math.abs(v), n = x => String(Number(x.toFixed(Math.abs(x) >= 100 ? 0 : Math.abs(x) >= 10 ? 1 : 2)));
+  const a = Math.abs(v), whole = d.step >= 1 && d.curve !== 'log', n = x => x.toFixed(whole && x === v || Math.abs(x) >= 99.95 ? 0 : Math.abs(x) >= 9.995 ? 1 : 2); // (three figures of any size, so a number keeps its width)
   if (a >= 1e6) return n(v / (a >= 1e9 ? 1e9 : 1e6)) + (a >= 1e9 ? 'G' : 'M');
   if (d.unit === 'Hz' && a >= 1000) return n(v / 1000) + ' kHz';
   if (d.unit === 'ms' && a >= 1000) return n(v / 1000) + ' s';
@@ -181,24 +181,38 @@ const free = k => { if (state.fit) { state.fit = ''; const b = state.el.querySel
 const nearer = k => { const v = state.el.querySelector('.rk-view'), r = v.getBoundingClientRect(); state.el._rkZoom.about(k, r.left + v.clientWidth / 2, r.top + v.clientHeight / 2); };
 const middle = (b, box) => { const r = b.querySelector('i').getBoundingClientRect(), o = box.getBoundingClientRect(); return { x: (r.left + r.width / 2 - o.left) / state.scale, y: (r.top + r.height / 2 - o.top) / state.scale }; };
 const jackEl = (dir, node, port) => state.el.querySelector(`[data-rk-jack="${CSS.escape(dir + '|' + node + '|' + port)}"]`);
-function cablePath(a, b) {
-  const far = Math.hypot(b.x - a.x, b.y - a.y), sag = Math.min(90, 18 + far * 0.16), c1 = { x: a.x + (b.x - a.x) * 0.2, y: a.y + sag }, c2 = { x: a.x + (b.x - a.x) * 0.8, y: b.y + sag };
-  const at = t => { const u = 1 - t; return { x: u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * b.x, y: u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * b.y }; };
-  const p = at(0.62), q = at(0.6), turn = Math.atan2(p.y - q.y, p.x - q.x) * 180 / Math.PI;
-  return { d: `M${a.x.toFixed(1)},${a.y.toFixed(1)}C${c1.x.toFixed(1)},${c1.y.toFixed(1)} ${c2.x.toFixed(1)},${c2.y.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`, arrow: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${turn.toFixed(0)})` };
-}
+const AD = () => root.S88RackAdapters, cablePath = (a, b) => AD().cord(a, b);
 /** a cable's colour, by what it carries (the same are in rack-studio.css) */
+/** (and where several go in one jack, the adapter they share: ui/kit/rack-adapters.js) */
+/** what an adapter should not cover: the jacks, then the controls */
+let seen = null; const inTheWay = box => { if (!seen || seen.of !== state.rack3 || seen.box !== box) { const o = box.getBoundingClientRect(), at = (e, bad) => { const r = e.getBoundingClientRect(), k = state.scale; return { x: (r.left - o.left) / k, y: (r.top - o.top) / k, w: r.width / k, h: r.height / k, bad }; }; seen = { of: state.rack3, box, list: [...box.querySelectorAll('.rk-jack i')].map(e => at(e, 12)).concat([...box.querySelectorAll('.pt-hit, .pt-sw')].map(e => at(e, 5))) }; } return seen.list.slice(); };
+const spots = new Map(); // (an adapter put somewhere else by hand, for as long as the page is open)
 function hang() {
   const el = state.el, box = el && el.querySelector('.rk-case'), svg = el && el.querySelector('.rk-cables'); if (!svg || !state.rack3) return;
   svg.setAttribute('width', box.offsetWidth); svg.setAttribute('height', box.offsetHeight);
-  const held = state.pick && state.pick.lifted;
-  const cords = []; svg.innerHTML = state.rack3.cables.map((c, i) => {
-    if (held && c.to.node === held.to && c.to.port === held.in) return '';
-    const a = jackEl('out', c.from.node, c.from.port), b = jackEl('in', c.to.node, c.to.port); if (!a || !b) return '';
-    const p = middle(a, box), q = middle(b, box), path = cablePath(p, q);
-    const kind = carries(c); cords.push([a, D().CORDS[kind]], [b, D().CORDS[kind]]); const at = (v, cls) => `<circle class="${cls}" cx="${v.x.toFixed(1)}" cy="${v.y.toFixed(1)}" r="2.7"/>`;
-    return `<g class="rk-cable is-${kind}${state.sel && c.a !== state.sel && c.b !== state.sel ? ' is-far' : ''}" data-i="${i}"><path class="rk-fall" d="${path.d}"/><path class="rk-shade" d="${path.d}"/><path class="rk-wire" d="${path.d}"/><path class="rk-shine" d="${path.d}"/>${at(p, 'rk-plug')}${at(q, 'rk-end')}<path class="rk-arrow" d="M5,0L-4,4.4V-4.4Z" transform="${path.arrow}"/></g>`;
-  }).join('') + '<path class="rk-loose" d=""/>'; D().plugs(box, cords);
+  const held = state.pick && state.pick.lifted, key = j => j.dir + '|' + j.node + '|' + j.port, dye = c => D().CORDS[carries(c)], at = new Map(), plugs = [], room = { w: box.offsetWidth, h: box.offsetHeight };
+  const list = state.rack3.cables.map((c, i) => ({ c, i, a: jackEl('out', c.from.node, c.from.port), b: jackEl('in', c.to.node, c.to.port) })).filter(q => q.a && q.b && !(held && q.c.to.node === held.to && q.c.to.port === held.in && q.c.from.node === held.from && q.c.from.port === held.out));
+  for (const q of list) for (const [j, e, w] of [[q.c.from, q.a, 'p'], [q.c.to, q.b, 'q']]) { const k = key(j); if (!at.has(k)) at.set(k, { k, j, e, ends: [] }); at.get(k).ends.push([q, w]); }
+  let art = '', tails = ''; const full = [...at.values()].some(g => g.ends.length > 1) ? inTheWay(box) : [];
+  for (const g of at.values()) {
+    const n = g.ends.length, here = middle(g.e, box), one = state.rack3.modules.find(m => m.name === 'OUT' && m.jacks.includes(g.j)), other = one && one.jacks.find(j => j !== g.j && j.dir === 'in' && !at.has(key(j))), mate = other && jackEl('in', other.node, other.port);
+    if (n < 2 && !mate) { const [q, w] = g.ends[0]; q[w] = here; plugs.push([g.e, dye(q.c)]); continue; }
+    const kind = n < 2 ? 'both' : AD().kindOf(n, !mate && !!g.e.querySelector('.is-banana')), id = state.rack + '|' + state.track + '|' + g.k, x = AD().hub({ kind, at: here, to: mate ? middle(mate, box) : null, n, spot: spots.get(id), room, full, colors: g.ends.map(([q]) => dye(q.c)) });
+    art += x.svg; if (x.box) full.push({ x: x.box[0], y: x.box[1], w: x.box[2], h: x.box[3], bad: 40 }); if (x.box) tails += `<button type="button" class="rk-ad-grip" tabindex="-1" data-rk-grip="${esc(id)}" data-rk-of="${esc(g.k)}" title="An adapter: what is plugged into it is added together. Drop a cable on it, or drag it out of the way." aria-label="Adapter" style="left:${x.box[0].toFixed(1)}px;top:${x.box[1].toFixed(1)}px;width:${x.box[2]}px;height:${x.box[3]}px"></button>`;
+    g.ends.forEach(([q, w], i) => { q[w] = x.ends[i]; if (n > 1) { const say = (w === 'q' ? 'Cable from ' + q.c.a + ' ' + q.c.from.name : 'Cable to ' + q.c.b + ' ' + q.c.to.name) + ', in the adapter on ' + (w === 'q' ? q.c.b + ' ' + q.c.to.name : q.c.a + ' ' + q.c.from.name); tails += `<button type="button" class="rk-tail" data-rk-tail="${q.i}" data-rk-of="${esc(g.k)}" aria-label="${esc(say)}" title="${esc(say)}. Drag it out, or press Delete." style="left:${x.ends[i].x.toFixed(1)}px;top:${x.ends[i].y.toFixed(1)}px"></button>`; } });
+  }
+  svg.innerHTML = `<g class="rk-ads">${art}</g>` + list.map(({ c, i, p, q }) => {
+    const path = cablePath(p, q);
+    return `<g class="rk-cable is-${carries(c)}${state.sel && c.a !== state.sel && c.b !== state.sel ? ' is-far' : ''}" data-i="${i}"><path class="rk-fall" d="${path.d}"/><path class="rk-shade" d="${path.d}"/><path class="rk-wire" d="${path.d}"/><path class="rk-shine" d="${path.d}"/>${AD().boot(path, 0)}${AD().boot(path, 1)}<path class="rk-arrow" d="M5,0L-4,4.4V-4.4Z" transform="${path.arrow}"/></g>`;
+  }).join('') + '<path class="rk-loose" d=""/>'; D().plugs(box, plugs);
+  let hold = box.querySelector('.rk-tails'); if (!hold) { hold = document.createElement('div'); hold.className = 'rk-tails'; svg.after(hold); } const was = document.activeElement && document.activeElement.dataset && hold.contains(document.activeElement) ? document.activeElement.dataset.rkTail : null; hold.innerHTML = tails; if (was != null) { const e = hold.querySelector(`[data-rk-tail="${was}"]`); if (e) e.focus({ preventScroll: true }); }
+  light();
+}
+/** an adapter dragged to where it is out of the way */
+function dragAdapter(ev, b) {
+  ev.preventDefault(); const box = state.el.querySelector('.rk-case'), id = b.dataset.rkGrip, x0 = b.offsetLeft + b.offsetWidth / 2, y0 = b.offsetTop + b.offsetHeight / 2;
+  const move = e => { spots.set(id, { x: x0 + (e.clientX - ev.clientX) / state.scale, y: y0 + (e.clientY - ev.clientY) / state.scale }); if (box.isConnected) hang(); }, up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 }
 
 // ======================================================================= edits, each one undo step
@@ -329,38 +343,53 @@ root.addEventListener && root.addEventListener('blur', () => { if (!state.hold) 
 
 // ======================================================================= the hands
 const jackOf = b => { const [dir, node, port] = b.dataset.rkJack.split('|'), m = state.rack3.modules.find(x => x.name === b.dataset.rkMod); return { module: m.name, jack: m.jacks.find(j => j.dir === dir && j.node === node && j.port === Number(port)) }; };
+/** would a cable from A go into B? Any output goes into any input, the module's own too; a joint only into a joint, a spectrum or bands only into their own */
+function fits(a, b) {
+  const [f, t] = a.dir === 'out' ? [a, b] : [b, a]; if (f.dir === t.dir || (f.kind === 'j') !== (t.kind === 'j')) return false;
+  if (state.rack3.cables.some(c => c.from === f && c.to === t)) return false;
+  return !['s', 'v'].some(k => (f.kind === k) !== (t.kind === k));
+}
+/** while a cable is in hand, every jack it could go into is lit */
+function light() {
+  const box = state.el && state.el.querySelector('.rk-case'); if (!box) return; const p = state.pick; box.classList.toggle('is-patching', !!p);
+  for (const b of box.querySelectorAll('[data-rk-jack]')) { const to = p && jackOf(b); b.classList.toggle('is-open', !!p && !!to.jack && fits(p.jack, to.jack)); }
+  for (const b of box.querySelectorAll('[data-rk-grip]')) { const e = p && jackEl(...b.dataset.rkOf.split('|')); b.classList.toggle('is-open', !!e && e.classList.contains('is-open')); }
+}
 /** a cable between two jacks, either way round */
 function patch(a, b, lifted) {
   const from = a.jack.dir === 'out' ? a : b, to = from === a ? b : a;
   if (from.jack.dir === to.jack.dir) { say(a.jack.dir === 'out' ? 'A cable goes from an output to an input, and both of those are outputs.' : 'A cable goes from an output to an input, and both of those are inputs.', true); return false; }
   if ((from.jack.kind === 'j') !== (to.jack.kind === 'j')) { say('A square jack is a joint. It takes a cable to another square one.', true); return false; }
+  if (['s', 'v'].some(k => (from.jack.kind === k) !== (to.jack.kind === k))) { say('That output carries many bands at once. It goes only into an input made for them.', true); return false; }
+  // (beside the cables that are in it; what a module does behind its panel gives way to the first)
+  const beside = state.rack3.cables.some(c => c.to === to.jack && !(lifted && lifted.to === c.to.node && lifted.in === c.to.port && lifted.from === c.from.node && lifted.out === c.from.port));
   return edit('PATCH ' + from.module + ' ' + from.jack.name, g => {
     const N = root.S88Micro.NODES; if (lifted) R().unwire(g, N, lifted);
-    if (from.jack.node === to.jack.node || (from.jack.kind === 'j') !== (to.jack.kind === 'j')) return false;
-    R().wire(g, N, { from: from.jack.node, out: from.jack.port, to: to.jack.node, in: to.jack.port }); return true;
+    R().wire(g, N, { from: from.jack.node, out: from.jack.port, to: to.jack.node, in: to.jack.port, ...(beside ? { add: 1 } : {}), ...(from.module === to.module ? { cord: 1 } : {}) }); return true;
   }, from.module + ' ' + from.jack.name + ' into ' + to.module + ' ' + to.jack.name);
 }
 function drop(pick) {
   state.pick = null;
   if (pick && pick.lifted) edit('UNPLUG ' + pick.module + ' ' + pick.jack.name, g => { R().unwire(g, root.S88Micro.NODES, pick.lifted); return true; }, pick.module + ' ' + pick.jack.name + ' unplugged'); else draw();
 }
-function startCable(ev, b) {
+/** B: the jack; TAIL: the cable in its adapter that is taken hold of */
+function startCable(ev, b, tail) {
   ev.preventDefault(); b.focus({ preventScroll: true });
   const j = jackOf(b), held = state.pick;
   if (held) { // the second jack of a click and a click
     state.pick = null; const back = held.lifted && held.lifted.to === j.jack.node && held.lifted.in === j.jack.port && j.jack.dir === 'in';
     if (back || held.jack === j.jack || !patch(held, j, held.lifted)) draw(); return;
   }
-  const cable = j.jack.dir === 'in' && state.rack3.cables.find(c => c.to.node === j.jack.node && c.to.port === j.jack.port);
-  state.pick = cable ? { module: cable.a, jack: cable.from, lifted: { to: j.jack.node, in: j.jack.port, from: cable.from.node } } : { module: j.module, jack: j.jack };
+  const cable = tail || j.jack.dir === 'in' && state.rack3.cables.filter(c => c.to.node === j.jack.node && c.to.port === j.jack.port).pop(), far = cable && j.jack.dir === 'out';
+  state.pick = cable ? { module: far ? cable.b : cable.a, jack: far ? cable.to : cable.from, lifted: { to: cable.to.node, in: cable.to.port, from: cable.from.node, out: cable.from.port } } : { module: j.module, jack: j.jack };
   hang(); const box = state.el.querySelector('.rk-case'), src = jackEl(state.pick.jack.dir, state.pick.jack.node, state.pick.jack.port), a = middle(src, box), at = { x: ev.clientX, y: ev.clientY }; let moved = false;
   src.classList.add('is-held');
   const loose = e => { const o = box.getBoundingClientRect(), p = { x: (e.clientX - o.left) / state.scale, y: (e.clientY - o.top) / state.scale }, line = state.el.querySelector('.rk-loose'); if (line) line.setAttribute('d', (state.pick && state.pick.jack.dir === 'in' ? cablePath(p, a) : cablePath(a, p)).d); };
   const move = e => { if (!state.pick) { stop(); return; } if (Math.hypot(e.clientX - at.x, e.clientY - at.y) > 5) moved = true; if (moved) root.S88Zoom.edge(state.el.querySelector('.rk-view'), e.clientX, e.clientY); if (moved || state.pick.stay) loose(e); };
   const up = e => {
     if (!state.pick) { stop(); return; }
-    const over = document.elementFromPoint(e.clientX, e.clientY), to = over && over.closest && over.closest('[data-rk-jack]');
-    if (!moved) { state.pick.stay = true; say(cable ? 'The cable is in your hand. Click another input, or an empty place to take it out.' : 'Now click the ' + (j.jack.dir === 'out' ? 'input it goes to.' : 'output it comes from.')); document.removeEventListener('pointerup', up); return; }
+    const over = document.elementFromPoint(e.clientX, e.clientY), of = over && over.closest && over.closest('[data-rk-of]'), to = of ? jackEl(...of.dataset.rkOf.split('|')) : over && over.closest && over.closest('[data-rk-jack]');
+    if (!moved) { state.pick.stay = true; say(cable ? 'The cable is in your hand. Click another ' + (far ? 'output' : 'input') + ', or an empty place to take it out.' : 'Now click the ' + (j.jack.dir === 'out' ? 'input it goes to.' : 'output it comes from.')); document.removeEventListener('pointerup', up); return; }
     stop(); const pick = state.pick; state.pick = null;
     if (to && to !== b) { if (!patch(pick, jackOf(to), pick.lifted)) draw(); } else if (to === b) draw(); else drop(pick);
   };
@@ -440,7 +469,7 @@ function byKey(b) {
 function pull(b) {
   const x = jackOf(b), out = x.jack.dir === 'out', list = state.rack3.cables.filter(c => (out ? c.from : c.to).node === x.jack.node && (out ? c.from : c.to).port === x.jack.port);
   if (!list.length) { say('No cable in ' + x.module + ' ' + x.jack.name); return; }
-  edit('UNPLUG ' + x.module + ' ' + x.jack.name, g => { for (const c of list) R().unwire(g, root.S88Micro.NODES, { to: c.to.node, in: c.to.port }); return true; }, x.module + ' ' + x.jack.name + ' unplugged');
+  edit('UNPLUG ' + x.module + ' ' + x.jack.name, g => { for (const c of list) R().unwire(g, root.S88Micro.NODES, { to: c.to.node, in: c.to.port, from: c.from.node, out: c.from.port }); return true; }, x.module + ' ' + x.jack.name + ' unplugged');
 }
 const ACTS = {
   again: () => mountRack(state.rack, { fresh: true }),
@@ -457,7 +486,8 @@ function bindPage(el) {
   el.addEventListener('pointerdown', ev => {
     if (ev.button > 0 || !ev.target.closest) return;
     const j = ev.target.closest('[data-rk-jack]'), t = ev.target.closest('[data-rk-title]'), k = ev.target.closest(KEY);
-    if (j) startCable(ev, j);
+    const tail = ev.target.closest('[data-rk-tail]'), grip = ev.target.closest('[data-rk-grip]'), of = (tail || grip) && jackEl(...(tail || grip).dataset.rkOf.split('|'));
+    if (j) startCable(ev, j); else if (of && state.pick) startCable(ev, of); else if (tail) startCable(ev, of, state.rack3.cables[tail.dataset.rkTail]); else if (grip) dragAdapter(ev, grip);
     else if (state.pick) { const p = state.pick; drop(p); }
     else if (t) dragModule(ev, t);
     else if (k) startKey(ev, k);
@@ -490,6 +520,7 @@ function bindPage(el) {
     const k = ev.target.closest(KEY); if (k && ev.key === 'Enter' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) { typeKey(ev, k); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('button')) { ev.stopPropagation(); return; } // (the button's own press, which the library behind would take for its list)
     if (ev.key === 'Escape' && state.pick) { const p = state.pick; p.lifted = null; drop(p); ev.stopPropagation(); }
+    else if ((ev.key === 'Delete' || ev.key === 'Backspace') && ev.target.closest('[data-rk-tail]')) { const c = state.rack3.cables[ev.target.closest('[data-rk-tail]').dataset.rkTail]; edit('UNPLUG ' + c.a + ' ' + c.from.name, g => { R().unwire(g, root.S88Micro.NODES, { to: c.to.node, in: c.to.port, from: c.from.node, out: c.from.port }); return true; }, c.a + ' ' + c.from.name + ' unplugged from ' + c.b); ev.preventDefault(); ev.stopPropagation(); }
     else if ((ev.key === 'Delete' || ev.key === 'Backspace') && ev.target.closest('[data-rk-jack]')) { pull(ev.target.closest('[data-rk-jack]')); ev.preventDefault(); ev.stopPropagation(); }
     else if ((ev.key === 'Delete' || ev.key === 'Backspace') && state.sel && !ev.target.closest('.hw-ctl, .hw-knob')) { ACTS.remove(); ev.preventDefault(); ev.stopPropagation(); }
   });

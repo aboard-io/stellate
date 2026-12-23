@@ -13,8 +13,14 @@ one undo step.
   current one is used and its notes are kept.
 - A cable: drag from one jack to another, or click one and then the other, either way round. Outputs are labelled dark on
   light (light on dark on a pale panel). The arrow on a cable points from the output to the input. Red carries a
-  sound, amber a control voltage, blue a trigger.
-- To take a cable out, click its input and then an empty place. Escape puts it back.
+  sound, amber a control voltage, blue a trigger. While you hold a cable, every jack it fits is lit: any output goes into any
+  input, the same module's too (a 901 LFO's SQUARE into its own RATE CV).
+- Several cables go in one jack. They meet in an adapter: banana plugs stack on a West cabinet, and elsewhere two share a Y, three
+  or four a hub, and more a MULT. What goes into an input is added together. Drop a cable on an adapter or on its jack; drag the
+  adapter if it is in the way (`ui/kit/rack-adapters.js`). An adapter on an input costs an instruction or two for each cable.
+- To take a cable out, click its input and then an empty place. From an adapter, drag that cable's end out, or press Delete on it.
+  Escape puts it back.
+- OUT is stereo. With one side plugged, it plays on both.
 - Click a module's name to pick it: its own cables stand out, and the bar moves or removes it. Drag the name to move it.
   **Module** adds one.
 - Zoom, 10% to 600%: Ctrl or Cmd with the wheel, a trackpad's pinch, or two fingers, about the place they are at. `+` and `-`

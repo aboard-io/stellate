@@ -17,8 +17,9 @@
 .pt-hit { position: absolute; border-radius: 50%; pointer-events: auto; cursor: ns-resize; touch-action: none; }
 .pt-ctl[aria-disabled="true"] .pt-hit, .pt-sw:disabled { cursor: default; } .pt-sw:disabled, .pt-ctl[aria-disabled="true"] { opacity: 0.35; }
 /* the value takes the name's place while it is touched; a screen reader has both all the time */
-.pt-says { opacity: 0; }
-.pt-ctl:is(:hover, :focus-visible, .is-dragging) .pt-says { opacity: 1; }
+.pt-says, .pt-tag { opacity: 0; } .pt-ink .pt-tag { fill: var(--paper, #f3f1ea); stroke: var(--pt-ink); stroke-width: 0.8px; }
+.pt-ctl:is(:hover, :focus-visible, .is-dragging) :is(.pt-says, .pt-tag) { opacity: 1; }
+:is(.rk-row > span, .rk-cell):has(.pt-ctl:is(:hover, :focus-visible, .is-dragging)) { z-index: 3; }
 .pt-ctl:is(:hover, :focus-visible, .is-dragging) .pt-name { opacity: 0; }
 .pt-ctl.hw-ctl > .hw-val { position: absolute; left: 0; display: block; width: 100%; height: 9px; opacity: 0; overflow: hidden; contain: strict; pointer-events: auto; cursor: text; font-size: 9px; line-height: 9px; }
 .pt-ctl .hw-entry { width: 100%; max-width: 60px; height: 14px; font-size: 9px; line-height: 12px; pointer-events: auto; }

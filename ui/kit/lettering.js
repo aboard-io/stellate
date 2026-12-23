@@ -160,7 +160,7 @@ const known = c => (GLYPHS[c] || c === ' ' ? c : ALIAS[c] || (GLYPHS[c.toUpperCa
 const f = v => String(Math.round(v * 1000) / 1000);
 const kept = new Map(); // (the same words are drawn at every redraw)
 function draw(text, o = {}) {
-  const key = text + '|' + [o.face || face, o.slant, o.x, o.y, o.size, o.wide, o.track, o.anchor, o.turn, o.pen].join(), have = kept.get(key); if (have) return have;
+  const key = text + '|' + [o.face || face, o.slant, o.x, o.y, o.size, o.wide, o.track, o.anchor, o.turn, o.pen, o.tab].join(), have = kept.get(key); if (have) return have;
   const made = strokes(text, o); if (kept.size > 6000) kept.clear(); kept.set(key, made); return made;
 }
 function strokes(text, o) {
@@ -168,7 +168,9 @@ function strokes(text, o) {
   // (a capital is a whole number of pixels high and stands on one, so its bars are sharp)
   const ky = flat ? Math.max(4, Math.round(k * 10)) / 10 : k, nib = +o.pen || penOf(F, size), gap = Math.max((o.track == null ? 0.26 : o.track) * size, nib + 0.1 * size) - 0.05 * size, s = [...String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '')].map(known);
   let at = 0, last = null, end = 0; const put = [];
-  for (const c of s) {
+  // (TAB: every digit in a room of one width, so that a number that changes does not shift what is beside it)
+  if (o.tab) { const room = q => (q.x1 - q.x0) * wx, digit = room(sidesOf((set['0'] || GLYPHS['0'])[1])); let x = 0; for (const c of s) { if (c === ' ') { x += SPACE * wx; continue; } const d = (set[c] || GLYPHS[c])[1], q = sidesOf(d), own = room(q), cell = /\d/.test(c) ? Math.max(digit, own) : own; put.push([x + (cell - own) / 2 - q.x0 * wx, d]); x += cell + gap; end = x - gap; } }
+  else for (const c of s) {
     if (c === ' ') { at = end + SPACE * wx + gap; last = null; continue; }
     const d = (set[c] || GLYPHS[c])[1], q = sidesOf(d); if (last) { const [mean, near] = pair(last, d); at += Math.max(mean * wx + gap, near * wx + nib + 0.09 * size); } else at -= q.x0 * wx;
     put.push([at, d]); end = at + q.x1 * wx; last = d;

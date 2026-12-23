@@ -41,18 +41,24 @@
 .rk-title:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .rk-body { position: absolute; inset: 37px 0 7px; }
 .rk-cell, .rk-table { position: absolute; }
-.rk-cell .rk-jack { position: absolute; inset: 0; }
+.rk-cell .rk-jack { position: absolute; inset: 0; width: 100%; }
 .rk-table { top: 0; height: 100%; }
 .rk-row { position: absolute; left: 0; width: 100%; }
 .rk-row > span { position: absolute; top: 0; height: 100%; }
 
-.rk-jack { display: block; min-width: 30px; min-height: 26px; padding: 0; border: 0; background: none; color: var(--ink); cursor: crosshair; touch-action: none; }
+.rk-jack { display: block; padding: 0; border: 0; background: none; color: var(--ink); cursor: crosshair; touch-action: none; }
 .rk-jack i { position: absolute; left: calc(50% - 8.5px); top: 2px; width: 17px; height: 17px; border-radius: 50%; }
-.rk-row .rk-jack { position: absolute; inset: 0; }
+/* (no wider than its column: past it, its hole would be off the middle of the ring printed round it) */
+.rk-row .rk-jack { position: absolute; inset: 0; width: 100%; }
 .rk-row .rk-jack i { top: calc(50% - 8.5px); }
 .rk-jack span { position: absolute; left: 0; right: 0; top: 20px; height: 12px; line-height: 12px; overflow: hidden; white-space: nowrap; }
 .rk-jack:hover i, .rk-jack.is-held i { box-shadow: 0 0 0 2.5px #ffb800; }
 
+/* a cable in hand: what it could go into is lit, and the rest stands back */
+.is-patching .rk-jack.is-open i { box-shadow: 0 0 0 2.5px #7dff8a, 0 0 13px 5px rgba(90, 255, 120, 0.75); animation: rk-open 0.9s ease-in-out infinite alternate; } .is-patching .rk-jack:not(.is-open, .is-held) i { opacity: 0.4; } .is-patching .rk-jack.is-open:hover i { box-shadow: 0 0 0 4px #ffffff, 0 0 18px 8px rgba(90, 255, 120, 0.95); animation: none; }
+.is-patching .rk-ad-grip.is-open { box-shadow: 0 0 0 2px #7dff8a, 0 0 13px 4px rgba(90, 255, 120, 0.7); } .is-patching .rk-tail { pointer-events: none; } .is-patching .rk-cable { opacity: 0.45; }
+@keyframes rk-open { from { box-shadow: 0 0 0 1.5px #7dff8a, 0 0 6px 2px rgba(90, 255, 120, 0.4); } }
+@media (prefers-reduced-motion: reduce) { .rk-jack.is-open i { animation: none !important; } }
 .rk-cables { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 2; }
 .no-cables .rk-cables { display: none; }
 /* a cord: its shade on the panels, a dark edge, its colour, and the light along it */
@@ -68,7 +74,18 @@
 .hides-audio .is-audio .rk-shade, .hides-cv .is-cv .rk-shade, .hides-pulse .is-pulse .rk-shade { stroke: #17120f; stroke-width: 5.8; }
 .rk-shine { stroke: rgba(255, 255, 255, 0.45); stroke-width: 0.8; transform: translate(-0.5px, -0.8px); }
 .rk-cable .rk-arrow { fill: var(--c); stroke: color-mix(in srgb, var(--c) 30%, #000000); stroke-width: 1; }
-.rk-plug, .rk-end { fill: color-mix(in srgb, var(--c) 60%, #000000); }
+/* where a cord goes in (ui/kit/rack-adapters.js): a rubber boot that narrows to the cord, bent the way it hangs */
+.rk-boot { fill: color-mix(in srgb, var(--c) 38%, #1a1b1e); stroke: rgba(0, 0, 0, 0.6) !important; stroke-width: 0.6; } .rk-cable path.rk-boot { fill: color-mix(in srgb, var(--c) 38%, #1a1b1e); }
+.rk-ribs { stroke: rgba(0, 0, 0, 0.5); stroke-width: 0.9; } .rk-lit { stroke: rgba(255, 255, 255, 0.38); stroke-width: 1; }
+.is-small :is(.rk-ribs, .rk-lit) { display: none; }
+/* the adapters: moulded in black, as they are sold */
+.rk-ad .ad-lead { fill: none; stroke: #0b0b0d; stroke-width: 5; stroke-linecap: round; } .rk-ad .ad-lead.is-top { stroke: #2c2e33; stroke-width: 3.4; } .rk-ad .ad-shine { fill: none; stroke: rgba(255, 255, 255, 0.28); stroke-width: 0.8; stroke-linecap: round; }
+.rk-ad .ad-fall { fill: rgba(0, 0, 0, 0.3); } .rk-ad .ad-body { fill: #202227; stroke: #050506; stroke-width: 1; } .rk-ad .ad-edge { fill: none; stroke: rgba(255, 255, 255, 0.2); stroke-width: 0.9; }
+.rk-ad .ad-nut { fill: #b9bcc2; stroke: #55585e; stroke-width: 0.7; } .rk-ad .ad-hole { fill: #060607; } .rk-ad .ad-tape { fill: #efe6c8; } .rk-ad .ad-say { fill: none; stroke: #eceae2; stroke-width: 0.75; stroke-linecap: round; stroke-linejoin: round; } .rk-ad .ad-say.is-ink { stroke: #23242a; } .rk-ad .ad-lamp { fill: #7dff8a; }
+.rk-ad .ad-stack { stroke: rgba(0, 0, 0, 0.65); stroke-width: 0.8; } .rk-ad .ad-ring { fill: none; stroke: rgba(255, 255, 255, 0.4); stroke-width: 0.8; }
+.rk-tails { position: absolute; left: 0; top: 0; z-index: 3; } .no-cables .rk-tails { display: none; }
+.rk-tail { position: absolute; width: 16px; height: 16px; margin: -8px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: crosshair; touch-action: none; } .rk-tail:hover, .rk-tail:focus-visible { box-shadow: 0 0 0 2px #ffb800; outline: 0; }
+.rk-ad-grip { position: absolute; border: 0; padding: 0; background: none; cursor: grab; touch-action: none; border-radius: 6px; }
 .rk-loose { stroke: #ffffff; stroke-width: 3.4; }
 .is-small .rk-fall, .is-small .rk-shine { display: none; }
 

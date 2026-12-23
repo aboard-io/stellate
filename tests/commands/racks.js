@@ -94,6 +94,41 @@ module.exports = (H, assert) => {
         }
       } finally { A.setSong(start); H.frames(1); }
     };
+  // several cords in one jack are added; a signal goes into a control; a module is patched to itself; OUT is stereo
+  T['racks: cords share a jack and are added, one goes from a module to itself, and OUT plays on both sides'] = () => {
+    const MC = window.S88Micro, R = window.S88Racks, N = MC.NODES, g0 = () => ({ knobs: ['K1', 'K2', 'K3', 'K4'], defaults: [0, 50, 50, 50], nodes: [
+      { id: 'in', type: 'IN', p: {} }, { id: 'out', type: 'OUT', p: {} }, { id: 'a', type: 'LFO', mod: 'A', p: { hz: 3 }, jin: { hz: 'RATE' }, jout: { out: 'OUT' } }, { id: 'b', type: 'LFO', mod: 'B', p: { hz: 5 }, jin: { hz: 'RATE' }, jout: { out: 'OUT' } }, { id: 'c', type: 'LFO', mod: 'C', p: { hz: 7 }, jin: { hz: 'RATE' }, jout: { out: 'OUT' } }], wires: /** @type {any[]} */ ([]) });
+    const wire = (/** @type {any} */ g, /** @type {string} */ from, /** @type {string} */ to, /** @type {number} */ into, more = {}) => R.wire(g, N, { from, out: 0, to, in: into, ...more }), feeds = (/** @type {any} */ g, /** @type {string} */ id) => { const flat = /** @type {any} */ (MC.flatten(g)), by = new Map(flat.nodes.map((/** @type {any} */ n) => [n.id, n])), l = /** @type {string[]} */ ([]); const go = (/** @type {string} */ to, /** @type {any} */ port) => { for (const w of flat.wires.filter((/** @type {any} */ q) => q.to === to && (port == null || q.in === port || (N[by.get(to).type].ins[port] || [])[0] === q.in))) if (/^(ADD|C\+|CONTROL)$/.test(by.get(w.from).type)) go(w.from, null); else l.push(w.from); }; go(id, 0); return l.sort().join(); };
+    const g = g0(); wire(g, 'a', 'out', 0); wire(g, 'b', 'out', 0, { add: 1 }); wire(g, 'c', 'out', 0, { add: 1 }); wire(g, 'c', 'out', 0, { add: 1 });
+    assert.strictEqual(g.wires.length, 3, 'three cables, the same one once'); assert.strictEqual(feeds(g, 'out'), 'a,b,c'); const all = MC.compile(g); assert(all.ok, all.error);
+    R.unwire(g, N, { to: 'out', in: 0, from: 'b', out: 0 }); assert.strictEqual(feeds(g, 'out'), 'a,c', 'one pulled, the others stay'); wire(g, 'b', 'out', 0); assert.strictEqual(feeds(g, 'out'), 'b', 'without ADD it takes their place');
+    // (into a control, two signals; and a module's own output into its own rate)
+    wire(g, 'a', 'b', 0); wire(g, 'c', 'b', 0, { add: 1 }); wire(g, 'b', 'b', 0, { add: 1, cord: 1 }); assert.strictEqual(feeds(g, 'b'), 'a,b,c'); const own = MC.compile(g); assert(own.ok, own.error);
+    const rack = R.rackOf(/** @type {any} */ (g)); assert(rack.cables.some(c => c.a === 'B' && c.b === 'B'), 'its own cable is one you see'); const out = rack.modules.find(m => m.name === 'OUT'); assert(out); assert.deepStrictEqual(out.jacks.map(j => j.name), ['L', 'R'], 'OUT has both sides');
+    // (only the right side plugged: heard on both, as only the left is)
+    const r = g0(); wire(r, 'a', 'out', 1); assert.strictEqual(feeds(r, 'out'), 'a'); assert(MC.compile(/** @type {any} */ (r)).ok);
+    // (an ordinary design still refuses two)
+    const d = g0(); d.nodes.forEach(n => { delete n.mod; }); d.wires = [{ from: 'a', out: 0, to: 'out', in: 0 }, { from: 'b', out: 0, to: 'out', in: 0 }]; assert(/TWO CABLES/.test(MC.compile(/** @type {any} */ (d)).error || ''));
+  };
+  // the same patch by its commands, written back as a script, and run: the same cables; and both sides of the song hear it
+  T['racks: shared jacks and a cable to itself are written as a script that patches them again'] = async () => {
+    const start = V.clone(M.song), R = window.S88Racks, wires = (/** @type {any} */ g) => R.rackOf(g).cables.map(c => c.a + ' ' + c.from.name + ' > ' + c.b + ' ' + c.to.name).sort();
+    try {
+      await C.exec('song.init', {}, { confirmed: true }); H.frames(1); let r = await A.splRun(fs.readFileSync(path.join(root, 'spl', 'racks', 'east.spl'), 'utf8')); H.frames(1); assert(r.ok, r.error);
+      const g = () => M.song.micro[M.song.micro.length - 1].graph, find = (/** @type {string} */ m, /** @type {string} */ n, /** @type {string} */ d) => { const j = R.rackOf(g()).modules.find(q => q.name === m)?.jacks.find(q => q.name === n && q.dir === d); assert(j, m + ' ' + n); return j; };
+      const plug = (/** @type {any} */ a, /** @type {any} */ b, more = {}) => { C.exec('design.wire', { from: a.node, out: a.port, to: b.node, in: b.port, add: 1, ...more }); H.frames(1); }, before = wires(g());
+      const lfo = find('LFO', 'OUT', 'out'), cv = find('VCF', 'CV', 'in'), vcf = find('VCF', 'OUT', 'out'); plug(lfo, cv); plug(vcf, cv, { cord: 1 });
+      const now = wires(g()); assert.strictEqual(now.length, before.length + 2, now.join('; ')); assert(now.includes('VCF OUT > VCF CV') && now.includes('LFO OUT > VCF CV'));
+      // (through the engine: each cable changes the sound, and one side of OUT is heard on both)
+      const loud = await hear(V.clone(M.song), 1, 33), apart = (/** @type {number[]} */ a, /** @type {number[]} */ b) => rms(a.map((v, i) => v - b[i]), 4800, 19200), full = rms(loud, 4800, 19200); assert(loud.every(Number.isFinite) && full > 0.003, 'heard: ' + full);
+      Doc.undo(); H.frames(1); const without = await hear(V.clone(M.song), 1, 33); Doc.undo(); H.frames(1); const bare = await hear(V.clone(M.song), 1, 33); assert(apart(loud, without) > full * 0.02, 'its own cable is heard: ' + apart(loud, without) + ' of ' + full); assert(apart(without, bare) > full * 0.02, 'the second cable is heard: ' + apart(without, bare) + ' of ' + full);
+      { const out = find('OUT', 'L', 'in'), r2 = find('OUT', 'R', 'in'), vca = find('VCA', 'OUT', 'out'); C.exec('design.unwire', { to: out.node, in: out.port }); C.exec('design.wire', { from: vca.node, out: vca.port, to: r2.node, in: r2.port }); H.frames(1); const right = await hear(V.clone(M.song), 1, 33); assert(apart(right, bare) < 1e-6, 'plugged into R alone, the left has it too: ' + apart(right, bare)); Doc.undo(); Doc.undo(); H.frames(1); }
+      assert.deepStrictEqual(wires(g()), before); plug(lfo, cv); plug(vcf, cv, { cord: 1 });
+      const p = M.song.micro[M.song.micro.length - 1]; assert(!p.error, p.error); const text = A.rackScript(p); assert(/ add=1/.test(text) && / cord=1/.test(text));
+      r = await A.splRun(text); H.frames(1); assert(r.ok, 'line ' + r.line + ': ' + r.error); assert.deepStrictEqual(wires(g()), now);
+      C.exec('design.unwire', { to: cv.node, in: cv.port, from: lfo.node, out: lfo.port }); H.frames(1); assert.deepStrictEqual(wires(g()), now.filter(x => x !== 'LFO OUT > VCF CV'), 'one of three pulled'); Doc.undo(); H.frames(1); assert.deepStrictEqual(wires(g()), now, 'and put back');
+    } finally { A.setSong(start); H.frames(1); }
+  };
   // the rack view: DESIGN's second drawing of the patch. EAST's faceplates, knobs and jacks on the page with the lints;
   // a cable pulled and plugged by its jacks, a knob turned, each through the board's own commands; a hand-made patch
   // a rack too; the cables read aloud; the patch written back as a script that makes the same graph
