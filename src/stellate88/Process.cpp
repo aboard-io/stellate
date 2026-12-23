@@ -490,6 +490,7 @@ void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
         if (og > 0) fed[og - 1] = true;
         if (og > 0) pdc.groupIn[og - 1] = std::max(pdc.groupIn[og - 1], pdc.trackLat[t]);
         else total = std::max(total, pdc.trackLat[t]);
+        for (int g = 0; g < numGroups; ++g) if ((opRoute[t] >> g) & 1) fed[g] = true;
         for (int p = 0; p < auxOuts; ++p) if (const int g = auxGroup(t, p); g > 0) fed[g - 1] = true; // (a rack's AUX OUT leaves before the inserts: it is never late itself)
     }
     // a GROUP that plays into a later one is late into it, as a track is: in the GROUPs' order each one's input is done
@@ -765,6 +766,21 @@ void Engine::mixAux(int t, float* const* sl, float* const* sr2, const float* col
     }
 }
 
+void Engine::mixOps(int t, float* const* sl, float* const* sr2, const float* color, int n) {
+    const Song& S = cur->song;
+    const Track& tr = S.tracks[size_t(t)];
+    const TrackRt& rt = trk[size_t(t)];
+    const float none[numFx] = {};
+    for (int g = 0; opRoute[t] >> g && g < S.nGroups; ++g) {
+        if (!((opRoute[t] >> g) & 1)) continue;
+        float *L = opSide(t, g), *R = L + maxBlock, *out = &groupBuf[size_t(g * 2 * maxBlock)];
+        if (pdc.on) if (PdcLine* l = pdcOp[t][g].get()) l->run(L, R, n, pdc.comp ? pdc.groupIn[g] : 0);
+        bool muted = rt.muteHold >= 0 ? rt.muteHold != 0 : tr.mute != 0;
+        if (anySolo && !tr.solo && !S.groups[size_t(g)].solo) muted = true;
+        opStrips[t][g].process(L, R, 100, 0, muted, none, out, out + maxBlock, sl, sr2, nullptr, nullptr, n, sr, 0, color);
+    }
+}
+
 void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const Song& S = cur->song;
     for (int t = 0; t < S.nTracks; ++t) {
@@ -777,6 +793,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             RackOuts& a = *rackOuts[t].get();
             for (int p = 0; p < auxOuts; ++p) if ((auxRoute[t] >> p) & 1) hit = caught(a.side(p, 0, maxBlock), a.side(p, 1, maxBlock), n) || hit;
         }
+        for (int g = 0; opRoute[t] >> g; ++g) if ((opRoute[t] >> g) & 1) hit = caught(opSide(t, g), opSide(t, g) + maxBlock, n) || hit;
         if (hit) healVoices(t);
     }
     Clock clk;
@@ -1122,6 +1139,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         peaks[t] = strips[t].peak;
         mixAux(t, sl, sr2, color, n);
+        if (opRoute[t]) mixOps(t, sl, sr2, color, n);
     }
     { const double t1 = profNowMs(); prof.acc.strips += t1 - tp; tp = t1; }
     // ---- the SUBMIX chips (4 Submix Chips + dedicated DSP-88 cards, acyclic cascade, audio tap back to Neural9)
@@ -1516,6 +1534,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             if ((padKeyMask[t] >> p) & 1) std::fill_n(padKey(t, p), maxBlock, 0.f);
         }
     std::fill(groupBuf.begin(), groupBuf.end(), 0.f);
+    for (int t = 0; t < numTracks; ++t) if (opRoute[t]) std::fill_n(opSide(t, 0), numGroups * 2 * maxBlock, 0.f);
     for (int t = 0; t < numTracks; ++t) if (RackOuts* a = rackOuts[t].get()) std::fill(a->buf.begin(), a->buf.end(), 0.f);
     // each track's converter: its own (Track.dac) or the song's; a change wakes it clean, as either converter
     for (int t = 0; t < numTracks; ++t) {

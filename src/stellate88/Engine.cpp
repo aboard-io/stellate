@@ -87,6 +87,9 @@ void Engine::prepare(double rate, int block) {
     consoleControl.resize(size_t(maxBlock));
     consoleRamp = {};
     groupBuf.assign(size_t(numGroups * 2 * maxBlock), 0.f);
+    opBuf.assign(size_t(numTracks * numGroups * 2 * maxBlock), 0.f);
+    for (auto& r : opStrips) for (auto& x : r) x.reset();
+    for (auto& r : pdcOp) for (auto& q : r) if (PdcLine* l = q.get()) l->reset();
     tapFrames = 0;
     subTapBuf.assign(size_t((numGroups + numTracks) * maxBlock), 0.f);
     for (auto& d : subFbDc) d[0] = d[1] = 0.f;
@@ -281,6 +284,7 @@ void Engine::pdcProvision(const Song& S) {
         kitLate(tr.kit);
         for (const auto& pr : tr.sounds) kitLate(pr.kit);
         if (S.auxOn(tr) != 0) for (auto& q : pdcAux[t]) q.make(2);
+        for (int g = 0, to = S.opOuts(tr); to >> g; ++g) if ((to >> g) & 1) pdcOp[t][g].make(2);
         if (late) { for (int p = 0; p < tr.pads(); ++p) pdcPad[t][p].make(2); pdcPad[t][maxPads].make(2); } // (the kit's own voices' last)
     }
     for (int g = 0; g < std::min(numGroups, S.nGroups); ++g)
@@ -988,7 +992,7 @@ bool Engine::keyTap(const InsertSlot& s, int& tr, int& pad) const {
 void Engine::deskMasks() {
     const Song& S = cur->song;
     trackKeyMask = 0;
-    for (int t = 0; t < numTracks; ++t) { padSplit[t] = 0; padKeyMask[t] = 0; auxRoute[t] = t < S.nTracks && rackOuts[t].get() != nullptr ? S.auxOn(S.tracks[size_t(t)]) : 0; }
+    for (int t = 0; t < numTracks; ++t) { padSplit[t] = 0; padKeyMask[t] = 0; auxRoute[t] = t < S.nTracks && rackOuts[t].get() != nullptr ? S.auxOn(S.tracks[size_t(t)]) : 0; opRoute[t] = t < S.nTracks ? S.opOuts(S.tracks[size_t(t)]) : 0; }
     auto key = [&](const InsertSlot& s) {
         int kt, kp;
         if (!s.on || !keyTap(s, kt, kp)) return;

@@ -400,10 +400,10 @@ async function call(cmd, ...args) {
   await (booted || (booted = boot()));
   if (platform[cmd]) return platform[cmd](...args);
   // SMART MIX asked to listen: in an engine of its own, with the song's recordings and cards; if it cannot, by the notes
-  if (cmd === 'smartMix' && args[0] && args[0].listen && window.S88ExportPage) {
+  if (cmd === 'smartMix' && args[0] && args[0].listen && /** @type {any} */ (window).S88ExportPage) {
     const { listen: _, ...opts } = args[0];
-    try { return await window.S88ExportPage.listen(opts); }
-    catch (e) { console.warn('SMART MIX could not listen, so it goes by the notes:', e && e.message || e); args = [opts, ...args.slice(1)]; }
+    try { return await /** @type {any} */ (window).S88ExportPage.listen(opts); }
+    catch (e) { console.warn('SMART MIX could not listen, so it goes by the notes:', /** @type {any} */ (e)?.message || e); args = [opts, ...args.slice(1)]; }
   }
   if (offThread(cmd, args)) {
     const w = await computeEngine();

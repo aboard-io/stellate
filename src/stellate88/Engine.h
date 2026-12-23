@@ -778,6 +778,14 @@ private:
     // (the song may have changed since the block began: a GROUP it still has, 1.., or 0)
     int auxGroup(int t, int p) const { const Song& S = cur->song; const int g = (auxRoute[t] >> p) & 1 ? S.tracks[size_t(t)].auxOut[p] : 0; return g >= 1 && g <= S.nGroups ? g : 0; }
     PdcSlot pdcAux[numTracks][auxOuts];
+    // an operator that goes to a GROUP by itself (Op::out): a bus a track and GROUP, in time with the GROUP and under the
+    // track's mute and solo, as a rack's AUX OUT is
+    int opRoute[numTracks] = {};
+    std::vector<float> opBuf;                       // numTracks * numGroups * 2 * maxBlock
+    float* opSide(int t, int g) { return &opBuf[size_t((t * numGroups + g) * 2 * maxBlock)]; }
+    PdcSlot pdcOp[numTracks][numGroups];
+    TrackStrip opStrips[numTracks][numGroups];
+    void mixOps(int t, float* const* sl, float* const* sr2, const float* color, int n);
     void readyOuts(RackOuts& a, int t);
     RackOuts::Voice* auxVoice(const Voice& v);      // a voice's part of them (nullptr: its track has none)
     bool auxTail(int t, int i0, int i1);            // their high-pass and converter; true while the main output has the end of a cut note

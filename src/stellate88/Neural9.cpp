@@ -345,10 +345,10 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                     engine.woodBuf[size_t((v.t * numOps + k) * engine.maxBlock + i + j)] += .5f * (ol + or_) * vlev * .3f * (v.fadeStep > 0 ? v.fade : 1.f);
                     ol = or_ = 0;
                 }
-                // Per-Instance Split Routing: route individual INST 1–4 directly to a dedicated Submix DSP-88 card!
-                if (o.out > 0 && o.out <= engine.cur->song.nGroups && engine.voiceOut == nullptr && !engine.groupBuf.empty()) {
+                // an operator that goes to a GROUP by itself (Engine::mixOps)
+                if (o.out > 0 && o.out <= engine.cur->song.nGroups && engine.voiceOut == nullptr && ((engine.opRoute[v.t] >> (o.out - 1)) & 1)) {
                     const float sg = vlev * 0.3f * (v.fadeStep > 0 ? v.fade : 1.f);
-                    float* gL = &engine.groupBuf[size_t((o.out - 1) * 2 * engine.maxBlock)];
+                    float* gL = engine.opSide(v.t, o.out - 1);
                     const int gix = i + j;
                     gL[gix] += ol * sg;
                     gL[gix + engine.maxBlock] += or_ * sg;

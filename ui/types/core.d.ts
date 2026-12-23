@@ -769,7 +769,8 @@ interface S88MicroApi {
   lateOf(p: any): { k: number; lo: number; hi: number; bad: boolean }; lateSamples(p: any, knobs: number[] | null, sr: number): number; LATE_MS: number;
   instructionRows(p: Partial<MicroProg>): { address: string; op: string; args: string[]; nested: boolean; sources: number[] }[];
   listing(p: Partial<MicroProg>): string[];
-  compile(g: MicroGraph, name?: string): { ok: boolean; error: string; prog: MicroProg | null; cost: number };
+  AUX_OUTS: number; auxPairs(g: any): any[]; auxWide(g: any): boolean;
+  compile(g: MicroGraph, name?: string, share?: boolean, voice?: boolean): { ok: boolean; error: string; prog: MicroProg | null; cost: number };
   /** a program loaded at a rate, run as the engine's mc::Machine runs it (p: its four knobs, 0..100) */
   machine(p: Partial<MicroProg>, sr: number, opt?: { bandMeter?: [number[],number[]]; bandPreview?: BandPreview; scale?: number; key?: number; voice?: number; gate?: number; vel?: number; side?: ArrayLike<number> | null; note?: number; running?: boolean; impulse?: (name: string) => ({ data: ArrayLike<number>; rate: number } | null | undefined) }): { ok: boolean; latency: number; run(inL: ArrayLike<number>, inR: ArrayLike<number>, p: number[], bpm?: number, pos16?: number, inc16?: number): { L: Float32Array; R: Float32Array }; /** (THE RACKS) the voice's key from here on: gate, velocity */ note(g: number, v: number): void; /** (49.4) the KEY for the next run, the track's note and whether the song plays */ setSide(s: ArrayLike<number> | null): void; setTrack(note: number, running: boolean): void };
   /** (VOICE DESIGN) the machine's own waves as voice designs */

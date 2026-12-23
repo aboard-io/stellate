@@ -988,6 +988,7 @@ struct Song {
     // the AUX OUTs of a track's racks that go to a GROUP the song has (a bit each): of any of its sounds. A kit's pad and a
     // PARAPHONIC track's keys, which share what follows the voices, have the main output alone
     int auxOn(const Track& t) const;
+    int opOuts(const Track& t) const; // the GROUPs its operators go to by themselves (Op::out), a bit each
     int fxOrder[numFx] = { 0, 1, 2 }; // the chain (section 3.1): the slots in order, each feeding the next by its feed
     int fxPin = 0;                    // the order was set by hand (a slot moved, REVERB LAST); nothing re-orders it on its own
     float master = 85;

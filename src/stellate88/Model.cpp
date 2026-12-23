@@ -1694,6 +1694,16 @@ void clipsFromJson(Track& tr, const Json& cj) {
     }
 }
 
+int Song::opOuts(const Track& t) const {
+    int to = 0;
+    auto look = [&](const Patch& p) { for (const Op& o : p.ops) if (o.type != OP_OFF && o.out >= 1 && o.out <= nGroups) to |= 1 << (o.out - 1); };
+    look(t.patch);
+    for (const Patch& p : t.kit) look(p);
+    for (const OpLayer& l : t.layers) look(l.patch);
+    for (const auto& s : t.sounds) { look(s.patch); for (const Patch& p : s.kit) look(p); for (const OpLayer& l : s.layers) look(l.patch); }
+    return to;
+}
+
 int Song::auxOn(const Track& t) const {
     if (t.mode == MODE_DRUMS || t.mode == MODE_AUDIO || paraOn(t)) return 0;
     int asked = 0, there = 0;

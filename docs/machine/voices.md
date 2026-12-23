@@ -97,7 +97,7 @@ For each sample, in this order:
 | Filter | Its settings glide across the block |
 | Level | Patch level, VOLUME routes and accent |
 
-The result adds to the track. An operator whose `out` is 1 to 4 goes to that submix group instead. After all voices, the track passes a 5 Hz DC blocker and the converter, [section 20](mix.md#20-the-converter).
+The result adds to the track. An operator whose `out` is 1 to 4 goes to that submix group instead, in time with it, and the track's mute and solo take it too. After all voices, the track passes a 5 Hz DC blocker and the converter, [section 20](mix.md#20-the-converter).
 
 The cutoff runs 0 to 127, from 20 Hz up 9.8 octaves, and never passes 0.45 of the sample rate. KEY at 100 moves it one step for each semitone from C4. GRIT steps the cutoff in eighths of an octave. A patch without a filter gets LOW 12 when the track's CUTOFF, RES or ENV is moved.
 

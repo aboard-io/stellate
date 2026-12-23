@@ -120,6 +120,18 @@ int main() {
         const S g2 = song(pair, { track(ONE, ",\"out\":1,\"auxOut\":[1,0,0,0]", 0, 100) }, { group(), group() });
         quiet(db(rms(render(g2, { { 0, 0, N } }))) - db(rms(render(song(up, { track(ONE, ",\"out\":1,\"auxOut\":[1,0,0,0]", 0, 100) }, { group(), group() })))), "track and output in one GROUP");
     }
+    { // an operator that goes to a GROUP by itself (Op::out): two alike but for the sign, one there and one in the main output
+        auto two = [&](const S& extra, const std::vector<Late>& late, const S& g = "") {
+            const S op = ",\"type\":\"TABLE\",\"live\":1,\"level\":100,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":20}}";
+            const S tr = "{\"name\":\"T\"" + extra + ",\"mode\":0,\"level\":100,\"pan\":0,\"patch\":{\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,\"ops\":[{\"table\":\"R\"" + op + ",{\"table\":\"R\",\"out\":1" + op + "]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + ONE + "]}]}";
+
+            return db(rms(render(song(up, { tr, track(hit(0, 45, 16), ",\"mute\":1") }, { group(g) }), late)));
+        };
+        const double all = two("", {}), late = two("", { { 0, 0, N } }), gone = two(",\"mute\":1", {}), half = two("", {}, ",\"mute\":1");
+        check(all > -40 && half < all - 1, "an operator with a GROUP of its own is heard there (" + num(all) + ", without it " + num(half) + " dB)");
+        check(std::fabs(late - all) < 0.1, "a late insert on the track: the two still add up in time (" + num(late - all) + " dB)");
+        check(gone < -90, "and the track's mute takes it too (" + num(gone) + " dB)");
+    }
     // ---- where it goes: the main output 110 Hz at A2, output 1 the same, output 2 an octave up
     const double A2 = 110;
     auto heard = [&](const S& extra, const std::vector<S>& groups, int level = 80, double main = 0) { const auto x = render(song(rack(main, 0.5, 0.5), { track(ONE, extra, 0, level), track(ONE, ",\"mute\":0,\"solo\":0", 0, 0) }, groups)); return std::pair<double, double>(db(tone(x, A2)), db(tone(x, 2 * A2))); };
