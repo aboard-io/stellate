@@ -19,8 +19,8 @@ for (const f of readdirSync(from).filter(f=>f.endsWith('.png'))) {
 // the demo in one file
 const read = f=>readFileSync(f,'utf8'), uri = f=>'data:image/webp;base64,'+readFileSync(f).toString('base64');
 let html = read(join(here,'demo.html'));
-html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,f)=>`<style>${read(join(here,f))}</style>`).replace(/<script src="([^"]+)"><\/script>/g,(_,f)=>`<script>${read(join(here,f)).replace(/<\/script/g,'<\\/script')}</script>`)
+html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,f)=>`<style>${read(join(here,f)).replace(/url\(([^)]+\.ttf)\)/g,(_,u)=>`url(data:font/ttf;base64,${readFileSync(join(here,u)).toString('base64')})`)}</style>`).replace(/<script src="([^"]+)"><\/script>/g,(_,f)=>`<script>${read(join(here,f)).replace(/<\/script/g,'<\\/script')}</script>`)
   .replace('<!--module-->',()=>read(join(here,'module-1004.html')))
-  .replace('<!--parts-->',()=>`<script>window.PARTS=${JSON.stringify(Object.fromEntries(readdirSync(to).map(f=>[f.slice(0,-5),uri(join(to,f))])))}</script>`);
+  .replace('<!--parts-->',()=>`<script>window.CABINET=${read(join(here,'cabinet.json'))};window.PARTS=${JSON.stringify(Object.fromEntries(readdirSync(to).map(f=>[f.slice(0,-5),uri(join(to,f))])))}</script>`);
 mkdirSync(join(root,'build/blender'),{recursive:true}); const out = join(root,'build/blender/knobs.html'); writeFileSync(out,html);
 console.log('\nparts', readdirSync(to).reduce((n,f)=>n+size(join(to,f)),0), 'bytes;', out);

@@ -1,35 +1,43 @@
-// A module as the Studio lays it out, for the Blender pictures and their demo: where each part is, what it stands at, and
-// the module's own markup.  NODE_PATH=$(npm root -g) node tools/blender/layout.mjs [part of a module's name] [a rack]
-import {writeFileSync} from 'node:fs';
+// The Matrix Cabinet as the Studio has it: every module's slots and controls (cabinet.json, which panel.js packs), one
+// module's own markup, and the packed 1004 as numbers for Blender.  NODE_PATH=$(npm root -g) node tools/blender/layout.mjs
+// It also measures how full each panel is now, with the same count panel.js uses for its own.
+import {writeFileSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium, studio} from '../../tests/browser/site.mjs';
+import './type.js'; import './panel.js';
 
-const here = fileURLToPath(new URL('.', import.meta.url)), want = process.argv[2]||'1004', rack = process.argv[3]||'matrix-cabinet-brass';
-const LINES = ['#d3281f','#c85a00','#8f6b00','#2f7d14','#007a5e','#0070a8','#2b4fd8','#7a2fd0','#c01c80','#14171b'];
-// a knob's cap, or a slider's, says what it moves, and two that go together share one (WIDTH and PULSE LVL): the colours are ui/kit/rack-faces.js's. What none of these names keeps the module's
-const CAPS = [[/^FINE/,'white'],[/^(TUNE|RATE|FREQ)/,'blue'],[/^WIDTH/,'yellow'],[/^PWM/,'orange'],[/^FM|AMT/,'violet'],
-  [/^SINE/,'sky'],[/^TRI/,'green'],[/^SQUARE/,'silver'],[/^SAW/,'red'],[/^PULSE/,'yellow']];
+const here = fileURLToPath(new URL('.', import.meta.url)), rack = 'matrix-cabinet-brass';
+// a cap says what it moves, and two that go together share a colour (WIDTH and PULSE): the colours are ui/kit/rack-faces.js's. What none of these names keeps the module's
+const CAPS = [[/^FINE|^LEVEL|^GAIN/,'white'],[/^(TUNE|RATE|FREQ|CUTOFF|TRANSPOSE)/,'blue'],[/^WIDTH|^SAW PULSE/,'yellow'],[/^PWM|^RES|^DRIVE/,'orange'],[/^FM|AMT|^MODULATE/,'violet'],
+  [/^SINE|^LAG|^SPEED|^RELEASE/,'sky'],[/^TRI|^SUSTAIN/,'green'],[/^SQUARE|^IN \d/,'silver'],[/^SAW|^ATTACK/,'red'],[/^PULSE|^DECAY/,'yellow'],[/^A\d/,'red'],[/^B\d/,'yellow'],[/^C\d/,'sky']];
 const browser = await chromium.launch(), page = await browser.newPage({viewport:{width:1600,height:1100}});
 await page.goto(studio('index.html')+'#/open/room/'+rack);
-await page.waitForFunction(()=>document.querySelector('.mx-slot')&&!S88RackStudio.state.busy,null,{timeout:40000}); await page.waitForTimeout(500);
-const got = await page.evaluate(([want,caps])=>{
-  const m = [...document.querySelectorAll('.mx-mod')].find(x=>x.querySelector('.rk-title').textContent.includes(want)), R = m.getBoundingClientRect(), k = S88RackStudio.state.scale;
-  const C = S88RackFaces.COLOURS; m.querySelectorAll('.hw-ctl').forEach(k=>{ const f = caps.find(c=>new RegExp(c[0]).test(k.querySelector('.hw-lbl').textContent)); if (f) k.dataset.cap = C[f[1]]; });
-  const mid = e=>{ const r = e.getBoundingClientRect(); return {x:+((r.left+r.width/2-R.left)/k).toFixed(2), y:+((r.top+r.height/2-R.top)/k).toFixed(2), w:+(r.width/k).toFixed(2), h:+(r.height/k).toFixed(2)}; };
-  const all = (s,f)=>[...m.querySelectorAll(s)].map(f), colour = getComputedStyle(m.querySelector('.rk-mod')).getPropertyValue('--rk-cap').trim();
-  return {size:[R.width/k,R.height/k].map(Math.round), colour, html:m.outerHTML,
-    knobs:all('.hw-knob',e=>({...mid(e.querySelector('.hw-knob-cap')), ...(e.dataset.cap?{colour:e.dataset.cap}:{}), turn:+/rotate\(([-\d.]+)/.exec(e.querySelector('.hw-knob-rotor').getAttribute('transform'))[1]})),
-    sliders:all('.hw-slider',e=>({colour:e.dataset.cap, slot:mid(e.querySelector('.hw-sl-slot')), cap:mid(e.querySelector('.hw-sl-cap'))})),
-    switches:all('.rk-sw',e=>({...mid(e.querySelector('i')), on:e.classList.contains('is-on')})),
-    matrix:all('.mx-slot',e=>({...mid(e), top:e.closest('.is-a')?3:61, cap:mid(e.querySelector('i')), line:+e.dataset.mxLine, out:e.classList.contains('is-out')}))};
-},[want,CAPS.map(([re,c])=>[re.source,c])]);
+const ready = ()=>page.waitForFunction(()=>document.querySelector('.mx-slot')&&!S88RackStudio.state.busy,null,{timeout:40000}); await ready(); await page.waitForTimeout(500);
+// (the one matrix module the cabinet does not hold)
+if (!await page.evaluate(()=>[...document.querySelectorAll('.mx-mod .rk-title')].some(t=>/1046/.test(t.textContent)))) { await page.click('[data-rk-sel="add"]'); await page.fill('.rkk-modal .k-pick-search','1046'); await page.waitForTimeout(400); await page.keyboard.press('Enter'); await page.waitForTimeout(1500); await ready(); }
+await page.addScriptTag({path:join(here,'type.js')}); await page.addScriptTag({path:join(here,'panel.js')});
+const got = await page.evaluate(caps=>{
+  const k = S88RackStudio.state.scale, C = S88RackFaces.COLOURS;
+  return [...document.querySelectorAll('.mx-mod')].map(m=>{
+    const mod = m.querySelector('.rk-mod'), R = mod.getBoundingClientRect(), name = m.querySelector('.rk-title').textContent, job = getComputedStyle(mod).getPropertyValue('--rk-cap').trim(), boxes = [];
+    const box = r=>[(r.left-R.left)/k,(r.top-R.top)/k,(r.right-R.left)/k,(r.bottom-R.top)/k], ink = e=>{ const r = document.createRange(); r.selectNodeContents(e); const q = r.getBoundingClientRect(); if (q.width) boxes.push(box(q)); };
+    const slot = s=>({name:s.querySelector('b').textContent, out:s.classList.contains('is-out'), line:+s.dataset.mxLine});
+    const c = [...m.querySelectorAll('.hw-ctl,.rk-sw')].map(e=>{
+      const label = (e.getAttribute('aria-label')||'').replace(/: (on|off)$/i,''), n = (label.startsWith(name)?label.slice(name.length):label).trim(), d = e.dataset, hit = caps.find(q=>new RegExp(q[0]).test(n)), colour = hit?C[hit[1]]:job;
+      e.querySelectorAll('.hw-lbl,.hw-val,.rkf-ends b,:scope > span').forEach(t=>{ if (!t.children.length&&t.textContent) ink(t); });
+      if (e.classList.contains('rk-sw')) { boxes.push(box(e.querySelector('i').getBoundingClientRect())); return {kind:'switch',name:n,label,job,on:e.classList.contains('is-on')}; }
+      const slider = e.classList.contains('hw-slider'), g = e.querySelector(slider?'.hw-sl-marks':'.hw-knob-svg').getBoundingClientRect(); if (slider) { boxes.push(box(g)); boxes.push(box(e.querySelector('.hw-sl-cap').getBoundingClientRect())); } else { const b = box(g); boxes.push([(b[0]+b[2])/2,(b[1]+b[3])/2,(b[2]-b[0])/2]); }
+      e.querySelectorAll('.hw-knob-svg text').forEach(ink); const at = e.closest('.rk-row')?.querySelector('em .rkf-ends')||e.querySelector('.rkf-ends')||e.parentNode.querySelector('.rkf-ends'), text = [...e.querySelectorAll('.hw-knob-svg text')], ends = text.length===2?text.map(t=>t.textContent):at&&[...at.querySelectorAll('b')].map(b=>b.textContent), a = v=>+e.getAttribute('aria-value'+v);
+      if (ends&&slider) ends.reverse(); if (ends&&parseFloat(ends[0].replace('−','-'))>parseFloat(ends[1])) ends.reverse();
+      return {kind:slider?'slider':'knob',name:n,label,job,colour,min:a('min'),max:a('max'),value:a('now'),text:e.getAttribute('aria-valuetext'),step:+d.hwStep,def:+d.hwDef,curve:d.hwCurve,unit:d.hwUnit,notches:+d.hwNotches||0,...(ends&&ends.length===2?{ends}:{})};
+    });
+    m.querySelectorAll('.rk-row em,.rkf-col').forEach(ink); const top = m.querySelector('.rk-body').getBoundingClientRect(), y0 = (top.top-R.top)/k, h = R.height/k-y0, q = S88Panel.fill(boxes.map(b=>b.length===3?[b[0],b[1]-y0,b[2]]:[b[0],b[1]-y0,b[2],b[3]-y0]),R.width/k,h);
+    return {name,job,row:+m.closest('.rk-rail').dataset.rkRow,a:[...m.querySelectorAll('.is-a .mx-slot')].map(slot),b:[...m.querySelectorAll('.is-b .mx-slot')].map(slot),c,was:{w:Math.round(R.width/k),share:+q.share.toFixed(3),blank:[q.blank.w,q.blank.h],square:q.square},html:/1004 OSC 1/.test(name)?m.outerHTML:undefined};
+  });
+},CAPS.map(([re,c])=>[re.source,c]));
 await browser.close();
-const [W,H] = got.size, plate = 213, slots = [], caps = [];
-for (const s of got.sliders) { slots.push({x:s.slot.x,y:s.slot.y,w:4.6,h:s.slot.h+6,r:2.3}); caps.push({kind:'slider',x:s.cap.x,y:s.cap.y,colour:s.colour||got.colour}); }
-for (const s of got.switches) { slots.push({x:s.x,y:s.y,w:14,h:24,r:1.5}); caps.push({kind:'thumb',x:s.x,y:s.y+(s.on?-6.2:6.2),colour:got.colour}); }
-for (const s of got.matrix) { const top = s.y-s.h/2+s.top; slots.push({x:s.x,y:top+74.5,w:3.8,h:149,r:1.9}); caps.push({kind:'matrix',x:s.x,y:s.cap.y,colour:s.line?LINES[s.line-1]:s.out?'#4b5159':'#f4f4f2'}); }
-const screws = [[9,plate+15],[W-9,plate+15],[9,plate+361],[W-9,plate+361]].map(([x,y])=>({x,y}));
-writeFileSync(join(here,`module-${want}.json`), JSON.stringify({size:got.size,colour:got.colour,knobs:got.knobs,slots,caps,screws})+'\n');
-writeFileSync(join(here,`module-${want}.html`), got.html+'\n');
-console.log(want, got.size, got.knobs.length+' knobs', caps.length+' caps');
+const one = got.find(m=>m.html); writeFileSync(join(here,'module-1004.html'),one.html+'\n'); for (const m of got) delete m.html;
+writeFileSync(join(here,'cabinet.json'),'[\n'+got.map(m=>JSON.stringify(m)).join(',\n')+'\n]\n');
+writeFileSync(join(here,'module-1004.json'),JSON.stringify(globalThis.S88Panel.parts(one))+'\n');
+for (const m of got) { const q = globalThis.S88Panel.pack(m); console.log(m.name.padEnd(16), `slots ${m.a.length}/${m.b.length}`.padEnd(12), `controls ${m.c.length}`.padEnd(12), `width ${m.was.w} -> ${q.W} (slots need ${q.least})`.padEnd(38), q.rows.map(r=>r.cells.length+(r.r?'k'+(2*r.r).toFixed(0):r.slide?'s':'w')+'x'+r.h.toFixed(0)).join(' ')); }

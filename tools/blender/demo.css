@@ -11,10 +11,20 @@ h2 { padding: 22px 16px 8px; }
 figure { flex: 1 1 0; min-width: 0; margin: 0; }
 figcaption { padding: 0 0 5px; font: 600 12px var(--mono); }
 .view { height: 838px; overflow-anchor: none; overflow: auto; background: #4b3425; }
-.scale { font: 700 11px/1.3 var(--mono); transform-origin: 0 0; width: 314px; height: 798px; margin: 20px; position: relative; }
+.scale { transform-origin: 0 0; margin: 20px; position: relative; }
+#now { font: 700 11px/1.3 var(--mono); }
 .now { background: repeating-linear-gradient(0deg, rgba(255,255,255,0.24) 0 1px, rgba(0,0,0,0.024) 1px 2px), linear-gradient(96deg, var(--mx-hi), var(--mx) 14%, #fff 27%, var(--mx) 46%, var(--mx-hi) 70%, #fff 82%, var(--mx)); }
 .scale .mx-lines { position: absolute; left: 0; pointer-events: none; z-index: 2; }
-.whole img { display: block; width: 314px; height: 798px; }
+.whole img { display: block; width: 100%; height: 100%; }
+#cabinet .pn-row { margin-bottom: 8px; }
+.view.all { margin: 0 16px; height: 780px; }
+@font-face { font-family: 'Varela Round'; src: url(../../tools/fonts/VarelaRound-Regular.ttf); }
+.types { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 12px; margin: 0 16px; }
+.types b { font: 600 12px var(--mono); }
+.types .r3 { position: relative; height: 250px; }
+.types svg { left: 0; top: 0; width: auto; height: auto; }
+.types svg + svg { top: 84px; }
+.types text { font-family: 'Varela Round'; fill: rgba(22, 25, 31, 0.86); letter-spacing: 0.12em; white-space: pre; }
 .ways { display: grid; grid-template-columns: 210px 90px 130px minmax(0, 1fr); gap: 1px; margin: 0 16px; background: #111; border: var(--b1); }
 .ways > * { background: var(--bg); padding: 8px; }
 .ways .metal { position: relative; padding: 0; background: #dfe3e6; overflow: hidden; min-height: 60px; }

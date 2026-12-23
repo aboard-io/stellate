@@ -20,6 +20,7 @@ TIMES = {}
 SUN = (-0.45, 0.56, 0.74)      # where the light comes from: over the left shoulder
 SPP = int(os.environ.get('SPP', '256'))
 KNOB = dict(px=12, tile=48, flutes=20, phases=8)      # pixels a unit, units a picture
+FINE = 18      # the knob's own pictures have more: a module's main knob is two and a half times this one's size
 rng = np.random.default_rng(88)
 
 
@@ -320,7 +321,7 @@ def spun():
 
 
 def make_knob():
-    s = clear(); t, px = KNOB['tile'], KNOB['px']; camera(s, t, t, px)
+    s = clear(); t = KNOB['tile']; camera(s, t, t, FINE)
     plate = plate_under(s, 400); body, top = knob(s, body_material('none'), spun())
     shade = shade_of(s, plate, [body, top], 'knob')
     see([top], False); step = 360 / KNOB['flutes'] / KNOB['phases']; strip = []
@@ -332,13 +333,12 @@ def make_knob():
     # the pointer's paint, lit where the pointer can be: the same body with no flutes, painted all over
     bpy.data.objects.remove(body); body, _ = knob(s, body_material('all'), None, flutes=False); see([top], False)
     write_png(OUT + '/knob-paint.png', plain(shoot(s, 'knob-paint')))
-    np.save(TMP + '/shade.npy', shade)
 
 
 def make_strip():
     """Every angle rendered whole: what the other ways are measured against."""
     n = int(os.environ.get('FRAMES', '128')); s = clear(); t, px = KNOB['tile'], KNOB['px']; camera(s, t, t, px)
-    plate = plate_under(s, 400); body, top = knob(s, body_material('line'), spun()); see([plate], False); shade = np.load(TMP + '/shade.npy')
+    plate = plate_under(s, 400); body, top = knob(s, body_material('line'), spun()); shade = shade_of(s, plate, [body, top], 'strip')
     os.makedirs(OUT + '/strip', exist_ok=True)
     for i in range(n):
         body.rotation_euler[2] = -math.radians(-135 + 270 * i / (n - 1))
@@ -418,13 +418,13 @@ def slider_cap(s, mat, at=(0, 0, 0)):
 
 
 def matrix_cap(s, mat, at=(0, 0, 0)):
-    """15 x 12, a flat top the line's number is printed on, with a raised lip above and below."""
-    return add(s, 'mcap', loft([(15, 12, 1.4, 0.8), (15, 12, 1.4, 3.6), (14.7, 11.7, 1.3, 4.3), (14.1, 11.1, 1.1, 4.75), (13.4, 10.4, 0.9, 4.85), (12.9, 9.9, 0.8, 4.6), (12.4, 9.4, 0.7, 4.45)]), mat, at)
+    """11.6 x 9.2, a flat top the line's number is printed on, with a raised lip above and below."""
+    return add(s, 'mcap', loft([(11.6, 9.2, 1.1, 0.8), (11.6, 9.2, 1.1, 3.2), (11.35, 8.95, 1.0, 3.8), (10.9, 8.5, 0.9, 4.15), (10.3, 7.9, 0.75, 4.25), (9.9, 7.5, 0.65, 4.05), (9.5, 7.1, 0.6, 3.92)]), mat, at)
 
 
 def make_slider():
     s = clear(); camera(s, 36, 28, 12); plate = plate_under(s, 300); m, c = tinted('cap'); o = slider_cap(s, m); two(s, [o], plate, 'slider-cap', c)
-    s = clear(); camera(s, 28, 26, 12); plate = plate_under(s, 300); m, c = tinted('mcap', 0.4); o = matrix_cap(s, m); two(s, [o], plate, 'matrix-cap', c)
+    s = clear(); camera(s, 24, 22, 12); plate = plate_under(s, 300); m, c = tinted('mcap', 0.4); o = matrix_cap(s, m); two(s, [o], plate, 'matrix-cap', c)
 
 
 def thumb(s, mat, at=(0, 0, 0)):
@@ -501,9 +501,9 @@ def field(s, plate, w, h):
 
 def make_field():
     """How that light lies over a cabinet's height, without the brushing: small, for it is smooth."""
-    s = clear(); w, h = 314, 798; camera(s, w, h, 0.5); p = add(s, 'plate', sheet(w, h), metal(False), smooth=False); field(s, p, w, h)
+    s = clear(); w, h = 154, 663; camera(s, w, h, 0.5); p = add(s, 'plate', sheet(w, h), metal(False), smooth=False); field(s, p, w, h)
     a = tone(shoot(s, 'field')[..., :3].mean(-1)); TIMES['field-level'] = float(a.mean()); print('field', a.min(), a.mean(), a.max())
-    write_png(OUT + '/field.png', np.clip(a / a.max(), 0, 1)[..., None])
+    write_png(OUT + '/field.png', np.clip(a / a.max(), 0, 1)[..., None] ** 0.4)      # (gentler than the lamps: the letters lie on it)
 
 
 def make_module():
@@ -516,7 +516,8 @@ def make_module():
     for o in lay['slots']: slot(s, o['w'], o['h'], o['r'], (X(o['x']), Y(o['y']), 0))
     for k in lay['knobs']:
         ins = spun(); ins.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*linear(k.get('colour', lay['colour'])), 1)
-        knob(s, body_material('line'), ins, (X(k['x']), Y(k['y']), 0), k['turn'])
+        
+        for o in knob(s, body_material('line'), ins, (X(k['x']), Y(k['y']), 0), k['turn']): o.scale = (k.get('k', 1),) * 3
     col = lambda c: material('c', linear(c), 0.34, coat=0.15)
     for o in lay['caps']: (slider_cap if o['kind'] == 'slider' else matrix_cap if o['kind'] == 'matrix' else thumb)(s, col(o['colour']), (X(o['x']), Y(o['y']), 0))
     for i, o in enumerate(lay['screws']): screw(s, (X(o['x']), Y(o['y']), 0), (12, 57, 98, 151)[i % 4])

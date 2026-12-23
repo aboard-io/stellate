@@ -10,7 +10,8 @@
 (function (root) {
 'use strict';
 // units are the rack's pixels at 100%; HI is what the pictures have a unit, LO what they are drawn at below 200%
-const HI = 12, LO = 4, TILE = 48, CAP = 12, SLIDE = [18, 8], SHEEN = 0.045, PHASES = 8, FLUTE = 18, REACH = [5.1, 9.7], WIDE = 1.9;
+// (a knob's own pictures are finer, for a panel's main knob is drawn two and a half times the size it is rendered at)
+const HI = 12, LO = 4, KNOB = { 4: 9, 12: 18 }, TILE = 48, CAP = 12, SLIDE = [18, 8], SHEEN = 0.045, PHASES = 8, FLUTE = 18, REACH = [5.1, 9.7], WIDE = 1.9;
 const LINES = ['#d3281f', '#c85a00', '#8f6b00', '#2f7d14', '#007a5e', '#0070a8', '#2b4fd8', '#7a2fd0', '#c01c80', '#14171b'], OFF = '#4b5159', WHITE = '#f4f4f2';
 const lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
 const enc = Uint8ClampedArray.from({ length: 4097 }, (_, i) => { const v = i / 4096; return 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055); });
@@ -21,7 +22,7 @@ const address = (c, type = 'image/png') => new Promise(ok => c.toBlob(b => ok(UR
 const id = c => c.slice(1);
 
 /** the picture at PER pixels a unit */
-function at(img, per, w = img.width, sx = 0, sy = 0, h = img.height) { const k = per / HI, c = canvas(Math.round(w * k), Math.round(h * k)), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, sx, sy, w, h, 0, 0, c.width, c.height); return c; }
+function at(img, per, w = img.width, sx = 0, sy = 0, h = img.height) { const k = per / (img.per || HI), c = canvas(Math.round(w * k), Math.round(h * k)), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, sx, sy, w, h, 0, 0, c.width, c.height); return c; }
 /** a part dyed: black + colour x (white - black), light by light. INLAY: [half width, half height, colour] of a flat middle */
 function dye(black, white, colour, per, inlay) {
   const g = white.getContext('2d'), a = black && black.getContext('2d').getImageData(0, 0, white.width, white.height).data, out = g.getImageData(0, 0, white.width, white.height), d = out.data, w = white.width, h = white.height, c = rgb(colour), m = inlay && rgb(inlay[2]);
@@ -36,16 +37,16 @@ function dye(black, white, colour, per, inlay) {
 const S = { css: null, pics: {}, bytes: 0, small: 0, ms: 0, caps: new Map() };
 async function load(where, colours) {
   const t = performance.now(), names = ['knob-body', 'knob-top', 'knob-paint', 'slider-cap', 'matrix-cap', 'thumb', 'slot-slider', 'slot-matrix', 'slot-switch', 'screw', 'grain', 'field'], pics = S.pics;
-  await Promise.all(names.map(async n => { pics[n] = await image(where(n)); }));
+  await Promise.all(names.map(async n => { pics[n] = await image(where(n)); if (/^knob/.test(n)) pics[n].per = KNOB[HI]; }));
   const rules = [], jobs = [];
   S.bytes = S.small = 0;
   for (const per of [LO, HI]) {
     const vars = [], shade = at(pics['slider-cap'], per, pics['slider-cap'].width / 2), put = (name, c) => { S.bytes += c.width * c.height * 4; if (per === LO) S.small += c.width * c.height * 4; jobs.push(address(c).then(u => vars.push(`--r3-${name}:url(${u})`))); };
-    for (const n of ['knob-body', 'knob-paint', 'slot-slider', 'slot-matrix', 'slot-switch', 'screw']) put(n, at(pics[n], per));
+    for (const n of ['knob-body', 'knob-paint', 'slot-slider', 'slot-matrix', 'slot-switch', 'screw']) put(n, at(pics[n], /^knob/.test(n) ? KNOB[per] : per));
     put('slider-shade', shade);
     const pair = n => [at(pics[n], per, pics[n].width / 2, 0), at(pics[n], per, pics[n].width / 2, pics[n].width / 2)], thumb = pair('thumb'), key = pair('matrix-cap');
     for (const c of colours) { put('thumb-' + id(c), dye(thumb[0], thumb[1], c, per)); }
-    for (const c of [...LINES, OFF]) { put('out-' + id(c), dye(key[0], key[1], c, per)); put('in-' + id(c), dye(key[0], key[1], c, per, [6.3, 4.8, WHITE])); }
+    for (const c of [...LINES, OFF]) { put('out-' + id(c), dye(key[0], key[1], c, per)); put('in-' + id(c), dye(key[0], key[1], c, per, [4.75, 3.55, WHITE])); }
     rules.push([per === LO ? '.r3' : '.r3.is-near', vars, per]);
   }
   await Promise.all(jobs); S.caps.clear(); await Promise.all(colours.flatMap(c => [cap(c), slide(c)]));
@@ -66,7 +67,7 @@ function ink(name, colour, make) {
 /** a knob's cap in COLOUR. Only its middle is dyed, so a colour is small; a dark metal keeps a little sheen of its own */
 function cap(colour) {
   const l = rgb(colour), sheen = SHEEN * Math.max(0, 1 - Math.max(...l) / 0.2), hex = '#' + l.map(v => enc[Math.round(4096 * (v + sheen))].toString(16).padStart(2, '0')).join('');
-  return ink('top', colour, per => dye(null, at(S.pics['knob-top'], per, CAP * HI, (TILE - CAP) / 2 * HI, (TILE - CAP) / 2 * HI, CAP * HI), hex, per));
+  return ink('top', colour, per => dye(null, at(S.pics['knob-top'], KNOB[per], ...[CAP, (TILE - CAP) / 2, (TILE - CAP) / 2, CAP].map(v => v * KNOB[HI])), hex, per));
 }
 /** a slider's cap in COLOUR, over the shade every slider shares; its line is dark on a light one */
 function slide(colour) {

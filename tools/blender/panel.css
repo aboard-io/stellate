@@ -1,0 +1,51 @@
+/* The packed panels (panel.js) on the rendered parts (rendered.css). All print is one ink and one pen: rank is size and spacing.
+   Order on the metal: the matrix lines and the letters are printed on it, the slots cut through them, the caps over all. */
+:root { --ink-print: rgba(22, 25, 31, 0.86); } /* (a little of the brushing shows through) */
+.pn-row { display: flex; }
+.pn-mod { position: relative; flex: none; }
+.pn-mod.r3-plate { background-position: var(--gx, 0) var(--gy, 0), 0 0; }
+.pn-mod::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0.6px 0 rgba(255, 255, 255, 0.75), inset -0.6px 0 rgba(0, 0, 0, 0.38); }
+.pn-panel { position: absolute; left: 0; right: 0; }
+.pn-ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pn-ink path, .pn-num path { fill: none; stroke: var(--ink-print); stroke-width: 0.72px; stroke-linecap: round; stroke-linejoin: round; }
+.pn-ink .pn-ends { opacity: 0.8; }
+.pn-lines { position: absolute; left: 0; top: 0; pointer-events: none; }
+.pn-lines path { fill: none; }
+.pn-faint path { stroke-width: 0.5px; opacity: 0.42; }
+.pn-full path { stroke-width: 1.5px; stroke-linecap: butt; opacity: 0.92; }
+.pn-bar { position: absolute; left: 0; right: 0; height: 2px; background: var(--rk-cap); opacity: 0.9; }
+
+.pn-ctl, .pn-sw { position: absolute; display: block; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; cursor: ns-resize; touch-action: none; outline: 0; }
+.pn-sw { cursor: pointer; }
+/* the value takes the name's place while it is touched; a screen reader has both all the time (aria-valuetext) */
+.pn-ctl .pn-says { opacity: 0; }
+.pn-ctl:is(:hover, :focus-visible, .is-dragging) .pn-says { opacity: 1; }
+.pn-ctl:is(:hover, :focus-visible, .is-dragging) .pn-name { opacity: 0; }
+.pn-ctl .hw-val { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; margin: 0; padding: 0; opacity: 0; overflow: hidden; }
+.pn-ctl .hw-entry { position: absolute; left: 0; width: 100%; box-sizing: border-box; font-size: 9px; z-index: 3; }
+.pn-ctl:focus-visible::after, .pn-sw:focus-visible::after, .pn-mx:focus-visible::after { content: ''; position: absolute; inset: 1px; border: 1px solid #14171b; pointer-events: none; }
+.pn-seat { position: absolute; width: 0; height: 0; pointer-events: none; }
+.pn-seat .r3-knob { left: 0; top: 0; }
+.pn-ink .pn-arc { stroke: var(--ink-of); stroke-width: 1.3px; stroke-linecap: butt; }
+
+.pn-body { position: absolute; left: 0; right: 0; display: block; margin: 0; padding: 0; width: auto; }
+.pn-rail { position: absolute; inset: 0; display: block; width: auto; height: auto; }
+.pn-slot { position: absolute; left: calc(50% - 6px); width: 12px; top: -7px; bottom: -7px; box-sizing: border-box; border: 0 solid transparent; border-width: 9px 0; border-image: var(--r3-slot-slider) var(--r3-cut) 0 fill / 9px 0 stretch; }
+.pn-fill { position: absolute; left: calc(50% - 0.65px); width: 1.3px; bottom: calc(var(--a) * 100%); height: calc(var(--n) * 100%); background: var(--ink-of); }
+.pn-cap.hw-sl-cap { position: absolute; left: calc(50% - 9px); width: 18px; height: 8px; bottom: calc(var(--p) * 100% - 4px); top: auto; margin: 0; z-index: 1; }
+.r3 .pn-cap.hw-sl-cap { border: 0; background: none; }
+
+.pn-sw i { position: absolute; left: 50%; top: var(--y); transform: scale(var(--k, 1)); }
+.pn-sw i::before { content: ''; position: absolute; width: 22px; height: 32px; margin: -16px -11px; background: var(--r3-slot-switch) 0 0 / 100% 100%; }
+.pn-sw i::after { content: ''; position: absolute; width: 24px; height: 24px; margin: -5.8px -12px; background: var(--r3-cap) 0 0 / 100% 100%; }
+.pn-sw.is-on i::after { margin-top: -18.2px; }
+
+.pn-mx { position: absolute; cursor: ns-resize; touch-action: none; outline: 0; }
+.pn-mx > span { position: absolute; left: calc(50% - 6px); width: 12px; top: 3px; height: 136px; box-sizing: border-box; border: 0 solid transparent; border-width: 9px 0; border-image: var(--r3-slot-matrix) var(--r3-cut) 0 fill / 9px 0 stretch; }
+.pn-mx[data-side="b"] > span { top: auto; bottom: 3px; }
+.pn-mx > i { position: absolute; left: 50%; width: 24px; height: 22px; margin: -11px -12px; background: var(--r3-cap) 0 0 / 100% 100%; }
+.pn-num { position: absolute; left: 6px; top: 6px; width: 12px; height: 10px; }
+.pn-mx.is-out .pn-num path { stroke: #ffffff; }
+.pn-num path { stroke-width: 0.8px; }
+.pn-row.is-small .pn-mod { background-image: none, var(--r3-field); }
+.is-small :is(.pn-num, .pn-faint) { display: none; }

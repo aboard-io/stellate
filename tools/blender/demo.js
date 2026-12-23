@@ -1,4 +1,4 @@
-// The demo's page (demo.html): the module as it is drawn now, in rendered parts, and as one render; the ways to turn a knob.
+// The demo's page (demo.html): the 1004 as it is drawn now, packed in rendered parts, and as one render; the whole cabinet packed; the lettering; the ways to turn a knob.
 (async () => {
 'use strict';
 const R = window.S88Rendered, H = window.S88HwControls, $ = s => document.querySelector(s), where = n => (window.PARTS ? window.PARTS[n] : `parts/${n}.webp`);
@@ -10,8 +10,8 @@ await R.load(where, JOBS); await Promise.all(Object.values(CAPS).flatMap(c => [R
 
 if (ask.has('bench')) { await bench(ask.get('bench'), Number(ask.get('n')) || 120); return; }
 
-// ---- the module, twice
-const held = $('#module').innerHTML, html = held.includes('<div') ? held : await (await fetch('module-1004.html')).text();
+// ---- the 1004 as it is and packed, and the whole cabinet packed
+const held = $('#module').innerHTML, html = held.includes('<div') ? held : await (await fetch('module-1004.html')).text(), all = window.CABINET || await (await fetch('cabinet.json')).json();
 const topOf = (side, l) => (side === 'a' ? (l ? (l - 1) * 14 : 140) : (l ? 73 + (l - 1) * 14 : 58));
 function lines(el) {
   for (const side of ['a', 'b']) {
@@ -19,40 +19,42 @@ function lines(el) {
     s.innerHTML = R.LINES.map((c, i) => { const y = topOf(side, i + 1) + 7, at = [...el.querySelectorAll(`.is-${side} .mx-slot`)].filter(q => Number(q.dataset.mxLine) === i + 1).map(q => q.offsetLeft + 9.5); return `<g style="--l:${c}"><path class="mx-rail" d="M0,${y}H314"/>${at.length ? `<path class="mx-join" d="M${Math.min(...at)},${y}H314"/>` : ''}</g>`; }).join('');
   }
 }
-const both = [$('#now'), $('#new')];
-for (const el of both) { el.innerHTML = html; const m = el.querySelector('.mx-mod'); m.style.width = '314px'; }
-R.dress($('#new'), BLUE); both.forEach(lines);
+const now = $('#now'), P = window.S88Panel; now.innerHTML = html; now.querySelector('.mx-mod').style.width = '314px'; lines(now); now.inert = true;
+const one = all.find(m => m.name === '1004 OSC 1'); $('#new').innerHTML = P.html(one);
+const rows = [...new Set(all.map(m => m.row))].sort(); $('#cabinet').innerHTML = rows.map(r => `<div class="pn-row">${all.filter(m => m.row === r).map(P.html).join('')}</div>`).join('');
+const packed = [...document.querySelectorAll('.pn-row')]; packed.forEach(r => { r.querySelectorAll('.pn-mx').forEach(s => P.put(s, Number(s.dataset.mxLine))); r.querySelectorAll('.pn-ctl').forEach(e => { P.write(e, e.querySelector('.hw-val').textContent); if (e.dataset.hwKnob) R.follow(e); }); P.lines(r); });
 $('#whole').innerHTML = `<img alt="" src="${where('module')}">`;
-const patched = [...$('#now').querySelectorAll('.hw-ctl')].map(e => Number(e.getAttribute('aria-valuenow')));
-const twin = el => both.map(b => b.querySelector(`[data-rk-node="${el.dataset.rkNode}"]`));
 const tell = (el, v) => { const u = el.dataset.hwUnit, n = Number(Number(v).toPrecision(3)); return n + (u === '%' || u === 'x' ? '' : ' ') + u; };
-const put = (el, v) => { for (const t of twin(el)) { H.updateKnobElement(t, v, tell(t, v)); if (t.dataset.hwKnob) R.follow(t); } };
-for (const b of both) H.bindControls(b, (el, v) => { put(el, v); return tell(el, v); });
-for (const b of both) b.addEventListener('click', ev => { const s = ev.target.closest('.rk-sw'); if (s) both.forEach(q => q.querySelector('.rk-sw').classList.toggle('is-on')); if (s) ev.preventDefault(); });
-for (const b of both) b.addEventListener('pointerdown', ev => {
-  const s = ev.target.closest('.mx-slot'); if (!s) return; ev.preventDefault(); const side = s.dataset.mx[0];
-  const move = e => {
-    const r = s.getBoundingClientRect(), y = (e.clientY - r.top) * 213 / r.height, l = side === 'a' ? Math.floor(y / 14) + 1 : Math.floor((y - 73) / 14) + 1, line = side === 'a' ? (l > 10 ? 0 : Math.max(1, l)) : Math.min(10, Math.max(0, l));
-    for (const q of both) { const t = q.querySelector(`[data-mx="${s.dataset.mx}"]`), i = t.querySelector('i'); t.dataset.mxLine = line; t.classList.toggle('is-on', !!line); i.textContent = line || ''; i.style.top = topOf(side, line) - (side === 'b' ? 58 : 0) + 'px'; if (line) i.style.setProperty('--l', R.LINES[line - 1]); }
-    R.seat($('#new').querySelector(`[data-mx="${s.dataset.mx}"]`)); both.forEach(lines);
-  };
-  move(ev); const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); }; addEventListener('pointermove', move); addEventListener('pointerup', up);
-});
+const put = (el, v) => { const t = tell(el, v); H.updateKnobElement(el, v, t); P.write(el, t); if (el.dataset.hwKnob) R.follow(el); return t; };
+for (const r of packed) {
+  H.bindControls(r, put);
+  r.addEventListener('click', ev => { const s = ev.target.closest('.pn-sw'); if (s) s.setAttribute('aria-pressed', String(s.classList.toggle('is-on'))); });
+  const seat = (s, l) => { P.put(s, l); P.lines(r); };
+  r.addEventListener('pointerdown', ev => {
+    const s = ev.target.closest('.pn-mx'); if (!s) return; ev.preventDefault(); s.focus({ preventScroll: true, focusVisible: false }); const move = e => { const b = s.getBoundingClientRect(); seat(s, P.lineAt(s.dataset.side, (e.clientY - b.top) * P.STRIP / b.height)); };
+    move(ev); const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); }; addEventListener('pointermove', move); addEventListener('pointerup', up);
+  });
+  r.addEventListener('keydown', ev => { const s = ev.target.closest('.pn-mx'), d = { ArrowUp: -1, ArrowDown: 1 }[ev.key]; if (s && d) { ev.preventDefault(); seat(s, Math.max(0, Math.min(10, Number(s.dataset.mxLine) + d))); } });
+}
 
 // ---- the bar
 const press = (box, b) => box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-function zoom(k) {
-  document.querySelectorAll('.scale').forEach(e => { e.style.transform = `scale(${k})`; e.classList.toggle('is-small', k < 0.6); e.classList.toggle('is-near', k * devicePixelRatio > 4); e.parentNode.style.cssText = `width:${314 * k + 40}px;height:${798 * k + 40}px`; });
-  $('#new').classList.toggle('r3-plate', true);
-}
+const sizes = [...document.querySelectorAll('.scale')].map(e => [e, e.id === 'now' ? [314, 798] : e.id === 'cabinet' ? [Math.max(...packed.slice(1).map(r => [...r.children].reduce((s, m) => s + Number(m.dataset.w), 0))), rows.length * (P.HIGH + 8)] : [P.pack(one).W, P.HIGH]]);
+function zoom(k) { for (const [e, [w, h]] of sizes) { Object.assign(e.style, { width: w + 'px', height: h + 'px', transform: `scale(${k})` }); e.classList.toggle('is-small', k < 0.6); e.querySelectorAll('.pn-mod').forEach(m => { m.classList.toggle('is-near', k * devicePixelRatio > 4); m.classList.toggle('is-small', k < 0.6); }); e.parentNode.style.cssText = `width:${w * k + 40}px;height:${h * k + 40}px`; } }
 $('#zoom').innerHTML = [0.1, 0.25, 0.5, 1, 1.5, 2, 4, 6].map(k => `<button data-k="${k}">${k * 100}%</button>`).join('');
 $('#zoom').onclick = ev => { const k = Number(ev.target.dataset.k); if (k) { zoom(k); press($('#zoom'), ev.target); } };
-function look(name) { const [plate, head, rail] = LOOKS[name]; for (const b of both) { for (const e of [b, b.querySelector('.rk-mod')]) { e.style.setProperty('--plate', plate); e.style.setProperty('--head', head); e.style.setProperty('--line', rail); e.style.setProperty('--mx', plate); e.style.setProperty('--mx-hi', head); e.style.setProperty('--mx-lo', rail); e.style.setProperty('--mx-ink', '#14171b'); } } }
+const bright = hex => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.4 + 255 * 0.6).toString(16).padStart(2, '0')).join(''); // (the light and the brushing take some back)
+function look(name) { const [plate, head, rail] = LOOKS[name]; document.body.style.setProperty('--plate', bright(plate)); for (const e of [now, now.querySelector('.rk-mod')]) for (const [k, v] of Object.entries({ plate, head, line: rail, mx: plate, 'mx-hi': head, 'mx-lo': rail, 'mx-ink': '#14171b' })) e.style.setProperty('--' + k, v); }
 $('#colour').innerHTML = Object.keys(LOOKS).map(k => `<button>${k}</button>`).join('');
 $('#colour').onclick = ev => { if (LOOKS[ev.target.textContent]) { look(ev.target.textContent); press($('#colour'), ev.target); } };
-$('#ends').onclick = ev => { const u = ev.target.dataset.u; if (u == null) return; [...$('#now').querySelectorAll('.hw-ctl')].forEach((e, i) => { const d = e.dataset; put(e, u === '' ? patched[i] : H.valueAt(Number(u), d.hwMin, d.hwMax, d.hwCurve)); }); };
+const patched = packed.flatMap(r => [...r.querySelectorAll('.pn-ctl')]).map(e => [e, Number(e.getAttribute('aria-valuenow')), e.getAttribute('aria-valuetext')]);
+$('#ends').onclick = ev => { const u = ev.target.dataset.u; if (u == null) return; for (const [e, v, t] of patched) { const d = e.dataset; put(e, u === '' ? v : H.valueAt(Number(u), d.hwMin, d.hwMax, d.hwCurve)); if (u === '') { H.updateKnobElement(e, v, t); P.write(e, t); } } };
 look('Aluminium'); press($('#colour'), $('#colour button')); zoom(1); press($('#zoom'), $('#zoom [data-k="1"]'));
-const views = [...document.querySelectorAll('.view')]; views.forEach(v => v.addEventListener('scroll', () => views.forEach(o => { if (o !== v && (Math.abs(o.scrollTop - v.scrollTop) > 1 || Math.abs(o.scrollLeft - v.scrollLeft) > 1)) { o.scrollTop = v.scrollTop; o.scrollLeft = v.scrollLeft; } })));
+
+// ---- the lettering: what the repo ships that comes nearest, and our own alphabet three ways
+const SAMPLE = [['1004 OSC 1', 9], ['TUNE   WIDTH   FM 1 AMT', 6.6], ['SYNC  SAW  PULSE  SQUARE  SINE', 5.6], ['ABCDEFGHIJKLMNOPQRSTUVWXYZ', 5.2], ['0123456789  . - + / % #', 5.2], ['.063   100   -24   2.5 KHZ', 4.6]];
+const FACES = [['Varela Round (in tools/fonts, OFL)', null], ['Ours, light', { pen: 0.55, wide: 1.08, track: 0.32 }], ['Ours, as used', { pen: 0.72, wide: 1, track: 0.26 }], ['Ours, wide and full', { pen: 0.95, wide: 1.22, track: 0.24 }]];
+$('#types').innerHTML = FACES.map(([n, o]) => `<div><b>${n}</b><div class="r3 r3-plate">${[1, 2].map(k => `<svg class="pn-ink" width="${190 * k}" height="${78 * k}" viewBox="0 0 190 78">${SAMPLE.map(([t, size], i) => { const y = 14 + i * 12; return o ? `<path style="stroke-width:${o.pen}px" d="${window.S88Type.draw(t, { x: 6, y, size, wide: o.wide, track: o.track }).d}"/>` : `<text x="6" y="${y}" font-size="${size / 0.7}">${t}</text>`; }).join('')}</svg>`).join('')}</div></div>`).join('');
 
 // ---- the ways side by side
 const WAYS = [['As drawn now', 'flat colours, SVG'], ['Whole render turned', 'its light and shade turn too: the fault to avoid'], ['Strip, 128 angles at 2x', 'right, but steps, and soft when near'], ['Layers', 'still body in 8 flute steps, turning pointer, still top'], ['Shader', 'a normal map lit in WebGL']];
@@ -77,7 +79,7 @@ document.documentElement.dataset.ready = '1';
 
 /** the strip's tops dyed, as the layers' are (its frames are grey there) */
 async function stripDyed() {
-  const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = src; }), [strip, top] = await Promise.all([load(where('knob-strip')), load(getComputedStyle($('#new')).getPropertyValue('--r3-top-1f5fcc').slice(4, -1).replace(/"/g, ''))]);
+  const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = src; }), [strip, top] = await Promise.all([load(where('knob-strip')), load(getComputedStyle($('#new .r3')).getPropertyValue('--r3-top-1f5fcc').slice(4, -1).replace(/"/g, ''))]);
   const c = document.createElement('canvas'); c.width = strip.width; c.height = strip.height; const g = c.getContext('2d'); g.drawImage(strip, 0, 0); g.imageSmoothingQuality = 'high'; for (let i = 0; i < 128; ++i) g.drawImage(top, (i % 16) * 96 + 36, Math.floor(i / 16) * 96 + 36, 24, 24);
   return new Promise(ok => c.toBlob(b => ok(URL.createObjectURL(b))));
 }
