@@ -484,8 +484,10 @@ void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
         pdc.trackLat[t] = L;
     }
     int total = 0;
+    bool fed[numGroups] = {}; // (a GROUP nothing plays into holds nothing up)
     for (int t = 0; t < S.nTracks; ++t) {
         const int og = S.outOf(S.tracks[size_t(t)]);
+        if (og > 0) fed[og - 1] = true;
         if (og > 0) pdc.groupIn[og - 1] = std::max(pdc.groupIn[og - 1], pdc.trackLat[t]);
         else total = std::max(total, pdc.trackLat[t]);
     }
@@ -498,7 +500,8 @@ void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
         for (int k = 0; k < G.nInserts; ++k)
             if (G.inserts[size_t(k)].on && !(groupHush && G.inserts[size_t(k)].type == INS_USER)) L += insertLatency(G.inserts[size_t(k)], S, sr);
         pdc.groupLat[g] = L;
-        if (const int o = into(g); o >= 0) pdc.groupIn[o] = std::max(pdc.groupIn[o], L);
+        if (!fed[g]) continue;
+        if (const int o = into(g); o >= 0) { pdc.groupIn[o] = std::max(pdc.groupIn[o], L); fed[o] = true; }
         else total = std::max(total, L);
     }
     total = std::min(total, PDC_CAP - 1);

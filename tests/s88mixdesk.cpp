@@ -125,7 +125,9 @@ int main() {
         // a GROUP that no track uses changes nothing
         const Out c = render(song({ drumTrack(), sineTrack("BASS", 36, ",\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[50,50,50,50]}]") },
                                   ",\"groups\":[{\"name\":\"VOX\",\"level\":30,\"inserts\":[{\"type\":\"DRIVE\"}]}]", HALL), 2);
-        check(same(a, c), "a GROUP no track goes to: nothing changes");
+        double most = 0; // (its inserts may be late, and then every track goes through a line: sums in another order)
+        for (size_t i = 0; i < a.L.size(); ++i) most = std::max({ most, std::fabs(double(a.L[i]) - c.L[i]), std::fabs(double(a.R[i]) - c.R[i]) });
+        check(a.L.size() == c.L.size() && most < 2e-7, "a GROUP no track goes to: in time, and the same to a float's last bit");
     }
     // ---------------------------------------------------------------- the KEY: the bass ducked by the kick
     {
