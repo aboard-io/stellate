@@ -24,6 +24,22 @@ module.exports = (H, assert) => {
     await run('tapeTable.add', { kind: 'BIRCH', x: 0, y: -60 }); assert.strictEqual(t().things.length, 6); await run('tapeTable.add', { kind: 'MAGNET', at: 0.5 }); assert.strictEqual(t().things[6].kind, 'MAGNET'); assert.strictEqual(C.exec('tapeTable.press', { k: 6, value: 10 }), false);
     while (t().things.filter(P.wraps).length > 2) await run('tapeTable.take', { k: t().things.findIndex(P.wraps) }); assert(!C.can('tapeTable.take', { k: t().things.findIndex(P.wraps) }));
   };
+  T['tape table: nothing stands in anything else, and the tape goes round it all, whatever is moved, typed, added or loaded'] = async () => {
+    let seed = 7; const R = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, apart = why => { const c = P.clashes(t()); assert.strictEqual(c.length, 0, why + ': ' + JSON.stringify(c)); assert(Math.abs(P.solve(t().things).length - t().cm) < 0.02, why + ': the length'); };
+    for (const x of A.tapeTables) { await run('tapeTable.use', { value: x.id }); apart(x.id); }
+    for (const id of ['BARK', 'PENDULUM']) {
+      await run('tapeTable.use', { value: id }); if (id === 'BARK') await run('tapeTable.add', { kind: 'MAGNET', at: 0.62 });
+      const pick = f => { const l = t().things.map((x, k) => (f(x) ? k : -1)).filter(k => k >= 0); return l[Math.floor(R() * l.length)]; }, magnet = () => pick(x => x.kind === 'MAGNET');
+      for (let i = 0; i < 90; ++i) {
+        const w = Math.floor(R() * 8), k = pick(P.wraps), [c, a] = [['move', { k, x: R() * 120 - 60, y: R() * 80 - 40 }], ['move', { k, x: t().things[k].x + R() * 8 - 4, y: t().things[k].y + R() * 8 - 4 }], ['size', { k, value: 1.5 + R() * 10 }], ['headAt', { k: Math.floor(R() * 4), value: R() }], ['headKind', { k: Math.floor(R() * 4), value: ['OFF', 'PLAY', 'LOSS'][Math.floor(R() * 3)] }], ['magnetAt', { k: magnet(), value: R() }], ['swing', { k: magnet(), value: R() * 8 }], ['add', { kind: ['POST', 'OAK', 'MAGNET'][Math.floor(R() * 3)], x: R() * 80 - 40, y: R() * 40 - 20 }]][w];
+        if (c === 'add' && t().things.length > 12) continue; await run('tapeTable.' + c, a); apart(id + ' ' + i + ' ' + c + ' ' + JSON.stringify(a));
+      }
+    }
+    // the magnet put right on the log, by the command and by the song itself
+    await run('tapeTable.use', { value: 'BARK' }); await run('tapeTable.add', { kind: 'MAGNET', at: 0.5 }); const m = t().things.length - 1, pine = t().things.find(x => x.kind === 'PINE'); await run('tapeTable.magnetAt', { k: m, value: pine.at }); apart('on the pine'); assert(Math.abs(t().things[m].at - pine.at) > 0.01);
+    const s = JSON.parse(JSON.stringify(M.song)); s.tapeTable.things[m].at = pine.at; s.tapeTable.things[1].x = pine.x + 1; s.tapeTable.things[1].y = pine.y; s.tapeTable.heads[1].at = s.tapeTable.heads[0].at; window.S88Doc.load(s); apart('loaded');
+    const was = JSON.stringify(t()); await run('tapeTable.level', { value: 50 }); window.S88Doc.load(JSON.parse(JSON.stringify(M.song))); assert.strictEqual(JSON.stringify({ ...t(), level: JSON.parse(was).level }), was, 'and then it stands still');
+  };
   T['tape table: the path is the length of the loop, by the bar or free, up to an hour of tape'] = async () => {
     M.song.bpm = 60; await run('tapeTable.use', { value: 'BARK' }); assert.strictEqual(t().bars, 4); assert(Math.abs(t().cm - 16 * 19.05) < 0.1);
     await run('tapeTable.bars', { value: 8 }); assert.strictEqual(t().bars, 8); assert(Math.abs(t().cm - 32 * 19.05) < 0.1); assert(Math.abs(P.solve(t().things).length - t().cm) < 0.01);

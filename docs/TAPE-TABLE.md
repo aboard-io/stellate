@@ -21,6 +21,10 @@ It is a lab in the Studio (`#/open/lab/tape-table`) and **Tape** among the whole
 - **Length**: `cm`, the length of the path at true scale, one unit of the table to a centimetre. FREE, a lap is `cm / speed`. By
   BARS it is rounded to whole bars (`pace`: how many centimetres go to a bar) and the tape runs a little faster or slower to
   fit. The path sets the bars; `tapeTable.bars` and `tapeTable.secs` draw the table out or in until the path agrees.
+- **Nothing stands in anything else**: posts, logs, heads and a magnet's whole swing. What is moved gives way: a post or a log
+  to the nearest clear floor, a head or a magnet along the tape. With no room anywhere it stays where it was. `S88TapePath.clear`
+  sees to it in one place (`S88Doc.rules`), for a hand, a value, a script or a song brought in. The tape goes round what it would
+  go through, on the nearer side.
 - **More tape**: pull a post out, or `tapeTable.more`, which folds it back and forth round new posts.
 - **An hour at most** (`tapeSecsMost`): 686 m at 19.05 cm/s. The sound is kept in 16 bits, in parts of 65536 frames, 4.7 bytes a
   frame with the wear: 13.5 MB a minute, 400 MB for half an hour, 810 MB for the hour. The page asks for the memory before
