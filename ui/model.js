@@ -540,15 +540,15 @@ M.fxReverbLast = (fx, order = [0, 1, 2]) => order.filter(k => !M.isReverbFx(fx[k
 // the slot a slot feeds (the next on in the chain), or -1
 M.fxNext = (song, k) => { const o = M.fxOrderOf(song), i = o.indexOf(k); for (let j = i + 1; j < 3; ++j) { const f = (song.fx || [])[o[j]]; if (f && f.type && f.type !== 'OFF') return o[j]; } return -1; };
 // What an effect costs (22.8): cycles a sample, as the engine prices them (Model.cpp FX_COST, INS_COST)
-M.FX_COST = { OFF: 0, HALL: 196, PLATE: 196, ROOM: 248, GATED: 208, ECHO: 56, 'PING-PONG': 68, ENSEMBLE: 192, FLANGER: 36, PHASER: 164, CRUSHER: 20, DRIVE: 24, 'TAPE ECHO': 128, SHIMMER: 348, REVERSE: 312,
-  SPRING: 200, HARMONIZER: 100, ROTARY: 100, SPACE: 40, RESONATOR: 100 };
-M.INS_COST = { OFF: 0, 'TRANCE GATE': 20, CHOPPER: 40, FILTER: 24, DRIVE: 24, CRUSHER: 32, AUTOPAN: 40, COMPRESSOR: 44, TRANSIENT: 40, FUZZ: 104, DOUBLER: 72, 'NOISE GATE': 32,
-  HARMONIZER: 100, VOCODER: 300, SPRING: 200, ROTARY: 100, WAH: 40, TREMOLO: 40, EXCITER: 40, FORMANT: 60, 'DE-ESSER': 40, 'RING MOD': 40, SPACE: 40, TAPE: 60, RESONATOR: 100, 'LO-FI': 60, VINYL: 60 };
+M.FX_COST = { OFF: 0, HALL: 196, PLATE: 196, ROOM: 248, GATED: 208, ECHO: 92, 'PING-PONG': 120, ENSEMBLE: 192, FLANGER: 76, PHASER: 164, CRUSHER: 88, DRIVE: 208, 'TAPE ECHO': 128, SHIMMER: 348, REVERSE: 312,
+  SPRING: 416, HARMONIZER: 100, ROTARY: 236, SPACE: 56, RESONATOR: 100 };
+M.INS_COST = { OFF: 0, 'TRANCE GATE': 20, CHOPPER: 56, FILTER: 24, DRIVE: 244, CRUSHER: 84, AUTOPAN: 72, COMPRESSOR: 68, TRANSIENT: 104, FUZZ: 368, DOUBLER: 100, 'NOISE GATE': 44,
+  HARMONIZER: 100, VOCODER: 300, SPRING: 416, ROTARY: 236, WAH: 64, TREMOLO: 184, EXCITER: 252, FORMANT: 60, 'DE-ESSER': 52, 'RING MOD': 96, SPACE: 56, TAPE: 156, RESONATOR: 100, 'LO-FI': 60, VINYL: 188 };
 // (a send's program as an insert costs what the send does)
 M.SEND_INSERTS = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'ECHO', 'PING-PONG', 'TAPE ECHO', 'ENSEMBLE', 'FLANGER', 'PHASER'];
 for (const t of M.SEND_INSERTS) M.INS_COST[t] = M.FX_COST[t];
-Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 80, WIDER: 32, 'SPONSOR DUCK': 12, 'LAUGH TRACK': 160, VHS: 60, 'AUTO-TALENT': 100, SHOEBOX: 204 });
-Object.assign(M.INS_COST, { 'HALL 16': 280, TANK: 140, CLOUD: 120, MULTIBAND: 152, LIMITER: 44, 'FREQ SHIFT': 80, 'DIODE CLIP': 220, GRANULAR: 280, AMP: 260 }); // (section 71)
+Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 136, WIDER: 32, 'SPONSOR DUCK': 32, 'LAUGH TRACK': 160, VHS: 132, 'AUTO-TALENT': 100, SHOEBOX: 280 });
+Object.assign(M.INS_COST, { 'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236, 'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568 }); // (section 71)
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
 M.INS_COST.CONVOLVER = 172; // (49.6: an impulse of 21 ms or less; longer, more: M.convolverCost)
@@ -564,7 +564,7 @@ M.dspText = d => d.cap >= M.BUDGET.effects ? d.load + ' CYC' : Math.round(d.load
 M.convolverSecs = x => { const m = (x && x.mode) | 0; if (m < M.CONV_SAMPLE) return M.CONV_SECS[m] || 0;
   const S = (M.samples || []).find((/** @type {any} */ q) => q && (q.user ? q.name : (q.group || q.name)) === x.ir); return S && S.rate ? Math.min(8, (S.len != null ? S.len : (S.data || []).length) / S.rate) : 0; };
 // an insert's price: INS_COST, or a USER insert's program's (0 for none, or one the engine would refuse: Model.cpp insertCost)
-M.insertCost = (song, x) => { if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
+M.insertCost = (song, x) => { if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((x.p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
 // {load, bypassed, fits: [track][slot]}: the sends first, then each insert in track order while it fits (the engine's dspLoad)
 M.dspLoad = song => {
   let load = 0, bypassed = 0;
@@ -683,12 +683,12 @@ M.FIR_MODES = ['CLEAR', 'DARK', 'WARM', 'THIN', 'HOLLOW', 'OWN'];
 M.firTaps = x => { const m = Math.max(0, Math.min(5, ((x && x.mode) || 0) | 0)); return m < 5 ? M.FIR_PRESETS[m].slice() : Array.from({ length: 8 }, (_, k) => { const f = (x && x.fir) || []; return f[k] != null ? f[k] : k ? 0 : 127; }); };
 M.INSERT_TYPES.push({ name: 'FIR ECHO', modes: M.FIR_MODES, mix: 100, help: 'A CONSOLE CHIP\'S ECHO: EIGHT TAPS OF FILTER IN ITS FEEDBACK', params: [
   q_('delay', 'DELAY', 5, { list: Array.from({ length: 15 }, (_, k) => (k + 1) * 16 + ' MS') }), q_('feedback', 'FEEDBACK', 50), q_('level', 'LEVEL', 60), q_('invert', 'INVERT', 0, { list: ['OFF', 'RIGHT'] })] });
-M.INS_COST['FIR ECHO'] = 48;
+M.INS_COST['FIR ECHO'] = 76;
 // BBD (section 66): a bucket-brigade line: its stages and clock set the delay and the band, its compander breathes
 M.INSERT_TYPES.push({ name: 'BBD', modes: ['CHORUS I', 'CHORUS II', 'I+II', 'ECHO', 'FLANGE'], mix: 50, help: 'A BUCKET-BRIGADE CHIP: DARK, NOISY, ALIVE', params: [
   { id: 'time', label: 'TIME', min: 0, max: 100, def: 50 }, { id: 'depth', label: 'DEPTH', min: 0, max: 100, def: 50 },
   { id: 'rate', label: 'RATE', min: 0, max: 100, def: 50 }, { id: 'regen', label: 'REGEN', min: 0, max: 100, def: 30 }] });
-M.INS_COST.BBD = 48;
+M.INS_COST.BBD = 88;
 // the library inserts (section 71, src/stellate88/FxLib.cpp): rebuilt from published methods
 {
   const DIVS = ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'];

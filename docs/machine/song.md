@@ -754,30 +754,46 @@ The songs that come with it have eight tracks or fewer. `tests/commands/kernel.j
 
 | Send | Cycles | Send | Cycles |
 | --- | --- | --- | --- |
-| HALL, PLATE | 196 | CRUSHER | 20 |
-| ROOM | 248 | DRIVE | 24 |
+| HALL, PLATE | 196 | CRUSHER | 88 |
+| ROOM | 248 | DRIVE | 208 |
 | GATED | 208 | TAPE ECHO | 128 |
-| ECHO | 56 | SHIMMER | 348 |
-| PING-PONG | 68 | REVERSE | 312 |
-| ENSEMBLE | 192 | SPRING | 200 |
-| FLANGER | 36 | HARMONIZER, ROTARY, RESONATOR | 100 |
-| PHASER | 164 | SPACE | 40 |
+| ECHO | 92 | SHIMMER | 348 |
+| PING-PONG | 120 | REVERSE | 312 |
+| ENSEMBLE | 192 | SPRING | 416 |
+| FLANGER | 76 | HARMONIZER, RESONATOR | 100 |
+| PHASER | 164 | ROTARY | 236 |
+| | | SPACE | 56 |
 
 As an insert the same program costs the same. Some others:
 
 | Insert | Cycles |
 | --- | --- |
 | TRANCE GATE | 20 |
-| FILTER, DRIVE | 24 |
-| CRUSHER, NOISE GATE | 32 |
-| CHOPPER, AUTOPAN, TRANSIENT, WAH, TREMOLO, EXCITER, DE-ESSER, RING MOD | 40 |
-| COMPRESSOR, LIMITER | 44 |
-| FORMANT, TAPE, LO-FI, VINYL, VHS | 60 |
-| DOUBLER | 72 |
-| FUZZ | 104 |
-| MULTIBAND | 152 |
+| FILTER | 24 |
+| NOISE GATE | 44 |
+| DE-ESSER | 52 |
+| CHOPPER | 56 |
+| FORMANT, LO-FI | 60 |
+| WAH | 64 |
+| COMPRESSOR | 68 |
+| AUTOPAN | 72 |
+| CRUSHER | 84 |
+| RING MOD | 96 |
+| DOUBLER | 100 |
+| TRANSIENT | 104 |
+| VHS | 132 |
+| TAPE | 156 |
+| TREMOLO | 184 |
+| VINYL | 188 |
+| MULTIBAND | 192 |
+| LIMITER | 236 |
+| DRIVE | 244 |
+| EXCITER | 252 |
 | VOCODER | 300 |
-| MULTIMODE | 24 times the slots of its filter type |
+| FUZZ | 368 |
+| AMP | 568 |
+| DIODE CLIP | 748 |
+| MULTIMODE | 24 times the slots of its filter type, and 272 with its DRIVE up |
 | CONVOLVER | 172 up to 21 ms, more for a longer impulse |
 | USER | its program's own |
 
