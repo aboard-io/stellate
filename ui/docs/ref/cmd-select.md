@@ -715,7 +715,7 @@ song.tracks[2].patterns[0].notes[0].group: added 1
 song.tracks[2].patterns[0].notes[0].place: added 1
 song.tracks[2].patterns[0].notes[1].group: added 1
 song.tracks[2].patterns[0].notes[1].place: added 2
-and 4 more changes
+and 3 more changes
 ```
 
 See also: [`sub.ungroup`](cmd-select.md#sub-ungroup), [`sub.line`](cmd-select.md#sub-line), [`sub.add`](cmd-select.md#sub-add).
@@ -801,7 +801,6 @@ sub.line k=0 from=[0, 60] to=[4, 64]
 song.tracks[2].patterns[0].notes[0].id: added 1
 song.tracks[2].patterns[0].notes[1].p: was 100, now 0
 song.tracks[2].patterns[0].notes[1].lines: added [{"from":1,"when":"PLAYS","then":"PLAY"}]
-song.tracks[2].patterns[0].subs[0].type: added "LINKS"
 ```
 
 See also: [`sub.unline`](cmd-select.md#sub-unline), [`sub.group`](cmd-select.md#sub-group), [`sub.add`](cmd-select.md#sub-add).

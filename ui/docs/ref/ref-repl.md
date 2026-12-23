@@ -46,7 +46,7 @@ Table: Compose commands
 | `cascade` | `cascade <1..32> [step n ...] [up n ...] [every n ...] [fade %] [on steps]` | Makes each note set off a row of later ones, each a step, a time and a level away from the one before. | `cascade 4 step 2 every 3 fade 20` |
 | `slide` | `slide [steps] / slide off [steps]` | Makes the notes on these steps glide in from the note before. Steps are counted from 0. Slides need a mono track. | `slide 3 7 10-11` |
 | `accent` | `accent [steps] / accent off [steps]` | Accents the notes on these steps. Steps are counted from 0. | `accent 0 6 12` |
-| `sub` | `sub <from-to> [low-high] = <phrase> / <phrase> / sub <n> <a..p/add/dup/rep/del/keep>` | Makes some steps play something else as the pattern repeats. What is there is the first version, and each phrase adds another. | `sub 12-15 = c5 g4 / ~` |
+| `sub` | `sub <from-to> [low-high] = <phrase> / <phrase> / sub <from-to> [low-high] life <rule> <shape> / sub <n> <a..p/add/dup/rep/del/keep/type/life>` | Makes some steps play something else as the pattern repeats. What is there is the first version, and each phrase adds another. | `sub 12-15 = c5 g4 / ~` |
 | `drums` | `drums [kick x... snare ....x... hat x.x.]` | Writes rows of drum hits by the names of the pads: "x" is a hit, "X" a hard one and "." a rest. Pads you do not name stay as they are. | `drums kick x... snare ....x... hat x.x.` |
 | `mangle` | `mangle [name] [setting value ...] / mangle <n> <setting value .../on/off/del>` | Adds a mangle to the pattern, or changes the settings of one that is there by its number. | `mangle acid seed 7 density 80` |
 

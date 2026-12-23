@@ -17762,6 +17762,26 @@
     "text": "Drone Lab"
    },
    {
+    "id": "lfos",
+    "text": "LFOs",
+    "sub": 1
+   },
+   {
+    "id": "feedback",
+    "text": "Feedback",
+    "sub": 1
+   },
+   {
+    "id": "inserts",
+    "text": "Inserts",
+    "sub": 1
+   },
+   {
+    "id": "tuning",
+    "text": "Tuning",
+    "sub": 1
+   },
+   {
     "id": "stellate-85",
     "text": "Stellate 85"
    },

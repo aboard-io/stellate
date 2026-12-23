@@ -426,6 +426,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [F TAKES 2, GOT 1](../spl-errors.md#f-takes-2-got-1), Error messages
 - [Fade a track in](../spl-cookbook.md#fade-a-track-in), Recipes
 - [Fail](../spl-statements.md#fail), Statements
+- [Feedback](../studios.md#feedback), Studios and rooms
 - [Feedback around a faster block](../effects.md#feedback-around-a-faster-block), The effect block
 - [Fewer bits and samples](../aging.md#fewer-bits-and-samples), Ageing and loss
 - [FILL GOES 32 DEEP AT MOST](../spl-errors.md#fill-goes-32-deep-at-most), Error messages
@@ -557,6 +558,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Insert](../song-format.md#insert), The song format
 - [Insert commands](cmd-insert.md)
 - [Insert effects](ref-inserts.md)
+- [Inserts](../studios.md#inserts), Studios and rooms
 - [INSERTS](ref-destinations.md#inserts), Modulation destinations
 - [Installing STELLATE as an app](../setting-up.md#installing-stellate-as-an-app), Setting up
 - [Installing STELLATE on the Home Screen](../phone.md#installing-stellate-on-the-home-screen), STELLATE on a phone
@@ -605,6 +607,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [LFO](../song-format.md#lfo), The song format
 - [LFO](ref-wavetables.md#lfo), Wave sets
 - [LFO shapes and rates](ref-lfo.md)
+- [LFOs](../studios.md#lfos), Studios and rooms
 - [LFOS](ref-destinations.md#lfos), Modulation destinations
 - [Libraries](../spl.md#libraries), SPL, a tour
 - [Libraries that use libraries](../spl-modules.md#libraries-that-use-libraries), Modules
@@ -1349,6 +1352,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Truth](../spl-types.md#truth), Types and values
 - [Trying a change to a library](../libraries.md#trying-a-change-to-a-library), Writing a library
 - [Tuning](../song-format.md#tuning), The song format
+- [Tuning](../studios.md#tuning), Studios and rooms
 - [Tunings](ref-tunings.md)
 - [Tunings and scales](../tunings.md)
 - [Turn a branch into a note](../tree.md#turn-a-branch-into-a-note), A tree in four seasons

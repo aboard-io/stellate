@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5310,
+ "count": 5420,
  "strings": [
   {
    "id": "001698d357",
@@ -210,6 +210,13 @@
    ]
   },
   {
+   "id": "01c8c0791f",
+   "text": "Start again with a sound of four mixed voices",
+   "at": [
+    "libraries/ui-sound-src:28 p_btn(tip)"
+   ]
+  },
+  {
    "id": "01cf0cbe6f",
    "text": "V6 puts B in the bass in C major. Give it a clear path up to C and leave the other voices off B.",
    "at": [
@@ -220,7 +227,7 @@
    "id": "01e73c86f8",
    "text": "Copy this variant to a new one",
    "at": [
-    "libraries/ui-editor-docks:147 p_btn(tip)"
+    "libraries/ui-editor-docks:152 p_btn(tip)"
    ]
   },
   {
@@ -337,6 +344,13 @@
    ]
   },
   {
+   "id": "0292b3dd86",
+   "text": " CLIP",
+   "at": [
+    "libraries/euro-sound:473 pot(label)"
+   ]
+  },
+  {
    "id": "0297b7775f",
    "text": "Each tile opens from its own centre. Change columns to 8 for five rows of eight squares.",
    "at": [
@@ -363,6 +377,13 @@
    "text": "EACH NOTE DIVIDED INTO REPEATS: A COUNT OF PIECES OR ONE A STEP, THEIR VELOCITIES SHAPED",
    "at": [
     "mangles/split:5 about"
+   ]
+  },
+  {
+   "id": "02c9a9cd3c",
+   "text": "opens the four at once, a mixer with an input for each level. FADE 1 to 4 are how far open each is.",
+   "at": [
+    "libraries/euro-sound:368 @module about"
    ]
   },
   {
@@ -427,7 +448,7 @@
    "id": "0327987a86",
    "text": "Toggle L3 → Z",
    "at": [
-    "libraries/ui-sound-src:61 p_btn(tip)"
+    "libraries/ui-sound-src:108 p_btn(tip)"
    ]
   },
   {
@@ -636,7 +657,7 @@
    "id": "0436632856",
    "text": "GRIT",
    "at": [
-    "libraries/ui-track-sound:152 map:label"
+    "libraries/ui-track-sound:165 map:label"
    ]
   },
   {
@@ -935,6 +956,13 @@
    ]
   },
   {
+   "id": "06bbbcfa5c",
+   "text": "What can be made of a gate. UP and DOWN: a pulse as A rises, as it falls. TOGGLE changes over at each rise of A. LATCH is",
+   "at": [
+    "libraries/euro-tools:367 @module about"
+   ]
+  },
+  {
    "id": "06c69a82b7",
    "text": "Lower Rate to 12 kHz. Compare Original and Latest. What happens to the bright edges?",
    "at": [
@@ -982,7 +1010,7 @@
    "id": "071c9f376d",
    "text": "FOF formant grain synthesis (SE_FOF)",
    "at": [
-    "libraries/ui-sound-src:156 p_btn(tip)"
+    "libraries/ui-sound-src:203 p_btn(tip)"
    ]
   },
   {
@@ -1040,12 +1068,12 @@
    "id": "07a65dd648",
    "text": "px",
    "at": [
-    "libraries/ui-editor-docks:253 map:left",
-    "libraries/ui-editor-docks:255 map:left",
+    "libraries/ui-editor-docks:272 map:left",
+    "libraries/ui-editor-docks:274 map:left",
     "libraries/ui-editor-grid:127 map:left",
     "libraries/ui-editor-grid:163 map:left",
     "libraries/ui-editor-grid:185 map:left",
-    "libraries/ui-editor-grid:214 map:left"
+    "libraries/ui-editor-grid:218 map:left"
    ]
   },
   {
@@ -1249,6 +1277,13 @@
    ]
   },
   {
+   "id": "090ff0597c",
+   "text": "Put what LifeLab shows into this box",
+   "at": [
+    "libraries/ui-editor-docks:157 p_btn(tip)"
+   ]
+  },
+  {
    "id": "093975ebdb",
    "text": "Anticlock",
    "at": [
@@ -1306,6 +1341,13 @@
    "text": "Recorded birdsong; the key sets its speed.",
    "at": [
     "presets/texture:294 map:about"
+   ]
+  },
+  {
+   "id": "098fa67dec",
+   "text": "TIMES",
+   "at": [
+    "libraries/euro-tools:300 count(label)"
    ]
   },
   {
@@ -1513,6 +1555,13 @@
    "text": "The bass under them",
    "at": [
     "studios/mix:17 mixstep(goal)"
+   ]
+  },
+  {
+   "id": "0b429e8254",
+   "text": "EURO DIGITAL NOISE",
+   "at": [
+    "libraries/euro-sound:187 @module"
    ]
   },
   {
@@ -1905,6 +1954,13 @@
    ]
   },
   {
+   "id": "0d92c60c7f",
+   "text": "how often a beat is split at all. WIDTH is how much of each is up. BEAT is the beat itself.",
+   "at": [
+    "libraries/euro-tools:295 @module about"
+   ]
+  },
+  {
    "id": "0db12dbf71",
    "text": "TURN",
    "at": [
@@ -2044,6 +2100,13 @@
    "text": "Raise BODY ring time so the low-pass gate rings out like an acoustic soundboard.",
    "at": [
     "studios/build-instrument:34 step(ask)"
+   ]
+  },
+  {
+   "id": "0e72b3df98",
+   "text": "of its first clock, or as SHORT as the clock's own.",
+   "at": [
+    "libraries/euro-tools:326 @module about"
    ]
   },
   {
@@ -2242,6 +2305,20 @@
    ]
   },
   {
+   "id": "0f3ff51bae",
+   "text": "GATE 1 to 8 are up while theirs is the one.",
+   "at": [
+    "libraries/euro-tools:95 @module about"
+   ]
+  },
+  {
+   "id": "0f46c6398b",
+   "text": "CANON: ",
+   "at": [
+    "racks/eurorack-canon:41 say"
+   ]
+  },
+  {
    "id": "0f5f2f6b68",
    "text": "Every pixel gets its own time. Try HASH for a different scattering.",
    "at": [
@@ -2396,6 +2473,13 @@
    ]
   },
   {
+   "id": "10428f1b98",
+   "text": "A voltage passed along a line. At each CLOCK, OUT 1 takes what is at IN, OUT 2 what OUT 1 had, and so on to OUT 4. One",
+   "at": [
+    "libraries/euro-tools:149 @module about"
+   ]
+  },
+  {
    "id": "104f515942",
    "text": "A bright splashing spring, partly mixed in.",
    "at": [
@@ -2407,6 +2491,13 @@
    "text": ". Use turn_on(track, slot, name, amount).",
    "at": [
     "libraries/effects:41 fail"
+   ]
+  },
+  {
+   "id": "106eaa1456",
+   "text": "changes.",
+   "at": [
+    "libraries/euro-tools:255 @module about"
    ]
   },
   {
@@ -2513,7 +2604,9 @@
    "id": "1127ccbfa2",
    "text": "PLACE",
    "at": [
-    "libraries/euro-models:17 pot(label)"
+    "libraries/euro-models:17 pot(label)",
+    "libraries/euro-sound:371 pot(label)",
+    "libraries/euro-tools:66 count(label)"
    ]
   },
   {
@@ -2549,6 +2642,14 @@
    "text": "Clock the envelopes",
    "at": [
     "studios/cabinet:85 step(goal)"
+   ]
+  },
+  {
+   "id": "115aa5137a",
+   "text": "DEPTH",
+   "at": [
+    "libraries/euro-sound:418 pot(label)",
+    "libraries/euro-tools:556 pot(label)"
    ]
   },
   {
@@ -2602,6 +2703,7 @@
    "id": "11a66854c0",
    "text": "UP",
    "at": [
+    "libraries/euro-tools:374 blip(label)",
     "studios/ear:16 oneafter(label)"
    ]
   },
@@ -2631,6 +2733,13 @@
    "text": "MATRIX KEYBOARD",
    "at": [
     "libraries/matrix-control:311 @module"
+   ]
+  },
+  {
+   "id": "11c5a43509",
+   "text": "One in, eight out: what comes in goes to the one that PLACE, its CV and the CLOCK say. The others are silent.",
+   "at": [
+    "libraries/euro-tools:126 @module about"
    ]
   },
   {
@@ -3010,7 +3119,7 @@
    "id": "144859121b",
    "text": "SET UP",
    "at": [
-    "libraries/ui-editor-docks:168 _ed_pop(label)"
+    "libraries/ui-editor-docks:187 _ed_pop(label)"
    ]
   },
   {
@@ -3160,13 +3269,14 @@
    "id": "15be408423",
    "text": "Draws what is at IN, as this patch plays it when a key is struck. TIME is how much of it. THRU passes it on.",
    "at": [
-    "libraries/euro-shapers:314 @module about"
+    "libraries/euro-shapers:337 @module about"
    ]
   },
   {
    "id": "15ccb289ff",
    "text": "Staircase",
    "at": [
+    "racks/eurorack-endless:4 @title",
     "stellate-85/staircase:1 @title",
     "wipes/364-staircase:1 @title"
    ],
@@ -3352,6 +3462,13 @@
    ]
   },
   {
+   "id": "17074bb901",
+   "text": "EURO TOP AND BOTTOM",
+   "at": [
+    "libraries/euro-sound:457 @module"
+   ]
+  },
+  {
    "id": "170b11b6e6",
    "text": "Morphing spectral wavetable, shimmer halo.",
    "at": [
@@ -3366,19 +3483,19 @@
    ]
   },
   {
+   "id": "172667bee5",
+   "text": "reach in octaves; CV moves it too. FEEDBACK makes the notches ring, below nothing the other ones. SPREAD parts the stages.",
+   "at": [
+    "libraries/euro-shapers:235 @module about"
+   ]
+  },
+  {
    "id": "1737c116e9",
    "text": "Folder 2X",
    "at": [
     "effects/folder-2x:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "174c862ffe",
-   "text": "Open the sound of the first track with the last of the four small buttons in its head. Press INIT and choose Acoustic kit, then Power kit, sampled.",
-   "at": [
-    "tutorials/rock:18 map:ask"
-   ]
   },
   {
    "id": "174eb21ee7",
@@ -3600,6 +3717,13 @@
    "max": 140
   },
   {
+   "id": "190c731ffd",
+   "text": "EURO DIRECTOR",
+   "at": [
+    "libraries/euro-tools:173 @module"
+   ]
+  },
+  {
    "id": "19141ade9b",
    "text": "The Homayun preset places the second between two piano keys",
    "at": [
@@ -3659,7 +3783,7 @@
    "id": "19567caf43",
    "text": "Let some notes decide which others play",
    "at": [
-    "libraries/ui-editor-docks:164 p_btn(tip)"
+    "libraries/ui-editor-docks:181 p_btn(tip)"
    ]
   },
   {
@@ -3695,7 +3819,7 @@
    "id": "1979817d1e",
    "text": ", played ",
    "at": [
-    "libraries/ui-editor-docks:120 p_btn(tip)"
+    "libraries/ui-editor-docks:124 p_btn(tip)"
    ]
   },
   {
@@ -3816,7 +3940,7 @@
    "id": "1a05b8707e",
    "text": "A spring tank. The tail is the machine's SPRING insert, put on the rack's track after OUTPUT when this is added; here",
    "at": [
-    "libraries/euro-shapers:289 @module about"
+    "libraries/euro-shapers:312 @module about"
    ]
   },
   {
@@ -4077,7 +4201,7 @@
    "id": "1bfab6ade9",
    "text": "Cycle Vector XY Orbit",
    "at": [
-    "libraries/ui-sound-src:124 p_btn(tip)"
+    "libraries/ui-sound-src:171 p_btn(tip)"
    ]
   },
   {
@@ -4242,6 +4366,13 @@
    "text": "The source of uncertainty: NOISE, a SMOOTH random voltage that wanders, and a STEPPED one that jumps RATE times a",
    "at": [
     "libraries/west:85 @module about"
+   ]
+  },
+  {
+   "id": "1d4334abfc",
+   "text": "There are four rows of numbers, A to D. ROW and its CV choose the one that sounds.",
+   "at": [
+    "libraries/euro-sound:57 @module about"
    ]
   },
   {
@@ -4419,6 +4550,13 @@
    ]
   },
   {
+   "id": "1e970f28de",
+   "text": "Open the sound of the second track. Press CUBE, then the name under the six buttons, and choose Bass, then Synth bass, then Fat saw bass.",
+   "at": [
+    "tutorials/rock:67 map:ask"
+   ]
+  },
+  {
    "id": "1e998f8f34",
    "text": "A crowd shouting HEY together, and a piano's strings that go on after them. The wheel brings the thousands.",
    "at": [
@@ -4536,6 +4674,13 @@
    "text": "HUE",
    "at": [
     "studios/synth-drop-lab:41 song_knob(label)"
+   ]
+  },
+  {
+   "id": "1f7ad6eefa",
+   "text": "FB AMT",
+   "at": [
+    "libraries/euro-shapers:255 att(label)"
    ]
   },
   {
@@ -5146,7 +5291,7 @@
    "id": "234786768e",
    "text": "Play one more each time",
    "at": [
-    "libraries/ui-editor-docks:89 p_btn(tip)"
+    "libraries/ui-editor-docks:92 p_btn(tip)"
    ]
   },
   {
@@ -5304,7 +5449,7 @@
    "id": "2420954e7f",
    "text": "Clear cross-mod matrix",
    "at": [
-    "libraries/ui-sound-src:138 p_btn(tip)"
+    "libraries/ui-sound-src:185 p_btn(tip)"
    ]
   },
   {
@@ -5423,6 +5568,13 @@
    ]
   },
   {
+   "id": "249720d94a",
+   "text": "Any clock, divided four ways at once: DOUBLES 2 4 8 16, PRIMES 3 5 7 11, or COUNT 3 4 5 6. FORM: a LONG gate, the whole",
+   "at": [
+    "libraries/euro-tools:325 @module about"
+   ]
+  },
+  {
    "id": "249d3fd7ce",
    "text": "Cabinet 35",
    "at": [
@@ -5455,7 +5607,7 @@
    "id": "24c7495688",
    "text": "Klatt formant & choir engine (SE_KLATT)",
    "at": [
-    "libraries/ui-sound-src:154 p_btn(tip)"
+    "libraries/ui-sound-src:201 p_btn(tip)"
    ]
   },
   {
@@ -5488,6 +5640,13 @@
    ]
   },
   {
+   "id": "24ea2d7d18",
+   "text": "set by A and cleared by B. LATE: DELAY after A rises, a gate LENGTH long. OVER is up while A is more than LEVEL, and does",
+   "at": [
+    "libraries/euro-tools:368 @module about"
+   ]
+  },
+  {
    "id": "24f6d9f0e1",
    "text": "Shuttle",
    "at": [
@@ -5507,6 +5666,13 @@
    "text": "Accent Punch",
    "at": [
     "libraries/transform-lanes:95 map:title"
+   ]
+  },
+  {
+   "id": "251ad66732",
+   "text": "Enable NEURON voice ",
+   "at": [
+    "libraries/ui-sound-src:65 p_btn(tip)"
    ]
   },
   {
@@ -5542,7 +5708,7 @@
    "id": "2531001441",
    "text": "Make the selected pad's sound another way",
    "at": [
-    "libraries/ui-sound-drums:48 p_menu(tip)"
+    "libraries/ui-sound-drums:49 p_menu(tip)"
    ]
   },
   {
@@ -5716,6 +5882,13 @@
    "text": "Begin on I and close with V to I. Try an inversion for a smoother bass or a seventh before the end.",
    "at": [
     "courses/harmony:157 card(text)"
+   ]
+  },
+  {
+   "id": "26abd255d9",
+   "text": "An oscillator that chases whatever goes in and never quite sits on it. LAG is how slow it is to learn the pitch: a slow one",
+   "at": [
+    "libraries/euro-sound:164 @module about"
    ]
   },
   {
@@ -5926,6 +6099,13 @@
    ]
   },
   {
+   "id": "2819475b0e",
+   "text": "Pick a ",
+   "at": [
+    "libraries/ui-track-sound:138 p_menu(tip)"
+   ]
+  },
+  {
    "id": "282ac7d918",
    "text": "Edit two bass lines, tap in drums and record filter moves as you play",
    "at": [
@@ -5997,13 +6177,6 @@
    "text": "Note Stretch 100% (Overlap)",
    "at": [
     "libraries/transform-lanes:37 map:title"
-   ]
-  },
-  {
-   "id": "2891c68665",
-   "text": "Open the sound of the second track. Press INIT, choose Bass, then Acid bass, then Acid bass again.",
-   "at": [
-    "tutorials/acid:53 map:ask"
    ]
   },
   {
@@ -6165,12 +6338,26 @@
    "max": 140
   },
   {
+   "id": "29a72904a7",
+   "text": "EURO CHORD FINDER",
+   "at": [
+    "libraries/euro-tools:252 @module"
+   ]
+  },
+  {
    "id": "29c979ad48",
    "text": "Choose the palette entry along the edge of each pool.",
    "at": [
     "pictures/lava:79 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "29ccca7e77",
+   "text": "EURO RATCHET",
+   "at": [
+    "libraries/euro-tools:293 @module"
+   ]
   },
   {
    "id": "29d41904c4",
@@ -6405,6 +6592,14 @@
    ]
   },
   {
+   "id": "2ad160e3d5",
+   "text": "WAY",
+   "at": [
+    "libraries/euro-sound:10 pot(label)",
+    "libraries/euro-tools:181 pot(label)"
+   ]
+  },
+  {
    "id": "2adb6d3190",
    "text": "MATRIX SIREN: ",
    "at": [
@@ -6568,13 +6763,6 @@
    ]
   },
   {
-   "id": "2bdb9edf9c",
-   "text": "The other three slots of this track's Neural 9, as one signal. Slots says what they are and how much of each comes in.",
-   "at": [
-    "libraries/euro-cube:105 @module about"
-   ]
-  },
-  {
    "id": "2bde101117",
    "text": "Spread",
    "at": [
@@ -6642,7 +6830,7 @@
    "id": "2c624e5265",
    "text": "MORE",
    "at": [
-    "libraries/ui-editor-docks:168 _ed_pop(label)"
+    "libraries/ui-editor-docks:187 _ed_pop(label)"
    ]
   },
   {
@@ -6760,6 +6948,13 @@
     "studios/piano-pedals:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "2d1f9bf643",
+   "text": "Open the sound of the first track with the last of the four small buttons in its head. Press NEURON, then the name under the six buttons, and choose Electronic kit, then Club kit.",
+   "at": [
+    "tutorials/acid:18 map:ask"
+   ]
   },
   {
    "id": "2d2705642d",
@@ -6952,7 +7147,7 @@
    "id": "2e297360e8",
    "text": "Sing track lyric phrase",
    "at": [
-    "libraries/ui-track-sound:128 p_btn(tip)"
+    "libraries/ui-track-sound:144 p_btn(tip)"
    ]
   },
   {
@@ -6973,7 +7168,7 @@
    "id": "2e71a77a3d",
    "text": "Drag in the cube to blend, and past its edge for Z · Drag or scroll the shapes to scan them · Dbl-click: center",
    "at": [
-    "libraries/ui-sound-src:187 p_cube(tip)"
+    "libraries/ui-sound-src:234 p_cube(tip)"
    ]
   },
   {
@@ -7129,6 +7324,13 @@
    ]
   },
   {
+   "id": "2f20f7ce5f",
+   "text": "FIRST",
+   "at": [
+    "libraries/euro-tools:183 count(label)"
+   ]
+  },
+  {
    "id": "2f3a7018bd",
    "text": "BALANCED MOD",
    "at": [
@@ -7147,6 +7349,13 @@
    "text": "Noise caught eight times a second, each step smoothed over SLEW ms. Into a cutoff: the classic burbling.",
    "at": [
     "libraries/east:247 @module about"
+   ]
+  },
+  {
+   "id": "2f45e7a7ca",
+   "text": "Fewer samples and coarser ones: the sound caught RATE times a second and held, and rounded to BITS. CV moves the rate in",
+   "at": [
+    "libraries/euro-shapers:193 @module about"
    ]
   },
   {
@@ -7448,6 +7657,7 @@
    "id": "30e504c829",
    "text": "DOWN",
    "at": [
+    "libraries/euro-tools:378 blip(label)",
     "studios/ear:16 oneafter(label)"
    ]
   },
@@ -7633,6 +7843,13 @@
    "max": 40
   },
   {
+   "id": "32729ead09",
+   "text": "tune in, a canon out. MOVE shifts each.",
+   "at": [
+    "libraries/euro-tools:150 @module about"
+   ]
+  },
+  {
    "id": "3273830a7b",
    "text": "The 911A dual trigger delay: each trigger in comes out DELAY seconds later and lasts as long as it is held (an",
    "at": [
@@ -7672,7 +7889,7 @@
    "id": "328dc4b218",
    "text": "Toggle L1 → Wavecube X LFO",
    "at": [
-    "libraries/ui-sound-src:182 p_btn(tip)"
+    "libraries/ui-sound-src:229 p_btn(tip)"
    ]
   },
   {
@@ -7708,6 +7925,13 @@
    "text": "A recorded baritone saxophone, broad and rough.",
    "at": [
     "presets/woodwind:343 map:about"
+   ]
+  },
+  {
+   "id": "32cdbbfc58",
+   "text": "not chatter within GAP of it.",
+   "at": [
+    "libraries/euro-tools:369 @module about"
    ]
   },
   {
@@ -7952,7 +8176,7 @@
    "id": "340304913a",
    "text": "Click to cycle LFO → Vector Y · Or drop any LFO here",
    "at": [
-    "libraries/ui-sound-src:116 map:title"
+    "libraries/ui-sound-src:163 map:title"
    ]
   },
   {
@@ -8317,6 +8541,13 @@
    ]
   },
   {
+   "id": "35fde42f33",
+   "text": "octaves; BITS CV takes away or adds eight.",
+   "at": [
+    "libraries/euro-shapers:194 @module about"
+   ]
+  },
+  {
    "id": "36075eef10",
    "text": "Snaps every note at once to C major.",
    "at": [
@@ -8502,7 +8733,7 @@
    "id": "37460d6c06",
    "text": "Change some of the notes in the box by chance",
    "at": [
-    "libraries/ui-editor-docks:146 p_btn(tip)"
+    "libraries/ui-editor-docks:151 p_btn(tip)"
    ]
   },
   {
@@ -8621,7 +8852,7 @@
    "id": "3800835f0f",
    "text": "Halve the box",
    "at": [
-    "libraries/ui-editor-docks:144 p_btn(tip)"
+    "libraries/ui-editor-docks:148 p_btn(tip)"
    ]
   },
   {
@@ -8678,7 +8909,7 @@
    "id": "3847bc27fb",
    "text": "Back to the notes",
    "at": [
-    "libraries/ui-editor-docks:99 p_btn(tip)"
+    "libraries/ui-editor-docks:102 p_btn(tip)"
    ]
   },
   {
@@ -9039,6 +9270,13 @@
    ]
   },
   {
+   "id": "3a49b4d1d6",
+   "text": "Any saw or triangle made into five: four copies of it, each moved along its own cycle and drifting there. RATE and DEPTH are",
+   "at": [
+    "libraries/euro-sound:411 @module about"
+   ]
+  },
+  {
    "id": "3a4c257bda",
    "text": "Keep walking at one note per beat. Aim for chord tones on one and three and connect them on two and four.",
    "at": [
@@ -9171,6 +9409,13 @@
    ]
   },
   {
+   "id": "3b004e9a27",
+   "text": "Eight steps played any way: FORWARD, BACK, SWING (there and back), RANDOM, or where PLACE CV says. FIRST and LAST are the",
+   "at": [
+    "libraries/euro-tools:174 @module about"
+   ]
+  },
+  {
    "id": "3b0482777f",
    "text": "EIGHT FILTERS AN OCTAVE APART, 63 HZ TO 8 KHZ: FOUR KNOBS, TWO OCTAVES EACH. A BAND ALONE IS A VOICE OF ITS OWN",
    "at": [
@@ -9253,7 +9498,7 @@
    "id": "3ba3c5d7d9",
    "text": "Audition selected pad",
    "at": [
-    "libraries/ui-sound-drums:47 p_btn(tip)"
+    "libraries/ui-sound-drums:48 p_btn(tip)"
    ]
   },
   {
@@ -9283,6 +9528,13 @@
    "text": "Two operators in simple ratios, clear and long.",
    "at": [
     "presets/mallets:263 map:about"
+   ]
+  },
+  {
+   "id": "3be931e0d7",
+   "text": "Open the sound of the fourth track. Press SAMPLE, then the name under the six buttons, and choose Strings, then Section, then String section, sampled.",
+   "at": [
+    "tutorials/minuet:46 map:ask"
    ]
   },
   {
@@ -9522,7 +9774,7 @@
    "id": "3db5026825",
    "text": "A Sub is a box of steps that plays its variants in turn, one each time round",
    "at": [
-    "libraries/ui-editor-docks:161 map:title"
+    "libraries/ui-editor-docks:169 map:title"
    ]
   },
   {
@@ -9928,7 +10180,7 @@
    "id": "40d11c69da",
    "text": ", variant ",
    "at": [
-    "libraries/ui-editor-grid:217 map:title"
+    "libraries/ui-editor-grid:221 map:title"
    ]
   },
   {
@@ -10023,6 +10275,13 @@
    "text": "Slide one note",
    "at": [
     "tutorials/acid:66 map:goal"
+   ]
+  },
+  {
+   "id": "419ba8eb98",
+   "text": "along the line at their own levels.",
+   "at": [
+    "libraries/euro-sound:309 @module about"
    ]
   },
   {
@@ -10367,7 +10626,7 @@
    "id": "43aab89d2e",
    "text": "Toggle L2 → Wavecube Y LFO",
    "at": [
-    "libraries/ui-sound-src:183 p_btn(tip)"
+    "libraries/ui-sound-src:230 p_btn(tip)"
    ]
   },
   {
@@ -10595,6 +10854,13 @@
    ]
   },
   {
+   "id": "44ffa9bc78",
+   "text": "METAL",
+   "at": [
+    "libraries/euro-sound:202 pot(label)"
+   ]
+  },
+  {
    "id": "4500b64b3f",
    "text": "Imagine moving a microphone away from a speaker. Listen for the room between the sounds.",
    "at": [
@@ -10733,6 +10999,13 @@
    ]
   },
   {
+   "id": "46406a8fd1",
+   "text": "is six square waves that share no pitch, a cymbal's.",
+   "at": [
+    "libraries/euro-sound:189 @module about"
+   ]
+  },
+  {
    "id": "4641b5f30d",
    "text": "Acid fills gaps as the pattern repeats. Listen for a new rhythm.",
    "at": [
@@ -10750,7 +11023,7 @@
    "id": "4659c30ba0",
    "text": " one time less",
    "at": [
-    "libraries/ui-editor-docks:122 p_btn(tip)"
+    "libraries/ui-editor-docks:126 p_btn(tip)"
    ]
   },
   {
@@ -10792,7 +11065,10 @@
    "at": [
     "libraries/euro-control:60 pace(label)",
     "libraries/euro-control:83 pace(label)",
-    "libraries/euro-shapers:197 pace(label)"
+    "libraries/euro-shapers:198 pace(label)",
+    "libraries/euro-sound:9 pace(label)",
+    "libraries/euro-sound:192 pace(label)",
+    "libraries/euro-tools:549 pace(label)"
    ]
   },
   {
@@ -10814,7 +11090,7 @@
    "id": "468bde9f5b",
    "text": "UNI",
    "at": [
-    "libraries/ui-sound-src:45 map:label"
+    "libraries/ui-sound-src:92 map:label"
    ]
   },
   {
@@ -10860,7 +11136,7 @@
    "id": "46b9fd971f",
    "text": "EURO SCOPE",
    "at": [
-    "libraries/euro-shapers:313 @module"
+    "libraries/euro-shapers:336 @module"
    ]
   },
   {
@@ -10897,6 +11173,13 @@
    "text": "Listen to the cabinet play. Press NEXT when you have heard enough.",
    "at": [
     "studios/west-200:80 step(ask)"
+   ]
+  },
+  {
+   "id": "471fd98050",
+   "text": "Attack, decay, sustain and release, each with an input: the times in octaves, the sustain added. TIME CV moves all three",
+   "at": [
+    "libraries/euro-tools:472 @module about"
    ]
   },
   {
@@ -10972,6 +11255,13 @@
    ]
   },
   {
+   "id": "47b4d01b25",
+   "text": " sound",
+   "at": [
+    "libraries/ui-track-sound:138 p_menu(tip)"
+   ]
+  },
+  {
    "id": "47f267f8d0",
    "text": ": a place is [x, y, z], each 0 to 127, not ",
    "at": [
@@ -10997,13 +11287,6 @@
    "text": "Squelch",
    "at": [
     "studios/breaks-resample:18 knobrange(label)"
-   ]
-  },
-  {
-   "id": "48157f2a35",
-   "text": "Edit Neural9 voice ",
-   "at": [
-    "libraries/ui-sound-src:18 p_btn(tip)"
    ]
   },
   {
@@ -11103,6 +11386,14 @@
    "text": "B DIM",
    "at": [
     "studios/tonnetz-lattice:24 pad_tri(label)"
+   ]
+  },
+  {
+   "id": "489edc9160",
+   "text": "FEEDBACK",
+   "at": [
+    "libraries/euro-shapers:253 pot(label)",
+    "libraries/euro-sound:341 pot(label)"
    ]
   },
   {
@@ -11266,6 +11557,7 @@
    "id": "49b71cfc6d",
    "text": "FORM",
    "at": [
+    "libraries/euro-tools:333 pot(label)",
     "studios/form:9 map:title"
    ]
   },
@@ -11289,9 +11581,9 @@
    "at": [
     "libraries/euro-voices:7 pot(label)",
     "libraries/euro:76 pot(label)",
-    "libraries/ui-sound-drums:54 map:label",
+    "libraries/ui-sound-drums:55 map:label",
     "libraries/ui-track-mix:265 map:label",
-    "libraries/ui-track-sound:149 map:label"
+    "libraries/ui-track-sound:162 map:label"
    ]
   },
   {
@@ -11664,6 +11956,13 @@
    ]
   },
   {
+   "id": "4c399d6463",
+   "text": "is how far it goes, an octave at 100%.",
+   "at": [
+    "libraries/euro-tools:545 @module about"
+   ]
+  },
+  {
    "id": "4c417f6bae",
    "text": "Bars 1 to 3 ask a question. A long home note at the end answers it.",
    "at": [
@@ -11895,6 +12194,13 @@
    "max": 180
   },
   {
+   "id": "4df4b6004e",
+   "text": "EURO GATE TOOLS",
+   "at": [
+    "libraries/euro-tools:366 @module"
+   ]
+  },
+  {
    "id": "4e225a4ebe",
    "text": "Turns down sharp S sounds.",
    "at": [
@@ -12083,6 +12389,13 @@
    "max": 140
   },
   {
+   "id": "4f9b19e4f5",
+   "text": "with no cord has what is in the one before it.",
+   "at": [
+    "libraries/euro-tools:424 @module about"
+   ]
+  },
+  {
    "id": "4f9b37060f",
    "text": "Third species fits four notes to one. Count four with each cello note.",
    "at": [
@@ -12182,6 +12495,13 @@
    "max": 180
   },
   {
+   "id": "5004b6eec3",
+   "text": "EURO THREE PEAKS",
+   "at": [
+    "libraries/euro-sound:254 @module"
+   ]
+  },
+  {
    "id": "5022f63ce6",
    "text": "to 0.",
    "at": [
@@ -12259,6 +12579,13 @@
    "text": "Turn FOLD past halfway to fold a pure sine into rich West-Coast overtones.",
    "at": [
     "studios/build-instrument:19 step(ask)"
+   ]
+  },
+  {
+   "id": "506a081695",
+   "text": "the drift; CV 1 to 4 move a copy each. COPIES is the four without the wave that went in.",
+   "at": [
+    "libraries/euro-sound:412 @module about"
    ]
   },
   {
@@ -12452,17 +12779,17 @@
    ]
   },
   {
-   "id": "5183428495",
-   "text": "Open the sound of the fourth track. Press INIT, choose Strings, then Section, then String section, sampled.",
-   "at": [
-    "tutorials/minuet:46 map:ask"
-   ]
-  },
-  {
    "id": "518f444d73",
    "text": "Click the KEYS clip in section 2. Open PATTERN and choose Duplicate the pattern, so the change stays in this section. Then open PATTERN again and choose Clear the pattern.",
    "at": [
     "tutorials/return:39 map:ask"
+   ]
+  },
+  {
+   "id": "51a0027db9",
+   "text": "EURO HAND DOWN",
+   "at": [
+    "libraries/euro-tools:148 @module"
    ]
   },
   {
@@ -12611,7 +12938,7 @@
    "id": "527e86a506",
    "text": "gate.",
    "at": [
-    "libraries/euro-control:174 @module about"
+    "libraries/euro-control:190 @module about"
    ]
   },
   {
@@ -12697,7 +13024,7 @@
    "id": "52e1a9bf51",
    "text": "Sync lyrics across track notes",
    "at": [
-    "libraries/ui-sound-src:164 p_btn(tip)"
+    "libraries/ui-sound-src:211 p_btn(tip)"
    ]
   },
   {
@@ -12797,6 +13124,13 @@
    "text": "Make a variation",
    "at": [
     "libraries/studio:58 map:title"
+   ]
+  },
+  {
+   "id": "53ccf79786",
+   "text": "EURO BUCKETS",
+   "at": [
+    "libraries/euro-sound:306 @module"
    ]
   },
   {
@@ -13016,6 +13350,13 @@
    ]
   },
   {
+   "id": "554c8ccfe8",
+   "text": "Pick NEURON Morph Core B",
+   "at": [
+    "libraries/ui-sound-src:75 p_menu(tip)"
+   ]
+  },
+  {
    "id": "55551d89a3",
    "text": "Short hard bars.",
    "at": [
@@ -13044,6 +13385,13 @@
    ]
   },
   {
+   "id": "559d846bed",
+   "text": "EURO CV ENVELOPE",
+   "at": [
+    "libraries/euro-tools:471 @module"
+   ]
+  },
+  {
    "id": "55b224cde7",
    "text": "Bend a straight ramp into a curve. Listen for a softer edge.",
    "at": [
@@ -13057,6 +13405,13 @@
     "pictures/brickwork:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "55c0241add",
+   "text": "REACH",
+   "at": [
+    "libraries/euro-tools:267 pot(label)"
+   ]
   },
   {
    "id": "55c2a54c81",
@@ -13169,7 +13524,7 @@
    "id": "56b47dd81e",
    "text": "Open VOX-ML v4 Voice Lab",
    "at": [
-    "libraries/ui-sound-src:165 p_btn(tip)"
+    "libraries/ui-sound-src:212 p_btn(tip)"
    ]
   },
   {
@@ -13266,7 +13621,7 @@
    "id": "5704e53def",
    "text": "Play the sample backwards",
    "at": [
-    "libraries/ui-track-sound:164 p_btn(tip)"
+    "libraries/ui-sound-src:42 p_btn(tip)"
    ]
   },
   {
@@ -13411,6 +13766,13 @@
    "text": "mark ",
    "at": [
     "libraries/cube:222 fail"
+   ]
+  },
+  {
+   "id": "5820932c51",
+   "text": "SPAN",
+   "at": [
+    "libraries/euro-sound:12 pot(label)"
    ]
   },
   {
@@ -13834,6 +14196,13 @@
    ]
   },
   {
+   "id": "5b08f138a8",
+   "text": "EURO MIXTURE",
+   "at": [
+    "libraries/euro-sound:55 @module"
+   ]
+  },
+  {
    "id": "5b0e6e61fc",
    "text": "A seventh wants to move. Choose Hear to listen or Write to try.",
    "at": [
@@ -13898,6 +14267,13 @@
    ]
   },
   {
+   "id": "5b5656e05c",
+   "text": "EURO ENDLESS",
+   "at": [
+    "libraries/euro-sound:4 @module"
+   ]
+  },
+  {
    "id": "5b5a3e291a",
    "text": "TWO VOICES",
    "at": [
@@ -13945,7 +14321,7 @@
    "id": "5b8e3af13b",
    "text": "Double the box",
    "at": [
-    "libraries/ui-editor-docks:145 p_btn(tip)"
+    "libraries/ui-editor-docks:149 p_btn(tip)"
    ]
   },
   {
@@ -14224,6 +14600,13 @@
    ]
   },
   {
+   "id": "5d18545806",
+   "text": "EURO MANY TO ONE",
+   "at": [
+    "libraries/euro-tools:93 @module"
+   ]
+  },
+  {
    "id": "5d1fa639bc",
    "text": "How far the key presses the tangent into the string",
    "at": [
@@ -14423,7 +14806,8 @@
    "id": "5e3d4c8c33",
    "text": "WIDTH",
    "at": [
-    "libraries/euro-sources:35 pot(label)"
+    "libraries/euro-sources:35 pot(label)",
+    "libraries/euro-tools:304 pot(label)"
    ]
   },
   {
@@ -14465,7 +14849,7 @@
    "id": "5e62df333b",
    "text": "Open the instrument's own page over the song",
    "at": [
-    "libraries/ui-track-sound:137 p_btn(tip)"
+    "libraries/ui-track-sound:149 p_btn(tip)"
    ]
   },
   {
@@ -14479,7 +14863,7 @@
    "id": "5e770d5edd",
    "text": "Toggle L1 → X",
    "at": [
-    "libraries/ui-sound-src:59 p_btn(tip)"
+    "libraries/ui-sound-src:106 p_btn(tip)"
    ]
   },
   {
@@ -14494,7 +14878,7 @@
    "id": "5e8abbee67",
    "text": "Toggle Vector XY 4-voice morph",
    "at": [
-    "libraries/ui-sound-src:123 p_btn(tip)"
+    "libraries/ui-sound-src:170 p_btn(tip)"
    ]
   },
   {
@@ -14533,6 +14917,14 @@
    ]
   },
   {
+   "id": "5eb553d15b",
+   "text": "A NEURON patch as one module, folded and phased. PATCH on the module picks another.",
+   "at": [
+    "racks/eurorack-nine-in-a-case:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5eb84a6aea",
    "text": "A sprung door stop: it sinks as it swings and climbs as it dies. Join a HAMMER to END.",
    "at": [
@@ -14544,6 +14936,13 @@
    "text": "Strings tuned to the song's key that ring along.",
    "at": [
     "presets/fx:195 map:about"
+   ]
+  },
+  {
+   "id": "5ec9ade859",
+   "text": "The other three slots of this track's NEURON, as one signal. Slots says what they are and how much of each comes in.",
+   "at": [
+    "libraries/euro-cube:105 @module about"
    ]
   },
   {
@@ -14570,12 +14969,26 @@
    ]
   },
   {
+   "id": "5ee3738fe2",
+   "text": "EURO QUARTERS",
+   "at": [
+    "libraries/euro-tools:523 @module"
+   ]
+  },
+  {
    "id": "5ef4541c63",
    "text": "The slower of two edges sets the time. Try MIN to make a cross.",
    "at": [
     "wipes/06-box-out:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5f02e028a2",
+   "text": "RES ",
+   "at": [
+    "libraries/euro-sound:271 pot(label)"
+   ]
   },
   {
    "id": "5f076dd516",
@@ -14954,7 +15367,7 @@
    "id": "61b79e9299",
    "text": "Toggle L3 → Wavecube Z LFO",
    "at": [
-    "libraries/ui-sound-src:184 p_btn(tip)"
+    "libraries/ui-sound-src:231 p_btn(tip)"
    ]
   },
   {
@@ -14998,7 +15411,7 @@
    "id": "61fbed3ea7",
    "text": "EURO SPRINGS",
    "at": [
-    "libraries/euro-shapers:288 @module"
+    "libraries/euro-shapers:311 @module"
    ]
   },
   {
@@ -15050,7 +15463,8 @@
    "id": "6229f78f58",
    "text": "ODDS",
    "at": [
-    "libraries/euro-control:104 pot(label)"
+    "libraries/euro-control:104 pot(label)",
+    "libraries/euro-tools:302 pot(label)"
    ]
   },
   {
@@ -15087,13 +15501,6 @@
    "text": "One key plays a major triad on three chip pulses.",
    "at": [
     "presets/chip:17 map:about"
-   ]
-  },
-  {
-   "id": "624893e307",
-   "text": "Switch track to 4-voice Neural9 synth",
-   "at": [
-    "libraries/ui-track-sound:140 p_btn(tip)"
    ]
   },
   {
@@ -15202,7 +15609,7 @@
    "id": "62ebe85b33",
    "text": " times",
    "at": [
-    "libraries/ui-editor-docks:120 p_btn(tip)"
+    "libraries/ui-editor-docks:124 p_btn(tip)"
    ]
   },
   {
@@ -15377,7 +15784,8 @@
    "id": "64269f9bd2",
    "text": "TIME",
    "at": [
-    "libraries/euro-shapers:318 pot(label)"
+    "libraries/euro-shapers:341 pot(label)",
+    "libraries/euro-sound:313 pot(label)"
    ]
   },
   {
@@ -15450,6 +15858,13 @@
    "text": "A cane reed on a cylinder of air; silent below C2.",
    "at": [
     "presets/built:49 map:about"
+   ]
+  },
+  {
+   "id": "64c3f5e898",
+   "text": "BY",
+   "at": [
+    "libraries/euro-tools:331 pot(label)"
    ]
   },
   {
@@ -15545,6 +15960,13 @@
    "text": "An organ answers between the plucks. Try following just the lower voice.",
    "at": [
     "lessons/one:56 say"
+   ]
+  },
+  {
+   "id": "65197137fc",
+   "text": "Eight in, one out. PLACE says which is heard, PLACE CV moves it, and each CLOCK goes on to the next, round STEPS of them.",
+   "at": [
+    "libraries/euro-tools:94 @module about"
    ]
   },
   {
@@ -16405,7 +16827,7 @@
    "id": "6a395052c9",
    "text": "SPACE",
    "at": [
-    "libraries/ui-sound-src:48 map:label",
+    "libraries/ui-sound-src:95 map:label",
     "studios/bandstand-live:23 track_knob(label)",
     "studios/bandstand-live:24 track_knob(label)",
     "studios/bandstand-live:29 track_knob(label)",
@@ -16517,6 +16939,13 @@
    "max": 180
   },
   {
+   "id": "6abc3d2483",
+   "text": "wave's place. FREQ stays where it is whatever the key.",
+   "at": [
+    "libraries/euro-sound:256 @module about"
+   ]
+  },
+  {
    "id": "6acab4e961",
    "text": "Hide the twist to see the bands coming towards you.",
    "at": [
@@ -16610,6 +17039,13 @@
    "text": "Click EVOLVE then COMMIT to write to the song",
    "at": [
     "studios/life-sequencer:37 sdk_step(goal)"
+   ]
+  },
+  {
+   "id": "6b42874e3c",
+   "text": "ALL",
+   "at": [
+    "libraries/euro-sound:374 pot(label)"
    ]
   },
   {
@@ -16887,7 +17323,7 @@
    "id": "6cbc642da8",
    "text": "Add an empty variant",
    "at": [
-    "libraries/ui-editor-docks:127 p_btn(tip)"
+    "libraries/ui-editor-docks:131 p_btn(tip)"
    ]
   },
   {
@@ -16905,6 +17341,13 @@
    ],
    "vars": [
     "b"
+   ]
+  },
+  {
+   "id": "6cc49b1774",
+   "text": "Three resonant filters on one sound, each with a slow wave of its own: vowels, and bodies that move. A cord in CV takes the",
+   "at": [
+    "libraries/euro-sound:255 @module about"
    ]
   },
   {
@@ -16998,7 +17441,7 @@
    "id": "6d79eaf504",
    "text": "A sound's loudness as a voltage, and a gate while it is over LEVEL.",
    "at": [
-    "libraries/euro-control:198 @module about"
+    "libraries/euro-control:214 @module about"
    ]
   },
   {
@@ -17049,7 +17492,7 @@
    "id": "6df9f1ea29",
    "text": "Turn off voice ",
    "at": [
-    "libraries/ui-sound-src:25 p_btn(tip)"
+    "libraries/ui-sound-src:72 p_btn(tip)"
    ]
   },
   {
@@ -17387,7 +17830,7 @@
    "id": "7001ca8a97",
    "text": "EURO FOLLOWER",
    "at": [
-    "libraries/euro-control:197 @module"
+    "libraries/euro-control:213 @module"
    ]
   },
   {
@@ -17634,7 +18077,7 @@
    "id": "7196e7c29d",
    "text": "START",
    "at": [
-    "libraries/ui-track-sound:167 map:label"
+    "libraries/ui-sound-src:45 map:label"
    ]
   },
   {
@@ -17743,6 +18186,13 @@
    "text": "Let peaks through and turn down the sound between them. Hold the gate open for 15 ms after a peak.",
    "at": [
     "effects/noise-gate:6 about"
+   ]
+  },
+  {
+   "id": "72046b1420",
+   "text": "Open the sound of the third track with the last of the four small buttons in its head. Press SAMPLE, then the name under the six buttons, and choose Keys, then Harpsichord and clav, then Harpsichord, sampled.",
+   "at": [
+    "tutorials/minuet:25 map:ask"
    ]
   },
   {
@@ -18073,10 +18523,24 @@
    ]
   },
   {
+   "id": "746f723028",
+   "text": "Open the sound of the third track. Press SAMPLE, then the name under the six buttons, and choose Guitar, then Electric guitar, then Driven guitar, sampled.",
+   "at": [
+    "tutorials/rock:53 map:ask"
+   ]
+  },
+  {
    "id": "7476f39f1a",
    "text": "Swap the bass",
    "at": [
     "studios/dj:38 djstep(goal)"
+   ]
+  },
+  {
+   "id": "7492a5baa1",
+   "text": "or a flanger. With KEYS on and FEEDBACK up it is a string at TUNE times the key, plucked by what goes in. TAPS is six places",
+   "at": [
+    "libraries/euro-sound:308 @module about"
    ]
   },
   {
@@ -18454,7 +18918,7 @@
    "id": "772b63b366",
    "text": "Play one fewer each time",
    "at": [
-    "libraries/ui-editor-docks:87 p_btn(tip)"
+    "libraries/ui-editor-docks:90 p_btn(tip)"
    ]
   },
   {
@@ -18565,6 +19029,13 @@
    ]
   },
   {
+   "id": "77e7e78b05",
+   "text": "ROOT",
+   "at": [
+    "libraries/euro-tools:266 pot(label)"
+   ]
+  },
+  {
    "id": "77f3d0730b",
    "text": "Turn up Swirl to bend the edges of two crossing waves",
    "at": [
@@ -18650,6 +19121,13 @@
    "text": "A cube of piano waves to move through.",
    "at": [
     "presets/programs:195 map:about"
+   ]
+  },
+  {
+   "id": "78a6b41fb1",
+   "text": "EURO CHASER",
+   "at": [
+    "libraries/euro-sound:163 @module"
    ]
   },
   {
@@ -18787,7 +19265,7 @@
    "id": "79a688af96",
    "text": "Choose Wavecube ROM table",
    "at": [
-    "libraries/ui-sound-src:181 p_menu(tip)"
+    "libraries/ui-sound-src:228 p_menu(tip)"
    ]
   },
   {
@@ -18864,7 +19342,7 @@
    "id": "79f434a606",
    "text": "are the springs' chirp and its amount.",
    "at": [
-    "libraries/euro-shapers:290 @module about"
+    "libraries/euro-shapers:313 @module about"
    ]
   },
   {
@@ -18899,10 +19377,12 @@
     "racks/eurorack-acid:26 say",
     "racks/eurorack-bells:32 say",
     "racks/eurorack-bowed-wood:34 say",
+    "racks/eurorack-canon:41 say",
     "racks/eurorack-choir:41 say",
     "racks/eurorack-corners:39 say",
     "racks/eurorack-drums:38 say",
     "racks/eurorack-empty:19 say",
+    "racks/eurorack-endless:25 say",
     "racks/eurorack-nine-in-a-case:26 say",
     "racks/eurorack-pipes:37 say",
     "racks/eurorack-plucks:36 say",
@@ -19288,7 +19768,7 @@
    "id": "7d74f1b2e5",
    "text": "Click to cycle LFO → Vector X · Or drop any LFO here",
    "at": [
-    "libraries/ui-sound-src:109 map:title"
+    "libraries/ui-sound-src:156 map:title"
    ]
   },
   {
@@ -19310,6 +19790,13 @@
    "text": "A tonewheel organ on its low drawbars.",
    "at": [
     "presets/programs:129 map:about"
+   ]
+  },
+  {
+   "id": "7d925d2b77",
+   "text": "Vibrato as a player does it: nothing for WAIT, then it comes in over FADE. The key starts it until a cord is in GATE. DEPTH",
+   "at": [
+    "libraries/euro-tools:544 @module about"
    ]
   },
   {
@@ -19338,6 +19825,14 @@
    "text": "Jacks: IN 1 to IN 4; OUT, INVERTED. Knobs: LEVEL 1 to LEVEL 4, OUTPUT.",
    "at": [
     "libraries/cabinet-control:195 @module about"
+   ]
+  },
+  {
+   "id": "7dc3bc42a7",
+   "text": "CV ",
+   "at": [
+    "libraries/euro-sound:277 normal(label)",
+    "libraries/euro-sound:386 normal(label)"
    ]
   },
   {
@@ -19425,6 +19920,13 @@
    "text": "The keyboard's own jacks. The oscillators play the key already, so PITCH is TRANSPOSE alone, in",
    "at": [
     "libraries/matrix-control:312 @module about"
+   ]
+  },
+  {
+   "id": "7e70d2e585",
+   "text": "LAST",
+   "at": [
+    "libraries/euro-tools:184 count(label)"
    ]
   },
   {
@@ -19533,13 +20035,6 @@
    "text": "Inject metallic FM",
    "at": [
     "studios/build-instrument:22 step(goal)"
-   ]
-  },
-  {
-   "id": "7fa0aa038d",
-   "text": "Fewer samples: the sound caught RATE times a second and held, dirt below its own pitch. CV moves the rate in octaves.",
-   "at": [
-    "libraries/euro-shapers:193 @module about"
    ]
   },
   {
@@ -20587,6 +21082,13 @@
    ]
   },
   {
+   "id": "86ececa15a",
+   "text": "Open the sound of the second track. Press CUBE, then the name under the six buttons, and choose Bass, then Acid bass, then Acid bass again.",
+   "at": [
+    "tutorials/acid:53 map:ask"
+   ]
+  },
+  {
    "id": "8702bc5710",
    "text": "A vowel made of sine bursts, open.",
    "at": [
@@ -20708,6 +21210,13 @@
    ]
   },
   {
+   "id": "880d152de8",
+   "text": "SHIFT ",
+   "at": [
+    "libraries/euro-sound:424 pot(label)"
+   ]
+  },
+  {
    "id": "883cb7247a",
    "text": "A kick on every beat under a heavy bass at 140.",
    "at": [
@@ -20752,6 +21261,21 @@
    "at": [
     "courses/drums:81 phase(title)"
    ]
+  },
+  {
+   "id": "886c5925f5",
+   "text": "EURO SUB OCTAVES",
+   "at": [
+    "libraries/euro-sound:123 @module"
+   ]
+  },
+  {
+   "id": "887e266564",
+   "text": "A tone that climbs for ever, through three moving peaks and a ringing phaser.",
+   "at": [
+    "racks/eurorack-endless:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8898c2992b",
@@ -21264,6 +21788,13 @@
    ]
   },
   {
+   "id": "8b51a992b0",
+   "text": "Pick NEURON Core A",
+   "at": [
+    "libraries/ui-sound-src:74 p_menu(tip)"
+   ]
+  },
+  {
    "id": "8b54784a4c",
    "text": "The music ducks for a moment every four bars.",
    "at": [
@@ -21495,6 +22026,13 @@
    ]
   },
   {
+   "id": "8cac891f10",
+   "text": "Edit NEURON voice ",
+   "at": [
+    "libraries/ui-sound-src:65 p_btn(tip)"
+   ]
+  },
+  {
    "id": "8cb33b2754",
    "text": "lead",
    "at": [
@@ -21643,7 +22181,8 @@
    "id": "8dd2a359fe",
    "text": "LEAN",
    "at": [
-    "libraries/euro-shapers:113 pot(label)"
+    "libraries/euro-shapers:113 pot(label)",
+    "libraries/euro-sound:465 pot(label)"
    ]
   },
   {
@@ -21751,7 +22290,7 @@
    "id": "8e59e76bbc",
    "text": "STRIKE",
    "at": [
-    "libraries/ui-sound-src:46 map:label"
+    "libraries/ui-sound-src:93 map:label"
    ]
   },
   {
@@ -21780,13 +22319,6 @@
    "text": "SNARE",
    "at": [
     "studios/ear:19 drumhit(label)"
-   ]
-  },
-  {
-   "id": "8ebb3f58f8",
-   "text": "Open the sound of the third track with the last of the four small buttons in its head. Press INIT and choose Keys, then Harpsichord and clav, then Harpsichord, sampled.",
-   "at": [
-    "tutorials/minuet:25 map:ask"
    ]
   },
   {
@@ -21922,6 +22454,13 @@
    "text": "A fill",
    "at": [
     "studios/drum-and-bass:148 step(goal)"
+   ]
+  },
+  {
+   "id": "8f7e94d1cf",
+   "text": "STEPS",
+   "at": [
+    "libraries/euro-tools:68 count(label)"
    ]
   },
   {
@@ -22243,7 +22782,7 @@
    "id": "91c28b8020",
    "text": "Drag in the cube to blend, and past its edge for Z · Drag or scroll the shapes to scan them",
    "at": [
-    "libraries/ui-sound-src:65 p_cube(tip)"
+    "libraries/ui-sound-src:112 p_cube(tip)"
    ]
   },
   {
@@ -22541,6 +23080,13 @@
    "text": "Drag to put this chord elsewhere",
    "at": [
     "libraries/ui-modals-b:73 map:title"
+   ]
+  },
+  {
+   "id": "93886420f1",
+   "text": "Pick NEURON model / voice",
+   "at": [
+    "libraries/ui-sound-src:76 p_menu(tip)"
    ]
   },
   {
@@ -23012,6 +23558,13 @@
    ]
   },
   {
+   "id": "958ad8ca5f",
+   "text": "STAIRCASE: ",
+   "at": [
+    "racks/eurorack-endless:25 say"
+   ]
+  },
+  {
    "id": "9590940ad0",
    "text": "String warmth and bridge cutoff",
    "at": [
@@ -23046,6 +23599,13 @@
     "racks/eurorack-nine-in-a-case:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "95c296746c",
+   "text": "A tone that climbs for ever and never gets higher: six voices an equal way apart, each silent when it starts again. SPAN is",
+   "at": [
+    "libraries/euro-sound:5 @module about"
+   ]
   },
   {
    "id": "95c7e7b3f2",
@@ -23094,10 +23654,10 @@
    "id": "9601986603",
    "text": "DRIVE",
    "at": [
-    "libraries/ui-sound-drums:56 map:label",
-    "libraries/ui-sound-src:44 map:label",
+    "libraries/ui-sound-drums:57 map:label",
+    "libraries/ui-sound-src:91 map:label",
     "libraries/ui-track-mix:267 map:label",
-    "libraries/ui-track-sound:151 map:label",
+    "libraries/ui-track-sound:164 map:label",
     "studios/perform-desk:33 track_knob(label)"
    ]
   },
@@ -23191,7 +23751,7 @@
    "id": "969ee75c5e",
    "text": "An echo. The repeats are the Studio's BBD insert, which goes on the rack's track after OUTPUT when this is added.",
    "at": [
-    "libraries/euro-shapers:274 @module about"
+    "libraries/euro-shapers:297 @module about"
    ]
   },
   {
@@ -23286,7 +23846,7 @@
    "id": "9787483150",
    "text": "Delete this variant",
    "at": [
-    "libraries/ui-editor-docks:149 p_btn(tip)"
+    "libraries/ui-editor-docks:154 p_btn(tip)"
    ]
   },
   {
@@ -23501,13 +24061,6 @@
    ]
   },
   {
-   "id": "98b87260c8",
-   "text": "Pick Neural9 model / voice",
-   "at": [
-    "libraries/ui-sound-src:29 p_menu(tip)"
-   ]
-  },
-  {
    "id": "98d391f3ea",
    "text": "Clover",
    "at": [
@@ -23668,7 +24221,7 @@
    "id": "99b08c82cf",
    "text": "Open Samples Hub",
    "at": [
-    "libraries/ui-track-sound:169 p_btn(tip)"
+    "libraries/ui-sound-src:47 p_btn(tip)"
    ]
   },
   {
@@ -23913,7 +24466,7 @@
    "id": "9b12eb84a8",
    "text": " one time more",
    "at": [
-    "libraries/ui-editor-docks:123 p_btn(tip)"
+    "libraries/ui-editor-docks:127 p_btn(tip)"
    ]
   },
   {
@@ -23935,6 +24488,20 @@
    "text": "high pass over 10 kHz, the rest bands between. Each band has a LEVEL (or a voltage at its CV, a vocoder's when an",
    "at": [
     "libraries/west200-shapers:125 @module about"
+   ]
+  },
+  {
+   "id": "9b4c7ae554",
+   "text": "DELAY",
+   "at": [
+    "libraries/euro-tools:390 pot(label)"
+   ]
+  },
+  {
+   "id": "9b4f3ec287",
+   "text": "times. AGAIN starts it over with the gate still up. PEAK comes up when the attack is done.",
+   "at": [
+    "libraries/euro-tools:473 @module about"
    ]
   },
   {
@@ -23984,7 +24551,7 @@
    "id": "9bd4fbb3f2",
    "text": "BRIGHT",
    "at": [
-    "libraries/ui-sound-src:47 map:label"
+    "libraries/ui-sound-src:94 map:label"
    ]
   },
   {
@@ -24050,6 +24617,13 @@
    "text": "Draw its energy and build a song",
    "at": [
     "libraries/ui-modals-hub:30 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "9c4d2c39d0",
+   "text": "EURO WAVE CLOUD",
+   "at": [
+    "libraries/euro-sound:410 @module"
    ]
   },
   {
@@ -24524,7 +25098,7 @@
    "id": "9f849228b8",
    "text": "Toggle Poly / Mono",
    "at": [
-    "libraries/ui-track-sound:129 p_btn(tip)"
+    "libraries/ui-track-sound:145 p_btn(tip)"
    ]
   },
   {
@@ -24822,6 +25396,13 @@
    ]
   },
   {
+   "id": "a19da9cb02",
+   "text": "A delay short enough to play: the sound passed down a line of buckets, up to 85 ms. Swept by RATE and DEPTH it is a chorus",
+   "at": [
+    "libraries/euro-sound:307 @module about"
+   ]
+  },
+  {
    "id": "a1c3aa86a4",
    "text": "Drag the LEAD fader up until it is about as loud as the drums.",
    "at": [
@@ -24868,7 +25449,7 @@
    "id": "a206224330",
    "text": "MATTER",
    "at": [
-    "libraries/ui-sound-src:43 map:label"
+    "libraries/ui-sound-src:90 map:label"
    ]
   },
   {
@@ -25040,7 +25621,14 @@
    "id": "a2d70cff49",
    "text": "Random 3D Wavecube",
    "at": [
-    "libraries/ui-sound-src:63 p_btn(tip)"
+    "libraries/ui-sound-src:110 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "a2d8ae7d39",
+   "text": "The song's beat, each split into TIMES: a roll. TIMES CV adds up to eight, read as the beat starts, so none is cut. ODDS is",
+   "at": [
+    "libraries/euro-tools:294 @module about"
    ]
   },
   {
@@ -25098,13 +25686,6 @@
    "text": "Light",
    "at": [
     "pictures/solid:6 slider(label)"
-   ]
-  },
-  {
-   "id": "a37121c028",
-   "text": "A whole Neural 9 patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.",
-   "at": [
-    "libraries/euro-units:173 @module about"
    ]
   },
   {
@@ -25886,8 +26467,12 @@
    "at": [
     "libraries/euro-shapers:92 att(label)",
     "libraries/euro-shapers:114 att(label)",
-    "libraries/euro-shapers:229 octin(label)",
-    "libraries/euro-sources:141 att(label)"
+    "libraries/euro-shapers:251 octin(label)",
+    "libraries/euro-sound:171 octin(label)",
+    "libraries/euro-sound:339 octin(label)",
+    "libraries/euro-sound:373 att(label)",
+    "libraries/euro-sources:141 att(label)",
+    "libraries/euro-tools:69 att(label)"
    ]
   },
   {
@@ -26067,6 +26652,13 @@
    ]
   },
   {
+   "id": "a9ff3cdb77",
+   "text": "A whole NEURON patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.",
+   "at": [
+    "libraries/euro-units:173 @module about"
+   ]
+  },
+  {
    "id": "aa0aa058d2",
    "text": "Two squares an octave apart: a small transistor organ.",
    "at": [
@@ -26085,7 +26677,7 @@
    "id": "aa31f83f9b",
    "text": "Pick Drum Kit",
    "at": [
-    "libraries/ui-sound-drums:46 p_menu(tip)"
+    "libraries/ui-sound-drums:47 p_menu(tip)"
    ]
   },
   {
@@ -26123,7 +26715,7 @@
    "id": "aa6b59b699",
    "text": "Sung vowel cube engine (SE_CUBE)",
    "at": [
-    "libraries/ui-sound-src:157 p_btn(tip)"
+    "libraries/ui-sound-src:204 p_btn(tip)"
    ]
   },
   {
@@ -26163,6 +26755,13 @@
    ]
   },
   {
+   "id": "aae8d02c84",
+   "text": "LENGTH",
+   "at": [
+    "libraries/euro-tools:391 pot(label)"
+   ]
+  },
+  {
    "id": "aafbe31460",
    "text": "Drag the point in any of the three squares and listen to the keys change.",
    "at": [
@@ -26181,7 +26780,7 @@
    "id": "ab1559983c",
    "text": ": drag to move it",
    "at": [
-    "libraries/ui-editor-grid:217 map:title"
+    "libraries/ui-editor-grid:221 map:title"
    ]
   },
   {
@@ -26242,6 +26841,13 @@
    ]
   },
   {
+   "id": "ab9de9d3c0",
+   "text": "OUT follows IN. HELD moves at CLOCK alone. DICE is a new note of the grid at each one, over REACH. NEW is a pulse when OUT",
+   "at": [
+    "libraries/euro-tools:254 @module about"
+   ]
+  },
+  {
    "id": "ab9e82ffc5",
    "text": "Listen for pieces of the previous bar returning in a different order.",
    "at": [
@@ -26257,6 +26863,13 @@
    ],
    "vars": [
     "copy"
+   ]
+  },
+  {
+   "id": "abc09bb263",
+   "text": "Four sounds under one knob: PLACE goes from the first to the fourth and fades each into the next. PLACE CV moves it. ALL",
+   "at": [
+    "libraries/euro-sound:367 @module about"
    ]
   },
   {
@@ -26284,7 +26897,8 @@
    "id": "abe9faea76",
    "text": "MORPH",
    "at": [
-    "libraries/ui-sound-src:42 map:label"
+    "libraries/euro-sound:240 pot(label)",
+    "libraries/ui-sound-src:89 map:label"
    ]
   },
   {
@@ -26345,6 +26959,13 @@
    "max": 40
   },
   {
+   "id": "ac3294c320",
+   "text": "Open the sound of the first track with the last of the four small buttons in its head. Press SAMPLE, then the name under the six buttons, and choose Acoustic kit, then Power kit, sampled.",
+   "at": [
+    "tutorials/rock:18 map:ask"
+   ]
+  },
+  {
    "id": "ac46577e02",
    "text": "TONE & SPACE",
    "at": [
@@ -26401,6 +27022,13 @@
    ]
   },
   {
+   "id": "ac97fd8044",
+   "text": "KEYS",
+   "at": [
+    "libraries/euro-sound:316 pot(label)"
+   ]
+  },
+  {
    "id": "ac9fc002f5",
    "text": "Fit more colour cycles into each vein.",
    "at": [
@@ -26419,7 +27047,7 @@
    "id": "acafd55ad4",
    "text": "Two gates. BOTH, EITHER, ONE of them and not the other, and NOT A. OVER is on while A is more than LEVEL, so any signal can be a",
    "at": [
-    "libraries/euro-control:173 @module about"
+    "libraries/euro-control:189 @module about"
    ]
   },
   {
@@ -26702,13 +27330,6 @@
    "text": "MATRIX 1050 MIXSEQ",
    "at": [
     "libraries/matrix-control:168 @module"
-   ]
-  },
-  {
-   "id": "aeddc2e3c5",
-   "text": "Open the sound of the second track. Press INIT, choose Strings, then Cello, then Cello, sampled.",
-   "at": [
-    "tutorials/minuet:60 map:ask"
    ]
   },
   {
@@ -27006,6 +27627,13 @@
    ]
   },
   {
+   "id": "b0c4a7c47d",
+   "text": "Record, add a sound file, and edit the clips",
+   "at": [
+    "libraries/ui-track-sound:141 p_btn(tip)"
+   ]
+  },
+  {
    "id": "b0ca39df15",
    "text": "Jump to ",
    "at": [
@@ -27013,17 +27641,17 @@
    ]
   },
   {
+   "id": "b0d0a0ac84",
+   "text": "MORPH AMT",
+   "at": [
+    "libraries/euro-sound:242 att(label)"
+   ]
+  },
+  {
    "id": "b0e0ca10be",
    "text": "Bow hair normal force",
    "at": [
     "libraries/gm-bank:647 control(tip)"
-   ]
-  },
-  {
-   "id": "b0f7f346d9",
-   "text": "in octaves; CV moves it too.",
-   "at": [
-    "libraries/euro-shapers:213 @module about"
    ]
   },
   {
@@ -27322,14 +27950,6 @@
    ]
   },
   {
-   "id": "b30d9c45e0",
-   "text": "A Neural 9 patch as one module, folded and phased. PATCH on the module picks another.",
-   "at": [
-    "racks/eurorack-nine-in-a-case:5 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "b30edbd210",
    "text": "SYN",
    "at": [
@@ -27541,7 +28161,9 @@
    "id": "b410931075",
    "text": "TUNE",
    "at": [
-    "libraries/ui-sound-src:49 map:label"
+    "libraries/euro-sound:169 pot(label)",
+    "libraries/euro-sound:317 pot(label)",
+    "libraries/ui-sound-src:96 map:label"
    ]
   },
   {
@@ -27771,7 +28393,7 @@
    "id": "b4fb6a6833",
    "text": "Articulatory vocal tract tube (SE_TUBE)",
    "at": [
-    "libraries/ui-sound-src:155 p_btn(tip)"
+    "libraries/ui-sound-src:202 p_btn(tip)"
    ]
   },
   {
@@ -27857,7 +28479,7 @@
    "id": "b580996869",
    "text": "EURO THREE BANDS",
    "at": [
-    "libraries/euro-shapers:247 @module"
+    "libraries/euro-shapers:270 @module"
    ]
   },
   {
@@ -28342,7 +28964,7 @@
    "id": "b8d7174e1a",
    "text": "Sub: place, length, variants",
    "at": [
-    "libraries/ui-editor-docks:168 _ed_pop(tip)"
+    "libraries/ui-editor-docks:187 _ed_pop(tip)"
    ]
   },
   {
@@ -28487,6 +29109,13 @@
    "text": "Small thick bronze discs that ring for many seconds.",
    "at": [
     "presets/mallets:278 map:about"
+   ]
+  },
+  {
+   "id": "b9f5c02c88",
+   "text": "GAP",
+   "at": [
+    "libraries/euro-tools:413 pot(label)"
    ]
   },
   {
@@ -28638,7 +29267,7 @@
    "id": "baf651cf79",
    "text": "Toggle 3D Wavecube sweep",
    "at": [
-    "libraries/ui-sound-src:62 p_btn(tip)"
+    "libraries/ui-sound-src:109 p_btn(tip)"
    ]
   },
   {
@@ -28965,6 +29594,13 @@
    "max": 12
   },
   {
+   "id": "bcd2d601d1",
+   "text": "A voltage that takes its time: UP and DOWN are how long it needs to move by 1, an octave of pitch. Their inputs make each",
+   "at": [
+    "libraries/euro-control:162 @module about"
+   ]
+  },
+  {
    "id": "bce92f0918",
    "text": "Turn LID down until the bright edge softens into a felt-covered upright.",
    "at": [
@@ -29140,6 +29776,14 @@
    "at": [
     "lessons/cube:45 say"
    ]
+  },
+  {
+   "id": "bec5649724",
+   "text": "One tune by chance, three voices a step apart, a chorus made of buckets.",
+   "at": [
+    "racks/eurorack-canon:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "bec9dad6c9",
@@ -29345,17 +29989,17 @@
    ]
   },
   {
+   "id": "c025769a6b",
+   "text": "Four oscillators under the key: each is the key divided by a whole number, 1 to 24, the notes of a chord no keyboard has.",
+   "at": [
+    "libraries/euro-sound:56 @module about"
+   ]
+  },
+  {
    "id": "c05802e220",
    "text": "The modelled electric bass through an amplifier and a fifteen-inch speaker.",
    "at": [
     "presets/chains:100 map:about"
-   ]
-  },
-  {
-   "id": "c065d7365c",
-   "text": "Pick Neural9 Morph Core B",
-   "at": [
-    "libraries/ui-sound-src:28 p_menu(tip)"
    ]
   },
   {
@@ -29485,7 +30129,7 @@
    "id": "c10b2a8a22",
    "text": "Choose filter model",
    "at": [
-    "libraries/ui-track-sound:147 p_menu(tip)"
+    "libraries/ui-track-sound:160 p_menu(tip)"
    ]
   },
   {
@@ -29500,6 +30144,13 @@
    "text": "Choose SHOW and change the rhythm. Keep your idea to one bar.",
    "at": [
     "lessons/fugue:28 say"
+   ]
+  },
+  {
+   "id": "c1160c2fb2",
+   "text": "STEPS: noise caught RATE times a second, from a rumble to a hiss. BITS is the same with nothing between up and down. METAL",
+   "at": [
+    "libraries/euro-sound:188 @module about"
    ]
   },
   {
@@ -29551,7 +30202,7 @@
    "id": "c15c68ee69",
    "text": " (Click to patch)",
    "at": [
-    "libraries/ui-sound-src:89 map:title"
+    "libraries/ui-sound-src:136 map:title"
    ]
   },
   {
@@ -29652,6 +30303,13 @@
    "text": "Surprise",
    "at": [
     "lessons/one:30 step(title)"
+   ]
+  },
+  {
+   "id": "c26d74df88",
+   "text": "WAIT",
+   "at": [
+    "libraries/euro-tools:552 pot(label)"
    ]
   },
   {
@@ -30358,13 +31016,6 @@
    ]
   },
   {
-   "id": "c7a8c61b84",
-   "text": "Open the sound of the second track. Press INIT, choose Bass, then Synth bass, then Fat saw bass.",
-   "at": [
-    "tutorials/rock:67 map:ask"
-   ]
-  },
-  {
    "id": "c7c800b82c",
    "text": "A recorded banjo, short and bright.",
    "at": [
@@ -30454,7 +31105,7 @@
    "id": "c824233da1",
    "text": "Cycle choir voices (1–4 singers)",
    "at": [
-    "libraries/ui-sound-src:161 p_btn(tip)"
+    "libraries/ui-sound-src:208 p_btn(tip)"
    ]
   },
   {
@@ -30520,13 +31171,6 @@
     "racks/cabinet-15:6 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "c8c7727a23",
-   "text": "Pick instrument, model, voice, or kit",
-   "at": [
-    "libraries/ui-track-sound:132 p_menu(tip)"
-   ]
   },
   {
    "id": "c8c98d22c0",
@@ -30614,6 +31258,13 @@
    ]
   },
   {
+   "id": "c91f894d8b",
+   "text": "tune, and with TUNE an oscillator. RATE CV moves it in octaves.",
+   "at": [
+    "libraries/euro-tools:525 @module about"
+   ]
+  },
+  {
    "id": "c929a7d496",
    "text": "A recorded thumb piano.",
    "at": [
@@ -30648,13 +31299,6 @@
     "racks/cabinet-15-bass:5 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "c9594f0442",
-   "text": "A voltage that takes its time: UP and DOWN are how long it needs to move by 1, an octave of pitch.",
-   "at": [
-    "libraries/euro-control:162 @module about"
-   ]
   },
   {
    "id": "c95c5cf871",
@@ -30742,6 +31386,13 @@
    ]
   },
   {
+   "id": "ca109705f4",
+   "text": "One ladder, sixteen filters. FROM and TO are what it is at either end of MORPH: lows, bands, highs, a notch, or the phase",
+   "at": [
+    "libraries/euro-sound:231 @module about"
+   ]
+  },
+  {
    "id": "ca1c94bfd0",
    "text": "How hard the lips close: smooth to brassy",
    "at": [
@@ -30781,7 +31432,7 @@
    "id": "ca59b702d1",
    "text": "PAD LEVEL",
    "at": [
-    "libraries/ui-sound-drums:57 map:label"
+    "libraries/ui-sound-drums:58 map:label"
    ]
   },
   {
@@ -30853,6 +31504,13 @@
    "text": "That order is called 3-2. Swap the bars for 2-3. Listen for the rim against the toms in this kit.",
    "at": [
     "courses/drums:136 card(text)"
+   ]
+  },
+  {
+   "id": "cae6f14930",
+   "text": "EURO ONE TO MANY",
+   "at": [
+    "libraries/euro-tools:125 @module"
    ]
   },
   {
@@ -31352,7 +32010,14 @@
    "id": "cde935157b",
    "text": "Take the box away and keep the notes that show",
    "at": [
-    "libraries/ui-editor-docks:151 p_btn(tip)"
+    "libraries/ui-editor-docks:159 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "cdec1095de",
+   "text": "turned. MORPH CV sweeps between them as CUTOFF sweeps either.",
+   "at": [
+    "libraries/euro-sound:232 @module about"
    ]
   },
   {
@@ -31424,8 +32089,8 @@
    "id": "ce3fbe9411",
    "text": "Play variant ",
    "at": [
-    "libraries/ui-editor-docks:122 p_btn(tip)",
-    "libraries/ui-editor-docks:123 p_btn(tip)"
+    "libraries/ui-editor-docks:126 p_btn(tip)",
+    "libraries/ui-editor-docks:127 p_btn(tip)"
    ]
   },
   {
@@ -31533,6 +32198,13 @@
    "text": "The wind across a string.",
    "at": [
     "presets/kinds:499 map:about"
+   ]
+  },
+  {
+   "id": "cf07fb6d01",
+   "text": "Four to twelve all-pass stages swept together by a slow sine: notches that move. FREQ is the middle of the sweep, DEPTH its",
+   "at": [
+    "libraries/euro-shapers:234 @module about"
    ]
   },
   {
@@ -31719,6 +32391,13 @@
    ]
   },
   {
+   "id": "d01835962a",
+   "text": "swoops and warbles. TIMES keeps it that many times the pitch. BY is how the two are compared. PULL is how far it is dragged.",
+   "at": [
+    "libraries/euro-sound:165 @module about"
+   ]
+  },
+  {
    "id": "d01b400489",
    "text": "Robotic lyric vocoder voice.",
    "at": [
@@ -31744,7 +32423,7 @@
    "id": "d051e08615",
    "text": "Start another group",
    "at": [
-    "libraries/ui-editor-docks:90 p_btn(tip)"
+    "libraries/ui-editor-docks:93 p_btn(tip)"
    ]
   },
   {
@@ -31862,7 +32541,7 @@
    "id": "d109f4356e",
    "text": "Toggle L2 → Y",
    "at": [
-    "libraries/ui-sound-src:60 p_btn(tip)"
+    "libraries/ui-sound-src:107 p_btn(tip)"
    ]
   },
   {
@@ -32230,6 +32909,7 @@
    "text": "RES",
    "at": [
     "libraries/euro-shapers:24 pot(label)",
+    "libraries/euro-sound:236 pot(label)",
     "studios/gravity-arp:27 track_knob(label)"
    ]
   },
@@ -32454,7 +33134,7 @@
    "id": "d47acda24f",
    "text": "Pick singer voice character",
    "at": [
-    "libraries/ui-sound-src:160 p_menu(tip)"
+    "libraries/ui-sound-src:207 p_menu(tip)"
    ]
   },
   {
@@ -32501,6 +33181,13 @@
    ]
   },
   {
+   "id": "d4b9af9960",
+   "text": "EURO MOST AND LEAST",
+   "at": [
+    "libraries/euro-tools:422 @module"
+   ]
+  },
+  {
    "id": "d4c15b3f60",
    "text": "ACID",
    "at": [
@@ -32527,13 +33214,6 @@
    "text": "Two lines that take turns sound bigger than one busy line. This one sits an octave up, out of the first one's way.",
    "at": [
     "studios/acid-line:84 step(recap)"
-   ]
-  },
-  {
-   "id": "d4fda5507b",
-   "text": "Six all-pass stages swept together by a slow sine: notches that move. FREQ is the middle of the sweep, DEPTH its reach",
-   "at": [
-    "libraries/euro-shapers:212 @module about"
    ]
   },
   {
@@ -32747,6 +33427,13 @@
    ]
   },
   {
+   "id": "d62a02d8d1",
+   "text": "Open the sound of the second track. Press SAMPLE, then the name under the six buttons, and choose Strings, then Cello, then Cello, sampled.",
+   "at": [
+    "tutorials/minuet:60 map:ask"
+   ]
+  },
+  {
    "id": "d641a02818",
    "text": ": one player for several ",
    "at": [
@@ -32841,7 +33528,7 @@
    "id": "d715be8f4c",
    "text": "EURO PHASER",
    "at": [
-    "libraries/euro-shapers:211 @module"
+    "libraries/euro-shapers:233 @module"
    ]
   },
   {
@@ -32876,7 +33563,14 @@
    "id": "d76927cbcb",
    "text": "The way out of the case, to the track. DRIVE rounds the top off. One case has one.",
    "at": [
-    "libraries/euro-shapers:324 @module about"
+    "libraries/euro-shapers:347 @module about"
+   ]
+  },
+  {
+   "id": "d76b0d1915",
+   "text": "SUSTAIN",
+   "at": [
+    "libraries/euro-tools:493 pot(label)"
    ]
   },
   {
@@ -32891,6 +33585,13 @@
    "text": "Beats a minute",
    "at": [
     "libraries/ui-modals-hub:77 genre_amount(tip)"
+   ]
+  },
+  {
+   "id": "d77e619524",
+   "text": "BITS",
+   "at": [
+    "libraries/euro-shapers:201 pot(label)"
    ]
   },
   {
@@ -33243,7 +33944,7 @@
    "id": "d975c95cce",
    "text": "Drag puck to morph voices A / B / C / D · Drop LFO here to modulate X/Y",
    "at": [
-    "libraries/ui-sound-src:126 map:title"
+    "libraries/ui-sound-src:173 map:title"
    ]
   },
   {
@@ -33573,7 +34274,7 @@
    "id": "dbc46702e5",
    "text": " time",
    "at": [
-    "libraries/ui-editor-docks:120 p_btn(tip)"
+    "libraries/ui-editor-docks:124 p_btn(tip)"
    ]
   },
   {
@@ -33651,7 +34352,7 @@
    "id": "dc098dc1f8",
    "text": "Audition vocal lyric phrase",
    "at": [
-    "libraries/ui-sound-src:163 p_btn(tip)"
+    "libraries/ui-sound-src:210 p_btn(tip)"
    ]
   },
   {
@@ -34100,6 +34801,13 @@
    ]
   },
   {
+   "id": "ded1ca2f38",
+   "text": "MOVE ",
+   "at": [
+    "libraries/euro-tools:161 pot(label)"
+   ]
+  },
+  {
    "id": "df02682317",
    "text": "rack's track after OUT when the 905 is made; here is the springs' chirp, three all-passes that smear the highs",
    "at": [
@@ -34113,13 +34821,6 @@
     "pictures/80-coast:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "df0c8474da",
-   "text": "Open the sound of the third track. Press INIT, choose Guitar, then Electric guitar, then Driven guitar, sampled.",
-   "at": [
-    "tutorials/rock:53 map:ask"
-   ]
   },
   {
    "id": "df0d00144b",
@@ -34191,6 +34892,13 @@
    "text": "Detune them",
    "at": [
     "studios/cabinet:60 step(goal)"
+   ]
+  },
+  {
+   "id": "df74a96b7f",
+   "text": "EURO FOUR FADES",
+   "at": [
+    "libraries/euro-sound:366 @module"
    ]
   },
   {
@@ -34468,7 +35176,7 @@
    "id": "e13fe8860b",
    "text": "Sub ",
    "at": [
-    "libraries/ui-editor-grid:217 map:title"
+    "libraries/ui-editor-grid:221 map:title"
    ]
   },
   {
@@ -34594,6 +35302,13 @@
    "text": "THE MOTIONS",
    "at": [
     "courses/counterpoint:83 phase(title)"
+   ]
+  },
+  {
+   "id": "e250dd729b",
+   "text": "Squares one, two, three and four octaves under any sound that goes in, counted from its own waves, and DRY beside them.",
+   "at": [
+    "libraries/euro-sound:124 @module about"
    ]
   },
   {
@@ -34939,6 +35654,13 @@
    "max": 40
   },
   {
+   "id": "e4a8e6d8b7",
+   "text": "stretch it plays. CV is the step's pitch, GATE its switch; START comes up on the first.",
+   "at": [
+    "libraries/euro-tools:175 @module about"
+   ]
+  },
+  {
    "id": "e4d8746097",
    "text": "Exit Row Zoom (Esc)",
    "at": [
@@ -35183,6 +35905,13 @@
    ]
   },
   {
+   "id": "e63fed7dfc",
+   "text": "LEVEL. Then they are put back together with the ORIGINAL. LEAN moves the line between them. CV clips each harder.",
+   "at": [
+    "libraries/euro-sound:459 @module about"
+   ]
+  },
+  {
    "id": "e649724f53",
    "text": "How late every second sixteenth comes. 50 is even",
    "at": [
@@ -35258,7 +35987,7 @@
    "id": "e6a3379add",
    "text": "Set the time and the feedback on that insert. TONE darkens what goes to it, and SEND turns it up.",
    "at": [
-    "libraries/euro-shapers:275 @module about"
+    "libraries/euro-shapers:298 @module about"
    ]
   },
   {
@@ -35310,6 +36039,13 @@
    "at": [
     "tutorials/acid:52 map:goal",
     "tutorials/rock:66 map:goal"
+   ]
+  },
+  {
+   "id": "e6d8710508",
+   "text": "FADE",
+   "at": [
+    "libraries/euro-tools:553 pot(label)"
    ]
   },
   {
@@ -35514,6 +36250,13 @@
    ]
   },
   {
+   "id": "e82a2bf77e",
+   "text": "how far each goes. PHASE 1 to 4 are where the first four are, 0 to 1, to sweep anything else the same way.",
+   "at": [
+    "libraries/euro-sound:6 @module about"
+   ]
+  },
+  {
    "id": "e830136c67",
    "text": "Repeat links sections {original} and {copy}. One edit changes both. Tap Unlink so you can vary section {copy}.",
    "at": [
@@ -35676,13 +36419,6 @@
    ]
   },
   {
-   "id": "e972ab9206",
-   "text": "Pick Neural9 Core A",
-   "at": [
-    "libraries/ui-sound-src:27 p_menu(tip)"
-   ]
-  },
-  {
    "id": "e98c71b038",
    "text": "Drop it on the one",
    "at": [
@@ -35825,7 +36561,7 @@
    "id": "ea6aaa16b6",
    "text": "These notes all play again",
    "at": [
-    "libraries/ui-editor-docks:91 p_btn(tip)"
+    "libraries/ui-editor-docks:94 p_btn(tip)"
    ]
   },
   {
@@ -35954,7 +36690,7 @@
    "id": "eb1af68f1b",
    "text": "Variant ",
    "at": [
-    "libraries/ui-editor-docks:120 p_btn(tip)"
+    "libraries/ui-editor-docks:124 p_btn(tip)"
    ]
   },
   {
@@ -36103,17 +36839,10 @@
    ]
   },
   {
-   "id": "ebc9f7bcb0",
-   "text": "Open the sound of the first track with the last of the four small buttons in its head. Press INIT and choose Electronic kit, then Club kit.",
-   "at": [
-    "tutorials/acid:18 map:ask"
-   ]
-  },
-  {
    "id": "ebd1f628d7",
    "text": "Measured lyric singing engine (SE_SUNG)",
    "at": [
-    "libraries/ui-sound-src:153 p_btn(tip)"
+    "libraries/ui-sound-src:200 p_btn(tip)"
    ]
   },
   {
@@ -36193,7 +36922,7 @@
    "id": "ec880efb64",
    "text": "Toggle Spoken Speech vs Sung style",
    "at": [
-    "libraries/ui-sound-src:162 p_btn(tip)"
+    "libraries/ui-sound-src:209 p_btn(tip)"
    ]
   },
   {
@@ -36295,6 +37024,20 @@
    "text": "A two-pole high-pass to thin the bottom out before the ladder, or to make a band with it. CUTOFF a harmonic.",
    "at": [
     "libraries/east:77 @module about"
+   ]
+  },
+  {
+   "id": "ed7b9941c2",
+   "text": "A sound's upper half and lower half taken apart. Each is clipped where its CLIP says and turned up, or upside down, by its",
+   "at": [
+    "libraries/euro-sound:458 @module about"
+   ]
+  },
+  {
+   "id": "ed8871b052",
+   "text": "EURO POLE MIXER",
+   "at": [
+    "libraries/euro-sound:230 @module"
    ]
   },
   {
@@ -36428,7 +37171,7 @@
    "id": "ee2390d2f8",
    "text": "Toggle 3D Wavecube LFO orbit (L1→X, L2→Y, L3→Z)",
    "at": [
-    "libraries/ui-sound-src:185 p_btn(tip)"
+    "libraries/ui-sound-src:232 p_btn(tip)"
    ]
   },
   {
@@ -36465,6 +37208,13 @@
    "text": "The bank moves as one from its driver. OSC 3 is set an octave down, so it adds weight under the others.",
    "at": [
     "studios/cabinet:59 step(recap)"
+   ]
+  },
+  {
+   "id": "ee5a4bec39",
+   "text": "EURO LATE LFO",
+   "at": [
+    "libraries/euro-tools:543 @module"
    ]
   },
   {
@@ -36514,6 +37264,13 @@
    "text": "Short hard bars under hard rubber mallets.",
    "at": [
     "presets/mallets:125 map:about"
+   ]
+  },
+  {
+   "id": "eea89093b3",
+   "text": "One slow wave at four places, a quarter of a cycle apart: OUT 1 to OUT 4, what goes round a circle. With KEYS on it is in",
+   "at": [
+    "libraries/euro-tools:524 @module about"
    ]
   },
   {
@@ -36671,7 +37428,7 @@
    "id": "efcdc7b185",
    "text": "EURO LOGIC",
    "at": [
-    "libraries/euro-control:172 @module"
+    "libraries/euro-control:188 @module"
    ]
   },
   {
@@ -36834,6 +37591,13 @@
    "text": "The chip's register",
    "at": [
     "lessons/cube:51 step(title)"
+   ]
+  },
+  {
+   "id": "f12299c7a2",
+   "text": "longer or shorter, in octaves. MOVING is a gate while it is on its way. A sound comes through dulled.",
+   "at": [
+    "libraries/euro-control:163 @module about"
    ]
   },
   {
@@ -37092,6 +37856,14 @@
    ]
   },
   {
+   "id": "f2d8526a81",
+   "text": "Canon",
+   "at": [
+    "racks/eurorack-canon:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "f2dd699a7c",
    "text": "Slide between notes",
    "at": [
@@ -37302,9 +38074,9 @@
    "id": "f453c2f4a4",
    "text": "RESONANCE",
    "at": [
-    "libraries/ui-sound-drums:55 map:label",
+    "libraries/ui-sound-drums:56 map:label",
     "libraries/ui-track-mix:266 map:label",
-    "libraries/ui-track-sound:150 map:label"
+    "libraries/ui-track-sound:163 map:label"
    ]
   },
   {
@@ -37334,8 +38106,9 @@
    "id": "f481cc60f1",
    "text": "LEVEL",
    "at": [
-    "libraries/euro-control:188 pot(label)",
-    "libraries/euro-control:207 pot(label)"
+    "libraries/euro-control:204 pot(label)",
+    "libraries/euro-control:223 pot(label)",
+    "libraries/euro-tools:412 pot(label)"
    ]
   },
   {
@@ -37457,7 +38230,7 @@
    "id": "f54aa611a3",
    "text": "EURO ECHO",
    "at": [
-    "libraries/euro-shapers:273 @module"
+    "libraries/euro-shapers:296 @module"
    ]
   },
   {
@@ -37493,7 +38266,7 @@
    "id": "f55a9145e1",
    "text": "Neural voice engine (SE_VOX_ML)",
    "at": [
-    "libraries/ui-sound-src:152 p_btn(tip)"
+    "libraries/ui-sound-src:199 p_btn(tip)"
    ]
   },
   {
@@ -37501,6 +38274,13 @@
    "text": " is not a place on it",
    "at": [
     "libraries/cube-paths:384 fail"
+   ]
+  },
+  {
+   "id": "f577ae9982",
+   "text": "The nearest note of a GRID: the song's scale, octaves, fifths, a chord or a scale on ROOT, which counts from the key played.",
+   "at": [
+    "libraries/euro-tools:253 @module about"
    ]
   },
   {
@@ -37638,13 +38418,6 @@
    "text": "In the SECTIONS row, press DUP on the section.",
    "at": [
     "tutorials/acid:88 map:ask"
-   ]
-  },
-  {
-   "id": "f64d2e5829",
-   "text": "Enable Neural9 voice ",
-   "at": [
-    "libraries/ui-sound-src:18 p_btn(tip)"
    ]
   },
   {
@@ -37790,7 +38563,7 @@
    "id": "f76aadb3af",
    "text": "Audition",
    "at": [
-    "libraries/ui-track-sound:128 p_btn(tip)"
+    "libraries/ui-track-sound:144 p_btn(tip)"
    ]
   },
   {
@@ -37943,6 +38716,13 @@
    "text": "The widest cone; its lowest notes honk.",
    "at": [
     "presets/woodwind:444 map:about"
+   ]
+  },
+  {
+   "id": "f841a4ace8",
+   "text": "Four signals: MOST is always the largest of them, LEAST the smallest, MIDDLE what is halfway between those two. An input",
+   "at": [
+    "libraries/euro-tools:423 @module about"
    ]
   },
   {
@@ -38303,6 +39083,13 @@
    ]
   },
   {
+   "id": "fabb889504",
+   "text": "EURO DIVIDER",
+   "at": [
+    "libraries/euro-tools:324 @module"
+   ]
+  },
+  {
    "id": "fabcd024b3",
    "text": "WANDER, STORED, X BY Y, FILTERED, OUT 1 to 3 and PEAK 1 to 3 (the envelopes), G OUT 1 to 3, MIX.",
    "at": [
@@ -38328,7 +39115,7 @@
    "id": "facdcbbfde",
    "text": "LOW, MID and HIGH, each from nothing to twice as loud, split at 250 Hz and 2.5 kHz.",
    "at": [
-    "libraries/euro-shapers:248 @module about"
+    "libraries/euro-shapers:271 @module about"
    ]
   },
   {
@@ -38460,6 +39247,13 @@
    "text": "Makes any sound say aah.",
    "at": [
     "presets/inserts:529 map:about"
+   ]
+  },
+  {
+   "id": "fb914d3ca1",
+   "text": "WAVE",
+   "at": [
+    "libraries/euro-sound:64 pot(label)"
    ]
   },
   {
@@ -38891,7 +39685,7 @@
    "id": "fe9824916e",
    "text": "Take away every line in this variant",
    "at": [
-    "libraries/ui-editor-docks:96 p_btn(tip)"
+    "libraries/ui-editor-docks:99 p_btn(tip)"
    ]
   },
   {
@@ -38923,6 +39717,13 @@
    ]
   },
   {
+   "id": "fee8f3fde6",
+   "text": "ROW",
+   "at": [
+    "libraries/euro-sound:61 pot(label)"
+   ]
+  },
+  {
    "id": "feee31405f",
    "text": "Two edges move up and down from the horizon.",
    "at": [
@@ -38949,7 +39750,7 @@
    "id": "ff2552d226",
    "text": "EURO OUTPUT",
    "at": [
-    "libraries/euro-shapers:323 @module"
+    "libraries/euro-shapers:346 @module"
    ]
   },
   {

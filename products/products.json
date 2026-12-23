@@ -70,7 +70,7 @@
    "name": "Presets and sounds",
    "does": "One library of sounds, kits, songs and scores, by name",
    "uses": ["spl"],
-   "files": ["ui/presets/**", "ui/spl/**", "ui/songs/**", "ui/cards/**", "ui/samples*", "ui/tables*", "docs/PRESET*", "tools/preset*", "tools/level*", "tools/make_songs.js", "tools/*song*", "tests/preset*", "tests/scores*", "tests/repertoire*", "tests/library*", "ui/CREDITS.txt", "ui/scores/**", "tools/*library*", "tools/check_content.js", "tools/import_midi.mjs", "tools/repertoire.json", "tools/make_gm_card.py", "tools/make_archive_card.py", "tools/make_tables.py", "tools/sf2.py", "tools/gm_audit.mjs", "tools/trim_presets.js", "tools/test_morelike.js", "tools/real_names.js", "tests/gm_card*", "tests/patch-fields*", "tests/insert-levels*"]
+   "files": ["ui/presets/**", "ui/spl/**", "ui/songs/**", "ui/cards/**", "ui/samples*", "ui/tables*", "docs/PRESET*", "tools/preset*", "tools/level*", "tools/make_songs.js", "tools/*song*", "tests/preset*", "tests/scores*", "tests/repertoire*", "tests/library*", "ui/CREDITS.txt", "ui/scores/**", "tools/*library*", "tools/check_content.js", "tools/import_midi.mjs", "tools/repertoire.json", "tools/repertoire-editions.json", "tools/make_gm_card.py", "tools/make_archive_card.py", "tools/make_tables.py", "tools/sf2.py", "tools/gm_audit.mjs", "tools/trim_presets.js", "tools/test_morelike.js", "tools/real_names.js", "tests/gm_card*", "tests/patch-fields*", "tests/insert-levels*"]
   },
   "song": {
    "kind": "shared",
@@ -84,7 +84,7 @@
    "name": "Engine",
    "does": "The sound: native and in the browser",
    "uses": [],
-   "files": ["src/**", "wasm/**", "tools/net_units.mjs", "tools/units.cmake", "third_party/**", "CMakeLists.txt", "ui/s88engine*", "ui/bridge.js", "ui/web-backend.js", "ui/worklet.js", "ui/compute.js", "ui/micro/**", "docs/ENGINE*", "docs/native/**", "docs/driver/**", "docs/archive/**", "tests/*.cpp", "tests/*.h", "tests/fuzz/**", "tests/golden/**", "tests/wasm*", "tests/bridge*", "cmake/**", ".clang-*", "tests/fixtures/micro/**", "tests/fixtures/smarteq/**", "tests/chip*", "tests/fm.test.mjs", "tests/micro*", "tests/mangle*", "tests/dsp-patches*", "tests/fx-pictures*", "tests/render*", "tests/worklet*", "tests/tuning-reference.mjs", "tests/s88*.mjs", "tools/*.cpp", "tools/dsp_registry_audit.mjs", "tools/make_fx_pictures.mjs", "tools/make_micro_ports.mjs", "tools/mangle_progs.mjs", "tools/microbench_wasm.sh", "tools/musl_prefix.sh", "tools/validate_plugin.sh", "tools/golden_diff.py", "tools/mix_levels.js"]
+   "files": ["src/**", "wasm/**", "tests/sound-swap.test.mjs", "tools/net_units.mjs", "tools/units.cmake", "third_party/**", "CMakeLists.txt", "ui/s88engine*", "ui/bridge.js", "ui/web-backend.js", "ui/worklet.js", "ui/compute.js", "ui/micro/**", "docs/ENGINE*", "docs/native/**", "docs/driver/**", "docs/archive/**", "tests/*.cpp", "tests/*.h", "tests/fuzz/**", "tests/golden/**", "tests/wasm*", "tests/bridge*", "cmake/**", ".clang-*", "tests/fixtures/micro/**", "tests/fixtures/smarteq/**", "tests/chip*", "tests/fm.test.mjs", "tests/micro*", "tests/mangle*", "tests/dsp-patches*", "tests/fx-pictures*", "tests/render*", "tests/worklet*", "tests/tuning-reference.mjs", "tests/s88*.mjs", "tools/*.cpp", "tools/dsp_registry_audit.mjs", "tools/make_fx_pictures.mjs", "tools/make_micro_ports.mjs", "tools/mangle_progs.mjs", "tools/microbench_wasm.sh", "tools/musl_prefix.sh", "tools/validate_plugin.sh", "tools/golden_diff.py", "tools/mix_levels.js"]
   },
   "repo": {
    "kind": "shared",
