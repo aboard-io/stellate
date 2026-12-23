@@ -134,6 +134,23 @@ struct TransistorLadder {
     bool sane() { for (int i = 0; i < 4; ++i) { if (!(std::fabs(s[i]) < 1e4)) { reset(); return false; } if (std::fabs(s[i]) < 1e-18) s[i] = 0; } if (std::fabs(fb.s) < 1e-18) fb.s = 0; return true; }
 };
 
+// ---- FOUR OTA STAGES in a row with the last fed back: each passes tanh of the difference across it, so what is bent is the
+// movement and not the level, and a slow sound stays clean where the ladder's would not. ROOM is how much each takes before
+// it bends; KNEE how soon the current coming round does; LEAN pushes each stage a little to one side, as a chip's do.
+// It rings at w and sings at a loop gain of 4
+struct OtaFilter {
+    double s[4] = {}, t[4] = { 1, 1, 1, 1 }, y3 = 0;
+    void reset() { *this = OtaFilter(); }
+    double run(double x, double g, double k, double room, double knee, double lean) {
+        double a = 0, c = 1, as[4], cs[4];
+        for (int i = 0; i < 4; ++i) { const double G = g * t[i], d = 1 / (1 + G); a = (s[i] + G * a) * d; c *= G * d; as[i] = a; cs[i] = c; }
+        const double kt = k * tanhOver(y3 * knee), y = (a + c * x) / (1 + c * kt), u = x - kt * y; double in = u;
+        for (int i = 0; i < 4; ++i) { const double v = as[i] + cs[i] * u; t[i] = tanhOver((in - v) / room + lean); s[i] = 2 * v - s[i]; in = v; }
+        return y3 = y;
+    }
+    bool sane() { for (double& v : s) { if (!(std::fabs(v) < 1e4)) { reset(); return false; } if (std::fabs(v) < 1e-18) v = 0; } return true; }
+};
+
 // ---- a capacitor charged through a resistor toward more than it is let reach, then let down to where it is held. It is
 // never emptied: struck again on the way down, it climbs from there. OVER: what it aims at, against its peak
 struct Contour {

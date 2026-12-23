@@ -59,3 +59,8 @@
 .cl-key2:active, .cl-key2.is-down { background-position-x: -58px; }
 .cl-key2:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
 .cl-glass { --pt-ink: rgba(240, 236, 224, 0.92); }
+/* a small key with a lamp over it */
+.cl-small { position: absolute; width: 29px; height: 21px; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 3px 3px / 23px 15px no-repeat) 0 0 / 58px 21px; }
+.cl-small:active { background-position-x: -29px; }
+.cl-small:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
+.pt-lamp.cl-glow { position: absolute; pointer-events: none; }

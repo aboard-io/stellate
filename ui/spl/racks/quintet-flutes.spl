@@ -1,0 +1,12 @@
+# QUINTET FLUTES
+# Run from an empty machine: node tools/spl.js ui/spl/racks/quintet-flutes.spl
+# @icon T_OSC
+# @title Quintet Flutes
+# @about A breathy pipe, its filter shaken by a slow oscillator B.
+use "classics"
+
+track.select t=1
+quintet(rack("QUINTET FLUTES"), {freq_a: 24, saw_a: 1, saw_b: 0, tri_b: 1, low_b: 1, keyed_b: 0, freq_b: 26, mix_a: 1, mix_b: 0, poly_b: 0.28, poly_filter: 1, noise: 0.16, cutoff: 345, resonance: 0, env_amount: 0.16, attack: 0.0412, decay: 1.1329, sustain: 0.7, let_go: 0.1436, loud_attack: 0.0412, loud_decay: 1.1329, loud_sustain: 0.8, loud_let_go: 0.1436})
+patch.value key="gain" value=-0.70
+pattern.len value=32
+note.add notes=chords(60, [[0, 4, [-12, 0, 7]], [2, 2, [16]], [4, 2, [19]], [6, 4, [14]], [10, 2, [12]], [12, 4, [11, 2]], [16, 4, [-15, -3, 9]], [18, 2, [12]], [20, 2, [16]], [22, 4, [19]], [26, 2, [16]], [28, 4, [14, 5]]])

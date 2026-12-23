@@ -372,6 +372,118 @@
    "cabinet": "matrix-cabinet"
   },
   {
+   "id": "quintet",
+   "title": "Quintet",
+   "design": "QUINTET",
+   "about": "Five warm sawtooth voices swelling open: the machine's own brass.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-clang",
+   "title": "Quintet Clang",
+   "design": "QUINTET CLANG",
+   "about": "Bells: A bent by B a sixth away, at the speed B sounds.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-drawbar",
+   "title": "Quintet Drawbar",
+   "design": "QUINTET DRAWBAR",
+   "about": "A percussive organ: a square a twelfth up over a triangle.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-fifths",
+   "title": "Quintet Fifths",
+   "design": "QUINTET FIFTHS",
+   "about": "Brass again with B a fifth above, so that two keys are four.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-flutes",
+   "title": "Quintet Flutes",
+   "design": "QUINTET FLUTES",
+   "about": "A breathy pipe, its filter shaken by a slow oscillator B.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-glass",
+   "title": "Quintet Glass",
+   "design": "QUINTET GLASS",
+   "about": "No oscillator heard: the filter sings, and B rings it.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-haze",
+   "title": "Quintet Haze",
+   "design": "QUINTET HAZE",
+   "about": "A slow pad through the older filter, no two voices quite in tune.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-knock",
+   "title": "Quintet Knock",
+   "design": "QUINTET KNOCK",
+   "about": "A short round bass from the older filter, driven.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-octaves",
+   "title": "Quintet Octaves",
+   "design": "QUINTET OCTAVES",
+   "about": "Two sawtooths an octave apart, wide open and dry.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-pack",
+   "title": "Quintet Pack",
+   "design": "QUINTET PACK",
+   "about": "All five voices on one key, gliding, with the filter near singing.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-quill",
+   "title": "Quintet Quill",
+   "design": "QUINTET QUILL",
+   "about": "A thin pulse and a wide one, plucked: a harpsichord of two stops.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-strings",
+   "title": "Quintet Strings",
+   "design": "QUINTET STRINGS",
+   "about": "Two pulses whose widths drift, high and slow: a string section.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-tear",
+   "title": "Quintet Tear",
+   "design": "QUINTET TEAR",
+   "about": "A synced to B and swept by the filter's envelope: the lead that tears.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-tines",
+   "title": "Quintet Tines",
+   "design": "QUINTET TINES",
+   "about": "An electric piano: B bends a synced A, brightest when it is struck.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-vowel",
+   "title": "Quintet Vowel",
+   "design": "QUINTET VOWEL",
+   "about": "Voices that say ah: narrow pulses under a filter that nearly rings.",
+   "cabinet": "quintet"
+  },
+  {
+   "id": "quintet-weather",
+   "title": "Quintet Weather",
+   "design": "QUINTET WEATHER",
+   "about": "Noise and a slow wind, the filter following no key.",
+   "cabinet": "quintet"
+  },
+  {
    "id": "silverfish",
    "title": "Silverfish",
    "design": "SILVERFISH",

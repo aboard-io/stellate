@@ -479,7 +479,7 @@ void Runtime::control(const Context& c) {
         } else if (!on && q.awake && !leaving) { q.awake = false; for (float& o : q.out) o = 0; }
     }
     inputs(c, now);
-    Block b; b.expr = c.expr; b.hz = c.hz; b.vel = c.vel; b.held = c.held; b.n = c.n; b.song = c.song;
+    Block b; b.expr = c.expr; b.hz = c.hz; b.vel = c.vel; b.held = c.held; b.n = c.n; b.song = c.song; b.song.time = double(c.now) / sr;
     const bool told = c.num != nullptr && c.num->data.size() == st.size() && !leaving;
     for (size_t s = 0; s < st.size(); ++s) { St& q = st[s]; if (q.mine && q.awake && !q.dead) { b.in = q.val; b.data = told ? c.num->data[s].get() : nullptr; q.u->control(b); } }
     for (size_t k = 0; k < P->joints.size(); ++k) if (jointOf[k] >= 0) {

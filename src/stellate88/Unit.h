@@ -70,6 +70,7 @@ struct SongClock {
     double beat = 0, step = 120.0 / 60 / 48000; // quarter notes since the start, and in a sample
     double bpm = 120;
     bool running = false;
+    double time = 0; // seconds the engine has run, playing or not: what a track's voices agree on
 };
 struct NoteOn {
     double hz = 440;

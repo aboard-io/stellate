@@ -563,6 +563,22 @@ window.S88App.splFiles = {
     "matrix-cabinet-strings",
     "matrix-cabinet-wide",
     "matrix-cabinet-wind",
+    "quintet",
+    "quintet-clang",
+    "quintet-drawbar",
+    "quintet-fifths",
+    "quintet-flutes",
+    "quintet-glass",
+    "quintet-haze",
+    "quintet-knock",
+    "quintet-octaves",
+    "quintet-pack",
+    "quintet-quill",
+    "quintet-strings",
+    "quintet-tear",
+    "quintet-tines",
+    "quintet-vowel",
+    "quintet-weather",
     "silverfish",
     "silverfish-climb",
     "silverfish-deep",
@@ -2641,7 +2657,7 @@ window.S88App.splLibraries = {
   "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
   "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"seqtune":["name","row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
   "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
-  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"acid":["root","text"]},"fields":{},"uses":["racks"]},
+  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"chords":["root","rows"],"acid":["root","text"]},"fields":{},"uses":["racks"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "euro-control": {"funcs":{"envelope":["r","name"],"shape_env":["name","a","d","s","r"],"slopes":["r","name"],"lfo4":["r","name"],"randoms":["r","name"],"samplehold":["r","name"],"quantiser":["r","name"],"offsets":["r","name"],"glide":["r","name"],"logic":["r","name"],"follower":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-cube": {"funcs":{"cubed":["r","name"],"cubemix":["r","name"],"touch":["r","name"],"trackin":["r","name"],"slotsin":["r","name"]},"fields":{},"uses":["euro"]},
@@ -3968,6 +3984,86 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Matrix Cabinet",
     "about": "The main cabinet and both wings: two oscillators, the ladder, and a slow random hand on its cutoff."
+  },
+  "racks/quintet-clang": {
+    "icon": "T_OSC",
+    "title": "Quintet Clang",
+    "about": "Bells: A bent by B a sixth away, at the speed B sounds."
+  },
+  "racks/quintet-drawbar": {
+    "icon": "T_OSC",
+    "title": "Quintet Drawbar",
+    "about": "A percussive organ: a square a twelfth up over a triangle."
+  },
+  "racks/quintet-fifths": {
+    "icon": "T_OSC",
+    "title": "Quintet Fifths",
+    "about": "Brass again with B a fifth above, so that two keys are four."
+  },
+  "racks/quintet-flutes": {
+    "icon": "T_OSC",
+    "title": "Quintet Flutes",
+    "about": "A breathy pipe, its filter shaken by a slow oscillator B."
+  },
+  "racks/quintet-glass": {
+    "icon": "T_OSC",
+    "title": "Quintet Glass",
+    "about": "No oscillator heard: the filter sings, and B rings it."
+  },
+  "racks/quintet-haze": {
+    "icon": "T_OSC",
+    "title": "Quintet Haze",
+    "about": "A slow pad through the older filter, no two voices quite in tune."
+  },
+  "racks/quintet-knock": {
+    "icon": "T_OSC",
+    "title": "Quintet Knock",
+    "about": "A short round bass from the older filter, driven."
+  },
+  "racks/quintet-octaves": {
+    "icon": "T_OSC",
+    "title": "Quintet Octaves",
+    "about": "Two sawtooths an octave apart, wide open and dry."
+  },
+  "racks/quintet-pack": {
+    "icon": "T_OSC",
+    "title": "Quintet Pack",
+    "about": "All five voices on one key, gliding, with the filter near singing."
+  },
+  "racks/quintet-quill": {
+    "icon": "T_OSC",
+    "title": "Quintet Quill",
+    "about": "A thin pulse and a wide one, plucked: a harpsichord of two stops."
+  },
+  "racks/quintet-strings": {
+    "icon": "T_OSC",
+    "title": "Quintet Strings",
+    "about": "Two pulses whose widths drift, high and slow: a string section."
+  },
+  "racks/quintet-tear": {
+    "icon": "T_OSC",
+    "title": "Quintet Tear",
+    "about": "A synced to B and swept by the filter's envelope: the lead that tears."
+  },
+  "racks/quintet-tines": {
+    "icon": "T_OSC",
+    "title": "Quintet Tines",
+    "about": "An electric piano: B bends a synced A, brightest when it is struck."
+  },
+  "racks/quintet-vowel": {
+    "icon": "T_OSC",
+    "title": "Quintet Vowel",
+    "about": "Voices that say ah: narrow pulses under a filter that nearly rings."
+  },
+  "racks/quintet-weather": {
+    "icon": "T_OSC",
+    "title": "Quintet Weather",
+    "about": "Noise and a slow wind, the filter following no key."
+  },
+  "racks/quintet": {
+    "icon": "T_OSC",
+    "title": "Quintet",
+    "about": "Five warm sawtooth voices swelling open: the machine's own brass."
   },
   "racks/silverfish-climb": {
     "icon": "T_OSC",

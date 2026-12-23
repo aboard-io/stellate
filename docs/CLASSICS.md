@@ -11,7 +11,7 @@ was built, measured and left out.
 | BOOM MACHINE | Roland TR-808 | a DRUMS kit of 16 pads, each its circuit | built |
 | WALNUT | Moog Minimoog Model D | a unit in a rack, on a MONO track | built |
 | CLUB MACHINE | Roland TR-909 | a DRUMS kit of 11 pads, each its circuit | built |
-| QUINTET | Sequential Prophet-5 | a unit in a rack, five voices | planned |
+| QUINTET | Sequential Prophet-5 | a unit in a rack, five voices | built |
 | FIELD CASE | ARP 2600 | a rack of modules with cords | planned, last |
 
 The makers' names are in this document only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
@@ -119,7 +119,7 @@ The panel has its two wheels and its keys. The pitch wheel goes back to the midd
 | Both keyboard switches, three octaves of keys | 3.02 octaves | 3 |
 | Pulse widths | 50, 29, 15% | 50, 29, 15 |
 | Attack set to 1 s; decay set to 3 s | 0.93 s; a time constant of 1.0 s | 1; a third of the knob |
-| Aliasing, a saw at 2489 Hz | -67 dB | |
+| Aliasing, a saw at 2489 Hz | -72 dB | |
 
 The filter contour opens ten octaves at the top of its knob. That is worked out from the circuit; a printed specification says
 four. How far the oscillators drift (a cent or two, over seconds), how hard the mixer drives the ladder, and how rough FEEDBACK
@@ -145,6 +145,25 @@ the hats and cymbals. Those were chosen. The hats and cymbals are the voices lea
 
 **QUINTET.** Five voices, each always itself. The filter's envelope and oscillator B to pitch A, width A and the filter, at audio
 rate. Sync, unison, both filters on a switch, programs on buttons.
+
+A POLY track with `voices: 5` takes its voices in turn, and voice 3 is always the same voice 3. UNISON puts all five on the lowest
+key and makes the track MONO. The five share one LFO by reading the engine's own clock (`SongClock::time`). Sixteen
+programs, two banks of eight, are the same patches as the Patch list's.
+
+| Measured (`tests/classics.cpp`) | Here | Published |
+| --- | --- | --- |
+| Filter against four equal poles; loop gain that makes it sing | the same; 4.0 | 24 dB an octave; 4 |
+| Bottom lost at the edge of singing, the filter alone | 13.8 dB | 14 |
+| RESONANCE where each voice sings, the voices at their most unlike | all by 9.2, within 1.4 marks | 7 to 9.5, within 1.5: the service limits |
+| CUTOFF at 440 Hz and singing, later and older filter | 441; 438 Hz | |
+| Two octaves of keys move the filter | 2.02; 2.07 octaves | 2 |
+| Attack, halfway through | .65 of the peak | .67: it aims at 1.3 times the peak |
+| Aliasing, a saw at 2489 Hz; a synced saw at 880 Hz | -69; -68 dB | |
+| CPU, five voices held, in the browser's engine | 10 to 12% of a core | |
+
+No figure was found for how far POLY-MOD reaches (chosen: five octaves of envelope, three either way of oscillator B), how far the
+filter's envelope opens it (ten), how long GLIDE takes, or how far apart the voices were left. SPREAD turns the last, and sits at a
+few cents. The older filter bends sooner and keeps more of the bottom; by how much was chosen.
 
 **FIELD CASE.** Three oscillators, filter, two envelopes, ring, sample and hold, noise, lag, voltage processors, follower, switch,
 reverb. Its own wiring is drawn on the panel. A plug breaks it, and taking the plug out mends it.

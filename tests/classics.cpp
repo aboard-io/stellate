@@ -22,7 +22,7 @@ double db(double x) { return 20 * std::log10(std::fabs(x) + 1e-12); }
 using Wave = std::vector<double>;
 struct Hit { double on, off; double hz; float vel = .8f; bool accent = false, slur = false; };
 // a unit played by itself: its first output
-Wave play(const char* name, std::map<std::string, float> set, const std::vector<Hit>& hits, double secs, const std::function<void(double, std::vector<float>&)>& turn = {}, int which = 0) {
+Wave play(const char* name, std::map<std::string, float> set, const std::vector<Hit>& hits, double secs, const std::function<void(double, std::vector<float>&)>& turn = {}, int which = 0, int voice = 0) {
     const unit::Decl* d = unit::find(name); Wave x;
     if (d == nullptr) { std::printf("FAIL no unit %s\n", name); ++failures; return x; }
     std::string why; auto u = d->make(*d, Json(), SR, &why);
@@ -31,9 +31,9 @@ Wave play(const char* name, std::map<std::string, float> set, const std::vector<
     float out[unit::maxOut] = {}; size_t next = 0; int now = -1; const int n = int(secs * SR);
     for (int i = 0; i < n; i += 16) {
         if (turn) turn(i / SR, in);
-        unit::Block b; b.in = in.data();
+        unit::Block b; b.in = in.data(); b.song.time = i / SR;
         if (next < hits.size() && hits[next].on * SR <= i) {
-            const Hit& h = hits[size_t(now = int(next++))]; unit::NoteOn o; o.hz = h.hz; o.key = int(std::lround(69 + 12 * std::log2(h.hz / 440))); o.vel = h.vel; o.accent = h.accent; o.slur = h.slur; u->start(o);
+            const Hit& h = hits[size_t(now = int(next++))]; unit::NoteOn o; o.hz = h.hz; o.key = int(std::lround(69 + 12 * std::log2(h.hz / 440))); o.vel = h.vel; o.accent = h.accent; o.slur = h.slur; o.voice = voice; u->start(o);
         }
         b.hz = now >= 0 ? hits[size_t(now)].hz : 440; b.held = now >= 0 && i < hits[size_t(now)].off * SR; b.vel = now >= 0 ? hits[size_t(now)].vel : 0;
         u->control(b);
@@ -55,7 +55,7 @@ double loudest(const Wave& x, double a, double b, double lo, double hi) { // whe
 }
 // what is not a harmonic of HZ under TOP, against all of it (dB)
 double folded(const Wave& x, double a, double b, double hz, double top) {
-    double worst = 0, most = 0;
+    double worst = 0, most = tone(x, a, b, hz);
     for (double f = 30; f < top; f += 6) { const double t = tone(x, a, b, f); most = std::max(most, t); const double r = f / hz, off = std::fabs(r - std::round(r)) * hz; if (off > 45) worst = std::max(worst, t); }
     return db(worst) - db(most);
 }
@@ -151,6 +151,38 @@ double t20(const Wave& x, double w = .010) {
 double cycle(const Wave& x, int n) { double last = -1; for (size_t i = 1; i < x.size(); ++i) if (x[i - 1] < 0 && x[i] >= 0) { const double at = double(i) - x[i] / (x[i] - x[i - 1]); if (last >= 0 && n-- == 0) return SR / (at - last); last = at; } return 0; }
 double share(const Wave& x, double lo, double hi) { double in = 0, all = 0; for (double f = 60; f < 20000; f *= 1.012) { const double t = tone(x, 0, std::min(1., double(x.size()) / SR), f), e = t * t * f; all += e; if (f >= lo && f < hi) in += e; } return in / all; }
 void near(const char* what, double got, double want, double part, const char* from) { char w[96]; std::snprintf(w, sizeof w, "%g within %g%%: %s", want, part * 100, from); check(std::fabs(got - want) <= part * want, what, got, w); }
+double otaAt(double f, double w, double k, double room, double knee) { // its gain at f, a small sound
+    analog::OtaFilter L; const double r = 2 * SR, g = std::tan(PI * w / r); double c = 0, s = 0; const int n = int(r * std::max(.25, 40 / f));
+    for (int i = 0; i < 2 * n; ++i) { const double t = 2 * PI * f * i / r, y = L.run(1e-3 * std::sin(t), g, k, room, knee, 0); if (i >= n) { c += y * std::cos(t); s += y * std::sin(t); } }
+    return 2 * std::hypot(c, s) / n / 1e-3;
+}
+void quintet() {
+    using M = std::map<std::string, float>;
+    double off = 0; for (double f : { 100., 500., 1000., 2000., 4000., 8000. }) { const double wa = std::tan(PI * f / (2 * SR)) / std::tan(PI * 1000 / (2 * SR)); off = std::max(off, std::fabs(db(otaAt(f, 1000, 0, 1.9, .9)) + 40 * std::log10(1 + wa * wa))); }
+    check(off < .3, "quintet filter, worst error against four equal poles, dB", off, "0; 24 dB an octave");
+    { double lo = 2, hi = 8; for (int i = 0; i < 14; ++i) { const double k = (lo + hi) / 2; analog::OtaFilter L; const double g = std::tan(PI * 1000 / (2 * SR)); double a = 0, b = 0; const int n = int(SR); for (int j = 0; j < 4 * n; ++j) { const double y = std::fabs(L.run(j == 0 ? .01 : 0, g, k, 1.9, .9, 0)); if (j >= n && j < 2 * n) a = std::max(a, y); if (j >= 3 * n) b = std::max(b, y); } (b > a * .98 && b > 1e-7 ? hi : lo) = k; }
+      check(std::fabs(lo - 4) < .1, "quintet filter, the loop gain it sings at", lo, "4: four stages, 45 degrees each"); }
+    check(std::fabs(db(otaAt(20, 1000, 4 * .98, 1.9, .9)) + 13.9) < .5, "quintet filter alone, the bottom it loses at the edge of singing, dB", db(otaAt(20, 1000, 4 * .98, 1.9, .9)), "-14: the chip's");
+    const M sing = { { "mix_a", 0 }, { "mix_b", 0 }, { "env_amount", 0 }, { "cutoff", 440 }, { "follow", 2 }, { "resonance", 1 }, { "loud_sustain", 1 }, { "spread", 0 }, { "volume", 1 } };
+    for (int old = 0; old < 2; ++old) { M s = sing; s["old"] = float(old); const double a = loudest(play("quintet", s, { { 0, 2, 261.63 } }, 2), 1, 2, 350, 560), b = loudest(play("quintet", s, { { 0, 2, 261.63 * 4 } }, 2), 1, 2, 1400, 2200); check(std::fabs(1200 * std::log2(a / 440)) < 90, old ? "quintet older filter sings at, Hz" : "quintet later filter sings at, Hz", a, "440"); check(std::fabs(std::log2(b / a) - 2) < .07, "quintet, two octaves of keys move it, octaves", std::log2(b / a), "2"); }
+    { double least = 99, most = 0; for (int v = 0; v < 5; ++v) { double at = 99; for (double e = .6; e <= 1.001; e += .02) { M s = sing; s["resonance"] = float(e); s["spread"] = 1; const Wave x = play("quintet", s, { { 0, 5, 261.63 } }, 5, {}, 0, v); if (rms(x, 4, 5) > .02) { at = e * 10; break; } } least = std::min(least, at); most = std::max(most, at); }
+      check(least >= 6.9 && most <= 9.5, "quintet, five voices at their most unlike: the last sings at", most, "all from 7 to 9.5: the service manual's limits"); check(most - least <= 1.5, "quintet, and the first and last apart by, marks", most - least, "1.5 at most"); }
+    const M open = { { "cutoff", 24000 }, { "resonance", 0 }, { "env_amount", 0 }, { "follow", 0 }, { "loud_sustain", 1 }, { "loud_attack", .001f }, { "mix_a", .5f }, { "mix_b", 0 }, { "spread", 0 }, { "volume", .7f } };
+    { double lo = 1e9, hi = 0; for (int v = 0; v < 5; ++v) { M s = open; s["spread"] = .3f; const double f = loudest(play("quintet", s, { { 0, 2, 440 } }, 2, {}, 0, v), .5, 2, 420, 460); lo = std::min(lo, f); hi = std::max(hi, f); } check(1200 * std::log2(hi / lo) < 12 && 1200 * std::log2(hi / lo) > .5, "quintet, five voices on one A, apart by cents", 1200 * std::log2(hi / lo), "a few: chosen, none published"); }
+    { const Wave x = play("quintet", open, { { 0, 1.2, 2489 } }, 1.2); const double f = loudest(x, .2, 1.2, 2400, 2600); check(folded(x, .2, 1.2, f, 18000) < -60, "quintet, what folds back of a saw at 2489 Hz, dB", folded(x, .2, 1.2, f, 18000), "under -60"); }
+    { M s = open; s["sync_a"] = 1; s["freq_a"] = 24 + 16.7f; const Wave x = play("quintet", s, { { 0, 1.2, 880 } }, 1.2); const double f = loudest(x, .2, 1.2, 850, 910); check(folded(x, .2, 1.2, f, 18000) < -55, "quintet, what folds back of a synced saw at 880 Hz, dB", folded(x, .2, 1.2, f, 18000), "under -55"); }
+    { M s = open; s["sync_a"] = 1; s["freq_a"] = 24 + 16.7f; const Wave x = play("quintet", s, { { 0, 2, 220 } }, 2); const double f = 220 * std::exp2(.05 / 12); double top = 0, other = 0; for (int h = 1; h < 20; ++h) { top = std::max(top, tone(x, .5, 2, h * f)); other = std::max(other, tone(x, .5, 2, (h + .5) * f)); } check(db(other / top) < -45, "quintet, sync: A keeps only B's harmonics, others at dB", db(other / top), "under -45"); }
+    for (double w : { .5, .3, .1 }) { M s = open; s["saw_a"] = 0; s["pulse_a"] = 1; s["width_a"] = float(w); const Wave x = play("quintet", s, { { 0, 2, 220 } }, 2); const double f = loudest(x, .5, 2, 200, 240), got = tone(x, .5, 2, 2 * f) / tone(x, .5, 2, f), is = std::fabs(std::sin(2 * PI * w) / 2 / std::sin(PI * w)); check(std::fabs(got - is) < .02, "quintet pulse, second harmonic over the first", got, "as its width says"); }
+    { M s = open; s["loud_attack"] = 1; const Wave x = play("quintet", s, { { 0, 2, 220 } }, 2); double t = 0; while (t < 1.9 && rms(x, t, t + .02) < .985 * rms(x, 1.7, 1.9)) t += .005; check(std::fabs(t - .95) < .05, "quintet, an attack of 1 s, within 1.5% of its peak after, s", t, ".95"); const double half = rms(x, .49, .51) / rms(x, 1.7, 1.9); check(std::fabs(half - .67) < .05, "quintet, and halfway through it is at", half, ".67: aimed at 1.3 times its peak"); }
+    { M s = open; s["release"] = 0; const Wave x = play("quintet", s, { { 0, .5, 220 } }, 1); check(rms(x, .56, .58) < .03 * rms(x, .3, .5) && peak(x, .5, .51) < 1.1 * peak(x, .4, .5), "quintet, RELEASE off, 60 ms on", rms(x, .56, .58) / rms(x, .3, .5), "under .03, and no click"); }
+    // B at audio rate on A's pitch: with both on the key, everything stays on its harmonics, and a great deal more of them
+    { M s = open; s["saw_a"] = 0; s["pulse_a"] = 1; s["saw_b"] = 0; s["tri_b"] = 1; s["fine"] = 0; s["cutoff"] = 24000; const Wave a = play("quintet", s, { { 0, 1.2, 220 } }, 1.2); s["poly_b"] = 1; s["poly_freq_a"] = 1; const Wave b = play("quintet", s, { { 0, 1.2, 220 } }, 1.2);
+      auto bright = [](const Wave& x) { double d = 0, e = 0; for (size_t i = size_t(.3 * SR); i < x.size(); ++i) { d += (x[i] - x[i - 1]) * (x[i] - x[i - 1]); e += x[i] * x[i]; } return std::sqrt(d / e) * SR / 2 / PI; };
+      check(bright(b) > 1.3 * bright(a), "quintet, POLY-MOD from B at 220 Hz: brighter by", bright(b) / bright(a), "over 1.3"); }
+    { M s = open; s["mix_a"] = 0; s["resonance"] = 1; s["cutoff"] = 300; s["poly_env"] = .5f; s["poly_filter"] = 1; s["attack"] = .001f; s["decay"] = 30; s["sustain"] = 1; const double f = loudest(play("quintet", s, { { 0, 2, 220 } }, 2), 1, 2, 1200, 2400); check(std::fabs(std::log2(f / 300) - 2.5) < .1, "quintet, half of POLY-MOD's envelope moves the filter by octaves", std::log2(f / 300), "2.5: chosen, five at the top"); }
+    { M s = open; s["lfo"] = 6; s["wheel"] = 1; double t[2]; for (int v = 0; v < 2; ++v) { const Wave x = play("quintet", s, { { .1 + .137 * v, 2, 440 } }, 2, {}, 0, v); double best = 0, at = 0; for (double q = 1; q < 1.166; q += .002) { const double p = tone(x, q, q + .03, 440 * std::exp2(.69)); if (p > best) { best = p; at = q; } } t[v] = at; } const double d = std::fabs(t[0] - t[1]); check(std::min(d, 1 / 6. - d) < .008, "quintet, two voices struck apart, their vibratos apart by s", std::min(d, 1 / 6. - d), "0: one LFO"); }
+    for (float res : { 0.f, .5f, .9f }) for (int old = 0; old < 2; ++old) { M s = { { "resonance", res }, { "old", float(old) }, { "volume", 1 }, { "mix_a", 1 }, { "mix_b", 1 } }; const Wave y = play("quintet", s, { { 0, .5, 65.4 } }, .5); std::printf("     res %.1f old %d: peak %.3f rms %.3f\n", res, old, peak(y, 0, .5), rms(y, 0, .3)); }
+}
 void boom() {
     const char* const R = "the maker's table";
     { const Wave x = drum(DR_KICK808); near("boom kick, its pitch in the fourth cycle, Hz", cycle(x, 3), 53, .1, "48 to 58 in the paper, 56 in the table"); check(cycle(x, 0) > cycle(x, 12), "boom kick, its pitch falls as it dies, Hz", cycle(x, 0) - cycle(x, 12), "over 0"); near("boom kick, decay in the middle, ms", t20(x), 300, .15, R); }
@@ -179,7 +211,7 @@ void club() {
 
 int main(int argc, char** argv) {
     const char* only = argc > 1 ? argv[1] : "";
-    const std::pair<const char*, void (*)()> all[] = { { "silverfish", silverfish }, { "walnut", walnut }, { "boom", boom }, { "club", club } };
+    const std::pair<const char*, void (*)()> all[] = { { "silverfish", silverfish }, { "walnut", walnut }, { "quintet", quintet }, { "boom", boom }, { "club", club } };
     for (const auto& t : all) if (std::strstr(t.first, only)) t.second();
     std::printf(failures ? "%d FAILED\n" : "all as published\n", failures);
     return failures ? 1 : 0;

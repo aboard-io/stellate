@@ -44,6 +44,30 @@ def walnut(r, at)
   return c
 end
 
+# five voices taken in turn, each keeping what it was doing; with unison all five are on the one key
+def quintet(r, at)
+  let c = classic(r, "quintet", "QUINTET", at, ["cutoff", "resonance", "env_amount", "wheel", "bend", "poly_env", "poly_b", "lfo", "freq_a", "width_a", "glide", "mix_b"], 6000)
+  let one = has(at, "unison")
+  if one
+    track.mode v=1
+  else
+    track.mode v=0
+  end
+  keys_play({glide: 0, glideMode: 0, keep: 1, priority: 1, again: 0, voices: 5})
+  return c
+end
+
+# chords written the short way, each [step, steps long, [semitones over ROOT]]
+def chords(root, rows)
+  let out = []
+  for c in rows
+    for n in c[2]
+      push(out, {s: c[0], n: root + n, l: c[1], v: 96})
+    end
+  end
+  return out
+end
+
 # a line written the short way: a string of steps, each a note's semitones over ROOT, "." a rest, "-" the last note held on;
 # a "!" after it is an accent, a "/" a slide into it: "0 0/ 12! . 3 -". A plain note is held 58% of its step, one slid from
 # until the next
