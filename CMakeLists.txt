@@ -22,7 +22,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Json.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp
   src/stellate88/Fx.cpp src/stellate88/FxPack.cpp src/stellate88/Doomed.cpp src/stellate88/FxLib.cpp src/stellate88/Engine.cpp src/stellate88/Studio.cpp
   src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Glottis.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
-  src/stellate88/Harmony.cpp src/stellate88/Mangles.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
+  src/stellate88/Harmony.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
   src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp src/stellate88/Bbd.cpp src/stellate88/Spatial.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
   src/stellate88/Prof.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Reverb.cpp src/stellate88/Remix.cpp src/stellate88/Eq.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartEq.cpp src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp
@@ -557,6 +557,10 @@ add_test(NAME s88subseq COMMAND s88subseq WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(s88subrules tests/s88subrules.cpp)
 target_link_libraries(s88subrules PRIVATE s88_engine)
 add_test(NAME s88subrules COMMAND s88subrules WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+add_executable(s88life tests/s88life.cpp) # LIFE SUBs (19.2): the same pictures as the screen's machine, played and played again
+target_link_libraries(s88life PRIVATE s88_engine)
+target_compile_definitions(s88life PRIVATE S88_LIFE_FIXTURE="${CMAKE_SOURCE_DIR}/tests/fixtures/life.json")
+add_test(NAME s88life COMMAND s88life WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 # the music driver (section 20): tick tables, the SID's waves and tricks
 add_executable(s88driver tests/s88driver.cpp)
 target_link_libraries(s88driver PRIVATE s88_engine)

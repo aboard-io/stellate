@@ -108,16 +108,17 @@ function stepAt(times, t) {
 }
 /** The song as it is written: each section's patterns repeated over its bars, on the grid, with no mangles, chords,
  * swing or chance. [from, to): sixteenths @param {any} song @param {number} from @param {number} to @param {(t:number)=>boolean} [wants] */
-function midiFromSong(song, from, to, wants = () => true) {
+function midiFromSong(song, from, to, wants = () => true, grown = null) {
   const out = /** @type {{name:string, events:any[], t:number}[]} */ ([]);
   (song.tracks || []).forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
     if (tr.mode === 4 || !wants(t)) return;
     const ev = /** @type {any[]} */ ([]), ch = t % 16;
     let at = 0;
-    for (const sec of song.sections || []) {
+    for (const [k, sec] of (song.sections || []).entries()) {
       const len = (sec.bars || 4) * (sec.repeat || 1) * 16, sc = (song.scenes || []).find((/** @type {any} */ x) => x.id === sec.scene), p = sc && sc.pats ? sc.pats[t] : -1, pat = p != null && p >= 0 ? (tr.patterns || [])[p] : null;
       const plen = pat ? Math.max(1, pat.len || 16) : 0;
-      if (pat && !tr.mute) for (let b = 0; b < len; b += plen) for (const n of pat.notes || []) {
+      const made = grown && grown[t] && grown[t][k]; // (a LIFE SUB's: another list each time round)
+      if (pat && !tr.mute) for (let b = 0; b < len; b += plen) for (const n of (made && made[b / plen % made.length]) || pat.notes || []) {
         if (!(n.s < plen) || b + n.s >= len) continue;
         const s = at + b + n.s, e = Math.min(at + len, s + Math.max(0.05, n.l || 1));
         if (s < from || s >= to) continue;
@@ -165,7 +166,7 @@ async function openEngine(factory, roms, rate) {
  * the bars. tail: seconds after the last bar at most, 0 for none (it ends sooner once 0.5 s is under -90 dB).
  * auto: the Studio's automation, [[step, command, ...arguments]] in order
  * @typedef {{song:any, name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, times:ArrayLike<number>, from:number, to:number,
- *   tail?:number, mix?:boolean, stems?:boolean, midi?:''|'played'|'written', pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
+ *   tail?:number, mix?:boolean, stems?:boolean, midi?:''|'played'|'written', grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
 
 /** a file being written: bytes gathered into Blobs as it goes, so a long one need not sit in memory */
 class Writer {
@@ -276,7 +277,7 @@ async function render(eng, job, io = {}) {
     if (residue) kept.push({ sum: true, f: await rest.end(sum, end) });
     stems = { files: kept.map(x => x.f), adds: kept.filter(x => x.sum).map(x => x.f.name), pre: await pre.end(sum, end), rest: restPeak };
   }
-  const T = job.midi ? [{ name: name, events: conductor(times, job.from, job.to, job.meter || { num: 4, den: 4 }) }, ...(job.midi === 'played' ? midiFromEvents(song, evs, rate, times, job.from) : midiFromSong(song, job.from, job.to))] : null;
+  const T = job.midi ? [{ name: name, events: conductor(times, job.from, job.to, job.meter || { num: 4, den: 4 }) }, ...(job.midi === 'played' ? midiFromEvents(song, evs, rate, times, job.from) : midiFromSong(song, job.from, job.to, undefined, job.grown))] : null;
   if (io.progress) io.progress(1);
   return { name, files, stems, midi: T ? midiFile(T) : null, seconds: end / rate, took: (Date.now() - t0) / 1000, rate, format: job.format, late, pdc };
 }

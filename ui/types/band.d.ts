@@ -317,7 +317,7 @@ interface BandSong extends SongData {
 /** a note of a pattern in a band's song: its length and velocity always there (writeMember's; the schema's) */
 type BandPatternNote = Note & { l: number; v: number };
 /** a SUB of a band's pattern */
-interface BandSub { s: number; len: number; lo: number; hi: number; sel?: number; vars: { rep: number; notes: BandPatternNote[] }[] }
+interface BandSub { s: number; len: number; lo: number; hi: number; sel?: number; vars: { rep: number; notes: BandPatternNote[] }[]; type?: SubTypeId; life?: SubLifeData }
 interface BandPattern extends Pattern { notes: BandPatternNote[]; subs?: BandSub[] }
 /** a song with the band's record (after keepBand) */
 type BandBuiltSong = BandSong & { band: BandRecord & BandKept };
@@ -583,7 +583,7 @@ interface BandApi {
   rapBar(bar: number, inn: number, BN: number): BandLineNote[];
   players(list: unknown, steps: number): BandPlayer[];
   membersWanted(ms: BandMembersWanted): number[];
-  notesAtPass(pat: BandPattern, pass: number): BandPatternNote[];
+  notesAtPass(pat: BandPattern, pass: number, at?: { song: any; drum: boolean; before: number }): BandPatternNote[];
   feelOf(name: string | null | undefined): BandFeel;
   NOT_DEVELOP: Record<string, string>;
   // the song's scale, and the chords of its genres

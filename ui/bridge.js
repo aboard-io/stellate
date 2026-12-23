@@ -151,7 +151,7 @@
 // Event "s88status", about 30 times a second, JSON text:
 //   { tracks: n, meters: [n + 1] (the tracks, then the master; peaks, decaying), activity: [n][8] (voice levels), heldNotes: [n][] (gated MIDI pitches),
 //     pool: [n] (each track's slots in use), slots, slotsMax (the machine's, and the pool), stolen: [n] (notes the budget took), prog: [n], transport: {playing, posSteps, bar, rec, mode, metro, bpm}, fill,
-//     playStep: [n], playPass: [n] (the pass of the pattern playing, for its SUBs), cur: [n] (pattern playing), queued: [n] (-1 or the pattern waiting for the bar),
+//     playStep: [n], playPass: [n] (the pass of the pattern playing, for its SUBs), playBefore: [n] (its passes in the song's earlier sections), cur: [n] (pattern playing), queued: [n] (-1 or the pattern waiting for the bar),
 //     tablePos: [n] (each track's first TABLE operator on its most recent voice: [x, y, z], 0..127 along each axis (as pos) of
 //       its set's lattice; before a note, where pos/posY/posZ put it; null on a track without a TABLE operator),
 //     cubePos: [n][4] (each cube operator's place on the newest voice, [x, y, z] 0..127, or null),
@@ -433,7 +433,7 @@ M.playSteps = new Int32Array(MAXT).fill(-1);
 M.POOL = 128;
 M.speechNow = { f1: 500, f2: 1500, k: '', t: -1, word: '', area: [], velum: 0, voice: 0 }; // (area: the singer's tract now, 14.4)
 M.singer = 0; M.glfo = 0;
-M.trackState = Array.from({ length: MAXT }, () => ({ k: 0, pass: 0, queued: -1 }));
+M.trackState = Array.from({ length: MAXT }, () => ({ k: 0, pass: 0, before: 0, queued: -1 }));
 M.voices = []; // the voices live in the engine; see activity and pool
 M.rec = null;
 M.scenePending = -1;
@@ -535,7 +535,7 @@ function onStatus(raw) {
     if (ops.length) { if (M.onEngineOps) M.onEngineOps(ops); else ops.forEach(op => { M.song.tracks[+op.path[1]].cur = op.value; }); }
   }
   st.queued.forEach((q, t) => { M.trackState[t].queued = q; });
-  for (let t = 0; t < MAXT; ++t) M.trackState[t].pass = st.playPass && t < n ? st.playPass[t] || 0 : 0; // (the pass a SUB counts: section 19)
+  for (let t = 0; t < MAXT; ++t) M.trackState[t].pass = st.playPass && t < n ? st.playPass[t] || 0 : 0, M.trackState[t].before = st.playBefore && t < n ? st.playBefore[t] || 0 : 0; // (the pass a SUB counts: section 19)
   for (let t = 0; t < MAXT; ++t) M.tablePos[t] = st.tablePos && t < n ? st.tablePos[t] : null;
   for (let t = 0; t < MAXT; ++t) M.cubePos[t] = st.cubePos && t < n ? st.cubePos[t] : null;
   for (let t = 0; t < MAXT; ++t) M.pathPos[t] = st.pathPos && t < n ? st.pathPos[t] : null;

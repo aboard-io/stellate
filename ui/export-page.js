@@ -65,6 +65,9 @@ function automation(s, from, to, tools) {
   return out.sort((a, b) => a[0] - b[0]);
 }
 
+/** the notes a SUB makes for itself, by track and section, for the MIDI as written */
+const grown = (/** @type {any} */ s) => s.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => s.sections.map((/** @type {any} */ sec, /** @type {number} */ k) => { const sc = s.scenes.find((/** @type {any} */ x) => x.id === sec.scene), p = sc && tr.patterns && tr.patterns[sc.pats[t]]; return p && root.S88SubTypes ? root.S88SubTypes.grown(s, t, p, k) : null; }));
+
 /** @returns {any} the job, or { error } */
 function plan(source, o, tools = root.S88SplHome && root.S88SplHome.automation) {
   const opts = Object.assign({}, DEFAULTS, o), r = rangeOf(source, opts);
@@ -76,7 +79,7 @@ function plan(source, o, tools = root.S88SplHome && root.S88SplHome.automation) 
   const times = Float64Array.from({ length: steps + 1 }, (_, i) => map ? i === steps ? map.secs : map.at(i) : i * 15 / (song.bpm || 120));
   const m = song.meter || {}, den = [1, 2, 4, 8, 16].includes(Math.round(m.den)) ? Math.round(m.den) : 4;
   return { song, name: (song.name || 'Untitled') + (r.name ? ' ' + r.name : ''), rate: opts.rate, format: opts.format, times, from: r.from * 16, to: r.to * 16, tail: opts.tail,
-    mix: !!opts.mix, stems: !!opts.stems, midi: opts.midi || '', meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, auto: automation(song, r.from, r.to, tools) };
+    mix: !!opts.mix, stems: !!opts.stems, midi: opts.midi || '', meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: opts.midi === 'written' ? grown(song) : null, auto: automation(song, r.from, r.to, tools) };
 }
 
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
@@ -114,7 +117,7 @@ async function run(o, io = {}) {
   try {
     let done;
     if (!sound) {
-      const X = root.S88Export, midi = X.midiFile([{ name: X.safe(job.name), events: X.conductor(job.times, job.from, job.to, job.meter) }, ...X.midiFromSong(job.song, job.from, job.to)]);
+      const X = root.S88Export, midi = X.midiFile([{ name: X.safe(job.name), events: X.conductor(job.times, job.from, job.to, job.meter) }, ...X.midiFromSong(job.song, job.from, job.to, undefined, job.grown)]);
       done = X.packed({ name: X.safe(job.name), files: [], stems: null, midi, seconds: job.times[job.to] - job.times[job.from], took: 0 }, job);
     } else {
       await carry(job);

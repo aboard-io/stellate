@@ -39,6 +39,7 @@ Table: Commands on this page
 | [`sub.dissolve`](#sub-dissolve) | Removes a SUB and keeps the version that is shown as ordinary notes. |
 | [`sub.dupVar`](#sub-dupvar) | Copies the version that is shown, puts the copy after it and shows the copy. |
 | [`sub.group`](#sub-group) | Puts notes of a SUB in a group, or changes how a group picks. |
+| [`sub.life`](#sub-life) | Sets how a LIFE SUB grows and how its cells become notes. |
 | [`sub.line`](#sub-line) | Draws a line from one note of a SUB to another. |
 | [`sub.move`](#sub-move) | Moves the box of a SUB. |
 | [`sub.moveVar`](#sub-movevar) | Moves a version to another place in the order in which the versions play. |
@@ -46,6 +47,7 @@ Table: Commands on this page
 | [`sub.rep`](#sub-rep) | Sets how many times a version plays before the next one takes its turn. |
 | [`sub.resize`](#sub-resize) | Changes the steps and rows that a SUB covers. |
 | [`sub.show`](#sub-show) | Shows a version of a SUB in the pattern, so that you can hear and edit it. |
+| [`sub.type`](#sub-type) | Changes what makes the notes of a SUB. |
 | [`sub.ungroup`](#sub-ungroup) | Takes a group of a SUB apart. |
 | [`sub.unline`](#sub-unline) | Takes away the line between two notes of a SUB, or every line to a note. |
 
@@ -626,16 +628,17 @@ See also: [`sub.addVar`](cmd-select.md#sub-addvar), [`sub.dissolve`](cmd-select.
 ## sub.dissolve
 
 ```text
-sub.dissolve k=WHOLE
+sub.dissolve k=WHOLE [g=WHOLE]
 ```
 
-Removes a SUB and keeps the version that is shown as ordinary notes. The other versions are lost.
+Removes a SUB and keeps the version that is shown as ordinary notes. The other versions are lost. A LIFE SUB leaves one of its pictures.
 
 Table: Arguments of sub.dissolve
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0. |
+| `g` | whole number | No |  |  | The picture of a LIFE SUB to keep, counted from 0. |
 
 ```spl alone
 track.select t=2
@@ -712,10 +715,56 @@ song.tracks[2].patterns[0].notes[0].group: added 1
 song.tracks[2].patterns[0].notes[0].place: added 1
 song.tracks[2].patterns[0].notes[1].group: added 1
 song.tracks[2].patterns[0].notes[1].place: added 2
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`sub.ungroup`](cmd-select.md#sub-ungroup), [`sub.line`](cmd-select.md#sub-line), [`sub.add`](cmd-select.md#sub-add).
+
+## sub.life
+
+```text
+sub.life k=WHOLE [rule=TEXT] [shape=TEXT] [cells=LIST] [seed=WHOLE] [fill=WHOLE] [wrap=WHOLE] [end=TEXT] [every=WHOLE] [step=WHOLE] [keys=TEXT] [most=WHOLE] [join=WHOLE] [v=WHOLE] [flat=WHOLE] [fresh=WHOLE]
+```
+
+Sets how a LIFE SUB grows and how its cells become notes. A SUB of another type becomes a LIFE SUB. The cells make a new picture each time the pattern comes round.
+
+Table: Arguments of sub.life
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0. |
+| `rule` | string | No |  |  | A rule by its name, as `CONWAY`, or as text, as `B3/S23` or `W30`. |
+| `shape` | string | No |  |  | A first picture by its name, as `glider`. |
+| `cells` | list | No |  |  | The first picture: each cell is its column + 256 times its row, from the lowest. |
+| `seed` | whole number | No |  |  | A number that gives a random first picture, 0 to 999999. |
+| `fill` | whole number | No |  |  | How full a random picture is, in percent. |
+| `wrap` | whole number | No |  |  | 1 joins the edges, 0 makes them walls. |
+| `end` | string | No |  |  | What happens when the picture dies or settles: AGAIN, NEW or HOLD. |
+| `every` | whole number | No |  |  | How many times round a picture lasts, 1 to 16. |
+| `step` | whole number | No |  |  | The steps a cell takes, 1 to 16. |
+| `keys` | string | No |  |  | SCALE, FIVE for five notes of it, or ALL. |
+| `most` | whole number | No |  |  | The most notes at once, 1 to 16. |
+| `join` | whole number | No |  |  | 1 makes one long note of cells side by side. |
+| `v` | whole number | No |  |  | The velocity, 1 to 127. |
+| `flat` | whole number | No |  |  | 1 makes older cells as loud as new ones. |
+| `fresh` | whole number | No |  |  | 1 plays only the cells that are new in this picture. |
+
+Errors: `sub.life REFUSED` when the rule or the shape is not known.
+
+> **Note:** The pictures count from the start of the song, so every play and every export has the same notes.
+
+```spl alone
+track.select t=2
+sub.add s=0 len=16 lo=48 hi=72
+sub.life k=0 rule="CONWAY" shape="glider" keys="FIVE"
+```
+
+```result
+song.tracks[2].patterns[0].subs[0].life: added a map
+song.tracks[2].patterns[0].subs[0].type: added "LIFE"
+```
+
+See also: [`sub.type`](cmd-select.md#sub-type), [`sub.dissolve`](cmd-select.md#sub-dissolve), [`sub.add`](cmd-select.md#sub-add).
 
 ## sub.line
 
@@ -752,6 +801,7 @@ sub.line k=0 from=[0, 60] to=[4, 64]
 song.tracks[2].patterns[0].notes[0].id: added 1
 song.tracks[2].patterns[0].notes[1].p: was 100, now 0
 song.tracks[2].patterns[0].notes[1].lines: added [{"from":1,"when":"PLAYS","then":"PLAY"}]
+song.tracks[2].patterns[0].subs[0].type: added "LINKS"
 ```
 
 See also: [`sub.unline`](cmd-select.md#sub-unline), [`sub.group`](cmd-select.md#sub-group), [`sub.add`](cmd-select.md#sub-add).
@@ -938,6 +988,41 @@ song.tracks[2].patterns[0].subs[0].vars[0].notes length: was 1, now 0
 ```
 
 See also: [`sub.pick`](cmd-select.md#sub-pick), [`sub.addVar`](cmd-select.md#sub-addvar), [`sub.dissolve`](cmd-select.md#sub-dissolve).
+
+## sub.type
+
+```text
+sub.type k=WHOLE type=TEXT
+```
+
+Changes what makes the notes of a SUB. NOTES plays variants in turn, LINKS lets some notes decide which others play, and LIFE grows them by a rule.
+
+Table: Arguments of sub.type
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0. |
+| `type` | string | Yes |  |  | NOTES, LINKS or LIFE. |
+
+Errors: `sub.type REFUSED` when there is no such type or no such SUB.
+
+> **Note:** A SUB that goes back to an earlier type has its variants and its rule again. Going to NOTES takes the lines and groups away.
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60}, {s: 4, n: 64}]
+sub.add s=0 len=16 lo=60 hi=72
+sub.type k=0 type="LIFE"
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 2, now 0
+song.tracks[2].patterns[0].subs[0].vars[0].notes length: was 0, now 2
+song.tracks[2].patterns[0].subs[0].life: added {"rule":"B1357/S1357","cells":[0,516]}
+song.tracks[2].patterns[0].subs[0].type: added "LIFE"
+```
+
+See also: [`sub.life`](cmd-select.md#sub-life), [`sub.line`](cmd-select.md#sub-line), [`sub.add`](cmd-select.md#sub-add).
 
 ## sub.ungroup
 

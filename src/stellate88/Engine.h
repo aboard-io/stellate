@@ -188,6 +188,7 @@ struct Status {
     int bar = 0;
     int playStep[numTracks] = {}, cur[numTracks] = {}, queued[numTracks] = {};
     int playPass[numTracks] = {}; // the pass of the pattern playing (its SUBs' variants: section 19)
+    int playBefore[numTracks] = {}; // and its passes in the song's earlier sections (a LIFE SUB's: 19.2)
     char speechK[4] = {}, speechWord[32] = {};
     float speechF1 = 500, speechF2 = 1500;
     float speechArea[44] = {}, speechVelum = 0, speechVoice = 0; // the singer's tract now (14.4: areas in cm2, glottis to lips), the velum, the voicing
@@ -668,11 +669,11 @@ private:
     // pat: a STEP's pattern; an ON's sound + 1 (0: the track's). u, ut, lead: a sung note's syllable, the track whose
     // words it is in, its consonants' lead (NoteEv). chord: a STEP's (root | tones << 4)
     // layer: an ON or OFF for a MANGLE operator's layer (-1 the track's own)
-    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; int16_t x = -1; }; // (len: a STEP's length, in sixteenths)
+    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; int16_t x = -1; int32_t before = 0; }; // (len: a STEP's length, in sixteenths)
     static constexpr int maxPending = 4096;
     Pending pend[maxPending];
     int numPending = 0;
-    struct Due { int off; uint8_t type; int8_t t; uint8_t note, vel, flags; double pos; int16_t pat, local; int32_t pass; int16_t u, lead; int8_t ut, layer; uint16_t chord; float len; int seq; int16_t x; }; // (seq: its place as taken, which orders events at one position)
+    struct Due { int off; uint8_t type; int8_t t; uint8_t note, vel, flags; double pos; int16_t pat, local; int32_t pass; int16_t u, lead; int8_t ut, layer; uint16_t chord; float len; int seq; int16_t x; int32_t before; }; // (seq: its place as taken, which orders events at one position)
     Due due[maxPending];
 
     // buffers

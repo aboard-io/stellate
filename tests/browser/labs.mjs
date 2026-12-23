@@ -31,9 +31,13 @@ try {
   await p.getByRole('button', {name: 'Undo the last stroke'}).click(); assert.equal(await runtime(r => r.vis.paintGrid.join()), was);
 
   // the play studios: still until PLAY
-  await open('life'); await p.locator('.lab-life-cell').first().focus(); await press('ArrowRight', 'ArrowDown', 'Space');
-  assert.equal(await runtime(r => r.life.grid[1][1]), true); assert.equal(await runtime(r => r.life.playing), false);
-  await p.getByText('PLAY GRID').click(); await p.waitForFunction(() => window.S88StudioLabs.runtime.life.step > 1); await p.getByText('STOP GRID').click();
+  const life = f => p.evaluate(`(${f})(window.S88LifeLab.runtime)`);
+  await open('life'); await p.locator('.lf-board').focus(); await press('ArrowRight', 'ArrowUp', 'Space');
+  assert.equal(await life(r => r.life.cells.includes(1 + 256)), true, 'Space makes a cell'); assert.equal(await life(r => r.playing), false);
+  await p.getByText('PLAY GRID').click(); await p.waitForFunction(() => window.S88LifeLab.runtime.step > 1); await p.getByText('STOP GRID').click(); assert.equal(await life(r => r.step), -1);
+  await p.getByText('GROW').click(); assert.equal(await life(r => r.gen), 1);
+  await p.getByRole('radio', {name: 'LINES', exact: true}).click(); await p.getByRole('radio', {name: 'RULE 110', exact: true}).click(); assert.equal(await life(r => r.life.rule), 'W110');
+  await p.getByRole('radio', {name: 'YOURS', exact: true}).click(); await p.getByRole('textbox', {name: 'The rule as text'}).fill('b36s23'); await press('Enter'); assert.equal(await life(r => r.life.rule), 'B36/S23');
   await open('gravity'); const balls = () => runtime(r => JSON.stringify(r.gravity.balls.map(b => [b.x, b.y]))), first = await balls();
   await p.waitForTimeout(300); assert.equal(await balls(), first, 'the balls wait for PLAY'); await p.locator('.lab-stage').focus(); await press('ArrowUp', 'Space'); assert.equal(await runtime(r => r.gravity.balls.length), 4);
   await open('garden'); await p.locator('.lab-stage').focus(); await press('ArrowUp', 'ArrowUp', 'Space'); assert.equal(await runtime(r => r.garden.items.length), 5);

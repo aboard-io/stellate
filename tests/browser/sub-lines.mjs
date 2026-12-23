@@ -13,7 +13,7 @@ const press=async(p,name)=>{await p.locator('.ne-subs-dock').getByRole('button',
 const drag=async(p,ids)=>{const at=async i=>{const r=await p.locator(`.nl-hit[data-i="${i}"]`).boundingBox();return[r.x+r.width/2,r.y+r.height/2];};const pts=[];for(const i of ids)pts.push(await at(i));await p.mouse.move(...pts[0]);await p.mouse.down();for(const q of pts.slice(1))await p.mouse.move(...q,{steps:8});await p.mouse.up();await p.waitForTimeout(250);};
 try {
   let p=await open(); const named=async()=>(await pattern(p)).notes;
-  await press(p,'Let some notes decide which others play'); assert.equal(await p.locator('.nl-hit').count(),4,'each note can be chosen');
+  await press(p,'LINKS'); assert.equal(await p.locator('.nl-hit').count(),4,'each note can be chosen');
   await drag(p,[0,1]); let n=await named(); assert.deepEqual(n[1].lines,[{from:n[0].id,when:'PLAYS',then:'PLAY'}]); assert.equal(n[1].p,0,'it waits for the line'); assert.equal(await p.locator('.nl-line.is-play').count(),1);
   await press(p,'STOP'); await p.locator('.nl-hit[data-i="0"]').click(); assert.equal(await p.locator('.nl-hit.is-from').count(),1); await p.locator('.nl-hit[data-i="2"]').click(); await p.waitForTimeout(200);
   n=await named(); assert.deepEqual(n[2].lines,[{from:n[0].id,when:'PLAYS',then:'STOP'}],'two clicks'); assert.equal(n[2].p,100,'it still plays by itself');
@@ -28,7 +28,7 @@ try {
   if(shots) await p.screenshot({path:shots+'/group.png'});
   await press(p,'Back to the notes'); assert.equal(await p.locator('.nl-hit').count(),0); assert.equal(await p.locator('.nl-turn').count(),1,'still drawn'); assert.equal(await p.evaluate(()=>S88SplHome.ui.editor.tool),'draw');
   await p.evaluate(()=>S88Doc.undo()); await p.waitForTimeout(200); assert.deepEqual((await pattern(p)).groups,[{how:'IN TURN',n:1}],'one step of undo'); await p.context().close();
-  p=await open(true); await press(p,'Let some notes decide which others play'); await p.locator('.nl-hit[data-i="0"]').tap(); await p.locator('.nl-hit[data-i="1"]').tap(); await p.waitForTimeout(200); assert.equal((await pattern(p)).notes[1].lines.length,1,'two taps on a phone');
+  p=await open(true); await press(p,'LINKS'); await p.locator('.nl-hit[data-i="0"]').tap(); await p.locator('.nl-hit[data-i="1"]').tap(); await p.waitForTimeout(200); assert.equal((await pattern(p)).notes[1].lines.length,1,'two taps on a phone');
   if(shots) await p.screenshot({path:shots+'/lines-phone.png'});
   assert(await p.locator('.ne-lines-dock').getByRole('button',{name:'Back to the notes'}).evaluate(e=>{const r=e.getBoundingClientRect();return r.right<=innerWidth&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e||e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'DONE can be reached on a phone');
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); assert.deepEqual(errors,[]); console.log('sub-lines: ok');

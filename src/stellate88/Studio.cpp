@@ -1513,6 +1513,8 @@ std::string Studio::statusJson(bool withTape) const {
     for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.playStep[t]); }
     o += "],\"playPass\":[";
     for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.playPass[t]); }
+    o += "],\"playBefore\":[";
+    for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.playBefore[t]); }
     o += "],\"cur\":[";
     for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.cur[t]); }
     o += "],\"queued\":[";

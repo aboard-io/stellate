@@ -561,14 +561,24 @@ The commands `mod.add`, `mod.src`, `mod.dst`, `mod.amt`, `mod.via` and `mod.remo
 
 ## 19. SUBs
 
-A SUB is a box on a pattern's grid, some steps long and some keys tall. It holds up to 16 variants of the notes inside it and plays them in turn, so an eight bar line can live in a one bar pattern.
+A SUB is a box on a pattern's grid, some steps long and some keys tall. Its type says what makes the notes in it.
+
+| `type` | What plays |
+| --- | --- |
+| NOTES | up to 16 variants, in turn, so an eight bar line can live in a one bar pattern. It is the type when none is given |
+| LINKS | the same, and lines and groups let some notes decide which others play ([19.1](#191-lines-and-groups)) |
+| LIFE | cells that live by a rule, a new picture each time round ([19.2](#192-life)) |
+
+The list of types is `ui/os/doc/sub-types.js`. The schema, the edits, the commands, the REPL and the note editor all read it, and its header says how to add one. A SUB that becomes another type and then goes back has everything it had.
 
 | Field | Range | Meaning |
 | --- | --- | --- |
 | `s`, `len` | 0 to 255, 1 to 256 | where it starts and how many steps |
 | `lo`, `hi` | 0 to 127 | its keys; the pads on a drum track |
 | `sel` | 0 to 15 | the variant shown on the grid |
+| `type` | NOTES, LINKS, LIFE | what makes its notes |
 | `vars` | 1 to 16 | each a `rep` of 1 to 16 and its `notes`, placed from the box's corner |
+| `life` | | the settings of LIFE. They stay while the SUB is of another type |
 | `panel` | | an SPL panel kept with the box |
 
 A pattern has up to eight, and they may not overlap. The shown variant's notes are the pattern's own notes. The others are kept in the SUB.
@@ -579,7 +589,7 @@ The notes then go on in this order: chance, condition, ratchet, the velocity lan
 
 ### 19.1 Lines and groups
 
-In a variant, notes can decide which other notes play. This is after the chance sequencers of the kind of Stochas, written from what they do.
+In a variant of a LINKS SUB, notes can decide which other notes play. Drawing a line in a NOTES SUB makes it LINKS. This is after the chance sequencers of the kind of Stochas, written from what they do.
 
 A note may have these fields. They count only inside a SUB.
 
@@ -618,11 +628,53 @@ The dice come from the song's seed and the step the pass starts on. The same son
 
 The engine reads them in `rulesFor` (`Model.cpp`) and decides them in `rulePass` (`Mangles.cpp`). The editor is `ui/kit/sub-lines.js`. The tests are `tests/s88subrules.cpp`, `tests/sub-lines.test.mjs` and `tests/browser/sub-lines.mjs`.
 
-### 19.2 Commands
+### 19.2 LIFE
+
+A LIFE SUB has a cellular automaton in its box. Its rows are the keys of the box that are in the song's scale, and its columns are the steps. On a drum track the rows are the pads. A live cell is a note. The automaton makes its next picture each time the pattern comes round.
+
+`life` has these fields. Only `rule` is needed.
+
+| Field | Range | Default | Meaning |
+| --- | --- | --- | --- |
+| `rule` | text | B3/S23 | the rule, in the forms below |
+| `cells` | a list | | the first picture, each cell its column + 256 times its row + 65536 times its state. State 0 is the usual one, and row 0 is the lowest key |
+| `seed`, `fill` | 0 to 999999, 0 to 100 | 1, 30 | without `cells`, the dice and how full the first picture is, in percent |
+| `wrap` | 0 or 1 | 1 | the edges meet |
+| `end` | AGAIN, NEW, HOLD | AGAIN | when the picture dies or settles: from the first picture, from another random one, or stay |
+| `every` | 1 to 16 | 1 | the times round a picture lasts |
+| `step` | 1 to 16 | 1 | the steps a column takes |
+| `keys` | SCALE, FIVE, ALL | SCALE | the scale, five of its notes, or every key |
+| `most` | 1 to 16 | 4 | notes at once. Of more, those spread widest play |
+| `join` | 0 or 1 | 1 | cells side by side are one long note |
+| `v`, `flat` | 1 to 127, 0 or 1 | 100, 0 | the velocity, and whether older cells are as loud as new ones |
+| `fresh` | 0 or 1 | 0 | only cells that were just born sound |
+
+| Rule | What it is |
+| --- | --- |
+| `B3/S23` | born with 3 neighbours of 8, stays with 2 or 3. `B2/S/C3` has 3 states: a cell that dies fades first |
+| `LTL 2 S6-9 B4-5` | the same with neighbours up to 2 cells away, and ranges |
+| `W30`, `W150R`, `T777` | one line of cells that grows along the steps: an elementary rule, one with two steps of memory, one of three states |
+| `CYC 6 1`, `CYC 5 1 N` | a wheel of states. N counts the four cells beside it only |
+| `FLOW 24` | levels that rise to 255 and spill |
+| `WIRE` | Wireworld: state 3 is wire, 1 a pulse, 2 its tail |
+| `ANT RL 1`, `TUR 131131121010` | ants that turn by the colour under them |
+| `BLOCK` and 16 digits | blocks of two by two cells, changed by a table |
+| `SAND`, `FIRE 6 4` | a sandpile, a forest fire |
+
+A named list of 56 is `RULES` in `ui/os/music/automata.js`.
+
+The picture comes from how many times the pattern has played since the start of the song, counted through the sections before. So a section goes on where the last one stopped, a play from the middle has the picture it would have, and an export has the same notes as a play. A track with a FREE clock counts from its section.
+
+A settled picture is one that stays the same, or goes round in a short circle, for 12 pictures.
+
+The engine has the same automata in `src/stellate88/Life.cpp`. `tools/life_fixture.mjs` writes runs of every rule to `tests/fixtures/life.json`, and `tests/automata.test.mjs` and `tests/s88life.cpp` hold both to them, picture by picture and note by note. The settings are `ui/os/doc/sub-life.js`, the editor `ui/kit/life.js`, and LifeLab `ui/life-lab.js`. The other tests are `tests/sub-types.test.mjs` and `tests/browser/sub-life.mjs`.
+
+### 19.3 Commands
 
 | Commands | For |
 | --- | --- |
-| `sub.add`, `sub.resize`, `sub.move`, `sub.dissolve` | the box; dissolving leaves the shown notes |
+| `sub.add`, `sub.resize`, `sub.move`, `sub.dissolve` | the box; dissolving leaves the shown notes, or picture `g` of a LIFE SUB |
+| `sub.type`, `sub.life` | its type, and the settings of LIFE |
 | `sub.addVar`, `sub.dupVar`, `sub.delVar`, `sub.moveVar`, `sub.rep` | its variants |
 | `sub.pick`, `sub.show` | which box and which variant is in hand |
 

@@ -6,6 +6,7 @@
 (function (root) {
 'use strict';
 const NM = () => root.S88Names || require('./names.js'); // (what a new scene is called: names.js)
+const TYPES = root.S88SubTypes || require('./sub-types.js'); // (the types of SUB)
 /** @param {any} M the model (model.js): its lists and limits */
 function build(M) {
   const S = /** @type {S88SchemaApi} */ ({});
@@ -184,7 +185,8 @@ function build(M) {
   const panelInt = int(Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, 0);
   const panelControl = obj({ key: str(64, ''), value: either(panelInt, arr(bit(0), 1, 12), str(24, '')) });
   const subPanel = obj({ src: str(20000, ''), controls: arr(panelControl, 0, 16), input: arr(int(0, 167772159, 0), 0, 4096) }, { req: ['src', 'controls'] });
-  S.sub = obj({ panel: subPanel, s: int(0, 255, 0), len: int(1, 256, 1), lo: int(0, 127, 0), hi: int(0, 127, 127), sel: int(0, 15, 0), vars: arr(S.subVar, 1, 16) }, { req: ['s', 'len', 'lo', 'hi', 'vars'] });
+  // type: what makes its notes, and that type's own field (sub-types.js)
+  S.sub = obj({ ...TYPES.fields({ obj, arr, int, num, bit, str, oneOf }), panel: subPanel, s: int(0, 255, 0), len: int(1, 256, 1), lo: int(0, 127, 0), hi: int(0, 127, 127), sel: int(0, 15, 0), vars: arr(S.subVar, 1, 16) }, { req: ['s', 'len', 'lo', 'hi', 'vars'] });
   S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 8), name: str(16, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8) }, { req: ['name', 'len', 'notes'] });
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;

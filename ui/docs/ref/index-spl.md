@@ -2196,6 +2196,7 @@ This index lists every function, library function, command and block word of SPL
 - [sub.dissolve](cmd-select.md#sub-dissolve), Selection commands
 - [sub.dupVar](cmd-select.md#sub-dupvar), Selection commands
 - [sub.group](cmd-select.md#sub-group), Selection commands
+- [sub.life](cmd-select.md#sub-life), Selection commands
 - [sub.line](cmd-select.md#sub-line), Selection commands
 - [sub.move](cmd-select.md#sub-move), Selection commands
 - [sub.moveVar](cmd-select.md#sub-movevar), Selection commands
@@ -2203,6 +2204,7 @@ This index lists every function, library function, command and block word of SPL
 - [sub.rep](cmd-select.md#sub-rep), Selection commands
 - [sub.resize](cmd-select.md#sub-resize), Selection commands
 - [sub.show](cmd-select.md#sub-show), Selection commands
+- [sub.type](cmd-select.md#sub-type), Selection commands
 - [sub.ungroup](cmd-select.md#sub-ungroup), Selection commands
 - [sub.unline](cmd-select.md#sub-unline), Selection commands
 - [subway_map](lib-sdk.md#subway-map), The sdk library

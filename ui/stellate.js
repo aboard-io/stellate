@@ -3547,7 +3547,8 @@ function barsOfTrack(song, K, t) {
     const chordAtBeat = b => { if (!pr || !pr.chords.length) return null; const total = pr.chords.reduce((a, c) => a + c.beats, 0); let x = mod(b, total); for (const c of pr.chords) { if (x < c.beats - 1e-9) return c; x -= c.beats; } return pr.chords[pr.chords.length - 1]; };
     const home = pr ? chordRoot(pr.home || pr.chords[0], song.key, song.scale) : null;
     const start = f.start * BN, steps = f.bars * BN;
-    for (let o = 0; o < steps; o += pat.len) B.notesAtPass(pat, Math.round(o / pat.len)).forEach(n => {
+    const at = { song, drum: tr.mode === 3, before: (pat.subs || []).some(u => u.life) && root.S88Edits ? root.S88Edits.playsBefore(/** @type {any} */ (song), t, si) : 0 };
+    for (let o = 0; o < steps; o += pat.len) B.notesAtPass(pat, Math.round(o / pat.len), at).forEach(n => {
       if (o + n.s >= steps) return;
       const abs = start + o + n.s, bar = Math.floor(abs / BN);
       let pitch = n.n;
@@ -4521,10 +4522,12 @@ function wordsOfBuild(out, g, gx, units, o) {
 }
 
 // a pattern's notes on a pass of it: each SUB's variant for the pass in place of the notes in its box (the engine's buildBar)
-B.notesAtPass = (pat, pass) => {
+// at: {song, drum, before (its passes in the sections before)}, for a SUB that makes its own notes
+B.notesAtPass = (pat, pass, at) => {
   const subs = pat.subs || []; if (!subs.length) return pat.notes;
   let notes = pat.notes;
   subs.forEach(u => {
+    const own = root.S88SubTypes && root.S88SubTypes.of(u); if (own && own.own) { notes = notes.concat(own.notes(at && at.song, !!(at && at.drum), u, ((at && at.before) || 0) + pass)); return; }
     const tot = u.vars.reduce((a, v) => a + (v.rep || 1), 0); let k = tot > 0 ? pass % tot : 0, vi = 0;
     for (let i = 0; i < u.vars.length; ++i) { if (k < (u.vars[i].rep || 1)) { vi = i; break; } k -= u.vars[i].rep || 1; }
     if (vi === (u.sel || 0)) return;

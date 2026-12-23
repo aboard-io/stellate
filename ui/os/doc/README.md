@@ -23,6 +23,9 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
   - Tracks, patterns, scenes, sections, subs, variants, mangles, lanes and notes, e.g. `addTrack`, `removeTrack`,
     `moveSection`, `addSub` ...
   - `keyRemap`: a hook the desk's logic fills, for a key's remap when tracks move.
+- **`S88SubTypes`**: the types of SUB (NOTES, LINKS, LIFE), one entry each. Its header says how to add one.
+  - `ids`, `get(id)`, `of(sub)`, `fields(builders)` (for the schema). `S88Edits.setSubType` changes a SUB's type.
+- **`S88SubLife`**: a LIFE SUB: its rows and columns, its pictures as notes (`notesOf`), its settings kept to their ranges.
 - **`S88Names`**: names the machine gives: scenes (`sceneNames`), copies (`copyName`), `nameFor`.
 - **`S88Fold`**: a pattern folded to the notes it plays (`notes`, `len`).
 - **`S88SongSpl`**: a song as an SPL script.
@@ -36,6 +39,8 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - `ops.js`
 - `names.js`
 - `fold.js`
+- `sub-life.js`
+- `sub-types.js`
 - `schema.js`
 - `edits.js`
 - `store.js`

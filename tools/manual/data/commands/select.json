@@ -125,6 +125,22 @@
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.set idxs=[1, 3]\nsel.velocity v=60",
    "see": ["sel.field", "step.velocity"]
   },
+  "sub.type": {
+   "about": "Changes what makes the notes of a SUB. NOTES plays variants in turn, LINKS lets some notes decide which others play, and LIFE grows them by a rule.",
+   "args": { "k": "The SUB, counted from 0", "type": "NOTES, LINKS or LIFE" },
+   "notes": "A SUB that goes back to an earlier type has its variants and its rule again. Going to NOTES takes the lines and groups away.",
+   "errors": "`sub.type REFUSED` when there is no such type or no such SUB",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60}, {s: 4, n: 64}]\nsub.add s=0 len=16 lo=60 hi=72\nsub.type k=0 type=\"LIFE\"",
+   "see": ["sub.life", "sub.line", "sub.add"]
+  },
+  "sub.life": {
+   "about": "Sets how a LIFE SUB grows and how its cells become notes. A SUB of another type becomes a LIFE SUB. The cells make a new picture each time the pattern comes round.",
+   "args": { "k": "The SUB, counted from 0", "rule": "A rule by its name, as `CONWAY`, or as text, as `B3/S23` or `W30`", "shape": "A first picture by its name, as `glider`", "cells": "The first picture: each cell is its column + 256 times its row, from the lowest", "seed": "A number that gives a random first picture, 0 to 999999", "fill": "How full a random picture is, in percent", "wrap": "1 joins the edges, 0 makes them walls", "end": "What happens when the picture dies or settles: AGAIN, NEW or HOLD", "every": "How many times round a picture lasts, 1 to 16", "step": "The steps a cell takes, 1 to 16", "keys": "SCALE, FIVE for five notes of it, or ALL", "most": "The most notes at once, 1 to 16", "join": "1 makes one long note of cells side by side", "v": "The velocity, 1 to 127", "flat": "1 makes older cells as loud as new ones", "fresh": "1 plays only the cells that are new in this picture" },
+   "notes": "The pictures count from the start of the song, so every play and every export has the same notes.",
+   "errors": "`sub.life REFUSED` when the rule or the shape is not known",
+   "example": "track.select t=2\nsub.add s=0 len=16 lo=48 hi=72\nsub.life k=0 rule=\"CONWAY\" shape=\"glider\" keys=\"FIVE\"",
+   "see": ["sub.type", "sub.dissolve", "sub.add"]
+  },
   "sub.line": {
    "about": "Draws a line from one note of a SUB to another. The first note then decides whether the second plays.",
    "args": { "k": "The SUB, counted from 0", "v": "The variant, counted from 0. Without it, the one in the grid", "from": "The note that decides, as `[step, key]`", "to": "The note it decides, as `[step, key]`", "when": "PLAYS acts when the first note plays, RESTS when it does not", "then": "PLAY makes the second note play, STOP keeps it silent" },
@@ -172,7 +188,8 @@
    "see": ["sub.addVar", "sub.dissolve"]
   },
   "sub.dissolve": {
-   "about": "Removes a SUB and keeps the version that is shown as ordinary notes. The other versions are lost.",
+   "about": "Removes a SUB and keeps the version that is shown as ordinary notes. The other versions are lost. A LIFE SUB leaves one of its pictures.",
+   "args": { "k": "The SUB, counted from 0", "g": "The picture of a LIFE SUB to keep, counted from 0" },
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsub.add s=12 len=4 lo=0 hi=127\nsub.dissolve k=0",
    "see": ["sub.add", "sub.show"]
   },

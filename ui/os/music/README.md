@@ -99,6 +99,15 @@ Bidirectional ABC 2.2 music notation engine and SMuFL-proportioned vector engrav
 - `engraveLine(parts, opts)`: staves in one line of music, as wide as it needs (or on a grid of equal bars, `barWidth`), with the clefs and the key as a drawing of their own; every note says when it sounds (`data-s0`, `data-s1`, in steps of the song), and `marks` says where each step is. `lineStep(parts, opts)`: the least width of a step on such a grid.
 - `svgFile(abc, opts)`: a score on lines of a page's width, as one SVG file with its font.
 
+## Public API: `S88Automata`
+
+Cellular automata as music, for LifeLab and LIFE SUBs; the engine has the same in `src/stellate88/Life.cpp`.
+
+- `begin({rule, rows, cols, wrap, seed, fill, cells, end})`: a run; `frame(g)` its picture g, `length()` how many before it starts again.
+- `notes(frame, rows, cols, {most, join, v, flat, fresh})`: a picture's notes.
+- `RULES`, `FAMILIES`, `shape(name, rows, cols, rule)`, `shapesFor(rule)`: what there is to choose from.
+- `parse(text)`, `typed(text)`, `nameOf(rule)`: a rule's text, what a person types, what it is called.
+
 ## Files
 
 - `theory.js`
@@ -109,5 +118,6 @@ Bidirectional ABC 2.2 music notation engine and SMuFL-proportioned vector engrav
 - `drums.js`
 - `rhythm.js`
 - `abc.js`
+- `automata.js`
 
 Uses: engine.

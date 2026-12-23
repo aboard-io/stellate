@@ -35,11 +35,20 @@ bool stepSource(const Song& S, int t, int mode, int curPat, bool silent, long k,
     return true;
 }
 
+// ... and how often that pattern has played through in the sections before
+long playsBefore(const Song& S, int t, int mode, long k) {
+    if (mode == 0 || S.secPlays.empty()) return 0;
+    long into = 0;
+    const int sec = S.sectionAt(long(std::floor(double(k) * DIV_STEPS[S.tracks[size_t(t)].div] / 16 + 1e-9)), into);
+    return sec < 0 ? 0 : S.secPlays[size_t(sec)][size_t(t)];
+}
+
 struct EngineSource : BarSource {
     const Song* S = nullptr;
     int t = 0, mode = 0, cur = 0;
     bool silent = false;
     bool step(long k, int& pat, int& local, int& pass) const override { return stepSource(*S, t, mode, cur, silent, k, pat, local, pass); }
+    long before(long k) const override { return playsBefore(*S, t, mode, k); }
 };
 
 inline int barSteps(double D) { return std::max(1, int(std::lround(16 / D))); }
@@ -416,7 +425,7 @@ void Engine::scheduleStep(int t, long k) {
         const double at = stepPos(t, k);
         schedule(at, ev::STEP, t, local & 127, 0);
         Pending& e = pend[numPending - 1];
-        e.pat = int16_t(plays ? pat : -1); e.local = int16_t(local); e.pass = int32_t(std::min(pass, 1 << 30));
+        e.pat = int16_t(plays ? pat : -1); e.local = int16_t(local); e.pass = int32_t(std::min(pass, 1 << 30)); e.before = int32_t(plays ? playsBefore(S, t, mode, k) : 0);
         e.len = float(stepPos(t, k + 1) - at); // (a shaped lane moves through it)
         { // the chord under this step (JUST tunes a choir to its root)
             const Chord& ch = rt.barChord[std::clamp(int(std::floor(double(j) * D / 4 + 1e-6)), 0, 3)];

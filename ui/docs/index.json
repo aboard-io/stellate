@@ -402,6 +402,10 @@
     "text": "Chance and seeds"
    },
    {
+    "id": "lifelab",
+    "text": "LifeLab"
+   },
+   {
     "id": "in-spl",
     "text": "In SPL"
    },
@@ -687,7 +691,7 @@
   "part": "studio",
   "group": "Notes",
   "number": "2.5",
-  "cells": 8,
+  "cells": 9,
   "heads": [
    {
     "id": "purpose",
@@ -731,6 +735,10 @@
     "text": "Giving part of a pattern several variants"
    },
    {
+    "id": "growing-notes-in-a-sub",
+    "text": "Growing notes in a SUB"
+   },
+   {
     "id": "in-spl",
     "text": "In SPL"
    },
@@ -757,6 +765,11 @@
    {
     "id": "letting-notes-decide",
     "text": "Letting notes decide",
+    "sub": 1
+   },
+   {
+    "id": "growing-notes",
+    "text": "Growing notes",
     "sub": 1
    },
    {
@@ -14647,7 +14660,7 @@
   "group": "Commands",
   "number": "7.103",
   "path": "ref/cmd-select",
-  "cells": 34,
+  "cells": 36,
   "heads": [
    {
     "id": "sel-all",
@@ -14750,6 +14763,10 @@
     "text": "sub.group"
    },
    {
+    "id": "sub-life",
+    "text": "sub.life"
+   },
+   {
     "id": "sub-line",
     "text": "sub.line"
    },
@@ -14776,6 +14793,10 @@
    {
     "id": "sub-show",
     "text": "sub.show"
+   },
+   {
+    "id": "sub-type",
+    "text": "sub.type"
    },
    {
     "id": "sub-ungroup",

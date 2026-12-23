@@ -181,6 +181,15 @@ await test('cloud over measures stays in them and moves across the sections they
   assert.equal(x[0].n, 48); assert.equal(y[y.length - 1].n, 72); assert.ok(x[x.length - 1].n <= y[0].n);
   start(3); await ok('cloud snare-hat hits 8'); assert.ok(pat().notes.length && pat().notes.every(n => n.n >= 1 && n.n <= 3)); await no('cloud c3-c5', /pads/);
 });
+await test('sub life: a rule, a shape and settings; its type; a picture kept', async () => {
+  await ok('key C MAJOR'); await ok('= c4 e g c5'); await ok('len 16'); const u = () => pat().subs[0];
+  assert.match(await ok('sub 0-15 c4-c6 life conway glider'), /LIFE CONWAY \(B3\/S23\) · 5 cells drawn/); assert.equal(u().type, 'LIFE'); assert.equal(pat().notes.length, 0);
+  await ok("sub 1 life brian's brain seed 7 every 2 most 2 end new wrap off"); assert.deepEqual({ ...u().life }, { rule: 'B2/S/C3', seed: 7, every: 2, most: 2, end: 'NEW', wrap: 0 });
+  await ok('sub 1 life b36s23'); assert.equal(u().life.rule, 'B36/S23'); await no('sub 1 life soup', /No rule or shape/); await no('sub 1 add e5', /LIFE/); assert.match(await ok('sub 1'), /HIGHLIFE.*every 2/);
+  await undone('sub 1 keep 2', () => { assert.equal(pat().subs, undefined); assert.ok(pat().notes.length > 0); });
+  await ok('sub 1 type notes'); assert.equal(u().type, undefined); assert.deepEqual(pat().notes.map(x => x.n), [60, 64, 67, 72]); await no('sub 1 type soup', /NOTES, LINKS, LIFE/);
+  await ok('sub 1 play c4 > e4'); assert.equal(u().type, 'LINKS');
+});
 await test('vel, pitch and hold fill in between the first note and the last', async () => {
   await ok('= c4 c c c c'); await ok('= c4*4'); await ok('len 16');
   const get = f => pat().notes.map(x => x[f]);
