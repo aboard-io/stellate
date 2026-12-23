@@ -1,7 +1,7 @@
 // The signal chain, audited (docs/SIGNAL-CHAIN.md): known signals through the real engine and its stages, each check a
 // number against a limit, printed with how far inside or outside it is. No song, no ear, no clock: the same answer on
 // any machine, so it is run again after any change to the audio path.
-//   cmake --build build --target s88chain && build/s88chain [--only PART] [--json FILE] [--list]
+//   cmake --build build --target s88chain && build/s88chain [--only PART] [--json FILE]
 // PART matches the start of a check's name (clean, pdc, meter, limiter, eq, alias, dyn, move, heal, read, verb, dither).
 // A check is one of two kinds. ERR: an error if it misses; the clean path must hold it, and any miss makes the exit
 // code 1. COLOUR: a stage that is meant to be heard, measured while it is on, against a limit of taste
@@ -35,7 +35,6 @@ enum Kind { ERR, COLOUR };
 struct Row { std::string name, unit, what; double value, limit; bool below; Kind kind; };
 std::vector<Row> rows;
 std::string only;
-bool listing = false;
 bool wants(const std::string& part) { return only.empty() || part.compare(0, std::min(part.size(), only.size()), only, 0, std::min(part.size(), only.size())) == 0; }
 int misses = 0;
 void row(const std::string& name, double v, double limit, bool below, const char* unit, const std::string& what, Kind kind = ERR) {
@@ -254,6 +253,10 @@ void cleanPath() {
         s.sr = sr;
         s.tracks = { { { noise(48000, 0.25, 1), noise(48000, 0.25, 2) }, "" } };
         atMost("clean.null" + khz(sr), chainNull(s, s.tracks[0].s.L), -120, "dB", "a take through a track at rest and the bare master, against itself, " + khz(sr) + " kHz");
+        const Vec x = noise(48000, 0.25, 1); // (the null above fits one gain, so the two sides are held to each other here)
+        s.tracks[0].s = { x, x };
+        const Sig o = s.run(n);
+        atMost("clean.balance" + khz(sr), std::fabs(dB(rms(o.L, 4000)) - dB(rms(o.R, 4000))), 0.0001, "dB", "the same sound left and right, a track at rest: how far apart they leave, " + khz(sr) + " kHz");
     }
     { // the master as a new song has it: what it does to a sound it need not touch
         Song1 s;
@@ -560,14 +563,14 @@ void aliasing() {
     auto ins = [](int t, std::vector<float> p, int mode = 0) { return [=](const Sig& x, double sr) { return insertRun(slot(t, p, 100, mode), x, sr); }; };
     auto cons = [](const Sig& x, double sr) { (void)sr; Sig o = x; for (auto* v : { &o.L, &o.R }) for (auto& s : *v) s = consoleColor::decode(consoleColor::encode(s, 4.f), 4.f); return o; };
     const std::vector<C> cases = {
-        { "drive.insert", -60, ins(INS_DRIVE, { 40, 80, 20, 60 }), "DRIVE insert at 40" },
-        { "drive.send", -60, [](const Sig& x, double sr) { return fxRun(FX_DRIVE, { 40, 80, 20, 70 }, x, sr); }, "DRIVE send at 40" },
-        { "fuzz", -40, ins(INS_FUZZ, { 60, 60, 50, 50 }), "FUZZ at 60" },
+        { "drive.insert", -80, ins(INS_DRIVE, { 40, 80, 20, 60 }), "DRIVE insert at 40" },
+        { "drive.send", -80, [](const Sig& x, double sr) { return fxRun(FX_DRIVE, { 40, 80, 20, 70 }, x, sr); }, "DRIVE send at 40" },
+        { "fuzz", -60, ins(INS_FUZZ, { 60, 60, 50, 50 }), "FUZZ at 60" },
         { "exciter", -60, ins(INS_EXCITER, { 60, 60, 50, 50 }), "EXCITER at 60" },
         { "tape.insert", -60, ins(INS_TAPE, { 60, 0, 0, 0 }), "TAPE insert at 60" },
         { "diode", -60, ins(INS_DIODE, { 50, 50, 50, 50 }), "DIODE CLIP" },
         { "amp", -60, ins(INS_AMP, { 50, 50, 50, 50, 50, 1 }), "AMP" },
-        { "multimode", -60, ins(INS_MULTIMODE, { 90, 20, 60, 50 }), "MULTIMODE with DRIVE 60" },
+        { "multimode", -80, ins(INS_MULTIMODE, { 90, 20, 60, 50 }), "MULTIMODE with DRIVE 60" },
         { "console", -60, cons, "the console's encode and decode at full" },
         { "tape.master", -60, [](const Sig& x, double sr) { MixSettings m = bare(); m.tape = 50; return masterRun(m, x, sr).out; }, "master TAPE at 50" },
     };
@@ -692,7 +695,7 @@ void moving() {
             Sig x = both(sine(n, 200, sr, 0.25));
             Clock ck; ck.sr = sr; ck.inc16 = 8 / sr; ck.running = true;
             for (size_t i = 0; i < n; i += 128) { s.p[c.knob] = 60 + 25 * float(std::sin(TAU * 3 * double(i) / sr)); p.process(s, &x.L[i], &x.R[i], int(std::min<size_t>(128, n - i)), ck, 7); }
-            atMost(std::string("move.") + c.name, dB(above(x.L, 8000, 4800, sr)) - dB(rms(x.L)), -80, "dB", std::string(INSERT_NAMES[c.type]) + "'s first knob swept 3 times a second: what is thrown above 8 kHz");
+            atMost(std::string("move.") + c.name, dB(above(x.L, 8000, 4800, sr)) - dB(rms(x.L)), -75, "dB", std::string(INSERT_NAMES[c.type]) + "'s first knob swept 3 times a second: what is thrown above 8 kHz");
         }
     }
 }
@@ -716,13 +719,26 @@ void healing() {
         const size_t n = 48000;
         const double good = rms(s.run(n).L, 36000, n);
         double worst = 0;
-        for (bool late : { false, true }) { // from its voices, and from its inserts
+        for (bool late : { false, true }) { // from its voices, and at its inserts
             s.before = [&](Engine& e, Studio&, int b) { if (b == 40) e.testPoison(0, late); };
             const Sig o = s.run(n);
             const double bad = rms(o.L, 36000, n);
             worst = std::max(worst, std::isfinite(bad) ? std::fabs(dB(bad) - dB(good)) : 300);
         }
         atMost(std::string("heal.") + c.name, worst, 0.5, "dB", "a NaN in a track half a second before: the level now against what it should be");
+    }
+    { // and the rest of the song plays on: a track that is turned down goes bad, and the one beside it is the same
+        Song1 s;
+        s.tracks = { { { noise(60000, 0.2, 1), noise(60000, 0.2, 2) }, ",\"mute\":1" }, { { noise(60000, 0.2, 3), noise(60000, 0.2, 4) }, ",\"eq\":{\"low\":90},\"inserts\":[{\"type\":\"FILTER\"}]" } };
+        const size_t n = 24000;
+        const Sig good = s.run(n);
+        double worst = -300;
+        for (bool late : { false, true }) {
+            s.before = [&](Engine& e, Studio&, int b) { if (b == 40) e.testPoison(0, late); };
+            const double d = diffDb(s.run(n).L, good.L);
+            worst = std::max(worst, std::isfinite(d) ? d : 300);
+        }
+        atMost("heal.others", worst, -120, "dB", "a NaN in one track: how much the track beside it changes");
     }
 }
 

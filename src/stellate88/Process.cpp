@@ -881,6 +881,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 padPeaks[t][p] = std::max(padPeaks[t][p], padStrip(t, p).peak);
             }
         }
+        if (poison == -2 - t) { aL[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
@@ -951,8 +952,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             st.eqOn[t] = !e.flat();
             st.eqNow[t][0] = e.low; st.eqNow[t][1] = e.mid; st.eqNow[t][2] = e.midF; st.eqNow[t][3] = e.high;
         }
-        if (poison == -2 - t) { aL[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
-        if (caught(aL[t], aR[t], n)) { for (auto& f : inserts[t]) f.reset(); eqs[t].reset(); ++st.healed; }
+        if (caught(aL[t], aR[t], n)) {
+            for (auto& f : inserts[t]) f.reset();
+            for (int p = 0; p < padsMade(t); ++p) { padIn(t, p).reset(); padEq(t, p).reset(); padStrip(t, p).reset(); }
+            eqs[t].reset(); ++st.healed;
+        }
         if (pdc.on) if (PdcLine* l = pdcTrack[t].get()) l->run(aL[t], aR[t], n, pdc.trackComp[t]); // (PDC: in time with the others)
         // Shared Track-Bus Stereo Chorus (BFX mode): runs ONCE per track instead of 32x per voice!
         if (!busChBuf.empty()) {
