@@ -13,6 +13,7 @@
 namespace s88 {
 
 constexpr int airSpeakers = 4, airMics = 2, airFaces = 6;
+class TapeWalk; // (TapeWalk.h: what is carried while it plays)
 
 struct AirSpeaker {
     bool on = false;
@@ -33,7 +34,7 @@ class TapeAir {
 public:
     void prepare(double sr, int maxBlock);    // (off the audio thread)
     // on: false, and it dies away in a moment. in: what the heads hear, n of each. The microphones, after it: L, R
-    void run(int n, const AirSettings& s, bool on, const float* inL, const float* inR);
+    void run(int n, const AirSettings& s, bool on, const float* inL, const float* inR, TapeWalk* walk = nullptr);
     bool busy() const { return power > 0; }   // something is in the air still
     std::vector<float> L, R, hearL, hearR;    // what they hear, for the tape; and for the ear, by HEAR
     float speaker[airSpeakers] = {}, mic[airMics] = {}; // the peaks, for the picture
@@ -51,7 +52,7 @@ private:
         bool on = false;
         double d = 0, to = 0, was = 0; // the delay in samples: now, where it goes, and the one it fades from
         int fade = 0;
-        float g = 0, want = 0, k = 1, lp = 0, sway = 0, bends = 0, bent = 0; // (sway: how far the air moves it, of bends; bent: the one it fades from)
+        float g = 0, want = 0, k = 1, to2 = 1, lp = 0, sway = 0, bends = 0, bent = 0; // (sway: how far the air moves it, of bends; bent: the one it fades from)
         int phase = 0;
     } P[airSpeakers][airMics][1 + airFaces];
     struct Voice { // a speaker: its amplifier and its cone
@@ -62,7 +63,7 @@ private:
     float amp = 0, hear = 0, two = 0; // two: the microphones are a pair, left and right
     float ha = 0, hb = 0, hg = 0;     // the cone's low end
     float pg[airSpeakers] = {}, pa[airSpeakers] = {}, pb[airSpeakers] = {}; // its own colour, no two alike
-    void aim(Path& p, double metres, float gain, double top, int phase);
+    void aim(Path& p, double metres, float gain, double top, int phase, bool jumped);
     void cone(Voice& v) const;
     float read(int s, double d) const;
 };

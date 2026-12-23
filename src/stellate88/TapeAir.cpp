@@ -1,6 +1,7 @@
 // The air round a tape loop: TapeAir.h says what it is.
 #include "TapeAir.h"
 #include "Maths.h"
+#include "TapeWalk.h"
 #include <algorithm>
 #include <cmath>
 
@@ -36,16 +37,18 @@ void TapeAir::cone(Voice& v) const {
     v.lg = float(s88m::tan(PI2 / 2 * f / sr)); v.lb = 1.3f; v.la = 1 / (1 + v.lg * (v.lg + v.lb));
 }
 
-void TapeAir::aim(Path& p, double metres, float gain, double top, int phase) {
+void TapeAir::aim(Path& p, double metres, float gain, double top, int phase, bool jumped) {
     const double d = std::clamp(metres / sound * sr, 4., double(size - 8));
     p.want = gain;
     if (gain <= 0 && !p.on) return;
     const float bends = float(std::min(0.004 * d + 0.7, 24.));
+    const bool begins = !p.on;
     if (!p.on) { p.on = true; p.sway = bends; p.d = p.to = d; p.g = 0; p.lp = 0; p.fade = 0; }
-    p.k = float(1 - s88m::exp(-PI2 * std::min(top, 0.45 * sr) / sr));
+    p.to2 = float(1 - s88m::exp(-PI2 * std::min(top, 0.45 * sr) / sr));
+    if (begins) p.k = p.to2;
     p.bends = bends;
     p.phase = phase;
-    if (p.fade == 0 && std::fabs(d - p.d) > 0.12 * sr) { p.was = p.d; p.bent = p.sway; p.d = d; p.sway = bends; p.fade = fadeN; } // (carried far: from one place to the other)
+    if (p.fade == 0 && std::fabs(d - p.d) > (jumped ? 0.0005 : 0.12) * sr) { p.was = p.d; p.bent = p.sway; p.d = d; p.sway = bends; p.fade = fadeN; } // (carried far: from one place to the other)
     p.to = d;
 }
 
@@ -58,7 +61,7 @@ float TapeAir::read(int s, double d) const { // (four points, as a head reads)
     return b + 0.5f * t * (c - a + t * (2 * a - 5 * b + 4 * c - e + t * (3 * (b - c) + e - a)));
 }
 
-void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const float* inR) {
+void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const float* inR, TapeWalk* walk) {
     n = std::min(n, int(L.size()));
     on = on && s.any();
     if (!on && power <= 0) { for (auto* v : { &L, &R, &hearL, &hearR }) std::fill_n(v->data(), n, 0.f); for (auto& v : speaker) v = 0; for (auto& v : mic) v = 0; return; }
@@ -67,15 +70,17 @@ void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const 
         const double c = l > 1e-6 ? (d.x * s88m::cos(PI2 * q.turn) + d.y * s88m::sin(PI2 * q.turn)) / l : 1, f = 0.5 + 0.5 * c;
         return 0.22 + 0.78 * f * f;
     };
+    const auto stand = [&](const AirSpeaker* speakers, const AirMic* mics, bool jumped) {
     for (int a = 0; a < airSpeakers; ++a) for (int m = 0; m < airMics; ++m) {
-        const AirSpeaker& q = s.speakers[a];
-        const AirMic& e = s.mics[m];
+        const AirSpeaker& q = speakers[a];
+        const AirMic& e = mics[m];
         const bool both = on && q.on && e.on;
         if (!both) { for (auto& p : P[a][m]) p.want = 0; continue; }
         const V3 d { (e.x - q.x) / 100., (e.y - q.y) / 100., (e.z - q.z) / 100. };
         const double r = len(d), over = q.over[m] / 100., far = std::max(0.35, r + over);
-        // round an edge that adds `over`: 5 dB, and 3 more each time 20 N doubles, N = 2 over / wavelength
-        aim(P[a][m][0], far, float(toward(q, d, r) / far * (over > 0.002 ? 0.56 : 1.)), std::min(18000 / (1 + far / 45), over > 0.002 ? 60 / over + 180 : 1e9), a * 3 + m);
+        // round an edge that adds `over`: 5 dB, and 3 more each time 20 N doubles, N = 2 over / wavelength (it comes on over the
+        // first 2 cm, so what rolls behind the brow fades and does not switch)
+        aim(P[a][m][0], far, float(toward(q, d, r) / far * (1 - 0.44 * std::min(1., over / 0.02))), std::min(18000 / (1 + far / 45), over > 1e-5 ? 60 / over + 180 : 1e9), a * 3 + m, jumped);
         for (int f = 0; f < airFaces; ++f) {
             const AirFace& w = s.faces[f];
             Path& p = P[a][m][1 + f];
@@ -83,15 +88,19 @@ void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const 
             const double l1 = std::max(0.5, len(u)), l2 = std::max(0.5, len(v)), nx = s88m::cos(PI2 * w.turn), ny = s88m::sin(PI2 * w.turn);
             const double c1 = -(u.x * nx + u.y * ny - 0.3 * u.z) / l1, c2 = (v.x * nx + v.y * ny - 0.3 * v.z) / l2; // (it leans back a little)
             if (w.size <= 0 || c1 <= 0.02 || c2 <= 0.02 || s.echo <= 0) { p.want = 0; continue; }
-            aim(p, l1 + l2, float(toward(q, u, l1) * w.size * 6 * s.echo * std::sqrt(c1 * c2) / (l1 + l2)), 6500 / (1 + (l1 + l2) / 60), a * 5 + m * 3 + f + 7);
+            aim(p, l1 + l2, float(toward(q, u, l1) * w.size * 6 * s.echo * std::sqrt(c1 * c2) / (l1 + l2)), 6500 / (1 + (l1 + l2) / 60), a * 5 + m * 3 + f + 7, jumped);
         }
     }
+    };
+    const bool rolls = walk && on && walk->airs();
+    if (!rolls) stand(s.speakers, s.mics, false);
     const bool pair = s.mics[0].on && s.mics[1].on;
     const float lp = 1 - s88m::exp(-1.f / float(0.012 * sr)), up = 1 - s88m::exp(-1.f / float(0.0015 * sr)), down = 1 - s88m::exp(-1.f / float(0.22 * sr)), slow = 1 - s88m::exp(-1.f / float(0.03 * sr));
     const float step = float(1 / (0.02 * sr)), dcK = float(1 - PI2 * 20 / sr);
     struct On { Path* p; int s, m; } list[airSpeakers * airMics * (1 + airFaces)];
     int count = 0;
-    for (int a = 0; a < airSpeakers; ++a) for (int m = 0; m < airMics; ++m) for (auto& p : P[a][m]) if (p.on) list[count++] = { &p, a, m };
+    const auto those = [&] { count = 0; for (int a = 0; a < airSpeakers; ++a) for (int m = 0; m < airMics; ++m) for (auto& p : P[a][m]) if (p.on) list[count++] = { &p, a, m }; };
+    those();
     for (auto& v : speaker) v *= 0.9f;
     for (auto& v : mic) v *= 0.9f;
     for (int i = 0; i < n; ++i) {
@@ -100,12 +109,19 @@ void TapeAir::run(int n, const AirSettings& s, bool on, const float* inL, const 
             for (int k = 0; k < 8; ++k) sway[k] = s88m::sin(float(std::fmod(PI2 * wind * (0.071 + 0.013 * k) + k, PI2))) + 0.5f * s88m::sin(float(std::fmod(PI2 * wind * (0.23 + 0.029 * k) + 2 * k, PI2)));
             for (auto& v : V) cone(v);
         }
+        if (rolls && walk->due(i)) { // (carts: where they are, every so many samples)
+            AirSpeaker sp[airSpeakers]; AirMic mc[airMics];
+            const bool jumped = walk->stand(i, s, sp, mc);
+            stand(sp, mc, jumped);
+            those();
+        }
         power = std::clamp(power + (on ? step : -step), 0.f, 1.f);
         // ---- what the microphones hear
         float ear[airMics] = {};
         for (int k = 0; k < count; ++k) {
             Path& p = *list[k].p;
             p.g += (p.want - p.g) * lp;
+            p.k += (p.to2 - p.k) * lp;
             p.d += std::clamp((p.to - p.d) * double(slow), -0.2, 0.2); // (carried nearer, it is heard higher on the way)
             p.sway += (p.bends - p.sway) * slow;
             const float air = sway[p.phase & 7] * 0.5f;

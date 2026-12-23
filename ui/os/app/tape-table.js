@@ -99,11 +99,11 @@ const act = (/** @type {string} */ what, x = 0) => { M.flush(); return Promise.r
 const taped = () => { const n = A.tapeNow(); return !!n && n.state === 'PLAY'; };
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const at = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => table(c.s)?.things[a.k];
-/** the things as they stand now: heads and magnets stay by the posts they were by, and the loop is as long as its path @param {any} t @param {any[]} things @param {any} [hill] */
-const put = (t, things, hill = t.hill) => {
+/** the things as they stand now: heads and magnets stay by the posts they were by, and the loop is as long as its path @param {any} t @param {any[]} things @param {any} [hill] @param {boolean} [still] the walks are seen to by who asks */
+const put = (t, things, hill = t.hill, still = false) => {
   const W = Ground.on(hill), was = way(t).solve(t.things), set = W.settle(things), is = W.solve(set), move = (/** @type {number} */ s) => W.carry(was, is, s);
   return [O.set(['tapeTable', 'things'], set.map((/** @type {any} */ x) => (x.kind === 'MAGNET' && t.things.includes(x) ? { ...x, at: move(x.at) } : x))), O.set(['tapeTable', 'heads'], t.heads.map((/** @type {any} */ h) => ({ ...h, at: move(h.at) }))),
-    ...Object.entries(lasting(t, is.length)).map(([k, v]) => O.set(['tapeTable', k], v))];
+    ...Object.entries(lasting(t, is.length)).map(([k, v]) => O.set(['tapeTable', k], v)), ...(t.walk && !still ? A.tapeWalkAgain(t, { ...t, things: set }) : [])];
 };
 A.tapeKit = { table, open, NONE, pace, most, lasting, lengthOf, toHall, put };
 const tooLong = () => { Host.say('That is all the tape there is: an hour of it'); };

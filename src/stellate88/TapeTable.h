@@ -11,6 +11,7 @@
 // tests/s88tape.cpp drives it with no engine.
 #pragma once
 #include "TapeAir.h"
+#include "TapeWalk.h"
 #include <algorithm>
 #include <atomic>
 #include <cstddef>
@@ -53,6 +54,7 @@ struct TableSettings {
     TapeHead heads[tapeHeads];
     TapeThing things[tapeThings];
     AirSettings air;        // loudspeakers and microphones round it (TapeAir.h; none: as if they were not there)
+    std::shared_ptr<const WalkSet> walk; // who walks where (TapeWalk.h)
 };
 
 // What a place sounds of: the recording itself, nothing, or what a head wrote over it here (TapeReel::mag). Bark and magnets
@@ -142,6 +144,8 @@ struct TapeStatus {
     float done = 0, input = 0, peak = 0, left = 1, later = 0; // left: the oxide left of all there was
     float heads[tapeHeads] = {}, turns[tapeThings] = {}, swings[tapeThings] = {}, taking[tapeThings] = {};
     float speakers[airSpeakers] = {}, mics[airMics] = {}; // the peaks in the air
+    int walkers = 0;
+    float walk[walkSlots][5] = {}; // who is not at home: which, where it is, the way it faces, 2 if it walks
     bool dub = false, dry = false;
 };
 
@@ -203,6 +207,8 @@ private:
     bool stoodOk[tapeHeads] = {};
     float dc[2][2] = {}, inWas[2] = {};
     TapeAir air;
+    TapeWalk walk;
+    float away[tapeHeads] = {}; // how far each head stands from its place
     bool aired = false; // the microphones have something for this block's record head
     void breathe(const Ctx& c, const TableSettings& s, bool on, float* outL, float* outR);
     struct Reader {
