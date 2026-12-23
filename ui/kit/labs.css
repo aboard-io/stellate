@@ -242,7 +242,7 @@
 .dm-plate { display: block; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .dm-keys { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .dm-key { position: absolute; width: 34px; height: 34px; margin: -17px; border-radius: 50%; outline: none; }
-.dm-key:focus-visible { box-shadow: 0 0 0 2px #F5EFE1, 0 0 0 4px var(--blue); }
+.dm-key:focus-visible { box-shadow: 0 0 0 2px #FFF, 0 0 0 4px #111; }
 .dm-say { margin: 0; min-height: 19px; font: 400 13px/19px var(--sans); color: var(--ink); }
 .dl-here { position: absolute; width: 1px; height: 1px; }
 .dl-under { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 10px; align-items: start; }
@@ -251,3 +251,4 @@
 .dl-hole { width: 28px; height: 28px; padding: 0; border: var(--b2); border-radius: 50%; background: var(--surf); cursor: pointer; }
 .dl-hole:hover { background: var(--rec); } .dl-hole.on { background: var(--dl); } .dl-hole.at { outline: 2px solid var(--ink); outline-offset: 1px; }
 @media (max-width: 760px) { .dl-under { grid-template-columns: minmax(0, 1fr); } }
+.is-machine > :not(.dl-plate) { filter: grayscale(1); }

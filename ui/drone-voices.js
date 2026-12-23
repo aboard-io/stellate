@@ -50,7 +50,7 @@ D.pulse = o => { const d = { rate: 60, div: 0, soft: 12, swing: 0 }; for (const 
 D.voice = (o, i = 0) => { const v = voice(o, i); v.pegs = PEGS(v.pegs); v.holes = clamp(Math.round(v.holes), 1, D.HOLES); return v; };
 /** a peg put in, taken out, or set to a height. The first lowers the damper; without any the voice sounds on */
 D.peg = (v, i, high) => { if (v.shut < 1) { v.pegs = v.pegs.map(() => 0); v.shut = 100; } v.pegs[i] = high == null ? (v.pegs[i] > 0 ? 0 : 100) : clamp(Math.round(high), 0, 100); if (!v.pegs.slice(0, v.holes).some(q => q > 0)) v.shut = 0; };
-const voice = (o, i = 0) => Object.assign({}, ORBIT[i], { shut: 0, fall: 45, holes: 8, pegs: null, mute: 0, solo: 0, ratio: 4, fine: 0, level: 80, pan: 0, noise: 0, color: 1, cube: 'ANALOG CUBE', x: 40, y: 40, z: 20 }, o);
+const voice = (o, i = 0) => Object.assign({}, ORBIT[i], { still: 0, shut: 0, fall: 45, holes: 8, pegs: null, mute: 0, solo: 0, ratio: 4, fine: 0, level: 80, pan: 0, noise: 0, color: 1, cube: 'ANALOG CUBE', x: 40, y: 40, z: 20 }, o);
 D.module = (o, i = 0) => Object.assign({ kind: D.MODULE_KINDS[i % 7][0], tune: 0, tone: 60, level: 50 }, o);
 D.insert = (type, id, o) => { const t = M().INSERT_TYPES.find(x => x.name === type) || M().INSERT_TYPES[0]; return Object.assign({ id, type, mode: 0, on: 1, mix: t.mix ?? 100, p: t.params.map(q => q.def) }, clone(o || {})); };
 D.EFFECTS = () => M().INSERT_TYPES.map(t => t.name).filter(n => !['OFF', 'USER', 'VOCODER', 'NOISE GATE', 'COMPRESSOR', 'DE-ESSER', 'TRANSIENT', 'LAUGH TRACK', 'SPONSOR DUCK', 'AUTO-TALENT'].includes(n));
@@ -150,6 +150,10 @@ D.unwire = (s, from, to) => { less(s, 'wires', x => x.from !== from || x.to !== 
 D.wires = s => s.wires.concat(D.sources(s).filter(a => !s.wires.some(w => w.from === a)).map(from => ({ from, to: D.onward(from), amt: 100, own: true })));
 /** an effect into a tray, 1 or 2: null when the tray is full */
 D.addInsert = (s, type, tray = 1, o) => { let id = tray === 2 ? D.TRAY + 1 : 1; const end = id + D.TRAY; while (id < end && s.inserts.some(x => x.id === id)) ++id; if (id >= end) return null; const x = D.insert(type, id, o); s.inserts.push(x); s.inserts.sort((a, b) => a.id - b.id); return x; };
+/** an effect put in the way of what went straight past its tray: nothing is added that is not heard */
+D.through = (s, x) => { const me = 'i' + x.id, to = D.onward(me), first = D.tray(x.id) === 1, old = D.wires(s).filter(w => w.to === to && w.from !== me && (first || w.from === 'bank' || D.tray(+w.from.slice(1)) === 2 && w.from[0] === 'i')).map(w => [w.from, w.amt]); for (const [from, amt] of old) { D.unwire(s, from, to); D.wire(s, from, me, amt); } if (old.length) D.wire(s, me, to, 100); };
+/** and taken out again: what came to it goes on to where it went */
+D.without = (s, id) => { const me = 'i' + id, all = D.wires(s), into = all.filter(w => w.to === me && w.from !== me), out = all.filter(w => w.from === me && w.to !== me); D.removeInsert(s, id); for (const a of into) for (const b of out) D.wire(s, a.from, b.to, Math.round(a.amt * b.amt / 100)); };
 D.removeInsert = (s, id) => { const me = 'i' + id; less(s, 'inserts', x => x.id !== id); less(s, 'wires', w => w.from !== me && w.to !== me); less(s, 'routes', r => !r.to.startsWith(me + '.') && !new RegExp('(^|:)' + me + '(:|$)').test(r.to)); };
 
 // ---------------------------------------------------------------- the state, whole and in range, from any part of one
@@ -218,7 +222,7 @@ D.spec = s => JSON.stringify(Object.assign(told(s), { weight: s.weight || 0 }, s
 // ---------------------------------------------------------------- the kinds it starts from (ui/drone-kinds.js)
 D.PRESETS = (root.S88DroneKinds || (typeof require === 'function' ? require('./drone-kinds.js') : []));
 D.GROUPS = [...new Set(D.PRESETS.map(p => p.group))];
-D.preset = id => D.state((D.PRESETS.find(x => x.id === id) || D.PRESETS.find(x => x.id === 'cab55')).state);
+D.preset = id => { const s = D.state((D.PRESETS.find(x => x.id === id) || D.PRESETS.find(x => x.id === 'cab55')).state); for (const x of s.inserts) if (!s.wires.some(w => w.to === 'i' + x.id)) D.through(s, x); return s; };
 
 // ---------------------------------------------------------------- what the pictures work out
 // where two voices beat: the lowest pair of partials that nearly meet, and how far apart they are in Hz

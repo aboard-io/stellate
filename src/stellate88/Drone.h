@@ -63,7 +63,7 @@ struct Lfo { int shape = 0, div = 0; std::string table; const WaveSet* set = nul
 struct Insert { int type = 0, mode = 0; bool on = true, used = false; int steps = 0; }; // (steps: a bit for each knob that is a list)
 struct Spec {
     std::array<float, COUNT> value {};      // each control, 0..1
-    std::array<bool, VOICES> orbit {}, back {}; // each voice: in orbit, not panned; the other way round
+    std::array<bool, VOICES> orbit {}, back {}, still {}; // each voice: in orbit, not panned; the other way round; held where it is on its way
     int render = 1;                         // the orbits: PLACE_PHONES or PLACE_SPEAKERS
     std::array<int, VOICES> holes {};       // each voice's pulse: how many ticks round its wheel, each with a peg or not
     int pulseDiv = 0;                       // a tick in the song's time: 0 free
@@ -91,7 +91,7 @@ std::shared_ptr<const Spec> resolve(const Spec& s, const TableRom* rom);
 // what the page draws: each LFO's place in its cycle and its value for the four voices; the cubes; the levels
 struct Report {
     bool on = false;
-    float lfo[LFOS][1 + VOICES] = {}, cube[VOICES][3] = {}, hz[VOICES] = {}, node[NODES] = {}, place[VOICES][3] = {}, insert[INSERTS] = {}, out = 0, moved = -1, blend = 1, tick = 0, open[VOICES] = {}; // (moved: how much of its move is done, -1 none; blend: under 1, two are sounding; tick: the pulse's, whole and part; open: each voice's, 0..1)
+    float lfo[LFOS][1 + VOICES] = {}, cube[VOICES][3] = {}, hz[VOICES] = {}, node[NODES] = {}, place[VOICES][3] = {}, insert[INSERTS] = {}, out = 0, moved = -1, blend = 1, tick = 0, open[VOICES] = {}, turns[VOICES] = {}; // (moved: how much of its move is done, -1 none; blend: under 1, two are sounding; tick: the pulse's, whole and part; open: each voice's, 0..1; turns: how far round each has gone)
 };
 
 class Unit {

@@ -113,15 +113,19 @@ ticks a minute; `div` keeps the song's time instead) and for each voice `holes` 
 (how far the damper closes the voice) and `fall` (20 ms to 6 s). A tick moves every wheel on by one hole, so wheels of 5, 7 and 8
 drift against each other. A peg opens its voice as high as the peg is. With `shut` at 0 a voice sounds on, as it always has.
 `D.peg` puts one in or takes it out: the first lowers the damper, and without any it lifts. It is ahead of the feedback circle, so
-what rings there is struck by it. The count begins with the note. Lanes and scripts have `pulse.rate`, `v1.shut`, `v1.peg1` and so on.
+what rings there is struck by it. The weight does not slow it: a peg answers at once. The count begins with the note. Lanes and scripts have `pulse.rate`, `v1.shut`, `v1.peg1` and so on.
 
 ## The machine
 
-`ui/drone-machine.js` is the same state drawn as an engraved plate, chosen by PANEL or MACHINE at the top of the page (kept in the
+`ui/drone-machine.js` is the same state drawn as a line cut from an old textbook, black on white, chosen by PANEL or MACHINE at the top of the page (kept in the
 browser, not in the sound). Its file's head says what each part stands for. What to keep when changing it:
 
 - It holds no sound of its own: everything is read from the state (`shown`, which is on its way during a move) and from what the engine reports, and written to the state.
-- The light is fixed. A wheel turns under its shading.
+- No greys, gradients or colour: shade is ruled lines that swell and thin (`S88Engrave` in `ui/drone-tubes.js`). The light is fixed. A wheel turns under its shading.
+- The sound runs through one line of tube. Each effect is a length of it with a drawing of its own, in `FX` in `ui/drone-tubes.js`. A new kind of effect needs one; without it a plain tube is drawn. Wires that leave the line are thin tubes behind it.
+- A solid part is where the sound is, a dashed one where it is headed (`ghost`). The dashed one follows the hand at once, however heavy the weight.
+- `D.through` puts a new effect in the way of the sound and `D.without` takes it out and joins the ends.
+- A voice put down in the room is `orbit: 1, still: 1`. Let go while moving, it is no longer still.
 - Everything the hand can take is in `grasp`, with the words that describe it. A part has a slider for the keyboard in `keys`.
 - Wheels in mesh share a rim speed. The disc inside is the rhythm and turns on its own.
 - `arrange` is each wheel's angle from the one before: only the drawing, saved with the sound.

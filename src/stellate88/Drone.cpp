@@ -95,7 +95,7 @@ std::shared_ptr<Spec> readOne(const Json& given) {
         for (int q = 0; q < V_COUNT; ++q) put(AT_V + k * V_COUNT + q, v[V_NAMES[q]], V_DEF[q]);
         s.value[size_t(AT_V + k * V_COUNT + V_RATIO)] = unit01(float(v["ratio"].num(4)) / float(s.tuning.size() - 1));
         s.value[size_t(AT_HEARD + k)] = v.isObject() && (solo ? v["solo"].num(0) != 0 : v["mute"].num(0) == 0) ? 1.f : 0.f;
-        s.orbit[size_t(k)] = v["orbit"].num(0) != 0; s.back[size_t(k)] = v["back"].num(0) != 0;
+        s.orbit[size_t(k)] = v["orbit"].num(0) != 0; s.back[size_t(k)] = v["back"].num(0) != 0; s.still[size_t(k)] = v["still"].num(0) != 0;
         s.holes[size_t(k)] = std::clamp(v["holes"].integer(8), 1, HOLES); for (int q = 0; q < HOLES; ++q) put(AT_PEG + k * HOLES + q, v["pegs"][size_t(q)], q ? 0.f : 100.f);
         s.cube[size_t(k)] = v["cube"].str("ANALOG CUBE");
     }
@@ -186,13 +186,13 @@ namespace {
 constexpr int ROUTES = 1024, N_PITCH = COUNT, N_TIME = N_PITCH + VOICES, N_TICK = N_TIME + 1, N_WAY = N_TICK + 1, N = N_WAY + ROUTES; // (every number that moves: the controls, the voices' pitches, the delay's time, the pulse's rate, the LFOs' lines)
 // what of a state has no middle, and what follows from it: the memory for it is here, for the audio thread
 struct Form {
-    std::array<bool, VOICES> orbit {}, back {}; int render = PLACE_PHONES; std::array<int, VOICES> holes {};
+    std::array<bool, VOICES> orbit {}, back {}, still {}; int render = PLACE_PHONES; std::array<int, VOICES> holes {};
     std::array<const WaveSet*, VOICES> set {}; std::array<int, MODULES> kind {};
     struct Lfo { int shape = 0, div = 0; const WaveSet* set = nullptr; bool operator==(const Lfo& o) const { return shape == o.shape && div == o.div && set == o.set; } }; std::array<Lfo, LFOS> lfo;
     std::array<Insert, INSERTS> insert; float step[INSERTS][KNOBS] = {}; std::array<int, PARTS> order {}, rank {};
     double tuning[MOST_RATIOS] = {}; int many = 1; bool ratioMoved = false; const TableRom* rom = nullptr;
     void take(const Spec& s) {
-        orbit = s.orbit; back = s.back; holes = s.holes; render = s.render; set = s.set; kind = s.kind; insert = s.insert; order = s.order; rank = s.rank; rom = s.rom;
+        orbit = s.orbit; back = s.back; still = s.still; holes = s.holes; render = s.render; set = s.set; kind = s.kind; insert = s.insert; order = s.order; rank = s.rank; rom = s.rom;
         for (int k = 0; k < LFOS; ++k) lfo[size_t(k)] = { s.lfo[size_t(k)].shape, s.lfo[size_t(k)].div, s.lfo[size_t(k)].set };
         for (int k = 0; k < INSERTS; ++k) for (int q = 0; q < KNOBS; ++q) step[k][q] = insert[size_t(k)].used && (insert[size_t(k)].steps >> q & 1) ? s.value[size_t(AT_I + k * I_COUNT + q)] : 0;
         many = std::clamp(int(s.tuning.size()), 1, MOST_RATIOS); for (int k = 0; k < many; ++k) tuning[k] = s.tuning[size_t(k)];
@@ -201,8 +201,8 @@ struct Form {
     bool sameInsert(const Form& o, int k) const { const Insert &a = insert[size_t(k)], &b = o.insert[size_t(k)]; if (!a.used && !b.used) return true; return a.used == b.used && a.type == b.type && a.mode == b.mode && a.on == b.on && std::equal(step[k], step[k] + KNOBS, o.step[k]); }
     bool sameLines(const Form& o) const { if (order != o.order) return false; for (int k = 0; k < INSERTS; ++k) if (!sameInsert(o, k)) return false; return true; }
     bool same(const Form& o) const {
-        for (int k = 0; k < VOICES; ++k) if (orbit[size_t(k)] != o.orbit[size_t(k)] || (orbit[size_t(k)] && (back[size_t(k)] != o.back[size_t(k)] || render != o.render))) return false;
-        if (holes != o.holes || set != o.set || kind != o.kind || !(lfo == o.lfo) || !sameLines(o)) return false;
+        for (int k = 0; k < VOICES; ++k) if (orbit[size_t(k)] != o.orbit[size_t(k)] || (orbit[size_t(k)] && render != o.render)) return false; // (which way it goes, and how many holes, change where they are)
+        if (set != o.set || kind != o.kind || !(lfo == o.lfo) || !sameLines(o)) return false;
         return !(ratioMoved || o.ratioMoved) || (many == o.many && std::equal(tuning, tuning + many, o.tuning));
     }
 };
@@ -348,7 +348,7 @@ struct Side {
     void orbitControl(const Form& s, int k, float dt) {
         Orbit& o = orbit[k]; const float* p = &val[size_t(AT_V + k * V_COUNT)]; const float* g = &val[size_t(AT_O)];
         const double secs = 0.5 * s88m::pow(600.0, double(p[V_PERIOD])), fast = s88m::pow(2.0, (double(g[O_SPEED]) - 0.5) * 8);
-        o.turns += double(dt) / secs * fast * (s.back[size_t(k)] ? -1 : 1); o.turns -= std::floor(o.turns);
+        if (!s.still[size_t(k)]) o.turns += double(dt) / secs * fast * (s.back[size_t(k)] ? -1 : 1); o.turns -= std::floor(o.turns);
         // on or off, and headphones or speakers: faded, never cut
         o.wet = o.wet1; const bool in = s.orbit[size_t(k)];
         if (o.wet1 <= 0) { o.render = s.render; if (!in) o.on = false; }
@@ -627,6 +627,8 @@ struct Unit::State {
 
     static bool isWire(int i) { return i >= AT_WIRE && i < AT_HEARD; }
     static bool isRatio(int i) { return i < AT_F && i % V_COUNT == V_RATIO; }
+    // the rhythm answers at once, whatever the weight: a peg is put in, not grown
+    static bool prompt(int i) { return i == N_TICK || (i >= AT_PEG && i < COUNT) || (i < AT_F && i % V_COUNT >= V_SHUT); }
     static bool isAngle(int i) { return i < AT_F ? i % V_COUNT == V_TURN || i % V_COUNT == V_START : i >= AT_L && i < AT_O && (i - AT_L) % L_COUNT == L_PHASE; }
     static float gap(int i, float a, float b) { if (isWire(i)) return loud(unit01(a)) - loud(b); const float d = a - b; return isAngle(i) ? d - std::floor(d + 0.5f) : d; }
     static float with(int i, float t, float d) { return isWire(i) ? quieter(loud(t) + d) : t + d; }
@@ -645,7 +647,7 @@ struct Unit::State {
     void owned(const Form& a, const Form& b) { // the numbers of what the two sides do not have alike
         std::fill(own, own + N, false);
         const auto mine = [&](int from_, int n) { std::fill(own + from_, own + from_ + n, true); };
-        for (int k = 0; k < VOICES; ++k) { const int p = AT_V + k * V_COUNT; own[p + V_RATIO] = true; if (a.set[size_t(k)] != b.set[size_t(k)]) mine(p + V_X, 3); if (a.orbit[size_t(k)] != b.orbit[size_t(k)] || a.back[size_t(k)] != b.back[size_t(k)]) mine(p + V_SIZE, V_SHUT - V_SIZE); if (a.holes[size_t(k)] != b.holes[size_t(k)]) mine(AT_PEG + k * HOLES, HOLES); }
+        for (int k = 0; k < VOICES; ++k) { const int p = AT_V + k * V_COUNT; own[p + V_RATIO] = true; if (a.set[size_t(k)] != b.set[size_t(k)]) mine(p + V_X, 3); if (a.orbit[size_t(k)] != b.orbit[size_t(k)]) mine(p + V_SIZE, V_SHUT - V_SIZE); if (a.holes[size_t(k)] != b.holes[size_t(k)]) mine(AT_PEG + k * HOLES, HOLES); }
         for (int k = 0; k < MODULES; ++k) if (a.kind[size_t(k)] != b.kind[size_t(k)]) mine(AT_F + k * F_COUNT, F_LEVEL);
         for (int k = 0; k < LFOS; ++k) if (!(a.lfo[size_t(k)] == b.lfo[size_t(k)])) { mine(AT_L + k * L_COUNT + L_X, 3); own[AT_L + k * L_COUNT + L_RATE] = own[AT_L + k * L_COUNT + L_PHASE] = true; }
         for (int k = 0; k < INSERTS; ++k) if (!a.sameInsert(b, k)) mine(AT_I + k * I_COUNT, I_COUNT);
@@ -669,7 +671,7 @@ struct Unit::State {
             if (&a == &s) return true;
             moving = 0; startAt = s.at; noteRes = double(a.root - s.root) / 12; begun = true; const bool ok = apply(s); begun = false; return ok;
         }
-        const bool keyed = s.from && s.move != moving, settle = !s.from && moving; bool alike = form.same(cur().form);
+        const bool keyed = s.from && s.move != moving, settle = !s.from && moving; bool alike = form.same(cur().form) && !(keyed && form.holes != cur().form.holes);
         if (!alike && two && form.same(other()->form)) { swap(); alike = true; }
         bool split = false;
         if (!alike && (keyed || settle || weight > 0) && other() != nullptr) {
@@ -724,7 +726,7 @@ struct Unit::State {
         if (pulseDiv) target[N_TICK] = inTicks(pulseDiv);
         for (int i = 0; i < N; ++i) {
             if (res[i] == 0 && slow[i] == 0 && vel[i] == 0) { now[i] = target[i]; continue; }
-            if (heavy) { const float b = vel[i] + om * slow[i]; slow[i] = (slow[i] + b * dt) * fall; vel[i] = (vel[i] - om * b * dt) * fall; } else { slow[i] *= i >= N_PITCH && i < N_TIME ? turned : quick; vel[i] = 0; } // (a ratio slides a little longer than a level)
+            if (heavy && !prompt(i)) { const float b = vel[i] + om * slow[i]; slow[i] = (slow[i] + b * dt) * fall; vel[i] = (vel[i] - om * b * dt) * fall; } else { slow[i] *= i >= N_PITCH && i < N_TIME ? turned : quick; vel[i] = 0; } // (a ratio slides a little longer than a level)
             if (std::fabs(slow[i]) < 1e-7f && std::fabs(vel[i]) < 1e-7f) slow[i] = vel[i] = 0;
             if (x >= 1) res[i] = 0;
             now[i] = with(i, target[i], res[i] * rest + slow[i]);
@@ -859,7 +861,7 @@ void Unit::report(Report& r) const {
     for (int k = 0; k < VOICES; ++k) { for (int a = 0; a < 3; ++a) r.place[k][a] = d.orbit[k].at1[a], r.cube[k][a] = d.val[size_t(AT_V + k * V_COUNT + V_X + a)]; r.hz[k] = float(d.voice[k].inc1 * t->sr); }
     for (int k = 0; k < NODES; ++k) r.node[k] = d.peakNode[k];
     for (int k = 0; k < INSERTS; ++k) r.insert[k] = d.peakIns[k];
-    r.out = t->peakOut; r.tick = float(std::fmod(t->beat, 65536.0)); for (int k = 0; k < VOICES; ++k) r.open[k] = d.open[k];
+    r.out = t->peakOut; r.tick = float(std::fmod(t->beat, 65536.0)); for (int k = 0; k < VOICES; ++k) r.open[k] = d.open[k], r.turns[k] = float(d.orbit[k].turns);
 }
 void Unit::reset() { if (State* t = state.load(std::memory_order_acquire)) t->begin(); }
 } // namespace drone

@@ -51,7 +51,7 @@ test('typing takes what the readout shows', () => {
 test('every kind of drone: whole, heard, as loud as the next, inside the limiter, no offset', async () => {
   assert.ok(D.PRESETS.length >= 30); assert.equal(new Set(D.PRESETS.map(p => p.id)).size, D.PRESETS.length);
   for (const p of D.PRESETS) {
-    const s = D.preset(p.id); for (const k of ['routes', 'ties', 'wires', 'inserts']) assert.equal(s[k].length, p.state[k].length, p.id + ': one of its ' + k + ' goes nowhere'); assert.deepEqual(D.state(s), s);
+    const s = D.preset(p.id); for (const k of ['routes', 'ties', 'inserts']) assert.equal(s[k].length, p.state[k].length, p.id + ': one of its ' + k + ' goes nowhere'); const flow = D.wires(s); for (const x of s.inserts) assert.ok(flow.some(w => w.to === 'i' + x.id && w.amt > 0), p.id + ': nothing goes into its ' + x.type); assert.deepEqual(D.state(s), s);
     const e = await start(s); e.render(3); const b = e.render(14), a = look(b), l = loud(b); console.log(`     ${p.name}: ${l.toFixed(1)}, peak ${db(a.peak).toFixed(1)}`);
     assert.equal(a.bad, 0); assert.ok(l > -23 && l < -17.5, p.id + ' ' + l); assert.ok(db(a.peak) < -2.7, p.id + ' peak'); assert.ok(Math.abs(a.dc) < 1e-3, p.id + ' offset');
   }
@@ -64,6 +64,12 @@ test('the tunings: rising, the root in each, and every example on a pitch of its
     for (const y of t.tries) for (const x of y.ratios) assert.ok(Math.abs(1200 * Math.log2(r[T.nearest(t, x)] / x)) < 4, `${t.id} ${y.name}: ${x}`);
   }
   const s = D.preset('cab55'), was = s.voices.map(v => D.ratio(s, v)[1]); D.retune(s, 'partch'); s.voices.forEach((v, k) => assert.ok(Math.abs(Math.log2(D.ratio(s, v)[1] / was[k])) < 0.03)); D.example(s, 0); assert.deepEqual([...s.voices.map(v => D.ratio(s, v)[0])], ['1', '5/4', '7/4', '11/8']);
+});
+
+test('an effect goes in the way of the sound, and comes out without a break', () => {
+  const s = plain(), flow = () => D.wires(s).map(w => w.from + ':' + w.to).sort().join(' '), was = flow(); const a = D.addInsert(s, 'PHASER', 1); D.through(s, a); const b = D.addInsert(s, 'TAPE', 1); D.through(s, b); const c = D.addInsert(s, 'HALL', 2); D.through(s, c);
+  for (const x of ['v1:i1', 'i1:i2', 'i2:bank', 'bank:i9', 'i9:out']) assert.ok(flow().includes(x), x + ' in ' + flow()); assert.ok(!flow().includes('v1:bank') && !flow().includes('bank:out'));
+  D.without(s, 1); assert.ok(flow().includes('v1:i2')); D.without(s, 2); D.without(s, 9); assert.equal(flow(), was);
 });
 
 test('what can be joined, and what cannot', () => {

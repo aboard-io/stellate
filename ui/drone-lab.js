@@ -389,7 +389,7 @@ function orbits(parent) {
   if (!on.length) svg('text', { x: 280, y: 290, class: 'dl-orb-none' }, g).textContent = 'Tap a number to send that voice round your head';
   // the same from behind you: how high each one is
   const cards = el(right, 'div', 'dl-orbs');
-  s.voices.forEach((v, k) => { const id = 'v' + (k + 1), c = el(cards, 'div', 'dl-mod' + (v.orbit ? '' : ' idle')), top = el(c, 'div', 'dl-orb-t'), b = btn(top, 'dl-mod-k', null, 'Voice ' + (k + 1) + ' in orbit', () => { v.orbit = v.orbit ? 0 : 1; push(); draw(); }); b.setAttribute('aria-pressed', !!v.orbit); b.dataset.key = 'orbit' + k; b.title = 'In orbit, or where its pan puts it'; const n = el(b, 'b', '', String(k + 1)); if (v.orbit) { n.style.background = COLORS[k]; n.style.color = ON[k]; } el(b, 'span', '', v.orbit ? 'IN ORBIT' : 'STILL');
+  s.voices.forEach((v, k) => { const id = 'v' + (k + 1), c = el(cards, 'div', 'dl-mod' + (v.orbit ? '' : ' idle')), top = el(c, 'div', 'dl-orb-t'), b = btn(top, 'dl-mod-k', null, 'Voice ' + (k + 1) + ' in orbit', () => { v.orbit = v.orbit && !v.still ? 0 : 1; v.still = 0; push(); draw(); }); b.setAttribute('aria-pressed', !!v.orbit); b.dataset.key = 'orbit' + k; b.title = 'In orbit, or where its pan puts it'; const n = el(b, 'b', '', String(k + 1)); if (v.orbit) { n.style.background = COLORS[k]; n.style.color = ON[k]; } el(b, 'span', '', v.orbit ? (v.still ? 'PLACED' : 'IN ORBIT') : 'STILL');
     const w = btn(top, 'p-btn', v.back ? '↺' : '↻', 'Voice ' + (k + 1) + ' goes ' + (v.back ? 'left' : 'right') + ' round you', () => { v.back = v.back ? 0 : 1; push(); draw(); }); w.dataset.key = 'back' + k;
     const ks = el(c, 'div', 'dl-ks'); for (const [q, label] of [['period', 'ONE TURN'], ['size', 'SIZE'], ['stretch', 'STRETCH'], ['turn', 'FAR END'], ['tilt', 'TILT']]) knob(ks, id + '.' + q, { color: COLORS[k], label, done: () => fitAll() }); });
   const foot = el(right, 'div', 'dl-ring-f'), every = s.voices.every(v => v.orbit), ab = btn(foot, 'p-btn' + (every ? ' active' : ''), 'ALL IN ORBIT', '', () => { for (const v of s.voices) v.orbit = every ? 0 : 1; push(); draw(); }); ab.setAttribute('aria-pressed', every); ab.dataset.key = 'all in orbit';
@@ -447,13 +447,13 @@ function jack(parent, id, text) { const j = btn(parent, 'dl-out', text, nameOf(i
 function insertCard(tray, x) {
   const s = st(), M = root.S88, t = M.INSERT_TYPES.find(q => q.name === x.type), id = 'i' + x.id, card = el(tray, 'div', 'dl-ins' + (x.on ? '' : ' off')), e = root.S88Icons.effect(x.type); card.dataset.in = id; card.style.setProperty('--u', e.colour || '#111');
   ways(card, id); const top = el(card, 'div', 'dl-row'); const ico = el(top, 'span', 'dl-ico'); root.S88Icons.draw(ico, e.icon, 16); el(top, 'b', 'dl-ins-n', nameOf(id));
-  const on = btn(top, 'p-btn' + (x.on ? ' active t-green' : ''), 'ON', x.type + ' on', () => { x.on = x.on ? 0 : 1; push(); draw(); }); on.setAttribute('aria-pressed', !!x.on); on.dataset.key = 'on ' + id; btn(top, 'p-btn', '×', 'Take away ' + x.type, () => { D.removeInsert(s, x.id); push(); draw(); });
+  const on = btn(top, 'p-btn' + (x.on ? ' active t-green' : ''), 'ON', x.type + ' on', () => { x.on = x.on ? 0 : 1; push(); draw(); }); on.setAttribute('aria-pressed', !!x.on); on.dataset.key = 'on ' + id; btn(top, 'p-btn', '×', 'Take away ' + x.type, () => { D.without(s, x.id); push(); draw(); });
   if (Array.isArray(t.modes)) { const m = btn(card, 'p-btn dl-open', t.modes[x.mode] + ' ▾', x.type + ' kind: ' + t.modes[x.mode], () => pop(m, x.type + ' kind', 'dl-pop-kind', (p, close) => t.modes.forEach((n, k) => { const b = btn(p, 'dl-kind' + (k === x.mode ? ' on' : ''), null, n, () => { x.mode = k; push(); close(); draw(); }); b.setAttribute('aria-pressed', k === x.mode); el(b, 'b', '', n); }))); m.dataset.key = 'mode ' + id; }
   const ks = el(card, 'div', 'dl-ks'); t.params.forEach((_, k) => knob(ks, id + '.p' + (k + 1))); knob(ks, id + '.mix'); jack(card, id, 'OUT');
 }
-function palette(anchor, tray, added) { // the effects, a shelf a family, each with its picture
+function palette(anchor, tray) { // the effects, a shelf a family, each with its picture
   pop(anchor, 'Add to tray ' + tray, 'dl-pop-fx', (p, close) => { const F = root.S88Icons.FAMILIES, all = D.EFFECTS(), done = new Set(); for (const f of [...Object.keys(F), '']) { const list = all.filter(n => (f ? root.S88Icons.effect(n).family === f : !done.has(n))); if (!list.length) continue; const row = el(p, 'div', 'dl-shelf'); el(row, 'span', 'dl-goes-t', f ? F[f].word : 'More');
-    for (const n of list) { done.add(n); const e = root.S88Icons.effect(n), b = btn(row, 'dl-fx', null, n, () => { const x = D.addInsert(st(), n, tray); close(); if (!x) { tell('The tray holds eight.'); return; } if (added) added(x); push(); draw(); }); b.style.setProperty('--u', e.colour || '#111'); root.S88Icons.draw(el(b, 'span', 'dl-ico'), e.icon, 16); el(b, 'span', '', n); } } });
+    for (const n of list) { done.add(n); const e = root.S88Icons.effect(n), b = btn(row, 'dl-fx', null, n, () => { const x = D.addInsert(st(), n, tray); close(); if (!x) { tell('The tray holds eight.'); return; } D.through(st(), x); push(); draw(); }); b.style.setProperty('--u', e.colour || '#111'); root.S88Icons.draw(el(b, 'span', 'dl-ico'), e.icon, 16); el(b, 'span', '', n); } } });
 }
 function trays(parent) {
   const s = st(), sec = section(parent, 'INSERTS', 'dl-flow'), under = svg('svg', { class: 'dl-cables', 'aria-hidden': 'true' }, sec);
@@ -645,7 +645,7 @@ function pulses(parent) {
 const VIEW = KEEP + '.view'; lab.view = (() => { try { return root.localStorage.getItem(VIEW) === 'machine' ? 'machine' : 'panel'; } catch (e) { return 'panel'; } })();
 function machine(wrap) {
   let on = null, key = '', at = 0; const shown = () => { const s = st(), x = progress(); if (!s.travel || x >= 1) return s; const t = root.performance.now(); if (!on || key !== s.travel.n || t - at > 90) { on = D.here(s, x); key = s.travel.n; at = t; } return on; };
-  const M = root.S88DroneMachine, plate = el(wrap, 'div', 'dl-plate'), under = el(wrap, 'div', 'dl-under'), paint = M.mount(plate, { st, now, push, shown, bpm, voice: () => draw(), add: (tray, x, y) => { const a = el(plate, 'span', 'dl-here'); a.style.left = x + 'px'; a.style.top = y + 'px'; palette(a, tray, q => M.through(st(), q)); } });
+  const M = root.S88DroneMachine, plate = el(wrap, 'div', 'dl-plate'), under = el(wrap, 'div', 'dl-under'), paint = M.mount(plate, { st, now, push, shown, bpm, voice: () => draw(), add: (tray, x, y) => { const a = el(plate, 'span', 'dl-here'); a.style.left = x + 'px'; a.style.top = y + 'px'; palette(a, tray); } });
   voiceCard(under, M.state.sel); travel(under); lab.paint.push(() => paint(root.performance.now()));
 }
 function draw() {
